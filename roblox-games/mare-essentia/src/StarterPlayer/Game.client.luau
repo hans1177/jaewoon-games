@@ -14322,20 +14322,22 @@ do
 		g:SetAttribute("NonBlockingCardNotice", true)
 		local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
 		local w = math.floor(math.clamp(vp.X / (#batch + 2.2), 70, 130))
-		if inField then w = math.floor(math.min(w, math.max(40, vp.Y * 0.18))) end
+		-- 실제 필드 촬영 47054033417: 카드 부채꼴의 회전 모서리가 전투 중앙까지 내려왔다.
+		-- 전투 중에만 화면 상단 여백으로 제한하고 기존 7:10 비율·획득 순서·수납을 유지한다.
+		if inField then w = math.floor(math.min(w, vp.Y * 0.125, (vp.X - 16) / (1.25 + (#batch - 1) * 0.82))) end
 		local title = Instance.new("TextLabel")
 		title.AnchorPoint = Vector2.new(0.5, 0)
-		title.Position = UDim2.fromScale(0.5, if inField then 0.035 else 0.16)
+		title.Position = UDim2.fromScale(0.5, if inField then 0.015 else 0.16)
 		title.Size = UDim2.new(0.9, 0, 0, 40)
 		title.BackgroundTransparency = 1
 		title.Font = Enum.Font.GothamBlack
-		title.TextSize = if inField then 19 else 26
+		title.TextSize = if inField then 16 else 26
 		title.TextColor3 = Color3.fromRGB(255, 217, 124)
 		title.TextStrokeTransparency = 0.6
 		title.Text = string.format("카드 %d장 획득!", #batch)
 		title.ZIndex = 15
 		-- [겹침 수정] 뒤 메뉴 글자와 섞이지 않게 어두운 띠 위에 쓴다
-		title.Size = UDim2.new(0, math.min(300, vp.X - 16), 0, if inField then 32 else 44)
+		title.Size = UDim2.new(0, math.min(300, vp.X - 16), 0, if inField then 24 else 44)
 		title.BackgroundColor3 = Color3.fromRGB(40, 28, 18)
 		title.BackgroundTransparency = 0.15
 		corner(title, 12)
@@ -14347,9 +14349,9 @@ do
 			local t = (i - (n + 1) / 2)
 			f.Position = UDim2.fromScale(0.5, if inField then -0.2 else 1.2)
 			f.Rotation = 0
-			TS:Create(f, TweenInfo.new(0.42 + i * 0.06, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-				Position = UDim2.new(0.5, t * w * 0.82, if inField then 0.31 else 0.52, math.abs(t) * w * 0.12),
-				Rotation = t * 9,
+			TS:Create(f, TweenInfo.new(0.42 + i * 0.06, if inField then Enum.EasingStyle.Quad else Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+				Position = UDim2.new(0.5, t * w * 0.82, if inField then 0.22 else 0.52, if inField then 0 else math.abs(t) * w * 0.12),
+				Rotation = t * (if inField then 5 else 9),
 			}):Play()
 			task.delay(0.7 + i * 0.22, function()
 				if not back.Parent then return end
