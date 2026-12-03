@@ -114,6 +114,23 @@ test('전체 지원 분야: 원화 제외, 수동 주소보다 실제 자동 주
   assert.equal(countByFamily(reg,repo,lib).AUDIO,undefined);
 });
 
+test('마레 명시 수요의 공식 Kenney 무료 팩만 연결하고 기존 회사 ZIP 해시를 재사용한다', () => {
+  const repo=tmp(),lib=tmp();
+  const archive='assets/external/fantasy.zip', sha='a'.repeat(64);
+  const registry={assets:[],externalSources:[src({id:'kenney-fantasy',category:'BUILDING',sourceUrl:'https://kenney.nl/assets/fantasy',platformTargets:['ROBLOX']})]};
+  mk(repo,{'assets/asset-manifest.json':JSON.stringify({sharedOriginalArchives:{packs:[{sourcePath:archive,file:'kenney_fantasy.zip',sourceOnly:true,licenseDeclared:'CC0',sha256:sha,bytes:42}]}})});
+  const request={sourceId:'kenney-fantasy',officialZip:'https://kenney.nl/media/pages/assets/fantasy/abcd-123/kenney_fantasy.zip',sharedArchive:archive};
+  const design=[{id:'house',kind:'Town',localAcquisition:[request]}];
+  const wanted={game:'mare-essentia',wanted:[{id:'house',kind:'Town',status:'missing'}]};
+  const options={registry,repoRoot:repo,libDir:lib,design,wanted};
+  const p=plan(options).picks[0];
+  assert.equal(p.method,'zip');assert.equal(p.src.downloadSha256,sha);assert.equal(p.src.mareSharedArchive.path,path.resolve(repo,archive));
+  assert.equal(plan({...options,wanted:{...wanted,game:'other'}}).picks.length,0);
+  const bad={...request,officialZip:'https://evil.example/kenney_fantasy.zip'};
+  assert.equal(plan({...options,design:[{...design[0],localAcquisition:[bad]}]}).picks.length,0);
+  assert.equal(plan({...options,design:[{...design[0],localAcquisition:[{...request,sharedArchive:'../bad.zip'}]}]}).picks.length,0);
+});
+
 test('받는 방법 분류: GitHub만 git, downloadUrl만 zip, 나머지는 수동 inbox', () => {
   assert.equal(methodFor(src()),'git');
   assert.equal(methodFor(src({sourceUrl:'https://kenney.nl/assets/x'})),'manual');
