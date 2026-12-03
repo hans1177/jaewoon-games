@@ -6,7 +6,7 @@
   {
     "type": "luau",
     "ctx": "Client",
-    "code": "local RS=game:GetService('ReplicatedStorage') for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local Pose=require(RS.Shared.Pose) local c=game.Players.LocalPlayer.Character if c and c:FindFirstChild('HumanoidRootPart') then c.HumanoidRootPart.Anchored=true c:PivotTo(CFrame.new(0,-200,0)) end local folder=Instance.new('Folder') folder.Name='PoseLab' folder.Parent=workspace local floor=Instance.new('Part') floor.Anchored=true floor.Size=Vector3.new(60,1,60) floor.Position=Vector3.new(0,-0.5,0) floor.Color=Color3.fromRGB(150,140,120) floor.Parent=folder local model=Pose.createR15(folder,Vector3.new(0,0,0),0,Color3.fromRGB(120,60,50),Random.new(3),'sailor',5.2) assert(model,'POSE_LAB_MODEL_MISSING') _G.LabModel=model local cam=workspace.CurrentCamera cam.CameraType=Enum.CameraType.Scriptable cam.CFrame=CFrame.lookAt(Vector3.new(11,3,0),Vector3.new(0,2.6,0)) cam.FieldOfView=35 return 'LAB ok '..model.Name"
+    "code": "local RS=game:GetService('ReplicatedStorage') for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local Pose=require(RS.Shared.Pose) local c=game.Players.LocalPlayer.Character if c and c:FindFirstChild('HumanoidRootPart') then c.HumanoidRootPart.Anchored=true c:PivotTo(CFrame.new(0,-200,0)) end local folder=Instance.new('Folder') folder.Name='PoseLab' folder.Parent=workspace local floor=Instance.new('Part') floor.Anchored=true floor.Size=Vector3.new(60,1,60) floor.Position=Vector3.new(0,599.5,4000) floor.Color=Color3.fromRGB(150,140,120) floor.Parent=folder local model=Pose.createR15(folder,Vector3.new(0,600,4000),0,Color3.fromRGB(120,60,50),Random.new(3),'sailor',5.2) assert(model,'POSE_LAB_MODEL_MISSING') _G.LabModel=model local cam=workspace.CurrentCamera cam.CameraType=Enum.CameraType.Scriptable cam.CFrame=CFrame.lookAt(Vector3.new(11,603,4000),Vector3.new(0,602.6,4000)) cam.FieldOfView=35 return 'LAB ok '..model.Name"
   },
   {
     "type": "wait",
@@ -24,5 +24,1476 @@
   {
     "type": "capture",
     "name": "poselab_probe"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "-- [중앙 검수] 기존 카메라와 소환 경로 사용. 실제 게임/저장/등록 변경 없음.\nlocal RS=game:GetService(\"ReplicatedStorage\")\nassert(game:GetService(\"RunService\"):IsStudio(),\"REVIEW_STUDIO_ONLY\")\nlocal t=os.clock()\nwhile not RS:GetAttribute(\"MareAssetsSettled\") and os.clock()-t<40 do task.wait(1) end\nassert(RS:GetAttribute(\"MareAssetsSettled\"),\"REVIEW_ASSETS_NOT_SETTLED\")\nlocal run=game:GetService(\"RunService\")\npcall(function() run:UnbindFromRenderStep(\"MareShot\") end)\npcall(function() run:UnbindFromRenderStep(\"FcCam\") end)\nrun:BindToRenderStep(\"MareShot\",Enum.RenderPriority.Last.Value+2,function()\n local cf=workspace:GetAttribute(\"ShotCF\")\n if cf then local cam=workspace.CurrentCamera cam.CameraType=Enum.CameraType.Scriptable cam.CFrame=cf cam.FieldOfView=workspace:GetAttribute(\"ShotFov\") or 50 end\nend)\nreturn \"REVIEW_REGISTERED_ONLY_READY\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local RS=game:GetService(\"ReplicatedStorage\")\nlocal Pose=require(RS.Shared.Pose)\nlocal folder=assert(workspace:FindFirstChild(\"PoseLab\"))\nif _G.LabModel then _G.LabModel:Destroy() end\nlocal m=assert(Pose.createR15(folder,Vector3.new(0,600,4000),0,Color3.fromRGB(120,85,60),Random.new(3),\"sailor\",5.2,{culture=\"china\",gender=\"female\",year=1650,age=\"adult\",profession=\"sailor\",hair=\"bun\",identity=\"review:china_female\"}),\"REVIEW_RESIDENT_CREATE_FAILED\")\n_G.LabModel=m\nassert(m:GetAttribute(\"AppearanceCulture\")==\"china\" and m:GetAttribute(\"AppearanceGender\")==\"female\",\"REVIEW_PROFILE_MISMATCH\")\nreturn \"REVIEW_RESIDENT_REGISTERED_ONLY china_female actualHair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 200
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_china_female_front",
+    "expect": "실제 등록된 주민 외형, 얼굴 방향, 헤어 및 복장 겹침 확인; 미등록 후보 승인 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"side\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 200
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_china_female_side",
+    "expect": "실제 등록된 주민 외형, 얼굴 방향, 헤어 및 복장 겹침 확인; 미등록 후보 승인 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"back\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 200
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_china_female_back",
+    "expect": "실제 등록된 주민 외형, 얼굴 방향, 헤어 및 복장 겹침 확인; 미등록 후보 승인 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"face\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 200
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_china_female_face",
+    "expect": "실제 등록된 주민 외형, 얼굴 방향, 헤어 및 복장 겹침 확인; 미등록 후보 승인 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"idle\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:idle\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED china_female idle\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_china_female_idle",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"walk\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:walk\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED china_female walk\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_china_female_walk",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"run\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:run\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED china_female run\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_china_female_run",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"attack\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:attack\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED china_female attack\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_china_female_attack",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"hurt\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:hurt\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED china_female hurt\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_china_female_hurt",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local RS=game:GetService(\"ReplicatedStorage\")\nlocal Pose=require(RS.Shared.Pose)\nlocal folder=assert(workspace:FindFirstChild(\"PoseLab\"))\nif _G.LabModel then _G.LabModel:Destroy() end\nlocal m=assert(Pose.createR15(folder,Vector3.new(0,600,4000),0,Color3.fromRGB(120,85,60),Random.new(3),\"sailor\",5.2,{culture=\"china\",gender=\"male\",year=1650,age=\"adult\",profession=\"sailor\",hair=\"short\",identity=\"review:china_male\"}),\"REVIEW_RESIDENT_CREATE_FAILED\")\n_G.LabModel=m\nassert(m:GetAttribute(\"AppearanceCulture\")==\"china\" and m:GetAttribute(\"AppearanceGender\")==\"male\",\"REVIEW_PROFILE_MISMATCH\")\nreturn \"REVIEW_RESIDENT_REGISTERED_ONLY china_male actualHair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 200
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_china_male_front",
+    "expect": "실제 등록된 주민 외형, 얼굴 방향, 헤어 및 복장 겹침 확인; 미등록 후보 승인 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"side\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 200
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_china_male_side",
+    "expect": "실제 등록된 주민 외형, 얼굴 방향, 헤어 및 복장 겹침 확인; 미등록 후보 승인 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"back\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 200
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_china_male_back",
+    "expect": "실제 등록된 주민 외형, 얼굴 방향, 헤어 및 복장 겹침 확인; 미등록 후보 승인 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"face\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 200
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_china_male_face",
+    "expect": "실제 등록된 주민 외형, 얼굴 방향, 헤어 및 복장 겹침 확인; 미등록 후보 승인 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"idle\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:idle\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED china_male idle\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_china_male_idle",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"walk\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:walk\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED china_male walk\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_china_male_walk",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"run\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:run\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED china_male run\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_china_male_run",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"attack\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:attack\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED china_male attack\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_china_male_attack",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"hurt\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:hurt\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED china_male hurt\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_china_male_hurt",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local RS=game:GetService(\"ReplicatedStorage\")\nlocal Pose=require(RS.Shared.Pose)\nlocal folder=assert(workspace:FindFirstChild(\"PoseLab\"))\nif _G.LabModel then _G.LabModel:Destroy() end\nlocal m=assert(Pose.createR15(folder,Vector3.new(0,600,4000),0,Color3.fromRGB(120,85,60),Random.new(3),\"sailor\",5.2,{culture=\"korea\",gender=\"female\",year=1650,age=\"adult\",profession=\"sailor\",hair=\"bun\",identity=\"review:korea_female\"}),\"REVIEW_RESIDENT_CREATE_FAILED\")\n_G.LabModel=m\nassert(m:GetAttribute(\"AppearanceCulture\")==\"korea\" and m:GetAttribute(\"AppearanceGender\")==\"female\",\"REVIEW_PROFILE_MISMATCH\")\nreturn \"REVIEW_RESIDENT_REGISTERED_ONLY korea_female actualHair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 200
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_korea_female_front",
+    "expect": "실제 등록된 주민 외형, 얼굴 방향, 헤어 및 복장 겹침 확인; 미등록 후보 승인 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"side\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 200
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_korea_female_side",
+    "expect": "실제 등록된 주민 외형, 얼굴 방향, 헤어 및 복장 겹침 확인; 미등록 후보 승인 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"back\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 200
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_korea_female_back",
+    "expect": "실제 등록된 주민 외형, 얼굴 방향, 헤어 및 복장 겹침 확인; 미등록 후보 승인 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"face\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 200
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_korea_female_face",
+    "expect": "실제 등록된 주민 외형, 얼굴 방향, 헤어 및 복장 겹침 확인; 미등록 후보 승인 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"idle\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:idle\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED korea_female idle\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_korea_female_idle",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"walk\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:walk\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED korea_female walk\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_korea_female_walk",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"run\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:run\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED korea_female run\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_korea_female_run",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"attack\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:attack\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED korea_female attack\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_korea_female_attack",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"hurt\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:hurt\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED korea_female hurt\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_korea_female_hurt",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local RS=game:GetService(\"ReplicatedStorage\")\nlocal Pose=require(RS.Shared.Pose)\nlocal folder=assert(workspace:FindFirstChild(\"PoseLab\"))\nif _G.LabModel then _G.LabModel:Destroy() end\nlocal m=assert(Pose.createR15(folder,Vector3.new(0,600,4000),0,Color3.fromRGB(120,85,60),Random.new(3),\"sailor\",5.2,{culture=\"colonial\",gender=\"female\",year=1650,age=\"adult\",profession=\"sailor\",hair=\"bun\",identity=\"review:colonial_female\"}),\"REVIEW_RESIDENT_CREATE_FAILED\")\n_G.LabModel=m\nassert(m:GetAttribute(\"AppearanceCulture\")==\"colonial\" and m:GetAttribute(\"AppearanceGender\")==\"female\",\"REVIEW_PROFILE_MISMATCH\")\nreturn \"REVIEW_RESIDENT_REGISTERED_ONLY colonial_female actualHair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 200
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_colonial_female_front",
+    "expect": "실제 등록된 주민 외형, 얼굴 방향, 헤어 및 복장 겹침 확인; 미등록 후보 승인 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"side\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 200
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_colonial_female_side",
+    "expect": "실제 등록된 주민 외형, 얼굴 방향, 헤어 및 복장 겹침 확인; 미등록 후보 승인 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"back\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 200
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_colonial_female_back",
+    "expect": "실제 등록된 주민 외형, 얼굴 방향, 헤어 및 복장 겹침 확인; 미등록 후보 승인 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"face\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 200
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_colonial_female_face",
+    "expect": "실제 등록된 주민 외형, 얼굴 방향, 헤어 및 복장 겹침 확인; 미등록 후보 승인 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"idle\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:idle\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED colonial_female idle\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_colonial_female_idle",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"walk\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:walk\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED colonial_female walk\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_colonial_female_walk",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"run\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:run\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED colonial_female run\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_colonial_female_run",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"attack\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:attack\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED colonial_female attack\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_colonial_female_attack",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"hurt\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:hurt\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED colonial_female hurt\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_colonial_female_hurt",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local RS=game:GetService(\"ReplicatedStorage\")\nlocal Pose=require(RS.Shared.Pose)\nlocal folder=assert(workspace:FindFirstChild(\"PoseLab\"))\nif _G.LabModel then _G.LabModel:Destroy() end\nlocal m=assert(Pose.createR15(folder,Vector3.new(0,600,4000),0,Color3.fromRGB(120,85,60),Random.new(3),\"sailor\",5.2,{culture=\"nordic\",gender=\"female\",year=1650,age=\"adult\",profession=\"sailor\",hair=\"bun\",identity=\"review:nordic_female\"}),\"REVIEW_RESIDENT_CREATE_FAILED\")\n_G.LabModel=m\nassert(m:GetAttribute(\"AppearanceCulture\")==\"nordic\" and m:GetAttribute(\"AppearanceGender\")==\"female\",\"REVIEW_PROFILE_MISMATCH\")\nreturn \"REVIEW_RESIDENT_REGISTERED_ONLY nordic_female actualHair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 200
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_nordic_female_front",
+    "expect": "실제 등록된 주민 외형, 얼굴 방향, 헤어 및 복장 겹침 확인; 미등록 후보 승인 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"side\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 200
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_nordic_female_side",
+    "expect": "실제 등록된 주민 외형, 얼굴 방향, 헤어 및 복장 겹침 확인; 미등록 후보 승인 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"back\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 200
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_nordic_female_back",
+    "expect": "실제 등록된 주민 외형, 얼굴 방향, 헤어 및 복장 겹침 확인; 미등록 후보 승인 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"face\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 200
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_nordic_female_face",
+    "expect": "실제 등록된 주민 외형, 얼굴 방향, 헤어 및 복장 겹침 확인; 미등록 후보 승인 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"idle\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:idle\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED nordic_female idle\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_nordic_female_idle",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"walk\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:walk\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED nordic_female walk\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_nordic_female_walk",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"run\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:run\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED nordic_female run\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_nordic_female_run",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"attack\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:attack\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED nordic_female attack\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_nordic_female_attack",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"hurt\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:hurt\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED nordic_female hurt\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_nordic_female_hurt",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local RS=game:GetService(\"ReplicatedStorage\")\nlocal Pose=require(RS.Shared.Pose)\nlocal folder=assert(workspace:FindFirstChild(\"PoseLab\"))\nif _G.LabModel then _G.LabModel:Destroy() end\nlocal m=assert(Pose.createR15(folder,Vector3.new(0,600,4000),0,Color3.fromRGB(120,85,60),Random.new(3),\"sailor\",5.2,{culture=\"nordic\",gender=\"male\",year=1650,age=\"adult\",profession=\"sailor\",hair=\"short\",identity=\"review:nordic_male\"}),\"REVIEW_RESIDENT_CREATE_FAILED\")\n_G.LabModel=m\nassert(m:GetAttribute(\"AppearanceCulture\")==\"nordic\" and m:GetAttribute(\"AppearanceGender\")==\"male\",\"REVIEW_PROFILE_MISMATCH\")\nreturn \"REVIEW_RESIDENT_REGISTERED_ONLY nordic_male actualHair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 200
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_nordic_male_front",
+    "expect": "실제 등록된 주민 외형, 얼굴 방향, 헤어 및 복장 겹침 확인; 미등록 후보 승인 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"side\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 200
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_nordic_male_side",
+    "expect": "실제 등록된 주민 외형, 얼굴 방향, 헤어 및 복장 겹침 확인; 미등록 후보 승인 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"back\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 200
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_nordic_male_back",
+    "expect": "실제 등록된 주민 외형, 얼굴 방향, 헤어 및 복장 겹침 확인; 미등록 후보 승인 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"face\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "wait",
+    "ms": 200
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_nordic_male_face",
+    "expect": "실제 등록된 주민 외형, 얼굴 방향, 헤어 및 복장 겹침 확인; 미등록 후보 승인 아님"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"idle\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:idle\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED nordic_male idle\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_nordic_male_idle",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"walk\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:walk\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED nordic_male walk\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_nordic_male_walk",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"run\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:run\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED nordic_male run\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_nordic_male_run",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"attack\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:attack\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED nordic_male attack\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_nordic_male_attack",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local Pose=require(game.ReplicatedStorage.Shared.Pose)\nlocal m=assert(_G.LabModel)\nfor i=1,12 do assert(Pose.makeR15Action(m,\"hurt\",i/12,i*0.08,1),\"REVIEW_MOTION_UNAVAILABLE:hurt\") task.wait(0.04) end\nreturn \"REVIEW_MOTION_APPLIED nordic_male hurt\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local m=assert(_G.LabModel,\"RE\"front\"_RESIDENT_MISSING\")\nlocal head=assert(m:FindFirstChild(\"Head\"),\"REVIEW_HEAD_MISSING\")\nlocal cam=workspace.CurrentCamera\nlocal cf,size=m:GetBoundingBox()\nlocal mode=VIEW\nlocal dir=if mode==\"side\" then head.CFrame.RightVector elseif mode==\"back\" then -head.CFrame.LookVector else head.CFrame.LookVector\nlocal center=if mode==\"face\" then head.Position else cf.Position\nlocal extent=if mode==\"face\" then head.Size.Magnitude*1.4 else size.Magnitude\nlocal aspect=cam.ViewportSize.X/math.max(1,cam.ViewportSize.Y)\nlocal half=math.atan(math.tan(math.rad(22))*math.min(1,aspect))\nlocal distance=extent*0.65/math.max(0.05,math.sin(half))\nworkspace:SetAttribute(\"ShotFov\",44)\nworkspace:SetAttribute(\"ShotCF\",CFrame.lookAt(center+dir*distance,center))\nlocal run=game:GetService(\"RunService\")\nrun.RenderStepped:Wait()\nrun.RenderStepped:Wait()\nlocal p,on=cam:WorldToViewportPoint(center)\nassert(on and p.Z>0 and (cam.CFrame.Position-center).Unit:Dot(dir)>0.98,\"REVIEW_CAMERA_WRONG_ANGLE\")\nif mode~=\"face\" then\n for _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n  local v,visible=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n  assert(visible and v.Z>0,\"REVIEW_BODY_CLIPPED\")\n end end end\nend\nreturn \"REVIEW_RESIDENT_VIEW \"..mode..\" hair=\"..tostring(m:GetAttribute(\"NpcVisibleHairMesh\"))"
+  },
+  {
+    "type": "capture",
+    "name": "review_resident_nordic_male_hurt",
+    "expect": "실제 관절 자세와 복장 관통·분리 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local folder=workspace:FindFirstChild(\"PoseLab\") if folder then folder:Destroy() end _G.LabModel=nil return \"REVIEW_RESIDENT_STAGE_CLEANED\""
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"galleon-v5\",\"Naval\",\"front\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Naval/galleon-v5\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_naval_galleon-v5_front",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"galleon-v5\",\"Naval\",\"side\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Naval/galleon-v5\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_naval_galleon-v5_side",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"galleon-v5\",\"Naval\",\"back\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Naval/galleon-v5\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_naval_galleon-v5_back",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"galleon-v5\",\"Naval\",\"top\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Naval/galleon-v5\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_naval_galleon-v5_top",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return require(game.ReplicatedStorage.Shared.DevChecks).ship(workspace.MareShipStage.ReviewModel,\"galleon-v5\")"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"manila_galleon-v5\",\"Naval\",\"front\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Naval/manila_galleon-v5\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_naval_manila_galleon-v5_front",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"manila_galleon-v5\",\"Naval\",\"side\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Naval/manila_galleon-v5\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_naval_manila_galleon-v5_side",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"manila_galleon-v5\",\"Naval\",\"back\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Naval/manila_galleon-v5\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_naval_manila_galleon-v5_back",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"manila_galleon-v5\",\"Naval\",\"top\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Naval/manila_galleon-v5\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_naval_manila_galleon-v5_top",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return require(game.ReplicatedStorage.Shared.DevChecks).ship(workspace.MareShipStage.ReviewModel,\"manila_galleon-v5\")"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"london_house_worker\",\"Town\",\"front\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Town/london_house_worker\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_town_london_house_worker_front",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"london_house_worker\",\"Town\",\"side\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Town/london_house_worker\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_town_london_house_worker_side",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"london_house_worker\",\"Town\",\"back\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Town/london_house_worker\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_town_london_house_worker_back",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"london_house_worker\",\"Town\",\"top\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Town/london_house_worker\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_town_london_house_worker_top",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"havana_house_1\",\"Town\",\"front\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Town/havana_house_1\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_town_havana_house_1_front",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"havana_house_1\",\"Town\",\"side\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Town/havana_house_1\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_town_havana_house_1_side",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"havana_house_1\",\"Town\",\"back\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Town/havana_house_1\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_town_havana_house_1_back",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"havana_house_1\",\"Town\",\"top\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Town/havana_house_1\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_town_havana_house_1_top",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"bridge-draw\",\"Castle\",\"front\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Castle/bridge-draw\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_castle_bridge-draw_front",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"bridge-draw\",\"Castle\",\"side\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Castle/bridge-draw\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_castle_bridge-draw_side",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"bridge-draw\",\"Castle\",\"back\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Castle/bridge-draw\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_castle_bridge-draw_back",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"bridge-draw\",\"Castle\",\"top\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Castle/bridge-draw\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_castle_bridge-draw_top",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"beddouble\",\"Interior\",\"front\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Interior/beddouble\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_interior_beddouble_front",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"beddouble\",\"Interior\",\"side\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Interior/beddouble\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_interior_beddouble_side",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"beddouble\",\"Interior\",\"back\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Interior/beddouble\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_interior_beddouble_back",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"beddouble\",\"Interior\",\"top\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Interior/beddouble\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_interior_beddouble_top",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"bridge-stone\",\"Terrain\",\"front\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Terrain/bridge-stone\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_terrain_bridge-stone_front",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"bridge-stone\",\"Terrain\",\"side\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Terrain/bridge-stone\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_terrain_bridge-stone_side",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"bridge-stone\",\"Terrain\",\"back\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Terrain/bridge-stone\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_terrain_bridge-stone_back",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"bridge-stone\",\"Terrain\",\"top\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Terrain/bridge-stone\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_terrain_bridge-stone_top",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"barrel\",\"Cargo\",\"front\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Cargo/barrel\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_cargo_barrel_front",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"barrel\",\"Cargo\",\"side\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Cargo/barrel\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_cargo_barrel_side",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"barrel\",\"Cargo\",\"back\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Cargo/barrel\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_cargo_barrel_back",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"barrel\",\"Cargo\",\"top\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Cargo/barrel\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_cargo_barrel_top",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"compass-base\",\"Relics\",\"front\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Relics/compass-base\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_relics_compass-base_front",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"compass-base\",\"Relics\",\"side\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Relics/compass-base\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_relics_compass-base_side",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"compass-base\",\"Relics\",\"back\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Relics/compass-base\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_relics_compass-base_back",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"compass-base\",\"Relics\",\"top\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Relics/compass-base\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_relics_compass-base_top",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"demon\",\"Monsters\",\"front\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Monsters/demon\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_monsters_demon_front",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"demon\",\"Monsters\",\"side\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Monsters/demon\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_monsters_demon_side",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"demon\",\"Monsters\",\"back\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Monsters/demon\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_monsters_demon_back",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"demon\",\"Monsters\",\"top\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Monsters/demon\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_monsters_demon_top",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return require(game.ReplicatedStorage.Shared.DevChecks).rig(workspace.MareShipStage.ReviewModel,\"Monsters/demon\")"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"ghost\",\"Monsters\",\"front\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Monsters/ghost\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_monsters_ghost_front",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"ghost\",\"Monsters\",\"side\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Monsters/ghost\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_monsters_ghost_side",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"ghost\",\"Monsters\",\"back\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Monsters/ghost\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_monsters_ghost_back",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"ghost\",\"Monsters\",\"top\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Monsters/ghost\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_monsters_ghost_top",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return require(game.ReplicatedStorage.Shared.DevChecks).rig(workspace.MareShipStage.ReviewModel,\"Monsters/ghost\")"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"skeleton-mage\",\"Monsters\",\"front\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Monsters/skeleton-mage\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_monsters_skeleton-mage_front",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"skeleton-mage\",\"Monsters\",\"side\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Monsters/skeleton-mage\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_monsters_skeleton-mage_side",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"skeleton-mage\",\"Monsters\",\"back\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Monsters/skeleton-mage\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_monsters_skeleton-mage_back",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"skeleton-mage\",\"Monsters\",\"top\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Monsters/skeleton-mage\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_monsters_skeleton-mage_top",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return require(game.ReplicatedStorage.Shared.DevChecks).rig(workspace.MareShipStage.ReviewModel,\"Monsters/skeleton-mage\")"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"skeleton-warrior\",\"Monsters\",\"front\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Monsters/skeleton-warrior\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_monsters_skeleton-warrior_front",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"skeleton-warrior\",\"Monsters\",\"side\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Monsters/skeleton-warrior\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_monsters_skeleton-warrior_side",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"skeleton-warrior\",\"Monsters\",\"back\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Monsters/skeleton-warrior\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_monsters_skeleton-warrior_back",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"skeleton-warrior\",\"Monsters\",\"top\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Monsters/skeleton-warrior\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_monsters_skeleton-warrior_top",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return require(game.ReplicatedStorage.Shared.DevChecks).rig(workspace.MareShipStage.ReviewModel,\"Monsters/skeleton-warrior\")"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"chicken\",\"Animals\",\"front\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Animals/chicken\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_animals_chicken_front",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"chicken\",\"Animals\",\"side\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Animals/chicken\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_animals_chicken_side",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"chicken\",\"Animals\",\"back\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Animals/chicken\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_animals_chicken_back",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"chicken\",\"Animals\",\"top\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Animals/chicken\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_animals_chicken_top",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return require(game.ReplicatedStorage.Shared.DevChecks).rig(workspace.MareShipStage.ReviewModel,\"Animals/chicken\")"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"horse\",\"Animals\",\"front\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Animals/horse\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_animals_horse_front",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"horse\",\"Animals\",\"side\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Animals/horse\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_animals_horse_side",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"horse\",\"Animals\",\"back\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Animals/horse\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_animals_horse_back",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local D=require(game.ReplicatedStorage.Shared.DevChecks)\nlocal msg=D.stageShip(\"horse\",\"Animals\",\"top\")\nlocal run=game:GetService(\"RunService\") run.RenderStepped:Wait() run.RenderStepped:Wait()\nlocal m=assert(workspace.MareShipStage:FindFirstChild(\"ReviewModel\"))\nlocal cf,size=m:GetBoundingBox()\nlocal cam=workspace.CurrentCamera\nfor _,x in {-1,1} do for _,y in {-1,1} do for _,z in {-1,1} do\n local v,on=cam:WorldToViewportPoint(cf:PointToWorldSpace(Vector3.new(size.X*x,size.Y*y,size.Z*z)*0.5))\n assert(on and v.Z>0,\"REVIEW_OBJECT_CLIPPED:Animals/horse\")\nend end end\nreturn msg"
+  },
+  {
+    "type": "capture",
+    "name": "review_animals_horse_top",
+    "expect": "실제 등록 모델 형상·재질·누락·잘림 확인"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return require(game.ReplicatedStorage.Shared.DevChecks).rig(workspace.MareShipStage.ReviewModel,\"Animals/horse\")"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local f=workspace:FindFirstChild(\"MareShipStage\") if f then f:Destroy() end workspace:SetAttribute(\"ShotCF\",nil) game:GetService(\"RunService\"):UnbindFromRenderStep(\"MareShot\") return \"REVIEW_STAGE_CLEANED\""
   }
 ]
