@@ -1,46 +1,46 @@
 {
  "PROP": {
   "hue_shift:soft": {
-   "n": 150,
+   "n": 151,
    "gainSum": -26,
    "keep": 58,
    "improved": 32,
    "broken": 0,
    "fail": {
     "REGRESSED": 34,
-    "TOO_SIMILAR": 53,
+    "TOO_SIMILAR": 54,
     "DARKENED": 5
    },
-   "qualityTrials": 105,
+   "qualityTrials": 106,
    "qualityGainSum": -44.2
   },
   "outline:soft": {
-   "n": 2231,
-   "gainSum": 16068.9,
+   "n": 2230,
+   "gainSum": 16061,
    "keep": 922,
    "improved": 812,
    "broken": 0,
    "fail": {
     "REGRESSED": 19,
     "DETAIL_LOST": 120,
-    "DARKENED": 1170
+    "DARKENED": 1169
    },
-   "qualityTrials": 1591,
+   "qualityTrials": 1590,
    "qualityGainSum": 3493.1
   },
   "wear:strong": {
-   "n": 387,
-   "gainSum": 904.1,
+   "n": 388,
+   "gainSum": 907.6,
    "keep": 198,
    "improved": 135,
    "broken": 0,
    "fail": {
     "DARKENED": 30,
-    "TOO_SIMILAR": 109,
+    "TOO_SIMILAR": 110,
     "REGRESSED": 48,
     "DETAIL_LOST": 2
    },
-   "qualityTrials": 152,
+   "qualityTrials": 153,
    "qualityGainSum": 178.4
   },
   "inset_panel:soft": {
@@ -75,17 +75,17 @@
    "qualityGainSum": 52.7
   },
   "bevel:soft": {
-   "n": 125,
+   "n": 124,
    "gainSum": 36,
    "keep": 51,
    "improved": 22,
    "broken": 0,
    "fail": {
     "REGRESSED": 21,
-    "TOO_SIMILAR": 52,
+    "TOO_SIMILAR": 51,
     "DARKENED": 1
    },
-   "qualityTrials": 95,
+   "qualityTrials": 94,
    "qualityGainSum": 37.5
   },
   "inset_panel:strong": {
