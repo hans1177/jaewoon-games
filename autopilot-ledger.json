@@ -11,9 +11,9 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:health": {
-      "lastAt": 1796229192309,
-      "pending": false,
-      "lastSha": "c7e288145d5e23e8ac51625fe093d058c8c00b6e",
+      "lastAt": 1796267575150,
+      "pending": true,
+      "lastSha": "2259bd74db28ae4f6098258e738d52aa24a97ee1",
       "runs": 17,
       "ema": 0.999,
       "failStreak": 1,
@@ -48,11 +48,11 @@
     },
     "mare-essentia:ui": {
       "lastAt": 1796230973527,
-      "pending": true,
+      "pending": false,
       "lastSha": "847f01627153f5047f594a77bf1db5f8492ebb7f",
-      "runs": 2,
-      "ema": 0.545,
-      "failStreak": 2,
+      "runs": 3,
+      "ema": 0.681,
+      "failStreak": 3,
       "lastResult": "FAILED"
     },
     "mare-essentia:combat": {
@@ -180,7 +180,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:46926543705:a7f5ba64bbc56c2016d06434c22e3564ebf714d9"
+    "mare-essentia": "studio:47023875511:e299b92372ff8c080a265d56c4d97bbb1687bbb4"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -297,12 +297,12 @@
       "id": "studio-unreachable",
       "kind": "infra",
       "task": "health",
-      "text": "Studio 점검이 중간에 멈춤: step94:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI",
+      "text": "Studio 점검이 중간에 멈춤: step85:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] tant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandEx",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:studio-unreachable",
       "firstAt": 1795860213035,
-      "lastAt": 1796226996596,
-      "seen": 38
+      "lastAt": 1796267575149,
+      "seen": 39
     },
     "mare-essentia:card-ui-issues": {
       "id": "card-ui-issues",
@@ -317,7 +317,6 @@
     }
   },
   "history": [
-    "mare-essentia:holes",
     "mare-essentia:health",
     "mare-essentia:health",
     "mare-essentia:poselab",
@@ -328,10 +327,11 @@
     "mare-essentia:ui",
     "mare-essentia:town",
     "mare-essentia:poselab",
-    "mare-essentia:holes"
+    "mare-essentia:holes",
+    "mare-essentia:health"
   ],
-  "lastDispatchAt": 1796261779487,
-  "lastDecisionAt": 1796261779487,
+  "lastDispatchAt": 1796267575150,
+  "lastDecisionAt": 1796267575150,
   "syncRecoveries": {},
   "manualRequestId": 7352790744,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
