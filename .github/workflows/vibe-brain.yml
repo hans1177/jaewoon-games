@@ -44,8 +44,26 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-          sparse-checkout: tools/devloop
+          sparse-checkout: |
+            tools/devloop/
+            tools/company-shared-context.mjs
+            company-learning/platform-release-roadmap.json
+            company-learning/company-log-map.json
+            company-learning/company-architecture-map.json
+            company-learning/security-immune-system.json
+            .github/workflows/
+          sparse-checkout-cone-mode: false
           lfs: false
+      - name: Verify latest central context before automatic integration
+        id: maintenance_context
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          main="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          test "$(git rev-parse HEAD)" = "$main"
+          node tools/company-shared-context.mjs
+          echo "main=$main" >> "$GITHUB_OUTPUT"
       # 기존 앱의 현재 저장소 권한 안에서 후보 갱신용 단기 토큰만 발급한다.
       # 앱 권한 부족 시 기본 토큰으로 갱신하지 않는다. 기존 검사·병합은 계속 유지한다.
       - name: Create scoped maintenance refresh app token
@@ -61,6 +79,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MARE_MAINTENANCE_REFRESH_TOKEN: ${{ steps.maintenance_refresh_app.outputs.token }}
+          MAINTENANCE_VALIDATED_MAIN: ${{ steps.maintenance_context.outputs.main }}
           MAINTENANCE_EVENT_HEAD: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || '' }}
           MAINTENANCE_EVENT_PRS: ${{ toJSON(github.event.workflow_run.pull_requests.*.number) }}
         run: python3 tools/devloop/merge_train.py --maintenance-ready

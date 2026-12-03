@@ -138,7 +138,13 @@ jobs:
             mapfile -t qa_sync_refs < /tmp/game-qa-sync-refs.txt
             sync_args=()
             if [ "${#qa_sync_refs[@]}" -eq 2 ]; then sync_args=("--sync-base=${qa_sync_refs[0]}" "--sync-head=${qa_sync_refs[1]}"); fi
-            node tools/game-development-qa-runner.mjs --changed-files=/tmp/changed-game-files.txt "${sync_args[@]}" --run --output=/tmp/game-scoped-qa-report.json
+            # 실제 허용 플랫폼 게임 소스 수정은 기존 게임별 검사를 최소 하나 확보해야 한다.
+            # 도구/공용 자산만 변경한 작업은 기존 영향 범위 검사로 유지한다.
+            merge_ready_args=()
+            if [ "$EVENT_NAME" = pull_request ] && grep -Eq '^(web-games|roblox-games)/[^/]+/(src/|client/|server/|.*\.(luau|lua|js|mjs|html|css)$)' /tmp/changed-game-files.txt; then
+              merge_ready_args=(--require-merge-ready)
+            fi
+            node tools/game-development-qa-runner.mjs --changed-files=/tmp/changed-game-files.txt "${sync_args[@]}" "${merge_ready_args[@]}" --run --output=/tmp/game-scoped-qa-report.json
           fi
       - name: Keep source, asset and per-game QA reports
         if: always()

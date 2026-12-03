@@ -862,14 +862,15 @@ pages="magic-forest-pages.yml";native="company-roblox-source-drift-sync.yml"
 web=[{"filename":"web-games/new-game/src/new-ui.js","status":"added"}]
 rb=["roblox-games/fantasy-survival/src/NewCombat.luau"]
 mare=["roblox-games/mare-essentia/src/ServerScriptService/NewQuest.luau"]
-simulate(web,[sync,security],["merge",pages])
-simulate(rb,[sync,security,vibe],["merge",native,pages])
-simulate(mare,[sync,security,vibe,gates],["merge","studio-autoqa.yml",native,pages])
-simulate(["assets/shared/characters/new.glb"],[sync,security,vibe],["merge",native,pages])
+simulate(web,[sync],["merge",pages])
+simulate(rb,[sync,vibe],["merge",native,pages])
+simulate(mare,[sync,vibe,gates],["merge","studio-autoqa.yml",native,pages])
+simulate(["assets/shared/characters/new.glb"],[sync,vibe],["merge",native,pages])
 simulate(["tools/devloop/new_game_validator.py","qa/vibe-new-game.test.mjs"],[sync,security,vibe,reg],["merge",pages])
 simulate(["tools/devloop/merge_train.py","qa/vibe-brain.test.mjs"],[sync,security,vibe,reg,guard],["merge",pages])
-simulate(rb,[sync,security,vibe],["refresh"],"behind")
-for mode in ("missing","failed","pending"):simulate(rb,[sync,security,vibe],[],mode)
+simulate(rb,[sync,vibe],["refresh"],"behind")
+for mode in ("missing","failed","pending"):simulate(rb,[sync,vibe],[],mode)
+simulate(rb,[sync,security,vibe],[],"failed")
 for bad in ("company-learning/platform-release-roadmap.json","tools/company-security-steward.mjs",".github/workflows/owner-new-experience.yml","unity-games/test/main.cs","web-games/test/.env","assets/vibe-company-development-flow.js","qa/company-security-steward.test.mjs"):
     simulate(rb+[bad],[sync,security,vibe,gates,guard,reg],[])
 simulate([{"filename":"roblox-games/test/src/new.luau","previous_filename":"roblox-games/test/src/old.luau","status":"renamed"}],[sync,security,vibe],["merge",native,pages])
@@ -880,6 +881,7 @@ simulate(["tools/devloop/new_game_validator.py"],[sync,security,vibe],[])
   execFileSync('python3',['-c',code],{stdio:'pipe'});
   const brain=fs.readFileSync('.github/workflows/vibe-brain.yml','utf8');
   assert.doesNotMatch(brain.split('  maintenance:\n')[1].split('  sync:\n')[0],/startsWith\(github.event.workflow_run.head_branch, 'mare-'\)/);
+  assert.match(brain,/node tools\/company-shared-context\.mjs/);
 });
 
 test('visual brain candidate uses existing QA, exact Studio and guarded merge', () => {

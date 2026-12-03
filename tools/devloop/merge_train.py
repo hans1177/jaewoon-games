@@ -101,6 +101,12 @@ def maintenance_ready(repo):
     # 후보 브랜치 갱신에만 앱 인증 사용. 병합·조회·배포 인증은 기존 그대로.
     refresh_token = os.environ.get("MARE_MAINTENANCE_REFRESH_TOKEN", "").strip()
     # 검사 완료 이벤트는 정확한 PR/커밋만 조회. 정기 실행은 누락 작업을 기존 검색으로 복구한다.
+    validated_main = os.environ.get("MAINTENANCE_VALIDATED_MAIN", "").strip()
+    if validated_main:
+        rc, main = gh(f"repos/{repo}/git/ref/heads/main")
+        if rc or not re.fullmatch(r"[a-f0-9]{40}", validated_main) or (main.get("object") or {}).get("sha") != validated_main:
+            print("MAINTENANCE_AUTO_MERGE=CONTEXT_STALE")
+            return 0
     event_head = os.environ.get("MAINTENANCE_EVENT_HEAD", "").strip()
     if event_head:
         try:
@@ -178,7 +184,7 @@ def maintenance_ready(repo):
         if rc or not isinstance(files, list) or len(files) != pr.get("changed_files"):
             continue
         changed = {f.get("filename") for f in files}
-        if not changed or any(not isinstance(p,str) or not p or "\\" in p or any(part in ("", ".", "..") for part in p.split("/")) or sensitive.search(p) for p in changed):
+        if not changed or any(not isinstance(p,str) or not p or "\\" in p or any(part in ("", ".", "..") for part in p.split("/")) or (sensitive.search(p) and p not in dev_workflows) for p in changed):
             continue
         statuses = {f.get("status") for f in files}
         if not statuses.issubset({"modified", "added", "renamed"}):
@@ -228,7 +234,11 @@ def maintenance_ready(repo):
             mare = any(p.startswith("roblox-games/mare-essentia/") for p in game_files) or bool(
                 changed & {mare_workflow, mare_gate, "tools/devloop/glb_preview.py", "tools/devloop/glb_tool.py",
                     "tools/devloop/glb_render.mjs", "qa/vibe-engine-v8.test.mjs"}) or any(p.startswith("tools/mare-essentia-") for p in tool_files)
-            required = {game_sync, security_check}
+            # 일반 게임은 기존 영향 범위별 QA를 사용한다. 실행 도구/워크플로와
+            # 기존 민감 경로의 독립 보안 검사는 반드시 유지한다.
+            required = {game_sync}
+            if tool_files or flow_files or changed & guard_paths:
+                required.add(security_check)
             if changed & guard_paths or flow_files:
                 required.add(".github/workflows/main-write-guard.yml")
             if asset_files or tool_files or flow_files or any(p.startswith("roblox-games/") for p in game_files):
@@ -289,7 +299,8 @@ def maintenance_ready(repo):
                 brc, main = gh(f"repos/{repo}/git/ref/heads/main")
                 if (not rc and not brc and current.get("state")=="open" and current.get("mergeable_state") in ("clean","behind","unstable")
                         and (current.get("head") or {}).get("sha")==sha and (current.get("base") or {}).get("sha")==base_sha
-                        and re.fullmatch(r"[a-f0-9]{40}", (main.get("object") or {}).get("sha",""))):
+                        and re.fullmatch(r"[a-f0-9]{40}", (main.get("object") or {}).get("sha",""))
+                        and (not validated_main or main["object"]["sha"]==validated_main)):
                     # PR 응답의 과거 base가 아니라 실제 main과 비교한다.
                     live_main = main["object"]["sha"]
                     rc, comparison = gh(f"repos/{repo}/compare/{live_main}...{sha}")
@@ -307,7 +318,8 @@ def maintenance_ready(repo):
                 or current.get("mergeable_state") != "clean"
                 or (current.get("head") or {}).get("sha") != sha
                 or (current.get("base") or {}).get("sha") != base_sha
-                or (main.get("object") or {}).get("sha") != base_sha):
+                or (main.get("object") or {}).get("sha") != base_sha
+                or (validated_main and base_sha != validated_main)):
             print(f"MAINTENANCE_AUTO_MERGE_STALE={n}")
             # 정확한 기존 검사 전부가 통과했어도 main이 전진하면 병합하지 않는다.
             live_main = (main.get("object") or {}).get("sha","") if not brc else ""
@@ -316,7 +328,9 @@ def maintenance_ready(repo):
                     and (current.get("head") or {}).get("sha")==sha
                     and (current.get("base") or {}).get("ref")=="main"
                     and (current.get("base") or {}).get("sha")==base_sha
-                    and re.fullmatch(r"[a-f0-9]{40}",live_main) and (live_main!=base_sha or current.get("mergeable_state")=="behind")):
+                    and re.fullmatch(r"[a-f0-9]{40}",live_main)
+                    and (not validated_main or live_main==validated_main)
+                    and (live_main!=base_sha or current.get("mergeable_state")=="behind")):
                 crc, comparison = gh(f"repos/{repo}/compare/{live_main}...{sha}")
                 if not crc and comparison.get("behind_by",0)>0:
                     if not refresh_token:
