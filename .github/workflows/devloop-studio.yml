@@ -434,8 +434,9 @@ jobs:
             const climate = batch >= climateStart;
             const siteSource = fs.readFileSync(path.join(shared, 'Sites.luau'), 'utf8');
             const sites = [...siteSource.matchAll(/^\s*\{\s*id\s*=\s*"([a-z0-9_]+)",\s*name\s*=\s*"[^"]+",\s*portId\s*=\s*"([a-z0-9_]+)"/gm)].map(m => ({id:m[1],port:m[2]}));
-            if (sites.length !== 592 || new Set(sites.map(row => row.id)).size !== sites.length) throw Error('STUDIO_FIELD_CATALOG_MISMATCH');
-            const selected = climate ? sites.slice((batch - climateStart) * 4, (batch - climateStart + 1) * 4) : sites.slice((batch - 20) * 10, (batch - 19) * 10);
+            if (sites.length !== 593 || new Set(sites.map(row => row.id)).size !== sites.length) throw Error('STUDIO_FIELD_CATALOG_MISMATCH');
+            // 기존 148개 기후 회차 유지: 마지막 회차에 정본 추가 지점까지 포함한다.
+            const selected = climate ? sites.slice((batch - climateStart) * 4, batch === voyageStart - 1 ? sites.length : (batch - climateStart + 1) * 4) : sites.slice((batch - 20) * 10, (batch - 19) * 10);
             // [기후 전수] 계절·시간·허용 기상을 조합한 독립 대표 조건. 모든 교차 조합은 아니다.
             const conditions = climate ? [
               {key:'month01_dawn',month:1,hour:6,phase:'새벽',weather:['눈','옅은 안개','흐림']},
@@ -445,7 +446,7 @@ jobs:
             ] : [{key:''}];
             const regions = JSON.parse(fs.readFileSync(path.join(root, 'mare-regions.json'), 'utf8'));
             const steps = [regions[0],regions[1],{type:'luau',ctx:'Client',code:
-              'local S=require(game:GetService("ReplicatedStorage").Shared.Sites).Sites assert(#S==592,"FIELD_SURVEY_CATALOG_COUNT") return "FIELD_SURVEY_CATALOG=592"'}];
+              'local S=require(game:GetService("ReplicatedStorage").Shared.Sites).Sites assert(#S==593,"FIELD_SURVEY_CATALOG_COUNT") return "FIELD_SURVEY_CATALOG=593"'}];
             const cameraAngles = [['north','0,0.2,0.65','0,0,-0.18'],['east','0.65,0.2,0','-0.18,0,0'],['south','0,0.2,-0.65','0,0,0.18'],['west','-0.65,0.2,0','0.18,0,0'],['overhead','0,1.1,0','0,0,0']];
             for (const [i, row] of selected.entries()) for (const condition of conditions) {
               const id = row.id, port = row.port, tag = id + (climate ? '_'+condition.key : '');
