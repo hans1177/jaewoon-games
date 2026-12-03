@@ -59,8 +59,14 @@ test('작은 화면은 안내를 세로 배치하고 교역 판단과 실행을 
   assert.match(home, /grid\.FillDirectionMaxCells = if compact then 1 else cardCount/);
   assert.match(home, /d\.TextWrapped = true/);
   const trade = game.split('local function openTradeHall()')[1].split('H.tradeHall = openTradeHall')[0];
-  assert.match(trade, /local specimenPx = if shortScreen then 56 else 96/);
-  assert.match(trade, /local infoTop = specimenPx \+ 14/);
+  assert.match(trade, /local specimenPx = if compactTrade then 44 elseif shortScreen then 56 else 96/);
+  assert.match(trade, /local infoTop = specimenPx \+ \(if compactTrade then 8 else 14\)/);
+  assert.match(trade, /bookButton\.Position = UDim2\.new\(1, -8, 0, if compactTrade then 4 elseif shortScreen then 15 else 56\)/);
+  assert.match(trade, /hnote\.Size = UDim2\.new\(1, -specimenPx - 98, 0, if compactTrade then 18 else 22\)/);
+  // 47054033417: 상세 창 실제 보이는 높이 약 117px.
+  const compactHeader=44+8, priceHeight=62;
+  assert.ok(6+44<=compactHeader && 4+44<=compactHeader && 30+18<=compactHeader);
+  assert.ok(compactHeader+priceHeight<=117);
   assert.match(trade, /local narrow = mainInner\.AbsoluteSize\.X <= mainInner\.AbsoluteSize\.Y or width < 500 or \(compactTrade and \(width < 624 or height < 220\)\)/);
   assert.match(trade, /math\.floor\(availableW \* 0\.60\)/);
   assert.match(trade, /artTap\.Activated:Connect\(openSelectedGoodEncyclopedia\)/);
