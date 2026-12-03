@@ -105,6 +105,15 @@ def maintenance_ready(repo):
     core = {"tools/vibe-brain.mjs", "qa/vibe-brain.test.mjs"}
     design = "tools/company-nemotron-design-review.mjs"
     allowed = core | {design}
+    mare_doc = "roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md"
+    mare_seed = "roblox-games/mare-essentia/assets-wanted.seed.json"
+    mare_source = "tools/devloop/assets_wanted.py"
+    mare_workflow = ".github/workflows/owner-mare-essentia-assets.yml"
+    mare_qa = "qa/company-roblox-dedicated-experience.test.mjs"
+    mare_fetch = "tools/vibe-cc0-fetch.mjs"
+    mare_fetch_qa = "qa/vibe-cc0-library.test.mjs"
+    mare_allowed = {mare_doc, mare_seed, mare_source, mare_workflow, mare_qa, mare_fetch, mare_fetch_qa}
+    mare_required = {".github/workflows/game-development-sync.yml", ".github/workflows/company-security-immune.yml", ".github/workflows/main-write-guard.yml"}
     for item in result.get("items", []):
         n = item.get("number")
         if type(n) is not int or n < 1:
@@ -125,20 +134,42 @@ def maintenance_ready(repo):
         if rc or not isinstance(files, list) or len(files) != pr.get("changed_files"):
             continue
         changed = {f.get("filename") for f in files}
-        if not core.issubset(changed) or not changed.issubset(allowed) or any(f.get("status") != "modified" for f in files):
+        if any(f.get("status") != "modified" for f in files) or not changed:
             continue
-        required = required_base | ({".github/workflows/devloop-gates.yml"} if design in changed else set())
+        mare = changed.issubset(mare_allowed)
+        if core.issubset(changed) and changed.issubset(allowed):
+            required = required_base | ({".github/workflows/devloop-gates.yml"} if design in changed else set())
+        elif mare:
+            # 실행 파일은 해당 계약 검사와 함께 변경한 소유자 후보만 자동 병합한다.
+            if ((changed & {mare_source, mare_workflow} and mare_qa not in changed)
+                    or (mare_fetch in changed and mare_fetch_qa not in changed)):
+                print(f"MAINTENANCE_AUTO_MERGE_SCOPE_QA_REQUIRED={n}")
+                continue
+            required = set(mare_required)
+            if changed & {mare_doc,mare_seed}:
+                required |= {".github/workflows/devloop-gates.yml",".github/workflows/vibe-qa.yml"}
+            if mare_qa in changed:
+                required.add(".github/workflows/owner-roblox-dedicated-private-experiences.yml")
+            if mare_fetch_qa in changed:
+                required |= {".github/workflows/vibe-qa.yml",".github/workflows/vibe-regression.yml",".github/workflows/vibe-variation-practice.yml"}
+        else:
+            continue
         rc, data = gh(f"repos/{repo}/actions/runs?event=pull_request&head_sha={sha}&per_page=100")
         if rc or data.get("total_count", 0) > 100:
             continue
         latest = {}
+        prior = {}
         for run in data.get("workflow_runs", []):
             path = run.get("path")
             if (run.get("event") != "pull_request" or run.get("head_sha") != sha
                     or (run.get("head_repository") or {}).get("full_name") != repo
                     or not any(p.get("number") == n and (p.get("head") or {}).get("sha") == sha
-                               and (p.get("base") or {}).get("sha") == base_sha
                                for p in run.get("pull_requests", []))):
+                continue
+            if path not in prior or run["id"] > prior[path]["id"]:
+                prior[path] = run
+            if not any(p.get("number") == n and (p.get("head") or {}).get("sha") == sha
+                       and (p.get("base") or {}).get("sha") == base_sha for p in run.get("pull_requests", [])):
                 continue
             if path not in latest or run["id"] > latest[path]["id"]:
                 latest[path] = run
@@ -146,7 +177,26 @@ def maintenance_ready(repo):
                 or latest[p].get("conclusion") != "success" for p in required)
                 or any(r.get("status") != "completed" or r.get("conclusion") not in ("success", "skipped")
                        for r in latest.values())):
-            print(f"MAINTENANCE_AUTO_MERGE_QA_WAIT={n}")
+            absent = sorted(required-set(latest))
+            failed = sorted(p for p,r in latest.items() if r.get("status")=="completed" and r.get("conclusion") not in ("success","skipped"))
+            pending = sorted(p for p,r in latest.items() if r.get("status")!="completed")
+            # 오래된 검사와 미실행/실패를 구분한다. 이미 최신 head의 검사 중에는 재갱신하지 않는다.
+            print(f"MAINTENANCE_AUTO_MERGE_QA_WAIT={n} missing={','.join(absent)} pending={','.join(pending)} failed={','.join(failed)}")
+            if (mare and absent and not failed and required.issubset(prior)
+                    and all(r.get("status")=="completed" and r.get("conclusion")=="success" for p,r in prior.items() if p in required)
+                    and all(r.get("status")=="completed" and r.get("conclusion") in ("success","skipped") for r in prior.values())
+                    and any(p not in latest for p in required)):
+                # 기존 병합 열차의 GitHub 서버 갱신 사용. 성공 여부를 숨기거나 구 검사로 병합하지 않는다.
+                rc, current = gh(f"repos/{repo}/pulls/{n}")
+                brc, main = gh(f"repos/{repo}/git/ref/heads/main")
+                if (not rc and not brc and current.get("state")=="open" and current.get("mergeable_state") in ("clean","behind")
+                        and (current.get("head") or {}).get("sha")==sha and (current.get("base") or {}).get("sha")==base_sha
+                        and (main.get("object") or {}).get("sha")==base_sha):
+                    # PR base가 바뀌었어도 실제 head에 이미 main이 포함되었다면 update-branch는 no-op일 수 있다.
+                    rc, comparison = gh(f"repos/{repo}/compare/{base_sha}...{sha}")
+                    if not rc and comparison.get("behind_by",0)>0:
+                        code,_ = gh(f"repos/{repo}/pulls/{n}/update-branch","PUT",{"expected_head_sha":sha})
+                        print(f"MAINTENANCE_AUTO_MERGE_BASE_REFRESH={n}:{'REQUESTED' if not code else 'FAILED'}")
             continue
         # 권한과 SHA를 병합 직전에 다시 확인한다. 후보 브랜치의 코드는 여기서 실행하지 않는다.
         rc, current = gh(f"repos/{repo}/pulls/{n}")
@@ -163,8 +213,9 @@ def maintenance_ready(repo):
             print(f"MAINTENANCE_AUTO_MERGE_UNVERIFIED={n}")
             return 1
         print(f"MAINTENANCE_AUTO_MERGE_MERGED={n}:{merged['sha']}")
-        # Actions 토큰 병합은 push 이벤트를 재발행하지 않으므로 기존 공식 Studio 호출을 이어준다.
-        rc, _ = gh(f"repos/{repo}/actions/workflows/studio-autoqa.yml/dispatches", "POST", {"ref": "main"})
+        # Actions 토큰 병합은 push 이벤트를 재발행하지 않으므로 변경에 맞는 기존 실행기를 호출한다.
+        workflow = "owner-mare-essentia-assets.yml" if mare and changed & {mare_seed,mare_source,mare_workflow,mare_qa} else "studio-autoqa.yml"
+        rc, _ = gh(f"repos/{repo}/actions/workflows/{workflow}/dispatches", "POST", {"ref": "main"})
         if rc:
             print(f"MAINTENANCE_AUTO_MERGE_RECHECK_UNVERIFIED={n}")
             return 1
