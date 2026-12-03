@@ -544,6 +544,18 @@ test('central registered asset review runs at the end of canonical full QA in on
   assert.ok(full[central].code.includes('REVIEW_STUDIO_ONLY') && full[central].code.includes('folder.Name="PoseLab"'));
   const cleanup=full.findIndex(s=>s.code?.includes('REVIEW_STAGE_CLEANED'));
   assert.ok(cleanup>central,'중앙검수 정리 필수');
+  // 실제 회차 47044830786: 검수 중 새 세계 사건 GUI가 60장에 덮여 나왔다.
+  assert.match(full[central].code,/local reviewHiddenGuis=\{\}/);
+  const renderGuard=full[central].code.split('run:BindToRenderStep("MareShot"')[1];
+  assert.ok(renderGuard.includes('for _,g in reviewPlayerGui:GetChildren()') && renderGuard.includes('g.Enabled=false'));
+  assert.ok(full[cleanup].code.indexOf('UnbindFromRenderStep("MareShot")') < full[cleanup].code.indexOf('g.Enabled=true'));
+  assert.ok(full[cleanup].code.includes('_G.ReviewHiddenGuis=nil'));
+  for (let i=central+1;i<cleanup;i++) {
+    if (full[i].type!=='capture' || !full[i].name?.startsWith('review_')) continue;
+    const previous=full[i-1].type==='wait'?full[i-2]:full[i-1];
+    assert.equal(previous.type,'luau');
+    assert.ok(previous.code.includes('REVIEW_GUI_OCCLUSION:'),full[i].name+' 화면층 가림 검사 누락');
+  }
   assert.ok(!probe.some(s=>s.name?.startsWith('review_')||s.code?.includes('REVIEW_REGISTERED_ONLY_READY')));
   const allCaptures = full.filter(s=>s.type==='capture').map(s=>s.name);
   assert.equal(new Set(allCaptures).size, allCaptures.length);
