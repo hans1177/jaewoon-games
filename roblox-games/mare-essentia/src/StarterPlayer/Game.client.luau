@@ -7967,17 +7967,42 @@ function RENDERERS.status()
 			metric.TextSize = 14
 			metric.ZIndex = button.ZIndex + 2
 		end
-		local lastColumns, lastWidth
+		local lastColumns, lastWidth, lastCompact
 		local function fitIndex()
 			local width = bar.AbsoluteSize.X
 			if not bar.Parent or width <= 0 then return end
-			local cols = math.clamp(math.floor((width + 4) / 132), 1, 6)
-			if lastColumns == cols and lastWidth == width then return end
-			lastColumns, lastWidth = cols, width
+			-- [모바일 실화면] 선장실 8개 기능을 균형 있게 배치하고 본문 높이를 확보한다.
+			local compact = mainInner.AbsoluteSize.Y < 330 and mainInner.AbsoluteSize.X >= 500
+			local capacity = math.max(1, math.floor((width + 4) / 132))
+			local cols = if compact and capacity >= 8 then 8 elseif compact and capacity >= 4 then 4 else math.min(capacity, 6)
+			local cellH = if compact then 48 else 64
+			if lastColumns == cols and lastWidth == width and lastCompact == compact then return end
+			lastColumns, lastWidth, lastCompact = cols, width, compact
 			local rows = math.ceil(#metrics / cols)
 			grid.FillDirectionMaxCells = cols
-			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 64)
-			local height = rows * 64 + (rows - 1) * 4
+			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), cellH)
+			for _, button in bar:GetChildren() do
+				if button:IsA("TextButton") then
+					local icon = button:FindFirstChild("SectionMedallion")
+					if icon and icon:IsA("GuiObject") then
+						icon.Size = UDim2.fromOffset(if compact then 22 else 28, if compact then 22 else 28)
+						icon.Position = UDim2.fromOffset(7, if compact then 2 else 7)
+					end
+					local caption = button:FindFirstChild("PrintedCaption")
+					if caption and caption:IsA("TextLabel") then
+						caption.Position = UDim2.fromOffset(if icon then (if compact then 33 else 39) else 6, if compact then 2 else 5)
+						caption.Size = UDim2.new(1, if icon then (if compact then -39 else -45) else -12, 0, if compact then 24 else 29)
+						caption.TextSize = if compact then 15 else 17
+					end
+					local metric = button:FindFirstChild("SectionLiveMetric")
+					if metric and metric:IsA("TextLabel") then
+						metric.Position = UDim2.fromOffset(6, if compact then 27 else 39)
+						metric.Size = UDim2.new(1, -12, 0, if compact then 18 else 20)
+						metric.TextSize = if compact then 13 else 14
+					end
+				end
+			end
+			local height = rows * cellH + (rows - 1) * 4
 			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
 		end
 		bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitIndex)
