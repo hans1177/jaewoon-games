@@ -2,7 +2,7 @@
 // 파일명: tools/vibe-cc0-fetch.mjs
 // 자산 부족 시 CC0 자동 확보. 오너 규칙(레지스트리 externalSources의 prefetchAllowed:false / speculativeDownloadAllowed:false /
 // automaticAcquisitionWhenSelected:true)을 따른다: 미리 쌓지 않고, '부족한 분야'가 선택됐을 때만, 레지스트리에 CC0로 검증된 출처에서만 받는다.
-// 받은 팩은 후보일 뿐 승인되지 않는다(vibe-cc0-library.mjs approve 는 사람이).
+// 검증된 다운로드는 기존 연습용 원본 승인 장부에 자동 기록한다. 실제 게임 등록·시각·런타임 승격은 별도.
 // 사용: node tools/vibe-cc0-fetch.mjs --dir <라이브러리> [--family PROP] [--max 2] [--execute]
 //   --source <등록 출처 ID>: 명시적으로 선택한 부족 원본만 확보한다. --execute 없으면 계획만 출력한다.
 // 받는 방법: GitHub 저장소 → git clone --depth 1 / downloadUrl(https) → zip / 그 외(itch.io·kenney.nl 등 링크 불안정) → MANUAL: zip을 _inbox 에 넣고 ingest
@@ -11,7 +11,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {pathToFileURL,fileURLToPath} from 'node:url';
-import {libraryDir,scanLibrary,checkLicense,approvedLibraryParents,extractZipSafe,hasOtherTerms} from './vibe-cc0-library.mjs';
+import {libraryDir,scanLibrary,checkLicense,approvedLibraryParents,extractZipSafe,hasOtherTerms,approvePack} from './vibe-cc0-library.mjs';
 
 const here=path.dirname(fileURLToPath(import.meta.url));
 const isCc0=l=>/^CC0(?:-1\.0)?$/i.test(String(l||''));
@@ -61,6 +61,12 @@ export async function acquire(src,libDir,{allowLocal=false,maxBytes=500*1024*102
     const url=allowLocal&&src.localGitPath?src.localGitPath:src.sourceUrl;
     const r=spawnSync('git',['clone','--depth','1',url,dest],{encoding:'utf8',timeout:600000});
     if(r.status!==0){fs.rmSync(dest,{recursive:true,force:true});return {id:src.id,status:'DOWNLOAD_FAILED',error:String(r.stderr).slice(0,200)}}
+    const rev=spawnSync('git',['-C',dest,'rev-parse','HEAD'],{encoding:'utf8',timeout:15000});
+    const commit=String(rev.stdout||'').trim();
+    if(rev.status!==0||!/^([a-f0-9]{40}|[a-f0-9]{64})$/.test(commit)){
+      fs.rmSync(dest,{recursive:true,force:true});return {id:src.id,status:'SOURCE_REVISION_UNVERIFIED'};
+    }
+    sourceFileEvidence={sourceGitCommit:commit,visualQualityApproved:false,runtimeVerified:false};
     fs.rmSync(path.join(dest,'.git'),{recursive:true,force:true});
   }else if(method==='glb'){
     // [직접 원본] HTTPS 출처의 파일만 받는다. 다운로드는 제한된 크기와 시간으로 읽고,
@@ -135,14 +141,39 @@ export async function acquire(src,libDir,{allowLocal=false,maxBytes=500*1024*102
     }catch(e){fs.rmSync(dest,{recursive:true,force:true});return {id:src.id,status:'DOWNLOAD_FAILED',error:String(e.message).slice(0,160)}}
     finally{fs.rmSync(tmpZip,{force:true})}
   }
-  // 출처 기록(레지스트리의 CC0 검증 정보) — 이후 라이선스 증거 검사는 provenance.json 또는 팩 안의 라이선스 파일로 한다
-  fs.writeFileSync(path.join(dest,'provenance.json'),JSON.stringify({license:'CC0',sourceId:src.id,sourceUrl:src.sourceUrl,licenseEvidenceUrl:src.licenseEvidenceUrl,family:String(src.category||'PROP').toUpperCase(),acquiredAt:new Date().toISOString(),acquiredBy:'vibe-cc0-fetch',approved:false,...sourceFileEvidence},null,1));
-  // 팩 안에 CC0와 다른 조건이 적힌 라이선스 파일이 있으면 거절(레지스트리 정보가 틀렸을 가능성)
-  const textLic=fs.readdirSync(dest).filter(n=>/^licen[sc]e/i.test(n)).map(n=>fs.readFileSync(path.join(dest,n),'utf8').slice(0,20000));
-  if(textLic.some(hasOtherTerms)){
+  // 원본 파일의 실제 조건을 검증한다. 등록된 공급처 표기만으로 다른 권리나 로컬 변조를 덮지 않는다.
+  const licenseTexts=[],pending=[dest];
+  while(pending.length){
+    const parent=pending.pop();
+    for(const entry of fs.readdirSync(parent,{withFileTypes:true})){
+      // 다운로드한 팩의 경로 밖을 읽거나 승인하지 않는다.
+      const file=path.join(parent,entry.name);
+      if(entry.isSymbolicLink()){
+        fs.rmSync(dest,{recursive:true,force:true});return {id:src.id,status:'REJECTED_UNSAFE_PACK'};
+      }
+      if(entry.isDirectory()){pending.push(file);continue;}
+      if(entry.isFile()&&/^(licen[sc]e|copying)(?:[._-]|$)/i.test(entry.name))
+        licenseTexts.push(fs.readFileSync(file,'utf8').slice(0,20000));
+    }
+  }
+  if(licenseTexts.some(hasOtherTerms)){
     fs.rmSync(dest,{recursive:true,force:true});return {id:src.id,status:'REJECTED_LICENSE_MISMATCH'};
   }
-  return {id:src.id,status:'ACQUIRED_NEEDS_OWNER_APPROVAL',pack:src.id,hint:`승인: node tools/vibe-cc0-library.mjs approve --pack ${src.id} --by <이름>`};
+  const pinned=typeof src.downloadSha256==='string'&&/^[a-f0-9]{64}$/i.test(src.downloadSha256)&&
+    sourceFileEvidence.sourceSha256===src.downloadSha256.toLowerCase();
+  const actualCc0=licenseTexts.some(t=>/CC0|Creative Commons Zero|public domain dedication/i.test(t));
+  const sourceVerified=pinned||(actualCc0&&(Boolean(sourceFileEvidence.sourceGitCommit)||Boolean(sourceFileEvidence.sourceSha256)));
+  const proof={license:'CC0',sourceId:src.id,sourceUrl:src.sourceUrl,licenseEvidenceUrl:src.licenseEvidenceUrl,family:String(src.category||'PROP').toUpperCase(),acquiredAt:new Date().toISOString(),acquiredBy:'vibe-cc0-fetch',approved:false,...sourceFileEvidence,visualQualityApproved:false,runtimeVerified:false};
+  const proofPath=path.join(dest,'provenance.json');
+  fs.writeFileSync(proofPath,JSON.stringify(proof,null,1));
+  if(!sourceVerified)return {id:src.id,status:'ACQUIRED_SOURCE_EVIDENCE_REQUIRED',pack:src.id};
+  const pack=scanLibrary(libDir).packs.find(p=>p.name===src.id);
+  if(!pack?.licenseOk||!pack.files.length||pack.files.some(x=>x.bytes<=0))
+    return {id:src.id,status:'ACQUIRED_SOURCE_EVIDENCE_REQUIRED',pack:src.id};
+  // 기존 승인 장부에 파일별 해시를 고정한다. 이는 원본 재료 사용 승인만이며 게임 등록 승인이 아니다.
+  approvePack(libDir,src.id,'VIBE_VERIFIED_CC0_SOURCE');
+  fs.writeFileSync(proofPath,JSON.stringify({...proof,approved:true,approvalScope:'SOURCE_MATERIAL_ONLY'},null,1));
+  return {id:src.id,status:'ACQUIRED_AUTO_APPROVED_SOURCE_ONLY',pack:src.id};
 }
 
 export function plan({registry,repoRoot,libDir,family=null,sourceId=null,max=2,design=null,wanted=null,minPerFamily=JSON.parse(fs.readFileSync(path.join(here,'vibe-cc0-shortage.json'),'utf8')).minPerFamily,allowLocal=false}){
@@ -228,7 +259,7 @@ if(import.meta.url===pathToFileURL(process.argv[1]||'').href){
     if(!a.includes('--execute')){console.log('VIBE_CC0_FETCH_PLAN_ONLY (--execute 를 주면 받는다)');process.exit(0)}
     for(const p of picks)console.log(JSON.stringify(await acquire(p.src,libDir)));
     scanLibrary(libDir);
-    console.log('VIBE_CC0_FETCH_DONE (받은 팩은 후보일 뿐이다. 승인은 사람이: approve)');
+    console.log('VIBE_CC0_FETCH_DONE (검증 원본 자동 승인, 증빙 부족 보류, 게임 승격 별도)');
   }catch(e){console.error(String(e.message||e));process.exit(1)}
   })();
 }
