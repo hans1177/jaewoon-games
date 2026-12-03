@@ -124,7 +124,7 @@ def maintenance_ready(repo):
         head, base = pr.get("head") or {}, pr.get("base") or {}
         sha = head.get("sha", "")
         base_sha = base.get("sha", "")
-        if (pr.get("state") != "open" or pr.get("draft") or pr.get("mergeable_state") != "clean"
+        if (pr.get("state") != "open" or pr.get("draft") or pr.get("mergeable_state") not in ("clean", "behind")
                 or (pr.get("user") or {}).get("login") != "hans1177"
                 or (head.get("repo") or {}).get("full_name") != repo
                 or (base.get("repo") or {}).get("full_name") != repo or base.get("ref") != "main"
@@ -153,6 +153,8 @@ def maintenance_ready(repo):
             if mare_fetch_qa in changed:
                 required |= {".github/workflows/vibe-qa.yml",".github/workflows/vibe-regression.yml",".github/workflows/vibe-variation-practice.yml"}
         else:
+            continue
+        if not mare and pr.get("mergeable_state") != "clean":
             continue
         rc, data = gh(f"repos/{repo}/actions/runs?event=pull_request&head_sha={sha}&per_page=100")
         if rc or data.get("total_count", 0) > 100:
