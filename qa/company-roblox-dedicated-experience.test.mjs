@@ -2031,6 +2031,19 @@ test('Mare naval steering, sixteen regional coasts, dynamic weather, mobile HUD,
   assert.match(src,/local coastIndex = regions\[sceneSeed % #regions \+ 1\]/);
   assert.match(src,/folder:SetAttribute\("NavalEnvironmentCount", #coasts\)/);
   assert.match(src,/folder:SetAttribute\("NavalTimePhase", phase\)/);
+  // 실제 야간 촬영에서 선체가 거의 검게 보인 회귀: 최초 진입과 시간 갱신 모두 같은 야간 광량.
+  for (const value of ['Color3.fromRGB(153, 171, 200)','Color3.fromRGB(120, 139, 164)','math.max(savedLighting.exposure, 0.65)']) {
+    assert.equal(src.split(value).length-1,2,'night entry and time cycle share light floor');
+  }
+  assert.ok(src.includes('colorGrade.Brightness = 0.09 - 0.065 * daylight'));
+  assert.ok(src.includes('lighting.Ambient, lighting.ExposureCompensation = savedLighting.indoorAmbient, savedLighting.exposure'));
+  const mobileSteps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
+  assert.ok(mobileSteps.some(x=>x.code?.includes('UI_MOBILE_PORTRAIT_FIT_SIMULATED')&&x.code.includes('math.floor(safe.Y)-16')));
+  assert.ok(mobileSteps.some(x=>x.code?.includes('MOBILE_SIMULATION_PANEL_CLIPPED')&&x.code.includes('main.AbsolutePosition-gui.AbsolutePosition')));
+  for(const safeH of [402,475,580,740]){
+    const h=Math.min(580,safeH-16),w=Math.min(420,Math.floor(h*420/580));
+    assert.ok(w>=279&&w<h&&h+16<=safeH);
+  }
   assert.match(src,/folder:SetAttribute\("NavalWeatherMode", mode\)/);
   assert.match(src,/local portLat, portLon = tonumber\(opts\.portLat\), tonumber\(opts\.portLon\)/);
   assert.match(src,/for i = 1, \(if MOBILE_VFX then 12 else 20\) do/,'foam attachments remain bounded on mobile and desktop');
