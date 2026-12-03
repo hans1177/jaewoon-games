@@ -5278,7 +5278,10 @@ function FieldScene.start(opts)
 			local damp = if weather == "옅은 안개" then 0.62 elseif weather == "소나기" then 0.71
 				elseif weather == "눈" or weather == "비" then 0.80 else 1
 			lighting.ClockTime = clock
-			lighting.Brightness = (0.52 + 1.58 * sun) * (if weather == "소나기" then 0.78 else 1)
+			-- [야간 식별] 실제 런던 근교 22시 촬영에서 인물의 몸체가 검게 뭉쳤다.
+			-- 기존 태양·날씨 흐름은 유지하고 낮으로 갈수록 보조광을 부드럽게 제거한다.
+			local nightFill = 1 - math.clamp(sun / 0.35, 0, 1)
+			lighting.Brightness = (0.52 + 1.58 * sun + 0.28 * nightFill) * (if weather == "소나기" then 0.78 else 1)
 			lighting.FogEnd = math.max(105, biome.fogEnd * damp)
 			lighting.FogStart = math.min(120, lighting.FogEnd * 0.35)
 			if lightSave.FieldClouds and lightSave.FieldClouds.Parent then
@@ -5305,7 +5308,9 @@ function FieldScene.start(opts)
 					else (0.3 + 0.35 * Pose.visualScale())
 			end
 			lighting.Ambient = biome.fog:Lerp(Color3.fromRGB(83, 103, 132), if sun < 0.5 then 0.77 else 0.54)
+				:Lerp(Color3.fromRGB(145, 151, 166), nightFill * 0.55)
 			lighting.OutdoorAmbient = biome.fog:Lerp(Color3.fromRGB(112, 127, 151), if sun < 0.5 then 0.69 else 0.45)
+				:Lerp(Color3.fromRGB(162, 171, 190), nightFill * 0.48)
 			if weather == "소나기" and now >= flashNext then
 				flashUntil = now + 0.18
 				flashNext = now + climateRng:NextNumber(14, 28)
