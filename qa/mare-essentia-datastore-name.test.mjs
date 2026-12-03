@@ -6127,8 +6127,8 @@ test('마레 검사기는 동일 회차 증빙만 재사용하고 시간 초과 
     assert.doesNotMatch(foreign.output,/MARE_CASE_REUSED=/);
     // CPU 수와 검사 범위별로 실제 실행 사례가 빠지거나 중복되지 않는지 확인.
     const full=['nations','view-1','view-2','view-3','view-4','economy','core','action_combat','weapons','save_compat','tts_budget','knowledge_battle','jobskills','resident_life','resident_sim','story_links','economy_sim','naval_sim'];
-    for(const scope of ['full','scene']) for(const cpus of [1,2,4,7,32]){
-      const result=invoke(1,'','0',String(100+cpus+(scope==='scene'?100:0)),scope,cpus);
+    for(const scope of ['full','scene','asset_metadata']) for(const cpus of [1,2,4,7,32]){
+      const result=invoke(1,'','0',String(100+cpus+(['full','scene','asset_metadata'].indexOf(scope)*100)),scope,cpus);
       assert.equal(result.status,0,result.output);
       assert.match(result.output,new RegExp('MARE_LOGIC_WORKERS='+Math.min(cpus,7)+'\\b'));
       const cases=fs.readFileSync(path.join(result.log,'summary.tsv'),'utf8').trim().split('\n').slice(1).map(line=>line.split('\t')[0]);
@@ -6140,4 +6140,38 @@ test('마레 검사기는 동일 회차 증빙만 재사용하고 시간 초과 
       assert.match(result.output,new RegExp('CASES='+expected.length+' FINAL_EXIT=0'));
     }
   } finally { fs.rmSync(temp,{recursive:true,force:true}); }
+});
+
+// [개발 검사 경량화] 기존 범위 함수 자체를 실행하며 혼합 변경은 전수 검사로 되돌린다.
+test('마레 반입 및 장부 경량화는 정확한 파일 집합만 허용한다',{skip:process.platform==='win32'},async()=>{
+  const {spawnSync}=await import('node:child_process');
+  const os=await import('node:os'),path=await import('node:path');
+  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'mare-scope-'));
+  const runner='roblox-games/mare-essentia/tests/run.sh';
+  const ledger='roblox-games/mare-essentia/assets-wanted.json';
+  const intake=['.github/workflows/owner-mare-essentia-assets.yml','qa/vibe-engine-v8.test.mjs','roblox-games/mare-essentia/assets/inbox-hold/People/resident-trial-review.json'];
+  try {
+    const file=path.join(temp,'scope');
+    for(const [files,expected] of [
+      [[ledger],'asset_metadata'],[intake,'asset_metadata'],[[...intake].reverse(),'asset_metadata'],
+      [[], 'full'],[[ledger,ledger],'full'],[[ledger,...intake],'full'],
+      [[intake[0]],'full'],[intake.slice(0,2),'full'],
+      [[...intake,'tools/devloop/register_asset.py'],'full'],
+      [[...intake,'roblox-games/mare-essentia/src/ServerScriptService/Services/SaveService.luau'],'full'],
+      [[ledger,'roblox-games/mare-essentia/assets/people/hair_china_female.glb'],'full'],
+      [[ledger,runner],'full'],
+      [['roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau'],'scene']
+    ]){
+      fs.writeFileSync(file,files.length?files.join('\n')+'\n':'');
+      const result=spawnSync('bash',[runner,'scope',file],{encoding:'utf8'});
+      assert.equal(result.status,0,result.stderr);
+      assert.equal(result.stdout.trim(),expected,files.join(','));
+    }
+    const source=readText(runner),flow=readText('.github/workflows/devloop-gates.yml');
+    assert.match(source,/python3 "\$ROOT\/tools\/devloop\/asset_check\.py"/);
+    assert.match(source,/if \[\[ "\$qa_scope" != scene \]\]; then\n[ \t]*echo "== 런던 GLB 등록 검사 회귀 =="/);
+    assert.match(source,/if \[\[ "\$qa_scope" == scene \]\]; then\n  echo "MARE_QA_DEFERRED=UNCHANGED_ASSET_COLOR/);
+    assert.match(flow,/MARE_RESIDENT_GENERATION_DEFERRED=UNCHANGED_ORIGINAL_AND_PRODUCER/);
+    assert.ok(flow.includes('== "$PR_BASE"')&&flow.includes('== "$PUSH_BEFORE"')&&flow.includes('git diff --no-renames --name-status'));
+  }finally{fs.rmSync(temp,{recursive:true,force:true});}
 });
