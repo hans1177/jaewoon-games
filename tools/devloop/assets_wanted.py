@@ -1569,6 +1569,74 @@ def animal_source_practice():
         except (OSError, ValueError, TypeError, AttributeError):
             print("MARE_STUDIO_SOURCE_PRIORITY_UNAVAILABLE")
     print("MARE_STUDIO_SOURCE_PRIORITY_COUNT=" + str(len(studio_priority)))
+    # [배경 원본 검수 인계] 기존 보관 파일과 출처를 다시 대조해 기존 렌더 목록에 연결한다.
+    # 지역 가공용 부품은 부품 후보로만 표시하며 등록 승인으로 승격하지 않는다.
+    report["sceneCandidates"] = []
+    for kind in ("Town", "Naval", "Terrain"):
+        directory = os.path.join(os.path.dirname(hold), kind)
+        if not os.path.isdir(directory) or os.path.islink(directory):
+            continue
+        for filename in sorted(os.listdir(directory)):
+            match = re.fullmatch(r"gobkit-free-([a-z0-9_-]+)\.glb\.license\.json", filename)
+            if not match or scene_targets.get(match[1]) != kind:
+                continue
+            name = match[1]
+            key = kind + "/" + name
+            proof_path = os.path.join(directory, filename)
+            source = proof_path.removesuffix(".license.json")
+            if any(p in blocked_paths or os.path.islink(p) or not os.path.isfile(p)
+                   for p in (source, proof_path)):
+                continue
+            try:
+                proof = read_json(proof_path)
+                entry = proof["publisherEntry"]
+                digest = proof["sourceSha256"]
+                size = proof["bytes"]
+                row = registry.get(key, {})
+                regional = proof.get("regionalAdaptationRequired") is True
+                role = proof.get("sourceRole", "")
+                if (proof.get("license") != "CC0-1.0" or proof.get("commercialUseAllowed") is not True
+                        or proof.get("sourceAcquisition") != "PUBLISHER_FREE_CATALOG_HELD_ONLY"
+                        or proof.get("sourcePage") != "https://gobkit.com/api/free"
+                        or not proof.get("author") or proof.get("candidateTargetIds") != [key]
+                        or proof.get("externalRevisionPinned") is not False
+                        or not re.fullmatch(r"[a-f0-9]{64}", proof.get("publisherManifestSha256", ""))
+                        or entry.get("url") != proof.get("source")
+                        or entry.get("license") != "CC0 1.0 (public domain) — free for any use, commercial or personal, no attribution required."
+                        or not re.fullmatch(r"https://gobkit\.com/freebies/[A-Za-z0-9_-]+/[A-Za-z0-9_-]+\.glb", entry["url"])
+                        or not re.fullmatch(r"[A-Za-z0-9 _-]{1,80}", entry["name"])
+                        or (regional and (not re.fullmatch(r"[a-z0-9_]+", role) or entry.get("sourceRole") != role
+                                          or entry.get("regionalAdaptationRequired") is not True))
+                        or (not regional and (entry.get("regionalAdaptationRequired") is True
+                            or re.sub(r"[ -]+", "_", entry["name"].lower()) != name.replace("-", "_")))
+                        or not re.fullmatch(r"[a-f0-9]{64}", digest) or digest != proof.get("originalSha256")
+                        or digest in blocked_hashes or digest in seen
+                        or (row.get("assetId") and (row.get("sourceSha256") != digest
+                            or row.get("assetType") != "Model" or str(row["assetId"]) in blocked_ids))
+                        or type(size) is not int or not 28 <= size <= 5_000_000
+                        or os.path.getsize(source) != size):
+                    raise ValueError("SCENE_SOURCE_PROVENANCE")
+                with open(source, "rb") as handle:
+                    data = handle.read(5_000_001)
+                if (len(data) != size or hashlib.sha256(data).hexdigest() != digest
+                        or hashlib.sha1(("blob %d\0" % size).encode()+data).hexdigest() != proof.get("downloadedBlobSha")):
+                    raise ValueError("SCENE_SOURCE_HASH")
+                geometry = inspect_held_animal_glb(data)
+                if geometry["triangles"] != proof.get("triangles"):
+                    raise ValueError("SCENE_SOURCE_GEOMETRY")
+            except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, struct.error):
+                report["rejected"].append({"name":name,"sceneKind":kind,"state":"HELD_SCENE_SOURCE_UNVERIFIED"})
+                continue
+            seen.add(digest)
+            report["sceneCandidates"].append({
+                "name":name,"sceneKind":kind,"targets":[key],"source":source,"directModel":True,
+                "modelMembers":[{"member":os.path.basename(source),"format":"GLB","bytes":size,"sha256":digest}],
+                "sourceSha256":digest,"bytes":size,"license":proof["license"],
+                "sourceUrl":proof["source"],"licenseEvidenceUrl":proof["sourcePage"],"geometry":geometry,
+                "regionalAdaptationRequired":regional,"sourceRole":role,
+                "visualQualityApproved":False,"registrationApproved":False,"actualRobloxRuntimeVerified":False,
+                "state":"HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING"})
+
     if (not any(arg.startswith("--animal-preview-dir=") for arg in sys.argv)
             or os.path.islink(os.path.dirname(hold)) or os.path.islink(hold)):
         return report
@@ -1830,15 +1898,19 @@ def animal_source_practice():
         report["newOriginals"].append(source)
         if scene:
             print("MARE_SCENE_PUBLISHER_ORIGINAL_HELD", target_ids[0], digest)
-            continue
-        report["candidates"].append({
-            "name":name,"targets":sorted(targets[name]),"source":source,
+            if source_kind not in ("Town", "Naval", "Terrain"):
+                continue
+        report["sceneCandidates" if scene else "candidates"].append({
+            **({"sceneKind":source_kind,"regionalAdaptationRequired":entry.get("regionalAdaptationRequired") is True,
+                "sourceRole":entry.get("sourceRole", "")} if scene else {}),
+            "name":name,"targets":target_ids,"source":source,
             "directModel":True,"modelMembers":[{"member":os.path.basename(source),"format":"GLB",
                 "bytes":len(data),"sha256":digest}],"sourceSha256":digest,"bytes":len(data),"license":"CC0-1.0",
             "sourceUrl":entry["url"],"licenseEvidenceUrl":proof["sourcePage"],"geometry":geometry,
             "speciesVerified":False,"visualQualityApproved":False,"registrationApproved":False,
             "actualRobloxRuntimeVerified":False,"state":"HELD_PUBLISHER_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING"})
-        print("MARE_ANIMAL_PUBLISHER_ORIGINAL_HELD",name,digest)
+        if not scene:
+            print("MARE_ANIMAL_PUBLISHER_ORIGINAL_HELD",name,digest)
     return report
 
 
@@ -1893,14 +1965,14 @@ def materialize_animal_review_member(data, filename, target, member, dest):
 
 
 def render_animal_review_candidates(report, out):
-    candidates = [row for row in report["candidates"] if row.get("modelMembers")]
+    candidates = [row for row in report["candidates"] + report.get("sceneCandidates", []) if row.get("modelMembers")]
     # 기존 메인 장부의 동일 원본 관찰만 순환 우선순위에 사용한다. 승인이나 현재 렌더 증거로 승격하지 않는다.
     last = {}
     try:
         previous_audit = json.loads(subprocess.check_output(
             ["git", "show", "HEAD:" + os.path.join(root, "assets-wanted.json")],
             timeout=30, stderr=subprocess.DEVNULL))["animalSourcePractice"]
-        previous = previous_audit["candidates"]
+        previous = previous_audit["candidates"] + previous_audit.get("sceneCandidates", [])
         last = previous_audit.get("lastPreviewRun", {})
         if isinstance(last, dict):
             # 과거 실행 요약만 보존하며 신규 다운로드·렌더 승인으로 재사용하지 않는다.
@@ -1910,10 +1982,10 @@ def render_animal_review_candidates(report, out):
         last = {}
     if not isinstance(last, dict):
         last = {}
-    prior = {(r.get("name"), r.get("sourceSha256"), tuple(m.get("sha256") for m in r.get("modelMembers", []))): r
+    prior = {(r.get("sceneKind"), r.get("name"), r.get("sourceSha256"), tuple(m.get("sha256") for m in r.get("modelMembers", []))): r
              for r in previous if isinstance(r, dict)}
     for row in candidates:
-        identity = (row["name"], row["sourceSha256"], tuple(m["sha256"] for m in row["modelMembers"]))
+        identity = (row.get("sceneKind"), row["name"], row["sourceSha256"], tuple(m["sha256"] for m in row["modelMembers"]))
         old = prior.get(identity, {})
         # 동일 원본의 최근 렌더·수리 결과는 이력으로만 보존한다.
         # 현재 실행의 sourcePreview/qualityCandidate는 실제 신규 파일 검증에서만 채운다.
@@ -1964,7 +2036,9 @@ def render_animal_review_candidates(report, out):
             if isinstance(reason, str) and re.fullmatch(r"SOURCE_PREVIEW_[A-Z_]+", reason):
                 row["priorRenderFailureReason"] = reason
         geometry = row.get("geometry", {})
-        if type(geometry.get("triangles")) is int:
+        if row.get("sceneKind") and type(geometry.get("triangles")) is int:
+            row["geometryQualityState"] = "SCENE_GEOMETRY_MEASURED"
+        elif type(geometry.get("triangles")) is int:
             row["geometryQualityState"] = ("MOBILE_BUDGET_MET" if geometry.get("mobileGeometryWithinBudget") is True
                                            else "SOURCE_GEOMETRY_REPAIR_REQUIRED")
     report["sourcePreviewState"] = "NOT_REQUESTED" if not out else "NO_MODEL_CANDIDATES"
@@ -2028,7 +2102,7 @@ def render_animal_review_candidates(report, out):
     fresh = [row for row in ordered if not row.get("sourceVisualObservation") and not row.get("priorRenderRetry")]
     preferred = [row for row in fresh if row.get("geometryQualityState") != "SOURCE_GEOMETRY_REPAIR_REQUIRED"]
     # 한 자리만 실제 수리에 배정하고 기존 신규·재시도 순환도 유지한다.
-    quality = [row for row in ordered if row.get("license") == "CC0-1.0"
+    quality = [row for row in ordered if not row.get("sceneKind") and row.get("license") == "CC0-1.0"
                and row.get("directModel") is True
                and row.get("geometryQualityState") == "SOURCE_GEOMETRY_REPAIR_REQUIRED"
                and 0 < (row.get("geometry", {}).get("triangles") or 0) < 1000
@@ -2049,6 +2123,12 @@ def render_animal_review_candidates(report, out):
              and row["lastQualityComparison"].get("sourceMemberSha256") == row["modelMembers"][0]["sha256"]
              and row["lastQualityComparison"].get("candidateSha256") == row["lastQualityCandidate"].get("sha256"))))
     selected = []
+    # 기존 3개 검수 자리 중 하나는 배경 누락/재시도 후보에 보장한다.
+    pending_scene = next((row for row in ordered if row.get("sceneKind") and
+                          row.get("sourceVisualObservation", {}).get("state") not in
+                          ("SOURCE_VISUAL_OBSERVED_ONLY", "VISUAL_CONTENT_BLOCKED", "VISUAL_IDENTITY_REPAIR_REQUIRED")), None)
+    if pending_scene is not None:
+        selected.append(pending_scene)
     for pool, limit in ((quality, 1), (retry, 1), (preferred, 1), (fresh, 3), (retry, 3), (ordered, 3)):
         for row in pool:
             if len(selected) >= 3 or limit <= 0:
@@ -2154,7 +2234,8 @@ def render_animal_review_candidates(report, out):
                     frames.append(frame)
                 if len({f["name"] for f in frames}) != 3:
                     raise ValueError("SOURCE_PREVIEW_FRAME_DUPLICATE")
-                row["geometryQualityState"] = ("MOBILE_BUDGET_MET" if 1000 <= audit["triangles"] <= 3000
+                row["geometryQualityState"] = ("SCENE_GEOMETRY_MEASURED" if row.get("sceneKind") else
+                                               "MOBILE_BUDGET_MET" if 1000 <= audit["triangles"] <= 3000
                                                and sum(a["bones"] for a in audit["armatures"]) <= 50
                                                else "SOURCE_GEOMETRY_REPAIR_REQUIRED")
                 row["sourcePreview"] = {"state": "RENDERED_AWAITING_VISUAL_REVIEW",
@@ -2334,6 +2415,8 @@ if animal_audit:
             "downloadAttempts": animal_audit.get("downloadAttempts", 0),
             "newOriginalCount": len(animal_audit.get("newOriginals", [])),
             "sourcePreviewState": animal_audit.get("sourcePreviewState"),
+            "sceneRenderedCount": sum(row.get("sourcePreview", {}).get("state") == "RENDERED_AWAITING_VISUAL_REVIEW"
+                                      for row in animal_audit.get("sceneCandidates", [])),
             "renderedCount": sum(row.get("sourcePreview", {}).get("state") == "RENDERED_AWAITING_VISUAL_REVIEW"
                                  for row in animal_audit.get("candidates", [])),
             "renderFailures": [{"name": row["name"], "reason": row["sourcePreview"].get("failureReason")}
