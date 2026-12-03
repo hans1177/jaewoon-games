@@ -1277,7 +1277,29 @@ print('MARE_SCENE_PREVIEW_SELECTION=PASS')
   assert.match(uploader,/row\.sourceSha256!==preview\.sourceMemberSha256/);
   assert.match(uploader,/subjectMatch:value\.subjectMatch/);
   assert.match(uploader,/reviewScope:'SOURCE_OBSERVATION_ONLY'/);
-  assert.ok(source.includes('from studio_report import health'));
+  assert.ok(source.includes('from studio_report import health, signature, scene_visual_similarity'));
+  assert.ok(source.includes('SOURCE_PREVIEW_NATIVE_IMAGE_DEPENDENCY'));
+  assert.ok(source.includes('PIXEL_REFERENCE_ONLY'));
+  assert.ok(source.includes('"referenceComparison"'));
+  const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
+  assert.match(workflow,/from PIL import Image, ImageStat/);
+  const compareFixture=String.raw`
+import ast,re
+from pathlib import Path
+tree=ast.parse(Path('tools/devloop/studio_report.py').read_text())
+nodes=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in ('similarity','scene_visual_similarity')]
+exec(compile(ast.Module(body=nodes,type_ignores=[]),'scene-visual-reference','exec'))
+def frame(name,layout='00ff'*288):
+    return dict(name=name,sha256='a'*64,contrast=10,colorSignature=('ff'+'00'*31)*3,layoutSignature=layout)
+frames=[frame(name) for name in ('front.png','rear.png','side.png')]
+assert scene_visual_similarity(frames,frames)==1
+opposite=[frame(f['name'],'ff00'*288) for f in frames]
+assert scene_visual_similarity(frames,opposite)==0.4
+assert scene_visual_similarity(frames,frames[:2]) is None
+assert scene_visual_similarity(frames,[dict(f,contrast=0) for f in frames]) is None
+assert scene_visual_similarity(frames,[dict(f,colorSignature='00') for f in frames]) is None
+`;
+  execFileSync('python3',['-c',compareFixture],{timeout:15000});
   assert.ok(source.includes('"semanticVerified": False'));
   assert.ok(source.includes('SOURCE_PREVIEW_EMPTY_PIXELS'));
   assert.ok(uploader.includes('SOURCE_NATIVE_IMAGE_EVIDENCE_INVALID'));
@@ -3642,6 +3664,30 @@ test('문화권 데이터셋 수급은 기존 보관 경로에서 CC0와 동일 
   assert.ok(residentCollector.includes('targets = (landmark,) + targets[:2]'));
   assert.ok(residentCollector.includes('for query in ordered_queries[:2]:'));
   assert.ok(residentCollector.includes('MARE_DATASET_SOURCE_FAILURE'));
+  assert.ok(residentCollector.includes('MARE_DATASET_SEARCH_FILTER_RETRY'));
+  assert.ok(residentCollector.includes('if error.code != 400 or not search_filters:'));
+  assert.ok(residentCollector.includes('if http_status == 400:'));
+  assert.ok(residentCollector.includes('detail.get("isDownloadable") is not True'));
+  assert.ok(residentCollector.includes('(detail.get("license") or {}).get("slug") != "cc0"'));
+  execFileSync('python3',['-c', [
+    'import ast,json,urllib.parse,urllib.error',
+    'tree=ast.parse(open("tools/devloop/assets_wanted.py",encoding="utf-8").read())',
+    'collector=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="collect_resident_objaverse")',
+    'loop=next(n for n in ast.walk(collector) if isinstance(n,ast.For) and ast.unparse(n.iter)=="ordered_queries[:2]")',
+    'compiled=compile(ast.Module(body=[loop],type_ignores=[]),"<search-recovery>","exec")',
+    'for status in (400,429,503):',
+    ' calls=[]',
+    ' def read(url,limit):',
+    '  calls.append(urllib.parse.parse_qs(urllib.parse.urlsplit(url).query))',
+    '  if len(calls)==1: raise urllib.error.HTTPError(url,status,"test",{},None)',
+    '  return json.dumps({"results":[{"uid":"test"}]})',
+    ' ns=dict(urllib=urllib,json=json,read_public=read,api="https://example.org/",license_uid="test",search_filters=True,ordered_queries=["test"])',
+    ' try: exec(compiled,ns)',
+    ' except urllib.error.HTTPError as e: assert status!=400 and e.code==status',
+    ' else: assert status==400 and ns["search_filters"] is False',
+    ' assert len(calls)==(2 if status==400 else 1)',
+    ' if status==400: assert set(calls[1])=={"type","q"}',
+  ].join('\n')],{stdio:'pipe'});
   assert.ok(residentCollector.includes('if http_status in (429, 503):'));
   assert.ok(code.includes('MARE_SOURCE_ARCHIVE_INVENTORY_UNAVAILABLE'));
   assert.ok(code.includes('for row in report["candidates"] if row.get("modelMembers")'));

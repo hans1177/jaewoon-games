@@ -181,6 +181,38 @@ def similarity(a, b):
     return 0.4 * color + 0.6 * max(0.0, corr)
 
 
+# [배경 자체 시각 비교] 같은 각도의 실제 색·구도 특징만 비교한다.
+# 정체·문화권·안전·등록 여부를 추정하거나 승인하지 않는다.
+def scene_visual_similarity(current, reference):
+    import math
+    scores = []
+    angles = ("front.png", "rear.png", "side.png")
+    for angle in angles:
+        pair = []
+        for frames in (current, reference):
+            if not isinstance(frames, list) or len(frames) != 3:
+                return None
+            matches = [f for f in frames if isinstance(f, dict) and f.get("name") == angle]
+            if len(matches) != 1:
+                return None
+            row = matches[0]
+            color, layout = row.get("colorSignature"), row.get("layoutSignature")
+            if (not re.fullmatch(r"[a-f0-9]{64}", str(row.get("sha256", "")))
+                    or not isinstance(color, str) or not re.fullmatch(r"[a-f0-9]{192}", color)
+                    or not isinstance(layout, str) or not re.fullmatch(r"[a-f0-9]{1152}", layout)
+                    or not isinstance(row.get("contrast"), (int, float))
+                    or not math.isfinite(row["contrast"]) or row["contrast"] < 1):
+                return None
+            hist = [x / 255 for x in bytes.fromhex(color)]
+            levels = list(bytes.fromhex(layout))
+            mean = sum(levels) / len(levels)
+            if any(not 0.95 <= sum(hist[i:i + 32]) <= 1.05 for i in (0, 32, 64)):
+                return None
+            pair.append((hist, [v - mean for v in levels]))
+        scores.append(max(0.0, min(1.0, similarity(*pair))))
+    return round(sum(scores) / 3, 4)
+
+
 def sheet(paths, out, title):
     W, H, COLS = 400, 225, 4
     rows = (len(paths) + COLS - 1) // COLS
