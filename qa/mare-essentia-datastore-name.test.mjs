@@ -6112,16 +6112,16 @@ test('마레 검사기는 동일 회차 증빙만 재사용하고 시간 초과 
     assert.equal(foreign.status,0,foreign.output);
     assert.doesNotMatch(foreign.output,/MARE_CASE_REUSED=/);
     // CPU 수와 검사 범위별로 실제 실행 사례가 빠지거나 중복되지 않는지 확인.
-    const full=['nations','view-1','view-2','view-3','view-4','view-5','view-6','view-7','view-8','economy','core','action_combat','weapons','save_compat','tts_budget','knowledge_battle','jobskills','resident_life','resident_sim','story_links','economy_sim','naval_sim'];
+    const full=['nations','view-1','view-2','view-3','view-4','economy','core','action_combat','weapons','save_compat','tts_budget','knowledge_battle','jobskills','resident_life','resident_sim','story_links','economy_sim','naval_sim'];
     for(const scope of ['full','scene']) for(const cpus of [1,2,4,7,32]){
       const result=invoke(1,'','0',String(100+cpus+(scope==='scene'?100:0)),scope,cpus);
       assert.equal(result.status,0,result.output);
       assert.match(result.output,new RegExp('MARE_LOGIC_WORKERS='+Math.min(cpus,7)+'\\b'));
       const cases=fs.readFileSync(path.join(result.log,'summary.tsv'),'utf8').trim().split('\n').slice(1).map(line=>line.split('\t')[0]);
-      const expected=scope==='full'?full:full.slice(9);
+      const expected=scope==='full'?full:full.slice(5);
       assert.deepEqual(cases.slice().sort(),expected.slice().sort());
-      if(scope==='full') for(let shard=1;shard<=8;shard++) {
-        assert.equal(fs.readFileSync(path.join(result.log,`view-${shard}.first.log`),'utf8').trim(),`mock logic.test.luau -a views ${shard} 8`);
+      if(scope==='full') for(let shard=1;shard<=4;shard++) {
+        assert.equal(fs.readFileSync(path.join(result.log,`view-${shard}.first.log`),'utf8').trim(),`mock logic.test.luau -a views ${shard} 4`);
       }
       assert.match(result.output,new RegExp('CASES='+expected.length+' FINAL_EXIT=0'));
     }
