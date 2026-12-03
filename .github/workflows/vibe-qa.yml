@@ -199,6 +199,8 @@ jobs:
         run: node --test qa/vibe-visual-runtime-quality.test.mjs qa/vibe-premium-character-pipeline.test.mjs qa/vibe-adaptive-climb-ik.test.mjs qa/vibe-motion-engine.test.mjs qa/vibe-cinematic-polish.test.mjs
 
       - name: Validate composable motion director
+        # 장면 전용 변경은 기존 공용 엔진/제작기 검사를 반복하지 않는다.
+        if: steps.qa_scope.outputs.mode != 'scene'
         run: node --test qa/vibe-motion-director.test.mjs
 
       - name: Validate studio asset universe
@@ -214,6 +216,8 @@ jobs:
           node --test qa/vibe-studio-asset-universe.test.mjs
 
       - name: Validate narrative story quest persona and memory
+        # 장면 전용 변경은 기존 공용 엔진/제작기 검사를 반복하지 않는다.
+        if: steps.qa_scope.outputs.mode != 'scene'
         run: |
           node --test qa/vibe2-artbook-story-core.test.mjs
           node --test qa/vibe-runtime-actor-ai.test.mjs
@@ -379,6 +383,8 @@ jobs:
           fi
 
       - name: Verify CC0 source acquisition, native production and registry recovery
+        # 장면 전용 변경은 기존 공용 엔진/제작기 검사를 반복하지 않는다.
+        if: steps.qa_scope.outputs.mode != 'scene'
         run: |
           python -m py_compile assets/native-authoring/build-game-visual.py
           # 신규 오디오의 부모 해시뿐 아니라 실제 인코딩·디코딩도 검증한다.
@@ -387,6 +393,8 @@ jobs:
           node --test qa/vibe-cc0-chain.test.mjs
 
       - name: Run integrated regression
+        # 장면 전용 변경은 기존 공용 엔진/제작기 검사를 반복하지 않는다.
+        if: steps.qa_scope.outputs.mode != 'scene'
         run: |
           node qa/vibe-regression.mjs
           # [정식 5개 부서] 기존 통합회귀 단계에서 배정·심사·경험치·과거 후보 호환을 검증한다.
