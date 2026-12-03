@@ -620,12 +620,12 @@ function NavalBattle.play(opts)
 		lighting.FogColor = skyColor
 		lighting.FogStart = if mode == "fog" then 340 elseif mode == "storm" then 460 else 690
 		lighting.FogEnd = if mode == "fog" then 950 elseif mode == "storm" then 1250 else 1900
-		lighting.OutdoorAmbient = if phase == "night" then Color3.fromRGB(175, 191, 211)
+		lighting.OutdoorAmbient = if phase == "night" then Color3.fromRGB(205, 216, 232)
 			elseif mode == "storm" then Color3.fromRGB(101, 117, 130)
 			elseif phase == "dawn" then Color3.fromRGB(121, 144, 177)
 			else Color3.fromRGB(153, 174, 184)
-		lighting.Ambient = if phase == "night" then Color3.fromRGB(150, 164, 181) else savedLighting.indoorAmbient
-		lighting.ExposureCompensation = if phase == "night" then math.max(savedLighting.exposure, 0.95) else savedLighting.exposure
+		lighting.Ambient = if phase == "night" then Color3.fromRGB(185, 199, 218) else savedLighting.indoorAmbient
+		lighting.ExposureCompensation = if phase == "night" then math.max(savedLighting.exposure, 1.55) else savedLighting.exposure
 		local originalAtmosphere = lighting:FindFirstChildOfClass("Atmosphere")
 		local atmosphere = originalAtmosphere or Instance.new("Atmosphere")
 		local savedAtmosphere = if originalAtmosphere then {
@@ -675,7 +675,7 @@ function NavalBattle.play(opts)
 		colorGrade.TintColor = if phase == "night" then Color3.fromRGB(208, 224, 250)
 			elseif phase == "dawn" then Color3.fromRGB(205, 219, 245)
 			elseif phase == "sunset" then Color3.fromRGB(255, 220, 188) else Color3.fromRGB(241, 249, 255)
-		colorGrade.Brightness = if phase == "night" then 0.13 elseif phase == "sunset" then 0.015 else 0.025
+		colorGrade.Brightness = if phase == "night" then 0.20 elseif phase == "sunset" then 0.015 else 0.025
 		colorGrade.Contrast = if mode == "storm" then 0.09 elseif phase == "night" then 0.015 else 0.035
 		colorGrade.Saturation = if mode == "storm" then -0.24 elseif phase == "night" then -0.12 else 0
 		colorGrade.Parent = lighting
@@ -1024,10 +1024,10 @@ function NavalBattle.play(opts)
 					:Lerp(Color3.fromRGB(255, 190, 142), dusk * 0.65)
 				skyColor = coast.sky:Lerp(horizon, 0.60 - daylight * 0.28)
 				lighting.FogColor = skyColor
-				lighting.OutdoorAmbient = Color3.fromRGB(175, 191, 211):Lerp(
+				lighting.OutdoorAmbient = Color3.fromRGB(205, 216, 232):Lerp(
 					if mode == "storm" then Color3.fromRGB(101, 117, 130) else Color3.fromRGB(153, 174, 184), daylight)
-				lighting.Ambient = Color3.fromRGB(150, 164, 181):Lerp(savedLighting.indoorAmbient, daylight)
-				lighting.ExposureCompensation = math.max(savedLighting.exposure, 0.95) * (1 - daylight) + savedLighting.exposure * daylight
+				lighting.Ambient = Color3.fromRGB(185, 199, 218):Lerp(savedLighting.indoorAmbient, daylight)
+				lighting.ExposureCompensation = math.max(savedLighting.exposure, 1.55) * (1 - daylight) + savedLighting.exposure * daylight
 				atmosphere.Color = skyColor:Lerp(Color3.fromRGB(222, 231, 238), 0.20 + daylight * 0.15)
 				atmosphere.Decay = Color3.fromRGB(90, 125, 170):Lerp(coast.sky:Lerp(Color3.fromRGB(113, 154, 186), 0.39), daylight)
 					:Lerp(Color3.fromRGB(216, 153, 120), dusk * 0.65)
@@ -1040,7 +1040,7 @@ function NavalBattle.play(opts)
 					:Lerp(Color3.fromRGB(205, 219, 245), dawn * 0.65):Lerp(Color3.fromRGB(255, 220, 188), dusk * 0.65)
 				colorGrade.Saturation = if mode == "storm" then -0.24 else -0.12 * (1 - daylight)
 				colorGrade.Contrast = if mode == "storm" then 0.09 else 0.015 + 0.020 * daylight
-				if mode ~= "storm" then colorGrade.Brightness = 0.13 - 0.105 * daylight end
+				if mode ~= "storm" then colorGrade.Brightness = 0.20 - 0.175 * daylight end
 				foamColor = Color3.fromRGB(123, 163, 198):Lerp(Color3.fromRGB(198, 238, 237), daylight)
 				if oceanReady then
 					oceanTerrain.WaterReflectance = (0.08 + 0.07 * daylight) * scale
@@ -1067,7 +1067,7 @@ function NavalBattle.play(opts)
 			if sea.Color ~= waterColor then sea.Color = waterColor end
 			if mode == "storm" then
 				local flash = math.sin(elapsed * 0.47 + sceneSeed) > 0.994
-				local brightness = 0.13 - 0.105 * daylightMix + (if flash then 0.18 else 0)
+				local brightness = 0.20 - 0.175 * daylightMix + (if flash then 0.18 else 0)
 				if colorGrade.Brightness ~= brightness then colorGrade.Brightness = brightness end
 			end
 		end)
