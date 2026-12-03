@@ -51,6 +51,33 @@
     "ownerDirectedEditUsesExistingResponsibleFiles": true,
     "ownerDirectedEditMayProceedBeforeVibeQueueApproval": true,
     "ownerDirectedMainIntegration": "EXISTING_CANONICAL_OWNER_AUTHORIZED_MAIN_MERGE",
+    "ownerDirectedLowRiskDirectMain": {
+     "enabled": true,
+     "authority": "OWNER_EXPLICIT_CHAT_APPROVAL_2026_12_04",
+     "scope": "OWNER_REQUESTED_EXISTING_GAME_ART_DOCS_AND_PRESENTATION_ONLY",
+     "allowed": [
+      "EXISTING_GAME_ART_PRODUCTION_INSTRUCTIONS",
+      "EXISTING_CLIENT_PRESENTATION_ONLY_WITH_UNCHANGED_GAMEPLAY_AND_REMOTE_CALLS"
+     ],
+     "excluded": [
+      "CENTRAL_POLICY",
+      "WORKFLOWS",
+      "SECURITY_AND_CREDENTIALS",
+      "REGISTRATION_OR_ASSET_RIGHTS",
+      "SERVER_SAVE_ECONOMY_COMBAT_AND_GAMEPLAY_RULES",
+      "UNKNOWN_OR_MIXED_SCOPE"
+     ],
+     "latestMainAndExactResponsibleFileRequired": true,
+     "relevantExistingPreWriteStaticValidationRequired": true,
+     "unknownScopeOrUnavailableValidation": "EXISTING_CANONICAL_OWNER_AUTHORIZED_MAIN_MERGE",
+     "useExistingMainPushTriggers": true,
+     "additionalApprovalRequired": false,
+     "autonomousWorkerDirectMainWriteAllowed": false,
+     "ownerExclusiveDevelopmentHoldChanged": false,
+     "releaseGatesUnchanged": true,
+     "finalDevelopmentLockUnchanged": true,
+     "verificationAfterMainRequired": true
+    },
     "ownerDirectedEditDoesNotGrantAutonomousWorkerDirectMainWrite": true,
     "ownerDirectedEditRetainsCentralPreflightSecurityAndF0F9ReleaseGates": true,
     "explicitOwnerActionWords": [
