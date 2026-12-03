@@ -100,11 +100,24 @@ def maintenance_ready(repo):
     from urllib.parse import urlencode
     # 후보 브랜치 갱신에만 앱 인증 사용. 병합·조회·배포 인증은 기존 그대로.
     refresh_token = os.environ.get("MARE_MAINTENANCE_REFRESH_TOKEN", "").strip()
-    query = urlencode({"q": f"repo:{repo} is:pr is:open author:hans1177", "sort": "updated", "order": "desc", "per_page": 100})
-    rc, result = gh(f"search/issues?{query}")
-    if rc or result.get("incomplete_results") or not isinstance(result.get("items"), list):
-        print("MAINTENANCE_AUTO_MERGE=SEARCH_UNVERIFIED")
-        return 1
+    # 검사 완료 이벤트는 정확한 PR/커밋만 조회. 정기 실행은 누락 작업을 기존 검색으로 복구한다.
+    event_head = os.environ.get("MAINTENANCE_EVENT_HEAD", "").strip()
+    if event_head:
+        try:
+            numbers = json.loads(os.environ.get("MAINTENANCE_EVENT_PRS", "[]"))
+        except (ValueError, TypeError):
+            numbers = None
+        if (not re.fullmatch(r"[a-f0-9]{40}", event_head) or not isinstance(numbers, list)
+                or not numbers or any(type(n) is not int or n < 1 for n in numbers)):
+            print("MAINTENANCE_AUTO_MERGE=EVENT_UNVERIFIED")
+            return 0
+        result = {"items": [{"number": n} for n in dict.fromkeys(numbers)]}
+    else:
+        query = urlencode({"q": f"repo:{repo} is:pr is:open author:hans1177", "sort": "updated", "order": "desc", "per_page": 100})
+        rc, result = gh(f"search/issues?{query}")
+        if rc or result.get("incomplete_results") or not isinstance(result.get("items"), list):
+            print("MAINTENANCE_AUTO_MERGE=SEARCH_UNVERIFIED")
+            return 1
     required_base = {".github/workflows/vibe-qa.yml", ".github/workflows/vibe-regression.yml", ".github/workflows/game-development-sync.yml", ".github/workflows/company-security-immune.yml", ".github/workflows/main-write-guard.yml"}
     core = {"tools/vibe-brain.mjs", "qa/vibe-brain.test.mjs"}
     design = "tools/company-nemotron-design-review.mjs"
@@ -129,6 +142,9 @@ def maintenance_ready(repo):
         head, base = pr.get("head") or {}, pr.get("base") or {}
         sha = head.get("sha", "")
         base_sha = base.get("sha", "")
+        if event_head and sha != event_head:
+            print(f"MAINTENANCE_AUTO_MERGE_EVENT_STALE={n}")
+            continue
         if (pr.get("state") != "open" or pr.get("draft") or pr.get("mergeable_state") not in ("clean", "behind", "unstable", "unknown")
                 or (pr.get("user") or {}).get("login") != "hans1177"
                 or (head.get("repo") or {}).get("full_name") != repo

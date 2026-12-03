@@ -653,10 +653,66 @@ test('exact Studio retest hashes an inert local file and validates archived orig
   assert.ok(dispatch.includes('STUDIO_EXACT_RETEST_UNVERIFIED=ORIGINAL_EVIDENCE_MISSING'));
 });
 
+test('병합기 경량 QA: 정확한 단독 변경만 허용하고 보호 검사를 유지한다', () => {
+  const workflow = fs.readFileSync('.github/workflows/vibe-qa.yml','utf8');
+  const block = workflow.split('      - name: Resolve exact development QA scope\n')[1].split('\n      - name:')[0];
+  const script = block.split('        run: |\n')[1].split('\n').map(line=>line.replace(/^          /,'')).join('\n');
+  const runnerPath = 'roblox-games/mare-essentia/tests/run.sh';
+  const known = 'tools/devloop/merge_train.py';
+  const root = mkRoot({[runnerPath]:fs.readFileSync(runnerPath,'utf8'),[known]:'original\n','qa/vibe-brain.test.mjs':'original\n','.github/workflows/vibe-qa.yml':'original\n','.github/workflows/vibe-brain.yml':'original\n','assets/game-session.js':'original\n'});
+  const git = (...args)=>execFileSync('git',args,{cwd:root,stdio:['ignore','pipe','pipe']}).toString().trim();
+  try {
+    git('init','-q'); git('config','user.email','qa@example.invalid'); git('config','user.name','QA');
+    git('add','.'); git('commit','-qm','base');
+    const base=git('rev-parse','HEAD');
+    const temp=path.join(root,'.git','qa-tmp'); fs.mkdirSync(temp);
+    const output=path.join(temp,'output');
+    function verify(changes, expected, invalid=false, event='push') {
+      git('checkout','--detach',base);
+      for (const [name,content] of Object.entries(changes)) {
+        const file=path.join(root,name);
+        if(content===null) fs.unlinkSync(file); else {fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,content);}
+      }
+      git('add','.');git('commit','-qm','candidate');
+      const candidate=git('rev-parse','HEAD');
+      if(event==='pull_request') {
+        git('checkout','--detach',base);
+        git('merge','--no-ff','-m','synthetic',candidate);
+      }
+      const head=git('rev-parse','HEAD');
+      fs.writeFileSync(output,'');
+      execFileSync('bash',['-c',script],{cwd:root,env:{...process.env,GITHUB_EVENT_NAME:event,PR_HEAD:event==='pull_request'?candidate:'',PR_BASE:invalid?'0'.repeat(40):base,PUSH_BEFORE:invalid?'0'.repeat(40):base,EVENT_SHA:head,RUNNER_TEMP:temp,GITHUB_OUTPUT:output},stdio:'pipe'});
+      assert.equal(fs.readFileSync(output,'utf8').trim(),'mode='+expected);
+    }
+    verify({[known]:'changed\n'},'maintenance');
+    verify({[known]:'changed\n','qa/vibe-brain.test.mjs':'changed\n'},'maintenance',false,'pull_request');
+    verify({'.github/workflows/vibe-brain.yml':'changed\n'},'maintenance');
+    verify({[known]:'changed\n','assets/game-session.js':'changed\n'},'full');
+    verify({[known]:'changed\n','.github/workflows/vibe-qa.yml':'changed\n'},'full');
+    verify({[known]:null},'full');
+    verify({[known]:'changed\n','tools/unknown.py':'new\n'},'full');
+    verify({'qa/vibe-brain.test.mjs':'changed\n'},'full');
+    verify({[known]:'changed\n'},'full',true);
+    verify({[known]:'changed\n'},'full',true,'pull_request');
+    verify({[known]:'changed\n'},'full',false,'workflow_dispatch');
+  } finally {fs.rmSync(root,{recursive:true,force:true});}
+  for(const name of ['Test recursive development AI protection','Test game kit and session restore','Run integrated regression','Repository hygiene','Test art asset rights gate','Validate changed Roblox source synchronization and package binding']){
+    const step=workflow.split('      - name: '+name+'\n')[1].split('\n      - name:')[0];
+    assert.doesNotMatch(step,/^        if:.*maintenance/m);
+  }
+  assert.match(workflow,/grep -Fxq .*tools\/devloop\/merge_train\.py/);
+});
+
 // 기존 자동 화면 순환의 실제 후보 검증 및 안전 조건.
 test('바이브 자동 병합: 수동 승인 없이 검사 결과·범위·최신 본판으로 결정', () => {
   const brain = fs.readFileSync('.github/workflows/vibe-brain.yml','utf8');
   assert.ok(brain.includes('python3 tools/devloop/merge_train.py --maintenance-ready'));
+  assert.doesNotMatch(brain,/^concurrency:/m);
+  const maintenance = brain.split('  maintenance:\n')[1].split('  sync:\n')[0];
+  assert.match(maintenance,/group: vibe-brain-maintenance\s+cancel-in-progress: false\s+queue: max/);
+  assert.match(maintenance,/MAINTENANCE_EVENT_HEAD:/);
+  assert.match(maintenance,/MAINTENANCE_EVENT_PRS:/);
+  assert.match(brain.split('  sync:\n')[1],/group: vibe-brain\s+cancel-in-progress: false/);
   const code = "import importlib.util\nspec = importlib.util.spec_from_file_location(\"merge_train\", \"tools/devloop/merge_train.py\")\nm = importlib.util.module_from_spec(spec)\nspec.loader.exec_module(m)\nrepo = \"hans1177/jaewoon-games\"\nsha, base = \"a\"*40, \"b\"*40\npr = {\"state\":\"open\",\"draft\":False,\"mergeable_state\":\"clean\",\"user\":{\"login\":\"hans1177\"},\"head\":{\"sha\":sha,\"repo\":{\"full_name\":repo}},\"base\":{\"sha\":base,\"ref\":\"main\",\"repo\":{\"full_name\":repo}},\"body\":\"\",\"changed_files\":2}\nfiles = [{\"filename\":p,\"status\":\"modified\"} for p in [\"tools/vibe-brain.mjs\",\"qa/vibe-brain.test.mjs\"]]\nruns = [{\"id\":i,\"path\":\".github/workflows/\"+p,\"event\":\"pull_request\",\"head_sha\":sha,\"head_repository\":{\"full_name\":repo},\"pull_requests\":[{\"number\":1,\"head\":{\"sha\":sha},\"base\":{\"sha\":base}}],\"status\":\"completed\",\"conclusion\":\"success\"} for i,p in enumerate([\"vibe-qa.yml\",\"vibe-regression.yml\",\"game-development-sync.yml\", \"company-security-immune.yml\", \"main-write-guard.yml\"],1)]\ndef simulate(mode):\n    calls=[]\n    design = mode in (\"design\", \"design_missing\")\n    design_file = {\"filename\":\"tools/company-nemotron-design-review.mjs\",\"status\":\"modified\"}\n    def gh(path, method=\"GET\", fields=None):\n        if path.startswith(\"search/issues?\"):\n            assert \"OWNER_AUTO_MERGE\" not in path\n            return 0,{\"items\":[{\"number\":1}],\"total_count\":648}\n        if path.endswith(\"/files?per_page=100\"):\n            return 0, files + ([design_file] if design else [{\"filename\":\".github/workflows/bad.yml\",\"status\":\"modified\"}] if mode==\"scope\" else [])\n        if \"/actions/runs?\" in path:\n            rows = runs[:-1] if mode==\"missing\" else [r for r in runs if not r[\"path\"].endswith(\"company-security-immune.yml\")] if mode==\"security_missing\" else [r for r in runs if not r[\"path\"].endswith(\"main-write-guard.yml\")] if mode==\"guard_missing\" else [dict(r, conclusion=\"skipped\") if r[\"path\"].endswith(\"company-security-immune.yml\") else r for r in runs] if mode==\"security_skipped\" else runs\n            if mode==\"design\":\n                rows = rows + [dict(runs[0], id=6, path=\".github/workflows/devloop-gates.yml\")]\n            return 0,{\"workflow_runs\":rows}\n        if path.endswith(\"/git/ref/heads/main\"): return 0,{\"object\":{\"sha\":base if mode!=\"stale\" else \"c\"*40}}\n        if path.endswith(\"/merge\"):\n            assert fields=={\"merge_method\":\"squash\",\"sha\":sha}\n            calls.append(\"merge\"); return 0,{\"merged\":True,\"sha\":\"d\"*40}\n        if path.endswith(\"/dispatches\"): calls.append(\"dispatch\"); return 0,{}\n        if path.endswith(\"/pulls/1\"):\n            row=dict(pr)\n            if design or mode==\"scope\": row[\"changed_files\"]=3\n            if mode==\"bot\": row[\"user\"]={\"login\":\"github-actions[bot]\"}\n            if mode==\"draft\": row[\"draft\"]=True\n            if mode==\"foreign\": row[\"head\"]={\"sha\":sha,\"repo\":{\"full_name\":\"foreign/fork\"}}\n            return 0,row\n        raise AssertionError(path)\n    m.gh=gh\n    assert m.maintenance_ready(repo)==0\n    assert calls==([\"merge\",\"dispatch\"] if mode in (\"ok\",\"design\") else []), (mode,calls)\nfor mode in [\"ok\",\"missing\",\"security_missing\",\"guard_missing\",\"security_skipped\",\"stale\",\"scope\",\"bot\",\"draft\",\"foreign\",\"design\",\"design_missing\"]: simulate(mode)\nruns[0][\"conclusion\"]=\"failure\"\nsimulate(\"failure\")\nruns[0][\"conclusion\"]=\"success\"\nruns[0][\"status\"]=\"in_progress\"\nsimulate(\"pending\")\n";
   execFileSync('python3',['-c',code],{stdio:'pipe'});
 });
@@ -671,6 +727,8 @@ paths=["game-development-sync.yml","company-security-immune.yml","main-write-gua
 def simulate(mode):
     calls=[]
     os.environ["MARE_MAINTENANCE_REFRESH_TOKEN"] = "" if mode=="stale_noauth" else "test-app-token"
+    os.environ["MAINTENANCE_EVENT_HEAD"] = ("c"*40 if mode=="event_stale" else sha) if mode.startswith("event_") else ""
+    os.environ["MAINTENANCE_EVENT_PRS"] = "[1,1]" if mode!="event_invalid" else "[true]"
     files=["tools/devloop/assets_wanted.py","qa/company-roblox-dedicated-experience.test.mjs"]
     if mode in ("visual","visual_missing","visual_noqa"):
         files+=["tools/devloop/studio_report.py","roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md"]
@@ -681,7 +739,9 @@ def simulate(mode):
     if mode in ("unstable","unstable_pending","approval_stale","approval_current","approval_failure","approval_foreign"):pr["mergeable_state"]="unstable"
     def gh(path,method="GET",fields=None,*,token=None):
         if not path.endswith("/update-branch"): assert token is None
-        if path.startswith("search/issues?"):return 0,{"items":[{"number":1}]}
+        if path.startswith("search/issues?"):
+            assert not mode.startswith("event_")
+            return 0,{"items":[{"number":1}]}
         if path.endswith("/files?per_page=100"):return 0,[{"filename":p,"status":"modified"} for p in files]
         if "/actions/runs?" in path:
             rows=[{"id":i,"path":".github/workflows/"+p,"event":"pull_request","head_sha":sha,"head_repository":{"full_name":repo},"pull_requests":[{"number":1,"head":{"sha":sha},"base":{"sha":base}}],"status":"completed","conclusion":"success"} for i,p in enumerate(paths,1)]
@@ -704,14 +764,16 @@ def simulate(mode):
         if path.endswith("/update-branch"):
             assert method=="PUT" and fields=={"expected_head_sha":sha} and token=="test-app-token"
             calls.append("refresh");return 0,{}
-        if path.endswith("/pulls/1"):return 0,pr
+        if path.endswith("/pulls/1"):
+            assert mode!="event_invalid"
+            return 0,pr
         if path.endswith("/merge"):calls.append("merge");return 0,{"merged":True,"sha":"c"*40}
         if path.endswith("/dispatches"):assert "owner-mare-essentia-assets.yml" in path;calls.append("dispatch");return 0,{}
         raise AssertionError(path)
     m.gh=gh
     assert m.maintenance_ready(repo)==0
-    assert calls==(["merge","dispatch"] if mode in ("ok","visual") else ["refresh"] if mode in ("stale","approval_stale") else []),(mode,calls)
-for mode in ("ok","noqa","unrelated","missing","failure","pending","visual","visual_missing","visual_noqa","unstable","unstable_pending","stale","stale_pending","stale_noauth","approval_stale","approval_current","approval_failure","approval_foreign"):simulate(mode)
+    assert calls==(["merge","dispatch"] if mode in ("ok","visual","event_ok") else ["refresh"] if mode in ("stale","approval_stale") else []),(mode,calls)
+for mode in ("ok","noqa","unrelated","missing","failure","pending","visual","visual_missing","visual_noqa","unstable","unstable_pending","stale","stale_pending","stale_noauth","approval_stale","approval_current","approval_failure","approval_foreign","event_ok","event_stale","event_invalid"):simulate(mode)
 `;
   execFileSync('python3',['-c',code],{stdio:'pipe'});
 });
