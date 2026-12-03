@@ -75,6 +75,10 @@ test('장 완료 배너와 큰 실행 버튼은 등록 원화만 사용하고 �
   assert.match(button, /grain\.SliceCenter = Rect\.new\(24, 24, 232, 72\)/);
   assert.match(button, /if b\.BackgroundColor3 == initialColor then 0 else 1/);
   assert.match(button, /b\.Activated:Connect/);
+  assert.match(button, /local skinKey = if not active then nil elseif highlighted then "gold"/);
+  assert.match(button, /if active then inkTint else Color3.fromRGB\(56, 51, 46\)/);
+  assert.match(button, /grain.ImageTransparency = if not active then 0.86/);
+  assert.match(button, /local pad = if size.X.Scale == 0 and size.X.Offset < 90 then 4 else 9/);
   const result = game.split('function H.showQuestResult(d)')[1].split('function H.checkQuestResults')[0];
   assert.match(result, /if chapterEnd then AssetIds\["CardArt\/ui_banner_chapter"\]/);
   assert.match(result, /box\.Size = UDim2\.new\(1, -24, 0, 0\)/);
