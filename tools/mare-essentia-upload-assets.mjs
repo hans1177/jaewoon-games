@@ -127,7 +127,8 @@ if (animalReviewArg) {
     ? (await buildProviders({env:{GEMINI_API_KEY:freeKey},allowGemini:true})).filter(p=>p.acceptsImages===true)
     : [];
   const configured=localConfigured || freeProviders.length>0;
-  let billingBlocked=false,quotaBlocked=false;
+  let billingBlocked=false,quotaBlocked=false,localUnavailable=false;
+  let localVisionState=!reviewEnabled?'POLICY_DISABLED':!ownerApproved?'OWNER_OPT_IN_MISSING':!model?'MODEL_NOT_CONFIGURED':'CONFIGURED_NOT_VERIFIED';
   const sourceRevision=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
   let observed=0,sceneObserved=0;
   for(const row of candidates){
@@ -142,12 +143,12 @@ if (animalReviewArg) {
     const review={state:'LOCAL_VISION_UNAVAILABLE',sourceRevision,sourceMemberSha256:preview.sourceMemberSha256,
       registrationApproved:false,visualQualityApproved:false};
     row.sourceVisualObservation=review;
-    if(!configured||billingBlocked||quotaBlocked){
+    if(!configured||billingBlocked||quotaBlocked||localUnavailable){
       if(previous?.state==='SOURCE_VISUAL_OBSERVED_ONLY'&&previous.sourceMemberSha256===preview.sourceMemberSha256)
         row.sourceVisualObservation=previous;
-      if(quotaBlocked||billingBlocked){
+      if(quotaBlocked||billingBlocked||localUnavailable){
         review.state='SOURCE_VISUAL_RETRY_REQUIRED';
-        review.failureReason=quotaBlocked?'FREE_QUOTA_LIMIT':'BILLING_BLOCKED';
+        review.failureReason=localUnavailable?localVisionState:quotaBlocked?'FREE_QUOTA_LIMIT':'BILLING_BLOCKED';
         row.sourceVisualLastAttempt=review;
         if(comparison)comparison.failureReason=review.failureReason;
       }
@@ -173,6 +174,12 @@ if (animalReviewArg) {
         const proofPath=source+'.license.json';
         if(await fs.realpath(proofPath)!==path.resolve(proofPath))throw Error('SOURCE_VISUAL_EVIDENCE_INVALID');
         sceneProof=JSON.parse(await fs.readFile(proofPath,'utf8'));
+        const measured=preview.nativeImageCheck;
+        if(measured?.state!=='MEASURED_NOT_SEMANTIC'||measured.semanticVerified!==false||
+           measured.registrationApproved!==false||!Array.isArray(measured.frames)||measured.frames.length!==3||
+           !preview.frames.every(f=>measured.frames.filter(m=>m.name===f.name&&m.sha256===f.sha256&&
+             Number.isFinite(m.contrast)&&m.contrast>=0).length===1)||
+           measured.frames.every(m=>m.contrast<1))throw Error('SOURCE_NATIVE_IMAGE_EVIDENCE_INVALID');
       }
       const base=await fs.realpath(animalReviewArg.slice('--animal-source-visual-review='.length));
       const frames=[];
@@ -218,7 +225,19 @@ if (animalReviewArg) {
         'This is a source observation, not registration or runtime approval.'].join('\n');
       let raw,provider;
       if(localConfigured){
-        raw=await requestVibe4LoopbackModel({prompt,model,images:frames,ownerApproved,temperature:0,maxPredict:512,timeoutMs:120000});
+        try{
+          raw=await requestVibe4LoopbackModel({prompt,model,images:frames,ownerApproved,temperature:0,maxPredict:512,timeoutMs:120000});
+          localVisionState='LOCAL_INFERENCE_RESPONSE_RECEIVED';
+        }catch(error){
+          // 동일 실행기에서만 추론한다. 모델 미설치/연결 거부/시간 초과를 무료 API 제한과 구별한다.
+          const message=String(error?.message||'');
+          localVisionState=error?.code==='ECONNREFUSED'?'LOCAL_SERVICE_UNREACHABLE':
+            message==='VIBE4_LOCAL_INFERENCE_HTTP_404'?'LOCAL_MODEL_NOT_AVAILABLE':
+            message==='VIBE4_LOCAL_MODEL_TIMEOUT'?'LOCAL_INFERENCE_TIMEOUT':
+            message==='VIBE4_LOCAL_IMAGE_COUNT_INVALID'?'LOCAL_IMAGE_COUNT_UNSUPPORTED':'LOCAL_INFERENCE_FAILED';
+          localUnavailable=['LOCAL_SERVICE_UNREACHABLE','LOCAL_MODEL_NOT_AVAILABLE','LOCAL_INFERENCE_TIMEOUT'].includes(localVisionState);
+          throw error;
+        }
         provider='local:'+model;
       }else{
         // 기존 무료 이미지 입력 연결을 재사용하며 로컬 실행 오류나 결제 오류를 우회하지 않는다.
@@ -282,6 +301,10 @@ if (animalReviewArg) {
         error instanceof SyntaxError||error?.message==='SOURCE_VISUAL_RESPONSE_INVALID'?'INVALID_VISUAL_RESPONSE':
         error?.name==='AbortError'||error?.trace?.some(t=>/abort|timeout/i.test(String(t.message)))?'PROVIDER_TIMEOUT':
         'SOURCE_VISUAL_EVIDENCE_OR_PROVIDER_FAILURE';
+      if(localConfigured&&localVisionState!=='LOCAL_INFERENCE_RESPONSE_RECEIVED'&&localVisionState!=='CONFIGURED_NOT_VERIFIED'){
+        review.failureReason=localVisionState;
+        if(comparison)comparison.failureReason=localVisionState;
+      }
       quotaBlocked=!localConfigured&&statuses.includes(429);
       review.httpStatuses=statuses;
       if(comparison){
@@ -289,7 +312,7 @@ if (animalReviewArg) {
         comparison.httpStatuses=statuses;
       }
       // [재시도] 동일 원본의 이전 정상 관찰은 공급자 오류로 지우지 않는다. 현재 성공으로 집계하지 않는다.
-      if((statuses.includes(429)||statuses.some(n=>n>=500)||review.failureReason==='PROVIDER_TIMEOUT')&&
+      if((localUnavailable||statuses.includes(429)||statuses.some(n=>n>=500)||review.failureReason==='PROVIDER_TIMEOUT')&&
          previous?.state==='SOURCE_VISUAL_OBSERVED_ONLY'&&previous.sourceMemberSha256===preview.sourceMemberSha256&&
          previous.registrationApproved===false&&previous.visualQualityApproved===false){
         row.sourceVisualObservation=previous;
@@ -303,11 +326,13 @@ if (animalReviewArg) {
     audit.lastPreviewRun.visualObservationCount=observed;
     audit.lastPreviewRun.sceneVisualObservationCount=sceneObserved;
     audit.lastPreviewRun.visionRoute=localConfigured?'LOCAL':freeProviders.length?'VERIFIED_FREE':'UNAVAILABLE';
+    audit.lastPreviewRun.localVisionState=localVisionState;
   }
   await fs.writeFile(ledgerPath,JSON.stringify(ledger,null,1)+'\n');
   console.log('MARE_ANIMAL_VISUAL_OBSERVATIONS='+(observed-sceneObserved));
   console.log('MARE_SCENE_VISUAL_OBSERVATIONS='+sceneObserved);
   console.log('MARE_ANIMAL_VISION_ROUTE='+(localConfigured?'LOCAL':freeProviders.length?'VERIFIED_FREE':'UNAVAILABLE'));
+  console.log('MARE_LOCAL_VISION_STATE='+localVisionState);
   process.exit(0);
 }
 
