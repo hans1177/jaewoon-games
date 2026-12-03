@@ -7972,9 +7972,10 @@ function RENDERERS.status()
 			local width = bar.AbsoluteSize.X
 			if not bar.Parent or width <= 0 then return end
 			-- [모바일 실화면] 선장실 8개 기능을 균형 있게 배치하고 본문 높이를 확보한다.
-			local compact = mainInner.AbsoluteSize.Y < 330 and mainInner.AbsoluteSize.X >= 500
-			local capacity = math.max(1, math.floor((width + 4) / 132))
-			local cols = if compact and capacity >= 8 then 8 elseif compact and capacity >= 4 then 4 else math.min(capacity, 6)
+			local compact = mainInner.AbsoluteSize.X > mainInner.AbsoluteSize.Y and content.AbsoluteSize.Y < 330
+			local minCellW = if compact then 120 else 132
+			local capacity = math.max(1, math.floor((width + 4) / (minCellW + 4)))
+			local cols = if capacity >= 8 then 8 elseif capacity >= 4 then 4 else capacity
 			local cellH = if compact then 48 else 64
 			if lastColumns == cols and lastWidth == width and lastCompact == compact then return end
 			lastColumns, lastWidth, lastCompact = cols, width, compact
@@ -8006,6 +8007,9 @@ function RENDERERS.status()
 			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
 		end
 		bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitIndex)
+		-- [화면 회전] 본문 높이만 바뀌는 경우에도 재배치하고 메뉴 제거 시 연결을 해제한다.
+		local viewportConnection = content:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitIndex)
+		bar.Destroying:Connect(function() viewportConnection:Disconnect() end)
 		task.defer(fitIndex)
 		return bar
 	end)

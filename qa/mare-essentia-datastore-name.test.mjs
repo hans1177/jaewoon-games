@@ -6024,19 +6024,25 @@ test('교역 소식과 일반 길드 의뢰는 거래소에서만 제공하고 �
  for(const action of ['SetFlagship','SellFleetShip','DismissEscort']) { assert.ok(captain.includes('call("'+action+'"')); assert.ok(!yard.includes('call("'+action+'"')); }
  for(const action of ['BuyEscort','BuyFleetShip','BuyShip','Repair']) assert.ok(yard.includes('call("'+action+'"'));
  assert.ok(captain.includes('local rows = math.ceil(#metrics / cols)'));
- assert.ok(captain.includes('local compact = mainInner.AbsoluteSize.Y < 330 and mainInner.AbsoluteSize.X >= 500'));
- assert.ok(captain.includes('if compact and capacity >= 8 then 8 elseif compact and capacity >= 4 then 4'));
+ assert.ok(captain.includes('local compact = mainInner.AbsoluteSize.X > mainInner.AbsoluteSize.Y and content.AbsoluteSize.Y < 330'));
+ assert.ok(captain.includes('local minCellW = if compact then 120 else 132'));
+ assert.ok(captain.includes('if capacity >= 8 then 8 elseif capacity >= 4 then 4 else capacity'));
  assert.ok(captain.includes('local cellH = if compact then 48 else 64'));
- for (const width of [132,260,392,524,650,760,800,920,1052,1200]) for(const compact of [false,true]) {
-   const capacity=Math.max(1,Math.floor((width+4)/132));
-   const cols=compact&&capacity>=8?8:compact&&capacity>=4?4:Math.min(capacity,6);
+ assert.ok(captain.includes('content:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitIndex)'));
+ assert.ok(captain.includes('bar.Destroying:Connect(function() viewportConnection:Disconnect() end)'));
+ for (const width of [132,260,392,524,540,650,760,800,920,988,1000,1084,1200]) for(const compact of [false,true]) {
+   const minCellW=compact?120:132;
+   const capacity=Math.max(1,Math.floor((width+4)/(minCellW+4)));
+   const cols=capacity>=8?8:capacity>=4?4:capacity;
    const h=compact?48:64, w=Math.floor((width-4*(cols-1))/cols);
    const rows=Math.ceil(8/cols);
-   assert.ok(w>=44 && h>=44 && cols*w+4*(cols-1)<=width);
+   assert.ok(w>=minCellW && h>=44 && cols*w+4*(cols-1)<=width);
    assert.ok((compact?27:39)+(compact?18:20)<=h);
    assert.ok(rows*h+4*(rows-1)>=h);
-   if(compact&&capacity>=4) assert.equal(8%cols,0,'8개 메뉴의 마지막 빈 줄 방지');
+   if(capacity>=4) assert.equal(8%cols,0,'8개 메뉴의 마지막 빈 줄 방지');
    if(compact&&width===800) assert.equal(rows*h+4*(rows-1),100);
+   if(compact&&width===988) assert.equal(rows*h+4*(rows-1),48);
+   if(!compact&&width===920) assert.equal(cols,4);
  }
  assert.ok(captain.includes('{ "내 카드", "cards", "deck" }'));
  assert.ok(captain.includes('openTab("yard", nil, nil, "fleet")'));
