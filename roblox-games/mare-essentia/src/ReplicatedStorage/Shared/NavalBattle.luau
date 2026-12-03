@@ -613,19 +613,20 @@ function NavalBattle.play(opts)
 			fogStart = lighting.FogStart, fogEnd = lighting.FogEnd,
 			ambient = lighting.OutdoorAmbient, indoorAmbient = lighting.Ambient, exposure = lighting.ExposureCompensation, shadowSoftness = lighting.ShadowSoftness,
 		}
-		-- [수평선 실루엣] 기존 태양 방향은 유지하고 물가·돛·절벽의 그림자 경계를 부드럽게 한다.
+		-- [야간 실화면 47035935697] 검게 묻힌 선체/돛의 가독성을 위해 초기 진입·시간 순환·폭풍의 야간 광량을 함께 조정한다.
+		-- 기존 태양 방향·기상·전투 판정과 종료 후 원래 조명 복원은 유지한다.
 		lighting.ShadowSoftness = if mode == "storm" or mode == "fog" then 0.48 else 0.30
 		lighting.ClockTime = if type(opts.clockTime) == "number" and opts.clockTime >= 0 and opts.clockTime < 24 then opts.clockTime
 			elseif phase == "night" then 21.15 elseif phase == "sunset" then 17.45 else 11.8
 		lighting.FogColor = skyColor
 		lighting.FogStart = if mode == "fog" then 340 elseif mode == "storm" then 460 else 690
 		lighting.FogEnd = if mode == "fog" then 950 elseif mode == "storm" then 1250 else 1900
-		lighting.OutdoorAmbient = if phase == "night" then Color3.fromRGB(153, 171, 200)
+		lighting.OutdoorAmbient = if phase == "night" then Color3.fromRGB(175, 191, 211)
 			elseif mode == "storm" then Color3.fromRGB(101, 117, 130)
 			elseif phase == "dawn" then Color3.fromRGB(121, 144, 177)
 			else Color3.fromRGB(153, 174, 184)
-		lighting.Ambient = if phase == "night" then Color3.fromRGB(120, 139, 164) else savedLighting.indoorAmbient
-		lighting.ExposureCompensation = if phase == "night" then math.max(savedLighting.exposure, 0.65) else savedLighting.exposure
+		lighting.Ambient = if phase == "night" then Color3.fromRGB(150, 164, 181) else savedLighting.indoorAmbient
+		lighting.ExposureCompensation = if phase == "night" then math.max(savedLighting.exposure, 0.95) else savedLighting.exposure
 		local originalAtmosphere = lighting:FindFirstChildOfClass("Atmosphere")
 		local atmosphere = originalAtmosphere or Instance.new("Atmosphere")
 		local savedAtmosphere = if originalAtmosphere then {
@@ -675,7 +676,7 @@ function NavalBattle.play(opts)
 		colorGrade.TintColor = if phase == "night" then Color3.fromRGB(208, 224, 250)
 			elseif phase == "dawn" then Color3.fromRGB(205, 219, 245)
 			elseif phase == "sunset" then Color3.fromRGB(255, 220, 188) else Color3.fromRGB(241, 249, 255)
-		colorGrade.Brightness = if phase == "night" then 0.09 elseif phase == "sunset" then 0.015 else 0.025
+		colorGrade.Brightness = if phase == "night" then 0.13 elseif phase == "sunset" then 0.015 else 0.025
 		colorGrade.Contrast = if mode == "storm" then 0.09 elseif phase == "night" then 0.015 else 0.035
 		colorGrade.Saturation = if mode == "storm" then -0.24 elseif phase == "night" then -0.12 else 0
 		colorGrade.Parent = lighting
@@ -1024,10 +1025,10 @@ function NavalBattle.play(opts)
 					:Lerp(Color3.fromRGB(255, 190, 142), dusk * 0.65)
 				skyColor = coast.sky:Lerp(horizon, 0.60 - daylight * 0.28)
 				lighting.FogColor = skyColor
-				lighting.OutdoorAmbient = Color3.fromRGB(153, 171, 200):Lerp(
+				lighting.OutdoorAmbient = Color3.fromRGB(175, 191, 211):Lerp(
 					if mode == "storm" then Color3.fromRGB(101, 117, 130) else Color3.fromRGB(153, 174, 184), daylight)
-				lighting.Ambient = Color3.fromRGB(120, 139, 164):Lerp(savedLighting.indoorAmbient, daylight)
-				lighting.ExposureCompensation = math.max(savedLighting.exposure, 0.65) * (1 - daylight) + savedLighting.exposure * daylight
+				lighting.Ambient = Color3.fromRGB(150, 164, 181):Lerp(savedLighting.indoorAmbient, daylight)
+				lighting.ExposureCompensation = math.max(savedLighting.exposure, 0.95) * (1 - daylight) + savedLighting.exposure * daylight
 				atmosphere.Color = skyColor:Lerp(Color3.fromRGB(222, 231, 238), 0.20 + daylight * 0.15)
 				atmosphere.Decay = Color3.fromRGB(90, 125, 170):Lerp(coast.sky:Lerp(Color3.fromRGB(113, 154, 186), 0.39), daylight)
 					:Lerp(Color3.fromRGB(216, 153, 120), dusk * 0.65)
@@ -1040,7 +1041,7 @@ function NavalBattle.play(opts)
 					:Lerp(Color3.fromRGB(205, 219, 245), dawn * 0.65):Lerp(Color3.fromRGB(255, 220, 188), dusk * 0.65)
 				colorGrade.Saturation = if mode == "storm" then -0.24 else -0.12 * (1 - daylight)
 				colorGrade.Contrast = if mode == "storm" then 0.09 else 0.015 + 0.020 * daylight
-				if mode ~= "storm" then colorGrade.Brightness = 0.09 - 0.065 * daylight end
+				if mode ~= "storm" then colorGrade.Brightness = 0.13 - 0.105 * daylight end
 				foamColor = Color3.fromRGB(123, 163, 198):Lerp(Color3.fromRGB(198, 238, 237), daylight)
 				if oceanReady then
 					oceanTerrain.WaterReflectance = (0.08 + 0.07 * daylight) * scale
@@ -1067,7 +1068,7 @@ function NavalBattle.play(opts)
 			if sea.Color ~= waterColor then sea.Color = waterColor end
 			if mode == "storm" then
 				local flash = math.sin(elapsed * 0.47 + sceneSeed) > 0.994
-				local brightness = 0.09 - 0.065 * daylightMix + (if flash then 0.18 else 0)
+				local brightness = 0.13 - 0.105 * daylightMix + (if flash then 0.18 else 0)
 				if colorGrade.Brightness ~= brightness then colorGrade.Brightness = brightness end
 			end
 		end)
