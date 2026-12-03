@@ -6010,7 +6010,8 @@ test('교역 소식과 일반 길드 의뢰는 거래소에서만 제공하고 �
  for(const action of ['HireCrew','BuySupplies']) { assert.ok(harbor.includes('call("'+action+'"')); assert.ok(!yard.includes('call("'+action+'"')); }
  for(const action of ['SetFlagship','SellFleetShip','DismissEscort']) { assert.ok(captain.includes('call("'+action+'"')); assert.ok(!yard.includes('call("'+action+'"')); }
  for(const action of ['BuyEscort','BuyFleetShip','BuyShip','Repair']) assert.ok(yard.includes('call("'+action+'"'));
- assert.ok(captain.includes('local rows = math.ceil(7 / cols)'));
+ assert.ok(captain.includes('local rows = math.ceil(#metrics / cols)'));
+ assert.ok(captain.includes('{ "내 카드", "cards", "deck" }'));
  assert.ok(captain.includes('openTab("yard", nil, nil, "fleet")'));
  assert.ok(yard.includes('openTab("status", nil, nil, "fleet")'));
  assert.ok(yard.includes('openTab("harbor", nil, nil, "depart")'));
