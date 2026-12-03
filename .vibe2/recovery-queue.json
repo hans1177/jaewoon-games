@@ -238782,9 +238782,9 @@
       "failureStage": "DEPLOYMENT_WEB_HEADLESS_CHROMIUM_VIBE_PRESENTATION_SMOKE",
       "failureSignature": "source-mutation-required-before-revalidation",
       "blastRadius": "single-task",
-      "checkpoint": "2026-12-03T01:20:12.056Z",
+      "checkpoint": "2026-12-03T01:34:48.002Z",
       "sourceMutationRequired": true,
-      "sourceMutationBaseline": "2026-12-03T01:20:12.056Z",
+      "sourceMutationBaseline": "2026-12-03T01:34:48.002Z",
       "evidence": [
         "deployment-failure-run:39125330568:1",
         "deployment-workflow:.github/workflows/magic-forest-pages.yml",
@@ -239941,7 +239941,8 @@
         "system-ai-handoff-to-reservation:system-ai:46955403855:1",
         "system-ai-handoff-from-reservation:system-ai:46955403855:1",
         "system-ai-handoff-to-reservation:system-ai:47008811959:1",
-        "actions-run:47008811959"
+        "actions-run:47008811959",
+        "system-ai-handoff-to-reservation:system-ai:47011784194:1"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -239959,7 +239960,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-21T09:08:00.673Z",
-      "updatedAt": "2026-12-03T01:34:22.847Z"
+      "updatedAt": "2026-12-03T01:36:49.601Z"
     },
     {
       "id": "recovery-f9f51b7f66eb42e3d75b",
@@ -239977,9 +239978,9 @@
       "failureStage": "PUBLIC_RELEASE_RUNTIME_FINDING",
       "failureSignature": "work-order-not-runnable",
       "blastRadius": "single-task",
-      "checkpoint": "2026-12-03T01:20:12.056Z",
+      "checkpoint": "2026-12-03T01:34:48.002Z",
       "sourceMutationRequired": true,
-      "sourceMutationBaseline": "2026-12-03T01:20:12.056Z",
+      "sourceMutationBaseline": "2026-12-03T01:34:48.002Z",
       "evidence": [
         "asset-production-parallel:v1",
         "single-object-motion-repair:v1",
@@ -247603,7 +247604,8 @@
         "system-ai-handoff-to-reservation:system-ai:46955403855:1",
         "system-ai-handoff-from-reservation:system-ai:46955403855:1",
         "system-ai-handoff-to-reservation:system-ai:47008811959:1",
-        "actions-run:47008811959"
+        "actions-run:47008811959",
+        "system-ai-handoff-to-reservation:system-ai:47011784194:1"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -247621,7 +247623,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-21T09:17:42.330Z",
-      "updatedAt": "2026-12-03T01:34:22.602Z"
+      "updatedAt": "2026-12-03T01:36:49.434Z"
     },
     {
       "id": "recovery-51642fb27b4ee133c75b",
@@ -247738,9 +247740,9 @@
       "failureStage": "PUBLIC_RELEASE_RUNTIME_FINDING",
       "failureSignature": "source-candidate-generation-failed",
       "blastRadius": "single-task",
-      "checkpoint": "2026-12-03T01:20:12.056Z",
+      "checkpoint": "2026-12-03T01:34:48.002Z",
       "sourceMutationRequired": true,
-      "sourceMutationBaseline": "2026-12-03T01:20:12.056Z",
+      "sourceMutationBaseline": "2026-12-03T01:34:48.002Z",
       "evidence": [
         "asset-production-parallel:v1",
         "single-object-motion-repair:v1",
@@ -255198,7 +255200,8 @@
         "system-ai-handoff-to-reservation:system-ai:46955403855:1",
         "system-ai-handoff-from-reservation:system-ai:46955403855:1",
         "system-ai-handoff-to-reservation:system-ai:47008811959:1",
-        "actions-run:47008811959"
+        "actions-run:47008811959",
+        "system-ai-handoff-to-reservation:system-ai:47011784194:1"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -255216,7 +255219,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-21T10:41:46.057Z",
-      "updatedAt": "2026-12-03T01:34:22.558Z"
+      "updatedAt": "2026-12-03T01:36:49.355Z"
     },
     {
       "id": "recovery-88a76c5b49488f41e4c8",
@@ -256366,9 +256369,9 @@
       "failureStage": "DEPLOYMENT_WEB_RETURN_REJECTED_CANDIDATE_TO_CANONICAL_QUEUE_WITHOUT_GLOBAL_SERIALIZATIO",
       "failureSignature": "FAIL",
       "blastRadius": "single-task",
-      "checkpoint": "2026-12-03T01:20:12.056Z",
+      "checkpoint": "2026-12-03T01:34:48.002Z",
       "sourceMutationRequired": true,
-      "sourceMutationBaseline": "2026-12-03T01:20:12.056Z",
+      "sourceMutationBaseline": "2026-12-03T01:34:48.002Z",
       "evidence": [
         "deployment-failure-run:39067647976:1",
         "deployment-workflow:.github/workflows/vibe2-candidate-release.yml",
@@ -263106,7 +263109,8 @@
         "system-ai-handoff-to-reservation:system-ai:46955403855:1",
         "system-ai-handoff-from-reservation:system-ai:46955403855:1",
         "system-ai-handoff-to-reservation:system-ai:47008811959:1",
-        "actions-run:47008811959"
+        "actions-run:47008811959",
+        "system-ai-handoff-to-reservation:system-ai:47011784194:1"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -263124,7 +263128,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-21T17:53:20.895Z",
-      "updatedAt": "2026-12-03T01:34:22.751Z"
+      "updatedAt": "2026-12-03T01:36:49.520Z"
     },
     {
       "id": "recovery-a258d5d15eee47e09daf",
@@ -291263,9 +291267,9 @@
       "failureStage": "STUDIO_EXECUTION",
       "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
       "blastRadius": "single-task",
-      "checkpoint": "2026-12-03T01:20:12.056Z",
+      "checkpoint": "2026-12-03T01:34:48.002Z",
       "sourceMutationRequired": true,
-      "sourceMutationBaseline": "2026-12-03T01:20:12.056Z",
+      "sourceMutationBaseline": "2026-12-03T01:34:48.002Z",
       "evidence": [
         "deployment-failure-run:44233435770:1",
         "deployment-workflow:.github/workflows/devloop-studio.yml",
@@ -293563,7 +293567,8 @@
         "system-ai-handoff-to-reservation:system-ai:46955403855:1",
         "system-ai-handoff-from-reservation:system-ai:46955403855:1",
         "system-ai-handoff-to-reservation:system-ai:47008811959:1",
-        "actions-run:47008811959"
+        "actions-run:47008811959",
+        "system-ai-handoff-to-reservation:system-ai:47011784194:1"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -293581,7 +293586,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-11-18T05:48:40.335Z",
-      "updatedAt": "2026-12-03T01:34:22.977Z"
+      "updatedAt": "2026-12-03T01:36:49.729Z"
     },
     {
       "id": "recovery-000fe4cf648e182f3ac1",
@@ -338752,9 +338757,9 @@
       "failureStage": "system-ai-implementation-failed",
       "failureSignature": "system-ai-implementation-failed",
       "blastRadius": "single-task",
-      "checkpoint": "2026-12-03T01:20:12.056Z",
+      "checkpoint": "2026-12-03T01:34:48.002Z",
       "sourceMutationRequired": true,
-      "sourceMutationBaseline": "2026-12-03T01:20:12.056Z",
+      "sourceMutationBaseline": "2026-12-03T01:34:48.002Z",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -338897,7 +338902,8 @@
         "system-ai-applied-answer-sha256:dbabd3f4c66419455cdc24a8a81cdde2aaa29c435da7a7654c53d15f2c243dab",
         "repair-strategy-fingerprint:849a56011f552320a7a4332092503c045eb60e0ee73c5dd44b6334ba821e48af",
         "failed-strategy-fingerprint:849a56011f552320a7a4332092503c045eb60e0ee73c5dd44b6334ba821e48af",
-        "model-output-sha256:dbabd3f4c66419455cdc24a8a81cdde2aaa29c435da7a7654c53d15f2c243dab"
+        "model-output-sha256:dbabd3f4c66419455cdc24a8a81cdde2aaa29c435da7a7654c53d15f2c243dab",
+        "system-ai-handoff-to-reservation:system-ai:47011784194:1"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -338915,7 +338921,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-12-02T14:51:00.710Z",
-      "updatedAt": "2026-12-03T01:34:23.127Z"
+      "updatedAt": "2026-12-03T01:36:49.885Z"
     },
     {
       "id": "recovery-b605d61fcfc3c7ec9357",
@@ -339336,6 +339342,68 @@
       "maxRetries": null,
       "createdAt": "2026-12-02T16:46:39.650Z",
       "updatedAt": "2026-12-02T16:46:48.815Z"
+    },
+    {
+      "id": "recovery-274a728485fb5fd1a3d8",
+      "status": "dispatched",
+      "priority": "critical",
+      "sourceQueue": "deployment",
+      "sourceTaskId": "deployment:.github/workflows/magic-forest-pages.yml:721c8aca25a920012c55c3453b5baf970c22d9bb:fantasy-survival",
+      "gameId": "fantasy-survival",
+      "responsibleFiles": [
+        ".github/workflows/magic-forest-pages.yml"
+      ],
+      "contextFiles": [
+        ".github/workflows/magic-forest-pages.yml",
+        "web-games/fantasy-survival"
+      ],
+      "goal": "Analyze the exact failed WEB deployment stage VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS for fantasy-survival using the linked GitHub Actions run and failing job. Reproduce and identify the root cause, directly repair only verified responsible files, rerun the exact failed stage and relevant QA/regression, then resume the existing canonical build and deployment pipeline. Never bypass F0-F9, publication authority, security, saves, gameplay, or balance. Do not retry unchanged failing source.",
+      "relatedTaskIds": [],
+      "failureStage": "DEPLOYMENT_WEB_VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
+      "failureSignature": "WORKFLOW_FAILED_VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
+      "blastRadius": "deployment-workflow:.github/workflows/magic-forest-pages.yml",
+      "checkpoint": "721c8aca25a920012c55c3453b5baf970c22d9bb",
+      "sourceMutationRequired": true,
+      "sourceMutationBaseline": "721c8aca25a920012c55c3453b5baf970c22d9bb",
+      "evidence": [
+        "deployment-failure-run:47010280626:1",
+        "deployment-workflow:.github/workflows/magic-forest-pages.yml",
+        "deployment-platform:WEB",
+        "deployment-game:fantasy-survival",
+        "deployment-head-sha:721c8aca25a920012c55c3453b5baf970c22d9bb",
+        "deployment-production-class:DEVELOPMENT_CONFIRMED",
+        "deployment-failed-job:POST_PUBLICATION_3D_SMOKE",
+        "deployment-failed-step:VALIDATE_LIVE_PUBLISHED_3D_MODEL_AND_GAME_CONTROLS",
+        "deployment-run-url:https://github.com/hans1177/jaewoon-games/actions/runs/47010280626",
+        "deployment-failure-triage:WORKFLOW_INFRASTRUCTURE_OR_UNRESOLVED_SOURCE",
+        "deployment-auto-redeploy:CANONICAL_VERIFIED_ONLY",
+        "deployment-release-gates:PRESERVED",
+        "source-mutation-required:YES",
+        "primary-ai-collaboration:REQUESTED"
+      ],
+      "recoveryStrategy": "SYSTEM_AI_CANONICAL_DEPLOYMENT_INFRASTRUCTURE_CAUSAL_REPAIR_THEN_VERIFIED_REDEPLOY",
+      "verificationPlan": [
+        "IDENTIFY_EXACT_FAILURE_CAUSE",
+        "VERIFY_RESPONSIBLE_SOURCE_MUTATION",
+        "RERUN_EXACT_FAILED_STAGE",
+        "REVALIDATE_RELEVANT_QA_AND_REGRESSION",
+        "CANONICAL_REDEPLOY_ONLY_AFTER_REQUIRED_RELEASE_GATES",
+        "VERIFY_ACTUAL_DEPLOYMENT_RESULT"
+      ],
+      "deterministicEvidence": [],
+      "recoveryOwner": "SYSTEM_AI",
+      "primaryAiReview": "PENDING",
+      "learningPromotion": "PENDING",
+      "recurrenceCount": 1,
+      "retries": 0,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "maxRetries": null,
+      "createdAt": "2026-12-03T01:36:48.952Z",
+      "updatedAt": "2026-12-03T01:36:56.934Z",
+      "dispatchEvidence": [
+        "recovery-dispatched:system_ai",
+        "recovery-dispatched-at:2026-12-03T01:36:56.934Z"
+      ]
     }
   ]
 }
