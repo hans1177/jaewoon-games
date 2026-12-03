@@ -753,6 +753,46 @@ test('시장 외교 탭과 우편 입력은 작은 화면에서 실제 조작 �
 });
 
 
+
+test('내 카드 HUD와 선장실은 기존 수집책을 공유하고 기록 원화의 비율을 보존한다', () => {
+  const hud = game.split('deckBtn.Activated:Connect(function()')[1].split('H.hudCalendar =')[0];
+  assert.ok(hud.includes('openTab("status", nil, nil, "cards", true)'));
+  assert.ok(hud.includes('H.openDeck(true, "collection")'));
+  assert.ok(hud.indexOf('openTab("status"') < hud.indexOf('H.openDeck(true'));
+  const captain = game.split('function RENDERERS.status()')[1].split('function intelName')[0];
+  assert.ok(captain.includes('{ "내 카드", "cards", "deck" }'));
+  assert.ok(captain.includes('math.ceil(#metrics / cols)'));
+  const cards = captain.split('if page == "cards" then')[1].split('if page == "fleet" then')[0];
+  assert.ok(cards.includes('H.openDeck(true, "collection")') && cards.includes('H.openDeck(true, "deck")'));
+  assert.ok(cards.includes('#(book.deck or {})'));
+  assert.ok(game.includes('sectionPage == "cards") then H.captainPage = sectionPage'));
+  const dex = game.split('function H.renderDex(')[1].split('function RENDERERS.encyclopedia()')[0];
+  assert.ok(dex.includes('hero.ScaleType = Enum.ScaleType.Fit'));
+  assert.ok(dex.includes('local artRatio = 7/10'));
+  assert.ok(dex.includes('heroRatio.AspectRatio = 7/10'));
+  assert.ok(dex.includes('original.Image = artOf(card)'));
+  assert.ok(dex.includes('original.ScaleType = Enum.ScaleType.Fit'));
+  assert.ok(dex.includes('math.ceil(cw * 10/7) + 26'));
+  const dock = game.split('for i, d in H.DOCK do')[1].split('-- [도구 목차]')[0];
+  assert.ok(dock.includes('if d[1] == "codex" then'));
+  assert.ok(dock.includes('H.dexPlateIndex = true'));
+  assert.ok(dock.includes('openTab("encyclopedia", nil, nil, "book", true)'));
+  assert.ok(game.includes('art.Activated:Connect(function() H.showCardDetail(samples[f.id]) end)'));
+  const tile = game.split('function H.codexCardTile(')[1].split('function H.showCardDetail(')[0];
+  assert.ok(tile.includes('ratio.AspectRatio = 7/10'));
+  assert.ok(game.includes('원화를 확대해 가장자리를 자르지 않는다'));
+  assert.ok(dex.includes('math.max(content.AbsoluteSize.Y - 8, artHeight)'));
+  assert.ok(game.includes('art.Size = UDim2.new(1, -8, 0, if (type(current.image) == "string"'));
+  for (const w of [180, 240, 320, 375, 660, 832]) {
+    const cols = Math.max(1, Math.min(6, Math.floor((w+4)/132)));
+    assert.ok(Math.ceil(8/cols)*64+(Math.ceil(8/cols)-1)*4 >= 64);
+    for (const ratio of [0.7]) {
+      const width=w*(w>=660?0.35:0.65), height=Math.ceil(width/ratio+210+(w<460?50:0));
+      assert.ok(height>210);
+    }
+  }
+});
+
 test('백과 책장 조작부는 좁은 화면에 두 줄로 분리하고 접현전 주 행동을 먼저 표시한다', () => {
   const dex = game.split('function H.renderDex(')[1].split('function RENDERERS.encyclopedia()')[0];
   assert.ok(dex.includes('local narrowFooter = W < 460'));
@@ -1933,7 +1973,7 @@ test('발견 의뢰와 완전 수리, 카드 입문은 실제 책임 메뉴와 �
 test('탐험 목록은 실제 입장 가능 지점에만 상세 및 직접 입장을 제공하고 스튜디오 검사는 실제 클릭을 유지한다',()=>{
  const explore=game.split('function RENDERERS.explore()')[1].split('function RENDERERS.',1)[0];
  assert.ok(explore.includes('if state == "ready" then'));
- assert.ok(explore.includes('table.insert(actions, { text = if site.fieldCheckpoint then "탐험 이어하기" else "지상맵 입장"'));
+ assert.ok(explore.includes('table.insert(actions, { name = "FieldEntry_" .. site.id, text = if site.fieldCheckpoint then "탐험 이어하기" else "지상맵 입장"'));
  assert.ok(explore.includes('row:SetAttribute("ExploreSiteReady", state == "ready")'));
  assert.ok(explore.includes('row:SetAttribute("ExploreSiteId", site.id)'));
  const steps=JSON.parse(fs.readFileSync(root+'/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));

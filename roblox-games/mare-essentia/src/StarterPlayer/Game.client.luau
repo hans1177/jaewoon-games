@@ -3203,6 +3203,13 @@ for i, d in H.DOCK do
 		corner(count, 7)
 	end
 	b.Activated:Connect(function()
+		-- 기록 아이콘에서 발견·보유한 원화의 기존 백과 도판 목차를 직접 연다.
+		if d[1] == "codex" then
+			H.dexPlateIndex = true
+			H.dexReading = false
+			openTab("encyclopedia", nil, nil, "book", true)
+			return
+		end
 		-- HUD 대분류 재방문은 직전에 사용한 실제 하위 탭을 연다.
 		local g = groupOf(d[1])
 		local previous = H.menuLastTab and H.menuLastTab[g.name]
@@ -4117,7 +4124,11 @@ do
 	end
 	deckBtn.Activated:Connect(function()
 		Sfx.play("sfx_click")
-		H.openDeck(nil, "collection")
+		-- 내 카드의 정본 관리창을 선장실 카드 구역에 연결한다.
+		if not view or newGameMode or H.titleMenuOpen or H.openingPending or sceneHold
+			or (view.captain and view.captain.step ~= "done") then return end
+		openTab("status", nil, nil, "cards", true)
+		H.openDeck(true, "collection")
 	end)
 end
 
@@ -7900,8 +7911,8 @@ function RENDERERS.status()
 		grid.Parent = bar
 		local equipped = 0
 		for _, item in view.gear.list do if item.equipped then equipped += 1 end end
-		local metrics = { "명성 " .. tostring(p.fame or 0), string.format("장착 %d/%d", equipped, view.gear.slots), "최고 " .. tostring(view.fieldStreakBest or 0) .. "연타", if view.village then tostring(view.village.level) .. "단계" else "발전 현황", "환경·조작", "명성 기록", string.format("%d/%d척", #view.fleet.ships, view.fleet.max) }
-		for i, item in {{ "선장 현황", "captain", "status" }, { "장비", "gear", "cargo" }, { "성장·숙련", "skills", "tech" }, { "마을 발전", "village", "harbor" }, { "설정", "settings", "route" }, { "기록", "records", "codex" }, { "선단 관리", "fleet", "yard" }} do
+		local metrics = { "명성 " .. tostring(p.fame or 0), string.format("장착 %d/%d", equipped, view.gear.slots), "최고 " .. tostring(view.fieldStreakBest or 0) .. "연타", if view.village then tostring(view.village.level) .. "단계" else "발전 현황", "환경·조작", "명성 기록", string.format("%d/%d척", #view.fleet.ships, view.fleet.max), string.format("덱 %d장", #((view.cardbook and view.cardbook.deck) or {})) }
+		for i, item in {{ "선장 현황", "captain", "status" }, { "장비", "gear", "cargo" }, { "성장·숙련", "skills", "tech" }, { "마을 발전", "village", "harbor" }, { "설정", "settings", "route" }, { "기록", "records", "codex" }, { "선단 관리", "fleet", "yard" }, { "내 카드", "cards", "deck" }} do
 			local button = mkButton(bar, item[1], if page == item[2] then COLORS.gold else COLORS.paper, UDim2.fromOffset(128, 64), function()
 				if page == item[2] then return end
 				H.captainPage = item[2]
@@ -7956,7 +7967,7 @@ function RENDERERS.status()
 			local cols = math.clamp(math.floor((width + 4) / 132), 1, 6)
 			if lastColumns == cols and lastWidth == width then return end
 			lastColumns, lastWidth = cols, width
-			local rows = math.ceil(7 / cols)
+			local rows = math.ceil(#metrics / cols)
 			grid.FillDirectionMaxCells = cols
 			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 64)
 			local height = rows * 64 + (rows - 1) * 4
@@ -8104,6 +8115,17 @@ function RENDERERS.status()
 			{ text = "덱 짜기", color = COLORS.blue, onClick = function() if H.openDeck then H.openDeck() end end },
 		}, 110)
 	end)
+	end
+	if page == "cards" then
+		add(function()
+			local book = view.cardbook or {}
+			local row = mkRow(content, "내 카드 · 선장실", string.format("현재 편성 %d장 · 보유 원화와 카드 강화는 기존 카드 수집책에서 관리해요.", #(book.deck or {})), {
+				{ text = "내 카드", color = COLORS.gold, onClick = function() H.openDeck(true, "collection") end },
+				{ text = "덱 편성", color = COLORS.blue, onClick = function() H.openDeck(true, "deck") end },
+			}, 100)
+			row.Name = "CaptainCardEntry"
+			return row
+		end)
 	end
 	if page == "fleet" then
 		local sh = ship
@@ -12603,6 +12625,12 @@ function H.codexCardTile(grid, card, field, badge, tint, onClick)
 	local art = Instance.new("Frame")
 	art.Position = UDim2.fromOffset(5, 5)
 	art.Size = UDim2.new(1, -10, 1, -46)
+	art.AnchorPoint = Vector2.new(0.5, 0)
+	art.Position = UDim2.new(0.5, 0, 0, 5)
+	local ratio = Instance.new("UIAspectRatioConstraint")
+	ratio.AspectRatio = 7/10
+	ratio.AspectType = Enum.AspectType.FitWithinMaxSize
+	ratio.Parent = art
 	corner(art, 5)
 	art.Parent = tile
 	paintCardArt(art, card, field)
@@ -12722,7 +12750,7 @@ function H.showCardDetail(card)
 		artImg.AnchorPoint = Vector2.new(0.5, 0.5)
 		artImg.Position = UDim2.fromScale(0.5, 0.5)
 		local loop = TweenInfo.new(9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
-		tweens:Create(artImg, loop, { Size = UDim2.fromScale(1.18, 1.18), Position = UDim2.fromScale(0.46, 0.52) }):Play()
+		-- 기존 빛 연출은 유지하되 원화를 확대해 가장자리를 자르지 않는다.
 		local glow = Instance.new("Frame")
 		glow.Size = UDim2.fromScale(0.35, 1.6)
 		glow.Position = UDim2.fromScale(-0.4, -0.3)
@@ -17552,9 +17580,13 @@ local function renderCodexOverview()
 			if samples[f.id] then
 				local old = row:FindFirstChild("RowIcon")
 				if old then old:Destroy() end
-				local art = Instance.new("Frame")
+				local art = Instance.new("TextButton")
+				art.Name = "CodexFieldOriginal"
+				art.Text = ""
+				art.AutoButtonColor = false
 				art.Position = UDim2.fromOffset(8, 6)
-				art.Size = UDim2.fromOffset(52, 48)
+				art.Size = UDim2.fromOffset(35, 50)
+				art.Activated:Connect(function() H.showCardDetail(samples[f.id]) end)
 				corner(art, 5)
 				art.Parent = row
 				paintCardArt(art, samples[f.id], f)
@@ -18709,7 +18741,11 @@ do
 			root.Name = "DexRoot"
 			root.BackgroundColor3 = Color3.fromRGB(79, 50, 30)
 			root.BorderSizePixel = 0
-			local height = math.clamp(content.AbsoluteSize.Y - 8, 300 + footerExtra, 850)
+			-- 모든 지식·전투 원화의 도판은 세로 7:10, 기존 원본은 Fit으로 보존한다.
+			local artRatio = 7/10
+			local plateWidth = W * (if wide then 0.35 else 0.65)
+			local artHeight = math.ceil(plateWidth / artRatio + 210 + footerExtra)
+			local height = math.clamp(math.max(content.AbsoluteSize.Y - 8, artHeight), 300 + footerExtra, 850)
 			root.Size = UDim2.new(1, -6, 0, height)
 			root.ClipsDescendants = true
 			corner(root, 8)
@@ -18766,8 +18802,13 @@ do
 			heading.TextColor3 = Color3.fromRGB(37, 71, 98)
 			local hero = Instance.new("ImageLabel")
 			hero.Name = "DexHero"
-			hero.Position = UDim2.fromOffset(12, 34)
-			hero.Size = UDim2.new(1, -24, 1, -112)
+			hero.AnchorPoint = Vector2.new(0.5, 0.5)
+			hero.Position = UDim2.new(0.5, 0, 0.5, -22)
+			hero.Size = UDim2.new(1, -12, 1, -112)
+			local heroRatio = Instance.new("UIAspectRatioConstraint")
+			heroRatio.AspectRatio = 7/10
+			heroRatio.AspectType = Enum.AspectType.FitWithinMaxSize
+			heroRatio.Parent = hero
 			hero.BackgroundTransparency = 1
 			hero.Image = artOf(current)
 			hero.ScaleType = Enum.ScaleType.Fit
@@ -18972,7 +19013,7 @@ do
 				local gridW = if bookId then W * (if wide then 0.70 else 0.65) else W - 30
 				local cols = math.clamp(math.floor((gridW - 6) / 82), 1, if wide then 6 else 3)
 				local cw = math.max(1, math.floor((gridW - 12 - (cols - 1) * 6) / cols))
-				gl.CellSize = UDim2.fromOffset(cw, math.floor(cw * 1.4) + 26)
+				gl.CellSize = UDim2.fromOffset(cw, math.ceil(cw * 10/7) + 26)
 				gl.CellPadding = UDim2.fromOffset(6, 6)
 				gl.SortOrder = Enum.SortOrder.LayoutOrder
 				gl.Parent = grid
@@ -18983,11 +19024,19 @@ do
 					b.Name = "DexThumb"
 					b.LayoutOrder = i
 					b.BackgroundColor3 = PAPER
-					b.Image = artOf(card)
+					b.Image = ""
 					b.BorderSizePixel = 0
 					b.AutoButtonColor = false
 					b.ScaleType = Enum.ScaleType.Fit
 					b.Parent = grid
+					local original = Instance.new("ImageLabel")
+					original.Name = "DexThumbOriginal"
+					original.BackgroundTransparency = 1
+					original.Size = UDim2.new(1, 0, 1, -26)
+					original.Image = artOf(card)
+					original.ScaleType = Enum.ScaleType.Fit
+					original.Active = false
+					original.Parent = b
 					if card.id == current.id then
 						local edge = Instance.new("UIStroke")
 						edge.Name = "SelectedPlateGold"
@@ -19532,7 +19581,10 @@ function RENDERERS.encyclopedia()
 			.. (if current.era then " · " .. current.era else ""), 16, true, INK_SOFT)
 		local art = Instance.new("Frame")
 		art.Name = "EncyclopediaIllustration"
-		art.Size = UDim2.new(1, -8, 0, if type(current.image) ~= "string" or current.image == "" then 115 elseif content.AbsoluteSize.X >= 620 then 270 else 200)
+		local artRatio = 7/10
+		local availableWidth = math.max(120, content.AbsoluteSize.X - 64)
+		local illustrationHeight = math.clamp(math.ceil(availableWidth / artRatio), 115, 620)
+		art.Size = UDim2.new(1, -8, 0, if (type(current.image) == "string" and current.image ~= "") or current.motionSheet then illustrationHeight else 115)
 		art.BackgroundColor3 = Color3.fromRGB(208, 185, 146)
 		art.BorderSizePixel = 0
 		art.LayoutOrder = order
@@ -24546,7 +24598,7 @@ openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
 	H.visitFacility = origin
 	-- 입문 목표는 기존 메뉴의 실제 조작 구역을 연다.
 	if tabId == "yard" and (sectionPage == "refit" or sectionPage == "maintenance" or sectionPage == "compare" or sectionPage == "fleet") then H.yardMenuPage = sectionPage
-	elseif tabId == "status" and (sectionPage == "gear" or sectionPage == "skills" or sectionPage == "fleet" or sectionPage == "captain") then H.captainPage = sectionPage
+	elseif tabId == "status" and (sectionPage == "gear" or sectionPage == "skills" or sectionPage == "fleet" or sectionPage == "captain" or sectionPage == "cards") then H.captainPage = sectionPage
 	elseif tabId == "battle" and (sectionPage == "skills" or sectionPage == "sortie" or sectionPage == "log") then H.battleMenuPage = sectionPage
 	elseif tabId == "market" and table.find({ "guild", "board", "post", "news", "mail" }, sectionPage) then
 		H.marketPage = sectionPage
