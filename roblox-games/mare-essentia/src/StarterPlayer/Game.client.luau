@@ -9431,8 +9431,9 @@ local function openTradeHall()
 		detail.BackgroundColor3 = COLORS.paper
 		detail.BorderSizePixel = 0
 		detail.ScrollBarThickness = 4
-		local specimenPx = if shortScreen then 56 else 96
-		local infoTop = specimenPx + 14
+		-- 실제 가로 촬영 47054033417: 상세 숫자가 하단 고정 거래판 아래로 잘렸다.
+		local specimenPx = if compactTrade then 44 elseif shortScreen then 56 else 96
+		local infoTop = specimenPx + (if compactTrade then 8 else 14)
 		local detailHeight = infoTop + 584
 		local toastReserve = if scrollToast then 44 else 0
 		local scrollDeskH = if scrollDesk then deskH + 8 else 0
@@ -9467,7 +9468,7 @@ local function openTradeHall()
 			local note = sel.category or "교역품"
 			local hnote = mkLabel(right, note, 16, INK_SOFT, false)
 			hnote.Position = UDim2.fromOffset(specimenPx + 18, 30)
-			hnote.Size = UDim2.new(1, -specimenPx - 28, 0, 22)
+			hnote.Size = UDim2.new(1, -specimenPx - 28, 0, if compactTrade then 18 else 22)
 			hnote.TextSize = 15
 			hnote.TextTruncate = Enum.TextTruncate.AtEnd
 			hnote.AutomaticSize = Enum.AutomaticSize.None
@@ -9486,10 +9487,10 @@ local function openTradeHall()
 			artTap.Activated:Connect(openSelectedGoodEncyclopedia)
 			local bookButton = mkButton(right, "백과", COLORS.grey, UDim2.fromOffset(64, 44), openSelectedGoodEncyclopedia, true)
 			bookButton.AnchorPoint = Vector2.new(1, 0)
-			bookButton.Position = UDim2.new(1, -8, 0, if shortScreen then 15 else 56)
+			bookButton.Position = UDim2.new(1, -8, 0, if compactTrade then 4 elseif shortScreen then 15 else 56)
 			if shortScreen then
 				hn.Size = UDim2.new(1, -specimenPx - 98, 0, 25)
-				hnote.Size = UDim2.new(1, -specimenPx - 98, 0, 22)
+				hnote.Size = UDim2.new(1, -specimenPx - 98, 0, if compactTrade then 18 else 22)
 			end
 			bookButton.TextSize = 14
 			local qty = math.clamp(hallQty, 1, 20)

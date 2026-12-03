@@ -561,7 +561,7 @@ test('Mare trade cards use registered 3D Cargo viewports even at compact mobile 
   assert.doesNotMatch(client,/kind == "Cargo" and px < 64/);
   assert.match(client,/local assetId = AssetIds\[kind \.\. "\/" \.\. asset\]/);
   assert.match(client,/local vf = Instance\.new\("ViewportFrame"\)/);
-  assert.match(client,/local specimenPx = if shortScreen then 56 else 96/);
+  assert.match(client,/local specimenPx = if compactTrade then 44 elseif shortScreen then 56 else 96/);
   assert.match(client,/modelIcon\(right, gi\[1\], gi\[2\], gi\[3\], specimenPx, sel\.name, gi\[4\]\)/);
   // [현행 교역 UI] 44px 목록 아이콘과 상세 표본을 분리하며 원화가 없으면 기존 Cargo 3D를 사용한다.
   assert.match(client,/local listPx = 44/);
