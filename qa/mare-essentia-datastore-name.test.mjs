@@ -4251,6 +4251,15 @@ test('대항해시대 생물군계 절벽·하층 식생 및 해상 연안 깊�
   assert.match(naval,/NavalDepthCliff/);
   assert.match(naval,/local seaMood = if opts\.cardOnly/);
   assert.match(naval,/local depthCoast = if coast\.id/);
+  // 등록된 원본 변종을 기존 원근 슬롯에서만 재사용한다.
+  for (const name of ['cliff-top-rock','cliff-stepscorner-rock','cliff-blockhalf-rock','tree-plateau-fall']) {
+    const key='Terrain/'+name;
+    assert.equal(registry[key]?.license,'CC0-1.0',key);
+    assert.equal(registry[key]?.usePermissionGranted,true,key);
+    assert.ok(assetIds.includes('["'+key+'"] = '+registry[key].assetId),key);
+    assert.ok((name.startsWith('tree')?field:naval).includes('AssetIds["'+key+'"]'),key);
+  }
+  assert.ok(field.includes('if name == "tree-plateau" then treeNames[index] = "tree-plateau-fall"; break end'));
   assert.match(naval,/spray\.Rate = if MOBILE_VFX/);
 });
 
