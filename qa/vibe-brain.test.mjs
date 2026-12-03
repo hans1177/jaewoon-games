@@ -741,6 +741,18 @@ test('자체 시각 단서는 실제 모델 키·각도·해시를 대조하고 
     assert.equal(localStudioCandidate({...measured,baselinePassed:false},report,root,scenario),null);
     assert.equal(localStudioCandidate(measured,report,root,{...scenario,runId:'12346'}),null);
     assert.equal(localStudioCandidate({...measured,findings:measured.findings.slice(0,1)},report,root,scenario),null);
+    // 두 각도에 공통인 닭/말 외에 각도별로 다른 대상이 같은 이미지에 섞인 실제 다중 그룹.
+    const multi = measured.findings.map((finding,i)=>({...finding,rows:[
+      {...finding.rows[0],key:'Animals/'+(i?'sheep':'cow'),label:'review_animals_'+(i?'sheep':'cow')+'_'+finding.rows[0].angle},
+      ...finding.rows
+    ]}));
+    const multiCandidate=localStudioCandidate({...measured,findings:multi},report,root,scenario);
+    assert.ok(multiCandidate?.localCandidate);
+    assert.deepEqual(new Set(multiCandidate.labels),new Set(['review_animals_chicken_front','review_animals_horse_front','review_animals_chicken_side','review_animals_horse_side']));
+    const reordered=localStudioCandidate({...measured,findings:multi.slice().reverse().map(f=>({...f,rows:f.rows.slice().reverse()}))},report,root,scenario);
+    assert.equal(reordered.order.fingerprint,multiCandidate.order.fingerprint,'그룹·대상 순서와 무관한 후보 식별자');
+    const disjoint=multi.map((f,i)=>i?{...f,rows:f.rows.map((row,j)=>({...row,key:'Animals/other'+j,label:'review_animals_other'+j+'_'+row.angle}))}:f);
+    assert.equal(localStudioCandidate({...measured,findings:disjoint},report,root,scenario),null,'각도 사이 공통 대상 쌍이 없으면 후보 금지');
     const candidate=localStudioCandidate(measured,report,root,scenario);
     assert.ok(candidate.localCandidate);
     assert.equal(candidate.parsed.edits.length,1);
