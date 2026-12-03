@@ -23,6 +23,15 @@ test('모양·연결 검사: 배 조립 · 몹 관절/발 · 맞는 범위', () 
   // 게임 코드는 건드리지 않는다: 기본 도형 시각물(Part) 만들지 않음
   const stage = chk.split('function C.stageShip')[1].split('\nend\n')[0];
   assert.doesNotMatch(stage, /Instance\.new\("Part"\)/);
+  assert.match(stage, /m\.Parent = old[\s\S]*PreloadAsync\(meshes/);
+  assert.match(stage, /local deadline = os\.clock\(\) \+ 8/);
+  assert.match(stage, /while not ready and os\.clock\(\) < deadline/);
+  assert.match(stage, /REVIEW_MESH_LOAD_FAILED/);
+  assert.match(stage, /old:Destroy\(\)\s*error\("REVIEW_MESH_LOAD_FAILED/);
+  assert.match(stage, /ShotCF", shot\)[\s\S]*task\.wait\(0\.45\)[\s\S]*RenderStepped:Wait\(\)/);
+  assert.match(stage, /REVIEW_CAMERA_NOT_SETTLED/);
+  assert.ok(stage.indexOf('REVIEW_CAMERA_NOT_SETTLED') < stage.indexOf('return "REVIEW_REGISTERED_ONLY'));
+  assert.match(stage, /if old then old:Destroy\(\) end\s*if not \(src and src:IsA\("Model"\)\)/);
 });
 
 test('사진 자동 촬영: 배 사진첩 2판 · 몹 동작 사진', () => {
