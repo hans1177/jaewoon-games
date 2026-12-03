@@ -4823,8 +4823,8 @@ test('지상·해상 입장 시 현재 항구 시간과 예보를 연결하고 �
  assert.match(naval,/if oceanTerrain\.WaterColor ~= tideColor then oceanTerrain\.WaterColor = tideColor end/);
  assert.match(naval,/daylightMix = daylight/);
  assert.match(naval,/local brightness = 0\.20 - 0\.175 \* daylightMix \+ \(if flash then 0\.18 else 0\)/);
- assert.match(naval,/colorGrade\.Brightness = if phase == "night" then 0\.13/);
- assert.match(naval,/if mode ~= "storm" then colorGrade\.Brightness = 0\.13 - 0\.105 \* daylight end/);
+ assert.match(naval,/colorGrade\.Brightness = if phase == "night" then 0\.20/);
+ assert.match(naval,/if mode ~= "storm" then colorGrade\.Brightness = 0\.20 - 0\.175 \* daylight end/);
  assert.match(naval,/lighting\.Ambient, lighting\.ExposureCompensation = savedLighting\.indoorAmbient, savedLighting\.exposure/);
  assert.match(naval,/oceanTerrain\.WaterColor = oldWater\.color/);
  assert.match(naval,/lighting\.ClockTime, lighting\.FogColor = savedLighting\.clock, savedLighting\.fogColor/);
