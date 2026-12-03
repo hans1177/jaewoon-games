@@ -3404,11 +3404,11 @@ def save_entry():
     pending.write_text(json.dumps({'gameId':'mare-essentia','universeId':'100','assets':{'Naval/ship-refit-basic-p0':entry}}))
 save_entry()
 assert 'UNIFIED_ALREADY_RECORDED' in run('100','200')
-assert "PREFLIGHT=REJECTED: 'Naval/ship-v5-mobile'" in run('100','200',True)
+assert 'PREFLIGHT=REJECTED: REFINED_PRIVATE_PARENT_NOT_APPROVED' in run('100','200',True)
 entry['registrationStatus']='UPLOAD_REQUEST_RESERVED'; save_entry()
 assert 'UNIFIED_RESUME_EVIDENCE_INVALID' in run('100','200',True)
 entry['registrationStatus']='ASSET_ID_ISSUED_PERMISSION_PENDING'; entry['assetId']='300'; save_entry()
-assert "PREFLIGHT=REJECTED: 'Naval/ship-v5-mobile'" in run('100','200',True)
+assert 'PREFLIGHT=REJECTED: REFINED_PRIVATE_PARENT_NOT_APPROVED' in run('100','200',True)
 entry['reviewSha256']='c'*64; save_entry()
 assert 'UNIFIED_RESUME_EVIDENCE_INVALID' in run('100','200',True)
 pending.unlink()
@@ -3444,9 +3444,14 @@ test('강화 통합형 업로드는 기존 등록 루프와 원격 미장착 장
   assert.ok(upload.includes('REFINED_REGISTER_ASSET_ID_CONFLICT'));
   assert.ok(upload.includes("registrationStatus='REGISTERED_PRIVATE_RUNTIME_QA_PENDING'"));
   assert.ok(source.includes("refinedPlan ? refinedLedgerPath : JSON_OUT"));
-  const finish=source.slice(source.indexOf("const row=registry.assets['Naval/'+refinedPlan.name]"));
-  assert.ok(finish.indexOf('process.exit(confirmed?0:1)')<finish.indexOf('await fs.writeFile(JSON_OUT'));
-  assert.ok(finish.indexOf('process.exit(confirmed?0:1)')<finish.indexOf('await fs.writeFile(LUAU_OUT'));
+  const finishStart=source.indexOf("const row=registry.assets[refinedPlan.kind+'/'+refinedPlan.name]");
+  assert.ok(finishStart>=0,'refined registration completion must exist');
+  const finish=source.slice(finishStart);
+  const exit=finish.indexOf('process.exit(confirmed?0:1)');
+  const activeRegistryWrite=finish.indexOf('await fs.writeFile(JSON_OUT');
+  const activeLuauWrite=finish.indexOf('await fs.writeFile(LUAU_OUT');
+  assert.ok(exit>=0 && activeRegistryWrite>exit);
+  assert.ok(exit>=0 && activeLuauWrite>exit);
   const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
   assert.ok(workflow.includes('gh workflow run owner-mare-essentia-direct-publish.yml --ref main'));
 });
