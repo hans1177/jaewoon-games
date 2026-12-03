@@ -5793,6 +5793,13 @@ test('야간 해전 노출 원복과 구매 호위함의 실제 지원 포격 �
   for(const token of ['savedLighting.indoorAmbient, savedLighting.exposure','NavalShipRole','NavalNightDeckLight','NavalPurchasedEscort','NavalAlliedHits','base *= 1 - allyGuns / math.max(1, opts.sim.me.cannons)','and not RT then']) assert.ok(naval.includes(token),token);
   assert.doesNotMatch(naval,/NavalNightIdentification|nightOutline/);
   assert.match(naval,/sh\.nightLamp\.Enabled = folder:GetAttribute\("NavalTimePhase"\) == "night" and not sink/);
+  const nightLights=naval.slice(naval.indexOf('-- [야간 조명]'),naval.indexOf('-- 주점 카드 대결 무대'));
+  assert.equal(nightLights.split('Instance.new("PointLight")').length-1,1);
+  assert.match(nightLights,/if sh == me or sh == foe then/);
+  assert.match(nightLights,/size\.Y \* 0\.32/);
+  assert.match(nightLights,/lamp\.Range = if MOBILE_VFX then 42 else 55/);
+  assert.match(nightLights,/lamp\.Brightness = 2\.6/);
+  assert.match(nightLights,/lamp\.Shadows = false/);
   assert.ok(battle.includes('math.floor(escortCount * escortDef.cannons * 0.6)'));
   assert.ok(battle.includes('def.cannons + S.State.fleetCannons(state) + escortCannons'));
   for(const source of [battle,boss]) assert.ok(source.includes('escortCount = f.escortCount'));
