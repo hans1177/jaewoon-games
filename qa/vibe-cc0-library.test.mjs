@@ -82,6 +82,8 @@ test('부족 계산과 후보 선택: 부족한 분야만, CC0·자동허용·�
   assert.deepEqual(candidateSources(reg,'PROP',new Set(['s1'])).map(s=>s.id),[]); // 이미 받은 출처는 다시 안 받는다
   const p=plan({registry:reg,repoRoot:repo,libDir:path.join(repo,'lib'),minPerFamily:{PROP:3}});
   assert.deepEqual(p.picks.map(x=>x.src.id),['s1']);
+  const selected=plan({registry:reg,repoRoot:repo,libDir:path.join(repo,'lib'),sourceId:'s1',minPerFamily:{PROP:3,UI:10}});
+  assert.deepEqual(selected.short,[]);assert.deepEqual(selected.picks.map(x=>x.src.id),['s1']);
   assert.equal(plan({registry:reg,repoRoot:repo,libDir:path.join(repo,'lib'),minPerFamily:{PROP:1}}).picks.length,0); // 충분하면 계획 없음
 });
 
@@ -125,9 +127,15 @@ test('마레 명시 수요의 공식 Kenney 무료 팩만 연결하고 기존 �
   const options={registry,repoRoot:repo,libDir:lib,design,wanted};
   const p=plan(options).picks[0];
   assert.equal(p.method,'zip');assert.equal(p.src.downloadSha256,sha);assert.equal(p.src.mareSharedArchive.path,path.resolve(repo,archive));
+  const selected=plan({...options,sourceId:'kenney-fantasy'});
+  assert.equal(selected.picks.length,1);assert.deepEqual(selected.picks[0],p);
+  assert.equal(plan({...options,sourceId:'kenney-fantasy',wanted:{...wanted,wanted:[{...wanted.wanted[0],status:'registered-models-runtime-qa-pending'}]}}).picks.length,0);
+  assert.throws(()=>plan({...options,sourceId:'kenney-fantasy',wanted:null}),/DESIGN_DEMAND_UNVERIFIED/);
   assert.equal(plan({...options,wanted:{...wanted,game:'other'}}).picks.length,0);
   const bad={...request,officialZip:'https://evil.example/kenney_fantasy.zip'};
   assert.equal(plan({...options,design:[{...design[0],localAcquisition:[bad]}]}).picks.length,0);
+  const blocked=plan({...options,sourceId:'kenney-fantasy',design:[{...design[0],localAcquisition:[bad]}]});
+  assert.equal(blocked.picks.length,0);assert.equal(blocked.demand[0].state,'OFFICIAL_PACK_POLICY_REJECTED');
   assert.equal(plan({...options,design:[{...design[0],localAcquisition:[{...request,sharedArchive:'../bad.zip'}]}]}).picks.length,0);
 });
 
@@ -169,7 +177,13 @@ test('자동 확보(zip): 해시가 맞으면 받고, 틀리면 거절·삭제, 
   assert.equal(spawnSync('python3',['-c',`import zipfile\nz=zipfile.ZipFile(${JSON.stringify(path.join(dir,'p.zip'))},'w');z.writestr('LICENSE','CC0');z.writestr('m.obj','${OBJ.replace(/\n/g,'\\n')}');z.close()`]).status,0);
   const bytes=fs.readFileSync(path.join(dir,'p.zip'));
   const sha=(await import('node:crypto')).createHash('sha256').update(bytes).digest('hex');
-  const server=http.createServer((q,s)=>{s.writeHead(200);s.end(bytes)});
+  let transientRequests=0,failedRequests=0,missingRequests=0;
+  const server=http.createServer((q,s)=>{
+    if(q.url==='/retry.zip'&&++transientRequests<3){s.writeHead(503);return s.end('temporary')}
+    if(q.url==='/fail.zip'){failedRequests++;s.writeHead(503);return s.end('temporary')}
+    if(q.url==='/missing.zip'){missingRequests++;s.writeHead(404);return s.end('missing')}
+    s.writeHead(200);s.end(bytes);
+  });
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
   const url=`http://127.0.0.1:${server.address().port}/p.zip`;
   try{
@@ -180,7 +194,29 @@ test('자동 확보(zip): 해시가 맞으면 받고, 틀리면 거절·삭제, 
     assert.equal((await acquire(src({id:'z2',sourceUrl:'https://kenney.nl/x',downloadUrl:url,downloadSha256:'0'.repeat(64)}),lib2,{allowLocal:true})).status,'HASH_MISMATCH');
     assert.ok(!fs.existsSync(path.join(lib2,'z2')));
     assert.equal((await acquire(src({id:'z3',sourceUrl:'https://kenney.nl/x',downloadUrl:url}),tmp(),{allowLocal:true,maxBytes:10})).status,'DOWNLOAD_TOO_LARGE');
+    const retryLib=tmp(),request=src({id:'retry',sourceUrl:'https://kenney.nl/x',downloadUrl:url.replace('p.zip','retry.zip'),downloadSha256:sha});
+    const retried=await acquire(request,retryLib,{allowLocal:true});
+    assert.equal(retried.status,'ACQUIRED_AUTO_APPROVED_SOURCE_ONLY');assert.equal(retried.attempts,3);assert.equal(transientRequests,3);
+    const failed=await acquire({...request,id:'fail',downloadUrl:url.replace('p.zip','fail.zip')},retryLib,{allowLocal:true});
+    assert.equal(failed.status,'DOWNLOAD_FAILED');assert.equal(failed.attempts,3);assert.equal(failedRequests,3);
+    assert.equal(fs.existsSync(path.join(retryLib,'fail')),false);
+    assert.equal(fs.existsSync(path.join(retryLib,'.dl-fail.zip')),false);
+    assert.ok(readApprovals(retryLib).packs.retry);assert.ok(!readApprovals(retryLib).packs.fail);
+    const missing=await acquire({...request,id:'missing',downloadUrl:url.replace('p.zip','missing.zip')},retryLib,{allowLocal:true});
+    assert.equal(missing.status,'DOWNLOAD_FAILED');assert.equal(missing.attempts,1);assert.equal(missingRequests,1);
   }finally{server.close()}
+});
+
+test('원본 확보 CLI는 미다운로드/출처 부족을 성공으로 표시하지 않는다',()=>{
+  const dir=tmp(),lib=path.join(dir,'library'),cli=path.resolve('tools/vibe-cc0-fetch.mjs');
+  mk(dir,{'company-asset-library.json':JSON.stringify({assets:[],externalSources:[src({sourceUrl:'https://kenney.nl/assets/x'})]})});
+  const blocked=spawnSync(process.execPath,[cli,'--dir',lib,'--source','s1','--execute'],{cwd:dir,encoding:'utf8'});
+  assert.equal(blocked.status,1);assert.match(blocked.stdout,/MANUAL_DOWNLOAD_REQUIRED/);
+  assert.match(blocked.stdout,/VIBE_CC0_FETCH_SUMMARY/);assert.doesNotMatch(blocked.stdout,/VIBE_CC0_FETCH_DONE/);
+  assert.match(blocked.stderr,/VIBE_CC0_FETCH_BLOCKED/);
+  mk(lib,{'s1/LICENSE':'CC0','s1/m.obj':OBJ});
+  const idle=spawnSync(process.execPath,[cli,'--dir',lib,'--source','s1','--execute'],{cwd:dir,encoding:'utf8'});
+  assert.equal(idle.status,0);assert.match(idle.stdout,/VIBE_CC0_FETCH_NO_WORK/);assert.doesNotMatch(idle.stdout,/VIBE_CC0_FETCH_DONE/);
 });
 
 test('직접 GLB: 명시 선택, 파일 크기·해시·구조 검증, 승인 분리와 중복 방지', async () => {
