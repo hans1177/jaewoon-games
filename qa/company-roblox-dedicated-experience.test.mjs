@@ -1272,6 +1272,45 @@ print('MARE_SCENE_PREVIEW_SELECTION=PASS')
   execFileSync('node',['--check','tools/mare-essentia-upload-assets.mjs'],{timeout:15000});
 });
 
+// [배경 자동승인] 동일한 원작과 3방향 검수 증거만 기존 등록기에 인계한다.
+test('Mare scene auto approval preserves provenance and rejects incomplete evidence',()=>{
+  const source=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  const start=source.indexOf('      if(scene){\n        // [자동 승인]');
+  const end=source.indexOf('      if(quality){\n        const compared=value.comparison;',start);
+  assert.ok(start>=0&&end>start);
+  const issue=new Function('scene','row','review','sceneProof','sourceRevision',source.slice(start,end));
+  const digest='a'.repeat(64), revision='b'.repeat(40), id='Naval/ship', file='roblox-games/mare-essentia/assets/inbox-hold/Naval/gobkit-free-ship.glb';
+  const frames=['c','d','e'].map(c=>c.repeat(64));
+  const proof={originalModelHandcrafted:true,originalModelHandcraftedVerified:true,sourceModelingMethod:'verified mesh provenance',
+    license:'CC0-1.0',commercialUseAllowed:true,sourceSha256:digest,originalSha256:digest,candidateTargetIds:[id],
+    publisherEntry:{name:'ship',url:'https://gobkit.com/freebies/ships/ship.glb'},source:'https://gobkit.com/freebies/ships/ship.glb'};
+  const review={state:'SOURCE_VISUAL_OBSERVED_ONLY',targetAssetKey:id,sourceMemberSha256:digest,sourceRevision:revision,
+    frameSha256:frames,responseSha256:'f'.repeat(64),subjectMatch:true,contentSafe:true,silhouetteClear:true,uncertain:false};
+  const make=()=>({sceneKind:'Naval',name:'ship',source:file,sourceSha256:digest,sourceUrl:proof.source,targets:[id],sourceVisualObservation:review});
+  const row=make();issue(true,row,review,proof,revision);
+  assert.equal(row.sourceVisualContentReview?.registrationApproved,true);
+  for(const changed of [{originalModelHandcraftedVerified:false},{regionalAdaptationRequired:true},{sourceSha256:'0'.repeat(64)},{candidateTargetIds:['Town/ship']}]) {
+    const other=make();issue(true,other,review,{...proof,...changed},revision);
+    assert.equal(other.sourceVisualContentReview,undefined);
+  }
+  const rejected=make();issue(true,rejected,{...review,state:'VISUAL_OBSERVATION_UNCERTAIN'},proof,revision);
+  assert.equal(rejected.sourceVisualContentReview,undefined);
+  const gateStart=source.indexOf('      const autoApproved=contentSafety.autonomousVibeReview');
+  const gateEnd=source.indexOf('      const review = proof.sourceVisualContentReview',gateStart);
+  assert.ok(gateStart>=0&&gateEnd>gateStart);
+  const gate=new Function('contentSafety','proof','auto','observation','entry','id','name',source.slice(gateStart,gateEnd)+'return autoApproved;');
+  const policy={autonomousVibeReview:{enabled:true}};
+  const check=(candidate=row,observation=review,original=proof,approval=row.sourceVisualContentReview)=>gate(policy,original,approval,observation,candidate,id,'ship');
+  assert.equal(check(),true);
+  assert.equal(check({...row,regionalAdaptationRequired:true}),false);
+  assert.equal(check(row,{...review,contentSafe:false}),false);
+  assert.equal(check(row,{...review,responseSha256:'0'.repeat(64)}),false);
+  assert.equal(check(row,review,{...proof,originalModelHandcraftedVerified:false}),false);
+  assert.equal(check(row,review,proof,{...row.sourceVisualContentReview,nativeRuntimeVerified:true}),false);
+  assert.match(source,/proof\.sourceVisualContentReview \|\| \(autoApproved\?auto:null\)/);
+  assert.match(source,/reviewedSceneModels\.push\(\{kind,name,file/);
+});
+
 // [정적 배치 진단] 기존 주점 prop과 항구 stack 호출만 정확히 추적한다.
 test('Mare reference audit recognizes existing scene placement without claiming native placement',()=>{
   const fixture=String.raw`
