@@ -166,11 +166,18 @@ for kind, folder in (("People", "people"), ("Town", "town")):
         try:
             with open(proof_path, encoding="utf-8") as handle:
                 proof = json.load(handle)
-            if not isinstance(proof, dict) or proof.get("license") != "PROJECT_ORIGINAL_ART":
+            if not isinstance(proof, dict):
                 continue
-            # 직접 제작 정본과 구형 인입 증빙을 같은 원본 검사에서 대조한다.
-            direct = (kind == "People" and proof.get("source") == "owner-directed-original-resident-appearance")
-            legacy = (proof.get("author") == "hans1177 (owner)"
+            # 직접 제작 정본·복원된 CC0 건축 정본·구형 인입 증빙을 같은 원본 검사에서 대조한다.
+            direct = ((kind == "People" and proof.get("license") == "PROJECT_ORIGINAL_ART"
+                       and proof.get("source") == "owner-directed-original-resident-appearance")
+                      or (kind == "Town" and proof.get("license") == "CC0-1.0"
+                          and proof.get("derived") is True
+                          and proof.get("productionVerified") is False
+                          and str(proof.get("registration", "")).startswith("PENDING_")
+                          and proof.get("dropboxIntakeSource") == f"dropbox:/Vibe2Transfer/inbox/{kind}/{name}.glb"))
+            legacy = (proof.get("license") == "PROJECT_ORIGINAL_ART"
+                      and proof.get("author") == "hans1177 (owner)"
                       and proof.get("source") == f"dropbox:/Vibe2Transfer/inbox/{kind}/{name}.glb"
                       and not proof.get("sourceSha256"))
             if not (direct or legacy):

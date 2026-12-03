@@ -3655,6 +3655,12 @@ with tempfile.TemporaryDirectory() as temp:
         parent_bytes=parent.read_bytes()
         original={'license':'CC0-1.0','derived':True,'commercialUseAllowed':True,'sha256':digest,'sourceSha256':digest,'sourceGitBlobSha1':hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest(),'bytes':len(raw),'originalFiles':[{'repositoryPath':'roblox-games/mare-essentia/assets/town/parent.glb','license':'CC0-1.0','registeredAssetId':'123','sha256':hashlib.sha256(parent_bytes).hexdigest() if valid else 'a'*64,'gitBlobSha1':hashlib.sha1(b'blob '+str(len(parent_bytes)).encode()+b'\0'+parent_bytes).hexdigest()}]}
         (town/(name+'.glb.license.json')).write_text(json.dumps({'license':'PROJECT_ORIGINAL_ART','author':'hans1177 (owner)','source':'dropbox:/Vibe2Transfer/inbox/Town/'+name+'.glb','sha256':digest,'dropboxOriginalProof':original}))
+    for old, name in [('house_valid','restored_valid'),('house_wrong_parent','restored_wrong_parent')]:
+        raw=(town/(old+'.glb')).read_bytes()
+        (town/(name+'.glb')).write_bytes(raw)
+        proof=json.loads((town/(old+'.glb.license.json')).read_text())['dropboxOriginalProof']
+        proof.update(productionVerified=False,registration='PENDING_VISUAL_REVIEW_AND_EXISTING_REGISTRATION',dropboxIntakeSource='dropbox:/Vibe2Transfer/inbox/Town/'+name+'.glb')
+        (town/(name+'.glb.license.json')).write_text(json.dumps(proof))
     town_before={p.name:p.read_bytes() for p in town.iterdir()}
     before={p.name:p.read_bytes() for p in people.iterdir()}
     out=subprocess.check_output([sys.executable,str(scanner),str(root)],text=True)
@@ -3676,12 +3682,15 @@ with tempfile.TemporaryDirectory() as temp:
     assert rows['People/hair_direct_wrong_hash']['originalProofState']=='MISMATCH'
     assert rows['Town/house_valid']['originalProofState']=='HASH_VERIFIED'
     assert rows['Town/house_wrong_parent']['originalProofState']=='MISMATCH'
+    assert rows['Town/restored_valid']['originalProofState']=='HASH_VERIFIED'
+    assert rows['Town/restored_valid']['state']=='SOURCE_REVIEW_REQUIRED'
+    assert rows['Town/restored_wrong_parent']['originalProofState']=='MISMATCH'
     assert town_before=={p.name:p.read_bytes() for p in town.iterdir()}
     assert all(not r['registrationApproved'] and not r['visualQualityApproved'] and not r['nativeFitVerified'] for r in rows.values())
     assert before=={p.name:p.read_bytes() for p in people.iterdir()}
-print('MARE_PENDING_DROPBOX_FIXTURES=9')
+print('MARE_PENDING_DROPBOX_FIXTURES=11')
 `;
-  assert.match(execFileSync('python3',['-c',fixture],{encoding:'utf8',timeout:15000}),/MARE_PENDING_DROPBOX_FIXTURES=9/);
+  assert.match(execFileSync('python3',['-c',fixture],{encoding:'utf8',timeout:15000}),/MARE_PENDING_DROPBOX_FIXTURES=11/);
 });
 
 test('Mare Dropbox retains resident proof after registrar refusal and retries the exact pair',()=>{
