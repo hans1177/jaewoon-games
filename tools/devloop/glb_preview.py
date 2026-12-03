@@ -151,12 +151,57 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
         source_hash = hashlib.sha256(parent_data).hexdigest()
         source = str(a.relative_to(repo))
         parent_proof = json.loads(Path(str(a) + ".license.json").read_text(encoding="utf-8"))
-        key = "Naval/" + a.stem
-        registered_row = json.loads((game / "assets-registered.json").read_text(encoding="utf-8"))["assets"][key]
+        # 자체 주민 의상은 미등록 상태에서도 기존 전후 사진 검수 증빙만 생성한다.
+        # 등록 권한은 register_asset.py의 중앙정책 검사에서 별도로 결정한다.
+        resident = (game == repo / "roblox-games/mare-essentia"
+                    and a.parent == game / "assets/people"
+                    and a.stem in ("outfit_italy_vest_male", "outfit_italy_vest_female"))
+        key = ("People/" if resident else "Naval/") + a.stem
+        registry = json.loads((game / "assets-registered.json").read_text(encoding="utf-8"))["assets"]
+        registered_row = registry.get(key)
+        if resident:
+            outer = parent_proof
+            parent_proof = outer.get("dropboxOriginalProof", {})
+            if (registered_row is not None or len(candidates) != 1 or repair_rounds
+                    or game / "assets/inbox-hold/People" not in out.parents
+                    or outer.get("sha256") != source_hash
+                    or outer.get("source") != "dropbox:/Vibe2Transfer/inbox/People/" + a.name
+                    or outer.get("license") != "PROJECT_ORIGINAL_ART"
+                    or parent_proof.get("license") != "PROJECT_ORIGINAL_ART"
+                    or parent_proof.get("source") != "owner-directed-original-resident-appearance"
+                    or parent_proof.get("ownerDirective") != "2026-11-30"
+                    or parent_proof.get("projectOriginal") is not True
+                    or not parent_proof.get("author")
+                    or parent_proof.get("sourceSha256") != source_hash
+                    or parent_proof.get("sourceGitBlobSha1") != hashlib.sha1(("blob %d" % len(parent_data)).encode() + bytes(1) + parent_data).hexdigest()
+                    or parent_proof.get("bytes") != len(parent_data)
+                    or parent_proof.get("reviewStatus") != "HOLD_PENDING_VISUAL_AND_R15_QA"):
+                raise ValueError("주민 원본 출처 또는 후보 경로 불일치")
+        elif registered_row is None:
+            raise ValueError("승인 선박 원본 등록 정보 없음")
         def verify_candidate(b):
             data = b.read_bytes()
             candidate_hash = hashlib.sha256(data).hexdigest()
             proof = json.loads(Path(str(b) + ".license.json").read_text(encoding="utf-8"))
+            if resident:
+                if (game / "assets/inbox-hold/People" not in b.parents or b.name != a.name
+                        or proof.get("license") != "PROJECT_ORIGINAL_ART"
+                        or proof.get("source") != parent_proof["source"]
+                        or proof.get("author") != parent_proof["author"]
+                        or proof.get("ownerDirective") != "2026-11-30"
+                        or proof.get("projectOriginal") is not True or proof.get("derived") is not True
+                        or proof.get("parentSourceSha256") != source_hash
+                        or proof.get("parentSourceGitBlobSha1") != parent_proof["sourceGitBlobSha1"]
+                        or proof.get("sourceSha256") != candidate_hash or source_hash == candidate_hash
+                        or proof.get("bytes") != len(data) or proof.get("originalSourcePreserved") is not True
+                        or proof.get("attachmentNodesPreserved") is not True
+                        or proof.get("r15FitQa") != "UNVERIFIED" or proof.get("nativeVisualQa") != "UNVERIFIED"
+                        or proof.get("visualQualityApproved") is not False):
+                    raise ValueError("주민 후보 출처·미검증 상태 불일치")
+                actual = glb_tool.inspect(str(b), kind="People")
+                if actual["fail"] or not 0 < actual["tris"] <= 10000 or actual["tris"] != proof["triangles"]:
+                    raise ValueError("주민 후보 메시 검사 실패")
+                return (b, data, candidate_hash, proof)
             variant, ship = proof["variant"], proof["shipBlueprintId"]
             suffix = {"full": "-v5", "mobile": "-v5-mobile"}[variant]
             if (a.parent != game / "assets/naval" or a.stem != ship + suffix
