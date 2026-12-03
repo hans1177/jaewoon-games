@@ -3136,6 +3136,21 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
           &&(st.code.includes('"'+assertionMarker)||st.code.includes("'"+assertionMarker))
           &&!/Target is not reachable|MCP timeout:|MCP process exited code=/.test(failureText)
           &&!/:(?:SetAttribute|Destroy|Activate|FireServer|InvokeServer|Invoke|Clone|PivotTo|MoveTo)\s*\(|\bInstance\.new\s*\(|\b(?:Pose|FM)\.\w+\s*\(|\.(?:CFrame|Enabled|Parent|Anchored|Health|AssemblyLinearVelocity)\s*=(?!=)/.test(st.code));
+        // [항구 데이터 전수 검사] 실제 항구별 읽기 전용 단언은 서로 독립적이다.
+        // 데이터 실패는 오류 증거로 남기고 다음 항구를 검사한다. 화면 오류가 아니므로 추가 촬영하지 않는다.
+        const portDataHeader=/^-- \[항구 (위치|교역|문화권|고유 외형)\] ([a-z0-9_]+)\r?\n/.exec(st.code||'');
+        const portDataMarkers={
+          '위치':/^PORT_GEO_(?:ID|COUNTRY|LAT|LON|SHIPYARD)$/,
+          '교역':/^PORT_TRADE_(?:ID|LIST|PRODUCE|DEMAND)$/,
+          '문화권':/^PORT_CULTURE_(?:REGION|STYLE|PALETTE|WALL|ROOF|GROUND|FORM)$/,
+          '고유 외형':/^PORT_APPEARANCE_(?:STYLE|IDENTITY|COLOR|UNSTABLE)$/
+        };
+        const independentPortData=Boolean(mareScript&&st.type==='luau'&&(st.ctx||'Client')==='Client'
+          &&portDataHeader&&portDataMarkers[portDataHeader[1]]?.test(assertionMarker)
+          &&failureText.includes(assertionMarker+':'+portDataHeader[2])
+          &&st.code.includes("'"+assertionMarker+':'+portDataHeader[2]+"'")
+          &&!/Target is not reachable|MCP timeout:|MCP process exited code=/.test(failureText)
+          &&!/:(?:SetAttribute|Destroy|Activate|FireServer|InvokeServer|Invoke|Clone|PivotTo|MoveTo)\s*\(|\bInstance\.new\s*\(|\b(?:Pose|FM)\.\w+\s*\(|\.(?:CFrame|Enabled|Parent|Anchored|Health|AssemblyLinearVelocity)\s*=(?!=)/.test(st.code));
         // [주민 관절 검사] 기존 걷기·달리기 관절 측정에서만 자동 갱신 잠금 해제 후 독립 검사를 계속한다.
         const motionCode=st.code||'';
         const motionPhase=motionCode.includes('return "MOTION_WALK_CONTRALATERAL_PASS ')?'walk':
@@ -3177,11 +3192,11 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
           &&/^-- \[지상전투 필수 낙사 복구\]/.test(steps[n+2]?.code||'')
           &&!/Target is not reachable|MCP timeout:|MCP process exited code=/.test(failureText));
         let collectAndContinue=Boolean(started&&!motionExport&&((menuObservation
-          &&nextCapture?.type==='capture'&&independentMenuReset)||independentRuntime||reviewedMenuDiagnostic||recoverableMotion||fieldControllerReleased));
+          &&nextCapture?.type==='capture'&&independentMenuReset)||independentRuntime||independentPortData||reviewedMenuDiagnostic||recoverableMotion||fieldControllerReleased));
         const failureRecord={step:n,type:st.type,context:st.ctx||st.context||null,
           signature:assertionMarker||(mapProbeNil?'MAP_QA_NIL_PARENT':'UNCLASSIFIED_STEP_FAILURE'),detail:failureText.slice(-520),
           nextScreenshot:nextCapture?.type==='capture'?nextCapture.name||'cap'+(n+1):null,
-          continuation:collectAndContinue?(recoverableMotion?'MOTION_PROBE_RECOVERY_PENDING':fieldControllerReleased?'INDEPENDENT_FIELD_CONTROLLER_RELEASED':(independentRuntime||reviewedMenuDiagnostic)?'INDEPENDENT_RUNTIME_OBSERVATION':'INDEPENDENT_MENU_RESET'):'ABORT_REQUIRED'};
+          continuation:collectAndContinue?(recoverableMotion?'MOTION_PROBE_RECOVERY_PENDING':fieldControllerReleased?'INDEPENDENT_FIELD_CONTROLLER_RELEASED':(independentRuntime||independentPortData||reviewedMenuDiagnostic)?'INDEPENDENT_RUNTIME_OBSERVATION':'INDEPENDENT_MENU_RESET'):'ABORT_REQUIRED'};
         report.stepFailures.push(failureRecord);
         // [오류 순간 화면] 다음 조작 전에 실제 화면을 촬영한다. 계획된 촬영 수는 변경하지 않는다.
         if(collectAndContinue&&(independentRuntime||reviewedMenuDiagnostic||recoverableMotion||fieldControllerReleased)){
