@@ -1251,6 +1251,7 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
         return data
     index = None
     shards = {}
+    search_filters = True
     for name, query, terms in targets:
         if report["downloadAttempts"] >= 3:
             break
@@ -1270,11 +1271,20 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
         stage = "SEARCH"
         try:
             # 최초 검색에 결과가 없을 때만 다음 현지명으로 한 번 더 검색한다.
-            # 오류/제한 응답에는 즉시 중단하여 다른 기존 공급처가 계속 진행되도록 한다.
+            # 검색 매개변수 400만 1회 복구한다. 상세 권리/원본 검증은 그대로 유지한다.
             hits = []
             for query in ordered_queries[:2]:
-                search = api + "search?" + urllib.parse.urlencode({"type":"models","q":query,"downloadable":"free","licenses":license_uid})
-                result = json.loads(read_public(search, 2_000_000))
+                params = {"type":"models","q":query}
+                if search_filters:
+                    params.update(downloadable="free", licenses=license_uid)
+                try:
+                    result = json.loads(read_public(api+"search?"+urllib.parse.urlencode(params), 2_000_000))
+                except urllib.error.HTTPError as error:
+                    if error.code != 400 or not search_filters:
+                        raise
+                    search_filters = False
+                    print("MARE_DATASET_SEARCH_FILTER_RETRY")
+                    result = json.loads(read_public(api+"search?"+urllib.parse.urlencode({"type":"models","q":query}), 2_000_000))
                 hits = result.get("results", [])
                 if not isinstance(hits, list):
                     raise ValueError("RESIDENT_DATASET_SEARCH_SCHEMA")
@@ -1358,6 +1368,8 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
             print("MARE_DATASET_SOURCE_FAILURE", json.dumps({"target": name, "stage": stage,
                 "errorType": type(error).__name__, "httpStatus": http_status}, sort_keys=True))
             print("MARE_LANDMARK_DATASET_SOURCE_RETRY" if is_landmark else "MARE_RESIDENT_DATASET_SOURCE_RETRY", name)
+            if http_status == 400:
+                break  # 최소 검색도 거절되면 이번 회차의 공급처 호출을 중단한다.
             if http_status in (429, 503):
                 # 같은 공급처를 이번 회차에 반복 호출하지 않는다. Retry-After가 길면
                 # 별도 영구 상태가 없는 기존 회차에서도 자동 재개를 보장하지 않는다.

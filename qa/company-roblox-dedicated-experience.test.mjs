@@ -3664,6 +3664,30 @@ test('문화권 데이터셋 수급은 기존 보관 경로에서 CC0와 동일 
   assert.ok(residentCollector.includes('targets = (landmark,) + targets[:2]'));
   assert.ok(residentCollector.includes('for query in ordered_queries[:2]:'));
   assert.ok(residentCollector.includes('MARE_DATASET_SOURCE_FAILURE'));
+  assert.ok(residentCollector.includes('MARE_DATASET_SEARCH_FILTER_RETRY'));
+  assert.ok(residentCollector.includes('if error.code != 400 or not search_filters:'));
+  assert.ok(residentCollector.includes('if http_status == 400:'));
+  assert.ok(residentCollector.includes('detail.get("isDownloadable") is not True'));
+  assert.ok(residentCollector.includes('(detail.get("license") or {}).get("slug") != "cc0"'));
+  execFileSync('python3',['-c', [
+    'import ast,json,urllib.parse,urllib.error',
+    'tree=ast.parse(open("tools/devloop/assets_wanted.py",encoding="utf-8").read())',
+    'collector=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="collect_resident_objaverse")',
+    'loop=next(n for n in ast.walk(collector) if isinstance(n,ast.For) and ast.unparse(n.iter)=="ordered_queries[:2]")',
+    'compiled=compile(ast.Module(body=[loop],type_ignores=[]),"<search-recovery>","exec")',
+    'for status in (400,429,503):',
+    ' calls=[]',
+    ' def read(url,limit):',
+    '  calls.append(urllib.parse.parse_qs(urllib.parse.urlsplit(url).query))',
+    '  if len(calls)==1: raise urllib.error.HTTPError(url,status,"test",{},None)',
+    '  return json.dumps({"results":[{"uid":"test"}]})',
+    ' ns=dict(urllib=urllib,json=json,read_public=read,api="https://example.org/",license_uid="test",search_filters=True,ordered_queries=["test"])',
+    ' try: exec(compiled,ns)',
+    ' except urllib.error.HTTPError as e: assert status!=400 and e.code==status',
+    ' else: assert status==400 and ns["search_filters"] is False',
+    ' assert len(calls)==(2 if status==400 else 1)',
+    ' if status==400: assert set(calls[1])=={"type","q"}',
+  ].join('\n')],{stdio:'pipe'});
   assert.ok(residentCollector.includes('if http_status in (429, 503):'));
   assert.ok(code.includes('MARE_SOURCE_ARCHIVE_INVENTORY_UNAVAILABLE'));
   assert.ok(code.includes('for row in report["candidates"] if row.get("modelMembers")'));
