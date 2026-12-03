@@ -1249,11 +1249,12 @@ function NavalBattle.play(opts)
 							local anchor = Instance.new("Attachment")
 							anchor.Name = "NavalNightDeckLight"
 							anchor.Parent = rootPart
-							anchor.WorldPosition = box.Position + Vector3.new(0, size.Y * 0.16, 0)
+							-- 실촬영 47072340177: 선체·돛이 거의 검게 보였다. 기존 등불 2개만 더 넓게 비춘다.
+							anchor.WorldPosition = box.Position + Vector3.new(0, size.Y * 0.32, 0)
 							local lamp = Instance.new("PointLight")
-							lamp.Color = Color3.fromRGB(255, 216, 158)
-							lamp.Range = if MOBILE_VFX then 22 else 35
-							lamp.Brightness = 1.5
+							lamp.Color = Color3.fromRGB(240, 232, 211)
+							lamp.Range = if MOBILE_VFX then 42 else 55
+							lamp.Brightness = 2.6
 							lamp.Shadows = false
 							lamp.Enabled = folder:GetAttribute("NavalTimePhase") == "night"
 							lamp.Parent = anchor
