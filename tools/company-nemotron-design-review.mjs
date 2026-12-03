@@ -437,18 +437,18 @@ function record(status, fields = {}) {
 }
 
 // [스튜디오 증거] 실제 캡처 이름, 원본 리비전, 이미지 바이트 형식을 모두 대조한다.
-function photosFromStudio(directory = framesRoot, selectedRole = '') {
+function photosFromStudio(directory = framesRoot, selectedRole = '', exactLabels = []) {
   if (!fs.existsSync(directory)) return [];
   const found = [];
   const names = fs.readdirSync(directory).sort().filter(name =>
     /^[A-Za-z0-9_.-]+-[0-9]+\.(?:jpe?g|png)$/i.test(name) && designRoleForFrames([name]) !== 'EXCLUDED_CARD');
-  const relevant = selectedRole ? names.filter(name =>
+  const relevant = exactLabels.length ? names.filter(name => exactLabels.includes(name.replace(/-[0-9]+\.(?:jpe?g|png)$/i, ''))) : selectedRole ? names.filter(name =>
     designRoleForFrames([name]) === selectedRole) : names;
   // [교역품 실증] UI 대표 4장에 실제 교역 캡처를 우선 넣되 다른 영역도 기존 한도 내에서 검사한다.
   const cargoFrame = /(?:trade|goods|cargo|market|warehouse|inventory)/i;
   const ordered = selectedRole === 'UI' ? [...relevant].sort((a, b) =>
     Number(cargoFrame.test(b)) - Number(cargoFrame.test(a))) : relevant;
-  for (const name of (ordered.length >= 2 ? ordered : names)) {
+  for (const name of (exactLabels.length || ordered.length >= 2 ? ordered : names)) {
     const file = path.join(directory, name);
     if (!fs.statSync(file).isFile()) continue;
     const bytes = fs.readFileSync(file);
@@ -806,6 +806,27 @@ export async function reviewNemotron({fetchImpl = globalThis.fetch} = {}) {
 
 // [자동 검증] 다른 제공자의 무료 영상 분석으로 전후 사진을 독립 비교한다.
 // Studio/보안/회귀 검사와 별개의 질적 보완 검토이며 단독 PASS 권한이 없다.
+// [바이브 후보] 기존 시각 상수 검증을 PR 전체 diff에 적용한다. 삽입·삭제·제어 흐름 변경은 자동 수용하지 않는다.
+export function validateBrainVisualDiff(files) {
+  if (!Array.isArray(files) || !files.length || files.length > 3) return false;
+  let edits = 0;
+  for (const file of files) {
+    if (file.status !== 'modified' || typeof file.patch !== 'string') return false;
+    let before = [], after = [], removed = 0, added = 0;
+    const check = () => {
+      if (before.length !== after.length || !before.every((line, i) => visualEditLooksSafe(line, after[i]))) return false;
+      edits += before.length; before = []; after = []; return true;
+    };
+    for (const line of file.patch.split('\n')) {
+      if (line.startsWith('-')) { before.push(line.slice(1)); removed++; }
+      else if (line.startsWith('+')) { after.push(line.slice(1)); added++; }
+      else if (!check()) return false;
+    }
+    if (!check() || removed !== file.deletions || added !== file.additions) return false;
+  }
+  return edits > 0 && edits <= 10;
+}
+
 export function validateVisualComparison(value, frameNames) {
   let result = value;
   if (typeof result === 'string') {
@@ -849,22 +870,31 @@ export async function verifyVisualCandidate({fetchImpl = globalThis.fetch} = {})
     beforeRevision === candidateRevision ||
     !policy?.directVisualDesign?.freeSpecialistPool?.enabled)
     return unavailable('BLOCKED_VISUAL_BEFORE_AFTER_IDENTITY');
+  const brainAuthor = trim(process.env.STUDIO_BRAIN_AUTHOR);
+  const brainLabels = trim(process.env.STUDIO_BRAIN_LABELS).split(',').filter(Boolean);
+  const brain = /^gemini:[A-Za-z0-9_.-]+$/.test(brainAuthor) && /^[a-f0-9]{64}$/.test(trim(process.env.STUDIO_BRAIN_RESPONSE_SHA)) && brainLabels.length >= 2 && brainLabels.length <= 3 && new Set(brainLabels).size === brainLabels.length && brainLabels.every(x => /^[A-Za-z0-9_-]{1,80}$/.test(x));
+  if (brainAuthor && !brain) return unavailable('BLOCKED_BRAIN_VISUAL_AUTHOR_EVIDENCE');
   let beforeReport, afterReport, previous;
   try {
     beforeReport = JSON.parse(fs.readFileSync(path.join(beforeDir, 'report.json'), 'utf8').replace(/^\uFEFF/, ''));
     afterReport = JSON.parse(fs.readFileSync(path.join(framesRoot, 'report.json'), 'utf8').replace(/^\uFEFF/, ''));
-    previous = JSON.parse(fs.readFileSync(path.join(beforeDir, 'nemotron-design-review.json'), 'utf8'));
+    if (brain) {
+      const usage = options.usage && fs.existsSync(options.usage) ? JSON.parse(fs.readFileSync(options.usage, 'utf8')) : {};
+      previous = {...usage, sourceRevision: beforeRevision, provider: 'GEMINI', model: brainAuthor.slice(7),
+        rawResponseSha256: trim(process.env.STUDIO_BRAIN_RESPONSE_SHA), selectedRole: designRoleForFrames(brainLabels)};
+    } else previous = JSON.parse(fs.readFileSync(path.join(beforeDir, 'nemotron-design-review.json'), 'utf8'));
   } catch {
     return unavailable('BLOCKED_VISUAL_BASELINE_EVIDENCE_MISSING');
   }
-  const beforePhotos = photosFromStudio(beforeDir, previous.selectedRole);
-  const afterPhotos = photosFromStudio(framesRoot, previous.selectedRole);
+  const beforePhotos = photosFromStudio(beforeDir, previous.selectedRole, brain ? brainLabels : []);
+  const afterPhotos = photosFromStudio(framesRoot, previous.selectedRole, brain ? brainLabels : []);
   const beforeByName = new Map(beforePhotos.map(photo => [photo.name, photo]));
   const names = afterPhotos.map(photo => photo.name).filter(name => beforeByName.has(name)).slice(0, 4);
   const baseline = names.map(name => beforeByName.get(name));
   const after = names.map(name => afterPhotos.find(photo => photo.name === name));
   if (previous?.sourceRevision !== beforeRevision ||
-    previous?.status !== 'CANDIDATE_EDITED' ||
+    (!brain && previous?.status !== 'CANDIDATE_EDITED') ||
+    (brain && brainLabels.some(label => !names.some(name => name.replace(/-[0-9]+\.(?:jpe?g|png)$/i, '') === label))) ||
     !previous?.model || !previous?.rawResponseSha256 ||
     !verifiedStudioCapture(beforeReport, baseline, beforeRevision) ||
     !verifiedStudioCapture(afterReport, after, candidateRevision) ||
