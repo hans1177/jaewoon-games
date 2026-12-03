@@ -446,3 +446,16 @@ test('자체 헤어 6개 실제 장식 재질 7곳 보완 및 원본 보존', {s
   assert.equal(count,7);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+
+test('이탈리아 주민 복장 단품은 폐지된 8천 기준으로 경량화하지 않는다', {skip: !hasNumpy}, () => {
+ for(const name of ['outfit_italy_vest_male','outfit_italy_vest_female']) {
+  const r=spawnSync('python3',['tools/devloop/glb_tool.py','inspect','roblox-games/mare-essentia/assets/people/'+name+'.glb','--kind','People','--json'],{encoding:'utf8',timeout:60000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+  const report=JSON.parse(r.stdout);
+  assert.ok(report.tris>8000 && report.tris<30000);
+  assert.equal(report.mobileEstimate.triangleBudget,30000);
+  assert.equal(report.mobileEstimate.triangleBudgetConfirmed,false);
+  assert.ok(!report.improvementPlan.actions.some(x=>x.action==='MOBILE_STATIC_CANDIDATE'));
+ }
+});
