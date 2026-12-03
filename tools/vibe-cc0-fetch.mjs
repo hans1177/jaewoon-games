@@ -113,8 +113,14 @@ export async function acquire(src,libDir,{allowLocal=false,maxBytes=500*1024*102
                 let next;
                 try{if(location)next=new URL(location,current)}catch{}
                 const target=next&&packPath.exec(next.pathname);
-                if(!next||next.origin!==origin.origin||next.username||next.password||next.search||next.hash||!target||target[1]!==original[1]||target[2]!==original[2])
-                  return {id:src.id,status:'DOWNLOAD_FAILED',attempts,error:'REDIRECT_TARGET_REJECTED HTTP '+status};
+                if(!next||next.origin!==origin.origin||next.username||next.password||next.search||next.hash||!target||target[1]!==original[1]||target[2]!==original[2]){
+                  // 차단은 유지하고 진단용으로 대상 호스트와 거절 조건만 기록한다. 인증정보/쿼리/토큰은 기록하지 않는다.
+                  const reason=!next?'INVALID_LOCATION':next.origin!==origin.origin?'ORIGIN':next.username||next.password?'CREDENTIALS':next.search?'QUERY':next.hash?'FRAGMENT':!target?'PATH_FORMAT':'PACK_IDENTITY';
+                  const host=next?.host||'none';
+                  const officialPath=next?.hostname==='kenney.nl'&&/^\/(?:media\/pages\/assets\/|content\/|assets\/)[a-zA-Z0-9_./-]{1,180}$/.test(next.pathname)?next.pathname:'[redacted]';
+                  console.log('VIBE_CC0_REDIRECT_REJECTED '+JSON.stringify({id:src.id,status,hop:hops+1,protocol:next?.protocol||null,host,reason,path:officialPath}));
+                  return {id:src.id,status:'DOWNLOAD_FAILED',attempts,error:'REDIRECT_TARGET_REJECTED HTTP '+status+' '+reason};
+                }
                 console.log('VIBE_CC0_OFFICIAL_REDIRECT '+JSON.stringify({id:src.id,status,hop:hops+1}));
                 current=next;
               }
