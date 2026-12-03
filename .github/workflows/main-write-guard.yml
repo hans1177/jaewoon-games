@@ -4,6 +4,10 @@ on:
   pull_request:
     branches: [main]
     paths:
+      # 바이브 유지보수 자동 병합의 필수 독립 검사
+      - 'tools/vibe-brain.mjs'
+      - 'qa/vibe-brain.test.mjs'
+      - 'tools/company-nemotron-design-review.mjs'
       - '.github/workflows/**'
       - 'tools/main-write-guard.mjs'
       - 'qa/main-write-guard.test.mjs'
