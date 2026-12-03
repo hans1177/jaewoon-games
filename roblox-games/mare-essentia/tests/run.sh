@@ -329,9 +329,9 @@ echo "== 타입 검사 =="
 "$ANALYZE" "$TMP"/Shared/*.luau "$TMP"/Services/*.luau "$TMP/logic.test.luau" "$TMP/knowledge_battle.test.luau" "$TMP/action_combat.test.luau" "$TMP/economy.test.luau" "$TMP/jobskills.test.luau" "$TMP/weapons.test.luau" "$TMP/resident_life.test.luau" "$TMP/resident_sim.test.luau" "$TMP/save_compat.test.luau" "$TMP/save_fixtures.luau" "$TMP/story_links.test.luau" "$TMP/economy_sim.luau" "$TMP/tts_budget.test.luau" "$TMP/naval_sim.luau"
 echo "OK"
 
-# 독립 검사 18개를 기존 7개 그룹에서 실행한다. 동일 소스에서 성공한 검사는 반복하지 않는다.
+# 독립 검사 18개를 CPU 수에 맞춘 최대 7개 슬롯에서 실행한다. 동일 소스에서 성공한 검사는 반복하지 않는다.
 # 시간 초과만 재검사 성공으로 복구할 수 있다. 실제 단언 실패는 재검사 결과와 무관하게 차단한다.
-echo "== 독립 로직 테스트 7그룹 병렬 검사 =="
+echo "== 독립 로직 테스트 동적 병렬 검사 =="
 logic_started=$SECONDS
 LOG_DIR="${MARE_LOG_DIR:-$TMP/logic-logs}"
 mkdir -p "$LOG_DIR"
@@ -393,39 +393,46 @@ run_logic_case() {
   printf 'MARE_CASE_END=%s ATTEMPT=%s EXIT=%s SECONDS=%s\n' "$name" "$attempt" "$status" "$((SECONDS - started))"
 }
 
-groups=(
-  "core action_combat weapons save_compat tts_budget"
-  "knowledge_battle jobskills resident_life resident_sim story_links economy_sim naval_sim economy"
-  "nations" "view-1" "view-2" "view-3" "view-4"
-)
+# [논리 검사 병렬화] 긴 시뮬레이션부터 시작하고 빈 슬롯에 다음 독립 사례를 넣는다.
+# CPU 수에 맞춰 동시 실행을 제한하되 기존 최대 7개와 전수 검사 범위를 유지한다.
+cases=(nations view-1 view-2 view-3 view-4 economy core action_combat weapons save_compat tts_budget knowledge_battle jobskills resident_life resident_sim story_links economy_sim naval_sim)
 if [[ "$qa_scope" == scene ]]; then
-  # 장면 파일은 기존 서버 국가/뷰 테스트의 CLI 사본에서 제외된다. 실제 관련 로직·저장 검사는 유지한다.
-  groups=("${groups[0]}" "${groups[1]}")
+  cases=(economy core action_combat weapons save_compat tts_budget knowledge_battle jobskills resident_life resident_sim story_links economy_sim naval_sim)
   echo "MARE_QA_DEFERRED=NATIONS_AND_VIEW_SHARDS:FULL_MAIN_OR_RELEASE"
 fi
+workers="$(nproc 2>/dev/null || printf '2\n')"
+if [[ ! "$workers" =~ ^[1-9][0-9]*$ ]]; then workers=2; fi
+if (( workers > 7 )); then workers=7; fi
+echo "MARE_LOGIC_WORKERS=$workers"
 pids=()
-cases=()
-# 중복 그룹이나 중복 사례는 실행 전에 차단한다. 성공한 경우에도 중복 증빙을 만들지 않는다.
 declare -A seen_cases=()
-for group in "${groups[@]}"; do
-  read -r -a names <<< "$group"
-  for name in "${names[@]}"; do
-    if [[ -n "${seen_cases[$name]:-}" ]]; then echo "MARE_DUPLICATE_LOGIC_CASE=$name" >&2; exit 1; fi
-    seen_cases[$name]=1
-    cases+=("$name")
-  done
-done
-for group in "${groups[@]}"; do
-  read -r -a names <<< "$group"
-  (
-    trap - EXIT
-    for name in "${names[@]}"; do
-      run_logic_case "$name" first || exit 1
-    done
-  ) &
-  pids+=("$!")
+for name in "${cases[@]}"; do
+  if [[ -n "${seen_cases[$name]:-}" ]]; then echo "MARE_DUPLICATE_LOGIC_CASE=$name" >&2; exit 1; fi
+  seen_cases[$name]=1
 done
 infra_failed=0
+for name in "${cases[@]}"; do
+  if (( ${#pids[@]} >= workers )); then
+    finished=''
+    if wait -n -p finished "${pids[@]}"; then
+      :
+    elif [[ -n "${finished:-}" ]]; then
+      infra_failed=1
+    fi
+    # 아주 짧은 작업이 wait 전에 끝났거나 wait -p 미지원이면 기존 PID를 직접 회수한다.
+    if [[ -z "${finished:-}" ]]; then
+      finished="${pids[0]}"
+      wait "$finished" || infra_failed=1
+    fi
+    remaining=()
+    for pid in "${pids[@]}"; do
+      if [[ "$pid" != "$finished" ]]; then remaining+=("$pid"); fi
+    done
+    pids=("${remaining[@]}")
+  fi
+  (trap - EXIT; run_logic_case "$name" first) &
+  pids+=("$!")
+done
 for pid in "${pids[@]}"; do wait "$pid" || infra_failed=1; done
 
 # 한 번에 하나만 재검사해 과부하를 줄인다. 전체 추가 실행은 최대 20분 예산으로 제한한다.
