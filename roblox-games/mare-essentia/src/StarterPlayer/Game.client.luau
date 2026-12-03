@@ -1265,7 +1265,7 @@ local function mkButton(parent, text, color, size, onClick, enabled, selectedOpt
 		elseif back then Color3.fromRGB(91, 67, 47)
 		elseif highlighted then Color3.fromRGB(239, 202, 123)
 		else Color3.fromRGB(232, 211, 174)
-	b.TextColor3 = if active then inkTint else Color3.fromRGB(97, 93, 89)
+	b.TextColor3 = if active then inkTint else Color3.fromRGB(56, 51, 46)
 	b.Font = Enum.Font.GothamBold
 	b.TextSize = if size.Y.Offset >= 48 then math.clamp(math.floor(size.Y.Offset * H.mobileUI.ActionTextRatio), H.mobileUI.ActionTextMid, H.mobileUI.ActionTextMax) else math.clamp(math.floor((size.Y.Offset > 0 and size.Y.Offset or 40) * H.mobileUI.ActionTextRatio), H.mobileUI.ActionTextMin, H.mobileUI.ActionTextMid)
 	b.TextWrapped = true
@@ -1296,7 +1296,8 @@ local function mkButton(parent, text, color, size, onClick, enabled, selectedOpt
 		grad.Parent = b
 		local grain = bookMaterial(b, if parent == H.tabStrip or back then "leather" else "parchment", 148)
 		-- 큰 실행 버튼에만 지시서의 승인된 원화 적용. 시설 탭은 자체 상태 원화를 쓴다.
-		local skinKey = if not active then "grey" elseif highlighted then "gold" elseif good then "green" else nil
+		-- [모바일 가독성] 비활성 버튼은 원화의 명암 대신 회색 바탕과 진한 실제 글씨로 표시한다.
+		local skinKey = if not active then nil elseif highlighted then "gold" elseif good then "green" else nil
 		local buttonArt = if skinKey and size.Y.Offset >= 44 and parent ~= H.tabStrip then AssetIds["CardArt/ui_button_" .. skinKey] else nil
 		local initialColor = b.BackgroundColor3
 		if grain then
@@ -1305,7 +1306,7 @@ local function mkButton(parent, text, color, size, onClick, enabled, selectedOpt
 				elseif back then Color3.fromRGB(138, 111, 78)
 				elseif highlighted then Color3.fromRGB(252, 220, 148)
 				elseif active then Color3.fromRGB(251, 238, 212) else Color3.fromRGB(193, 183, 168)
-			grain.ImageTransparency = if back then 0.58 elseif danger or good or travel then 0.64 else 0.55
+			grain.ImageTransparency = if not active then 0.86 elseif back then 0.58 elseif danger or good or travel then 0.64 else 0.55
 			if buttonArt then
 				grain.Image = "rbxassetid://" .. tostring(buttonArt)
 				grain.ScaleType = Enum.ScaleType.Slice
@@ -1409,8 +1410,9 @@ local function mkButton(parent, text, color, size, onClick, enabled, selectedOpt
 			local caption = Instance.new("TextLabel")
 			caption.Name = "PrintedCaption"
 			caption.BackgroundTransparency = 1
-			caption.Position = UDim2.fromOffset(9, 1)
-			caption.Size = UDim2.new(1, -18, 1, -2)
+			local pad = if size.X.Scale == 0 and size.X.Offset < 90 then 4 else 9
+			caption.Position = UDim2.fromOffset(pad, 1)
+			caption.Size = UDim2.new(1, -2 * pad, 1, -2)
 			caption.TextTruncate = Enum.TextTruncate.AtEnd
 			caption.Text = b.Text
 			caption.TextColor3 = b.TextColor3
@@ -7019,8 +7021,9 @@ function RENDERERS.harbor()
 	if H.harborPagePort ~= view.player.portId then H.harborPage = "overview"; H.harborPagePort = view.player.portId end
 	if H.bankVisitPending then H.harborPage = "finance" end
 	local page = H.harborPage or "overview"
+	local mapPanel
 	if page == "overview" then
-		add(function()
+		mapPanel = add(function()
 			-- 실제 항구 장면의 시설 좌표만 표시한다.
 			local panel = Instance.new("Frame")
 			panel.Name = "HarborSpatialMap"
@@ -7104,7 +7107,7 @@ function RENDERERS.harbor()
 			return panel
 		end)
 	end
-	add(function()
+	local facilityIndex = add(function()
 		local bar = Instance.new("Frame")
 		bar.Name = "HarborFacilityIndex"
 		bar.BackgroundTransparency = 1
@@ -7181,6 +7184,10 @@ function RENDERERS.harbor()
 		task.defer(fitIndex)
 		return bar
 	end)
+	-- [모바일] 공간 지도를 줄여 시설 버튼을 겹치게 하지 않고, 기존 시설 바로가기를 먼저 배치한다.
+	if mapPanel and (mainInner.AbsoluteSize.Y < 530 or mainInner.AbsoluteSize.X < 500) then
+		mapPanel.LayoutOrder, facilityIndex.LayoutOrder = facilityIndex.LayoutOrder, mapPanel.LayoutOrder
+	end
 	if page == "overview" then
 		add(function() return mkRow(content, "출항 준비", "선원·보급품 채우기 및 자동 채움 설정", {{ text = "준비", color = COLORS.blue, onClick = function() openTab("harbor", nil, nil, "depart") end }}, 64) end)
 	end
@@ -7950,7 +7957,7 @@ function RENDERERS.status()
 			caption.TextXAlignment = Enum.TextXAlignment.Center
 			caption.TextTruncate = Enum.TextTruncate.AtEnd
 			caption.ZIndex = button.ZIndex + 2
-			local metric = mkLabel(button, metrics[i], 13, INK_SOFT, false)
+			local metric = mkLabel(button, metrics[i], 13, if page == item[2] then INK else INK_SOFT, page == item[2])
 			metric.Name = "SectionLiveMetric"
 			metric.AutomaticSize = Enum.AutomaticSize.None
 			metric.TextXAlignment = Enum.TextXAlignment.Center
@@ -7960,20 +7967,49 @@ function RENDERERS.status()
 			metric.TextSize = 14
 			metric.ZIndex = button.ZIndex + 2
 		end
-		local lastColumns, lastWidth
+		local lastColumns, lastWidth, lastCompact
 		local function fitIndex()
 			local width = bar.AbsoluteSize.X
 			if not bar.Parent or width <= 0 then return end
-			local cols = math.clamp(math.floor((width + 4) / 132), 1, 6)
-			if lastColumns == cols and lastWidth == width then return end
-			lastColumns, lastWidth = cols, width
+			-- [모바일 실화면] 선장실 8개 기능을 균형 있게 배치하고 본문 높이를 확보한다.
+			local compact = mainInner.AbsoluteSize.X > mainInner.AbsoluteSize.Y and content.AbsoluteSize.Y < 330
+			local minCellW = if compact then 120 else 132
+			local capacity = math.max(1, math.floor((width + 4) / (minCellW + 4)))
+			local cols = if capacity >= 8 then 8 elseif capacity >= 4 then 4 else capacity
+			local cellH = if compact then 48 else 64
+			if lastColumns == cols and lastWidth == width and lastCompact == compact then return end
+			lastColumns, lastWidth, lastCompact = cols, width, compact
 			local rows = math.ceil(#metrics / cols)
 			grid.FillDirectionMaxCells = cols
-			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), 64)
-			local height = rows * 64 + (rows - 1) * 4
+			grid.CellSize = UDim2.fromOffset(math.floor((width - 4 * (cols - 1)) / cols), cellH)
+			for _, button in bar:GetChildren() do
+				if button:IsA("TextButton") then
+					local icon = button:FindFirstChild("SectionMedallion")
+					if icon and icon:IsA("GuiObject") then
+						icon.Size = UDim2.fromOffset(if compact then 22 else 28, if compact then 22 else 28)
+						icon.Position = UDim2.fromOffset(7, if compact then 2 else 7)
+					end
+					local caption = button:FindFirstChild("PrintedCaption")
+					if caption and caption:IsA("TextLabel") then
+						caption.Position = UDim2.fromOffset(if icon then (if compact then 33 else 39) else 6, if compact then 2 else 5)
+						caption.Size = UDim2.new(1, if icon then (if compact then -39 else -45) else -12, 0, if compact then 24 else 29)
+						caption.TextSize = if compact then 15 else 17
+					end
+					local metric = button:FindFirstChild("SectionLiveMetric")
+					if metric and metric:IsA("TextLabel") then
+						metric.Position = UDim2.fromOffset(6, if compact then 27 else 39)
+						metric.Size = UDim2.new(1, -12, 0, if compact then 18 else 20)
+						metric.TextSize = if compact then 13 else 14
+					end
+				end
+			end
+			local height = rows * cellH + (rows - 1) * 4
 			if bar.Size.Y.Offset ~= height then bar.Size = UDim2.new(1, -6, 0, height) end
 		end
 		bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitIndex)
+		-- [화면 회전] 본문 높이만 바뀌는 경우에도 재배치하고 메뉴 제거 시 연결을 해제한다.
+		local viewportConnection = content:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitIndex)
+		bar.Destroying:Connect(function() viewportConnection:Disconnect() end)
 		task.defer(fitIndex)
 		return bar
 	end)
@@ -8846,14 +8882,14 @@ local function openTradeHall()
 		local scrollToast = compactRowDesk and deskVisible and height < 220 and message ~= ""
 		local headH = if message ~= "" and not scrollToast then (if compactTrade then 72 else 92) else (if compactTrade then 44 else 52)
 		local menuY = headH + 12
-		local deskH = if compactRowDesk then 54 elseif singleRowDesk then 72 elseif shortScreen then 132 else 158
+		local deskH = if compactRowDesk then 54 elseif singleRowDesk then (if shortScreen then 64 else 72) elseif shortScreen then 132 else 158
 		local stackedTradeActions = availableW < 208
 		if stackedTradeActions then deskH = 270 end
 		-- 화면이 너무 낮으면 고정 거래판 대신 상세 스크롤의 첫 항목으로 배치한다.
 		local scrollDesk = deskVisible and narrow and height - menuY - deskH - 16 < H.mobileUI.TouchMin
 		local deskReserve = if deskVisible and not scrollDesk then deskH + 8 else 0
 		local rowActionW = if compactRowDesk then math.min(100, math.floor((availableW - 216) / 3) - 4) else 68
-		local deskRowY = if compactRowDesk then 5 else 11
+		local deskRowY = if compactRowDesk then 5 elseif singleRowDesk and shortScreen then 7 else 11
 		local rowButtonH = if compactRowDesk then 44 else 50
 
 		-- 윗줄: 항구 이름, 코인, 화물칸, 나가기
@@ -9590,14 +9626,15 @@ local function openTradeHall()
 				local buyBlock = if qty <= maxBuy then "" elseif sel.lock then "특산품 잠김" elseif free < qty then "화물칸 부족" elseif (sel.supply or 20) < qty then "재고 부족" elseif (view.orderCap or 20) < qty then "주문 한도" else "자금 부족"
 				local buySummary = if qty > maxBuy then string.format("%d개 선택 · %s · 최대 %d개", qty, buyBlock, maxBuy) else string.format("구매 %d개 %s · 잔액 %s", qty, H.commas(pay), H.commas(p.coins - pay))
 				local sellSummary = if sellQty <= 0 then (if sel.owned <= 0 then "판매 불가 · 보유 화물 없음" else "판매 불가 · 판매 한도") else string.format("판매 %d개 %s · 손익 %s", sellQty, H.commas(get), if profit == nil then "기록 없음" else string.format("%+d", profit))
-				receipt.Text = (if singleRowDesk then sel.name .. " · " .. tostring(qty) .. "개\n" else "") .. buySummary .. "\n" .. sellSummary
+				receipt.Text = (if singleRowDesk and not shortScreen then sel.name .. " · " .. tostring(qty) .. "개\n" else "") .. buySummary .. "\n" .. sellSummary
 				-- 구매 불가가 판매 불가를 뜻하지 않는다.
-				receipt.TextColor3 = if qty > maxBuy and sellQty <= 0 then COLORS.red elseif compactRowDesk then INK else COLORS.text
+				-- [거래 상태] 밝은 종이와 어두운 가죽에서 각각 읽히는 경고색을 사용한다.
+				receipt.TextColor3 = if qty > maxBuy and sellQty <= 0 then (if compactRowDesk then Color3.fromRGB(112, 33, 24) else Color3.fromRGB(255, 205, 163)) elseif compactRowDesk then INK else COLORS.text
 				if buy then
 					local canBuy = maxBuy >= qty
-					buy.Text = if canBuy then "구매 " .. tostring(qty) .. "개" else buyBlock
+					buy.Text = if canBuy then "구매 " .. tostring(qty) .. "개" elseif singleRowDesk or compactRowDesk then "구매 불가" else buyBlock
 					buy.Interactable, buy.Active, buy.Selectable, buy.AutoButtonColor = canBuy, canBuy, canBuy, canBuy
-					buy.TextColor3 = if canBuy then INK else Color3.fromRGB(97, 93, 89)
+					buy.TextColor3 = if canBuy then INK else Color3.fromRGB(56, 51, 46)
 					buy.BackgroundColor3 = if canBuy then Color3.fromRGB(239, 202, 123) else Color3.fromRGB(174, 169, 159)
 					local grad = buy:FindFirstChildOfClass("UIGradient")
 					if grad then grad.Color = if canBuy then ColorSequence.new(Color3.fromRGB(254,224,158), Color3.fromRGB(193,146,72)) else ColorSequence.new(Color3.fromRGB(211,206,196), Color3.fromRGB(166,157,143)) end

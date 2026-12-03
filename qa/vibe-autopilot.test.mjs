@@ -540,13 +540,15 @@ test('central registered asset review runs at the end of canonical full QA in on
   const probe = JSON.parse(fs.readFileSync(root+'mare-poselab.json','utf8'));
   const finalPlay = full.findIndex(s=>s.code?.includes('STUDIO_1000_FINAL_STATE_PASS'));
   const central = full.findIndex(s=>s.code?.includes('REVIEW_REGISTERED_ONLY_READY'));
-  assert.ok(finalPlay>=0 && central===finalPlay+1);
+  assert.ok(finalPlay>=0 && central>finalPlay,'기존 실플레이 검사 이후 중앙검수 시작');
   assert.ok(full[central].code.includes('REVIEW_STUDIO_ONLY') && full[central].code.includes('folder.Name="PoseLab"'));
-  assert.ok(full.at(-1).code.includes('REVIEW_STAGE_CLEANED'));
+  const cleanup=full.findIndex(s=>s.code?.includes('REVIEW_STAGE_CLEANED'));
+  assert.ok(cleanup>central,'중앙검수 정리 필수');
   assert.ok(!probe.some(s=>s.name?.startsWith('review_')||s.code?.includes('REVIEW_REGISTERED_ONLY_READY')));
   const allCaptures = full.filter(s=>s.type==='capture').map(s=>s.name);
   assert.equal(new Set(allCaptures).size, allCaptures.length);
-  const review=full.slice(central);
+  const review=full.slice(central,cleanup+1);
+  assert.ok(full.every((row,i)=>!row.name?.startsWith('review_') || (i>central && i<cleanup)),'중앙검수 사진은 시작·정리 사이에 존재해야 한다');
   const captures = review.filter(s => s.type === 'capture').map(s => s.name);
   assert.equal(new Set(captures).size, captures.length);
   for (const culture of ['china_female','china_male','korea_female','colonial_female','nordic_female','nordic_male']) {
