@@ -1161,6 +1161,10 @@ jobs:
           set -euo pipefail
           preview_args=()
           if [[ "$MARE_ANIMAL_PREVIEW" == "true" ]]; then
+            # push/정기 등록 경로 모두 기존 자체검수 이미지 라이브러리를 확인한다.
+            if ! python3 -c 'from PIL import Image, ImageStat'; then
+              python3 -m pip install --disable-pip-version-check --quiet pillow==12.3.0 || echo "MARE_NATIVE_IMAGE_DEPENDENCY_RETRY"
+            fi
             preview_args+=("--animal-preview-dir=$RUNNER_TEMP/mare-animal-source-preview")
           fi
           # [실측 수요] 공식 main Studio 실행의 최신 보관 보고서만 읽는다. 실패하면 기존 제작 순환은 계속한다.
