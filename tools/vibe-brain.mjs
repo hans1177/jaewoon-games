@@ -518,7 +518,7 @@ export function diagnoseStudioFrames(measured, report, root) {
 export function localStudioCandidate(measured, report, root, retestScript) {
   if (!measured?.baselinePassed || !retestScript || String(retestScript.runId)!==measured.runId ||
       retestScript.sha256!==measured.scriptSha256) return null;
-  const duplicates = (measured.findings || []).filter(f=>f.kind==='CROSS_SUBJECT_IDENTICAL_FRAME' && f.sourceFile && f.rows.length>=2);
+  const duplicates = (measured.findings || []).filter(f=>f.kind==='CROSS_SUBJECT_IDENTICAL_FRAME' && f.sourceFile && f.rows.length===2 && f.rows[0].key!==f.rows[1].key);
   const pairs = new Map();
   for (const finding of duplicates) {
     const key = [...new Set(finding.rows.map(row=>row.key))].sort().join(',');
@@ -532,7 +532,9 @@ export function localStudioCandidate(measured, report, root, retestScript) {
   const search = '\t\tworkspace:SetAttribute("ShotCF", CFrame.lookAt(cf.Position + direction * distance, cf.Position))';
   const replace = '\t\tlocal shot = CFrame.lookAt(cf.Position + direction * distance, cf.Position)\n\t\tcamera.CameraType = Enum.CameraType.Scriptable\n\t\tcamera.CFrame = shot\n\t\tcamera.Focus = CFrame.new(cf.Position)\n\t\tworkspace:SetAttribute("ShotCF", shot)';
   if (source.split(search).length!==2 || !source.includes('assert(game:GetService("RunService"):IsStudio(), "REVIEW_STUDIO_ONLY")')) return null;
-  const labels = group.flatMap(f=>f.rows.map(row=>row.label)).slice(0,8);
+  const selected = [...new Map(group.map(f=>[f.rows[0].angle,f])).values()].slice(0,2);
+  const labels = selected.flatMap(f=>f.rows.map(row=>row.label));
+  if (new Set(labels).size!==4) return null;
   const fingerprint = 'mare-essentia:visual:local-'+crypto.createHash('sha256').update(measured.sourceRevision+':'+file+':'+labels.join(',')).digest('hex');
   const order = {game:'mare-essentia',kind:'visual',sourceFile:file,sourceLine:group[0].sourceLine,fingerprint,
     text:'등록 대상이 서로 다른데 동일 각도 이미지가 반복됨: '+labels.join(', ')+'. Studio 카메라 초점 가설만 검증; 의미 품질 미검증.'};
@@ -563,7 +565,9 @@ export function readStudioVisualOrder(ref, coverage = {}, photoDir = '', localSt
         const scenario = /^roblox-games\/mare-essentia\/tools\/devloop\/studio-scripts\/mare-[a-z0-9-]+\.json$/.test(checks.scriptPath || '') &&
           /^[a-f0-9]{64}$/.test(checks.scriptSha256 || '') && !checks.portBatch
           ? {path:checks.scriptPath,sha256:checks.scriptSha256,runId:String(checks.runId || '')} : null;
-        localState.candidate = localStudioCandidate(localState.result, report, process.cwd(), scenario);
+        // 병합 후보의 부모 SHA와 실제 원본 촬영 SHA가 정확히 같은 경우만 재촬영 후보를 만든다.
+        localState.candidate = revision === git('rev-parse','HEAD').toString().trim()
+          ? localStudioCandidate(localState.result, report, process.cwd(), scenario) : null;
         console.log('STUDIO_LOCAL_FINDINGS='+localState.result.findings.length+' CANDIDATE='+(localState.candidate?'AVAILABLE':'NONE')+' SEMANTIC=UNVERIFIED');
       }
     }
@@ -727,6 +731,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   ledger = recordAttempt(ledger, result);
   save(ledgerFile, ledger); save(playbookFile, playbook);
-  save(outFile, { ok: result.ok, skipped: result.skipped || '', rejected: result.rejected || [], provider: result.provider || '', replayed: !!result.replayed, summary: result.summary || '', files: result.files || [], fingerprint: result.order?.fingerprint || '', kind: result.order?.kind || '', retestScript: result.ok ? (result.order?.kind === 'visual' ? (result.provider === 'vibe-local' ? localState.candidate?.retestScript : visual?.retestScript) || null : result.order?.retestScript || null) : null, visualEvidence: result.ok && result.provider !== 'vibe-local' && result.order?.kind === 'visual' && visual?.baselinePassed && visual?.retestScript && visual.labels.length >= 2 ? { sourceRevision: visual.sourceRevision, labels: visual.labels, responseSha256: crypto.createHash('sha256').update(result.responseText || '').digest('hex') } : null, text: result.order?.text || '', sig: result.sig || '', pbKey: result.pbKey || '' });
+  save(outFile, { ok: result.ok, skipped: result.skipped || '', rejected: result.rejected || [], provider: result.provider || '', replayed: !!result.replayed, summary: result.summary || '', files: result.files || [], fingerprint: result.order?.fingerprint || '', kind: result.order?.kind || '', retestScript: result.ok ? (result.order?.kind === 'visual' ? (result.provider === 'vibe-local' ? localState.candidate?.retestScript : visual?.retestScript) || null : result.order?.retestScript || null) : null, captureEvidence: result.ok && result.provider === 'vibe-local' && localState.candidate?.labels.length === 4 ? { sourceRevision: localState.candidate.sourceRevision, labels: localState.candidate.labels, proofSha256: result.order.fingerprint.split('local-')[1] } : null, visualEvidence: result.ok && result.provider !== 'vibe-local' && result.order?.kind === 'visual' && visual?.baselinePassed && visual?.retestScript && visual.labels.length >= 2 ? { sourceRevision: visual.sourceRevision, labels: visual.labels, responseSha256: crypto.createHash('sha256').update(result.responseText || '').digest('hex') } : null, text: result.order?.text || '', sig: result.sig || '', pbKey: result.pbKey || '' });
   console.log(result.ok ? `적용${result.replayed ? '(플레이북 재적용, 모델 호출 없음)' : ''}: ${result.summary} (${result.files.join(', ')}) by ${result.provider}` : `건너뜀/거부: ${result.skipped || result.rejected?.join(',')}`);
 }
