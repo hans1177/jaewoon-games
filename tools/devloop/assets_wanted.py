@@ -2393,6 +2393,17 @@ def render_animal_review_candidates(report, out):
     report["sourcePreviewState"] = "NOT_REQUESTED" if not out else "NO_MODEL_CANDIDATES"
     if not out or not candidates:
         return
+    # 현재 렌더 함수에서도 기존 중앙 차단 해시를 직접 읽는다.
+    # 다른 함수의 지역 변수나 이전 장부를 안전 정책 대신 사용하지 않는다.
+    try:
+        safety = read_json("company-learning/platform-release-roadmap.json")[
+            "livingMotionVisualQualityContract"]["assetAdaptation"]["contentSafety"]
+        if safety.get("enabled") is not True:
+            raise ValueError("SOURCE_SAFETY_POLICY_DISABLED")
+        blocked_hashes = {h for row in safety["blockedAssets"] for h in (row.get("sha256") or [])}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        report["sourcePreviewState"] = "SOURCE_SAFETY_POLICY_UNVERIFIED"
+        return
     import shutil
     blender = shutil.which("blender")
     if not blender:
