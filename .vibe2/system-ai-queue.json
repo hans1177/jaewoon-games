@@ -305936,6 +305936,42 @@
       "impactComponents": null,
       "createdAt": "2026-12-02T16:46:48.815Z",
       "updatedAt": "2026-12-02T16:46:48.815Z"
+    },
+    {
+      "id": "sys-qa-source-sync-32508498c3f1c4db5bc37204",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-autopilot.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/vibe-autopilot.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-autopilot.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:2586df40912f666cc30245ce5eaab975170ff530",
+        "qa-auto-source-head:185bc6f7ca664a3926fe5db35b3580e733b4cd12",
+        "qa-auto-source-blob:ab49c2a58fe939ffaea9837e3379f00f0a2e2f3c:tools/vibe-autopilot.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-autopilot.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -306143,6 +306179,11 @@
       "runId": "46915956466",
       "head": "9153ee5d571065619ad1b6077f3b54ccd5abbf69",
       "createdAt": "2026-12-02T15:33:03.000Z"
+    },
+    {
+      "runId": "47007801398",
+      "head": "185bc6f7ca664a3926fe5db35b3580e733b4cd12",
+      "createdAt": "2026-12-03T00:59:44.000Z"
     }
   ]
 }
