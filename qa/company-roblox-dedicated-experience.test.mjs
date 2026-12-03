@@ -724,7 +724,12 @@ test('Mare trade 69-item 3D practice stays source-bound and feeds existing Vibe 
   assert.match(sourceSearch,/MARE_ANIMAL_SOURCE_SEARCH_BATCH_DEFERRED/);
   assert.match(sourceSearch,/if \(limited \|\| denied\) \{[\s\S]*?break;/);
   assert.doesNotMatch(sourceSearch,/console\.log\([^\n]*diagnostic/);
-  assert.match(sourceSearch,/pending\.length\|\|reviewedSceneModels\.length/);
+  assert.match(sourceSearch,/pending\.length\|\|reviewedSceneModels\.length\|\|sceneIntakePending\.size/);
+  assert.match(sourceSearch,/entry\.status !== 'accepted'/);
+  assert.match(sourceSearch,/row\.sourceSha256 !== digest[\s\S]*?row\.usePermissionGranted === true/);
+  assert.match(sourceSearch,/proof\.reviewedSha256 !== digest[\s\S]*?proof\.historicalFitVerified !== true/);
+  assert.match(sourceSearch,/crypto\.createHash\('sha256'\)\.update\(bytes\)\.digest\('hex'\) !== digest/);
+  assert.match(sourceSearch,/sceneIntakePending\.add\(id\)/);
   assert.ok(workflow.indexOf('id: animal_practice') < workflow.indexOf('id: card_recovery'),'scheduled animal preflight precedes card recovery mode selection');
   assert.match(workflow,/old\.get\('sourceSha256'\)!=review\.get\('replacesSha256'\)/);
   assert.match(workflow,/hashlib\.sha256\(raw\)\.hexdigest\(\)!=digest/);
