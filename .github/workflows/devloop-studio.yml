@@ -286,10 +286,11 @@ jobs:
             $source = (& git -C main rev-parse HEAD).Trim()
             $pr = (& gh pr view $candidateRef --repo $env:GITHUB_REPOSITORY --json headRefName,headRefOid,baseRefName,baseRefOid,state,headRepositoryOwner,author,body,number) | ConvertFrom-Json
             if ($LASTEXITCODE -ne 0 -or $pr.state -cne 'OPEN' -or $pr.baseRefName -cne 'main' -or $pr.headRefName -cne $candidateRef -or $pr.headRefOid -cne $source -or $pr.headRepositoryOwner.login -cne 'hans1177' -or $pr.author.login -notin @('github-actions','github-actions[bot]')) { throw 'BRAIN_VISUAL_PR_IDENTITY_INVALID' }
-            $meta = @($pr.body -split '\r?\n' | Where-Object { $_ -cmatch '^BRAIN_VISUAL=[a-f0-9]{40} gemini:[A-Za-z0-9_.-]+ [a-f0-9]{64} [A-Za-z0-9_-]{1,80}(,[A-Za-z0-9_-]{1,80}){1,2}$' })
+            $meta = @($pr.body -split '\r?\n' | Where-Object { $_ -cmatch '^(BRAIN_VISUAL=[a-f0-9]{40} gemini:[A-Za-z0-9_.-]+ [a-f0-9]{64} [A-Za-z0-9_-]{1,80}(,[A-Za-z0-9_-]{1,80}){1,2}|BRAIN_CAPTURE=[a-f0-9]{40} vibe-local [a-f0-9]{64} [A-Za-z0-9_-]{1,80}(,[A-Za-z0-9_-]{1,80}){3})$' })
             $retest = @($pr.body -split '\r?\n' | Where-Object { $_ -cmatch '^STUDIO_RETEST=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-[a-z0-9-]+\.json [a-f0-9]{64} [1-9][0-9]{4,14}$' })
             if ($meta.Count -ne 1 -or $retest.Count -ne 1) { throw 'BRAIN_VISUAL_METADATA_INVALID' }
-            $proof = $meta[0].Substring(13).Split(' ')
+            $localCapture = $meta[0].StartsWith('BRAIN_CAPTURE=')
+            $proof = $meta[0].Substring($meta[0].IndexOf('=')+1).Split(' ')
             $scenario = $retest[0].Substring(14).Split(' ')
             if ($proof[0] -cne $pr.baseRefOid -or $scenario[0] -cne $env:SCRIPT_IN -or (Get-FileHash -LiteralPath ("main/" + $scenario[0]) -Algorithm SHA256).Hash.ToLowerInvariant() -cne $scenario[1]) { throw 'BRAIN_VISUAL_BASE_OR_SCRIPT_CHANGED' }
             $original = (& gh api "repos/$env:GITHUB_REPOSITORY/contents/runs/$($scenario[2])/checks.json?ref=mare-essentia-studio-frames" -H 'Accept: application/vnd.github.raw') | ConvertFrom-Json
@@ -301,15 +302,23 @@ jobs:
             $files = @((& gh api "repos/$env:GITHUB_REPOSITORY/pulls/$($pr.number)/files?per_page=100") | ConvertFrom-Json)
             if ($LASTEXITCODE -ne 0 -or $files.Count -lt 1 -or $files.Count -gt 3) { throw 'BRAIN_VISUAL_FILES_INVALID' }
             $policy = (Get-Content -LiteralPath 'main/company-learning/external-ai-distillation-policy.json' -Encoding UTF8 -Raw | ConvertFrom-Json).directVisualDesign
-            foreach ($file in $files) {
-              if ($file.status -cne 'modified' -or $file.filename -cnotin @($policy.allowedSourceFiles) -or -not $file.patch) { throw 'BRAIN_VISUAL_FILE_NOT_ALLOWED' }
+            if (-not $localCapture) {
+              foreach ($file in $files) {
+                if ($file.status -cne 'modified' -or $file.filename -cnotin @($policy.allowedSourceFiles) -or -not $file.patch) { throw 'BRAIN_VISUAL_FILE_NOT_ALLOWED' }
+              }
             }
             $diffFile = Join-Path $env:RUNNER_TEMP 'brain-visual-diff.json'
             [IO.File]::WriteAllText($diffFile, (ConvertTo-Json -InputObject $files -Depth 8 -Compress), [Text.UTF8Encoding]::new($false))
             Push-Location main
             try {
-              & node --input-type=module -e "import fs from 'node:fs'; import {validateBrainVisualDiff} from './tools/company-nemotron-design-review.mjs'; if(!validateBrainVisualDiff(JSON.parse(fs.readFileSync(process.argv[1],'utf8')))) process.exit(1)" $diffFile
-              if ($LASTEXITCODE -ne 0) { throw 'BRAIN_VISUAL_DIFF_NOT_VISUAL_ONLY' }
+              # 내부 카메라 후보는 외부 디자인 허용표 대신 정확한 단일 촬영 전용 변경만 허용한다.
+              if ($localCapture) {
+                & node --input-type=module -e "import fs from 'node:fs'; import {validateBrainCaptureDiff} from './tools/company-nemotron-design-review.mjs'; if(!validateBrainCaptureDiff(JSON.parse(fs.readFileSync(process.argv[1],'utf8')))) process.exit(1)" $diffFile
+                if ($LASTEXITCODE -ne 0) { throw 'BRAIN_CAPTURE_DIFF_NOT_EXACT' }
+              } else {
+                & node --input-type=module -e "import fs from 'node:fs'; import {validateBrainVisualDiff} from './tools/company-nemotron-design-review.mjs'; if(!validateBrainVisualDiff(JSON.parse(fs.readFileSync(process.argv[1],'utf8')))) process.exit(1)" $diffFile
+                if ($LASTEXITCODE -ne 0) { throw 'BRAIN_VISUAL_DIFF_NOT_VISUAL_ONLY' }
+              }
             } finally { Pop-Location; Remove-Item -LiteralPath $diffFile -Force -ErrorAction SilentlyContinue }
             foreach ($workflowName in @('vibe-qa.yml','devloop-gates.yml','game-development-sync.yml')) {
               $runs = (& gh run list --repo $env:GITHUB_REPOSITORY --workflow $workflowName --branch $candidateRef --event workflow_dispatch --json headSha,status,conclusion --limit 20) | ConvertFrom-Json
@@ -577,6 +586,13 @@ jobs:
           "STUDIO_PORT_BATCH=$portBatch" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "CAP_GAME=$g" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "CAP_SCRIPT=$sc" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Prepare independent local capture metrics
+        if: env.STUDIO_BRAIN_AUTHOR == 'vibe-local'
+        shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
+        run: |
+          # 기존 PC Python과 Pillow를 사용한다. 사용 불가 시 후보를 승인하지 않는다.
+          & python -c "from PIL import Image"
+          if ($LASTEXITCODE -ne 0) { throw 'BRAIN_CAPTURE_METRICS_UNAVAILABLE' }
       - name: Build place with pinned Rojo
         shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
         run: |
@@ -1574,7 +1590,8 @@ jobs:
                     Write-Host 'DESIGN_STUDIO_COMPARISON_ARCHIVED=YES'
                   } finally { Pop-Location }
                   $visual = Get-Content -LiteralPath $visualProof -Encoding UTF8 -Raw | ConvertFrom-Json
-                  if ([string]$visual.status -ne 'VISUAL_BEFORE_AFTER_PASS' -or
+                  $requiredProof = if ($env:STUDIO_BRAIN_AUTHOR -ceq 'vibe-local') { 'CAPTURE_DUPLICATE_BEFORE_AFTER_PASS' } else { 'VISUAL_BEFORE_AFTER_PASS' }
+                  if ([string]$visual.status -cne $requiredProof -or
                       $visual.independentQaPassed -ne $true -or $visual.afterStudioPassed -ne $true -or
                       [string]$visual.candidateRevision -ne [string]$env:STUDIO_SOURCE_SHA -or
                       [string]$visual.beforeRevision -ne [string]$env:STUDIO_BASE_SHA) {
