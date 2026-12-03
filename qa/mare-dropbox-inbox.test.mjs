@@ -219,3 +219,53 @@ print("UNCHANGED_REPORT_FIXTURES=6")
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /UNCHANGED_REPORT_FIXTURES=6/);
 });
+
+
+test('주민 드롭박스 실제 내장 재질과 원본 해시를 검증하고 시각 승인 전에는 등록하지 않는다', async()=>{
+  const crypto=await import('node:crypto'),path=await import('node:path');
+  const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  const start=uploader.indexOf('      const residentIntake = characterFinish');
+  const end=uploader.indexOf('      // [오너 자체 외형]',start);
+  assert.ok(start>=0&&end>start);
+  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+  const check=new AsyncFunction('sourceLicense','bytesInput','f','blockedHashes','crypto','path',
+    'const ROOT="",dir="people",kind="People",name=f.slice(0,-4),sourceFileName=f,compressedGlb=false,characterFinish=true;'+
+    'const fs={readFile:async()=>bytesInput},planFailures=[],logs=[],console={log:(...a)=>logs.push(a),error:(...a)=>logs.push(a)};'+
+    'for(const once of [0]){'+uploader.slice(start,end)+'return {entered:false,planFailures,logs};}return {entered:true,planFailures,logs};');
+  const load=name=>{
+    const f=name+'.glb',file='roblox-games/mare-essentia/assets/people/'+f;
+    return {f,bytes:fs.readFileSync(file),proof:JSON.parse(fs.readFileSync(file+'.license.json','utf8'))};
+  };
+  for(const name of ['outfit_korea_vest_female','hair_seasia_male','acc_china_guanmao']){
+    const {f,bytes,proof}=load(name);
+    const result=await check(proof,bytes,f,new Set(),crypto,path);
+    assert.equal(result.entered,true,name);
+    assert.equal(result.planFailures.length,0,name);
+    const verified=result.logs.find(row=>row[0]==='MARE_RESIDENT_EMBEDDED_PBR_VERIFIED');
+    assert.ok(verified,name);
+    const report=JSON.parse(verified[2]);
+    assert.equal(report.registrationStatus,'HOLD_VISUAL_FIT_QA');
+    for(const key of ['pbrColorMap','pbrNormalMap','pbrRoughnessMetallicMap'])
+      assert.ok(report[key].length&&report[key].every(h=>/^[a-f0-9]{64}$/.test(h)));
+    await assert.rejects(()=>check(proof,bytes,f,new Set([report.sourceSha256]),crypto,path),/SOURCE_HASH_INVALID/);
+    const wrong=Buffer.from(bytes);wrong[wrong.length-1]^=1;
+    await assert.rejects(()=>check(proof,wrong,f,new Set(),crypto,path),/SOURCE_HASH_INVALID/);
+  }
+  const {f,bytes,proof}=load('hair_seasia_male');
+  const changed=Buffer.from(bytes);
+  const at=changed.indexOf(Buffer.from('"normalTexture"'));
+  assert.ok(at>20);
+  Buffer.from('"unusedTexture"').copy(changed,at);
+  const digest=crypto.createHash('sha256').update(changed).digest('hex');
+  const blob=crypto.createHash('sha1').update('blob '+changed.length+'\0').update(changed).digest('hex');
+  const nested=proof.dropboxOriginalProof||proof;
+  const evidence={...nested,sourceSha256:digest,sourceGitBlobSha1:blob};
+  const wrapper={license:'PROJECT_ORIGINAL_ART',author:'hans1177 (owner)',source:'dropbox:/Vibe2Transfer/inbox/People/'+f,sha256:digest,dropboxOriginalProof:evidence};
+  const missing=await check(wrapper,changed,f,new Set(),crypto,path);
+  assert.equal(missing.entered,true);
+  assert.equal(missing.planFailures.length,1);
+  assert.match(missing.planFailures[0],/ACTUAL_MISSING:.*normal/);
+  assert.ok(!missing.logs.some(row=>row[0]==='MARE_RESIDENT_EMBEDDED_PBR_VERIFIED'));
+  const approved={...evidence,reviewStatus:'APPROVED',registrationStatus:'APPROVED_SOURCE_VISUAL_FIT'};
+  assert.equal((await check(approved,changed,f,new Set(),crypto,path)).entered,false);
+});
