@@ -108,11 +108,12 @@ def maintenance_ready(repo):
     mare_doc = "roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md"
     mare_seed = "roblox-games/mare-essentia/assets-wanted.seed.json"
     mare_source = "tools/devloop/assets_wanted.py"
+    mare_visual = "tools/devloop/studio_report.py"
     mare_workflow = ".github/workflows/owner-mare-essentia-assets.yml"
     mare_qa = "qa/company-roblox-dedicated-experience.test.mjs"
     mare_fetch = "tools/vibe-cc0-fetch.mjs"
     mare_fetch_qa = "qa/vibe-cc0-library.test.mjs"
-    mare_allowed = {mare_doc, mare_seed, mare_source, mare_workflow, mare_qa, mare_fetch, mare_fetch_qa}
+    mare_allowed = {mare_doc, mare_seed, mare_source, mare_workflow, mare_qa, mare_fetch, mare_fetch_qa, mare_visual}
     mare_required = {".github/workflows/game-development-sync.yml", ".github/workflows/company-security-immune.yml", ".github/workflows/main-write-guard.yml"}
     for item in result.get("items", []):
         n = item.get("number")
@@ -142,11 +143,12 @@ def maintenance_ready(repo):
         elif mare:
             # 실행 파일은 해당 계약 검사와 함께 변경한 소유자 후보만 자동 병합한다.
             if ((changed & {mare_source, mare_workflow} and mare_qa not in changed)
-                    or (mare_fetch in changed and mare_fetch_qa not in changed)):
+                    or (mare_fetch in changed and mare_fetch_qa not in changed)
+                    or (mare_visual in changed and not {mare_source, mare_qa, mare_doc}.issubset(changed))):
                 print(f"MAINTENANCE_AUTO_MERGE_SCOPE_QA_REQUIRED={n}")
                 continue
             required = set(mare_required)
-            if changed & {mare_doc,mare_seed}:
+            if changed & {mare_doc,mare_seed,mare_visual}:
                 required |= {".github/workflows/devloop-gates.yml",".github/workflows/vibe-qa.yml"}
             if mare_qa in changed:
                 required.add(".github/workflows/owner-roblox-dedicated-private-experiences.yml")

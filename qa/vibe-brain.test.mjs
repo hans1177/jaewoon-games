@@ -671,6 +671,9 @@ paths=["game-development-sync.yml","company-security-immune.yml","main-write-gua
 def simulate(mode):
     calls=[]
     files=["tools/devloop/assets_wanted.py","qa/company-roblox-dedicated-experience.test.mjs"]
+    if mode in ("visual","visual_missing","visual_noqa"):
+        files+=["tools/devloop/studio_report.py","roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md"]
+    if mode=="visual_noqa":files.remove("qa/company-roblox-dedicated-experience.test.mjs")
     if mode=="noqa":files=files[:1]
     if mode=="unrelated":files+=["roblox-games/mare-essentia/src/ServerScriptService/Combat.server.luau"]
     pr={"state":"open","draft":False,"mergeable_state":"clean","user":{"login":"hans1177"},"head":{"sha":sha,"repo":{"full_name":repo}},"base":{"sha":base,"ref":"main","repo":{"full_name":repo}},"changed_files":len(files)}
@@ -679,6 +682,9 @@ def simulate(mode):
         if path.endswith("/files?per_page=100"):return 0,[{"filename":p,"status":"modified"} for p in files]
         if "/actions/runs?" in path:
             rows=[{"id":i,"path":".github/workflows/"+p,"event":"pull_request","head_sha":sha,"head_repository":{"full_name":repo},"pull_requests":[{"number":1,"head":{"sha":sha},"base":{"sha":base}}],"status":"completed","conclusion":"success"} for i,p in enumerate(paths,1)]
+            if mode in ("visual","visual_missing","visual_noqa"):
+                for path in (["devloop-gates.yml","vibe-qa.yml"] if mode!="visual_missing" else ["vibe-qa.yml"]):
+                    rows.append(dict(rows[0],id=len(rows)+1,path=".github/workflows/"+path))
             if mode=="missing":rows=rows[:-1]
             if mode=="failure":rows[1]["conclusion"]="failure"
             if mode=="pending":rows[2]["status"]="in_progress"
@@ -690,8 +696,8 @@ def simulate(mode):
         raise AssertionError(path)
     m.gh=gh
     assert m.maintenance_ready(repo)==0
-    assert calls==(["merge","dispatch"] if mode=="ok" else []),(mode,calls)
-for mode in ("ok","noqa","unrelated","missing","failure","pending"):simulate(mode)
+    assert calls==(["merge","dispatch"] if mode in ("ok","visual") else []),(mode,calls)
+for mode in ("ok","noqa","unrelated","missing","failure","pending","visual","visual_missing","visual_noqa"):simulate(mode)
 `;
   execFileSync('python3',['-c',code],{stdio:'pipe'});
 });
