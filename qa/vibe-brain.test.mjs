@@ -4,8 +4,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { pickGeminiModels, askChain, buildProviders, openaiCompatCall, geminiCall, LlmError } from '../tools/vibe-llm.mjs';
-import { rankProviders, updateProviderStats, signature, similarity, playbookReplay, examplesFor, addCandidate, labelOutcomes, sanitize, datasetLine, emptyPlaybook, pickOrder, gate, findContext, buildPrompt, parseEdits, validateEdits, applyEdits, runBrain, recordAttempt, recordMerged, emptyBrainLedger, LIMITS } from '../tools/vibe-brain.mjs';
+import { rankProviders, updateProviderStats, signature, similarity, playbookReplay, examplesFor, addCandidate, labelOutcomes, sanitize, datasetLine, emptyPlaybook, pickOrder, gate, findContext, buildPrompt, parseEdits, validateEdits, applyEdits, runBrain, recordAttempt, recordMerged, emptyBrainLedger, LIMITS, measureStudioFrames } from '../tools/vibe-brain.mjs';
 
 const mkRoot = files => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'brain-'));
@@ -302,7 +304,7 @@ test('무료 외부 AI는 10분마다 다른 Studio 스크린샷을 분석하고
   const source = fs.readFileSync('tools/vibe-brain.mjs', 'utf8');
   const workflow = fs.readFileSync('.github/workflows/vibe-brain.yml', 'utf8');
   for (const needle of [
-    "readStudioVisualOrder(arg('studio-ref'), ledger.visualCoverage, arg('studio-dir'))",
+    "readStudioVisualOrder(arg('studio-ref'), ledger.visualCoverage, arg('studio-dir'), localState)",
     'coverage.sourceRevision === revision',
     'reviewed.has(label)',
     'STUDIO_VISUAL_REVIEWED=',
@@ -654,4 +656,50 @@ test('automatic visual diff rejects incomplete, protected and nonvisual changes'
   assert.equal(check('@@ -1 +1 @@\n-Humanoid.Health = 10\n+Humanoid.Health = 20'), false);
   assert.equal(check('@@ -1 +1 @@\n-local x = 1\n+local x = 2'), false);
   assert.equal(check('@@ -1 +1 @@\n-frame.TextSize = 14\n+frame.TextSize = 18',2,2), false);
+});
+
+test('무료 이미지 모델 없이 기존 Studio 자체 측정·동일 근거 재사용·이전 회차 비교를 수행한다', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vibe-local-visual-'));
+  try {
+    const generate = (value) => execFileSync('python3', ['-c',
+      'from PIL import Image; import sys; Image.new("RGB",(32,18),(int(sys.argv[2]),)*3).save(sys.argv[1])',
+      path.join(dir,'tab_trade-0.png'), String(value)]);
+    const manifest = () => {
+      const file = path.join(dir,'tab_trade-0.png');
+      fs.copyFileSync(file, path.join(dir,'tab_harbor-0.png'));
+      const sha256 = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+      return ['tab_trade-0.png','tab_harbor-0.png'].map(name=>({name,sha256,width:32,height:18}));
+    };
+    const checks = (runId, rows) => ({runId,sourceRevision:'a'.repeat(40),scriptSha256:'b'.repeat(64),
+      result:'PASS',errors:[],captureArtifact:{runId,retentionDays:1},screenshotComparison:rows,
+      screenshotFrameAudit:{checked:rows.length,invalid:0},summary:{capturedFrames:rows.length}});
+    generate(10);
+    const rows = manifest(), first = measureStudioFrames(checks('12345', rows),dir);
+    assert.equal(first.status,'MEASURED_NOT_SEMANTIC');
+    assert.equal(first.uniqueImages,1);
+    assert.equal(first.flags,2);
+    assert.equal(first.frames[rows[0].name].mean,10);
+    assert.equal(first.frames[rows[0].name].contrast,0);
+    assert.equal(first.frames[rows[0].name].flat,1);
+    assert.equal(first.frames[rows[0].name].flatBorders,4);
+    assert.equal(measureStudioFrames(checks('12345',rows),dir,first),first);
+    generate(90);
+    const next = manifest().map((row,i)=>({...row,baseline:{runId:'12345',name:rows[i].name,sha256:rows[i].sha256}}));
+    const second = measureStudioFrames(checks('12346',next),dir,first);
+    assert.equal(second.compared,2);
+    assert.equal(second.frames[rows[0].name].delta.pixelDifference,80);
+    assert.equal(second.frames[rows[0].name].delta.mean,80);
+    const mismatch = next.map(row=>({...row,baseline:{...row.baseline,sha256:'f'.repeat(64)}}));
+    assert.equal(measureStudioFrames(checks('12347',mismatch),dir,first).compared,0);
+    assert.equal(measureStudioFrames(checks('12348',rows),dir),null,'변조된 실제 이미지 거부');
+    assert.equal(measureStudioFrames({...checks('12349',next),screenshotFrameAudit:{checked:2,invalid:1}},dir),null);
+    assert.equal(measureStudioFrames(checks('12350',[{...next[0],name:'../tab_trade-0.png'}]),dir),null);
+    const ledger = recordAttempt({...emptyBrainLedger(),localVisual:second},{ok:false,skipped:'무료 모델 없음'});
+    assert.deepEqual(ledger.localVisual,second);
+    assert.equal(ledger.visualCoverage,undefined,'수치 분석을 외부 의미 판정으로 기록하지 않는다');
+    const code = fs.readFileSync('tools/vibe-brain.mjs','utf8');
+    assert.match(code,/const studioVisual = arg\('studio-ref'\) \? readStudioVisualOrder/);
+    assert.match(code,/const visual = ranked\.some\(p => p\.acceptsImages\) \? studioVisual : null/);
+    assert.match(code,/if \(localState\.result\) ledger\.localVisual = localState\.result/);
+  } finally { fs.rmSync(dir,{recursive:true,force:true}); }
 });
