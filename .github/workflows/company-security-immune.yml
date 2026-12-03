@@ -853,6 +853,42 @@ jobs:
             console.log('SECURITY_OWNER_REFINED_CANONICAL_EXACT_REVIEW=PASS');
           }
           // OWNER_APPROVED_REFINED_CANONICAL_END
+          // OWNER_APPROVED_MARE_RESIDENT_TRIAL_BEGIN: explicit 2026-12-03 owner authorization.
+          // Exact two outfits, exact policy pair only; never authorizes active binding, runtime pass or public release.
+          const residentKey=refinedKey+'.residentOriginalTrial';
+          const residentRecord='changeRecord.ownerMareResidentTrial20261203';
+          if(changes.includes(residentKey)||changes.includes(residentRecord)){
+            const before=base.assetProductionParallelContract?.companyGraphicsLibrary24h?.promotionRules?.refinedModelPrivateRegistration;
+            const rule=head.assetProductionParallelContract?.companyGraphicsLibrary24h?.promotionRules?.refinedModelPrivateRegistration;
+            if(!before||!rule||Object.hasOwn(before,'residentOriginalTrial')||Object.hasOwn(base.changeRecord||{},'ownerMareResidentTrial20261203')
+              ||base.version!==614||head.version!==615
+              ||!same(changes.slice().sort(),['version',residentKey,residentRecord].sort())
+              ||!same(changedPaths,[policyPath])
+              ||execFileSync('git',['rev-parse',process.env.BASE_SHA+':'+policyPath],{encoding:'utf8'}).trim()!=='36955ca47ee48f615ce7a7c48bbe18f6b07b749e'
+              ||execFileSync('git',['hash-object',policyPath],{encoding:'utf8'}).trim()!=='7461b6ca91e8ee9af912179aa34f406e3b3aac56')
+              throw new Error('SECURITY_OWNER_MARE_RESIDENT_TRIAL_EXACT_SCOPE_INVALID');
+            const expectedGrant={"authorized":true,"authority":"OWNER_DIRECTIVE_2026-12-03","gameId":"mare-essentia","registrationPurpose":"UNBOUND_PLATFORM_VALIDATION_ONLY","allowedAssetKeys":["People/outfit_italy_vest_male","People/outfit_italy_vest_female"],"approvedParentSubstitute":"EXACT_IMMUTABLE_OWNER_AUTHORIZED_PROJECT_ORIGINAL_PROVENANCE_AND_REPRODUCIBLE_DERIVATIVE","localVisualReviewRequired":true,"activeProductionBindingBeforeExistingRuntimeAndMobileQaForbidden":true,"freeExistingRouteOnly":true,"originalAssetAndExistingAssetIdsPreserved":true};
+            const expectedRecord={"authority":"OWNER_DIRECTIVE_2026-12-03","policyPath":"assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration.residentOriginalTrial","scope":"MARE_ESSENTIA_TWO_ITALIAN_OUTFIT_UNBOUND_TRIAL_ONLY","existingF0F9SecurityLicenseAndReleaseGatesUnchanged":true,"implementationOrRuntimePassClaimed":false};
+            const reconstructed=structuredClone(head);
+            reconstructed.version=base.version;
+            delete reconstructed.assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration.residentOriginalTrial;
+            delete reconstructed.changeRecord.ownerMareResidentTrial20261203;
+            if(!same(reconstructed,base)||!same(rule.residentOriginalTrial,expectedGrant)
+              ||!same(head.changeRecord?.ownerMareResidentTrial20261203,expectedRecord)
+              ||base.finalDevelopmentLock?.status!=='LOCKED'
+              ||rule.registrationPurpose!=='UNBOUND_PLATFORM_VALIDATION_ONLY'
+              ||rule.registrationLedgerMustRemainSeparateFromActiveBindings!==true
+              ||rule.canonicalRegistrationDoesNotAuthorizePublicationOrRuntimeUse!==true
+              ||rule.activeProductionBindingBeforeExistingRuntimeAndMobileQaForbidden!==true
+              ||rule.originalAssetAndExistingAssetIdsPreserved!==true
+              ||rule.duplicateRegistrationForbidden!==true||rule.freeExistingRouteOnly!==true
+              ||rule.existingLockedF0F9SequenceUnchanged!==true)
+              throw new Error('SECURITY_OWNER_MARE_RESIDENT_TRIAL_INVARIANTS_FAIL');
+            approved.add(residentKey);
+            approved.add(residentRecord);
+            console.log('SECURITY_OWNER_MARE_RESIDENT_TRIAL_EXACT_REVIEW=PASS');
+          }
+          // OWNER_APPROVED_MARE_RESIDENT_TRIAL_END
           // OWNER_APPROVED_COMMON_ASSET_MASTER_BEGIN: explicit owner approval 2026-12-01.
           // Only the reviewed policy and four instruction files; never trust a PR title or arbitrary policy key.
           const masterKey='assetProductionParallelContract.parallelism.qualityFirstDevelopment.commonHighQualityMaster';
