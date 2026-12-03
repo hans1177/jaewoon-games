@@ -430,7 +430,38 @@ if (process.argv.includes('--animal-source-preflight')) {
   }
   console.log('MARE_ANIMAL_APPROVED_PENDING',pending.length,'UNREVIEWED_SEARCH_TARGETS',missing.length);
   console.log('MARE_SCENE_APPROVED_PENDING',reviewedSceneModels.length);
-  if(process.env.GITHUB_OUTPUT) await fs.appendFile(process.env.GITHUB_OUTPUT,'pending='+Boolean(pending.length||reviewedSceneModels.length)+'\n');
+  // [정기 배경 등록 복구] 기존 드롭박스 인입 검사를 통과하고 main에 반영된 실물도
+  // 동물 후보가 없어도 기존 업로드 단계에 전달한다. 신규 승인·교체·원본 이동은 하지 않는다.
+  const inboxLedger = JSON.parse(await fs.readFile(ROOT+'/assets/dropbox-imported.json','utf8'));
+  const sceneIntakePending = new Set();
+  for (const [source, entry] of Object.entries(inboxLedger.files || {})) {
+    const match = /^\/Vibe2Transfer\/inbox\/(Town|Terrain|Naval)\/([a-z0-9][a-z0-9_-]*\.glb)$/.exec(source);
+    if (!match || entry.status !== 'accepted' || entry.kind !== match[1] || entry.file !== match[2]) continue;
+    const [, kind, filename] = match;
+    const id = kind+'/'+filename.slice(0,-4), file = ROOT+'/assets/'+kind.toLowerCase()+'/'+filename;
+    const row = animalRegistry[id], digest = entry.sha256;
+    if (!/^[a-f0-9]{64}$/.test(digest || '') || blockedHashes.has(digest) || blockedPaths.has(file)) continue;
+    // 등록 완료·다른 해시·다른 타입의 기존 번호는 건드리지 않는다.
+    if (row?.assetId && (row.assetType !== 'Model' || row.sourceSha256 !== digest
+        || row.usePermissionGranted === true || blockedIds.has(String(row.assetId)))) continue;
+    const proofFile = file+'.license.json';
+    const stat = await fs.lstat(file).catch(error=>{ if(error.code==='ENOENT') return null; throw error; });
+    const proofStat = await fs.lstat(proofFile).catch(error=>{ if(error.code==='ENOENT') return null; throw error; });
+    if (!stat?.isFile() || !proofStat?.isFile() || stat.size < 28 || stat.size > 20_000_000
+        || proofStat.size > 1_000_000 || await fs.realpath(file) !== path.resolve(file)
+        || await fs.realpath(proofFile) !== path.resolve(proofFile)) continue;
+    const proof = JSON.parse(await fs.readFile(proofFile,'utf8'));
+    if (proof.license !== 'CC0-1.0' || !proof.author || !String(proof.source||'').startsWith('https://')
+        || proof.reviewedSha256 !== digest || proof.visualQualityApproved !== true || proof.historicalFitVerified !== true
+        || (proof.sourceSha256 || proof.sha256) !== digest || (proof.bytes ?? proof.sourceSizeBytes) !== stat.size
+        || /^PENDING_/.test(String(proof.registration||'')) || proof.registrationStatus === 'BLOCKED') continue;
+    const bytes = await fs.readFile(file);
+    if (bytes.toString('ascii',0,4) !== 'glTF' || bytes.readUInt32LE(4) !== 2
+        || bytes.readUInt32LE(8) !== bytes.length || crypto.createHash('sha256').update(bytes).digest('hex') !== digest) continue;
+    sceneIntakePending.add(id);
+  }
+  console.log('MARE_SCENE_INTAKE_PENDING',sceneIntakePending.size,[...sceneIntakePending].sort().join(','));
+  if(process.env.GITHUB_OUTPUT) await fs.appendFile(process.env.GITHUB_OUTPUT,'pending='+Boolean(pending.length||reviewedSceneModels.length||sceneIntakePending.size)+'\n');
   process.exit(0);
 }
 const key = process.env.ROBLOX_OPEN_CLOUD_API_KEY;
