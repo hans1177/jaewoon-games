@@ -1619,7 +1619,7 @@ def animal_source_practice():
                 with open(source, "rb") as handle:
                     data = handle.read(5_000_001)
                 if (len(data) != size or hashlib.sha256(data).hexdigest() != digest
-                        or hashlib.sha1(("blob %d\\0" % size).encode()+data).hexdigest() != proof.get("downloadedBlobSha")):
+                        or hashlib.sha1(("blob %d\0" % size).encode()+data).hexdigest() != proof.get("downloadedBlobSha")):
                     raise ValueError("SCENE_SOURCE_HASH")
                 geometry = inspect_held_animal_glb(data)
                 if geometry["triangles"] != proof.get("triangles"):
