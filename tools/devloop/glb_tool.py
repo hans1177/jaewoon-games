@@ -1857,6 +1857,15 @@ def refine_resident_trim(src, out, game, geometry=False):
                     "beforeMetallicFactor": pbr["metallicFactor"], "afterMetallicFactor": 0.0}
                 pbr["baseColorFactor"] = tint
                 pbr["metallicFactor"] = 0.0
+                # 한국 여성 모발만 뒤/뒤좌/뒤우 촬영에서 세부 결 손실.
+                # 원본 노멀 맵을 재사용하고 후보의 요철 강도만 제한적으로 보완한다.
+                if src.stem == "hair_korea_female":
+                    original_normal = copy.deepcopy(mat["normalTexture"])
+                    if original_normal.get("scale", 1.0) != 1.0:
+                        raise ValueError("한국 모발 원본 노멀 강도 불일치")
+                    mat["normalTexture"]["scale"] = 1.65
+                    fiber_changes[mi]["beforeNormalTexture"] = original_normal
+                    fiber_changes[mi]["afterNormalTexture"] = copy.deepcopy(mat["normalTexture"])
         if not fiber_changes or any(p["material"] in fiber_changes and not mesh.get("name", "").startswith("hair_fiber_")
                 for mesh in g.j["meshes"] for p in mesh["primitives"]):
             raise ValueError("모발 전용 재질 범위 불일치")
@@ -1922,6 +1931,10 @@ def refine_resident_trim(src, out, game, geometry=False):
                     raise ValueError("모발 색상 계수 증빙 불일치")
                 pbr["baseColorFactor"] = change["beforeColorFactor"]
                 pbr["metallicFactor"] = change["beforeMetallicFactor"]
+                if "afterNormalTexture" in change:
+                    if check["normalTexture"] != change["afterNormalTexture"]:
+                        raise ValueError("모발 노멀 강도 증빙 불일치")
+                    check["normalTexture"] = change["beforeNormalTexture"]
             if check!=old["materials"][i]:
                 raise ValueError("허용된 모발 계수 외 원본 재질 변경")
         for p in prims:

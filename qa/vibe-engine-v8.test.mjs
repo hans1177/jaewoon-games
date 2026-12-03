@@ -449,7 +449,14 @@ test('자체 헤어 6개 모발 색상·비금속 재질과 장식 7곳 보완 �
     assert.ok(row.afterColorFactor.slice(0,3).every(v=>v>0&&v<1));
     assert.equal(next.pbrMetallicRoughness.metallicFactor,0);
     assert.deepEqual(next.pbrMetallicRoughness.baseColorTexture,old.pbrMetallicRoughness.baseColorTexture);
-    assert.deepEqual(next.normalTexture,old.normalTexture);
+    if(name==='hair_korea_female'){
+     assert.deepEqual(row.beforeNormalTexture,old.normalTexture);
+     assert.deepEqual(row.afterNormalTexture,{...old.normalTexture,scale:1.65});
+     assert.deepEqual(next.normalTexture,row.afterNormalTexture);
+    }else{
+     assert.deepEqual(next.normalTexture,old.normalTexture);
+     assert.equal(row.afterNormalTexture,undefined);
+    }
    }
    assert.deepEqual(after.meshes,before.meshes);
    assert.deepEqual(after.nodes,before.nodes);
