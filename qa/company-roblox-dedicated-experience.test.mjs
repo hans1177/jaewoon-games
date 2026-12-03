@@ -1230,6 +1230,43 @@ print('MARE_HISTORICAL_RENDER_FIXTURES=PASS')
   assert.match(execFileSync('python3',['-c',fixture],{encoding:'utf8',timeout:15000}),/MARE_HISTORICAL_RENDER_FIXTURES=PASS/);
 });
 
+// [배경 원본] 기존 세 자리 렌더와 실제 원본 해시 검수 연결을 검증한다.
+test('Mare held scene models enter existing bounded preview without animal or registration promotion',()=>{
+  const source=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
+  const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  const fixture=String.raw`
+import ast,pathlib,textwrap
+s=pathlib.Path('tools/devloop/assets_wanted.py').read_text(encoding='utf8')
+ast.parse(s)
+start=s.index('    selected = []',s.index('def render_animal_review_candidates('))
+end=s.index('    quality_selected = ',start)
+code=compile(textwrap.dedent(s[start:end]),'scene-preview-selection','exec')
+animals=[{'name':n} for n in ('goat','cow','horse')]
+scene={'name':'sea_coast','sceneKind':'Naval'}
+def check(scene,expected):
+    ordered=animals+[scene]
+    scope={'ordered':ordered,'quality':animals[:1],'retry':[],'preferred':animals,'fresh':ordered,'deferred':[]}
+    exec(code,scope)
+    selected=scope['selected']
+    assert len(selected)==3 and len([row for row in selected if not row.get('sceneKind')])>=2
+    assert (selected[0] is scene)==expected
+check(scene,True)
+check(dict(scene,sourceVisualObservation={'state':'SOURCE_VISUAL_OBSERVED_ONLY'}),False)
+print('MARE_SCENE_PREVIEW_SELECTION=PASS')
+`;
+  assert.match(execFileSync('python3',['-c',fixture],{encoding:'utf8',timeout:15000}),/MARE_SCENE_PREVIEW_SELECTION=PASS/);
+  assert.match(source,/scene_targets\.get\(match\[1\]\) != kind/);
+  assert.match(source,/SCENE_SOURCE_HASH/);
+  assert.match(source,/report\["sceneCandidates" if scene else "candidates"\]\.append/);
+  assert.match(source,/SCENE_GEOMETRY_MEASURED/);
+  assert.match(uploader,/audit\?\.sceneCandidates/);
+  assert.match(uploader,/row\.sourceSha256!==preview\.sourceMemberSha256/);
+  assert.match(uploader,/subjectMatch:value\.subjectMatch/);
+  assert.match(uploader,/reviewScope:'SOURCE_OBSERVATION_ONLY'/);
+  assert.match(uploader,/review\?\.reviewScope!=='SOURCE_REGISTRATION_ONLY'/);
+  execFileSync('node',['--check','tools/mare-essentia-upload-assets.mjs'],{timeout:15000});
+});
+
 // [정적 배치 진단] 기존 주점 prop과 항구 stack 호출만 정확히 추적한다.
 test('Mare reference audit recognizes existing scene placement without claiming native placement',()=>{
   const fixture=String.raw`
