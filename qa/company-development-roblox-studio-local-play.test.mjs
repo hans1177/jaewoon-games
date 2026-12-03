@@ -4598,7 +4598,17 @@ test('Mare Studio media repair regrants only exact failed registered IDs without
   assert.match(workflow,/git show FETCH_HEAD:report\.json/);
   assert.match(workflow,/--studio-regrant=\$RUNNER_TEMP\/mare-studio-report\.json/);
   assert.match(workflow,/inputs\.studio_regrant != true/);
+  assert.match(workflow,/studio_regrant_run:/);
+  assert.match(workflow,/runs\/\$STUDIO_REGRANT_RUN\/report\.json/);
+  assert.match(workflow,/\.head_repository\.full_name==\$repo and \.head_sha==\$sha/);
+  assert.match(workflow,/git show "\$source_sha:roblox-games\/mare-essentia\/assets-registered\.json"/);
+  assert.match(uploader,/client\.retryVerified !== true/);
+  assert.match(uploader,/client\.loaded !== client\.expected - missing\.length/);
+  assert.match(uploader,/registered\.sourceSha256 !== original\.sourceSha256/);
+  assert.match(uploader,/approvedImages\[id\] !== registered\.sourceSha256/);
+  assert.match(uploader,/MARE_STUDIO_CLIENT_REGRANT_EXACT_RUN_REQUIRED/);
 });
+
 
 
 // [대항해시대 서버 선로딩 장애] 첫 12건 무응답이면 반복을 중단하고 Client 실증을 요구한다.

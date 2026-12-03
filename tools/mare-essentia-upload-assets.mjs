@@ -2676,17 +2676,66 @@ if (studioRegrantPath) {
     || media.failed !== failuresInStudio.length)
     throw new Error('MARE_STUDIO_REGRANT_EVIDENCE_NOT_VERIFIED');
   const seen = new Set();
-  for (const row of failuresInStudio) {
-    const id = String(row.key || '').replace(/^AssetIds\./, '');
-    const registered = registry.assets[id];
-    if (!/^AssetIds\.(?:Goods|Menu|Portraits)\/[A-Za-z0-9._-]+$/.test(String(row.key || ''))
-      || row.status !== 'TIMEOUT_16S' || seen.has(id) || !registered
-      || !['Image', 'Decal'].includes(registered.assetType)
-      || !/^[1-9][0-9]*$/.test(String(registered.assetId))
-      || row.id !== 'rbxassetid://' + registered.assetId)
-      throw new Error('MARE_STUDIO_REGRANT_ID_OR_TYPE_MISMATCH:' + id);
-    seen.add(id);
-    pendingPermissions.push({id, assetId: registered.assetId});
+  const client = report.clientImageAudit;
+  if (process.env.MARE_STUDIO_REGRANT_SOURCE) {
+    // [실제 클라이언트 실패] 서버 첫 배치 무응답은 권한 오류 증거가 아니다.
+    // 지정된 공식 회차의 원본 등록표와 현재 승인 원본이 같은 CardArt만 기존 권한 경로로 보낸다.
+    const sourceRevision = process.env.MARE_STUDIO_REGRANT_SOURCE;
+    const missing = client?.missing;
+    const first = client?.firstPassMissing;
+    if (process.env.GITHUB_ACTIONS !== 'true' || process.env.GITHUB_EVENT_NAME !== 'workflow_dispatch'
+      || process.env.GITHUB_REPOSITORY !== 'hans1177/jaewoon-games' || process.env.GITHUB_REF !== 'refs/heads/main'
+      || UNIVERSE_ID !== '10775310508' || !/^[a-f0-9]{40}$/.test(sourceRevision)
+      || report.sourceRevision !== sourceRevision
+      || report.assetAudit?.models?.status !== 'PASS' || report.assetAudit?.features?.status !== 'PASS'
+      || client?.mode !== 'VISIBLE_CLIENT_IMAGE_AND_SOUND_ISLOADED' || client.retryVerified !== true
+      || !Number.isSafeInteger(client.expected) || client.expected <= 0
+      || !Number.isSafeInteger(client.soundExpected) || client.soundExpected <= 0
+      || client.expected + client.soundExpected !== media.imagesSounds
+      || !Array.isArray(missing) || missing.length === 0 || missing.length > 24
+      || client.loaded !== client.expected - missing.length
+      || !Array.isArray(client.soundMissing) || client.soundMissing.length !== 0
+      || client.soundLoaded !== client.soundExpected
+      || !Array.isArray(first?.images) || new Set(first.images).size !== first.images.length
+      || !Array.isArray(first?.sounds) || first.sounds.length !== 0 || first.images.length > 24
+      || !missing.every(key => first.images.includes(key)))
+      throw Error('MARE_STUDIO_CLIENT_REGRANT_EVIDENCE_NOT_VERIFIED');
+    const sourceAssets = JSON.parse(await fs.readFile(studioRegrantPath + '.source-registry.json', 'utf8')).assets;
+    if (!sourceAssets || Object.keys(sourceAssets).length !== report.assetRegistryAudit.registered)
+      throw Error('MARE_STUDIO_CLIENT_REGRANT_SOURCE_REGISTRY_MISMATCH');
+    for (const id of missing) {
+      const registered = registry.assets[id];
+      const original = sourceAssets[id];
+      if (typeof id !== 'string' || !/^CardArt\/[A-Za-z0-9._-]+$/.test(id) || seen.has(id)
+        || !registered || !original || registered.assetType !== 'Image' || original.assetType !== 'Image'
+        || registered.usePermissionGranted !== true || original.usePermissionGranted !== true
+        || !/^[1-9][0-9]*$/.test(String(registered.assetId)) || String(registered.assetId) !== String(original.assetId)
+        || !/^[a-f0-9]{64}$/.test(registered.sourceSha256 || '') || registered.sourceSha256 !== original.sourceSha256
+        || registered.source !== original.source || !registered.source.startsWith(ROOT + '/assets/cardart/')
+        || !/^roblox-games\/mare-essentia\/assets\/cardart\/[A-Za-z0-9._-]+\.(?:png|jpg|jpeg)$/.test(registered.source)
+        || approvedImages[id] !== registered.sourceSha256 || blockedPaths.has(registered.source)
+        || blockedHashes.has(registered.sourceSha256) || blockedIds.has(String(registered.assetId))
+        || crypto.createHash('sha256').update(await fs.readFile(registered.source)).digest('hex') !== registered.sourceSha256)
+        throw Error('MARE_STUDIO_CLIENT_REGRANT_ID_OR_SOURCE_MISMATCH:' + id);
+      seen.add(id);
+      pendingPermissions.push({id, assetId: registered.assetId});
+    }
+    console.log('MARE_STUDIO_CLIENT_REGRANT_SOURCE=' + sourceRevision);
+  } else {
+    if (media.serverPreloadUnresponsive === true || client?.mode === 'VISIBLE_CLIENT_IMAGE_AND_SOUND_ISLOADED')
+      throw Error('MARE_STUDIO_CLIENT_REGRANT_EXACT_RUN_REQUIRED');
+    for (const row of failuresInStudio) {
+      const id = String(row.key || '').replace(/^AssetIds\./, '');
+      const registered = registry.assets[id];
+      if (!/^AssetIds\.(?:Goods|Menu|Portraits)\/[A-Za-z0-9._-]+$/.test(String(row.key || ''))
+        || row.status !== 'TIMEOUT_16S' || seen.has(id) || !registered
+        || !['Image', 'Decal'].includes(registered.assetType)
+        || !/^[1-9][0-9]*$/.test(String(registered.assetId))
+        || row.id !== 'rbxassetid://' + registered.assetId)
+        throw new Error('MARE_STUDIO_REGRANT_ID_OR_TYPE_MISMATCH:' + id);
+      seen.add(id);
+      pendingPermissions.push({id, assetId: registered.assetId});
+    }
   }
   console.log('MARE_STUDIO_REGRANT_VALIDATED_TARGET_COUNT=' + pendingPermissions.length);
 }
