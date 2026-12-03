@@ -4987,6 +4987,19 @@ test('Studio motion uses narrow checkout and exact MYBOX artifact identity',()=>
   // [로컬 촬영 전용] 원화는 Roblox 등록 ID에서 로드한다. 소스·등록표·문서·모델은 유지한다.
   for(const ext of ['png','jpg','jpeg','webp','svg','b64'])assert.ok(gameScope.includes("'!/roblox-games/mare-essentia/assets/cardart/**/*."+ext+"'"),ext);
   assert.ok(!gameScope.includes("'!/roblox-games/mare-essentia/assets/cardart/'"));
+  // [E 실행/N 보관] 등록 번호로 불러오는 그림·외부 압축 원본만 로컬에서 제외한다.
+  for(const ext of ['png','jpg','jpeg','webp','svg','b64'])assert.ok(gameScope.includes("'!/roblox-games/mare-essentia/assets/**/*."+ext+"'"),ext);
+  for(const ext of ['zip','7z','rar'])assert.ok(gameScope.includes("'!/assets/external/**/*."+ext+"'"),ext);
+  for(const ext of ['glb','fbx','blend','json','md','luau'])assert.ok(!gameScope.includes("'!/roblox-games/mare-essentia/assets/**/*."+ext+"'"),ext);
+  assert.ok(gameScope.includes('STUDIO_STORAGE_SPLIT=E_RUNTIME_N_ARCHIVE'));
+  const recovery=workflow.slice(workflow.indexOf('# [자동 복구] 기존 체크아웃'),workflow.indexOf('# [재사용 관측]'));
+  for(const token of ['-lt 3GB','SKIPPED_UNEXPECTED_PATH','SKIPPED_GIT_BUSY','$changes.Count -ne 0','$locks.Count -gt 0','VERIFIED_PRIOR_CHECKOUT_REMOVED'])assert.ok(recovery.includes(token),token);
+  const verifySpace=workflow.slice(workflow.indexOf('      - name: Verify E drive after Studio checkout'),workflow.indexOf('      - uses: actions/setup-node@v4'));
+  assert.ok(verifySpace.includes('$free -lt 1GB'));
+  assert.ok(verifySpace.includes('STUDIO_RUNNER_DISK_EXHAUSTED_AFTER_CHECKOUT'));
+  assert.ok(workflow.includes('MYBOX_BACKUP_EXISTING_HASH_MISMATCH'));
+  assert.ok(workflow.includes('STUDIO_LATEST_GALLERY=LOCAL_HASH_VERIFIED_CLOUD_UNVERIFIED'));
+
   const project=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/default.project.json','utf8'));
   const paths=[];
   const visit=node=>{if(!node||typeof node!=='object')return;if(typeof node.$path==='string')paths.push(node.$path);for(const child of Object.values(node))visit(child);};
