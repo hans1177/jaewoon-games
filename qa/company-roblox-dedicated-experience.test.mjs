@@ -2040,9 +2040,18 @@ test('Mare naval steering, sixteen regional coasts, dynamic weather, mobile HUD,
   const mobileSteps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
   assert.ok(mobileSteps.some(x=>x.code?.includes('UI_MOBILE_PORTRAIT_FIT_SIMULATED')&&x.code.includes('math.floor(safe.Y)-16')));
   assert.ok(mobileSteps.some(x=>x.code?.includes('MOBILE_SIMULATION_PANEL_CLIPPED')&&x.code.includes('main.AbsolutePosition-gui.AbsolutePosition')));
-  for(const safeH of [402,475,580,740]){
-    const h=Math.min(580,safeH-16),w=Math.min(420,Math.floor(h*420/580));
-    assert.ok(w>=279&&w<h&&h+16<=safeH);
+  const mobileSetup=mobileSteps.find(x=>x.code?.includes('UI_MOBILE_PORTRAIT_FIT_SIMULATED')).code;
+  const fitExpression=mobileSetup.match(/local h=([^;]+?) local w=([^;]+?) assert\(w>=280 and h>w/);
+  assert.ok(fitExpression,'actual portrait size formula');
+  const fit=new Function('safe','const math=Math; const h='+fitExpression[1].replaceAll('math.','Math.')+'; const w='+fitExpression[2].replaceAll('math.','Math.')+'; return {w,h};');
+  for(const [X,Y] of [[1048.80005,322],[832,384],[320,402],[420,475],[800,580],[800,740]]){
+    const {w,h}=fit({X,Y});
+    assert.ok(w>=280&&w<h&&w+16<=X&&h+16<=Y,`${X}x${Y}: ${w}x${h}`);
+  }
+  assert.deepEqual(fit({X:1048.80005,Y:322}),{w:280,h:306});
+  for(const safe of [{X:290,Y:580},{X:1048,Y:296}]){
+    const {w,h}=fit(safe);
+    assert.ok(w<280||h<=w,'unusable view remains rejected');
   }
   assert.match(src,/folder:SetAttribute\("NavalWeatherMode", mode\)/);
   assert.match(src,/local portLat, portLon = tonumber\(opts\.portLat\), tonumber\(opts\.portLon\)/);
