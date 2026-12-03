@@ -24,6 +24,8 @@ import {
   runStudioMultiplayerAudit,
   runOfficialStudioMcpPlay,
   runStudioScript,
+  studioLiveProgressEnabled,
+  publishStudioLiveProgress,
   decodeStudioMotionExport,
   stopOwnedStudioMultiplayerTests,
   validateStudioPlaceArtifactPreOpen,
@@ -5397,4 +5399,50 @@ test('Mare independent per-port data assertions continue without additional scre
   assert.ok(assertions>=724);
   assert.ok(script.includes('report.errors.push('));
   assert.ok(script.includes('if(collectAndContinue&&(independentRuntime||reviewedMenuDiagnostic||recoverableMotion||fieldControllerReleased))'));
+});
+
+test('Studio live progress reuses one owner-thread bot comment without exporting raw logs or granting QA pass',async()=>{
+  const revision='a'.repeat(40),env={GITHUB_ACTIONS:'true',GITHUB_REPOSITORY:'hans1177/jaewoon-games',
+    GITHUB_WORKFLOW:'Devloop Studio Capture',GITHUB_EVENT_NAME:'workflow_dispatch',GITHUB_REF:'refs/heads/main',
+    CAP_GAME:'mare-essentia',CAP_SCRIPT:'roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json',
+    GITHUB_SHA:revision,GITHUB_RUN_ID:'47026775002',GITHUB_RUN_ATTEMPT:'1',GH_TOKEN:'test-token-not-for-output'};
+  const state={phase:'PLAYING',step:85,type:'luau',lastProgress:1000};
+  const report={summary:{plannedSteps:1003,completedSteps:84,capturedFrames:10,plannedFrames:50},
+    errors:['raw secret error'],stepFailures:[{step:83,signature:'RAW_ERROR'}],log:[{out:'raw secret output'}]};
+  const marker='<!-- VIBE_STUDIO_LIVE_PROGRESS_V1 -->',bot={login:'github-actions[bot]',id:41898282};
+  const owner={id:10,user:{login:'hans1177',id:229349415},body:marker+'\nnot a bot'};
+  let rows=[owner],calls=[];
+  const fetchImpl=async(url,options)=>{
+    calls.push({url,method:options.method,body:options.body?JSON.parse(options.body).body:null});
+    assert.ok(url.startsWith('https://api.github.com/repos/hans1177/jaewoon-games/issues/'));
+    assert.equal(options.redirect,'error');
+    if(options.method==='GET')return{ok:true,json:async()=>rows};
+    const body=JSON.parse(options.body).body;
+    if(options.method==='POST'){const created={id:11,user:bot,body};rows.push(created);return{ok:true,json:async()=>created};}
+    assert.ok(url.endsWith('/11'));rows[1].body=body;return{ok:true,json:async()=>rows[1]};
+  };
+  const run=(memo={},patch={})=>publishStudioLiveProgress({env,sourceRevision:revision,state,report,memo,fetchImpl,now:100000,...patch});
+  assert.equal(studioLiveProgressEnabled(env,revision),true);
+  for(const delta of [{GH_TOKEN:''},{GITHUB_REF:'refs/heads/other'},{STUDIO_CANDIDATE_REF:'candidate'},{CAP_SCRIPT:'other'},{GITHUB_SHA:'b'.repeat(40)}]){
+    assert.equal(await run({}, {env:{...env,...delta}}),false);
+  }
+  assert.equal(calls.length,0);
+  const memo={};
+  assert.equal(await run(memo),true);assert.equal(memo.id,11);
+  assert.deepEqual(calls.map(c=>c.method),['GET','POST']);
+  assert.equal(await run(memo),true);
+  assert.equal(calls.at(-1).method,'PATCH');
+  assert.equal(await run({}),true);
+  assert.deepEqual(calls.slice(-2).map(c=>c.method),['GET','PATCH']);
+  assert.equal(rows.length,2);
+  assert.match(rows[1].body,/84\/1003/);
+  assert.match(rows[1].body,/지연 의심/);
+  assert.match(rows[1].body,/최근 실패 단계 84/);
+  assert.doesNotMatch(rows[1].body,/raw secret|test-token|RAW_ERROR/);
+  state.phase='SCRIPT_ENDED';await run(memo);
+  assert.match(rows[1].body,/SCRIPT_ENDED/);
+  assert.doesNotMatch(rows[1].body,/PASS/);
+  rows.push({id:12,user:bot,body:marker+'\nsecond'});
+  await assert.rejects(run({}),/IDENTITY_UNVERIFIED/);
+  assert.equal(calls.at(-1).method,'GET');
 });
