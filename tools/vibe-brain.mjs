@@ -479,11 +479,19 @@ export function measureStudioFrames(checks, photoDir, previous = null) {
 export function diagnoseStudioFrames(measured, report, root) {
   if (measured?.status !== 'MEASURED_NOT_SEMANTIC' || report?.sourceRevision !== measured.sourceRevision) return [];
   const findings = [], groups = new Map();
-  const records = new Map();
+  const records = new Map(), residentViews = new Map(), residentMotions = new Map(), residentGroups = new Map();
+  let resident = '';
   for (const row of report.log || []) {
     if (!Number.isInteger(row.step)) continue;
     const match = String(row.out || '').match(/^REVIEW_REGISTERED_ONLY ([A-Za-z]+\/[a-z0-9_-]+) (front|side|back|top) size=([0-9.eE+,-]+(?: [0-9.eE+,-]+){2})/);
     if (match) records.set(row.step, {key:match[1], angle:match[2]});
+    const out=String(row.out || '');
+    const profile=out.match(/^REVIEW_RESIDENT_REGISTERED_ONLY ([a-z0-9_]+) actualHair=/);
+    if (profile) resident=profile[1];
+    const motion=out.match(/^REVIEW_MOTION_APPLIED ([a-z0-9_]+) (idle|walk|run|attack|hurt)(?:\s|$)/);
+    if (motion) residentMotions.set(row.step,{key:motion[1],pose:motion[2]});
+    const view=out.match(/^REVIEW_RESIDENT_VIEW (front|side|back|face) hair=/);
+    if (view && resident) residentViews.set(row.step,{key:resident,view:view[1]});
   }
   const file = MARE_SRC + 'ReplicatedStorage/Shared/DevChecks.luau';
   const absolute = path.join(root,file);
@@ -497,6 +505,15 @@ export function diagnoseStudioFrames(measured, report, root) {
     const frame = measured.frames[label+'-0.jpg'] || measured.frames[label+'-0.png'];
     if (!frame) continue;
     if (frame.flag) findings.push({kind:'PIXEL_ANOMALY',label,flag:frame.flag,mean:frame.mean,contrast:frame.contrast,semantic:'UNVERIFIED'});
+    const residentView=residentViews.get(row.step-1);
+    if (residentView) {
+      const motion=residentMotions.get(row.step-2);
+      const pose=motion?.key===residentView.key && residentView.view==='front' ? motion.pose : residentView.view;
+      if (label==='review_resident_'+residentView.key+'_'+pose && /^[a-f0-9]{64}$/.test(frame.sha256 || '')) {
+        if (!residentGroups.has(frame.sha256)) residentGroups.set(frame.sha256,new Map());
+        residentGroups.get(frame.sha256).set(label,{label,key:residentView.key,pose,sha256:frame.sha256});
+      }
+    }
     const context = records.get(row.step-1);
     if (!context) continue;
     const expected = 'review_'+context.key.toLowerCase().replace('/','_')+'_'+context.angle;
@@ -510,7 +527,14 @@ export function diagnoseStudioFrames(measured, report, root) {
     findings.push({kind:'CROSS_SUBJECT_IDENTICAL_FRAME',rows,sourceFile:sourceLine?file:'',sourceLine,
       semantic:'CAPTURE_IDENTITY_SUSPECT',repairScope:'STUDIO_CAMERA_ONLY'});
   }
-  return findings.slice(0,256);
+  // 주민 자세/대상 중복은 가림·정지·잘못된 캡처의 단서이며 카메라 자동 수정 근거가 아니다.
+  for (const group of residentGroups.values()) {
+    const rows=[...group.values()];
+    if (rows.length<2) continue;
+    findings.push({kind:'RESIDENT_IDENTICAL_FRAME',rows,semantic:'CAPTURE_IDENTITY_SUSPECT',repairScope:'STUDIO_REVIEW_ONLY'});
+  }
+  // 중복 근거를 단순 픽셀 경고보다 먼저 보존한다.
+  return [...findings.filter(f=>f.kind!=='PIXEL_ANOMALY'),...findings.filter(f=>f.kind==='PIXEL_ANOMALY')].slice(0,256);
 }
 
 // [자체 후보] 확정된 교차 대상 중복이 두 각도 이상일 때만 기존 Studio 카메라에 초점 후보를 만든다.
