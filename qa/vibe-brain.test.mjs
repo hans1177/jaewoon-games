@@ -661,6 +661,41 @@ test('바이브 자동 병합: 수동 승인 없이 검사 결과·범위·최�
   execFileSync('python3',['-c',code],{stdio:'pipe'});
 });
 
+test('마레 자동 병합: 신뢰된 원본 수정 범위와 독립 검사 전부 필요', () => {
+  const code = String.raw`
+import importlib.util
+spec=importlib.util.spec_from_file_location("merge_train","tools/devloop/merge_train.py")
+m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+repo="hans1177/jaewoon-games";sha="a"*40;base="b"*40
+paths=["game-development-sync.yml","company-security-immune.yml","main-write-guard.yml","owner-roblox-dedicated-private-experiences.yml"]
+def simulate(mode):
+    calls=[]
+    files=["tools/devloop/assets_wanted.py","qa/company-roblox-dedicated-experience.test.mjs"]
+    if mode=="noqa":files=files[:1]
+    if mode=="unrelated":files+=["roblox-games/mare-essentia/src/ServerScriptService/Combat.server.luau"]
+    pr={"state":"open","draft":False,"mergeable_state":"clean","user":{"login":"hans1177"},"head":{"sha":sha,"repo":{"full_name":repo}},"base":{"sha":base,"ref":"main","repo":{"full_name":repo}},"changed_files":len(files)}
+    def gh(path,method="GET",fields=None):
+        if path.startswith("search/issues?"):return 0,{"items":[{"number":1}]}
+        if path.endswith("/files?per_page=100"):return 0,[{"filename":p,"status":"modified"} for p in files]
+        if "/actions/runs?" in path:
+            rows=[{"id":i,"path":".github/workflows/"+p,"event":"pull_request","head_sha":sha,"head_repository":{"full_name":repo},"pull_requests":[{"number":1,"head":{"sha":sha},"base":{"sha":base}}],"status":"completed","conclusion":"success"} for i,p in enumerate(paths,1)]
+            if mode=="missing":rows=rows[:-1]
+            if mode=="failure":rows[1]["conclusion"]="failure"
+            if mode=="pending":rows[2]["status"]="in_progress"
+            return 0,{"workflow_runs":rows}
+        if path.endswith("/git/ref/heads/main"):return 0,{"object":{"sha":base}}
+        if path.endswith("/pulls/1"):return 0,pr
+        if path.endswith("/merge"):calls.append("merge");return 0,{"merged":True,"sha":"c"*40}
+        if path.endswith("/dispatches"):assert "owner-mare-essentia-assets.yml" in path;calls.append("dispatch");return 0,{}
+        raise AssertionError(path)
+    m.gh=gh
+    assert m.maintenance_ready(repo)==0
+    assert calls==(["merge","dispatch"] if mode=="ok" else []),(mode,calls)
+for mode in ("ok","noqa","unrelated","missing","failure","pending"):simulate(mode)
+`;
+  execFileSync('python3',['-c',code],{stdio:'pipe'});
+});
+
 test('visual brain candidate uses existing QA, exact Studio and guarded merge', () => {
   const brain = fs.readFileSync('.github/workflows/vibe-brain.yml', 'utf8');
   const studio = fs.readFileSync('.github/workflows/devloop-studio.yml', 'utf8');
