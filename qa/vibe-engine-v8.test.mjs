@@ -438,6 +438,10 @@ test('자체 헤어 6개 실제 장식 재질 7곳 보완 및 원본 보존', {s
    assert.equal(proof.visualQualityApproved,false);
    assert.equal(proof.r15FitQa,'UNVERIFIED');
    assert.ok(proof.originalGeometryAndTextureBytesPreserved);
+   for(const channel of ['pbrColorMap','pbrNormalMap','pbrRoughnessMetallicMap']){
+    assert.ok(proof[channel].length>0);
+    assert.ok(proof[channel].every(h=>/^[a-f0-9]{64}$/.test(h)));
+   }
    assert.deepEqual(fs.readFileSync(src),original);
    assert.ok(fs.existsSync(out+'.license.json'));
    count+=proof.materials.length;
@@ -465,6 +469,10 @@ test('이탈리아 주민 미등록 의상 후보는 실제 등록 상한 이하
    assert.ok(proof.geometryChanges.every(x=>x.after<x.before && x.maxSourceUnitDeviation<=0.025));
    assert.equal(proof.originalTextureBytesPreserved,true);
    assert.equal(proof.attachmentNodesPreserved,true);
+   for(const channel of ['pbrColorMap','pbrNormalMap','pbrRoughnessMetallicMap']){
+    assert.ok(proof[channel].length>0);
+    assert.ok(proof[channel].every(h=>/^[a-f0-9]{64}$/.test(h)));
+   }
    assert.equal(proof.registrationStatus,'HOLD_VISUAL_FIT_QA');
    assert.equal(proof.visualQualityApproved,false);
    assert.equal(proof.r15FitQa,'UNVERIFIED');
