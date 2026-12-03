@@ -306,8 +306,17 @@ test('주민 드롭박스 실제 내장 재질과 원본 해시를 검증하고 
         summary.verified.push(f);
       } else {
         assert.equal(report.planFailures.length,1,f);
-        assert.match(report.planFailures[0],/R15_CHARACTER_PBR_ACTUAL_MISSING:/);
-        summary.missing.push({file:f,reason:report.planFailures[0]});
+        const reason=report.planFailures[0];
+        if (reason.includes('R15_PROJECT_APPEARANCE_BUDGET_OR_TEXTURE_INVALID:')) {
+          assert.match(reason,/triangles=\d+:limit=\d+$/);
+          const [,actual,limit]=reason.match(/triangles=(\d+):limit=(\d+)$/);
+          assert.ok(Number(actual)>Number(limit),f);
+          assert.ok(report.logs.some(row=>row[0]==='MARE_RESIDENT_GEOMETRY_REPAIR_REQUIRED'),f);
+          summary.invalid.push({file:f,reason});
+        } else {
+          assert.match(reason,/R15_CHARACTER_PBR_ACTUAL_MISSING:/);
+          summary.missing.push({file:f,reason});
+        }
       }
     } catch(error) {
       if(!/^R15_PROJECT_APPEARANCE_(?:SOURCE_HASH_INVALID|GLB_INVALID|GEOMETRY_INVALID|BUDGET_OR_TEXTURE_INVALID):/.test(error.message))throw error;
@@ -316,6 +325,16 @@ test('주민 드롭박스 실제 내장 재질과 원본 해시를 검증하고 
   }
   assert.equal(summary.verified.length+summary.missing.length+summary.invalid.length,pending.length);
   console.log('MARE_RESIDENT_BATCH_MATERIAL_EVIDENCE='+JSON.stringify({total:pending.length,...summary,visualFitQa:'UNVERIFIED',registered:false}));
+  // 실제 초과 원본은 등록하지 않고 다른 모델의 검증을 계속한다.
+  const italy=load('outfit_italy_vest_female');
+  const italyProof=italy.proof.dropboxOriginalProof||italy.proof;
+  if (italyProof.triangles>10000 && italyProof.reviewStatus==='HOLD_PENDING_VISUAL_AND_R15_QA') {
+    const result=await check(italy.proof,italy.bytes,italy.f,blocked,crypto,path);
+    assert.equal(result.entered,true);
+    assert.equal(result.planFailures.length,1);
+    assert.match(result.planFailures[0],/triangles=\d+:limit=10000$/);
+    assert.ok(!result.logs.some(row=>row[0]==='MARE_RESIDENT_EMBEDDED_PBR_VERIFIED'));
+  }
   const {f,bytes,proof}=load('hair_seasia_male');
   const changed=Buffer.from(bytes);
   const at=changed.indexOf(Buffer.from('"normalTexture"'));
