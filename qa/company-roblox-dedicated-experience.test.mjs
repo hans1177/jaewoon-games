@@ -639,12 +639,12 @@ test('Mare scheduled verified asset registration dispatches existing publisher o
   const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
   const publisher=fs.readFileSync('.github/workflows/owner-mare-essentia-direct-publish.yml','utf8');
   const studio=fs.readFileSync('.github/workflows/studio-autoqa.yml','utf8');
-  assert.match(workflow,/id: registered_commit\s*\n\s*if: always\(\)/);
+  assert.ok(workflow.includes("id: registered_commit\n        if: ${{ always() && (inputs.studio_reregister != true || steps.asset_registration.outcome == 'success') }}"));
   assert.ok(workflow.includes('[[ "$MARE_ASSET_OUTCOME" == "success" ]] && ! git diff --quiet HEAD -- "$registry" "$ids"'));
   assert.ok(workflow.includes('for f in "$registry" "$ids"; do'));
   assert.ok(workflow.includes('MARE_ASSET_PUBLISH_HANDOFF_NOT_VERIFIED:$f'));
   assert.ok(workflow.includes('echo "registered_change=$changed" >> "$GITHUB_OUTPUT"'));
-  assert.ok(workflow.includes("success() && inputs.studio_regrant != true && (inputs.publish_after_register == true || (steps.asset_registration.outcome == 'success' && steps.registered_commit.outputs.registered_change == 'true'))"));
+  assert.ok(workflow.includes("success() && ((inputs.studio_regrant != true && inputs.publish_after_register == true) || ((inputs.studio_regrant != true || inputs.studio_reregister == true) && steps.asset_registration.outcome == 'success' && steps.registered_commit.outputs.registered_change == 'true'))"));
   assert.ok(workflow.includes('gh workflow run owner-mare-essentia-direct-publish.yml --ref main -f universe_id="$MARE_PUBLISH_UNIVERSE"'));
   assert.ok(workflow.includes('MARE_ASSET_PUBLISH_REQUESTED=YES'));
   assert.ok(publisher.includes('MARE_ASSET_ID_OR_UNIVERSE_GRANT_UNVERIFIED:'));
@@ -724,7 +724,12 @@ test('Mare trade 69-item 3D practice stays source-bound and feeds existing Vibe 
   assert.match(sourceSearch,/MARE_ANIMAL_SOURCE_SEARCH_BATCH_DEFERRED/);
   assert.match(sourceSearch,/if \(limited \|\| denied\) \{[\s\S]*?break;/);
   assert.doesNotMatch(sourceSearch,/console\.log\([^\n]*diagnostic/);
-  assert.match(sourceSearch,/pending\.length\|\|reviewedSceneModels\.length/);
+  assert.match(sourceSearch,/pending\.length\|\|reviewedSceneModels\.length\|\|sceneIntakePending\.size/);
+  assert.match(sourceSearch,/entry\.status !== 'accepted'/);
+  assert.match(sourceSearch,/row\.sourceSha256 !== digest[\s\S]*?row\.usePermissionGranted === true/);
+  assert.match(sourceSearch,/proof\.reviewedSha256 !== digest[\s\S]*?proof\.historicalFitVerified !== true/);
+  assert.match(sourceSearch,/crypto\.createHash\('sha256'\)\.update\(bytes\)\.digest\('hex'\) !== digest/);
+  assert.match(sourceSearch,/sceneIntakePending\.add\(id\)/);
   assert.ok(workflow.indexOf('id: animal_practice') < workflow.indexOf('id: card_recovery'),'scheduled animal preflight precedes card recovery mode selection');
   assert.match(workflow,/old\.get\('sourceSha256'\)!=review\.get\('replacesSha256'\)/);
   assert.match(workflow,/hashlib\.sha256\(raw\)\.hexdigest\(\)!=digest/);
@@ -2069,10 +2074,10 @@ test('Mare naval steering, sixteen regional coasts, dynamic weather, mobile HUD,
   assert.match(src,/folder:SetAttribute\("NavalEnvironmentCount", #coasts\)/);
   assert.match(src,/folder:SetAttribute\("NavalTimePhase", phase\)/);
   // 실제 야간 촬영에서 선체가 거의 검게 보인 회귀: 최초 진입과 시간 갱신 모두 같은 야간 광량.
-  for (const value of ['Color3.fromRGB(175, 191, 211)','Color3.fromRGB(150, 164, 181)','math.max(savedLighting.exposure, 0.95)']) {
+  for (const value of ['Color3.fromRGB(205, 216, 232)','Color3.fromRGB(185, 199, 218)','math.max(savedLighting.exposure, 1.55)']) {
     assert.equal(src.split(value).length-1,2,'night entry and time cycle share light floor');
   }
-  assert.ok(src.includes('colorGrade.Brightness = 0.13 - 0.105 * daylight'));
+  assert.ok(src.includes('colorGrade.Brightness = 0.20 - 0.175 * daylight'));
   assert.ok(src.includes('lighting.Ambient, lighting.ExposureCompensation = savedLighting.indoorAmbient, savedLighting.exposure'));
   const mobileSteps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
   assert.ok(mobileSteps.some(x=>x.code?.includes('UI_MOBILE_PORTRAIT_FIT_SIMULATED')&&x.code.includes('math.floor(safe.Y)-16')));
