@@ -1,0 +1,157 @@
+{
+  "version": 3,
+  "provider": "GEMINI",
+  "gameId": "mare-essentia",
+  "sourceRevision": "ce27e5ac521d0bdc6a78b4c6a842bfe9b07cb1a3",
+  "status": "CANDIDATE_EDITED",
+  "selectedRole": "GENERAL",
+  "usageWindow": {
+    "day": "2026-12-03",
+    "calls": {
+      "NVIDIA": 6,
+      "GEMINI": 4,
+      "OPENROUTER": 6
+    },
+    "windowIds": {
+      "NVIDIA": "2026-12-03",
+      "GEMINI": "2026-12-03",
+      "OPENROUTER": "2026-12-03"
+    },
+    "firstCallAtByProvider": {
+      "NVIDIA": "2026-12-03T06:00:56.191Z",
+      "GEMINI": "2026-12-03T10:07:08.503Z",
+      "OPENROUTER": "2026-12-03T05:59:24.981Z"
+    }
+  },
+  "cooldowns": {
+    "GEMINI_FLASH": "2026-12-04T06:42:57.258Z"
+  },
+  "quotaForecast": {
+    "NVIDIA": {
+      "scope": "STUDIO_VISUAL_ONLY",
+      "localDailyLimit": 12,
+      "localUsed": 6,
+      "remainingLocal": 6,
+      "effectiveRemaining": 6,
+      "regularWorkRemaining": 3,
+      "emergencyReserveRemaining": 3,
+      "estimatedCallsPerHour": 0.43,
+      "estimatedHoursToLocalCap": 14,
+      "nextLocalWindowAt": "2026-12-04T00:00:00.000Z",
+      "resetBasis": "INTERNAL_UTC_DAY_NOT_PROVIDER_CONFIRMED",
+      "accountWideBalanceVerified": false,
+      "accountWideFreeRemaining": null,
+      "accountFreeTierVerified": null,
+      "accountBalanceSource": "NOT_EXPOSED_BY_PROVIDER"
+    },
+    "GEMINI": {
+      "scope": "STUDIO_VISUAL_ONLY",
+      "localDailyLimit": 12,
+      "localUsed": 4,
+      "remainingLocal": 8,
+      "effectiveRemaining": 8,
+      "regularWorkRemaining": 5,
+      "emergencyReserveRemaining": 3,
+      "estimatedCallsPerHour": 0.39,
+      "estimatedHoursToLocalCap": 20.5,
+      "nextLocalWindowAt": "2026-12-04T08:00:00.000Z",
+      "resetBasis": "PACIFIC_DAILY",
+      "accountWideBalanceVerified": false,
+      "accountWideFreeRemaining": null,
+      "accountFreeTierVerified": null,
+      "accountBalanceSource": "NOT_EXPOSED_BY_PROVIDER"
+    },
+    "OPENROUTER": {
+      "scope": "STUDIO_VISUAL_ONLY",
+      "localDailyLimit": 30,
+      "localUsed": 6,
+      "remainingLocal": 24,
+      "effectiveRemaining": 24,
+      "regularWorkRemaining": 18,
+      "emergencyReserveRemaining": 6,
+      "estimatedCallsPerHour": 0.43,
+      "estimatedHoursToLocalCap": 55.8,
+      "nextLocalWindowAt": "2026-12-04T00:00:00.000Z",
+      "resetBasis": "INTERNAL_UTC_DAY_NOT_PROVIDER_CONFIRMED",
+      "accountWideBalanceVerified": false,
+      "accountWideFreeRemaining": null,
+      "accountFreeTierVerified": null,
+      "accountBalanceSource": "NOT_EXPOSED_BY_PROVIDER"
+    }
+  },
+  "accountQuota": null,
+  "attempts": [
+    {
+      "id": "GEMINI_LITE",
+      "status": "OK",
+      "provider": "GEMINI",
+      "model": "gemini-3.5-flash-lite"
+    }
+  ],
+  "frames": [
+    {
+      "name": "b1_start-0.jpg",
+      "sha256": "dec5dfacefeeaea1ace44c71d492cd9377f9519b11776447728bdad80f06387d"
+    },
+    {
+      "name": "b2_mid-0.jpg",
+      "sha256": "e53019d14da01b7a311b21f8b50561cea90af052f28dae294af3ab2ae6abb47b"
+    },
+    {
+      "name": "c00_start-0.jpg",
+      "sha256": "c9f9391853fa9f97ea38ec8040f75af9bf86ae24e6416c48f8bbeb5a510ebd83"
+    },
+    {
+      "name": "intro_center_early-0.jpg",
+      "sha256": "78344b6c83636ec34d5aa51d85f914275b3a030be8fd4f45df4eed5d1e15e0aa"
+    }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "rawResponseSha256": "ee72e30368bcaa50a64eb9b3978e66bfbd1e3b9d907ab6ebde2097a32acefae6",
+  "issues": [
+    {
+      "category": "lighting",
+      "severity": "medium",
+      "screenshot": "b2_mid-0.jpg",
+      "evidenceSha256": "e8ee170206a69b398e3d4fbf6a16aba34628f22a9ecd4d03bbab716cc540a4a0"
+    },
+    {
+      "category": "ui",
+      "severity": "medium",
+      "screenshot": "intro_center_early-0.jpg",
+      "evidenceSha256": "bd3c5fd22ddbd449119d5874eb8ec5fa5444eee9de6c134c41cbb1771077c672"
+    }
+  ],
+  "edits": [
+    {
+      "path": "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+      "category": "lighting",
+      "screenshot": "b2_mid-0.jpg",
+      "beforeSha256": "776402b9a866b9b74c5db83829cebbb43558830688aeab29c62407c25857ca78",
+      "afterSha256": "575cfab610422ac3cc15985056f1c31358d5239164af376e17a88f7023b4f3ee"
+    },
+    {
+      "path": "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau",
+      "category": "ui",
+      "screenshot": "intro_center_early-0.jpg",
+      "beforeSha256": "9b33ad2530cc10aa274e1d45b0adc7e686a9802415dbc9c7f812915fc1c660d3",
+      "afterSha256": "ee56e028921eadc94fef8be6eccb17a853b3fcdd218abf1852340d0b3b51b524"
+    }
+  ],
+  "sourceHashes": [
+    {
+      "path": "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+      "beforeSha256": "7cdc9218aa68ef9a5ba0aa6569359f909f7511a1e6c8a9f9f459567656c24d50",
+      "afterSha256": "f415e4a33cf738bc8701e6ce16e3caddad83ccfd81b5b97a4acbe07f0c4dbbe7"
+    },
+    {
+      "path": "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau",
+      "beforeSha256": "efa9d61bf05661e36eb164d3fb0e8668bb3e456925f81ada7bc0184847da1a5a",
+      "afterSha256": "e165a90bf9d23a46624897865c592bcb1e149cb0a884892de198a9de3d4fe42a"
+    }
+  ],
+  "candidateOnly": true,
+  "independentQaPassed": false,
+  "afterStudioPassed": false,
+  "releasePassed": false
+}
