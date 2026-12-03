@@ -15,6 +15,8 @@ on:
       - 'tools/mare-essentia-ship-v5.py'
       - 'tools/devloop/glb_render.mjs'
       - 'tools/devloop/glb_preview.py'
+      - 'tools/devloop/glb_tool.py'
+      - 'qa/vibe-engine-v8.test.mjs'
       - 'qa/mare-essentia-datastore-name.test.mjs'
       - 'company-learning/external-ai-distillation-policy.json'
       - '.github/workflows/devloop-studio.yml'
@@ -322,6 +324,37 @@ jobs:
           path: ${{ runner.temp }}/mare-v5-refit/s*/models*/*-refit-*.glb*
           if-no-files-found: error
           retention-days: 7
+      # 기존 제작기로 재생성한 주민 헤어의 검수 후보만 보관한다. 등록/승인 아님.
+      - name: Build resident material repair candidates
+        id: resident_material
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! grep -Fxq -e 'tools/devloop/glb_tool.py' -e 'qa/vibe-engine-v8.test.mjs' "$RUNNER_TEMP/mare-pr-files.txt"; then exit 0; fi
+          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 pillow==12.3.0
+          game=roblox-games/mare-essentia
+          hold="$game/assets/inbox-hold/People/repair-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir -p "$hold"
+          echo "path=$hold" >> "$GITHUB_OUTPUT"
+          status=0
+          for name in hair_china_female hair_china_male hair_korea_female hair_colonial_female hair_nordic_female hair_nordic_male; do
+            if python3 tools/devloop/glb_tool.py refine "$game/assets/people/$name.glb" -o "$hold/$name.glb" --game "$game" --resident-trim; then
+              echo "MARE_RESIDENT_CANDIDATE_CREATED $name"
+            else
+              echo "::error::MARE_RESIDENT_CANDIDATE_FAILED:$name"
+              status=1
+            fi
+          done
+          exit "$status"
+      - name: Retain resident repair candidates for visual and fit review
+        if: ${{ always() && steps.resident_material.outputs.path != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: mare-resident-repair-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ steps.resident_material.outputs.path }}/
+          retention-days: 7
+          if-no-files-found: error
       - name: Install Luau
         run: |
           curl -fsSL --retry 3 -o /tmp/luau.zip https://github.com/luau-lang/luau/releases/download/0.739/luau-ubuntu.zip

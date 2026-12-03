@@ -44,7 +44,8 @@ STUD_M = 0.28  # docs/discoveries/ANIMAL_RIG_MOTION.md: 1스터드 ≈ 0.28m
 BUDGET = {
     "Animals": {"tris": 3000, "tex": 1024, "bones": 50, "sure": True},
     "Monsters": {"tris": 3000, "tex": 2048, "bones": 50, "sure": True},
-    "People": {"tris": 8000, "tex": 1024, "bones": 60, "sure": False},
+    # 단품 8천 제한 폐지: 주민 전체 권장량을 단품 검사에서 참고만 한다.
+    "People": {"tris": 30000, "tex": 1024, "bones": 60, "sure": False},
     "Naval": {"tris": 20000, "tex": 2048, "bones": 0, "sure": False},
     "Relics": {"tris": 1500, "tex": 512, "bones": 0, "sure": False},
     "Cargo": {"tris": 1500, "tex": 512, "bones": 0, "sure": False},
@@ -1642,7 +1643,7 @@ def refine_resident_trim(src, out, game):
     before=Glb(raw)
     va,fa,_=mesh_world_geometry(before,Scene(before))
     vb,fb,_=mesh_world_geometry(new,Scene(new))
-    if not len(fb) or len(fb)>8000 or not np.array_equal(va,vb) or not np.array_equal(fa,fb):
+    if not len(fb) or not np.array_equal(va,vb) or not np.array_equal(fa,fb):
         raise ValueError("원본 형상·삼각형 검증 실패")
     candidate_hash=hashlib.sha256(data).hexdigest()
     if candidate_hash in blocked:
