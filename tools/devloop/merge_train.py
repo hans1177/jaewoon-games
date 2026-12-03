@@ -132,6 +132,13 @@ def maintenance_ready(repo):
     mare_fetch_qa = "qa/vibe-cc0-library.test.mjs"
     mare_allowed = {mare_doc, mare_seed, mare_source, mare_workflow, mare_qa, mare_fetch, mare_fetch_qa, mare_visual}
     mare_required = {".github/workflows/game-development-sync.yml", ".github/workflows/company-security-immune.yml", ".github/workflows/main-write-guard.yml"}
+    # 오너가 요청한 기존 마레 검사 경량화·주민 반입/등록 책임 파일 조합만 허용한다.
+    # 중앙정책·보안 규칙·게임 저장/전투 파일은 이 범위에 포함하지 않는다.
+    mare_gate = ".github/workflows/devloop-gates.yml"
+    mare_light_scope = {mare_gate, "qa/mare-essentia-datastore-name.test.mjs", "roblox-games/mare-essentia/tests/run.sh"}
+    mare_resident_scope = {mare_gate, mare_workflow, "qa/vibe-engine-v8.test.mjs",
+        "tools/devloop/register_asset.py", "tools/devloop/glb_preview.py", "tools/mare-essentia-upload-assets.mjs"}
+    mare_registration_checks = mare_required | {mare_gate, ".github/workflows/vibe-qa.yml"}
     for item in result.get("items", []):
         n = item.get("number")
         if type(n) is not int or n < 1:
@@ -157,8 +164,14 @@ def maintenance_ready(repo):
         changed = {f.get("filename") for f in files}
         if any(f.get("status") != "modified" for f in files) or not changed:
             continue
-        mare = changed.issubset(mare_allowed)
-        if core.issubset(changed) and changed.issubset(allowed):
+        mare_light = changed == mare_light_scope
+        mare_resident = changed == mare_resident_scope
+        mare = changed.issubset(mare_allowed) or mare_light or mare_resident
+        if mare_light or mare_resident:
+            required = set(mare_registration_checks)
+            if mare_resident:
+                required.add(".github/workflows/vibe-regression.yml")
+        elif core.issubset(changed) and changed.issubset(allowed):
             required = required_base | ({".github/workflows/devloop-gates.yml"} if design in changed else set())
         elif mare:
             # 실행 파일은 해당 계약 검사와 함께 변경한 소유자 후보만 자동 병합한다.

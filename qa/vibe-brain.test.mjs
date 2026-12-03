@@ -778,6 +778,50 @@ for mode in ("ok","noqa","unrelated","missing","failure","pending","visual","vis
   execFileSync('python3',['-c',code],{stdio:'pipe'});
 });
 
+test('마레 경량화와 주민 등록의 정확한 파일 조합만 기존 자동 병합 대상', () => {
+  const code = String.raw`
+import importlib.util, os
+spec=importlib.util.spec_from_file_location("merge_train","tools/devloop/merge_train.py")
+m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+repo="hans1177/jaewoon-games";sha="a"*40;base="b"*40
+os.environ.pop("MAINTENANCE_EVENT_HEAD",None)
+light=[".github/workflows/devloop-gates.yml","qa/mare-essentia-datastore-name.test.mjs","roblox-games/mare-essentia/tests/run.sh"]
+resident=[".github/workflows/devloop-gates.yml",".github/workflows/owner-mare-essentia-assets.yml","qa/vibe-engine-v8.test.mjs","tools/devloop/register_asset.py","tools/devloop/glb_preview.py","tools/mare-essentia-upload-assets.mjs"]
+checks=["game-development-sync.yml","company-security-immune.yml","main-write-guard.yml","devloop-gates.yml","vibe-qa.yml"]
+def simulate(scope,mode):
+    calls=[]
+    files=list(scope)
+    if mode=="extra": files.append("company-learning/platform-release-roadmap.json")
+    if mode=="partial": files.pop()
+    required=checks+(["vibe-regression.yml"] if scope==resident else [])
+    pr={"state":"open","draft":False,"mergeable_state":"clean","user":{"login":"hans1177"},"head":{"sha":sha,"repo":{"full_name":repo}},"base":{"sha":base,"ref":"main","repo":{"full_name":repo}},"changed_files":len(files)}
+    def gh(path,method="GET",fields=None,*,token=None):
+        if path.startswith("search/issues?"):return 0,{"items":[{"number":1}]}
+        if path.endswith("/files?per_page=100"):return 0,[{"filename":p,"status":"modified"} for p in files]
+        if "/actions/runs?" in path:
+            rows=[{"id":i,"path":".github/workflows/"+p,"event":"pull_request","head_sha":sha,"head_repository":{"full_name":repo},"pull_requests":[{"number":1,"head":{"sha":sha},"base":{"sha":base}}],"status":"completed","conclusion":"success"} for i,p in enumerate(required,1)]
+            if mode=="missing":rows.pop()
+            if mode=="failed":rows[1]["conclusion"]="failure"
+            if mode=="pending":rows[3]["status"]="in_progress"
+            return 0,{"workflow_runs":rows}
+        if path.endswith("/git/ref/heads/main"):return 0,{"object":{"sha":base}}
+        if path.endswith("/pulls/1"):return 0,pr
+        if path.endswith("/merge"):
+            assert fields=={"merge_method":"squash","sha":sha}
+            calls.append("merge");return 0,{"merged":True,"sha":"c"*40}
+        if path.endswith("/dispatches"):
+            assert ("owner-mare-essentia-assets.yml" if scope==resident else "studio-autoqa.yml") in path
+            calls.append("dispatch");return 0,{}
+        raise AssertionError(path)
+    m.gh=gh
+    assert m.maintenance_ready(repo)==0
+    assert calls==(["merge","dispatch"] if mode=="ok" else []),(scope,mode,calls)
+for scope in (light,resident):
+    for mode in ("ok","extra","partial","missing","failed","pending"):simulate(scope,mode)
+`;
+  execFileSync('python3',['-c',code],{stdio:'pipe'});
+});
+
 test('visual brain candidate uses existing QA, exact Studio and guarded merge', () => {
   const brain = fs.readFileSync('.github/workflows/vibe-brain.yml', 'utf8');
   const studio = fs.readFileSync('.github/workflows/devloop-studio.yml', 'utf8');
