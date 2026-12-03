@@ -1,15 +1,15 @@
 {
   "version": 3,
-  "provider": "MULTI_FREE_VISUAL",
+  "provider": "GEMINI",
   "gameId": "mare-essentia",
-  "sourceRevision": "0dccbed52dd4a22a5f3674b8d5c55a6d3eb5d2fa",
-  "status": "REVIEWED_NO_VERIFIED_EDIT",
-  "selectedRole": "MOTION",
+  "sourceRevision": "03e51bef335ed3d03dd1726b79b41b28678fa2dc",
+  "status": "CANDIDATE_EDITED",
+  "selectedRole": "GENERAL",
   "usageWindow": {
     "day": "2026-12-03",
     "calls": {
       "NVIDIA": 2,
-      "GEMINI": 2,
+      "GEMINI": 3,
       "OPENROUTER": 2
     },
     "windowIds": {
@@ -24,9 +24,7 @@
     }
   },
   "cooldowns": {
-    "OPENROUTER_OMNI": "2026-12-03T06:43:26.618Z",
-    "GEMINI_FLASH": "2026-12-04T06:42:57.258Z",
-    "NVIDIA_VL": "2026-12-03T07:13:15.981Z"
+    "GEMINI_FLASH": "2026-12-04T06:42:57.258Z"
   },
   "quotaForecast": {
     "NVIDIA": {
@@ -37,8 +35,8 @@
       "effectiveRemaining": 10,
       "regularWorkRemaining": 7,
       "emergencyReserveRemaining": 3,
-      "estimatedCallsPerHour": 1.42,
-      "estimatedHoursToLocalCap": 7,
+      "estimatedCallsPerHour": 0.81,
+      "estimatedHoursToLocalCap": 12.3,
       "nextLocalWindowAt": "2026-12-04T00:00:00.000Z",
       "resetBasis": "INTERNAL_UTC_DAY_NOT_PROVIDER_CONFIRMED",
       "accountWideBalanceVerified": false,
@@ -49,13 +47,13 @@
     "GEMINI": {
       "scope": "STUDIO_VISUAL_ONLY",
       "localDailyLimit": 12,
-      "localUsed": 2,
-      "remainingLocal": 10,
-      "effectiveRemaining": 10,
-      "regularWorkRemaining": 7,
+      "localUsed": 3,
+      "remainingLocal": 9,
+      "effectiveRemaining": 9,
+      "regularWorkRemaining": 6,
       "emergencyReserveRemaining": 3,
-      "estimatedCallsPerHour": 1.37,
-      "estimatedHoursToLocalCap": 7.3,
+      "estimatedCallsPerHour": 1.59,
+      "estimatedHoursToLocalCap": 5.7,
       "nextLocalWindowAt": "2026-12-03T08:00:00.000Z",
       "resetBasis": "PACIFIC_DAILY",
       "accountWideBalanceVerified": false,
@@ -71,8 +69,8 @@
       "effectiveRemaining": 28,
       "regularWorkRemaining": 22,
       "emergencyReserveRemaining": 6,
-      "estimatedCallsPerHour": 1.37,
-      "estimatedHoursToLocalCap": 20.4,
+      "estimatedCallsPerHour": 0.8,
+      "estimatedHoursToLocalCap": 35,
       "nextLocalWindowAt": "2026-12-04T00:00:00.000Z",
       "resetBasis": "INTERNAL_UTC_DAY_NOT_PROVIDER_CONFIRMED",
       "accountWideBalanceVerified": false,
@@ -84,47 +82,75 @@
   "accountQuota": null,
   "attempts": [
     {
-      "id": "OPENROUTER_OMNI",
-      "status": "EMPTY_OUTPUT_TOKEN_LIMIT",
-      "provider": "OPENROUTER",
-      "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
-    },
-    {
-      "id": "GEMINI_FLASH",
-      "status": "HTTP_429",
-      "provider": "GEMINI",
-      "model": "gemini-3.8-flash"
-    },
-    {
-      "id": "NVIDIA_VL",
+      "id": "GEMINI_LITE",
       "status": "OK",
-      "provider": "NVIDIA",
-      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
-    },
-    {
-      "id": "NVIDIA_VL",
-      "status": "REVIEW_INVALID",
-      "failureSignature": "REVIEW_SCHEMA_INVALID"
+      "provider": "GEMINI",
+      "model": "gemini-3.5-flash-lite"
     }
   ],
   "frames": [
     {
-      "name": "field_actor_after_motion-0.jpg",
-      "sha256": "c92d48d220bf74fd655f684e75082e9cd2cc337f6a2d228a51e94c58a876c5c4"
+      "name": "b1_start-0.jpg",
+      "sha256": "34860ad1672be64a1f5c2d7825d3ab0e954500f969f3dec7365bc73725023045"
     },
     {
-      "name": "field_motion_smooth_icons-0.jpg",
-      "sha256": "3bd25fb0f79a094eeaf45a999f8bc6303c1daa43dea4f91ed1df0af0c863db6c"
+      "name": "b2_mid-0.jpg",
+      "sha256": "d7f94ee3968058245323d0e327c40dc35dad4565bd5167d78bc9045d3fe37245"
     },
     {
-      "name": "field_runtime_fps_sample-0.jpg",
-      "sha256": "cc0e1f67a403e7d2a9b5a9bc2be3035576cbf8144ffa11b4cf0b829a0eb5cfa9"
+      "name": "c00_start-0.jpg",
+      "sha256": "a0df98bbb0d3d5dbb1424c9c19daaa3c06c9bad48cd0d9751669e2355323563f"
     },
     {
-      "name": "harbor_motion_attack-0.jpg",
-      "sha256": "8e1acc9dbf47ca8a2175a9b66d17e8edf20f28348dfee77bcd2f052ed1e05a41"
+      "name": "intro_center_early-0.jpg",
+      "sha256": "2144a130d457053a9dcae1be1037fce4711b3f9c045b2eca885fa3fe9bc16ac0"
     }
   ],
+  "model": "gemini-3.5-flash-lite",
+  "rawResponseSha256": "9ae6d6b2812b0487cdf31fda45a10dcba07342f831eddc7eee1952eeff7a1079",
+  "issues": [
+    {
+      "category": "lighting",
+      "severity": "medium",
+      "screenshot": "b1_start-0.jpg",
+      "evidenceSha256": "dc053a0fb3ae042b55deb4d3199f35ce99fbffe92206f8b340a237be27f47c7f"
+    },
+    {
+      "category": "material",
+      "severity": "medium",
+      "screenshot": "b2_mid-0.jpg",
+      "evidenceSha256": "64f456da5f92dc6e93ca01d0c3233c092958fa3f05ebbd32ea5c00f0de56ba32"
+    }
+  ],
+  "edits": [
+    {
+      "path": "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau",
+      "category": "lighting",
+      "screenshot": "b1_start-0.jpg",
+      "beforeSha256": "d18bd8418a2248160efeaf784d9c55e865a6a9de47edca20702b2bc79b685a6d",
+      "afterSha256": "9955cad742939128435bb20b7d08107f206252ddc73e290c7e624f5830821820"
+    },
+    {
+      "path": "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+      "category": "material",
+      "screenshot": "b2_mid-0.jpg",
+      "beforeSha256": "fee742f19b6208da89d59e070f856143bf66d4babdff2191a62fc65be8978919",
+      "afterSha256": "1e4494f07669d018c7dd6978e9bf76640554872c95ad3bf2f4af5aef18e378e4"
+    }
+  ],
+  "sourceHashes": [
+    {
+      "path": "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau",
+      "beforeSha256": "efa9d61bf05661e36eb164d3fb0e8668bb3e456925f81ada7bc0184847da1a5a",
+      "afterSha256": "834c87527832c0cc7259a6fccd77dcc30bcd5688dfaef0c8b2c5157495d0b262"
+    },
+    {
+      "path": "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+      "beforeSha256": "7cdc9218aa68ef9a5ba0aa6569359f909f7511a1e6c8a9f9f459567656c24d50",
+      "afterSha256": "cc68d4c7e9755582d34ec069babb44de9e6fde078362586e5ff1f11599dcca95"
+    }
+  ],
+  "candidateOnly": true,
   "independentQaPassed": false,
   "afterStudioPassed": false,
   "releasePassed": false
