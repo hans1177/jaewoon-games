@@ -33,7 +33,7 @@
 | 해양 퀘스트 표시·대규모 해전 확장·미구현 해상 그래픽(모델·효과·아이콘) | `docs/NAVAL_QUEST_EXPANSION_BRIEF.md` |
 | 메뉴창 UI 고급화·하단 5버튼·퀘스트 UI 아이콘·프레임 제작 | `docs/MENU_UI_BRIEF.md` (아이콘 시트 칸 번호·파일 이름) |
 | 퀘스트 이야기·인과관계(문제→원인→할 일→결과)·장(章) 쓰기 | `docs/STORY_CAUSALITY.md` + `docs/STORY_QUEST_SYSTEM.md` |
-| 이벤트씬·세계 사건·역사 사건 원화, 카드 습득 연출 | `docs/EVENT_SCENES.md` (없는 원화 목록·파일 이름) |
+| 이벤트씬·세계 사건·역사 사건 원화, 카드 습득 연출 | `docs/EVENT_SCENES.md` (2026-12-04 전량 97장 재제작·신규 제작 지시, 정확한 파일 이름·품질·검수 기준) |
 | 카드·지식카드·지도자 원화 | `docs/CARD_ART_PROMPTS.md` + `docs/CARD_BATTLE_HANDOFF.md` + `docs/ASSET_MANAGEMENT.md` |
 | 원화·UI·아이콘 자산 제작·등록·교체 | `docs/ASSET_MANAGEMENT.md` + `docs/assets/legacy_256color.txt`(교체 대상) |
 | 스토리·연계 퀘스트 | `docs/STORY_QUEST_SYSTEM.md` |
