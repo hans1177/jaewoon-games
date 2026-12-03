@@ -926,7 +926,8 @@ export function verifyLocalCaptureRepair({beforeReport,afterReport,beforeChecks,
       [...before].some(([label,a])=>!after.has(label) || a.key!==after.get(label).key ||
         a.angle!==after.get(label).angle || a.width!==after.get(label).width || a.height!==after.get(label).height)) return null;
   const oldPairs=duplicateCapturePairs(before), newPairs=duplicateCapturePairs(after);
-  if ([...newPairs].some(pair=>!oldPairs.has(pair))) return null;
+  // 공통 카메라 수정이므로 네 장만 고쳐진 상태에서 다른 등록 대상의 중복이 남으면 승인하지 않는다.
+  if (newPairs.size!==0) return null;
   const selected=labels.map(label=>before.get(label));
   if (selected.some(row=>!row)) return null;
   const angles=[...new Set(selected.map(row=>row.angle))], keys=[...new Set(selected.map(row=>row.key))];
