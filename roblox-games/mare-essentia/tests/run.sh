@@ -19,7 +19,7 @@ if [[ -n "$scope_file" && -s "$scope_file" ]]; then
     case "$changed" in
       roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau|roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau|roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau|roblox-games/mare-essentia/src/ReplicatedStorage/Shared/NavalBattle.luau|roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau)
         scene_changed=1;;
-      qa/mare-essentia-datastore-name.test.mjs|qa/mare-flow-story-menu.test.mjs|qa/company-roblox-dedicated-experience.test.mjs|qa/company-development-roblox-studio-local-play.test.mjs|roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json) ;;
+      qa/mare-essentia-datastore-name.test.mjs|qa/mare-flow-story-menu.test.mjs|qa/company-roblox-dedicated-experience.test.mjs|roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json) ;;
       *) scope_safe=0; break;;
     esac
   done < "$scope_file"
