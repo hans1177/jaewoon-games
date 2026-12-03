@@ -444,6 +444,27 @@ test('자체 헤어 6개 실제 장식 재질 7곳 보완 및 원본 보존', {s
    assert.notEqual(spawnSync('python3',args,{encoding:'utf8'}).status,0);
   }
   assert.equal(count,7);
+  for(const [name,originalCount,expectedCount] of [
+    ['outfit_italy_vest_female',14640,8288],
+    ['outfit_italy_vest_male',16020,9668]
+  ]){
+   const src=game+'/assets/people/'+name+'.glb',out=dir+'/'+name+'.glb',original=fs.readFileSync(src);
+   const args=['tools/devloop/glb_tool.py','refine',src,'-o',out,'--game',game,'--resident-trim'];
+   const r=spawnSync('python3',args,{encoding:'utf8',timeout:60000});
+   assert.equal(r.status,0,r.stderr+r.stdout);
+   const proof=JSON.parse(r.stdout);
+   assert.equal(proof.parentTriangles,originalCount);
+   assert.equal(proof.triangles,expectedCount);
+   assert.equal(proof.geometryChanges.length,8);
+   assert.ok(proof.geometryChanges.every(x=>x.relativeError<=.02));
+   assert.equal(proof.originalTextureBytesPreserved,true);
+   assert.equal(proof.originalGeometryAndTextureBytesPreserved,false);
+   assert.equal(proof.registrationStatus,'HOLD_VISUAL_FIT_QA');
+   assert.equal(proof.r15FitQa,'UNVERIFIED');
+   assert.equal(proof.visualQualityApproved,false);
+   assert.deepEqual(fs.readFileSync(src),original);
+   assert.notEqual(spawnSync('python3',args,{encoding:'utf8'}).status,0);
+  }
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
 
