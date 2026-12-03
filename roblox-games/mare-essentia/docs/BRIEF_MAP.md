@@ -17,6 +17,8 @@
 
 ## 1. 그림 (2D 원화·UI)
 
+2026-12-04 메뉴 부족분 우선순위: 선장실·동료 64장(VISUAL_REMAKE_BRIEF.md 0~3절) → 백과 문양 16종 및 게임용 3개(ENCYCLOPEDIA_BRIEF.md 11~12절) → 카드배틀 미등록 43개(MOBILE_GRADE_BRIEF.md 5-1절) → 시설 담당자 8장(VISUAL_REMAKE_BRIEF.md 4절). 기존 공통 배너 추가 제작 금지. 신규 키 실제 연결·촬영까지 별도 검증.
+
 | 만드는 것 | 정본(먼저) | 더 볼 것 | 드롭박스 | 파일 이름 예 |
 |---|---|---|---|---|
 | 카드 원화(대륙·지식·사건) | **`CARD_ART_PROMPTS.md`** | `CARD_SIZE_UI_GUIDE.md`, `CARD_BATTLE_HANDOFF.md` | `CardArt` | `eu_01.png` |
