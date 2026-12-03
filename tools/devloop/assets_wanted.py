@@ -2332,7 +2332,7 @@ def render_animal_review_candidates(report, out):
                 record = {k: evidence[k] for k in ("state", "sourceMemberSha256", "triangles",
                           "trianglesBefore", "trianglesAfter", "sha256", "bytes", "failureReason",
                           "frames", "renderer", "originalPreserved",
-                          "structureFindings", "structureMeasurement") if k in evidence}
+                          "structureFindings", "structureMeasurement", "nativeImageCheck") if k in evidence}
                 record.update(runId=run_id, historicalOnly=True, registrationApproved=False,
                               visualQualityApproved=False, nativeRuntimeVerified=False)
                 row[history_key] = record
@@ -2594,8 +2594,11 @@ def render_animal_review_candidates(report, out):
                                         "registrationApproved": False, "visualQualityApproved": False}
                 if row.get("sceneKind"):
                     # 기존 자체엔진의 픽셀 검사 재사용. 원작·시대·문화권 의미 판정과 분리한다.
-                    from studio_report import health
-                    from PIL import Image
+                    try:
+                        from studio_report import health, signature, scene_visual_similarity
+                        from PIL import Image
+                    except ImportError as error:
+                        raise ValueError("SOURCE_PREVIEW_NATIVE_IMAGE_DEPENDENCY") from error
                     measurements = []
                     for frame in frames:
                         with Image.open(os.path.join(frame_dir, frame["name"])) as image:
@@ -2603,12 +2606,67 @@ def render_animal_review_candidates(report, out):
                                 raise ValueError("SOURCE_PREVIEW_INVALID_IMAGE")
                             metrics = {}
                             health(image, metrics)
+                            hist, layout = signature(image)
+                            # 기존 시각 특징을 작은 16진수로 저장한다. 원본 이미지 복제·별도 원장 없음.
+                            mean = sum(image.convert("RGB").resize((96, 54)).convert("L").resize((32, 18)).tobytes()) / 576
+                            metrics["colorSignature"] = bytes(round(v * 255) for v in hist).hex()
+                            metrics["layoutSignature"] = bytes(max(0, min(255, round(v + mean))) for v in layout).hex()
                         measurements.append({"name": frame["name"], "sha256": frame["sha256"], **metrics})
                     empty = all(m["contrast"] < 1 for m in measurements)
-                    row["sourcePreview"]["nativeImageCheck"] = {
+                    native = {
                         "state": "EMPTY_RENDER_RETRY" if empty else "MEASURED_NOT_SEMANTIC",
                         "frames": measurements, "semanticVerified": False,
                         "registrationApproved": False}
+                    # 같은 원본의 이전 촬영 및 동일 분류 합격 표본을 참고한다.
+                    # 이전 실제 승인·원본·응답·3장 해시가 모두 맞는 경우만 합격 비교에 사용한다.
+                    references = []
+                    for other in previous:
+                        if not isinstance(other, dict) or other.get("sceneKind") != row["sceneKind"]:
+                            continue
+                        source_hash = other.get("sourceSha256")
+                        if not isinstance(source_hash, str) or not re.fullmatch(r"[a-f0-9]{64}", source_hash):
+                            continue
+                        if source_hash in blocked_hashes:
+                            continue
+                        same = source_hash == row["sourceSha256"] and other.get("name") == row["name"]
+                        approval = other.get("sourceVisualContentReview", {})
+                        observed = other.get("sourceVisualObservation", {})
+                        for old_preview in (other.get("sourcePreview", {}), other.get("lastSourcePreview", {})):
+                            old_native = old_preview.get("nativeImageCheck", {})
+                            old_frames = old_native.get("frames", [])
+                            if (old_preview.get("sourceMemberSha256") != source_hash
+                                    or old_native.get("state") != "MEASURED_NOT_SEMANTIC"
+                                    or old_native.get("semanticVerified") is not False
+                                    or old_native.get("registrationApproved") is not False
+                                    or not isinstance(old_frames, list) or len(old_frames) != 3):
+                                continue
+                            hashes = [f.get("sha256") for f in old_frames if isinstance(f, dict)]
+                            if hashes != [f.get("sha256") for f in old_preview.get("frames", [])]:
+                                continue
+                            accepted = (approval.get("registrationApproved") is True
+                                        and approval.get("reviewScope") == "SOURCE_REGISTRATION_ONLY"
+                                        and approval.get("reviewer") == "vibe"
+                                        and approval.get("sourceSha256") == source_hash
+                                        and approval.get("targetAssetKey") == other["sceneKind"] + "/" + other["name"]
+                                        and approval.get("frameSha256") == observed.get("frameSha256") == hashes
+                                        and approval.get("responseSha256") == observed.get("responseSha256")
+                                        and observed.get("state") == "SOURCE_VISUAL_OBSERVED_ONLY"
+                                        and observed.get("sourceMemberSha256") == source_hash
+                                        and observed.get("contentSafe") is True
+                                        and observed.get("subjectMatch") is True
+                                        and observed.get("uncertain") is False)
+                            if not same and not accepted:
+                                continue
+                            score = scene_visual_similarity(measurements, old_frames)
+                            if score is not None:
+                                references.append({"sourceSha256": source_hash, "target": other["sceneKind"] + "/" + other["name"],
+                                                   "basis": "SAME_ORIGINAL" if same else "APPROVED_REFERENCE",
+                                                   "similarity": score})
+                                break
+                    native["referenceComparison"] = sorted(references, key=lambda v: (
+                        v["basis"] != "SAME_ORIGINAL", -v["similarity"], v["target"]))[:3]
+                    native["learningScope"] = "PIXEL_REFERENCE_ONLY"
+                    row["sourcePreview"]["nativeImageCheck"] = native
                     if empty:
                         row["sourcePreview"]["state"] = "RENDER_FAILED_RETRY"
                         row["sourcePreview"]["failureReason"] = "SOURCE_PREVIEW_EMPTY_PIXELS"
