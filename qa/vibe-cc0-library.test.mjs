@@ -138,18 +138,20 @@ test('받는 방법 분류: GitHub만 git, downloadUrl만 zip, 나머지는 수�
   assert.equal(methodFor(src({sourceUrl:'https://kenney.nl/assets/x',downloadUrl:'http://insecure.example/x.zip'})),'manual');
 });
 
-test('자동 확보(git): 받은 팩은 출처가 기록되고 .git이 지워지며 승인되지 않는다. 라이선스 불일치는 거절·삭제', async () => {
+test('자동 확보(git): 실제 CC0 및 원본 커밋 확인 후 연습용 원본 자동 승인, .git 제거. 라이선스 불일치는 거절·삭제', async () => {
   const remote=tmp();
   mk(remote,{'LICENSE':'CC0 1.0','m.obj':OBJ});
   const g=a=>spawnSync('git',['-c','user.name=t','-c','user.email=t@t',...a],{cwd:remote});
   g(['init','-q']);g(['add','-A']);g(['commit','-q','-m','x']);
   const lib=tmp();
   const r=await acquire(src({id:'fx',localGitPath:remote}),lib,{allowLocal:true});
-  assert.equal(r.status,'ACQUIRED_NEEDS_OWNER_APPROVAL');
+  assert.equal(r.status,'ACQUIRED_AUTO_APPROVED_SOURCE_ONLY');
   assert.ok(!fs.existsSync(path.join(lib,'fx','.git')));
   const prov=JSON.parse(fs.readFileSync(path.join(lib,'fx','provenance.json'),'utf8'));
-  assert.equal(prov.license,'CC0');assert.equal(prov.approved,false);assert.equal(prov.sourceId,'fx');
-  assert.deepEqual(readApprovals(lib).packs,{});
+  assert.equal(prov.license,'CC0');assert.equal(prov.approved,true);assert.equal(prov.sourceId,'fx');
+  assert.match(prov.sourceGitCommit,/^[a-f0-9]{40}$/);assert.equal(prov.runtimeVerified,false);
+  assert.equal(readApprovals(lib).packs.fx.approvedBy,'VIBE_VERIFIED_CC0_SOURCE');
+  assert.equal(approvedLibraryParents(lib).length,1);
   // 라이선스 불일치
   const bad=tmp();mk(bad,{'LICENSE':'CC0 but CC-BY Attribution required','m.obj':OBJ});
   const g2=a=>spawnSync('git',['-c','user.name=t','-c','user.email=t@t',...a],{cwd:bad});
@@ -173,7 +175,7 @@ test('자동 확보(zip): 해시가 맞으면 받고, 틀리면 거절·삭제, 
   try{
     const lib=tmp();
     const ok=await acquire(src({id:'z1',sourceUrl:'https://kenney.nl/x',downloadUrl:url,downloadSha256:sha}),lib,{allowLocal:true});
-    assert.equal(ok.status,'ACQUIRED_NEEDS_OWNER_APPROVAL');assert.ok(fs.existsSync(path.join(lib,'z1','m.obj')));
+    assert.equal(ok.status,'ACQUIRED_AUTO_APPROVED_SOURCE_ONLY');assert.ok(fs.existsSync(path.join(lib,'z1','m.obj')));
     const lib2=tmp();
     assert.equal((await acquire(src({id:'z2',sourceUrl:'https://kenney.nl/x',downloadUrl:url,downloadSha256:'0'.repeat(64)}),lib2,{allowLocal:true})).status,'HASH_MISMATCH');
     assert.ok(!fs.existsSync(path.join(lib2,'z2')));
@@ -196,15 +198,19 @@ test('직접 GLB: 명시 선택, 파일 크기·해시·구조 검증, 승인 �
     assert.equal(methodFor(selected,{allowLocal:true}),'glb');
     const lib=tmp(),registry={assets:[],externalSources:[selected]};
     assert.equal(plan({registry,repoRoot:lib,libDir:lib,sourceId:'hippo',minPerFamily:{},allowLocal:true}).picks.length,1);
-    assert.equal((await acquire(selected,lib,{allowLocal:true})).status,'ACQUIRED_NEEDS_OWNER_APPROVAL');
+    assert.equal((await acquire(selected,lib,{allowLocal:true})).status,'ACQUIRED_AUTO_APPROVED_SOURCE_ONLY');
     const prov=JSON.parse(fs.readFileSync(path.join(lib,'hippo','provenance.json'),'utf8'));
-    assert.equal(prov.sourceSha256,sha);assert.equal(prov.approved,false);assert.equal(prov.runtimeVerified,false);
+    assert.equal(prov.sourceSha256,sha);assert.equal(prov.approved,true);assert.equal(prov.runtimeVerified,false);assert.equal(prov.approvalScope,'SOURCE_MATERIAL_ONLY');
     assert.equal(plan({registry,repoRoot:lib,libDir:lib,sourceId:'hippo',minPerFamily:{},allowLocal:true}).picks.length,0);
     assert.equal((await acquire({...selected,id:'bad',downloadUrl:url+'/bad.glb',downloadSha256:null},lib,{allowLocal:true})).status,'INVALID_GLB');
     assert.equal((await acquire({...selected,id:'hash',downloadSha256:'0'.repeat(64)},lib,{allowLocal:true})).status,'HASH_MISMATCH');
     assert.equal((await acquire({...selected,id:'large'},lib,{allowLocal:true,maxBytes:10})).status,'DOWNLOAD_TOO_LARGE');
     assert.equal((await acquire({...selected,id:'paid',license:'CC-BY'},lib,{allowLocal:true})).status,'SOURCE_POLICY_REJECTED');
-    assert.deepEqual(readApprovals(lib).packs,{});
+    assert.equal(readApprovals(lib).packs.hippo.approvedBy,'VIBE_VERIFIED_CC0_SOURCE');
+    assert.equal(approvedLibraryParents(lib).length,1);
+    const unpinned=tmp();
+    assert.equal((await acquire({...selected,id:'unverified',downloadSha256:null},unpinned,{allowLocal:true})).status,'ACQUIRED_SOURCE_EVIDENCE_REQUIRED');
+    assert.deepEqual(readApprovals(unpinned).packs,{});
     assert.equal(scanLibrary(lib).packs.length,1);
   }finally{server.close()}
 });
