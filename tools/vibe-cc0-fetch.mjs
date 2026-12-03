@@ -53,14 +53,22 @@ export function methodFor(src,{allowLocal=false}={}){
 export async function acquire(src,libDir,{allowLocal=false,maxBytes=500*1024*1024}={}){
   if(!/^[a-z0-9][a-z0-9_-]*$/i.test(String(src.id||''))||!candidateSources({externalSources:[src]},String(src.category||'')).length)return {id:src.id,status:'SOURCE_POLICY_REJECTED'};
   const method=methodFor(src,{allowLocal}),dest=path.join(libDir,src.id);
-  let sourceFileEvidence={};
+  let sourceFileEvidence={},attempts=0;
   if(fs.existsSync(dest))return {id:src.id,status:'SKIPPED_EXISTS'};
   if(method==='manual')return {id:src.id,status:'MANUAL_DOWNLOAD_REQUIRED',hint:`${src.sourceUrl} 에서 zip을 받아 ${path.join(libDir,'_inbox')} 에 넣고: node tools/vibe-cc0-library.mjs ingest --source ${src.id}`};
   fs.mkdirSync(libDir,{recursive:true});
   if(method==='git'){
     const url=allowLocal&&src.localGitPath?src.localGitPath:src.sourceUrl;
-    const r=spawnSync('git',['clone','--depth','1',url,dest],{encoding:'utf8',timeout:600000});
-    if(r.status!==0){fs.rmSync(dest,{recursive:true,force:true});return {id:src.id,status:'DOWNLOAD_FAILED',error:String(r.stderr).slice(0,200)}}
+    let r;
+    for(attempts=1;attempts<=3;attempts++){
+      r=spawnSync('git',['clone','--depth','1',url,dest],{encoding:'utf8',timeout:180000,env:{...process.env,GIT_TERMINAL_PROMPT:'0'}});
+      if(r.status===0)break;
+      fs.rmSync(dest,{recursive:true,force:true});
+      const detail=String(r.error?.code||'')+' '+String(r.stderr||'');
+      const transient=/ETIMEDOUT|timed out|could not resolve host|failed to connect|connection (?:reset|closed)|early EOF|HTTP (?:429|5\d\d)|RPC failed/i.test(detail)&&!/certificate|SSL certificate|authentication|permission denied/i.test(detail);
+      if(!transient||attempts===3)return {id:src.id,status:'DOWNLOAD_FAILED',attempts,error:detail.slice(0,200)};
+      await new Promise(resolve=>setTimeout(resolve,500*2**(attempts-1)));
+    }
     const rev=spawnSync('git',['-C',dest,'rev-parse','HEAD'],{encoding:'utf8',timeout:15000});
     const commit=String(rev.stdout||'').trim();
     if(rev.status!==0||!/^([a-f0-9]{40}|[a-f0-9]{64})$/.test(commit)){
@@ -68,78 +76,78 @@ export async function acquire(src,libDir,{allowLocal=false,maxBytes=500*1024*102
     }
     sourceFileEvidence={sourceGitCommit:commit,visualQualityApproved:false,runtimeVerified:false};
     fs.rmSync(path.join(dest,'.git'),{recursive:true,force:true});
-  }else if(method==='glb'){
-    // [직접 원본] HTTPS 출처의 파일만 받는다. 다운로드는 제한된 크기와 시간으로 읽고,
-    // 자체 포함 GLB 구조·해시를 확인한 후에만 미승인 팩으로 보관한다.
-    const limit=Math.min(maxBytes,20*1024*1024);
-    try{
-      const res=await fetch(src.downloadUrl,{redirect:'error',signal:AbortSignal.timeout(60000)});
-      if(!res.ok)return {id:src.id,status:'DOWNLOAD_FAILED',error:'HTTP '+res.status};
-      if(Number(res.headers.get('content-length'))>limit){await res.body?.cancel();return {id:src.id,status:'DOWNLOAD_TOO_LARGE'}}
-      const chunks=[];let size=0;
-      for await(const chunk of res.body){
-        size+=chunk.length;
-        if(size>limit)return {id:src.id,status:'DOWNLOAD_TOO_LARGE'};
-        chunks.push(Buffer.from(chunk));
-      }
-      const buf=Buffer.concat(chunks,size);
-      const digest=crypto.createHash('sha256').update(buf).digest('hex');
-      if(src.downloadSha256&&digest!==String(src.downloadSha256).toLowerCase())return {id:src.id,status:'HASH_MISMATCH'};
-      if(size<20||buf.toString('ascii',0,4)!=='glTF'||buf.readUInt32LE(4)!==2||buf.readUInt32LE(8)!==size)return {id:src.id,status:'INVALID_GLB'};
-      let offset=12,doc=null,binLength=0,binSeen=false;
-      while(offset<size){
-        if(offset+8>size)return {id:src.id,status:'INVALID_GLB'};
-        const length=buf.readUInt32LE(offset),type=buf.readUInt32LE(offset+4);
-        const start=offset+8;
-        if(length%4||start+length>size)return {id:src.id,status:'INVALID_GLB'};
-        if(offset===12&&type===0x4e4f534a)doc=JSON.parse(buf.toString('utf8',start,start+length));
-        else if(type===0x004e4942&&!binSeen){binLength=length;binSeen=true}
-        else return {id:src.id,status:'INVALID_GLB'};
-        offset=start+length;
-      }
-      if(!doc||doc.asset?.version!=='2.0'||!Array.isArray(doc.meshes)||!doc.meshes.length||
-          !Array.isArray(doc.buffers)||doc.buffers.length!==1||doc.buffers[0].uri!==undefined||
-          !Number.isSafeInteger(doc.buffers[0].byteLength)||doc.buffers[0].byteLength<=0||
-          doc.buffers[0].byteLength>binLength||binLength-doc.buffers[0].byteLength>3||
-          (doc.images||[]).some(x=>x.uri!==undefined||!Number.isSafeInteger(x.bufferView)))
-        return {id:src.id,status:'INVALID_OR_EXTERNAL_GLB'};
-      fs.mkdirSync(dest);
-      fs.writeFileSync(path.join(dest,'original.glb'),buf,{flag:'wx'});
-      sourceFileEvidence={downloadUrl:src.downloadUrl,sourceSha256:digest,sourceBytes:size,sourceFile:'original.glb',visualQualityApproved:false,runtimeVerified:false};
-    }catch(e){
-      fs.rmSync(dest,{recursive:true,force:true});
-      return {id:src.id,status:'DOWNLOAD_FAILED',error:String(e.message).slice(0,160)};
-    }
   }else{
-    // 크기 상한을 두고 받고, 오너가 해시(downloadSha256)를 적어 뒀으면 반드시 일치해야 한다. 안전한 해제(zip-slip 방지).
+    // ZIP과 GLB의 실제 바이트 확보는 같은 제한·실패 판정으로 처리한다.
+    // 승인된 보관 원본이 있으면 우선 재사용하며, 손상된 원본은 다른 다운로드로 우회하지 않는다.
+    const limit=method==='glb'?Math.min(maxBytes,20*1024*1024):maxBytes;
     const tmpZip=path.join(libDir,`.dl-${src.id}.zip`);
     try{
       let buf,size;
-      // 마레의 명시 수요에 연결된 회사 보관 ZIP은 해시 확인 후 재사용한다.
-      // 보관 파일이 없을 때만 공식 무료 주소를 사용하고 손상된 보관 파일은 우회하지 않는다.
-      if(src.mareSharedArchive&&fs.existsSync(src.mareSharedArchive.path)){
-        const archive=src.mareSharedArchive;
-        const stat=fs.lstatSync(archive.path);
+      if(method==='zip'&&src.mareSharedArchive&&fs.existsSync(src.mareSharedArchive.path)){
+        const archive=src.mareSharedArchive,stat=fs.lstatSync(archive.path);
         if(!stat.isFile()||stat.isSymbolicLink()||stat.size!==archive.bytes)return {id:src.id,status:'ARCHIVE_EVIDENCE_MISMATCH'};
-        if(stat.size>maxBytes)return {id:src.id,status:'DOWNLOAD_TOO_LARGE'};
+        if(stat.size>limit)return {id:src.id,status:'DOWNLOAD_TOO_LARGE'};
         buf=fs.readFileSync(archive.path);size=buf.length;
       }else{
-        const res=await fetch(src.downloadUrl,{redirect:src.mareOfficialPack?'error':'follow',signal:AbortSignal.timeout(120000)});
-        if(!res.ok)return {id:src.id,status:'DOWNLOAD_FAILED',error:'HTTP '+res.status};
-        if(Number(res.headers.get('content-length'))>maxBytes){await res.body?.cancel();return {id:src.id,status:'DOWNLOAD_TOO_LARGE'}}
-        const chunks=[];size=0;
-        for await(const chunk of res.body){size+=chunk.length;if(size>maxBytes)return {id:src.id,status:'DOWNLOAD_TOO_LARGE'};chunks.push(Buffer.from(chunk))}
-        buf=Buffer.concat(chunks,size);
+        for(attempts=1;attempts<=3;attempts++){
+          let error,transient=false;
+          try{
+            const res=await fetch(src.downloadUrl,{redirect:method==='glb'||src.mareOfficialPack?'error':'follow',signal:AbortSignal.timeout(method==='glb'?60000:120000)});
+            if(!res.ok){
+              await res.body?.cancel();
+              error='HTTP '+res.status;
+              transient=[408,425,429,500,502,503,504].includes(res.status);
+            }else{
+              if(Number(res.headers.get('content-length'))>limit){await res.body?.cancel();return {id:src.id,status:'DOWNLOAD_TOO_LARGE',attempts}}
+              const chunks=[];size=0;
+              for await(const chunk of res.body){size+=chunk.length;if(size>limit)return {id:src.id,status:'DOWNLOAD_TOO_LARGE',attempts};chunks.push(Buffer.from(chunk))}
+              buf=Buffer.concat(chunks,size);
+              if(size>0)break;
+              error='EMPTY_RESPONSE';transient=true;
+            }
+          }catch(e){
+            const cause=e.cause?.code||e.code||e.name||'UNKNOWN';
+            error=(String(cause)+': '+String(e.message)).slice(0,200);
+            transient=!/CERT|TLS|SSL|REDIRECT/i.test(String(cause)+' '+String(e.cause?.message||''))&&
+              (e instanceof TypeError||e.name==='TimeoutError'||e.name==='AbortError');
+          }
+          if(!transient||attempts===3)return {id:src.id,status:'DOWNLOAD_FAILED',attempts,error};
+          await new Promise(resolve=>setTimeout(resolve,500*2**(attempts-1)));
+        }
       }
       const digest=crypto.createHash('sha256').update(buf).digest('hex');
       if(src.downloadSha256&&digest!==String(src.downloadSha256).toLowerCase())return {id:src.id,status:'HASH_MISMATCH'};
       sourceFileEvidence={downloadUrl:src.downloadUrl,sourceSha256:digest,sourceBytes:size,visualQualityApproved:false,runtimeVerified:false,...(src.mareSharedArchive?{sharedArchive:src.mareSharedArchive.sourcePath}:{})};
-      fs.writeFileSync(tmpZip,buf);
-      fs.mkdirSync(dest,{recursive:true});
-      const r=extractZipSafe(tmpZip,dest);
-      if(r.status!==0){fs.rmSync(dest,{recursive:true,force:true});return {id:src.id,status:'EXTRACT_FAILED',error:String(r.stderr).slice(0,160)}}
-    }catch(e){fs.rmSync(dest,{recursive:true,force:true});return {id:src.id,status:'DOWNLOAD_FAILED',error:String(e.message).slice(0,160)}}
-    finally{fs.rmSync(tmpZip,{force:true})}
+      if(method==='glb'){
+        if(size<20||buf.toString('ascii',0,4)!=='glTF'||buf.readUInt32LE(4)!==2||buf.readUInt32LE(8)!==size)return {id:src.id,status:'INVALID_GLB'};
+        let offset=12,doc=null,binLength=0,binSeen=false;
+        while(offset<size){
+          if(offset+8>size)return {id:src.id,status:'INVALID_GLB'};
+          const length=buf.readUInt32LE(offset),type=buf.readUInt32LE(offset+4);
+          const start=offset+8;
+          if(length%4||start+length>size)return {id:src.id,status:'INVALID_GLB'};
+          if(offset===12&&type===0x4e4f534a)doc=JSON.parse(buf.toString('utf8',start,start+length));
+          else if(type===0x004e4942&&!binSeen){binLength=length;binSeen=true}
+          else return {id:src.id,status:'INVALID_GLB'};
+          offset=start+length;
+        }
+        if(!doc||doc.asset?.version!=='2.0'||!Array.isArray(doc.meshes)||!doc.meshes.length||
+            !Array.isArray(doc.buffers)||doc.buffers.length!==1||doc.buffers[0].uri!==undefined||
+            !Number.isSafeInteger(doc.buffers[0].byteLength)||doc.buffers[0].byteLength<=0||
+            doc.buffers[0].byteLength>binLength||binLength-doc.buffers[0].byteLength>3||
+            (doc.images||[]).some(x=>x.uri!==undefined||!Number.isSafeInteger(x.bufferView)))
+          return {id:src.id,status:'INVALID_OR_EXTERNAL_GLB'};
+        fs.mkdirSync(dest);
+        fs.writeFileSync(path.join(dest,'original.glb'),buf,{flag:'wx'});
+        sourceFileEvidence.sourceFile='original.glb';
+      }else{
+        fs.writeFileSync(tmpZip,buf,{flag:'wx'});
+        fs.mkdirSync(dest,{recursive:true});
+        const r=extractZipSafe(tmpZip,dest);
+        if(r.status!==0){fs.rmSync(dest,{recursive:true,force:true});return {id:src.id,status:'EXTRACT_FAILED',error:String(r.stderr).slice(0,160)}}
+      }
+    }catch(e){fs.rmSync(dest,{recursive:true,force:true});return {id:src.id,status:'DOWNLOAD_FAILED',attempts,error:String(e.message).slice(0,160)}}
+    finally{if(method==='zip')fs.rmSync(tmpZip,{force:true})}
   }
   // 원본 파일의 실제 조건을 검증한다. 등록된 공급처 표기만으로 다른 권리나 로컬 변조를 덮지 않는다.
   const licenseTexts=[],pending=[dest];
@@ -173,7 +181,7 @@ export async function acquire(src,libDir,{allowLocal=false,maxBytes=500*1024*102
   // 기존 승인 장부에 파일별 해시를 고정한다. 이는 원본 재료 사용 승인만이며 게임 등록 승인이 아니다.
   approvePack(libDir,src.id,'VIBE_VERIFIED_CC0_SOURCE');
   fs.writeFileSync(proofPath,JSON.stringify({...proof,approved:true,approvalScope:'SOURCE_MATERIAL_ONLY'},null,1));
-  return {id:src.id,status:'ACQUIRED_AUTO_APPROVED_SOURCE_ONLY',pack:src.id};
+  return {id:src.id,status:'ACQUIRED_AUTO_APPROVED_SOURCE_ONLY',pack:src.id,attempts};
 }
 
 export function plan({registry,repoRoot,libDir,family=null,sourceId=null,max=2,design=null,wanted=null,minPerFamily=JSON.parse(fs.readFileSync(path.join(here,'vibe-cc0-shortage.json'),'utf8')).minPerFamily,allowLocal=false}){
@@ -187,7 +195,8 @@ export function plan({registry,repoRoot,libDir,family=null,sourceId=null,max=2,d
     if(family&&String(selected.category).toUpperCase()!==family.toUpperCase())throw new Error('SOURCE_FAMILY_MISMATCH');
     if(!have.has(sourceId)&&!candidateSources(registry,String(selected.category),have).some(x=>x.id===sourceId))throw new Error('SOURCE_POLICY_REJECTED:'+sourceId);
     if(!have.has(sourceId))picks.push({family:selected.category,missing:null,src:selected,method:methodFor(selected,{allowLocal})});
-    return {counts,short,picks};
+    // 명시 출처 실행은 해당 원본만 판정한다. 다른 분야 부족량은 자동 전체 계획의 책임이다.
+    return {counts,short:[],picks};
   }
   // 자동 실행: 실제 지시서의 명시 출처와 최신 부족 장부가 일치할 때만 확보한다.
   if(design!==null||wanted!==null){
@@ -257,9 +266,26 @@ if(import.meta.url===pathToFileURL(process.argv[1]||'').href){
     for(const p of picks)console.log(`  후보 ${p.family}: ${p.src.id} (${p.method}) ${p.src.sourceUrl}${p.demandId?' demand='+p.demandId:''}`);
     for(const s of short)if(!picks.some(p=>p.family===s.family&&p.method!=='manual'))console.log(`VIBE_CC0_SOURCE_GAP family=${s.family} missing=${s.missing} automaticSource=NONE`);
     if(!a.includes('--execute')){console.log('VIBE_CC0_FETCH_PLAN_ONLY (--execute 를 주면 받는다)');process.exit(0)}
-    for(const p of picks)console.log(JSON.stringify(await acquire(p.src,libDir)));
+    const results=[];
+    for(const p of picks){
+      const result=await acquire(p.src,libDir);
+      results.push(result);
+      console.log(JSON.stringify(result));
+    }
+    fs.mkdirSync(libDir,{recursive:true});
     scanLibrary(libDir);
-    console.log('VIBE_CC0_FETCH_DONE (검증 원본 자동 승인, 증빙 부족 보류, 게임 승격 별도)');
+    const acquired=results.filter(r=>r.status==='ACQUIRED_AUTO_APPROVED_SOURCE_ONLY').length;
+    const failed=results.length-acquired;
+    const gaps=demand.length+short.filter(row=>!picks.some(p=>p.family===row.family&&p.method!=='manual')).length;
+    console.log('VIBE_CC0_FETCH_SUMMARY '+JSON.stringify({selected:picks.length,acquired,failed,gaps,results:results.map(({id,status,attempts})=>({id,status,attempts}))}));
+    if(failed||gaps){
+      console.error('VIBE_CC0_FETCH_BLOCKED 원본 확보 실패 또는 부족 출처 남음 — 기존 원본 보존, 다음 정기 회차에서 재검사');
+      process.exitCode=1;
+    }else if(!picks.length){
+      console.log('VIBE_CC0_FETCH_NO_WORK (새 다운로드 대상 없음)');
+    }else{
+      console.log('VIBE_CC0_FETCH_DONE (검증 원본 자동 승인, 게임 승격 별도)');
+    }
   }catch(e){console.error(String(e.message||e));process.exit(1)}
   })();
 }
