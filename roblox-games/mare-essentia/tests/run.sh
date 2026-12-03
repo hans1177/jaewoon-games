@@ -57,6 +57,55 @@ fi
 echo "MARE_DEVELOPMENT_QA_SCOPE=$qa_scope"
 echo "MARE_DEVELOPMENT_QA_REQUIRED=SYNTAX,TYPE,CHANGED_FEATURE,DUPLICATE"
 
+# [촬영 명령 선검사] 실제 Studio 슬롯을 사용하기 전에 변경된 촬영 명령의 Luau 구문을 검사한다.
+# 전체 검증(변경 범위 불명)에서는 정본 자동검수 스크립트를 확인한다. 동일 코드만 한 번 컴파일한다.
+COMPILE="${LUAU_DIR:+$LUAU_DIR/}luau-compile"
+if ! command -v "$COMPILE" >/dev/null 2>&1 && [ ! -x "$COMPILE" ]; then
+  echo "MARE_SYNTAX_COMPILER_MISSING" >&2; exit 1
+fi
+python3 - "$ROOT" "$COMPILE" "$scope_file" <<'PY'
+import concurrent.futures, json, os, pathlib, subprocess, sys, tempfile
+root = pathlib.Path(sys.argv[1])
+compiler = sys.argv[2]
+scope = pathlib.Path(sys.argv[3]) if sys.argv[3] else None
+prefix = 'roblox-games/mare-essentia/tools/devloop/studio-scripts/'
+if scope and scope.is_file() and scope.stat().st_size:
+    scripts = [root / 'tools/devloop/studio-scripts' / pathlib.Path(p).name
+               for p in scope.read_text(encoding='utf-8').splitlines()
+               if p.startswith(prefix) and p.endswith('.json') and not pathlib.Path(p).name.startswith('_')]
+    scripts = [p for p in scripts if p.is_file()]
+else:
+    scripts = [root / 'tools/devloop/studio-scripts/mare-qa-click.json']
+commands = {}
+for script in sorted(set(scripts)):
+    steps = json.loads(script.read_text(encoding='utf-8'))
+    if not isinstance(steps, list):
+        raise SystemExit(f'MARE_STUDIO_SCRIPT_INVALID={script.name}')
+    for i, step in enumerate(steps):
+        if step.get('type') == 'luau':
+            code = step.get('code')
+            if not isinstance(code, str) or not code.strip():
+                raise SystemExit(f'MARE_STUDIO_COMMAND_INVALID={script.name}:{i}')
+            commands.setdefault(code, []).append(f'{script.name}:{i}')
+if commands:
+    with tempfile.TemporaryDirectory() as temp:
+        def check(item):
+            i, (code, locations) = item
+            file = pathlib.Path(temp) / f'{i}.luau'
+            file.write_text(code, encoding='utf-8')
+            result = subprocess.run([compiler, '--null', str(file)], capture_output=True, text=True)
+            return locations, result.returncode, result.stderr or result.stdout
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(4, os.cpu_count() or 1)) as pool:
+            failures = [(loc, msg) for loc, status, msg in pool.map(check, enumerate(commands.items())) if status]
+        for locations, message in failures:
+            print(f'MARE_STUDIO_COMMAND_SYNTAX_FAIL={",".join(locations)}: {message.strip()}', file=sys.stderr)
+        if failures:
+            raise SystemExit(1)
+    print(f'MARE_STUDIO_COMMAND_SYNTAX_PASS=unique:{len(commands)} total:{sum(map(len, commands.values()))}')
+else:
+    print('MARE_STUDIO_COMMAND_SYNTAX=NO_CHANGED_SCRIPT')
+PY
+
 echo "== 린트(반복 실수 패턴) =="
 LINT="$ROOT/../../tools/devloop/lint_luau.py"
 bash "$ROOT/tests/lint_selftest.sh" "$LINT"
@@ -162,7 +211,6 @@ fi
 
 # [전투 화면 회귀] Roblox 전용 3D 장면은 엔진 실행 대신 원본 Luau 문법을 컴파일 검증한다.
 # 원래 클라이언트 검사·병합 충돌 검사 유지, 새 우회 실행기 없이 기존 테스트에서 직접 확인.
-COMPILE="${LUAU_DIR:+$LUAU_DIR/}luau-compile"
 if grep -n '^<<<<<<<\|^>>>>>>>' "$ROOT"/src/StarterPlayer/*.luau "$ROOT"/src/ReplicatedStorage/Shared/*.luau "$ROOT"/src/ServerScriptService/*.luau "$ROOT"/src/ServerScriptService/Services/*.luau; then
   echo "병합 충돌 표식이 남아 있어요"; exit 1
 fi
@@ -329,7 +377,8 @@ echo "== 타입 검사 =="
 "$ANALYZE" "$TMP"/Shared/*.luau "$TMP"/Services/*.luau "$TMP/logic.test.luau" "$TMP/knowledge_battle.test.luau" "$TMP/action_combat.test.luau" "$TMP/economy.test.luau" "$TMP/jobskills.test.luau" "$TMP/weapons.test.luau" "$TMP/resident_life.test.luau" "$TMP/resident_sim.test.luau" "$TMP/save_compat.test.luau" "$TMP/save_fixtures.luau" "$TMP/story_links.test.luau" "$TMP/economy_sim.luau" "$TMP/tts_budget.test.luau" "$TMP/naval_sim.luau"
 echo "OK"
 
-# 독립 검사 18개를 CPU 수에 맞춘 최대 7개 슬롯에서 실행한다. 동일 소스에서 성공한 검사는 반복하지 않는다.
+# 독립 검사 22개를 CPU 수에 맞춘 최대 7개 슬롯에서 실행한다. 동일 소스에서 성공한 검사는 반복하지 않는다.
+# 기존 15개 국가·2개 연도의 화면 검사를 8개 묶음으로 나눠 마지막 슬롯의 긴 대기를 줄인다.
 # 시간 초과만 재검사 성공으로 복구할 수 있다. 실제 단언 실패는 재검사 결과와 무관하게 차단한다.
 echo "== 독립 로직 테스트 동적 병렬 검사 =="
 logic_started=$SECONDS
@@ -358,7 +407,7 @@ run_logic_case() {
   case "$name" in
     core) args=(logic.test.luau -a core);;
     nations) args=(logic.test.luau -a nations);;
-    view-[1-4]) args=(logic.test.luau -a views "${name#view-}" 4);;
+    view-[1-8]) args=(logic.test.luau -a views "${name#view-}" 8);;
     action_combat|weapons|save_compat|tts_budget|knowledge_battle|jobskills|resident_life|resident_sim|story_links|economy)
       args=("$name.test.luau");;
     economy_sim|naval_sim) args=("$name.luau");;
@@ -395,7 +444,7 @@ run_logic_case() {
 
 # [논리 검사 병렬화] 긴 시뮬레이션부터 시작하고 빈 슬롯에 다음 독립 사례를 넣는다.
 # CPU 수에 맞춰 동시 실행을 제한하되 기존 최대 7개와 전수 검사 범위를 유지한다.
-cases=(nations view-1 view-2 view-3 view-4 economy core action_combat weapons save_compat tts_budget knowledge_battle jobskills resident_life resident_sim story_links economy_sim naval_sim)
+cases=(nations view-1 view-2 view-3 view-4 view-5 view-6 view-7 view-8 economy core action_combat weapons save_compat tts_budget knowledge_battle jobskills resident_life resident_sim story_links economy_sim naval_sim)
 if [[ "$qa_scope" == scene ]]; then
   cases=(economy core action_combat weapons save_compat tts_budget knowledge_battle jobskills resident_life resident_sim story_links economy_sim naval_sim)
   echo "MARE_QA_DEFERRED=NATIONS_AND_VIEW_SHARDS:FULL_MAIN_OR_RELEASE"
