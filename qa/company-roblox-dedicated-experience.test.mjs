@@ -1277,7 +1277,29 @@ print('MARE_SCENE_PREVIEW_SELECTION=PASS')
   assert.match(uploader,/row\.sourceSha256!==preview\.sourceMemberSha256/);
   assert.match(uploader,/subjectMatch:value\.subjectMatch/);
   assert.match(uploader,/reviewScope:'SOURCE_OBSERVATION_ONLY'/);
-  assert.ok(source.includes('from studio_report import health'));
+  assert.ok(source.includes('from studio_report import health, signature, scene_visual_similarity'));
+  assert.ok(source.includes('SOURCE_PREVIEW_NATIVE_IMAGE_DEPENDENCY'));
+  assert.ok(source.includes('PIXEL_REFERENCE_ONLY'));
+  assert.ok(source.includes('"referenceComparison"'));
+  const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
+  assert.match(workflow,/from PIL import Image, ImageStat/);
+  const compareFixture=String.raw`
+import ast,re
+from pathlib import Path
+tree=ast.parse(Path('tools/devloop/studio_report.py').read_text())
+nodes=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in ('similarity','scene_visual_similarity')]
+exec(compile(ast.Module(body=nodes,type_ignores=[]),'scene-visual-reference','exec'))
+def frame(name,layout='00ff'*288):
+    return dict(name=name,sha256='a'*64,contrast=10,colorSignature=('ff'+'00'*31)*3,layoutSignature=layout)
+frames=[frame(name) for name in ('front.png','rear.png','side.png')]
+assert scene_visual_similarity(frames,frames)==1
+opposite=[frame(f['name'],'ff00'*288) for f in frames]
+assert scene_visual_similarity(frames,opposite)==0.4
+assert scene_visual_similarity(frames,frames[:2]) is None
+assert scene_visual_similarity(frames,[dict(f,contrast=0) for f in frames]) is None
+assert scene_visual_similarity(frames,[dict(f,colorSignature='00') for f in frames]) is None
+`;
+  execFileSync('python3',['-c',compareFixture],{timeout:15000});
   assert.ok(source.includes('"semanticVerified": False'));
   assert.ok(source.includes('SOURCE_PREVIEW_EMPTY_PIXELS'));
   assert.ok(uploader.includes('SOURCE_NATIVE_IMAGE_EVIDENCE_INVALID'));
