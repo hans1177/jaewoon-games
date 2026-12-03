@@ -101,6 +101,12 @@ def maintenance_ready(repo):
     # 후보 브랜치 갱신에만 앱 인증 사용. 병합·조회·배포 인증은 기존 그대로.
     refresh_token = os.environ.get("MARE_MAINTENANCE_REFRESH_TOKEN", "").strip()
     # 검사 완료 이벤트는 정확한 PR/커밋만 조회. 정기 실행은 누락 작업을 기존 검색으로 복구한다.
+    validated_main = os.environ.get("MAINTENANCE_VALIDATED_MAIN", "").strip()
+    if validated_main:
+        rc, main = gh(f"repos/{repo}/git/ref/heads/main")
+        if rc or not re.fullmatch(r"[a-f0-9]{40}", validated_main) or (main.get("object") or {}).get("sha") != validated_main:
+            print("MAINTENANCE_AUTO_MERGE=CONTEXT_STALE")
+            return 0
     event_head = os.environ.get("MAINTENANCE_EVENT_HEAD", "").strip()
     if event_head:
         try:
@@ -132,6 +138,29 @@ def maintenance_ready(repo):
     mare_fetch_qa = "qa/vibe-cc0-library.test.mjs"
     mare_allowed = {mare_doc, mare_seed, mare_source, mare_workflow, mare_qa, mare_fetch, mare_fetch_qa, mare_visual}
     mare_required = {".github/workflows/game-development-sync.yml", ".github/workflows/company-security-immune.yml", ".github/workflows/main-write-guard.yml"}
+    # 오너가 요청한 기존 마레 검사 경량화·주민 반입/등록 책임 파일 조합만 허용한다.
+    # 중앙정책·보안 규칙·게임 저장/전투 파일은 이 범위에 포함하지 않는다.
+    mare_gate = ".github/workflows/devloop-gates.yml"
+    mare_light_scope = {mare_gate, "qa/mare-essentia-datastore-name.test.mjs", "roblox-games/mare-essentia/tests/run.sh"}
+    mare_resident_scope = {mare_gate, mare_workflow, "qa/vibe-engine-v8.test.mjs",
+        "tools/devloop/register_asset.py", "tools/devloop/glb_preview.py", "tools/mare-essentia-upload-assets.mjs"}
+    mare_registration_checks = mare_required | {mare_gate, ".github/workflows/vibe-qa.yml"}
+    # 일반 게임 개발 책임 경로. 중앙 권한, 보안 정책, 출시 승인 변경은 제외.
+    game_root = re.compile(r"^(web-games|roblox-games)/[a-z0-9][a-z0-9_-]*/[^/].*$")
+    asset_root = re.compile(r"^assets/(?:(?:external|roblox|shared|native-authoring)/.+|[a-z0-9][a-z0-9_-]*\.(?:js|mjs|css))$")
+    dev_tool = re.compile(r"^tools/(?:devloop/.+|mare-essentia-[a-z0-9_-]+\.(?:py|mjs)|vibe-[a-z0-9_-]+\.mjs|game-development-[a-z0-9_-]+\.mjs)$")
+    dev_qa = re.compile(r"^qa/[a-z0-9][a-z0-9_-]*\.(?:test\.mjs|test\.cjs|test\.js|mjs)$")
+    dev_workflows = {mare_gate, mare_workflow, ".github/workflows/devloop-studio.yml",
+        ".github/workflows/studio-autoqa.yml", ".github/workflows/vibe-brain.yml"}
+    sensitive = re.compile(r"(?:^|/)(?:\.git(?:hub)?|\.env(?:\..*)?|credentials?|secrets?|id_rsa)(?:/|$)|\.(?:pem|key|p12|pfx)$", re.I)
+    authority_assets = re.compile(r"^assets/(?:company-|department-|vibe-(?:company-|continuous-queue|local-executor|orchestrator|development-ai))")
+    protected_tools = re.compile(r"^tools/(?:vibe-(?:llm|.*credential|.*secret)|devloop/[^/]*(?:credential|secret|token|auth)[^/]*)")
+    protected_qa = re.compile(r"^qa/(?:company-security-|company-central-|main-write-guard|vibe2-owner-game-flow-lock)")
+    guard_paths = mare_allowed | core | {design, "tools/devloop/merge_train.py"}
+    game_sync = ".github/workflows/game-development-sync.yml"
+    security_check = ".github/workflows/company-security-immune.yml"
+    vibe_check = ".github/workflows/vibe-qa.yml"
+    regression_check = ".github/workflows/vibe-regression.yml"
     for item in result.get("items", []):
         n = item.get("number")
         if type(n) is not int or n < 1:
@@ -155,10 +184,33 @@ def maintenance_ready(repo):
         if rc or not isinstance(files, list) or len(files) != pr.get("changed_files"):
             continue
         changed = {f.get("filename") for f in files}
-        if any(f.get("status") != "modified" for f in files) or not changed:
+        if not changed or any(not isinstance(p,str) or not p or "\\" in p or any(part in ("", ".", "..") for part in p.split("/")) or (sensitive.search(p) and p not in dev_workflows) for p in changed):
             continue
-        mare = changed.issubset(mare_allowed)
-        if core.issubset(changed) and changed.issubset(allowed):
+        statuses = {f.get("status") for f in files}
+        if not statuses.issubset({"modified", "added", "renamed"}):
+            print(f"MAINTENANCE_AUTO_MERGE_REMOVAL_REVIEW={n}")
+            continue
+        if any(f.get("status") == "renamed" and (
+                not isinstance(f.get("previous_filename"), str) or not game_root.fullmatch(f["previous_filename"])
+                or sensitive.search(f["previous_filename"]) or
+                f["previous_filename"].split("/")[:2] != f["filename"].split("/")[:2]) for f in files):
+            print(f"MAINTENANCE_AUTO_MERGE_RENAME_REVIEW={n}")
+            continue
+        modified_only = statuses == {"modified"}
+        mare_light = modified_only and changed == mare_light_scope
+        mare_resident = modified_only and changed == mare_resident_scope
+        mare = (modified_only and changed.issubset(mare_allowed)) or mare_light or mare_resident
+        game_files = {p for p in changed if game_root.fullmatch(p)}
+        asset_files = {p for p in changed if asset_root.fullmatch(p) and not authority_assets.search(p)}
+        tool_files = {p for p in changed if dev_tool.fullmatch(p) and not protected_tools.search(p)}
+        qa_files = {p for p in changed if dev_qa.fullmatch(p) and not protected_qa.search(p)}
+        flow_files = changed & dev_workflows
+        general = False
+        if mare_light or mare_resident:
+            required = set(mare_registration_checks)
+            if mare_resident:
+                required.add(".github/workflows/vibe-regression.yml")
+        elif modified_only and core.issubset(changed) and changed.issubset(allowed):
             required = required_base | ({".github/workflows/devloop-gates.yml"} if design in changed else set())
         elif mare:
             # 실행 파일은 해당 계약 검사와 함께 변경한 소유자 후보만 자동 병합한다.
@@ -174,9 +226,33 @@ def maintenance_ready(repo):
                 required.add(".github/workflows/owner-roblox-dedicated-private-experiences.yml")
             if mare_fetch_qa in changed:
                 required |= {".github/workflows/vibe-qa.yml",".github/workflows/vibe-regression.yml",".github/workflows/vibe-variation-practice.yml"}
+        elif (changed == game_files | asset_files | tool_files | qa_files | flow_files
+                and (game_files or asset_files or tool_files or flow_files)
+                and (not (tool_files or flow_files) or qa_files)
+                and all(f.get("status") == "modified" for f in files if f.get("filename") in flow_files)):
+            general = True
+            mare = any(p.startswith("roblox-games/mare-essentia/") for p in game_files) or bool(
+                changed & {mare_workflow, mare_gate, "tools/devloop/glb_preview.py", "tools/devloop/glb_tool.py",
+                    "tools/devloop/glb_render.mjs", "qa/vibe-engine-v8.test.mjs"}) or any(p.startswith("tools/mare-essentia-") for p in tool_files)
+            # 일반 게임은 기존 영향 범위별 QA를 사용한다. 실행 도구/워크플로와
+            # 기존 민감 경로의 독립 보안 검사는 반드시 유지한다.
+            required = {game_sync}
+            if tool_files or flow_files or changed & guard_paths:
+                required.add(security_check)
+            if changed & guard_paths or flow_files:
+                required.add(".github/workflows/main-write-guard.yml")
+            if asset_files or tool_files or flow_files or any(p.startswith("roblox-games/") for p in game_files):
+                required.add(vibe_check)
+            if mare:
+                required.add(mare_gate)
+            if any(p.startswith("qa/vibe-") for p in qa_files):
+                required.add(regression_check)
+            print(f"MAINTENANCE_AUTO_MERGE_SCOPE={n}:games={len(game_files)} assets={len(asset_files)} tools={len(tool_files)} qa={len(qa_files)}")
         else:
+            print(f"MAINTENANCE_AUTO_MERGE_SCOPE_REVIEW={n}")
             continue
-        if not mare and pr.get("mergeable_state") != "clean":
+        refreshable = mare or general
+        if not refreshable and pr.get("mergeable_state") != "clean":
             continue
         print(f"MAINTENANCE_AUTO_MERGE_CANDIDATE={n}:{pr.get('mergeable_state')}")
         rc, data = gh(f"repos/{repo}/actions/runs?event=pull_request&head_sha={sha}&per_page=100")
@@ -214,7 +290,7 @@ def maintenance_ready(repo):
                 and all(r.get("status") == "completed" and (r.get("conclusion") in ("success", "skipped")
                     or (r.get("conclusion") == "action_required" and (r.get("actor") or {}).get("login") == "github-actions[bot]"))
                     for r in prior.values()))
-            if (mare and ((absent and not failed and required.issubset(prior)
+            if (refreshable and ((absent and not failed and required.issubset(prior)
                     and all(r.get("status")=="completed" and r.get("conclusion")=="success" for p,r in prior.items() if p in required)
                     and all(r.get("status")=="completed" and r.get("conclusion") in ("success","skipped") for r in prior.values())
                     and any(p not in latest for p in required)) or approval_blocked)):
@@ -223,7 +299,8 @@ def maintenance_ready(repo):
                 brc, main = gh(f"repos/{repo}/git/ref/heads/main")
                 if (not rc and not brc and current.get("state")=="open" and current.get("mergeable_state") in ("clean","behind","unstable")
                         and (current.get("head") or {}).get("sha")==sha and (current.get("base") or {}).get("sha")==base_sha
-                        and re.fullmatch(r"[a-f0-9]{40}", (main.get("object") or {}).get("sha",""))):
+                        and re.fullmatch(r"[a-f0-9]{40}", (main.get("object") or {}).get("sha",""))
+                        and (not validated_main or main["object"]["sha"]==validated_main)):
                     # PR 응답의 과거 base가 아니라 실제 main과 비교한다.
                     live_main = main["object"]["sha"]
                     rc, comparison = gh(f"repos/{repo}/compare/{live_main}...{sha}")
@@ -241,16 +318,19 @@ def maintenance_ready(repo):
                 or current.get("mergeable_state") != "clean"
                 or (current.get("head") or {}).get("sha") != sha
                 or (current.get("base") or {}).get("sha") != base_sha
-                or (main.get("object") or {}).get("sha") != base_sha):
+                or (main.get("object") or {}).get("sha") != base_sha
+                or (validated_main and base_sha != validated_main)):
             print(f"MAINTENANCE_AUTO_MERGE_STALE={n}")
             # 정확한 기존 검사 전부가 통과했어도 main이 전진하면 병합하지 않는다.
             live_main = (main.get("object") or {}).get("sha","") if not brc else ""
-            if (mare and not rc and current.get("state")=="open" and not current.get("draft")
+            if (refreshable and not rc and current.get("state")=="open" and not current.get("draft")
                     and current.get("mergeable_state") in ("clean","behind")
                     and (current.get("head") or {}).get("sha")==sha
                     and (current.get("base") or {}).get("ref")=="main"
                     and (current.get("base") or {}).get("sha")==base_sha
-                    and re.fullmatch(r"[a-f0-9]{40}",live_main) and live_main!=base_sha):
+                    and re.fullmatch(r"[a-f0-9]{40}",live_main)
+                    and (not validated_main or live_main==validated_main)
+                    and (live_main!=base_sha or current.get("mergeable_state")=="behind")):
                 crc, comparison = gh(f"repos/{repo}/compare/{live_main}...{sha}")
                 if not crc and comparison.get("behind_by",0)>0:
                     if not refresh_token:
@@ -265,12 +345,24 @@ def maintenance_ready(repo):
             return 1
         print(f"MAINTENANCE_AUTO_MERGE_MERGED={n}:{merged['sha']}")
         # Actions 토큰 병합은 push 이벤트를 재발행하지 않으므로 변경에 맞는 기존 실행기를 호출한다.
-        workflow = "owner-mare-essentia-assets.yml" if mare and changed & {mare_seed,mare_source,mare_workflow,mare_qa} else "studio-autoqa.yml"
-        rc, _ = gh(f"repos/{repo}/actions/workflows/{workflow}/dispatches", "POST", {"ref": "main"})
-        if rc:
-            print(f"MAINTENANCE_AUTO_MERGE_RECHECK_UNVERIFIED={n}")
+        workflows = []
+        if mare and changed & {mare_seed,mare_source,mare_workflow,mare_qa}:
+            workflows.append("owner-mare-essentia-assets.yml")
+        elif mare or not general:
+            workflows.append("studio-autoqa.yml")
+        if general and any(p.startswith(("roblox-games/","assets/roblox/","assets/shared/","assets/external/")) for p in changed):
+            workflows.append("company-roblox-source-drift-sync.yml")
+        workflows.append("magic-forest-pages.yml")
+        dispatch_failed = False
+        for workflow in dict.fromkeys(workflows):
+            rc, _ = gh(f"repos/{repo}/actions/workflows/{workflow}/dispatches", "POST", {"ref": "main"})
+            if rc:
+                dispatch_failed = True
+                print(f"MAINTENANCE_AUTO_MERGE_RECHECK_UNVERIFIED={n}:{workflow}")
+            else:
+                print(f"MAINTENANCE_AUTO_MERGE_RECHECK_DISPATCHED={n}:{workflow}")
+        if dispatch_failed:
             return 1
-        print(f"MAINTENANCE_AUTO_MERGE_RECHECK_DISPATCHED={n}")
         return 0
     return 0
 
