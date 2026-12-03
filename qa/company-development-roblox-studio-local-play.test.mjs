@@ -4248,6 +4248,20 @@ test('Mare two-button HUD, owner-only five-hit automatic heavy and seven profess
     scene.includes('combatBtns.dodge = { btn = b, label = "회피" }'),
     'combat HUD must preserve portrait/landscape routing and use shared button sizes');
   assert.ok(attackSize>=44&&dodgeSize>=44,'portrait attack and dodge must each retain a 44px touch target');
+  const fieldEntrySteps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
+  const fieldEntryCheck=fieldEntrySteps.find(step=>step.code?.includes('FIELD_HUD_LAYOUT_BAD'))?.code||'';
+  assert.ok(fieldEntryCheck.includes('mobileUI.AttackCompact elseif touch then mobileUI.AttackNormal else 82') &&
+    fieldEntryCheck.includes('mobileUI.AuxCompact elseif touch then mobileUI.AuxNormal else 60') &&
+    fieldEntryCheck.includes('FIELD_HUD_TOUCH_TARGET_BAD') &&
+    fieldEntryCheck.includes('FIELD_HUD_OUT_OF_BOUNDS') &&
+    fieldEntryCheck.includes('FIELD_HUD_OVERLAP') &&
+    !fieldEntryCheck.includes('attack.AbsoluteSize.X>=88') &&
+    !fieldEntryCheck.includes('weapon.AbsoluteSize.X>=80'),
+    'Studio field entry must validate the current responsive controls, not obsolete dimensions');
+  for(const key of ['AttackCompact','AttackNormal','AuxCompact','AuxNormal']){
+    assert.ok(Number(mobileUI.match(new RegExp('\\b'+key+'\\s*=\\s*(\\d+)'))?.[1])>=44,
+      'mobile combat control must retain at least 44px: '+key);
+  }
   assert.ok(attackY>dodgeY&&attackY-dodgeY>(attackSize+dodgeSize)/2,
     'portrait dodge must sit above attack with a positive gap between touch targets');
   assert.ok(scene.includes('button.Name == "FieldAttack" or button.Name == "FieldDodge"')&&
