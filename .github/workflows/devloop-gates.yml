@@ -59,15 +59,32 @@ jobs:
         id: qa_scope
         env:
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.event.after }}
         shell: bash
         run: |
           set -euo pipefail
           scope_file="$RUNNER_TEMP/mare-qa-scope.txt"
           : > "$scope_file"
-          # 합성 병합 커밋의 두 번째 부모가 실제 PR head일 때만 변경 범위를 신뢰한다.
-          if [[ "$GITHUB_EVENT_NAME" == pull_request && -n "$PR_HEAD" ]] &&
-              [[ "$(git rev-parse --verify HEAD^2 2>/dev/null || true)" == "$PR_HEAD" ]]; then
-            if ! git diff --no-renames --name-only HEAD^1 HEAD -- > "$scope_file"; then : > "$scope_file"; fi
+          # 정확한 합성 병합 부모 또는 단일 메인 장부 갱신만 경량 범위로 인정한다.
+          # 삭제·이름 변경·미확인 범위는 전체 검사. 검수 영수증 신규 추가만 예외다.
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && -n "$PR_HEAD" && -n "$PR_BASE" ]] &&
+              [[ "$(git rev-parse --verify HEAD^2 2>/dev/null || true)" == "$PR_HEAD" &&
+                 "$(git rev-parse --verify HEAD^1 2>/dev/null || true)" == "$PR_BASE" ]]; then
+            if git diff --no-renames --name-status HEAD^1 HEAD -- > "$scope_file.status" &&
+               awk -F '\t' 'NF != 2 || ($1 != "M" && !($1 == "A" && $2 == "roblox-games/mare-essentia/assets/inbox-hold/People/resident-trial-review.json")) {bad=1} END {exit bad}' "$scope_file.status"; then
+              cut -f2 "$scope_file.status" > "$scope_file"
+            fi
+          elif [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main &&
+                  "$PUSH_BEFORE" =~ ^[a-f0-9]{40}$ && "$PUSH_AFTER" =~ ^[a-f0-9]{40}$ ]] &&
+               [[ "$(git rev-parse HEAD)" == "$PUSH_AFTER" &&
+                  "$(git rev-parse --verify HEAD^1 2>/dev/null || true)" == "$PUSH_BEFORE" ]] &&
+               ! git rev-parse --verify HEAD^2 >/dev/null 2>&1; then
+            if changed="$(git diff --no-renames --name-status "$PUSH_BEFORE" "$PUSH_AFTER" --)" &&
+               [[ "$changed" == $'M\troblox-games/mare-essentia/assets-wanted.json' ]]; then
+              printf '%s\n' 'roblox-games/mare-essentia/assets-wanted.json' > "$scope_file"
+            fi
           fi
           mode="$(bash roblox-games/mare-essentia/tests/run.sh scope "$scope_file")"
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
@@ -332,7 +349,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if ! grep -Fxq -e 'tools/devloop/glb_tool.py' -e 'tools/devloop/glb_preview.py' -e 'tools/devloop/register_asset.py' -e 'qa/vibe-engine-v8.test.mjs' "$RUNNER_TEMP/mare-pr-files.txt"; then exit 0; fi
+          if [[ "${{ steps.qa_scope.outputs.mode }}" == asset_metadata ]]; then
+            echo "MARE_RESIDENT_GENERATION_DEFERRED=UNCHANGED_ORIGINAL_AND_PRODUCER"
+            exit 0
+          fi
+          if ! grep -Fxq -e 'tools/devloop/glb_tool.py' -e 'tools/devloop/glb_preview.py' -e 'tools/devloop/glb_render.mjs' -e 'tools/devloop/register_asset.py' -e 'qa/vibe-engine-v8.test.mjs' "$RUNNER_TEMP/mare-pr-files.txt"; then exit 0; fi
           python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 pillow==12.3.0 trimesh==4.11.1 scipy==1.16.3
           export MARE_THREE_DIR="$RUNNER_TEMP/mare-resident-render"
           npm install --no-audit --no-fund --no-save --prefix "$MARE_THREE_DIR" three@0.160.0 playwright@1.56.1
