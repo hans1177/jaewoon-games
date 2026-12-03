@@ -8,7 +8,8 @@ LUAU_DIR="${LUAU_DIR:-}"
 LUAU="${LUAU_DIR:+$LUAU_DIR/}luau"
 ANALYZE="${LUAU_DIR:+$LUAU_DIR/}luau-analyze"
 
-# [개발 검사 범위] 장면 전용 변경만 경량화한다. 미확인·서버·저장·등록·검사기 변경은 전체 검사.
+# [개발 검사 범위] 장면 전용 및 정확한 자산 반입/장부 변경만 관련 검사로 제한한다.
+# 미확인·서버·저장·일반 등록기·검사기 변경은 전체 검사.
 qa_scope=full
 scope_file="${MARE_QA_CHANGED_FILES:-}"
 if [[ "${1:-}" == scope ]]; then scope_file="${2:-}"; fi
@@ -24,6 +25,13 @@ if [[ -n "$scope_file" && -s "$scope_file" ]]; then
     esac
   done < "$scope_file"
   if (( scope_safe && scene_changed )); then qa_scope=scene; fi
+  # 기존 검수 실물 반입은 게임 코드와 원본을 변경하지 않는다. 정확한 세 파일 또는 수요 장부 단독만 허용.
+  # 등록 회귀·색상·저장·타입·전투·주민·항구 스모크 검사는 유지한다.
+  if [[ "$(cat "$scope_file")" == roblox-games/mare-essentia/assets-wanted.json ]]; then
+    qa_scope=asset_metadata
+  elif [[ "$(LC_ALL=C sort "$scope_file")" == $'.github/workflows/owner-mare-essentia-assets.yml\nqa/vibe-engine-v8.test.mjs\nroblox-games/mare-essentia/assets/inbox-hold/People/resident-trial-review.json' ]]; then
+    qa_scope=asset_metadata
+  fi
 fi
 if [[ "${1:-}" == scope ]]; then printf '%s\n' "$qa_scope"; exit 0; fi
 
@@ -447,7 +455,7 @@ run_logic_case() {
 # [논리 검사 병렬화] 긴 시뮬레이션부터 시작하고 빈 슬롯에 다음 독립 사례를 넣는다.
 # CPU 수에 맞춰 동시 실행을 제한하되 기존 최대 7개와 전수 검사 범위를 유지한다.
 cases=(nations view-1 view-2 view-3 view-4 economy core action_combat weapons save_compat tts_budget knowledge_battle jobskills resident_life resident_sim story_links economy_sim naval_sim)
-if [[ "$qa_scope" == scene ]]; then
+if [[ "$qa_scope" == scene || "$qa_scope" == asset_metadata ]]; then
   cases=(economy core action_combat weapons save_compat tts_budget knowledge_battle jobskills resident_life resident_sim story_links economy_sim naval_sim)
   echo "MARE_QA_DEFERRED=NATIONS_AND_VIEW_SHARDS:FULL_MAIN_OR_RELEASE"
 fi
