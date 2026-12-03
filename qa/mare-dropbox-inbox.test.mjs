@@ -490,6 +490,45 @@ test('주민 드롭박스 실제 내장 재질과 원본 해시를 검증하고 
     const wrong=Buffer.from(bytes);wrong[wrong.length-1]^=1;
     await assert.rejects(()=>check(proof,wrong,f,new Set(),crypto,path),/SOURCE_HASH_INVALID/);
   }
+  // 전체 보류 원본: 재질 정상, 실제 누락, 원본 오류를 구분한다.
+  const safety=JSON.parse(fs.readFileSync('company-learning/platform-release-roadmap.json','utf8')).livingMotionVisualQualityContract.assetAdaptation.contentSafety;
+  assert.equal(safety.enabled,true);
+  const blocked=new Set(safety.blockedAssets.flatMap(row=>row.sha256||[]));
+  const dir='roblox-games/mare-essentia/assets/people/';
+  const summary={verified:[],missing:[],invalid:[]};
+  const pending=fs.readdirSync(dir).filter(file=>/^(?:outfit_|hair_|acc_).*\.glb$/.test(file)).sort().filter(file=>{
+    const proof=JSON.parse(fs.readFileSync(dir+file+'.license.json','utf8'));
+    const original=proof.dropboxOriginalProof||proof;
+    return original.source==='owner-directed-original-resident-appearance'
+      && original.reviewStatus==='HOLD_PENDING_VISUAL_AND_R15_QA';
+  });
+  assert.ok(pending.length>0,'실제 주민 보류 원본 필요');
+  for(const file of pending){
+    const {f,bytes,proof}=load(file.slice(0,-4));
+    try {
+      const report=await check(proof,bytes,f,blocked,crypto,path);
+      assert.equal(report.entered,true,f);
+      const verified=report.logs.find(row=>row[0]==='MARE_RESIDENT_EMBEDDED_PBR_VERIFIED');
+      if(verified){
+        assert.equal(report.planFailures.length,0,f);
+        const evidence=JSON.parse(verified[2]);
+        assert.equal(evidence.registrationStatus,'HOLD_VISUAL_FIT_QA');
+        assert.equal(evidence.sourceSha256,crypto.createHash('sha256').update(bytes).digest('hex'));
+        for(const key of ['pbrColorMap','pbrNormalMap','pbrRoughnessMetallicMap'])
+          assert.ok(evidence[key].length&&evidence[key].every(h=>/^[a-f0-9]{64}$/.test(h)),f);
+        summary.verified.push(f);
+      } else {
+        assert.equal(report.planFailures.length,1,f);
+        assert.match(report.planFailures[0],/R15_CHARACTER_PBR_ACTUAL_MISSING:/);
+        summary.missing.push({file:f,reason:report.planFailures[0]});
+      }
+    } catch(error) {
+      if(!/^R15_PROJECT_APPEARANCE_(?:SOURCE_HASH_INVALID|GLB_INVALID|GEOMETRY_INVALID|BUDGET_OR_TEXTURE_INVALID):/.test(error.message))throw error;
+      summary.invalid.push({file:f,reason:error.message});
+    }
+  }
+  assert.equal(summary.verified.length+summary.missing.length+summary.invalid.length,pending.length);
+  console.log('MARE_RESIDENT_BATCH_MATERIAL_EVIDENCE='+JSON.stringify({total:pending.length,...summary,visualFitQa:'UNVERIFIED',registered:false}));
   const {f,bytes,proof}=load('hair_seasia_male');
   const changed=Buffer.from(bytes);
   const at=changed.indexOf(Buffer.from('"normalTexture"'));
