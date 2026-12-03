@@ -32,7 +32,6 @@ jobs:
       (github.event_name != 'workflow_run' ||
        (github.event.workflow_run.event == 'pull_request' &&
         github.event.workflow_run.head_repository.full_name == github.repository &&
-        startsWith(github.event.workflow_run.head_branch, 'mare-') &&
         (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'action_required')))
     # 병합 요청끼리만 직렬화한다. 화면 분석이나 무관한 이벤트가 병합 대기를 취소하지 않는다.
     concurrency:

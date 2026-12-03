@@ -713,7 +713,7 @@ test('바이브 자동 병합: 수동 승인 없이 검사 결과·범위·최�
   assert.match(maintenance,/MAINTENANCE_EVENT_HEAD:/);
   assert.match(maintenance,/MAINTENANCE_EVENT_PRS:/);
   assert.match(brain.split('  sync:\n')[1],/group: vibe-brain\s+cancel-in-progress: false/);
-  const code = "import importlib.util\nspec = importlib.util.spec_from_file_location(\"merge_train\", \"tools/devloop/merge_train.py\")\nm = importlib.util.module_from_spec(spec)\nspec.loader.exec_module(m)\nrepo = \"hans1177/jaewoon-games\"\nsha, base = \"a\"*40, \"b\"*40\npr = {\"state\":\"open\",\"draft\":False,\"mergeable_state\":\"clean\",\"user\":{\"login\":\"hans1177\"},\"head\":{\"sha\":sha,\"repo\":{\"full_name\":repo}},\"base\":{\"sha\":base,\"ref\":\"main\",\"repo\":{\"full_name\":repo}},\"body\":\"\",\"changed_files\":2}\nfiles = [{\"filename\":p,\"status\":\"modified\"} for p in [\"tools/vibe-brain.mjs\",\"qa/vibe-brain.test.mjs\"]]\nruns = [{\"id\":i,\"path\":\".github/workflows/\"+p,\"event\":\"pull_request\",\"head_sha\":sha,\"head_repository\":{\"full_name\":repo},\"pull_requests\":[{\"number\":1,\"head\":{\"sha\":sha},\"base\":{\"sha\":base}}],\"status\":\"completed\",\"conclusion\":\"success\"} for i,p in enumerate([\"vibe-qa.yml\",\"vibe-regression.yml\",\"game-development-sync.yml\", \"company-security-immune.yml\", \"main-write-guard.yml\"],1)]\ndef simulate(mode):\n    calls=[]\n    design = mode in (\"design\", \"design_missing\")\n    design_file = {\"filename\":\"tools/company-nemotron-design-review.mjs\",\"status\":\"modified\"}\n    def gh(path, method=\"GET\", fields=None):\n        if path.startswith(\"search/issues?\"):\n            assert \"OWNER_AUTO_MERGE\" not in path\n            return 0,{\"items\":[{\"number\":1}],\"total_count\":648}\n        if path.endswith(\"/files?per_page=100\"):\n            return 0, files + ([design_file] if design else [{\"filename\":\".github/workflows/bad.yml\",\"status\":\"modified\"}] if mode==\"scope\" else [])\n        if \"/actions/runs?\" in path:\n            rows = runs[:-1] if mode==\"missing\" else [r for r in runs if not r[\"path\"].endswith(\"company-security-immune.yml\")] if mode==\"security_missing\" else [r for r in runs if not r[\"path\"].endswith(\"main-write-guard.yml\")] if mode==\"guard_missing\" else [dict(r, conclusion=\"skipped\") if r[\"path\"].endswith(\"company-security-immune.yml\") else r for r in runs] if mode==\"security_skipped\" else runs\n            if mode==\"design\":\n                rows = rows + [dict(runs[0], id=6, path=\".github/workflows/devloop-gates.yml\")]\n            return 0,{\"workflow_runs\":rows}\n        if path.endswith(\"/git/ref/heads/main\"): return 0,{\"object\":{\"sha\":base if mode!=\"stale\" else \"c\"*40}}\n        if path.endswith(\"/merge\"):\n            assert fields=={\"merge_method\":\"squash\",\"sha\":sha}\n            calls.append(\"merge\"); return 0,{\"merged\":True,\"sha\":\"d\"*40}\n        if path.endswith(\"/dispatches\"): calls.append(\"dispatch\"); return 0,{}\n        if path.endswith(\"/pulls/1\"):\n            row=dict(pr)\n            if design or mode==\"scope\": row[\"changed_files\"]=3\n            if mode==\"bot\": row[\"user\"]={\"login\":\"github-actions[bot]\"}\n            if mode==\"draft\": row[\"draft\"]=True\n            if mode==\"foreign\": row[\"head\"]={\"sha\":sha,\"repo\":{\"full_name\":\"foreign/fork\"}}\n            return 0,row\n        raise AssertionError(path)\n    m.gh=gh\n    assert m.maintenance_ready(repo)==0\n    assert calls==([\"merge\",\"dispatch\"] if mode in (\"ok\",\"design\") else []), (mode,calls)\nfor mode in [\"ok\",\"missing\",\"security_missing\",\"guard_missing\",\"security_skipped\",\"stale\",\"scope\",\"bot\",\"draft\",\"foreign\",\"design\",\"design_missing\"]: simulate(mode)\nruns[0][\"conclusion\"]=\"failure\"\nsimulate(\"failure\")\nruns[0][\"conclusion\"]=\"success\"\nruns[0][\"status\"]=\"in_progress\"\nsimulate(\"pending\")\n";
+  const code = "import importlib.util\nspec = importlib.util.spec_from_file_location(\"merge_train\", \"tools/devloop/merge_train.py\")\nm = importlib.util.module_from_spec(spec)\nspec.loader.exec_module(m)\nrepo = \"hans1177/jaewoon-games\"\nsha, base = \"a\"*40, \"b\"*40\npr = {\"state\":\"open\",\"draft\":False,\"mergeable_state\":\"clean\",\"user\":{\"login\":\"hans1177\"},\"head\":{\"sha\":sha,\"repo\":{\"full_name\":repo}},\"base\":{\"sha\":base,\"ref\":\"main\",\"repo\":{\"full_name\":repo}},\"body\":\"\",\"changed_files\":2}\nfiles = [{\"filename\":p,\"status\":\"modified\"} for p in [\"tools/vibe-brain.mjs\",\"qa/vibe-brain.test.mjs\"]]\nruns = [{\"id\":i,\"path\":\".github/workflows/\"+p,\"event\":\"pull_request\",\"head_sha\":sha,\"head_repository\":{\"full_name\":repo},\"pull_requests\":[{\"number\":1,\"head\":{\"sha\":sha},\"base\":{\"sha\":base}}],\"status\":\"completed\",\"conclusion\":\"success\"} for i,p in enumerate([\"vibe-qa.yml\",\"vibe-regression.yml\",\"game-development-sync.yml\", \"company-security-immune.yml\", \"main-write-guard.yml\"],1)]\ndef simulate(mode):\n    calls=[]\n    design = mode in (\"design\", \"design_missing\")\n    design_file = {\"filename\":\"tools/company-nemotron-design-review.mjs\",\"status\":\"modified\"}\n    def gh(path, method=\"GET\", fields=None):\n        if path.startswith(\"search/issues?\"):\n            assert \"OWNER_AUTO_MERGE\" not in path\n            return 0,{\"items\":[{\"number\":1}],\"total_count\":648}\n        if path.endswith(\"/files?per_page=100\"):\n            return 0, files + ([design_file] if design else [{\"filename\":\".github/workflows/bad.yml\",\"status\":\"modified\"}] if mode==\"scope\" else [])\n        if \"/actions/runs?\" in path:\n            rows = runs[:-1] if mode==\"missing\" else [r for r in runs if not r[\"path\"].endswith(\"company-security-immune.yml\")] if mode==\"security_missing\" else [r for r in runs if not r[\"path\"].endswith(\"main-write-guard.yml\")] if mode==\"guard_missing\" else [dict(r, conclusion=\"skipped\") if r[\"path\"].endswith(\"company-security-immune.yml\") else r for r in runs] if mode==\"security_skipped\" else runs\n            if mode==\"design\":\n                rows = rows + [dict(runs[0], id=6, path=\".github/workflows/devloop-gates.yml\")]\n            return 0,{\"workflow_runs\":rows}\n        if path.endswith(\"/git/ref/heads/main\"): return 0,{\"object\":{\"sha\":base if mode!=\"stale\" else \"c\"*40}}\n        if path.endswith(\"/merge\"):\n            assert fields=={\"merge_method\":\"squash\",\"sha\":sha}\n            calls.append(\"merge\"); return 0,{\"merged\":True,\"sha\":\"d\"*40}\n        if path.endswith(\"/dispatches\"): calls.append(\"dispatch\"); return 0,{}\n        if path.endswith(\"/pulls/1\"):\n            row=dict(pr)\n            if design or mode==\"scope\": row[\"changed_files\"]=3\n            if mode==\"bot\": row[\"user\"]={\"login\":\"github-actions[bot]\"}\n            if mode==\"draft\": row[\"draft\"]=True\n            if mode==\"foreign\": row[\"head\"]={\"sha\":sha,\"repo\":{\"full_name\":\"foreign/fork\"}}\n            return 0,row\n        raise AssertionError(path)\n    m.gh=gh\n    assert m.maintenance_ready(repo)==0\n    assert calls==([\"merge\",\"dispatch\",\"dispatch\"] if mode in (\"ok\",\"design\") else []), (mode,calls)\nfor mode in [\"ok\",\"missing\",\"security_missing\",\"guard_missing\",\"security_skipped\",\"stale\",\"scope\",\"bot\",\"draft\",\"foreign\",\"design\",\"design_missing\"]: simulate(mode)\nruns[0][\"conclusion\"]=\"failure\"\nsimulate(\"failure\")\nruns[0][\"conclusion\"]=\"success\"\nruns[0][\"status\"]=\"in_progress\"\nsimulate(\"pending\")\n";
   execFileSync('python3',['-c',code],{stdio:'pipe'});
 });
 
@@ -768,11 +768,11 @@ def simulate(mode):
             assert mode!="event_invalid"
             return 0,pr
         if path.endswith("/merge"):calls.append("merge");return 0,{"merged":True,"sha":"c"*40}
-        if path.endswith("/dispatches"):assert "owner-mare-essentia-assets.yml" in path;calls.append("dispatch");return 0,{}
+        if path.endswith("/dispatches"):assert any(w in path for w in ("owner-mare-essentia-assets.yml","magic-forest-pages.yml"));calls.append("dispatch");return 0,{}
         raise AssertionError(path)
     m.gh=gh
     assert m.maintenance_ready(repo)==0
-    assert calls==(["merge","dispatch"] if mode in ("ok","visual","event_ok") else ["refresh"] if mode in ("stale","approval_stale") else []),(mode,calls)
+    assert calls==(["merge","dispatch","dispatch"] if mode in ("ok","visual","event_ok") else ["refresh"] if mode in ("stale","approval_stale") else []),(mode,calls)
 for mode in ("ok","noqa","unrelated","missing","failure","pending","visual","visual_missing","visual_noqa","unstable","unstable_pending","stale","stale_pending","stale_noauth","approval_stale","approval_current","approval_failure","approval_foreign","event_ok","event_stale","event_invalid"):simulate(mode)
 `;
   execFileSync('python3',['-c',code],{stdio:'pipe'});
@@ -792,7 +792,7 @@ def simulate(scope,mode):
     calls=[]
     files=list(scope)
     if mode=="extra": files.append("company-learning/platform-release-roadmap.json")
-    if mode=="partial": files.pop()
+    if mode=="partial": files=[p for p in files if not p.startswith("qa/")]
     required=checks+(["vibe-regression.yml"] if scope==resident else [])
     pr={"state":"open","draft":False,"mergeable_state":"clean","user":{"login":"hans1177"},"head":{"sha":sha,"repo":{"full_name":repo}},"base":{"sha":base,"ref":"main","repo":{"full_name":repo}},"changed_files":len(files)}
     def gh(path,method="GET",fields=None,*,token=None):
@@ -810,16 +810,76 @@ def simulate(scope,mode):
             assert fields=={"merge_method":"squash","sha":sha}
             calls.append("merge");return 0,{"merged":True,"sha":"c"*40}
         if path.endswith("/dispatches"):
-            assert ("owner-mare-essentia-assets.yml" if scope==resident else "studio-autoqa.yml") in path
+            assert any(w in path for w in ("owner-mare-essentia-assets.yml" if scope==resident else "studio-autoqa.yml","magic-forest-pages.yml"))
             calls.append("dispatch");return 0,{}
         raise AssertionError(path)
     m.gh=gh
     assert m.maintenance_ready(repo)==0
-    assert calls==(["merge","dispatch"] if mode=="ok" else []),(scope,mode,calls)
+    assert calls==(["merge","dispatch","dispatch"] if mode=="ok" else []),(scope,mode,calls)
 for scope in (light,resident):
     for mode in ("ok","extra","partial","missing","failed","pending"):simulate(scope,mode)
 `;
   execFileSync('python3',['-c',code],{stdio:'pipe'});
+});
+
+test('일반 게임 개발 범위 자동병합과 보호 대상', () => {
+  const code = String.raw`
+import importlib.util,os
+spec=importlib.util.spec_from_file_location("merge_train","tools/devloop/merge_train.py")
+m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+repo="hans1177/jaewoon-games";sha="a"*40;base="b"*40
+os.environ.pop("MAINTENANCE_EVENT_HEAD",None)
+os.environ["MARE_MAINTENANCE_REFRESH_TOKEN"]="test-app-token"
+sync="game-development-sync.yml";security="company-security-immune.yml";vibe="vibe-qa.yml";gates="devloop-gates.yml";guard="main-write-guard.yml";reg="vibe-regression.yml"
+def simulate(files,checks,expected,mode="ok"):
+    calls=[]
+    pr={"state":"open","draft":False,"mergeable_state":"behind" if mode=="behind" else "clean","user":{"login":"hans1177"},"head":{"sha":sha,"repo":{"full_name":repo}},"base":{"sha":base,"ref":"main","repo":{"full_name":repo}},"changed_files":len(files)}
+    def gh(path,method="GET",fields=None,*,token=None):
+        if path.startswith("search/issues?"):return 0,{"items":[{"number":1}]}
+        if path.endswith("/files?per_page=100"):return 0,[f if isinstance(f,dict) else {"filename":f,"status":"modified"} for f in files]
+        if "/actions/runs?" in path:
+            rows=[{"id":i,"path":".github/workflows/"+p,"event":"pull_request","head_sha":sha,"head_repository":{"full_name":repo},"pull_requests":[{"number":1,"head":{"sha":sha},"base":{"sha":base}}],"status":"completed","conclusion":"success"} for i,p in enumerate(checks,1)]
+            if mode=="failed":rows[0]["conclusion"]="failure"
+            if mode=="pending":rows[0]["status"]="in_progress"
+            if mode=="missing":rows.pop()
+            return 0,{"workflow_runs":rows}
+        if path.endswith("/git/ref/heads/main"):return 0,{"object":{"sha":base}}
+        if path.endswith("/pulls/1"):return 0,pr
+        if "/compare/" in path:return 0,{"behind_by":1}
+        if path.endswith("/update-branch"):
+            assert fields=={"expected_head_sha":sha} and token=="test-app-token"
+            calls.append("refresh");return 0,{}
+        if path.endswith("/merge"):
+            assert fields=={"merge_method":"squash","sha":sha}
+            calls.append("merge");return 0,{"merged":True,"sha":"c"*40}
+        if path.endswith("/dispatches"):
+            calls.append(path.split("/")[-2]);return 0,{}
+        raise AssertionError(path)
+    m.gh=gh
+    assert m.maintenance_ready(repo)==0
+    assert calls==expected,(files,mode,calls,expected)
+pages="magic-forest-pages.yml";native="company-roblox-source-drift-sync.yml"
+web=[{"filename":"web-games/new-game/src/new-ui.js","status":"added"}]
+rb=["roblox-games/fantasy-survival/src/NewCombat.luau"]
+mare=["roblox-games/mare-essentia/src/ServerScriptService/NewQuest.luau"]
+simulate(web,[sync,security],["merge",pages])
+simulate(rb,[sync,security,vibe],["merge",native,pages])
+simulate(mare,[sync,security,vibe,gates],["merge","studio-autoqa.yml",native,pages])
+simulate(["assets/shared/characters/new.glb"],[sync,security,vibe],["merge",native,pages])
+simulate(["tools/devloop/new_game_validator.py","qa/vibe-new-game.test.mjs"],[sync,security,vibe,reg],["merge",pages])
+simulate(["tools/devloop/merge_train.py","qa/vibe-brain.test.mjs"],[sync,security,vibe,reg,guard],["merge",pages])
+simulate(rb,[sync,security,vibe],["refresh"],"behind")
+for mode in ("missing","failed","pending"):simulate(rb,[sync,security,vibe],[],mode)
+for bad in ("company-learning/platform-release-roadmap.json","tools/company-security-steward.mjs",".github/workflows/owner-new-experience.yml","unity-games/test/main.cs","web-games/test/.env","assets/vibe-company-development-flow.js","qa/company-security-steward.test.mjs"):
+    simulate(rb+[bad],[sync,security,vibe,gates,guard,reg],[])
+simulate([{"filename":"roblox-games/test/src/new.luau","previous_filename":"roblox-games/test/src/old.luau","status":"renamed"}],[sync,security,vibe],["merge",native,pages])
+simulate([{"filename":"roblox-games/test/src/new.luau","previous_filename":"roblox-games/other/src/old.luau","status":"renamed"}],[sync,security,vibe],[])
+simulate([{"filename":"roblox-games/test/src/save.luau","status":"removed"}],[sync,security,vibe],[])
+simulate(["tools/devloop/new_game_validator.py"],[sync,security,vibe],[])
+`;
+  execFileSync('python3',['-c',code],{stdio:'pipe'});
+  const brain=fs.readFileSync('.github/workflows/vibe-brain.yml','utf8');
+  assert.doesNotMatch(brain.split('  maintenance:\n')[1].split('  sync:\n')[0],/startsWith\(github.event.workflow_run.head_branch, 'mare-'\)/);
 });
 
 test('visual brain candidate uses existing QA, exact Studio and guarded merge', () => {

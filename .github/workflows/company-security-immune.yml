@@ -4,6 +4,15 @@ on:
   pull_request:
     branches: [main]
     paths:
+      # 일반 게임 개발도 기존 독립 보안 검사에 연결. 검사 판정·권한 불변.
+      - 'web-games/**'
+      - 'roblox-games/**'
+      - 'assets/**'
+      - 'tools/devloop/**'
+      - 'tools/mare-essentia-*'
+      - 'tools/vibe-*.mjs'
+      - 'tools/game-development-*.mjs'
+      - 'qa/**'
       # 바이브 유지보수 자동 병합의 필수 독립 검사
       - 'roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md'
       - 'roblox-games/mare-essentia/assets-wanted.seed.json'
