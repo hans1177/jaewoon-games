@@ -1666,6 +1666,10 @@ def animal_source_practice():
                 "sourceSha256":digest,"bytes":size,"license":proof["license"],
                 "sourceUrl":proof["source"],"licenseEvidenceUrl":proof["sourcePage"],"geometry":geometry,
                 "regionalAdaptationRequired":regional,"sourceRole":role,
+                "sourceProvenanceVerified": (proof.get("originalModelHandcrafted") is True
+                    and proof.get("originalModelHandcraftedVerified") is True
+                    and isinstance(proof.get("sourceModelingMethod"), str)
+                    and bool(proof["sourceModelingMethod"].strip())),
                 "visualQualityApproved":False,"registrationApproved":False,"actualRobloxRuntimeVerified":False,
                 "state":"HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING"})
 
@@ -2173,15 +2177,25 @@ def render_animal_review_candidates(report, out):
              and row["lastQualityComparison"].get("candidateSha256") == row["lastQualityCandidate"].get("sha256"))))
     selected = []
     # 기존 3개 검수 자리 중 하나는 배경 누락/재시도 후보에 보장한다.
-    pending_scene = next((row for row in ordered if row.get("sceneKind") and
-                          row.get("sourceVisualObservation", {}).get("state") not in
-                          ("SOURCE_VISUAL_OBSERVED_ONLY", "VISUAL_CONTENT_BLOCKED", "VISUAL_IDENTITY_REPAIR_REQUIRED")), None)
+    pending_scenes = [row for row in ordered if row.get("sceneKind") and
+                      row.get("sourceVisualContentReview", {}).get("registrationApproved") is not True and
+                      row.get("sourceVisualObservation", {}).get("state") not in
+                      ("VISUAL_CONTENT_BLOCKED", "VISUAL_IDENTITY_REPAIR_REQUIRED") and
+                      (row.get("sourceVisualObservation", {}).get("state") != "SOURCE_VISUAL_OBSERVED_ONLY"
+                       or (row.get("regionalAdaptationRequired") is not True
+                           and row.get("sourceProvenanceVerified") is True))]
+    # 실제 등록에 가까운 완성품을 먼저 검수하되 지역 부품도 기존 순환에서 관찰한다.
+    pending_scenes.sort(key=lambda row: (row.get("regionalAdaptationRequired") is True,
+                                        row.get("sourceProvenanceVerified") is not True))
+    pending_scene = next(iter(pending_scenes), None)
     if pending_scene is not None:
         selected.append(pending_scene)
     for pool, limit in ((quality, 1), (retry, 1), (preferred, 1), (fresh, 3), (retry, 3), (ordered, 3)):
         for row in pool:
             if len(selected) >= 3 or limit <= 0:
                 break
+            if row.get("sceneKind") and row not in pending_scenes:
+                continue
             if row not in selected and row not in deferred:
                 selected.append(row)
                 limit -= 1

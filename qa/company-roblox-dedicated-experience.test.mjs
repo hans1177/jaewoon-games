@@ -1257,6 +1257,15 @@ def check(scene,expected):
     assert (selected[0] is scene)==expected
 check(scene,True)
 check(dict(scene,sourceVisualObservation={'state':'SOURCE_VISUAL_OBSERVED_ONLY'}),False)
+check(dict(scene,sourceProvenanceVerified=True,sourceVisualObservation={'state':'SOURCE_VISUAL_OBSERVED_ONLY'}),True)
+check(dict(scene,sourceVisualContentReview={'registrationApproved':True}),False)
+check(dict(scene,sourceVisualObservation={'state':'VISUAL_CONTENT_BLOCKED'}),False)
+part=dict(scene,name='regional_part',regionalAdaptationRequired=True)
+exact=dict(scene,name='exact',sourceProvenanceVerified=True)
+ordered=[part]+animals+[exact]
+scope={'ordered':ordered,'quality':animals[:1],'retry':[],'preferred':animals,'fresh':ordered,'deferred':[]}
+exec(code,scope)
+assert scope['selected'][0] is exact
 print('MARE_SCENE_PREVIEW_SELECTION=PASS')
 `;
   assert.match(execFileSync('python3',['-c',fixture],{encoding:'utf8',timeout:15000}),/MARE_SCENE_PREVIEW_SELECTION=PASS/);
