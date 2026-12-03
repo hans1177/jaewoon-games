@@ -6160,6 +6160,12 @@ test('마레 반입 및 장부 경량화는 정확한 파일 집합만 허용한
       [[...intake,'roblox-games/mare-essentia/src/ServerScriptService/Services/SaveService.luau'],'full'],
       [[ledger,'roblox-games/mare-essentia/assets/people/hair_china_female.glb'],'full'],
       [[ledger,runner],'full'],
+      [['roblox-games/mare-essentia/docs/VISUAL_REMAKE_BRIEF.md'],'art_docs'],
+      [['roblox-games/mare-essentia/docs/CARD_ART_PROMPTS.md','roblox-games/mare-essentia/docs/EVENT_SCENES.md'],'art_docs'],
+      [['roblox-games/mare-essentia/docs/VISUAL_REMAKE_BRIEF.md',ledger],'full'],
+      [['roblox-games/mare-essentia/docs/VISUAL_REMAKE_BRIEF.md','roblox-games/mare-essentia/docs/assets/legacy_256color.txt'],'full'],
+      [['roblox-games/mare-essentia/docs/VISUAL_REMAKE_BRIEF.md','roblox-games/mare-essentia/docs/VISUAL_REMAKE_BRIEF.md'],'full'],
+      [['roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau'],'full'],
       [['roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau'],'scene']
     ]){
       fs.writeFileSync(file,files.length?files.join('\n')+'\n':'');
