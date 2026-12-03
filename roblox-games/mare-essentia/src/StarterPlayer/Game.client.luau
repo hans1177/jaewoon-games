@@ -4126,11 +4126,10 @@ do
 	end
 	deckBtn.Activated:Connect(function()
 		Sfx.play("sfx_click")
-		-- 내 카드의 정본 관리창을 선장실 카드 구역에 연결한다.
+		-- 내 카드 아이콘은 선장실 카드 구역만 연다. 수집책·덱은 구역 안의 기존 버튼에서 선택한다.
 		if not view or newGameMode or H.titleMenuOpen or H.openingPending or sceneHold
 			or (view.captain and view.captain.step ~= "done") then return end
 		openTab("status", nil, nil, "cards", true)
-		H.openDeck(true, "collection")
 	end)
 end
 
