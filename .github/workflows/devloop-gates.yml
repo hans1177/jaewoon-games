@@ -42,7 +42,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   gates:
-    runs-on: ubuntu-latest
+    # 기존 refit_review와 동일한 렌더링 지원 운영체제.
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     outputs:
       review_run: ${{ steps.review_source.outputs.run }}
@@ -332,23 +333,30 @@ jobs:
         run: |
           set -euo pipefail
           if ! grep -Fxq -e 'tools/devloop/glb_tool.py' -e 'qa/vibe-engine-v8.test.mjs' "$RUNNER_TEMP/mare-pr-files.txt"; then exit 0; fi
-          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 pillow==12.3.0
+          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 pillow==12.3.0 trimesh==4.11.1 scipy==1.16.3
+          export MARE_THREE_DIR="$RUNNER_TEMP/mare-resident-render"
+          npm install --no-audit --no-fund --no-save --prefix "$MARE_THREE_DIR" three@0.160.0 playwright@1.56.1
+          "$MARE_THREE_DIR/node_modules/.bin/playwright" install --with-deps chromium
           game=roblox-games/mare-essentia
           hold="$game/assets/inbox-hold/People/repair-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           mkdir -p "$hold"
           echo "path=$hold" >> "$GITHUB_OUTPUT"
           status=0
-          for name in hair_china_female hair_china_male hair_korea_female hair_colonial_female hair_nordic_female hair_nordic_male; do
-            if python3 tools/devloop/glb_tool.py refine "$game/assets/people/$name.glb" -o "$hold/$name.glb" --game "$game" --resident-trim; then
+          for name in hair_china_female hair_china_male hair_korea_female hair_colonial_female hair_nordic_female hair_nordic_male outfit_italy_vest_female outfit_italy_vest_male; do
+            case "$name" in outfit_*) mode=--resident-budget ;; *) mode=--resident-trim ;; esac
+            if python3 tools/devloop/glb_tool.py refine "$game/assets/people/$name.glb" -o "$hold/$name.glb" --game "$game" "$mode"; then
               echo "MARE_RESIDENT_CANDIDATE_CREATED $name"
-            else
-              echo "::error::MARE_RESIDENT_CANDIDATE_FAILED:$name"
-              status=1
-            fi
-          done
-          for name in outfit_italy_vest_female outfit_italy_vest_male; do
-            if python3 tools/devloop/glb_tool.py refine "$game/assets/people/$name.glb" -o "$hold/$name.glb" --game "$game" --resident-budget; then
-              echo "MARE_RESIDENT_CANDIDATE_CREATED $name"
+              if python3 tools/devloop/glb_preview.py compare "$game/assets/people/$name.glb" "$hold/$name.glb" -o "$hold/$name-comparison.png" &&
+                 test -s "$hold/$name-comparison.png" &&
+                 jq -e '.visualQa=="UNVERIFIED" and .nativeVisualQa=="UNVERIFIED" and (.views|length)==12' "$hold/$name-comparison.png.json" >/dev/null; then
+                echo "MARE_RESIDENT_COMPARISON_READY $name"
+              else
+                echo "::error::MARE_RESIDENT_COMPARISON_FAILED:$name"
+                status=1
+              fi
+              if [[ "$mode" == --resident-budget ]]; then
+                python3 tools/devloop/glb_tool.py inspect "$hold/$name.glb" --kind People --json > "$hold/$name-inspection.json" || status=1
+              fi
             else
               echo "::error::MARE_RESIDENT_CANDIDATE_FAILED:$name"
               status=1

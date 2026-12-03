@@ -1751,6 +1751,23 @@ def refine_resident_trim(src, out, game, geometry=False):
               "bytes":len(data),"triangles":len(fb),"materials":changes,"originalGeometryAndTextureBytesPreserved":True,
               "reviewStatus":"HOLD_PENDING_VISUAL_AND_R15_QA","registrationStatus":"HOLD_VISUAL_FIT_QA",
               "visualQualityApproved":False,"historicalFitVerified":False,"nativeVisualQa":"UNVERIFIED","r15FitQa":"UNVERIFIED"}
+    # [주민 후보 공통 증빙] 경량화·재질 복구 모두 실제 내장 맵을 확인한다. 착용 승인은 별개.
+    embedded = {key: set() for key in ("pbrColorMap", "pbrNormalMap", "pbrRoughnessMetallicMap")}
+    for mesh in new.j["meshes"]:
+        for primitive in mesh["primitives"]:
+            material = new.j["materials"][primitive["material"]]
+            pbr = material["pbrMetallicRoughness"]
+            for key, texture in (("pbrColorMap", pbr["baseColorTexture"]),
+                                 ("pbrNormalMap", material["normalTexture"]),
+                                 ("pbrRoughnessMetallicMap", pbr["metallicRoughnessTexture"])):
+                image = new.j["images"][new.j["textures"][texture["index"]]["source"]]
+                raw_map = new.view_bytes(image["bufferView"])
+                if not (raw_map.startswith(b"\x89PNG\r\n\x1a\n") or raw_map.startswith(b"\xff\xd8\xff")):
+                    raise ValueError("내장 재질 이미지 형식 오류")
+                embedded[key].add(hashlib.sha256(raw_map).hexdigest())
+    if not all(embedded.values()):
+        raise ValueError("내장 재질 증빙 누락")
+    meta.update({key: sorted(values) for key, values in embedded.items()})
     out.parent.mkdir(parents=True,exist_ok=True)
     with out.open("xb") as f:
         f.write(data)
