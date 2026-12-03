@@ -836,6 +836,7 @@ jobs:
           set -euo pipefail
           node tools/company-shared-context.mjs
           git fetch --no-tags --depth=1 origin '+refs/heads/company-runtime:refs/remotes/origin/company-runtime'
+          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 pillow==12.3.0 trimesh==4.11.1 scipy==1.16.3
           python3 - <<'PY'
           import json, os, pathlib, re, subprocess
           root=pathlib.Path('roblox-games/mare-essentia')
@@ -851,11 +852,20 @@ jobs:
               raise SystemExit('REFINED_AUTO_LEDGER_INVALID')
           hold=root/'assets/inbox-hold/refit-review'
           candidates=[]
-          for p in sorted(hold.glob('*-mobile.glb')):
-              match=re.fullmatch(r'([a-z0-9_]+-refit-(?:basic-p0|culverin-p3))-mobile\.glb',p.name)
+          # 기존 미장착 장부와 동일한 검사기에서만 주민 후보를 처리한다.
+          resident_hold=root/'assets/inbox-hold/People'
+          policy=json.loads(pathlib.Path('company-learning/platform-release-roadmap.json').read_text())
+          resident_rule=policy['assetProductionParallelContract']['companyGraphicsLibrary24h']['promotionRules']['refinedModelPrivateRegistration'].get('residentOriginalTrial',{})
+          resident_files=[]
+          if resident_rule.get('authorized') is True and resident_rule.get('gameId')==root.name:
+              resident_files=[p for p in resident_hold.rglob('outfit_italy_vest_*.glb')
+                  if 'People/'+p.stem in resident_rule.get('allowedAssetKeys',[])]
+          for p in sorted(hold.glob('*-mobile.glb'))+sorted(resident_files):
+              resident=p in resident_files
+              match=re.fullmatch(r'(outfit_italy_vest_(?:male|female))\.glb' if resident else r'([a-z0-9_]+-refit-(?:basic-p0|culverin-p3))-mobile\.glb',p.name)
               if not match or p.is_symlink() or not p.is_file():
                   continue
-              key='Naval/'+match[1]
+              key=('People/' if resident else 'Naval/')+match[1]
               previous=ledger['assets'].get(key)
               resume=previous is not None and previous.get('registrationStatus') in ('UPLOAD_OPERATION_PENDING','ASSET_ID_ISSUED_PERMISSION_PENDING')
               if previous is not None and not resume:
