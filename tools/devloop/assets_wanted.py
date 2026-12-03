@@ -1109,6 +1109,7 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
     import gzip
     import urllib.request
     import urllib.parse
+    import urllib.error
     revision = "556637099bf4fa79ea7b239d0d9c328b8a2e9ac8"
     base = "https://huggingface.co/datasets/allenai/objaverse/resolve/" + revision + "/"
     api = "https://api.sketchfab.com/v3/"
@@ -1235,7 +1236,7 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
             return super().redirect_request(req, fp, code, msg, headers, newurl)
     opener = urllib.request.build_opener(DatasetRedirect())
     def read_public(url, limit, compressed=False):
-        with opener.open(urllib.request.Request(url, headers={"Accept-Encoding":"identity"}), timeout=40) as response:
+        with opener.open(urllib.request.Request(url, headers={"Accept-Encoding":"identity", "User-Agent":"Mare-CC0-source-discovery/1.0"}), timeout=40) as response:
             if response.status != 200:
                 raise ValueError("RESIDENT_DATASET_HTTP")
             data = response.read(limit + 1)
@@ -1263,29 +1264,44 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
             continue
         rows[name] = "NO_CC0_DATASET_MATCH"
         queries = (query,) + query_aliases.get(name, ())
-        query = queries[(slot if is_landmark else cycle) % len(queries)]
+        offset = (slot if is_landmark else cycle) % len(queries)
+        ordered_queries = queries[offset:] + queries[:offset]
+        query = ordered_queries[0]
+        stage = "SEARCH"
         try:
-            search = api + "search?" + urllib.parse.urlencode({"type":"models","q":query,"downloadable":"free","licenses":license_uid})
-            result = json.loads(read_public(search, 2_000_000))
-            for hit in result.get("results", [])[:10]:
+            # 최초 검색에 결과가 없을 때만 다음 현지명으로 한 번 더 검색한다.
+            # 오류/제한 응답에는 즉시 중단하여 다른 기존 공급처가 계속 진행되도록 한다.
+            hits = []
+            for query in ordered_queries[:2]:
+                search = api + "search?" + urllib.parse.urlencode({"type":"models","q":query,"downloadable":"free","licenses":license_uid})
+                result = json.loads(read_public(search, 2_000_000))
+                hits = result.get("results", [])
+                if not isinstance(hits, list):
+                    raise ValueError("RESIDENT_DATASET_SEARCH_SCHEMA")
+                if hits:
+                    break
+            for hit in hits[:10]:
                 uid = hit.get("uid", "")
                 author = (hit.get("user") or {}).get("username", "")
                 if (not re.fullmatch(r"[a-f0-9]{32}", uid) or uid in held_uids
                         or not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", author)
                         or not isinstance(hit.get("name"), str) or not re.search(terms, hit["name"], re.I)):
                     continue
+                stage = "CREATOR_LICENSE_DETAIL"
                 detail = json.loads(read_public(api+"models/"+uid, 2_000_000))
                 if (not resident_dataset_identity(detail, uid, author, terms)
                         or detail.get("isDownloadable") is not True or detail.get("isAiGenerated") is True
                         or (detail.get("license") or {}).get("uid") != license_uid
                         or (detail.get("license") or {}).get("slug") != "cc0"):
                     continue
+                stage = "PINNED_DATASET_INDEX"
                 if index is None:
                     index, _ = read_public(base+"object-paths.json.gz", 25_000_000, True)
                 member = index.get(uid)
                 if not isinstance(member, str) or not re.fullmatch(r"glbs/[0-9]{3}-[0-9]{3}/"+uid+r"\.glb", member):
                     continue
                 shard = "metadata/" + member.split("/")[1] + ".json.gz"
+                stage = "PINNED_DATASET_METADATA"
                 if shard not in shards:
                     shards[shard] = read_public(base+shard, 40_000_000, True)
                 metadata, metadata_hash = shards[shard]
@@ -1293,7 +1309,9 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
                 if not resident_dataset_identity(entry, uid, author, terms) or entry.get("license") != "cc0":
                     continue
                 report["downloadAttempts"] += 1
+                stage = "MODEL_DOWNLOAD"
                 data = read_public(base+member, 20_000_000)
+                stage = "MODEL_VALIDATION"
                 digest = hashlib.sha256(data).hexdigest()
                 if digest in blocked_hashes or digest in seen or digest in held_hashes or any(row.get("sourceSha256") == digest for row in registry.values()):
                     raise ValueError("RESIDENT_DATASET_DUPLICATE_OR_BLOCKED")
@@ -1315,6 +1333,7 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
                 if is_landmark:
                     proof["regionalAdaptationRequired"] = True
                     proof["sourceMatchMode"] = "HISTORICAL_LANDMARK_REFERENCE_ONLY"
+                stage = "SOURCE_HOLD_WRITE"
                 os.makedirs(target_directory, exist_ok=True)
                 with open(source,"xb") as f:
                     f.write(data)
@@ -1332,9 +1351,18 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
                 rows[name] = "HELD_SOURCE_BYTES_VERIFIED"
                 print("MARE_LANDMARK_DATASET_ORIGINAL_HELD" if is_landmark else "MARE_RESIDENT_DATASET_ORIGINAL_HELD", name, digest)
                 break
-        except (OSError,ValueError,TypeError,KeyError,IndexError,AttributeError,struct.error,EOFError):
+        except (OSError,ValueError,TypeError,KeyError,IndexError,AttributeError,struct.error,EOFError) as error:
             rows[name] = "SOURCE_RETRY_OR_UNVERIFIED"
+            http_status = error.code if isinstance(error, urllib.error.HTTPError) else None
+            # URL, 토큰, 응답 본문 없이 고정 단계/오류 유형만 기존 실행 로그에 기록한다.
+            print("MARE_DATASET_SOURCE_FAILURE", json.dumps({"target": name, "stage": stage,
+                "errorType": type(error).__name__, "httpStatus": http_status}, sort_keys=True))
             print("MARE_LANDMARK_DATASET_SOURCE_RETRY" if is_landmark else "MARE_RESIDENT_DATASET_SOURCE_RETRY", name)
+            if http_status in (429, 503):
+                # 같은 공급처를 이번 회차에 반복 호출하지 않는다. Retry-After가 길면
+                # 별도 영구 상태가 없는 기존 회차에서도 자동 재개를 보장하지 않는다.
+                # 다음 공급처는 기존 animal_source_practice에서 계속 처리한다.
+                break
         if rows[name] == "NO_CC0_DATASET_MATCH":
             print("MARE_LANDMARK_DATASET_NO_MATCH" if is_landmark else "MARE_RESIDENT_DATASET_NO_MATCH", name, query)
 
@@ -1495,9 +1523,13 @@ def animal_source_practice():
     try:
         manifest = json.loads(pinned_file("assets/asset-manifest.json", 8_000_000))
         archives = manifest["sharedOriginalArchives"]["packs"]
+        if not isinstance(archives, list):
+            raise ValueError("SOURCE_ARCHIVE_INVENTORY_SCHEMA")
+        report["archiveInventoryState"] = "AVAILABLE"
     except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
-        return report
-    report["archiveInventoryState"] = "AVAILABLE"
+        # 공용 보관본 조회 실패만으로 검증된 외부 공급처의 독립 검색을 막지 않는다.
+        archives = []
+        print("MARE_SOURCE_ARCHIVE_INVENTORY_UNAVAILABLE")
     for pack in archives:
         file = pack.get("file", "")
         if not re.fullmatch(r"[a-zA-Z0-9_-]+\.(?:tar\.gz|zip)", file):
@@ -1573,7 +1605,9 @@ def animal_source_practice():
             or os.path.islink(os.path.dirname(hold)) or os.path.islink(hold)):
         return report
     collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_hashes, registry, seen)
-    covered = {row["name"] for row in report["candidates"]}
+    # 압축 원본만 확보되고 해당 종의 모델 멤버가 확인되지 않은 경우에는
+    # 실물 확보 후보가 아니므로 정확한 다른 무료 원본 검색을 계속한다.
+    covered = {row["name"] for row in report["candidates"] if row.get("modelMembers")}
     missing = sorted(set(targets)-covered)
     if not missing and not scene_targets:
         report["publisherSearchState"] = "NO_MISSING_SOURCE_TARGETS"
