@@ -1,0 +1,176 @@
+{
+  "version": 3,
+  "provider": "GEMINI",
+  "gameId": "mare-essentia",
+  "sourceRevision": "8e370edbf57e24e603089bede06d967b6c204ec3",
+  "status": "CANDIDATE_EDITED",
+  "selectedRole": "MOTION",
+  "usageWindow": {
+    "day": "2026-12-03",
+    "calls": {
+      "NVIDIA": 6,
+      "GEMINI": 3,
+      "OPENROUTER": 6
+    },
+    "windowIds": {
+      "NVIDIA": "2026-12-03",
+      "GEMINI": "2026-12-03",
+      "OPENROUTER": "2026-12-03"
+    },
+    "firstCallAtByProvider": {
+      "NVIDIA": "2026-12-03T06:00:56.191Z",
+      "GEMINI": "2026-12-03T10:07:08.503Z",
+      "OPENROUTER": "2026-12-03T05:59:24.981Z"
+    }
+  },
+  "cooldowns": {
+    "GEMINI_FLASH": "2026-12-04T06:42:57.258Z",
+    "OPENROUTER_OMNI": "2026-12-03T15:48:51.009Z",
+    "NVIDIA_VL": "2026-12-03T16:19:10.922Z"
+  },
+  "quotaForecast": {
+    "NVIDIA": {
+      "scope": "STUDIO_VISUAL_ONLY",
+      "localDailyLimit": 12,
+      "localUsed": 6,
+      "remainingLocal": 6,
+      "effectiveRemaining": 6,
+      "regularWorkRemaining": 3,
+      "emergencyReserveRemaining": 3,
+      "estimatedCallsPerHour": 0.51,
+      "estimatedHoursToLocalCap": 11.8,
+      "nextLocalWindowAt": "2026-12-04T00:00:00.000Z",
+      "resetBasis": "INTERNAL_UTC_DAY_NOT_PROVIDER_CONFIRMED",
+      "accountWideBalanceVerified": false,
+      "accountWideFreeRemaining": null,
+      "accountFreeTierVerified": null,
+      "accountBalanceSource": "NOT_EXPOSED_BY_PROVIDER"
+    },
+    "GEMINI": {
+      "scope": "STUDIO_VISUAL_ONLY",
+      "localDailyLimit": 12,
+      "localUsed": 3,
+      "remainingLocal": 9,
+      "effectiveRemaining": 9,
+      "regularWorkRemaining": 6,
+      "emergencyReserveRemaining": 3,
+      "estimatedCallsPerHour": 0.35,
+      "estimatedHoursToLocalCap": 25.7,
+      "nextLocalWindowAt": "2026-12-04T08:00:00.000Z",
+      "resetBasis": "PACIFIC_DAILY",
+      "accountWideBalanceVerified": false,
+      "accountWideFreeRemaining": null,
+      "accountFreeTierVerified": null,
+      "accountBalanceSource": "NOT_EXPOSED_BY_PROVIDER"
+    },
+    "OPENROUTER": {
+      "scope": "STUDIO_VISUAL_ONLY",
+      "localDailyLimit": 30,
+      "localUsed": 6,
+      "remainingLocal": 24,
+      "effectiveRemaining": 24,
+      "regularWorkRemaining": 18,
+      "emergencyReserveRemaining": 6,
+      "estimatedCallsPerHour": 0.51,
+      "estimatedHoursToLocalCap": 47.1,
+      "nextLocalWindowAt": "2026-12-04T00:00:00.000Z",
+      "resetBasis": "INTERNAL_UTC_DAY_NOT_PROVIDER_CONFIRMED",
+      "accountWideBalanceVerified": false,
+      "accountWideFreeRemaining": null,
+      "accountFreeTierVerified": null,
+      "accountBalanceSource": "NOT_EXPOSED_BY_PROVIDER"
+    }
+  },
+  "accountQuota": null,
+  "attempts": [
+    {
+      "id": "OPENROUTER_OMNI",
+      "status": "EMPTY_OUTPUT_TOKEN_LIMIT",
+      "provider": "OPENROUTER",
+      "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
+    },
+    {
+      "id": "NVIDIA_VL",
+      "status": "OK",
+      "provider": "NVIDIA",
+      "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+    },
+    {
+      "id": "NVIDIA_VL",
+      "status": "REVIEW_INVALID",
+      "failureSignature": "Unterminated_string_in_JSON_at_position_12787__line_1_column_12788_"
+    },
+    {
+      "id": "GEMINI_LITE",
+      "status": "OK",
+      "provider": "GEMINI",
+      "model": "gemini-3.5-flash-lite"
+    }
+  ],
+  "frames": [
+    {
+      "name": "field_actor_after_motion-0.jpg",
+      "sha256": "ab03e3f4a836865229dc3d180d8294bef56ae64046cc9a048045dba05edfabfd"
+    },
+    {
+      "name": "field_motion_smooth_icons-0.jpg",
+      "sha256": "1501162f3f1825f8714333b1585ea72bc17468fc51002c1b290824b2fae2ac58"
+    },
+    {
+      "name": "field_runtime_fps_sample-0.jpg",
+      "sha256": "94a624e9d60754d043ae1d4eae6d024d9664263cadebaf933fcf4e8e2e0615a0"
+    },
+    {
+      "name": "harbor_motion_attack-0.jpg",
+      "sha256": "c3d8917a6dbe817209a9f8d76aedd17558ab2ab7329940a22adfd3ccde87f58a"
+    }
+  ],
+  "model": "gemini-3.5-flash-lite",
+  "rawResponseSha256": "c8901759f77d3e268c0ad557bd9cc9e9afe2c86753263059a4ce81f920061c40",
+  "issues": [
+    {
+      "category": "lighting",
+      "severity": "medium",
+      "screenshot": "field_runtime_fps_sample-0.jpg",
+      "evidenceSha256": "d0da25b8bfd29e35f52c02bc1d175442874bcf929525b284fe023391bbe44cd5"
+    },
+    {
+      "category": "colors",
+      "severity": "medium",
+      "screenshot": "field_actor_after_motion-0.jpg",
+      "evidenceSha256": "b25877c308307941269beaedd8c32f632ce2b6832025f28cf8b4b2ade07e9c93"
+    }
+  ],
+  "edits": [
+    {
+      "path": "roblox-games/mare-essentia/src/StarterPlayer/TownMood.client.luau",
+      "category": "lighting",
+      "screenshot": "field_runtime_fps_sample-0.jpg",
+      "beforeSha256": "b7c83d53764d34941338e1c201ca96c4bd5743cf780b4f4aa88765e22f0e13ae",
+      "afterSha256": "6e2e7edbcbd216273fc3a1c4c836993357b0520474e05ab093b70af7c17b3a07"
+    },
+    {
+      "path": "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
+      "category": "colors",
+      "screenshot": "field_actor_after_motion-0.jpg",
+      "beforeSha256": "bc0ce08c594d34e589531b3827eecd115e5f50ed788c19c1163cb4f3e6b4bd38",
+      "afterSha256": "5b14078ec36582e755c6c9c534df791418958efdc320c51e38413fe108a7d011"
+    }
+  ],
+  "sourceHashes": [
+    {
+      "path": "roblox-games/mare-essentia/src/StarterPlayer/TownMood.client.luau",
+      "beforeSha256": "ae54a8fd159d79fd9d5e70455c1fea3c498337fe24ca1c334cee46619d2108a1",
+      "afterSha256": "84345cb56f0f9bbc6cf190f66dd86eb37a76651a8651c8faf79d704d47fbdd86"
+    },
+    {
+      "path": "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
+      "beforeSha256": "4de57660223ea07996ee019e323da1ff66bfe465d701e8c495c82d3530cc69ee",
+      "afterSha256": "bbf2ae635ad14b373d3229d1c1dcfe372b6f53da08221d16f974ec6ddf3a5843"
+    }
+  ],
+  "candidateOnly": true,
+  "independentQaPassed": false,
+  "afterStudioPassed": false,
+  "releasePassed": false
+}
