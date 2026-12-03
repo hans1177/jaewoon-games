@@ -12,11 +12,11 @@
     },
     "mare-essentia:health": {
       "lastAt": 1796267575150,
-      "pending": true,
+      "pending": false,
       "lastSha": "2259bd74db28ae4f6098258e738d52aa24a97ee1",
-      "runs": 17,
+      "runs": 18,
       "ema": 0.999,
-      "failStreak": 1,
+      "failStreak": 2,
       "lastResult": "FAILED"
     },
     "fantasy-survival:ui": {
@@ -180,7 +180,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:47023875511:e299b92372ff8c080a265d56c4d97bbb1687bbb4"
+    "mare-essentia": "studio:47025904463:2259bd74db28ae4f6098258e738d52aa24a97ee1"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -203,8 +203,8 @@
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:no-mobs",
       "firstAt": 1794371928830,
-      "lastAt": 1796230973526,
-      "seen": 21
+      "lastAt": 1796270311033,
+      "seen": 22
     },
     "mare-essentia:sky-missing": {
       "id": "sky-missing",
@@ -214,8 +214,8 @@
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:sky-missing",
       "firstAt": 1794371928830,
-      "lastAt": 1796230973526,
-      "seen": 21
+      "lastAt": 1796270311033,
+      "seen": 22
     },
     "mare-essentia:sparse-world": {
       "id": "sparse-world",
@@ -225,8 +225,8 @@
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:sparse-world",
       "firstAt": 1794371928830,
-      "lastAt": 1796230973526,
-      "seen": 21
+      "lastAt": 1796270311033,
+      "seen": 22
     },
     "fantasy-survival:asset-fail": {
       "id": "asset-fail",
@@ -290,8 +290,8 @@
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:ui-missing",
       "firstAt": 1794456463187,
-      "lastAt": 1796230973526,
-      "seen": 16
+      "lastAt": 1796270311033,
+      "seen": 17
     },
     "mare-essentia:studio-unreachable": {
       "id": "studio-unreachable",
@@ -331,7 +331,7 @@
     "mare-essentia:health"
   ],
   "lastDispatchAt": 1796267575150,
-  "lastDecisionAt": 1796267575150,
+  "lastDecisionAt": 1796270311034,
   "syncRecoveries": {},
   "manualRequestId": 7352790744,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
