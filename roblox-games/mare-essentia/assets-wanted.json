@@ -38,7 +38,9 @@
    "id": "culture-landmarks",
    "localAcquisition": [
     {
-     "sourceId": "kenney-fantasy-town-kit"
+     "sourceId": "kenney-fantasy-town-kit",
+     "officialZip": "https://kenney.nl/media/pages/assets/fantasy-town-kit/efe948d309-1754222374/kenney_fantasy-town-kit_2.0.zip",
+     "sharedArchive": "assets/external/simple-rpg/kenney_fantasy-town-kit_2.0.zip"
     }
    ],
    "kind": "Terrain",
@@ -284,7 +286,9 @@
    "id": "culture-palace-architecture",
    "localAcquisition": [
     {
-     "sourceId": "kenney-fantasy-town-kit"
+     "sourceId": "kenney-fantasy-town-kit",
+     "officialZip": "https://kenney.nl/media/pages/assets/fantasy-town-kit/efe948d309-1754222374/kenney_fantasy-town-kit_2.0.zip",
+     "sharedArchive": "assets/external/simple-rpg/kenney_fantasy-town-kit_2.0.zip"
     }
    ],
    "kind": "Town",
@@ -547,6 +551,12 @@
   },
   {
    "id": "port-identity-goods",
+   "localAcquisition": [
+    {
+     "sourceId": "kenney-furniture-kit",
+     "officialZip": "https://kenney.nl/media/pages/assets/furniture-kit/440e0608a4-1677580847/kenney_furniture-kit.zip"
+    }
+   ],
    "kind": "Town",
    "purpose": "특산물 진열 가판대·창고 재고 3단계 (75종, 시작 항구 15곳)",
    "status": "missing",
@@ -3055,22 +3065,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "16b02b2aebc2825cb00e4dd794570f5c7bb49bc9c364d0fdc2f45c0036284616",
+       "sha256": "0dc1007328cd29d51d2939b21747e1f26229f43813302e357ef47b87931f095d",
        "bytes": 235575
       },
       {
        "name": "rear.png",
-       "sha256": "4c0e9af224b63cce3f64072f1214265550f4537c8b11a71e9192d68d6bc6183f",
+       "sha256": "5d9531283a9e88f05510f219d5d0ccd391b62dca7ac577ed8b6b2b2b52e88744",
        "bytes": 244280
       },
       {
        "name": "side.png",
-       "sha256": "383efef1e7d7f849bfbb196de702154e514793cd1753ff8532c0d7558f634ce2",
+       "sha256": "9cc625d0ba371a7787af8a78eed86e554d4886e945d00a54871b51f17708f600",
        "bytes": 238485
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46848022736",
+     "runId": "47105590229",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3081,7 +3091,7 @@
      "sourceMemberSha256": "72fed180b8a909ee24bc17751ac427a7de76e232a997f1cc8bd5ba1870d9b986",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "46644616930",
+     "runId": "47105590229",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3749,22 +3759,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "d59ef8fbb42d1d11ea20140afe2abd7981ad4d7c33e7bc8cec4aa7f93f60926d",
+       "sha256": "ff2cd5bc09de095eded37cff17b32db43ee202c7cf7cfb885f76dec4e5a2cdfe",
        "bytes": 239797
       },
       {
        "name": "rear.png",
-       "sha256": "74d4742a23e63be782bb848f4b887cb895f256aeccf8ec93eb8bf2961c6463bb",
+       "sha256": "f74e362474611ec8d2e8b654ad8120a2bc40cf46655ae269619db4dd6259d68c",
        "bytes": 232557
       },
       {
        "name": "side.png",
-       "sha256": "efe24bc2205812c2c802f28a89cbd7f7824ed9d158a02e01846c64865efc274d",
+       "sha256": "b3bc6ce92a05ab84e7db5002c38f2a221630618d3da73e0a31ef7b5755a12d2c",
        "bytes": 241048
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46954983379",
+     "runId": "47106959798",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3775,7 +3785,7 @@
      "sourceMemberSha256": "4a8584e5d3ab846a316cbe4f7ef542e1e737cc3fbbe5027b23324d8abdcdbdf9",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "46954983379",
+     "runId": "47106959798",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3984,22 +3994,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "769637ad7c6bf935586374467df2582f26a2c0d5fef9f56d435067fa0100b0e1",
-       "bytes": 240314
+       "sha256": "e0c3240db3bcf200e2c195338434e5cdac6b9f2ce8575b403be3ea63ef037615",
+       "bytes": 240306
       },
       {
        "name": "rear.png",
-       "sha256": "8a25db34b4fdf044009640a45236e199807108ef26048314199ea8e5d53d33fd",
-       "bytes": 247452
+       "sha256": "9f191582cb6c63e7ed2f11166a1252e99f4caef63fc059f054b2457a89558c2d",
+       "bytes": 247419
       },
       {
        "name": "side.png",
-       "sha256": "8c6209d33a94dbacd04e65e5a7777a77408792ece865a5111d95ecf2e220f380",
-       "bytes": 239762
+       "sha256": "15a7ca48c08e3a10a4606c4d4426e1671942bbb1b3629482c6f2ef5267d479e6",
+       "bytes": 239698
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "47097189345",
+     "runId": "47107987824",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -4018,49 +4028,17 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "54aef7b0842cc8b0a92e1d61fdbb47225d9ae8be",
+     "sourceRevision": "6b8c6800707fe081cc3814f37a2bf5af5dd9e534",
      "sourceMemberSha256": "f60b191eac5b627bc4fb812434cf39acd9ee8130021c1f81a55c57fbd5372c4c",
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT"
+     "failureReason": "FREE_QUOTA_LIMIT",
+     "httpStatuses": [
+      429,
+      503
+     ]
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "f60b191eac5b627b-f60b191eac5b627b",
-     "sourceMemberSha256": "f60b191eac5b627bc4fb812434cf39acd9ee8130021c1f81a55c57fbd5372c4c",
-     "triangles": 542,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "f3a1f30b18e8797150ad160ce3f926999b58f4e993736aca9407f6b2bc3cf399",
-       "bytes": 240306
-      },
-      {
-       "name": "rear.png",
-       "sha256": "45f1abbdc99a3cc67ebe34fd9e719d04f7d297d24246577d170f1708152c0e4a",
-       "bytes": 247419
-      },
-      {
-       "name": "side.png",
-       "sha256": "89293d701b78c18a3ff456085631ffd95e04ca86f17870fbd7be668ccbb158fc",
-       "bytes": 239698
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "sourceVisualLastAttempt": {
-     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "54aef7b0842cc8b0a92e1d61fdbb47225d9ae8be",
-     "sourceMemberSha256": "f60b191eac5b627bc4fb812434cf39acd9ee8130021c1f81a55c57fbd5372c4c",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "peacock",
@@ -4102,22 +4080,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "eb3952a3696a9c4810972324d1d609ee98fb4e6b7621cff35cf3fcbf847c1e66",
-       "bytes": 249596
+       "sha256": "4844dc987f9197ef90b95fae6514a6adb1d1b2fbdc991061c5ae76cc94362c8b",
+       "bytes": 249550
       },
       {
        "name": "rear.png",
-       "sha256": "9afb2c8bed89c96e41cb699250bf0655541938406284c09bad792b32e5055734",
-       "bytes": 263989
+       "sha256": "9722d4e95c85547fffe39c0d859e5547fc54adb75a14f24cb00db01253c8a929",
+       "bytes": 263937
       },
       {
        "name": "side.png",
-       "sha256": "901b056ed6fbd4da4e80acb6f00b8bfded978284ef080671a83d9a37177f8548",
-       "bytes": 251969
+       "sha256": "ed35cb5db95ca0d216ce26770ff45b755719963b07a0de81ae623a53e47e261c",
+       "bytes": 251908
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46865500815",
+     "runId": "47107987824",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -4128,7 +4106,7 @@
      "sourceMemberSha256": "c9b62944ea3f58cadff953ccbe2af7399de79bdae9422969af4e456bcdcf4cd6",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "46865500815",
+     "runId": "47107987824",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -4337,22 +4315,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "73d3ed279ee098e89be79963cdaf24d25e46e7ab5b5d4d8ca218d6da9119dbd4",
+       "sha256": "3f2eb0bbf3c61379a3587b13ecb0974ca74f4f56e7ac4f3f9e424cf159c55971",
        "bytes": 234535
       },
       {
        "name": "rear.png",
-       "sha256": "363f740199f2d5f55bb04bb6b8b9845b49fe8d0ea5c582fd85f94e87eea4d58d",
+       "sha256": "7c08ac0f721ffae24a8517b7d3e3df98711d4a649a142d76a05eeff8d07716cd",
        "bytes": 236844
       },
       {
        "name": "side.png",
-       "sha256": "51457fcbe8aa2a83bf33869a5822b422b1d9fbc17b08221cefe9fcdd6c0afe70",
+       "sha256": "dc04f9888bb560929a591cafe168fd97eb8177fda45720d4d2a89d6eec563750",
        "bytes": 238952
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "46840369571",
+     "runId": "47108592688",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -4363,7 +4341,7 @@
      "sourceMemberSha256": "b2e80ab8c4ce8c2fea06cf94e5b50f7b031b936101176075f2e03ebd84381517",
      "failureReason": "ANIMAL_QUALITY_CANDIDATE_REGRESSION",
      "originalPreserved": true,
-     "runId": "46840369571",
+     "runId": "47108592688",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -4572,22 +4550,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "ea6dff1b0e94c61fef05d825e17dd719dea70199c1feefc02f1fc549f217e388",
-       "bytes": 227100
+       "sha256": "019056377cd579da574566fd076e1417446c859b720c1ec4669677a2cd781a20",
+       "bytes": 227042
       },
       {
        "name": "rear.png",
-       "sha256": "4fba05c2634e6b15ec70204c141d7eda6fc50dc7f3e7e05f1df0baa51ae35825",
-       "bytes": 225803
+       "sha256": "603e265a64945844b846a2c4a89628967cafa4bebf46c4c68ec381062f03c063",
+       "bytes": 225747
       },
       {
        "name": "side.png",
-       "sha256": "b075afe21f2b8da062fa3f773740efeb200371ca0c3a62ba144be10709987444",
-       "bytes": 232972
+       "sha256": "0b6c317470bf06613e99cb20529ac82caec1170ec02358a3a242194c18a8637f",
+       "bytes": 232916
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "47097189345",
+     "runId": "47104024566",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -4603,22 +4581,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "b45cc0a2910a71ec55ab97b784edc715f346daac341f1a152f7c8889ddad3530",
-       "bytes": 228418
+       "sha256": "aff6df1e7a57da20cf397faacdbcb33f8ef1dbed473585c2b9ad5d1039322c5f",
+       "bytes": 228349
       },
       {
        "name": "rear.png",
-       "sha256": "94e60bc34dc2cb96ba9d68059028464abfea6a22a1040bba8fc1cb5a591d9cb2",
-       "bytes": 227189
+       "sha256": "02cb173f1bcefd1ba1e3166327701d311a9c08e8ae43b92213ef1a1743ab20ff",
+       "bytes": 227145
       },
       {
        "name": "side.png",
-       "sha256": "d0f868cb1ecca12dec1f9db721897abda4b67cbf96355ba2b56b80070ec9c0e0",
-       "bytes": 233453
+       "sha256": "4a5ae8604fb8d20c985bca71355be78be298e3332c803beaa9adee01284e00ba",
+       "bytes": 233380
       }
      ],
      "originalPreserved": true,
-     "runId": "47097189345",
+     "runId": "47104024566",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -4626,18 +4604,18 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "37abcd1fa209f2832ff87cd3e216f62743cbb893",
+     "sourceRevision": "c6607cc0d4665b7fb200b37ea0d624a74984e062",
      "sourceMemberSha256": "4e1b93cc5a4d8de964a47b37629f198da9356b7c78faa285c4a9ee9d816ba621",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "model": "gemini-3.6-flash",
      "provider": "gemini:gemini-3.6-flash",
      "frameSha256": [
-      "f24d105980bd1faa79f08547c3ccf658817219d76b80418c56a86ef13018653d",
-      "2e0b8d8688586c7499e089921edf875c165f10a1d4c4b966461748fc50282570",
-      "3f74b5b58c2714045a01fd063bfd4a2d36d02b8a71554510b091ae58668c977e"
+      "019056377cd579da574566fd076e1417446c859b720c1ec4669677a2cd781a20",
+      "603e265a64945844b846a2c4a89628967cafa4bebf46c4c68ec381062f03c063",
+      "0b6c317470bf06613e99cb20529ac82caec1170ec02358a3a242194c18a8637f"
      ],
-     "responseSha256": "bc28f45e4232b877f296cd254c6b6a8eb71be715ac18a69c9788cecc70eeeb55",
+     "responseSha256": "80fdbeeb89b958492aa844d81a9a8d82d4c35ec7f77ce064a1103eaca0e7b4fb",
      "speciesMatch": true,
      "contentSafe": true,
      "silhouetteClear": true,
@@ -4645,107 +4623,33 @@
      "mobileGeometryWithinBudget": false
     },
     "lastQualityComparison": {
-     "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
-     "sourceRevision": "d8a4ccab264f590b8cb09287fcd9e6fb31c999f7",
+     "state": "QUALITY_COMPARISON_OBSERVED_ONLY",
+     "sourceRevision": "c6607cc0d4665b7fb200b37ea0d624a74984e062",
      "sourceMemberSha256": "4e1b93cc5a4d8de964a47b37629f198da9356b7c78faa285c4a9ee9d816ba621",
      "candidateSha256": "3d5ced76b913a6949449aa17bf1af80315cb5c9dfcd0cd3cb6e3d14bd059a8f9",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false,
-     "failureReason": "FREE_QUOTA_LIMIT",
-     "httpStatuses": [
-      429,
-      503
-     ]
-    },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "4e1b93cc5a4d8de9-4e1b93cc5a4d8de9",
-     "sourceMemberSha256": "4e1b93cc5a4d8de964a47b37629f198da9356b7c78faa285c4a9ee9d816ba621",
-     "triangles": 432,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "54bd5efa515331ef438bbca96e15fee3bdc342a0e66a32ce994e741dd28eb126",
-       "bytes": 227042
-      },
-      {
-       "name": "rear.png",
-       "sha256": "0c6fc1da4fc4228281daf5d001caaac8be9e6f64860baa56a06b1bdeb6d39b7c",
-       "bytes": 225747
-      },
-      {
-       "name": "side.png",
-       "sha256": "7f3f164e1838d8bd8d5f11a285920b2433d5b03b30aa2cd5ecfa1c4daf0f577e",
-       "bytes": 232916
-      }
+     "provider": "gemini:gemini-3.6-flash",
+     "sourceFrameSha256": [
+      "019056377cd579da574566fd076e1417446c859b720c1ec4669677a2cd781a20",
+      "603e265a64945844b846a2c4a89628967cafa4bebf46c4c68ec381062f03c063",
+      "0b6c317470bf06613e99cb20529ac82caec1170ec02358a3a242194c18a8637f"
      ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RENDERED_AWAITING_COMPARISON",
-     "sourceMemberSha256": "4e1b93cc5a4d8de964a47b37629f198da9356b7c78faa285c4a9ee9d816ba621",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "sha256": "3d5ced76b913a6949449aa17bf1af80315cb5c9dfcd0cd3cb6e3d14bd059a8f9",
-     "bytes": 178316,
-     "method": "CATMULL_CLARK_BUDGETED_ONE_LEVEL",
-     "trianglesBefore": 432,
-     "trianglesAfter": 2592,
-     "jointCount": 16,
-     "animationCount": 4,
-     "artifactDirectory": "4e1b93cc5a4d8de9-4e1b93cc5a4d8de9/quality",
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "f58fb8d221c7c7186b9027f49ebea8728f4713124c7d7e1bb26084b4ce0ba6b2",
-       "bytes": 228349
-      },
-      {
-       "name": "rear.png",
-       "sha256": "5954aa210c8359b9c2cc4ba4b01dd0b1fe257398b840ae147624a2125677977a",
-       "bytes": 227145
-      },
-      {
-       "name": "side.png",
-       "sha256": "5648947c67f4b18ce1828d70c67b7cb921e5ab601721370eaaf4a57411d1f76e",
-       "bytes": 233380
-      }
+     "candidateFrameSha256": [
+      "aff6df1e7a57da20cf397faacdbcb33f8ef1dbed473585c2b9ad5d1039322c5f",
+      "02cb173f1bcefd1ba1e3166327701d311a9c08e8ae43b92213ef1a1743ab20ff",
+      "4a5ae8604fb8d20c985bca71355be78be298e3332c803beaa9adee01284e00ba"
      ],
-     "comparison": {
-      "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
-      "sourceRevision": "54aef7b0842cc8b0a92e1d61fdbb47225d9ae8be",
-      "sourceMemberSha256": "4e1b93cc5a4d8de964a47b37629f198da9356b7c78faa285c4a9ee9d816ba621",
-      "candidateSha256": "3d5ced76b913a6949449aa17bf1af80315cb5c9dfcd0cd3cb6e3d14bd059a8f9",
-      "registrationApproved": false,
-      "visualQualityApproved": false,
-      "nativeRuntimeVerified": false,
-      "failureReason": "FREE_QUOTA_LIMIT",
-      "httpStatuses": [
-       429,
-       503
-      ]
-     }
+     "responseSha256": "80fdbeeb89b958492aa844d81a9a8d82d4c35ec7f77ce064a1103eaca0e7b4fb",
+     "speciesPreserved": true,
+     "silhouettePreserved": true,
+     "materialsPreserved": true,
+     "visibleQualityImproved": true,
+     "contentSafe": true,
+     "uncertain": false
     },
-    "sourceVisualLastAttempt": {
-     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "54aef7b0842cc8b0a92e1d61fdbb47225d9ae8be",
-     "sourceMemberSha256": "4e1b93cc5a4d8de964a47b37629f198da9356b7c78faa285c4a9ee9d816ba621",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT",
-     "httpStatuses": [
-      429,
-      503
-     ]
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "hippo",
@@ -4787,22 +4691,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "a03594451b93e2d27c0490612b7c392f98f5516b3be2c7bbacbd5994be7a861f",
+       "sha256": "2e2e90b29eccbfd146f4c0e2b78c9e7e084a8b939467edd592dcd92a7414c9b7",
        "bytes": 245283
       },
       {
        "name": "rear.png",
-       "sha256": "aa098b771f24401a4f0bd548b1832aefdae3bec6ab6953c7d1bf617e4755f6f3",
+       "sha256": "6bc30152afd4c1c46f2d9df700c72233e3ae54a180e2e461fa251be7b8b2a014",
        "bytes": 236018
       },
       {
        "name": "side.png",
-       "sha256": "729ac836d2ed2be5931d9720d9705eadeac855231f04ab731db09d12e1b536a9",
+       "sha256": "5b8be3bcede8cece3ac247027f597947d3837c3ef003073313cd2c1ae24cd25a",
        "bytes": 240071
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "47069312189",
+     "runId": "47113620300",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -4818,22 +4722,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "0a47c9ab32c6f7b40a4ae151d8a0fe0ce990972a72c9e2d75fe86b62b5bc928e",
-       "bytes": 244195
+       "sha256": "b51c3b079414e533fa0915ff4af4f923b2794da2def6ed34b8185630973f3dc2",
+       "bytes": 244240
       },
       {
        "name": "rear.png",
-       "sha256": "681b61a945d261c158880f889dfa925565bd6516fa5029506fd643894546e42b",
-       "bytes": 236198
+       "sha256": "6a793e7e723fe74e82ff8055ef24b74f3ed23f5b7b9085f3201127e65a47a2fa",
+       "bytes": 236276
       },
       {
        "name": "side.png",
-       "sha256": "4828f921d3c7190a209f5a96bb0ceb670d60ab83be9ae78ba06dcc04c26a5c22",
-       "bytes": 242620
+       "sha256": "f458027f973a56aae8c6ae63f6a1c5ed9dc2341351524e011acc6a772b32b3b8",
+       "bytes": 242691
       }
      ],
      "originalPreserved": true,
-     "runId": "46984318242",
+     "runId": "47113620300",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -4860,33 +4764,95 @@
      "mobileGeometryWithinBudget": false
     },
     "lastQualityComparison": {
-     "state": "QUALITY_COMPARISON_REPAIR_REQUIRED",
-     "sourceRevision": "37abcd1fa209f2832ff87cd3e216f62743cbb893",
+     "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
+     "sourceRevision": "8c541fdc8ddd6858799ec10d4dbf42f56b5f50ae",
      "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
      "candidateSha256": "7b24040fcc9f70dbeb1cf638c070400c1883e1355180a67847f4363302bd947e",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false,
-     "provider": "gemini:gemini-3.6-flash",
-     "sourceFrameSha256": [
-      "b7a0c763296cf18c0953089599b41e3c7a8cd588b12c4e13bd604c43fefac000",
-      "20e65efab6d7f6cc9a1fc066106499e318c9d65deab67ece044e9dcac08902f1",
-      "23078a3bb3b504ffb08b2c3569695169d654b742a40f9670e1a6488e8b19d717"
-     ],
-     "candidateFrameSha256": [
-      "0a47c9ab32c6f7b40a4ae151d8a0fe0ce990972a72c9e2d75fe86b62b5bc928e",
-      "681b61a945d261c158880f889dfa925565bd6516fa5029506fd643894546e42b",
-      "4828f921d3c7190a209f5a96bb0ceb670d60ab83be9ae78ba06dcc04c26a5c22"
-     ],
-     "responseSha256": "698856e004239f760d23d29393b3580e27d8299fbe705b906c3afe876e8a4e01",
-     "speciesPreserved": true,
-     "silhouettePreserved": false,
-     "materialsPreserved": true,
-     "visibleQualityImproved": false,
-     "contentSafe": true,
-     "uncertain": false
+     "failureReason": "FREE_QUOTA_LIMIT"
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "6a911f141482994f-6a911f141482994f",
+     "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
+     "triangles": 382,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "f646d53b8f47ead73c08dc46a7767eac89ca48a56c69e10d3f07dbb122094ccb",
+       "bytes": 245283
+      },
+      {
+       "name": "rear.png",
+       "sha256": "5062e7cff58acba4d128120f278ea01c3fcce0f37ce5d2a9e7ace0ab80ae54a5",
+       "bytes": 236018
+      },
+      {
+       "name": "side.png",
+       "sha256": "17aa622eb164297d8bf20f02f164e255bb91469b6f568cfeceddec1a63627e49",
+       "bytes": 240071
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "qualityCandidate": {
+     "state": "QUALITY_CANDIDATE_RENDERED_AWAITING_COMPARISON",
+     "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false,
+     "originalPreserved": true,
+     "sha256": "7b24040fcc9f70dbeb1cf638c070400c1883e1355180a67847f4363302bd947e",
+     "bytes": 165832,
+     "method": "CATMULL_CLARK_BUDGETED_ONE_LEVEL",
+     "trianglesBefore": 382,
+     "trianglesAfter": 2292,
+     "jointCount": 16,
+     "animationCount": 1,
+     "artifactDirectory": "6a911f141482994f-6a911f141482994f/quality",
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "5ee633f4214ffb89ccca2b4e90f81525326e369be09e231a41b85a96745f67fa",
+       "bytes": 244240
+      },
+      {
+       "name": "rear.png",
+       "sha256": "f215fc61679dbbe62d887e60076496121305f83635cffdea7c81659ba34e74f6",
+       "bytes": 236276
+      },
+      {
+       "name": "side.png",
+       "sha256": "46ffb7d814938a39d4094a7a61fdccda8452a7bdae51b1b8ee5f900e8112e0cc",
+       "bytes": 242691
+      }
+     ],
+     "comparison": {
+      "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
+      "sourceRevision": "7aeb1e6e351e7a824ac31ce5499f6be56814718b",
+      "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
+      "candidateSha256": "7b24040fcc9f70dbeb1cf638c070400c1883e1355180a67847f4363302bd947e",
+      "registrationApproved": false,
+      "visualQualityApproved": false,
+      "nativeRuntimeVerified": false,
+      "failureReason": "FREE_QUOTA_LIMIT"
+     }
+    },
+    "sourceVisualLastAttempt": {
+     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
+     "sourceRevision": "7aeb1e6e351e7a824ac31ce5499f6be56814718b",
+     "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "failureReason": "FREE_QUOTA_LIMIT"
+    }
    },
    {
     "name": "koala",
@@ -4928,22 +4894,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "ce59f03395434aedb480bcecdeab2f27d234bdc4139f1bfffb11c01f2adff3ec",
+       "sha256": "18506c195c6151788efc9ace43f742ba79939b0cba7ce3bdbddacda84f43d147",
        "bytes": 240107
       },
       {
        "name": "rear.png",
-       "sha256": "d181115846b5a8f3baf6c4fd7d1f33865a69022150eb109339c5bcb15dca2161",
+       "sha256": "d3238f18397161c7e9bf90f923ce94a13f120efd2afacf7dd334ac4f61764469",
        "bytes": 247597
       },
       {
        "name": "side.png",
-       "sha256": "9997f3b289b982a0d3eaebf301771eb5d4675a456a872efd710f060436d0405e",
+       "sha256": "9551146ab82f8099bc0a8968e3ece728ce2dee94a194ccc516bfbf91c8a39426",
        "bytes": 240950
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "47097189345",
+     "runId": "47109183817",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -4951,49 +4917,13 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "54aef7b0842cc8b0a92e1d61fdbb47225d9ae8be",
+     "sourceRevision": "61653ed69488a2bc22fe04abfc2af03f2c2de1c0",
      "sourceMemberSha256": "41e008751c798c662560fc0da4711c1beb8a69d9ac515a72cb812020448f7f6c",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "failureReason": "FREE_QUOTA_LIMIT"
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "41e008751c798c66-41e008751c798c66",
-     "sourceMemberSha256": "41e008751c798c662560fc0da4711c1beb8a69d9ac515a72cb812020448f7f6c",
-     "triangles": 732,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "72a6ba5a99ed4fcf53da89a540d543cfa9e646b55d74a8446ccbc155d1d454b5",
-       "bytes": 240039
-      },
-      {
-       "name": "rear.png",
-       "sha256": "5b0764f839685f9e3dc466c16430bae9cd6a303f82c3824f5ea9d122273123be",
-       "bytes": 247562
-      },
-      {
-       "name": "side.png",
-       "sha256": "797e92f1c98d7fdf3441a80a09f18c4a79ba6f70097e2c0c8655c7f051f80459",
-       "bytes": 240841
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "sourceVisualLastAttempt": {
-     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "54aef7b0842cc8b0a92e1d61fdbb47225d9ae8be",
-     "sourceMemberSha256": "41e008751c798c662560fc0da4711c1beb8a69d9ac515a72cb812020448f7f6c",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT"
-    }
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "narwhal",
@@ -29864,22 +29794,12 @@
    ]
   },
   "studioSourcePriority": {
-   "runId": "47093630818",
-   "sourceRevision": "e4beadc16e95eed5f3ba3cd39ae2e87aaec95e9b",
+   "runId": "47100815230",
+   "sourceRevision": "ad431a959b4d4cf6544557fcf06374042f63938b",
    "missingLandmarkKeys": [
-    "Town/ancona_landmark_base",
     "Town/istanbul_landmark_base"
    ],
    "missingAssetKeys": [
-    "Town/ancona_bld_chapel",
-    "Town/ancona_bld_market_stalls",
-    "Town/ancona_bld_well",
-    "Town/ancona_house_1",
-    "Town/ancona_landmark_base",
-    "Town/ancona_stall_wool",
-    "Town/ancona_street_lamp",
-    "Town/ancona_workshop_wool",
-    "Terrain/field_london_fields",
     "Town/istanbul_bld_market_stalls",
     "Town/istanbul_bld_school",
     "Town/istanbul_bld_temple",
@@ -29890,50 +29810,1640 @@
     "Town/istanbul_plaza_center",
     "Town/istanbul_stall_silk",
     "Town/istanbul_street_lamp",
-    "Town/istanbul_workshop_silk",
-    "Town/lisbon_bld_chapel",
-    "Town/lisbon_bld_market_stalls",
-    "Town/lisbon_house_1",
-    "Town/lisbon_plaza_center",
-    "Town/lisbon_stall_sugar",
-    "Town/lisbon_street_lamp",
-    "Town/lisbon_workshop_sugar",
-    "Town/london_plaza_center",
-    "Town/london_workshop_wool"
+    "Town/istanbul_workshop_silk"
    ],
    "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
    "nativeRuntimeVerified": false
+  },
+  "sceneCandidates": [
+   {
+    "name": "seville_plaza_center",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/seville_plaza_center"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/gobkit-free-seville_plaza_center.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-seville_plaza_center.glb",
+      "format": "GLB",
+      "bytes": 16268,
+      "sha256": "5aa5866b285feaa189f8b36e280d01f74bdb528f9d7ef83ba187941a648cd03f"
+     }
+    ],
+    "sourceSha256": "5aa5866b285feaa189f8b36e280d01f74bdb528f9d7ef83ba187941a648cd03f",
+    "bytes": 16268,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/TreeLow003.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 34,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "treelow_003",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "lastSourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "sourceMemberSha256": "5aa5866b285feaa189f8b36e280d01f74bdb528f9d7ef83ba187941a648cd03f",
+     "triangles": 34,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "bef478fb4ae19468219252627ff0a228beaf542152f3904956b28475f70de3e3",
+       "bytes": 225074
+      },
+      {
+       "name": "rear.png",
+       "sha256": "a6f1c1758a6acb3b0d2131f6b09766ce4105d4fb87b854a1a8ccd6b05b841cfb",
+       "bytes": 221820
+      },
+      {
+       "name": "side.png",
+       "sha256": "3758b005abfe7f6a0b8632d29e43fb2154199dcacb8dd71e4517e6dcafdb1fef",
+       "bytes": 222903
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "runId": "47111099254",
+     "historicalOnly": true,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
+     "sourceRevision": "e671fe11eb10c3b15eb94cdcc4ac53d491fdbe5e",
+     "sourceMemberSha256": "5aa5866b285feaa189f8b36e280d01f74bdb528f9d7ef83ba187941a648cd03f",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "failureReason": "FREE_QUOTA_LIMIT",
+     "httpStatuses": [
+      429,
+      503
+     ]
+    },
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_arabian_far",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_arabian_far"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/gobkit-free-sea_arabian_far.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-sea_arabian_far.glb",
+      "format": "GLB",
+      "bytes": 15940,
+      "sha256": "d3a0119991635e2dced070fff020a7a01a7e5436c40239f7d89f3940e10cbfb7"
+     }
+    ],
+    "sourceSha256": "d3a0119991635e2dced070fff020a7a01a7e5436c40239f7d89f3940e10cbfb7",
+    "bytes": 15940,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/Mountain001.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 30,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "mountain_001",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_biscay_far",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_biscay_far"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/gobkit-free-sea_biscay_far.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-sea_biscay_far.glb",
+      "format": "GLB",
+      "bytes": 15928,
+      "sha256": "31a6641a99732b967cc6ae3367cb51c36b91ad15da1dac35b27bd6ad9ed4bc55"
+     }
+    ],
+    "sourceSha256": "31a6641a99732b967cc6ae3367cb51c36b91ad15da1dac35b27bd6ad9ed4bc55",
+    "bytes": 15928,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/Mountain003.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 30,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "mountain_003",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_east_china_far",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_east_china_far"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/gobkit-free-sea_east_china_far.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-sea_east_china_far.glb",
+      "format": "GLB",
+      "bytes": 15572,
+      "sha256": "0379b562dc54a86b786828b7f3a6dbb00bbe08c0d3bf61d5a2082650e05401c0"
+     }
+    ],
+    "sourceSha256": "0379b562dc54a86b786828b7f3a6dbb00bbe08c0d3bf61d5a2082650e05401c0",
+    "bytes": 15572,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/Hill003.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 18,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "hill_003",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_iberian_atlantic_far",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_iberian_atlantic_far"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/gobkit-free-sea_iberian_atlantic_far.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-sea_iberian_atlantic_far.glb",
+      "format": "GLB",
+      "bytes": 15752,
+      "sha256": "6d09f363ff6ed9fede168389cf9f721aecb57b80ed9c532726ebb4e75b4293c3"
+     }
+    ],
+    "sourceSha256": "6d09f363ff6ed9fede168389cf9f721aecb57b80ed9c532726ebb4e75b4293c3",
+    "bytes": 15752,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/Cliff002.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 16,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "cliff_002",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_japan_sea_far",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_japan_sea_far"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/gobkit-free-sea_japan_sea_far.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-sea_japan_sea_far.glb",
+      "format": "GLB",
+      "bytes": 15276,
+      "sha256": "0fb68e6d00772f46abce4fdeb60156ecc39710e1acd34b34fd096e8725dae58f"
+     }
+    ],
+    "sourceSha256": "0fb68e6d00772f46abce4fdeb60156ecc39710e1acd34b34fd096e8725dae58f",
+    "bytes": 15276,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/MountainFar002.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 7,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "mountainfar_002",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_malabar_far",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_malabar_far"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/gobkit-free-sea_malabar_far.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-sea_malabar_far.glb",
+      "format": "GLB",
+      "bytes": 15256,
+      "sha256": "3069b4b4095b5fda586d41e89779b09c70a90e11cb87f4ab5f07c7f1219de184"
+     }
+    ],
+    "sourceSha256": "3069b4b4095b5fda586d41e89779b09c70a90e11cb87f4ab5f07c7f1219de184",
+    "bytes": 15256,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/MountainFar001.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 7,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "mountainfar_001",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "lastSourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "sourceMemberSha256": "3069b4b4095b5fda586d41e89779b09c70a90e11cb87f4ab5f07c7f1219de184",
+     "triangles": 7,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "beb45c34eb2e9b3c31d4936a3cf714687f3525fe802efc370811968b43cb762f",
+       "bytes": 226107
+      },
+      {
+       "name": "rear.png",
+       "sha256": "c0ddde1ccc15f58a1428cbbc53b0adf2d681217c6ede3f45dc589ba9fa86df18",
+       "bytes": 233436
+      },
+      {
+       "name": "side.png",
+       "sha256": "0a7d9a5745d5ede68b1c8ae3599942e8e4ad7f3ab46eb52698c105f848741f85",
+       "bytes": 231542
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "runId": "47113620300",
+     "historicalOnly": true,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
+     "sourceRevision": "8c541fdc8ddd6858799ec10d4dbf42f56b5f50ae",
+     "sourceMemberSha256": "3069b4b4095b5fda586d41e89779b09c70a90e11cb87f4ab5f07c7f1219de184",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "failureReason": "FREE_QUOTA_LIMIT",
+     "httpStatuses": [
+      429
+     ]
+    },
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_north_atlantic_america_far",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_north_atlantic_america_far"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/gobkit-free-sea_north_atlantic_america_far.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-sea_north_atlantic_america_far.glb",
+      "format": "GLB",
+      "bytes": 15512,
+      "sha256": "5e658589acd47082090f7d840b5b36d6228d8bc294ff2e204ced849b5bd8b7e1"
+     }
+    ],
+    "sourceSha256": "5e658589acd47082090f7d840b5b36d6228d8bc294ff2e204ced849b5bd8b7e1",
+    "bytes": 15512,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/Hill002.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 18,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "hill_002",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_north_sea_far",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_north_sea_far"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/gobkit-free-sea_north_sea_far.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-sea_north_sea_far.glb",
+      "format": "GLB",
+      "bytes": 15956,
+      "sha256": "3d9e2dc92e31149aa8de6a29839850e2976d778672a7f08426efc70aa8f9b4d9"
+     }
+    ],
+    "sourceSha256": "3d9e2dc92e31149aa8de6a29839850e2976d778672a7f08426efc70aa8f9b4d9",
+    "bytes": 15956,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/HillSand002.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 30,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "hillsand_002",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "sea_south_china_mid",
+    "sceneKind": "Naval",
+    "targets": [
+     "Naval/sea_south_china_mid"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Naval/gobkit-free-sea_south_china_mid.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-sea_south_china_mid.glb",
+      "format": "GLB",
+      "bytes": 15512,
+      "sha256": "99ed4deae97b8ba1671348057d2d4044b77d9efeae0442adc02c2b5ad46685ee"
+     }
+    ],
+    "sourceSha256": "99ed4deae97b8ba1671348057d2d4044b77d9efeae0442adc02c2b5ad46685ee",
+    "bytes": 15512,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/Hill001.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 18,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "hill_001",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "field_algiers_oasis",
+    "sceneKind": "Terrain",
+    "targets": [
+     "Terrain/field_algiers_oasis"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/gobkit-free-field_algiers_oasis.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-field_algiers_oasis.glb",
+      "format": "GLB",
+      "bytes": 17052,
+      "sha256": "a61037c586fa2d644284a5d26ef7463f7ad81c13693b54db3707213d0b82ed95"
+     }
+    ],
+    "sourceSha256": "a61037c586fa2d644284a5d26ef7463f7ad81c13693b54db3707213d0b82ed95",
+    "bytes": 17052,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/TreeMed001.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 52,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "treemed_001",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "field_amsterdam_dogger",
+    "sceneKind": "Terrain",
+    "targets": [
+     "Terrain/field_amsterdam_dogger"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/gobkit-free-field_amsterdam_dogger.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-field_amsterdam_dogger.glb",
+      "format": "GLB",
+      "bytes": 14908,
+      "sha256": "51b87c4af15f172dcbcc9efebdddc16ce2e8bd5285b31c9766bb014d213a27ba"
+     }
+    ],
+    "sourceSha256": "51b87c4af15f172dcbcc9efebdddc16ce2e8bd5285b31c9766bb014d213a27ba",
+    "bytes": 14908,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/Grass002.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 3,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "grass_002",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "field_amsterdam_garden",
+    "sceneKind": "Terrain",
+    "targets": [
+     "Terrain/field_amsterdam_garden"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/gobkit-free-field_amsterdam_garden.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-field_amsterdam_garden.glb",
+      "format": "GLB",
+      "bytes": 16268,
+      "sha256": "35dc3180cb244aceb103d010ad85ca3ec5308075f37dcc413760ae572230b030"
+     }
+    ],
+    "sourceSha256": "35dc3180cb244aceb103d010ad85ca3ec5308075f37dcc413760ae572230b030",
+    "bytes": 16268,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/TreeHigh003.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 34,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "treehigh_003",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "field_auto_art_amsterdam_low",
+    "sceneKind": "Terrain",
+    "targets": [
+     "Terrain/field_auto_art_amsterdam_low"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/gobkit-free-field_auto_art_amsterdam_low.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-field_auto_art_amsterdam_low.glb",
+      "format": "GLB",
+      "bytes": 16264,
+      "sha256": "6d955d1eea77ad34919cbdcf532383341ef778c3e252868e8a65934afdd1930d"
+     }
+    ],
+    "sourceSha256": "6d955d1eea77ad34919cbdcf532383341ef778c3e252868e8a65934afdd1930d",
+    "bytes": 16264,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/TreeHigh002.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 34,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "treehigh_002",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "field_auto_chemistry_marseille_low",
+    "sceneKind": "Terrain",
+    "targets": [
+     "Terrain/field_auto_chemistry_marseille_low"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/gobkit-free-field_auto_chemistry_marseille_low.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-field_auto_chemistry_marseille_low.glb",
+      "format": "GLB",
+      "bytes": 16260,
+      "sha256": "047b7094fe88e947bd27c7929322b817e4880c39ba2b5d828507d74466fc3717"
+     }
+    ],
+    "sourceSha256": "047b7094fe88e947bd27c7929322b817e4880c39ba2b5d828507d74466fc3717",
+    "bytes": 16260,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/TreeLow001.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 34,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "treelow_001",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "field_auto_language_gothenburg_low",
+    "sceneKind": "Terrain",
+    "targets": [
+     "Terrain/field_auto_language_gothenburg_low"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/gobkit-free-field_auto_language_gothenburg_low.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-field_auto_language_gothenburg_low.glb",
+      "format": "GLB",
+      "bytes": 15760,
+      "sha256": "d428cc65257329007a981ab513cf2dcf50ff4f51c6a1d5d517939d718609c2d8"
+     }
+    ],
+    "sourceSha256": "d428cc65257329007a981ab513cf2dcf50ff4f51c6a1d5d517939d718609c2d8",
+    "bytes": 15760,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/Rock003.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 16,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "rock_003",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "d428cc6525732900-d428cc6525732900",
+     "sourceMemberSha256": "d428cc65257329007a981ab513cf2dcf50ff4f51c6a1d5d517939d718609c2d8",
+     "triangles": 16,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "fb1f936ecae9d5d16100690216b102b276a1e30205fc49ba5ecc3b01fb43dbb3",
+       "bytes": 220125
+      },
+      {
+       "name": "rear.png",
+       "sha256": "e55f0e841f52785db67f1eef5161b84980326ed069951ced92e906476b2aa6b4",
+       "bytes": 219285
+      },
+      {
+       "name": "side.png",
+       "sha256": "9a0ee5cb862fb94b23372af9cff4ae0bcfbeb6ea7a6f0b24f97e70a75753d2df",
+       "bytes": 215825
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeImageCheck": {
+      "state": "MEASURED_NOT_SEMANTIC",
+      "frames": [
+       {
+        "name": "front.png",
+        "sha256": "fb1f936ecae9d5d16100690216b102b276a1e30205fc49ba5ecc3b01fb43dbb3",
+        "mean": 108.208,
+        "contrast": 11.196,
+        "flat": 0.8264,
+        "flag": "단색(장면 없음?)"
+       },
+       {
+        "name": "rear.png",
+        "sha256": "e55f0e841f52785db67f1eef5161b84980326ed069951ced92e906476b2aa6b4",
+        "mean": 107.477,
+        "contrast": 12.169,
+        "flat": 0.8264,
+        "flag": ""
+       },
+       {
+        "name": "side.png",
+        "sha256": "9a0ee5cb862fb94b23372af9cff4ae0bcfbeb6ea7a6f0b24f97e70a75753d2df",
+        "mean": 108.182,
+        "contrast": 13.036,
+        "flat": 0.8403,
+        "flag": ""
+       }
+      ],
+      "semanticVerified": false,
+      "registrationApproved": false
+     }
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
+     "sourceRevision": "7aeb1e6e351e7a824ac31ce5499f6be56814718b",
+     "sourceMemberSha256": "d428cc65257329007a981ab513cf2dcf50ff4f51c6a1d5d517939d718609c2d8",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "failureReason": "FREE_QUOTA_LIMIT",
+     "httpStatuses": [
+      429,
+      503
+     ]
+    }
+   },
+   {
+    "name": "field_auto_medicine_lisbon_low",
+    "sceneKind": "Terrain",
+    "targets": [
+     "Terrain/field_auto_medicine_lisbon_low"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/gobkit-free-field_auto_medicine_lisbon_low.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-field_auto_medicine_lisbon_low.glb",
+      "format": "GLB",
+      "bytes": 15756,
+      "sha256": "92759f8744ff534fd46907e531389da4cbdb0e70e211438840379f16aa05d392"
+     }
+    ],
+    "sourceSha256": "92759f8744ff534fd46907e531389da4cbdb0e70e211438840379f16aa05d392",
+    "bytes": 15756,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/Rock001.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 16,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "rock_001",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "field_auto_mineral_bergen_low",
+    "sceneKind": "Terrain",
+    "targets": [
+     "Terrain/field_auto_mineral_bergen_low"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/gobkit-free-field_auto_mineral_bergen_low.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-field_auto_mineral_bergen_low.glb",
+      "format": "GLB",
+      "bytes": 16328,
+      "sha256": "3e04070a16e2e38d4b8615ece009ef5dfa32a4401738844fd181641d5e80cf91"
+     }
+    ],
+    "sourceSha256": "3e04070a16e2e38d4b8615ece009ef5dfa32a4401738844fd181641d5e80cf91",
+    "bytes": 16328,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/Bush001.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 48,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "bush_001",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "field_auto_philosophy_bordeaux_low",
+    "sceneKind": "Terrain",
+    "targets": [
+     "Terrain/field_auto_philosophy_bordeaux_low"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/gobkit-free-field_auto_philosophy_bordeaux_low.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-field_auto_philosophy_bordeaux_low.glb",
+      "format": "GLB",
+      "bytes": 16260,
+      "sha256": "42b2679ac767ec502bfcd001ac30e75716c26af441fa3f9f642feb20262fff2f"
+     }
+    ],
+    "sourceSha256": "42b2679ac767ec502bfcd001ac30e75716c26af441fa3f9f642feb20262fff2f",
+    "bytes": 16260,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/TreeLow002.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 34,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "treelow_002",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "field_auto_shipbuilding_genoa_low",
+    "sceneKind": "Terrain",
+    "targets": [
+     "Terrain/field_auto_shipbuilding_genoa_low"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/gobkit-free-field_auto_shipbuilding_genoa_low.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-field_auto_shipbuilding_genoa_low.glb",
+      "format": "GLB",
+      "bytes": 15792,
+      "sha256": "407eeb32744e9e53d4299093cfdb03beb0c0172001cb9ef06e98a53fce562546"
+     }
+    ],
+    "sourceSha256": "407eeb32744e9e53d4299093cfdb03beb0c0172001cb9ef06e98a53fce562546",
+    "bytes": 15792,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/Rock002.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 16,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "rock_002",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "field_benguela_desert",
+    "sceneKind": "Terrain",
+    "targets": [
+     "Terrain/field_benguela_desert"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/gobkit-free-field_benguela_desert.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-field_benguela_desert.glb",
+      "format": "GLB",
+      "bytes": 15924,
+      "sha256": "64095a8108b0b319c30f1a68059a5a0d8921f1bf139ca145f9efe48c267c0091"
+     }
+    ],
+    "sourceSha256": "64095a8108b0b319c30f1a68059a5a0d8921f1bf139ca145f9efe48c267c0091",
+    "bytes": 15924,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/HillSand003.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 30,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "hillsand_003",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "field_busan_waegwan",
+    "sceneKind": "Terrain",
+    "targets": [
+     "Terrain/field_busan_waegwan"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/gobkit-free-field_busan_waegwan.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-field_busan_waegwan.glb",
+      "format": "GLB",
+      "bytes": 15272,
+      "sha256": "5b3a9a471a716e56c7699d5e3e37e869fdba7ed3d5e9595d11cebbc399a9ff27"
+     }
+    ],
+    "sourceSha256": "5b3a9a471a716e56c7699d5e3e37e869fdba7ed3d5e9595d11cebbc399a9ff27",
+    "bytes": 15272,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/MountainFar003.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 7,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "mountainfar_003",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "field_colombo_cinnamon",
+    "sceneKind": "Terrain",
+    "targets": [
+     "Terrain/field_colombo_cinnamon"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/gobkit-free-field_colombo_cinnamon.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-field_colombo_cinnamon.glb",
+      "format": "GLB",
+      "bytes": 16268,
+      "sha256": "2d17831d3613c09585c506d7381d4c6828d28d36e3cd7df66ca499a2dfe3e473"
+     }
+    ],
+    "sourceSha256": "2d17831d3613c09585c506d7381d4c6828d28d36e3cd7df66ca499a2dfe3e473",
+    "bytes": 16268,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/TreeHigh001.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 34,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "treehigh_001",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "field_london_tower_armory",
+    "sceneKind": "Terrain",
+    "targets": [
+     "Terrain/field_london_tower_armory"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/gobkit-free-field_london_tower_armory.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-field_london_tower_armory.glb",
+      "format": "GLB",
+      "bytes": 16500,
+      "sha256": "6fc497bc1fcf21924a36ef6c8364275cdf04a6862d8a37e18fb59f9b0a264d5f"
+     }
+    ],
+    "sourceSha256": "6fc497bc1fcf21924a36ef6c8364275cdf04a6862d8a37e18fb59f9b0a264d5f",
+    "bytes": 16500,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/Bush002.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 48,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "bush_002",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "field_lubeck_baltic_coast",
+    "sceneKind": "Terrain",
+    "targets": [
+     "Terrain/field_lubeck_baltic_coast"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/gobkit-free-field_lubeck_baltic_coast.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-field_lubeck_baltic_coast.glb",
+      "format": "GLB",
+      "bytes": 15756,
+      "sha256": "506660a4e112a79a96e51bde47ea00c88ba2b8a8291a209fdc279b3f60d08b70"
+     }
+    ],
+    "sourceSha256": "506660a4e112a79a96e51bde47ea00c88ba2b8a8291a209fdc279b3f60d08b70",
+    "bytes": 15756,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/Cliff001.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 16,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "cliff_001",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "field_naples_coins",
+    "sceneKind": "Terrain",
+    "targets": [
+     "Terrain/field_naples_coins"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/gobkit-free-field_naples_coins.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-field_naples_coins.glb",
+      "format": "GLB",
+      "bytes": 14908,
+      "sha256": "4d4ead25e98c45d44448b56d88ff0bc243be93d82038c4f00742258bc1263aaa"
+     }
+    ],
+    "sourceSha256": "4d4ead25e98c45d44448b56d88ff0bc243be93d82038c4f00742258bc1263aaa",
+    "bytes": 14908,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/Grass003.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 3,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "grass_003",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "field_pac_survey_17",
+    "sceneKind": "Terrain",
+    "targets": [
+     "Terrain/field_pac_survey_17"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/gobkit-free-field_pac_survey_17.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-field_pac_survey_17.glb",
+      "format": "GLB",
+      "bytes": 14928,
+      "sha256": "c9de852b797a88c917527dc1b4602b220aed6a9319aff2f5be08acd4dc94ba60"
+     }
+    ],
+    "sourceSha256": "c9de852b797a88c917527dc1b4602b220aed6a9319aff2f5be08acd4dc94ba60",
+    "bytes": 14928,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/Grass001.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 3,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "grass_001",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "field_palermo_etna",
+    "sceneKind": "Terrain",
+    "targets": [
+     "Terrain/field_palermo_etna"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/gobkit-free-field_palermo_etna.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-field_palermo_etna.glb",
+      "format": "GLB",
+      "bytes": 15956,
+      "sha256": "676d0b22f62e6c19e83a5f3e8bda413d6839c608d275896d92d570c7f2ef4391"
+     }
+    ],
+    "sourceSha256": "676d0b22f62e6c19e83a5f3e8bda413d6839c608d275896d92d570c7f2ef4391",
+    "bytes": 15956,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/Mountain002.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 30,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "mountain_002",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "field_stjohns_banks",
+    "sceneKind": "Terrain",
+    "targets": [
+     "Terrain/field_stjohns_banks"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/gobkit-free-field_stjohns_banks.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-field_stjohns_banks.glb",
+      "format": "GLB",
+      "bytes": 15788,
+      "sha256": "5225eb58566d1ac42f9bc36351a03aa66192547e057bc0cd36ebd0c90ad857d8"
+     }
+    ],
+    "sourceSha256": "5225eb58566d1ac42f9bc36351a03aa66192547e057bc0cd36ebd0c90ad857d8",
+    "bytes": 15788,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/Cliff003.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 16,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "cliff_003",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "field_stockholm_mine",
+    "sceneKind": "Terrain",
+    "targets": [
+     "Terrain/field_stockholm_mine"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/gobkit-free-field_stockholm_mine.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-field_stockholm_mine.glb",
+      "format": "GLB",
+      "bytes": 16264,
+      "sha256": "f406c24ecb5d227f03db42c70b2a5fb8ea8c95c9eba832b251085de8f0708ff4"
+     }
+    ],
+    "sourceSha256": "f406c24ecb5d227f03db42c70b2a5fb8ea8c95c9eba832b251085de8f0708ff4",
+    "bytes": 16264,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/TreeLow004.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 34,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "treelow_004",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "field_survey_14",
+    "sceneKind": "Terrain",
+    "targets": [
+     "Terrain/field_survey_14"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/gobkit-free-field_survey_14.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-field_survey_14.glb",
+      "format": "GLB",
+      "bytes": 17848,
+      "sha256": "a7dfa0b99ecc7b919a81237064a9a52690bc81b546b6ed57205d5de0f3f409a7"
+     }
+    ],
+    "sourceSha256": "a7dfa0b99ecc7b919a81237064a9a52690bc81b546b6ed57205d5de0f3f409a7",
+    "bytes": 17848,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/TreeMed003.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 70,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "treemed_003",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "field_survey_16",
+    "sceneKind": "Terrain",
+    "targets": [
+     "Terrain/field_survey_16"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/gobkit-free-field_survey_16.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-field_survey_16.glb",
+      "format": "GLB",
+      "bytes": 17056,
+      "sha256": "1250c7f624d60c4841810b26022c066d100cf961dc43edc1f478892b676a81f4"
+     }
+    ],
+    "sourceSha256": "1250c7f624d60c4841810b26022c066d100cf961dc43edc1f478892b676a81f4",
+    "bytes": 17056,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/TreeMed002.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 52,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "treemed_002",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "field_tripoli_oasis",
+    "sceneKind": "Terrain",
+    "targets": [
+     "Terrain/field_tripoli_oasis"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Terrain/gobkit-free-field_tripoli_oasis.glb",
+    "directModel": true,
+    "modelMembers": [
+     {
+      "member": "gobkit-free-field_tripoli_oasis.glb",
+      "format": "GLB",
+      "bytes": 15940,
+      "sha256": "ca86eab24faeb0eb06e33000a90333184c0ba554066096278e82c461d5d3ff13"
+     }
+    ],
+    "sourceSha256": "ca86eab24faeb0eb06e33000a90333184c0ba554066096278e82c461d5d3ff13",
+    "bytes": 15940,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://gobkit.com/freebies/environment/HillSand001.glb",
+    "licenseEvidenceUrl": "https://gobkit.com/api/free",
+    "geometry": {
+     "triangles": 30,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": true,
+    "sourceRole": "hillsand_001",
+    "sourceProvenanceVerified": false,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "lastSourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "sourceMemberSha256": "ca86eab24faeb0eb06e33000a90333184c0ba554066096278e82c461d5d3ff13",
+     "triangles": 30,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "0bb2d186c410a493d90516aa502900572ad267b9321fd2953510b854238c3676",
+       "bytes": 226779
+      },
+      {
+       "name": "rear.png",
+       "sha256": "6bd2d7b7a7444ab7a8bb629b6ad4224676aebfab298b9d786dcdc59078c187e3",
+       "bytes": 227542
+      },
+      {
+       "name": "side.png",
+       "sha256": "c591b4c5d5a5f8c45aaf0bd9950f8fe7b21fa72b57deeb3d75e59a3f7c2d844d",
+       "bytes": 225000
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "runId": "47113620300",
+     "historicalOnly": true,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
+     "sourceRevision": "7aeb1e6e351e7a824ac31ce5499f6be56814718b",
+     "sourceMemberSha256": "ca86eab24faeb0eb06e33000a90333184c0ba554066096278e82c461d5d3ff13",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "failureReason": "FREE_QUOTA_LIMIT"
+    },
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "ca86eab24faeb0eb-ca86eab24faeb0eb",
+     "sourceMemberSha256": "ca86eab24faeb0eb06e33000a90333184c0ba554066096278e82c461d5d3ff13",
+     "triangles": 30,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "b9d34622ae0c8e30762b6f5bbc2d216503ac815286fa0c1775f5224b9bb6fe80",
+       "bytes": 226779
+      },
+      {
+       "name": "rear.png",
+       "sha256": "a05a38732ae74b577e0d360b2ca72d2bc71f855624e80f3b1579cb29f730d5d5",
+       "bytes": 227542
+      },
+      {
+       "name": "side.png",
+       "sha256": "5600fe3ffefe33e8321d8e36bbe1c4bdd91136efd434cc20c2a4cc9f37ea8b40",
+       "bytes": 225000
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeImageCheck": {
+      "state": "MEASURED_NOT_SEMANTIC",
+      "frames": [
+       {
+        "name": "front.png",
+        "sha256": "b9d34622ae0c8e30762b6f5bbc2d216503ac815286fa0c1775f5224b9bb6fe80",
+        "mean": 107.658,
+        "contrast": 12.539,
+        "flat": 0.8264,
+        "flag": ""
+       },
+       {
+        "name": "rear.png",
+        "sha256": "a05a38732ae74b577e0d360b2ca72d2bc71f855624e80f3b1579cb29f730d5d5",
+        "mean": 103.994,
+        "contrast": 19.395,
+        "flat": 0.8194,
+        "flag": ""
+       },
+       {
+        "name": "side.png",
+        "sha256": "5600fe3ffefe33e8321d8e36bbe1c4bdd91136efd434cc20c2a4cc9f37ea8b40",
+        "mean": 106.577,
+        "contrast": 14.685,
+        "flat": 0.8194,
+        "flag": ""
+       }
+      ],
+      "semanticVerified": false,
+      "registrationApproved": false
+     }
+    },
+    "sourceVisualLastAttempt": {
+     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
+     "sourceRevision": "7aeb1e6e351e7a824ac31ce5499f6be56814718b",
+     "sourceMemberSha256": "ca86eab24faeb0eb06e33000a90333184c0ba554066096278e82c461d5d3ff13",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "failureReason": "FREE_QUOTA_LIMIT"
+    }
+   }
+  ],
+  "officialSceneSources": {
+   "ambientCG": {
+    "state": "EXISTING_SOURCE_MAPS_VERIFIED",
+    "id": "Wood062",
+    "maps": {
+     "color": {
+      "path": "assets/roblox/common-materials-v1/sources/Wood062/Wood062_1K-PNG_Color.png",
+      "sha256": "c22f7ed9e81741d335c5c868d6a7e0927819d1bf14326d95359fe9faba77e5eb",
+      "bytes": 2297414,
+      "dimensions": [
+       1024,
+       1024
+      ],
+      "mode": "RGB",
+      "colorSpace": "SRGB",
+      "sourceArchiveEntry": "Wood062_1K-PNG_Color.png"
+     },
+     "normal": {
+      "path": "assets/roblox/common-materials-v1/sources/Wood062/Wood062_1K-PNG_NormalGL.png",
+      "sha256": "cf1ac8e2915543dc9717d28048ec27ab64c1d715fdc1759b6434c3f6e14d7682",
+      "bytes": 5971402,
+      "dimensions": [
+       1024,
+       1024
+      ],
+      "mode": "RGB",
+      "colorSpace": "LINEAR",
+      "sourceArchiveEntry": "Wood062_1K-PNG_NormalGL.png"
+     },
+     "roughness": {
+      "path": "assets/roblox/common-materials-v1/sources/Wood062/Wood062_1K-PNG_Roughness.png",
+      "sha256": "3f61dc4f8799a8fc140a5467b04146f7cc75a1567d13a05c12e76182d252fde4",
+      "bytes": 642709,
+      "dimensions": [
+       1024,
+       1024
+      ],
+      "mode": "L",
+      "colorSpace": "LINEAR",
+      "sourceArchiveEntry": "Wood062_1K-PNG_Roughness.png"
+     }
+    },
+    "candidateTargetIds": [
+     "Town/acapulco_bld_market_stalls",
+     "Town/acapulco_bld_warehouse",
+     "Town/acre_bld_market_stalls",
+     "Town/acre_bld_warehouse",
+     "Town/aden_bld_market_stalls",
+     "Town/aden_bld_warehouse",
+     "Town/agadir_bld_market_stalls",
+     "Town/agadir_bld_warehouse",
+     "Town/ajaccio_bld_market_stalls",
+     "Town/ajaccio_bld_warehouse",
+     "Town/alexandria_bld_market_stalls",
+     "Town/alexandria_bld_warehouse"
+    ],
+    "registrationApproved": false,
+    "nativeRuntimeVerified": false
+   },
+   "wooden_crate_01": {
+    "state": "HELD_SOURCE_BYTES_VERIFIED",
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/polyhaven-free-wooden_crate_01.zip",
+    "sourceSha256": "5aa75790d556d1daaba949706d9e3bf83fe3fb732ea4c3e2c276b2b95a8f888f",
+    "candidateTargetIds": [
+     "Town/acapulco_bld_market_stalls",
+     "Town/acapulco_bld_warehouse",
+     "Town/acre_bld_market_stalls",
+     "Town/acre_bld_warehouse",
+     "Town/aden_bld_market_stalls",
+     "Town/aden_bld_warehouse",
+     "Town/agadir_bld_market_stalls",
+     "Town/agadir_bld_warehouse",
+     "Town/ajaccio_bld_market_stalls",
+     "Town/ajaccio_bld_warehouse",
+     "Town/alexandria_bld_market_stalls",
+     "Town/alexandria_bld_warehouse"
+    ],
+    "registrationApproved": false
+   },
+   "wooden_crate_02": {
+    "state": "HELD_SOURCE_BYTES_VERIFIED",
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/polyhaven-free-wooden_crate_02.zip",
+    "sourceSha256": "0258b5ab42694949f6cd26dd0b7686c31af00bf48f22464f777d2c1a9b2645af",
+    "candidateTargetIds": [
+     "Town/acapulco_bld_market_stalls",
+     "Town/acapulco_bld_warehouse",
+     "Town/acre_bld_market_stalls",
+     "Town/acre_bld_warehouse",
+     "Town/aden_bld_market_stalls",
+     "Town/aden_bld_warehouse",
+     "Town/agadir_bld_market_stalls",
+     "Town/agadir_bld_warehouse",
+     "Town/ajaccio_bld_market_stalls",
+     "Town/ajaccio_bld_warehouse",
+     "Town/alexandria_bld_market_stalls",
+     "Town/alexandria_bld_warehouse"
+    ],
+    "registrationApproved": false
+   }
   },
   "sceneDatasetSources": {
    "istanbul_landmark_base": "SOURCE_RETRY_OR_UNVERIFIED"
   },
   "residentDatasetSources": {
-   "outfit_britain_coat_male": "SOURCE_RETRY_OR_UNVERIFIED",
-   "outfit_wafrica_coat_female": "SOURCE_RETRY_OR_UNVERIFIED"
+   "outfit_seasia_coat_female": "SOURCE_RETRY_OR_UNVERIFIED",
+   "outfit_seasia_coat_male": "SOURCE_RETRY_OR_UNVERIFIED"
   },
   "publisherExactNameCandidates": 0,
   "scenePublisherExactNameCandidates": 0,
   "scenePublisherRoleCandidates": 0,
   "lastPreviewRun": {
-   "runId": "47098453964",
+   "runId": "47115868601",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": {
-    "runId": "47093630818",
-    "sourceRevision": "e4beadc16e95eed5f3ba3cd39ae2e87aaec95e9b",
+    "runId": "47100815230",
+    "sourceRevision": "ad431a959b4d4cf6544557fcf06374042f63938b",
     "missingLandmarkKeys": [
-     "Town/ancona_landmark_base",
      "Town/istanbul_landmark_base"
     ],
     "missingAssetKeys": [
-     "Town/ancona_bld_chapel",
-     "Town/ancona_bld_market_stalls",
-     "Town/ancona_bld_well",
-     "Town/ancona_house_1",
-     "Town/ancona_landmark_base",
-     "Town/ancona_stall_wool",
-     "Town/ancona_street_lamp",
-     "Town/ancona_workshop_wool",
-     "Terrain/field_london_fields",
      "Town/istanbul_bld_market_stalls",
      "Town/istanbul_bld_school",
      "Town/istanbul_bld_temple",
@@ -29944,16 +31454,7 @@
      "Town/istanbul_plaza_center",
      "Town/istanbul_stall_silk",
      "Town/istanbul_street_lamp",
-     "Town/istanbul_workshop_silk",
-     "Town/lisbon_bld_chapel",
-     "Town/lisbon_bld_market_stalls",
-     "Town/lisbon_house_1",
-     "Town/lisbon_plaza_center",
-     "Town/lisbon_stall_sugar",
-     "Town/lisbon_street_lamp",
-     "Town/lisbon_workshop_sugar",
-     "Town/london_plaza_center",
-     "Town/london_workshop_wool"
+     "Town/istanbul_workshop_silk"
     ],
     "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
     "nativeRuntimeVerified": false
@@ -29967,7 +31468,8 @@
    "downloadAttempts": 0,
    "newOriginalCount": 0,
    "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-   "renderedCount": 3,
+   "sceneRenderedCount": 2,
+   "renderedCount": 1,
    "renderFailures": [],
    "deferredTextureOriginals": [
     {
@@ -29979,7 +31481,9 @@
    "nativeRuntimeVerified": false,
    "sourceVisualObservationState": "FREE_VISION_QUOTA_RETRY_REQUIRED",
    "visualObservationCount": 0,
-   "visionRoute": "VERIFIED_FREE"
+   "sceneVisualObservationCount": 0,
+   "visionRoute": "VERIFIED_FREE",
+   "localVisionState": "OWNER_OPT_IN_MISSING"
   },
   "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
   "sourceVisualObservationState": "FREE_VISION_QUOTA_RETRY_REQUIRED"

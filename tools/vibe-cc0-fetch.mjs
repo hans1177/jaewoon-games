@@ -108,14 +108,26 @@ export async function acquire(src,libDir,{allowLocal=false,maxBytes=500*1024*102
     // 크기 상한을 두고 받고, 오너가 해시(downloadSha256)를 적어 뒀으면 반드시 일치해야 한다. 안전한 해제(zip-slip 방지).
     const tmpZip=path.join(libDir,`.dl-${src.id}.zip`);
     try{
-      const res=await fetch(src.downloadUrl,{redirect:'follow',signal:AbortSignal.timeout(120000)});
-      if(!res.ok)return {id:src.id,status:'DOWNLOAD_FAILED',error:'HTTP '+res.status};
-      if(Number(res.headers.get('content-length'))>maxBytes){await res.body?.cancel();return {id:src.id,status:'DOWNLOAD_TOO_LARGE'}}
-      const chunks=[];let size=0;
-      for await(const chunk of res.body){size+=chunk.length;if(size>maxBytes)return {id:src.id,status:'DOWNLOAD_TOO_LARGE'};chunks.push(Buffer.from(chunk))}
-      const buf=Buffer.concat(chunks,size),digest=crypto.createHash('sha256').update(buf).digest('hex');
+      let buf,size;
+      // 마레의 명시 수요에 연결된 회사 보관 ZIP은 해시 확인 후 재사용한다.
+      // 보관 파일이 없을 때만 공식 무료 주소를 사용하고 손상된 보관 파일은 우회하지 않는다.
+      if(src.mareSharedArchive&&fs.existsSync(src.mareSharedArchive.path)){
+        const archive=src.mareSharedArchive;
+        const stat=fs.lstatSync(archive.path);
+        if(!stat.isFile()||stat.isSymbolicLink()||stat.size!==archive.bytes)return {id:src.id,status:'ARCHIVE_EVIDENCE_MISMATCH'};
+        if(stat.size>maxBytes)return {id:src.id,status:'DOWNLOAD_TOO_LARGE'};
+        buf=fs.readFileSync(archive.path);size=buf.length;
+      }else{
+        const res=await fetch(src.downloadUrl,{redirect:src.mareOfficialPack?'error':'follow',signal:AbortSignal.timeout(120000)});
+        if(!res.ok)return {id:src.id,status:'DOWNLOAD_FAILED',error:'HTTP '+res.status};
+        if(Number(res.headers.get('content-length'))>maxBytes){await res.body?.cancel();return {id:src.id,status:'DOWNLOAD_TOO_LARGE'}}
+        const chunks=[];size=0;
+        for await(const chunk of res.body){size+=chunk.length;if(size>maxBytes)return {id:src.id,status:'DOWNLOAD_TOO_LARGE'};chunks.push(Buffer.from(chunk))}
+        buf=Buffer.concat(chunks,size);
+      }
+      const digest=crypto.createHash('sha256').update(buf).digest('hex');
       if(src.downloadSha256&&digest!==String(src.downloadSha256).toLowerCase())return {id:src.id,status:'HASH_MISMATCH'};
-      sourceFileEvidence={downloadUrl:src.downloadUrl,sourceSha256:digest,sourceBytes:size,visualQualityApproved:false,runtimeVerified:false};
+      sourceFileEvidence={downloadUrl:src.downloadUrl,sourceSha256:digest,sourceBytes:size,visualQualityApproved:false,runtimeVerified:false,...(src.mareSharedArchive?{sharedArchive:src.mareSharedArchive.sourcePath}:{})};
       fs.writeFileSync(tmpZip,buf);
       fs.mkdirSync(dest,{recursive:true});
       const r=extractZipSafe(tmpZip,dest);
@@ -157,8 +169,29 @@ export function plan({registry,repoRoot,libDir,family=null,sourceId=null,max=2,d
         const animal=typeof req.animal==='string'?req.animal:null;
         const unresolved=animal?(wanted.animalSourcePractice?.candidates||[]).some(x=>x.name===animal&&x.registrationApproved===false&&(x.sourcePreview?.failureReason||x.geometryQualityState==='SOURCE_GEOMETRY_REPAIR_REQUIRED'||x.state==='HELD_GLB_GEOMETRY_OUTSIDE_MOBILE_BUDGET'))&&!((wanted.animalSourcePractice?.candidates||[]).some(x=>x.name===animal&&x.registrationApproved===true)) : ['missing','using-stand-ins','missing-models-auto-practice'].includes(live.status);
         if(!unresolved||seen.has(req.sourceId)||have.has(req.sourceId))continue;
-        const src=(registry.externalSources||[]).find(x=>x.id===req.sourceId);
+        let src=(registry.externalSources||[]).find(x=>x.id===req.sourceId);
         if(!src||!candidateSources(registry,String(src.category),have).some(x=>x.id===src.id))continue;
+        // 로블록스 마레의 명시적 부족 수요에 한해 공식 Kenney ZIP을 기존 확보기에 연결.
+        // 회사 원장의 CC0/자동확보 조건과 공급처 페이지 슬러그를 먼저 대조한다.
+        if(wanted.game==='mare-essentia'&&req.officialZip){
+          const slug=/^https:\/\/kenney\.nl\/assets\/([a-z0-9-]+)$/.exec(String(src.sourceUrl||''))?.[1];
+          const url=/^https:\/\/kenney\.nl\/media\/pages\/assets\/([a-z0-9-]+)\/[a-f0-9]+-[0-9]+\/(kenney_[a-z0-9_.-]+\.zip)$/.exec(String(req.officialZip));
+          if(!slug||!url||url[1]!==slug||!Array.isArray(src.platformTargets)||!src.platformTargets.includes('ROBLOX')||src.gameUseForbidden===true){
+            demand.push({demandId:row.id,sourceId:src.id,state:'OFFICIAL_PACK_POLICY_REJECTED'});continue;
+          }
+          src={...src,downloadUrl:req.officialZip,mareOfficialPack:true};
+          if(req.sharedArchive){
+            let archive;
+            try{
+              const manifest=JSON.parse(fs.readFileSync(path.join(repoRoot,'assets/asset-manifest.json'),'utf8'));
+              archive=manifest.sharedOriginalArchives.packs.find(x=>x.sourcePath===req.sharedArchive&&x.file===url[2]);
+            }catch{}
+            if(!archive||archive.sourceOnly!==true||!isCc0(archive.licenseDeclared)||!/^[a-f0-9]{64}$/.test(archive.sha256||'')||!Number.isSafeInteger(archive.bytes)||archive.bytes<=0||!/^assets\/external\/[a-zA-Z0-9_./-]+\.zip$/.test(archive.sourcePath)||archive.sourcePath.split('/').some(p=>['.','..',''].includes(p))){
+              demand.push({demandId:row.id,sourceId:src.id,state:'SHARED_ARCHIVE_EVIDENCE_MISSING'});continue;
+            }
+            src={...src,downloadSha256:archive.sha256,mareSharedArchive:{path:path.resolve(repoRoot,archive.sourcePath),sourcePath:archive.sourcePath,bytes:archive.bytes}};
+          }
+        }
         const method=methodFor(src,{allowLocal});
         if(method==='manual'){demand.push({demandId:row.id,sourceId:src.id,family:src.category,state:'NO_AUTOMATIC_SOURCE'});continue;}
         if((perFamily[src.category]||0)>=max)continue;

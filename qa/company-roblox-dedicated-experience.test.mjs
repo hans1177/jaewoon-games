@@ -639,12 +639,12 @@ test('Mare scheduled verified asset registration dispatches existing publisher o
   const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
   const publisher=fs.readFileSync('.github/workflows/owner-mare-essentia-direct-publish.yml','utf8');
   const studio=fs.readFileSync('.github/workflows/studio-autoqa.yml','utf8');
-  assert.match(workflow,/id: registered_commit\s*\n\s*if: always\(\)/);
+  assert.ok(workflow.includes("id: registered_commit\n        if: ${{ always() && (inputs.studio_reregister != true || steps.asset_registration.outcome == 'success') }}"));
   assert.ok(workflow.includes('[[ "$MARE_ASSET_OUTCOME" == "success" ]] && ! git diff --quiet HEAD -- "$registry" "$ids"'));
   assert.ok(workflow.includes('for f in "$registry" "$ids"; do'));
   assert.ok(workflow.includes('MARE_ASSET_PUBLISH_HANDOFF_NOT_VERIFIED:$f'));
   assert.ok(workflow.includes('echo "registered_change=$changed" >> "$GITHUB_OUTPUT"'));
-  assert.ok(workflow.includes("success() && inputs.studio_regrant != true && (inputs.publish_after_register == true || (steps.asset_registration.outcome == 'success' && steps.registered_commit.outputs.registered_change == 'true'))"));
+  assert.ok(workflow.includes("success() && ((inputs.studio_regrant != true && inputs.publish_after_register == true) || ((inputs.studio_regrant != true || inputs.studio_reregister == true) && steps.asset_registration.outcome == 'success' && steps.registered_commit.outputs.registered_change == 'true'))"));
   assert.ok(workflow.includes('gh workflow run owner-mare-essentia-direct-publish.yml --ref main -f universe_id="$MARE_PUBLISH_UNIVERSE"'));
   assert.ok(workflow.includes('MARE_ASSET_PUBLISH_REQUESTED=YES'));
   assert.ok(publisher.includes('MARE_ASSET_ID_OR_UNIVERSE_GRANT_UNVERIFIED:'));
@@ -724,7 +724,12 @@ test('Mare trade 69-item 3D practice stays source-bound and feeds existing Vibe 
   assert.match(sourceSearch,/MARE_ANIMAL_SOURCE_SEARCH_BATCH_DEFERRED/);
   assert.match(sourceSearch,/if \(limited \|\| denied\) \{[\s\S]*?break;/);
   assert.doesNotMatch(sourceSearch,/console\.log\([^\n]*diagnostic/);
-  assert.match(sourceSearch,/pending\.length\|\|reviewedSceneModels\.length/);
+  assert.match(sourceSearch,/pending\.length\|\|reviewedSceneModels\.length\|\|sceneIntakePending\.size/);
+  assert.match(sourceSearch,/entry\.status !== 'accepted'/);
+  assert.match(sourceSearch,/row\.sourceSha256 !== digest[\s\S]*?row\.usePermissionGranted === true/);
+  assert.match(sourceSearch,/proof\.reviewedSha256 !== digest[\s\S]*?proof\.historicalFitVerified !== true/);
+  assert.match(sourceSearch,/crypto\.createHash\('sha256'\)\.update\(bytes\)\.digest\('hex'\) !== digest/);
+  assert.match(sourceSearch,/sceneIntakePending\.add\(id\)/);
   assert.ok(workflow.indexOf('id: animal_practice') < workflow.indexOf('id: card_recovery'),'scheduled animal preflight precedes card recovery mode selection');
   assert.match(workflow,/old\.get\('sourceSha256'\)!=review\.get\('replacesSha256'\)/);
   assert.match(workflow,/hashlib\.sha256\(raw\)\.hexdigest\(\)!=digest/);
@@ -1230,6 +1235,99 @@ print('MARE_HISTORICAL_RENDER_FIXTURES=PASS')
   assert.match(execFileSync('python3',['-c',fixture],{encoding:'utf8',timeout:15000}),/MARE_HISTORICAL_RENDER_FIXTURES=PASS/);
 });
 
+// [배경 원본] 기존 세 자리 렌더와 실제 원본 해시 검수 연결을 검증한다.
+test('Mare held scene models enter existing bounded preview without animal or registration promotion',()=>{
+  const source=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
+  const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  const fixture=String.raw`
+import ast,pathlib,textwrap
+s=pathlib.Path('tools/devloop/assets_wanted.py').read_text(encoding='utf8')
+ast.parse(s)
+start=s.index('    selected = []',s.index('def render_animal_review_candidates('))
+end=s.index('    quality_selected = ',start)
+code=compile(textwrap.dedent(s[start:end]),'scene-preview-selection','exec')
+animals=[{'name':n} for n in ('goat','cow','horse')]
+scene={'name':'sea_coast','sceneKind':'Naval'}
+def check(scene,expected):
+    ordered=animals+[scene]
+    scope={'ordered':ordered,'quality':animals[:1],'retry':[],'preferred':animals,'fresh':ordered,'deferred':[]}
+    exec(code,scope)
+    selected=scope['selected']
+    assert len(selected)==3 and len([row for row in selected if not row.get('sceneKind')])>=2
+    assert (selected[0] is scene)==expected
+check(scene,True)
+check(dict(scene,sourceVisualObservation={'state':'SOURCE_VISUAL_OBSERVED_ONLY'}),False)
+check(dict(scene,sourceProvenanceVerified=True,sourceVisualObservation={'state':'SOURCE_VISUAL_OBSERVED_ONLY'}),True)
+check(dict(scene,sourceVisualContentReview={'registrationApproved':True}),False)
+check(dict(scene,sourceVisualObservation={'state':'VISUAL_CONTENT_BLOCKED'}),False)
+part=dict(scene,name='regional_part',regionalAdaptationRequired=True)
+exact=dict(scene,name='exact',sourceProvenanceVerified=True)
+ordered=[part]+animals+[exact]
+scope={'ordered':ordered,'quality':animals[:1],'retry':[],'preferred':animals,'fresh':ordered,'deferred':[]}
+exec(code,scope)
+assert scope['selected'][0] is exact
+print('MARE_SCENE_PREVIEW_SELECTION=PASS')
+`;
+  assert.match(execFileSync('python3',['-c',fixture],{encoding:'utf8',timeout:15000}),/MARE_SCENE_PREVIEW_SELECTION=PASS/);
+  assert.match(source,/scene_targets\.get\(match\[1\]\) != kind/);
+  assert.match(source,/SCENE_SOURCE_HASH/);
+  assert.match(source,/report\["sceneCandidates" if scene else "candidates"\]\.append/);
+  assert.match(source,/SCENE_GEOMETRY_MEASURED/);
+  assert.match(uploader,/audit\?\.sceneCandidates/);
+  assert.match(uploader,/row\.sourceSha256!==preview\.sourceMemberSha256/);
+  assert.match(uploader,/subjectMatch:value\.subjectMatch/);
+  assert.match(uploader,/reviewScope:'SOURCE_OBSERVATION_ONLY'/);
+  assert.ok(source.includes('from studio_report import health'));
+  assert.ok(source.includes('"semanticVerified": False'));
+  assert.ok(source.includes('SOURCE_PREVIEW_EMPTY_PIXELS'));
+  assert.ok(uploader.includes('SOURCE_NATIVE_IMAGE_EVIDENCE_INVALID'));
+  assert.ok(uploader.includes('LOCAL_SERVICE_UNREACHABLE'));
+  assert.ok(uploader.includes('LOCAL_MODEL_NOT_AVAILABLE'));
+  assert.ok(uploader.includes('MARE_LOCAL_VISION_STATE='));
+  assert.ok(uploader.includes('reviewEnabled && !localConfigured && freeKey'));
+  assert.match(uploader,/review\?\.reviewScope!=='SOURCE_REGISTRATION_ONLY'/);
+  execFileSync('node',['--check','tools/mare-essentia-upload-assets.mjs'],{timeout:15000});
+});
+
+// [배경 자동승인] 동일한 원작과 3방향 검수 증거만 기존 등록기에 인계한다.
+test('Mare scene auto approval preserves provenance and rejects incomplete evidence',()=>{
+  const source=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  const start=source.indexOf('      if(scene){\n        // [자동 승인]');
+  const end=source.indexOf('      if(quality){\n        const compared=value.comparison;',start);
+  assert.ok(start>=0&&end>start);
+  const issue=new Function('scene','row','review','sceneProof','sourceRevision',source.slice(start,end));
+  const digest='a'.repeat(64), revision='b'.repeat(40), id='Naval/ship', file='roblox-games/mare-essentia/assets/inbox-hold/Naval/gobkit-free-ship.glb';
+  const frames=['c','d','e'].map(c=>c.repeat(64));
+  const proof={originalModelHandcrafted:true,originalModelHandcraftedVerified:true,sourceModelingMethod:'verified mesh provenance',
+    license:'CC0-1.0',commercialUseAllowed:true,sourceSha256:digest,originalSha256:digest,candidateTargetIds:[id],
+    publisherEntry:{name:'ship',url:'https://gobkit.com/freebies/ships/ship.glb'},source:'https://gobkit.com/freebies/ships/ship.glb'};
+  const review={state:'SOURCE_VISUAL_OBSERVED_ONLY',targetAssetKey:id,sourceMemberSha256:digest,sourceRevision:revision,
+    frameSha256:frames,responseSha256:'f'.repeat(64),subjectMatch:true,contentSafe:true,silhouetteClear:true,uncertain:false};
+  const make=()=>({sceneKind:'Naval',name:'ship',source:file,sourceSha256:digest,sourceUrl:proof.source,targets:[id],sourceVisualObservation:review});
+  const row=make();issue(true,row,review,proof,revision);
+  assert.equal(row.sourceVisualContentReview?.registrationApproved,true);
+  for(const changed of [{originalModelHandcraftedVerified:false},{regionalAdaptationRequired:true},{sourceSha256:'0'.repeat(64)},{candidateTargetIds:['Town/ship']}]) {
+    const other=make();issue(true,other,review,{...proof,...changed},revision);
+    assert.equal(other.sourceVisualContentReview,undefined);
+  }
+  const rejected=make();issue(true,rejected,{...review,state:'VISUAL_OBSERVATION_UNCERTAIN'},proof,revision);
+  assert.equal(rejected.sourceVisualContentReview,undefined);
+  const gateStart=source.indexOf('      const autoApproved=contentSafety.autonomousVibeReview');
+  const gateEnd=source.indexOf('      const review = proof.sourceVisualContentReview',gateStart);
+  assert.ok(gateStart>=0&&gateEnd>gateStart);
+  const gate=new Function('contentSafety','proof','auto','observation','entry','id','name',source.slice(gateStart,gateEnd)+'return autoApproved;');
+  const policy={autonomousVibeReview:{enabled:true}};
+  const check=(candidate=row,observation=review,original=proof,approval=row.sourceVisualContentReview)=>gate(policy,original,approval,observation,candidate,id,'ship');
+  assert.equal(check(),true);
+  assert.equal(check({...row,regionalAdaptationRequired:true}),false);
+  assert.equal(check(row,{...review,contentSafe:false}),false);
+  assert.equal(check(row,{...review,responseSha256:'0'.repeat(64)}),false);
+  assert.equal(check(row,review,{...proof,originalModelHandcraftedVerified:false}),false);
+  assert.equal(check(row,review,proof,{...row.sourceVisualContentReview,nativeRuntimeVerified:true}),false);
+  assert.match(source,/proof\.sourceVisualContentReview \|\| \(autoApproved\?auto:null\)/);
+  assert.match(source,/reviewedSceneModels\.push\(\{kind,name,file/);
+});
+
 // [정적 배치 진단] 기존 주점 prop과 항구 stack 호출만 정확히 추적한다.
 test('Mare reference audit recognizes existing scene placement without claiming native placement',()=>{
   const fixture=String.raw`
@@ -1290,6 +1388,58 @@ print('MARE_EXISTING_ACCESSORY_BUDGET_FIXTURE=PASS')
 });
 
 // [동물 원본 기하 QA] 실제 바이너리 접근 범위·인덱스·모바일 예산을 확인한다.
+test('ambientCG recovery only accepts the pinned original archive and map hashes',()=>{
+  const script=String.raw`
+import ast, hashlib, io, json, re, zipfile
+from pathlib import Path
+tree=ast.parse(Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
+fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='verify_ambientcg_source_pack')
+exec(compile(ast.Module(body=[fn],type_ignores=[]),'material-pack','exec'))
+maps={};out=io.BytesIO()
+with zipfile.ZipFile(out,'w') as z:
+    for channel, suffix in [('color','Color'),('normal','NormalGL'),('roughness','Roughness')]:
+        name='Wood062_1K-PNG_'+suffix+'.png'
+        body=b'\x89PNG\r\n\x1a\n'+channel.encode()
+        maps[channel]={'sourceArchiveEntry':name,'bytes':len(body),'sha256':hashlib.sha256(body).hexdigest()}
+        z.writestr(name,body)
+data=out.getvalue();digest=hashlib.sha256(data).hexdigest()
+material={'id':'Wood062','license':'CC0-1.0','sourceUrl':'https://ambientcg.com/a/Wood062','licenseEvidenceUrl':'https://docs.ambientcg.com/license/','sourceArchiveBytes':len(data),'sourceArchiveSha256':digest,'maps':maps}
+proof={'sourceAcquisition':'AMBIENTCG_PINNED_MATERIAL_HELD_ONLY','source':'https://ambientcg.com/get?file=Wood062_1K-PNG.zip','sourcePage':material['sourceUrl'],'licenseEvidenceUrl':material['licenseEvidenceUrl'],'license':'CC0-1.0','bytes':len(data),'sourceSha256':digest,'registrationApproved':False,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False}
+assert verify_ambientcg_source_pack(data,proof,material)
+for bad in ({**proof,'registrationApproved':True},{**proof,'sourceSha256':'0'*64}):
+    try: verify_ambientcg_source_pack(data,bad,material)
+    except ValueError: continue
+    raise AssertionError('invalid material pack accepted')
+`;
+  execFileSync('python3',['-c',script],{stdio:'pipe'});
+});
+
+test('Poly Haven official original pack preserves all glTF dependencies and rejects altered bytes',()=>{
+  const script=String.raw`
+import ast, hashlib, io, json, re, zipfile
+from pathlib import Path
+tree=ast.parse(Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
+fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='verify_polyhaven_source_pack')
+exec(compile(ast.Module(body=[fn],type_ignores=[]),'source-pack','exec'))
+files={'crate.gltf':json.dumps({'asset':{'version':'2.0'},'meshes':[{}],'buffers':[{'uri':'crate.bin'}]}).encode(),'crate.bin':b'original'}
+out=io.BytesIO()
+with zipfile.ZipFile(out,'w') as z:
+    for name,body in files.items(): z.writestr(name,body)
+data=out.getvalue()
+proof={'publisherAssetId':'wooden_crate_01','sourceAcquisition':'POLYHAVEN_SOURCE_PACK_HELD_ONLY','sourcePage':'https://polyhaven.com/a/wooden_crate_01','licenseEvidenceUrl':'https://polyhaven.com/license','license':'CC0-1.0','commercialUseAllowed':True,'registration':'PENDING_SOURCE_CONVERSION_AND_VISUAL_REVIEW','registrationApproved':False,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'bytes':len(data),'sourceSha256':hashlib.sha256(data).hexdigest(),'modelMember':'crate.gltf','members':{n:{'url':'https://dl.polyhaven.org/file/ph-assets/Models/'+n,'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest(),'md5':hashlib.md5(b).hexdigest()} for n,b in files.items()}}
+assert verify_polyhaven_source_pack(data,proof)
+for bad in ({**proof,'registrationApproved':True},{**proof,'sourceSha256':'0'*64},{**proof,'members':{**proof['members'],'crate.bin':{**proof['members']['crate.bin'],'sha256':'0'*64}}}):
+    try: verify_polyhaven_source_pack(data,bad)
+    except ValueError: continue
+    raise AssertionError('invalid pack accepted')
+`;
+  execFileSync('python3',['-c',script],{stdio:'pipe'});
+  const code=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
+  const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
+  assert.ok(code.includes('collect_official_scene_sources(report, scene_targets, blocked_paths, blocked_hashes, registry, seen)'));
+  assert.ok(workflow.includes('MARE_POLYHAVEN_PACK_INVALID'));
+});
+
 test('Mare held animal mesh geometry rejects malformed bytes and cannot grant visual approval',()=>{
   const script=String.raw`
 import ast, csv, json, struct, math, hashlib, os, re, tempfile, http.client
@@ -2032,10 +2182,10 @@ test('Mare naval steering, sixteen regional coasts, dynamic weather, mobile HUD,
   assert.match(src,/folder:SetAttribute\("NavalEnvironmentCount", #coasts\)/);
   assert.match(src,/folder:SetAttribute\("NavalTimePhase", phase\)/);
   // 실제 야간 촬영에서 선체가 거의 검게 보인 회귀: 최초 진입과 시간 갱신 모두 같은 야간 광량.
-  for (const value of ['Color3.fromRGB(175, 191, 211)','Color3.fromRGB(150, 164, 181)','math.max(savedLighting.exposure, 0.95)']) {
+  for (const value of ['Color3.fromRGB(205, 216, 232)','Color3.fromRGB(185, 199, 218)','math.max(savedLighting.exposure, 1.55)']) {
     assert.equal(src.split(value).length-1,2,'night entry and time cycle share light floor');
   }
-  assert.ok(src.includes('colorGrade.Brightness = 0.13 - 0.105 * daylight'));
+  assert.ok(src.includes('colorGrade.Brightness = 0.20 - 0.175 * daylight'));
   assert.ok(src.includes('lighting.Ambient, lighting.ExposureCompensation = savedLighting.indoorAmbient, savedLighting.exposure'));
   const mobileSteps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
   assert.ok(mobileSteps.some(x=>x.code?.includes('UI_MOBILE_PORTRAIT_FIT_SIMULATED')&&x.code.includes('math.floor(safe.Y)-16')));
@@ -3362,11 +3512,11 @@ def save_entry():
     pending.write_text(json.dumps({'gameId':'mare-essentia','universeId':'100','assets':{'Naval/ship-refit-basic-p0':entry}}))
 save_entry()
 assert 'UNIFIED_ALREADY_RECORDED' in run('100','200')
-assert "PREFLIGHT=REJECTED: 'Naval/ship-v5-mobile'" in run('100','200',True)
+assert 'PREFLIGHT=REJECTED: REFINED_PRIVATE_PARENT_NOT_APPROVED' in run('100','200',True)
 entry['registrationStatus']='UPLOAD_REQUEST_RESERVED'; save_entry()
 assert 'UNIFIED_RESUME_EVIDENCE_INVALID' in run('100','200',True)
 entry['registrationStatus']='ASSET_ID_ISSUED_PERMISSION_PENDING'; entry['assetId']='300'; save_entry()
-assert "PREFLIGHT=REJECTED: 'Naval/ship-v5-mobile'" in run('100','200',True)
+assert 'PREFLIGHT=REJECTED: REFINED_PRIVATE_PARENT_NOT_APPROVED' in run('100','200',True)
 entry['reviewSha256']='c'*64; save_entry()
 assert 'UNIFIED_RESUME_EVIDENCE_INVALID' in run('100','200',True)
 pending.unlink()
@@ -3402,9 +3552,14 @@ test('강화 통합형 업로드는 기존 등록 루프와 원격 미장착 장
   assert.ok(upload.includes('REFINED_REGISTER_ASSET_ID_CONFLICT'));
   assert.ok(upload.includes("registrationStatus='REGISTERED_PRIVATE_RUNTIME_QA_PENDING'"));
   assert.ok(source.includes("refinedPlan ? refinedLedgerPath : JSON_OUT"));
-  const finish=source.slice(source.indexOf("const row=registry.assets['Naval/'+refinedPlan.name]"));
-  assert.ok(finish.indexOf('process.exit(confirmed?0:1)')<finish.indexOf('await fs.writeFile(JSON_OUT'));
-  assert.ok(finish.indexOf('process.exit(confirmed?0:1)')<finish.indexOf('await fs.writeFile(LUAU_OUT'));
+  const finishStart=source.indexOf("const row=registry.assets[refinedPlan.kind+'/'+refinedPlan.name]");
+  assert.ok(finishStart>=0,'refined registration completion must exist');
+  const finish=source.slice(finishStart);
+  const exit=finish.indexOf('process.exit(confirmed?0:1)');
+  const activeRegistryWrite=finish.indexOf('await fs.writeFile(JSON_OUT');
+  const activeLuauWrite=finish.indexOf('await fs.writeFile(LUAU_OUT');
+  assert.ok(exit>=0 && activeRegistryWrite>exit);
+  assert.ok(exit>=0 && activeLuauWrite>exit);
   const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
   assert.ok(workflow.includes('gh workflow run owner-mare-essentia-direct-publish.yml --ref main'));
 });
@@ -3485,6 +3640,11 @@ test('문화권 데이터셋 수급은 기존 보관 경로에서 CC0와 동일 
   assert.ok(workflow.includes('MARE_RESIDENT_DATASET_PROOF_INVALID'));
   // 기존 수급 대상은 튜플이므로 랜드마크 한 건과 주민 두 건을 같은 자료형으로 결합한다.
   assert.ok(residentCollector.includes('targets = (landmark,) + targets[:2]'));
+  assert.ok(residentCollector.includes('for query in ordered_queries[:2]:'));
+  assert.ok(residentCollector.includes('MARE_DATASET_SOURCE_FAILURE'));
+  assert.ok(residentCollector.includes('if http_status in (429, 503):'));
+  assert.ok(code.includes('MARE_SOURCE_ARCHIVE_INVENTORY_UNAVAILABLE'));
+  assert.ok(code.includes('for row in report["candidates"] if row.get("modelMembers")'));
   execFileSync('python3',['-c','targets=(("a",),("b",),("c",)); landmark=("town",); selected=(landmark,)+targets[:2]; assert selected==(landmark,targets[0],targets[1])'],{encoding:'utf8'});
   assert.ok(residentCollector.includes('"Town/" + name in observed'));
   assert.ok(residentCollector.includes('proof["regionalAdaptationRequired"] = True'));
