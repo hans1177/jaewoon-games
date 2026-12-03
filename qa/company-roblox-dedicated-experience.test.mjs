@@ -1380,6 +1380,58 @@ print('MARE_EXISTING_ACCESSORY_BUDGET_FIXTURE=PASS')
 });
 
 // [동물 원본 기하 QA] 실제 바이너리 접근 범위·인덱스·모바일 예산을 확인한다.
+test('ambientCG recovery only accepts the pinned original archive and map hashes',()=>{
+  const script=String.raw`
+import ast, hashlib, io, json, re, zipfile
+from pathlib import Path
+tree=ast.parse(Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
+fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='verify_ambientcg_source_pack')
+exec(compile(ast.Module(body=[fn],type_ignores=[]),'material-pack','exec'))
+maps={};out=io.BytesIO()
+with zipfile.ZipFile(out,'w') as z:
+    for channel, suffix in [('color','Color'),('normal','NormalGL'),('roughness','Roughness')]:
+        name='Wood062_1K-PNG_'+suffix+'.png'
+        body=b'\x89PNG\r\n\x1a\n'+channel.encode()
+        maps[channel]={'sourceArchiveEntry':name,'bytes':len(body),'sha256':hashlib.sha256(body).hexdigest()}
+        z.writestr(name,body)
+data=out.getvalue();digest=hashlib.sha256(data).hexdigest()
+material={'id':'Wood062','license':'CC0-1.0','sourceUrl':'https://ambientcg.com/a/Wood062','licenseEvidenceUrl':'https://docs.ambientcg.com/license/','sourceArchiveBytes':len(data),'sourceArchiveSha256':digest,'maps':maps}
+proof={'sourceAcquisition':'AMBIENTCG_PINNED_MATERIAL_HELD_ONLY','source':'https://ambientcg.com/get?file=Wood062_1K-PNG.zip','sourcePage':material['sourceUrl'],'licenseEvidenceUrl':material['licenseEvidenceUrl'],'license':'CC0-1.0','bytes':len(data),'sourceSha256':digest,'registrationApproved':False,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False}
+assert verify_ambientcg_source_pack(data,proof,material)
+for bad in ({**proof,'registrationApproved':True},{**proof,'sourceSha256':'0'*64}):
+    try: verify_ambientcg_source_pack(data,bad,material)
+    except ValueError: continue
+    raise AssertionError('invalid material pack accepted')
+`;
+  execFileSync('python3',['-c',script],{stdio:'pipe'});
+});
+
+test('Poly Haven official original pack preserves all glTF dependencies and rejects altered bytes',()=>{
+  const script=String.raw`
+import ast, hashlib, io, json, re, zipfile
+from pathlib import Path
+tree=ast.parse(Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
+fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='verify_polyhaven_source_pack')
+exec(compile(ast.Module(body=[fn],type_ignores=[]),'source-pack','exec'))
+files={'crate.gltf':json.dumps({'asset':{'version':'2.0'},'meshes':[{}],'buffers':[{'uri':'crate.bin'}]}).encode(),'crate.bin':b'original'}
+out=io.BytesIO()
+with zipfile.ZipFile(out,'w') as z:
+    for name,body in files.items(): z.writestr(name,body)
+data=out.getvalue()
+proof={'publisherAssetId':'wooden_crate_01','sourceAcquisition':'POLYHAVEN_SOURCE_PACK_HELD_ONLY','sourcePage':'https://polyhaven.com/a/wooden_crate_01','licenseEvidenceUrl':'https://polyhaven.com/license','license':'CC0-1.0','commercialUseAllowed':True,'registration':'PENDING_SOURCE_CONVERSION_AND_VISUAL_REVIEW','registrationApproved':False,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'bytes':len(data),'sourceSha256':hashlib.sha256(data).hexdigest(),'modelMember':'crate.gltf','members':{n:{'url':'https://dl.polyhaven.org/file/ph-assets/Models/'+n,'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest(),'md5':hashlib.md5(b).hexdigest()} for n,b in files.items()}}
+assert verify_polyhaven_source_pack(data,proof)
+for bad in ({**proof,'registrationApproved':True},{**proof,'sourceSha256':'0'*64},{**proof,'members':{**proof['members'],'crate.bin':{**proof['members']['crate.bin'],'sha256':'0'*64}}}):
+    try: verify_polyhaven_source_pack(data,bad)
+    except ValueError: continue
+    raise AssertionError('invalid pack accepted')
+`;
+  execFileSync('python3',['-c',script],{stdio:'pipe'});
+  const code=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
+  const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
+  assert.ok(code.includes('collect_official_scene_sources(report, scene_targets, blocked_paths, blocked_hashes, registry, seen)'));
+  assert.ok(workflow.includes('MARE_POLYHAVEN_PACK_INVALID'));
+});
+
 test('Mare held animal mesh geometry rejects malformed bytes and cannot grant visual approval',()=>{
   const script=String.raw`
 import ast, csv, json, struct, math, hashlib, os, re, tempfile, http.client
