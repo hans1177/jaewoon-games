@@ -52,8 +52,22 @@ test('승인된 카드 원본만 하나 선택하고 기존 ID에 다른 원본�
   assert.ok(uploader.includes("item.kind === 'CardArt' && !regionalCardArt && (approvedImages[id] ||"));
   assert.ok(uploader.includes('MODEL_ORIGINAL_REVIEW_REQUIRED'));
   assert.ok(uploader.includes('MARE_ASSET_REPLACEMENT_ROLLBACK=OLD_IDS_PRESERVED'));
-  assert.ok(wf.includes("event_title_(?:ship|parchment)|history_(?:open|map|record)"));
-  assert.ok(wf.includes("hashlib.sha256(raw).hexdigest()!=digest"));
+  // 승인 원화 전체 복구기의 실제 파일명 규칙 및 기존 번호 보호를 검증한다.
+  const recoveryStart=wf.indexOf("id: card_recovery");
+  const recoveryEnd=wf.indexOf("PYRECOVERY\n",recoveryStart);
+  assert.ok(recoveryStart>=0 && recoveryEnd>recoveryStart);
+  const recovery=wf.slice(recoveryStart,recoveryEnd);
+  assert.ok(recovery.includes("for card,digest in doc.get('approved',{}).items():"));
+  const rule=recovery.match(/re\.fullmatch\(r'([^']+)',card\)/);
+  assert.ok(rule);
+  const exact=new RegExp('^(?:'+rule[1]+')$');
+  for(const name of ['event_title_ship','event_title_parchment','history_open','history_map','history_record']) assert.ok(exact.test('CardArt/'+name),name);
+  for(const name of ['CardArt/../history_open','Other/history_open','CardArt/history_open.png']) assert.ok(!exact.test(name),name);
+  assert.ok(recovery.includes("name in sealed or card in doc.get('modelOriginals',{})"));
+  assert.ok(recovery.includes("old.get('sourceSha256')==digest and old.get('usePermissionGranted') is True"));
+  assert.ok(recovery.includes("not old.get('sourceSha256') and old.get('usePermissionGranted') is True"));
+  assert.ok(recovery.includes("source.is_symlink()"));
+  assert.ok(recovery.includes("hashlib.sha256(raw).hexdigest()!=digest"));
 });
 
 test('재질은 기존 실제 업로더의 CC0 출처 및 해시 조건을 먼저 검증한다', () => {
@@ -111,7 +125,19 @@ test('기존 실패가 있으면 승인된 카드배틀 화면 교체의 반복 
   assert.ok(review.includes('approved_doc.get("approved", {}).get(card) != digest'));
   assert.ok(review.includes('status="pending_review"'));
   assert.ok(review.includes('continue'));
-  assert.ok(uploader.includes('ency_(?:bg_book|tab_sheet|map_world|scale_people)'));
+  // 현재 등록기는 정확한 승인 이름을 직접 구성한다.
+  const namesStart=uploader.indexOf('const approvedCardNames = new Set();');
+  const namesEnd=uploader.indexOf('// [기존 원본 등록기]',namesStart);
+  assert.ok(namesStart>=0 && namesEnd>namesStart);
+  const collect=new Function('cardApprovalDocument',uploader.slice(namesStart,namesEnd)+'return approvedCardNames;');
+  const ids=['ency_bg_book','ency_tab_sheet','ency_map_world','ency_scale_people'];
+  const approved=Object.fromEntries(ids.map(id=>['CardArt/'+id,'a'.repeat(64)]));
+  const names=collect({approved:{...approved,'Goods/ency_unapproved':'b'.repeat(64)}});
+  for(const id of ids) assert.ok(names.has(id+'.png'),id);
+  assert.ok(!names.has('ency_unapproved.png'));
+  assert.equal(collect({approved:{}}).size,0);
+  assert.ok(uploader.includes("!approvedCardNames.has(f)"));
+  assert.ok(uploader.includes('actual === approved'));
 });
 
 
@@ -218,4 +244,93 @@ print("UNCHANGED_REPORT_FIXTURES=6")
   const result = spawnSync('python3', ['-c', script], {encoding:'utf8',timeout:15000});
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /UNCHANGED_REPORT_FIXTURES=6/);
+});
+
+
+test('주민 드롭박스 실제 내장 재질과 원본 해시를 검증하고 시각 승인 전에는 등록하지 않는다', async()=>{
+  const crypto=await import('node:crypto'),path=await import('node:path');
+  const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  const start=uploader.indexOf('      const residentIntake = characterFinish');
+  const end=uploader.indexOf('      // [오너 자체 외형]',start);
+  assert.ok(start>=0&&end>start);
+  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+  const check=new AsyncFunction('sourceLicense','bytesInput','f','blockedHashes','crypto','path',
+    'const ROOT="",dir="people",kind="People",name=f.slice(0,-4),sourceFileName=f,compressedGlb=false,characterFinish=true;'+
+    'const fs={readFile:async()=>bytesInput},planFailures=[],logs=[],console={log:(...a)=>logs.push(a),error:(...a)=>logs.push(a)};'+
+    'for(const once of [0]){'+uploader.slice(start,end)+'return {entered:false,planFailures,logs};}return {entered:true,planFailures,logs};');
+  const load=name=>{
+    const f=name+'.glb',file='roblox-games/mare-essentia/assets/people/'+f;
+    return {f,bytes:fs.readFileSync(file),proof:JSON.parse(fs.readFileSync(file+'.license.json','utf8'))};
+  };
+  for(const name of ['outfit_korea_vest_female','hair_seasia_male','acc_china_guanmao']){
+    const {f,bytes,proof}=load(name);
+    const result=await check(proof,bytes,f,new Set(),crypto,path);
+    assert.equal(result.entered,true,name);
+    assert.equal(result.planFailures.length,0,name);
+    const verified=result.logs.find(row=>row[0]==='MARE_RESIDENT_EMBEDDED_PBR_VERIFIED');
+    assert.ok(verified,name);
+    const report=JSON.parse(verified[2]);
+    assert.equal(report.registrationStatus,'HOLD_VISUAL_FIT_QA');
+    for(const key of ['pbrColorMap','pbrNormalMap','pbrRoughnessMetallicMap'])
+      assert.ok(report[key].length&&report[key].every(h=>/^[a-f0-9]{64}$/.test(h)));
+    await assert.rejects(()=>check(proof,bytes,f,new Set([report.sourceSha256]),crypto,path),/SOURCE_HASH_INVALID/);
+    const wrong=Buffer.from(bytes);wrong[wrong.length-1]^=1;
+    await assert.rejects(()=>check(proof,wrong,f,new Set(),crypto,path),/SOURCE_HASH_INVALID/);
+  }
+  // 전체 보류 원본: 재질 정상, 실제 누락, 원본 오류를 구분한다.
+  const safety=JSON.parse(fs.readFileSync('company-learning/platform-release-roadmap.json','utf8')).livingMotionVisualQualityContract.assetAdaptation.contentSafety;
+  assert.equal(safety.enabled,true);
+  const blocked=new Set(safety.blockedAssets.flatMap(row=>row.sha256||[]));
+  const dir='roblox-games/mare-essentia/assets/people/';
+  const summary={verified:[],missing:[],invalid:[]};
+  const pending=fs.readdirSync(dir).filter(file=>/^(?:outfit_|hair_|acc_).*\.glb$/.test(file)).sort().filter(file=>{
+    const proof=JSON.parse(fs.readFileSync(dir+file+'.license.json','utf8'));
+    const original=proof.dropboxOriginalProof||proof;
+    return original.source==='owner-directed-original-resident-appearance'
+      && original.reviewStatus==='HOLD_PENDING_VISUAL_AND_R15_QA';
+  });
+  assert.ok(pending.length>0,'실제 주민 보류 원본 필요');
+  for(const file of pending){
+    const {f,bytes,proof}=load(file.slice(0,-4));
+    try {
+      const report=await check(proof,bytes,f,blocked,crypto,path);
+      assert.equal(report.entered,true,f);
+      const verified=report.logs.find(row=>row[0]==='MARE_RESIDENT_EMBEDDED_PBR_VERIFIED');
+      if(verified){
+        assert.equal(report.planFailures.length,0,f);
+        const evidence=JSON.parse(verified[2]);
+        assert.equal(evidence.registrationStatus,'HOLD_VISUAL_FIT_QA');
+        assert.equal(evidence.sourceSha256,crypto.createHash('sha256').update(bytes).digest('hex'));
+        for(const key of ['pbrColorMap','pbrNormalMap','pbrRoughnessMetallicMap'])
+          assert.ok(evidence[key].length&&evidence[key].every(h=>/^[a-f0-9]{64}$/.test(h)),f);
+        summary.verified.push(f);
+      } else {
+        assert.equal(report.planFailures.length,1,f);
+        assert.match(report.planFailures[0],/R15_CHARACTER_PBR_ACTUAL_MISSING:/);
+        summary.missing.push({file:f,reason:report.planFailures[0]});
+      }
+    } catch(error) {
+      if(!/^R15_PROJECT_APPEARANCE_(?:SOURCE_HASH_INVALID|GLB_INVALID|GEOMETRY_INVALID|BUDGET_OR_TEXTURE_INVALID):/.test(error.message))throw error;
+      summary.invalid.push({file:f,reason:error.message});
+    }
+  }
+  assert.equal(summary.verified.length+summary.missing.length+summary.invalid.length,pending.length);
+  console.log('MARE_RESIDENT_BATCH_MATERIAL_EVIDENCE='+JSON.stringify({total:pending.length,...summary,visualFitQa:'UNVERIFIED',registered:false}));
+  const {f,bytes,proof}=load('hair_seasia_male');
+  const changed=Buffer.from(bytes);
+  const at=changed.indexOf(Buffer.from('"normalTexture"'));
+  assert.ok(at>20);
+  Buffer.from('"unusedTexture"').copy(changed,at);
+  const digest=crypto.createHash('sha256').update(changed).digest('hex');
+  const blob=crypto.createHash('sha1').update('blob '+changed.length+'\0').update(changed).digest('hex');
+  const nested=proof.dropboxOriginalProof||proof;
+  const evidence={...nested,sourceSha256:digest,sourceGitBlobSha1:blob};
+  const wrapper={license:'PROJECT_ORIGINAL_ART',author:'hans1177 (owner)',source:'dropbox:/Vibe2Transfer/inbox/People/'+f,sha256:digest,dropboxOriginalProof:evidence};
+  const missing=await check(wrapper,changed,f,new Set(),crypto,path);
+  assert.equal(missing.entered,true);
+  assert.equal(missing.planFailures.length,1);
+  assert.match(missing.planFailures[0],/ACTUAL_MISSING:.*normal/);
+  assert.ok(!missing.logs.some(row=>row[0]==='MARE_RESIDENT_EMBEDDED_PBR_VERIFIED'));
+  const approved={...evidence,reviewStatus:'APPROVED',registrationStatus:'APPROVED_SOURCE_VISUAL_FIT'};
+  assert.equal((await check(approved,changed,f,new Set(),crypto,path)).entered,false);
 });

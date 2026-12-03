@@ -2261,6 +2261,94 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       if (kind === 'Materials' && (!sourceLicense || sourceLicense.license !== 'CC0-1.0'
         || !sourceLicense.author || !sourceLicense.sourceSha256 || !sourceLicense.source))
         throw new Error('CC0_MATERIAL_SOURCE_METADATA_REQUIRED:' + f);
+      // [주민 원본 재질 증빙] 구형 드롭박스 외피와 직접 제작 정본의 검수 대기 증빙을
+      // 실제 GLB 내장 재질과 대조한다. 증빙 형식 오류를 실제 재질 누락과 구분한다.
+      // 이 경로는 등록 승인/착용 검수/활성 연결을 생성하지 않는다.
+      const residentIntake = characterFinish && sourceLicense?.license === 'PROJECT_ORIGINAL_ART'
+        && sourceLicense.author === 'hans1177 (owner)'
+        && sourceLicense.source === 'dropbox:/Vibe2Transfer/inbox/People/' + sourceFileName
+        && !sourceLicense.sourceSha256;
+      const residentProof = residentIntake ? sourceLicense.dropboxOriginalProof : sourceLicense;
+      if (characterFinish && residentProof?.license === 'PROJECT_ORIGINAL_ART'
+        && residentProof.source === 'owner-directed-original-resident-appearance'
+        && residentProof.reviewStatus === 'HOLD_PENDING_VISUAL_AND_R15_QA'
+        && (!residentProof.registrationStatus || residentProof.registrationStatus === 'HOLD_VISUAL_FIT_QA')) {
+        const bytes = await fs.readFile(path.join(ROOT,'assets',dir,sourceFileName));
+        const digest = crypto.createHash('sha256').update(bytes).digest('hex');
+        const blob = crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+        if (compressedGlb || residentProof.projectOriginal !== true || residentProof.ownerDirective !== '2026-11-30'
+          || !residentProof.author || !residentProof.tool || !residentProof.date
+          || residentProof.sourceSha256 !== digest || residentProof.sourceGitBlobSha1 !== blob
+          || residentProof.bytes !== bytes.length || blockedHashes.has(digest)
+          || (residentIntake && sourceLicense.sha256 !== digest))
+          throw new Error('R15_PROJECT_APPEARANCE_SOURCE_HASH_INVALID:' + f);
+        if (bytes.length < 28 || bytes.length > 20_000_000 || bytes.toString('ascii',0,4) !== 'glTF'
+          || bytes.readUInt32LE(4) !== 2 || bytes.readUInt32LE(8) !== bytes.length
+          || bytes.readUInt32LE(16) !== 0x4e4f534a)
+          throw new Error('R15_PROJECT_APPEARANCE_GLB_INVALID:' + f);
+        const jsonSize = bytes.readUInt32LE(12), binHeader = 20 + jsonSize;
+        if (jsonSize % 4 || binHeader + 8 > bytes.length || bytes.readUInt32LE(binHeader+4) !== 0x004e4942
+          || bytes.readUInt32LE(binHeader) + binHeader + 8 !== bytes.length)
+          throw new Error('R15_PROJECT_APPEARANCE_GLB_INVALID:' + f);
+        const gltf = JSON.parse(bytes.toString('utf8',20,binHeader));
+        const bin = bytes.subarray(binHeader+8);
+        const maps = {color:new Set(), normal:new Set(), roughnessMetallic:new Set()};
+        const missing = [];
+        let triangles = 0, primitives = 0;
+        for (const [meshIndex,mesh] of (gltf.meshes || []).entries()) {
+          for (const [primitiveIndex,primitive] of (mesh.primitives || []).entries()) {
+            primitives++;
+            const material = gltf.materials?.[primitive.material];
+            const count = gltf.accessors?.[primitive.indices]?.count;
+            if ((primitive.mode ?? 4) !== 4 || !Number.isSafeInteger(count) || count <= 0 || count % 3)
+              throw new Error('R15_PROJECT_APPEARANCE_GEOMETRY_INVALID:' + f);
+            triangles += count / 3;
+            for (const [channel,texture] of [
+              ['color',material?.pbrMetallicRoughness?.baseColorTexture],
+              ['normal',material?.normalTexture],
+              ['roughnessMetallic',material?.pbrMetallicRoughness?.metallicRoughnessTexture]
+            ]) {
+              const image = gltf.images?.[gltf.textures?.[texture?.index]?.source];
+              const view = gltf.bufferViews?.[image?.bufferView];
+              const uv = gltf.accessors?.[primitive.attributes?.['TEXCOORD_'+(texture?.texCoord ?? 0)]];
+              const offset = view?.byteOffset ?? 0, length = view?.byteLength;
+              if (!Number.isInteger(texture?.index) || !Number.isInteger(image?.bufferView)
+                || !uv || uv.type !== 'VEC2' || !Number.isSafeInteger(uv.count) || uv.count <= 0
+                || image.uri !== undefined || view?.buffer !== 0 || !Number.isSafeInteger(offset) || offset < 0
+                || !Number.isSafeInteger(length) || length < 16 || offset + length > bin.length
+                || !['image/png','image/jpeg'].includes(image.mimeType)) {
+                missing.push(meshIndex+'/'+primitiveIndex+':'+channel);
+                continue;
+              }
+              const raw = bin.subarray(offset,offset+length);
+              if ((image.mimeType === 'image/png' && !raw.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))
+                || (image.mimeType === 'image/jpeg' && (raw[0] !== 255 || raw[1] !== 216 || raw[2] !== 255))) {
+                missing.push(meshIndex+'/'+primitiveIndex+':'+channel);
+                continue;
+              }
+              maps[channel].add(crypto.createHash('sha256').update(raw).digest('hex'));
+            }
+          }
+        }
+        const limit = /^hair_(?:mustache|goatee|beard_(?:long|curly|split|coiled))\.glb$/.test(f) ? 6000 : 10000;
+        if (!primitives || triangles <= 0 || triangles > limit || triangles !== residentProof.triangles)
+          throw new Error('R15_PROJECT_APPEARANCE_BUDGET_OR_TEXTURE_INVALID:' + f);
+        if (missing.length) {
+          const failure = kind + '/' + name + ': R15_CHARACTER_PBR_ACTUAL_MISSING:' + missing.join(',').slice(0,200);
+          planFailures.push(failure);
+          console.error('MARE_RESIDENT_ACTUAL_MATERIAL_REPAIR_REQUIRED', failure);
+          continue;
+        }
+        // 실제 내장 맵 바이트의 해시 증빙을 현재 등록 실행에서 재구성한다.
+        // 승인 전 원본을 덮어쓰거나 기존 승인 필드를 변경하지 않는다.
+        console.log('MARE_RESIDENT_EMBEDDED_PBR_VERIFIED', f, JSON.stringify({
+          sourceSha256:digest, sourceGitBlobSha1:blob, triangles, primitives,
+          pbrColorMap:[...maps.color].sort(), pbrNormalMap:[...maps.normal].sort(),
+          pbrRoughnessMetallicMap:[...maps.roughnessMetallic].sort(),
+          registrationStatus:'HOLD_VISUAL_FIT_QA'
+        }));
+        continue;
+      }
       // [오너 자체 외형] 기존 People 의상·헤어·착용 장신구만 별도 출처로 인정한다.
       const projectResidentAppearance = characterFinish && sourceLicense?.license === 'PROJECT_ORIGINAL_ART'
         && sourceLicense.source === 'owner-directed-original-resident-appearance';
