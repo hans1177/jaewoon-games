@@ -6033,3 +6033,38 @@ test('교역 소식과 일반 길드 의뢰는 거래소에서만 제공하고 �
  assert.ok(portrait.includes('face.BorderSizePixel = 0'));
  assert.match(game,/me.Name = "TalkPortraitCaptain"\s+me.BackgroundTransparency = 1/);
 });
+
+test('마레 검사기는 동일 회차 증빙만 재사용하고 시간 초과 외 실패는 재실행하지 않는다', { skip: process.platform === 'win32' }, async()=>{
+  const {spawnSync}=await import('node:child_process');
+  const os=await import('node:os'),path=await import('node:path');
+  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'mare-logic-retry-'));
+  try {
+    const runner=readText('roblox-games/mare-essentia/tests/run.sh');
+    const block=runner.split('# 독립 검사 18개를 기존 7개 그룹에서 실행한다.')[1].split('echo "== 문화권 표 검사 =="')[0];
+    const fake=path.join(temp,'luau');
+    fs.writeFileSync(fake,'#!/usr/bin/env bash\nif [[ "$1" == logic.test.luau && "$3" == core && ! -f "$MOCK_MARK" ]]; then touch "$MOCK_MARK"; exit 124; fi\nif [[ "$1" == weapons.test.luau && "$MOCK_FAIL" == 1 ]]; then echo "FAIL: mock assertion"; exit 1; fi\nprintf "mock %s\\n" "$*"\n',{mode:0o755});
+    const invoke=(attempt,previous='',fail='0',id='42')=>{
+      const log=path.join(temp,'logs-'+id+'-'+attempt);
+      const env={...process.env,ROOT:process.cwd(),TMP:temp,LUAU:fake,GITHUB_ACTIONS:'true',GITHUB_RUN_ID:id,GITHUB_RUN_ATTEMPT:String(attempt),MARE_LOG_DIR:log,MARE_PREVIOUS_LOG_DIR:previous,MOCK_MARK:path.join(temp,'mark'),MOCK_FAIL:fail};
+      const r=spawnSync('bash',['-c','set -euo pipefail\nqa_scope=full\n#'+block],{env,encoding:'utf8',timeout:30000});
+      assert.ifError(r.error);
+      return {status:r.status,output:r.stdout+r.stderr,log};
+    };
+    const first=invoke(1);
+    assert.equal(first.status,0,first.output);
+    assert.match(first.output,/MARE_TIMEOUT_RECOVERED=core/);
+    assert.equal(fs.readFileSync(path.join(first.log,'core.first.status'),'utf8').split('\t')[2],'124');
+    fs.appendFileSync(path.join(first.log,'weapons.first.log'),'tampered');
+    const second=invoke(2,first.log);
+    assert.equal(second.status,0,second.output);
+    assert.match(second.output,/MARE_CASE_REUSED=action_combat /);
+    assert.doesNotMatch(second.output,/MARE_CASE_REUSED=(core|weapons) /);
+    const failed=invoke(1,'','1','43');
+    assert.notEqual(failed.status,0);
+    assert.match(failed.output,/MARE_CASE_UNRESOLVED=weapons FIRST=1 NO_RETRY/);
+    assert.ok(!fs.existsSync(path.join(failed.log,'weapons.retry.status')));
+    const foreign=invoke(2,second.log,'0','44');
+    assert.equal(foreign.status,0,foreign.output);
+    assert.doesNotMatch(foreign.output,/MARE_CASE_REUSED=/);
+  } finally { fs.rmSync(temp,{recursive:true,force:true}); }
+});

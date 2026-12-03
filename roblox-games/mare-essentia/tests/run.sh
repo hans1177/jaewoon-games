@@ -337,6 +337,20 @@ LOG_DIR="${MARE_LOG_DIR:-$TMP/logic-logs}"
 mkdir -p "$LOG_DIR"
 git -C "$ROOT" rev-parse HEAD > "$LOG_DIR/source.sha"
 printf 'case\tattempt\texit\tseconds\n' > "$LOG_DIR/summary.tsv"
+# 같은 실행의 직전 회차에서 동일 체크아웃·범위·실행기가 검증된 경우에만 재사용한다.
+previous="${MARE_PREVIOUS_LOG_DIR:-}"
+run_id="${GITHUB_RUN_ID:-local}"
+run_attempt="${GITHUB_RUN_ATTEMPT:-1}"
+reuse=0
+source_sha="$(cat "$LOG_DIR/source.sha")"
+if [[ "${GITHUB_ACTIONS:-}" == true && "$run_id" =~ ^[0-9]+$ && "$run_attempt" =~ ^[1-9][0-9]*$ ]]; then
+  luau_sha="$(sha256sum < "$(command -v "$LUAU")")"
+  printf '%s\n' "$source_sha" "$run_id" "$run_attempt" "$qa_scope" "$luau_sha" > "$LOG_DIR/identity"
+  if (( run_attempt > 1 )) && [[ -n "$previous" && -f "$previous/identity" ]]; then
+    expected="$(printf '%s\n' "$source_sha" "$run_id" "$((run_attempt - 1))" "$qa_scope" "$luau_sha")"
+    if [[ "$(cat "$previous/identity")" == "$expected" ]]; then reuse=1; fi
+  fi
+fi
 
 run_logic_case() {
   local name="$1" attempt="$2" started=$SECONDS status
@@ -350,14 +364,32 @@ run_logic_case() {
     economy_sim|naval_sim) args=("$name.luau");;
     *) echo "MARE_UNKNOWN_LOGIC_CASE=$name" >&2; return 1;;
   esac
-  local log="$LOG_DIR/$name.$attempt.log"
+  local log="$LOG_DIR/$name.$attempt.log" result="$LOG_DIR/$name.$attempt.status"
+  local proof="$LOG_DIR/$name.$attempt.sha256" prior_name prior_attempt prior_status prior_elapsed digest
+  local -a codes
+  rm -f "$result" "$proof" "$log" || return 1
+  if (( reuse )) && [[ "$attempt" == first && -f "$previous/$name.first.status" && -f "$previous/$name.first.log" && -f "$previous/$name.first.sha256" ]]; then
+    if IFS=$'\t' read -r prior_name prior_attempt prior_status prior_elapsed < "$previous/$name.first.status" &&
+       [[ "$prior_name" == "$name" && "$prior_attempt" == first && "$prior_status" == 0 && "$prior_elapsed" =~ ^[0-9]+$ ]] &&
+       digest="$(cat "$previous/$name.first.status" "$previous/$name.first.log" | sha256sum)" &&
+       [[ "$digest" == "$(cat "$previous/$name.first.sha256")" ]]; then
+      cp "$previous/$name.first.log" "$log" && cp "$previous/$name.first.status" "$result" && cp "$previous/$name.first.sha256" "$proof" || return 1
+      echo "MARE_CASE_REUSED=$name source=$source_sha run=$run_id attempt=$((run_attempt - 1))"
+      return 0
+    fi
+  fi
   printf 'MARE_CASE_BEGIN=%s ATTEMPT=%s\n' "$name" "$attempt"
   if (cd "$TMP" && timeout --verbose --kill-after=15s 600s stdbuf -oL -eL "$LUAU" "${args[@]}") 2>&1 | tee "$log" | sed -u "s/^/[$name:$attempt] /"; then
-    status=0
+    codes=("${PIPESTATUS[@]}")
   else
-    status=$?
+    codes=("${PIPESTATUS[@]}")
   fi
-  printf '%s\t%s\t%s\t%s\n' "$name" "$attempt" "$status" "$((SECONDS - started))" > "$LOG_DIR/$name.$attempt.status" || return 1
+  status="${codes[0]}"
+  if [[ "${codes[1]}" != 0 || "${codes[2]}" != 0 ]]; then status=125; fi
+  printf '%s\t%s\t%s\t%s\n' "$name" "$attempt" "$status" "$((SECONDS - started))" > "$result" || return 1
+  if (( status == 0 )); then
+    cat "$result" "$log" | sha256sum > "$proof" || return 1
+  fi
   printf 'MARE_CASE_END=%s ATTEMPT=%s EXIT=%s SECONDS=%s\n' "$name" "$attempt" "$status" "$((SECONDS - started))"
 }
 
@@ -414,6 +446,13 @@ for name in "${cases[@]}"; do
     continue
   fi
   if (( status == 0 )); then continue; fi
+  # 실제 실패·입출력 오류는 그대로 차단하고 시간 초과만 재실행한다.
+  if (( status != 124 )) || [[ ! -f "$LOG_DIR/$name.first.log" ]] ||
+     grep -Eq 'FAIL:|[Aa]ssertion failed|stacktrace:' "$LOG_DIR/$name.first.log"; then
+    echo "MARE_CASE_UNRESOLVED=$name FIRST=$status NO_RETRY" >&2
+    final_failed=1
+    continue
+  fi
   touch "$LOG_DIR/had-retry"
   if (( SECONDS - retry_started > 600 )); then
     echo "MARE_RETRY_BUDGET_EXHAUSTED=$name" >&2

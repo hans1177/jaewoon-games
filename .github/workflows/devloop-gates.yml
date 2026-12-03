@@ -334,16 +334,24 @@ jobs:
         env:
           LUAU_DIR: /tmp/luau
           MARE_LOG_DIR: ${{ runner.temp }}/mare-logic-logs
+          MARE_PREVIOUS_LOG_DIR: ${{ runner.temp }}/mare-logic-previous
+          GH_TOKEN: ${{ github.token }}
           MARE_QA_CHANGED_FILES: ${{ runner.temp }}/mare-qa-scope.txt
         run: |
           set -euo pipefail
           mkdir -p "$MARE_LOG_DIR"
+          if (( GITHUB_RUN_ATTEMPT > 1 )); then
+            if ! gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "mare-logic-diagnostics-$GITHUB_RUN_ID-$((GITHUB_RUN_ATTEMPT - 1))" --dir "$MARE_PREVIOUS_LOG_DIR"; then
+              rm -rf "$MARE_PREVIOUS_LOG_DIR"
+              echo "MARE_PREVIOUS_EVIDENCE_UNAVAILABLE: full run"
+            fi
+          fi
           status=0
           bash roblox-games/mare-essentia/tests/run.sh 2>&1 | tee "$MARE_LOG_DIR/run.log" || status=$?
           if [[ -f "$MARE_LOG_DIR/had-retry" ]]; then echo "had_retry=true" >> "$GITHUB_OUTPUT"; fi
           exit "$status"
-      - name: Retain failed logic diagnostics
-        if: ${{ always() && (steps.logic_tests.outcome == 'failure' || steps.logic_tests.outcome == 'cancelled' || steps.logic_tests.outputs.had_retry == 'true') }}
+      - name: Retain exact logic diagnostics
+        if: ${{ always() && steps.logic_tests.outcome != 'skipped' && steps.logic_tests.outcome != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: mare-logic-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
