@@ -2257,6 +2257,13 @@ function FieldScene.start(opts)
 	if season == "가을" and not tropical and not winterScene and AssetIds["Terrain/tree-oak-fall"] then
 		table.insert(treeNames, "tree-oak-fall")
 	end
+	-- [등록 원본 재사용] 온대 가을 숲·고지대의 수관만 기존 배치 목록에서 교체한다.
+	if season == "가을" and not arid and not tropical and not winterScene
+		and (questTerrain == "forest" or questTerrain == "highland") and AssetIds["Terrain/tree-plateau-fall"] then
+		for index, name in treeNames do
+			if name == "tree-plateau" then treeNames[index] = "tree-plateau-fall"; break end
+		end
+	end
 	if tropical and AssetIds["Terrain/tree-palmbend"] then
 		table.insert(treeNames, "tree-palmbend")
 	end
