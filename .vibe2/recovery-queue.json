@@ -238782,9 +238782,9 @@
       "failureStage": "DEPLOYMENT_WEB_HEADLESS_CHROMIUM_VIBE_PRESENTATION_SMOKE",
       "failureSignature": "source-mutation-required-before-revalidation",
       "blastRadius": "single-task",
-      "checkpoint": "2026-12-03T03:13:42.453Z",
+      "checkpoint": "2026-12-03T03:45:30.682Z",
       "sourceMutationRequired": true,
-      "sourceMutationBaseline": "2026-12-03T03:13:42.453Z",
+      "sourceMutationBaseline": "2026-12-03T03:45:30.682Z",
       "evidence": [
         "deployment-failure-run:39125330568:1",
         "deployment-workflow:.github/workflows/magic-forest-pages.yml",
@@ -239959,7 +239959,8 @@
         "system-ai-impact-score:2474",
         "system-ai-blocked-task-count:49",
         "system-ai-handoff-to-reservation:system-ai:47027160611:1",
-        "actions-run:47027160611"
+        "actions-run:47027160611",
+        "system-ai-handoff-to-reservation:system-ai:47029142726:1"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -239977,7 +239978,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-21T09:08:00.673Z",
-      "updatedAt": "2026-12-03T03:41:05.857Z"
+      "updatedAt": "2026-12-03T03:48:00.343Z"
     },
     {
       "id": "recovery-f9f51b7f66eb42e3d75b",
@@ -239995,9 +239996,9 @@
       "failureStage": "PUBLIC_RELEASE_RUNTIME_FINDING",
       "failureSignature": "work-order-not-runnable",
       "blastRadius": "single-task",
-      "checkpoint": "2026-12-03T03:13:42.453Z",
+      "checkpoint": "2026-12-03T03:45:30.682Z",
       "sourceMutationRequired": true,
-      "sourceMutationBaseline": "2026-12-03T03:13:42.453Z",
+      "sourceMutationBaseline": "2026-12-03T03:45:30.682Z",
       "evidence": [
         "asset-production-parallel:v1",
         "single-object-motion-repair:v1",
@@ -247635,7 +247636,8 @@
         "system-ai-handoff-to-reservation:system-ai:47024233599:1",
         "actions-run:47024233599",
         "system-ai-handoff-to-reservation:system-ai:47027160611:1",
-        "actions-run:47027160611"
+        "actions-run:47027160611",
+        "system-ai-handoff-to-reservation:system-ai:47029142726:1"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -247653,7 +247655,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-21T09:17:42.330Z",
-      "updatedAt": "2026-12-03T03:41:05.718Z"
+      "updatedAt": "2026-12-03T03:48:00.127Z"
     },
     {
       "id": "recovery-51642fb27b4ee133c75b",
@@ -247770,9 +247772,9 @@
       "failureStage": "PUBLIC_RELEASE_RUNTIME_FINDING",
       "failureSignature": "source-candidate-generation-failed",
       "blastRadius": "single-task",
-      "checkpoint": "2026-12-03T03:13:42.453Z",
+      "checkpoint": "2026-12-03T03:45:30.682Z",
       "sourceMutationRequired": true,
-      "sourceMutationBaseline": "2026-12-03T03:13:42.453Z",
+      "sourceMutationBaseline": "2026-12-03T03:45:30.682Z",
       "evidence": [
         "asset-production-parallel:v1",
         "single-object-motion-repair:v1",
@@ -255244,7 +255246,8 @@
         "system-ai-handoff-to-reservation:system-ai:47024233599:1",
         "actions-run:47024233599",
         "system-ai-handoff-to-reservation:system-ai:47027160611:1",
-        "actions-run:47027160611"
+        "actions-run:47027160611",
+        "system-ai-handoff-to-reservation:system-ai:47029142726:1"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -255262,7 +255265,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-21T10:41:46.057Z",
-      "updatedAt": "2026-12-03T03:41:05.638Z"
+      "updatedAt": "2026-12-03T03:48:00.090Z"
     },
     {
       "id": "recovery-88a76c5b49488f41e4c8",
@@ -256412,9 +256415,9 @@
       "failureStage": "DEPLOYMENT_WEB_RETURN_REJECTED_CANDIDATE_TO_CANONICAL_QUEUE_WITHOUT_GLOBAL_SERIALIZATIO",
       "failureSignature": "FAIL",
       "blastRadius": "single-task",
-      "checkpoint": "2026-12-03T03:13:42.453Z",
+      "checkpoint": "2026-12-03T03:45:30.682Z",
       "sourceMutationRequired": true,
-      "sourceMutationBaseline": "2026-12-03T03:13:42.453Z",
+      "sourceMutationBaseline": "2026-12-03T03:45:30.682Z",
       "evidence": [
         "deployment-failure-run:39067647976:1",
         "deployment-workflow:.github/workflows/vibe2-candidate-release.yml",
@@ -263178,7 +263181,8 @@
         "system-ai-applied-answer-sha256:2ee19d029e0238835e12e262cd38169be91275b7873e6b26a782e0e58516f017",
         "repair-strategy-fingerprint:4a3c38d73ae98e52b599042eb9aadc784ac57e23afbe650befc6e7b3658f383a",
         "failed-strategy-fingerprint:4a3c38d73ae98e52b599042eb9aadc784ac57e23afbe650befc6e7b3658f383a",
-        "model-output-sha256:5800a84190d6793a44b8512f55e35ba771db458acdf86b4551bb82236d85ce78"
+        "model-output-sha256:5800a84190d6793a44b8512f55e35ba771db458acdf86b4551bb82236d85ce78",
+        "system-ai-handoff-to-reservation:system-ai:47029142726:1"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -263196,7 +263200,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-21T17:53:20.895Z",
-      "updatedAt": "2026-12-03T03:41:05.782Z"
+      "updatedAt": "2026-12-03T03:48:00.248Z"
     },
     {
       "id": "recovery-a258d5d15eee47e09daf",
@@ -291335,9 +291339,9 @@
       "failureStage": "STUDIO_EXECUTION",
       "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
       "blastRadius": "single-task",
-      "checkpoint": "2026-12-03T03:13:42.453Z",
+      "checkpoint": "2026-12-03T03:45:30.682Z",
       "sourceMutationRequired": true,
-      "sourceMutationBaseline": "2026-12-03T03:13:42.453Z",
+      "sourceMutationBaseline": "2026-12-03T03:45:30.682Z",
       "evidence": [
         "deployment-failure-run:44233435770:1",
         "deployment-workflow:.github/workflows/devloop-studio.yml",
@@ -293651,7 +293655,8 @@
         "system-ai-handoff-to-reservation:system-ai:47024233599:1",
         "actions-run:47024233599",
         "system-ai-handoff-to-reservation:system-ai:47027160611:1",
-        "actions-run:47027160611"
+        "actions-run:47027160611",
+        "system-ai-handoff-to-reservation:system-ai:47029142726:1"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -293669,7 +293674,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-11-18T05:48:40.335Z",
-      "updatedAt": "2026-12-03T03:41:05.968Z"
+      "updatedAt": "2026-12-03T03:48:00.512Z"
     },
     {
       "id": "recovery-000fe4cf648e182f3ac1",
@@ -338840,9 +338845,9 @@
       "failureStage": "system-ai-implementation-failed",
       "failureSignature": "system-ai-implementation-failed",
       "blastRadius": "single-task",
-      "checkpoint": "2026-12-03T01:34:48.002Z",
+      "checkpoint": "2026-12-03T03:45:30.682Z",
       "sourceMutationRequired": true,
-      "sourceMutationBaseline": "2026-12-03T01:34:48.002Z",
+      "sourceMutationBaseline": "2026-12-03T03:45:30.682Z",
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -339035,7 +339040,8 @@
         "system-ai-applied-answer-sha256:748000a0929c4d67eed4d30090fc28e1eb03e83b3487a65ec9c390b592c87b1f",
         "repair-strategy-fingerprint:a4ede91acb40e42ddcac3f3421f520fd8ce5853744348f4cbe9046ddcb07e869",
         "failed-strategy-fingerprint:a4ede91acb40e42ddcac3f3421f520fd8ce5853744348f4cbe9046ddcb07e869",
-        "model-output-sha256:0e2f974c220075be7a5020c0b6a8fc04be1ef00f1feb53a75d74495440988460"
+        "model-output-sha256:0e2f974c220075be7a5020c0b6a8fc04be1ef00f1feb53a75d74495440988460",
+        "system-ai-handoff-to-reservation:system-ai:47029142726:1"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -339053,7 +339059,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-12-02T14:51:00.710Z",
-      "updatedAt": "2026-12-03T03:41:06.086Z"
+      "updatedAt": "2026-12-03T03:48:00.650Z"
     },
     {
       "id": "recovery-b605d61fcfc3c7ec9357",
