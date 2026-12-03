@@ -4,8 +4,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { pickGeminiModels, askChain, buildProviders, openaiCompatCall, geminiCall, LlmError } from '../tools/vibe-llm.mjs';
-import { rankProviders, updateProviderStats, signature, similarity, playbookReplay, examplesFor, addCandidate, labelOutcomes, sanitize, datasetLine, emptyPlaybook, pickOrder, gate, findContext, buildPrompt, parseEdits, validateEdits, applyEdits, runBrain, recordAttempt, recordMerged, emptyBrainLedger, LIMITS } from '../tools/vibe-brain.mjs';
+import { rankProviders, updateProviderStats, signature, similarity, playbookReplay, examplesFor, addCandidate, labelOutcomes, sanitize, datasetLine, emptyPlaybook, pickOrder, gate, findContext, buildPrompt, parseEdits, validateEdits, applyEdits, runBrain, recordAttempt, recordMerged, emptyBrainLedger, LIMITS, measureStudioFrames, diagnoseStudioFrames, localStudioCandidate } from '../tools/vibe-brain.mjs';
 
 const mkRoot = files => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'brain-'));
@@ -302,7 +304,7 @@ test('무료 외부 AI는 10분마다 다른 Studio 스크린샷을 분석하고
   const source = fs.readFileSync('tools/vibe-brain.mjs', 'utf8');
   const workflow = fs.readFileSync('.github/workflows/vibe-brain.yml', 'utf8');
   for (const needle of [
-    "readStudioVisualOrder(arg('studio-ref'), ledger.visualCoverage, arg('studio-dir'))",
+    "readStudioVisualOrder(arg('studio-ref'), ledger.visualCoverage, arg('studio-dir'), localState)",
     'coverage.sourceRevision === revision',
     'reviewed.has(label)',
     'STUDIO_VISUAL_REVIEWED=',
@@ -519,19 +521,20 @@ test('Mare port survey covers 181 unique ports without replacing primary QA repo
   }
   assert.match(workflow, /ports\.slice\(\(batch - 1\) \* 10, batch \* 10\)/);
   assert.match(workflow, /CityPortVisualIdentity/);
-  assert.match(workflow, /if \(!portBatch\)/);
+  assert.match(workflow, /if \(!portBatch && !staleSource\) \{/);
+  assert.match(workflow, /latest: \(portBatch \|\| staleSource\) \? \(prior\.latest \|\| null\) : record/);
   assert.match(workflow, /STUDIO_PORT_SURVEY_MAIN_CHANGED_RESTART_REQUIRED/);
   assert.match(workflow, /retention-days: 1/);
 });
 
-// [전체 지형] 원본 592 탐험과 27 해역을 기존 실제 장면으로 촬영한다.
+// [전체 지형] 원본 593 탐험과 27 해역을 기존 실제 장면으로 촬영한다.
 test('Mare world survey binds exact site and sea identities and preserves manual controls', () => {
   const workflow=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
   const base='roblox-games/mare-essentia/';
   const sites=fs.readFileSync(base+'src/ReplicatedStorage/Shared/Sites.luau','utf8');
   const ids=[...sites.matchAll(/^\s*\{\s*id\s*=\s*"([a-z0-9_]+)",\s*name\s*=\s*"[^"]+",\s*portId\s*=\s*"([a-z0-9_]+)"/gm)];
-  assert.equal(ids.length,592);
-  assert.equal(new Set(ids.map(m=>m[1])).size,592);
+  assert.equal(ids.length,593);
+  assert.equal(new Set(ids.map(m=>m[1])).size,593);
   const seaDocs=fs.readdirSync(base+'docs/battle_backdrops/naval').filter(n=>n.endsWith('.md'));
   assert.equal(seaDocs.length,27);
   const manual=JSON.parse(fs.readFileSync(base+'tools/devloop/studio-scripts/mare-voyage-manual.json','utf8'));
@@ -541,6 +544,23 @@ test('Mare world survey binds exact site and sea identities and preserves manual
   assert.match(workflow,/NAVAL_SURVEY_WRONG_SEA/);
   assert.match(workflow,/MareNavalSurveyExit/);
   assert.match(workflow,/STUDIO_WORLD_SURVEY_LAST_BATCH_FINISHED/);
+  assert.match(workflow,/sites\.length !== 593/);
+  assert.match(workflow,/assert\(#S==593,\"FIELD_SURVEY_CATALOG_COUNT\"\)/);
+  const generator=workflow.split("$generate = @'\n")[1]?.split("\n          '@")[0];
+  assert.ok(generator,'기존 촬영기 생성 블록');
+  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'mare-survey-tail-'));
+  try {
+    const root=path.resolve(base+'tools/devloop/studio-scripts');
+    for(const [batch,start,end,climate] of [[79,590,593,false],[474,584,588,true],[475,588,593,true]]){
+      const out=path.join(temp,String(batch)+'.json');
+      execFileSync(process.execPath,['-',root,out,String(batch)],{input:generator,encoding:'utf8'});
+      const steps=JSON.parse(fs.readFileSync(out,'utf8'));
+      const frames=steps.filter(x=>x.type==='capture');
+      assert.equal(frames.length,(end-start)*(climate?8:5));
+      for(const id of ids.slice(start,end).map(x=>x[1]))assert.equal(frames.filter(x=>x.name.startsWith('field_'+id+'_')).length,climate?8:5,id);
+      assert.equal(new Set(frames.map(x=>x.name)).size,frames.length);
+    }
+  } finally {fs.rmSync(temp,{recursive:true,force:true});}
 });
 
 // [항구 변형 촬영] 게임 정본의 발전 단계와 반구별 계절을 실제 장면 속성으로 검증한다.
@@ -654,4 +674,83 @@ test('automatic visual diff rejects incomplete, protected and nonvisual changes'
   assert.equal(check('@@ -1 +1 @@\n-Humanoid.Health = 10\n+Humanoid.Health = 20'), false);
   assert.equal(check('@@ -1 +1 @@\n-local x = 1\n+local x = 2'), false);
   assert.equal(check('@@ -1 +1 @@\n-frame.TextSize = 14\n+frame.TextSize = 18',2,2), false);
+});
+
+test('무료 이미지 모델 없이 기존 Studio 자체 측정·동일 근거 재사용·이전 회차 비교를 수행한다', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vibe-local-visual-'));
+  try {
+    const generate = (value) => execFileSync('python3', ['-c',
+      'from PIL import Image; import sys; Image.new("RGB",(32,18),(int(sys.argv[2]),)*3).save(sys.argv[1])',
+      path.join(dir,'tab_trade-0.png'), String(value)]);
+    const manifest = () => {
+      const file = path.join(dir,'tab_trade-0.png');
+      fs.copyFileSync(file, path.join(dir,'tab_harbor-0.png'));
+      const sha256 = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+      return ['tab_trade-0.png','tab_harbor-0.png'].map(name=>({name,sha256,width:32,height:18}));
+    };
+    const checks = (runId, rows) => ({runId,sourceRevision:'a'.repeat(40),scriptSha256:'b'.repeat(64),
+      result:'PASS',errors:[],captureArtifact:{runId,retentionDays:1},screenshotComparison:rows,
+      screenshotFrameAudit:{checked:rows.length,invalid:0},summary:{capturedFrames:rows.length}});
+    generate(10);
+    const rows = manifest(), first = measureStudioFrames(checks('12345', rows),dir);
+    assert.equal(first.status,'MEASURED_NOT_SEMANTIC');
+    assert.equal(first.uniqueImages,1);
+    assert.equal(first.flags,2);
+    assert.equal(first.frames[rows[0].name].mean,10);
+    assert.equal(first.frames[rows[0].name].contrast,0);
+    assert.equal(first.frames[rows[0].name].flat,1);
+    assert.equal(first.frames[rows[0].name].flatBorders,4);
+    assert.equal(measureStudioFrames(checks('12345',rows),dir,first),first);
+    generate(90);
+    const next = manifest().map((row,i)=>({...row,baseline:{runId:'12345',name:rows[i].name,sha256:rows[i].sha256}}));
+    const second = measureStudioFrames(checks('12346',next),dir,first);
+    assert.equal(second.compared,2);
+    assert.equal(second.frames[rows[0].name].delta.pixelDifference,80);
+    assert.equal(second.frames[rows[0].name].delta.mean,80);
+    const mismatch = next.map(row=>({...row,baseline:{...row.baseline,sha256:'f'.repeat(64)}}));
+    assert.equal(measureStudioFrames(checks('12347',mismatch),dir,first).compared,0);
+    assert.equal(measureStudioFrames(checks('12348',rows),dir),null,'변조된 실제 이미지 거부');
+    assert.equal(measureStudioFrames({...checks('12349',next),screenshotFrameAudit:{checked:2,invalid:1}},dir),null);
+    assert.equal(measureStudioFrames(checks('12350',[{...next[0],name:'../tab_trade-0.png'}]),dir),null);
+    const ledger = recordAttempt({...emptyBrainLedger(),localVisual:second},{ok:false,skipped:'무료 모델 없음'});
+    assert.deepEqual(ledger.localVisual,second);
+    assert.equal(ledger.visualCoverage,undefined,'수치 분석을 외부 의미 판정으로 기록하지 않는다');
+    const code = fs.readFileSync('tools/vibe-brain.mjs','utf8');
+    assert.match(code,/const studioVisual = arg\('studio-ref'\) \? readStudioVisualOrder/);
+    assert.match(code,/const visual = ranked\.some\(p => p\.acceptsImages\) \? studioVisual : null/);
+    assert.match(code,/if \(localState\.result\) ledger\.localVisual = localState\.result/);
+  } finally { fs.rmSync(dir,{recursive:true,force:true}); }
+});
+
+test('자체 시각 단서는 실제 모델 키·각도·해시를 대조하고 외부 모델 없이 격리 카메라 후보를 생성한다',async()=>{
+  const file='roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DevChecks.luau';
+  const source='function C.stageShip(name,groupName,view)\n\tif groupName then\n\t\tassert(game:GetService("RunService"):IsStudio(), "REVIEW_STUDIO_ONLY")\n\t\tworkspace:SetAttribute("ShotCF", CFrame.lookAt(cf.Position + direction * distance, cf.Position))\n\tend\nend\n';
+  const root=mkRoot({[file]:source});
+  try {
+    const report={sourceRevision:'a'.repeat(40),log:[]};
+    const measured={status:'MEASURED_NOT_SEMANTIC',sourceRevision:report.sourceRevision,baselinePassed:true,runId:'12345',scriptSha256:'b'.repeat(64),frames:{}};
+    for(const [i,animal] of ['chicken','horse'].entries()) for(const [j,angle] of ['front','side'].entries()){
+      const step=10+i*10+j*2,label='review_animals_'+animal+'_'+angle;
+      report.log.push({step,out:'REVIEW_REGISTERED_ONLY Animals/'+animal+' '+angle+' size=22.0, 33, 44\ntext'},{step:step+1,capture:label});
+      measured.frames[label+'-0.jpg']={sha256:(j?'d':'c').repeat(64),mean:90,contrast:40,flag:''};
+    }
+    const scenario={path:'roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json',runId:'12345',sha256:'b'.repeat(64)};
+    measured.findings=diagnoseStudioFrames(measured,report,root);
+    assert.equal(measured.findings.length,2);
+    assert.ok(measured.findings.every(x=>x.kind==='CROSS_SUBJECT_IDENTICAL_FRAME'&&x.semantic==='CAPTURE_IDENTITY_SUSPECT'&&x.sourceFile===file));
+    assert.equal(localStudioCandidate({...measured,baselinePassed:false},report,root,scenario),null);
+    assert.equal(localStudioCandidate(measured,report,root,{...scenario,runId:'12346'}),null);
+    assert.equal(localStudioCandidate({...measured,findings:measured.findings.slice(0,1)},report,root,scenario),null);
+    const candidate=localStudioCandidate(measured,report,root,scenario);
+    assert.ok(candidate.localCandidate);
+    assert.equal(candidate.parsed.edits.length,1);
+    assert.equal(fs.readFileSync(path.join(root,file),'utf8'),source,'후보 생성만으로 원본 변경 금지');
+    const result=await runBrain({orders:[],ledger:emptyBrainLedger(),root,visual:candidate,llm:async()=>{throw Error('외부 호출 금지');}});
+    assert.equal(result.ok,true);
+    assert.equal(result.provider,'vibe-local');
+    assert.match(fs.readFileSync(path.join(root,file),'utf8'),/camera\.Focus = CFrame\.new\(cf\.Position\)/);
+    assert.equal(localStudioCandidate(measured,report,root,scenario),null,'같은 코드 재수정 금지');
+    const wrong={...report,sourceRevision:'e'.repeat(40)};
+    assert.deepEqual(diagnoseStudioFrames(measured,wrong,root),[]);
+  }finally{fs.rmSync(root,{recursive:true,force:true});}
 });

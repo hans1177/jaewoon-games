@@ -92,7 +92,7 @@ def split_name(path):
     return (parts[0], parts[1]) if len(parts) == 2 else (stem, "shot")
 
 
-def health(im):
+def health(im, metrics=None):
     g = im.convert("L")
     st = ImageStat.Stat(g)
     mean, std = st.mean[0], st.stddev[0]
@@ -100,7 +100,59 @@ def health(im):
     flat = sum(1 for ty in range(9) for tx in range(16)
                if ImageStat.Stat(small.crop((tx * 20, ty * 20, tx * 20 + 20, ty * 20 + 20))).stddev[0] < 4) / 144
     flag = "너무 어두움" if mean < 25 else "너무 밝음" if mean > 235 else "단색(장면 없음?)" if std < 12 else ""
+    if metrics is not None:
+        metrics.update(mean=round(mean, 3), contrast=round(std, 3), flat=round(flat, 4), flag=flag)
     return flag, flat
+
+
+# [바이브 자체 분석] 기존 health 기준을 기계 판독용으로 재사용한다.
+# 원본 SHA 확인, 픽셀 측정만 수행. 의미·카메라 일치·수정 승인 판정은 하지 않는다.
+def metrics_report(directory, manifest):
+    import hashlib
+    import io
+    from pathlib import Path
+    rows, errors = {}, []
+    cache = {}
+    root = Path(directory)
+    for item in manifest:
+        name, sha = item.get("name"), item.get("sha256")
+        if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,100}-[0-9]+\.(?:jpg|png)", name):
+            errors.append("INVALID_FRAME_NAME")
+            continue
+        if name in rows or not isinstance(sha, str) or not re.fullmatch(r"[a-f0-9]{64}", sha):
+            errors.append("INVALID_FRAME_IDENTITY:" + name)
+            continue
+        try:
+            file = root / name
+            if file.is_symlink() or not file.is_file() or not 0 < file.stat().st_size <= 2 * 1024 * 1024:
+                raise ValueError("FRAME_FILE_INVALID")
+            data = file.read_bytes()
+            if hashlib.sha256(data).hexdigest() != sha:
+                raise ValueError("FRAME_HASH_MISMATCH")
+            if sha not in cache:
+                with Image.open(io.BytesIO(data)) as raw:
+                    if raw.format not in ("JPEG", "PNG") or raw.width * raw.height > 16000000:
+                        raise ValueError("FRAME_FORMAT_OR_SIZE_INVALID")
+                    im = raw.convert("RGB")
+                    row = {"width": im.width, "height": im.height}
+                    health(im, row)
+                    gray = im.convert("L")
+                    row["layout"] = gray.resize((32, 18)).tobytes().hex()
+                    row["rgb"] = [round(v, 3) for v in ImageStat.Stat(im).mean]
+                    # 가장자리의 평탄도는 잘림 의심 신호일 뿐 실제 객체 잘림 판정이 아니다.
+                    w, h = gray.size
+                    x, y = max(1, w // 20), max(1, h // 20)
+                    borders = [(0, 0, w, y), (0, h-y, w, h), (0, 0, x, h), (w-x, 0, w, h)]
+                    row["flatBorders"] = sum(ImageStat.Stat(gray.crop(box)).stddev[0] < 4 for box in borders)
+                    cache[sha] = row
+            row = cache[sha]
+            if row["width"] != item.get("width") or row["height"] != item.get("height"):
+                raise ValueError("FRAME_DIMENSION_MISMATCH")
+            rows[name] = {"sha256": sha, **row}
+        except Exception as exc:
+            errors.append(name + ":" + str(exc)[:120])
+    return {"status": "MEASURED_NOT_SEMANTIC" if rows and not errors else "INCOMPLETE",
+            "frames": rows, "errors": errors, "uniqueImages": len({r["sha256"] for r in rows.values()})}
 
 
 def signature(im):
@@ -279,6 +331,9 @@ def repeated_abort(reasons, script_path, run_id, steps=None):
 
 
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == '--metrics-json':
+        print(json.dumps(metrics_report(sys.argv[2], json.load(sys.stdin)), ensure_ascii=False))
+        return 0
     if len(sys.argv) < 2:
         print(__doc__)
         return 2
