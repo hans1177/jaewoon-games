@@ -4121,7 +4121,12 @@ test('항구 NPC의 커프·장화·장신구는 관절에 맞고 원본 금속 
   const focus=shot.findIndex(row=>row.type==='capture' && row.name==='harbor_npc_face_front');
   assert.ok(focus>0);
   assert.ok(shot[focus-1].code.includes('head.Position-Vector3.new(0,1.10,0)'));
-  assert.ok(shot[focus-1].code.includes('head.CFrame.LookVector*14.0'));
+  assert.ok(shot[focus-1].code.includes('local direction=(forward+right*side*0.72).Unit'));
+  assert.ok(shot[focus-1].code.includes('workspace:Raycast(position,head.Position-position,params)'));
+  assert.ok(shot[focus-1].code.includes('NPC_FACE_SHOT_OCCLUDED'));
+  assert.ok(shot[focus-1].code.includes('NPC_FACE_CAMERA_WRONG_SIDE'));
+  assert.ok(shot[focus-1].code.includes('NPC_FACE_SHOT_OUTSIDE_VIEW'));
+  assert.equal(shot.length,1003,'기존 전체 촬영 단계 유지');
   assert.ok(shot[focus-1].code.includes('workspace:SetAttribute("ShotFov",46)'));
   assert.ok(shot[focus-1].code.includes('BACKWARDS=0 DECAL='));
 });
