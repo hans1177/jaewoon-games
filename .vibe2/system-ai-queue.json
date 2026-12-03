@@ -305131,7 +305131,7 @@
     },
     {
       "id": "marketing-lost-world-pre-release-v1",
-      "status": "failed",
+      "status": "queued",
       "priority": "critical",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -305160,7 +305160,7 @@
         "marketing-lost-world-pre-release-v1"
       ],
       "blockedTaskIds": [],
-      "retries": 4,
+      "retries": 0,
       "recurrenceCount": 1,
       "failureStage": "system-ai-implementation-failed",
       "failureSignature": "system-ai-implementation-failed",
@@ -305179,7 +305179,7 @@
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "source-mutation-required-before-revalidation",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -305501,7 +305501,20 @@
         "repairRisk": 1
       },
       "createdAt": "2026-12-02T13:57:55.240Z",
-      "updatedAt": "2026-12-03T20:55:03.941Z"
+      "updatedAt": "2026-12-03T22:59:04.325Z",
+      "repairMode": "FOCUSED_REPAIR",
+      "userAssistanceRequired": false,
+      "gameRepairContract": {
+        "version": 1,
+        "mode": "FOCUSED_REPAIR",
+        "prePatchReproductionRequired": true,
+        "causalResponsibleSystemRequired": true,
+        "originalScenarioReplayRequired": true,
+        "invariantValidationRequired": true,
+        "impactRegressionRequired": true,
+        "fullRegressionFanInRequired": true,
+        "multiplayerUserAssistanceRequired": false
+      }
     },
     {
       "id": "sys-qa-source-sync-dc00f8d0edbef3f1ab70e8b4",
@@ -311658,6 +311671,42 @@
       },
       "createdAt": "2026-12-03T20:17:41.119Z",
       "updatedAt": "2026-12-03T20:26:54.928Z"
+    },
+    {
+      "id": "sys-qa-source-sync-255e3b78efde7db4fca62b9e",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe2-code-pattern-ingest.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/vibe2-v59-autonomy.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe2-code-pattern-ingest.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:cb5271734e095ffc09d0750d838f7b644487fdb3",
+        "qa-auto-source-head:d2ee0a610d19bd07aa22c584f21258c63a01e946",
+        "qa-auto-source-blob:6b411f4b7bc677d82d1a475262bb150f88bf7ea0:tools/vibe2-v59-autonomy.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe2-code-pattern-ingest.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -311860,6 +311909,16 @@
       "runId": "46790482601",
       "head": "dd3882704cdcfba839b83a7308a4bc3075bb1da8",
       "createdAt": "2026-12-02T01:51:06.000Z"
+    },
+    {
+      "runId": "46792214594",
+      "head": "d2ee0a610d19bd07aa22c584f21258c63a01e946",
+      "createdAt": "2026-12-02T02:04:14.000Z"
+    },
+    {
+      "runId": "46792225523",
+      "head": "0885d761e060f1125a05cbd38fe0b5ac4247a5da",
+      "createdAt": "2026-12-02T02:04:19.000Z"
     },
     {
       "runId": "46794179605",
