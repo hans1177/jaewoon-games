@@ -44,9 +44,21 @@ jobs:
           ref: main
           sparse-checkout: tools/devloop
           lfs: false
+      # 기존 앱의 현재 저장소 권한 안에서 후보 갱신용 단기 토큰만 발급한다.
+      # 앱 권한 부족 시 기본 토큰으로 갱신하지 않는다. 기존 검사·병합은 계속 유지한다.
+      - name: Create scoped maintenance refresh app token
+        id: maintenance_refresh_app
+        continue-on-error: true
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        with:
+          app-id: ${{ secrets.MARE_ASSET_APP_ID }}
+          private-key: ${{ secrets.MARE_ASSET_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
       - name: Merge verified owner maintenance candidates
         env:
           GH_TOKEN: ${{ github.token }}
+          MARE_MAINTENANCE_REFRESH_TOKEN: ${{ steps.maintenance_refresh_app.outputs.token }}
         run: python3 tools/devloop/merge_train.py --maintenance-ready
   # [후보 실증] 기존 Studio 완료 이벤트의 정확한 회차만 읽는다. 후보 브랜치 코드는 실행하지 않는다.
   sync:
