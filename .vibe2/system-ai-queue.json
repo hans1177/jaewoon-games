@@ -311425,9 +311425,86 @@
       },
       "createdAt": "2026-12-03T16:44:42.248Z",
       "updatedAt": "2026-12-03T16:53:11.819Z"
+    },
+    {
+      "id": "sys-qa-source-sync-1fca61de44bd6e109f7ce7fc",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-engine-v10.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/devloop/vibe_check.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-engine-v10.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:2f117b156060228f507fb7f91f3d08d0898fbccd",
+        "qa-auto-source-head:15f901d2ead7743df615cbf5276d6de97a241a47",
+        "qa-auto-source-blob:b82a05111b2a0bf9a1c93f609b12a96900237b89:tools/devloop/vibe_check.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-engine-v10.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-a1faa886f280b38e4bf3595f",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/company-system-ai-learning.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/vibe2-queue-control.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/company-system-ai-learning.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:2f117b156060228f507fb7f91f3d08d0898fbccd",
+        "qa-auto-source-head:15f901d2ead7743df615cbf5276d6de97a241a47",
+        "qa-auto-source-blob:8332a357fa8708f15c6be14404c0741861b509e4:tools/vibe2-queue-control.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/company-system-ai-learning.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
+    {
+      "runId": "46579467584",
+      "head": "15f901d2ead7743df615cbf5276d6de97a241a47",
+      "createdAt": "2026-12-01T04:57:31.000Z"
+    },
     {
       "runId": "46588827536",
       "head": "ec4de19c4647d8290e1597a900530fcb1e5b424c",
