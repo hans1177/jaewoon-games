@@ -242,6 +242,20 @@ jobs:
           fp=$(node -p "require('./build/brain-result.json').fingerprint")
           prov=$(node -p "require('./build/brain-result.json').provider")
           text=$(node -p "require('./build/brain-result.json').text")
+          # 자체 후보는 외부 의미 승인으로 위장하지 않는다. 같은 책임 파일의 열린 후보를 중복 생성하지 않는다.
+          if [[ "$prov" == vibe-local ]]; then
+            [[ "$fp" == mare-essentia:visual:local-* ]] || exit 1
+            local_file=$(node -p "(require('./build/brain-result.json').files||[]).join(' ')")
+            [[ "$local_file" == roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DevChecks.luau ]] || exit 1
+            open_prs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" --jq '.[].number')
+            for existing in $open_prs; do
+              changed=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$existing/files?per_page=100" --jq '.[].filename')
+              if grep -Fxq "$local_file" <<< "$changed"; then
+                echo "BRAIN_LOCAL_VISUAL_CONFLICT=$existing:$local_file"
+                exit 0
+              fi
+            done
+          fi
           branch="vibe-brain/run-${GITHUB_RUN_ID}"
           git config user.name "vibe-brain"
           git config user.email "vibe-brain@users.noreply.github.com"
@@ -259,7 +273,8 @@ jobs:
           pr=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/pulls" -f title="fix(vibe-brain): ${summary}" -f head="$branch" -f base=main -f body="$body" --jq .number)
           echo "PR #$pr"
           if [[ "$fp" == *:visual:* ]]; then
-            if [[ "${MERGE_ON:-off}" != on ]]; then echo "BRAIN_VISUAL_AUTO_MERGE=OWNER_SWITCH_OFF"
+            if [[ "$prov" == vibe-local ]]; then echo "BRAIN_LOCAL_VISUAL=INDEPENDENT_REVIEW_REQUIRED"
+            elif [[ "${MERGE_ON:-off}" != on ]]; then echo "BRAIN_VISUAL_AUTO_MERGE=OWNER_SWITCH_OFF"
             elif [[ -z "$retest" || -z "$visual" ]]; then echo "BRAIN_VISUAL_AUTO_MERGE=BASELINE_UNVERIFIED"
             else
               echo "BRAIN_VISUAL_AUTO_MERGE=QUEUED_EXISTING_QA:$pr"
