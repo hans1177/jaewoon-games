@@ -4687,22 +4687,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "69aa260e509ea93ea5276e07d6ad19c6b07f017168ec6c5352eb5c272ad10cee",
-       "bytes": 245179
+       "sha256": "b1c73d444ae9503285eb335737d37c6347b68b724106d82508950cd7eb75edb8",
+       "bytes": 245283
       },
       {
        "name": "rear.png",
-       "sha256": "600c101c050da8328daa31036b9393959d7794f5c6e86a6e88692561d1ea270e",
-       "bytes": 235901
+       "sha256": "e20c48dd53db5b872a215ff644ccacf0d063ee6a2bca0e9a86cd6ec7423a10d3",
+       "bytes": 236018
       },
       {
        "name": "side.png",
-       "sha256": "5760cbf40596ef2ce814755b541141f19e9b05bd139b3495ed54bfefca8bc7df",
-       "bytes": 240004
+       "sha256": "dc862c1a5a213d338915972e7664bbd3f169ccd791d0261c79f4349f8c5e5106",
+       "bytes": 240071
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "47141306954",
+     "runId": "47148375862",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -4718,22 +4718,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "80891ba7cfae29bf2b3ad1ec7f2855c585437639e61fd3dee14d22f78f771747",
-       "bytes": 244195
+       "sha256": "e9be90f29a33f6d4ccff4afe7f01505af2d1aaf12ad7aa22a7e74f98da5c0be1",
+       "bytes": 244240
       },
       {
        "name": "rear.png",
-       "sha256": "2102da445a5ea10a1f611bebde1fc090e1bbff3613d4319b60b426d7ac37113f",
-       "bytes": 236198
+       "sha256": "d81905f126e04d5dd984a4eb3f8311d1a1f344e28750be3d2d2d5f0bedcec9d9",
+       "bytes": 236276
       },
       {
        "name": "side.png",
-       "sha256": "1d3e2efc878202470004a31f654bb18bb8a337aafc314ec76cb3b8c843b6244a",
-       "bytes": 242620
+       "sha256": "4291648894c49c700ca6783cdbdd5dca9c5b8bddcc27d36e6f202a06b8445bdf",
+       "bytes": 242691
       }
      ],
      "originalPreserved": true,
-     "runId": "47141306954",
+     "runId": "47148375862",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -4761,7 +4761,7 @@
     },
     "lastQualityComparison": {
      "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
-     "sourceRevision": "8e370edbf57e24e603089bede06d967b6c204ec3",
+     "sourceRevision": "badb2a3f289f16a12dc386e8319a6be6294d2307",
      "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
      "candidateSha256": "7b24040fcc9f70dbeb1cf638c070400c1883e1355180a67847f4363302bd947e",
      "registrationApproved": false,
@@ -4769,7 +4769,86 @@
      "nativeRuntimeVerified": false,
      "failureReason": "FREE_QUOTA_LIMIT"
     },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "6a911f141482994f-6a911f141482994f",
+     "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
+     "triangles": 382,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "50c571c9be745d2063b4ca16af6e02ba3236187f01d6194c9547fc3ae290cf17",
+       "bytes": 245179
+      },
+      {
+       "name": "rear.png",
+       "sha256": "f03adc743c63115e1e4ca88571c5197d64c879bddf2bcd8700fb489486e535c3",
+       "bytes": 235901
+      },
+      {
+       "name": "side.png",
+       "sha256": "a522647f45cffe6183e27aa8fc30aadcfa9b123cfb771a6b060e5dd524873517",
+       "bytes": 240004
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "qualityCandidate": {
+     "state": "QUALITY_CANDIDATE_RENDERED_AWAITING_COMPARISON",
+     "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false,
+     "originalPreserved": true,
+     "sha256": "7b24040fcc9f70dbeb1cf638c070400c1883e1355180a67847f4363302bd947e",
+     "bytes": 165832,
+     "method": "CATMULL_CLARK_BUDGETED_ONE_LEVEL",
+     "trianglesBefore": 382,
+     "trianglesAfter": 2292,
+     "jointCount": 16,
+     "animationCount": 1,
+     "artifactDirectory": "6a911f141482994f-6a911f141482994f/quality",
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "2471abd2a69725a9d21e363982688563d745b5bb6bf31932707b4988a824e034",
+       "bytes": 244195
+      },
+      {
+       "name": "rear.png",
+       "sha256": "d8029e0d8d8c5024b99cf5a031990d84da6d90777e1f29162cabd52615ca29fb",
+       "bytes": 236198
+      },
+      {
+       "name": "side.png",
+       "sha256": "22f1dbaa41ad25eaf64c8e1092202c33ba9c17049554878ebe799daf262aa001",
+       "bytes": 242620
+      }
+     ],
+     "comparison": {
+      "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
+      "sourceRevision": "8e7b8612cec0f384de2a4a6a413f0543e5b4a9fc",
+      "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
+      "candidateSha256": "7b24040fcc9f70dbeb1cf638c070400c1883e1355180a67847f4363302bd947e",
+      "registrationApproved": false,
+      "visualQualityApproved": false,
+      "nativeRuntimeVerified": false,
+      "failureReason": "FREE_QUOTA_LIMIT"
+     }
+    },
+    "sourceVisualLastAttempt": {
+     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
+     "sourceRevision": "8e7b8612cec0f384de2a4a6a413f0543e5b4a9fc",
+     "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "failureReason": "FREE_QUOTA_LIMIT"
+    }
    },
    {
     "name": "koala",
@@ -5316,7 +5395,14 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
+    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
+    "sourcePreview": {
+     "state": "DEFERRED_TEXTURE_ALTERNATE",
+     "failureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
+     "registrationApproved": false,
+     "visualQualityApproved": false
+    },
+    "alternateSourceState": "VERIFIED_GLB_PRIORITY_ORIGINAL_TEXTURE_UNRESOLVED"
    },
    {
     "name": "oryx",
@@ -5502,7 +5588,7 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "NOT_REQUESTED",
+  "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
   "portImplementation": {
    "motionImplementation": {
     "speciesCount": 125,
@@ -29704,12 +29790,14 @@
    ]
   },
   "studioSourcePriority": {
-   "runId": "47100815230",
-   "sourceRevision": "ad431a959b4d4cf6544557fcf06374042f63938b",
+   "runId": "47139411404",
+   "sourceRevision": "8e370edbf57e24e603089bede06d967b6c204ec3",
    "missingLandmarkKeys": [
-    "Town/istanbul_landmark_base"
+    "Town/istanbul_landmark_base",
+    "Town/naples_landmark_base"
    ],
    "missingAssetKeys": [
+    "Terrain/field_london_fields",
     "Town/istanbul_bld_market_stalls",
     "Town/istanbul_bld_school",
     "Town/istanbul_bld_temple",
@@ -29720,7 +29808,23 @@
     "Town/istanbul_plaza_center",
     "Town/istanbul_stall_silk",
     "Town/istanbul_street_lamp",
-    "Town/istanbul_workshop_silk"
+    "Town/istanbul_workshop_silk",
+    "Town/lisbon_bld_chapel",
+    "Town/lisbon_bld_market_stalls",
+    "Town/lisbon_house_1",
+    "Town/lisbon_plaza_center",
+    "Town/lisbon_stall_sugar",
+    "Town/lisbon_street_lamp",
+    "Town/lisbon_workshop_sugar",
+    "Town/london_plaza_center",
+    "Town/london_workshop_wool",
+    "Town/naples_bld_chapel",
+    "Town/naples_bld_market_stalls",
+    "Town/naples_house_1",
+    "Town/naples_landmark_base",
+    "Town/naples_stall_wine",
+    "Town/naples_street_lamp",
+    "Town/naples_workshop_wine"
    ],
    "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
    "nativeRuntimeVerified": false
@@ -29769,17 +29873,17 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "db3716399bafc44f3e6f22f90a6749bea9e675c06dc1d40a4e6c3d59e4c229f6",
+       "sha256": "049f2e0281bbbef8827fc897c21715f96d639e70b69350f203b7ebdf99dc7253",
        "bytes": 225061
       },
       {
        "name": "rear.png",
-       "sha256": "959b4b14978ce592d4ce9580b0dd08d4272da7b3668b4bc4389df8d4a7e3a0cc",
+       "sha256": "3a29aee892442b2342c4f652db3176583b87d6e4c2d2ac8bd29717dbb1eac05c",
        "bytes": 221721
       },
       {
        "name": "side.png",
-       "sha256": "8c04f2788f63ecb380efdf3e6d5c01cc4b8be3ac22c0fa3418d2c6bf945085dc",
+       "sha256": "d8c21f643815d8b2dc3742f647cbce85d6ec29cf6f2d3fdc6336ada4ca478cde",
        "bytes": 222876
       }
      ],
@@ -29789,7 +29893,7 @@
       "frames": [
        {
         "name": "front.png",
-        "sha256": "db3716399bafc44f3e6f22f90a6749bea9e675c06dc1d40a4e6c3d59e4c229f6",
+        "sha256": "049f2e0281bbbef8827fc897c21715f96d639e70b69350f203b7ebdf99dc7253",
         "mean": 103.856,
         "contrast": 22.024,
         "flat": 0.8264,
@@ -29799,7 +29903,7 @@
        },
        {
         "name": "rear.png",
-        "sha256": "959b4b14978ce592d4ce9580b0dd08d4272da7b3668b4bc4389df8d4a7e3a0cc",
+        "sha256": "3a29aee892442b2342c4f652db3176583b87d6e4c2d2ac8bd29717dbb1eac05c",
         "mean": 103.557,
         "contrast": 23.685,
         "flat": 0.8472,
@@ -29809,7 +29913,7 @@
        },
        {
         "name": "side.png",
-        "sha256": "8c04f2788f63ecb380efdf3e6d5c01cc4b8be3ac22c0fa3418d2c6bf945085dc",
+        "sha256": "d8c21f643815d8b2dc3742f647cbce85d6ec29cf6f2d3fdc6336ada4ca478cde",
         "mean": 105.183,
         "contrast": 19.669,
         "flat": 0.8472,
@@ -29820,26 +29924,44 @@
       ],
       "semanticVerified": false,
       "registrationApproved": false,
-      "referenceComparison": [],
+      "referenceComparison": [
+       {
+        "sourceSha256": "5aa5866b285feaa189f8b36e280d01f74bdb528f9d7ef83ba187941a648cd03f",
+        "target": "Town/seville_plaza_center",
+        "basis": "SAME_ORIGINAL",
+        "similarity": 1
+       }
+      ],
       "learningScope": "PIXEL_REFERENCE_ONLY"
      },
-     "runId": "47141306954",
+     "runId": "47145692511",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "8e370edbf57e24e603089bede06d967b6c204ec3",
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "80ced10f382899ec0341f5d4e08cd78fd1245cc5",
      "sourceMemberSha256": "5aa5866b285feaa189f8b36e280d01f74bdb528f9d7ef83ba187941a648cd03f",
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT",
-     "httpStatuses": [
-      429,
-      503
-     ]
+     "model": "gemini-3.6-flash",
+     "provider": "gemini:gemini-3.6-flash",
+     "frameSha256": [
+      "049f2e0281bbbef8827fc897c21715f96d639e70b69350f203b7ebdf99dc7253",
+      "3a29aee892442b2342c4f652db3176583b87d6e4c2d2ac8bd29717dbb1eac05c",
+      "d8c21f643815d8b2dc3742f647cbce85d6ec29cf6f2d3fdc6336ada4ca478cde"
+     ],
+     "responseSha256": "69fb11f852e9090ae5141b4b68ea9c2d8542f957c52b0f2c3ba54ac7cc9b2854",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "subjectMatch": true,
+     "targetAssetKey": "Town/seville_plaza_center",
+     "regionalAdaptationRequired": true,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY",
+     "nativeRuntimeVerified": false
     },
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
@@ -30031,6 +30153,84 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "lastSourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "sourceMemberSha256": "0fb68e6d00772f46abce4fdeb60156ecc39710e1acd34b34fd096e8725dae58f",
+     "triangles": 7,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "9fe7c011a88ba28e70983796debe52b06668e4a5bd2f1d150e42abb9327831ad",
+       "bytes": 214323
+      },
+      {
+       "name": "rear.png",
+       "sha256": "a8831425f32881eaece5b7bbe465c56b3bd4bff435ba3abc972e9f04edf7662b",
+       "bytes": 217561
+      },
+      {
+       "name": "side.png",
+       "sha256": "fdc2fbd11cc2301e006bf161f1e1fafa230eac40dc0ab79c9aed6d0597fea86f",
+       "bytes": 216701
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "nativeImageCheck": {
+      "state": "MEASURED_NOT_SEMANTIC",
+      "frames": [
+       {
+        "name": "front.png",
+        "sha256": "9fe7c011a88ba28e70983796debe52b06668e4a5bd2f1d150e42abb9327831ad",
+        "mean": 109.08,
+        "contrast": 6.519,
+        "flat": 0.8889,
+        "flag": "단색(장면 없음?)",
+        "colorSignature": "000000000000080a0101010101e404000000000000000000000000000000000000000000000000000000000005f504000000000000000000000000000000000000000000000000000008080402e5040000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f635e6c706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70695a53586169706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706d645d5e5f5f5e5d636e706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070685d5a5b5b5a5a5a5a595d6a706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706c5e565656565656565555555455626e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f685a57595a5b5c5c5d5e5f60616262636b6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d6d6e6f6f6f6f7070707070707070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "rear.png",
+        "sha256": "a8831425f32881eaece5b7bbe465c56b3bd4bff435ba3abc972e9f04edf7662b",
+        "mean": 104.485,
+        "contrast": 20.515,
+        "flat": 0.8542,
+        "flag": "",
+        "colorSignature": "01090606010000010000000101e005000000000000000000000000000000000000000000080300020703010101e104000000000000000000000000000000000000000208020505010101000001e1050000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f717171717171706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7170614d4e575e626c7272706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f717162483939362b25222b40586a72716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f61463534373836211e1e1c1a1b23365a706f6f6f6f6f6f6f6f6f6f6f6f6f70643f2f2f32343535221d1d1b1919294664706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e624e3a302f332219181f37586e73706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f71726d5f4a39232646647172706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f71716b5f6b73716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7071706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "side.png",
+        "sha256": "fdc2fbd11cc2301e006bf161f1e1fafa230eac40dc0ab79c9aed6d0597fea86f",
+        "mean": 106.284,
+        "contrast": 16.974,
+        "flat": 0.8472,
+        "flag": "",
+        "colorSignature": "01080100050601010000000101e205000000000000000000000000000000000000000000070201000000000007ea03000000000000000000000000000000000000000206010000010504020101e3040000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6d6b6d6f726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706e66605f582c2b304f6f716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f695f5754555653231c1c1b336072706f6f6f6f6f6f6f6f6f6f6f6f6f6f6d60544d4d4f50515350231c1c1b171b4169706f6f6f6f6f6f6f6f6f6f6f6f6f6c625b56514d4b4b4d4b2017171b25344565706f6f6f6f6f6f6f6f6f6f6f6f6f6f7071706e6a655e584f2f394d5e6b7173706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707071706e6e727271706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       }
+      ],
+      "semanticVerified": false,
+      "registrationApproved": false,
+      "referenceComparison": [],
+      "learningScope": "PIXEL_REFERENCE_ONLY"
+     },
+     "runId": "47148375862",
+     "historicalOnly": true,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
+     "sourceRevision": "badb2a3f289f16a12dc386e8319a6be6294d2307",
+     "sourceMemberSha256": "0fb68e6d00772f46abce4fdeb60156ecc39710e1acd34b34fd096e8725dae58f",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "failureReason": "FREE_QUOTA_LIMIT",
+     "httpStatuses": [
+      429
+     ]
+    },
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
    {
@@ -30076,22 +30276,68 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "beb45c34eb2e9b3c31d4936a3cf714687f3525fe802efc370811968b43cb762f",
+       "sha256": "2fbd3cb446d36c0714724f423af0472b12383a8a24adc2834f1dc5daa46b1e55",
        "bytes": 226107
       },
       {
        "name": "rear.png",
-       "sha256": "c0ddde1ccc15f58a1428cbbc53b0adf2d681217c6ede3f45dc589ba9fa86df18",
+       "sha256": "a6805fbe5568f47bb594280f210f7091ec0474fd0f047f90b5501307c32188e0",
        "bytes": 233436
       },
       {
        "name": "side.png",
-       "sha256": "0a7d9a5745d5ede68b1c8ae3599942e8e4ad7f3ab46eb52698c105f848741f85",
+       "sha256": "a2fccecdde7dec64d4ef49df99c222e0da624363e6ed51e868c584147d0f07a6",
        "bytes": 231542
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "47113620300",
+     "nativeImageCheck": {
+      "state": "MEASURED_NOT_SEMANTIC",
+      "frames": [
+       {
+        "name": "front.png",
+        "sha256": "2fbd3cb446d36c0714724f423af0472b12383a8a24adc2834f1dc5daa46b1e55",
+        "mean": 105.877,
+        "contrast": 12.293,
+        "flat": 0.8472,
+        "flag": "",
+        "colorSignature": "000000000e1105010101000001d20500000000000000000000000000000000000000000000000000000000110fdc02000000000000000000000000000000000000000000000000080e0a060101d3040000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706e6e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706d60535c6c706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706a595657575a6c706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706d595455555554586c706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f5b51525252525251566b706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f705f4e4f4f4f4f4f4f4f4e546b706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70634d4d4d4d4d4d4d4d4d4d4b526b706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70694d4a4a4a4a4a4a4a4a4a4a4a49506b706f6f6f6f6f6f6f6f6f6f6f6f6f6f6b4e45464646464646464646464646454c696f6f6f6f6f6f6f6f6f6f6f6f6f70615355555656575757585859595a5a5b5a626f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70707171717171717171717171717171706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "rear.png",
+        "sha256": "a6805fbe5568f47bb594280f210f7091ec0474fd0f047f90b5501307c32188e0",
+        "mean": 98.634,
+        "contrast": 28.281,
+        "flat": 0.7917,
+        "flag": "",
+        "colorSignature": "0d060c09010101000100000100cc0600000000000000000000000000000000000000030f000101060c05010101cd05000000000000000000000000000000000000060c00030b07030001010001cd050000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70717171706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f716b57596166706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7165453932291d4271706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70715b3c393d271414134071706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f716e4f3637393b27141514123e71706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f71684332353637392913141413103c71706f6f6f6f6f6f6f6f6f6f6f6f6f6f715e383033333435372a13131313120f3b6f706f6f6f6f6f6f6f6f6f6f6f6f70562e2c3032323333342b12131312120e0c49726f6f6f6f6f6f6f6f6f6f6f6f6f675642332d2e3031332c1312110e112a536b706f6f6f6f6f6f6f6f6f6f6f6f6f707270685641322d2e2b120d1431597072706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7072716856412f1a385f72726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707270666572716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "side.png",
+        "sha256": "a2fccecdde7dec64d4ef49df99c222e0da624363e6ed51e868c584147d0f07a6",
+        "mean": 101.246,
+        "contrast": 24.518,
+        "flat": 0.8333,
+        "flag": "",
+        "colorSignature": "02110001090902000101010101cd050000000000000000000000000000000000000000070c0100000000010609d504000000000000000000000000000000000000010c07010000040705040101ce040000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c686e71706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706c616058282b3863716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706d5d5759542019172a69716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f5c54565751201a1b17316c706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f5c505253544f1f1a1a1a16376f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f705d4d4f4f50524c1e19191919153f72706f6f6f6f6f6f6f6f6f6f6f6f6f6f705e4a4c4c4d4d4f4a1d17181817171446716f6f6f6f6f6f6f6f6f6f6f6f6f7064484647484a4b4c481b1617161412121858716f6f6f6f6f6f6f6f6f6f6f6f6f6d685f564e484648441912131825384e606b6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7071716e6960584a2a394f626d7273716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7071706e6e727271706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       }
+      ],
+      "semanticVerified": false,
+      "registrationApproved": false,
+      "referenceComparison": [
+       {
+        "sourceSha256": "3069b4b4095b5fda586d41e89779b09c70a90e11cb87f4ab5f07c7f1219de184",
+        "target": "Naval/sea_malabar_far",
+        "basis": "SAME_ORIGINAL",
+        "similarity": 1
+       }
+      ],
+      "learningScope": "PIXEL_REFERENCE_ONLY"
+     },
+     "runId": "47148375862",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -30099,14 +30345,11 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "8c541fdc8ddd6858799ec10d4dbf42f56b5f50ae",
+     "sourceRevision": "badb2a3f289f16a12dc386e8319a6be6294d2307",
      "sourceMemberSha256": "3069b4b4095b5fda586d41e89779b09c70a90e11cb87f4ab5f07c7f1219de184",
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT",
-     "httpStatuses": [
-      429
-     ]
+     "failureReason": "FREE_QUOTA_LIMIT"
     },
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
@@ -30412,7 +30655,86 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "047b7094fe88e947-047b7094fe88e947",
+     "sourceMemberSha256": "047b7094fe88e947bd27c7929322b817e4880c39ba2b5d828507d74466fc3717",
+     "triangles": 34,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "d33b3bf657848223db3f4f0ca09ce3d09071b800712fd850e8966da05c19bd8a",
+       "bytes": 217012
+      },
+      {
+       "name": "rear.png",
+       "sha256": "af5068c417d5873a9f04e7f89f39a969e99ca4d1f4d8a0de17298a4dc03c8cf3",
+       "bytes": 215336
+      },
+      {
+       "name": "side.png",
+       "sha256": "6ca930bedd3b769c4737f02025b42b024544d087ef6e21ed975aaa7d2af2df7d",
+       "bytes": 214822
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeImageCheck": {
+      "state": "MEASURED_NOT_SEMANTIC",
+      "frames": [
+       {
+        "name": "front.png",
+        "sha256": "d33b3bf657848223db3f4f0ca09ce3d09071b800712fd850e8966da05c19bd8a",
+        "mean": 106.45,
+        "contrast": 18.047,
+        "flat": 0.8819,
+        "flag": "",
+        "colorSignature": "00020303020101010101010101ea04000000000000000000000000000000000000010102030202010201010101e904000000000000000000000000000000000001050402010101010101000101e9040000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70717171706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f726d605b626b6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f4e3c4d442e2462716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f322b4136231661716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f71352229251c1766706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f723517201e13166a706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f72471d191619376f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6b422c65726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f72533d6d706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e5438596f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e5c5c443f69706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e6e70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "rear.png",
+        "sha256": "af5068c417d5873a9f04e7f89f39a969e99ca4d1f4d8a0de17298a4dc03c8cf3",
+        "mean": 105.71,
+        "contrast": 20.468,
+        "flat": 0.8819,
+        "flag": "",
+        "colorSignature": "02030302010101000101000101e904000000000000000000000000000000000000020303030202010100010001e904000000000000000000000000000000000004060201010100000100000001e9040000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707171706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707067575966706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706a3f3735241c3d716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f71601f25281c101c6e706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f71641e1b1a150c21706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70681912140f0425726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706d361e100e143d726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f726a2f386e706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706d3640746f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70673730646f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706a4e442d496f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "side.png",
+        "sha256": "6ca930bedd3b769c4737f02025b42b024544d087ef6e21ed975aaa7d2af2df7d",
+        "mean": 106.846,
+        "contrast": 17.03,
+        "flat": 0.8889,
+        "flag": "",
+        "colorSignature": "01010202020202010101010001eb03000000000000000000000000000000000000010101020202020201010001ea04000000000000000000000000000000000002020303020201010101010001ea040000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707171716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e6452506371706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706b4543533822336b706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706b353b442c171668706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706d342f3623121b6c706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f3022281a071c6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f703d312c263246706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e71574b75726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706150716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f604b706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f705c4b354e716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c6b6b6b6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       }
+      ],
+      "semanticVerified": false,
+      "registrationApproved": false,
+      "referenceComparison": [],
+      "learningScope": "PIXEL_REFERENCE_ONLY"
+     }
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
+     "sourceRevision": "8e7b8612cec0f384de2a4a6a413f0543e5b4a9fc",
+     "sourceMemberSha256": "047b7094fe88e947bd27c7929322b817e4880c39ba2b5d828507d74466fc3717",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "failureReason": "FREE_QUOTA_LIMIT",
+     "httpStatuses": [
+      429,
+      503
+     ]
+    }
    },
    {
     "name": "field_auto_language_gothenburg_low",
@@ -30480,17 +30802,88 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "7aeb1e6e351e7a824ac31ce5499f6be56814718b",
+     "sourceRevision": "8e7b8612cec0f384de2a4a6a413f0543e5b4a9fc",
      "sourceMemberSha256": "d428cc65257329007a981ab513cf2dcf50ff4f51c6a1d5d517939d718609c2d8",
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT",
-     "httpStatuses": [
-      429,
-      503
-     ]
+     "failureReason": "FREE_QUOTA_LIMIT"
     },
-    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "d428cc6525732900-d428cc6525732900",
+     "sourceMemberSha256": "d428cc65257329007a981ab513cf2dcf50ff4f51c6a1d5d517939d718609c2d8",
+     "triangles": 16,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "b157c4405351e6e72d72a3582253f7b9b2343049c62fc6bbfbbe971ca8a1f419",
+       "bytes": 220112
+      },
+      {
+       "name": "rear.png",
+       "sha256": "618f6248826087b94a268084cee3e9e43644708fd5c73a05ba3ae3195cc39adf",
+       "bytes": 219269
+      },
+      {
+       "name": "side.png",
+       "sha256": "05540c2a2c808a5b3507e4630c3c8b8295ad21f9e573a7248f2b33983a7478ab",
+       "bytes": 215735
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "ignoredReferenceImages": 0,
+     "restoredTextureReferences": 0,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeImageCheck": {
+      "state": "MEASURED_NOT_SEMANTIC",
+      "frames": [
+       {
+        "name": "front.png",
+        "sha256": "b157c4405351e6e72d72a3582253f7b9b2343049c62fc6bbfbbe971ca8a1f419",
+        "mean": 108.208,
+        "contrast": 11.196,
+        "flat": 0.8264,
+        "flag": "단색(장면 없음?)",
+        "colorSignature": "00000000000203020203030405e106010000000000000000000000000000000000000000000103020203030405e206010100000000000000000000000000000000000000000103020202030405e2060101000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070707070706f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707067616161616060596d716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f716654525e6466635d58424766716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e534550595f64696e797c4b363c5a71706f6f6f6f6f6f6f6f6f6f6f6f6f6f715a42484d52585e63686e7e6e3533314a6b706f6f6f6f6f6f6f6f6f6f6f6f6f6f6e685e555052595f656b727d4a2b2c365f716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7071706c666263676c71786b3d586d706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f6f6f6f706f71706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "rear.png",
+        "sha256": "618f6248826087b94a268084cee3e9e43644708fd5c73a05ba3ae3195cc39adf",
+        "mean": 107.477,
+        "contrast": 12.169,
+        "flat": 0.8264,
+        "flag": "",
+        "colorSignature": "00000001010001020204050704e103000000000000000000000000000000000000000001010001010204050704e103000000000000000000000000000000000000000001010001010203060704e1030000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6c6c6d6e70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f716b5d53515355576471706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f716e5c4e4e555959565142476b726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e604841464c56606769655d342b5470716f6f6f6f6f6f6f6f6f6f6f6f6f6f70623e383e454d5860636361605c351b345e706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c5d4c4750585c5d5e5d5b5a57351a4f716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70716f68656667686868686766655f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070707070707070707070716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "side.png",
+        "sha256": "05540c2a2c808a5b3507e4630c3c8b8295ad21f9e573a7248f2b33983a7478ab",
+        "mean": 108.182,
+        "contrast": 13.036,
+        "flat": 0.8403,
+        "flag": "",
+        "colorSignature": "00000102010000000101020404e705000000000000000000000000000000000000000102010000000101020305e705000000000000000000000000000000000000000102020100000101020405e7050000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7071706f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f5e5a65736465726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706d6059646f77572a5170716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70695a666e6d6c6d5c221c3361736f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e62515b64636363645b22191216436d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706b514f5b5a5a5a5a5b582724313f506b706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d696a69696a6a6a69646b7173726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707070707070707071706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       }
+      ],
+      "semanticVerified": false,
+      "registrationApproved": false,
+      "referenceComparison": [],
+      "learningScope": "PIXEL_REFERENCE_ONLY"
+     }
+    },
+    "sourceVisualLastAttempt": {
+     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
+     "sourceRevision": "8e7b8612cec0f384de2a4a6a413f0543e5b4a9fc",
+     "sourceMemberSha256": "d428cc65257329007a981ab513cf2dcf50ff4f51c6a1d5d517939d718609c2d8",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "failureReason": "FREE_QUOTA_LIMIT"
+    }
    },
    {
     "name": "field_auto_medicine_lisbon_low",
@@ -31253,16 +31646,128 @@
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    }
   ],
+  "officialSceneSources": {
+   "ambientCG": {
+    "state": "EXISTING_SOURCE_MAPS_VERIFIED",
+    "id": "Wood062",
+    "maps": {
+     "color": {
+      "path": "assets/roblox/common-materials-v1/sources/Wood062/Wood062_1K-PNG_Color.png",
+      "sha256": "c22f7ed9e81741d335c5c868d6a7e0927819d1bf14326d95359fe9faba77e5eb",
+      "bytes": 2297414,
+      "dimensions": [
+       1024,
+       1024
+      ],
+      "mode": "RGB",
+      "colorSpace": "SRGB",
+      "sourceArchiveEntry": "Wood062_1K-PNG_Color.png"
+     },
+     "normal": {
+      "path": "assets/roblox/common-materials-v1/sources/Wood062/Wood062_1K-PNG_NormalGL.png",
+      "sha256": "cf1ac8e2915543dc9717d28048ec27ab64c1d715fdc1759b6434c3f6e14d7682",
+      "bytes": 5971402,
+      "dimensions": [
+       1024,
+       1024
+      ],
+      "mode": "RGB",
+      "colorSpace": "LINEAR",
+      "sourceArchiveEntry": "Wood062_1K-PNG_NormalGL.png"
+     },
+     "roughness": {
+      "path": "assets/roblox/common-materials-v1/sources/Wood062/Wood062_1K-PNG_Roughness.png",
+      "sha256": "3f61dc4f8799a8fc140a5467b04146f7cc75a1567d13a05c12e76182d252fde4",
+      "bytes": 642709,
+      "dimensions": [
+       1024,
+       1024
+      ],
+      "mode": "L",
+      "colorSpace": "LINEAR",
+      "sourceArchiveEntry": "Wood062_1K-PNG_Roughness.png"
+     }
+    },
+    "candidateTargetIds": [
+     "Town/acapulco_bld_market_stalls",
+     "Town/acapulco_bld_warehouse",
+     "Town/acre_bld_market_stalls",
+     "Town/acre_bld_warehouse",
+     "Town/aden_bld_market_stalls",
+     "Town/aden_bld_warehouse",
+     "Town/agadir_bld_market_stalls",
+     "Town/agadir_bld_warehouse",
+     "Town/ajaccio_bld_market_stalls",
+     "Town/ajaccio_bld_warehouse",
+     "Town/alexandria_bld_market_stalls",
+     "Town/alexandria_bld_warehouse"
+    ],
+    "registrationApproved": false,
+    "nativeRuntimeVerified": false
+   },
+   "wooden_crate_01": {
+    "state": "HELD_SOURCE_BYTES_VERIFIED",
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/polyhaven-free-wooden_crate_01.zip",
+    "sourceSha256": "5aa75790d556d1daaba949706d9e3bf83fe3fb732ea4c3e2c276b2b95a8f888f",
+    "candidateTargetIds": [
+     "Town/acapulco_bld_market_stalls",
+     "Town/acapulco_bld_warehouse",
+     "Town/acre_bld_market_stalls",
+     "Town/acre_bld_warehouse",
+     "Town/aden_bld_market_stalls",
+     "Town/aden_bld_warehouse",
+     "Town/agadir_bld_market_stalls",
+     "Town/agadir_bld_warehouse",
+     "Town/ajaccio_bld_market_stalls",
+     "Town/ajaccio_bld_warehouse",
+     "Town/alexandria_bld_market_stalls",
+     "Town/alexandria_bld_warehouse"
+    ],
+    "registrationApproved": false
+   },
+   "wooden_crate_02": {
+    "state": "HELD_SOURCE_BYTES_VERIFIED",
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/polyhaven-free-wooden_crate_02.zip",
+    "sourceSha256": "0258b5ab42694949f6cd26dd0b7686c31af00bf48f22464f777d2c1a9b2645af",
+    "candidateTargetIds": [
+     "Town/acapulco_bld_market_stalls",
+     "Town/acapulco_bld_warehouse",
+     "Town/acre_bld_market_stalls",
+     "Town/acre_bld_warehouse",
+     "Town/aden_bld_market_stalls",
+     "Town/aden_bld_warehouse",
+     "Town/agadir_bld_market_stalls",
+     "Town/agadir_bld_warehouse",
+     "Town/ajaccio_bld_market_stalls",
+     "Town/ajaccio_bld_warehouse",
+     "Town/alexandria_bld_market_stalls",
+     "Town/alexandria_bld_warehouse"
+    ],
+    "registrationApproved": false
+   }
+  },
+  "sceneDatasetSources": {
+   "istanbul_landmark_base": "NO_CC0_DATASET_MATCH"
+  },
+  "residentDatasetSources": {
+   "outfit_colonial_coat_female": "NO_CC0_DATASET_MATCH",
+   "outfit_colonial_coat_male": "NO_CC0_DATASET_MATCH"
+  },
+  "publisherExactNameCandidates": 0,
+  "scenePublisherExactNameCandidates": 0,
+  "scenePublisherRoleCandidates": 0,
   "lastPreviewRun": {
-   "runId": "47141306954",
+   "runId": "47150849984",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": {
-    "runId": "47100815230",
-    "sourceRevision": "ad431a959b4d4cf6544557fcf06374042f63938b",
+    "runId": "47139411404",
+    "sourceRevision": "8e370edbf57e24e603089bede06d967b6c204ec3",
     "missingLandmarkKeys": [
-     "Town/istanbul_landmark_base"
+     "Town/istanbul_landmark_base",
+     "Town/naples_landmark_base"
     ],
     "missingAssetKeys": [
+     "Terrain/field_london_fields",
      "Town/istanbul_bld_market_stalls",
      "Town/istanbul_bld_school",
      "Town/istanbul_bld_temple",
@@ -31273,7 +31778,23 @@
      "Town/istanbul_plaza_center",
      "Town/istanbul_stall_silk",
      "Town/istanbul_street_lamp",
-     "Town/istanbul_workshop_silk"
+     "Town/istanbul_workshop_silk",
+     "Town/lisbon_bld_chapel",
+     "Town/lisbon_bld_market_stalls",
+     "Town/lisbon_house_1",
+     "Town/lisbon_plaza_center",
+     "Town/lisbon_stall_sugar",
+     "Town/lisbon_street_lamp",
+     "Town/lisbon_workshop_sugar",
+     "Town/london_plaza_center",
+     "Town/london_workshop_wool",
+     "Town/naples_bld_chapel",
+     "Town/naples_bld_market_stalls",
+     "Town/naples_house_1",
+     "Town/naples_landmark_base",
+     "Town/naples_stall_wine",
+     "Town/naples_street_lamp",
+     "Town/naples_workshop_wine"
     ],
     "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
     "nativeRuntimeVerified": false
@@ -31287,8 +31808,8 @@
    "downloadAttempts": 0,
    "newOriginalCount": 0,
    "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-   "sceneRenderedCount": 1,
-   "renderedCount": 2,
+   "sceneRenderedCount": 2,
+   "renderedCount": 1,
    "renderFailures": [],
    "deferredTextureOriginals": [
     {
@@ -31304,6 +31825,7 @@
    "visionRoute": "VERIFIED_FREE",
    "localVisionState": "OWNER_OPT_IN_MISSING"
   },
-  "sourcePreviewState": "NOT_REQUESTED"
+  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
+  "sourceVisualObservationState": "FREE_VISION_QUOTA_RETRY_REQUIRED"
  }
 }
