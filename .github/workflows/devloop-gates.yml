@@ -42,7 +42,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   gates:
-    runs-on: ubuntu-latest
+    # 기존 refit_review와 같은 Playwright 지원 운영체제를 사용한다.
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     outputs:
       review_run: ${{ steps.review_source.outputs.run }}
