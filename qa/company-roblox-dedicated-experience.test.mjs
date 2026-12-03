@@ -1235,6 +1235,30 @@ print('MARE_HISTORICAL_RENDER_FIXTURES=PASS')
   assert.match(execFileSync('python3',['-c',fixture],{encoding:'utf8',timeout:15000}),/MARE_HISTORICAL_RENDER_FIXTURES=PASS/);
 });
 
+test('Mare source preview reads current blocked hashes in its own scope and fails closed',()=>{
+  const fixture=String.raw`
+import ast,pathlib,textwrap
+source=pathlib.Path('tools/devloop/assets_wanted.py').read_text(encoding='utf8')
+fn=next(n for n in ast.parse(source).body if isinstance(n,ast.FunctionDef) and n.name=='render_animal_review_candidates')
+assert 'blocked_hashes' in {n.id for n in ast.walk(fn) if isinstance(n,ast.Name) and isinstance(n.ctx,ast.Store)}
+start=source.index('    # 현재 렌더 함수에서도 기존 중앙 차단 해시를 직접 읽는다.')
+end=source.index('    import shutil',start)
+code=compile('def load(report,read_json):\n'+source[start:end]+'    return blocked_hashes\n','preview-policy','exec')
+ns={}
+exec(code,ns)
+def policy(enabled=True):
+    return {'livingMotionVisualQualityContract':{'assetAdaptation':{'contentSafety':{'enabled':enabled,'blockedAssets':[{'sha256':['a'*64]}]}}}}
+assert ns['load']({},lambda path:policy())=={'a'*64}
+for bad in ({},policy(False)):
+    report={}
+    assert ns['load'](report,lambda path:bad) is None
+    assert report['sourcePreviewState']=='SOURCE_SAFETY_POLICY_UNVERIFIED'
+print('MARE_PREVIEW_BLOCKED_HASH_SCOPE=PASS')
+`;
+  assert.match(execFileSync('python3',['-c',fixture],{encoding:'utf8',timeout:15000}),/MARE_PREVIEW_BLOCKED_HASH_SCOPE=PASS/);
+});
+
+
 // [배경 원본] 기존 세 자리 렌더와 실제 원본 해시 검수 연결을 검증한다.
 test('Mare held scene models enter existing bounded preview without animal or registration promotion',()=>{
   const source=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
