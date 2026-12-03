@@ -630,3 +630,28 @@ test('exact Studio retest hashes an inert local file and validates archived orig
   assert.ok(dispatch.includes('.scriptPath == $path and .scriptSha256 == $hash'));
   assert.ok(dispatch.includes('STUDIO_EXACT_RETEST_UNVERIFIED=ORIGINAL_EVIDENCE_MISSING'));
 });
+
+// 기존 자동 화면 순환의 실제 후보 검증 및 안전 조건.
+test('visual brain candidate uses existing QA, exact Studio and guarded merge', () => {
+  const brain = fs.readFileSync('.github/workflows/vibe-brain.yml', 'utf8');
+  const studio = fs.readFileSync('.github/workflows/devloop-studio.yml', 'utf8');
+  assert.ok(brain.includes('BRAIN_VISUAL_STUDIO_RECHECK=DISPATCHED'));
+  assert.ok(brain.includes('BRAIN_VISUAL_AUTO_MERGE=OWNER_SWITCH_OFF'));
+  assert.ok(brain.includes('BRAIN_VISUAL_QA_DISPATCHED'));
+  assert.ok(studio.includes('BRAIN_VISUAL_BASELINE_UNVERIFIED'));
+  assert.ok(studio.includes('BRAIN_VISUAL_CANDIDATE_PARENT_MISMATCH'));
+  assert.ok(studio.includes('BRAIN_VISUAL_DIFF_NOT_VISUAL_ONLY'));
+  assert.ok(studio.includes('BRAIN_VISUAL_QA_UNVERIFIED'));
+  assert.ok(studio.includes('DESIGN_AUTO_MERGE=BLOCKED_VISUAL_QA'));
+  assert.ok(studio.includes('--match-head-commit'));
+  assert.ok(studio.includes('BRAIN_VISUAL_POST_MERGE_RECHECK=DISPATCHED'));
+});
+test('automatic visual diff rejects incomplete, protected and nonvisual changes', async () => {
+  const {validateBrainVisualDiff} = await import('../tools/company-nemotron-design-review.mjs');
+  const check = (patch, additions=1, deletions=1) => validateBrainVisualDiff([{status:'modified', patch, additions, deletions}]);
+  assert.equal(check('@@ -1 +1 @@\n-frame.TextSize = 14\n+frame.TextSize = 18'), true);
+  assert.equal(check('@@ -1 +1,2 @@\n-frame.TextSize = 14\n+frame.TextSize = 18\n+reward = 100',2), false);
+  assert.equal(check('@@ -1 +1 @@\n-Humanoid.Health = 10\n+Humanoid.Health = 20'), false);
+  assert.equal(check('@@ -1 +1 @@\n-local x = 1\n+local x = 2'), false);
+  assert.equal(check('@@ -1 +1 @@\n-frame.TextSize = 14\n+frame.TextSize = 18',2,2), false);
+});
