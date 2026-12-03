@@ -550,6 +550,13 @@ test('central registered asset review runs at the end of canonical full QA in on
   assert.ok(renderGuard.includes('for _,g in reviewPlayerGui:GetChildren()') && renderGuard.includes('g.Enabled=false'));
   assert.ok(full[cleanup].code.indexOf('UnbindFromRenderStep("MareShot")') < full[cleanup].code.indexOf('g.Enabled=true'));
   assert.ok(full[cleanup].code.includes('_G.ReviewHiddenGuis=nil'));
+  // 실제 회차 47054033417: 중복 0건이나 114장 중 대부분 검수 불가능한 밤 화면.
+  assert.ok(full[central].code.includes('local reviewLightTarget={ClockTime=12,Brightness=2.5'));
+  assert.ok(full[central].code.includes('reviewLightSaved[k]=reviewLighting[k]'));
+  assert.ok(renderGuard.includes('if reviewLighting[k]~=v then reviewLighting[k]=v end'));
+  assert.ok(renderGuard.includes('cam.Focus=subject:GetBoundingBox()'));
+  assert.ok(full[cleanup].code.indexOf('UnbindFromRenderStep("MareShot")')<full[cleanup].code.indexOf('lighting[k]=v'));
+  assert.ok(full[cleanup].code.includes('_G.ReviewLightingSaved=nil'));
   for (let i=central+1;i<cleanup;i++) {
     if (full[i].type!=='capture' || !full[i].name?.startsWith('review_')) continue;
     const previous=full[i-1].type==='wait'?full[i-2]:full[i-1];
