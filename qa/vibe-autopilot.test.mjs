@@ -512,7 +512,7 @@ test('소유자 수동 Studio 요청은 지정된 기존 검사만 선택하고 
 test('수동 댓글 누락 복구는 최신 소유자 요청만 선택하고 과거·수정·중복 요청을 차단한다', () => {
   const now=Date.parse('2026-12-03T01:00:00Z'), at=new Date(now-60000).toISOString();
   const row=(id,body,extra={})=>({id,body,created_at:at,updated_at:at,
-    user:{login:'hans1177',id:229349415,type:'User'},author_association:'OWNER',...extra});
+    user:{login:'hans1177',id:229349415,type:'User'},author_association:'OWNER',issue_url:'https://api.github.com/repos/hans1177/jaewoon-games/issues/16816',...extra});
   const ledger=emptyLedger(), old=row(7352315546,'/studio-run');
   const first=row(7352315547,'/studio-run'), latest=row(7352315548,'/studio-run ui');
   const unauthorized=row(7352315549,'/studio-run',{author_association:'MEMBER'});
@@ -521,6 +521,8 @@ test('수동 댓글 누락 복구는 최신 소유자 요청만 선택하고 과
   const expired=row(7352315552,'/studio-run',{created_at:new Date(now-3600001).toISOString(),updated_at:new Date(now-3600001).toISOString()});
   assert.deepEqual(selectManualRequest([old,first,latest,unauthorized,edited,bad,expired],ledger,now),{id:latest.id,kind:'ui'});
   assert.deepEqual(selectManualRequest([first],ledger,now),{id:first.id,kind:'health'});
+  assert.equal(selectManualRequest([row(7352315553,'/studio-run ui\n')],ledger,now),null);
+  assert.equal(selectManualRequest([row(7352315554,'/studio-run',{issue_url:'https://api.github.com/repos/hans1177/jaewoon-games/issues/16817'})],ledger,now),null);
   assert.equal(selectManualRequest([old,first,latest,unauthorized,edited,bad,expired],{...ledger,manualRequestId:latest.id},now),null);
   assert.equal(selectManualRequest([first],{...ledger,manualRequestId:'invalid'},now),null);
   const y=fs.readFileSync('.github/workflows/vibe-autopilot.yml','utf8');

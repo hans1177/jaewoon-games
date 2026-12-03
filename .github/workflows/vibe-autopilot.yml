@@ -134,7 +134,7 @@ jobs:
             echo "AUTOPILOT_LEDGER_SHA=$ledger_sha" >> "$GITHUB_ENV"
             since=$(date -u -d '1 hour ago' +%Y-%m-%dT%H:%M:%SZ)
             if gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/issues/16816/comments?per_page=100&since=$since" > build/manual-comments.json; then
-              manual=$(node --input-type=module -e 'import fs from "node:fs"; import {selectManualRequest} from "./tools/vibe-autopilot.mjs"; const request=selectManualRequest(JSON.parse(fs.readFileSync("build/manual-comments.json","utf8")).flat(),JSON.parse(fs.readFileSync("build/autopilot-ledger.json","utf8"))); if(request) console.log(request.id+" "+request.kind);') || exit 1
+              manual=$(node --input-type=module -e 'import fs from "node:fs"; import {selectManualRequest} from "./tools/vibe-autopilot.mjs"; const pages=JSON.parse(fs.readFileSync("build/manual-comments.json","utf8")); if(!Array.isArray(pages)||!pages.every(Array.isArray)) throw Error("INVALID_COMMENT_PAGES"); const request=selectManualRequest(pages.flat(),JSON.parse(fs.readFileSync("build/autopilot-ledger.json","utf8"))); if(request) console.log(request.id+" "+request.kind);') || exit 1
               if [[ -n "$manual" ]]; then
                 read -r manual_id kind <<< "$manual"
                 [[ "$manual_id" =~ ^[1-9][0-9]{4,14}$ && "$kind" =~ ^[a-z][a-z0-9]*$ ]] || exit 1
@@ -149,7 +149,8 @@ jobs:
           else
             rm -f build/autopilot-ledger.json
             echo 'STUDIO_MANUAL_REQUEST=LEDGER_UNVERIFIED'
-            if [[ "$GITHUB_EVENT_NAME" == 'issue_comment' ]]; then exit 1; fi
+            # 원장을 읽지 못한 회차는 기존 수신 번호와 작업 상태를 초기화할 수 없다.
+            exit 1
           fi
           rm -f build/ledger-response.json build/manual-comments.json
           if [[ "$GITHUB_EVENT_NAME" == 'issue_comment' && -z "${manual_id:-}" ]]; then
