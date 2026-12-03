@@ -43,6 +43,11 @@ on:
         type: boolean
         required: false
         default: false
+      studio_regrant_run:
+        description: '클라이언트 미로딩 재검증의 실제 Studio 실행 번호 (기존 보고서 보관 기간 내)'
+        type: string
+        required: false
+        default: ''
       register_v5:
         description: '선박 36척 V5 고품질·모바일 72개 신규 자산 등록'
         type: boolean
@@ -874,6 +879,8 @@ jobs:
           ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_DEPLOY_API_KEY }}
           ROBLOX_CREATOR_USER_ID: '11664914771'
           STUDIO_REGRANT: ${{ inputs.studio_regrant || false }}
+          STUDIO_REGRANT_RUN: ${{ inputs.studio_regrant_run || '' }}
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
@@ -884,7 +891,29 @@ jobs:
           if [[ "$STUDIO_REGRANT" == "true" ]]; then
             # [기존 실측 증거] 별도 공식 Studio 출력 브랜치에서 실제 실패 자산만 가져온다.
             git fetch --no-tags --depth=1 origin refs/heads/mare-essentia-studio-frames
-            git show FETCH_HEAD:report.json > "$RUNNER_TEMP/mare-studio-report.json"
+            if [[ -n "$STUDIO_REGRANT_RUN" ]]; then
+              [[ "$STUDIO_REGRANT_RUN" =~ ^[1-9][0-9]{4,14}$ ]] || exit 1
+              [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == refs/heads/main && "$MARE_UNIVERSE_ID" == 10775310508 ]] || exit 1
+              archive="$(git rev-parse FETCH_HEAD)"
+              git show "$archive:runs/$STUDIO_REGRANT_RUN/report.json" > "$RUNNER_TEMP/mare-studio-report.json"
+              git show "$archive:runs/$STUDIO_REGRANT_RUN/checks.json" > "$RUNNER_TEMP/mare-studio-checks.json"
+              source_sha="$(jq -er '.sourceRevision | select(test("^[a-f0-9]{40}$"))' "$RUNNER_TEMP/mare-studio-report.json")"
+              jq -e --arg run "$STUDIO_REGRANT_RUN" --arg sha "$source_sha" '
+                (.runId|tostring)==$run and .sourceRevision==$sha and .kind=="deep" and
+                .scriptIdentity=="roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json" and
+                .audits.models=="PASS" and .audits.features=="PASS" and .audits.registry=="PASS" and .audits.registered=="FAIL" and
+                .summary.completedSteps==.summary.plannedSteps and .summary.capturedFrames==.summary.plannedFrames
+              ' "$RUNNER_TEMP/mare-studio-checks.json" >/dev/null
+              gh api "repos/$GITHUB_REPOSITORY/actions/runs/$STUDIO_REGRANT_RUN" | jq -e --arg repo "$GITHUB_REPOSITORY" --arg sha "$source_sha" '
+                .head_repository.full_name==$repo and .head_sha==$sha and .head_branch=="main" and
+                .path==".github/workflows/devloop-studio.yml" and .event=="workflow_dispatch" and .status=="completed" and .conclusion=="failure"
+              ' >/dev/null
+              git fetch --no-tags --depth=1 --filter=blob:none origin "$source_sha"
+              git show "$source_sha:roblox-games/mare-essentia/assets-registered.json" > "$RUNNER_TEMP/mare-studio-report.json.source-registry.json"
+              export MARE_STUDIO_REGRANT_SOURCE="$source_sha"
+            else
+              git show FETCH_HEAD:report.json > "$RUNNER_TEMP/mare-studio-report.json"
+            fi
             node tools/mare-essentia-upload-assets.mjs "--studio-regrant=$RUNNER_TEMP/mare-studio-report.json"
           else
             node tools/mare-essentia-upload-assets.mjs
