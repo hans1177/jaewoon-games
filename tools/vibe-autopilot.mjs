@@ -358,12 +358,13 @@ export function selectManualRequest(comments, ledger, now = Date.now()) {
     if (!Number.isSafeInteger(c?.id) || c.id <= last ||
         c.user?.login !== 'hans1177' || c.user?.id !== 229349415 ||
         c.user?.type !== 'User' || c.author_association !== 'OWNER' ||
+        c.issue_url !== 'https://api.github.com/repos/hans1177/jaewoon-games/issues/16816' ||
         !c.created_at || c.created_at !== c.updated_at) continue;
     const created = Date.parse(c.created_at);
     if (!Number.isFinite(created) || created > now || now-created > 3600000) continue;
     const match = /^\/studio-run(?: ([a-z][a-z0-9]*))?$/.exec(c.body || '');
     const kind = match?.[1] || 'health';
-    if (!match || !Object.hasOwn(GAMES['mare-essentia'].scripts, kind)) continue;
+    if (!match || match[0] !== c.body || !Object.hasOwn(GAMES['mare-essentia'].scripts, kind)) continue;
     if (!selected || c.id > selected.id) selected = {id:c.id,kind};
   }
   return selected;

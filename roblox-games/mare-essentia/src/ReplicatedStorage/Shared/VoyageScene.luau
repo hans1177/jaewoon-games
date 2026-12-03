@@ -2129,13 +2129,14 @@ function VoyageScene.play(info)
 			pos = pos + Vector3.new(-dir.Z, 0, dir.X) * lat * LATSCALE
 		end
 		-- 뱃머리는 부드럽게 항로 방향으로 돈다
-		local targetYaw = yawOf(dir)
-		local diff = (targetYaw - yaw + math.pi) % (math.pi * 2) - math.pi
-		yaw += diff * math.min(1, dt * 2.2)
-		heel += (math.clamp(diff, -0.6, 0.6) * 0.22 - heel) * math.min(1, dt * 2)
+		do
+			local targetYaw = yawOf(dir)
+			local diff = (targetYaw - yaw + math.pi) % (math.pi * 2) - math.pi
+			yaw += diff * math.min(1, dt * 2.2)
+			heel += (math.clamp(diff, -0.6, 0.6) * 0.22 - heel) * math.min(1, dt * 2)
+		end
 		applyShip(pos, yaw, t)
-		local progress = dist / total
-		local phase = math.clamp((progress - weatherStart) / (weatherEnd - weatherStart), 0, 1)
+		local phase = math.clamp((dist / total - weatherStart) / (weatherEnd - weatherStart), 0, 1)
 		local weatherLevel = if weather == SEA_WEATHER.clear then 0 else math.sin(phase * math.pi) ^ 2
 		do
 			local fwd = Vector3.new(math.cos(yaw), 0, -math.sin(yaw))
@@ -2268,9 +2269,11 @@ function VoyageScene.play(info)
 		end
 		grade.Brightness = season.brightness - weatherLevel * (if weather == SEA_WEATHER.shower then 0.035 else 0.15)
 			+ (if t < flashUntil then 0.29 else 0)
-		local rock = weather.rock * weatherLevel
-		if rock > 0.02 then
-			ship:PivotTo(ship:GetPivot() * CFrame.Angles(math.sin(t * 2.1) * 0.09 * rock, 0, math.sin(t * 1.7) * 0.12 * rock))
+		do
+			local rock = weather.rock * weatherLevel
+			if rock > 0.02 then
+				ship:PivotTo(ship:GetPivot() * CFrame.Angles(math.sin(t * 2.1) * 0.09 * rock, 0, math.sin(t * 1.7) * 0.12 * rock))
+			end
 		end
 		if enemy then
 			if active then
@@ -2392,13 +2395,15 @@ function VoyageScene.play(info)
 		end
 		camera.FieldOfView = 70 + fovBoost
 		-- 수동 항해의 좌우 중심축·고리 판정·기존 흔들림을 유지한다.
-		local heading = CFrame.new(pos) * CFrame.Angles(0, yaw, 0)
-		local back = heading * CFrame.new(-cameraFit.back, cameraFit.height, 0)
-		shakeAmp *= math.max(0, 1 - dt * 4)
-		local shakeOff = Vector3.new(math.sin(t * 53) * shakeAmp, math.sin(t * 67) * shakeAmp, 0)
-		local target = heading * CFrame.new(cameraFit.ahead, 6 + math.sin(t * 1.3 + 0.6) * 0.3, 0)
-		camera.CFrame = CFrame.lookAt(back.Position + shakeOff + Vector3.new(0, math.sin(t * 1.3) * 0.5, 0), target.Position)
-		camera.CFrame = camera.CFrame * CFrame.Angles(0, 0, bankRoll * 0.55)
+		do
+			local heading = CFrame.new(pos) * CFrame.Angles(0, yaw, 0)
+			local back = heading * CFrame.new(-cameraFit.back, cameraFit.height, 0)
+			shakeAmp *= math.max(0, 1 - dt * 4)
+			local shakeOff = Vector3.new(math.sin(t * 53) * shakeAmp, math.sin(t * 67) * shakeAmp, 0)
+			local target = heading * CFrame.new(cameraFit.ahead, 6 + math.sin(t * 1.3 + 0.6) * 0.3, 0)
+			camera.CFrame = CFrame.lookAt(back.Position + shakeOff + Vector3.new(0, math.sin(t * 1.3) * 0.5, 0), target.Position)
+			camera.CFrame = camera.CFrame * CFrame.Angles(0, 0, bankRoll * 0.55)
+		end
 		ui(k, t)
 
 		if manual and not goShown and t > 0.3 then
