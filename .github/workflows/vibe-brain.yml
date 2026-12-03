@@ -23,9 +23,6 @@ permissions:
   pull-requests: write
   models: read
   actions: write
-concurrency:
-  group: vibe-brain
-  cancel-in-progress: false
 jobs:
   # 기존 병합 열차 책임: 무료 검사 완료 시점 및 기존 정기 회차에서만 실행.
   maintenance:
@@ -35,7 +32,13 @@ jobs:
       (github.event_name != 'workflow_run' ||
        (github.event.workflow_run.event == 'pull_request' &&
         github.event.workflow_run.head_repository.full_name == github.repository &&
-        startsWith(github.event.workflow_run.head_branch, 'mare-')))
+        startsWith(github.event.workflow_run.head_branch, 'mare-') &&
+        (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'action_required')))
+    # 병합 요청끼리만 직렬화한다. 화면 분석이나 무관한 이벤트가 병합 대기를 취소하지 않는다.
+    concurrency:
+      group: vibe-brain-maintenance
+      cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -59,6 +62,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MARE_MAINTENANCE_REFRESH_TOKEN: ${{ steps.maintenance_refresh_app.outputs.token }}
+          MAINTENANCE_EVENT_HEAD: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || '' }}
+          MAINTENANCE_EVENT_PRS: ${{ toJSON(github.event.workflow_run.pull_requests.*.number) }}
         run: python3 tools/devloop/merge_train.py --maintenance-ready
   # [후보 실증] 기존 Studio 완료 이벤트의 정확한 회차만 읽는다. 후보 브랜치 코드는 실행하지 않는다.
   sync:
@@ -72,6 +77,9 @@ jobs:
       (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure')
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    concurrency:
+      group: vibe-brain
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
@@ -106,6 +114,9 @@ jobs:
         github.event.workflow_run.head_branch == 'main'))
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    concurrency:
+      group: vibe-brain
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
