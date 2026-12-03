@@ -6169,7 +6169,7 @@ test('마레 반입 및 장부 경량화는 정확한 파일 집합만 허용한
     }
     const source=readText(runner),flow=readText('.github/workflows/devloop-gates.yml');
     assert.match(source,/python3 "\$ROOT\/tools\/devloop\/asset_check\.py"/);
-    assert.match(source,/if \[\[ "\$qa_scope" != scene \]\]; then\n echo "== 런던 GLB 등록 검사 회귀 =="/);
+    assert.match(source,/if \[\[ "\$qa_scope" != scene \]\]; then\n[ \t]*echo "== 런던 GLB 등록 검사 회귀 =="/);
     assert.match(source,/if \[\[ "\$qa_scope" == scene \]\]; then\n  echo "MARE_QA_DEFERRED=UNCHANGED_ASSET_COLOR/);
     assert.match(flow,/MARE_RESIDENT_GENERATION_DEFERRED=UNCHANGED_ORIGINAL_AND_PRODUCER/);
     assert.ok(flow.includes('== "$PR_BASE"')&&flow.includes('== "$PUSH_BEFORE"')&&flow.includes('git diff --no-renames --name-status'));
