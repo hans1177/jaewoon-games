@@ -396,6 +396,34 @@ function C.stageShip(name: string, groupName: string?, view: string?)
 			end
 			m:PivotTo(CFrame.new(0, 600, 4000))
 			m.Parent = old
+			-- 실촬영 47062908906: 첫 방향은 모델 대신 하늘만 찍혔다.
+			-- 복제 직후 실제 메시를 먼저 로드하고, 로딩 실패를 빈 사진 합격으로 처리하지 않는다.
+			local meshes = {}
+			for _, d in m:GetDescendants() do
+				if d:IsA("MeshPart") or d:IsA("SpecialMesh") then
+					table.insert(meshes, d)
+				end
+			end
+			if #meshes > 0 then
+				local failures = {}
+				local ready, loaded = false, false
+				task.spawn(function()
+					loaded = pcall(function()
+						game:GetService("ContentProvider"):PreloadAsync(meshes, function(id, status)
+							if status == Enum.AssetFetchStatus.Failure or status == Enum.AssetFetchStatus.TimedOut then
+								if #failures < 4 then table.insert(failures, tostring(id)) end
+							end
+						end)
+					end)
+					ready = true
+				end)
+				local deadline = os.clock() + 8
+				while not ready and os.clock() < deadline do task.wait(0.10) end
+				if not (ready and loaded and #failures == 0) then
+					old:Destroy()
+					error("REVIEW_MESH_LOAD_FAILED:" .. key .. ":" .. table.concat(failures, ","))
+				end
+			end
 		end
 		local cf, size = m:GetBoundingBox()
 		assert(size.Magnitude > 0.01, "REVIEW_EMPTY_MODEL:" .. key)
@@ -407,7 +435,16 @@ function C.stageShip(name: string, groupName: string?, view: string?)
 		local half = math.atan(math.tan(math.rad(25)) * math.min(1, aspect))
 		local distance = size.Magnitude * 0.6 / math.max(0.05, math.sin(half))
 		workspace:SetAttribute("ShotFov", 50)
-		workspace:SetAttribute("ShotCF", CFrame.lookAt(cf.Position + direction * distance, cf.Position))
+		local shot = CFrame.lookAt(cf.Position + direction * distance, cf.Position)
+		workspace:SetAttribute("ShotCF", shot)
+		-- 같은 대상의 모든 방향에서 카메라 적용 및 렌더 정착을 확인한 뒤 캡처한다.
+		local run = game:GetService("RunService")
+		task.wait(0.45)
+		for _ = 1, 3 do run.RenderStepped:Wait() end
+		local actual = assert(workspace.CurrentCamera, "REVIEW_CAMERA_MISSING")
+		local projected, onScreen = actual:WorldToViewportPoint(cf.Position)
+		assert(onScreen and projected.Z > 0 and (actual.CFrame.Position - shot.Position).Magnitude < 0.2
+			and actual.CFrame.LookVector:Dot(shot.LookVector) > 0.999, "REVIEW_CAMERA_NOT_SETTLED:" .. key)
 		return "REVIEW_REGISTERED_ONLY " .. key .. " " .. tostring(view) .. " size=" .. tostring(size)
 	end
 	if old then old:Destroy() end
