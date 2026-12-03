@@ -789,3 +789,47 @@ test('owner common master approval permits only the reviewed policy and exact in
   const fakePass=structuredClone(head);fakePass.changeRecord.ownerCommonAssetMaster20261201.implementationOrRuntimePassClaimed=true;
   assert.throws(()=>execute(fakePass),/INVARIANTS_FAIL/);
 });
+
+test('owner Mare resident trial review allows exactly two unbound outfits and rejects wider authority',()=>{
+  const begin=securityWorkflow.indexOf('// OWNER_APPROVED_MARE_RESIDENT_TRIAL_BEGIN');
+  const end=securityWorkflow.indexOf('// OWNER_APPROVED_MARE_RESIDENT_TRIAL_END',begin);
+  assert.ok(begin>=0&&end>begin);
+  const code=securityWorkflow.slice(begin,end);
+  const refinedKey='assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration';
+  const key=refinedKey+'.residentOriginalTrial',record='changeRecord.ownerMareResidentTrial20261203';
+  const policyPath='company-learning/platform-release-roadmap.json';
+  const base={version:614,finalDevelopmentLock:{status:'LOCKED'},changeRecord:{},assetProductionParallelContract:{companyGraphicsLibrary24h:{promotionRules:{refinedModelPrivateRegistration:{
+    registrationPurpose:'UNBOUND_PLATFORM_VALIDATION_ONLY',registrationLedgerMustRemainSeparateFromActiveBindings:true,
+    canonicalRegistrationDoesNotAuthorizePublicationOrRuntimeUse:true,activeProductionBindingBeforeExistingRuntimeAndMobileQaForbidden:true,
+    originalAssetAndExistingAssetIdsPreserved:true,duplicateRegistrationForbidden:true,freeExistingRouteOnly:true,existingLockedF0F9SequenceUnchanged:true
+  }}}}};
+  const head=structuredClone(base);head.version=615;
+  const grant=head.assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration.residentOriginalTrial={"authorized":true,"authority":"OWNER_DIRECTIVE_2026-12-03","gameId":"mare-essentia","registrationPurpose":"UNBOUND_PLATFORM_VALIDATION_ONLY","allowedAssetKeys":["People/outfit_italy_vest_male","People/outfit_italy_vest_female"],"approvedParentSubstitute":"EXACT_IMMUTABLE_OWNER_AUTHORIZED_PROJECT_ORIGINAL_PROVENANCE_AND_REPRODUCIBLE_DERIVATIVE","localVisualReviewRequired":true,"activeProductionBindingBeforeExistingRuntimeAndMobileQaForbidden":true,"freeExistingRouteOnly":true,"originalAssetAndExistingAssetIdsPreserved":true};
+  head.changeRecord.ownerMareResidentTrial20261203={"authority":"OWNER_DIRECTIVE_2026-12-03","policyPath":"assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration.residentOriginalTrial","scope":"MARE_ESSENTIA_TWO_ITALIAN_OUTFIT_UNBOUND_TRIAL_ONLY","existingF0F9SecurityLicenseAndReleaseGatesUnchanged":true,"implementationOrRuntimePassClaimed":false};
+  const execute=(candidate,{changes=['version',key,record],changedPaths=[policyPath],beforeHash='36955ca47ee48f615ce7a7c48bbe18f6b07b749e',afterHash='7461b6ca91e8ee9af912179aa34f406e3b3aac56'}={})=>{
+    const approved=new Set(['version']);
+    runInNewContext(code,{base,head:candidate,refinedKey,changes,changedPaths,policyPath,approved,structuredClone,
+      same:(a,b)=>JSON.stringify(a)===JSON.stringify(b),console:{log(){}},process:{env:{BASE_SHA:'base'}},
+      execFileSync:(cmd,args)=>{assert.equal(cmd,'git');return args[0]==='rev-parse'?beforeHash:afterHash}});
+    return approved.has(key)&&approved.has(record);
+  };
+  assert.equal(execute(head),true);
+  assert.equal(execute(head,{changes:['version']}),false);
+  assert.throws(()=>execute(head,{beforeHash:'wrong'}),/EXACT_SCOPE_INVALID/);
+  assert.throws(()=>execute(head,{afterHash:'wrong'}),/EXACT_SCOPE_INVALID/);
+  assert.throws(()=>execute(head,{changedPaths:[policyPath,'.github/workflows/company-security-immune.yml']}),/EXACT_SCOPE_INVALID/);
+  assert.throws(()=>execute(head,{changes:['version',key,record,'finalDevelopmentLock.status']}),/EXACT_SCOPE_INVALID/);
+  for(const field of Object.keys(grant)){
+    const changed=structuredClone(head);
+    const target=changed.assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration.residentOriginalTrial;
+    target[field]=typeof grant[field]==='boolean'?!grant[field]:null;
+    assert.throws(()=>execute(changed),/INVARIANTS_FAIL/,field);
+  }
+  const widened=structuredClone(head);
+  widened.assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration.residentOriginalTrial.allowedAssetKeys.push('People/other');
+  assert.throws(()=>execute(widened),/INVARIANTS_FAIL/);
+  const unlocked=structuredClone(head);unlocked.finalDevelopmentLock.status='OPEN';
+  assert.throws(()=>execute(unlocked),/INVARIANTS_FAIL/);
+  const fake=structuredClone(head);fake.changeRecord.ownerMareResidentTrial20261203.implementationOrRuntimePassClaimed=true;
+  assert.throws(()=>execute(fake),/INVARIANTS_FAIL/);
+});
