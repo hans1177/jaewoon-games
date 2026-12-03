@@ -408,6 +408,7 @@ jobs:
           retention-days: 7
           if-no-files-found: error
       - name: Install Luau
+        if: steps.qa_scope.outputs.mode != 'art_docs'
         run: |
           curl -fsSL --retry 3 -o /tmp/luau.zip https://github.com/luau-lang/luau/releases/download/0.739/luau-ubuntu.zip
           mkdir -p /tmp/luau && unzip -q /tmp/luau.zip -d /tmp/luau && chmod +x /tmp/luau/*
@@ -444,7 +445,7 @@ jobs:
           retention-days: 1
           if-no-files-found: warn
       - name: Port quality table
-        if: steps.qa_scope.outputs.mode != 'scene'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'art_docs' && steps.qa_scope.outputs.mode != 'map_ui'
         run: LUAU_DIR=/tmp/luau bash roblox-games/mare-essentia/tests/run.sh quality | head -20
       # 기존 제작 실물에서 사진 증빙만 생성. 등록·활성 게임 연결·시각 승인 금지.
       - name: Resolve exact refit review artifact
