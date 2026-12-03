@@ -401,7 +401,73 @@ export function captureSource(root, label) {
   return null;
 }
 
-export function readStudioVisualOrder(ref, coverage = {}, photoDir = '') {
+// [무료 자체 분석] 기존 Studio 보고서 검사기를 사용하고 원장에 최신 실측만 보존한다.
+// 촬영 근거·구문/게임 QA와 별개인 진단이다. 외부 의미 검수나 병합 권한을 대체하지 않는다.
+export function measureStudioFrames(checks, photoDir, previous = null) {
+  const rows = checks.screenshotComparison;
+  const audit = checks.screenshotFrameAudit;
+  const runId = String(checks.runId || '');
+  const sourceRevision = String(checks.sourceRevision || '');
+  const scriptSha256 = String(checks.scriptSha256 || '');
+  if (!/^[1-9][0-9]{4,14}$/.test(runId) ||
+      !/^[a-f0-9]{40}$/.test(sourceRevision) ||
+      !/^[a-f0-9]{64}$/.test(scriptSha256) ||
+      !Array.isArray(rows) || !rows.length || rows.length > 256 ||
+      !audit || audit.invalid !== 0 || audit.checked !== rows.length ||
+      checks.summary?.capturedFrames !== rows.length ||
+      String(checks.captureArtifact?.runId || '') !== runId ||
+      checks.captureArtifact?.retentionDays !== 1) return null;
+  const manifest = rows.map(({name, sha256, width, height}) => ({name, sha256, width, height}));
+  if (manifest.some(r => typeof r.name !== 'string' || !/^[A-Za-z0-9_-]{1,100}-[0-9]+\.(?:jpg|png)$/.test(r.name) ||
+      !/^[a-f0-9]{64}$/.test(r.sha256 || '') || !Number.isInteger(r.width) || !Number.isInteger(r.height) ||
+      r.width <= 0 || r.height <= 0 || r.width * r.height > 16000000) ||
+      new Set(manifest.map(r => r.name)).size !== manifest.length) return null;
+  const identity = crypto.createHash('sha256').update(JSON.stringify(manifest)).digest('hex');
+  if (previous?.status === 'MEASURED_NOT_SEMANTIC' && previous.runId === runId &&
+      previous.sourceRevision === sourceRevision && previous.scriptSha256 === scriptSha256 &&
+      previous.identity === identity && Object.keys(previous.frames || {}).length === manifest.length) {
+    console.log('STUDIO_LOCAL_VISUAL_REUSED=' + runId);
+    return previous;
+  }
+  let measured;
+  try {
+    measured = JSON.parse(execFileSync('python3', ['tools/devloop/studio_report.py', '--metrics-json', photoDir],
+      { input: JSON.stringify(manifest), encoding: 'utf8', timeout: 120000, maxBuffer: 4 * 1024 * 1024 }));
+  } catch {
+    console.log('STUDIO_LOCAL_VISUAL_MEASUREMENT_UNAVAILABLE=' + runId);
+    return null;
+  }
+  if (measured.status !== 'MEASURED_NOT_SEMANTIC' ||
+      Object.keys(measured.frames || {}).length !== manifest.length) {
+    console.log('STUDIO_LOCAL_VISUAL_INCOMPLETE=' + runId);
+    return null;
+  }
+  const baselinePassed = checks.result === 'PASS' && Array.isArray(checks.errors) && checks.errors.length === 0;
+  const comparable = previous?.status === 'MEASURED_NOT_SEMANTIC' && previous.baselinePassed === true &&
+    previous.runId !== runId && previous.scriptSha256 === scriptSha256;
+  let compared = 0;
+  for (const row of rows) {
+    const current = measured.frames[row.name], before = comparable ? previous.frames?.[row.name] : null;
+    // 이전 회차·동일 이름·해시·크기까지 일치해야 비교한다. 카메라 일치는 별도 미검증.
+    if (!before || String(row.baseline?.runId || '') !== previous.runId ||
+        row.baseline?.name !== row.name || row.baseline?.sha256 !== before.sha256 ||
+        current.width !== before.width || current.height !== before.height ||
+        !/^[a-f0-9]{1152}$/.test(before.layout || '') || !/^[a-f0-9]{1152}$/.test(current.layout || '')) continue;
+    const a = Buffer.from(current.layout, 'hex'), b = Buffer.from(before.layout, 'hex');
+    current.delta = { mean: Math.round((current.mean - before.mean) * 1000) / 1000,
+      contrast: Math.round((current.contrast - before.contrast) * 1000) / 1000,
+      flat: Math.round((current.flat - before.flat) * 10000) / 10000,
+      pixelDifference: Math.round(a.reduce((sum, v, i) => sum + Math.abs(v - b[i]), 0) / a.length * 1000) / 1000 };
+    compared++;
+  }
+  const flags = Object.values(measured.frames).filter(row => row.flag).length;
+  console.log('STUDIO_LOCAL_VISUAL_MEASURED=' + runId + ' FRAMES=' + manifest.length +
+    ' UNIQUE=' + measured.uniqueImages + ' FLAGS=' + flags + ' COMPARED=' + compared + ' SEMANTIC=UNVERIFIED');
+  return { status: measured.status, runId, sourceRevision, scriptSha256, identity, baselinePassed,
+    frames: measured.frames, uniqueImages: measured.uniqueImages, compared, flags };
+}
+
+export function readStudioVisualOrder(ref, coverage = {}, photoDir = '', localState = null) {
   const game = 'mare-essentia';
   const git = (...args) => execFileSync('git', args, { stdio: ['ignore', 'pipe', 'ignore'] });
   try {
@@ -416,6 +482,7 @@ export function readStudioVisualOrder(ref, coverage = {}, photoDir = '') {
     if (!photoDir || !fs.existsSync(photoDir)) return null;
     const checks = JSON.parse(git('show', commit + ':checks.json').toString());
     if (checks.sourceRevision !== revision || !checks.captureArtifact || checks.captureArtifact.retentionDays !== 1) return null;
+    if (localState) localState.result = measureStudioFrames(checks, photoDir, localState.previous);
     const hashes = new Map((checks.screenshotComparison || []).map(row => [row.name, row.sha256]));
     const files = new Set(fs.readdirSync(photoDir));
     const images = [];
@@ -541,7 +608,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const providers = await buildProviders({ allowGemini: process.env.BRAIN_ALLOW_GEMINI !== 'no', log: m => console.log(m) });
   const ranked = rankProviders(providers, ledger.providers);
   console.log('모델 순서:', ranked.map(p => p.name).join(' → ') || '(없음)', providers.length - ranked.length ? `(한도로 쉬는 모델 ${providers.length - ranked.length}개)` : '');
-  const visual = ranked.some(p => p.acceptsImages) && arg('studio-ref') ? readStudioVisualOrder(arg('studio-ref'), ledger.visualCoverage, arg('studio-dir')) : null;
+  // 무료 이미지 모델이 없어도 자체 측정은 항상 진행한다. 의미 분석 이력과 별도로 저장한다.
+  const localState = { previous: ledger.localVisual || null, result: null };
+  const studioVisual = arg('studio-ref') ? readStudioVisualOrder(arg('studio-ref'), ledger.visualCoverage, arg('studio-dir'), localState) : null;
+  if (localState.result) ledger.localVisual = localState.result;
+  const visual = ranked.some(p => p.acceptsImages) ? studioVisual : null;
+  if (localState.result && !visual) console.log('STUDIO_LOCAL_ONLY=SEMANTIC_DEFERRED');
   const llm = (prompt, images, { role = 'CODE', retryAfterInvalid = '' } = {}) => {
     const assigned = rankProviders(providers, ledger.providers, Date.now(), role, retryAfterInvalid);
     console.log('VIBE59_FREE_AI_ROLE=' + role + ' MODEL=' + (assigned[0]?.name || 'NONE') +
