@@ -760,11 +760,14 @@ test('시장 외교 탭과 우편 입력은 작은 화면에서 실제 조작 �
 
 
 
-test('내 카드 HUD와 선장실은 기존 수집책을 공유하고 기록 원화의 비율을 보존한다', () => {
+test('내 카드 HUD는 선장실 카드 구역을 먼저 표시하고 수집책은 명시적으로 열며 기록 원화 비율을 보존한다', () => {
   const hud = game.split('deckBtn.Activated:Connect(function()')[1].split('H.hudCalendar =')[0];
   assert.ok(hud.includes('openTab("status", nil, nil, "cards", true)'));
-  assert.ok(hud.includes('H.openDeck(true, "collection")'));
-  assert.ok(hud.indexOf('openTab("status"') < hud.indexOf('H.openDeck(true'));
+  assert.ok(!hud.includes('H.openDeck('), 'HUD에서 수집책 모달을 즉시 열어 선장실을 숨기면 안 된다');
+  assert.ok(hud.includes('or (view.captain and view.captain.step ~= "done") then return end'));
+  const deck = game.split('function H.openDeck(onlyOpen: boolean?, initialTab: string?)')[1].split('deckBtn.Activated:Connect')[0];
+  assert.ok(deck.includes('main.Visible, hudTopGui.Enabled = false, false'));
+  assert.ok(deck.includes('main.Visible, hudTopGui.Enabled = mainWasVisible, hudWasEnabled'));
   const captain = game.split('function RENDERERS.status()')[1].split('function intelName')[0];
   assert.ok(captain.includes('{ "내 카드", "cards", "deck" }'));
   assert.ok(captain.includes('math.ceil(#metrics / cols)'));
