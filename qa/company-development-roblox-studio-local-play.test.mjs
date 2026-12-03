@@ -4599,6 +4599,9 @@ test('Mare Studio media repair regrants only exact failed registered IDs without
   assert.match(workflow,/--studio-regrant=\$RUNNER_TEMP\/mare-studio-report\.json/);
   assert.match(workflow,/inputs\.studio_regrant != true/);
   assert.match(workflow,/studio_regrant_run:/);
+  assert.match(workflow,/git show "\$archive:index\.json" \| jq -e --arg run "\$STUDIO_REGRANT_RUN"/);
+  assert.match(workflow,/length > 0 and max == \(\$run\|tonumber\)/);
+  assert.match(workflow,/MARE_STUDIO_REREGISTER_EVIDENCE_SUPERSEDED_OR_UNVERIFIED/);
   assert.match(workflow,/runs\/\$STUDIO_REGRANT_RUN\/report\.json/);
   assert.match(workflow,/\.head_repository\.full_name==\$repo and \.head_sha==\$sha/);
   assert.match(workflow,/git show "\$source_sha:roblox-games\/mare-essentia\/assets-registered\.json"/);
