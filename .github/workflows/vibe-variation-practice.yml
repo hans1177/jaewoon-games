@@ -226,7 +226,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Local library scan failed' }
           # 부족한 분야의 검증 CC0 원본만 확보한다. 통신 오류는 최대 3회, 미확보는 실패로 기록한다.
           if ($env:VIBE_SELECTED_SOURCE) {
-            node tools/vibe-cc0-fetch.mjs --execute --source $env:VIBE_SELECTED_SOURCE
+            node tools/vibe-cc0-fetch.mjs --execute --source $env:VIBE_SELECTED_SOURCE --design roblox-games/mare-essentia/assets-wanted.seed.json --wanted roblox-games/mare-essentia/assets-wanted.json
           } else {
             node tools/vibe-cc0-fetch.mjs --execute --max 1 --design roblox-games/mare-essentia/assets-wanted.seed.json --wanted roblox-games/mare-essentia/assets-wanted.json
           }
