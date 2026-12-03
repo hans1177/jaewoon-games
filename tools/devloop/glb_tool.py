@@ -1650,15 +1650,108 @@ def refine_resident_trim(src, out, game, geometry=False):
             or [new.view_bytes(im["bufferView"]) for im in new.j["images"]]!=old_textures
             or len(data)>20_000_000):
             raise ValueError("의상 예산/재질/원본 장착 노드 보존 실패")
+        # [이탈리아 원단] 실제 원본 색·문양 위에 소재별 직조/털결/금속 표면을 합성한다.
+        # 원본 GLB는 그대로 두며 색상 지도와 노멀/거칠기 지도만 개별 슬롯에 다시 기록한다.
+        roles = {"ivory linen":"linen", "green woven wool":"wool", "wine velvet":"velvet",
+                 "ochre braid":"braid", "brass clasp":"brass"}
+        expected_roles = {"linen","braid", "wool" if src.stem.endswith("_female") else "velvet"}
+        if src.stem.endswith("_male"):
+            expected_roles.add("brass")
+        if {roles.get(m.get("name")) for m in new.j["materials"]} != expected_roles:
+            raise ValueError("의상 원본 소재 슬롯 변경")
+        material_changes = []
+        for mi, material in enumerate(g.j["materials"]):
+            role = roles[material["name"]]
+            pbr = material["pbrMetallicRoughness"]
+            slots = (pbr["baseColorTexture"], material["normalTexture"], pbr["metallicRoughnessTexture"])
+            images = [g.j["images"][g.j["textures"][s["index"]]["source"]] for s in slots]
+            if len({id(im) for im in images}) != 3:
+                raise ValueError("의상 채널 슬롯 충돌")
+            originals = [Image.open(io.BytesIO(g.view_bytes(im["bufferView"]))) for im in images]
+            if any(im.mode != "RGB" or im.size != (512,512) for im in originals):
+                raise ValueError("예상 원본 RGB 재질 규격 불일치")
+            color, normal, mr = [np.asarray(im, dtype=np.float64) for im in originals]
+            y,x = np.mgrid[:512,:512]/512
+            tau = 2*np.pi
+            # 저주파 실 굵기 변화와 교차 직조를 결합하며 색상별 미세한 실의 반사 차이를 유지한다.
+            if role == "linen":
+                warp = np.sin(tau*(x*72+.10*np.sin(tau*y*5)))
+                weft = np.sin(tau*(y*64+.08*np.sin(tau*x*4)))
+                relief, amplitude, rough_variation = .28, 8., 10.
+            elif role == "wool":
+                warp = np.sin(tau*(x*44+.22*np.sin(tau*y*13)))
+                weft = np.sin(tau*(y*48+.18*np.sin(tau*x*11)))
+                relief, amplitude, rough_variation = .34, 9., 12.
+            elif role == "velvet":
+                warp = np.sin(tau*(x*84+.25*np.sin(tau*y*7)))
+                weft = np.cos(tau*(y*31+x*5+.15*np.sin(tau*x*9)))
+                relief, amplitude, rough_variation = .19, 10., 14.
+            elif role == "braid":
+                warp = np.sin(tau*(x*38+y*48))
+                weft = np.sin(tau*(x*38-y*48))
+                relief, amplitude, rough_variation = .37, 9., 11.
+            else:
+                warp = np.sin(tau*(x*93+.12*np.sin(tau*y*4)))
+                weft = np.sin(tau*(y*9+x*2))
+                relief, amplitude, rough_variation = .12, 6., 13.
+            weave = .48*warp+.32*weft+.20*warp*weft
+            yarn = np.sin(tau*(x*7+y*3))*.5 + np.cos(tau*(y*11-x*2))*.5
+            # 채도와 원래 자수/문양을 보존하는 제한적 광학 반사·실 색상 변화.
+            shift = amplitude*np.stack((weave+.24*yarn, weave-.18*yarn+.13*weft, weave+.19*warp-.21*yarn),axis=2)
+            colored = np.rint(np.clip(color+shift,0,255)).astype(np.uint8)
+            old_rgb = color.astype(np.uint8)
+            old_colors = len(np.unique(old_rgb.reshape(-1,3),axis=0))
+            new_colors = len(np.unique(colored.reshape(-1,3),axis=0))
+            mean_shift = float(np.max(np.abs(colored.mean(axis=(0,1))-color.mean(axis=(0,1)))))
+            max_shift = int(np.max(np.abs(colored.astype(float)-color)))
+            if new_colors <= 256 or mean_shift > 2.0 or max_shift > 16:
+                raise ValueError("의상 풀컬러/원본 색 보존 실패: "+role)
+            vector = normal/127.5-1
+            vector[:,:,0] -= relief*(np.roll(weave,-1,1)-np.roll(weave,1,1))
+            vector[:,:,1] -= relief*(np.roll(weave,-1,0)-np.roll(weave,1,0))
+            vector /= np.linalg.norm(vector,axis=2,keepdims=True)
+            if not np.isfinite(vector).all() or (vector[:,:,2]<=0).any():
+                raise ValueError("의상 노멀 방향 오류")
+            normals = np.rint(np.clip((vector+1)*127.5,0,255)).astype(np.uint8)
+            rough = mr.copy()
+            rough[:,:,1] = np.clip(mr[:,:,1]+rough_variation*(.7*weave+.3*yarn),0,255)
+            rough = np.rint(rough).astype(np.uint8)
+            if not np.array_equal(rough[:,:,[0,2]],mr[:,:,[0,2]]) or np.ptp(rough[:,:,1])==0:
+                raise ValueError("의상 금속성 보존 또는 거칠기 변화 실패")
+            for image,array in zip(images,(colored,normals,rough)):
+                png = io.BytesIO()
+                Image.fromarray(array,"RGB").save(png,"PNG",optimize=True)
+                image["bufferView"] = g.add_view(png.getvalue())
+            material_changes.append({"role":role,"originalColors":old_colors,"colors":new_colors,
+                                     "meanColorDelta":mean_shift,"maxColorDelta":max_shift,
+                                     "roughnessRange":int(np.ptp(rough[:,:,1])),
+                                     "metallicPreserved":True,"resolution":512})
+        if not g.compact():
+            raise ValueError("의상 사용하지 않는 재질 정리 실패")
+        data = g.to_bytes()
+        improved = Glb(data)
+        if (len(data)>20_000_000 or improved.j["materials"]!=new.j["materials"]
+            or improved.j["nodes"]!=new.j["nodes"] or improved.j["scenes"]!=new.j["scenes"]
+            or improved.j["textures"]!=new.j["textures"]):
+            raise ValueError("의상 재질 개선 중 구조 변경")
+        for before_mesh,after_mesh in zip(new.j["meshes"],improved.j["meshes"]):
+            for bp,ap in zip(before_mesh["primitives"],after_mesh["primitives"]):
+                for key in bp["attributes"]:
+                    if not np.array_equal(new.accessor(bp["attributes"][key]),improved.accessor(ap["attributes"][key])):
+                        raise ValueError("의상 재질 개선 중 정점/UV 변경")
+                if not np.array_equal(new.accessor(bp["indices"]),improved.accessor(ap["indices"])):
+                    raise ValueError("의상 재질 개선 중 면 변경")
+        new = improved
         candidate_hash=hashlib.sha256(data).hexdigest()
         if candidate_hash in blocked:
             raise ValueError("차단 후보")
         meta={"license":"PROJECT_ORIGINAL_ART","source":"owner-directed-original-resident-appearance","author":"ChatGPT",
-              "tool":"Local original GLB structured garment grid reduction","date":"2026-12-03","ownerDirective":"2026-11-30",
+              "tool":"Local original GLB structured garment grid reduction and material reauthoring","date":"2026-12-03","ownerDirective":"2026-11-30",
               "projectOriginal":True,"derived":True,"parentSourceSha256":digest,"parentSourceGitBlobSha1":blob,
               "sourceSha256":candidate_hash,"sourceGitBlobSha1":hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest(),
               "bytes":len(data),"triangles":triangles,"parentTriangles":before_count,"geometryChanges":changes,
-              "originalTextureBytesPreserved":True,"attachmentNodesPreserved":True,
+              "originalTextureBytesPreserved":False,"originalSourcePreserved":True,"attachmentNodesPreserved":True,
+              "materialChanges":material_changes,"geometryAndUvPreservedDuringMaterialRepair":True,
               "reviewStatus":"HOLD_PENDING_VISUAL_AND_R15_QA","registrationStatus":"HOLD_VISUAL_FIT_QA",
               "visualQualityApproved":False,"historicalFitVerified":False,"nativeVisualQa":"UNVERIFIED","r15FitQa":"UNVERIFIED"}
     else:
