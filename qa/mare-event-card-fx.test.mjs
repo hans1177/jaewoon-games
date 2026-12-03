@@ -37,11 +37,22 @@ test('카드 습득: 세로축 양면 회전·큰 원화·기존 음향·수납 
   assert.match(gain, /viewport\.Y \* \(if rarityLevel >= 3 then 0\.72 else 0\.68\)/);
   assert.match(gain, /viewport\.Y \* 0\.92 - 88/);
   assert.match(gain, /revealWidth = math\.floor\(revealHeight \* 0\.7\)/);
-  assert.match(gain, /if inField then revealHeight = math.min\(revealHeight, math.floor\(math.max\(80, math.min\(180, viewport.Y \* 0\.28\)\)\)\) end/);
-  assert.match(gain, /UDim2.fromScale\(0\.5, if inField then 0\.31 else 0\.46\)/);
+  assert.match(gain, /UDim2.fromScale\(0\.5, 0\.46\)/);
+  const fieldNotice = gain.split('if inField then')[1].split('-- [등급 광륜]')[0];
+  assert.match(fieldNotice, /FieldCardGainNotice/);
+  assert.match(fieldNotice, /math\.min\(44, viewport\.Y \* 0\.10\)/);
+  assert.match(fieldNotice, /math\.min\(300, viewport\.X - 16\)/);
+  assert.match(fieldNotice, /UDim2\.fromScale\(0\.5, 0\.015\)/);
+  assert.match(fieldNotice, /FieldCardGainName/);
+  assert.match(fieldNotice, /FieldCardGainArt/);
+  assert.match(fieldNotice, /task\.delay\(1\.8, function\(\) if g\.Parent then g:Destroy\(\) end end\)\s*return/);
+  assert.doesNotMatch(fieldNotice, /DiscoveryHalo|CardGainFlair|CardSealShockwave|CardArchiveProgress/);
   const fan=game.split('function H.showCardFan(batch)')[1].split('function H.showCardPlusOne')[0];
-  assert.match(fan, /if inField then w = math.floor\(math.min\(w, math.max\(40, vp.Y \* 0\.18\)\)\) end/);
-  assert.match(fan, /if inField then 0\.31 else 0\.52/);
+  assert.match(fan, /if inField then w = math.floor\(math.min\(w, vp.Y \* 0\.125, \(vp.X - 16\) \/ \(1\.25 \+ \(#batch - 1\) \* 0\.82\)\)\) end/);
+  assert.match(fan, /if inField then 0\.22 else 0\.52/);
+  assert.match(fan, /if inField then 0 else math.abs\(t\) \* w \* 0\.12/);
+  assert.match(fan, /Rotation = t \* \(if inField then 5 else 9\)/);
+  assert.match(fan, /if inField then Enum.EasingStyle.Quad else Enum.EasingStyle.Back/);
   assert.match(gain, /AssetIds\["CardArt\/battle_card_back"\]/);
   assert.match(gain, /local facing = math\.cos\(math\.rad\(spin\)\)/);
   assert.match(gain, /math\.max\(0\.035, math\.abs\(facing\)\)/);
@@ -56,14 +67,21 @@ test('카드 습득: 세로축 양면 회전·큰 원화·기존 음향·수납 
     const height = Math.floor(Math.max(80, Math.min(500, h * .72, h * .92 - 88, w * .72 / .7)));
     assert.ok(h * .46 - height / 2 - 41 >= 0, 'caption fits');
     assert.ok(h * .46 + height / 2 + 43 <= h, 'title fits');
-    const fieldHeight = Math.min(height, Math.floor(Math.max(80, Math.min(180, h * .28))));
-    assert.ok(h * .31 - fieldHeight / 2 - 41 >= 0, 'field caption fits');
-    assert.ok(h * .31 + fieldHeight / 2 <= h * .46, 'field card leaves combat center clear');
-    assert.ok(h * .31 + fieldHeight / 2 + 31 <= h, 'field title fits');
+    const fieldHeight = Math.floor(Math.min(44, h * .10));
+    const fieldWidth = Math.floor(Math.min(300, w - 16));
+    assert.ok(h * .015 + fieldHeight <= h * .12, 'field notice stays in top 12%');
+    assert.ok(w / 2 - fieldWidth / 2 >= 8 && w / 2 + fieldWidth / 2 <= w - 8, 'field notice horizontal margins');
+    assert.ok(fieldHeight >= 32 && Math.floor(fieldHeight * .38) >= 12, 'field title remains legible');
     for (const count of [3,4,5]) {
-      const width = Math.floor(Math.min(Math.floor(Math.max(70, Math.min(130, w / (count + 2.2)))), Math.max(40, h * .18)));
-      assert.ok(width * (1 + (count - 1) * .82) <= w, 'field fan fits horizontally');
-      assert.ok(h * .31 + width / .7 / 2 + (count - 1) / 2 * width * .12 <= h * .51, 'field fan stays above combat center');
+      const width = Math.floor(Math.min(Math.floor(Math.max(70, Math.min(130, w / (count + 2.2)))), h * .125, (w - 16) / (1.25 + (count - 1) * .82)));
+      for(let i=1;i<=count;i++){
+        const t=i-(count+1)/2, rad=Math.abs(t*5)*Math.PI/180;
+        const halfX=(width*Math.cos(rad)+Math.floor(width/.7)*Math.sin(rad))/2+2;
+        const halfY=(Math.floor(width/.7)*Math.cos(rad)+width*Math.sin(rad))/2+2;
+        assert.ok(w*.5+t*width*.82-halfX>=0 && w*.5+t*width*.82+halfX<=w,'rotated field card fits horizontally');
+        assert.ok(h*.22-halfY>=h*.015+24,'card clears title');
+        assert.ok(h*.22+halfY<=h*.35,'rotated field card stays above combat area');
+      }
     }
   }
 });

@@ -613,8 +613,7 @@ function NavalBattle.play(opts)
 			fogStart = lighting.FogStart, fogEnd = lighting.FogEnd,
 			ambient = lighting.OutdoorAmbient, indoorAmbient = lighting.Ambient, exposure = lighting.ExposureCompensation, shadowSoftness = lighting.ShadowSoftness,
 		}
-		-- [야간 실화면 47035935697] 검게 묻힌 선체/돛의 가독성을 위해 초기 진입·시간 순환·폭풍의 야간 광량을 함께 조정한다.
-		-- 기존 태양 방향·기상·전투 판정과 종료 후 원래 조명 복원은 유지한다.
+		-- [수평선 실루엣] 기존 태양 방향은 유지하고 물가·돛·절벽의 그림자 경계를 부드럽게 한다.
 		lighting.ShadowSoftness = if mode == "storm" or mode == "fog" then 0.48 else 0.30
 		lighting.ClockTime = if type(opts.clockTime) == "number" and opts.clockTime >= 0 and opts.clockTime < 24 then opts.clockTime
 			elseif phase == "night" then 21.15 elseif phase == "sunset" then 17.45 else 11.8

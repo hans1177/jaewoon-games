@@ -270,15 +270,67 @@ jobs:
         shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
         env:
           GAME_IN: ${{ github.event_name == 'push' && 'mare-essentia' || inputs.game }}
-          SCRIPT_IN: ${{ github.event_name == 'push' && 'roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json' || inputs.candidate_ref != '' && 'roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json' || inputs.script }}
+          SCRIPT_IN: ${{ github.event_name == 'push' && 'roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json' || startsWith(inputs.candidate_ref, 'nemotron-mare-design-') && 'roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json' || inputs.script }}
           MOTION_ATOM_IN: ${{ github.event_name == 'push' && 'WALK' || inputs.motion_atom || '' }}
           DESIGN_CANDIDATE_IN: ${{ inputs.candidate_ref || '' }}
+          GH_TOKEN: ${{ github.token }}
+          BRAIN_MERGE_ON: ${{ vars.VIBE_BRAIN_MERGE }}
           PORT_BATCH_IN: ${{ inputs.port_batch || '0' }}
           PORT_REVISION_IN: ${{ inputs.port_revision || '' }}
         run: |
           $g = $env:GAME_IN
           $candidateRef = [string]$env:DESIGN_CANDIDATE_IN
-          if ($candidateRef -ne '' -and $candidateRef -notmatch '^nemotron-mare-design-[0-9]{5,}$') { throw 'STUDIO_CANDIDATE_REF_INVALID' }
+          if ($candidateRef -ne '' -and $candidateRef -cnotmatch '^(nemotron-mare-design-[0-9]{5,}|vibe-brain/run-[0-9]{5,})$') { throw 'STUDIO_CANDIDATE_REF_INVALID' }
+          if ($candidateRef -clike 'vibe-brain/run-*') {
+            if ($env:BRAIN_MERGE_ON -cne 'on' -or $g -ne 'mare-essentia' -or [string]$env:SCRIPT_IN -cnotmatch '^roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-[a-z0-9-]+\.json$') { throw 'BRAIN_VISUAL_OWNER_OR_SCRIPT_INVALID' }
+            $source = (& git -C main rev-parse HEAD).Trim()
+            $pr = (& gh pr view $candidateRef --repo $env:GITHUB_REPOSITORY --json headRefName,headRefOid,baseRefName,baseRefOid,state,headRepositoryOwner,author,body,number) | ConvertFrom-Json
+            if ($LASTEXITCODE -ne 0 -or $pr.state -cne 'OPEN' -or $pr.baseRefName -cne 'main' -or $pr.headRefName -cne $candidateRef -or $pr.headRefOid -cne $source -or $pr.headRepositoryOwner.login -cne 'hans1177' -or $pr.author.login -notin @('github-actions','github-actions[bot]')) { throw 'BRAIN_VISUAL_PR_IDENTITY_INVALID' }
+            $meta = @($pr.body -split '\r?\n' | Where-Object { $_ -cmatch '^(BRAIN_VISUAL=[a-f0-9]{40} gemini:[A-Za-z0-9_.-]+ [a-f0-9]{64} [A-Za-z0-9_-]{1,80}(,[A-Za-z0-9_-]{1,80}){1,2}|BRAIN_CAPTURE=[a-f0-9]{40} vibe-local [a-f0-9]{64} [A-Za-z0-9_-]{1,80}(,[A-Za-z0-9_-]{1,80}){3})$' })
+            $retest = @($pr.body -split '\r?\n' | Where-Object { $_ -cmatch '^STUDIO_RETEST=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-[a-z0-9-]+\.json [a-f0-9]{64} [1-9][0-9]{4,14}$' })
+            if ($meta.Count -ne 1 -or $retest.Count -ne 1) { throw 'BRAIN_VISUAL_METADATA_INVALID' }
+            $localCapture = $meta[0].StartsWith('BRAIN_CAPTURE=')
+            $proof = $meta[0].Substring($meta[0].IndexOf('=')+1).Split(' ')
+            $scenario = $retest[0].Substring(14).Split(' ')
+            if ($proof[0] -cne $pr.baseRefOid -or $scenario[0] -cne $env:SCRIPT_IN -or (Get-FileHash -LiteralPath ("main/" + $scenario[0]) -Algorithm SHA256).Hash.ToLowerInvariant() -cne $scenario[1]) { throw 'BRAIN_VISUAL_BASE_OR_SCRIPT_CHANGED' }
+            $original = (& gh api "repos/$env:GITHUB_REPOSITORY/contents/runs/$($scenario[2])/checks.json?ref=mare-essentia-studio-frames" -H 'Accept: application/vnd.github.raw') | ConvertFrom-Json
+            if ($LASTEXITCODE -ne 0 -or [string]$original.runId -cne $scenario[2] -or $original.result -cne 'PASS' -or $original.sourceRevision -cne $proof[0] -or $original.scriptPath -cne $scenario[0] -or $original.scriptSha256 -cne $scenario[1] -or $original.portBatch -or $original.screenshotFrameAudit.invalid -ne 0 -or @($original.errors).Count -ne 0) { throw 'BRAIN_VISUAL_BASELINE_UNVERIFIED' }
+            $commit = (& gh api "repos/$env:GITHUB_REPOSITORY/git/commits/$source") | ConvertFrom-Json
+            if ($LASTEXITCODE -ne 0 -or @($commit.parents).Count -ne 1 -or $commit.parents[0].sha -cne $proof[0]) { throw 'BRAIN_VISUAL_CANDIDATE_PARENT_MISMATCH' }
+            $currentMain = ([string](& gh api "repos/$env:GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')).Trim()
+            if ($LASTEXITCODE -ne 0 -or $currentMain -cne $proof[0]) { throw 'BRAIN_VISUAL_STALE_BASE' }
+            $files = @((& gh api "repos/$env:GITHUB_REPOSITORY/pulls/$($pr.number)/files?per_page=100") | ConvertFrom-Json)
+            if ($LASTEXITCODE -ne 0 -or $files.Count -lt 1 -or $files.Count -gt 3) { throw 'BRAIN_VISUAL_FILES_INVALID' }
+            $policy = (Get-Content -LiteralPath 'main/company-learning/external-ai-distillation-policy.json' -Encoding UTF8 -Raw | ConvertFrom-Json).directVisualDesign
+            if (-not $localCapture) {
+              foreach ($file in $files) {
+                if ($file.status -cne 'modified' -or $file.filename -cnotin @($policy.allowedSourceFiles) -or -not $file.patch) { throw 'BRAIN_VISUAL_FILE_NOT_ALLOWED' }
+              }
+            }
+            $diffFile = Join-Path $env:RUNNER_TEMP 'brain-visual-diff.json'
+            [IO.File]::WriteAllText($diffFile, (ConvertTo-Json -InputObject $files -Depth 8 -Compress), [Text.UTF8Encoding]::new($false))
+            Push-Location main
+            try {
+              # 내부 카메라 후보는 외부 디자인 허용표 대신 정확한 단일 촬영 전용 변경만 허용한다.
+              if ($localCapture) {
+                & node --input-type=module -e "import fs from 'node:fs'; import {validateBrainCaptureDiff} from './tools/company-nemotron-design-review.mjs'; if(!validateBrainCaptureDiff(JSON.parse(fs.readFileSync(process.argv[1],'utf8')))) process.exit(1)" $diffFile
+                if ($LASTEXITCODE -ne 0) { throw 'BRAIN_CAPTURE_DIFF_NOT_EXACT' }
+              } else {
+                & node --input-type=module -e "import fs from 'node:fs'; import {validateBrainVisualDiff} from './tools/company-nemotron-design-review.mjs'; if(!validateBrainVisualDiff(JSON.parse(fs.readFileSync(process.argv[1],'utf8')))) process.exit(1)" $diffFile
+                if ($LASTEXITCODE -ne 0) { throw 'BRAIN_VISUAL_DIFF_NOT_VISUAL_ONLY' }
+              }
+            } finally { Pop-Location; Remove-Item -LiteralPath $diffFile -Force -ErrorAction SilentlyContinue }
+            foreach ($workflowName in @('vibe-qa.yml','devloop-gates.yml','game-development-sync.yml')) {
+              $runs = (& gh run list --repo $env:GITHUB_REPOSITORY --workflow $workflowName --branch $candidateRef --event workflow_dispatch --json headSha,status,conclusion --limit 20) | ConvertFrom-Json
+              if ($LASTEXITCODE -ne 0 -or -not @($runs | Where-Object { $_.headSha -ceq $source } | Select-Object -First 1 | Where-Object { $_.status -ceq 'completed' -and $_.conclusion -ceq 'success' }).Count) { throw ('BRAIN_VISUAL_QA_UNVERIFIED:' + $workflowName) }
+            }
+            "STUDIO_BRAIN_BASE_RUN=$($scenario[2])" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+            "STUDIO_BRAIN_AUTHOR=$($proof[1])" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+            "STUDIO_BRAIN_RESPONSE_SHA=$($proof[2])" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+            "STUDIO_BRAIN_LABELS=$($proof[3])" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+            "STUDIO_BRAIN_SCRIPT_SHA=$($scenario[1])" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+            Write-Host 'BRAIN_VISUAL_CANDIDATE_SCOPE=VERIFIED'
+          }
           "STUDIO_CANDIDATE_REF=$candidateRef" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           if ($g -notmatch '^[a-z0-9-]+$') { throw "bad game id" }
           if (-not (Test-Path "main/roblox-games/$g/default.project.json")) { throw "no project for $g" }
@@ -391,8 +443,9 @@ jobs:
             const climate = batch >= climateStart;
             const siteSource = fs.readFileSync(path.join(shared, 'Sites.luau'), 'utf8');
             const sites = [...siteSource.matchAll(/^\s*\{\s*id\s*=\s*"([a-z0-9_]+)",\s*name\s*=\s*"[^"]+",\s*portId\s*=\s*"([a-z0-9_]+)"/gm)].map(m => ({id:m[1],port:m[2]}));
-            if (sites.length !== 592 || new Set(sites.map(row => row.id)).size !== sites.length) throw Error('STUDIO_FIELD_CATALOG_MISMATCH');
-            const selected = climate ? sites.slice((batch - climateStart) * 4, (batch - climateStart + 1) * 4) : sites.slice((batch - 20) * 10, (batch - 19) * 10);
+            if (sites.length !== 593 || new Set(sites.map(row => row.id)).size !== sites.length) throw Error('STUDIO_FIELD_CATALOG_MISMATCH');
+            // 기존 148개 기후 회차 유지: 마지막 회차에 정본 추가 지점까지 포함한다.
+            const selected = climate ? sites.slice((batch - climateStart) * 4, batch === voyageStart - 1 ? sites.length : (batch - climateStart + 1) * 4) : sites.slice((batch - 20) * 10, (batch - 19) * 10);
             // [기후 전수] 계절·시간·허용 기상을 조합한 독립 대표 조건. 모든 교차 조합은 아니다.
             const conditions = climate ? [
               {key:'month01_dawn',month:1,hour:6,phase:'새벽',weather:['눈','옅은 안개','흐림']},
@@ -402,7 +455,7 @@ jobs:
             ] : [{key:''}];
             const regions = JSON.parse(fs.readFileSync(path.join(root, 'mare-regions.json'), 'utf8'));
             const steps = [regions[0],regions[1],{type:'luau',ctx:'Client',code:
-              'local S=require(game:GetService("ReplicatedStorage").Shared.Sites).Sites assert(#S==592,"FIELD_SURVEY_CATALOG_COUNT") return "FIELD_SURVEY_CATALOG=592"'}];
+              'local S=require(game:GetService("ReplicatedStorage").Shared.Sites).Sites assert(#S==593,"FIELD_SURVEY_CATALOG_COUNT") return "FIELD_SURVEY_CATALOG=593"'}];
             const cameraAngles = [['north','0,0.2,0.65','0,0,-0.18'],['east','0.65,0.2,0','-0.18,0,0'],['south','0,0.2,-0.65','0,0,0.18'],['west','-0.65,0.2,0','0.18,0,0'],['overhead','0,1.1,0','0,0,0']];
             for (const [i, row] of selected.entries()) for (const condition of conditions) {
               const id = row.id, port = row.port, tag = id + (climate ? '_'+condition.key : '');
@@ -533,6 +586,13 @@ jobs:
           "STUDIO_PORT_BATCH=$portBatch" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "CAP_GAME=$g" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "CAP_SCRIPT=$sc" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Prepare independent local capture metrics
+        if: env.STUDIO_BRAIN_AUTHOR == 'vibe-local'
+        shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
+        run: |
+          # 기존 PC Python과 Pillow를 사용한다. 사용 불가 시 후보를 승인하지 않는다.
+          & python -c "from PIL import Image"
+          if ($LASTEXITCODE -ne 0) { throw 'BRAIN_CAPTURE_METRICS_UNAVAILABLE' }
       - name: Build place with pinned Rojo
         shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
         run: |
@@ -1477,13 +1537,16 @@ jobs:
           if (([string]$env:STUDIO_CANDIDATE_REF) -ne '') {
             if ($qaStage -ne '' -or [string]$storedChecks.result -ne 'PASS' -or
                 [string]$storedChecks.sourceRevision -ne [string]$env:STUDIO_SOURCE_SHA -or
+                ($env:STUDIO_BRAIN_BASE_RUN -and ($storedChecks.scriptPath -cne $env:CAP_SCRIPT -or $storedChecks.scriptSha256 -cne $env:STUDIO_BRAIN_SCRIPT_SHA)) -or
+                ((-not $env:STUDIO_BRAIN_BASE_RUN -or $storedChecks.kind -eq 'deep') -and
                 @(@($storedChecks.audits.models, $storedChecks.audits.registered,
-                  $storedChecks.audits.features, $storedChecks.audits.registry) | Where-Object { $_ -ne 'PASS' }).Count -gt 0) {
+                  $storedChecks.audits.features, $storedChecks.audits.registry) | Where-Object { $_ -ne 'PASS' }).Count -gt 0)) {
               Write-Host 'DESIGN_AUTO_MERGE=BLOCKED_STUDIO_QA_NOT_PASS'
             } else {
               $priorIndex = Get-Content -LiteralPath (Join-Path $dst 'index.json') -Encoding UTF8 -Raw | ConvertFrom-Json
               $baseline = @($priorIndex.runs | Where-Object {
-                $_.runId -ne $env:GITHUB_RUN_ID -and $_.kind -eq 'deep' -and
+                $_.runId -ne $env:GITHUB_RUN_ID -and
+                $(if ($env:STUDIO_BRAIN_BASE_RUN) { [string]$_.runId -ceq $env:STUDIO_BRAIN_BASE_RUN -and $_.scriptIdentity -ceq $env:CAP_SCRIPT } else { $_.kind -eq 'deep' }) -and
                 $_.result -eq 'PASS' -and $_.sourceRevision -eq $env:STUDIO_BASE_SHA -and
                 [string]$_.path -match '^runs/[0-9]+$'
               } | Select-Object -First 1)
@@ -1506,7 +1569,7 @@ jobs:
                     if ((Get-FileHash -LiteralPath $imagePath -Algorithm SHA256).Hash.ToLowerInvariant() -ne [string]$image.sha256) { throw 'STUDIO_BASELINE_IMAGE_HASH_MISMATCH' }
                     Copy-Item -LiteralPath $imagePath -Destination $baselineDir -Force
                   }
-                  & node 'main/tools/company-nemotron-design-review.mjs' '--mode=verify' '--root=main' "--frames=$out" "--before=$baselineDir" "--out=$visualProof"
+                  & node 'main/tools/company-nemotron-design-review.mjs' '--mode=verify' '--root=main' "--frames=$out" "--before=$baselineDir" "--usage=$priorDesign" "--out=$visualProof"
                 } else { Write-Host 'DESIGN_AUTO_MERGE=BLOCKED_BASELINE_ARTIFACT_EXPIRED_OR_UNAVAILABLE' }
                 if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $visualProof)) {
                   Write-Host 'DESIGN_AUTO_MERGE=BLOCKED_VISUAL_REVIEW_EXECUTION'
@@ -1527,7 +1590,8 @@ jobs:
                     Write-Host 'DESIGN_STUDIO_COMPARISON_ARCHIVED=YES'
                   } finally { Pop-Location }
                   $visual = Get-Content -LiteralPath $visualProof -Encoding UTF8 -Raw | ConvertFrom-Json
-                  if ([string]$visual.status -ne 'VISUAL_BEFORE_AFTER_PASS' -or
+                  $requiredProof = if ($env:STUDIO_BRAIN_AUTHOR -ceq 'vibe-local') { 'CAPTURE_DUPLICATE_BEFORE_AFTER_PASS' } else { 'VISUAL_BEFORE_AFTER_PASS' }
+                  if ([string]$visual.status -cne $requiredProof -or
                       $visual.independentQaPassed -ne $true -or $visual.afterStudioPassed -ne $true -or
                       [string]$visual.candidateRevision -ne [string]$env:STUDIO_SOURCE_SHA -or
                       [string]$visual.beforeRevision -ne [string]$env:STUDIO_BASE_SHA) {
@@ -1571,13 +1635,18 @@ jobs:
                           ([string]$mainSha).Trim() -ne [string]$env:STUDIO_BASE_SHA) {
                         throw 'DESIGN_AUTO_MERGE_STALE_BASE_OR_HEAD'
                       }
-                      & gh pr merge $env:STUDIO_CANDIDATE_REF --repo $env:GITHUB_REPOSITORY --merge
+                      & gh pr merge $env:STUDIO_CANDIDATE_REF --repo $env:GITHUB_REPOSITORY --merge --match-head-commit $env:STUDIO_SOURCE_SHA
                       if ($LASTEXITCODE -ne 0) { throw 'DESIGN_AUTO_MERGE_FAILED' }
                       Write-Host 'DESIGN_AUTO_MERGE=MERGED_AFTER_STUDIO_VISUAL_SECURITY_QA'
                       # Actions 토큰으로 병합하면 main push가 하위 작업을 깨우지 못할 수 있어 기존 source sync를 명시 호출한다.
                       & gh workflow run company-roblox-source-drift-sync.yml --repo $env:GITHUB_REPOSITORY --ref main -f game_id=mare-essentia -f restart_from_f0=true
                       if ($LASTEXITCODE -ne 0) { throw 'DESIGN_F0_SYNC_DISPATCH_UNVERIFIED' }
                       Write-Host 'DESIGN_F0_F9_HANDOFF=DISPATCHED_EXISTING_CANONICAL_WORKFLOW'
+                      if ($env:STUDIO_BRAIN_BASE_RUN) {
+                        & gh workflow run devloop-studio.yml --repo $env:GITHUB_REPOSITORY --ref main -f game=mare-essentia -f script=$env:CAP_SCRIPT
+                        if ($LASTEXITCODE -ne 0) { throw 'BRAIN_VISUAL_POST_MERGE_RECHECK_UNVERIFIED' }
+                        Write-Host 'BRAIN_VISUAL_POST_MERGE_RECHECK=DISPATCHED'
+                      }
                     } finally { Pop-Location }
                   }
                 }

@@ -22,7 +22,7 @@ permissions:
   contents: write
   pull-requests: write
   models: read
-  actions: read
+  actions: write
 concurrency:
   group: vibe-brain
   cancel-in-progress: false
@@ -84,6 +84,54 @@ jobs:
         run: |
           curl -fsSL --retry 3 -o /tmp/luau.zip https://github.com/luau-lang/luau/releases/download/0.739/luau-ubuntu.zip
           mkdir -p /tmp/luau && unzip -q /tmp/luau.zip -d /tmp/luau && chmod +x /tmp/luau/*
+      - name: Prepare existing local visual metrics
+        run: |
+          python3 -c "from PIL import Image" || python3 -m pip install --quiet pillow || echo "STUDIO_LOCAL_VISUAL_DEPENDENCY_UNAVAILABLE"
+      - name: Continue verified visual candidates through existing QA
+        if: vars.VIBE_BRAIN_MERGE == 'on'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # 기존 병합 열차: main 실행에서 바이브 유지보수 PR의 실제 검사 결과로 자동 병합한다.
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            python3 tools/devloop/merge_train.py --maintenance-ready
+          fi
+          main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          # 기존 PR 자체를 작업 기록으로 사용한다. 새 큐 없이 SHA별 기존 검사만 요청한다.
+          prs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" --jq '.[] | select(.head.repo.full_name == .base.repo.full_name and .user.login == "github-actions[bot]") | select(.head.ref | test("^vibe-brain/run-[0-9]+$")) | @base64')
+          while IFS= read -r encoded; do
+            [[ -n "$encoded" ]] || continue
+            pr=$(printf '%s' "$encoded" | base64 -d)
+            branch=$(jq -r .head.ref <<< "$pr")
+            sha=$(jq -r .head.sha <<< "$pr")
+            body=$(jq -r .body <<< "$pr")
+            meta=$(grep -E '^(BRAIN_VISUAL=[a-f0-9]{40} gemini:[A-Za-z0-9_.-]+ [a-f0-9]{64} [A-Za-z0-9_-]{1,80}(,[A-Za-z0-9_-]{1,80}){1,2}|BRAIN_CAPTURE=[a-f0-9]{40} vibe-local [a-f0-9]{64} [A-Za-z0-9_-]{1,80}(,[A-Za-z0-9_-]{1,80}){3})$' <<< "$body" || true)
+            scenario=$(grep -E '^STUDIO_RETEST=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-[a-z0-9-]+\.json [a-f0-9]{64} [1-9][0-9]{4,14}$' <<< "$body" || true)
+            [[ -n "$meta" && -n "$scenario" && "$meta" != *$'\n'* && "$scenario" != *$'\n'* ]] || continue
+            read -r base author response labels <<< "${meta#*=}"
+            read -r script hash original <<< "${scenario#STUDIO_RETEST=}"
+            if [[ "$base" != "$main" ]]; then echo "BRAIN_VISUAL_STALE_BASE=$branch"; continue; fi
+            ready=yes
+            for workflow in vibe-qa.yml devloop-gates.yml game-development-sync.yml; do
+              runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$workflow" --branch "$branch" --event workflow_dispatch --json headSha,status,conclusion --limit 20)
+              state=$(jq -r --arg sha "$sha" '[.[] | select(.headSha==$sha)] | first | if .==null then "missing" elif .status=="completed" then .conclusion else .status end' <<< "$runs")
+              if [[ "$state" == missing ]]; then
+                gh workflow run "$workflow" --repo "$GITHUB_REPOSITORY" --ref "$branch"
+                echo "BRAIN_VISUAL_QA_DISPATCHED=$branch:$workflow"
+              fi
+              if [[ "$state" != success ]]; then ready=no; echo "BRAIN_VISUAL_QA=$branch:$workflow:$state"; fi
+            done
+            [[ "$ready" == yes ]] || continue
+            title="Devloop Studio Capture · mare-essentia · $branch"
+            captures=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow devloop-studio.yml --event workflow_dispatch --json displayTitle,status,conclusion --limit 100)
+            if jq -e --arg title "$title" 'any(.[]; .displayTitle==$title)' <<< "$captures" >/dev/null; then
+              echo "BRAIN_VISUAL_STUDIO_ALREADY_REQUESTED=$branch"
+              continue
+            fi
+            gh workflow run devloop-studio.yml --repo "$GITHUB_REPOSITORY" --ref main -f game=mare-essentia -f candidate_ref="$branch" -f script="$script"
+            echo "BRAIN_VISUAL_STUDIO_RECHECK=DISPATCHED:$branch"
+          done <<< "$prs"
       - name: Gather work orders and brain ledger
         env:
           GH_TOKEN: ${{ github.token }}
@@ -198,6 +246,20 @@ jobs:
           fp=$(node -p "require('./build/brain-result.json').fingerprint")
           prov=$(node -p "require('./build/brain-result.json').provider")
           text=$(node -p "require('./build/brain-result.json').text")
+          # 자체 후보는 외부 의미 승인으로 위장하지 않는다. 같은 책임 파일의 열린 후보를 중복 생성하지 않는다.
+          if [[ "$prov" == vibe-local ]]; then
+            [[ "$fp" == mare-essentia:visual:local-* ]] || exit 1
+            local_file=$(node -p "(require('./build/brain-result.json').files||[]).join(' ')")
+            [[ "$local_file" == roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DevChecks.luau ]] || exit 1
+            open_prs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" --jq '.[].number')
+            for existing in $open_prs; do
+              changed=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$existing/files?per_page=100" --jq '.[].filename')
+              if grep -Fxq "$local_file" <<< "$changed"; then
+                echo "BRAIN_LOCAL_VISUAL_CONFLICT=$existing:$local_file"
+                exit 0
+              fi
+            done
+          fi
           branch="vibe-brain/run-${GITHUB_RUN_ID}"
           git config user.name "vibe-brain"
           git config user.email "vibe-brain@users.noreply.github.com"
@@ -210,10 +272,18 @@ jobs:
           retest=$(node -e 'const r=require("./build/brain-result.json").retestScript;if(r && /^roblox-games\/mare-essentia\/tools\/devloop\/studio-scripts\/mare-[a-z0-9-]+\.json$/.test(r.path) && /^[a-f0-9]{64}$/.test(r.sha256) && /^[1-9][0-9]{4,14}$/.test(r.runId))process.stdout.write("STUDIO_RETEST="+r.path+" "+r.sha256+" "+r.runId)')
           body="$(printf '%b' "$body")"
           if [[ -n "$retest" ]]; then body="$body"$'\n\n'"$retest"; fi
+          visual=$(node -e 'const r=require("./build/brain-result.json"),v=r.visualEvidence;if(r.kind==="visual"&&v&&/^[a-f0-9]{40}$/.test(v.sourceRevision)&&/^[a-f0-9]{64}$/.test(v.responseSha256)&&/^gemini:[A-Za-z0-9_.-]+$/.test(r.provider)&&Array.isArray(v.labels)&&v.labels.length>=2&&v.labels.length<=3&&v.labels.every(x=>/^[A-Za-z0-9_-]{1,80}$/.test(x)))process.stdout.write("BRAIN_VISUAL="+v.sourceRevision+" "+r.provider+" "+v.responseSha256+" "+v.labels.join(","))')
+          if [[ -n "$visual" ]]; then body="$body"$'\n\n'"$visual"; fi
+          capture=$(node -e 'const r=require("./build/brain-result.json"),v=r.captureEvidence;if(r.provider==="vibe-local"&&r.kind==="visual"&&v&&/^[a-f0-9]{40}$/.test(v.sourceRevision)&&/^[a-f0-9]{64}$/.test(v.proofSha256)&&v.labels.length===4&&new Set(v.labels).size===4&&v.labels.every(x=>/^[A-Za-z0-9_-]{1,80}$/.test(x)))process.stdout.write("BRAIN_CAPTURE="+v.sourceRevision+" vibe-local "+v.proofSha256+" "+v.labels.join(","))')
+          if [[ -n "$capture" ]]; then body="$body"$'\n\n'"$capture"; fi
           pr=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/pulls" -f title="fix(vibe-brain): ${summary}" -f head="$branch" -f base=main -f body="$body" --jq .number)
           echo "PR #$pr"
           if [[ "$fp" == *:visual:* ]]; then
-            echo "화면 수정 후보는 Studio 재검증이 필요해 PR만 열어 두었다."
+            if [[ "${MERGE_ON:-off}" != on ]]; then echo "BRAIN_VISUAL_AUTO_MERGE=OWNER_SWITCH_OFF"
+            elif [[ -z "$retest" || ( -z "$visual" && -z "$capture" ) ]]; then echo "BRAIN_VISUAL_AUTO_MERGE=BASELINE_UNVERIFIED"
+            else
+              echo "BRAIN_VISUAL_AUTO_MERGE=QUEUED_EXISTING_QA:$pr"
+            fi
           elif [ "${MERGE_ON:-off}" = "on" ]; then
             gh api -X PUT "repos/${GITHUB_REPOSITORY}/pulls/${pr}/merge" -f merge_method=squash >/dev/null && merged=yes || merged=no
             if [ "$merged" = "yes" ]; then node tools/vibe-brain.mjs --record-merged "$pr" --ledger build/brain-ledger.json --out build/brain-result.json; echo "MERGED #$pr"; fi

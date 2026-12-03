@@ -9431,8 +9431,9 @@ local function openTradeHall()
 		detail.BackgroundColor3 = COLORS.paper
 		detail.BorderSizePixel = 0
 		detail.ScrollBarThickness = 4
-		local specimenPx = if shortScreen then 56 else 96
-		local infoTop = specimenPx + 14
+		-- 실제 가로 촬영 47054033417: 상세 숫자가 하단 고정 거래판 아래로 잘렸다.
+		local specimenPx = if compactTrade then 44 elseif shortScreen then 56 else 96
+		local infoTop = specimenPx + (if compactTrade then 8 else 14)
 		local detailHeight = infoTop + 584
 		local toastReserve = if scrollToast then 44 else 0
 		local scrollDeskH = if scrollDesk then deskH + 8 else 0
@@ -9467,7 +9468,7 @@ local function openTradeHall()
 			local note = sel.category or "교역품"
 			local hnote = mkLabel(right, note, 16, INK_SOFT, false)
 			hnote.Position = UDim2.fromOffset(specimenPx + 18, 30)
-			hnote.Size = UDim2.new(1, -specimenPx - 28, 0, 22)
+			hnote.Size = UDim2.new(1, -specimenPx - 28, 0, if compactTrade then 18 else 22)
 			hnote.TextSize = 15
 			hnote.TextTruncate = Enum.TextTruncate.AtEnd
 			hnote.AutomaticSize = Enum.AutomaticSize.None
@@ -9486,10 +9487,10 @@ local function openTradeHall()
 			artTap.Activated:Connect(openSelectedGoodEncyclopedia)
 			local bookButton = mkButton(right, "백과", COLORS.grey, UDim2.fromOffset(64, 44), openSelectedGoodEncyclopedia, true)
 			bookButton.AnchorPoint = Vector2.new(1, 0)
-			bookButton.Position = UDim2.new(1, -8, 0, if shortScreen then 15 else 56)
+			bookButton.Position = UDim2.new(1, -8, 0, if compactTrade then 4 elseif shortScreen then 15 else 56)
 			if shortScreen then
 				hn.Size = UDim2.new(1, -specimenPx - 98, 0, 25)
-				hnote.Size = UDim2.new(1, -specimenPx - 98, 0, 22)
+				hnote.Size = UDim2.new(1, -specimenPx - 98, 0, if compactTrade then 18 else 22)
 			end
 			bookButton.TextSize = 14
 			local qty = math.clamp(hallQty, 1, 20)
@@ -13225,10 +13226,8 @@ function H.showCardGain(card, moreCount)
 	-- 세로 7:10은 유지하고 가로/세로 화면의 제목 안전 여백 안에서 크게 표시한다.
 	local revealHeight = math.floor(math.max(80, math.min(if rarityLevel >= 3 then 500 else 460,
 		viewport.Y * (if rarityLevel >= 3 then 0.72 else 0.68), viewport.Y * 0.92 - 88, viewport.X * 0.72 / 0.7)))
-	-- [지상전 시야] 실제 전투 중에는 같은 카드 연출을 화면 상단에 축소해 전장을 가리지 않는다.
-	if inField then revealHeight = math.min(revealHeight, math.floor(math.max(80, math.min(180, viewport.Y * 0.28)))) end
 	local revealWidth = math.floor(revealHeight * 0.7)
-	local center = UDim2.fromScale(0.5, if inField then 0.31 else 0.46)
+	local center = UDim2.fromScale(0.5, 0.46)
 	local reducedMotion = game:GetService("GuiService").ReducedMotionEnabled
 	-- [획득 연출] 유럽 원화의 동일 품질 검수 제외 규칙을 전투·도감과 똑같이 적용한다.
 	local excludedEuropeanArt = type(card.id) == "string"
@@ -13239,6 +13238,74 @@ function H.showCardGain(card, moreCount)
 		elseif type(card.image) == "string" and card.image ~= "" then card.image
 		elseif type(card.stageArt) == "string" and AssetIds[card.stageArt] then "rbxassetid://" .. tostring(AssetIds[card.stageArt])
 		else ""
+
+	-- [지상전 시야] 실촬영 47062908906: 단일 카드/광륜이 목표와 캐릭터를 가렸다.
+	-- 전투에서는 상단 알림만 표시한다. 카드 지급·저장·대기열과 일반 화면 연출은 유지한다.
+	if inField then
+		local noticeHeight = math.floor(math.min(44, viewport.Y * 0.10))
+		local noticeWidth = math.floor(math.min(300, viewport.X - 16))
+		local notice = Instance.new("Frame")
+		notice.Name = "FieldCardGainNotice"
+		notice.AnchorPoint = Vector2.new(0.5, 0)
+		notice.Position = UDim2.fromScale(0.5, 0.015)
+		notice.Size = UDim2.fromOffset(noticeWidth, noticeHeight)
+		notice.BackgroundColor3 = Color3.fromRGB(40, 28, 18)
+		notice.BackgroundTransparency = 0.12
+		notice.BorderSizePixel = 0
+		notice.ClipsDescendants = true
+		notice.ZIndex = 10
+		notice.Parent = g
+		corner(notice, 8)
+		local stroke = Instance.new("UIStroke")
+		stroke.Color = gold
+		stroke.Thickness = 1
+		stroke.Parent = notice
+		local iconWidth = 0
+		if artImage ~= "" then
+			iconWidth = math.floor((noticeHeight - 4) * 0.7)
+			local icon = Instance.new("ImageLabel")
+			icon.Name = "FieldCardGainArt"
+			icon.Position = UDim2.fromOffset(4, 2)
+			icon.Size = UDim2.fromOffset(iconWidth, noticeHeight - 4)
+			icon.BackgroundTransparency = 1
+			icon.Image = artImage
+			icon.ScaleType = Enum.ScaleType.Fit
+			icon.ZIndex = 11
+			icon.Parent = notice
+		end
+		local left = if iconWidth > 0 then iconWidth + 9 else 6
+		local title = Instance.new("TextLabel")
+		title.Name = "FieldCardGainTitle"
+		title.Position = UDim2.fromOffset(left, 0)
+		title.Size = UDim2.new(1, -left - 6, 0.44, 0)
+		title.BackgroundTransparency = 1
+		title.Font = Enum.Font.GothamBold
+		title.TextSize = math.min(13, math.floor(noticeHeight * 0.38))
+		title.TextColor3 = gold
+		title.TextXAlignment = Enum.TextXAlignment.Left
+		title.TextTruncate = Enum.TextTruncate.AtEnd
+		local headline = if card.isDuplicate then "카드 추가 획득!" elseif isCombat then "새 전투 카드 획득!" else "새 지식 발견!"
+		title.Text = if (moreCount or 0) > 0 then string.format("%s · 추가 %d장", headline, moreCount) else headline
+		title.ZIndex = 11
+		title.Parent = notice
+		local name = Instance.new("TextLabel")
+		name.Name = "FieldCardGainName"
+		name.Position = UDim2.new(0, left, 0.44, 0)
+		name.Size = UDim2.new(1, -left - 6, 0.56, 0)
+		name.BackgroundTransparency = 1
+		name.Font = Enum.Font.GothamBold
+		name.TextSize = math.min(16, math.floor(noticeHeight * 0.45))
+		name.TextColor3 = Color3.fromRGB(252, 238, 205)
+		name.TextXAlignment = Enum.TextXAlignment.Left
+		name.TextTruncate = Enum.TextTruncate.AtEnd
+		name.Text = tostring(card.name or "새 카드")
+		name.ZIndex = 11
+		name.Parent = notice
+		Sfx.play("sfx_card_deal", 0.35, 1.05, "sfx_book_turn")
+		if rarityLevel >= 2 then Sfx.play("sfx_card_ring", 0.24, 0.92 + rarityLevel * 0.025, "sfx_card_coin") end
+		task.delay(1.8, function() if g.Parent then g:Destroy() end end)
+		return
+	end
 
 	-- [등급 광륜] 고급 이상일 때만 빛살을 추가한다. 텍스처·반복 루프·파츠를 만들지 않는다.
 	local rayCount = if rarityLevel >= 4 then 6 elseif rarityLevel >= 2 then 4 else 0
@@ -13400,10 +13467,10 @@ function H.showCardGain(card, moreCount)
 	spotlightName.Name = "CardGainTitle"
 	spotlightName.AnchorPoint = Vector2.new(0.5, 0)
 	spotlightName.Position = UDim2.new(center.X.Scale, 0, center.Y.Scale, math.floor(revealHeight * 0.5) + 5)
-	spotlightName.Size = UDim2.new(0.88, 0, 0, if inField then 26 else 38)
+	spotlightName.Size = UDim2.new(0.88, 0, 0, 38)
 	spotlightName.BackgroundTransparency = 1
 	spotlightName.Font = Enum.Font.GothamBold
-	spotlightName.TextSize = if inField then 16 elseif rarityLevel >= 2 then 25 else 22
+	spotlightName.TextSize = if rarityLevel >= 2 then 25 else 22
 	spotlightName.TextColor3 = gold
 	spotlightName.TextStrokeColor3 = Color3.fromRGB(33, 25, 18)
 	spotlightName.TextStrokeTransparency = 0.74
@@ -13437,10 +13504,10 @@ function H.showCardGain(card, moreCount)
 	caption.AnchorPoint = Vector2.new(0.5, 0)
 	local captionY = -math.floor(revealHeight * 0.5) - 38
 	caption.Position = UDim2.new(center.X.Scale, 0, center.Y.Scale, captionY - 3)
-	caption.Size = UDim2.new(0.92, 0, 0, if inField then 28 else 36)
+	caption.Size = UDim2.new(0.92, 0, 0, 36)
 	caption.BackgroundTransparency = 1
 	caption.Font = Enum.Font.GothamBold
-	caption.TextSize = if inField then 16 else 19
+	caption.TextSize = 19
 	caption.TextColor3 = gold
 	caption.TextStrokeColor3 = Color3.fromRGB(18, 15, 12)
 	caption.TextStrokeTransparency = 0.82
@@ -14322,20 +14389,22 @@ do
 		g:SetAttribute("NonBlockingCardNotice", true)
 		local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
 		local w = math.floor(math.clamp(vp.X / (#batch + 2.2), 70, 130))
-		if inField then w = math.floor(math.min(w, math.max(40, vp.Y * 0.18))) end
+		-- 실제 필드 촬영 47054033417: 카드 부채꼴의 회전 모서리가 전투 중앙까지 내려왔다.
+		-- 전투 중에만 화면 상단 여백으로 제한하고 기존 7:10 비율·획득 순서·수납을 유지한다.
+		if inField then w = math.floor(math.min(w, vp.Y * 0.125, (vp.X - 16) / (1.25 + (#batch - 1) * 0.82))) end
 		local title = Instance.new("TextLabel")
 		title.AnchorPoint = Vector2.new(0.5, 0)
-		title.Position = UDim2.fromScale(0.5, if inField then 0.035 else 0.16)
+		title.Position = UDim2.fromScale(0.5, if inField then 0.015 else 0.16)
 		title.Size = UDim2.new(0.9, 0, 0, 40)
 		title.BackgroundTransparency = 1
 		title.Font = Enum.Font.GothamBlack
-		title.TextSize = if inField then 19 else 26
+		title.TextSize = if inField then 16 else 26
 		title.TextColor3 = Color3.fromRGB(255, 217, 124)
 		title.TextStrokeTransparency = 0.6
 		title.Text = string.format("카드 %d장 획득!", #batch)
 		title.ZIndex = 15
 		-- [겹침 수정] 뒤 메뉴 글자와 섞이지 않게 어두운 띠 위에 쓴다
-		title.Size = UDim2.new(0, math.min(300, vp.X - 16), 0, if inField then 32 else 44)
+		title.Size = UDim2.new(0, math.min(300, vp.X - 16), 0, if inField then 24 else 44)
 		title.BackgroundColor3 = Color3.fromRGB(40, 28, 18)
 		title.BackgroundTransparency = 0.15
 		corner(title, 12)
@@ -14347,9 +14416,9 @@ do
 			local t = (i - (n + 1) / 2)
 			f.Position = UDim2.fromScale(0.5, if inField then -0.2 else 1.2)
 			f.Rotation = 0
-			TS:Create(f, TweenInfo.new(0.42 + i * 0.06, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-				Position = UDim2.new(0.5, t * w * 0.82, if inField then 0.31 else 0.52, math.abs(t) * w * 0.12),
-				Rotation = t * 9,
+			TS:Create(f, TweenInfo.new(0.42 + i * 0.06, if inField then Enum.EasingStyle.Quad else Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+				Position = UDim2.new(0.5, t * w * 0.82, if inField then 0.22 else 0.52, if inField then 0 else math.abs(t) * w * 0.12),
+				Rotation = t * (if inField then 5 else 9),
 			}):Play()
 			task.delay(0.7 + i * 0.22, function()
 				if not back.Parent then return end

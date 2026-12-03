@@ -534,8 +534,40 @@ test('수동 댓글 누락 복구는 최신 소유자 요청만 선택하고 과
 });
 
 
-test('central registered asset review reuses pose lab and ship stage', () => {
-  const review = JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-poselab.json', 'utf8'));
+test('central registered asset review runs at the end of canonical full QA in one session', () => {
+  const root = 'roblox-games/mare-essentia/tools/devloop/studio-scripts/';
+  const full = JSON.parse(fs.readFileSync(root+'mare-qa-click.json','utf8'));
+  const probe = JSON.parse(fs.readFileSync(root+'mare-poselab.json','utf8'));
+  const finalPlay = full.findIndex(s=>s.code?.includes('STUDIO_1000_FINAL_STATE_PASS'));
+  const central = full.findIndex(s=>s.code?.includes('REVIEW_REGISTERED_ONLY_READY'));
+  assert.ok(finalPlay>=0 && central>finalPlay,'기존 실플레이 검사 이후 중앙검수 시작');
+  assert.ok(full[central].code.includes('REVIEW_STUDIO_ONLY') && full[central].code.includes('folder.Name="PoseLab"'));
+  const cleanup=full.findIndex(s=>s.code?.includes('REVIEW_STAGE_CLEANED'));
+  assert.ok(cleanup>central,'중앙검수 정리 필수');
+  // 실제 회차 47044830786: 검수 중 새 세계 사건 GUI가 60장에 덮여 나왔다.
+  assert.match(full[central].code,/local reviewHiddenGuis=\{\}/);
+  const renderGuard=full[central].code.split('run:BindToRenderStep("MareShot"')[1];
+  assert.ok(renderGuard.includes('for _,g in reviewPlayerGui:GetChildren()') && renderGuard.includes('g.Enabled=false'));
+  assert.ok(full[cleanup].code.indexOf('UnbindFromRenderStep("MareShot")') < full[cleanup].code.indexOf('g.Enabled=true'));
+  assert.ok(full[cleanup].code.includes('_G.ReviewHiddenGuis=nil'));
+  // 실제 회차 47054033417: 중복 0건이나 114장 중 대부분 검수 불가능한 밤 화면.
+  assert.ok(full[central].code.includes('local reviewLightTarget={ClockTime=12,Brightness=2.5'));
+  assert.ok(full[central].code.includes('reviewLightSaved[k]=reviewLighting[k]'));
+  assert.ok(renderGuard.includes('if reviewLighting[k]~=v then reviewLighting[k]=v end'));
+  assert.ok(renderGuard.includes('cam.Focus=subject:GetBoundingBox()'));
+  assert.ok(full[cleanup].code.indexOf('UnbindFromRenderStep("MareShot")')<full[cleanup].code.indexOf('lighting[k]=v'));
+  assert.ok(full[cleanup].code.includes('_G.ReviewLightingSaved=nil'));
+  for (let i=central+1;i<cleanup;i++) {
+    if (full[i].type!=='capture' || !full[i].name?.startsWith('review_')) continue;
+    const previous=full[i-1].type==='wait'?full[i-2]:full[i-1];
+    assert.equal(previous.type,'luau');
+    assert.ok(previous.code.includes('REVIEW_GUI_OCCLUSION:'),full[i].name+' 화면층 가림 검사 누락');
+  }
+  assert.ok(!probe.some(s=>s.name?.startsWith('review_')||s.code?.includes('REVIEW_REGISTERED_ONLY_READY')));
+  const allCaptures = full.filter(s=>s.type==='capture').map(s=>s.name);
+  assert.equal(new Set(allCaptures).size, allCaptures.length);
+  const review=full.slice(central,cleanup+1);
+  assert.ok(full.every((row,i)=>!row.name?.startsWith('review_') || (i>central && i<cleanup)),'중앙검수 사진은 시작·정리 사이에 존재해야 한다');
   const captures = review.filter(s => s.type === 'capture').map(s => s.name);
   assert.equal(new Set(captures).size, captures.length);
   for (const culture of ['china_female','china_male','korea_female','colonial_female','nordic_female','nordic_male']) {
