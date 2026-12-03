@@ -92,7 +92,41 @@ export async function acquire(src,libDir,{allowLocal=false,maxBytes=500*1024*102
         for(attempts=1;attempts<=3;attempts++){
           let error,transient=false;
           try{
-            const res=await fetch(src.downloadUrl,{redirect:method==='glb'||src.mareOfficialPack?'error':'follow',signal:AbortSignal.timeout(method==='glb'?60000:120000)});
+            const signal=AbortSignal.timeout(method==='glb'?60000:120000);
+            let res;
+            if(method==='zip'&&src.mareOfficialPack){
+              // 공식 팩은 같은 HTTPS 출처·같은 자산/파일 이름의 주소 이동만 최대 3회 허용.
+              // 임의 CDN, 로그인 주소, 외부 호스트, HTTP 전환 및 GLB 리다이렉트는 허용하지 않는다.
+              const origin=new URL(src.downloadUrl);
+              const packPath=/^\/media\/pages\/assets\/([a-z0-9-]+)\/[a-f0-9]+-[0-9]+\/(kenney_[a-z0-9_.-]+\.zip)$/;
+              const original=packPath.exec(origin.pathname);
+              const localTest=allowLocal&&origin.protocol==='http:'&&origin.hostname==='127.0.0.1';
+              if(!original||(!localTest&&(origin.protocol!=='https:'||origin.host!=='kenney.nl'))||origin.username||origin.password||origin.search||origin.hash)
+                return {id:src.id,status:'DOWNLOAD_FAILED',attempts,error:'OFFICIAL_PACK_URL_REJECTED'};
+              let current=origin;
+              for(let hops=0;;hops++){
+                res=await fetch(current,{redirect:'manual',signal});
+                if(![301,302,303,307,308].includes(res.status))break;
+                const status=res.status,location=res.headers.get('location');
+                await res.body?.cancel();
+                if(hops>=3)return {id:src.id,status:'DOWNLOAD_FAILED',attempts,error:'REDIRECT_LIMIT HTTP '+status};
+                let next;
+                try{if(location)next=new URL(location,current)}catch{}
+                const target=next&&packPath.exec(next.pathname);
+                if(!next||next.origin!==origin.origin||next.username||next.password||next.search||next.hash||!target||target[1]!==original[1]||target[2]!==original[2]){
+                  // 차단은 유지하고 진단용으로 대상 호스트와 거절 조건만 기록한다. 인증정보/쿼리/토큰은 기록하지 않는다.
+                  const reason=!next?'INVALID_LOCATION':next.origin!==origin.origin?'ORIGIN':next.username||next.password?'CREDENTIALS':next.search?'QUERY':next.hash?'FRAGMENT':!target?'PATH_FORMAT':'PACK_IDENTITY';
+                  const host=next?.host||'none';
+                  const officialPath=next?.hostname==='kenney.nl'&&/^\/(?:media\/pages\/assets\/|content\/|assets\/)[a-zA-Z0-9_./-]{1,180}$/.test(next.pathname)?next.pathname:'[redacted]';
+                  console.log('VIBE_CC0_REDIRECT_REJECTED '+JSON.stringify({id:src.id,status,hop:hops+1,protocol:next?.protocol||null,host,reason,path:officialPath}));
+                  return {id:src.id,status:'DOWNLOAD_FAILED',attempts,error:'REDIRECT_TARGET_REJECTED HTTP '+status+' '+reason};
+                }
+                console.log('VIBE_CC0_OFFICIAL_REDIRECT '+JSON.stringify({id:src.id,status,hop:hops+1}));
+                current=next;
+              }
+            }else{
+              res=await fetch(src.downloadUrl,{redirect:method==='glb'?'error':'follow',signal});
+            }
             if(!res.ok){
               await res.body?.cancel();
               error='HTTP '+res.status;
@@ -102,12 +136,18 @@ export async function acquire(src,libDir,{allowLocal=false,maxBytes=500*1024*102
               const chunks=[];size=0;
               for await(const chunk of res.body){size+=chunk.length;if(size>limit)return {id:src.id,status:'DOWNLOAD_TOO_LARGE',attempts};chunks.push(Buffer.from(chunk))}
               buf=Buffer.concat(chunks,size);
-              if(size>0)break;
+              if(size>0){
+                if(method==='zip'&&src.mareOfficialPack&&(size<4||buf.readUInt32LE(0)!==0x04034b50))
+                  return {id:src.id,status:'DOWNLOAD_FAILED',attempts,error:'OFFICIAL_ZIP_RESPONSE_INVALID HTTP '+res.status};
+                break;
+              }
               error='EMPTY_RESPONSE';transient=true;
             }
           }catch(e){
             const cause=e.cause?.code||e.code||e.name||'UNKNOWN';
-            error=(String(cause)+': '+String(e.message)).slice(0,200);
+            const detail=String(e.cause?.message||'');
+            const kind=/redirect/i.test(detail)?'REDIRECT':/certificate|TLS|SSL/i.test(detail)?'TLS':/getaddrinfo|ENOTFOUND|EAI_AGAIN/i.test(detail)?'DNS':/connect|socket/i.test(detail)?'CONNECTION':null;
+            error=(String(cause)+(kind?' ['+kind+']':'')+': '+String(e.message)).slice(0,200);
             transient=!/CERT|TLS|SSL|REDIRECT/i.test(String(cause)+' '+String(e.cause?.message||''))&&
               (e instanceof TypeError||e.name==='TimeoutError'||e.name==='AbortError');
           }
