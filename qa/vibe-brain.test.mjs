@@ -663,13 +663,14 @@ test('바이브 자동 병합: 수동 승인 없이 검사 결과·범위·최�
 
 test('마레 자동 병합: 신뢰된 원본 수정 범위와 독립 검사 전부 필요', () => {
   const code = String.raw`
-import importlib.util
+import importlib.util, os
 spec=importlib.util.spec_from_file_location("merge_train","tools/devloop/merge_train.py")
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 repo="hans1177/jaewoon-games";sha="a"*40;base="b"*40
 paths=["game-development-sync.yml","company-security-immune.yml","main-write-guard.yml","owner-roblox-dedicated-private-experiences.yml"]
 def simulate(mode):
     calls=[]
+    os.environ["MARE_MAINTENANCE_REFRESH_TOKEN"] = "" if mode=="stale_noauth" else "test-app-token"
     files=["tools/devloop/assets_wanted.py","qa/company-roblox-dedicated-experience.test.mjs"]
     if mode in ("visual","visual_missing","visual_noqa"):
         files+=["tools/devloop/studio_report.py","roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md"]
@@ -677,8 +678,9 @@ def simulate(mode):
     if mode=="noqa":files=files[:1]
     if mode=="unrelated":files+=["roblox-games/mare-essentia/src/ServerScriptService/Combat.server.luau"]
     pr={"state":"open","draft":False,"mergeable_state":"clean","user":{"login":"hans1177"},"head":{"sha":sha,"repo":{"full_name":repo}},"base":{"sha":base,"ref":"main","repo":{"full_name":repo}},"changed_files":len(files)}
-    if mode in ("unstable","unstable_pending"):pr["mergeable_state"]="unstable"
-    def gh(path,method="GET",fields=None):
+    if mode in ("unstable","unstable_pending","approval_stale","approval_current","approval_failure","approval_foreign"):pr["mergeable_state"]="unstable"
+    def gh(path,method="GET",fields=None,*,token=None):
+        if not path.endswith("/update-branch"): assert token is None
         if path.startswith("search/issues?"):return 0,{"items":[{"number":1}]}
         if path.endswith("/files?per_page=100"):return 0,[{"filename":p,"status":"modified"} for p in files]
         if "/actions/runs?" in path:
@@ -687,15 +689,20 @@ def simulate(mode):
                 for path in (["devloop-gates.yml","vibe-qa.yml"] if mode!="visual_missing" else ["vibe-qa.yml"]):
                     rows.append(dict(rows[0],id=len(rows)+1,path=".github/workflows/"+path))
             if mode=="missing":rows=rows[:-1]
+            if mode.startswith("approval_"):
+                for row in rows:
+                    row.update(conclusion="action_required",actor={"login":"github-actions[bot]"})
+                if mode=="approval_failure": rows[1]["conclusion"]="failure"
+                if mode=="approval_foreign": rows[1]["actor"]={"login":"other"}
             if mode=="failure":rows[1]["conclusion"]="failure"
             if mode in ("pending","unstable_pending","stale_pending"):rows[2]["status"]="in_progress"
             return 0,{"workflow_runs":rows}
-        if path.endswith("/git/ref/heads/main"):return 0,{"object":{"sha":"c"*40 if mode in ("stale","stale_pending") else base}}
+        if path.endswith("/git/ref/heads/main"):return 0,{"object":{"sha":"c"*40 if mode in ("stale","stale_pending","stale_noauth","approval_stale","approval_failure","approval_foreign") else base}}
         if "/compare/" in path:
-            assert path.endswith("c"*40+"..."+sha)
-            return 0,{"behind_by":1}
+            assert path.endswith(("b" if mode=="approval_current" else "c")*40+"..."+sha)
+            return 0,{"behind_by":0 if mode=="approval_current" else 1}
         if path.endswith("/update-branch"):
-            assert method=="PUT" and fields=={"expected_head_sha":sha}
+            assert method=="PUT" and fields=={"expected_head_sha":sha} and token=="test-app-token"
             calls.append("refresh");return 0,{}
         if path.endswith("/pulls/1"):return 0,pr
         if path.endswith("/merge"):calls.append("merge");return 0,{"merged":True,"sha":"c"*40}
@@ -703,8 +710,8 @@ def simulate(mode):
         raise AssertionError(path)
     m.gh=gh
     assert m.maintenance_ready(repo)==0
-    assert calls==(["merge","dispatch"] if mode in ("ok","visual") else ["refresh"] if mode=="stale" else []),(mode,calls)
-for mode in ("ok","noqa","unrelated","missing","failure","pending","visual","visual_missing","visual_noqa","unstable","unstable_pending","stale","stale_pending"):simulate(mode)
+    assert calls==(["merge","dispatch"] if mode in ("ok","visual") else ["refresh"] if mode in ("stale","approval_stale") else []),(mode,calls)
+for mode in ("ok","noqa","unrelated","missing","failure","pending","visual","visual_missing","visual_noqa","unstable","unstable_pending","stale","stale_pending","stale_noauth","approval_stale","approval_current","approval_failure","approval_foreign"):simulate(mode)
 `;
   execFileSync('python3',['-c',code],{stdio:'pipe'});
 });
