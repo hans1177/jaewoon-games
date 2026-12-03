@@ -6040,13 +6040,18 @@ test('마레 검사기는 동일 회차 증빙만 재사용하고 시간 초과 
   const temp=fs.mkdtempSync(path.join(os.tmpdir(),'mare-logic-retry-'));
   try {
     const runner=readText('roblox-games/mare-essentia/tests/run.sh');
-    const block=runner.split('# 독립 검사 18개를 기존 7개 그룹에서 실행한다.')[1].split('echo "== 문화권 표 검사 =="')[0];
+    const start=runner.indexOf('echo "== 독립 로직 테스트 동적 병렬 검사 =="');
+    const end=runner.indexOf('echo "== 문화권 표 검사 =="',start);
+    assert.ok(start>=0&&end>start,'논리 검사 실행 블록 경계');
+    const block=runner.slice(start,end);
     const fake=path.join(temp,'luau');
     fs.writeFileSync(fake,'#!/usr/bin/env bash\nif [[ "$1" == logic.test.luau && "$3" == core && ! -f "$MOCK_MARK" ]]; then touch "$MOCK_MARK"; exit 124; fi\nif [[ "$1" == weapons.test.luau && "$MOCK_FAIL" == 1 ]]; then echo "FAIL: mock assertion"; exit 1; fi\nprintf "mock %s\\n" "$*"\n',{mode:0o755});
-    const invoke=(attempt,previous='',fail='0',id='42')=>{
+    const nproc=path.join(temp,'nproc');
+    fs.writeFileSync(nproc,'#!/usr/bin/env bash\nprintf "%s\\n" "$MOCK_CPUS"\n',{mode:0o755});
+    const invoke=(attempt,previous='',fail='0',id='42',scope='full',cpus=7)=>{
       const log=path.join(temp,'logs-'+id+'-'+attempt);
-      const env={...process.env,ROOT:process.cwd(),TMP:temp,LUAU:fake,GITHUB_ACTIONS:'true',GITHUB_RUN_ID:id,GITHUB_RUN_ATTEMPT:String(attempt),MARE_LOG_DIR:log,MARE_PREVIOUS_LOG_DIR:previous,MOCK_MARK:path.join(temp,'mark'),MOCK_FAIL:fail};
-      const r=spawnSync('bash',['-c','set -euo pipefail\nqa_scope=full\n#'+block],{env,encoding:'utf8',timeout:30000});
+      const env={...process.env,ROOT:process.cwd(),TMP:temp,LUAU:fake,GITHUB_ACTIONS:'true',GITHUB_RUN_ID:id,GITHUB_RUN_ATTEMPT:String(attempt),MARE_LOG_DIR:log,MARE_PREVIOUS_LOG_DIR:previous,MOCK_MARK:path.join(temp,'mark'),MOCK_FAIL:fail,MOCK_CPUS:String(cpus),PATH:temp+path.delimiter+process.env.PATH};
+      const r=spawnSync('bash',['-c','set -euo pipefail\nqa_scope='+scope+'\n'+block],{env,encoding:'utf8',timeout:30000});
       assert.ifError(r.error);
       return {status:r.status,output:r.stdout+r.stderr,log};
     };
@@ -6066,5 +6071,16 @@ test('마레 검사기는 동일 회차 증빙만 재사용하고 시간 초과 
     const foreign=invoke(2,second.log,'0','44');
     assert.equal(foreign.status,0,foreign.output);
     assert.doesNotMatch(foreign.output,/MARE_CASE_REUSED=/);
+    // CPU 수와 검사 범위별로 실제 실행 사례가 빠지거나 중복되지 않는지 확인.
+    const full=['nations','view-1','view-2','view-3','view-4','economy','core','action_combat','weapons','save_compat','tts_budget','knowledge_battle','jobskills','resident_life','resident_sim','story_links','economy_sim','naval_sim'];
+    for(const scope of ['full','scene']) for(const cpus of [1,2,4,7,32]){
+      const result=invoke(1,'','0',String(100+cpus+(scope==='scene'?100:0)),scope,cpus);
+      assert.equal(result.status,0,result.output);
+      assert.match(result.output,new RegExp('MARE_LOGIC_WORKERS='+Math.min(cpus,7)+'\\b'));
+      const cases=fs.readFileSync(path.join(result.log,'summary.tsv'),'utf8').trim().split('\n').slice(1).map(line=>line.split('\t')[0]);
+      const expected=scope==='full'?full:full.slice(5);
+      assert.deepEqual(cases.slice().sort(),expected.slice().sort());
+      assert.match(result.output,new RegExp('CASES='+expected.length+' FINAL_EXIT=0'));
+    }
   } finally { fs.rmSync(temp,{recursive:true,force:true}); }
 });
