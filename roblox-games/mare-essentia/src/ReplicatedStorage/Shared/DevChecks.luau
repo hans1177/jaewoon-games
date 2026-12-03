@@ -410,7 +410,14 @@ function C.stageShip(name: string, groupName: string?, view: string?)
 				end
 				old:SetAttribute("ReviewOriginalSize", originalSize)
 			end
-			m:PivotTo(CFrame.new(0, 600, 4000))
+			-- 동물 원본의 수입 회전축을 제거하지 않는다. 검수 복제본만 월드 위치 이동.
+			if groupName == "Animals" then
+				local importedPivot = m:GetPivot()
+				local center = m:GetBoundingBox().Position
+				m:PivotTo(CFrame.new(Vector3.new(0, 600, 4000) - center) * importedPivot)
+			else
+				m:PivotTo(CFrame.new(0, 600, 4000))
+			end
 			m.Parent = old
 			-- 실촬영 47062908906: 첫 방향은 모델 대신 하늘만 찍혔다.
 			-- 복제 직후 실제 메시를 먼저 로드하고, 로딩 실패를 빈 사진 합격으로 처리하지 않는다.
@@ -445,7 +452,10 @@ function C.stageShip(name: string, groupName: string?, view: string?)
 		assert(size.Magnitude > 0.01, "REVIEW_EMPTY_MODEL:" .. key)
 		local camera = assert(workspace.CurrentCamera, "REVIEW_CAMERA_MISSING")
 		local pivot = m:GetPivot()
-		local directions = {front = pivot.LookVector, side = pivot.RightVector, back = -pivot.LookVector, top = Vector3.new(0.15, 1, 0.15)}
+		-- 동물의 수입 Pivot은 수직축이 다를 수 있어 월드 수평·수직 기준으로 촬영한다.
+		local front = if groupName == "Animals" then Vector3.new(0, 0, -1) else pivot.LookVector
+		local side = if groupName == "Animals" then Vector3.xAxis else pivot.RightVector
+		local directions = {front = front, side = side, back = -front, top = Vector3.new(0.15, 1, 0.15)}
 		local direction = assert(directions[view or "front"], "REVIEW_VIEW_INVALID").Unit
 		local aspect = camera.ViewportSize.X / math.max(1, camera.ViewportSize.Y)
 		local half = math.atan(math.tan(math.rad(25)) * math.min(1, aspect))

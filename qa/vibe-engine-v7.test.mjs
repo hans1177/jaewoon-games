@@ -29,6 +29,9 @@ test('모양·연결 검사: 배 조립 · 몹 관절/발 · 맞는 범위', () 
   assert.match(stage, /reviewMax > 0 and reviewMax <= 16\.1/);
   assert.match(stage, /REVIEW_ANIMAL_SCALE_FAILED/);
   assert.match(stage, /old:SetAttribute\("ReviewOriginalSize", originalSize\)/);
+  assert.ok(stage.includes('CFrame.new(Vector3.new(0, 600, 4000) - center) * importedPivot'));
+  assert.ok(stage.includes('if groupName == "Animals" then Vector3.new(0, 0, -1) else pivot.LookVector'));
+  assert.ok(stage.includes('if groupName == "Animals" then Vector3.xAxis else pivot.RightVector'));
   assert.match(stage, /originalSize=/);
   assert.ok(stage.indexOf('m = src:Clone()') < stage.indexOf('m:ScaleTo('));
   assert.ok(stage.indexOf('m:ScaleTo(') < stage.indexOf('m.Parent = old'));
