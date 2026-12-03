@@ -145,8 +145,9 @@ def maintenance_ready(repo):
     mare_resident_scope = {mare_gate, mare_workflow, "qa/vibe-engine-v8.test.mjs",
         "tools/devloop/register_asset.py", "tools/devloop/glb_preview.py", "tools/mare-essentia-upload-assets.mjs"}
     mare_registration_checks = mare_required | {mare_gate, ".github/workflows/vibe-qa.yml"}
-    # 일반 게임 개발 책임 경로. 중앙 권한, 보안 정책, 출시 승인 변경은 제외.
-    game_root = re.compile(r"^(web-games|roblox-games)/[a-z0-9][a-z0-9_-]*/[^/].*$")
+    # 오너 로블록스 집중 지시: 이 유지보수 자동병합기의 웹 게임 후보만 제외한다.
+    # 중앙 권한·기존 웹 서비스·정규 공개 정책은 변경하지 않는다.
+    game_root = re.compile(r"^roblox-games/[a-z0-9][a-z0-9_-]*/[^/].*$")
     asset_root = re.compile(r"^assets/(?:(?:external|roblox|shared|native-authoring)/.+|[a-z0-9][a-z0-9_-]*\.(?:js|mjs|css))$")
     dev_tool = re.compile(r"^tools/(?:devloop/.+|mare-essentia-[a-z0-9_-]+\.(?:py|mjs)|vibe-[a-z0-9_-]+\.mjs|game-development-[a-z0-9_-]+\.mjs)$")
     dev_qa = re.compile(r"^qa/[a-z0-9][a-z0-9_-]*\.(?:test\.mjs|test\.cjs|test\.js|mjs)$")
@@ -203,7 +204,8 @@ def maintenance_ready(repo):
         game_files = {p for p in changed if game_root.fullmatch(p)}
         asset_files = {p for p in changed if asset_root.fullmatch(p) and not authority_assets.search(p)}
         tool_files = {p for p in changed if dev_tool.fullmatch(p) and not protected_tools.search(p)}
-        qa_files = {p for p in changed if dev_qa.fullmatch(p) and not protected_qa.search(p)}
+        qa_files = {p for p in changed if dev_qa.fullmatch(p) and not protected_qa.search(p)
+                    and p != "qa/vibe-browser-smoke.mjs" and not re.search(r"(?:^qa/web-|^qa/.*(?:web-only|web3d|browser-smoke))", p)}
         flow_files = changed & dev_workflows
         general = False
         if mare_light or mare_resident:
@@ -350,9 +352,10 @@ def maintenance_ready(repo):
             workflows.append("owner-mare-essentia-assets.yml")
         elif mare or not general:
             workflows.append("studio-autoqa.yml")
-        if general and any(p.startswith(("roblox-games/","assets/roblox/","assets/shared/","assets/external/")) for p in changed):
+        if general:
+            # 로블록스·공용 제작 도구 개선은 기존 소스 동기화에 연결한다.
+            # 로블록스 집중 중에는 웹 Pages 별도 실행을 요청하지 않는다.
             workflows.append("company-roblox-source-drift-sync.yml")
-        workflows.append("magic-forest-pages.yml")
         dispatch_failed = False
         for workflow in dict.fromkeys(workflows):
             rc, _ = gh(f"repos/{repo}/actions/workflows/{workflow}/dispatches", "POST", {"ref": "main"})
