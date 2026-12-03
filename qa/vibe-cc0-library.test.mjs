@@ -204,7 +204,7 @@ test('자동 확보(zip): 해시가 맞으면 받고, 틀리면 거절·삭제, 
     assert.equal((await acquire(official,officialLib,{allowLocal:true})).status,'ACQUIRED_AUTO_APPROVED_SOURCE_ONLY');
     for(const [id,version,error] of [['foreign','cccc-3','REDIRECT_TARGET_REJECTED'],['loop','dddd-4','REDIRECT_LIMIT'],['html','eeee-5','OFFICIAL_ZIP_RESPONSE_INVALID']]){
       const result=await acquire({...official,id,downloadUrl:new URL(pack+version+file,url).href},officialLib,{allowLocal:true});
-      assert.equal(result.status,'DOWNLOAD_FAILED');assert.equal(result.attempts,1);assert.match(result.error,new RegExp(error));assert.equal(fs.existsSync(path.join(officialLib,id)),false);
+      assert.equal(result.status,'DOWNLOAD_FAILED');assert.equal(result.attempts,1);assert.match(result.error,new RegExp(error));if(id==='foreign')assert.match(result.error,/ORIGIN$/);assert.equal(fs.existsSync(path.join(officialLib,id)),false);
     }
     const retryLib=tmp(),request=src({id:'retry',sourceUrl:'https://kenney.nl/x',downloadUrl:url.replace('p.zip','retry.zip'),downloadSha256:sha});
     const retried=await acquire(request,retryLib,{allowLocal:true});
