@@ -241,7 +241,7 @@ jobs:
           require(receipt.get('scope')=='LOCAL_SOURCE_RENDER_ONLY' and receipt.get('nativeRuntimeVerified') is False,'SCOPE')
           entries=receipt['candidates']
           names=[e['name'] for e in entries]
-          require(len(names)==len(set(names))==2 and set(names)=={'outfit_italy_vest_female','outfit_italy_vest_male'} and {'People/'+n for n in names}==set(rule['allowedAssetKeys']),'KEYS')
+          require(0<len(names)==len(set(names)) and set(names).issubset({"hair_china_female", "hair_china_male", "hair_korea_female", "hair_colonial_female", "hair_nordic_female", "hair_nordic_male", "outfit_italy_vest_male", "outfit_italy_vest_female"}) and {'People/'+n for n in names}.issubset(set(rule['allowedAssetKeys'])),'KEYS')
           dest=hold/'trial'
           pending=[]
           for row in entries:
@@ -279,7 +279,7 @@ jobs:
                   answer_file.write_text(json.dumps(row['answers'],ensure_ascii=False),encoding='utf-8')
                   subprocess.run([sys.executable,'tools/devloop/review_answer.py',str(folder),str(answer_file)],check=True)
                   subprocess.run([sys.executable,'tools/devloop/register_asset.py',str(root),'--refined-private-check',str(candidate)],check=True,timeout=180)
-              # 두 후보 모두 통과한 뒤에만 기존 보관 폴더에 넣는다. 원본 및 정식 등록표는 변경하지 않는다.
+              # 해당 검수 묶음이 모두 통과한 뒤에만 기존 보관 폴더에 넣는다. 원본 및 정식 등록표는 변경하지 않는다.
               dest.mkdir(exist_ok=True)
               for row in pending:
                   candidate=tmp/'trial'/(row['name']+'.glb')
@@ -936,11 +936,11 @@ jobs:
           resident_rule=policy['assetProductionParallelContract']['companyGraphicsLibrary24h']['promotionRules']['refinedModelPrivateRegistration'].get('residentOriginalTrial',{})
           resident_files=[]
           if resident_rule.get('authorized') is True and resident_rule.get('gameId')==root.name:
-              resident_files=[p for p in resident_hold.rglob('outfit_italy_vest_*.glb')
+              resident_files=[p for name in ("hair_china_female", "hair_china_male", "hair_korea_female", "hair_colonial_female", "hair_nordic_female", "hair_nordic_male", "outfit_italy_vest_male", "outfit_italy_vest_female") for p in resident_hold.rglob(name+'.glb')
                   if 'People/'+p.stem in resident_rule.get('allowedAssetKeys',[])]
           for p in sorted(hold.glob('*-mobile.glb'))+sorted(resident_files):
               resident=p in resident_files
-              match=re.fullmatch(r'(outfit_italy_vest_(?:male|female))\.glb' if resident else r'([a-z0-9_]+-refit-(?:basic-p0|culverin-p3))-mobile\.glb',p.name)
+              match=re.fullmatch(r'(hair_china_female|hair_china_male|hair_korea_female|hair_colonial_female|hair_nordic_female|hair_nordic_male|outfit_italy_vest_male|outfit_italy_vest_female)\.glb' if resident else r'([a-z0-9_]+-refit-(?:basic-p0|culverin-p3))-mobile\.glb',p.name)
               if not match or p.is_symlink() or not p.is_file():
                   continue
               key=('People/' if resident else 'Naval/')+match[1]

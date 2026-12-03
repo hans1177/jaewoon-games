@@ -151,11 +151,11 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
         source_hash = hashlib.sha256(parent_data).hexdigest()
         source = str(a.relative_to(repo))
         parent_proof = json.loads(Path(str(a) + ".license.json").read_text(encoding="utf-8"))
-        # 자체 주민 의상은 미등록 상태에서도 기존 전후 사진 검수 증빙만 생성한다.
+        # 자체 주민 의상·헤어는 미등록 상태에서도 기존 전후 사진 검수 증빙만 생성한다.
         # 등록 권한은 register_asset.py의 중앙정책 검사에서 별도로 결정한다.
         resident = (game == repo / "roblox-games/mare-essentia"
                     and a.parent == game / "assets/people"
-                    and a.stem in ("outfit_italy_vest_male", "outfit_italy_vest_female"))
+                    and a.stem in ("hair_china_female", "hair_china_male", "hair_korea_female", "hair_colonial_female", "hair_nordic_female", "hair_nordic_male", "outfit_italy_vest_male", "outfit_italy_vest_female"))
         key = ("People/" if resident else "Naval/") + a.stem
         registry = json.loads((game / "assets-registered.json").read_text(encoding="utf-8"))["assets"]
         registered_row = registry.get(key)
@@ -193,8 +193,9 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
                         or proof.get("parentSourceSha256") != source_hash
                         or proof.get("parentSourceGitBlobSha1") != parent_proof["sourceGitBlobSha1"]
                         or proof.get("sourceSha256") != candidate_hash or source_hash == candidate_hash
-                        or proof.get("bytes") != len(data) or proof.get("originalSourcePreserved") is not True
-                        or proof.get("attachmentNodesPreserved") is not True
+                        or proof.get("bytes") != len(data)
+                        or (a.stem.startswith("outfit_") and (proof.get("originalSourcePreserved") is not True or proof.get("attachmentNodesPreserved") is not True))
+                        or (a.stem.startswith("hair_") and proof.get("originalGeometryAndTextureBytesPreserved") is not True)
                         or proof.get("r15FitQa") != "UNVERIFIED" or proof.get("nativeVisualQa") != "UNVERIFIED"
                         or proof.get("visualQualityApproved") is not False):
                     raise ValueError("주민 후보 출처·미검증 상태 불일치")

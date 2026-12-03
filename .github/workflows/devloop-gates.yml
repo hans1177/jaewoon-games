@@ -346,32 +346,23 @@ jobs:
             case "$name" in outfit_*) mode=--resident-budget ;; *) mode=--resident-trim ;; esac
             if python3 tools/devloop/glb_tool.py refine "$game/assets/people/$name.glb" -o "$hold/$name.glb" --game "$game" "$mode"; then
               echo "MARE_RESIDENT_CANDIDATE_CREATED $name"
-              if [[ "$mode" == --resident-budget ]]; then
-                # 같은 렌더러의 전체 형상 투명 12각도와 해시 검토판을 사용한다.
-                # 수치 탈락도 진단 증빙을 남기되 등록 후보로 승격하지 않는다.
-                trial="$hold/trial/$name.glb"
-                if python3 tools/devloop/glb_preview.py compare "$game/assets/people/$name.glb" "$hold/$name.glb" -o "$trial" --registration-evidence --game "$game"; then
-                  cp "$trial.review/review_sheet.png" "$hold/$name-comparison.png"
-                  echo "MARE_RESIDENT_LOCAL_REVIEW_REQUIRED $name"
-                elif test -s "$trial.quality.json" && jq -e '.decision=="KEEP_ORIGINAL"' "$trial.quality.json" >/dev/null && test -s "$trial.diagnostic/review_sheet.png"; then
-                  cp "$trial.diagnostic/review_sheet.png" "$hold/$name-comparison.png"
-                  echo "MARE_RESIDENT_NUMERIC_REVIEW_REJECTED $name"
-                else
-                  echo "::error::MARE_RESIDENT_COMPARISON_FAILED:$name"
-                  status=1
-                fi
-                if test -s "$trial.quality.json"; then
-                  jq '{sourceSha256, candidateSha256:(.attempts[0].candidateSha256),views:.attempts[0].views,decision,visualQa,nativeVisualQa}' "$trial.quality.json" > "$hold/$name-comparison.png.json"
-                fi
-                python3 tools/devloop/glb_tool.py inspect "$hold/$name.glb" --kind People --json > "$hold/$name-inspection.json" || status=1
-              elif python3 tools/devloop/glb_preview.py compare "$game/assets/people/$name.glb" "$hold/$name.glb" -o "$hold/$name-comparison.png" &&
-                   test -s "$hold/$name-comparison.png" &&
-                   jq -e '.visualQa=="UNVERIFIED" and .nativeVisualQa=="UNVERIFIED" and (.views|length)==12' "$hold/$name-comparison.png.json" >/dev/null; then
-                echo "MARE_RESIDENT_COMPARISON_READY $name"
+              # 같은 렌더러의 전체 형상 투명 12각도와 해시 검토판을 사용한다.
+              # 수치 탈락도 진단 증빙을 남기되 등록 후보로 승격하지 않는다.
+              trial="$hold/trial/$name.glb"
+              if python3 tools/devloop/glb_preview.py compare "$game/assets/people/$name.glb" "$hold/$name.glb" -o "$trial" --registration-evidence --game "$game"; then
+                cp "$trial.review/review_sheet.png" "$hold/$name-comparison.png"
+                echo "MARE_RESIDENT_LOCAL_REVIEW_REQUIRED $name"
+              elif test -s "$trial.quality.json" && jq -e '.decision=="KEEP_ORIGINAL"' "$trial.quality.json" >/dev/null && test -s "$trial.diagnostic/review_sheet.png"; then
+                cp "$trial.diagnostic/review_sheet.png" "$hold/$name-comparison.png"
+                echo "MARE_RESIDENT_NUMERIC_REVIEW_REJECTED $name"
               else
                 echo "::error::MARE_RESIDENT_COMPARISON_FAILED:$name"
                 status=1
               fi
+              if test -s "$trial.quality.json"; then
+                jq '{sourceSha256, candidateSha256:(.attempts[0].candidateSha256),views:.attempts[0].views,decision,visualQa,nativeVisualQa}' "$trial.quality.json" > "$hold/$name-comparison.png.json"
+              fi
+              python3 tools/devloop/glb_tool.py inspect "$hold/$name.glb" --kind People --json > "$hold/$name-inspection.json" || status=1
             else
               echo "::error::MARE_RESIDENT_CANDIDATE_FAILED:$name"
               status=1

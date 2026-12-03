@@ -529,7 +529,19 @@ test('reviewed resident artifact intake uses existing candidate and registrar wi
   const r=JSON.parse(rd('roblox-games/mare-essentia/assets/inbox-hold/People/resident-trial-review.json'));
   assert.equal(r.scope,'LOCAL_SOURCE_RENDER_ONLY');
   assert.equal(r.nativeRuntimeVerified,false);
-  assert.equal(r.candidates.length,2);
+  const names=['hair_china_female','hair_china_male','hair_korea_female','hair_colonial_female','hair_nordic_female','hair_nordic_male','outfit_italy_vest_male','outfit_italy_vest_female'];
+  const rule=JSON.parse(rd('company-learning/platform-release-roadmap.json')).assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration.residentOriginalTrial;
+  assert.ok(r.candidates.length>0&&r.candidates.length<=names.length);
+  assert.equal(new Set(r.candidates.map(x=>x.name)).size,r.candidates.length);
+  assert.ok(r.candidates.every(x=>names.includes(x.name)&&rule.allowedAssetKeys.includes('People/'+x.name)));
+  for(const name of names){
+    assert.ok(flow.includes(name));
+    assert.ok(rd('tools/devloop/register_asset.py').includes('People/'+name));
+    assert.ok(rd('tools/devloop/glb_preview.py').includes(name));
+    assert.ok(rd('tools/mare-essentia-upload-assets.mjs').includes(name));
+  }
+  assert.match(rd('tools/devloop/register_asset.py'),/geometry=p\.stem\.startswith\("outfit_"\)/);
+  assert.match(rd('tools/devloop/glb_preview.py'),/originalGeometryAndTextureBytesPreserved/);
   for(const row of r.candidates){
     assert.equal(Object.keys(row.answers).length,12);
     assert.ok(Object.values(row.answers).every(a=>a[0]==='예'&&a[1]));
