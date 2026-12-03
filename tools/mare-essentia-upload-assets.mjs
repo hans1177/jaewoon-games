@@ -437,8 +437,10 @@ if (refinedRegisterArg) {
   if (target.gameId!=='mare-essentia' || String(target.universeId)!==UNIVERSE_ID ||
       !/^[1-9][0-9]*$/.test(String(target.placeId))) throw Error('REFINED_REGISTER_TARGET_INVALID');
   const file=path.resolve(refinedRegisterPath);
-  const match=/^([a-z0-9_]+-refit-(?:basic-p0|culverin-p3))-mobile\.glb$/.exec(path.basename(file));
-  if (!match || !file.startsWith(path.resolve(ROOT,'assets/inbox-hold/refit-review')+path.sep) ||
+  const residentMatch=/^(outfit_italy_vest_(?:male|female))\.glb$/.exec(path.basename(file));
+  const match=residentMatch || /^([a-z0-9_]+-refit-(?:basic-p0|culverin-p3))-mobile\.glb$/.exec(path.basename(file));
+  const kind=residentMatch?'People':'Naval';
+  if (!match || !file.startsWith(path.resolve(ROOT,'assets/inbox-hold',residentMatch?'People':'refit-review')+path.sep) ||
       await fs.realpath(file)!==file) throw Error('REFINED_REGISTER_CANDIDATE_PATH_INVALID');
   const resume=process.argv.includes('--refined-resume');
   execFileSync('git',['fetch','--no-tags','--depth=1','origin','+refs/heads/company-runtime:refs/remotes/origin/company-runtime'],{stdio:'inherit'});
@@ -447,13 +449,13 @@ if (refinedRegisterArg) {
   const sourceLicense=JSON.parse(await fs.readFile(file+'.license.json','utf8'));
   const report=JSON.parse(await fs.readFile(file+'.quality.json','utf8'));
   const digest=crypto.createHash('sha256').update(await fs.readFile(file)).digest('hex');
-  const id='Naval/'+match[1];
+  const id=kind+'/'+match[1];
   if (!preflight.includes('MODEL_REFINEMENT_UNIFIED_PREFLIGHT='+id+':'+digest) ||
       !preflight.includes('MODEL_REFINEMENT_PRIVATE_PREFLIGHT=PASS') ||
       sourceLicense.sourceSha256!==digest || report.selected!==digest ||
       !/^[a-f0-9]{64}$/.test(report.reviewEvidence?.sheetSha256||''))
     throw Error('REFINED_REGISTER_PREFLIGHT_EVIDENCE_INVALID');
-  refinedPlan={kind:'Naval',name:match[1],file:path.relative(process.cwd(),file),ext:'.glb',
+  refinedPlan={kind,name:match[1],residentTrial:Boolean(residentMatch),file:path.relative(process.cwd(),file),ext:'.glb',
     sourceLicense,license:sourceLicense.license,assetType:'Model',refined:true,resume,sourceSha256:digest,
     parentSha256:report.sourceSha256,sheetSha256:report.reviewEvidence.sheetSha256,
     qualityReportSha256:crypto.createHash('sha256').update(await fs.readFile(file+'.quality.json')).digest('hex'),
@@ -3031,7 +3033,7 @@ for (const item of plan) {
         : item.assetType === 'Model' && item.license === 'PROJECT_ORIGINAL_ART'
         ? 'Original 3D model for Mare Essentia; source, license, and SHA-256 in assets/' + item.kind.toLowerCase() + '/' + item.name + item.ext + '.license.json'
         : 'CC0 model for Mare Essentia (' + item.kind + '); see assets/SOURCES.md',
-      creationContext: {creator: {userId: Number(creatorId)}, ...(item.studioReregister ? {expectedPrice: 0} : {})},
+      creationContext: {creator: {userId: Number(creatorId)}, ...((item.studioReregister || item.residentTrial) ? {expectedPrice: 0} : {})},
     }));
     form.set('fileContent', new Blob([binary], {type: uploadExt === '.png' ? 'image/png' : ['.jpg', '.jpeg'].includes(uploadExt) ? 'image/jpeg' : uploadExt === '.gltf' ? 'model/gltf+json' : uploadExt === '.glb' ? 'model/gltf-binary' : 'model/fbx'}), item.name + uploadExt);
     if (item.refined && !item.resume) {
@@ -3159,7 +3161,7 @@ if (failures.length && previousTypeAssets.size) {
   console.log('MARE_ASSET_REPLACEMENT_ROLLBACK=OLD_IDS_PRESERVED:' + previousTypeAssets.size);
 }
 if (refinedPlan) {
-  const row=registry.assets['Naval/'+refinedPlan.name];
+  const row=registry.assets[refinedPlan.kind+'/'+refinedPlan.name];
   const confirmed=row?.registrationStatus==='REGISTERED_PRIVATE_RUNTIME_QA_PENDING' &&
     row.usePermissionGranted===true && /^[1-9][0-9]*$/.test(String(row.assetId||'')) && !failures.length;
   console.log('MARE_REFINED_UNBOUND_REGISTERED='+Number(confirmed)+'; NATIVE_QA=UNVERIFIED; ACTIVE_BINDING=false');
