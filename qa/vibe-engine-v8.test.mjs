@@ -452,7 +452,7 @@ test('자체 헤어 6개 실제 장식 재질 7곳 보완 및 원본 보존', {s
 });
 
 
-test('이탈리아 주민 미등록 의상 후보는 실제 등록 상한 이하이며 원본과 재질을 보존한다', {skip: !hasNumpy || spawnSync('python3',['-c','import PIL']).status !== 0}, () => {
+test('이탈리아 주민 의상은 경량화와 원색 보존 풀컬러 재질 보완을 함께 검증한다', {skip: !hasNumpy || spawnSync('python3',['-c','import PIL']).status !== 0}, () => {
  const game='roblox-games/mare-essentia';
  const parent=game+'/assets/inbox-hold/People'; fs.mkdirSync(parent,{recursive:true});
  const dir=fs.mkdtempSync(parent+'/budget-test-');
@@ -467,7 +467,14 @@ test('이탈리아 주민 미등록 의상 후보는 실제 등록 상한 이하
    assert.equal(proof.triangles,after);
    assert.equal(proof.geometryChanges.length,8);
    assert.ok(proof.geometryChanges.every(x=>x.after<x.before && x.maxSourceUnitDeviation<=0.025));
-   assert.equal(proof.originalTextureBytesPreserved,true);
+   assert.equal(proof.originalTextureBytesPreserved,false);
+   assert.equal(proof.originalSourcePreserved,true);
+   assert.equal(proof.geometryAndUvPreservedDuringMaterialRepair,true);
+   assert.equal(proof.materialChanges.length,name.endsWith('_female')?3:4);
+   for(const m of proof.materialChanges){
+    assert.ok(m.colors>256 && m.meanColorDelta<=2 && m.maxColorDelta<=16);
+    assert.ok(m.roughnessRange>0 && m.metallicPreserved===true && m.resolution===512);
+   }
    assert.equal(proof.attachmentNodesPreserved,true);
    for(const channel of ['pbrColorMap','pbrNormalMap','pbrRoughnessMetallicMap']){
     assert.ok(proof[channel].length>0);
