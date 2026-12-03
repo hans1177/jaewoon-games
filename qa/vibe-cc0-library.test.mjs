@@ -127,9 +127,15 @@ test('마레 명시 수요의 공식 Kenney 무료 팩만 연결하고 기존 �
   const options={registry,repoRoot:repo,libDir:lib,design,wanted};
   const p=plan(options).picks[0];
   assert.equal(p.method,'zip');assert.equal(p.src.downloadSha256,sha);assert.equal(p.src.mareSharedArchive.path,path.resolve(repo,archive));
+  const selected=plan({...options,sourceId:'kenney-fantasy'});
+  assert.equal(selected.picks.length,1);assert.deepEqual(selected.picks[0],p);
+  assert.equal(plan({...options,sourceId:'kenney-fantasy',wanted:{...wanted,wanted:[{...wanted.wanted[0],status:'registered-models-runtime-qa-pending'}]}}).picks.length,0);
+  assert.throws(()=>plan({...options,sourceId:'kenney-fantasy',wanted:null}),/DESIGN_DEMAND_UNVERIFIED/);
   assert.equal(plan({...options,wanted:{...wanted,game:'other'}}).picks.length,0);
   const bad={...request,officialZip:'https://evil.example/kenney_fantasy.zip'};
   assert.equal(plan({...options,design:[{...design[0],localAcquisition:[bad]}]}).picks.length,0);
+  const blocked=plan({...options,sourceId:'kenney-fantasy',design:[{...design[0],localAcquisition:[bad]}]});
+  assert.equal(blocked.picks.length,0);assert.equal(blocked.demand[0].state,'OFFICIAL_PACK_POLICY_REJECTED');
   assert.equal(plan({...options,design:[{...design[0],localAcquisition:[{...request,sharedArchive:'../bad.zip'}]}]}).picks.length,0);
 });
 

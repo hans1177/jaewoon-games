@@ -189,14 +189,18 @@ export function plan({registry,repoRoot,libDir,family=null,sourceId=null,max=2,d
   const counts=countByFamily(registry,repoRoot,libDir);
   const short=shortages(counts,minPerFamily).filter(s=>!family||s.family===family.toUpperCase());
   const picks=[];
+  // 명시 재시도도 기존 게임 부족 지시서의 검증 주소와 보관 증빙을 우선 사용한다.
+  const selectedDemand=sourceId&&Array.isArray(design)&&design.some(row=>(row.localAcquisition||[]).some(req=>req.sourceId===sourceId));
   if(sourceId){
     const selected=(registry.externalSources||[]).find(x=>x.id===sourceId);
     if(!selected)throw new Error('SOURCE_NOT_REGISTERED:'+sourceId);
     if(family&&String(selected.category).toUpperCase()!==family.toUpperCase())throw new Error('SOURCE_FAMILY_MISMATCH');
     if(!have.has(sourceId)&&!candidateSources(registry,String(selected.category),have).some(x=>x.id===sourceId))throw new Error('SOURCE_POLICY_REJECTED:'+sourceId);
-    if(!have.has(sourceId))picks.push({family:selected.category,missing:null,src:selected,method:methodFor(selected,{allowLocal})});
-    // 명시 출처 실행은 해당 원본만 판정한다. 다른 분야 부족량은 자동 전체 계획의 책임이다.
-    return {counts,short:[],picks};
+    if(!selectedDemand){
+      if(!have.has(sourceId))picks.push({family:selected.category,missing:null,src:selected,method:methodFor(selected,{allowLocal})});
+      // 지시서와 무관한 기존 명시 출처는 등록 원장 기준을 보존한다.
+      return {counts,short:[],picks};
+    }
   }
   // 자동 실행: 실제 지시서의 명시 출처와 최신 부족 장부가 일치할 때만 확보한다.
   if(design!==null||wanted!==null){
@@ -206,6 +210,7 @@ export function plan({registry,repoRoot,libDir,family=null,sourceId=null,max=2,d
       const live=wanted.wanted.find(x=>x.id===row.id&&x.kind===row.kind);
       if(!live||/portrait|card.?art|illustration|artwork/i.test(String(row.kind)+' '+String(row.id)))continue;
       for(const req of row.localAcquisition||[]){
+        if(sourceId&&req.sourceId!==sourceId)continue;
         const animal=typeof req.animal==='string'?req.animal:null;
         const unresolved=animal?(wanted.animalSourcePractice?.candidates||[]).some(x=>x.name===animal&&x.registrationApproved===false&&(x.sourcePreview?.failureReason||x.geometryQualityState==='SOURCE_GEOMETRY_REPAIR_REQUIRED'||x.state==='HELD_GLB_GEOMETRY_OUTSIDE_MOBILE_BUDGET'))&&!((wanted.animalSourcePractice?.candidates||[]).some(x=>x.name===animal&&x.registrationApproved===true)) : ['missing','using-stand-ins','missing-models-auto-practice'].includes(live.status);
         if(!unresolved||seen.has(req.sourceId)||have.has(req.sourceId))continue;
