@@ -677,6 +677,7 @@ def simulate(mode):
     if mode=="noqa":files=files[:1]
     if mode=="unrelated":files+=["roblox-games/mare-essentia/src/ServerScriptService/Combat.server.luau"]
     pr={"state":"open","draft":False,"mergeable_state":"clean","user":{"login":"hans1177"},"head":{"sha":sha,"repo":{"full_name":repo}},"base":{"sha":base,"ref":"main","repo":{"full_name":repo}},"changed_files":len(files)}
+    if mode in ("unstable","unstable_pending"):pr["mergeable_state"]="unstable"
     def gh(path,method="GET",fields=None):
         if path.startswith("search/issues?"):return 0,{"items":[{"number":1}]}
         if path.endswith("/files?per_page=100"):return 0,[{"filename":p,"status":"modified"} for p in files]
@@ -687,17 +688,23 @@ def simulate(mode):
                     rows.append(dict(rows[0],id=len(rows)+1,path=".github/workflows/"+path))
             if mode=="missing":rows=rows[:-1]
             if mode=="failure":rows[1]["conclusion"]="failure"
-            if mode=="pending":rows[2]["status"]="in_progress"
+            if mode in ("pending","unstable_pending","stale_pending"):rows[2]["status"]="in_progress"
             return 0,{"workflow_runs":rows}
-        if path.endswith("/git/ref/heads/main"):return 0,{"object":{"sha":base}}
+        if path.endswith("/git/ref/heads/main"):return 0,{"object":{"sha":"c"*40 if mode in ("stale","stale_pending") else base}}
+        if "/compare/" in path:
+            assert path.endswith("c"*40+"..."+sha)
+            return 0,{"behind_by":1}
+        if path.endswith("/update-branch"):
+            assert method=="PUT" and fields=={"expected_head_sha":sha}
+            calls.append("refresh");return 0,{}
         if path.endswith("/pulls/1"):return 0,pr
         if path.endswith("/merge"):calls.append("merge");return 0,{"merged":True,"sha":"c"*40}
         if path.endswith("/dispatches"):assert "owner-mare-essentia-assets.yml" in path;calls.append("dispatch");return 0,{}
         raise AssertionError(path)
     m.gh=gh
     assert m.maintenance_ready(repo)==0
-    assert calls==(["merge","dispatch"] if mode in ("ok","visual") else []),(mode,calls)
-for mode in ("ok","noqa","unrelated","missing","failure","pending","visual","visual_missing","visual_noqa"):simulate(mode)
+    assert calls==(["merge","dispatch"] if mode in ("ok","visual") else ["refresh"] if mode=="stale" else []),(mode,calls)
+for mode in ("ok","noqa","unrelated","missing","failure","pending","visual","visual_missing","visual_noqa","unstable","unstable_pending","stale","stale_pending"):simulate(mode)
 `;
   execFileSync('python3',['-c',code],{stdio:'pipe'});
 });
