@@ -372,11 +372,44 @@ function C.ships(limit: number?)
 end
 
 -- 촬영 무대: 배 하나를 하늘 위 빈 곳에 세 방향(앞·옆·뒤)으로 세우고 카메라를 맞춘다
-function C.stageShip(name: string)
+function C.stageShip(name: string, groupName: string?, view: string?)
 	local assets = game:GetService("ReplicatedStorage"):FindFirstChild("MareAssets")
-	local g = assets and assets:FindFirstChild("Naval")
+	local g = assets and assets:FindFirstChild(groupName or "Naval")
 	local src = g and g:FindFirstChild(name)
 	local old = workspace:FindFirstChild("MareShipStage")
+	-- 중앙 검수: 기존 선박 무대에서 등록된 실물 하나만 격리한다. 기존 3면 선박 촬영 호출은 그대로 유지.
+	if groupName then
+		assert(game:GetService("RunService"):IsStudio(), "REVIEW_STUDIO_ONLY")
+		assert(src and src:IsA("Model"), "REVIEW_REGISTERED_MODEL_MISSING:" .. groupName .. "/" .. name)
+		local key = groupName .. "/" .. name
+		local m = old and old:GetAttribute("ReviewKey") == key and old:FindFirstChild("ReviewModel")
+		if not m then
+			if old then old:Destroy() end
+			old = Instance.new("Folder")
+			old.Name = "MareShipStage"
+			old:SetAttribute("ReviewKey", key)
+			old.Parent = workspace
+			m = src:Clone()
+			m.Name = "ReviewModel"
+			for _, d in m:GetDescendants() do
+				if d:IsA("BasePart") then d.Anchored = true; d.CanCollide = false; d.CanTouch = false end
+			end
+			m:PivotTo(CFrame.new(0, 600, 4000))
+			m.Parent = old
+		end
+		local cf, size = m:GetBoundingBox()
+		assert(size.Magnitude > 0.01, "REVIEW_EMPTY_MODEL:" .. key)
+		local camera = assert(workspace.CurrentCamera, "REVIEW_CAMERA_MISSING")
+		local pivot = m:GetPivot()
+		local directions = {front = pivot.LookVector, side = pivot.RightVector, back = -pivot.LookVector, top = Vector3.new(0.15, 1, 0.15)}
+		local direction = assert(directions[view or "front"], "REVIEW_VIEW_INVALID").Unit
+		local aspect = camera.ViewportSize.X / math.max(1, camera.ViewportSize.Y)
+		local half = math.atan(math.tan(math.rad(25)) * math.min(1, aspect))
+		local distance = size.Magnitude * 0.6 / math.max(0.05, math.sin(half))
+		workspace:SetAttribute("ShotFov", 50)
+		workspace:SetAttribute("ShotCF", CFrame.lookAt(cf.Position + direction * distance, cf.Position))
+		return "REVIEW_REGISTERED_ONLY " .. key .. " " .. tostring(view) .. " size=" .. tostring(size)
+	end
 	if old then old:Destroy() end
 	if not (src and src:IsA("Model")) then return "STAGE missing " .. name end
 	local stage = Instance.new("Folder")
