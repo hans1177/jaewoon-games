@@ -1611,10 +1611,45 @@ def refine_resident_trim(src, out, game, geometry=False):
             cols = list(range(w)) if tube else sorted(set(range(0,w,2))|{w-1})
             rows = sorted(set(range(0,h,2))|{h-1})
             selected = np.array([y*w+x for y in rows for x in cols])
-            new_pos,new_uv = pos[selected],uv[selected]
             new_faces = grid_faces(len(cols),len(rows))
             if reverse:
                 new_faces = new_faces[:,::-1]
+            # [의상 윤곽] 열린 천 패널의 기존 경계 정점을 모두 보존한다.
+            # 각 경계 삼각면만 원본 중간 정점으로 분할해 내부 경량화와 면 방향은 유지한다.
+            boundary_extra = 0
+            if not tube:
+                source_faces = [tuple(map(int, selected[f])) for f in new_faces]
+                refined_faces = []
+                for tri in source_faces:
+                    pieces = [tri]
+                    for a,b in zip(tri,tri[1:]+tri[:1]):
+                        ay,ax=divmod(a,w)
+                        by,bx=divmod(b,w)
+                        on_boundary = ((ay==by and ay in (0,h-1) and abs(ax-bx)==2)
+                                       or (ax==bx and ax in (0,w-1) and abs(ay-by)==2))
+                        if not on_boundary:
+                            continue
+                        mid=(a+b)//2
+                        for k,face in enumerate(pieces):
+                            for i in range(3):
+                                if face[i]==a and face[(i+1)%3]==b:
+                                    c=face[(i+2)%3]
+                                    pieces[k:k+1]=[(a,mid,c),(mid,b,c)]
+                                    boundary_extra+=1
+                                    break
+                            else:
+                                continue
+                            break
+                        else:
+                            raise ValueError("의상 원본 경계 분할 실패: "+name)
+                    refined_faces.extend(pieces)
+                selected=np.array(sorted({v for f in refined_faces for v in f}),dtype=np.int64)
+                index={v:i for i,v in enumerate(selected)}
+                new_faces=np.asarray([[index[v] for v in f] for f in refined_faces],dtype=np.int64)
+                boundary={y*w+x for y in range(h) for x in range(w) if y in (0,h-1) or x in (0,w-1)}
+                if not boundary.issubset(index) or boundary_extra!=w+h-2:
+                    raise ValueError("의상 원본 경계 누락: "+name)
+            new_pos,new_uv = pos[selected],uv[selected]
             max_error=0.
             # 기존 모든 정점에서 새 삼각면의 같은 UV 좌표를 보간해 형상 오차를 직접 측정.
             for yi in range(len(rows)-1):
@@ -1628,6 +1663,27 @@ def refine_resident_trim(src, out, game, geometry=False):
                             u=(x-x0)/(x1-x0)
                             q=(1-u)*a+(u-v)*b+v*c if u>=v else (1-v)*a+u*c+(v-u)*d
                             max_error=max(max_error,float(np.linalg.norm(q-pos[y*w+x])))
+            # 경계 분할 이후 실제 UV 삼각면에서 원본 정점 위치 오차도 다시 측정한다.
+            if not tube:
+                covered=set()
+                for face in selected[new_faces]:
+                    a,b,c=map(int,face)
+                    ay,ax=divmod(a,w); by,bx=divmod(b,w); cy,cx=divmod(c,w)
+                    den=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax)
+                    if not den:
+                        raise ValueError("의상 UV 퇴화면: "+name)
+                    for y in range(min(ay,by,cy),max(ay,by,cy)+1):
+                        for x in range(min(ax,bx,cx),max(ax,bx,cx)+1):
+                            u=((x-ax)*(cy-ay)-(y-ay)*(cx-ax))/den
+                            v=((bx-ax)*(y-ay)-(by-ay)*(x-ax))/den
+                            if min(u,v,1-u-v)<-1e-8:
+                                continue
+                            idx=y*w+x
+                            covered.add(idx)
+                            q=(1-u-v)*pos[a]+u*pos[b]+v*pos[c]
+                            max_error=max(max_error,float(np.linalg.norm(q-pos[idx])))
+                if len(covered)!=w*h:
+                    raise ValueError("의상 UV 영역 누락: "+name)
             # 튜브 둘레는 모든 정점을 유지하므로 이음새도 동일한 열을 사용한다.
             old_faults,new_faults=mesh_faults(pos,faces),mesh_faults(new_pos,new_faces)
             if (max_error>0.025 or new_faults["pieces"]!=old_faults["pieces"]
@@ -1636,7 +1692,7 @@ def refine_resident_trim(src, out, game, geometry=False):
                 raise ValueError("의상 격자 형상 보존 실패: "+name)
             p["attributes"]={"POSITION":g.add_accessor(new_pos,5126,"VEC3",34962,minmax=True),"TEXCOORD_0":g.add_accessor(new_uv,5126,"VEC2",34962)}
             p["indices"]=g.add_accessor(new_faces.reshape(-1),5123,"SCALAR",34963)
-            changes.append({"mesh":name,"before":len(faces),"after":len(new_faces),"maxSourceUnitDeviation":max_error})
+            changes.append({"mesh":name,"before":len(faces),"after":len(new_faces),"maxSourceUnitDeviation":max_error,"preservedBoundaryTriangles":boundary_extra})
         if {x["mesh"] for x in changes}!=targets_grid or len(changes)!=len(targets_grid):
             raise ValueError("지정된 의상 원본 부품 누락")
         if not g.compact():

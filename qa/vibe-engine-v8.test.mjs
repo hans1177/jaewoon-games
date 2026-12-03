@@ -457,7 +457,7 @@ test('이탈리아 주민 의상은 경량화와 원색 보존 풀컬러 재질 
  const parent=game+'/assets/inbox-hold/People'; fs.mkdirSync(parent,{recursive:true});
  const dir=fs.mkdtempSync(parent+'/budget-test-');
  try {
-  for(const [name,before,after] of [['outfit_italy_vest_female',14640,8288],['outfit_italy_vest_male',16020,9668]]) {
+  for(const [name,before,after] of [['outfit_italy_vest_female',14640,8564],['outfit_italy_vest_male',16020,9944]]) {
    const src=game+'/assets/people/'+name+'.glb',out=dir+'/'+name+'.glb',original=fs.readFileSync(src);
    const args=['tools/devloop/glb_tool.py','refine',src,'-o',out,'--game',game,'--resident-budget'];
    const r=spawnSync('python3',args,{encoding:'utf8',timeout:60000});
@@ -467,6 +467,8 @@ test('이탈리아 주민 의상은 경량화와 원색 보존 풀컬러 재질 
    assert.equal(proof.triangles,after);
    assert.equal(proof.geometryChanges.length,8);
    assert.ok(proof.geometryChanges.every(x=>x.after<x.before && x.maxSourceUnitDeviation<=0.025));
+   assert.equal(proof.geometryChanges.reduce((sum,x)=>sum+x.preservedBoundaryTriangles,0),276);
+   assert.ok(proof.geometryChanges.every(x=>x.preservedBoundaryTriangles===(x.mesh.startsWith('embroidered_edge')?0:46)));
    assert.equal(proof.originalTextureBytesPreserved,false);
    assert.equal(proof.originalSourcePreserved,true);
    assert.equal(proof.geometryAndUvPreservedDuringMaterialRepair,true);
@@ -488,6 +490,15 @@ test('이탈리아 주민 의상은 경량화와 원색 보존 풀컬러 재질 
    assert.equal(JSON.parse(check.stdout).tris,after);
    assert.deepEqual(fs.readFileSync(src),original);
    assert.ok(fs.existsSync(out+'.license.json'));
+   // 미검수 후보는 기존 사전검사에서 차단된다. 중앙정책 또는 사진 승인을 위조하지 않는다.
+   fs.writeFileSync(out+'.quality.json',JSON.stringify({selected:proof.sourceSha256}));
+   fs.writeFileSync(out+'.license.json',JSON.stringify({...proof,originalFiles:[{assetKey:'People/'+name,repositoryPath:src,license:proof.license,sha256:proof.parentSourceSha256,gitBlobSha1:proof.parentSourceGitBlobSha1}]}));
+   const privateCheck=spawnSync('python3',['tools/devloop/register_asset.py',game,'--refined-private-check',out],{encoding:'utf8',timeout:60000});
+   assert.notEqual(privateCheck.status,0,privateCheck.stdout+privateCheck.stderr);
+   const policy=JSON.parse(fs.readFileSync('company-learning/platform-release-roadmap.json','utf8'));
+   const rule=policy.assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration.residentOriginalTrial;
+   if(rule?.authorized!==true) assert.match(privateCheck.stderr,/RESIDENT_PRIVATE_POLICY_NOT_AUTHORIZED/);
+   assert.deepEqual(fs.readFileSync(src),original);
    assert.notEqual(spawnSync('python3',args,{encoding:'utf8'}).status,0);
   }
  } finally {fs.rmSync(dir,{recursive:true,force:true});}
