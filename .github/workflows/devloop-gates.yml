@@ -324,7 +324,7 @@ jobs:
           path: ${{ runner.temp }}/mare-v5-refit/s*/models*/*-refit-*.glb*
           if-no-files-found: error
           retention-days: 7
-      # 기존 제작기로 재생성한 주민 헤어의 검수 후보만 보관한다. 등록/승인 아님.
+      # 기존 제작기로 재생성한 주민 헤어·의상 검수 후보만 보관한다. 등록/승인 아님.
       - name: Build resident material repair candidates
         id: resident_material
         if: github.event_name == 'pull_request'
@@ -340,6 +340,14 @@ jobs:
           status=0
           for name in hair_china_female hair_china_male hair_korea_female hair_colonial_female hair_nordic_female hair_nordic_male; do
             if python3 tools/devloop/glb_tool.py refine "$game/assets/people/$name.glb" -o "$hold/$name.glb" --game "$game" --resident-trim; then
+              echo "MARE_RESIDENT_CANDIDATE_CREATED $name"
+            else
+              echo "::error::MARE_RESIDENT_CANDIDATE_FAILED:$name"
+              status=1
+            fi
+          done
+          for name in outfit_italy_vest_female outfit_italy_vest_male; do
+            if python3 tools/devloop/glb_tool.py refine "$game/assets/people/$name.glb" -o "$hold/$name.glb" --game "$game" --resident-budget; then
               echo "MARE_RESIDENT_CANDIDATE_CREATED $name"
             else
               echo "::error::MARE_RESIDENT_CANDIDATE_FAILED:$name"
