@@ -1194,10 +1194,13 @@ test('fantasy meadow forest edges reuse verified trees and wildlife with quiet d
     assert.match(visual,new RegExp('\\b'+species+'\\s*=\\s*'+registry.models[species].assetId+'\\b'));
   }
   assert.match(server,/task.defer\(function\(\)/);
-  assert.match(server,/tree=worldAsset\("tree",Vector3.new\(spec\[1\],3,spec\[2\]\),spec\[3\]\)/);
+  assert.match(server,/local position=Vector3.new\(spec\[1\],3,spec\[2\]\)/);
+  assert.match(server,/if meadowVillageContains\(position\) then continue end/);
+  assert.match(server,/local height=index%11==0 and 44 or spec\[3\]/);
+  assert.match(server,/tree=worldAsset\("tree",position,height\)/);
   assert.match(server,/tree:SetAttribute\("MeadowScenery",true\)/);
   assert.match(server,/gameWorld:SetAttribute\("MeadowWoodlandSceneryCount",sceneryCount\)/);
-  assert.match(server,/local animal=worldAsset\(spec\[1\],Vector3.new\(spec\[2\],3,spec\[3\]\),spec\[4\]\)/);
+  assert.match(server,/local position=Vector3\.new\(spec\[2\],3,spec\[3\]\)\s+if meadowVillageContains\(position\) then continue end\s+local animal=worldAsset\(spec\[1\],position,spec\[4\]\)/);
   assert.match(server,/table.insert\(meadowWildlife,\{/);
   assert.match(server,/meadowTerrain:FillBall\(Vector3.new\(patch\[1\],-2,patch\[2\]\),patch\[3\],patch\[4\]\)/);
   assert.doesNotMatch(server,/Instance.new\("Part"\)/);
@@ -1259,9 +1262,12 @@ test('fantasy grove composition reuses licensed meshes and terrain without intro
   assert.match(server,/meadowColorGrade\.Saturation=\.025/);
   assert.match(server,/local cover=weather=="STORM" and \.96/);
   assert.match(server,/DARK_MEDIEVAL_FOREST_CC0_NATIVE_V6/);
-  assert.match(server,/glow\.Parent=lanternMesh/);
+  assert.match(server,/local lightHost=well:FindFirstChildWhichIsA\("MeshPart",true\)/);
+  assert.match(server,/glow\.Parent=lightHost/);
   assert.match(server,/glow\.Name="MeadowWellAzureGlow"/);
-  assert.match(server,/\{-119,-340\},\{-101,-344\}/);
+  assert.match(server,/if meadowVillageContains\(position\) then continue end/);
+  assert.match(server,/if index%6==0 and \(NativeCreatureAssets\.forestSceneryMushroom or 0\)>0 then/);
+  assert.match(server,/worldAsset\("forestSceneryMushroom",position\+Vector3\.new\(4,0,2\),2\+index%3\)/);
   assert.match(server,/meadowAtmosphere.Density\+=\(forestAirDensity-meadowAtmosphere.Density\)\*\.12/);
   assert.match(server,/meadowAtmosphere.Color=meadowAtmosphere.Color:Lerp\(/);
   assert.match(server,/surface.Color=surface.Color:Lerp\(leafTone,\.33\)/);
@@ -1348,101 +1354,54 @@ test('fantasy meadow village uses licensed native ruins and server-validated thr
     }
   }
   assert.equal(Object.keys(assets.villagePrefabs.models).length,24,'houses and props must be source verified');
-  assert.match(server,/local villageWholeHouseReady=nativeVillageReady/);
-  assert.match(server,/if house.prefab and villageWholeHouseReady then/);
-  assert.match(server,/houseModel.Name=house.name/);
-  for(const role of ['villageHouseA','villageHouseB','villageHouseC','villageHouseD'])
-    assert.ok(server.includes('prefab="'+role+'"'),'real complete CC0 house required: '+role);
-  assert.match(server,/if villageDetailReady then/);
-  assert.match(server,/villageStoneWall/);
-  assert.match(server,/villageFlatRoof/);
-  assert.match(server,/villageChimney/);
-  assert.match(server,/villageRuinWall/);
-  assert.match(server,/villageCrookedTree/);
+  // 버섯 숲은 네 마을, 승인된 완성형 집 20동 및 마을별 우물·대장간·시장이다.
+  const sites=server.slice(server.indexOf('local mushroomVillages={'),server.indexOf('local function meadowVillageContains'));
+  const villages=[...sites.matchAll(/\{name="([^"]+)",center=Vector3\.new\((-?\d+),3,(-?\d+)\),houses=(\d+)\}/g)];
+  assert.equal(villages.length,4);
+  assert.equal(new Set(villages.map(row=>row[1])).size,4);
+  assert.deepEqual(villages.map(row=>Number(row[4])),[4,5,6,5]);
+  assert.equal(villages.reduce((sum,row)=>sum+Number(row[4]),0),20);
+  for(let i=0;i<villages.length;i++){
+    const x=Number(villages[i][2]),z=Number(villages[i][3]);
+    assert.ok(Math.abs(x)+66<=348&&Math.abs(z)+66<=348,'village safety boundary stays within forest');
+    for(let j=0;j<i;j++)assert.ok(Math.hypot(x-Number(villages[j][2]),z-Number(villages[j][3]))>132,'villages cannot overlap');
+  }
+  assert.match(server,/local function meadowVillageContains\(position\)/);
+  assert.match(server,/dx\*dx\+dz\*dz<=66\*66/);
+  assert.match(server,/local houseKeys=\{"villageHouseA","villageHouseB","villageHouseC","villageHouseD"\}/);
+  for(const role of ['villageHouseA','villageHouseB','villageHouseC','villageHouseD']){
+    assert.equal(assets.villagePrefabs.models[role].license,'CC0-1.0');
+    assert.equal(assets.villagePrefabs.models[role].source,'VERIFIED_CC0_ORIGINAL');
+  }
   assert.ok([true,false].includes(assets.villagePrefabs.registrationVerified));
   assert.match(server,/local function worldAsset\(id, location, targetHeight, heightAboveGround\)/);
-  // [마력숲 대형 중세 건축] 2배 이상 배율을 유지하고 오리지널 6동을 포함한 16동의 실루엣을 검증한다.
-  const villageScale=Number(server.match(/local villageArchitectureScale=([\d.]+)/)?.[1]);
-  assert.ok(villageScale>=2,'building height and footprint must be at least twice the original');
-  assert.match(server,/local houseScale=villageArchitectureScale\*house.scale/);
-  assert.match(server,/local x=house.x\+piece.x\*houseScale\*math.cos\(rot\)-piece.z\*houseScale\*math.sin\(rot\)/);
-  assert.match(server,/piece.height\*houseScale\*roofPitch,piece.lift\*houseScale/);
-  assert.match(server,/local roofRows=rowCount==3 and \{-5\.4,0,5\.4\} or \{-2\.7,2\.7\}/);
-  assert.match(server,/local endZ=rowCount\*2\.7/);
-  // [실제 원본 박공] 조립형 집은 지붕 폭 안에 들어오도록 벽 폭을 줄인다.
-  assert.match(server,/local wallHalfWidth=2\.5/);
-  assert.match(server,/x=wallHalfWidth,z=z,height=5,lift=0/);
-  assert.match(server,/x=-wallHalfWidth,z=z,height=5,lift=0/);
-  assert.match(server,/x=roofOffset,z=z,height=gableHeight,lift=roofLift/);
-  assert.match(server,/local wingRoofX=w\*5\.3/);
-  assert.match(server,/local wingWallX=w\*8\.2/);
-  assert.match(server,/model:SetAttribute\("VillageRoofSilhouette",roofSilhouette\)/);
-  assert.match(server,/houseModel:SetAttribute\("VillageRoofSilhouette","COMPLETE_CC0_"\.\.house.prefab\)/);
-  assert.doesNotMatch(server,/x=6,z=z,height=5,lift=0/);
-  assert.doesNotMatch(server,/x=w\*11\.4,z=wingZ\+offset/);
-  assert.doesNotMatch(server,/asset=house\.flatRoof and villageDetailReady and "villageFlatRoof" or "villageRoof"/);
-  assert.match(server,/for porchIndex=1,house.porch do/);
-  const villageHouses=server.slice(server.indexOf('local houses={'),server.indexOf('for houseIndex,house in ipairs(houses)'));
-  const houseSpecs=[...villageHouses.matchAll(/name="Village_([\w]+)"/g)].map(row=>row[1]);
-  assert.equal(houseSpecs.length,16,'expanded village must contain sixteen real CC0 modular buildings');
-  assert.equal(new Set(houseSpecs).size,16,'each house needs a unique scene identity');
-  for(const name of ['HealerHouse','Guesthouse','Workshop','WardenHall','ResidentHouseWest','ResidentHouseEast'])
-    assert.ok(houseSpecs.includes(name),'original village building must remain: '+name);
-  assert.ok((villageHouses.match(/length=3/g)||[]).length>=5,'inns, farms, and workshops use longer footprints');
-  assert.ok((villageHouses.match(/storeys=2/g)||[]).length>=2,'major buildings must have genuine second-story wall layouts');
-  assert.ok((villageHouses.match(/roofPitch=/g)||[]).length===16,'every building needs an authored roof silhouette');
-  // [평지·집 실루엣 회귀] 단순 크기/색 차이가 아닌 ㄱ자 증축·측면 헛간·2층 처마를 실제 CC0 모듈로 구현한다.
-  assert.ok((villageHouses.match(/wing=-1/g)||[]).length>=7,'real side-wing silhouettes required');
-  assert.ok((villageHouses.match(/leanTo=true/g)||[]).length>=4,'distinct lean-to outbuildings required');
-  assert.ok((villageHouses.match(/balcony=true/g)||[]).length>=2,'inn and hall need a second-story canopy');
-  assert.match(server,/if house.wing then/);
-  assert.match(server,/if house.leanTo then/);
-  assert.match(server,/if house.balcony and house.storeys==2 then/);
-  assert.match(server,/MeadowVillageFlatGroundReady",true/);
-  assert.match(server,/meadowTerrain:FillBlock\(CFrame.new\(district\[1\],34,district\[2\]\)/);
-  assert.doesNotMatch(server,/\{x=-115,z=-92,r=41,y=-12\}/);
-  assert.doesNotMatch(server,/\{x=-292,z=-210,r=35,y=-13\}/);
-
-  assert.match(server,/MeadowVillageBuildingCount/);
-  assert.match(server,/MeadowVillagePrefabReady/);
-  // [위쳐풍 마을 배치] 기존 고정 NPC/우물/의뢰 좌표는 유지하고, 좌우 대칭 격자도로만 대체한다.
-  const roadStart=server.indexOf('local villageRoadRoutes={');
-  const roadEnd=server.indexOf('-- [마을 광장 바닥]',roadStart);
-  assert.ok(roadStart>=0&&roadEnd>roadStart,'licensed forest village road source must exist');
-  const roadSource=server.slice(roadStart,roadEnd);
-  assert.equal((roadSource.match(/\{width=[\d.]+,points=/g)||[]).length,19,'19 connected village lanes');
-  assert.match(roadSource,/meadowTerrain:FillBall\(Vector3.new\(x,2\.06-radius\+\.35,z\),radius,Enum\.Material\.Ground\)/);
-  assert.match(roadSource,/local bend=math\.sin\(t\*math\.pi\)/);
-  assert.doesNotMatch(roadSource,/meadowTerrain:FillBlock|Instance\.new\("Part"\)/);
-  assert.match(server,/gameWorld:SetAttribute\("MeadowVillageGroundPatchCount",villageGroundPatches\)/);
-  assert.match(server,/gameWorld:SetAttribute\("MeadowVillageInteriorTreeCount",villageInteriorTrees\)/);
-  assert.match(server,/local treeType=index%3==0 and "villageTallTree" or "villageCrookedTree"/);
-  assert.match(server,/tree:SetAttribute\("VillageTreeSource","REGISTERED_CC0"\)/);
-  assert.match(server,/gameWorld:SetAttribute\("MeadowVillageRoadRoutes",#villageRoadRoutes\)/);
-  assert.match(server,/gameWorld:SetAttribute\("MeadowVillageLayoutStyle","WITCHER_SKYRIM_QUEST_DISTRICTS_V\d*"\)/);
-  assert.match(server,/local villageCenter=Vector3.new\(0,3,-111\)/);
-  for(const location of ['Vector3.new(-7,5,-109)','Vector3.new(-68,5,-122)',
-    'Vector3.new(69,5,-129)','Vector3.new(-2,5,-188)'])
-    assert.ok(server.includes(location),'existing village quest NPC positions unchanged: '+location);
-  const authoredHouses=[...villageHouses.matchAll(/\{x=(-?\d+),z=(-?\d+),angle=([^,]+),name="Village_([^"]+)"/g)];
-  assert.equal(authoredHouses.length,16,'all licensed village houses remain');
-  assert.ok(new Set(authoredHouses.map(row=>Number(row[2]))).size>=14,'cottages must not be in mirrored grid rows');
-  assert.ok(authoredHouses.every(row=>Math.abs(Number(row[1]))<=258
-    &&Number(row[2])>=-340&&Number(row[2])<=-65),'all house centers stay in safe village bounds');
-  // [광장 바닥] 흰색 Cobblestone 덮개를 요구하던 이전 검사 제거. 원래 흙길은 유지한다.
-  assert.doesNotMatch(server,/meadowTerrain:FillBlock\(CFrame.new\(plaza\[1\],1\.55,plaza\[2\]\)/);
-  assert.match(server,/local expectedVillageBuildings=16/);
-  assert.match(server,/villageBuildings==expectedVillageBuildings/);
-  assert.match(server,/Village_ResidentHouseEast/);
-  assert.match(server,/MeadowVillageHouseSign/);
+  const villageStart=server.indexOf('local function createMeadowVillage()');
+  const villageEnd=server.indexOf('task.defer(createMeadowVillage)',villageStart);
+  assert.ok(villageStart>=0&&villageEnd>villageStart);
+  const village=server.slice(villageStart,villageEnd);
+  assert.match(village,/if not nativeVillageReady then[\s\S]*?return\s+end/);
+  assert.match(village,/local expected=village\.houses\+4/);
+  assert.match(village,/local model=worldAsset\(key,center\+offset,height\)/);
+  assert.match(village,/not model:IsA\("Model"\) or not model:FindFirstChildWhichIsA\("MeshPart",true\)/);
+  assert.match(village,/model\.Parent~=gameWorld then model:Destroy\(\);return nil end/);
+  assert.match(village,/model\.Name="MushroomVillage_"\.\.index\.\."_"\.\.label/);
+  assert.match(village,/if piece:IsA\("MeshPart"\) and piece\.Transparency<\.98 then piece\.CanCollide=true end/);
+  assert.match(village,/for house=1,village\.houses do/);
+  assert.match(village,/place\(houseKeys\[\(house-1\)%#houseKeys\+1\],"House"\.\.house,[\s\S]*?Vector3\.new\(math\.cos\(angle\)\*33,0,math\.sin\(angle\)\*33\),11,true\)/);
+  assert.match(village,/place\("villageHouseB","Smithy",Vector3\.new\(-12,0,-13\),11,true\)/);
+  assert.match(village,/local forge=place\("vxWorkbenchAnvil","Anvil",Vector3\.new\(-11,0,-5\),3,true\)/);
+  assert.match(village,/local stall=place\("vxStall","Market",Vector3\.new\(14,0,11\),5,true\)/);
+  assert.match(village,/local forgeReady=villagePrompt\(forge,[\s\S]*?meadowOpenGearShop\(player,"village",position\)/);
+  assert.match(village,/local marketReady=villagePrompt\(stall,[\s\S]*?villageDialogue\(player,title,/);
+  assert.match(village,/buildingsReady\+=placed/);
+  assert.match(village,/if placed==expected and forgeReady and marketReady then townsReady\+=1 end/);
+  assert.match(village,/gameWorld:SetAttribute\("MeadowVillageBuildingCount",buildingsReady\)/);
+  assert.match(village,/gameWorld:SetAttribute\("MeadowVillagePrefabReady",townsReady==#mushroomVillages\)/);
+  assert.match(village,/gameWorld:SetAttribute\("MeadowVillageReady",townsReady==#mushroomVillages and readyCount>=4 and boardReady and evidenceCount==3\)/);
+  assert.match(village,/gameWorld:SetAttribute\("MushroomVillagesReady",townsReady\)/);
   assert.match(server,/MeadowVillageBoardSign/);
-  assert.doesNotMatch(server,/Meadow_Village_StoneWall_/);
-  assert.match(server,/mesh\.Color=house\.roof/);
-  assert.match(server,/mesh\.Color=house\.timber/);
   assert.match(server,/mesh\.Material=Enum\.Material\.Slate/);
   assert.match(server,/mesh\.Material=Enum\.Material\.Wood/);
-  assert.match(server,/MeadowVillageLanternGlow/);
-  assert.match(server,/glow\.Parent=mesh/);
   assert.doesNotMatch(server,/Instance\.new\("Part"\)|Instance\.new\("Ball"\)|Instance\.new\("Cylinder"\)/);
   const nativeAuthor=fs.readFileSync('tools/baeksu-war-author-meshes.py','utf8');
   const nativeUpload=fs.readFileSync('tools/baeksu-war-upload-meshes.mjs','utf8');
@@ -1461,34 +1420,24 @@ test('fantasy meadow village uses licensed native ruins and server-validated thr
   assert.match(server,/local function villageNativeNpc\(spec\)/);
   assert.match(server,/Players:CreateHumanoidModelFromDescriptionAsync\(desc,Enum.HumanoidRigType.R15\)/);
   // [마력숲 실물 우물] 기존 분수를 제거하고 원본 Innerscene CC0 Well을 성인 R15 비율로 독립 배치한다.
-  assert.match(server,/scenery\.Name=="Meadow_Village_Well"/);
   assert.match(server,/local wellHeightStuds=12\.2/);
-  assert.match(server,/local well=worldAsset\("villageWell",Vector3\.new\(0,3,-146\),wellHeightStuds\)/);
+  assert.match(server,/local well=place\("villageWell","Well",Vector3\.zero,wellHeightStuds,false\)/);
+  assert.match(server,/if well then\s+wellsReady\+=1/);
   assert.match(server,/well:SetAttribute\("MeadowVillageWellHeightStuds",wellHeightStuds\)/);
-  assert.match(server,/local propHeight=row\[4\]\*1\.3/);
-  assert.doesNotMatch(server,/table\.insert\(furnishings,\{"villageWell"/);
-  assert.match(server,/\{"villageRoad",[^}]+\}/);
-  assert.match(server,/scenery\.Name:match\("\^Meadow_Village_villageRoad_%d\+\$"\)/);
-  assert.match(server,/gameWorld:SetAttribute\("MeadowVillageWellReady",villageWellReady\)/);
+  assert.match(server,/gameWorld:SetAttribute\("MeadowVillageWellReady",wellsReady==#mushroomVillages\)/);
   assert.match(server,/sign\.Name="MeadowVillageWellSign"/);
   assert.match(server,/well:SetAttribute\("MeadowVillageWellOriginal",true\)/);
   assert.match(server,/local ring=name:find\("stone ring",1,true\)~=nil/);
   assert.match(server,/local post=name:find\("roof post",1,true\)~=nil/);
   assert.match(server,/mesh.CanCollide=ring or post/);
-  assert.doesNotMatch(server,/\{"villageFountain",0,-146/);
-  assert.match(server,/warn\("마력숲 원본 돌우물 등록 대기/);
-  assert.doesNotMatch(server,/meadowTerrain:FillBlock\(CFrame\.new\(plaza\[1\],1\.55,plaza\[2\]\)/);
-  assert.doesNotMatch(server,/mesh\.Color=Color3\.fromRGB\(105,111,108\)/);
-  assert.match(server,/local board=worldAsset\("villageWall",Vector3.new\(0,3,-101\),5\.2\)/);
-  assert.match(server,/local canopy=worldAsset\("villageRoofEnd",Vector3.new\(0,3,-101\),2\.6,4\.35\)/);
+  assert.match(server,/local board=worldAsset\("villageWall",Vector3.new\(-182,3,-162\),5\.2\)/);
+  assert.match(server,/local canopy=worldAsset\("villageRoofEnd",Vector3.new\(-182,3,-162\),2\.6,4\.35\)/);
   assert.match(server,/notices.Name="MeadowVillageNoticePapers"/);
   assert.match(server,/paper.Name="ContractNotice_"\.\.index/);
   assert.match(server,/villagePrompt\(board,"초원 마을 의뢰 접수소","의뢰 살펴보기",villageBoardDialogue\)/);
   assert.doesNotMatch(server,/local board=worldAsset\("villageStall"/);
-  // [시장 축소] 대형 식탁 6개로 되돌리지 않고 2개의 소형 승인 가판대만 남긴다.
-  const stalls=[...server.matchAll(/\{"villageStall",[^}]+\}/g)].map(item=>item[0]);
-  assert.equal(stalls.length,3);
-  assert.ok(stalls.every(row=>Number(row.split(',')[3])<=5.5),'market stall height must stay human-scaled');
+  // 네 마을마다 사람 크기의 승인된 가판대 한 곳.
+  assert.match(server,/local stall=place\("vxStall","Market",Vector3\.new\(14,0,11\),5,true\)/);
   // [모바일 게시판] 근접 입력/기존 서버 의뢰 대화/화면 탭을 모두 연결한다.
   assert.match(server,/mesh.CanQuery=true/);
   assert.match(server,/prompt.HoldDuration=0/);
@@ -1682,7 +1631,8 @@ test('fantasy monster shared actions have restrained impacts stable targets and 
   assert.match(server,/focusUserId=nil/);
   assert.match(server,/if focusPlayer and focusDistance<=range\+3 then/);
   assert.match(server,/enemy\.focusUserId=targetPlayer and targetPlayer\.UserId or nil/);
-  assert.match(server,/local range=enemy\.questIndex and 38 or 140/);
+  assert.match(server,/local detectionRange=enemy\.mushroomForest and 40 or enemy\.questIndex and 38 or 140/);
+  assert.match(server,/local range=detectionRange/);
   assert.match(server,/local leashDistance=\(enemy\.position-enemy\.spawnPosition\)\.Magnitude/);
   assert.match(server,/radius=enemy\.kind=="wolf" and 5 or 3\.5/);
   assert.match(server,/local weight=enemy\.kind=="wolf" and \.55 or \.32/);
@@ -1757,7 +1707,9 @@ test('fantasy meadow hides only the default mobile JumpButton including respawn'
   assert.match(client,/radarTitle.Text=areaName/);
   for(const region of ['초원지역','오래된 유적','숲 가장자리','북서 숲 외곽','남동 깊은 숲'])
     assert.ok(client.includes('areaName="'+region+'"'),'missing region: '+region);
-  assert.match(client,/areaName=z<-250 and "초원 마을 · 농경지"/);
+  assert.match(client,/areaName=villageName/);
+  assert.match(client,/\(x-town\[1\]\)\^2\+\(z-town\[2\]\)\^2<=66\^2/);
+  for(const name of ["이끼 마을","새벽 마을","나무그늘 마을","솔잎 마을"]) assert.ok(client.includes(name));
   assert.match(client,/world:FindFirstChild\("Meadow_Ruin_"\.\.index\)/);
   assert.match(client,/world:GetAttribute\("MeadowVillageNPCCount"\) or 0/);
 });
@@ -1975,7 +1927,7 @@ test('마력숲 버섯 몬스터는 출현하지 않고 실제 박쥐 원본 뼈
   assert.doesNotMatch(server,/skeleton="초원 해골"|SKELETON_CLEAVE|SKELETON_THRUST/);
   assert.doesNotMatch(client,/species~="skeleton"|SKELETON_CLEAVE|SKELETON_THRUST/);
   assert.equal((sites.match(/id="bat"/g)||[]).length,10,'four corner habitats, original contract bat and four mid-meadow nests');
-  assert.equal((sites.match(/id="wolf"/g)||[]).length,38,'nine original wolves plus 21 mid-meadow pack wolves');
+  assert.equal((sites.match(/id="wolf"/g)||[]).length,40,'existing sites plus two sparse forest wolves');
   assert.match(sites,/id="bat"[^\n]*questIndex=2/,'contract bat must remain outside village');
   assert.match(sites,/id="wolf"[^\n]*questIndex=3/,'contract wolf must remain outside village');
   assert.equal((sites.match(/alpha=true/g)||[]).length,6,'approved alpha wolves; one approved alpha wolf boss');
@@ -2363,30 +2315,34 @@ test('registered Forest buildings consume selected BUILDING atoms and real nativ
     'BUILDING'
   ),false,'building selection cannot be an unbound status flag');
   assert.equal(robloxStudioAssetFamilyBoundInText(
-    source.replace('local model=worldAsset(piece.asset,Vector3.new(','local model=nil -- blocked worldAsset(piece.asset,Vector3.new('),
+    source.replace('local model=worldAsset(key,center+offset,height)','local model=nil'),
     'BUILDING'
   ),false,'an unspawned prefab is not an applied building');
   assert.equal(robloxStudioAssetFamilyBoundInText(
     source.replace('template = AssetService:LoadAssetAsync(modelId)','template = nil'),
     'BUILDING'
   ),false,'a missing original-model load cannot pass building verification');
-  // [실물 3D 마력숲 광장] 기존 승인 Kenney 원본에서만 나무·아치 형태를 가져온다.
+  // 기존 원본 에셋의 라이선스·등록 확인 및 새 완성형 건축 실제 사용.
   const registry=JSON.parse(fs.readFileSync('roblox-games/fantasy-survival/CC0-ASSET-REGISTRY.json','utf8'));
-  for(const role of ['villageCrookedTree','villageArch']){
+  for(const role of ['villageHouseA','villageHouseB','villageHouseC','villageHouseD','villageWell','villageArch']){
     const row=registry.villagePrefabs.models[role];
     assert.equal(row.license,'CC0-1.0');
     assert.equal(row.source,'VERIFIED_CC0_ORIGINAL');
     assert.ok(Number.isSafeInteger(row.assetId)&&row.assetId>0);
   }
-  const scenery=source.slice(source.indexOf('local groveTreeReady=false'),
-    source.indexOf('gameWorld:SetAttribute("MeadowVillageBuildingCount"'));
+  const scenery=source.slice(source.indexOf('local function createMeadowVillage()'),
+    source.indexOf('task.defer(createMeadowVillage)'));
   for(const marker of [
-    'worldAsset("villageCrookedTree",Vector3.new(7,3,-359),75)',
-    'worldAsset("villageArch",Vector3.new(0,3,-185),24)',
-    'MeadowAncientTreeOutline','MeadowTreeFireflies',
-    'MeadowCrystalEdgeRay','MeadowCrystalInnerRay','MeadowCrystalShimmer',
-    'MeadowAzureTreeReady','MeadowCrystalGateReady',
-  ])assert.ok(scenery.includes(marker),'missing real landmark mesh/vfx: '+marker);
+    'local model=worldAsset(key,center+offset,height)',
+    'model:FindFirstChildWhichIsA("MeshPart",true)',
+    'model.Parent~=gameWorld then model:Destroy();return nil end',
+    'local well=place("villageWell","Well",Vector3.zero,wellHeightStuds,false)',
+    'local glow=lightHost:FindFirstChild("MeadowWellAzureGlow")',
+    'gameWorld:SetAttribute("MeadowVillageWellReady",wellsReady==#mushroomVillages)',
+    'gameWorld:SetAttribute("MeadowVillageBoardReady",boardReady)',
+  ])assert.ok(scenery.includes(marker),'missing actual registered village model/interaction: '+marker);
+  assert.equal(robloxStudioAssetFamilyBoundInText(source.replace('model.Parent~=gameWorld then model:Destroy();return nil end','false then return nil end'),'BUILDING'),false);
+  assert.equal(robloxStudioAssetFamilyBoundInText(source.replace('place(houseKeys[(house-1)%#houseKeys+1],"House"..house,','place("villageWell","House"..house,'),'BUILDING'),false);
   assert.doesNotMatch(scenery,/Instance.new\("(?:Part|WedgePart|Ball|Cylinder)"\)/);
 });
 
@@ -2586,4 +2542,22 @@ test('forest native uploader retains verified weapon IDs after creature/village 
   unverifiedShield.villageExtraV2.models.vxShieldA.importedSourceHash='0'.repeat(64);
   assert.throws(()=>evaluate(unverifiedShield),/FOREST_APPROVED_VILLAGE_GEAR_INVALID:vxShieldA/);
   assert.throws(()=>evaluate(registry,'999999'),/FOREST_GEAR_APPROVED_GROUP_INVALID/);
+});
+
+// 버섯 숲 안전구역: 기존 폐광 의뢰를 막지 않고 봉인 수호자의 스폰을 보존한다.
+test('fantasy mushroom villages preserve safe zones and reachable legacy bosses',()=>{
+  const server=fs.readFileSync('roblox-games/fantasy-survival/server/Game.server.luau','utf8');
+  const config=fs.readFileSync('roblox-games/fantasy-survival/shared/GameConfig.luau','utf8');
+  const villages=server.slice(server.indexOf('local mushroomVillages={'),server.indexOf('local function meadowVillageContains'));
+  const centers=[...villages.matchAll(/center=Vector3\.new\((-?\d+),3,(-?\d+)\)/g)].map(m=>[+m[1],+m[2]]);
+  assert.equal(centers.length,4);
+  const sites=server.slice(server.indexOf('local meadowEncounterSites = {'),server.indexOf('-- [버섯 숲 마을]'));
+  const bosses=[...sites.matchAll(/questBoss="mine"[^\n]*position=Vector3\.new\((-?\d+),3,(-?\d+)\)/g)];
+  assert.equal(bosses.length,1);
+  const [,x,z]=bosses[0];
+  assert.ok(centers.every(([cx,cz])=>(+x-cx)**2+(+z-cz)**2>66**2));
+  assert.ok(config.includes('Boss="mine", X='+x+', Z='+z));
+  assert.match(server,/if meadowVillageContains\(site.position\) then return false end/);
+  assert.match(server,/site\.named and site\.zoneTag=="meadow"/);
+  assert.match(server,/if root and meadowVillageContains\(root.Position\) then return end/);
 });

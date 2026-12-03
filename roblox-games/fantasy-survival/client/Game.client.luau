@@ -4901,7 +4901,7 @@ do
     for i,button in ipairs(choices)do
       local option=typeof(payload.options)=="table" and payload.options[i] or nil
       local action=(option and option.action) or ""
-      local permitted=(typeof(action)=="string" and (action:match("^village:story:%d$") or action:match("^smith:%a+$") or action:match("^cook:%d$") or action:match("^cookp:%d$") or action:match("^lm:%d+:%d$")) ~= nil) or action=="wp:east" or action=="wp:west" or (action:match("^wp:near:[123]$")~=nil) or (action:match("^estate:%a:%d+$")~=nil) or (action:match("^mount:%a+:%d$")~=nil) or (action:match("^bounty:%a+:%d$")~=nil) or (action:match("^miner:%a+:%d$")~=nil) or (action:match("^estate:%a:%d+:%d+$")~=nil) or action=="co:toggle" or action=="ql:1" or action=="ql:2" or action=="ct:accept" or action=="ct:claim" or action=="village:accept" or action=="village:resolve:1" or action=="village:resolve:2" or action=="camp:upgrade" or action=="camp:rest" or action=="camp:cook" or action=="bounty:accept" or action=="bounty:resolve:1" or action=="bounty:resolve:2"
+      local permitted=(typeof(action)=="string" and (action:match("^village:story:%d$") or action=="village:ruin:yes" or action=="village:ruin:no" or action:match("^shop:buy:[%w_]+$") or action:match("^village:market:%a+:%a+$") or action:match("^smith:%a+$") or action:match("^cook:%d$") or action:match("^cookp:%d$") or action:match("^lm:%d+:%d$")) ~= nil) or action=="wp:east" or action=="wp:west" or (action:match("^wp:near:[123]$")~=nil) or (action:match("^estate:%a:%d+$")~=nil) or (action:match("^mount:%a+:%d$")~=nil) or (action:match("^bounty:%a+:%d$")~=nil) or (action:match("^miner:%a+:%d$")~=nil) or (action:match("^estate:%a:%d+:%d+$")~=nil) or action=="co:toggle" or action=="ql:1" or action=="ql:2" or action=="ct:accept" or action=="ct:claim" or action=="village:accept" or action=="village:resolve:1" or action=="village:resolve:2" or action=="camp:upgrade" or action=="camp:rest" or action=="camp:cook" or action=="bounty:accept" or action=="bounty:resolve:1" or action=="bounty:resolve:2"
       button.Visible=permitted
       choiceActions[i]=permitted and action or nil
       if permitted then button.Text=tostring(option.label or "선택") end
@@ -6240,10 +6240,12 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
   local areaName="초원지역"
   if world then
     local x,z=mainRoot.Position.X,mainRoot.Position.Z
-    if (world:GetAttribute("MeadowVillageNPCCount") or 0)>0
-      and x>=-280 and x<=280 and z>=-351 and z<=-42 then
-      areaName=z<-250 and "초원 마을 · 농경지"
-        or math.abs(x)>155 and "초원 마을 · 외곽 길목" or "초원 마을"
+    local villageName
+    for _,town in ipairs({{-182,-174,"이끼 마을"},{182,-174,"새벽 마을"},{-182,174,"나무그늘 마을"},{182,174,"솔잎 마을"}}) do
+      if (x-town[1])^2+(z-town[2])^2<=66^2 then villageName=town[3];break end
+    end
+    if villageName then
+      areaName=villageName
     else
       for index,site in ipairs(radarRuinSites) do
         local dx,dz=x-site[1],z-site[2]
@@ -6307,8 +6309,8 @@ game:GetService("RunService").Heartbeat:Connect(function(dt)
     end
   end
   for index=treeShown+1,#radarTerrain.dots do radarTerrain.dots[index].Visible=false end
-  local villageDx=0-mainRoot.Position.X
-  local villageDz=-111-mainRoot.Position.Z
+  local villageDx=-182-mainRoot.Position.X
+  local villageDz=-174-mainRoot.Position.Z
   radarVillage.Visible=world~=nil and (world:GetAttribute("MeadowVillageNPCCount") or 0)>0
     and villageDx*villageDx+villageDz*villageDz<radarHalf*radarHalf
   if radarVillage.Visible then
@@ -6857,6 +6859,11 @@ do
   local DebrisSvc=game:GetService("Debris")
   local meadowShakeAmount=0
   local meadowHitStopActive=false
+  remote.OnClientEvent:Connect(function(kind)
+    if kind=="MEADOW_RUIN_SHAKE" then
+      meadowShakeAmount=math.max(meadowShakeAmount,reducedEffects and 1.5 or 4)
+    end
+  end)
   do
     local hitFlash=Instance.new("Frame")
     hitFlash.Name="MeadowHitFlash";hitFlash.Size=UDim2.fromScale(1,1)
@@ -10759,7 +10766,7 @@ end)()
       local mask=player:GetAttribute("VillageContractEvidence") or 0
       if phase==1 then
         -- 1) 주민 진술(약초상·추적자·경비병) → 2) 현장 단서 → 3) 전투 순서로 안내한다.
-        local witnessAt={[1]={-68,-122},[2]={69,-129},[3]={-2,-188}}
+        local witnessAt={[1]={-170,-187},[2]={170,-162},[3]={194,-187}}
         local w=village.Witness
         if w and witnessAt[w] and bit32.band(mask,bit32.lshift(1,w-1))==0 then
           return witnessAt[w][1],witnessAt[w][2],(village.WitnessName or "주민").." (진술 듣기)"
@@ -10771,7 +10778,7 @@ end)()
           return village.EnemySite[1],village.EnemySite[2],village.EnemyName
         end
       else
-        return 0,-111,village.Issuer.." (마을 광장)"
+        return -182,-162,village.Issuer.." (마을 광장)"
       end
     end
     return fromLines(false)

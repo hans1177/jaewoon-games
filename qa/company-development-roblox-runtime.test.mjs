@@ -424,7 +424,7 @@ test('fantasy survival creatures are spawned by the current server habitat with 
     assert.equal(catalog.games.some(game=>game.id===id),false,'retired games must not be restored: '+id);
   assert.match(server,/local meadowEncounterSites = \{/);
   assert.match(server,/local function spawnEnemy\(site, siteIndex\)/);
-  assert.match(server,/site.id=="wolf" and meadowVillageContains\(site.position\)/);
+  assert.match(server,/if meadowVillageContains\(site\.position\) then return false end/);
   assert.match(server,/for index,site in ipairs\(meadowEncounterSites\)/);
   assert.match(server,/pcall\(spawnEnemy,site,index\)/);
   assert.match(server,/meadowEncounterSites\[target.siteIndex\]/);

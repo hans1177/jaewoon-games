@@ -196,7 +196,33 @@ export function robloxStudioAssetFamilyBoundInText(text='',family=''){
       /local\s+clone=template:Clone\(\)/,
       /clone:ScaleTo\(nativeWorldScale\)/,
     ];
-    if(approvedNativeVillagePath.every(pattern=>pattern.test(raw))
+    // 버섯 숲은 조립 모듈 대신 등록된 완성형 집을 네 마을의 실제 중심에 배치한다.
+    const mushroomVillageStart=raw.indexOf('local function createMeadowVillage()');
+    const mushroomVillageEnd=raw.indexOf('\ntask.defer(createMeadowVillage)',mushroomVillageStart);
+    const mushroomVillage=mushroomVillageStart>=0&&mushroomVillageEnd>mushroomVillageStart
+      ?raw.slice(mushroomVillageStart,mushroomVillageEnd):'';
+    const approvedMushroomVillagePath=[
+      /local houseKeys=\{"villageHouseA","villageHouseB","villageHouseC","villageHouseD"\}/,
+      /local nativeVillageReady=table\.find\(studioBuildingAtoms,"WALL_SOLID"\)~=nil/,
+      /table\.find\(studioBuildingAtoms,"DOOR_SINGLE"\)~=nil/,
+      /table\.find\(studioBuildingAtoms,"ROOF_GABLE"\)~=nil/,
+      /for _,key in ipairs\(houseKeys\) do[\s\S]*?NativeCreatureAssets\[key\]<1 then nativeVillageReady=false;break end/,
+      /if not nativeVillageReady then[\s\S]*?return\s+end/,
+      /for index,village in ipairs\(mushroomVillages\) do/,
+      /local center=village\.center/,
+      /local function place\(key,label,offset,height,collide\)\s+local model=worldAsset\(key,center\+offset,height\)\s+if not model then return nil end/,
+      /not model:IsA\("Model"\) or not model:FindFirstChildWhichIsA\("MeshPart",true\)/,
+      /model\.Parent~=gameWorld then model:Destroy\(\);return nil end/,
+      /model:SetAttribute\("MeadowVillageScenery",true\)/,
+      /if piece:IsA\("MeshPart"\) and piece\.Transparency<\.98 then piece\.CanCollide=true end/,
+      /placed\+=1\s+return model/,
+      /for house=1,village\.houses do[\s\S]*?place\(houseKeys\[\(house-1\)%#houseKeys\+1\],"House"\.\.house,/,
+      /if placed==expected and forgeReady and marketReady then townsReady\+=1 end/,
+      /gameWorld:SetAttribute\("MeadowVillagePrefabReady",townsReady==#mushroomVillages\)/
+    ];
+    const mushroomVillageBound=/local\s+studioBuildingAtoms\s*=\s*studioAssetFamily\s*\(\s*["']BUILDING["']\s*\)/.test(raw)
+      &&approvedMushroomVillagePath.every(pattern=>pattern.test(mushroomVillage));
+    if((approvedNativeVillagePath.every(pattern=>pattern.test(raw))||mushroomVillageBound)
       &&approvedWorldAsset.every(pattern=>pattern.test(nativeWorldAsset)))return true;
     // [검사 병목] 마력숲 원본 모델 배치 경로가 끊겼다면
     // 일반 색상 변경 검사로 건물 생성 PASS를 우회하지 않는다.
