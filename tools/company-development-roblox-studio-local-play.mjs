@@ -2735,6 +2735,72 @@ export function decodeStudioMotionExport(output,expected={}){
   return{bytes,sha256:crypto.createHash('sha256').update(bytes).digest('hex'),keyframes:row.keyframes,duration:row.duration};
 }
 
+// [실시간 진행 상태] 기존 소유자 호출 게시글의 봇 댓글 한 건만 갱신한다.
+// 원본 로그·코드·응답·사진·인증정보는 보내지 않으며 완료 판정 권한도 없다.
+export function studioLiveProgressEnabled(env,sourceRevision){
+  return env.GITHUB_ACTIONS==='true'&&env.GITHUB_REPOSITORY==='hans1177/jaewoon-games'
+    &&env.GITHUB_WORKFLOW==='Devloop Studio Capture'&&env.GITHUB_EVENT_NAME==='workflow_dispatch'
+    &&env.GITHUB_REF==='refs/heads/main'&&env.CAP_GAME==='mare-essentia'
+    &&env.CAP_SCRIPT==='roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json'
+    &&!env.STUDIO_CANDIDATE_REF&&!env.STUDIO_MOTION_ATOM
+    &&/^[a-f0-9]{40}$/.test(sourceRevision)&&env.GITHUB_SHA===sourceRevision
+    &&/^[1-9]\d{4,14}$/.test(env.GITHUB_RUN_ID||'')
+    &&/^[1-9]\d{0,4}$/.test(env.GITHUB_RUN_ATTEMPT||'')&&Boolean(env.GH_TOKEN);
+}
+export async function publishStudioLiveProgress({env,sourceRevision,state,report,memo,fetchImpl=fetch,now=Date.now()}){
+  if(!studioLiveProgressEnabled(env,sourceRevision))return false;
+  const root='https://api.github.com/repos/hans1177/jaewoon-games';
+  const issue=root+'/issues/16816/comments';
+  const marker='<!-- VIBE_STUDIO_LIVE_PROGRESS_V1 -->';
+  const request=async(url,method='GET',body)=>{
+    const response=await fetchImpl(url,{method,redirect:'error',signal:AbortSignal.timeout(4000),
+      headers:{Authorization:'Bearer '+env.GH_TOKEN,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},
+      ...(body===undefined?{}:{body:JSON.stringify({body})})});
+    if(!response.ok)throw Error('STUDIO_LIVE_PROGRESS_HTTP_'+response.status);
+    return response.json();
+  };
+  const summary=report.summary;
+  const failure=report.stepFailures.at(-1);
+  const errorStep=Number.isInteger(failure?.step)?failure.step+1:null;
+  const type=['luau','wait','capture','click_text','click_from_luau','motion_export','key','mouse','scroll'].includes(state.type)?state.type:'기타';
+  const phase=['CONNECTING','PLAYING','POSTCHECK','SCRIPT_ENDED','SCRIPT_ERROR'].includes(state.phase)?state.phase:'CONNECTING';
+  const lastProgress=state.lastProgress;
+  const slow=phase==='PLAYING'&&now-lastProgress>=90000;
+  const percent=summary.plannedSteps?Math.floor(summary.completedSteps*100/summary.plannedSteps):0;
+  const line=[
+    marker,'### 마레 스튜디오 실시간 진행 상태',
+    '실행: https://github.com/hans1177/jaewoon-games/actions/runs/'+env.GITHUB_RUN_ID+' · 회차 '+env.GITHUB_RUN_ATTEMPT,
+    '소스: '+sourceRevision,'상태: '+phase+(slow?' (90초 이상 단계 변화 없음 · 지연 의심)':''),
+    '처리: '+summary.completedSteps+'/'+summary.plannedSteps+' ('+percent+'%) · 현재 단계: '+(state.step||0)+' · '+type,
+    '촬영: '+summary.capturedFrames+'/'+summary.plannedFrames+' · 오류: '+report.errors.length+'건'+(errorStep===null?'':' · 최근 실패 단계 '+errorStep),
+    '마지막 단계 변화: '+new Date(lastProgress).toISOString(),
+    '마지막 상태 갱신: '+new Date(now).toISOString(),
+    '90초 이상 갱신되지 않으면 통신 또는 실행 지연 가능성. 최종 합격 여부는 기존 검사 결과만 인정.'
+  ].join('\n');
+  if(!memo.id){
+    const found=[];
+    let exhausted=false;
+    for(let page=1;page<=10;page++){
+      const rows=await request(issue+'?per_page=100&page='+page);
+      if(!Array.isArray(rows))throw Error('STUDIO_LIVE_PROGRESS_LIST_INVALID');
+      for(const row of rows)if(row.user?.login==='github-actions[bot]'&&row.user?.id===41898282
+        &&typeof row.body==='string'&&row.body.startsWith(marker+'\n')&&Number.isSafeInteger(row.id)&&row.id>0)found.push(row.id);
+      if(rows.length<100){exhausted=true;break;}
+    }
+    if(!exhausted||found.length>1)throw Error('STUDIO_LIVE_PROGRESS_IDENTITY_UNVERIFIED');
+    if(found.length)memo.id=found[0];
+  }
+  if(memo.id){
+    await request(root+'/issues/comments/'+memo.id,'PATCH',line);
+  }else{
+    const created=await request(issue,'POST',line);
+    if(!Number.isSafeInteger(created?.id)||created.id<=0||created.user?.login!=='github-actions[bot]'
+      ||created.user?.id!==41898282)throw Error('STUDIO_LIVE_PROGRESS_CREATE_UNVERIFIED');
+    memo.id=created.id;
+  }
+  return true;
+}
+
 export async function runStudioScript({mcpCommand='',expectedStudioName='',outDir='',steps=[],sourceRevision=''}={}){
   // [메인] 대기 중인 공식 MCP 요청을 조기에 실패로 기록해 기존 Studio 세션 재시도를 허용한다.
   const client=new McpStdioClient({...mcpCommandArgs(mcpCommand),timeoutMs:45000});
@@ -2776,6 +2842,17 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
     }
   };
   let studioId='',started=false;
+  const liveEnabled=studioLiveProgressEnabled(process.env,report.sourceRevision);
+  const liveMemo={id:0};
+  const liveState={phase:'CONNECTING',step:0,type:'',lastProgress:Date.now()};
+  let liveTask=null,liveTimer=null,liveWarned=false,liveRetryAt=0;
+  const updateLive=()=>{
+    if(!liveEnabled||liveTask||Date.now()<liveRetryAt)return;
+    liveTask=publishStudioLiveProgress({env:process.env,sourceRevision:report.sourceRevision,state:liveState,report,memo:liveMemo})
+      .catch(()=>{liveMemo.id=0;liveRetryAt=Date.now()+60000;if(!liveWarned){liveWarned=true;console.warn('STUDIO_LIVE_PROGRESS_UNAVAILABLE');}})
+      .finally(()=>{liveTask=null;});
+  };
+  if(liveEnabled){updateLive();liveTimer=setInterval(updateLive,15000);liveTimer.unref();}
   const luau=async(ctx,code)=>{
     const t=client.tool('execute_luau');
     const r=await client.call('execute_luau',executeLuauArgs(t.inputSchema||{},studioId,code,ctx));
@@ -2808,6 +2885,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
     for(let n=0;n<steps.length;n++){
       const st=steps[n];
       const stepStarted=Date.now();
+      liveState.phase='PLAYING';liveState.step=n+1;liveState.type=st.type;liveState.lastProgress=stepStarted;
       console.log('STUDIO_SCRIPT_PROGRESS='+n+'/'+steps.length+':'+st.type);
       try{
         if(st.type==='motion_export'){
@@ -3290,6 +3368,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
       }
     }
     // [Mare 실증] 185개 클릭/캡처와 별개로 Studio 전용 모델·이미지/음원·기능 전수검사까지 확인한다.
+    liveState.phase='POSTCHECK';liveState.lastProgress=Date.now();
     if(mareScript&&!report.summary.abortedEarly){
       const auditCode="local r=game:GetService('ReplicatedStorage') local h=game:GetService('HttpService') "
         +"local keys={'MareModelAuditState','MareModelAuditTotals','MareQAAssetStatus','MareQAAssetTotals','MareQAFeatureStatus','MareQAFeatureTotals','MareQAFeatureProgress'} "
@@ -3722,6 +3801,12 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
     distinct:failureGroups.size,continued:report.compositeErrors.continuedFailures,remaining:report.compositeErrors.remainingSteps}));
   fs.writeFileSync(path.join(outDir,'report.json'),JSON.stringify(report,null,1));
   console.log('STUDIO_SCRIPT_RESULT='+(!report.errors.length?'PASS':'FAIL')+':steps='+report.summary.completedSteps+'/'+report.summary.plannedSteps+':clicks='+report.summary.successfulClicks+'/'+report.summary.plannedClicks+':frames='+report.summary.capturedFrames);
+  if(liveTimer)clearInterval(liveTimer);
+  if(liveEnabled){
+    if(liveTask)await liveTask;
+    liveState.phase=report.errors.length?'SCRIPT_ERROR':'SCRIPT_ENDED';liveState.lastProgress=Date.now();
+    updateLive();if(liveTask)await liveTask;
+  }
   return report;
 }
 
