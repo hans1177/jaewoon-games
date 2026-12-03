@@ -1277,6 +1277,14 @@ print('MARE_SCENE_PREVIEW_SELECTION=PASS')
   assert.match(uploader,/row\.sourceSha256!==preview\.sourceMemberSha256/);
   assert.match(uploader,/subjectMatch:value\.subjectMatch/);
   assert.match(uploader,/reviewScope:'SOURCE_OBSERVATION_ONLY'/);
+  assert.ok(source.includes('from studio_report import health'));
+  assert.ok(source.includes('"semanticVerified": False'));
+  assert.ok(source.includes('SOURCE_PREVIEW_EMPTY_PIXELS'));
+  assert.ok(uploader.includes('SOURCE_NATIVE_IMAGE_EVIDENCE_INVALID'));
+  assert.ok(uploader.includes('LOCAL_SERVICE_UNREACHABLE'));
+  assert.ok(uploader.includes('LOCAL_MODEL_NOT_AVAILABLE'));
+  assert.ok(uploader.includes('MARE_LOCAL_VISION_STATE='));
+  assert.ok(uploader.includes('reviewEnabled && !localConfigured && freeKey'));
   assert.match(uploader,/review\?\.reviewScope!=='SOURCE_REGISTRATION_ONLY'/);
   execFileSync('node',['--check','tools/mare-essentia-upload-assets.mjs'],{timeout:15000});
 });

@@ -2592,6 +2592,27 @@ def render_animal_review_candidates(report, out):
                                         "ignoredReferenceImages": preview["ignoredReferenceImages"],
                                         "restoredTextureReferences": preview.get("restoredTextureReferences", 0),
                                         "registrationApproved": False, "visualQualityApproved": False}
+                if row.get("sceneKind"):
+                    # 기존 자체엔진의 픽셀 검사 재사용. 원작·시대·문화권 의미 판정과 분리한다.
+                    from studio_report import health
+                    from PIL import Image
+                    measurements = []
+                    for frame in frames:
+                        with Image.open(os.path.join(frame_dir, frame["name"])) as image:
+                            if image.format != "PNG" or image.size != (640, 640):
+                                raise ValueError("SOURCE_PREVIEW_INVALID_IMAGE")
+                            metrics = {}
+                            health(image, metrics)
+                        measurements.append({"name": frame["name"], "sha256": frame["sha256"], **metrics})
+                    empty = all(m["contrast"] < 1 for m in measurements)
+                    row["sourcePreview"]["nativeImageCheck"] = {
+                        "state": "EMPTY_RENDER_RETRY" if empty else "MEASURED_NOT_SEMANTIC",
+                        "frames": measurements, "semanticVerified": False,
+                        "registrationApproved": False}
+                    if empty:
+                        row["sourcePreview"]["state"] = "RENDER_FAILED_RETRY"
+                        row["sourcePreview"]["failureReason"] = "SOURCE_PREVIEW_EMPTY_PIXELS"
+                    print("MARE_SCENE_NATIVE_IMAGE_CHECK", row["name"], row["sourcePreview"]["nativeImageCheck"]["state"])
                 if repair_args:
                     repair = audit.get("candidate", {})
                     quality_evidence = {"state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
