@@ -93,14 +93,17 @@ return function(D, S)
 			price = def.price, baseCargo = D.Ships.Ships[state.ship.id].cargo, summary = def.summary, class = def.class, className = D.Ships.ClassNames[def.class],
 			rowed = def.rowed, fuelPerDay = def.fuelPerDay,
 			trait = def.trait, -- [현재 선박 고유 성능] 저장 변경 없이 화면에서 실제 적용률 표시
+			cannonId = (D.Ships.CannonById[state.ship.cannon or "basic"] or D.Ships.CannonById.basic).id,
 			cannonName = (D.Ships.CannonById[state.ship.cannon or "basic"] or D.Ships.CannonById.basic).name,
 			cannonBonus = (D.Ships.CannonById[state.ship.cannon or "basic"] or D.Ships.CannonById.basic).mult,
 			plating = state.ship.plating or 0,
+			sailDesign = D.Ships.sanitizeSailDesign(state.ship.sailDesign),
 			hull = state.ship.hull,
 			maxHull = def.hull,
 			crew = state.ship.crew,
 			maxCrew = def.crew,
 			supplies = state.ship.supplies,
+			maxSupplies = S.State.maxSupplies(),
 			cannons = def.cannons,
 			speed = def.speed,
 			cargoUsed = S.State.cargoUsed(state),
@@ -153,22 +156,12 @@ return function(D, S)
 				source = if merchant then "상인 전문" elseif intel >= 1 then "승선 동료 장사 감각" else "관련 능력 없음",
 				tried = if h and h.portId == port.id then h.tried or {} else {},
 				deal = h and h.portId == port.id and h.deal and { goodId = h.deal.goodId, pct = math.floor((1 - h.deal.mult) * 100 + 0.5) } or nil,
-				-- [흥정 미니게임] 진행 중인 문제(정답은 보내지 않음: 동전 진짜 번호·퀴즈 답·저울 판정은 서버만)
+				-- [교역 미니게임] 출제 자료만 공개하고 입력 판정과 할인은 서버에 둔다.
 				pending = (function()
 					local pend = h and h.portId == port.id and h.pending
-					if not pend then return nil end
+					if not pend or (pend.game ~= "rhythm" and pend.game ~= "capture" and pend.game ~= "stairs") then return nil end
 					return { goodId = pend.goodId, game = pend.game, started = pend.started, duration = pend.duration,
-						reveal = pend.reveal,
-						weights = pend.weights, target = pend.target, pieces = pend.pieces, goods = pend.goods, sequence = pend.sequence,
-						count = pend.count, looks = (function()
-							-- 동전 생김새(보고 고르는 게 놀이): 진짜 1개 + 가짜는 저마다 다른 흠(테두리 깨짐·색 다름·문양 흐림) — 맨 위 '정품 견본'과 비교
-							if not pend.count then return nil end
-							local l = {}
-							local tells = { "edge", "color", "stamp" }
-							for i = 1, pend.count do l[i] = if i == pend.real then "real" else tells[(i + #pend.goodId) % 3 + 1] end
-							return l
-						end)(),
-						question = pend.quiz and pend.quiz.question, options = pend.quiz and pend.quiz.options }
+						countdown = pend.countdown, notes = pend.notes, items = pend.items, route = pend.route }
 				end)(),
 			}
 		end
@@ -234,11 +227,16 @@ return function(D, S)
 			})
 		end
 
-		-- 이 항구에서 다루는 물건만 보인다: 특산 > 수요 > 내가 가진 것. (너무 적으면 전부)
+		-- 이 항구의 특산·수요·보유품과 실제 진행 중인 납품 목표만 표시한다.
 		do
+			local targetGoods = {}
+			for questId in state.quests.active do
+				local q = D.Quests.ById[questId]
+				if q and q.kind == "deliver" and q.goodId then targetGoods[q.goodId] = true end
+			end
 			local shown = {}
 			for _, g in view.goods do
-				if g.tag ~= "" or g.owned > 0 then
+				if g.tag ~= "" or g.owned > 0 or targetGoods[g.id] then
 					table.insert(shown, g)
 				end
 			end
@@ -360,16 +358,27 @@ return function(D, S)
 		view.fleet.ships = {}
 		for i, f in state.fleet do
 			local fd = D.Ships.Ships[f.id]
+			-- [선단 매각 예상] 복제 목록만 바꾸고 기존 선단 계산을 그대로 사용한다.
+			local preview = table.clone(state)
+			preview.fleet = table.clone(state.fleet)
+			table.remove(preview.fleet, i)
 			table.insert(view.fleet.ships, {
 				index = i, id = f.id, name = fd.name, hull = f.hull, maxHull = fd.hull, cargo = fd.cargo, cannons = fd.cannons,
-				speed = fd.speed, sell = math.floor(fd.price * 0.5),
+				speed = fd.speed, sell = math.floor(fd.price * 0.5), sailDesign = D.Ships.sanitizeSailDesign(f.sailDesign),
+				capacityAfterSale = S.State.cargoCapacityFor(preview, def),
+				speedAfterSale = S.State.fleetSpeed(preview, def.speed),
+				crewAfterSale = S.State.totalCrew(preview),
+				cannonsAfterSale = def.cannons + S.State.fleetCannons(preview),
 			})
 		end
 		view.fleet.max = S.State.MAX_FLEET
 		view.fleet.fameNeed = 20 + #state.fleet * 30
 		view.fleet.upkeep = 25
 		view.fleet.cargo = S.State.fleetCargo(state)
-		view.fleet.speed = S.State.fleetSpeed(state, S.State.shipDef(state).speed)
+		view.fleet.speed = S.State.fleetSpeed(state, def.speed)
+		view.fleet.dailyUpkeep = state.escorts * 15 + #state.fleet * view.fleet.upkeep
+		view.fleet.totalCrew = S.State.totalCrew(state)
+		view.fleet.totalCannons = def.cannons + S.State.fleetCannons(state)
 		do
 			local nat = D.Ports.Nations[port.country]
 			view.rep = { name = if nat then nat.name else port.country, value = state.rep[port.country] or 0, bonus = S.Trade.repBonus(state), tariff = S.Trade.tariffRate(state) }
@@ -521,9 +530,10 @@ return function(D, S)
 			if portId ~= port.id and D.PortEras.isOpen(portId, S.State.year(state)) then
 				local plan = S.Sailing.preview(state, portId)
 				local region = D.Regions.of(D.Ports.Ports[portId])
+				local locked, blockTab, missingKnowledge = S.Sailing.regionBlock(state, D.Ports.Ports[portId])
 				table.insert(view.routes, {
 					region = region.name,
-					locked = if not D.Regions.isOpen(state.careers.adventure.level, D.Regions.homeTier(D.Ports.Ports, D.Ports.Nations[state.nationId]), D.Regions.tierOf(portId, D.Ports.Ports[portId].lat, D.Ports.Ports[portId].lon)) then string.format("모험 Lv.%d 필요", region.minLevel) else nil,
+					locked = locked, blockTab = blockTab, missingKnowledge = missingKnowledge,
 					id = portId,
 					yard = D.Ports.Ports[portId].shipyard == true,
 					quest = questTargets[portId],
@@ -532,15 +542,20 @@ return function(D, S)
 					supplies = plan.supplies,
 					coal = plan.coal,
 					distanceKm = math.floor(plan.distanceKm),
-					-- [교역 쉽게 보기 · 2026-11-28] 지금 실은 화물을 그 항구에 팔면 예상 이익(산 값 대비). 판정·저장 무관 표시용.
+					-- [교역 항로 견적] 현재 시세 고정 가정의 예상 손익. 실제 판매·항해 판정과 저장은 변경하지 않는다.
+					upkeepCost = view.fleet.dailyUpkeep * plan.days,
 					cargoProfit = (function()
 						local sum, any = 0, false
 						for goodId, qty in state.cargo do
-							if type(qty) == "number" and qty > 0 and D.Ports.Goods[goodId] then
+							-- 매입 기록이 없는 화물과 항해에 쓸 석탄은 이익 견적에서 제외한다.
+							local basis = state.basis[goodId]
+							local amount = if goodId == "coal" then math.max(0, qty - (plan.coal or 0)) else qty
+							if type(amount) == "number" and amount > 0 and D.Ports.Goods[goodId] and type(basis) == "number" and basis > 0 then
 								any = true
 								local unit = D.TradeMath.sellPrice(portId, goodId, ctx.market:get(portId, goodId), rate * S.Knowledge.goodsMult(state, goodId),
-									ctx.market:eventMult(portId, goodId) * S.History.mult(state, portId, goodId))
-								sum += (unit - (state.basis[goodId] or unit)) * qty
+									ctx.market:eventMult(portId, goodId) * S.History.mult(state, portId, goodId)
+									* (if S.Econ and S.Econ.marketFactor then S.Econ.marketFactor(state, portId, goodId) else 1))
+								sum += (unit - basis) * amount
 							end
 						end
 						return if any then math.floor(sum) else nil
@@ -578,9 +593,10 @@ return function(D, S)
 			view.shipyard.fullMissing = math.max(0, fullMissing)
 			view.shipyard.maxHull = maxHull
 			view.shipyard.field = not port.shipyard
-			view.shipyard.repairTotal = math.floor(math.max(0, missing) * view.shipyard.repairCost
-				* (if port.shipyard then 1 else 2)
-				* (1 + (if def0.trait then def0.trait.repair or 0 else 0)) + 0.5)
+			-- [길잡이 정비 견적] 서버 Repair와 동일한 실제 수리 1점 비용을 전달한다.
+			view.shipyard.repairUnitCost = view.shipyard.repairCost * (if port.shipyard then 1 else 2)
+				* (1 + (if def0.trait then def0.trait.repair or 0 else 0))
+			view.shipyard.repairTotal = math.floor(math.max(0, missing) * view.shipyard.repairUnitCost + 0.5)
 		end
 		local culture = D.CultureRegions.ofPort(D.Ports.Ports, state.portId)
 		for _, shipId in D.Ships.Order do
@@ -595,6 +611,18 @@ return function(D, S)
 				locked = "연구 필요: " .. D.Tech.Tech[s.techReq].name
 			end
 			locked = locked or D.Ships.saleBlock(s, culture, state.nationId, state.portId, state.careers.adventure.level)
+			local fleetAfter
+			if #state.fleet < S.State.MAX_FLEET and not locked and s.price > 0 then
+				local preview = table.clone(state)
+				preview.fleet = table.clone(state.fleet)
+				table.insert(preview.fleet, { id = s.id, hull = s.hull })
+				fleetAfter = {
+					capacity = S.State.cargoCapacityFor(preview, def),
+					speed = S.State.fleetSpeed(preview, def.speed),
+					crew = S.State.totalCrew(preview),
+					cannons = def.cannons + S.State.fleetCannons(preview),
+				}
+			end
 			table.insert(view.shipyard.ships, {
 				id = s.id,
 				rowed = s.rowed, nation = s.nation, regions = s.regions,
@@ -609,6 +637,7 @@ return function(D, S)
 				crew = s.crew,
 				fuelPerDay = s.fuelPerDay, rowed = s.rowed,
 				-- [교체 예고] 기존 절반값 보상과 선단·기술을 포함한 실제 화물칸 예상치.
+				fleetAfter = fleetAfter,
 				tradeIn = math.floor(def.price * 0.5),
 				netCost = s.price - math.floor(def.price * 0.5),
 				capacityAfter = S.State.cargoCapacityFor(state, s),
@@ -679,6 +708,32 @@ return function(D, S)
 			end
 		end
 
+		-- [탐험 항구 추천] 현재 서버 조건을 그대로 검사한다. 이동 후 소비할 보급품도 포함한다.
+		view.nearestExplore = nil
+		local localReady = false
+		for _, site in view.sites do
+			if site.unlocked and site.left > 0 then localReady = true; break end
+		end
+		if not localReady then
+			local routes = {}
+			for _, route in view.routes do
+				if not route.locked and (route.coal or 0) <= (state.cargo.coal or 0)
+					and route.supplies <= state.ship.supplies then routes[route.id] = route end
+			end
+			local best
+			local daily = D.Voyage.suppliesPerDay(S.State.totalCrew(state))
+			for _, site in D.Sites.Sites do
+				local route = routes[site.portId]
+				if route and (not best or route.distanceKm < best.distanceKm)
+					and state.ship.supplies >= route.supplies + daily * site.days
+					and not S.Discovery.siteBlockReason(state, site) then
+					best = { id = route.id, name = route.name, days = route.days, distanceKm = route.distanceKm,
+						siteName = site.name, supplies = route.supplies + daily * site.days }
+				end
+			end
+			view.nearestExplore = best
+		end
+
 		-- 지식 트리(보고·이해·효과)
 		view.knowledge = S.Knowledge.viewOf(state)
 		view.history = S.History.viewOf(state)
@@ -707,12 +762,25 @@ return function(D, S)
 				elseif state.fame < sc.minFame then
 					status = string.format("명성 %d 필요", sc.minFame)
 				end
-				table.insert(view.scholars, { id = sc.id, name = sc.name, status = status, reportable = if status == "ready" or status == "met" then S.Knowledge.reportableCount(state, sc) else 0 })
+				table.insert(view.scholars, { id = sc.id, name = sc.name, status = status, reportable = if year >= sc.fromYear and year <= sc.toYear and (status == "ready" or status == "met") then S.Knowledge.reportableCount(state, sc) else 0 })
 			end
 		end
 
 		-- 퀘스트
 		view.quests = { active = {}, available = {}, doneCount = 0, otherPortDeliver = 0, done = {} }
+		-- 입문 진행률은 기존 완료 기록에서만 계산한다. 별도 저장 없음.
+		do
+			local total, done = 0, 0
+			for _, q in D.Quests.Quests do
+				if q.starterGiver then
+					total += 1
+					if state.quests.done[q.id] then done += 1 end
+				end
+			end
+			if done > 0 or not state.quests.done["pr_" .. tostring(state.nationId) .. "_4"] then
+				view.quests.starter = { total = total, done = done, basicDone = state.quests.done.intro_palace_2 == true }
+			end
+		end
 		local shownDeliver = 0
 		for id in state.quests.done do
 			view.quests.doneCount += 1
@@ -723,6 +791,7 @@ return function(D, S)
 				local chapterName = dq.chapter or (string.find(dq.summary or "", " — ", 1, true) and string.sub(dq.summary, 1, (string.find(dq.summary, " — ", 1, true) :: number) - 1)) or nil
 				table.insert(view.quests.done, { id = dq.id, name = dq.name, summary = dq.summary, strand = dq.strand, grade = D.Quests.Grade(dq), ending = ending,
 					chapter = chapterName, chapterEnd = D.Quests.ChapterEnd[dq.id] == true or (not dq.chapter and chapterName ~= nil and D.Quests.Followups[dq.id] == nil),
+					starterGiver = dq.starterGiver, speaker = dq.speaker,
 					hasNext = D.Quests.Followups[dq.id] ~= nil, result = dq.result,
 					rewardCoins = dq.rewardCoins, rewardFame = dq.rewardFame, rewardXp = dq.rewardCareer and dq.rewardXp or nil, rewardCareer = dq.rewardCareer,
 					receipt = state._questRewards and state._questRewards[dq.id] or nil,
@@ -732,8 +801,55 @@ return function(D, S)
 			end
 		end
 		table.sort(view.quests.done, function(a, b) return a.name < b.name end)
+		-- [이야기책] 내가 고른 이야기 선택(작은 표). 저널의 소설처럼 읽기에서 "나의 선택"으로 보여 준다.
+		view.quests.choices = (state.stats and state.stats.storyChoices) or {}
 		for _, q in D.Quests.Quests do
 			if state.quests.active[q.id] then
+				-- 지정 현장이 없는 카드 의뢰의 실제 발견 후보. 현재 항구/기존 항로만 사용한다.
+				local discoveryDestination
+				if q.cardId and not q.exploreSite and not q.portId and not state.discovered[q.cardId]
+					and (q.kind == "understand_card" or q.kind == "discover_card") then
+					local pending, seen = { q.cardId }, {}
+					local routes = {}
+					for _, route in view.routes do routes[route.id] = route end
+					local bestRank, bestDistance = -1, math.huge
+					while #pending > 0 do
+						local id = table.remove(pending)
+						if not seen[id] then
+							seen[id] = true
+							local card = D.Cards.ById[id]
+							if card and not state.discovered[id] and not S.Discovery.cardBlockReason(state, card) then
+								for _, site in D.Sites.Sites do
+									local route = routes[site.portId]
+									if table.find(site.pool, id) and (site.portId == state.portId or route)
+										and (not site.fromYear or year >= site.fromYear)
+										and state.careers.adventure.level >= site.minLevel then
+										local here = site.portId == state.portId
+										local blocked = here and S.Discovery.siteBlockReason(state, site) or nil
+										local rank = if here and not blocked then 3 elseif route and not route.locked then 2 elseif here then 1 else 0
+										local distance = route and route.distanceKm or 0
+										if rank > bestRank or (rank == bestRank and distance < bestDistance) then
+											bestRank, bestDistance = rank, distance
+											discoveryDestination = { portId = site.portId, siteId = site.id, name = site.name, cardId = id, blocked = blocked }
+										end
+									end
+								end
+							end
+							local node = D.KnowledgeTree.ById[id]
+							if q.kind == "understand_card" then
+								for _, need in (node and node.needs) or {} do
+									if not state.reported[need] then table.insert(pending, need) end
+								end
+							end
+							for _, need in (card and card.research and card.research.found) or {} do
+								if not state.discovered[need] then table.insert(pending, need) end
+							end
+							for _, need in (card and card.research and card.research.reported) or {} do
+								if not state.reported[need] then table.insert(pending, need) end
+							end
+						end
+					end
+				end
 				local previousId = q.after
 				if not previousId and q.afterAny then
 					for _, id in q.afterAny do if state.quests.done[id] then previousId = id break end end
@@ -760,6 +876,7 @@ return function(D, S)
 					story = (S.Quest.storyOf(q)),
 					strand = q.strand or (if q.companionId then "companion" else nil),
 					kind = q.kind,
+					starterGiver = q.starterGiver, starterTab = q.starterTab, starterPage = q.starterPage,
 					grade = D.Quests.Grade(q),
 					progress = S.Quest.progress(state, q),
 					amount = q.amount,
@@ -769,7 +886,10 @@ return function(D, S)
 					-- [퀘스트 대화 연출 · 2026-11-28] 누가 말하는지(초상·이름·역할). 판정·저장 무관.
 					talk = (function()
 						local comp = q.companionId and D.Specialties.CompanionById[q.companionId]
-						if q.speaker then return { name = q.speaker, role = q.speakerRole or "", key = "name" } end
+						if q.speaker then
+						local role = if q.speaker == "학자" then "scholar" elseif q.speaker == "길드 서기" then "trade" elseif q.speaker == "제독" then "harbor" elseif string.find(q.speaker, "조선", 1, true) then "yard" elseif string.find(q.speaker, "주점", 1, true) then "tavern" else nil
+						return { name = q.speaker, role = q.speakerRole or "", key = if q.starterGiver and role then "keeper:" .. role else "name" }
+					end
 						if comp then return { name = comp.name, role = "동료", key = "comp:" .. q.companionId } end
 						local scholar = string.match(q.summary or "", "학자의 길 · ([^ ]+)")
 						if scholar then return { name = scholar, role = "학자", key = "keeper:scholar" } end
@@ -787,7 +907,8 @@ return function(D, S)
 					-- [다음 할 일 안내 · 2026-11-28] 목적지·상품·인과(문제→원인→결과)·장 표시용. 판정·저장은 그대로.
 					portId = q.portId, portName = q.portId and D.Ports.Ports[q.portId] and D.Ports.Ports[q.portId].name or nil,
 					goodId = q.goodId, goodName = q.goodId and D.Ports.Goods[q.goodId] and D.Ports.Goods[q.goodId].name or nil,
-					exploreSite = q.exploreSite, warId = q.warId, regionId = q.regionId, leaderId = q.leaderId,
+					exploreSite = q.exploreSite, warId = q.warId, regionId = q.regionId, leaderId = q.leaderId, cardId = q.cardId,
+					discoveryDestination = discoveryDestination,
 					problem = q.problem or (function()
 						-- 따로 적은 문제가 없으면 사연의 첫 문장을 '왜?'로 쓴다
 						local hook = S.Quest.storyOf(q)
@@ -810,8 +931,23 @@ return function(D, S)
 				if q.kind == "deliver" then
 					shownDeliver += 1
 				end
-				table.insert(view.quests.available, { id = q.id, name = q.name, summary = q.summary .. (if q.rewardCardId and D.Cards.ById[q.rewardCardId] then " · 지식카드 보상: " .. D.Cards.ById[q.rewardCardId].name else ""), story = (S.Quest.storyOf(q)), strand = q.strand or (if q.companionId then "companion" else nil), grade = D.Quests.Grade(q), rewardCoins = q.rewardCoins, rewardCard = q.rewardCardId and D.Cards.ById[q.rewardCardId] and D.Cards.ById[q.rewardCardId].name or nil, auto = S.Quest.isAuto(q), kind = q.kind, warId = q.warId, regionId = q.regionId, portId = q.portId, portName = q.portId and D.Ports.Ports[q.portId] and D.Ports.Ports[q.portId].name or nil, progress = S.Quest.progressAny(state, q), amount = q.amount })
+				table.insert(view.quests.available, { id = q.id, name = q.name, starterGiver = q.starterGiver, starterTab = q.starterTab, starterPage = q.starterPage, speaker = q.speaker, summary = q.summary .. (if q.rewardCardId and D.Cards.ById[q.rewardCardId] then " · 지식카드 보상: " .. D.Cards.ById[q.rewardCardId].name else ""), story = (S.Quest.storyOf(q)), strand = q.strand or (if q.companionId then "companion" else nil), grade = D.Quests.Grade(q), rewardCoins = q.rewardCoins, rewardCard = q.rewardCardId and D.Cards.ById[q.rewardCardId] and D.Cards.ById[q.rewardCardId].name or nil, auto = S.Quest.isAuto(q), kind = q.kind, warId = q.warId, regionId = q.regionId, portId = q.portId, portName = q.portId and D.Ports.Ports[q.portId] and D.Ports.Ports[q.portId].name or nil, progress = S.Quest.progressAny(state, q), amount = q.amount })
 			end
+		end
+
+		-- [입문 과정] 기존 완료·수락·해금 기록에서만 일지 상태를 계산한다.
+		if view.quests.starter then
+			local entries = {}
+			for _, q in D.Quests.Quests do
+				if q.starterGiver then
+					local previous = q.after and D.Quests.ById[q.after]
+					local status = if state.quests.done[q.id] then "done" elseif state.quests.active[q.id] then "active" elseif S.Quest.visible(state, q) then "available" else "locked"
+					table.insert(entries, { id = q.id, name = q.name, speaker = q.speaker, summary = q.summary, giver = q.starterGiver, tab = q.starterTab, page = q.starterPage,
+						status = status, previous = previous and previous.name or nil, after = q.after, amount = q.amount,
+						progress = if status == "done" then q.amount elseif status == "active" then S.Quest.progress(state, q) else 0 })
+				end
+			end
+			view.quests.starter.entries = entries
 		end
 
 		-- [세계 현장 탐험] 10대 지역별 이야기 항로의 다음 목적지와 단서 유형을 표시한다.
@@ -1020,6 +1156,7 @@ return function(D, S)
 				path = S.Discovery.pathOf(c),
 				fromYear = c.fromYear,
 				studyLocked = if not found and (c.research or c.fromYear) then S.Discovery.cardBlockReason(state, c) else nil,
+				studyPortId = if not found and c.research and c.research.reported then c.visitPort else nil,
 				-- 서버 판정: 선행 보고를 끝낸 카드만 해당 항구에서 문헌 연구 버튼을 연다.
 				studyReady = not found and c.visitPort == state.portId and c.research ~= nil and c.research.reported ~= nil
 					and S.Discovery.cardBlockReason(state, c) == nil or false,
@@ -1127,7 +1264,15 @@ return function(D, S)
 		view.tech = {}
 		for _, id in D.Tech.Order do
 			local t = D.Tech.Tech[id]
+			local requirements = {}
+			for _, cardId in t.requiresCards do
+				table.insert(requirements, { kind = "card", id = cardId, name = D.Cards.ById[cardId].name, met = state.discovered[cardId] and true or false })
+			end
+			for _, techId in t.requiresTech do
+				table.insert(requirements, { kind = "tech", id = techId, name = D.Tech.Tech[techId].name, met = state.tech[techId] and true or false })
+			end
 			table.insert(view.tech, {
+				requirements = requirements,
 				id = t.id,
 				name = t.name,
 				cost = t.cost,
@@ -1137,6 +1282,16 @@ return function(D, S)
 			})
 		end
 
+		-- [해전 준비] 기존 전투 계산의 표시용 결과만 전달한다. 저장/전투 판정 변경 없음.
+		do
+			local fighter = S.Battle.playerFighter(state)
+			view.navalReadiness = {
+				hull = fighter.hull, maxHull = fighter.maxHull, cannons = fighter.cannons,
+				crew = fighter.crew, maxCrew = fighter.maxCrew, speed = fighter.speed,
+				cannonMult = fighter.cannonMult, meleeMult = fighter.meleeMult,
+				escortCount = fighter.escortCount,
+			}
+		end
 		-- 자동스킬
 		view.loadout = { slots = D.Careers.loadoutSlots(state.careers.battle.level), equipped = table.clone(state.loadout), skills = {} }
 		for _, id in D.Skills.Order do
@@ -1181,6 +1336,22 @@ return function(D, S)
 			})
 		end
 		view.companions = { max = D.Specialties.slotsFor(def.class), list = {}, stations = {} }
+		-- 실제 동료 보정과 직책 변경 예상값만 전달한다. 저장 또는 실제 배치는 변경하지 않는다.
+		view.companions.fleetPassive = S.Perk.fleetPassive(state)
+		view.companions.recommendations = {}
+		for _, mode in { "battle", "trade", "explore" } do
+			local changes, seats = S.Perk.stationPreview(state, nil, nil, mode)
+			if changes then view.companions.recommendations[mode] = { changes = changes, seats = seats } end
+		end
+		view.companions.recommended = view.companions.recommendations.battle
+		view.companions.stationPreviews = {}
+		for _, id in state.companions do
+			local previews = {}
+			for _, st in D.Specialties.Stations do
+				previews[st.id] = S.Perk.stationPreview(state, id, st.id)
+			end
+			view.companions.stationPreviews[id] = previews
+		end
 		do
 			local vs, vc = S.Perk.vacancy(state)
 			view.companions.vacancy = { speed = vs, cannon = vc }
@@ -1196,7 +1367,32 @@ return function(D, S)
 		for _, c in D.Specialties.Companions do
 			-- 영입 완료한 동료는 현재 국적과 무관하게 목록·항구·탐험 소환에 항상 포함한다.
 			if not c.nation or c.nation == state.nationId or table.find(state.companions, c.id) ~= nil then
-				local researchNames = {}
+				local perk, fit, affinity = S.Perk.companionPerk(state, c.id)
+			local joined = table.find(state.companions, c.id) ~= nil
+			local passiveLines = {}
+			local function fieldsText(ids)
+				local names = {}
+				for _, id in ids or {} do
+					local field = D.Fields.ById[id]
+					table.insert(names, field and field.name or id)
+				end
+				return table.concat(names, "·")
+			end
+			for _, spec in {
+				{ "discoverBonus", "발견 확률", "discoverFields" },
+				{ "coinMult", "카드 등록 보상", "coinFields" },
+				{ "speedMult", "항해 속도" },
+				{ "sellBonus", "판매 비율" },
+				{ "cannonMult", "포격 위력" },
+				{ "healMult", "질병·사기 하락 감소" },
+			} do
+				local value = perk[spec[1]]
+				if value and value ~= 0 then
+					local prefix = if spec[3] then fieldsText(perk[spec[3]]) .. " " else ""
+					table.insert(passiveLines, string.format("%s%s %+.1f%%", prefix, spec[2], value * 100))
+				end
+			end
+			local researchNames = {}
 				for _, id in c.disciplines or {} do
 					local d = D.KnowledgeTree.DisciplineById[id]
 					if d then table.insert(researchNames, d.name) end
@@ -1212,6 +1408,8 @@ return function(D, S)
 				joined = table.find(state.companions, c.id) ~= nil,
 				affinity = state.affinity[c.id] or 0,
 				tier = D.Specialties.affinityTier(state.affinity[c.id] or 0),
+				standingPassive = { active = joined, fit = fit, affinity = affinity, lines = passiveLines },
+				navalDuty = S.Perk.dutyInfo(state, c.id),
 				blocked = S.Perk.recruitBlock(state, c),
 			})
 			end
@@ -1286,7 +1484,7 @@ return function(D, S)
 			S.Facility.accrue(state)
 			S.Facility.contractExpired(state)
 			view.facilities = {}
-			for _, kind in { "bank", "guild", "palace", "harbormaster" } do
+			for _, kind in { "bank", "guild", "palace", "harbormaster", "scholar" } do
 				if D.Facilities.has(kind, port.id, S.Harbor.level(state)) then
 					table.insert(view.facilities, kind)
 				end
@@ -1376,6 +1574,8 @@ return function(D, S)
 				view.refit.nextPlating = {
 					name = nextPl.name, price = nextPl.price, hull = nextPl.hull, weight = nextPl.weight, speed = nextPl.speed,
 					hullAfter = after.hull, speedAfter = after.speed,
+					-- BuyPlating의 기존 내구도 증가량만 표시한다. 수리로 오인하지 않는다.
+					currentHullAfter = state.ship.hull + after.hull - def.hull,
 					capacityAfter = S.State.cargoCapacityFor(state, after),
 					canCarry = S.State.cargoUsed(state) <= S.State.cargoCapacityFor(state, after),
 					locked = S.Shipyard.plateBlock(state, state.ship.plating + 1),

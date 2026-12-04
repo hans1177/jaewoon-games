@@ -8,6 +8,7 @@ import vm from 'node:vm';
 import crypto from 'node:crypto';
 import {assertWebVibeWorkerEnvironment,chooseWebVibeTask,safeWebVibeReplacement,resolveWebVibeSources,proposeWebVibeChange,webLearningCandidate,compileVerifiedWebLearning,synthesizeWebProgressionWithoutModel,synthesizeWebAlgorithmWithoutModel} from '../tools/web-vibe-worker.mjs';
 import {emptyWebVibeQueue} from '../tools/web-vibe-organization.mjs';
+import {applyVerifiedAlgorithmEvolution} from '../tools/vibe2-learning-motor.mjs';
 import {synthesizeVibe59NumericAlgorithm,synthesizeVibe59NumericAlgorithmSource,runVibe59CodeLaboratory,extractVibe59AlgorithmConceptCandidates,renderVibe59NumericLuaAST,createVibe59CodeCandidate,createVibe59CodeCandidates,evaluateVibe59OfflinePatchEvidence} from '../tools/vibe2-v59-autonomy.mjs';
 test('independent WEB worker requires its own credentials and own localhost model endpoint',()=>{
   assert.throws(()=>assertWebVibeWorkerEnvironment({token:''}),/DEDICATED_TOKEN_REQUIRED/);
@@ -1331,4 +1332,419 @@ test('WEB complex intent never falls through to a model on missing scope, mixed 
    geminiImpl:async()=>{calls++;return {text:'{}'}}}),/WEB_VIBE_COMPLEX_SOURCE_BLOCKED/);
  }
  assert.equal(calls,0);assert.equal(fs.readFileSync(path.join(repo,source.relative),'utf8'),source.original);
+});
+
+test('Vibe5.9 canonical verified learning state reaches next numeric candidate without runtime promotion',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-learning-'));
+ const envKey='VIBE2_VERIFIED_LEARNING_STATE_PATH',prior=process.env[envKey];
+ t.after(()=>{if(prior===undefined)delete process.env[envKey];else process.env[envKey]=prior;
+   fs.rmSync(root,{recursive:true,force:true});});
+ const revision='b'.repeat(40),id='qa-next-verified-algorithm';
+ const evidence={evidenceId:id,gameId:'sample',platform:'WEB',domain:'AI',
+  sourceRevision:revision,playtestSourceRevision:revision,actualGamePlaytest:true,
+  gameSourceChanged:true,saveAndBalancePreserved:true,heldOutCases:3,regressionCount:0,
+  result:'PASS',playtestRunId:123456,searchStrategy:'BOUNDED_AST_EVOLUTION_CEGIS',
+  ast:['max',['param',0],['param',1]],proof:{evidenceId:id,sourceRevision:revision,
+   independentQa:'PASS',regression:'PASS',runtime:'PASS',actualPlatformRuntime:true}};
+ const incompatible={...evidence,evidenceId:'qa-unusable-third-input',gameId:'other-game',
+  ast:['+', ['param',0], ['param',2]],proof:{...evidence.proof,evidenceId:'qa-unusable-third-input'}};
+ const learned=applyVerifiedAlgorithmEvolution({}, {algorithmEvolutionEvidence:[evidence,incompatible]});
+ assert.equal(learned.added,2);
+ const store=path.join(root,'learning-motor-state.json');
+ fs.writeFileSync(store,JSON.stringify(learned.state));process.env[envKey]=store;
+ const original='function score(x,y){return 0;}\n';
+ fs.writeFileSync(path.join(root,'logic.js'),original);
+ const spec={domain:'AI',functionName:'score',parameters:['x','y'],codeLab:false,
+  examples:[{args:[1,2],output:2},{args:[4,3],output:4},{args:[0,5],output:5}],
+  holdouts:[{args:[8,1],output:8},{args:[-2,-1],output:-1}]};
+ const run=(algorithmSpec=spec)=>createVibe59CodeCandidate({order:{vibe59CodeRequest:{
+  ownerApproved:true,path:'logic.js',algorithmSpec}},sourceRoot:root,responsibleFiles:['logic.js'],target:'web'});
+ const candidate=run();
+ assert.deepEqual(candidate.vibe59AlgorithmLearning.retrievedKnowledgeIds,[id]);
+ assert.equal(candidate.vibe59AlgorithmLearning.source,'CANONICAL_STATE_READ_ONLY');
+ assert.equal(candidate.vibe59AlgorithmLearning.requestedStrategy,'evolution');
+ assert.equal(candidate.algorithmProof.casesPassed,5);
+ assert.equal(candidate.runtimeVerified,false);
+ assert.equal(candidate.sourceWrite,false);
+ assert.equal(run({...spec,domain:'UNRELATED'}).vibe59AlgorithmLearning.retrievedKnowledgeIds.length,0);
+ assert.equal(run({...spec,verifiedConcepts:[]}).vibe59AlgorithmLearning.retrievedKnowledgeIds.length,0);
+ fs.writeFileSync(store,'invalid-json');
+ const fallback=run();
+ assert.equal(fallback.vibe59AlgorithmLearning.source,'CANONICAL_STATE_UNAVAILABLE');
+ assert.deepEqual(fallback.vibe59AlgorithmLearning.retrievedKnowledgeIds,[]);
+ assert.equal(fallback.algorithmProof.casesPassed,5);
+ assert.equal(fs.readFileSync(path.join(root,'logic.js'),'utf8'),original);
+});
+
+
+test('Vibe5.9 whole-function rule rejects deletion of existing game behavior',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-preserve-existing-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const file='main.luau';
+ const rule={when:{kind:'compare',op:'lte',left:{kind:'ref',name:'health'},
+   right:{kind:'number',value:25}},
+  then:[{output:'lowHealth',action:'assign',value:{kind:'boolean',value:true}}],
+  otherwise:[{output:'lowHealth',action:'assign',value:{kind:'boolean',value:false}}]};
+ const scenarios=[24,25,26,100].map(health=>({name:'health-'+health,
+  initialState:{health,lowHealth:false},expectedState:{lowHealth:health<=25}}));
+ const req={ownerApproved:true,path:file,rewriteExistingFunction:true,functionName:'render',rule,scenarios};
+ const run=request=>createVibe59CodeCandidate({target:'roblox',sourceRoot:root,
+  responsibleFiles:[file],order:{vibe59CodeRequest:request}});
+ const source='local saveKey="save-v1"\nlocal function render()\n status.Text = string.format("HP %d", player:GetAttribute("Health") or 100)\n healthFill.Size = UDim2.fromScale(math.clamp((player:GetAttribute("Health") or 100) / 100, 0, 1), 1)\nend\n';
+ fs.writeFileSync(path.join(root,file),source);
+ assert.throws(()=>run(req),/FUNCTION_REWRITE_EXISTING_BEHAVIOR/);
+ assert.equal(fs.readFileSync(path.join(root,file),'utf8'),source);
+ for(const body of ['lowHealth = false\n status.Text = "ok"','health = 100','lowHealth = false -- preserve comment']){
+  fs.writeFileSync(path.join(root,file),'local function render()\n '+body+'\nend\n');
+  assert.throws(()=>run(req),/FUNCTION_REWRITE_EXISTING_BEHAVIOR/);
+ }
+ const safe='local saveKey="save-v1"\nlocal function render()\n lowHealth = false\nend\n';
+ fs.writeFileSync(path.join(root,file),safe);
+ const candidate=run(req);
+ assert.equal(candidate.vibe59TestPlan.pass,true);
+ assert.equal(candidate.sourceFunctionAutoLocated,true);
+ assert.match(candidate.edits[0].replace,/health <= 25/);
+ assert.equal(fs.readFileSync(path.join(root,file),'utf8'),safe);
+ assert.throws(()=>run({...req,rule:{...rule,otherwise:[]}}),/FUNCTION_REWRITE_EXISTING_BEHAVIOR/);
+});
+test('Vibe5.9 whole-function state machine cannot erase original event side effects',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-preserve-handler-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const machine={handlerName:'advance',stateVariable:'phase',states:['idle','active'],
+  events:['start'],transitions:[{from:'idle',to:'active',event:'start'}]};
+ const scenarios=[{name:'start',initialState:{phase:'idle'},events:['start'],
+  expectedState:{phase:'active'},expectedConsumed:[true]},{name:'repeat',initialState:{phase:'active'},
+  events:['start'],expectedState:{phase:'active'},expectedConsumed:[false]}];
+ for(const target of ['web','roblox']){
+  const file=target==='web'?'game.js':'main.luau',make=body=>target==='web'
+   ?'function advance(eventName) { '+body+' }\n'
+   :'local function advance(eventName)\n '+body+'\nend\n';
+  const run=()=>createVibe59CodeCandidate({target,sourceRoot:root,responsibleFiles:[file],
+   order:{vibe59CodeRequest:{ownerApproved:true,path:file,rewriteExistingFunction:true,machine,scenarios}}});
+  for(const body of [target==='web'?'score = score + 1; return false;':'score = score + 1\n return false','return true']){
+   const source=make(body);
+   fs.writeFileSync(path.join(root,file),source);
+   assert.throws(run,/FUNCTION_REWRITE_EXISTING_BEHAVIOR/);
+   assert.equal(fs.readFileSync(path.join(root,file),'utf8'),source);
+  }
+  fs.writeFileSync(path.join(root,file),make('return false'));
+  assert.equal(run().vibe59TestPlan.pass,true);
+ }
+});
+
+test('Vibe5.9 scoped compound rule preserves existing scalar side effects',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-compound-preservation-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const rule={when:{kind:'compare',op:'lte',left:{kind:'ref',name:'health'},right:{kind:'number',value:25}},
+  then:[{output:'lowHealth',action:'assign',value:{kind:'boolean',value:true}}],
+  otherwise:[{output:'lowHealth',action:'assign',value:{kind:'boolean',value:false}}]};
+ const scenarios=[0,24,25,26,100].map(health=>({name:'health-'+health,
+  initialState:{health,lowHealth:false,hudReady:false,visibleRows:0},
+  expectedState:{lowHealth:health<=25,hudReady:true,visibleRows:4}}));
+ for(const target of ['web','roblox']){
+  const file=target==='web'?'game.js':'main.luau',semi=target==='web'?';':'';
+  const original=(target==='web'?'const saved="save-v1";\nfunction render() {\n':'local saved="save-v1"\nlocal function render()\n')+
+   '  hudReady = true'+semi+'\n  lowHealth = false'+semi+'\n  visibleRows = 4'+semi+'\n'+(target==='web'?'}':'end')+'\n';
+  fs.writeFileSync(path.join(root,file),original);
+  const req={path:file,ownerApproved:true,rewriteExistingFunction:true,preserveExistingBody:true,functionName:'render',rule,scenarios};
+  const run=(request=req)=>createVibe59CodeCandidate({target,sourceRoot:root,
+   responsibleFiles:[file],order:{vibe59CodeRequest:request}});
+  const candidate=run();
+  assert.equal(candidate.vibe59TestPlan.pass,true);
+  assert.equal(candidate.sourceFunctionAutoLocated,true);
+  assert.ok(candidate.vibe59TestPlan.cases.every(row=>row.actualState.hudReady===true&&row.actualState.visibleRows===4));
+  assert.ok(candidate.edits[0].replace.includes('  hudReady = true'+semi+'\n'));
+  assert.ok(candidate.edits[0].replace.includes('\n  visibleRows = 4'+semi));
+  assert.equal(fs.readFileSync(path.join(root,file),'utf8'),original);
+  if(target==='web')assert.equal(candidate.vibe59JsReplay.pass,true);
+  assert.throws(()=>run({...req,preserveExistingBody:false}),/SCENARIO_COUNTEREXAMPLE/);
+  assert.throws(()=>run({...req,scenarios:scenarios.map(row=>({...row,expectedState:{lowHealth:row.expectedState.lowHealth}}))}),
+   /PRESERVATION_SCENARIOS_REQUIRED/);
+  fs.writeFileSync(path.join(root,file),original.replace('visibleRows = 4'+semi,'visibleRows = 4'+semi+'\n  lowHealth = false'+semi));
+  assert.throws(()=>run(),/FUNCTION_REWRITE_EXISTING_BEHAVIOR/);
+ }
+});
+
+test('Vibe5.9 offline audit links exact edited owners to bounded regression candidates without extra edits',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-dependency-audit-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const source='let hp=100;\nfunction hit(){hp-=10;}\nfunction resolveAttack(){hit();}\nfunction onAttack(){resolveAttack();}\nfunction refreshHud(){return hp;}\nfunction unrelated(){return 1;}\n';
+ const other='let hp=100;\nfunction hit(){hp-=10;}\nfunction otherHud(){return hp;}\n';
+ fs.writeFileSync(path.join(root,'game.js'),source);
+ fs.writeFileSync(path.join(root,'other.js'),other);
+ const edit={path:'game.js',find:'hp-=10;',replace:'hp-=9;'},second={...edit,path:'other.js'};
+ const run=(edits,responsibleFiles=['game.js','other.js'])=>evaluateVibe59OfflinePatchEvidence({
+  candidate:{edits,vibe59CodeKind:'STATE_RULE'},sourceRoot:root,responsibleFiles,target:'web'});
+ const candidate=run([edit]),audit=candidate.vibe59OfflineAudit;
+ assert.deepEqual(candidate.edits,[edit]);
+ assert.equal(audit.dependencyEvidence[0].owner,'hit');
+ assert.ok(audit.dependencyEvidence[0].upstreamPaths.some(route=>route.join('>')==='hit>resolveAttack>onAttack'));
+ assert.ok(audit.dependentRegressionTargets[0].functions.includes('refreshHud'));
+ assert.ok(!audit.dependentRegressionTargets[0].functions.includes('unrelated'));
+ assert.equal(audit.writableScopeExpansionAllowed,false);
+ assert.equal(audit.runtimeVerified,false);
+ const combined=run([edit,second]).vibe59OfflineAudit;
+ assert.equal(combined.fingerprint,run([second,edit]).vibe59OfflineAudit.fingerprint);
+ assert.ok(combined.dependentRegressionTargets.find(row=>row.path==='other.js').functions.includes('otherHud'));
+ assert.ok(!combined.dependentRegressionTargets.find(row=>row.path==='game.js').functions.includes('otherHud'));
+ assert.throws(()=>run([second],['game.js']),/UNOWNED_EDIT/);
+ assert.equal(fs.readFileSync(path.join(root,'game.js'),'utf8'),source);
+ assert.equal(fs.readFileSync(path.join(root,'other.js'),'utf8'),other);
+});
+
+test('Vibe5.9 combines two verified numeric techniques into a new bounded candidate and executes unseen inputs',()=>{
+ const proof=id=>({evidenceId:id,independentQa:'PASS',regression:'PASS',runtime:'PASS',actualPlatformRuntime:true});
+ const left={verified:true,evidenceId:'distance-x',proof:proof('distance-x'),
+  ast:['abs',['-',['param',0],['const',7]]]};
+ const right={verified:true,evidenceId:'distance-y',proof:proof('distance-y'),
+  ast:['abs',['-',['param',1],['const',11]]]};
+ const expected=(x,y)=>Math.abs(x-7)+Math.abs(y-11);
+ const rows=points=>points.map(args=>({args,output:expected(...args)}));
+ const spec={parameters:['x','y'],strategy:'evolution',maxDepth:4,maxGenerations:2,maxNodes:25,
+  verifiedConcepts:[left,right],examples:rows([[1,2],[8,15],[12,3],[-5,19],[7,11]]),
+  holdouts:rows([[20,30],[6,12],[-3,-2],[100,-100]])};
+ const candidate=synthesizeVibe59NumericAlgorithm({spec});
+ assert.equal(candidate.casesPassed,9);
+ assert.deepEqual(candidate.selectedVerifiedCombination.evidenceIds.slice().sort(),['distance-x','distance-y']);
+ assert.ok(candidate.verifiedCombinationsConsidered>0&&candidate.verifiedCombinationsConsidered<=504);
+ for(const [x,y] of [[9,10],[-40,80],[7,0],[0,11],[200,-90]])
+  assert.equal(vm.runInNewContext(candidate.expression,{x,y}),expected(x,y));
+ assert.deepEqual(synthesizeVibe59NumericAlgorithm({spec}),candidate);
+ assert.equal(candidate.runtimeVerified,false);
+ assert.equal(candidate.sourceWrite,false);
+ const simple={parameters:['x','y'],strategy:'evolution',maxGenerations:2,
+  examples:[{args:[1,2],output:3},{args:[3,5],output:8},{args:[-1,2],output:1}],
+  holdouts:[{args:[9,6],output:15},{args:[-6,-4],output:-10}]};
+ const cycle=['abs'];cycle.push(cycle);
+ for(const bad of [{...right,proof:{...right.proof,stale:true}},
+  {...right,evidenceId:left.evidenceId,proof:left.proof},{...right,ast:cycle}]){
+  const result=synthesizeVibe59NumericAlgorithm({spec:{...simple,verifiedConcepts:[left,bad]}});
+  assert.equal(result.verifiedCombinationsConsidered,0);
+  assert.equal(result.selectedVerifiedCombination,null);
+ }
+});
+
+test('Vibe5.9 skips unnecessary evolution at the zero-operation lower bound without bypassing holdouts',()=>{
+ const identity={parameters:['x'],strategy:'evolution',maxGenerations:4,
+  examples:[1,2,3].map(x=>({args:[x],output:x})),
+  holdouts:[-4,10].map(x=>({args:[x],output:x}))};
+ const result=synthesizeVibe59NumericAlgorithm({spec:identity});
+ assert.equal(result.fitness.operationUpperBound,0);
+ assert.equal(result.fitness.generations,0);
+ assert.equal(result.casesPassed,5);
+ assert.equal(result.fitness.performanceEvidence,'STATIC_OPERATOR_COUNT_ONLY');
+ assert.equal(vm.runInNewContext(result.expression,{x:-123.5}),-123.5);
+ const sum={parameters:['x','y'],strategy:'evolution',maxGenerations:4,
+  examples:[1,2,3].map(x=>({args:[x,0],output:x})),
+  holdouts:[{args:[2,3],output:5},{args:[4,5],output:9}]};
+ const corrected=synthesizeVibe59NumericAlgorithm({spec:sum});
+ assert.ok(corrected.counterexamples.length>0);
+ assert.equal(corrected.fitness.operationUpperBound,1);
+ assert.equal(corrected.casesPassed,5);
+ assert.equal(vm.runInNewContext(corrected.expression,{x:-5,y:12}),7);
+ const lab=runVibe59CodeLaboratory({spec:sum});
+ assert.equal(lab.winner.fitness.operationUpperBound,Math.min(...lab.experiments
+  .filter(row=>row.status==='EXAMPLES_AND_HOLDOUTS_PASS').map(row=>row.operationUpperBound)));
+ assert.equal(lab.runtime,'NOT_RUN');
+ assert.equal(result.runtimeVerified,false);
+});
+
+
+// [수치 경계 적대적 검사] 정답을 임의 생성하지 않고 관측 범위에서 숨은 비유한 결과를 찾는다.
+test('Vibe5.9 automatically probes zero denominators and bounded numeric extremes',()=>{
+ const spec={parameters:['x','y'],strategy:'evolution',maxGenerations:2,
+  examples:[[2,1],[6,3],[12,4]].map(args=>({args,output:args[0]/args[1]})),
+  holdouts:[[14,2],[-12,-3]].map(args=>({args,output:args[0]/args[1]}))};
+ const result=synthesizeVibe59NumericAlgorithm({spec});
+ const d=result.boundaryDiagnostics;
+ assert.equal(result.casesPassed,5);
+ assert.equal(d.emittedKnownCasesPassed,5);
+ assert.equal(d.scope,'OBSERVED_INPUT_ENVELOPE');
+ assert.ok(d.casesChecked>0&&d.casesChecked<=64);
+ assert.equal(d.expectedOutputsVerified,false);
+ assert.equal(d.runtimeVerified,false);
+ assert.equal(d.finiteWithinTestedBounds,false);
+ assert.ok(d.issues.some(row=>row.args[1]===0&&row.reason==='NON_FINITE_OUTPUT'));
+ assert.ok(d.issues.every(row=>row.args.every((n,i)=>n>=d.ranges[i][0]&&n<=d.ranges[i][1])));
+ assert.deepEqual(synthesizeVibe59NumericAlgorithm({spec}).boundaryDiagnostics,d);
+ // 기존에는 즉시 탈락했지만, 이제는 제한된 재탐색으로 안전 후보를 찾을 수 있다.
+ let strict;
+ try{strict=synthesizeVibe59NumericAlgorithm({spec:{...spec,requireFiniteBoundary:true}});}
+ catch(error){assert.match(error.message,/VIBE59_ALGORITHM_BOUNDARY_FAILURE/);}
+ if(strict){
+  assert.equal(strict.boundaryDiagnostics.finiteWithinTestedBounds,true);
+  assert.ok(strict.boundaryDiagnostics.repairRounds>0);
+  assert.equal(strict.casesPassed,5);
+ }
+ assert.equal(result.runtimeVerified,false);
+});
+test('Vibe5.9 boundary diagnostics preserve signed zero and never fabricate additional oracle cases',()=>{
+ const spec={parameters:['x'],strategy:'evolution',maxGenerations:2,requireFiniteBoundary:true,
+  examples:[-1000000,1,2].map(x=>({args:[x],output:x})),
+  holdouts:[-4,1000000].map(x=>({args:[x],output:x}))};
+ const result=synthesizeVibe59NumericAlgorithm({spec});
+ assert.equal(result.fitness.generations,0);
+ assert.equal(result.casesPassed,5);
+ assert.equal(result.boundaryDiagnostics.finiteWithinTestedBounds,true);
+ assert.equal(result.boundaryDiagnostics.emittedKnownCasesPassed,5);
+ assert.equal(result.boundaryDiagnostics.expectedOutputsVerified,false);
+ assert.deepEqual(result.boundaryDiagnostics.ranges,[[-1000000,1000000]]);
+ assert.throws(()=>synthesizeVibe59NumericAlgorithm({spec:{...spec,requireFiniteBoundary:'yes'}}),
+  /VIBE59_ALGORITHM_BOUNDARY_CONTRACT/);
+});
+test('Vibe5.9 rendered negative constants cannot become decrement tokens',()=>{
+ const spec={parameters:['x'],strategy:'evolution',maxGenerations:2,
+  examples:[-2,3,8].map(x=>({args:[x],output:x+1})),
+  holdouts:[-5,10].map(x=>({args:[x],output:x+1}))};
+ const r=synthesizeVibe59NumericAlgorithm({spec});
+ assert.equal(r.boundaryDiagnostics.emittedKnownCasesPassed,5);
+ assert.equal(vm.runInNewContext(r.expression,{x:12}),13);
+ assert.equal(renderVibe59NumericLuaAST(['-',['param',0],['const',-1]],['x']), '(x-(-1))');
+});
+
+
+// [자가수정] 유한성 요구를 정답으로 위조하지 않고 기존 탐색기에 반례 제약만 전달한다.
+test('Vibe5.9 repairs nonfinite boundary candidates using a bounded second search',()=>{
+ const points=[[2,1],[6,3],[12,4],[14,2],[-12,-3]];
+ const rows=points.map(args=>({args,output:args[0]/args[1]}));
+ const safe={verified:true,evidenceId:'bounded-division',proof:{independentQa:'PASS',regression:'PASS',
+  runtime:'PASS',actualPlatformRuntime:true},
+  ast:['select',['gt',['abs',['param',1]],['const',0.5]],
+   ['/',['param',0],['param',1]],['param',0]]};
+ const spec={parameters:['x','y'],strategy:'evolution',maxDepth:4,maxGenerations:2,
+  examples:rows.slice(0,3),holdouts:rows.slice(3),verifiedConcepts:[safe]};
+ const initial=synthesizeVibe59NumericAlgorithm({spec});
+ assert.equal(initial.boundaryDiagnostics.finiteWithinTestedBounds,false);
+ assert.equal(initial.boundaryDiagnostics.repairRounds,0);
+ const fixed=synthesizeVibe59NumericAlgorithm({spec:{...spec,requireFiniteBoundary:true}});
+ assert.equal(fixed.boundaryDiagnostics.finiteWithinTestedBounds,true);
+ assert.ok(fixed.boundaryDiagnostics.repairRounds>=1&&fixed.boundaryDiagnostics.repairRounds<=2);
+ assert.ok(fixed.boundaryDiagnostics.finiteCounterexampleCount>0);
+ assert.equal(fixed.casesPassed,5);
+ assert.equal(fixed.fitness.accuracy,1);
+ assert.equal(fixed.boundaryDiagnostics.expectedOutputsVerified,false);
+ assert.equal(fixed.runtimeVerified,false);
+ assert.equal(fixed.sourceWrite,false);
+ for(const [x,y] of points)assert.equal(vm.runInNewContext(fixed.expression,{x,y}),x/y);
+ for(const y of [0,-0,1e-10,-1e-10])assert.ok(Number.isFinite(vm.runInNewContext(fixed.expression,{x:1,y})));
+ assert.deepEqual(synthesizeVibe59NumericAlgorithm({spec:{...spec,requireFiniteBoundary:true}}),fixed);
+});
+test('Vibe5.9 does not spend boundary repair rounds on already finite candidates',()=>{
+ const spec={parameters:['x'],strategy:'evolution',requireFiniteBoundary:true,
+  examples:[-2,1,3].map(x=>({args:[x],output:x})),
+  holdouts:[-10,10].map(x=>({args:[x],output:x}))};
+ const result=synthesizeVibe59NumericAlgorithm({spec});
+ assert.equal(result.boundaryDiagnostics.repairRounds,0);
+ assert.equal(result.boundaryDiagnostics.finiteCounterexampleCount,0);
+ assert.equal(result.fitness.generations,0);
+ assert.equal(result.casesPassed,5);
+});
+
+
+// [탐색 전략 자가개선] 실패를 실제 관측 종류로 분리하고 기존 실험 예산을 지킨다.
+test('Vibe5.9 laboratory classifies search exhaustion and retries within the approved depth budget',()=>{
+ const points=[[1,2],[8,15],[12,3],[-5,19],[7,11],[20,30],[6,12],[-3,-2],[100,-100]];
+ const rows=points.map(args=>({args,output:Math.abs(args[0]-7)+Math.abs(args[1]-11)}));
+ const proof={independentQa:'PASS',regression:'PASS',runtime:'PASS',actualPlatformRuntime:true};
+ const spec={parameters:['x','y'],strategy:'evolution',maxDepth:3,maxGenerations:2,maxNodes:25,
+  verifiedConcepts:[{verified:true,evidenceId:'x',proof,ast:['abs',['-',['param',0],['const',7]]]},
+   {verified:true,evidenceId:'y',proof,ast:['abs',['-',['param',1],['const',11]]]}],
+  examples:rows.slice(0,5),holdouts:rows.slice(5)};
+ const lab=runVibe59CodeLaboratory({spec});
+ assert.equal(lab.experiments[0].failureClass,'SEARCH_DEPTH_OR_OPERATOR_COVERAGE');
+ assert.equal(lab.experiments[0].nextSearchAction,'EXPAND_APPROVED_DEPTH');
+ assert.equal(lab.experiments[1].searchAction,'EXPAND_APPROVED_DEPTH');
+ assert.equal(lab.experiments[1].status,'EXAMPLES_AND_HOLDOUTS_PASS');
+ assert.equal(lab.winner.casesPassed,9);
+ assert.equal(lab.searchDiagnostics.experimentsUsed,2);
+ assert.equal(lab.searchDiagnostics.strategyPinned,true);
+ assert.equal(lab.searchDiagnostics.familySwitches,0);
+ assert.equal(lab.searchDiagnostics.persistentLearningAuthorized,false);
+ assert.equal(lab.runtime,'NOT_RUN');
+});
+test('Vibe5.9 laboratory preserves boundary failure evidence and switches only unpinned search families',()=>{
+ const rows=[[2,1],[6,3],[12,4],[14,2],[-12,-3]].map(args=>({args,output:args[0]/args[1]}));
+ const base={parameters:['x','y'],maxDepth:1,maxGenerations:2,requireFiniteBoundary:true,
+  examples:rows.slice(0,3),holdouts:rows.slice(3)};
+ let error;
+ try{runVibe59CodeLaboratory({spec:base});}catch(e){error=e;}
+ assert.equal(error?.message,'VIBE59_ALGORITHM_NO_VERIFIED_CANDIDATE');
+ assert.equal(error?.bottleneckDiagnosis,'BOUNDARY_COUNTEREXAMPLE_UNRESOLVED');
+ assert.equal(error.experiments[0].failureSignature,'VIBE59_ALGORITHM_BOUNDARY_FAILURE');
+ assert.equal(error.experiments[0].nextSearchAction,'BUDGET_EXHAUSTED');
+ assert.equal(error.searchDiagnostics.experimentsUsed,1);
+ assert.equal(error.searchDiagnostics.runtimeVerified,false);
+ const spec={...base,maxDepth:3,maxExperiments:2};
+ let outcome;
+ try{outcome=runVibe59CodeLaboratory({spec});}catch(e){outcome=e;}
+ const trail=outcome.experiments;
+ assert.equal(trail.length,2);
+ if(trail[0].status==='NO_VERIFIED_CANDIDATE'){
+  assert.equal(trail[0].nextSearchAction,'SWITCH_SEARCH_FAMILY');
+  assert.equal(trail[1].searchMode,'EVOLUTION_FIRST');
+  assert.equal(trail[1].searchAction,'SWITCH_SEARCH_FAMILY');
+ }
+ assert.equal(outcome.searchDiagnostics.persistentLearningAuthorized,false);
+});
+test('Vibe5.9 laboratory retains emitted-source failure instead of claiming search-depth failure',()=>{
+ const spec={parameters:['return'],maxDepth:2,maxExperiments:1,
+  examples:[1,2,3].map(x=>({args:[x],output:x})),
+  holdouts:[4,5].map(x=>({args:[x],output:x}))};
+ let error;try{runVibe59CodeLaboratory({spec});}catch(e){error=e;}
+ assert.equal(error?.message,'VIBE59_ALGORITHM_NO_VERIFIED_CANDIDATE');
+ assert.equal(error?.bottleneckDiagnosis,'EMITTED_SOURCE_EXECUTION_FAILURE');
+ assert.equal(error.experiments[0].failureSignature,'VIBE59_ALGORITHM_EMITTED_SOURCE_INVALID');
+ assert.equal(error.searchDiagnostics.persistentLearningAuthorized,false);
+});
+
+
+// [반례 기반 기술 조합] 기존 검증 수치식을 조건에 따라 결합하여 미지 입력을 재검증한다.
+test('Vibe5.9 combines complementary verified concepts after an activated counterexample',()=>{
+ const proof={independentQa:'PASS',regression:'PASS',runtime:'PASS',actualPlatformRuntime:true};
+ const left={verified:true,evidenceId:'positive-mode',proof,ast:['abs',['-',['param',0],['const',7]]]};
+ const right={verified:true,evidenceId:'other-mode',proof,ast:['abs',['+',['param',0],['const',11]]]};
+ const expected=(x,mode)=>mode>0?Math.abs(x-7):Math.abs(x+11);
+ const rows=points=>points.map(args=>({args,output:expected(...args)}));
+ const spec={parameters:['x','mode'],strategy:'evolution',maxDepth:4,maxGenerations:2,maxNodes:25,
+  verifiedConcepts:[left,right],examples:rows([[3,1],[9,2],[-2,5],[30,4]]),
+  holdouts:rows([[3,-1],[9,-2],[-2,0],[30,-4],[7,1]])};
+ const result=synthesizeVibe59NumericAlgorithm({spec});
+ assert.equal(result.casesPassed,9);
+ assert.ok(result.counterexamples.length>=1);
+ assert.ok(result.verifiedConditionalCombinationsConsidered>0&&result.verifiedConditionalCombinationsConsidered<=128);
+ assert.equal(result.selectedVerifiedCombination.operator,'select');
+ assert.deepEqual(result.selectedVerifiedCombination.evidenceIds.slice().sort(),['other-mode','positive-mode']);
+ for(const [x,mode] of [[-80,3],[80,-3],[7,0],[-11,1],[4,0],[12,-2]])
+  assert.equal(vm.runInNewContext(result.expression,{x,mode}),expected(x,mode));
+ assert.deepEqual(synthesizeVibe59NumericAlgorithm({spec}),result);
+ assert.equal(result.runtimeVerified,false);
+ assert.equal(result.sourceWrite,false);
+ const allPositive={...spec,holdouts:rows([[20,1],[-30,2]])};
+ const firstPass=synthesizeVibe59NumericAlgorithm({spec:allPositive});
+ assert.equal(firstPass.counterexamples.length,0);
+ assert.equal(firstPass.verifiedConditionalCombinationsConsidered,0);
+ const stale={...right,proof:{...proof,stale:true}};
+ let candidate;
+ try{candidate=synthesizeVibe59NumericAlgorithm({spec:{...spec,verifiedConcepts:[left,stale]}});}
+ catch(error){assert.match(error.message,/NO_VERIFIED_CANDIDATE/);}
+ if(candidate){
+  assert.equal(candidate.verifiedConditionalCombinationsConsidered,0);
+  assert.ok(!candidate.selectedVerifiedCombination?.evidenceIds.includes('other-mode'));
+ }
+});
+
+test('Vibe5.9 candidate audit includes newly introduced call and state dependencies without writing source',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-projected-regression-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const source='let hp=100;\nlet mana=50;\nfunction hit(){hp-=10;}\nfunction charge(){mana-=5;}\nfunction manaHud(){return mana;}\nfunction unrelated(){return 1;}\n';
+ fs.writeFileSync(path.join(root,'game.js'),source);
+ const edit={path:'game.js',find:'hp-=10;',replace:'hp-=10;charge();'};
+ const audit=evaluateVibe59OfflinePatchEvidence({candidate:{edits:[edit],vibe59CodeKind:'STATE_RULE'},sourceRoot:root,responsibleFiles:['game.js'],target:'web'}).vibe59OfflineAudit;
+ assert.ok(!audit.dependencyEvidence[0].downstreamPaths.some(route=>route.includes('charge')));
+ assert.ok(audit.projectedDependencyEvidence[0].downstreamPaths.some(route=>route.join('>')==='hit>charge'));
+ assert.ok(audit.dependentRegressionTargets[0].functions.includes('manaHud'));
+ assert.ok(!audit.dependentRegressionTargets[0].functions.includes('unrelated'));
+ assert.equal(audit.runtimeVerified,false);
+ assert.equal(audit.writableScopeExpansionAllowed,false);
+ assert.equal(fs.readFileSync(path.join(root,'game.js'),'utf8'),source);
 });

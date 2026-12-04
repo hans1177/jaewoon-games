@@ -17,6 +17,8 @@
 
 ## 1. 그림 (2D 원화·UI)
 
+2026-12-04 메뉴 부족분 우선순위: 선장실·동료 64장(VISUAL_REMAKE_BRIEF.md 0~3절) → 백과 문양 16종 및 게임용 3개(ENCYCLOPEDIA_BRIEF.md 11~12절) → 카드배틀 미등록 43개(MOBILE_GRADE_BRIEF.md 5-1절) → 시설 담당자 8장(VISUAL_REMAKE_BRIEF.md 4절). 기존 공통 배너 추가 제작 금지. 신규 키 실제 연결·촬영까지 별도 검증.
+
 | 만드는 것 | 정본(먼저) | 더 볼 것 | 드롭박스 | 파일 이름 예 |
 |---|---|---|---|---|
 | 카드 원화(대륙·지식·사건) | **`CARD_ART_PROMPTS.md`** | `CARD_SIZE_UI_GUIDE.md`, `CARD_BATTLE_HANDOFF.md` | `CardArt` | `eu_01.png` |
@@ -24,7 +26,7 @@
 | 주인공·동료·담당자 초상 | **`VISUAL_REMAKE_BRIEF.md`** | `PORTRAITS.md` | `Portraits` | `<이름>.png` |
 | 메뉴창·버튼·아이콘·프레임 | **`MENU_UI_BRIEF.md`** | `READ_FIRST.md` 3절(아이콘 규칙) | `CardArt`·`Icons` | `ui_menu_icons_4.png` |
 | 메뉴 배너 원화 | **`MENU_UI_BRIEF.md`** 6절 | `READ_FIRST.md` 3-1절 | `CardArt` | `menu_<메뉴>_<번호>.jpg` |
-| 이벤트 장면·카드 획득 연출 | **`EVENT_SCENES.md`** | — | `CardArt` | 문서 안 목록 |
+| 이벤트 장면·카드 획득 연출 **원화 97장 전량 재제작/신규** | **`EVENT_SCENES.md`** | `ASSET_MANAGEMENT.md` | `CardArt` | `event_<id>.jpg` (문서 내 97개 목록) |
 | 백과 원화·해설 | **`ENCYCLOPEDIA_BRIEF.md`** | `encyclopedia_articles_needed.csv` | `CardArt` | `<카드id>.png` |
 | 흥정 미니게임 그림·상인 표정 | **`HAGGLE_MINIGAME_BRIEF.md`** | — | `CardArt` | 문서 안 목록 |
 | 보스 소개 원화 | **`BOSS_BRIEF.md`** 5절 | — | `CardArt` | `boss_<id>.png` |
