@@ -123,8 +123,9 @@ jobs:
     # Result callbacks and stateless refills use ubuntu-latest because the ARM control pool was observed queued
     # while ubuntu-latest game workers were actively running. Push/manual reserve stays on slim.
     runs-on: ${{ (github.event_name == 'repository_dispatch' && (github.event.action == 'vibe2-fanin-refill' || github.event.action == 'vibe2-neuron-complete') && 'ubuntu-latest' || 'ubuntu-slim') }}
-    # 예약 전 준비·계획과 저장 충돌 재시도가 7분에 잘려 작업자 실행이 사라지지 않게 한다.
-    timeout-minutes: 15
+    # 전체 메인 소스 준비가 지연되어도 검증과 실제 배정 시간을 확보한다.
+    # 다운로드 자체는 아래에서 제한 및 재시도하며 러너/병렬성은 그대로 유지한다.
+    timeout-minutes: 40
     # Reserve runs are run-unique. Shared queue writes use optimistic fetch/reset/replan/push retry,
     # so fan-in refill wakes must not serialize by lane or occupy a single pending concurrency slot.
     outputs:
@@ -416,18 +417,65 @@ jobs:
               requested_contract_sha="$(node -e "const fs=require('fs');const e=JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH,'utf8'));process.stdout.write(String(e.client_payload?.contract_sha||''))")"
             fi
           fi
-          if [ -n "$requested_contract_sha" ]; then
-            git fetch --depth=1 --no-tags origin "$requested_contract_sha" --quiet
-          else
-            git fetch --depth=1 --no-tags origin main --quiet
+          # [배정 소스 준비] 대용량 전체 소스의 네트워크 지연과 체크아웃 지연을 구분한다.
+          # 콜백은 요청된 정확한 커밋, 일반 배정은 현재 main만 사용한다.
+          contract_ref="${requested_contract_sha:-main}"
+          # [자산 배정 전용] 이미 계획된 큐를 소비하는 현재 계약에만 부분 소스를 준비한다.
+          # 과거 콜백 계약, 전체 게임 재계획, 실제 작업자 및 독립 품질·보안 검사는 기존 전체 소스를 유지한다.
+          source_scope=FULL
+          if [ "$VIBE2_EXECUTION_LANE" = 'asset-development' ] && { [ -z "$requested_contract_sha" ] || [ "$requested_contract_sha" = "$GITHUB_SHA" ]; }; then
+            source_scope=ASSET_QUEUE_ONLY
+          fi
+          echo "VIBE2_RESERVE_CONTRACT_SOURCE_SCOPE=$source_scope"
+          fetch_ok=0
+          for fetch_attempt in 1 2; do
+            echo "VIBE2_RESERVE_CONTRACT_FETCH_START=$fetch_attempt:$contract_ref"
+            fetch_rc=0
+            if [ "$source_scope" = 'ASSET_QUEUE_ONLY' ]; then
+              # 명령 단위 설정으로 기존 제어 저장소의 origin 설정을 바꾸지 않는다.
+              timeout --kill-after=10s 14m git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=90 -c remote.origin.promisor=true -c remote.origin.partialclonefilter=blob:none fetch --filter=blob:none --depth=1 --no-tags --progress origin "$contract_ref" || fetch_rc=$?
+            else
+              timeout --kill-after=10s 14m git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=90 fetch --depth=1 --no-tags --progress origin "$contract_ref" || fetch_rc=$?
+            fi
+            if [ "$fetch_rc" = 0 ]; then
+              fetch_ok=1
+              echo "VIBE2_RESERVE_CONTRACT_FETCH_DONE=$fetch_attempt"
+              break
+            else
+              echo "VIBE2_RESERVE_CONTRACT_FETCH_FAILED=$fetch_attempt:$fetch_rc" >&2
+              if [ "$fetch_attempt" = 1 ]; then sleep 5; fi
+            fi
+          done
+          if [ "$fetch_ok" != 1 ]; then
+            echo 'FAILURE_STAGE=RESERVE_CONTRACT_FETCH' >&2
+            exit 1
           fi
           contract_sha="$(git rev-parse FETCH_HEAD)"
+          if [ -n "$requested_contract_sha" ]; then
+            test "$contract_sha" = "$requested_contract_sha"
+          fi
           git worktree remove --force /tmp/vibe2-main 2>/dev/null || true
           rm -rf /tmp/vibe2-main
           git worktree prune
           # 소스 식별: 고정된 main의 Git 트리 정보를 보존하고 LFS 자동 다운로드는 하지 않는다.
-          GIT_LFS_SKIP_SMUDGE=1 git worktree add --detach /tmp/vibe2-main "$contract_sha" >/dev/null
+          echo "VIBE2_RESERVE_CONTRACT_CHECKOUT_START=$contract_sha"
+          if [ "$source_scope" = 'ASSET_QUEUE_ONLY' ]; then
+            # 공용 도구·정책·자산·계약 QA는 남기고 실제 게임별 소스만 제외한다.
+            # Git 트리/커밋은 그대로 보존한다. 누락된 경로를 성공으로 간주하지 않는다.
+            if ! git worktree add --detach --no-checkout /tmp/vibe2-main "$contract_sha" \
+              || ! GIT_LFS_SKIP_SMUDGE=1 timeout --kill-after=10s 14m git -C /tmp/vibe2-main -c http.lowSpeedLimit=1 -c http.lowSpeedTime=90 -c remote.origin.promisor=true -c remote.origin.partialclonefilter=blob:none sparse-checkout set --no-cone '/*' '!/roblox-games/' '!/unity-games/' '!/web-games/' '!/unreal-games/' '!/godot-games/' '!/uefn-games/' \
+              || ! GIT_LFS_SKIP_SMUDGE=1 timeout --kill-after=10s 14m git -C /tmp/vibe2-main -c http.lowSpeedLimit=1 -c http.lowSpeedTime=90 -c remote.origin.promisor=true -c remote.origin.partialclonefilter=blob:none reset --hard "$contract_sha"; then
+              echo 'FAILURE_STAGE=RESERVE_CONTRACT_CHECKOUT' >&2
+              exit 1
+            fi
+            echo "VIBE2_RESERVE_CONTRACT_MATERIALIZED_FILES=$(git -C /tmp/vibe2-main ls-files -t | awk '$1 != \"S\" {n++} END {print n+0}')"
+            echo "VIBE2_RESERVE_CONTRACT_TREE_FILES=$(git -C /tmp/vibe2-main ls-files | wc -l)"
+          elif ! GIT_LFS_SKIP_SMUDGE=1 git worktree add --detach /tmp/vibe2-main "$contract_sha"; then
+            echo 'FAILURE_STAGE=RESERVE_CONTRACT_CHECKOUT' >&2
+            exit 1
+          fi
           test "$(git -C /tmp/vibe2-main rev-parse HEAD)" = "$contract_sha"
+          echo "VIBE2_RESERVE_CONTRACT_CHECKOUT_DONE=$contract_sha"
           # An old callback contract must not silently execute index summaries.
           grep -q '^export function unpackVibeQueueStorage' /tmp/vibe2-main/tools/vibe2-queue-control.mjs
           test -f /tmp/vibe2-main/vibe2-runtime.json
@@ -595,7 +643,15 @@ jobs:
           playbooks="$learning_root/company-learning/vibe3-task-playbooks.json"
           rm -rf "$learning_root"
           mkdir -p "$learning_root/company-learning"
-          git fetch --depth=1 --no-tags origin vibe2-learning-runtime --quiet
+          # [학습 원본 복구] 얕은 저장소의 pack delta 불일치 시 동일 브랜치를 협상 없이 재수신한다.
+          # 실패한 FETCH_HEAD, 이전 학습 파일, 미검증 대체 데이터로 작업자를 시작하지 않는다.
+          if ! timeout --kill-after=10s 3m git fetch --depth=1 --no-tags origin vibe2-learning-runtime --quiet; then
+            echo 'VIBE2_LEARNING_MEMORY_FETCH_RETRY=REFETCH_SAME_BRANCH' >&2
+            if ! timeout --kill-after=10s 3m git fetch --refetch --depth=1 --no-tags origin vibe2-learning-runtime --quiet; then
+              echo 'FAILURE_STAGE=VERIFIED_LEARNING_MEMORY_FETCH' >&2
+              exit 1
+            fi
+          fi
           learning_sha="$(git rev-parse FETCH_HEAD)"
           test -n "$learning_sha"
           git show "$learning_sha:company-learning/vibe3-task-playbooks.json" > "$playbooks"
@@ -1334,32 +1390,53 @@ jobs:
           }
           NODE
 
-          # Reuse the existing ASSET_DEVELOPMENT lane when queued asset priority
-          # blocks GAME_PRIMARY and delayed 24H schedule has not awakened it.
-          # Never steal asset file locks or dispatch while an asset run may be active.
+          # [자산 자동 호출] 게임 작업 충돌 없이도 정식 배정기가 실행 가능 자산을 찾으면 호출한다.
+          # 기존 자산 레인과 실행 중복 검사, 책임 파일 충돌 검증을 유지한다.
           if [ "$VIBE2_EXECUTION_LANE" = 'game-primary' ] \
-            && grep -q '=>queued-asset-reservation-priority@' /tmp/vibe2-reserve.log; then
-            if gh api "repos/$GITHUB_REPOSITORY/actions/runs?status=queued&per_page=100" > /tmp/vibe2-asset-wake-queued.json 2>/dev/null \
-              && gh api "repos/$GITHUB_REPOSITORY/actions/runs?status=in_progress&per_page=100" > /tmp/vibe2-asset-wake-running.json 2>/dev/null; then
+            && jq -e '.scheduler.assetRefillReady == true' /tmp/vibe2-batch.json >/dev/null; then
+            # 전체 저장소의 100건 첫 페이지가 아닌 기존 Core 워크플로 전체 활성 페이지를 확인한다.
+            asset_wake_api="repos/$GITHUB_REPOSITORY/actions/workflows/vibe2-continuous-core.yml/runs"
+            if gh api --paginate --slurp "$asset_wake_api?status=queued&per_page=100" > /tmp/vibe2-asset-wake-queued.json 2>/dev/null \
+              && gh api --paginate --slurp "$asset_wake_api?status=in_progress&per_page=100" > /tmp/vibe2-asset-wake-running.json 2>/dev/null \
+              && gh api --paginate --slurp "$asset_wake_api?status=pending&per_page=100" > /tmp/vibe2-asset-wake-pending.json 2>/dev/null \
+              && gh api --paginate --slurp "$asset_wake_api?status=requested&per_page=100" > /tmp/vibe2-asset-wake-requested.json 2>/dev/null; then
               if node - <<'ASSET_WAKE_CHECK'
           const fs=require('fs');
-          const records=['/tmp/vibe2-asset-wake-queued.json','/tmp/vibe2-asset-wake-running.json']
-            .map(file=>JSON.parse(fs.readFileSync(file,'utf8')).workflow_runs);
-          if(records.some(rows=>!Array.isArray(rows)||rows.length>=100))process.exit(1);
-          const active=records.flat().some(run=>
-            run.path==='.github/workflows/vibe2-continuous-core.yml'
-            &&String(run.display_title||'').endsWith('· asset-development'));
-          process.exit(active?1:0);
+          try {
+            const records=['queued','running','pending','requested'].map(status=>{
+              const pages=JSON.parse(fs.readFileSync('/tmp/vibe2-asset-wake-'+status+'.json','utf8'));
+              if(!Array.isArray(pages)||!pages.length||pages.some(p=>!Array.isArray(p.workflow_runs)
+                ||!Number.isSafeInteger(p.total_count)||p.total_count<0))throw Error('INVALID_PAGES');
+              const rows=pages.flatMap(p=>p.workflow_runs);
+              if(rows.some(run=>!Number.isSafeInteger(run.id)||typeof run.path!=='string'
+                ||typeof run.display_title!=='string'))throw Error('INVALID_RUN');
+              if(new Set(rows.map(run=>run.id)).size<Math.max(...pages.map(p=>p.total_count)))
+                throw Error('INCOMPLETE_PAGES');
+              return rows;
+            });
+            const active=records.flat().some(run=>
+              run.path==='.github/workflows/vibe2-continuous-core.yml'
+              &&String(run.display_title||'').endsWith('· asset-development'));
+            process.exit(active?1:0);
+          } catch(error) {
+            console.error('VIBE2_ASSET_PRIORITY_WAKE_STATUS_UNVERIFIED='+error.message);
+            process.exit(2);
+          }
           ASSET_WAKE_CHECK
               then
                 if gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/vibe2-continuous-core.yml/dispatches" \
-                  -f 'ref=main' -f 'inputs[execution_lane]=asset-development' -f 'inputs[lane_max]=8' >/dev/null; then
+                  -f 'ref=main' -f 'inputs[execution_lane]=asset-development' -f 'inputs[lane_max]=63' >/dev/null; then
                   echo 'VIBE2_ASSET_PRIORITY_WAKE=DISPATCHED_EXISTING_ASSET_LANE'
                 else
                   echo 'VIBE2_ASSET_PRIORITY_WAKE=FAILED_GITHUB_DISPATCH' >&2
                 fi
               else
-                echo 'VIBE2_ASSET_PRIORITY_WAKE=DEDUPED_OR_UNKNOWN'
+                asset_wake_status=$?
+                if [ "$asset_wake_status" -eq 1 ]; then
+                  echo 'VIBE2_ASSET_PRIORITY_WAKE=DEDUPED_OR_UNKNOWN'
+                else
+                  echo 'VIBE2_ASSET_PRIORITY_WAKE=SKIPPED_STATUS_UNAVAILABLE'
+                fi
               fi
             else
               echo 'VIBE2_ASSET_PRIORITY_WAKE=SKIPPED_STATUS_UNAVAILABLE'
@@ -1971,8 +2048,27 @@ jobs:
           const root=process.env.CONTRACT_ROOT;
           const order=JSON.parse(fs.readFileSync('/tmp/vibe2-work-order.json','utf8'));
           const mod=await import(pathToFileURL(root+'/tools/vibe2-source-worker.mjs').href);
-          const result=mod.executeDeclaredNativeDccAuthoringVerification({cwd:root,order});
-          if(result.required===true&&result.executed!==true)throw new Error('NATIVE_DCC_AUTHORING_EXECUTION_REQUIRED');
+          // 로블록스 원본 다운로드는 잠금 획득 후 실제 후보 작업에서 이루어진다.
+          // 정확한 원본 예약만 사전 실행을 보류하며, 후보 작업의 실물 제작 검증은 필수다.
+          const deferPinnedSourceVerification=String(order.target||'').toLowerCase()==='roblox'
+            &&mod.assetDevelopmentTask(order)
+            &&order.compiledWorkContract?.workLock?.requiredBeforeSourceWrite===true
+            &&(order.assetProduction?.nativeAuthoringExecution?.dcc?.executionRecipes||[]).some(recipe=>
+              recipe.automaticLibraryDerivative===true
+              &&(order.assetProduction?.assetSupplySummary?.nextActions||[]).some(row=>{
+                const e=row.externalAcquisition;
+                return row.action==='ACQUIRE_ADAPT'&&row.reason==='CURRENT_GAME_MISSING_ROLE_CC0_SOURCE'
+                  &&row.automaticSourceSelectionAuthorized===true&&row.similarCC0VisualProxy!==true
+                  &&e?.sourceType==='SHARED_ORIGINAL_ARCHIVE'&&e.downloaded===false
+                  &&e.acquisitionState==='PINNED_ARCHIVE_ON_DEMAND_DOWNLOAD_REQUIRED'
+                  &&e.sourceId===recipe.librarySourceAssetId&&e.localSourcePath===recipe.sourceModel
+                  &&/^[a-f0-9]{64}$/.test(e.sourceHash||'')&&e.sourceHash===recipe.librarySourceSha256;
+              }));
+          const result=deferPinnedSourceVerification
+            ?{required:true,executed:false,status:'PENDING_LOCKED_CANDIDATE_SOURCE_HYDRATION',
+              candidateUsable:false,persistedForCandidate:false,allRecipesPassed:false}
+            :mod.executeDeclaredNativeDccAuthoringVerification({cwd:root,order});
+          if(!deferPinnedSourceVerification&&result.required===true&&result.executed!==true)throw new Error('NATIVE_DCC_AUTHORING_EXECUTION_REQUIRED');
           fs.writeFileSync('/tmp/vibe2-dcc-authoring-evidence.json',JSON.stringify(result,null,2)+'\n');
           console.log('VIBE2_NATIVE_DCC_AUTHORING_STATUS='+String(result.status||'NOT_REQUIRED'));
           console.log('VIBE2_NATIVE_DCC_AUTHORING_RECIPES='+Number(result.recipeCount||0));
@@ -2278,6 +2374,9 @@ jobs:
           else
             echo 'VIBE2_VERIFIED_CODE_PATTERN_SOURCE=UNAVAILABLE_FAIL_CLOSED'
           fi
+
+          # 기존 학습 엔진 상태를 동일한 정식 상태 체크아웃에서 읽기 전용으로 전달한다.
+          export VIBE2_VERIFIED_LEARNING_STATE_PATH="$GITHUB_WORKSPACE/.vibe2/learning-motor-state.json"
 
           cd "$candidate_dir"
           verify_candidate_shared_context_sha() {
