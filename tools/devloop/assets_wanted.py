@@ -1458,7 +1458,7 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
 # 기존 5분 확보/저장 절차에서만 호출하며 변환·승인·등록을 주장하지 않는다.
 def verify_polyhaven_source_pack(data, proof):
     asset = proof.get("publisherAssetId", "")
-    if (asset not in ("wooden_crate_01", "wooden_crate_02", "chinese_stool", "chinese_cabinet", "chinese_console_table", "chinese_armchair", "chinese_screen_panels", "chinese_tea_table", "wooden_lantern_01")
+    if (asset not in ("wooden_crate_01", "wooden_crate_02", "chinese_stool", "chinese_cabinet", "chinese_console_table", "chinese_armchair", "chinese_screen_panels", "chinese_tea_table", "chinese_commode", "chinese_sofa", "chinese_chandelier", "wooden_lantern_01")
             or proof.get("sourceAcquisition") != "POLYHAVEN_SOURCE_PACK_HELD_ONLY"
             or proof.get("sourcePage") != "https://polyhaven.com/a/" + asset
             or proof.get("licenseEvidenceUrl") != "https://polyhaven.com/license"
@@ -1835,6 +1835,9 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
         ("chinese_armchair", china_targets, "Kirill Sannikov"),
         ("chinese_screen_panels", china_targets, "Kirill Sannikov"),
         ("chinese_tea_table", china_targets, "Kirill Sannikov"),
+        ("chinese_commode", china_targets, "Kirill Sannikov"),
+        ("chinese_sofa", china_targets, "Kirill Sannikov"),
+        ("chinese_chandelier", china_targets, "Kirill Sannikov"),
         ("wooden_lantern_01", lantern_targets, "James Ray Cock"),
         ("wooden_crate_01", targets, "Poly Haven (individual creator verification pending)"),
         ("wooden_crate_02", targets, "Poly Haven (individual creator verification pending)"),
