@@ -1,9 +1,15 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-04 19:21 UTC
+갱신: 2026-12-04 23:42 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-04T23:42Z | `/Vibe2Transfer/inbox/Naval/sea_med_east_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T23:42Z | `/Vibe2Transfer/inbox/Naval/sea_bengal_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T23:42Z | `/Vibe2Transfer/inbox/Naval/sea_japan_sea_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T23:42Z | `/Vibe2Transfer/inbox/Naval/sea_swahili_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T23:42Z | `/Vibe2Transfer/inbox/Naval/sea_malacca_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T23:42Z | `/Vibe2Transfer/inbox/Terrain/field_elmina_goldfields.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-04T19:21Z | `/Vibe2Transfer/inbox/Naval/sea_med_west_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_west_africa_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_spice_islands_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
@@ -78,9 +84,3 @@
 | 2026-12-04T11:24Z | `/Vibe2Transfer/inbox/CardArt/event_treasure_wreck.jpg` | 후보 반입 |  |
 | 2026-12-04T11:24Z | `/Vibe2Transfer/inbox/CardArt/event_zanzibar.jpg` | 후보 반입 |  |
 | 2026-12-04T11:24Z | `/Vibe2Transfer/inbox/CardArt/event_tsunami.jpg` | 후보 반입 |  |
-| 2026-12-04T11:24Z | `/Vibe2Transfer/inbox/CardArt/event_anglo_dutch_war.jpg` | 후보 반입 |  |
-| 2026-12-04T11:24Z | `/Vibe2Transfer/inbox/CardArt/event_chart_north_sea.jpg` | 후보 반입 |  |
-| 2026-12-04T11:24Z | `/Vibe2Transfer/inbox/CardArt/event_volcano.jpg` | 후보 반입 |  |
-| 2026-12-04T11:24Z | `/Vibe2Transfer/inbox/CardArt/event_chart_east_asia.jpg` | 후보 반입 |  |
-| 2026-12-04T11:24Z | `/Vibe2Transfer/inbox/CardArt/event_chart_caribbean.jpg` | 후보 반입 |  |
-| 2026-12-04T11:24Z | `/Vibe2Transfer/inbox/CardArt/event_chart_mediterranean.jpg` | 후보 반입 |  |
