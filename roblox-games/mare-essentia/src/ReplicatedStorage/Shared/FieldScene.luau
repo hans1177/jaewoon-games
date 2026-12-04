@@ -242,14 +242,13 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 					elseif stock or (woodTone and not guard and not iron) then
 						material, tint, reflectance = Enum.Material.Wood, Color3.fromRGB(116, 84, 52), 0
 					elseif handle then
-						material = if family == "axe" or family == "blunt" or family == "spear" then Enum.Material.Wood else Enum.Material.Leather
-						tint, reflectance = Color3.fromRGB(77, 55, 38), 0
+						material, tint, reflectance = Enum.Material.Leather, Color3.fromRGB(77, 55, 38), 0
 					elseif guard or (brassTone and not stock and not edge) then
-						material, tint, reflectance = Enum.Material.Metal, Color3.fromRGB(142, 121, 80), 0.025
+						material, tint, reflectance = Enum.Material.Metal, Color3.fromRGB(142, 121, 80), 0.032
 					elseif edge then
-						material, tint, reflectance = Enum.Material.Metal, Color3.fromRGB(172, 182, 187), 0.035
+						material, tint, reflectance = Enum.Material.Metal, Color3.fromRGB(172, 182, 187), 0.055
 					elseif iron or family == "firearm" and weapon.id ~= "crossbow" then
-						material, tint, reflectance = Enum.Material.Metal, Color3.fromRGB(95, 104, 110), 0.02
+						material, tint, reflectance = Enum.Material.Metal, Color3.fromRGB(95, 104, 110), 0.035
 					elseif family == "bow" or weapon.id == "crossbow" or family == "spear" then
 						material, tint, reflectance = Enum.Material.Wood, Color3.fromRGB(116, 84, 52), 0
 					elseif family == "axe" or family == "blunt" or family == "blade" or family == "dagger" then
