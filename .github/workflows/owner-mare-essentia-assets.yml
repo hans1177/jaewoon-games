@@ -622,6 +622,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: node tools/mare-essentia-upload-assets.mjs --animal-source-preflight
 
+      # [이미지 검수] 기존 승인 장부를 등록 후보 탐지 전에 갱신하여 같은 실행에서 실제 등록까지 이어간다.
+      - name: Review Dropbox images before Blender
+        id: dropbox_image_review
+        if: ${{ always() && inputs.studio_reregister != true }}
+        continue-on-error: true
+        timeout-minutes: 14
+        env:
+          VIBE2_VISION_MODEL: ${{ vars.VIBE2_VISION_MODEL }}
+          VIBE2_LOCAL_AI_OWNER_APPROVED: ${{ vars.VIBE2_LOCAL_AI_OWNER_APPROVED }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tools/company-shared-context.mjs
+          node tools/mare-essentia-upload-assets.mjs --dropbox-image-visual-review
+
       # [원화 등록 복구] 메인에 승인된 실물 원화가 등록표보다 새로우면 정기 실행도 기존 전체 등록기를 사용한다.
       - name: Select existing full registration for pending approved card originals
         id: card_recovery
@@ -1115,21 +1130,6 @@ jobs:
         run: |
           set -euo pipefail
           node --test --test-name-pattern='Mare external CC0 (nau|coastal) original hull and Roblox registration integrity' qa/company-roblox-dedicated-experience.test.mjs
-
-      # [이미지 검수] 블렌더 설치·렌더와 독립적으로 기존 승인 장부에 기록한다.
-      - name: Review Dropbox images before Blender
-        id: dropbox_image_review
-        if: ${{ always() && inputs.studio_reregister != true }}
-        continue-on-error: true
-        timeout-minutes: 14
-        env:
-          VIBE2_VISION_MODEL: ${{ vars.VIBE2_VISION_MODEL }}
-          VIBE2_LOCAL_AI_OWNER_APPROVED: ${{ vars.VIBE2_LOCAL_AI_OWNER_APPROVED }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          node tools/company-shared-context.mjs
-          node tools/mare-essentia-upload-assets.mjs --dropbox-image-visual-review
 
       # [동물 원본 시각 증거] 기존 무료 Blender 검사기를 같은 등록 흐름에서 사용한다.
       - name: Prepare free Blender source preview
