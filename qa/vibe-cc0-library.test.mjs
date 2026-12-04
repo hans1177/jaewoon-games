@@ -98,6 +98,22 @@ test('공용 원본 압축파일은 해시가 고정된 출처에만 기존 로�
   assert.equal(plan({...args,sourceId:'archive'}).picks[0].src.mareSharedArchive.path,path.join(repo,sourcePath));
   assert.equal(plan({...args,sourceId:'other'}).picks[0].src.mareSharedArchive,undefined);
 });
+test('중앙 음향 원본 URL로 기존 압축파일 해시를 연결하고 충돌 및 유사 이름을 제외한다',()=>{
+  const repo=tmp(),lib=tmp(),digest='a'.repeat(64),sourcePath='assets/external/shared.zip';
+  const selected=src({id:'audio-source',category:'AUDIO',sourceUrl:'https://example.com/audio',downloadUrl:'https://example.com/audio.zip'});
+  const reg={assets:[],externalSources:[selected]};
+  const archive={sourcePath,sourceOnly:true,licenseDeclared:'CC0',sha256:digest,bytes:9,sourceUrl:selected.downloadUrl,licenseEvidenceUrl:'https://example.com/license'};
+  const manifest='assets/asset-manifest.json';
+  mk(repo,{[sourcePath]:'zip bytes',[manifest]:JSON.stringify({sharedOriginalArchives:{packs:[archive]}})});
+  const args={registry:reg,repoRoot:repo,libDir:lib,sourceId:selected.id,minPerFamily:{}};
+  const pick=()=>plan(args).picks[0].src;
+  assert.equal(pick().downloadSha256,digest);
+  assert.equal(pick().mareSharedArchive.path,path.join(repo,sourcePath));
+  mk(repo,{[manifest]:JSON.stringify({sharedOriginalArchives:{packs:[{...archive,sourceUrl:'https://other.example/audio.zip'}]}})});
+  assert.equal(pick().mareSharedArchive,undefined);
+  mk(repo,{[manifest]:JSON.stringify({sharedOriginalArchives:{packs:[archive,{...archive,sha256:'b'.repeat(64)}]}})});
+  assert.equal(pick().mareSharedArchive,undefined);
+});
 test('부족 계산과 후보 선택: 부족한 분야만, CC0·자동허용·미리받기금지 규칙을 지키는 출처만', () => {
   const repo=tmp();mk(repo,{'a/1.obj':OBJ});
   const reg={assets:[{id:'x',license:'CC0',family:'PROP',sourceFiles:['a/1.obj']},{id:'y',license:'CC0',family:'PROP',sourceFiles:['missing.obj']},{id:'z',license:'CC-BY',family:'PROP',sourceFiles:['a/1.obj']}],
