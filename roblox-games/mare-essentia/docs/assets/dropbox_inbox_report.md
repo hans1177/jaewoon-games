@@ -1,9 +1,19 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-04 11:25 UTC
+갱신: 2026-12-04 11:51 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-04T11:51Z | `/Vibe2Transfer/inbox/CardArt/event_regime_change.jpg` | 후보 반입 |  |
+| 2026-12-04T11:51Z | `/Vibe2Transfer/inbox/CardArt/event_bank_crash.jpg` | 후보 반입 |  |
+| 2026-12-04T11:50Z | `/Vibe2Transfer/inbox/CardArt/event_gold_rush.jpg` | 후보 반입 |  |
+| 2026-12-04T11:50Z | `/Vibe2Transfer/inbox/CardArt/event_silver_fleet.jpg` | 후보 반입 |  |
+| 2026-12-04T11:50Z | `/Vibe2Transfer/inbox/CardArt/event_royal_patron.jpg` | 후보 반입 |  |
+| 2026-12-04T11:50Z | `/Vibe2Transfer/inbox/CardArt/event_peace_treaty.jpg` | 후보 반입 |  |
+| 2026-12-04T11:50Z | `/Vibe2Transfer/inbox/CardArt/event_chart_world.jpg` | 후보 반입 |  |
+| 2026-12-04T11:50Z | `/Vibe2Transfer/inbox/CardArt/event_chart_pacific.jpg` | 후보 반입 |  |
+| 2026-12-04T11:50Z | `/Vibe2Transfer/inbox/CardArt/event_chart_south_america.jpg` | 후보 반입 |  |
+| 2026-12-04T11:50Z | `/Vibe2Transfer/inbox/CardArt/event_chart_west_europe.jpg` | 후보 반입 |  |
 | 2026-12-04T11:24Z | `/Vibe2Transfer/inbox/CardArt/event_trade_boom.jpg` | 후보 반입 |  |
 | 2026-12-04T11:24Z | `/Vibe2Transfer/inbox/CardArt/event_new_route.jpg` | 후보 반입 |  |
 | 2026-12-04T11:24Z | `/Vibe2Transfer/inbox/CardArt/event_monsoon_fail.jpg` | 후보 반입 |  |
@@ -74,13 +84,3 @@
 | 2026-12-04T08:49Z | `/Vibe2Transfer/inbox/CardArt/event_fx_nystad.jpg` | 후보 반입 |  |
 | 2026-12-04T08:49Z | `/Vibe2Transfer/inbox/CardArt/event_fx_bengal_famine.jpg` | 후보 반입 |  |
 | 2026-12-04T08:49Z | `/Vibe2Transfer/inbox/CardArt/event_fx_great_hurricane.jpg` | 후보 반입 |  |
-| 2026-12-04T08:49Z | `/Vibe2Transfer/inbox/CardArt/event_fx_venice_plague.jpg` | 후보 반입 |  |
-| 2026-12-04T08:49Z | `/Vibe2Transfer/inbox/CardArt/event_fx_madras_founded.jpg` | 후보 반입 |  |
-| 2026-12-04T08:49Z | `/Vibe2Transfer/inbox/CardArt/event_fx_diamantina.jpg` | 후보 반입 |  |
-| 2026-12-04T08:49Z | `/Vibe2Transfer/inbox/CardArt/event_fx_irish_famine.jpg` | 후보 반입 |  |
-| 2026-12-04T08:49Z | `/Vibe2Transfer/inbox/CardArt/event_fx_huaynaputina.jpg` | 후보 반입 |  |
-| 2026-12-04T08:49Z | `/Vibe2Transfer/inbox/CardArt/event_fx_bank_amsterdam.jpg` | 후보 반입 |  |
-| 2026-12-04T08:49Z | `/Vibe2Transfer/inbox/CardArt/event_fx_calabria_quake.jpg` | 후보 반입 |  |
-| 2026-12-04T08:49Z | `/Vibe2Transfer/inbox/CardArt/event_fx_vesuvius.jpg` | 후보 반입 |  |
-| 2026-12-04T08:49Z | `/Vibe2Transfer/inbox/CardArt/event_fx_chile_quake.jpg` | 후보 반입 |  |
-| 2026-12-04T08:49Z | `/Vibe2Transfer/inbox/CardArt/event_title_ship.jpg` | 후보 반입 |  |
