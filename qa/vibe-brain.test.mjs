@@ -753,6 +753,29 @@ test('바이브 자동 병합: 수동 승인 없이 검사 결과·범위·최�
   execFileSync('python3',['-c',code],{stdio:'pipe'});
 });
 
+test('마레 자동 병합: 브랜치 갱신 실패 상태만 기록하고 응답 비공개 유지', () => {
+  const code = String.raw`
+import contextlib, importlib.util, io, subprocess
+from unittest.mock import patch
+spec=importlib.util.spec_from_file_location('merge_train','tools/devloop/merge_train.py')
+m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+path='repos/hans1177/jaewoon-games/pulls/17040/update-branch'
+for rc,err,expected in [(1,'gh: denied private-response (HTTP 403)','403'),(1,'gh: conflict private-response (HTTP 422)','422'),(1,'private-response network failure','UNKNOWN'),(0,'','')]:
+    stream=io.StringIO()
+    with patch.object(m.subprocess,'run',return_value=subprocess.CompletedProcess([],rc,'{}',err)):
+        with contextlib.redirect_stdout(stream):
+            result=m.gh(path,'PUT',{'expected_head_sha':'a'*40},token='private-token')
+    assert result==(rc,{}),result
+    assert stream.getvalue()==('MAINTENANCE_AUTO_MERGE_REFRESH_HTTP=17040:'+expected+'\n' if expected else ''),stream.getvalue()
+    assert 'private-response' not in stream.getvalue() and 'private-token' not in stream.getvalue()
+with patch.object(m.subprocess,'run',return_value=subprocess.CompletedProcess([],1,'{}','gh: denied (HTTP 403)')):
+    stream=io.StringIO()
+    with contextlib.redirect_stdout(stream):m.gh(path,'GET')
+    assert not stream.getvalue()
+`;
+  execFileSync('python3',['-c',code],{stdio:'pipe'});
+});
+
 test('마레 자동 병합: 신뢰된 원본 수정 범위와 독립 검사 전부 필요', () => {
   const code = String.raw`
 import importlib.util, os

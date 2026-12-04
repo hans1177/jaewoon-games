@@ -27,6 +27,11 @@ def gh(path, method="GET", fields=None, *, token=None):
         cmd += ["-f", f"{k}={v}"]
     env = dict(os.environ, GH_TOKEN=token) if token else None
     r = subprocess.run(cmd, capture_output=True, text=True, env=env)
+    # 갱신 실패는 HTTP 상태만 기록한다. 응답 본문·인증정보는 로그에 노출하지 않는다.
+    refresh = re.fullmatch(r"repos/[^/]+/[^/]+/pulls/([0-9]+)/update-branch", path)
+    if r.returncode and method == "PUT" and refresh:
+        status = re.search(r"\(HTTP ([45][0-9]{2})\)", r.stderr or "")
+        print(f"MAINTENANCE_AUTO_MERGE_REFRESH_HTTP={refresh.group(1)}:{status.group(1) if status else 'UNKNOWN'}")
     try:
         return r.returncode, json.loads(r.stdout or "{}")
     except json.JSONDecodeError:
