@@ -180,7 +180,8 @@ test('자동 확보(zip): 해시가 맞으면 받고, 틀리면 거절·삭제, 
   let transientRequests=0,failedRequests=0,missingRequests=0;
   const pack='/media/pages/assets/furniture/',file='/kenney_furniture.zip';
   const server=http.createServer((q,s)=>{
-    if(q.url===pack+'aaaa-1'+file){s.writeHead(302,{Location:pack+'bbbb-2'+file});return s.end()}
+    if(q.url===pack+'aaaa-1'+file){s.writeHead(302,{Location:'/cdn/download?id=asset'});return s.end()}
+    if(q.url==='/cdn/download?id=asset'){s.writeHead(307,{Location:'/cdn/final?signature=test'});return s.end()}
     if(q.url===pack+'cccc-3'+file){s.writeHead(302,{Location:'https://example.com'+pack+'bbbb-2'+file});return s.end()}
     if(q.url===pack+'dddd-4'+file){s.writeHead(302,{Location:q.url});return s.end()}
     if(q.url===pack+'eeee-5'+file){s.writeHead(200,{'Content-Type':'text/html'});return s.end('<html>download page</html>')}
@@ -202,6 +203,8 @@ test('자동 확보(zip): 해시가 맞으면 받고, 틀리면 거절·삭제, 
     const official=src({id:'official',sourceUrl:'https://kenney.nl/assets/furniture',mareOfficialPack:true,downloadUrl:new URL(pack+'aaaa-1'+file,url).href,downloadSha256:sha});
     const officialLib=tmp();
     assert.equal((await acquire(official,officialLib,{allowLocal:true})).status,'ACQUIRED_AUTO_APPROVED_SOURCE_ONLY');
+    const provenance=JSON.parse(fs.readFileSync(path.join(officialLib,'official','provenance.json'),'utf8'));
+    assert.equal(provenance.downloadRedirectCount,2);assert.equal(provenance.downloadFinalHost,new URL(url).host);assert.ok(!JSON.stringify(provenance).includes('signature=test'));
     for(const [id,version,error] of [['foreign','cccc-3','REDIRECT_TARGET_REJECTED'],['loop','dddd-4','REDIRECT_LIMIT'],['html','eeee-5','OFFICIAL_ZIP_RESPONSE_INVALID']]){
       const result=await acquire({...official,id,downloadUrl:new URL(pack+version+file,url).href},officialLib,{allowLocal:true});
       assert.equal(result.status,'DOWNLOAD_FAILED');assert.equal(result.attempts,1);assert.match(result.error,new RegExp(error));if(id==='foreign')assert.match(result.error,/ORIGIN$/);assert.equal(fs.existsSync(path.join(officialLib,id)),false);
