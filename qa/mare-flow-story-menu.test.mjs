@@ -2177,7 +2177,7 @@ test('항구·해전·지상전 동료 초상은 화면별 위치와 공통 원�
  const naval=fs.readFileSync(root+'/src/ReplicatedStorage/Shared/NavalBattle.luau','utf8');
  const field=fs.readFileSync(root+'/src/ReplicatedStorage/Shared/FieldScene.luau','utf8');
  const port=game.split('root.Name = "CompanionChatter"')[1].split('local function speak(comp, entry)')[0];
- for(const token of ['H.mobileUI.CompanionPortraitWidth, H.mobileUI.CompanionPortraitHeight','local top = math.floor(vp.Y * 0.58)','root.Position = UDim2.fromOffset(math.floor((vp.X - totalW) / 2), top)']) assert.ok(port.includes(token),token);
+ for(const token of ['H.mobileUI.CompanionPortraitWidth, H.mobileUI.CompanionPortraitHeight','member.id == cur.comp.id and crewButtons[i].Visible','local top = math.floor(stripBottom + gap + 5)','root.Position = UDim2.fromOffset(x, top)','face.Visible = anchor == nil and face.Image ~= ""','anchor.AbsoluteSize.X / 2 - x - 7']) assert.ok(port.includes(token),token);
  for(const source of [field,naval]){
    assert.ok(source.includes('MobileUI.CompanionPortraitWidth, MobileUI.CompanionPortraitHeight'));
  }
@@ -2186,6 +2186,13 @@ test('항구·해전·지상전 동료 초상은 화면별 위치와 공통 원�
  assert.ok(naval.includes('portrait.Position = UDim2.fromOffset(-MobileUI.CompanionPortraitWidth - MobileUI.Gap, 0)'));
  assert.ok(naval.includes('adviceLine.Position = UDim2.fromScale(0.5, 0.62)'));
  for(const token of ['hud:FindFirstChild("CompanionChatter")','local pos = obstacle.AbsolutePosition - hud.AbsolutePosition','local size = obstacle.AbsoluteSize','if obstacle and obstacle.Visible then','if left < pos.X + size.X and right > pos.X and chipTop < pos.Y + size.Y and chipTop + chipHeight > pos.Y then','chipTop = pos.Y + size.Y + H.mobileUI.Gap']) assert.ok(game.includes(token),token);
+ const chatter=game.split('root.Name = "CompanionChatter"')[1].split('-- 개발 캡처용: 로컬에서 "DevCall" 속성에 State')[0];
+ for(const token of ['if refreshCrew then refreshCrew() end','joined[2] = member','button.SpeakingOutline.Enabled','cur.comp = nil','refreshCrew()']) assert.ok(chatter.includes(token),token);
+ for(const width of [320,390,568,832,1280]) for(const x of [8,46]){
+   const total=Math.min(360,width-24), left=Math.min(Math.max(x,8),Math.max(8,width-total-8));
+   const tail=Math.min(Math.max(x+17-left-7,3),Math.max(3,total-17));
+   assert.ok(left>=8&&left+total<=width-8&&tail>=3&&tail+14<=total);
+ }
  assert.equal(mobile.CompanionPortraitWidth,34);
  assert.equal(mobile.CompanionPortraitHeight,44);
  assert.ok(mobile.CompanionRow>=mobile.CompanionPortraitHeight);

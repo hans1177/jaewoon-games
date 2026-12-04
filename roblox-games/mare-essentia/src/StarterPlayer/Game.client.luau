@@ -26051,17 +26051,32 @@ end)()
 	hint.Parent = bubble
 
 	local cur = { comp = nil, typing = false, shownAt = 0, doneAt = 0, count = 0, token = 0 }
+	local crewStrip, refreshCrew
+	local crewButtons, crewMembers = {}, {}
 	local function layout()
 		local vp = hud.AbsoluteSize
-		local top = math.floor(vp.Y * 0.58)
 		local compact = vp.X < 610 or vp.Y < 450
 		local faceW, faceH = H.mobileUI.CompanionPortraitWidth, H.mobileUI.CompanionPortraitHeight
-		local gap = 10
+		local gap = H.mobileUI.Gap
+		local anchor
+		for i, member in crewMembers do
+			if cur.comp and member.id == cur.comp.id and crewButtons[i].Visible then anchor = crewButtons[i]; break end
+		end
+		local stripPos = if crewStrip then crewStrip.AbsolutePosition - hud.AbsolutePosition else H.hudCard.AbsolutePosition - hud.AbsolutePosition
+		local stripBottom = stripPos.Y + (if crewStrip then crewStrip.AbsoluteSize.Y else H.hudCard.AbsoluteSize.Y)
+		local pos = if anchor then anchor.AbsolutePosition - hud.AbsolutePosition else stripPos
+		local top = math.floor(stripBottom + gap + 5)
 		local totalW = math.max(1, math.min(360, vp.X - 24))
-		local w = math.max(1, totalW - faceW - gap)
+		local x = math.clamp(math.floor(pos.X), 8, math.max(8, vp.X - totalW - 8))
+		-- 실제 왼쪽 초상을 발화자로 사용한다. 기존 초상과 중복되는 얼굴은 표시하지 않는다.
+		face.Visible = anchor == nil and face.Image ~= ""
+		local inset = if face.Visible then faceW + 10 else 0
+		local w = math.max(1, totalW - inset)
 		face.Size = UDim2.fromOffset(faceW, faceH)
-		bubble.Position = UDim2.fromOffset(faceW + gap, 0)
-		tail.Position = UDim2.fromOffset(faceW + 3, 24)
+		bubble.Position = UDim2.fromOffset(inset, 0)
+		tail.Visible = anchor ~= nil or face.Visible
+		tail.Position = if anchor then UDim2.fromOffset(math.clamp(pos.X + anchor.AbsoluteSize.X / 2 - x - 7, 3, math.max(3, totalW - 17)), -7)
+			else UDim2.fromOffset(faceW + 3, 24)
 		who.TextSize = if compact then 13 else 15
 		say.TextSize = if compact then 14 else 16
 		local TextService = game:GetService("TextService")
@@ -26069,17 +26084,15 @@ end)()
 			return TextService:GetTextSize(say.Text, say.TextSize, say.Font, Vector2.new(math.max(1, w - 24), 1000))
 		end)
 		local textH = (if okB then bounds.Y else 60) + 4
-		local reserve = if H.nextChipTop and H.nextChipTop + H.mobileUI.TouchMin > top then H.mobileUI.TouchMin + 4 else 0
-		local available = vp.Y - top - 8 - reserve
-		local h = math.min(math.max(faceH, textH + 58), math.max(1, available))
-		root.Position = UDim2.fromOffset(math.floor((vp.X - totalW) / 2), top)
+		local available = vp.Y - top - 8
+		local h = math.min(math.max(76, faceH, textH + 58), math.max(1, available))
+		root.Position = UDim2.fromOffset(x, top)
 		root.Size = UDim2.fromOffset(totalW, h)
 		bubble.Size = UDim2.fromOffset(w, h)
 		textScroll.Size = UDim2.new(1, 0, 1, -38)
 		say.Size = UDim2.new(1, -4, 0, textH)
 		textScroll.CanvasSize = UDim2.fromOffset(0, textH)
 		textScroll.ScrollingEnabled = textH > math.max(0, h - 54)
-		-- 최소 읽기 공간조차 없을 때만 노출을 보류한다.
 		if root.Visible and H.refreshNextStep then H.refreshNextStep() end
 		return available >= 76
 	end
@@ -26090,6 +26103,7 @@ end)()
 		cur.token += 1
 		root.Visible = false
 		cur.comp = nil
+		if refreshCrew then refreshCrew() end
 	end
 	hud:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 		if root.Visible and not layout() then hide() end
@@ -26111,7 +26125,7 @@ end)()
 		-- (2026-11-29 촬영: 초상 자리에 얼굴 20개짜리 시트 전체가 보임) → 따로 부른다.
 		local img, off, size = nil, nil, nil
 		if H.portraitFor then img, off, size = H.portraitFor({ key = "comp:" .. tostring(comp.id) }) end
-		face.Visible = img ~= nil
+		face.Image = ""
 		if img then
 			face.Image = "rbxassetid://" .. tostring(img)
 			face.ImageRectOffset = off or Vector2.zero
@@ -26121,7 +26135,9 @@ end)()
 			.. "  <font color=\"#b0702a\" size=\"12\">" .. (if statusOnly then "동료 상태" else CAT_TAG[entry.cat] or "") .. "</font>"
 		say.Text = entry.text
 		textScroll.CanvasPosition = Vector2.zero
+		if refreshCrew then refreshCrew() end
 		root.Visible = layout()
+		if not root.Visible then hide(); return end
 		root:SetAttribute("Cat", entry.cat)
 		root:SetAttribute("CompanionId", comp.id)
 		root:SetAttribute("Line", entry.text)
@@ -26169,12 +26185,11 @@ end)()
 		return true
 	end
 	H.companionChatter = chatter
-	local crewStrip = Instance.new("Frame")
+	crewStrip = Instance.new("Frame")
 	crewStrip.Name = "PortCrewPortraits"
 	crewStrip.BackgroundTransparency = 1
 	crewStrip.Size = UDim2.fromOffset(H.mobileUI.CompanionPortraitWidth * 2 + H.mobileUI.Gap, H.mobileUI.CompanionPortraitHeight)
 	crewStrip.Parent = hud
-	local crewButtons, crewMembers = {}, {}
 	for i = 1, 2 do
 		local button = Instance.new("ImageButton")
 		button.Name = "CompanionPortrait" .. i
@@ -26186,6 +26201,12 @@ end)()
 		button.Visible = false
 		button.Parent = crewStrip
 		corner(button, 6)
+		local speaking = Instance.new("UIStroke")
+		speaking.Name = "SpeakingOutline"
+		speaking.Color = Color3.fromRGB(255, 220, 130)
+		speaking.Thickness = 2
+		speaking.Enabled = false
+		speaking.Parent = button
 		button.Activated:Connect(function()
 			local member = crewMembers[i]
 			if not (member and view and hud.Visible and not main.Visible and not inField and not sailingNow and not H.sceneBusy and not H.questScenesPlaying and not H.titleMenuOpen) then return end
@@ -26211,6 +26232,38 @@ end)()
 	H.hudCard:GetPropertyChangedSignal("AbsolutePosition"):Connect(positionCrew)
 	H.hudCard:GetPropertyChangedSignal("AbsoluteSize"):Connect(positionCrew)
 	positionCrew()
+	crewStrip:GetPropertyChangedSignal("AbsolutePosition"):Connect(function()
+		if root.Visible and not layout() then hide() end
+	end)
+	crewStrip:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		if root.Visible and not layout() then hide() end
+	end)
+	refreshCrew = function()
+		local joined = joinedList()
+		-- 화면 밖 동료가 말하면 두 번째 초상에 실제 화자를 표시하고 대사가 끝나면 복구한다.
+		if cur.comp and #joined > 2 and joined[1].id ~= cur.comp.id and joined[2].id ~= cur.comp.id then
+			for _, member in joined do if member.id == cur.comp.id then joined[2] = member; break end end
+		end
+		for i, button in crewButtons do
+			local member = joined[i]
+			if member ~= crewMembers[i] then
+				crewMembers[i] = member
+				local asset, offset, size
+				if member and H.portraitFor then
+					asset, offset, size = H.portraitFor({ key = "comp:" .. tostring(member.id) }, true)
+				end
+				button.Visible = asset ~= nil
+				if asset then
+					button.Image = "rbxassetid://" .. tostring(asset)
+					button.ImageRectOffset = offset or Vector2.zero
+					button.ImageRectSize = size or Vector2.zero
+				end
+			end
+			button.SpeakingOutline.Enabled = button.Visible and member ~= nil and cur.comp ~= nil and member.id == cur.comp.id
+		end
+		crewStrip.Visible = hud.Visible and not main.Visible and not inField and not sailingNow
+	end
+	refreshCrew()
 	root.Activated:Connect(function()
 		if cur.typing then
 			cur.token += 1
@@ -26241,24 +26294,7 @@ end)()
 		local lastPort = nil
 		while player.Parent do
 			task.wait(1)
-			local joined = joinedList()
-			for i, button in crewButtons do
-				local member = joined[i]
-				if member ~= crewMembers[i] then
-					crewMembers[i] = member
-					local asset, offset, size
-					if member and H.portraitFor then
-						asset, offset, size = H.portraitFor({ key = "comp:" .. tostring(member.id) }, true)
-					end
-					button.Visible = asset ~= nil
-					if asset then
-						button.Image = "rbxassetid://" .. tostring(asset)
-						button.ImageRectOffset = offset or Vector2.zero
-						button.ImageRectSize = size or Vector2.zero
-					end
-				end
-			end
-			crewStrip.Visible = hud.Visible and not main.Visible and not inField and not sailingNow
+			refreshCrew()
 			-- 개발 캡처용: DevCall = "Chatter" 또는 "Chatter:<main|quest|trade|port|field|history|joke>"
 			local dc = workspace:GetAttribute("DevCall")
 			if type(dc) == "string" and string.sub(dc, 1, 7) == "Chatter" then
