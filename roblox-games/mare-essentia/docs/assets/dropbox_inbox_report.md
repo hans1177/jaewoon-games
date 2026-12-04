@@ -1,9 +1,24 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-04 07:04 UTC
+갱신: 2026-12-04 08:12 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-04T08:12Z | `/Vibe2Transfer/inbox/CardArt/ui_cardback_africa.png` | 후보 반입 |  |
+| 2026-12-04T08:12Z | `/Vibe2Transfer/inbox/CardArt/ui_cardback_new_world.png` | 후보 반입 |  |
+| 2026-12-04T08:12Z | `/Vibe2Transfer/inbox/CardArt/ui_cardback_europe.png` | 후보 반입 |  |
+| 2026-12-04T08:12Z | `/Vibe2Transfer/inbox/CardArt/ui_round_gem_europe.png` | 후보 반입 |  |
+| 2026-12-04T08:12Z | `/Vibe2Transfer/inbox/CardArt/ui_round_gem_east_asia.png` | 후보 반입 |  |
+| 2026-12-04T08:12Z | `/Vibe2Transfer/inbox/CardArt/ui_cardback_east_asia.png` | 후보 반입 |  |
+| 2026-12-04T08:12Z | `/Vibe2Transfer/inbox/CardArt/ui_cardback_lost.png` | 후보 반입 |  |
+| 2026-12-04T08:12Z | `/Vibe2Transfer/inbox/CardArt/ui_round_gem_middle_east.png` | 후보 반입 |  |
+| 2026-12-04T08:12Z | `/Vibe2Transfer/inbox/CardArt/ui_cardback_middle_east.png` | 후보 반입 |  |
+| 2026-12-04T08:12Z | `/Vibe2Transfer/inbox/CardArt/ui_cardback_southeast_asia.png` | 후보 반입 |  |
+| 2026-12-04T08:12Z | `/Vibe2Transfer/inbox/CardArt/ui_round_gem_new_world.png` | 후보 반입 |  |
+| 2026-12-04T08:12Z | `/Vibe2Transfer/inbox/CardArt/ui_round_gem_southeast_asia.png` | 후보 반입 |  |
+| 2026-12-04T08:12Z | `/Vibe2Transfer/inbox/CardArt/ui_round_gem_africa.png` | 후보 반입 |  |
+| 2026-12-04T08:12Z | `/Vibe2Transfer/inbox/CardArt/ui_round_gem_lost.png` | 후보 반입 |  |
+| 2026-12-04T08:12Z | `/Vibe2Transfer/inbox/CardArt/ui_rank_badges.png` | 후보 반입 |  |
 | 2026-12-04T07:04Z | `/Vibe2Transfer/inbox/Naval/sea_arabian_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-04T07:04Z | `/Vibe2Transfer/inbox/Naval/sea_atlantic_islands_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-04T07:04Z | `/Vibe2Transfer/inbox/Naval/sea_baltic_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
@@ -69,18 +84,3 @@
 | 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_t_monk.png` | 후보 반입 |  |
 | 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_c_franklin.png` | 후보 반입 |  |
 | 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_c_papin.png` | 후보 반입 |  |
-| 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_t_bhikkhuni.png` | 후보 반입 |  |
-| 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_t_priest.png` | 후보 반입 |  |
-| 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_t_nun.png` | 후보 반입 |  |
-| 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_t_scribe.png` | 후보 반입 |  |
-| 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_t_gunner.png` | 후보 반입 |  |
-| 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_t_navigator.png` | 후보 반입 |  |
-| 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_t_surgeon.png` | 후보 반입 |  |
-| 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_t_mate.png` | 후보 반입 |  |
-| 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_t_pilgrim.png` | 후보 반입 |  |
-| 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_t_purser.png` | 후보 반입 |  |
-| 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_t_helmsman.png` | 후보 반입 |  |
-| 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_h_england.png` | 후보 반입 |  |
-| 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_t_boatswain.png` | 후보 반입 |  |
-| 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_h_ottoman.png` | 후보 반입 |  |
-| 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_t_master_gunner.png` | 후보 반입 |  |
