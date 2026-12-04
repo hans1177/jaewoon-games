@@ -1691,6 +1691,35 @@ with tempfile.TemporaryDirectory() as root:
     bad={}
     scene_source_targets({'People/hair_low_bun':entry},bad,{})
     assert bad['residentAppearance']['refinementCandidateCount']==0
+    # 인입 원본은 논리 착용 슬롯 수와 분리하며 수염·장신구를 포함한다.
+    names=['acc_korea_gat','hair_beard_long','outfit_korea_vest_male','acc_missing','acc_wrong_ref']
+    for name in names:
+        if name != 'acc_missing':
+            (people/(name+'.glb')).write_bytes(source)
+    (shared/'Pose.luau').write_text('"hair_test" "hair_beard_long" "acc_korea_gat" "acc_missing"',encoding='utf-8')
+    (shared/'AssetIds.luau').write_text('["People/acc_korea_gat"] = 22,\n["People/acc_wrong_ref"] = 24,',encoding='utf-8')
+    imported={'/Vibe2Transfer/inbox/People/'+name+'.glb':{'kind':'People','file':name+'.glb',
+              'status':'pending_model_proof','sha256':digest} for name in names}
+    (Path(root)/'assets'/'dropbox-imported.json').write_text(json.dumps({'files':imported}),encoding='utf-8')
+    (Path(root)/'assets-refined-pending.json').write_text(json.dumps({'assets':{'People/hair_beard_long':{
+        'registrationStatus':'REGISTERED_PRIVATE_RUNTIME_QA_PENDING','assetType':'Model',
+        'parentSha256':digest,'activeBinding':False,'usePermissionGranted':True,'assetId':'21'}}}),encoding='utf-8')
+    binding_status={}
+    remaining=scene_source_targets({
+        'People/acc_korea_gat':{'assetId':'22','assetType':'Model','usePermissionGranted':True},
+        'People/acc_wrong_ref':{'assetId':'23','assetType':'Model','usePermissionGranted':True}},binding_status,{})
+    binding=binding_status['residentAppearance']['importedOriginalBinding']
+    assert binding['scanState']=='STATIC_LEDGER_SCAN' and binding['sourceCount']==5
+    assert binding['withoutVerifiedStaticBinding']==4
+    by_key={row['assetKey']:row['state'] for row in binding['assets']}
+    assert by_key=={'People/acc_korea_gat':'STATIC_ID_LINKED_RUNTIME_PENDING',
+                    'People/hair_beard_long':'PRIVATE_REGISTERED_UNBOUND',
+                    'People/outfit_korea_vest_male':'SOURCE_PRESENT_REVIEW_REQUIRED',
+                    'People/acc_missing':'SOURCE_MISSING_OR_MOVED',
+                    'People/acc_wrong_ref':'REGISTRATION_OR_BINDING_REPAIR'}
+    assert binding['sourceBytesVerified'] is False and binding['nativeRuntimeVerified'] is False
+    assert 'hair_beard_long' not in remaining and 'acc_missing' in remaining
+    assert binding_status['residentAppearance']['planned']==38
     assert outstanding['sailor_work']=='Motion' and outstanding['otter_rig']=='Rig'
     motion=status['motionImplementation']
     assert motion['nativeRuntimeVerified'] is False
@@ -2329,6 +2358,25 @@ test('Mare naval touch controls avoid HUD overlap and card acquisition never for
   const metric=key=>{const match=spec.match(new RegExp('\\b'+key+'\\s*=\\s*(\\d+)')); assert.ok(match,key); return Number(match[1]);};
   for(const key of ['MapSmall','MapNormal','AuxCompact','AttackCompact','DodgeCompact']) assert.ok(metric(key)>=44,key);
   assert.ok(metric('AuxCompact')<=metric('DodgeCompact') && metric('DodgeCompact')<=metric('AttackCompact'));
+  // Low landscape uses one right-side row, without reducing the touch target.
+  assert.ok(battle.includes('MOBILE_VFX and battleViewport.X >= 560 and battleViewport.X > battleViewport.Y'));
+  assert.ok(battle.includes('sk.y = -24 - attack / 2'));
+  for(const w of [560, 640, 720, 760, 832, 1024]) for(const h of [240, 300, 320, 359]){
+    const attack=metric('AttackNormal'), special=metric('DodgeNormal'), aux=metric('AuxNormal'), gap=metric('Gap')*2;
+    const st=metric('MapSmall');
+    const fire={x:w-24-aux-gap-attack,y:h-24-attack,w:attack,h:attack};
+    const skill={x:fire.x-gap-special,y:h-24-attack/2-special/2,w:special,h:special};
+    const speed={x:w-24-aux,y:h-24-aux,w:aux,h:aux};
+    const stick={x:h-18-st<metric('CompanionTop')+metric('CompanionPortraitHeight')?220:18,y:h-18-st,w:st,h:st};
+    for(const box of [fire,skill,speed,stick]) assert.ok(box.x>=0&&box.y>=0&&box.x+box.w<=w&&box.y+box.h<=h);
+    for(const [x,y] of [[fire,skill],[fire,speed],[skill,speed],[stick,fire],[stick,skill],[stick,speed]]) assert.ok(!intersects(x,y),'low landscape controls overlap '+w+'x'+h);
+    if(w>=720){
+      const dw=Math.min(340,Math.max(180,w-480));
+      const distance={x:(w-dw)/2,y:h-58,w:dw,h:22};
+      assert.ok(!intersects(distance,fire)&&!intersects(distance,skill)&&!intersects(distance,speed));
+    }
+  }
+
   for(const w of [320,360,390,430]) for(const h of [520,560,640,844,932]) for(const entries of [1,4,12]){
     const st=metric(h<metric('ShortHeight')?'MapSmall':'MapNormal'), aux=metric('AuxCompact'), atk=metric('AttackCompact'), dodge=metric('DodgeCompact');
     const stick={x:18,y:h-18-st,w:st,h:st};
