@@ -1580,6 +1580,7 @@ def verify_mali_building_source_pack(data, proof):
         "desert_castle": ("fbx-file-01.zip", "/node/193892", "unForastero"),
         "lowpoly_desert_props": ("lowpoly_desert_props.zip", "/content/lowpoly-desert-props", "iPoly3D"),
         "medieval_village_pack": ("medieval_village_pack_-_dec_2020.zip", "/content/lowpoly-medieval-village-pack", "quaternius"),
+        "viking_home": ("VikingHomeLvl1.zip", "/content/viking-village-town-center-level-1", "City Building Game Art"),
     }
     filename, page, author = allowed.get(pack_id, ("", "", ""))
     if (pack_id not in allowed
@@ -1618,6 +1619,8 @@ def verify_mali_building_source_pack(data, proof):
                 models.append(name)
         if not models or proof.get("memberSha256") != hashes or proof.get("modelMembers") != sorted(models):
             raise ValueError("MALI_BUILDING_PACK_MODELS")
+        if pack_id == "viking_home" and not any(name.lower().endswith(".blend") for name in models):
+            raise ValueError("VIKING_PACK_NO_BLEND_SOURCE")
         if pack_id in ("lowpoly_desert_props", "medieval_village_pack") and not any(
                 re.search(r"house|building|mosque|dwelling|hut|architecture|palace|riad|tavern|inn|cottage|blacksmith", name, re.I)
                 for name in models):
@@ -1643,7 +1646,9 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
                               if kind == "Town" and re.search(r"^(?:tunis|tripoli|muscat|jeddah|aden|algiers|hormuz|bahrain|basra|suez|mocha)_.*(?:fort|castle|defen|tower|wall)", key))
     europe_targets = sorted("Town/" + key for key, kind in scene_targets.items()
                             if kind == "Town" and re.fullmatch(r"(?:britain|france|hanse|london|amsterdam|rouen)_house_[123]", key))
-    if not (targets or china_targets or lantern_targets or africa_targets or desert_targets or fortress_targets or europe_targets):
+    nordic_targets = sorted("Town/" + key for key, kind in scene_targets.items()
+                            if kind == "Town" and re.fullmatch(r"(?:nordic|copenhagen|gothenburg)_house_[123]", key))
+    if not (targets or china_targets or lantern_targets or africa_targets or desert_targets or fortress_targets or europe_targets or nordic_targets):
         return
     sources = report.setdefault("officialSceneSources", {})
     # 이미 확보한 공식 원본은 슬롯·파일명이 바뀌어도 다시 받지 않는다.
@@ -1686,7 +1691,9 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
                                        "https://opengameart.org/content/lowpoly-desert-props",
                                        "https://opengameart.org/sites/default/files/lowpoly_desert_props.zip",
                                        "https://opengameart.org/content/lowpoly-medieval-village-pack",
-                                       "https://opengameart.org/sites/default/files/medieval_village_pack_-_dec_2020.zip")
+                                       "https://opengameart.org/sites/default/files/medieval_village_pack_-_dec_2020.zip",
+                                       "https://opengameart.org/content/viking-village-town-center-level-1",
+                                       "https://opengameart.org/sites/default/files/VikingHomeLvl1.zip")
                             or url.startswith("https://gobkit.com/freebies/"))}
                 digest = proof.get("sourceSha256") or proof.get("sha256")
                 if (not urls or not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{64}", digest)
@@ -1822,6 +1829,7 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
         ("desert_castle", "/node/193892", "fbx-file-01.zip", "unForastero", fortress_targets),
         ("lowpoly_desert_props", "/content/lowpoly-desert-props", "lowpoly_desert_props.zip", "iPoly3D", desert_targets),
         ("medieval_village_pack", "/content/lowpoly-medieval-village-pack", "medieval_village_pack_-_dec_2020.zip", "quaternius", europe_targets),
+        ("viking_home", "/content/viking-village-town-center-level-1", "VikingHomeLvl1.zip", "City Building Game Art", nordic_targets),
     )
     for pack_id, page_path, filename, author, pack_targets in building_packs:
         pack_page = "https://opengameart.org" + page_path
@@ -1859,7 +1867,7 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
                     finally:
                         conn.close()
                     if (not 0 < len(page) <= 2_000_000 or not all(s in page.lower() for s in
-                            (author.lower().encode(), b"cc0", b"3d", archive_path.encode()))):
+                            (author.lower().encode(), b"cc0", b"3d", archive_path.lower().encode()))):
                         raise ValueError("MALI_PUBLISHER_LICENSE_OR_URL")
                     conn = http.client.HTTPSConnection("opengameart.org", timeout=40)
                     try:

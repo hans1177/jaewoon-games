@@ -1527,13 +1527,19 @@ assert verify_mali_building_source_pack(data,proof)
 for pack,filename,page,author,name in (
     ('desert_castle','fbx-file-01.zip','/node/193892','unForastero','castle.fbx'),
     ('lowpoly_desert_props','lowpoly_desert_props.zip','/content/lowpoly-desert-props','iPoly3D','house.fbx'),
-    ('medieval_village_pack','medieval_village_pack_-_dec_2020.zip','/content/lowpoly-medieval-village-pack','quaternius','house.fbx')):
+    ('medieval_village_pack','medieval_village_pack_-_dec_2020.zip','/content/lowpoly-medieval-village-pack','quaternius','house.fbx'),
+    ('viking_home','VikingHomeLvl1.zip','/content/viking-village-town-center-level-1','City Building Game Art','home.blend')):
     blob,record=fixture(name)
     record.update(publisherAssetId=pack,source='https://opengameart.org/sites/default/files/'+filename,sourcePage='https://opengameart.org'+page,licenseEvidenceUrl='https://opengameart.org'+page,author=author)
     assert verify_mali_building_source_pack(blob,record)
     try: verify_mali_building_source_pack(blob,{**record,'author':'unknown'})
     except ValueError: pass
     else: raise AssertionError('unexpected author accepted')
+blob,record=fixture('sprite.png')
+record.update(publisherAssetId='viking_home',source='https://opengameart.org/sites/default/files/VikingHomeLvl1.zip',sourcePage='https://opengameart.org/content/viking-village-town-center-level-1',licenseEvidenceUrl='https://opengameart.org/content/viking-village-town-center-level-1',author='City Building Game Art')
+try: verify_mali_building_source_pack(blob,record)
+except ValueError: pass
+else: raise AssertionError('2D-only Nordic archive accepted')
 blob,record=fixture('rock.fbx')
 record.update(publisherAssetId='lowpoly_desert_props',source='https://opengameart.org/sites/default/files/lowpoly_desert_props.zip',sourcePage='https://opengameart.org/content/lowpoly-desert-props',licenseEvidenceUrl='https://opengameart.org/content/lowpoly-desert-props',author='iPoly3D')
 try: verify_mali_building_source_pack(blob,record)
