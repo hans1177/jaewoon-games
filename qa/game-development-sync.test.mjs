@@ -54,6 +54,24 @@ test('only game-relevant QA is linked, without global constitution/security gate
     assert.deepEqual(data.games.find(g=>g.gameId==='unlisted').qa,[]);
   });
 });
+test('indexed game QA retains exact and overlapping prefix matches in every selection scope',()=>{
+  withSample(repoRoot=>{
+    const catalog=path.join(repoRoot,'game-catalog.json');
+    const ids=['alpha','alpha-beta','alpha-beta-long','alpha-','alpha_x','beta','unlisted'];
+    fs.writeFileSync(catalog,JSON.stringify({games:ids.map(id=>({id}))}));
+    const names=['alpha.test.mjs','alpha-beta.test.mjs','alpha-beta-long-save.test.mjs',
+      'alpha--test.test.mjs','alpha-.test.mjs','alpha_x.test.mjs','alpha_x-save.test.mjs',
+      'alphabeta.test.mjs','alpha.test.js','alpha-other.test.mjs','unlisted.test.mjs'];
+    for(const name of names)fs.writeFileSync(path.join(repoRoot,'qa',name),'');
+    const all=fs.readdirSync(path.join(repoRoot,'qa')).filter(f=>f.endsWith('.test.mjs'));
+    const map=buildGameDevelopmentMap({repoRoot});
+    for(const id of ids){
+      const expected=all.filter(f=>f===id+'.test.mjs'||f.startsWith(id+'-')).map(f=>'qa/'+f).sort();
+      assert.deepEqual(map.games.find(g=>g.gameId===id).qa,expected,id);
+      assert.deepEqual(buildGameDevelopmentMap({repoRoot,gameId:id}).games[0].qa,expected,id);
+    }
+  });
+});
 test('a missing declared source is reported without blocking other games',()=>{
   withSample(repoRoot=>{
     const data=buildGameDevelopmentMap({repoRoot});

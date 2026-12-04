@@ -1,0 +1,2053 @@
+#!/usr/bin/env python3
+"""GLB 제작 도우미 (바이브 엔진 v8 · 2026-11-29 오너: "렌더링이나 리깅 메쉬 등등 제작에 도움되는 엔진 코드 … 모두 적용").
+
+드롭박스에 올리기 전(또는 올린 뒤) GLB 하나를 숫자로 보고, 고칠 수 있는 건 고친다. 게임 코드는 안 건드린다.
+외부 라이브러리 없이 GLB 를 직접 읽고 쓴다(numpy 필요).
+
+  inspect <glb> [--kind Monsters] [--json]   검사표: 폴리곤·재질·텍스처(크기·256색·색 빠짐)·크기·원점·긴 축,
+                                               메쉬 고장(뒤집힌 면·구멍·겹친 점·떠 있는 조각·찌그러진 면),
+                                               리그(뼈 수·표준 뼈·안 묶인 점·4개 넘게 묶인 점), 애니(표준 이름·길이·
+                                               공격 예고 0.45초·걷기 발 미끄럼·관절 반대로 꺾임), 휴대폰 무게
+  fix <glb> -o <out> [--kind K] [--yaw 90|180|270] [--height 스터드] [--tex 1024]
+                                               원점을 발밑 가운데로(감싸는 뿌리 노드 추가, 메쉬 안 바꿈)·정면 돌리기·
+                                               크기 맞추기·큰 텍스처 줄이기
+  mobile <glb> -o <out> [--ratio 0.5]          휴대폰판: 뼈 없는 메쉬의 폴리곤을 점 묶기(격자)로 줄인다
+  rename-bones <glb> -o <out> [--to r15|animal]  무료 원본(KayKit·Mixamo·Kenney) 뼈 이름 → 표준 이름(이름만)
+  refine <glb> -o <후보.glb> --game <게임폴더> --materials 0:steel,1:leather [--size 256] [--passes 3] [--smooth 0.15]
+                                               승인 원본의 미완성 재질만 UV·색·노멀·거칠기·금속성 보완, 원본/등록 보호
+  budget <폴더|glb ...>                        종류별 폴리곤·텍스처 메모리 합계 vs 예산
+  budget --resident <몸체.glb> <착용물.glb ...>  실제 선택한 주민 구성 전체 40000 삼각형 검사(반복 착용은 반복 입력)
+  budget --resident-profiles <게임폴더>        기본 주민 착용표 정적 합산(동적 착용·R15 기본 리그 제외)
+종료 코드: inspect 는 '실패'(읽기 불가·뼈에 안 묶인 점)가 있으면 1(경고만이면 0)
+"""
+import io
+import hashlib
+from pathlib import Path
+import warnings
+warnings.filterwarnings("ignore", category=UserWarning)
+import json
+import math
+import os
+import re
+import struct
+import sys
+
+try:
+    import numpy as np
+except ImportError:  # pragma: no cover
+    np = None
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+STUD_M = 0.28  # docs/discoveries/ANIMAL_RIG_MOTION.md: 1스터드 ≈ 0.28m
+
+# 종류별 예산(폴리곤=삼각형). Monsters/Animals 는 지시서 숫자(1~3천), 나머지는 임시 기준(보고용)
+BUDGET = {
+    "Animals": {"tris": 3000, "tex": 1024, "bones": 50, "sure": True},
+    "Monsters": {"tris": 3000, "tex": 2048, "bones": 50, "sure": True},
+    # 단품 8천 제한 폐지: 주민 전체 권장량을 단품 검사에서 참고만 한다.
+    "People": {"tris": 30000, "tex": 1024, "bones": 60, "sure": False},
+    "Naval": {"tris": 20000, "tex": 2048, "bones": 0, "sure": False},
+    "Relics": {"tris": 1500, "tex": 512, "bones": 0, "sure": False},
+    "Cargo": {"tris": 1500, "tex": 512, "bones": 0, "sure": False},
+    "Town": {"tris": 12000, "tex": 1024, "bones": 0, "sure": False},
+    "Terrain": {"tris": 20000, "tex": 2048, "bones": 0, "sure": False},
+}
+DEFAULT_BUDGET = {"tris": 10000, "tex": 1024, "bones": 50, "sure": False}
+# OUTFIT_SPEC.md 7절: 단일 People 자산이 아니라 몸체와 착용물 전체의 주민 예산.
+RESIDENT_TRI_RECOMMENDED = 30000
+RESIDENT_TRI_BUDGET = 40000
+
+# 표준 뼈(ANIMAL_RIG_MOTION 1절) — DevChecks.luau RIG_NEED 와 같은 목록
+RIG_NEED = {
+    "QUAD": ["Root", "Hips", "Spine1", "Neck1", "Head", "FrontLeg_L", "FrontLeg_R", "BackLeg_L", "BackLeg_R"],
+    "BIRD": ["Root", "Hips", "Spine1", "Neck1", "Head", "Beak", "Wing_L", "Wing_R", "Leg_L", "Leg_R"],
+    "SWIM": ["Root", "Body1", "Head", "Tail1", "TailFin"],
+    "SERPENT": ["Root", "Body1", "Body6", "Body12", "Neck", "Head", "Jaw"],
+    "ARTHRO": ["Root", "Thorax", "Head", "Abdomen1", "Leg1_L", "Leg1_R"],
+    "PRIMATE": ["LowerTorso", "UpperTorso", "Head", "LeftUpperArm", "RightUpperArm", "LeftUpperLeg", "RightUpperLeg"],
+}
+ANIM_NEED = ["Idle", "Walk", "Attack", "Hit", "Death"]
+
+COMP = {5120: ("b", 1), 5121: ("B", 1), 5122: ("h", 2), 5123: ("H", 2), 5125: ("I", 4), 5126: ("f", 4)}
+NP = {5120: "i1", 5121: "u1", 5122: "<i2", 5123: "<u2", 5125: "<u4", 5126: "<f4"}
+NCOMP = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT2": 4, "MAT3": 9, "MAT4": 16}
+
+
+# ───────────────────────── 읽기·쓰기 ─────────────────────────
+class Glb:
+    def __init__(self, raw: bytes):
+        if raw[:4] != b"glTF":
+            raise ValueError("GLB 머리(glTF) 아님")
+        total = struct.unpack("<I", raw[8:12])[0]
+        off, self.json, self.bin = 12, None, b""
+        while off < min(total, len(raw)):
+            ln, typ = struct.unpack("<II", raw[off:off + 8])
+            data = raw[off + 8:off + 8 + ln]
+            if typ == 0x4E4F534A:
+                self.json = json.loads(data.decode("utf-8").rstrip(" \0"))
+            elif typ == 0x004E4942:
+                self.bin = bytes(data)
+            off += 8 + ln
+        if self.json is None:
+            raise ValueError("JSON 덩어리 없음")
+        self.j = self.json
+
+    @classmethod
+    def load(cls, path):
+        return cls(open(path, "rb").read())
+
+    def view_bytes(self, vi):
+        v = self.j["bufferViews"][vi]
+        o = v.get("byteOffset", 0)
+        return self.bin[o:o + v["byteLength"]]
+
+    def accessor(self, ai):
+        a = self.j["accessors"][ai]
+        n, comps = a["count"], NCOMP[a["type"]]
+        dt = np.dtype(NP[a["componentType"]])
+        if "bufferView" not in a:
+            out = np.zeros((n, comps), dtype=np.float32)
+        else:
+            v = self.j["bufferViews"][a["bufferView"]]
+            base = v.get("byteOffset", 0) + a.get("byteOffset", 0)
+            stride = v.get("byteStride") or dt.itemsize * comps
+            if stride == dt.itemsize * comps:
+                out = np.frombuffer(self.bin, dtype=dt, count=n * comps, offset=base).reshape(n, comps)
+            else:
+                rows = [np.frombuffer(self.bin, dtype=dt, count=comps, offset=base + i * stride) for i in range(n)]
+                out = np.array(rows).reshape(n, comps)
+        out = out.astype(np.float64)
+        if a.get("normalized"):
+            mx = {5120: 127, 5121: 255, 5122: 32767, 5123: 65535}.get(a["componentType"], 1)
+            out = np.maximum(out / mx, -1.0)
+        return out if comps > 1 else out[:, 0]
+
+    def to_bytes(self):
+        js = json.dumps(self.j, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        js += b" " * ((4 - len(js) % 4) % 4)
+        bn = self.bin + b"\0" * ((4 - len(self.bin) % 4) % 4)
+        if self.j.get("buffers"):
+            self.j["buffers"][0]["byteLength"] = len(self.bin)
+            js = json.dumps(self.j, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            js += b" " * ((4 - len(js) % 4) % 4)
+        body = struct.pack("<II", len(js), 0x4E4F534A) + js
+        if bn:
+            body += struct.pack("<II", len(bn), 0x004E4942) + bn
+        return b"glTF" + struct.pack("<II", 2, 12 + len(body)) + body
+
+    def repack(self, replace=None):
+        """bufferView 내용을 바꾸고(replace={view: bytes}) BIN 을 다시 이어 붙인다(4바이트 정렬)."""
+        replace = replace or {}
+        out = bytearray()
+        for i, v in enumerate(self.j.get("bufferViews", [])):
+            data = replace.get(i, self.view_bytes(i))
+            while len(out) % 4:
+                out += b"\0"
+            v["byteOffset"] = len(out)
+            v["byteLength"] = len(data)
+            v["buffer"] = 0
+            out += data
+        self.bin = bytes(out)
+        if self.j.get("buffers"):
+            self.j["buffers"] = [{"byteLength": len(self.bin)}]
+
+    def compact(self):
+        """참조 없는 accessor/뷰만 제거한다. 사용 중인 바이트는 하나도 바꾸지 않는다.
+        확장 형식의 숨은 참조는 추측하지 않고 그대로 보존한다."""
+        j = json.loads(json.dumps(self.j))
+        allowed = {"KHR_mesh_quantization"}
+        if set(j.get("extensionsUsed", [])) - allowed or set(j.get("extensionsRequired", [])) - allowed:
+            return False
+        def has_extension(obj):
+            if isinstance(obj, dict):
+                return bool(obj.get("extensions")) or any(has_extension(v) for k, v in obj.items() if k != "extras")
+            if isinstance(obj, list):
+                return any(has_extension(v) for v in obj)
+            return False
+        if has_extension(j) or len(j.get("buffers", [])) != 1 or "uri" in j["buffers"][0]:
+            return False
+        accessors = j.get("accessors", [])
+        views = j.get("bufferViews", [])
+        refs = []
+        for mesh in j.get("meshes", []):
+            for p in mesh.get("primitives", []):
+                refs.extend((p["attributes"], k) for k in p["attributes"])
+                if "indices" in p:
+                    refs.append((p, "indices"))
+                for target in p.get("targets", []):
+                    refs.extend((target, k) for k in target)
+        for skin in j.get("skins", []):
+            if "inverseBindMatrices" in skin:
+                refs.append((skin, "inverseBindMatrices"))
+        for anim in j.get("animations", []):
+            for sampler in anim.get("samplers", []):
+                refs.extend((sampler, k) for k in ("input", "output"))
+        def remap(items, pointers):
+            ids = sorted({o[k] for o, k in pointers})
+            if any(type(i) is not int or i < 0 or i >= len(items) for i in ids):
+                raise ValueError("GLB 참조 범위 오류")
+            index = {old: new for new, old in enumerate(ids)}
+            for o, k in pointers:
+                o[k] = index[o[k]]
+            return ids, [items[i] for i in ids]
+        keep_a, new_a = remap(accessors, refs)
+        vr = []
+        for a in new_a:
+            if "bufferView" in a:
+                vr.append((a, "bufferView"))
+            if "sparse" in a:
+                vr.extend((a["sparse"][k], "bufferView") for k in ("indices", "values"))
+        for im in j.get("images", []):
+            if "bufferView" in im:
+                vr.append((im, "bufferView"))
+        keep_v, new_v = remap(views, vr)
+        # 모든 참조 뷰의 길이·버퍼·원본 바이트를 검증하며 재정렬한다.
+        data = bytearray()
+        for old, view in zip(keep_v, new_v):
+            offset, length = view.get("byteOffset", 0), view["byteLength"]
+            if view.get("buffer") != 0 or offset < 0 or length <= 0 or offset + length > min(len(self.bin), j["buffers"][0]["byteLength"]):
+                raise ValueError("GLB 버퍼 범위 오류")
+            raw = self.view_bytes(old)
+            data.extend(b"\0" * ((-len(data)) % 4))
+            view["byteOffset"] = len(data)
+            data.extend(raw)
+            if data[view["byteOffset"]:view["byteOffset"] + length] != raw:
+                raise ValueError("참조 데이터 변경")
+        j["accessors"], j["bufferViews"] = new_a, new_v
+        j["buffers"][0]["byteLength"] = len(data)
+        self.j = self.json = j
+        self.bin = bytes(data)
+        return True
+
+    def add_view(self, data: bytes, target=None):
+        while len(self.bin) % 4:
+            self.bin += b"\0"
+        v = {"buffer": 0, "byteOffset": len(self.bin), "byteLength": len(data)}
+        if target:
+            v["target"] = target
+        self.bin += data
+        self.j.setdefault("bufferViews", []).append(v)
+        if not self.j.get("buffers"):
+            self.j["buffers"] = [{"byteLength": 0}]
+        self.j["buffers"][0]["byteLength"] = len(self.bin)
+        return len(self.j["bufferViews"]) - 1
+
+    def add_accessor(self, arr, comp, typ, target=None, minmax=False):
+        arr = np.ascontiguousarray(arr.astype(np.dtype(NP[comp])))
+        vi = self.add_view(arr.tobytes(), target)
+        a = {"bufferView": vi, "componentType": comp, "count": int(arr.shape[0]), "type": typ}
+        if minmax:
+            flat = arr.reshape(arr.shape[0], -1)
+            a["min"] = [float(x) for x in flat.min(axis=0)]
+            a["max"] = [float(x) for x in flat.max(axis=0)]
+        self.j.setdefault("accessors", []).append(a)
+        return len(self.j["accessors"]) - 1
+
+
+# ───────────────────────── 수학 ─────────────────────────
+def quat_mat(q):
+    x, y, z, w = q
+    return np.array([
+        [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+        [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+        [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
+    ])
+
+
+def trs(t=None, r=None, s=None):
+    m = np.eye(4)
+    rot = quat_mat(r if r is not None else (0, 0, 0, 1))
+    sc = np.array(s if s is not None else (1, 1, 1), dtype=float)
+    m[:3, :3] = rot * sc
+    m[:3, 3] = t if t is not None else (0, 0, 0)
+    return m
+
+
+def node_local(n, pose=None):
+    if pose is not None:
+        return trs(pose.get("translation", n.get("translation")), pose.get("rotation", n.get("rotation")), pose.get("scale", n.get("scale")))
+    if "matrix" in n:
+        return np.array(n["matrix"], dtype=float).reshape(4, 4).T
+    return trs(n.get("translation"), n.get("rotation"), n.get("scale"))
+
+
+def slerp(a, b, t):
+    a, b = np.array(a, float), np.array(b, float)
+    d = float(np.dot(a, b))
+    if d < 0:
+        b, d = -b, -d
+    if d > 0.9995:
+        r = a + t * (b - a)
+        return r / np.linalg.norm(r)
+    th = math.acos(d)
+    return (math.sin((1 - t) * th) * a + math.sin(t * th) * b) / math.sin(th)
+
+
+class Scene:
+    def __init__(self, g: Glb):
+        self.g = g
+        j = g.j
+        self.nodes = j.get("nodes", [])
+        self.parent = {}
+        for i, n in enumerate(self.nodes):
+            for c in n.get("children", []):
+                self.parent[c] = i
+        sc = j.get("scenes", [{}])[j.get("scene", 0)] if j.get("scenes") else {"nodes": [i for i in range(len(self.nodes)) if i not in self.parent]}
+        self.roots = sc.get("nodes", [])
+
+    def world(self, pose=None):
+        W = {}
+
+        def walk(i, pm):
+            p = pose.get(i) if pose else None
+            m = pm @ node_local(self.nodes[i], p)
+            W[i] = m
+            for c in self.nodes[i].get("children", []):
+                walk(c, m)
+        for r in self.roots:
+            walk(r, np.eye(4))
+        return W
+
+    def sample(self, anim, t):
+        """애니메이션 시각 t 의 노드별 TRS."""
+        pose = {}
+        for ch in anim.get("channels", []):
+            tgt = ch["target"]
+            if "node" not in tgt or tgt.get("path") not in ("translation", "rotation", "scale"):
+                continue
+            s = anim["samplers"][ch["sampler"]]
+            times = self.g.accessor(s["input"])
+            vals = self.g.accessor(s["output"])
+            if s.get("interpolation") == "CUBICSPLINE":
+                vals = vals[1::3]
+            if len(times) == 0:
+                continue
+            k = int(np.searchsorted(times, t, side="right")) - 1
+            if k < 0:
+                v = vals[0]
+            elif k >= len(times) - 1:
+                v = vals[-1]
+            else:
+                f = (t - times[k]) / max(1e-9, times[k + 1] - times[k])
+                if s.get("interpolation") == "STEP":
+                    v = vals[k]
+                elif tgt["path"] == "rotation":
+                    v = slerp(vals[k], vals[k + 1], f)
+                else:
+                    v = vals[k] + (vals[k + 1] - vals[k]) * f
+            pose.setdefault(tgt["node"], {})[tgt["path"]] = list(np.atleast_1d(v))
+        return pose
+
+    def duration(self, anim):
+        d = 0.0
+        for s in anim.get("samplers", []):
+            a = self.g.j["accessors"][s["input"]]
+            if a.get("max"):
+                d = max(d, float(a["max"][0]))
+            else:
+                d = max(d, float(self.g.accessor(s["input"]).max()))
+        return d
+
+
+# ───────────────────────── 검사 ─────────────────────────
+def mesh_world_geometry(g: Glb, sc: Scene):
+    """모든 삼각형을 월드 좌표로(뼈 있는 메쉬는 기본 자세로)."""
+    W = sc.world()
+    verts, faces, prims = [], [], []
+    base = 0
+    for ni, n in enumerate(sc.nodes):
+        if "mesh" not in n or ni not in W:
+            continue
+        m = W[ni]
+        for pi, p in enumerate(g.j["meshes"][n["mesh"]].get("primitives", [])):
+            if p.get("mode", 4) != 4 or "POSITION" not in p.get("attributes", {}):
+                continue
+            pos = g.accessor(p["attributes"]["POSITION"])
+            idx = g.accessor(p["indices"]).astype(np.int64) if "indices" in p else np.arange(len(pos))
+            tri = idx[: len(idx) // 3 * 3].reshape(-1, 3)
+            wp = (np.c_[pos, np.ones(len(pos))] @ m.T)[:, :3]
+            verts.append(wp)
+            faces.append(tri + base)
+            prims.append({"node": ni, "mesh": n["mesh"], "prim": pi, "count": len(tri), "skinned": "JOINTS_0" in p["attributes"], "p": p})
+            base += len(pos)
+    if not verts:
+        return np.zeros((0, 3)), np.zeros((0, 3), dtype=np.int64), prims
+    return np.vstack(verts), np.vstack(faces), prims
+
+
+def mesh_faults(V, F):
+    out = {}
+    if len(F) == 0:
+        return {"tris": 0}
+    a, b, c = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]
+    cross = np.cross(b - a, c - a)
+    area = np.linalg.norm(cross, axis=1) * 0.5
+    scale = max(1e-9, float(np.linalg.norm(V.max(0) - V.min(0))))
+    out["degenerate"] = int((area < (scale * 1e-5) ** 2).sum())
+    # 같은 자리 점 묶기(용접): 크기의 1e-5 격자
+    q = np.round(V / (scale * 1e-5)).astype(np.int64)
+    _, weld = np.unique(q, axis=0, return_inverse=True)
+    weld = weld.reshape(-1)
+    out["dupVerts"] = int(len(V) - weld.max() - 1) if len(V) else 0
+    WF = weld[F]
+    # 가장자리(구멍): 한 삼각형에만 쓰인 변
+    e = np.sort(np.vstack([WF[:, [0, 1]], WF[:, [1, 2]], WF[:, [2, 0]]]), axis=1)
+    _, cnt = np.unique(e, axis=0, return_counts=True)
+    out["openEdges"] = int((cnt == 1).sum())
+    out["nonManifold"] = int((cnt > 2).sum())
+    # 뒤집힌 면: 이웃과 방향이 반대인 변(같은 변을 같은 방향으로 두 번 쓰면 한쪽이 뒤집힘)
+    de = np.vstack([WF[:, [0, 1]], WF[:, [1, 2]], WF[:, [2, 0]]])
+    _, dcnt = np.unique(de, axis=0, return_counts=True)
+    out["flippedEdges"] = int((dcnt > 1).sum())
+    # 떠 있는 조각: 용접된 점으로 이은 덩어리
+    parent = np.arange(weld.max() + 1)
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    for t in WF:
+        r0, r1, r2 = find(t[0]), find(t[1]), find(t[2])
+        parent[r1] = r0
+        parent[find(r2)] = r0
+    roots = np.array([find(x) for x in WF[:, 0]])
+    ids, sizes = np.unique(roots, return_counts=True)
+    out["pieces"] = int(len(ids))
+    main = ids[np.argmax(sizes)]
+    lo, hi = V.min(0), V.max(0)
+    tiny_far = 0
+    for rid, sz in zip(ids, sizes):
+        if rid == main or sz > max(4, len(F) * 0.01):
+            continue
+        cen = V[F[roots == rid].reshape(-1)].mean(0)
+        mv = V[F[roots == main].reshape(-1)]
+        gap = float(np.min(np.linalg.norm(mv - cen, axis=1)))
+        if gap > scale * 0.05:
+            tiny_far += 1
+    out["floatingBits"] = tiny_far
+    return out
+
+
+def textures(g: Glb):
+    out = []
+    try:
+        from PIL import Image
+    except ImportError:
+        return out
+    sys.path.insert(0, HERE)
+    try:
+        from asset_color_check import color_problem
+    except Exception:
+        color_problem = None
+    for i, im in enumerate(g.j.get("images", [])):
+        if "bufferView" not in im:
+            out.append({"i": i, "name": im.get("name") or im.get("uri"), "external": True})
+            continue
+        data = g.view_bytes(im["bufferView"])
+        rec = {"i": i, "name": im.get("name") or f"image{i}", "bytes": len(data), "mime": im.get("mimeType")}
+        try:
+            pic = Image.open(io.BytesIO(data))
+            rec["w"], rec["h"], rec["mode"] = pic.size[0], pic.size[1], pic.mode
+            small = pic.convert("RGB").resize((64, 64))
+            px = np.asarray(small, dtype=np.float64) / 255.0
+            rec["bright"] = round(float(px.mean()), 3)
+            mx, mn = px.max(axis=2), px.min(axis=2)
+            rec["sat"] = round(float(((mx - mn) / np.maximum(mx, 1e-6)).mean()), 3)
+            rec["palette"] = pic.mode == "P"
+            if color_problem:
+                tmp = os.path.join(os.environ.get("TMPDIR", "/tmp"), f"_glbtex_{os.getpid()}_{i}.png")
+                pic.save(tmp)
+                try:
+                    rec["colorProblem"] = color_problem(tmp)
+                except Exception:
+                    rec["colorProblem"] = None
+                finally:
+                    os.remove(tmp)
+        except Exception as e:
+            rec["error"] = str(e)[:80]
+        out.append(rec)
+    return out
+
+
+def bone_names_info(g: Glb, sc: Scene):
+    skins = g.j.get("skins", [])
+    joints = sorted({j for s in skins for j in s.get("joints", [])})
+    names = [sc.nodes[j].get("name", f"node{j}") for j in joints]
+    has = set()
+    for n in names:
+        has.add(n)
+        m = re.match(r"^([A-Za-z]+\d*_[LR])", n) or re.match(r"^([A-Za-z]+\d*)", n)
+        if m:
+            has.add(m.group(1))
+    kind = "?"
+    if "LowerTorso" in has or "UpperTorso" in has:
+        kind = "PRIMATE"
+    elif "Body12" in has or "Body8" in has:
+        kind = "SERPENT"
+    elif "TailFin" in has or "Fin_Dorsal" in has:
+        kind = "SWIM"
+    elif "Thorax" in has:
+        kind = "ARTHRO"
+    elif "Beak" in has or "Wing_L" in has:
+        kind = "BIRD"
+    elif "FrontLeg_L" in has or "BackLeg_L" in has:
+        kind = "QUAD"
+    miss = [b for b in RIG_NEED.get(kind, []) if b not in has]
+    return joints, names, kind, miss
+
+
+def skin_weights(g: Glb, prims):
+    unbound, over4, total = 0, 0, 0
+    for pr in prims:
+        a = pr["p"]["attributes"]
+        if "WEIGHTS_0" not in a:
+            continue
+        w = g.accessor(a["WEIGHTS_0"])
+        total += len(w)
+        s = w.sum(axis=1)
+        unbound += int((s < 1e-4).sum())
+        if "WEIGHTS_1" in a:
+            w1 = g.accessor(a["WEIGHTS_1"])
+            over4 += int(((w1 > 1e-4).sum(axis=1) > 0).sum())
+    return {"weightedVerts": total, "unbound": unbound, "over4": over4}
+
+
+def find_bone(sc, joints, *pats):
+    for j in joints:
+        n = sc.nodes[j].get("name", "").lower()
+        if any(re.search(p, n) for p in pats):
+            return j
+    return None
+
+
+def anim_checks(g: Glb, sc: Scene, joints):
+    res = []
+    anims = g.j.get("animations", [])
+    std = {k: [a.get("name", f"anim{i}") for i, a in enumerate(anims) if k.lower() in a.get("name", "").lower()] for k in ANIM_NEED}
+    # 팔다리 사슬(위→아래→끝): 아래 뼈 이름에 lower/knee/elbow/forearm/calf/shin 이 들어간 것
+    chains = []
+    jset = set(joints)
+    for j in joints:
+        n = sc.nodes[j].get("name", "").lower()
+        if re.search(r"lower|knee|elbow|forearm|calf|shin", n) and sc.parent.get(j) in jset:
+            kids = [c for c in sc.nodes[j].get("children", []) if c in jset]
+            if kids:
+                chains.append((sc.parent[j], j, kids[0], sc.nodes[j].get("name", "")))
+    for i, a in enumerate(anims):
+        name = a.get("name", f"anim{i}")
+        dur = sc.duration(a)
+        rec = {"name": name, "dur": round(dur, 2)}
+        steps = max(8, min(60, int(dur * 30)))
+        ts = np.linspace(0, dur, steps) if dur > 0 else np.array([0.0])
+        worlds = [sc.world(sc.sample(a, float(t))) for t in ts]
+        # 공격 예고: 가장 빨리 움직이는 순간이 0.45초 뒤에 와야 한다(지시서 2절)
+        if re.search(r"attack|bite|claw|charge|peck|whip|spit|sting|pinch|chop|slice|stab|punch|kick", name.lower()) and len(ts) > 2:
+            ends = [j for j in joints if not any(c in jset for c in sc.nodes[j].get("children", []))] or joints
+            P = np.array([[w[j][:3, 3] for j in ends if j in w] for w in worlds])
+            if P.size:
+                speed = np.linalg.norm(np.diff(P, axis=0), axis=2).max(axis=1) / max(1e-6, ts[1] - ts[0])
+                peak = float(ts[1:][int(np.argmax(speed))])
+                rec["peakAt"] = round(peak, 2)
+                if peak < 0.45:
+                    rec["windupShort"] = True
+        # 관절 반대로 꺾임: 사슬의 굽힘 방향(외적)이 기본 자세와 반대가 되는 프레임 수
+        flips = []
+        rest = sc.world()
+        for (pj, jj, cj, jn) in chains:
+            def bend(w):
+                u = w[jj][:3, 3] - w[pj][:3, 3]
+                v = w[cj][:3, 3] - w[jj][:3, 3]
+                ang = math.degrees(math.acos(max(-1, min(1, float(np.dot(u, v) / max(1e-9, np.linalg.norm(u) * np.linalg.norm(v)))))))
+                return np.cross(u, v), ang
+            axis0, _ = bend(rest)
+            bad = 0
+            for w in worlds:
+                ax, ang = bend(w)
+                if ang > 25 and np.linalg.norm(axis0) > 1e-9 and float(np.dot(ax, axis0)) < 0:
+                    bad += 1
+            if bad > len(worlds) * 0.2:
+                flips.append(jn)
+        if flips:
+            rec["reversed"] = flips[:4]
+        # 걷기 발 미끄럼: 발이 땅에 닿은 동안(가장 낮은 25%) 발 앞뒤 속도가 일정해야 한다 → 흔들림 비율
+        if re.search(r"walk|run|gallop|trot", name.lower()) and len(ts) > 4:
+            feet = [j for j in joints if re.search(r"foot|toe|ankle|paw", sc.nodes[j].get("name", "").lower())][:4]
+            slips, strides = [], []
+            for fj in feet:
+                P = np.array([w[fj][:3, 3] for w in worlds])
+                y = P[:, 1]
+                low = y <= y.min() + (y.max() - y.min()) * 0.25
+                if low.sum() < 3:
+                    continue
+                vz = np.gradient(P[:, 2], ts)
+                vx = np.gradient(P[:, 0], ts)
+                hv = np.hypot(vx, vz)[low]
+                strides.append(float(np.ptp(P[low][:, 2])))
+                if hv.mean() > 1e-6:
+                    slips.append(float(hv.std() / hv.mean()))
+            if slips:
+                rec["slip"] = round(float(np.mean(slips)), 2)
+                if rec["slip"] > 0.6:
+                    rec["sliding"] = True
+            if strides and dur > 0:
+                rec["suggestSpeed"] = round(float(np.mean(strides)) * 2 / dur / STUD_M, 2)
+        res.append(rec)
+    return std, res
+
+
+def inspect(path, kind=None):
+    raw = open(path, "rb").read()
+    g = Glb(raw)
+    sc = Scene(g)
+    kind = kind or guess_kind(path)
+    b = BUDGET.get(kind, DEFAULT_BUDGET)
+    V, F, prims = mesh_world_geometry(g, sc)
+    rep = {"file": os.path.basename(path), "kind": kind, "bytes": len(raw), "tris": int(len(F)), "verts": int(len(V)),
+           "meshes": len(g.j.get("meshes", [])), "materials": len(g.j.get("materials", [])), "fail": [], "warn": []}
+    if len(V):
+        lo, hi = V.min(0), V.max(0)
+        size = hi - lo
+        rep["size_m"] = [round(float(x), 3) for x in size]
+        rep["size_stud_if_m"] = [round(float(x) / STUD_M, 2) for x in size]
+        bottom = np.array([(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2])
+        rep["originOff"] = round(float(np.linalg.norm(bottom)) / max(1e-9, float(np.linalg.norm(size))), 3)
+        rep["long"] = "XYZ"[int(np.argmax(size))]
+        rep["longH"] = "X" if size[0] > size[2] * 1.15 else ("Z" if size[2] > size[0] * 1.15 else "=")
+        if rep["originOff"] > 0.15:
+            rep["warn"].append("원점이 발밑 가운데가 아님(fix 로 고침)")
+    rep["faults"] = mesh_faults(V, F)
+    f = rep["faults"]
+    if f.get("floatingBits"):
+        rep["warn"].append(f"떠 있는 작은 조각 {f['floatingBits']}개")
+    if f.get("flippedEdges", 0) > max(3, rep["tris"] * 0.01):
+        rep["warn"].append(f"뒤집힌 면 의심 {f['flippedEdges']}변")
+    if f.get("degenerate", 0) > max(5, rep["tris"] * 0.02):
+        rep["warn"].append(f"찌그러진 면 {f['degenerate']}개")
+    if f.get("dupVerts", 0) > rep["verts"] * 0.5 and rep["verts"] > 100:
+        rep["warn"].append(f"겹친 점 많음 {f['dupVerts']}")
+    # 폴리곤 예산
+    if rep["tris"] > b["tris"] * 3:
+        rep["warn"].append(f"폴리곤 {rep['tris']} > 예산 {b['tris']}×3 (휴대폰판 mobile 권장)")
+    elif rep["tris"] > b["tris"]:
+        rep["warn"].append(f"폴리곤 {rep['tris']} > 예산 {b['tris']}")
+    # 텍스처
+    rep["textures"] = textures(g)
+    texmem = 0
+    for t in rep["textures"]:
+        if t.get("w"):
+            texmem += t["w"] * t["h"] * 4 * 4 // 3
+            if max(t["w"], t["h"]) > b["tex"]:
+                rep["warn"].append(f"텍스처 {t['name']} {t['w']}px > {b['tex']}(fix --tex 로 줄임)")
+            if t.get("palette") or t.get("colorProblem"):
+                # READ_FIRST 3-2절 "텍스처는 풀컬러(256색 금지)". 다만 기존 승인 저폴리(KayKit 등) 단색 아틀라스도 색 수가 적어
+                # 자동 거부하면 정상 업로드를 막는다 → 경고(사람이 원본인지 확인)
+                rep["warn"].append(f"텍스처 {t['name']} 색 수 적음(256색 금지 규칙 확인: {t.get('colorProblem') or '팔레트'})")
+            if t.get("bright", 0.5) < 0.06:
+                rep["warn"].append(f"텍스처 {t['name']} 너무 어두움")
+            if t.get("bright", 0.5) > 0.96 and t.get("sat", 1) < 0.03:
+                rep["warn"].append(f"텍스처 {t['name']} 하얗게 빠짐 의심")
+    rep["texMemMB"] = round(texmem / 1048576, 2)
+    # [모바일 정적 비용] 실제 메시 인스턴스를 포함한 삼각형/프리미티브와
+    # 디코딩 가능한 텍스처의 비압축 RGBA 밉맵 추정치만 보고한다.
+    # 기존 예산을 유지하며 GPU 드로콜·실측 FPS·실제 메모리 승인으로 사용하지 않는다.
+    image_count = len(g.j.get("images", []))
+    decoded_count = sum(1 for t in rep["textures"] if t.get("w", 0) > 0 and t.get("h", 0) > 0 and not t.get("error"))
+    missing_count = max(0, image_count - decoded_count)
+    rep["mobileEstimate"] = {
+        "scope": "STATIC_SINGLE_MODEL_ONLY",
+        "triangleBudget": b["tris"],
+        "triangleBudgetConfirmed": b["sure"],
+        "triangleBudgetRatio": round(rep["tris"] / b["tris"], 3),
+        "trianglePrimitiveInstances": len(prims),
+        "skinnedPrimitiveInstances": sum(1 for p in prims if p["skinned"]),
+        "decodedTextureCount": decoded_count,
+        "unmeasuredTextureCount": missing_count,
+        "estimatedRgbaMipBytes": texmem,
+        "textureEstimateComplete": missing_count == 0,
+        "runtimeVerified": False,
+    }
+    if missing_count:
+        rep["warn"].append(f"텍스처 {missing_count}장 메모리 미측정 — 모바일 비용 확정 불가")
+
+    # 색 빠짐: 텍스처 없는 재질이 흰색이면(배 색 흰색 빠짐과 같은 종류)
+    white = []
+    for mi, m in enumerate(g.j.get("materials", [])):
+        pbr = m.get("pbrMetallicRoughness", {})
+        col = pbr.get("baseColorFactor", [1, 1, 1, 1])
+        if "baseColorTexture" not in pbr and min(col[:3]) > 0.97:
+            white.append(m.get("name", f"mat{mi}"))
+    if white and len(white) >= max(1, rep["materials"] // 2):
+        rep["warn"].append(f"색 없는 흰 재질 {len(white)}개({', '.join(white[:4])}) — 원래 색이 빠졌는지 확인")
+    # 리그
+    joints, names, rig, miss = bone_names_info(g, sc)
+    rep["bones"] = len(joints)
+    if joints:
+        rep["rig"] = rig
+        rep["rigMissing"] = miss
+        if len(joints) > (b["bones"] or 50):
+            rep["warn"].append(f"뼈 {len(joints)}개 > {b['bones'] or 50}")
+        if rig == "?":
+            rep["warn"].append("뼈 이름이 표준이 아님(rename-bones 로 바꿈)")
+        elif miss:
+            rep["warn"].append(f"표준 뼈 빠짐: {', '.join(miss[:5])}")
+        rep["weights"] = skin_weights(g, prims)
+        if rep["weights"]["unbound"]:
+            rep["fail"].append(f"뼈에 안 묶인 점 {rep['weights']['unbound']}개(움직일 때 그 자리에 남음)")
+        if rep["weights"]["over4"]:
+            rep["warn"].append(f"한 점에 뼈 4개 넘게 묶임 {rep['weights']['over4']}개(Roblox 는 4개까지)")
+    # 애니
+    std, anims = anim_checks(g, sc, joints) if g.j.get("animations") else ({}, [])
+    rep["anims"] = anims
+    rep["animStd"] = {k: v[:3] for k, v in std.items()}
+    if joints and kind in ("Monsters", "Animals"):
+        lack = [k for k, v in std.items() if not v]
+        if lack:
+            rep["warn"].append(f"필수 애니 이름 없음: {', '.join(lack)}")
+    for a in anims:
+        if a.get("windupShort"):
+            rep["warn"].append(f"애니 {a['name']}: 예고 짧음(가장 빠른 순간 {a['peakAt']}초 < 0.45)")
+        if a.get("reversed"):
+            rep["warn"].append(f"애니 {a['name']}: 관절 반대로 꺾임 {', '.join(a['reversed'])}")
+        if a.get("sliding"):
+            rep["warn"].append(f"애니 {a['name']}: 발 미끄럼(흔들림 {a['slip']})")
+    # [품질 개선 방향] 기존 검사 수치에서 조치 후보만 산출한다.
+    # 자동 가공·원본 쓰기·등록 승격은 하지 않는다.
+    improvements = []
+    if rep["fail"]:
+        improvements.append({"priority": "BLOCKER", "action": "REPAIR_MESH_OR_SKIN", "reason": "기존 실패 원인 복구 후 재검사"})
+    if f.get("flippedEdges", 0) > max(3, rep["tris"] * 0.01) or f.get("degenerate", 0) > max(5, rep["tris"] * 0.02) or f.get("floatingBits"):
+        improvements.append({"priority": "REVIEW", "action": "REVIEW_GEOMETRY", "reason": "면 방향·찌그러진 면·분리 조각 확인"})
+    if rep.get("originOff", 0) > 0.15:
+        improvements.append({"priority": "REVIEW", "action": "FIX_ORIGIN_CANDIDATE", "reason": "기존 fix 후보에서 발밑 원점 확인"})
+    if joints and (rig == "?" or miss or rep.get("weights", {}).get("over4")):
+        improvements.append({"priority": "REVIEW", "action": "REVIEW_RIG", "reason": "리그 표준 및 스킨 연결 보존"})
+    if rep["tris"] > b["tris"]:
+        skin_or_morph = bool(joints) or any("skin" in n for n in g.j.get("nodes", [])) or any(
+            p.get("targets") for mesh in g.j.get("meshes", []) for p in mesh.get("primitives", []))
+        improvements.append({"priority": "OPTIMIZE", "action": "REVIEW_PROTECTED_GEOMETRY" if skin_or_morph else "MOBILE_STATIC_CANDIDATE",
+                             "reason": f"삼각형 {rep['tris']}/{b['tris']} — 보호 구조 유지 및 전후 비교"})
+    if any(max(t.get("w", 0), t.get("h", 0)) > b["tex"] for t in rep["textures"]):
+        improvements.append({"priority": "OPTIMIZE", "action": "TEXTURE_SIZE_CANDIDATE", "reason": f"기존 텍스처 예산 {b['tex']}px 대비 전후 시각 비교"})
+    if any(t.get("palette") or t.get("colorProblem") or t.get("bright", 0.5) < 0.06 for t in rep["textures"]) or white:
+        improvements.append({"priority": "REVIEW", "action": "REVIEW_ORIGINAL_MATERIAL", "reason": "원본 색·재질 증빙 확인, 임의 재색칠 금지"})
+    if any(a.get("windupShort") or a.get("reversed") or a.get("sliding") for a in anims):
+        improvements.append({"priority": "REVIEW", "action": "REVIEW_ANIMATION", "reason": "예고·관절·접지 모션 재검사"})
+    rep["improvementPlan"] = {"actions": improvements, "sourceWrite": False,
+                              "runtimeVerified": False, "requiresExistingVisualFitReview": True}
+    rep["markers"] = "glTF 에는 키프레임 표시(Step·Hit)가 저장되지 않음 → Roblox 애니 편집기에서 넣기"
+    return rep
+
+
+def guess_kind(path):
+    p = path.replace("\\", "/").lower()
+    for k in BUDGET:
+        if f"/{k.lower()}/" in p:
+            return k
+    return None
+
+
+def show(rep):
+    L = [f"## {rep['file']} ({rep.get('kind') or '종류 모름'})",
+         f"- 삼각형 {rep['tris']} · 점 {rep['verts']} · 재질 {rep['materials']} · 텍스처 {len(rep['textures'])}장 {rep['texMemMB']}MB · 뼈 {rep['bones']}",
+         f"- 크기 {rep.get('size_m')}m (스터드 {rep.get('size_stud_if_m')}) · 긴 축 {rep.get('long')} · 원점 치우침 {rep.get('originOff')}",
+         f"- 메쉬: 조각 {rep['faults'].get('pieces')} · 구멍 변 {rep['faults'].get('openEdges')} · 뒤집힘 의심 {rep['faults'].get('flippedEdges')} · 겹친 점 {rep['faults'].get('dupVerts')}"]
+    if rep.get("mobileEstimate"):
+        mobile_cost = rep["mobileEstimate"]
+        L.append(f"- 모바일 정적 추정: 삼각형 예산 비율 {mobile_cost['triangleBudgetRatio']:.2f}배 · 삼각형 프리미티브 인스턴스 {mobile_cost['trianglePrimitiveInstances']} · 미측정 텍스처 {mobile_cost['unmeasuredTextureCount']}장 · 실제 기기 검증 아님")
+    if rep.get("rig"):
+        L.append(f"- 리그: {rep['rig']} · 빠진 표준 뼈 {rep.get('rigMissing')} · 묶임 {rep.get('weights')}")
+    if rep["anims"]:
+        L.append("- 애니: " + ", ".join(f"{a['name']}({a['dur']}s)" for a in rep["anims"][:12]) + (" …" if len(rep["anims"]) > 12 else ""))
+    for x in rep["fail"]:
+        L.append(f"- ❌ {x}")
+    # 애니 경고는 종류별로 묶어서(95개 애니면 줄이 너무 길다)
+    groups, other = {}, []
+    for x in rep["warn"]:
+        m = re.match(r"애니 (.+?): (예고 짧음|관절 반대로 꺾임|발 미끄럼)", x)
+        if m:
+            groups.setdefault(m.group(2), []).append(m.group(1))
+        else:
+            other.append(x)
+    for x in other:
+        L.append(f"- ⚠️ {x}")
+    for k, names in groups.items():
+        L.append(f"- ⚠️ 애니 {k} {len(names)}개: {', '.join(names[:6])}{' …' if len(names) > 6 else ''}")
+    if not rep["fail"] and not rep["warn"]:
+        L.append("- ✅ 문제 없음")
+    for action in rep.get("improvementPlan", {}).get("actions", []):
+        L.append(f"- 개선 후보 [{action['priority']}] {action['reason']}")
+    return "\n".join(L)
+
+
+# ───────────────────────── 고치기 ─────────────────────────
+def fix(src, out, kind=None, yaw=0, height=None, tex=None):
+    g = Glb.load(src)
+    sc = Scene(g)
+    V, F, _ = mesh_world_geometry(g, sc)
+    notes = []
+    if len(V):
+        lo, hi = V.min(0), V.max(0)
+        bottom = np.array([(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2])
+        s = 1.0
+        if height:
+            s = (float(height) * STUD_M) / max(1e-9, float(hi[1] - lo[1]))
+            notes.append(f"높이 {height}스터드로 ×{s:.3f}")
+        q = [0, math.sin(math.radians(yaw) / 2), 0, math.cos(math.radians(yaw) / 2)]
+        rot = quat_mat(q)
+        t = -(rot @ (bottom * s))
+        wrap = {"name": "MareRoot", "children": list(sc.roots), "translation": [float(x) for x in t], "scale": [s, s, s]}
+        if yaw:
+            wrap["rotation"] = q
+            notes.append(f"정면 {yaw}도 돌림")
+        g.j["nodes"].append(wrap)
+        idx = len(g.j["nodes"]) - 1
+        scn = g.j.setdefault("scenes", [{"nodes": list(sc.roots)}])[g.j.get("scene", 0)]
+        scn["nodes"] = [idx]
+        notes.append("원점 → 발밑 가운데")
+    if tex:
+        from PIL import Image
+        rep = {}
+        for im in g.j.get("images", []):
+            if "bufferView" not in im:
+                continue
+            pic = Image.open(io.BytesIO(g.view_bytes(im["bufferView"])))
+            if max(pic.size) > tex:
+                k = tex / max(pic.size)
+                pic = pic.resize((max(1, int(pic.size[0] * k)), max(1, int(pic.size[1] * k))), Image.LANCZOS)
+                buf = io.BytesIO()
+                if im.get("mimeType") == "image/jpeg":
+                    pic.convert("RGB").save(buf, "JPEG", quality=90)
+                else:
+                    pic.save(buf, "PNG", optimize=True)
+                rep[im["bufferView"]] = buf.getvalue()
+        if rep:
+            g.repack(rep)
+            notes.append(f"텍스처 {len(rep)}장 {tex}px 이하로")
+    open(out, "wb").write(g.to_bytes())
+    return notes
+
+
+def mobile(src, out, ratio=0.5):
+    """정적 메시 경량화. UV 이음·외곽·부품·날카로운 모서리를 잠그고 실제 연결된 점만 병합한다."""
+    if not 0 < ratio <= 1 or Path(src).resolve() == Path(out).resolve():
+        raise ValueError("경량화 비율 오류 또는 원본 덮어쓰기 금지")
+    original_bytes = Path(src).read_bytes()
+    g = Glb(original_bytes)
+    notes, before, after, protected, reduced = [], 0, 0, 0, 0
+    skinned = {n["mesh"] for n in g.j.get("nodes", []) if "mesh" in n and "skin" in n}
+    for mi, mesh in enumerate(g.j.get("meshes", [])):
+        for pi, p in enumerate(mesh.get("primitives", [])):
+            attrs = p.get("attributes", {})
+            if p.get("mode", 4) != 4 or "POSITION" not in attrs:
+                continue
+            count = g.j["accessors"][p["indices"]]["count"] // 3 if "indices" in p else g.j["accessors"][attrs["POSITION"]]["count"] // 3
+            before += count
+            after += count
+            # 스킨·모프·접선·특수 속성은 손대지 않는다. 작은 독립 부품도 보존.
+            if count < 150 or mi in skinned or "indices" not in p or p.get("targets") or p.get("extensions") or set(attrs) - {"POSITION", "NORMAL", "TEXCOORD_0", "TEXCOORD_1", "COLOR_0"}:
+                continue
+            if g.j["accessors"][attrs["POSITION"]]["componentType"] != 5126 or any(g.j["accessors"][ai].get("sparse") for ai in [*attrs.values(), p["indices"]]):
+                continue
+            values = {k: g.accessor(ai) for k, ai in attrs.items()}
+            pos = values["POSITION"]
+            tri = g.accessor(p["indices"]).astype(np.int64).reshape(-1, 3)
+            if not len(pos) or not all(np.isfinite(v).all() for v in values.values()) or tri.min() < 0 or tri.max() >= len(pos):
+                continue
+            lo, hi = pos.min(0), pos.max(0)
+            size = float(np.linalg.norm(hi - lo))
+            if size <= 1e-9:
+                continue
+            def cross(v, f):
+                q = v[f]
+                return np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])
+            old_vec = cross(pos, tri)
+            old_area = np.linalg.norm(old_vec, axis=1)
+            if np.any(old_area < size * size * 1e-12):
+                continue
+            unit = old_vec / old_area[:, None]
+            edges = {}
+            for fi, f in enumerate(tri):
+                for u, v in ((f[0], f[1]), (f[1], f[2]), (f[2], f[0])):
+                    edges.setdefault(tuple(sorted((int(u), int(v)))), []).append(fi)
+            locked = np.zeros(len(pos), dtype=bool)
+            components = np.arange(len(pos))
+            def find(parent, i):
+                while parent[i] != i:
+                    parent[i] = parent[parent[i]]
+                    i = parent[i]
+                return i
+            for (u, v), faces in edges.items():
+                components[find(components, v)] = find(components, u)
+                if len(faces) != 2 or np.dot(unit[faces[0]], unit[faces[1]]) < math.cos(math.radians(35)):
+                    locked[[u, v]] = True
+            labels = np.array([find(components, i) for i in range(len(pos))])
+            face_count = np.bincount(labels[tri[:, 0]], minlength=len(pos))
+            locked |= face_count[labels] < 150
+            # 같은 위치에서 갈라진 UV·법선·재질 이음은 모두 잠근다.
+            _, ids, nums = np.unique(np.round(pos / (size * 1e-6)).astype(np.int64), axis=0, return_inverse=True, return_counts=True)
+            locked |= nums[ids.reshape(-1)] > 1
+            for axis in range(3):
+                if hi[axis] - lo[axis] > size * 1e-6:
+                    locked |= (pos[:, axis] <= lo[axis] + size * 1e-7) | (pos[:, axis] >= hi[axis] - size * 1e-7)
+            protected += int(locked.sum())
+            # 텍스처 있는 원본은 UV 변화량을 0.004 이하로 제한한다. 기존 색·노멀 급변 경계도 보존.
+            eligible = []
+            for u, v in sorted(edges):
+                if locked[u] or locked[v] or np.linalg.norm(pos[u] - pos[v]) > size * 0.012:
+                    continue
+                if "NORMAL" in values and np.dot(values["NORMAL"][u], values["NORMAL"][v]) < 0.94:
+                    continue
+                if any(np.max(np.abs(values[k][u] - values[k][v])) > 0.004 for k in ("TEXCOORD_0", "TEXCOORD_1") if k in values):
+                    continue
+                if "COLOR_0" in values and not np.array_equal(values["COLOR_0"][u], values["COLOR_0"][v]):
+                    continue
+                eligible.append((u, v))
+            if not eligible:
+                continue
+            old_faults = mesh_faults(pos, tri)
+            best = None
+            cell = size / 400
+            for _ in range(16):
+                key = np.floor((pos - lo) / cell).astype(np.int64)
+                parent = np.arange(len(pos))
+                for u, v in eligible:
+                    if np.array_equal(key[u], key[v]):
+                        parent[find(parent, v)] = find(parent, u)
+                roots = np.array([find(parent, i) for i in range(len(pos))])
+                _, first, inv = np.unique(roots, return_index=True, return_inverse=True)
+                inv = inv.reshape(-1)
+                nt = inv[tri]
+                keep = (nt[:, 0] != nt[:, 1]) & (nt[:, 1] != nt[:, 2]) & (nt[:, 0] != nt[:, 2])
+                faces = nt[keep]
+                if 0 < len(faces) < count and (best is None or len(faces) < len(best[1])):
+                    candidate = {}
+                    n = np.bincount(inv, minlength=len(first)).reshape(-1, 1)
+                    for k, arr in values.items():
+                        arr = arr.reshape(len(pos), -1)
+                        sums = np.zeros((len(first), arr.shape[1]))
+                        np.add.at(sums, inv, arr)
+                        sub = sums / n
+                        if k == "NORMAL":
+                            sub /= np.maximum(np.linalg.norm(sub, axis=1, keepdims=True), 1e-9)
+                        # 단독 보호 정점과 색상은 원본 값 그대로.
+                        sub[n[:, 0] == 1] = arr[first[n[:, 0] == 1]]
+                        if k == "COLOR_0":
+                            sub = arr[first]
+                        candidate[k] = sub
+                    v = candidate["POSITION"]
+                    moved = np.linalg.norm(v[inv] - pos, axis=1).max()
+                    uv_safe = all(np.max(np.abs(candidate[k][inv] - values[k])) <= 0.00401 for k in ("TEXCOORD_0", "TEXCOORD_1") if k in values)
+                    vec = cross(v, faces)
+                    area = np.linalg.norm(vec, axis=1)
+                    orient = np.sum(vec * old_vec[keep], axis=1) / np.maximum(area * old_area[keep], 1e-30)
+                    # 면 중복·뒤집힘·부품 소실·과도한 좌표 이동은 후보 탈락.
+                    if moved <= size * 0.01 and uv_safe and np.all(area >= old_area[keep] * 0.1) and np.all(orient >= 0.9) and len(np.unique(np.sort(faces, axis=1), axis=0)) == len(faces):
+                        faults = mesh_faults(v, faces)
+                        if all(faults.get(k, 0) <= old_faults.get(k, 0) for k in ("degenerate", "openEdges", "nonManifold", "flippedEdges", "floatingBits")) and faults.get("pieces") == old_faults.get("pieces") and np.allclose(v.min(0), lo, rtol=0, atol=size * 1e-7) and np.allclose(v.max(0), hi, rtol=0, atol=size * 1e-7):
+                            best = (candidate, faces)
+                if best is not None and len(best[1]) <= count * ratio or cell * 1.3 > size / 30:
+                    break
+                cell *= 1.3
+            if best is None:
+                continue
+            candidate, faces = best
+            # 실제 사용되는 정점만 남긴다. 원본 accessor/BIN은 다른 메시 참조 보호를 위해 유지.
+            used, remap = np.unique(faces.reshape(-1), return_inverse=True)
+            new_attrs = {}
+            for k, ai in attrs.items():
+                acc = g.j["accessors"][ai]
+                comp = acc["componentType"]
+                sub = candidate[k][used]
+                if acc.get("normalized") and comp != 5126:
+                    mx = {5120: 127, 5121: 255, 5122: 32767, 5123: 65535}[comp]
+                    sub = np.round(np.clip(sub, -1 if comp in (5120, 5122) else 0, 1) * mx)
+                na = g.add_accessor(sub, comp, acc["type"], 34962, minmax=(k == "POSITION"))
+                if acc.get("normalized"):
+                    g.j["accessors"][na]["normalized"] = True
+                new_attrs[k] = na
+            p["attributes"] = new_attrs
+            p["indices"] = g.add_accessor(remap.reshape(-1), 5125 if len(used) > 65535 else 5123, "SCALAR", 34963)
+            after += len(faces) - count
+            reduced += 1
+    # 참조가 끊긴 데이터만 정리한다. 확장 GLB는 원본 참조 보호 우선.
+    raw = g.to_bytes()
+    compacted = g.compact()
+    packed = g.to_bytes() if compacted else raw
+    data = packed if len(packed) < len(raw) else raw
+    if not reduced and len(data) >= len(original_bytes):
+        data = original_bytes
+    Path(out).write_bytes(data)
+    notes.append(f"파일 {len(original_bytes)} → {len(data)}바이트 · 미사용 데이터 정리 {'지원' if compacted else '보류(확장 형식)'}")
+    if len(data) >= len(original_bytes):
+        notes.append("파일 용량 감소 없음 — 실제 런타임 메모리·속도는 별도 검사")
+    if before:
+        notes.append(f"삼각형 {before} → {after} ({after / before:.0%})")
+        notes.append(f"보호 정점 {protected}개 · 경량화 메시 {reduced}개 · 목표 {ratio:.0%}")
+        if after > before * ratio:
+            notes.append("보존 조건 때문에 목표 비율 미달 — 무리한 축소 안 함")
+    else:
+        notes.append("줄일 수 있는 뼈 없는 메쉬 없음")
+    return notes
+
+
+# KayKit·Mixamo → R15, Kenney·Quaternius 동물 → 표준(ANIMAL_RIG_MOTION)
+R15_MAP = {
+    "hips": "LowerTorso", "pelvis": "LowerTorso", "spine2": "UpperTorso", "chest": "UpperTorso", "spine": "Waist", "head": "Head", "neck": "Neck",
+    "upperarm.l": "LeftUpperArm", "lowerarm.l": "LeftLowerArm", "hand.l": "LeftHand", "upperarm.r": "RightUpperArm", "lowerarm.r": "RightLowerArm", "hand.r": "RightHand",
+    "upperleg.l": "LeftUpperLeg", "lowerleg.l": "LeftLowerLeg", "foot.l": "LeftFoot", "upperleg.r": "RightUpperLeg", "lowerleg.r": "RightLowerLeg", "foot.r": "RightFoot",
+    "leftarm": "LeftUpperArm", "leftforearm": "LeftLowerArm", "lefthand": "LeftHand", "rightarm": "RightUpperArm", "rightforearm": "RightLowerArm", "righthand": "RightHand",
+    "leftupleg": "LeftUpperLeg", "leftleg": "LeftLowerLeg", "leftfoot": "LeftFoot", "rightupleg": "RightUpperLeg", "rightleg": "RightLowerLeg", "rightfoot": "RightFoot",
+}
+ANIMAL_MAP = {
+    "root": "Root", "hips": "Hips", "pelvis": "Hips", "body": "Spine1", "spine": "Spine1", "spine1": "Spine1", "spine2": "Spine2", "spine3": "Spine3",
+    "neck": "Neck1", "head": "Head", "jaw": "Jaw", "tail": "Tail1",
+    "leg-front-left": "FrontLeg_L", "leg-front-right": "FrontLeg_R", "leg-back-left": "BackLeg_L", "leg-back-right": "BackLeg_R",
+    "frontleg.l": "FrontLeg_L", "frontleg.r": "FrontLeg_R", "backleg.l": "BackLeg_L", "backleg.r": "BackLeg_R",
+}
+
+
+def norm_name(n):
+    n = re.sub(r"^(mixamorig\d*[:_]|armature[|_]|def[-_]|bip\d*[ _])", "", n.strip(), flags=re.I)
+    n = re.sub(r"[ _]?(left)$", ".l", n, flags=re.I)
+    n = re.sub(r"[ _]?(right)$", ".r", n, flags=re.I)
+    n = re.sub(r"[._](l|L)$", ".l", n)
+    n = re.sub(r"[._](r|R)$", ".r", n)
+    return n.lower()
+
+
+def rename_bones(src, out, to="r15"):
+    g = Glb.load(src)
+    table = R15_MAP if to == "r15" else ANIMAL_MAP
+    joints = sorted({j for s in g.j.get("skins", []) for j in s.get("joints", [])}) or range(len(g.j.get("nodes", [])))
+    done, left = [], []
+    used = set()
+    for j in joints:
+        n = g.j["nodes"][j]
+        old = n.get("name", "")
+        key = norm_name(old)
+        new = table.get(old.strip().lower()) or table.get(key)
+        # 숫자 꼬리(spine.001 → spine)
+        if not new:
+            new = table.get(re.sub(r"[.\-_]?0*\d+$", "", key))
+        if new and new not in used:
+            n.setdefault("extras", {})["originalName"] = old
+            n["name"] = new
+            used.add(new)
+            done.append(f"{old}→{new}")
+        else:
+            left.append(old)
+    open(out, "wb").write(g.to_bytes())
+    return done, left
+
+
+def budget(paths, resident=False):
+    rows = {}
+    files = []
+    resident_parts = []
+    if resident and (len(paths) < 2 or any(not p.lower().endswith(".glb") or not os.path.isfile(p) for p in paths)):
+        raise ValueError("주민 구성 검사에는 몸체 GLB와 실제 착용 GLB를 명시해야 함(폴더·누락 금지)")
+    for p in paths:
+        if os.path.isdir(p):
+            for r, _, fs in os.walk(p):
+                files += [os.path.join(r, f) for f in fs if f.endswith(".glb")]
+        elif p.endswith(".glb"):
+            files.append(p)
+    for f in sorted(files):
+        try:
+            g = Glb.load(f)
+            sc = Scene(g)
+            V, F, _ = mesh_world_geometry(g, sc)
+            tex = sum(t.get("w", 0) * t.get("h", 0) * 4 * 4 // 3 for t in textures(g))
+        except Exception as e:
+            if resident:
+                raise ValueError(f"주민 구성 읽기 실패: {f}: {e}") from e
+            print(f"⚠️ {f}: {e}")
+            continue
+        if resident:
+            if not len(F) or not len(V) or not np.isfinite(V).all():
+                raise ValueError(f"주민 구성 메시 없음 또는 비정상: {f}")
+            resident_parts.append((os.path.basename(f), len(F)))
+        k = guess_kind(f) or "기타"
+        r = rows.setdefault(k, {"n": 0, "tris": 0, "tex": 0, "over": [], "axis": {}})
+        if len(V):
+            sz = V.max(0) - V.min(0)
+            ax = "X" if sz[0] > sz[2] * 1.15 else ("Z" if sz[2] > sz[0] * 1.15 else "=")
+            r["axis"].setdefault(ax, []).append(os.path.basename(f))
+        r["n"] += 1
+        r["tris"] += len(F)
+        r["tex"] += tex
+        b = BUDGET.get(k, DEFAULT_BUDGET)
+        if len(F) > b["tris"]:
+            r["over"].append(f"{os.path.basename(f)}({len(F)})")
+    L = ["| 종류 | 모델 | 삼각형 합 | 평균 | 텍스처 MB | 예산 넘는 모델 | 예산(삼각형) |", "|---|---|---|---|---|---|---|"]
+    for k, r in sorted(rows.items()):
+        b = BUDGET.get(k, DEFAULT_BUDGET)
+        L.append(f"| {k} | {r['n']} | {r['tris']} | {r['tris'] // max(1, r['n'])} | {r['tex'] / 1048576:.1f} | {len(r['over'])} {', '.join(r['over'][:4])} | {b['tris']}{'' if b['sure'] else ' (임시)'} |")
+    if resident:
+        total = sum(count for _, count in resident_parts)
+        detail = ", ".join(f"{name}({count})" for name, count in resident_parts)
+        report = f"주민 지정 구성 삼각형 {total}/{RESIDENT_TRI_BUDGET}: {detail}"
+        if total > RESIDENT_TRI_BUDGET:
+            raise ValueError(report + " — 전체 예산 초과")
+        L.extend(["", report])
+        if total > RESIDENT_TRI_RECOMMENDED:
+            L.append(f"주민 권장 제작량 {RESIDENT_TRI_RECOMMENDED} 초과 — 모바일 실측 필요")
+        L.append("명시한 파일의 정적 합계만 확인(실제 착용·모바일 성능 검증 아님)")
+    # 정면(긴 축) 방향 일관성: 같은 종류 대부분과 다른 모델 → 돌아가 있을 수 있음(fix --yaw 90)
+    L.append("")
+    for k, r in sorted(rows.items()):
+        ax = {a: v for a, v in r["axis"].items() if a != "="}
+        if len(ax) > 1:
+            major = max(ax, key=lambda a: len(ax[a]))
+            minor = [n for a, v in ax.items() if a != major for n in v]
+            L.append(f"- {k}: 긴 축 대부분 {major}({len(ax[major])}) · 다른 방향 {len(minor)}: {', '.join(minor[:8])}{' …' if len(minor) > 8 else ''}")
+    return "\n".join(L)
+
+
+
+# [주민 정적 구성] 실제 Pose 기본 착용표에서 슬롯을 읽고 기존 GLB 기하 계산을 재사용한다.
+# 동적 문화권·직업·거리·R15 기본 리그는 포함하지 않으므로 실제 화면 승인으로 사용할 수 없다.
+def resident_profile_budget(game):
+    game = Path(game)
+    pose = (game / "src/ReplicatedStorage/Shared/Pose.luau").read_text(encoding="utf-8")
+    registered = json.loads((game / "assets-registered.json").read_text(encoding="utf-8"))["assets"]
+    tables = {}
+    for table in ("MOB_OUTFIT_PARTS", "NPC_REGISTERED_ACCESSORY"):
+        match = re.search(r"^local " + table + r" = \{\n(.*?)^\}", pose, re.M | re.S)
+        if not match:
+            raise ValueError("주민 착용표 없음: " + table)
+        tables[table] = match.group(1)
+    profiles = re.findall(r'^\t((?:citizen|companion)_\w+) = \{\n(.*?)^\t\},', tables["MOB_OUTFIT_PARTS"], re.M | re.S)
+    defaults = dict(re.findall(r'^\t(\w+) = \{ "([a-z0-9_]+)",', tables["NPC_REGISTERED_ACCESSORY"], re.M))
+    if not profiles or not defaults:
+        raise ValueError("주민 기본 구성 추출 실패")
+    # 후보 원본은 기본 착용 합계와 분리한다. 서로 교체되는 헤어를 모두 착용한 것으로 세지 않는다.
+    candidate_names = set()
+    for table in ("NPC_REGISTERED_HAIR", "NPC_SHARED_CULTURE_HAIR"):
+        match = re.search(r"^local " + table + r" = \{\n(.*?)^\}", pose, re.M | re.S)
+        if not match:
+            raise ValueError("주민 헤어 후보표 없음: " + table)
+        candidate_names.update(re.findall(r'"(hair_[a-z0-9_]+)"', match.group(1)))
+    candidate_names.update(key.split("/", 1)[1] for key in registered
+                           if key.startswith("People/hair_"))
+    # 등록된 사람 머리/몸체 조각은 별도 원본 재고이며 R15 기본 몸체의 증거가 아니다.
+    candidate_names.update(key.split("/", 1)[1] for key in registered
+                           if re.fullmatch(r"People/(?:head_[fm]|(?:male|female)_(?:peasant|ranger)_[a-z0-9_]+)", key))
+    profile_names = {}
+    for profile, block in profiles:
+        names = re.findall(r'^\t\t\{ "([a-z0-9_]+)", "\w+",', block, re.M)
+        if not names:
+            raise ValueError("빈 주민 착용표: " + profile)
+        if profile in defaults:
+            names.append(defaults[profile])
+        profile_names[profile] = names
+        candidate_names.update(names)
+
+    cache = {}
+    for name in sorted(candidate_names):
+        key = "People/" + name
+        source = game / "assets/people" / (name + ".glb")
+        record = registered.get(key, {})
+        try:
+            if not record.get("assetId") or record.get("usePermissionGranted") is not True:
+                raise ValueError("등록 또는 권한 미확인")
+            if not source.is_file():
+                raise ValueError("로컬 원본 없음")
+            digest = hashlib.sha256(source.read_bytes()).hexdigest()
+            if digest != record.get("sourceSha256"):
+                raise ValueError("등록 원본 해시 미확인")
+            g = Glb.load(str(source))
+            V, F, _ = mesh_world_geometry(g, Scene(g))
+            if not len(F) or not len(V) or not np.isfinite(V).all():
+                raise ValueError("빈 메시 또는 비정상 기하")
+            cache[name] = (len(F), None)
+        except (ValueError, OSError, KeyError, TypeError, IndexError, struct.error) as exc:
+            cache[name] = (None, str(exc)[:120])
+
+    report = []
+    for profile, names in profile_names.items():
+        parts, unknown = [], []
+        for name in names:
+            count, error = cache[name]
+            if count is None:
+                unknown.append({"asset": name, "reason": error})
+            else:
+                parts.append({"asset": name, "triangles": count})
+        total = sum(p["triangles"] for p in parts)
+        state = "STATIC_BASELINE_OVER_BUDGET" if total > RESIDENT_TRI_BUDGET else (
+            "INCOMPLETE_SOURCE_EVIDENCE" if unknown else "STATIC_BASELINE_WITHIN_BUDGET")
+        report.append({"profile": profile, "knownTriangles": total, "slots": len(names),
+                       "parts": parts, "unknown": unknown, "state": state,
+                       "knownRecommendedExceeded": total > RESIDENT_TRI_RECOMMENDED})
+    return {"scope": "DEFAULT_POSE_PROFILE_BASELINE_NOT_RUNTIME", "budget": RESIDENT_TRI_BUDGET,
+            "recommendedBudget": RESIDENT_TRI_RECOMMENDED,
+            "runtimeVerified": False, "profiles": report,
+            "fullResidentBudgetVerified": False,
+            "baseRigTriangles": None,
+            "candidateSourceInventory": [
+                {"asset": name, "triangles": count, "reason": error}
+                for name, (count, error) in cache.items()
+            ],
+            "excludes": ["R15 base rig", "dynamic hair/culture/profession", "LOD", "job gear"]}
+
+
+# ───────────────────────── 승인 원본 정밀 가공 ─────────────────────────
+# 소재 선택은 오너/작업자가 명시한다. 이름으로 문화권·피부·금속을 추측하지 않는다.
+# 거칠기, 금속성, 결 강도, 표면 종류별 색상 편차(원래 색상 계수는 유지).
+SURFACE_PROFILES = {
+    "steel": (0.60, 0.90, 0.20, 0.085),
+    "brass": (0.48, 0.85, 0.15, 0.065),
+    "wood": (0.77, 0.0, 0.28, 0.12),
+    "leather": (0.76, 0.0, 0.26, 0.085),
+    "fabric": (0.88, 0.0, 0.16, 0.055),
+    "skin": (0.67, 0.0, 0.09, 0.035),
+    "stone": (0.89, 0.0, 0.30, 0.10),
+    "fur": (0.87, 0.0, 0.20, 0.07),
+    "scale": (0.52, 0.0, 0.23, 0.07),
+}
+
+
+def approved_original(src, game):
+    """등록표·실제 파일·중앙 차단 해시를 모두 대조한다. 원본 없이 제작 금지."""
+    game = Path(game).resolve()
+    root = Path(__file__).resolve().parents[2]
+    src = Path(src).resolve()
+    rows = json.loads((game / "assets-registered.json").read_text(encoding="utf-8"))["assets"]
+    raw = src.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    policy = json.loads((root / "company-learning/platform-release-roadmap.json").read_text(encoding="utf-8"))
+    blocked = {h for row in policy["livingMotionVisualQualityContract"]["assetAdaptation"]["contentSafety"]["blockedAssets"] for h in row.get("sha256", [])}
+    if digest in blocked or src.stat().st_size > 20_000_000:
+        raise ValueError("차단 원본 또는 파일 크기 초과")
+    for key, row in rows.items():
+        if row.get("source") and (root / row["source"]).resolve() == src:
+            if row.get("license") != "CC0-1.0" or row.get("usePermissionGranted") is not True or row.get("assetType") != "Model" or not str(row.get("assetId", "")).isdigit() or int(row["assetId"]) <= 0:
+                raise ValueError("승인된 CC0 모델 아님")
+            if row.get("sourceSha256") and row["sourceSha256"] != digest:
+                raise ValueError("등록 원본 해시 불일치")
+            proof_path = Path(str(src) + ".license.json")
+            if not proof_path.is_file():
+                raise ValueError("원본 개별 라이선스·해시 증빙 없음")
+            proof = json.loads(proof_path.read_text(encoding="utf-8"))
+            if proof.get("license") != "CC0-1.0" or proof.get("sourceSha256") != digest or not str(proof.get("source", "")).startswith("https://") or not proof.get("author"):
+                raise ValueError("원본 라이선스·해시 증빙 불일치")
+            return raw, {"repositoryPath": str(src.relative_to(root)), "assetKey": key, "license": "CC0-1.0", "originalUrl": proof["source"], "sha256": digest, "gitBlobSha1": hashlib.sha1(("blob %d\0" % len(raw)).encode() + raw).hexdigest()}, proof
+    raise ValueError("등록된 원본 경로 없음")
+
+
+def surface_maps(role, size, strength, seed):
+    """표면별 실제 RGB 지도. 작은 요철은 메시가 아닌 노멀로 표현한다."""
+    from PIL import Image
+    rough, metal, relief, tint = SURFACE_PROFILES[role]
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[:size, :size] / size
+    fine = rng.uniform(-1, 1, (size, size))
+    phase = np.sin(2 * np.pi * (x * 3 + y * 2))
+    if role in ("steel", "brass"):
+        h = 0.32 * fine + 0.24 * np.sin(2 * np.pi * (x * 42 + phase * 0.3))
+        # 국소 긁힘: 방향과 길이가 다른 얕은 선, 화면 전체 반복 줄무늬 방지.
+        for _ in range(24):
+            cx, cy, length, sl = rng.uniform(0, 1), rng.uniform(0, 1), rng.uniform(0.02, 0.13), rng.uniform(-0.6, 0.6)
+            dx, dy = x - cx, y - cy
+            h -= 0.38 * np.exp(-((dy - sl * dx) * size / 1.2) ** 2) * np.maximum(0, 1 - np.abs(dx) / length)
+    elif role == "wood":
+        h = 0.48 * np.sin(2 * np.pi * (x * 15 + 0.8 * np.sin(y * 7) + phase * 0.25)) + 0.14 * fine
+    elif role == "leather":
+        h = 0.26 * np.sin(x * 155 + np.sin(y * 95)) * np.sin(y * 139 + phase) + 0.18 * fine
+        h -= 0.18 * np.exp(-(np.sin(2 * np.pi * (y * 2 + 0.12 * np.sin(x * 6))) * 9) ** 2)
+    elif role == "fabric":
+        h = 0.22 * (np.sin(2 * np.pi * x * 48) + np.sin(2 * np.pi * y * 48)) + 0.10 * fine
+    elif role == "skin":
+        h = 0.20 * fine + 0.12 * np.sin(x * 55 + phase) * np.sin(y * 43)
+    elif role == "stone":
+        h = 0.28 * fine + 0.26 * np.sin(x * 73 + phase) * np.sin(y * 65 + phase)
+    elif role == "fur":
+        h = 0.35 * np.sin(2 * np.pi * (x * 42 + np.sin(y * 7) * 0.35)) + 0.15 * fine
+    else:
+        h = 0.28 * np.cos(2 * np.pi * (x * 12 + 0.25 * np.cos(2 * np.pi * y * 10))) * np.cos(2 * np.pi * y * 10) + 0.12 * fine
+    h *= strength
+    dx = (np.roll(h, -1, axis=1) - np.roll(h, 1, axis=1)) * relief
+    dy = (np.roll(h, -1, axis=0) - np.roll(h, 1, axis=0)) * relief
+    normal = np.stack((-dx, -dy, np.ones_like(h)), axis=2)
+    normal /= np.linalg.norm(normal, axis=2, keepdims=True)
+    # 색상 지도는 기존 baseColorFactor와 곱해지므로 소재 고유색을 바꾸지 않는다.
+    color = np.clip(0.92 + tint * h + 0.012 * fine, 0.68, 1.0)
+    base = np.repeat(color[:, :, None], 3, axis=2)
+    mr = np.stack((np.ones_like(h), np.clip(rough + h * 0.06, 0.25, 0.99), np.full_like(h, metal)), axis=2)
+    arrays = [base, (normal + 1) / 2, mr]
+    metrics = {"normalDetail": float(np.mean(np.abs(normal[:, :, :2]))), "baseContrast": float(np.std(color)), "roughness": rough, "metallic": metal}
+    encoded = []
+    for arr in arrays:
+        out = io.BytesIO()
+        Image.fromarray(np.rint(np.clip(arr, 0, 1) * 255).astype(np.uint8), "RGB").save(out, "PNG", optimize=True)
+        encoded.append(out.getvalue())
+    return encoded, metrics
+
+
+
+def smooth_surface(pos, normals, tri, strength, passes):
+    """기존 정점만 제한 이동. 경계·날카로운 모서리·UV 이음·외곽 크기 보호."""
+    pos = np.asarray(pos, dtype=float)
+    normals = np.asarray(normals, dtype=float)
+    tri = np.asarray(tri, dtype=np.int64)
+    if not 0 < strength <= 0.25 or not 1 <= passes <= 5 or not len(tri):
+        raise ValueError("형상 보정 범위 오류")
+    if not np.isfinite(pos).all() or not np.isfinite(normals).all() or np.min(tri) < 0 or np.max(tri) >= len(pos):
+        raise ValueError("비정상 정점·인덱스")
+    lo, hi = pos.min(0), pos.max(0)
+    scale = float(np.linalg.norm(hi - lo))
+    if scale <= 1e-9:
+        raise ValueError("형상 크기 없음")
+    limit = scale * 0.005
+    def face_vectors(v):
+        p = v[tri]
+        return np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0])
+    initial = face_vectors(pos)
+    area = np.linalg.norm(initial, axis=1)
+    if np.any(area <= scale * scale * 1e-12):
+        raise ValueError("퇴화 면 자동 조각 금지")
+    unit = initial / area[:, None]
+    neighbors = [set() for _ in pos]
+    edges = {}
+    for fi, f in enumerate(tri):
+        for a, b in ((f[0], f[1]), (f[1], f[2]), (f[2], f[0])):
+            a, b = int(a), int(b)
+            neighbors[a].add(b)
+            neighbors[b].add(a)
+            edges.setdefault(tuple(sorted((a, b))), []).append(fi)
+    locked = np.zeros(len(pos), dtype=bool)
+    for (a, b), faces in edges.items():
+        if len(faces) != 2 or np.dot(unit[faces[0]], unit[faces[1]]) < math.cos(math.radians(35)):
+            locked[[a, b]] = True
+    _, groups, counts = np.unique(np.round(pos / (scale * 1e-6)).astype(np.int64), axis=0, return_inverse=True, return_counts=True)
+    locked |= counts[groups.reshape(-1)] > 1
+    # 평면 축 전체가 고정되는 것을 피하면서 외곽 극값은 보존한다.
+    for axis in range(3):
+        if hi[axis] - lo[axis] > scale * 1e-6:
+            locked |= (pos[:, axis] <= lo[axis] + scale * 1e-7) | (pos[:, axis] >= hi[axis] - scale * 1e-7)
+    locked |= np.array([len(n) < 3 for n in neighbors])
+    movable = np.flatnonzero(~locked)
+    adjacent = {i: np.array(sorted(neighbors[i]), dtype=np.int64) for i in movable}
+    current = pos.copy()
+    def energy(v):
+        return float(sum(np.linalg.norm(v[i] - v[adjacent[i]].mean(0)) ** 2 for i in movable))
+    initial_energy = energy(current)
+    accepted = []
+    for step in range(passes):
+        prior = energy(current)
+        trial_strength = strength
+        for retry in range(4):
+            trial = current.copy()
+            for i in movable:
+                trial[i] += (current[adjacent[i]].mean(0) - current[i]) * trial_strength
+            displacement = trial - pos
+            distance = np.linalg.norm(displacement, axis=1)
+            trial = pos + displacement * np.minimum(1, limit / np.maximum(distance, 1e-15))[:, None]
+            vec = face_vectors(trial)
+            newarea = np.linalg.norm(vec, axis=1)
+            orient = np.sum(vec * initial, axis=1) / np.maximum(newarea * area, 1e-30)
+            score = energy(trial)
+            if np.all(newarea >= area * 0.8) and np.all(orient >= 0.98) and score < prior - max(1e-24, prior * 1e-7):
+                current = trial
+                accepted.append({"pass": step + 1, "strength": trial_strength, "energy": score})
+                break
+            trial_strength *= 0.5
+        else:
+            break
+    moved = np.linalg.norm(current - pos, axis=1) > scale * 1e-9
+    updated = normals.copy()
+    if moved.any():
+        affected = np.unique(tri[moved[tri].any(1)])
+        # 잠긴 모서리 법선은 그대로, 움직인 부드러운 내부의 면적가중 법선만 갱신.
+        affected = affected[~locked[affected]]
+        accum = np.zeros_like(pos)
+        vec = face_vectors(current)
+        for k in range(3):
+            np.add.at(accum, tri[:, k], vec)
+        ln = np.linalg.norm(accum[affected], axis=1)
+        valid = affected[ln > 1e-15]
+        updated[valid] = accum[valid] / np.linalg.norm(accum[valid], axis=1)[:, None]
+    return current, updated, {"protectedVertices": int(locked.sum()), "movedVertices": int(moved.sum()),
+                               "maxRelativeDisplacement": float(np.linalg.norm(current - pos, axis=1).max() / scale),
+                               "energyBefore": initial_energy, "energyAfter": energy(current), "acceptedPasses": accepted}
+
+
+def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_strength=0.7):
+    """실제 승인 모델에만 가공. 수치 검사는 화면 평가가 아니며 항상 검증 후보로 남긴다."""
+    raw, original, proof = approved_original(src, game)
+    src, out = Path(src).resolve(), Path(out).resolve()
+    hold = (Path(game).resolve() / "assets/inbox-hold").resolve()
+    if hold not in out.parents or out == src or out.suffix != ".glb" or out.exists() or Path(str(out) + ".license.json").exists():
+        raise ValueError("새 검증 보관 경로만 허용, 원본/기존 후보 덮어쓰기 금지")
+    if size not in (128, 256, 512, 1024) or not 1 <= passes <= 5 or not materials or any(role not in SURFACE_PROFILES for role in materials.values()):
+        raise ValueError("소재·해상도·반복 횟수 범위 오류")
+    if not 0.5 <= surface_strength <= 1.3:
+        raise ValueError("표면 강도는 0.5~1.3")
+    if not 0 <= shape <= 0.25:
+        raise ValueError("형상 보정 강도는 0~0.25")
+    g = Glb(raw)
+    if len(raw) < 20 or struct.unpack_from("<II", raw, 4) != (2, len(raw)) or len(g.j.get("buffers", [])) != 1:
+        raise ValueError("GLB v2 단일 내장 버퍼만 가공")
+    if any("uri" in row for row in g.j.get("buffers", [])) or any("bufferView" not in row for row in g.j.get("images", [])):
+        raise ValueError("외부 참조 원본은 보류")
+    before_bin = g.bin
+    before_scene = json.dumps([g.j.get(k) for k in ("nodes", "skins", "animations", "scenes")], sort_keys=True)
+    before = inspect(str(src))
+    if before["fail"] or not before["tris"]:
+        raise ValueError("원본 메시·관절 검사 실패")
+    prims = [p for mesh in g.j.get("meshes", []) for p in mesh.get("primitives", [])]
+    changes, trials, uv_added, shape_report = [], [], 0, []
+    if shape:
+        # 부품 경계·리그·애니·모프·복잡한 정점 속성 보존이 우선이다.
+        if len(prims) != 1 or len(g.j.get("meshes", [])) != 1 or g.j.get("skins") or g.j.get("animations") or any(n.get("skin") is not None for n in g.j.get("nodes", [])):
+            raise ValueError("형상 보정은 단일 정적 메시만 허용")
+        p = prims[0]
+        attrs = p.get("attributes", {})
+        if p.get("material") not in materials or p.get("targets") or p.get("extensions") or p.get("mode", 4) != 4 or "indices" not in p or set(attrs) - {"POSITION", "NORMAL", "TEXCOORD_0"} or not {"POSITION", "NORMAL"} <= set(attrs):
+            raise ValueError("복합·미선택 메시 형상 보정 보류")
+        if any(g.j["accessors"][attrs[k]]["componentType"] != 5126 or g.j["accessors"][attrs[k]].get("sparse") for k in ("POSITION", "NORMAL")):
+            raise ValueError("양자화·희소 정점 형상 보정 보류")
+        pos, normals = g.accessor(attrs["POSITION"]), g.accessor(attrs["NORMAL"])
+        tri = g.accessor(p["indices"]).astype(np.int64).reshape(-1, 3)
+        pos2, norm2, result = smooth_surface(pos, normals, tri, shape, passes)
+        shape_report.append(result)
+        if result["movedVertices"]:
+            attrs["POSITION"] = g.add_accessor(pos2, 5126, "VEC3", 34962, True)
+            attrs["NORMAL"] = g.add_accessor(norm2, 5126, "VEC3", 34962)
+    for mi, role in sorted(materials.items()):
+        if not 0 <= mi < len(g.j.get("materials", [])):
+            raise ValueError("재질 번호 없음")
+        mat = g.j["materials"][mi]
+        pbr = mat.setdefault("pbrMetallicRoughness", {})
+        if any(k.endswith("Texture") for k in pbr) or any(k.endswith("Texture") for k in mat) or mat.get("extensions") or mat.get("alphaMode", "OPAQUE") != "OPAQUE":
+            raise ValueError("정상 원본 텍스처·확장 재질·투명 재질 보호")
+        targets = [p for p in prims if p.get("material") == mi]
+        if not targets:
+            raise ValueError("사용하지 않는 재질")
+        for p in targets:
+            a = p["attributes"]
+            if "TEXCOORD_0" in a:
+                coords = g.accessor(a["TEXCOORD_0"])
+                if not np.isfinite(coords).all() or np.ptp(coords, axis=0).min() <= 1e-8:
+                    raise ValueError("잘못된 원본 UV: 수동 정밀 가공 필요")
+                continue
+            # 정적 원본만 면별 투영. 뼈/모프/기존 특수 속성은 임의 재작성 금지.
+            if g.j.get("skins") or g.j.get("animations") or p.get("targets") or p.get("extensions") or p.get("mode", 4) != 4 or "indices" not in p or set(a) != {"POSITION", "NORMAL"}:
+                raise ValueError("UV 없는 리그·특수 메시: 수동 가공 필요")
+            pos, normals = g.accessor(a["POSITION"]), g.accessor(a["NORMAL"])
+            idx = g.accessor(p["indices"]).astype(np.int64).reshape(-1, 3)
+            face = pos[idx]
+            cross = np.cross(face[:, 1] - face[:, 0], face[:, 2] - face[:, 0])
+            axis = np.argmax(np.abs(cross), axis=1)
+            if not np.isfinite(pos).all() or np.any(np.linalg.norm(cross, axis=1) <= 1e-15):
+                raise ValueError("퇴화 면 또는 비정상 정점: 먼저 수동 수리")
+            sign = (cross[np.arange(len(axis)), axis] < 0).astype(np.int64)
+            keys = np.stack((idx.reshape(-1), np.repeat(axis, 3), np.repeat(sign, 3)), axis=1)
+            unique, inv = np.unique(keys, axis=0, return_inverse=True)
+            ids, axes, signs = unique.T
+            new_pos, new_norm = pos[ids], normals[ids]
+            uv = np.zeros((len(ids), 2))
+            lo, span = pos.min(0), np.maximum(np.ptp(pos, axis=0), 1e-9)
+            for ax, pair in enumerate(((2, 1), (0, 2), (0, 1))):
+                mask = axes == ax
+                uv[mask] = ((new_pos[mask] - lo) / span)[:, pair]
+            uv[signs == 1, 0] = 1 - uv[signs == 1, 0]
+            uv[:, 1] = 1 - uv[:, 1]
+            inv = inv.reshape(-1)
+            if not np.array_equal(new_pos[inv], pos[idx.reshape(-1)]) or not np.array_equal(new_norm[inv], normals[idx.reshape(-1)]):
+                raise ValueError("원본 형상·법선 변경")
+            # 정량화 원본을 임의 float 변환하지 않는다.
+            if any(g.j["accessors"][a[k]]["componentType"] != 5126 for k in ("POSITION", "NORMAL")):
+                raise ValueError("양자화 메시 UV 자동 변경 보류")
+            p["attributes"] = {"POSITION": g.add_accessor(new_pos, 5126, "VEC3", 34962, True), "NORMAL": g.add_accessor(new_norm, 5126, "VEC3", 34962), "TEXCOORD_0": g.add_accessor(uv, 5126, "VEC2", 34962)}
+            p["indices"] = g.add_accessor(inv, 5125 if len(ids) > 65535 else 5123, "SCALAR", 34963)
+            uv_added += 1
+        selected = None
+        # 수치 목표 미달만 강도를 조절한다. 최고 점수/시각 합격을 가장하지 않는다.
+        for step in range(passes):
+            strength = min(1.5, surface_strength + step * 0.2)
+            maps, metrics = surface_maps(role, size, strength, int(original["sha256"][:8], 16) + mi)
+            ok = 0.001 <= metrics["normalDetail"] <= 0.18 and 0.005 <= metrics["baseContrast"] <= 0.14
+            trials.append({"material": mi, "pass": step + 1, "strength": strength, **metrics, "numericPass": ok})
+            if ok:
+                selected = maps
+                break
+        if selected is None:
+            raise ValueError("정밀 표면 수치 검사 실패: 후보 미생성")
+        ids = []
+        for label, data in zip(("color", "normal", "roughmetal"), selected):
+            vi = g.add_view(data)
+            images = g.j.setdefault("images", [])
+            images.append({"name": f"{role}_{mi}_{label}", "mimeType": "image/png", "bufferView": vi})
+            textures = g.j.setdefault("textures", [])
+            textures.append({"source": len(images) - 1})
+            ids.append(len(textures) - 1)
+        pbr.update({"baseColorTexture": {"index": ids[0]}, "metallicRoughnessTexture": {"index": ids[2]}, "roughnessFactor": 1.0, "metallicFactor": 1.0})
+        mat["normalTexture"] = {"index": ids[1]}
+        changes.append({"material": mi, "role": role, "maps": 3})
+    data = g.to_bytes()
+    if len(data) > 20_000_000 or not g.bin.startswith(before_bin) or before_scene != json.dumps([g.j.get(k) for k in ("nodes", "skins", "animations", "scenes")], sort_keys=True):
+        raise ValueError("원본 버퍼·관절·크기 보호 실패")
+    # 원본 파일과 동일한 세계 좌표/삼각형 순서를 대조한다(등록 전 실제 로블록스 확인 별도).
+    a, b = Glb(raw), Glb(data)
+    va, fa, _ = mesh_world_geometry(a, Scene(a))
+    vb, fb, _ = mesh_world_geometry(b, Scene(b))
+    if fa.shape != fb.shape:
+        raise ValueError("원본 삼각형 수 변경")
+    moved_world = float(np.linalg.norm(va[fa] - vb[fb], axis=2).max())
+    world_scale = float(np.linalg.norm(np.ptp(va, axis=0)))
+    if not shape and not np.allclose(va[fa], vb[fb], rtol=0, atol=1e-7):
+        raise ValueError("원본 세계 좌표 형상 변경")
+    if shape and moved_world > world_scale * 0.00501 + 1e-8:
+        raise ValueError("세계 좌표 형상 허용 이동 초과")
+    if shape:
+        old_faults, new_faults = mesh_faults(va, fa), mesh_faults(vb, fb)
+        if any(new_faults.get(k, 0) > old_faults.get(k, 0) for k in ("degenerate", "openEdges", "nonManifold", "flippedEdges", "floatingBits", "pieces")):
+            raise ValueError("형상 보정 후 메시 결함 증가")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    meta = {"license": "CC0-1.0", "author": proof["author"], "source": proof["source"], "derived": True, "refinementVersion": 1,
+            "originalFiles": [original], "sourceSha256": hashlib.sha256(data).hexdigest(), "sourceSizeBytes": len(data),
+            "originalGeometrySha256": hashlib.sha256(before_bin).hexdigest(), "triangles": len(fb), "textureSize": size,
+            "modification": ("Approved original material-slot PBR and bounded static surface smoothing; triangles, boundaries, transforms and original buffer preserved" if shape_report and shape_report[0]["movedVertices"] else "Approved original material-slot PBR detail; existing geometry, transforms, rig and animations preserved"),
+            "shapeRefinement": shape_report, "maxWorldDisplacement": moved_world,
+            "materials": changes, "uvAddedPrimitives": uv_added, "trials": trials, "surfaceStrength": surface_strength,
+            "registrationStatus": "HOLD_VISUAL_FIT_QA", "nativeVisualQa": "UNVERIFIED", "r15FitQa": "UNVERIFIED"}
+    with out.open("xb") as f:
+        f.write(data)
+    try:
+        with Path(str(out) + ".license.json").open("x", encoding="utf-8") as f:
+            json.dump(meta, f, ensure_ascii=False, indent=2)
+    except Exception:
+        out.unlink()
+        raise
+    return meta
+
+
+
+# [자체 제작 헤어] 기존 승인 원본 가공과 구분한 미등록 장식 채널 보완.
+def refine_resident_trim(src, out, game, geometry=False):
+    import copy
+    from PIL import Image
+    src, out, game = Path(src).resolve(), Path(out).resolve(), Path(game).resolve()
+    root = Path(__file__).resolve().parents[2]
+    targets = {
+        "hair_china_female": {"hair_trim_0_jade_tip": "jade", "hair_trim_1_hairpin": "wood"},
+        "hair_china_male": {"hair_trim_1_braid_tie": "fabric"},
+        "hair_korea_female": {"hair_trim_0_wood_binyeo": "wood"},
+        "hair_colonial_female": {"hair_trim_hair_colonial_female": "fabric"},
+        "hair_nordic_female": {"hair_trim_hair_nordic_female": "wool"},
+        "hair_nordic_male": {"hair_trim_hair_nordic_male": "wool"},
+    }
+    eligible = {"outfit_italy_vest_female", "outfit_italy_vest_male"} if geometry else targets
+    hold = (game / "assets/inbox-hold/People").resolve()
+    if game != (root / "roblox-games/mare-essentia").resolve() or src.parent != (game / "assets/people").resolve() or src.stem not in eligible or src.suffix != ".glb":
+        raise ValueError("지정된 자체 제작 주민 원본만 허용")
+    if hold not in out.parents or out.name != src.name or out.exists() or Path(str(out)+".license.json").exists():
+        raise ValueError("검수 보관 후보만 허용, 덮어쓰기 금지")
+    registry = json.loads((game / "assets-registered.json").read_text(encoding="utf-8"))["assets"]
+    raw = src.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    blob = hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+    policy = json.loads((root / "company-learning/platform-release-roadmap.json").read_text(encoding="utf-8"))
+    blocked = {h for row in policy["livingMotionVisualQualityContract"]["assetAdaptation"]["contentSafety"]["blockedAssets"] for h in row.get("sha256", [])}
+    original = json.loads(Path(str(src)+".license.json").read_text(encoding="utf-8"))
+    proof = original.get("dropboxOriginalProof", {})
+    if (f"People/{src.stem}" in registry or digest in blocked or len(raw)>20_000_000
+            or original.get("sha256") != digest or original.get("license") != "PROJECT_ORIGINAL_ART"
+            or original.get("source") != f"dropbox:/Vibe2Transfer/inbox/People/{src.name}"
+            or proof.get("license") != "PROJECT_ORIGINAL_ART"
+            or proof.get("source") != "owner-directed-original-resident-appearance"
+            or proof.get("ownerDirective") != "2026-11-30" or proof.get("projectOriginal") is not True
+            or proof.get("sourceSha256") != digest or proof.get("sourceGitBlobSha1") != blob
+            or proof.get("bytes") != len(raw)):
+        raise ValueError("미등록 자체 원본 출처·해시 불일치 또는 차단")
+    if len(raw)<28 or struct.unpack_from("<4sII",raw)!=(b"glTF",2,len(raw)):
+        raise ValueError("GLB v2 원본 형식 오류")
+    g = Glb(raw)
+    if len(g.j.get("buffers", []))!=1 or any("uri" in v for v in g.j["buffers"]) or any("bufferView" not in v for v in g.j.get("images", [])):
+        raise ValueError("단일 내장 버퍼만 가공")
+    if geometry:
+        # [자체 의상] 실제 원본의 정규 UV 격자만 축소한다. 둘레·장식·재질·노드와 원본은 보존한다.
+        if proof.get("reviewStatus") != "HOLD_PENDING_VISUAL_AND_R15_QA" or g.j.get("skins") or g.j.get("animations") or g.j.get("extensionsUsed"):
+            raise ValueError("미검수 정적 원본만 가공")
+        old = copy.deepcopy(g.j)
+        old_textures = [g.view_bytes(im["bufferView"]) for im in old["images"]]
+        before_count = sum(g.j["accessors"][p["indices"]]["count"]//3 for mesh in g.j["meshes"] for p in mesh["primitives"])
+        if before_count != proof.get("triangles") or before_count <= 10000:
+            raise ValueError("원본 삼각형 증빙 불일치 또는 이미 예산 충족")
+        targets_grid = {f"{name}_{side}" for name in ("linen","back","cut_velvet","embroidered_edge") for side in (-1,1)}
+        changes = []
+        for mesh in g.j["meshes"]:
+            name = mesh.get("name")
+            if name not in targets_grid:
+                continue
+            tube = name.startswith("embroidered_edge")
+            w,h = (10,82) if tube else (25,23)
+            if len(mesh["primitives"]) != 1:
+                raise ValueError("원본 격자 프리미티브 변경")
+            p = mesh["primitives"][0]
+            attrs = p["attributes"]
+            if p.get("mode",4)!=4 or p.get("targets") or p.get("extensions") or set(attrs)!={"POSITION","TEXCOORD_0"}:
+                raise ValueError("정규 정적 UV 격자만 허용")
+            pos, uv = g.accessor(attrs["POSITION"]), g.accessor(attrs["TEXCOORD_0"])
+            if pos.shape!=(w*h,3) or uv.shape!=(w*h,2) or not np.isfinite(pos).all() or not np.isfinite(uv).all():
+                raise ValueError("원본 격자 크기/좌표 불일치")
+            grid = uv.reshape(h,w,2)
+            if not np.allclose(grid[:,:,0],grid[0,:,0],atol=1e-6,rtol=0) or not np.allclose(grid[:,:,1],grid[:,0,1,None],atol=1e-6,rtol=0) or not np.all(np.diff(grid[0,:,0])>0) or not np.all(np.diff(grid[:,0,1])<0):
+                raise ValueError("원본 UV 격자 불일치")
+            def grid_faces(width,height):
+                faces=[]
+                for y in range(height-1):
+                    for x in range(width if tube else width-1):
+                        a=y*width+x; b=y*width+(x+1)%width; c=b+width; d=a+width
+                        faces.extend(((a,b,c),(a,c,d)))
+                return np.asarray(faces,dtype=np.int64)
+            faces = g.accessor(p["indices"]).astype(np.int64).reshape(-1,3)
+            expected = grid_faces(w,h)
+            reverse = np.array_equal(faces,expected[:,::-1])
+            if not reverse and not np.array_equal(faces,expected):
+                raise ValueError("원본 면 연결 불일치")
+            cols = list(range(w)) if tube else sorted(set(range(0,w,2))|{w-1})
+            rows = sorted(set(range(0,h,2))|{h-1})
+            selected = np.array([y*w+x for y in rows for x in cols])
+            new_faces = grid_faces(len(cols),len(rows))
+            if reverse:
+                new_faces = new_faces[:,::-1]
+            # [의상 윤곽] 열린 천 패널의 기존 경계 정점을 모두 보존한다.
+            # 각 경계 삼각면만 원본 중간 정점으로 분할해 내부 경량화와 면 방향은 유지한다.
+            boundary_extra = 0
+            if not tube:
+                source_faces = [tuple(map(int, selected[f])) for f in new_faces]
+                refined_faces = []
+                for tri in source_faces:
+                    pieces = [tri]
+                    for a,b in zip(tri,tri[1:]+tri[:1]):
+                        ay,ax=divmod(a,w)
+                        by,bx=divmod(b,w)
+                        on_boundary = ((ay==by and ay in (0,h-1) and abs(ax-bx)==2)
+                                       or (ax==bx and ax in (0,w-1) and abs(ay-by)==2))
+                        if not on_boundary:
+                            continue
+                        mid=(a+b)//2
+                        for k,face in enumerate(pieces):
+                            for i in range(3):
+                                if face[i]==a and face[(i+1)%3]==b:
+                                    c=face[(i+2)%3]
+                                    pieces[k:k+1]=[(a,mid,c),(mid,b,c)]
+                                    boundary_extra+=1
+                                    break
+                            else:
+                                continue
+                            break
+                        else:
+                            raise ValueError("의상 원본 경계 분할 실패: "+name)
+                    refined_faces.extend(pieces)
+                selected=np.array(sorted({v for f in refined_faces for v in f}),dtype=np.int64)
+                index={v:i for i,v in enumerate(selected)}
+                new_faces=np.asarray([[index[v] for v in f] for f in refined_faces],dtype=np.int64)
+                boundary={y*w+x for y in range(h) for x in range(w) if y in (0,h-1) or x in (0,w-1)}
+                if not boundary.issubset(index) or boundary_extra!=w+h-2:
+                    raise ValueError("의상 원본 경계 누락: "+name)
+            new_pos,new_uv = pos[selected],uv[selected]
+            max_error=0.
+            # 기존 모든 정점에서 새 삼각면의 같은 UV 좌표를 보간해 형상 오차를 직접 측정.
+            for yi in range(len(rows)-1):
+                y0,y1=rows[yi:yi+2]
+                for xi in range(len(cols)-1):
+                    x0,x1=cols[xi:xi+2]
+                    a,b,c,d=pos[[y0*w+x0,y0*w+x1,y1*w+x1,y1*w+x0]]
+                    for y in range(y0,y1+1):
+                        v=(y-y0)/(y1-y0)
+                        for x in range(x0,x1+1):
+                            u=(x-x0)/(x1-x0)
+                            q=(1-u)*a+(u-v)*b+v*c if u>=v else (1-v)*a+u*c+(v-u)*d
+                            max_error=max(max_error,float(np.linalg.norm(q-pos[y*w+x])))
+            # 경계 분할 이후 실제 UV 삼각면에서 원본 정점 위치 오차도 다시 측정한다.
+            if not tube:
+                covered=set()
+                for face in selected[new_faces]:
+                    a,b,c=map(int,face)
+                    ay,ax=divmod(a,w); by,bx=divmod(b,w); cy,cx=divmod(c,w)
+                    den=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax)
+                    if not den:
+                        raise ValueError("의상 UV 퇴화면: "+name)
+                    for y in range(min(ay,by,cy),max(ay,by,cy)+1):
+                        for x in range(min(ax,bx,cx),max(ax,bx,cx)+1):
+                            u=((x-ax)*(cy-ay)-(y-ay)*(cx-ax))/den
+                            v=((bx-ax)*(y-ay)-(by-ay)*(x-ax))/den
+                            if min(u,v,1-u-v)<-1e-8:
+                                continue
+                            idx=y*w+x
+                            covered.add(idx)
+                            q=(1-u-v)*pos[a]+u*pos[b]+v*pos[c]
+                            max_error=max(max_error,float(np.linalg.norm(q-pos[idx])))
+                if len(covered)!=w*h:
+                    raise ValueError("의상 UV 영역 누락: "+name)
+            # 튜브 둘레는 모든 정점을 유지하므로 이음새도 동일한 열을 사용한다.
+            old_faults,new_faults=mesh_faults(pos,faces),mesh_faults(new_pos,new_faces)
+            if (max_error>0.025 or new_faults["pieces"]!=old_faults["pieces"]
+                or any(new_faults[k]>old_faults[k] for k in ("degenerate","openEdges","nonManifold","flippedEdges","floatingBits"))
+                or np.max(np.abs(new_pos.min(0)-pos.min(0)))>0.025 or np.max(np.abs(new_pos.max(0)-pos.max(0)))>0.025):
+                raise ValueError("의상 격자 형상 보존 실패: "+name)
+            p["attributes"]={"POSITION":g.add_accessor(new_pos,5126,"VEC3",34962,minmax=True),"TEXCOORD_0":g.add_accessor(new_uv,5126,"VEC2",34962)}
+            p["indices"]=g.add_accessor(new_faces.reshape(-1),5123,"SCALAR",34963)
+            changes.append({"mesh":name,"before":len(faces),"after":len(new_faces),"maxSourceUnitDeviation":max_error,"preservedBoundaryTriangles":boundary_extra})
+        if {x["mesh"] for x in changes}!=targets_grid or len(changes)!=len(targets_grid):
+            raise ValueError("지정된 의상 원본 부품 누락")
+        if not g.compact():
+            raise ValueError("미사용 원본 메시 정리 실패")
+        data=g.to_bytes()
+        new=Glb(data)
+        triangles=sum(new.j["accessors"][p["indices"]]["count"]//3 for mesh in new.j["meshes"] for p in mesh["primitives"])
+        if (not 0<triangles<=10000 or triangles!=before_count-sum(x["before"]-x["after"] for x in changes)
+            or new.j["materials"]!=old["materials"] or new.j["textures"]!=old["textures"]
+            or new.j["nodes"]!=old["nodes"] or new.j["scenes"]!=old["scenes"]
+            or [new.view_bytes(im["bufferView"]) for im in new.j["images"]]!=old_textures
+            or len(data)>20_000_000):
+            raise ValueError("의상 예산/재질/원본 장착 노드 보존 실패")
+        # [이탈리아 원단] 실제 원본 색·문양 위에 소재별 직조/털결/금속 표면을 합성한다.
+        # 원본 GLB는 그대로 두며 색상 지도와 노멀/거칠기 지도만 개별 슬롯에 다시 기록한다.
+        roles = {"ivory linen":"linen", "green woven wool":"wool", "wine velvet":"velvet",
+                 "ochre braid":"braid", "brass clasp":"brass"}
+        expected_roles = {"linen","braid", "wool" if src.stem.endswith("_female") else "velvet"}
+        if src.stem.endswith("_male"):
+            expected_roles.add("brass")
+        if {roles.get(m.get("name")) for m in new.j["materials"]} != expected_roles:
+            raise ValueError("의상 원본 소재 슬롯 변경")
+        material_changes = []
+        for mi, material in enumerate(g.j["materials"]):
+            role = roles[material["name"]]
+            pbr = material["pbrMetallicRoughness"]
+            slots = (pbr["baseColorTexture"], material["normalTexture"], pbr["metallicRoughnessTexture"])
+            images = [g.j["images"][g.j["textures"][s["index"]]["source"]] for s in slots]
+            if len({id(im) for im in images}) != 3:
+                raise ValueError("의상 채널 슬롯 충돌")
+            originals = [Image.open(io.BytesIO(g.view_bytes(im["bufferView"]))) for im in images]
+            if any(im.mode != "RGB" or im.size != (512,512) for im in originals):
+                raise ValueError("예상 원본 RGB 재질 규격 불일치")
+            color, normal, mr = [np.asarray(im, dtype=np.float64) for im in originals]
+            y,x = np.mgrid[:512,:512]/512
+            tau = 2*np.pi
+            # 저주파 실 굵기 변화와 교차 직조를 결합하며 색상별 미세한 실의 반사 차이를 유지한다.
+            if role == "linen":
+                warp = np.sin(tau*(x*72+.10*np.sin(tau*y*5)))
+                weft = np.sin(tau*(y*64+.08*np.sin(tau*x*4)))
+                relief, amplitude, rough_variation = .28, 8., 10.
+            elif role == "wool":
+                warp = np.sin(tau*(x*44+.22*np.sin(tau*y*13)))
+                weft = np.sin(tau*(y*48+.18*np.sin(tau*x*11)))
+                relief, amplitude, rough_variation = .34, 9., 12.
+            elif role == "velvet":
+                warp = np.sin(tau*(x*84+.25*np.sin(tau*y*7)))
+                weft = np.cos(tau*(y*31+x*5+.15*np.sin(tau*x*9)))
+                relief, amplitude, rough_variation = .19, 10., 14.
+            elif role == "braid":
+                warp = np.sin(tau*(x*38+y*48))
+                weft = np.sin(tau*(x*38-y*48))
+                relief, amplitude, rough_variation = .37, 9., 11.
+            else:
+                warp = np.sin(tau*(x*93+.12*np.sin(tau*y*4)))
+                weft = np.sin(tau*(y*9+x*2))
+                relief, amplitude, rough_variation = .12, 6., 13.
+            weave = .48*warp+.32*weft+.20*warp*weft
+            yarn = np.sin(tau*(x*7+y*3))*.5 + np.cos(tau*(y*11-x*2))*.5
+            # 채도와 원래 자수/문양을 보존하는 제한적 광학 반사·실 색상 변화.
+            shift = amplitude*np.stack((weave+.24*yarn, weave-.18*yarn+.13*weft, weave+.19*warp-.21*yarn),axis=2)
+            colored = np.rint(np.clip(color+shift,0,255)).astype(np.uint8)
+            old_rgb = color.astype(np.uint8)
+            old_colors = len(np.unique(old_rgb.reshape(-1,3),axis=0))
+            new_colors = len(np.unique(colored.reshape(-1,3),axis=0))
+            mean_shift = float(np.max(np.abs(colored.mean(axis=(0,1))-color.mean(axis=(0,1)))))
+            max_shift = int(np.max(np.abs(colored.astype(float)-color)))
+            if new_colors <= 256 or mean_shift > 2.0 or max_shift > 16:
+                raise ValueError("의상 풀컬러/원본 색 보존 실패: "+role)
+            vector = normal/127.5-1
+            vector[:,:,0] -= relief*(np.roll(weave,-1,1)-np.roll(weave,1,1))
+            vector[:,:,1] -= relief*(np.roll(weave,-1,0)-np.roll(weave,1,0))
+            vector /= np.linalg.norm(vector,axis=2,keepdims=True)
+            if not np.isfinite(vector).all() or (vector[:,:,2]<=0).any():
+                raise ValueError("의상 노멀 방향 오류")
+            normals = np.rint(np.clip((vector+1)*127.5,0,255)).astype(np.uint8)
+            rough = mr.copy()
+            rough[:,:,1] = np.clip(mr[:,:,1]+rough_variation*(.7*weave+.3*yarn),0,255)
+            rough = np.rint(rough).astype(np.uint8)
+            if not np.array_equal(rough[:,:,[0,2]],mr[:,:,[0,2]]) or np.ptp(rough[:,:,1])==0:
+                raise ValueError("의상 금속성 보존 또는 거칠기 변화 실패")
+            for image,array in zip(images,(colored,normals,rough)):
+                png = io.BytesIO()
+                Image.fromarray(array,"RGB").save(png,"PNG",optimize=True)
+                image["bufferView"] = g.add_view(png.getvalue())
+            material_changes.append({"role":role,"originalColors":old_colors,"colors":new_colors,
+                                     "meanColorDelta":mean_shift,"maxColorDelta":max_shift,
+                                     "roughnessRange":int(np.ptp(rough[:,:,1])),
+                                     "metallicPreserved":True,"resolution":512})
+        if not g.compact():
+            raise ValueError("의상 사용하지 않는 재질 정리 실패")
+        data = g.to_bytes()
+        improved = Glb(data)
+        if (len(data)>20_000_000 or improved.j["materials"]!=new.j["materials"]
+            or improved.j["nodes"]!=new.j["nodes"] or improved.j["scenes"]!=new.j["scenes"]
+            or improved.j["textures"]!=new.j["textures"]):
+            raise ValueError("의상 재질 개선 중 구조 변경")
+        for before_mesh,after_mesh in zip(new.j["meshes"],improved.j["meshes"]):
+            for bp,ap in zip(before_mesh["primitives"],after_mesh["primitives"]):
+                for key in bp["attributes"]:
+                    if not np.array_equal(new.accessor(bp["attributes"][key]),improved.accessor(ap["attributes"][key])):
+                        raise ValueError("의상 재질 개선 중 정점/UV 변경")
+                if not np.array_equal(new.accessor(bp["indices"]),improved.accessor(ap["indices"])):
+                    raise ValueError("의상 재질 개선 중 면 변경")
+        new = improved
+        candidate_hash=hashlib.sha256(data).hexdigest()
+        if candidate_hash in blocked:
+            raise ValueError("차단 후보")
+        meta={"license":"PROJECT_ORIGINAL_ART","source":"owner-directed-original-resident-appearance","author":"ChatGPT",
+              "tool":"Local original GLB structured garment grid reduction and material reauthoring","date":"2026-12-03","ownerDirective":"2026-11-30",
+              "projectOriginal":True,"derived":True,"parentSourceSha256":digest,"parentSourceGitBlobSha1":blob,
+              "sourceSha256":candidate_hash,"sourceGitBlobSha1":hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest(),
+              "bytes":len(data),"triangles":triangles,"parentTriangles":before_count,"geometryChanges":changes,
+              "originalTextureBytesPreserved":False,"originalSourcePreserved":True,"attachmentNodesPreserved":True,
+              "materialChanges":material_changes,"geometryAndUvPreservedDuringMaterialRepair":True,
+              "reviewStatus":"HOLD_PENDING_VISUAL_AND_R15_QA","registrationStatus":"HOLD_VISUAL_FIT_QA",
+              "visualQualityApproved":False,"historicalFitVerified":False,"nativeVisualQa":"UNVERIFIED","r15FitQa":"UNVERIFIED"}
+    else:
+        old, old_bin = copy.deepcopy(g.j), g.bin
+        prims = [p for mesh in g.j["meshes"] for p in mesh["primitives"]]
+        roles = {}
+        for mesh in g.j["meshes"]:
+            name = mesh.get("name")
+            if name in targets[src.stem]:
+                for p in mesh["primitives"]:
+                    mi = p["material"]
+                    if mi in roles and roles[mi]!=targets[src.stem][name]:
+                        raise ValueError("공유 장식 소재 충돌")
+                    roles[mi] = targets[src.stem][name]
+        if len(roles)!=len(targets[src.stem]):
+            raise ValueError("원본 지정 장식 슬롯 불일치")
+        # [헤어 본체] 장식만 보완하면 과도하게 밝은 모발이 그대로 남는다.
+        # 원본 텍스처 바이트와 형상은 보존하고, 후보의 선형 색상 계수만 조정한다.
+        fiber_tints = {
+            "hair_china_female": (0.48, 0.43, 0.38),
+            "hair_china_male": (0.48, 0.43, 0.38),
+            # 후면 디테일 손실을 줄이기 위해 한국 모발만 색상 감쇠를 완화한다.
+            "hair_korea_female": (0.65, 0.60, 0.54),
+            "hair_colonial_female": (0.58, 0.51, 0.44),
+            "hair_nordic_female": (0.64, 0.57, 0.48),
+            "hair_nordic_male": (0.64, 0.57, 0.48),
+        }
+        fiber_changes = {}
+        for mesh in g.j["meshes"]:
+            if not mesh.get("name", "").startswith("hair_fiber_"):
+                continue
+            for p in mesh["primitives"]:
+                mi = p["material"]
+                if mi in fiber_changes:
+                    continue
+                mat = g.j["materials"][mi]
+                pbr = mat["pbrMetallicRoughness"]
+                if (mi in roles or not mat.get("name", "").startswith("hair_fiber_")
+                        or pbr.get("baseColorFactor") != [1.0, 1.0, 1.0, 1.0]
+                        or pbr.get("metallicFactor") not in (0, 1)
+                        or not all(k in pbr for k in ("baseColorTexture", "metallicRoughnessTexture"))
+                        or "normalTexture" not in mat or mat.get("extensions")
+                        or mat.get("alphaMode", "OPAQUE") != "OPAQUE"):
+                    raise ValueError("원본 모발 소재 슬롯 불일치")
+                tint = [*fiber_tints[src.stem], 1.0]
+                fiber_changes[mi] = {"material": mi, "name": mat["name"],
+                    "beforeColorFactor": list(pbr["baseColorFactor"]), "afterColorFactor": tint,
+                    "beforeMetallicFactor": pbr["metallicFactor"], "afterMetallicFactor": 0.0}
+                pbr["baseColorFactor"] = tint
+                pbr["metallicFactor"] = 0.0
+                # 한국 여성 모발만 뒤/뒤좌/뒤우 촬영에서 세부 결 손실.
+                # 원본 노멀 맵을 재사용하고 후보의 요철 강도만 제한적으로 보완한다.
+                if src.stem == "hair_korea_female":
+                    original_normal = copy.deepcopy(mat["normalTexture"])
+                    if original_normal.get("scale", 1.0) != 1.0:
+                        raise ValueError("한국 모발 원본 노멀 강도 불일치")
+                    # 1.65 시험의 후면 개선 폭이 작아 결 강도를 한 단계 더 높인다.
+                    mat["normalTexture"]["scale"] = 2.5
+                    fiber_changes[mi]["beforeNormalTexture"] = original_normal
+                    fiber_changes[mi]["afterNormalTexture"] = copy.deepcopy(mat["normalTexture"])
+        if not fiber_changes or any(p["material"] in fiber_changes and not mesh.get("name", "").startswith("hair_fiber_")
+                for mesh in g.j["meshes"] for p in mesh["primitives"]):
+            raise ValueError("모발 전용 재질 범위 불일치")
+        changes = []
+        for mi, role in sorted(roles.items()):
+            mat = g.j["materials"][mi]
+            pbr = mat["pbrMetallicRoughness"]
+            selected = [p for p in prims if p["material"]==mi]
+            if (not mat.get("name","").startswith("hair_trim_") or not selected
+                    or any("TEXCOORD_0" not in p["attributes"] for p in selected)
+                    or "baseColorTexture" not in pbr or "normalTexture" in mat or "metallicRoughnessTexture" in pbr
+                    or pbr.get("metallicFactor")!=0 or mat.get("alphaMode","OPAQUE")!="OPAQUE" or mat.get("extensions")):
+                raise ValueError("정상 채널 또는 다른 소재 수정 금지")
+            # 기존 색/거칠기 계수 보존, 비금속 미세 노멀 및 거칠기 배율만 추가.
+            size = 512
+            y,x = np.mgrid[:size,:size]/size
+            fine = np.random.default_rng(int(digest[:8],16)+mi).uniform(-1,1,(size,size))
+            phase = np.sin(2*np.pi*(x*3+y*2))
+            if role=="jade":
+                h=.08*fine+.08*np.sin(x*73+phase)*np.sin(y*65+phase)
+                relief,variation=.09,.012
+            elif role=="wood":
+                h=.48*np.sin(2*np.pi*(x*15+.8*np.sin(y*7)+phase*.25))+.14*fine
+                relief,variation=.20,.025
+            else:
+                h=.22*(np.sin(2*np.pi*x*48)+np.sin(2*np.pi*y*48))+.10*fine
+                relief,variation=(.23 if role=="wool" else .16),.035
+            dx=(np.roll(h,-1,1)-np.roll(h,1,1))*relief
+            dy=(np.roll(h,-1,0)-np.roll(h,1,0))*relief
+            normal=np.stack((-dx,-dy,np.ones_like(h)),axis=2)
+            normal/=np.linalg.norm(normal,axis=2,keepdims=True)
+            mr=np.stack((np.ones_like(h),np.clip(1-variation*(.5+.5*h),.93,1),np.zeros_like(h)),axis=2)
+            ids=[]
+            for label,arr in zip(("normal","roughmetal"),((normal+1)/2,mr)):
+                png=io.BytesIO()
+                Image.fromarray(np.rint(np.clip(arr,0,1)*255).astype(np.uint8),"RGB").save(png,"PNG",optimize=True)
+                vi=g.add_view(png.getvalue())
+                g.j["images"].append({"name":f"hair_trim_{mi}_{role}_{label}","mimeType":"image/png","bufferView":vi})
+                g.j["textures"].append({"source":len(g.j["images"])-1})
+                ids.append(len(g.j["textures"])-1)
+            mat["normalTexture"]={"index":ids[0]}
+            pbr["metallicRoughnessTexture"]={"index":ids[1]}
+            changes.append({"material":mi,"name":mat["name"],"role":role,"primitives":len(selected),"maps":2})
+        data=g.to_bytes()
+        new=Glb(data)
+        if not new.bin.startswith(old_bin) or len(data)>20_000_000:
+            raise ValueError("원본 바이너리 보존 실패")
+        for key in old:
+            if key not in ("buffers","bufferViews","images","textures","materials") and new.j[key]!=old[key]:
+                raise ValueError("원본 메시·UV·관절 변경")
+        for key in ("bufferViews","images","textures"):
+            if new.j[key][:len(old[key])]!=old[key]:
+                raise ValueError("정상 원본 텍스처 변경")
+        for i,material in enumerate(new.j["materials"]):
+            check=copy.deepcopy(material)
+            if i in roles:
+                check.pop("normalTexture")
+                check["pbrMetallicRoughness"].pop("metallicRoughnessTexture")
+            if i in fiber_changes:
+                pbr = check["pbrMetallicRoughness"]
+                change = fiber_changes[i]
+                if pbr["baseColorFactor"] != change["afterColorFactor"] or pbr["metallicFactor"] != 0.0:
+                    raise ValueError("모발 색상 계수 증빙 불일치")
+                pbr["baseColorFactor"] = change["beforeColorFactor"]
+                pbr["metallicFactor"] = change["beforeMetallicFactor"]
+                if "afterNormalTexture" in change:
+                    if check["normalTexture"] != change["afterNormalTexture"]:
+                        raise ValueError("모발 노멀 강도 증빙 불일치")
+                    check["normalTexture"] = change["beforeNormalTexture"]
+            if check!=old["materials"][i]:
+                raise ValueError("허용된 모발 계수 외 원본 재질 변경")
+        for p in prims:
+            m=new.j["materials"][p["material"]]
+            if not ("TEXCOORD_0" in p["attributes"] and "baseColorTexture" in m["pbrMetallicRoughness"] and "metallicRoughnessTexture" in m["pbrMetallicRoughness"] and "normalTexture" in m):
+                raise ValueError("재질 누락 잔존")
+        before=Glb(raw)
+        va,fa,_=mesh_world_geometry(before,Scene(before))
+        vb,fb,_=mesh_world_geometry(new,Scene(new))
+        if not len(fb) or not np.array_equal(va,vb) or not np.array_equal(fa,fb):
+            raise ValueError("원본 형상·삼각형 검증 실패")
+        candidate_hash=hashlib.sha256(data).hexdigest()
+        if candidate_hash in blocked:
+            raise ValueError("차단 후보")
+        meta={"license":"PROJECT_ORIGINAL_ART","source":"owner-directed-original-resident-appearance","author":"ChatGPT",
+              "tool":"Local original GLB material-channel repair","date":"2026-12-02","ownerDirective":"2026-11-30","projectOriginal":True,"derived":True,
+              "parentSourceSha256":digest,"parentSourceGitBlobSha1":blob,"sourceSha256":candidate_hash,
+              "sourceGitBlobSha1":hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest(),
+              "bytes":len(data),"triangles":len(fb),"materials":changes,"hairFiberMaterials":list(fiber_changes.values()),
+              "originalGeometryAndTextureBytesPreserved":True,
+              "reviewStatus":"HOLD_PENDING_VISUAL_AND_R15_QA","registrationStatus":"HOLD_VISUAL_FIT_QA",
+              "visualQualityApproved":False,"historicalFitVerified":False,"nativeVisualQa":"UNVERIFIED","r15FitQa":"UNVERIFIED"}
+    # [주민 후보 공통 증빙] 경량화·재질 복구 모두 실제 내장 맵을 확인한다. 착용 승인은 별개.
+    embedded = {key: set() for key in ("pbrColorMap", "pbrNormalMap", "pbrRoughnessMetallicMap")}
+    for mesh in new.j["meshes"]:
+        for primitive in mesh["primitives"]:
+            material = new.j["materials"][primitive["material"]]
+            pbr = material["pbrMetallicRoughness"]
+            for key, texture in (("pbrColorMap", pbr["baseColorTexture"]),
+                                 ("pbrNormalMap", material["normalTexture"]),
+                                 ("pbrRoughnessMetallicMap", pbr["metallicRoughnessTexture"])):
+                image = new.j["images"][new.j["textures"][texture["index"]]["source"]]
+                raw_map = new.view_bytes(image["bufferView"])
+                if not (raw_map.startswith(b"\x89PNG\r\n\x1a\n") or raw_map.startswith(b"\xff\xd8\xff")):
+                    raise ValueError("내장 재질 이미지 형식 오류")
+                embedded[key].add(hashlib.sha256(raw_map).hexdigest())
+    if not all(embedded.values()):
+        raise ValueError("내장 재질 증빙 누락")
+    meta.update({key: sorted(values) for key, values in embedded.items()})
+    out.parent.mkdir(parents=True,exist_ok=True)
+    with out.open("xb") as f:
+        f.write(data)
+    try:
+        with Path(str(out)+".license.json").open("x",encoding="utf-8") as f:
+            json.dump(meta,f,ensure_ascii=False,indent=2)
+    except Exception:
+        out.unlink()
+        raise
+    return meta
+
+
+def main(argv):
+    if np is None:
+        print("numpy 필요: pip install numpy")
+        return 2
+    if not argv:
+        print(__doc__)
+        return 2
+    cmd = argv[0]
+    opt = lambda k, d=None: argv[argv.index(k) + 1] if k in argv else d  # noqa: E731
+    if cmd == "inspect":
+        rep = inspect(argv[1], opt("--kind"))
+        print(json.dumps(rep, ensure_ascii=False, indent=1) if "--json" in argv else show(rep))
+        return 1 if rep["fail"] else 0
+    if cmd == "fix":
+        notes = fix(argv[1], opt("-o"), opt("--kind"), int(opt("--yaw", 0)), opt("--height"), int(opt("--tex")) if opt("--tex") else None)
+        print("고침:", ", ".join(notes) or "없음")
+        return 0
+    if cmd == "mobile":
+        try:
+            print("휴대폰판:", ", ".join(mobile(argv[1], opt("-o"), float(opt("--ratio", 0.5)))))
+            return 0
+        except (ValueError, OSError, TypeError, KeyError, IndexError) as e:
+            print("경량화 보류:", e, file=sys.stderr)
+            return 1
+    if cmd == "rename-bones":
+        done, left = rename_bones(argv[1], opt("-o"), opt("--to", "r15"))
+        print(f"바꿈 {len(done)}: {', '.join(done[:20])}")
+        print(f"그대로 {len(left)}: {', '.join(left[:20])}")
+        return 0
+    if cmd == "refine":
+        try:
+            if "--resident-trim" in argv or "--resident-budget" in argv:
+                if "--resident-trim" in argv and "--resident-budget" in argv:
+                    raise ValueError("주민 가공 모드 중복")
+                rep = refine_resident_trim(argv[1], opt("-o"), opt("--game", "roblox-games/mare-essentia"), geometry="--resident-budget" in argv)
+                print(json.dumps(rep, ensure_ascii=False, indent=2))
+                return 0
+            materials = {int(k): v for k, v in (x.split(":", 1) for x in opt("--materials", "").split(","))}
+            rep = refine(argv[1], opt("-o"), opt("--game", "roblox-games/mare-essentia"), materials, int(opt("--size", 256)), int(opt("--passes", 3)), float(opt("--smooth", 0)), float(opt("--strength", 0.7)))
+            print(json.dumps(rep, ensure_ascii=False, indent=2))
+            return 0
+        except (ValueError, OSError, KeyError, TypeError, IndexError) as e:
+            print("정밀 가공 보류:", e, file=sys.stderr)
+            return 1
+    if cmd == "budget":
+        resident = len(argv) > 1 and argv[1] == "--resident"
+        try:
+            if len(argv) > 1 and argv[1] == "--resident-profiles":
+                if len(argv) != 3:
+                    raise ValueError("게임폴더를 명시해야 함")
+                print(json.dumps(resident_profile_budget(argv[2]), ensure_ascii=False, indent=2))
+                return 0
+            print(budget(argv[2:] if resident else argv[1:], resident=resident))
+            return 0
+        except (ValueError, OSError) as e:
+            print("예산 검사 보류:", e, file=sys.stderr)
+            return 1
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

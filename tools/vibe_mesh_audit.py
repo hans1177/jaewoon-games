@@ -2,7 +2,7 @@
 # 캐릭터 .blend/.glb 의 메쉬·리그 품질을 숫자로 검사한다. (Blender 또는 pip bpy 필요)
 # 사용: blender --background --python tools/vibe_mesh_audit.py -- --input hero.blend --output audit.json
 # 판정은 tools/vibe-mesh-audit.mjs 가 한다. 이 파일은 측정만 한다.
-import bpy, sys, json, argparse, math, re, struct
+import bpy, sys, json, argparse, math, re, struct, hashlib, os
 from mathutils import Vector
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
@@ -10,14 +10,98 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--input', required=True)
 ap.add_argument('--output', required=True)
 ap.add_argument('--candidate-output', default=None)
+ap.add_argument('--source-preview-dir', default=None)
+ap.add_argument('--animal-quality-candidate', action='store_true')
 args = ap.parse_args(argv)
+if args.source_preview_dir:
+    print("MARE_SOURCE_PREVIEW_STAGE IMPORT", flush=True)
 
-if args.input.lower().endswith(('.glb', '.gltf')):
+held_clothing_evidence = None
+if args.input.lower().endswith('.obj'):
+    # [주민 보관 원본] 외부 파일 참조를 허용하지 않고, 정확한 보관 메시·색상만 시각 검수.
+    # 원본 등록/가공 승인이 아니며 기존 후보 내보내기 경로를 열지 않는다.
+    from pathlib import Path
+    source = Path(args.input)
+    if (not args.source_preview_dir or args.candidate_output or args.animal_quality_candidate
+            or source.is_symlink() or not source.is_file()
+            or source.parent.name != 'People' or source.parent.parent.name != 'inbox-hold'):
+        raise ValueError('HELD_CLOTHING_PREVIEW_ONLY')
+    source = source.resolve()
+    proof_path = Path(str(source) + '.license.json')
+    if proof_path.is_symlink() or not proof_path.is_file() or proof_path.stat().st_size > 100000:
+        raise ValueError('HELD_CLOTHING_PROOF_REQUIRED')
+    proof = json.loads(proof_path.read_text(encoding='utf8'))
+    if (proof.get('license') != 'CC0-1.0' or not proof.get('author') or not proof.get('officialLicenseCatalog')
+            or proof.get('sourceAcquisition') != 'HELD_ONLY_REVIEW_REQUIRED'
+            or proof.get('registrationStatus') != 'NOT_REGISTERED'):
+        raise ValueError('HELD_CLOTHING_PROOF_REQUIRED')
+    def held_bytes(name, sha, limit):
+        if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z0-9_.-]+', name):
+            raise ValueError('HELD_CLOTHING_LOCAL_PATH_REQUIRED')
+        local = source.parent / name
+        if (local.is_symlink() or not local.is_file() or local.resolve().parent != source.parent
+                or not 0 < local.stat().st_size <= limit):
+            raise ValueError('HELD_CLOTHING_LOCAL_PATH_REQUIRED')
+        raw = local.read_bytes()
+        blob = hashlib.sha1(('blob %d\0' % len(raw)).encode() + raw).hexdigest()
+        if blob != sha:
+            raise ValueError('HELD_CLOTHING_HASH_MISMATCH')
+        return local, raw
+    members = proof.get('files', [])
+    obj_proof = next((row for row in members if row.get('file') == source.name), {})
+    _, raw = held_bytes(source.name, obj_proof.get('sourceGitBlobSha1'), 5_000_000)
+    # OBJ 의 외부 MTL·명령·파일 포함 기능을 쓰지 않는 실제 보관 원본만 허용.
+    for line in raw.decode('utf8').splitlines():
+        tokens = line.split()
+        if tokens and not tokens[0].startswith('#') and tokens[0] not in ('o', 'g', 'v', 'vt', 'vn', 's', 'f'):
+            raise ValueError('HELD_CLOTHING_EXTERNAL_OBJ_DIRECTIVE')
+    fit_name = source.stem + '.mhclo'
+    fit_proof = next((row for row in members if row.get('file') == fit_name), {})
+    _, fit = held_bytes(fit_name, fit_proof.get('sourceGitBlobSha1'), 5_000_000)
+    color = proof.get('colorImageCandidate', {})
+    texture, pixels = held_bytes(color.get('file'), color.get('sourceGitBlobSha1'), 5_000_000)
+    if texture.suffix.lower() != '.jpg' or not pixels.startswith(b'\xff\xd8\xff') or not pixels.endswith(b'\xff\xd9'):
+        raise ValueError('HELD_CLOTHING_INVALID_COLOR_IMAGE')
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.wm.obj_import(filepath=str(source), forward_axis='NEGATIVE_Z', up_axis='Y')
+    image = bpy.data.images.load(str(texture), check_existing=False)
+    # Blender 이미지 로딩은 지연 평가된다. 실제 크기와 픽셀을 먼저 읽어 디코딩한다.
+    try:
+        if min(image.size) <= 0 or not math.isfinite(image.pixels[0]) or not image.has_data:
+            raise ValueError('HELD_CLOTHING_INVALID_COLOR_IMAGE')
+    except (IndexError, RuntimeError) as exc:
+        raise ValueError('HELD_CLOTHING_INVALID_COLOR_IMAGE') from exc
+    material = bpy.data.materials.new('HeldClothingColorReview')
+    material.use_nodes = True
+    nodes = material.node_tree.nodes
+    tex = nodes.new('ShaderNodeTexImage')
+    tex.image = image
+    material.node_tree.links.new(tex.outputs['Color'], nodes.get('Principled BSDF').inputs['Base Color'])
+    nodes.active = tex
+    for obj in bpy.context.scene.objects:
+        if obj.type == 'MESH':
+            if not obj.data.uv_layers:
+                raise ValueError('HELD_CLOTHING_UV_REQUIRED')
+            obj.data.materials.clear()
+            obj.data.materials.append(material)
+            for poly in obj.data.polygons:
+                poly.material_index = 0
+    held_clothing_evidence = {'fitSha256': hashlib.sha256(fit).hexdigest(),
+                              'colorSha256': hashlib.sha256(pixels).hexdigest(),
+                              'colorSize': list(image.size), 'originalMaterialAcquired': False,
+                              'r15FitVerified': False, 'nativeRuntimeVerified': False,
+                              'registrationApproved': False}
+elif args.input.lower().endswith(('.glb', '.gltf')):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=args.input)
 else:
-    bpy.ops.wm.open_mainfile(filepath=args.input)
+    if args.source_preview_dir:
+        bpy.ops.wm.open_mainfile(filepath=args.input, use_scripts=False)
+    else:
+        bpy.ops.wm.open_mainfile(filepath=args.input)
 
+if args.source_preview_dir:
+    print("MARE_SOURCE_PREVIEW_STAGE MEASURE", flush=True)
 # 저장 시점의 포즈가 아니라 기본 자세(rest)에서 측정한다.
 for _a in bpy.data.objects:
     if _a.type == 'ARMATURE':
@@ -276,6 +360,229 @@ if args.candidate_output:
         'nativeRuntimeVerified': False, 'gameApplied': False,
         'productionPromotionAllowed': False,
     }
+# [원본 시각 증거] 별도 검수용 씬에서 실제 원본 메쉬의 여러 방향을 렌더한다.
+# 원본/등록 파일을 저장하거나 시각 안전·종 일치·승인 결론을 만들지 않는다.
+if args.source_preview_dir:
+    from pathlib import Path
+    source = Path(args.input).resolve()
+    out = Path(args.source_preview_dir).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    if not boxes or not meshes or not all(math.isfinite(x) for x in (*all_lo, *all_hi)):
+        raise ValueError('SOURCE_PREVIEW_NO_FINITE_MESH')
+    # 외부 라이브러리나 임의 파일 참조는 검수 화면을 만들기 전에 차단한다.
+    if bpy.data.libraries:
+        raise ValueError('SOURCE_PREVIEW_EXTERNAL_LIBRARY')
+    # 구형 원본의 화면 참고 사진과 실제 재질 텍스처를 구분한다.
+    # 외부 파일은 읽지 않고, 렌더에 연결된 이미지나 사용처가 불명확한 이미지는 계속 차단한다.
+    print("MARE_SOURCE_PREVIEW_STAGE TEXTURE", flush=True)
+    ignored_reference_images = 0
+    restored_texture_references = 0
+    image_users = bpy.data.user_map()
+    unused_references = []
+    for im in bpy.data.images:
+        if im.source != 'FILE' or im.packed_file:
+            continue
+        image_path = Path(bpy.path.abspath(im.filepath)).resolve()
+        if image_path.parent == source.parent and image_path.is_file():
+            continue
+        owners = image_users.get(im, set())
+        # ID 사용처가 없는 이미지, 편집기 화면, 렌더되지 않는 이미지 Empty만 제외한다.
+        # Texture/Material/NodeTree 등 실제 데이터 사용처는 미사용으로 추정하지 않는다.
+        reference_only = all(
+            isinstance(owner, bpy.types.Screen)
+            or (isinstance(owner, bpy.types.Object) and owner.type == 'EMPTY'
+                and owner.data == im)
+            for owner in owners
+        )
+        if not reference_only:
+            # 압축 원본과 함께 검증·추출한 같은 폴더의 정확한 파일명만 복원한다.
+            # 구형 Blender의 절대경로/Windows 경로를 외부 접근 없이 재연결한다.
+            filename = str(im.filepath).replace('\\', '/').rsplit('/', 1)[-1]
+            local = source.parent / filename
+            suffix = local.suffix.lower()
+            if (not re.fullmatch(r'[A-Za-z0-9_. -]+\.(?i:png|jpg|jpeg)', filename)
+                    or local.is_symlink() or not local.is_file()
+                    or local.resolve().parent != source.parent
+                    or not 0 < local.stat().st_size <= 5_000_000):
+                raise ValueError('SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE')
+            payload = local.read_bytes()
+            if not (payload.startswith(b'\x89PNG\r\n\x1a\n') if suffix == '.png'
+                    else payload.startswith(b'\xff\xd8\xff') and payload.endswith(b'\xff\xd9')):
+                raise ValueError('SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE')
+            # 실제 디코딩 성공까지 확인하며 원본 파일에는 저장하지 않는다.
+            im.filepath = str(local)
+            im.reload()
+            if not im.has_data or len(im.size) != 2 or min(im.size) <= 0:
+                raise ValueError('SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE')
+            restored_texture_references += 1
+            continue
+        unused_references.append(im)
+    # 원본은 저장하지 않으며 검수 프로세스 메모리에서만 참조를 제거한다.
+    for im in unused_references:
+        bpy.data.images.remove(im, do_unlink=True)
+        ignored_reference_images += 1
+    scene = bpy.data.scenes.new('SourceReviewEvidence')
+    print("MARE_SOURCE_PREVIEW_STAGE SCENE", flush=True)
+    for obj in meshes + arms:
+        scene.collection.objects.link(obj)
+    scene.render.engine = 'BLENDER_WORKBENCH'
+    scene.render.film_transparent = False
+    scene.render.resolution_x = 640
+    scene.render.resolution_y = 640
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.file_format = 'PNG'
+    scene.render.image_settings.color_mode = 'RGB'
+    scene.display.shading.light = 'STUDIO'
+    scene.display.shading.color_type = 'TEXTURE'
+    scene.display.shading.show_backface_culling = False
+    scene.display.shading.show_shadows = True
+    scene.display.shading.background_type = 'WORLD'
+    scene.world = bpy.data.worlds.new('SourceReviewWorld')
+    scene.world.color = (0.16, 0.16, 0.16)
+    cam = bpy.data.objects.new('SourceReviewCamera', bpy.data.cameras.new('SourceReviewCamera'))
+    scene.collection.objects.link(cam)
+    scene.camera = cam
+    cam.data.type = 'ORTHO'
+    center = (all_lo + all_hi) / 2
+    size = max(all_hi[i] - all_lo[i] for i in range(3))
+    if not math.isfinite(size) or size <= 0:
+        raise ValueError('SOURCE_PREVIEW_EMPTY_BOUNDS')
+    cam.data.ortho_scale = size * 1.85
+    cam.data.clip_start = max(1e-6, size * 0.001)
+    cam.data.clip_end = max(100, size * 20)
+    frames = []
+    for name, vector in [('front', (1, -2, 1)), ('rear', (-1, 2, 1)), ('side', (2, 0, 0.5))]:
+        cam.location = center + Vector(vector).normalized() * size * 3
+        cam.rotation_euler = (center - cam.location).to_track_quat('-Z', 'Y').to_euler()
+        png = out / (name + '.png')
+        scene.render.filepath = str(png)
+        print("MARE_SOURCE_PREVIEW_STAGE RENDER_" + name.upper(), flush=True)
+        bpy.ops.render.render(write_still=True, scene=scene.name)
+        data = png.read_bytes()
+        if len(data) < 128 or data[:8] != b'\x89PNG\r\n\x1a\n':
+            raise ValueError('SOURCE_PREVIEW_INVALID_IMAGE')
+        frames.append({'name': png.name, 'sha256': hashlib.sha256(data).hexdigest(), 'bytes': len(data)})
+    result['sourcePreview'] = {'sourceSha256': hashlib.sha256(source.read_bytes()).hexdigest(),
+                               'frames': frames, 'renderer': 'BLENDER_WORKBENCH_TEXTURE',
+                               'ignoredReferenceImages': ignored_reference_images,
+                               'restoredTextureReferences': restored_texture_references,
+                               'visualQualityApproved': False, 'registrationApproved': False}
+    if held_clothing_evidence is not None:
+        result['sourcePreview']['heldClothing'] = held_clothing_evidence
+
+# [동물 품질 수리] 원본 렌더 완료 후 별도 후보만 제작한다. 기존 범용 후보 차단은 유지한다.
+if args.animal_quality_candidate:
+    from pathlib import Path
+    candidate = Path(args.candidate_output or '').resolve()
+    candidate_safe = bool(args.candidate_output and args.source_preview_dir
+                          and candidate.parent == Path(args.source_preview_dir).resolve()
+                          and candidate.name == 'quality.glb'
+                          and candidate != Path(args.input).resolve()
+                          and not candidate.exists())
+    repair = {'attempted': True, 'created': False, 'originalPreserved': True,
+              'nativeRuntimeVerified': False, 'gameApplied': False,
+              'productionPromotionAllowed': False}
+    result['candidate'] = repair
+    try:
+        if not candidate_safe or not args.input.lower().endswith('.glb'):
+            raise ValueError('ANIMAL_QUALITY_INPUT_UNSUPPORTED')
+        if (not 0 < result['triangles'] < 1000 or not arms
+                or not 0 < sum(len(a.data.bones) for a in arms) <= 50
+                or not acts or sorted(source_mesh_names) != sorted(o.name for o in meshes)
+                or any(o.data.shape_keys or len(o.data.polygons) == 0 for o in meshes)):
+            raise ValueError('ANIMAL_QUALITY_SOURCE_UNSUPPORTED')
+        # 실제 곡면 개선: 기존 한 단계 우선, 불충분할 때만 최대 두 단계로 재계획.
+        # 첫 세분화 이후 모든 면은 사각형이므로 두 번째 단계의 삼각형 수는 4배다.
+        # 원본 부품·UV·재질은 유지하며 실물 재검사 전에는 합격하지 않는다.
+        predicted = result['triangles']
+        selected = []
+        for obj in sorted(meshes, key=lambda o: (-len(o.data.polygons), o.name)):
+            before = sum(max(1, len(p.vertices) - 2) for p in obj.data.polygons)
+            after = sum(2 * len(p.vertices) for p in obj.data.polygons)
+            if after > before and predicted + after - before <= 3000:
+                selected.append((obj, 1, after))
+                predicted += after - before
+        if predicted < 1000:
+            # 부족한 원본은 가장 적은 추가 면으로 예산을 충족하는 곡면부터 개선한다.
+            for index, (obj, level, after) in sorted(enumerate(selected), key=lambda row: (row[1][2], row[1][0].name)):
+                if predicted >= 1000:
+                    break
+                if predicted + 3 * after <= 3000:
+                    selected[index] = (obj, 2, after * 4)
+                    predicted += 3 * after
+        if not selected or predicted < 1000:
+            raise ValueError('ANIMAL_QUALITY_BUDGET_UNREACHABLE')
+        for obj, level, _ in selected:
+            bpy.context.view_layer.objects.active = obj
+            obj.select_set(True)
+            mod = obj.modifiers.new('MareAnimalSurface', 'SUBSURF')
+            mod.subdivision_type = 'CATMULL_CLARK'
+            mod.levels = mod.render_levels = level
+            # 스킨 변형 전에 기본 메시에서 수리한다.
+            while obj.modifiers.find(mod.name) > 0:
+                if 'FINISHED' not in bpy.ops.object.modifier_move_up(modifier=mod.name):
+                    raise ValueError('ANIMAL_QUALITY_MODIFIER_ORDER')
+            if 'FINISHED' not in bpy.ops.object.modifier_apply(modifier=mod.name):
+                raise ValueError('ANIMAL_QUALITY_MODIFIER_FAILED')
+        actual = sum(sum(max(1, len(p.vertices) - 2) for p in o.data.polygons) for o in meshes)
+        if not 1000 <= actual <= 3000:
+            raise ValueError('ANIMAL_QUALITY_BUDGET_INVALID')
+        # 내보내기에서 스킨 가중치가 누락되거나 잘리는 모델은 보류한다.
+        for obj in meshes:
+            if any(m.type == 'ARMATURE' for m in obj.modifiers):
+                if not obj.vertex_groups:
+                    raise ValueError('ANIMAL_QUALITY_WEIGHT_INVALID')
+                for vertex in obj.data.vertices:
+                    weights = [g.weight for g in vertex.groups if g.weight > 1e-6]
+                    if (not 1 <= len(weights) <= 4 or abs(sum(weights) - 1.0) > 0.02):
+                        raise ValueError('ANIMAL_QUALITY_WEIGHT_INVALID')
+        # 검수 장면에 원본 메시·리그가 함께 연결되어 있어 전체 장면 내보내기는
+        # 관절과 애니메이션을 이중 발행한다. 렌더 완료한 검수 장면만 제거하고
+        # 실제 원본 장면의 선택된 모델 및 상위 노드만 내보낸다.
+        if bpy.context.scene == scene:
+            raise ValueError('ANIMAL_QUALITY_EXPORT_SCOPE_INVALID')
+        bpy.data.scenes.remove(scene)
+        export_objects = set(meshes + arms)
+        for obj in list(export_objects):
+            parent = obj.parent
+            while parent is not None:
+                export_objects.add(parent)
+                parent = parent.parent
+        if any(o.type not in ('MESH', 'ARMATURE', 'EMPTY') or
+               o.name not in bpy.context.view_layer.objects for o in export_objects):
+            raise ValueError('ANIMAL_QUALITY_EXPORT_SCOPE_INVALID')
+        for obj in bpy.context.view_layer.objects:
+            obj.select_set(obj in export_objects)
+        for arm in arms:
+            arm.data.pose_position = 'POSE'
+        bpy.context.view_layer.update()
+        if 'FINISHED' not in bpy.ops.export_scene.gltf(filepath=str(candidate), export_format='GLB',
+                use_selection=True, use_active_scene=True,
+                export_skins=True, export_animations=True, export_apply=False):
+            raise ValueError('ANIMAL_QUALITY_EXPORT_FAILED')
+        if not candidate.is_file() or not 0 < candidate.stat().st_size <= 5_000_000:
+            raise ValueError('ANIMAL_QUALITY_EXPORT_SIZE')
+        exported_bytes = candidate.read_bytes()
+        exported_json_size = struct.unpack_from('<I', exported_bytes, 12)[0]
+        exported_doc = json.loads(exported_bytes[20:20 + exported_json_size])
+        if len(exported_doc.get('scenes', [])) != 1 or exported_doc.get('cameras'):
+            raise ValueError('ANIMAL_QUALITY_EXPORT_SCOPE_INVALID')
+        repair.update(created=True, reason='ANIMAL_QUALITY_CANDIDATE_EXPORTED',
+                      method=('CATMULL_CLARK_BUDGETED_TWO_LEVELS' if any(level == 2 for _, level, _ in selected)
+                              else 'CATMULL_CLARK_BUDGETED_ONE_LEVEL'),
+                      sourceSha256=result['sourcePreview']['sourceSha256'],
+                      sha256=hashlib.sha256(candidate.read_bytes()).hexdigest(),
+                      trianglesBefore=result['triangles'], trianglesAfter=actual,
+                      modifiedMeshes=[o.name for o, _, _ in selected],
+                      subdivisionLevels={o.name: level for o, level, _ in selected})
+    except (OSError, RuntimeError, ValueError, TypeError, AttributeError, KeyError) as error:
+        if candidate_safe and candidate.is_file():
+            candidate.unlink()
+        reason = str(error)
+        repair['reason'] = reason if re.fullmatch(r'ANIMAL_QUALITY_[A-Z_]+', reason) else 'ANIMAL_QUALITY_CANDIDATE_FAILED'
+
+if args.source_preview_dir:
+    print("MARE_SOURCE_PREVIEW_STAGE OUTPUT", flush=True)
 with open(args.output, 'w', encoding='utf8') as f:
     json.dump(result, f, ensure_ascii=False, indent=1)
 print('VIBE_MESH_AUDIT_MEASURED', len(rows))

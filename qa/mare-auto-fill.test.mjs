@@ -1,0 +1,85 @@
+// [자동 채우기·자동 수정] 보정표·문화권 대체·겹침 피하기·지역색·현황판 도구가 연결돼 있다 (2026-11-28).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
+const root = 'roblox-games/mare-essentia';
+const sh = `${root}/src/ReplicatedStorage/Shared`;
+const ov = fs.readFileSync(`${sh}/PlacementOverrides.luau`, 'utf8');
+const port = fs.readFileSync(`${sh}/PortScene.luau`, 'utf8');
+const field = fs.readFileSync(`${sh}/FieldScene.luau`, 'utf8');
+test('보정표: AUTO 구역·제외·폰 숨김·겹침·지역색', () => {
+  assert.match(ov, /-- AUTO:BEGIN[\s\S]*-- AUTO:END/);
+  for (const f of ['get', 'apply', 'avoidOverlap', 'regionTint']) assert.match(ov, new RegExp(`function PlacementOverrides\\.${f}\\(`));
+});
+test('항구·지상 배치가 보정표를 따른다', () => {
+  assert.match(port, /ov\.disabled or \(ov\.mobileHide and/);
+  assert.match(field, /ov\.disabled or \(ov\.mobileHide and/);
+  assert.match(field, /PlacementOverridesMod\.apply\(m, ov\)/);
+});
+test('문화권 공통 대체: 대표 경관은 제외', () => {
+  const fn = port.split('function PortScene.cultureSlot')[1].split('\nend')[0];
+  assert.match(fn, /"landmark"/);
+  assert.match(fn, /tostring\(currentKey\) \.\. "_" \.\. slot/);
+  for (const s of ['_bld_well', '_street_lamp', '_bld_market_stalls', '_plaza_center', '_workshop_', '_stall_']) {
+    assert.match(port, new RegExp(`cultureSlot\\(info\\.portId \\.\\. "${s}`), s);
+  }
+});
+test('항구 실측 수요는 문화권 대체도 없을 때만 기존 수급기로 전달한다', () => {
+  const fn = port.split('function PortScene.cultureSlot')[1].split('\nend')[0];
+  assert.match(fn, /if AssetIds\["Town\/" \.\. alt\] then return alt end/);
+  assert.match(fn, /if RunService:IsStudio\(\) then sceneMissingTownSlots\[name\] = true end/);
+  assert.match(port, /table\.clear\(sceneMissingTownSlots\)/);
+  assert.match(port, /print\("\[QA\] ASSET_SOURCE_DEMAND Town\/" \.\. name\)/);
+  assert.match(fs.readFileSync('tools/company-development-roblox-studio-local-play.mjs', 'utf8'), /ASSET_SOURCE_DEMAND \(\?:Town\|Naval\|Terrain\|Monsters\)/);
+});
+test('도구·점검 스크립트', () => {
+  assert.ok(fs.existsSync('tools/devloop/auto_placement_status.py'));
+  assert.ok(fs.existsSync('tools/devloop/placement_autofix.py'));
+  const steps = JSON.parse(fs.readFileSync(`${root}/tools/devloop/studio-scripts/asset-autocheck.json`, 'utf8'));
+  assert.ok(steps.filter(s => s.type === 'luau' && s.ctx === 'Server').length >= 10);
+});
+
+test('스튜디오 실측 누락 경관만 기존 제작 순환에서 우선한다', () => {
+  const script = String.raw`
+import ast, os, re, tempfile
+source = open("tools/devloop/assets_wanted.py", encoding="utf-8").read()
+tree = ast.parse(source)
+fn = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "studio_missing_asset_sources")
+exec(compile(ast.Module(body=[fn], type_ignores=[]), "<studio-priority>", "exec"))
+def row(port, level, asset, ctx="Client"):
+    return {"ctx":ctx, "out":f"[QA] PORT_ASSET_IMPORT_OBSERVED port={port} level={level} unique=3 sceneryExpected=nil sceneryFailed=0 missingLandmark={asset}"}
+targets = {"london_landmark_full":"Town", "lisbon_landmark_base":"Town", "goa_landmark_full":"Town", "rome_landmark_full":"Town"}
+report = {"sourceRevision":"a"*40, "log":[row("london",4,"london_landmark_full"), row("london",5,"london_landmark_full"),
+    row("lisbon",2,"lisbon_landmark_base"), row("goa",4,"goa_landmark_full"), row("rome",2,"rome_landmark_full"),
+    row("other",4,"other_landmark_full"), row("rome",4,"rome_landmark_full","Tool")]}
+with tempfile.TemporaryDirectory() as root:
+    os.makedirs(os.path.join(root,"assets","town"))
+    open(os.path.join(root,"assets","town","goa_landmark_full.glb"),"wb").close()
+    assert studio_missing_asset_sources(report, {"Town/lisbon_landmark_base":{}}, targets, root) == {"london_landmark_full"}
+    assert studio_missing_asset_sources({"sourceRevision":"invalid","log":report["log"]}, {}, targets, root) == set()
+    assert studio_missing_asset_sources({"sourceRevision":"b"*40,"log":[],"errors":["SHIP_ASSET_ID_MISSING:london"]}, {}, targets, root) == set()
+    targets.update({"london_house_1":"Town", "london_house_2":"Town", "london_house_3":"Town", "sea_arabian_far":"Naval", "field_goa":"Terrain", "kraken":"Monsters", "siren":"Monsters", "sea_arabian_near":"Naval"})
+    observed = {"sourceRevision":"a"*40,"log":[], "assetDemandObservations":[
+        "[QA] ASSET_SOURCE_DEMAND Naval/sea_arabian_far", "[QA] ASSET_SOURCE_DEMAND Terrain/field_goa",
+        "[QA] ASSET_SOURCE_DEMAND Monsters/kraken", "[QA] ASSET_SOURCE_DEMAND Monsters/kraken",
+        "[QA] ASSET_SOURCE_DEMAND Monsters/siren", "[QA] ASSET_SOURCE_DEMAND Naval/sea_arabian_near",
+        "[QA] ASSET_SOURCE_DEMAND Terrain/kraken", "[QA] ASSET_SOURCE_DEMAND Monsters/not_planned",
+        "[QA] ASSET_SOURCE_DEMAND Town/london_house_1", "[QA] ASSET_SOURCE_DEMAND Town/london_house_1",
+        "[QA] ASSET_SOURCE_DEMAND Town/london_house_2", "[QA] ASSET_SOURCE_DEMAND Town/london_house_3",
+        "[QA] ASSET_SOURCE_DEMAND Town/not_planned", "[QA] ASSET_SOURCE_DEMAND Monsters/../bad"]}
+    os.makedirs(os.path.join(root,"assets","inbox-hold","Naval"))
+    open(os.path.join(root,"assets","inbox-hold","Naval","gobkit-free-sea_arabian_near.glb"),"wb").close()
+    open(os.path.join(root,"assets","town","london_house_3.glb"),"wb").close()
+    assert studio_missing_asset_sources(observed, {"Monsters/siren":{}, "Town/london_house_2":{}}, targets, root) == {"sea_arabian_far","field_goa","kraken","london_house_1"}
+
+`;
+  const result = spawnSync('python3', ['-c', script], { encoding: 'utf8' });
+  assert.equal(result.status, 0, result.error?.message || result.stderr);
+  const source = fs.readFileSync('tools/devloop/assets_wanted.py', 'utf8');
+  assert.match(source, /urgent = next\(\(row for row in batch if row\[1\] and row\[2\] in studio_priority\)/);
+  assert.match(source, /picks = \(primary \+ extra\)\[:remaining\]/);
+  const workflow = fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml', 'utf8');
+  assert.match(workflow, /\.head_branch == "main" and \.head_sha == \$sha and \.status == "completed"/);
+  assert.match(workflow, /--studio-report=\$studio_dir\/report\.json/);
+});
