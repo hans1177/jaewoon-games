@@ -289,6 +289,15 @@ test('Vibe4 local model has no network fallback, requires approval and loopback 
     assert.equal(posted.stream,false);
     assert.equal(posted.options.num_predict,256);
     assert.equal(posted.options.num_ctx,4096);
+    assert.equal(posted.images,undefined);
+    await assert.rejects(requestVibe4LoopbackModel({model:'vision:local',prompt:'inspect',port,ownerApproved:true,images:['bad']}),/VIBE4_LOCAL_IMAGE_INVALID/);
+    assert.equal(called,1);
+    const png=Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),Buffer.alloc(128)]).toString('base64');
+    await requestVibe4LoopbackModel({model:'vision:local',prompt:'inspect',port,ownerApproved:true,images:[png]});
+    const visual=JSON.parse(requestBody);
+    assert.deepEqual(visual.images,[png]);
+    assert.equal(visual.format,'json');
+    assert.equal(called,2);
   }finally{
     await new Promise(resolve=>server.close(resolve));
   }
@@ -1916,4 +1925,103 @@ test('DOM causal replay keeps the actual button ID and callback as prepatch evid
   assert.equal(replay.mode,'DIAGNOSTIC_RESCAN');
   assert.equal(replay.diagnosticType,'DOM_EVENT_TARGET_MISMATCH');
   assert.deepEqual(replay.diagnosticDomTarget,{pageFile:'index.html',expectedId:'play',callback:'startGame',lookupKind:'getElementById'});
+});
+
+test('Vibe5.9 repair planning matches canonical failure classes and keeps bounded strategy evidence',()=>{
+ for(const [failure,kind,expected] of [
+  ['regression assertion failed','TEST_OR_REGRESSION','isolate-failed-expectation'],
+  ['wrong file selected','RESPONSIBILITY','restore-authorized-file-scope'],
+  ['protected save state changed','PROTECTED_STATE','restore-protected-state-before-regeneration'],
+  ['fps performance degraded','PERFORMANCE','profile-observed-bottleneck'],
+  ['unclassified failure','UNKNOWN','collect-more-causal-evidence']
+ ]){
+  const result=planVibe59Repairs({failures:[{error:failure}],maxAttempts:2});
+  assert.equal(result.failuresObserved,1);
+  assert.equal(result.strategies[0].failureClass,kind);
+  assert.equal(result.strategies[0].strategy,expected);
+  assert.equal(result.automaticRetryPerformed,false);
+  const next=planVibe59Repairs({failures:[{reason:failure}],attempts:[{fingerprint:result.strategies[0].fingerprint}],maxAttempts:2});
+  assert.ok(next.strategies.every(x=>x.fingerprint!==result.strategies[0].fingerprint));
+  assert.ok(next.strategies.length<=1);
+ }
+ assert.equal(planVibe59Repairs({failures:['regression assertion failed'],attempts:[{},{}],maxAttempts:2}).strategies.length,0);
+});
+
+
+test('Vibe5.9 candidate tournament skips unchanged code and compares final function replay',t=>{
+ const cwd=tempRoot(),root=path.join(cwd,'web-games/v59-tournament');
+ t.after(()=>fs.rmSync(cwd,{recursive:true,force:true}));
+ const machine={handlerName:'handleStep',stateVariable:'phase',states:['idle','chase'],
+  events:['spot'],transitions:[{from:'idle',event:'spot',to:'chase',actions:[]}]};
+ const chain=synthesizeVibe59StateMachine({machine,target:'web',variant:'chain'}).source;
+ const file=path.join(root,'enemy.js'),original='let phase="idle";\n'+chain+'\n';
+ write(file,original);
+ const req={ownerApproved:true,path:'enemy.js',find:chain,machine,scenarios:[
+  {name:'spot',initialState:{phase:'idle'},events:['spot'],expectedState:{phase:'chase'},expectedConsumed:[true]},
+  {name:'already chasing',initialState:{phase:'chase'},events:['spot'],expectedState:{phase:'chase'},expectedConsumed:[false]}
+ ]};
+ const args={sourceRoot:root,responsibleFiles:['enemy.js'],target:'web'};
+ const run=request=>createVibe59CodeCandidate({order:{vibe59CodeRequest:request},...args});
+ const candidate=run(req);
+ assert.equal(candidate.vibe59Strategy,'switch');
+ assert.equal(candidate.vibe59StrategiesChecked.length,2);
+ assert.equal(candidate.vibe59StrategiesChecked.find(x=>x.variant==='chain').rejection,'NO_SOURCE_DELTA');
+ assert.equal(candidate.vibe59StrategiesChecked.find(x=>x.variant==='chain').selected,false);
+ const chosen=candidate.vibe59StrategiesChecked.find(x=>x.selected);
+ assert.equal(chosen.pass,true);
+ assert.equal(chosen.sourceChanged,true);
+ assert.equal(chosen.verifiedCaseCount,candidate.vibe59JsReplay.cases.length);
+ assert.equal(chosen.sourceBytes,Buffer.byteLength(candidate.edits[0].replace));
+ assert.equal(candidate.runtimeVerified,false);
+ assert.equal(candidate.sourceWrite,false);
+ assert.equal(fs.readFileSync(file,'utf8'),original);
+ assert.throws(()=>run({...req,codegenVariant:'chain'}),/VIBE59_NOOP/);
+ const rewritten=run({...req,find:undefined,rewriteExistingFunction:true,functionName:'handleStep'});
+ assert.equal(rewritten.vibe59Strategy,'switch');
+ assert.equal(rewritten.vibe59JsReplay.pass,true);
+ assert.equal(rewritten.vibe59StrategiesChecked.find(x=>x.selected).sourceBytes,Buffer.byteLength(rewritten.edits[0].replace));
+});
+
+test('Vibe5.9 candidate tournament preserves exact generated compound guards and rejects foreign behavior',t=>{
+ const cwd=tempRoot(),root=path.join(cwd,'web-games/v59-guard-preserve');
+ t.after(()=>fs.rmSync(cwd,{recursive:true,force:true}));
+ const machine={handlerName:'handleStep',stateVariable:'phase',states:['idle','chase'],events:['spot'],
+  transitions:[{from:'idle',event:'spot',to:'chase',when:{kind:'and',items:[
+   {kind:'compare',op:'gt',left:{kind:'ref',name:'hp'},right:{kind:'number',value:0}},
+   {kind:'compare',op:'eq',left:{kind:'ref',name:'ready'},right:{kind:'boolean',value:true}}
+  ]}}]};
+ const scenarios=[
+  {name:'yes',initialState:{phase:'idle',hp:5,ready:true},events:['spot'],
+   expectedState:{phase:'chase',hp:5,ready:true},expectedConsumed:[true]},
+  {name:'no',initialState:{phase:'idle',hp:0,ready:true},events:['spot'],
+   expectedState:{phase:'idle',hp:0,ready:true},expectedConsumed:[false]},
+  {name:'not ready',initialState:{phase:'idle',hp:5,ready:false},events:['spot'],
+   expectedState:{phase:'idle',hp:5,ready:false},expectedConsumed:[false]}];
+ const file=path.join(root,'enemy.js');
+ const chain=synthesizeVibe59StateMachine({machine,target:'web',variant:'chain'}).source;
+ const run=()=>createVibe59CodeCandidate({target:'web',sourceRoot:root,responsibleFiles:['enemy.js'],
+  order:{vibe59CodeRequest:{ownerApproved:true,path:'enemy.js',rewriteExistingFunction:true,machine,scenarios}}});
+ write(file,chain);
+ const result=run();
+ assert.equal(result.vibe59Strategy,'switch');
+ assert.equal(result.vibe59JsReplay.pass,true);
+ assert.equal(fs.readFileSync(file,'utf8'),chain);
+ for(const extra of ['updateHUD();','score = 1;']){
+  const modified=chain.replace('phase = "chase";','phase = "chase";\n    '+extra);
+  write(file,modified);
+  assert.throws(run,/FUNCTION_REWRITE_EXISTING_BEHAVIOR/);
+  assert.equal(fs.readFileSync(file,'utf8'),modified);
+ }
+});
+
+test('Vibe5.9 protects save and responsibility boundaries before syntax and performance repair',()=>{
+  const observed=['SyntaxError: unexpected token','protected state regression: save progression changed','SyntaxError: unexpected token'];
+  const plan=planVibe59Repairs({failures:observed,maxAttempts:2});
+  assert.equal(plan.strategies[0].failureClass,'PROTECTED_STATE');
+  assert.equal(plan.strategies[1].failureClass,'PROTECTED_STATE');
+  assert.equal(plan.failuresObserved,3);
+  assert.equal(plan.automaticRetryPerformed,false);
+  const next=planVibe59Repairs({failures:observed,attempts:plan.strategies,maxAttempts:3});
+  assert.equal(next.strategies.length,1);
+  assert.equal(next.strategies[0].failureClass,'SYNTAX');
 });
