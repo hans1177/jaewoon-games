@@ -12,13 +12,37 @@ local Art: { [string]: Art } = {
 -- 자동 수집·등록된 카드 그림(AssetIds 의 CardArt/<카드id>)과 출처(CardArtCredits)를 합친다.
 local AssetIds = (require(script.Parent.AssetIds) :: any) :: { [string]: number }
 local Credits = require(script.Parent.CardArtCredits)
--- [유럽 전투카드 원화 품질] 1400×2000 세로 7:10 원본·동일 컬러 회화 검수와 등록 해시가
+-- [유럽 전투카드 원화 품질] 세로 7:10 원본·동일 컬러 회화 검수와 등록 해시가
 -- 모두 확인된 카드만 화면에 연결한다. 나머지 원본·등록번호·저장된 카드 소유권은 보존한다.
 local ApprovedEuropeanArt: { [string]: boolean } = {
-	eu_18 = true, -- 유럽들소 · 1400×2000 승인 원화
-	eu_19 = true, -- 붉은사슴 · 1400×2000 승인 원화
-	eu_20 = true, -- 검독수리 · 1400×2000 승인 원화
-	eu_28 = true, -- 유럽 원더 · 1400×2000 승인 원화
+	eu_01 = true,
+	eu_04 = true,
+	eu_05 = true,
+	eu_06 = true,
+	eu_07 = true,
+	eu_08 = true,
+	eu_09 = true,
+	eu_10 = true,
+	eu_11 = true,
+	eu_12 = true,
+	eu_13 = true,
+	eu_14 = true,
+	eu_15 = true,
+	eu_16 = true,
+	eu_17 = true,
+	eu_18 = true,
+	eu_19 = true,
+	eu_20 = true,
+	eu_21 = true,
+	eu_22 = true,
+	eu_23 = true,
+	eu_28 = true,
+	eu_29 = true,
+	eu_30 = true,
+	eu_31 = true,
+	eu_32 = true,
+	eu_33 = true,
+	eu_43 = true,
 }
 for key, assetId in AssetIds do
 	local cardId = string.match(key, "^CardArt/(.+)$")
