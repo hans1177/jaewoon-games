@@ -23,6 +23,12 @@ on:
       - '.github/workflows/devloop-gates.yml'
   workflow_dispatch:
     inputs:
+      resident_repair:
+        description: '기존 주민 복구 후보 및 사진 증빙 생성 (등록·승인 아님)'
+        required: false
+        type: choice
+        options: [off, hair, outfit, all]
+        default: off
       refit_review_run:
         description: '기존 성공 제작 실행 번호 (선박 사진 증빙 재생성, 등록 아님)'
         required: false
@@ -345,15 +351,38 @@ jobs:
       # 기존 제작기로 재생성한 주민 헤어·의상 검수 후보만 보관한다. 등록/승인 아님.
       - name: Build resident material repair candidates
         id: resident_material
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.resident_repair != 'off')
+        env:
+          RESIDENT_REPAIR: ${{ inputs.resident_repair }}
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "${{ steps.qa_scope.outputs.mode }}" == asset_metadata ]]; then
+          hair=(hair_china_female hair_china_male hair_korea_female hair_colonial_female hair_nordic_female hair_nordic_male)
+          outfit=(outfit_italy_vest_female outfit_italy_vest_male)
+          names=()
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            [[ "$GITHUB_REF" == refs/heads/main ]] || { echo "주민 후보 재생성은 main에서만 허용"; exit 1; }
+            case "$RESIDENT_REPAIR" in
+              hair) names=("${hair[@]}") ;;
+              outfit) names=("${outfit[@]}") ;;
+              all) names=("${hair[@]}" "${outfit[@]}") ;;
+              *) exit 1 ;;
+            esac
+          elif grep -Fxq -e 'tools/devloop/glb_tool.py' -e 'tools/devloop/glb_preview.py' -e 'tools/devloop/glb_render.mjs' -e 'tools/devloop/register_asset.py' -e 'qa/vibe-engine-v8.test.mjs' -e '.github/workflows/devloop-gates.yml' "$RUNNER_TEMP/mare-pr-files.txt"; then
+            names=("${hair[@]}" "${outfit[@]}")
+          else
+            # 실제 담당 원본 변경도 기존 검수기에 연결한다. 무관한 PR은 재생성하지 않는다.
+            for name in "${hair[@]}" "${outfit[@]}"; do
+              if grep -Fxq -e "roblox-games/mare-essentia/assets/people/$name.glb" -e "roblox-games/mare-essentia/assets/people/$name.glb.license.json" "$RUNNER_TEMP/mare-pr-files.txt"; then
+                names+=("$name")
+              fi
+            done
+          fi
+          if (( ${#names[@]} == 0 )); then
             echo "MARE_RESIDENT_GENERATION_DEFERRED=UNCHANGED_ORIGINAL_AND_PRODUCER"
             exit 0
           fi
-          if ! grep -Fxq -e 'tools/devloop/glb_tool.py' -e 'tools/devloop/glb_preview.py' -e 'tools/devloop/glb_render.mjs' -e 'tools/devloop/register_asset.py' -e 'qa/vibe-engine-v8.test.mjs' "$RUNNER_TEMP/mare-pr-files.txt"; then exit 0; fi
+          echo "MARE_RESIDENT_REPAIR_SELECTED=${names[*]}"
           python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 pillow==12.3.0 trimesh==4.11.1 scipy==1.16.3
           export MARE_THREE_DIR="$RUNNER_TEMP/mare-resident-render"
           npm install --no-audit --no-fund --no-save --prefix "$MARE_THREE_DIR" three@0.160.0 playwright@1.56.1
@@ -363,7 +392,7 @@ jobs:
           mkdir -p "$hold"
           echo "path=$hold" >> "$GITHUB_OUTPUT"
           status=0
-          for name in hair_china_female hair_china_male hair_korea_female hair_colonial_female hair_nordic_female hair_nordic_male outfit_italy_vest_female outfit_italy_vest_male; do
+          for name in "${names[@]}"; do
             case "$name" in outfit_*) mode=--resident-budget ;; *) mode=--resident-trim ;; esac
             if python3 tools/devloop/glb_tool.py refine "$game/assets/people/$name.glb" -o "$hold/$name.glb" --game "$game" "$mode"; then
               echo "MARE_RESIDENT_CANDIDATE_CREATED $name"
