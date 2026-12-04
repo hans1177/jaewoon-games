@@ -1641,9 +1641,17 @@ alternative='https://gobkit.com/freebies/animal014/Pigeon.glb'
 assert gobkit_animal_sources({'schemaVersion':2,'glbs':[url,alternative],'packs':[{'models':[entry,{**entry,'url':alternative}]}]},['pigeon'],excluded_urls={url})['pigeon']['url']==alternative
 # 실제 기존 수급 함수의 선택 구간으로 중복 URL 뒤의 다음 후보가 한도를 채우는지 검증한다.
 block=next(node for node in ast.walk(tree) if isinstance(node,ast.For) and isinstance(node.iter,ast.BinOp) and ast.unparse(node.iter)=='primary + extra')
-ns={'primary':[(False,'pigeon'),(True,'same'),(True,'next')],'extra':[(True,'third')],'catalog':{'pigeon':{'url':url}},'scene_catalog':{'same':{'url':url},'next':{'url':alternative},'third':{'url':'third-url'}},'picks':[],'selected_urls':set(),'remaining':3}
-exec(compile(ast.Module(body=[block],type_ignores=[]),'source-selection','exec'),ns)
-assert ns['picks']==[(False,'pigeon'),(True,'next'),(True,'third')]
+with tempfile.TemporaryDirectory() as hold_root:
+    hold=str(Path(hold_root)/'Animals')
+    ns={'os':os,'hold':hold,'scene_targets':{'same':'Town','next':'Town','third':'Town'},'blocked_paths':set(),'primary':[(False,'pigeon'),(True,'same'),(True,'next')],'extra':[(True,'third')],'catalog':{'pigeon':{'url':url}},'scene_catalog':{'same':{'url':url},'next':{'url':alternative},'third':{'url':'third-url'}},'picks':[],'selected_urls':set(),'remaining':3}
+    exec(compile(ast.Module(body=[block],type_ignores=[]),'source-selection','exec'),ns)
+    assert ns['picks']==[(False,'pigeon'),(True,'next'),(True,'third')]
+    existing=Path(hold_root)/'Town'/'gobkit-free-next.glb'
+    existing.parent.mkdir()
+    existing.write_bytes(b'existing')
+    ns.update(picks=[],selected_urls=set())
+    exec(compile(ast.Module(body=[block],type_ignores=[]),'source-selection','exec'),ns)
+    assert ns['picks']==[(False,'pigeon'),(True,'third')]
 assert gobkit_animal_sources(catalog({**entry,'license':'CC BY'}),['pigeon'])=={}
 assert gobkit_animal_sources(catalog({**entry,'name':'Rockhopper Penguin'}),['penguin'])=={}
 assert gobkit_animal_sources(catalog({**entry,'url':'https://example.com/Pigeon.glb'}),['pigeon'])=={}
