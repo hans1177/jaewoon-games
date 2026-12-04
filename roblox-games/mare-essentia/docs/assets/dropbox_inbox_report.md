@@ -1,9 +1,24 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-04 03:57 UTC
+갱신: 2026-12-04 04:29 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ency_tab_sheet.png` | 후보 반입 |  |
+| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_cardhub_bg_lost.jpg` | 후보 반입 |  |
+| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_cardhub_bg_europe.jpg` | 후보 반입 |  |
+| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_cardhub_bg_east_asia.jpg` | 후보 반입 |  |
+| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_cardhub_bg_southeast_asia.jpg` | 후보 반입 |  |
+| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_cardhub_bg_africa.jpg` | 후보 반입 |  |
+| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_cardhub_bg_middle_east.jpg` | 후보 반입 |  |
+| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_cardhub_bg_new_world.jpg` | 후보 반입 |  |
+| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_board_east_asia.jpg` | 후보 반입 |  |
+| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_board_middle_east.jpg` | 후보 반입 |  |
+| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_board_southeast_asia.jpg` | 후보 반입 |  |
+| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_board_new_world.jpg` | 후보 반입 |  |
+| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_board_lost.jpg` | 후보 반입 |  |
+| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_board_africa.jpg` | 후보 반입 |  |
+| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_board_europe.jpg` | 후보 반입 |  |
 | 2026-12-04T03:57Z | `/Vibe2Transfer/inbox/CardArt/ency_map_world.png` | 후보 반입 |  |
 | 2026-12-04T03:57Z | `/Vibe2Transfer/inbox/CardArt/ency_scale_people.png` | 후보 반입 |  |
 | 2026-12-04T03:35Z | `/Vibe2Transfer/inbox/Portraits/comp_h_portugal.png` | 후보 반입 |  |
@@ -69,18 +84,3 @@
 | 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_h_swahili.png` | 후보 반입 |  |
 | 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_h_malabar.png` | 후보 반입 |  |
 | 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_h_new_spain.png` | 후보 반입 |  |
-| 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_h_japan.png` | 후보 반입 |  |
-| 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/People/hair_hanse_female.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
-| 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/People/hair_nordic_male.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
-| 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/People/hair_nordic_female.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
-| 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/People/hair_brick_male.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
-| 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/People/hair_brick_female.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
-| 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/People/hair_colonial_male.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
-| 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/People/hair_colonial_female.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
-| 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/People/hair_beard_curly.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
-| 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/People/hair_mustache.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
-| 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/People/hair_goatee.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
-| 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/People/hair_beard_long.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
-| 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/People/hair_beard_split.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
-| 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/People/hair_beard_coiled.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
-| 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/People/acc_korea_gat.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
