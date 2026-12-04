@@ -25,6 +25,54 @@ if [[ -n "$scope_file" && -s "$scope_file" ]]; then
     esac
   done < "$scope_file"
   if (( scope_safe && scene_changed )); then qa_scope=scene; fi
+  # 순수 원화 제작 문서만 바뀌면 게임 실행과 무관하다. 혼합/미확인 변경은 전체 검사.
+  docs_only=1
+  while IFS= read -r changed || [[ -n "$changed" ]]; do
+    case "$changed" in
+      roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md|roblox-games/mare-essentia/docs/BRIEF_MAP.md|roblox-games/mare-essentia/docs/CARD_ART_PROMPTS.md|roblox-games/mare-essentia/docs/ENCYCLOPEDIA_BRIEF.md|roblox-games/mare-essentia/docs/EVENT_SCENES.md|roblox-games/mare-essentia/docs/READ_FIRST.md|roblox-games/mare-essentia/docs/VISUAL_REMAKE_BRIEF.md|roblox-games/mare-essentia/docs/card_battle/MOBILE_GRADE_BRIEF.md) ;;
+      *) docs_only=0; break;;
+    esac
+  done < "$scope_file"
+  if (( docs_only )) && [[ "$(LC_ALL=C sort -u "$scope_file" | wc -l)" == "$(wc -l < "$scope_file")" ]]; then
+    qa_scope=art_docs
+  fi
+  # 거대한 Game.client 전체를 UI로 간주하지 않는다. 정확한 합성 병합 diff에서
+  # 해도 지역표와 지도 표시 구간 이외의 바이트 및 서버 호출 관련 행이 불변일 때만 경량화한다.
+  if [[ "$(cat "$scope_file")" == roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau ]] &&
+     [[ "${GITHUB_EVENT_NAME:-}" == pull_request ]] &&
+     python3 - "$ROOT" <<'PY'
+import difflib, pathlib, re, subprocess, sys
+repo = pathlib.Path(sys.argv[1]).parents[1]
+file = 'roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau'
+def git(*args):
+    return subprocess.check_output(['git', '-C', str(repo), *args], stderr=subprocess.DEVNULL)
+def split(source):
+    result = []
+    for start, end in [('H.CHART_REGIONS = {', 'H.CHART_BY_PORT_REGION = {'),
+                       ('function RENDERERS.map()', '\tlocal function addSelectedRoute()')]:
+        if source.count(start) != 1 or source.count(end) != 1:
+            raise ValueError('ambiguous map scope')
+        left = source.index(start)
+        right = source.index(end, left)
+        result.append(source[left:right])
+        source = source[:left] + start + '\n' + source[right:]
+    return source, result
+try:
+    if git('diff', '--no-renames', '--name-status', 'HEAD^1', 'HEAD', '--').decode().strip() != 'M\t' + file:
+        raise ValueError('unverified scope')
+    old, a = split(git('show', 'HEAD^1:' + file).decode())
+    new, b = split(git('show', 'HEAD:' + file).decode())
+    if old != new:
+        raise ValueError('outside presentation')
+    sensitive = re.compile(r'\b(call|confirmSail|sail|openTab|FireServer|InvokeServer|RemoteEvent|RemoteFunction|require|loadstring|_G)\b|\bview\s*(?:\.|\[).*?(?<![=!<>~])=(?!=)')
+    for before, after in zip(a, b):
+        for line in difflib.ndiff(before.splitlines(), after.splitlines()):
+            if line[:2] in ('+ ', '- ') and sensitive.search(line[2:]):
+                raise ValueError('sensitive change')
+except (OSError, ValueError, subprocess.CalledProcessError):
+    sys.exit(1)
+PY
+  then qa_scope=map_ui; fi
   # 기존 검수 실물 반입은 게임 코드와 원본을 변경하지 않는다. 정확한 세 파일 또는 수요 장부 단독만 허용.
   # 등록 회귀·색상·저장·타입·전투·주민·항구 스모크 검사는 유지한다.
   if [[ "$(cat "$scope_file")" == roblox-games/mare-essentia/assets-wanted.json ]]; then
@@ -34,6 +82,13 @@ if [[ -n "$scope_file" && -s "$scope_file" ]]; then
   fi
 fi
 if [[ "${1:-}" == scope ]]; then printf '%s\n' "$qa_scope"; exit 0; fi
+# 문서만 변경된 정확한 PR은 기존 보안/전체 공통 검사에 맡기고 Luau 시뮬레이션을 반복하지 않는다.
+if [[ "$qa_scope" == art_docs && "${1:-}" == "" ]]; then
+  git -C "$ROOT" diff --check HEAD^1 HEAD --
+  echo "MARE_DEVELOPMENT_QA_SCOPE=art_docs"
+  echo "MARE_QA_DEFERRED=UNCHANGED_GAME_CODE_AND_ASSETS"
+  exit 0
+fi
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
@@ -390,6 +445,13 @@ echo "OK"
 # 독립 검사 18개를 CPU 수에 맞춘 최대 7개 슬롯에서 실행한다. 동일 소스에서 성공한 검사는 반복하지 않는다.
 # 실제 CI 8분할 405초 대비 기존 4분할 294초: 추가 분할에 따른 중복 초기화 비용을 피한다.
 # 시간 초과만 재검사 성공으로 복구할 수 있다. 실제 단언 실패는 재검사 결과와 무관하게 차단한다.
+# 해도 표시만 바뀐 PR: 앞의 문법·타입·등록·저장 관련 정적 회귀는 유지하고
+# 기존 메뉴/해도 회귀를 실행한다. 게임 전체 시뮬레이션은 main 및 출시에서 유지.
+if [[ "$qa_scope" == map_ui ]]; then
+  (cd "$ROOT/../.." && node --test qa/mare-flow-story-menu.test.mjs)
+  echo "MARE_QA_DEFERRED=UNCHANGED_GAME_SIMULATION:FULL_MAIN_OR_RELEASE"
+  exit 0
+fi
 echo "== 독립 로직 테스트 동적 병렬 검사 =="
 logic_started=$SECONDS
 LOG_DIR="${MARE_LOG_DIR:-$TMP/logic-logs}"
