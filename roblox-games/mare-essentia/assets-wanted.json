@@ -107,7 +107,15 @@
     },
     {
      "sourceId": "kenney-impact-sounds",
-     "officialZip": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip"
+     "officialZip": "https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip",
+     "gitPack": {
+      "url": "https://github.com/GeorgeQLe/assets-sfx-combat",
+      "commit": "9662dc1bed3b06ae753045915f9accfac044c7ce",
+      "prefix": "assets/kenney/impact-sounds/Audio/",
+      "licensePath": "LICENSES/kenney-impact-sounds-license.txt",
+      "count": 130,
+      "bytes": 1034296
+     }
     }
    ],
    "kind": "Audio",
@@ -303,6 +311,13 @@
   },
   {
    "id": "port-identity-landmark",
+   "localAcquisition": [
+    {
+     "sourceId": "kenney-fantasy-town-kit",
+     "officialZip": "https://kenney.nl/media/pages/assets/fantasy-town-kit/efe948d309-1754222374/kenney_fantasy-town-kit_2.0.zip",
+     "sharedArchive": "assets/external/simple-rpg/kenney_fantasy-town-kit_2.0.zip"
+    }
+   ],
    "kind": "Town",
    "purpose": "항구별 상징물(공사 중·완성) (30종, 시작 항구 15곳)",
    "status": "missing",
@@ -347,6 +362,13 @@
   },
   {
    "id": "port-identity-house",
+   "localAcquisition": [
+    {
+     "sourceId": "kenney-fantasy-town-kit",
+     "officialZip": "https://kenney.nl/media/pages/assets/fantasy-town-kit/efe948d309-1754222374/kenney_fantasy-town-kit_2.0.zip",
+     "sharedArchive": "assets/external/simple-rpg/kenney_fantasy-town-kit_2.0.zip"
+    }
+   ],
    "kind": "Town",
    "purpose": "항구별 주택 3종(1·2·3층) (45종, 시작 항구 15곳)",
    "status": "missing",
@@ -406,6 +428,13 @@
   },
   {
    "id": "port-identity-district",
+   "localAcquisition": [
+    {
+     "sourceId": "kenney-fantasy-town-kit",
+     "officialZip": "https://kenney.nl/media/pages/assets/fantasy-town-kit/efe948d309-1754222374/kenney_fantasy-town-kit_2.0.zip",
+     "sharedArchive": "assets/external/simple-rpg/kenney_fantasy-town-kit_2.0.zip"
+    }
+   ],
    "kind": "Town",
    "purpose": "항구별 구역 특산 건물 (45종, 시작 항구 15곳)",
    "status": "missing",
@@ -465,6 +494,13 @@
   },
   {
    "id": "port-identity-plaza",
+   "localAcquisition": [
+    {
+     "sourceId": "kenney-fantasy-town-kit",
+     "officialZip": "https://kenney.nl/media/pages/assets/fantasy-town-kit/efe948d309-1754222374/kenney_fantasy-town-kit_2.0.zip",
+     "sharedArchive": "assets/external/simple-rpg/kenney_fantasy-town-kit_2.0.zip"
+    }
+   ],
    "kind": "Town",
    "purpose": "항구별 중앙 광장 중심물 (15종, 시작 항구 15곳)",
    "status": "missing",
@@ -652,6 +688,13 @@
   },
   {
    "id": "port-identity-workshop",
+   "localAcquisition": [
+    {
+     "sourceId": "kenney-fantasy-town-kit",
+     "officialZip": "https://kenney.nl/media/pages/assets/fantasy-town-kit/efe948d309-1754222374/kenney_fantasy-town-kit_2.0.zip",
+     "sharedArchive": "assets/external/simple-rpg/kenney_fantasy-town-kit_2.0.zip"
+    }
+   ],
    "kind": "Town",
    "purpose": "특산물 공방 (60종, 시작 항구 15곳)",
    "status": "missing",
@@ -4693,22 +4736,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "6815ef18ce7c1ac462a8cd1c9e1a53ff69b13e44435fa744ec276da86e07a68f",
+       "sha256": "c4bab871ebf013db126c98412dbbf1fb3f0d9d4afa54e862a327f8b1575475ba",
        "bytes": 245283
       },
       {
        "name": "rear.png",
-       "sha256": "adc24a23ba4b43a6cd6e314c921191305235ce27edb151afbe4cf4fc933332df",
+       "sha256": "462ef9fe29fd63cd86677cf5a5cc45a129940f43c3b4944fae3be4573b55827e",
        "bytes": 236018
       },
       {
        "name": "side.png",
-       "sha256": "d930153f242436ec15c0e4d59af1322f3e4149d9bde8efebedbb7233750949a5",
+       "sha256": "68bc67bb3011a79126227923db49b29ada2ca82d680a01b50454d64e79c9ab6c",
        "bytes": 240071
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "47232021040",
+     "runId": "47244147918",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -4724,22 +4767,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "ca8f9c642acf1668274eb7a2e21c3a1f8c7b0946c121485607cedf72df68438d",
+       "sha256": "45527c77436527b9ee21a997211cfe98cd1807460a704fa33cf5c921eb4b7184",
        "bytes": 244240
       },
       {
        "name": "rear.png",
-       "sha256": "bf3c8a1b7b6988d3cc0352add823f9f647811d55c74558e35088151b3260f10b",
+       "sha256": "d6b1d4aad9eb5c5c5069c8c21466fcb520ddfc6882ef37e4820ce60d1150ee2d",
        "bytes": 236276
       },
       {
        "name": "side.png",
-       "sha256": "ef2d1366665343df85b56756744ed68b43e0a833a303a277ff6803b061ea71be",
+       "sha256": "ce008cbff3ad135545b74d58ecb19c1e682f61c35108ff138204bc89a94f99cf",
        "bytes": 242691
       }
      ],
      "originalPreserved": true,
-     "runId": "47232021040",
+     "runId": "47244147918",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -4767,7 +4810,7 @@
     },
     "lastQualityComparison": {
      "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
-     "sourceRevision": "d9e7daf29224ebad83ddd76aa5326fa3652cd5c9",
+     "sourceRevision": "e824936b65fbc9f764af0ee53af258e0b5ecafc1",
      "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
      "candidateSha256": "7b24040fcc9f70dbeb1cf638c070400c1883e1355180a67847f4363302bd947e",
      "registrationApproved": false,
@@ -29710,8 +29753,8 @@
    ]
   },
   "studioSourcePriority": {
-   "runId": "47233099870",
-   "sourceRevision": "a60f4151634b7f211fa46c061fb550ac38c2d19f",
+   "runId": "47250486144",
+   "sourceRevision": "a944fe65f0577277c4d10ebcb3dccb64c229a05f",
    "missingLandmarkKeys": [
     "Town/istanbul_landmark_base"
    ],
@@ -29726,7 +29769,16 @@
     "Town/istanbul_plaza_center",
     "Town/istanbul_stall_silk",
     "Town/istanbul_street_lamp",
-    "Town/istanbul_workshop_silk"
+    "Town/istanbul_workshop_silk",
+    "Town/lisbon_bld_chapel",
+    "Town/lisbon_bld_market_stalls",
+    "Town/lisbon_house_1",
+    "Town/lisbon_plaza_center",
+    "Town/lisbon_stall_sugar",
+    "Town/lisbon_street_lamp",
+    "Town/lisbon_workshop_sugar",
+    "Town/london_plaza_center",
+    "Town/london_workshop_wool"
    ],
    "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
    "nativeRuntimeVerified": false
@@ -30045,17 +30097,17 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "9f63e676cfabe892a2e44e4c7af7148f929c4b9315d47a948de0f372831800ea",
+       "sha256": "ad7e55e9417ae54ba29faba789ae44b1683ccabc42e54e700fe32d0af9780237",
        "bytes": 214251
       },
       {
        "name": "rear.png",
-       "sha256": "bd47c9794cbb8d1a9a8b9553940afb0125f8b87a2faeab81c2edccf785885c0b",
+       "sha256": "bc367f86c007ee1e4dc3295eb132553ed02de4d8de5bc57db7c3b50649da0ab8",
        "bytes": 215142
       },
       {
        "name": "side.png",
-       "sha256": "f9d0ffc73b150f5723b748557b09bd17799eea1b47824cb71e77b993048a692b",
+       "sha256": "b5fd87f5fc18120e7b7109c7b7af7da59d183836e3c55792bc82c434c28d5f5f",
        "bytes": 212322
       }
      ],
@@ -30065,7 +30117,7 @@
       "frames": [
        {
         "name": "front.png",
-        "sha256": "9f63e676cfabe892a2e44e4c7af7148f929c4b9315d47a948de0f372831800ea",
+        "sha256": "ad7e55e9417ae54ba29faba789ae44b1683ccabc42e54e700fe32d0af9780237",
         "mean": 107.458,
         "contrast": 12.686,
         "flat": 0.8681,
@@ -30075,7 +30127,7 @@
        },
        {
         "name": "rear.png",
-        "sha256": "bd47c9794cbb8d1a9a8b9553940afb0125f8b87a2faeab81c2edccf785885c0b",
+        "sha256": "bc367f86c007ee1e4dc3295eb132553ed02de4d8de5bc57db7c3b50649da0ab8",
         "mean": 105.775,
         "contrast": 17.069,
         "flat": 0.8681,
@@ -30085,7 +30137,7 @@
        },
        {
         "name": "side.png",
-        "sha256": "f9d0ffc73b150f5723b748557b09bd17799eea1b47824cb71e77b993048a692b",
+        "sha256": "b5fd87f5fc18120e7b7109c7b7af7da59d183836e3c55792bc82c434c28d5f5f",
         "mean": 107.534,
         "contrast": 13.536,
         "flat": 0.8681,
@@ -30106,7 +30158,7 @@
       ],
       "learningScope": "PIXEL_REFERENCE_ONLY"
      },
-     "runId": "47232021040",
+     "runId": "47244147918",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -30114,7 +30166,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "d9e7daf29224ebad83ddd76aa5326fa3652cd5c9",
+     "sourceRevision": "e824936b65fbc9f764af0ee53af258e0b5ecafc1",
      "sourceMemberSha256": "31a6641a99732b967cc6ae3367cb51c36b91ad15da1dac35b27bd6ad9ed4bc55",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -30168,17 +30220,17 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "06f35623b5a8f66528ecfe2a2edc62a0e0eef531d8314cb1c0ed65275cd3d042",
+       "sha256": "864f14e4f1fa071cb028168ee8fbb51bbc8d024fb2dbb631441bf3495ba4f49d",
        "bytes": 213442
       },
       {
        "name": "rear.png",
-       "sha256": "98dbf53856051f24aefb94e7d86fe57b1815b9cd6c3476da3ca0cb7a8c756a4b",
+       "sha256": "0814e386a6a38777bba1a274dfc34c26e855a03328d3094e840e23e19990a464",
        "bytes": 211865
       },
       {
        "name": "side.png",
-       "sha256": "cd05d5d17e8cec80409574b5b9b7b195badcf3061c7bf6a4e61c042f785054e1",
+       "sha256": "5b6edeb3c12bd0f39011bc47391ceb9539660c8cc85f757ea9130abc4c20e7bb",
        "bytes": 207409
       }
      ],
@@ -30188,7 +30240,7 @@
       "frames": [
        {
         "name": "front.png",
-        "sha256": "06f35623b5a8f66528ecfe2a2edc62a0e0eef531d8314cb1c0ed65275cd3d042",
+        "sha256": "864f14e4f1fa071cb028168ee8fbb51bbc8d024fb2dbb631441bf3495ba4f49d",
         "mean": 108.765,
         "contrast": 9.032,
         "flat": 0.875,
@@ -30198,7 +30250,7 @@
        },
        {
         "name": "rear.png",
-        "sha256": "98dbf53856051f24aefb94e7d86fe57b1815b9cd6c3476da3ca0cb7a8c756a4b",
+        "sha256": "0814e386a6a38777bba1a274dfc34c26e855a03328d3094e840e23e19990a464",
         "mean": 108.341,
         "contrast": 10.71,
         "flat": 0.9028,
@@ -30208,7 +30260,7 @@
        },
        {
         "name": "side.png",
-        "sha256": "cd05d5d17e8cec80409574b5b9b7b195badcf3061c7bf6a4e61c042f785054e1",
+        "sha256": "5b6edeb3c12bd0f39011bc47391ceb9539660c8cc85f757ea9130abc4c20e7bb",
         "mean": 109.431,
         "contrast": 7.807,
         "flat": 0.875,
@@ -30229,7 +30281,7 @@
       ],
       "learningScope": "PIXEL_REFERENCE_ONLY"
      },
-     "runId": "47232021040",
+     "runId": "47244147918",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -30237,7 +30289,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "d9e7daf29224ebad83ddd76aa5326fa3652cd5c9",
+     "sourceRevision": "e824936b65fbc9f764af0ee53af258e0b5ecafc1",
      "sourceMemberSha256": "0379b562dc54a86b786828b7f3a6dbb00bbe08c0d3bf61d5a2082650e05401c0",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -32681,25 +32733,15 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "47232021040",
+   "runId": "47244147918",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": {
-    "runId": "47162986079",
-    "sourceRevision": "ce27e5ac521d0bdc6a78b4c6a842bfe9b07cb1a3",
+    "runId": "47250486144",
+    "sourceRevision": "a944fe65f0577277c4d10ebcb3dccb64c229a05f",
     "missingLandmarkKeys": [
-     "Town/ancona_landmark_base",
      "Town/istanbul_landmark_base"
     ],
     "missingAssetKeys": [
-     "Town/ancona_bld_chapel",
-     "Town/ancona_bld_market_stalls",
-     "Town/ancona_bld_well",
-     "Town/ancona_house_1",
-     "Town/ancona_landmark_base",
-     "Town/ancona_stall_wool",
-     "Town/ancona_street_lamp",
-     "Town/ancona_workshop_wool",
-     "Terrain/field_london_fields",
      "Town/istanbul_bld_market_stalls",
      "Town/istanbul_bld_school",
      "Town/istanbul_bld_temple",
