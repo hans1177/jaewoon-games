@@ -1474,7 +1474,7 @@ with zipfile.ZipFile(out,'w') as z:
 data=out.getvalue()
 proof={'publisherAssetId':'wooden_crate_01','sourceAcquisition':'POLYHAVEN_SOURCE_PACK_HELD_ONLY','sourcePage':'https://polyhaven.com/a/wooden_crate_01','licenseEvidenceUrl':'https://polyhaven.com/license','license':'CC0-1.0','commercialUseAllowed':True,'registration':'PENDING_SOURCE_CONVERSION_AND_VISUAL_REVIEW','registrationApproved':False,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'bytes':len(data),'sourceSha256':hashlib.sha256(data).hexdigest(),'modelMember':'crate.gltf','members':{n:{'url':'https://dl.polyhaven.org/file/ph-assets/Models/'+n,'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest(),'md5':hashlib.md5(b).hexdigest()} for n,b in files.items()}}
 assert verify_polyhaven_source_pack(data,proof)
-for asset in ('chinese_stool','chinese_cabinet','chinese_console_table','chinese_armchair','chinese_screen_panels','chinese_tea_table','wooden_lantern_01'):
+for asset in ('chinese_stool','chinese_cabinet','chinese_console_table','chinese_armchair','chinese_screen_panels','chinese_tea_table','chinese_commode','chinese_sofa','chinese_chandelier','wooden_lantern_01'):
     assert verify_polyhaven_source_pack(data,{**proof,'publisherAssetId':asset,'sourcePage':'https://polyhaven.com/a/'+asset})
 for bad in ({**proof,'registrationApproved':True},{**proof,'sourceSha256':'0'*64},{**proof,'members':{**proof['members'],'crate.bin':{**proof['members']['crate.bin'],'sha256':'0'*64}}}):
     try: verify_polyhaven_source_pack(data,bad)
@@ -1514,6 +1514,25 @@ for blob,record in ((bad_data,bad_proof),(data,{**proof,'registrationApproved':T
   const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
   assert.ok(workflow.includes('MARE_OPENGAMEART_BUILDING_PACK_INVALID'));
   assert.ok(workflow.includes('inbox-hold/Interior/polyhaven-free-'));
+});
+
+test('Mare regional house candidate filters cover 22 cultures and reject generic houses',()=>{
+  const script=String.raw`
+import ast, re
+from pathlib import Path
+tree=ast.parse(Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
+fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='animal_source_practice')
+row=next(n for n in ast.walk(fn) if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='culture_house_patterns' for t in n.targets))
+patterns=ast.literal_eval(row.value)
+assert len(patterns)==22
+for title,expected in [('Korean Hanok','korea'),('Traditional Japanese House','japan'),('Thai Stilt House','seasia'),('Ottoman House','ottoman'),('Swahili House','swahili'),('Dutch Canal House','brick'),('Samoan Fale','pacific')]:
+    assert [key for key,value in patterns.items() if re.search(value,title,re.I)]==[expected]
+assert not any(re.search(value,'Generic House',re.I) for value in patterns.values())
+`;
+  execFileSync('python3',['-c',script],{stdio:'pipe'});
+  const code=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
+  assert.ok(code.includes('MARE_OFFICIAL_SOURCE_DUPLICATE_SKIP'));
+  assert.ok(code.includes('url in selected_urls or os.path.lexists(candidate)'));
 });
 
 test('Mare held animal mesh geometry rejects malformed bytes and cannot grant visual approval',()=>{
