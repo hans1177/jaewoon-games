@@ -458873,11 +458873,133 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_e2f1995959d2be5d32d5b762",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17059",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "e824936b65fbc9f764af0ee53af258e0b5ecafc1",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17059,
+        "baseBranch": "main",
+        "headBranch": "fix/shared-asset-acquisition-dedupe",
+        "baseSha": "e824936b65fbc9f764af0ee53af258e0b5ecafc1",
+        "headSha": "b40a0c797d9a0e4058ebe8bf1c8b8139bbcc57e8",
+        "mergeCommitSha": "b5bb28f718983b4867eaa2a4b661933ab60ada4f",
+        "mergedAt": "2026-12-04T01:33:22Z",
+        "authorLogin": "hans1177",
+        "titleHash": "6edbc5f4857ca959b84280efb287a9127a426bf3db3ef8230876d32c74fc9a5f",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "fix/shared-asset-acquisition-dedupe",
+        "candidateSha": "b40a0c797d9a0e4058ebe8bf1c8b8139bbcc57e8"
+      },
+      "changeStats": {
+        "changedFileCount": 4,
+        "codingRelevantFileCount": 4,
+        "addedLineCount": 185,
+        "deletedLineCount": 13,
+        "changedFiles": [
+          "qa/vibe-cc0-library.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.seed.json",
+          "tools/vibe-cc0-fetch.mjs",
+          "tools/vibe-cc0-library.mjs"
+        ],
+        "codingRelevantFiles": [
+          "qa/vibe-cc0-library.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.seed.json",
+          "tools/vibe-cc0-fetch.mjs",
+          "tools/vibe-cc0-library.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17059",
+        "merge-commit:b5bb28f718983b4867eaa2a4b661933ab60ada4f",
+        "base-main:e824936b65fbc9f764af0ee53af258e0b5ecafc1"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3517
+    "total": 3518
   }
 }
