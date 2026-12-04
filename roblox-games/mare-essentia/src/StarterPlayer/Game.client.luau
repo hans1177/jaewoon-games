@@ -6414,7 +6414,11 @@ function playStory(ev)
 		end
 		task.defer(function() layer:Destroy() end)
 	end)
-	local picture = mkBox(overlay, UDim2.fromScale(0, 0), UDim2.fromScale(1, 0.56), Color3.new(0, 0, 0))
+	local storyViewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
+	local compact = storyViewport.Y < 460
+	local portraitWidth = math.min(256, math.max(64, math.floor(math.min(storyViewport.X * 0.19, storyViewport.Y * 0.27))))
+	local panelHeight = math.min(math.floor(storyViewport.Y * 0.58), math.max(154, math.floor(storyViewport.Y * 0.39)))
+	local picture = mkBox(overlay, UDim2.fromScale(0, 0), UDim2.new(1, 0, 1, -panelHeight), Color3.new(0, 0, 0))
 	picture.ClipsDescendants = true
 	-- [연출씬 · 2026-11-24 오너] 퀘스트 장면은 일러스트 없이 실제 3D 세계를 카메라가 훑고,
 	-- 목적지 항로·분위기 효과·수락 도장으로 연출한다. 그 밖의 사건은 기존 해도 연출.
@@ -6426,8 +6430,34 @@ function playStory(ev)
 	local recordHistory = if liveScene then H.questCinematic(picture, ev, overlay) else H.historyCinematic(picture, ev)
 
 	-- [초상 원본 화질] 256폭 지역 아틀라스를 330px로 확장하지 않고 원본 이하로 표시한다.
-	local storyViewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
-	local portraitWidth = math.min(256, math.max(110, math.floor(storyViewport.Y * 0.56 * 0.76)))
+	local narration = ev.npc == nil or ev.npc == "" or ev.npc == "일지" or ev.npc == "이야기"
+	local box = mkBox(overlay, UDim2.new(0, 10, 1, -panelHeight), UDim2.new(1, -20, 0, panelHeight - 8), Color3.fromRGB(19, 29, 44), 0.06)
+	box.Name = "StoryDialoguePanel"
+	box.ZIndex = 62
+	corner(box, 8)
+	local edge = Instance.new("UIStroke")
+	edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	edge.Color = Color3.fromRGB(190, 147, 75)
+	edge.Thickness = 1.5
+	edge.Parent = box
+	local portraitSlot = mkBox(box, UDim2.fromOffset(8, 8), UDim2.new(0, portraitWidth, 1, -16), Color3.fromRGB(36, 42, 52))
+	portraitSlot.Name = "StorySpeakerFrame"
+	portraitSlot.Visible = not narration
+	portraitSlot.ClipsDescendants = true
+	portraitSlot.ZIndex = 63
+	corner(portraitSlot, 6)
+	local faceEdge = Instance.new("UIStroke")
+	faceEdge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	faceEdge.Color = Color3.fromRGB(226, 186, 104)
+	faceEdge.Thickness = 2
+	faceEdge.Parent = portraitSlot
+	local function placePortrait(face)
+		face.AnchorPoint = Vector2.zero
+		face.Position = UDim2.fromOffset(3, 3)
+		face.Size = UDim2.new(1, -6, 1, -6)
+		face.ZIndex = 64
+		face.Parent = portraitSlot
+	end
 	-- 등장 인물: 승인된 3D 인물 모델을 반신 초상으로 보여 준다 (모델이 없으면 실루엣)
 	local portraitModel = storyPortraitModel(ev.npc or "", ev.id or "")
 	local lib = game:GetService("ReplicatedStorage"):FindFirstChild("MareAssets")
@@ -6488,7 +6518,7 @@ function playStory(ev)
 		pst.Color = Color3.fromRGB(214, 170, 82)
 		pst.Thickness = 3
 		pst.Parent = ph
-		ph.Parent = picture
+		placePortrait(ph)
 		tile = nil
 		tpl = nil
 	end
@@ -6513,7 +6543,7 @@ function playStory(ev)
 		photo.Image = "rbxassetid://" .. tostring(storyImageId)
 		photo.ImageRectOffset = if regId then regOffset else FACILITY_TILE[tile]
 		photo.ImageRectSize = if regId then regSize else PORTRAIT_SIZE
-		photo.Parent = picture
+		placePortrait(photo)
 	elseif cport then
 		-- 그린 초상을 이미 올렸다
 	elseif tpl then
@@ -6525,7 +6555,8 @@ function playStory(ev)
 		vf.Ambient = Color3.fromRGB(170, 170, 178)
 		vf.LightColor = Color3.fromRGB(255, 236, 205)
 		vf.LightDirection = Vector3.new(-0.6, -0.8, -1).Unit
-		vf.Parent = picture
+		vf.Name = "NpcPortrait"
+		placePortrait(vf)
 		local cam = Instance.new("Camera")
 		cam.FieldOfView = 32
 		cam.Parent = vf
@@ -6553,32 +6584,17 @@ function playStory(ev)
 			cam.CFrame = CFrame.lookAt(focus + Vector3.new(0.3, 0.12, -1).Unit * (size.Y * 1.05), focus)
 		end
 	else
-		local npc = mkBox(picture, UDim2.fromScale(0.5, 0.95), UDim2.fromOffset(90, 150), Color3.new(0, 0, 0), 1)
-		npc.AnchorPoint = Vector2.new(0.5, 1)
-		local body = mkBox(npc, UDim2.fromOffset(10, 56), UDim2.fromOffset(70, 94), Color3.fromRGB(58, 44, 70))
-		local bc = Instance.new("UICorner")
-		bc.CornerRadius = UDim.new(0.3, 0)
-		bc.Parent = body
-		mkRound(npc, UDim2.fromOffset(45, 34), UDim2.fromOffset(40, 40), Color3.fromRGB(232, 196, 160), 0, Vector2.new(0.5, 0.5))
+		-- 승인된 인물 이미지·모델이 없으면 가짜 얼굴을 그리지 않는다.
+		portraitSlot.Visible = false
 	end
 
-	if liveScene then
-		-- 초상은 오른쪽 아래로 비켜 실제 장면이 가운데 보이게 한다.
-		for _, c in picture:GetChildren() do
-			if c.Name == "NpcPortrait" or c:IsA("ViewportFrame") then
-				c.AnchorPoint = Vector2.new(1, 1)
-				c.Position = UDim2.new(1, -18, 1, 0)
-				c.Size = UDim2.new(0, math.floor(portraitWidth * 0.8), 0.86, 0)
-			end
-		end
-	end
 	local chapter = Instance.new("TextLabel")
 	chapter.BackgroundTransparency = 1
 	chapter.Position = UDim2.fromOffset(0, 14)
-	chapter.Size = UDim2.new(1, -140, 0, 64)
+	chapter.Size = UDim2.new(1, -152, 0, 48)
 	chapter.Position = UDim2.fromOffset(8, 4)
 	chapter.Font = Enum.Font.GothamBold
-	chapter.TextSize = if storyViewport.X < 600 then 26 else 30
+	chapter.TextSize = if compact then 19 else 24
 	chapter.TextWrapped = true
 	chapter.TextXAlignment = Enum.TextXAlignment.Center
 	chapter.TextColor3 = Color3.new(1, 1, 1)
@@ -6588,24 +6604,28 @@ function playStory(ev)
 	chapter.Parent = overlay
 
 	-- 대화창
-	local split = if storyViewport.Y < 460 then 0.34 else 0.46
-	local box = mkBox(overlay, UDim2.fromScale(0, split), UDim2.fromScale(1, 1 - split), Color3.fromRGB(24, 28, 38))
+	local left = if portraitSlot.Visible then portraitWidth + 18 else 12
+	local nextWidth = if storyViewport.X < 520 then 82 else 112
+	local textRight = nextWidth + 22
 	local nameTag = Instance.new("TextLabel")
 	nameTag.BackgroundTransparency = 1
-	nameTag.Position = UDim2.fromOffset(14, 6)
-	nameTag.Size = UDim2.new(1, -28, 0, 28)
+	nameTag.Name = "StorySpeakerName"
+	nameTag.Position = UDim2.fromOffset(left, 6)
+	nameTag.Size = UDim2.new(1, -left - 12, 0, 28)
+	nameTag.ZIndex = 64
 	nameTag.Font = Enum.Font.GothamBold
-	nameTag.TextSize = 24
+	nameTag.TextSize = if compact then 19 else 22
 	nameTag.TextXAlignment = Enum.TextXAlignment.Left
 	nameTag.TextColor3 = COLORS.gold
-	nameTag.Text = ev.npc
+	nameTag.Text = if narration then "항해 기록" else npcName
 	nameTag.Parent = box
 	local dialogue = Instance.new("ScrollingFrame")
 	dialogue.Name = "StoryDialogueScroll"
 	dialogue.BackgroundTransparency = 1
 	dialogue.BorderSizePixel = 0
-	dialogue.Position = UDim2.fromOffset(14, 38)
-	dialogue.Size = UDim2.new(1, -28, 1, -94)
+	dialogue.Position = UDim2.fromOffset(left, 38)
+	dialogue.Size = UDim2.new(1, -left - textRight, 1, -52)
+	dialogue.ZIndex = 63
 	dialogue.CanvasSize = UDim2.new()
 	dialogue.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	dialogue.ScrollBarThickness = 5
@@ -6616,7 +6636,8 @@ function playStory(ev)
 	text.Size = UDim2.new(1, -8, 0, 0)
 	text.AutomaticSize = Enum.AutomaticSize.Y
 	text.Font = Enum.Font.Gotham
-	text.TextSize = if storyViewport.Y < 460 then 22 else 26
+	text.TextSize = if compact then 19 else 22
+	text.ZIndex = 64
 	text.TextWrapped = true
 	text.TextXAlignment = Enum.TextXAlignment.Left
 	text.TextYAlignment = Enum.TextYAlignment.Top
@@ -6626,17 +6647,20 @@ function playStory(ev)
 	next.Name = "StoryNext"
 	next.BackgroundColor3 = Color3.fromRGB(65, 48, 29)
 	next.BackgroundTransparency = 0.1
-	next.Position = UDim2.new(0, 14, 1, -50)
-	next.Size = UDim2.new(1, -28, 0, 44)
-	next.Text = "다음 대사"
+	next.AnchorPoint = Vector2.new(1, 1)
+	next.Position = UDim2.new(1, -10, 1, -10)
+	next.Size = UDim2.fromOffset(nextWidth, 44)
+	next.Text = "다음 ▶"
 	next.TextSize = 20
 	next.TextColor3 = COLORS.gold
-	next.ZIndex = 2
+	next.ZIndex = 65
 	next.Parent = box
+	corner(next, 6)
 	local hint = Instance.new("TextLabel")
 	hint.BackgroundTransparency = 1
-	hint.Position = UDim2.new(0, 0, 1, -24)
-	hint.Size = UDim2.new(1, -12, 0, 20)
+	hint.Position = UDim2.new(0, left, 1, -22)
+	hint.Size = UDim2.new(1, -left - 12, 0, 20)
+	hint.ZIndex = 65
 	hint.Font = Enum.Font.Gotham
 	hint.TextSize = 18
 	hint.TextXAlignment = Enum.TextXAlignment.Right
@@ -6670,7 +6694,11 @@ function playStory(ev)
 	local function showChoices()
 		next:Destroy()
 		hint.Text = ""
-		dialogue.Size = UDim2.new(1, -28, 0.32, 0)
+		-- 선택 단계에서만 대화 영역을 확장해 작은 가로 화면에서도 선택지를 읽을 수 있게 한다.
+		box.Position = UDim2.new(0, 10, 0.40, 0)
+		box.Size = UDim2.new(1, -20, 0.60, -8)
+		picture.Size = UDim2.fromScale(1, 0.40)
+		dialogue.Size = UDim2.new(1, -left - 12, 0.28, 0)
 		dialogue.CanvasPosition = Vector2.zero
 		text.MaxVisibleGraphemes = -1
 		text.Text = ev.lines[#ev.lines]
@@ -6680,8 +6708,9 @@ function playStory(ev)
 		list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 		list.ScrollBarThickness = 5
 		list.BackgroundTransparency = 1
-		list.Position = UDim2.new(0, 14, 0.32, 44)
-		list.Size = UDim2.new(1, -28, 0.68, -70)
+		list.Position = UDim2.new(0, left, 0.28, 42)
+		list.Size = UDim2.new(1, -left - 12, 0.72, -66)
+		list.ZIndex = 64
 		list.Parent = box
 		local lay = Instance.new("UIListLayout")
 		lay.Padding = UDim.new(0, 5)
@@ -6706,9 +6735,11 @@ function playStory(ev)
 							c:Destroy()
 						end
 					end
-					nameTag.Text = ""
-					text.TextSize = 22
-					dialogue.Size = UDim2.new(1, -28, 1, -100)
+					nameTag.Text = "항해 기록"
+					portraitSlot.Visible = false
+					text.TextSize = 20
+					dialogue.Position = UDim2.fromOffset(12, 38)
+					dialogue.Size = UDim2.new(1, -24, 1, -100)
 					dialogue.CanvasPosition = Vector2.zero
 					text.Text = result.message
 					text.MaxVisibleGraphemes = -1
@@ -6717,11 +6748,12 @@ function playStory(ev)
 					end
 					local ok = mkButton(list, "닫기", COLORS.gold, UDim2.new(1, 0, 0, 46), close, true)
 					ok.LayoutOrder = 9
-					list.Position = UDim2.new(0, 14, 1, -56)
-					list.Size = UDim2.new(1, -28, 0, 48)
+					list.Position = UDim2.new(0, 12, 1, -56)
+					list.Size = UDim2.new(1, -24, 0, 48)
 				end
 			end, true)
-			b.TextSize = 22
+			b.TextSize = 18
+			b.ZIndex = 65
 		end
 	end
 	next.Activated:Connect(function()
