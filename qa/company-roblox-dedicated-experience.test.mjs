@@ -2358,23 +2358,36 @@ test('Mare naval touch controls avoid HUD overlap and card acquisition never for
   const metric=key=>{const match=spec.match(new RegExp('\\b'+key+'\\s*=\\s*(\\d+)')); assert.ok(match,key); return Number(match[1]);};
   for(const key of ['MapSmall','MapNormal','AuxCompact','AttackCompact','DodgeCompact']) assert.ok(metric(key)>=44,key);
   assert.ok(metric('AuxCompact')<=metric('DodgeCompact') && metric('DodgeCompact')<=metric('AttackCompact'));
-  // Low landscape uses one right-side row, without reducing the touch target.
-  assert.ok(battle.includes('MOBILE_VFX and battleViewport.X >= 560 and battleViewport.X > battleViewport.Y'));
-  assert.ok(battle.includes('sk.y = -24 - attack / 2'));
-  for(const w of [560, 640, 720, 760, 832, 1024]) for(const h of [240, 300, 320, 359]){
+  // 기존 24개 가로 화면: 오른쪽 포격 중심의 삼각형과 왼손 조타를 검사한다.
+  assert.ok(battle.includes('MOBILE_VFX and battleViewport.X >= 520 and battleViewport.X > battleViewport.Y'));
+  assert.ok(battle.includes('sk.x = if i == 1 then -24 - attack / 2 else -24 - attack - gap - special / 2'));
+  assert.ok(battle.includes('sk.y = if i == 1 then -24 - attack / 2 else -24 - aux - gap - special / 2'));
+  assert.ok(battle.includes('local right = if thumbLandscape then -24 - MobileUI.AttackNormal - MobileUI.Gap * 2 else -24'));
+  assert.ok(battle.includes('stickBase.Position = UDim2.new(0, 18, 1, -18)'));
+  assert.ok(battle.includes('portrait.Position = if lowLandscape then UDim2.fromOffset(if index == 1 then 16 else 48 + (index - 2) * 48, 92)'));
+  assert.ok(battle.includes('skip.Position = UDim2.fromOffset(if lowLandscape then 148 else 94, 92)'));
+  assert.ok(battle.includes('distLabel.Position = UDim2.new(0.5, 0, 1, if thumbLandscape then -28 else -36)'));
+  for(const w of [520,560,640,720,832,1024]) for(const h of [240,320,384,420]){
     const attack=metric('AttackNormal'), special=metric('DodgeNormal'), aux=metric('AuxNormal'), gap=metric('Gap')*2;
-    const st=metric('MapSmall');
-    const fire={x:w-24-aux-gap-attack,y:h-24-attack,w:attack,h:attack};
-    const skill={x:fire.x-gap-special,y:h-24-attack/2-special/2,w:special,h:special};
-    const speed={x:w-24-aux,y:h-24-aux,w:aux,h:aux};
-    const stick={x:h-18-st<metric('CompanionTop')+metric('CompanionPortraitHeight')?220:18,y:h-18-st,w:st,h:st};
-    for(const box of [fire,skill,speed,stick]) assert.ok(box.x>=0&&box.y>=0&&box.x+box.w<=w&&box.y+box.h<=h);
-    for(const [x,y] of [[fire,skill],[fire,speed],[skill,speed],[stick,fire],[stick,skill],[stick,speed]]) assert.ok(!intersects(x,y),'low landscape controls overlap '+w+'x'+h);
+    const low=h<metric('ShortHeight'), st=metric(low?'MapSmall':'MapNormal');
+    const fire={x:w-24-attack,y:h-24-attack,w:attack,h:attack};
+    const skill={x:fire.x-gap-special,y:h-24-aux-gap-special,w:special,h:special};
+    const speed={x:fire.x-gap-aux,y:h-24-aux,w:aux,h:aux};
+    const stick={x:18,y:h-18-st,w:st,h:st};
+    const aw=Math.min(304,Math.max(120,w-368)), ay=h-(h<420?100:136);
+    const advice={x:(w-aw)/2-38,y:ay,w:aw+38,h:metric('CompanionPortraitHeight')};
+    const boxes=[fire,skill,speed,stick,advice];
+    if(low) boxes.push({x:16,y:92,w:28,h:34},{x:48,y:92,w:44,h:44},{x:96,y:92,w:44,h:44},{x:148,y:92,w:76,h:44});
     if(w>=720){
-      const dw=Math.min(340,Math.max(180,w-480));
-      const distance={x:(w-dw)/2,y:h-58,w:dw,h:22};
-      assert.ok(!intersects(distance,fire)&&!intersects(distance,skill)&&!intersects(distance,speed));
+      const dw=Math.min(340,Math.max(180,w-(low?480:440)));
+      boxes.push({x:(w-dw)/2,y:h-50,w:dw,h:22});
     }
+    if(h>=380&&w>=720) boxes.push({x:w-206,y:122,w:190,h:Math.max(54,h-330)});
+    for(const box of boxes) assert.ok(box.x>=0&&box.y>=0&&box.x+box.w<=w&&box.y+box.h<=h,'landscape bounds '+w+'x'+h);
+    for(let i=0;i<boxes.length;i++) for(let j=i+1;j<boxes.length;j++) assert.ok(!intersects(boxes[i],boxes[j]),'landscape overlap '+w+'x'+h+' '+JSON.stringify([boxes[i],boxes[j]]));
+    assert.ok(fire.x-(skill.x+skill.w)>=gap && fire.x-(speed.x+speed.w)>=gap && speed.y-(skill.y+skill.h)>=gap);
+    const centerDistance=(a,b)=>Math.hypot(a.x+a.w/2-b.x-b.w/2,a.y+a.h/2-b.y-b.h/2);
+    assert.ok(centerDistance(fire,skill)<=100 && centerDistance(fire,speed)<=100,'thumb travel');
   }
 
   for(const w of [320,360,390,430]) for(const h of [520,560,640,844,932]) for(const entries of [1,4,12]){
