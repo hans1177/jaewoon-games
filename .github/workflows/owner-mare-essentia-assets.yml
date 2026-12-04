@@ -712,7 +712,8 @@ jobs:
                           raise SystemExit('MARE_AMBIENTCG_PACK_INVALID')
                       out.write(file+'\n'+str(proof_path)+'\n')
                       continue
-                  if file=='roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-mali_buildings.zip':
+                  building_pack=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-(mali_buildings|desert_castle|lowpoly_desert_props)\.zip',file)
+                  if building_pack:
                       import ast, io, zipfile
                       path=pathlib.Path(file)
                       proof_path=pathlib.Path(file+'.license.json')
@@ -722,7 +723,7 @@ jobs:
                       tree=ast.parse(pathlib.Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
                       fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='verify_mali_building_source_pack')
                       exec(compile(ast.Module(body=[fn],type_ignores=[]),'<building-pack-validator>','exec'))
-                      if not verify_mali_building_source_pack(path.read_bytes(),proof):
+                      if proof.get('publisherAssetId')!=building_pack.group(1) or not verify_mali_building_source_pack(path.read_bytes(),proof):
                           raise SystemExit('MARE_OPENGAMEART_BUILDING_PACK_INVALID')
                       out.write(file+'\n'+str(proof_path)+'\n')
                       continue
