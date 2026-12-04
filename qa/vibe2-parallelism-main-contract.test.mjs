@@ -418,9 +418,27 @@ test('game-primary reserve awakens the existing asset lane for canonically eligi
   assert.ok(!reserve.includes("grep -q '=>queued-asset-reservation-priority@'"));
   assert.ok(reserve.includes("-f 'inputs[lane_max]=63'"));
   assert.ok(reserve.includes('VIBE2_ASSET_PRIORITY_WAKE=DISPATCHED_EXISTING_ASSET_LANE'));
-  assert.ok(reserve.includes('actions/runs?status=queued&per_page=100'));
-  assert.ok(reserve.includes('actions/runs?status=in_progress&per_page=100'));
-  assert.ok(reserve.includes('rows.length>=100'));
+  assert.ok(reserve.includes('actions/workflows/vibe2-continuous-core.yml/runs'));
+  for(const status of ['queued','in_progress','pending','requested'])
+    assert.ok(reserve.includes('gh api --paginate --slurp "$asset_wake_api?status='+status+'&per_page=100"'));
+  assert.ok(!reserve.includes('rows.length>=100'));
+  const script=reserve.split("<<'ASSET_WAKE_CHECK'")[1].split('ASSET_WAKE_CHECK')[0].trim();
+  const run=(statuses)=>{
+    const files=Object.fromEntries(['queued','running','pending','requested'].map(status=>[status,JSON.stringify(statuses[status]||[{total_count:0,workflow_runs:[]}])]));
+    const exit={};
+    try {
+      runInNewContext(script,{require:()=>({readFileSync:file=>files[file.match(/wake-(.*)\.json$/)[1]]}),console:{error:()=>{}},
+        process:{exit:code=>{exit.code=code;}}});
+    } catch(error){assert.fail(error);}
+    return exit.code;
+  };
+  const make=(id,lane='game-primary')=>({id,path:'.github/workflows/vibe2-continuous-core.yml',display_title:'Vibe2 Continuous Core · workflow_dispatch · '+lane});
+  const first=Array.from({length:100},(_,i)=>make(i+1));
+  assert.equal(run({queued:[{total_count:101,workflow_runs:first},{total_count:101,workflow_runs:[make(101)]}]}),0);
+  assert.equal(run({queued:[{total_count:101,workflow_runs:first},{total_count:101,workflow_runs:[make(101,'asset-development')]}]}),1);
+  assert.equal(run({queued:[{total_count:101,workflow_runs:first}]}),2);
+  assert.equal(run({pending:[{total_count:1,workflow_runs:[make(102,'asset-development')]}]}),1);
+  assert.equal(run({requested:[{total_count:1,workflow_runs:[make(103,'asset-development')]}]}),1);
   assert.ok(reserve.includes("run.path==='.github/workflows/vibe2-continuous-core.yml'"));
   assert.ok(reserve.includes("-f 'inputs[execution_lane]=asset-development'"));
   assert.ok(reserve.includes('VIBE2_ASSET_PRIORITY_WAKE=DEDUPED_OR_UNKNOWN'));
