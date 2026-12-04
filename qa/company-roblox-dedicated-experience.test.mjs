@@ -3412,7 +3412,7 @@ test('Mare naval battle uses approved HUD images by skill and no colored ship ou
     assert.ok(upload.includes("'"+name+".png'"),name+':original-license');
     assert.ok(naval.includes('Menu/'+name),name+':image-binding');
   }
-  assert.match(naval,/local speedBtn\s+do\s+local compact = MOBILE_VFX and \(battleViewport\.X < 520 or battleViewport\.X <= battleViewport\.Y\)\s+local size = if compact then MobileUI\.AuxCompact elseif MOBILE_VFX then MobileUI\.AuxNormal else 60\s+speedBtn = mkBtn\("가속", UDim2\.new\(1, -24, 1, -24\),\s*UDim2\.fromOffset\(size, size\), Vector2\.new\(1, 1\), "Menu\/naval_speed"\)\s+end/);
+  assert.match(naval,/local speedBtn\s+do\s+local compact = MOBILE_VFX and \(battleViewport\.X < 520 or battleViewport\.X <= battleViewport\.Y\)\s+local size = if compact then MobileUI\.AuxCompact elseif MOBILE_VFX then MobileUI\.AuxNormal else 60\s+local right = if thumbLandscape then -24 - MobileUI\.AttackNormal - MobileUI\.Gap \* 2 else -24\s+speedBtn = mkBtn\("가속", UDim2\.new\(1, right, 1, -24\),\s*UDim2\.fromOffset\(size, size\), Vector2\.new\(1, 1\), "Menu\/naval_speed"\)\s+end/);
   const mobileSpec=fs.readFileSync(pathBase+'src/ReplicatedStorage/Shared/MobileUI.luau','utf8');
   for(const key of ['AuxCompact','AuxNormal']) {
     const size=Number(mobileSpec.match(new RegExp('\\b'+key+'\\s*=\\s*(\\d+)'))?.[1]);
