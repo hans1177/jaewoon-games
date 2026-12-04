@@ -300,18 +300,22 @@ export async function acquire(src,libDir,{allowLocal=false,maxBytes=500*1024*102
 
 export function plan({registry,repoRoot,libDir,family=null,sourceId=null,max=2,design=null,wanted=null,minPerFamily=JSON.parse(fs.readFileSync(path.join(here,'vibe-cc0-shortage.json'),'utf8')).minPerFamily,allowLocal=false}){
   // 공용 원본 압축파일도 기존 다운로드기에서 그대로 풀어 사용한다.
-  // 동일한 SHA-256으로 고정된 원본만 연결하며 파일명만 같은 팩은 재사용하지 않는다.
+  // 동일한 SHA-256 또는 정확한 원본 URL의 중앙 해시로 연결하며 파일명만 같은 팩은 재사용하지 않는다.
   let archives=[];
   try{archives=JSON.parse(fs.readFileSync(path.join(repoRoot,'assets/asset-manifest.json'),'utf8')).sharedOriginalArchives?.packs||[]}catch{}
   registry={...registry,externalSources:(registry.externalSources||[]).map(src=>{
-    if(methodFor(src,{allowLocal})!=='zip'||!/^[a-f0-9]{64}$/i.test(src.downloadSha256||''))return src;
-    const archive=archives.find(a=>a.sourceOnly===true&&isCc0(a.licenseDeclared)&&a.sha256===src.downloadSha256.toLowerCase()&&
+    if(methodFor(src,{allowLocal})!=='zip'||!isCc0(src.license))return src;
+    const pin=src.downloadSha256;
+    if(pin&&!/^[a-f0-9]{64}$/i.test(pin))return src;
+    // 해시가 없는 출처는 중앙 보관 원장의 정확한 다운로드 URL과 유일한 해시가 일치할 때만 연결한다.
+    const matches=archives.filter(a=>a.sourceOnly===true&&isCc0(a.licenseDeclared)&&/^[a-f0-9]{64}$/.test(a.sha256||'')&&
+      (pin?a.sha256===pin.toLowerCase():/^https:\/\//.test(src.downloadUrl||'')&&a.sourceUrl===src.downloadUrl&&/^https:\/\//.test(a.licenseEvidenceUrl||''))&&
       Number.isSafeInteger(a.bytes)&&a.bytes>0&&/^assets\/external\/[a-zA-Z0-9_./-]+\.zip$/.test(a.sourcePath||'')&&
       !a.sourcePath.split('/').some(p=>['.','..',''].includes(p)));
-    if(!archive)return src;
-    const file=path.resolve(repoRoot,archive.sourcePath);
+    if(matches.length!==1)return src;
+    const archive=matches[0],file=path.resolve(repoRoot,archive.sourcePath);
     try{if(!fs.realpathSync(file).startsWith(fs.realpathSync(repoRoot)+path.sep)||!fs.lstatSync(file).isFile())return src}catch{return src}
-    return {...src,mareSharedArchive:{path:file,sourcePath:archive.sourcePath,bytes:archive.bytes}};
+    return {...src,downloadSha256:archive.sha256,mareSharedArchive:{path:file,sourcePath:archive.sourcePath,bytes:archive.bytes}};
   })};
   const have=ownedSourceIds(registry,repoRoot,libDir);
   for(const name of fs.existsSync(libDir)?fs.readdirSync(libDir):[])have.add(name);
