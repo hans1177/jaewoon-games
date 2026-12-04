@@ -5346,10 +5346,2644 @@ export function buildVibeAssetProductionPlan({
   // [마리 교역품 3D] 기존 자산 장부의 정확한 품목 공백을 Vibe2 기존 제작 요구에 전달한다.
   // 불충분한 자산은 후보일 뿐이다. 런타임 검증 이전에 게임 자산으로 승격하지 않는다.
   const tradeGoodsSourceRequirements=[];
+  const mareSceneSourceRequirements=[];
   let tradeGoods3DPractice=null;
   if(resolvedTarget==='roblox'&&gameId==='mare-essentia'
     &&(!declaredRoot||declaredRoot==='roblox-games/mare-essentia')){
-    const practice=readJson(path.join(repoRoot,'roblox-games/mare-essentia/assets-wanted.json'),null)?.tradeGoods3DPractice;
+    const mareRoot='roblox-games/mare-essentia';
+    const mareLedger=readJson(path.join(repoRoot,mareRoot,'assets-wanted.json'),null);
+    const practice=mareLedger?.tradeGoods3DPractice;
+    // [항구·환경 제작 인계] 기존 부족 장부의 정확한 지역 슬롯만 기존 ASSET_DEVELOPMENT에 전달한다.
+    // 미검수 원본은 제작 후보일 뿐이며 등록 번호·게임 배치·품질 승인을 생성하지 않는다.
+    const audit=mareLedger?.animalSourcePractice;
+    const registered=readJson(path.join(repoRoot,mareRoot,'assets-registered.json'),null);
+    const requirements=new Map();
+    if(mareLedger?.game==='mare-essentia'&&registered?.universeId==='10775310508'
+      &&registered.assets&&typeof registered.assets==='object'&&!Array.isArray(registered.assets)){
+      const addScene=(key,kind)=>{
+        if(typeof key!=='string'||!new RegExp('^'+kind+'/[a-z][a-z0-9_]{1,79}
+    const rows=Array.isArray(practice?.goods)?practice.goods:[];
+    const stats=practice?.stats||{};
+    const coverage=Number(stats.registeredSourceChecked||0)+Number(stats.missingExactModel||0)
+      +Number(stats.unverified||0)+Number(stats.visualRestricted||0);
+    if(Number(stats.targetCount)>=70&&rows.length===Number(stats.targetCount)
+      &&coverage===rows.length&&practice?.authority==='EXISTING_MARE_ASSET_PIPELINE_PRACTICE_ONLY'){
+      const missing=rows.filter(row=>row?.state==='MISSING_EXACT_MODEL'
+        &&/^[a-z][a-z0-9_]{1,60}$/.test(clean(row?.id)));
+      tradeGoods3DPractice=freeze({gameId,platform:'ROBLOX',targetCount:rows.length,
+        sourceChecked:Number(stats.registeredSourceChecked||0),
+        missingCount:missing.length,visualRestricted:Number(stats.visualRestricted||0),
+        runtimeVerified:false,autoReplaceWithoutRuntimeReview:false,
+        nextExistingAssetTasks:freezeList(missing.slice(0,4).map(row=>clean(row.id)))});
+      for(const row of missing.slice(0,4))tradeGoodsSourceRequirements.push({
+        family:'PROP',role:clean(row.id),assetRole:clean(row.id),
+        source:'CURRENT_MARE_TRADE_GOODS_3D_PRACTICE',
+        sourcePath:'roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Ports.luau',
+        sourceConsumer:'roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau',
+        required:true,licenseRequirement:'CC0-1.0',
+        preferredAcquisition:'VERIFIED_EXISTING_OR_CC0_BEFORE_AUTHORING',
+        matchRule:'EXACT_TRADE_GOOD_ONLY',runtimeVerified:false,
+        sourceWrite:false,assetProductionLane:'ASSET_DEVELOPMENT'
+      });
+    }
+  }
+  const explicitRequirements=Array.isArray(task.assetRequirements)?task.assetRequirements:[];
+  const explicitKeys=new Set(explicitRequirements.map(row=>clean(row?.family).toUpperCase()+':'+clean(row?.role).toLowerCase().replace(/[\s-]+/g,'_')));
+  const flowAssetRequirements=normalizeFlowAssetRequirements([
+    ...explicitRequirements,
+    ...sourceActorRequirements.filter(row=>!explicitKeys.has(row.family+':'+row.role)),
+    ...tradeGoodsSourceRequirements.filter(row=>!explicitKeys.has(row.family+':'+row.role)),
+    ...mareSceneSourceRequirements.filter(row=>!explicitKeys.has(row.family+':'+row.role))
+  ]);
+  const currentDemandFamilies=requiredAssetFamilies({request,requirements:flowAssetRequirements});
+  const manifestBase=manifest||readJson(path.join(repoRoot,'assets','asset-manifest.json'),{version:0,assets:[]});
+  // [공용 에셋 자동 성장] 기존 원본 매니페스트에 새 검증 원본이 추가되면
+  // Vibe의 다음 기존 ASSET_DEVELOPMENT 회차에서 자동 발견한다. 별도 큐/새 파이프라인은 만들지 않는다.
+  const sharedOriginalArchives=[];
+  const scannedSourceHashes=new Set();
+  for(const catalogPath of manifestBase?.sharedOriginalArchives?.canonicalArchiveManifests||[]){
+    const relativeCatalog=clean(catalogPath).replaceAll('\\','/');
+    if(!/^assets\/external\/simple-rpg\/(?:[a-zA-Z0-9_-]+\/)*manifest\.json$/.test(relativeCatalog))continue;
+    const sourceCatalog=readJson(path.join(repoRoot,relativeCatalog),null);
+    if(!sourceCatalog||!Array.isArray(sourceCatalog.packs)||sourceCatalog.sourceOnly!==true)continue;
+    const folder=relativeCatalog.slice(0,relativeCatalog.lastIndexOf('/')+1);
+    for(const pack of sourceCatalog.packs){
+      const file=clean(pack.file||pack.filename);
+      const sha256=clean(pack.sha256).toLowerCase();
+      if(!/^[a-zA-Z0-9_.-]+\.(?:zip|blend|7z|tar\.gz|glb|gltf|fbx|obj|mp3|ogg|wav|flac|aac|m4a|png|jpg|jpeg|webp|svg|gif)$/.test(file)||file.includes('..'))continue;
+      if(!/^[0-9a-f]{64}$/.test(sha256)||scannedSourceHashes.has(sha256))continue;
+      const license=clean(pack.licenseDeclared||pack.license||sourceCatalog.license).toUpperCase();
+      if(!['CC0','CC0-1.0'].includes(license)||pack.gameApplied===true)continue;
+      const sourceUrl=clean(pack.sourceUrl||pack.originalUrl||pack.sourcePage);
+      const licenseEvidenceUrl=clean(pack.licenseSourceUrl||pack.licenseEvidence||pack.sourcePage||pack.sourceUrl);
+      if(!sourceUrl||!licenseEvidenceUrl)continue;
+      const bytes=Number(pack.bytes||pack.archiveBytes);
+      if(!Number.isSafeInteger(bytes)||bytes<512)continue;
+      scannedSourceHashes.add(sha256);
+      sharedOriginalArchives.push({
+        file,sourcePath:folder+file,sha256,bytes,sourceUrl,licenseEvidenceUrl,
+        licenseDeclared:'CC0-1.0',sourceOnly:true,gameApplied:false,
+        role:clean(pack.priority||pack.category||pack.assetKind)||'general'
+      });
+    }
+  }
+  // Auto-discover every registered 3D actor original during the existing F0-F9
+  // asset planning pass. Keep source-only candidates separate from runtime assets.
+  const actorOriginalSources=[];
+  const actorIndex=readJson(path.join(repoRoot,'assets/roblox/actors/manifest.json'),null)?.sourceLibraryIndex;
+  for(const row of Array.isArray(actorIndex?.source3dAssets)?actorIndex.source3dAssets:[]){
+    const sourcePath=clean(row?.sourcePath).replaceAll('\\','/');
+    const sha256=clean(row?.sourceSha256).toLowerCase();
+    if(!/^assets\/roblox\/actors\/sources\/[a-z0-9-]+\/[a-zA-Z0-9_.\/-]+\.(?:fbx|glb)$/i.test(sourcePath)
+      ||sourcePath.split('/').includes('..')||!/^[0-9a-f]{64}$/.test(sha256)
+      ||!/^[0-9a-f]{40}$/i.test(clean(row?.repositoryGitBlobSha)))continue;
+    if(!['CHARACTER','CREATURE','PROP'].includes(clean(row?.category).toUpperCase())
+      ||clean(row?.license)!=='CC0-1.0'||row?.gameApplied!==false||row?.gameRuntimeVerified!==false
+      ||!/^https:\/\//.test(clean(row?.licenseEvidenceUrl)))continue;
+    actorOriginalSources.push(freeze({
+      file:path.basename(sourcePath),sourcePath,sha256,
+      sourceUrl:clean(row.licenseEvidenceUrl),licenseEvidenceUrl:clean(row.licenseEvidenceUrl),
+      licenseDeclared:'CC0-1.0',sourceOnly:true,gameApplied:false,
+      family:clean(row.category).toUpperCase(),roles:freezeList(row.roles),
+      displayName:clean(row.displayName),sourceModelId:clean(row.id),
+      sourceFormat:clean(row.sourceFormat),repositoryGitBlobSha:clean(row.repositoryGitBlobSha),
+      sourceType:'ROBLOX_ACTOR_3D'
+    }));
+  }
+  const currentGameId=clean(task.gameId);
+  const persistedCompanyRegistry=readJson(path.join(repoRoot,'company-asset-library.json'),{version:0,assets:[],externalSources:[]});
+  const librarySync=synchronizeCompanyCommonAssetRegistry({
+    repoRoot,
+    registry:persistedCompanyRegistry,
+    persist:!process.env.NODE_TEST_CONTEXT&&process.env.VIBE_ASSET_LIBRARY_NO_PERSIST!=='1',
+    consumerGameIds:currentGameId?[currentGameId]:null
+  });
+  const companyRegistry=librarySync.registry;
+  // 선택 identity는 실제 저장된 snapshot만 사용한다. dry-run 동기화 결과가 canonical version/hash를 선행하지 못한다.
+  const selectionRegistry=librarySync.changed&&!librarySync.persisted?persistedCompanyRegistry:companyRegistry;
+  const libraryAutomation=companyRegistry?.internalAssetLibraryAutomation||{};
+  const executionLibraryPlan=librarySync.executionAutomationPlan||librarySync.automationPlan;
+  const persistedWorklistFresh=
+    Number(libraryAutomation.lastCatalogSynchronizedVersion)===Number(companyRegistry?.version)
+    &&Number(libraryAutomation.version)===INTERNAL_ASSET_LIBRARY_AUTOMATION_CONTRACT.version
+    &&libraryAutomation.maintenance?.inventoryFingerprint===executionLibraryPlan.maintenance.inventoryFingerprint
+    &&libraryAutomation.maintenance?.qualityFingerprint===executionLibraryPlan.maintenance.qualityFingerprint
+    &&Array.isArray(libraryAutomation.nextVolumeActions);
+  const referenceVolumeActions=persistedWorklistFresh&&libraryAutomation.nextVolumeActions.length
+    ?libraryAutomation.nextVolumeActions
+    :(executionLibraryPlan.nextVolumeActions||[]);
+  const activeNextVolumeActions=referenceVolumeActions.filter(row=>
+    assetDomainFamilies(row?.domain).some(family=>currentDemandFamilies.includes(family))
+  );
+  const activeQualityActions=(executionLibraryPlan.nextQualityActions||[]).filter(row=>
+    Number(row?.consumerPriority||0)>0
+    &&(!currentGameId||(row?.consumerGameIds||[]).map(clean).includes(currentGameId))
+  );
+  const currentExecutionPhase=activeQualityActions.length?'QUALITY_UP_1000':activeNextVolumeActions.length?'VOLUME_UP':'HOLD';
+  const internalLibraryEvolution=freeze({
+    phase:currentExecutionPhase,
+    volumeReady:executionLibraryPlan.volumeReady===true,
+    qualityTarget:Number(executionLibraryPlan.qualityTarget||libraryAutomation.qualityTarget||1000),
+    volumeBlockingDomains:freezeList((executionLibraryPlan.volumeBlockingDomains||[]).map(row=>row?.domain).filter(Boolean)),
+    uiBlockingSubsystems:freezeList((executionLibraryPlan.uiBlockingSubsystems||[]).map(row=>row?.subsystem).filter(Boolean)),
+    referenceBreadthProfiles:freezeList(Object.keys(INTERNAL_ASSET_REFERENCE_BREADTH_PROFILES)),
+    progressionComplexityProfiles:freezeList(Object.keys(INTERNAL_PROGRESSION_COMPLEXITY_PROFILES)),
+    nextVolumeActions:freezeList(activeNextVolumeActions),
+    activeNextVolumeAction:activeNextVolumeActions[0]||null,
+    nextQualityActions:freezeList(activeQualityActions),
+    referenceVolumeActionCount:referenceVolumeActions.length,
+    heldReferenceVolumeActionCount:Math.max(0,referenceVolumeActions.length-activeNextVolumeActions.length),
+    volumeTargetsAdvisoryOnly:true,
+    safeWorkShortageMayLeaveSlotsIdle:true,
+    decisionVocabulary:ASSET_SUPPLY_DECISIONS,
+    worklistSource:persistedWorklistFresh&&libraryAutomation.nextVolumeActions.length?'COMPANY_ASSET_LIBRARY_PERSISTED':'CURRENT_EXECUTION_RECOMPUTED',
+    consumePersistedNextVolumeActionsFirst:true,
+    persistentWorklistField:clean(executionLibraryPlan.persistentWorklistField||libraryAutomation.persistentWorklistField)||'internalAssetLibraryAutomation.nextVolumeActions',
+    reuseResolutionOrder:freezeList(executionLibraryPlan.reuseResolutionOrder||libraryAutomation.reuseResolutionOrder||['REUSE_EXISTING','DERIVE_VARIANT','RECOMBINE_EXISTING','LICENSE_VERIFIED_FREE_SOURCE_ADAPT','NEW_AUTHORING']),
+    freeOriginalVolumePolicy:freeze({...libraryAutomation.freeOriginalVolumePolicy,...executionLibraryPlan.freeOriginalVolumePolicy}),
+    eligibleFreeSourceCount:Number(executionLibraryPlan.eligibleFreeSourceCount||0),
+    freeSourceCandidatePools:freeze({...((executionLibraryPlan.freeSourceCandidatePools||libraryAutomation.freeSourceCandidatePools)||{})}),
+    freeSourceCandidateLimitPerAction:Number(executionLibraryPlan.freeSourceCandidateLimitPerAction||libraryAutomation.freeSourceCandidateLimitPerAction||512),
+    freeSourceCandidatePreviewLimitPerAction:Number(executionLibraryPlan.freeSourceCandidatePreviewLimitPerAction||libraryAutomation.freeSourceCandidatePreviewLimitPerAction||8),
+    freeSourceCatalogSufficiencyCount:Number(executionLibraryPlan.freeSourceCatalogSufficiencyCount||libraryAutomation.freeSourceCatalogSufficiencyCount||12),
+    freeSourceCatalogReady:executionLibraryPlan.freeSourceCatalogReady===true,
+    freeSourceCatalogExpansionMode:clean(executionLibraryPlan.freeSourceCatalogExpansionMode||libraryAutomation.freeSourceCatalogExpansionMode)||'TARGETED_GAP_ONLY',
+    primaryAttention:clean(executionLibraryPlan.primaryAttention||libraryAutomation.primaryAttention)||'TARGETED_SOURCE_GAP_AND_QUALITY',
+    qualityUpPolicy:freeze({
+      ...(libraryAutomation.qualityUpPolicy||{}),
+      ...(executionLibraryPlan.qualityUpPolicy||{}),
+      selection:clean(executionLibraryPlan.qualityUpPolicy?.selection||libraryAutomation.qualityUpPolicy?.selection)||'WEAKEST_INTERNAL_AUDIT_AXIS_FIRST',
+      workingBandMin:Number(executionLibraryPlan.qualityUpPolicy?.workingBandMin||libraryAutomation.qualityUpPolicy?.workingBandMin||980),
+      target:Number(executionLibraryPlan.qualityUpPolicy?.target||libraryAutomation.qualityUpPolicy?.target||1000),
+      productionRuntimeVerificationSeparate:true
+    }),
+    autonomousOperatingContract:freeze({...libraryAutomation.autonomousOperatingContract,...executionLibraryPlan.autonomousOperatingContract}),
+    autonomousMaintenanceContract:freeze({...libraryAutomation.autonomousMaintenanceContract,...executionLibraryPlan.autonomousMaintenanceContract}),
+    maintenance:freeze({...libraryAutomation.maintenance,...executionLibraryPlan.maintenance}),
+    studioVariationAxes:freeze({...libraryAutomation.studioVariationAxes,...executionLibraryPlan.studioVariationAxes}),
+    autonomousNextAction:currentExecutionPhase==='QUALITY_UP_1000'
+      ?freeze({action:'IMPROVE',phase:'QUALITY_UP_1000',item:activeQualityActions[0]||null})
+      :currentExecutionPhase==='VOLUME_UP'
+        ?freeze({action:'ADAPT',phase:'VOLUME_UP',item:activeNextVolumeActions[0]||null,existingAssetOnly:true,newAuthoringForbidden:true})
+        :freeze({action:'HOLD',phase:'HOLD',reason:'NO_CURRENT_GAME_DEMAND_OR_SAFE_INDEPENDENT_WORK'}),
+    autonomousContinuationRequired:true,
+    ownerPresenceRequired:false,
+    humanPresenceRequired:false,
+    chatgptPresenceRequired:false,
+    audioStudioBreadth:freeze({...libraryAutomation.audioStudioBreadth,...executionLibraryPlan.audioStudioBreadth}),
+    audioRoleContractCount:Number(executionLibraryPlan.audioRoleContractCount||0),
+    actualVerifiedAudioAssetCount:Number(executionLibraryPlan.actualVerifiedAudioAssetCount||0),
+    audioRoleVolumeSeparateFromVerifiedFileCount:true,
+    productionRuntimeVerificationSeparateFromInternalQuality:true,
+    existingAssetDevelopmentLaneOnly:true,
+    newWorkflow:false,
+    newScheduler:false,
+    newQueue:false,
+    newPipeline:false,
+    newWrapper:false,
+    newShadowSystem:false
+  });
+  const currentCustomizationDocument=(selectionRegistry?.baseMaterialLibrary?.customization?.documents||[]).find(row=>row.gameId===clean(task.gameId))||null;
+  // 게임별 컨셉: 공용 원형과 표면 변형 수는 스타일 종류 수가 아니다. 검증된 설계가 제작 입력이다.
+  const verifiedDesign=task.buildUpDirective?.designContextMode==='APPROVED_OR_MINIMUM_DESIGN'
+    ?task.buildUpDirective?.designImplementationContext||null:null;
+  // 상세 설계 후보는 현재 원장과 다시 대조하며 자동 적용·QA 통과로 간주하지 않는다.
+  const detailedAssetHandoff=verifiedDesign?.detailedAssetLibraryHandoff||null;
+  // 연출 설계: 상위 계획의 일부 필드 때문에 상세 스타일·모션 입력을 잃지 않는다.
+  const detailedPresentation=verifiedDesign?.detailedDesign?.presentation||{};
+  const presentationPlan=verifiedDesign?.presentationPlan||{};
+  const authoredPresentation={...detailedPresentation,...presentationPlan,
+    styleBible:{...(detailedPresentation.styleBible||{}),...(presentationPlan.styleBible||{})}};
+  const approvedStyleBible=authoredPresentation.styleBible||verifiedDesign?.artAudioDirection?.styleBible||{};
+  const approvedStyleFamily=clean(approvedStyleBible.profileKey||authoredPresentation.styleFamily||verifiedDesign?.artAudioDirection?.styleFamily);
+  const approvedStyleDescription=clean(verifiedDesign?.visualDirection);
+  const gameConceptStyle=verifiedDesign?freeze({
+    version:1,gameId:currentGameId,source:'LATEST_VERIFIED_GAME_DESIGN',
+    designFingerprint:clean(task.buildUpDirective?.designFingerprint)||'sha256:'+crypto.createHash('sha256').update(JSON.stringify(verifiedDesign)).digest('hex'),
+    conceptIdentity:clean(task.buildUpDirective?.gameIdentityAndNonNegotiables?.identity),basicGrammar:verifiedDesign.creativeGrammar||{},
+    visualDirection:approvedStyleDescription,artAudioDirection:verifiedDesign.artAudioDirection||{},presentation:authoredPresentation,
+    styleFamily:approvedStyleFamily||null,styleBible:approvedStyleBible,
+    variationAxes:freezeList(['SILHOUETTE','PROPORTION','MATERIAL_RESPONSE','SURFACE_DETAIL','PALETTE','LIGHTING','MOTION_LANGUAGE','UI_LANGUAGE']),
+    sourceMasterImmutable:true,gameSpecificNativeDerivativeRequired:true,colorOnlyDoesNotProveStyleFit:true,
+    genericPresetMayNotOverrideGameConcept:true,materialVariantCountIsNotStyleCount:true,
+    status:approvedStyleFamily?'APPROVED_STYLE_NATIVE_APPLICATION_REQUIRED':approvedStyleDescription?'AUTHORED_STYLE_TRANSLATION_REQUIRED':'STYLE_DETAIL_REQUIRED',
+    sameGameSameBuildComparisonRequired:true,runtimeVerified:false
+  }):null;
+  const requestedSharedDocument=task.assetCustomization?.sharedDocument||(!task.assetCustomization?.recipes?.length?currentCustomizationDocument:null);
+  const sharedCustomizationDocument=requestedSharedDocument&&(!currentGameId||requestedSharedDocument.gameId===currentGameId)
+    &&(!approvedStyleFamily||requestedSharedDocument.styleBible?.profileKey===approvedStyleFamily)
+    &&Object.entries(approvedStyleBible).every(([key,value])=>JSON.stringify(requestedSharedDocument.styleBible?.[key])===JSON.stringify(value))?requestedSharedDocument:null;
+  if(sharedCustomizationDocument)task={...task,styleFamily:sharedCustomizationDocument.styleBible?.profileKey,styleBible:sharedCustomizationDocument.styleBible,concept:{...task.concept,styles:[{family:sharedCustomizationDocument.styleBible?.profileKey,weight:1}]},motionStyleModifiers:sharedCustomizationDocument.motionStyle?.modifiers};
+  if(verifiedDesign&&(approvedStyleFamily||approvedStyleDescription)){
+    const approvedConcept=inferRequestedConcept(approvedStyleFamily?{styleFamily:approvedStyleFamily}: {},approvedStyleDescription);
+    task={...task,concept:{...task.concept,...approvedConcept},styleFamily:approvedStyleFamily||approvedConcept.styles?.[0]?.family,
+      styleBible:{...approvedStyleBible,profileKey:approvedStyleFamily||approvedConcept.styles?.[0]?.family},gameConceptStyle};
+    // 오래된 다른 스타일 공유 문서는 현재 게임의 네이티브 제작 결과를 덮지 못한다.
+    if(requestedSharedDocument&&!sharedCustomizationDocument)task={...task,assetCustomization:{...task.assetCustomization,sharedDocument:undefined}};
+  }
+  const sameGameRobloxAssets=resolvedTarget==='roblox'?discoverExistingRobloxGameAssets({repoRoot,gameId:task.gameId}):[];
+  const manifestWithSameGameAssets={...manifestBase,assets:[...(Array.isArray(manifestBase?.assets)?manifestBase.assets:[]),...sameGameRobloxAssets]};
+  const manifestInput=mergeManifestWithCompanyLibrary(manifestWithSameGameAssets,selectionRegistry);
+  const presetInput=presetCatalog||readJson(path.join(repoRoot,'assets','prototype-asset-presets.json'),{version:0,presets:[]});
+  const characterCustomizationRequested=Boolean(task.characterCustomization||task.npcCustomization)||/(?:CHARACTER|NPC|AVATAR|CUSTOMI[ZS]|캐릭터|케릭터|커마|커스터마이징|NPC|주민|시민|동료)/i.test(request);
+  const duelCombatRequested=/(?:duel|dueling|결투|대전|격투|맨손|무기.?전투|combat|fight|fighter|카타나|katana|검술|쌍검|대검|창술|boxing|복싱|kickboxing|킥복싱|muay|무에타이|karate|가라테|taekwondo|태권도|mma|레슬링|wrestling|judo|유도|jiu.?jitsu|주짓수)/i.test(request);
+  const survivalWildlifeRequested=/(?:gravewood|그레이브우드|생존|survival|야생동물|동물|wildlife|animal|곰|bear|멧돼지|boar|사슴|deer|elk|엘크|moose|무스|bison|들소|wolf|늑대|fox|여우|rabbit|토끼|raccoon|너구리|squirrel|다람쥐|beaver|비버|badger|오소리|goat|염소|turkey|칠면조|crow|까마귀)/i.test(request);
+  const requestedWildlifeSpecies=/멧돼지|boar/i.test(request)?'BOAR'
+    :/사슴|deer/i.test(request)?'DEER'
+    :/엘크|elk/i.test(request)?'ELK'
+    :/무스|moose/i.test(request)?'MOOSE'
+    :/들소|bison/i.test(request)?'BISON'
+    :/늑대|wolf/i.test(request)?'WOLF'
+    :/코요테|coyote/i.test(request)?'COYOTE'
+    :/여우|fox/i.test(request)?'FOX'
+    :/토끼|rabbit/i.test(request)?'RABBIT'
+    :/너구리|raccoon/i.test(request)?'RACCOON'
+    :/다람쥐|squirrel/i.test(request)?'SQUIRREL'
+    :/비버|beaver/i.test(request)?'BEAVER'
+    :/오소리|badger/i.test(request)?'BADGER'
+    :/산양|mountain.?goat|염소|goat/i.test(request)?'MOUNTAIN_GOAT'
+    :/칠면조|turkey/i.test(request)?'TURKEY'
+    :/까마귀|crow/i.test(request)?'CROW'
+    :/곰|bear/i.test(request)?'BEAR'
+    :null;
+  const requestedSurvivalTool=/도끼|axe/i.test(request)?'AXE'
+    :/곡괭이|pickaxe/i.test(request)?'PICKAXE'
+    :/망치|hammer/i.test(request)?'HAMMER'
+    :/창|spear/i.test(request)?'SPEAR'
+    :'NONE';
+  const requestedWeaponFamily=/카타나|katana/i.test(request)?'KATANA'
+    :/쌍검|dual.?blade/i.test(request)?'DUAL_BLADE'
+    :/대검|great.?sword|two.?hand/i.test(request)?'TWO_HAND_SWORD'
+    :/단검|dagger/i.test(request)?'DAGGER'
+    :/창|spear/i.test(request)?'SPEAR'
+    :/도끼|axe/i.test(request)?'AXE'
+    :/망치|hammer/i.test(request)?'HAMMER'
+    :/활|bow/i.test(request)?'BOW'
+    :/총|firearm|gun/i.test(request)?'FIREARM'
+    :/방패|shield/i.test(request)?'SHIELD_SWORD'
+    :/지팡이|staff|wand/i.test(request)?'STAFF_OR_WAND'
+    :/맨손|격투|boxing|복싱|kickboxing|킥복싱|muay|무에타이|karate|가라테|taekwondo|태권도|mma|레슬링|wrestling|judo|유도|jiu.?jitsu|주짓수/i.test(request)?'UNARMED'
+    :/검|sword/i.test(request)?'ONE_HAND_SWORD'
+    :null;
+  const requestedMartialStyle=/복싱|boxing/i.test(request)?'BOXING'
+    :/킥복싱|kickboxing/i.test(request)?'KICKBOXING'
+    :/무에타이|muay/i.test(request)?'MUAY_THAI'
+    :/가라테|karate/i.test(request)?'KARATE'
+    :/태권도|taekwondo/i.test(request)?'TAEKWONDO'
+    :/산타|sanda/i.test(request)?'SANDA'
+    :/쿵푸|우슈|wushu|kung.?fu/i.test(request)?'WUSHU_KUNG_FU'
+    :/레슬링|wrestling/i.test(request)?'WRESTLING'
+    :/유도|judo/i.test(request)?'JUDO_THROWING'
+    :/주짓수|jiu.?jitsu/i.test(request)?'JIU_JITSU_GRAPPLING'
+    :/mma/i.test(request)?'MMA_HYBRID'
+    :requestedWeaponFamily==='UNARMED'?'MMA_HYBRID':null;
+  const requestedCombatRole=/피니셔|finisher/i.test(request)?'FINISHER'
+    :/패링|parry|카운터|counter/i.test(request)?'PARRY_OR_COUNTER'
+    :/회피|dodge|구르기|roll/i.test(request)?'DODGE'
+    :/공중|aerial|jump.?attack/i.test(request)?'AERIAL_ATTACK'
+    :/대시|돌진|gap.?closer|dash.?attack/i.test(request)?'GAP_CLOSER'
+    :/강공|heavy.?attack/i.test(request)?'HEAVY_ATTACK'
+    :/가드|guard|block/i.test(request)?'GUARD'
+    :'LIGHT_COMBO';
+  const requestedConcept=inferRequestedConcept(task,request);
+  const explicitStyleExpressionOverrides={
+    ...inferStyleExpressionOverridesFromText(request),
+    ...(task.styleExpressionOverrides||task.styleExpression?.axes||{})
+  };
+  const assetLearningRequired=clean(executionLane).toLowerCase()==='asset-development'||['roblox','unity','web'].includes(resolvedTarget);
+  const verifiedCommercialReuse=freezeList((verifiedLearning?.playbookReuse||[])
+    .filter(row=>row?.verified===true&&clean(row?.authority)==='verified-task-playbook'&&clean(row?.id).startsWith('external-black-box-'))
+    .map(row=>freeze({
+      id:clean(row.id),
+      project:clean(row.project)||null,
+      sourceRevision:clean(row.sourceRevision)||null,
+      score:Number(row.score||0),
+      sourcePlaybooks:freezeList(row.sourcePlaybooks||[]),
+      distilledApplicationPrinciples:freezeList((row.distilledApplicationPrinciples||[]).map(clean).filter(Boolean)),
+      distilledAvoidancePrinciples:freezeList((row.distilledAvoidancePrinciples||[]).map(clean).filter(Boolean)),
+      distilledLearningUseAllowed:freezeList((row.distilledLearningUseAllowed||[]).map(clean).filter(Boolean))
+    }))
+    .filter(row=>row.id));
+  const exactKnowledgeIds=freezeList((verifiedLearning?.exactKnowledgeIds||[]).map(clean).filter(Boolean));
+  const retrievedVerifiedExternalIds=freezeList([...new Set(exactKnowledgeIds
+    .filter(id=>id.startsWith('PLAYBOOK_REUSE:external-black-box-'))
+    .map(id=>id.slice('PLAYBOOK_REUSE:'.length))
+    .filter(Boolean))]);
+  const identityBoundVerifiedExternalIds=freezeList([...new Set(verifiedCommercialReuse.map(row=>row.id).filter(Boolean))]);
+  const appliedVerifiedExternalIds=freezeList([...new Set(verifiedCommercialReuse
+    .filter(row=>row.distilledApplicationPrinciples.length>0)
+    .map(row=>row.id)
+    .filter(Boolean))]);
+  const matchedVerifiedExternalCount=retrievedVerifiedExternalIds.filter(id=>appliedVerifiedExternalIds.includes(id)).length;
+  const fullRetrievedSetBound=!assetLearningRequired||(
+    retrievedVerifiedExternalIds.length>0
+    &&retrievedVerifiedExternalIds.length===appliedVerifiedExternalIds.length
+    &&matchedVerifiedExternalCount===retrievedVerifiedExternalIds.length
+  );
+  const actualApplicationCoveragePct=!assetLearningRequired
+    ?100
+    :(retrievedVerifiedExternalIds.length>0?Math.floor((matchedVerifiedExternalCount/retrievedVerifiedExternalIds.length)*100):0);
+  const commercialDistillation=freeze({
+    required:assetLearningRequired,
+    ready:!assetLearningRequired||(verifiedCommercialReuse.length>0&&fullRetrievedSetBound),
+    verifiedExternalBlackBoxRequired:assetLearningRequired,
+    allRetrievedVerifiedExternalApplied:fullRetrievedSetBound,
+    retrievedVerifiedExternalTruncationForbidden:true,
+    applicationOrder:'VERIFIED_EXTERNAL_LEARNING_FIRST_THEN_TRANSFORMATIVE_INTERNAL_ASSET_EVOLUTION',
+    source:'vibe2-learning-runtime:company-learning/vibe3-task-playbooks.json',
+    verifiedReuseCount:verifiedCommercialReuse.length,
+    verifiedReuse:verifiedCommercialReuse,
+    exactKnowledgeIds,
+    retrievedVerifiedExternalIds,
+    identityBoundVerifiedExternalIds,
+    appliedVerifiedExternalIds,
+    retrievedCount:retrievedVerifiedExternalIds.length,
+    appliedCount:appliedVerifiedExternalIds.length,
+    matchedCount:matchedVerifiedExternalCount,
+    exactRetrievedSetBinding:fullRetrievedSetBound,
+    applicationCoveragePct:actualApplicationCoveragePct,
+    applicationMode:'TRANSFORMATIVE_INTERNAL_ASSET_EVOLUTION',
+    mandatoryApplicationCoveragePct:100,
+    internalAssetEvolutionRequired:true,
+    applyAxes:freezeList([
+      'MENU_FLOW_AND_INFORMATION_ARCHITECTURE',
+      'UI_UX_LAYOUT_FEEDBACK_AND_TOUCH_READABILITY',
+      'GRAPHICS_ART_DIRECTION_MATERIAL_LIGHTING_AND_COMPOSITION',
+      'MOTION_ANIMATION_TRANSITIONS_IMPACT_AND_SECONDARY_MOTION',
+      'ENVIRONMENT_WORLD_DENSITY_LANDMARK_AND_READABILITY',
+      'VFX_CAMERA_AUDIO_VISUAL_FEEDBACK_LANGUAGE',
+      'GAMEPLAY_SYSTEM_IMPLEMENTATION_WHEN_CAUSALLY_RELEVANT'
+    ]),
+    evolutionLoop:freezeList([
+      'OBSERVE_VERIFIED_BLACK_BOX_BEHAVIOR',
+      'DISTILL_REUSABLE_PRINCIPLES',
+      'REAUTHOR_OR_RECOMPOSE_INTERNAL_ASSET',
+      'BIND_TO_TARGET_GAME_AND_STYLE_LOCK',
+      'RUNTIME_AND_MOBILE_QA',
+      'PROMOTE_VERIFIED_COMPANY_REUSE_OR_REPAIR',
+      'RETURN_VERIFIED_OUTCOME_TO_LEARNING'
+    ]),
+    rawCommercialAssetCopyForbidden:true,
+    rawCommercialCodeCopyForbidden:true,
+    distinctiveMenuSceneOrAnimationCloneForbidden:true,
+    platformNativeReauthoringRequired:['roblox','unity'].includes(resolvedTarget),
+    authorityExpanded:false
+  });
+  const referenceImages=Array.isArray(task.referenceImages)?task.referenceImages:Array.isArray(task.references?.images)?task.references.images:[];
+  const referenceImageStudies=freezeList(referenceImages.map((row,index)=>{
+    const request=createVibeReferenceImageStudyRequest({
+      sourceId:row?.sourceId||row?.id||`reference-${index+1}`,
+      sourceType:row?.sourceType||((task.imageToAsset||task.mapReconstruction)?'USER_PROVIDED_OR_OWNED_IMAGE':'ABSTRACTED_MULTI_REFERENCE_ANALYSIS'),
+      imageRef:row?.imageRef||row?.path||row?.url||'',
+      sourceHash:row?.sourceHash||'',
+      rights:row?.rights||{},
+      purpose:row?.purpose||(task.mapReconstruction?'MAP_RECONSTRUCTION':task.imageToAsset?'ASSET_CREATION':'MAP_STRUCTURE')
+    });
+    const observation=row?.observation?bindVibeReferenceImageObservation({
+      request,observation:row.observation,verifiedAgainstSource:row.verifiedAgainstSource===true
+    }):null;
+    return freeze({
+      request,
+      observation,
+      domainHint:row?.domain||row?.assetFamily||row?.family||row?.category||null,
+      domainHints:freezeList(Array.isArray(row?.domains)?row.domains:Array.isArray(row?.categories)?row.categories:[])
+    });
+  }));
+  const referenceStyleSuggestion=inferStyleExpressionOverridesFromText(
+    referenceImageStudies.map(row=>[
+      row?.observation?.features?.STYLE_LANGUAGE,
+      row?.observation?.features?.MATERIAL_REGIONS,
+      row?.observation?.features?.PALETTE,
+      row?.observation?.features?.CONSTRUCTION_DETAILS
+    ].filter(Boolean).join(' ')).join(' ')
+  );
+  const taskStyleExpression=resolveInternalAssetStyleExpressionProfile({
+    styleFamily:requestedConcept.styles?.[0]?.family||task.styleFamily||task.style||'STYLIZED_FANTASY',
+    styles:requestedConcept.styles||[],
+    artTone:requestedConcept.artTone||[],
+    overrides:{...referenceStyleSuggestion,...explicitStyleExpressionOverrides}
+  });
+  const referenceDrivenAssetIdeas=buildReferenceDrivenAssetIdeaWorklist({
+    studies:referenceImageStudies,
+    request,
+    characterCustomizationRequested
+  });
+  const taskLocalReferenceVolumeActions=freezeList(referenceDrivenAssetIdeas.map((idea,index)=>{
+    const domain=idea.domain==='PROP'?'WORLD_PROP':idea.domain;
+    const poolKey=clean(domain).toUpperCase();
+    const pooledCandidates=executionLibraryPlan.freeSourceCandidatePools?.[poolKey]
+      ||libraryAutomation.freeSourceCandidatePools?.[poolKey]
+      ||unique((executionLibraryPlan.nextVolumeActions||[])
+        .filter(row=>clean(row?.domain).toUpperCase()===poolKey)
+        .flatMap(row=>row?.freeSourceCandidateIds||[]));
+    const freeSourceCandidateIds=unique(pooledCandidates).slice(0,Number(executionLibraryPlan.freeSourceCandidateLimitPerAction||libraryAutomation.freeSourceCandidateLimitPerAction||96));
+    return freeze({
+      kind:'REFERENCE_IMAGE_VOLUME',
+      domain,
+      ideaId:idea.ideaId,
+      source:'REFERENCE_IMAGE_OBSERVATION',
+      role:idea.customizationAxis||idea.referenceFeature||null,
+      referenceSourceId:idea.referenceSourceId,
+      referenceSourceHash:idea.referenceSourceHash,
+      referenceImageRef:idea.referenceImageRef,
+      referenceFeature:idea.referenceFeature,
+      referenceFeatureSummary:idea.referenceFeatureSummary,
+      customizationAxis:idea.customizationAxis,
+      priority:Number(idea.priority||285),
+      sourceBound:idea.sourceBound===true,
+      verifiedAgainstSource:idea.verifiedAgainstSource===true,
+      taskLocalOnly:true,
+      persistToCentralWorklist:false,
+      directCopyForbidden:true,
+      sourceImagePersistentLearningForbidden:true,
+      unseenGeometryAndMotionRemainCreativeProposals:true,
+      productionVerified:false,
+      freeSourceCandidateIds:freezeList(freeSourceCandidateIds),
+      freeSourceAvailable:freeSourceCandidateIds.length>0,
+      resolutionOrder:freezeList(executionLibraryPlan.reuseResolutionOrder||libraryAutomation.reuseResolutionOrder||['REUSE_EXISTING','DERIVE_VARIANT','RECOMBINE_EXISTING','LICENSE_VERIFIED_FREE_SOURCE_ADAPT','NEW_AUTHORING']),
+      styleExpressionAdaptationRequired:true,
+      styleExpressionAxisIds:freezeList(INTERNAL_ASSET_STYLE_EXPRESSION_DOMAIN_BINDINGS[domain]||[]),
+      styleExpression:taskStyleExpression,
+      referenceStyleSuggestion:freeze({...referenceStyleSuggestion}),
+      conceptStyleLockWins:true,
+      referenceWorklistOrder:index+1
+    });
+  }));
+  const effectiveNextVolumeActions=freezeList(
+    (activeNextVolumeActions.length>0||taskLocalReferenceVolumeActions.length>0)
+      ?[
+        ...taskLocalReferenceVolumeActions,
+        ...activeNextVolumeActions.filter(row=>!referenceDrivenAssetIdeas.some(idea=>idea.ideaId===row?.ideaId))
+      ].slice(0,Number(executionLibraryPlan.taskReferenceOverlayWorklistLimit||libraryAutomation.taskReferenceOverlayWorklistLimit||8192)).map((row,index)=>{
+        const domain=clean(row?.domain).toUpperCase();
+        return freeze({
+          ...row,
+          styleExpressionAdaptationRequired:true,
+          styleExpressionAxisIds:freezeList(INTERNAL_ASSET_STYLE_EXPRESSION_DOMAIN_BINDINGS[domain]||row?.styleExpressionAxisIds||[]),
+          styleExpression:taskStyleExpression,
+          conceptStyleLockWins:true,
+          worklistOrder:index+1
+        });
+      })
+      :[]
+  );
+  // [검증·적용 전용] 바이브는 기존 실물 에셋을 재사용한다. 자동 신규 모델 제작을 예약하지 않는다.
+  const applicableVolumeActions=effectiveNextVolumeActions.filter(row=>
+    Number(row.internalReuseCandidateCount||0)>0||row.freeSourceAvailable===true
+  );
+  const primaryVolumeAction=applicableVolumeActions[0]||null;
+  const primaryVolumeDecision=primaryVolumeAction?'ADAPT':'HOLD';
+  // [지속 퀄리티업] 실측된 기존 에셋 개선이 있으면 새 자산 수량·참고 이미지 작업보다 우선한다.
+  // 참고 이미지는 작업 오버레이에 보존하고, 별도 큐나 제작 루프는 만들지 않는다.
+  const effectiveAutonomousNextAction=internalLibraryEvolution.nextQualityActions.length>0
+    ?freeze({
+      kind:'ASSET_SUPPLY_DECISION',
+      action:'IMPROVE',
+      phase:'QUALITY_UP_1000',
+      selection:internalLibraryEvolution.qualityUpPolicy.selection,
+      workingBandMin:internalLibraryEvolution.qualityUpPolicy.workingBandMin,
+      target:internalLibraryEvolution.qualityUpPolicy.target,
+      item:internalLibraryEvolution.nextQualityActions[0]||null,
+      continueWithoutHuman:true
+    })
+    :primaryVolumeAction
+      ?freeze({
+        kind:'ASSET_SUPPLY_DECISION',
+        action:primaryVolumeDecision,
+        phase:'VOLUME_UP',
+        item:primaryVolumeAction,
+        continueAfterCompletion:true,
+        continueWithoutHuman:true
+      })
+      :freeze({
+        kind:'ASSET_SUPPLY_DECISION',
+        action:'HOLD',
+        phase:'HOLD',
+        reason:'NO_CURRENT_GAME_DEMAND_OR_SAFE_INDEPENDENT_WORK',
+        continueWithoutHuman:true
+      });
+  const effectiveInternalLibraryEvolution=freeze({
+    ...internalLibraryEvolution,
+    phase:effectiveAutonomousNextAction.phase,
+    nextVolumeActions:freezeList(applicableVolumeActions),
+    activeNextVolumeAction:primaryVolumeAction,
+    activeDetailImprovement:effectiveAutonomousNextAction.phase==='QUALITY_UP_1000'
+      ?internalLibraryEvolution.nextQualityActions[0]||null
+      :internalLibraryEvolution.nextQualityActions.find(row=>row.assetId===primaryVolumeAction?.detailImprovementAssetId)||null,
+    autonomousNextAction:effectiveAutonomousNextAction,
+    worklistSource:taskLocalReferenceVolumeActions.length
+      ?'TASK_REFERENCE_IMAGE_OVERLAY_ON_'+internalLibraryEvolution.worklistSource
+      :internalLibraryEvolution.worklistSource,
+    taskLocalReferenceActionCount:taskLocalReferenceVolumeActions.length,
+    referenceImageObservationOverlay:taskLocalReferenceVolumeActions.length>0,
+    referenceImageIdeasPersisted:false,
+    rawReferenceImagePersisted:false,
+    styleExpressionRequiredForAllDomains:true,
+    styleExpression:taskStyleExpression,
+    styleExpressionDomainBindings:freeze(INTERNAL_ASSET_STYLE_EXPRESSION_DOMAIN_BINDINGS),
+    photoReferenceMaySuggestButNotOverrideConceptLock:true,
+    volumeTargetsAdvisoryOnly:true,
+    safeWorkShortageMayLeaveSlotsIdle:true,
+    recommendedVolumeBlocksQuality:false,
+    decisionVocabulary:ASSET_SUPPLY_DECISIONS
+  });
+  const npcCustomizationPopulation=characterCustomizationRequested?createVibeNpcCustomizationPopulation({
+    count:Number(task.npcCustomization?.previewCount||task.characterCustomization?.npcPreviewCount||48),
+    seed:clean(task.gameId||task.characterCustomization?.seed||'npc-population'),
+    roles:Array.isArray(task.npcCustomization?.roles)?task.npcCustomization.roles:Array.isArray(task.npcRoles)?task.npcRoles:[],
+    regions:Array.isArray(task.npcCustomization?.regions)?task.npcCustomization.regions:Array.isArray(task.regions)?task.regions:[],
+    species:Array.isArray(task.npcCustomization?.species)?task.npcCustomization.species:Array.isArray(task.species)?task.species:[]
+  }):null;
+  const selector=planAssetApplication({
+    prompt:request,
+    manifest:manifestInput,
+    presetCatalog:presetInput,
+    rebuild:/FULL_WEB_GAME_REBUILD/i.test(request)
+  });
+  const decisions=freezeList((selector.binding||[]).map(binding=>decisionFor(selector,resolvedTarget,binding,manifestInput,{task,requestedConcept,repoRoot})));
+  const highEnd=highEndVisualContract(repoRoot);
+  const highEndActive=highEnd?.status==='ACTIVE_EXECUTABLE_CONTRACT';
+  const modelRouting=buildAssetModelRouting({task,request,decisions,highEndActive});
+  // 현재 라이브러리와 실제 게임 소비 관계를 한번 결정한 뒤 네이티브 파생 제작에도 동일하게 사용한다.
+  const assetSupplySummary=buildAssetSupplyDecisionSummary({
+    gameId:task.gameId,
+    target:resolvedTarget,
+    request,
+    requirements:flowAssetRequirements,
+    registry:librarySync.sourceConsumerRegistry||companyRegistry,
+    sharedOriginalArchives,
+    actorOriginalSources,
+    repoRoot,
+    executionPlan:{...executionLibraryPlan,nextQualityActions:activeQualityActions,nextVolumeActions:referenceVolumeActions},
+    sourceConsumerSummary:librarySync.sourceConsumerSync
+  });
+  const handoffCandidates=detailedAssetHandoff?.platformSelection?.[clean(resolvedTarget).toUpperCase()]?.candidates||[];
+  const currentAssetIds=new Set((librarySync.sourceConsumerRegistry?.assets||companyRegistry.assets||[]).map(row=>clean(row?.id)));
+  const detailedAssetCandidateReview=freeze({
+    source:'DETAILED_DESIGN_REVALIDATION',
+    registrySha256:clean(detailedAssetHandoff?.registrySha256)||null,
+    candidateCount:handoffCandidates.length,
+    candidates:freezeList(handoffCandidates.map(row=>freeze({
+      assetId:clean(row?.assetId),family:clean(row?.family),roleEvidence:row?.roleEvidence||null,
+      replacesCandidateAssetId:clean(row?.replacesCandidateAssetId)||null,
+      stillInCurrentRegistry:currentAssetIds.has(clean(row?.assetId)),
+      selectionState:'GRAPHICS_PRODUCTION_REVIEW_REQUIRED',
+      automaticReplacementAuthorized:false,
+      nativeRuntimeQaRequired:true
+    }))),
+    sourceBindingVerified:false,runtimeVerified:false
+  });
+  // 외부 오픈소스 알고리즘과 DCC 도구는 현재 그래픽 제작 단계의 검증 대상 입력이다.
+  // 기존 중앙 승인 범위/상세 게임 설계/공용 에셋 원장 기반이며 실행·다운로드·게임 수정은 하지 않는다.
+  const currentRoadmap=readJson(path.join(repoRoot,'company-learning','platform-release-roadmap.json'),null);
+  const externalCustomization=planVibeExternalCustomization({
+    request,gameId:currentGameId,target:resolvedTarget,
+    requirements:flowAssetRequirements,
+    assets:selectionRegistry?.assets||[],
+    styleBible:approvedStyleBible,
+    approvedDesign:verifiedDesign,
+    approvedDesignFingerprint:verifiedDesign?clean(task.buildUpDirective?.designFingerprint):'',
+    ownerScope:currentRoadmap?.ownerActiveDevelopmentScope20261009||null,
+    sourceRevision:clean(task.sourceRevision||process.env.VIBE2_BASE_MAIN_SHA||process.env.GITHUB_SHA),
+    sourceRoot:clean(task.sourceRoot||task.ownerSourceRoot||task.projectPath),
+    executionSurface:clean(task.executionSurface||task.selectedExecutionSurface),
+    unityWebDevelopment:task.unityWebDevelopment===true
+  });
+  const nativeAuthoringExecution=buildNativeAuthoringExecution({
+    target:resolvedTarget,
+    task,
+    decisions,
+    manifest:manifestInput,
+    registry:selectionRegistry,
+    assetSupplySummary,
+    repoRoot,
+    explicitRequestedTypes:selector.explicitRequestedTypes||[]
+  });
+  const companyLibrary=companyGraphicsLibraryContract(repoRoot);
+  const companyLibraryActive=companyLibrary?.status==='ACTIVE_EXECUTABLE_CONTRACT';
+  const directCount=decisions.filter(row=>row.directAuthoring.length>0).length;
+  const reuseCount=decisions.filter(row=>row.reuseCandidates.length>0).length;
+  const sameGameCount=decisions.filter(row=>row.sameGameCandidates.length>0).length;
+  const companyCount=decisions.filter(row=>row.companyCandidates.length>0).length;
+  const repositoryCount=decisions.filter(row=>row.repositoryCandidates.length>0).length;
+  const externalCount=decisions.filter(row=>row.externalCandidates.length>0).length;
+  const bootstrapSets=(selectionRegistry?.motionBootstrap?.sets||[]).map(row=>createCreatureMotionSetProfile({...row,verificationState:selectionRegistry?.motionBootstrap?.productionVerified===true?'VERIFIED_RUNTIME':'PREPARED_SEMANTIC'}));
+  const motionAutoGapActive=companyLibrary?.autoMotionCoverageGapFill?.status==='ACTIVE_EXECUTABLE_CONTRACT';
+  const requestUpper=request.toUpperCase();
+  const universeContract=companyLibrary?.studioAssetUniverse||{};
+  const universeActive=universeContract?.status==='ACTIVE_EXECUTABLE_CONTRACT';
+  const familyRegex={
+    CHARACTER:/CHARACTER|캐릭터|의상|복장|옷|갑옷|ARMOR|CLOTHING|HAIR|머리/i,
+    CREATURE:/CREATURE|MONSTER|몬스터|몹|적|BOSS|보스|곤충|늑대|곰|거미|뱀|드래곤/i,
+    BUILDING:/BUILDING|건물|집|마을|성|탑|신전|던전|실내|INTERIOR|ROOM/i,
+    ENVIRONMENT:/ENVIRONMENT|배경|환경|숲|정글|사막|설원|눈|화산|늪|바이옴|BIOME/i,
+    WEAPON:/WEAPON|무기|검|창|도끼|망치|활|총|지팡이/i,
+    SKILL:/SKILL|스킬|마법|주문|CAST|PROJECTILE|BEAM|AOE/i,
+    MATERIAL:/MATERIAL|재질|표면|금속|나무|돌|천|가죽/i,
+    AUDIO:/AUDIO|SOUND|BGM|음악|소리|효과음/i,
+    VFX:/VFX|이펙트|파티클|폭발|피격효과/i,
+    UI:/UI|HUD|인벤토리|아이콘|버튼|맵/i,
+    MOTION:/MOTION|ANIMATION|모션|동작|애니메이션/i,
+    PROP:/PROP|소품|가구|상자|배럴|장식|작업대/i
+  };
+  const activeDemand=Object.fromEntries(Object.entries(DEFAULT_COVERAGE_BASELINES).map(([family,subs])=>[
+    family,Object.fromEntries(Object.keys(subs).map(sub=>[sub,familyRegex[family]?.test(request)?1:0]))
+  ]));
+  const qualityEvidenceAxes=new Map();
+  const selectionAssets=(selectionRegistry?.assets||[]).map(asset=>{
+    const evidenceRef=clean(asset?.internalAuditEvidenceRef).replace(/^\//,'');
+    if(!evidenceRef||!evidenceRef.startsWith('assets/')||evidenceRef.split('/').includes('..')||!evidenceRef.endsWith('.json'))return asset;
+    if(!qualityEvidenceAxes.has(evidenceRef)){
+      const evidence=readJson(path.join(repoRoot,evidenceRef),{});
+      const axes=evidence?.sourceAudit?.axes;
+      qualityEvidenceAxes.set(evidenceRef,axes&&typeof axes==='object'&&!Array.isArray(axes)?axes:null);
+    }
+    const axes=qualityEvidenceAxes.get(evidenceRef);
+    return axes?{...asset,internalAuditEvidence:{...(asset?.internalAuditEvidence||{}),...axes},internalAuditEvidenceResolved:true}:asset;
+  });
+  const universeRepositoryAssets=[
+    ...selectionAssets.filter(row=>clean(row.status).toUpperCase()==='REPO_ASSET'),
+    ...(manifestBase?.assets||[]).map(row=>({...row,family:inferUniverseFamily(row),subfamily:clean(row.subfamily||row.type||(row.types||[])[0]).toUpperCase(),status:'REPO_ASSET'}))
+  ].filter(row=>clean(row.family||row.category));
+  const universeSignals={};
+  const externalReadyFamilies=new Set();
+  for(const row of selectionRegistry?.externalSources||[]){
+    if(!/LICENSE_VERIFIED/.test(clean(row?.status).toUpperCase())||row?.gameUseForbidden===true||row?.automaticAcquisitionWhenSelected===false
+      ||!/^(?:CC0(?:-1\.0)?|CC0 1\.0 Universal)$/i.test(clean(row?.license)))continue;
+    const categories=unique([row?.category,...(Array.isArray(row?.categories)?row.categories:[])]).map(value=>clean(value).toUpperCase());
+    for(const category of categories)externalReadyFamilies.add(category);
+    if(categories.some(category=>['ENVIRONMENT','PROP'].includes(category)))externalReadyFamilies.add('BUILDING');
+    if(categories.some(category=>['VFX','ENVIRONMENT'].includes(category)))externalReadyFamilies.add('MATERIAL');
+  }
+  const verifiedReuseFamilies=new Set(selectionAssets
+    .filter(row=>row.verifiedCompanyReusable===true)
+    .map(row=>clean(row.category||row.family).toUpperCase())
+    .filter(Boolean));
+  for(const [family,subs] of Object.entries(DEFAULT_COVERAGE_BASELINES)){
+    for(const subfamily of Object.keys(subs)){
+      const key=family+':'+subfamily;
+      universeSignals[key]={
+        activeGameDemand:activeDemand[family]?.[subfamily]>0,
+        gameConsumerCount:activeDemand[family]?.[subfamily]>0?1:0,
+        playerVisibleFrequencyHigh:['CHARACTER','CREATURE','BUILDING','ENVIRONMENT','WEAPON','VFX','UI'].includes(family)&&activeDemand[family]?.[subfamily]>0,
+        heroBossLandmark:/보스|BOSS|주인공|HERO|랜드마크|LANDMARK/i.test(request)&&['CHARACTER','CREATURE','BUILDING','ENVIRONMENT'].includes(family),
+        externalSourceReady:externalReadyFamilies.has(family),
+        verifiedReuseAvailable:verifiedReuseFamilies.has(family)
+      };
+    }
+  }
+  // 동적 연결: 같은 파일은 한 번만 읽고 현재 바이트 지문을 선택 스냅샷에 함께 묶는다.
+  const sourceHashes=new Map();
+  let repoRootReal='';
+  try{repoRootReal=fs.realpathSync(repoRoot);}catch{}
+  const sourceBoundAssets=selectionAssets.map(asset=>{
+    const evidenceRef=clean(asset?.internalAuditEvidenceRef).replace(/^\//,'');
+    const files=unique([
+      ...(asset.sourceFiles?.length?asset.sourceFiles:[asset.path]),
+      ...(evidenceRef&&evidenceRef.startsWith('assets/')&&evidenceRef.endsWith('.json')&&!evidenceRef.split('/').includes('..')?[evidenceRef]:[])
+    ])
+      .map(file=>file.replace(/^\//,''))
+      .filter(file=>file.startsWith('assets/')&&!file.split('/').includes('..')).sort();
+    for(const file of files){
+      if(sourceHashes.has(file))continue;
+      let hash=null;
+      try{
+        const real=fs.realpathSync(path.resolve(repoRoot,file));
+        if(repoRootReal&&real.startsWith(repoRootReal+path.sep))hash=crypto.createHash('sha256').update(fs.readFileSync(real)).digest('hex');
+      }catch{}
+      sourceHashes.set(file,hash);
+    }
+    return {...asset,
+      sourceFiles:freezeList(files),
+      sourceContentFingerprint:files.length?crypto.createHash('sha256').update(JSON.stringify(files.map(file=>[file,sourceHashes.get(file)]))).digest('hex'):null,
+      sourceFilesPresent:files.length?files.every(file=>sourceHashes.get(file)!==null):null,
+      internalAuditEvidenceResolved:asset?.internalAuditEvidenceResolved===true
+    };
+  });
+  const studioUniversePlan=universeActive?createStudioAssetUniversePlan({
+    libraryVersion:Number(selectionRegistry?.version)||0,
+    librarySnapshotId:'sha256:'+crypto.createHash('sha256').update(JSON.stringify({registry:selectionRegistry,sourceBoundAssets,repositoryAssets:universeRepositoryAssets})).digest('hex'),
+    expectedSnapshotId:clean(task.expectedAssetLibrarySnapshotId),
+    assets:sourceBoundAssets,
+    repositoryAssets:universeRepositoryAssets,
+    externalSources:selectionRegistry?.externalSources||[],
+    activeDemand,
+    signalsByKey:universeSignals,
+    platform:resolvedTarget.toUpperCase(),
+    styleFamily:clean(task.styleFamily||task.style)||requestedConcept.styles?.[0]?.family||'STYLIZED_FANTASY',
+    concept:requestedConcept,
+    gameId:clean(task.gameId),
+    worldDna:task.worldDna||task.mapDna||{},
+    languages:task.visualLanguages||{},
+    requirements:flowAssetRequirements,
+    usageByAsset:task.assetUsageById||{},
+    futureGameDemands:Array.isArray(task.futureGameDemands)?task.futureGameDemands:[],
+    usageEvents:Array.isArray(task.assetUsageEvents)?task.assetUsageEvents:[],
+    baseMaterialFamilies:selectionRegistry?.baseMaterialLibrary?.families||{},
+    baseMaterialUsageByAtom:task.baseMaterialUsageByAtom||{},
+    styleBible:task.styleBible||{},
+    customizationRecipes:Array.isArray(task.assetCustomization?.recipes)?task.assetCustomization.recipes:[],
+    customizationContract:companyLibrary?.composableBaseMaterialLibrary?.customization||null,
+    qualityEvidenceByAsset:task.assetQualityEvidenceById||{},
+    heroAssetIds:Array.isArray(task.heroAssetIds)?task.heroAssetIds:[],
+    familyOutputsByAsset:task.assetFamilyOutputsById||{}
+  }):null;
+  // [모든 게임 자산 자동 연결] 기존 BUILD_UP 선택/실소비자 증거를 한 작업 단위로 결합한다.
+  // 현재 게임에 승인된 자산 요구만 처리하고, 이미 연결된 자산은 중복 제작하지 않는다.
+  const actualGameConsumerIds=new Set((librarySync.sourceConsumerBindings||[])
+    .filter(row=>row.gameId===currentGameId&&row.sourceBound===true)
+    .map(row=>clean(row.assetId)));
+  const automaticBindingTargets=(studioUniversePlan?.loadout?.selections||[])
+    .filter(row=>row.required!==false)
+    .map(row=>{
+      const assetId=clean(row.assetId),sourceBound=Boolean(assetId&&actualGameConsumerIds.has(assetId));
+      // 이름·장부 등록만으로 연결하지 않는다. 원본 파일 증거와 native 사용 적격성을 함께 검사한다.
+      const sourceMaterialized=row.sourceFilesPresent===true&&Boolean((row.sourceFiles||[]).length)
+        &&Boolean(clean(row.sourceContentFingerprint));
+      const nativeSelectionReady=row.verified===true
+        &&(row.directBindingReady===true||row.adaptationReady===true);
+      const status=!assetId||row.unresolved===true?'AUTHORING_REQUIRED'
+        :!sourceMaterialized?'SOURCE_ASSET_REQUIRED'
+        :!nativeSelectionReady?'SOURCE_BINDING_PROVENANCE_REQUIRED'
+        :sourceBound?'SOURCE_BOUND_RUNTIME_QA_REQUIRED'
+        :'NATIVE_SOURCE_BINDING_REQUIRED';
+      return freeze({
+        requirementId:clean(row.requirementId)||null,assetId:assetId||null,
+        family:clean(row.family),role:clean(row.role)||null,status,
+        sourceBound,sourceFiles:freezeList(row.sourceFiles||[]),
+        sourceHash:clean(row.sourceHash)||null,libraryVersion:Number(row.libraryVersion||0),
+        sourceFilesPresent:row.sourceFilesPresent===true,
+        sourceContentFingerprint:clean(row.sourceContentFingerprint)||null,
+        verifiedLibraryCandidate:row.verified===true,nativeSelectionReady,
+        nativeRuntimeVerified:false,
+        repairOwner:status==='AUTHORING_REQUIRED'||status==='SOURCE_ASSET_REQUIRED'
+          ?'EXISTING_ASSET_DEVELOPMENT':'EXISTING_GAME_SOURCE_WORKER',
+        protectedGameplayAuthority:true
+      });
+    });
+  // 상세 설계 후보는 기존 선택과 중복되지 않을 때만 기존 BUILD_UP 바인딩 대상으로 승격 검토한다.
+  // 실소스·권리·플랫폼 QA가 없는 에셋의 자동 적용은 허용하지 않는다.
+  const currentLibraryAssets=new Map((librarySync.sourceConsumerRegistry?.assets||companyRegistry.assets||[])
+    .filter(row=>clean(row?.id)).map(row=>[clean(row.id),row]));
+  // [직접 제작→게임 연결] 유효한 Blender 파생 메시를 기존 BUILD_UP 게임 워커에 전달한다.
+  // PREPARED 자산은 회사 검증 원본이 아니므로 실제 네이티브 import/화면/모바일 QA 전에는 적용·승격 금지.
+  const preparedNativeImportTargets=freezeList([...currentLibraryAssets.values()]
+    .filter(asset=>clean(asset?.parentSourceId)
+      &&(asset?.intendedConsumerGameIds||[]).includes(currentGameId)
+      &&(asset?.preparedForPlatforms||[]).includes(resolvedTarget.toUpperCase())
+      &&asset?.runtimeVerificationState==='STATIC_BLENDER_QA_PASS_NATIVE_RUNTIME_PENDING'
+      &&asset?.productionVerified===false&&asset?.nativeRuntimeVerified===false
+      &&/^[a-f0-9]{64}$/i.test(clean(asset?.artifactHash))
+      &&/^[a-f0-9]{64}$/i.test(clean(asset?.masterGlbHash))
+      &&clean(asset?.path).startsWith('assets/generated/'+resolvedTarget+'/'+currentGameId+'/')
+      &&clean(asset?.evidenceRef)&&clean(asset?.applicationRef))
+    .map(asset=>freeze({
+      requirementId:null,assetId:clean(asset.id),family:clean(asset.family),
+      role:clean(asset.role)||null,status:'NATIVE_IMPORT_AND_RUNTIME_QA_REQUIRED',
+      sourceBound:actualGameConsumerIds.has(clean(asset.id)),
+      sourceFiles:freezeList([clean(asset.path),clean(asset.masterGlb)]),
+      sourceHash:clean(asset.sourceHash),artifactHash:clean(asset.artifactHash),
+      masterGlbHash:clean(asset.masterGlbHash),
+      sourceFilesPresent:true,sourceContentFingerprint:clean(asset.artifactHash),
+      libraryVersion:Number(companyRegistry.version||0),
+      verifiedLibraryCandidate:false,nativeSelectionReady:false,nativeRuntimeVerified:false,
+      parentSourceId:clean(asset.parentSourceId),evidenceRef:clean(asset.evidenceRef),
+      applicationRef:clean(asset.applicationRef),
+      repairOwner:'EXISTING_GAME_SOURCE_WORKER',
+      nativeAssetImportRequired:true,independentRuntimeVisualAndMobileQaRequired:true,
+      protectedGameplayAuthority:true,automaticReplacementAuthorized:false
+    })));
+  const existingSelectionKeys=new Set([...automaticBindingTargets,...preparedNativeImportTargets].map(row=>clean(row.assetId)));
+  const detailedBindingTargets=freezeList(detailedAssetCandidateReview.candidates
+    .filter(row=>row.stillInCurrentRegistry&&row.assetId&&!existingSelectionKeys.has(row.assetId))
+    .map(row=>{
+      const asset=currentLibraryAssets.get(row.assetId);
+      const sourceFiles=(Array.isArray(asset?.sourceFiles)?asset.sourceFiles:[])
+        .map(file=>typeof file==='string'?file:file?.path).map(clean).filter(Boolean);
+      const sourceBound=actualGameConsumerIds.has(row.assetId);
+      const sourceBinding=(librarySync.sourceConsumerBindings||[]).find(binding=>
+        binding.gameId===currentGameId&&clean(binding.assetId)===row.assetId&&binding.sourceBound===true);
+      const currentMasterGlbHash=clean(asset?.masterGlbHash||asset?.masterGlbSha256||asset?.masterSourceHash)||null;
+      const consumerAppliedMasterHash=clean(sourceBinding?.appliedMasterGlbHash)||null;
+      const masterUpgradeProvenanceRequired=Boolean(sourceBound&&currentMasterGlbHash&&!consumerAppliedMasterHash);
+      const masterUpgradeReviewRequired=Boolean(sourceBound&&currentMasterGlbHash&&consumerAppliedMasterHash
+        &&consumerAppliedMasterHash!==currentMasterGlbHash);
+      const compatible=assetSupplyCandidateAllowed(asset,resolvedTarget);
+      const eligibleForNativeBinding=sourceFiles.length>0&&asset?.productionVerified===true&&asset?.rightsPass===true;
+      const status=!compatible?'ASSET_REPAIR_REQUIRED'
+        :masterUpgradeProvenanceRequired?'SOURCE_BINDING_PROVENANCE_REQUIRED'
+        :masterUpgradeReviewRequired?(eligibleForNativeBinding?'NATIVE_SOURCE_BINDING_REQUIRED':'SOURCE_ASSET_REQUIRED')
+        :sourceBound?'SOURCE_BOUND_RUNTIME_QA_REQUIRED'
+        :eligibleForNativeBinding?'NATIVE_SOURCE_BINDING_REQUIRED':'SOURCE_ASSET_REQUIRED';
+      return freeze({requirementId:null,assetId:row.assetId,family:row.family,
+        role:clean(asset?.role||asset?.subfamily)||null,status,sourceBound,
+        sourceFiles:freezeList(sourceFiles),sourceHash:clean(asset?.sourceHash)||null,
+        libraryVersion:Number(companyRegistry.version||0),nativeRuntimeVerified:false,
+        repairOwner:status==='NATIVE_SOURCE_BINDING_REQUIRED'||status==='SOURCE_BINDING_PROVENANCE_REQUIRED'
+          ?'EXISTING_GAME_SOURCE_WORKER':'EXISTING_ASSET_DEVELOPMENT',
+        protectedGameplayAuthority:true,detailedDesignCandidate:true,
+        roleAndPlatformRevalidationRequired:true,automaticReplacementAuthorized:false,
+        currentMasterGlbHash,consumerAppliedMasterHash,masterUpgradeReviewRequired,masterUpgradeProvenanceRequired,
+        masterUpgradePolicy:'REVALIDATE_AND_REBIND_THROUGH_EXISTING_BUILD_UP_NO_ASSUMED_RUNTIME_PASS',
+        replacesCandidateAssetId:row.replacesCandidateAssetId||null
+      });
+    }));
+  // [자산 바인딩] 기존 선별 후보를 동일 BUILD_UP 목록에 먼저 편입하고,
+  // 준비된 네이티브 자산은 중복 ID 없이 추가한다. 권리·원본·실게임 QA 권한은 유지.
+  automaticBindingTargets.push(...detailedBindingTargets);
+  automaticBindingTargets.push(...preparedNativeImportTargets.filter(row=>
+    !automaticBindingTargets.some(existing=>existing.assetId===row.assetId)));
+  const automaticAssetBindingWork=freeze({
+    version:1,enabled:Boolean(currentGameId)&&['roblox','unity','web'].includes(resolvedTarget),
+    trigger:'EVERY_EXISTING_BUILD_UP',gameId:currentGameId||null,target:resolvedTarget,
+    sourceConsumerScanCompleted:librarySync.sourceConsumerSync?.scannedGameCount>0,
+    actualSourceBoundCount:actualGameConsumerIds.size,
+    selectedRequirementCount:automaticBindingTargets.length,
+    pendingSourceBindingCount:automaticBindingTargets.filter(row=>row.status==='NATIVE_SOURCE_BINDING_REQUIRED').length,
+    preparedNativeImportCount:automaticBindingTargets.filter(row=>row.status==='NATIVE_IMPORT_AND_RUNTIME_QA_REQUIRED').length,
+    provenanceRequiredCount:automaticBindingTargets.filter(row=>row.status==='SOURCE_BINDING_PROVENANCE_REQUIRED').length,
+    authoringRequiredCount:automaticBindingTargets.filter(row=>['AUTHORING_REQUIRED','SOURCE_ASSET_REQUIRED'].includes(row.status)).length,
+    runtimeQaRequiredCount:automaticBindingTargets.filter(row=>row.status==='SOURCE_BOUND_RUNTIME_QA_REQUIRED').length,
+    glbMasterUpgradeCount:automaticBindingTargets.filter(row=>row.masterUpgradeReviewRequired===true).length,
+    glbAppliedVersionProvenanceRequiredCount:automaticBindingTargets.filter(row=>row.masterUpgradeProvenanceRequired===true).length,
+    targets:freezeList(automaticBindingTargets),
+    selectedRequirementsOnly:true,noParallelPipeline:true,noNewQueue:true,
+    existingGraphicsProductionAndBuildUp:true,
+    preserveGameRulesSaveAndNetwork:true,sourceOnlyCannotProveRuntime:true,
+    verifiedRuntimeEvidenceRequiredBeforePositiveLearning:true
+  });
+  const robloxAssetSelectionProfile=resolvedTarget==='roblox'
+    ?robloxCurrentAssetSelectionProfile({repoRoot,gameId:task.gameId})
+    :Object.freeze({genre:'',subgenre:''});
+  const baseMaterialLoadout=buildComposableBaseMaterialLoadout({
+    companyRegistry:selectionRegistry,studioUniversePlan,decisions,gameId:clean(task.gameId),target:resolvedTarget,request,
+    robloxProfile:robloxAssetSelectionProfile
+  });
+  const allGameDynamicLibraryBinding=buildAllGameDynamicLibraryBindingPlan({
+    companyRegistry:selectionRegistry,target:resolvedTarget,gameId:task.gameId,baseMaterialLoadout
+  });
+  // 원형 교체는 기존 자동 바인딩 작업과 같은 라이브러리 스냅샷을 사용한다.
+  // 후보 선택은 역할 적합성 검토용이며 다운로드·게시·실행 완료를 뜻하지 않는다.
+  const optimization=task.buildUpDirective?.visualBuildUpDirective?.nativeOptimization;
+  const brickRequested=/레고\s*재질|브릭\s*장난감|브릭\s*스타일|lego|brick[\s_-]*(?:toy|style|material)/i.test(request);
+  const nativeOptimizationWork=resolvedTarget==='roblox'&&optimization?.enabled===true?freeze({
+    ...optimization,
+    materialStyle:brickRequested?'BRICK_TOY':'CURRENT_GAME_STYLE',
+    brickRequestRecognized:brickRequested,
+    materialApplication:brickRequested?'EXISTING_MESH_SURFACE_NO_EXTRA_PARTS':'SHARED_GAME_STYLE_MATERIALS',
+    libraryVersion:allGameDynamicLibraryBinding.libraryVersion,
+    libraryFingerprint:allGameDynamicLibraryBinding.fingerprint,
+    repairOwner:'EXISTING_GAME_SOURCE_WORKER',
+    sameBuildMobileMotionPhysicsQaRequired:true,runtimeVerified:false
+  }):null;
+  const familyAssetOptimization=buildVibeFamilyAssetOptimizationHandoff({
+    gameId:currentGameId,target:resolvedTarget,
+    automaticBindingWork:automaticAssetBindingWork,dynamicLibrary:allGameDynamicLibraryBinding
+  });
+  const primitiveReplacement=task.buildUpDirective?.visualBuildUpDirective?.primitiveReplacement;
+  const primitiveReplacementWork=resolvedTarget==='roblox'&&primitiveReplacement?.enabled===true?freeze({
+    ...primitiveReplacement,
+    libraryVersion:allGameDynamicLibraryBinding.libraryVersion,
+    libraryFingerprint:allGameDynamicLibraryBinding.fingerprint,
+    familyCandidates:freeze(Object.fromEntries(Object.entries(allGameDynamicLibraryBinding.familyCandidates)
+      .map(([family,rows])=>[family,freezeList(rows.filter(row=>row.cc0LightAdaptation?.sourceState==='DERIVATIVE_INPUT_CANDIDATE')
+        .map(row=>freeze({assetId:row.assetId,path:row.path,sourceHash:row.sourceHash,applicationMode:row.applicationMode,role:row.role})))]))),
+    nearestSimilarAssetAllowed:true,exactRoleOrStyleMatchRequired:false,
+    rigAndPlatformCompatibilityRequired:true,
+    repairOwner:'EXISTING_GAME_SOURCE_WORKER',
+    missingAssetOwner:'EXISTING_ASSET_DEVELOPMENT',
+    completion:'EXACT_BUILD_RUNTIME_QA_REQUIRED',runtimeVerified:false
+  }):null;
+  const motionStyle=deriveMotionStyleVariant({
+    style:studioUniversePlan?.styleBible?.profileKey||requestedConcept.styles?.[0]?.family||'STYLIZED_FANTASY',
+    styles:requestedConcept.styles,modifiers:task.motionStyleModifiers||{}
+  });
+  // 기존 GRAPHICS_PRODUCTION 플래너가 공용 계열·종족의 동작 원본을 장르별로 요청한다.
+  // 게임별 판정/체력/쿨다운과 저장은 건드리지 않는다. 알 수 없는 장르는 자동으로 RPG로 바꾸지 않는다.
+  const sharedMotionGenre=resolveCommonMotionGenre(
+    task.commonMotionGenre||task.genre||task.gameplayGenre||task.designGenre
+    ||task.gameplaySketch?.genre||task.flowArchitecture?.genre||robloxAssetSelectionProfile.genre
+  );
+  const sharedMotionGenreValid=Boolean(COMMON_GENRE_MOTION_CONTEXTS[sharedMotionGenre]);
+  // 설계/역할/에셋 요구에서 실존하는 공용 원형만 선택한다. 미등록 역할을 임의 직업으로 포장하지 않는다.
+  const careerInputs=[
+    task.commonCareerId,
+    ...(Array.isArray(task.commonCareerIds)?task.commonCareerIds:[]),
+    ...(Array.isArray(task.characterCareerIds)?task.characterCareerIds:[]),
+    ...(Array.isArray(task.playerClasses)?task.playerClasses:[]),
+    ...(Array.isArray(task.npcRoles)?task.npcRoles:[]),
+    ...flowAssetRequirements.filter(row=>row.family==='CHARACTER')
+      .map(row=>row.careerId||row.classId||row.professionId||row.characterCareerId)
+  ].filter(Boolean);
+  const monsterInputs=[
+    task.commonMonsterSpeciesId,
+    ...(Array.isArray(task.commonMonsterSpeciesIds)?task.commonMonsterSpeciesIds:[]),
+    ...(Array.isArray(task.monsterSpeciesIds)?task.monsterSpeciesIds:[]),
+    ...(Array.isArray(task.enemySpecies)?task.enemySpecies:[]),
+    ...(Array.isArray(task.monsters)?task.monsters:[]),
+    ...(Array.isArray(task.species)?task.species:[]),
+    ...flowAssetRequirements.filter(row=>row.family==='CREATURE')
+      .map(row=>row.speciesId||row.monsterSpeciesId||row.creatureId)
+  ].filter(Boolean);
+  const careerIds=unique(careerInputs.map(value=>clean(typeof value==='object'
+    ?value.careerId||value.classId||value.professionId||value.id||value.role
+    :value).toUpperCase().replace(/[\\s-]+/g,'_')).filter(Boolean));
+  const monsterIds=unique(monsterInputs.map(value=>clean(typeof value==='object'
+    ?value.speciesId||value.monsterSpeciesId||value.creatureId||value.id||value.species
+    :value).toUpperCase().replace(/[\\s-]+/g,'_')).filter(Boolean));
+  const sharedMotionUnresolvedCareers=freezeList(careerIds.filter(id=>!COMMON_CAREER_MOTION_HIERARCHY[id]));
+  const sharedMotionUnresolvedSpecies=freezeList(monsterIds.filter(id=>!COMMON_MONSTER_ACTION_SPECIES[id]));
+  const sharedMotionCareers=freezeList(sharedMotionGenreValid?careerIds
+    .filter(id=>COMMON_CAREER_MOTION_HIERARCHY[id])
+    .map(id=>{
+      const role=careerInputs.find(row=>row&&typeof row==='object'
+        &&clean(row.careerId||row.classId||row.professionId||row.id||row.role).toUpperCase().replace(/[\\s-]+/g,'_')===id)||{};
+      return createCommonCareerMotionLoadout({
+        careerId:id,genre:sharedMotionGenre,platform:resolvedTarget.toUpperCase(),
+        bodyPlan:role.bodyPlan||task.characterBodyPlan||task.bodyPlan||'HUMANOID',
+        rigProfile:role.rigProfile||task.characterRigProfile||task.rigProfile||'HUMANOID',
+        weaponFamily:role.weaponFamily||(careerIds.length===1?task.characterWeaponFamily||'':''),
+        styleFamily:role.styleFamily||task.styleFamily||'STYLIZED_FANTASY'
+      });
+    }):[]);
+  const sharedMotionMonsters=freezeList(sharedMotionGenreValid?monsterIds
+    .filter(id=>COMMON_MONSTER_ACTION_SPECIES[id])
+    .map(id=>{
+      const role=monsterInputs.find(row=>row&&typeof row==='object'
+        &&clean(row.speciesId||row.monsterSpeciesId||row.creatureId||row.id||row.species).toUpperCase().replace(/[\\s-]+/g,'_')===id)||{};
+      return createCommonMonsterActionLoadout({
+        speciesId:id,genre:sharedMotionGenre,platform:resolvedTarget.toUpperCase(),
+        bodyPlan:role.bodyPlan||(monsterIds.length===1?task.monsterBodyPlan||'':''),
+        rigProfile:role.rigProfile||(monsterIds.length===1?task.monsterRigProfile||'':''),
+        styleFamily:role.styleFamily||task.styleFamily||'STYLIZED_FANTASY',
+        tier:role.tier||role.motionTier||task.commonMonsterMotionTier||'NORMAL'
+      });
+    }):[]);
+  const sharedMotionCareer=sharedMotionCareers[0]||null;
+  const sharedMotionMonster=sharedMotionMonsters[0]||null;
+  const sharedMotionRequestState=!careerIds.length&&!monsterIds.length?'NOT_REQUESTED'
+    :!sharedMotionGenreValid?'GENRE_MAPPING_REQUIRED'
+    :sharedMotionUnresolvedCareers.length||sharedMotionUnresolvedSpecies.length
+      ?(sharedMotionCareers.length||sharedMotionMonsters.length?'PARTIAL_ARCHETYPE_GAP':'ARCHETYPE_SOURCE_GAP')
+      :'PREPARED_SEMANTIC_RUNTIME_UNVERIFIED';
+
+  const assetSynchronization=['unity','web'].includes(resolvedTarget)&&studioUniversePlan?.customization?synchronizeAssetCustomization({
+    document:sharedCustomizationDocument,
+    currentDocument:currentCustomizationDocument,
+    baseRevision:task.assetCustomization?.baseRevision??0,
+    gameId:clean(task.gameId),platform:resolvedTarget,
+    assets:[...universeRepositoryAssets,...(selectionRegistry?.assets||[])],
+    customization:studioUniversePlan.customization,styleBible:studioUniversePlan.styleBible,motionStyle,
+    motionBindings:task.assetCustomization?.motionBindings||[]
+  }):null;
+  const motionAutoFillPlans=motionAutoGapActive?bootstrapSets.map(profile=>{
+    const usage={
+      activeGameConsumer:Boolean(profile.archetype&&requestUpper.includes(profile.archetype)),
+      heroOrBoss:/BOSS/.test(profile.bodyPlan)||requestUpper.includes('BOSS')||requestUpper.includes('보스'),
+      gameConsumerCount:Boolean(profile.archetype&&requestUpper.includes(profile.archetype))?1:0,
+      playerVisibleFrequencyHigh:Boolean(profile.archetype&&requestUpper.includes(profile.archetype)),
+      combatCritical:true,
+      externalSourceReady:(selectionRegistry?.externalSources||[]).some(row=>clean(row.category).toUpperCase()==='MOTION'&&/LICENSE_VERIFIED/.test(clean(row.status).toUpperCase())
+        &&row.gameUseForbidden!==true&&row.automaticAcquisitionWhenSelected!==false&&/^(?:CC0(?:-1\.0)?|CC0 1\.0 Universal)$/i.test(clean(row.license)))
+    };
+    const gapPlan=buildAutomaticMotionGapFillPlan({
+      profile,
+      librarySets:bootstrapSets,
+      externalSources:selectionRegistry?.externalSources||[],
+      usage,
+      requirements:companyLibrary?.autoMotionCoverageGapFill?.baselineMinimums||{},
+      platform:resolvedTarget.toUpperCase()
+    });
+    const prepared=applySemanticGapPreparation({profile,gapPlan});
+    return freeze({
+      id:profile.id,
+      archetype:profile.archetype,
+      complete:gapPlan.audit.complete,
+      verifiedComplete:gapPlan.audit.verifiedComplete,
+      gapCount:gapPlan.audit.gaps.length+gapPlan.audit.requiredRoleGaps.length,
+      missingSlots:gapPlan.audit.gaps.reduce((n,row)=>n+row.missing,0)+gapPlan.audit.requiredRoleGaps.length,
+      topPriority:gapPlan.actions[0]?.priority||0,
+      actionRoutes:freezeList(unique(gapPlan.actions.map(row=>row.route))),
+      semanticSeeds:freezeList(gapPlan.actions.flatMap(row=>row.semanticSeeds||[])),
+      preparedMotionCount:prepared.profile.motionIds.length,
+      productionVerified:prepared.productionVerified===true
+    });
+  }):[];
+  const prioritizedMotionAutoFillPlans=[...motionAutoFillPlans].sort((a,b)=>b.topPriority-a.topPriority||b.missingSlots-a.missingSlots||a.id.localeCompare(b.id));
+  const autoRuntimeVisualReview=task.assetRuntimeVisualReview?null:discoverRuntimeVisualEvidence({task,target:resolvedTarget});
+  const runtimeVisualReviewInput=task.assetRuntimeVisualReview||autoRuntimeVisualReview;
+  const traceAsset=task.motionContinuityTrace?[...universeRepositoryAssets,...(selectionRegistry?.assets||[])].find(asset=>asset.id===task.motionContinuityTrace.assetId):null;
+  const motionContinuityAudit=task.motionContinuityTrace?{
+    ...auditMotionContinuityTrace({...task.motionContinuityTrace,
+      expectedSourceHash:clean(traceAsset?.sourceHash||traceAsset?.contentHash||traceAsset?.sha256),
+      requiredDetailChannels:traceAsset?.motionQA?.requiredDetailChannels??task.motionContinuityTrace.requiredDetailChannels,
+      limits:{...task.motionContinuityTrace.limits,...traceAsset?.motionQA?.limits}
+    }),assetId:clean(task.motionContinuityTrace.assetId)
+  }:null;
+  const runtimeVisualEvidence=task.runtimeVisualEvidence&&typeof task.runtimeVisualEvidence==='object'?task.runtimeVisualEvidence:null;
+  const runtimeVisualAudit=runtimeVisualEvidence?auditVibeRuntimeVisualEvidence(runtimeVisualEvidence):null;
+  const runtimeBeforeAfterAudit=runtimeVisualEvidence?.visualRegression?auditVibeRuntimeBeforeAfterComparison(runtimeVisualEvidence.visualRegression):null;
+  const runtimeVisualRepair=runtimeVisualAudit&&!runtimeVisualAudit.pass?freeze({
+    status:'RUNTIME_VISUAL_REPAIR_REQUIRED',
+    sourceRevision:clean(task.sourceRevision||runtimeVisualEvidence?.sourceRevision||runtimeVisualEvidence?.candidateRevision)||null,
+    candidateRevision:clean(runtimeVisualEvidence?.candidateRevision)||null,
+    defects:freezeList(runtimeVisualAudit.repairTargets||[]),
+    reasons:freezeList(runtimeVisualAudit.reasons||[]),
+    interfaceMissing:freezeList(runtimeVisualAudit.interfaceCoverage?.missing||[]),
+    sceneObjectsMissing:freezeList(runtimeVisualAudit.sceneObjectCoverage?.missing||[]),
+    beforeAfter:runtimeBeforeAfterAudit,
+    artDirectionReview:runtimeVisualAudit.artDirectionReview||null,
+    concreteArtRepairTargets:freezeList((runtimeVisualAudit.repairTargets||[]).filter(row=>row.surface==='ART_DIRECTION'&&row.sourcePath&&row.targetId&&row.property)),
+    preserve:freezeList(['GAMEPLAY_VALUES','SAVE_MEANING','MULTIPLAYER_AUTHORITY','HIT_TIMING','QUEST_AND_PROGRESS_RULES','UNRELATED_VISUAL_SYSTEMS']),
+    repairMode:'AFFECTED_VISUAL_RESPONSIBILITY_ONLY',
+    sameCaptureConditionsRequired:true,
+    recaptureAfterMutation:true,
+    runtimeReobservationRequiredToClose:true,
+    declarationOnlyClosureForbidden:true
+  }):null;
+  const engineMeasurementCapture=freeze({
+    required:Boolean(motionContinuityAudit||runtimeVisualRepair),
+    status:task.engineMeasurementCapture&&typeof task.engineMeasurementCapture==='object'?'BOUND':'CAPTURE_REQUIRED_WHEN_RELEVANT',
+    evidence:task.engineMeasurementCapture&&typeof task.engineMeasurementCapture==='object'?freeze({...task.engineMeasurementCapture}):null,
+    automaticCaptureClaimed:task.engineMeasurementCapture?.automatic===true,
+    missingCaptureRemainsUnverified:true,
+    sourceAndCaptureHashBindingRequired:true
+  });
+  const assetCustomization=assetSynchronization?.customization
+    ?freeze({...studioUniversePlan.customization,items:assetSynchronization.customization.items,unresolvedCount:assetSynchronization.customization.unresolvedCount})
+    :studioUniversePlan?.customization||null;
+  const runtimeVisualReview=runtimeVisualReviewInput?createAssetRuntimeVisualReviewPlan({
+    ...runtimeVisualReviewInput,
+    sourceRevision:runtimeVisualReviewInput.sourceRevision||task.sourceRevision||'',
+    platforms:runtimeVisualReviewInput.platforms||[resolvedTarget.toUpperCase()]
+  }):null;
+  const mapDetailReconstruction=task.mapReconstruction?createVibeMapDetailReconstruction({
+    sketch:task.mapReconstruction.sketch||{},assets:[...universeRepositoryAssets,...(selectionRegistry?.assets||[])],
+    styleFamily:assetSynchronization?.document?.styleBible?.profileKey||studioUniversePlan?.styleBible?.profileKey,
+    seed:task.mapReconstruction.seed||clean(task.gameId),
+    gameId:clean(task.gameId),target:resolvedTarget
+  }):null;
+  // [오토 바이옴 · 모든 게임] 기존 BUILD_UP은 매 회차 바이옴 제작 도구를 실행한다.
+  // 검증된 게임 설계에 공간 정보가 없는 경우에도 실행 결과를 누락하지 않고
+  // APPROVED_DESIGN_REQUIRED로 유지한다. 도구 사용은 맵 생성 승인이나 게임 상태 변경이 아니다.
+  const designSpatial=verifiedDesign?.spatialLayout&&typeof verifiedDesign.spatialLayout==='object'
+    &&!Array.isArray(verifiedDesign.spatialLayout)?verifiedDesign.spatialLayout:null;
+  const authoredProceduralWorld=designSpatial?.proceduralWorld&&typeof designSpatial.proceduralWorld==='object'&&!Array.isArray(designSpatial.proceduralWorld)?designSpatial.proceduralWorld:null;
+  const automaticWorld=designSpatial&&(authoredProceduralWorld||clean(designSpatial.biome||designSpatial.geography))
+    ?{
+      approvedDesign:true,
+      seed:clean(task.gameId)||'world',
+      width:Math.max(12,Math.min(48,Math.trunc(Number(designSpatial.width||designSpatial.mapWidth||24))||24)),
+      height:Math.max(12,Math.min(48,Math.trunc(Number(designSpatial.height||designSpatial.mapHeight||24))||24)),
+      cellSize:Math.max(1,Math.min(12,Number(designSpatial.cellSize)||3)),
+      density:.4,
+      biome:clean(designSpatial.biome||designSpatial.geography||verifiedDesign.selectedDesignPlan?.biome||task.worldDna?.biome||task.biome)||'TEMPERATE',
+      climate:clean(designSpatial.climate||task.worldDna?.climate||task.climate)||'TEMPERATE',
+      buildingStyle:clean(designSpatial.architecture||designSpatial.buildingStyle||task.worldDna?.architecture||task.buildingStyle)||'LOCAL',
+      era:clean(designSpatial.era||task.worldEra)||'AUTO',
+      waterMode:clean(designSpatial.waterMode||task.worldDna?.waterMode)||'AUTO',
+      ecologyActors:Array.isArray(designSpatial.ecologyActors)?designSpatial.ecologyActors:[],
+      authoredDungeonSites:Array.isArray(designSpatial.authoredDungeonSites)?designSpatial.authoredDungeonSites:[],
+      // Preserve the authored biome, climate, dimensions, seed and reserved routes.
+      // An explicitly unapproved nested layout may never inherit approval from its parent.
+      ...authoredProceduralWorld,
+      approvedDesign:authoredProceduralWorld?authoredProceduralWorld.approvedDesign===true:true,
+      source:'LATEST_VERIFIED_GAME_SPATIAL_DESIGN'
+    }:null;
+  const approvedWorld=task.worldDesign?.approvedDesign===true?task.worldDesign:null;
+  const existingWorldInput=task.proceduralWorld||task.mapReconstruction?.proceduralWorld||approvedWorld||automaticWorld||null;
+  const biomeToolRequired=Boolean(clean(task.gameId))&&['roblox','unity','web'].includes(resolvedTarget);
+  const worldInput=existingWorldInput||(biomeToolRequired?{
+    approvedDesign:false,seed:clean(task.gameId),source:'EXISTING_GAME_APPROVED_SPATIAL_DESIGN_REQUIRED'
+  }:null);
+  const proceduralWorldLayout=worldInput&&typeof worldInput==='object'&&!Array.isArray(worldInput)
+    ?createVibeProceduralWorldLayout({
+      ...worldInput,dimension:'3D',gameId:clean(task.gameId),target:resolvedTarget,
+      biome:worldInput.biome||task.worldDna?.biome||task.worldDna?.geography||task.biome||'TEMPERATE',
+      climate:worldInput.climate||task.worldDna?.climate||task.climate||'TEMPERATE',
+      buildingStyle:worldInput.buildingStyle||task.worldDna?.architecture||task.buildingStyle||'LOCAL',
+      era:worldInput.era||task.worldDna?.era||task.worldEra||'AUTO',
+      waterMode:worldInput.waterMode||task.worldDna?.waterMode||'AUTO',
+      ecologyActors:worldInput.ecologyActors||task.approvedEcologyActors||[],
+      authoredDungeonSites:worldInput.authoredDungeonSites||task.approvedDungeonSites||[],
+      styleFamily:assetSynchronization?.document?.styleBible?.profileKey||studioUniversePlan?.styleBible?.profileKey||'STYLIZED_FANTASY',
+      libraryAssets:selectionRegistry?.assets||[]})
+    :null;
+  const autoBiomeEvaluation=freeze({
+    required:biomeToolRequired,
+    tool:'assets/vibe-environment-director.js#createVibeProceduralWorldLayout',
+    evaluated:proceduralWorldLayout!==null,
+    status:proceduralWorldLayout?.status||'NO_GAME_SCOPE',
+    source:worldInput===automaticWorld?'LATEST_VERIFIED_GAME_SPATIAL_DESIGN'
+      :worldInput===approvedWorld?'EXPLICIT_APPROVED_GAME_WORLD'
+      :worldInput===existingWorldInput?'EXISTING_WORLD_REQUEST'
+      :biomeToolRequired?'EXISTING_GAME_APPROVED_SPATIAL_DESIGN_REQUIRED':'NO_GAME_SCOPE',
+    approvedWorldRequired:true,
+    missingDesignMustRouteToExistingDesignPipeline:true,
+    gameSourceMutationPerformed:false,
+    nativeAssetBindingPerformed:false,
+    runtimeVerified:false,
+    noGameplaySaveOrMapAuthorityChange:true
+  });
+  const qualityDNA=freeze({
+    version:1,
+    gameId:clean(task.gameId)||null,
+    styleProfile:clean(task.styleFamily||task.style)||studioUniversePlan?.styleBible?.profileKey||null,
+    contracts:freezeList(decisions.map(row=>freeze({type:row.type,qualityDNA:row.qualityDNA}))),
+    commonRules:Object.freeze({
+      strongAxesLockedDuringRepair:true,
+      failedAxesOnlyEditableByDefault:true,
+      donorAssemblyBeforeFullReauthor:true,
+      detailLodRequired:true,
+      actualRuntimeEvidenceRequired:true,
+      verificationStatusIsNotVisualQuality:true,
+      qualityScaleMaximum:120,
+      qualityScoreIsNotDevelopmentBindingGate:true,
+      lowScoreAssetMayBindWhenNoBetterSafeCompatibleAlternative:true,
+      lowScoreBindingMustKeepVisualDebtOpen:true,
+      productionVerifiedStillRequiresExactRuntimeEvidence:true,
+      heroAssetsDefineQualityBaseline:true,
+      worstPartFirstEvolution:true,
+      verifiedOutcomeOnlyMayTeachPositiveLearning:true
+    })
+  });
+  // 기존 그래픽 루트의 책임을 작업 지시에 연결한다. 변환과 게임 적용은 같은 소스 담당이 맡는다.
+  const graphicsOwners=readJson(path.join(repoRoot,'company-learning','platform-release-roadmap.json'),{})?.assetProductionParallelContract?.graphicsProductionUnification?.authorityBoundaries||{};
+  // [품질 반복] 중앙의 기존 품질 우선 경로에서만 등급별 누적 제작 예산을 제안한다.
+  // 생성기 120초/3회 제한, 큐·파일 잠금·실제 검수 권한은 변경하지 않는다.
+  const qualityFirst=currentRoadmap?.assetProductionParallelContract?.parallelism?.qualityFirstDevelopment?.qualityBeforeVolume===true;
+  const requiredQualityAssets=(Array.isArray(task.assetRequirements)?task.assetRequirements:[]).filter(row=>row?.required!==false);
+  const qualityGrades=[task.assetRarity,task.assetGrade,...requiredQualityAssets.map(row=>row?.rarity||row?.grade)].map(value=>clean(value).toUpperCase());
+  const bossAsset=[task.assetRole,...requiredQualityAssets.flatMap(row=>[row?.role,row?.family,row?.subfamily])].some(value=>['BOSS','보스'].includes(clean(value).toUpperCase()));
+  const refinementTier=bossAsset||qualityGrades.some(value=>['MYTHIC','MYTHICAL','신화','신화급','BOSS','보스'].includes(value))?'MYTHIC_BOSS'
+    :qualityGrades.some(value=>['LEGENDARY','전설','전설급'].includes(value))?'LEGENDARY'
+    :qualityGrades.some(value=>['RARE','희귀','희귀급'].includes(value))?'RARE':'NORMAL';
+  const measuredWork=(task.evidence||[]).findLast(value=>typeof value==='string'&&/^asset-quality-workload:v1:\d+:\d+:[^:]+$/.test(value));
+  const measuredMatch=/^asset-quality-workload:v1:(\d+):(\d+):[^:]+$/.exec(measuredWork||'');
+  const measuredMs=Number(measuredMatch?.[1]),measuredCount=Number(measuredMatch?.[2]);
+  const precisionProduction=freeze({
+    version:1,
+    mode:'INSPECT_REPAIR_AUTHOR_APPLY_REINSPECT',
+    iterativeQuality:qualityFirst?freeze({
+      tier:refinementTier,
+      measuredCandidateWork:freeze({
+        candidateMs:Number.isSafeInteger(measuredMs)?measuredMs:null,
+        reservationCount:Number.isSafeInteger(measuredCount)?measuredCount:null,
+        scope:'SAME_TASK_SELECTED_CANDIDATE_ELAPSED_ONLY',
+        includesNativeQaOrOtherTasks:false,qualityPassEvidence:false
+      }),
+      budgets:freeze({
+        NORMAL:freeze({recommendedPasses:[2,3],recommendedCumulativeMinutes:10}),
+        RARE:freeze({recommendedPasses:[3,5],recommendedCumulativeMinutes:20}),
+        LEGENDARY:freeze({recommendedPasses:[5,8],recommendedCumulativeMinutes:40}),
+        MYTHIC_BOSS:freeze({recommendedPasses:[8,12],recommendedCumulativeMinutes:60})
+      }),
+      sequence:freezeList(['FORM_AND_PROPORTION','SILHOUETTE_AND_CURVATURE','MATERIAL_AND_TEXTURE','FUNCTIONAL_DETAILS','MATCHED_NATIVE_BEFORE_AFTER','MOBILE_PERFORMANCE','REPAIR_WEAKEST_OBSERVED_AXIS']),
+      budgetMode:'ADVISORY_CUMULATIVE_ACROSS_EXISTING_WORK_UNITS_NOT_SINGLE_RUN_TIMEOUT',
+      sameAssetAndExactResponsibleFiles:true,highestImpactVerifiedDefectFirst:true,
+      retainKnownGoodBindingUntilVerifiedImprovement:true,
+      nativeBeforeAfterAndMobileRegressionRequired:true,
+      reuseVerifiedTechniqueViaExistingLearningMotor:true,
+      keepUnresolvedVisualDebtForExistingBuildUp:true,
+      noBlindRetryOrQuantityQuota:true,freeExistingResourcesOnly:true,
+      noNewQueueOrScheduler:true,sourceOnlyCannotPass:true,runtimeVerified:false
+    }):null,
+    automaticAdvance:true,
+    inspectionIsInputNotTerminal:true,
+    repairPlanIsInputNotTerminal:true,
+    authoringIsRequiredWhenRepairNeedsNewOrRebuiltAsset:true,
+    applicationRequiredAfterSuccessfulAuthoring:true,
+    applicationReturnsToRuntimeInspection:true,
+    sequence:freezeList(['INSPECT_CURRENT_ASSET_AND_RUNTIME','DEFINE_EXACT_REPAIR_SCOPE','AUTHOR_EDITABLE_SOURCE_AND_NATIVE_DERIVATIVE','APPLY_TO_EXISTING_GAME_RESPONSIBILITY','REINSPECT_SAME_RUNTIME_VIEW']),
+    assetChain:assetCustomization?.automaticProductionChain||null,
+    assetItems:freezeList((assetCustomization?.items||[]).map(row=>freeze({
+      id:row.id,family:row.family,status:row.status,sourceHash:row.sourceHash,
+      precisionProduction:row.precisionProduction||null,
+      productionChain:row.productionChain||null
+    }))),
+    mapChain:mapDetailReconstruction?.productionChain||null,
+    mapRegions:freezeList((mapDetailReconstruction?.regions||[]).map(region=>freeze({
+      id:region.id,function:region.function,productionSequence:region.productionSequence,
+      detailByDistance:region.detailByDistance,layers:region.layers
+    }))),
+    detailResolutionLadder:assetCustomization?.detailResolutionLadder||mapDetailReconstruction?.detailByDistance||null,
+    causalDetailRules:freezeList(assetCustomization?.causalDetailRules||[]),
+    authoringOutputsRequired:freezeList(['EDITABLE_SOURCE','NATIVE_DERIVATIVE','APPLICATION_BINDING','SOURCE_AND_ARTIFACT_HASHES']),
+    application:Object.freeze({
+      assetSourceOwner:clean(graphicsOwners.assetSourceOwner)||'ASSET_DEVELOPMENT',
+      platformConversionOwner:clean(graphicsOwners.platformConversionOwner)||'VIBE2_VIBE3_GAME_SOURCE_IMPLEMENTATION_OWNER',
+      gameBindingOwner:clean(graphicsOwners.gameBindingOwner)||'VIBE2_VIBE3_GAME_SOURCE_IMPLEMENTATION_OWNER',
+      runtimeVerificationOwner:clean(graphicsOwners.runtimeVerificationOwner)||'EXISTING_TARGET_RUNTIME_QA',
+      conversionAndBindingSameOwner:true,
+      existingResponsibleFilesOnly:true,
+      preparedAssetIsNotAppliedAsset:true,
+      newConversionQueueForbidden:true,
+      nativeVariantRequirements:freezeList(resolvedTarget==='roblox'
+        ?['IMPORTED_OR_EXISTING_AUTHORIZED_NATIVE_ASSET_ID','NATIVE_MATERIAL_RIG_ANIMATION_BINDING','EXISTING_LUAU_SCENE_CONSUMER']
+        :resolvedTarget==='unity'
+          ?['UNITY_COMPATIBLE_MODEL_MATERIAL_RIG_CLIPS','EXISTING_PREFAB_SCENE_CONSUMER','SAME_UNITY_PROJECT_FOR_WEBGL']
+          :['WEB_COMPATIBLE_MODEL_MATERIAL_MOTION','EXISTING_RENDER_SCENE_CONSUMER','MINIMUM_2_5D_GAMEPLAY_WORLD']),
+      directExistingResponsibilityBinding:true,
+      shadowAssetBindingForbidden:true,
+      gameplaySaveBalanceNetworkSemanticsProtected:true,
+      platform:resolvedTarget.toUpperCase(),
+      nativeRuntimeReinspectionRequired:true
+    }),
+    continuation:Object.freeze({
+      stopAfterInspection:false,
+      stopAfterRepairPlan:false,
+      stopAfterAuthoring:false,
+      continueToApplyWhenArtifactsExist:true,
+      failedRegionOrAssetResumesExactStage:true,
+      unaffectedScopeMustNotBeRebuilt:true,
+      missingAuthoringToolLeavesExactAuthoringStagePending:true
+    })
+  });
+  // 장르별 UI 아이디어를 기존 에셋 제작 입력으로 통합한다. 게임/저장/경제 로직 소유권은 그대로 둔다.
+  const menuSeed=createCompanySeedAssetIdeationPlan({seeds:[{
+    gameId:clean(task.gameId),gameName:clean(task.gameName),
+    genre:clean(task.genre||task.gameplayGenre||task.subgenre),
+    coreFun:clean(task.goal||task.request),
+    coreLoop:Array.isArray(task.coreLoop)?task.coreLoop:[],
+    signatureSystems:Array.isArray(task.signatureSystems)?task.signatureSystems:[]
+  }]});
+  const menuRolesBySignal=freeze({
+    RPG_PROGRESSION:['CHARACTER','INVENTORY','EQUIPMENT','TRADE','QUEST'],
+    ACTION_COMBAT:['EQUIPMENT','DEFENSE'],
+    SURVIVAL:['SURVIVAL','INVENTORY','CRAFT','MAP'],
+    ROGUELITE_RUN:['EQUIPMENT','GROWTH','DEFENSE'],
+    PUZZLE:['PUZZLE'],CASUAL_SHORT_RUN:['GROWTH'],
+    IDLE_GROWTH:['GROWTH','EQUIPMENT'],
+    TYCOON_SIM:['HOUSING','TRADE','GROWTH'],
+    SOCIAL_ROLEPLAY:['CHARACTER','DIALOGUE','PARTY'],
+    HORROR:['QUEST','CODEX','INTERACTION'],
+    DEFENSE:['DEFENSE','EQUIPMENT','GROWTH'],
+    NARRATIVE:['DIALOGUE','QUEST','CODEX'],
+    EXPLORATION:['MAP','CODEX'],SANDBOX_HOUSING:['HOUSING','INVENTORY'],
+    COZY_FARMING:['FARM','INVENTORY','CRAFT'],
+    COOP_MULTIPLAYER:['PARTY','MAP']
+  });
+  const menuRoleFactories=freeze({
+    NAV:'CreateMenuSystemSwitcherDrawer',MOBILE_NAV:'CreateOneHandBottomNav',CHARACTER:'CreateCharacterDetailScreen',
+    INVENTORY:'CreateInventoryFullScreen',EQUIPMENT:'CreateEquipmentFullScreen',
+    TRADE:'CreateBuySellPanel',QUEST:'CreateQuestLog',
+    CODEX:'CreateCodexScreen',CRAFT:'CreateCraftingFullScreen',MAP:'CreateMapFullScreen',
+    PARTY:'CreatePartyRoleOverview',DIALOGUE:'CreateDialoguePanel',
+    HOUSING:'CreateBuildCatalogPanel',FARM:'CreateFarmPlotPanel',
+    GROWTH:'CreateProgressBar',DEFENSE:'CreateWaveForecastRibbon',
+    PUZZLE:'CreateProgressBar',SURVIVAL:'CreateStatusEffectChip',
+    INTERACTION:'CreateNpcInteractionPrompt'
+  });
+  const menuRoleSourceHints=freeze({
+    NAV:/menu|navigation|tab|screen|메뉴|화면/i,
+    MOBILE_NAV:/menu|navigation|tab|screen|메뉴|화면/i,
+    CHARACTER:/character|player|level|classId|health|캐릭터/i,
+    INVENTORY:/inventory|backpack|ownedWeapons|ownedArmors|items|인벤토리|배낭/i,
+    EQUIPMENT:/equipment|equip|weapon|armor|gear|장비|무기/i,
+    TRADE:/merchant|vendor|trade|shop|buy|sell|gold|price|매매|상점/i,
+    QUEST:/quest|objective|mission|퀘스트|의뢰/i,
+    CODEX:/codex|collection|discovery|도감|발견/i,
+    CRAFT:/craft|recipe|workbench|제작/i,MAP:/map|region|world|minimap|지도|지역/i,
+    PARTY:/party|multiplayer|companion|co-?op|파티|멀티/i,
+    DIALOGUE:/dialogue|npc|conversation|대화/i,
+    HOUSING:/build|place|construction|housing|건축|배치/i,
+    FARM:/farm|crop|harvest|농사|농장|작물/i,
+    GROWTH:/level|xp|experience|progress|score|성장|레벨/i,
+    DEFENSE:/wave|defense|tower|boss|웨이브|디펜스/i,
+    PUZZLE:/puzzle|tile|board|grid|퍼즐/i,
+    SURVIVAL:/survival|hunger|thirst|temperature|생존/i,
+    INTERACTION:/interact|prompt|clue|clickdetector|상호작용|단서/i
+  });
+  const nativeMenuMethodHints=freeze({
+    CHARACTER:['DrawCharacterWindow','Model.character'],
+    INVENTORY:['DrawEquipmentInventory','CreateInventoryFullScreen'],
+    EQUIPMENT:['DrawEquipmentInventory','Model.equipment'],
+    TRADE:['DrawShopWindow','Model.shop'],
+    QUEST:['DrawRegionControls','Model.quest'],
+    PARTY:['DrawControls','Model.partySummary']
+  });
+  const safeMenuGameId=/^[a-z0-9][a-z0-9_-]*$/i.test(currentGameId)?currentGameId:'';
+  const uiLibrarySourcePath='assets/roblox/common-ui-v1/RobloxCommonUI.luau';
+  let uiLibrarySource='';
+  try{uiLibrarySource=fs.readFileSync(path.join(repoRoot,uiLibrarySourcePath),'utf8');}catch{}
+  const uiLibraryHash=uiLibrarySource?crypto.createHash('sha256').update(uiLibrarySource).digest('hex'):null;
+  // 장르별 원본 시스템은 선택된 게임 디렉터리의 네이티브 코드에서만 찾는다.
+  // RPG 고정 파일명만 읽으면 생존/디펜스/농장 등 다른 장르의 실제 시스템을 놓친다.
+  const nativeMenuRoot=!safeMenuGameId?'':resolvedTarget==='roblox'
+    ?'roblox-games/'+safeMenuGameId:'unity-games/'+safeMenuGameId+'/Assets/Scripts';
+  const nativeMenuPaths=[];
+  if(nativeMenuRoot){
+    const queue=resolvedTarget==='roblox'
+      ?['/server','/client','/shared'].map(suffix=>({dir:nativeMenuRoot+suffix,depth:0}))
+      :[{dir:nativeMenuRoot,depth:0}];
+    while(queue.length&&nativeMenuPaths.length<96){
+      const current=queue.shift();
+      let entries=[];
+      try{entries=fs.readdirSync(path.join(repoRoot,current.dir),{withFileTypes:true});}catch{continue;}
+      for(const entry of entries.sort((a,b)=>a.name.localeCompare(b.name))){
+        if(entry.isSymbolicLink()||entry.name.startsWith('.'))continue;
+        const file=current.dir+'/'+entry.name;
+        if(entry.isDirectory()&&current.depth<3){
+          queue.push({dir:file,depth:current.depth+1});
+        }else if(entry.isFile()&&
+          (resolvedTarget==='roblox'?/\.luau$|\.lua$/i:/\.cs$/i).test(entry.name)){
+          nativeMenuPaths.push(file);
+          if(nativeMenuPaths.length>=96)break;
+        }
+      }
+    }
+  }
+  let nativeMenuSourceBytes=0;
+  const nativeMenuSources=nativeMenuPaths.flatMap(file=>{
+    try{
+      const full=path.join(repoRoot,file),stat=fs.statSync(full);
+      if(!stat.isFile()||stat.size>750000||nativeMenuSourceBytes+stat.size>4000000)return[];
+      const content=fs.readFileSync(full,'utf8');
+      nativeMenuSourceBytes+=stat.size;
+      return[freeze({file,content,sha256:crypto.createHash('sha256').update(content).digest('hex')})];
+    }catch{return[];}
+  });
+  // 'player', 'shop', 'world' 같은 일반 단어만으로는 게임 시스템이 존재한다고 판단하지 않는다.
+  // 서버/게임 상태 책임 소스의 실제 메서드나 저장 필드가 있어야 바인딩을 허용한다.
+  const nativeMenuGameplaySources=nativeMenuSources.filter(row=>resolvedTarget==='roblox'
+    ?row.file.includes('/server/')
+    :!/\/(?:RuntimeBootstrap|[^/]*(?:View|Menu|Screen|UI))\.cs$/i.test(row.file));
+  // 게임별 현재 UI 소비자는 Roblox 클라이언트/공용 메뉴 또는 Unity 실제 GUI 책임 파일이다.
+  // 서버 원본에 구매/퀘스트가 존재해도 서버만 선택된 작업에 GUI 구현을 지시하지 않는다.
+  const nativeMenuUiConsumers=nativeMenuSources.filter(row=>{
+    if(resolvedTarget==='roblox'){
+      return (row.file.includes('/client/')||row.file.includes('/shared/'))
+        &&/(?:Instance\.new\(["'](?:ScreenGui|TextButton|ScrollingFrame)["']\)|Create(?:Panel|TabButton|Shop|Inventory|Character)|GuiService|\.Activated:Connect\s*\()/.test(row.content);
+    }
+    return resolvedTarget==='unity'
+      &&/(?:\bOnGUI\s*\(|\bGUILayout\.|\bUIDocument\b|\bUnityEngine\.UI\b)/.test(row.content);
+  });
+  const menuRoleOwnerProof=freeze({
+    CHARACTER:/SetAttribute\s*\(\s*["'](?:MaxHP|Level|ClassId)["']|\b(?:class|struct)\s+PlayerState\b|\bGetMaxHp\s*\(/,
+    INVENTORY:/SetAttribute\s*\(\s*["'](?:WeaponTier|Inventory|ItemCount)["']|\bownedWeapons\s*=|\bownedArmors\s*=|\b(?:AddItem|RemoveItem|GrantItem)\s*\(/,
+    EQUIPMENT:/SetAttribute\s*\(\s*["'](?:WeaponTier|ArmorTier)["']|\bTryEquip(?:Weapon|Armor)\s*\(|\bequippedWeaponId\s*=/,
+    TRADE:/\b(?:purchaseMerchantEquipment|TryBuyWeapon|TryBuyArmor|TrySellWeapon|TrySellArmor|PurchaseItem|SellItem)\s*\(/,
+    QUEST:/SetAttribute\s*\(\s*["'](?:QuestPortal|QuestKills)["']|\bmainQuestStep\s*[;=]|\b(?:AcceptQuest|CompleteQuest)\s*\(/,
+    PARTY:/SetAttribute\s*\(\s*["'](?:PartyCount|PartyHuntActive)["']|\b(?:AddPartyMember|RemovePartyMember|JoinParty)\s*\(/,
+    CODEX:/SetAttribute\s*\(\s*["'](?:UnlockedCompanions|CodexEntry)["']|\b(?:UnlockCodex|RecordDiscovery)\s*\(/,
+    CRAFT:/\b(?:CraftItem|TryCraft|CompleteCraft|CraftRecipe)\s*\(/,
+    MAP:/\b(?:DrawMap|BuildMap|CreateWorldMap|OpenRegionMap|UpdateMinimap)\s*\(/,
+    HOUSING:/\b(?:PlaceBuilding|BuildStructure|TryBuild|PlaceFurniture)\s*\(/,
+    FARM:/\b(?:PlantCrop|HarvestCrop|WaterCrop|TryHarvest)\s*\(/,
+    GROWTH:/SetAttribute\s*\(\s*["'](?:Level|XP)["']|\b(?:grantXP|GainExperience|AddExperience)\s*\(/,
+    DEFENSE:/\b(?:SpawnWave|StartWave|AdvanceWave|BuildTower|PlaceTower)\s*\(/,
+    PUZZLE:/\b(?:SolvePuzzle|MovePuzzleTile|CheckPuzzle|SubmitPuzzle)\s*\(/,
+    SURVIVAL:/SetAttribute\s*\(\s*["'](?:Hunger|Thirst|Temperature)["']|\b(?:ApplyHunger|ConsumeHunger|UpdateSurvival)\s*\(/,
+    DIALOGUE:/SetAttribute\s*\(\s*["'](?:NPCSpeech|DialogueId)["']|\b(?:StartDialogue|ShowDialogue)\s*\(/,
+    INTERACTION:/SetAttribute\s*\(\s*["'](?:InteractionKind|ObjectInteractionKind)["']|\b(?:HandleInteraction|TriggerInteraction)\s*\(/
+  });
+  const currentMenuIdeaIds=menuSeed.ideas.filter(idea=>idea.domain==='UI');
+  const selectedMenuRoles=new Map([['NAV',new Set(['ALWAYS'])],['MOBILE_NAV',new Set(['ALWAYS'])]]);
+  for(const signal of menuSeed.detectedSignals){
+    for(const role of menuRolesBySignal[signal]||[]){
+      if(!selectedMenuRoles.has(role))selectedMenuRoles.set(role,new Set());
+      selectedMenuRoles.get(role).add(signal);
+    }
+  }
+  const menuFeatureSuggestions=freezeList([...selectedMenuRoles].map(([role,signalSet])=>{
+    const factory=menuRoleFactories[role],methodHints=nativeMenuMethodHints[role]||[];
+    // 메뉴 자체만 발견한 경우 시스템 구현으로 승격하지 않는다.
+    const systemProof=menuRoleOwnerProof[role];
+    const gameSystemSource=(role==='NAV'||role==='MOBILE_NAV')
+      ?nativeMenuSources.filter(row=>menuRoleSourceHints[role].test(row.content))
+      :nativeMenuGameplaySources.filter(row=>systemProof&&systemProof.test(row.content)
+        &&(role!=='TRADE'||(
+          /SetAttribute\s*\(\s*["']Gold["']/.test(row.content)
+            &&/Gold[^\n]*-\s*(?:cost|price|amount)|Gold[^\n]*-\s*n\(|\.gold\s*-=/.test(row.content)
+          ||/\.gold\s*-=/i.test(row.content)
+        )));
+    const eligibleNativeUiSource=gameSystemSource.length?nativeMenuUiConsumers:[];
+    const existingNativeUiSource=eligibleNativeUiSource.filter(row=>
+      methodHints.some(method=>row.content.includes(method)));
+    const status=existingNativeUiSource.length?'NATIVE_UI_SOURCE_PRESENT_RUNTIME_QA_REQUIRED'
+      :gameSystemSource.length?'EXISTING_SYSTEM_NATIVE_UI_BINDING_REQUIRED':'IDEA_ONLY_GAME_SYSTEM_NOT_CONFIRMED';
+    return freeze({
+      role,factory:resolvedTarget==='roblox'?factory:null,signalIds:freezeList([...signalSet]),
+      sourceIdeaIds:freezeList(currentMenuIdeaIds.filter(row=>
+        (role==='NAV'||role==='MOBILE_NAV')&&row.ideaId==='ONE_HAND_CONTEXT_ACTION_LAYOUTS'
+        ||row.sourceSignals.some(signal=>signalSet.has(signal))).map(row=>row.ideaId)),
+      companyUiSource:resolvedTarget==='roblox'?uiLibrarySourcePath:null,
+      companyUiSourceSha256:resolvedTarget==='roblox'?uiLibraryHash:null,
+      companyFactoryPresent:resolvedTarget==='roblox'&&uiLibrarySource.includes('function RobloxCommonUI.'+factory+'(options)'),
+      platform:resolvedTarget.toUpperCase(),
+      gameSystemSourceRefs:freezeList(gameSystemSource.map(row=>freeze({path:row.file,sha256:row.sha256}))),
+      existingNativeUiRefs:freezeList(existingNativeUiSource.map(row=>freeze({path:row.file,sha256:row.sha256}))),
+      nativeUiConsumerRefs:freezeList(eligibleNativeUiSource.map(row=>freeze({path:row.file,sha256:row.sha256}))),
+      status,nextAction:existingNativeUiSource.length?'VERIFY_NATIVE_RUNTIME_MOBILE_UI_AND_STATE_SYNCHRONIZATION'
+        :gameSystemSource.length?'BIND_EXISTING_GAME_RESPONSIBLE_SOURCE'
+          :'CHECK_GAME_SYSTEM_BEFORE_UI_ADDITION',
+      applyVia:'EXISTING_BUILD_UP_GRAPHICS_PRODUCTION_INPUT_ONLY',
+      sourceOnlyNotRuntimePass:true,gameplaySaveNetworkEconomyAuthorityRetained:true
+    });
+  }));
+  // 실제 서버 오브젝트·실제 UI 바인딩을 모두 확인한 경우에만 특정 오브젝트 상호작용 추천.
+  // 기능의 존재와 UI 소스 바인딩은 다르며, 정적 소스 검사가 native runtime PASS가 아니다.
+  const nativeObjectSource=nativeMenuSources.find(row=>/\/server\/Game\.server\.luau$/.test(row.file));
+  const nativeObjectClient=nativeMenuSources.find(row=>/\/client\/Game\.client\.luau$/.test(row.file));
+  const objectInteractionCatalog=freezeList([
+    {kind:'QUEST_NPC',factory:'CreateNpcInteractionPrompt',purpose:'NPC_QUEST_PROGRESS_AND_REAL_SERVER_REQUEST'},
+    {kind:'WEAPON_MERCHANT',factory:'CreateNpcInteractionMenu',purpose:'SERVER_OWNED_WEAPON_PRICE_TIER'},
+    {kind:'ARMOR_MERCHANT',factory:'CreateNpcInteractionMenu',purpose:'SERVER_OWNED_ARMOR_PRICE_TIER'},
+    {kind:'HEALER',factory:'CreateNpcInteractionPrompt',purpose:'LIVE_HUMANOID_HP'},
+    {kind:'ADVANCEMENT_NPC',factory:'CreateNpcInteractionMenu',purpose:'SERVER_OWNED_CLASS_TRIAL'},
+    {kind:'ENTRY_PORTAL',factory:'CreateWorldPropInteractionPrompt',purpose:'REAL_WORLD_DESTINATION_ZONE'},
+    {kind:'RETURN_PORTAL',factory:'CreateWorldPropInteractionPrompt',purpose:'REAL_COMBAT_LOCK_AND_RETURN'},
+    {kind:'EVENT_ALTAR',factory:'CreateReadInspectPanel',purpose:'PER_PLAYER_CLAIMED_EVENT_STATE'},
+    {kind:'TREASURE_CHEST',factory:'CreateContainerInteractionPrompt',purpose:'PER_PLAYER_OPENED_CHEST_STATE'},
+    {kind:'SECRET_RUNE',factory:'CreateReadInspectPanel',purpose:'GLOBAL_REVEALED_SECRET_STATE'},
+    {kind:'BOSS_COMPANION',factory:'CreateNpcInteractionPrompt',purpose:'EXISTING_CLICKDETECTOR_PARTY_STATE'}
+  ]);
+  const objectInteractionRows=freezeList(objectInteractionCatalog.flatMap(row=>{
+    if(!nativeObjectSource)return[];
+    const source=nativeObjectSource.content;
+    const registered=source.split('\n').some(line=>
+      (line.includes('prompt(')||line.includes('SetAttribute("ObjectInteractionKind"'))
+      &&line.includes('"'+row.kind+'"')
+    );
+    if(!registered)return[];
+    const clientBound=nativeObjectClient&&nativeObjectClient.content.includes('refreshObjectInteraction')
+      &&nativeObjectClient.content.includes('BoundInteractionKind')
+      &&nativeObjectClient.content.includes('ProximityPromptService.PromptShown')
+      &&row.kind!=='BOSS_COMPANION';
+    return[freeze({
+      kind:row.kind,factory:row.factory,purpose:row.purpose,
+      gameSourceRefs:freezeList([{path:nativeObjectSource.file,sha256:nativeObjectSource.sha256}]),
+      clientConsumerRefs:freezeList(clientBound?[{path:nativeObjectClient.file,sha256:nativeObjectClient.sha256}]:[]),
+      commonUiFactoryAvailable:uiLibrarySource.includes('function RobloxCommonUI.'+row.factory+'(options)'),
+      status:clientBound?'SERVER_OBJECT_AND_CLIENT_UI_SOURCE_BOUND_RUNTIME_QA_REQUIRED'
+        :'SERVER_OBJECT_SOURCE_PRESENT_UI_BINDING_REQUIRED',
+      nativeRuntimeVerified:false,serverGameplayAuthorityRetained:true,
+      sourceHashRequiredForUpdate:true,
+      existingTriggerAndRewardUnchanged:true
+    })];
+  }));
+  const genreMenuRecommendations=freeze({
+    version:1,signals:freezeList(menuSeed.detectedSignals),
+    companySeedUiIdeaIds:freezeList(currentMenuIdeaIds.map(row=>row.ideaId)),
+    uiFactorySource:resolvedTarget==='roblox'?uiLibrarySourcePath:null,
+    uiFactorySha256:resolvedTarget==='roblox'?uiLibraryHash:null,
+    nativeGameSourceCount:nativeMenuSources.length,
+    candidateFeatures:menuFeatureSuggestions,
+    objectInteractions:objectInteractionRows,
+    objectKindsDetected:freezeList(objectInteractionRows.map(row=>row.kind)),
+    objectSourceBoundCount:objectInteractionRows.filter(row=>row.clientConsumerRefs.length>0).length,
+    nativeSourceBoundCandidateCount:menuFeatureSuggestions.filter(row=>row.existingNativeUiRefs.length>0).length,
+    nativeUiConsumerCandidateCount:menuFeatureSuggestions.filter(row=>row.nativeUiConsumerRefs.length>0).length,
+    runtimeVerifiedCount:0,newQueueCreated:false,shadowUiPipelineCreated:false,
+    implementationOwner:'VIBE2_VIBE3_EXISTING_GAME_SOURCE',dataOwner:'GAMEPLAY_AND_SERVER',
+    missingGameSystemCannotBeInvented:true,existingGameplayAndSaveMustRemain:true
+  });
+  return freeze({
+    version:1,
+    kind:'vibe2-asset-production-plan',
+    gameScopedAssetOptimization,
+    visualPracticeSkillHints:summarizeVibeVisualPractice(
+      process.env.VIBE2_VISUAL_PRACTICE_HINTS_PATH
+        &&fs.existsSync(process.env.VIBE2_VISUAL_PRACTICE_HINTS_PATH)
+        &&fs.statSync(process.env.VIBE2_VISUAL_PRACTICE_HINTS_PATH).size<=200000
+        ?readJson(process.env.VIBE2_VISUAL_PRACTICE_HINTS_PATH,{}):{}),
+    gameConceptStyle,
+    libraryCc0Replacement:currentRoadmap?.ownerCanonicalRules?.rule5?.enabled===true?freeze({
+      enabled:true,requestId:currentRoadmap.ownerCanonicalRules.rule5.authority,
+      scope:currentRoadmap.ownerCanonicalRules.rule5.replacementScope,
+      platforms:freezeList(['WEB','ROBLOX','UNITY','FORTNITE_UEFN']),
+      sourceHashAndModificationLineageRequired:currentRoadmap.ownerCanonicalRules.rule5.sourceHashAndModificationLineageRequired,
+      missingCC0Action:currentRoadmap.ownerCanonicalRules.rule5.missingCC0Action,
+      existingPipelineOnly:true,sourceMasterImmutable:true,runtimeVerified:false
+    }):null,
+    webActionMotionReplacement:resolvedTarget==='web'&&clean(task.releaseState).toLowerCase()==='development-confirmed'
+      ?currentRoadmap?.assetProductionParallelContract?.assetAcquisitionAndReuse?.webActionMotionReplacement||null:null,
+    graphicsProductionRoot:'GRAPHICS_PRODUCTION',
+    externalTopLevelGraphicsWorkUnit:false,
+    plannerRole:'GRAPHICS_PRODUCTION_INPUT_ONLY',
+    gameId:clean(task.gameId)||null,
+    target:resolvedTarget,
+    targetResolution,
+    activeNativeTargets:freezeList(['ROBLOX','UNITY']),
+    pausedNativeTargets:freezeList(['FORTNITE_UEFN']),
+    implementationOwner:'VIBE2_VIBE3',
+    selectorVersion:Number(selector.version||0),
+    presetId:clean(selector.prototypePreset?.id)||null,
+    productionProfile:selector.production||null,
+    commercialDistillation,
+    internalLibraryEvolution:effectiveInternalLibraryEvolution,
+    sourceActorRequirements:freezeList(sourceActorRequirements.map(row=>freeze({...row}))),
+    tradeGoods3DPractice,
+    mareSceneSourceRequirements:freezeList(mareSceneSourceRequirements.map(row=>freeze({...row}))),
+    flowAssetRequirements,
+    assetSupplySummary,
+    detailedAssetCandidateReview,
+    automaticAssetBindingWork:freeze({...automaticAssetBindingWork,primitiveReplacement:primitiveReplacementWork,nativeOptimization:nativeOptimizationWork}),
+    familyAssetOptimization,
+    externalCustomization,
+    genreMenuRecommendations,
+    registrySync:freeze({
+      changed:librarySync.changed===true,
+      persisted:librarySync.persisted===true,
+      persistError:librarySync.persistError||null,
+      discoveredCatalogCount:Number(librarySync.discoveredCatalogCount||0),
+      seedCount:Number(librarySync.seedCount||0),
+      sourceConsumerScanScope:clean(librarySync.sourceConsumerSync?.scanScope)||null,
+      sourceConsumerRequestedGameIds:freezeList(librarySync.sourceConsumerSync?.requestedGameIds||[]),
+      sourceConsumerScannedGameCount:Number(librarySync.sourceConsumerSync?.scannedGameCount||0),
+      sourceConsumerScannedFileCount:Number(librarySync.sourceConsumerSync?.scannedFileCount||0),
+      sourceConsumerScannedBytes:Number(librarySync.sourceConsumerSync?.scannedBytes||0)
+    }),
+    flowAssetLoadout:freeze({
+      libraryVersion:studioUniversePlan?.loadout?.libraryVersion||0,
+      librarySnapshotId:studioUniversePlan?.loadout?.librarySnapshotId||null,
+      snapshotMatches:studioUniversePlan?.loadout?.snapshotMatches===true,
+      atomicBindingReady:studioUniversePlan?.loadout?.atomicBindingReady===true,
+      bindingBatch:freezeList(studioUniversePlan?.loadout?.bindingBatch||[]),
+      bindingAction:studioUniversePlan?.loadout?.bindingAction||'RESOLVE_REQUIRED_ASSETS_BEFORE_BINDING',
+      searchStats:freeze(studioUniversePlan?.loadout?.searchStats||{}),
+      selectionContractVersion:Number(studioUniversePlan?.loadout?.selectionContractVersion||0),
+      complete:studioUniversePlan?.loadout?.complete===true,
+      unresolved:freezeList(studioUniversePlan?.loadout?.unresolved||[]),
+      selections:freezeList(studioUniversePlan?.loadout?.selections||[]),
+      resolutionMode:'LATEST_COMPATIBLE_INTERNAL_ASSET_AT_EXECUTION_TIME',
+      genreRestrictionApplied:false,
+      crossGenreReuseAllowed:true,
+      genreUsedForEligibility:false,
+      assetIdPinnedByFlow:false,
+      gameplayAuthority:false
+    }),
+    requestedTypes:freezeList(selector.requestedTypes||[]),
+    explicitRequestedTypes:freezeList(selector.explicitRequestedTypes||[]),
+    missingTypes:freezeList(selector.missingTypes||[]),
+    decisions,
+    applyFirstSummary:freeze({
+      enabled:decisions.some(row=>row.applyFirst?.enabled),
+      candidateCount:decisions.reduce((sum,row)=>sum+(row.applyFirst?.candidates?.length||0),0),
+      sequence:freezeList(['APPLY_USABLE_EXISTING_FIRST','OBSERVE_IN_GAME','DERIVE_WEAK_PARTS_ONLY','REAPPLY','NEW_AUTHORING_LAST']),
+      existingAssetApplicationBeforeNewAuthoring:true,
+      qualityGateStillRequired:true,
+      newAuthoringOnlyAfterReusableCandidateFailure:true,
+      visualVerificationAndVisualQualitySeparated:true,
+      detailInvestmentPriority:freezeList(['SCREEN_SPACE_OCCUPANCY','PLAYER_DWELL_TIME','INTERACTION_FREQUENCY','HERO_BOSS_SIGNATURE_ROLE','CAMERA_PROXIMITY','GAMEPLAY_READABILITY'])
+    }),
+    contentSafety:freeze(currentRoadmap?.livingMotionVisualQualityContract?.assetAdaptation?.contentSafety||{}),
+    generatedAssetOutputContract:GENERATED_ASSET_OUTPUT_CONTRACT,
+    modelRouting,
+    nativeAuthoringExecution,
+    baseMaterialLoadout,
+    allGameDynamicLibraryBinding,
+    assetCustomization,
+    qualityDNA,
+    studioQuality120:freeze(studioUniversePlan?.quality120||{}),
+    precisionProduction:freeze({...precisionProduction,qualityDNA,studioQuality120:studioUniversePlan?.quality120||null}),
+    assetSynchronization,
+    detailReview:studioUniversePlan?.customization?createAssetDetailReviewPlan({
+      ...task.assetDetailReview,
+      customization:assetSynchronization?.customization||studioUniversePlan.customization,
+      platforms:task.assetDetailReview?.platforms||(['unity','web'].includes(resolvedTarget)?['UNITY','WEB']:[resolvedTarget.toUpperCase()])
+    }):null,
+    runtimeVisualReview,
+    motionContinuityAudit,
+    runtimeVisualAudit,
+    runtimeVisualRepair,
+    engineMeasurementCapture,
+    motionRepairWorkUnit:task.motionRepairWorkUnit?freeze({...task.motionRepairWorkUnit,required:true,estimatedModificationMinutes:60,objectCount:task.motionRepairWorkUnit.objectCount??1,motionCount:task.motionRepairWorkUnit.motionCount??1,runtimeVerified:false}):null,
+    sourceGlbReconstruction:freezeList((Array.isArray(task.sourceGlbs)?task.sourceGlbs:[]).map(source=>inspectVibeSourceGlb({repoRoot,source}))),
+    mapDetailReconstruction,
+    proceduralWorldLayout,
+    autoBiomeSource:autoBiomeEvaluation.source,
+    autoBiomeEvaluation,
+    imageAssetCreation:freeze({
+      enabled:referenceImageStudies.some(row=>['ASSET_CREATION','MAP_RECONSTRUCTION'].includes(row.request.purpose)),
+      studies:freezeList(referenceImageStudies.filter(row=>['ASSET_CREATION','MAP_RECONSTRUCTION'].includes(row.request.purpose))),
+      workflow:freezeList(['READ_ACTUAL_IMAGE_PIXELS','EXTRACT_VISIBLE_FORM_MATERIAL_AND_IDENTITY','DESIGN_UNSEEN_VIEWS_AND_ARTICULATION','SELECT_COMPATIBLE_BASE_OR_AUTHOR','CUSTOMIZE_AND_SCULPT_DETAILS','RIG_RETARGET_AND_ACT','COMPARE_REFERENCE_AND_RENDER','TARGET_NATIVE_VARIANTS_AND_RUNTIME_QA']),
+      minimumQuality:studioUniversePlan?.customization?.minimumQuality||null,
+      singleImageAccepted:true,missingTextBriefAllowed:true,
+      unseenGeometryIsCreativeProposal:true,stillImageDoesNotProveMotion:true,
+      pixelObservationRequired:true,
+      ideaWorklist:referenceDrivenAssetIdeas,
+      volumeWorklistOverlay:taskLocalReferenceVolumeActions,
+      volumeWorklistOverlayCount:taskLocalReferenceVolumeActions.length,
+      volumeWorklistOverlayConsumesBeforePersistentActions:true,
+      ideaWorklistIsTaskLocal:true,
+      ideaWorklistPersistenceForbidden:true,
+      styleExpression:taskStyleExpression,
+      referenceStyleSuggestion:freeze({...referenceStyleSuggestion}),
+      conceptStyleLockWins:true,
+      generatedAsset:false,runtimeVerified:false
+    }),
+    styleBible:assetSynchronization?.document?.styleBible||studioUniversePlan?.styleBible||null,
+    motionStyle:assetSynchronization?.document?deriveMotionStyleVariant({style:assetSynchronization.document.motionStyle.profileKey,modifiers:assetSynchronization.document.motionStyle.modifiers}):motionStyle,
+    qualityProfile:highEndActive?'HIGH_END_COMMERCIAL_NATIVE_PRESENTATION':'STANDARD_PRESENTATION',
+    companyGraphicsLibrary:freeze({
+      enabled:companyLibraryActive,
+      graphicsProductionRoot:clean(companyLibrary?.graphicsProductionRoot)||'GRAPHICS_PRODUCTION',
+      scheduler:clean(companyLibrary?.scheduler)||null,
+      executionLane:clean(companyLibrary?.executionLane)||null,
+      reusableProductionTarget:freeze(companyLibrary?.reusableProductionTarget||companyRegistry?.universalCoverage?.reusableProductionTargets||{}),
+      platformProfile:resolvedTarget.toUpperCase(),
+      characterNpcCustomization:freeze({
+        enabled:true,
+        requested:characterCustomizationRequested,
+        contract:VIBE_CHARACTER_CUSTOMIZATION_BREADTH_CONTRACT,
+        npcPopulationPreview:npcCustomizationPopulation,
+        referenceDrivenIdeaCount:referenceDrivenAssetIdeas.filter(row=>row.domain==='CHARACTER').length,
+        playerAndNpcShareAssetPool:true,
+        productionVerified:false,
+        gameplayAuthority:false
+      }),
+      baseArchetypes:freezeList(companyLibrary?.characterPreparation?.baseArchetypes||[]),
+      modularParts:freezeList(companyLibrary?.characterPreparation?.modularParts||[]),
+      weaponPacks:freezeList(unique([...(companyLibrary?.actionMotionLibrary?.weaponPacks||[]),...(companyRegistry?.duelCombatMotion?.weaponFamilies||[])])),
+      survivalWildlife:freeze({
+        enabled:companyRegistry?.survivalWildlifePack?.status==='PREPARED_SEMANTIC_LIBRARY',
+        requested:survivalWildlifeRequested,
+        requestedSpecies:requestedWildlifeSpecies,
+        species:freezeList(companyRegistry?.survivalWildlifePack?.species||[]),
+        playerSkins:freezeList(companyRegistry?.survivalWildlifePack?.playerSkins||[]),
+        visualQuality:freeze(companyRegistry?.survivalWildlifePack?.visualQuality||{}),
+        motionQuality:freezeList(companyRegistry?.survivalWildlifePack?.motionQuality||[]),
+        reference:freeze(companyRegistry?.survivalWildlifePack?.reference||{}),
+        playerMotionPreview:survivalWildlifeRequested?freeze(createSurvivalPlayerMotionProfile({
+          platform:resolvedTarget==='roblox'?'ROBLOX':'UNITY',
+          tool:requestedSurvivalTool
+        })):null,
+        wildlifeVisualPreview:survivalWildlifeRequested?freeze(createSurvivalWildlifeAssetProfile({
+          species:requestedWildlifeSpecies||'BEAR',
+          platform:resolvedTarget==='roblox'?'ROBLOX':'UNITY'
+        })):null,
+        wildlifeMotionPreview:survivalWildlifeRequested?freeze(createSurvivalWildlifeMotionProfile({
+          species:requestedWildlifeSpecies||'BEAR',
+          platform:resolvedTarget==='roblox'?'ROBLOX':'UNITY'
+        })):null,
+        runtimeVerificationRequired:companyRegistry?.survivalWildlifePack?.productionVerified!==true
+      }),
+      duelCombatMotion:freeze({
+        enabled:companyRegistry?.duelCombatMotion?.status==='PREPARED_SEMANTIC_LIBRARY',
+        requested:duelCombatRequested,
+        requestedWeaponFamily,
+        requestedMartialStyle,
+        requestedCombatRole,
+        authoringPreview:duelCombatRequested?freeze(createDuelCombatAuthoringRecipe({
+          weaponFamily:requestedWeaponFamily||'UNARMED',
+          martialStyle:requestedMartialStyle||'MMA_HYBRID',
+          role:requestedCombatRole,
+          platform:resolvedTarget==='roblox'?'ROBLOX':'UNITY'
+        })):null,
+        target:clean(companyRegistry?.duelCombatMotion?.target)||null,
+        implementation:clean(companyRegistry?.duelCombatMotion?.implementation)||null,
+        productionVerified:companyRegistry?.duelCombatMotion?.productionVerified===true,
+        weaponFamilies:freezeList(companyRegistry?.duelCombatMotion?.weaponFamilies||[]),
+        unarmedStyles:freezeList(companyRegistry?.duelCombatMotion?.unarmedStyles||[]),
+        requiredRoles:freezeList(companyRegistry?.duelCombatMotion?.requiredRoles||[]),
+        commonCombatCoverage:freezeList(companyRegistry?.duelCombatMotion?.commonCombatCoverage||[]),
+        qualityRequirements:freezeList(companyRegistry?.duelCombatMotion?.qualityRequirements||[]),
+        runtimeVerificationRequired:companyRegistry?.duelCombatMotion?.productionVerified!==true,
+        exactThirdPartyClipCopyForbidden:companyRegistry?.rules?.referenceGameClipCopyForbidden===true
+      }),
+      motionMinimums:freeze(companyLibrary?.actionMotionLibrary?.minimumCoverage||{}),
+      qualityRequirements:freezeList(companyLibrary?.actionMotionLibrary?.qualityRequirements||[]),
+      reusableLibraries:freezeList(companyLibrary?.reusableLibraries||[]),
+      preparedArtifactMayNotClaimProductionPass:companyLibrary?.promotionRules?.preparedArtifactMayNotClaimProductionPass===true,
+      runtimeVerifiedConsumerRequiredBeforePromotion:companyLibrary?.promotionRules?.runtimeVerifiedConsumerRequiredBeforeCompanyAssetPromotion===true,
+      platformSpecificReauthoringRequired:companyLibrary?.promotionRules?.platformSpecificReauthoringRequired===true,
+      mandatoryConsumer:companyLibrary?.consumption?.requiredForEveryNativeGameDevelopment===true&&['unity','roblox','web'].includes(resolvedTarget),
+      lookupBeforeAssetChoice:companyLibrary?.consumption?.lookupBeforeAssetChoice===true,
+      externalGapFillBeforeNewAuthoring:companyLibrary?.gapFill?.enabled===true,
+      gapFillOrder:freezeList(companyLibrary?.gapFill?.order||[]),
+      studioMotionTarget:clean(companyLibrary?.studioMotionProgram?.target)||null,
+      studioMotionPriority:freezeList(companyLibrary?.studioMotionProgram?.priorityBootstrap||[]),
+      baseMotionQualityWorkSession:freeze(companyLibrary?.studioMotionProgram?.baseQualityWorkSession||{}),
+      humanoidFoundation:freeze(companyLibrary?.studioMotionProgram?.humanoidFoundation||{}),
+      creatureFamilies:freezeList(companyLibrary?.studioMotionProgram?.creatureFamilies||[]),
+      bipedCreature:freeze({
+        enabled:companyLibrary?.bipedCreatureMotionStudio?.status==='ACTIVE_EXECUTABLE_CONTRACT',
+        target:clean(companyLibrary?.bipedCreatureMotionStudio?.target)||null,
+        taxonomy:freeze(companyLibrary?.bipedCreatureMotionStudio?.taxonomy||{}),
+        sharedRigDoesNotImplySharedMotionIdentity:companyLibrary?.bipedCreatureMotionStudio?.sharedRigDoesNotImplySharedMotionIdentity===true,
+        speedScaleOnlyVariationForbidden:companyLibrary?.bipedCreatureMotionStudio?.speedScaleOnlyVariationForbidden===true,
+        specialBodyPartBindings:freezeList(companyLibrary?.bipedCreatureMotionStudio?.specialBodyPartBindings||[]),
+        minotaurProfile:freeze(companyLibrary?.bipedCreatureMotionStudio?.minotaurProfile||{}),
+        goblinProfile:freeze(companyLibrary?.bipedCreatureMotionStudio?.goblinProfile||{}),
+        runtimeQa:freezeList(companyLibrary?.bipedCreatureMotionStudio?.runtimeQa||[])
+      }),
+      styleVariants:freeze({
+        enabled:companyLibrary?.styleVariantTransformation?.status==='ACTIVE_EXECUTABLE_CONTRACT',
+        target:clean(companyLibrary?.styleVariantTransformation?.target)||null,
+        supportedStyles:freezeList(companyLibrary?.styleVariantTransformation?.supportedStyleFamilies||[]),
+        transformAxes:freezeList(companyLibrary?.styleVariantTransformation?.transformAxes||[]),
+        cartoonProfile:freeze(companyLibrary?.styleVariantTransformation?.cartoonProfile||{}),
+        interLibraryBindings:freezeList(companyLibrary?.styleVariantTransformation?.interLibraryBindings||[]),
+        graphRule:clean(companyLibrary?.styleVariantTransformation?.graphRule)||null,
+        styleLockAlwaysWins:companyLibrary?.styleVariantTransformation?.styleLockAlwaysWins===true,
+        gameplayAuthorityImmutable:companyLibrary?.styleVariantTransformation?.preservationRules?.gameplayBalanceSaveProgressionEconomyHitCooldownMultiplayerIntentImmutable===true,
+        rootMotionEnvelopeRequired:companyLibrary?.styleVariantTransformation?.preservationRules?.rootMotionMustRespectAuthoritativeMovementEnvelope===true,
+        contactMarkersSynchronized:companyLibrary?.styleVariantTransformation?.preservationRules?.contactMarkersMustRemainSynchronized===true,
+        sameSourceMayHaveMultipleStyleVariants:companyLibrary?.styleVariantTransformation?.preservationRules?.sameSourceCanProduceMultipleStyleVariants===true,
+        runtimeVerificationRequired:companyLibrary?.styleVariantTransformation?.preservationRules?.styleVariantPromotionRequiresTargetGameRuntimeVerification===true
+      }),
+      motionDirector:freeze({
+        enabled:companyLibrary?.motionDirectorSystem?.status==='ACTIVE_EXECUTABLE_CONTRACT',
+        target:clean(companyLibrary?.motionDirectorSystem?.target)||null,
+        implementation:clean(companyLibrary?.motionDirectorSystem?.implementation)||null,
+        internalModuleOnly:companyLibrary?.motionDirectorSystem?.internalModuleOnly===true,
+        continuousExpansion:companyLibrary?.motionDirectorSystem?.continuousExpansion?.enabled===true,
+        noArtificialMotionCategoryCap:companyLibrary?.motionDirectorSystem?.continuousExpansion?.noArtificialMotionCategoryCap===true,
+        noArtificialCombinationCap:companyLibrary?.motionDirectorSystem?.continuousExpansion?.noArtificialCombinationCap===true,
+        compositionChannels:freezeList(companyLibrary?.motionDirectorSystem?.compositionChannels||[]),
+        motionDNAFields:freezeList(companyLibrary?.motionDirectorSystem?.motionDNAFields||[]),
+        motionFamilies:freeze(companyLibrary?.motionDirectorSystem?.motionFamilies||{}),
+        grammars:freeze(companyLibrary?.motionDirectorSystem?.motionGrammar||{}),
+        compatibilityDimensions:freezeList(companyLibrary?.motionDirectorSystem?.compatibilityGraph?.dimensions||[]),
+        contextInputs:freezeList(companyLibrary?.motionDirectorSystem?.contextSelector?.inputs||[]),
+        reactionInputs:freezeList(companyLibrary?.motionDirectorSystem?.reactionMatcher?.inputs||[]),
+        pairFamilies:freezeList(companyLibrary?.motionDirectorSystem?.pairMotion?.families||[]),
+        speciesSignatureSlots:freezeList(companyLibrary?.motionDirectorSystem?.speciesSignature?.slots||[]),
+        mutationAllowed:freezeList(companyLibrary?.motionDirectorSystem?.motionMutation?.allowed||[]),
+        variationMemory:freeze(companyLibrary?.motionDirectorSystem?.variationMemory||{}),
+        libraryGraphNodes:freezeList(companyLibrary?.motionDirectorSystem?.libraryInterlink?.nodes||[]),
+        platformAdapters:freeze(companyLibrary?.motionDirectorSystem?.platformAdapters||{}),
+        runtimeQa:freezeList(companyLibrary?.motionDirectorSystem?.runtimeQa||[]),
+        transitionDirector:freeze(companyLibrary?.motionDirectorSystem?.transitionDirector||{}),
+        automaticContactQa:freeze(companyLibrary?.motionDirectorSystem?.automaticContactQa||{}),
+        gameplayEventMotionBinding:freeze(companyLibrary?.motionDirectorSystem?.gameplayEventMotionBinding||{}),
+        proceduralMotionLayer:freeze(companyLibrary?.motionDirectorSystem?.proceduralMotionLayer||{}),
+        groupMotionDirector:freeze(companyLibrary?.motionDirectorSystem?.groupMotionDirector||{}),
+        multiActorMotion:freeze(companyLibrary?.motionDirectorSystem?.multiActorMotion||{}),
+        emotionIntentLayer:freeze(companyLibrary?.motionDirectorSystem?.emotionIntentLayer||{}),
+        motionLod:freeze(companyLibrary?.motionDirectorSystem?.motionLod||{}),
+        motionLineage:freeze(companyLibrary?.motionDirectorSystem?.motionLineage||{}),
+        runtimeMotionLearning:freeze(companyLibrary?.motionDirectorSystem?.runtimeMotionLearning||{}),
+        gameplayAuthority:companyLibrary?.motionDirectorSystem?.authorityGuard?.motionDirectorOwnsPresentationSelectionAndCompositionOnly===true?false:null
+      }),
+      motionBootstrap:freeze({
+        status:clean(companyRegistry?.motionBootstrap?.status)||null,
+        productionVerified:companyRegistry?.motionBootstrap?.productionVerified===true,
+        setCount:Array.isArray(companyRegistry?.motionBootstrap?.sets)?companyRegistry.motionBootstrap.sets.length:0,
+        setIds:freezeList((companyRegistry?.motionBootstrap?.sets||[]).map(row=>clean(row.id)).filter(Boolean)),
+        archetypes:freezeList((companyRegistry?.motionBootstrap?.sets||[]).map(row=>clean(row.archetype)).filter(Boolean)),
+        bodyPlans:freezeList([...new Set((companyRegistry?.motionBootstrap?.sets||[]).map(row=>clean(row.bodyPlan)).filter(Boolean))]),
+        platformTargets:freezeList(companyRegistry?.motionBootstrap?.platformTargets||[]),
+        verificationRule:clean(companyRegistry?.motionBootstrap?.verificationRule)||null
+      }),
+      motionAutoGapFill:freeze({
+        enabled:motionAutoGapActive,
+        target:'AUTOMATIC_MOTION_COVERAGE_GAP_FILL',
+        scanTriggers:freezeList(companyLibrary?.autoMotionCoverageGapFill?.scanTriggers||[]),
+        requiredCoverageGroups:freezeList(companyLibrary?.autoMotionCoverageGapFill?.requiredCoverageGroups||[]),
+        fillOrder:freezeList(companyLibrary?.autoMotionCoverageGapFill?.fillOrder||[]),
+        baselineMinimums:freeze(companyLibrary?.autoMotionCoverageGapFill?.baselineMinimums||{}),
+        bodyPlanAdjustments:freeze(companyLibrary?.autoMotionCoverageGapFill?.bodyPlanAdjustments||{}),
+        preparedSemanticNeverVerified:companyLibrary?.autoMotionCoverageGapFill?.promotionGate?.preparedSemanticNeverEqualsRuntimeVerified===true,
+        usagePriorityEnabled:companyLibrary?.autoMotionCoverageGapFill?.usagePriority?.enabled===true,
+        duplicateControlEnabled:companyLibrary?.autoMotionCoverageGapFill?.duplicateControl?.enabled===true,
+        auditedSetCount:motionAutoFillPlans.length,
+        incompleteSetCount:motionAutoFillPlans.filter(row=>!row.complete).length,
+        verifiedCompleteSetCount:motionAutoFillPlans.filter(row=>row.verifiedComplete).length,
+        plannedSemanticSeedCount:motionAutoFillPlans.reduce((n,row)=>n+row.semanticSeeds.length,0),
+        plans:freezeList(prioritizedMotionAutoFillPlans),
+        // 기존 자산 제작·선택 흐름에 묶인 공용 직업/스킬/몬스터 모션 데이터.
+        sharedGenreKits:freeze({
+          state:sharedMotionRequestState,genre:sharedMotionGenre||null,
+          platform:resolvedTarget.toUpperCase(),
+          career:sharedMotionCareer,monster:sharedMotionMonster,
+          careers:sharedMotionCareers,monsters:sharedMotionMonsters,
+          unresolvedCareers:sharedMotionUnresolvedCareers,
+          unresolvedSpecies:sharedMotionUnresolvedSpecies,
+          preparedSemanticCannotBeVerifiedRuntime:true,
+          nativeEngineRigAndContactQaRequired:true,
+          gameplayAndSaveAuthorityRetained:true,
+          newPipelineCreated:false
+        })
+      }),
+      studioAssetUniverse:freeze({
+        enabled:universeActive,
+        target:clean(universeContract?.target)||null,
+        implementation:clean(universeContract?.implementation)||null,
+        internalModuleOnly:universeContract?.internalModuleOnly===true,
+        phases:freeze(universeContract?.phases||{}),
+        families:freeze(Object.keys(universeContract?.families||{})),
+        creatureBodyPlanTargetMinimum:Number(universeContract?.creatureUniverse?.bodyPlanTargetMinimum||0),
+        creatureSpeciesTargetMinimum:Number(universeContract?.creatureUniverse?.speciesTargetMinimum||0),
+        creatureBodyPlans:freezeList(universeContract?.creatureUniverse?.bodyPlans||[]),
+        creatureSpecies:freezeList(universeContract?.creatureUniverse?.species||[]),
+        clothingLayerSlots:freezeList(universeContract?.clothingAndArmor?.layerSlots||[]),
+        clothingThemes:freezeList(universeContract?.clothingAndArmor?.themes||[]),
+        buildingThemes:freezeList(universeContract?.buildingGrammar?.themes||[]),
+        buildingRoomKits:freezeList(universeContract?.buildingGrammar?.roomKits||[]),
+        biomes:freezeList(universeContract?.biomeDna?.biomes||[]),
+        materialSurfaces:freezeList(universeContract?.materialLibrary?.surfaces||[]),
+        audioFamilies:freezeList(universeContract?.audioVariation?companyRegistry?.studioAssetUniverse?.audioCatalog?.families||[]:[]),
+        baseMaterialLibrary:freeze({
+          status:clean(companyRegistry?.baseMaterialLibrary?.status)||null,
+          productionVerified:companyRegistry?.baseMaterialLibrary?.productionVerified===true,
+          atomCount:Number(companyRegistry?.baseMaterialLibrary?.atomCount||0),
+          families:freeze(companyRegistry?.baseMaterialLibrary?.families||{}),
+          mutationAxes:freezeList(companyRegistry?.baseMaterialLibrary?.mutationAxes||[]),
+          combinationRules:freeze(companyRegistry?.baseMaterialLibrary?.combinationRules||{})
+        }),
+        variantRecipeTemplates:freezeList(companyRegistry?.variantRecipeTemplates||[]),
+        identityBudgets:freeze(companyRegistry?.identityBudgets||{}),
+        baseMaterialRotation:freeze({
+          policy:freeze(companyRegistry?.baseMaterialRotation||{}),
+          current:freeze(studioUniversePlan?.baseMaterialRotation||{})
+        }),
+        gameVisualDna:freeze(studioUniversePlan?.gameVisualDna||{}),
+        loadout:freeze(studioUniversePlan?.loadout||{}),
+        futureDemand:freeze(studioUniversePlan?.futureDemand||{}),
+        usageFeedback:freeze(studioUniversePlan?.usageFeedback||{}),
+        testbed:freeze(studioUniversePlan?.testbed||{}),
+        quality120:freeze(studioUniversePlan?.quality120||{}),
+        coverage:freeze(studioUniversePlan?.coverage||{}),
+        heatmap:freezeList(studioUniversePlan?.heatmap?.rows||[]),
+        highestPriorityGap:freeze(studioUniversePlan?.heatmap?.highestPriorityGap||null),
+        gapFill:freeze(studioUniversePlan?.gapFill||{}),
+        plannedSemanticSeedCount:Number(studioUniversePlan?.gapFill?.actions?.reduce((n,row)=>n+(row.semanticSeeds?.length||0),0)||0),
+        autonomous24h:universeContract?.autonomousGapFill24h?.enabled===true,
+        preparedSemanticMayNotClaimVerified:universeContract?.autonomousGapFill24h?.preparedSemanticMayNotClaimVerified===true,
+        actualRuntimeConsumerRequiredBeforePromotion:universeContract?.autonomousGapFill24h?.actualRuntimeConsumerRequiredBeforePromotion===true,
+        existingCanonicalLearningChainOnly:universeContract?.runtimeLearning?.existingCanonicalLearningChainOnly===true,
+        conceptDirector:freeze({
+          enabled:universeContract?.conceptDirector?.enabled===true,
+          presetFamilies:freezeList(universeContract?.conceptDirector?.presetFamilies||[]),
+          requested:freeze(studioUniversePlan?.concept||{}),
+          axes:freeze(universeContract?.conceptDirector?.axes||{}),
+          weightedBlendAllowed:universeContract?.conceptDirector?.weightedBlendAllowed===true,
+          styleLockWins:universeContract?.conceptDirector?.gameStyleLockWinsOverGenericPreset===true,
+          conceptConflictQaRequired:universeContract?.conceptDirector?.conceptConflictQaRequired===true,
+          propagation:freezeList(universeContract?.conceptDirector?.conceptMustPropagateTo||[])
+        }),
+        worldGenerationStudio:freeze({
+          enabled:universeContract?.worldGenerationStudio?.enabled===true,
+          implementation:clean(universeContract?.worldGenerationStudio?.implementation)||null,
+          referenceInputs:freezeList(universeContract?.worldGenerationStudio?.referenceAbstraction?.allowedInputs||[]),
+          extractOnly:freezeList(universeContract?.worldGenerationStudio?.referenceAbstraction?.extractOnly||[]),
+          directLayoutCopyForbidden:universeContract?.worldGenerationStudio?.referenceAbstraction?.directMapLayoutLandmarkOrDistinctiveSceneCopyForbidden===true,
+          mapDnaFields:freezeList(universeContract?.worldGenerationStudio?.mapDnaFields||[]),
+          generationPipeline:freezeList(universeContract?.worldGenerationStudio?.generationPipeline||[]),
+          routeGrammar:freeze(universeContract?.worldGenerationStudio?.routeGrammar||{}),
+          streaming:freeze(universeContract?.worldGenerationStudio?.runtimeStreaming||{}),
+          learning:freeze(universeContract?.worldGenerationStudio?.learning||{}),
+          visionObservationContract:freeze(universeContract?.worldGenerationStudio?.referenceAbstraction?.visionObservationContract||{}),
+          referenceImageStudies,
+          readyObservationCount:referenceImageStudies.filter(row=>row.request?.ready&&row.observation?.valid).length,
+          verifiedObservationCount:referenceImageStudies.filter(row=>row.observation?.verifiedAgainstSource===true).length
+        })
+      }),
+      retargetCleanupRequirements:freezeList(companyLibrary?.studioMotionProgram?.retargetCleanupRequirements||[]),
+      unarmedCombat:freeze({
+        enabled:companyLibrary?.unarmedCombatStudio?.status==='ACTIVE_EXECUTABLE_CONTRACT',
+        target:clean(companyLibrary?.unarmedCombatStudio?.target)||null,
+        noArtificialStyleOrMotionCap:companyLibrary?.unarmedCombatStudio?.noArtificialStyleOrMotionCap===true,
+        styleFamilies:freezeList(companyLibrary?.unarmedCombatStudio?.supportedStyleFamilies||[]),
+        motionFamilies:freeze(companyLibrary?.unarmedCombatStudio?.motionFamilies||{}),
+        comboRoles:freezeList(companyLibrary?.unarmedCombatStudio?.comboMotionGrammar?.roles||[]),
+        motionMetadata:freezeList(companyLibrary?.unarmedCombatStudio?.comboMotionGrammar?.motionMetadata||[]),
+        qualityRequirements:freezeList(companyLibrary?.unarmedCombatStudio?.qualityRequirements||[]),
+        timingMarkersCannotOwnGameplayRules:companyLibrary?.unarmedCombatStudio?.comboMotionGrammar?.animationMayExposeTimingMarkersButAuthoritativeHitboxDamageCooldownAndComboRulesRemainGameplayOwned===true,
+        externalLicensedMotionGapFill:companyLibrary?.unarmedCombatStudio?.externalMotionUse?.searchExternalLicensedMotionBeforeAuthoringMissingCoverage===true,
+        platformNativeRuntimeVerificationRequired:companyLibrary?.unarmedCombatStudio?.externalMotionUse?.retargetCleanupAndPlatformNativeRuntimeValidationRequired===true
+      }),
+      verifiedCompanyAssetCount:verifiedCompanyManifestAssets(companyRegistry).length,
+      externalSourceCount:Array.isArray(companyRegistry?.externalSources)?companyRegistry.externalSources.length:0,
+      externalSourceIds:freezeList((companyRegistry?.externalSources||[]).map(row=>clean(row.id)).filter(Boolean))
+    }),
+    highEndVisual:freeze({
+      enabled:highEndActive,
+      target:clean(highEnd?.target)||null,
+      visualTargetFrames:freezeList(highEnd?.visualTargetFrames?.roles||[]),
+      defaultAssetCategories:freezeList(highEnd?.defaultAssetApplication?.categories||[]),
+      mutationCapabilities:freezeList(highEnd?.assetMutationAndExpansion?.allowedCapabilities||[]),
+      heroQualityTargets:freezeList(highEnd?.qualityHierarchy?.HERO||[]),
+      worldIdentityTargets:freezeList(highEnd?.qualityHierarchy?.WORLD_IDENTITY||[]),
+      backgroundAndEnvironmentFirstClass:highEnd?.defaultAssetApplication?.backgroundAndEnvironmentFirstClass===true,
+      antiKitbashGateRequired:highEnd?.cohesion?.antiKitbashGateRequired===true,
+      internalPlatformReleasePresentationGateRequired:highEnd?.internalPlatformReleasePresentationGateRequired===true,
+      publicReleasePresentationGateRequired:highEnd?.publicReleasePresentationGateRequired===true,
+      presentationCompletionIsTerminal:highEnd?.presentationCompletionIsTerminal===true,
+      continuousEvolution:highEnd?.continuousEvolution?.enabled===true,
+      cinematicDirectionRequired:highEnd?.cinematicDirection?.enabled===true,
+      ownerChangeRequestStabilityRequired:highEnd?.ownerChangeRequestStability?.enabled===true
+    }),
+    capabilities:freeze({
+      webDirectAuthoring:WEB_DIRECT_AUTHORING,
+      unityDirectAuthoring:UNITY_DIRECT_AUTHORING,
+      robloxDirectAuthoring:ROBLOX_DIRECT_AUTHORING,
+      binaryAuthoringKinds:BINARY_AUTHORING_KINDS,
+      canChooseReuse:true,
+      canChooseDirectAuthoring:['web','unity','roblox'].includes(resolvedTarget),
+      canRequestGenerator:true
+    }),
+    summary:freeze({
+      decisionCount:decisions.length,
+      reuseCandidateTypes:reuseCount,
+      sameGameRobloxCandidateTypes:sameGameCount,
+      discoveredSameGameRobloxAssets:sameGameRobloxAssets.length,
+      baseMaterialSelectedAtoms:baseMaterialLoadout.selectedAtomCount,
+      robloxSelectionHandoffRequired:baseMaterialLoadout.robloxSelectionHandoff.handoffRequired,
+      companyCandidateTypes:companyCount,
+      repositoryCandidateTypes:repositoryCount,
+      externalCandidateTypes:externalCount,
+      directAuthorableTypes:directCount,
+      missingSelectorTypes:(selector.missingTypes||[]).length,
+      heroModelRequested:modelRouting.heroRequested,
+      selectedAssetModel:modelRouting.selectedModel,
+      dccAuthoringRequiredTypes:nativeAuthoringExecution.dcc.requiredTypes.length,
+      nativeTextAuthoringRequiredTypes:nativeAuthoringExecution.nativeText.requiredTypes.length
+    }),
+    policy:freeze({
+      qualityAndGameIdentityFirst:true,
+      artDirectionStyleLockRequiredBeforeAssetChoice:true,
+      backgroundMustMatchWorldRegionAndNarrativeContext:true,
+      monsterVisualMustMatchWorldEcologyAndCombatRole:true,
+      actionActorStateSetRequired:freezeList(['IDLE','MOVE','ATTACK','HIT','DEATH']),
+      webPresentationMustPassBeforeNativeHandoff:false,
+      unityWebValidationSurfaceOnly:true,
+      nativeDevelopmentAdmissionUsesMinimumDesign:true,
+      defaultPurposefulAssetsRequired:highEnd?.defaultAssetApplication?.enabled===true,
+      assetMutationAndExpansionRequired:highEnd?.assetMutationAndExpansion?.enabled===true,
+      environmentAndBackgroundFirstClass:highEnd?.defaultAssetApplication?.backgroundAndEnvironmentFirstClass===true,
+      visualTargetFramesRequired:highEnd?.visualTargetFrames?.required===true,
+      antiKitbashGateRequired:highEnd?.cohesion?.antiKitbashGateRequired===true,
+      beforeAfterVisualRegressionRequired:highEnd?.runtimeQa?.beforeAfterVisualRegressionRequired===true,
+      existingAssetIsCandidateNotMandatory:true,
+      crossPlatformWebAssetDirectReuseForbidden:true,
+      nativeReuseRequiresTargetCompatibility:true,
+      licenseAndCommercialUseGateRequired:true,
+      animationEvidenceRequiredForActors:true,
+      mobilePerformanceRequired:true,
+      noEmojiPlaceholder:true,
+      noGeometricPlaceholder:true,
+      noPlaceholderMonsterOrCharacter:true,
+      noContextMismatchBackground:true,
+      directAuthoredSvgCanvasMustBeFinalQualityNotPlaceholder:true,
+      nativeProceduralAuthoringMustBeFinalQualityNotPrimitivePlaceholder:true,
+      composedLowPolyRequiresMultipleMeaningfulPartsAndStyleLock:true,
+      binaryAssetsDirectTextEditForbidden:true,
+      gameplaySaveProgressionEconomyMutationForbiddenForAssetReasons:true,
+      sourceAndTransformProvenanceRequiredForReuse:true,
+      authoringGeneratorRequestDoesNotCountAsAssetCompleted:true,
+      assetUseRequiresRuntimeVisualQa:true,
+      siblingTopLevelGraphicsTasksForbidden:true,
+      internalModuleMayNotSelfAcceptGraphicsPass:true,
+      allAssetDecisionsFanInToGraphicsProductionRoot:true,
+      continuousPresentationEvolution:highEnd?.continuousEvolution?.enabled===true,
+      graphicsPassIsCheckpointNotTerminal:highEnd?.graphicsPassMeaning==='VERIFIED_PRESENTATION_CHECKPOINT_NOT_TERMINAL_COMPLETION',
+      highEndPresentationCompletionIsReleaseGate:false,
+      ownerChangeRequestStabilityRequired:highEnd?.ownerChangeRequestStability?.enabled===true,
+      companyGraphicsLibrary24h:companyLibraryActive,
+      companyLibraryLookupRequiredBeforeNativeAssetChoice:companyLibrary?.consumption?.lookupBeforeAssetChoice===true,
+      sameGameRobloxAssetDiscoveryEnabled:resolvedTarget==='roblox',
+      sameGameRobloxAssetIsCandidateOnlyUntilRuntimeVerified:true,
+      unverifiedSameGameRobloxAssetDoesNotOutrankVerifiedCompanyAsset:true,
+      existingRepositoryInventoryBeforeExternal:companyLibrary?.gapFill?.order?.[0]==='INVENTORY_EXISTING_REPOSITORY_ASSETS',
+      externalGapFillBeforeNewAuthoring:companyLibrary?.gapFill?.enabled===true,
+      unityRobloxLibraryVariantsSeparated:companyLibrary?.promotionRules?.platformSpecificReauthoringRequired===true,
+      actionReadyMotionVarietyRequired:companyLibraryActive,
+      studioGradeMotionRequired:companyLibrary?.studioMotionProgram?.target==='STUDIO_GRADE_GAME_MOTION',
+      unarmedVersusActionMotionRequired:companyLibrary?.unarmedCombatStudio?.status==='ACTIVE_EXECUTABLE_CONTRACT',
+      unarmedStyleResearchNoArtificialCap:companyLibrary?.unarmedCombatStudio?.noArtificialStyleOrMotionCap===true,
+      wuxiaUnarmedMotionResearch:companyLibrary?.unarmedCombatStudio?.supportedStyleFamilies?.includes('WUXIA_UNARMED_FANTASY')===true,
+      unarmedAnimationMarkersCannotOwnGameplayRules:companyLibrary?.unarmedCombatStudio?.comboMotionGrammar?.animationMayExposeTimingMarkersButAuthoritativeHitboxDamageCooldownAndComboRulesRemainGameplayOwned===true,
+      pairedThrowPlatformRuntimeVerificationRequired:companyLibrary?.unarmedCombatStudio?.platformAdaptation?.pairedTwoActorThrowAlignmentMustBeReauthoredAndRuntimeVerifiedPerPlatform===true,
+      retargetAndCleanupRequiredForExternalMotion:companyLibrary?.studioMotionProgram?.externalMotionUse?.retargetAndCleanupRequired===true,
+      speciesMotionStudyRequired:companyLibrary?.studioMotionProgram?.creatureRules?.speciesReferenceStudyRequired===true,
+      bipedCreatureBodyPlanMotionRequired:companyLibrary?.bipedCreatureMotionStudio?.status==='ACTIVE_EXECUTABLE_CONTRACT',
+      sharedRigDoesNotImplySharedMotionIdentity:companyLibrary?.bipedCreatureMotionStudio?.sharedRigDoesNotImplySharedMotionIdentity===true,
+      bipedSpeedScaleOnlyVariationForbidden:companyLibrary?.bipedCreatureMotionStudio?.speedScaleOnlyVariationForbidden===true,
+      styleVariantDerivationAllowed:companyLibrary?.styleVariantTransformation?.status==='ACTIVE_EXECUTABLE_CONTRACT',
+      cartoonStyleVariantAllowed:companyLibrary?.styleVariantTransformation?.supportedStyleFamilies?.includes('CARTOON')===true,
+      styleVariantPreservesGameplayAuthority:companyLibrary?.styleVariantTransformation?.preservationRules?.gameplayBalanceSaveProgressionEconomyHitCooldownMultiplayerIntentImmutable===true,
+      creatureLibraryGraphInterlinkRequired:Array.isArray(companyLibrary?.styleVariantTransformation?.interLibraryBindings)&&companyLibrary.styleVariantTransformation.interLibraryBindings.includes('CREATURE_RIG_LIBRARY')&&companyLibrary.styleVariantTransformation.interLibraryBindings.includes('ACTION_MOTION_LIBRARY'),
+      composableMotionDirectorRequired:companyLibrary?.motionDirectorSystem?.status==='ACTIVE_EXECUTABLE_CONTRACT',
+      motionDirectorContinuousExpansion:companyLibrary?.motionDirectorSystem?.continuousExpansion?.enabled===true,
+      motionDirectorNoArtificialCombinationCap:companyLibrary?.motionDirectorSystem?.continuousExpansion?.noArtificialCombinationCap===true,
+      motionDNARequired:Array.isArray(companyLibrary?.motionDirectorSystem?.motionDNAFields)&&companyLibrary.motionDirectorSystem.motionDNAFields.includes('BODY_PLAN')&&companyLibrary.motionDirectorSystem.motionDNAFields.includes('COMBAT_ROLE'),
+      motionCompatibilityGraphRequired:companyLibrary?.motionDirectorSystem?.compatibilityGraph?.required===true,
+      contextMotionSelectorRequired:companyLibrary?.motionDirectorSystem?.contextSelector?.enabled===true,
+      reactionMatcherRequired:companyLibrary?.motionDirectorSystem?.reactionMatcher?.enabled===true,
+      pairMotionRequired:companyLibrary?.motionDirectorSystem?.pairMotion?.enabled===true,
+      variationMemoryRequired:companyLibrary?.motionDirectorSystem?.variationMemory?.enabled===true,
+      transitionDirectorRequired:companyLibrary?.motionDirectorSystem?.transitionDirector?.enabled===true,
+      automaticContactQaRequired:companyLibrary?.motionDirectorSystem?.automaticContactQa?.enabled===true,
+      gameplayEventMotionBindingRequired:companyLibrary?.motionDirectorSystem?.gameplayEventMotionBinding?.enabled===true,
+      proceduralMotionLayerRequired:companyLibrary?.motionDirectorSystem?.proceduralMotionLayer?.enabled===true,
+      groupMotionDirectorRequired:companyLibrary?.motionDirectorSystem?.groupMotionDirector?.enabled===true,
+      multiActorMotionRequired:companyLibrary?.motionDirectorSystem?.multiActorMotion?.enabled===true,
+      emotionIntentLayerRequired:companyLibrary?.motionDirectorSystem?.emotionIntentLayer?.enabled===true,
+      motionLodRequired:companyLibrary?.motionDirectorSystem?.motionLod?.enabled===true,
+      motionLineageRequired:companyLibrary?.motionDirectorSystem?.motionLineage?.enabled===true,
+      verifiedRuntimeMotionLearningRequired:companyLibrary?.motionDirectorSystem?.runtimeMotionLearning?.enabled===true,
+      preparedSemanticCannotTeachPositiveMastery:companyLibrary?.motionDirectorSystem?.runtimeMotionLearning?.preparedSemanticMayNotIncreaseMastery===true,
+      rawRuntimeTelemetryDirectTrainingForbidden:companyLibrary?.motionDirectorSystem?.runtimeMotionLearning?.rawTelemetryMayNotCreateTrainingSample===true,
+      preparedSemanticMotionSetsDoNotCountAsVerified:companyRegistry?.motionBootstrap?.status==='PREPARED_SEMANTIC_LIBRARY'&&companyRegistry?.motionBootstrap?.productionVerified!==true,
+      automaticMotionCoverageGapFill:motionAutoGapActive,
+      automaticMotionGapSemanticPreparationAllowed:companyLibrary?.autoMotionCoverageGapFill?.semanticGapPreparation?.enabled===true,
+      automaticMotionGapMayNotSelfPromote:companyLibrary?.autoMotionCoverageGapFill?.semanticGapPreparation?.mayNotPromoteCompanyAsset===true,
+      motionGapUsagePriorityRequired:companyLibrary?.autoMotionCoverageGapFill?.usagePriority?.enabled===true,
+      motionGapDuplicateSuppressionRequired:companyLibrary?.autoMotionCoverageGapFill?.duplicateControl?.enabled===true,
+      motionBootstrapAvailable:Array.isArray(companyRegistry?.motionBootstrap?.sets)&&companyRegistry.motionBootstrap.sets.length>0,
+      studioAssetUniverseRequired:universeActive,
+      universalAssetCoverageScannerRequired:universeContract?.universalCoverageScanner?.enabled===true,
+      crossAssetCompatibilityRequired:universeContract?.crossAssetCompatibilityGraph?.enabled===true,
+      assetIdentityQaRequired:universeContract?.assetIdentityQa?.enabled===true,
+      styleBibleGeneratorRequired:universeContract?.styleBibleGenerator?.enabled===true,
+      clothingLayerCompatibilityRequired:universeContract?.clothingAndArmor?.layerCompatibilityRequired===true,
+      buildingGrammarRequired:Array.isArray(universeContract?.buildingGrammar?.hardRules)&&universeContract.buildingGrammar.hardRules.length>0,
+      biomeDnaRequired:Array.isArray(universeContract?.biomeDna?.biomes)&&universeContract.biomeDna.biomes.length>0,
+      libraryHeatmapRequired:universeContract?.libraryHeatmap?.enabled===true,
+      autonomousLibraryPopulation24h:universeContract?.autonomousGapFill24h?.enabled===true,
+      semanticAssetSeedCannotSelfPromote:universeContract?.autonomousGapFill24h?.preparedSemanticMayNotClaimVerified===true,
+      universalAssetLearningUsesExistingCanonicalChain:universeContract?.runtimeLearning?.existingCanonicalLearningChainOnly===true,
+      conceptDirectorRequired:universeContract?.conceptDirector?.enabled===true,
+      weightedConceptBlendAllowed:universeContract?.conceptDirector?.weightedBlendAllowed===true,
+      conceptConflictQaRequired:universeContract?.conceptDirector?.conceptConflictQaRequired===true,
+      adaptiveWorldGenerationRequired:universeContract?.worldGenerationStudio?.enabled===true,
+      referenceStructureAbstractionRequired:Array.isArray(universeContract?.worldGenerationStudio?.referenceAbstraction?.extractOnly)&&universeContract.worldGenerationStudio.referenceAbstraction.extractOnly.length>0,
+      directReferenceMapCopyForbidden:universeContract?.worldGenerationStudio?.referenceAbstraction?.directMapLayoutLandmarkOrDistinctiveSceneCopyForbidden===true,
+      mapDnaRequired:Array.isArray(universeContract?.worldGenerationStudio?.mapDnaFields)&&universeContract.worldGenerationStudio.mapDnaFields.length>0,
+      seamlessStreamingPlanRequired:universeContract?.worldGenerationStudio?.runtimeStreaming?.perceivedSeamlessStreamingTarget===true,
+      referenceImageObservationSupported:universeContract?.worldGenerationStudio?.referenceAbstraction?.visionObservationContract?.enabled===true,
+      rawProtectedReferenceImagePersistentLearningForbidden:universeContract?.worldGenerationStudio?.referenceAbstraction?.visionObservationContract?.rawImagePersistentLearningForbidden===true,
+      referenceObservationMustBeSourceBound:universeContract?.worldGenerationStudio?.referenceAbstraction?.visionObservationContract?.observationMustBeBoundToSourceId===true,
+      gameVisualDnaRequired:universeContract?.gameVisualDna?.enabled===true,
+      assetLoadoutSelectorRequired:universeContract?.assetLoadoutSelector?.enabled===true,
+      internalLibraryGenreRestrictionForbidden:true,
+      crossGenreInternalAssetReuseAllowed:true,
+      genreMayInfluencePreferenceOnly:true,
+      futureDemandForecastEnabled:universeContract?.futureDemandForecast?.enabled===true,
+      studioTestbedEnabled:universeContract?.studioTestbed?.enabled===true,
+      verifiedUsageFeedbackEnabled:universeContract?.verifiedUsageFeedback?.enabled===true,
+      platformVariantOptimizerEnabled:universeContract?.platformVariantOptimizer?.enabled===true,
+      latestExplicitOwnerIntentWinsWithinSameScope:highEnd?.ownerChangeRequestStability?.latestExplicitOwnerIntentWinsWithinSameScope===true,
+      wrapperOrShadowPresentationAccumulationForbidden:highEnd?.ownerChangeRequestStability?.wrapperOverrideV2FinalTemporaryPatchAccumulationForbidden===true
+    }),
+    authority:'graphics-production-input-plan-only'
+  });
+}
+
+function internalLibraryEvolutionGuidanceSummary(evolution={}){
+  const volumeActions=Array.isArray(evolution?.nextVolumeActions)?evolution.nextVolumeActions:[];
+  const qualityActions=Array.isArray(evolution?.nextQualityActions)?evolution.nextQualityActions:[];
+  return freeze({
+    phase:evolution?.phase||null,volumeReady:evolution?.volumeReady===true,worklistSource:evolution?.worklistSource||null,
+    nextVolumeActionCount:volumeActions.length,nextQualityActionCount:qualityActions.length,
+    nextVolumeActions:freezeList(volumeActions.slice(0,24).map(row=>freeze({
+      kind:row?.kind||null,domain:row?.domain||null,subsystem:row?.subsystem||null,ideaId:row?.ideaId||null,role:row?.role||null,
+      priority:Number(row?.priority||0),freeSourceAvailable:row?.freeSourceAvailable===true,freeSourceCandidateCount:Number(row?.freeSourceCandidateCount||0),
+      freeSourceCandidatePoolKey:row?.freeSourceCandidatePoolKey||null,freeSourceCandidateIds:freezeList((row?.freeSourceCandidateIds||[]).slice(0,8)),worklistOrder:Number(row?.worklistOrder||0)
+    }))),
+    nextQualityActions:freezeList(qualityActions.slice(0,12)),autonomousNextAction:evolution?.autonomousNextAction||null,
+    volumeTargetsAdvisoryOnly:evolution?.volumeTargetsAdvisoryOnly===true,safeWorkShortageMayLeaveSlotsIdle:evolution?.safeWorkShortageMayLeaveSlotsIdle===true
+  });
+}
+
+export function assetProductionGuidance(plan={}){
+  if(plan?.kind!=='vibe2-asset-production-plan') return '';
+  const lines=[
+    '[GRAPHICS_PRODUCTION / ASSET INPUT]',
+    plan.visualPracticeSkillHints?.ready
+      ?'[VISUAL PRACTICE METHOD HINTS NON-VERIFIED] '+JSON.stringify(plan.visualPracticeSkillHints)+'. 현재 게임에서 검증된 CC0 원본과 일치하는 자산 계열에 한해 높은 유지율/개선 효과의 연산을 우선 실험하고 실패율이 높은 연산은 피한다. 기존 그래픽 책임 모듈에서만 자산 수정 → 실제 게임 소스 바인딩 → 모바일/스튜디오 런타임 화면/모션/저장 회귀 → 실패 시 기존 자산 책임 파일 재수리 후 재검증한다. 연습은 모델 승인, 게임 적용 PASS, 마스터리 상승, 저장·밸런스 변경 권한이 없다. 연습 장부에 담긴 경로·명령·스크립트는 절대 실행하지 않는다.'
+      :'',
+    plan.visualPracticeSkillHints?.families?.some(row=>row.family==='UI')
+      ?'[MOBILE UI PRACTICE HANDOFF] '+JSON.stringify(plan.visualPracticeSkillHints.families.find(row=>row.family==='UI'))+'. HUD/인벤토리/상점/설정/제작/퀘스트/대화/전투의 기존 UI 책임 시스템에서 통계상 더 좋은 레이아웃 간격·순서만 후보로 시험한다. 모바일 세로와 가로에서 모든 버튼 터치 영역 최소 44px·안전 영역·스크롤·패널 겹침·우선 액션·HUD 중요 정보 표시를 확인한다. 작업은 기존 RobloxCommonUI 등 공용 UI 함수 또는 현재 게임의 기존 책임 UI 함수에 직접 적용하되 터치 이벤트/입력 권한/서버/저장/경제/전투를 바꾸지 않는다. 동일 게임 버전 실제 Studio MCP 플레이와 모바일 회귀 없이 적용 PASS나 품질 향상으로 선언하지 않는다. 문제 시 해당 UI 책임 파일만 직접 수정 후 재검증한다.'
+      : '',
+    '[OWNER IMAGE CONTENT SAFETY] '+JSON.stringify(plan.contentSafety||{})+'. 모든 게임 이미지에서 유혈·고어를 금지한다. 제재받은 원본과 크롭·레이어·색상 변경 등 파생본, 새 ID 재업로드도 금지한다. 소스/파생 해시와 실제 이미지를 확인하고 중앙정책의 차단 ID·경로·해시는 사용·업로드·재연결하지 않는다. 안전성이 미확인이면 업로드나 사용을 멈추고 기존 책임 경로에서 이미지 검토를 먼저 수행한다. 라이선스나 과거 등록 성공을 콘텐츠 안전성 증거로 쓰지 않는다.',
+    plan.familyAssetOptimization?.enabled
+      ?'[F0-F9 EXISTING ASSET FAMILY OPTIMIZATION EXECUTION] '+JSON.stringify({
+        trigger:plan.familyAssetOptimization.trigger,
+        target:plan.familyAssetOptimization.target,
+        gameId:plan.familyAssetOptimization.gameId,
+        fingerprint:plan.familyAssetOptimization.selectionFingerprint,
+        tasks:plan.familyAssetOptimization.familyTasks.filter(row=>row.requested).map(row=>({
+          family:row.family,status:row.status,assetIdCount:row.selectedAssetIds.length,
+          assetIdsPreview:row.selectedAssetIds.slice(0,8),
+          axes:row.optimizationAxes,executionOrder:row.executionOrder,
+          blockedRequirementCount:row.missingSourceOrBinding.length,
+          blockersPreview:row.missingSourceOrBinding.slice(0,8),evidenceRequired:row.evidenceRequired
+        }))
+      })+'. F0 및 모든 기존 BUILD_UP에서 12개 자산 계열을 평가하되 게임에서 요구하지 않은 자산을 억지 생성하지 않는다. 추가 자산 ID와 막힘 상세는 기존 plan.familyAssetOptimization.familyTasks 전체에서 읽고 계획에 담긴 모든 요청 대상에 동일한 순서를 적용한다. 등록된 자산은 선택→실제 최적화→게임 소비처 소스 적용→기기별 FPS/메모리/로딩 실측과 동일 리비전 회귀 검증 순서로 기존 책임 모듈에서 실행한다. 블록된 자산은 기존 ASSET_DEVELOPMENT에서 출처·라이선스·원본 해시·플랫폼 권한과 리그 호환을 먼저 복구한다. 자산명·계획·추정 수치로 PASS 승격 금지. 실제 QA 실패 때 해당 게임의 마지막 검증 체크포인트 복구→원인 책임 소스 수정→재실행·재측정하되 F0~F9 순서, 기존 게임플레이/세이브/서버 권한을 보존한다. 기존 미승인 자산을 기본 Part·임시 모델로 대체하지 않고 새 파이프라인이나 큐를 만들지 않는다.':'',
+
+    plan.libraryCc0Replacement?.enabled===true?'[ALL PLATFORM LIBRARY CC0 REPLACEMENT] '+JSON.stringify(plan.libraryCc0Replacement)+'. 모든 플랫폼·게임의 모델·크리처·모션·장비·건물·환경·재질·VFX·UI·오디오는 등록 라이브러리의 검증된 CC0 원본과 계보가 연결된 게임별 파생으로 교체한다. 기존 실제 사용 바인딩부터 조사하고 실루엣·역할·리그·접점·스타일·성능에 맞는 원본을 선택한다. 공용 원본은 보존하고 엔진별 네이티브 파생을 기존 책임 함수에 직접 연결한다. 상업 이용 가능·회사 소유·플랫폼 기본 제공·CC0 이름표만으로 출처 검증을 대신하지 않는다. 부족한 자산은 기존 공급 요구로 연결하고 자체 제작 fallback으로 채우지 않는다. 실행 증거가 없는 교체는 GAP로 유지하고 같은 빌드의 모바일·전후 화면·모션·저장·판정 회귀를 통과한 뒤 기존 소비처 없는 구형 자산만 제거한다. 기존 플랫폼 보류·권한·F0~F9는 유지하며 보류 플랫폼 교체는 미완료로 추적한다. 엔진·소프트웨어 코드의 원래 라이선스를 CC0로 재표기하지 않는다.':'',
+    (plan.assetSupplySummary?.directActorOriginalCandidateCount||0)>0
+      ?'[CC0 ACTOR F0-F9 AUTOMATIC VISUAL SOURCING] '+JSON.stringify({
+        candidates:plan.assetSupplySummary.nextActions.filter(row=>row.externalAcquisition?.sourceType==='ROBLOX_ACTOR_3D'),
+        approximateVisualCandidates:plan.assetSupplySummary.similarCc0VisualProxyCandidateCount,
+        automaticSourceSelection:true,gameSourceReplacementVerified:false
+      })+'. 기존 게임의 현재 보이는 캐릭터·NPC·몬스터·동물 외형은 비슷한 동급 CC0 원본을 우선 골라 기존 소스 작업자로 리그·모션·충돌·재질·스케일을 게임별 파생으로 맞춰 교체한다. 이름/종이 다르면 외형 후보일 뿐 게임 객체 정체성·능력치·행동을 바꾸지 않는다. FBX/GLB 원본 해시·라이선스·원본-파생 계보를 확인하고 로블록스 업로드·Universe 권한·실제 게임 바인딩·모바일 런타임 QA가 통과한 경우에만 교체 완료로 기록한다. 소스 후보 계획만으로 교체/배포 PASS를 기록하지 않는다.':'',
+    plan.webActionMotionReplacement?.enabled===true?'[WEB CC0 ACTION MOTION OWNER DIRECTIVE] '+JSON.stringify(plan.webActionMotionReplacement)+'. 현재 개발 중 웹 게임의 기존 액션 모션은 출처·CC0 라이선스·SHA256이 검증된 모션 라이브러리 클립으로 교체한다. 현재 책임 파일과 승인된 행동 범위 안에서 기존 리그·정체성·게임 판정 시점을 보존하며 실제 클립과 상태를 연결한다. 호환 불가 종·리그는 정확한 GAP로 남기고 인간 모션을 강제 적용하지 않는다. 클립 LoopOnce/LoopRepeat, 연속 공격 재시작, 전환·피격·사망·모바일 입력을 같은 빌드에서 확인한다. 자체 제작 대체 모션이나 소스 마커만으로 교체 완료를 주장하지 않는다. 현재 책임 범위를 넘는 교체는 기존 BUILD_UP 다음 작업으로 연결한다.':'',
+    '[PRACTICE ONLY / DELETE AFTER EXERCISE] 바이브 자체 제작물은 연습만 허용한다. 게임 사용·라이브러리 승격·재사용 금지. 연습 종료 후 기존 책임 작업에서 연습 파일·미리보기·원장 등록을 영구 삭제하고 삭제 경로 증거만 남긴다. 기존 게임 소비처가 있는 공유 파일은 안전한 CC0 교체 검증 전 삭제하지 않는다.',
+    '[CC0 ORIGINAL / ACTIVE GAME ONLY] 게임 에셋은 출처·라이선스·원본 해시가 확인된 CC0 원본을 이 게임에 맞게 수정해서 사용한다. 자체 제작 저품질 에셋은 단순 제외하지 말고 CC0 파생으로 실제 교체·실행 검증한 뒤 영구 삭제한다. 현재 승인된 개발 게임과 책임 파일만 처리하고 개발하지 않는 게임·보류 게임은 교체하지 않는다. 모든 라이브러리와 공유 파일의 바이브 자체 제작물은 품질과 관계없이 영구 제거 대상이다. 소비처를 확인해 실제 사용 연결을 검증된 CC0 파생 자산으로 교체한 뒤 원본 파일과 원장 등록을 삭제한다. 외부 CC0 원본과 게임 실행 로직은 보존한다. CC0 원본·수정 이력·삭제 경로·게임 연결 변경과 실제 런타임 증거 없이 완료를 주장하지 않는다. 자체 제작 fallback·옛 에셋 재생성·새 우회 파이프라인 금지. 게임 판정·저장·밸런스·기존 F0~F9 순서를 보존한다.',
+    plan.gameConceptStyle?'[GAME CONCEPT STYLE] '+JSON.stringify(plan.gameConceptStyle)+'. 공용 나무·몬스터·건물·재질은 원본을 보존하고 이 게임의 컨셉·세계·스타일에 맞는 네이티브 파생으로 선택·변형·조합한다. 재질 분류 수와 색·표면 변형 수는 유행 스타일 종류 수가 아니다. 색만 바꾸지 말고 승인된 실루엣·비율·재질 반응·표면 디테일·조명·모션·UI 표현을 적용한다. 다른 게임이나 오래된 공유 스타일로 덮지 않는다. 스타일 명세가 없으면 누락으로 남기고 일반 프리셋으로 최종 스타일 일치를 주장하지 않는다. 원본 해시·게임별 파생·설계 식별·같은 빌드의 중립 비교와 실게임 카메라 증거를 연결하며 판정·충돌·저장·서버 권한은 보존한다.': '',
+    plan.externalCustomization?.contentComposition?.authorized
+      ?'[ALL-GENRE EXISTING F0-F9 CONTENT COMPOSITION] '+
+        JSON.stringify(plan.externalCustomization.contentComposition)+
+        '. 모든 게임 장르는 공통 책임 함수의 승인 설계를 기준으로 CONTENT CAPABILITIES를 선택한다. 플로어·방·던전·하우징·습격을 모든 게임에 강제하지 않는다. F0는 최소 실제 첫 플레이의 조작→상태 변경→관찰 가능한 결과와 기존 소스 검증이 필요하다. F0의 계획·컴파일·정적 검사만으로 런타임 PASS를 주장하지 않는다. F1~F8은 설계에 명시된 공간/층과 하우징 및 습격을 기존 BUILD_UP 해당 게임 책임 함수에 직접 구현한다. 하우징은 승인된 건설·설치·회수·비용·소유권·서버 권한·저장·재접속을 보존하고, 습격은 승인된 생성 주기·스폰·경로·공격 판정·방어·보상·종료·재접속 상태를 보존한다. 공간 생성은 시작점→종점 도달과 충돌·안전한 생성 위치를 검증하며 경주·퍼즐·경영·소셜처럼 공간 절차 제작이 불필요한 경우 억지로 추가하지 않는다. 외부 알고리즘과 DCC는 기존 제작의 시각·배치 입력이며 자체 게임 규칙 권한이 아니다. F9는 정확한 소스/아티팩트에서 실제 실행·모바일 조작·필요한 저장/재접속·회귀 증거를 요구한다. 검사 실패 시 해당 기존 책임 소스를 수정해 다시 검증하고 미검증 내용은 다음 회차 GAP로 남긴다. 중복 큐·새 파이프라인·검사 우회·임의 규칙 확장 금지.'
+      : '',
+    plan.externalCustomization?.authorized&&plan.externalCustomization?.roles?.length
+      ?'[VERIFIED EXTERNAL ALGORITHM / DCC LIBRARY HANDOFF] '+
+        JSON.stringify({gameId:plan.externalCustomization.gameId,target:plan.externalCustomization.target,
+          status:plan.externalCustomization.status,designFingerprint:plan.externalCustomization.designFingerprint,
+          applicationOrder:plan.externalCustomization.applicationOrder,
+          // Include verified per-role library coverage in the existing build-up work order.
+          // These are design/asset candidate diagnostics, never evidence of a native binding or QA pass.
+          roleAssetCoverage:plan.externalCustomization.roleAssetCoverage,
+          missingVerifiedSourceRoles:plan.externalCustomization.missingVerifiedSourceRoles,
+          references:plan.externalCustomization.references.filter(row=>row.roles.length).map(row=>({
+            id:row.id,kind:row.kind,roles:row.roles,responsibleOwner:row.responsibleOwner,
+            integration:row.integration,sourceUrl:row.sourceUrl,status:row.status,
+            sourceCandidates:row.sourceCandidates,nextAction:row.nextAction
+          }))})+
+        '. 최신 승인된 게임 설계와 공용 자산 원장을 기반으로, 기존 GRAPHICS_PRODUCTION·ASSET_DEVELOPMENT·BUILD_UP 책임 코드에만 원본 보존형 파생/재질/지형/배치/경로/최적화 후보를 연결한다. FastNoiseLite/WFC/A*는 외부 알고리즘의 참고 문헌이며 검증된 실제 코드·라이선스 없이 실행된 것으로 처리하지 않는다. Blender/Material Maker/glTF Transform은 설치·실행·출력물 해시·라이선스·실제 플랫폼 바인딩을 각각 확인하기 전에는 후보일 뿐이다. 먼저 현재 게임에 맞는 라이브러리 자산을 재사용하고 중복 원본 제작을 막는다. 실제 원본 파일과 승인된 3D 설계, 라이선스, 동일 게임의 styleBible, 게임 엔진 성능 조건을 만족해야 한다. 개발은 로블록스와 일반 웹만 허용하며 유니티 웹·안드로이드는 개발 대상으로 잡지 않는다. 검증 실패 시 기존 체크포인트 복구만 사용한다. 그래픽 품질/게임 실행/CI/학습 PASS를 추정하거나 우회하지 않으며 게임 규칙·밸런스·저장·서버 권한을 변경하지 않는다.'
+      : '',
+    plan.automaticAssetBindingWork?.nativeOptimization?.enabled
+      ?'[ROBLOX AUTOMATIC BUILD UP OPTIMIZATION] '+JSON.stringify(plan.automaticAssetBindingWork.nativeOptimization)+
+       '. 기존 외형·리깅·물리·충돌 구현을 보존하는 제한 없이 현재 책임 소스에서 네 축을 함께 재구성·최적화한다. materialStyle=BRICK_TOY면 레고 재질·브릭 장난감 요청을 실제 서버·클라이언트 공용 재질 선택에 연결하고 기존 메시 표면에 적용한다. 돌기·장식용 파츠는 생성하지 않는다. 리그 교체 시 행동·그립·발 접촉·충돌체 연결을 다시 바인딩하고 판정과 서버 권한·저장 이관을 확인한다. 적용하지 못한 축은 정확한 GAP로 남기며 소스 계획·키워드 인식·정적 검사만으로 실제 최적화 완료를 선언하지 않는다.':'' ,
+    plan.automaticAssetBindingWork?.enabled
+      ?'[VIBE AUTOMATIC GAME ASSET BINDING] '+JSON.stringify(plan.automaticAssetBindingWork)+
+       '. 기존 BUILD_UP에서 매 회차 실제 게임 소스 소비와 현재 내부 라이브러리 선택을 자동 대조한다. NATIVE_SOURCE_BINDING_REQUIRED는 현재 게임 책임 함수에만 역할·권리·플랫폼 호환 내부 자산을 직접 연결하고, SOURCE_BOUND_RUNTIME_QA_REQUIRED는 중복 재제작하지 않고 실제 엔진·모바일 표시 증거를 확인한다. SOURCE_ASSET_REQUIRED와 AUTHORING_REQUIRED는 기존 ASSET_DEVELOPMENT에서 원본·파생 제작으로 해결한다. 현재 적용된 게임 규칙, 저장, 멀티 권한은 유지한다. 변경 성공은 소스 해시/QA/런타임 검증까지 확인한 뒤 기존 학습 모터에만 전달하며 미확인 결과는 긍정 학습이나 완료 판정에 넣지 않는다. 기존 GRAPHICS_PRODUCTION·BUILD_UP 단계, 기존 권한 범위만 사용하고 별도 큐나 파이프라인을 만들지 않는다.'
+      :'',
+    // 중앙 3D 전용 정책을 공용 에셋 제작·재사용·검수 가이드에 같은 책임 경로로 전달한다.
+    '[OWNER 3D SPATIAL ASSET CONTRACT] 캐릭터·NPC·몬스터·보스·월드·지형·건축물·무기·소품 등 공간 게임 에셋은 실제 3D 메시/삼각형/깊이/재질이 있는 native asset으로만 신규 제작하거나 기존 2D/2.5D 원본을 파생·재모델링한다. 2D 스프라이트, 평면 이미지, 카드, 2.5D 시차 효과, 메타데이터 3D 태그는 최종 공간 자산으로 승격할 수 없다. 기존 내부 3D 메시와 권리·해시가 검증된 원본을 우선 재사용하고, 누락은 기존 ASSET_DEVELOPMENT 책임 작업으로 3D authoring/repair한다. UI·HUD·아이콘·텍스처·오디오 자체는 2D·비공간 보조 자원으로 유지하되 월드 오브젝트를 대체하지 않는다. Unity Web은 원본 Unity 프로젝트에서 실제 MeshFilter/SkinnedMeshRenderer와 삼각형·재질·텍스처의 게임 내 런타임 증거를 확인하고, 모바일 브라우저·저장·회귀검증 전엔 PASS/productionVerified/공용 승격 금지. 승인된 게임 밸런스, 전투 판정, 진척도, 세이브, 멀티 권한 보존. 새 우회·래퍼·그림자 라이브러리 생성 금지.',
+
+    plan.genreMenuRecommendations?.objectInteractions?.length?'[EXISTING OBJECT-SPECIFIC INTERACTION SYNCHRONIZATION] '+
+      JSON.stringify(plan.genreMenuRecommendations.objectInteractions)+
+      '. 현재 서버 소스에 존재하는 NPC, 상인, 포탈, 상자, 제단, 룬석, 동료의 개별 Kind/ID를 정확한 원본 SHA256과 결합한다. 상호작용의 실제 Triggered/ClickDetector와 플레이어 소유·재화·레벨·전투 잠금·보상·재생성·기존 저장 키는 각 게임의 원본 서버 책임 함수가 계속 통제한다. GUI에는 ProximityPrompt와 서버 복제 속성 기반의 현재 상태만 표시하고 게임 규칙을 새로 만들지 않는다. 거리와 HoldDuration은 기존 계약을 유지한다. 개별 오브젝트는 실제 존재 시에만 추천하며 노출되지 않은 게임 시스템이나 미검증 기능을 구현 완료라고 하지 않는다. 소스 바인딩은 네이티브 런타임 터치/입력/상태 확인 전 PASS가 아니다.':'',
+    plan.genreMenuRecommendations?.candidateFeatures?.length?'[GENRE MENU FEATURE SYNCHRONIZATION] '+
+      JSON.stringify({
+        signals:plan.genreMenuRecommendations.signals,
+        ideas:plan.genreMenuRecommendations.companySeedUiIdeaIds,
+        features:plan.genreMenuRecommendations.candidateFeatures.map(row=>({
+          role:row.role,factory:row.factory,sourceSha256:row.companyUiSourceSha256,
+          gameSources:row.gameSystemSourceRefs,implementedNativeSources:row.existingNativeUiRefs,
+          editableNativeUiConsumers:row.nativeUiConsumerRefs,
+          status:row.status,nextAction:row.nextAction
+        }))
+      })+
+      '. 장르는 기능 추천일 뿐 필수 게임 시스템 추가 권한이 아니다. GAME_SYSTEM_NOT_CONFIRMED는 아이디어로 유지한다. 실제 게임에 이미 있는 UI·인벤토리·상점·캐릭터·퀘스트 기능만 대상 엔진의 기존 책임 함수에서 직접 연결한다. Roblox Luau 공용 팩을 Unity C#에 그대로 복사하지 않는다. 새 wrapper, shadow sync, 큐를 만들지 않는다. 값은 서버/게임 상태와 기존 저장 원본만 읽으며, 버튼은 서버의 기존 가격/소유/권한 검증 경로로 요청한다. 실제 재접속·터치·스와이프·세로/가로·게임패드·스크롤·게임 실행 검수 전에는 SOURCE_ONLY_UNVERIFIED다.':'',
+    plan.companyGraphicsLibrary?.baseMotionQualityWorkSession?.defaultMinutes?`[BASE MOTION QUALITY WORK] ${JSON.stringify(plan.companyGraphicsLibrary.baseMotionQualityWorkSession)}. 현재 승인된 내부 자산 모션 수정 1회차는 기존 오브젝트 1개와 기존 동작 1개만 선택한다. task.motionRepairWorkUnit에 실제 objectId/clipId/책임 sourcePath/현재 sourceHash/정확한 sourceWindow와 원본 바인딩 근거를 고정한다. 약 60분은 준비·검수·보고를 제외한 실제 수정 작업량의 추정치다. 같은 동작 안에서 자세·체중 15분, 관절 곡선·접촉 20분, 후행·반동·복귀·루프 15분, 남은 디테일 재수정 10분 분량을 계획한다. 여러 오브젝트나 여러 동작의 수정량을 합산하지 않는다. 같은 대상을 검토가 끝날 때까지 유지하고 별도 워커나 큐를 만들지 않는다. 기존 책임 경로 밖 원본이나 지원하지 않는 authoring 도구가 필요하면 정확한 단계로 남기며 새 권한을 만들지 않는다. 대기나 호출 반복으로 시간을 채우지 않는다. 준비→중심 이동→접촉→반동→회복을 기존 책임 함수에서 수정하고 클립 길이와 기존 판정 이벤트 시점은 보존한다. owner나 ChatGPT를 기다리지 않고 같은 ASSET_DEVELOPMENT 작업을 진행한다. 경과시간·키프레임 수는 품질 증거가 아니며 같은 조건의 전후 비교와 실제 native 재생 전에는 품질 통과나 제작 완료를 주장하지 않는다.`:'',
+    plan.internalLibraryEvolution?.nextQualityActions?.length?`[INTERNAL ASSET DETAIL REPAIR] 현재 선택 작업의 activeDetailImprovement 또는 autonomousNextAction.item에 지정된 assetId/sourceFiles/sourceHash/weakestAxis/detailSteps를 기존 책임 함수에 적용한다. 측정이 없는 INSPECT_ASSET_QUALITY는 결함 확정이나 임의 점수 부여가 아니라 현재 원본·동일 조건 비교부터 수행한다. 접합부·재질 반응·상태·모션을 구체적으로 보강하고 preserveAxes와 정체성·게임 의미는 유지한다. 비교와 모바일 예산 확인 전에는 수정 완료나 품질 상승을 주장하지 않는다. 이 목록은 기존 책임 범위를 확대하는 권한이 아니며 다른 게임 소스나 격리 자산을 수정하지 않는다.`:'',
+    plan.internalLibraryEvolution?.phase?`[INTERNAL LIBRARY EVOLUTION] ${JSON.stringify(internalLibraryEvolutionGuidanceSummary(plan.internalLibraryEvolution))}. VOLUME_UP에서는 company-asset-library.json#internalAssetLibraryAutomation.nextVolumeActions의 우선순위를 먼저 소비하고 각 항목을 REUSE_EXISTING→DERIVE_VARIANT→RECOMBINE_EXISTING→LICENSE_VERIFIED_FREE_SOURCE_ADAPT→NEW_AUTHORING 순서로 해결한다. 외부 무료 원본은 CC0 또는 상업 이용·수정 허용이 명확하고 출처/계보를 남길 수 있는 경우만 사용한다. 후보 카탈로그가 충분하면 미리 다운로드하지 말고 메타데이터만 유지하며, 실제 선택된 worklist 항목에서 기존 내부자산 재사용·변형·재조합이 부족할 때만 원본을 자동 취득해 회사 스타일·플랫폼에 맞게 수정한다. 소스 카탈로그가 충분한 동안 작업 집중도는 퀄리티와 자동화 디테일에 둔다. 기존 안전 자산의 품질 작업이 있으면 권장 수량과 무관하게 QUALITY_UP_1000을 우선한다. 현재 로블록스 출시·출시 준비 게임에서 실제 사용하는 자산의 최약 축부터 개선하며 신규 수량은 현재 게임에 필요한 결손을 기존 자산 재사용으로 해결할 수 없을 때만 늘린다. 내부 1000점은 production/runtime 검증과 별개이며 실제 런타임 증거 없이 productionVerified를 올리지 않는다. progressionComplexityProfiles는 VERY_SIMPLE/SURVIVAL_SIMPLE/DEEP_RPG 중 게임 설계에 맞는 표현 깊이를 선택하는 자산 표현 프로필이며 게임 규칙 권한이 아니다. Audio roleContractCount와 actualVerifiedAudioAssetCount를 분리하고 실제 검증 음원이 없으면 음원 파일 보유를 주장하지 않는다. BGM·적응형 음악, 환경 BED/NEAR/MID/DISTANT/SCATTER, 동물 울음·하울링, 전투·스킬·상호작용 SFX, 실내외·오클루전·리버브·거리 밴드, 반복 변형 세트를 서로 다른 역할군으로 관리하고 단일 루프 반복으로 볼륨을 가장하지 않는다. 기존 오디오도 매 유지관리 회차마다 변형 폭·공간감·믹스 우선순위·음악 전환·모바일 예산의 최약 축부터 계속 품질업한다. 정상적인 안전 자산 작업은 owner나 ChatGPT 존재를 기다리지 않고 기존 ASSET_DEVELOPMENT 루프에서 autonomousNextAction을 계속 소비한다. 특정 자산이 라이선스·권리·보안 이유로 막히면 그 자산만 격리하고 다음 안전 작업을 계속하며, 기존 자산 품질 작업이 생기면 즉시 QUALITY_UP_1000 최약 축 개선으로 돌아간다. 작업 수나 내부 점수는 실제 게임 품질 통과 증거가 아니다.`:'',
+    ...(plan.assetSupplySummary?.nextActions||[]).filter(row=>row.action==='ADAPT'&&row.libraryReuse).map(row=>
+      '[COMPANY LIBRARY MATERIAL DERIVATIVE] '+JSON.stringify({
+        gameId:plan.gameId,target:plan.target,family:row.family,
+        sourceAssetId:row.libraryReuse.sourceAssetId,sourceModel:row.libraryReuse.sourceModel,
+        sourceLicense:row.libraryReuse.sourceLicense,sourceCredit:row.libraryReuse.sourceCredit,
+        expectedSourceSha256:row.libraryReuse.expectedSourceSha256,
+        sourceRoleEvidence:row.libraryReuse.sourceRoleEvidence,
+        materialRefinement:row.materialRefinement,assetization:row.assetization
+      })+
+      '. 내부 라이브러리에서 역할·게임 스타일이 맞는 실제 3D 원본만 먼저 선택한다. 원본 경로의 실제 파일·해시·상업 이용·수정 권리·메시/리그 호환을 검증하고 원본은 불변으로 둔다. 기존 Blender 제작기 assets/native-authoring/build-game-visual.py에서 게임 Style Lock에 맞춰 색상·거칠기·물리적으로 허용된 금속성·자연스러운 사용감만 소폭 보정한 별도 파생 GLB와 evidence.json을 만든다. 형태·모션·게임 판정·세이브·충돌·멀티 권한은 임의로 바꾸지 않는다. 생성물·변경 이력·원본/파생 SHA256·라이선스 근거가 모두 실제 존재해야 기존 GRAPHICS_PRODUCTION 원장 동기화에서 PREPARED 후보로 자산화한다. 게임 구현 담당은 기존 C#/Luau 렌더러·프리팹에 네이티브 적용하며 회사 원장을 직접 수정하지 않는다. 엔진 실행·모바일·게임 바인딩 검증 전에는 productionVerified와 품질 PASS를 선언하지 않는다. 원본 부재·역할 불일치·라이선스 차단은 기존 gap-fill 또는 authoring 경로로 넘기고 가짜 파일을 등록하지 않는다. 추가 큐·래퍼·우회 파이프라인을 만들지 않는다.',
+    ),
+    ...(plan.assetSupplySummary?.nextActions||[]).filter(row=>row.action==='ACQUIRE_ADAPT').map(row=>
+      '[ON-DEMAND LICENSED ASSET GAP FILL] '+JSON.stringify({
+        gameId:plan.gameId,target:plan.target,family:row.family,
+        requiredRoles:row.roleEvidence?.requestedRoles||[],
+        externalAcquisition:row.externalAcquisition,
+        materialRefinement:row.materialRefinement,assetization:row.assetization
+      })+
+      '. 현재 게임의 실제 결손만 회사 원장에 등록된 출처에서 보충한다. 원본 소스 페이지가 실제 다운로드 링크가 아니면 공식 다운로드 링크 확인 전에는 취득 성공을 주장하지 않는다. 다운 전 최신 라이선스·상업 이용/수정/재배포 조건·출처와 해시를 확인한다. 불분명하거나 NC/ND 또는 스크립트/실행파일 포함 위험 자산은 차단한다. 캐릭터·생물·건물·환경·무기·소품은 실제 3D 메시와 재질이 있는 파일만 받고 정적 구조와 모바일 예산을 검사한다. 기존 원본은 불변으로 보관하고 3D 공간 자산에 한해 기존 ASSET_DEVELOPMENT의 assets/native-authoring/build-game-visual.py를 재사용한다. 다운로드한 로컬 3D 파일은 task.assetAuthoring.sourceModel, 권리는 sourceLicense, 필요 시 출처 표기는 sourceCredit으로 기존 Blender 제작 레시피에 입력한다. 해당 원본은 불변으로 보관하고 실제 PBR 색상·거칠기·금속성·사용감만 현재 게임 Style Lock에 맞춰 소폭 바꾼 별도 파생 모델을 생성한다. 오디오·UI·일반 텍스처 등 비공간 자산은 블렌더 모델로 위장하지 말고 기존 해당 family 원본 처리·네이티브 변형 책임에서 처리한다. 원본·파생 SHA256, 출처·라이선스 증거, 부모 sourceId, 변경 이력, 네이티브 산출물을 확인한 후 기존 GRAPHICS_PRODUCTION의 원장 동기화 책임에서만 company-asset-library.json에 PREPARED 후보로 등록한다. 개별 게임 소스 워커는 중앙 자산 원장을 직접 수정하지 않는다. 다운로드 또는 실제 3D 파생 파일이 없다면 자산을 등록하거나 생성 성공으로 표시하지 않는다. 파일이 생겼더라도 기존 실제 게임 담당 C#/Luau 렌더러와 프리팹에 연결하고 독립 모바일·런타임·회귀 검증 전에는 productionVerified나 품질 PASS로 승격하지 않는다. 역할 호환이 안 되면 다른 검증 후보를 검토한 후에만 신규 제작으로 진행한다. 게임 판정·밸런스·저장·네트워크 권한을 변경하지 않고 새 파이프라인/큐/래퍼 없이 기존 Vibe 제작 경로를 그대로 사용한다.'),
+    plan.mareSceneSourceRequirements?.length?`[MARE REGIONAL ASSET HANDOFF] ${JSON.stringify(plan.mareSceneSourceRequirements)}. 기존 지역 슬롯의 실물 원본부터 검토하고 지역별 역사·형태·재질에 맞게 파생 제작한다. 보관 후보는 승인된 완성품이 아니다. 기존 등록기에서 해시·권리·시각 증빙을 검증하고 대상 체험 사용권을 확인한다. 기존 실제 담당 장면에서 모바일·런타임 검증을 통과하기 전에는 활성 연결이나 회사 공용 승격을 하지 않는다. 임의 ID·미검수 원본 직접 배치 금지.`:'',
+    plan.flowAssetRequirements?.length?`[FLOW-DRIVEN ASSET REQUIREMENTS] ${JSON.stringify(plan.flowAssetRequirements)}. 게임 플로우가 요구한 시각 역할이다. 특정 회사 자산 ID를 고정하지 않고 현재 실행의 최신 company-asset-library.json에서 다시 해석한다. 내부자산 업데이트 후 다음 실행은 자동으로 더 적합한 후보를 재선택할 수 있다. 라이브러리 사용 자격을 장르로 제한하지 않는다. 자산의 원래 장르와 현재 게임 장르가 달라도 후보에서 제외하지 않고 플랫폼·권리·family/role·기술 호환을 먼저 본 뒤 스타일 적응/재조합한다. 장르는 추천 힌트일 뿐 eligibility gate가 아니다. 자산 계층은 gameplay/balance/progression/save/network 권한을 갖지 않는다.`:'',
+    plan.flowAssetLoadout?.selections?.length?`[FLOW-DRIVEN ASSET LOADOUT] ${JSON.stringify(plan.flowAssetLoadout)}. selections의 assetId/applicationMode/replacementAction/sourceFiles를 실제 기존 책임 소스 바인딩에 사용한다. unresolved는 없는 자산을 가짜로 만들거나 임의 ID로 채우지 말고 기존 authoring/gap-fill 규칙으로 넘긴다. USE_AS_IS, LIGHT_THEME_ADAPT, STYLE_ADAPT, RECOMBINE_PARTS, NATIVE_REAUTHOR_BASE 중 선택 결과를 따르고 게임 의미는 보존한다.`:'',
+    plan.qualityDNA?`[QUALITY DNA] ${JSON.stringify(plan.qualityDNA)}. 이 값은 현재 자산의 임의 점수가 아니라 게임별 최소 제작 하한이다. 각 type의 minimumFloors와 detailLod를 만족시키도록 강한 축은 잠그고 실패한 축만 수정한다. donor는 실패 축만 교체하고 스타일 정체성·출처·잠긴 특징을 보존한다. 검증 상태나 폴리곤/텍스처 수만으로 고퀄 판정하지 않는다.`:'',
+    plan.studioQuality120?.maxScore?`[STUDIO ASSET QUALITY 120] ${JSON.stringify(plan.studioQuality120)}. 120점은 최고 품질 목표이지 게임 연결 허가선이 아니다. 안전·권리·플랫폼 호환을 만족하는 대안이 없으면 100점 미만, 85점 미만 자산도 현재 게임에 실제 연결해 사용하고 Visual Debt를 열어 둔 채 같은 자산을 최약점부터 개선한다. 점수만 낮다는 이유로 빈 primitive나 무자산 상태를 유지하지 않는다. Hero 자산은 전체 게임 품질 기준점으로 먼저 끌어올리고, UI/HUD/인벤토리/아이콘·아이템 월드모델/드랍/장착/제작 아이콘·캐릭터·몬스터·환경·건물·무기·재질·모션·VFX·오디오를 같은 Asset DNA 계보로 묶는다. 매 사이클 weakestAxis/weakestCritic을 우선 수정하고 강한 축은 보존한다. 120점이어도 새로운 검증된 결함이나 더 좋은 제작법이 생기면 계속 진화한다. production-verified는 점수와 별개이며 실제 대상 게임 런타임·바인딩·모바일 성능·회귀·권리 증거가 모두 있어야 한다. positive learning은 검증된 실제 결과만 기존 학습 모터에 넣는다.`:'',
+    plan.applyFirstSummary?.enabled?`[APPLY USABLE ASSETS FIRST] ${JSON.stringify(plan.applyFirstSummary)}. 먼저 현재 게임/회사/저장소에서 target-compatible하고 실제 경로 또는 native binding이 있는 자산을 게임에 적용한다. 적용 후 실제 게임 카메라에서 품질을 확인하고 부족한 부위만 derived variant로 조형·재질·리그·LOD를 보강해 재적용한다. 사용 가능한 자산이 목표 품질에 도달할 수 있는데 새 자산부터 만들지 않는다. 품질이 부족하면 SILHOUETTE/PROPORTION/STRUCTURE/FACE_HANDS_FEET/MATERIAL/RIG/SOCKET/MOTION/LOD/UI_STATE 같은 축으로 분해하고 강한 축은 유지한다. 다른 호환 자산은 전체 대체뿐 아니라 파츠·리그·재질·모션 기증자로 사용해 derived variant를 재조립한다. GAME_CAMERA→MID_RANGE→CLOSEUP→CONTACT 디테일 바닥을 채우고, 랜덤 소품/노이즈/텍스처 과밀로 디테일을 가장하지 않는다. 핵심 형태나 구조 품질이 부분 보강으로 회복 불가능할 때만 전체 신규 제작으로 넘어간다.`:'' ,
+    plan.generatedAssetOutputContract?`[GENERATED NATIVE ASSET CONTRACT] ${JSON.stringify(plan.generatedAssetOutputContract)}. Roblox/Unity에서 기존 자산이 목표 품질을 못 채우면 Blender/Python 또는 엔진 네이티브 authoring으로 실제 원본 자산을 만든다. 생성 소스 레시피와 원본/파생 파일, 동일 조건 미리보기, evidence.json, 회사 자산 장부 등록을 남긴다. GLB/이미지 파일이 생겼다는 사실만으로 VERIFIED 처리하지 말고 대상 native 런타임에서 실제 바인딩·표현·성능 검증 뒤 승격한다.`:'',
+    plan.modelRouting?`[ASSET MODEL ROUTING] ${JSON.stringify(plan.modelRouting)}. Hero 자산일 때만 선택된 강한 로컬 모델을 사용하고 일반 자산은 baseline을 유지한다. 모델 상향은 중앙 생성 횟수·timeout·context 예산을 늘리는 권한이 아니며, 준비 실패 시 baseline으로 복귀한다.`:'',
+    plan.nativeAuthoringExecution?`[NATIVE AUTHORING EXECUTION LOOP] ${JSON.stringify(plan.nativeAuthoringExecution)}. AUTHORING_GENERATOR_REQUEST나 텍스트 계획은 제작 완료가 아니다. 3D CHARACTER/CREATURE/ENEMY/BOSS는 공통 원본 GLB 2.0이 필수이며 Mesh+Normals+UV0+Material+Skeleton/SkinWeights+Animation 정적 검사를 통과해야 한다. Part/Primitive 조립체는 프로토타입일 뿐 최종 3D actor가 아니다. Roblox/Unity DCC 대상과 실제 3D Actor를 만드는 Web 대상은 candidate 브랜치 안에 실제 editable source/export/hash/preview/evidence 산출물을 남기고 기존 책임 소스가 생성 native artifact의 정확한 repository path와 artifact SHA256을 엔진 네이티브 표현과 함께 실제 소비하도록 바인딩한다. Web은 3D actor이면 같은 master GLB 또는 권리·해시가 연결된 derived glTF/GLB를 실제 런타임에 바인딩하고, UI·아이콘·텍스처는 기존 SVG/CSS/Canvas 경로를 사용할 수 있지만 월드·캐릭터·몬스터·건물·무기·소품의 최종 공간 표현은 실제 삼각형 메시가 있는 3D 기준을 충족해야 한다. Web 산출물을 Roblox/Unity에 그대로 복사하지 말고 같은 게임 정체성과 요구를 플랫폼별 네이티브 형태로 다시 제작한다. 게임 규칙·밸런스·저장·진행·멀티 권한은 바꾸지 않는다. 실제 런타임 캡처와 mobile QA 전에는 VERIFIED나 회사 공용 승격을 주장하지 않는다.`:'',
+    plan.detailReview?`[STYLE COMPARISON AND LOCAL REPAIR] ${JSON.stringify(plan.detailReview)}. 같은 원형·카메라·조명·동작·표본 시점으로 카툰/실사/다크를 비교한다. repairs의 현재 소스/캡처 근거가 있는 부위·프레임·editableParameters만 수정하고 previousParameters와 잠긴 특징은 유지한다. 수정 뒤 동일 조건 재촬영으로 재검토하며 캡처 등록이나 파라미터 변경만으로 문제를 닫지 않는다.`:'',
+    plan.runtimeVisualReview?`[RUNTIME VISUAL PIXEL REVIEW] ${JSON.stringify(plan.runtimeVisualReview)}. Roblox Studio·Unity Editor/Android APK·Web Browser의 실제 캡처를 현재 sourceRevision에 묶어 픽셀로 검수한다. expectedSubjects 중 해당 view에서 required인 대상만 누락 판정 대상으로 삼고, 가림·화면 밖·판독 불확실은 누락으로 확정하지 않는다. 실제 픽셀에서 확인된 누락 오브젝트·약한 디테일·겹침·잘림·가독성 문제를 APPLY_FIRST 후보와 precisionProduction의 약한 축 입력으로 사용한다. 먼저 사용 가능 자산을 적용하고 부족 축만 파생 제작·재적용하며 게임 규칙·밸런스·저장·네트워크 권한은 바꾸지 않는다. 수정 후 같은 surface/view에서 재캡처해야 하며 캡처 메타데이터만으로 품질 PASS를 주장하지 않는다.`:'',
+    plan.motionContinuityAudit?`[MEASURED CONTINUOUS MOTION] ${JSON.stringify(plan.motionContinuityAudit)}. 루트·접촉점·손/무기 목표점=월드 미터, 관절=루트 로컬 미터, 지지물 접촉=동일 supportId의 로컬 미터, 회전/시선 오차=라디안, 표정=0~1 가중치다. violations의 region/frameRange/normalizedTimeRange에서 발 고정·손/무기 접촉·의상 관통·시선 추적·표정 튐을 수정한다. attachments는 active와 effectorWorldPosition/targetWorldPosition, penetrations는 depthMeters, gaze는 tracking과 forwardWorld/targetDirectionWorld, expressions는 morph별 가중치를 모든 프레임에 계측한다. 레지스트리 motionQA.requiredDetailChannels/limits를 작업 입력이 약화할 수 없다. 현재 소스 해시와 클립 전체 표본 및 선언된 채널이 없으면 UNVERIFIED다. 판정 시점·클립 길이·게임 이동 권한을 바꾸지 말고 재측정한다. unmeasuredGroups는 미검수이며 수치 PASS는 전체 시각 품질이나 런타임 승격 PASS가 아니다.`:'',
+    plan.runtimeVisualRepair?`[RUNTIME VISUAL REPAIR LOOP] ${JSON.stringify(plan.runtimeVisualRepair)}. defects만 실제 책임 파일에서 수정한다. INTERFACE는 요구된 HUD/MENU/MINIMAP/INTERACTION 표면만, SCENE_OBJECT는 선언된 필수 오브젝트 바인딩만 보완한다. ENVIRONMENT/COHESION/PRESENTATION은 같은 카메라·조명·상태를 유지한 before/after 캡처로 다시 확인한다. 게임 규칙·저장·멀티 권한·판정 타이밍은 수정하지 않는다. 같은 결함은 실제 런타임 재관찰 전에는 닫지 않는다.`:'',
+    plan.precisionProduction?.iterativeQuality?`[ITERATIVE ASSET QUALITY / EXISTING BUILD_UP] ${JSON.stringify(plan.precisionProduction.iterativeQuality)}. 등급은 명시된 자산 등급 또는 보스 역할에만 따른다. 한 회차는 같은 승인 원본·게임 소비처·책임 파일에서 실제 확인한 가장 약한 부위 하나를 개선하고 이전 검증 체크포인트와 같은 카메라/조명/상태에서 비교한다. 형태→곡면→재질→기능성 디테일→실제 화면→모바일 측정→결함 재수리 순서를 필요한 축에 적용한다. 개선이 확인되지 않거나 회귀하면 기존 검증본을 유지하고 해당 결함을 기존 BUILD_UP/ASSET_DEVELOPMENT 후속 책임 작업으로 남긴다. 권장 횟수/분은 누적 작업 예산이며 자동 성공 조건이나 단일 모델 타임아웃이 아니다. 개선이 검증되고 요구 품질이 충족되면 조기 종료하고, 동일한 실패를 맹목 반복하지 않는다. 부족한 품질은 예산 종료 후에도 미검증 부채로 유지한다. 실제 전후 화면·모바일 FPS/메모리·기존 게임 규칙/저장 회귀가 확인된 제작 기법만 기존 학습 모터로 전달한다. 완료 자산도 실제 새 결함이나 승인된 품질 요구가 있으면 기존 큐에서 재개선한다. 무료 기존 자원만 사용하고 신규 큐/파일 권한/승인 우회/원본 덮어쓰기를 금지한다.`:'',
+    plan.precisionProduction?`[PRECISION PRODUCTION CHAIN] ${JSON.stringify(plan.precisionProduction)}. 검사 결과를 보고서로 끝내지 않는다. 현재 소스와 실제 화면에서 결함을 찾고 정확한 수정 범위를 만든 뒤, 같은 작업에서 editable source와 native derivative를 실제 제작하고 기존 게임 책임 위치에 적용한다. 디테일은 GAME_CAMERA→MID_RANGE→CLOSEUP→CONTACT 순으로 제작하며 실루엣/구조/재질/접촉을 각각 해결한다. 소품 수나 랜덤 노이즈로 디테일을 대신하지 말고 기능·접촉·날씨·손상 원인을 가진 디테일만 만든다. 제작 성공 후 바로 적용 단계로 넘어가며 검사나 수정 계획만 제출하고 멈추지 않는다. 제작 도구가 없을 때만 정확한 AUTHORING 단계와 필요한 원본을 남기고 완료를 주장하지 않는다.`:'',
+    ...(plan.sourceGlbReconstruction||[]).map(source=>`[BASIC GLB TO DETAILED ASSET] ${JSON.stringify(source)}. 기본 GLB의 실제 원형·부품·재질·리그·애니메이션을 재사용하고 약한 형태를 재조형한다. 해부학/구조 접합/의복 겹침/눈꺼풀·입술·손발/문·창·지붕/목재·금속·돌·천의 마감과 사용 흔적을 자산 종류에 맞게 풍부하게 만든다. 단순 subdivide나 노이즈·색 변경으로 완성 처리하지 않는다. 원본은 보존하고 실제 DCC에서 파생본을 만든 뒤 morph/socket/리타겟 연결과 Unity/Web GLB·네이티브 변형을 등록한다. 메시·리깅·텍스처 제작 도구가 없으면 AUTHORING_REQUIRED를 유지한다.`),
+    plan.mapDetailReconstruction?`[BASIC MAP TO DETAILED WORLD] ${JSON.stringify(plan.mapDetailReconstruction)}. 내비게이션 수준의 기본 지도에서 길·교차로·구역·랜드마크를 읽고 연결 관계를 먼저 보존한다. 지형/배수→대지/건물/골목→식생→기능성 소품→접합/표면/생활 흔적→주변 동작 순서로 재구성한다. 소품을 균일하게 뿌리거나 안개로 가리지 말고 상업/주거/산업/숲 같은 구역 기능과 사용 원인에 따라 디테일을 배치한다. 도로 폭·문 접근·상호작용 영역·필수 시야·모바일 이동을 지키고 원본 동선 겹침과 실제 경로 보행으로 검수한다.`:'',
+    plan.proceduralWorldLayout?`[CANONICAL NATIVE 3D WORLD CONSTRUCTION] ${JSON.stringify((world=>{
+      if(!world?.buildings)return{status:world?.status,issues:world?.issues||[],approvedSourceRequired:true,sourceMutationPerformed:false};
+      return{
+        status:world.status,issues:world.issues,seed:world.seed,size:world.size,dimension:world.dimension,regionalBiome:world.regionalBiome,climate:world.climate,
+        sharedLibraryBinding:world.sharedLibraryBinding,placementDiversity:world.placementDiversity,
+        eraAndCulture:world.eraAndCulture,oceansAndLakes:world.oceansAndLakes,earthBiomes:world.earthBiomes,
+        livingBiomePopulation:world.livingBiomePopulation,geologyAndMaterials:world.geologyAndMaterials,
+        ecologyBalance:world.ecologyBalance,urbanPlanning:world.urbanPlanning,
+        terrainHeightY:world.terrain.map(cell=>+(cell.elevation*8).toFixed(2)),
+        terrainMaterialPalette:[...new Set(world.terrain.map(cell=>cell.surface?.primary))].filter(Boolean).sort(),
+        terrainMaterialIds:(()=>{const palette=[...new Set(world.terrain.map(cell=>cell.surface?.primary))].filter(Boolean).sort();
+          return world.terrain.map(cell=>palette.indexOf(cell.surface?.primary));})(),
+        terrainHabitatPalette:[...new Set(world.terrain.map(cell=>cell.ecology?.habitat))].filter(Boolean).sort(),
+        terrainHabitatIds:(()=>{const palette=[...new Set(world.terrain.map(cell=>cell.ecology?.habitat))].filter(Boolean).sort();
+          return world.terrain.map(cell=>palette.indexOf(cell.ecology?.habitat));})(),
+        roads:world.roads.map(road=>({id:road.id,cells:road.cells.map(cell=>[cell.x,cell.z])})),
+        buildings:world.buildings.map(row=>({stableObjectId:row.stableObjectId,zone:row.zone,planning:row.planning,position:row.position,footprint:row.footprint,doorway:row.doorway,construction:row.construction,modules:row.modules,sourceBinding:row.sourceBinding})),
+        vegetation:world.vegetation.map(row=>({stableObjectId:row.stableObjectId,kind:row.kind,habitat:row.habitat,seasonalAppearance:row.seasonalAppearance,position:row.position,scale:row.scale,sourceBinding:row.sourceBinding,surfaceMaterialBinding:row.surfaceMaterialBinding})),
+        protected:world.protected,runtimeVerified:false
+      };
+    })(plan.proceduralWorldLayout))}. 3D 고도·기초/벽 개구부·문 깊이·지붕·식생을 현재 게임 소스의 실제 Mesh/Prefab/Model로만 구현한다. 공용 에셋 sourceBinding은 참조/변환 작업 입력이며 적용 완료가 아니다. 생물학은 서식지별 시각 부양량·계절 외형만, 지질학은 유역 유출·Voronoi 지층·재질 분포만, 건축/도시공학은 도로망 보행 접근성·건축 골조·홍수 완충·지반 안정성만 이 기존 맵 소스에 반영한다. 고대·중세·현대·미래 건축과 해양·호수·섬·군도 바이옴은 승인된 세계관 텍스트에서 자동 추론하고 게임 고유 스타일을 유지한다. 이미 승인·구현된 NPC·몬스터·생명체 ID만 정확한 서식지·마을·던전 위치 및 기존 AI 행동 함수에 연결한다. 공용 AI는 assets/vibe-ai-role-director.js와 assets/common-ai.js의 기존 안전 계약을 재사용하며, 마을 건설·사냥·습격과 일반/정예/보스/희귀보스/전설 계층은 행동 후보와 시각 변형 제안만 만든다. 서버가 승인한 실제 전이·이동·충돌·보상 근거가 없으면 실행하지 않고, 3D 런타임 화면에서 확인 전에는 AI 행동/진화 완료를 주장하지 않는다. 실제 몬스터/동물 개체 생성 수, 드랍, 보상, 체력, 식량, 기존 저장 오브젝트와 서버 권한은 절대 변경하지 않는다. 수목·지질·건물·도시·환경 공용 자산은 원본 불변으로 게임별 네이티브 파생을 적용하고 비교 검증한다. 선택 후보 전부를 복사하지 말고 역할 호환 원본만 바인딩한다. 실제 네이티브 메시·입체 공간·동선/시야·모바일 화면·성능·저장/전투 불변 조건을 검증하기 전에는 완료 판정 금지. 기존 A* 경로와 fBM 지형 생성 결과에 해시 기반 최소거리 분산 배치를 결합한 제안이며 외부 원본 코드/맵 직접 복제 금지. `:'',
+    plan.imageAssetCreation?.enabled?`[IMAGE-TO-ASSET CREATION] ${JSON.stringify(plan.imageAssetCreation)}. 이미지 한 장만 있어도 먼저 실제 픽셀을 관찰하고 검증된 관찰에서 나온 task-local 아이디어를 현재 VOLUME_UP worklist 앞에 우선 배치한다. 중앙 registry에는 원본 사진·관찰·임시 아이디어를 영속 저장하지 않는다. 보이는 실루엣·비율·재질 경계·색·시그니처·미세 마감을 추출하고, 뒷면·가려진 접합부·관절·동작은 창작 설계로 구분한다. 정면 복사판이나 이미지 평면으로 최종 모델을 대신하지 않는다. 공통 GLB 원형/부품 재사용→디테일 조형→의상 맞춤→리깅/표정/동작→Unity/Web 파생으로 이어간다. UI/아이콘/배경에도 적용하고 원본과 같은 카메라·중립 조명·실게임 화면에서 비교한다. 픽셀 접근이나 실제 제작 도구가 없으면 필요한 제작 단계로 남기며 완성 처리하지 않는다.`:'',
+    plan.companyGraphicsLibrary?.characterNpcCustomization?.requested?`[CHARACTER NPC CUSTOMIZATION] ${JSON.stringify(plan.companyGraphicsLibrary.characterNpcCustomization)}. 플레이어와 NPC는 같은 체형·머리·얼굴·피부·눈·헤어·수염·흉터·문신·화장·피어싱·종족 파츠·의상·액세서리·표정·보행 자산 풀을 공유한다. NPC는 지역/직업/계층/연령/기후/개인 이력으로 조합 편향만 주고 색상만 다른 복제 NPC를 만들지 않는다. 사진 레퍼런스는 보이는 형태와 재질 아이디어만 source-bound로 사용하고 고유 얼굴·의상·UI를 직접 복제하지 않는다.`:'',
+    plan.assetSynchronization?`[UNITY / WEB SHARED VISUAL DOCUMENT] status=${plan.assetSynchronization.status}; issues=${plan.assetSynchronization.issues.join('|')||'NONE'}; document=${JSON.stringify(plan.assetSynchronization.document)}; applications=${JSON.stringify(plan.assetSynchronization.applications)}; motions=${JSON.stringify(plan.assetSynchronization.motions)}. 같은 gameId/revision/sourceHash의 커마·스타일·UI·아이콘·동작 설정을 기존 자산 저장소와 작업주문으로 공유한다. SYNC_CONFLICT면 재조회하며 부분 적용하지 않는다. 플랫폼 변형이나 연결점이 없으면 AUTHORING_REQUIRED로 제작하고 문서만으로 동기화 완료를 주장하지 않는다.`:'',
+    plan.assetSynchronization?'Unity는 기존 Renderer/SkinnedMeshRenderer/Animator/UI에, 일반 Web은 기존 glTF/렌더러/AnimationMixer 또는 Canvas/DOM/UI 책임 함수에 연결한다. Unity WebGL은 Unity와 같은 C# 프로젝트·프리팹·Animator를 사용한다. 엔진별 morph 축척·재질·리그·LOD는 선언된 platformVariants로 변환한다. 공격 이벤트·클립 길이·저장·권한은 보존하고 같은 정면/측면/후면/동작 프레임·아이콘 크기에서 두 플랫폼을 비교한다.':'',
+    plan.assetCustomization?`[CUSTOMIZABLE ASSET AUTHORING] 제작 순서=${plan.assetCustomization.workflow.join('→')}; 초기 조립 ${plan.assetCustomization.effort.quickAssemblyPercent}%, 디테일·모션 마감 ${plan.assetCustomization.effort.detailAndMotionPercent}%, 화면 비교·런타임 검수 ${plan.assetCustomization.effort.comparisonAndRuntimeQaPercent}%. 작업시간은 계획 비율이며 경과시간이나 부품 수만으로 품질을 통과시키지 않는다.`:'',
+    plan.assetCustomization?`커마 범위=${Object.entries(plan.assetCustomization.axes).map(([family,axes])=>family+':'+axes.join(',')).join('|')}. 실제 모델의 morph/shape key, 관절, material, socket 이름과 허용 범위를 검사한 뒤 연결한다. 원형·골격·부품을 재사용하고 부족한 부분만 조형한다. 잠긴 얼굴·실루엣·고유 특징은 보존한다.`:'',
+    plan.assetCustomization?'외부 GLB는 원본·출처·해시·허용 조건을 보존하고 단위/축/피벗/골격/재질을 정리한 파생본으로 사용한다. 게임 사용·수정 허용과 별도 자산 판매·재배포 허용을 구분한다. Blender로 실제 변형·의상 맞춤·접합부·재질을 제작할 수 없는 worker는 기존 authoring 요청에 필요한 원본과 작업을 남기며 모델을 만들었다고 표시하지 않는다.':'',
+    plan.assetCustomization?`최소 품질=${plan.assetCustomization.minimumQuality?.label||'상급 조형 자산'}; 기준=${plan.assetCustomization.minimumQuality?.referencePath||'게임별 승인 기준 화면'}; 세부 마감=${plan.assetCustomization.detailPasses.join('→')}. 도깨비 기준의 얼굴 골격·눈꺼풀·입술·치아·뿔 뿌리·손발·의복 겹침·봉제·재질 분리 수준을 각 자산에 맞게 적용한다. 배경에는 구조 접합부·모서리·누수·마모·생활 흔적을 적용하며 안개나 어두운 색으로 형태 부족을 가리지 않는다.`:'',
+    plan.styleBible?`실제 스타일 조형 지침=${JSON.stringify(plan.styleBible)}; 실제 모션 변형 지침=${JSON.stringify(plan.motionStyle)}. 이름만 바꾸지 말고 기존 메시·관절 곡선·재질에 적용한다. 준비→중심 이동→접촉→반동→회복→다음 동작 연결을 다듬고 고정된 판정 시점·클립 길이 안에서 표현만 재배분한다.`:'',
+    plan.assetCustomization?'같은 조명·카메라에서 근접/전신 회전/실게임/대표 동작을 비교하고 실패한 부위와 프레임을 지정해 수정한다. 발 미끄러짐·의상 관통·손-무기 접촉·표정·멈춤·회전·중단·사망 전환을 실측한다. 빠진 측정은 UNVERIFIED이며 공통 원형과 모든 파생본에 같은 품질 기준을 적용한다.':'',
+    plan.assetCustomization?`UI·아이콘도 같은 품질 기준과 커마 대상이다. 범위=${plan.assetCustomization.uiAndIconReview.scope.join('|')}; 상태=${plan.assetCustomization.uiAndIconReview.states.join('|')}; 아이콘은 ${plan.assetCustomization.uiAndIconReview.iconPreviewPixels.join('/')}px와 실제 표시 크기에서 밝은/어두운 배경을 비교한다. 테두리·모서리·재질·마모·그림자·눌림/선택/비활성 모션을 스타일에 맞추되 클릭 영역·화면 이동·텍스트 가독성·접근성·게임 기능을 보존한다. 이모지나 기본 아이콘의 색만 바꾸는 것은 최종 제작이 아니다.`:'',
+    plan.commercialDistillation?.required?('검증된 상업용 블랙박스 증류 적용=필수; retrieved='+plan.commercialDistillation.retrievedCount+'; applied='+plan.commercialDistillation.appliedCount+'; mode='+plan.commercialDistillation.applicationMode+'; coverage='+plan.commercialDistillation.applicationCoveragePct+'%/required '+plan.commercialDistillation.mandatoryApplicationCoveragePct+'%. 메뉴/UI·그래픽·모션·환경·VFX/카메라/피드백 원리를 내부 자산으로 재저작·재구성하고 실제 런타임 검증 결과로 계속 발전시킨다.'): '',
+    plan.commercialDistillation?.required?'상업용 원본 에셋·코드·고유 메뉴/장면/애니메이션의 직접 복제는 금지한다. 관찰·증류한 원리를 게임별 Style Lock과 플랫폼 네이티브 규칙에 맞춰 새로운 내부 자산으로 구현한다.':'',
+    '이 계획은 독립 그래픽 작업이 아니다. 모든 에셋 결정은 단일 GRAPHICS_PRODUCTION 루트에 입력되고 같은 루트에서 캐릭터·환경·애니메이션·VFX·조명·UI와 함께 fan-in 된다.',
+    'Vibe2/Vibe3가 게임 소스 구현 주체이며 현재 게임 정체성과 실제 화면 품질을 기준으로 필요한 에셋 방식을 선택한다.',
+    '에셋 선택 전에 승인 설계·최신 아트북에서 게임별 Art Bible, Style Lock, Material/Environment/Animation/VFX/Lighting/UI 언어와 Visual Target Frame을 먼저 확정한다.',
+    plan.target==='roblox'?'로블록스는 F0부터 보이는 원형 파츠를 검증된 CC0 파생 자산으로 교체한다. 비슷한 자산이면 우선 적용하며 정확히 같은 외형·종류·스타일을 기다리지 않는다. 크기·색·재질을 조정하고 리그 호환은 확인한다. 원형 외형 보존은 불필요하며 표시·재생성 fallback은 제거한다. 숨은 충돌·판정·리그 루트·스폰·트리거와 게임 기능은 보존한다. 후보가 없으면 기존 공급 GAP로 남기며 원형 유지나 자산 미연결 상태를 완료로 처리하지 않는다.':'기본값은 플레이어·적·NPC·무기·아이템·건축물·지형·배경·식생·소품·UI·VFX·오디오까지 목적 있는 에셋을 적용하는 것이다. primitive/샘플 모형은 prototype fallback만 허용하고 Visual Debt로 남긴다.',
+    'Hero 품질 대상(플레이어, 주 보스/적, 시그니처 무기, 핵심 랜드마크/시작지역)은 전체 게임의 스타일 기준점으로 먼저 완성한다.',
+    '배경과 환경은 후순위 장식이 아니다. 전경/중경/배경, 지역 랜드마크, set dressing, 환경 스토리텔링, 이동/전투 가독성을 실제 플레이 화면에서 확보한다.',
+    '권리가 검증된 기존 에셋은 원본을 덮어쓰지 않고 파츠 재조합·실루엣/비율·재질·지역/정예/보스 파생·LOD 최적화 등 derived 변형으로 게임 고유 에셋화할 수 있다.',
+    '서로 다른 에셋 팩을 원형 그대로 섞은 kitbash/sample-project 느낌은 완료가 아니다. Art Bible/재질/실루엣/조명/UI/VFX 언어를 통일한다.',
+    '배경은 세계관·지역·서사 맥락에 맞고 몬스터는 생태·전투 역할이 읽히는 실루엣과 표현을 가져야 한다.',
+    '액션·전투 캐릭터는 Web부터 IDLE/MOVE/ATTACK/HIT/DEATH 상태를 실제 게임 상태와 연결하고 표현 런타임을 통과한 뒤 native 플랫폼으로 이어간다.',
+    plan.companyGraphicsLibrary?.enabled?'바이브 자체 제작물은 연습 전용이다. 품질 점수나 런타임 QA 통과 여부와 관계없이 게임 사용·공용 라이브러리 등록·승격·재사용을 금지한다. 기존 GRAPHICS_PRODUCTION·ASSET_DEVELOPMENT 책임 작업에서 연습 종료 직후 연습 파일·미리보기·원장 등록을 영구 삭제하고 비자산 학습 결과와 삭제 경로 증거만 남긴다. 실제 게임은 검증된 CC0 원본을 수정한 파생 자산만 사용한다. 이미 게임이 사용하는 공유 파일은 소비처 확인과 안전한 교체 전에 삭제하지 않는다.':'',
+    plan.companyGraphicsLibrary?.enabled?`캐릭터 플랫폼 프로필=${plan.companyGraphicsLibrary.platformProfile}; Unity/Roblox 바이너리·리그는 직접 공유하지 않고 공통 실루엣/체형/장비 의미만 공유한 뒤 네이티브 재authoring한다.`:'',
+    plan.companyGraphicsLibrary?.enabled?`액션 모션 최소 커버리지=${JSON.stringify(plan.companyGraphicsLibrary.motionMinimums)}; weaponPacks=${plan.companyGraphicsLibrary.weaponPacks.join('|')}`:'',
+    plan.companyGraphicsLibrary?.survivalWildlife?.enabled?`생존 야생동물 자산팩: species=${plan.companyGraphicsLibrary.survivalWildlife.species.join('|')}; skins=${plan.companyGraphicsLibrary.survivalWildlife.playerSkins.join('|')}; 목표=${plan.companyGraphicsLibrary.survivalWildlife.visualQuality.style||'POLISHED_STYLIZED_LOW_POLY'}`:'',
+    plan.companyGraphicsLibrary?.survivalWildlife?.requested?`이번 작업은 생존형 캐릭터/야생동물 그래픽·스킨·모션 자산을 실제 게임에 적용한다. 대상 동물=${plan.companyGraphicsLibrary.survivalWildlife.requestedSpecies||'ALL_FOREST_WILDLIFE'}. 플레이어는 가속/제동/회전/점프착지/도구그립까지 관절 모션을 사용하고, 동물은 종별 보행·달리기·먹이행동·경계·공격·피격·사망을 별도 리그 모션으로 만든다. 최종 동물은 primitive-only 금지, 종 실루엣/해부학/스킨 재질 차이를 확보하고 Roblox에서는 Animator/AnimationController+Motor6D/Bone, 가능하면 IKControl로 발 접촉을 보정한다. 레퍼런스의 품질·가독성은 맞추되 제3자 원본 메시/텍스처/스킨/애니메이션을 추출하거나 복제하지 않는다.`:'',
+    plan.companyGraphicsLibrary?.duelCombatMotion?.enabled?`결투형 전투 모션=${plan.companyGraphicsLibrary.duelCombatMotion.target}; 무기=${plan.companyGraphicsLibrary.duelCombatMotion.weaponFamilies.join('|')}; 맨손 격투=${plan.companyGraphicsLibrary.duelCombatMotion.unarmedStyles.join('|')}; 역할=${plan.companyGraphicsLibrary.duelCombatMotion.requiredRoles.join('|')}`:'',
+    plan.companyGraphicsLibrary?.duelCombatMotion?.requested?`이번 작업은 결투형 전투 모션을 실제 게임에 적용한다. 우선 무기=${plan.companyGraphicsLibrary.duelCombatMotion.requestedWeaponFamily||'AUTO'}; 맨손 스타일=${plan.companyGraphicsLibrary.duelCombatMotion.requestedMartialStyle||'AUTO'}; 역할=${plan.companyGraphicsLibrary.duelCombatMotion.requestedCombatRole||'LIGHT_COMBO'}. 기존 전투 책임 함수와 리그/Animator를 직접 사용하고, 대기→보법→약공 콤보→강공→대시/공중 공격→가드/패링/카운터→피격/넉다운/기상→피니셔 흐름을 연결한다. authoringPreview의 normalized phases·weaponMechanics·martialMechanics를 실제 관절 키포즈/블렌드/접촉 정렬에 사용한다. 원본 제3자 클립을 추출·재배포하지 말고 동일 역할의 독자 키포즈/타이밍으로 네이티브 구현하며 실제 런타임 검증 전 VERIFIED로 표시하지 않는다.`:'',
+    plan.companyGraphicsLibrary?.reusableProductionTarget?.motion?.verifiedReusableClipTarget?`공용 모션 runtime-verified 목표=${plan.companyGraphicsLibrary.reusableProductionTarget.motion.verifiedReusableClipTarget}; base author/acquire=${plan.companyGraphicsLibrary.reusableProductionTarget.motion.baseAuthoringOrAcquisitionTarget}; safe derived=${plan.companyGraphicsLibrary.reusableProductionTarget.motion.safeDerivedVariationTarget}; reuse=${(plan.companyGraphicsLibrary.reusableProductionTarget.motion.crossGenreReuse||[]).join('|')}. PREPARED_SEMANTIC은 목표 달성으로 세지 않는다.`:'',
+    plan.companyGraphicsLibrary?.reusableProductionTarget?.fullPresentationFamilies?.length?`공용 자산 전체 범위=${plan.companyGraphicsLibrary.reusableProductionTarget.fullPresentationFamilies.join('|')}; 새 시스템을 만들지 않고 기존 Studio Asset Universe gap-fill/GRAPHICS_PRODUCTION에서 채운다.`:'',
+
+    plan.companyGraphicsLibrary?.enabled?`스튜디오 모션=${plan.companyGraphicsLibrary.studioMotionTarget}; 우선 구축=${plan.companyGraphicsLibrary.studioMotionPriority.join('→')}; 리타겟 클린업=${plan.companyGraphicsLibrary.retargetCleanupRequirements.join('|')}`:'',
+    plan.companyGraphicsLibrary?.unarmedCombat?.enabled?`맨손 대전 액션=${plan.companyGraphicsLibrary.unarmedCombat.target}; 스타일=${plan.companyGraphicsLibrary.unarmedCombat.styleFamilies.join('|')}; comboRoles=${plan.companyGraphicsLibrary.unarmedCombat.comboRoles.join('|')}; 모션 메타데이터=${plan.companyGraphicsLibrary.unarmedCombat.motionMetadata.join('|')}`:'',
+    plan.companyGraphicsLibrary?.unarmedCombat?.enabled?'맨손 모션은 가드/보법/주먹/팔꿈치/무릎/킥/방어·카운터/잡기·던지기/낙법·기상/무협 판타지/대전 리액션을 계속 확장한다. 애니메이션 타이밍 마커는 표현·동기화 정보이며 데미지·히트박스·쿨다운·콤보 판정 권한을 갖지 않는다.':'',
+    plan.companyGraphicsLibrary?.bipedCreature?.enabled?`두발 몬스터=${plan.companyGraphicsLibrary.bipedCreature.target}; 체형=${Object.keys(plan.companyGraphicsLibrary.bipedCreature.taxonomy||{}).join('|')}; 고블린=${plan.companyGraphicsLibrary.bipedCreature.goblinProfile.family||'n/a'}; 미노타우로스=${plan.companyGraphicsLibrary.bipedCreature.minotaurProfile.family||'n/a'}`:'',
+    plan.companyGraphicsLibrary?.bipedCreature?.enabled?'두발 몹은 인간형 리그를 재사용할 수 있어도 체형/체중/보폭/회전/공격/피격/사망 모션 정체성을 따로 검증한다. 속도 배율만 바꾼 인간 걷기로 종 차이를 대체하지 않는다.':'',
+    plan.companyGraphicsLibrary?.styleVariants?.enabled?`Style Variant=${plan.companyGraphicsLibrary.styleVariants.supportedStyles.join('|')}; cartoon transforms=${(plan.companyGraphicsLibrary.styleVariants.cartoonProfile.allowed||[]).join('|')}; graph=${plan.companyGraphicsLibrary.styleVariants.interLibraryBindings.join('→')}`:'',
+    plan.companyGraphicsLibrary?.styleVariants?.enabled?'카툰 등 컨셉 변형은 비율·실루엣·키포즈·anticipation·squash/stretch·반동·표정·재질·VFX를 변형하되 이동속도/히트박스/데미지/쿨다운/authoritative root movement와 contact marker 의미를 보존한다.':'',
+    plan.companyGraphicsLibrary?.motionDirector?.enabled?`Motion Director=${plan.companyGraphicsLibrary.motionDirector.target}; channels=${plan.companyGraphicsLibrary.motionDirector.compositionChannels.join('|')}; libraries=${plan.companyGraphicsLibrary.motionDirector.libraryGraphNodes.join('→')}`:'',
+    plan.companyGraphicsLibrary?.motionDirector?.enabled?'Motion DNA와 호환성 그래프를 기준으로 상체/하체/사지/머리/꼬리/날개/VFX/오디오/카메라를 조합하고, 거리·방향·속도·지형·벽·이전 모션을 Context Selector에 넣어 가장 맞는 표현을 선택한다.':'',
+    plan.companyGraphicsLibrary?.motionDirector?.enabled?'스킬은 PREPARE→CHARGE/CHANNEL→AIM→RELEASE→IMPACT_RESPONSE→RECOVERY 문법을 사용하고, 피격은 방향/높이/강도/현재자세/벽/공중상태로 Reaction Matcher가 표현을 고른다. Pair Motion은 잡기·던지기·피니셔 등 2인 정렬을 플랫폼별로 검증한다.':'',
+    plan.companyGraphicsLibrary?.motionDirector?.enabled?'Motion Mutation과 Variation Memory로 Mirror/stance/pose/anticipation/style 파생과 반복 억제를 수행하되 데미지·히트박스·쿨다운·콤보/캔슬·이동 권한은 게임플레이가 유지한다.':'',
+    plan.companyGraphicsLibrary?.motionDirector?.transitionDirector?.enabled?'Transition Director가 locomotion/combat/skill/reaction/traversal 전환의 pose/root velocity/angular/contact/event sync를 점수화하고 hard pop·접촉 snap·event desync를 FAIL 처리한다.':'',
+    plan.companyGraphicsLibrary?.motionDirector?.automaticContactQa?.enabled?'Automatic Contact QA가 발 미끄러짐/발고정/손-무기/입·뿔·발톱·꼬리 접촉/2인 정렬/메시 관통/impact event offset을 측정하며 실패 시 검증 승격을 막는다.':'',
+    plan.companyGraphicsLibrary?.motionDirector?.gameplayEventMotionBinding?.enabled?'Gameplay event가 추가되면 필요한 motion grammar를 자동 매핑하고 없는 role은 PREPARED_SEMANTIC gap으로 생성하되 실제 판정 권한은 게임플레이가 유지한다.':'',
+    plan.companyGraphicsLibrary?.motionDirector?.proceduralMotionLayer?.enabled?'Procedural Motion Layer가 foot IK/경사/계단/골반/척추/시선/손그립/꼬리·날개 균형을 플랫폼 예산 안에서 보정한다.':'',
+    plan.companyGraphicsLibrary?.motionDirector?.groupMotionDirector?.enabled?'Group/Multi-Actor Motion은 pack surround/formation/swarm/보스+소환수/잡기·협동 피니셔 등을 actor spacing·phase offset·contact alignment로 조정하며 AI 의사결정을 침범하지 않는다.':'',
+    plan.companyGraphicsLibrary?.motionDirector?.emotionIntentLayer?.enabled?'Emotion/Intent Layer는 calm/alert/aggressive/afraid/confident/enraged/injured/exhausted 등을 자세·호흡·시선·척추·손/발톱 긴장·idle/recovery에 additive 표현한다.':'',
+    plan.companyGraphicsLibrary?.motionDirector?.motionLod?.enabled?'Motion LOD는 NEAR/MID/FAR에서 layering/IK/시선/secondary/facial/VFX 수준만 줄이고 hit/collision/gameplay 의미는 바꾸지 않는다.':'',
+    plan.companyGraphicsLibrary?.motionDirector?.motionLineage?.enabled?'Motion Lineage는 source→cleanup→semantic parent→archetype→style→platform→target-game verification 계보와 hash/provenance를 보존하고 부모 개선 시 파생본을 재검증 대상으로 표시한다.':'',
+    plan.companyGraphicsLibrary?.motionDirector?.runtimeMotionLearning?.enabled?'Runtime Motion Learning은 실제 검증 PASS/FAIL만 기존 LIVING_MOTION·ANIMATION_FEEL 학습 모터에 공급한다. PREPARED_SEMANTIC과 raw telemetry는 positive mastery/직접 training 근거가 아니다.':'',
+    plan.companyGraphicsLibrary?.motionBootstrap?.setCount?`모션 시드 세트=${plan.companyGraphicsLibrary.motionBootstrap.setCount}개; archetypes=${plan.companyGraphicsLibrary.motionBootstrap.archetypes.join('|')}; 상태=${plan.companyGraphicsLibrary.motionBootstrap.status}. PREPARED_SEMANTIC은 실제 네이티브 클립 PASS가 아니며 실게임 런타임 검증 후에만 승격한다.`:'',
+    plan.companyGraphicsLibrary?.motionAutoGapFill?.enabled?`자동 모션 Gap Fill: auditSets=${plan.companyGraphicsLibrary.motionAutoGapFill.auditedSetCount}; incomplete=${plan.companyGraphicsLibrary.motionAutoGapFill.incompleteSetCount}; semanticSeeds=${plan.companyGraphicsLibrary.motionAutoGapFill.plannedSemanticSeedCount}; fillOrder=${plan.companyGraphicsLibrary.motionAutoGapFill.fillOrder.join('→')}`:'',
+    plan.companyGraphicsLibrary?.motionAutoGapFill?.enabled?'빈칸은 호환 검증 모션 재사용→안전한 파생→저장소/외부 검증 후보→PREPARED_SEMANTIC 시드→네이티브 신규 제작 순으로 자동 계획한다. 의미 시드는 자동 생성해도 VERIFIED로 승격하지 않는다.':'',
+    plan.companyGraphicsLibrary?.motionAutoGapFill?.sharedGenreKits?.state==='PREPARED_SEMANTIC_RUNTIME_UNVERIFIED'
+      ?`공용 직업/몬스터 모션 선택: 장르=${plan.companyGraphicsLibrary.motionAutoGapFill.sharedGenreKits.genre}; 직업=${plan.companyGraphicsLibrary.motionAutoGapFill.sharedGenreKits.career?.id||'NONE'}; 종족=${plan.companyGraphicsLibrary.motionAutoGapFill.sharedGenreKits.monster?.id||'NONE'}. 캐릭터 역할 상속과 기술 시전/반격/회복/제작 동작, 몬스터 종별 관절·컨택트 곡선은 제작 시드이며 실제 3D 리그 대응·키프레임·장비 접촉·엔진 런타임 검증 후에만 승인한다. 게임별 스타일·장르·기존 밸런스/저장/전투 판정을 유지한다.`
+      :'',
+    plan.companyGraphicsLibrary?.motionAutoGapFill?.sharedGenreKits?.state==='GENRE_MAPPING_REQUIRED'
+      ?'공용 모션이 요청됐지만 지원하는 장르 식별이 빠졌다. 기존 게임 장르를 유지하며 매핑 요청을 남기고 기본 RPG로 덮지 않는다.':'',
+    plan.companyGraphicsLibrary?.studioAssetUniverse?.enabled?`Studio Asset Universe=${plan.companyGraphicsLibrary.studioAssetUniverse.target}; families=${plan.companyGraphicsLibrary.studioAssetUniverse.families.join('|')}; creatureBodyPlans=${plan.companyGraphicsLibrary.studioAssetUniverse.creatureBodyPlans.length}; species=${plan.companyGraphicsLibrary.studioAssetUniverse.creatureSpecies.length}; biomes=${plan.companyGraphicsLibrary.studioAssetUniverse.biomes.length}`:'',
+    plan.companyGraphicsLibrary?.studioAssetUniverse?.baseMaterialLibrary?.atomCount?`Composable Base Materials=${plan.companyGraphicsLibrary.studioAssetUniverse.baseMaterialLibrary.atomCount}; families=${Object.keys(plan.companyGraphicsLibrary.studioAssetUniverse.baseMaterialLibrary.families||{}).join('|')}; mutationAxes=${plan.companyGraphicsLibrary.studioAssetUniverse.baseMaterialLibrary.mutationAxes.join('|')}`:'',
+    plan.companyGraphicsLibrary?.studioAssetUniverse?.variantRecipeTemplates?.length?`Variant Recipes=${plan.companyGraphicsLibrary.studioAssetUniverse.variantRecipeTemplates.map(row=>row.id+':'+row.mutationStrength).join('|')}; 일반/지역/세력/정예/보스/히어로 변형은 색상 변경만으로 구분하지 말고 identity budget을 충족한다.`:'',
+    plan.baseMaterialLoadout?.selectedAtomCount?`Game Base Material Loadout recipe=${plan.baseMaterialLoadout.recipe?.id||'NORMAL_VARIANT'}; atoms=${Object.entries(plan.baseMaterialLoadout.families||{}).map(([family,atoms])=>family+':'+atoms.join(',')).join('|')}`:'',
+    plan.allGameDynamicLibraryBinding?.required?`[ALL GAME DYNAMIC INTERNAL LIBRARY] target=${String(plan.target||'').toUpperCase()}; libraryVersion=${plan.allGameDynamicLibraryBinding.libraryVersion}; registryScanned=${plan.allGameDynamicLibraryBinding.evaluatedAssetCount}/${plan.allGameDynamicLibraryBinding.registryAssetCount}; compatibleCandidates=${plan.allGameDynamicLibraryBinding.compatibleCandidateCount}; baseAtoms=${plan.allGameDynamicLibraryBinding.baseMaterialAtomCount}; fingerprint=${plan.allGameDynamicLibraryBinding.fingerprint}; platformOrder=ROBLOX>UNITY>WEB. 모든 registry asset을 매 BUILD_UP 재평가하고 안전/권리/플랫폼/역할 호환 후보는 점수나 개수 제한으로 제외하지 않는다. 상세 source context rotation은 읽기 최적화일 뿐 현재 BUILD_UP eligibility를 줄이지 않는다.`:'',
+    plan.allGameDynamicLibraryBinding?.required?'기존 게임 시스템이 있는 family는 동적 family registry를 실제 책임 소스가 소비해야 한다. 선택표/상수/마커/manifest만 추가한 상태는 적용이 아니다. 시스템이 없을 때만 근거 있는 NOT_APPLICABLE이 가능하다. 플랫폼이 다르면 바이너리를 그대로 복사하지 말고 같은 내부 자산 계보를 플랫폼 네이티브 표현으로 적응한다.':'',
+    plan.target==='web'&&plan.allGameDynamicLibraryBinding?.required?'[WEB GAME INTERNAL MODULE BINDING] 웹 빌드업도 공용 자산 12계열(CHARACTER/CREATURE/BUILDING/ENVIRONMENT/WEAPON/SKILL/MATERIAL/AUDIO/VFX/UI/MOTION/PROP)을 매 회차 전부 검토한다. 현재 웹게임 소스에 실제 존재하는 책임 시스템에 한해서 검증된 권리·역할·스타일·웹 런타임 호환 자산을 기존 렌더러, 3D 메시, 애니메이션, WebAudio, DOM/UI 소비 코드에 직접 연결한다. 웹 대상 코드의 각 계열은 실제 APPLIED 소스 증거 또는 해당 게임에 시스템이 없다는 NOT_APPLICABLE 근거를 남긴다. 타 플랫폼 바이너리 복사, 임의 생물·파츠·도형 생성, 메타데이터만 추가하는 적용, 기존 저장·밸런스 변경을 금지한다. 정확한 변경 소스와 웹 브라우저 모바일·렌더·입력·저장 런타임 증거가 없으면 완료가 아니며, 누락/실패는 기존 게임·단계별 자산 복구와 인과 재시도로 환원한다. 별도 제작 파이프라인이나 전역 작업 중단을 만들지 않는다.':'',
+    plan.target==='roblox'&&plan.baseMaterialLoadout?.robloxSelectionHandoff?.handoffRequired?'[ROBLOX STUDIO ASSET SELECTION HANDOFF] Roblox 자산 선택 원본은 company-development-roblox-bootstrap.mjs#buildRobloxStudioAssetBootstrapPlan 하나만 사용한다. BUILD_UP baseMaterialLoadout과 shared GameConfig.StudioAssets는 같은 libraryVersion/selectionFingerprint/family atom 목록이어야 한다. 플래너는 소스를 수정하지 않는다. CHARACTER/CREATURE/BUILDING/ENVIRONMENT/WEAPON/SKILL/MATERIAL/AUDIO/VFX/UI/MOTION/PROP 12개 계열을 모두 평가하고 선택 결과를 Vibe2/Vibe3에 전달한다. Vibe2/Vibe3는 현재 게임에 존재하는 각 시스템을 APPLIED 또는 근거가 있는 NOT_APPLICABLE로 판정하고 APPLIED 계열을 기존 책임 소스의 실제 네이티브 표현에 바인딩한다. Roblox 적용 증거는 local STUDIO_ASSET_BINDING_VERSION = 2, local STUDIO_ASSET_SELECTION = {...}, local STUDIO_ASSET_FAMILY_STATUS = { CHARACTER = "APPLIED" 또는 "NOT_APPLICABLE", ... } 형태로 12개 계열을 전부 기록한다. 이 증거 테이블은 실제 Instance/Model/MeshPart/Material/Sound/Particle/Trail/UI/Animator 바인딩을 대신할 수 없다. 배경·지형·마을·집·학교·상점·건물·랜드마크·나무·바위·가구·표지판 등 맵 구성도 ENVIRONMENT/BUILDING/PROP 자산을 실제 사용한다. 마커/선택 목록만 추가하는 no-op, 단순 Part 반복, 색상 변경만으로 업그레이드 완료 처리하는 것은 금지한다. 게임에 없는 시스템은 에셋 조건 때문에 새로 만들지 말고 NOT_APPLICABLE 근거를 기록한다. 게임 규칙·데미지·쿨다운·저장·진행·네트워크 권한은 바꾸지 않는다.':'',
+    plan.companyGraphicsLibrary?.studioAssetUniverse?.baseMaterialRotation?.policy?.status==='ACTIVE_AUTOMATIC_ROTATION'?`Base Material Rotation=AUTO; retire=${plan.companyGraphicsLibrary.studioAssetUniverse.baseMaterialRotation.current.retireCount||0}; graduate=${plan.companyGraphicsLibrary.studioAssetUniverse.baseMaterialRotation.current.graduateCount||0}; refill=${plan.companyGraphicsLibrary.studioAssetUniverse.baseMaterialRotation.current.refillCount||0}; 중복/검증실패/반복 호환실패/장기 미사용 재료는 제작 활성 풀에서 제외하고, 마스터 재료는 제작 재사용은 유지한 채 학습·확장 풀에서 졸업시켜 기존 24H Gap Fill이 새 다양성 슬롯을 같은 사이클에 채운다.`:'',
+    plan.companyGraphicsLibrary?.studioAssetUniverse?.enabled?`Universal Coverage=${plan.companyGraphicsLibrary.studioAssetUniverse.coverage.overallCoveragePercent||0}%; missingSlots=${plan.companyGraphicsLibrary.studioAssetUniverse.coverage.missingSlotCount||0}; preparedSeeds=${plan.companyGraphicsLibrary.studioAssetUniverse.plannedSemanticSeedCount}; highestGap=${plan.companyGraphicsLibrary.studioAssetUniverse.highestPriorityGap?.family||'none'}:${plan.companyGraphicsLibrary.studioAssetUniverse.highestPriorityGap?.subfamily||'none'}`:'',
+    plan.companyGraphicsLibrary?.studioAssetUniverse?.conceptDirector?.enabled?`Concept Director=${(plan.companyGraphicsLibrary.studioAssetUniverse.conceptDirector.requested?.weightedStyles||[]).map(x=>x.family+':'+Math.round(x.weight*100)).join('|')||'adaptive'}; 자유 혼합 컨셉은 캐릭터·몬스터·무기·모션·VFX·오디오·건축·바이옴·조명·UI·서사 표현에 함께 전파하고 게임별 Style Lock이 최종 우선한다.`:'',
+    plan.companyGraphicsLibrary?.studioAssetUniverse?.gameVisualDna?.fingerprint?`Game Visual DNA=${plan.companyGraphicsLibrary.studioAssetUniverse.gameVisualDna.fingerprint}; 이후 업데이트는 이 게임 고유 스타일/월드 언어를 먼저 읽고 유지한다.`:'',
+    plan.companyGraphicsLibrary?.studioAssetUniverse?.loadout?`Asset Loadout unresolved=${plan.companyGraphicsLibrary.studioAssetUniverse.loadout.unresolved?.length||0}; 검증 회사 자산과 호환/사용 이력 우선으로 자동 선택하고 잠금 선택은 보존한다.`:'',
+    plan.companyGraphicsLibrary?.studioAssetUniverse?.loadout?`Low-quality fallback=${plan.companyGraphicsLibrary.studioAssetUniverse.loadout.lowQualityFallbackCount||0}; 품질 점수는 바인딩 차단선이 아니다. 더 좋은 안전·호환 대안이 없으면 현재 선택 자산을 실제 연결하고 quality debt를 유지하며 worst-part-first로 개선한다.`:'',
+    plan.companyGraphicsLibrary?.studioAssetUniverse?.worldGenerationStudio?.enabled?`World Generation Studio는 허용된 이미지/내부 게임/다중 레퍼런스에서 지형·길·밀도·시야·랜드마크 위계 같은 추상 구조만 학습한다. 특정 보호 작품의 맵/랜드마크/장면을 그대로 복제하지 않는다. Map DNA→macro terrain→route graph→zone→micro props→initial prewarm→chunk/LOD streaming→reachability/mobile QA 순으로 연결한다. referenceImages=${plan.companyGraphicsLibrary.studioAssetUniverse.worldGenerationStudio.referenceImageStudies?.length||0}, verifiedObservations=${plan.companyGraphicsLibrary.studioAssetUniverse.worldGenerationStudio.verifiedObservationCount||0}.`:'',
+    plan.companyGraphicsLibrary?.studioAssetUniverse?.enabled?'의복은 layer/clipping/theme grammar, 건물은 modular/interior/navigation grammar, 환경은 Biome DNA/Prop Density, 몬스터는 body-plan/species/mutation/signature identity, 무기-모션과 스킬 표현은 cross-asset compatibility로 자동 검사한다.':'',
+    plan.companyGraphicsLibrary?.studioAssetUniverse?.enabled?'24H Gap Fill은 검증 회사 자산→저장소→안전 파생→라이선스 검증 외부→PREPARED_SEMANTIC→신규 네이티브 제작 순으로 우선순위를 채운다. Semantic seed는 실제 Unity/Roblox 런타임 PASS 전 VERIFIED가 아니다.':'',
+    plan.target==='roblox'&&Number(plan.summary?.discoveredSameGameRobloxAssets||0)>0?`현재 Roblox 게임 소스에서 기존 Asset ID ${plan.summary.discoveredSameGameRobloxAssets}개를 발견했다. REUSE_SAME_GAME_EXISTING_ROBLOX_ASSET는 현재 게임 바인딩을 보존하는 후보지만 SOURCE_BOUND_UNVERIFIED 상태에서는 호환되는 VERIFIED_COMPANY_ASSET보다 우선하지 않고 회사 공용 VERIFIED로도 승격하지 않는다.`:'',
+    '선택 순서: company-asset-library.json에 등록되고 권리·보안 검증을 통과한 내부 자산만 게임에 직접 사용한다. 캐릭터·몬스터·지형·건물·무기·소품 등 공간 개체는 실제 3D 모델 원본이 있는 자산만 최종 후보로 선택한다. 2D·2.5D 그림이나 스프라이트를 최종 3D 게임 개체로 인정하지 않는다. RPG·생존·디펜스 등 게임 장르나 이전 소비 게임에 따른 공용 사용 제한을 두지 않는다. 컨셉이 맞으면 다른 플랫폼의 내부 3D 원본도 네이티브 재제작·파츠·재질·비율·실루엣·모션 변형 후 적용한다. 외부 에셋은 기존 내부 라이브러리 수급·검증 단계에서만 참고하고, 미등록 상태로 게임에 직접 연결하지 않는다. 적합한 내부 자산이 없으면 기존 GRAPHICS_PRODUCTION 제작 루프에서 3D 자산을 등록한 뒤 선택한다. 전투·경제·저장·진행도는 바꾸지 않는다.',
+    'Web에서 SVG/CSS/Canvas/절차적 JavaScript/WebAudio/Motion Engine으로 최종 품질을 만들 수 있으면 Vibe가 직접 제작한다.',
+    '이모지/단순 도형/검증용 임시 그래픽/임시 모형 몹/무맥락 배경을 최종 에셋으로 사용하지 않는다.',
+    'PNG/WebP 스프라이트시트, 고품질 음원, 3D 모델처럼 binary authoring이 필요한데 현재 worker가 만들 수 없으면 가짜 파일을 쓰지 말고 authoring generator 요청으로 분리한다.',
+    '에셋 이유로 게임 규칙, 세이브 의미, 진행, 경제 수치를 바꾸지 않는다.',
+    `preset=${clean(plan.presetId)||'none'}; reuseCandidateTypes=${plan.summary?.reuseCandidateTypes||0}; directAuthorableTypes=${plan.summary?.directAuthorableTypes||0}; missingTypes=${(plan.missingTypes||[]).join(',')||'none'}`
+  ];
+  for(const item of plan.assetCustomization?.items||[]){
+    lines.push(`커마 제작 대상=${item.id}; family=${item.family}; base=${item.baseAssetId||'미선정'}; state=${item.status}; locked=${item.lockedParameters.join(',')||'없음'}; parameters=${JSON.stringify(item.parameters)}; operations=${JSON.stringify(item.operations)}; remaining=${item.issues.join(',')||'실제 적용·런타임 검증'}. 선언된 연결은 실제 제작 완료나 품질 PASS가 아니다.`);
+  }
+  for(const row of (plan.decisions||[]).slice(0,12)){
+    const reuse=(row.reuseCandidates||[]).slice(0,4).map(x=>x.robloxAssetId?`${x.id}@roblox-asset-id:${x.robloxAssetId}`:x.path?`${x.id}@${x.path}`:x.id).join('|')||'none';
+    const external=(row.externalCandidates||[]).slice(0,4).map(x=>x.id).join('|')||'none';
+    const direct=(row.directAuthoring||[]).join('|')||'none';
+    lines.push(`- type=${row.type}; reuse=${reuse}; external=${external}; direct=${direct}; order=${(row.decisionOrder||[]).join('>')}`);
+    if(row.postDownloadComparison?.required){
+      const cmp=row.postDownloadComparison;
+      lines.push(`다운로드 후 내부자산 비교=${cmp.status}; external=${cmp.externalCandidateIds.join('|')||'none'}; internal=${cmp.internalBaselineCandidateIds.join('|')||'none'}. 외부 다운로드본은 sourceHash·라이선스·타깃 플랫폼 import를 통과한 뒤 내부 기준 자산과 같은 카메라·조명·거리·행동으로 A/B 비교한다. 컨셉은 강제 탈락 게이트가 아니라 변형 목표다. 외부 다운로드본이 현재 Style Bible/Game Visual DNA와 달라도 후보 브랜치/테스트 장면에 먼저 적용해 보고, 차이가 변형 가능한지 판단한다. 가능하면 팔레트·명도→재질/셰이더→장식→실루엣/비율→시대·기술 디테일→리그/접촉→모션 성격→UI 문법→LOD 순으로 필요한 축만 수정한 뒤 같은 조건으로 재비교한다. 변형 후 핵심 품질축 하나 이상을 개선하면서 보호 품질축을 후퇴시키지 않으면 전체 자산으로 채택할 수 있다. 전체가 안 맞아도 좋은 파츠/리그/재질/모션/디테일은 도너로 재조합할 수 있다. 동급이면 내부자산을 유지하고, 둘 다 부족하면 부분 파생 수정 후 신규 제작을 마지막에 사용한다.`);
+    }
+    if(row.type==='animation')lines.push(`모션 품질 비교 필수=${(row.qualitySelection?.requiredChecks||[]).join(',')}; 품질 미달 후보를 적용하지 말고 비교 결과와 선택 이유를 남긴다.`);
+    if(row.motionReusePlan){
+      const studio=row.motionReusePlan.studioProduction;
+      if(studio)lines.push(`스튜디오 제작 단계=${studio.stages.join('>')}. 성격·의도·무게·몸 구조·무기·실루엣 기준을 정하고 주요 자세부터 검수한다. 시선→머리→중심 이동→행동→관성→정착 순서를 몸 구조에 맞게 적용한다. 호흡·귀·꼬리·날개는 존재하는 부위만 연기한다. 10초 대표 장면(관찰→이동→발견→행동→반응→회복)을 같은 게임 카메라·속도로 기준 영상과 비교하고 실패 프레임을 지정해 수정한다. 소스·클립 버전이 일치하는 영상, 모바일 성능, 실제 2인 이상 실행 증거가 없으면 검증 등록 금지. 비전투 캐릭터에 공격을 새로 추가하지 않는다.`);
+      lines.push(`동작별 재사용 후보(실행 통과 아님): ${row.motionReusePlan.stateBindings.map(item=>`${item.state}=${item.candidateIds.slice(0,4).join('|')||'unresolved'}`).join('; ')}`);
+      lines.push(`동작 확인 필요=${row.motionReusePlan.unresolvedStates.join(',')||'none'}; 동작 목록 미확인 후보=${row.motionReusePlan.coverageUnknownCandidateIds.slice(0,4).join('|')||'none'}. 먼저 기존 클립 목록을 확인하고 부족한 동작만 권한·라이선스·무료 제공 조건이 확인된 외부 자산으로 보충한다. 무료 여부를 라이선스만으로 추정하거나 Asset ID를 지어내지 않는다. 적합한 후보가 없을 때만 새 제작한다.`);
+      lines.push(`모션 적용 검수=${row.motionReusePlan.requiredChecks.join(',')}. R6/R15/커스텀 골격과 관절을 확인하고 기존 공격 판정·쿨다운·이동 속도·저장 규칙을 모션 길이에 맞춰 바꾸지 않는다. 중단·사망·재생성 후 전환과 실제 멀티 동기화를 검사하기 전에는 검증 자산으로 승격하지 않는다.`);
+    }
+  }
+  return lines.join('\n');
+}
+
+// [CC0 원본 확보·실제 제작] 기존 Blender→공용 원장 동기화 책임의 직접 실행 경로.
+// 사용자가 지정한 실제 모델 ID/게임/역할만 가공하며, 검증 없는 자동 승격·게임 코드 교체는 하지 않는다.
+export async function produceRegisteredCc0Asset({
+  repoRoot=process.cwd(),assetId='',gameId='',target='web',role='',
+  blender='blender',fetchImpl=globalThis.fetch,
+  reconstruction=null,styleFamily='STYLIZED_FANTASY'
+}={}){
+  const publicHttps=value=>{
+    try{
+      const uri=new URL(clean(value));
+      return uri.protocol==='https:'&&!uri.username&&!uri.password
+        &&!/(^localhost$|\.localhost$|\.local$|\.internal$)/i.test(uri.hostname)
+        &&!/^(\d{1,3}\.){3}\d{1,3}$/.test(uri.hostname)
+        &&!uri.hostname.includes(':');
+    }catch{return false;}
+  };
+  const type=clean(role).toLowerCase(),platform=clean(target).toLowerCase();
+  const game=clean(gameId),id=clean(assetId);
+  const style=clean(styleFamily).toUpperCase();
+  if(!/^[A-Z][A-Z0-9_]{2,63}$/.test(style))throw new Error('CC0_STYLE_FAMILY_INVALID');
+  const recipe=reconstruction===null?null:reconstruction;
+  if(recipe!==null&&(!recipe||typeof recipe!=='object'||Array.isArray(recipe)
+      ||JSON.stringify(recipe).length>950||!['WORLD','HUMANOID','CREATURE'].includes(recipe.bodyPlan)
+      ||(recipe.bodyPlan==='WORLD'&&!['environment','building','prop','weapon'].includes(clean(role).toLowerCase()))))
+    throw new Error('CC0_RECONSTRUCTION_RECIPE_INVALID');
+  const expectedFamilies={character:'CHARACTER',creature:'CREATURE',building:'BUILDING',
+    weapon:'WEAPON',environment:'ENVIRONMENT',prop:'PROP'};
+  if(!/^[a-z0-9][a-z0-9._-]{1,63}$/.test(game)
+    ||!['web','roblox','unity'].includes(platform)
+    ||!Object.hasOwn(expectedFamilies,type)
+    ||!/^[a-zA-Z0-9][a-zA-Z0-9._-]{1,159}$/.test(id))
+    throw new Error('CC0_PRODUCTION_INPUT_INVALID');
+  const registryPath=path.resolve(repoRoot,'company-asset-library.json');
+  const registry=readJson(registryPath,{});
+  const parent=(registry.assets||[]).find(asset=>clean(asset.id)===id);
+  if(!parent || parent.parentSourceId || parent.derivedFromAssetId
+    ||clean(parent.family||parent.category).toUpperCase()!==expectedFamilies[type]
+    ||parent.securityBlocked===true || parent.quarantined===true
+    ||parent.gameUseForbidden===true
+    ||!/^CC0(?:-1\.0)?$/i.test(clean(parent.license))
+    ||!publicHttps(parent.sourceUrl)||!publicHttps(parent.licenseEvidenceUrl))
+    throw new Error('CC0_PRODUCTION_VERIFIED_PARENT_REQUIRED');
+  const sourcePath=clean(parent.masterGlb||parent.path).replace(/^\/+/,'');
+  const declaredHash=clean(parent.masterGlbHash||parent.sourceHash).toLowerCase();
+  if(!/^assets\/[a-z0-9_.\/-]+\.glb$/i.test(sourcePath)
+    ||sourcePath.split('/').includes('..')||!/^[a-f0-9]{64}$/.test(declaredHash))
+    throw new Error('CC0_PRODUCTION_SOURCE_PIN_REQUIRED');
+  const root=fs.realpathSync(repoRoot);
+  const assetsRoot=fs.realpathSync(path.join(root,'assets'));
+  const full=path.resolve(root,sourcePath);
+  if(!full.startsWith(assetsRoot+path.sep))throw new Error('CC0_SOURCE_PATH_INVALID');
+  const exactHash=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+  const localSource=()=>{
+    try{
+      const real=fs.realpathSync(full),stat=fs.lstatSync(full);
+      return real.startsWith(assetsRoot+path.sep) && stat.isFile()&&!stat.isSymbolicLink()
+        &&stat.size>=20&&stat.size<=64*1024*1024&&exactHash(real)===declaredHash;
+    }catch{return false;}
+  };
+  let acquired=false;
+  if(!localSource()){
+    // [다운로드] 미검증 후보 URL이 아닌, 기존 원장에 해시로 고정된 직접 파일만 가져온다.
+    // 원본 파일이 존재하지만 해시가 달라졌다면 다운로드로 덮어쓰지 않는다.
+    if(fs.existsSync(full))throw new Error('CC0_ORIGINAL_HASH_MISMATCH_KEEP_SOURCE');
+    const originalUrl=clean(parent.downloadUrl||parent.sourceDownloadUrl);
+    if(!publicHttps(originalUrl))throw new Error('CC0_PINNED_DOWNLOAD_URL_REQUIRED');
+    const url=new URL(originalUrl);
+    if(!['opengameart.org','raw.githubusercontent.com','github.com','kenney.nl','quaternius.com'].includes(url.hostname)
+      ||!/\.(?:glb)$/i.test(url.pathname))throw new Error('CC0_DOWNLOAD_HOST_OR_FORMAT_BLOCKED');
+    if(typeof fetchImpl!=='function')throw new Error('CC0_DOWNLOAD_UNAVAILABLE');
+    const response=await fetchImpl(url.href,{signal:AbortSignal.timeout(120000),redirect:'error'});
+    if(!response.ok)throw new Error('CC0_DOWNLOAD_HTTP_'+response.status);
+    if(Number(response.headers?.get('content-length')||0)>64*1024*1024)throw new Error('CC0_DOWNLOAD_TOO_LARGE');
+    const chunks=[];let size=0,hash=crypto.createHash('sha256');
+    for await(const part of response.body){
+      size+=part.byteLength;
+      if(size>64*1024*1024)throw new Error('CC0_DOWNLOAD_TOO_LARGE');
+      const bytes=Buffer.from(part);hash.update(bytes);chunks.push(bytes);
+    }
+    if(size<20||hash.digest('hex')!==declaredHash)throw new Error('CC0_DOWNLOAD_HASH_MISMATCH');
+    const bytes=Buffer.concat(chunks);
+    if(bytes.toString('ascii',0,4)!=='glTF'||bytes.readUInt32LE(4)!==2
+      ||bytes.readUInt32LE(8)!==size)throw new Error('CC0_DOWNLOAD_GLB_INVALID');
+    fs.mkdirSync(path.dirname(full),{recursive:true});
+    const realParent=fs.realpathSync(path.dirname(full));
+    if(!realParent.startsWith(assetsRoot+path.sep))throw new Error('CC0_DOWNLOAD_DIRECTORY_ESCAPE');
+    const temp=full+'.cc0-download-'+process.pid;
+    try{
+      fs.writeFileSync(temp,bytes,{flag:'wx'});
+      fs.renameSync(temp,full);acquired=true;
+    }finally{try{fs.unlinkSync(temp);}catch{}}
+  }
+  // [다중 원본·변형 제작] 기존 종류별 단일 슬롯은 서로 다른 건물·지형·소품을 덮어쓸 수 있었다.
+  // 원본 ID/스타일/재구성 레시피를 결정론적으로 분리하되, 기존 검증 파생본은 그 경로 그대로 보존한다.
+  const recipeIdentity=JSON.stringify({sourceAssetId:id,styleFamily:style,reconstruction:recipe});
+  const fingerprint=crypto.createHash('sha256').update(recipeIdentity).digest('hex').slice(0,12);
+  const label=id.toLowerCase().slice(0,36);
+  const slot=type+'-'+label+'-'+fingerprint;
+  const legacyPath='assets/generated/'+platform+'/'+game+'/'+type;
+  const legacyEvidence=readJson(path.join(root,legacyPath,'evidence.json'),{});
+  const legacyApplication=readJson(path.join(root,legacyPath,'application.json'),{});
+  const legacyMatches=fs.existsSync(path.join(root,legacyPath,'asset.glb'))
+    &&clean(legacyEvidence?.sourceMesh?.libraryParentAssetId)===id
+    &&clean(legacyEvidence?.sourceMesh?.sourceSha256)===declaredHash
+    &&clean(legacyApplication?.style?.sourceStyleFamily).toUpperCase()===style
+    &&(recipe===null?legacyEvidence?.meshReconstruction==null:
+      JSON.stringify({bodyPlan:legacyEvidence?.meshReconstruction?.bodyPlan,
+        morph:legacyEvidence?.meshReconstruction?.morph||{},
+        detail:legacyEvidence?.meshReconstruction?.detail||'KEEP',
+        additions:legacyEvidence?.meshReconstruction?.additions?.map(row=>({
+          kind:row.kind,mode:row.mode,sourceAssetId:row.sourceAssetId,sourceSha256:row.sourceSha256,
+          attachmentBone:row.attachmentBone
+        }))||[],removals:legacyEvidence?.meshReconstruction?.removals||[]})
+      ===JSON.stringify({bodyPlan:recipe.bodyPlan,morph:recipe.morph||{},
+        detail:recipe.detail||'KEEP',additions:recipe.add||[],removals:recipe.remove||[]}));
+  const derivedPath=legacyMatches?legacyPath:'assets/generated/'+platform+'/'+game+'/'+slot;
+  const output=path.resolve(root,derivedPath);
+  const producedFiles=['asset.glb','master.glb','preview.png','evidence.json','application.json'];
+  const registeredId='derived-'+platform+'-'+game+'-'+(legacyMatches?type:slot);
+  // [검증 후 반영] 신규 제작은 임시 출력물에서 원본·GLB·미리보기를 확인한 뒤만 승격한다.
+  // 이미 있는 파생본도 매번 동일한 검사를 수행하며 변조 시 원본이나 등록부를 건드리지 않는다.
+  let authored=false,stagedOutput=null;
+  if(!fs.existsSync(output)){
+    const staging=output+'.cc0-stage-'+process.pid;
+    if(fs.existsSync(staging))throw new Error('CC0_DERIVED_STAGE_BUSY');
+    try{
+      fs.mkdirSync(path.dirname(output),{recursive:true});
+      const args=['-b','--python','assets/native-authoring/build-game-visual.py','--',
+        '--output',staging,'--asset-id',game+'-'+slot,'--profile',type,
+        '--target',platform,'--source-model',sourcePath,'--module','object',
+        '--source-license',parent.license,'--source-credit',clean(parent.sourceUrl),
+        '--library-parent-id',id,'--library-source-sha256',declaredHash,
+        '--style-json',JSON.stringify({sourceStyleFamily:style}),
+        ...(recipe?['--reconstruct-json',JSON.stringify(recipe)]:[])];
+      execFileSync(blender,args,{cwd:root,stdio:'pipe',timeout:240000,maxBuffer:4*1024*1024});
+      stagedOutput=staging;
+    }catch(error){
+      if(fs.existsSync(staging))fs.rmSync(staging,{recursive:true,force:true});
+      throw error;
+    }
+  }
+  try{
+    const candidateOutput=stagedOutput||output;
+    const evidence=readJson(path.join(candidateOutput,'evidence.json'),{});
+    const application=readJson(path.join(candidateOutput,'application.json'),{});
+    const prior=evidence?.meshReconstruction;
+    if(clean(application?.style?.sourceStyleFamily).toUpperCase()!==style
+      ||Boolean(prior)!==Boolean(recipe)
+      ||(recipe&&JSON.stringify({bodyPlan:prior?.bodyPlan,morph:prior?.morph,detail:prior?.detail})
+        !==JSON.stringify({bodyPlan:recipe.bodyPlan,morph:recipe.morph||{},detail:recipe.detail||'KEEP'})))
+      throw new Error('CC0_DERIVED_OUTPUT_RECIPE_CHANGED_KEEP_FOR_REVIEW');
+    if(producedFiles.some(file=>!fs.existsSync(path.join(candidateOutput,file)))
+      ||clean(evidence?.sourceMesh?.sourceSha256)!==declaredHash
+      ||clean(evidence?.sourceMesh?.libraryParentAssetId)!==id
+      ||evidence?.pbrMeshQa?.pass!==true
+      ||Boolean(prior)!==Boolean(recipe)
+      ||(recipe&&(prior?.meshStaticQaPass!==true||prior?.sourceGeometryActuallyChanged!==true))
+      ||clean(evidence?.artifactHash)!==exactHash(path.join(candidateOutput,'asset.glb'))
+      ||clean(evidence?.previewHash)!==exactHash(path.join(candidateOutput,'preview.png'))
+      ||clean(application?.masterSha256)!==clean(evidence?.artifactHash))
+      throw new Error('CC0_DERIVED_OUTPUT_STALE_KEEP_FOR_REVIEW');
+    const relativeCandidate=path.relative(root,candidateOutput).replaceAll('\\','/');
+    const assetHash=exactHash(path.join(candidateOutput,'asset.glb'));
+    const masterHash=exactHash(path.join(candidateOutput,'master.glb'));
+    const assetInspection=inspectVibeSourceGlb({repoRoot:root,source:{
+      path:relativeCandidate+'/asset.glb',sourceHash:assetHash}});
+    const masterInspection=inspectVibeSourceGlb({repoRoot:root,source:{
+      path:relativeCandidate+'/master.glb',sourceHash:masterHash}});
+    if(assetInspection.status!=='INSPECTED_RECONSTRUCTION_INPUT'
+      ||masterInspection.status!=='INSPECTED_RECONSTRUCTION_INPUT'
+      ||!/^[a-f0-9]{64}$/.test(clean(assetInspection.inventory?.visibleGeometrySha256))
+      ||assetInspection.inventory.visibleGeometrySha256!==masterInspection.inventory?.visibleGeometrySha256)
+      throw new Error('CC0_DERIVED_GLB_STATIC_QA_FAILED');
+    if(recipe){
+      const originalInspection=inspectVibeSourceGlb({repoRoot:root,source:{
+        path:sourcePath,sourceHash:declaredHash}});
+      if(originalInspection.status!=='INSPECTED_RECONSTRUCTION_INPUT'
+        ||originalInspection.inventory?.visibleGeometrySha256===assetInspection.inventory.visibleGeometrySha256)
+        throw new Error('CC0_DERIVED_GEOMETRY_RECONSTRUCTION_NOT_OBSERVED');
+    }
+    if(stagedOutput){
+      fs.renameSync(stagedOutput,output);
+      stagedOutput=null;
+      authored=true;
+    }
+  }finally{
+    if(stagedOutput&&fs.existsSync(stagedOutput))
+      fs.rmSync(stagedOutput,{recursive:true,force:true});
+  }
+  // [원장·실사용 추적] 원본·파생본은 건드리지 않고 기존 동기화 함수만 호출한다.
+  const sync=synchronizeCompanyCommonAssetRegistry({repoRoot:root,persist:true,consumerGameIds:[game]});
+  const entry=sync.registry.assets.find(asset=>clean(asset.id)===registeredId);
+  if(!entry||clean(entry.parentSourceId)!==id
+    ||entry.productionVerified===true||entry.verifiedCompanyReusable===true)
+    throw new Error('CC0_DERIVATIVE_REGISTRATION_UNVERIFIED');
+  // [기존 게임 바인딩 전달] 해시로 고정된 새 GLB만 기존 개발 워커에 전달한다.
+  // 제작·원장 등록을 Roblox 네이티브 import, 소스 바인딩 또는 런타임 PASS로 오인하지 않는다.
+  const artifactPath=derivedPath+'/asset.glb';
+  const artifactSha256=exactHash(path.join(output,'asset.glb'));
+  const catalog=readJson(path.join(root,'game-catalog.json'),{games:[]});
+  const catalogGame=(catalog.games||[]).find(row=>clean(row.id||row.gameId)===game);
+  const nativeGamePath=platform==='roblox'?clean(catalogGame?.robloxProjectPath||catalogGame?.canonical?.sources?.roblox?.projectPath):
+    platform==='unity'?clean(catalogGame?.unityProjectPath||catalogGame?.canonical?.sources?.unity?.projectPath):null;
+  return Object.freeze({assetId:entry.id,sourcePath,sourceHash:declaredHash,
+    output:derivedPath,sourceAssetId:id,variantFingerprint:fingerprint,acquired,authored,registered:true,
+    artifactPath,artifactSha256,sourceBoundConsumerGameIds:entry.sourceBoundConsumerGameIds||[],
+    nativeApplication:Object.freeze({gameId:game,platform:platform.toUpperCase(),nativeGamePath:nativeGamePath||null,
+      masterGlbPath:derivedPath+'/master.glb',assetGlbPath:artifactPath,artifactSha256,
+      previewPath:derivedPath+'/preview.png',applicationPath:derivedPath+'/application.json',
+      sourceRevision:null,candidateRevision:null,
+      stage:'EXISTING_GAME_SOURCE_BINDING_AND_NATIVE_RUNTIME_QA_REQUIRED',
+      sourceMutationPerformed:false,nativeImportVerified:false,runtimeVerified:false,
+      gameplayAndSaveMutationAllowed:false}),
+    runtimeVerified:false,productionVerified:false,gameAutoApplied:false,
+    nextAction:'EXISTING_GAME_SOURCE_WORKER_NATIVE_IMPORT_BIND_THEN_RUNTIME_VISUAL_MOBILE_QA'});
+}
+
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+  const args=Object.fromEntries(process.argv.slice(2).filter(x=>x.startsWith('--')&&x.includes('=')).map(x=>{const [k,...v]=x.slice(2).split('=');return[k,v.join('=')]}));
+  const repoRoot=clean(args.root)||process.cwd();
+  if(args['produce-cc0']){
+    produceRegisteredCc0Asset({repoRoot,assetId:args['produce-cc0'],
+      gameId:args.game,target:args.target||'web',role:args.role||'creature',
+      blender:clean(args.blender)||'blender',
+      styleFamily:clean(args.style)||'STYLIZED_FANTASY',
+      reconstruction:args.reconstruct?JSON.parse(args.reconstruct):null}).then(result=>console.log(JSON.stringify(result,null,2)))
+      .catch(error=>{console.error('CC0_PRODUCTION_FAILED='+clean(error?.message));process.exitCode=1;});
+  }else{
+  const task={gameId:clean(args.game),goal:clean(args.goal),target:clean(args.target)||'web'};
+  const result=buildVibeAssetProductionPlan({task,target:task.target,repoRoot});
+  console.log(JSON.stringify({registrySync:result.registrySync,plan:result},null,2));
+  }
+}
+
+).test(key)
+          ||Object.hasOwn(registered.assets,key)||requirements.has(key))return;
+        const role=key.split('/')[1];
+        const consumer=mareRoot+'/src/ReplicatedStorage/Shared/'+(kind==='Town'?'PortScene':kind==='Terrain'?'FieldScene':'NavalBattle')+'.luau';
+        if(!fs.existsSync(path.join(repoRoot,consumer)))return;
+        requirements.set(key,{family:kind==='Town'?'BUILDING':'ENVIRONMENT',role,assetRole:role,
+          source:'CURRENT_MARE_SCENE_SOURCE_PRACTICE',sourcePath:consumer,sourceConsumer:consumer,
+          targetAssetKey:key,required:true,licenseRequirement:'CC0-1.0',
+          preferredAcquisition:'VERIFIED_EXISTING_OR_CC0_BEFORE_AUTHORING',
+          matchRule:'EXACT_REGIONAL_ROLE_AND_HISTORICAL_FIT',
+          regionalAdaptationRequired:true,sourceWrite:false,assetProductionLane:'ASSET_DEVELOPMENT',
+          runtimeVerified:false,registrationApproved:false,autoReplaceWithoutRuntimeReview:false});
+      };
+      if(audit?.portImplementation?.state==='BRIEF_SOURCE_COVERAGE_ONLY')
+        for(const port of audit.portImplementation.ports||[])for(const row of port.nextMissing||[]){
+          if(/^[a-z0-9_]+$/.test(port.portId||'')&&String(row.assetKey||'').startsWith('Town/'+port.portId+'_'))
+            addScene(row.assetKey,'Town');
+        }
+      if(audit?.battleImplementation?.state==='BRIEF_SOURCE_COVERAGE_ONLY'){
+        for(const sea of audit.battleImplementation.seas||[])for(const row of Object.values(sea.layers||{}))
+          if(row?.state==='MISSING_ORIGINAL')addScene(row.assetKey,'Naval');
+        for(const row of audit.battleImplementation.sites||[])
+          if(row?.state==='MISSING_ORIGINAL')addScene(row.assetKey,'Terrain');
+      }
+      // 이미 보관된 지역 가공 부품도 정확한 대상 및 실제 원본 해시를 확인한 뒤 제작 우선순위에 포함한다.
+      for(const row of audit?.sceneCandidates||[]){
+        const kind=row.sceneKind,key=kind+'/'+row.name;
+        if(!['Town','Naval','Terrain'].includes(kind)||!/^[a-z0-9_-]+$/.test(row.name||'')
+          ||row.regionalAdaptationRequired!==true||row.registrationApproved!==false
+          ||row.state!=='HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING'||row.license!=='CC0-1.0'
+          ||JSON.stringify(row.targets)!==JSON.stringify([key])
+          ||row.source!==mareRoot+'/assets/inbox-hold/'+kind+'/gobkit-free-'+row.name+'.glb'
+          ||!/^[a-f0-9]{64}$/.test(row.sourceSha256||'')||!Number.isSafeInteger(row.bytes)||row.bytes<28||row.bytes>5000000
+          ||['VISUAL_CONTENT_BLOCKED','VISUAL_IDENTITY_REPAIR_REQUIRED'].includes(row.sourceVisualObservation?.state))continue;
+        const full=path.resolve(repoRoot,row.source);
+        try{
+          const stat=fs.lstatSync(full);
+          if(!stat.isFile()||stat.size!==row.bytes||!fs.realpathSync(full).startsWith(fs.realpathSync(repoRoot)+path.sep)
+            ||sharedArchiveSha256(full,stat)!==row.sourceSha256)continue;
+          // 실제 원본은 정식 등록기와 기존 시각·권리 검수를 다시 거쳐야 한다.
+          addScene(key,kind);
+          const req=requirements.get(key);
+          if(req)req.heldSourceCandidate={path:row.source,sha256:row.sourceSha256,bytes:row.bytes,
+            sourceOnly:true,license:'CC0-1.0',registrationApproved:false,runtimeVerified:false};
+        }catch{}
+      }
+      const priority=new Set(audit?.studioSourcePriority?.missingAssetKeys||audit?.lastPreviewRun?.studioSourcePriority?.missingAssetKeys||[]);
+      const ranked=[...requirements.values()].sort((a,b)=>Number(priority.has(b.targetAssetKey))-Number(priority.has(a.targetAssetKey))
+        ||Number(Boolean(b.heldSourceCandidate))-Number(Boolean(a.heldSourceCandidate)));
+      // 세 분야가 한꺼번에 폭증하지 않도록 기존 교역품 인계와 같은 4건 상한을 지킨다.
+      const selected=[];
+      for(const kind of ['Town','Naval','Terrain']){
+        const row=ranked.find(item=>item.targetAssetKey.startsWith(kind+'/'));
+        if(row)selected.push(row);
+      }
+      for(const row of ranked)if(selected.length<4&&!selected.includes(row))selected.push(row);
+      mareSceneSourceRequirements.push(...selected);
+    }
     const rows=Array.isArray(practice?.goods)?practice.goods:[];
     const stats=practice?.stats||{};
     const coverage=Number(stats.registeredSourceChecked||0)+Number(stats.missingExactModel||0)
