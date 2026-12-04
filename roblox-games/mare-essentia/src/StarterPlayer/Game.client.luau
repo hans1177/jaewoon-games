@@ -21155,19 +21155,6 @@ function RENDERERS.war()
 end
 
 function RENDERERS.battle()
-	H.walletBar("battle")
-	H.statStrip({
-		{ "선체", string.format("%d/%d", view.ship.hull, view.ship.maxHull), current = view.ship.hull, maximum = view.ship.maxHull, tone = if view.ship.hull < view.ship.maxHull * 0.5 then "bad" else "good" },
-		{ "승조원", string.format("%d/%d", view.ship.crew, view.ship.maxCrew), current = view.ship.crew, maximum = view.ship.maxCrew, tone = "key" },
-		{ "속도", string.format("%.1f", view.ship.speed), tone = "key" },
-	})
-	if view.ship.hull < view.ship.maxHull * 0.5 then
-		add(function()
-			return mkRow(content, "내구도 절반 이하", "출격 전 선체 수리 권장 · 출격 제한은 기존 규칙 유지", {
-				{ text = "조선소 정비", color = COLORS.gold, onClick = function() openTab("yard") end },
-			}, 82)
-		end)
-	end
 	local lo = view.loadout
 	if not equipped then
 		equipped = table.clone(lo.equipped)
@@ -21214,27 +21201,20 @@ function RENDERERS.battle()
 		return bar
 	end)
 	if page == "sortie" then
+		H.walletBar("battle")
+		if view.ship.hull < view.ship.maxHull * 0.5 then
+			add(function()
+				return mkRow(content, "내구도 절반 이하", "출격 전 선체 수리 권장 · 출격 제한은 기존 규칙 유지", {
+					{ text = "조선소 정비", color = COLORS.gold, onClick = function() openTab("yard") end },
+				}, 82)
+			end)
+		end
 		-- 서버 전투 계산의 기존 결과를 그대로 사용한다. 실제 피해량·승률로 오인시키지 않는다.
 		local readiness = view.navalReadiness
 		local minHull = math.ceil(view.ship.maxHull * 0.3)
-		H.statStrip({
-			{ "출격 필요 선체", string.format("%d 이상 · 부족 %d", minHull, math.max(0, minHull - view.ship.hull)), current = view.ship.hull, maximum = minHull, tone = if view.ship.hull >= minHull then "good" else "bad" },
-			{ "보급", string.format("%d/%d", view.ship.supplies, view.ship.maxSupplies), current = view.ship.supplies, maximum = view.ship.maxSupplies, tone = "key" },
-		})
-		if readiness then
-			add(function() return mkHeader(content, "실제 출격 전투 능력") end)
-			H.statStrip({
-				{ "선단 선체", string.format("%d/%d", readiness.hull, readiness.maxHull), current = readiness.hull, maximum = readiness.maxHull, tone = "key" },
-				{ "선단 포문", tostring(readiness.cannons) .. "문", tone = "key" },
-				{ "포격 배율", string.format("%.2f배", readiness.cannonMult), tone = "key" },
-				{ "백병전 배율", string.format("%.2f배", readiness.meleeMult), tone = "key" },
-				{ "전투 속도", string.format("%.2f", readiness.speed), tone = "key" },
-				{ "구매 호위함", tostring(readiness.escortCount) .. "척", tone = "key" },
-			})
-		end
-		if view.ship.steam then
-			add(function() return mkRow(content, "증기선 연료", string.format("보유 석탄 %d · 증기 스킬 발동 시 소모", view.ship.coal), nil, 78) end)
-		end
+		add(function()
+			return mkLabel(content, string.format("선체 %d/%d · 승조원 %d/%d · 보급 %d/%d", view.ship.hull, view.ship.maxHull, view.ship.crew, view.ship.maxCrew, view.ship.supplies, view.ship.maxSupplies), 16, INK_SOFT, false)
+		end)
 		add(function() return mkHeader(content, "출격 대상") end)
 		if view.war then
 			add(function()
@@ -21257,11 +21237,42 @@ function RENDERERS.battle()
 		} do
 			table.insert(tiles, { icon = target[4], title = target[2], sub = sortieStatus .. "\n" .. target[3] .. " · 1일", btn = "출격", color = COLORS.red, enabled = canHunt, onClick = function() if not view.war then call("Hunt", { kind = target[1] }) end end })
 		end
-		for _, b in view.bosses do
-			table.insert(tiles, { icon = "battle", title = b.name, sub = (if b.blocked then b.blocked else "도전 가능") .. string.format("\n격파 %d회", b.defeated) .. (if b.summary then "\n" .. b.summary else ""), btn = "도전", color = COLORS.red, enabled = b.blocked == nil, onClick = function() call("ChallengeBoss", { bossId = b.id }) end })
-		end
 		return H.tileGrid(tiles, content)
 		end)
+		if #view.bosses > 0 then
+			add(function() return mkHeader(content, "해상 보스 도전") end)
+			add(function()
+				local tiles = {}
+				for _, b in view.bosses do
+					table.insert(tiles, { icon = "battle", title = b.name, sub = (if b.blocked then b.blocked else "도전 가능") .. string.format("\n격파 %d회", b.defeated) .. (if b.summary then "\n" .. b.summary else ""), btn = "도전", color = COLORS.red, enabled = b.blocked == nil, onClick = function() call("ChallengeBoss", { bossId = b.id }) end })
+				end
+				return H.tileGrid(tiles, content)
+			end)
+		end
+		add(function() return mkHeader(content, "선박 상태 및 출격 능력") end)
+		H.statStrip({
+			{ "선체", string.format("%d/%d", view.ship.hull, view.ship.maxHull), current = view.ship.hull, maximum = view.ship.maxHull, tone = if view.ship.hull < view.ship.maxHull * 0.5 then "bad" else "good" },
+			{ "승조원", string.format("%d/%d", view.ship.crew, view.ship.maxCrew), current = view.ship.crew, maximum = view.ship.maxCrew, tone = "key" },
+			{ "속도", string.format("%.1f", view.ship.speed), tone = "key" },
+		})
+		H.statStrip({
+			{ "출격 필요 선체", string.format("%d 이상 · 부족 %d", minHull, math.max(0, minHull - view.ship.hull)), current = view.ship.hull, maximum = minHull, tone = if view.ship.hull >= minHull then "good" else "bad" },
+			{ "보급", string.format("%d/%d", view.ship.supplies, view.ship.maxSupplies), current = view.ship.supplies, maximum = view.ship.maxSupplies, tone = "key" },
+		})
+		if readiness then
+			add(function() return mkHeader(content, "실제 출격 전투 능력") end)
+			H.statStrip({
+				{ "선단 선체", string.format("%d/%d", readiness.hull, readiness.maxHull), current = readiness.hull, maximum = readiness.maxHull, tone = "key" },
+				{ "선단 포문", tostring(readiness.cannons) .. "문", tone = "key" },
+				{ "포격 배율", string.format("%.2f배", readiness.cannonMult), tone = "key" },
+				{ "백병전 배율", string.format("%.2f배", readiness.meleeMult), tone = "key" },
+				{ "전투 속도", string.format("%.2f", readiness.speed), tone = "key" },
+				{ "구매 호위함", tostring(readiness.escortCount) .. "척", tone = "key" },
+			})
+		end
+		if view.ship.steam then
+			add(function() return mkRow(content, "증기선 연료", string.format("보유 석탄 %d · 증기 스킬 발동 시 소모", view.ship.coal), nil, 78) end)
+		end
 		return
 	elseif page == "log" then
 		if view.lastBattle then
@@ -21313,6 +21324,12 @@ function RENDERERS.battle()
 	add(function()
 		return mkLabel(content, if invalid then "저장 조건 확인 · 잠긴 스킬 해제 및 최소 1개 장착 필요" elseif saved then "저장된 편성과 동일" else "편성 변경됨 · 저장 필요", 16, if invalid then H.TONE.bad else INK_SOFT, true)
 	end)
+	add(function()
+		local b = mkButton(content, "자동스킬 저장", COLORS.green, UDim2.new(1, -6, 0, 48), function()
+			call("SetLoadout", { skills = equipped })
+		end, not invalid)
+		return b
+	end)
 	for _, s in orderedSkills do
 		add(function()
 			local idx = indexOf(s.id)
@@ -21341,12 +21358,7 @@ function RENDERERS.battle()
 			return mkRow(content, title, sub, buttons, 76)
 		end)
 	end
-	add(function()
-		local b = mkButton(content, "자동스킬 저장", COLORS.green, UDim2.new(1, -6, 0, 48), function()
-			call("SetLoadout", { skills = equipped })
-		end, not invalid)
-		return b
-	end)
+
 
 end
 
