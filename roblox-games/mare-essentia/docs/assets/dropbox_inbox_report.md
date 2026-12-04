@@ -1,9 +1,12 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-04 10:10 UTC
+갱신: 2026-12-04 10:35 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-04T10:35Z | `/Vibe2Transfer/inbox/CardArt/event_principia.jpg` | 후보 반입 |  |
+| 2026-12-04T10:35Z | `/Vibe2Transfer/inbox/CardArt/event_new_plant.jpg` | 후보 반입 |  |
+| 2026-12-04T10:35Z | `/Vibe2Transfer/inbox/CardArt/event_royal_charter.jpg` | 후보 반입 |  |
 | 2026-12-04T10:09Z | `/Vibe2Transfer/inbox/CardArt/event_angkor.jpg` | 후보 반입 |  |
 | 2026-12-04T10:09Z | `/Vibe2Transfer/inbox/CardArt/event_giza.jpg` | 후보 반입 |  |
 | 2026-12-04T10:09Z | `/Vibe2Transfer/inbox/CardArt/event_chichen.jpg` | 후보 반입 |  |
@@ -81,6 +84,3 @@
 | 2026-12-04T08:12Z | `/Vibe2Transfer/inbox/CardArt/ui_cardback_east_asia.png` | 후보 반입 |  |
 | 2026-12-04T08:12Z | `/Vibe2Transfer/inbox/CardArt/ui_cardback_lost.png` | 후보 반입 |  |
 | 2026-12-04T08:12Z | `/Vibe2Transfer/inbox/CardArt/ui_round_gem_middle_east.png` | 후보 반입 |  |
-| 2026-12-04T08:12Z | `/Vibe2Transfer/inbox/CardArt/ui_cardback_middle_east.png` | 후보 반입 |  |
-| 2026-12-04T08:12Z | `/Vibe2Transfer/inbox/CardArt/ui_cardback_southeast_asia.png` | 후보 반입 |  |
-| 2026-12-04T08:12Z | `/Vibe2Transfer/inbox/CardArt/ui_round_gem_new_world.png` | 후보 반입 |  |
