@@ -5816,10 +5816,102 @@ function H.playRumorScene(r)
 end
 
 
+-- [사건 연출 프로필 · 공통] 기존 역사·퀘스트·세계 사건 연출이 같은 사건 분류와 재질 규칙을 사용한다.
+function H.storyPresentationProfile(ev)
+	local subject = string.lower(table.concat({
+		tostring(ev.storyType or ""), tostring(ev.eventType or ""), tostring(ev.category or ""),
+		tostring(ev.kind or ""), tostring(ev.id or ""), tostring(ev.tag or ""),
+		tostring(ev.title or ""), tostring(ev.art or ""), tostring(ev.npc or ""),
+	}, " "))
+	local function has(...)
+		for _, token in { ... } do
+			if string.find(subject, token, 1, true) then return true end
+		end
+		return false
+	end
+	local kind
+	if has("disaster", "재난", "화산", "지진", "폭풍", "기근", "전염병") then kind = "disaster"
+	elseif has("blackmarket", "black_market", "암시장", "밀수", "밀매") then kind = "blackmarket"
+	elseif has("treasure", "보물", "유물", "발견품") then kind = "treasure"
+	elseif has("naval", "battle", "전쟁", "해전", "함대", "포격") then kind = "naval"
+	elseif has("diplomacy", "외교", "조약", "왕궁", "사절", "총독", "동맹") then kind = "diplomacy"
+	elseif has("trade", "commerce", "교역", "무역", "시장", "상단", "풍작", "수확") then kind = "trade"
+	elseif has("explore", "탐험", "발견", "미지", "유적", "항로 개척") then kind = "exploration"
+	elseif has("companion", "동료", "선원 영입", "만남", "합류") then kind = "companion"
+	elseif has("history", "역사", "연대기", "사건 기록") then kind = "history"
+	else kind = "voyage" end
+	local profiles = {
+		naval = {
+			label = "해전", resultTitle = "전투 보고", mood = "war", duration = 7.5, cameraSweep = 42,
+			sceneTint = Color3.fromRGB(92, 28, 22), titleColor = Color3.fromRGB(255, 190, 150),
+			panelTop = Color3.fromRGB(43, 39, 38), panelBottom = Color3.fromRGB(16, 20, 25),
+			metalLight = Color3.fromRGB(224, 174, 111), metalDark = Color3.fromRGB(88, 57, 43), grainTint = Color3.fromRGB(126, 99, 82),
+		},
+		diplomacy = {
+			label = "외교", resultTitle = "외교 기록", mood = "scholar", duration = 5.5, cameraSweep = 24,
+			sceneTint = Color3.fromRGB(83, 58, 36), titleColor = Color3.fromRGB(255, 224, 172),
+			panelTop = Color3.fromRGB(75, 53, 39), panelBottom = Color3.fromRGB(34, 27, 24),
+			metalLight = Color3.fromRGB(235, 196, 123), metalDark = Color3.fromRGB(111, 72, 43), grainTint = Color3.fromRGB(150, 111, 75),
+		},
+		trade = {
+			label = "교역", resultTitle = "교역 장부", mood = "commerce", duration = 4.5, cameraSweep = 20,
+			sceneTint = Color3.fromRGB(106, 78, 34), titleColor = Color3.fromRGB(255, 222, 150),
+			panelTop = Color3.fromRGB(39, 53, 64), panelBottom = Color3.fromRGB(16, 27, 37),
+			metalLight = Color3.fromRGB(255, 218, 139), metalDark = Color3.fromRGB(128, 83, 39), grainTint = Color3.fromRGB(148, 126, 92),
+		},
+		exploration = {
+			label = "탐험", resultTitle = "탐험 일지", mood = "voyage", duration = 7, cameraSweep = 48,
+			sceneTint = Color3.fromRGB(47, 82, 79), titleColor = Color3.fromRGB(225, 238, 190),
+			panelTop = Color3.fromRGB(79, 67, 47), panelBottom = Color3.fromRGB(34, 31, 25),
+			metalLight = Color3.fromRGB(224, 199, 139), metalDark = Color3.fromRGB(109, 84, 51), grainTint = Color3.fromRGB(164, 145, 104),
+		},
+		companion = {
+			label = "동료", resultTitle = "동료 기록", mood = "voyage", duration = 5, cameraSweep = 18,
+			sceneTint = Color3.fromRGB(77, 65, 53), titleColor = Color3.fromRGB(255, 223, 184),
+			panelTop = Color3.fromRGB(73, 52, 44), panelBottom = Color3.fromRGB(31, 25, 26),
+			metalLight = Color3.fromRGB(225, 189, 132), metalDark = Color3.fromRGB(111, 71, 51), grainTint = Color3.fromRGB(150, 112, 94),
+		},
+		history = {
+			label = "역사", resultTitle = "역사 기록", mood = "scholar", duration = 6, cameraSweep = 28,
+			sceneTint = Color3.fromRGB(91, 73, 49), titleColor = Color3.fromRGB(248, 221, 174),
+			panelTop = Color3.fromRGB(83, 67, 48), panelBottom = Color3.fromRGB(39, 32, 27),
+			metalLight = Color3.fromRGB(233, 196, 128), metalDark = Color3.fromRGB(116, 81, 48), grainTint = Color3.fromRGB(176, 145, 99),
+		},
+		disaster = {
+			label = "세계 재난", resultTitle = "재난 보고", mood = "war", duration = 8, cameraSweep = 54,
+			sceneTint = Color3.fromRGB(102, 24, 19), titleColor = Color3.fromRGB(255, 173, 145),
+			panelTop = Color3.fromRGB(48, 35, 35), panelBottom = Color3.fromRGB(17, 18, 23),
+			metalLight = Color3.fromRGB(192, 143, 107), metalDark = Color3.fromRGB(75, 48, 45), grainTint = Color3.fromRGB(119, 82, 74),
+		},
+		treasure = {
+			label = "보물", resultTitle = "발견 기록", mood = "commerce", duration = 6.5, cameraSweep = 36,
+			sceneTint = Color3.fromRGB(94, 81, 48), titleColor = Color3.fromRGB(255, 235, 177),
+			panelTop = Color3.fromRGB(55, 58, 64), panelBottom = Color3.fromRGB(24, 28, 36),
+			metalLight = Color3.fromRGB(241, 225, 184), metalDark = Color3.fromRGB(112, 112, 105), grainTint = Color3.fromRGB(153, 148, 126),
+		},
+		blackmarket = {
+			label = "암시장", resultTitle = "비밀 거래 기록", mood = "commerce", duration = 5, cameraSweep = 22,
+			sceneTint = Color3.fromRGB(42, 34, 51), titleColor = Color3.fromRGB(211, 193, 232),
+			panelTop = Color3.fromRGB(39, 34, 48), panelBottom = Color3.fromRGB(14, 16, 24),
+			metalLight = Color3.fromRGB(172, 158, 193), metalDark = Color3.fromRGB(73, 61, 92), grainTint = Color3.fromRGB(109, 99, 132),
+		},
+		voyage = {
+			label = "항해", resultTitle = "항해 기록", mood = "voyage", duration = 4.5, cameraSweep = 26,
+			sceneTint = Color3.fromRGB(32, 67, 91), titleColor = Color3.fromRGB(232, 211, 164),
+			panelTop = Color3.fromRGB(32, 48, 65), panelBottom = Color3.fromRGB(12, 21, 34),
+			metalLight = Color3.fromRGB(250, 218, 150), metalDark = Color3.fromRGB(102, 65, 32), grainTint = Color3.fromRGB(97, 117, 141),
+		},
+	}
+	local profile = profiles[kind] or profiles.voyage
+	profile.kind = kind
+	return profile
+end
+
 -- [역사 시네마틱 · 메인] 책이 열리면 실제 항구 좌표의 세계 해도와 등록 3D 역사 무대가 펼쳐진다.
 -- 서버 선택/보상/저장에 개입하지 않고 기존 모델·음원만 사용하는 순수 클라이언트 연출.
 function H.historyCinematic(parent, ev)
 	local TS = game:GetService("TweenService")
+	local profile = H.storyPresentationProfile(ev)
 	local lessMotion = game:GetService("GuiService").ReducedMotionEnabled
 	local keyPorts = {
 		magellan_circum = "seville", mercator_projection = "amsterdam", lepanto = "venice",
@@ -5851,7 +5943,7 @@ function H.historyCinematic(parent, ev)
 	map.AnchorPoint = Vector2.new(0.5, 0.5)
 	map.Position = UDim2.fromScale(0.5, 0.5)
 	map.Size = UDim2.fromScale(1, 1)
-	map.BackgroundColor3 = Color3.fromRGB(65, 70, 69)
+	map.BackgroundColor3 = profile.sceneTint
 	map.BorderSizePixel = 0
 	map.Parent = root
 	local imageId = AssetIds["CardArt/event_chart_world"] or AssetIds["Menu/chart_folded_map"]
@@ -5867,8 +5959,8 @@ function H.historyCinematic(parent, ev)
 	end
 	local tint = Instance.new("Frame")
 	tint.Size = UDim2.fromScale(1, 1)
-	tint.BackgroundColor3 = Color3.fromRGB(17, 34, 44)
-	tint.BackgroundTransparency = 0.55
+	tint.BackgroundColor3 = profile.sceneTint
+	tint.BackgroundTransparency = 0.62
 	tint.BorderSizePixel = 0
 	tint.Parent = map
 	for i = 1, 5 do
@@ -5973,28 +6065,37 @@ function H.historyCinematic(parent, ev)
 	stage.Size = UDim2.fromScale(0.44, 0.78)
 	stage.BackgroundColor3 = Color3.fromRGB(27, 40, 52)
 	stage.BackgroundTransparency = 1 -- 모델이 안 보일 때 빈 어두운 칸이 남지 않게
-	stage.Ambient = Color3.fromRGB(169, 153, 147)
-	stage.LightColor = Color3.fromRGB(255, 222, 161)
+	stage.Ambient = profile.sceneTint:Lerp(Color3.fromRGB(169, 153, 147), 0.58)
+	stage.LightColor = profile.titleColor
 	stage.LightDirection = Vector3.new(-0.65, -0.75, -0.46).Unit
 	stage.Parent = root
 	corner(stage, 10)
 	local world = Instance.new("WorldModel")
 	world.Parent = stage
 	local cam = Instance.new("Camera")
-	cam.FieldOfView = 42
+	cam.FieldOfView = profile.kind == "exploration" or profile.kind == "disaster" and 38 or 42
 	cam.CFrame = CFrame.lookAt(Vector3.new(13, 9, 18), Vector3.new(0, 2, 0))
 	cam.Parent = stage
 	stage.CurrentCamera = cam
 	local subject = tostring(ev.tag or "") .. " " .. tostring(ev.title or "") .. " " .. tostring(ev.art or "")
-	local war = string.find(subject, "전쟁", 1, true) or string.find(subject, "해전", 1, true)
-	local scholar = string.find(subject, "학문", 1, true) or string.find(subject, "과학", 1, true)
-		or ev.art == "library" or ev.art == "observatory"
-	local commerce = string.find(subject, "무역", 1, true) or string.find(subject, "경제", 1, true)
-		or ev.art == "tavern"
-	local selection = if war then { { "Naval", "ship-large" }, { "Naval", "ship-medium" }, { "People", "Soldier_Male" } }
-		elseif scholar then { { "Interior", "bookcaseopenlow" }, { "People", "Doctor_Male_Old" }, { "Relics", "map" } }
-		elseif commerce then { { "Naval", "ship-medium" }, { "Cargo", "box-open" }, { "People", "Worker_Male" } }
-		else { { "Naval", "ship-medium" }, { "People", "Casual_Male" }, { "Relics", "map" } }
+	local selection = if profile.kind == "naval" or profile.kind == "disaster" then
+		{ { "Naval", "ship-large" }, { "Naval", "ship-medium" }, { "People", "Soldier_Male" } }
+		elseif profile.kind == "diplomacy" then
+		{ { "Interior", "bookcaseopenlow" }, { "People", "Doctor_Male_Old" }, { "Relics", "map" } }
+		elseif profile.kind == "trade" then
+		{ { "Naval", "ship-medium" }, { "Cargo", "box-open" }, { "People", "Worker_Male" } }
+		elseif profile.kind == "exploration" then
+		{ { "Naval", "ship-medium" }, { "Relics", "map" }, { "People", "Casual_Male" } }
+		elseif profile.kind == "companion" then
+		{ { "People", "Casual_Male" }, { "People", "Worker_Male" }, { "Naval", "ship-medium" } }
+		elseif profile.kind == "history" then
+		{ { "Interior", "bookcaseopenlow" }, { "People", "Doctor_Male_Old" }, { "Relics", "map" } }
+		elseif profile.kind == "treasure" then
+		{ { "Cargo", "box-open" }, { "Relics", "map" }, { "People", "Worker_Male" } }
+		elseif profile.kind == "blackmarket" then
+		{ { "Cargo", "box-open" }, { "People", "Worker_Male" }, { "Naval", "ship-medium" } }
+		else
+		{ { "Naval", "ship-medium" }, { "People", "Casual_Male" }, { "Relics", "map" } }
 	task.spawn(function()
 		local library = ReplicatedStorage:FindFirstChild("MareAssets") or ReplicatedStorage:WaitForChild("MareAssets", 2)
 		if not library or not stage.Parent then return end
@@ -6138,11 +6239,12 @@ end
 -- 서버 선택/보상/저장에는 개입하지 않는 순수 클라이언트 연출이다.
 function H.questCinematic(parent, ev, overlay)
 	local TS = game:GetService("TweenService")
+	local profile = H.storyPresentationProfile(ev)
 	local lessMotion = game:GetService("GuiService").ReducedMotionEnabled
 	local seen = H.seenScenes and H.seenScenes[tostring(ev.id)] == true
 	local long = ev.long == true and not seen
-	local duration = if lessMotion then 0.01 elseif long then 8 else 3.5
-	local mood = tostring(ev.mood or "voyage")
+	local duration = if lessMotion then 0.01 elseif long then 8 else if seen then 1.4 else profile.duration
+	local mood = tostring(ev.mood or profile.mood)
 	local gold = Color3.fromRGB(248, 199, 113)
 	local root = Instance.new("Frame")
 	root.Name = "QuestLiveScene"
@@ -6160,7 +6262,7 @@ function H.questCinematic(parent, ev, overlay)
 	local bound = true
 	cam.CameraType = Enum.CameraType.Scriptable
 	local function place(t)
-		local angle = math.rad(if long then 50 else 26) * t
+		local angle = math.rad(if long then math.max(50, profile.cameraSweep) else profile.cameraSweep) * t
 		local off = CFrame.Angles(0, angle, 0):VectorToWorldSpace(startOffset) * (1 - 0.25 * t) + Vector3.new(0, 7 * t, 0)
 		local cf = CFrame.lookAt(focus + off, focus)
 		if shake then
@@ -6225,10 +6327,7 @@ function H.questCinematic(parent, ev, overlay)
 	fg.Parent = fade
 
 	-- 2) 분위기 효과
-	local moodTint = if mood == "war" then Color3.fromRGB(120, 24, 16)
-		elseif mood == "scholar" then Color3.fromRGB(150, 96, 30)
-		elseif mood == "commerce" then Color3.fromRGB(150, 120, 40)
-		else Color3.fromRGB(30, 70, 110)
+	local moodTint = profile.sceneTint
 	local vignette = Instance.new("Frame")
 	vignette.Name = "SceneMoodVignette"
 	vignette.Size = UDim2.fromScale(1, 1)
@@ -6415,7 +6514,8 @@ function playStory(ev)
 		task.defer(function() layer:Destroy() end)
 	end)
 	local storyViewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
-	local compact = storyViewport.Y < 460
+	local profile = H.storyPresentationProfile(ev)
+	local compact = storyViewport.Y < 460 or storyViewport.X < 520
 	local portraitWidth = math.min(256, math.max(64, math.floor(math.min(storyViewport.X * 0.19, storyViewport.Y * 0.27))))
 	local panelHeight = math.min(math.floor(storyViewport.Y * 0.58), math.max(154, math.floor(storyViewport.Y * 0.39)))
 	local picture = mkBox(overlay, UDim2.fromScale(0, 0), UDim2.new(1, 0, 1, -panelHeight), Color3.new(0, 0, 0))
@@ -6438,13 +6538,13 @@ function playStory(ev)
 	corner(box, 8)
 	do
 		local wash = Instance.new("UIGradient")
-		wash.Color = ColorSequence.new(Color3.fromRGB(32, 48, 65), Color3.fromRGB(12, 21, 34))
+		wash.Color = ColorSequence.new(profile.panelTop, profile.panelBottom)
 		wash.Rotation = 90
 		wash.Parent = box
 		local grain = bookMaterial(box, "leather", 192)
 		if grain then
-			grain.ImageColor3 = Color3.fromRGB(97, 117, 141)
-			grain.ImageTransparency = 0.82
+			grain.ImageColor3 = profile.grainTint
+			grain.ImageTransparency = if profile.kind == "treasure" then 0.88 else 0.82
 		end
 		local edge = Instance.new("UIStroke")
 		edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
@@ -6453,10 +6553,10 @@ function playStory(ev)
 		edge.Parent = box
 		local metal = Instance.new("UIGradient")
 		metal.Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, Color3.fromRGB(250, 218, 150)),
-			ColorSequenceKeypoint.new(0.42, Color3.fromRGB(134, 88, 39)),
-			ColorSequenceKeypoint.new(0.65, Color3.fromRGB(215, 171, 91)),
-			ColorSequenceKeypoint.new(1, Color3.fromRGB(102, 65, 32)),
+			ColorSequenceKeypoint.new(0, profile.metalLight),
+			ColorSequenceKeypoint.new(0.42, profile.metalDark),
+			ColorSequenceKeypoint.new(0.65, profile.titleColor),
+			ColorSequenceKeypoint.new(1, profile.metalDark),
 		})
 		metal.Rotation = 90
 		metal.Parent = edge
@@ -6467,7 +6567,7 @@ function playStory(ev)
 		corner(inset, 5)
 		local innerEdge = Instance.new("UIStroke")
 		innerEdge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		innerEdge.Color = Color3.fromRGB(179, 135, 68)
+		innerEdge.Color = profile.metalLight
 		innerEdge.Thickness = 1
 		innerEdge.Transparency = 0.28
 		innerEdge.Parent = inset
@@ -6660,7 +6760,7 @@ function playStory(ev)
 	chapter.TextSize = if compact then 19 else 24
 	chapter.TextWrapped = true
 	chapter.TextXAlignment = Enum.TextXAlignment.Center
-	chapter.TextColor3 = Color3.new(1, 1, 1)
+	chapter.TextColor3 = profile.titleColor
 	chapter.TextStrokeTransparency = 1
 	chapter.Text = (if ev.chapter then ev.chapter .. " · " else "") .. ev.title
 	chapter.ZIndex = 61
@@ -6679,8 +6779,8 @@ function playStory(ev)
 	nameTag.Font = Enum.Font.GothamBold
 	nameTag.TextSize = if compact then 19 else 22
 	nameTag.TextXAlignment = Enum.TextXAlignment.Left
-	nameTag.TextColor3 = COLORS.gold
-	nameTag.Text = if narration then "항해 기록" else npcName
+	nameTag.TextColor3 = profile.titleColor
+	nameTag.Text = if narration then profile.resultTitle else npcName
 	nameTag.Parent = box
 	nameTag.TextTruncate = Enum.TextTruncate.AtEnd
 	local nameRule = mkBox(box, UDim2.fromOffset(left, 35), UDim2.new(1, -left - 48, 0, 1), Color3.fromRGB(187, 143, 77), 0.25)
@@ -6744,7 +6844,7 @@ function playStory(ev)
 	corner(next, 5)
 	do
 		local metal = Instance.new("UIGradient")
-		metal.Color = ColorSequence.new(Color3.fromRGB(250, 222, 158), Color3.fromRGB(184, 132, 59))
+		metal.Color = ColorSequence.new(profile.metalLight, profile.metalDark)
 		metal.Rotation = 90
 		metal.Parent = next
 		local edge = Instance.new("UIStroke")
@@ -6800,7 +6900,7 @@ function playStory(ev)
 		dialogue.CanvasPosition = Vector2.zero
 		text.MaxVisibleGraphemes = -1
 		text.Text = ev.lines[#ev.lines]
-		text.TextSize = 22
+		text.TextSize = if compact then 18 else 22
 		local list = Instance.new("ScrollingFrame")
 		list.CanvasSize = UDim2.new()
 		list.AutomaticCanvasSize = Enum.AutomaticSize.Y
@@ -6833,7 +6933,7 @@ function playStory(ev)
 							c:Destroy()
 						end
 					end
-					nameTag.Text = "항해 기록"
+					nameTag.Text = profile.resultTitle
 					nameTag.Position = UDim2.fromOffset(12, 6)
 					nameTag.Size = UDim2.new(1, -60, 0, 28)
 					nameRule.Position = UDim2.fromOffset(12, 35)
@@ -14679,7 +14779,8 @@ do
 		local old = pg:FindFirstChild("WorldEventScene")
 		if old then return end
 		local g = overlayGui("WorldEventScene", 70)
-		local disaster = a.kind == "disaster"
+		local profile = H.storyPresentationProfile(a)
+		local disaster = a.kind == "disaster" or profile.kind == "disaster"
 		local reduced = game:GetService("GuiService").ReducedMotionEnabled
 		local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
 		local short = vp.Y < 480
@@ -14706,7 +14807,7 @@ do
 		art.Parent = root
 		local tint = Instance.new("Frame")
 		tint.Size = UDim2.fromScale(1, 1)
-		tint.BackgroundColor3 = if disaster then Color3.fromRGB(60, 8, 6) else Color3.fromRGB(120, 86, 20)
+		tint.BackgroundColor3 = profile.sceneTint
 		tint.BackgroundTransparency = 0.62
 		tint.BorderSizePixel = 0
 		tint.ZIndex = 3
@@ -14718,8 +14819,8 @@ do
 		tag.BackgroundTransparency = 1
 		tag.Font = Enum.Font.GothamBold
 		tag.TextSize = 18
-		tag.TextColor3 = if disaster then Color3.fromRGB(255, 140, 120) else Color3.fromRGB(255, 220, 140)
-		tag.Text = (if disaster then "⚠ 세계 재해 · " else "✦ 세계 행운 · ") .. tostring(a.region or "")
+		tag.TextColor3 = profile.titleColor
+		tag.Text = (if disaster then "⚠ " else "✦ ") .. profile.label .. " · " .. tostring(a.region or "")
 		tag.ZIndex = 5
 		tag.Parent = root
 		local title = Instance.new("TextLabel")
@@ -14761,7 +14862,7 @@ do
 		body.TextYAlignment = Enum.TextYAlignment.Top
 		body.BackgroundTransparency = 1
 		body.Font = Enum.Font.Gotham
-		body.TextSize = 24
+		body.TextSize = if short then 17 else 21
 		body.TextWrapped = true
 		body.TextColor3 = Color3.fromRGB(240, 230, 210)
 		body.ZIndex = 5
@@ -14789,7 +14890,8 @@ do
 			TS:Create(art, TweenInfo.new(0.3), { ImageTransparency = 1 }):Play()
 			task.delay(0.32, function() if g.Parent then g:Destroy() end end)
 		end
-		local confirm = mkButton(root, "확인", COLORS.gold, UDim2.fromOffset(144, 48), close, true)
+		local confirmWidth = math.clamp(math.floor(vp.X * 0.38), 112, 144)
+		local confirm = mkButton(root, "확인", COLORS.gold, UDim2.fromOffset(confirmWidth, 48), close, true)
 		confirm.AnchorPoint = Vector2.new(0.5, 1)
 		confirm.Position = UDim2.new(0.5, 0, 1, -6)
 		confirm.ZIndex = 8
