@@ -2882,3 +2882,13 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `cardart/` | event_calm_seas.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_calm_seas.jpg |
 | `cardart/` | event_canal_opened.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_canal_opened.jpg |
 | `cardart/` | event_festival.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_festival.jpg |
+| `cardart/` | event_cape_colony.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_cape_colony.jpg |
+| `cardart/` | event_hard_winter.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_hard_winter.jpg |
+| `cardart/` | event_drought.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_drought.jpg |
+| `cardart/` | event_locusts.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_locusts.jpg |
+| `cardart/` | event_merchant_hoi_an.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_merchant_hoi_an.jpg |
+| `cardart/` | event_lisbon_quake.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_lisbon_quake.jpg |
+| `cardart/` | event_petra.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_petra.jpg |
+| `cardart/` | event_harbor_fire.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_harbor_fire.jpg |
+| `cardart/` | event_merchant_coromandel.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_merchant_coromandel.jpg |
+| `cardart/` | event_industrial_start.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_industrial_start.jpg |

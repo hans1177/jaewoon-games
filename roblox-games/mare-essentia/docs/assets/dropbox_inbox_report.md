@@ -1,9 +1,19 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-04 09:13 UTC
+갱신: 2026-12-04 09:48 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-04T09:48Z | `/Vibe2Transfer/inbox/CardArt/event_cape_colony.jpg` | 후보 반입 |  |
+| 2026-12-04T09:48Z | `/Vibe2Transfer/inbox/CardArt/event_hard_winter.jpg` | 후보 반입 |  |
+| 2026-12-04T09:48Z | `/Vibe2Transfer/inbox/CardArt/event_drought.jpg` | 후보 반입 |  |
+| 2026-12-04T09:48Z | `/Vibe2Transfer/inbox/CardArt/event_locusts.jpg` | 후보 반입 |  |
+| 2026-12-04T09:48Z | `/Vibe2Transfer/inbox/CardArt/event_merchant_hoi_an.jpg` | 후보 반입 |  |
+| 2026-12-04T09:48Z | `/Vibe2Transfer/inbox/CardArt/event_lisbon_quake.jpg` | 후보 반입 |  |
+| 2026-12-04T09:48Z | `/Vibe2Transfer/inbox/CardArt/event_petra.jpg` | 후보 반입 |  |
+| 2026-12-04T09:48Z | `/Vibe2Transfer/inbox/CardArt/event_harbor_fire.jpg` | 후보 반입 |  |
+| 2026-12-04T09:48Z | `/Vibe2Transfer/inbox/CardArt/event_merchant_coromandel.jpg` | 후보 반입 |  |
+| 2026-12-04T09:48Z | `/Vibe2Transfer/inbox/CardArt/event_industrial_start.jpg` | 후보 반입 |  |
 | 2026-12-04T09:13Z | `/Vibe2Transfer/inbox/CardArt/event_boston_tea.jpg` | 후보 반입 |  |
 | 2026-12-04T09:13Z | `/Vibe2Transfer/inbox/CardArt/event_bumper_harvest.jpg` | 후보 반입 |  |
 | 2026-12-04T09:13Z | `/Vibe2Transfer/inbox/CardArt/event_cook_voyage.jpg` | 후보 반입 |  |
@@ -74,13 +84,3 @@
 | 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_cardhub_bg_east_asia.jpg` | 후보 반입 |  |
 | 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_cardhub_bg_southeast_asia.jpg` | 후보 반입 |  |
 | 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_cardhub_bg_africa.jpg` | 후보 반입 |  |
-| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_cardhub_bg_middle_east.jpg` | 후보 반입 |  |
-| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_cardhub_bg_new_world.jpg` | 후보 반입 |  |
-| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_board_east_asia.jpg` | 후보 반입 |  |
-| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_board_middle_east.jpg` | 후보 반입 |  |
-| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_board_southeast_asia.jpg` | 후보 반입 |  |
-| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_board_new_world.jpg` | 후보 반입 |  |
-| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_board_lost.jpg` | 후보 반입 |  |
-| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_board_africa.jpg` | 후보 반입 |  |
-| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_board_europe.jpg` | 후보 반입 |  |
-| 2026-12-04T03:57Z | `/Vibe2Transfer/inbox/CardArt/ency_map_world.png` | 후보 반입 |  |
