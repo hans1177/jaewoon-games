@@ -233,17 +233,22 @@ export function chooseGameQa({games=[],changedFiles=[],gameId='',all=false,repoR
     // Edits to a Roblox source often include its own regression tests. Do not
     // allow those QA companions to accidentally re-enable unrelated Web/Unity
     // tests, but run every changed companion even if not discovered by prefix.
-    const changedNativeQa=[...changes].filter(p=>{
+    // 전체/명시 게임/혼합 소스 범위는 원래 전체 검사다. 그 경우 동반 검사 파일을 읽을 필요가 없다.
+    const nativeCandidate=!gameId&&!all&&nativeRoot&&changes.size>0
+      &&[...changes].some(p=>p.startsWith(nativeRoot+'/'))
+      &&[...changes].every(p=>p.startsWith(nativeRoot+'/')||(p.startsWith('qa/')&&p.endsWith('.test.mjs')));
+    const changedNativeQa=nativeCandidate?[...changes].filter(p=>{
       if(!p.startsWith('qa/')||!p.endsWith('.test.mjs'))return false;
       const absolute=path.resolve(repoRoot,p);
       if(!absolute.startsWith(path.resolve(repoRoot,'qa')+path.sep)||!fs.existsSync(absolute))return false;
       return fs.readFileSync(absolute,'utf8').includes(nativeRoot+'/');
-    });
-    const nativeOnly=!gameId&&!all&&nativeRoot&&changes.size>0
-      &&[...changes].some(p=>p.startsWith(nativeRoot+'/'))
-      &&[...changes].every(p=>p.startsWith(nativeRoot+'/')||changedNativeQa.includes(p));
+    }):[];
+    const changedNativeQaSet=new Set(changedNativeQa);
+    const nativeOnly=nativeCandidate
+      &&[...changes].every(p=>p.startsWith(nativeRoot+'/')||changedNativeQaSet.has(p));
+    // 동반 검사는 이미 해당 게임 참조를 확인했고 반드시 실행한다. 같은 파일을 다시 읽지 않는다.
     const tests=nativeOnly
-      ?[...new Set([...g.qa.filter(testPath=>testRelevantToRobloxChange({gameId:g.gameId,testPath,repoRoot})),...changedNativeQa])]
+      ?[...new Set([...g.qa.filter(testPath=>changedNativeQaSet.has(testPath)||testRelevantToRobloxChange({gameId:g.gameId,testPath,repoRoot})),...changedNativeQa])]
       :g.qa;
     return {
     gameId:g.gameId,

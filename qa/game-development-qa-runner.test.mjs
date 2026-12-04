@@ -89,6 +89,34 @@ test('Roblox source with native regression companions retains scoped native QA a
   }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
 
+test('game QA selection reads only necessary companion files without changing selected tests',t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'game-qa-read-efficiency-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  fs.mkdirSync(path.join(root,'qa'),{recursive:true});
+  const native='qa/alpha-native.test.mjs',web='qa/alpha-web.test.mjs';
+  fs.writeFileSync(path.join(root,native),"const p='roblox-games/alpha/server/Game.server.luau';");
+  fs.writeFileSync(path.join(root,web),"const p='web-games/alpha/game.js';");
+  const game={gameId:'alpha',sources:{ROBLOX:'roblox-games/alpha',WEB:'web-games/alpha'},qa:[native,web]};
+  const reads=[];
+  const original=fs.readFileSync;
+  t.mock.method(fs,'readFileSync',(file,...args)=>{
+    reads.push(String(file));
+    return original.call(fs,file,...args);
+  });
+  const changed=['roblox-games/alpha/server/Game.server.luau',native];
+  const scoped=chooseGameQa({games:[game],changedFiles:changed,repoRoot:root})[0];
+  assert.deepEqual(scoped.tests,[native]);
+  assert.deepEqual(scoped.excludedOtherPlatformTests,[web]);
+  assert.equal(reads.filter(file=>file===path.join(root,native)).length,1);
+  reads.length=0;
+  for(const options of [{all:true},{gameId:'alpha'},{changedFiles:[...changed,'web-games/alpha/game.js']},{changedFiles:[native]}]){
+    const result=chooseGameQa({games:[game],changedFiles:changed,repoRoot:root,...options})[0];
+    assert.equal(result.nativeOnlyQaScope,false);
+    assert.deepEqual(result.tests,[native,web]);
+  }
+  assert.equal(reads.length,0);
+});
+
 test('Mare development QA narrows only exact scene changes and preserves full safety for unknown or protected changes',()=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'mare-development-qa-scope-'));
   try{
