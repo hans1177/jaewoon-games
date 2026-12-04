@@ -703,6 +703,42 @@ test('병합기 경량 QA: 정확한 단독 변경만 허용하고 보호 검사
   assert.match(workflow,/grep -Fxq .*tools\/devloop\/merge_train\.py/);
 });
 
+test('오래된 자동병합 이벤트만 중앙 검사 전 제외하고 미확인 요청은 기존 경로로 보낸다', {skip:process.platform==='win32'}, () => {
+  const flow=fs.readFileSync('.github/workflows/vibe-brain.yml','utf8');
+  const job=flow.split('  maintenance:\n')[1].split('  sync:\n')[0];
+  const step=job.split('      - name: Reject obsolete maintenance events before checkout\n')[1].split('      - uses: actions/checkout@v4')[0];
+  const script=step.split('        run: |\n')[1].split('\n').map(line=>line.startsWith('          ')?line.slice(10):line).join('\n');
+  assert.match(step,/if: github.event_name == 'workflow_run'/);
+  assert.equal((job.match(/if: steps\.maintenance_event\.outputs\.skip != 'true'/g)||[]).length,4);
+  assert.match(job,/node tools\/company-shared-context\.mjs/);
+  assert.match(job,/python3 tools\/devloop\/merge_train\.py --maintenance-ready/);
+  const root=mkRoot({});
+  try{
+    const head='a'.repeat(40), old='b'.repeat(40);
+    const gh=path.join(root,'gh');
+    fs.writeFileSync(gh,'#!/usr/bin/env python3\nimport json,os,sys\nn=sys.argv[-1].split("/")[-1]\nwith open(os.environ["CALLS"],"a") as f: f.write(n+"\\n")\nrow=json.loads(os.environ["ROWS"]).get(n)\nif row is None: sys.exit(1)\nprint(json.dumps(row))\n',{mode:0o755});
+    const event=path.join(root,'event.json'), output=path.join(root,'output'), calls=path.join(root,'calls');
+    const row=(state,sha)=>({state,head:{sha}});
+    const run=(numbers,rows,skip,expectedCalls,sha=head)=>{
+      fs.writeFileSync(event,JSON.stringify({workflow_run:{head_sha:sha,pull_requests:numbers.map(number=>({number}))}}));
+      fs.writeFileSync(output,'');fs.writeFileSync(calls,'');
+      execFileSync('bash',['-ec',script],{env:{...process.env,PATH:root+path.delimiter+process.env.PATH,GITHUB_REPOSITORY:'hans1177/jaewoon-games',GITHUB_EVENT_PATH:event,GITHUB_OUTPUT:output,ROWS:JSON.stringify(rows),CALLS:calls}});
+      assert.equal(fs.readFileSync(output,'utf8'),skip?'skip=true\n':'');
+      assert.equal(fs.readFileSync(calls,'utf8'),expectedCalls);
+    };
+    run([1],{1:row('open',old)},true,'1\n');
+    run([1],{1:row('closed',head)},true,'1\n');
+    run([1],{1:row('open',head)},false,'1\n');
+    run([1,1,2],{1:row('open',old),2:row('open',head)},false,'1\n2\n');
+    run([1,2],{1:row('closed',head),2:row('open',old)},true,'1\n2\n');
+    run([1,2],{1:row('closed',head)},false,'1\n2\n');
+    run([1],{1:row('open','unknown')},false,'1\n');
+    run([],{},false,'');
+    run([true],{},false,'');
+    run([1],{},false,'','invalid');
+  }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+
 // 기존 자동 화면 순환의 실제 후보 검증 및 안전 조건.
 test('바이브 자동 병합: 수동 승인 없이 검사 결과·범위·최신 본판으로 결정', () => {
   const brain = fs.readFileSync('.github/workflows/vibe-brain.yml','utf8');
