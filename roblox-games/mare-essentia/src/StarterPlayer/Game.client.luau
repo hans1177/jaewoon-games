@@ -6440,7 +6440,8 @@ function playStory(ev)
 	edge.Color = Color3.fromRGB(190, 147, 75)
 	edge.Thickness = 1.5
 	edge.Parent = box
-	local portraitSlot = mkBox(box, UDim2.fromOffset(8, 8), UDim2.new(0, portraitWidth, 1, -16), Color3.fromRGB(36, 42, 52))
+	local portraitHeight = math.min(panelHeight - 24, math.floor(portraitWidth * 336 / 256))
+	local portraitSlot = mkBox(box, UDim2.fromOffset(8, 8), UDim2.fromOffset(portraitWidth, portraitHeight), Color3.fromRGB(36, 42, 52))
 	portraitSlot.Name = "StorySpeakerFrame"
 	portraitSlot.Visible = not narration
 	portraitSlot.ClipsDescendants = true
@@ -6499,7 +6500,7 @@ function playStory(ev)
 	if not cport and ev.regionalPortrait then -- 주점 소문 등: 그 항구 지역 사람 얼굴
 		cport = ev.regionalPortrait
 	end
-	if cport then
+	if not narration and cport then
 		local ph = Instance.new("ImageLabel")
 		ph.Name = "NpcPortrait"
 		ph.AnchorPoint = Vector2.new(0.5, 1)
@@ -6513,11 +6514,6 @@ function playStory(ev)
 		ph.ImageRectSize = (cport.size or Vector2.new(256, 336)) * pk
 		if ph.ImageRectSize == Vector2.zero then ph.ScaleType = Enum.ScaleType.Fit end
 		corner(ph, 10)
-		local pst = Instance.new("UIStroke")
-		pst.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		pst.Color = Color3.fromRGB(214, 170, 82)
-		pst.Thickness = 3
-		pst.Parent = ph
 		placePortrait(ph)
 		tile = nil
 		tpl = nil
@@ -6531,7 +6527,9 @@ function playStory(ev)
 	end
 	local storyImageId = if regId then regId
 		elseif tile and FACILITY_ATLAS and FACILITY_TILE[tile] then FACILITY_ATLAS else nil
-	if storyImageId then
+	if narration then
+		portraitSlot.Visible = false
+	elseif storyImageId then
 		local photo = Instance.new("ImageLabel")
 		photo.Name = "NpcPortrait"
 		photo.AnchorPoint = Vector2.new(0.5, 1)
@@ -6543,6 +6541,7 @@ function playStory(ev)
 		photo.Image = "rbxassetid://" .. tostring(storyImageId)
 		photo.ImageRectOffset = if regId then regOffset else FACILITY_TILE[tile]
 		photo.ImageRectSize = if regId then regSize else PORTRAIT_SIZE
+		if photo.ImageRectSize == Vector2.zero then photo.ScaleType = Enum.ScaleType.Fit end
 		placePortrait(photo)
 	elseif cport then
 		-- 그린 초상을 이미 올렸다
@@ -6736,6 +6735,8 @@ function playStory(ev)
 						end
 					end
 					nameTag.Text = "항해 기록"
+					nameTag.Position = UDim2.fromOffset(12, 6)
+					nameTag.Size = UDim2.new(1, -24, 0, 28)
 					portraitSlot.Visible = false
 					text.TextSize = 20
 					dialogue.Position = UDim2.fromOffset(12, 38)
@@ -6748,6 +6749,7 @@ function playStory(ev)
 					end
 					local ok = mkButton(list, "닫기", COLORS.gold, UDim2.new(1, 0, 0, 46), close, true)
 					ok.LayoutOrder = 9
+					ok.ZIndex = 65
 					list.Position = UDim2.new(0, 12, 1, -56)
 					list.Size = UDim2.new(1, -24, 0, 48)
 				end
