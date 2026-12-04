@@ -5421,7 +5421,8 @@ export function buildVibeAssetProductionPlan({
         if(row)selected.push(row);
       }
       for(const row of ranked)if(selected.length<4&&!selected.includes(row))selected.push(row);
-      mareSceneSourceRequirements.push(...selected);
+      // 실제 스튜디오 결손과 확보 원본의 순위를 선택된 네 건 안에서도 유지한다.
+      mareSceneSourceRequirements.push(...ranked.filter(row=>selected.includes(row)));
     }
     const rows=Array.isArray(practice?.goods)?practice.goods:[];
     const stats=practice?.stats||{};
@@ -5449,11 +5450,16 @@ export function buildVibeAssetProductionPlan({
     }
   }
   const explicitRequirements=Array.isArray(task.assetRequirements)?task.assetRequirements:[];
-  const explicitKeys=new Set(explicitRequirements.map(row=>clean(row?.family).toUpperCase()+':'+clean(row?.role).toLowerCase().replace(/[\s-]+/g,'_')));
+  const explicitByKey=new Map(explicitRequirements.map(row=>[clean(row?.family).toUpperCase()+':'+clean(row?.role).toLowerCase().replace(/[\s-]+/g,'_'),row]));
+  const explicitKeys=new Set(explicitByKey.keys());
+  const mareSceneKeys=new Set(mareSceneSourceRequirements.map(row=>row.family+':'+row.role));
+  // [마레 부족 자산 우선] 기존 제작 요구의 첫 순서에 정확한 미등록 지역 슬롯을 전달한다.
+  // 중복 역할은 기존 명시 요구의 추가 속성을 보존하되 지역 슬롯의 검수·등록 제한은 유지한다.
   const flowAssetRequirements=normalizeFlowAssetRequirements([
-    ...explicitRequirements,
-    ...sourceActorRequirements.filter(row=>!explicitKeys.has(row.family+':'+row.role)),
-    ...tradeGoodsSourceRequirements.filter(row=>!explicitKeys.has(row.family+':'+row.role))
+    ...mareSceneSourceRequirements.map(row=>({...explicitByKey.get(row.family+':'+row.role),...row})),
+    ...explicitRequirements.filter(row=>!mareSceneKeys.has(clean(row?.family).toUpperCase()+':'+clean(row?.role).toLowerCase().replace(/[\s-]+/g,'_'))),
+    ...sourceActorRequirements.filter(row=>!explicitKeys.has(row.family+':'+row.role)&&!mareSceneKeys.has(row.family+':'+row.role)),
+    ...tradeGoodsSourceRequirements.filter(row=>!explicitKeys.has(row.family+':'+row.role)&&!mareSceneKeys.has(row.family+':'+row.role))
   ]);
   const currentDemandFamilies=requiredAssetFamilies({request,requirements:flowAssetRequirements});
   const manifestBase=manifest||readJson(path.join(repoRoot,'assets','asset-manifest.json'),{version:0,assets:[]});
@@ -6934,6 +6940,7 @@ export function buildVibeAssetProductionPlan({
     internalLibraryEvolution:effectiveInternalLibraryEvolution,
     sourceActorRequirements:freezeList(sourceActorRequirements.map(row=>freeze({...row}))),
     tradeGoods3DPractice,
+    mareSceneSourceRequirements:freezeList(mareSceneSourceRequirements.map(row=>freeze({...row}))),
     flowAssetRequirements,
     assetSupplySummary,
     detailedAssetCandidateReview,
