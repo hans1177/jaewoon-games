@@ -54,7 +54,7 @@ for key, assetId in AssetIds do
 		local originalRegional = (region == "eu" or region == "ea" or region == "me" or region == "nw" or region == "af" or region == "sa")
 			and cardNumber ~= nil and cardNumber >= 1 and cardNumber <= 30
 		Art[cardId] = {
-			image = "rbxthumb://type=Asset&id=" .. tostring(assetId) .. "&w=420&h=420",
+			image = "rbxassetid://" .. tostring(assetId),
 			credit = if c then c.credit .. " (" .. c.license .. ")"
 				elseif originalRegional then "Mare Essentia 자체 제작 5대륙 카드 원화"
 				else "위키백과 (수정함)",
