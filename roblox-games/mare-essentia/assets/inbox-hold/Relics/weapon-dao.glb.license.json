@@ -1,17 +1,30 @@
 {
   "license": "CC0-1.0",
   "author": "Mare Essentia original game asset",
-  "source": "Self-authored visual mesh, no external assets",
+  "source": "Self-authored visual mesh and procedural surface textures, no external assets",
   "sourceAcquisition": "SELF_AUTHORED_GAME_PROP_HELD_ONLY",
-  "sha256": "7c6d1e8bb4e351082d43633dbc1fe824a17670f68b30cd95d5b5cde92ff7ab31",
-  "sourceSha256": "7c6d1e8bb4e351082d43633dbc1fe824a17670f68b30cd95d5b5cde92ff7ab31",
-  "bytes": 359636,
+  "sha256": "ee89858613816a6073ad65bd8b0ab467bc87e16d221a62d4c12af4125da08185",
+  "sourceSha256": "ee89858613816a6073ad65bd8b0ab467bc87e16d221a62d4c12af4125da08185",
+  "bytes": 862640,
   "triangles": 4780,
   "meshParts": 26,
+  "materialCount": 6,
   "commercialUseAllowed": true,
   "derived": false,
+  "previousOwnMeshBlob": "366c6388789d9c1b30322e4395e042f40fa48bab",
+  "surfaceDetailRevision": 2,
+  "embeddedTextures": 18,
+  "textureResolution": [
+    64,
+    64
+  ],
+  "textureMaps": [
+    "baseColor",
+    "metallicRoughness",
+    "normal"
+  ],
+  "sourceNote": "자체 제작 외형 후보의 표면 개선판. 기존 메시 위치 및 삼각면 보존, 재질별 절차적 내장 PNG, UV 및 곡면 법선 개선. 외부 자산 없음. 총기류는 밀폐형 비작동 게임 장식. 시대 고증·시각·블렌더·런타임 미검증.",
   "registrationApproved": false,
   "visualQualityApproved": false,
-  "nativeRuntimeVerified": false,
-  "sourceNote": "자체 제작 외형 후보. 실제 고증·시각·블렌더·런타임 미검증."
+  "nativeRuntimeVerified": false
 }
