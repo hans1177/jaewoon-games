@@ -3,15 +3,15 @@
   "author": "Mare Essentia original game asset",
   "source": "Self-authored visual mesh and procedural surface textures, no external assets",
   "sourceAcquisition": "SELF_AUTHORED_GAME_PROP_HELD_ONLY",
-  "sha256": "ee89858613816a6073ad65bd8b0ab467bc87e16d221a62d4c12af4125da08185",
-  "sourceSha256": "ee89858613816a6073ad65bd8b0ab467bc87e16d221a62d4c12af4125da08185",
-  "bytes": 862640,
-  "triangles": 4780,
-  "meshParts": 26,
+  "sha256": "e41c4a5855ee5775179abbd6ba39f3b67767ce26736df68c969cfe265bc8a23f",
+  "sourceSha256": "e41c4a5855ee5775179abbd6ba39f3b67767ce26736df68c969cfe265bc8a23f",
+  "bytes": 940280,
+  "triangles": 5580,
+  "meshParts": 27,
   "materialCount": 6,
   "commercialUseAllowed": true,
   "derived": false,
-  "previousOwnMeshBlob": "366c6388789d9c1b30322e4395e042f40fa48bab",
+  "previousOwnMeshBlob": "d69a17dfa8140a240843c6908fd47dc2e33db3c2",
   "surfaceDetailRevision": 2,
   "embeddedTextures": 18,
   "textureResolution": [
@@ -23,8 +23,9 @@
     "metallicRoughness",
     "normal"
   ],
-  "sourceNote": "자체 제작 외형 후보의 표면 개선판. 기존 메시 위치 및 삼각면 보존, 재질별 절차적 내장 PNG, UV 및 곡면 법선 개선. 외부 자산 없음. 총기류는 밀폐형 비작동 게임 장식. 시대 고증·시각·블렌더·런타임 미검증.",
+  "sourceNote": "자체 제작 검 후보의 형상 및 장식 개선. 기존 내장 텍스처 유지, 칼날 곡률·폭·손잡이 비율과 장식 메시 수정. 외부 자산 없음. 시대 고증·시각·블렌더·런타임 미검증.",
   "registrationApproved": false,
   "visualQualityApproved": false,
-  "nativeRuntimeVerified": false
+  "nativeRuntimeVerified": false,
+  "silhouetteRevision": 3
 }
