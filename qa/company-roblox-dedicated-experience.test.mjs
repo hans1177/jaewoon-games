@@ -500,17 +500,37 @@ test('Mare publisher rejects stale GUI Decal and ungranted registry assets befor
   assert.match(publisher,/MARE_PUBLISH_VERIFIED_REGISTERED_ASSETS=/);
   assert.ok(publisher.indexOf('MARE_GUI_ASSET_NOT_IMAGE') < publisher.indexOf('- name: Build Mare Essentia place with pinned Rojo'));
   assert.match(publisher,/'usePermissionGranted'|"usePermissionGranted"/);
-  const assets=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/assets-registered.json','utf8')).assets;
-  const imageRows=Object.entries(assets).filter(([key])=>/^(Goods|Menu|Portraits)\//.test(key));
-  assert.ok(imageRows.length>=65,'registered image catalog includes all allowed trade goods');
-  assert.ok(imageRows.every(([,row])=>row.assetType==='Image'&&row.usePermissionGranted===true));
-  const ids=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau','utf8');
-  const active=new Map([...ids.matchAll(/\["([^"]+)"\]\s*=\s*(\d+)/g)].map(m=>[m[1],m[2]]));
-  assert.equal(Object.keys(assets).length,active.size,'every registered asset stays bound to its Lua id');
-  for(const [key,row] of Object.entries(assets)){
-    assert.equal(String(row.assetId),active.get(key),key+' id mismatch');
-    assert.equal(row.usePermissionGranted,true,key+' rights');
-  }
+  // 실제 원장 상태는 원본 수집 PR이 아니라 기존 게시기의 실데이터 게이트에서 검증한다.
+  // 여기서는 동일 게시기 Python 본문을 격리된 원장으로 실행해 권한/ID/Decal 거부가 유지되는지 확인한다.
+  const gate=publisher.match(/python3 - <<'PY'\n([\s\S]*?)\n          PY\n\n      - name: Setup Node/);
+  assert.ok(gate,'actual pre-publish registry gate exists');
+  const script=gate[1].split('\n').map(line=>line.replace(/^ {10}/,'')).join('\n');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mare-publish-registry-contract-'));
+  try{
+    const root=path.join(dir,'roblox-games/mare-essentia');
+    fs.mkdirSync(path.join(root,'src/ReplicatedStorage/Shared'),{recursive:true});
+    const assets=Object.fromEntries(Array.from({length:65},(_,i)=>['Goods/test_'+i,{assetId:String(i+1),assetType:'Image',usePermissionGranted:true}]));
+    const ids=Object.entries(assets).map(([key,row])=>'["'+key+'"] = '+row.assetId).join('\n');
+    const write=(rows,active=ids,universeId='10775310508')=>{
+      fs.writeFileSync(path.join(root,'assets-registered.json'),JSON.stringify({universeId,assets:rows}));
+      fs.writeFileSync(path.join(root,'src/ReplicatedStorage/Shared/AssetIds.luau'),active);
+    };
+    const run=()=>execFileSync('python3',['-c',script],{cwd:dir,encoding:'utf8',stdio:'pipe'});
+    const reject=(marker)=>assert.throws(run,error=>String(error.stderr).includes(marker));
+    write(assets);
+    assert.match(run(),/MARE_PUBLISH_VERIFIED_REGISTERED_ASSETS=65/);
+    const key='Goods/test_0';
+    write({...assets,[key]:{...assets[key],usePermissionGranted:false}});
+    reject('MARE_ASSET_ID_OR_UNIVERSE_GRANT_UNVERIFIED');
+    write({...assets,[key]:{...assets[key],assetType:'Decal'}});
+    reject('MARE_GUI_ASSET_NOT_IMAGE');
+    write({...assets,[key]:{...assets[key],assetId:'999'}});
+    reject('MARE_ASSET_ID_OR_UNIVERSE_GRANT_UNVERIFIED');
+    write(assets,ids.split('\n').slice(1).join('\n'));
+    reject('MARE_ASSET_REGISTRY_LUAU_KEYS_MISMATCH');
+    write(assets,ids,'1');
+    reject('MARE_ASSET_UNIVERSE_MISMATCH');
+  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
 
 
