@@ -1,15 +1,15 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-04 12:28 UTC
+갱신: 2026-12-04 12:52 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
-| 2026-12-04T12:28Z | `/Vibe2Transfer/inbox/CardArt/event_yellow_fever.jpg` | 후보 반입 |  |
-| 2026-12-04T12:28Z | `/Vibe2Transfer/inbox/CardArt/event_smallpox.jpg` | 후보 반입 |  |
+| 2026-12-04T12:52Z | `/Vibe2Transfer/inbox/CardArt/event_yellow_fever.jpg` | 후보 반입 |  |
+| 2026-12-04T12:52Z | `/Vibe2Transfer/inbox/CardArt/event_smallpox.jpg` | 후보 반입 |  |
+| 2026-12-04T12:52Z | `/Vibe2Transfer/inbox/CardArt/event_embargo.jpg` | 거부 | 중복(이미 roblox-games/mare-essentia/assets/cardart/event_embargo.jpg) |
+| 2026-12-04T12:52Z | `/Vibe2Transfer/inbox/CardArt/event_uprising.jpg` | 거부 | 중복(이미 roblox-games/mare-essentia/assets/cardart/event_uprising.jpg) |
 | 2026-12-04T12:28Z | `/Vibe2Transfer/inbox/CardArt/event_scurvy.jpg` | 후보 반입 |  |
 | 2026-12-04T12:28Z | `/Vibe2Transfer/inbox/CardArt/event_blockade.jpg` | 후보 반입 |  |
-| 2026-12-04T12:28Z | `/Vibe2Transfer/inbox/CardArt/event_embargo.jpg` | 후보 반입 |  |
-| 2026-12-04T12:28Z | `/Vibe2Transfer/inbox/CardArt/event_uprising.jpg` | 후보 반입 |  |
 | 2026-12-04T12:28Z | `/Vibe2Transfer/inbox/CardArt/event_mutiny.jpg` | 후보 반입 |  |
 | 2026-12-04T12:28Z | `/Vibe2Transfer/inbox/CardArt/event_sunk_cargo.jpg` | 후보 반입 |  |
 | 2026-12-04T11:51Z | `/Vibe2Transfer/inbox/CardArt/event_regime_change.jpg` | 후보 반입 |  |
