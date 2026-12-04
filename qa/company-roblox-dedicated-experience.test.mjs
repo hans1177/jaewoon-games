@@ -1528,7 +1528,9 @@ for pack,filename,page,author,name in (
     ('desert_castle','fbx-file-01.zip','/node/193892','unForastero','castle.fbx'),
     ('lowpoly_desert_props','lowpoly_desert_props.zip','/content/lowpoly-desert-props','iPoly3D','house.fbx'),
     ('medieval_village_pack','medieval_village_pack_-_dec_2020.zip','/content/lowpoly-medieval-village-pack','quaternius','house.fbx'),
-    ('viking_home','VikingHomeLvl1.zip','/content/viking-village-town-center-level-1','City Building Game Art','home.blend')):
+    ('viking_home','VikingHomeLvl1.zip','/content/viking-village-town-center-level-1','City Building Game Art','home.blend'),
+    ('modular_temple','modular_temple_collection.zip','/content/modular-temple-3d-models','Keith at Fertile Soil Productions','temple.obj'),
+    ('harbour_pack','3td_Harbor%20Pack.zip','/content/3td-harbour-pack','Ron Kapaun','dock.dae')):
     blob,record=fixture(name)
     record.update(publisherAssetId=pack,source='https://opengameart.org/sites/default/files/'+filename,sourcePage='https://opengameart.org'+page,licenseEvidenceUrl='https://opengameart.org'+page,author=author)
     assert verify_mali_building_source_pack(blob,record)
