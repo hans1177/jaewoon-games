@@ -459363,11 +459363,151 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_865e5de527751f6afd3eea95",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17065",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "937bd9927f80d79bb059bfd456dc687c3d7b466d",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17065,
+        "baseBranch": "main",
+        "headBranch": "fix/mare-building-source-reuse",
+        "baseSha": "937bd9927f80d79bb059bfd456dc687c3d7b466d",
+        "headSha": "6f3739a26020f4a59fd70bf29d40b13fcbbc875f",
+        "mergeCommitSha": "830e99292afdda934c25bb5a52f940e24d9ac8ac",
+        "mergedAt": "2026-12-04T02:06:00Z",
+        "authorLogin": "hans1177",
+        "titleHash": "4d7ecd5fe0ce7420614b153ce8e27720c0db316c61c4e896f3aa21d83c9463f2",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "fix/mare-building-source-reuse",
+        "candidateSha": "6f3739a26020f4a59fd70bf29d40b13fcbbc875f"
+      },
+      "changeStats": {
+        "changedFileCount": 13,
+        "codingRelevantFileCount": 13,
+        "addedLineCount": 421,
+        "deletedLineCount": 13,
+        "changedFiles": [
+          ".github/workflows/devloop-gates.yml",
+          ".github/workflows/vibe-brain.yml",
+          "qa/company-roblox-production-plan.test.mjs",
+          "qa/game-development-sync.test.mjs",
+          "qa/vibe-brain.test.mjs",
+          "qa/vibe-cc0-library.test.mjs",
+          "qa/vibe-engine-v9.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.seed.json",
+          "tools/devloop/assets_wanted.py",
+          "tools/devloop/merge_train.py",
+          "tools/devloop/qa_new_failures.py",
+          "tools/game-development-sync.mjs",
+          "tools/vibe2-asset-production-plan.mjs"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/devloop-gates.yml",
+          ".github/workflows/vibe-brain.yml",
+          "qa/company-roblox-production-plan.test.mjs",
+          "qa/game-development-sync.test.mjs",
+          "qa/vibe-brain.test.mjs",
+          "qa/vibe-cc0-library.test.mjs",
+          "qa/vibe-engine-v9.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.seed.json",
+          "tools/devloop/assets_wanted.py",
+          "tools/devloop/merge_train.py",
+          "tools/devloop/qa_new_failures.py",
+          "tools/game-development-sync.mjs",
+          "tools/vibe2-asset-production-plan.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17065",
+        "merge-commit:830e99292afdda934c25bb5a52f940e24d9ac8ac",
+        "base-main:937bd9927f80d79bb059bfd456dc687c3d7b466d"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3521
+    "total": 3522
   }
 }
