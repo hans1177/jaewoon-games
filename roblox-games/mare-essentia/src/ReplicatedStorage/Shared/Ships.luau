@@ -311,6 +311,117 @@ local function refit(def: ShipDef, cannonId: string?, plating: number?): ShipDef
 	return out
 end
 
+-- [개조 외형] 기존 승인 V5 메시의 분리된 금속·목재 슬롯에만 소재 차이를 준다.
+-- 포신 형상과 장갑판 자체의 교체는 별도 승인 메시가 등록되기 전까지 하지 않는다.
+-- 순수 선박 데이터 모듈을 읽는 서버/테스트에서는 실행되지 않으며, 클라이언트 복제본에만 호출한다.
+local function applyRefitAppearance(model: any, shipId: string, cannonId: string?, plating: number?, rgb: (number, number, number) -> any): number
+	local cannon = CannonById[cannonId or "basic"] or CannonById.basic
+	local level = if Plating[plating or 0] then (plating or 0) else 0
+	local key = shipId .. ":" .. cannon.id .. ":" .. tostring(level)
+	if model:GetAttribute("ShipRefitAppearanceKey") == key then
+		return model:GetAttribute("ShipRefitAppearanceParts") or 0
+	end
+	local prefix = shipId:lower() .. "_"
+	local changed = 0
+	for _, piece in model:GetDescendants() do
+		if not piece:IsA("MeshPart") then continue end
+		local name = piece.Name:lower()
+		if name:sub(1, #prefix) ~= prefix and piece.Parent then name = piece.Parent.Name:lower() end
+		if name:sub(1, #prefix) ~= prefix then continue end
+		local role, mat = name:sub(#prefix + 1):match("^([%w]+)_([%w]+)$")
+		local gun = role == "cannons" and mat == "iron"
+		local trim = role == "hull" and (mat == "bronze" or mat == "iron")
+		local wood = role == "hull" and (mat == "wood" or mat == "pale")
+		if not (gun or trim or wood) or piece.TextureID ~= "" or piece.MaterialVariant ~= "" then continue end
+		local surface = piece:FindFirstChildOfClass("SurfaceAppearance")
+		-- 원본 지도와 읽기 제한 표면은 보존한다. 텍스처를 제거하거나 덮어쓰지 않는다.
+		if surface then
+			local ok, mapped = pcall(function()
+				return surface.ColorMap ~= "" or surface.NormalMap ~= "" or surface.RoughnessMap ~= "" or surface.MetalnessMap ~= ""
+			end)
+			if not ok or mapped then continue end
+		end
+		local mapped = false
+		for _, child in piece:GetChildren() do
+			if (child:IsA("Texture") or child:IsA("Decal")) and child.Texture ~= "" then mapped = true; break end
+		end
+		if mapped then continue end
+		local color: any = nil
+		if gun then
+			-- 포신 전체 배치와 포문 수는 유지한다. 현 단계는 금속 표면만 구분한다.
+			if cannon.id == "culverin" then color = rgb(102, 111, 115)
+			elseif cannon.id == "demi" then color = rgb(45, 49, 53)
+			elseif cannon.id == "carronade" then color = rgb(31, 35, 39)
+			elseif cannon.id == "steam_gun" then color = rgb(123, 105, 77) end
+		elseif trim and level == 2 then color = rgb(155, 101, 69)
+		elseif trim and level == 3 then color = rgb(57, 63, 70)
+		elseif wood and level >= 1 then color = rgb(96, 63, 41) end
+		local original = piece:GetAttribute("ShipRefitOriginalColor")
+		if color and not original then
+			original = piece.Color
+			piece:SetAttribute("ShipRefitOriginalColor", original)
+			if surface then piece:SetAttribute("ShipRefitOriginalSurfaceColor", surface.Color) end
+		end
+		if original then
+			piece.Color = color or original
+			if surface then surface.Color = color or piece:GetAttribute("ShipRefitOriginalSurfaceColor") or original end
+			if color then changed += 1 end
+		end
+	end
+	model:SetAttribute("ShipRefitAppearanceKey", key)
+	model:SetAttribute("ShipRefitAppearanceParts", changed)
+	return changed
+end
+
+-- [돛 문장] 서버와 편집기가 공유하는 고정 목록. 외부 이미지 ID·임의 문자열은 저장하지 않는다.
+local SailPatterns = { anchor = "닻", compass = "나침반", sun = "태양", moon = "초승달", star = "별" }
+local SailPatternOrder = { "anchor", "compass", "sun", "moon", "star" }
+local SailColors = {
+	original = {255, 245, 222}, cream = {241, 220, 173}, navy = {35, 58, 92},
+	red = {146, 52, 43}, gold = {223, 178, 78}, black = {31, 41, 43},
+	teal = {29, 114, 126}, white = {245, 241, 224},
+}
+local SailColorOrder = { "original", "cream", "navy", "red", "gold", "black", "teal", "white" }
+local SailColorNames = {original="원래 색", cream="미색", navy="남색", red="적색", gold="금색", black="먹색", teal="청록", white="흰색"}
+local SailShips: {[string]: boolean} = {}
+-- 승인 일반·모바일 GLB 양쪽에서 얇은 돛 메시가 확인된 19종만 평면 투영 후보.
+for _, id in {"baghlah","bermuda_sloop","caravel","chesapeake_schooner","dhow","javanese_jong","lemuria_scout","mist_seeker","mtepe","mu_voyager","new_england_ketch","oman_boom","pattamar","prau","sambuk","treasure_ship","zanzibar_dhow","zanzibar_jahazi","zaruk"} do
+	SailShips[id] = true
+end
+local function sailNumber(v: any, lo: number, hi: number): boolean
+	return type(v) == "number" and v == v and v >= lo and v <= hi and v % 1 == 0
+end
+local function sanitizeSailDesign(raw: any): any
+	if type(raw) ~= "table" or type(raw.base) ~= "string" or not (SailColors :: any)[raw.base] or type(raw.layers) ~= "table" then return nil end
+	local n = #raw.layers
+	if n > 5 then return nil end
+	local count = 0
+	for k in raw.layers do
+		if not sailNumber(k, 1, n) then return nil end
+		count += 1
+	end
+	if count ~= n then return nil end
+	local out: any = {base = raw.base, layers = {}}
+	for i = 1, n do
+		local layer = raw.layers[i]
+		if type(layer) ~= "table" or type(layer.pattern) ~= "string" or not (SailPatterns :: any)[layer.pattern]
+			or type(layer.color) ~= "string" or not (SailColors :: any)[layer.color] or layer.color == "original"
+			or not sailNumber(layer.x, 25, 75) or not sailNumber(layer.y, 25, 75)
+			or not sailNumber(layer.size, 15, 45) or not sailNumber(layer.rotation, -180, 180) then return nil end
+		out.layers[i] = {pattern=layer.pattern, color=layer.color, x=layer.x, y=layer.y, size=layer.size, rotation=layer.rotation}
+	end
+	return out
+end
+local function sailDesignKey(raw: any): string
+	local design = sanitizeSailDesign(raw)
+	if not design then return "original" end
+	local keys = {design.base}
+	for _, l in design.layers do
+		table.insert(keys, table.concat({l.pattern,l.color,tostring(l.x),tostring(l.y),tostring(l.size),tostring(l.rotation)}, ":"))
+	end
+	return table.concat(keys, "|")
+end
+
 -- 조선소에 진열되는 순서
 local Order = {
 	"caravel", "fluyt", "frigate", "galleon",
@@ -367,6 +478,9 @@ return {
 	CannonById = CannonById,
 	Plating = Plating,
 	refit = refit,
+	applyRefitAppearance = applyRefitAppearance,
+	SailPatterns = SailPatterns, SailPatternOrder = SailPatternOrder, SailColors = SailColors, SailColorOrder = SailColorOrder, SailColorNames = SailColorNames, SailShips = SailShips,
+	sanitizeSailDesign = sanitizeSailDesign, sailDesignKey = sailDesignKey,
 	saleBlock = saleBlock,
 	RegionNames = RegionNames,
 	visualOf = visualOf,
