@@ -3114,22 +3114,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "d7a9f255c60420cf9ea08085df194fead1ad5763784479122032ea3b1a2d8a48",
-       "bytes": 235503
+       "sha256": "5394f474a29f804d1e4766c54898fb91c8ae226fc83ddd2ed8b93f56ebfb1184",
+       "bytes": 235575
       },
       {
        "name": "rear.png",
-       "sha256": "76233346ba8ce99b456c1c729db65f36285551da5e7f0eb5d14a4fff648346a6",
-       "bytes": 244309
+       "sha256": "cbea84af9f644fb8aa08facb898e95ad06361c9467d471ba95b9ddab0f2f0ac4",
+       "bytes": 244280
       },
       {
        "name": "side.png",
-       "sha256": "3b2a491cce4982b79058aec2421401267797fdbe9bbe3da9d2e9d9d92b0bf3ea",
-       "bytes": 238426
+       "sha256": "d5468ccdf0fd0f3574d95753409e9991285099d5d5c9d11e5d6ad3bda7683294",
+       "bytes": 238485
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "47303424618",
+     "runId": "47308113272",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3140,30 +3140,30 @@
      "sourceMemberSha256": "72fed180b8a909ee24bc17751ac427a7de76e232a997f1cc8bd5ba1870d9b986",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "47303424618",
+     "runId": "47308113272",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "c977c73dfda8d3b20687fb11d53b4bef630b4191",
+     "state": "VISUAL_OBSERVATION_UNCERTAIN",
+     "sourceRevision": "5406451811eeee5210b013e116406fb55dd3bcc6",
      "sourceMemberSha256": "72fed180b8a909ee24bc17751ac427a7de76e232a997f1cc8bd5ba1870d9b986",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "model": "gemini-3.6-flash",
      "provider": "gemini:gemini-3.6-flash",
      "frameSha256": [
-      "16b02b2aebc2825cb00e4dd794570f5c7bb49bc9c364d0fdc2f45c0036284616",
-      "4c0e9af224b63cce3f64072f1214265550f4537c8b11a71e9192d68d6bc6183f",
-      "383efef1e7d7f849bfbb196de702154e514793cd1753ff8532c0d7558f634ce2"
+      "5394f474a29f804d1e4766c54898fb91c8ae226fc83ddd2ed8b93f56ebfb1184",
+      "cbea84af9f644fb8aa08facb898e95ad06361c9467d471ba95b9ddab0f2f0ac4",
+      "d5468ccdf0fd0f3574d95753409e9991285099d5d5c9d11e5d6ad3bda7683294"
      ],
-     "responseSha256": "ed90fd86e135d389da1cfd4da58a6356259c373233127de452783473261fb2ce",
-     "speciesMatch": true,
+     "responseSha256": "066586d12b1393031d401c99340a6b3c68bfe6f20749ffac7923542a5ccef01a",
      "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
+     "silhouetteClear": false,
+     "uncertain": true,
+     "speciesMatch": true,
      "mobileGeometryWithinBudget": false
     },
     "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
@@ -31619,6 +31619,96 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "lastSourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "sourceMemberSha256": "3d9e2dc92e31149aa8de6a29839850e2976d778672a7f08426efc70aa8f9b4d9",
+     "triangles": 30,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "0890c4937bd2c8635dc2849df11f77d71fa00fc4c00b2a19dd5793546f6cf156",
+       "bytes": 218515
+      },
+      {
+       "name": "rear.png",
+       "sha256": "e936cb68fbb5dfd46cd32a7e8f2f4333151e3ed9f8ae9b6fcda75b58f2e168e1",
+       "bytes": 219011
+      },
+      {
+       "name": "side.png",
+       "sha256": "7775c17f06d9fc733456ce3f64931c0773a590e9ce235cbb619a11fb3d07af9a",
+       "bytes": 216237
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "nativeImageCheck": {
+      "state": "MEASURED_NOT_SEMANTIC",
+      "frames": [
+       {
+        "name": "front.png",
+        "sha256": "0890c4937bd2c8635dc2849df11f77d71fa00fc4c00b2a19dd5793546f6cf156",
+        "mean": 107.705,
+        "contrast": 11.269,
+        "flat": 0.8542,
+        "flag": "단색(장면 없음?)",
+        "colorSignature": "00000000000000010102030405e707010000000000000000000000000000000000000000000102040505030302e204000000000000000000000000000000000000000002050702020202000101e1050000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7071716f6c6c71706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f71716b60555650434e64716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f716e5d4843454d5752493f384f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f715c3f3c4650585d5e554d4a453b4869716f6f6f6f6f6f6f6f6f6f6f6f6f6f706a3e424e565e63635e564c48443f393d5f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706150575b62676a67625b5756595b5e5e646f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f6f6f6f6f6f707071717171706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "rear.png",
+        "sha256": "e936cb68fbb5dfd46cd32a7e8f2f4333151e3ed9f8ae9b6fcda75b58f2e168e1",
+        "mean": 105.303,
+        "contrast": 17.442,
+        "flat": 0.8611,
+        "flag": "",
+        "colorSignature": "00000000000203040406060201e004000000000000000000000000000000000000000000040506050301010101e00500000000000000000000000000000000000000040c030302010001010101df050000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70717171706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7071706d665a55626a6e717272706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f716e635950453d39322f32363d4657676e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f60493f3b393c413c35322e2a2622222656726f6f6f6f6f6f6f6f6f6f6f6f6f6f63463534374048423734312e2a26202969706f6f6f6f6f6f6f6f6f6f6f6f6f6f716d56444045494236312e30343b445b716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f71706c6862544a515b656b7072716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070707071727170706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "side.png",
+        "sha256": "7775c17f06d9fc733456ce3f64931c0773a590e9ce235cbb619a11fb3d07af9a",
+        "mean": 107.441,
+        "contrast": 13.104,
+        "flat": 0.8542,
+        "flag": "",
+        "colorSignature": "00000001010101010102020203ed04000000000000000000000000000000000000000101010101020306040101e504000000000000000000000000000000000000000201050603010101000101e4050000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707070707071706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7071706c66615c5656656f73716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70716d6359504c5053514d413432475f71706f6f6f6f6f6f6f6f6f6f6f6f6f706a544644494d515556554f463a281b183564706f6f6f6f6f6f6f6f6f6f6f6f6f6c6258524f50535759574f43382e26263e65706f6f6f6f6f6f6f6f6f6f6f6f6f6f71716f6b696766656059585b5e646b73706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70707070706f7071717171706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       }
+      ],
+      "semanticVerified": false,
+      "registrationApproved": false,
+      "referenceComparison": [],
+      "learningScope": "PIXEL_REFERENCE_ONLY"
+     },
+     "runId": "47306088631",
+     "historicalOnly": true,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "caff0c21e26883e8c9e94ed9b3f4cfff4c75a810",
+     "sourceMemberSha256": "3d9e2dc92e31149aa8de6a29839850e2976d778672a7f08426efc70aa8f9b4d9",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "model": "gemini-3.6-flash",
+     "provider": "gemini:gemini-3.6-flash",
+     "frameSha256": [
+      "0890c4937bd2c8635dc2849df11f77d71fa00fc4c00b2a19dd5793546f6cf156",
+      "e936cb68fbb5dfd46cd32a7e8f2f4333151e3ed9f8ae9b6fcda75b58f2e168e1",
+      "7775c17f06d9fc733456ce3f64931c0773a590e9ce235cbb619a11fb3d07af9a"
+     ],
+     "responseSha256": "69fb11f852e9090ae5141b4b68ea9c2d8542f957c52b0f2c3ba54ac7cc9b2854",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "subjectMatch": true,
+     "targetAssetKey": "Naval/sea_north_sea_far",
+     "regionalAdaptationRequired": true,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY",
+     "nativeRuntimeVerified": false
+    },
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
    {
@@ -31792,6 +31882,96 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "lastSourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "sourceMemberSha256": "a61037c586fa2d644284a5d26ef7463f7ad81c13693b54db3707213d0b82ed95",
+     "triangles": 52,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "475f3ba30dc6aaa4e7616fb29949beec1c7a669a709cf4af73ee224e79a2a074",
+       "bytes": 227038
+      },
+      {
+       "name": "rear.png",
+       "sha256": "d8608d414630afbc670c4a8cbbea96216106c09901afc2229fc9122c0e0781d8",
+       "bytes": 223617
+      },
+      {
+       "name": "side.png",
+       "sha256": "365f6ead631dfc7f6202d8d56d088ff441bb9890f0b7935c0655da974647dfb6",
+       "bytes": 223985
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "nativeImageCheck": {
+      "state": "MEASURED_NOT_SEMANTIC",
+      "frames": [
+       {
+        "name": "front.png",
+        "sha256": "475f3ba30dc6aaa4e7616fb29949beec1c7a669a709cf4af73ee224e79a2a074",
+        "mean": 105.175,
+        "contrast": 17.702,
+        "flat": 0.8125,
+        "flag": "",
+        "colorSignature": "00000103050403040501010101dd05000000000000000000000000000000000000000001020304050404040201dd05000000000000000000000000000000000000000003040605030303010101dd050000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706a68706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706e4c486c706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f704d44454b6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f724f3f5e4d364972706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f71522e53724b35254670706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70745726355f6f4a372c1d496e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706849302635515b48363027242754726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f715c202a353f484c4739322f2c2a56726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70673d3d4147494c4a38384756666e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d6c6445483844677171706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070706e6b70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "rear.png",
+        "sha256": "d8608d414630afbc670c4a8cbbea96216106c09901afc2229fc9122c0e0781d8",
+        "mean": 103.591,
+        "contrast": 22.075,
+        "flat": 0.8194,
+        "flag": "",
+        "colorSignature": "00010409040302010101010101de05000000000000000000000000000000000000010103040804020201010101de04000000000000000000000000000000000000010307090201010101010101de050000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70686b706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f716b3c4570706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706c44312b4d726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f716e443c402c2255736f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70653d2d4b482a1d1b5b736f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70725526384e3d261f14175c746f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f71603d3529333d3527211d14234f6d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f725123232221252725211c1913135e716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6b60574e452e201c213c454c5369706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707172736e423920366d737272706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6c71706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "side.png",
+        "sha256": "365f6ead631dfc7f6202d8d56d088ff441bb9890f0b7935c0655da974647dfb6",
+        "mean": 104.928,
+        "contrast": 19.068,
+        "flat": 0.8194,
+        "flag": "",
+        "colorSignature": "00010203050402030201020101df04000000000000000000000000000000000000010102020203060402020201df05000000000000000000000000000000000000010202030705020101010101df040000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f71635d716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7167433860716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f716948453c3266716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706c4a475443282f6c706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f4f3e5a6a432b143a736f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7166413e5b5b3d2b1c135975706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706b543d3435353029221b214366706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7061342d3133343635312f2d2b2452726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f695255585b552d1d5468686b6d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707272717350331f3e727070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c6b6a6a6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       }
+      ],
+      "semanticVerified": false,
+      "registrationApproved": false,
+      "referenceComparison": [],
+      "learningScope": "PIXEL_REFERENCE_ONLY"
+     },
+     "runId": "47308113272",
+     "historicalOnly": true,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "5406451811eeee5210b013e116406fb55dd3bcc6",
+     "sourceMemberSha256": "a61037c586fa2d644284a5d26ef7463f7ad81c13693b54db3707213d0b82ed95",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "model": "gemini-3.6-flash",
+     "provider": "gemini:gemini-3.6-flash",
+     "frameSha256": [
+      "475f3ba30dc6aaa4e7616fb29949beec1c7a669a709cf4af73ee224e79a2a074",
+      "d8608d414630afbc670c4a8cbbea96216106c09901afc2229fc9122c0e0781d8",
+      "365f6ead631dfc7f6202d8d56d088ff441bb9890f0b7935c0655da974647dfb6"
+     ],
+     "responseSha256": "69fb11f852e9090ae5141b4b68ea9c2d8542f957c52b0f2c3ba54ac7cc9b2854",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "subjectMatch": true,
+     "targetAssetKey": "Terrain/field_algiers_oasis",
+     "regionalAdaptationRequired": true,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY",
+     "nativeRuntimeVerified": false
+    },
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
    {
@@ -31875,17 +32055,17 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "e28e02e3b200e967d85c67b97070b898328510a72c6f057f98a46e04e393b614",
+       "sha256": "ae9727ebd558f91c7af2b7da464071d24bff874eb9d2ddc389911c0271eca6de",
        "bytes": 209121
       },
       {
        "name": "rear.png",
-       "sha256": "bbe295b6a80a3609745affb2d5d8d65d464910da4301e83045b136d7eb53e2c8",
+       "sha256": "d10adbd696e9161b2a383fdaf8689d1182caa79f765122a4aeb10a81175c3ada",
        "bytes": 208345
       },
       {
        "name": "side.png",
-       "sha256": "4d4729ece1f5b6ce6ddd26788b8c2b25b5ce0148679a0cfc150902897184b4b0",
+       "sha256": "71ac2b16b47be2b9e892c3dc0ccc47885f9632eb5f61f61261cebf10ee044e0e",
        "bytes": 208541
       }
      ],
@@ -31895,7 +32075,7 @@
       "frames": [
        {
         "name": "front.png",
-        "sha256": "e28e02e3b200e967d85c67b97070b898328510a72c6f057f98a46e04e393b614",
+        "sha256": "ae9727ebd558f91c7af2b7da464071d24bff874eb9d2ddc389911c0271eca6de",
         "mean": 108.748,
         "contrast": 12.145,
         "flat": 0.9028,
@@ -31905,7 +32085,7 @@
        },
        {
         "name": "rear.png",
-        "sha256": "bbe295b6a80a3609745affb2d5d8d65d464910da4301e83045b136d7eb53e2c8",
+        "sha256": "d10adbd696e9161b2a383fdaf8689d1182caa79f765122a4aeb10a81175c3ada",
         "mean": 108.313,
         "contrast": 14.073,
         "flat": 0.9028,
@@ -31915,7 +32095,7 @@
        },
        {
         "name": "side.png",
-        "sha256": "4d4729ece1f5b6ce6ddd26788b8c2b25b5ce0148679a0cfc150902897184b4b0",
+        "sha256": "71ac2b16b47be2b9e892c3dc0ccc47885f9632eb5f61f61261cebf10ee044e0e",
         "mean": 109.069,
         "contrast": 11.018,
         "flat": 0.9028,
@@ -31926,26 +32106,44 @@
       ],
       "semanticVerified": false,
       "registrationApproved": false,
-      "referenceComparison": [],
+      "referenceComparison": [
+       {
+        "sourceSha256": "35dc3180cb244aceb103d010ad85ca3ec5308075f37dcc413760ae572230b030",
+        "target": "Terrain/field_amsterdam_garden",
+        "basis": "SAME_ORIGINAL",
+        "similarity": 1
+       }
+      ],
       "learningScope": "PIXEL_REFERENCE_ONLY"
      },
-     "runId": "47220216511",
+     "runId": "47306088631",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "65bd380f0c223a2ba0c374d0ce5d58e3418b3eac",
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "caff0c21e26883e8c9e94ed9b3f4cfff4c75a810",
      "sourceMemberSha256": "35dc3180cb244aceb103d010ad85ca3ec5308075f37dcc413760ae572230b030",
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT",
-     "httpStatuses": [
-      429,
-      503
-     ]
+     "model": "gemini-3.6-flash",
+     "provider": "gemini:gemini-3.6-flash",
+     "frameSha256": [
+      "ae9727ebd558f91c7af2b7da464071d24bff874eb9d2ddc389911c0271eca6de",
+      "d10adbd696e9161b2a383fdaf8689d1182caa79f765122a4aeb10a81175c3ada",
+      "71ac2b16b47be2b9e892c3dc0ccc47885f9632eb5f61f61261cebf10ee044e0e"
+     ],
+     "responseSha256": "f58d5516cf1481e01c17da9ec8922c691f09fee4acb75be72f3677f338707e1f",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "subjectMatch": true,
+     "targetAssetKey": "Terrain/field_amsterdam_garden",
+     "regionalAdaptationRequired": true,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY",
+     "nativeRuntimeVerified": false
     },
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
@@ -31992,17 +32190,17 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "a5d3e2f556a64a1588c3a3e69fcf9e57e9df1f30f35bc9fee849cc81e89bb155",
+       "sha256": "9ca8273d6594cb60761762812dc9a34d2877d91b9b1d2107558b83096c9137c3",
        "bytes": 211562
       },
       {
        "name": "rear.png",
-       "sha256": "940aa1b0be92915f4eeb49e51c9c9f08ca72739340c6fca00a6ec494b7e08489",
+       "sha256": "f0a4d5d6581aad97843f21f629c5d15e1a2a3614f0747371c8a046ad3e54d46b",
        "bytes": 210491
       },
       {
        "name": "side.png",
-       "sha256": "ebe3bab5c4c49992c55bb75373b2a66d04f1534639e875cf9915d6c8a6d046ed",
+       "sha256": "c8701c28dad632cb8d15c2287ee58f4e1f9fb2230a9bcd795dfb5df7af8b9a5d",
        "bytes": 210224
       }
      ],
@@ -32012,7 +32210,7 @@
       "frames": [
        {
         "name": "front.png",
-        "sha256": "a5d3e2f556a64a1588c3a3e69fcf9e57e9df1f30f35bc9fee849cc81e89bb155",
+        "sha256": "9ca8273d6594cb60761762812dc9a34d2877d91b9b1d2107558b83096c9137c3",
         "mean": 107.934,
         "contrast": 14.524,
         "flat": 0.9306,
@@ -32022,7 +32220,7 @@
        },
        {
         "name": "rear.png",
-        "sha256": "940aa1b0be92915f4eeb49e51c9c9f08ca72739340c6fca00a6ec494b7e08489",
+        "sha256": "f0a4d5d6581aad97843f21f629c5d15e1a2a3614f0747371c8a046ad3e54d46b",
         "mean": 107.49,
         "contrast": 16.517,
         "flat": 0.9306,
@@ -32032,7 +32230,7 @@
        },
        {
         "name": "side.png",
-        "sha256": "ebe3bab5c4c49992c55bb75373b2a66d04f1534639e875cf9915d6c8a6d046ed",
+        "sha256": "c8701c28dad632cb8d15c2287ee58f4e1f9fb2230a9bcd795dfb5df7af8b9a5d",
         "mean": 108.525,
         "contrast": 12.655,
         "flat": 0.9306,
@@ -32053,19 +32251,34 @@
       ],
       "learningScope": "PIXEL_REFERENCE_ONLY"
      },
-     "runId": "47220216511",
+     "runId": "47308113272",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "65bd380f0c223a2ba0c374d0ce5d58e3418b3eac",
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "5406451811eeee5210b013e116406fb55dd3bcc6",
      "sourceMemberSha256": "6d955d1eea77ad34919cbdcf532383341ef778c3e252868e8a65934afdd1930d",
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT"
+     "model": "gemini-3.6-flash",
+     "provider": "gemini:gemini-3.6-flash",
+     "frameSha256": [
+      "9ca8273d6594cb60761762812dc9a34d2877d91b9b1d2107558b83096c9137c3",
+      "f0a4d5d6581aad97843f21f629c5d15e1a2a3614f0747371c8a046ad3e54d46b",
+      "c8701c28dad632cb8d15c2287ee58f4e1f9fb2230a9bcd795dfb5df7af8b9a5d"
+     ],
+     "responseSha256": "69fb11f852e9090ae5141b4b68ea9c2d8542f957c52b0f2c3ba54ac7cc9b2854",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "subjectMatch": true,
+     "targetAssetKey": "Terrain/field_auto_art_amsterdam_low",
+     "regionalAdaptationRequired": true,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY",
+     "nativeRuntimeVerified": false
     },
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
@@ -34014,7 +34227,7 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "47303424618",
+   "runId": "47308113272",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": {
     "runId": "47284993138",
@@ -34042,8 +34255,8 @@
    ],
    "registrationApproved": false,
    "nativeRuntimeVerified": false,
-   "sourceVisualObservationState": "FREE_VISION_QUOTA_RETRY_REQUIRED",
-   "visualObservationCount": 2,
+   "sourceVisualObservationState": "SOURCE_OBSERVATION_RECORDED",
+   "visualObservationCount": 3,
    "sceneVisualObservationCount": 2,
    "visionRoute": "VERIFIED_FREE",
    "localVisionState": "OWNER_OPT_IN_MISSING"
