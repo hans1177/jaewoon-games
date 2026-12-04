@@ -5769,8 +5769,14 @@ test('모바일 사건과 의뢰 대사는 스크롤과 명시적 확인으로 �
  assert.ok(talk.includes('body.TextSize = if narrow then 22 else 24'));
  assert.ok(talk.includes('next.Size = UDim2.fromOffset(156, 48)') && talk.includes('next.Activated:Connect'));
  assert.ok(talk.includes('bodyScroll.CanvasPosition = Vector2.zero'));
- assert.ok(event.includes('WorldEventTextScroll') && event.includes('body.TextSize = 24'));
- assert.ok(event.includes('UDim2.fromOffset(144, 48), close, true'));
+ assert.ok(event.includes('WorldEventTextScroll') && event.includes('body.AutomaticSize = Enum.AutomaticSize.Y'));
+ assert.ok(event.includes('body.TextSize = if short then 17 else 21') && event.includes('body.TextWrapped = true'));
+ assert.ok(event.includes('local confirmWidth = math.clamp(math.floor(vp.X * 0.38), 112, 144)'));
+ assert.ok(event.includes('UDim2.fromOffset(confirmWidth, 48), close, true'));
+ for(const width of [320,360,390,568,832,1280]){
+  const confirmWidth=Math.min(144,Math.max(112,Math.floor(width*0.38)));
+  assert.ok(confirmWidth>=112 && confirmWidth<=144 && confirmWidth<width);
+ }
  assert.ok(!event.includes('task.delay(math.clamp((utf8.len(body.Text)'));
  for(const height of [320,360,384,480,600,800]){
   const short=height<480;
