@@ -1396,7 +1396,23 @@ jobs:
                           raise SystemExit('MARE_AMBIENTCG_PACK_INVALID')
                       out.write(file+'\n'+str(proof_path)+'\n')
                       continue
+                  if file=='roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-mali_buildings.zip':
+                      import ast, io, zipfile
+                      path=pathlib.Path(file)
+                      proof_path=pathlib.Path(file+'.license.json')
+                      if path.is_symlink() or path.parent.is_symlink() or path.parent.parent.is_symlink() or proof_path.is_symlink() or not 0<path.stat().st_size<=20_000_000:
+                          raise SystemExit('MARE_OPENGAMEART_BUILDING_PACK_PATH')
+                      proof=json.loads(proof_path.read_text(encoding='utf-8'))
+                      tree=ast.parse(pathlib.Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
+                      fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='verify_mali_building_source_pack')
+                      exec(compile(ast.Module(body=[fn],type_ignores=[]),'<building-pack-validator>','exec'))
+                      if not verify_mali_building_source_pack(path.read_bytes(),proof):
+                          raise SystemExit('MARE_OPENGAMEART_BUILDING_PACK_INVALID')
+                      out.write(file+'\n'+str(proof_path)+'\n')
+                      continue
                   pack=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Town/polyhaven-free-(wooden_crate_0[12])\.zip',file)
+                  if not pack:
+                      pack=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Interior/polyhaven-free-(chinese_(?:stool|cabinet|console_table|armchair|screen_panels|tea_table)|wooden_lantern_01)\.zip',file)
                   if pack:
                       # 기존 원본 저장 게이트에서 같은 검증 함수를 실행한다. 모듈의 장부 갱신은 실행하지 않는다.
                       import ast, io, zipfile
