@@ -142,12 +142,14 @@ local FieldScene = {}
 -- [무기 외형] 등록된 실제 3D 메시만 사용한다. 늦게 도착한 모델도 기존 장착 함수로 갱신한다.
 -- 기존 무기·동료 데이터와 무관한 클라이언트 연출만 교체한다. 전투 수치·저장키는 수정하지 않는다.
 -- [실물 장비] 주인공/동료/적이 같은 검증된 Relics 메시를 공유한다. 오른손 무기, 왼손 실제 방패.
-function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset: string?)
+function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset: string?, masteryRank: number?)
 	if not character or not weapon then return end
 	local prev = character:FindFirstChild("FieldWeapon") or character:FindFirstChild("FieldSword")
 	if prev then prev:Destroy() end
 	local previousShield = character:FindFirstChild("FieldShield")
 	if previousShield then previousShield:Destroy() end
+	local visualGrade = Weapons.masteryVisualGrade(masteryRank)
+	character:SetAttribute("WeaponMasteryVisualGrade", visualGrade)
 	character:SetAttribute("EquippedWeaponId", weapon.id)
 	character:SetAttribute("EquippedWeaponName", weapon.name)
 	character:SetAttribute("EquippedShieldModel", shieldModel or "")
@@ -193,7 +195,8 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 				-- [무기 실사 재질] 이미 등록된 GLB의 표면외형/PBR·텍스처 맵은 최우선으로 보존한다.
 				-- 지도 없는 메시의 손잡이·총열·검날·시위·방패 테두리만 재질과 빛 반사량으로 구별한다.
 				-- 부품을 새로 추가하거나 게임 속성·무기 밸런스를 변경하지 않는다.
-				local preservedPbr = bp:FindFirstChildOfClass("SurfaceAppearance") ~= nil
+				local surface = bp:FindFirstChildOfClass("SurfaceAppearance")
+				local preservedPbr = surface ~= nil
 				local preservedTexture = bp:IsA("MeshPart") and bp.TextureID ~= ""
 				if not preservedPbr and not preservedTexture then
 					local name = string.lower(bp.Name)
@@ -262,6 +265,22 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 					local chroma = light - math.min(bp.Color.R, bp.Color.G, bp.Color.B)
 					local influence = if light > 0.74 and chroma < 0.12 then 0.58 else 0.08
 					bp.Color = bp.Color:Lerp(tint, influence)
+				end
+				-- [숙련 외형] 분리된 금속 장식에만 청동/황동 색조를 반영한다.
+				-- 통합 메시·검날·목재·가죽·시위는 원본 그대로. 모든 맵과 등록번호를 유지한다.
+				if visualGrade > 1 and not item.shield and not item.throwable then
+					local partName = string.lower(bp.Name)
+					local fitting = partName == "guard" or partName == "pommel" or partName == "rivet"
+						or partName == "ferrule" or partName == "brass_fitting" or partName == "metal_fitting"
+					if fitting then
+						if surface then
+							local tone = if visualGrade == 3 then Color3.fromRGB(255, 220, 162) else Color3.fromRGB(232, 218, 190)
+							surface.Color = surface.Color:Lerp(tone, 0.35)
+						elseif not preservedTexture and bp.Material == Enum.Material.Metal then
+							local tone = if visualGrade == 3 then Color3.fromRGB(194, 155, 88) else Color3.fromRGB(145, 115, 77)
+							bp.Color = bp.Color:Lerp(tone, 0.45)
+						end
+					end
 				end
 			end
 		end
@@ -8978,7 +8997,7 @@ function FieldScene.start(opts)
 						if type(id) == "string" then
 							local weapon = Weapons.get(id)
 							if weapon.model == asset.Name or shieldName == asset.Name then
-								FieldScene.equipFieldWeapon(character, weapon, if shieldName ~= "" then shieldName else nil)
+								FieldScene.equipFieldWeapon(character, weapon, if shieldName ~= "" then shieldName else nil, nil, pl.masteryRank)
 							end
 						end
 					end
@@ -9032,7 +9051,7 @@ function FieldScene.start(opts)
 		end
 	end
 	-- 플레이어 무기는 현장 교체 시 즉시 실제 손의 장비까지 교체한다.
-	FieldScene.equipFieldWeapon(player.Character, wpn)
+	FieldScene.equipFieldWeapon(player.Character, wpn, nil, nil, pl.masteryRank)
 	table.insert(conns, { Disconnect = function()
 		local character = player.Character
 		local held = character and (character:FindFirstChild("FieldWeapon") or character:FindFirstChild("FieldSword"))
@@ -9973,6 +9992,9 @@ function FieldScene.start(opts)
 				local rank = practiceRank(practice.xp)
 				local promoted = rank > practice.rank
 				practice.rank = rank
+				if promoted and Weapons.masteryVisualGrade(rank) ~= Weapons.masteryVisualGrade(pl.masteryRank) then
+					FieldScene.equipFieldWeapon(player.Character, wpn, nil, nil, rank)
+				end
 				pl.masteryRank = rank
 				refreshAutoHitPips()
 				weaponRankLabel.Text = string.format("무기 숙련 %d단", rank)
@@ -10932,7 +10954,6 @@ function FieldScene.start(opts)
 					elseif wpn.ranged then "Menu/cc0_crossbow" else "Menu/cc0_sword"
 				attackIcon.Image = "rbxassetid://" .. tostring(AssetIds[iconKey])
 			end
-			FieldScene.equipFieldWeapon(player.Character, wpn)
 			slashIdx = 0
 			swingBridge.basicBeat, swingBridge.basicAt = 0, -100
 			swingBridge.from, swingBridge.lastAt = nil, -100
@@ -10940,6 +10961,7 @@ function FieldScene.start(opts)
 			local practice = weaponPractice[wpn.id]
 			local rank = practice and practice.rank or 1
 			pl.masteryRank = rank
+			FieldScene.equipFieldWeapon(player.Character, wpn, nil, nil, rank)
 			refreshAutoHitPips()
 			weaponRankLabel.Text = string.format("무기 숙련 %d단", rank)
 			attackBtn:SetAttribute("WeaponMasteryRank", rank)
@@ -10947,7 +10969,7 @@ function FieldScene.start(opts)
 			say(string.format("%s — %s", wpn.name, wpn.note))
 		end)
 		task.delay(1, function()
-			if not finished then FieldScene.equipFieldWeapon(player.Character, wpn) end
+			if not finished then FieldScene.equipFieldWeapon(player.Character, wpn, nil, nil, pl.masteryRank) end
 		end)
 	end
 

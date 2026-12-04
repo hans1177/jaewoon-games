@@ -27,6 +27,13 @@ function Weapons.masteryRank(xp: number): number
 	return 1
 end
 
+-- [숙련 외형] 전투 숙련 10단의 기존 경계(4단·8단)를 장식 표시용으로만 묶는다.
+-- 아이템 희귀도·능력치·저장 구조는 추가하지 않는다.
+function Weapons.masteryVisualGrade(rank: number?): number
+	local level = math.clamp(rank or 1, 1, 10)
+	return if level >= 8 then 3 elseif level >= 4 then 2 else 1
+end
+
 Weapons.List = {
 	{ id = "fist", name = "맨손 격투", motion = nil, family = "fist", ranged = false, range = 3, speed = 1.3, power = 0.8, model = nil, note = "빠른 연타·발차기, 막기 쉽다" },
 	{ id = "sword", name = "검", motion = "SWORD", family = "blade", ranged = false, range = 5, speed = 1.15, power = 1, model = "weapon-sword", note = "균형형: 베기·찌르기" },
