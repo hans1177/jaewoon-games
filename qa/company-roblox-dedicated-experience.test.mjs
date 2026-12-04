@@ -4037,3 +4037,76 @@ test('Mare Dropbox retains resident proof after registrar refusal and retries th
  ].join('\n');
  assert.match(execFileSync('python3',['-c',script],{encoding:'utf8',timeout:10000}),/MARE_DROPBOX_REGISTRAR_RETRY_PASS/);
 });
+
+
+test('Mare Dropbox image review uses exact local pixels and existing approval ledger',async()=>{
+  const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
+  const start=uploader.indexOf("if (process.argv.includes('--dropbox-image-visual-review'))");
+  const end=uploader.indexOf('// [강화 모델]',start);
+  assert.ok(start>=0&&end>start);
+  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+  const review=new AsyncFunction('process','contentSafety','ROOT','JSON_OUT','fs','path','crypto','Buffer',
+    'execFileSync','requestVibe4LoopbackModel','blockedHashes','blockedPaths','console',uploader.slice(start,end));
+  const ROOT='roblox-games/mare-essentia',assetRoot=ROOT+'/assets/';
+  const manifest=assetRoot+'APPROVED_IMAGES.json',registryPath=ROOT+'/assets-registered.json';
+  const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+  const files=new Map(),ledger={},registry={};
+  const add=(name,byte,kind='Portraits')=>{
+    const key=(kind==='Icons'?'Menu':'Portraits')+'/'+name;
+    const source=assetRoot+(kind==='Icons'?'icons':'portraits')+'/'+name+'.png';
+    const remote='/Vibe2Transfer/inbox/'+kind+'/'+name+'.png';
+    const bytes=Buffer.alloc(128,byte);
+    Buffer.from([137,80,78,71,13,10,26,10]).copy(bytes);
+    bytes.write('IHDR',12);bytes.writeUInt32BE(512,16);bytes.writeUInt32BE(672,20);bytes[24]=8;bytes[25]=6;
+    const hash=digest(bytes);
+    ledger[remote]={status:'accepted',kind,file:name+'.png',sha256:hash};
+    files.set(source,bytes);
+    files.set(source+'.license.json',JSON.stringify({license:'PROJECT_ORIGINAL_ART',author:'hans1177 (owner)',source:'dropbox:'+remote,sha256:hash}));
+    return {key,source,bytes,hash};
+  };
+  const good=add('hero_good',1),held=add('hero_held',2),already=add('hero_registered',3);
+  const blocked=add('hero_blocked',4),dupe=add('hero_duplicate',5);
+  add('hero_duplicate_other',5);
+  const altered=add('hero_wrong_proof',6);
+  files.set(altered.source+'.license.json','{}');
+  registry[already.key]={assetId:'1'};
+  files.set(manifest,JSON.stringify({approved:{'Menu/existing':'a'.repeat(64)}}));
+  files.set(assetRoot+'dropbox-imported.json',JSON.stringify({files:ledger}));
+  files.set(registryPath,JSON.stringify({assets:registry}));
+  files.set(ROOT+'/docs/VISUAL_REMAKE_BRIEF.md','');
+  const writes=[],calls=[];
+  const memoryFs={
+    readFile:async(p)=>{if(!files.has(p))throw Error('missing');return files.get(p);},
+    realpath:async(p)=>{if(!files.has(p))throw Error('missing');return path.resolve(p);},
+    stat:async(p)=>({isFile:()=>Buffer.isBuffer(files.get(p)),size:files.get(p).length}),
+    writeFile:async(p,v)=>{writes.push(p);files.set(p,v);}
+  };
+  const exit=Symbol('exit');
+  const run=async(enabled=true,fail=false)=>assert.rejects(
+    review({argv:['--dropbox-image-visual-review'],env:{VIBE2_LOCAL_AI_OWNER_APPROVED:enabled?'true':'false',VIBE2_VISION_MODEL:'vision-local'},exit:n=>{assert.equal(n,0);throw exit;}},
+      {autonomousVibeReview:{enabled:true,blockCategories:['unsafe']}},ROOT,registryPath,memoryFs,path,{createHash},Buffer,
+      ()=>'1'.repeat(40),async args=>{
+        const key=args.prompt.includes(good.key)?good.key:held.key;
+        calls.push(key);assert.equal(args.images[0],(key===good.key?good:held).bytes.toString('base64'));
+        if(fail)throw Error('local unavailable');
+        return JSON.stringify({key,subjectMatch:true,contentSafe:true,visualQuality:true,formatFit:true,uncertain:key===held.key});
+      },new Set([blocked.hash]),new Set(),{log:()=>{}}),e=>e===exit);
+  await run(false);assert.equal(calls.length,0);assert.equal(writes.length,0);
+  await run(true,true);assert.equal(writes.length,0);
+  calls.length=0;
+  await run();
+  assert.deepEqual(calls,[good.key,held.key]);
+  assert.deepEqual(writes,[manifest]);
+  const out=JSON.parse(files.get(manifest));
+  assert.equal(out.approved[good.key],good.hash);
+  assert.equal(out.approved['Menu/existing'],'a'.repeat(64));
+  assert.equal(out.dropboxVisualReviews[good.key].registrationApproved,true);
+  assert.equal(out.dropboxVisualReviews[good.key].nativeRuntimeVerified,false);
+  assert.equal(out.dropboxVisualReviews[held.key].registrationApproved,false);
+  for(const row of [held,already,blocked,dupe,altered])assert.equal(out.approved[row.key],undefined);
+  calls.length=0;await run();assert.equal(calls.length,0);assert.equal(writes.length,1);
+  assert.ok(workflow.includes('node tools/company-shared-context.mjs\n          node tools/mare-essentia-upload-assets.mjs --dropbox-image-visual-review'));
+  assert.ok(workflow.includes('"$asset_root"/APPROVED_IMAGES.json roblox-games/mare-essentia/assets-registered.json'));
+  assert.ok(uploader.includes('MARE_DROPBOX_IMAGE_APPROVAL_REVALIDATION_REQUIRED'));
+});
