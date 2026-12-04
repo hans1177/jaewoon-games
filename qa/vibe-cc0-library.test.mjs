@@ -209,6 +209,12 @@ test('자동 확보(zip): 해시가 맞으면 받고, 틀리면 거절·삭제, 
       const result=await acquire({...official,id,downloadUrl:new URL(pack+version+file,url).href},officialLib,{allowLocal:true});
       assert.equal(result.status,'DOWNLOAD_FAILED');assert.equal(result.attempts,1);assert.match(result.error,new RegExp(error));if(id==='foreign')assert.match(result.error,/ORIGIN$/);assert.equal(fs.existsSync(path.join(officialLib,id)),false);
     }
+    const mirrorLib=tmp(),mirrorUrl=new URL('/mirror.zip',url).href;
+    const mirror=await acquire({...official,id:'mirror',downloadUrl:new URL(pack+'eeee-5'+file,url).href,mareMirrorZip:mirrorUrl},mirrorLib,{allowLocal:true});
+    assert.equal(mirror.status,'ACQUIRED_AUTO_APPROVED_SOURCE_ONLY');assert.equal(mirror.attempts,2);
+    const mirrorProof=JSON.parse(fs.readFileSync(path.join(mirrorLib,'mirror','provenance.json'),'utf8'));
+    assert.equal(mirrorProof.downloadUrl,mirrorUrl);assert.equal(mirrorProof.mirrorUsed,true);
+    assert.equal((await acquire({...official,id:'mirror-bad',downloadUrl:new URL(pack+'eeee-5'+file,url).href,mareMirrorZip:mirrorUrl,downloadSha256:'0'.repeat(64)},mirrorLib,{allowLocal:true})).status,'HASH_MISMATCH');
     const retryLib=tmp(),request=src({id:'retry',sourceUrl:'https://kenney.nl/x',downloadUrl:url.replace('p.zip','retry.zip'),downloadSha256:sha});
     const retried=await acquire(request,retryLib,{allowLocal:true});
     assert.equal(retried.status,'ACQUIRED_AUTO_APPROVED_SOURCE_ONLY');assert.equal(retried.attempts,3);assert.equal(transientRequests,3);
