@@ -149,9 +149,9 @@
       "lastSha": "e1d97a845ae770d840373c96e3da305d2a1d2279"
     },
     "mare-essentia:holes": {
-      "lastAt": 1796261779487,
+      "lastAt": 1796359275691,
       "pending": true,
-      "lastSha": "ae4cc29fb0e147c39a5b3d7c78f4c244cd4b19c8"
+      "lastSha": "867450d04df60ffa5207de70d8d7c78ee8a0ca22"
     },
     "mare-essentia:facilities": {
       "lastAt": 1796299021585,
@@ -180,7 +180,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:47139411404:8e370edbf57e24e603089bede06d967b6c204ec3"
+    "mare-essentia": "studio:47250486144:a944fe65f0577277c4d10ebcb3dccb64c229a05f"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -297,12 +297,12 @@
       "id": "studio-unreachable",
       "kind": "infra",
       "task": "health",
-      "text": "Studio 점검이 중간에 멈춤: step85:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] tant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandEx",
+      "text": "Studio 점검이 중간에 멈춤: step235:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] ssistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:studio-unreachable",
       "firstAt": 1795860213035,
-      "lastAt": 1796267575149,
-      "seen": 39
+      "lastAt": 1796359275690,
+      "seen": 40
     },
     "mare-essentia:card-ui-issues": {
       "id": "card-ui-issues",
@@ -317,7 +317,6 @@
     }
   },
   "history": [
-    "mare-essentia:health",
     "mare-essentia:holes",
     "mare-essentia:health",
     "mare-essentia:health",
@@ -328,10 +327,11 @@
     "mare-essentia:health",
     "mare-essentia:cards",
     "mare-essentia:facilities",
-    "mare-essentia:poselab"
+    "mare-essentia:poselab",
+    "mare-essentia:holes"
   ],
-  "lastDispatchAt": 1796316980455,
-  "lastDecisionAt": 1796316980455,
+  "lastDispatchAt": 1796359275691,
+  "lastDecisionAt": 1796359275691,
   "syncRecoveries": {},
   "manualRequestId": 7352790744,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
