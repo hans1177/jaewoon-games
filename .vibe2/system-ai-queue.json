@@ -314920,6 +314920,44 @@
       },
       "createdAt": "2026-12-04T13:41:31.885Z",
       "updatedAt": "2026-12-04T13:53:52.134Z"
+    },
+    {
+      "id": "sys-qa-source-sync-725e424bcee5b04a8021231f",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:8ddc758422a95bf45de1776bf6fb82dad9bac086",
+        "qa-auto-source-head:229e2671a0c334f283f2071ce36b2a074e931add",
+        "qa-auto-source-blob:6fa66099acc9a969308e3b5c11d0d7ac5516af7f:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+        "qa-auto-source-blob:1c992c4ba4a0e6f55927306c1bef4945b56cfe1c:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
@@ -315282,6 +315320,16 @@
       "runId": "46936182711",
       "head": "7a8469a222e926baa670d6ef92f566e4be15718e",
       "createdAt": "2026-12-02T18:10:27.000Z"
+    },
+    {
+      "runId": "46937888047",
+      "head": "229e2671a0c334f283f2071ce36b2a074e931add",
+      "createdAt": "2026-12-02T18:16:55.000Z"
+    },
+    {
+      "runId": "46941834202",
+      "head": "1d0494375eb00b828f2119b08de875fce7e26293",
+      "createdAt": "2026-12-02T18:34:40.000Z"
     },
     {
       "runId": "47007545187",
