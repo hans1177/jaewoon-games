@@ -1,9 +1,23 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-04 13:37 UTC
+갱신: 2026-12-04 14:34 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-04T14:34Z | `/Vibe2Transfer/inbox/Naval/sea_gulf_mexico_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T14:34Z | `/Vibe2Transfer/inbox/Naval/sea_iberian_atlantic_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T14:34Z | `/Vibe2Transfer/inbox/Naval/sea_japan_sea_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T14:34Z | `/Vibe2Transfer/inbox/Naval/sea_malabar_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T14:34Z | `/Vibe2Transfer/inbox/Naval/sea_malacca_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T14:34Z | `/Vibe2Transfer/inbox/Naval/sea_med_east_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T14:34Z | `/Vibe2Transfer/inbox/Naval/sea_med_west_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T14:34Z | `/Vibe2Transfer/inbox/Naval/sea_north_atlantic_america_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T14:34Z | `/Vibe2Transfer/inbox/Naval/sea_north_pacific_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T14:34Z | `/Vibe2Transfer/inbox/Naval/sea_north_sea_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T14:34Z | `/Vibe2Transfer/inbox/Naval/sea_pacific_south_america_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T14:34Z | `/Vibe2Transfer/inbox/Naval/sea_red_sea_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T14:34Z | `/Vibe2Transfer/inbox/Naval/sea_south_china_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T14:34Z | `/Vibe2Transfer/inbox/Naval/sea_south_pacific_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-04T13:37Z | `/Vibe2Transfer/inbox/Naval/sea_caribbean_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-04T13:37Z | `/Vibe2Transfer/inbox/Naval/sea_channel_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-04T13:37Z | `/Vibe2Transfer/inbox/Naval/sea_east_china_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
@@ -70,17 +84,3 @@
 | 2026-12-04T09:48Z | `/Vibe2Transfer/inbox/CardArt/event_hard_winter.jpg` | 후보 반입 |  |
 | 2026-12-04T09:48Z | `/Vibe2Transfer/inbox/CardArt/event_drought.jpg` | 후보 반입 |  |
 | 2026-12-04T09:48Z | `/Vibe2Transfer/inbox/CardArt/event_locusts.jpg` | 후보 반입 |  |
-| 2026-12-04T09:48Z | `/Vibe2Transfer/inbox/CardArt/event_merchant_hoi_an.jpg` | 후보 반입 |  |
-| 2026-12-04T09:48Z | `/Vibe2Transfer/inbox/CardArt/event_lisbon_quake.jpg` | 후보 반입 |  |
-| 2026-12-04T09:48Z | `/Vibe2Transfer/inbox/CardArt/event_petra.jpg` | 후보 반입 |  |
-| 2026-12-04T09:48Z | `/Vibe2Transfer/inbox/CardArt/event_harbor_fire.jpg` | 후보 반입 |  |
-| 2026-12-04T09:48Z | `/Vibe2Transfer/inbox/CardArt/event_merchant_coromandel.jpg` | 후보 반입 |  |
-| 2026-12-04T09:48Z | `/Vibe2Transfer/inbox/CardArt/event_industrial_start.jpg` | 후보 반입 |  |
-| 2026-12-04T09:13Z | `/Vibe2Transfer/inbox/CardArt/event_boston_tea.jpg` | 후보 반입 |  |
-| 2026-12-04T09:13Z | `/Vibe2Transfer/inbox/CardArt/event_bumper_harvest.jpg` | 후보 반입 |  |
-| 2026-12-04T09:13Z | `/Vibe2Transfer/inbox/CardArt/event_cook_voyage.jpg` | 후보 반입 |  |
-| 2026-12-04T09:13Z | `/Vibe2Transfer/inbox/CardArt/event_canton_system.jpg` | 후보 반입 |  |
-| 2026-12-04T09:13Z | `/Vibe2Transfer/inbox/CardArt/event_fish_shoal.jpg` | 후보 반입 |  |
-| 2026-12-04T09:13Z | `/Vibe2Transfer/inbox/CardArt/event_calm_seas.jpg` | 후보 반입 |  |
-| 2026-12-04T09:13Z | `/Vibe2Transfer/inbox/CardArt/event_canal_opened.jpg` | 후보 반입 |  |
-| 2026-12-04T09:13Z | `/Vibe2Transfer/inbox/CardArt/event_festival.jpg` | 후보 반입 |  |
