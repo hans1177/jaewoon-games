@@ -27,9 +27,19 @@ function catalogSourceClaims(row){
   }
   return sortedUnique(paths);
 }
-function relevantQaFiles(allQa,id){
-  return allQa.filter(f=>f===id+'.test.mjs'||f.startsWith(id+'-'))
-    .map(f=>'qa/'+f).sort();
+// 파일 목록을 한 번만 순회한다. 접두사가 겹치는 게임도 기존과 동일하게 모두 연결한다.
+function relevantQaFiles(allQa,ids){
+  const byId=new Map(ids.map(id=>[id,[]]));
+  for(const file of allQa){
+    const stem=file.slice(0,-'.test.mjs'.length);
+    const rel='qa/'+file;
+    byId.get(stem)?.push(rel);
+    for(let cut=stem.indexOf('-');cut!==-1;cut=stem.indexOf('-',cut+1)){
+      byId.get(stem.slice(0,cut))?.push(rel);
+    }
+  }
+  for(const files of byId.values())files.sort();
+  return byId;
 }
 function curatedAssetLinks(root,id,platforms){
   const paths=[];
@@ -109,6 +119,7 @@ export function buildGameDevelopmentMap({repoRoot=ROOT,gameId=''}={}){
     fs.readdirSync(path.join(repoRoot,'qa')).filter(x=>x.endsWith('.test.mjs')):[];
   const games=[];
   const targetIds=gameId?[gameId]:[...discovered].sort(stable);
+  const qaByGame=relevantQaFiles(qaFiles,targetIds);
   for(const id of targetIds){
     const item=index.get(id);
     if(!item&&!discovered.has(id))throw new Error('GAME_ID_NOT_FOUND:'+id);
@@ -156,7 +167,7 @@ export function buildGameDevelopmentMap({repoRoot=ROOT,gameId=''}={}){
     games.push({
       gameId:id,gameName:name,
       cataloged:!!item,productionClass:item?.productionClass||'SOURCE_ONLY',
-      sources,qa:relevantQaFiles(qaFiles,id),
+      sources,qa:qaByGame.get(id),
       assetLinks,assetEvidence:assets,
       buildStatus:'NOT_RUN_BY_SYNC',runtimeStatus:'NOT_RUN_BY_SYNC',
       publicationStatus:'NOT_VERIFIED_BY_SYNC',

@@ -5346,10 +5346,83 @@ export function buildVibeAssetProductionPlan({
   // [마리 교역품 3D] 기존 자산 장부의 정확한 품목 공백을 Vibe2 기존 제작 요구에 전달한다.
   // 불충분한 자산은 후보일 뿐이다. 런타임 검증 이전에 게임 자산으로 승격하지 않는다.
   const tradeGoodsSourceRequirements=[];
+  const mareSceneSourceRequirements=[];
   let tradeGoods3DPractice=null;
   if(resolvedTarget==='roblox'&&gameId==='mare-essentia'
     &&(!declaredRoot||declaredRoot==='roblox-games/mare-essentia')){
-    const practice=readJson(path.join(repoRoot,'roblox-games/mare-essentia/assets-wanted.json'),null)?.tradeGoods3DPractice;
+    const mareRoot='roblox-games/mare-essentia';
+    const mareLedger=readJson(path.join(repoRoot,mareRoot,'assets-wanted.json'),null);
+    const practice=mareLedger?.tradeGoods3DPractice;
+    // [항구·환경 제작 인계] 기존 부족 장부의 정확한 지역 슬롯만 기존 ASSET_DEVELOPMENT에 전달한다.
+    // 미검수 원본은 제작 후보일 뿐이며 등록 번호·게임 배치·품질 승인을 생성하지 않는다.
+    const audit=mareLedger?.animalSourcePractice;
+    const registered=readJson(path.join(repoRoot,mareRoot,'assets-registered.json'),null);
+    const requirements=new Map();
+    if(mareLedger?.game==='mare-essentia'&&registered?.universeId==='10775310508'
+      &&registered.assets&&typeof registered.assets==='object'&&!Array.isArray(registered.assets)){
+      const addScene=(key,kind)=>{
+        if(typeof key!=='string'||!new RegExp('^'+kind+'/[a-z][a-z0-9_]{1,79}$').test(key)
+          ||Object.hasOwn(registered.assets,key)||requirements.has(key))return;
+        const role=key.split('/')[1];
+        const consumer=mareRoot+'/src/ReplicatedStorage/Shared/'+(kind==='Town'?'PortScene':kind==='Terrain'?'FieldScene':'NavalBattle')+'.luau';
+        if(!fs.existsSync(path.join(repoRoot,consumer)))return;
+        requirements.set(key,{family:kind==='Town'?'BUILDING':'ENVIRONMENT',role,assetRole:role,
+          source:'CURRENT_MARE_SCENE_SOURCE_PRACTICE',sourcePath:consumer,sourceConsumer:consumer,
+          targetAssetKey:key,required:true,licenseRequirement:'CC0-1.0',
+          preferredAcquisition:'VERIFIED_EXISTING_OR_CC0_BEFORE_AUTHORING',
+          matchRule:'EXACT_REGIONAL_ROLE_AND_HISTORICAL_FIT',
+          regionalAdaptationRequired:true,sourceWrite:false,assetProductionLane:'ASSET_DEVELOPMENT',
+          runtimeVerified:false,registrationApproved:false,autoReplaceWithoutRuntimeReview:false});
+      };
+      if(audit?.portImplementation?.state==='BRIEF_SOURCE_COVERAGE_ONLY')
+        for(const port of audit.portImplementation.ports||[])for(const row of port.nextMissing||[]){
+          if(/^[a-z0-9_]+$/.test(port.portId||'')&&String(row.assetKey||'').startsWith('Town/'+port.portId+'_'))
+            addScene(row.assetKey,'Town');
+        }
+      if(audit?.battleImplementation?.state==='BRIEF_SOURCE_COVERAGE_ONLY'){
+        for(const sea of audit.battleImplementation.seas||[])for(const row of Object.values(sea.layers||{}))
+          if(row?.state==='MISSING_ORIGINAL')addScene(row.assetKey,'Naval');
+        for(const row of audit.battleImplementation.sites||[])
+          if(row?.state==='MISSING_ORIGINAL')addScene(row.assetKey,'Terrain');
+      }
+      // 이미 보관된 지역 가공 부품도 정확한 대상 및 실제 원본 해시를 확인한 뒤 제작 우선순위에 포함한다.
+      const safety=readJson(path.join(repoRoot,'company-learning/platform-release-roadmap.json'),null)?.livingMotionVisualQualityContract?.assetAdaptation?.contentSafety;
+      const blockedHashes=new Set((safety?.blockedAssets||[]).flatMap(row=>row.sha256||[]));
+      const blockedPaths=new Set((safety?.blockedAssets||[]).flatMap(row=>row.sourcePaths||[]));
+      for(const row of safety?.enabled===true&&Array.isArray(safety.blockedAssets)?audit?.sceneCandidates||[]:[]){
+        const kind=row.sceneKind,key=kind+'/'+row.name;
+        if(!['Town','Naval','Terrain'].includes(kind)||!/^[a-z0-9_-]+$/.test(row.name||'')
+          ||row.regionalAdaptationRequired!==true||row.registrationApproved!==false
+          ||row.state!=='HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING'||row.license!=='CC0-1.0'
+          ||JSON.stringify(row.targets)!==JSON.stringify([key])
+          ||row.source!==mareRoot+'/assets/inbox-hold/'+kind+'/gobkit-free-'+row.name+'.glb'
+          ||!/^[a-f0-9]{64}$/.test(row.sourceSha256||'')||!Number.isSafeInteger(row.bytes)||row.bytes<28||row.bytes>5000000
+          ||blockedHashes.has(row.sourceSha256)||blockedPaths.has(row.source)||blockedPaths.has(row.source+'.license.json')
+          ||['VISUAL_CONTENT_BLOCKED','VISUAL_IDENTITY_REPAIR_REQUIRED'].includes(row.sourceVisualObservation?.state))continue;
+        const full=path.resolve(repoRoot,row.source);
+        try{
+          const stat=fs.lstatSync(full);
+          if(!stat.isFile()||stat.size!==row.bytes||!fs.realpathSync(full).startsWith(fs.realpathSync(repoRoot)+path.sep)
+            ||sharedArchiveSha256(full,stat)!==row.sourceSha256)continue;
+          // 실제 원본은 정식 등록기와 기존 시각·권리 검수를 다시 거쳐야 한다.
+          addScene(key,kind);
+          const req=requirements.get(key);
+          if(req)req.heldSourceCandidate={path:row.source,sha256:row.sourceSha256,bytes:row.bytes,
+            sourceOnly:true,license:'CC0-1.0',registrationApproved:false,runtimeVerified:false};
+        }catch{}
+      }
+      const priority=new Set(audit?.studioSourcePriority?.missingAssetKeys||audit?.lastPreviewRun?.studioSourcePriority?.missingAssetKeys||[]);
+      const ranked=[...requirements.values()].sort((a,b)=>Number(priority.has(b.targetAssetKey))-Number(priority.has(a.targetAssetKey))
+        ||Number(Boolean(b.heldSourceCandidate))-Number(Boolean(a.heldSourceCandidate)));
+      // 세 분야가 한꺼번에 폭증하지 않도록 기존 교역품 인계와 같은 4건 상한을 지킨다.
+      const selected=[];
+      for(const kind of ['Town','Naval','Terrain']){
+        const row=ranked.find(item=>item.targetAssetKey.startsWith(kind+'/'));
+        if(row)selected.push(row);
+      }
+      for(const row of ranked)if(selected.length<4&&!selected.includes(row))selected.push(row);
+      mareSceneSourceRequirements.push(...selected);
+    }
     const rows=Array.isArray(practice?.goods)?practice.goods:[];
     const stats=practice?.stats||{};
     const coverage=Number(stats.registeredSourceChecked||0)+Number(stats.missingExactModel||0)
