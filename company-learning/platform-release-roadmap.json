@@ -1,5 +1,5 @@
 {
-  "version": 615,
+  "version": 616,
   "status": "OWNER_DIRECT_LOCKED",
   "policySource": "company-learning/platform-release-roadmap.json",
   "recordedAt": "2026-10-26",
@@ -7853,6 +7853,13 @@
     }
   },
   "changeRecord": {
+    "ownerMareResidentAllOutfits20261204": {
+      "authority": "OWNER_DIRECTIVE_2026-12-04",
+      "policyPath": "assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration.residentOriginalTrial.allowedAssetKeys",
+      "scope": "MARE_ESSENTIA_EXACT_44_EXISTING_OUTFITS_UNBOUND_TRIAL_ONLY",
+      "existingF0F9SecurityLicenseAndReleaseGatesUnchanged": true,
+      "implementationOrRuntimePassClaimed": false
+    },
     "ownerMareResidentTrial20261203": {
       "authority": "OWNER_DIRECTIVE_2026-12-03",
       "policyPath": "assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration.residentOriginalTrial",
@@ -17205,7 +17212,7 @@
             "authority": "OWNER_DIRECTIVE_2026-12-03",
             "gameId": "mare-essentia",
             "registrationPurpose": "UNBOUND_PLATFORM_VALIDATION_ONLY",
-            "allowedAssetKeys": ["People/outfit_italy_vest_male", "People/outfit_italy_vest_female"],
+            "allowedAssetKeys": ["People/outfit_italy_vest_male", "People/outfit_italy_vest_female", "People/outfit_brick_vest_female", "People/outfit_brick_vest_male", "People/outfit_britain_vest_female", "People/outfit_britain_vest_male", "People/outfit_china_vest_female", "People/outfit_china_vest_male", "People/outfit_colonial_vest_female", "People/outfit_colonial_vest_male", "People/outfit_creole_vest_female", "People/outfit_creole_vest_male", "People/outfit_desert_vest_female", "People/outfit_desert_vest_male", "People/outfit_france_vest_female", "People/outfit_france_vest_male", "People/outfit_hanse_vest_female", "People/outfit_hanse_vest_male", "People/outfit_iberia_vest_female", "People/outfit_iberia_vest_male", "People/outfit_japan_vest_female", "People/outfit_japan_vest_male", "People/outfit_korea_vest_female", "People/outfit_korea_vest_male", "People/outfit_malabar_vest_female", "People/outfit_malabar_vest_male", "People/outfit_med_vest_female", "People/outfit_med_vest_male", "People/outfit_nordic_vest_female", "People/outfit_nordic_vest_male", "People/outfit_ottoman_vest_female", "People/outfit_ottoman_vest_male", "People/outfit_pacific_vest_female", "People/outfit_pacific_vest_male", "People/outfit_seasia_vest_female", "People/outfit_seasia_vest_male", "People/outfit_stone_vest_female", "People/outfit_stone_vest_male", "People/outfit_swahili_vest_female", "People/outfit_swahili_vest_male", "People/outfit_tropic_vest_female", "People/outfit_tropic_vest_male", "People/outfit_wafrica_vest_female", "People/outfit_wafrica_vest_male"],
             "approvedParentSubstitute": "EXACT_IMMUTABLE_OWNER_AUTHORIZED_PROJECT_ORIGINAL_PROVENANCE_AND_REPRODUCIBLE_DERIVATIVE",
             "localVisualReviewRequired": true,
             "activeProductionBindingBeforeExistingRuntimeAndMobileQaForbidden": true,
