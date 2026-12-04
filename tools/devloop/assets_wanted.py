@@ -1279,13 +1279,56 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
         landmark = landmark_targets[slot % len(landmark_targets)]
         query_aliases[landmark[0]] = ("Sultan Ahmed Mosque", "Istanbul camii", "Ottoman mosque")
         targets = (landmark,) + targets[:2]
+    # [항구 건축 우선] 가구/복장보다 문화권별 실제 건물 원본을 먼저 확보한다.
+    # 지역 명칭과 건축 유형을 함께 요구하며 현대·판타지·소품은 제외한다.
+    building_queries = (
+        ("ottoman", "Ottoman traditional house", r"(?:ottoman|turkish).*?(?:house|mansion|townhouse)|safranbolu"),
+        ("seasia", "traditional Thai stilt house", r"(?:thai|malay|indonesian|vietnamese|southeast asian).*?(?:house|dwelling)|rumah adat|rumah panggung"),
+        ("desert", "traditional Moroccan riad", r"(?:moroccan|arabian|arabic|omani|yemeni|maghrebi).*?(?:house|riad|dwelling)|\briad\b"),
+        ("pacific", "traditional Samoan fale", r"(?:samoan|tongan|tahitian|polynesian|fijian|hawaiian).*?(?:house|hut|fale|dwelling)"),
+        ("malabar", "traditional Kerala house", r"(?:kerala|malabar|goan|sri lankan).*?(?:house|dwelling|mansion)|nalukettu"),
+        ("swahili", "traditional Swahili house", r"(?:swahili|zanzibar|mombasa|kilwa).*?(?:house|dwelling|mansion)"),
+        ("china", "traditional Chinese courtyard house", r"siheyuan|hutong|(?:traditional chinese|chinese traditional|chinese courtyard).*?house|四合院"),
+        ("colonial", "Spanish colonial house", r"(?:spanish colonial|portuguese colonial).*?(?:house|townhouse|mansion)"),
+        ("creole", "Creole cottage", r"(?:creole|caribbean colonial).*?(?:house|cottage|dwelling)"),
+        ("japan", "Japanese machiya house", r"machiya|kominka|\bminka\b|(?:traditional japanese|japanese traditional).*?house|町家|古民家"),
+        ("korea", "Korean hanok", r"hanok|(?:traditional korean|korean traditional).*?house|한옥|초가집"),
+        ("wafrica", "West African traditional house", r"(?:sahelian|mali|west african).*?(?:house|hut|dwelling)"),
+        ("italy", "Venetian Renaissance house", r"(?:venetian|renaissance italian).*?(?:house|palazzo|townhouse)"),
+        ("iberia", "traditional Portuguese house", r"(?:iberian|traditional spanish|traditional portuguese).*?(?:house|townhouse)"),
+        ("france", "French half timbered house", r"(?:french half.timbered|french renaissance|norman timber.framed).*?(?:house|townhouse)"),
+        ("hanse", "Hanseatic brick house", r"(?:hanseatic|north german brick).*?(?:house|townhouse)"),
+        ("britain", "Tudor timber house", r"(?:tudor|jacobean|english timber.framed).*?(?:house|townhouse)"),
+        ("nordic", "traditional Norwegian timber house", r"(?:swedish|norwegian|danish).*?(?:traditional house|timber house|wooden cottage)"),
+        ("stone", "Russian izba house", r"(?:russian traditional|russian log).*?house|\bizba\b"),
+        ("brick", "Dutch canal house", r"dutch canal house|dutch gabled house|flemish gabled house"),
+        ("med", "traditional Aegean house", r"(?:mediterranean traditional|aegean traditional|traditional aegean).*?(?:house|dwelling)"),
+        ("tropic", "Mauritian Creole house", r"(?:mauritian|mauritius creole).*?(?:house|cottage)"),
+    )
+    building_targets = []
+    # 이미 확보된 말리 건축 팩은 먼저 가공한다. 다른 문화권과 같은 원본을 반복 받지 않는다.
+    mali_held = report.get("officialSceneSources", {}).get("mali_buildings", {}).get("state") in ("HELD_SOURCE_BYTES_VERIFIED", "EXISTING_SOURCE_REUSE_REQUIRED")
+    for culture, query, terms in building_queries:
+        if culture == "wafrica" and mali_held:
+            continue
+        for tier in (1, 2, 3):
+            name = culture + "_house_" + str(tier)
+            source_path = os.path.join(town_directory, "objaverse-free-" + name + ".glb")
+            if scene_targets.get(name) != "Town" or any(os.path.lexists(p) for p in (source_path, source_path+".license.json")):
+                continue
+            building_targets.append((name, query, r"^(?!.*\b(?:modern|futuristic|fantasy|sci.fi|ai.generated|furniture|miniature|toy|interior only)\b).*?(?:"+terms+")"))
+            break
+    if building_targets and not os.path.islink(town_directory):
+        index_start = (slot * 3) % len(building_targets)
+        targets = tuple((building_targets + building_targets)[index_start:index_start+min(3,len(building_targets))])
+        print("MARE_BUILDING_DATASET_PRIORITY", ",".join(row[0] for row in targets))
     held_uids = set()
     held_hashes = set()
     for held_directory in (directory, town_directory):
         if os.path.islink(held_directory) or not os.path.isdir(held_directory):
             continue
         for filename in sorted(os.listdir(held_directory)):
-            if not re.fullmatch(r"objaverse-free-(?:outfit_[a-z]+_coat_(?:male|female)|istanbul_landmark_(?:base|full))\.glb\.license\.json", filename):
+            if not re.fullmatch(r"objaverse-free-(?:outfit_[a-z]+_coat_(?:male|female)|istanbul_landmark_(?:base|full)|[a-z]+_house_[123])\.glb\.license\.json", filename):
                 continue
             held_proof = os.path.join(held_directory, filename)
             held_model = held_proof.removesuffix(".license.json")
@@ -1293,7 +1336,7 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
                 continue
             try:
                 previous = read_json(held_proof)
-                if previous.get("sourceAcquisition") in ("OBJAVERSE_RESIDENT_HELD_ONLY", "OBJAVERSE_LANDMARK_HELD_ONLY"):
+                if previous.get("sourceAcquisition") in ("OBJAVERSE_RESIDENT_HELD_ONLY", "OBJAVERSE_LANDMARK_HELD_ONLY", "OBJAVERSE_BUILDING_HELD_ONLY"):
                     held_uids.add(previous.get("datasetUid"))
                     held_hashes.add(previous.get("sourceSha256"))
             except (OSError, ValueError, TypeError, AttributeError):
@@ -1331,9 +1374,11 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
         if report["downloadAttempts"] >= 3:
             break
         is_landmark = name in ("istanbul_landmark_base", "istanbul_landmark_full")
-        kind = "Town" if is_landmark else "People"
-        target_directory = town_directory if is_landmark else directory
-        rows = report.setdefault("sceneDatasetSources" if is_landmark else "residentDatasetSources", {})
+        is_building = bool(re.fullmatch(r"[a-z]+_house_[123]", name))
+        is_town = is_landmark or is_building
+        kind = "Town" if is_town else "People"
+        target_directory = town_directory if is_town else directory
+        rows = report.setdefault("sceneDatasetSources" if is_town else "residentDatasetSources", {})
         source = os.path.join(target_directory, "objaverse-free-" + name + ".glb")
         proof_path = source + ".license.json"
         if scene_targets.get(name) != kind or os.path.islink(target_directory) or any(os.path.lexists(p) or p in blocked_paths for p in (source, proof_path)):
@@ -1404,7 +1449,7 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
                 doc = json.loads(data[20:20 + struct.unpack_from("<I", data, 12)[0]])
                 proof = {"license":"CC0-1.0","commercialUseAllowed":True,"author":author,
                          "sourcePage":"https://sketchfab.com/3d-models/"+uid,
-                         "source":base+member,"sourceAcquisition":("OBJAVERSE_LANDMARK_HELD_ONLY" if is_landmark else "OBJAVERSE_RESIDENT_HELD_ONLY"),
+                         "source":base+member,"sourceAcquisition":("OBJAVERSE_BUILDING_HELD_ONLY" if is_building else "OBJAVERSE_LANDMARK_HELD_ONLY" if is_landmark else "OBJAVERSE_RESIDENT_HELD_ONLY"),
                          "sourceType":"Dataset archived GLB, not verified author upload archive",
                          "datasetRevision":revision,"datasetUid":uid,"metadataSource":base+shard,
                          "metadataSha256":metadata_hash,"metadataLicense":"cc0","publisherLicenseUid":license_uid,
@@ -1415,9 +1460,9 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
                          "candidateTargetIds":[kind+"/"+name],"historicalFitVerified":False,
                          "originalModelHandcraftedVerified":False,"visualQualityApproved":False,
                          "actualRobloxRuntimeVerified":False,"registration":"PENDING_SOURCE_AND_VISUAL_REVIEW"}
-                if is_landmark:
+                if is_town:
                     proof["regionalAdaptationRequired"] = True
-                    proof["sourceMatchMode"] = "HISTORICAL_LANDMARK_REFERENCE_ONLY"
+                    proof["sourceMatchMode"] = "HISTORICAL_BUILDING_REFERENCE_ONLY" if is_building else "HISTORICAL_LANDMARK_REFERENCE_ONLY"
                 stage = "SOURCE_HOLD_WRITE"
                 os.makedirs(target_directory, exist_ok=True)
                 with open(source,"xb") as f:
@@ -1434,7 +1479,7 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
                 held_hashes.add(digest)
                 report["newOriginals"].append(source)
                 rows[name] = "HELD_SOURCE_BYTES_VERIFIED"
-                print("MARE_LANDMARK_DATASET_ORIGINAL_HELD" if is_landmark else "MARE_RESIDENT_DATASET_ORIGINAL_HELD", name, digest)
+                print("MARE_BUILDING_DATASET_ORIGINAL_HELD" if is_building else "MARE_LANDMARK_DATASET_ORIGINAL_HELD" if is_landmark else "MARE_RESIDENT_DATASET_ORIGINAL_HELD", name, digest)
                 break
         except (OSError,ValueError,TypeError,KeyError,IndexError,AttributeError,struct.error,EOFError) as error:
             rows[name] = "SOURCE_RETRY_OR_UNVERIFIED"
@@ -1827,6 +1872,12 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
             sources["mali_buildings"] = {"state":"SOURCE_RETRY_OR_UNVERIFIED","registrationApproved":False}
             print("MARE_OPENGAMEART_BUILDING_SOURCE_RETRY",type(error).__name__)
 
+    # 건축 부족 중에는 소품 신규 다운로드를 보류한다. 보관 원본은 그대로 보존한다.
+    building_missing = any(kind == "Town" and re.fullmatch(r"[a-z]+_house_[123]", key)
+                           for key, kind in scene_targets.items())
+    if building_missing:
+        print("MARE_BUILDING_PRIORITY_PROP_DOWNLOAD_DEFERRED")
+        return
     # 후보는 해당 문화권 시설의 실내 가공 원본이다. 건물 등록으로 계산하지 않는다.
     candidates = [
         ("chinese_stool", china_targets, "Kirill Sannikov"),
@@ -2524,6 +2575,14 @@ def animal_source_practice():
         else:
             selected_fields.add(field)
             primary.append((scene, name))
+    # 건축 후보가 있으면 해당 회차의 다운로드를 실제 건물부터 채운다.
+    building_picks = [(scene, name) for scene, name in primary + extra
+                      if scene and scene_targets.get(name) == "Town"
+                      and re.search(r"_(?:house_[123]|landmark_(?:base|full)|bld_(?:warehouse|tavern|trade|bank|guild|scholar|shipyard|harbor|mill))$", name)
+                      and scene_catalog[name].get("matchMode") != "BRIEF_SCENE_COMPONENT_CANDIDATE_ONLY"]
+    if building_picks:
+        primary = sorted(building_picks, key=lambda pair: 0 if pair[1] in common_missing else 1)
+        extra = []
     # 같은 제작자 원본으로 다운로드 한도를 중복 소비하지 않는다.
     picks = []
     selected_urls = set(held_urls)

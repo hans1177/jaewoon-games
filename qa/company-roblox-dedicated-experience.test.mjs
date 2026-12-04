@@ -3874,6 +3874,24 @@ test('문화권 데이터셋 수급은 기존 보관 경로에서 CC0와 동일 
   assert.ok(workflow.includes('MARE_RESIDENT_DATASET_PROOF_INVALID'));
   // 기존 수급 대상은 튜플이므로 랜드마크 한 건과 주민 두 건을 같은 자료형으로 결합한다.
   assert.ok(residentCollector.includes('targets = (landmark,) + targets[:2]'));
+  assert.ok(residentCollector.includes('MARE_BUILDING_DATASET_PRIORITY'));
+  assert.ok(residentCollector.includes('OBJAVERSE_BUILDING_HELD_ONLY'));
+  assert.ok(workflow.includes('HISTORICAL_BUILDING_REFERENCE_ONLY'));
+  assert.ok(code.includes('MARE_BUILDING_PRIORITY_PROP_DOWNLOAD_DEFERRED'));
+  execFileSync('python3',['-c', [
+    'import ast,re',
+    'tree=ast.parse(open("tools/devloop/assets_wanted.py",encoding="utf-8").read())',
+    'collector=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="collect_resident_objaverse")',
+    'rows=ast.literal_eval(next(n.value for n in collector.body if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name) and n.targets[0].id=="building_queries"))',
+    'assert len(rows)==22 and len({r[0] for r in rows})==22',
+    'patterns={culture:terms for culture,query,terms in rows}',
+    'for culture,query,terms in rows: re.compile(terms,re.I)',
+    'assert re.search(patterns["korea"],"traditional Korean hanok",re.I)',
+    'assert re.search(patterns["japan"],"Edo machiya",re.I)',
+    'assert re.search(patterns["ottoman"],"Ottoman timber house",re.I)',
+    'assert not re.search(patterns["seasia"],"generic European house",re.I)',
+    'assert not re.search(patterns["china"],"Chinese sofa",re.I)',
+  ].join('\n')],{stdio:'pipe'});
   assert.ok(residentCollector.includes('for query in ordered_queries[:2]:'));
   assert.ok(residentCollector.includes('MARE_DATASET_SOURCE_FAILURE'));
   assert.ok(residentCollector.includes('MARE_DATASET_SEARCH_FILTER_RETRY'));
