@@ -102,14 +102,62 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
           REQUESTED_PHASE: ${{ inputs.refit_phase }}
         run: |
           set -euo pipefail
           if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
             gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" --jq '.[].filename' > "$RUNNER_TEMP/mare-pr-files.txt"
             if grep -Fxq -e 'tools/mare-essentia-ship-v5.py' -e '.github/workflows/devloop-gates.yml' "$RUNNER_TEMP/mare-pr-files.txt"; then
-              echo "changed=true" >> "$GITHUB_OUTPUT"
-              echo "phase=pilot" >> "$GITHUB_OUTPUT"
+              # 합성 병합 부모가 정확하며 선박 책임 코드/작업이 그대로인 검사 조건 변경만 제외.
+              # 이 분류기 자체 변경, 혼합·불명 변경은 기존 선박 제작·촬영으로 검증한다.
+              if [[ -n "$PR_HEAD" && -n "$PR_BASE" &&
+                    "$(git rev-parse --verify HEAD^2 2>/dev/null || true)" == "$PR_HEAD" &&
+                    "$(git rev-parse --verify HEAD^1 2>/dev/null || true)" == "$PR_BASE" ]] &&
+                 python3 - "$RUNNER_TEMP/mare-pr-files.txt" <<'PY'
+          import re, subprocess, sys
+          workflow = '.github/workflows/devloop-gates.yml'
+          allowed = {workflow, 'roblox-games/mare-essentia/tests/run.sh',
+                     'qa/mare-essentia-datastore-name.test.mjs'}
+          def git(*args):
+              return subprocess.check_output(['git', *args], stderr=subprocess.DEVNULL).decode()
+          def normalize(source):
+              # 검사 실행 조건 두 줄만 비교에서 제외한다. 명령·환경·선박 작업·검수 조건의 변경은 모두 검수한다.
+              for name in ('Install Luau', 'Port quality table'):
+                  marker = '      - name: ' + name + '\n'
+                  if source.count(marker) != 1:
+                      raise ValueError('ambiguous QA step')
+                  left, right = source.split(marker)
+                  condition = re.match(r"        if: steps\.qa_scope\.outputs\.mode != '(?:scene|art_docs|map_ui|asset_metadata)'(?: && steps\.qa_scope\.outputs\.mode != '(?:scene|art_docs|map_ui|asset_metadata)')*\n", right)
+                  if condition:
+                      right = right[condition.end():]
+                  if not right.startswith('        run: '):
+                      raise ValueError('unexpected QA step structure')
+                  source = left + marker + right
+              return source
+          try:
+              rows = [line.split('\t') for line in git('diff', '--no-renames', '--name-status', 'HEAD^1', 'HEAD', '--').splitlines()]
+              if not rows or any(len(row) != 2 or row[0] != 'M' or row[1] not in allowed for row in rows):
+                  raise ValueError('unverified or mixed scope')
+              files = {row[1] for row in rows}
+              with open(sys.argv[1], encoding='utf8') as f:
+                  api_files = f.read().splitlines()
+              if workflow not in files or len(api_files) != len(files) or set(api_files) != files:
+                  raise ValueError('scope mismatch')
+              before, after = git('show', 'HEAD^1:' + workflow), git('show', 'HEAD:' + workflow)
+              if before == after or normalize(before) != normalize(after):
+                  raise ValueError('ship contract or other step changed')
+          except (OSError, UnicodeError, ValueError, subprocess.CalledProcessError):
+              sys.exit(1)
+          PY
+              then
+                echo "qa_only=true" >> "$GITHUB_OUTPUT"
+                echo "MARE_SHIP_QA_DEFERRED=UNCHANGED_PRODUCER_AND_REVIEW_CONTRACT"
+              else
+                echo "changed=true" >> "$GITHUB_OUTPUT"
+                echo "phase=pilot" >> "$GITHUB_OUTPUT"
+              fi
             fi
           elif [[ "$REQUESTED_PHASE" =~ ^(pilot|basic|refit)$ ]]; then
             [[ "$GITHUB_REF" == refs/heads/main ]] || { echo "단계 제작은 main에서만 허용"; exit 1; }
@@ -428,6 +476,7 @@ jobs:
           retention-days: 7
           if-no-files-found: error
       - name: Install Luau
+        if: steps.qa_scope.outputs.mode != 'art_docs'
         run: |
           curl -fsSL --retry 3 -o /tmp/luau.zip https://github.com/luau-lang/luau/releases/download/0.739/luau-ubuntu.zip
           mkdir -p /tmp/luau && unzip -q /tmp/luau.zip -d /tmp/luau && chmod +x /tmp/luau/*
@@ -464,12 +513,12 @@ jobs:
           retention-days: 1
           if-no-files-found: warn
       - name: Port quality table
-        if: steps.qa_scope.outputs.mode != 'scene'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'art_docs' && steps.qa_scope.outputs.mode != 'map_ui'
         run: LUAU_DIR=/tmp/luau bash roblox-games/mare-essentia/tests/run.sh quality | head -20
       # 기존 제작 실물에서 사진 증빙만 생성. 등록·활성 게임 연결·시각 승인 금지.
       - name: Resolve exact refit review artifact
         id: review_source
-        if: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || github.event_name == 'workflow_dispatch' }}
+        if: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.ship_change.outputs.qa_only != 'true') || github.event_name == 'workflow_dispatch' }}
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_RUN: ${{ inputs.refit_review_run }}

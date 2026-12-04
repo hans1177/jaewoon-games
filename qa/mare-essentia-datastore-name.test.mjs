@@ -6169,6 +6169,12 @@ test('마레 반입 및 장부 경량화는 정확한 파일 집합만 허용한
       [[...intake,'roblox-games/mare-essentia/src/ServerScriptService/Services/SaveService.luau'],'full'],
       [[ledger,'roblox-games/mare-essentia/assets/people/hair_china_female.glb'],'full'],
       [[ledger,runner],'full'],
+      [['roblox-games/mare-essentia/docs/VISUAL_REMAKE_BRIEF.md'],'art_docs'],
+      [['roblox-games/mare-essentia/docs/CARD_ART_PROMPTS.md','roblox-games/mare-essentia/docs/EVENT_SCENES.md'],'art_docs'],
+      [['roblox-games/mare-essentia/docs/VISUAL_REMAKE_BRIEF.md',ledger],'full'],
+      [['roblox-games/mare-essentia/docs/VISUAL_REMAKE_BRIEF.md','roblox-games/mare-essentia/docs/assets/legacy_256color.txt'],'full'],
+      [['roblox-games/mare-essentia/docs/VISUAL_REMAKE_BRIEF.md','roblox-games/mare-essentia/docs/VISUAL_REMAKE_BRIEF.md'],'full'],
+      [['roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau'],'full'],
       [['roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau'],'scene']
     ]){
       fs.writeFileSync(file,files.length?files.join('\n')+'\n':'');
@@ -6183,4 +6189,45 @@ test('마레 반입 및 장부 경량화는 정확한 파일 집합만 허용한
     assert.match(flow,/MARE_RESIDENT_GENERATION_DEFERRED=UNCHANGED_ORIGINAL_AND_PRODUCER/);
     assert.ok(flow.includes('== "$PR_BASE"')&&flow.includes('== "$PUSH_BEFORE"')&&flow.includes('git diff --no-renames --name-status'));
   }finally{fs.rmSync(temp,{recursive:true,force:true});}
+});
+
+ 
+// 선박 원본/제작/촬영 계약은 그대로이고 기존 개발 검사 조건만 변한 정확한 후보만 경량화한다.
+test('선박 검수는 검증된 개발 검사 조건 변경만 제외한다',{skip:process.platform==='win32'},async()=>{
+  const {spawnSync,execFileSync}=await import('node:child_process');
+  const os=await import('node:os'),path=await import('node:path');
+  const flow='.github/workflows/devloop-gates.yml';
+  const runner='roblox-games/mare-essentia/tests/run.sh';
+  const code=readText(flow);
+  const block=code.split('      - name: Detect changed ship producer\n')[1].split('      - name: Verify previous scoped refit evidence\n')[0];
+  const program=block.split("<<'PY'\n")[1].split('\n          PY\n')[0].split('\n').map(line=>line.slice(10)).join('\n');
+  assert.match(block,/HEAD\^2[^\n]*"\$PR_HEAD"/);
+  assert.match(block,/HEAD\^1[^\n]*"\$PR_BASE"/);
+  assert.match(code,/id: review_source\n[^\n]*steps\.ship_change\.outputs\.qa_only != 'true'/);
+  const baseline=code.replace("        if: steps.qa_scope.outputs.mode != 'art_docs'\n        run: |\n          curl","        run: |\n          curl");
+  assert.notEqual(baseline,code);
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mare-ship-scope-'));
+  try{
+    const git=(...args)=>execFileSync('git',args,{cwd:dir,stdio:'pipe',encoding:'utf8'}).trim();
+    const write=(name,value)=>{const file=path.join(dir,name);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,value);};
+    git('init','-b','main');git('config','user.name','QA');git('config','user.email','qa@example.invalid');
+    write(flow,baseline);write(runner,'base');write('tools/mare-essentia-ship-v5.py','base');
+    git('add','.');git('commit','-m','base');const base=git('rev-parse','HEAD');
+    for(const [name,changed,api,expected] of [
+      ['QA condition',{[flow]:code},[flow],0],
+      ['QA with existing runner',{[flow]:code,[runner]:'new'},[flow,runner],0],
+      ['production step',{[flow]:code.replace('Verify and collect the 72 approved ship originals','Changed originals')},[flow],1],
+      ['classifier change',{[flow]:code.replace('ambiguous QA step','different classifier')},[flow],1],
+      ['producer change',{[flow]:code,'tools/mare-essentia-ship-v5.py':'new'},[flow,'tools/mare-essentia-ship-v5.py'],1],
+      ['API mismatch',{[flow]:code},[flow,runner],1],
+    ]){
+      git('reset','--hard',base);
+      for(const [file,value] of Object.entries(changed))write(file,value);
+      git('add','.');git('commit','-m',name);
+      const list=path.join(dir,'api-files');fs.writeFileSync(list,api.join('\n')+'\n');
+      const result=spawnSync('python3',['-c',program,list],{cwd:dir,encoding:'utf8'});
+      assert.equal(result.status,expected,name+': '+result.stderr);
+      fs.unlinkSync(list);
+    }
+  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
