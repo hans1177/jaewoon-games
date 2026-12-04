@@ -228,6 +228,18 @@ test('CC0 mesh reconstruction keeps instance and shape key coordinates and recor
   assert.match(section,/source_name=obj\.name\s+ASSET_OBJECTS\.remove\(obj\)\s+bpy\.data\.objects\.remove\(obj,do_unlink=True\)\s+removed\.append\(\{'kind':kind,'sourceMesh':source_name\}\)/);
 });
 
+test('native GLB mesh reuse preserves unverified shading and morph channels',()=>{
+  const builder=fs.readFileSync(new URL('../assets/native-authoring/build-game-visual.py',import.meta.url),'utf8');
+  const section=builder.slice(builder.indexOf('mesh_cache={}'),builder.indexOf("glb=ARGS.output/'asset.glb'"));
+  assert.ok(section.length>0);
+  for(const channel of ['mesh.shape_keys','mesh.has_custom_normals','mesh.color_attributes','obj.vertex_groups','mesh.attributes',"slot.link!='DATA'"])
+    assert.ok(section.includes(channel),channel);
+  assert.ok(section.includes('layer.active_render'));
+  assert.ok(section.includes('mesh.uv_layers.active.name'));
+  assert.ok(section.includes('if mesh!=mesh_cache[key]:'));
+  assert.ok(section.includes('reused_meshes+=1'));
+});
+
 test('기존 블렌더 제작기 소스는 파이썬 파서가 실제로 읽을 수 있다',()=>{
   const source=new URL('../assets/native-authoring/build-game-visual.py',import.meta.url).pathname;
   const check=spawnSync('python3',['-c',
