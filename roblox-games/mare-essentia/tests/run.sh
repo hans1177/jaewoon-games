@@ -8,7 +8,7 @@ LUAU_DIR="${LUAU_DIR:-}"
 LUAU="${LUAU_DIR:+$LUAU_DIR/}luau"
 ANALYZE="${LUAU_DIR:+$LUAU_DIR/}luau-analyze"
 
-# [개발 검사 범위] 장면 전용 및 정확한 자산 반입/장부 변경만 관련 검사로 제한한다.
+# [개발 검사 범위] 장면·클라이언트 전용 및 정확한 자산 반입/장부 변경만 관련 검사로 제한한다.
 # 미확인·서버·저장·일반 등록기·검사기 변경은 전체 검사.
 qa_scope=full
 scope_file="${MARE_QA_CHANGED_FILES:-}"
@@ -25,6 +25,24 @@ if [[ -n "$scope_file" && -s "$scope_file" ]]; then
     esac
   done < "$scope_file"
   if (( scope_safe && scene_changed )); then qa_scope=scene; fi
+  # Game.client와 NavalBattle은 CLI 전수 국가/서버 view 및 항구 목업의 입력이 아니다.
+  # 클라이언트 변경만 정확히 확인한 PR에서만 그 검사들을 main/출시 검사로 이월한다.
+  # 서버·공용 로직·저장·자산·검사기·다른 파일이 섞이면 기존 전체 검사를 유지한다.
+  client_changed=0
+  client_scope_safe=1
+  naval_seen=0
+  while IFS= read -r changed || [[ -n "$changed" ]]; do
+    case "$changed" in
+      roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau)
+        if (( client_changed )); then client_scope_safe=0; break; fi
+        client_changed=1;;
+      roblox-games/mare-essentia/src/ReplicatedStorage/Shared/NavalBattle.luau)
+        if (( naval_seen )); then client_scope_safe=0; break; fi
+        naval_seen=1;;
+      *) client_scope_safe=0; break;;
+    esac
+  done < "$scope_file"
+  if (( client_scope_safe && client_changed )); then qa_scope=client_ui; fi
   # 기존 검수 실물 반입은 게임 코드와 원본을 변경하지 않는다. 정확한 세 파일 또는 수요 장부 단독만 허용.
   # 등록 회귀·색상·저장·타입·전투·주민·항구 스모크 검사는 유지한다.
   if [[ "$(cat "$scope_file")" == roblox-games/mare-essentia/assets-wanted.json ]]; then
@@ -455,7 +473,7 @@ run_logic_case() {
 # [논리 검사 병렬화] 긴 시뮬레이션부터 시작하고 빈 슬롯에 다음 독립 사례를 넣는다.
 # CPU 수에 맞춰 동시 실행을 제한하되 기존 최대 7개와 전수 검사 범위를 유지한다.
 cases=(nations view-1 view-2 view-3 view-4 economy core action_combat weapons save_compat tts_budget knowledge_battle jobskills resident_life resident_sim story_links economy_sim naval_sim)
-if [[ "$qa_scope" == scene || "$qa_scope" == asset_metadata ]]; then
+if [[ "$qa_scope" == scene || "$qa_scope" == asset_metadata || "$qa_scope" == client_ui ]]; then
   cases=(economy core action_combat weapons save_compat tts_budget knowledge_battle jobskills resident_life resident_sim story_links economy_sim naval_sim)
   echo "MARE_QA_DEFERRED=NATIONS_AND_VIEW_SHARDS:FULL_MAIN_OR_RELEASE"
 fi
@@ -545,7 +563,7 @@ echo "== 문화권 표 검사 =="
 { cat "$ROOT/tests/cultures_stub.luau"; sed "1d" "$ROOT"/src/ReplicatedStorage/Shared/PortCultures.luau; } > "$TMP/Shared/PortCultures.luau"
 (cd "$TMP" && "$LUAU" cultures.test.luau)
 
-if [[ "$qa_scope" == scene ]] && ! grep -Fxq -e roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau -e roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau "$scope_file"; then
+if [[ "$qa_scope" == client_ui ]] || { [[ "$qa_scope" == scene ]] && ! grep -Fxq -e roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau -e roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau "$scope_file"; }; then
   echo "MARE_QA_DEFERRED=UNCHANGED_PORT_SMOKE:FULL_MAIN_OR_RELEASE"
   exit 0
 fi

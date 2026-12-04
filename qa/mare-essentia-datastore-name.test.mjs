@@ -6136,8 +6136,8 @@ test('마레 검사기는 동일 회차 증빙만 재사용하고 시간 초과 
     assert.doesNotMatch(foreign.output,/MARE_CASE_REUSED=/);
     // CPU 수와 검사 범위별로 실제 실행 사례가 빠지거나 중복되지 않는지 확인.
     const full=['nations','view-1','view-2','view-3','view-4','economy','core','action_combat','weapons','save_compat','tts_budget','knowledge_battle','jobskills','resident_life','resident_sim','story_links','economy_sim','naval_sim'];
-    for(const scope of ['full','scene','asset_metadata']) for(const cpus of [1,2,4,7,32]){
-      const result=invoke(1,'','0',String(100+cpus+(['full','scene','asset_metadata'].indexOf(scope)*100)),scope,cpus);
+    for(const scope of ['full','scene','asset_metadata','client_ui']) for(const cpus of (scope==='client_ui'?[4]:[1,2,4,7,32])){
+      const result=invoke(1,'','0',String(100+cpus+(['full','scene','asset_metadata','client_ui'].indexOf(scope)*100)),scope,cpus);
       assert.equal(result.status,0,result.output);
       assert.match(result.output,new RegExp('MARE_LOGIC_WORKERS='+Math.min(cpus,7)+'\\b'));
       const cases=fs.readFileSync(path.join(result.log,'summary.tsv'),'utf8').trim().split('\n').slice(1).map(line=>line.split('\t')[0]);
@@ -6158,6 +6158,8 @@ test('마레 반입 및 장부 경량화는 정확한 파일 집합만 허용한
   const temp=fs.mkdtempSync(path.join(os.tmpdir(),'mare-scope-'));
   const runner='roblox-games/mare-essentia/tests/run.sh';
   const ledger='roblox-games/mare-essentia/assets-wanted.json';
+  const client='roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau';
+  const naval='roblox-games/mare-essentia/src/ReplicatedStorage/Shared/NavalBattle.luau';
   const intake=['.github/workflows/owner-mare-essentia-assets.yml','qa/vibe-engine-v8.test.mjs','roblox-games/mare-essentia/assets/inbox-hold/People/resident-trial-review.json'];
   try {
     const file=path.join(temp,'scope');
@@ -6169,6 +6171,13 @@ test('마레 반입 및 장부 경량화는 정확한 파일 집합만 허용한
       [[...intake,'roblox-games/mare-essentia/src/ServerScriptService/Services/SaveService.luau'],'full'],
       [[ledger,'roblox-games/mare-essentia/assets/people/hair_china_female.glb'],'full'],
       [[ledger,runner],'full'],
+      [[client],'client_ui'],[[client,naval],'client_ui'],[[naval,client],'client_ui'],
+      [[naval],'scene'],[[client,client],'full'],[[client,naval,naval],'full'],
+      [[client,runner],'full'],[[client,ledger],'full'],
+      [[client,'roblox-games/mare-essentia/src/ServerScriptService/Services/Battle.luau'],'full'],
+      [[client,'roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardBook.luau'],'full'],
+      [[client,'qa/mare-essentia-datastore-name.test.mjs'],'full'],
+      [[client,'roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau'],'full'],
       [['roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau'],'scene']
     ]){
       fs.writeFileSync(file,files.length?files.join('\n')+'\n':'');
