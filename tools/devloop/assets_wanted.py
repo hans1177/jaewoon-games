@@ -1574,12 +1574,19 @@ def verify_ambientcg_source_pack(data, proof, material):
 
 def verify_mali_building_source_pack(data, proof):
     # 원본은 보류만 한다. 압축을 실행·추출하지 않는다.
-    if (proof.get("publisherAssetId") != "mali_buildings"
+    pack_id = proof.get("publisherAssetId")
+    allowed = {
+        "mali_buildings": ("mali_buildings.zip", "/content/mali-buildings", "m7600"),
+        "desert_castle": ("fbx-file-01.zip", "/node/193892", "unForastero"),
+        "lowpoly_desert_props": ("lowpoly_desert_props.zip", "/content/lowpoly-desert-props", "iPoly3D"),
+    }
+    filename, page, author = allowed.get(pack_id, ("", "", ""))
+    if (pack_id not in allowed
             or proof.get("sourceAcquisition") != "OPENGAMEART_BUILDING_PACK_HELD_ONLY"
-            or proof.get("source") != "https://opengameart.org/sites/default/files/mali_buildings.zip"
-            or proof.get("sourcePage") != "https://opengameart.org/content/mali-buildings"
+            or proof.get("source") != "https://opengameart.org/sites/default/files/" + filename
+            or proof.get("sourcePage") != "https://opengameart.org" + page
             or proof.get("licenseEvidenceUrl") != proof.get("sourcePage")
-            or proof.get("author") != "m7600" or proof.get("license") != "CC0-1.0"
+            or proof.get("author") != author or proof.get("license") != "CC0-1.0"
             or proof.get("commercialUseAllowed") is not True or proof.get("regionalAdaptationRequired") is not True
             or any(proof.get(k) is not False for k in ("registrationApproved", "visualQualityApproved", "actualRobloxRuntimeVerified"))
             or not 0 < len(data) <= 20_000_000 or proof.get("bytes") != len(data)
@@ -1610,6 +1617,10 @@ def verify_mali_building_source_pack(data, proof):
                 models.append(name)
         if not models or proof.get("memberSha256") != hashes or proof.get("modelMembers") != sorted(models):
             raise ValueError("MALI_BUILDING_PACK_MODELS")
+        if pack_id == "lowpoly_desert_props" and not any(
+                re.search(r"house|building|mosque|dwelling|hut|architecture|palace|riad", name, re.I)
+                for name in models):
+            raise ValueError("DESERT_PACK_NO_IDENTIFIED_BUILDING")
     return True
 
 
@@ -1625,7 +1636,11 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
                              if kind == "Town" and re.search(r"_(?:tavern|harbor|trade|guild)_[123]$", key))
     africa_targets = sorted("Town/" + key for key, kind in scene_targets.items()
                             if kind == "Town" and re.fullmatch(r"wafrica_house_[123]", key))
-    if not (targets or china_targets or lantern_targets or africa_targets):
+    desert_targets = sorted("Town/" + key for key, kind in scene_targets.items()
+                            if kind == "Town" and re.fullmatch(r"desert_house_[123]", key))
+    fortress_targets = sorted("Town/" + key for key, kind in scene_targets.items()
+                              if kind == "Town" and re.search(r"^(?:tunis|tripoli|muscat|jeddah|aden|algiers|hormuz|bahrain|basra|suez|mocha)_.*(?:fort|castle|defen|tower|wall)", key))
+    if not (targets or china_targets or lantern_targets or africa_targets or desert_targets or fortress_targets):
         return
     sources = report.setdefault("officialSceneSources", {})
     # 이미 확보한 공식 원본은 슬롯·파일명이 바뀌어도 다시 받지 않는다.
@@ -1662,7 +1677,11 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
                         if isinstance(proof.get(key), str)}
                 urls = {url for url in urls if (url.startswith("https://polyhaven.com/a/")
                             or url in ("https://opengameart.org/content/mali-buildings",
-                                       "https://opengameart.org/sites/default/files/mali_buildings.zip")
+                                       "https://opengameart.org/sites/default/files/mali_buildings.zip",
+                                       "https://opengameart.org/node/193892",
+                                       "https://opengameart.org/sites/default/files/fbx-file-01.zip",
+                                       "https://opengameart.org/content/lowpoly-desert-props",
+                                       "https://opengameart.org/sites/default/files/lowpoly_desert_props.zip")
                             or url.startswith("https://gobkit.com/freebies/"))}
                 digest = proof.get("sourceSha256") or proof.get("sha256")
                 if (not urls or not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{64}", digest)
@@ -1792,85 +1811,93 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
     # 같은 원본은 보관 중이면 검증만 하고 다운로드 한도를 쓰지 않는다.
     # 1회에 하나의 공식 모델 패키지, 기존 전체 회차 3건 상한 공유.
     # 서아프리카 작가의 완성 원본: 기존 3건 한도와 보류 원장만 사용한다.
-    mali_page = "https://opengameart.org/content/mali-buildings"
-    mali_url = "https://opengameart.org/sites/default/files/mali_buildings.zip"
-    mali_path = os.path.join(directory, "opengameart-mali_buildings.zip")
-    mali_proof = mali_path + ".license.json"
-    if (africa_targets and not any(p in blocked_paths or os.path.islink(p) for p in (mali_path, mali_proof))
-            and not any(row.get("source") in (mali_page, mali_url) for row in registry.values() if isinstance(row, dict))):
-        try:
-            if os.path.lexists(mali_path) or os.path.lexists(mali_proof):
-                if not 0 < os.path.getsize(mali_path) <= 20_000_000:
-                    raise ValueError("MALI_BUILDING_PACK_SIZE")
-                with open(mali_path, "rb") as f:
-                    data = f.read(20_000_001)
-                proof = read_json(mali_proof)
-                verify_mali_building_source_pack(data, proof)
-                if proof["sourceSha256"] in blocked_hashes or set(proof["memberSha256"].values()) & blocked_hashes:
-                    raise ValueError("MALI_BUILDING_PACK_BLOCKED")
-                sources["mali_buildings"] = {"state":"HELD_SOURCE_BYTES_VERIFIED","source":mali_path,
-                                              "sourceSha256":proof["sourceSha256"],"candidateTargetIds":africa_targets,
-                                              "registrationApproved":False}
-            elif mali_page in existing_urls or mali_url in existing_urls:
-                sources["mali_buildings"] = {"state":"EXISTING_SOURCE_REUSE_REQUIRED","registrationApproved":False}
-                print("MARE_OFFICIAL_SOURCE_DUPLICATE_SKIP", "mali_buildings")
-            elif report["downloadAttempts"] < 3:
-                report["downloadAttempts"] += 1
-                conn = http.client.HTTPSConnection("opengameart.org", timeout=30)
-                try:
-                    conn.request("GET", "/content/mali-buildings", headers={"User-Agent":"Mare-CC0-source-discovery/1.0","Accept-Encoding":"identity"})
-                    response = conn.getresponse()
-                    if response.status != 200:
-                        raise ValueError("MALI_PUBLISHER_PAGE_HTTP")
-                    page = response.read(2_000_001)
-                finally:
-                    conn.close()
-                if (not 0 < len(page) <= 2_000_000 or not all(s in page.lower() for s in
-                        (b"m7600", b"cc0", b"blender", b"/sites/default/files/mali_buildings.zip"))):
-                    raise ValueError("MALI_PUBLISHER_LICENSE_OR_URL")
-                conn = http.client.HTTPSConnection("opengameart.org", timeout=40)
-                try:
-                    conn.request("GET", "/sites/default/files/mali_buildings.zip", headers={"User-Agent":"Mare-CC0-source-discovery/1.0","Accept-Encoding":"identity"})
-                    response = conn.getresponse()
-                    if response.status != 200:
-                        raise ValueError("MALI_SOURCE_HTTP")
-                    data = response.read(20_000_001)
-                finally:
-                    conn.close()
-                digest = hashlib.sha256(data).hexdigest()
-                if not 0 < len(data) <= 20_000_000 or digest in blocked_hashes or digest in seen or digest in existing_hashes:
-                    raise ValueError("MALI_SOURCE_BYTES_OR_DUPLICATE")
-                with zipfile.ZipFile(io.BytesIO(data)) as z:
-                    rows = z.infolist()
-                    if len(rows) > 512 or sum(row.file_size for row in rows) > 100_000_000:
-                        raise ValueError("MALI_BUILDING_PACK_BUDGET")
-                    hashes = {row.filename:hashlib.sha256(z.read(row)).hexdigest() for row in rows if not row.is_dir()}
-                    models = sorted(row.filename for row in rows if not row.is_dir() and row.file_size > 0
-                                    and row.filename.rsplit(".",1)[-1].lower() in ("blend","obj","fbx","dae","glb","gltf"))
-                if set(hashes.values()) & blocked_hashes:
-                    raise ValueError("MALI_BUILDING_PACK_BLOCKED")
-                proof = {"publisherAssetId":"mali_buildings","sourceAcquisition":"OPENGAMEART_BUILDING_PACK_HELD_ONLY",
-                         "source":mali_url,"sourcePage":mali_page,"licenseEvidenceUrl":mali_page,
-                         "author":"m7600","license":"CC0-1.0","commercialUseAllowed":True,
-                         "publisherPageSha256":hashlib.sha256(page).hexdigest(),"sourceSha256":digest,"bytes":len(data),
-                         "memberSha256":hashes,"modelMembers":models,"candidateTargetIds":africa_targets,
-                         "regionalAdaptationRequired":True,"registrationApproved":False,
-                         "visualQualityApproved":False,"actualRobloxRuntimeVerified":False}
-                verify_mali_building_source_pack(data, proof)
-                os.makedirs(directory, exist_ok=True)
-                with open(mali_path,"xb") as f:
-                    f.write(data)
-                with open(mali_proof,"x",encoding="utf-8") as f:
-                    json.dump(proof,f,ensure_ascii=False,indent=2)
-                    f.write("\n")
-                seen.add(digest)
-                report["newOriginals"].append(mali_path)
-                sources["mali_buildings"] = {"state":"HELD_SOURCE_BYTES_VERIFIED","source":mali_path,
-                                              "sourceSha256":digest,"candidateTargetIds":africa_targets,"registrationApproved":False}
-                print("MARE_OPENGAMEART_BUILDING_ORIGINAL_HELD",digest,len(models))
-        except (OSError, ValueError, TypeError, KeyError, RuntimeError, http.client.HTTPException, zipfile.BadZipFile) as error:
-            sources["mali_buildings"] = {"state":"SOURCE_RETRY_OR_UNVERIFIED","registrationApproved":False}
-            print("MARE_OPENGAMEART_BUILDING_SOURCE_RETRY",type(error).__name__)
+    # 동일 공식 압축 원본 수집·검증 경로를 추가 문화권에도 재사용한다.
+    building_packs = (
+        ("mali_buildings", "/content/mali-buildings", "mali_buildings.zip", "m7600", africa_targets),
+        ("desert_castle", "/node/193892", "fbx-file-01.zip", "unForastero", fortress_targets),
+        ("lowpoly_desert_props", "/content/lowpoly-desert-props", "lowpoly_desert_props.zip", "iPoly3D", desert_targets),
+    )
+    for pack_id, page_path, filename, author, pack_targets in building_packs:
+        pack_page = "https://opengameart.org" + page_path
+        archive_path = "/sites/default/files/" + filename
+        pack_url = "https://opengameart.org" + archive_path
+        pack_path = os.path.join(directory, "opengameart-" + pack_id + ".zip")
+        pack_proof = pack_path + ".license.json"
+        if (pack_targets and not any(p in blocked_paths or os.path.islink(p) for p in (pack_path, pack_proof))
+                and not any(row.get("source") in (pack_page, pack_url) for row in registry.values() if isinstance(row, dict))):
+            try:
+                if os.path.lexists(pack_path) or os.path.lexists(pack_proof):
+                    if not 0 < os.path.getsize(pack_path) <= 20_000_000:
+                        raise ValueError("MALI_BUILDING_PACK_SIZE")
+                    with open(pack_path, "rb") as f:
+                        data = f.read(20_000_001)
+                    proof = read_json(pack_proof)
+                    verify_mali_building_source_pack(data, proof)
+                    if proof["sourceSha256"] in blocked_hashes or set(proof["memberSha256"].values()) & blocked_hashes:
+                        raise ValueError("MALI_BUILDING_PACK_BLOCKED")
+                    sources[pack_id] = {"state":"HELD_SOURCE_BYTES_VERIFIED","source":pack_path,
+                                                  "sourceSha256":proof["sourceSha256"],"candidateTargetIds":pack_targets,
+                                                  "registrationApproved":False}
+                elif pack_page in existing_urls or pack_url in existing_urls:
+                    sources[pack_id] = {"state":"EXISTING_SOURCE_REUSE_REQUIRED","registrationApproved":False}
+                    print("MARE_OFFICIAL_SOURCE_DUPLICATE_SKIP", pack_id)
+                elif report["downloadAttempts"] < 3:
+                    report["downloadAttempts"] += 1
+                    conn = http.client.HTTPSConnection("opengameart.org", timeout=30)
+                    try:
+                        conn.request("GET", page_path, headers={"User-Agent":"Mare-CC0-source-discovery/1.0","Accept-Encoding":"identity"})
+                        response = conn.getresponse()
+                        if response.status != 200:
+                            raise ValueError("MALI_PUBLISHER_PAGE_HTTP")
+                        page = response.read(2_000_001)
+                    finally:
+                        conn.close()
+                    if (not 0 < len(page) <= 2_000_000 or not all(s in page.lower() for s in
+                            (author.lower().encode(), b"cc0", b"3d", archive_path.encode()))):
+                        raise ValueError("MALI_PUBLISHER_LICENSE_OR_URL")
+                    conn = http.client.HTTPSConnection("opengameart.org", timeout=40)
+                    try:
+                        conn.request("GET", archive_path, headers={"User-Agent":"Mare-CC0-source-discovery/1.0","Accept-Encoding":"identity"})
+                        response = conn.getresponse()
+                        if response.status != 200:
+                            raise ValueError("MALI_SOURCE_HTTP")
+                        data = response.read(20_000_001)
+                    finally:
+                        conn.close()
+                    digest = hashlib.sha256(data).hexdigest()
+                    if not 0 < len(data) <= 20_000_000 or digest in blocked_hashes or digest in seen or digest in existing_hashes:
+                        raise ValueError("MALI_SOURCE_BYTES_OR_DUPLICATE")
+                    with zipfile.ZipFile(io.BytesIO(data)) as z:
+                        rows = z.infolist()
+                        if len(rows) > 512 or sum(row.file_size for row in rows) > 100_000_000:
+                            raise ValueError("MALI_BUILDING_PACK_BUDGET")
+                        hashes = {row.filename:hashlib.sha256(z.read(row)).hexdigest() for row in rows if not row.is_dir()}
+                        models = sorted(row.filename for row in rows if not row.is_dir() and row.file_size > 0
+                                        and row.filename.rsplit(".",1)[-1].lower() in ("blend","obj","fbx","dae","glb","gltf"))
+                    if set(hashes.values()) & blocked_hashes:
+                        raise ValueError("MALI_BUILDING_PACK_BLOCKED")
+                    proof = {"publisherAssetId":pack_id,"sourceAcquisition":"OPENGAMEART_BUILDING_PACK_HELD_ONLY",
+                             "source":pack_url,"sourcePage":pack_page,"licenseEvidenceUrl":pack_page,
+                             "author":author,"license":"CC0-1.0","commercialUseAllowed":True,
+                             "publisherPageSha256":hashlib.sha256(page).hexdigest(),"sourceSha256":digest,"bytes":len(data),
+                             "memberSha256":hashes,"modelMembers":models,"candidateTargetIds":pack_targets,
+                             "regionalAdaptationRequired":True,"registrationApproved":False,
+                             "visualQualityApproved":False,"actualRobloxRuntimeVerified":False}
+                    verify_mali_building_source_pack(data, proof)
+                    os.makedirs(directory, exist_ok=True)
+                    with open(pack_path,"xb") as f:
+                        f.write(data)
+                    with open(pack_proof,"x",encoding="utf-8") as f:
+                        json.dump(proof,f,ensure_ascii=False,indent=2)
+                        f.write("\n")
+                    seen.add(digest)
+                    report["newOriginals"].append(pack_path)
+                    sources[pack_id] = {"state":"HELD_SOURCE_BYTES_VERIFIED","source":pack_path,
+                                                  "sourceSha256":digest,"candidateTargetIds":pack_targets,"registrationApproved":False}
+                    print("MARE_OPENGAMEART_BUILDING_ORIGINAL_HELD",pack_id,digest,len(models))
+            except (OSError, ValueError, TypeError, KeyError, RuntimeError, http.client.HTTPException, zipfile.BadZipFile) as error:
+                sources[pack_id] = {"state":"SOURCE_RETRY_OR_UNVERIFIED","registrationApproved":False}
+                print("MARE_OPENGAMEART_BUILDING_SOURCE_RETRY",pack_id,type(error).__name__)
 
     # 건축 부족 중에는 소품 신규 다운로드를 보류한다. 보관 원본은 그대로 보존한다.
     building_missing = any(kind == "Town" and re.fullmatch(r"[a-z]+_house_[123]", key)
