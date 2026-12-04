@@ -1,44 +1,57 @@
 {
-  "runId": "46926543705",
-  "kind": "autopilot",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autopilot-health.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autopilot-health.json",
-  "scriptSha256": "0927cb92f2a04c5ba643db4bb133750c988a61fed06b91af10c16cae43b35251",
+  "runId": "47284993138",
+  "kind": "studio",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ships.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ships.json",
+  "scriptSha256": "91ea00fa6ac8757fc945a1a8f07becf223f92928d7df6ddb050c44070b3a1e16",
   "portBatch": null,
-  "sourceRevision": "a7f5ba64bbc56c2016d06434c22e3564ebf714d9",
-  "result": "PASS",
+  "sourceRevision": "d20ebae916a188a9f23c29acedc3bd42d6295890",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-46926543705",
+    "name": "studio-frames-47284993138",
     "retentionDays": 1,
-    "runId": "46926543705"
+    "runId": "47284993138"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "a7f5ba64bbc56c2016d06434c22e3564ebf714d9",
-  "failureStage": null,
-  "failureSignature": null,
+  "mainShaAtArchive": "d20ebae916a188a9f23c29acedc3bd42d6295890",
+  "failureStage": "STUDIO_EXECUTION",
+  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
-    "plannedSteps": 5,
-    "completedSteps": 5,
+    "plannedSteps": 24,
+    "completedSteps": 6,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 1,
+    "plannedFrames": 7,
     "capturedFrames": 1,
-    "abortedEarly": false
+    "abortedEarly": true
   },
-  "errors": [],
+  "errors": [
+    "step5:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] bxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:33: SHIP_V5_RENDER_FALLBACK:kobaya:kobaya-v5:kobaya-v5-mobile | text"
+  ],
   "compositeErrors": {
-    "groups": [],
-    "failedSteps": 0,
+    "groups": [
+      {
+        "signature": "SHIP_V5_RENDER_FALLBACK",
+        "count": 1,
+        "steps": [
+          5
+        ],
+        "screenshots": [],
+        "screenshotFiles": [],
+        "recoveries": []
+      }
+    ],
+    "failedSteps": 1,
     "continuedFailures": 0,
-    "remainingSteps": 0,
+    "remainingSteps": 18,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "a7f5ba64bbc56c2016d06434c22e3564ebf714d9",
+    "sourceRevision": "d20ebae916a188a9f23c29acedc3bd42d6295890",
     "exactScript": false,
-    "mapBlob": "6b84c9159ce40b35edd732896cd912fbf39249aa",
+    "mapBlob": "21f725ef2af1f0a4aa7a8a3e37358e612227a915",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
     "requirements": [
       {
@@ -63,10 +76,10 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/READ_FIRST.md",
-        "documentBlob": "667d36af17c782142e3fe95800aca08b399fc921",
+        "documentBlob": "22273b58b28cffe66af0cc3bbab38ec22bd4855c",
         "requirement": "승인 아이콘 시트 및 투명 원화",
         "marker": "DOCK_ICON_ATLAS_GLOW_PASS",
-        "status": "SCRIPT_NOT_BOUND",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
         "steps": [],
         "relatedScreenshots": [],
         "visualQuality": "UNVERIFIED"
@@ -103,20 +116,20 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/card_battle/MOBILE_GRADE_BRIEF.md",
-        "documentBlob": "54df3aaeca81670606a6905b816c7ffc4ad88054",
+        "documentBlob": "b8918227e61f2844872d4353e71cc67adfc18257",
         "requirement": "덱 상태와 창 표시",
         "marker": "CARD_DECK_RUNTIME_PASS",
-        "status": "SCRIPT_NOT_BOUND",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
         "steps": [],
         "relatedScreenshots": [],
         "visualQuality": "UNVERIFIED"
       },
       {
         "document": "roblox-games/mare-essentia/docs/card_battle/MOBILE_GRADE_BRIEF.md",
-        "documentBlob": "54df3aaeca81670606a6905b816c7ffc4ad88054",
+        "documentBlob": "b8918227e61f2844872d4353e71cc67adfc18257",
         "requirement": "실전 보드 및 손패 표시",
         "marker": "CARD_BOARD_RUNTIME_PASS",
-        "status": "SCRIPT_NOT_BOUND",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
         "steps": [],
         "relatedScreenshots": [],
         "visualQuality": "UNVERIFIED"
@@ -396,18 +409,16 @@
     {
       "step": 1,
       "type": "luau",
-      "name": "autopilot-health",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 2,
-      "type": "capture",
-      "name": "ap_game",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "ap_game-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 3,
@@ -418,30 +429,161 @@
     },
     {
       "step": 4,
-      "type": "luau",
-      "name": "autopilot-health-2",
+      "type": "capture",
+      "name": "ships_europe",
       "status": "PASS",
+      "screenshots": [
+        "ships_europe-0.jpg"
+      ]
+    },
+    {
+      "step": 5,
+      "type": "luau",
+      "name": "",
+      "status": "FAIL",
+      "screenshots": [],
+      "failureScreenshots": [],
+      "failureScreenshotPhase": null,
+      "failureScreenshotError": null
+    },
+    {
+      "step": 6,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 7,
+      "type": "capture",
+      "name": "ships_east_asia",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 8,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 9,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 10,
+      "type": "capture",
+      "name": "ships_new_world",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 11,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 12,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 13,
+      "type": "capture",
+      "name": "ships_middle_east",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 14,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 15,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 16,
+      "type": "capture",
+      "name": "ships_southeast_asia",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 17,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 18,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 19,
+      "type": "capture",
+      "name": "ships_africa",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 20,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 21,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 22,
+      "type": "capture",
+      "name": "ships_lost",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
       "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "ap_game-0.jpg",
-      "sha256": "aae921e52fa3b4d7664e1f69505b9e308749bc8dcf838c6060c9839b9123d5d5",
-      "comparison": "CHANGED_BYTES",
+      "name": "ships_europe-0.jpg",
+      "sha256": "865cc1c473f90a626cc30efe813cac725663b1f29a4d3320d25cff45c89655fa",
+      "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
-      "baseline": {
-        "runId": "46901789580",
-        "name": "ap_game-0.jpg",
-        "sha256": "128303f0e29dca3a9de479872cd1f1c3721daeed5dabd3d071d24207239dd1ef",
-        "width": 1311,
-        "height": 475,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46901789580"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46926543705"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/47284993138"
     }
   ],
   "screenshotFrameAudit": {
@@ -449,8 +591,8 @@
     "invalid": 0,
     "images": [
       {
-        "name": "ap_game-0.jpg",
-        "bytes": 245609,
+        "name": "ships_europe-0.jpg",
+        "bytes": 70602,
         "width": 1311,
         "height": 475,
         "status": "PASS"
@@ -459,5 +601,5 @@
     "meaning": "Real JPEG/PNG headers, dimensions and byte lengths only; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "46901789580"
+  "previousRunId": null
 }
