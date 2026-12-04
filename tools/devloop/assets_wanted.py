@@ -2447,6 +2447,10 @@ def render_animal_review_candidates(report, out):
     report["sourcePreviewState"] = "NOT_REQUESTED" if not out else "NO_MODEL_CANDIDATES"
     if not out or not candidates:
         return
+    if os.environ.get("MARE_BLENDER_PREFLIGHT_OK") == "false":
+        report["sourcePreviewState"] = "BLENDER_PREFLIGHT_RETRY_REQUIRED"
+        print("MARE_BLENDER_PREFLIGHT_RETRY_REQUIRED")
+        return
     # 현재 렌더 함수에서도 기존 중앙 차단 해시를 직접 읽는다.
     # 다른 함수의 지역 변수나 이전 장부를 안전 정책 대신 사용하지 않는다.
     try:
@@ -2561,7 +2565,12 @@ def render_animal_review_candidates(report, out):
                 selected.append(row)
                 limit -= 1
     quality_selected = next((row for row in selected if row in quality), None)
+    # 한 회차 렌더에 12분을 공유한다. 검수 해상도·증빙은 유지하고 남은 원본은 다음 회차로 넘긴다.
+    render_deadline = time.monotonic() + 720
     for row in selected:
+        if render_deadline - time.monotonic() < 120:
+            print("MARE_ANIMAL_PREVIEW_BUDGET_DEFERRED", row["name"])
+            continue
         row.pop("priorRenderRetry", None)
         row.pop("priorRenderFailureReason", None)
         row["sourcePreview"] = {"state": "UNVERIFIED", "registrationApproved": False,
@@ -2617,7 +2626,8 @@ def render_animal_review_candidates(report, out):
                                     os.path.abspath("tools/vibe_mesh_audit.py"), "--",
                                     "--input", source, "--output", audit_path,
                                     "--source-preview-dir", frame_dir] + repair_args, cwd=temp, env=safe_env,
-                                   timeout=600, check=False, stdout=diagnostic, stderr=subprocess.STDOUT)
+                                   timeout=min(600, max(1, int(render_deadline - time.monotonic()))),
+                                   check=False, stdout=diagnostic, stderr=subprocess.STDOUT)
                     if completed.returncode:
                         # 원본 모델의 임의 텍스트나 경로를 기록하지 않는다. 고정 단계·오류 종류·코드 위치만 남긴다.
                         diagnostic.seek(max(0, diagnostic.tell()-65536))
@@ -2803,7 +2813,8 @@ def render_animal_review_candidates(report, out):
                                         "--python-exit-code", "1", "--python", os.path.abspath("tools/vibe_mesh_audit.py"),
                                         "--", "--input", quality_path, "--output", candidate_audit_path,
                                         "--source-preview-dir", quality_frames_dir], cwd=temp, env=safe_env,
-                                       timeout=600, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                       timeout=min(600, max(1, int(render_deadline - time.monotonic()))),
+                                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                         checked = read_json(candidate_audit_path)
                         if (sorted(sorted(a["boneNames"]) for a in checked["armatures"]) !=
                                 sorted(sorted(a["boneNames"]) for a in audit["armatures"])

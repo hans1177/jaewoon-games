@@ -957,7 +957,7 @@ print('MARE_SOURCE_PREVIEW_FIXTURES=3')
   const mesh=fs.readFileSync('tools/vibe_mesh_audit.py','utf8');
   const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
   assert.match(source,/--disable-autoexec/);
-  assert.match(source,/timeout=600, check=False, stdout=diagnostic, stderr=subprocess\.STDOUT\)/);
+  assert.match(source,/timeout=min\(600, max\(1, int\(render_deadline - time\.monotonic\(\)\)\)\),\s+check=False, stdout=diagnostic, stderr=subprocess\.STDOUT\)/);
   assert.match(source,/RENDERED_AWAITING_VISUAL_REVIEW/);
   assert.match(mesh,/use_scripts=False/);
   const textureGuardFixture=String.raw`
@@ -4109,4 +4109,28 @@ test('Mare Dropbox image review uses exact local pixels and existing approval le
   assert.ok(workflow.includes('node tools/company-shared-context.mjs\n          node tools/mare-essentia-upload-assets.mjs --dropbox-image-visual-review'));
   assert.ok(workflow.includes('"$asset_root"/APPROVED_IMAGES.json roblox-games/mare-essentia/assets-registered.json'));
   assert.ok(uploader.includes('MARE_DROPBOX_IMAGE_APPROVAL_REVALIDATION_REQUIRED'));
+});
+
+
+test('Mare Blender preparation and preview are bounded without blocking image approval',()=>{
+  const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
+  const script=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
+  const images=workflow.indexOf('- name: Review Dropbox images before Blender');
+  const blender=workflow.indexOf('- name: Prepare free Blender source preview');
+  const ledger=workflow.indexOf('- name: Refresh asset practice ledger after Roblox registration');
+  assert.ok(images>=0&&images<blender&&blender<ledger);
+  const setup=workflow.slice(blender,ledger);
+  assert.match(setup,/timeout-minutes: 5/);
+  assert.ok(setup.includes('sudo timeout --kill-after=5s 45s apt-get'));
+  assert.ok(setup.includes('sudo timeout --kill-after=10s 150s apt-get'));
+  assert.ok(setup.includes('timeout --kill-after=5s 30s env -i'));
+  assert.ok(setup.includes('MARE_BLENDER_GLTF_PREFLIGHT=PASS'));
+  assert.ok(workflow.includes("MARE_BLENDER_PREFLIGHT_OK: ${{ steps.blender_preview.outcome == 'success' }}"));
+  assert.ok(workflow.includes('MARE_IMAGE_REVIEW_OUTCOME: ${{ steps.dropbox_image_review.outcome }}'));
+  assert.ok(workflow.includes('"$asset_root"/APPROVED_IMAGES.json && "$MARE_IMAGE_REVIEW_OUTCOME" != "success"'));
+  assert.ok(script.includes('report["sourcePreviewState"] = "BLENDER_PREFLIGHT_RETRY_REQUIRED"'));
+  assert.ok(script.includes('render_deadline = time.monotonic() + 720'));
+  assert.equal(script.split('timeout=min(600, max(1, int(render_deadline - time.monotonic())))').length-1,2);
+  assert.ok(script.includes('MARE_ANIMAL_PREVIEW_BUDGET_DEFERRED'));
+  assert.ok(script.includes('SOURCE_PREVIEW_TIMEOUT'));
 });

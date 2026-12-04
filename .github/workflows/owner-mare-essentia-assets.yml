@@ -1116,8 +1116,25 @@ jobs:
           set -euo pipefail
           node --test --test-name-pattern='Mare external CC0 (nau|coastal) original hull and Roblox registration integrity' qa/company-roblox-dedicated-experience.test.mjs
 
+      # [이미지 검수] 블렌더 설치·렌더와 독립적으로 기존 승인 장부에 기록한다.
+      - name: Review Dropbox images before Blender
+        id: dropbox_image_review
+        if: ${{ always() && inputs.studio_reregister != true }}
+        continue-on-error: true
+        timeout-minutes: 14
+        env:
+          VIBE2_VISION_MODEL: ${{ vars.VIBE2_VISION_MODEL }}
+          VIBE2_LOCAL_AI_OWNER_APPROVED: ${{ vars.VIBE2_LOCAL_AI_OWNER_APPROVED }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tools/company-shared-context.mjs
+          node tools/mare-essentia-upload-assets.mjs --dropbox-image-visual-review
+
       # [동물 원본 시각 증거] 기존 무료 Blender 검사기를 같은 등록 흐름에서 사용한다.
       - name: Prepare free Blender source preview
+        id: blender_preview
+        timeout-minutes: 5
         if: ${{ always() && env.MARE_ANIMAL_PREVIEW == 'true' }}
         continue-on-error: true
         shell: bash
@@ -1125,10 +1142,11 @@ jobs:
           set -euo pipefail
           # 배포판 Blender의 내장 파이썬은 별도 pip 환경이 아니라 시스템 NumPy를 사용한다.
           if ! command -v blender >/dev/null || ! dpkg-query -W -f='${db:Status-Status}' python3-numpy 2>/dev/null | grep -qx installed; then
-            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=25 update
-            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=25 install -y --no-install-recommends blender python3-numpy libegl1 libgl1 libgl1-mesa-dri
+            # 미러/패키지 잠금이 다른 자산의 등록을 장시간 막지 않도록 전체 시간을 제한한다.
+            sudo timeout --kill-after=5s 45s apt-get -o DPkg::Lock::Timeout=15 -o Acquire::Retries=0 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 update
+            sudo timeout --kill-after=10s 150s apt-get -o DPkg::Lock::Timeout=15 -o Acquire::Retries=0 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 install -y --no-install-recommends blender python3-numpy libegl1 libgl1 libgl1-mesa-dri
           fi
-          blender --version | head -n 1
+          timeout --kill-after=5s 15s blender --version | head -n 1
           # 외부 원본이 아닌 고정 삼각형으로 실제 가져오기와 격리 환경의 모듈 로딩을 검사한다.
           probe="$(mktemp -d)"
           trap 'rm -rf "$probe"' EXIT
@@ -1144,7 +1162,7 @@ jobs:
           with open(sys.argv[1], "w", encoding="utf-8") as handle:
               json.dump(model, handle)
           PY
-          env -i PATH="$PATH" HOME="$probe" TMPDIR="$probe" LANG=C.UTF-8 LIBGL_ALWAYS_SOFTWARE=1 blender \
+          timeout --kill-after=5s 30s env -i PATH="$PATH" HOME="$probe" TMPDIR="$probe" LANG=C.UTF-8 LIBGL_ALWAYS_SOFTWARE=1 blender \
             --background --factory-startup --disable-autoexec --python-exit-code 1 \
             --python-expr 'import bpy, numpy, os; bpy.ops.wm.read_factory_settings(use_empty=True); assert "FINISHED" in bpy.ops.import_scene.gltf(filepath=os.path.join(os.environ["HOME"], "probe.gltf")); assert any(o.type == "MESH" for o in bpy.data.objects); print("MARE_BLENDER_GLTF_PREFLIGHT=PASS")'
 
@@ -1152,6 +1170,7 @@ jobs:
         id: asset_ledger
         if: ${{ always() && inputs.studio_reregister != true }}
         env:
+          MARE_BLENDER_PREFLIGHT_OK: ${{ steps.blender_preview.outcome == 'success' }}
           VIBE2_VISION_MODEL: ${{ vars.VIBE2_VISION_MODEL }}
           VIBE2_LOCAL_AI_OWNER_APPROVED: ${{ vars.VIBE2_LOCAL_AI_OWNER_APPROVED }}
           VIBE2_GEMINI_FREE_TIER_VERIFIED: ${{ vars.VIBE2_GEMINI_FREE_TIER_VERIFIED }}
@@ -1159,15 +1178,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # 승인 결과는 기존 장부 저장 단계로만 넘기고 다음 메인 정기 실행이 등록한다.
-          # 로컬 검수 모델 미가동 시 원본·번호·승인 상태를 그대로 보존한다.
-          node tools/company-shared-context.mjs
-          node tools/mare-essentia-upload-assets.mjs --dropbox-image-visual-review
           preview_args=()
           if [[ "$MARE_ANIMAL_PREVIEW" == "true" ]]; then
             # push/정기 등록 경로 모두 기존 자체검수 이미지 라이브러리를 확인한다.
-            if ! python3 -c 'from PIL import Image, ImageStat'; then
-              python3 -m pip install --disable-pip-version-check --quiet pillow==12.3.0 || echo "MARE_NATIVE_IMAGE_DEPENDENCY_RETRY"
+            if [[ "$MARE_BLENDER_PREFLIGHT_OK" == "true" ]] && ! python3 -c 'from PIL import Image, ImageStat'; then
+              timeout --kill-after=5s 45s python3 -m pip install --disable-pip-version-check --quiet pillow==12.3.0 || echo "MARE_NATIVE_IMAGE_DEPENDENCY_RETRY"
             fi
             preview_args+=("--animal-preview-dir=$RUNNER_TEMP/mare-animal-source-preview")
           fi
@@ -1192,7 +1207,7 @@ jobs:
           fi
           python3 tools/devloop/assets_wanted.py roblox-games/mare-essentia --verify-goods "${preview_args[@]}" "${studio_args[@]}"
           rm -rf -- "$studio_dir"
-          if [[ "$MARE_ANIMAL_PREVIEW" == "true" ]]; then
+          if [[ "$MARE_ANIMAL_PREVIEW" == "true" && "$MARE_BLENDER_PREFLIGHT_OK" == "true" ]]; then
             node tools/mare-essentia-upload-assets.mjs --animal-source-visual-review="$RUNNER_TEMP/mare-animal-source-preview"
           fi
           if [[ "$MARE_MODELS_ONLY" != "true" ]]; then
@@ -1239,6 +1254,7 @@ jobs:
           MARE_LONDON_SOURCE_OUTCOME: ${{ steps.london_source.outcome }}
           MARE_CARGO_QUALITY_OUTCOME: ${{ steps.cargo_quality.outcome }}
           MARE_ASSET_LEDGER_OUTCOME: ${{ steps.asset_ledger.outcome }}
+          MARE_IMAGE_REVIEW_OUTCOME: ${{ steps.dropbox_image_review.outcome }}
         run: |
           set -euo pipefail
           # 검수된 생성 모델 원화만 기존 등록기에서 승격했다면 같은 정식 카드 폴더로 GitHub에 자동 전송한다.
@@ -1474,7 +1490,7 @@ jobs:
           for f in "${restored_animals[@]}" "${london_files[@]}" "$asset_root"/APPROVED_IMAGES.json roblox-games/mare-essentia/assets-registered.json roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau roblox-games/mare-essentia/assets-wanted.json roblox-games/mare-essentia/assets/relics/weapon-mace.glb roblox-games/mare-essentia/assets/relics/weapon-mace.glb.license.json roblox-games/mare-essentia/assets/relics/weapon-crossbow.glb roblox-games/mare-essentia/assets/relics/weapon-crossbow.glb.license.json "$asset_root"/relics/weapon-flintlock-pistol.glb "$asset_root"/relics/weapon-flintlock-pistol.glb.license.json "$asset_root"/relics/weapon-flintlock-musket.glb "$asset_root"/relics/weapon-flintlock-musket.glb.license.json "$asset_root"/naval/fishing-net.glb "$asset_root"/naval/fishing-net.glb.license.json "$asset_root"/naval/net-floats.glb "$asset_root"/naval/net-floats.glb.license.json "$asset_root"/naval/galleon-heritage.glb "$asset_root"/naval/galleon-heritage.glb.license.json roblox-games/mare-essentia/assets/naval/nau-source.glb roblox-games/mare-essentia/assets/naval/nau-custom.glb roblox-games/mare-essentia/assets/naval/nau-custom.glb.license.json roblox-games/mare-essentia/assets/naval/atlantic_brigantine-custom.glb roblox-games/mare-essentia/assets/naval/atlantic_brigantine-custom.glb.license.json roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-custom.glb roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-custom.glb.license.json roblox-games/mare-essentia/assets/naval/rowboat-source.glb roblox-games/mare-essentia/assets/naval/jahazi-custom.glb roblox-games/mare-essentia/assets/naval/jahazi-custom.glb.license.json roblox-games/mare-essentia/assets/naval/kotia-custom.glb roblox-games/mare-essentia/assets/naval/kotia-custom.glb.license.json roblox-games/mare-essentia/assets/naval/mtepe-custom.glb roblox-games/mare-essentia/assets/naval/mtepe-custom.glb.license.json roblox-games/mare-essentia/assets/cardart/*.png "$asset_root"/terrain/kenney_*.glb* "$asset_root"/SOURCES.md "$asset_root"/naval/*-v5*.glb* "$asset_root"/cargo/{amber,ambergris,camphor,coal,guano,gum_arabic,jade,nitrate}.glb* roblox-games/mare-essentia/assets/people/{outfit_*,hair_*,acc_*}.glb* "$asset_root"/animals/discovery_*.glb* "$asset_root"/animals/{goat,camel,turkey}.glb* "$asset_root"/town/{greenhouse-source,clock-tower-source,scarecrow-source,bread-oven-source,stage-curtain-source}.glb*; do
             if [[ "$MARE_STUDIO_REREGISTER" == true && "$f" != roblox-games/mare-essentia/assets-registered.json && "$f" != roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau ]]; then continue; fi
             # 승인 장부는 시각 검수 단계가 정상 종료한 경우만 저장한다.
-            if [[ "$f" == "$asset_root"/APPROVED_IMAGES.json && "$MARE_ASSET_LEDGER_OUTCOME" != "success" ]]; then continue; fi
+            if [[ "$f" == "$asset_root"/APPROVED_IMAGES.json && "$MARE_IMAGE_REVIEW_OUTCOME" != "success" ]]; then continue; fi
             if [[ ( "$f" == roblox-games/mare-essentia/assets/naval/nau-source.glb || "$f" == roblox-games/mare-essentia/assets/naval/nau-custom.glb* || "$f" == roblox-games/mare-essentia/assets/naval/atlantic_brigantine-custom.glb* || "$f" == roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-custom.glb* || "$f" == roblox-games/mare-essentia/assets/naval/rowboat-source.glb || "$f" == roblox-games/mare-essentia/assets/naval/jahazi-custom.glb* || "$f" == roblox-games/mare-essentia/assets/naval/kotia-custom.glb* || "$f" == roblox-games/mare-essentia/assets/naval/mtepe-custom.glb* ) && ( "${MARE_ASSET_OUTCOME}" != "success" || "${MARE_NAU_CHECK_OUTCOME}" != "success" ) ]]; then
               echo "SKIP_UNVERIFIED_EXTERNAL_CC0_HULL $f"
               continue
