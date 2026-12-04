@@ -2443,6 +2443,23 @@ test('Mare naval touch controls avoid HUD overlap and card acquisition never for
   assert.match(game,/local previous = pg:FindFirstChild\("CardGain"\)/,'Studio card preview remains opt-in');
   assert.doesNotMatch(game,/새 지식 카드 발견!|TweenInfo\.new\(20, Enum\.EasingStyle\.Sine\)/,'dated reveal and 14%-zoomed blurry illustration removed');
   assert.match(game,/local portraitWidth = math\.min\(256,/,'low-res portrait atlas must not be upscaled to 330px');
+  const story=game.slice(game.indexOf('function playStory(ev)'),game.indexOf('\n-- 탭 화면',game.indexOf('function playStory(ev)')));
+  assert.match(story,/box.Name = "StoryDialoguePanel"/);
+  assert.match(story,/portraitSlot.Name = "StorySpeakerFrame"/);
+  assert.match(story,/face.Parent = portraitSlot/);
+  assert.match(story,/nameTag.Text = if narration then "항해 기록" else npcName/);
+  assert.match(story,/local recordHistory = if liveScene then H.questCinematic\(picture, ev, overlay\) else H.historyCinematic\(picture, ev\)/);
+  assert.match(story,/ev.submit\(ch.index\) else call\("PlayStory", \{ eventId = ev.id, choice = ch.index \}\)/);
+  for(const [w,h] of [[568,320],[640,360],[832,384],[915,412],[390,844],[1280,720]]){
+    const pw=Math.min(256,Math.max(64,Math.floor(Math.min(w*0.19,h*0.27))));
+    const ph=Math.min(Math.floor(h*0.58),Math.max(154,Math.floor(h*0.39)));
+    const left=pw+18, right=(w<520?82:112)+22;
+    assert.ok(w-20-left-right>=100,'story dialogue readable '+w+'x'+h);
+    assert.ok(ph-8-52>=60,'story text height');
+    assert.ok(Math.min(ph-24,Math.floor(pw*336/256))+8<=ph-8,'portrait bounds');
+    const choices=h*0.60-8;
+    assert.ok(choices*0.72-66>=46,'choice scroll has room for a touch target');
+  }
   assert.match(game,/bg\.Size = UDim2\.fromScale\(1, 1\)/,'event art must not be magnified beyond display area');
 });
 
