@@ -1971,6 +1971,60 @@ def animal_source_practice():
     if (not any(arg.startswith("--animal-preview-dir=") for arg in sys.argv)
             or os.path.islink(os.path.dirname(hold)) or os.path.islink(hold)):
         return report
+    # [공용 건축 원본 인계] 이미 저장된 CC0 팩을 동일 HEAD에서 검증한다.
+    # 지역별 모델과 일치하거나 가공·착용·시각 검수가 끝났다는 뜻은 아니다.
+    building_sources = {
+        "kenney_fantasy-town-kit_2.0.zip": {"port-identity-house", "port-identity-district", "port-identity-plaza", "port-identity-workshop"},
+        "kenney-castles.zip": {"port-identity-landmark"},
+        "medieval-village-modular.zip": {"port-identity-house", "port-identity-district", "port-identity-workshop"},
+    }
+    for pack in archives:
+        filename = pack.get("file", "")
+        if filename not in building_sources:
+            continue
+        demand_ids = building_sources[filename]
+        targets = sorted({"Town/" + key for row in seed if row.get("id") in demand_ids
+                          for key in row.get("assets", []) if scene_targets.get(key) == "Town"})[:12]
+        if not targets:
+            continue
+        source, digest, size = pack.get("sourcePath", ""), pack.get("sha256", ""), pack.get("bytes")
+        if (pack.get("licenseDeclared") not in ("CC0", "CC0-1.0")
+                or pack.get("sourceOnly") is not True
+                or not re.fullmatch(r"assets/external/[a-zA-Z0-9_./-]+\.zip", source)
+                or any(part in ("", ".", "..") for part in source.split("/"))
+                or os.path.basename(source) != filename
+                or not re.fullmatch(r"[a-f0-9]{64}", digest)
+                or digest in blocked_hashes or source in blocked_paths
+                or type(size) is not int or not 0 < size <= 20_000_000
+                or not str(pack.get("licenseEvidenceUrl", "")).startswith("https://")
+                or not str(pack.get("sourceUrl", "")).startswith("https://")):
+            continue
+        try:
+            data = pinned_file(source, size)
+            if len(data) != size or hashlib.sha256(data).hexdigest() != digest or not data.startswith(b"PK\x03\x04"):
+                raise ValueError("BUILDING_ARCHIVE_HASH")
+            with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                members = archive.infolist()
+                if len(members) > 4096 or sum(row.file_size for row in members) > 200_000_000:
+                    raise ValueError("BUILDING_ARCHIVE_BUDGET")
+                if any(row.flag_bits & 1 or ((row.external_attr >> 16) & 0o170000) not in (0, 0o100000, 0o040000)
+                       or "\\" in row.filename or row.filename.startswith("/") or re.match(r"^[A-Za-z]:", row.filename)
+                       or any(part in ("", ".", "..") for part in row.filename.rstrip("/").split("/")) for row in members):
+                    raise ValueError("BUILDING_ARCHIVE_UNSAFE")
+                model_count = sum(not row.is_dir() and os.path.splitext(row.filename)[1].lower() in (".obj", ".fbx", ".glb", ".gltf", ".blend")
+                                  and row.file_size > 0 for row in members)
+                if not model_count:
+                    raise ValueError("BUILDING_ARCHIVE_NO_MODEL")
+            report.setdefault("officialSceneSources", {})[filename] = {
+                "state": "EXISTING_BUILDING_ARCHIVE_BYTES_VERIFIED", "source": source,
+                "sourceSha256": digest, "bytes": size, "license": pack["licenseDeclared"],
+                "sourceUrl": pack["sourceUrl"], "licenseEvidenceUrl": pack["licenseEvidenceUrl"],
+                "modelMemberCount": model_count, "candidateTargetIds": targets,
+                "regionalAdaptationRequired": True, "registrationApproved": False,
+                "visualQualityApproved": False, "actualRobloxRuntimeVerified": False}
+            print("MARE_SHARED_BUILDING_ARCHIVE_REUSE_VERIFIED", filename, model_count)
+        except (OSError, subprocess.SubprocessError, ValueError, TypeError, zipfile.BadZipFile):
+            print("MARE_SHARED_BUILDING_ARCHIVE_UNVERIFIED", filename)
     collect_official_scene_sources(report, scene_targets, blocked_paths, blocked_hashes, registry, seen)
     collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_hashes, registry, seen)
     # 압축 원본만 확보되고 해당 종의 모델 멤버가 확인되지 않은 경우에는
