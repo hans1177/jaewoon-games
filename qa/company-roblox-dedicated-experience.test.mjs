@@ -2685,6 +2685,16 @@ test('Mare European card art hides unverified ratios and styles without deleting
   assert.match(battle,/if string\.match\(card\.id, "\^eu_%d%d\$"\) and not CardArt\[card\.id\] then\s*return nil/);
   assert.match(client,/local imageId = if excludedEuropeanArt then nil else AssetIds\["CardArt\/" \.\. tostring\(card\.id\)\]/);
   assert.match(client,/local artImage = if excludedEuropeanArt then "" elseif imageId/);
+  assert.match(art,/image = "rbxassetid:\/\/" \.\. tostring\(assetId\)/);
+  assert.match(client,/function H\.combatCardImage\(unit\)[\s\S]*?local artKey = NavalBattle\.cardArtworkKey\(unit\)/);
+  assert.match(client,/image = H\.combatCardImage\(unit\),/);
+  assert.match(client,/local function paintCardArt\(parent, card, fieldDef\)[\s\S]*?local image = if excluded then "" elseif registered then registered\.image/);
+  for(const fn of ['cardImage','artOf']){
+    const block=client.split('local function '+fn+'(card)')[1].split('\n\tend')[0];
+    assert.ok(block.includes('and not registered then return "" end'));
+    assert.ok(block.includes('if registered then return registered.image end'));
+    assert.doesNotMatch(block,/AssetIds\["CardArt\/" \.\. tostring\(card\.id\)\]/);
+  }
   for (let n=1;n<=45;n++){
     const id='eu_'+String(n).padStart(2,'0');
     const key='CardArt/'+id;
