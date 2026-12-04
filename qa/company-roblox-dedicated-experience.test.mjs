@@ -2614,7 +2614,7 @@ test('Mare European card art hides unverified ratios and styles without deleting
   const ids = fs.readFileSync(root+'src/ReplicatedStorage/Shared/AssetIds.luau','utf8');
   const approved = JSON.parse(fs.readFileSync(root+'assets/APPROVED_IMAGES.json','utf8'));
   const registered = JSON.parse(fs.readFileSync(root+'assets-registered.json','utf8'));
-  const permitted = ['eu_18','eu_19','eu_20','eu_28'];
+  const permitted = ['eu_01','eu_04','eu_05','eu_06','eu_07','eu_08','eu_09','eu_10','eu_11','eu_12','eu_13','eu_14','eu_15','eu_16','eu_17','eu_18','eu_19','eu_20','eu_21','eu_22','eu_23','eu_28','eu_29','eu_30','eu_31','eu_32','eu_33','eu_43'];
   const allowedBlock = art.match(/local ApprovedEuropeanArt: \{ \[string\]: boolean \} = \{([\s\S]*?)\n\}/);
   assert.ok(allowedBlock,'explicit European review gate required');
   const exposed = [...allowedBlock[1].matchAll(/^[ \t]*(eu_\d\d)[ \t]*=[ \t]*true,?[ \t]*(?:--[^\r\n]*)?$/gm)].map(m=>m[1]).sort();
@@ -2680,11 +2680,26 @@ test('Mare European card art hides unverified ratios and styles without deleting
     if (!permitted.includes(id))continue;
     const review=approved.modelOriginals[key];
     assert.equal(review?.sourceSha256,approved.approved[key],key+' model original reviewed');
+    assert.equal(previous.assetType,'Image',key+' registered image');
+    assert.equal(previous.usePermissionGranted,true,key+' registered use permission');
+    assert.equal(review.reviewer,'VIBE_AGENT_VISUAL_REVIEW',key+' recorded visual reviewer');
+    assert.equal(review.license,'PROJECT_ORIGINAL_ART',key+' original artwork license');
+    for(const field of ['subjectMatch','historicalContext','houseStyle','singleFinishedScene','noPartsOrSprites','robloxSafety','commercialRights'])
+      assert.equal(review[field],true,key+' '+field);
+    const safety=JSON.parse(fs.readFileSync('company-learning/platform-release-roadmap.json','utf8')).livingMotionVisualQualityContract.assetAdaptation.contentSafety;
+    assert.equal(safety.enabled,true);
+    for(const blocked of safety.blockedAssets){
+      assert.ok(!(blocked.sha256||[]).includes(previous.sourceSha256),key+' blocked hash');
+      assert.ok(!(blocked.assetIds||[]).map(String).includes(String(previous.assetId)),key+' blocked asset ID');
+      assert.ok(!(blocked.sourcePaths||[]).some(file=>[previous.source,review.sourceFile,root+review.sourceFile].includes(file)),key+' blocked path');
+    }
     assert.equal(review?.subjectMatch,true);
     assert.equal(review?.houseStyle,true);
     assert.equal(review?.robloxSafety,true);
     const png=fs.readFileSync(root+review.sourceFile);
     assert.equal(png.toString('ascii',1,4),'PNG',key+' actual PNG');
+    assert.equal(png[24],8,key+' 8-bit channel depth');
+    assert.ok([2,6].includes(png[25]),key+' true-color original required');
     // 원본 직접 등록 규격: 실제 7:10 원본을 임의 확대하지 않는다.
     const w=png.readUInt32BE(16), h=png.readUInt32BE(20);
     assert.ok(w>=768 && h>=768 && w<=4096 && h<=4096,key+' original dimensions');
