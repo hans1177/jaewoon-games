@@ -119,7 +119,7 @@ def maintenance_ready(repo):
             return 0
         result = {"items": [{"number": n} for n in dict.fromkeys(numbers)]}
     else:
-        query = urlencode({"q": f"repo:{repo} is:pr is:open author:hans1177", "sort": "updated", "order": "desc", "per_page": 100})
+        query = urlencode({"q": f"repo:{repo} is:pr is:open base:main draft:false author:hans1177", "sort": "updated", "order": "desc", "per_page": 100})
         rc, result = gh(f"search/issues?{query}")
         if rc or result.get("incomplete_results") or not isinstance(result.get("items"), list):
             print("MAINTENANCE_AUTO_MERGE=SEARCH_UNVERIFIED")
@@ -180,6 +180,10 @@ def maintenance_ready(repo):
                 or (head.get("repo") or {}).get("full_name") != repo
                 or (base.get("repo") or {}).get("full_name") != repo or base.get("ref") != "main"
                 or not re.fullmatch(r"[a-f0-9]{40}", sha) or not re.fullmatch(r"[a-f0-9]{40}", base_sha)):
+            continue
+        # 기존 단일 페이지의 정확한 파일 집합 검증을 만족할 수 없는 후보는 조회하지 않는다.
+        if type(pr.get("changed_files")) is not int or not 1 <= pr["changed_files"] <= 100:
+            print(f"MAINTENANCE_AUTO_MERGE_FILES_UNVERIFIED={n}")
             continue
         rc, files = gh(f"repos/{repo}/pulls/{n}/files?per_page=100")
         if rc or not isinstance(files, list) or len(files) != pr.get("changed_files"):
@@ -299,6 +303,10 @@ def maintenance_ready(repo):
                 # 기존 병합 열차의 GitHub 서버 갱신 사용. 성공 여부를 숨기거나 구 검사로 병합하지 않는다.
                 rc, current = gh(f"repos/{repo}/pulls/{n}")
                 brc, main = gh(f"repos/{repo}/git/ref/heads/main")
+                # 시작 시 검증한 main이 바뀌면 나머지 후보도 이 회차에서 병합/갱신할 수 없다.
+                if validated_main and not brc and re.fullmatch(r"[a-f0-9]{40}", (main.get("object") or {}).get("sha", "")) and main["object"]["sha"] != validated_main:
+                    print("MAINTENANCE_AUTO_MERGE=CONTEXT_STALE")
+                    return 0
                 if (not rc and not brc and current.get("state")=="open" and current.get("mergeable_state") in ("clean","behind","unstable")
                         and (current.get("head") or {}).get("sha")==sha and (current.get("base") or {}).get("sha")==base_sha
                         and re.fullmatch(r"[a-f0-9]{40}", (main.get("object") or {}).get("sha",""))
@@ -316,6 +324,9 @@ def maintenance_ready(repo):
         # 권한과 SHA를 병합 직전에 다시 확인한다. 후보 브랜치의 코드는 여기서 실행하지 않는다.
         rc, current = gh(f"repos/{repo}/pulls/{n}")
         brc, main = gh(f"repos/{repo}/git/ref/heads/main")
+        if validated_main and not brc and re.fullmatch(r"[a-f0-9]{40}", (main.get("object") or {}).get("sha", "")) and main["object"]["sha"] != validated_main:
+            print("MAINTENANCE_AUTO_MERGE=CONTEXT_STALE")
+            return 0
         if (rc or brc or current.get("state") != "open" or current.get("draft")
                 or current.get("mergeable_state") != "clean"
                 or (current.get("head") or {}).get("sha") != sha
