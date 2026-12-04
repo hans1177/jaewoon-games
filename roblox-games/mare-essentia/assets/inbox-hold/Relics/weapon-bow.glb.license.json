@@ -1,0 +1,65 @@
+{
+  "license": "CC0-1.0",
+  "author": "Quaternius",
+  "source": "https://quaternius.com/packs/medievalweapons.html",
+  "sourceUrl": "https://github.com/trebeljahr/quaternius-showcase/blob/c06a6fa9a1b13576edf3bd62d7b52aba334f8fc0/public/glb/medieval_weapons_pack/Bow_Wooden.glb",
+  "derived": true,
+  "originalFiles": [
+    {
+      "path": "roblox-games/mare-essentia/assets/relics/weapon-bow.glb",
+      "gitBlobSha": "ed8ba33364cdd631dc3b615c033867ccc144d5be",
+      "sha256": "70b781f976324b3f698cca5c6406e67c90ab44a9d1dfa80929f0dd3b56f2e26b"
+    },
+    {
+      "path": "assets/external/simple-rpg/priority-v1/medieval-weapons/Bow_Wooden.glb",
+      "gitBlobSha": "ed8ba33364cdd631dc3b615c033867ccc144d5be",
+      "sha256": "70b781f976324b3f698cca5c6406e67c90ab44a9d1dfa80929f0dd3b56f2e26b"
+    }
+  ],
+  "sourceSha256": "70b781f976324b3f698cca5c6406e67c90ab44a9d1dfa80929f0dd3b56f2e26b",
+  "sha256": "08f040b55f16b394f6e20380cfdc714489e2d5ccab9304d10195f617ea7dc7df",
+  "bytes": 60064,
+  "triangles": 728,
+  "materialCount": 3,
+  "modification": "승인 원본의 기존 메시·좌표·법선·인덱스·스케일을 바꾸지 않고 소재별 금속성·거칠기·기본색 및 미세 정점색 변화 추가. 원본 UV 없음으로 텍스처 맵은 생성하지 않음.",
+  "vertexColorCount": 1438,
+  "materials": [
+    {
+      "name": "DarkWood",
+      "metallic": 0,
+      "roughness": 0.78,
+      "color": [
+        0.14051902055740345,
+        0.05695016443729397,
+        0.025295841861516257,
+        1
+      ]
+    },
+    {
+      "name": "LightWood",
+      "metallic": 0,
+      "roughness": 0.64,
+      "color": [
+        0.20597551524639182,
+        0.08201933488249777,
+        0.03568354513496159,
+        1
+      ]
+    },
+    {
+      "name": "White",
+      "metallic": 0,
+      "roughness": 0.84,
+      "color": [
+        0.69,
+        0.64,
+        0.53,
+        1
+      ]
+    }
+  ],
+  "commercialUseAllowed": true,
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false
+}

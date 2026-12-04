@@ -1,0 +1,76 @@
+{
+  "license": "CC0-1.0",
+  "author": "Quaternius",
+  "source": "https://quaternius.com/packs/medievalweapons.html",
+  "sourceUrl": "https://github.com/trebeljahr/quaternius-showcase/blob/c06a6fa9a1b13576edf3bd62d7b52aba334f8fc0/public/glb/medieval_weapons_pack/Hammer_Small.glb",
+  "derived": true,
+  "originalFiles": [
+    {
+      "path": "roblox-games/mare-essentia/assets/relics/weapon-hammer.glb",
+      "gitBlobSha": "9b6d6ebc4b9b98fc70c48c81c1478614d1e98c0a",
+      "sha256": "aa313ac5b683dee8f75fbfd4f391ad44b762ce1c8598808cae9b22f601340d3c"
+    },
+    {
+      "path": "assets/external/simple-rpg/priority-v1/medieval-weapons/Hammer_Small.glb",
+      "gitBlobSha": "9b6d6ebc4b9b98fc70c48c81c1478614d1e98c0a",
+      "sha256": "aa313ac5b683dee8f75fbfd4f391ad44b762ce1c8598808cae9b22f601340d3c"
+    }
+  ],
+  "sourceSha256": "aa313ac5b683dee8f75fbfd4f391ad44b762ce1c8598808cae9b22f601340d3c",
+  "sha256": "3df9342dc210f263eb783f3f6ec17a33b1be5e015759e312cf79a92f1a451c3b",
+  "bytes": 117284,
+  "triangles": 1474,
+  "materialCount": 4,
+  "modification": "승인 원본의 기존 메시·좌표·법선·인덱스·스케일을 바꾸지 않고 소재별 금속성·거칠기·기본색 및 미세 정점색 변화 추가. 원본 UV 없음으로 텍스처 맵은 생성하지 않음.",
+  "vertexColorCount": 2868,
+  "materials": [
+    {
+      "name": "Steel",
+      "metallic": 0.9,
+      "roughness": 0.43,
+      "color": [
+        0.2859592288732528,
+        0.3151506417989735,
+        0.3657947564125057,
+        1
+      ]
+    },
+    {
+      "name": "LightSteel",
+      "metallic": 0.9,
+      "roughness": 0.29,
+      "color": [
+        0.4140210247039799,
+        0.43995466232299796,
+        0.4747421056032182,
+        1
+      ]
+    },
+    {
+      "name": "DarkWood",
+      "metallic": 0,
+      "roughness": 0.78,
+      "color": [
+        0.14051902055740345,
+        0.05695016443729397,
+        0.025295841861516257,
+        1
+      ]
+    },
+    {
+      "name": "LightWood",
+      "metallic": 0,
+      "roughness": 0.64,
+      "color": [
+        0.20597551524639182,
+        0.08201933488249777,
+        0.03568354513496159,
+        1
+      ]
+    }
+  ],
+  "commercialUseAllowed": true,
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false
+}

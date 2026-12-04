@@ -1,0 +1,87 @@
+{
+  "license": "CC0-1.0",
+  "author": "Quaternius",
+  "source": "https://quaternius.com/packs/medievalweapons.html",
+  "sourceUrl": "https://github.com/trebeljahr/quaternius-showcase/blob/c06a6fa9a1b13576edf3bd62d7b52aba334f8fc0/public/glb/medieval_weapons_pack/Dagger.glb",
+  "derived": true,
+  "originalFiles": [
+    {
+      "path": "roblox-games/mare-essentia/assets/relics/weapon-dagger.glb",
+      "gitBlobSha": "2d2f3ff09a4c97879384f81ce03bd83ac068ed7c",
+      "sha256": "7b9a26d5c5b1f267669c476cbd801af5ff10cede7610cbee28994efe3d254266"
+    },
+    {
+      "path": "assets/external/simple-rpg/priority-v1/medieval-weapons/Dagger.glb",
+      "gitBlobSha": "2d2f3ff09a4c97879384f81ce03bd83ac068ed7c",
+      "sha256": "7b9a26d5c5b1f267669c476cbd801af5ff10cede7610cbee28994efe3d254266"
+    }
+  ],
+  "sourceSha256": "7b9a26d5c5b1f267669c476cbd801af5ff10cede7610cbee28994efe3d254266",
+  "sha256": "424c8e4705cf9be14173f69729a6dc3131c3aaa61793e742b58a3c9acedb0455",
+  "bytes": 60944,
+  "triangles": 726,
+  "materialCount": 5,
+  "modification": "승인 원본의 기존 메시·좌표·법선·인덱스·스케일을 바꾸지 않고 소재별 금속성·거칠기·기본색 및 미세 정점색 변화 추가. 원본 UV 없음으로 텍스처 맵은 생성하지 않음.",
+  "vertexColorCount": 1395,
+  "materials": [
+    {
+      "name": "DarkSteel",
+      "metallic": 0.9,
+      "roughness": 0.57,
+      "color": [
+        0.20243027880787837,
+        0.20882281392812715,
+        0.18572571158409112,
+        1
+      ]
+    },
+    {
+      "name": "DarkWood",
+      "metallic": 0,
+      "roughness": 0.78,
+      "color": [
+        0.14051902055740345,
+        0.05695016443729397,
+        0.025295841861516257,
+        1
+      ]
+    },
+    {
+      "name": "LightWood",
+      "metallic": 0,
+      "roughness": 0.64,
+      "color": [
+        0.20597551524639182,
+        0.08201933488249777,
+        0.03568354513496159,
+        1
+      ]
+    },
+    {
+      "name": "LightSteel",
+      "metallic": 0.9,
+      "roughness": 0.29,
+      "color": [
+        0.4140210247039799,
+        0.43995466232299796,
+        0.4747421056032182,
+        1
+      ]
+    },
+    {
+      "name": "Steel",
+      "metallic": 0.9,
+      "roughness": 0.43,
+      "color": [
+        0.2859592288732528,
+        0.3151506417989735,
+        0.3657947564125057,
+        1
+      ]
+    }
+  ],
+  "commercialUseAllowed": true,
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false
+}
