@@ -95,6 +95,77 @@ jobs:
           mode="$(bash roblox-games/mare-essentia/tests/run.sh scope "$scope_file")"
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           echo "MARE_QA_SCOPE=$mode"
+      # [배경 후보 전송] 기존 QA에서 실제 모델/출처 증빙을 보관한다. 등록·시각 승인·배포가 아니다.
+      - name: Collect changed backdrop candidate bytes for local review
+        id: backdrop_handoff
+        if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, re, struct, subprocess
+          def git(*args):
+              return subprocess.check_output(['git', *args])
+          head, base = os.environ['PR_HEAD'], os.environ['PR_BASE']
+          if not all(re.fullmatch(r'[a-f0-9]{40}', sha) for sha in (head, base)):
+              raise SystemExit('BACKDROP_HANDOFF_INVALID_REVISION')
+          merge_base = git('rev-parse', 'HEAD^1').decode().strip()
+          if not re.fullmatch(r'[a-f0-9]{40}', merge_base) or git('rev-parse', 'HEAD^2').decode().strip() != head:
+              raise SystemExit('BACKDROP_HANDOFF_REVISION_MISMATCH')
+          # 이벤트의 base는 대기 중 갱신될 수 있다. 실제 병합 부모 기준으로 변경 범위를 계산하고 PR head의 파일 바이트를 별도 대조한다.
+          changed = git('diff', '--name-only', '-z', '--diff-filter=AM', merge_base, 'HEAD').decode().split('\0')
+          root = pathlib.Path('roblox-games/mare-essentia/assets/inbox-hold')
+          rule = re.compile(r'roblox-games/mare-essentia/assets/inbox-hold/(?:Naval/sea_[a-z0-9_]+_(?:near|mid|far)|Terrain/field_[a-z0-9_]+)\.glb(?:\.license\.json)?')
+          models = sorted({name.removesuffix('.license.json') for name in changed if rule.fullmatch(name)})
+          if not models:
+              raise SystemExit(0)
+          if len(models) > 16:
+              raise SystemExit('BACKDROP_HANDOFF_BATCH_LIMIT')
+          out = pathlib.Path(os.environ['RUNNER_TEMP']) / 'mare-backdrop-candidates'
+          manifest, total = [], 0
+          for name in models:
+              model = pathlib.Path(name)
+              proof_path = pathlib.Path(name + '.license.json')
+              if any(not p.is_file() or p.resolve() != p.absolute() for p in (model, proof_path)):
+                  raise SystemExit('BACKDROP_HANDOFF_PAIR_REQUIRED:' + name)
+              if not 20 <= model.stat().st_size <= 20 * 1024 * 1024 or not 0 < proof_path.stat().st_size <= 256 * 1024:
+                  raise SystemExit('BACKDROP_HANDOFF_SIZE:' + name)
+              raw, proof_raw = model.read_bytes(), proof_path.read_bytes()
+              if raw != git('show', head + ':' + name) or proof_raw != git('show', head + ':' + name + '.license.json'):
+                  raise SystemExit('BACKDROP_HANDOFF_HEAD_BYTES_MISMATCH:' + name)
+              proof = json.loads(proof_raw)
+              digest = hashlib.sha256(raw).hexdigest()
+              if struct.unpack_from('<4sII', raw) != (b'glTF', 2, len(raw)):
+                  raise SystemExit('BACKDROP_HANDOFF_GLB:' + name)
+              if (proof.get('license') != 'CC0-1.0' or proof.get('derived') is not True
+                  or not proof.get('originalFiles') or not proof.get('modification')
+                  or proof.get('sha256', proof.get('sourceSha256')) != digest
+                  or proof.get('bytes', proof.get('sourceSizeBytes')) != len(raw)):
+                  raise SystemExit('BACKDROP_HANDOFF_PROOF:' + name)
+              total += len(raw) + len(proof_raw)
+              if total > 100 * 1024 * 1024:
+                  raise SystemExit('BACKDROP_HANDOFF_TOTAL_LIMIT')
+              relative = model.relative_to(root)
+              target = out / relative
+              target.parent.mkdir(parents=True, exist_ok=True)
+              target.write_bytes(raw)
+              target.with_suffix('.glb.license.json').write_bytes(proof_raw)
+              manifest.append({'path':str(relative),'sha256':digest,'bytes':len(raw),'proofSha256':hashlib.sha256(proof_raw).hexdigest()})
+          (out / 'manifest.json').write_text(json.dumps({'head':head,'base':merge_base,'eventBase':base,'status':'HANDOFF_ONLY_NO_APPROVAL','files':manifest},indent=2)+'\n',encoding='utf-8')
+          with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as f:
+              f.write('path='+str(out)+'\n')
+          print('MARE_BACKDROP_HANDOFF_BYTES_VERIFIED='+str(len(manifest)),flush=True)
+          PY
+      - name: Retain backdrop candidate pairs for local review
+        if: steps.backdrop_handoff.outputs.path != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: mare-backdrop-candidates-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ steps.backdrop_handoff.outputs.path }}/
+          if-no-files-found: error
+          retention-days: 3
       # [선박 원본 전송] 제작기가 변경된 PR에만 기존 체크아웃의 승인 원본을 읽기 전용으로 검증·보관.
       - name: Detect changed ship producer
         id: ship_change
