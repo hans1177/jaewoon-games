@@ -172,6 +172,32 @@ test('자동 확보(git): 실제 CC0 및 원본 커밋 확인 후 연습용 원�
   assert.equal(m.status,'MANUAL_DOWNLOAD_REQUIRED');assert.match(m.hint,/_inbox/);
 });
 
+test('고정 효과음 원본만 확보하고 커밋·파일 형식·수량을 검증한다', async () => {
+  const remote=tmp(),lib=tmp(),prefix='assets/kenney/impact-sounds/Audio/',licensePath='LICENSES/kenney-impact-sounds-license.txt';
+  mk(remote,{[prefix+'hit.ogg']:'OggSfixture',[licensePath]:'CC0 1.0','unrelated/other.ogg':'OggSother','other.js':'never copy'});
+  const g=(...a)=>spawnSync('git',['-c','user.name=t','-c','user.email=t@t',...a],{cwd:remote,encoding:'utf8'});
+  assert.equal(g('init','-q').status,0);assert.equal(g('add','-A').status,0);assert.equal(g('commit','-q','-m','fixture').status,0);
+  const commit=g('rev-parse','HEAD').stdout.trim();
+  const pack={url:'https://github.com/o/r',commit,prefix,licensePath,count:1,bytes:11};
+  const source=src({id:'kenney-impact-sounds',category:'AUDIO',sourceUrl:'https://kenney.nl/assets/impact-sounds',platformTargets:['ROBLOX'],localGitPath:remote,mareGitPack:pack});
+  assert.equal((await acquire(source,lib,{allowLocal:true})).status,'ACQUIRED_AUTO_APPROVED_SOURCE_ONLY');
+  const dest=path.join(lib,source.id);
+  assert.deepEqual(fs.readdirSync(dest).sort(),['Audio','LICENSE.txt','provenance.json']);
+  assert.equal(fs.readFileSync(path.join(dest,'Audio/hit.ogg'),'utf8'),'OggSfixture');
+  const proof=JSON.parse(fs.readFileSync(path.join(dest,'provenance.json'),'utf8'));
+  assert.equal(proof.sourceGitCommit,commit);assert.equal(proof.sourceGitUrl,pack.url);assert.equal(proof.runtimeVerified,false);
+  assert.equal(scanLibrary(lib).packs[0].audio,1);
+  const rejected=tmp();
+  assert.equal((await acquire({...source,mareGitPack:{...pack,bytes:12}},rejected,{allowLocal:true})).status,'SOURCE_GIT_PACK_REJECTED');
+  assert.ok(!fs.existsSync(path.join(rejected,source.id)));
+  const registry={assets:[],externalSources:[source]},wanted={game:'mare-essentia',wanted:[{id:'sfx',kind:'Audio',status:'missing'}]};
+  const request={sourceId:source.id,officialZip:'https://kenney.nl/media/pages/assets/impact-sounds/abcd-123/kenney_impact-sounds.zip',gitPack:{...pack,count:130}};
+  const options={registry,repoRoot:tmp(),libDir:tmp(),design:[{id:'sfx',kind:'Audio',localAcquisition:[request]}],wanted};
+  assert.equal(plan(options).picks[0].method,'git');
+  const bad={...request,gitPack:{...request.gitPack,prefix:'../'}};
+  assert.equal(plan({...options,design:[{...options.design[0],localAcquisition:[bad]}]}).demand[0].state,'GIT_PACK_EVIDENCE_REJECTED');
+});
+
 test('자동 확보(zip): 해시가 맞으면 받고, 틀리면 거절·삭제, 크기 상한 초과는 거절', async () => {
   const dir=tmp();
   assert.equal(spawnSync('python3',['-c',`import zipfile\nz=zipfile.ZipFile(${JSON.stringify(path.join(dir,'p.zip'))},'w');z.writestr('LICENSE','CC0');z.writestr('m.obj','${OBJ.replace(/\n/g,'\\n')}');z.close()`]).status,0);
