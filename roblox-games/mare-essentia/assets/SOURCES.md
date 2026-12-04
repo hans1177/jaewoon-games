@@ -2931,3 +2931,13 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `cardart/` | event_chart_indian_ocean.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_chart_indian_ocean.jpg |
 | `cardart/` | event_chart_southeast_asia.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_chart_southeast_asia.jpg |
 | `cardart/` | event_chart_west_africa.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_chart_west_africa.jpg |
+| `cardart/` | event_chart_world.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_chart_world.jpg |
+| `cardart/` | event_chart_pacific.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_chart_pacific.jpg |
+| `cardart/` | event_chart_south_america.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_chart_south_america.jpg |
+| `cardart/` | event_chart_west_europe.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_chart_west_europe.jpg |
+| `cardart/` | event_gold_rush.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_gold_rush.jpg |
+| `cardart/` | event_silver_fleet.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_silver_fleet.jpg |
+| `cardart/` | event_peace_treaty.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_peace_treaty.jpg |
+| `cardart/` | event_royal_patron.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_royal_patron.jpg |
+| `cardart/` | event_regime_change.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_regime_change.jpg |
+| `cardart/` | event_bank_crash.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_bank_crash.jpg |
