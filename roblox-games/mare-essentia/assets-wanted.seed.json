@@ -93,7 +93,7 @@
   },
   {
     "id": "naval-melee-audio",
-    "localAcquisition": [{"sourceId":"kenney-rpg-audio"},{"sourceId":"kenney-impact-sounds","officialZip":"https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip"}],
+    "localAcquisition": [{"sourceId":"kenney-rpg-audio"},{"sourceId":"kenney-impact-sounds","officialZip":"https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip","gitPack":{"url":"https://github.com/GeorgeQLe/assets-sfx-combat","commit":"9662dc1bed3b06ae753045915f9accfac044c7ce","prefix":"assets/kenney/impact-sounds/Audio/","licensePath":"LICENSES/kenney-impact-sounds-license.txt","count":130,"bytes":1034296}}],
     "kind": "Audio",
     "purpose": "백병전 전용 효과음(칼 부딪힘·칼 휘두름·함성·갑판 발소리). 실제 원본 지시·등록 영수증으로 부족분만 구분하고 Studio 재생은 별도 검증한다",
     "requiredAudio": ["sfx_metal_clash", "sfx_boarding_slash", "sfx_boarding_shout", "sfx_deck_step"],
