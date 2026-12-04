@@ -12,6 +12,41 @@ test('새 qa 실패는 본판에서도 실패하는지 바로 가른다', () => 
   assert.match(s, /"--no-main"/);
 });
 
+test('본판 실패 대조는 검사 파일을 한 번만 읽고 동일한 후보를 실행한다', () => {
+  execFileSync('python3', ['-c', String.raw`
+import sys, tempfile, subprocess, builtins
+from pathlib import Path
+from unittest.mock import patch
+sys.path.insert(0,'tools/devloop')
+import qa_new_failures as q
+with tempfile.TemporaryDirectory() as root:
+    q.ROOT=root
+    folder=Path(root,'qa'); folder.mkdir()
+    (folder/'a.test.mjs').write_text('test("third failure")')
+    (folder/'b.test.mjs').write_text('test("unrelated")')
+    (folder/'new.test.mjs').write_text('test("first failure")')
+    names=['first failure','second failure','third failure']
+    reads=[]; calls=[]
+    def counted(file,*args,**kwargs):
+        reads.append(str(file))
+        return builtins.open(file,*args,**kwargs)
+    def run(cmd,**kwargs):
+        calls.append(cmd)
+        if cmd[:3]==['git','worktree','add']:
+            dest=Path(cmd[-2],'qa'); dest.mkdir(parents=True)
+            for name in ['a.test.mjs','b.test.mjs']:
+                (dest/name).touch()
+        if cmd[0]=='node':
+            assert cmd==['node','--test','qa/a.test.mjs'],cmd
+            return subprocess.CompletedProcess(cmd,1,'not ok 1 - third failure\n','')
+        return subprocess.CompletedProcess(cmd,0,'','')
+    with patch.object(q,'open',counted,create=True),patch.object(q.subprocess,'run',run):
+        assert q.fails_on_main(['qa/*.test.mjs'],names)=={'third failure'}
+    assert reads==[str(folder/'a.test.mjs'),str(folder/'b.test.mjs')],reads
+    assert sum(cmd[0]=='node' for cmd in calls)==1
+`], {stdio:'pipe'});
+});
+
 test('합치기: 옛 충돌 상태 다시 확인 · 실패 이유 바로 보기', () => {
   const s = rd('tools/devloop/merge_train.py');
   assert.match(s, /dirty_seen\.get\(n, 0\) < 2/);
