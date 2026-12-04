@@ -2358,6 +2358,25 @@ test('Mare naval touch controls avoid HUD overlap and card acquisition never for
   const metric=key=>{const match=spec.match(new RegExp('\\b'+key+'\\s*=\\s*(\\d+)')); assert.ok(match,key); return Number(match[1]);};
   for(const key of ['MapSmall','MapNormal','AuxCompact','AttackCompact','DodgeCompact']) assert.ok(metric(key)>=44,key);
   assert.ok(metric('AuxCompact')<=metric('DodgeCompact') && metric('DodgeCompact')<=metric('AttackCompact'));
+  // Low landscape uses one right-side row, without reducing the touch target.
+  assert.ok(battle.includes('MOBILE_VFX and battleViewport.X >= 560 and battleViewport.X > battleViewport.Y'));
+  assert.ok(battle.includes('sk.y = -24 - attack / 2'));
+  for(const w of [560, 640, 720, 760, 832, 1024]) for(const h of [240, 300, 320, 359]){
+    const attack=metric('AttackNormal'), special=metric('DodgeNormal'), aux=metric('AuxNormal'), gap=metric('Gap')*2;
+    const st=metric('MapSmall');
+    const fire={x:w-24-aux-gap-attack,y:h-24-attack,w:attack,h:attack};
+    const skill={x:fire.x-gap-special,y:h-24-attack/2-special/2,w:special,h:special};
+    const speed={x:w-24-aux,y:h-24-aux,w:aux,h:aux};
+    const stick={x:h-18-st<metric('CompanionTop')+metric('CompanionPortraitHeight')?220:18,y:h-18-st,w:st,h:st};
+    for(const box of [fire,skill,speed,stick]) assert.ok(box.x>=0&&box.y>=0&&box.x+box.w<=w&&box.y+box.h<=h);
+    for(const [x,y] of [[fire,skill],[fire,speed],[skill,speed],[stick,fire],[stick,skill],[stick,speed]]) assert.ok(!intersects(x,y),'low landscape controls overlap '+w+'x'+h);
+    if(w>=720){
+      const dw=Math.min(340,Math.max(180,w-480));
+      const distance={x:(w-dw)/2,y:h-58,w:dw,h:22};
+      assert.ok(!intersects(distance,fire)&&!intersects(distance,skill)&&!intersects(distance,speed));
+    }
+  }
+
   for(const w of [320,360,390,430]) for(const h of [520,560,640,844,932]) for(const entries of [1,4,12]){
     const st=metric(h<metric('ShortHeight')?'MapSmall':'MapNormal'), aux=metric('AuxCompact'), atk=metric('AttackCompact'), dodge=metric('DodgeCompact');
     const stick={x:18,y:h-18-st,w:st,h:st};
