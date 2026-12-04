@@ -57,7 +57,7 @@ export function methodFor(src,{allowLocal=false}={}){
 export async function acquire(src,libDir,{allowLocal=false,maxBytes=500*1024*1024}={}){
   if(!/^[a-z0-9][a-z0-9_-]*$/i.test(String(src.id||''))||!candidateSources({externalSources:[src]},String(src.category||'')).length)return {id:src.id,status:'SOURCE_POLICY_REJECTED'};
   const method=methodFor(src,{allowLocal}),dest=path.join(libDir,src.id);
-  let sourceFileEvidence={},attempts=0,downloadFinalHost=null,downloadRedirectCount=0;
+  let sourceFileEvidence={},attempts=0,downloadFinalHost=null,downloadRedirectCount=0,activeDownloadUrl=src.downloadUrl,usingMirror=false;
   if(fs.existsSync(dest))return {id:src.id,status:'SKIPPED_EXISTS'};
   if(method==='manual')return {id:src.id,status:'MANUAL_DOWNLOAD_REQUIRED',hint:`${src.sourceUrl} 에서 zip을 받아 ${path.join(libDir,'_inbox')} 에 넣고: node tools/vibe-cc0-library.mjs ingest --source ${src.id}`};
   fs.mkdirSync(libDir,{recursive:true});
@@ -101,10 +101,11 @@ export async function acquire(src,libDir,{allowLocal=false,maxBytes=500*1024*102
             if(method==='zip'&&src.mareOfficialPack){
               // 공식 원본 주소에서 위임한 공개 HTTPS 다운로드 이동을 최대 10회 허용.
               // 매 연결의 실제 DNS 응답을 검증하고 그 IP에 연결한다. TLS 인증서 검증은 기본값 유지.
-              const origin=new URL(src.downloadUrl);
+              const origin=new URL(activeDownloadUrl);
               const packPath=/^\/media\/pages\/assets\/([a-z0-9-]+)\/[a-f0-9]+-[0-9]+\/(kenney_[a-z0-9_.-]+\.zip)$/;
               const localTest=allowLocal&&origin.protocol==='http:'&&origin.hostname==='127.0.0.1';
-              if(!packPath.test(origin.pathname)||(!localTest&&(origin.protocol!=='https:'||origin.host!=='kenney.nl'))||origin.username||origin.password||origin.search||origin.hash)
+              const mirrorAllowed=usingMirror&&/^[a-f0-9]{64}$/.test(src.downloadSha256||'')&&(localTest?new URL(src.downloadUrl).origin===origin.origin:origin.protocol==='https:'&&origin.host==='github.com'&&/^\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/releases\/download\/[A-Za-z0-9_.-]+\/kenney_[a-z0-9_.-]+\.zip$/.test(origin.pathname));
+              if((!mirrorAllowed&&(!packPath.test(origin.pathname)||(!localTest&&(origin.protocol!=='https:'||origin.host!=='kenney.nl'))))||origin.username||origin.password||origin.search||origin.hash)
                 return {id:src.id,status:'DOWNLOAD_FAILED',attempts,error:'OFFICIAL_PACK_URL_REJECTED'};
               const blocked=new BlockList();
               for(const [ip,bits] of [['0.0.0.0',8],['10.0.0.0',8],['100.64.0.0',10],['127.0.0.0',8],['169.254.0.0',16],['172.16.0.0',12],['192.0.0.0',24],['192.0.2.0',24],['192.88.99.0',24],['192.168.0.0',16],['198.18.0.0',15],['198.51.100.0',24],['203.0.113.0',24],['224.0.0.0',4],['240.0.0.0',4],['168.63.129.16',32]])blocked.addSubnet(ip,bits,'ipv4');
@@ -165,8 +166,15 @@ export async function acquire(src,libDir,{allowLocal=false,maxBytes=500*1024*102
               for await(const chunk of res.body){size+=chunk.length;if(size>limit)return {id:src.id,status:'DOWNLOAD_TOO_LARGE',attempts};chunks.push(Buffer.from(chunk))}
               buf=Buffer.concat(chunks,size);
               if(size>0){
-                if(method==='zip'&&src.mareOfficialPack&&(size<4||buf.readUInt32LE(0)!==0x04034b50))
+                if(method==='zip'&&src.mareOfficialPack&&(size<4||buf.readUInt32LE(0)!==0x04034b50)){
+                  // 등록된 동일 원본의 해시 고정 미러만 사용. 오류 HTML을 자산으로 인정하지 않는다.
+                  if(!usingMirror&&attempts<3&&src.mareMirrorZip&&/^[a-f0-9]{64}$/.test(src.downloadSha256||'')){
+                    activeDownloadUrl=src.mareMirrorZip;usingMirror=true;buf=null;size=0;
+                    console.log('VIBE_CC0_VERIFIED_MIRROR '+JSON.stringify({id:src.id,reason:'OFFICIAL_ZIP_RESPONSE_INVALID'}));
+                    continue;
+                  }
                   return {id:src.id,status:'DOWNLOAD_FAILED',attempts,error:'OFFICIAL_ZIP_RESPONSE_INVALID HTTP '+res.status};
+                }
                 break;
               }
               error='EMPTY_RESPONSE';transient=true;
@@ -185,7 +193,7 @@ export async function acquire(src,libDir,{allowLocal=false,maxBytes=500*1024*102
       }
       const digest=crypto.createHash('sha256').update(buf).digest('hex');
       if(src.downloadSha256&&digest!==String(src.downloadSha256).toLowerCase())return {id:src.id,status:'HASH_MISMATCH'};
-      sourceFileEvidence={downloadUrl:src.downloadUrl,sourceSha256:digest,sourceBytes:size,visualQualityApproved:false,runtimeVerified:false,...(downloadFinalHost?{downloadFinalHost,downloadRedirectCount}:{}),...(src.mareSharedArchive?{sharedArchive:src.mareSharedArchive.sourcePath}:{})};
+      sourceFileEvidence={downloadUrl:activeDownloadUrl,...(usingMirror?{officialDownloadUrl:src.downloadUrl,mirrorUsed:true}:{}),sourceSha256:digest,sourceBytes:size,visualQualityApproved:false,runtimeVerified:false,...(downloadFinalHost?{downloadFinalHost,downloadRedirectCount}:{}),...(src.mareSharedArchive?{sharedArchive:src.mareSharedArchive.sourcePath}:{})};
       if(method==='glb'){
         if(size<20||buf.toString('ascii',0,4)!=='glTF'||buf.readUInt32LE(4)!==2||buf.readUInt32LE(8)!==size)return {id:src.id,status:'INVALID_GLB'};
         let offset=12,doc=null,binLength=0,binSeen=false;
@@ -293,6 +301,14 @@ export function plan({registry,repoRoot,libDir,family=null,sourceId=null,max=2,d
             demand.push({demandId:row.id,sourceId:src.id,state:'OFFICIAL_PACK_POLICY_REJECTED'});continue;
           }
           src={...src,downloadUrl:req.officialZip,mareOfficialPack:true};
+          if(req.mirrorZip){
+            const mirror=req.mirrorZip;
+            const match=/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/releases\/download\/[A-Za-z0-9_.-]+\/(kenney_[a-z0-9_.-]+\.zip)$/.exec(String(mirror.url||''));
+            if(!match||match[1]!==url[2]||!/^[a-f0-9]{64}$/.test(mirror.sha256||'')){
+              demand.push({demandId:row.id,sourceId:src.id,state:'MIRROR_EVIDENCE_REJECTED'});continue;
+            }
+            src={...src,mareMirrorZip:mirror.url,downloadSha256:mirror.sha256};
+          }
           if(req.sharedArchive){
             let archive;
             try{
