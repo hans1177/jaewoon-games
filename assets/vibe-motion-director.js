@@ -3285,8 +3285,15 @@ export function evaluateMotionTransition({
       const joint=finding.region;
       for(let index=Math.max(1,finding.frameRange[0]);index<=Math.min(original.length-2,finding.frameRange[1]);index++){
         const before=original[index-1]?.jointPositions?.[joint],center=original[index]?.jointPositions?.[joint],after=original[index+1]?.jointPositions?.[joint];
-        if(!Array.isArray(before)||!Array.isArray(center)||!Array.isArray(after)||original[index]?.contacts?.[joint]?.planted===true)continue;
-        const desired=center.map((value,axis)=>(before[axis]+after[axis])/2-value);
+        const frame=original[index];
+        if(!Array.isArray(before)||!Array.isArray(center)||!Array.isArray(after)
+          ||frame?.contacts?.[joint]?.planted===true||frame?.attachments?.[joint]?.active===true)continue;
+        // 프레임 간격이 달라도 실제 시간 비율로 목표 자세를 계산한다.
+        // 접지와 무기/소품 결합 중인 관절은 원래 위치를 보존한다.
+        const leftTime=original[index-1].timeSeconds,rightTime=original[index+1].timeSeconds;
+        const t=(frame.timeSeconds-leftTime)/(rightTime-leftTime);
+        if(!Number.isFinite(t)||t<=0||t>=1)continue;
+        const desired=center.map((value,axis)=>before[axis]+(after[axis]-before[axis])*t-value);
         const distance=Math.hypot(...desired);
         if(!Number.isFinite(distance)||distance<=0)continue;
         const weight=Math.min(.5,maxCorrection/distance);
