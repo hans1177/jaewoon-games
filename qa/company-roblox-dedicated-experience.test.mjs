@@ -4205,6 +4205,7 @@ test('Mare Dropbox image review uses exact local pixels and existing approval le
   assert.ok(workflow.includes('node tools/company-shared-context.mjs\n          node tools/mare-essentia-upload-assets.mjs --dropbox-image-visual-review'));
   assert.ok(workflow.includes('"$asset_root"/APPROVED_IMAGES.json roblox-games/mare-essentia/assets-registered.json'));
   assert.ok(uploader.includes('MARE_DROPBOX_IMAGE_APPROVAL_REVALIDATION_REQUIRED'));
+  for(const reason of ['POLICY_DISABLED','LOCAL_RUNTIME_NOT_AUTHORIZED','VISION_MODEL_NOT_CONFIGURED','ECONNREFUSED','VISUAL_RESPONSE_INVALID','LOCAL_INFERENCE_FAILED']) assert.ok(uploader.slice(start,end).includes(reason),reason);
 });
 
 
@@ -4214,7 +4215,9 @@ test('Mare Blender preparation and preview are bounded without blocking image ap
   const images=workflow.indexOf('- name: Review Dropbox images before Blender');
   const blender=workflow.indexOf('- name: Prepare free Blender source preview');
   const ledger=workflow.indexOf('- name: Refresh asset practice ledger after Roblox registration');
-  assert.ok(images>=0&&images<blender&&blender<ledger);
+  const recovery=workflow.indexOf('id: card_recovery');
+  const registration=workflow.indexOf('id: asset_registration');
+  assert.ok(images>=0&&images<recovery&&recovery<registration&&registration<blender&&blender<ledger);
   const setup=workflow.slice(blender,ledger);
   assert.match(setup,/timeout-minutes: 5/);
   assert.ok(setup.includes('sudo timeout --kill-after=5s 45s apt-get'));
