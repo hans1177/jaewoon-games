@@ -1335,6 +1335,8 @@ function NavalBattle.play(opts)
 	cam.FieldOfView = 62
 
 	local battleViewport = cam.ViewportSize -- [상단 HUD] 폰 가로/세로에서 체력·바람·전술을 분리한다.
+	local thumbLandscape = MOBILE_VFX and battleViewport.X >= 520 and battleViewport.X > battleViewport.Y
+	local lowLandscape = thumbLandscape and battleViewport.Y < MobileUI.ShortHeight
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "BattleGui"
 	gui.ResetOnSpawn = false
@@ -1528,8 +1530,14 @@ function NavalBattle.play(opts)
 	do
 		local function layoutAdvice()
 			local width = if gui.AbsoluteSize.X > 0 then gui.AbsoluteSize.X else battleViewport.X
-			adviceLine.Position = UDim2.fromScale(0.5, 0.62)
-			adviceLine.Size = UDim2.fromOffset(math.min(304, math.floor(width * 0.47)), MobileUI.CompanionPortraitHeight)
+			if thumbLandscape then
+				-- 조타와 우측 기술 사이에서 장전·거리 표시를 가리지 않는다.
+				adviceLine.Position = UDim2.new(0.5, 0, 1, if battleViewport.Y < 420 then -100 else -136)
+				adviceLine.Size = UDim2.fromOffset(math.min(304, math.max(120, width - 368)), MobileUI.CompanionPortraitHeight)
+			else
+				adviceLine.Position = UDim2.fromScale(0.5, 0.62)
+				adviceLine.Size = UDim2.fromOffset(math.min(304, math.floor(width * 0.47)), MobileUI.CompanionPortraitHeight)
+			end
 		end
 		layoutAdvice()
 		gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutAdvice)
@@ -2097,7 +2105,8 @@ function NavalBattle.play(opts)
 	do
 		local compact = MOBILE_VFX and (battleViewport.X < 520 or battleViewport.X <= battleViewport.Y)
 		local size = if compact then MobileUI.AuxCompact elseif MOBILE_VFX then MobileUI.AuxNormal else 60
-		speedBtn = mkBtn("가속", UDim2.new(1, -24, 1, -24),
+		local right = if thumbLandscape then -24 - MobileUI.AttackNormal - MobileUI.Gap * 2 else -24
+		speedBtn = mkBtn("가속", UDim2.new(1, right, 1, -24),
 			UDim2.fromOffset(size, size), Vector2.new(1, 1), "Menu/naval_speed")
 	end
 	speedBtn.TextSize = 12
@@ -2119,7 +2128,8 @@ function NavalBattle.play(opts)
 			portrait.ImageRectSize = data[3] or Vector2.zero
 			portrait.ScaleType = Enum.ScaleType.Crop
 			portrait.Size = if index == 1 then UDim2.fromOffset(28, 34) else UDim2.fromOffset(44, 44)
-			portrait.Position = UDim2.fromOffset(16 + math.max(0, index - 2) * 48, if index == 1 then 92 else 130)
+			portrait.Position = if lowLandscape then UDim2.fromOffset(if index == 1 then 16 else 48 + (index - 2) * 48, 92)
+				else UDim2.fromOffset(16 + math.max(0, index - 2) * 48, if index == 1 then 92 else 130)
 			portrait.Parent = gui
 			Instance.new("UICorner", portrait).CornerRadius = UDim.new(0, 5)
 			if portrait:IsA("ImageButton") then
@@ -2134,7 +2144,7 @@ function NavalBattle.play(opts)
 			end
 		end
 		if not opts.cardOnly and opts.crewPortraits and ((opts.crewPortraits[1] and opts.crewPortraits[1][1]) or #opts.crewPortraits > 1) then
-			skip.Position = UDim2.fromOffset(94, 92)
+			skip.Position = UDim2.fromOffset(if lowLandscape then 148 else 94, 92)
 		end
 	end
 	local phase = "duel" -- duel → board → end (도주 중엔 fleeing)
@@ -2209,16 +2219,14 @@ function NavalBattle.play(opts)
 			meName.TextTruncate = Enum.TextTruncate.AtEnd
 		end
 	end
-	-- [낮은 가로폰] 포격·특화·가속을 한 줄에 배치해 전술/선단 표시와 전장을 가리지 않는다.
-	-- 세로폰 및 일반 화면의 기존 조작 배치·터치 규격은 유지한다.
+	-- [가로폰 엄지 조작] 큰 포격은 오른쪽 아래, 특화는 안쪽 위, 가속은 안쪽 아래.
+	-- 기존 버튼 규격과 입력은 그대로 두고 세 버튼의 이동 거리와 오터치를 줄인다.
 	for i, sk in SKILLS do
-		if MOBILE_VFX and battleViewport.X >= 560 and battleViewport.X > battleViewport.Y
-			and battleViewport.Y < MobileUI.ShortHeight then
+		if thumbLandscape then
 			local attack, special, aux = MobileUI.AttackNormal, MobileUI.DodgeNormal, MobileUI.AuxNormal
 			local gap = MobileUI.Gap * 2
-			sk.x = if i == 1 then -(24 + aux + gap + attack / 2)
-				else -(24 + aux + gap + attack + gap + special / 2)
-			sk.y = -24 - attack / 2
+			sk.x = if i == 1 then -24 - attack / 2 else -24 - attack - gap - special / 2
+			sk.y = if i == 1 then -24 - attack / 2 else -24 - aux - gap - special / 2
 		elseif battleViewport.X < 480 then
 			-- [세로 폰 우측 열] 기술 2개를 가속 위로 쌓아 왼쪽 조타와 겹치지 않게 한다.
 			sk.x = -72
@@ -2346,7 +2354,7 @@ function NavalBattle.play(opts)
 	-- 적선까지 거리 표시
 	local distLabel = label(gui, "", 15, Color3.fromRGB(255, 255, 255))
 	distLabel.AnchorPoint = Vector2.new(0.5, 1)
-	distLabel.Position = UDim2.new(0.5, 0, 1, -36)
+	distLabel.Position = UDim2.new(0.5, 0, 1, if thumbLandscape then -28 else -36)
 	distLabel.Size = UDim2.fromOffset(math.min(340, math.max(180, battleViewport.X - (if MOBILE_VFX and battleViewport.Y < MobileUI.ShortHeight then 480 else 440))), 22)
 	distLabel.Visible = not opts.cardOnly and battleViewport.X >= 720 -- [모바일] 전술판에 거리·장전 상태 통합
 	-- 적선이 화면 밖이면 가장자리에 방향 화살표
@@ -2375,7 +2383,11 @@ function NavalBattle.play(opts)
 			local width = if size.X > 0 then size.X else battleViewport.X
 			local height = if size.Y > 0 then size.Y else battleViewport.Y
 			local top = if width < MobileUI.CompanionNarrowWidth then MobileUI.CompanionNarrowTop else MobileUI.CompanionTop
-			stickBase.Position = UDim2.new(0, if width > height and width >= MobileUI.CompanionNarrowWidth and height - 18 - stickBase.Size.Y.Offset < top + MobileUI.CompanionPortraitHeight then 220 else 18, 1, -18)
+			if lowLandscape then
+				stickBase.Position = UDim2.new(0, 18, 1, -18)
+			else
+				stickBase.Position = UDim2.new(0, if width > height and width >= MobileUI.CompanionNarrowWidth and height - 18 - stickBase.Size.Y.Offset < top + MobileUI.CompanionPortraitHeight then 220 else 18, 1, -18)
+			end
 		end
 		layoutStick()
 		gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutStick)
