@@ -1,9 +1,14 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-04 04:29 UTC
+갱신: 2026-12-04 07:04 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-04T07:04Z | `/Vibe2Transfer/inbox/Naval/sea_arabian_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T07:04Z | `/Vibe2Transfer/inbox/Naval/sea_atlantic_islands_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T07:04Z | `/Vibe2Transfer/inbox/Naval/sea_baltic_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T07:04Z | `/Vibe2Transfer/inbox/Naval/sea_bengal_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T07:04Z | `/Vibe2Transfer/inbox/Naval/sea_biscay_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ency_tab_sheet.png` | 후보 반입 |  |
 | 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_cardhub_bg_lost.jpg` | 후보 반입 |  |
 | 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_cardhub_bg_europe.jpg` | 후보 반입 |  |
@@ -79,8 +84,3 @@
 | 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_t_boatswain.png` | 후보 반입 |  |
 | 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_h_ottoman.png` | 후보 반입 |  |
 | 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_t_master_gunner.png` | 후보 반입 |  |
-| 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_h_france.png` | 후보 반입 |  |
-| 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_h_netherlands.png` | 후보 반입 |  |
-| 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_h_swahili.png` | 후보 반입 |  |
-| 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_h_malabar.png` | 후보 반입 |  |
-| 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/comp_h_new_spain.png` | 후보 반입 |  |
