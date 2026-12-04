@@ -421,8 +421,9 @@ test('game-primary reserve awakens the existing asset lane for canonically eligi
   assert.ok(reserve.includes('actions/workflows/vibe2-continuous-core.yml/runs'));
   for(const status of ['queued','in_progress','pending','requested'])
     assert.ok(reserve.includes('gh api --paginate --slurp "$asset_wake_api?status='+status+'&per_page=100"'));
-  assert.ok(!reserve.includes('rows.length>=100'));
   const script=reserve.split("<<'ASSET_WAKE_CHECK'")[1].split('ASSET_WAKE_CHECK')[0].trim();
+  // 다른 기존 예약 복구용 조회는 이 자산 호출 검사 범위에 포함하지 않는다.
+  assert.ok(!script.includes('rows.length>=100'));
   const run=(statuses)=>{
     const files=Object.fromEntries(['queued','running','pending','requested'].map(status=>[status,JSON.stringify(statuses[status]||[{total_count:0,workflow_runs:[]}])]));
     const exit={};
