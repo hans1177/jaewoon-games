@@ -725,7 +725,10 @@ m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 repo="hans1177/jaewoon-games";sha="a"*40;base="b"*40
 paths=["game-development-sync.yml","company-security-immune.yml","main-write-guard.yml","owner-roblox-dedicated-private-experiences.yml"]
 def simulate(mode):
-    calls=[]
+    calls=[]; main_reads=[]
+    validated = mode in ("stale_validated", "approval_stale_validated")
+    if validated: os.environ["MAINTENANCE_VALIDATED_MAIN"]=base
+    else: os.environ.pop("MAINTENANCE_VALIDATED_MAIN",None)
     os.environ["MARE_MAINTENANCE_REFRESH_TOKEN"] = "" if mode=="stale_noauth" else "test-app-token"
     os.environ["MAINTENANCE_EVENT_HEAD"] = ("c"*40 if mode=="event_stale" else sha) if mode.startswith("event_") else ""
     os.environ["MAINTENANCE_EVENT_PRS"] = "[1,1]" if mode!="event_invalid" else "[true]"
@@ -741,8 +744,11 @@ def simulate(mode):
         if not path.endswith("/update-branch"): assert token is None
         if path.startswith("search/issues?"):
             assert not mode.startswith("event_")
-            return 0,{"items":[{"number":1}]}
-        if path.endswith("/files?per_page=100"):return 0,[{"filename":p,"status":"modified"} for p in files]
+            assert "base%3Amain" in path and "draft%3Afalse" in path
+            return 0,{"items":[{"number":1},{"number":2}] if validated else [{"number":1}]}
+        if path.endswith("/files?per_page=100"):
+            assert mode!="large_scope"
+            return 0,[{"filename":p,"status":"modified"} for p in files]
         if "/actions/runs?" in path:
             rows=[{"id":i,"path":".github/workflows/"+p,"event":"pull_request","head_sha":sha,"head_repository":{"full_name":repo},"pull_requests":[{"number":1,"head":{"sha":sha},"base":{"sha":base}}],"status":"completed","conclusion":"success"} for i,p in enumerate(paths,1)]
             if mode in ("visual","visual_missing","visual_noqa"):
@@ -757,7 +763,9 @@ def simulate(mode):
             if mode=="failure":rows[1]["conclusion"]="failure"
             if mode in ("pending","unstable_pending","stale_pending"):rows[2]["status"]="in_progress"
             return 0,{"workflow_runs":rows}
-        if path.endswith("/git/ref/heads/main"):return 0,{"object":{"sha":"c"*40 if mode in ("stale","stale_pending","stale_noauth","approval_stale","approval_failure","approval_foreign") else base}}
+        if path.endswith("/git/ref/heads/main"):
+            main_reads.append(path)
+            return 0,{"object":{"sha":"c"*40 if (validated and len(main_reads)>1) or mode in ("stale","stale_pending","stale_noauth","approval_stale","approval_failure","approval_foreign") else base}}
         if "/compare/" in path:
             assert path.endswith(("b" if mode=="approval_current" else "c")*40+"..."+sha)
             return 0,{"behind_by":0 if mode=="approval_current" else 1}
@@ -766,14 +774,16 @@ def simulate(mode):
             calls.append("refresh");return 0,{}
         if path.endswith("/pulls/1"):
             assert mode!="event_invalid"
-            return 0,pr
+            return 0,dict(pr,changed_files=101) if mode=="large_scope" else pr
         if path.endswith("/merge"):calls.append("merge");return 0,{"merged":True,"sha":"c"*40}
         if path.endswith("/dispatches"):assert "owner-mare-essentia-assets.yml" in path;calls.append("dispatch");return 0,{}
         raise AssertionError(path)
     m.gh=gh
     assert m.maintenance_ready(repo)==0
     assert calls==(["merge","dispatch"] if mode in ("ok","visual","event_ok") else ["refresh"] if mode in ("stale","approval_stale") else []),(mode,calls)
-for mode in ("ok","noqa","unrelated","missing","failure","pending","visual","visual_missing","visual_noqa","unstable","unstable_pending","stale","stale_pending","stale_noauth","approval_stale","approval_current","approval_failure","approval_foreign","event_ok","event_stale","event_invalid"):simulate(mode)
+    if validated: assert len(main_reads)==2,(mode,main_reads)
+    os.environ.pop("MAINTENANCE_VALIDATED_MAIN",None)
+for mode in ("ok","noqa","unrelated","missing","failure","pending","visual","visual_missing","visual_noqa","unstable","unstable_pending","stale","stale_pending","stale_noauth","approval_stale","approval_current","approval_failure","approval_foreign","event_ok","event_stale","event_invalid","large_scope","stale_validated","approval_stale_validated"):simulate(mode)
 `;
   execFileSync('python3',['-c',code],{stdio:'pipe'});
 });
