@@ -2874,3 +2874,11 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `cardart/` | event_title_ship.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_title_ship.jpg |
 | `cardart/` | event_title_parchment.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_title_parchment.jpg |
 | `cardart/` | event_title_sea.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_title_sea.jpg |
+| `cardart/` | event_boston_tea.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_boston_tea.jpg |
+| `cardart/` | event_bumper_harvest.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_bumper_harvest.jpg |
+| `cardart/` | event_cook_voyage.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_cook_voyage.jpg |
+| `cardart/` | event_canton_system.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_canton_system.jpg |
+| `cardart/` | event_fish_shoal.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_fish_shoal.jpg |
+| `cardart/` | event_calm_seas.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_calm_seas.jpg |
+| `cardart/` | event_canal_opened.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_canal_opened.jpg |
+| `cardart/` | event_festival.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_festival.jpg |
