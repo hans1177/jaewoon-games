@@ -194,6 +194,36 @@
 
 ---
 
+### 5-1. 2026-12-04 카드배틀 메뉴 부족 원화 제작 지시 (3순위)
+
+5절의 총 44개 등록 키 중 ui_frame_legend만 기존 등록 확인, 나머지 43개는 미등록이다. 기존 전설 프레임은 실제 품질을 확인하여 적합하면 재사용한다. 아래 진영 키는 BoardingCards.FactionOrder의 실제 7개 ID이며 기존 게임 규칙은 변경하지 않는다.
+
+| 진영 | 허브 배경 | 전투판 | 판 보석 | 카드 뒷면 | 독립 제작 테마 |
+|---|---|---|---|---|---|
+| europe | ui_cardhub_bg_europe.jpg | ui_board_europe.jpg | ui_round_gem_europe.png | ui_cardback_europe.png | 참나무·남색·금·나침반 |
+| east_asia | ui_cardhub_bg_east_asia.jpg | ui_board_east_asia.jpg | ui_round_gem_east_asia.png | ui_cardback_east_asia.png | 붉은 칠 목재·검정·적색·파도 |
+| new_world | ui_cardhub_bg_new_world.jpg | ui_board_new_world.jpg | ui_round_gem_new_world.png | ui_cardback_new_world.png | 마호가니·청록·금·태양 |
+| middle_east | ui_cardhub_bg_middle_east.jpg | ui_board_middle_east.jpg | ui_round_gem_middle_east.png | ui_cardback_middle_east.png | 티크·녹색·금·기하 문양 |
+| southeast_asia | ui_cardhub_bg_southeast_asia.jpg | ui_board_southeast_asia.jpg | ui_round_gem_southeast_asia.png | ui_cardback_southeast_asia.png | 대나무 장식·주황·녹색·연꽃 |
+| africa | ui_cardhub_bg_africa.jpg | ui_board_africa.jpg | ui_round_gem_africa.png | ui_cardback_africa.png | 흑단·황토·녹색·기하 직물 |
+| lost | ui_cardhub_bg_lost.jpg | ui_board_lost.jpg | ui_round_gem_lost.png | ui_cardback_lost.png | 안개 낀 회색 목재·은빛·미지의 해도 |
+
+| 파일 | 수량·규격 | 개별 제작 지시 |
+|---|---|---|
+| ui_frame_common.png, ui_frame_rare.png, ui_frame_epic.png, ui_frame_hero.png | 4 · 700×1000 RGBA | 각각 철색·청색 강철·보라 법랑·월계 금세공. 원화 중앙 투명, 숫자 및 이름 공간 확보 |
+| ui_frame_legend.png | 기존 1 · 700×1000 RGBA 목표 | 금세공 전설 프레임, 기존 등록 원본 우선 검토 |
+| ui_frame_special.png, ui_frame_artifact.png | 2 · 700×1000 RGBA | 전술용 해도·봉인 문양 / 장비용 금속·가죽 공구 문양. 중앙 투명 |
+| ui_keyword_icons.png | 1 · 1024×1024 RGBA | 6절 지정 16칸 순서, 각 칸 동일 여백·청동 명암 |
+| ui_coin_toss.png | 1 · 512×512 RGBA | 8프레임 가로, 64×512 균등 셀 내부에 동전 전체가 들어가게, 회전 각도 연속 |
+| ui_chest_common.png, ui_chest_rare.png, ui_chest_epic.png, ui_chest_legend.png | 4 · 768×768 RGBA | 각 등급별 닫힘·금빛 틈·열림 3상태, 동일 상자 형태 및 균등 칸 |
+| ui_anchor_vs.png | 1 · 512×512 RGBA | 교차 닻과 밧줄, 한눈에 구분 |
+| ui_rank_badges.png | 1 · 1280×256 RGBA | 5개 계급 문장, 256px 균등 칸 |
+| ui_pass_stamp.png | 1 · 512×256 RGBA | 밀랍·닻 도장, 글자 없이 문양만 |
+
+보상 상자 4개 접미사는 기존 지시의 등급명에 맞춘 제작 파일명이다. 기존 코드에서 정확한 대응 키를 검증해 연결하며 실제 보상 규칙을 변경하지 않는다. 진영별 28개 원화와 나머지 16개를 합쳐 44개 키다. 각 진영 배경/판은 1080×1920 JPG, 뒷면은 700×1000 PNG, 보석은 256×256 PNG. 6절 공통 프롬프트와 표의 테마를 결합해 서로 다른 구성으로 제작한다. 단순 색상 변경·타사 그림 복제 금지.
+
+원본·기존 승인·등록표 먼저 확인 → 개별 제작 → 풀컬러 RGB/RGBA·알파·규격·해시·시각 검수 → /Vibe2Transfer/inbox/CardArt/ 지정 이름 입고 → 기존 승인·등록기 → 실제 번호·권한·AssetIds → 기존 카드 허브/덱/대결/보상 표시 함수 연결 → 모바일 촬영. 카드 프레임 중앙 투명도, 글자와 점수 가독성, 실제 카드 크기 및 조작 영역을 확인한다. 새 원화 키의 실제 표시 연결은 별도 작업이며 업로드만으로 완료가 아니다. 기존 카드·저장·규칙 보존, 무료 정책, 새 등록기 금지.
+
 ## 6. ChatGPT 프롬프트 (복사해서 사용)
 
 **공통 붙임말(모든 그림 앞에):**

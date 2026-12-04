@@ -101,6 +101,13 @@ try{
     [30,{RAGE_SKELETON:2,BEAR:3,MOUNTED_ORC:5}]
    ]);
    for(let round=2;round<=30;round++){
+    // 실제 터치 위치에서 초상화·전장 레이어가 고정 버튼을 가리지 않아야 한다.
+    const hit=await game.locator('#endTurn').evaluate(button=>{
+     const r=button.getBoundingClientRect();
+     const target=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+     return {reachable:button.contains(target),target:target?.className||target?.id||target?.tagName||null};
+    });
+    assert.equal(hit.reachable,true,'CARD_WARS_END_TURN_TOUCH_BLOCKED_'+round+':'+JSON.stringify(hit.target));
     await game.locator('#endTurn').click({timeout:12000});
     await game.waitForFunction(n=>{
      const saved=JSON.parse(localStorage.getItem('card-grid-duel-progress-v1')||'null');

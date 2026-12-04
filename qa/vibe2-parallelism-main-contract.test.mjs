@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import {execFileSync} from 'node:child_process';
+import {runInNewContext} from 'node:vm';
 
 const runner=fs.readFileSync('.github/workflows/vibe2-24h-runner.yml','utf8');
 const core=fs.readFileSync('.github/workflows/vibe2-continuous-core.yml','utf8');
@@ -30,7 +31,7 @@ test('Recovery Fast coalesces redundant control wakes without serializing game-p
   assert.doesNotMatch(recoveryFast,/sparse-checkout set --cone \.vibe2/);
   assert.match(recoveryFast,/VIBE2_RECOVERY_FAST_SPARSE=CONTROL_QUEUES_ONLY/);
   assert.match(recoveryFast,/git -C "\$control" checkout HEAD/);
-  assert.match(recoveryFast,/\n  recover:\n    runs-on: ubuntu-slim\n    timeout-minutes: 6/);
+  assert.match(recoveryFast,/\n  recover:\n    runs-on: ubuntu-slim\n(?:    #[^\n]+\n)?    timeout-minutes: 12/);
   assert.doesNotMatch(recoveryFast,/game-primary.*concurrency|F0.*concurrency|F9.*concurrency/i);
   assert.equal(roadmap.fixedAutonomousDevelopmentOperatingContract.repeatDevelopmentConcurrency.fixedSlots,128);
 });
@@ -60,6 +61,26 @@ test('Recovery Fast skips no-op control writes but persists newly created or cha
     recovery.tasks[0].status='requeued';
     fs.writeFileSync(files[2],JSON.stringify(recovery));
     assert.notEqual(digest(),original,'real recovery state must still persist');
+  }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+
+test('Recovery Fast stages only changed queues and keeps legacy migration and changed game queue packing',()=>{
+  const guard=recoveryFast.indexOf('if [ "$game_queue_was_packed" = "1" ] && [ "$game_state_before" = "$game_state_after" ]; then');
+  const pack=recoveryFast.indexOf('storage-pack --queue=.vibe2/queue.json');
+  const stageGame=recoveryFast.indexOf('git add .vibe2/queue.json',pack);
+  const stageSystem=recoveryFast.indexOf('git add .vibe2/system-ai-queue.json .vibe2/recovery-queue.json',pack);
+  assert.ok(guard>=0&&pack>guard&&stageGame>pack&&stageSystem>stageGame);
+  assert.match(recoveryFast,/game_queue_was_packed=.*queueStorage/);
+  assert.match(recoveryFast,/game_state_before=.*semantic_queue_digest_js/);
+  assert.match(recoveryFast,/game_state_after=.*semantic_queue_digest_js/);
+  const block=recoveryFast.slice(guard,stageSystem).split('\n').map(line=>line.trim()).join('\n');
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe2-recovery-pack-'));
+  try{
+    for(const [packed,before,after,expected] of [['1','same','same',false],['1','before','after',true],['0','same','same',true]]){
+      const output=execFileSync('bash',['-c',`set -e\nnode(){ echo PACK; }\ngit(){ echo STAGE_GAME; }\n${block}`],{cwd:root,encoding:'utf8',env:{...process.env,game_queue_was_packed:packed,game_state_before:before,game_state_after:after,GITHUB_WORKSPACE:root}});
+      assert.equal(output.includes('PACK\n'),expected);
+      assert.equal(output.includes('STAGE_GAME'),expected);
+    }
   }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
 
@@ -387,17 +408,38 @@ test('existing Vibe2 GAME_PRIMARY executor uses all 128 fixed repeat-development
   assert.ok(runner.includes("VIBE2_ASSET_DEVELOPMENT_MAX: '63'"));
 });
 
-test('game-primary reserve awakens the existing asset lane only for queued asset priority conflicts',()=>{
+test('game-primary reserve awakens the existing asset lane for canonically eligible work without a game conflict',()=>{
   const workflow=fs.readFileSync('.github/workflows/vibe2-continuous-core.yml','utf8');
   const start=workflow.indexOf('      - name: Reserve conflict-free DAG batch');
   const end=workflow.indexOf('      - name: Record asset no-model cache bypass',start);
   assert.ok(start>=0&&end>start);
   const reserve=workflow.slice(start,end);
-  assert.ok(reserve.includes("grep -q '=>queued-asset-reservation-priority@'"));
+  assert.ok(reserve.includes("jq -e '.scheduler.assetRefillReady == true'"));
+  assert.ok(!reserve.includes("grep -q '=>queued-asset-reservation-priority@'"));
+  assert.ok(reserve.includes("-f 'inputs[lane_max]=63'"));
   assert.ok(reserve.includes('VIBE2_ASSET_PRIORITY_WAKE=DISPATCHED_EXISTING_ASSET_LANE'));
-  assert.ok(reserve.includes('actions/runs?status=queued&per_page=100'));
-  assert.ok(reserve.includes('actions/runs?status=in_progress&per_page=100'));
-  assert.ok(reserve.includes('rows.length>=100'));
+  assert.ok(reserve.includes('actions/workflows/vibe2-continuous-core.yml/runs'));
+  for(const status of ['queued','in_progress','pending','requested'])
+    assert.ok(reserve.includes('gh api --paginate --slurp "$asset_wake_api?status='+status+'&per_page=100"'));
+  const script=reserve.split("<<'ASSET_WAKE_CHECK'")[1].split('ASSET_WAKE_CHECK')[0].trim();
+  // 다른 기존 예약 복구용 조회는 이 자산 호출 검사 범위에 포함하지 않는다.
+  assert.ok(!script.includes('rows.length>=100'));
+  const run=(statuses)=>{
+    const files=Object.fromEntries(['queued','running','pending','requested'].map(status=>[status,JSON.stringify(statuses[status]||[{total_count:0,workflow_runs:[]}])]));
+    const exit={};
+    try {
+      runInNewContext(script,{require:()=>({readFileSync:file=>files[file.match(/wake-(.*)\.json$/)[1]]}),console:{error:()=>{}},
+        process:{exit:code=>{exit.code=code;}}});
+    } catch(error){assert.fail(error);}
+    return exit.code;
+  };
+  const make=(id,lane='game-primary')=>({id,path:'.github/workflows/vibe2-continuous-core.yml',display_title:'Vibe2 Continuous Core · workflow_dispatch · '+lane});
+  const first=Array.from({length:100},(_,i)=>make(i+1));
+  assert.equal(run({queued:[{total_count:101,workflow_runs:first},{total_count:101,workflow_runs:[make(101)]}]}),0);
+  assert.equal(run({queued:[{total_count:101,workflow_runs:first},{total_count:101,workflow_runs:[make(101,'asset-development')]}]}),1);
+  assert.equal(run({queued:[{total_count:101,workflow_runs:first}]}),2);
+  assert.equal(run({pending:[{total_count:1,workflow_runs:[make(102,'asset-development')]}]}),1);
+  assert.equal(run({requested:[{total_count:1,workflow_runs:[make(103,'asset-development')]}]}),1);
   assert.ok(reserve.includes("run.path==='.github/workflows/vibe2-continuous-core.yml'"));
   assert.ok(reserve.includes("-f 'inputs[execution_lane]=asset-development'"));
   assert.ok(reserve.includes('VIBE2_ASSET_PRIORITY_WAKE=DEDUPED_OR_UNKNOWN'));
@@ -459,4 +501,33 @@ test('Vibe2 native DCC reuses verified free Blender cache and keeps real authori
   assert.match(scope,/node --input-type=module/);
   assert.ok(scope.includes('executeDeclaredNativeDccAuthoringVerification({cwd:root,order})'));
   assert.ok(scope.includes('NATIVE_DCC_AUTHORING_EXECUTION_REQUIRED'));
+});
+
+// 원본 미확보는 통과가 아니다. 잠금된 후보 작업에서 실물 제작 검증을 다시 수행한다.
+test('Roblox pinned gap defers only pre-download DCC verification without claiming success',()=>{
+  const start=core.indexOf('          const deferPinnedSourceVerification=');
+  const end=core.indexOf("          fs.writeFileSync('/tmp/vibe2-dcc-authoring-evidence.json'",start);
+  assert.ok(start>=0&&end>start);
+  const fragment=core.slice(start,end)+'\nresult;';
+  const hash='a'.repeat(64),source='assets/external/simple-rpg/prop.obj';
+  const recipe={automaticLibraryDerivative:true,librarySourceAssetId:'shared-original-'+hash.slice(0,16),sourceModel:source,librarySourceSha256:hash};
+  const entry={sourceType:'SHARED_ORIGINAL_ARCHIVE',downloaded:false,acquisitionState:'PINNED_ARCHIVE_ON_DEMAND_DOWNLOAD_REQUIRED',sourceId:recipe.librarySourceAssetId,localSourcePath:source,sourceHash:hash};
+  const row={action:'ACQUIRE_ADAPT',reason:'CURRENT_GAME_MISSING_ROLE_CC0_SOURCE',automaticSourceSelectionAuthorized:true,externalAcquisition:entry};
+  const order={target:'roblox',compiledWorkContract:{workLock:{requiredBeforeSourceWrite:true}},assetProduction:{nativeAuthoringExecution:{dcc:{executionRecipes:[recipe]}},assetSupplySummary:{nextActions:[row]}}};
+  let calls=0;
+  const mod={assetDevelopmentTask:()=>true,executeDeclaredNativeDccAuthoringVerification:()=>{calls++;return {required:true,executed:true};}};
+  const run=o=>runInNewContext(fragment,{order:o,mod,root:'.'});
+  const deferred=run(order);
+  assert.equal(deferred.status,'PENDING_LOCKED_CANDIDATE_SOURCE_HYDRATION');
+  for(const key of ['executed','candidateUsable','persistedForCandidate','allRecipesPassed'])assert.equal(deferred[key],false);
+  assert.equal(calls,0);
+  for(const mutate of [o=>o.target='unity',o=>o.compiledWorkContract.workLock.requiredBeforeSourceWrite=false,o=>o.assetProduction.assetSupplySummary.nextActions[0].externalAcquisition.downloaded=true,o=>o.assetProduction.assetSupplySummary.nextActions[0].externalAcquisition.sourceHash='b'.repeat(64)]){
+    const copy=structuredClone(order);mutate(copy);assert.equal(run(copy).executed,true);
+  }
+  assert.equal(calls,4);
+  const worker=fs.readFileSync('tools/vibe2-source-worker.mjs','utf8');
+  const download=worker.indexOf('VIBE2_SELECTED_ASSET_DOWNLOAD=');
+  const execute=worker.indexOf('executeDeclaredNativeDccAuthoringVerification({cwd,order,persistCandidateOutputs:true})',download);
+  assert.ok(download>=0&&execute>download);
+  assert.match(worker.slice(execute,execute+700),/NATIVE_DCC_CANDIDATE_PERSISTENCE_REQUIRED/);
 });

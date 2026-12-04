@@ -83,22 +83,30 @@ return function(D, S)
 			end
 		end
 		local bonusHull = S.State.fleetHull(state)
+		-- 구매형 호위함은 기존 저장 수량만 사용하며, 소형 브리간틴의 포문을 선단과 같은 60% 비율로 환산한다.
+		-- 별도 선체/보상/저장 키는 만들지 않는다.
+		local escortCount = math.clamp(math.floor(state.escorts or 0), 0, 3)
+		local escortDef = D.Ships.Ships.brigantine
+		local escortCannons = if escortDef then math.floor(escortCount * escortDef.cannons * 0.6) else 0
 		local trait = def.trait or {}
 		local sup: any = S.Cardbook.navalSupport(state) -- 덱의 지식 카드가 자동으로 거드는 효과
+		local duty = S.Perk.navalDuty(state, true)
 		return {
 			name = if #state.fleet > 0 then string.format("우리 선단(%d척)", #state.fleet + 1) else "우리 배",
 			hull = state.ship.hull + bonusHull,
 			maxHull = def.hull + bonusHull,
 			crew = state.ship.crew,
 			maxCrew = def.crew,
-			cannons = def.cannons + S.State.fleetCannons(state),
-			speed = def.speed * (1 + (trait.sail or 0)) + sup.speed,
+			cannons = def.cannons + S.State.fleetCannons(state) + escortCannons,
+			escortCount = escortCount,
+			speed = (def.speed * (1 + (trait.sail or 0)) + sup.speed) * (1 + duty.speed),
 			steam = def.steam,
 			fuel = if def.steam then (state.cargo.coal or 0) else 0,
 			-- [지역별 전투 특화] 서버가 계산한 포격·백병전 결과가 유일한 기준.
-			cannonMult = 1 + S.State.techSum(state, "cannonMult") + S.Perk.cannonBonus(state) + S.Shipyard.cannonMult(state) + 0.02 * (battleLv - 1) + sup.cannonMult + (trait.cannon or 0),
-			meleeMult = 1 + 0.03 * (battleLv - 1) + sup.meleeMult + (trait.melee or 0),
-			pumpReduction = S.State.techSum(state, "pumpReduction") + sup.pump,
+			cannonMult = 1 + S.State.techSum(state, "cannonMult") + S.Perk.cannonBonus(state) + S.Shipyard.cannonMult(state) + 0.02 * (battleLv - 1) + sup.cannonMult + (trait.cannon or 0) + duty.cannon,
+			meleeMult = 1 + 0.03 * (battleLv - 1) + sup.meleeMult + (trait.melee or 0) + duty.melee,
+			pumpReduction = S.State.techSum(state, "pumpReduction") + sup.pump + duty.pump,
+			duty = duty,
 			cardSupport = sup,
 			skills = skills,
 			level = battleLv,
@@ -113,11 +121,11 @@ return function(D, S)
 		return math.max(1, base + bonus + math.floor(rng() * 3) - 1)
 	end
 
-	-- 해전 결과를 상태에 반영한다 (pb: 미리 계산해 둔 전투 결과)
-	local function settle(state, msgs, pb)
+	-- 일반 해전과 보스전은 같은 선단 피해 정산을 사용한다.
+	local function applyHullDamage(state, battleHull)
 		-- 선단의 보태진 선체는 기함이 아니라 선단 전체가 나눠 입는다: 받은 피해를 기함·선단 배에 나눈다
 		local bonus = S.State.fleetHull(state)
-		local damage = math.max(0, state.ship.hull + bonus - math.floor(pb.hull))
+		local damage = math.max(0, state.ship.hull + bonus - math.floor(battleHull))
 		local flagshipShare = if bonus > 0 then math.floor(damage * 0.6) else damage
 		state.ship.hull = math.max(1, state.ship.hull - flagshipShare)
 		local rest = damage - flagshipShare
@@ -126,6 +134,11 @@ return function(D, S)
 			f.hull = math.max(1, f.hull - take)
 			rest -= take
 		end
+	end
+
+	-- 해전 결과를 상태에 반영한다 (pb: 미리 계산해 둔 전투 결과)
+	local function settle(state, msgs, pb)
+		applyHullDamage(state, pb.hull)
 		state.ship.crew = math.max(1, math.floor(pb.crew))
 		local used = pb.startFuel - pb.fuel
 		if used > 0 then
@@ -147,6 +160,7 @@ return function(D, S)
 			table.insert(msgs, if captured then "밀수선 나포 성공! 기존 나포 전리품 보너스 적용" elseif pb.winner == "a" then "전투 승리, 그러나 밀수선 나포 실패: 접현 백병전이나 항복이 필요합니다" else "밀수선 나포 실패")
 		end
 		if pb.winner == "a" then
+			S.Perk.settleNavalDuty(state, pb, msgs)
 			local coins = if pb.reason == "boarded" or pb.reason == "surrender"
 				then math.floor(reward.coins * 1.5)
 				else reward.coins
@@ -165,7 +179,8 @@ return function(D, S)
 			return true
 		elseif pb.winner == "b" then
 			local lost = 0
-			if state.insured then
+			local protected = state.insured == true
+			if protected then
 				state.insured = false
 				table.insert(msgs, "보험이 손실을 막아 주었다 (보험 소멸)")
 			else
@@ -177,7 +192,7 @@ return function(D, S)
 			end
 			state.ship.hull = math.max(1, math.floor(S.State.shipDef(state).hull * 0.2))
 			state.stats.battlesLost += 1
-			table.insert(msgs, if lost > 0 or not state.insured then string.format("패배... 화물 절반과 %d코인을 잃고 간신히 도망쳤다", lost) else "패배... 하지만 보험 덕에 손실은 없었다")
+			table.insert(msgs, if not protected then string.format("패배... 화물 절반과 %d코인을 잃고 간신히 도망쳤다", lost) else "패배... 하지만 보험 덕에 손실은 없었다")
 			S.State.gainXp(state, "battle", math.floor(reward.xp / 4), msgs)
 			return false
 		end
@@ -239,6 +254,7 @@ return function(D, S)
 			winner = result.winner, reason = result.reason, reward = D.Combat.pirateReward(enemyLv),
 			fleeChance = math.clamp(0.5 + (me.speed - enemy.speed) * 0.08, 0.15, 0.9),
 			startHull = state.ship.hull, startCrew = state.ship.crew, medic = me.cardSupport.medic,
+			duty = me.duty,
 			job = if wave then wave.job else nil,
 			fort = kind == "fort",
 			escort = if kind == "escort" then { hull = D.Combat.escortHull(result.rounds * 10) } else nil,
@@ -252,7 +268,7 @@ return function(D, S)
 		if deferred then
 			-- 실시간 해전: 클라이언트가 두 배의 능력으로 직접 싸운다. 서버는 끝난 뒤 결과가 말이 되는지만 확인한다.
 			local keep = function(f)
-				return { name = f.name, hull = f.hull, maxHull = f.maxHull, crew = f.crew, maxCrew = f.maxCrew, cannons = f.cannons, speed = f.speed, cannonMult = f.cannonMult, meleeMult = f.meleeMult, pumpReduction = f.pumpReduction, level = f.level, steam = f.steam, fuel = f.fuel, skills = table.clone(f.skills) }
+				return { name = f.name, hull = f.hull, maxHull = f.maxHull, crew = f.crew, maxCrew = f.maxCrew, cannons = f.cannons, speed = f.speed, cannonMult = f.cannonMult, meleeMult = f.meleeMult, pumpReduction = f.pumpReduction, level = f.level, steam = f.steam, fuel = f.fuel, skills = table.clone(f.skills), duty = f.duty, escortCount = f.escortCount }
 			end
 			pb.sim = { me = keep(me), foe = keep(enemy), done = false }
 			state.lastBattle.sim = { me = pb.sim.me, foe = pb.sim.foe }
@@ -265,6 +281,11 @@ return function(D, S)
 		end
 		if wave and wave.captureRequired then
 			table.insert(msgs, "작전 목표: 은 보물선을 침몰시키지 말고 접현 백병전 또는 항복으로 나포하세요")
+		end
+		for _, info in me.duty.entries do
+			if info.field ~= "repair" and info.field ~= "medic" and info.field ~= "morale" and info.field ~= "supplies" then
+				table.insert(msgs, string.format("%s · 해전 패시브 %s", D.Specialties.CompanionById[info.id].name, info.name))
+			end
 		end
 		if #me.cardSupport.lines > 0 then
 			table.insert(msgs, "카드 지원: " .. table.concat(me.cardSupport.lines, " · "))
@@ -285,6 +306,11 @@ return function(D, S)
 		if not pb then
 			return false, "진행 중인 해전이 없어요"
 		end
+		if flee and (pb.bossId or not pb.fleeChance) then
+			return false, "이 전투에서는 도망칠 수 없어요"
+		end
+		-- [정산 표시] 지급 권한은 그대로 두고 정산 전후 실제 상태만 기록한다.
+		local report = { hullBefore = state.ship.hull, crewBefore = state.ship.crew, coinsBefore = state.coins, fameBefore = state.fame }
 		state.pendingBattle = nil
 		local msgs = {}
 		if flee then
@@ -296,6 +322,7 @@ return function(D, S)
 				state.war = nil
 				state.ship.hull = math.max(1, math.floor(state.ship.hull * 0.9))
 				table.insert(msgs, "도망 성공! 추격을 따돌렸다 (선체 약간 손상)")
+				state.lastBattle.settlement = { hullBefore = report.hullBefore, hullAfter = state.ship.hull, crewBefore = report.crewBefore, crewAfter = state.ship.crew, coinsDelta = state.coins - report.coinsBefore, fameDelta = state.fame - report.fameBefore, outcome = "fled" }
 				return true, table.concat(msgs, "\n")
 			end
 			table.insert(msgs, "도망 실패! 해적에게 따라잡혔다")
@@ -344,6 +371,7 @@ return function(D, S)
 				end
 			end
 		end
+		state.lastBattle.settlement = { hullBefore = report.hullBefore, hullAfter = state.ship.hull, crewBefore = report.crewBefore, crewAfter = state.ship.crew, coinsDelta = state.coins - report.coinsBefore, fameDelta = state.fame - report.fameBefore, outcome = pb.winner, reason = pb.reason }
 		return true, table.concat(msgs, "\n")
 	end
 
@@ -499,11 +527,21 @@ return function(D, S)
 			if w.questOnly and not state.quests.active[w.questOnly] then
 				continue -- 이야기 전용 함대전은 해당 이야기 진행 중에만 보인다
 			end
-			table.insert(list, { id = w.id, name = w.name, summary = w.summary, waves = #w.waves, coins = w.coins, fame = w.fame, minLevel = w.minLevel, region = w.region, blocked = warBlock(state, w) })
+			-- [작전 시각화] 목표와 보상은 실제 전투 정본에서만 읽는다.
+			local stages = {}
+			for _, stage in w.waves do
+				table.insert(stages, { name = stage.name, captureRequired = stage.captureRequired == true })
+			end
+			local last = warCooldown[state] and warCooldown[state][w.id]
+			local cooldownRemaining = if last then math.max(0, w.cooldown - (state.day - last)) else 0
+			table.insert(list, { id = w.id, name = w.name, summary = w.summary, waves = #w.waves, coins = w.coins, fame = w.fame, xp = w.xp, stages = stages, cooldownRemaining = cooldownRemaining, minLevel = w.minLevel, region = w.region, blocked = warBlock(state, w) })
 		end
 		local war = state.war
 		local def = war and WAR_BY_ID[war.id]
-		return list, if def then { id = def.id, name = def.name, wave = war.wave, total = #def.waves, next = war.next == true } else nil
+		if not def then return list, nil end
+		-- wave는 진행 또는 다음 차수다. 실제 승리 완료 수는 항상 wave - 1.
+		local stage = def.waves[war.wave]
+		return list, { id = def.id, name = def.name, wave = war.wave, total = #def.waves, completed = math.clamp(war.wave - 1, 0, #def.waves), next = war.next == true, currentTarget = stage and stage.name, captureRequired = stage and stage.captureRequired == true or false }
 	end
 
 	-- 실시간 해전 결과: 클라이언트가 직접 싸운 결과를 보내오면 서버는 그 시간에 낼 수 있는 피해인지만 확인한다.
@@ -641,5 +679,5 @@ return function(D, S)
 		return true, "자동스킬 우선순위를 저장했어요"
 	end
 
-	return { warView = warView, handlers = handlers, deckCache = deckCache, deckFaction = deckFaction, resolve = resolve, skillBlock = skillBlock, playerFighter = playerFighter, encounter = encounter, enemyLevel = enemyLevel }
+	return { warView = warView, handlers = handlers, deckCache = deckCache, deckFaction = deckFaction, resolve = resolve, skillBlock = skillBlock, playerFighter = playerFighter, applyHullDamage = applyHullDamage, encounter = encounter, enemyLevel = enemyLevel }
 end

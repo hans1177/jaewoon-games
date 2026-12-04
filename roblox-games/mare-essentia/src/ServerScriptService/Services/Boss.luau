@@ -113,7 +113,7 @@ return function(D, S)
 		-- 실시간 해전: 클라이언트가 직접 싸우고, 서버는 결과가 말이 되는지만 확인한 뒤 정산한다.
 		-- (싸우지 않고 끝내면 서버가 미리 돌려 둔 자동 해전 결과로 정산한다)
 		local keep = function(f)
-			return { name = f.name, hull = f.hull, maxHull = f.maxHull, crew = f.crew, maxCrew = f.maxCrew, cannons = f.cannons, speed = f.speed, cannonMult = f.cannonMult, meleeMult = f.meleeMult, pumpReduction = f.pumpReduction, level = f.level, steam = f.steam, fuel = f.fuel, skills = table.clone(f.skills) }
+			return { name = f.name, hull = f.hull, maxHull = f.maxHull, crew = f.crew, maxCrew = f.maxCrew, cannons = f.cannons, speed = f.speed, cannonMult = f.cannonMult, meleeMult = f.meleeMult, pumpReduction = f.pumpReduction, level = f.level, steam = f.steam, fuel = f.fuel, skills = table.clone(f.skills), duty = f.duty, escortCount = f.escortCount }
 		end
 		local sim = { me = keep(me), foe = keep(foe), done = false }
 		state.pendingBattle = {
@@ -121,6 +121,7 @@ return function(D, S)
 			hull = result.a.hull, crew = result.a.crew, fuel = result.a.fuel, startFuel = startFuel,
 			winner = result.winner, reason = result.reason,
 			startHull = state.ship.hull, startCrew = state.ship.crew, medic = me.cardSupport.medic,
+			duty = me.duty,
 			sim = sim,
 		}
 		state.lastBattle = { log = result.log, winner = result.winner, reason = result.reason, enemy = boss.name, bossId = boss.id, canFlee = false, pending = true, sim = { me = sim.me, foe = sim.foe } }
@@ -132,12 +133,13 @@ return function(D, S)
 		local boss = D.Bosses.ById[pb.bossId]
 		local rec = state.bosses[pb.bossId]
 		if not boss or not rec then return end
-		state.ship.hull = math.max(1, math.floor(pb.hull))
+		S.Battle.applyHullDamage(state, pb.hull)
 		state.ship.crew = math.max(1, math.floor(pb.crew))
 		local used = pb.startFuel - pb.fuel
 		if used > 0 then
 			S.State.removeCargo(state, "coal", math.min(used, state.cargo.coal or 0))
 		end
+		S.Perk.settleNavalDuty(state, pb, msgs)
 		settleOutcome(state, boss, rec, pb.winner, msgs)
 	end
 
