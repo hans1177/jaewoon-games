@@ -4736,22 +4736,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "8cb846082b019cf635f1f5bd5974ef2820de4de54a691e2a9fa736664569c2c5",
-       "bytes": 245283
+       "sha256": "6519efbd13287864233ba71906b0f776e4319c2269fff23f365e2563e58bf0ce",
+       "bytes": 245179
       },
       {
        "name": "rear.png",
-       "sha256": "dc6f826763339be3b280f2e52a046f6c018e3caf365625c2b2ebcbdc6c596f13",
-       "bytes": 236018
+       "sha256": "fa2f72002f647474e545782a7a6a71832b5fec116fe1b9544d0b726ee38c2516",
+       "bytes": 235901
       },
       {
        "name": "side.png",
-       "sha256": "e0ed2be1d5bdcf4ca22d11279fa9854baa24aa450a2a69f0f226b5180db8e2f1",
-       "bytes": 240071
+       "sha256": "13a49c04883c0c5b56fa46632c39531d1d66fd0ebc494c0f0906cce18ee70dca",
+       "bytes": 240004
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "47278462137",
+     "runId": "47288787966",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -4767,22 +4767,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "03a410ea76276bfdd5257d733c3295cdc859e690b89ee59455a42511bd199e8d",
-       "bytes": 244240
+       "sha256": "33053027ce141645f767471bfe2a18c1a4af8e9e48d7d48b1e96a0ba316bc583",
+       "bytes": 244195
       },
       {
        "name": "rear.png",
-       "sha256": "817a796b66e9a41501990fc6a5a9d0828c940543ea166494f8fe17bfa00cb435",
-       "bytes": 236276
+       "sha256": "7344ebc080bfebdd2bccf3f4a74a9a9d2db1d7a06061dd87eee130ad7c190416",
+       "bytes": 236198
       },
       {
        "name": "side.png",
-       "sha256": "d9d1fc9133842032abb8c7e4a7e5851a9ddf94d1d7ed115273b71c2aa2f4e2c5",
-       "bytes": 242691
+       "sha256": "7c05a305c92e0c0822b31136897827a3ec35c34b54edcab6fec0e64e616fcbc8",
+       "bytes": 242620
       }
      ],
      "originalPreserved": true,
-     "runId": "47278462137",
+     "runId": "47288787966",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -4809,112 +4809,16 @@
      "mobileGeometryWithinBudget": false
     },
     "lastQualityComparison": {
-     "state": "QUALITY_COMPARISON_REPAIR_REQUIRED",
-     "sourceRevision": "c74cbb68e7adfc1faa5fe04516e95db24399c9b5",
+     "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
+     "sourceRevision": "a6df2062c40e5c41d7eb1ffd29a71d2d0f91d21b",
      "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
      "candidateSha256": "7b24040fcc9f70dbeb1cf638c070400c1883e1355180a67847f4363302bd947e",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false,
-     "provider": "gemini:gemini-3.6-flash",
-     "sourceFrameSha256": [
-      "8cb846082b019cf635f1f5bd5974ef2820de4de54a691e2a9fa736664569c2c5",
-      "dc6f826763339be3b280f2e52a046f6c018e3caf365625c2b2ebcbdc6c596f13",
-      "e0ed2be1d5bdcf4ca22d11279fa9854baa24aa450a2a69f0f226b5180db8e2f1"
-     ],
-     "candidateFrameSha256": [
-      "03a410ea76276bfdd5257d733c3295cdc859e690b89ee59455a42511bd199e8d",
-      "817a796b66e9a41501990fc6a5a9d0828c940543ea166494f8fe17bfa00cb435",
-      "d9d1fc9133842032abb8c7e4a7e5851a9ddf94d1d7ed115273b71c2aa2f4e2c5"
-     ],
-     "responseSha256": "698856e004239f760d23d29393b3580e27d8299fbe705b906c3afe876e8a4e01",
-     "speciesPreserved": true,
-     "silhouettePreserved": false,
-     "materialsPreserved": true,
-     "visibleQualityImproved": false,
-     "contentSafe": true,
-     "uncertain": false
-    },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "6a911f141482994f-6a911f141482994f",
-     "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
-     "triangles": 382,
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "6519efbd13287864233ba71906b0f776e4319c2269fff23f365e2563e58bf0ce",
-       "bytes": 245179
-      },
-      {
-       "name": "rear.png",
-       "sha256": "fa2f72002f647474e545782a7a6a71832b5fec116fe1b9544d0b726ee38c2516",
-       "bytes": 235901
-      },
-      {
-       "name": "side.png",
-       "sha256": "13a49c04883c0c5b56fa46632c39531d1d66fd0ebc494c0f0906cce18ee70dca",
-       "bytes": 240004
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "qualityCandidate": {
-     "state": "QUALITY_CANDIDATE_RENDERED_AWAITING_COMPARISON",
-     "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false,
-     "originalPreserved": true,
-     "sha256": "7b24040fcc9f70dbeb1cf638c070400c1883e1355180a67847f4363302bd947e",
-     "bytes": 165832,
-     "method": "CATMULL_CLARK_BUDGETED_ONE_LEVEL",
-     "trianglesBefore": 382,
-     "trianglesAfter": 2292,
-     "jointCount": 16,
-     "animationCount": 1,
-     "artifactDirectory": "6a911f141482994f-6a911f141482994f/quality",
-     "frames": [
-      {
-       "name": "front.png",
-       "sha256": "33053027ce141645f767471bfe2a18c1a4af8e9e48d7d48b1e96a0ba316bc583",
-       "bytes": 244195
-      },
-      {
-       "name": "rear.png",
-       "sha256": "7344ebc080bfebdd2bccf3f4a74a9a9d2db1d7a06061dd87eee130ad7c190416",
-       "bytes": 236198
-      },
-      {
-       "name": "side.png",
-       "sha256": "7c05a305c92e0c0822b31136897827a3ec35c34b54edcab6fec0e64e616fcbc8",
-       "bytes": 242620
-      }
-     ],
-     "comparison": {
-      "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
-      "sourceRevision": "a6df2062c40e5c41d7eb1ffd29a71d2d0f91d21b",
-      "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
-      "candidateSha256": "7b24040fcc9f70dbeb1cf638c070400c1883e1355180a67847f4363302bd947e",
-      "registrationApproved": false,
-      "visualQualityApproved": false,
-      "nativeRuntimeVerified": false,
-      "failureReason": "FREE_QUOTA_LIMIT"
-     }
-    },
-    "sourceVisualLastAttempt": {
-     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "a6df2062c40e5c41d7eb1ffd29a71d2d0f91d21b",
-     "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
      "failureReason": "FREE_QUOTA_LIMIT"
-    }
+    },
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "koala",
@@ -4956,44 +4860,6 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "04327656e5c062fdece632da7e8229f0a73508b2ce124def2186d526a6da779f",
-       "bytes": 240107
-      },
-      {
-       "name": "rear.png",
-       "sha256": "c412c381d32bc50c6e8fe59404a4f0147a1a4302f54ef169740f01696e9e39b0",
-       "bytes": 247597
-      },
-      {
-       "name": "side.png",
-       "sha256": "7e410cf46916670488f88a8cac47789d72415892e3d3984f8a50e34fa67ea324",
-       "bytes": 240950
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "47229253687",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "a6df2062c40e5c41d7eb1ffd29a71d2d0f91d21b",
-     "sourceMemberSha256": "41e008751c798c662560fc0da4711c1beb8a69d9ac515a72cb812020448f7f6c",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT"
-    },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "41e008751c798c66-41e008751c798c66",
-     "sourceMemberSha256": "41e008751c798c662560fc0da4711c1beb8a69d9ac515a72cb812020448f7f6c",
-     "triangles": 732,
-     "frames": [
-      {
-       "name": "front.png",
        "sha256": "173a373284256322eff77991155d68acc7612c86296a7b0eb8e2e92688bfae8d",
        "bytes": 240039
       },
@@ -5009,19 +4875,21 @@
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
+     "runId": "47288787966",
+     "historicalOnly": true,
      "registrationApproved": false,
-     "visualQualityApproved": false
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
     },
-    "sourceVisualLastAttempt": {
+    "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
      "sourceRevision": "a6df2062c40e5c41d7eb1ffd29a71d2d0f91d21b",
      "sourceMemberSha256": "41e008751c798c662560fc0da4711c1beb8a69d9ac515a72cb812020448f7f6c",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "failureReason": "FREE_QUOTA_LIMIT"
-    }
+    },
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
    {
     "name": "narwhal",
@@ -5497,14 +5365,7 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "priorRenderRetry": true,
-    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-    "sourcePreview": {
-     "state": "DEFERRED_TEXTURE_ALTERNATE",
-     "failureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE",
-     "registrationApproved": false,
-     "visualQualityApproved": false
-    },
-    "alternateSourceState": "VERIFIED_GLB_PRIORITY_ORIGINAL_TEXTURE_UNRESOLVED"
+    "priorRenderFailureReason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
    },
    {
     "name": "oryx",
@@ -5690,7 +5551,7 @@
   "restoredOriginals": [],
   "newOriginals": [],
   "downloadAttempts": 0,
-  "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
+  "publisherSearchState": "NOT_REQUESTED",
   "portImplementation": {
    "motionImplementation": {
     "speciesCount": 125,
@@ -15553,7 +15414,720 @@
        }
       ]
      }
-    ]
+    ],
+    "importedOriginalBinding": {
+     "scanState": "STATIC_LEDGER_SCAN",
+     "sourceCount": 100,
+     "withoutVerifiedStaticBinding": 100,
+     "states": {
+      "PRIVATE_REGISTERED_UNBOUND": 2,
+      "SOURCE_PRESENT_REVIEW_REQUIRED": 98
+     },
+     "sourceBytesVerified": false,
+     "nativeRuntimeVerified": false,
+     "assets": [
+      {
+       "assetKey": "People/acc_china_guanmao",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "0d95c421f76a1dd8e4593f6dc0fedae7c41f71f2dc79bcf16745837c42e03516",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/acc_desert_headscarf",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "b74cf33d67c7ebef3cec533d3ba7357568bba7a9ad380ac0d4c25f8f5104052c",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/acc_europe_bonnet",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "3551121741489132e273dfbacb51261eaef5f3458192ca791ce538feb8985203",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/acc_europe_tricorn",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "be147d2536b3a07003de3d63973382c4f166a58a2394904b8fb15db778b4158b",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/acc_japan_kasa",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "183245c4fa650d76b597d9726f09f8319b72f2fadb0b28b967c6bd9bcc8ac8b2",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/acc_korea_gat",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "d73f1449f101088d7904b4f08ca861bdf78f0988fcb565178d2ee51ddb6262b8",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/acc_korea_sakkat",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "e6935a35fb8b6c2223d88ad6fdfaf66fae3a43a3153f24be1a1ab2a9a0a09c83",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/acc_malabar_turban",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "2d265e8386f7acf8d6f35cf561c011dd35edb94b2ffd2fa4ef9cb64dbfd3f878",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/acc_nordic_furhat",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "b04270a8e29916344949f913b2a7994dc8625d25f6dd98152da4276ae4db72ee",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/acc_ottoman_turban",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "9635cbef69a7c1def07c7bfd31d57ff937b8ec3ee8dc14dc81bfd9b4732c0cf2",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/acc_seasia_headcloth",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "409acbd9fec07a4fd7b1a7cc12f7d5d8e71c15e0dbcf2a93e66c881a330eaf11",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/acc_stone_kokoshnik",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "1c14be969e5c4d80e9324399e60b32d4d1eedd2e970f9689b7430c954c695aa3",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/acc_swahili_kofia",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "d0f904b75120ab34c24e33b4aefef865d3d080db54263525212ec52355d9f35d",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/acc_wafrica_gele",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "ea9115688fde628778e21dc49fa02717c796f2f9b243bf7be939585a3b6e5f74",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_beard_coiled",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "36b8b3278d3b5b6f502f9036a8b0f36a433c93fe24efd71aa3dabaf75baf72a1",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_beard_curly",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "7555f5cf4b4e55bb9917c81fb985adaf08c9e2ab51e811b24d8023ef8a441595",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_beard_long",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "afda4b40859c0a41c35d6feb887829238d6a69d3c74583f893b8dfa2cd5668ca",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_beard_split",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "cf4edb413ccac18a986aa226018fbf168906d0476284d681e151fdb8dc77b8c6",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_brick_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "63f19840eeb974e48368a0b0784d7a62a6ebe8f50d1dd70f0e8ac2f4366bdce2",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_brick_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "6f14c481542dd0d6ec221bdb6a5643595f328eb2c2449c7bba1958d19f91a029",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_britain_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "a8d74cd469afb2e3939f0f4919b163909c35d3c7e3b82409f935547791af6f2e",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_britain_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "f91995ccced4890ff1bfdb2bf6e6b1c73625d7984531094bbf1b9ba2132fae97",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_china_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "875865fc6d69791578559158f70086a1e28dda017afda8d13141ac99dbd928d5",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_china_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "fe741ad0c03ec6cdcc43427b2334e524064fd9e8d2a0dc8dbb3fef10af847e34",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_colonial_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "f6cd4e49aa54e16cbd7ec3691cf978cee7eb26dfcc6a5213a731fb3be5de2937",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_colonial_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "a6d863a0fa1c4018ab616cf7e856cc1d61d363a21ea3f5b451e5c4e331eb81c3",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_desert_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "303bf1a06b408d7fd6cd345d7a490c5bf39c569c8ee7d052811d863af84dfed6",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_desert_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "8e14cb4eea9cd4dce11a982d92730d5a59b57716b3aab02108ac467a25e9b48f",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_france_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "917a7c6f5cb61ee0520c5404e350f0cb97586d926eb5e4f3c442c4056ec2d908",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_france_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "f88feb0be5dc28a37c66b8fbe4fafb9bccc3f3a2eb4ecd5f209989968eaba702",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_goatee",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "9c11b091354bcb7d9d55fc09bd5a6126062425e0c0c7aa8b281f55844d652174",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_hanse_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "625eb46ca05c115b1920443aaaa4753f4303abc4c1dce31f766c3dc0e9a49a75",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_hanse_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "950086a8b3953053b169ffb42fae8835cb079d0848545404c5baffe75deee907",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_iberia_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "5f4baf5fc66d803c16d9d82338d68a45ddd2d836824160067a196b1f48f6cdcc",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_iberia_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "2eaffd093b682e9e79dee516903594a4e44cec3d586b37a5361e0a6b603240d8",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_italy_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "f7bdee64f6f1caef425f39fdf520a2061f79e470b92b098d75bc30b38dd5ac71",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_italy_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "c0186b8943a56558a8115b8a64bbfc46b1ae24c0fc4436eebb8bbbbcaf87b98d",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_japan_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "b67c016770da66b3c385694d11672b2a2254e4c3a658447e61dac9d57c577b6d",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_japan_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "25cbc2733b6d3a0c18212b7dc34411ebd129410508c14d7144bb1aa1c80b560b",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_korea_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "8e088c6a5993b4c474fc49b711a4c0cc9bcabfb9449a1489b5d462abe572efe0",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_korea_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "e9b86827667c0536a05500f5e6d0b152eb45f15119bb0dd1ebc11ba907739427",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_malabar_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "b75b89d3f4eada6c0fa9b6ae2f7fcc7932337c4ddbe699385ad6723fdbd93634",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_malabar_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "9ec967e1ffa675902caecf3712fc1f4e5e1025593ab96bf76420b75d20bbac1a",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_med_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "aed2d9c1be6f323279e5d05dee56b3aa6989b032f0c71baedf7ca9a95324a199",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_med_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "fc8d735cad357068d6b2509c03da09d5c648e92ae4dabc43d336dec4d1c38dca",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_mustache",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "ede8d28294e4da1a0675ff612d8781d4ffafd7b74e4e78c4694d23c1f93d5fde",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_nordic_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "7331390cc2497667346ab1ab0a9559d7810e8978b140a0e38df64225259ab2a5",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_nordic_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "8341582a8e90d3cf2698f77906d99430b337a5af2c14ab0b7da9b18be4412295",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_ottoman_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "f776637f024de96b0244aaa486d0845cbe00e44c315da5810467ffbcbcd95cde",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_ottoman_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "1dc25eb3fd6c7b8fdfc9585b45763b84374a0d934ed3fdbed608771158f19ae3",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_seasia_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "1d6db8e4daeab3eb4384a279413c12f6b6c6e061f76e61b0c9a681fd917b0be4",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_seasia_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "554c5ed336e3a9bbe24dec83a6fb5f5b49088340ba3850e924b27f71142c2084",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_swahili_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "d25ea51564d3780bcba485cb327ab77911fe2e3f434723e677e109f82f5ea834",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_swahili_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "884e3b3b952bdb70dbf37a42c7813f11cfeeccbad0f558dcea523f4672ccf70f",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_wafrica_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "b3d0ea933dd45c54a17330c50c7dad30ec43369d3a64f8b2b255e89a1b115117",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/hair_wafrica_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "7ef5568386963decfdd1284b434c9ac8e3a87320d7e9aa76df9b460960ab0724",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_brick_vest_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "82096de26ece23ce5075a292b98aebd1bb5333a22b6685e2168c0a0445f8c167",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_brick_vest_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "3a1270eddd707faf5e419e09db4ac1986132bedcbad6a2b38f8231d91f5d421b",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_britain_vest_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "c8c8427bae4bd1c6fe1cbefd7715bdd82d5fe5638fb2f5cbb8b0c320cfc848ea",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_britain_vest_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "6763d81de671eb8860b94bc9587438843a8dd718929372880a15788aac44fae3",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_china_vest_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "1d59ac821b32c9f55e891119f7c66931f4fe46e90635075c6b827578c52a8a68",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_china_vest_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "f572e89a8aad041b2da6dd743d9e9c67140243242b0d394a28854b61c27dd0d0",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_colonial_vest_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "dfb7aa13eea281266cadc24c03be6e6380408708647991448a506c2f3983d0e1",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_colonial_vest_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "1d1c56ccb810fd207c39a94266b95a5f7e15a1a9e73ee73911fd1fb3045fc08b",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_creole_vest_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "5360d246a586c6dca0a44c37b3a2d4798d6133705fa1224ce2c8ed4caf63b1a6",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_creole_vest_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "0598754131d911edcdd2d7e0e4a42149f407078861547ebf1172fed78c4f724f",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_desert_vest_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "08b52f9c55690db1aecc4161d6cf67d6c646a0ccab2036f03a72de6bc74a1ab5",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_desert_vest_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "d511837fe093eb9701459d6bd718b16f12c1cc9cd451a6098068660f9f4021bf",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_france_vest_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "c95619db77ea2e2b7c619a246efe38c73877e78c08cf4df00f43f7740268c2ea",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_france_vest_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "061f71e1759b78c86f844fc687e565acd3ce4930896bb2c02edf78ff0082dd81",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_hanse_vest_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "1e626df1cf76b5527983053f9297a9f5fe47f21c61c913b0ea366eeda04098bc",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_hanse_vest_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "ac7063446d5424d290b3cedc4aab4525e9b3358c4c682de9c88a958bf9edd73a",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_iberia_vest_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "df7f5d1f5b6b9dd7c828e2ce03fb0e726eecd7082d294adeb36605eb7a6bf804",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_iberia_vest_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "f8ce4fab3892ba2b70b3339403f0dce5d41b98fc544d7f0c3c1a605274a91f2a",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_italy_vest_female",
+       "state": "PRIVATE_REGISTERED_UNBOUND",
+       "recordedSourceSha256": "41824c90db8a02b7970cc64dc830a21640647e7f0df0935de5e8dbe73047d301",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_italy_vest_male",
+       "state": "PRIVATE_REGISTERED_UNBOUND",
+       "recordedSourceSha256": "b6e62ab353bae534127128062750741f597cb35d3021c7c03f775eb135ff0d5a",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_japan_vest_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "5dd353700bb737259598cb58269a80f92092af621f1053bbdc93d96395b83ba9",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_japan_vest_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "47780ba63aaf2b4a20d29b6a950de9d22b5d289beb63d5d07e0d747b6aac62ac",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_korea_vest_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "7ff294d028658cb44137ecfd53df40ea779ae1ca495b33b0a4c2b9c7ac3e0fff",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_korea_vest_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "99885161429ae8040b6e49b1fb934ed68dce678bfa2c38faf317a92f7e04535d",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_malabar_vest_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "0e4d9e8b2c17c41a8323f2e9a174261f9285256095e2c5befa52d00ef4956a6e",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_malabar_vest_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "9d3f1c8305b5457768a8931d1067869e96db301f1ee2d33a64288d6e469690db",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_med_vest_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "803a0a55951ab79bff7f3e460095d2d95aedffb0d40b99bd8a4a89f6c12e6252",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_med_vest_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "617f201f7fb469ffbc7a365dc3b1ceb61da4ffed086a49f83cb2c510eb7ea3c7",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_nordic_vest_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "c308b19aecd410603069e01897879a5553db5a1835c95c6c21af80ef2cbef41c",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_nordic_vest_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "5057a71195c7f182ab812002068ad79c1f9b14418a186a05b62cde9407f4551b",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_ottoman_vest_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "4b89be32a69b99716c4e7b3111754534796490c822bb77d6f12f1fad6d3547e4",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_ottoman_vest_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "90e3b3ce7334bce5ce78dbcd3be23a5f46e46ed218e5a769e46f7e6fbc19dae6",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_pacific_vest_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "13512e53ae41c60dff30ea1081afc35d43757ae952eb0d270eb309d97b6ef9d3",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_pacific_vest_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "e280dab8569623e48514b4336fed726c75641b47ffd0364e4a196e9b38ebda6b",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_seasia_vest_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "26ff8d773dcc5beabb9b1fac73cef33343d88b2ddea4c744f54e756890ec2684",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_seasia_vest_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "e1ccae7a500c0854ba43255af4e23fe4ae01f75fab85800b5ec01ccff6ea1723",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_stone_vest_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "0790696f7f2b52cca6de6f814c20ed83f8869ada4bd95e45e51f14a95e958516",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_stone_vest_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "ad8f1073b63e900ee5801c5c85c379919951817bc087365174148f7a769f7173",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_swahili_vest_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "6c673b82d57e32a2362f2b6d24481da5f788e957b355371b969f4103afafa763",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_swahili_vest_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "df5ea58e1a2574660d3159ac1606200892b4b5c186bd8de816d9e50eac25b00c",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_tropic_vest_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "afcde168e02a3822725c9d8c5599888664680791507c98313f71722461378b9c",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_tropic_vest_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "ac25352164d6e9052d6fa66f60df246beb6cc51c781245585a8fca50fc5f2f08",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_wafrica_vest_female",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "e8bae5c2cc647d9634d4ec5951f283e65a998b30d5f007896ccad77d2a877e49",
+       "sourcePresent": true,
+       "proofPresent": true
+      },
+      {
+       "assetKey": "People/outfit_wafrica_vest_male",
+       "state": "SOURCE_PRESENT_REVIEW_REQUIRED",
+       "recordedSourceSha256": "3dc32e7dee407a734cd85771395983f2745adddb42219b0d4d0fef80a281d0b7",
+       "sourcePresent": true,
+       "proofPresent": true
+      }
+     ]
+    }
    },
    "cultureCommon": {
     "cultureCount": 22,
@@ -30483,86 +31057,6 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "32453cdfef938062238a597211f43dfdfa5c0f472c5b0a0aa7cfc5b82e9106b8",
-       "bytes": 240455
-      },
-      {
-       "name": "rear.png",
-       "sha256": "73212e47701ce844305ebd0f96655a87e067fd00214296eaade86af61a259967",
-       "bytes": 240007
-      },
-      {
-       "name": "side.png",
-       "sha256": "f6b0c6513c825dbb70138c6acbf0ac03ef70f4ab3f8139f12fdf902514778294",
-       "bytes": 231695
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "nativeImageCheck": {
-      "state": "MEASURED_NOT_SEMANTIC",
-      "frames": [
-       {
-        "name": "front.png",
-        "sha256": "32453cdfef938062238a597211f43dfdfa5c0f472c5b0a0aa7cfc5b82e9106b8",
-        "mean": 96.779,
-        "contrast": 27.973,
-        "flat": 0.7917,
-        "flag": "",
-        "colorSignature": "000000040b000100011e070101c105000000000000000000000000000000000000010e00001015010101000101c0060000000000000000000000000000000000010e0321010101010101000101bf060000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7071716e6b686c707171706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f71665049433e3c4148515a67716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706b40353638393a39393b2c2665726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e46353839393a3a3b3c371b142767726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f715734373838383939393b251617132969726f6f6f6f6f6f6f6f6f6f6f6f6f6f704534363637373737383a24151616132b6a716f6f6f6f6f6f6f6f6f6f6f6f7068373334353535363636382615161515112c6a706f6f6f6f6f6f6f6f6f6f6f71582f3233333434343434362914151514120d316e6f6f6f6f6f6f6f6f6f6f6f714d32312f2f3031323233342b1412111729455e6e6f6f6f6f6f6f6f6f6f6f6f6f6d6862595148403a3734332b172845606f73716f6f6f6f6f6f6f6f6f6f6f6f6f6f70717172716f6d6a66625b5f6f73716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70707171716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       },
-       {
-        "name": "rear.png",
-        "sha256": "73212e47701ce844305ebd0f96655a87e067fd00214296eaade86af61a259967",
-        "mean": 96.632,
-        "contrast": 27.931,
-        "flat": 0.8125,
-        "flag": "",
-        "colorSignature": "00010600000000062305010101c005000000000000000000000000000000000001060001031c0f010101010101bf06000000000000000000000000000000000006010316150101010001000101be060000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f717170706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70715f5b646b6f71727171706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f50333033373e465059626a6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f472f333433312f2d2c2d302749726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070492e323436373938353230210928716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f714c2d3032343638393938363313091568706f6f6f6f6f6f6f6f6f6f6f6f6f714f2c2f30313436383838363432150a0955726f6f6f6f6f6f6f6f6f6f6f6f72522b2d2f30313435373736353332160a0739736f6f6f6f6f6f6f6f6f6f6f7052282a2d2e303133353636363432321809073c726f6f6f6f6f6f6f6f6f6f6f6d4f4037302d2d2f3133343433323030160b44706f6f6f6f6f6f6f6f6f6f6f6f6f71716d665d52474342413f3c3936332652736f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70717271706f6f6e6d6c6b686b726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       },
-       {
-        "name": "side.png",
-        "sha256": "f6b0c6513c825dbb70138c6acbf0ac03ef70f4ab3f8139f12fdf902514778294",
-        "mean": 103.13,
-        "contrast": 19.731,
-        "flat": 0.8194,
-        "flag": "",
-        "colorSignature": "0001050000000001010101061bce04000000000000000000000000000000000000050000000201010c14010101cc050000000000000000000000000000000000010500020101021e0100010101cc050000000000000000000000000000000000",
-        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070707171717273706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7071706e6b67635f5a564d4169706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70644943403f3f4042454a310746736f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f715f434c4e5051525252534b111967706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70664c51515151505050505328073e736f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706b504f4f4f4f4f4f4f4f51410c1563716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c504e4e4e4e4e4e4e4e4e4f1c0837726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70624b4d4d4d4d4d4d4d4d4d503409105b716f6f6f6f6f6f6f6f6f6f6f6f6f6f7158494a4b4b4a4a4a4a4a4a4b46101a58716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6b64636363626161605f5f5e5e5168716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070707070707070707071717172706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
-       }
-      ],
-      "semanticVerified": false,
-      "registrationApproved": false,
-      "referenceComparison": [],
-      "learningScope": "PIXEL_REFERENCE_ONLY"
-     },
-     "runId": "47288284576",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "a6df2062c40e5c41d7eb1ffd29a71d2d0f91d21b",
-     "sourceMemberSha256": "6d09f363ff6ed9fede168389cf9f721aecb57b80ed9c532726ebb4e75b4293c3",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT",
-     "httpStatuses": [
-      429
-     ]
-    },
-    "geometryQualityState": "SCENE_GEOMETRY_MEASURED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "6d09f363ff6ed9fe-6d09f363ff6ed9fe",
-     "sourceMemberSha256": "6d09f363ff6ed9fede168389cf9f721aecb57b80ed9c532726ebb4e75b4293c3",
-     "triangles": 16,
-     "frames": [
-      {
-       "name": "front.png",
        "sha256": "43edb8509fd2a1f0a852f6a386c0c57c9d2b6964c6c498fe6c53161b2c5516a2",
        "bytes": 240455
       },
@@ -30578,10 +31072,6 @@
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "ignoredReferenceImages": 0,
-     "restoredTextureReferences": 0,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
      "nativeImageCheck": {
       "state": "MEASURED_NOT_SEMANTIC",
       "frames": [
@@ -30627,8 +31117,25 @@
        }
       ],
       "learningScope": "PIXEL_REFERENCE_ONLY"
-     }
-    }
+     },
+     "runId": "47288787966",
+     "historicalOnly": true,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
+     "sourceRevision": "a6df2062c40e5c41d7eb1ffd29a71d2d0f91d21b",
+     "sourceMemberSha256": "6d09f363ff6ed9fede168389cf9f721aecb57b80ed9c532726ebb4e75b4293c3",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "failureReason": "FREE_QUOTA_LIMIT",
+     "httpStatuses": [
+      429
+     ]
+    },
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
    {
     "name": "sea_japan_sea_far",
@@ -33326,198 +33833,6 @@
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    }
   ],
-  "officialSceneSources": {
-   "kenney_fantasy-town-kit_2.0.zip": {
-    "state": "EXISTING_BUILDING_ARCHIVE_BYTES_VERIFIED",
-    "source": "assets/external/simple-rpg/kenney_fantasy-town-kit_2.0.zip",
-    "sourceSha256": "1a7530c09f4d2fa2cdee259876f089334f8b1f27fa86a0c4f54ef86cdd8676ef",
-    "bytes": 3854691,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://opengameart.org/content/fantasy-town-kit",
-    "licenseEvidenceUrl": "https://opengameart.org/content/fantasy-town-kit",
-    "modelMemberCount": 501,
-    "candidateTargetIds": [
-     "Town/amsterdam_house_1",
-     "Town/amsterdam_house_2",
-     "Town/amsterdam_house_3",
-     "Town/amsterdam_plaza_center",
-     "Town/amsterdam_signature_1",
-     "Town/amsterdam_signature_2",
-     "Town/amsterdam_signature_3",
-     "Town/amsterdam_workshop_cheese",
-     "Town/amsterdam_workshop_porcelain",
-     "Town/amsterdam_workshop_spice",
-     "Town/amsterdam_workshop_tea",
-     "Town/busan_house_1"
-    ],
-    "regionalAdaptationRequired": true,
-    "registrationApproved": false,
-    "visualQualityApproved": false,
-    "actualRobloxRuntimeVerified": false
-   },
-   "kenney-castles.zip": {
-    "state": "EXISTING_BUILDING_ARCHIVE_BYTES_VERIFIED",
-    "source": "assets/external/simple-rpg/priority-v1/kenney-castles.zip",
-    "sourceSha256": "921f3f73927bb23106cae34bc21d5ab4b033a9fc120475e96f714a406e3169df",
-    "bytes": 2232589,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://opengameart.org/sites/default/files/kenney_castle-kit.zip",
-    "licenseEvidenceUrl": "https://opengameart.org/content/castle-kit",
-    "modelMemberCount": 228,
-    "candidateTargetIds": [
-     "Town/amsterdam_landmark_base",
-     "Town/amsterdam_landmark_full",
-     "Town/busan_landmark_base",
-     "Town/busan_landmark_full",
-     "Town/calicut_landmark_base",
-     "Town/calicut_landmark_full",
-     "Town/canton_landmark_base",
-     "Town/canton_landmark_full",
-     "Town/copenhagen_landmark_base",
-     "Town/copenhagen_landmark_full",
-     "Town/gothenburg_landmark_base",
-     "Town/gothenburg_landmark_full"
-    ],
-    "regionalAdaptationRequired": true,
-    "registrationApproved": false,
-    "visualQualityApproved": false,
-    "actualRobloxRuntimeVerified": false
-   },
-   "medieval-village-modular.zip": {
-    "state": "EXISTING_BUILDING_ARCHIVE_BYTES_VERIFIED",
-    "source": "assets/external/simple-rpg/priority-v1/medieval-village-modular.zip",
-    "sourceSha256": "cb1141480a79a6f5a58cb356667c976235542a40087ac5453a849d486702ad95",
-    "bytes": 648523,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://opengameart.org/sites/default/files/modular_village_collection.zip",
-    "licenseEvidenceUrl": "https://opengameart.org/content/modular-village",
-    "modelMemberCount": 142,
-    "candidateTargetIds": [
-     "Town/amsterdam_house_1",
-     "Town/amsterdam_house_2",
-     "Town/amsterdam_house_3",
-     "Town/amsterdam_signature_1",
-     "Town/amsterdam_signature_2",
-     "Town/amsterdam_signature_3",
-     "Town/amsterdam_workshop_cheese",
-     "Town/amsterdam_workshop_porcelain",
-     "Town/amsterdam_workshop_spice",
-     "Town/amsterdam_workshop_tea",
-     "Town/busan_house_1",
-     "Town/busan_house_2"
-    ],
-    "regionalAdaptationRequired": true,
-    "registrationApproved": false,
-    "visualQualityApproved": false,
-    "actualRobloxRuntimeVerified": false
-   },
-   "ambientCG": {
-    "state": "EXISTING_SOURCE_MAPS_VERIFIED",
-    "id": "Wood062",
-    "maps": {
-     "color": {
-      "path": "assets/roblox/common-materials-v1/sources/Wood062/Wood062_1K-PNG_Color.png",
-      "sha256": "c22f7ed9e81741d335c5c868d6a7e0927819d1bf14326d95359fe9faba77e5eb",
-      "bytes": 2297414,
-      "dimensions": [
-       1024,
-       1024
-      ],
-      "mode": "RGB",
-      "colorSpace": "SRGB",
-      "sourceArchiveEntry": "Wood062_1K-PNG_Color.png"
-     },
-     "normal": {
-      "path": "assets/roblox/common-materials-v1/sources/Wood062/Wood062_1K-PNG_NormalGL.png",
-      "sha256": "cf1ac8e2915543dc9717d28048ec27ab64c1d715fdc1759b6434c3f6e14d7682",
-      "bytes": 5971402,
-      "dimensions": [
-       1024,
-       1024
-      ],
-      "mode": "RGB",
-      "colorSpace": "LINEAR",
-      "sourceArchiveEntry": "Wood062_1K-PNG_NormalGL.png"
-     },
-     "roughness": {
-      "path": "assets/roblox/common-materials-v1/sources/Wood062/Wood062_1K-PNG_Roughness.png",
-      "sha256": "3f61dc4f8799a8fc140a5467b04146f7cc75a1567d13a05c12e76182d252fde4",
-      "bytes": 642709,
-      "dimensions": [
-       1024,
-       1024
-      ],
-      "mode": "L",
-      "colorSpace": "LINEAR",
-      "sourceArchiveEntry": "Wood062_1K-PNG_Roughness.png"
-     }
-    },
-    "candidateTargetIds": [
-     "Town/acapulco_bld_market_stalls",
-     "Town/acapulco_bld_warehouse",
-     "Town/acre_bld_market_stalls",
-     "Town/acre_bld_warehouse",
-     "Town/aden_bld_market_stalls",
-     "Town/aden_bld_warehouse",
-     "Town/agadir_bld_market_stalls",
-     "Town/agadir_bld_warehouse",
-     "Town/ajaccio_bld_market_stalls",
-     "Town/ajaccio_bld_warehouse",
-     "Town/alexandria_bld_market_stalls",
-     "Town/alexandria_bld_warehouse"
-    ],
-    "registrationApproved": false,
-    "nativeRuntimeVerified": false
-   },
-   "wooden_crate_01": {
-    "state": "HELD_SOURCE_BYTES_VERIFIED",
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/polyhaven-free-wooden_crate_01.zip",
-    "sourceSha256": "5aa75790d556d1daaba949706d9e3bf83fe3fb732ea4c3e2c276b2b95a8f888f",
-    "candidateTargetIds": [
-     "Town/acapulco_bld_market_stalls",
-     "Town/acapulco_bld_warehouse",
-     "Town/acre_bld_market_stalls",
-     "Town/acre_bld_warehouse",
-     "Town/aden_bld_market_stalls",
-     "Town/aden_bld_warehouse",
-     "Town/agadir_bld_market_stalls",
-     "Town/agadir_bld_warehouse",
-     "Town/ajaccio_bld_market_stalls",
-     "Town/ajaccio_bld_warehouse",
-     "Town/alexandria_bld_market_stalls",
-     "Town/alexandria_bld_warehouse"
-    ],
-    "registrationApproved": false
-   },
-   "wooden_crate_02": {
-    "state": "HELD_SOURCE_BYTES_VERIFIED",
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/polyhaven-free-wooden_crate_02.zip",
-    "sourceSha256": "0258b5ab42694949f6cd26dd0b7686c31af00bf48f22464f777d2c1a9b2645af",
-    "candidateTargetIds": [
-     "Town/acapulco_bld_market_stalls",
-     "Town/acapulco_bld_warehouse",
-     "Town/acre_bld_market_stalls",
-     "Town/acre_bld_warehouse",
-     "Town/aden_bld_market_stalls",
-     "Town/aden_bld_warehouse",
-     "Town/agadir_bld_market_stalls",
-     "Town/agadir_bld_warehouse",
-     "Town/ajaccio_bld_market_stalls",
-     "Town/ajaccio_bld_warehouse",
-     "Town/alexandria_bld_market_stalls",
-     "Town/alexandria_bld_warehouse"
-    ],
-    "registrationApproved": false
-   }
-  },
-  "residentDatasetSources": {
-   "outfit_malabar_coat_female": "NO_CC0_DATASET_MATCH",
-   "outfit_malabar_coat_male": "NO_CC0_DATASET_MATCH",
-   "outfit_britain_coat_female": "NO_CC0_DATASET_MATCH"
-  },
-  "publisherExactNameCandidates": 0,
-  "scenePublisherExactNameCandidates": 0,
-  "scenePublisherRoleCandidates": 0,
   "lastPreviewRun": {
    "runId": "47288787966",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
@@ -33553,7 +33868,6 @@
    "visionRoute": "VERIFIED_FREE",
    "localVisionState": "OWNER_OPT_IN_MISSING"
   },
-  "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-  "sourceVisualObservationState": "FREE_VISION_QUOTA_RETRY_REQUIRED"
+  "sourcePreviewState": "NOT_REQUESTED"
  }
 }
