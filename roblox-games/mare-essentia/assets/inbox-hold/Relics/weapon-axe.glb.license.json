@@ -17,11 +17,11 @@
     }
   ],
   "sourceSha256": "6bf561bb3d4c1d1cfbc32d925f2afb47fa06b1ddabe180426d4cc4d3cfd12ee1",
-  "sha256": "70a8e678c4451b4ab7c10a9af681754c4b2a824748a1989d87103753da5efde8",
-  "bytes": 90164,
+  "sha256": "b848db747383171ad1fba491a45c84a3b0f1ef2c4db11dea4e72683d530ceb5b",
+  "bytes": 702780,
   "triangles": 1130,
   "materialCount": 4,
-  "modification": "승인 원본의 기존 메시·좌표·법선·인덱스·스케일을 바꾸지 않고 소재별 금속성·거칠기·기본색 및 미세 정점색 변화 추가. 원본 UV 없음으로 텍스처 맵은 생성하지 않음.",
+  "modification": "승인 원본의 기존 메시·좌표·법선·인덱스·스케일을 바꾸지 않고 소재별 금속성·거칠기·기본색 및 미세 정점색 변화 추가. 원본 UV 없음으로 텍스처 맵은 생성하지 않음. 추가 수정: 기존 메시와 정점색 유지, 사선 평면 투영 UV 생성, 소재별 128px RGB 내장 기본색/금속성·거칠기/미세 요철 맵 추가. 투영 왜곡·이음새와 로블록스 수입 표시 미검증.",
   "vertexColorCount": 2173,
   "materials": [
     {
@@ -72,5 +72,17 @@
   "commercialUseAllowed": true,
   "registrationApproved": false,
   "visualQualityApproved": false,
-  "nativeRuntimeVerified": false
+  "nativeRuntimeVerified": false,
+  "previousDerivedSha256": "70a8e678c4451b4ab7c10a9af681754c4b2a824748a1989d87103753da5efde8",
+  "textureResolution": [
+    128,
+    128
+  ],
+  "embeddedTextures": 12,
+  "textureMaps": [
+    "baseColor",
+    "metallicRoughness",
+    "normal"
+  ],
+  "uvVertexCount": 2173
 }
