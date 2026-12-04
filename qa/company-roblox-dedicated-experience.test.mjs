@@ -1474,6 +1474,8 @@ with zipfile.ZipFile(out,'w') as z:
 data=out.getvalue()
 proof={'publisherAssetId':'wooden_crate_01','sourceAcquisition':'POLYHAVEN_SOURCE_PACK_HELD_ONLY','sourcePage':'https://polyhaven.com/a/wooden_crate_01','licenseEvidenceUrl':'https://polyhaven.com/license','license':'CC0-1.0','commercialUseAllowed':True,'registration':'PENDING_SOURCE_CONVERSION_AND_VISUAL_REVIEW','registrationApproved':False,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'bytes':len(data),'sourceSha256':hashlib.sha256(data).hexdigest(),'modelMember':'crate.gltf','members':{n:{'url':'https://dl.polyhaven.org/file/ph-assets/Models/'+n,'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest(),'md5':hashlib.md5(b).hexdigest()} for n,b in files.items()}}
 assert verify_polyhaven_source_pack(data,proof)
+for asset in ('chinese_stool','chinese_cabinet','chinese_console_table','chinese_armchair','chinese_screen_panels','chinese_tea_table','wooden_lantern_01'):
+    assert verify_polyhaven_source_pack(data,{**proof,'publisherAssetId':asset,'sourcePage':'https://polyhaven.com/a/'+asset})
 for bad in ({**proof,'registrationApproved':True},{**proof,'sourceSha256':'0'*64},{**proof,'members':{**proof['members'],'crate.bin':{**proof['members']['crate.bin'],'sha256':'0'*64}}}):
     try: verify_polyhaven_source_pack(data,bad)
     except ValueError: continue
@@ -1484,6 +1486,34 @@ for bad in ({**proof,'registrationApproved':True},{**proof,'sourceSha256':'0'*64
   const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
   assert.ok(code.includes('collect_official_scene_sources(report, scene_targets, blocked_paths, blocked_hashes, registry, seen)'));
   assert.ok(workflow.includes('MARE_POLYHAVEN_PACK_INVALID'));
+});
+
+test('Mare Mali original pack preserves bytes and rejects unsafe archive paths and approvals',()=>{
+  const script=String.raw`
+import ast, hashlib, io, re, zipfile
+from pathlib import Path
+tree=ast.parse(Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
+fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='verify_mali_building_source_pack')
+exec(compile(ast.Module(body=[fn],type_ignores=[]),'source-pack','exec'))
+def fixture(name):
+    out=io.BytesIO()
+    body=b'test-only Blender archive member'
+    with zipfile.ZipFile(out,'w') as z: z.writestr(name,body)
+    data=out.getvalue()
+    proof={'publisherAssetId':'mali_buildings','sourceAcquisition':'OPENGAMEART_BUILDING_PACK_HELD_ONLY','source':'https://opengameart.org/sites/default/files/mali_buildings.zip','sourcePage':'https://opengameart.org/content/mali-buildings','licenseEvidenceUrl':'https://opengameart.org/content/mali-buildings','author':'m7600','license':'CC0-1.0','commercialUseAllowed':True,'regionalAdaptationRequired':True,'registrationApproved':False,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'bytes':len(data),'sourceSha256':hashlib.sha256(data).hexdigest(),'publisherPageSha256':'1'*64,'memberSha256':{name:hashlib.sha256(body).hexdigest()},'modelMembers':[name]}
+    return data,proof
+data,proof=fixture('houses/model.blend')
+assert verify_mali_building_source_pack(data,proof)
+bad_data,bad_proof=fixture('../model.blend')
+for blob,record in ((bad_data,bad_proof),(data,{**proof,'registrationApproved':True}),(data,{**proof,'sourceSha256':'0'*64}),(data,{**proof,'memberSha256':{}})):
+    try: verify_mali_building_source_pack(blob,record)
+    except ValueError: continue
+    raise AssertionError('invalid building pack accepted')
+`;
+  execFileSync('python3',['-c',script],{stdio:'pipe'});
+  const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
+  assert.ok(workflow.includes('MARE_OPENGAMEART_BUILDING_PACK_INVALID'));
+  assert.ok(workflow.includes('inbox-hold/Interior/polyhaven-free-'));
 });
 
 test('Mare held animal mesh geometry rejects malformed bytes and cannot grant visual approval',()=>{
