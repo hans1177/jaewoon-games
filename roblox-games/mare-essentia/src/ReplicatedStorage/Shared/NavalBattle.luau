@@ -1937,13 +1937,11 @@ function NavalBattle.play(opts)
 			end)
 			if not ok then warn("[MareEssentia] 해전 연결 정리 오류", err) end
 		end
-		local settlement
 		table.clear(conns)
 		-- 정산 연출 실패와 무관하게 아래의 장면 정리는 반드시 수행한다.
 		local settledOk, settledErr = pcall(function()
 			if opts.onSettle and not opts.cardOnly then
-				local receipts, report = opts.onSettle()
-				settlement = report
+				local receipts = opts.onSettle()
 				if type(receipts) == "table" then
 					local lines = { repair = "선체를 고쳤소!", medic = "부상자를 치료했어요!", morale = "용기를 잃지 마세요!", supplies = "비상 보급품을 나눴소!" }
 					for _, receipt in receipts do
@@ -1955,104 +1953,6 @@ function NavalBattle.play(opts)
 				end
 			end
 		end)
-		-- [실제 해전 정산표] 서버가 종료 처리한 결과만 표시한다. 카드전·미확인 결과는 제외한다.
-		if gui.Parent and type(settlement) == "table" and not opts.cardOnly then
-			local resultOk, resultErr = pcall(function()
-				local sheet = Instance.new("Frame")
-				sheet.Name = "NavalSettlement"
-				sheet.Size = UDim2.fromScale(1, 1)
-				sheet.BackgroundColor3 = Color3.fromRGB(19, 29, 39)
-				sheet.BackgroundTransparency = 0
-				sheet.Active = true
-				sheet.ZIndex = 100
-				sheet.Parent = gui
-				local title = label(sheet, if settlement.outcome == "fled" then "후퇴 성공" elseif settlement.outcome == "a" then "해전 승리" elseif settlement.outcome == "b" then "해전 패배" else "해전 무승부", 24, Color3.fromRGB(250, 218, 145))
-				title.Size = UDim2.new(1, -24, 0, 36)
-				title.Position = UDim2.fromOffset(12, 4)
-				title.ZIndex = 101
-				local target = label(sheet, tostring(opts.enemyName or ""), 16, nil, false)
-				target.Size = UDim2.new(1, -24, 0, 28)
-				target.Position = UDim2.fromOffset(12, 40)
-				target.TextWrapped = true
-				target.ZIndex = 101
-				local scroll = Instance.new("ScrollingFrame")
-				scroll.Name = "NavalSettlementMetrics"
-				scroll.AnchorPoint = Vector2.new(0.5, 0)
-				scroll.Position = UDim2.new(0.5, 0, 0, 72)
-				scroll.Size = UDim2.new(1, -24, 1, -140)
-				scroll.BackgroundTransparency = 1
-				scroll.BorderSizePixel = 0
-				scroll.CanvasSize = UDim2.fromOffset(0, 0)
-				scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
-				scroll.ScrollingDirection = Enum.ScrollingDirection.Y
-				scroll.ScrollBarThickness = 5
-				scroll.ZIndex = 101
-				scroll.Parent = sheet
-				local limit = Instance.new("UISizeConstraint")
-				limit.MaxSize = Vector2.new(620, 10000)
-				limit.Parent = scroll
-				local layout = Instance.new("UIListLayout")
-				layout.Padding = UDim.new(0, 6)
-				layout.SortOrder = Enum.SortOrder.LayoutOrder
-				layout.Parent = scroll
-				local metrics = {
-					{ name = "기함 내구도", before = settlement.hullBefore, after = settlement.hullAfter },
-					{ name = "승조원", before = settlement.crewBefore, after = settlement.crewAfter },
-					{ name = "코인", delta = settlement.coinsDelta },
-					{ name = "명성", delta = settlement.fameDelta },
-				}
-				for i, metric in metrics do
-					local row = Instance.new("Frame")
-					row.LayoutOrder = i
-					row.Size = UDim2.new(1, -6, 0, if metric.before then 64 else 48)
-					row.BackgroundColor3 = Color3.fromRGB(39, 51, 62)
-					row.BorderSizePixel = 0
-					row.ZIndex = 102
-					row.Parent = scroll
-					local delta = if metric.before then metric.after - metric.before else metric.delta
-					local color = if delta < 0 then Color3.fromRGB(245, 133, 121) elseif delta > 0 then Color3.fromRGB(139, 222, 162) else Color3.fromRGB(225, 223, 214)
-					local value = if metric.before then string.format("%s  %d → %d  (%+d)", metric.name, metric.before, metric.after, delta) else string.format("%s  %+d", metric.name, delta)
-					local line = label(row, value, 17, color)
-					line.Position = UDim2.fromOffset(8, 2)
-					line.Size = UDim2.new(1, -16, 0, if metric.before then 42 else 44)
-					line.TextWrapped = true
-					line.ZIndex = 103
-					if metric.before then
-						local track = Instance.new("Frame")
-						track.Position = UDim2.new(0, 10, 1, -16)
-						track.Size = UDim2.new(1, -20, 0, 8)
-						track.BackgroundColor3 = Color3.fromRGB(86, 96, 103)
-						track.BorderSizePixel = 0
-						track.ZIndex = 103
-						track.Parent = row
-						local fill = Instance.new("Frame")
-						fill.Size = UDim2.fromScale(math.clamp(metric.after / math.max(1, metric.before), 0, 1), 1)
-						fill.BackgroundColor3 = color
-						fill.BorderSizePixel = 0
-						fill.ZIndex = 104
-						fill.Parent = track
-					end
-				end
-				local confirm = Instance.new("TextButton")
-				confirm.Name = "NavalSettlementContinue"
-				confirm.AnchorPoint = Vector2.new(0.5, 1)
-				confirm.Position = UDim2.new(0.5, 0, 1, -14)
-				confirm.Size = UDim2.new(0.8, 0, 0, 48)
-				confirm.BackgroundColor3 = Color3.fromRGB(171, 129, 65)
-				confirm.TextColor3 = Color3.fromRGB(255, 250, 234)
-				confirm.Font = Enum.Font.GothamBold
-				confirm.TextSize = 20
-				confirm.Text = "확인"
-				confirm.ZIndex = 102
-				confirm.Parent = sheet
-				local acknowledged = false
-				local connection = confirm.Activated:Connect(function() acknowledged = true end)
-				while gui.Parent and sheet.Parent and not acknowledged do task.wait(0.1) end
-				connection:Disconnect()
-				sheet:Destroy()
-			end)
-			if not resultOk then warn("[MareEssentia] 해전 정산표 표시 오류", resultErr) end
-		end
 		if not settledOk then warn("[MareEssentia] 해전 동료 정산 연출 오류", settledErr) end
 		gui:Destroy()
 		folder:Destroy()
