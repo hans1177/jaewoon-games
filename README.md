@@ -1,10 +1,11 @@
 # Studio QA screenshot history
 
-Latest: [screenshots](https://github.com/hans1177/jaewoon-games/actions/runs/47162986079) | [checklist](checks.json) | [history](index.json)
+Latest: [screenshots](https://github.com/hans1177/jaewoon-games/actions/runs/47233099870) | [checklist](checks.json) | [history](index.json)
 Screenshots: 1 day Actions retention. Metadata: 7 days, full 4 runs, others 6 runs, world survey 525 batches
 
 | Run | Type | Status | Frames | Changed files |
 |---|---|---|---:|---:|
+| [47233099870](runs/47233099870/) | studio | FAIL | 34 | 0 |
 | [47162986079](runs/47162986079/) | deep | PASS | 184 | 175 |
 | [47230407767](runs/47230407767/) | deep | FAIL | 184 | 183 |
 | [47224305221](runs/47224305221/) | deep | FAIL | 184 | 174 |
@@ -14,4 +15,3 @@ Screenshots: 1 day Actions retention. Metadata: 7 days, full 4 runs, others 6 ru
 | [47025904463](runs/47025904463/) | autopilot | PASS | 1 | 1 |
 | [46926543705](runs/46926543705/) | autopilot | PASS | 1 | 1 |
 | [46901789580](runs/46901789580/) | autopilot | PASS | 1 | 0 |
-| [46377679361](runs/46377679361/) | studio | PASS | 24 | 0 |

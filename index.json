@@ -2,34 +2,61 @@
   "version": 1,
   "retentionDays": 7,
   "latest": {
-    "runId": "47162986079",
-    "kind": "deep",
-    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+    "runId": "47233099870",
+    "kind": "studio",
+    "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-menus.json",
     "portBatch": null,
-    "at": "2026-12-03T17:44:58.302Z",
-    "sourceRevision": "ce27e5ac521d0bdc6a78b4c6a842bfe9b07cb1a3",
+    "at": "2026-12-04T00:14:43.393Z",
+    "sourceRevision": "a60f4151634b7f211fa46c061fb550ac38c2d19f",
     "captureArtifact": {
-      "name": "studio-frames-47162986079",
+      "name": "studio-frames-47233099870",
       "retentionDays": 1,
-      "runId": "47162986079"
+      "runId": "47233099870"
     },
-    "result": "PASS",
-    "frames": 184,
-    "changedFrames": 175,
+    "result": "FAIL",
+    "frames": 34,
+    "changedFrames": 0,
     "summary": {
-      "plannedSteps": 1302,
-      "completedSteps": 1302,
-      "plannedClicks": 12,
-      "successfulClicks": 12,
+      "plannedSteps": 235,
+      "completedSteps": 221,
+      "plannedClicks": 18,
+      "successfulClicks": 14,
       "skippedOptionalClicks": 0,
-      "plannedFrames": 184,
-      "capturedFrames": 184,
-      "abortedEarly": false
+      "plannedFrames": 36,
+      "capturedFrames": 34,
+      "abortedEarly": true
     },
-    "path": "runs/47162986079"
+    "path": "runs/47233099870"
   },
   "lastDeepAt": "2026-12-03T17:44:58.302Z",
   "runs": [
+    {
+      "runId": "47233099870",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-menus.json",
+      "portBatch": null,
+      "at": "2026-12-04T00:14:43.393Z",
+      "sourceRevision": "a60f4151634b7f211fa46c061fb550ac38c2d19f",
+      "captureArtifact": {
+        "name": "studio-frames-47233099870",
+        "retentionDays": 1,
+        "runId": "47233099870"
+      },
+      "result": "FAIL",
+      "frames": 34,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 235,
+        "completedSteps": 221,
+        "plannedClicks": 18,
+        "successfulClicks": 14,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 36,
+        "capturedFrames": 34,
+        "abortedEarly": true
+      },
+      "path": "runs/47233099870"
+    },
     {
       "runId": "47162986079",
       "kind": "deep",
@@ -272,32 +299,6 @@
         "abortedEarly": false
       },
       "path": "runs/46901789580"
-    },
-    {
-      "runId": "46377679361",
-      "kind": "studio",
-      "portBatch": null,
-      "at": "2026-11-30T08:13:25.307Z",
-      "sourceRevision": "7448135cc4cb0733ead299fca82773d7f02462f4",
-      "captureArtifact": {
-        "name": "studio-frames-46377679361",
-        "retentionDays": 1,
-        "runId": "46377679361"
-      },
-      "result": "PASS",
-      "frames": 24,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 99,
-        "completedSteps": 99,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 24,
-        "capturedFrames": 24,
-        "abortedEarly": false
-      },
-      "path": "runs/46377679361"
     }
   ]
 }

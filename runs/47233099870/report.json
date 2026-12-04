@@ -1,0 +1,2125 @@
+{
+ "sourceRevision": "a60f4151634b7f211fa46c061fb550ac38c2d19f",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME ok=true\ntext"
+  },
+  {
+   "step": 3,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 5,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 7,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 9,
+   "ctx": "Client",
+   "out": "killed 1\ntext"
+  },
+  {
+   "step": 11,
+   "ctx": "Client",
+   "out": "audit reset\ntext"
+  },
+  {
+   "step": 12,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=trade opened=true buttons=33 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=22 scrolls=3 vp=1048x380\ntext"
+  },
+  {
+   "step": 13,
+   "capture": "m_trade",
+   "files": 1
+  },
+  {
+   "step": 14,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 16,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 18,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 20,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=harbor opened=true buttons=14 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1048x380\ntext"
+  },
+  {
+   "step": 21,
+   "capture": "m_harbor",
+   "files": 1
+  },
+  {
+   "step": 22,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 24,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 26,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 28,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=route opened=true buttons=148 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=4 vp=1048x380\ntext"
+  },
+  {
+   "step": 29,
+   "capture": "m_route",
+   "files": 1
+  },
+  {
+   "step": 30,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 32,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 34,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 36,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=map opened=true buttons=195 offscreen=0 small<44=181 clippedText=0 overlap=217 unreachable=1 scrolls=2 vp=1048x380\ntext"
+  },
+  {
+   "step": 37,
+   "capture": "m_map",
+   "files": 1
+  },
+  {
+   "step": 38,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 40,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 42,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 44,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=yard opened=true buttons=13 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=3 vp=1048x380\ntext"
+  },
+  {
+   "step": 45,
+   "capture": "m_yard",
+   "files": 1
+  },
+  {
+   "step": 46,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 48,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 50,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 52,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=board opened=true buttons=25 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1048x380\ntext"
+  },
+  {
+   "step": 53,
+   "capture": "m_board",
+   "files": 1
+  },
+  {
+   "step": 54,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 56,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 58,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 60,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=quest opened=true buttons=20 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1048x380\ntext"
+  },
+  {
+   "step": 61,
+   "capture": "m_quest",
+   "files": 1
+  },
+  {
+   "step": 62,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 64,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 66,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 68,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=recruit opened=true buttons=48 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1048x380\ntext"
+  },
+  {
+   "step": 69,
+   "capture": "m_recruit",
+   "files": 1
+  },
+  {
+   "step": 70,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 72,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 74,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 76,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=explore opened=true buttons=18 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1048x380\ntext"
+  },
+  {
+   "step": 77,
+   "capture": "m_explore",
+   "files": 1
+  },
+  {
+   "step": 78,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 80,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 82,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 84,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=battle opened=true buttons=18 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1048x380\ntext"
+  },
+  {
+   "step": 85,
+   "capture": "m_battle",
+   "files": 1
+  },
+  {
+   "step": 86,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 88,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 90,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 92,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=war opened=true buttons=21 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1048x380\ntext"
+  },
+  {
+   "step": 93,
+   "capture": "m_war",
+   "files": 1
+  },
+  {
+   "step": 94,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 96,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 98,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 100,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=gwent opened=true buttons=13 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1048x380\ntext"
+  },
+  {
+   "step": 101,
+   "capture": "m_gwent",
+   "files": 1
+  },
+  {
+   "step": 102,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 104,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 106,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 108,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=scholar opened=true buttons=12 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1048x380\ntext"
+  },
+  {
+   "step": 109,
+   "capture": "m_scholar",
+   "files": 1
+  },
+  {
+   "step": 110,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 112,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 114,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 116,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=codex opened=true buttons=114 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=1 vp=1048x380\ntext"
+  },
+  {
+   "step": 117,
+   "capture": "m_codex",
+   "files": 1
+  },
+  {
+   "step": 118,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 120,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 122,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 124,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=tech opened=true buttons=18 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=4 vp=1048x380\ntext"
+  },
+  {
+   "step": 125,
+   "capture": "m_tech",
+   "files": 1
+  },
+  {
+   "step": 126,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 128,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 130,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 132,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=status opened=true buttons=21 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1048x380\ntext"
+  },
+  {
+   "step": 133,
+   "capture": "m_status",
+   "files": 1
+  },
+  {
+   "step": 134,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 136,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 138,
+   "ctx": "Client",
+   "out": "killed 0\ntext"
+  },
+  {
+   "step": 140,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=crew opened=true buttons=48 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1048x380\ntext"
+  },
+  {
+   "step": 141,
+   "capture": "m_crew",
+   "files": 1
+  },
+  {
+   "step": 142,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 144,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=market opened=true buttons=13 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1048x380\ntext"
+  },
+  {
+   "step": 145,
+   "capture": "m_market",
+   "files": 1
+  },
+  {
+   "step": 146,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 148,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=diplomacy opened=true buttons=11 offscreen=0 small<44=0 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1048x380\ntext"
+  },
+  {
+   "step": 149,
+   "capture": "m_diplomacy",
+   "files": 1
+  },
+  {
+   "step": 150,
+   "ctx": "Client",
+   "out": "dev\ntext"
+  },
+  {
+   "step": 152,
+   "ctx": "Client",
+   "out": "MENU_AUDIT tab=encyclopedia opened=true buttons=8 offscreen=0 small<44=3 clippedText=0 overlap=0 unreachable=0 scrolls=2 vp=1048x380\ntext"
+  },
+  {
+   "step": 153,
+   "capture": "m_encyclopedia",
+   "files": 1
+  },
+  {
+   "step": 154,
+   "ctx": "Client",
+   "out": "connection group\ntext"
+  },
+  {
+   "step": 156,
+   "click": "menu_link_route_to_diplomacy",
+   "at": "105,138",
+   "out": "105,138 CLICK=route_TO_diplomacy\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 105,
+      "y": 138
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 158,
+   "ctx": "Client",
+   "out": "MENU_LINK_PASS:route_TO_diplomacy\ntext"
+  },
+  {
+   "step": 159,
+   "capture": "link_diplomacy",
+   "files": 1
+  },
+  {
+   "step": 160,
+   "click": "menu_link_diplomacy_to_route",
+   "at": "105,90",
+   "out": "105,90 CLICK=diplomacy_TO_route\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 105,
+      "y": 90
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 162,
+   "ctx": "Client",
+   "out": "MENU_LINK_PASS:diplomacy_TO_route\ntext"
+  },
+  {
+   "step": 163,
+   "capture": "link_route",
+   "files": 1
+  },
+  {
+   "step": 164,
+   "ctx": "Client",
+   "out": "connection group\ntext"
+  },
+  {
+   "step": 166,
+   "click": "menu_link_trade_to_market",
+   "at": "105,138",
+   "out": "105,138 CLICK=trade_TO_market\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 105,
+      "y": 138
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 168,
+   "ctx": "Client",
+   "out": "MENU_LINK_PASS:trade_TO_market\ntext"
+  },
+  {
+   "step": 169,
+   "capture": "link_market",
+   "files": 1
+  },
+  {
+   "step": 170,
+   "click": "menu_link_market_to_harbor",
+   "at": "105,186",
+   "out": "105,186 CLICK=market_TO_harbor\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 105,
+      "y": 186
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 172,
+   "ctx": "Client",
+   "out": "MENU_LINK_PASS:market_TO_harbor\ntext"
+  },
+  {
+   "step": 173,
+   "capture": "link_harbor",
+   "files": 1
+  },
+  {
+   "step": 174,
+   "click": "menu_link_harbor_to_trade",
+   "at": "105,90",
+   "out": "105,90 CLICK=harbor_TO_trade\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 105,
+      "y": 90
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 176,
+   "ctx": "Client",
+   "out": "MENU_LINK_PASS:harbor_TO_trade\ntext"
+  },
+  {
+   "step": 177,
+   "capture": "link_trade",
+   "files": 1
+  },
+  {
+   "step": 178,
+   "ctx": "Client",
+   "out": "connection group\ntext"
+  },
+  {
+   "step": 180,
+   "click": "menu_link_quest_to_explore",
+   "at": "105,138",
+   "out": "105,138 CLICK=quest_TO_explore\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 105,
+      "y": 138
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 182,
+   "ctx": "Client",
+   "out": "MENU_LINK_PASS:quest_TO_explore\ntext"
+  },
+  {
+   "step": 183,
+   "capture": "link_explore",
+   "files": 1
+  },
+  {
+   "step": 184,
+   "click": "menu_link_explore_to_battle",
+   "at": "105,186",
+   "out": "105,186 CLICK=explore_TO_battle\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 105,
+      "y": 186
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 186,
+   "ctx": "Client",
+   "out": "MENU_LINK_PASS:explore_TO_battle\ntext"
+  },
+  {
+   "step": 187,
+   "capture": "link_battle",
+   "files": 1
+  },
+  {
+   "step": 188,
+   "click": "menu_link_battle_to_war",
+   "at": "105,234",
+   "out": "105,234 CLICK=battle_TO_war\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 105,
+      "y": 234
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 190,
+   "ctx": "Client",
+   "out": "MENU_LINK_PASS:battle_TO_war\ntext"
+  },
+  {
+   "step": 191,
+   "capture": "link_war",
+   "files": 1
+  },
+  {
+   "step": 192,
+   "click": "menu_link_war_to_gwent",
+   "at": "105,282",
+   "out": "105,282 CLICK=war_TO_gwent\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 105,
+      "y": 282
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 194,
+   "ctx": "Client",
+   "out": "MENU_LINK_PASS:war_TO_gwent\ntext"
+  },
+  {
+   "step": 195,
+   "capture": "link_gwent",
+   "files": 1
+  },
+  {
+   "step": 196,
+   "click": "menu_link_gwent_to_quest",
+   "at": "105,85",
+   "out": "105,85 CLICK=gwent_TO_quest\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 105,
+      "y": 85
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 198,
+   "ctx": "Client",
+   "out": "MENU_LINK_PASS:gwent_TO_quest\ntext"
+  },
+  {
+   "step": 199,
+   "capture": "link_quest",
+   "files": 1
+  },
+  {
+   "step": 200,
+   "ctx": "Client",
+   "out": "connection group\ntext"
+  },
+  {
+   "step": 202,
+   "click": "menu_link_status_to_yard",
+   "at": "105,138",
+   "out": "105,138 CLICK=status_TO_yard\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 105,
+      "y": 138
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 204,
+   "ctx": "Client",
+   "out": "MENU_LINK_PASS:status_TO_yard\ntext"
+  },
+  {
+   "step": 205,
+   "capture": "link_yard",
+   "files": 1
+  },
+  {
+   "step": 206,
+   "click": "menu_link_yard_to_crew",
+   "at": "105,186",
+   "out": "105,186 CLICK=yard_TO_crew\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 105,
+      "y": 186
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 208,
+   "ctx": "Client",
+   "out": "MENU_LINK_PASS:yard_TO_crew\ntext"
+  },
+  {
+   "step": 209,
+   "capture": "link_crew",
+   "files": 1
+  },
+  {
+   "step": 210,
+   "click": "menu_link_crew_to_tech",
+   "at": "105,282",
+   "out": "105,282 CLICK=crew_TO_tech\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 105,
+      "y": 282
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 212,
+   "ctx": "Client",
+   "out": "MENU_LINK_PASS:crew_TO_tech\ntext"
+  },
+  {
+   "step": 213,
+   "capture": "link_tech",
+   "files": 1
+  },
+  {
+   "step": 214,
+   "click": "menu_link_tech_to_status",
+   "at": "105,85",
+   "out": "105,85 CLICK=tech_TO_status\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 105,
+      "y": 85
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 216,
+   "ctx": "Client",
+   "out": "MENU_LINK_PASS:tech_TO_status\ntext"
+  },
+  {
+   "step": 217,
+   "capture": "link_status",
+   "files": 1
+  },
+  {
+   "step": 218,
+   "ctx": "Client",
+   "out": "connection group\ntext"
+  }
+ ],
+ "errors": [
+  "step220:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] l:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:4: MENU_LINK_TARGET_MISSING:codex | text"
+ ],
+ "stepFailures": [
+  {
+   "step": 220,
+   "type": "click_from_luau",
+   "context": "Client",
+   "signature": "MENU_LINK_TARGET_MISSING",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:4: MENU_LINK_TARGET_MISSING:codex | text",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35003
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 2953
+  },
+  {
+   "step": 2,
+   "type": "wait",
+   "elapsedMs": 4004
+  },
+  {
+   "step": 3,
+   "type": "luau",
+   "elapsedMs": 955
+  },
+  {
+   "step": 4,
+   "type": "wait",
+   "elapsedMs": 804
+  },
+  {
+   "step": 5,
+   "type": "luau",
+   "elapsedMs": 564
+  },
+  {
+   "step": 6,
+   "type": "wait",
+   "elapsedMs": 2501
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 144
+  },
+  {
+   "step": 8,
+   "type": "wait",
+   "elapsedMs": 2503
+  },
+  {
+   "step": 9,
+   "type": "luau",
+   "elapsedMs": 431
+  },
+  {
+   "step": 10,
+   "type": "wait",
+   "elapsedMs": 608
+  },
+  {
+   "step": 11,
+   "type": "luau",
+   "elapsedMs": 289
+  },
+  {
+   "step": 12,
+   "type": "luau",
+   "elapsedMs": 293
+  },
+  {
+   "step": 13,
+   "type": "capture",
+   "elapsedMs": 1129
+  },
+  {
+   "step": 14,
+   "type": "luau",
+   "elapsedMs": 274
+  },
+  {
+   "step": 15,
+   "type": "wait",
+   "elapsedMs": 2509
+  },
+  {
+   "step": 16,
+   "type": "luau",
+   "elapsedMs": 255
+  },
+  {
+   "step": 17,
+   "type": "wait",
+   "elapsedMs": 2503
+  },
+  {
+   "step": 18,
+   "type": "luau",
+   "elapsedMs": 231
+  },
+  {
+   "step": 19,
+   "type": "wait",
+   "elapsedMs": 606
+  },
+  {
+   "step": 20,
+   "type": "luau",
+   "elapsedMs": 194
+  },
+  {
+   "step": 21,
+   "type": "capture",
+   "elapsedMs": 1090
+  },
+  {
+   "step": 22,
+   "type": "luau",
+   "elapsedMs": 293
+  },
+  {
+   "step": 23,
+   "type": "wait",
+   "elapsedMs": 2503
+  },
+  {
+   "step": 24,
+   "type": "luau",
+   "elapsedMs": 264
+  },
+  {
+   "step": 25,
+   "type": "wait",
+   "elapsedMs": 2501
+  },
+  {
+   "step": 26,
+   "type": "luau",
+   "elapsedMs": 298
+  },
+  {
+   "step": 27,
+   "type": "wait",
+   "elapsedMs": 605
+  },
+  {
+   "step": 28,
+   "type": "luau",
+   "elapsedMs": 247
+  },
+  {
+   "step": 29,
+   "type": "capture",
+   "elapsedMs": 1139
+  },
+  {
+   "step": 30,
+   "type": "luau",
+   "elapsedMs": 293
+  },
+  {
+   "step": 31,
+   "type": "wait",
+   "elapsedMs": 2512
+  },
+  {
+   "step": 32,
+   "type": "luau",
+   "elapsedMs": 171
+  },
+  {
+   "step": 33,
+   "type": "wait",
+   "elapsedMs": 2515
+  },
+  {
+   "step": 34,
+   "type": "luau",
+   "elapsedMs": 68
+  },
+  {
+   "step": 35,
+   "type": "wait",
+   "elapsedMs": 609
+  },
+  {
+   "step": 36,
+   "type": "luau",
+   "elapsedMs": 266
+  },
+  {
+   "step": 37,
+   "type": "capture",
+   "elapsedMs": 1444
+  },
+  {
+   "step": 38,
+   "type": "luau",
+   "elapsedMs": 305
+  },
+  {
+   "step": 39,
+   "type": "wait",
+   "elapsedMs": 2502
+  },
+  {
+   "step": 40,
+   "type": "luau",
+   "elapsedMs": 175
+  },
+  {
+   "step": 41,
+   "type": "wait",
+   "elapsedMs": 2509
+  },
+  {
+   "step": 42,
+   "type": "luau",
+   "elapsedMs": 192
+  },
+  {
+   "step": 43,
+   "type": "wait",
+   "elapsedMs": 603
+  },
+  {
+   "step": 44,
+   "type": "luau",
+   "elapsedMs": 295
+  },
+  {
+   "step": 45,
+   "type": "capture",
+   "elapsedMs": 1184
+  },
+  {
+   "step": 46,
+   "type": "luau",
+   "elapsedMs": 299
+  },
+  {
+   "step": 47,
+   "type": "wait",
+   "elapsedMs": 2515
+  },
+  {
+   "step": 48,
+   "type": "luau",
+   "elapsedMs": 136
+  },
+  {
+   "step": 49,
+   "type": "wait",
+   "elapsedMs": 2514
+  },
+  {
+   "step": 50,
+   "type": "luau",
+   "elapsedMs": 85
+  },
+  {
+   "step": 51,
+   "type": "wait",
+   "elapsedMs": 615
+  },
+  {
+   "step": 52,
+   "type": "luau",
+   "elapsedMs": 186
+  },
+  {
+   "step": 53,
+   "type": "capture",
+   "elapsedMs": 1211
+  },
+  {
+   "step": 54,
+   "type": "luau",
+   "elapsedMs": 222
+  },
+  {
+   "step": 55,
+   "type": "wait",
+   "elapsedMs": 2504
+  },
+  {
+   "step": 56,
+   "type": "luau",
+   "elapsedMs": 112
+  },
+  {
+   "step": 57,
+   "type": "wait",
+   "elapsedMs": 2514
+  },
+  {
+   "step": 58,
+   "type": "luau",
+   "elapsedMs": 186
+  },
+  {
+   "step": 59,
+   "type": "wait",
+   "elapsedMs": 605
+  },
+  {
+   "step": 60,
+   "type": "luau",
+   "elapsedMs": 196
+  },
+  {
+   "step": 61,
+   "type": "capture",
+   "elapsedMs": 1154
+  },
+  {
+   "step": 62,
+   "type": "luau",
+   "elapsedMs": 201
+  },
+  {
+   "step": 63,
+   "type": "wait",
+   "elapsedMs": 2511
+  },
+  {
+   "step": 64,
+   "type": "luau",
+   "elapsedMs": 186
+  },
+  {
+   "step": 65,
+   "type": "wait",
+   "elapsedMs": 2507
+  },
+  {
+   "step": 66,
+   "type": "luau",
+   "elapsedMs": 192
+  },
+  {
+   "step": 67,
+   "type": "wait",
+   "elapsedMs": 612
+  },
+  {
+   "step": 68,
+   "type": "luau",
+   "elapsedMs": 154
+  },
+  {
+   "step": 69,
+   "type": "capture",
+   "elapsedMs": 946
+  },
+  {
+   "step": 70,
+   "type": "luau",
+   "elapsedMs": 189
+  },
+  {
+   "step": 71,
+   "type": "wait",
+   "elapsedMs": 2501
+  },
+  {
+   "step": 72,
+   "type": "luau",
+   "elapsedMs": 131
+  },
+  {
+   "step": 73,
+   "type": "wait",
+   "elapsedMs": 2503
+  },
+  {
+   "step": 74,
+   "type": "luau",
+   "elapsedMs": 180
+  },
+  {
+   "step": 75,
+   "type": "wait",
+   "elapsedMs": 610
+  },
+  {
+   "step": 76,
+   "type": "luau",
+   "elapsedMs": 107
+  },
+  {
+   "step": 77,
+   "type": "capture",
+   "elapsedMs": 856
+  },
+  {
+   "step": 78,
+   "type": "luau",
+   "elapsedMs": 172
+  },
+  {
+   "step": 79,
+   "type": "wait",
+   "elapsedMs": 2513
+  },
+  {
+   "step": 80,
+   "type": "luau",
+   "elapsedMs": 109
+  },
+  {
+   "step": 81,
+   "type": "wait",
+   "elapsedMs": 2507
+  },
+  {
+   "step": 82,
+   "type": "luau",
+   "elapsedMs": 76
+  },
+  {
+   "step": 83,
+   "type": "wait",
+   "elapsedMs": 611
+  },
+  {
+   "step": 84,
+   "type": "luau",
+   "elapsedMs": 122
+  },
+  {
+   "step": 85,
+   "type": "capture",
+   "elapsedMs": 930
+  },
+  {
+   "step": 86,
+   "type": "luau",
+   "elapsedMs": 187
+  },
+  {
+   "step": 87,
+   "type": "wait",
+   "elapsedMs": 2502
+  },
+  {
+   "step": 88,
+   "type": "luau",
+   "elapsedMs": 131
+  },
+  {
+   "step": 89,
+   "type": "wait",
+   "elapsedMs": 2512
+  },
+  {
+   "step": 90,
+   "type": "luau",
+   "elapsedMs": 72
+  },
+  {
+   "step": 91,
+   "type": "wait",
+   "elapsedMs": 604
+  },
+  {
+   "step": 92,
+   "type": "luau",
+   "elapsedMs": 213
+  },
+  {
+   "step": 93,
+   "type": "capture",
+   "elapsedMs": 1526
+  },
+  {
+   "step": 94,
+   "type": "luau",
+   "elapsedMs": 268
+  },
+  {
+   "step": 95,
+   "type": "wait",
+   "elapsedMs": 2500
+  },
+  {
+   "step": 96,
+   "type": "luau",
+   "elapsedMs": 73
+  },
+  {
+   "step": 97,
+   "type": "wait",
+   "elapsedMs": 2509
+  },
+  {
+   "step": 98,
+   "type": "luau",
+   "elapsedMs": 106
+  },
+  {
+   "step": 99,
+   "type": "wait",
+   "elapsedMs": 606
+  },
+  {
+   "step": 100,
+   "type": "luau",
+   "elapsedMs": 78
+  },
+  {
+   "step": 101,
+   "type": "capture",
+   "elapsedMs": 671
+  },
+  {
+   "step": 102,
+   "type": "luau",
+   "elapsedMs": 78
+  },
+  {
+   "step": 103,
+   "type": "wait",
+   "elapsedMs": 2510
+  },
+  {
+   "step": 104,
+   "type": "luau",
+   "elapsedMs": 74
+  },
+  {
+   "step": 105,
+   "type": "wait",
+   "elapsedMs": 2508
+  },
+  {
+   "step": 106,
+   "type": "luau",
+   "elapsedMs": 126
+  },
+  {
+   "step": 107,
+   "type": "wait",
+   "elapsedMs": 608
+  },
+  {
+   "step": 108,
+   "type": "luau",
+   "elapsedMs": 191
+  },
+  {
+   "step": 109,
+   "type": "capture",
+   "elapsedMs": 1261
+  },
+  {
+   "step": 110,
+   "type": "luau",
+   "elapsedMs": 211
+  },
+  {
+   "step": 111,
+   "type": "wait",
+   "elapsedMs": 2501
+  },
+  {
+   "step": 112,
+   "type": "luau",
+   "elapsedMs": 160
+  },
+  {
+   "step": 113,
+   "type": "wait",
+   "elapsedMs": 2505
+  },
+  {
+   "step": 114,
+   "type": "luau",
+   "elapsedMs": 182
+  },
+  {
+   "step": 115,
+   "type": "wait",
+   "elapsedMs": 610
+  },
+  {
+   "step": 116,
+   "type": "luau",
+   "elapsedMs": 194
+  },
+  {
+   "step": 117,
+   "type": "capture",
+   "elapsedMs": 1334
+  },
+  {
+   "step": 118,
+   "type": "luau",
+   "elapsedMs": 258
+  },
+  {
+   "step": 119,
+   "type": "wait",
+   "elapsedMs": 2514
+  },
+  {
+   "step": 120,
+   "type": "luau",
+   "elapsedMs": 152
+  },
+  {
+   "step": 121,
+   "type": "wait",
+   "elapsedMs": 2501
+  },
+  {
+   "step": 122,
+   "type": "luau",
+   "elapsedMs": 267
+  },
+  {
+   "step": 123,
+   "type": "wait",
+   "elapsedMs": 602
+  },
+  {
+   "step": 124,
+   "type": "luau",
+   "elapsedMs": 164
+  },
+  {
+   "step": 125,
+   "type": "capture",
+   "elapsedMs": 1299
+  },
+  {
+   "step": 126,
+   "type": "luau",
+   "elapsedMs": 237
+  },
+  {
+   "step": 127,
+   "type": "wait",
+   "elapsedMs": 2504
+  },
+  {
+   "step": 128,
+   "type": "luau",
+   "elapsedMs": 77
+  },
+  {
+   "step": 129,
+   "type": "wait",
+   "elapsedMs": 2510
+  },
+  {
+   "step": 130,
+   "type": "luau",
+   "elapsedMs": 123
+  },
+  {
+   "step": 131,
+   "type": "wait",
+   "elapsedMs": 615
+  },
+  {
+   "step": 132,
+   "type": "luau",
+   "elapsedMs": 85
+  },
+  {
+   "step": 133,
+   "type": "capture",
+   "elapsedMs": 1229
+  },
+  {
+   "step": 134,
+   "type": "luau",
+   "elapsedMs": 239
+  },
+  {
+   "step": 135,
+   "type": "wait",
+   "elapsedMs": 2501
+  },
+  {
+   "step": 136,
+   "type": "luau",
+   "elapsedMs": 132
+  },
+  {
+   "step": 137,
+   "type": "wait",
+   "elapsedMs": 2513
+  },
+  {
+   "step": 138,
+   "type": "luau",
+   "elapsedMs": 153
+  },
+  {
+   "step": 139,
+   "type": "wait",
+   "elapsedMs": 611
+  },
+  {
+   "step": 140,
+   "type": "luau",
+   "elapsedMs": 223
+  },
+  {
+   "step": 141,
+   "type": "capture",
+   "elapsedMs": 1007
+  },
+  {
+   "step": 142,
+   "type": "luau",
+   "elapsedMs": 244
+  },
+  {
+   "step": 143,
+   "type": "wait",
+   "elapsedMs": 2513
+  },
+  {
+   "step": 144,
+   "type": "luau",
+   "elapsedMs": 252
+  },
+  {
+   "step": 145,
+   "type": "capture",
+   "elapsedMs": 1136
+  },
+  {
+   "step": 146,
+   "type": "luau",
+   "elapsedMs": 214
+  },
+  {
+   "step": 147,
+   "type": "wait",
+   "elapsedMs": 2502
+  },
+  {
+   "step": 148,
+   "type": "luau",
+   "elapsedMs": 365
+  },
+  {
+   "step": 149,
+   "type": "capture",
+   "elapsedMs": 958
+  },
+  {
+   "step": 150,
+   "type": "luau",
+   "elapsedMs": 238
+  },
+  {
+   "step": 151,
+   "type": "wait",
+   "elapsedMs": 2512
+  },
+  {
+   "step": 152,
+   "type": "luau",
+   "elapsedMs": 242
+  },
+  {
+   "step": 153,
+   "type": "capture",
+   "elapsedMs": 981
+  },
+  {
+   "step": 154,
+   "type": "luau",
+   "elapsedMs": 236
+  },
+  {
+   "step": 155,
+   "type": "wait",
+   "elapsedMs": 2510
+  },
+  {
+   "step": 156,
+   "type": "click_from_luau",
+   "elapsedMs": 1226
+  },
+  {
+   "step": 157,
+   "type": "wait",
+   "elapsedMs": 1202
+  },
+  {
+   "step": 158,
+   "type": "luau",
+   "elapsedMs": 111
+  },
+  {
+   "step": 159,
+   "type": "capture",
+   "elapsedMs": 863
+  },
+  {
+   "step": 160,
+   "type": "click_from_luau",
+   "elapsedMs": 1153
+  },
+  {
+   "step": 161,
+   "type": "wait",
+   "elapsedMs": 1212
+  },
+  {
+   "step": 162,
+   "type": "luau",
+   "elapsedMs": 190
+  },
+  {
+   "step": 163,
+   "type": "capture",
+   "elapsedMs": 1159
+  },
+  {
+   "step": 164,
+   "type": "luau",
+   "elapsedMs": 223
+  },
+  {
+   "step": 165,
+   "type": "wait",
+   "elapsedMs": 2504
+  },
+  {
+   "step": 166,
+   "type": "click_from_luau",
+   "elapsedMs": 1029
+  },
+  {
+   "step": 167,
+   "type": "wait",
+   "elapsedMs": 1211
+  },
+  {
+   "step": 168,
+   "type": "luau",
+   "elapsedMs": 206
+  },
+  {
+   "step": 169,
+   "type": "capture",
+   "elapsedMs": 900
+  },
+  {
+   "step": 170,
+   "type": "click_from_luau",
+   "elapsedMs": 1041
+  },
+  {
+   "step": 171,
+   "type": "wait",
+   "elapsedMs": 1201
+  },
+  {
+   "step": 172,
+   "type": "luau",
+   "elapsedMs": 208
+  },
+  {
+   "step": 173,
+   "type": "capture",
+   "elapsedMs": 1025
+  },
+  {
+   "step": 174,
+   "type": "click_from_luau",
+   "elapsedMs": 874
+  },
+  {
+   "step": 175,
+   "type": "wait",
+   "elapsedMs": 1210
+  },
+  {
+   "step": 176,
+   "type": "luau",
+   "elapsedMs": 108
+  },
+  {
+   "step": 177,
+   "type": "capture",
+   "elapsedMs": 1072
+  },
+  {
+   "step": 178,
+   "type": "luau",
+   "elapsedMs": 211
+  },
+  {
+   "step": 179,
+   "type": "wait",
+   "elapsedMs": 2511
+  },
+  {
+   "step": 180,
+   "type": "click_from_luau",
+   "elapsedMs": 959
+  },
+  {
+   "step": 181,
+   "type": "wait",
+   "elapsedMs": 1208
+  },
+  {
+   "step": 182,
+   "type": "luau",
+   "elapsedMs": 239
+  },
+  {
+   "step": 183,
+   "type": "capture",
+   "elapsedMs": 1266
+  },
+  {
+   "step": 184,
+   "type": "click_from_luau",
+   "elapsedMs": 1316
+  },
+  {
+   "step": 185,
+   "type": "wait",
+   "elapsedMs": 1204
+  },
+  {
+   "step": 186,
+   "type": "luau",
+   "elapsedMs": 80
+  },
+  {
+   "step": 187,
+   "type": "capture",
+   "elapsedMs": 1008
+  },
+  {
+   "step": 188,
+   "type": "click_from_luau",
+   "elapsedMs": 980
+  },
+  {
+   "step": 189,
+   "type": "wait",
+   "elapsedMs": 1202
+  },
+  {
+   "step": 190,
+   "type": "luau",
+   "elapsedMs": 195
+  },
+  {
+   "step": 191,
+   "type": "capture",
+   "elapsedMs": 871
+  },
+  {
+   "step": 192,
+   "type": "click_from_luau",
+   "elapsedMs": 963
+  },
+  {
+   "step": 193,
+   "type": "wait",
+   "elapsedMs": 1201
+  },
+  {
+   "step": 194,
+   "type": "luau",
+   "elapsedMs": 197
+  },
+  {
+   "step": 195,
+   "type": "capture",
+   "elapsedMs": 847
+  },
+  {
+   "step": 196,
+   "type": "click_from_luau",
+   "elapsedMs": 808
+  },
+  {
+   "step": 197,
+   "type": "wait",
+   "elapsedMs": 1203
+  },
+  {
+   "step": 198,
+   "type": "luau",
+   "elapsedMs": 176
+  },
+  {
+   "step": 199,
+   "type": "capture",
+   "elapsedMs": 1016
+  },
+  {
+   "step": 200,
+   "type": "luau",
+   "elapsedMs": 200
+  },
+  {
+   "step": 201,
+   "type": "wait",
+   "elapsedMs": 2501
+  },
+  {
+   "step": 202,
+   "type": "click_from_luau",
+   "elapsedMs": 769
+  },
+  {
+   "step": 203,
+   "type": "wait",
+   "elapsedMs": 1211
+  },
+  {
+   "step": 204,
+   "type": "luau",
+   "elapsedMs": 186
+  },
+  {
+   "step": 205,
+   "type": "capture",
+   "elapsedMs": 855
+  },
+  {
+   "step": 206,
+   "type": "click_from_luau",
+   "elapsedMs": 961
+  },
+  {
+   "step": 207,
+   "type": "wait",
+   "elapsedMs": 1203
+  },
+  {
+   "step": 208,
+   "type": "luau",
+   "elapsedMs": 131
+  },
+  {
+   "step": 209,
+   "type": "capture",
+   "elapsedMs": 821
+  },
+  {
+   "step": 210,
+   "type": "click_from_luau",
+   "elapsedMs": 963
+  },
+  {
+   "step": 211,
+   "type": "wait",
+   "elapsedMs": 1212
+  },
+  {
+   "step": 212,
+   "type": "luau",
+   "elapsedMs": 171
+  },
+  {
+   "step": 213,
+   "type": "capture",
+   "elapsedMs": 1073
+  },
+  {
+   "step": 214,
+   "type": "click_from_luau",
+   "elapsedMs": 977
+  },
+  {
+   "step": 215,
+   "type": "wait",
+   "elapsedMs": 1210
+  },
+  {
+   "step": 216,
+   "type": "luau",
+   "elapsedMs": 189
+  },
+  {
+   "step": 217,
+   "type": "capture",
+   "elapsedMs": 856
+  },
+  {
+   "step": 218,
+   "type": "luau",
+   "elapsedMs": 210
+  },
+  {
+   "step": 219,
+   "type": "wait",
+   "elapsedMs": 2503
+  },
+  {
+   "step": 220,
+   "type": "click_from_luau",
+   "elapsedMs": 706
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "contexts": [
+   "Client",
+   "Server"
+  ],
+  "errorCount": 1,
+  "warningCount": 12,
+  "errors": [
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "AssistantCommand:4: MENU_LINK_TARGET_MISSING:codex"
+   }
+  ]
+ },
+ "summary": {
+  "plannedSteps": 235,
+  "completedSteps": 221,
+  "plannedClicks": 18,
+  "successfulClicks": 14,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 36,
+  "capturedFrames": 34,
+  "abortedEarly": true
+ },
+ "abortDiagnostics": {
+  "step": 220,
+  "type": "click_from_luau",
+  "elapsedMs": 304,
+  "context": "Client",
+  "lastScreenshot": "link_status",
+  "lastClick": "menu_link_tech_to_status",
+  "probes": {
+   "Client": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_CLIENT\ntext"
+   },
+   "Server": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_SERVER\ntext"
+   }
+  },
+  "transportUnavailable": false
+ },
+ "assetDemandObservations": [
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_market_stalls",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_school",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_temple",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_warehouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_house_1",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_house_2",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_plaza_center",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_stall_silk",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_street_lamp",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_workshop_silk",
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=istanbul level=3 unique=133 sceneryExpected=17 sceneryFailed=0 missingLandmark=istanbul_landmark_base"
+ ],
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "MENU_LINK_TARGET_MISSING",
+    "count": 1,
+    "steps": [
+     220
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 14,
+  "consoleErrors": [
+   {
+    "type": "studio-console-error",
+    "actionId": null,
+    "signature": "AssistantCommand:4: MENU_LINK_TARGET_MISSING:codex"
+   }
+  ],
+  "otherErrors": []
+ }
+}
