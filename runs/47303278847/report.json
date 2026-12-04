@@ -1,0 +1,251 @@
+{
+ "sourceRevision": "db97d07735ded695eaa8b6df96466e5d8fa374c7",
+ "log": [
+  {
+   "step": 1,
+   "ctx": "Client",
+   "out": "NEWGAME ok=true\ntext"
+  },
+  {
+   "step": 3,
+   "ctx": "Client",
+   "out": "DEV Deck\ntext"
+  },
+  {
+   "step": 5,
+   "capture": "k0_deck",
+   "files": 1
+  },
+  {
+   "step": 6,
+   "ctx": "Client",
+   "out": "CHK deck view=1048x380 texts=158 issues=2 ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
+  },
+  {
+   "step": 7,
+   "ctx": "Client",
+   "out": "DEV Practice\ntext"
+  },
+  {
+   "step": 9,
+   "capture": "k1_practice",
+   "files": 1
+  },
+  {
+   "step": 10,
+   "ctx": "Client",
+   "out": "CHK practice view=1048x380 texts=158 issues=2 ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
+  },
+  {
+   "step": 11,
+   "ctx": "Client",
+   "out": "DEVRESULT Practice false Players.Anyanguy1980.PlayerScripts.Client.Game:26398: attempt to index nil with 'practice'\ntext"
+  },
+  {
+   "step": 12,
+   "ctx": "Client",
+   "out": "ERR Client count=0\ntext"
+  },
+  {
+   "step": 13,
+   "ctx": "Server",
+   "out": "TAC_START ok=false\ntext"
+  },
+  {
+   "step": 14,
+   "ctx": "Client",
+   "out": "x\ntext"
+  },
+  {
+   "step": 16,
+   "ctx": "Client",
+   "out": "DEV Tactics\ntext"
+  },
+  {
+   "step": 18,
+   "capture": "k2_tactics_hand",
+   "files": 1
+  },
+  {
+   "step": 19,
+   "ctx": "Client",
+   "out": "CHK tactics view=1048x380 texts=158 issues=2 ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
+  },
+  {
+   "step": 20,
+   "ctx": "Client",
+   "out": "HAND none\ntext"
+  },
+  {
+   "step": 22,
+   "ctx": "Client",
+   "out": "ERR Client count=0\ntext"
+  },
+  {
+   "step": 23,
+   "ctx": "Server",
+   "out": "ERR Server count=0\ntext"
+  }
+ ],
+ "errors": [],
+ "stepFailures": [],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 35005
+  },
+  {
+   "step": 1,
+   "type": "luau",
+   "elapsedMs": 2924
+  },
+  {
+   "step": 2,
+   "type": "wait",
+   "elapsedMs": 4002
+  },
+  {
+   "step": 3,
+   "type": "luau",
+   "elapsedMs": 478
+  },
+  {
+   "step": 4,
+   "type": "wait",
+   "elapsedMs": 3005
+  },
+  {
+   "step": 5,
+   "type": "capture",
+   "elapsedMs": 2762
+  },
+  {
+   "step": 6,
+   "type": "luau",
+   "elapsedMs": 333
+  },
+  {
+   "step": 7,
+   "type": "luau",
+   "elapsedMs": 296
+  },
+  {
+   "step": 8,
+   "type": "wait",
+   "elapsedMs": 9008
+  },
+  {
+   "step": 9,
+   "type": "capture",
+   "elapsedMs": 1395
+  },
+  {
+   "step": 10,
+   "type": "luau",
+   "elapsedMs": 273
+  },
+  {
+   "step": 11,
+   "type": "luau",
+   "elapsedMs": 278
+  },
+  {
+   "step": 12,
+   "type": "luau",
+   "elapsedMs": 301
+  },
+  {
+   "step": 13,
+   "type": "luau",
+   "elapsedMs": 694
+  },
+  {
+   "step": 14,
+   "type": "luau",
+   "elapsedMs": 989
+  },
+  {
+   "step": 15,
+   "type": "wait",
+   "elapsedMs": 3514
+  },
+  {
+   "step": 16,
+   "type": "luau",
+   "elapsedMs": 374
+  },
+  {
+   "step": 17,
+   "type": "wait",
+   "elapsedMs": 3511
+  },
+  {
+   "step": 18,
+   "type": "capture",
+   "elapsedMs": 1256
+  },
+  {
+   "step": 19,
+   "type": "luau",
+   "elapsedMs": 277
+  },
+  {
+   "step": 20,
+   "type": "luau",
+   "elapsedMs": 983
+  },
+  {
+   "step": 21,
+   "type": "wait",
+   "elapsedMs": 1510
+  },
+  {
+   "step": 22,
+   "type": "luau",
+   "elapsedMs": 231
+  },
+  {
+   "step": 23,
+   "type": "luau",
+   "elapsedMs": 260
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 24,
+  "completedSteps": 24,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 3,
+  "capturedFrames": 3,
+  "abortedEarly": false
+ },
+ "assetDemandObservations": [
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_market_stalls",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_school",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_temple",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_warehouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_house_1",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_house_2",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_plaza_center",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_stall_silk",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_street_lamp",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_workshop_silk",
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=istanbul level=3 unique=137 sceneryExpected=17 sceneryFailed=0 missingLandmark=istanbul_landmark_base"
+ ],
+ "compositeErrors": {
+  "groups": [],
+  "failedSteps": 0,
+  "continuedFailures": 0,
+  "remainingSteps": 0,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}

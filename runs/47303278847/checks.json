@@ -1,29 +1,29 @@
 {
-  "runId": "47025904463",
-  "kind": "autopilot",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autopilot-health.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-autopilot-health.json",
-  "scriptSha256": "0927cb92f2a04c5ba643db4bb133750c988a61fed06b91af10c16cae43b35251",
+  "runId": "47303278847",
+  "kind": "studio",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-cards.json",
+  "scriptPath": null,
+  "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "2259bd74db28ae4f6098258e738d52aa24a97ee1",
-  "result": "PASS",
+  "sourceRevision": "db97d07735ded695eaa8b6df96466e5d8fa374c7",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-47025904463",
+    "name": "studio-frames-47303278847",
     "retentionDays": 1,
-    "runId": "47025904463"
+    "runId": "47303278847"
   },
-  "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "2259bd74db28ae4f6098258e738d52aa24a97ee1",
-  "failureStage": null,
-  "failureSignature": null,
+  "mainFreshness": "STALE",
+  "mainShaAtArchive": "bcd8e935379889a324d6d0093fb7d75150023e8b",
+  "failureStage": "STUDIO_EXECUTION",
+  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
   "summary": {
-    "plannedSteps": 5,
-    "completedSteps": 5,
+    "plannedSteps": 24,
+    "completedSteps": 24,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 1,
-    "capturedFrames": 1,
+    "plannedFrames": 3,
+    "capturedFrames": 3,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,9 +36,9 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "2259bd74db28ae4f6098258e738d52aa24a97ee1",
+    "sourceRevision": "db97d07735ded695eaa8b6df96466e5d8fa374c7",
     "exactScript": false,
-    "mapBlob": "6b84c9159ce40b35edd732896cd912fbf39249aa",
+    "mapBlob": "21f725ef2af1f0a4aa7a8a3e37358e612227a915",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
     "requirements": [
       {
@@ -63,10 +63,10 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/READ_FIRST.md",
-        "documentBlob": "667d36af17c782142e3fe95800aca08b399fc921",
+        "documentBlob": "22273b58b28cffe66af0cc3bbab38ec22bd4855c",
         "requirement": "승인 아이콘 시트 및 투명 원화",
         "marker": "DOCK_ICON_ATLAS_GLOW_PASS",
-        "status": "SCRIPT_NOT_BOUND",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
         "steps": [],
         "relatedScreenshots": [],
         "visualQuality": "UNVERIFIED"
@@ -103,20 +103,20 @@
       },
       {
         "document": "roblox-games/mare-essentia/docs/card_battle/MOBILE_GRADE_BRIEF.md",
-        "documentBlob": "54df3aaeca81670606a6905b816c7ffc4ad88054",
+        "documentBlob": "b8918227e61f2844872d4353e71cc67adfc18257",
         "requirement": "덱 상태와 창 표시",
         "marker": "CARD_DECK_RUNTIME_PASS",
-        "status": "SCRIPT_NOT_BOUND",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
         "steps": [],
         "relatedScreenshots": [],
         "visualQuality": "UNVERIFIED"
       },
       {
         "document": "roblox-games/mare-essentia/docs/card_battle/MOBILE_GRADE_BRIEF.md",
-        "documentBlob": "54df3aaeca81670606a6905b816c7ffc4ad88054",
+        "documentBlob": "b8918227e61f2844872d4353e71cc67adfc18257",
         "requirement": "실전 보드 및 손패 표시",
         "marker": "CARD_BOARD_RUNTIME_PASS",
-        "status": "SCRIPT_NOT_BOUND",
+        "status": "DOCUMENT_CHANGED_REVIEW_REQUIRED",
         "steps": [],
         "relatedScreenshots": [],
         "visualQuality": "UNVERIFIED"
@@ -396,61 +396,227 @@
     {
       "step": 1,
       "type": "luau",
-      "name": "autopilot-health",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 2,
-      "type": "capture",
-      "name": "ap_game",
-      "status": "PASS",
-      "screenshots": [
-        "ap_game-0.jpg"
-      ]
-    },
-    {
-      "step": 3,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 4,
+      "step": 3,
       "type": "luau",
-      "name": "autopilot-health-2",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 4,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 5,
+      "type": "capture",
+      "name": "k0_deck",
+      "status": "PASS",
+      "screenshots": [
+        "k0_deck-0.jpg"
+      ]
+    },
+    {
+      "step": 6,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 7,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 8,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 9,
+      "type": "capture",
+      "name": "k1_practice",
+      "status": "PASS",
+      "screenshots": [
+        "k1_practice-0.jpg"
+      ]
+    },
+    {
+      "step": 10,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 11,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 12,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 13,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 14,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 15,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 16,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 17,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 18,
+      "type": "capture",
+      "name": "k2_tactics_hand",
+      "status": "PASS",
+      "screenshots": [
+        "k2_tactics_hand-0.jpg"
+      ]
+    },
+    {
+      "step": 19,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 20,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 21,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 22,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "luau",
+      "name": "",
       "status": "PASS",
       "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "ap_game-0.jpg",
-      "sha256": "3460a0399901b97f37c5db47b6265eb8c2fdf59b415b9f2ae7444c7da29c2406",
-      "comparison": "CHANGED_BYTES",
+      "name": "k0_deck-0.jpg",
+      "sha256": "48f0ea977e7b5fcac634e2aa5ec17c06f6af9282830e5b4eb5bacce59cc1b8f3",
+      "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
-      "baseline": {
-        "runId": "46926543705",
-        "name": "ap_game-0.jpg",
-        "sha256": "aae921e52fa3b4d7664e1f69505b9e308749bc8dcf838c6060c9839b9123d5d5",
-        "width": 1311,
-        "height": 475,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/46926543705"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/47025904463"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/47303278847"
+    },
+    {
+      "name": "k1_practice-0.jpg",
+      "sha256": "800df12218365394efc415652daf3bdc1624c3a0a25f110d278fb7a323f531e2",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 475,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/47303278847"
+    },
+    {
+      "name": "k2_tactics_hand-0.jpg",
+      "sha256": "98ffd787680780f9266ceb124dd18340df850d79448816cf6a38007ad6e3a5c5",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 475,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/47303278847"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 1,
+    "checked": 3,
     "invalid": 0,
     "images": [
       {
-        "name": "ap_game-0.jpg",
-        "bytes": 245877,
+        "name": "k0_deck-0.jpg",
+        "bytes": 220345,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "k1_practice-0.jpg",
+        "bytes": 220406,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "k2_tactics_hand-0.jpg",
+        "bytes": 220468,
         "width": 1311,
         "height": 475,
         "status": "PASS"
@@ -459,5 +625,5 @@
     "meaning": "Real JPEG/PNG headers, dimensions and byte lengths only; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "46926543705"
+  "previousRunId": null
 }
