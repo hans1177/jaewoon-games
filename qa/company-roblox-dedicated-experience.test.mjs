@@ -2447,6 +2447,12 @@ test('Mare naval touch controls avoid HUD overlap and card acquisition never for
   assert.match(story,/box.Name = "StoryDialoguePanel"/);
   assert.match(story,/portraitSlot.Name = "StorySpeakerFrame"/);
   assert.match(story,/face.Parent = portraitSlot/);
+  assert.ok(story.includes('AssetIds["CardArt/ui_frame_card_detail"]'),'registered transparent brass art is used for the speaker frame');
+  assert.match(story,/art.Name = "StoryPortraitBrassArt"/);
+  assert.match(story,/art.ZIndex = 65/);
+  assert.match(story,/art.Active = false/);
+  assert.match(story,/art.Parent = portraitSlot/);
+  assert.match(story,/face.ZIndex = 64/);
   assert.match(story,/nameTag.Text = if narration then "항해 기록" else npcName/);
   assert.match(story,/local recordHistory = if liveScene then H.questCinematic\(picture, ev, overlay\) else H.historyCinematic\(picture, ev\)/);
   assert.match(story,/ev.submit\(ch.index\) else call\("PlayStory", \{ eventId = ev.id, choice = ch.index \}\)/);
