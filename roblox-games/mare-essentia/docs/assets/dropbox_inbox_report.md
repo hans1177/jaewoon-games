@@ -1,9 +1,22 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-04 03:15 UTC
+갱신: 2026-12-04 03:36 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-04T03:35Z | `/Vibe2Transfer/inbox/Portraits/comp_h_portugal.png` | 후보 반입 |  |
+| 2026-12-04T03:35Z | `/Vibe2Transfer/inbox/Portraits/comp_n_france.png` | 후보 반입 |  |
+| 2026-12-04T03:35Z | `/Vibe2Transfer/inbox/Portraits/comp_n_japan.png` | 후보 반입 |  |
+| 2026-12-04T03:35Z | `/Vibe2Transfer/inbox/Portraits/comp_n_england.png` | 후보 반입 |  |
+| 2026-12-04T03:35Z | `/Vibe2Transfer/inbox/Portraits/comp_n_china.png` | 후보 반입 |  |
+| 2026-12-04T03:35Z | `/Vibe2Transfer/inbox/Portraits/comp_n_portugal.png` | 후보 반입 |  |
+| 2026-12-04T03:35Z | `/Vibe2Transfer/inbox/Portraits/comp_n_swahili.png` | 후보 반입 |  |
+| 2026-12-04T03:35Z | `/Vibe2Transfer/inbox/Portraits/comp_n_malabar.png` | 후보 반입 |  |
+| 2026-12-04T03:35Z | `/Vibe2Transfer/inbox/Portraits/comp_n_korea.png` | 후보 반입 |  |
+| 2026-12-04T03:35Z | `/Vibe2Transfer/inbox/Portraits/comp_n_netherlands.png` | 후보 반입 |  |
+| 2026-12-04T03:35Z | `/Vibe2Transfer/inbox/Portraits/comp_n_spain.png` | 후보 반입 |  |
+| 2026-12-04T03:35Z | `/Vibe2Transfer/inbox/Portraits/comp_n_ottoman.png` | 후보 반입 |  |
+| 2026-12-04T03:35Z | `/Vibe2Transfer/inbox/Portraits/comp_n_new_spain.png` | 후보 반입 |  |
 | 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/hero_denmark.png` | 후보 반입 |  |
 | 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/hero_england.png` | 후보 반입 |  |
 | 2026-12-04T03:14Z | `/Vibe2Transfer/inbox/Portraits/hero_netherlands.png` | 후보 반입 |  |
@@ -71,16 +84,3 @@
 | 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/People/acc_korea_gat.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
 | 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/People/acc_korea_sakkat.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
 | 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/People/acc_japan_kasa.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
-| 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/People/acc_china_guanmao.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
-| 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/People/acc_ottoman_turban.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
-| 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/People/acc_desert_headscarf.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
-| 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/People/acc_europe_bonnet.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
-| 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/People/acc_europe_tricorn.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
-| 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/People/acc_swahili_kofia.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
-| 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/People/acc_wafrica_gele.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
-| 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/People/acc_malabar_turban.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
-| 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/People/acc_seasia_headcloth.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
-| 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/People/acc_nordic_furhat.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
-| 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/People/acc_stone_kokoshnik.glb` | 모델 증빙·검수 대기 | MODEL_RESIDENT_REVIEW_REQUIRED |
-| 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/Town/wafrica_bld_market_stalls.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-02T01:51Z | `/Vibe2Transfer/inbox/Town/wafrica_bld_well.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
