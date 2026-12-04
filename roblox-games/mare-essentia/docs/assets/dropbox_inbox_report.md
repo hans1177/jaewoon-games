@@ -1,9 +1,24 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-04 09:48 UTC
+갱신: 2026-12-04 10:10 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-04T10:09Z | `/Vibe2Transfer/inbox/CardArt/event_angkor.jpg` | 후보 반입 |  |
+| 2026-12-04T10:09Z | `/Vibe2Transfer/inbox/CardArt/event_giza.jpg` | 후보 반입 |  |
+| 2026-12-04T10:09Z | `/Vibe2Transfer/inbox/CardArt/event_chichen.jpg` | 후보 반입 |  |
+| 2026-12-04T10:09Z | `/Vibe2Transfer/inbox/CardArt/event_great_wall.jpg` | 후보 반입 |  |
+| 2026-12-04T10:09Z | `/Vibe2Transfer/inbox/CardArt/event_moai.jpg` | 후보 반입 |  |
+| 2026-12-04T10:09Z | `/Vibe2Transfer/inbox/CardArt/event_machu_picchu.jpg` | 후보 반입 |  |
+| 2026-12-04T10:09Z | `/Vibe2Transfer/inbox/CardArt/event_uluru.jpg` | 후보 반입 |  |
+| 2026-12-04T10:09Z | `/Vibe2Transfer/inbox/CardArt/event_zimbabwe.jpg` | 후보 반입 |  |
+| 2026-12-04T10:09Z | `/Vibe2Transfer/inbox/CardArt/event_stonehenge.jpg` | 후보 반입 |  |
+| 2026-12-04T10:09Z | `/Vibe2Transfer/inbox/CardArt/event_franklin_kite.jpg` | 후보 반입 |  |
+| 2026-12-04T10:09Z | `/Vibe2Transfer/inbox/CardArt/event_ellora_kailasa.jpg` | 후보 반입 |  |
+| 2026-12-04T10:09Z | `/Vibe2Transfer/inbox/CardArt/event_famine.jpg` | 후보 반입 |  |
+| 2026-12-04T10:09Z | `/Vibe2Transfer/inbox/CardArt/event_merchant_naha.jpg` | 후보 반입 |  |
+| 2026-12-04T10:09Z | `/Vibe2Transfer/inbox/CardArt/event_shipworm.jpg` | 후보 반입 |  |
+| 2026-12-04T10:09Z | `/Vibe2Transfer/inbox/CardArt/event_merchant_lamu.jpg` | 후보 반입 |  |
 | 2026-12-04T09:48Z | `/Vibe2Transfer/inbox/CardArt/event_cape_colony.jpg` | 후보 반입 |  |
 | 2026-12-04T09:48Z | `/Vibe2Transfer/inbox/CardArt/event_hard_winter.jpg` | 후보 반입 |  |
 | 2026-12-04T09:48Z | `/Vibe2Transfer/inbox/CardArt/event_drought.jpg` | 후보 반입 |  |
@@ -69,18 +84,3 @@
 | 2026-12-04T08:12Z | `/Vibe2Transfer/inbox/CardArt/ui_cardback_middle_east.png` | 후보 반입 |  |
 | 2026-12-04T08:12Z | `/Vibe2Transfer/inbox/CardArt/ui_cardback_southeast_asia.png` | 후보 반입 |  |
 | 2026-12-04T08:12Z | `/Vibe2Transfer/inbox/CardArt/ui_round_gem_new_world.png` | 후보 반입 |  |
-| 2026-12-04T08:12Z | `/Vibe2Transfer/inbox/CardArt/ui_round_gem_southeast_asia.png` | 후보 반입 |  |
-| 2026-12-04T08:12Z | `/Vibe2Transfer/inbox/CardArt/ui_round_gem_africa.png` | 후보 반입 |  |
-| 2026-12-04T08:12Z | `/Vibe2Transfer/inbox/CardArt/ui_round_gem_lost.png` | 후보 반입 |  |
-| 2026-12-04T08:12Z | `/Vibe2Transfer/inbox/CardArt/ui_rank_badges.png` | 후보 반입 |  |
-| 2026-12-04T07:04Z | `/Vibe2Transfer/inbox/Naval/sea_arabian_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-04T07:04Z | `/Vibe2Transfer/inbox/Naval/sea_atlantic_islands_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-04T07:04Z | `/Vibe2Transfer/inbox/Naval/sea_baltic_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-04T07:04Z | `/Vibe2Transfer/inbox/Naval/sea_bengal_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-04T07:04Z | `/Vibe2Transfer/inbox/Naval/sea_biscay_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ency_tab_sheet.png` | 후보 반입 |  |
-| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_cardhub_bg_lost.jpg` | 후보 반입 |  |
-| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_cardhub_bg_europe.jpg` | 후보 반입 |  |
-| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_cardhub_bg_east_asia.jpg` | 후보 반입 |  |
-| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_cardhub_bg_southeast_asia.jpg` | 후보 반입 |  |
-| 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_cardhub_bg_africa.jpg` | 후보 반입 |  |
