@@ -1,9 +1,17 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-04 08:50 UTC
+갱신: 2026-12-04 09:13 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-04T09:13Z | `/Vibe2Transfer/inbox/CardArt/event_boston_tea.jpg` | 후보 반입 |  |
+| 2026-12-04T09:13Z | `/Vibe2Transfer/inbox/CardArt/event_bumper_harvest.jpg` | 후보 반입 |  |
+| 2026-12-04T09:13Z | `/Vibe2Transfer/inbox/CardArt/event_cook_voyage.jpg` | 후보 반입 |  |
+| 2026-12-04T09:13Z | `/Vibe2Transfer/inbox/CardArt/event_canton_system.jpg` | 후보 반입 |  |
+| 2026-12-04T09:13Z | `/Vibe2Transfer/inbox/CardArt/event_fish_shoal.jpg` | 후보 반입 |  |
+| 2026-12-04T09:13Z | `/Vibe2Transfer/inbox/CardArt/event_calm_seas.jpg` | 후보 반입 |  |
+| 2026-12-04T09:13Z | `/Vibe2Transfer/inbox/CardArt/event_canal_opened.jpg` | 후보 반입 |  |
+| 2026-12-04T09:13Z | `/Vibe2Transfer/inbox/CardArt/event_festival.jpg` | 후보 반입 |  |
 | 2026-12-04T08:49Z | `/Vibe2Transfer/inbox/CardArt/ui_keyword_icons.png` | 후보 반입 |  |
 | 2026-12-04T08:49Z | `/Vibe2Transfer/inbox/CardArt/ui_pass_stamp.png` | 후보 반입 |  |
 | 2026-12-04T08:49Z | `/Vibe2Transfer/inbox/CardArt/ui_anchor_vs.png` | 후보 반입 |  |
@@ -76,11 +84,3 @@
 | 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_board_africa.jpg` | 후보 반입 |  |
 | 2026-12-04T04:29Z | `/Vibe2Transfer/inbox/CardArt/ui_board_europe.jpg` | 후보 반입 |  |
 | 2026-12-04T03:57Z | `/Vibe2Transfer/inbox/CardArt/ency_map_world.png` | 후보 반입 |  |
-| 2026-12-04T03:57Z | `/Vibe2Transfer/inbox/CardArt/ency_scale_people.png` | 후보 반입 |  |
-| 2026-12-04T03:35Z | `/Vibe2Transfer/inbox/Portraits/comp_h_portugal.png` | 후보 반입 |  |
-| 2026-12-04T03:35Z | `/Vibe2Transfer/inbox/Portraits/comp_n_france.png` | 후보 반입 |  |
-| 2026-12-04T03:35Z | `/Vibe2Transfer/inbox/Portraits/comp_n_japan.png` | 후보 반입 |  |
-| 2026-12-04T03:35Z | `/Vibe2Transfer/inbox/Portraits/comp_n_england.png` | 후보 반입 |  |
-| 2026-12-04T03:35Z | `/Vibe2Transfer/inbox/Portraits/comp_n_china.png` | 후보 반입 |  |
-| 2026-12-04T03:35Z | `/Vibe2Transfer/inbox/Portraits/comp_n_portugal.png` | 후보 반입 |  |
-| 2026-12-04T03:35Z | `/Vibe2Transfer/inbox/Portraits/comp_n_swahili.png` | 후보 반입 |  |
