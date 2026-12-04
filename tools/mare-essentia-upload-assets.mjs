@@ -34,7 +34,8 @@ if (process.argv.includes('--dropbox-image-visual-review')) {
   const model=String(process.env.VIBE2_VISION_MODEL||'').trim();
   const ownerApproved=process.env.VIBE2_LOCAL_AI_OWNER_APPROVED==='true';
   if(policy?.enabled!==true || !ownerApproved || !model){
-    console.log('MARE_DROPBOX_IMAGE_REVIEW_LOCAL_UNAVAILABLE');
+    console.log('MARE_DROPBOX_IMAGE_REVIEW_LOCAL_UNAVAILABLE',
+      policy?.enabled!==true?'POLICY_DISABLED':!ownerApproved?'LOCAL_RUNTIME_NOT_AUTHORIZED':'VISION_MODEL_NOT_CONFIGURED');
     process.exit(0);
   }
   const root=ROOT+'/assets/';
@@ -105,8 +106,15 @@ if (process.argv.includes('--dropbox-image-visual-review')) {
       if(pass){doc.approved[key]=digest;existingHashes.add(digest);approved++;}
       changed=true;
       console.log(pass?'MARE_DROPBOX_IMAGE_APPROVED':'MARE_DROPBOX_IMAGE_HELD',key,digest);
-    }catch{
-      console.log('MARE_DROPBOX_IMAGE_REVIEW_RETRY_REQUIRED',key);
+    }catch(error){
+      // 서비스 미기동과 응답 형식 오류를 분리하되 원문·비밀·이미지 데이터는 로그에 남기지 않는다.
+      const code=String(error?.code||'');
+      const message=String(error?.message||'');
+      const reason=['ECONNREFUSED','ECONNRESET','ETIMEDOUT','EHOSTUNREACH'].includes(code)?code:
+        /^VIBE4_LOCAL_[A-Z0-9_]+$/.test(message)?message:
+        message==='VISUAL_RESPONSE_INVALID'||error instanceof SyntaxError?'VISUAL_RESPONSE_INVALID':'LOCAL_INFERENCE_FAILED';
+      console.log('MARE_DROPBOX_IMAGE_REVIEW_RETRY_REQUIRED',key,reason);
+      if(reason==='VISUAL_RESPONSE_INVALID')continue;
       break;
     }
   }
