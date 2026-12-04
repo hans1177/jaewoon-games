@@ -422,7 +422,7 @@ test('선박 후보: 전 함종 좌우 외판과 선수·선미의 법선 방향
  assert.match(r.stdout,/HULL_NORMAL_FIXTURES=72/);
 });
 
-test('자체 헤어 6개 실제 장식 재질 7곳 보완 및 원본 보존', {skip: !hasNumpy || spawnSync('python3',['-c','import PIL']).status !== 0}, () => {
+test('자체 헤어 6개 모발 색상·비금속 재질과 장식 7곳 보완 및 원본 보존', {skip: !hasNumpy || spawnSync('python3',['-c','import PIL']).status !== 0}, () => {
  const game='roblox-games/mare-essentia';
  const names=['hair_china_female','hair_china_male','hair_korea_female','hair_colonial_female','hair_nordic_female','hair_nordic_male'];
  const parent=game+'/assets/inbox-hold/People'; fs.mkdirSync(parent,{recursive:true});
@@ -438,6 +438,29 @@ test('자체 헤어 6개 실제 장식 재질 7곳 보완 및 원본 보존', {s
    assert.equal(proof.visualQualityApproved,false);
    assert.equal(proof.r15FitQa,'UNVERIFIED');
    assert.ok(proof.originalGeometryAndTextureBytesPreserved);
+   const glbJson=buf=>JSON.parse(buf.subarray(20,20+buf.readUInt32LE(12)).toString('utf8'));
+   const before=glbJson(original), after=glbJson(fs.readFileSync(out));
+   assert.ok(proof.hairFiberMaterials.length>0);
+   for(const row of proof.hairFiberMaterials){
+    const old=before.materials[row.material], next=after.materials[row.material];
+    assert.match(old.name,/^hair_fiber_/);
+    assert.deepEqual(old.pbrMetallicRoughness.baseColorFactor,row.beforeColorFactor);
+    assert.deepEqual(next.pbrMetallicRoughness.baseColorFactor,row.afterColorFactor);
+    assert.ok(row.afterColorFactor.slice(0,3).every(v=>v>0&&v<1));
+    assert.equal(next.pbrMetallicRoughness.metallicFactor,0);
+    assert.deepEqual(next.pbrMetallicRoughness.baseColorTexture,old.pbrMetallicRoughness.baseColorTexture);
+    if(name==='hair_korea_female'){
+     assert.deepEqual(row.beforeNormalTexture,old.normalTexture);
+     assert.deepEqual(row.afterColorFactor,[0.65,0.60,0.54,1.0]);
+     assert.deepEqual(row.afterNormalTexture,{...old.normalTexture,scale:2.5});
+     assert.deepEqual(next.normalTexture,row.afterNormalTexture);
+    }else{
+     assert.deepEqual(next.normalTexture,old.normalTexture);
+     assert.equal(row.afterNormalTexture,undefined);
+    }
+   }
+   assert.deepEqual(after.meshes,before.meshes);
+   assert.deepEqual(after.nodes,before.nodes);
    for(const channel of ['pbrColorMap','pbrNormalMap','pbrRoughnessMetallicMap']){
     assert.ok(proof[channel].length>0);
     assert.ok(proof[channel].every(h=>/^[a-f0-9]{64}$/.test(h)));
@@ -529,7 +552,19 @@ test('reviewed resident artifact intake uses existing candidate and registrar wi
   const r=JSON.parse(rd('roblox-games/mare-essentia/assets/inbox-hold/People/resident-trial-review.json'));
   assert.equal(r.scope,'LOCAL_SOURCE_RENDER_ONLY');
   assert.equal(r.nativeRuntimeVerified,false);
-  assert.equal(r.candidates.length,2);
+  const names=['hair_china_female','hair_china_male','hair_korea_female','hair_colonial_female','hair_nordic_female','hair_nordic_male','outfit_italy_vest_male','outfit_italy_vest_female'];
+  const rule=JSON.parse(rd('company-learning/platform-release-roadmap.json')).assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration.residentOriginalTrial;
+  assert.ok(r.candidates.length>0&&r.candidates.length<=names.length);
+  assert.equal(new Set(r.candidates.map(x=>x.name)).size,r.candidates.length);
+  assert.ok(r.candidates.every(x=>names.includes(x.name)&&rule.allowedAssetKeys.includes('People/'+x.name)));
+  for(const name of names){
+    assert.ok(flow.includes(name));
+    assert.ok(rd('tools/devloop/register_asset.py').includes('People/'+name));
+    assert.ok(rd('tools/devloop/glb_preview.py').includes(name));
+    assert.ok(rd('tools/mare-essentia-upload-assets.mjs').includes(name));
+  }
+  assert.match(rd('tools/devloop/register_asset.py'),/geometry=p\.stem\.startswith\("outfit_"\)/);
+  assert.match(rd('tools/devloop/glb_preview.py'),/originalGeometryAndTextureBytesPreserved/);
   for(const row of r.candidates){
     assert.equal(Object.keys(row.answers).length,12);
     assert.ok(Object.values(row.answers).every(a=>a[0]==='예'&&a[1]));
