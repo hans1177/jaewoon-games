@@ -712,7 +712,7 @@ jobs:
                           raise SystemExit('MARE_AMBIENTCG_PACK_INVALID')
                       out.write(file+'\n'+str(proof_path)+'\n')
                       continue
-                  building_pack=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-(mali_buildings|desert_castle|lowpoly_desert_props|medieval_village_pack|viking_home)\.zip',file)
+                  building_pack=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-(mali_buildings|desert_castle|lowpoly_desert_props|medieval_village_pack|viking_home|modular_temple|harbour_pack)\.zip',file)
                   if building_pack:
                       import ast, io, zipfile
                       path=pathlib.Path(file)

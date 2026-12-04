@@ -1581,6 +1581,8 @@ def verify_mali_building_source_pack(data, proof):
         "lowpoly_desert_props": ("lowpoly_desert_props.zip", "/content/lowpoly-desert-props", "iPoly3D"),
         "medieval_village_pack": ("medieval_village_pack_-_dec_2020.zip", "/content/lowpoly-medieval-village-pack", "quaternius"),
         "viking_home": ("VikingHomeLvl1.zip", "/content/viking-village-town-center-level-1", "City Building Game Art"),
+        "modular_temple": ("modular_temple_collection.zip", "/content/modular-temple-3d-models", "Keith at Fertile Soil Productions"),
+        "harbour_pack": ("3td_Harbor%20Pack.zip", "/content/3td-harbour-pack", "Ron Kapaun"),
     }
     filename, page, author = allowed.get(pack_id, ("", "", ""))
     if (pack_id not in allowed
@@ -1619,6 +1621,10 @@ def verify_mali_building_source_pack(data, proof):
                 models.append(name)
         if not models or proof.get("memberSha256") != hashes or proof.get("modelMembers") != sorted(models):
             raise ValueError("MALI_BUILDING_PACK_MODELS")
+        if pack_id == "modular_temple" and not any(name.lower().endswith(".obj") for name in models):
+            raise ValueError("TEMPLE_PACK_NO_OBJ_SOURCE")
+        if pack_id == "harbour_pack" and not any(name.lower().endswith(".dae") for name in models):
+            raise ValueError("HARBOUR_PACK_NO_DAE_SOURCE")
         if pack_id == "viking_home" and not any(name.lower().endswith(".blend") for name in models):
             raise ValueError("VIKING_PACK_NO_BLEND_SOURCE")
         if pack_id in ("lowpoly_desert_props", "medieval_village_pack") and not any(
@@ -1648,7 +1654,12 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
                             if kind == "Town" and re.fullmatch(r"(?:britain|france|hanse|london|amsterdam|rouen)_house_[123]", key))
     nordic_targets = sorted("Town/" + key for key, kind in scene_targets.items()
                             if kind == "Town" and re.fullmatch(r"(?:nordic|copenhagen|gothenburg)_house_[123]", key))
-    if not (targets or china_targets or lantern_targets or africa_targets or desert_targets or fortress_targets or europe_targets or nordic_targets):
+    # 사원 부품은 특정 문화권 완성 모델이 아닌 지상전 구조 가공 후보만 확보한다.
+    temple_targets = sorted("Terrain/" + key for key, kind in scene_targets.items()
+                            if kind == "Terrain" and re.fullmatch(r"field_(?:bangkok_temples|madras_temple|ningbo_temple)", key))
+    harbour_targets = sorted("Town/" + key for key, kind in scene_targets.items()
+                              if kind == "Town" and re.search(r"_bld_(?:dock|warehouse)$", key))
+    if not (targets or china_targets or lantern_targets or africa_targets or desert_targets or fortress_targets or europe_targets or nordic_targets or temple_targets or harbour_targets):
         return
     sources = report.setdefault("officialSceneSources", {})
     # 이미 확보한 공식 원본은 슬롯·파일명이 바뀌어도 다시 받지 않는다.
@@ -1693,7 +1704,11 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
                                        "https://opengameart.org/content/lowpoly-medieval-village-pack",
                                        "https://opengameart.org/sites/default/files/medieval_village_pack_-_dec_2020.zip",
                                        "https://opengameart.org/content/viking-village-town-center-level-1",
-                                       "https://opengameart.org/sites/default/files/VikingHomeLvl1.zip")
+                                       "https://opengameart.org/sites/default/files/VikingHomeLvl1.zip",
+                                       "https://opengameart.org/content/modular-temple-3d-models",
+                                       "https://opengameart.org/sites/default/files/modular_temple_collection.zip",
+                                       "https://opengameart.org/content/3td-harbour-pack",
+                                       "https://opengameart.org/sites/default/files/3td_Harbor%20Pack.zip")
                             or url.startswith("https://gobkit.com/freebies/"))}
                 digest = proof.get("sourceSha256") or proof.get("sha256")
                 if (not urls or not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{64}", digest)
@@ -1830,6 +1845,8 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
         ("lowpoly_desert_props", "/content/lowpoly-desert-props", "lowpoly_desert_props.zip", "iPoly3D", desert_targets),
         ("medieval_village_pack", "/content/lowpoly-medieval-village-pack", "medieval_village_pack_-_dec_2020.zip", "quaternius", europe_targets),
         ("viking_home", "/content/viking-village-town-center-level-1", "VikingHomeLvl1.zip", "City Building Game Art", nordic_targets),
+        ("modular_temple", "/content/modular-temple-3d-models", "modular_temple_collection.zip", "Keith at Fertile Soil Productions", temple_targets),
+        ("harbour_pack", "/content/3td-harbour-pack", "3td_Harbor%20Pack.zip", "Ron Kapaun", harbour_targets),
     )
     for pack_id, page_path, filename, author, pack_targets in building_packs:
         pack_page = "https://opengameart.org" + page_path
