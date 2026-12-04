@@ -15,8 +15,8 @@
   "registrationApproved": false,
   "visualQualityApproved": false,
   "nativeRuntimeVerified": false,
-  "modification": "승인 원본의 내장 색상 텍스처, UV, 기존 정점 및 외곽 형태 보존. 기존 면 내부에 제한된 장식용 미세 입체 표면 요철과 색 명암 추가.",
-  "sha256": "be47722c085e51d7816b3e03782c0cb6ebf2cd6b25bf7d53a3f3d71e9211f870",
+  "modification": "승인 원본의 내장 색상 텍스처, UV, 기존 정점 및 외곽 형태 보존. 기존 면 내부에 제한된 장식용 미세 입체 표면 요철과 색 명암 추가. 기존 파생 장식의 돌출 깊이 및 부위별 두께 정밀 보정, 법선·접선 및 정점 색상 보정. 기존 인덱스·UV·내장 이미지·원본 보존.",
+  "sha256": "c8f394183d844b9b5c7a555611964f8f0d7d0d4986d6f06f8f61d7b8399189a3",
   "bytes": 60040,
   "triangles": 766,
   "embeddedTextures": 1,
@@ -25,8 +25,19 @@
     "originalTriangles": 566,
     "addedTriangles": 200,
     "reliefVertices": 100,
-    "existingVertexPositionsPreserved": true,
+    "existingVertexPositionsPreserved": false,
     "originalUvPreserved": true,
-    "originalImageBytesPreserved": true
-  }
+    "originalImageBytesPreserved": true,
+    "previousDerivedGeometryRefinement": {
+      "changedVertices": 494,
+      "reliefVerticesEnhanced": 100,
+      "triangleCountUnchanged": true,
+      "nondegenerateTriangleWindingReversals": 0,
+      "existingDegenerateTriangles": 0,
+      "embeddedImageBytesUnchanged": true,
+      "uvUnchanged": true,
+      "sourceRevision": "98f03b017fa2d613b7f7d8aba1b12b93ad372139"
+    }
+  },
+  "parentDerivedSha256": "be47722c085e51d7816b3e03782c0cb6ebf2cd6b25bf7d53a3f3d71e9211f870"
 }
