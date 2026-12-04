@@ -1583,6 +1583,54 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
     if not (targets or china_targets or lantern_targets or africa_targets):
         return
     sources = report.setdefault("officialSceneSources", {})
+    # 이미 확보한 공식 원본은 슬롯·파일명이 바뀌어도 다시 받지 않는다.
+    existing_urls = set()
+    existing_hashes = set()
+    for row in registry.values():
+        if not isinstance(row, dict):
+            continue
+        for field in ("source", "sourceUrl", "sourcePage", "originalUrl"):
+            url = row.get(field)
+            if isinstance(url, str) and url.startswith("https://"):
+                existing_urls.add(url)
+        digest = row.get("sourceSha256")
+        if isinstance(digest, str) and re.fullmatch(r"[a-f0-9]{64}", digest):
+            existing_hashes.add(digest)
+    # 기존 승인/보류 모델 및 팩의 출처 증빙을 실제 파일 바이트와 대조한다.
+    # 원본 URL이 정확히 같은 경우에만 다운로드 전 재사용 판단; 범용 라이선스 URL은 제외.
+    for relative in ("town", "interior", "inbox/Town", "inbox/Interior", "inbox-hold/Town", "inbox-hold/Interior"):
+        base_dir = os.path.join(root, "assets", relative)
+        if not os.path.isdir(base_dir) or os.path.islink(base_dir):
+            continue
+        for filename in sorted(os.listdir(base_dir)):
+            if not filename.endswith(".license.json"):
+                continue
+            proof_path = os.path.join(base_dir, filename)
+            model_path = proof_path.removesuffix(".license.json")
+            if any(os.path.islink(p) or not os.path.isfile(p) or p in blocked_paths for p in (proof_path, model_path)):
+                continue
+            try:
+                proof = read_json(proof_path)
+                if proof.get("license") not in ("CC0", "CC0-1.0", "CC0 1.0 Universal"):
+                    continue
+                urls = {proof.get(key) for key in ("source", "sourcePage", "sourceUrl", "originalUrl")
+                        if isinstance(proof.get(key), str)}
+                urls = {url for url in urls if (url.startswith("https://polyhaven.com/a/")
+                            or url in ("https://opengameart.org/content/mali-buildings",
+                                       "https://opengameart.org/sites/default/files/mali_buildings.zip")
+                            or url.startswith("https://gobkit.com/freebies/"))}
+                digest = proof.get("sourceSha256") or proof.get("sha256")
+                if (not urls or not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{64}", digest)
+                        or digest in blocked_hashes or not 0 < os.path.getsize(model_path) <= 20_000_000):
+                    continue
+                with open(model_path, "rb") as f:
+                    if hashlib.sha256(f.read(20_000_001)).hexdigest() != digest:
+                        continue
+                existing_urls.update(urls)
+                existing_hashes.add(digest)
+            except (OSError, ValueError, TypeError, AttributeError):
+                continue
+    report["officialSourceDedupe"] = {"knownSourceUrls":len(existing_urls), "knownSourceHashes":len(existing_hashes)}
     # 공용 ambientCG 원본은 동일 체크아웃에서 검증해 재사용하고 재다운로드하지 않는다.
     # 해당 원본은 재질 후보일 뿐 메시·UV 적용/등록 승인이 아니다.
     manifest = {}
@@ -1718,6 +1766,9 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
                 sources["mali_buildings"] = {"state":"HELD_SOURCE_BYTES_VERIFIED","source":mali_path,
                                               "sourceSha256":proof["sourceSha256"],"candidateTargetIds":africa_targets,
                                               "registrationApproved":False}
+            elif mali_page in existing_urls or mali_url in existing_urls:
+                sources["mali_buildings"] = {"state":"EXISTING_SOURCE_REUSE_REQUIRED","registrationApproved":False}
+                print("MARE_OFFICIAL_SOURCE_DUPLICATE_SKIP", "mali_buildings")
             elif report["downloadAttempts"] < 3:
                 report["downloadAttempts"] += 1
                 conn = http.client.HTTPSConnection("opengameart.org", timeout=30)
@@ -1742,7 +1793,7 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
                 finally:
                     conn.close()
                 digest = hashlib.sha256(data).hexdigest()
-                if not 0 < len(data) <= 20_000_000 or digest in blocked_hashes or digest in seen:
+                if not 0 < len(data) <= 20_000_000 or digest in blocked_hashes or digest in seen or digest in existing_hashes:
                     raise ValueError("MALI_SOURCE_BYTES_OR_DUPLICATE")
                 with zipfile.ZipFile(io.BytesIO(data)) as z:
                     rows = z.infolist()
@@ -1819,7 +1870,9 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
         if report["downloadAttempts"] >= 3:
             break
         # 기존 저장소/등록 원장에 동일 제작자 원본이 있다면 신규 확보하지 않는다.
-        if any(row.get("source") == "https://polyhaven.com/a/" + asset for row in registry.values() if isinstance(row, dict)):
+        if "https://polyhaven.com/a/" + asset in existing_urls:
+            sources[asset] = {"state":"EXISTING_SOURCE_REUSE_REQUIRED","registrationApproved":False}
+            print("MARE_OFFICIAL_SOURCE_DUPLICATE_SKIP", asset)
             continue
         report["downloadAttempts"] += 1
         stage = "FILE_CATALOG"
@@ -1853,7 +1906,7 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
                     members[name] = {"url":url,"bytes":size,"md5":md5.lower(),"sha256":digest}
             data = packed.getvalue()
             digest = hashlib.sha256(data).hexdigest()
-            if digest in blocked_hashes or digest in seen:
+            if digest in blocked_hashes or digest in seen or digest in existing_hashes:
                 raise ValueError("POLYHAVEN_PACK_DUPLICATE")
             proof = {"publisherAssetId":asset,"sourceAcquisition":"POLYHAVEN_SOURCE_PACK_HELD_ONLY",
                      "source":"https://polyhaven.com/a/"+asset,"sourcePage":"https://polyhaven.com/a/"+asset,
@@ -2328,6 +2381,50 @@ def animal_source_practice():
                 for role, pattern in component_patterns.items():
                     if re.search(pattern, body, re.I):
                         component_targets[role].append(asset)
+    # 문화권 공용 집은 현지 형태가 이름에 명시된 제작자 원본만 후보로 수집한다.
+    # 색만 바꾼 유럽식 모델이나 generic house는 매핑하지 않는다.
+    culture_house_patterns = {
+        "wafrica": r"\b(?:sahelian|sudano[ -]sahelian|mali|west african)\b.*\b(?:house|hut|dwelling)\b",
+        "ottoman": r"\b(?:ottoman|turkish)\b.*\b(?:house|townhouse|mansion)\b",
+        "seasia": r"\b(?:thai|malay|indonesian|vietnamese|southeast asian)\b.*\b(?:stilt house|traditional house|bamboo house)\b",
+        "desert": r"\b(?:arabian|moroccan|arabic|yemeni|omani|maghrebi)\b.*\b(?:house|riad|dwelling)\b",
+        "pacific": r"\b(?:samoan|tongan|tahitian|polynesian|fijian|hawaiian)\b.*\b(?:house|hut|fale|dwelling)\b",
+        "malabar": r"\b(?:kerala|malabar|goan|sri lankan)\b.*\b(?:house|dwelling)\b",
+        "swahili": r"\b(?:swahili|zanzibar|mombasa|kilwa)\b.*\b(?:house|dwelling|mansion)\b",
+        "china": r"\b(?:siheyuan|hutong|chinese traditional house|traditional chinese house|chinese courtyard house)\b",
+        "colonial": r"\b(?:spanish colonial|portuguese colonial)\b.*\b(?:house|townhouse|mansion)\b",
+        "creole": r"\b(?:creole|caribbean colonial)\b.*\b(?:house|cottage|dwelling)\b",
+        "japan": r"\b(?:machiya|kominka|minka|traditional japanese house|japanese traditional house)\b",
+        "korea": r"\b(?:hanok|traditional korean house|korean traditional house|choga)\b",
+        "italy": r"\b(?:venetian|renaissance italian)\b.*\b(?:house|palazzo|townhouse)\b",
+        "iberia": r"\b(?:iberian|traditional spanish|traditional portuguese)\b.*\b(?:house|townhouse)\b",
+        "france": r"\b(?:french half timbered|french renaissance|norman timber framed)\b.*\b(?:house|townhouse)\b",
+        "hanse": r"\b(?:hanseatic|north german brick)\b.*\b(?:house|townhouse)\b",
+        "britain": r"\b(?:tudor|jacobean|english timber framed)\b.*\b(?:house|townhouse)\b",
+        "nordic": r"\b(?:swedish|norwegian|danish)\b.*\b(?:traditional house|timber house|wooden cottage)\b",
+        "stone": r"\b(?:russian traditional|russian log)\b.*\b(?:house|izba)\b",
+        "brick": r"\b(?:dutch canal house|dutch gabled house|flemish gabled house)\b",
+        "med": r"\b(?:mediterranean traditional|aegean traditional)\b.*\b(?:house|dwelling)\b",
+        "tropic": r"\b(?:mauritian|mauritius creole)\b.*\b(?:house|cottage)\b",
+    }
+    for pack in manifest["packs"]:
+        for model in pack.get("models", []):
+            name = model.get("name", "")
+            if not isinstance(name, str) or re.search(r"\b(?:modern|sci[ -]fi|futuristic|fantasy|ai generated)\b", name, re.I):
+                continue
+            key = re.sub(r"[ -]+", "_", name.lower())
+            if not re.fullmatch(r"[a-z0-9_]+", key):
+                continue
+            matches = [culture for culture, pattern in culture_house_patterns.items()
+                       if re.search(pattern, name.replace("_", " "), re.I)]
+            if len(matches) != 1:
+                continue
+            # 모델 하나를 여러 단계에 중복 다운로드하지 않는다. 미확보 공용 슬롯 하나만 선택.
+            culture = matches[0]
+            options = [culture + "_house_" + str(tier) for tier in (1, 2, 3)
+                       if culture + "_house_" + str(tier) in common_missing]
+            if options:
+                role_targets.setdefault(key, []).extend(options)
     component_roles = set()
     for pack in manifest["packs"]:
         if pack.get("id") != "gobkit-nature-kit":
@@ -2431,7 +2528,11 @@ def animal_source_practice():
         return report
     for scene, name in primary + extra:
         url = (scene_catalog if scene else catalog)[name]["url"]
-        if url in selected_urls:
+        source_kind = scene_targets[name] if scene else "Animals"
+        candidate = os.path.join(os.path.dirname(hold), source_kind, "gobkit-free-" + name + ".glb")
+        if (url in selected_urls or os.path.lexists(candidate) or os.path.lexists(candidate + ".license.json")
+                or candidate in blocked_paths or candidate + ".license.json" in blocked_paths
+                or os.path.islink(os.path.dirname(candidate))):
             continue
         selected_urls.add(url)
         picks.append((scene, name))
