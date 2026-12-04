@@ -7951,7 +7951,10 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
           if(row?.state==='MISSING_ORIGINAL')addScene(row.assetKey,'Terrain');
       }
       // 이미 보관된 지역 가공 부품도 정확한 대상 및 실제 원본 해시를 확인한 뒤 제작 우선순위에 포함한다.
-      for(const row of audit?.sceneCandidates||[]){
+      const safety=readJson(path.join(repoRoot,'company-learning/platform-release-roadmap.json'),null)?.livingMotionVisualQualityContract?.assetAdaptation?.contentSafety;
+      const blockedHashes=new Set((safety?.blockedAssets||[]).flatMap(row=>row.sha256||[]));
+      const blockedPaths=new Set((safety?.blockedAssets||[]).flatMap(row=>row.sourcePaths||[]));
+      for(const row of safety?.enabled===true&&Array.isArray(safety.blockedAssets)?audit?.sceneCandidates||[]:[]){
         const kind=row.sceneKind,key=kind+'/'+row.name;
         if(!['Town','Naval','Terrain'].includes(kind)||!/^[a-z0-9_-]+$/.test(row.name||'')
           ||row.regionalAdaptationRequired!==true||row.registrationApproved!==false
@@ -7959,6 +7962,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
           ||JSON.stringify(row.targets)!==JSON.stringify([key])
           ||row.source!==mareRoot+'/assets/inbox-hold/'+kind+'/gobkit-free-'+row.name+'.glb'
           ||!/^[a-f0-9]{64}$/.test(row.sourceSha256||'')||!Number.isSafeInteger(row.bytes)||row.bytes<28||row.bytes>5000000
+          ||blockedHashes.has(row.sourceSha256)||blockedPaths.has(row.source)||blockedPaths.has(row.source+'.license.json')
           ||['VISUAL_CONTENT_BLOCKED','VISUAL_IDENTITY_REPAIR_REQUIRED'].includes(row.sourceVisualObservation?.state))continue;
         const full=path.resolve(repoRoot,row.source);
         try{
