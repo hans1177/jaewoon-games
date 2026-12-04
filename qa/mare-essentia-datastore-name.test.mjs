@@ -223,7 +223,9 @@ test('새 항해 첫 카드 창 오발동 차단과 가죽·양피지 버튼 계
   assert.match(source,/pickBox\.Name = "QuestRewardCardPick"/);
   assert.match(source,/H\.call\("CardPick", \{ index = index \}\)/);
   assert.match(source,/미수령 카드 보상 있음/);
-  assert.match(source,/and not H.titleMenuOpen and not H.openingPending/);
+  const openDeck=source.slice(source.indexOf("function H.openDeck("),source.indexOf("local layer = overlayGui(\"DeckWindow\", 56)"));
+  assert.match(openDeck,/if not view or newGameMode or H\.titleMenuOpen or H\.openingPending or sceneHold/);
+  assert.match(openDeck,/or \(view\.captain and view\.captain\.step ~= "done"\) then return end/);
   const chatter=source.slice(source.indexOf('-- [동료 잡담 팝업'),source.indexOf('-- 개발 캡처용: 로컬에서 "DevCall" 속성에 State'));
   assert.doesNotMatch(chatter,/vp\.Y \* 0\.58/);
   assert.match(chatter,/crewStrip\.AbsolutePosition - hud\.AbsolutePosition/);
