@@ -55,6 +55,48 @@ test('합치기: 옛 충돌 상태 다시 확인 · 실패 이유 바로 보기'
   assert.match(s, /해당 없음으로 보고 진행/); // 경로 조건으로 안 도는 검사를 영원히 기다리지 않음
 });
 
+test('자동병합 정기 탐색은 오래된 후보도 순환 확인하며 이벤트와 기존 권한 검사는 유지한다', () => {
+  execFileSync('python3', ['-c', String.raw`
+import sys, os
+from urllib.parse import urlsplit, parse_qs
+from unittest.mock import patch
+sys.path.insert(0,'tools/devloop')
+import merge_train as m
+repo='hans1177/jaewoon-games'
+head='a'*40;base='b'*40
+def simulate(mode, slot, expected_page):
+    seen=[]; searches=[]; writes=[]
+    def gh(path,method='GET',fields=None,*,token=None):
+        if path.startswith('search/issues?'):
+            q=parse_qs(urlsplit(path).query)
+            assert q['q']==[f'repo:{repo} is:pr is:open base:main draft:false author:hans1177']
+            page=int(q.get('page',['1'])[0]);searches.append(page)
+            if page==1:
+                return 0,{'total_count':350,'items':[{'number':n} for n in range(1,101)]}
+            if mode=='unverified':return 0,{'incomplete_results':True,'items':[{'number':999}]}
+            return 0,{'items':[{'number':200+page},{'number':1},{'number':200+page}]}
+        if path.endswith('/git/ref/heads/main'):
+            return 0,{'object':{'sha':base}}
+        if '/pulls/' in path and method=='GET' and not path.endswith('/files?per_page=100'):
+            n=int(path.split('/')[-1]);seen.append(n)
+            return 0,{'state':'open','draft':False,'mergeable_state':'clean','user':{'login':'other'},'head':{'sha':head,'repo':{'full_name':repo}},'base':{'sha':base,'ref':'main','repo':{'full_name':repo}}}
+        writes.append((path,method))
+        raise AssertionError(path)
+    env={'MAINTENANCE_EVENT_HEAD':head if mode=='event' else '', 'MAINTENANCE_EVENT_PRS':'[555]', 'MAINTENANCE_VALIDATED_MAIN':base}
+    with patch.dict(os.environ,env),patch.object(m,'gh',gh),patch.object(m.time,'time',lambda:slot*600):
+        assert m.maintenance_ready(repo)==0
+    assert writes==[]
+    if mode=='event':
+        assert searches==[] and seen==[555],(searches,seen)
+    else:
+        assert searches==[1,expected_page],searches
+        assert seen== (list(range(1,101)) if mode=='unverified' else [200+expected_page]+list(range(1,101))),seen
+for slot,page in [(0,2),(1,3),(2,4),(3,2)]:simulate('ok',slot,page)
+simulate('unverified',0,2)
+simulate('event',0,0)
+`], {stdio:'pipe'});
+});
+
 test('Studio 우편함: 처리 하나만 · 새로 들어온 것 이어서 · 배·몹·모델 표 자동', () => {
   const s = rd('tools/devloop/studio_queue.py');
   assert.match(s, /fcntl\.flock\(lock, fcntl\.LOCK_EX \| fcntl\.LOCK_NB\)/);
