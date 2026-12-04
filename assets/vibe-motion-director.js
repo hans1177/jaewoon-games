@@ -3286,18 +3286,21 @@ export function evaluateMotionTransition({
       for(let index=Math.max(1,finding.frameRange[0]);index<=Math.min(original.length-2,finding.frameRange[1]);index++){
         const before=original[index-1]?.jointPositions?.[joint],center=original[index]?.jointPositions?.[joint],after=original[index+1]?.jointPositions?.[joint];
         if(!Array.isArray(before)||!Array.isArray(center)||!Array.isArray(after)||original[index]?.contacts?.[joint]?.planted===true)continue;
-        const desired=center.map((value,axis)=>(before[axis]+after[axis])/2-value);
+        const key=index+':'+joint;
+        if(touched.has(key))continue;
+        // 실측 프레임 간격에 비례해 보간한다. 불균일 샘플에서 정상 속도를 인위적으로 왜곡하지 않는다.
+        const t0=original[index-1].timeSeconds,t1=original[index].timeSeconds,t2=original[index+1].timeSeconds;
+        const ratio=(t1-t0)/(t2-t0);
+        if(!Number.isFinite(ratio)||ratio<=0||ratio>=1)continue;
+        const desired=center.map((value,axis)=>before[axis]+(after[axis]-before[axis])*ratio-value);
         const distance=Math.hypot(...desired);
-        if(!Number.isFinite(distance)||distance<=0)continue;
+        if(!Number.isFinite(distance)||distance<=1e-12)continue;
         const weight=Math.min(.5,maxCorrection/distance);
         const corrected=center.map((value,axis)=>value+desired[axis]*weight);
         candidate[index].jointPositions[joint]=corrected;
-        const key=index+':'+joint;
-        if(!touched.has(key)){
-          corrections.push(Object.freeze({frame:index,joint,original:Object.freeze([...center]),proposed:Object.freeze(corrected),
-            displacementMeters:Math.hypot(...corrected.map((value,axis)=>value-center[axis]))}));
-          touched.add(key);
-        }
+        corrections.push(Object.freeze({frame:index,joint,original:Object.freeze([...center]),proposed:Object.freeze(corrected),
+          displacementMeters:Math.hypot(...corrected.map((value,axis)=>value-center[axis]))}));
+        touched.add(key);
       }
     }
     if(corrections.length)correctionTrace=auditMotionContinuityTrace({...continuityTrace,frames:candidate});
