@@ -150,6 +150,7 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 	if previousShield then previousShield:Destroy() end
 	local visualGrade = Weapons.masteryVisualGrade(masteryRank)
 	character:SetAttribute("WeaponMasteryVisualGrade", visualGrade)
+	character:SetAttribute("WeaponMasteryDecorationCount", 0)
 	character:SetAttribute("EquippedWeaponId", weapon.id)
 	character:SetAttribute("EquippedWeaponName", weapon.name)
 	character:SetAttribute("EquippedShieldModel", shieldModel or "")
@@ -195,8 +196,7 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 				-- [무기 실사 재질] 이미 등록된 GLB의 표면외형/PBR·텍스처 맵은 최우선으로 보존한다.
 				-- 지도 없는 메시의 손잡이·총열·검날·시위·방패 테두리만 재질과 빛 반사량으로 구별한다.
 				-- 부품을 새로 추가하거나 게임 속성·무기 밸런스를 변경하지 않는다.
-				local surface = bp:FindFirstChildOfClass("SurfaceAppearance")
-				local preservedPbr = surface ~= nil
+				local preservedPbr = bp:FindFirstChildOfClass("SurfaceAppearance") ~= nil
 				local preservedTexture = bp:IsA("MeshPart") and bp.TextureID ~= ""
 				if not preservedPbr and not preservedTexture then
 					local name = string.lower(bp.Name)
@@ -266,20 +266,17 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 					local influence = if light > 0.74 and chroma < 0.12 then 0.58 else 0.08
 					bp.Color = bp.Color:Lerp(tint, influence)
 				end
-				-- [숙련 외형] 분리된 금속 장식에만 청동/황동 색조를 반영한다.
-				-- 통합 메시·검날·목재·가죽·시위는 원본 그대로. 모든 맵과 등록번호를 유지한다.
-				if visualGrade > 1 and not item.shield and not item.throwable then
+				-- [숙련 외형] 원본 PBR/텍스처가 없는 분리 금속 장식에만 청동/황동 색조를 반영한다.
+				-- 통합 메시·검날·목재·가죽·시위와 모든 원본 맵은 변경하지 않는다.
+				if visualGrade > 1 and not item.shield and not item.throwable
+					and not preservedPbr and not preservedTexture and bp.Material == Enum.Material.Metal then
 					local partName = string.lower(bp.Name)
 					local fitting = partName == "guard" or partName == "pommel" or partName == "rivet"
 						or partName == "ferrule" or partName == "brass_fitting" or partName == "metal_fitting"
 					if fitting then
-						if surface then
-							local tone = if visualGrade == 3 then Color3.fromRGB(255, 220, 162) else Color3.fromRGB(232, 218, 190)
-							surface.Color = surface.Color:Lerp(tone, 0.35)
-						elseif not preservedTexture and bp.Material == Enum.Material.Metal then
-							local tone = if visualGrade == 3 then Color3.fromRGB(194, 155, 88) else Color3.fromRGB(145, 115, 77)
-							bp.Color = bp.Color:Lerp(tone, 0.45)
-						end
+						local tone = if visualGrade == 3 then Color3.fromRGB(194, 155, 88) else Color3.fromRGB(145, 115, 77)
+						bp.Color = bp.Color:Lerp(tone, 0.45)
+						character:SetAttribute("WeaponMasteryDecorationCount", (character:GetAttribute("WeaponMasteryDecorationCount") or 0) + 1)
 					end
 				end
 			end
