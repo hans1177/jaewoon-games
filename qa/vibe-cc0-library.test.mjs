@@ -182,6 +182,23 @@ test('마레 명시 수요의 공식 Kenney 무료 팩만 연결하고 기존 �
   assert.equal(plan({...options,design:[{...design[0],localAcquisition:[{...request,sharedArchive:'../bad.zip'}]}]}).picks.length,0);
 });
 
+test('마레 항구 건축 부족 지시서가 동일한 검증 공용 팩을 한 번만 선택한다',()=>{
+  const repo=process.cwd(),lib=tmp();
+  const registry=JSON.parse(fs.readFileSync(path.join(repo,'company-asset-library.json'),'utf8'));
+  const seed=JSON.parse(fs.readFileSync(path.join(repo,'roblox-games/mare-essentia/assets-wanted.seed.json'),'utf8'));
+  const ids=['port-identity-landmark','port-identity-house','port-identity-district','port-identity-plaza','port-identity-workshop'];
+  const design=seed.filter(x=>ids.includes(x.id));
+  assert.equal(design.length,ids.length);
+  assert.ok(design.every(x=>x.localAcquisition?.some(y=>y.sourceId==='kenney-fantasy-town-kit'&&y.sharedArchive==='assets/external/simple-rpg/kenney_fantasy-town-kit_2.0.zip')));
+  const wanted={game:'mare-essentia',wanted:design.map(x=>({id:x.id,kind:x.kind,status:'missing'}))};
+  const planned=plan({registry,repoRoot:repo,libDir:lib,design,wanted});
+  assert.equal(planned.picks.length,1);
+  assert.equal(planned.picks[0].src.id,'kenney-fantasy-town-kit');
+  assert.ok(planned.picks[0].src.mareSharedArchive);
+  const code=fs.readFileSync(path.join(repo,'tools/devloop/assets_wanted.py'),'utf8');
+  assert.ok(code.includes('EXISTING_BUILDING_ARCHIVE_BYTES_VERIFIED'));
+  assert.ok(code.includes('MARE_SHARED_BUILDING_ARCHIVE_REUSE_VERIFIED'));
+});
 test('받는 방법 분류: GitHub만 git, downloadUrl만 zip, 나머지는 수동 inbox', () => {
   assert.equal(methodFor(src()),'git');
   assert.equal(methodFor(src({sourceUrl:'https://kenney.nl/assets/x'})),'manual');
