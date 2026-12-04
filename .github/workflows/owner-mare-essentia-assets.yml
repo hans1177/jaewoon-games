@@ -1412,7 +1412,7 @@ jobs:
                       continue
                   pack=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Town/polyhaven-free-(wooden_crate_0[12])\.zip',file)
                   if not pack:
-                      pack=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Interior/polyhaven-free-(chinese_(?:stool|cabinet|console_table|armchair|screen_panels|tea_table)|wooden_lantern_01)\.zip',file)
+                      pack=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Interior/polyhaven-free-(chinese_(?:stool|cabinet|console_table|armchair|screen_panels|tea_table|commode|sofa|chandelier)|wooden_lantern_01)\.zip',file)
                   if pack:
                       # 기존 원본 저장 게이트에서 같은 검증 함수를 실행한다. 모듈의 장부 갱신은 실행하지 않는다.
                       import ast, io, zipfile
