@@ -1,0 +1,613 @@
+#!/usr/bin/env python3
+"""드롭박스 → mare-essentia 자동 자산 인입 (2026-11-28 오너 지시: 모든 그림+3D 모델, 자동 검사 통과 시 바로 등록·배치).
+
+드롭박스 폴더 규칙:  /Vibe2Transfer/inbox/<종류>/<이름>.<확장자>
+  그림:  CardArt · Icons · Portraits · Goods · Materials       (.png .jpg .jpeg)
+  모델:  Animals · Terrain · Relics · Town · Castle · Naval · People · Monsters · Interior · Cargo   (.glb 만 — FBX 는 저장소 대용량(LFS) 규칙 때문에 GLB 로 바꿔서 올린다)
+  이름:  소문자·숫자·밑줄·하이픈만 (예: eu_05.png, menu_harbor_02.jpg, zoo_tiger.glb)
+
+자동 검사(하나라도 실패하면 등록 안 함, 이유를 보고서에 기록):
+  - 확장자·이름 규칙, 크기(그림 4096px 이하, 128px 이상, 지시서 소형 UI 6종 개별 규격 / 모델 20MB 이하), 파일 머리(PNG·JPG·glTF·FBX)
+  - 256색 금지(팔레트·감색) — asset_color_check.color_problem
+  - 대륙 카드(eu_/ea_/me_/nw_/af_/sa_ 숫자)는 세로 7:10, 1049×1499 이상, RGB/RGBA 원본 바이트 유지. 기존 승인·시각검수와 다른 원본은 검수 대기.
+  - 저장소에 같은 바이트가 이미 있으면 중복으로 건너뜀
+통과하면 assets/inbox/<종류>/ + .license.json → 기존 register_asset.py 로 정식 폴더 이동.
+모델은 별도 출처 증빙을 보존하고 기존 검수·등록 조건을 만족해야 한다.
+처리 기록은 roblox-games/mare-essentia/assets/dropbox-imported.json (드롭박스 content_hash 기준, 같은 파일 재처리 안 함).
+비밀값은 환경변수(DROPBOX_APP_KEY / DROPBOX_APP_SECRET / DROPBOX_REFRESH_TOKEN)로만 받고 출력하지 않는다.
+사용: dropbox_inbox.py [--dry-run] [--local <폴더>]   (--local: 드롭박스 대신 로컬 폴더로 시험)
+"""
+import base64, datetime, hashlib, io, json, os, re, struct, subprocess, sys, urllib.error, urllib.parse, urllib.request
+
+REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+GAME = os.path.join(REPO, "roblox-games", "mare-essentia")
+STATE = os.path.join(GAME, "assets", "dropbox-imported.json")
+APPROVED = os.path.join(GAME, "assets", "APPROVED_IMAGES.json")
+ROOT_FOLDER = "/Vibe2Transfer/inbox"
+IMAGE_KINDS = {"CardArt", "Icons", "Portraits", "Goods", "Materials"}
+MODEL_KINDS = {"Animals", "Terrain", "Relics", "Town", "Castle", "Naval", "People", "Monsters", "Interior", "Cargo"}
+NAME = re.compile(r"^[a-z0-9][a-z0-9_\-]{1,60}\.(png|jpg|jpeg|glb)$")
+CONTINENT = re.compile(r"^(eu|ea|me|nw|af|sa)_(0[1-9]|[1-4][0-9])\.png$")
+MAX_MODEL = 20 * 1024 * 1024
+MAX_IMAGE = 25 * 1024 * 1024
+MAX_PROOF = 256 * 1024
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from asset_color_check import color_problem  # noqa: E402
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+# ---------- 드롭박스 ----------
+class Dropbox:
+    def __init__(self):
+        key, secret, refresh = (os.environ.get(k, "") for k in ("DROPBOX_APP_KEY", "DROPBOX_APP_SECRET", "DROPBOX_REFRESH_TOKEN"))
+        if not (key and secret and refresh):
+            raise SystemExit("DROPBOX_AUTH_NOT_CONFIGURED")
+        basic = base64.b64encode((key + ":" + secret).encode()).decode()
+        body = urllib.parse.urlencode({"grant_type": "refresh_token", "refresh_token": refresh}).encode()
+        tok = json.loads(self._req("https://api.dropboxapi.com/oauth2/token", {"Authorization": "Basic " + basic, "Content-Type": "application/x-www-form-urlencoded"}, body, 65536))
+        self.token = tok.get("access_token") or ""
+        if not self.token:
+            raise SystemExit("DROPBOX_ACCESS_TOKEN_MISSING")
+
+    @staticmethod
+    def _req(url, headers, data, limit):
+        req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                raw = r.read(limit + 1)
+        except urllib.error.HTTPError as e:
+            raise RuntimeError("DROPBOX_HTTP_" + str(e.code)) from None
+        except urllib.error.URLError:
+            raise RuntimeError("DROPBOX_NETWORK_ERROR") from None
+        if len(raw) > limit:
+            raise RuntimeError("DROPBOX_RESPONSE_LIMIT")
+        return raw
+
+    def rpc(self, endpoint, arg):
+        return json.loads(self._req("https://api.dropboxapi.com/2/" + endpoint, {"Authorization": "Bearer " + self.token, "Content-Type": "application/json"}, json.dumps(arg).encode(), 8 * 1024 * 1024))
+
+    def list(self):
+        out = []
+        try:
+            res = self.rpc("files/list_folder", {"path": ROOT_FOLDER, "recursive": True, "limit": 2000})
+        except RuntimeError as e:
+            if "HTTP_409" in str(e):  # 폴더 없음
+                log("DROPBOX_INBOX_FOLDER_MISSING", ROOT_FOLDER)
+                return []
+            raise
+        while True:
+            out += [e for e in res.get("entries", []) if e.get(".tag") == "file"]
+            if not res.get("has_more"):
+                break
+            res = self.rpc("files/list_folder/continue", {"cursor": res["cursor"]})
+        return out
+
+    def download(self, path, limit):
+        return self._req("https://content.dropboxapi.com/2/files/download", {"Authorization": "Bearer " + self.token, "Dropbox-API-Arg": json.dumps({"path": path})}, None, limit)
+
+    def move(self, src, dst):
+        try:
+            self.rpc("files/move_v2", {"from_path": src, "to_path": dst, "autorename": True})
+            return True
+        except RuntimeError:
+            return False  # 쓰기 권한이 없으면 기록만으로 재처리 방지
+
+
+class Local:
+    """시험용: 로컬 폴더를 드롭박스처럼 읽는다(<폴더>/<종류>/<파일>)."""
+    def __init__(self, base):
+        self.base = base
+
+    def list(self):
+        out = []
+        for kind in sorted(os.listdir(self.base)):
+            d = os.path.join(self.base, kind)
+            if os.path.isdir(d) and not kind.startswith("_"):
+                for fn in sorted(os.listdir(d)):
+                    p = os.path.join(d, fn)
+                    if os.path.isfile(p):
+                        h = hashlib.sha256(open(p, "rb").read()).hexdigest()
+                        out.append({"path_display": f"{ROOT_FOLDER}/{kind}/{fn}", "content_hash": h, "size": os.path.getsize(p), "_local": p})
+        return out
+
+    def download(self, path, limit):
+        kind, fn = path[len(ROOT_FOLDER) + 1:].split("/", 1)
+        with open(os.path.join(self.base, kind, fn), "rb") as handle:
+            data = handle.read(limit + 1)
+        if len(data) > limit:
+            raise RuntimeError("DROPBOX_RESPONSE_LIMIT")
+        return data
+
+    def move(self, src, dst):
+        return False
+
+
+# ---------- 검사 ----------
+def check_image(kind, fn, raw, tmp):
+    from PIL import Image
+    if fn.endswith(".png") and raw[:8] != b"\x89PNG\r\n\x1a\n":
+        return None, "PNG 머리가 아님"
+    if fn.endswith((".jpg", ".jpeg")) and raw[:3] != b"\xff\xd8\xff":
+        return None, "JPG 머리가 아님"
+    open(tmp, "wb").write(raw)
+    why = color_problem(tmp)
+    if why:
+        return None, why
+    im = Image.open(io.BytesIO(raw))
+    w, h = im.size
+    # 백과사전 지시서: 정확한 네 파일의 PNG 원본과 투명 장식을 보존한다.
+    encyclopedia_size = {
+        "ency_bg_book": (1600, 1000),
+        "ency_tab_sheet": (1024, 1024),
+        "ency_map_world": (2048, 1024),
+        "ency_scale_people": (512, 512),
+    }.get(os.path.splitext(fn)[0]) if kind == "CardArt" else None
+    if encyclopedia_size is not None:
+        if (w, h) != encyclopedia_size:
+            return None, f"백과사전 크기 {w}×{h} (지시서 {encyclopedia_size[0]}×{encyclopedia_size[1]})"
+        if not fn.endswith(".png") or len(raw) < 33 or raw[24] != 8 or raw[25] not in (2, 6):
+            return None, "백과사전은 8비트 RGB/RGBA PNG 원본만 허용"
+        if fn in ("ency_tab_sheet.png", "ency_scale_people.png"):
+            if im.mode != "RGBA" or im.getchannel("A").getextrema()[0] != 0 or im.getchannel("A").getextrema()[1] == 0:
+                return None, "백과사전 문양·실루엣은 실제 투명 영역과 그림 필수"
+        if fn == "ency_tab_sheet.png":
+            alpha = im.getchannel("A")
+            for index in range(16):
+                x, y = (index % 4) * 256, (index // 4) * 256
+                bounds = alpha.crop((x, y, x + 256, y + 256)).getbbox()
+                if bounds is None or min(bounds[0], bounds[1], 256 - bounds[2], 256 - bounds[3]) < 21:
+                    return None, f"백과사전 문양 {index}칸 누락 또는 8% 여백 위반"
+        return (fn, raw), None
+    # 메뉴/흥정 제작 지시서의 소형 UI 6종만 정확한 개별 규격으로 검사한다.
+    # 일반 이미지 최소 크기와 256색 금지 조건은 완화하지 않는다.
+    ui_size = {
+        "ui_frame_tab_on.png": (256, 96),
+        "ui_frame_tab_off.png": (256, 96),
+        "ui_button_gold.png": (256, 96),
+        "ui_button_green.png": (256, 96),
+        "ui_button_grey.png": (256, 96),
+        "ui_haggle_needle.png": (64, 256),
+    }.get(fn) if kind == "CardArt" else None
+    if ui_size is not None:
+        if (w, h) != ui_size:
+            return None, f"UI 크기 {w}×{h} (지시서 {ui_size[0]}×{ui_size[1]})"
+        if len(raw) < 33 or raw[24:26] != b"\x08\x06" or im.mode != "RGBA" or im.getchannel("A").getextrema()[0] != 0:
+            return None, "소형 UI는 8비트 RGBA PNG 및 투명 배경 필수"
+    elif max(w, h) > 4096 or min(w, h) < 128:
+        return None, f"크기 {w}×{h} (128~4096px)"
+    if im.mode not in ("RGB", "RGBA"):
+        im = im.convert("RGBA" if "A" in im.mode else "RGB")
+    out_name, data = fn, raw
+    if kind == "CardArt" and CONTINENT.match(fn):
+        if w < 1049 or h < 1499 or abs(w * 10 - h * 7) > h * 0.05:
+            return None, f"대륙 카드는 세로 7:10, 1049×1499 이상 (지금 {w}×{h})"
+        if len(raw) < 33 or raw[24] != 8 or raw[25] not in (2, 6):
+            return None, "대륙 카드는 8비트 RGB/RGBA PNG 원본만 허용"
+    elif kind == "CardArt" and fn.endswith(".png") and not fn.startswith("ui_"):
+        # 기존 등록기는 그 밖의 카드 그림을 JPG 로 받는다(대륙 카드·UI 만 PNG)
+        buf = io.BytesIO()
+        im.convert("RGB").save(buf, "JPEG", quality=92, optimize=True)
+        data, out_name = buf.getvalue(), fn[:-4] + ".jpg"
+    return (out_name, data), None
+
+
+MODEL_NOTES = {}  # 파일 이름 → 경고 요약(보고서 '이유' 칸에 붙인다)
+
+
+def check_model(fn, raw, kind=None):
+    if len(raw) > MAX_MODEL:
+        return None, f"모델 {len(raw)//1048576}MB (20MB 이하)"
+    if fn.endswith(".glb") and raw[:4] != b"glTF":
+        return None, "glTF(GLB) 머리가 아님"
+    if fn.endswith(".fbx") and not raw.startswith(b"Kaydara FBX Binary"):
+        return None, "바이너리 FBX 가 아님"
+    # GLB 컨테이너 검사는 선택적 고급 검사기와 독립적으로 항상 수행한다.
+    if fn.endswith(".glb"):
+        if len(raw) < 20 or int.from_bytes(raw[4:8], "little") != 2 or int.from_bytes(raw[8:12], "little") != len(raw):
+            return None, "GLB_HEADER_LENGTH_OR_VERSION_INVALID"
+        offset, json_seen, bin_seen = 12, False, False
+        while offset < len(raw):
+            if offset + 8 > len(raw):
+                return None, "GLB_CHUNK_HEADER_INVALID"
+            length = int.from_bytes(raw[offset:offset+4], "little")
+            chunk_type = raw[offset+4:offset+8]
+            end = offset + 8 + length
+            if length % 4 or end > len(raw):
+                return None, "GLB_CHUNK_LENGTH_INVALID"
+            if not json_seen:
+                if chunk_type != b"JSON":
+                    return None, "GLB_JSON_CHUNK_REQUIRED"
+                try:
+                    doc = json.loads(raw[offset+8:end].decode("utf-8"))
+                    if not isinstance(doc, dict) or not isinstance(doc.get("asset"), dict) or doc["asset"].get("version") != "2.0":
+                        return None, "GLB_ASSET_VERSION_INVALID"
+                except (ValueError, RecursionError):
+                    return None, "GLB_JSON_INVALID"
+                json_seen = True
+            elif chunk_type == b"JSON" or (chunk_type == b"BIN\x00" and bin_seen):
+                return None, "GLB_DUPLICATE_CORE_CHUNK"
+            if chunk_type == b"BIN\x00":
+                bin_seen = True
+            offset = end
+        if not json_seen:
+            return None, "GLB_JSON_CHUNK_REQUIRED"
+    # (바이브 엔진 v8) GLB 입고 검사: 확실한 문제(읽을 수 없음·뼈에 안 묶인 점)만 거부,
+    # 나머지(색 수 적은 텍스처·폴리곤 예산·원점·뒤집힌 면·뼈 이름·애니 예고 등)는 경고로 보고서에 남긴다. numpy 가 없으면 건너뜀.
+    if fn.endswith(".glb"):
+        try:
+            import tempfile
+            import glb_tool
+            if glb_tool.np is not None:
+                with tempfile.NamedTemporaryFile(suffix=".glb", delete=False) as t:
+                    t.write(raw)
+                try:
+                    rep = glb_tool.inspect(t.name, kind)
+                finally:
+                    os.remove(t.name)
+                if rep["fail"]:
+                    return None, "GLB 검사: " + "; ".join(rep["fail"])[:180]
+                if rep["warn"]:
+                    MODEL_NOTES[fn] = f"경고 {len(rep['warn'])}: " + "; ".join(rep["warn"][:3])[:160]
+        except ValueError as e:
+            return None, f"GLB 읽기 실패: {e}"
+        except Exception as e:  # 검사기 자체 오류로 오너 업로드를 막지 않는다
+            MODEL_NOTES[fn] = f"GLB 검사 건너뜀({type(e).__name__})"
+    return (fn, raw), None
+
+
+def repo_hashes():
+    """저장소에 이미 있는 파일의 git blob 해시(내용을 내려받지 않고 색인에서 읽는다)."""
+    known = {}
+    out = subprocess.run(["git", "-C", REPO, "ls-files", "-s", "--", "roblox-games/mare-essentia/assets"], capture_output=True, text=True).stdout
+    for line in out.splitlines():
+        meta, path = line.split("\t", 1)
+        if "/inbox-hold/" in path or not path.lower().endswith((".png", ".jpg", ".jpeg", ".glb")):
+            continue
+        known[meta.split()[1]] = path
+    return known
+
+
+def blob_sha(data):
+    return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+
+
+# ---------- 모델 출처 증빙 ----------
+def check_model_proof(kind, fn, data, raw):
+    """원본 증빙을 보존하고 기존 검수 기록과 실제 해시를 대조한다."""
+    try:
+        if not raw or len(raw) > MAX_PROOF:
+            raise ValueError("MODEL_PROOF_REQUIRED")
+        proof = json.loads(raw)
+        digest = hashlib.sha256(data).hexdigest()
+        if (not isinstance(proof, dict) or not proof.get("author") or not proof.get("source")
+                or (proof.get("sourceSha256") or proof.get("sha256")) != digest
+                or any(proof.get(k) is not None and proof[k] != digest for k in ("sha256", "sourceSha256"))
+                or proof.get("bytes", proof.get("sourceSizeBytes")) != len(data)
+                or (proof.get("sourceGitBlobSha1") is not None and proof["sourceGitBlobSha1"] != blob_sha(data))):
+            raise ValueError("MODEL_PROOF_HASH_OR_SIZE")
+        if len(data) < 20 or data[:8] != b"glTF\x02\x00\x00\x00" or int.from_bytes(data[8:12], "little") != len(data):
+            raise ValueError("MODEL_PROOF_GLB_HEADER")
+        with open(os.path.join(REPO, "company-learning", "platform-release-roadmap.json"), encoding="utf-8") as handle:
+            safety = json.load(handle)["livingMotionVisualQualityContract"]["assetAdaptation"]["contentSafety"]
+        blocked = {h for row in safety["blockedAssets"] for h in row.get("sha256", [])}
+        blocked_paths = {p for row in safety["blockedAssets"] for p in row.get("sourcePaths", [])}
+        blocked_ids = {str(v) for row in safety["blockedAssets"] for v in row.get("assetIds", [])}
+        if digest in blocked:
+            raise ValueError("MODEL_PROOF_BLOCKED")
+        if proof.get("license") == "PROJECT_ORIGINAL_ART":
+            if (kind != "People" or not re.fullmatch(r"(?:outfit_|hair_|acc_)[a-z0-9_]+\.glb", fn)
+                    or proof.get("source") != "owner-directed-original-resident-appearance"
+                    or proof.get("ownerDirective") != "2026-11-30" or proof.get("projectOriginal") is not True):
+                raise ValueError("MODEL_ORIGINAL_EXCEPTION_REQUIRED")
+            # 수염 원본은 실제 내장 텍스처와 삼각면을 확인한다. 승인 값을 만들거나 덮어쓰지 않는다.
+            if re.fullmatch(r"hair_(?:mustache|goatee|beard_(?:long|curly|split|coiled))\.glb", fn):
+                if proof.get("sourceSha256") != digest or proof.get("sourceGitBlobSha1") != blob_sha(data):
+                    raise ValueError("MODEL_BEARD_SOURCE_HASH")
+                if len(data) < 28 or struct.unpack_from("<4sII", data) != (b"glTF", 2, len(data)):
+                    raise ValueError("MODEL_BEARD_GLB_HEADER")
+                size, tag = struct.unpack_from("<II", data, 12)
+                end = 20 + size
+                if tag != 0x4e4f534a or end + 8 > len(data):
+                    raise ValueError("MODEL_BEARD_GLB_JSON")
+                gltf = json.loads(data[20:end])
+                bin_size, bin_tag = struct.unpack_from("<II", data, end)
+                if bin_tag != 0x004e4942 or end + 8 + bin_size != len(data):
+                    raise ValueError("MODEL_BEARD_GLB_BINARY")
+                from PIL import Image
+                triangles = 0
+                maps = {key: set() for key in ("pbrColorMap", "pbrNormalMap", "pbrRoughnessMetallicMap")}
+                for mesh in gltf.get("meshes", []):
+                    for primitive in mesh["primitives"]:
+                        count = gltf["accessors"][primitive["indices"]]["count"]
+                        if primitive.get("mode", 4) != 4 or count <= 0 or count % 3 or "TEXCOORD_0" not in primitive["attributes"]:
+                            raise ValueError("MODEL_BEARD_GEOMETRY")
+                        triangles += count // 3
+                        material = gltf["materials"][primitive["material"]]
+                        pbr = material["pbrMetallicRoughness"]
+                        for key, tex in (("pbrColorMap", pbr["baseColorTexture"]), ("pbrNormalMap", material["normalTexture"]), ("pbrRoughnessMetallicMap", pbr["metallicRoughnessTexture"])):
+                            img = gltf["images"][gltf["textures"][tex["index"]]["source"]]
+                            view = gltf["bufferViews"][img["bufferView"]]
+                            start, length = view.get("byteOffset", 0), view["byteLength"]
+                            if "uri" in img or view.get("buffer", 0) != 0 or start < 0 or length <= 0 or start + length > bin_size:
+                                raise ValueError("MODEL_BEARD_TEXTURE_RANGE")
+                            texture = data[end + 8 + start:end + 8 + start + length]
+                            with Image.open(io.BytesIO(texture)) as im:
+                                im.verify()
+                            maps[key].add(hashlib.sha256(texture).hexdigest())
+                if not 0 < triangles <= 6000 or triangles != proof.get("triangles") or not all(maps.values()):
+                    raise ValueError("MODEL_BEARD_BUDGET_OR_TEXTURE")
+            # 등록기의 기존 R15/PBR/외형/해시 검사를 그대로 받는다.
+            if (proof.get("reviewedSha256") != digest or proof.get("visualQualityApproved") is not True
+                    or proof.get("historicalFitVerified") is not True or proof.get("r15FitQa") != "PASS"
+                    or proof.get("registrationStatus") != "APPROVED_SOURCE_VISUAL_FIT"):
+                raise ValueError("MODEL_RESIDENT_REVIEW_REQUIRED")
+            return proof, None
+        if proof.get("license") != "CC0-1.0" or not str(proof["source"]).startswith("https://"):
+            raise ValueError("MODEL_CC0_REQUIRED")
+        # 제출 JSON 자체의 승인 선언만으로 출처·검수 승인을 만들지 않는다.
+        trusted = os.path.join(GAME, "assets", "inbox-hold", kind, fn + ".license.json")
+        if os.path.realpath(trusted) != os.path.abspath(trusted) or not os.path.isfile(trusted):
+            raise ValueError("MODEL_TRUSTED_REVIEW_REQUIRED")
+        with open(trusted, "rb") as handle:
+            trusted_raw = handle.read(MAX_PROOF + 1)
+        if (len(trusted_raw) > MAX_PROOF or json.loads(trusted_raw) != proof
+                or proof.get("reviewedSha256") != digest or proof.get("visualQualityApproved") is not True
+                or proof.get("historicalFitVerified") is not True):
+            raise ValueError("MODEL_TRUSTED_REVIEW_REQUIRED")
+        if proof.get("derived") is True:
+            with open(os.path.join(GAME, "assets-registered.json"), encoding="utf-8") as handle:
+                registry = json.load(handle)["assets"]
+            originals = proof.get("originalFiles")
+            if not isinstance(originals, list) or not 1 <= len(originals) <= 32 or not proof.get("modification"):
+                raise ValueError("MODEL_DERIVATION_REQUIRED")
+            approved = {row["source"]: row for row in registry.values()
+                        if row.get("source") and row.get("license") == "CC0-1.0"
+                        and row.get("assetType") == "Model" and row.get("usePermissionGranted") is True
+                        and re.fullmatch(r"[1-9][0-9]*", str(row.get("assetId", "")))}
+            for original in originals:
+                source = original["repositoryPath"]
+                row = approved.get(source)
+                if (row is None or source in blocked_paths or str(row["assetId"]) in blocked_ids
+                        or not str(original.get("originalUrl", "")).startswith("https://")
+                        or not re.fullmatch(r"roblox-games/mare-essentia/assets/[A-Za-z0-9_-]+/[A-Za-z0-9_-]+\.glb", source)):
+                    raise ValueError("MODEL_PARENT_RIGHTS")
+                parent = os.path.join(REPO, source)
+                if os.path.realpath(parent) != os.path.abspath(parent):
+                    raise ValueError("MODEL_PARENT_PATH")
+                with open(parent, "rb") as handle:
+                    original_data = handle.read(MAX_MODEL + 1)
+                parent_hash = hashlib.sha256(original_data).hexdigest()
+                if (len(original_data) > MAX_MODEL or parent_hash in blocked or parent_hash == digest
+                        or parent_hash != original["sha256"]
+                        or (row.get("sourceSha256") and row["sourceSha256"] != parent_hash)
+                        or blob_sha(original_data) != original["gitBlobSha1"]):
+                    raise ValueError("MODEL_PARENT_HASH")
+        elif proof.get("derived") is not False or proof.get("commercialUseAllowed") is not True:
+            raise ValueError("MODEL_ORIGINAL_CC0_EVIDENCE_REQUIRED")
+        return proof, None
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, IndexError, struct.error) as exc:
+        reason = str(exc)
+        return None, reason if re.fullmatch(r"MODEL_[A-Z_]+", reason) else "MODEL_PROOF_INVALID"
+
+
+def main():
+    dry = "--dry-run" in sys.argv
+    local = next((sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == "--local"), None)
+    src = Local(local) if local else Dropbox()
+    state = json.load(open(STATE, encoding="utf-8")) if os.path.exists(STATE) else {"_안내": "드롭박스 자동 인입 기록. 같은 content_hash 는 다시 받지 않는다.", "files": {}}
+    known = repo_hashes()
+    approved_doc = json.load(open(APPROVED, encoding="utf-8"))
+    accepted, rejected = [], []
+    tmpdir = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "dropbox_inbox")
+    os.makedirs(tmpdir, exist_ok=True)
+    entries = src.list()
+    by_path = {e["path_display"].lower(): e for e in entries}
+    for e in entries:
+        path = e["path_display"]
+        rel = path[len(ROOT_FOLDER) + 1:]
+        if "/" not in rel or rel.startswith("_"):
+            continue
+        kind, fn = rel.split("/", 1)
+        if kind in MODEL_KINDS and re.fullmatch(r"[a-z0-9][a-z0-9_\-]{1,60}(?:\.glb)?\.license\.json", fn):
+            continue
+        model = kind in MODEL_KINDS and fn.endswith(".glb") and NAME.fullmatch(fn)
+        proof_entries = []
+        if model:
+            for proof_name in (fn + ".license.json", fn[:-4] + ".license.json"):
+                candidate = by_path.get((ROOT_FOLDER + "/" + kind + "/" + proof_name).lower())
+                if candidate:
+                    proof_entries.append(candidate)
+        proof_hash = [item.get("content_hash") for item in proof_entries]
+        prev = state["files"].get(path)
+        if prev and prev.get("content_hash") == e.get("content_hash") and prev.get("status") not in ("recheck", "pending_batch_conflict") and (
+                not model or (prev.get("status") in ("accepted", "already_approved") and prev.get("proof_hash") == proof_hash)):
+            if prev.get("status") != "pending_review":
+                continue
+            card = "CardArt/" + os.path.splitext(fn)[0]
+            if (approved_doc.get("approved", {}).get(card) != prev.get("sha256")
+                    or (fn != "ency_tab_sheet.png" and approved_doc.get("modelOriginals", {}).get(card, {}).get("sourceSha256") != prev.get("sha256"))):
+                continue
+        rec = {"content_hash": e.get("content_hash"), "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "kind": kind}
+        why, result, raw_proof, proof_path = None, None, None, None
+        if model:
+            rec["proof_hash"] = proof_hash
+        if kind not in IMAGE_KINDS | MODEL_KINDS:
+            why = f"모르는 종류 폴더 '{kind}'"
+        elif "/" in fn or not NAME.match(fn):
+            why = "이름 규칙 위반(소문자·숫자·_·- , png/jpg/glb)"
+        elif kind in IMAGE_KINDS and not fn.endswith((".png", ".jpg", ".jpeg")):
+            why = "그림 폴더에는 png/jpg 만"
+        elif kind in MODEL_KINDS and not fn.endswith(".glb"):
+            why = "모델 폴더에는 glb 만(FBX 는 GLB 로 바꿔서)"
+        else:
+            try:
+                raw = src.download(path, MAX_IMAGE if kind in IMAGE_KINDS else MAX_MODEL)
+            except RuntimeError as err:
+                why = str(err)
+                raw = None
+            if raw is not None:
+                if kind in IMAGE_KINDS:
+                    result, why = check_image(kind, fn, raw, os.path.join(tmpdir, fn))
+                else:
+                    result, why = check_model(fn, raw, kind)
+        if result and not why:
+            out_name, data = result
+            digest = hashlib.sha256(data).hexdigest()
+            if model:
+                reason = "MODEL_PROOF_REQUIRED" if not proof_entries else "MODEL_PROOF_AMBIGUOUS"
+                if len(proof_entries) == 1:
+                    proof_path = proof_entries[0]["path_display"]
+                    try:
+                        raw_proof = src.download(proof_path, MAX_PROOF)
+                        _, reason = check_model_proof(kind, fn, data, raw_proof)
+                    except RuntimeError:
+                        reason = "MODEL_PROOF_DOWNLOAD_FAILED"
+                if not reason and any(os.path.lexists(os.path.join(GAME, "assets", folder, out_name + suffix))
+                                      for folder in (kind.lower(), kind, "inbox/" + kind)
+                                      for suffix in ("", ".license.json")):
+                    reason = "MODEL_DESTINATION_EXISTS"
+                if reason:
+                    rec.update(status="pending_model_proof", file=out_name, sha256=digest, reason=reason)
+                    if prev and all(prev.get(k) == rec.get(k) for k in ("content_hash", "proof_hash", "status", "reason")):
+                        rec["at"] = prev.get("at", rec["at"])
+                    state["files"][path] = rec
+                    continue
+            # 독립 원본 16종의 시각 검수와 합성 증빙 없이 기존 시트를 자동 승인하지 않는다.
+            if kind == "CardArt" and fn == "ency_tab_sheet.png":
+                card = "CardArt/ency_tab_sheet"
+                if approved_doc.get("approved", {}).get(card) != digest:
+                    rec.update(status="pending_review", file=out_name, sha256=digest, reason="독립 원본 16종 및 최종 합성 시각 검수·승인 대기")
+                    state["files"][path] = rec
+                    log("DROPBOX_INBOX_CARD_REVIEW_PENDING", card)
+                    continue
+            # 대륙 원화는 기존 시각 검수/승인 해시를 자동 반입만으로 바꾸지 않는다.
+            if kind == "CardArt" and CONTINENT.match(fn):
+                card = "CardArt/" + os.path.splitext(fn)[0]
+                review = approved_doc.get("modelOriginals", {}).get(card, {})
+                if approved_doc.get("approved", {}).get(card) != digest or review.get("sourceSha256") != digest:
+                    rec.update(status="pending_review", file=out_name, sha256=digest, reason="기존 원본 검수·승인 절차 대기")
+                    state["files"][path] = rec
+                    log("DROPBOX_INBOX_CARD_REVIEW_PENDING", card)
+                    continue
+                if blob_sha(data) in known:
+                    rec.update(status="already_approved", file=out_name, sha256=digest, reason="동일 승인 원본 보존")
+                    state["files"][path] = rec
+                    continue
+                # 승인 기록만으로 기존 대상의 다른 바이트를 덮어쓰지 않는다.
+                # 교체는 기존 원본 승격 등록기만 책임진다.
+                target = os.path.join(GAME, "assets", "cardart", out_name)
+                if os.path.isfile(target):
+                    rec.update(status="pending_review", file=out_name, sha256=digest, reason="기존 원본 승격 등록기 대기")
+                    state["files"][path] = rec
+                    continue
+            # 해전 원형 버튼은 승인된 512px 원본을 자동 인입으로 덮어쓰지 않는다.
+            if kind == "Icons" and fn in {"naval_skill.png", "naval_fire.png", "naval_speed.png"}:
+                icon = "Menu/" + os.path.splitext(fn)[0]
+                target = os.path.join(GAME, "assets", "icons", out_name)
+                if os.path.isfile(target):
+                    with open(target, "rb") as f:
+                        current_digest = hashlib.sha256(f.read()).hexdigest()
+                    if digest == current_digest == approved_doc.get("approved", {}).get(icon):
+                        rec.update(status="already_approved", file=out_name, sha256=digest, reason="동일 승인 원본 보존")
+                    else:
+                        rec.update(status="pending_review", file=out_name, sha256=digest, reason="기존 해전 원형 버튼 원본 보존; 정식 교체 검수 대기")
+                    state["files"][path] = rec
+                    continue
+                if approved_doc.get("approved", {}).get(icon) != digest:
+                    rec.update(status="pending_review", file=out_name, sha256=digest, reason="해전 원형 버튼 승인 해시 불일치")
+                    state["files"][path] = rec
+                    continue
+            if blob_sha(data) in known:
+                why = f"중복(이미 {known[blob_sha(data)]})"
+            else:
+                rec.update(status="accepted", file=out_name, sha256=digest)
+                if MODEL_NOTES.get(fn):
+                    rec["reason"] = MODEL_NOTES[fn] + " (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
+                accepted.append((kind, out_name, data, digest, path, raw_proof, proof_path))
+        if why:
+            rec.update(status="rejected", reason=why)
+            rejected.append((path, why))
+        state["files"][path] = rec
+    # [등록 전 일괄 검사] 같은 회차 후보끼리도 최종 파일명과 실제 바이트 충돌을 확인한다.
+    # 모호한 후보는 모두 보류한다. 임의 선택·원본 이동·등록기 호출은 하지 않는다.
+    destinations, digests = {}, {}
+    for kind, name, data, digest, path, raw_proof, proof_path in accepted:
+        destination = (kind.lower(), name.lower())
+        destinations[destination] = destinations.get(destination, 0) + 1
+        digests[digest] = digests.get(digest, 0) + 1
+    eligible, conflict_count = [], 0
+    for row in accepted:
+        kind, name, data, digest, path, raw_proof, proof_path = row
+        reasons = []
+        if destinations[(kind.lower(), name.lower())] > 1:
+            reasons.append("BATCH_DESTINATION_CONFLICT")
+        if digests[digest] > 1:
+            reasons.append("BATCH_DUPLICATE_CONTENT")
+        if not reasons:
+            eligible.append(row)
+            continue
+        rec = state["files"][path]
+        rec.update(status="pending_batch_conflict", reason="; ".join(reasons))
+        conflict_count += 1
+        log("DROPBOX_INBOX_BATCH_CONFLICT", path, rec["reason"])
+    accepted = eligible
+    log(f"DROPBOX_INBOX accepted={len(accepted)} rejected={len(rejected)} pending_batch_conflict={conflict_count}")
+    for p, why in rejected:
+        log("  거부:", p, "—", why)
+    if dry:
+        return
+    for kind, name, data, digest, path, raw_proof, proof_path in accepted:
+        d = os.path.join(GAME, "assets", "inbox", kind)
+        os.makedirs(d, exist_ok=True)
+        open(os.path.join(d, name), "wb").write(data)
+        if raw_proof is not None:
+            with open(os.path.join(d, name + ".license.json"), "wb") as handle:
+                handle.write(raw_proof)
+        else:
+            json.dump({
+                "license": "PROJECT_ORIGINAL_ART", "author": "hans1177 (owner)",
+                "source": "dropbox:" + path, "sha256": digest,
+                "note": "오너 드롭박스 자동 인입(dropbox_inbox.py) — 자동 검사 통과",
+            }, open(os.path.join(d, name + ".license.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+        r = subprocess.run([sys.executable, os.path.join(REPO, "tools", "devloop", "register_asset.py"), GAME, "--kind=" + kind, "--prefix=" + name], capture_output=True, text=True)
+        log(r.stdout.strip()[-400:])
+        if r.returncode != 0 or os.path.exists(os.path.join(d, name)):
+            # 주민 원본과 출처 증빙은 등록기 거부 후에도 검수 대기로 보존한다.
+            state["files"][path].update(status="pending_model_proof" if kind == "People" and raw_proof is not None else "rejected", reason="등록기 거부: " + (r.stdout + r.stderr).strip()[-200:])
+            for f in (name, name + ".license.json"):
+                if os.path.exists(os.path.join(d, f)):
+                    os.remove(os.path.join(d, f))
+            continue
+        if kind == "CardArt":
+            approved_doc.setdefault("approved", {})["CardArt/" + os.path.splitext(name)[0]] = digest
+        if src.move(path, path.replace(ROOT_FOLDER + "/", ROOT_FOLDER + "/_done/", 1)) and proof_path:
+            src.move(proof_path, proof_path.replace(ROOT_FOLDER + "/", ROOT_FOLDER + "/_done/", 1))
+    for path, why in rejected:
+        src.move(path, path.replace(ROOT_FOLDER + "/", ROOT_FOLDER + "/_rejected/", 1))
+    json.dump(approved_doc, open(APPROVED, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    open(APPROVED, "a", encoding="utf-8").write("\n")
+    json.dump(state, open(STATE, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    report = os.path.join(GAME, "docs", "assets", "dropbox_inbox_report.md")
+    lines = ["# 드롭박스 자동 인입 최근 결과", "", f"갱신: {datetime.datetime.now(datetime.timezone.utc):%Y-%m-%d %H:%M} UTC", ""]
+    rows = sorted(state["files"].items(), key=lambda kv: kv[1].get("at", ""), reverse=True)[:80]
+    lines += ["| 시각 | 파일 | 결과 | 이유 |", "|---|---|---|---|"]
+    labels = {"accepted": "후보 반입", "rejected": "거부", "pending_review": "검수 대기", "pending_model_proof": "모델 증빙·검수 대기", "pending_batch_conflict": "일괄 충돌 검수 대기", "already_approved": "동일 원본 보존", "recheck": "재검사"}
+    for p, r in rows:
+        lines.append(f"| {r.get('at','')} | `{p}` | {labels.get(r.get('status'), '미확인')} | {r.get('reason','')} |")
+    # 내용 변화 없는 정기 회차는 기존 갱신 시각과 파일 바이트를 보존한다.
+    previous = []
+    if os.path.isfile(report):
+        with open(report, encoding="utf-8") as handle:
+            previous = handle.read().splitlines()
+    if not (len(previous) > 2 and previous[2].startswith("갱신: ") and
+            previous[:2] == lines[:2] and previous[3:] == lines[3:]):
+        with open(report, "w", encoding="utf-8") as handle:
+            handle.write("\n".join(lines) + "\n")
+
+
+if __name__ == "__main__":
+    main()

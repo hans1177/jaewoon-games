@@ -10,7 +10,7 @@ on:
     - cron: '3-53/10 * * * *'
   # [이벤트] 자동 판단기가 Studio 보고서를 수집한 직후에도 실행한다(하루 수정 한도·재시도 제한 유지).
   workflow_run:
-    workflows: ['Vibe Autopilot', 'Devloop Studio Capture']
+    workflows: ['Vibe Autopilot', 'Devloop Studio Capture', 'All Games Development Sync', 'Vibe QA', 'Vibe Integrated Regression', 'Devloop Gates (Mare Essentia)', 'Owner Roblox Dedicated Private Experiences', 'Company Security Immune System', 'Main Write Guard', 'Vibe Variation Practice']
     types: [completed]
   workflow_dispatch:
     inputs:
@@ -22,11 +22,144 @@ permissions:
   contents: write
   pull-requests: write
   models: read
-  actions: read
-concurrency:
-  group: vibe-brain
-  cancel-in-progress: false
+  actions: write
 jobs:
+  # 기존 병합 열차 책임: 무료 검사 완료 시점 및 기존 정기 회차에서만 실행.
+  maintenance:
+    if: >-
+      github.repository == 'hans1177/jaewoon-games' &&
+      vars.VIBE_BRAIN != 'off' && vars.VIBE_BRAIN_MERGE == 'on' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.event == 'pull_request' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'action_required')))
+    # 병합 요청끼리만 직렬화한다. 화면 분석이나 무관한 이벤트가 병합 대기를 취소하지 않는다.
+    concurrency:
+      group: vibe-brain-maintenance
+      cancel-in-progress: false
+      queue: max
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      # 이미 닫혔거나 커밋이 바뀐 이벤트만 읽기 전용으로 확인한다. 조회 불명은 기존 검사로 넘긴다.
+      - name: Reject obsolete maintenance events before checkout
+        id: maintenance_event
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          try:
+              with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as source:
+                  event = json.load(source)["workflow_run"]
+              head = event["head_sha"]
+              numbers = [pr["number"] for pr in event["pull_requests"]]
+              if not isinstance(head, str) or not re.fullmatch(r"[a-f0-9]{40}", head):
+                  raise ValueError("head")
+              if not numbers or any(type(n) is not int or n < 1 for n in numbers):
+                  raise ValueError("pull requests")
+              for number in dict.fromkeys(numbers):
+                  result = subprocess.run(["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/pulls/{number}"],
+                                          capture_output=True, text=True, check=True, timeout=15)
+                  pr = json.loads(result.stdout)
+                  state, current = pr["state"], pr["head"]["sha"]
+                  if state not in ("open", "closed") or not isinstance(current, str) or not re.fullmatch(r"[a-f0-9]{40}", current):
+                      raise ValueError("unknown pull request")
+                  if state == "open" and current == head:
+                      break
+              else:
+                  with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                      output.write("skip=true\n")
+                  print("MAINTENANCE_AUTO_MERGE=OBSOLETE_EVENT")
+          except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+              # 조회 장애는 생략 권한이 아니다. 기존 중앙 검증·정확한 후보 판단을 유지한다.
+              print("MAINTENANCE_AUTO_MERGE_PREFILTER=UNVERIFIED")
+          PY
+      - uses: actions/checkout@v4
+        if: steps.maintenance_event.outputs.skip != 'true'
+        with:
+          ref: main
+          sparse-checkout: |
+            tools/devloop/
+            tools/company-shared-context.mjs
+            company-learning/platform-release-roadmap.json
+            company-learning/company-log-map.json
+            company-learning/company-architecture-map.json
+            company-learning/security-immune-system.json
+            .github/workflows/
+          sparse-checkout-cone-mode: false
+          lfs: false
+      - name: Verify latest central context before automatic integration
+        if: steps.maintenance_event.outputs.skip != 'true'
+        id: maintenance_context
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          main="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          test "$(git rev-parse HEAD)" = "$main"
+          node tools/company-shared-context.mjs
+          echo "main=$main" >> "$GITHUB_OUTPUT"
+      # 기존 앱의 현재 저장소 권한 안에서 후보 갱신용 단기 토큰만 발급한다.
+      # 앱 권한 부족 시 기본 토큰으로 갱신하지 않는다. 기존 검사·병합은 계속 유지한다.
+      - name: Create scoped maintenance refresh app token
+        if: steps.maintenance_event.outputs.skip != 'true'
+        id: maintenance_refresh_app
+        continue-on-error: true
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        with:
+          app-id: ${{ secrets.MARE_ASSET_APP_ID }}
+          private-key: ${{ secrets.MARE_ASSET_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Merge verified owner maintenance candidates
+        if: steps.maintenance_event.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MARE_MAINTENANCE_REFRESH_TOKEN: ${{ steps.maintenance_refresh_app.outputs.token }}
+          MAINTENANCE_VALIDATED_MAIN: ${{ steps.maintenance_context.outputs.main }}
+          MAINTENANCE_EVENT_HEAD: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || '' }}
+          MAINTENANCE_EVENT_PRS: ${{ toJSON(github.event.workflow_run.pull_requests.*.number) }}
+        run: python3 tools/devloop/merge_train.py --maintenance-ready
+  # [후보 실증] 기존 Studio 완료 이벤트의 정확한 회차만 읽는다. 후보 브랜치 코드는 실행하지 않는다.
+  sync:
+    if: >-
+      github.repository == 'hans1177/jaewoon-games' &&
+      vars.VIBE_BRAIN != 'off' &&
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.path == '.github/workflows/devloop-studio.yml' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'studio-run/') &&
+      (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: vibe-brain
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 100
+          sparse-checkout: tools/devloop
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify completed Studio synchronization and retain only proven QA
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SYNC_HEAD: ${{ github.event.workflow_run.head_sha }}
+          SYNC_RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          [[ "$SYNC_HEAD" =~ ^[a-f0-9]{40}$ && "$SYNC_RUN" =~ ^[1-9][0-9]{4,14}$ ]]
+          git config user.name vibe-brain
+          git config user.email vibe-brain@users.noreply.github.com
+          python3 -m pip install pillow
+          python3 tools/devloop/studio_queue.py --ref "$SYNC_HEAD" --finalize-run "$SYNC_RUN"
   think:
     if: >-
       github.repository == 'hans1177/jaewoon-games' &&
@@ -39,6 +172,9 @@ jobs:
         github.event.workflow_run.head_branch == 'main'))
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    concurrency:
+      group: vibe-brain
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,6 +186,51 @@ jobs:
         run: |
           curl -fsSL --retry 3 -o /tmp/luau.zip https://github.com/luau-lang/luau/releases/download/0.739/luau-ubuntu.zip
           mkdir -p /tmp/luau && unzip -q /tmp/luau.zip -d /tmp/luau && chmod +x /tmp/luau/*
+      - name: Prepare existing local visual metrics
+        run: |
+          python3 -c "from PIL import Image" || python3 -m pip install --quiet pillow || echo "STUDIO_LOCAL_VISUAL_DEPENDENCY_UNAVAILABLE"
+      - name: Continue verified visual candidates through existing QA
+        if: vars.VIBE_BRAIN_MERGE == 'on'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # 유지보수 병합은 위 기존 병합 열차에서 독립 처리한다.
+          main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          # 기존 PR 자체를 작업 기록으로 사용한다. 새 큐 없이 SHA별 기존 검사만 요청한다.
+          prs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" --jq '.[] | select(.head.repo.full_name == .base.repo.full_name and .user.login == "github-actions[bot]") | select(.head.ref | test("^vibe-brain/run-[0-9]+$")) | @base64')
+          while IFS= read -r encoded; do
+            [[ -n "$encoded" ]] || continue
+            pr=$(printf '%s' "$encoded" | base64 -d)
+            branch=$(jq -r .head.ref <<< "$pr")
+            sha=$(jq -r .head.sha <<< "$pr")
+            body=$(jq -r .body <<< "$pr")
+            meta=$(grep -E '^(BRAIN_VISUAL=[a-f0-9]{40} gemini:[A-Za-z0-9_.-]+ [a-f0-9]{64} [A-Za-z0-9_-]{1,80}(,[A-Za-z0-9_-]{1,80}){1,2}|BRAIN_CAPTURE=[a-f0-9]{40} vibe-local [a-f0-9]{64} [A-Za-z0-9_-]{1,80}(,[A-Za-z0-9_-]{1,80}){3})$' <<< "$body" || true)
+            scenario=$(grep -E '^STUDIO_RETEST=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-[a-z0-9-]+\.json [a-f0-9]{64} [1-9][0-9]{4,14}$' <<< "$body" || true)
+            [[ -n "$meta" && -n "$scenario" && "$meta" != *$'\n'* && "$scenario" != *$'\n'* ]] || continue
+            read -r base author response labels <<< "${meta#*=}"
+            read -r script hash original <<< "${scenario#STUDIO_RETEST=}"
+            if [[ "$base" != "$main" ]]; then echo "BRAIN_VISUAL_STALE_BASE=$branch"; continue; fi
+            ready=yes
+            for workflow in vibe-qa.yml devloop-gates.yml game-development-sync.yml; do
+              runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$workflow" --branch "$branch" --event workflow_dispatch --json headSha,status,conclusion --limit 20)
+              state=$(jq -r --arg sha "$sha" '[.[] | select(.headSha==$sha)] | first | if .==null then "missing" elif .status=="completed" then .conclusion else .status end' <<< "$runs")
+              if [[ "$state" == missing ]]; then
+                gh workflow run "$workflow" --repo "$GITHUB_REPOSITORY" --ref "$branch"
+                echo "BRAIN_VISUAL_QA_DISPATCHED=$branch:$workflow"
+              fi
+              if [[ "$state" != success ]]; then ready=no; echo "BRAIN_VISUAL_QA=$branch:$workflow:$state"; fi
+            done
+            [[ "$ready" == yes ]] || continue
+            title="Devloop Studio Capture · mare-essentia · $branch"
+            captures=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow devloop-studio.yml --event workflow_dispatch --json displayTitle,status,conclusion --limit 100)
+            if jq -e --arg title "$title" 'any(.[]; .displayTitle==$title)' <<< "$captures" >/dev/null; then
+              echo "BRAIN_VISUAL_STUDIO_ALREADY_REQUESTED=$branch"
+              continue
+            fi
+            gh workflow run devloop-studio.yml --repo "$GITHUB_REPOSITORY" --ref main -f game=mare-essentia -f candidate_ref="$branch" -f script="$script"
+            echo "BRAIN_VISUAL_STUDIO_RECHECK=DISPATCHED:$branch"
+          done <<< "$prs"
       - name: Gather work orders and brain ledger
         env:
           GH_TOKEN: ${{ github.token }}
@@ -102,7 +283,15 @@ jobs:
             fi
             echo "STUDIO_SCREENSHOT_STALE=$frames_branch:$source_sha"
           done
-          gh api "repos/${GITHUB_REPOSITORY}/contents/autopilot-orders.json?ref=vibe-gym-data" --jq .content 2>/dev/null | base64 -d > build/autopilot-orders.json 2>/dev/null || echo '[]' > build/autopilot-orders.json
+          # [실증 학습] 한 번 읽은 동일 원장에서 열린 작업과 해결 증거를 함께 가져온다.
+          if gh api "repos/${GITHUB_REPOSITORY}/contents/autopilot-ledger.json?ref=vibe-gym-data" --jq .content 2>/dev/null | base64 -d > build/autopilot-ledger.json &&
+             jq -e '.orders | type == "object"' build/autopilot-ledger.json >/dev/null; then
+            jq '[.orders[] | select(.resolvedAt | not)]' build/autopilot-ledger.json > build/autopilot-orders.json
+          else
+            rm -f build/autopilot-ledger.json
+            echo '[]' > build/autopilot-orders.json
+            echo 'BRAIN_ORDER_EVIDENCE_UNAVAILABLE'
+          fi
           gh api "repos/${GITHUB_REPOSITORY}/contents/brain-ledger.json?ref=vibe-gym-data" --jq .content 2>/dev/null | base64 -d > build/brain-ledger.json 2>/dev/null || rm -f build/brain-ledger.json
           gh api "repos/${GITHUB_REPOSITORY}/contents/brain-playbook.json?ref=vibe-gym-data" --jq .content 2>/dev/null | base64 -d > build/brain-playbook.json 2>/dev/null || rm -f build/brain-playbook.json
           gh api "repos/${GITHUB_REPOSITORY}/contents/brain-dataset.jsonl?ref=vibe-gym-data" --jq .content 2>/dev/null | base64 -d > build/brain-dataset.jsonl 2>/dev/null || rm -f build/brain-dataset.jsonl
@@ -114,7 +303,7 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GITHUB_MODELS_TOKEN: ${{ github.token }}
           BRAIN_RETRY_NOW: ${{ github.event.inputs.retry_now || '0' }}
-        run: node tools/vibe-brain.mjs --orders build/autopilot-orders.json --studio-ref refs/vibe/brain-studio-report --studio-dir build/studio-photos --ledger build/brain-ledger.json --playbook build/brain-playbook.json --dataset build/brain-dataset.jsonl --out build/brain-result.json
+        run: node tools/vibe-brain.mjs --orders build/autopilot-orders.json --autopilot-ledger build/autopilot-ledger.json --studio-ref refs/vibe/brain-studio-report --studio-dir build/studio-photos --ledger build/brain-ledger.json --playbook build/brain-playbook.json --dataset build/brain-dataset.jsonl --out build/brain-result.json
       - name: Verify the change (syntax and game tests)
         id: verify
         run: |
@@ -156,6 +345,20 @@ jobs:
           fp=$(node -p "require('./build/brain-result.json').fingerprint")
           prov=$(node -p "require('./build/brain-result.json').provider")
           text=$(node -p "require('./build/brain-result.json').text")
+          # 자체 후보는 외부 의미 승인으로 위장하지 않는다. 같은 책임 파일의 열린 후보를 중복 생성하지 않는다.
+          if [[ "$prov" == vibe-local ]]; then
+            [[ "$fp" == mare-essentia:visual:local-* ]] || exit 1
+            local_file=$(node -p "(require('./build/brain-result.json').files||[]).join(' ')")
+            [[ "$local_file" == roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DevChecks.luau ]] || exit 1
+            open_prs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" --jq '.[].number')
+            for existing in $open_prs; do
+              changed=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$existing/files?per_page=100" --jq '.[].filename')
+              if grep -Fxq "$local_file" <<< "$changed"; then
+                echo "BRAIN_LOCAL_VISUAL_CONFLICT=$existing:$local_file"
+                exit 0
+              fi
+            done
+          fi
           branch="vibe-brain/run-${GITHUB_RUN_ID}"
           git config user.name "vibe-brain"
           git config user.email "vibe-brain@users.noreply.github.com"
@@ -164,10 +367,22 @@ jobs:
           git commit -q -m "fix(vibe-brain): ${summary}"
           git push -q origin "$branch"
           body="바이브 두뇌가 자동으로 만든 수정입니다.\n\n- 지시서: ${fp}\n- 내용: ${text}\n- 모델: ${prov}\n- 검증: 문법 오류 증가 없음 + 게임 테스트 통과\n- 병합 후 자동 판단기가 Studio 점검으로 결과를 다시 확인합니다."
-          pr=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/pulls" -f title="fix(vibe-brain): ${summary}" -f head="$branch" -f base=main -f body="$(printf "$body")" --jq .number)
+          # [재촬영 근거] 동일 장면의 경로·해시를 수정본에 연결한다. 검사 선택에만 쓰이며 배포 승인은 아니다.
+          retest=$(node -e 'const r=require("./build/brain-result.json").retestScript;if(r && /^roblox-games\/mare-essentia\/tools\/devloop\/studio-scripts\/mare-[a-z0-9-]+\.json$/.test(r.path) && /^[a-f0-9]{64}$/.test(r.sha256) && /^[1-9][0-9]{4,14}$/.test(r.runId))process.stdout.write("STUDIO_RETEST="+r.path+" "+r.sha256+" "+r.runId)')
+          body="$(printf '%b' "$body")"
+          if [[ -n "$retest" ]]; then body="$body"$'\n\n'"$retest"; fi
+          visual=$(node -e 'const r=require("./build/brain-result.json"),v=r.visualEvidence;if(r.kind==="visual"&&v&&/^[a-f0-9]{40}$/.test(v.sourceRevision)&&/^[a-f0-9]{64}$/.test(v.responseSha256)&&/^gemini:[A-Za-z0-9_.-]+$/.test(r.provider)&&Array.isArray(v.labels)&&v.labels.length>=2&&v.labels.length<=3&&v.labels.every(x=>/^[A-Za-z0-9_-]{1,80}$/.test(x)))process.stdout.write("BRAIN_VISUAL="+v.sourceRevision+" "+r.provider+" "+v.responseSha256+" "+v.labels.join(","))')
+          if [[ -n "$visual" ]]; then body="$body"$'\n\n'"$visual"; fi
+          capture=$(node -e 'const r=require("./build/brain-result.json"),v=r.captureEvidence;if(r.provider==="vibe-local"&&r.kind==="visual"&&v&&/^[a-f0-9]{40}$/.test(v.sourceRevision)&&/^[a-f0-9]{64}$/.test(v.proofSha256)&&v.labels.length===4&&new Set(v.labels).size===4&&v.labels.every(x=>/^[A-Za-z0-9_-]{1,80}$/.test(x)))process.stdout.write("BRAIN_CAPTURE="+v.sourceRevision+" vibe-local "+v.proofSha256+" "+v.labels.join(","))')
+          if [[ -n "$capture" ]]; then body="$body"$'\n\n'"$capture"; fi
+          pr=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/pulls" -f title="fix(vibe-brain): ${summary}" -f head="$branch" -f base=main -f body="$body" --jq .number)
           echo "PR #$pr"
           if [[ "$fp" == *:visual:* ]]; then
-            echo "화면 수정 후보는 Studio 재검증이 필요해 PR만 열어 두었다."
+            if [[ "${MERGE_ON:-off}" != on ]]; then echo "BRAIN_VISUAL_AUTO_MERGE=OWNER_SWITCH_OFF"
+            elif [[ -z "$retest" || ( -z "$visual" && -z "$capture" ) ]]; then echo "BRAIN_VISUAL_AUTO_MERGE=BASELINE_UNVERIFIED"
+            else
+              echo "BRAIN_VISUAL_AUTO_MERGE=QUEUED_EXISTING_QA:$pr"
+            fi
           elif [ "${MERGE_ON:-off}" = "on" ]; then
             gh api -X PUT "repos/${GITHUB_REPOSITORY}/pulls/${pr}/merge" -f merge_method=squash >/dev/null && merged=yes || merged=no
             if [ "$merged" = "yes" ]; then node tools/vibe-brain.mjs --record-merged "$pr" --ledger build/brain-ledger.json --out build/brain-result.json; echo "MERGED #$pr"; fi

@@ -1364,12 +1364,31 @@ test('compatible donor binder rejects different body plans and protects signatur
   assert.equal(signatures.length,0);
 });
 
+test('motion gap source selection rejects incompatible rigs, duplicate clips and restricted sources',()=>{
+  const target=createCreatureMotionSetProfile({id:'wolf-target',archetype:'WOLF',bodyPlan:'QUADRUPED_CANINE',rigProfile:'WOLF_RIG',locomotion:['WOLF_WALK']});
+  const same=createCreatureMotionSetProfile({id:'wolf-source',archetype:'WOLF',bodyPlan:'QUADRUPED_CANINE',rigProfile:'WOLF_RIG',locomotion:['WOLF_WALK','WOLF_RUN'],verificationState:'VERIFIED_RUNTIME'});
+  const wrong=createCreatureMotionSetProfile({id:'wrong-rig',archetype:'WOLF',bodyPlan:'QUADRUPED_CANINE',rigProfile:'OTHER_RIG',locomotion:['OTHER_RUN'],verificationState:'VERIFIED_RUNTIME'});
+  const duplicate=createCreatureMotionSetProfile({id:'duplicate',archetype:'WOLF',bodyPlan:'QUADRUPED_CANINE',rigProfile:'WOLF_RIG',locomotion:['wolf_walk'],verificationState:'VERIFIED_RUNTIME'});
+  const donors=findCompatibleMotionDonors({targetProfile:target,librarySets:[same,wrong,duplicate],group:'locomotion'});
+  assert.deepEqual(donors.map(row=>row.id),['wolf-source']);
+  assert.deepEqual(donors[0].motionIds,['WOLF_RUN']);
+  const licensed={id:'eligible',category:'MOTION',status:'LICENSE_VERIFIED_EXTERNAL_CANDIDATE',license:'CC0-1.0',platformTargets:['ROBLOX'],rigProfile:'WOLF_RIG'};
+  const sources=[{...licensed,id:'nc',license:'CC-BY-NC'},{...licensed,id:'blocked',gameUseForbidden:true},{...licensed,id:'rig',rigProfile:'OTHER_RIG'},{...licensed,id:'platform',platformTargets:['UNITY']},licensed];
+  const plan=buildAutomaticMotionGapFillPlan({profile:target,librarySets:[same,wrong,duplicate],externalSources:sources,platform:'ROBLOX'});
+  assert.deepEqual(plan.externalMotionSourceIds,['eligible']);
+  const action=plan.actions.find(row=>row.group==='locomotion');
+  assert.equal(action.route,'REUSE_VERIFIED_SAME_ARCHETYPE_MOTION');
+  assert.deepEqual(action.sourceMotionIds,['WOLF_RUN']);
+  assert.equal(action.verifiedFill,false);
+  assert.equal(action.promotionBlockedUntilRuntimeQa,true);
+});
+
 test('automatic gap fill plans safe routes and semantic seeds without false promotion',()=>{
   const target=createCreatureMotionSetProfile({
     id:'new-minotaur',archetype:'MINOTAUR',bodyPlan:'HEAVY_BIPED',rigProfile:'GENERIC_OR_EXTENDED_HUMANOID',
     locomotion:['MINOTAUR_IDLE'],attacks:['MINOTAUR_PUNCH'],defense:[],reactions:['MINOTAUR_HIT'],acting:[],deaths:['MINOTAUR_DEATH'],skill:[],signature:['MINOTAUR_HORN_GORE']
   });
-  const external=[{id:'licensed-motion-source',category:'MOTION',status:'LICENSE_VERIFIED_EXTERNAL_CANDIDATE'}];
+  const external=[{id:'licensed-motion-source',category:'MOTION',status:'LICENSE_VERIFIED_EXTERNAL_CANDIDATE',license:'CC0-1.0'}];
   const plan=buildAutomaticMotionGapFillPlan({
     profile:target,
     librarySets:[],
@@ -1563,6 +1582,25 @@ test('measured transition detects joint popping and produces only bounded visual
   assert.equal(evaluateMotionTransition({metrics:values,continuityTrace:trace}).verdict,'UNVERIFIED');
   const shortButSmooth=evaluateMotionTransition({metrics:values,continuityTrace:continuityFixture(),blendDurationSeconds:.01});
   assert.equal(shortButSmooth.verdict,'WARN');
+});
+
+test('motion smoothing respects irregular frame intervals and attached joints',()=>{
+  const trace=continuityFixture();
+  trace.frames[15].timeSeconds=.49;
+  trace.limits={maxJointSpeed:.3};
+  for(const frame of trace.frames)frame.jointPositions.head=[0,1.8+.5*frame.timeSeconds,0];
+  trace.frames[15].jointPositions.head[1]+=.04;
+  const values={poseDiscontinuity:2,rootVelocityDelta:3,angularVelocityDelta:2,footContactBreak:0,handContactBreak:0,contactMarkerOffset:1,blendDurationPenalty:0,silhouettePop:0};
+  const original=trace.frames[15].jointPositions.head[1];
+  const repaired=evaluateMotionTransition({metrics:values,continuityTrace:trace});
+  const correction=repaired.smoothingProposal.corrections.find(row=>row.frame===15&&row.joint==='head');
+  assert.ok(correction);
+  assert.ok(Math.abs(correction.proposed[1]-(original-.02))<1e-9);
+  assert.equal(trace.frames[15].jointPositions.head[1],original);
+  for(const frame of trace.frames)frame.attachments={head:{active:true,effectorWorldPosition:[0,0,0],targetWorldPosition:[0,0,0]}};
+  const attached=evaluateMotionTransition({metrics:values,continuityTrace:trace});
+  assert.equal(attached.smoothingProposal.corrections.some(row=>row.joint==='head'),false);
+  assert.equal(attached.runtimeVerified,false);
 });
 
 test('automatic contact QA blocks promotion when foot or attack contact drifts',()=>{
