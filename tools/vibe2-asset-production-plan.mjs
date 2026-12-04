@@ -3527,13 +3527,18 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
       throw new Error('RECONSTRUCTION_SCHEMA_INVALID');
     const bodyPlan=clean(requestedReconstruction.bodyPlan||'HUMANOID').toUpperCase();
     const detail=clean(requestedReconstruction.detail||'KEEP').toUpperCase();
-    if(!['HUMANOID','CREATURE'].includes(bodyPlan)||!['KEEP','LOW_POLY','SMOOTH'].includes(detail))
+    if(!['HUMANOID','CREATURE','WORLD'].includes(bodyPlan)||!['KEEP','LOW_POLY','SMOOTH','EDGE_BEVEL'].includes(detail))
       throw new Error('RECONSTRUCTION_MODE_UNSUPPORTED');
+    const world=bodyPlan==='WORLD';
+    // 실제 Blender의 정적 원본 가공 범위와 비율 제한을 그대로 적용한다.
+    if(world&&!['ENVIRONMENT','BUILDING','PROP','WEAPON'].includes(family))
+      throw new Error('RECONSTRUCTION_WORLD_REQUIRES_STATIC_WORLD_SOURCE');
     const morph=requestedReconstruction.morph||{};
+    const morphAxes=world?['width','depth','height']:['head','torso','arms','legs','muscle','monster'];
     if(!morph||typeof morph!=='object'||Array.isArray(morph)
-      ||Object.entries(morph).some(([k,v])=>!['head','torso','arms','legs','muscle','monster'].includes(k)
+      ||Object.entries(morph).some(([k,v])=>!morphAxes.includes(k)
         ||typeof v!=='number'||!Number.isFinite(v)
-        ||(k==='muscle'||k==='monster'?v<0||v>1:v<.65||v>1.45)))
+        ||(world?v<.85||v>1.15:k==='muscle'||k==='monster'?v<0||v>1:v<.65||v>1.45)))
       throw new Error('RECONSTRUCTION_MORPH_INVALID');
     const remove=requestedReconstruction.remove||[];
     const add=requestedReconstruction.add||[];
@@ -3541,6 +3546,7 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
     if(!Array.isArray(add)||add.length>4||!Array.isArray(remove)||remove.length>4
       ||remove.some(k=>!validPart.has(k)))
       throw new Error('RECONSTRUCTION_PART_SPEC_INVALID');
+    if(world&&(add.length||remove.length))throw new Error('RECONSTRUCTION_WORLD_PART_SPEC_INVALID');
     const verifiedAdd=add.map(item=>{
       if(!item||typeof item!=='object'||Array.isArray(item)||!validPart.has(item.kind)
         ||!['EXTRUDE','CC0_PART'].includes(item.mode))
@@ -3595,7 +3601,9 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
     editableSource:'assets/native-authoring/build-game-visual.py',
     types:[typeName],targetPlatforms:[targetName],
     args:['--output',outputRoot,'--asset-id',`${gameSlug}-${typeSlug}`,
-      '--profile',actualProfile,'--target',targetName,'--subject',subject,
+      '--profile',meshReconstruction?.bodyPlan==='WORLD'
+        ?({ENVIRONMENT:'environment',BUILDING:'building',PROP:'prop',WEAPON:'weapon'}[family])
+        :actualProfile,'--target',targetName,'--subject',subject,
       '--style-json',JSON.stringify(expression),'--genre',genre,
       ...(module!=='auto'?['--module',module]:[]),
       ...(imageRequested?['--source-image',sourceImage,'--mesh-model',meshModel]:[]),
