@@ -6073,7 +6073,7 @@ function H.historyCinematic(parent, ev)
 	local world = Instance.new("WorldModel")
 	world.Parent = stage
 	local cam = Instance.new("Camera")
-	cam.FieldOfView = profile.kind == "exploration" or profile.kind == "disaster" and 38 or 42
+	cam.FieldOfView = if profile.kind == "exploration" or profile.kind == "disaster" then 38 else 42
 	cam.CFrame = CFrame.lookAt(Vector3.new(13, 9, 18), Vector3.new(0, 2, 0))
 	cam.Parent = stage
 	stage.CurrentCamera = cam
@@ -6243,7 +6243,7 @@ function H.questCinematic(parent, ev, overlay)
 	local lessMotion = game:GetService("GuiService").ReducedMotionEnabled
 	local seen = H.seenScenes and H.seenScenes[tostring(ev.id)] == true
 	local long = ev.long == true and not seen
-	local duration = if lessMotion then 0.01 elseif long then 8 else if seen then 1.4 else profile.duration
+	local duration = if lessMotion then 0.01 elseif long then 8 elseif seen then 1.4 else profile.duration
 	local mood = tostring(ev.mood or profile.mood)
 	local gold = Color3.fromRGB(248, 199, 113)
 	local root = Instance.new("Frame")
