@@ -314485,6 +314485,42 @@
       "impactComponents": null,
       "createdAt": "2026-12-04T12:49:35.924Z",
       "updatedAt": "2026-12-04T12:49:35.924Z"
+    },
+    {
+      "id": "sys-qa-source-sync-59030957d9b475b9e0d9560b",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe2-complex-codegen-browser.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/autonomous-safe-edit.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe2-complex-codegen-browser.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:7d781edb0441d4c1d73d4725dcd69838cd67f7f6",
+        "qa-auto-source-head:5f180ae0b0ddfcdc055dbf0e549cfb6488db7873",
+        "qa-auto-source-blob:7d5e4f7a5118b38e325a7bf0b0b23923d5add26a:tools/autonomous-safe-edit.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe2-complex-codegen-browser.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -314557,6 +314593,16 @@
       "runId": "46621027928",
       "head": "7d781edb0441d4c1d73d4725dcd69838cd67f7f6",
       "createdAt": "2026-12-01T09:53:23.000Z"
+    },
+    {
+      "runId": "46629755672",
+      "head": "5f180ae0b0ddfcdc055dbf0e549cfb6488db7873",
+      "createdAt": "2026-12-01T10:45:29.000Z"
+    },
+    {
+      "runId": "46630856097",
+      "head": "29b356e754b275a26437ea6f1e0e2d356698e92f",
+      "createdAt": "2026-12-01T10:52:09.000Z"
     },
     {
       "runId": "46630903612",
