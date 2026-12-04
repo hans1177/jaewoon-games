@@ -1691,6 +1691,35 @@ with tempfile.TemporaryDirectory() as root:
     bad={}
     scene_source_targets({'People/hair_low_bun':entry},bad,{})
     assert bad['residentAppearance']['refinementCandidateCount']==0
+    # 인입 원본은 논리 착용 슬롯 수와 분리하며 수염·장신구를 포함한다.
+    names=['acc_korea_gat','hair_beard_long','outfit_korea_vest_male','acc_missing','acc_wrong_ref']
+    for name in names:
+        if name != 'acc_missing':
+            (people/(name+'.glb')).write_bytes(source)
+    (shared/'Pose.luau').write_text('"hair_test" "hair_beard_long" "acc_korea_gat" "acc_missing"',encoding='utf-8')
+    (shared/'AssetIds.luau').write_text('["People/acc_korea_gat"] = 22,\n["People/acc_wrong_ref"] = 24,',encoding='utf-8')
+    imported={'/Vibe2Transfer/inbox/People/'+name+'.glb':{'kind':'People','file':name+'.glb',
+              'status':'pending_model_proof','sha256':digest} for name in names}
+    (Path(root)/'assets'/'dropbox-imported.json').write_text(json.dumps({'files':imported}),encoding='utf-8')
+    (Path(root)/'assets-refined-pending.json').write_text(json.dumps({'assets':{'People/hair_beard_long':{
+        'registrationStatus':'REGISTERED_PRIVATE_RUNTIME_QA_PENDING','assetType':'Model',
+        'parentSha256':digest,'activeBinding':False,'usePermissionGranted':True,'assetId':'21'}}}),encoding='utf-8')
+    binding_status={}
+    remaining=scene_source_targets({
+        'People/acc_korea_gat':{'assetId':'22','assetType':'Model','usePermissionGranted':True},
+        'People/acc_wrong_ref':{'assetId':'23','assetType':'Model','usePermissionGranted':True}},binding_status,{})
+    binding=binding_status['residentAppearance']['importedOriginalBinding']
+    assert binding['scanState']=='STATIC_LEDGER_SCAN' and binding['sourceCount']==5
+    assert binding['withoutVerifiedStaticBinding']==4
+    by_key={row['assetKey']:row['state'] for row in binding['assets']}
+    assert by_key=={'People/acc_korea_gat':'STATIC_ID_LINKED_RUNTIME_PENDING',
+                    'People/hair_beard_long':'PRIVATE_REGISTERED_UNBOUND',
+                    'People/outfit_korea_vest_male':'SOURCE_PRESENT_REVIEW_REQUIRED',
+                    'People/acc_missing':'SOURCE_MISSING_OR_MOVED',
+                    'People/acc_wrong_ref':'REGISTRATION_OR_BINDING_REPAIR'}
+    assert binding['sourceBytesVerified'] is False and binding['nativeRuntimeVerified'] is False
+    assert 'hair_beard_long' not in remaining and 'acc_missing' in remaining
+    assert binding_status['residentAppearance']['planned']==38
     assert outstanding['sailor_work']=='Motion' and outstanding['otter_rig']=='Rig'
     motion=status['motionImplementation']
     assert motion['nativeRuntimeVerified'] is False
