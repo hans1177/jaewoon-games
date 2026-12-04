@@ -9,11 +9,15 @@ local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local library = ReplicatedStorage:WaitForChild("MareAssets")
+-- [초기/전체 분리] 준비 플래그는 입장용, Settled는 모든 등록 요청의 종료용이다.
+-- 전체 성공 여부는 기존 실패 기록과 Studio 감사만 판정한다.
+ReplicatedStorage:SetAttribute("MareAssetsSettled", false)
 local ok, ids = pcall(function()
 	return require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("AssetIds"))
 end)
 if not ok or type(ids) ~= "table" then
 	warn("[MareEssentia] 자산 등록번호를 불러올 수 없음")
+	ReplicatedStorage:SetAttribute("MareAssetsSettled", true)
 	ReplicatedStorage:SetAttribute("MareAssetsReady", true)
 	return
 end
@@ -141,6 +145,15 @@ local order = { Town = 1, Naval = 2, Cargo = 3, Interior = 4, Terrain = 5, Castl
 -- [항구·탐험 초반 조경] 먼저 등록된 승인 메시만 기존 로딩 큐의 맨 앞에서 수입한다.
 -- 별도 작업 큐나 임시 모델을 만들지 않고, 기존 우선 선박 두 종 다음에 배치한다.
 local earlyScenery = { ["Terrain/Grass_Small"] = true, ["Terrain/Bush_Small"] = true, ["Terrain/Rock_2"] = true }
+-- [첫 장면] 프롤로그의 실제 범선 후보와 공용 항구 기본 외형만 초기 대기에 포함한다.
+-- 지역별 건물·선박·교역품은 기존 전체 큐에서 계속 로드하며 완료 후 항구를 갱신한다.
+local startupModels = {
+	["Naval/ship-large"] = true, ["Naval/ship-medium"] = true, ["Naval/boat-sail-a"] = true,
+	["Town/house"] = true, ["Town/house_chimney"] = true, ["Town/house_door"] = true,
+	["Town/cobblestones"] = true, ["Town/bench_A"] = true, ["Town/bench_B"] = true,
+	["Naval/dock-side"] = true, ["Naval/dock-corner"] = true, ["Naval/structure-platform-dock-small"] = true,
+	["Cargo/box-open"] = true, ["Cargo/bag"] = true, ["Cargo/barrel"] = true,
+}
 -- [R15 실물 복식] 현재 주민·동료 프로필이 실제 사용하는 People 메시만 기존 로더에서 앞당긴다.
 -- 장면 진입 후 지연 로드 재장착도 유지하며, 새 큐·모델·다운로드 경로를 만들지 않는다.
 local earlyMobParts = {
@@ -216,15 +229,16 @@ for key, assetId in ids do
 	local kind, name = string.match(key, "^(%w+)/(.+)$")
 	-- UI 이미지(메뉴·교역품·초상화·도감/이벤트 원화)는 모델이 아니므로 InsertService에서 제외한다.
 	if kind and name and kind ~= "Menu" and kind ~= "Goods" and kind ~= "Portraits" and kind ~= "CardArt" and kind ~= "Materials" and type(assetId) == "number" and assetId > 0 then
-		table.insert(queue, { kind = kind, name = name, id = assetId, key = key })
+		table.insert(queue, { kind = kind, name = name, id = assetId, key = key, startup = startupModels[key] == true or earlyScenery[key] == true })
 		if kind == "People" and string.sub(name, 1, 7) == "outfit_" then r15GarmentExpected += 1 end
 		if kind == "People" and string.sub(name, 1, 4) == "acc_" then r15AccessoryExpected += 1 end
 		if kind == "People" and string.sub(name, 1, 4) == "cc0_" then externalExpected += 1 end
 	end
 end
 -- 시작 프롤로그에서 사용하는 승인된 실물 범선을 먼저 로드한다.
--- 항구 필수 모델을 제외하거나 기존 큐·동시성 구조를 변경하지 않는다.
+-- 최초 대기 대상과 실제 수입 순서를 일치시킨다. 기존 전체 큐·동시성은 유지한다.
 table.sort(queue, function(a, b)
+	if a.startup ~= b.startup then return a.startup end
 	local ap = if a.key == "Naval/ship-large" then -1 elseif a.key == "Naval/ship-medium" then 0 elseif earlyScenery[a.key] then 0.5
 		elseif a.kind == "Relics" and string.match(a.name, "^weapon%-") then 0.75
 		elseif earlyMobParts[a.key] then 0.8 else order[a.kind] or 99
@@ -237,11 +251,83 @@ end)
 
 local cursor = 1
 local pending, loaded, failed = #queue, 0, 0
+
+-- [현재 항구 우선] 기존 서버 전용 세션 속성으로 아직 요청하지 않은 모델의 순서만 조정한다.
+-- 플레이어 여러 명의 항구를 함께 반영하며, 시작 필수 모델과 이미 실행 중인 요청은 건드리지 않는다.
+local portPriorityConnection
+local core = script.Parent:FindFirstChild("Core")
+if core and #queue > 0 then
+	local shared = ReplicatedStorage:FindFirstChild("Shared")
+	local portOk, portData, regions = pcall(function()
+		return require(shared.Ports), require(shared.Regions)
+	end)
+	if portOk then
+		local portTiers = {}
+		for portId, port in portData.Ports do
+			portTiers[portId] = regions.tierOf(portId, port.lat, port.lon)
+		end
+		-- 실제 항해 장면에서 사용하는 등록 소품만 공용 해상 우선 대상으로 삼는다.
+		local seaModels = {
+			["Naval/ship-medium"] = true, ["Naval/ship-large"] = true, ["Naval/boat-sail-a"] = true,
+			["Naval/buoy"] = true, ["Naval/boat-row-small"] = true, ["Naval/palm-detailed-straight"] = true,
+			["Naval/ship-ghost"] = true, ["Naval/flag-high"] = true, ["Town/rock-wide"] = true,
+			["Terrain/cliff-rock"] = true, ["Terrain/campfire-stones"] = true,
+			["Terrain/log-stack"] = true, ["Terrain/canoe"] = true,
+			["People/Worker_Male"] = true, ["Cargo/fish-large"] = true,
+		}
+		for index, item in queue do
+			item.originalOrder = index
+			if item.kind == "Town" then
+				-- 긴 항구 식별자(예: cape_town)와 원본 파일의 하이픈을 모두 지원한다.
+				local prefix = item.name
+				while prefix and not portTiers[prefix] do
+					prefix = string.match(prefix, "^(.+)[_-][^_-]+$")
+				end
+				item.portId = prefix
+			end
+		end
+		local function reorderPending()
+			if cursor > #queue then return end
+			local activePorts, activeTiers = {}, {}
+			for key, portId in core:GetAttributes() do
+				if string.sub(key, 1, 14) == "MareAssetPort_" and type(portId) == "string" and portTiers[portId] then
+					activePorts[portId] = true
+					activeTiers[portTiers[portId]] = true
+				end
+			end
+			local active = next(activePorts) ~= nil
+			local tail = {}
+			for index = cursor, #queue do
+				local item = queue[index]
+				item.priority = if item.startup then 0
+					elseif not active then 1
+					elseif item.portId and activePorts[item.portId] then 1
+					elseif seaModels[item.key] then 2
+					elseif item.portId and activeTiers[portTiers[item.portId]] then 3
+					elseif not item.portId then 4
+					else 5 + portTiers[item.portId]
+				table.insert(tail, item)
+			end
+			table.sort(tail, function(a, b)
+				if a.priority ~= b.priority then return a.priority < b.priority end
+				return a.originalOrder < b.originalOrder
+			end)
+			for offset, item in tail do queue[cursor + offset - 1] = item end
+		end
+		portPriorityConnection = core.AttributeChanged:Connect(function(key)
+			if string.sub(key, 1, 14) == "MareAssetPort_" then reorderPending() end
+		end)
+		reorderPending()
+	else
+		warn("[MareEssentia] 항구 우선순위 자료 확인 실패, 기존 모델 순서 유지")
+	end
+end
 local shipColorModels, shipColorParts, shipUnknownParts, shipColorExpected = 0, 0, 0, 0
 -- [스튜디오 실물 재질 점검] 등록 원본 9종을 한 번만 집계한다. 게임 저장/선적/재질은 건드리지 않는다.
 local outfitModels, outfitParts, outfitWhite, outfitMapped, outfitMaterialized = 0, 0, 0, 0, 0
 local outfitColorMaps, outfitNormalMaps, outfitRoughnessMaps, outfitMetalnessMaps = 0, 0, 0, 0
 local outfitMissing = {}
+local outfitMapUnreadable, outfitMaterialDetails = 0, {}
 for _, item in queue do
 	if item.kind == "Naval" and (item.name:match("%-v5$") or item.name:match("%-v5%-mobile$")) then
 		shipColorExpected += 1
@@ -254,6 +340,9 @@ local failedKeys = {}
 -- 원본 메시/UV/PBR, AssetId, 게임 진행 데이터, 실서버 성능은 변경하지 않는다.
 local geometryChecked, geometryInvalid = 0, 0
 local geometryIssues = {}
+-- [원본 재질 전수 진단] Studio에서만 수입 직후의 재질 상태를 분류한다.
+local materialGroups = {}
+local materialChecked, materialUnreadable, materialSuspects = 0, 0, 0
 if studioAudit then
 	ReplicatedStorage:SetAttribute("MareModelGeometryAuditState", "RUNNING")
 	ReplicatedStorage:SetAttribute("MareModelAuditState", "RUNNING")
@@ -262,18 +351,30 @@ if studioAudit then
 end
 local priorityPending = 0
 for _, asset in queue do
-	if (order[asset.kind] or 99) <= 3 or earlyScenery[asset.key] then priorityPending += 1 end
+	if asset.startup then priorityPending += 1 end
 end
 
+if #queue == 0 then ReplicatedStorage:SetAttribute("MareAssetsSettled", true) end
 if studioAudit and #queue == 0 then
 	ReplicatedStorage:SetAttribute("MareModelAuditTotals", HttpService:JSONEncode({registered = 0, loaded = 0, failed = 0, errors = { "NO_REGISTERED_MODELS" }}))
 	ReplicatedStorage:SetAttribute("MareModelAuditState", "FAIL")
 	ReplicatedStorage:SetAttribute("MareModelGeometryAuditState", "FAIL")
 	ReplicatedStorage:SetAttribute("MareOutfitMaterialAuditState", "FAIL")
 end
+-- [초기 로딩] 첫 장면 요청이 진행 중이면 후순위 요청은 입장 대기 범위(5초)까지만 양보한다.
+-- 지연된 초기 모델이 전체 큐를 막지 않으며 Studio 전체 검증·동시 작업자 수는 유지한다.
+local loadStarted = os.clock()
+local initialPriorityDeadline = loadStarted + 5
+local startupTotal = priorityPending
 for _ = 1, 12 do
 	task.spawn(function()
 		while cursor <= #queue do
+			-- [우선순위 유지] 대기 중에는 항목을 예약하지 않아 현재 항구 변경이 큐에 반영된다.
+			while priorityPending > 0 and cursor <= #queue and not queue[cursor].startup
+				and os.clock() < initialPriorityDeadline do
+				task.wait(0.1)
+			end
+			if cursor > #queue then break end
 			local item = queue[cursor]
 			cursor += 1
 			local good, container = pcall(InsertService.LoadAsset, InsertService, item.id)
@@ -293,6 +394,52 @@ for _ = 1, 12 do
 							geometryInvalid += 1
 							if #geometryIssues < 24 then table.insert(geometryIssues, item.key) end
 						end
+					end
+					-- [원본 재질 전수 진단] 기존 보정 전에 측정하며, 지도 접근 실패와 지도 없음은 구분한다.
+					if studioAudit then
+						materialChecked += 1
+						local detail = { parts = 0, grayPlasticWithoutMap = 0, colorMaps = 0, normalMaps = 0,
+							roughnessMaps = 0, metalnessMaps = 0, textureParts = 0, variants = 0, unreadableMaps = 0 }
+						for _, piece in model:GetDescendants() do
+							if piece:IsA("BasePart") and piece.Transparency < 0.95 then
+								detail.parts += 1
+								local textured = piece:IsA("MeshPart") and piece.TextureID ~= ""
+								for _, child in piece:GetChildren() do
+									if child:IsA("SpecialMesh") and child.TextureId ~= "" then textured = true; break end
+								end
+								if textured then detail.textureParts += 1 end
+								local variant = piece.MaterialVariant ~= ""
+								if variant then detail.variants += 1 end
+								local surface = piece:FindFirstChildOfClass("SurfaceAppearance")
+								local colorMapped, colorUnreadable = false, false
+								if surface then
+									for _, map in { "ColorMap", "NormalMap", "RoughnessMap", "MetalnessMap" } do
+										local readable, present = pcall(function() return (surface :: any)[map] ~= "" end)
+										if not readable then
+											detail.unreadableMaps += 1
+											if map == "ColorMap" then colorUnreadable = true end
+										elseif present then
+											if map == "ColorMap" then detail.colorMaps += 1; colorMapped = true
+											elseif map == "NormalMap" then detail.normalMaps += 1
+											elseif map == "RoughnessMap" then detail.roughnessMaps += 1
+											else detail.metalnessMaps += 1 end
+										end
+									end
+								end
+								local low = math.min(piece.Color.R, piece.Color.G, piece.Color.B)
+								local high = math.max(piece.Color.R, piece.Color.G, piece.Color.B)
+								if not textured and not variant and not colorMapped and not colorUnreadable
+									and low >= 0.35 and high - low <= 0.10
+									and (piece.Material == Enum.Material.Plastic or piece.Material == Enum.Material.SmoothPlastic) then
+									detail.grayPlasticWithoutMap += 1
+								end
+							end
+						end
+						if detail.grayPlasticWithoutMap > 0 then materialSuspects += 1 end
+						materialUnreadable += detail.unreadableMaps
+						local category = materialGroups[item.kind]
+						if not category then category = {}; materialGroups[item.kind] = category end
+						category[item.name] = detail
 					end
 					-- [항구 우물] Studio 실측에서 콘텐츠 표현이 없는 5개 TextureID만 제거한다.
 					-- CC0 원본 모델의 메시·스케일·구조는 보존하며, 라이브러리 복제 전에 재질을 복구한다.
@@ -339,12 +486,16 @@ for _ = 1, 12 do
 					if studioAudit and item.kind == "People"
 						and string.sub(item.name, 1, 7) == "outfit_" then
 						outfitModels += 1
+						local detail = { meshParts = 0, whiteParts = 0, colorMaps = 0, normalMaps = 0, roughnessMaps = 0, metalnessMaps = 0, unreadableMaps = 0 }
+						outfitMaterialDetails[item.name] = detail
 						for _, piece in model:GetDescendants() do
 							if piece:IsA("MeshPart") then
 								outfitParts += 1
+								detail.meshParts += 1
 								local color = piece.Color
 								if color.R > 0.94 and color.G > 0.94 and color.B > 0.94 then
 									outfitWhite += 1
+									detail.whiteParts += 1
 								end
 								if piece.Material == Enum.Material.Metal or piece.Material == Enum.Material.Fabric
 									or piece.Material == Enum.Material.Leather then
@@ -356,13 +507,19 @@ for _ = 1, 12 do
 								end
 								-- [실물 재질 4종] 색만 입힌 플라스틱이 아닌 원본 256px 텍스처 여부를 확인한다.
 								if surface then
-									if surfaceHasColorMap(surface) then outfitColorMaps += 1 end
-									-- 맵 속성은 플러그인 권한에서만 읽힐 수 있어 실패해도 집계만 건너뛴다.
-									pcall(function()
-										if surface.NormalMap ~= "" then outfitNormalMaps += 1 end
-										if surface.RoughnessMap ~= "" then outfitRoughnessMaps += 1 end
-										if surface.MetalnessMap ~= "" then outfitMetalnessMaps += 1 end
-									end)
+									-- [권한과 실제 누락 분리] 접근 불가를 빈 맵 또는 정상 맵으로 추정하지 않는다.
+									for _, map in { "ColorMap", "NormalMap", "RoughnessMap", "MetalnessMap" } do
+										local readable, present = pcall(function() return (surface :: any)[map] ~= "" end)
+										if not readable then
+											outfitMapUnreadable += 1
+											detail.unreadableMaps += 1
+										elseif present then
+											if map == "ColorMap" then outfitColorMaps += 1; detail.colorMaps += 1
+											elseif map == "NormalMap" then outfitNormalMaps += 1; detail.normalMaps += 1
+											elseif map == "RoughnessMap" then outfitRoughnessMaps += 1; detail.roughnessMaps += 1
+											else outfitMetalnessMaps += 1; detail.metalnessMaps += 1 end
+										end
+									end
 								end
 							end
 						end
@@ -402,13 +559,16 @@ for _ = 1, 12 do
 				warn("[MareEssentia] 모델 불러오기 실패", item.key, item.id, container)
 			end
 			pending -= 1
-			if (order[item.kind] or 99) <= 3 or earlyScenery[item.key] then priorityPending -= 1 end
+			if item.startup then priorityPending -= 1 end
 			if item.kind == "People" and (string.sub(item.name, 1, 7) == "outfit_"
 				or string.sub(item.name, 1, 4) == "acc_") then
 				ReplicatedStorage:SetAttribute("MareR15GarmentsLoaded", r15GarmentLoaded)
 				ReplicatedStorage:SetAttribute("MareR15AccessoriesLoaded", r15AccessoryLoaded)
 			end
 			if pending == 0 then
+				ReplicatedStorage:SetAttribute("MareAssetsSettled", true)
+				print(string.format("[MareEssentia] 모델 전체 로드 %d/%d개, 실패 %d개, 경과 %.2f초", loaded, #queue, failed, os.clock() - loadStarted))
+				if portPriorityConnection then portPriorityConnection:Disconnect(); portPriorityConnection = nil end
 				local wearablesReady = r15GarmentExpected > 0 and r15AccessoryExpected > 0
 					and r15GarmentLoaded == r15GarmentExpected and r15AccessoryLoaded == r15AccessoryExpected
 				ReplicatedStorage:SetAttribute("MareR15WearablesState",
@@ -441,11 +601,12 @@ for _ = 1, 12 do
 					colorMaps = outfitColorMaps, normalMaps = outfitNormalMaps,
 					roughnessMaps = outfitRoughnessMaps, metalnessMaps = outfitMetalnessMaps,
 					nativeMaterialParts = outfitMaterialized, missing = outfitMissing,
+					unreadableMapReads = outfitMapUnreadable, perAsset = outfitMaterialDetails,
 				}))
 				ReplicatedStorage:SetAttribute("MareOutfitMaterialAuditState",
 					if outfitModels == 9 and outfitParts >= 9 and outfitWhite == 0
 						and outfitColorMaps >= 9 and outfitNormalMaps >= 9 and outfitRoughnessMaps >= 9
-						and outfitMetalnessMaps >= 1 then "PASS" else "FAIL")
+						and outfitMetalnessMaps >= 1 and outfitMapUnreadable == 0 and #outfitMissing == 0 then "PASS" else "FAIL")
 				-- [스튜디오 독립 진단] 미복원 메시가 남았는지 확인할 수 있도록 집계만 기록한다.
 				ReplicatedStorage:SetAttribute("MareShipV5ColorAudit", HttpService:JSONEncode({
 					expected = shipColorExpected, models = shipColorModels,
@@ -458,20 +619,27 @@ for _ = 1, 12 do
 				}))
 				ReplicatedStorage:SetAttribute("MareModelGeometryAuditState",
 					if geometryInvalid == 0 and geometryChecked == #queue then "PASS" else "FAIL")
-				ReplicatedStorage:SetAttribute("MareModelAuditTotals", HttpService:JSONEncode({registered = #queue, loaded = loaded, failed = failed, errors = failedKeys}))
+				-- [전체 재질 결과] 종류별로 나누어 Studio 속성 크기를 제한한다. 지도 없는 회색은 의심 후보일 뿐 원본 유실 확정이 아니다.
+				for kind, details in materialGroups do
+					local group = library:FindFirstChild(kind)
+					if group then group:SetAttribute("MareMaterialAudit", HttpService:JSONEncode(details)) end
+				end
+				ReplicatedStorage:SetAttribute("MareModelAuditTotals", HttpService:JSONEncode({registered = #queue, loaded = loaded, failed = failed, errors = failedKeys,
+					materialChecked = materialChecked, materialSuspectModels = materialSuspects, materialUnreadableMaps = materialUnreadable,
+					materialEvidence = "IMPORTED_MODEL_ONLY_SOURCE_COMPARISON_REQUIRED"}))
 				ReplicatedStorage:SetAttribute("MareModelAuditState", if failed == 0 and loaded == #queue then "PASS" else "FAIL")
 			end
 		end
 	end)
 end
 
-local deadline = os.clock() + 30
+local deadline = loadStarted + 30
 while priorityPending > 0 and os.clock() < deadline do
 	task.wait(0.25)
 end
 if priorityPending > 0 then
 	warn("[MareEssentia] 우선 모델 불러오기 제한시간 도달", priorityPending)
 end
-print(string.format("[MareEssentia] 모델 초기 로드 %d개, 실패 %d개, 대기 %d개", loaded, failed, pending))
+print(string.format("[MareEssentia] 모델 초기 로드 %d개, 실패 %d개, 대기 %d개, 필수 요청 종료 %d/%d, 경과 %.2f초", loaded, failed, pending, startupTotal - priorityPending, startupTotal, os.clock() - loadStarted))
 ReplicatedStorage:SetAttribute("MareAssetsReady", true)
 

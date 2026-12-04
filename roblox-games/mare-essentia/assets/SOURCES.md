@@ -2225,3 +2225,729 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 |---|---|---|---|
 | `inbox/Town/` | london_bank_2.glb | Quaternius; Kenney · CC0-1.0 | https://quaternius.com/packs/medievalvillage.html |
 | `inbox/Town/` | london_bank_3.glb | Quaternius; Kenney · CC0-1.0 | https://quaternius.com/packs/medievalvillage.html |
+| `town/` | london_bank_1.glb | Quaternius; Kenney · CC0-1.0 | https://quaternius.com/packs/medievalvillage.html |
+| `town/` | london_bank_2.glb | Quaternius; Kenney · CC0-1.0 | https://quaternius.com/packs/medievalvillage.html |
+| `town/` | london_bank_3.glb | Quaternius; Kenney · CC0-1.0 | https://quaternius.com/packs/medievalvillage.html |
+| `town/` | london_bld_arsenal.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `town/` | london_bld_customs.glb | Quaternius; Kenney · CC0-1.0 | https://quaternius.com/packs/medievalvillage.html |
+| `town/` | london_bld_granary.glb | Quaternius; Kenney · CC0-1.0 | https://quaternius.com/packs/medievalvillage.html |
+| `town/` | london_bld_hospital.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | london_bld_library.glb | Kenney; Quaternius · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | london_bld_ropewalk.glb | Kenney; Kay Lousberg · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `town/` | london_bld_school.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/medievalvillage.html |
+| `town/` | london_bld_suburb.glb | Quaternius; Kenney · CC0-1.0 | https://quaternius.com/packs/medievalvillage.html |
+| `town/` | london_bld_theater.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | london_bld_town_hall.glb | Kenney; Quaternius · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | london_bld_warehouse.glb | Quaternius; Kenney · CC0-1.0 | https://quaternius.com/packs/medievalvillage.html |
+| `town/` | london_scholar_1.glb | Quaternius; Kenney · CC0-1.0 | https://quaternius.com/packs/medievalvillage.html |
+| `town/` | london_scholar_2.glb | Quaternius; Kenney · CC0-1.0 | https://quaternius.com/packs/medievalvillage.html |
+| `town/` | london_tavern_3.glb | Quaternius; Kenney · CC0-1.0 | https://quaternius.com/packs/medievalvillage.html |
+| `town/` | london_yard_3.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `animals/` | discovery_seagull.glb | Scott Petrovic (Mesh2Motion) · CC0-1.0 | https://raw.githubusercontent.com/Mesh2Motion/mesh2motion-app/017169ae6f7574d8fa75d893c38c2776386ca40b/static/assets/bird/variations/seagull.glb |
+| `animals/` | discovery_bald_eagle.glb | Scott Petrovic (Mesh2Motion) · CC0-1.0 | https://raw.githubusercontent.com/Mesh2Motion/mesh2motion-app/017169ae6f7574d8fa75d893c38c2776386ca40b/static/assets/bird/variations/eagle.glb |
+| `terrain/` | veg_alpine_conifer.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | veg_alpine_cushion.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | veg_alpine_grass.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | veg_autumn_grove.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | veg_bamboo_tall.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | veg_coastal_grass.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | veg_cold_scrub.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | veg_conifer_grove.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | veg_desert_cactus_patch.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | veg_dry_canopy.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | veg_dry_scrub.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | veg_farm_carrot.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | veg_farm_maize.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | veg_farm_pumpkin.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | veg_farm_wheat.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | veg_forest_edge.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | veg_garden_hedge.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | veg_meadow_tufts.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | veg_northern_grove.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | veg_orchard_apple.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | veg_palm_grove.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | veg_rock_crevice_plants.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | veg_rock_moss_mat.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | veg_tropical_understory.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | veg_wall_hanging_moss.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | veg_wetland_grass.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | veg_wildflower_purple.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | veg_wildflower_yellow.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `terrain/` | veg_woodland_understory.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `town/` | greenhouse-source.glb | Frakassets (Pixor) · CC0-1.0 | https://pixor.art/library/files/greenhouse/pixor-library-greenhouse.glb |
+| `town/` | clock-tower-source.glb | Frakassets (Pixor) · CC0-1.0 | https://pixor.art/library/files/clock-tower/pixor-library-clock-tower.glb |
+| `town/` | scarecrow-source.glb | Frakassets (Pixor) · CC0-1.0 | https://pixor.art/library/files/scarecrow/pixor-library-scarecrow.glb |
+| `town/` | bread-oven-source.glb | Frakassets (Pixor) · CC0-1.0 | https://pixor.art/library/files/oven-bread/pixor-library-oven-bread.glb |
+| `town/` | stage-curtain-source.glb | Polygonal Mind (ToxSam GLB conversion) · CC0-1.0 | https://raw.githubusercontent.com/ToxSam/cc0-models-Polygonal-Mind/56db2d4088512531a070d0bf3eb9d284d077528d/projects/avatar-show/Stage_Curtain_Invite.glb |
+| `animals/` | discovery_panda.glb | Scott Petrovic (Mesh2Motion) · CC0-1.0 | https://raw.githubusercontent.com/Mesh2Motion/mesh2motion-app/017169ae6f7574d8fa75d893c38c2776386ca40b/static/assets/fox/variations/panda.glb |
+| `animals/` | discovery_whale.glb | Scott Petrovic (Mesh2Motion) · CC0-1.0 | https://raw.githubusercontent.com/Mesh2Motion/mesh2motion-app/017169ae6f7574d8fa75d893c38c2776386ca40b/static/assets/shark/variations/whale.glb |
+| `town/` | london_bld_bakery.glb | Kenney; Frakassets (Pixor); Kay Lousberg · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `terrain/` | veg_berry_bush_1.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatenature.html |
+| `terrain/` | veg_berry_bush_2.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatenature.html |
+| `terrain/` | veg_birch_autumn.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatenature.html |
+| `terrain/` | veg_birch_bare.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatenature.html |
+| `terrain/` | veg_birch_green.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatenature.html |
+| `terrain/` | veg_birch_snow.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatenature.html |
+| `terrain/` | veg_coconut_palm_3.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatenature.html |
+| `terrain/` | veg_coconut_palm_4.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatenature.html |
+| `terrain/` | veg_fern.glb | Quaternius · CC0-1.0 | https://poly.pizza/m/jqcanvH7D6 |
+| `terrain/` | veg_flowering_cactus.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatenature.html |
+| `terrain/` | veg_mossy_stump.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatenature.html |
+| `terrain/` | veg_nature_plant_1.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatenature.html |
+| `terrain/` | veg_nature_plant_2.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatenature.html |
+| `terrain/` | veg_nature_plant_3.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatenature.html |
+| `terrain/` | veg_nature_plant_4.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatenature.html |
+| `terrain/` | veg_river_willow_1.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatenature.html |
+| `terrain/` | veg_river_willow_2.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatenature.html |
+| `terrain/` | veg_water_lily.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatenature.html |
+| `town/` | london_bld_botanic.glb | Kenney; Frakassets (Pixor) · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `town/` | london_bld_exchange.glb | Kenney; Frakassets (Pixor) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | london_bld_garden.glb | Kenney; Quaternius; Frakassets (Pixor) · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `town/` | london_bld_infirmary.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | london_guild_2.glb | Kenney; Quaternius · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | london_guild_1.glb | Kenney and approved CC0 source authors · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | london_guild_3.glb | Kenney and approved CC0 source authors · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | london_bld_guild_row.glb | Kenney and approved CC0 source authors · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `terrain/` | veg_bare_willow_1.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatenature.html |
+| `terrain/` | veg_beet_mature.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatecrops.html |
+| `terrain/` | veg_flowering_cactus_1.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatenature.html |
+| `terrain/` | veg_lettuce_mature.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatecrops.html |
+| `terrain/` | veg_meadow_flowers.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatenature.html |
+| `terrain/` | veg_orange_tree.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatecrops.html |
+| `terrain/` | veg_rice_mature.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatecrops.html |
+| `terrain/` | veg_short_grass.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatenature.html |
+| `terrain/` | veg_snow_bush_1.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatenature.html |
+| `terrain/` | veg_snow_pine_1.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/ultimatenature.html |
+| `town/` | observatory-dome-source.glb | Tim Steer / The Base Mesh; glTF conversion M3-org · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/dome/dome.glb |
+| `town/` | london_trade_3.glb | Approved CC0 source authors · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | opera-curtain-double-source.glb | Quaternius · CC0-1.0 | https://raw.githubusercontent.com/trebeljahr/quaternius-showcase/0128ca510d653bb04d6d1e4885bd8890b5050b4f/public/glb/house_interior_pack/Curtains_Double.glb |
+| `town/` | opera-curtain-single-source.glb | Quaternius · CC0-1.0 | https://raw.githubusercontent.com/trebeljahr/quaternius-showcase/0128ca510d653bb04d6d1e4885bd8890b5050b4f/public/glb/house_interior_pack/Curtains_Single.glb |
+| `town/` | london_bld_opera.glb | Kenney; Quaternius · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | london_stall_coal.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | london_stall_tin.glb | Kenney; Kay Lousberg · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | london_stall_wool.glb | Kenney; Kay Lousberg · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | london_workshop_coal.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `town/` | london_bld_tannery.glb | Quaternius; Kay Lousberg; Kenney · CC0-1.0 | https://quaternius.com/packs/medievalvillage.html |
+| `town/` | london_bld_university.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | london-brick-source.glb | The Base Mesh (Tim Steer); M3-org glTF conversion · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/brick/brick.glb |
+| `town/` | london-building-scaffolding-source.glb | Kay Lousberg · CC0-1.0 | https://kaylousberg.itch.io/kaykit-medieval-hexagon |
+| `town/` | london-rope-twist-02-source.glb | Tim Steer / The Base Mesh; glTF conversion M3-org · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/rope_twist_02/rope_twist_02.glb |
+| `town/` | london-scroll-01-source.glb | The Base Mesh (Tim Steer); M3-org glTF conversion · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/scroll_01/scroll_01.glb |
+| `town/` | london-wheelbarrow-source.glb | Kay Lousberg · CC0-1.0 | https://kaylousberg.itch.io/kaykit-medieval-hexagon |
+| `town/` | london-wood-stake-source.glb | The Base Mesh (Tim Steer); M3-org glTF conversion · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/wood_stake/wood_stake.glb |
+| `town/` | london-wooden-ladder-source.glb | The Base Mesh (Tim Steer); M3-org glTF conversion · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/wooden_ladder/wooden_ladder.glb |
+| `town/` | london-firewood-01-source.glb | Tim Steer / The Base Mesh; glTF conversion M3-org · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/firewood_01/firewood_01.glb |
+| `town/` | london-wood-barrel-source.glb | Tim Steer / The Base Mesh; glTF conversion M3-org · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/wood_barrel/wood_barrel.glb |
+| `town/` | london-clothes-peg-source.glb | Tim Steer / The Base Mesh; glTF conversion M3-org · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/clothes_peg/clothes_peg.glb |
+| `town/` | london-noticeboard-source.glb | Tim Steer / The Base Mesh; glTF conversion M3-org · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/noticeboard/noticeboard.glb |
+| `town/` | london-shovel-01-source.glb | Tim Steer / The Base Mesh; glTF conversion M3-org · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/shovel_01/shovel_01.glb |
+| `town/` | london-chicken-coop-source.glb | Quaternius; GLB redistribution by Papyszoo · CC0-1.0 | https://raw.githubusercontent.com/Papyszoo/CC0-Public-Domain-Models/77343cac874f06b73d16ad0063339df7c9ca254c/packs/quaternius-farm-buildings/models/chicken_coop/chicken_coop.glb |
+| `town/` | london-awning-02-source.glb | The Base Mesh (Tim Steer); M3-org glTF conversion · CC0-1.0 | https://thebasemesh.com |
+| `town/` | london-column-leg-bench-source.glb | Tim Steer / The Base Mesh; glTF conversion M3-org · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/column_leg_bench/column_leg_bench.glb |
+| `town/` | london-pick-axe-source.glb | Tim Steer / The Base Mesh; glTF conversion M3-org · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/pick_axe/pick_axe.glb |
+| `town/` | london-saw-horse-source.glb | Tim Steer / The Base Mesh; glTF conversion M3-org · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/saw_horse/saw_horse.glb |
+| `town/` | london-wooden-mallet-source.glb | Tim Steer / The Base Mesh; glTF conversion M3-org · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/wooden_mallet/wooden_mallet.glb |
+| `town/` | london-wooden-produce-crate-source.glb | Tim Steer / The Base Mesh; glTF conversion M3-org · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/wooden_produce_crate/wooden_produce_crate.glb |
+| `town/` | london-curved-stone-bench-source.glb | Tim Steer / The Base Mesh; glTF conversion M3-org · CC0-1.0 | https://github.com/M3-org/base-meshes/blob/2b944200d24c8a7caf698257a3047619d3ab9268/models/curved_stone_bench/curved_stone_bench.glb |
+| `town/` | london-finger-post-sign-01-source.glb | The Base Mesh (Tim Steer); M3-org glTF conversion · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/finger_post_sign_01/finger_post_sign_01.glb |
+| `town/` | london-flower-pot-source.glb | The Base Mesh (Tim Steer); M3-org glTF conversion · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/flower_pot/flower_pot.glb |
+| `town/` | london-rustic-wood-hand-basket-source.glb | The Base Mesh (Tim Steer); M3-org glTF conversion · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/rustic_wood_hand_basket/rustic_wood_hand_basket.glb |
+| `town/` | london-statue-base-source.glb | The Base Mesh (Tim Steer); M3-org glTF conversion · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/statue_base/statue_base.glb |
+| `town/` | london-architrave-heritage-source.glb | Tim Steer / The Base Mesh; glTF conversion M3-org · CC0-1.0 | https://github.com/M3-org/base-meshes/blob/2b944200d24c8a7caf698257a3047619d3ab9268/models/architrave_heritage/architrave_heritage.glb |
+| `town/` | london-awning-01-source.glb | The Base Mesh (Tim Steer); M3-org glTF conversion · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/awning_01/awning_01.glb |
+| `town/` | london-brick-hammer-source.glb | The Base Mesh (Tim Steer); M3-org glTF conversion · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/brick_hammer/brick_hammer.glb |
+| `town/` | london-brick-trowel-source.glb | The Base Mesh (Tim Steer); M3-org glTF conversion · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/brick_trowel/brick_trowel.glb |
+| `town/` | london-cartwheel-source.glb | Tim Steer / The Base Mesh; glTF conversion M3-org · CC0-1.0 | https://github.com/M3-org/base-meshes/blob/2b944200d24c8a7caf698257a3047619d3ab9268/models/cartwheel/cartwheel.glb |
+| `town/` | london-chisel-source.glb | Tim Steer / The Base Mesh; glTF conversion M3-org · CC0-1.0 | https://github.com/M3-org/base-meshes/blob/2b944200d24c8a7caf698257a3047619d3ab9268/models/chisel/chisel.glb |
+| `town/` | london-english-bond-brick-source.glb | The Base Mesh (Tim Steer); M3-org glTF conversion · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb |
+| `town/` | london-iron-flambeaux-01-source.glb | Tim Steer / The Base Mesh; glTF conversion M3-org · CC0-1.0 | https://github.com/M3-org/base-meshes/blob/2b944200d24c8a7caf698257a3047619d3ab9268/models/iron_flambeaux_01/iron_flambeaux_01.glb |
+| `town/` | london-stone-archway-01-source.glb | The Base Mesh (Tim Steer); M3-org glTF conversion · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/stone_archway_01/stone_archway_01.glb |
+| `town/` | london-stone-archway-02-source.glb | Tim Steer / The Base Mesh; glTF conversion M3-org · CC0-1.0 | https://github.com/M3-org/base-meshes/blob/2b944200d24c8a7caf698257a3047619d3ab9268/models/stone_archway_02/stone_archway_02.glb |
+| `town/` | london-wall-open-scaffold-source.glb | Kay Lousberg · CC0-1.0 | https://raw.githubusercontent.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/b0ca9bd96a8072ab36a3a5464f00ed1e06a16d07/addons/kaykit_dungeon_remastered/Assets/gltf/wall_open_scaffold.gltf.glb |
+| `town/` | london-water-drip-source.glb | The Base Mesh (Tim Steer); M3-org glTF conversion · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/water_drip/water_drip.glb |
+| `town/` | london-wooden-gate-01-source.glb | Tim Steer / The Base Mesh; glTF conversion M3-org · CC0-1.0 | https://github.com/M3-org/base-meshes/blob/2b944200d24c8a7caf698257a3047619d3ab9268/models/wooden_gate_01/wooden_gate_01.glb |
+| `cardart/` | ea_23.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_23.png |
+| `cardart/` | ea_25.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_25.png |
+| `cardart/` | ea_26.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_26.png |
+| `cardart/` | ea_27.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_27.png |
+| `cardart/` | ea_28.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_28.png |
+| `cardart/` | ea_29.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_29.png |
+| `cardart/` | ea_30.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_30.png |
+| `cardart/` | history_map.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/history_map.png |
+| `cardart/` | ui_frame_southeast_asia.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_southeast_asia.png |
+| `cardart/` | history_record.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/history_record.png |
+| `cardart/` | ui_frame_middle_east.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_middle_east.png |
+| `cardart/` | af_32.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/af_32.png |
+| `cardart/` | eu_20.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/eu_20.png |
+| `cardart/` | event_title_parchment.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_title_parchment.png |
+| `cardart/` | history_open.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/history_open.png |
+| `cardart/` | ui_ops_formation.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_ops_formation.png |
+| `cardart/` | eu_28.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/eu_28.png |
+| `cardart/` | ui_button_paper.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_button_paper.png |
+| `cardart/` | eu_18.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/eu_18.png |
+| `cardart/` | event_title_ship.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_title_ship.png |
+| `cardart/` | ui_result_win.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_result_win.png |
+| `cardart/` | ea_18.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_18.png |
+| `cardart/` | ui_score_enemy.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_score_enemy.png |
+| `cardart/` | ui_result_loss.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_result_loss.png |
+| `cardart/` | nw_32.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/nw_32.png |
+| `cardart/` | ui_parchment.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_parchment.png |
+| `cardart/` | af_28.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/af_28.png |
+| `cardart/` | ui_icon_victory.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_icon_victory.png |
+| `cardart/` | sa_31.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/sa_31.png |
+| `cardart/` | ui_departure_duel.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_departure_duel.png |
+| `cardart/` | ea_20.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_20.png |
+| `cardart/` | ui_icon_shield.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_icon_shield.png |
+| `cardart/` | ui_fleet_table.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_fleet_table.png |
+| `cardart/` | ui_frame_east_asia.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_east_asia.png |
+| `cardart/` | ea_22.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_22.png |
+| `inbox-hold/CardArt/` | eu_38.png | hans1177 (owner) · PROJECT_ORIGINAL_ART · 교체 검수 대기 | dropbox:/Vibe2Transfer/inbox/CardArt/eu_38.png |
+| `cardart/` | ui_ops_vault.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_ops_vault.png |
+| `cardart/` | ui_result_draw.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_result_draw.png |
+| `cardart/` | ui_ops_chart.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_ops_chart.png |
+| `cardart/` | eu_19.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/eu_19.png |
+| `cardart/` | ui_button_ink.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_button_ink.png |
+| `cardart/` | ui_departure_practice.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_departure_practice.png |
+| `cardart/` | ui_frame_new_world.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_new_world.png |
+| `cardart/` | ui_score_player.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_score_player.png |
+| `cardart/` | ui_card_vault_album.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_card_vault_album.png |
+| `cardart/` | ea_19.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_19.png |
+| `inbox-hold/CardArt/` | eu_37.png | hans1177 (owner) · PROJECT_ORIGINAL_ART · 교체 검수 대기 | dropbox:/Vibe2Transfer/inbox/CardArt/eu_37.png |
+| `cardart/` | ui_icon_hourglass.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_icon_hourglass.png |
+| `cardart/` | ui_ops_depart.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_ops_depart.png |
+| `cardart/` | ui_frame_europe.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_europe.png |
+| `cardart/` | af_30.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/af_30.png |
+| `cardart/` | ui_frame_africa.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_africa.png |
+| `cardart/` | ea_21.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_21.png |
+| `cardart/` | sa_30.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/sa_30.png |
+| `cardart/` | eu_22.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/eu_22.png |
+| `materials/` | mat_wall_plaster_beige_bc.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Materials/mat_wall_plaster_beige_bc.png |
+| `cardart/` | ea_31.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_31.png |
+| `icons/` | field_dodge.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Icons/field_dodge.png |
+| `inbox-hold/Icons/` | naval_fire.png | hans1177 (owner) · PROJECT_ORIGINAL_ART · 교체 검수 대기 | dropbox:/Vibe2Transfer/inbox/Icons/naval_fire.png |
+| `icons/` | field_weapon_swap.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Icons/field_weapon_swap.png |
+| `icons/` | action_dodge.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Icons/action_dodge.png |
+| `icons/` | field_weapon.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Icons/field_weapon.png |
+| `icons/` | vfx_spark.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Icons/vfx_spark.png |
+| `icons/` | field_attack.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Icons/field_attack.png |
+| `inbox-hold/Icons/` | naval_skill.png | hans1177 (owner) · PROJECT_ORIGINAL_ART · 교체 검수 대기 | dropbox:/Vibe2Transfer/inbox/Icons/naval_skill.png |
+| `icons/` | vfx_ring.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Icons/vfx_ring.png |
+| `icons/` | parchment_grain.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Icons/parchment_grain.png |
+| `icons/` | vfx_slash.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Icons/vfx_slash.png |
+| `icons/` | action_fist.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Icons/action_fist.png |
+| `icons/` | leather_grain.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Icons/leather_grain.png |
+| `inbox-hold/Icons/` | naval_speed.png | hans1177 (owner) · PROJECT_ORIGINAL_ART · 교체 검수 대기 | dropbox:/Vibe2Transfer/inbox/Icons/naval_speed.png |
+| `cardart/` | ea_32.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_32.png |
+| `cardart/` | ea_33.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_33.png |
+| `cardart/` | ea_34.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_34.png |
+| `cardart/` | ea_11.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_11.png |
+| `cardart/` | ea_02.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_02.png |
+| `cardart/` | ea_06.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_06.png |
+| `cardart/` | ea_07.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ea_07.png |
+| `cardart/` | me_01.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_01.png |
+| `cardart/` | me_02.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_02.png |
+| `cardart/` | me_03.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_03.png |
+| `cardart/` | me_04.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_04.png |
+| `cardart/` | me_05.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_05.png |
+| `cardart/` | me_06.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_06.png |
+| `cardart/` | story_h_england_1.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/story_h_england_1.png |
+| `cardart/` | me_07.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_07.png |
+| `cardart/` | story_h_netherlands_1.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/story_h_netherlands_1.png |
+| `cardart/` | story_h_france_1.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/story_h_france_1.png |
+| `cardart/` | me_08.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_08.png |
+| `cardart/` | me_09.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_09.png |
+| `cardart/` | me_10.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_10.png |
+| `cardart/` | me_11.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_11.png |
+| `cardart/` | me_13.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_13.png |
+| `cardart/` | menu_yard_01.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/menu_yard_01.jpg |
+| `cardart/` | menu_trade_01.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/menu_trade_01.jpg |
+| `cardart/` | me_14.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_14.png |
+| `cardart/` | menu_harbor_01.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/menu_harbor_01.jpg |
+| `cardart/` | menu_explore_01.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/menu_explore_01.jpg |
+| `cardart/` | me_15.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_15.png |
+| `cardart/` | menu_route_01.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/menu_route_01.jpg |
+| `cardart/` | me_16.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_16.png |
+| `cardart/` | menu_quest_01.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/menu_quest_01.jpg |
+| `cardart/` | me_17.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_17.png |
+| `cardart/` | me_18.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_18.png |
+| `cardart/` | menu_codex_01.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/menu_codex_01.jpg |
+| `cardart/` | me_19.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_19.png |
+| `cardart/` | menu_scholar_01.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/menu_scholar_01.jpg |
+| `cardart/` | menu_tech_01.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/menu_tech_01.jpg |
+| `cardart/` | menu_diplomacy_01.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/menu_diplomacy_01.jpg |
+| `cardart/` | me_20.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/me_20.png |
+| `cardart/` | menu_recruit_01.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/menu_recruit_01.jpg |
+| `animals/` | cat_v2.glb | drummyfish · CC0-1.0 | https://opengameart.org/content/simple-cat |
+
+### 기존 승인 원본 복구 (2026-11-29)
+- 드롭박스 자동 반입 이전 Git 원본 `9591bbfb551a580bd9e2fdc5fca468a6ce524010`에서 등록 ID와 기존 승인 기록을 보존한다. 신규 후보 4개는 `inbox-hold`에 원본·라이선스를 함께 보존한다.
+- `CardArt/eu_37`: 기존 승인 SHA-256 `09b3aa5dbe1fcb1bb39c6368c8a2f0e1b5c5e47addbb6c844da384738cb45628`, 복구 Git blob `1a6ec63384d0bea30531dffede6b7fe1de11642b`.
+- `Menu/naval_skill`: 기존 승인 SHA-256 `1ac3baa8fc3d21676e62d2699142ac560d6f69f2cfa3f8c8b9069edc5e8616e2`, 복구 Git blob `dc806b5290de8ea971ba18ffb295f4f3175f50b6`.
+- `Menu/naval_fire`: 기존 승인 SHA-256 `831f3e8eb98346071a141a1e46b7ae6418816b1a283135147896a8003481c811`, 복구 Git blob `45175532af019083ef6fed73ab97467a5d4719d0`.
+- `Menu/naval_speed`: 기존 승인 SHA-256 `aecdf9d4f72b6ef98becbf9b04f326b97c861178a88c442397a354d577017e98`, 복구 Git blob `d6035498af7bc71773a81f951a19279e3054ad6e`.
+
+- `CardArt/eu_38`: 기존 승인 SHA-256 `2defeba5784cd9f9bc709248ab4676e060ea20cd3dbd27c34a6f9867906f9da3`, 복구 Git blob `3f946738d14f4d0c1a3a69a2913ed851f3a6f64a` (동일 이전 정상 커밋). 신규 원본 및 라이선스 검수 보류.
+
+## 카드 대전 능력 아이콘
+
+오너가 선택한 디테일판 원본을 잘라 투명 배경 4×4 시트로 배열한 프로젝트 자체 원화다. 원본은 드롭박스 `/Vibe2Transfer/card-icons-detailed.png`에 보관한다.
+
+- `Menu/ui_icon_card_battle_1` · `PROJECT_ORIGINAL_ART` · SHA-256 `bc202aa08a57367960cd7f0a7e2cc93837f10bad7b313f6e6b696b0a8af6c102`.
+- `Menu/ui_icon_card_battle_2` · `PROJECT_ORIGINAL_ART` · SHA-256 `72ee737ab81a98784a5e6d9b88b22842b52122fbbc7d1cda5b862c2168237b42`.
+
+- `Menu/ui_frame_leader` · 자체 제작 투명 지도자 카드틀 · `PROJECT_ORIGINAL_ART` · SHA-256 `fd907d7878956afc3ddeb2c8aed934dbb8f6a97d7966ef9c655710824922ee12`.
+| `cardart/` | menu_crew_01.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/menu_crew_01.jpg |
+| `cardart/` | menu_status_01.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/menu_status_01.jpg |
+| `cardart/` | menu_battle_01.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/menu_battle_01.jpg |
+| `cardart/` | menu_war_01.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/menu_war_01.jpg |
+| `cardart/` | menu_board_01.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/menu_board_01.jpg |
+| `cardart/` | menu_market_01.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/menu_market_01.jpg |
+| `cardart/` | menu_gwent_01.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/menu_gwent_01.jpg |
+| `cardart/` | menu_map_01.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/menu_map_01.jpg |
+| `cardart/` | bot_oak.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/bot_oak.png |
+| `cardart/` | bot_foxglove.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/bot_foxglove.png |
+| `cardart/` | ui_menu_icons_3.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_menu_icons_3.png |
+| `cardart/` | ui_frame_book.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_book.png |
+| `cardart/` | ui_frame_card.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_card.png |
+| `cardart/` | ui_frame_chip.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_chip.png |
+| `cardart/` | ui_frame_tab_on.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_tab_on.png |
+| `cardart/` | ui_frame_tab_off.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_tab_off.png |
+| `cardart/` | ui_banner_chapter.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_banner_chapter.png |
+| `cardart/` | ui_button_gold.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_button_gold.png |
+| `cardart/` | ui_button_green.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_button_green.png |
+| `cardart/` | ui_button_grey.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_button_grey.png |
+| `cardart/` | ui_haggle_bg.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_haggle_bg.png |
+| `cardart/` | ui_haggle_scale.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_haggle_scale.png |
+| `cardart/` | ui_haggle_needle.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_haggle_needle.png |
+| `cardart/` | ui_haggle_merchant_sheet.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_haggle_merchant_sheet.png |
+| `cardart/` | ui_haggle_coin_real.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_haggle_coin_real.png |
+| `cardart/` | ui_haggle_coin_edge.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_haggle_coin_edge.png |
+| `cardart/` | ui_haggle_coin_color.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_haggle_coin_color.png |
+| `cardart/` | ui_haggle_coin_stamp.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_haggle_coin_stamp.png |
+| `cardart/` | event_yellow_fever.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_yellow_fever.jpg |
+| `cardart/` | event_smallpox.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_smallpox.jpg |
+| `cardart/` | event_scurvy.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_scurvy.jpg |
+| `cardart/` | event_blockade.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_blockade.jpg |
+| `cardart/` | event_embargo.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_embargo.jpg |
+| `cardart/` | event_uprising.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_uprising.jpg |
+| `cardart/` | event_regime_change.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_regime_change.jpg |
+| `cardart/` | event_bank_crash.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_bank_crash.jpg |
+| `cardart/` | event_mutiny.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_mutiny.jpg |
+| `cardart/` | event_sunk_cargo.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_sunk_cargo.jpg |
+| `cardart/` | event_gold_rush.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_gold_rush.jpg |
+| `cardart/` | lo_08.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_08.png |
+| `cardart/` | lo_27.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_27.png |
+| `cardart/` | lo_29.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_29.png |
+| `cardart/` | lo_28.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_28.png |
+| `cardart/` | ui_menu_icons_4.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_menu_icons_4.png |
+| `cardart/` | leader_tranhungdao.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/leader_tranhungdao.png |
+| `cardart/` | lo_09.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_09.png |
+| `cardart/` | leader_akbar.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/leader_akbar.png |
+| `cardart/` | leader_nobunaga.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/leader_nobunaga.png |
+| `cardart/` | leader_charlemagne.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/leader_charlemagne.png |
+| `cardart/` | fx_button_ring.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/fx_button_ring.png |
+| `cardart/` | fx_button_spark.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/fx_button_spark.png |
+| `cardart/` | ui_strip_trade.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_strip_trade.png |
+| `cardart/` | ui_strip_route.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_strip_route.png |
+| `cardart/` | ui_strip_diplomacy.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_strip_diplomacy.png |
+| `cardart/` | ui_strip_yard.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_strip_yard.png |
+| `cardart/` | ui_strip_board.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_strip_board.png |
+| `cardart/` | ui_strip_battle.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_strip_battle.png |
+| `cardart/` | ui_strip_scholar.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_strip_scholar.png |
+| `cardart/` | ui_strip_status.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_strip_status.png |
+| `cardart/` | event_silver_fleet.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_silver_fleet.jpg |
+| `cardart/` | event_royal_patron.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_royal_patron.jpg |
+| `cardart/` | event_peace_treaty.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_peace_treaty.jpg |
+| `cardart/` | lo_30.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_30.png |
+| `cardart/` | lo_24.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_24.png |
+| `cardart/` | lo_14.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_14.png |
+| `cardart/` | lo_20.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_20.png |
+| `cardart/` | lo_26.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_26.png |
+| `cardart/` | leader_hannibal.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/leader_hannibal.png |
+| `cardart/` | lo_46.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_46.png |
+| `cardart/` | lo_22.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_22.png |
+| `cardart/` | lo_07.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_07.png |
+| `cardart/` | lo_18.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_18.png |
+| `cardart/` | lo_16.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_16.png |
+| `cardart/` | lo_23.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_23.png |
+| `cardart/` | lo_12.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_12.png |
+| `cardart/` | lo_13.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_13.png |
+| `cardart/` | lo_11.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_11.png |
+| `cardart/` | lo_58.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_58.png |
+| `cardart/` | eu_52.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/eu_52.png |
+| `cardart/` | eu_53.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/eu_53.png |
+| `cardart/` | eu_54.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/eu_54.png |
+| `cardart/` | lo_15.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_15.png |
+| `cardart/` | lo_17.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_17.png |
+| `cardart/` | lo_10.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_10.png |
+| `cardart/` | lo_54.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_54.png |
+| `cardart/` | lo_55.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_55.png |
+| `cardart/` | eu_50.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/eu_50.png |
+| `cardart/` | eu_51.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/eu_51.png |
+| `cardart/` | eu_56.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/eu_56.png |
+| `cardart/` | eu_55.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/eu_55.png |
+| `cardart/` | eu_57.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/eu_57.png |
+| `cardart/` | eu_58.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/eu_58.png |
+| `cardart/` | lo_56.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_56.png |
+| `cardart/` | lo_57.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_57.png |
+| `cardart/` | lo_48.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_48.png |
+| `cardart/` | lo_59.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_59.png |
+| `cardart/` | lo_49.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_49.png |
+| `cardart/` | lo_50.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_50.png |
+| `cardart/` | eu_60.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/eu_60.png |
+| `cardart/` | eu_59.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/eu_59.png |
+| `cardart/` | lo_47.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_47.png |
+| `cardart/` | ui_frame_legend.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_legend.png |
+| `cardart/` | ui_frame_team_score.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_team_score.png |
+| `cardart/` | ui_frame_pass.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_pass.png |
+| `cardart/` | ui_frame_row_score.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_row_score.png |
+| `cardart/` | ui_card_back_decks.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_card_back_decks.png |
+| `cardart/` | ui_frame_card_detail.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_card_detail.png |
+| `cardart/` | ui_frame_card_count.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_card_count.png |
+| `cardart/` | ui_frame_collection_europe.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_collection_europe.png |
+| `cardart/` | ui_frame_collection_southeast_asia.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_collection_southeast_asia.png |
+| `cardart/` | ui_frame_collection_east_asia.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_collection_east_asia.png |
+| `cardart/` | ui_frame_collection_new_world.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_collection_new_world.png |
+| `cardart/` | ui_frame_collection_africa.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_collection_africa.png |
+| `cardart/` | ui_frame_collection_middle_east.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_collection_middle_east.png |
+| `cardart/` | ui_frame_tier_silver.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_tier_silver.png |
+| `cardart/` | ui_frame_tier_gold.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_tier_gold.png |
+| `cardart/` | ui_frame_tier_bronze.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_tier_bronze.png |
+| `cardart/` | ui_frame_collection_tab.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_collection_tab.png |
+| `cardart/` | ui_frame_card_name.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_card_name.png |
+| `cardart/` | ui_frame_collection_filter.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_collection_filter.png |
+| `cardart/` | ui_frame_ability.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_ability.png |
+| `cardart/` | ency_bg_book.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ency_bg_book.png |
+| `cardart/` | ui_ops_leader_frame.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_ops_leader_frame.png |
+| `cardart/` | ui_ops_status_bar.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_ops_status_bar.png |
+| `cardart/` | ui_ops_status_plate.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_ops_status_plate.png |
+| `cardart/` | lo_18.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_18.png |
+| `cardart/` | lo_58.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_58.png |
+| `cardart/` | menu_board_01.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/menu_board_01.jpg |
+| `cardart/` | lo_22.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/lo_22.png |
+| `cardart/` | menu_gwent_01.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/menu_gwent_01.jpg |
+| `cardart/` | menu_map_01.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/menu_map_01.jpg |
+| `cardart/` | menu_market_01.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/menu_market_01.jpg |
+| `cardart/` | ui_formation_round.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_formation_round.png |
+| `cardart/` | ui_formation_panel.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_formation_panel.png |
+| `cardart/` | ui_formation_scroll_track.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_formation_scroll_track.png |
+| `cardart/` | ui_formation_scroll_thumb.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_formation_scroll_thumb.png |
+| `people/` | outfit_korea_vest_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_korea_vest_male.glb |
+| `people/` | outfit_korea_vest_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_korea_vest_female.glb |
+| `people/` | outfit_japan_vest_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_japan_vest_male.glb |
+| `people/` | outfit_japan_vest_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_japan_vest_female.glb |
+| `people/` | outfit_china_vest_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_china_vest_female.glb |
+| `people/` | outfit_china_vest_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_china_vest_male.glb |
+| `people/` | outfit_ottoman_vest_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_ottoman_vest_male.glb |
+| `people/` | outfit_ottoman_vest_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_ottoman_vest_female.glb |
+| `people/` | outfit_med_vest_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_med_vest_male.glb |
+| `people/` | outfit_med_vest_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_med_vest_female.glb |
+| `people/` | outfit_desert_vest_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_desert_vest_male.glb |
+| `people/` | outfit_desert_vest_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_desert_vest_female.glb |
+| `people/` | outfit_malabar_vest_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_malabar_vest_male.glb |
+| `people/` | outfit_malabar_vest_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_malabar_vest_female.glb |
+| `people/` | outfit_seasia_vest_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_seasia_vest_male.glb |
+| `people/` | outfit_seasia_vest_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_seasia_vest_female.glb |
+| `people/` | outfit_swahili_vest_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_swahili_vest_male.glb |
+| `people/` | outfit_swahili_vest_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_swahili_vest_female.glb |
+| `people/` | outfit_britain_vest_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_britain_vest_male.glb |
+| `people/` | outfit_britain_vest_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_britain_vest_female.glb |
+| `people/` | outfit_france_vest_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_france_vest_male.glb |
+| `people/` | outfit_france_vest_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_france_vest_female.glb |
+| `people/` | outfit_italy_vest_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_italy_vest_male.glb |
+| `people/` | outfit_italy_vest_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_italy_vest_female.glb |
+| `people/` | outfit_iberia_vest_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_iberia_vest_male.glb |
+| `people/` | outfit_iberia_vest_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_iberia_vest_female.glb |
+| `people/` | outfit_hanse_vest_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_hanse_vest_male.glb |
+| `people/` | outfit_hanse_vest_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_hanse_vest_female.glb |
+| `people/` | outfit_nordic_vest_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_nordic_vest_male.glb |
+| `people/` | outfit_nordic_vest_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_nordic_vest_female.glb |
+| `people/` | outfit_wafrica_vest_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_wafrica_vest_male.glb |
+| `people/` | outfit_wafrica_vest_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_wafrica_vest_female.glb |
+| `people/` | outfit_colonial_vest_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_colonial_vest_female.glb |
+| `people/` | outfit_colonial_vest_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_colonial_vest_male.glb |
+| `people/` | outfit_creole_vest_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_creole_vest_male.glb |
+| `people/` | outfit_creole_vest_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_creole_vest_female.glb |
+| `people/` | outfit_brick_vest_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_brick_vest_male.glb |
+| `people/` | outfit_brick_vest_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_brick_vest_female.glb |
+| `people/` | outfit_stone_vest_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_stone_vest_male.glb |
+| `people/` | outfit_stone_vest_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_stone_vest_female.glb |
+| `people/` | outfit_pacific_vest_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_pacific_vest_male.glb |
+| `people/` | outfit_pacific_vest_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_pacific_vest_female.glb |
+| `people/` | outfit_tropic_vest_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_tropic_vest_male.glb |
+| `people/` | outfit_tropic_vest_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/outfit_tropic_vest_female.glb |
+| `people/` | hair_britain_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_britain_male.glb |
+| `people/` | hair_britain_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_britain_female.glb |
+| `people/` | hair_china_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_china_female.glb |
+| `people/` | hair_desert_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_desert_female.glb |
+| `people/` | hair_france_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_france_male.glb |
+| `people/` | hair_france_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_france_female.glb |
+| `people/` | hair_china_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_china_male.glb |
+| `people/` | hair_desert_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_desert_male.glb |
+| `people/` | hair_iberia_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_iberia_male.glb |
+| `people/` | hair_iberia_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_iberia_female.glb |
+| `people/` | hair_italy_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_italy_male.glb |
+| `people/` | hair_italy_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_italy_female.glb |
+| `people/` | hair_japan_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_japan_male.glb |
+| `people/` | hair_japan_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_japan_female.glb |
+| `people/` | hair_korea_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_korea_female.glb |
+| `people/` | hair_malabar_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_malabar_male.glb |
+| `people/` | hair_malabar_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_malabar_female.glb |
+| `people/` | hair_med_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_med_male.glb |
+| `people/` | hair_ottoman_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_ottoman_male.glb |
+| `people/` | hair_ottoman_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_ottoman_female.glb |
+| `people/` | hair_seasia_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_seasia_male.glb |
+| `people/` | hair_seasia_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_seasia_female.glb |
+| `people/` | hair_swahili_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_swahili_female.glb |
+| `people/` | hair_wafrica_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_wafrica_male.glb |
+| `people/` | hair_wafrica_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_wafrica_female.glb |
+| `people/` | hair_korea_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_korea_male.glb |
+| `people/` | hair_med_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_med_female.glb |
+| `people/` | hair_swahili_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_swahili_male.glb |
+| `people/` | hair_hanse_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_hanse_male.glb |
+| `people/` | hair_hanse_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_hanse_female.glb |
+| `people/` | hair_nordic_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_nordic_male.glb |
+| `people/` | hair_nordic_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_nordic_female.glb |
+| `people/` | hair_brick_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_brick_male.glb |
+| `people/` | hair_brick_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_brick_female.glb |
+| `people/` | hair_colonial_male.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_colonial_male.glb |
+| `people/` | hair_colonial_female.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_colonial_female.glb |
+| `people/` | hair_beard_curly.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_beard_curly.glb |
+| `people/` | hair_mustache.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_mustache.glb |
+| `people/` | hair_goatee.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_goatee.glb |
+| `people/` | hair_beard_long.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_beard_long.glb |
+| `people/` | hair_beard_split.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_beard_split.glb |
+| `people/` | hair_beard_coiled.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_beard_coiled.glb |
+| `people/` | hair_beard_long.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_beard_long.glb |
+| `people/` | hair_beard_split.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/hair_beard_split.glb |
+| `people/` | acc_korea_gat.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_korea_gat.glb |
+| `people/` | acc_korea_sakkat.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_korea_sakkat.glb |
+| `people/` | acc_japan_kasa.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_japan_kasa.glb |
+| `people/` | acc_china_guanmao.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_china_guanmao.glb |
+| `people/` | acc_ottoman_turban.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_ottoman_turban.glb |
+| `people/` | acc_desert_headscarf.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_desert_headscarf.glb |
+| `people/` | acc_europe_bonnet.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_europe_bonnet.glb |
+| `people/` | acc_europe_tricorn.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_europe_tricorn.glb |
+| `people/` | acc_swahili_kofia.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_swahili_kofia.glb |
+| `people/` | acc_wafrica_gele.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_wafrica_gele.glb |
+| `people/` | acc_malabar_turban.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_malabar_turban.glb |
+| `people/` | acc_seasia_headcloth.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_seasia_headcloth.glb |
+| `people/` | acc_nordic_furhat.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_nordic_furhat.glb |
+| `people/` | acc_stone_kokoshnik.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/People/acc_stone_kokoshnik.glb |
+| `town/` | wafrica_bld_market_stalls.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Town/wafrica_bld_market_stalls.glb |
+| `town/` | wafrica_bld_well.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Town/wafrica_bld_well.glb |
+| `town/` | wafrica_house_1.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Town/wafrica_house_1.glb |
+| `town/` | wafrica_house_2.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Town/wafrica_house_2.glb |
+| `town/` | wafrica_house_3.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Town/wafrica_house_3.glb |
+| `town/` | wafrica_plaza_center.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Town/wafrica_plaza_center.glb |
+| `town/` | wafrica_street_lamp.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Town/wafrica_street_lamp.glb |
+| `town/` | wafrica_bld_mill.glb | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Town/wafrica_bld_mill.glb |
+| `portraits/` | hero_denmark.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_denmark.png |
+| `portraits/` | hero_england.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_england.png |
+| `portraits/` | hero_netherlands.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_netherlands.png |
+| `portraits/` | hero_france.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_france.png |
+| `portraits/` | hero_venice.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_venice.png |
+| `portraits/` | hero_ottoman.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_ottoman.png |
+| `portraits/` | comp_c_halley.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_c_halley.png |
+| `portraits/` | hero_sweden.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_sweden.png |
+| `portraits/` | hero_swahili.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_swahili.png |
+| `portraits/` | comp_c_merian.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_c_merian.png |
+| `portraits/` | hero_portugal.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_portugal.png |
+| `portraits/` | hero_japan.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_japan.png |
+| `portraits/` | hero_china.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_china.png |
+| `portraits/` | hero_spain.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_spain.png |
+| `portraits/` | hero_new_spain.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_new_spain.png |
+| `portraits/` | hero_malabar.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_malabar.png |
+| `portraits/` | hero_korea.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_korea.png |
+| `portraits/` | comp_c_lind.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_c_lind.png |
+| `portraits/` | comp_c_leeuwenhoek.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_c_leeuwenhoek.png |
+| `portraits/` | comp_c_banks.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_c_banks.png |
+| `portraits/` | comp_c_boyle.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_c_boyle.png |
+| `portraits/` | comp_c_huygens.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_c_huygens.png |
+| `portraits/` | comp_c_harrison.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_c_harrison.png |
+| `portraits/` | comp_c_newton.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_c_newton.png |
+| `portraits/` | comp_c_linnaeus.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_c_linnaeus.png |
+| `portraits/` | comp_c_galileo.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_c_galileo.png |
+| `portraits/` | comp_c_wren.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_c_wren.png |
+| `portraits/` | comp_t_monk.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_t_monk.png |
+| `portraits/` | comp_c_franklin.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_c_franklin.png |
+| `portraits/` | comp_c_papin.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_c_papin.png |
+| `portraits/` | comp_t_bhikkhuni.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_t_bhikkhuni.png |
+| `portraits/` | comp_t_priest.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_t_priest.png |
+| `portraits/` | comp_t_nun.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_t_nun.png |
+| `portraits/` | comp_t_scribe.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_t_scribe.png |
+| `portraits/` | comp_t_gunner.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_t_gunner.png |
+| `portraits/` | comp_t_navigator.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_t_navigator.png |
+| `portraits/` | comp_t_surgeon.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_t_surgeon.png |
+| `portraits/` | comp_t_mate.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_t_mate.png |
+| `portraits/` | comp_t_pilgrim.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_t_pilgrim.png |
+| `portraits/` | comp_t_purser.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_t_purser.png |
+| `portraits/` | comp_t_helmsman.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_t_helmsman.png |
+| `portraits/` | comp_h_england.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_h_england.png |
+| `portraits/` | comp_t_boatswain.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_t_boatswain.png |
+| `portraits/` | comp_h_ottoman.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_h_ottoman.png |
+| `portraits/` | comp_t_master_gunner.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_t_master_gunner.png |
+| `portraits/` | comp_h_france.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_h_france.png |
+| `portraits/` | comp_h_netherlands.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_h_netherlands.png |
+| `portraits/` | comp_h_swahili.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_h_swahili.png |
+| `portraits/` | comp_h_malabar.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_h_malabar.png |
+| `portraits/` | comp_h_new_spain.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_h_new_spain.png |
+| `portraits/` | comp_h_japan.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_h_japan.png |
+| `portraits/` | comp_h_portugal.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_h_portugal.png |
+| `portraits/` | comp_n_france.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_n_france.png |
+| `portraits/` | comp_n_japan.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_n_japan.png |
+| `portraits/` | comp_n_england.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_n_england.png |
+| `portraits/` | comp_n_china.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_n_china.png |
+| `portraits/` | comp_n_portugal.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_n_portugal.png |
+| `portraits/` | comp_n_swahili.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_n_swahili.png |
+| `portraits/` | comp_n_malabar.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_n_malabar.png |
+| `portraits/` | comp_n_korea.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_n_korea.png |
+| `portraits/` | comp_n_netherlands.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_n_netherlands.png |
+| `portraits/` | comp_n_spain.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_n_spain.png |
+| `portraits/` | comp_n_ottoman.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_n_ottoman.png |
+| `portraits/` | comp_n_new_spain.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_n_new_spain.png |
+| `cardart/` | ency_map_world.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ency_map_world.png |
+| `cardart/` | ency_scale_people.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ency_scale_people.png |
+| `cardart/` | ui_cardhub_bg_lost.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_cardhub_bg_lost.jpg |
+| `cardart/` | ui_cardhub_bg_europe.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_cardhub_bg_europe.jpg |
+| `cardart/` | ui_cardhub_bg_east_asia.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_cardhub_bg_east_asia.jpg |
+| `cardart/` | ui_cardhub_bg_southeast_asia.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_cardhub_bg_southeast_asia.jpg |
+| `cardart/` | ency_tab_sheet.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ency_tab_sheet.png |
+| `cardart/` | ui_cardhub_bg_africa.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_cardhub_bg_africa.jpg |
+| `cardart/` | ui_cardhub_bg_middle_east.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_cardhub_bg_middle_east.jpg |
+| `cardart/` | ui_cardhub_bg_new_world.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_cardhub_bg_new_world.jpg |
+| `cardart/` | ui_board_east_asia.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_board_east_asia.jpg |
+| `cardart/` | ui_board_middle_east.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_board_middle_east.jpg |
+| `cardart/` | ui_board_southeast_asia.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_board_southeast_asia.jpg |
+| `cardart/` | ui_board_new_world.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_board_new_world.jpg |
+| `cardart/` | ui_board_lost.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_board_lost.jpg |
+| `cardart/` | ui_board_africa.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_board_africa.jpg |
+| `cardart/` | ui_board_europe.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_board_europe.jpg |
+| `cardart/` | ui_cardback_africa.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_cardback_africa.png |
+| `cardart/` | ui_cardback_new_world.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_cardback_new_world.png |
+| `cardart/` | ui_cardback_europe.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_cardback_europe.png |
+| `cardart/` | ui_round_gem_europe.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_round_gem_europe.png |
+| `cardart/` | ui_round_gem_east_asia.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_round_gem_east_asia.png |
+| `cardart/` | ui_cardback_east_asia.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_cardback_east_asia.png |
+| `cardart/` | ui_cardback_lost.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_cardback_lost.png |
+| `cardart/` | ui_round_gem_middle_east.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_round_gem_middle_east.png |
+| `cardart/` | ui_cardback_middle_east.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_cardback_middle_east.png |
+| `cardart/` | ui_cardback_southeast_asia.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_cardback_southeast_asia.png |
+| `cardart/` | ui_round_gem_new_world.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_round_gem_new_world.png |
+| `cardart/` | ui_round_gem_southeast_asia.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_round_gem_southeast_asia.png |
+| `cardart/` | ui_round_gem_africa.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_round_gem_africa.png |
+| `cardart/` | ui_round_gem_lost.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_round_gem_lost.png |
+| `cardart/` | ui_rank_badges.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_rank_badges.png |
+| `cardart/` | ui_frame_common.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_common.png |
+| `cardart/` | ui_frame_artifact.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_artifact.png |
+| `cardart/` | ui_frame_rare.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_rare.png |
+| `cardart/` | ui_frame_hero.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_hero.png |
+| `cardart/` | ui_frame_epic.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_epic.png |
+| `cardart/` | ui_frame_special.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_frame_special.png |
+| `cardart/` | ui_coin_toss.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_coin_toss.png |
+| `cardart/` | ui_chest_epic.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_chest_epic.png |
+| `cardart/` | ui_chest_legend.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_chest_legend.png |
+| `cardart/` | ui_chest_common.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_chest_common.png |
+| `cardart/` | ui_chest_rare.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_chest_rare.png |
+| `cardart/` | ui_keyword_icons.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_keyword_icons.png |
+| `cardart/` | ui_pass_stamp.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_pass_stamp.png |
+| `cardart/` | ui_anchor_vs.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/ui_anchor_vs.png |
+| `cardart/` | event_fx_port_royal.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_fx_port_royal.jpg |
+| `cardart/` | event_scholars_arrive.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_scholars_arrive.jpg |
+| `cardart/` | event_fx_edo_fire.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_fx_edo_fire.jpg |
+| `cardart/` | event_fx_fuji.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_fx_fuji.jpg |
+| `cardart/` | event_fx_calcutta_cyclone.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_fx_calcutta_cyclone.jpg |
+| `cardart/` | event_fx_marseille_plague.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_fx_marseille_plague.jpg |
+| `cardart/` | event_fx_mocha_boom.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_fx_mocha_boom.jpg |
+| `cardart/` | event_fx_nystad.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_fx_nystad.jpg |
+| `cardart/` | event_fx_bengal_famine.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_fx_bengal_famine.jpg |
+| `cardart/` | event_fx_great_hurricane.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_fx_great_hurricane.jpg |
+| `cardart/` | event_fx_venice_plague.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_fx_venice_plague.jpg |
+| `cardart/` | event_fx_madras_founded.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_fx_madras_founded.jpg |
+| `cardart/` | event_fx_diamantina.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_fx_diamantina.jpg |
+| `cardart/` | event_fx_irish_famine.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_fx_irish_famine.jpg |
+| `cardart/` | event_fx_huaynaputina.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_fx_huaynaputina.jpg |
+| `cardart/` | event_fx_bank_amsterdam.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_fx_bank_amsterdam.jpg |
+| `cardart/` | event_fx_calabria_quake.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_fx_calabria_quake.jpg |
+| `cardart/` | event_fx_vesuvius.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_fx_vesuvius.jpg |
+| `cardart/` | event_fx_chile_quake.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_fx_chile_quake.jpg |
+| `cardart/` | event_title_ship.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_title_ship.jpg |
+| `cardart/` | event_title_parchment.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_title_parchment.jpg |
+| `cardart/` | event_title_sea.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_title_sea.jpg |
+| `cardart/` | event_boston_tea.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_boston_tea.jpg |
+| `cardart/` | event_bumper_harvest.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_bumper_harvest.jpg |
+| `cardart/` | event_cook_voyage.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_cook_voyage.jpg |
+| `cardart/` | event_canton_system.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_canton_system.jpg |
+| `cardart/` | event_fish_shoal.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_fish_shoal.jpg |
+| `cardart/` | event_calm_seas.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_calm_seas.jpg |
+| `cardart/` | event_canal_opened.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_canal_opened.jpg |
+| `cardart/` | event_festival.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_festival.jpg |
+| `cardart/` | event_cape_colony.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_cape_colony.jpg |
+| `cardart/` | event_hard_winter.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_hard_winter.jpg |
+| `cardart/` | event_drought.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_drought.jpg |
+| `cardart/` | event_locusts.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_locusts.jpg |
+| `cardart/` | event_merchant_hoi_an.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_merchant_hoi_an.jpg |
+| `cardart/` | event_lisbon_quake.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_lisbon_quake.jpg |
+| `cardart/` | event_petra.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_petra.jpg |
+| `cardart/` | event_harbor_fire.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_harbor_fire.jpg |
+| `cardart/` | event_merchant_coromandel.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_merchant_coromandel.jpg |
+| `cardart/` | event_industrial_start.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_industrial_start.jpg |
+| `cardart/` | event_angkor.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_angkor.jpg |
+| `cardart/` | event_giza.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_giza.jpg |
+| `cardart/` | event_chichen.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_chichen.jpg |
+| `cardart/` | event_great_wall.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_great_wall.jpg |
+| `cardart/` | event_moai.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_moai.jpg |
+| `cardart/` | event_machu_picchu.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_machu_picchu.jpg |
+| `cardart/` | event_uluru.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_uluru.jpg |
+| `cardart/` | event_zimbabwe.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_zimbabwe.jpg |
+| `cardart/` | event_stonehenge.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_stonehenge.jpg |
+| `cardart/` | event_franklin_kite.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_franklin_kite.jpg |
+| `cardart/` | event_ellora_kailasa.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_ellora_kailasa.jpg |
+| `cardart/` | event_famine.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_famine.jpg |
+| `cardart/` | event_merchant_naha.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_merchant_naha.jpg |
+| `cardart/` | event_shipworm.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_shipworm.jpg |
+| `cardart/` | event_merchant_lamu.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_merchant_lamu.jpg |
+| `cardart/` | event_principia.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_principia.jpg |
+| `cardart/` | event_new_plant.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_new_plant.jpg |
+| `cardart/` | event_royal_charter.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_royal_charter.jpg |
+| `cardart/` | event_trade_boom.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_trade_boom.jpg |
+| `cardart/` | event_new_route.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_new_route.jpg |
+| `cardart/` | event_monsoon_fail.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_monsoon_fail.jpg |
+| `cardart/` | event_earthquake.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_earthquake.jpg |
+| `cardart/` | event_storm.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_storm.jpg |
+| `cardart/` | event_hurricane.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_hurricane.jpg |
+| `cardart/` | event_piracy.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_piracy.jpg |
+| `cardart/` | event_plague_wave.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_plague_wave.jpg |
+| `cardart/` | event_great_fire.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_great_fire.jpg |
+| `cardart/` | event_treasure_wreck.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_treasure_wreck.jpg |
+| `cardart/` | event_zanzibar.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_zanzibar.jpg |
+| `cardart/` | event_tsunami.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_tsunami.jpg |
+| `cardart/` | event_anglo_dutch_war.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_anglo_dutch_war.jpg |
+| `cardart/` | event_chart_north_sea.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_chart_north_sea.jpg |
+| `cardart/` | event_volcano.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_volcano.jpg |
+| `cardart/` | event_chart_east_asia.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_chart_east_asia.jpg |
+| `cardart/` | event_chart_caribbean.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_chart_caribbean.jpg |
+| `cardart/` | event_chart_mediterranean.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_chart_mediterranean.jpg |
+| `cardart/` | event_chart_indian_ocean.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_chart_indian_ocean.jpg |
+| `cardart/` | event_chart_southeast_asia.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_chart_southeast_asia.jpg |
+| `cardart/` | event_chart_west_africa.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_chart_west_africa.jpg |
+| `cardart/` | event_chart_world.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_chart_world.jpg |
+| `cardart/` | event_chart_pacific.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_chart_pacific.jpg |
+| `cardart/` | event_chart_south_america.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_chart_south_america.jpg |
+| `cardart/` | event_chart_west_europe.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_chart_west_europe.jpg |
+| `cardart/` | event_gold_rush.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_gold_rush.jpg |
+| `cardart/` | event_silver_fleet.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_silver_fleet.jpg |
+| `cardart/` | event_peace_treaty.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_peace_treaty.jpg |
+| `cardart/` | event_royal_patron.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_royal_patron.jpg |
+| `cardart/` | event_regime_change.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_regime_change.jpg |
+| `cardart/` | event_bank_crash.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_bank_crash.jpg |
+| `cardart/` | event_sunk_cargo.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_sunk_cargo.jpg |
+| `cardart/` | event_yellow_fever.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_yellow_fever.jpg |
+| `cardart/` | event_scurvy.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_scurvy.jpg |
+| `cardart/` | event_smallpox.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_smallpox.jpg |
+| `cardart/` | event_blockade.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_blockade.jpg |
+| `cardart/` | event_embargo.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_embargo.jpg |
+| `cardart/` | event_uprising.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_uprising.jpg |
+| `cardart/` | event_mutiny.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_mutiny.jpg |
+| `cardart/` | event_smallpox.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_smallpox.jpg |
+| `cardart/` | event_yellow_fever.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_yellow_fever.jpg |

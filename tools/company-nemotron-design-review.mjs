@@ -437,18 +437,18 @@ function record(status, fields = {}) {
 }
 
 // [스튜디오 증거] 실제 캡처 이름, 원본 리비전, 이미지 바이트 형식을 모두 대조한다.
-function photosFromStudio(directory = framesRoot, selectedRole = '') {
+function photosFromStudio(directory = framesRoot, selectedRole = '', exactLabels = []) {
   if (!fs.existsSync(directory)) return [];
   const found = [];
   const names = fs.readdirSync(directory).sort().filter(name =>
     /^[A-Za-z0-9_.-]+-[0-9]+\.(?:jpe?g|png)$/i.test(name) && designRoleForFrames([name]) !== 'EXCLUDED_CARD');
-  const relevant = selectedRole ? names.filter(name =>
+  const relevant = exactLabels.length ? names.filter(name => exactLabels.includes(name.replace(/-[0-9]+\.(?:jpe?g|png)$/i, ''))) : selectedRole ? names.filter(name =>
     designRoleForFrames([name]) === selectedRole) : names;
   // [교역품 실증] UI 대표 4장에 실제 교역 캡처를 우선 넣되 다른 영역도 기존 한도 내에서 검사한다.
   const cargoFrame = /(?:trade|goods|cargo|market|warehouse|inventory)/i;
   const ordered = selectedRole === 'UI' ? [...relevant].sort((a, b) =>
     Number(cargoFrame.test(b)) - Number(cargoFrame.test(a))) : relevant;
-  for (const name of (ordered.length >= 2 ? ordered : names)) {
+  for (const name of (exactLabels.length || ordered.length >= 2 ? ordered : names)) {
     const file = path.join(directory, name);
     if (!fs.statSync(file).isFile()) continue;
     const bytes = fs.readFileSync(file);
@@ -806,6 +806,161 @@ export async function reviewNemotron({fetchImpl = globalThis.fetch} = {}) {
 
 // [자동 검증] 다른 제공자의 무료 영상 분석으로 전후 사진을 독립 비교한다.
 // Studio/보안/회귀 검사와 별개의 질적 보완 검토이며 단독 PASS 권한이 없다.
+// [바이브 후보] 기존 시각 상수 검증을 PR 전체 diff에 적용한다. 삽입·삭제·제어 흐름 변경은 자동 수용하지 않는다.
+export function validateBrainVisualDiff(files) {
+  if (!Array.isArray(files) || !files.length || files.length > 3) return false;
+  let edits = 0;
+  for (const file of files) {
+    if (file.status !== 'modified' || typeof file.patch !== 'string') return false;
+    let before = [], after = [], removed = 0, added = 0;
+    const check = () => {
+      if (before.length !== after.length || !before.every((line, i) => visualEditLooksSafe(line, after[i]))) return false;
+      edits += before.length; before = []; after = []; return true;
+    };
+    for (const line of file.patch.split('\n')) {
+      if (line.startsWith('-')) { before.push(line.slice(1)); removed++; }
+      else if (line.startsWith('+')) { after.push(line.slice(1)); added++; }
+      else if (!check()) return false;
+    }
+    if (!check() || removed !== file.deletions || added !== file.additions) return false;
+  }
+  return edits > 0 && edits <= 10;
+}
+
+// [내부 촬영 진단] 외부 디자인 코드 허용표를 넓히지 않는다.
+// 실제 검수 전용 DevChecks의 단일 카메라 변경만 기존 격리·보안·병합 흐름에 들어갈 수 있다.
+const LOCAL_CAPTURE_FILE = 'roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DevChecks.luau';
+export function validateBrainCaptureDiff(files) {
+  if (!Array.isArray(files) || files.length !== 1) return false;
+  const f = files[0];
+  if (f.filename !== LOCAL_CAPTURE_FILE || f.status !== 'modified' ||
+      f.additions !== 5 || f.deletions !== 1 || typeof f.patch !== 'string') return false;
+  const lines = f.patch.split('\n');
+  const removed = lines.filter(l => l.startsWith('-')).map(l => l.slice(1));
+  const added = lines.filter(l => l.startsWith('+')).map(l => l.slice(1));
+  const expected = [
+    '\t\tlocal shot = CFrame.lookAt(cf.Position + direction * distance, cf.Position)',
+    '\t\tcamera.CameraType = Enum.CameraType.Scriptable',
+    '\t\tcamera.CFrame = shot',
+    '\t\tcamera.Focus = CFrame.new(cf.Position)',
+    '\t\tworkspace:SetAttribute("ShotCF", shot)'
+  ];
+  return removed.length === 1 &&
+    removed[0] === '\t\tworkspace:SetAttribute("ShotCF", CFrame.lookAt(cf.Position + direction * distance, cf.Position))' &&
+    JSON.stringify(added) === JSON.stringify(expected) &&
+    lines.filter(l => l.startsWith('@@')).length === 1 &&
+    lines.includes(' \t\tworkspace:SetAttribute("ShotFov", 50)') &&
+    lines.some(l => l.startsWith(' \t\treturn "REVIEW_REGISTERED_ONLY "'));
+}
+
+// [독립 실증] 이미지 해시와 모델 키/각도/단계를 원본 보고서에서 다시 읽는다.
+// 후보 작성기의 추론·플레이북·외부 AI 응답을 승인 증거로 재사용하지 않는다.
+function captureIdentityRows(report, checks, revision, scriptSha) {
+  if (!report || !checks || report.sourceRevision !== revision || checks.sourceRevision !== revision ||
+      checks.result !== 'PASS' || checks.portBatch || checks.scriptSha256 !== scriptSha ||
+      !/^roblox-games\/mare-essentia\/tools\/devloop\/studio-scripts\/mare-[a-z0-9-]+\.json$/.test(checks.scriptPath || '') ||
+      !Array.isArray(checks.errors) || checks.errors.length || !Array.isArray(report.errors) || report.errors.length ||
+      report.consoleCapture?.errorCount !== 0 || !Array.isArray(report.log) ||
+      !Array.isArray(checks.screenshotComparison) || checks.screenshotFrameAudit?.invalid !== 0 ||
+      checks.screenshotFrameAudit?.checked !== checks.screenshotComparison.length ||
+      checks.summary?.capturedFrames !== checks.screenshotComparison.length ||
+      report.summary?.capturedFrames !== checks.screenshotComparison.length ||
+      checks.summary?.plannedFrames !== checks.summary?.capturedFrames ||
+      checks.summary?.plannedSteps !== checks.summary?.completedSteps ||
+      checks.summary?.plannedClicks !== checks.summary?.successfulClicks ||
+      report.summary?.plannedSteps !== report.summary?.completedSteps) return null;
+  const manifest = new Map(checks.screenshotComparison.map(row => [row.name,row]));
+  if (manifest.size !== checks.screenshotComparison.length) return null;
+  const steps = new Map();
+  for (const row of report.log) {
+    if (!Number.isInteger(row.step)) continue;
+    if (!steps.has(row.step)) steps.set(row.step,[]);
+    steps.get(row.step).push(row);
+  }
+  const found = new Map();
+  for (const row of report.log) {
+    if (typeof row.capture !== 'string') continue;
+    const previous = steps.get(row.step - 1) || [];
+    const matches = previous.map(item => String(item.out || '').match(/^REVIEW_REGISTERED_ONLY ([A-Za-z]+\/[a-z0-9_-]+) (front|side|back|top) size=([0-9.eE+,-]+(?: [0-9.eE+,-]+){2})/)).filter(Boolean);
+    if (!matches.length) continue;
+    if (matches.length !== 1) return null;
+    const [,key,angle] = matches[0];
+    const label = 'review_'+key.toLowerCase().replace('/','_')+'_'+angle;
+    const rows = ['.jpg','.png'].map(ext => manifest.get(label+'-0'+ext)).filter(Boolean);
+    if (label !== row.capture || found.has(label) || rows.length !== 1 ||
+        !/^[a-f0-9]{64}$/.test(rows[0].sha256 || '') ||
+        !Number.isInteger(rows[0].width) || !Number.isInteger(rows[0].height) ||
+        rows[0].width <= 0 || rows[0].height <= 0) return null;
+    const frame = rows[0];
+    found.set(label,{label,key,angle,name:frame.name,sha256:frame.sha256,width:frame.width,height:frame.height});
+  }
+  return found.size >= 4 ? found : null;
+}
+function duplicateCapturePairs(rows) {
+  const duplicates = new Set(), list = [...rows.values()];
+  for (let i=0;i<list.length;i++) for(let j=i+1;j<list.length;j++) {
+    const a=list[i],b=list[j];
+    if (a.key !== b.key && a.angle === b.angle && a.sha256 === b.sha256)
+      duplicates.add([a.label,b.label].sort().join(','));
+  }
+  return duplicates;
+}
+function measuredLayoutDistance(a,b) {
+  if (!/^[a-f0-9]{1152}$/.test(a?.layout || '') || !/^[a-f0-9]{1152}$/.test(b?.layout || '')) return -1;
+  const x=Buffer.from(a.layout,'hex'),y=Buffer.from(b.layout,'hex');
+  return x.reduce((n,v,i)=>n+Math.abs(v-y[i]),0)/x.length;
+}
+export function verifyLocalCaptureRepair({beforeReport,afterReport,beforeChecks,afterChecks,beforeRevision,candidateRevision,labels,scriptSha,baseRun,proofSha,beforeMetrics,afterMetrics}) {
+  if (!Array.isArray(labels) || labels.length!==4 || new Set(labels).size!==4 ||
+      !/^[a-f0-9]{40}$/.test(beforeRevision || '') || !/^[a-f0-9]{40}$/.test(candidateRevision || '') ||
+      beforeRevision===candidateRevision || !/^[a-f0-9]{64}$/.test(scriptSha || '') ||
+      !/^[1-9][0-9]{4,14}$/.test(String(baseRun || '')) ||
+      String(beforeChecks?.runId)!==String(baseRun) || String(afterChecks?.runId)===String(baseRun) ||
+      !/^[1-9][0-9]{4,14}$/.test(String(afterChecks?.runId || '')) ||
+      beforeChecks?.scriptPath !== afterChecks?.scriptPath ||
+      proofSha!==digest(beforeRevision+':'+LOCAL_CAPTURE_FILE+':'+labels.join(',')) ||
+      beforeMetrics?.status!=='MEASURED_NOT_SEMANTIC' || afterMetrics?.status!=='MEASURED_NOT_SEMANTIC') return null;
+  const before=captureIdentityRows(beforeReport,beforeChecks,beforeRevision,scriptSha);
+  const after=captureIdentityRows(afterReport,afterChecks,candidateRevision,scriptSha);
+  if (!before || !after || before.size!==after.size ||
+      [...before].some(([label,a])=>!after.has(label) || a.key!==after.get(label).key ||
+        a.angle!==after.get(label).angle || a.width!==after.get(label).width || a.height!==after.get(label).height)) return null;
+  const oldPairs=duplicateCapturePairs(before), newPairs=duplicateCapturePairs(after);
+  // 공통 카메라 수정이므로 네 장만 고쳐진 상태에서 다른 등록 대상의 중복이 남으면 승인하지 않는다.
+  if (newPairs.size!==0) return null;
+  const selected=labels.map(label=>before.get(label));
+  if (selected.some(row=>!row)) return null;
+  const angles=[...new Set(selected.map(row=>row.angle))], keys=[...new Set(selected.map(row=>row.key))];
+  if (angles.length!==2 || keys.length!==2) return null;
+  const comparisons=[];
+  for (const angle of angles) {
+    const rows=selected.filter(row=>row.angle===angle);
+    if (rows.length!==2 || rows[0].key===rows[1].key || rows[0].sha256!==rows[1].sha256 ||
+        newPairs.has(rows.map(row=>row.label).sort().join(','))) return null;
+    const fixed=rows.map(row=>after.get(row.label));
+    for (let i=0;i<2;i++) {
+      const a=rows[i],b=fixed[i],m=beforeMetrics.frames?.[a.name],n=afterMetrics.frames?.[b.name];
+      if (!m || !n || m.sha256!==a.sha256 || n.sha256!==b.sha256 ||
+          m.width!==a.width || m.height!==a.height || n.width!==b.width || n.height!==b.height ||
+          n.flag || !Number.isFinite(n.contrast) || n.contrast<12 ||
+          !Number.isFinite(m.flat) || !Number.isFinite(n.flat) || n.flat>m.flat+0.10) return null;
+    }
+    const difference=measuredLayoutDistance(afterMetrics.frames[fixed[0].name],afterMetrics.frames[fixed[1].name]);
+    if (difference<8) return null; // 파일 메타데이터/JPEG 잡음 차이만으로 개선 승인 금지
+    comparisons.push({angle,labels:rows.map(row=>row.label),beforeSha256:rows[0].sha256,
+      afterSha256:fixed.map(row=>row.sha256),pixelDifference:Math.round(difference*1000)/1000});
+  }
+  return {comparisons,beforeDuplicatePairs:oldPairs.size,afterDuplicatePairs:newPairs.size,semanticQuality:'UNVERIFIED'};
+}
+function captureMetricsFrom(directory, checks, labels) {
+  const manifest=checks.screenshotComparison.filter(row=>labels.some(label=>row.name===label+'-0.jpg'||row.name===label+'-0.png'))
+    .map(({name,sha256,width,height})=>({name,sha256,width,height}));
+  if (manifest.length!==4) throw Error('CAPTURE_FRAME_MANIFEST_MISMATCH');
+  return JSON.parse(execFileSync(process.platform==='win32'?'python':'python3',
+    [path.join(root,'tools/devloop/studio_report.py'),'--metrics-json',directory],
+    {input:JSON.stringify(manifest),encoding:'utf8',env:{...process.env,PYTHONIOENCODING:'utf-8'},timeout:120000,maxBuffer:4*1024*1024}));
+}
+
 export function validateVisualComparison(value, frameNames) {
   let result = value;
   if (typeof result === 'string') {
@@ -849,22 +1004,47 @@ export async function verifyVisualCandidate({fetchImpl = globalThis.fetch} = {})
     beforeRevision === candidateRevision ||
     !policy?.directVisualDesign?.freeSpecialistPool?.enabled)
     return unavailable('BLOCKED_VISUAL_BEFORE_AFTER_IDENTITY');
+  const brainAuthor = trim(process.env.STUDIO_BRAIN_AUTHOR);
+  const brainLabels = trim(process.env.STUDIO_BRAIN_LABELS).split(',').filter(Boolean);
+  // 내부 검수 카메라만 대상으로 한다. 외부 디자인 승인과 결과 상태를 분리한다.
+  if (brainAuthor === 'vibe-local') {
+    try {
+      const read=(directory,name)=>JSON.parse(fs.readFileSync(path.join(directory,name),'utf8').replace(/^\uFEFF/,''));
+      const beforeChecks=read(beforeDir,'checks.json'),afterChecks=read(framesRoot,'checks.json');
+      const result=verifyLocalCaptureRepair({beforeReport:read(beforeDir,'report.json'),afterReport:read(framesRoot,'report.json'),
+        beforeChecks,afterChecks,beforeRevision,candidateRevision,labels:brainLabels,
+        scriptSha:trim(process.env.STUDIO_BRAIN_SCRIPT_SHA),baseRun:trim(process.env.STUDIO_BRAIN_BASE_RUN),
+        proofSha:trim(process.env.STUDIO_BRAIN_RESPONSE_SHA),
+        beforeMetrics:captureMetricsFrom(beforeDir,beforeChecks,brainLabels),
+        afterMetrics:captureMetricsFrom(framesRoot,afterChecks,brainLabels)});
+      if (!result) return unavailable('BLOCKED_CAPTURE_DUPLICATE_PROOF');
+      return record('CAPTURE_DUPLICATE_BEFORE_AFTER_PASS',{provider:'VIBE_LOCAL_CAPTURE_CHECK',
+        beforeRevision,candidateRevision,comparison:result,independentQaPassed:true,afterStudioPassed:true,releasePassed:false});
+    } catch { return unavailable('BLOCKED_CAPTURE_EVIDENCE_UNAVAILABLE'); }
+  }
+  const brain = /^gemini:[A-Za-z0-9_.-]+$/.test(brainAuthor) && /^[a-f0-9]{64}$/.test(trim(process.env.STUDIO_BRAIN_RESPONSE_SHA)) && brainLabels.length >= 2 && brainLabels.length <= 3 && new Set(brainLabels).size === brainLabels.length && brainLabels.every(x => /^[A-Za-z0-9_-]{1,80}$/.test(x));
+  if (brainAuthor && !brain) return unavailable('BLOCKED_BRAIN_VISUAL_AUTHOR_EVIDENCE');
   let beforeReport, afterReport, previous;
   try {
     beforeReport = JSON.parse(fs.readFileSync(path.join(beforeDir, 'report.json'), 'utf8').replace(/^\uFEFF/, ''));
     afterReport = JSON.parse(fs.readFileSync(path.join(framesRoot, 'report.json'), 'utf8').replace(/^\uFEFF/, ''));
-    previous = JSON.parse(fs.readFileSync(path.join(beforeDir, 'nemotron-design-review.json'), 'utf8'));
+    if (brain) {
+      const usage = options.usage && fs.existsSync(options.usage) ? JSON.parse(fs.readFileSync(options.usage, 'utf8')) : {};
+      previous = {...usage, sourceRevision: beforeRevision, provider: 'GEMINI', model: brainAuthor.slice(7),
+        rawResponseSha256: trim(process.env.STUDIO_BRAIN_RESPONSE_SHA), selectedRole: designRoleForFrames(brainLabels)};
+    } else previous = JSON.parse(fs.readFileSync(path.join(beforeDir, 'nemotron-design-review.json'), 'utf8'));
   } catch {
     return unavailable('BLOCKED_VISUAL_BASELINE_EVIDENCE_MISSING');
   }
-  const beforePhotos = photosFromStudio(beforeDir, previous.selectedRole);
-  const afterPhotos = photosFromStudio(framesRoot, previous.selectedRole);
+  const beforePhotos = photosFromStudio(beforeDir, previous.selectedRole, brain ? brainLabels : []);
+  const afterPhotos = photosFromStudio(framesRoot, previous.selectedRole, brain ? brainLabels : []);
   const beforeByName = new Map(beforePhotos.map(photo => [photo.name, photo]));
   const names = afterPhotos.map(photo => photo.name).filter(name => beforeByName.has(name)).slice(0, 4);
   const baseline = names.map(name => beforeByName.get(name));
   const after = names.map(name => afterPhotos.find(photo => photo.name === name));
   if (previous?.sourceRevision !== beforeRevision ||
-    previous?.status !== 'CANDIDATE_EDITED' ||
+    (!brain && previous?.status !== 'CANDIDATE_EDITED') ||
+    (brain && brainLabels.some(label => !names.some(name => name.replace(/-[0-9]+\.(?:jpe?g|png)$/i, '') === label))) ||
     !previous?.model || !previous?.rawResponseSha256 ||
     !verifiedStudioCapture(beforeReport, baseline, beforeRevision) ||
     !verifiedStudioCapture(afterReport, after, candidateRevision) ||

@@ -29,6 +29,7 @@ local D = {
 	Careers = require(Shared:WaitForChild("Careers")),
 	Voyage = require(Shared:WaitForChild("Voyage")),
 	Combat = require(Shared:WaitForChild("Combat")),
+	ActionCombat = require(Shared:WaitForChild("ActionCombat")),
 	BoardingCards = require(Shared:WaitForChild("BoardingCards")),
 	CardBook = require(Shared:WaitForChild("CardBook")),
 	Bosses = require(Shared:WaitForChild("Bosses")),
@@ -81,6 +82,8 @@ local START_YEARS = { [1517] = true, [1600] = true, [1625] = true, [1650] = true
 local random = Random.new()
 local market = S.MarketClass.new()
 local ctx = {
+	-- 흥정 시간: 실제 서버 시계는 서버 진입점에서 주입해 서비스의 CLI 검사를 유지한다.
+	now = function() return workspace:GetServerTimeNow() end,
 	rng = function()
 		return random:NextNumber()
 	end,
@@ -251,8 +254,11 @@ local function keyFor(player)
 end
 
 local function loadSession(player)
+	if sessions[player] then return end
 	ReplicatedStorage:SetAttribute("MareCoreStartStage", "loading-save")
-	local session = { state = nil, lastAction = 0, canSave = true, ready = false }
+	local session = { state = nil, lastAction = 0, canSave = true, ready = false, dirty = false, saving = false, closing = false, finalSaved = false }
+	-- 읽기 중 퇴장하는 경우 PlayerRemoving에서 이 세션을 제거할 수 있어야 한다.
+	sessions[player] = session
 	if store then
 		local ok, saved
 		for attempt = 1, 3 do
@@ -267,7 +273,7 @@ local function loadSession(player)
 		if ok then
 			if saved ~= nil then
 				local okS, st = pcall(S.State.sanitize, saved)
-				if okS then
+				if okS and st ~= nil then
 					session.state = st
 				else
 					session.canSave = false
@@ -279,35 +285,64 @@ local function loadSession(player)
 			session.canSave = false
 			warn("[Core] load failed for", player.Name)
 		end
+	else
+		session.canSave = false
 	end
+	if sessions[player] ~= session or session.closing or player.Parent ~= Players then return end
 	session.ready = true
-	sessions[player] = session
+	-- [자산 우선순위] 검증된 저장 항구만 서버 전용 속성으로 전달한다.
+	script:SetAttribute("MareAssetPort_" .. player.UserId, session.state and session.state.portId or nil)
 	ReplicatedStorage:SetAttribute("MareCoreStartStage", "session-ready")
 	if player.Character then task.defer(applyCaptainAppearance, player, player.Character) end
 end
 
-local function saveSession(player)
+-- [자동저장·종료 저장] 같은 플레이어의 저장 요청은 한 번에 하나만 실행한다.
+-- 이전 스냅샷의 지연 완료가 더 최신 탐험 진행을 덮어쓰지 못하도록 기존 저장 함수에서 직렬화한다.
+local function saveSession(player, final)
 	local session = sessions[player]
 	if not session or not session.state or not session.canSave or not store then
 		return
 	end
-	session.dirty = false
-	-- 보류된 해전(도망 대기 중)은 저장 전에 확정한다: 접속을 끊어 패배를 피하지 못하게
-	if session.state.pendingBattle then
-		pcall(S.Battle.resolve, session.state, ctx, false)
+	if final then
+		session.closing = true
+		while session.saving and sessions[player] == session do
+			task.wait()
+		end
+		if sessions[player] ~= session or (session.finalSaved and not session.dirty) then return end
+	elseif session.saving or session.closing or session.state.pendingBattle then
+		return -- 진행 중인 해전을 확정하지 않고 dirty를 유지한다. 기존 주기에 다시 저장한다.
 	end
-	local data = S.State.serialize(session.state)
+	session.saving = true
+	session.dirty = false
+	local fame
 	local ok, err = pcall(function()
-		store:SetAsync(keyFor(player), data)
+		-- 접속 종료 때만 보류 해전을 기존 서버 판정으로 확정한다. 자동저장은 전투를 중단시키지 않는다.
+		if final and session.state.pendingBattle then
+			local settled, reason = S.Battle.resolve(session.state, ctx, false)
+			if not settled then error(reason or "해전 정산 실패") end
+		end
+		local data = S.State.serialize(session.state)
+		fame = math.max(0, math.floor(session.state.fame))
+		-- 종료 저장 실패만 같은 스냅샷으로 한 번 재시도한다. 전투 정산을 반복하지 않는다.
+		local written, writeError = pcall(function() store:SetAsync(keyFor(player), data) end)
+		if not written and final then
+			task.wait(1)
+			written, writeError = pcall(function() store:SetAsync(keyFor(player), data) end)
+		end
+		if not written then error(writeError) end
 	end)
-	if rankStore then
+	if ok and rankStore and fame ~= nil then
 		pcall(function()
-			rankStore:SetAsync(tostring(player.UserId), math.max(0, math.floor(session.state.fame)))
+			rankStore:SetAsync(tostring(player.UserId), fame)
 		end)
 	end
 	if not ok then
+		session.dirty = true -- 저장 실패 시 기존 15초 자동저장 루프에서 재시도
 		warn("[Core] save failed:", err)
+	elseif final then
+		session.finalSaved = true
 	end
+	session.saving = false -- 실패 또는 성공 모두 다음 저장을 허용한다.
 end
 
 local function reply(state, ok, message)
@@ -337,8 +372,15 @@ end
 
 local function onInvoke(player, action, payload)
 	local session = sessions[player]
+	if session and session.closing then
+		return { ok = false, message = "게임을 저장하고 있어요" }
+	end
 	if not session or not session.ready then
 		return { ok = false, message = "불러오는 중이에요", loading = true }
+	end
+	-- 실제 서버에서 읽기 실패를 빈 저장으로 해석하지 않는다. Studio의 저장 없는 테스트는 유지한다.
+	if not session.canSave and not game:GetService("RunService"):IsStudio() then
+		return { ok = false, message = "저장 데이터를 불러오지 못했어요. 재접속해 주세요.", saveLoadFailed = true }
 	end
 	if type(action) ~= "string" then
 		return { ok = false, message = "잘못된 요청" }
@@ -352,6 +394,7 @@ local function onInvoke(player, action, payload)
 	-- 시작 안내(Intro*)는 한 번만 되는 검증된 동작이라 제한에서 뺀다: 다른 요청과 겹쳐도 막히지 않게
 	if action ~= "State" and string.sub(action, 1, 5) ~= "Intro" then
 		if now - session.lastAction < RATE_LIMIT then
+			if action == "HaggleRhythmInput" or action == "HaggleCaptureInput" or action == "HaggleStairInput" then return { ok = false, message = "너무 빨라요" } end
 			return reply(session.state, false, "너무 빨라요")
 		end
 		session.lastAction = now
@@ -382,6 +425,7 @@ local function onInvoke(player, action, payload)
 			S.Room.join(newState)
 		end
 		session.state = newState
+		script:SetAttribute("MareAssetPort_" .. player.UserId, newState.portId)
 		task.defer(applyCaptainAppearance, player, player.Character)
 		session.dirty = true
 		return reply(session.state, true, string.format("%d년, %s에서 항해를 시작합니다!%s", S.State.year(newState), D.Ports.Ports[newState.portId].name, if newState.room then " (같이 하기: 시대가 현실 시간으로 흘러요)" else ""))
@@ -426,12 +470,33 @@ local function onInvoke(player, action, payload)
 		return reply(state, false, "알 수 없는 요청")
 	end
 
-	local ok, success, message = pcall(handler, state, payload, ctx)
+	local previousCheckpoint = if action == "FieldCheckpoint" then state.stats.fieldCheckpoint else nil
+	local ok, success, message, fieldRunId, fieldEncounter = pcall(handler, state, payload, ctx)
 	if not ok then
 		warn("[Core] handler error:", action, success)
 		return reply(state, false, "오류가 발생했어요")
 	end
+	if action == "HaggleStairInput" then
+		return { ok = success, message = message or "", stairs = fieldRunId }
+	end
+	if action == "HaggleCaptureInput" then
+		return { ok = success, message = message or "", capture = fieldRunId }
+	end
+	if action == "HaggleRhythmInput" then
+		-- 기존 원격 호출·속도 제한 사용. 입력마다 전체 시장 스냅샷이나 저장·퀘스트 갱신을 만들지 않는다.
+		return { ok = success, message = message or "", rhythm = fieldRunId }
+	end
+	if action == "FieldCheckpoint" then
+		-- 같은 단계의 재전송은 기존 서버 기록을 확인할 뿐, 추가 저장을 예약하지 않는다.
+		if success and state.stats.fieldCheckpoint ~= previousCheckpoint then session.dirty = true end
+		return { ok = success, message = message or "" } -- 기존 자동저장만 사용, 보상/세계 틱을 단계마다 실행하지 않음
+	end
 	if success then
+		-- [자산 우선순위] 서버가 확정한 항구 이동만 반영한다. 저장·원격 요청 계약은 그대로다.
+		local portAttribute = "MareAssetPort_" .. player.UserId
+		if script:GetAttribute(portAttribute) ~= state.portId then
+			script:SetAttribute(portAttribute, state.portId)
+		end
 		-- [숙련 입장] 임시 입장 확인은 영구 상태를 바꾸지 않아 저장하지 않는다.
 		if action ~= "FieldPracticeBegin" then
 			session.dirty = true -- 저장은 자동저장 루프가 모아서 한다 (응답을 막지 않는다)
@@ -448,7 +513,12 @@ local function onInvoke(player, action, payload)
 			message = (message and message ~= "" and (message .. "\n") or "") .. table.concat(extra, "\n")
 		end
 	end
-	return reply(state, success, message)
+	local response = reply(state, success, message)
+	if action == "FieldPracticeBegin" and success then
+		response.fieldRunId = fieldRunId
+		response.fieldEncounter = fieldEncounter
+	end
+	return response
 end
 remote.OnServerInvoke = onInvoke
 ReplicatedStorage:SetAttribute("MareCoreStartStage", "remote-ready")
@@ -466,6 +536,7 @@ if game:GetService("RunService"):IsStudio() then
 				local st = session.state
 				st.coins, st.fame = 1e9, math.max(st.fame or 0, 1000)
 				st.portId = "london"
+				script:SetAttribute("MareAssetPort_" .. player.UserId, st.portId)
 				st.harbor.london = 99999
 				st.reported = st.reported or {}
 				for _, id in { "phi_skepticism", "phi_atomism", "phi_utopia", "phi_rationalism", "phi_empiricism", "phy_buoyancy", "phy_lever", "phy_pendulum", "phy_barometer", "phy_refraction", "ast_polaris", "ast_orion", "chem_dye", "chem_indigo", "geo_trade_winds", "nav_compass_rose" } do
@@ -511,11 +582,13 @@ Players.PlayerRemoving:Connect(function(player)
 		if other ~= player then lastPlayer = false; break end
 	end
 	local session = sessions[player]
+	if session then session.closing = true end
 	if lastPlayer and session and session.state then
 		S.Econ.sync(session.state, true)
 	end
-	saveSession(player)
+	saveSession(player, true)
 	sessions[player] = nil
+	script:SetAttribute("MareAssetPort_" .. player.UserId, nil)
 end)
 
 game:BindToClose(function()
@@ -526,7 +599,7 @@ game:BindToClose(function()
 			S.Econ.sync(session.state, true)
 			worldSaved = true
 		end
-		saveSession(player)
+		saveSession(player, true)
 	end
 end)
 
@@ -535,7 +608,7 @@ task.spawn(function()
 	while true do
 		task.wait(AUTOSAVE_INTERVAL)
 		for player, session in sessions do
-			if session.dirty then
+			if session.dirty and not session.saving and not session.closing then
 				task.spawn(saveSession, player)
 			end
 		end

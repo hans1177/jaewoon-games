@@ -195,6 +195,8 @@ return function(D, S)
 			book.duelDay, book.duelWins = day, 0
 		end
 		book.duelWins += 1
+		local intro = state.quests.active.intro_card_3
+		if intro and not foe then intro.delivered = 1 end
 		local msgs = {}
 		if book.duelWins <= DUEL_CARD_WINS then
 			C.reward(state, "explore", msgs)
