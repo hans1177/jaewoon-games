@@ -48,7 +48,7 @@ export function candidateSources(registry,family,have=new Set()){
 }
 export function methodFor(src,{allowLocal=false}={}){
   const u=String(src.sourceUrl||'');
-  if(/^https:\/\/github\.com\/[^/]+\/[^/]+\/?$/.test(u)||(allowLocal&&src.localGitPath))return 'git';
+  if(src.mareGitPack||/^https:\/\/github\.com\/[^/]+\/[^/]+\/?$/.test(u)||(allowLocal&&src.localGitPath))return 'git';
   if(/^https:\/\/.+\.zip(\?.*)?$/i.test(String(src.downloadUrl||''))||(allowLocal&&/^http:\/\/127\.0\.0\.1:\d+\/.+\.zip$/.test(String(src.downloadUrl||''))))return 'zip';
   if(/^https:\/\/[^?#]+\.glb(?:\?[^#]*)?$/i.test(String(src.downloadUrl||''))||(allowLocal&&/^http:\/\/127\.0\.0\.1:\d+\/[^?#]+\.glb$/.test(String(src.downloadUrl||''))))return 'glb';
   return 'manual';
@@ -62,10 +62,21 @@ export async function acquire(src,libDir,{allowLocal=false,maxBytes=500*1024*102
   if(method==='manual')return {id:src.id,status:'MANUAL_DOWNLOAD_REQUIRED',hint:`${src.sourceUrl} 에서 zip을 받아 ${path.join(libDir,'_inbox')} 에 넣고: node tools/vibe-cc0-library.mjs ingest --source ${src.id}`};
   fs.mkdirSync(libDir,{recursive:true});
   if(method==='git'){
-    const url=allowLocal&&src.localGitPath?src.localGitPath:src.sourceUrl;
+    const scoped=src.mareGitPack;
+    if(scoped&&(src.id!=='kenney-impact-sounds'||src.category!=='AUDIO'||src.sourceUrl!=='https://kenney.nl/assets/impact-sounds'||
+      !/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(scoped.url||'')||!/^[a-f0-9]{40}$/.test(scoped.commit||'')||
+      scoped.prefix!=='assets/kenney/impact-sounds/Audio/'||scoped.licensePath!=='LICENSES/kenney-impact-sounds-license.txt'||
+      !Number.isSafeInteger(scoped.count)||scoped.count<1||scoped.count>130||!Number.isSafeInteger(scoped.bytes)||scoped.bytes<1||scoped.bytes>Math.min(maxBytes,20*1024*1024)))
+      return {id:src.id,status:'SOURCE_POLICY_REJECTED'};
+    const url=allowLocal&&src.localGitPath?src.localGitPath:(scoped?scoped.url:src.sourceUrl);
     let r;
     for(attempts=1;attempts<=3;attempts++){
-      r=spawnSync('git',['clone','--depth','1',url,dest],{encoding:'utf8',timeout:180000,env:{...process.env,GIT_TERMINAL_PROMPT:'0'}});
+      const gitOptions={encoding:'utf8',timeout:180000,env:{...process.env,GIT_TERMINAL_PROMPT:'0'}};
+      if(scoped){
+        // 고정 커밋만 가져오며 외부 파일 또는 실행 코드는 체크아웃하지 않는다.
+        r=spawnSync('git',['init','-q',dest],gitOptions);
+        if(r.status===0)r=spawnSync('git',['-C',dest,'-c','fetch.fsckObjects=true','fetch','--depth=1','--no-tags',url,scoped.commit],gitOptions);
+      }else r=spawnSync('git',['clone','--depth','1',url,dest],gitOptions);
       if(r.status===0)break;
       fs.rmSync(dest,{recursive:true,force:true});
       const detail=String(r.error?.code||'')+' '+String(r.stderr||'');
@@ -73,12 +84,38 @@ export async function acquire(src,libDir,{allowLocal=false,maxBytes=500*1024*102
       if(!transient||attempts===3)return {id:src.id,status:'DOWNLOAD_FAILED',attempts,error:detail.slice(0,200)};
       await new Promise(resolve=>setTimeout(resolve,500*2**(attempts-1)));
     }
-    const rev=spawnSync('git',['-C',dest,'rev-parse','HEAD'],{encoding:'utf8',timeout:15000});
+    const rev=spawnSync('git',['-C',dest,'rev-parse',scoped?'FETCH_HEAD':'HEAD'],{encoding:'utf8',timeout:15000});
     const commit=String(rev.stdout||'').trim();
     if(rev.status!==0||!/^([a-f0-9]{40}|[a-f0-9]{64})$/.test(commit)){
       fs.rmSync(dest,{recursive:true,force:true});return {id:src.id,status:'SOURCE_REVISION_UNVERIFIED'};
     }
     sourceFileEvidence={sourceGitCommit:commit,visualQualityApproved:false,runtimeVerified:false};
+    if(scoped){
+      try{
+        if(commit!==scoped.commit)throw new Error('PINNED_SOURCE_REVISION_MISMATCH');
+        const tree=spawnSync('git',['-C',dest,'ls-tree','-r','-l','-z',commit,'--',scoped.prefix,scoped.licensePath],{encoding:'utf8',timeout:15000,maxBuffer:1024*1024});
+        if(tree.status!==0)throw new Error('SOURCE_TREE_UNVERIFIED');
+        const rows=tree.stdout.split('\0').filter(Boolean).map(line=>/^100644 blob ([a-f0-9]{40}) +([0-9]+)\t([^\r\n]+)$/.exec(line));
+        if(rows.some(row=>!row))throw new Error('UNSAFE_SOURCE_TREE');
+        const license=rows.filter(row=>row[3]===scoped.licensePath),audio=rows.filter(row=>row[3].startsWith(scoped.prefix));
+        const names=audio.map(row=>row[3].slice(scoped.prefix.length));
+        if(license.length!==1||+license[0][2]<1||+license[0][2]>20000||audio.length!==scoped.count||rows.length!==audio.length+1||
+          audio.reduce((n,row)=>n+Number(row[2]),0)!==scoped.bytes||names.some(n=>!/^[-A-Za-z0-9_]+\.ogg$/.test(n))||new Set(names.map(n=>n.toLowerCase())).size!==names.length)
+          throw new Error('SOURCE_TREE_EVIDENCE_MISMATCH');
+        fs.mkdirSync(path.join(dest,'Audio'));
+        for(const row of [...license,...audio]){
+          const size=Number(row[2]),isLicense=row===license[0];
+          if(!Number.isSafeInteger(size)||size<1||size>maxBytes)throw new Error('SOURCE_BLOB_SIZE_REJECTED');
+          const blob=spawnSync('git',['-C',dest,'cat-file','blob',row[1]],{timeout:15000,maxBuffer:size+1024});
+          const data=blob.stdout;
+          if(blob.status!==0||data.length!==size||crypto.createHash('sha1').update('blob '+size+'\0').update(data).digest('hex')!==row[1]||(!isLicense&&data.toString('ascii',0,4)!=='OggS'))
+            throw new Error('SOURCE_BLOB_EVIDENCE_MISMATCH');
+          if(isLicense&&(!/CC0|Creative Commons Zero/i.test(data.toString('utf8'))||hasOtherTerms(data.toString('utf8'))))throw new Error('SOURCE_LICENSE_MISMATCH');
+          fs.writeFileSync(isLicense?path.join(dest,'LICENSE.txt'):path.join(dest,'Audio',row[3].slice(scoped.prefix.length)),data,{flag:'wx'});
+        }
+        sourceFileEvidence={...sourceFileEvidence,sourceGitUrl:scoped.url,sourceGitSubtree:scoped.prefix,sourceLicensePath:scoped.licensePath,sourceBytes:scoped.bytes,sourceFileCount:scoped.count};
+      }catch(e){fs.rmSync(dest,{recursive:true,force:true});return {id:src.id,status:'SOURCE_GIT_PACK_REJECTED',error:String(e.message).slice(0,160)}}
+    }
     fs.rmSync(path.join(dest,'.git'),{recursive:true,force:true});
   }else{
     // ZIP과 GLB의 실제 바이트 확보는 같은 제한·실패 판정으로 처리한다.
@@ -301,6 +338,15 @@ export function plan({registry,repoRoot,libDir,family=null,sourceId=null,max=2,d
             demand.push({demandId:row.id,sourceId:src.id,state:'OFFICIAL_PACK_POLICY_REJECTED'});continue;
           }
           src={...src,downloadUrl:req.officialZip,mareOfficialPack:true};
+          if(req.gitPack){
+            const p=req.gitPack;
+            if(src.id!=='kenney-impact-sounds'||src.category!=='AUDIO'||req.mirrorZip||req.sharedArchive||
+              !/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(p.url||'')||!/^[a-f0-9]{40}$/.test(p.commit||'')||
+              p.prefix!=='assets/kenney/impact-sounds/Audio/'||p.licensePath!=='LICENSES/kenney-impact-sounds-license.txt'||p.count!==130||!Number.isSafeInteger(p.bytes)||p.bytes<1||p.bytes>20*1024*1024){
+              demand.push({demandId:row.id,sourceId:src.id,state:'GIT_PACK_EVIDENCE_REJECTED'});continue;
+            }
+            src={...src,mareGitPack:p};
+          }
           if(req.mirrorZip){
             const mirror=req.mirrorZip;
             const match=/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/releases\/download\/[A-Za-z0-9_.-]+\/(kenney_[a-z0-9_.-]+\.zip)$/.exec(String(mirror.url||''));
