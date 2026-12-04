@@ -2832,7 +2832,31 @@ function FieldScene.start(opts)
 	-- [원근 입체감] Kenney CC0 실물 절벽 면/상단/경사와 숲 하층을 지형 높이 위에 층으로 배치한다.
 	-- 동선과 퀘스트 조사 대상은 그대로 유지하며 시각 모델 충돌은 만들지 않는다.
 	do -- [Luau 지역변수 상한] 추가 실물 깊이 배치표는 기존 구획과 지역변수 생명주기를 분리한다.
-	local depthLandforms = if folder:GetAttribute("FieldSiteComposition") == "shallow-reef-shore"
+	local depthLandforms = if opts.siteId == "busan_waegwan" and opts.portId == "busan" then {
+		{ "cliff-blockslope-rock", 30, -0.86, -0.80, 12 },
+		{ "veg_conifer_grove", 21, 0.86, -0.71, -13 },
+		{ "river-stone-bank", 12, -0.74, -0.51, 28 },
+		{ "ground-pathrocks", 10, 0.70, -0.36, 12 },
+		{ "veg_coastal_grass", 6, -0.66, -0.29, 18 },
+	} elseif opts.siteId == "elmina_goldfields" and opts.portId == "elmina" then {
+		{ "platform-beach", 22, -0.87, -0.79, -16 },
+		{ "cliff-large-rock", 22, 0.86, -0.68, 25 },
+		{ "ground-riverrocks", 11, -0.81, -0.45, 30 },
+		{ "veg_palm_grove", 20, 0.81, -0.82, -14 },
+		{ "veg_tropical_understory", 7, 0.72, -0.36, 18 },
+	} elseif opts.siteId == "athens_acropolis" and opts.portId == "athens" then {
+		{ "cliff-large-stone", 31, -0.85, -0.78, 21 },
+		{ "ruins-wall-arched", 20, 0.82, -0.68, -18 },
+		{ "greek-ruins-a", 19, 0.88, -0.84, 12 },
+		{ "ground-pathrocks", 9, -0.68, -0.41, -21 },
+		{ "veg_dry_scrub", 7, 0.71, -0.31, 15 },
+	} elseif opts.siteId == "athens_parthenon" and opts.portId == "athens" then {
+		{ "greek-ruins-b", 23, -0.86, -0.78, 12 },
+		{ "greek-column", 15, -0.75, -0.62, 12 },
+		{ "greek-column", 14, 0.82, -0.71, 12 },
+		{ "cliff-cornertop-rock", 24, 0.89, -0.81, -11 },
+		{ "veg_dry_scrub", 7, 0.67, -0.33, 15 },
+	} elseif folder:GetAttribute("FieldSiteComposition") == "shallow-reef-shore"
 		or folder:GetAttribute("FieldSiteComposition") == "tidal-flat"
 		or folder:GetAttribute("FieldSiteComposition") == "low-sandy-shore" then {
 		{ "platform-beach", 25, -0.87, -0.82, -18 },
