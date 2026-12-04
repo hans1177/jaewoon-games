@@ -16194,30 +16194,46 @@ do
 				local caption = mkLabel(box, "전리품 카드 · 한 장 선택", 20, INK, true, 20)
 				caption.LayoutOrder = 20
 				local selecting = false
+				local selected
 				local buttons = {}
+				local confirmPick
 				for index, id in d.cardPick do
 					local card = cards[id]
-					local choice = mkButton(box, card and card.name or id, COLORS.blue, UDim2.new(1, -8, 0, 48), function()
+					local name = card and card.name or id
+					local choice = mkButton(box, name, COLORS.blue, UDim2.new(1, -8, 0, 48), function()
 						if selecting then return end
-						local current = view and view.cardbook and view.cardbook.pick
-						if type(current) ~= "table" or table.concat(current, ",") ~= pickKey then
-							caption.Text = "현재 카드 메뉴에서 남은 보상을 확인해 줘."
-							return
+						selected = index
+						for i, button in buttons do
+							local candidate = cards[d.cardPick[i]]
+							button.Text = (if i == index then "선택 · " else "") .. (candidate and candidate.name or d.cardPick[i])
 						end
-						selecting = true
-						local result = call("CardPick", { index = index })
-						if not g.Parent then return end
-						if result and result.ok then
-							caption.Text = "카드 획득 · " .. (card and card.name or id)
-							for _, b in buttons do b:Destroy() end
-						else
-							caption.Text = tostring(result and result.message or "다시 선택해 줘.")
-							selecting = false
-						end
+						confirmPick.Text = name .. " 받기"
 					end, true)
 					choice.LayoutOrder = 20 + index
 					table.insert(buttons, choice)
 				end
+				confirmPick = mkButton(box, "카드를 먼저 선택해 줘", COLORS.gold, UDim2.new(1, -8, 0, 48), function()
+					if selecting or not selected then return end
+					local current = view and view.cardbook and view.cardbook.pick
+					if type(current) ~= "table" or table.concat(current, ",") ~= pickKey then
+						caption.Text = "현재 카드 메뉴에서 남은 보상을 확인해 줘."
+						return
+					end
+					selecting = true
+					local id = d.cardPick[selected]
+					local card = cards[id]
+					local result = call("CardPick", { index = selected })
+					if not g.Parent then return end
+					if result and result.ok then
+						caption.Text = "카드 획득 · " .. (card and card.name or id)
+						for _, button in buttons do button:Destroy() end
+						confirmPick:Destroy()
+					else
+						caption.Text = tostring(result and result.message or "다시 선택해 줘.")
+						selecting = false
+					end
+				end, true)
+				confirmPick.LayoutOrder = 24
 			end
 		end
 		local hint = mkLabel(box, if graduation == "all" then "모든 입문 의뢰를 마쳤어. 이제 자유롭게 세계를 항해해." elseif graduation == "basic" then "기본 항해 수료! 카드 대결·연구·함대전 등 심화 의뢰를 이어 갈 수 있어." elseif d.boss then "카드 보상은 기존 카드 메뉴에서 확인해 줘." elseif d.naval then "전투 정산이 완료됐어." elseif chapterEnd and d.hasNext then "다음 장은 일지에서 확인해 줘." elseif chapterEnd then "이야기의 결말을 항해 일지에 남겼어요." elseif d.nextName then "다음 이야기: " .. tostring(d.nextName) elseif d.hasNext then "다음 이야기의 선택지를 일지에서 확인해 줘." else "일지에서 다시 확인할 수 있어.", 18, Color3.fromRGB(110, 96, 76), false, 20)
