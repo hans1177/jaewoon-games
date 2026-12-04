@@ -17,11 +17,11 @@
     }
   ],
   "sourceSha256": "70b781f976324b3f698cca5c6406e67c90ab44a9d1dfa80929f0dd3b56f2e26b",
-  "sha256": "1099972252acd5248ff73de73430cfd49c0f69d14559a91334eb7d90273f7331",
-  "bytes": 518008,
+  "sha256": "0a561f968c683fe5883449425e598708dbd0e97ff422015ce5f2b5161d89f3e5",
+  "bytes": 518044,
   "triangles": 728,
   "materialCount": 3,
-  "modification": "승인 원본의 기존 메시·좌표·법선·인덱스·스케일을 바꾸지 않고 소재별 금속성·거칠기·기본색 및 미세 정점색 변화 추가. 원본 UV 없음으로 텍스처 맵은 생성하지 않음. 추가 수정: 기존 메시와 정점색 유지, 사선 평면 투영 UV 생성, 소재별 128px RGB 내장 기본색/금속성·거칠기/미세 요철 맵 추가. 투영 왜곡·이음새와 로블록스 수입 표시 미검증. 재질 개선 2차: 목재 결의 방향성, 감개 띠 명암, 금속 미세 흠집과 마모, 지정 장식면의 기하학 음각 테두리 및 반복 문양을 3종 내장 맵으로 정교화. 실제 위치/왜곡 검수 대기.",
+  "modification": "승인 원본의 기존 메시·좌표·법선·인덱스·스케일을 바꾸지 않고 소재별 금속성·거칠기·기본색 및 미세 정점색 변화 추가. 원본 UV 없음으로 텍스처 맵은 생성하지 않음. 추가 수정: 기존 메시와 정점색 유지, 사선 평면 투영 UV 생성, 소재별 128px RGB 내장 기본색/금속성·거칠기/미세 요철 맵 추가. 투영 왜곡·이음새와 로블록스 수입 표시 미검증. 재질 개선 2차: 목재 결의 방향성, 감개 띠 명암, 금속 미세 흠집과 마모, 지정 장식면의 기하학 음각 테두리 및 반복 문양을 3종 내장 맵으로 정교화. 실제 위치/왜곡 검수 대기. 추가 형상 가공: 기존 중앙 손잡이 감개의 입체 굴곡. 기존 정점 위치와 법선을 연속 변형, 인덱스·텍스처·UV·노드 스케일 유지. 시각 검수 대기.",
   "vertexColorCount": 1438,
   "materials": [
     {
@@ -62,7 +62,7 @@
   "registrationApproved": false,
   "visualQualityApproved": false,
   "nativeRuntimeVerified": false,
-  "previousDerivedSha256": "a57874a62f10abac44f88ba0095c4e95ca80e0a91b19d98a8be47f5766c0fc90",
+  "previousDerivedSha256": "1099972252acd5248ff73de73430cfd49c0f69d14559a91334eb7d90273f7331",
   "textureResolution": [
     128,
     128
@@ -97,5 +97,13 @@
       "engravedBorder": false,
       "wornEdges": false
     }
-  ]
+  ],
+  "geometryDetailRevision": 1,
+  "geometryDetail": {
+    "changedVertices": 190,
+    "triangles": 728,
+    "maxLocalDisplacement": 0.000048042945211572625,
+    "faceOrientationCheck": true,
+    "sourceHashVerified": true
+  }
 }
