@@ -6501,10 +6501,25 @@ function playStory(ev)
 		metal.Rotation = 90
 		metal.Parent = faceEdge
 	end
+	-- [실제 원화 프레임] 등록된 투명 황동 원화를 초상 위에 직접 장착한다.
+	-- 카드 상세의 금속 장정은 중앙이 투명해 얼굴과 직업 복장을 가리지 않는다.
+	local portraitFrameId = AssetIds["CardArt/ui_frame_card_detail"]
+	if portraitFrameId then
+		local art = Instance.new("ImageLabel")
+		art.Name = "StoryPortraitBrassArt"
+		art.BackgroundTransparency = 1
+		art.BorderSizePixel = 0
+		art.Size = UDim2.fromScale(1, 1)
+		art.Image = "rbxassetid://" .. tostring(portraitFrameId)
+		art.ScaleType = Enum.ScaleType.Stretch
+		art.ZIndex = 65
+		art.Active = false
+		art.Parent = portraitSlot
+	end
 	local function placePortrait(face)
 		face.AnchorPoint = Vector2.zero
-		face.Position = UDim2.fromOffset(3, 3)
-		face.Size = UDim2.new(1, -6, 1, -6)
+		face.Position = UDim2.fromScale(0.055, 0.045)
+		face.Size = UDim2.fromScale(0.89, 0.91)
 		face.ZIndex = 64
 		face.Parent = portraitSlot
 	end
