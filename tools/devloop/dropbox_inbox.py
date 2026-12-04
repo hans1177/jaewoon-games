@@ -409,7 +409,7 @@ def main():
     # 목록 조회 성공 뒤 사라진 해전 검수 대기 원본만 다시 제작 대상으로 돌린다.
     # 승인/등록 완료 기록 및 다른 종류의 자산에는 관여하지 않는다.
     for path, record in state["files"].items():
-        if (re.fullmatch(r"/Vibe2Transfer/inbox/Naval/sea_[a-z0-9_]+_(?:near|mid|far)\.glb", path)
+        if (entries and re.fullmatch(r"/Vibe2Transfer/inbox/Naval/sea_[a-z0-9_]+_(?:near|mid|far)\.glb", path)
                 and record.get("status") == "pending_model_proof" and path.lower() not in by_path):
             record.update(status="recheck", reason="해전 원본 인입 위치에서 확인되지 않음")
     for e in entries:
