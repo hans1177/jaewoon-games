@@ -2793,3 +2793,16 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `portraits/` | comp_h_malabar.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_h_malabar.png |
 | `portraits/` | comp_h_new_spain.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_h_new_spain.png |
 | `portraits/` | comp_h_japan.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_h_japan.png |
+| `portraits/` | comp_h_portugal.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_h_portugal.png |
+| `portraits/` | comp_n_france.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_n_france.png |
+| `portraits/` | comp_n_japan.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_n_japan.png |
+| `portraits/` | comp_n_england.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_n_england.png |
+| `portraits/` | comp_n_china.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_n_china.png |
+| `portraits/` | comp_n_portugal.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_n_portugal.png |
+| `portraits/` | comp_n_swahili.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_n_swahili.png |
+| `portraits/` | comp_n_malabar.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_n_malabar.png |
+| `portraits/` | comp_n_korea.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_n_korea.png |
+| `portraits/` | comp_n_netherlands.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_n_netherlands.png |
+| `portraits/` | comp_n_spain.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_n_spain.png |
+| `portraits/` | comp_n_ottoman.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_n_ottoman.png |
+| `portraits/` | comp_n_new_spain.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/comp_n_new_spain.png |
