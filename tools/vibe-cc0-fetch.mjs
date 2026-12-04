@@ -15,7 +15,7 @@ import {BlockList,isIP} from 'node:net';
 import {Readable} from 'node:stream';
 import {spawnSync} from 'node:child_process';
 import {pathToFileURL,fileURLToPath} from 'node:url';
-import {libraryDir,scanLibrary,checkLicense,approvedLibraryParents,extractZipSafe,hasOtherTerms,approvePack} from './vibe-cc0-library.mjs';
+import {libraryDir,scanLibrary,checkLicense,ownedSourceIds,approvedLibraryParents,extractZipSafe,hasOtherTerms,approvePack} from './vibe-cc0-library.mjs';
 
 const here=path.dirname(fileURLToPath(import.meta.url));
 const isCc0=l=>/^CC0(?:-1\.0)?$/i.test(String(l||''));
@@ -261,7 +261,8 @@ export async function acquire(src,libDir,{allowLocal=false,maxBytes=500*1024*102
 }
 
 export function plan({registry,repoRoot,libDir,family=null,sourceId=null,max=2,design=null,wanted=null,minPerFamily=JSON.parse(fs.readFileSync(path.join(here,'vibe-cc0-shortage.json'),'utf8')).minPerFamily,allowLocal=false}){
-  const have=new Set(fs.existsSync(libDir)?fs.readdirSync(libDir):[]);
+  const have=ownedSourceIds(registry,repoRoot,libDir);
+  for(const name of fs.existsSync(libDir)?fs.readdirSync(libDir):[])have.add(name);
   const counts=countByFamily(registry,repoRoot,libDir);
   const short=shortages(counts,minPerFamily).filter(s=>!family||s.family===family.toUpperCase());
   const picks=[];
@@ -357,6 +358,9 @@ if(import.meta.url===pathToFileURL(process.argv[1]||'').href){
     if(!a.includes('--execute')){console.log('VIBE_CC0_FETCH_PLAN_ONLY (--execute 를 주면 받는다)');process.exit(0)}
     const results=[];
     for(const p of picks){
+      const currentRegistry=JSON.parse(fs.readFileSync('company-asset-library.json','utf8'));
+      const owned=ownedSourceIds(currentRegistry,repoRoot,libDir);
+      if(owned.has(p.src.id)){console.log(JSON.stringify({id:p.src.id,status:'SKIPPED_SHARED_SOURCE'}));continue;}
       const result=await acquire(p.src,libDir);
       results.push(result);
       console.log(JSON.stringify(result));
@@ -370,7 +374,7 @@ if(import.meta.url===pathToFileURL(process.argv[1]||'').href){
     if(failed||gaps){
       console.error('VIBE_CC0_FETCH_BLOCKED 원본 확보 실패 또는 부족 출처 남음 — 기존 원본 보존, 다음 정기 회차에서 재검사');
       process.exitCode=1;
-    }else if(!picks.length){
+    }else if(!results.length){
       console.log('VIBE_CC0_FETCH_NO_WORK (새 다운로드 대상 없음)');
     }else{
       console.log('VIBE_CC0_FETCH_DONE (검증 원본 자동 승인, 게임 승격 별도)');
