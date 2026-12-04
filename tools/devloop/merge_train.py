@@ -119,11 +119,32 @@ def maintenance_ready(repo):
             return 0
         result = {"items": [{"number": n} for n in dict.fromkeys(numbers)]}
     else:
-        query = urlencode({"q": f"repo:{repo} is:pr is:open base:main draft:false author:hans1177", "sort": "updated", "order": "desc", "per_page": 100})
-        rc, result = gh(f"search/issues?{query}")
+        search = {"q": f"repo:{repo} is:pr is:open base:main draft:false author:hans1177", "sort": "updated", "order": "desc", "per_page": 100}
+        rc, result = gh(f"search/issues?{urlencode(search)}")
         if rc or result.get("incomplete_results") or not isinstance(result.get("items"), list):
             print("MAINTENANCE_AUTO_MERGE=SEARCH_UNVERIFIED")
             return 1
+        # 최근 100건 뒤의 후보도 기존 10분 정기 회차마다 한 페이지씩 우선 확인한다.
+        # 한 회차의 검색 비용은 두 페이지로 제한하고 이벤트 후보 및 병합 권한은 그대로 유지한다.
+        total = result.get("total_count")
+        if type(total) is int and total > 100 and len(result["items"]) == 100:
+            pages = min(10, (total + 99) // 100)
+            page = 2 + (int(time.time()) // 600) % (pages - 1)
+            rc, older = gh(f"search/issues?{urlencode(dict(search, page=page))}")
+            if not rc and not older.get("incomplete_results") and isinstance(older.get("items"), list):
+                seen = set()
+                candidates = []
+                for item in older["items"] + result["items"]:
+                    number = item.get("number") if isinstance(item, dict) else None
+                    if type(number) is int and number > 0 and number not in seen:
+                        seen.add(number)
+                        candidates.append(item)
+                result["items"] = candidates
+                print(f"MAINTENANCE_AUTO_MERGE_SEARCH_PAGE={page}/{pages}")
+            else:
+                print(f"MAINTENANCE_AUTO_MERGE_SEARCH_PAGE_UNVERIFIED={page}")
+            if total > 1000:
+                print("MAINTENANCE_AUTO_MERGE_SEARCH_LIMIT=1000")
     required_base = {".github/workflows/vibe-qa.yml", ".github/workflows/vibe-regression.yml", ".github/workflows/game-development-sync.yml", ".github/workflows/company-security-immune.yml", ".github/workflows/main-write-guard.yml"}
     core = {"tools/vibe-brain.mjs", "qa/vibe-brain.test.mjs"}
     design = "tools/company-nemotron-design-review.mjs"
