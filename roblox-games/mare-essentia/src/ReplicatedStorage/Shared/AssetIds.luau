@@ -90,6 +90,8 @@ return {
 	["CardArt/ea_34"] = 107221237087817,
 	["CardArt/ea_43"] = 125285585149508,
 	["CardArt/ency_bg_book"] = 79077085920470,
+	["CardArt/ency_map_world"] = 79088859524892,
+	["CardArt/ency_scale_people"] = 140313016142552,
 	["CardArt/eu_01"] = 127738728463764,
 	["CardArt/eu_02"] = 114011439419362,
 	["CardArt/eu_03"] = 108123992109157,
