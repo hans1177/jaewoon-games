@@ -38,6 +38,42 @@ test('도구·점검 스크립트', () => {
   assert.ok(fs.existsSync('tools/devloop/placement_autofix.py'));
   const steps = JSON.parse(fs.readFileSync(`${root}/tools/devloop/studio-scripts/asset-autocheck.json`, 'utf8'));
   assert.ok(steps.filter(s => s.type === 'luau' && s.ctx === 'Server').length >= 10);
+  const script = String.raw`
+import csv, json, os, runpy, tempfile
+from pathlib import Path
+source = runpy.run_path("tools/devloop/auto_placement_status.py")
+with tempfile.TemporaryDirectory() as tmp:
+    game = Path(tmp)
+    (game/"assets").mkdir()
+    (game/"docs"/"assets").mkdir(parents=True)
+    (game/"assets"/"assets-registered.json").write_text("{}", encoding="utf-8")
+    (game/"assets-registered.json").write_text(json.dumps({"assets":{}}), encoding="utf-8")
+    names = ["arabian","atlantic_islands","baltic","bengal","biscay","brazil","cape","caribbean"]
+    rows = [{"scene":"해전","owner":n,"group":"Naval","name":"sea_"+n+"_far","file":"Naval/sea_"+n+"_far.glb","purpose":"원경","required":"필수","status":"없음"} for n in names]
+    table = game/"docs"/"auto_placement_needed.csv"
+    with table.open("w",encoding="utf-8",newline="") as handle:
+        writer=csv.DictWriter(handle,fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    entries={"/Vibe2Transfer/inbox/Naval/sea_"+n+"_far.glb":{"kind":"Naval","file":"sea_"+n+"_far.glb","sha256":"a"*64,"status":"pending_model_proof"} for n in names[:5]}
+    ledger=game/"assets"/"dropbox-imported.json"
+    ledger.write_text(json.dumps({"files":entries}),encoding="utf-8")
+    fn=source["main"]
+    fn.__globals__.update(GAME=str(game),CSV=str(table),SEED=str(game/"assets-wanted.auto.json"),BOARD=str(game/"docs"/"assets"/"auto_fill_board.md"),UNUSED=str(game/"docs"/"assets"/"unused_assets.md"))
+    fn()
+    seed=json.loads((game/"assets-wanted.auto.json").read_text(encoding="utf-8"))
+    assert [r["id"] for r in seed]==["auto-slot-sea_"+n+"_far" for n in names[5:]]
+    board=(game/"docs"/"assets"/"auto_fill_board.md").read_text(encoding="utf-8")
+    assert "검수 대기(미등록): 5개" in board and "| 해전 | 8 | 0 |" in board
+    assert all(r["status"]=="없음" for r in csv.DictReader(table.open(encoding="utf-8")))
+    entries[next(iter(entries))]["status"]="recheck"
+    ledger.write_text(json.dumps({"files":entries}),encoding="utf-8")
+    fn()
+    seed=json.loads((game/"assets-wanted.auto.json").read_text(encoding="utf-8"))
+    assert seed[0]["id"]=="auto-slot-sea_arabian_far"
+`;
+  const result = spawnSync('python3', ['-c', script], {encoding:'utf8'});
+  assert.equal(result.status, 0, result.error?.message || result.stderr);
 });
 
 test('스튜디오 실측 누락 경관만 기존 제작 순환에서 우선한다', () => {
