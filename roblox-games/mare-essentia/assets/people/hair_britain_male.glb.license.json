@@ -1,0 +1,42 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "hans1177 (owner)",
+  "source": "dropbox:/Vibe2Transfer/inbox/People/hair_britain_male.glb",
+  "sha256": "f91995ccced4890ff1bfdb2bf6e6b1c73625d7984531094bbf1b9ba2132fae97",
+  "note": "오너 드롭박스 자동 인입(dropbox_inbox.py) — 자동 검사 통과",
+  "dropboxOriginalProof": {
+    "license": "PROJECT_ORIGINAL_ART",
+    "source": "owner-directed-original-resident-appearance",
+    "author": "ChatGPT",
+    "tool": "Original GLB direct material separation and neutral strand texture reauthoring; Python trimesh Pillow",
+    "date": "2026-12-01",
+    "ownerDirective": "2026-11-30",
+    "projectOriginal": true,
+    "sourceSha256": "f91995ccced4890ff1bfdb2bf6e6b1c73625d7984531094bbf1b9ba2132fae97",
+    "sourceGitBlobSha1": "3f95def6625f931377836a32fbbda2c57204670d",
+    "bytes": 3124868,
+    "triangles": 2048,
+    "reviewStatus": "HOLD_PENDING_VISUAL_AND_R15_QA",
+    "localChecks": {
+      "glbRoundTrip": "PASS",
+      "finiteVertices": "PASS",
+      "nondegenerateTriangles": "PASS",
+      "uvAnd1024ColorTexture": "PASS",
+      "normalAndRoughnessMetallicTextures": "PASS",
+      "actualStudioR15Fit": "UNVERIFIED",
+      "historicalFit": "UNVERIFIED",
+      "visualQualityApproval": "UNVERIFIED",
+      "geometryPreserved": "PASS",
+      "fiberTrimSeparation": "PASS",
+      "neutralHairColorMap": "PASS",
+      "uvPreserved": "PASS",
+      "originalNormalRoughnessPreserved": "PASS",
+      "originalTrimColorPreserved": "PASS"
+    },
+    "note": "Original tied short queue with woven ribbon, separate hat retained",
+    "parentSourceSha256": "d192995b103e418633fbbcf825dd723561492d9bf35954f0c4880225d0443ac0",
+    "parentSourceGitBlobSha1": "b5aee811f79f618bd9cb3981f6794c30f1a02a97",
+    "derived": true,
+    "modification": "Preserved geometry and UV; neutral bright hair-fiber base color; separate fixed-color trim; original normal and roughness maps retained"
+  }
+}

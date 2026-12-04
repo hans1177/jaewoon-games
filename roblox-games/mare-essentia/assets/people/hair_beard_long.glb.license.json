@@ -1,0 +1,74 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "hans1177 (owner)",
+  "source": "dropbox:/Vibe2Transfer/inbox/People/hair_beard_long.glb",
+  "sha256": "afda4b40859c0a41c35d6feb887829238d6a69d3c74583f893b8dfa2cd5668ca",
+  "note": "오너 드롭박스 자동 인입(dropbox_inbox.py) — 자동 검사 통과",
+  "dropboxOriginalProof": {
+    "license": "PROJECT_ORIGINAL_ART",
+    "source": "owner-directed-original-resident-appearance",
+    "author": "ChatGPT",
+    "tool": "Direct original sculpted cross-section mesh; reused existing project PBR material",
+    "date": "2026-12-01",
+    "ownerDirective": "2026-11-30",
+    "projectOriginal": true,
+    "sourceSha256": "afda4b40859c0a41c35d6feb887829238d6a69d3c74583f893b8dfa2cd5668ca",
+    "sourceGitBlobSha1": "9cece35c67273bd09fea4ecb3bb75edc6a180d88",
+    "bytes": 593184,
+    "triangles": 5120,
+    "parentAsset": "hair_hanse_male.glb",
+    "parentSha256": "950086a8b3953053b169ffb42fae8835cb079d0848545404c5baffe75deee907",
+    "transformHistory": [
+      "new individually shaped facial hair geometry; original parent mesh untouched",
+      "exact reuse of parent base color, normal and metallic-roughness texture pixels"
+    ],
+    "reviewStatus": "HOLD_PENDING_VISUAL_AND_R15_QA",
+    "localChecks": {
+      "glbRoundTrip": "PASS",
+      "finiteVertices": "PASS",
+      "nondegenerateTriangles": "PASS",
+      "watertightAndWinding": "PASS",
+      "uvAnd1024ColorTexture": "PASS",
+      "normalAndRoughnessMetallicTextures": "PASS",
+      "originalMaterialPixelsIdentical": "PASS",
+      "fiberMeshNaming": "PASS",
+      "actualStudioR15Fit": "UNVERIFIED",
+      "historicalFit": "UNVERIFIED",
+      "visualQualityApproval": "UNVERIFIED",
+      "registeredBeardVisualOverlap": "UNVERIFIED"
+    },
+    "note": "Full flowing long chin beard with scalloped strand relief; no eyes or upper-lip coverage.",
+    "bounds": [
+      [
+        -0.32956,
+        -0.943,
+        -0.54838
+      ],
+      [
+        0.3192,
+        -0.165,
+        -0.26714
+      ]
+    ],
+    "pbrVersion": 5,
+    "pbrColorMap": [
+      "5282a8bbecf1b374ccac1d890e0fe6483a1e51bfe333425ccae6247f378a1a81"
+    ],
+    "pbrNormalMap": [
+      "a235d1a97f709ca0d0f8da36de422a120ed39b440d9e4253b34b77056d381595"
+    ],
+    "pbrRoughnessMetallicMap": [
+      "7f894ce3d6176dcd8fc0817dea81048aac6d0744680ecdad00d4aedc004234be"
+    ],
+    "optimization": {
+      "parentSha256": "9a1bba6f535cc611c1d96cb6c791d7b54790df94d144b21335041f841401e6a6",
+      "originalTriangles": 6144,
+      "triangles": 5120,
+      "method": "preserve extrema, UV and texture bytes; remove low curvature longitudinal rings",
+      "maxRingInterpolationError": 0.000718680617865175,
+      "boundsPreserved": true,
+      "closedMesh": true,
+      "textureBytesPreserved": true
+    }
+  }
+}
