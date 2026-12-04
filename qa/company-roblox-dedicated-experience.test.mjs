@@ -2453,6 +2453,15 @@ test('Mare naval touch controls avoid HUD overlap and card acquisition never for
   assert.match(story,/art.Active = false/);
   assert.match(story,/art.Parent = portraitSlot/);
   assert.match(story,/face.ZIndex = 64/);
+  assert.match(game,/function H\.storyPresentationProfile\(ev\)/,'existing event presentation owner classifies reusable story profiles');
+  const presentation=game.slice(game.indexOf('function H.storyPresentationProfile(ev)'),game.indexOf('-- [역사 시네마틱',game.indexOf('function H.storyPresentationProfile(ev)')));
+  for(const type of ['naval','diplomacy','trade','exploration','companion','history','disaster','treasure','blackmarket','voyage']){
+    assert.ok(presentation.includes(type+' = {'), 'event presentation profile '+type);
+  }
+  assert.match(game,/local selection = if profile\.kind == "naval" or profile\.kind == "disaster"/,'naval and disaster use the registered naval stage assets');
+  assert.match(game,/profile\.panelTop, profile\.panelBottom/,'dialogue frame material is selected per event profile');
+  assert.match(game,/local compact = storyViewport\.Y < 460 or storyViewport\.X < 520/,'portrait and narrow mobile layouts use compact dialogue rules');
+  assert.match(game,/local confirmWidth = math\.clamp\(math\.floor\(vp\.X \* 0\.38\), 112, 144\)/,'world event action button scales on narrow screens');
   assert.match(story,/nameTag.Text = if narration then "항해 기록" else npcName/);
   assert.match(story,/local recordHistory = if liveScene then H.questCinematic\(picture, ev, overlay\) else H.historyCinematic\(picture, ev\)/);
   assert.match(story,/ev.submit\(ch.index\) else call\("PlayStory", \{ eventId = ev.id, choice = ch.index \}\)/);
