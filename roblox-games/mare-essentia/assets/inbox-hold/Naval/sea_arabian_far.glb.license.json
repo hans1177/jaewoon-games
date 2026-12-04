@@ -1,0 +1,227 @@
+{
+  "license": "CC0-1.0",
+  "author": "Kenney",
+  "source": "https://kenney.nl/assets/pirate-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "path": "roblox-games/mare-essentia/assets/naval/rocks-sand-a.glb",
+      "source": "https://kenney.nl/assets/pirate-kit",
+      "originalUrl": "https://github.com/Hidencod/tge-assets/blob/main/packs/pirate-kit/rocks-sand-a.glb",
+      "license": "CC0-1.0",
+      "sha256": "b8e9749126dadcf5524a41d307e9c5360895271a92177d79fc8f8be6d81ac721",
+      "gitBlobSha": "adcc106a71647d1df305966bf69322a594b95a32"
+    },
+    {
+      "path": "roblox-games/mare-essentia/assets/naval/rocks-sand-b.glb",
+      "source": "https://kenney.nl/assets/pirate-kit",
+      "originalUrl": "https://github.com/Hidencod/tge-assets/blob/main/packs/pirate-kit/rocks-sand-b.glb",
+      "license": "CC0-1.0",
+      "sha256": "54ffeb6772fffa09abe2753891ce640514dd33891f0f616fa0a1b2da40d54b57",
+      "gitBlobSha": "cbd3a76fa4c7f098aacfded108967f8cc388587c"
+    },
+    {
+      "path": "roblox-games/mare-essentia/assets/naval/rocks-sand-c.glb",
+      "source": "https://kenney.nl/assets/pirate-kit",
+      "originalUrl": "https://github.com/Hidencod/tge-assets/blob/main/packs/pirate-kit/rocks-sand-c.glb",
+      "license": "CC0-1.0",
+      "sha256": "5fb7664bfeee4f29c8c21ba0f6f8d907cd511b7872e709738a01f896c64e8210",
+      "gitBlobSha": "6b5c22ebf6409d305d33210f72f5256f2534a92f"
+    },
+    {
+      "path": "roblox-games/mare-essentia/assets/naval/patch-sand.glb",
+      "source": "https://kenney.nl/assets/pirate-kit",
+      "originalUrl": "https://github.com/Hidencod/tge-assets/blob/main/packs/pirate-kit/patch-sand.glb",
+      "license": "CC0-1.0",
+      "sha256": "b9d645e49421ba8df70feaa45ef5d09717b689f536b916396f1a6ca2c76ae1d9",
+      "gitBlobSha": "23f8466a01248033e5f035b17fd4163995870be7"
+    }
+  ],
+  "sourceRevision": "aadfdcbdcc5afdc509ede6033691863739a6824e",
+  "modification": "Merged approved sand rock and beach meshes; authored nonuniform placement/scale/rotation for a distant dry coastal silhouette. Transformed normals and tangents, preserved original UV and shared embedded colormap. No new primitive meshes.",
+  "transformHistory": [
+    [
+      "patch-sand",
+      [
+        -37,
+        0,
+        0
+      ],
+      [
+        4.8,
+        2,
+        3.3
+      ],
+      -0.1
+    ],
+    [
+      "patch-sand",
+      [
+        -12,
+        0,
+        2
+      ],
+      [
+        4.5,
+        2.2,
+        3.8
+      ],
+      0.09
+    ],
+    [
+      "patch-sand",
+      [
+        15,
+        0,
+        1
+      ],
+      [
+        4.4,
+        2.1,
+        3.6
+      ],
+      -0.16
+    ],
+    [
+      "patch-sand",
+      [
+        37,
+        0,
+        -3
+      ],
+      [
+        3.8,
+        1.5,
+        3
+      ],
+      0.35
+    ],
+    [
+      "rocks-sand-c",
+      [
+        -45,
+        0.1,
+        -2
+      ],
+      [
+        3.6,
+        2,
+        3.1
+      ],
+      0.6
+    ],
+    [
+      "rocks-sand-a",
+      [
+        -31,
+        0.3,
+        2
+      ],
+      [
+        5.2,
+        5.8,
+        4
+      ],
+      -0.35
+    ],
+    [
+      "rocks-sand-b",
+      [
+        -12,
+        0.4,
+        4
+      ],
+      [
+        5.3,
+        7.1,
+        4.1
+      ],
+      0.18
+    ],
+    [
+      "rocks-sand-c",
+      [
+        7,
+        0.2,
+        -2
+      ],
+      [
+        3.9,
+        3.3,
+        3.9
+      ],
+      -0.6
+    ],
+    [
+      "rocks-sand-a",
+      [
+        20,
+        0.3,
+        3
+      ],
+      [
+        4.9,
+        5.4,
+        3.9
+      ],
+      0.7
+    ],
+    [
+      "rocks-sand-b",
+      [
+        36,
+        0.1,
+        1
+      ],
+      [
+        3.7,
+        4.2,
+        3.2
+      ],
+      -0.95
+    ],
+    [
+      "rocks-sand-c",
+      [
+        47,
+        0.05,
+        -4
+      ],
+      [
+        2.7,
+        1.8,
+        2.4
+      ],
+      0.25
+    ]
+  ],
+  "sha256": "6b565771fef1a52e835daf24173097f50325e3f7cf124b9e9de18b89a8dfc0a6",
+  "bytes": 394040,
+  "triangles": 3912,
+  "vertexCount": 7476,
+  "textureSha256": "451e1d7a53b8e76f4b2ee58742e241509fee5f82cf2cee6e3f7aca86ba718abe",
+  "bounds": {
+    "min": [
+      -55.495371561925616,
+      0,
+      -14.995280918056032
+    ],
+    "max": [
+      51.71874559981656,
+      26.772369027137753,
+      14.54222636038364
+    ]
+  },
+  "candidateTargetIds": [
+    "Naval/sea_arabian_far"
+  ],
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "registration": "PENDING_SOURCE_AND_VISUAL_REVIEW",
+  "limitations": [
+    "Dry coastal terrain study only; regional forts and wind tower buildings not included; no exact Arabian coastal landscape or mobile visual review yet.",
+    "Texture pixel color count not independently decoded.",
+    "Dropbox importer currently does not preserve derived source sidecar; do not publish from this hold file."
+  ]
+}
