@@ -2941,3 +2941,11 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `cardart/` | event_royal_patron.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_royal_patron.jpg |
 | `cardart/` | event_regime_change.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_regime_change.jpg |
 | `cardart/` | event_bank_crash.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_bank_crash.jpg |
+| `cardart/` | event_sunk_cargo.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_sunk_cargo.jpg |
+| `cardart/` | event_yellow_fever.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_yellow_fever.jpg |
+| `cardart/` | event_scurvy.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_scurvy.jpg |
+| `cardart/` | event_smallpox.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_smallpox.jpg |
+| `cardart/` | event_blockade.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_blockade.jpg |
+| `cardart/` | event_embargo.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_embargo.jpg |
+| `cardart/` | event_uprising.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_uprising.jpg |
+| `cardart/` | event_mutiny.jpg | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/CardArt/event_mutiny.jpg |
