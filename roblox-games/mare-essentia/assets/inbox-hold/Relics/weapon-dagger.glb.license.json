@@ -17,11 +17,11 @@
     }
   ],
   "sourceSha256": "7b9a26d5c5b1f267669c476cbd801af5ff10cede7610cbee28994efe3d254266",
-  "sha256": "f6f2119a1d1cc1e398cc3e70e447d4c2e65a5acf0729d89028b60c4fd6e4ef2e",
+  "sha256": "e1408a68e0ae338e8fae23bc1611352fb28197d5ba6434fd5ecfe2641689d892",
   "bytes": 816124,
   "triangles": 726,
   "materialCount": 5,
-  "modification": "승인 원본의 기존 메시·좌표·법선·인덱스·스케일을 바꾸지 않고 소재별 금속성·거칠기·기본색 및 미세 정점색 변화 추가. 원본 UV 없음으로 텍스처 맵은 생성하지 않음. 추가 수정: 기존 메시와 정점색 유지, 사선 평면 투영 UV 생성, 소재별 128px RGB 내장 기본색/금속성·거칠기/미세 요철 맵 추가. 투영 왜곡·이음새와 로블록스 수입 표시 미검증.",
+  "modification": "승인 원본의 기존 메시·좌표·법선·인덱스·스케일을 바꾸지 않고 소재별 금속성·거칠기·기본색 및 미세 정점색 변화 추가. 원본 UV 없음으로 텍스처 맵은 생성하지 않음. 추가 수정: 기존 메시와 정점색 유지, 사선 평면 투영 UV 생성, 소재별 128px RGB 내장 기본색/금속성·거칠기/미세 요철 맵 추가. 투영 왜곡·이음새와 로블록스 수입 표시 미검증. 재질 개선 2차: 목재 결의 방향성, 감개 띠 명암, 금속 미세 흠집과 마모, 지정 장식면의 기하학 음각 테두리 및 반복 문양을 3종 내장 맵으로 정교화. 실제 위치/왜곡 검수 대기.",
   "vertexColorCount": 1395,
   "materials": [
     {
@@ -84,7 +84,7 @@
   "registrationApproved": false,
   "visualQualityApproved": false,
   "nativeRuntimeVerified": false,
-  "previousDerivedSha256": "424c8e4705cf9be14173f69729a6dc3131c3aaa61793e742b58a3c9acedb0455",
+  "previousDerivedSha256": "f6f2119a1d1cc1e398cc3e70e447d4c2e65a5acf0729d89028b60c4fd6e4ef2e",
   "textureResolution": [
     128,
     128
@@ -95,5 +95,43 @@
     "metallicRoughness",
     "normal"
   ],
-  "uvVertexCount": 1395
+  "uvVertexCount": 1395,
+  "textureDetailRevision": 2,
+  "decorativeTextureDetails": [
+    {
+      "material": "DarkSteel",
+      "grain": false,
+      "binding": false,
+      "engravedBorder": true,
+      "wornEdges": true
+    },
+    {
+      "material": "DarkWood",
+      "grain": true,
+      "binding": false,
+      "engravedBorder": false,
+      "wornEdges": true
+    },
+    {
+      "material": "LightWood",
+      "grain": true,
+      "binding": true,
+      "engravedBorder": false,
+      "wornEdges": true
+    },
+    {
+      "material": "LightSteel",
+      "grain": false,
+      "binding": false,
+      "engravedBorder": false,
+      "wornEdges": true
+    },
+    {
+      "material": "Steel",
+      "grain": false,
+      "binding": false,
+      "engravedBorder": false,
+      "wornEdges": true
+    }
+  ]
 }

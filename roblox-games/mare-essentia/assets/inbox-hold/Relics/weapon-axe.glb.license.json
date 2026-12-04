@@ -17,11 +17,11 @@
     }
   ],
   "sourceSha256": "6bf561bb3d4c1d1cfbc32d925f2afb47fa06b1ddabe180426d4cc4d3cfd12ee1",
-  "sha256": "b848db747383171ad1fba491a45c84a3b0f1ef2c4db11dea4e72683d530ceb5b",
+  "sha256": "bbba1839ec376b4fba7f480479f4d28a09f30d77b9deb230e80e2b78a8b3b712",
   "bytes": 702780,
   "triangles": 1130,
   "materialCount": 4,
-  "modification": "승인 원본의 기존 메시·좌표·법선·인덱스·스케일을 바꾸지 않고 소재별 금속성·거칠기·기본색 및 미세 정점색 변화 추가. 원본 UV 없음으로 텍스처 맵은 생성하지 않음. 추가 수정: 기존 메시와 정점색 유지, 사선 평면 투영 UV 생성, 소재별 128px RGB 내장 기본색/금속성·거칠기/미세 요철 맵 추가. 투영 왜곡·이음새와 로블록스 수입 표시 미검증.",
+  "modification": "승인 원본의 기존 메시·좌표·법선·인덱스·스케일을 바꾸지 않고 소재별 금속성·거칠기·기본색 및 미세 정점색 변화 추가. 원본 UV 없음으로 텍스처 맵은 생성하지 않음. 추가 수정: 기존 메시와 정점색 유지, 사선 평면 투영 UV 생성, 소재별 128px RGB 내장 기본색/금속성·거칠기/미세 요철 맵 추가. 투영 왜곡·이음새와 로블록스 수입 표시 미검증. 재질 개선 2차: 목재 결의 방향성, 감개 띠 명암, 금속 미세 흠집과 마모, 지정 장식면의 기하학 음각 테두리 및 반복 문양을 3종 내장 맵으로 정교화. 실제 위치/왜곡 검수 대기.",
   "vertexColorCount": 2173,
   "materials": [
     {
@@ -73,7 +73,7 @@
   "registrationApproved": false,
   "visualQualityApproved": false,
   "nativeRuntimeVerified": false,
-  "previousDerivedSha256": "70a8e678c4451b4ab7c10a9af681754c4b2a824748a1989d87103753da5efde8",
+  "previousDerivedSha256": "b848db747383171ad1fba491a45c84a3b0f1ef2c4db11dea4e72683d530ceb5b",
   "textureResolution": [
     128,
     128
@@ -84,5 +84,36 @@
     "metallicRoughness",
     "normal"
   ],
-  "uvVertexCount": 2173
+  "uvVertexCount": 2173,
+  "textureDetailRevision": 2,
+  "decorativeTextureDetails": [
+    {
+      "material": "DarkWood",
+      "grain": true,
+      "binding": false,
+      "engravedBorder": false,
+      "wornEdges": true
+    },
+    {
+      "material": "LightWood",
+      "grain": true,
+      "binding": true,
+      "engravedBorder": false,
+      "wornEdges": true
+    },
+    {
+      "material": "Steel",
+      "grain": false,
+      "binding": false,
+      "engravedBorder": false,
+      "wornEdges": true
+    },
+    {
+      "material": "LightSteel",
+      "grain": false,
+      "binding": false,
+      "engravedBorder": false,
+      "wornEdges": true
+    }
+  ]
 }
