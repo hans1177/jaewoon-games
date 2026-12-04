@@ -638,6 +638,12 @@ test('Roblox runtime planners reuse current central QA and keep responsibility-l
 
   assert.equal(roadmap.minimumNecessaryProcedurePolicy?.qaAndReview?.reviewMayNotBecomeRoutineSerializationPoint,true);
   assert.equal(roadmap.minimumNecessaryProcedurePolicy?.principles?.unrelatedProcedureMayNotDelayDevelopment,true);
+  const optimizationPrinciples=roadmap.minimumNecessaryProcedurePolicy.principles;
+  const optimizationProjection=JSON.parse(read('company-learning/company-architecture-map.json')).minimumNecessaryProcedurePolicyProjection;
+  for(const key of ["allExistingValidationProceduresSubjectToImpactScopedOptimization","mandatorySecurityAndRequiredAcceptanceEvidencePreserved","validationOptimizationRequiresMeasuredCostAndEquivalentRequiredCoverage"]){
+    assert.equal(optimizationPrinciples[key],true,key);
+    assert.equal(optimizationProjection[key],true,key);
+  }
 });
 
 
