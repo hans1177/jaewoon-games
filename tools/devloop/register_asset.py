@@ -134,7 +134,7 @@ def check_refined_private(game, candidate, target=None, resume=False):
                 or resident_rule.get("registrationPurpose") != "UNBOUND_PLATFORM_VALIDATION_ONLY"
                 or resident_rule.get("gameId") != "mare-essentia"
                 or original["assetKey"] not in resident_rule.get("allowedAssetKeys", [])
-                or original["assetKey"] not in ("People/outfit_italy_vest_male", "People/outfit_italy_vest_female")):
+                or original["assetKey"] not in ("People/hair_china_female", "People/hair_china_male", "People/hair_korea_female", "People/hair_colonial_female", "People/hair_nordic_female", "People/hair_nordic_male", "People/outfit_italy_vest_male", "People/outfit_italy_vest_female")):
             raise ValueError("RESIDENT_PRIVATE_POLICY_NOT_AUTHORIZED")
         if (game.name != "mare-essentia" or hold / "People" not in p.parents
                 or p.stem != original["assetKey"].split("/", 1)[1]
@@ -226,7 +226,7 @@ def check_refined_private(game, candidate, target=None, resume=False):
         from glb_tool import refine_resident_trim
         with tempfile.TemporaryDirectory(dir=hold / "People") as temp:
             rebuilt = Path(temp) / p.name
-            refine_resident_trim(str(parent), str(rebuilt), str(game), geometry=True)
+            refine_resident_trim(str(parent), str(rebuilt), str(game), geometry=p.stem.startswith("outfit_"))
             if rebuilt.read_bytes() != data:
                 raise ValueError("RESIDENT_PRIVATE_CANDIDATE_REBUILD_MISMATCH")
     elif (row is None or row.get("source") != source

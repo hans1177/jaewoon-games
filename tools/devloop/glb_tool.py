@@ -1824,6 +1824,53 @@ def refine_resident_trim(src, out, game, geometry=False):
                     roles[mi] = targets[src.stem][name]
         if len(roles)!=len(targets[src.stem]):
             raise ValueError("원본 지정 장식 슬롯 불일치")
+        # [헤어 본체] 장식만 보완하면 과도하게 밝은 모발이 그대로 남는다.
+        # 원본 텍스처 바이트와 형상은 보존하고, 후보의 선형 색상 계수만 조정한다.
+        fiber_tints = {
+            "hair_china_female": (0.48, 0.43, 0.38),
+            "hair_china_male": (0.48, 0.43, 0.38),
+            # 후면 디테일 손실을 줄이기 위해 한국 모발만 색상 감쇠를 완화한다.
+            "hair_korea_female": (0.65, 0.60, 0.54),
+            "hair_colonial_female": (0.58, 0.51, 0.44),
+            "hair_nordic_female": (0.64, 0.57, 0.48),
+            "hair_nordic_male": (0.64, 0.57, 0.48),
+        }
+        fiber_changes = {}
+        for mesh in g.j["meshes"]:
+            if not mesh.get("name", "").startswith("hair_fiber_"):
+                continue
+            for p in mesh["primitives"]:
+                mi = p["material"]
+                if mi in fiber_changes:
+                    continue
+                mat = g.j["materials"][mi]
+                pbr = mat["pbrMetallicRoughness"]
+                if (mi in roles or not mat.get("name", "").startswith("hair_fiber_")
+                        or pbr.get("baseColorFactor") != [1.0, 1.0, 1.0, 1.0]
+                        or pbr.get("metallicFactor") not in (0, 1)
+                        or not all(k in pbr for k in ("baseColorTexture", "metallicRoughnessTexture"))
+                        or "normalTexture" not in mat or mat.get("extensions")
+                        or mat.get("alphaMode", "OPAQUE") != "OPAQUE"):
+                    raise ValueError("원본 모발 소재 슬롯 불일치")
+                tint = [*fiber_tints[src.stem], 1.0]
+                fiber_changes[mi] = {"material": mi, "name": mat["name"],
+                    "beforeColorFactor": list(pbr["baseColorFactor"]), "afterColorFactor": tint,
+                    "beforeMetallicFactor": pbr["metallicFactor"], "afterMetallicFactor": 0.0}
+                pbr["baseColorFactor"] = tint
+                pbr["metallicFactor"] = 0.0
+                # 한국 여성 모발만 뒤/뒤좌/뒤우 촬영에서 세부 결 손실.
+                # 원본 노멀 맵을 재사용하고 후보의 요철 강도만 제한적으로 보완한다.
+                if src.stem == "hair_korea_female":
+                    original_normal = copy.deepcopy(mat["normalTexture"])
+                    if original_normal.get("scale", 1.0) != 1.0:
+                        raise ValueError("한국 모발 원본 노멀 강도 불일치")
+                    # 1.65 시험의 후면 개선 폭이 작아 결 강도를 한 단계 더 높인다.
+                    mat["normalTexture"]["scale"] = 2.5
+                    fiber_changes[mi]["beforeNormalTexture"] = original_normal
+                    fiber_changes[mi]["afterNormalTexture"] = copy.deepcopy(mat["normalTexture"])
+        if not fiber_changes or any(p["material"] in fiber_changes and not mesh.get("name", "").startswith("hair_fiber_")
+                for mesh in g.j["meshes"] for p in mesh["primitives"]):
+            raise ValueError("모발 전용 재질 범위 불일치")
         changes = []
         for mi, role in sorted(roles.items()):
             mat = g.j["materials"][mi]
@@ -1879,8 +1926,19 @@ def refine_resident_trim(src, out, game, geometry=False):
             if i in roles:
                 check.pop("normalTexture")
                 check["pbrMetallicRoughness"].pop("metallicRoughnessTexture")
+            if i in fiber_changes:
+                pbr = check["pbrMetallicRoughness"]
+                change = fiber_changes[i]
+                if pbr["baseColorFactor"] != change["afterColorFactor"] or pbr["metallicFactor"] != 0.0:
+                    raise ValueError("모발 색상 계수 증빙 불일치")
+                pbr["baseColorFactor"] = change["beforeColorFactor"]
+                pbr["metallicFactor"] = change["beforeMetallicFactor"]
+                if "afterNormalTexture" in change:
+                    if check["normalTexture"] != change["afterNormalTexture"]:
+                        raise ValueError("모발 노멀 강도 증빙 불일치")
+                    check["normalTexture"] = change["beforeNormalTexture"]
             if check!=old["materials"][i]:
-                raise ValueError("원본 색상·기존 재질 변경")
+                raise ValueError("허용된 모발 계수 외 원본 재질 변경")
         for p in prims:
             m=new.j["materials"][p["material"]]
             if not ("TEXCOORD_0" in p["attributes"] and "baseColorTexture" in m["pbrMetallicRoughness"] and "metallicRoughnessTexture" in m["pbrMetallicRoughness"] and "normalTexture" in m):
@@ -1897,7 +1955,8 @@ def refine_resident_trim(src, out, game, geometry=False):
               "tool":"Local original GLB material-channel repair","date":"2026-12-02","ownerDirective":"2026-11-30","projectOriginal":True,"derived":True,
               "parentSourceSha256":digest,"parentSourceGitBlobSha1":blob,"sourceSha256":candidate_hash,
               "sourceGitBlobSha1":hashlib.sha1(b"blob "+str(len(data)).encode()+b"\0"+data).hexdigest(),
-              "bytes":len(data),"triangles":len(fb),"materials":changes,"originalGeometryAndTextureBytesPreserved":True,
+              "bytes":len(data),"triangles":len(fb),"materials":changes,"hairFiberMaterials":list(fiber_changes.values()),
+              "originalGeometryAndTextureBytesPreserved":True,
               "reviewStatus":"HOLD_PENDING_VISUAL_AND_R15_QA","registrationStatus":"HOLD_VISUAL_FIT_QA",
               "visualQualityApproved":False,"historicalFitVerified":False,"nativeVisualQa":"UNVERIFIED","r15FitQa":"UNVERIFIED"}
     # [주민 후보 공통 증빙] 경량화·재질 복구 모두 실제 내장 맵을 확인한다. 착용 승인은 별개.

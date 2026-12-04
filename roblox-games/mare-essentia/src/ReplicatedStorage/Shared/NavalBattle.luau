@@ -801,16 +801,16 @@ function NavalBattle.play(opts)
 		local depthCoast = if coast.id == "caribbean" or coast.id == "tropical" or coast.id == "gold_coast" then {
 			{ AssetIds["Terrain/cliff-topdiagonal-rock"] and "cliff-topdiagonal-rock" or "cliff-diagonal-rock", 146, -473, -393 },
 			{ "tree-palmbend", 70, -444, -353 },
-			{ "cliff-cornerinnertop-rock", 124, -471, -388 }, { "cliff-cornertop-rock", 92, 464, 401 },
+			{ "cliff-cornerinnertop-rock", 124, -471, -388 }, { AssetIds["Terrain/cliff-top-rock"] and "cliff-top-rock" or "cliff-cornertop-rock", 92, 464, 401 },
 			{ AssetIds["Terrain/platform-grass"] and "platform-grass" or "rock-largec", 70, 478, 410 },
 		} elseif coast.id == "north_sea" or coast.id == "arctic" or coast.id == "cape" or coast.id == "atlantic_storm" then {
 			{ AssetIds["Terrain/cliff-cornerinnertop-stone"] and "cliff-cornerinnertop-stone" or "cliff-cornerinnertop-rock", 158, 473, -401 },
-			{ "cliff-cornerinnerlarge-rock", 125, -472, 395 },
+			{ AssetIds["Terrain/cliff-stepscorner-rock"] and "cliff-stepscorner-rock" or "cliff-cornerinnerlarge-rock", 125, -472, 395 },
 			{ "cliff-diagonal-rock", 137, 489, -425 },
 			{ AssetIds["Terrain/cliff-waterfalltop-stone"] and "cliff-waterfalltop-stone" or "cliff-waterfall-stone", 123, -500, 384 },
 			{ AssetIds["Terrain/cliff-cave-stone"] and "cliff-cave-stone" or "cliff-cornerlarge-rock", 102, -437, -410 },
 		} else {
-			{ "cliff-diagonal-rock", 146, -488, 375 }, { "cliff-cornerinnertop-rock", 130, 495, -413 },
+			{ "cliff-diagonal-rock", 146, -488, 375 }, { AssetIds["Terrain/cliff-blockhalf-rock"] and "cliff-blockhalf-rock" or "cliff-cornerinnertop-rock", 130, 495, -413 },
 			{ AssetIds["Terrain/cliff-blockslopewalls-rock"] and "cliff-blockslopewalls-rock" or "cliff-blockslope-rock", 128, -496, 371 },
 			{ "cliff-large-stone", 136, 486, -401 },
 			{ AssetIds["Terrain/platform-stone"] and "platform-stone" or "rock-largec", 96, 438, 410 },
