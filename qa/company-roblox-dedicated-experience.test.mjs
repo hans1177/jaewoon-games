@@ -1526,7 +1526,8 @@ data,proof=fixture('houses/model.blend')
 assert verify_mali_building_source_pack(data,proof)
 for pack,filename,page,author,name in (
     ('desert_castle','fbx-file-01.zip','/node/193892','unForastero','castle.fbx'),
-    ('lowpoly_desert_props','lowpoly_desert_props.zip','/content/lowpoly-desert-props','iPoly3D','house.fbx')):
+    ('lowpoly_desert_props','lowpoly_desert_props.zip','/content/lowpoly-desert-props','iPoly3D','house.fbx'),
+    ('medieval_village_pack','medieval_village_pack_-_dec_2020.zip','/content/lowpoly-medieval-village-pack','quaternius','house.fbx')):
     blob,record=fixture(name)
     record.update(publisherAssetId=pack,source='https://opengameart.org/sites/default/files/'+filename,sourcePage='https://opengameart.org'+page,licenseEvidenceUrl='https://opengameart.org'+page,author=author)
     assert verify_mali_building_source_pack(blob,record)
