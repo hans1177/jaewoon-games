@@ -1584,6 +1584,25 @@ test('measured transition detects joint popping and produces only bounded visual
   assert.equal(shortButSmooth.verdict,'WARN');
 });
 
+test('motion smoothing respects irregular frame intervals and attached joints',()=>{
+  const trace=continuityFixture();
+  trace.frames[15].timeSeconds=.49;
+  trace.limits={maxJointSpeed:.3};
+  for(const frame of trace.frames)frame.jointPositions.head=[0,1.8+.5*frame.timeSeconds,0];
+  trace.frames[15].jointPositions.head[1]+=.04;
+  const values={poseDiscontinuity:2,rootVelocityDelta:3,angularVelocityDelta:2,footContactBreak:0,handContactBreak:0,contactMarkerOffset:1,blendDurationPenalty:0,silhouettePop:0};
+  const original=trace.frames[15].jointPositions.head[1];
+  const repaired=evaluateMotionTransition({metrics:values,continuityTrace:trace});
+  const correction=repaired.smoothingProposal.corrections.find(row=>row.frame===15&&row.joint==='head');
+  assert.ok(correction);
+  assert.ok(Math.abs(correction.proposed[1]-(original-.02))<1e-9);
+  assert.equal(trace.frames[15].jointPositions.head[1],original);
+  for(const frame of trace.frames)frame.attachments={head:{active:true,effectorWorldPosition:[0,0,0],targetWorldPosition:[0,0,0]}};
+  const attached=evaluateMotionTransition({metrics:values,continuityTrace:trace});
+  assert.equal(attached.smoothingProposal.corrections.some(row=>row.joint==='head'),false);
+  assert.equal(attached.runtimeVerified,false);
+});
+
 test('automatic contact QA blocks promotion when foot or attack contact drifts',()=>{
   const pass=auditMotionContact({
     footSlideNormalized:0.01,
