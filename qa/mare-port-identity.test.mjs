@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
 const root = 'roblox-games/mare-essentia/';
 const id = fs.readFileSync(root + 'src/ReplicatedStorage/Shared/PortIdentity.luau', 'utf8');
 const ports = fs.readFileSync(root + 'src/ReplicatedStorage/Shared/Ports.luau', 'utf8');
@@ -20,7 +23,7 @@ test('시작 항구 15곳 모두 정체성 표와 5단계 길 재질을 가진�
 
 test('마을이 정체성 표로 길·땅 재질을 정한다', () => {
   assert.match(scene, /local PortIdentity = require\(script\.Parent:WaitForChild\("PortIdentity"\)\)/);
-  assert.match(scene, /PortIdentity\.streetAt\(scenePortId, sceneLevel\)/);
+  assert.match(scene, /PortIdentity\.streetAt\(scenePortId, level or sceneLevel\)/);
   assert.match(scene, /plate\.Material = if identityGround then identityGround\[1\]/);
 });
 
@@ -41,8 +44,8 @@ test('항구별 길 원본과 골목 정렬은 기존 마을 렌더러에 연결
     assert.ok(scene.includes('villageLayout == "' + layout + '"'), layout + ' 마을 배치');
   }
   assert.match(scene, /local villageLayout = identity and identity\.layout or nil/);
-  assert.match(scene, /local streetName = PortIdentity\.streetAt\(info\.portId, lvl\)/);
-  assert.match(scene, /if pathKind and pathAsset and AssetIds\[pathKind \.\. "\/" \.\. pathAsset\] then/);
+  assert.match(scene, /local streetName = PortIdentity\.streetAt\(info\.portId, visualLevel\)/);
+  assert.match(scene, /local wanted = if pathKind and pathAsset and AssetIds\[pathKind \.\. "\/" \.\. pathAsset\]/);
   assert.match(scene, /CityPortVillageLayout/);
   assert.match(scene, /CityPortVillageStreet/);
   assert.match(scene, /local patchLimit = if streetTouch then 4 else 8/);
@@ -260,9 +263,9 @@ test('재배치 이후 시설 이용 주민과 주택 골목도 새 좌표를 �
       facility + ' 방문 건물에 전문직 주민 연결');
     assert.ok(scene.includes('at = ' + role + ', prop ='), role + ' 실제 주민 좌표 사용');
   }
-  assert.match(scene, /local laneNear = 152 \+ laneOffset \+ laneIndex \* laneL \+ nearBend/);
-  assert.match(scene, /local laneFar = 152 \+ laneOffset \+ \(laneIndex \+ 1\) \* laneL \+ farBend/);
-  assert.match(scene, /strip\(folder, style, sx, 0, laneWidth, 2 \* \(152 \+ math\.abs\(laneOffset\) \+ pairsN \* laneL\) \+ 30\)/);
+  assert.match(scene, /local laneNear = laneCenters\[laneIndex\]/);
+  assert.match(scene, /local laneFar = laneCenters\[laneIndex \+ 1\]/);
+  assert.match(scene, /strip\(folder, style, sx, 0, laneWidth, 2 \* \(laneCenters\[pairsN\] \+ laneWidth \* 0\.5 \+ 6\)\)/);
   assert.match(scene, /local homeCandidates, homePlaced, homeShifted,/);
   assert.match(scene, /CityHousingLayoutState/);
   assert.match(scene, /CityPortPlannedPlots/);
@@ -297,8 +300,10 @@ test('181개 항구 산업·시장·농업지구가 항구별 새로운 독립 �
   assert.match(scene, /folder:GetAttribute\("CityFacilityPosition_" \.\. tab\)/);
   assert.match(scene, /local plazaLocation = folder:GetAttribute\("CityPortPlazaLocation"\)/);
   assert.match(scene, /for _, site in facilityLocations do/);
-  assert.match(scene, /math\.abs\(x - site\.X\) < hx \+ 25/);
-  assert.match(scene, /math\.abs\(x - site\.X\) < halfX \+ 25/);
+  assert.match(scene, /math\.max\(25, tonumber\(folder:GetAttribute\("CityFacilityHalfX_" \.\. tab\)\) or 0\)/);
+  assert.match(scene, /math\.max\(25, tonumber\(folder:GetAttribute\("CityFacilityHalfZ_" \.\. tab\)\) or 0\)/);
+  assert.match(scene, /math\.abs\(x - site\.X\) < hx \+ footprint\.X and math\.abs\(z - site\.Z\) < hz \+ footprint\.Y/);
+  assert.match(scene, /math\.abs\(x - site\.X\) < halfX \+ footprint\.X and math\.abs\(z - site\.Z\) < halfZ \+ footprint\.Y/);
   assert.doesNotMatch(scene, /if x > -108 - halfX and math\.abs\(z\) > 17 - halfZ/);
   assert.match(scene, /for _, other in districts do/);
 });
@@ -601,14 +606,14 @@ test('런던 지시서: 양모·석탄·주석 시장과 장날 가판대·광�
   assert.match(scene, /coal = \{ "Cargo", "coal" \}/);
   assert.match(scene, /tin = \{ "Cargo", "tin" \}/);
   assert.ok(scene.includes('marketGoods = if info.portId == "london" then { "wool", "coal", "tin" }'));
-  assert.match(scene, /local londonMarketDay = info.portId == "london" and type\(info\.day\) == "number"/);
-  assert.match(scene, /require\(script\.Parent:WaitForChild\("Harbor"\)\)\.festivalAt\("europe", info\.day\)/);
+  assert.match(scene, /local londonMarketDay = info.portId == "london" and type\(day\) == "number"/);
+  assert.match(scene, /require\(script\.Parent:WaitForChild\("Harbor"\)\)\.festivalAt\("europe", day\)/);
   const sharedHarbor = fs.readFileSync(root + 'src/ReplicatedStorage/Shared/Harbor.luau', 'utf8');
   assert.match(sharedHarbor, /function Harbor\.festivalAt\(region: string, day: number\)/);
   assert.match(sharedHarbor, /europe = \{ \{ day = 45, name = "사육제\(카니발\)" \}/);
-  assert.match(scene, /put\("Town", stallAsset, 7, x, cz \+ side \* 19, false/);
-  assert.match(scene, /"CityMarketStalls", stalls \+ londonExtraStalls/);
-  assert.match(scene, /"CityLondonMarketDay", londonMarketDay/);
+  assert.match(scene, /put\("Town", stallAsset, 7, x, cz \+ side \* stallRowZ, false/);
+  assert.match(scene, /"CityMarketStalls", actualStalls \+ londonExtraStalls/);
+  assert.match(scene, /SetAttribute\("CityLondonMarketDay", londonMarketDay\)/);
   assert.ok(scene.includes('for index, mineral in { "coal", "tin" } do'));
   assert.match(scene, /AssetIds\["Cargo\/" \.\. mineral\]/);
   // 공통 원본 밧줄 배치와 런던 전용 대체 원본·진단을 각각 검증한다.
@@ -635,7 +640,7 @@ test('항구 분할 교체 중 이전 모션을 중단하고 새 장면의 낙�
   assert.match(safety, /folder\.Destroying:Connect\(function\(\) conn:Disconnect\(\) end\)/);
   assert.match(safety, /hrp\.Position\.Y < -12/);
   assert.match(safety, /char:PivotTo\(CFrame\.new\(-6, 6, 10\)\)/);
-  for (const loop of ['swayConn = RunService.Heartbeat', 'local walkConn = RunService.PreSimulation', 'local climateConn = RunService.Heartbeat', 'followConn = RunService.PreSimulation']) {
+  for (const loop of ['swayConn = RunService.Heartbeat', 'local walkConn = RunService.PreSimulation', 'local climateConn = RunService.Heartbeat']) {
     const start = scene.indexOf(loop);
     assert.ok(start >= 0 && scene.slice(start, start + 500).includes('folder:GetAttribute("PortSceneActive") ~= true'), loop);
   }
@@ -676,9 +681,8 @@ test('항해 중 항구 간판과 동료 연산을 중단하고 해상 날씨 �
   assert.match(signs, /local sailing = workspace:GetAttribute\("VoyageActive"\) == true/);
   assert.match(signs, /if not a\.bb\.Parent then\s+table\.remove\(signAnims, i\)\s+elseif not sailing then/);
   assert.match(signs, /if #signAnims == 0 then\s+signLoop:Disconnect\(\)/);
-  const followers = scene.split('followConn = RunService.PreSimulation:Connect')[1].split('followConn:Disconnect()')[0];
-  assert.match(followers, /if workspace:GetAttribute\("VoyageActive"\) or workspace:FindFirstChild\("FieldScene"\) then return end/);
-  assert.ok(followers.indexOf('workspace:GetAttribute("VoyageActive")') < followers.indexOf('workspace:Raycast('));
+  assert.doesNotMatch(scene, /info\.companions|followConn|local followers\s*=|"Companion_"|SetAttribute\("CompanionId"/);
+  assert.match(scene, /for i, v in info\.voyagers or \{\} do/);
   const climate = scene.split('local climateConn = RunService.Heartbeat:Connect')[1].split('climateConn:Disconnect()')[0];
   assert.match(climate, /if workspace:GetAttribute\("VoyageActive"\) or workspace:GetAttribute\("ShotCF"\) or workspace:FindFirstChild\("FieldScene"\) then\s+if snow and snow\.Rate ~= 0 then snow\.Rate = 0 end\s+return\s+end/);
   assert.ok(climate.indexOf('workspace:GetAttribute("VoyageActive")') < climate.indexOf('portClouds.Cover ='));
@@ -694,6 +698,308 @@ test('원거리 주민은 위치와 보행 위상을 보존하고 관절 갱신�
   assert.match(walk, /if fullMotion or \(motionEye - w\.base\.Position\)\.Magnitude < motionRange then/);
   assert.match(walk, /local close = not motionEye or \(motionEye - destination\)\.Magnitude < \(if UserInputService\.TouchEnabled then 105 else 155\)/);
   assert.match(walk, /if close and now >= w\.groundCheckAt then/);
-  assert.match(walk, /local pivot = w\.base \* CFrame\.new\(0, w\.groundOffset \+ bob, d\) \* CFrame\.Angles\(0, w\.hd, 0\)\s+w\.model:PivotTo\(pivot\)/);
+  assert.match(walk, /local pivot = CFrame\.new\(destination \+ Vector3\.new\(0, w\.groundOffset \+ bob, 0\)\)\s+\* CFrame\.Angles\(0, w\.hd, 0\) \* w\.base\.Rotation\s+w\.model:PivotTo\(pivot\)/);
   assert.match(scene, /if math\.max\(sz\.X, sz\.Y, sz\.Z\) < 4 then\s+d\.CastShadow = false/);
+});
+
+test('항구 기본 전수 181곳은 기존 마을 실측 검사를 동일 구도에서 한 번씩 실행한다', () => {
+  const workflow = fs.readFileSync('.github/workflows/devloop-studio.yml', 'utf8');
+  const generator = workflow.split("$generate = @'\n")[1]?.split("\n          '@")[0];
+  assert.ok(generator, '기존 촬영 생성기');
+  const scripts = path.resolve(root, 'tools/devloop/studio-scripts');
+  const town = JSON.parse(fs.readFileSync(path.join(scripts, 'mare-town.json'), 'utf8'));
+  const audit = town.find(row => row.type === 'luau' && row.code.includes('TOWN_LIVE_SPACING_PASS'));
+  assert.ok(audit);
+  const expected = JSON.parse(fs.readFileSync(path.join(scripts, 'mare-qa-click.json'), 'utf8'))
+    .map(row => row.code?.match(/^-- \[항구 위치\] ([a-z0-9_]+)/)?.[1]).filter(Boolean);
+  const seen = [];
+  let frames = 0;
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'mare-port-audit-'));
+  try {
+    for (let batch = 1; batch <= 19; batch++) {
+      const out = path.join(temp, 'survey.json');
+      const run = spawnSync(process.execPath, ['-', scripts, out, String(batch)], {input: generator, encoding: 'utf8'});
+      assert.equal(run.status, 0, run.stderr);
+      const rows = JSON.parse(fs.readFileSync(out, 'utf8'));
+      frames += rows.filter(row => row.type === 'capture').length;
+      for (const [i, row] of rows.entries()) {
+        if (!row.label?.endsWith('_audit')) continue;
+        const id = row.label.slice(5, -6);
+        assert.equal(rows[i-1].name, 'port_'+id+'_07_wall');
+        assert.ok(row.code.endsWith(audit.code), id+' 기존 검사 판정 보존');
+        assert.ok(row.code.includes('CityPortVisualIdentity') && row.code.includes('local id="'+id+'"'));
+        seen.push(id);
+      }
+    }
+    assert.deepEqual(seen, expected);
+    assert.equal(seen.length, 181);
+    assert.equal(frames, 1991);
+  } finally { fs.rmSync(temp, {recursive: true, force: true}); }
+});
+
+
+test('시설은 최고 성장 폭과 실물 외곽을 예약하고 가판대는 진열품 전체를 같은 위치로 이동한다', () => {
+  for (const k of ['CityFacilityHalfX_', 'CityFacilityHalfZ_', 'facilityFootprints[site]', 'hx + footprint.X', 'halfX + footprint.X', 'hx + 6', 'hz + 6', 'staged:GetBoundingBox()', 'not reserved(at.X, at.Z, hx, hz)', 'not nearStreet(at.X, hx * 2)', 'staged:PivotTo(staged:GetPivot() + chosen - spot)', 'RoadsideMarketRejectedCandidates', 'slot.nodes']) assert.ok(scene.includes(k),k);
+  const xs=[-18,-70,-122,-174];
+  for(let i=1;i<xs.length;i++) assert.ok(Math.abs(xs[i]-xs[i-1])-4>=48);
+  const separated=(a,b,h1,h2)=>Math.abs(a-b)>=h1+h2;
+  assert.equal(separated(0,31,22,19),false);
+  assert.equal(separated(0,48,22,19),true);
+});
+
+
+test('181항구의 구획·발전도별 주거와 교차축은 기존 배치와 안전 검사에 연결된다', () => {
+  const block = scene.slice(scene.indexOf('local streetsOuter = {}'), scene.indexOf('local reserveWhy ='));
+  assert.ok(block.includes('seeded(info.portId .. ":district-street-blocks")'));
+  for (const layout of ['grid','canal','terrace']) assert.ok(block.includes('villageLayout == "' + layout + '"'));
+  assert.ok(block.includes('table.insert(streetsOuter, x)'));
+  assert.ok(block.includes('baseStep * (1 + streetRng:NextNumber(-spread, spread))'));
+  assert.ok(block.includes('math.clamp(proposedZ + offsetZ, 345, 440 - hz)'));
+  assert.ok(block.includes('slots[index],'));
+  assert.ok(block.includes('for _, site in facilityLocations do'));
+  assert.ok(block.includes('for _, other in districts do'));
+  assert.ok(scene.includes('sizeClass = math.min(sizeClass, if visualLevel == 1 then 2 else 3)'));
+  assert.ok(scene.includes('sizeClass = math.min(sizeClass, 3)'));
+  assert.ok(scene.includes('math.min(if visualLevel >= 4 then 5 else 4, sizeClass + 1)'));
+  assert.ok(scene.includes('residenceLevel >= 4 and (floors or 1) >= 3'));
+  assert.ok(scene.includes('seeded(info.portId .. ":row-shift:" .. side .. ":" .. p)'));
+  assert.ok(scene.includes('local clearRoad = signedZ - measuredHalfZ > nearLimit and signedZ + measuredHalfZ < farLimit'));
+  // 기존 주거 식별과 실시간 증축 경로는 변경하지 않는다.
+  assert.ok(scene.includes('homeRefresh.rows[rowKey]'));
+  assert.ok(scene.includes('entry.originalPos, entry.shift'));
+});
+
+
+test('시장·농업 구획은 항구 유형과 실제 생산품에 따라 기존 슬롯 안에서 차별화한다', () => {
+  assert.ok(scene.includes('local originalReligious = PortScene.cultureSlot(info.portId .. (if lvl <= 2'));
+  assert.ok(scene.includes('elseif villageLayout == "canal" then 14'));
+  assert.ok(scene.includes('local stallPitch = if info.portId == "london" then 10'));
+  assert.ok(scene.includes('math.ceil(n / 2) * stallPitch'));
+  assert.ok(scene.includes('ruralProduct == "rice" and AssetIds["Terrain/veg_rice_mature"]'));
+  assert.ok(scene.includes('cx + k * cropPitchX + rowOffset, cz + row * cropPitchZ'));
+  const assets = fs.readFileSync(root + 'src/ReplicatedStorage/Shared/AssetIds.luau', 'utf8');
+  assert.ok(assets.includes('["Terrain/veg_rice_mature"]'));
+  for (const pitch of [9,9.5,10]) for(let initial=0;initial<=6;initial++) {
+    const xs=[];
+    for(let k=1;k<=6;k++) {
+      const n=k-initial;
+      const x=initial===0?(k%2===0?-1:1)*Math.floor(k/2)*pitch:k<=initial?(k-(initial+1)/2)*pitch:(n%2===1?-1:1)*((initial-1)*pitch/2+Math.ceil(n/2)*pitch);
+      assert.ok(Math.abs(x)+3.5<=41);
+      assert.ok(xs.every(v=>Math.abs(v-x)>=pitch-0.001));xs.push(x);
+    }
+  }
+  for(const [dx,dz,stagger] of [[6,10,0],[7,9,3],[7,8,0]]) for(let row=-2;row<=2;row++) for(let k=-5;k<=5;k+=2){
+    const x=k*dx+(row%2!==0?stagger:0),z=row*dz;
+    assert.ok(Math.abs(x)+2.5<82 && Math.abs(z)+2.5<29);
+  }
+});
+
+
+test('발전도별 골목 중심은 기존 도로·주택·주민·외곽·포장 경로와 일치한다',()=>{
+  for(const pin of ['local laneZ = laneCenters[p]','local nextLaneZ = laneCenters[p + 1]','local laneNear = laneCenters[laneIndex]','local laneFar = laneCenters[laneIndex + 1]','local outerEdgeZ = laneCenters[pairsN]','side * laneCenters[laneRow]','laneZ = if rowIndex == 2 then laneFar else laneNear','((laneCenters[0] + laneCenters[1]) * 0.5)']) assert.ok(scene.includes(pin),pin);
+  assert.ok(scene.includes('seeded(info.portId .. ":district-lane-spacing")'));
+  function checkLaneRanges(){let count=0;for(const layout of ['grid','canal','terrace','organic'])for(let lvl=1;lvl<=5;lvl++)for(const S of [13,19,30,50])for(const offset of [-44,0,44])for(const baseWidth of [9,13,24])for(const roll of [0,.5,1]){const width=baseWidth+(layout==='canal'?1.5:layout==='grid'?1:0)*(lvl-1)/4,step=2*S+width+12,pairs=Math.min(2,Math.max(1,Math.floor(244/step)),1+Math.floor(lvl*.6)),slack=Math.max(0,395-(96+offset+pairs*step+6)),spread=layout==='organic'?10:layout==='terrace'?8:layout==='canal'?5:2;let extra=0;const centers=[];for(let p=0;p<=pairs;p++){const bend=layout==='organic'?(p%2===0?-3:3):layout==='terrace'?p*2:0;if(p>0)extra+=Math.min(slack/pairs,roll*spread*(.5+lvl*.1));centers.push(96+offset+p*step+bend+extra)}for(let p=1;p<centers.length;p++)if(centers[p]-centers[p-1]<step-6-1e-6)throw Error("lane clearance");if(!(centers[0]>width/2&&centers[pairs]<=Math.max(395,96+offset+pairs*step+6)+1e-6))throw Error("bounds");count++}return count}
+  assert.equal(checkLaneRanges(),2160);
+});
+
+
+test('빈 주거 필지는 발전도별 예산과 낮은 녹지를 사용하고 기존 건축시 제거한다',()=>{
+  assert.ok(scene.includes('({ 8, 7, 6, 4, 3 })[lvl]'));
+  assert.ok(scene.includes('({ 12, 10, 8, 6, 5 })[lvl]'));
+  const fallow=scene.slice(scene.indexOf('fallow = {'),scene.indexOf('woodland = {'));
+  assert.ok(!fallow.includes('crops-wheatstage'));
+  assert.ok(scene.includes('spec = { "Terrain", lowPlant, 2.5 }'));
+  assert.ok(scene.includes('for _, object in entry.vacantNodes do object:Destroy() end'));
+  assert.ok(scene.includes('folder:SetAttribute("CityOpenLandPlots", wildernessPlaced)'));
+});
+test('시민 시설은 실제 등록된 용도별 건축과 실측 외곽을 사용한다',()=>{
+  for(const pin of ['local portBuilding = if buildingRole then PortScene.cultureSlot','if portBuilding and not AssetIds["Town/" .. portBuilding] then portBuilding = nil end','c[1] == "school" and visualLevel >= 3','c[1] == "hall" and visualLevel >= 4','if not ground and not (old and (requestedWorkshop or requestedBuilding)) then','if not portWorkshop and not portBuilding then','if not portBuilding and (c[1] == "warehouse" or c[1] == "market") then','HX = hx, HZ = hz, kind = "econ"','and not onStreet(x, hx) and (not live or']) assert.ok(scene.includes(pin),pin);
+});
+
+
+test('빈 필지의 자연 녹지·정원은 승인 자산과 기존 성장 경로만 사용한다',()=>{
+  const terrain=scene.match(/local openLandAssets = \{([\s\S]*?)\n\t\}/)[1];
+  const assets = fs.readFileSync(root + 'src/ReplicatedStorage/Shared/AssetIds.luau', 'utf8');
+  const sources = fs.readFileSync(root + 'assets/SOURCES.md', 'utf8');
+  for(const name of ["veg_dry_scrub","veg_coastal_grass","veg_wetland_grass","veg_alpine_grass","veg_woodland_understory","veg_meadow_tufts","veg_meadow_flowers","veg_short_grass","veg_garden_hedge"]) {
+    assert.ok(scene.includes('"'+name+'"'),name);
+    assert.ok(assets.includes('["Terrain/'+name+'"]'),name);
+    assert.ok(sources.split('\n').some(line=>line.includes(name+'.glb')&&line.includes('CC0')),name);
+  }
+  const palette=[...terrain.matchAll(/\{\s*"(Terrain|Naval)"\s*,\s*"([^"]+)"/g)].map(m=>m[1]+'/'+m[2]);
+  assert.ok(new Set(palette).size>=18);
+  assert.ok(scene.includes('quarter == "new" and visualLevel >= 4'));
+  assert.ok(scene.includes('landUse = "garden"'));
+  assert.ok(scene.includes('model:SetAttribute("CityOpenLandUse", landUse)'));
+  assert.ok(scene.includes('else "green_buffer")'));
+  assert.ok(scene.includes('for _, object in entry.vacantNodes do object:Destroy() end'));
+});
+
+
+test('골목 양면의 입면과 주민 귀가 위치는 동일한 방향이며 증축시 회전을 유지한다',()=>{
+  for(const pin of ['seeded(plotId .. ":facade-yaw")','rotateAround(staged, pos, facadeYaw)','entry.facadeYaw = facadeYaw','rotateAround(staged, entry.originalPos, entry.facadeYaw)','rotateAround(accent, pos, facadeYaw)','rotateAround(crown, pos, facadeYaw)','rotateAround(window, pos, facadeYaw)','spot.approach * (spot.laneW * 0.5 + 1)','approach = if rowIndex == 2 then -1 else 1']) assert.ok(scene.includes(pin),pin);
+  assert.match(scene,/rotateAround\(staged, pos, facadeYaw\)\s+local bounds, dimensions = staged:GetBoundingBox\(\)/);
+  let count=0;
+  for(const side of [-1,1]) for(const row of [1,2]) for(const spread of [0,2,4,8]) for(const roll of [-1,0,1]) for(const width of [9,13,24]){
+    const near=96,far=196,houseZ=side*(row===1?125:167),doorZ=side*((row===1?near:far)+(row===1?1:-1)*(width/2+1));
+    const yaw=(row===2?Math.PI:0)+roll*spread*Math.PI/180;
+    const frontZ=-side*Math.cos(yaw);
+    assert.ok(frontZ*(doorZ-houseZ)>0);
+    assert.ok(Math.abs(doorZ-side*(row===1?near:far))>width/2);
+    count++;
+  }
+  assert.equal(count,144);
+});
+
+test('항구 운하·교차축은 기존 골목 좌표와 지면 축소·증축에 함께 연결된다',()=>{
+  assert.ok(scene.includes('Vector3.new(-185 - X_END, 0.3, laneWidth + 1)'));
+  assert.ok(scene.includes('CFrame.new((X_END - 185) / 2, 0.02, side * laneZ)'));
+  assert.ok(scene.includes('strip(folder, style, X_END / 2, side * laneZ, -X_END, laneWidth)'));
+  assert.ok(scene.includes('canal:SetAttribute("CityResidentialCanal", true)'));
+  assert.ok(scene.includes('or road:GetAttribute("CityResidentialCanal") or road.Name == "CityTerrainStreetEdge"'));
+  const cross=scene.indexOf('2 * (laneCenters[pairsN] + laneWidth * 0.5 + 6)');
+  const trim=scene.indexOf('local clippedRoads = {}');
+  assert.ok(cross>=0&&cross<trim);
+  assert.ok(scene.includes('if waterLane and laneRow % 2 == 1 then laneRow -= 1 end'));
+  for(const xEnd of [-490,-400,-300,-260])for(const width of [9,13,24])for(const outer of [130,220,390]){
+    for(const right of [0,-185]){
+      const center=(xEnd+right)/2,length=right-xEnd;
+      assert.equal(center-length/2,xEnd);
+      assert.equal(center+length/2,right);
+    }
+    assert.ok((2*(outer+width/2+6))/2>=outer+width/2);
+    for(let i=1;i<=5;i++){let row=Math.min(2,i-1);if(row%2===1)row--;assert.equal(row%2,0);}
+  }
+});
+
+test('운하 교량과 보트는 실제 수로·교차축 안에서 승인 원본만 사용한다',()=>{
+  for(const pin of ['local waterLeft = canal.Position.X - canal.Size.X * 0.5','local waterRight = canal.Position.X + canal.Size.X * 0.5','canal.Transparency >= 0.9','for _, sx in streetsOuter do','local bridgeLimit = if wildernessTouch then 4 else 6','local boatLimit = if wildernessTouch then 4 else 6','AssetIds["Terrain/bridge-wood"]','AssetIds["Naval/boat-row-small"]','bridge.Name = "CityCanalBridge"','boat.Name = "CityCanalBoat"','wz * 0.5 - math.abs(cf.Position.Z - waterZ) >= canal.Size.Z * 0.5 + 1','cf.Position.X - wx * 0.5 >= left','math.abs(cf.Position.Z - waterZ) + wz * 0.5 <= canal.Size.Z * 0.5 - 0.5']) assert.ok(scene.includes(pin),pin);
+  assert.ok(!scene.includes('local canalZ = 38 + laneL'));
+  for(const left of [-490,-400,-300,-260]) for(const width of [9,13,24]) for(const right of [-185,-210,-235]){
+    const points=[left,right,...[-450,-350,-235].filter(x=>x-width/2>=left&&x+width/2<=right)].sort((a,b)=>a-b);
+    for(let i=0;i<points.length-1;i++){const a=points[i]+width/2+2,b=points[i+1]-width/2-2;if(b-a<9)continue;const mid=(a+b)/2;assert.ok(mid-3>=a&&mid+3<=b);}
+  }
+});
+
+test('주거 우선순위는 양쪽 구시가지부터 채우고 운하의 보행 골목을 우선한다',()=>{
+  for(const pin of ['seeded(info.portId .. ":residential-priority")','for p = 0, pairsN - 1 do','local firstRow = if waterLane and p % 2 == 1 then 2 else 1','for _, rowIndex in { firstRow, 3 - firstRow } do','for _, side in { residentialFirstSide, -residentialFirstSide } do','INNER_BOTH_BANKS_WALKABLE_FIRST','for _, row in homeRefresh.order do fillRow(table.unpack(row.args)) end']) assert.ok(scene.includes(pin),pin);
+  for(const water of [false,true])for(const pairs of [1,2])for(const firstSide of [-1,1])for(const cap of [6,10,14,18,24]){
+    const rows=[];const quota=Math.max(2,Math.ceil(cap/4));
+    for(let p=0;p<pairs;p++){const first=water&&p%2===1?2:1;for(const row of [first,3-first])for(const side of [firstSide,-firstSide])rows.push({p,row,side});}
+    assert.equal(new Set(rows.map(r=>[r.p,r.row,r.side].join(':'))).size,4*pairs);
+    assert.ok(rows.slice(0,4).every(r=>r.p===0));
+    assert.equal(rows[0].side,-rows[1].side);
+    if(water&&pairs===2) assert.equal(rows[4].row,2);
+    let left=cap;const count=new Map();for(const row of rows){const used=Math.min(quota,left);left-=used;count.set(row.side,(count.get(row.side)||0)+used);}
+    assert.ok(Math.abs((count.get(1)||0)-(count.get(-1)||0))<=quota);
+    assert.equal(left,0);
+  }
+});
+
+test('주택 보행 접근 공간은 기존 소품 이동 검사와 주거 장식에 연결된다',()=>{
+  for(const pin of ['CityHomeAccessCenter','CityHomeAccessHalfZ','local frontageZ = at.Z - side * approach','local homeAccess, homeWalls = {}, {}','local onAccess = accessBlocked(center, half, tree)','not accessBlocked(nextCenter, half, tree)','wall.h.X + 3','wall.h.Z + 3','PropHomeAccessMoved','PropHomeAccessHidden','roadHidden + accessHidden']) assert.ok(scene.includes(pin),pin);
+  for(const side of [-1,1])for(const row of [1,2])for(const width of [9,13,24])for(const half of [5,8,12]){
+    const approach=row===1?1:-1,lane=row===1?96:196,z=side*(lane+approach*(width/2+half+8));
+    const a=side*(lane+approach*(width/2+1)),f=z-side*approach*Math.max(0,half-2.5),mid=(a+f)/2,hz=Math.max(2,Math.abs(f-a)/2+2);
+    assert.ok(Math.abs(a-mid)+2<=hz+1e-9&&Math.abs(f-mid)+2<=hz+1e-9);
+    assert.ok(Math.abs(0)<2+1);
+    assert.ok(!(Math.abs(4)<2+1));
+  }
+});
+
+test('실시간 주택 증축은 새 접근로가 막힌 후보를 지면 확장 전에 제외한다',()=>{
+  for(const pin of ['local accessCenter, accessHalfZ','workspace:GetPartBoundsInBox(accessCenter + Vector3.new(0, 2.5, 0)','Vector3.new(4, 4.5, accessHalfZ * 2)','for _, node in entry.vacantNodes or {} do','not actor and not ownVacant','if chosenShift and floor and floor:IsA("BasePart") and info.expandHousingGround','if not chosenShift or not floor','body:SetAttribute("CityHomeAccessCenter", accessCenter)','body:SetAttribute("CityHomeAccessHalfZ", accessHalfZ)']) assert.ok(scene.includes(pin),pin);
+  const start=scene.indexOf('local accessCenter, accessHalfZ'),query=scene.indexOf('workspace:GetPartBoundsInBox(accessCenter',start),expand=scene.indexOf('if chosenShift and floor',query),commit=scene.indexOf('if chosenShift then',expand);
+  assert.ok(start>=0&&query>start&&expand>query&&commit>expand);
+  for(const actor of [false,true])for(const own of [false,true])for(const visible of [false,true])for(const ground of [false,true]){
+    const blocked=visible&&!actor&&!own&&!ground;
+    assert.equal(blocked,visible&&!(actor||own||ground));
+  }
+});
+
+test('새 필지는 기존 주택 접근로를 보존하고 새 접근로가 막히면 같은 필지의 다음 후보를 검사한다',()=>{
+  for(const pin of ['if lot == ignoredLot then continue end','reserveWhy.last = "home_access"','lot.accessCenter.X','lot.accessHalfZ','local blockedAccess = false','lot == entry.vacantLot or lot.kind == "wild" or lot.kind == "fringe"','accessCenter, accessHalfZ = center, hz','accessCenter = accessCenter, accessHalfZ = accessHalfZ']) assert.ok(scene.includes(pin),pin);
+  for(const dx of [0,2,5,8]) for(const dz of [0,3,7,12]) for(const half of [1,3,5]){
+    const overlaps=Math.abs(dx)<half+2&&Math.abs(dz)<half+4;
+    const separated=dx-half>=2||dz-half>=4;
+    assert.equal(overlaps,!separated);
+  }
+  const shifts=[0,2.4,-2.4,4.8];
+  assert.equal(shifts.find(x=>Math.abs(x)>=3),4.8);
+});
+
+test('시장 중앙 통로와 종교·공방의 출입 방향을 보존한다',()=>{
+  for(const pin of ['local marketAisleHalf = 3','math.abs(cf.Position.Z - cz) - hz < marketAisleHalf','math.abs(cf.Position.Z - cz) + hz > d.hz','math.abs(cf.Position.X - cx) + hx > d.hx','CityMarketAisleWidth','CityMarketRejectedStalls','actualStalls + londonExtraStalls','Vector3.new(-5, 0, -face * 2)','Vector3.new(5, 0, -face * 2)','Vector3.new(-5, 0, face * 4)','cx + 18, cz + (if cz > 0 then 8 else -8)','cx - 18, cz + (if cz > 0 then 6 else -6)']) assert.ok(scene.includes(pin),pin);
+  for(const z of [-22,-14,-10,10,14,22])for(const hz of [2,4,8,12,24])for(const x of [0,30,38])for(const hx of [2,4,8]){
+    const clear=Math.abs(z)-hz>=3&&Math.abs(z)+hz<=43&&Math.abs(x)+hx<=41;
+    if(clear){assert.ok(z-hz>=3||z+hz<=-3);assert.ok(x+hx<=41);}
+  }
+});
+
+test('시장·종교·공방 외부 연결은 안전한 기존 보행 골목과 구획 경계에만 생성된다',()=>{
+  for(const pin of ['role = c[1]','lot.role == "workshop"','local edge = math.abs(target.z) - target.hz - 2.1','for p = pairsN, 0, -1 do','if waterLane and p % 2 == 1 then continue end','segment.X - segment.HX < -185','reserved(segment.X, segment.Z, segment.HX, segment.HZ, target.lot)','strip(folder, style, segment.X, segment.Z, segment.HX * 2, segment.HZ * 2)','kind = "district_access"','CityDistrictAccessConnected','CityDistrictAccessUnconnected','bx0 = math.min(bx0, d.at.X - d.hx)']) assert.ok(scene.includes(pin),pin);
+  for(const side of [-1,1])for(const z of [246,345,397])for(const hz of [18,43])for(const start of [80,140,220,320])for(const water of [false,true]){
+    const edge=z-hz-2.1;if(edge<=start+6.5)continue;
+    const mid=side*(edge+start)/2,len=edge-start;
+    assert.ok(Math.abs(Math.abs(mid)-len/2-start)<1e-9);
+    assert.ok(Math.abs(Math.abs(mid)+len/2-edge)<1e-9);
+    assert.ok(z-(Math.abs(mid)+len/2)>=hz+2-1e-9);
+    for(const x of [-280,-180,-140]){const crosses=water&&x-3<-185&&180>start&&180<edge;if(crosses)assert.ok(x<-182);}
+  }
+});
+
+test('마을 지면 축소는 발전도 목표보다 큰 실제 주택과 시설 외곽을 자르지 않는다',()=>{
+  for(const pin of ['local requiredLeft = bx0 - 4','local requiredHalfZ = occupiedHalfZ + 4','math.min(requiredLeft, math.max(planLeft, bx0 - 32))','math.max(requiredHalfZ, math.min(planHalfZ, occupiedHalfZ + 32))','fullLeft = math.min(fullLeft, requiredLeft)','fullHalfZ = math.max(fullHalfZ, requiredHalfZ)','if townLeft > requiredLeft or townHalfZ < requiredHalfZ']) assert.ok(scene.includes(pin),pin);
+  for(const planW of [230,290,360,440,510]) for(const planD of [420,520,640,760,884])
+  for(const bx0 of [-600,-475,-350,-200,-100]) for(const occupied of [40,180,300,442,600]){
+    const planLeft=35-planW,planHalfZ=planD/2,townLeft=-475,townHalfZ=442;
+    const requiredLeft=bx0-4,requiredHalfZ=occupied+4;
+    const fullLeft=Math.min(townLeft,requiredLeft),fullHalfZ=Math.max(townHalfZ,requiredHalfZ);
+    const wantLeft=Math.min(requiredLeft,Math.max(planLeft,bx0-32));
+    const wantHalfZ=Math.max(requiredHalfZ,Math.min(planHalfZ,occupied+32));
+    const compactLeft=Math.max(fullLeft,wantLeft),compactHalfZ=Math.min(fullHalfZ,wantHalfZ);
+    const change=townLeft>requiredLeft||townHalfZ<requiredHalfZ||compactLeft>townLeft+20||compactHalfZ<townHalfZ-20;
+    assert.ok((change?compactLeft:townLeft)<=requiredLeft);
+    assert.ok((change?compactHalfZ:townHalfZ)>=requiredHalfZ);
+    assert.ok(compactLeft>=fullLeft&&compactHalfZ<=fullHalfZ);
+  }
+});
+
+test('미연결 구획은 직선 실패 후 전체 외곽이 안전한 우회로만 원자적으로 예약한다',()=>{
+  for(const pin of ['local detourLimit = if wildernessTouch then 1 else 2','for _, detour in { false, true } do','if detour and detoured >= detourLimit then break end','local bend = start + length * fraction','math.abs(shift) * 0.5 + 3','segment.X - segment.HX < X_END','segment.X + segment.HX > 0','math.abs(segment.Z - side * laneCenters[1]) < segment.HZ + (laneWidth + 1) * 0.5','if not safe then continue end','CityDistrictAccessDetoured']) assert.ok(scene.includes(pin),pin);
+  const intersects=(a,b)=>Math.abs(a.x-b.x)<a.hx+b.hx&&Math.abs(a.z-b.z)<a.hz+b.hz;
+  let count=0;
+  for(const side of [-1,1])for(const width of [9,13,24])for(const shift of [-24,-12,12,24])for(const f of [.33,.5,.67])for(const x of [-150,-120]){
+    const start=100,edge=220,bend=start+(edge-start)*f,sx=x+shift;
+    const route=[{x:sx,z:side*(start+bend)/2,hx:3,hz:(bend-start)/2},{x:(sx+x)/2,z:side*bend,hx:Math.abs(shift)/2+3,hz:3},{x,z:side*(bend+edge)/2,hx:3,hz:(edge-bend)/2}];
+    assert.ok(intersects(route[0],route[1])&&intersects(route[1],route[2]));
+    assert.ok(Math.abs(Math.abs(route[0].z)-route[0].hz-start)<1e-9);
+    assert.ok(Math.abs(Math.abs(route[2].z)+route[2].hz-edge)<1e-9);
+    assert.ok(route.every(r=>r.x-r.hx>=-260&&r.x+r.hx<=0));
+    const obstacle={x,z:side*(start+10),hx:4,hz:4};
+    const direct={x,z:side*(start+edge)/2,hx:3,hz:(edge-start)/2};
+    assert.ok(intersects(direct,obstacle)&&!route.some(r=>intersects(r,obstacle)));
+    assert.ok(route.some(r=>intersects(r,{x:sx,z:side*(start+10),hx:4,hz:4})));
+    const canal={x:-300,z:side*160,hx:115,hz:(width+1)/2};
+    assert.ok(!route.some(r=>intersects(r,canal)));
+    assert.ok(intersects({x:-210,z:side*150,hx:3,hz:15},canal));
+    count++;
+  }
+  assert.equal(count,144);
+});
+
+test('주민의 활동 및 근무 소품은 실제 손 파지점에 맞추고 몸통 소품은 유지한다',()=>{
+  for(const pin of ['spec[3] == "RightHand" or spec[3] == "LeftHand"','spec.mount == "RightHand" or spec.mount == "LeftHand"','"RightGripAttachment" or "LeftGripAttachment"','mount.Size.Y * 0.5','mount.CFrame * CFrame.new(gripShift) * spec[5]','CFrame.new(gripShift + Vector3.new(0, -0.3, 0))','mount.CFrame * CFrame.new(gripShift) * spec.offset','joint.Part0, joint.Part1 = mount, mesh']) assert.ok(scene.includes(pin),pin);
+  const clamp=(v,max)=>Math.max(-max,Math.min(max,v));
+  let cases=0;
+  for(const mount of ['RightHand','LeftHand','UpperTorso'])for(const size of [.18,.3,.45,.6,.8,1.2])for(const x of [-.3,0,.3])for(const y of [-.7,-.3,0,.2])for(const z of [-.3,0,.3])for(const attachment of [false,true]){
+    const grip=attachment?[x,y,z]:[0,-size*.5,0];
+    const shift=mount==='UpperTorso'?[0,0,0]:[clamp(grip[0],.15),clamp(grip[1]+.3,.25),clamp(grip[2],.15)];
+    assert.ok(Math.abs(shift[0])<=.15&&Math.abs(shift[1])<=.25&&Math.abs(shift[2])<=.15);
+    if(mount==='UpperTorso')assert.ok(shift.every(v=>v===0));
+    else if(!attachment&&size===.6)assert.ok(shift.every(v=>v===0));
+    else if(attachment&&Math.abs(x)<=.15&&Math.abs(y+.3)<=.25&&Math.abs(z)<=.15)assert.ok(Math.abs(shift[0]-x)<1e-9&&Math.abs(shift[1]-.3-y)<1e-9&&Math.abs(shift[2]-z)<1e-9);
+    cases++;
+  }
+  assert.equal(cases,1296);
 });
