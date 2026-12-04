@@ -21354,11 +21354,11 @@ H.selectedMapPort = nil
 H.selectedChart = nil
 H.showChartPicker = false
 H.CHART_REGIONS = {
-	{ "north_sea", "북해" }, { "west_europe", "서유럽" },
-	{ "mediterranean", "지중해" }, { "west_africa", "서아프리카" },
-	{ "indian_ocean", "인도양" }, { "southeast_asia", "동남아시아" },
-	{ "east_asia", "동아시아" }, { "caribbean", "카리브해·북아메리카" },
-	{ "south_america", "남아메리카" }, { "pacific", "태평양" },
+	{ "north_sea", "북해", 56, 5 }, { "west_europe", "서유럽", 46, -12 },
+	{ "mediterranean", "지중해", 36, 18 }, { "west_africa", "서아프리카", 5, -15 },
+	{ "indian_ocean", "인도양", -5, 70 }, { "southeast_asia", "동남아시아", 8, 110 },
+	{ "east_asia", "동아시아", 35, 132 }, { "caribbean", "카리브해·북아메리카", 22, -75 },
+	{ "south_america", "남아메리카", -24, -55 }, { "pacific", "태평양", 0, -150 },
 }
 H.CHART_BY_PORT_REGION = {
 	north_sea = "north_sea", atlantic_europe = "west_europe", mediterranean = "mediterranean",
@@ -21666,15 +21666,72 @@ function RENDERERS.map()
 			end
 		end
 		add(function()
-			local pic = Instance.new("ImageLabel")
+			local pic = Instance.new("ImageButton")
+			pic.Name = "RegionalChartPreview"
 			local mapW = math.max(200, content.AbsoluteSize.X - 10)
 			pic.Size = UDim2.new(1, -6, 0, math.floor(mapW * 992 / 1586))
 			pic.BackgroundTransparency = 1
 			pic.Image = "rbxassetid://" .. tostring(chartImage)
 			pic.ScaleType = Enum.ScaleType.Fit
+			pic.AutoButtonColor = false
 			corner(pic, 8)
+			pic.Activated:Connect(function()
+				-- 기존 등록 해도 한 장만 전체 화면에서 확대·이동한다.
+				local pg = player:WaitForChild("PlayerGui")
+				if pg:FindFirstChild("RegionalChartZoom") then return end
+				local layer = overlayGui("RegionalChartZoom", 60)
+				layer.IgnoreGuiInset = false
+				local panel = Instance.new("Frame")
+				panel.Size = UDim2.fromScale(1, 1)
+				panel.BackgroundColor3 = COLORS.cover
+				panel.Active = true
+				panel.Parent = layer
+				local bar = Instance.new("Frame")
+				bar.Size = UDim2.new(1, -16, 0, 48)
+				bar.Position = UDim2.fromOffset(8, 8)
+				bar.BackgroundTransparency = 1
+				bar.Parent = panel
+				local body = Instance.new("ScrollingFrame")
+				body.Name = "RegionalChartViewport"
+				body.Position = UDim2.fromOffset(8, 64)
+				body.Size = UDim2.new(1, -16, 1, -72)
+				body.BackgroundColor3 = COLORS.paper
+				body.BorderSizePixel = 0
+				body.ScrollingDirection = Enum.ScrollingDirection.XY
+				body.ScrollBarThickness = 5
+				body.Parent = panel
+				local art = Instance.new("ImageLabel")
+				art.BackgroundTransparency = 1
+				art.Image = pic.Image
+				art.ScaleType = Enum.ScaleType.Fit
+				art.Parent = body
+				local zoom = 1
+				local function fit(reset)
+					local size = body.AbsoluteWindowSize
+					if size.X <= 0 or size.Y <= 0 then return end
+					local old = body.CanvasPosition
+					local w = math.floor(math.min(size.X, size.Y * 1586 / 992) * zoom)
+					local h = math.floor(w * 992 / 1586)
+					local cw, ch = math.max(size.X, w), math.max(size.Y, h)
+					art.Size = UDim2.fromOffset(w, h)
+					art.Position = UDim2.fromOffset(math.floor((cw - w) / 2), math.floor((ch - h) / 2))
+					body.CanvasSize = UDim2.fromOffset(cw, ch)
+					body.CanvasPosition = if reset then Vector2.zero else Vector2.new(math.clamp(old.X, 0, cw - size.X), math.clamp(old.Y, 0, ch - size.Y))
+				end
+				local actions = { { "축소", function() zoom = math.max(1, zoom - 0.5); fit(false) end },
+					{ "원래 크기", function() zoom = 1; fit(true) end },
+					{ "확대", function() zoom = math.min(3, zoom + 0.5); fit(false) end },
+					{ "닫기", function() layer:Destroy() end } }
+				for i, action in actions do
+					local b = mkButton(bar, action[1], if i == 4 then COLORS.leather else COLORS.blue, UDim2.new(0.25, -4, 1, 0), action[2])
+					b.Position = UDim2.new((i - 1) * 0.25, 2, 0, 0)
+				end
+				body:GetPropertyChangedSignal("AbsoluteWindowSize"):Connect(function() fit(false) end)
+				task.defer(function() if body.Parent then fit(true) end end)
+			end)
 			return pic
 		end)
+		add(function() return mkLabel(content, "해도를 누르면 전체 화면 확대 · 손가락으로 이동", 15, INK_SOFT, false) end)
 	else
 		local cosLat = 0.66 -- 유럽 위도에서 가로를 줄여 비율을 맞춘다
 		-- 손으로 그린 세계지도(1587x991, 지도 영역 x 31~1553, y 98~920)가 있으면 그 위에 항구를 얹는다
@@ -21700,12 +21757,38 @@ function RENDERERS.map()
 			frame.BorderSizePixel = 0
 			frame.ClipsDescendants = true
 			if worldImg then
-				local bg = Instance.new("ImageLabel")
+				local bg = Instance.new("ImageButton")
+				bg.Name = "WorldChartRegionTouch"
 				bg.Size = UDim2.fromScale(1, 1)
 				bg.BackgroundTransparency = 1
 				bg.Image = "rbxassetid://" .. tostring(worldImg)
 				bg.ScaleType = Enum.ScaleType.Stretch
+				bg.AutoButtonColor = false
 				bg.Parent = frame
+				bg.Activated:Connect(function(input)
+					-- 항구 점은 기존 항로 선택을 유지하고, 해도 바탕을 누르면 가까운 해역을 펼친다.
+					local size, origin = bg.AbsoluteSize, bg.AbsolutePosition
+					if size.X <= 0 or size.Y <= 0 then return end
+					local key
+					if input and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) then
+						local x = (input.Position.X - origin.X) / size.X
+						local y = (input.Position.Y - origin.Y) / size.Y
+						local lon = math.clamp((x * 1587 - 31) / 1522 * 360 - 180, -180, 180)
+						local lat = math.clamp(80.6 - (y * 991 - 98) / 822 * 145.4, -65, 81)
+						local best = math.huge
+						for _, entry in H.CHART_REGIONS do
+							if AssetIds["CardArt/event_chart_" .. entry[1]] then
+								local dlon = ((lon - entry[4] + 180) % 360 - 180) * math.cos(math.rad(lat))
+								local score = (lat - entry[3]) ^ 2 + dlon ^ 2
+								if score < best then best = score; key = entry[1] end
+							end
+						end
+					end
+					if key then H.selectedChart = key; H.selectedMapPort = nil; H.showChartPicker = false
+					else H.showChartPicker = true end
+					content.CanvasPosition = Vector2.zero
+					render()
+				end)
 				local compass = AssetIds["Menu/chart_compass"]
 				if compass then
 					local c = Instance.new("ImageLabel")
@@ -21788,6 +21871,7 @@ function RENDERERS.map()
 					dot.BackgroundTransparency = 0.8
 				end
 				dot.BorderSizePixel = 1
+				dot.ZIndex = frame.ZIndex + 1
 				dot.Parent = frame
 				-- 현재 항구는 닻 아이콘으로 크게 표시
 				local anchorIcon = if isHere and worldImg then AssetIds["Menu/chart_anchor"] else nil
@@ -21882,7 +21966,7 @@ function RENDERERS.map()
 			}, 56)
 		end)
 		add(function()
-			return mkLabel(content, "항구를 선택하면 항로 상세에서 출항 준비를 확인할 수 있어요.", 16, INK_SOFT, false)
+			return mkLabel(content, "해도 바탕을 누르면 지역 해도, 항구 점을 누르면 기존 항로 상세를 볼 수 있어요.", 16, INK_SOFT, false)
 		end)
 	end
 	local function addSelectedRoute()
