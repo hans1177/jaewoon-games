@@ -4736,22 +4736,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "11881e839c507ddf10c598dfea05b71bd4fa846e599914992f650d8d8682a0ea",
+       "sha256": "c4c4d4938394e5ceee32a31234cc46d5456f7857ad88de00fc23f137a6fe36c0",
        "bytes": 245283
       },
       {
        "name": "rear.png",
-       "sha256": "0eb2255781d30b1e08922c86703ace104d509290d392993fa2d64bd9ce8d94bf",
+       "sha256": "6bcf6154c2b20b837957d1e9d781d020c8d7f4ea2fe8c25a5cc6492e154bcbe9",
        "bytes": 236018
       },
       {
        "name": "side.png",
-       "sha256": "3104ae3de7f1ecb0026e16d53bdf0811780cdbadf196eded6e65503192d06230",
+       "sha256": "d97303f861faa206c558ec03b357d1d3038edededf2a52807c81ab4d5d273c26",
        "bytes": 240071
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "47256921552",
+     "runId": "47259758204",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -4767,22 +4767,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "c8312243b15015792e760615cac85c30d4ab7c00434834c35f469b04d32b1246",
+       "sha256": "e23a9912cfbc4aa7eb80c7dcf19bd6707a767e140f877665383fb17f2fc1fbc0",
        "bytes": 244240
       },
       {
        "name": "rear.png",
-       "sha256": "11a4c11ead82f17179600c354622c9ec05b836715a3c45b99f83ee00c882565f",
+       "sha256": "1d03160bfed3ec48fc791e25f83205ed43090bb5af0117779cae462ce7353cbf",
        "bytes": 236276
       },
       {
        "name": "side.png",
-       "sha256": "aa9cbd2015437f4af6d785310234a1290e43b23e6edd44c7c58b0480b1dc92db",
+       "sha256": "d489c458ea09862be8752e39c1878804dcbbaa3087a392b20b60e8a33114c110",
        "bytes": 242691
       }
      ],
      "originalPreserved": true,
-     "runId": "47256921552",
+     "runId": "47259758204",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -4810,7 +4810,7 @@
     },
     "lastQualityComparison": {
      "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
-     "sourceRevision": "9c8adacb4a98e29489b9864060909b87869d3520",
+     "sourceRevision": "0fece8c804991ac8f3935eef22ebe7413f42b0de",
      "sourceMemberSha256": "6a911f141482994f890911429e0863353a10fb567822e553b91a273e0fb1d5bd",
      "candidateSha256": "7b24040fcc9f70dbeb1cf638c070400c1883e1355180a67847f4363302bd947e",
      "registrationApproved": false,
@@ -31554,6 +31554,84 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "lastSourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "sourceMemberSha256": "42b2679ac767ec502bfcd001ac30e75716c26af441fa3f9f642feb20262fff2f",
+     "triangles": 34,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "15aa5955606a263c9f77eda3e413cf36244cc42609bdf6b92d6820b6cfe1cc09",
+       "bytes": 219361
+      },
+      {
+       "name": "rear.png",
+       "sha256": "a7aa0ca8b35d552d316c5baf179d60bd379c0c094a8223e329e151a9a9ccefb6",
+       "bytes": 218203
+      },
+      {
+       "name": "side.png",
+       "sha256": "b1a50a20505205f2644017c327351ae1b659cc0e20b199a93adc22267ce2954e",
+       "bytes": 218207
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "nativeImageCheck": {
+      "state": "MEASURED_NOT_SEMANTIC",
+      "frames": [
+       {
+        "name": "front.png",
+        "sha256": "15aa5955606a263c9f77eda3e413cf36244cc42609bdf6b92d6820b6cfe1cc09",
+        "mean": 106.028,
+        "contrast": 18.28,
+        "flat": 0.8681,
+        "flag": "",
+        "colorSignature": "00010303020202010201020102e704000000000000000000000000000000000000000102020303020201010101e704000000000000000000000000000000000001050403020101010101010001e6040000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7071706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70726f635d677073706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f67544243433c38476a706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706e38283f625437251964716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7254232e3632281b246e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706b20171e20180c37736f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f503e2a1a334c68706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f727551325e75706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d463441726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f715841371d64706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f704f4e433462706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6d70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "rear.png",
+        "sha256": "a7aa0ca8b35d552d316c5baf179d60bd379c0c094a8223e329e151a9a9ccefb6",
+        "mean": 105.018,
+        "contrast": 21.207,
+        "flat": 0.875,
+        "flag": "",
+        "colorSignature": "00040303020201010201000100e604000000000000000000000000000000000000020303030302010101010101e604000000000000000000000000000000000005060401020101000100000001e6040000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707171706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f717067575e6e73706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e584339312a2f4167706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f716326293f3b261c0e2b6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7067231e211f1a150b216e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f281012130e07105e726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70604d3817224158716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7175642b3b77726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f724f292168706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7069342b1042726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7062433e2e50706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70716f70726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "side.png",
+        "sha256": "b1a50a20505205f2644017c327351ae1b659cc0e20b199a93adc22267ce2954e",
+        "mean": 106.595,
+        "contrast": 17.304,
+        "flat": 0.8889,
+        "flag": "",
+        "colorSignature": "00010202020202020101010101e904000000000000000000000000000000000000010102020302020202010101e904000000000000000000000000000000000002030403020101010101010001e8040000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707171706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70716852516772716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6552494b3a2d3b5e706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f423954593823102d726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f72462b3634261a0c3d736f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f72551f212019100950736f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d58563a37585c6c6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7272594974716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c53376d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70654e235e716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f705d5e2e4c726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d6e6b6b6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       }
+      ],
+      "semanticVerified": false,
+      "registrationApproved": false,
+      "referenceComparison": [],
+      "learningScope": "PIXEL_REFERENCE_ONLY"
+     },
+     "runId": "47259758204",
+     "historicalOnly": true,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
+     "sourceRevision": "0fece8c804991ac8f3935eef22ebe7413f42b0de",
+     "sourceMemberSha256": "42b2679ac767ec502bfcd001ac30e75716c26af441fa3f9f642feb20262fff2f",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "failureReason": "FREE_QUOTA_LIMIT",
+     "httpStatuses": [
+      429
+     ]
+    },
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
    {
@@ -31675,18 +31753,18 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "aa19ba0819e0ce607208d7f6d0a3b4ee5b568a359d5508f7ea7c77fe4aa777a0",
-       "bytes": 207676
+       "sha256": "f7c0be7c1c2cb240400feec2dca22fc755daa6424f73df04b25676ac5f7bad1f",
+       "bytes": 207714
       },
       {
        "name": "rear.png",
-       "sha256": "78856da88eae385c5c1fc97857357a74f3b8d2e9771ec68e9e0aec560cfca005",
-       "bytes": 213691
+       "sha256": "3060c2e646214048dc8cc39e74982dece0a6e0a82483a3747b5bc65740f6ead7",
+       "bytes": 213729
       },
       {
        "name": "side.png",
-       "sha256": "a292f1c67248f93f609ca27a645d8d72e023761adb45804c151437a1ee037398",
-       "bytes": 211630
+       "sha256": "e349da84dfcde76731de01e67cbb8e660d4853ca12bd937df7c880f0360ca1cb",
+       "bytes": 211689
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
@@ -31695,7 +31773,7 @@
       "frames": [
        {
         "name": "front.png",
-        "sha256": "aa19ba0819e0ce607208d7f6d0a3b4ee5b568a359d5508f7ea7c77fe4aa777a0",
+        "sha256": "f7c0be7c1c2cb240400feec2dca22fc755daa6424f73df04b25676ac5f7bad1f",
         "mean": 110.672,
         "contrast": 2.606,
         "flat": 0.9653,
@@ -31705,7 +31783,7 @@
        },
        {
         "name": "rear.png",
-        "sha256": "78856da88eae385c5c1fc97857357a74f3b8d2e9771ec68e9e0aec560cfca005",
+        "sha256": "3060c2e646214048dc8cc39e74982dece0a6e0a82483a3747b5bc65740f6ead7",
         "mean": 106.477,
         "contrast": 16.593,
         "flat": 0.875,
@@ -31715,7 +31793,7 @@
        },
        {
         "name": "side.png",
-        "sha256": "a292f1c67248f93f609ca27a645d8d72e023761adb45804c151437a1ee037398",
+        "sha256": "e349da84dfcde76731de01e67cbb8e660d4853ca12bd937df7c880f0360ca1cb",
         "mean": 107.69,
         "contrast": 13.702,
         "flat": 0.875,
@@ -31726,10 +31804,17 @@
       ],
       "semanticVerified": false,
       "registrationApproved": false,
-      "referenceComparison": [],
+      "referenceComparison": [
+       {
+        "sourceSha256": "5b3a9a471a716e56c7699d5e3e37e869fdba7ed3d5e9595d11cebbc399a9ff27",
+        "target": "Terrain/field_busan_waegwan",
+        "basis": "SAME_ORIGINAL",
+        "similarity": 1
+       }
+      ],
       "learningScope": "PIXEL_REFERENCE_ONLY"
      },
-     "runId": "47221289286",
+     "runId": "47259758204",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -31737,14 +31822,11 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "9415613bc8552b617a4cdc07ad083826dd28b6b2",
+     "sourceRevision": "0fece8c804991ac8f3935eef22ebe7413f42b0de",
      "sourceMemberSha256": "5b3a9a471a716e56c7699d5e3e37e869fdba7ed3d5e9595d11cebbc399a9ff27",
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT",
-     "httpStatuses": [
-      429
-     ]
+     "failureReason": "FREE_QUOTA_LIMIT"
     },
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
@@ -32739,7 +32821,7 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "47256921552",
+   "runId": "47259758204",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": {
     "runId": "47250486144",
