@@ -110,6 +110,7 @@ jobs:
           set -euo pipefail
           [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == refs/heads/main && "$REGRANT" == true && "$OTHER" == false && "$RUN" =~ ^[1-9][0-9]{4,14}$ && "$GITHUB_RUN_ATTEMPT" == 1 ]]
       - uses: actions/checkout@v4
+        id: source_checkout
         with:
           ref: main
           lfs: false
@@ -155,6 +156,264 @@ jobs:
         with:
           node-version: '20'
 
+
+      # [원본 확보 분리] 기존 5분 수집 책임은 등록·원화 권한·Blender 상태와 독립적이다.
+      - name: Acquire original CC0 sources before registration
+        id: source_acquisition
+        if: ${{ !cancelled() && env.MARE_ANIMAL_PREVIEW == 'true' && inputs.studio_reregister != true && github.ref == 'refs/heads/main' && steps.source_checkout.outcome == 'success' }}
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          # [실측 수요] 공식 main Studio 실행의 최신 보관 보고서만 읽는다. 실패하면 기존 제작 순환은 계속한다.
+          studio_args=()
+          studio_dir="$(mktemp -d "$RUNNER_TEMP/mare-source-priority.XXXXXX")"
+          if git fetch --no-tags --depth=1 origin refs/heads/mare-essentia-studio-frames &&
+             git show FETCH_HEAD:checks.json > "$studio_dir/checks.json" &&
+             git show FETCH_HEAD:report.json > "$studio_dir/report.json"; then
+            studio_run="$(jq -r '.runId // empty' "$studio_dir/checks.json" 2>/dev/null || true)"
+            studio_sha="$(jq -r '.sourceRevision // empty' "$studio_dir/checks.json" 2>/dev/null || true)"
+            if [[ "$studio_run" =~ ^[1-9][0-9]{4,14}$ && "$studio_sha" =~ ^[a-f0-9]{40}$ ]] &&
+               jq -e --arg sha "$studio_sha" '.sourceRevision == $sha and (.log | type == "array")' "$studio_dir/report.json" >/dev/null &&
+               GH_TOKEN="${{ github.token }}" gh api "repos/$GITHUB_REPOSITORY/actions/runs/$studio_run" > "$studio_dir/run.json" &&
+               jq -e --arg sha "$studio_sha" '
+                 .head_branch == "main" and .head_sha == $sha and .status == "completed"
+                 and (.path | split("@")[0]) == ".github/workflows/devloop-studio.yml"
+                 and ((now - (.created_at | fromdateiso8601)) as $age | $age >= 0 and $age <= 86400)
+               ' "$studio_dir/run.json" >/dev/null; then
+              studio_args+=("--studio-report=$studio_dir/report.json" "--studio-run=$studio_run")
+            fi
+          fi
+          python3 tools/devloop/assets_wanted.py roblox-games/mare-essentia \
+            "--source-only-report=$RUNNER_TEMP/mare-source-acquisition.json" \
+            "--animal-preview-dir=$RUNNER_TEMP/mare-animal-source-preview" "${studio_args[@]}"
+          rm -rf -- "$studio_dir"
+
+      - name: Persist verified held originals independently of registration
+        id: source_persist
+        if: ${{ !cancelled() && steps.source_acquisition.outcome == 'success' && github.ref == 'refs/heads/main' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # 누락 복구 원본은 보관 폴더에만 저장한다. 메인에 이미 존재하는 승인 증빙과
+          # 실제 원본 해시를 다시 대조하고, 등록 파일/승인 목록은 변경하지 않는다.
+          restored_animals=()
+          if [[ -f "$RUNNER_TEMP/mare-source-acquisition.json" ]]; then
+            restored_list="$(mktemp)"
+            python3 - "$restored_list" <<'PYRESTORED'
+          import hashlib, json, pathlib, re, subprocess, sys
+          root=pathlib.Path('roblox-games/mare-essentia')
+          import os
+          report=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'mare-source-acquisition.json').read_text())
+          restored=report.get('restoredOriginals',[])
+          acquired=report.get('newOriginals',[])
+          if any(not isinstance(items,list) or len(items)>3 or len(set(items))!=len(items) for items in (restored,acquired)):
+              raise SystemExit('MARE_ANIMAL_RESTORED_LIST_INVALID')
+          attempts=report.get('downloadAttempts')
+          if (set(restored)&set(acquired) or type(attempts) is not int
+              or not len(restored)+len(acquired)<=attempts<=3):
+              raise SystemExit('MARE_ANIMAL_RESTORED_LIST_INVALID')
+          with open(sys.argv[1],'w',encoding='utf-8') as out:
+              for file in restored:
+                  if not re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Animals/[a-zA-Z0-9_-]+\.glb',file):
+                      raise SystemExit('MARE_ANIMAL_RESTORED_PATH_INVALID')
+                  path=pathlib.Path(file)
+                  proof_path=file+'.license.json'
+                  proof=json.loads(subprocess.check_output(['git','show','HEAD:'+proof_path]))
+                  data=path.read_bytes()
+                  digest=hashlib.sha256(data).hexdigest()
+                  if (path.is_symlink() or proof.get('license')!='CC0-1.0'
+                      or proof.get('commercialUseAllowed') is not True
+                      or proof.get('bytes')!=len(data) or not 0<len(data)<=5_000_000
+                      or proof.get('sourceSha256')!=digest or proof.get('originalSha256')!=digest
+                      or proof.get('pinnedBlobSha')!=hashlib.sha1(('blob %d\0'%len(data)).encode()+data).hexdigest()):
+                      raise SystemExit('MARE_ANIMAL_RESTORED_PROOF_INVALID')
+                  out.write(file+'\n')
+              for file in acquired:
+                  if file=='roblox-games/mare-essentia/assets/inbox-hold/Materials/ambientcg-Wood062.zip':
+                      import ast, io, zipfile
+                      path=pathlib.Path(file)
+                      proof_path=pathlib.Path(file+'.license.json')
+                      if path.is_symlink() or path.parent.is_symlink() or path.parent.parent.is_symlink() or proof_path.is_symlink() or not 0<path.stat().st_size<=32_000_000:
+                          raise SystemExit('MARE_AMBIENTCG_PACK_PATH')
+                      proof=json.loads(proof_path.read_text(encoding='utf-8'))
+                      manifest=json.loads(subprocess.check_output(['git','show','HEAD:assets/roblox/common-materials-v1/manifest.json']))
+                      material=next(row for row in manifest['materials'] if row['id']=='Wood062')
+                      tree=ast.parse(pathlib.Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
+                      fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='verify_ambientcg_source_pack')
+                      exec(compile(ast.Module(body=[fn],type_ignores=[]),'<material-pack-validator>','exec'))
+                      if not verify_ambientcg_source_pack(path.read_bytes(),proof,material):
+                          raise SystemExit('MARE_AMBIENTCG_PACK_INVALID')
+                      out.write(file+'\n'+str(proof_path)+'\n')
+                      continue
+                  if file=='roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-mali_buildings.zip':
+                      import ast, io, zipfile
+                      path=pathlib.Path(file)
+                      proof_path=pathlib.Path(file+'.license.json')
+                      if path.is_symlink() or path.parent.is_symlink() or path.parent.parent.is_symlink() or proof_path.is_symlink() or not 0<path.stat().st_size<=20_000_000:
+                          raise SystemExit('MARE_OPENGAMEART_BUILDING_PACK_PATH')
+                      proof=json.loads(proof_path.read_text(encoding='utf-8'))
+                      tree=ast.parse(pathlib.Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
+                      fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='verify_mali_building_source_pack')
+                      exec(compile(ast.Module(body=[fn],type_ignores=[]),'<building-pack-validator>','exec'))
+                      if not verify_mali_building_source_pack(path.read_bytes(),proof):
+                          raise SystemExit('MARE_OPENGAMEART_BUILDING_PACK_INVALID')
+                      out.write(file+'\n'+str(proof_path)+'\n')
+                      continue
+                  pack=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Town/polyhaven-free-(wooden_crate_0[12])\.zip',file)
+                  if not pack:
+                      pack=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Interior/polyhaven-free-(chinese_(?:stool|cabinet|console_table|armchair|screen_panels|tea_table|commode|sofa|chandelier)|wooden_lantern_01)\.zip',file)
+                  if pack:
+                      # 기존 원본 저장 게이트에서 같은 검증 함수를 실행한다. 모듈의 장부 갱신은 실행하지 않는다.
+                      import ast, io, zipfile
+                      path=pathlib.Path(file)
+                      proof_path=pathlib.Path(file+'.license.json')
+                      if path.is_symlink() or path.parent.is_symlink() or path.parent.parent.is_symlink() or proof_path.is_symlink() or not 0<path.stat().st_size<=20_000_000:
+                          raise SystemExit('MARE_POLYHAVEN_PACK_PATH')
+                      proof=json.loads(proof_path.read_text(encoding='utf-8'))
+                      tree=ast.parse(pathlib.Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
+                      fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='verify_polyhaven_source_pack')
+                      exec(compile(ast.Module(body=[fn],type_ignores=[]),'<source-pack-validator>','exec'))
+                      if proof.get('publisherAssetId')!=pack.group(1) or not verify_polyhaven_source_pack(path.read_bytes(),proof):
+                          raise SystemExit('MARE_POLYHAVEN_PACK_INVALID')
+                      out.write(file+'\n'+str(proof_path)+'\n')
+                      continue
+                  dataset = re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/People/objaverse-free-(outfit_(?:malabar|britain|wafrica|colonial|china|france|swahili|pacific|korea|iberia|desert|creole|seasia|italy|tropic|ottoman|brick|hanse|nordic|stone|med)_coat_(?:male|female))\.glb',file)
+                  landmark_dataset = re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Town/objaverse-free-(istanbul_landmark_(?:base|full))\.glb',file)
+                  if dataset or landmark_dataset:
+                      dataset_kind = 'Town' if landmark_dataset else 'People'
+                      dataset = dataset or landmark_dataset
+                      path=pathlib.Path(file)
+                      proof_path=pathlib.Path(file+'.license.json')
+                      if path.is_symlink() or path.parent.is_symlink() or path.parent.parent.is_symlink() or proof_path.is_symlink():
+                          raise SystemExit('MARE_RESIDENT_DATASET_PATH_INVALID')
+                      proof=json.loads(proof_path.read_text(encoding='utf-8'))
+                      if not 28<=path.stat().st_size<=20_000_000:
+                          raise SystemExit('MARE_RESIDENT_DATASET_SIZE_INVALID')
+                      data=path.read_bytes()
+                      digest=hashlib.sha256(data).hexdigest()
+                      name=dataset.group(1)
+                      uid=proof.get('datasetUid','')
+                      revision='556637099bf4fa79ea7b239d0d9c328b8a2e9ac8'
+                      base='https://huggingface.co/datasets/allenai/objaverse/resolve/'+revision+'/'
+                      if not re.fullmatch(r'[a-f0-9]{32}',uid):
+                          raise SystemExit('MARE_RESIDENT_DATASET_UID_INVALID')
+                      source=re.fullmatch(re.escape(base)+r'glbs/([0-9]{3}-[0-9]{3})/'+uid+r'\.glb',proof.get('source',''))
+                      if (not source or proof.get('sourceAcquisition')!=('OBJAVERSE_LANDMARK_HELD_ONLY' if landmark_dataset else 'OBJAVERSE_RESIDENT_HELD_ONLY')
+                          or (landmark_dataset and (proof.get('regionalAdaptationRequired') is not True or proof.get('sourceMatchMode')!='HISTORICAL_LANDMARK_REFERENCE_ONLY'))
+                          or proof.get('datasetRevision')!=revision
+                          or not re.fullmatch(r'[A-Za-z0-9_.-]{1,100}',str(proof.get('author','')))
+                          or proof.get('sourcePage')!='https://sketchfab.com/3d-models/'+uid
+                          or proof.get('metadataSource')!=base+'metadata/'+source.group(1)+'.json.gz'
+                          or not re.fullmatch(r'[a-f0-9]{64}',str(proof.get('metadataSha256','')))
+                          or proof.get('metadataLicense')!='cc0' or proof.get('license')!='CC0-1.0'
+                          or proof.get('publisherLicenseUid')!='7c23a1ba438d4306920229c12afcb5f9'
+                          or proof.get('commercialUseAllowed') is not True or proof.get('candidateTargetIds')!=[dataset_kind+'/'+name]
+                          or proof.get('registration')!='PENDING_SOURCE_AND_VISUAL_REVIEW'
+                          or any(proof.get(key) is not False for key in ('historicalFitVerified','originalModelHandcraftedVerified','visualQualityApproved','actualRobloxRuntimeVerified'))
+                          or proof.get('bytes')!=len(data) or data[:4]!=b'glTF' or int.from_bytes(data[4:8],'little')!=2
+                          or int.from_bytes(data[8:12],'little')!=len(data)
+                          or proof.get('sourceSha256')!=digest or proof.get('originalSha256')!=digest
+                          or proof.get('downloadedBlobSha')!=hashlib.sha1(('blob %d\0'%len(data)).encode()+data).hexdigest()):
+                          raise SystemExit('MARE_RESIDENT_DATASET_PROOF_INVALID')
+                      out.write(file+'\n'+str(proof_path)+'\n')
+                      continue
+                  match=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/(Animals|Town|Naval|Terrain|People|Outfits|Monsters|Rig|Motion)/gobkit-free-([a-z0-9_-]+)\.glb',file)
+                  if not match:
+                      raise SystemExit('MARE_ANIMAL_PUBLISHER_PATH_INVALID')
+                  path=pathlib.Path(file)
+                  proof_path=pathlib.Path(file+'.license.json')
+                  if path.is_symlink() or proof_path.is_symlink():
+                      raise SystemExit('MARE_ANIMAL_PUBLISHER_PATH_INVALID')
+                  proof=json.loads(proof_path.read_text(encoding='utf8'))
+                  data=path.read_bytes()
+                  digest=hashlib.sha256(data).hexdigest()
+                  kind, asset = match.groups()
+                  pack = r'(?:animal[A-Za-z0-9]*|birds[A-Za-z0-9]*)' if kind == 'Animals' else r'[A-Za-z0-9_-]+'
+                  if (path.parent.is_symlink()
+                      or (kind != 'Animals' and proof.get('candidateTargetIds') != [kind+'/'+asset])
+                      or (kind in ('Rig','Motion') and not (type(proof.get('jointCount')) is int and proof['jointCount'] > 0))
+                      or (kind == 'Motion' and not (type(proof.get('animationCount')) is int and proof['animationCount'] > 0))
+                      or proof.get('sourceAcquisition')!='PUBLISHER_FREE_CATALOG_HELD_ONLY'
+                      or proof.get('sourcePage')!='https://gobkit.com/api/free'
+                      or not re.fullmatch(r'https://gobkit\.com/freebies/'+pack+r'/[A-Za-z0-9_-]+\.glb',proof.get('source',''))
+                      or proof.get('publisherEntry',{}).get('url')!=proof.get('source')
+                      or proof.get('publisherEntry',{}).get('license')!='CC0 1.0 (public domain) — free for any use, commercial or personal, no attribution required.'
+                      or proof.get('license')!='CC0-1.0' or proof.get('commercialUseAllowed') is not True
+                      or proof.get('externalRevisionPinned') is not False
+                      or proof.get('sourceVisualContentReview') is not None
+                      or proof.get('registration')!='PENDING_SOURCE_AND_VISUAL_REVIEW'
+                      or any(proof.get(key) is not False for key in ('speciesVerified','visualQualityApproved','actualRobloxRuntimeVerified','originalModelHandcraftedVerified'))
+                      or proof.get('bytes')!=len(data) or not 0<len(data)<=5_000_000
+                      or proof.get('sourceSha256')!=digest or proof.get('originalSha256')!=digest
+                      or proof.get('downloadedBlobSha')!=hashlib.sha1(('blob %d\0'%len(data)).encode()+data).hexdigest()):
+                      raise SystemExit('MARE_ANIMAL_PUBLISHER_PROOF_INVALID')
+                  out.write(file+'\n'+str(proof_path)+'\n')
+          PYRESTORED
+            mapfile -t restored_animals < "$restored_list"
+            rm -f "$restored_list"
+          fi
+          for f in "${restored_animals[@]}"; do
+            # [등록 장부 저장] 체크아웃 원본을 기준으로 재시도하며 동시 수정은 덮어쓰지 않는다.
+            sha="$(git rev-parse --verify "HEAD:$f" 2>/dev/null || true)"
+            expected_blob="$(git hash-object "$f")"
+            payload="$(mktemp)"
+            read_error="$(mktemp)"
+            python3 - "$f" "$sha" "$payload" <<'PYJSON'
+          import base64
+          import json
+          import os
+          import pathlib
+          import sys
+          source, current_sha, output = sys.argv[1:]
+          body = {
+              "message": "Mare Essentia: preserve verified held source original",
+              "content": base64.b64encode(pathlib.Path(source).read_bytes()).decode("ascii"),
+              "branch": os.environ["GITHUB_REF_NAME"],
+          }
+          if current_sha:
+              body["sha"] = current_sha
+          pathlib.Path(output).write_text(json.dumps(body), encoding="utf-8")
+          PYJSON
+            # 최대 4회 저장, 매 시도 전 및 마지막에 원격 blob 확인. 502/응답 오류 뒤 성공한 저장은 반복하지 않는다.
+            saved_blob=""
+            for attempt in 1 2 3 4 5; do
+              if ! saved_blob="$(gh api "repos/${GITHUB_REPOSITORY}/contents/${f}?ref=${GITHUB_REF_NAME}" --jq .sha 2>"$read_error")"; then
+                saved_blob=""
+                if [[ -n "$sha" ]] || ! grep -Fq 'HTTP 404' "$read_error"; then
+                  echo "MARE_ASSET_READ_RETRY $attempt $f" >&2
+                  if [[ "$attempt" -lt 5 ]]; then sleep "$((attempt * 3))"; fi
+                  continue
+                fi
+              elif [[ ! "$saved_blob" =~ ^[0-9a-f]{40}$ ]]; then
+                saved_blob=""
+                echo "MARE_ASSET_READ_INVALID_SHA $attempt $f" >&2
+                if [[ "$attempt" -lt 5 ]]; then sleep "$((attempt * 3))"; fi
+                continue
+              fi
+              [[ "$saved_blob" == "$expected_blob" ]] && break
+              if [[ "$saved_blob" != "$sha" ]]; then
+                rm -f "$payload" "$read_error"
+                echo "::error::MARE_ASSET_CONCURRENT_WRITE:$f" >&2
+                exit 1
+              fi
+              [[ "$attempt" -lt 5 ]] || break
+              if ! gh api -X PUT "repos/${GITHUB_REPOSITORY}/contents/${f}" --input "$payload" > /dev/null; then
+                echo "MARE_ASSET_WRITE_RESPONSE_ERROR $attempt $f" >&2
+                sleep "$((attempt * 3))"
+              fi
+            done
+            rm -f "$payload" "$read_error"
+            if [[ "$saved_blob" != "$expected_blob" ]]; then
+              echo "::error::MARE_ASSET_WRITE_NOT_VERIFIED:$f" >&2
+              exit 1
+            fi
+            echo "MARE_HELD_ORIGINAL_COMMITTED $f"
+          done
+          echo "MARE_HELD_ORIGINALS_PERSISTED_COUNT=${#restored_animals[@]}"
 
       # [드롭박스 전체 자동 인입 · 2026-11-28 오너 지시] /Vibe2Transfer/inbox/<종류>/<파일> 의 모든 그림·3D 모델을
       # 자동 검사(이름·형식·크기·256색 금지·중복)만 통과하면 기존 register_asset.py 로 정식 폴더에 넣는다.
@@ -1171,6 +1430,7 @@ jobs:
         if: ${{ always() && inputs.studio_reregister != true }}
         env:
           MARE_BLENDER_PREFLIGHT_OK: ${{ steps.blender_preview.outcome == 'success' }}
+          MARE_SOURCE_PERSIST_OUTCOME: ${{ steps.source_persist.outcome }}
           VIBE2_VISION_MODEL: ${{ vars.VIBE2_VISION_MODEL }}
           VIBE2_LOCAL_AI_OWNER_APPROVED: ${{ vars.VIBE2_LOCAL_AI_OWNER_APPROVED }}
           VIBE2_GEMINI_FREE_TIER_VERIFIED: ${{ vars.VIBE2_GEMINI_FREE_TIER_VERIFIED }}
@@ -1186,28 +1446,16 @@ jobs:
             fi
             preview_args+=("--animal-preview-dir=$RUNNER_TEMP/mare-animal-source-preview")
           fi
-          # [실측 수요] 공식 main Studio 실행의 최신 보관 보고서만 읽는다. 실패하면 기존 제작 순환은 계속한다.
-          studio_args=()
-          studio_dir="$(mktemp -d "$RUNNER_TEMP/mare-source-priority.XXXXXX")"
-          if git fetch --no-tags --depth=1 origin refs/heads/mare-essentia-studio-frames &&
-             git show FETCH_HEAD:checks.json > "$studio_dir/checks.json" &&
-             git show FETCH_HEAD:report.json > "$studio_dir/report.json"; then
-            studio_run="$(jq -r '.runId // empty' "$studio_dir/checks.json" 2>/dev/null || true)"
-            studio_sha="$(jq -r '.sourceRevision // empty' "$studio_dir/checks.json" 2>/dev/null || true)"
-            if [[ "$studio_run" =~ ^[1-9][0-9]{4,14}$ && "$studio_sha" =~ ^[a-f0-9]{40}$ ]] &&
-               jq -e --arg sha "$studio_sha" '.sourceRevision == $sha and (.log | type == "array")' "$studio_dir/report.json" >/dev/null &&
-               GH_TOKEN="${{ github.token }}" gh api "repos/$GITHUB_REPOSITORY/actions/runs/$studio_run" > "$studio_dir/run.json" &&
-               jq -e --arg sha "$studio_sha" '
-                 .head_branch == "main" and .head_sha == $sha and .status == "completed"
-                 and (.path | split("@")[0]) == ".github/workflows/devloop-studio.yml"
-                 and ((now - (.created_at | fromdateiso8601)) as $age | $age >= 0 and $age <= 86400)
-               ' "$studio_dir/run.json" >/dev/null; then
-              studio_args+=("--studio-report=$studio_dir/report.json" "--studio-run=$studio_run")
-            fi
+          source_args=()
+          if [[ "$MARE_SOURCE_PERSIST_OUTCOME" == "success" ]]; then
+            source_args+=("--source-report=$RUNNER_TEMP/mare-source-acquisition.json")
+          elif [[ "$MARE_ANIMAL_PREVIEW" == "true" ]]; then
+            # 원본 저장 실패는 등록 검사와 별개이며 같은 실행에서 재다운로드하지 않는다.
+            preview_args=()
+            echo "MARE_SOURCE_PERSIST_UNVERIFIED"
           fi
-          python3 tools/devloop/assets_wanted.py roblox-games/mare-essentia --verify-goods "${preview_args[@]}" "${studio_args[@]}"
-          rm -rf -- "$studio_dir"
-          if [[ "$MARE_ANIMAL_PREVIEW" == "true" && "$MARE_BLENDER_PREFLIGHT_OK" == "true" ]]; then
+          python3 tools/devloop/assets_wanted.py roblox-games/mare-essentia --verify-goods "${preview_args[@]}" "${source_args[@]}"
+          if [[ "$MARE_ANIMAL_PREVIEW" == "true" && "$MARE_BLENDER_PREFLIGHT_OK" == "true" && "$MARE_SOURCE_PERSIST_OUTCOME" == "success" ]]; then
             node tools/mare-essentia-upload-assets.mjs --animal-source-visual-review="$RUNNER_TEMP/mare-animal-source-preview"
           fi
           if [[ "$MARE_MODELS_ONLY" != "true" ]]; then
@@ -1253,7 +1501,6 @@ jobs:
           MARE_NAU_CHECK_OUTCOME: ${{ steps.nau_check.outcome }}
           MARE_LONDON_SOURCE_OUTCOME: ${{ steps.london_source.outcome }}
           MARE_CARGO_QUALITY_OUTCOME: ${{ steps.cargo_quality.outcome }}
-          MARE_ASSET_LEDGER_OUTCOME: ${{ steps.asset_ledger.outcome }}
           MARE_IMAGE_REVIEW_OUTCOME: ${{ steps.dropbox_image_review.outcome }}
         run: |
           set -euo pipefail
@@ -1346,164 +1593,7 @@ jobs:
               london_files+=("$dest" "$dest.license.json")
             done < <(git diff --name-only --diff-filter=D)
           fi
-          # 누락 복구 원본은 보관 폴더에만 저장한다. 메인에 이미 존재하는 승인 증빙과
-          # 실제 원본 해시를 다시 대조하고, 등록 파일/승인 목록은 변경하지 않는다.
-          restored_animals=()
-          if [[ "${MARE_ASSET_LEDGER_OUTCOME}" == "success" && "$MARE_ANIMAL_PREVIEW" == "true" ]]; then
-            restored_list="$(mktemp)"
-            python3 - "$restored_list" <<'PYRESTORED'
-          import hashlib, json, pathlib, re, subprocess, sys
-          root=pathlib.Path('roblox-games/mare-essentia')
-          report=json.loads((root/'assets-wanted.json').read_text())['animalSourcePractice']
-          restored=report.get('restoredOriginals',[])
-          acquired=report.get('newOriginals',[])
-          if any(not isinstance(items,list) or len(items)>3 or len(set(items))!=len(items) for items in (restored,acquired)):
-              raise SystemExit('MARE_ANIMAL_RESTORED_LIST_INVALID')
-          attempts=report.get('downloadAttempts')
-          if (set(restored)&set(acquired) or type(attempts) is not int
-              or not len(restored)+len(acquired)<=attempts<=3):
-              raise SystemExit('MARE_ANIMAL_RESTORED_LIST_INVALID')
-          with open(sys.argv[1],'w',encoding='utf-8') as out:
-              for file in restored:
-                  if not re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Animals/[a-zA-Z0-9_-]+\.glb',file):
-                      raise SystemExit('MARE_ANIMAL_RESTORED_PATH_INVALID')
-                  path=pathlib.Path(file)
-                  proof_path=file+'.license.json'
-                  proof=json.loads(subprocess.check_output(['git','show','HEAD:'+proof_path]))
-                  data=path.read_bytes()
-                  digest=hashlib.sha256(data).hexdigest()
-                  if (path.is_symlink() or proof.get('license')!='CC0-1.0'
-                      or proof.get('commercialUseAllowed') is not True
-                      or proof.get('bytes')!=len(data) or not 0<len(data)<=5_000_000
-                      or proof.get('sourceSha256')!=digest or proof.get('originalSha256')!=digest
-                      or proof.get('pinnedBlobSha')!=hashlib.sha1(('blob %d\0'%len(data)).encode()+data).hexdigest()):
-                      raise SystemExit('MARE_ANIMAL_RESTORED_PROOF_INVALID')
-                  out.write(file+'\n')
-              for file in acquired:
-                  if file=='roblox-games/mare-essentia/assets/inbox-hold/Materials/ambientcg-Wood062.zip':
-                      import ast, io, zipfile
-                      path=pathlib.Path(file)
-                      proof_path=pathlib.Path(file+'.license.json')
-                      if path.is_symlink() or path.parent.is_symlink() or path.parent.parent.is_symlink() or proof_path.is_symlink() or not 0<path.stat().st_size<=32_000_000:
-                          raise SystemExit('MARE_AMBIENTCG_PACK_PATH')
-                      proof=json.loads(proof_path.read_text(encoding='utf-8'))
-                      manifest=json.loads(subprocess.check_output(['git','show','HEAD:assets/roblox/common-materials-v1/manifest.json']))
-                      material=next(row for row in manifest['materials'] if row['id']=='Wood062')
-                      tree=ast.parse(pathlib.Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
-                      fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='verify_ambientcg_source_pack')
-                      exec(compile(ast.Module(body=[fn],type_ignores=[]),'<material-pack-validator>','exec'))
-                      if not verify_ambientcg_source_pack(path.read_bytes(),proof,material):
-                          raise SystemExit('MARE_AMBIENTCG_PACK_INVALID')
-                      out.write(file+'\n'+str(proof_path)+'\n')
-                      continue
-                  if file=='roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-mali_buildings.zip':
-                      import ast, io, zipfile
-                      path=pathlib.Path(file)
-                      proof_path=pathlib.Path(file+'.license.json')
-                      if path.is_symlink() or path.parent.is_symlink() or path.parent.parent.is_symlink() or proof_path.is_symlink() or not 0<path.stat().st_size<=20_000_000:
-                          raise SystemExit('MARE_OPENGAMEART_BUILDING_PACK_PATH')
-                      proof=json.loads(proof_path.read_text(encoding='utf-8'))
-                      tree=ast.parse(pathlib.Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
-                      fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='verify_mali_building_source_pack')
-                      exec(compile(ast.Module(body=[fn],type_ignores=[]),'<building-pack-validator>','exec'))
-                      if not verify_mali_building_source_pack(path.read_bytes(),proof):
-                          raise SystemExit('MARE_OPENGAMEART_BUILDING_PACK_INVALID')
-                      out.write(file+'\n'+str(proof_path)+'\n')
-                      continue
-                  pack=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Town/polyhaven-free-(wooden_crate_0[12])\.zip',file)
-                  if not pack:
-                      pack=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Interior/polyhaven-free-(chinese_(?:stool|cabinet|console_table|armchair|screen_panels|tea_table|commode|sofa|chandelier)|wooden_lantern_01)\.zip',file)
-                  if pack:
-                      # 기존 원본 저장 게이트에서 같은 검증 함수를 실행한다. 모듈의 장부 갱신은 실행하지 않는다.
-                      import ast, io, zipfile
-                      path=pathlib.Path(file)
-                      proof_path=pathlib.Path(file+'.license.json')
-                      if path.is_symlink() or path.parent.is_symlink() or path.parent.parent.is_symlink() or proof_path.is_symlink() or not 0<path.stat().st_size<=20_000_000:
-                          raise SystemExit('MARE_POLYHAVEN_PACK_PATH')
-                      proof=json.loads(proof_path.read_text(encoding='utf-8'))
-                      tree=ast.parse(pathlib.Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
-                      fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='verify_polyhaven_source_pack')
-                      exec(compile(ast.Module(body=[fn],type_ignores=[]),'<source-pack-validator>','exec'))
-                      if proof.get('publisherAssetId')!=pack.group(1) or not verify_polyhaven_source_pack(path.read_bytes(),proof):
-                          raise SystemExit('MARE_POLYHAVEN_PACK_INVALID')
-                      out.write(file+'\n'+str(proof_path)+'\n')
-                      continue
-                  dataset = re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/People/objaverse-free-(outfit_(?:malabar|britain|wafrica|colonial|china|france|swahili|pacific|korea|iberia|desert|creole|seasia|italy|tropic|ottoman|brick|hanse|nordic|stone|med)_coat_(?:male|female))\.glb',file)
-                  landmark_dataset = re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Town/objaverse-free-(istanbul_landmark_(?:base|full))\.glb',file)
-                  if dataset or landmark_dataset:
-                      dataset_kind = 'Town' if landmark_dataset else 'People'
-                      dataset = dataset or landmark_dataset
-                      path=pathlib.Path(file)
-                      proof_path=pathlib.Path(file+'.license.json')
-                      if path.is_symlink() or path.parent.is_symlink() or path.parent.parent.is_symlink() or proof_path.is_symlink():
-                          raise SystemExit('MARE_RESIDENT_DATASET_PATH_INVALID')
-                      proof=json.loads(proof_path.read_text(encoding='utf-8'))
-                      if not 28<=path.stat().st_size<=20_000_000:
-                          raise SystemExit('MARE_RESIDENT_DATASET_SIZE_INVALID')
-                      data=path.read_bytes()
-                      digest=hashlib.sha256(data).hexdigest()
-                      name=dataset.group(1)
-                      uid=proof.get('datasetUid','')
-                      revision='556637099bf4fa79ea7b239d0d9c328b8a2e9ac8'
-                      base='https://huggingface.co/datasets/allenai/objaverse/resolve/'+revision+'/'
-                      if not re.fullmatch(r'[a-f0-9]{32}',uid):
-                          raise SystemExit('MARE_RESIDENT_DATASET_UID_INVALID')
-                      source=re.fullmatch(re.escape(base)+r'glbs/([0-9]{3}-[0-9]{3})/'+uid+r'\.glb',proof.get('source',''))
-                      if (not source or proof.get('sourceAcquisition')!=('OBJAVERSE_LANDMARK_HELD_ONLY' if landmark_dataset else 'OBJAVERSE_RESIDENT_HELD_ONLY')
-                          or (landmark_dataset and (proof.get('regionalAdaptationRequired') is not True or proof.get('sourceMatchMode')!='HISTORICAL_LANDMARK_REFERENCE_ONLY'))
-                          or proof.get('datasetRevision')!=revision
-                          or not re.fullmatch(r'[A-Za-z0-9_.-]{1,100}',str(proof.get('author','')))
-                          or proof.get('sourcePage')!='https://sketchfab.com/3d-models/'+uid
-                          or proof.get('metadataSource')!=base+'metadata/'+source.group(1)+'.json.gz'
-                          or not re.fullmatch(r'[a-f0-9]{64}',str(proof.get('metadataSha256','')))
-                          or proof.get('metadataLicense')!='cc0' or proof.get('license')!='CC0-1.0'
-                          or proof.get('publisherLicenseUid')!='7c23a1ba438d4306920229c12afcb5f9'
-                          or proof.get('commercialUseAllowed') is not True or proof.get('candidateTargetIds')!=[dataset_kind+'/'+name]
-                          or proof.get('registration')!='PENDING_SOURCE_AND_VISUAL_REVIEW'
-                          or any(proof.get(key) is not False for key in ('historicalFitVerified','originalModelHandcraftedVerified','visualQualityApproved','actualRobloxRuntimeVerified'))
-                          or proof.get('bytes')!=len(data) or data[:4]!=b'glTF' or int.from_bytes(data[4:8],'little')!=2
-                          or int.from_bytes(data[8:12],'little')!=len(data)
-                          or proof.get('sourceSha256')!=digest or proof.get('originalSha256')!=digest
-                          or proof.get('downloadedBlobSha')!=hashlib.sha1(('blob %d\0'%len(data)).encode()+data).hexdigest()):
-                          raise SystemExit('MARE_RESIDENT_DATASET_PROOF_INVALID')
-                      out.write(file+'\n'+str(proof_path)+'\n')
-                      continue
-                  match=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/(Animals|Town|Naval|Terrain|People|Outfits|Monsters|Rig|Motion)/gobkit-free-([a-z0-9_-]+)\.glb',file)
-                  if not match:
-                      raise SystemExit('MARE_ANIMAL_PUBLISHER_PATH_INVALID')
-                  path=pathlib.Path(file)
-                  proof_path=pathlib.Path(file+'.license.json')
-                  if path.is_symlink() or proof_path.is_symlink():
-                      raise SystemExit('MARE_ANIMAL_PUBLISHER_PATH_INVALID')
-                  proof=json.loads(proof_path.read_text(encoding='utf8'))
-                  data=path.read_bytes()
-                  digest=hashlib.sha256(data).hexdigest()
-                  kind, asset = match.groups()
-                  pack = r'(?:animal[A-Za-z0-9]*|birds[A-Za-z0-9]*)' if kind == 'Animals' else r'[A-Za-z0-9_-]+'
-                  if (path.parent.is_symlink()
-                      or (kind != 'Animals' and proof.get('candidateTargetIds') != [kind+'/'+asset])
-                      or (kind in ('Rig','Motion') and not (type(proof.get('jointCount')) is int and proof['jointCount'] > 0))
-                      or (kind == 'Motion' and not (type(proof.get('animationCount')) is int and proof['animationCount'] > 0))
-                      or proof.get('sourceAcquisition')!='PUBLISHER_FREE_CATALOG_HELD_ONLY'
-                      or proof.get('sourcePage')!='https://gobkit.com/api/free'
-                      or not re.fullmatch(r'https://gobkit\.com/freebies/'+pack+r'/[A-Za-z0-9_-]+\.glb',proof.get('source',''))
-                      or proof.get('publisherEntry',{}).get('url')!=proof.get('source')
-                      or proof.get('publisherEntry',{}).get('license')!='CC0 1.0 (public domain) — free for any use, commercial or personal, no attribution required.'
-                      or proof.get('license')!='CC0-1.0' or proof.get('commercialUseAllowed') is not True
-                      or proof.get('externalRevisionPinned') is not False
-                      or proof.get('sourceVisualContentReview') is not None
-                      or proof.get('registration')!='PENDING_SOURCE_AND_VISUAL_REVIEW'
-                      or any(proof.get(key) is not False for key in ('speciesVerified','visualQualityApproved','actualRobloxRuntimeVerified','originalModelHandcraftedVerified'))
-                      or proof.get('bytes')!=len(data) or not 0<len(data)<=5_000_000
-                      or proof.get('sourceSha256')!=digest or proof.get('originalSha256')!=digest
-                      or proof.get('downloadedBlobSha')!=hashlib.sha1(('blob %d\0'%len(data)).encode()+data).hexdigest()):
-                      raise SystemExit('MARE_ANIMAL_PUBLISHER_PROOF_INVALID')
-                  out.write(file+'\n'+str(proof_path)+'\n')
-          PYRESTORED
-            mapfile -t restored_animals < "$restored_list"
-            rm -f "$restored_list"
-          fi
-          for f in "${restored_animals[@]}" "${london_files[@]}" "$asset_root"/APPROVED_IMAGES.json roblox-games/mare-essentia/assets-registered.json roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau roblox-games/mare-essentia/assets-wanted.json roblox-games/mare-essentia/assets/relics/weapon-mace.glb roblox-games/mare-essentia/assets/relics/weapon-mace.glb.license.json roblox-games/mare-essentia/assets/relics/weapon-crossbow.glb roblox-games/mare-essentia/assets/relics/weapon-crossbow.glb.license.json "$asset_root"/relics/weapon-flintlock-pistol.glb "$asset_root"/relics/weapon-flintlock-pistol.glb.license.json "$asset_root"/relics/weapon-flintlock-musket.glb "$asset_root"/relics/weapon-flintlock-musket.glb.license.json "$asset_root"/naval/fishing-net.glb "$asset_root"/naval/fishing-net.glb.license.json "$asset_root"/naval/net-floats.glb "$asset_root"/naval/net-floats.glb.license.json "$asset_root"/naval/galleon-heritage.glb "$asset_root"/naval/galleon-heritage.glb.license.json roblox-games/mare-essentia/assets/naval/nau-source.glb roblox-games/mare-essentia/assets/naval/nau-custom.glb roblox-games/mare-essentia/assets/naval/nau-custom.glb.license.json roblox-games/mare-essentia/assets/naval/atlantic_brigantine-custom.glb roblox-games/mare-essentia/assets/naval/atlantic_brigantine-custom.glb.license.json roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-custom.glb roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-custom.glb.license.json roblox-games/mare-essentia/assets/naval/rowboat-source.glb roblox-games/mare-essentia/assets/naval/jahazi-custom.glb roblox-games/mare-essentia/assets/naval/jahazi-custom.glb.license.json roblox-games/mare-essentia/assets/naval/kotia-custom.glb roblox-games/mare-essentia/assets/naval/kotia-custom.glb.license.json roblox-games/mare-essentia/assets/naval/mtepe-custom.glb roblox-games/mare-essentia/assets/naval/mtepe-custom.glb.license.json roblox-games/mare-essentia/assets/cardart/*.png "$asset_root"/terrain/kenney_*.glb* "$asset_root"/SOURCES.md "$asset_root"/naval/*-v5*.glb* "$asset_root"/cargo/{amber,ambergris,camphor,coal,guano,gum_arabic,jade,nitrate}.glb* roblox-games/mare-essentia/assets/people/{outfit_*,hair_*,acc_*}.glb* "$asset_root"/animals/discovery_*.glb* "$asset_root"/animals/{goat,camel,turkey}.glb* "$asset_root"/town/{greenhouse-source,clock-tower-source,scarecrow-source,bread-oven-source,stage-curtain-source}.glb*; do
+          for f in "${london_files[@]}" "$asset_root"/APPROVED_IMAGES.json roblox-games/mare-essentia/assets-registered.json roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau roblox-games/mare-essentia/assets-wanted.json roblox-games/mare-essentia/assets/relics/weapon-mace.glb roblox-games/mare-essentia/assets/relics/weapon-mace.glb.license.json roblox-games/mare-essentia/assets/relics/weapon-crossbow.glb roblox-games/mare-essentia/assets/relics/weapon-crossbow.glb.license.json "$asset_root"/relics/weapon-flintlock-pistol.glb "$asset_root"/relics/weapon-flintlock-pistol.glb.license.json "$asset_root"/relics/weapon-flintlock-musket.glb "$asset_root"/relics/weapon-flintlock-musket.glb.license.json "$asset_root"/naval/fishing-net.glb "$asset_root"/naval/fishing-net.glb.license.json "$asset_root"/naval/net-floats.glb "$asset_root"/naval/net-floats.glb.license.json "$asset_root"/naval/galleon-heritage.glb "$asset_root"/naval/galleon-heritage.glb.license.json roblox-games/mare-essentia/assets/naval/nau-source.glb roblox-games/mare-essentia/assets/naval/nau-custom.glb roblox-games/mare-essentia/assets/naval/nau-custom.glb.license.json roblox-games/mare-essentia/assets/naval/atlantic_brigantine-custom.glb roblox-games/mare-essentia/assets/naval/atlantic_brigantine-custom.glb.license.json roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-custom.glb roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-custom.glb.license.json roblox-games/mare-essentia/assets/naval/rowboat-source.glb roblox-games/mare-essentia/assets/naval/jahazi-custom.glb roblox-games/mare-essentia/assets/naval/jahazi-custom.glb.license.json roblox-games/mare-essentia/assets/naval/kotia-custom.glb roblox-games/mare-essentia/assets/naval/kotia-custom.glb.license.json roblox-games/mare-essentia/assets/naval/mtepe-custom.glb roblox-games/mare-essentia/assets/naval/mtepe-custom.glb.license.json roblox-games/mare-essentia/assets/cardart/*.png "$asset_root"/terrain/kenney_*.glb* "$asset_root"/SOURCES.md "$asset_root"/naval/*-v5*.glb* "$asset_root"/cargo/{amber,ambergris,camphor,coal,guano,gum_arabic,jade,nitrate}.glb* roblox-games/mare-essentia/assets/people/{outfit_*,hair_*,acc_*}.glb* "$asset_root"/animals/discovery_*.glb* "$asset_root"/animals/{goat,camel,turkey}.glb* "$asset_root"/town/{greenhouse-source,clock-tower-source,scarecrow-source,bread-oven-source,stage-curtain-source}.glb*; do
             if [[ "$MARE_STUDIO_REREGISTER" == true && "$f" != roblox-games/mare-essentia/assets-registered.json && "$f" != roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau ]]; then continue; fi
             # 승인 장부는 시각 검수 단계가 정상 종료한 경우만 저장한다.
             if [[ "$f" == "$asset_root"/APPROVED_IMAGES.json && "$MARE_IMAGE_REVIEW_OUTCOME" != "success" ]]; then continue; fi
