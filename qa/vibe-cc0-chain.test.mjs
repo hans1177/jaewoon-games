@@ -33,6 +33,34 @@ const request=({repoRoot, fetchImpl}={})=>produceRegisteredCc0Asset({
   role:'character',blender:'__missing_blender_for_test__',fetchImpl
 });
 
+test('CC0 QA reuses working runner tools and fails closed when installation cannot restore them',{skip:process.platform==='win32'},()=>{
+  const flow=fs.readFileSync('.github/workflows/vibe-qa.yml','utf8');
+  const block=flow.split('      - name: Verify CC0 source acquisition, native production and registry recovery\n')[1].split('      - name: Run integrated regression\n')[0];
+  const start=block.indexOf('          if ! ffmpeg -version');
+  const end=block.indexOf('          node --test qa/vibe-cc0-chain.test.mjs',start);
+  assert.ok(start>=0&&end>start);
+  const program=block.slice(start,end).split('\n').map(line=>line.slice(10)).join('\n');
+  const fixture=[
+    'installed=0',
+    'probe() { [[ "$MISSING" != "$1" || ( "$installed" == 1 && "$BROKEN" == 0 ) ]]; }',
+    'ffmpeg() { probe ffmpeg; }',
+    'ffprobe() { probe ffprobe; }',
+    'unzip() { probe unzip; }',
+    'sudo() { [[ "$1" == apt-get ]] || return 99; echo "$2"; if [[ "$2" == install ]]; then [[ "$INSTALL_FAIL" == 0 ]] || return 7; installed=1; fi; }'
+  ].join('\n');
+  for(const [missing,broken,installFail,expected,installed] of [
+    ['',0,0,0,false],['ffmpeg',0,0,0,true],['ffprobe',0,0,0,true],['unzip',0,0,0,true],
+    ['ffprobe',1,0,1,true],['ffmpeg',0,1,7,true]
+  ]){
+    const run=spawnSync('bash',['-euc',fixture+'\n'+program+'\necho QA_READY'],{
+      encoding:'utf8',env:{...process.env,MISSING:missing,BROKEN:String(broken),INSTALL_FAIL:String(installFail)}
+    });
+    assert.equal(run.status,expected,missing+': '+run.stderr);
+    assert.equal(run.stdout.includes('update\ninstall\n'),installed);
+    assert.equal(run.stdout.includes('QA_READY'),expected===0);
+  }
+});
+
 test('no unpinned rights, path or source hash can pass automatic CC0 acquisition',async()=>{
   const invalid=[
     {license:'CC-BY-NC-4.0'}, {licenseEvidenceUrl:''},
