@@ -3193,6 +3193,24 @@ def render_animal_review_candidates(report, out):
         row.get("sourcePreview", {}).get("state") == "RENDERED_AWAITING_VISUAL_REVIEW" for row in candidates)))
 
 
+# 원본 수집은 등록 원장·교역품 권한 검사와 분리한다. 기존 함수/3건 상한 그대로 사용.
+# 보고서는 이번 실행의 임시 파일로만 인계하며 정식 장부는 아래 기존 경로에서 갱신한다.
+source_only_report = next((arg.split("=", 1)[1] for arg in sys.argv
+                           if arg.startswith("--source-only-report=")), "")
+source_report = next((arg.split("=", 1)[1] for arg in sys.argv
+                      if arg.startswith("--source-report=")), "")
+if source_only_report:
+    if source_report or verify_goods or not any(arg.startswith("--animal-preview-dir=") for arg in sys.argv):
+        raise SystemExit("MARE_SOURCE_ONLY_ARGS_INVALID")
+    source_result = animal_source_practice()
+    if not isinstance(source_result, dict) or "downloadAttempts" not in source_result:
+        raise SystemExit("MARE_SOURCE_ONLY_REPORT_UNAVAILABLE")
+    with open(source_only_report, "x", encoding="utf-8") as handle:
+        json.dump(source_result, handle, ensure_ascii=False)
+        handle.write("\n")
+    print("MARE_SOURCE_ACQUISITION_ONLY_COMPLETE=" + str(len(source_result.get("newOriginals", []))))
+    sys.exit(0)
+
 audit, failures, audit_3d = trade_goods_practice()
 if audit_3d:
     goal_3d = next((row for row in seed if row.get("id") == "trade-goods-3d-models"), None)
@@ -3237,7 +3255,8 @@ if audit:
     out["tradeGoodsPractice"] = audit
 if audit_3d:
     out["tradeGoods3DPractice"] = audit_3d
-animal_audit = animal_source_practice()
+# 원본 확보 단계에서 전달한 이번 회차 보고서를 사용한다. 같은 실행에서 다시 받지 않는다.
+animal_audit = read_json(source_report) if source_report else animal_source_practice()
 if animal_audit:
     preview_arg = next((arg.split("=", 1)[1] for arg in sys.argv if arg.startswith("--animal-preview-dir=")), "")
     render_animal_review_candidates(animal_audit, preview_arg)
