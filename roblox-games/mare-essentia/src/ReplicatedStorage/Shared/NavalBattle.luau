@@ -2233,7 +2233,7 @@ function NavalBattle.play(opts)
 				end)
 			end
 		end
-		if not opts.cardOnly and opts.crewPortraits and (opts.crewPortraits[1][1] or #opts.crewPortraits > 1) then
+		if not opts.cardOnly and opts.crewPortraits and ((opts.crewPortraits[1] and opts.crewPortraits[1][1]) or #opts.crewPortraits > 1) then
 			skip.Position = UDim2.fromOffset(94, 92)
 		end
 	end
@@ -2309,9 +2309,17 @@ function NavalBattle.play(opts)
 			meName.TextTruncate = Enum.TextTruncate.AtEnd
 		end
 	end
-	-- 스킬은 가속 버튼(오른쪽 아래) 둘레의 반원에 놓는다 (엄지로 닿기 쉽게)
+	-- [낮은 가로폰] 포격·특화·가속을 한 줄에 배치해 전술/선단 표시와 전장을 가리지 않는다.
+	-- 세로폰 및 일반 화면의 기존 조작 배치·터치 규격은 유지한다.
 	for i, sk in SKILLS do
-		if battleViewport.X < 480 then
+		if MOBILE_VFX and battleViewport.X >= 560 and battleViewport.X > battleViewport.Y
+			and battleViewport.Y < MobileUI.ShortHeight then
+			local attack, special, aux = MobileUI.AttackNormal, MobileUI.DodgeNormal, MobileUI.AuxNormal
+			local gap = MobileUI.Gap * 2
+			sk.x = if i == 1 then -(24 + aux + gap + attack / 2)
+				else -(24 + aux + gap + attack + gap + special / 2)
+			sk.y = -24 - attack / 2
+		elseif battleViewport.X < 480 then
 			-- [세로 폰 우측 열] 기술 2개를 가속 위로 쌓아 왼쪽 조타와 겹치지 않게 한다.
 			sk.x = -72
 			sk.y = if i == 1 then -218 else -140
@@ -2439,7 +2447,7 @@ function NavalBattle.play(opts)
 	local distLabel = label(gui, "", 15, Color3.fromRGB(255, 255, 255))
 	distLabel.AnchorPoint = Vector2.new(0.5, 1)
 	distLabel.Position = UDim2.new(0.5, 0, 1, -36)
-	distLabel.Size = UDim2.fromOffset(math.min(340, math.max(180, battleViewport.X - 440)), 22)
+	distLabel.Size = UDim2.fromOffset(math.min(340, math.max(180, battleViewport.X - (if MOBILE_VFX and battleViewport.Y < MobileUI.ShortHeight then 480 else 440))), 22)
 	distLabel.Visible = not opts.cardOnly and battleViewport.X >= 720 -- [모바일] 전술판에 거리·장전 상태 통합
 	-- 적선이 화면 밖이면 가장자리에 방향 화살표
 	local foeArrow = label(gui, "➤", 34, Color3.fromRGB(255, 96, 84))

@@ -859,6 +859,81 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
                                     if asset in missing_residents],
             "nativeRuntimeVerified": False, "visualQualityApproved": False, "cultures": resident_rows,
         }
+        # [인입 주민 미연결] 논리 착용 슬롯과 별도로 실제 원본 전종을 대조한다.
+        # 수염·장신구와 비공개 시험 등록도 누락 없이 구분한다.
+        imported_rows = []
+        scan_state = "NO_IMPORT_LEDGER"
+        ledger_path = os.path.join(root, "assets", "dropbox-imported.json")
+        if os.path.lexists(ledger_path):
+            try:
+                pending_path = os.path.join(root, "assets-refined-pending.json")
+                ids_path = os.path.join(shared, "AssetIds.luau")
+                if any(os.path.islink(p) for p in (ledger_path, pending_path, ids_path)):
+                    raise ValueError("RESIDENT_BINDING_LEDGER_SYMLINK")
+                imported = read_json(ledger_path)["files"]
+                trial = read_json(pending_path)["assets"] if os.path.exists(pending_path) else {}
+                if not isinstance(imported, dict) or not isinstance(trial, dict):
+                    raise ValueError("RESIDENT_BINDING_LEDGER_SCHEMA")
+                with open(ids_path, encoding="utf-8") as handle:
+                    static_ids = dict(re.findall(r'\["(People/(?:hair_|outfit_|acc_)[a-z0-9_]+)"\]\s*=\s*([1-9][0-9]*)\s*,', handle.read()))
+                for path, record in sorted(imported.items()):
+                    match = re.fullmatch(r"/Vibe2Transfer/inbox/People/((?:outfit_|hair_|acc_)[a-z0-9_]+)\.glb", path)
+                    if not match or not isinstance(record, dict) or record.get("kind") != "People":
+                        continue
+                    asset = match[1]
+                    if (record.get("status") not in ("pending_model_proof", "pending_review", "accepted", "already_approved")
+                            or record.get("file") != asset + ".glb"
+                            or not re.fullmatch(r"[0-9a-f]{64}", str(record.get("sha256", "")))):
+                        continue
+                    key = "People/" + asset
+                    original = os.path.join(root, "assets", "people", asset + ".glb")
+                    proof_path = original + ".license.json"
+                    source_present = os.path.isfile(original) and not os.path.islink(original)
+                    proof_present = os.path.isfile(proof_path) and not os.path.islink(proof_path)
+                    registered_row = registry.get(key, {})
+                    pending_row = trial.get(key, {})
+                    if registered(asset, "People") and static_ids.get(key) == str(registered_row["assetId"]):
+                        state = "STATIC_ID_LINKED_RUNTIME_PENDING"
+                    elif key in registry:
+                        state = "REGISTRATION_OR_BINDING_REPAIR"
+                    elif key in static_ids:
+                        state = "UNVERIFIED_ACTIVE_REFERENCE"
+                    elif key in trial:
+                        state = ("PRIVATE_REGISTERED_UNBOUND"
+                                 if pending_row.get("registrationStatus") == "REGISTERED_PRIVATE_RUNTIME_QA_PENDING"
+                                 and pending_row.get("assetType") == "Model"
+                                 and pending_row.get("parentSha256") == record["sha256"]
+                                 and pending_row.get("activeBinding") is False
+                                 and pending_row.get("usePermissionGranted") is True
+                                 and re.fullmatch(r"[1-9][0-9]*", str(pending_row.get("assetId", "")))
+                                 else "PRIVATE_REGISTRATION_OR_EVIDENCE_PENDING")
+                    else:
+                        state = "SOURCE_PRESENT_REVIEW_REQUIRED" if source_present else "SOURCE_MISSING_OR_MOVED"
+                    imported_rows.append({"assetKey": key, "state": state, "recordedSourceSha256": record["sha256"],
+                                          "sourcePresent": source_present, "proofPresent": proof_present})
+                scan_state = "STATIC_LEDGER_SCAN"
+            except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                scan_state = "SCAN_ERROR"
+                imported_rows = []
+        # 확보된 원본을 중복 수급하지 않는다. 등록/장착 승인은 기존 관문에서만 처리한다.
+        for item in imported_rows:
+            asset = item["assetKey"].split("/", 1)[1]
+            if (outstanding.get(asset) == "People"
+                    and (item["sourcePresent"] or item["state"] in
+                         ("STATIC_ID_LINKED_RUNTIME_PENDING", "REGISTRATION_OR_BINDING_REPAIR",
+                          "PRIVATE_REGISTERED_UNBOUND", "PRIVATE_REGISTRATION_OR_EVIDENCE_PENDING"))):
+                outstanding.pop(asset, None)
+        states = [item["state"] for item in imported_rows]
+        progress["residentAppearance"]["importedOriginalBinding"] = {
+            "scanState": scan_state, "sourceCount": len(states),
+            "withoutVerifiedStaticBinding": sum(state != "STATIC_ID_LINKED_RUNTIME_PENDING" for state in states),
+            "states": {state: states.count(state) for state in sorted(set(states))},
+            "sourceBytesVerified": False, "nativeRuntimeVerified": False, "assets": imported_rows,
+        }
+        print("MARE_RESIDENT_IMPORTED_BINDING", json.dumps({
+            "scanState": scan_state, "sourceCount": len(states),
+            "states": progress["residentAppearance"]["importedOriginalBinding"]["states"],
+        }, sort_keys=True))
         print("MARE_RESIDENT_APPEARANCE_COVERAGE", json.dumps({
             key: progress["residentAppearance"][key] for key in
             ("cultureCount", "planned", "registeredModelRights", "registrationOrRightsRepair",
