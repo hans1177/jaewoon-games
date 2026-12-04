@@ -2462,7 +2462,10 @@ test('Mare naval touch controls avoid HUD overlap and card acquisition never for
   assert.match(game,/profile\.panelTop, profile\.panelBottom/,'dialogue frame material is selected per event profile');
   assert.match(game,/local compact = storyViewport\.Y < 460 or storyViewport\.X < 520/,'portrait and narrow mobile layouts use compact dialogue rules');
   assert.match(game,/local confirmWidth = math\.clamp\(math\.floor\(vp\.X \* 0\.38\), 112, 144\)/,'world event action button scales on narrow screens');
-  assert.match(story,/nameTag.Text = if narration then "항해 기록" else npcName/);
+  assert.match(story,/nameTag\.Text = if narration then profile\.resultTitle else npcName/);
+  assert.match(story,/nameTag\.Text = profile\.resultTitle/);
+  assert.match(presentation,/voyage = \{[\s\S]*?resultTitle = "항해 기록"/);
+  assert.match(presentation,/naval = \{[\s\S]*?resultTitle = "전투 보고"/);
   assert.match(story,/local recordHistory = if liveScene then H.questCinematic\(picture, ev, overlay\) else H.historyCinematic\(picture, ev\)/);
   assert.match(story,/ev.submit\(ch.index\) else call\("PlayStory", \{ eventId = ev.id, choice = ch.index \}\)/);
   for(const [w,h] of [[568,320],[640,360],[832,384],[915,412],[390,844],[1280,720]]){
