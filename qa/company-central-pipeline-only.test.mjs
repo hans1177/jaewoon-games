@@ -644,6 +644,12 @@ test('Roblox runtime planners reuse current central QA and keep responsibility-l
     assert.equal(optimizationPrinciples[key],true,key);
     assert.equal(optimizationProjection[key],true,key);
   }
+  const policy=roadmap.minimumNecessaryProcedurePolicy;
+  assert.equal(policy.security.quarantineStillRequiredForConfirmedHighRiskFinding,true);
+  assert.equal(policy.developmentLoopOptimization.relevantSecurityBoundaryStillFailClosed,true);
+  assert.equal(policy.developmentLoopOptimization.publicReleaseAndExternalPromotionStillRequireExistingReleaseEvidence,true);
+  assert.ok(policy.forbiddenInterpretations.includes('REUSE_INVALIDATED_EVIDENCE'));
+  assert.ok(policy.forbiddenInterpretations.includes('LOWER_QUALITY_THRESHOLD'));
 });
 
 
