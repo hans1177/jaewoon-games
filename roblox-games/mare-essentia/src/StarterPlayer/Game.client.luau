@@ -6431,27 +6431,76 @@ function playStory(ev)
 
 	-- [초상 원본 화질] 256폭 지역 아틀라스를 330px로 확장하지 않고 원본 이하로 표시한다.
 	local narration = ev.npc == nil or ev.npc == "" or ev.npc == "일지" or ev.npc == "이야기"
-	local box = mkBox(overlay, UDim2.new(0, 10, 1, -panelHeight), UDim2.new(1, -20, 0, panelHeight - 8), Color3.fromRGB(19, 29, 44), 0.06)
+	-- [대항해시대 대화 프레임] 선장 항해일지의 남색 가죽과 주조 황동 장정.
+	local box = mkBox(overlay, UDim2.new(0, 10, 1, -panelHeight), UDim2.new(1, -20, 0, panelHeight - 8), Color3.new(1, 1, 1), 0.03)
 	box.Name = "StoryDialoguePanel"
 	box.ZIndex = 62
 	corner(box, 8)
-	local edge = Instance.new("UIStroke")
-	edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	edge.Color = Color3.fromRGB(190, 147, 75)
-	edge.Thickness = 1.5
-	edge.Parent = box
+	do
+		local wash = Instance.new("UIGradient")
+		wash.Color = ColorSequence.new(Color3.fromRGB(32, 48, 65), Color3.fromRGB(12, 21, 34))
+		wash.Rotation = 90
+		wash.Parent = box
+		local grain = bookMaterial(box, "leather", 192)
+		if grain then
+			grain.ImageColor3 = Color3.fromRGB(97, 117, 141)
+			grain.ImageTransparency = 0.82
+		end
+		local edge = Instance.new("UIStroke")
+		edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		edge.Color = Color3.new(1, 1, 1)
+		edge.Thickness = 3
+		edge.Parent = box
+		local metal = Instance.new("UIGradient")
+		metal.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(250, 218, 150)),
+			ColorSequenceKeypoint.new(0.42, Color3.fromRGB(134, 88, 39)),
+			ColorSequenceKeypoint.new(0.65, Color3.fromRGB(215, 171, 91)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(102, 65, 32)),
+		})
+		metal.Rotation = 90
+		metal.Parent = edge
+		local inset = mkBox(box, UDim2.fromOffset(5, 5), UDim2.new(1, -10, 1, -10), Color3.new(0, 0, 0), 1)
+		inset.Name = "StoryBrassInlay"
+		inset.ZIndex = 62
+		inset.Active = false
+		corner(inset, 5)
+		local innerEdge = Instance.new("UIStroke")
+		innerEdge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		innerEdge.Color = Color3.fromRGB(179, 135, 68)
+		innerEdge.Thickness = 1
+		innerEdge.Transparency = 0.28
+		innerEdge.Parent = inset
+		-- 네 모서리의 황동 리벳: 대사·터치 영역을 침범하지 않는 6px 장식.
+		for _, x in { 0, 1 } do
+			for _, y in { 0, 1 } do
+				local rivet = mkBox(box, UDim2.new(x, if x == 0 then 5 else -5, y, if y == 0 then 5 else -5), UDim2.fromOffset(6, 6), Color3.fromRGB(235, 194, 116))
+				rivet.Name = "StoryBrassRivet"
+				rivet.AnchorPoint = Vector2.new(0.5, 0.5)
+				rivet.ZIndex = 63
+				rivet.Active = false
+				corner(rivet, 3)
+			end
+		end
+	end
 	local portraitHeight = math.min(panelHeight - 24, math.floor(portraitWidth * 336 / 256))
 	local portraitSlot = mkBox(box, UDim2.fromOffset(8, 8), UDim2.fromOffset(portraitWidth, portraitHeight), Color3.fromRGB(36, 42, 52))
 	portraitSlot.Name = "StorySpeakerFrame"
 	portraitSlot.Visible = not narration
 	portraitSlot.ClipsDescendants = true
 	portraitSlot.ZIndex = 63
-	corner(portraitSlot, 6)
-	local faceEdge = Instance.new("UIStroke")
-	faceEdge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	faceEdge.Color = Color3.fromRGB(226, 186, 104)
-	faceEdge.Thickness = 2
-	faceEdge.Parent = portraitSlot
+	corner(portraitSlot, 4)
+	do
+		local faceEdge = Instance.new("UIStroke")
+		faceEdge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		faceEdge.Color = Color3.new(1, 1, 1)
+		faceEdge.Thickness = 2.5
+		faceEdge.Parent = portraitSlot
+		local metal = Instance.new("UIGradient")
+		metal.Color = ColorSequence.new(Color3.fromRGB(250, 215, 142), Color3.fromRGB(120, 76, 37))
+		metal.Rotation = 90
+		metal.Parent = faceEdge
+	end
 	local function placePortrait(face)
 		face.AnchorPoint = Vector2.zero
 		face.Position = UDim2.fromOffset(3, 3)
@@ -6610,7 +6659,7 @@ function playStory(ev)
 	nameTag.BackgroundTransparency = 1
 	nameTag.Name = "StorySpeakerName"
 	nameTag.Position = UDim2.fromOffset(left, 6)
-	nameTag.Size = UDim2.new(1, -left - 12, 0, 28)
+	nameTag.Size = UDim2.new(1, -left - 48, 0, 28)
 	nameTag.ZIndex = 64
 	nameTag.Font = Enum.Font.GothamBold
 	nameTag.TextSize = if compact then 19 else 22
@@ -6618,6 +6667,27 @@ function playStory(ev)
 	nameTag.TextColor3 = COLORS.gold
 	nameTag.Text = if narration then "항해 기록" else npcName
 	nameTag.Parent = box
+	nameTag.TextTruncate = Enum.TextTruncate.AtEnd
+	local nameRule = mkBox(box, UDim2.fromOffset(left, 35), UDim2.new(1, -left - 48, 0, 1), Color3.fromRGB(187, 143, 77), 0.25)
+	nameRule.Name = "StoryNameRule"
+	nameRule.ZIndex = 63
+	nameRule.Active = false
+	-- 기존 지도용 승인 나침반을 항해 기록의 표장으로 재사용한다.
+	local compassId = AssetIds["Menu/chart_compass"]
+	if compassId then
+		local compass = Instance.new("ImageLabel")
+		compass.Name = "StoryCompassSeal"
+		compass.AnchorPoint = Vector2.new(1, 0)
+		compass.Position = UDim2.new(1, -12, 0, 8)
+		compass.Size = UDim2.fromOffset(28, 28)
+		compass.BackgroundTransparency = 1
+		compass.Image = "rbxassetid://" .. tostring(compassId)
+		compass.ScaleType = Enum.ScaleType.Fit
+		compass.ImageTransparency = 0.16
+		compass.ZIndex = 64
+		compass.Active = false
+		compass.Parent = box
+	end
 	local dialogue = Instance.new("ScrollingFrame")
 	dialogue.Name = "StoryDialogueScroll"
 	dialogue.BackgroundTransparency = 1
@@ -6644,21 +6714,34 @@ function playStory(ev)
 	text.Parent = dialogue
 	local next = Instance.new("TextButton")
 	next.Name = "StoryNext"
-	next.BackgroundColor3 = Color3.fromRGB(65, 48, 29)
-	next.BackgroundTransparency = 0.1
+	next.BackgroundColor3 = Color3.new(1, 1, 1)
+	next.BackgroundTransparency = 0
+	next.BorderSizePixel = 0
+	next.Font = Enum.Font.GothamBold
 	next.AnchorPoint = Vector2.new(1, 1)
 	next.Position = UDim2.new(1, -10, 1, -10)
 	next.Size = UDim2.fromOffset(nextWidth, 44)
 	next.Text = "다음 ▶"
 	next.TextSize = 20
-	next.TextColor3 = COLORS.gold
+	next.TextColor3 = INK
 	next.ZIndex = 65
 	next.Parent = box
-	corner(next, 6)
+	corner(next, 5)
+	do
+		local metal = Instance.new("UIGradient")
+		metal.Color = ColorSequence.new(Color3.fromRGB(250, 222, 158), Color3.fromRGB(184, 132, 59))
+		metal.Rotation = 90
+		metal.Parent = next
+		local edge = Instance.new("UIStroke")
+		edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		edge.Color = Color3.fromRGB(112, 73, 35)
+		edge.Thickness = 1.5
+		edge.Parent = next
+	end
 	local hint = Instance.new("TextLabel")
 	hint.BackgroundTransparency = 1
 	hint.Position = UDim2.new(0, left, 1, -22)
-	hint.Size = UDim2.new(1, -left - 12, 0, 20)
+	hint.Size = UDim2.new(1, -left - textRight, 0, 20)
 	hint.ZIndex = 65
 	hint.Font = Enum.Font.Gotham
 	hint.TextSize = 18
@@ -6693,6 +6776,7 @@ function playStory(ev)
 	local function showChoices()
 		next:Destroy()
 		hint.Text = ""
+		hint.Size = UDim2.new(1, -left - 12, 0, 20)
 		-- 선택 단계에서만 대화 영역을 확장해 작은 가로 화면에서도 선택지를 읽을 수 있게 한다.
 		box.Position = UDim2.new(0, 10, 0.40, 0)
 		box.Size = UDim2.new(1, -20, 0.60, -8)
@@ -6736,7 +6820,10 @@ function playStory(ev)
 					end
 					nameTag.Text = "항해 기록"
 					nameTag.Position = UDim2.fromOffset(12, 6)
-					nameTag.Size = UDim2.new(1, -24, 0, 28)
+					nameTag.Size = UDim2.new(1, -60, 0, 28)
+					nameRule.Position = UDim2.fromOffset(12, 35)
+					nameRule.Size = UDim2.new(1, -60, 0, 1)
+					hint.Text = ""
 					portraitSlot.Visible = false
 					text.TextSize = 20
 					dialogue.Position = UDim2.fromOffset(12, 38)
