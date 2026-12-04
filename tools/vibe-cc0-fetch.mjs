@@ -9,6 +9,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import https from 'node:https';
+import dns from 'node:dns';
+import {BlockList,isIP} from 'node:net';
+import {Readable} from 'node:stream';
 import {spawnSync} from 'node:child_process';
 import {pathToFileURL,fileURLToPath} from 'node:url';
 import {libraryDir,scanLibrary,checkLicense,approvedLibraryParents,extractZipSafe,hasOtherTerms,approvePack} from './vibe-cc0-library.mjs';
@@ -53,7 +57,7 @@ export function methodFor(src,{allowLocal=false}={}){
 export async function acquire(src,libDir,{allowLocal=false,maxBytes=500*1024*1024}={}){
   if(!/^[a-z0-9][a-z0-9_-]*$/i.test(String(src.id||''))||!candidateSources({externalSources:[src]},String(src.category||'')).length)return {id:src.id,status:'SOURCE_POLICY_REJECTED'};
   const method=methodFor(src,{allowLocal}),dest=path.join(libDir,src.id);
-  let sourceFileEvidence={},attempts=0;
+  let sourceFileEvidence={},attempts=0,downloadFinalHost=null,downloadRedirectCount=0;
   if(fs.existsSync(dest))return {id:src.id,status:'SKIPPED_EXISTS'};
   if(method==='manual')return {id:src.id,status:'MANUAL_DOWNLOAD_REQUIRED',hint:`${src.sourceUrl} 에서 zip을 받아 ${path.join(libDir,'_inbox')} 에 넣고: node tools/vibe-cc0-library.mjs ingest --source ${src.id}`};
   fs.mkdirSync(libDir,{recursive:true});
@@ -95,33 +99,57 @@ export async function acquire(src,libDir,{allowLocal=false,maxBytes=500*1024*102
             const signal=AbortSignal.timeout(method==='glb'?60000:120000);
             let res;
             if(method==='zip'&&src.mareOfficialPack){
-              // 공식 팩은 같은 HTTPS 출처·같은 자산/파일 이름의 주소 이동만 최대 3회 허용.
-              // 임의 CDN, 로그인 주소, 외부 호스트, HTTP 전환 및 GLB 리다이렉트는 허용하지 않는다.
+              // 공식 원본 주소에서 위임한 공개 HTTPS 다운로드 이동을 최대 10회 허용.
+              // 매 연결의 실제 DNS 응답을 검증하고 그 IP에 연결한다. TLS 인증서 검증은 기본값 유지.
               const origin=new URL(src.downloadUrl);
               const packPath=/^\/media\/pages\/assets\/([a-z0-9-]+)\/[a-f0-9]+-[0-9]+\/(kenney_[a-z0-9_.-]+\.zip)$/;
-              const original=packPath.exec(origin.pathname);
               const localTest=allowLocal&&origin.protocol==='http:'&&origin.hostname==='127.0.0.1';
-              if(!original||(!localTest&&(origin.protocol!=='https:'||origin.host!=='kenney.nl'))||origin.username||origin.password||origin.search||origin.hash)
+              if(!packPath.test(origin.pathname)||(!localTest&&(origin.protocol!=='https:'||origin.host!=='kenney.nl'))||origin.username||origin.password||origin.search||origin.hash)
                 return {id:src.id,status:'DOWNLOAD_FAILED',attempts,error:'OFFICIAL_PACK_URL_REJECTED'};
+              const blocked=new BlockList();
+              for(const [ip,bits] of [['0.0.0.0',8],['10.0.0.0',8],['100.64.0.0',10],['127.0.0.0',8],['169.254.0.0',16],['172.16.0.0',12],['192.0.0.0',24],['192.0.2.0',24],['192.88.99.0',24],['192.168.0.0',16],['198.18.0.0',15],['198.51.100.0',24],['203.0.113.0',24],['224.0.0.0',4],['240.0.0.0',4],['168.63.129.16',32]])blocked.addSubnet(ip,bits,'ipv4');
               let current=origin;
               for(let hops=0;;hops++){
-                res=await fetch(current,{redirect:'manual',signal});
-                if(![301,302,303,307,308].includes(res.status))break;
+                if(localTest){
+                  res=await fetch(current,{redirect:'manual',signal});
+                }else{
+                  // 전용 프록시/쿠키/인증 헤더 없이 검증한 IPv4로만 직접 연결한다.
+                  const incoming=await new Promise((resolve,reject)=>{
+                    const request=https.get(current,{signal,agent:false,family:4,autoSelectFamily:false,
+                      lookup(host,options,callback){
+                        dns.lookup(host,{family:4,all:true},(err,addresses)=>{
+                          if(err)return callback(err);
+                          if(!addresses.length||addresses.some(x=>blocked.check(x.address,'ipv4')))
+                            return callback(Object.assign(new Error('non-public network destination'),{code:'REDIRECT_NETWORK_REJECTED'}));
+                          if(options.all)return callback(null,addresses);
+                          callback(null,addresses[0].address,4);
+                        });
+                      }
+                    },resolve);
+                    request.on('error',reject);
+                  });
+                  const status=incoming.statusCode;
+                  const headers=new Headers();
+                  for(let i=0;i<incoming.rawHeaders.length;i+=2)headers.append(incoming.rawHeaders[i],incoming.rawHeaders[i+1]);
+                  const noBody=[204,205,304].includes(status);
+                  if(noBody)incoming.resume();
+                  res=new Response(noBody?null:Readable.toWeb(incoming),{status,headers});
+                }
+                if(![301,302,303,307,308].includes(res.status)){downloadFinalHost=current.host;downloadRedirectCount=hops;break}
                 const status=res.status,location=res.headers.get('location');
                 await res.body?.cancel();
-                if(hops>=3)return {id:src.id,status:'DOWNLOAD_FAILED',attempts,error:'REDIRECT_LIMIT HTTP '+status};
+                if(hops>=10)return {id:src.id,status:'DOWNLOAD_FAILED',attempts,error:'REDIRECT_LIMIT HTTP '+status};
                 let next;
                 try{if(location)next=new URL(location,current)}catch{}
-                const target=next&&packPath.exec(next.pathname);
-                if(!next||next.origin!==origin.origin||next.username||next.password||next.search||next.hash||!target||target[1]!==original[1]||target[2]!==original[2]){
-                  // 차단은 유지하고 진단용으로 대상 호스트와 거절 조건만 기록한다. 인증정보/쿼리/토큰은 기록하지 않는다.
-                  const reason=!next?'INVALID_LOCATION':next.origin!==origin.origin?'ORIGIN':next.username||next.password?'CREDENTIALS':next.search?'QUERY':next.hash?'FRAGMENT':!target?'PATH_FORMAT':'PACK_IDENTITY';
-                  const host=next?.host||'none';
-                  const officialPath=next?.hostname==='kenney.nl'&&/^\/(?:media\/pages\/assets\/|content\/|assets\/)[a-zA-Z0-9_./-]{1,180}$/.test(next.pathname)?next.pathname:'[redacted]';
-                  console.log('VIBE_CC0_REDIRECT_REJECTED '+JSON.stringify({id:src.id,status,hop:hops+1,protocol:next?.protocol||null,host,reason,path:officialPath}));
+                const host=next?.hostname||'';
+                const reason=!next?'INVALID_LOCATION':next.username||next.password?'CREDENTIALS':localTest?(next.origin!==origin.origin?'ORIGIN':null):
+                  next.protocol!=='https:'||next.port?'PROTOCOL_OR_PORT':isIP(host.replace(/^\[|\]$/g,''))||!host.includes('.')||/(?:^|\.)(?:localhost|local|internal|home|lan|onion|invalid|test)(?:\.|$)/i.test(host)?'NON_PUBLIC_HOST':null;
+                if(reason){
+                  console.log('VIBE_CC0_REDIRECT_REJECTED '+JSON.stringify({id:src.id,status,hop:hops+1,host,reason}));
                   return {id:src.id,status:'DOWNLOAD_FAILED',attempts,error:'REDIRECT_TARGET_REJECTED HTTP '+status+' '+reason};
                 }
-                console.log('VIBE_CC0_OFFICIAL_REDIRECT '+JSON.stringify({id:src.id,status,hop:hops+1}));
+                console.log('VIBE_CC0_OFFICIAL_REDIRECT '+JSON.stringify({id:src.id,status,hop:hops+1,host}));
+                next.hash='';
                 current=next;
               }
             }else{
@@ -157,7 +185,7 @@ export async function acquire(src,libDir,{allowLocal=false,maxBytes=500*1024*102
       }
       const digest=crypto.createHash('sha256').update(buf).digest('hex');
       if(src.downloadSha256&&digest!==String(src.downloadSha256).toLowerCase())return {id:src.id,status:'HASH_MISMATCH'};
-      sourceFileEvidence={downloadUrl:src.downloadUrl,sourceSha256:digest,sourceBytes:size,visualQualityApproved:false,runtimeVerified:false,...(src.mareSharedArchive?{sharedArchive:src.mareSharedArchive.sourcePath}:{})};
+      sourceFileEvidence={downloadUrl:src.downloadUrl,sourceSha256:digest,sourceBytes:size,visualQualityApproved:false,runtimeVerified:false,...(downloadFinalHost?{downloadFinalHost,downloadRedirectCount}:{}),...(src.mareSharedArchive?{sharedArchive:src.mareSharedArchive.sourcePath}:{})};
       if(method==='glb'){
         if(size<20||buf.toString('ascii',0,4)!=='glTF'||buf.readUInt32LE(4)!==2||buf.readUInt32LE(8)!==size)return {id:src.id,status:'INVALID_GLB'};
         let offset=12,doc=null,binLength=0,binSeen=false;
