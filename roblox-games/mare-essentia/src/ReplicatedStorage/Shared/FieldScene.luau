@@ -200,6 +200,11 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 					local handle = name:find("handle", 1, true) or name:find("grip", 1, true)
 						or name:find("hilt", 1, true) or name:find("shaft", 1, true)
 					local stock = name:find("stock", 1, true) or name:find("wood", 1, true)
+						or name:find("bowstave", 1, true)
+					-- 이름이 통합된 원본 메시도 수입된 색상으로 목재와 금속을 구별한다.
+					local color = bp.Color
+					local woodTone = color.R > color.G * 1.2 and color.G > color.B * 1.15 and color.R < 0.65
+					local brassTone = color.R > 0.45 and color.R > color.B * 1.35 and color.G > color.B * 1.1
 					local edge = name:find("blade", 1, true) or name:find("edge", 1, true)
 						or name:find("sword", 1, true) or name:find("cutlass", 1, true)
 					local iron = name:find("barrel", 1, true) or name:find("lock", 1, true)
@@ -207,6 +212,7 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 						or name:find("axehead", 1, true) or name:find("bolt", 1, true)
 					local guard = name:find("guard", 1, true) or name:find("pommel", 1, true)
 						or name:find("rivet", 1, true) or name:find("rim", 1, true)
+						or name:find("band", 1, true) or name:find("fitting", 1, true)
 					local stringPart = name:find("string", 1, true) or name:find("fuse", 1, true)
 						or name:find("cord", 1, true)
 					local family = weapon.family
@@ -233,16 +239,18 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 						end
 					elseif stringPart then
 						material, tint, reflectance = Enum.Material.Fabric, Color3.fromRGB(186, 167, 131), 0
+					elseif stock or (woodTone and not guard and not iron) then
+						material, tint, reflectance = Enum.Material.Wood, Color3.fromRGB(116, 84, 52), 0
 					elseif handle then
 						material, tint, reflectance = Enum.Material.Leather, Color3.fromRGB(77, 55, 38), 0
-					elseif stock or (family == "bow" and not edge and not iron) or (weapon.id == "crossbow" and not edge and not iron and not guard) or (family == "spear" and not edge and not iron) then
-						material, tint, reflectance = Enum.Material.Wood, Color3.fromRGB(116, 84, 52), 0
+					elseif guard or (brassTone and not stock and not edge) then
+						material, tint, reflectance = Enum.Material.Metal, Color3.fromRGB(142, 121, 80), 0.032
 					elseif edge then
 						material, tint, reflectance = Enum.Material.Metal, Color3.fromRGB(172, 182, 187), 0.055
-					elseif guard then
-						material, tint, reflectance = Enum.Material.Metal, Color3.fromRGB(142, 121, 80), 0.032
-					elseif iron or family == "firearm" then
+					elseif iron or family == "firearm" and weapon.id ~= "crossbow" then
 						material, tint, reflectance = Enum.Material.Metal, Color3.fromRGB(95, 104, 110), 0.035
+					elseif family == "bow" or weapon.id == "crossbow" or family == "spear" then
+						material, tint, reflectance = Enum.Material.Wood, Color3.fromRGB(116, 84, 52), 0
 					elseif family == "axe" or family == "blunt" or family == "blade" or family == "dagger" then
 						material, tint, reflectance = Enum.Material.Metal, Color3.fromRGB(150, 159, 164), 0.04
 					else
@@ -252,7 +260,7 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 					-- 원본에 색이 있으면 최대한 남기고, 색 없는 회백색 메시만 소재에 맞춰 보정한다.
 					local light = math.max(bp.Color.R, bp.Color.G, bp.Color.B)
 					local chroma = light - math.min(bp.Color.R, bp.Color.G, bp.Color.B)
-					local influence = if light > 0.74 and chroma < 0.12 then 0.78 else 0.13
+					local influence = if light > 0.74 and chroma < 0.12 then 0.58 else 0.08
 					bp.Color = bp.Color:Lerp(tint, influence)
 				end
 			end
@@ -264,15 +272,32 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 		end
 		local bb, ext = held:GetBoundingBox()
 		local longest = math.max(ext.X, ext.Y, ext.Z)
+		-- [실물 외형 비율] 등록 모델마다 길이를 구분하고 원본의 폭·두께 비율은 유지한다.
+		-- 공격 사거리/판정과 별개의 화면 전용 값이다. 미등록 모델에는 적용하지 않는다.
 		local targetLength = if item.shield then (if modelName == "shield-rectangle" then 3.1 else 2.5)
-			elseif item.throwable then 1.25
-			elseif weapon.family == "dagger" then 1.8
+			elseif item.throwable or weapon.family == "explosive" then 1.25
+			elseif modelName == "weapon-cutlass" then 2.85
+			elseif modelName == "weapon-dagger" then 1.45
+			elseif modelName == "weapon-doubleaxe" then 3.35
+			elseif modelName == "weapon-hammer" then 2.75
+			elseif modelName == "weapon-mace" then 2.65
+			elseif modelName == "weapon-crossbow" then 3.05
+			elseif weapon.family == "dagger" then 1.45
 			elseif weapon.family == "bow" then 3.5
 			elseif weapon.family == "spear" then 4.6
 			elseif weapon.family == "axe" or weapon.family == "blunt" then 3.1
-			elseif weapon.family == "firearm" then (if weapon.motion == "PISTOL" then 2.0 else 3.7)
+			elseif weapon.family == "firearm" then (if weapon.motion == "PISTOL" then 1.85 else 3.7)
 			else 3.3
-		if longest > 0.05 then pcall(function() held:ScaleTo(targetLength / longest) end) end
+		if not item.shield and not item.throwable then
+			local humanoid = character:FindFirstChildOfClass("Humanoid")
+			local bodyScale = humanoid and humanoid:FindFirstChild("BodyHeightScale")
+			if bodyScale and bodyScale:IsA("NumberValue") then
+				targetLength *= math.clamp(bodyScale.Value, 0.8, 1.2)
+			end
+		end
+		if longest > 0.05 then
+			pcall(function() held:ScaleTo(held:GetScale() * targetLength / longest) end)
+		end
 		held.Parent = character
 		bb, ext = held:GetBoundingBox()
 		-- [활·석궁 바로잡기] 손목 LookVector는 달리기/사격 중 수시로 회전해 실제 무기가 거꾸로 꺾이므로
