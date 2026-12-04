@@ -236,3 +236,35 @@ test('로컬 원본 확보는 블렌더 설치 전에 실행하고 기존 무료
   assert.match(local,/--design roblox-games\/mare-essentia\/assets-wanted\.seed\.json/);
   assert.match(local,/--wanted roblox-games\/mare-essentia\/assets-wanted\.json/);
 });
+
+
+test('원본 확보 전용 검사 범위는 정확한 변경과 병합 부모에서만 네이티브 메시 실측을 제외한다', {skip:process.platform==='win32'},()=>{
+  const y=fs.readFileSync('.github/workflows/vibe-variation-practice.yml','utf8');
+  const step=y.split('      - name: Resolve exact acquisition-only QA scope\n')[1].split('      - name: Verify existing practice scheduling contract\n')[0];
+  const script=step.split('        run: |\n')[1].split('\n').map(l=>l.startsWith('          ')?l.slice(10):l).join('\n');
+  const repo=tmp();
+  try{
+    const git=(...a)=>{const r=spawnSync('git',['-c','user.name=test','-c','user.email=test@example.test',...a],{cwd:repo,encoding:'utf8'});assert.equal(r.status,0,r.stderr);return r.stdout.trim()};
+    git('init','-q','-b','base');
+    const files=['qa/vibe-cc0-library.test.mjs','roblox-games/mare-essentia/assets-wanted.seed.json','tools/vibe-cc0-fetch.mjs','tools/vibe-mesh-audit.mjs'];
+    for(const f of files){const p=path.join(repo,f);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,'original\n')}
+    git('add','.');git('commit','-qm','base');
+    const base=git('rev-parse','HEAD');
+    git('checkout','-qb','candidate');
+    for(const f of files.slice(0,3))fs.appendFileSync(path.join(repo,f),'changed\n');
+    git('add','.');git('commit','-qm','acquisition');
+    const head=git('rev-parse','HEAD');
+    git('checkout','-q','base');git('merge','--no-ff','-qm','candidate merge','candidate');
+    const output=path.join(repo,'output');
+    const run=(h,b)=>{fs.writeFileSync(output,'');const r=spawnSync('bash',['-c',script],{cwd:repo,encoding:'utf8',env:{...process.env,PR_HEAD:h,PR_BASE:b,GITHUB_OUTPUT:output}});assert.equal(r.status,0,r.stderr);return fs.readFileSync(output,'utf8').trim()};
+    assert.equal(run(head,base),'mode=acquisition-only');
+    assert.equal(run(base,base),'mode=full');
+    fs.unlinkSync(output);
+    git('reset','--hard',base);git('checkout','-q','candidate');
+    fs.appendFileSync(path.join(repo,files[3]),'mesh changed\n');git('add','.');git('commit','-qm','mixed');
+    const mixed=git('rev-parse','HEAD');git('checkout','-q','base');git('merge','--no-ff','-qm','mixed merge','candidate');
+    assert.equal(run(mixed,base),'mode=full');
+    assert.ok(y.includes('run: node --test qa/vibe-practice-session.test.mjs qa/vibe-cc0-library.test.mjs'));
+    assert.equal((y.match(/if: steps\.acquisition_scope\.outputs\.mode != 'acquisition-only'/g)||[]).length,2);
+  }finally{fs.rmSync(repo,{recursive:true,force:true})}
+});
