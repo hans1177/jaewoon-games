@@ -4573,7 +4573,7 @@ local function call(action, payload)
 	if gap < 0.13 then
 		task.wait(0.13 - gap)
 	end
-	-- [첫 게임 카드 팝업] 서버 요청 이전에 실제 카드 선택 보상이 있었는지 기억한다.
+	-- 기존 보상 장부에 새 서버 카드 후보만 연결한다. 이전 미수령 후보는 그대로 보존한다.
 	local oldPick = view and view.cardbook and view.cardbook.pick
 	local pickBefore = if type(oldPick) == "table" and #oldPick > 0 then table.concat(oldPick, ",") else nil
 	busy = true
@@ -4708,7 +4708,10 @@ local function call(action, payload)
 		-- 해전 정산은 성공한 서버 종료 응답에서만 기존 보상 장부로 전달한다.
 		if H.checkQuestResults then
 			local naval = if action == "ResolveBattle" and result.ok and view.lastBattle and view.lastBattle.pending == false then view.lastBattle else nil
-			H.checkQuestResults(naval, result.message)
+			local ids = view.cardbook and view.cardbook.pick
+			local newPick = if result.ok and action ~= "State" and action ~= "NewGame" and action ~= "CardPick"
+				and type(ids) == "table" and #ids > 0 and table.concat(ids, ",") ~= pickBefore then table.clone(ids) else nil
+			H.checkQuestResults(naval, result.message, newPick)
 		end
 		if H.checkQuestTalks then H.checkQuestTalks() end
 		if view.scenes and #view.scenes > 0 and H.playQuestScenes then
@@ -4741,31 +4744,7 @@ local function call(action, payload)
 	if H.cabinRefresh then
 		H.cabinRefresh()
 	end
-	-- [카드 보상 창] 새로 획득한 3장 선택 보상만 자동으로 연다.
-	-- 첫 접속 State·NewGame·시작 안내 중 기존 선택 보상을 다시 띄우지 않는다.
-	local pickIds = view and view.cardbook and view.cardbook.pick
-	if type(pickIds) ~= "table" or #pickIds == 0 then
-		H.deckPickShown = nil
-	elseif result.ok and action ~= "State" and action ~= "NewGame" and action ~= "CardPick"
-		and string.sub(action, 1, 5) ~= "Intro" -- 이름·동료·초상 안내는 카드 보상 이벤트가 아니다.
-		and (not view.captain or view.captain.step == "done")
-		and H.openDeck and not inField and not sceneHold and not newGameMode
-		and not H.titleMenuOpen and not H.openingPending then
-		local pickKey = table.concat(pickIds, ",")
-		if pickBefore ~= pickKey and H.deckPickShown ~= pickKey then
-			H.deckPickShown = pickKey
-			task.delay(1.5, function()
-				local currentPick = view and view.cardbook and view.cardbook.pick
-				if type(currentPick) == "table" and #currentPick > 0
-					and table.concat(currentPick, ",") == pickKey
-					and not inField and not sceneHold and not newGameMode
-					and (not view.captain or view.captain.step == "done")
-					and not H.titleMenuOpen and not H.openingPending then
-					H.openDeck(true)
-				end
-			end)
-		end
-	end
+	-- 카드 선택 보상은 기존 결과 장부 또는 사용자가 직접 연 카드 메뉴에서만 처리한다.
 	-- 주점 대화 결과는 기존 인물 대화창에서 직접 확인한다.
 	if result.ok and H.showTavernDialogue and (action == "TavernDrink" or action == "TavernRumor" or action == "TavernStranger" or action == "TavernTalk" or action == "Talk" or action == "TalkChoice") then
 		H.showTavernDialogue(action, result.message)
@@ -16206,6 +16185,57 @@ do
 				end
 			end
 		end
+		-- [카드 선택] 기존 보상 장부 안에서 서버 후보를 선택한다. 별도 덱 창을 열지 않는다.
+		if type(d.cardPick) == "table" and #d.cardPick > 0 then
+			local pending = view and view.cardbook and view.cardbook.pick
+			local pickKey = table.concat(d.cardPick, ",")
+			if type(pending) == "table" and table.concat(pending, ",") == pickKey then
+				local cards = require(Shared:WaitForChild("KnowledgeCards")).ById
+				local caption = mkLabel(box, "전리품 카드 · 한 장 선택", 20, INK, true, 20)
+				caption.LayoutOrder = 20
+				local selecting = false
+				local selected
+				local buttons = {}
+				local confirmPick
+				for index, id in d.cardPick do
+					local card = cards[id]
+					local name = card and card.name or id
+					local choice = mkButton(box, name, COLORS.blue, UDim2.new(1, -8, 0, 48), function()
+						if selecting then return end
+						selected = index
+						for i, button in buttons do
+							local candidate = cards[d.cardPick[i]]
+							button.Text = (if i == index then "선택 · " else "") .. (candidate and candidate.name or d.cardPick[i])
+						end
+						confirmPick.Text = name .. " 받기"
+					end, true)
+					choice.LayoutOrder = 20 + index
+					table.insert(buttons, choice)
+				end
+				confirmPick = mkButton(box, "카드를 먼저 선택해 줘", COLORS.gold, UDim2.new(1, -8, 0, 48), function()
+					if selecting or not selected then return end
+					local current = view and view.cardbook and view.cardbook.pick
+					if type(current) ~= "table" or table.concat(current, ",") ~= pickKey then
+						caption.Text = "현재 카드 메뉴에서 남은 보상을 확인해 줘."
+						return
+					end
+					selecting = true
+					local id = d.cardPick[selected]
+					local card = cards[id]
+					local result = call("CardPick", { index = selected })
+					if not g.Parent then return end
+					if result and result.ok then
+						caption.Text = "카드 획득 · " .. (card and card.name or id)
+						for _, button in buttons do button:Destroy() end
+						confirmPick:Destroy()
+					else
+						caption.Text = tostring(result and result.message or "다시 선택해 줘.")
+						selecting = false
+					end
+				end, true)
+				confirmPick.LayoutOrder = 24
+			end
+		end
 		local hint = mkLabel(box, if graduation == "all" then "모든 입문 의뢰를 마쳤어. 이제 자유롭게 세계를 항해해." elseif graduation == "basic" then "기본 항해 수료! 카드 대결·연구·함대전 등 심화 의뢰를 이어 갈 수 있어." elseif d.boss then "카드 보상은 기존 카드 메뉴에서 확인해 줘." elseif d.naval then "전투 정산이 완료됐어." elseif chapterEnd and d.hasNext then "다음 장은 일지에서 확인해 줘." elseif chapterEnd then "이야기의 결말을 항해 일지에 남겼어요." elseif d.nextName then "다음 이야기: " .. tostring(d.nextName) elseif d.hasNext then "다음 이야기의 선택지를 일지에서 확인해 줘." else "일지에서 다시 확인할 수 있어.", 18, Color3.fromRGB(110, 96, 76), false, 20)
 		hint.Size = UDim2.new(1, 0, 0, 0)
 		hint.TextXAlignment = Enum.TextXAlignment.Center
@@ -16242,7 +16272,7 @@ do
 	end
 
 	-- 새로 끝난 퀘스트 감지(첫 화면은 기준선) → 결과 장면을 차례로
-	function H.checkQuestResults(naval, navalMessage)
+	function H.checkQuestResults(naval, navalMessage, newPick)
 		local done = view and view.quests and view.quests.done
 		if type(done) ~= "table" then return end
 		local first = H.seenDoneQuests == nil
@@ -16269,6 +16299,7 @@ do
 			end
 		end
 		if #fresh == 0 then return end
+		if newPick then fresh[1] = table.clone(fresh[1]); fresh[1].cardPick = newPick end
 		H.questResultQueue = H.questResultQueue or {}
 		for _, d in fresh do table.insert(H.questResultQueue, d) end
 		if H.questResultQueueRunning then return end
@@ -26219,7 +26250,9 @@ end)()
 	end
 	local CAT_TAG = { main = "📜 메인 이야기", quest = "📌 의뢰", trade = "💰 교역 정보", port = "⚓ 항구", field = "🔭 내 분야", history = "🕯 옛날 얘기", joke = "😄 농담" }
 
-	-- 화면: 기존 플레이어 상태 카드 바로 아래, 초상 + 말풍선
+	-- 화면: 왼쪽 기존 동료 초상 줄에 붙는 말풍선. 화면 하단 고정 배치 금지.
+	local crewStrip
+	local crewButtons, crewMembers = {}, {}
 	local root = Instance.new("TextButton")
 	root.Name = "CompanionChatter"
 	root.Text = ""
@@ -26316,15 +26349,28 @@ end)()
 	local cur = { comp = nil, typing = false, shownAt = 0, doneAt = 0, count = 0, token = 0 }
 	local function layout()
 		local vp = hud.AbsoluteSize
-		local top = math.floor(vp.Y * 0.58)
 		local compact = vp.X < 610 or vp.Y < 450
 		local faceW, faceH = H.mobileUI.CompanionPortraitWidth, H.mobileUI.CompanionPortraitHeight
 		local gap = 10
-		local totalW = math.max(1, math.min(360, vp.X - 24))
-		local w = math.max(1, totalW - faceW - gap)
+		local anchor = if crewStrip then crewStrip.AbsolutePosition - hud.AbsolutePosition else Vector2.new(8, 8)
+		local matched, occupied = false, 0
+		for i, button in crewButtons do
+			if button.Visible then
+				occupied = math.max(occupied, button.AbsolutePosition.X + button.AbsoluteSize.X - hud.AbsolutePosition.X - anchor.X)
+				if cur.comp and crewMembers[i] and crewMembers[i].id == cur.comp.id then matched = true end
+			end
+		end
+		local x = math.max(8, math.floor(anchor.X + (if matched then occupied + gap else 0)))
+		local top = math.max(8, math.floor(anchor.Y + (if not matched and occupied > 0 then faceH + gap else 0)))
+		local showFace = not matched and face.Image ~= ""
+		face.Visible = showFace
+		local inset = if showFace then faceW + gap else 0
+		local totalW = math.min(360, vp.X - x - 12)
+		local w = math.max(1, totalW - inset)
 		face.Size = UDim2.fromOffset(faceW, faceH)
-		bubble.Position = UDim2.fromOffset(faceW + gap, 0)
-		tail.Position = UDim2.fromOffset(faceW + 3, 24)
+		bubble.Position = UDim2.fromOffset(inset, 0)
+		tail.Visible = matched or showFace
+		tail.Position = UDim2.fromOffset(inset - 7, 24)
 		who.TextSize = if compact then 13 else 15
 		say.TextSize = if compact then 14 else 16
 		local TextService = game:GetService("TextService")
@@ -26332,10 +26378,9 @@ end)()
 			return TextService:GetTextSize(say.Text, say.TextSize, say.Font, Vector2.new(math.max(1, w - 24), 1000))
 		end)
 		local textH = (if okB then bounds.Y else 60) + 4
-		local reserve = if H.nextChipTop and H.nextChipTop + H.mobileUI.TouchMin > top then H.mobileUI.TouchMin + 4 else 0
-		local available = vp.Y - top - 8 - reserve
+		local available = vp.Y - top - 12
 		local h = math.min(math.max(faceH, textH + 58), math.max(1, available))
-		root.Position = UDim2.fromOffset(math.floor((vp.X - totalW) / 2), top)
+		root.Position = UDim2.fromOffset(x, top)
 		root.Size = UDim2.fromOffset(totalW, h)
 		bubble.Size = UDim2.fromOffset(w, h)
 		textScroll.Size = UDim2.new(1, 0, 1, -38)
@@ -26344,7 +26389,7 @@ end)()
 		textScroll.ScrollingEnabled = textH > math.max(0, h - 54)
 		-- 최소 읽기 공간조차 없을 때만 노출을 보류한다.
 		if root.Visible and H.refreshNextStep then H.refreshNextStep() end
-		return available >= 76
+		return available >= 76 and w >= 120
 	end
 	root:GetPropertyChangedSignal("Visible"):Connect(function()
 		if H.refreshNextStep then H.refreshNextStep() end
@@ -26373,7 +26418,8 @@ end)()
 		-- 주의: `H.portraitFor and H.portraitFor(...)` 꼴은 첫 값만 남아 시트 칸(offset·size)이 사라진다
 		-- (2026-11-29 촬영: 초상 자리에 얼굴 20개짜리 시트 전체가 보임) → 따로 부른다.
 		local img, off, size = nil, nil, nil
-		if H.portraitFor then img, off, size = H.portraitFor({ key = "comp:" .. tostring(comp.id) }) end
+		if H.portraitFor then img, off, size = H.portraitFor({ key = "comp:" .. tostring(comp.id) }, true) end
+		face.Image = ""
 		face.Visible = img ~= nil
 		if img then
 			face.Image = "rbxassetid://" .. tostring(img)
@@ -26432,12 +26478,11 @@ end)()
 		return true
 	end
 	H.companionChatter = chatter
-	local crewStrip = Instance.new("Frame")
+	crewStrip = Instance.new("Frame")
 	crewStrip.Name = "PortCrewPortraits"
 	crewStrip.BackgroundTransparency = 1
 	crewStrip.Size = UDim2.fromOffset(H.mobileUI.CompanionPortraitWidth * 2 + H.mobileUI.Gap, H.mobileUI.CompanionPortraitHeight)
 	crewStrip.Parent = hud
-	local crewButtons, crewMembers = {}, {}
 	for i = 1, 2 do
 		local button = Instance.new("ImageButton")
 		button.Name = "CompanionPortrait" .. i
@@ -26470,6 +26515,7 @@ end)()
 		local card = H.hudCard
 		crewStrip.Position = UDim2.fromOffset(card.AbsolutePosition.X - hud.AbsolutePosition.X,
 			card.AbsolutePosition.Y - hud.AbsolutePosition.Y + card.AbsoluteSize.Y + H.mobileUI.Gap)
+		if root.Visible and not layout() then hide() end
 	end
 	H.hudCard:GetPropertyChangedSignal("AbsolutePosition"):Connect(positionCrew)
 	H.hudCard:GetPropertyChangedSignal("AbsoluteSize"):Connect(positionCrew)
