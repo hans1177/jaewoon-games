@@ -10,7 +10,9 @@
       "originalUrl": "https://github.com/Hidencod/tge-assets/blob/main/packs/pirate-kit/rocks-sand-a.glb",
       "license": "CC0-1.0",
       "sha256": "b8e9749126dadcf5524a41d307e9c5360895271a92177d79fc8f8be6d81ac721",
-      "gitBlobSha": "adcc106a71647d1df305966bf69322a594b95a32"
+      "gitBlobSha": "adcc106a71647d1df305966bf69322a594b95a32",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/rocks-sand-a.glb",
+      "gitBlobSha1": "adcc106a71647d1df305966bf69322a594b95a32"
     },
     {
       "path": "roblox-games/mare-essentia/assets/naval/rocks-sand-b.glb",
@@ -18,7 +20,9 @@
       "originalUrl": "https://github.com/Hidencod/tge-assets/blob/main/packs/pirate-kit/rocks-sand-b.glb",
       "license": "CC0-1.0",
       "sha256": "54ffeb6772fffa09abe2753891ce640514dd33891f0f616fa0a1b2da40d54b57",
-      "gitBlobSha": "cbd3a76fa4c7f098aacfded108967f8cc388587c"
+      "gitBlobSha": "cbd3a76fa4c7f098aacfded108967f8cc388587c",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/rocks-sand-b.glb",
+      "gitBlobSha1": "cbd3a76fa4c7f098aacfded108967f8cc388587c"
     },
     {
       "path": "roblox-games/mare-essentia/assets/naval/rocks-sand-c.glb",
@@ -26,7 +30,9 @@
       "originalUrl": "https://github.com/Hidencod/tge-assets/blob/main/packs/pirate-kit/rocks-sand-c.glb",
       "license": "CC0-1.0",
       "sha256": "5fb7664bfeee4f29c8c21ba0f6f8d907cd511b7872e709738a01f896c64e8210",
-      "gitBlobSha": "6b5c22ebf6409d305d33210f72f5256f2534a92f"
+      "gitBlobSha": "6b5c22ebf6409d305d33210f72f5256f2534a92f",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/rocks-sand-c.glb",
+      "gitBlobSha1": "6b5c22ebf6409d305d33210f72f5256f2534a92f"
     },
     {
       "path": "roblox-games/mare-essentia/assets/naval/patch-sand.glb",
@@ -34,7 +40,9 @@
       "originalUrl": "https://github.com/Hidencod/tge-assets/blob/main/packs/pirate-kit/patch-sand.glb",
       "license": "CC0-1.0",
       "sha256": "b9d645e49421ba8df70feaa45ef5d09717b689f536b916396f1a6ca2c76ae1d9",
-      "gitBlobSha": "23f8466a01248033e5f035b17fd4163995870be7"
+      "gitBlobSha": "23f8466a01248033e5f035b17fd4163995870be7",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/patch-sand.glb",
+      "gitBlobSha1": "23f8466a01248033e5f035b17fd4163995870be7"
     }
   ],
   "sourceRevision": "aadfdcbdcc5afdc509ede6033691863739a6824e",
@@ -222,6 +230,6 @@
   "limitations": [
     "Dry coastal terrain study only; regional forts and wind tower buildings not included; no exact Arabian coastal landscape or mobile visual review yet.",
     "Texture pixel color count not independently decoded.",
-    "Dropbox importer currently does not preserve derived source sidecar; do not publish from this hold file."
+    "Current Dropbox importer preserves proof sidecars and requires trusted exact-hash visual review before acceptance; direct transfer and visual review pending."
   ]
 }
