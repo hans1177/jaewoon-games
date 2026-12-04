@@ -2614,7 +2614,8 @@ test('Mare European card art hides unverified ratios and styles without deleting
   const ids = fs.readFileSync(root+'src/ReplicatedStorage/Shared/AssetIds.luau','utf8');
   const approved = JSON.parse(fs.readFileSync(root+'assets/APPROVED_IMAGES.json','utf8'));
   const registered = JSON.parse(fs.readFileSync(root+'assets-registered.json','utf8'));
-  const permitted = ['eu_18','eu_19','eu_20','eu_28'];
+  // 현재 승인 원본과 실제 등록 해시·권한·바인딩이 일치하는 카드만 복구한다.
+  const permitted = ["eu_01","eu_02","eu_03","eu_04","eu_05","eu_06","eu_07","eu_08","eu_09","eu_10","eu_11","eu_12","eu_13","eu_14","eu_15","eu_16","eu_17","eu_18","eu_19","eu_20","eu_21","eu_22","eu_23","eu_24","eu_25","eu_26","eu_27","eu_28","eu_29","eu_30","eu_31","eu_32","eu_33","eu_34","eu_35","eu_43","eu_45"];
   const allowedBlock = art.match(/local ApprovedEuropeanArt: \{ \[string\]: boolean \} = \{([\s\S]*?)\n\}/);
   assert.ok(allowedBlock,'explicit European review gate required');
   const exposed = [...allowedBlock[1].matchAll(/^[ \t]*(eu_\d\d)[ \t]*=[ \t]*true,?[ \t]*(?:--[^\r\n]*)?$/gm)].map(m=>m[1]).sort();
@@ -2683,6 +2684,18 @@ test('Mare European card art hides unverified ratios and styles without deleting
     assert.equal(review?.subjectMatch,true);
     assert.equal(review?.houseStyle,true);
     assert.equal(review?.robloxSafety,true);
+    assert.equal(review.sourceType,'IMAGE_GENERATION_MODEL');
+    assert.equal(review.reviewer,'VIBE_AGENT_VISUAL_REVIEW');
+    assert.equal(review.license,'PROJECT_ORIGINAL_ART');
+    for(const field of ['subjectMatch','historicalContext','houseStyle','singleFinishedScene','noPartsOrSprites','robloxSafety','commercialRights']) assert.equal(review[field],true,key+' '+field);
+    assert.equal(previous.assetType,'Image');
+    assert.equal(previous.usePermissionGranted,true);
+    const safety=JSON.parse(fs.readFileSync('company-learning/platform-release-roadmap.json','utf8')).livingMotionVisualQualityContract.assetAdaptation.contentSafety;
+    for(const blocked of safety.blockedAssets){
+      assert.ok(!(blocked.sha256||[]).includes(previous.sourceSha256));
+      assert.ok(!(blocked.assetIds||[]).map(String).includes(String(previous.assetId)));
+      assert.ok(!(blocked.sourcePaths||[]).some(file=>[previous.source,review.sourceFile,root+review.sourceFile].includes(file)));
+    }
     const png=fs.readFileSync(root+review.sourceFile);
     assert.equal(png.toString('ascii',1,4),'PNG',key+' actual PNG');
     // 원본 직접 등록 규격: 실제 7:10 원본을 임의 확대하지 않는다.
@@ -2693,6 +2706,8 @@ test('Mare European card art hides unverified ratios and styles without deleting
       assert.equal(w,1400,key+' named portrait width');
       assert.equal(h,2000,key+' named portrait height');
     }
+    assert.equal(png[24],8,key+' 8-bit source');
+    assert.ok([2,6].includes(png[25]),key+' true-color source');
     assert.equal(createHash('sha256').update(png).digest('hex'),review.sourceSha256,key+' actual approved source bytes');
   }
 });
