@@ -247,6 +247,19 @@ else
   echo "MARE_SYNTAX_COMPILER_MISSING" >&2; exit 1
 fi
 
+echo "== 해전 보상 장부 통합 회귀 검사 =="
+python3 - "$ROOT/src/StarterPlayer/Game.client.luau" "$ROOT/src/ReplicatedStorage/Shared/NavalBattle.luau" <<'PY'
+from pathlib import Path
+import sys
+client, naval = (Path(p).read_text(encoding="utf-8") for p in sys.argv[1:])
+assert 'sheet.Name = "NavalSettlement"' not in naval, "MARE_DUPLICATE_NAVAL_REWARD_UI"
+assert 'local receipts = opts.onSettle()' in naval and 'opts.onDone(math.floor(flair), replay == true)' in naval, "MARE_NAVAL_SETTLEMENT_CALLBACK"
+assert 'action == "ResolveBattle" and result.ok and view.lastBattle and view.lastBattle.pending == false' in client, "MARE_NAVAL_REWARD_UNVERIFIED_RESPONSE"
+assert 'H.checkQuestResults(naval, result.message)' in client and 'bossReward.naval = report' in client, "MARE_NAVAL_REWARD_QUEUE_BINDING"
+assert 'd.naval.coinsDelta' in client and 'd.naval.fameDelta' in client and 'report.hullBefore, report.hullAfter, report.crewBefore, report.crewAfter' in client, "MARE_NAVAL_REWARD_METRICS"
+assert 'while player.Parent and H.questResultQueueRunning and not inField and currentTab == returnTab and main.Visible do' in client, "MARE_NAVAL_REWARD_NEXT_WAVE_GUARD"
+PY
+
 echo "== 항해 중 항구 3D 연출 중단 회귀 검사 =="
 python3 - "$ROOT/src/ReplicatedStorage/Shared/PortScene.luau" <<'PY'
 from pathlib import Path

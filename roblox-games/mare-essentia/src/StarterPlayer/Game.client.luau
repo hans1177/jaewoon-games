@@ -4705,7 +4705,11 @@ local function call(action, payload)
 		refreshBubble()
 		if H.checkNewCards then H.checkNewCards() end
 		if H.checkWorldEvents then H.checkWorldEvents() end
-		if H.checkQuestResults then H.checkQuestResults() end
+		-- 해전 정산은 성공한 서버 종료 응답에서만 기존 보상 장부로 전달한다.
+		if H.checkQuestResults then
+			local naval = if action == "ResolveBattle" and result.ok and view.lastBattle and view.lastBattle.pending == false then view.lastBattle else nil
+			H.checkQuestResults(naval, result.message)
+		end
 		if H.checkQuestTalks then H.checkQuestTalks() end
 		if view.scenes and #view.scenes > 0 and H.playQuestScenes then
 			local scenes = {}
@@ -4866,7 +4870,7 @@ local function call(action, payload)
 				end
 				local final = view and view.lastBattle
 				if resolved and final and final.pending == false then
-					return final.companionSupport, final.settlement
+					return final.companionSupport
 				end
 				return nil
 			end,
@@ -4897,6 +4901,10 @@ local function call(action, payload)
 				if (action == "WarStart" or action == "WarNext") and finalWinner == "a" and nextWar and nextWar.next then
 					local warId, wave, returnTab = nextWar.id, nextWar.wave, currentTab
 					task.delay(1.6, function()
+						-- 기존 보상 장부를 확인한 뒤에만 다음 차수로 진입한다.
+						while player.Parent and H.questResultQueueRunning and not inField and currentTab == returnTab and main.Visible do
+							task.wait(0.3)
+						end
 						local w, sh = view and view.war, view and view.ship
 						if w and sh and w.id == warId and w.wave == wave and w.next and not inField and not busy
 							and currentTab == returnTab and main.Visible and sh.hull >= sh.maxHull * 0.25
@@ -15765,7 +15773,7 @@ do
 			end
 		end
 		local chapterArt = if chapterEnd then AssetIds["CardArt/ui_banner_chapter"] else nil
-		local heading = if d.boss then "보스 격파 · " .. tostring(d.name) elseif d.field then "탐험 귀환 · " .. tostring(d.name) elseif chapterEnd then tostring(chapterTitle) .. (if graduation then " 수료!" else " 완료!") elseif d.name == "지난 이야기" then "지난 이야기" else "의뢰 완료 · " .. tostring(d.name)
+		local heading = if d.boss then "보스 격파 · " .. tostring(d.name) elseif d.naval then (if d.naval.outcome == "a" then "해전 승리" elseif d.naval.outcome == "b" then "해전 패배" elseif d.naval.outcome == "fled" then "후퇴 성공" else "해전 무승부") .. " · " .. tostring(d.name) elseif d.field then "탐험 귀환 · " .. tostring(d.name) elseif chapterEnd then tostring(chapterTitle) .. (if graduation then " 수료!" else " 완료!") elseif d.name == "지난 이야기" then "지난 이야기" else "의뢰 완료 · " .. tostring(d.name)
 		if chapterArt then
 			local banner = Instance.new("ImageLabel")
 			banner.Name = "ChapterCompletionBanner"
@@ -15834,19 +15842,25 @@ do
 		local body = mkLabel(box, "", 22, Color3.fromRGB(52, 38, 24), false, 14)
 		body.Size = UDim2.new(1, 0, 0, 0)
 		body.Text = tostring(d.ending or "")
+		if d.naval then
+			local report = d.naval
+			body.Text ..= string.format("\n기함 내구도 %d → %d\n승조원 %d → %d", report.hullBefore, report.hullAfter, report.crewBefore, report.crewAfter)
+		end
 		-- [보상 장부] 기존 서버 지급 영수증을 표시한다. 클라이언트는 지급하지 않는다.
-		if d.id then
+		if d.id or d.naval then
 			local receipt = d.receipt
 			local career = ({ trade = "교역", adventure = "모험", battle = "전투" })[d.rewardCareer] or "직업"
 			local reduced = game:GetService("GuiService").ReducedMotionEnabled
 			local rewards = {
-				{ "금화", receipt and receipt.coins or d.rewardCoins, "coin" },
-				{ "명성", receipt and receipt.fame or d.rewardFame, "fame" },
+				{ "금화", if d.naval then d.naval.coinsDelta else receipt and receipt.coins or d.rewardCoins, "coin" },
+				{ "명성", if d.naval then d.naval.fameDelta else receipt and receipt.fame or d.rewardFame, "fame" },
 				{ career .. (if receipt then " 경험치" else " 기본 경험치"), receipt and receipt.xp or d.rewardXp, "growth" },
 			}
 			for i, reward in rewards do
 				local amount = tonumber(reward[2])
-				if amount and amount > 0 then
+				if amount and (amount > 0 or (d.naval and i <= 2)) then
+					local sign = if amount < 0 then "-" elseif amount > 0 then "+" else ""
+					local magnitude = math.abs(amount)
 					local row = mkBox(box, UDim2.new(), UDim2.new(1, 0, 0, 64), Color3.fromRGB(224, 198, 146))
 					row.Name = "QuestReward_" .. tostring(reward[3])
 					row.LayoutOrder = 4 + i
@@ -15860,7 +15874,7 @@ do
 					caption.AutomaticSize = Enum.AutomaticSize.None
 					caption.Position = UDim2.fromOffset(if hasArt then 60 else 12, 4)
 					caption.Size = UDim2.new(1, if hasArt then -70 else -24, 0, 24)
-					local value = mkLabel(row, "+" .. H.commas(amount), 28, Color3.fromRGB(80, 48, 12), true)
+					local value = mkLabel(row, sign .. H.commas(magnitude), 28, if amount < 0 then Color3.fromRGB(145, 48, 38) else Color3.fromRGB(80, 48, 12), true)
 					value.Name = "QuestRewardValue"
 					value.AutomaticSize = Enum.AutomaticSize.None
 					value.Position = UDim2.fromOffset(if hasArt then 60 else 12, 28)
@@ -15870,18 +15884,18 @@ do
 					amountLimit.MinTextSize = 16
 					amountLimit.MaxTextSize = 28
 					amountLimit.Parent = value
-					if not reduced then
-						value.Text = "+0"
+					if not reduced and amount ~= 0 then
+						value.Text = sign .. "0"
 						task.spawn(function()
 							task.wait((i - 1) * 0.22)
 							if not row.Parent then return end
 							Sfx.play(if i == 1 then "sfx_coin" else "sfx_card_coin", 0.3)
 							for step = 1, 16 do
 								if not g.Parent or not row.Parent then return end
-								value.Text = "+" .. H.commas(math.floor(amount * step / 16))
+								value.Text = sign .. H.commas(math.floor(magnitude * step / 16))
 								task.wait(0.035)
 							end
-							if row.Parent then value.Text = "+" .. H.commas(amount) end
+							if row.Parent then value.Text = sign .. H.commas(magnitude) end
 						end)
 					end
 				end
@@ -15954,7 +15968,7 @@ do
 				end
 			end
 		end
-		local hint = mkLabel(box, if graduation == "all" then "모든 입문 의뢰를 마쳤어. 이제 자유롭게 세계를 항해해." elseif graduation == "basic" then "기본 항해 수료! 카드 대결·연구·함대전 등 심화 의뢰를 이어 갈 수 있어." elseif d.boss then "카드 보상은 기존 카드 메뉴에서 선택해 줘." elseif chapterEnd and d.hasNext then "다음 장은 일지에서 확인해 줘." elseif chapterEnd then "이야기의 결말을 항해 일지에 남겼어요." elseif d.nextName then "다음 이야기: " .. tostring(d.nextName) elseif d.hasNext then "다음 이야기의 선택지를 일지에서 확인해 줘." else "일지에서 다시 확인할 수 있어.", 18, Color3.fromRGB(110, 96, 76), false, 20)
+		local hint = mkLabel(box, if graduation == "all" then "모든 입문 의뢰를 마쳤어. 이제 자유롭게 세계를 항해해." elseif graduation == "basic" then "기본 항해 수료! 카드 대결·연구·함대전 등 심화 의뢰를 이어 갈 수 있어." elseif d.boss then "카드 보상은 기존 카드 메뉴에서 확인해 줘." elseif d.naval then "전투 정산이 완료됐어." elseif chapterEnd and d.hasNext then "다음 장은 일지에서 확인해 줘." elseif chapterEnd then "이야기의 결말을 항해 일지에 남겼어요." elseif d.nextName then "다음 이야기: " .. tostring(d.nextName) elseif d.hasNext then "다음 이야기의 선택지를 일지에서 확인해 줘." else "일지에서 다시 확인할 수 있어.", 18, Color3.fromRGB(110, 96, 76), false, 20)
 		hint.Size = UDim2.new(1, 0, 0, 0)
 		hint.TextXAlignment = Enum.TextXAlignment.Center
 		local epic = chapterEnd or grade >= 4
@@ -15990,13 +16004,24 @@ do
 	end
 
 	-- 새로 끝난 퀘스트 감지(첫 화면은 기준선) → 결과 장면을 차례로
-	function H.checkQuestResults()
+	function H.checkQuestResults(naval, navalMessage)
 		local done = view and view.quests and view.quests.done
 		if type(done) ~= "table" then return end
 		local first = H.seenDoneQuests == nil
 		H.seenDoneQuests = H.seenDoneQuests or {}
 		local fresh = {}
-		if view.bossReward then table.insert(fresh, view.bossReward) end
+		-- 보스의 기존 보상 영수증과 해전 정산을 한 장부에 표시한다.
+		local report = naval and naval.settlement
+		if view.bossReward then
+			local bossReward = table.clone(view.bossReward)
+			if type(report) == "table" then bossReward.naval = report end
+			table.insert(fresh, bossReward)
+		elseif type(report) == "table" then
+			table.insert(fresh, {
+				name = naval.enemy or "해전", naval = report, rewardCareer = "battle",
+				ending = navalMessage or "",
+			})
+		end
 		if view.fieldReward then table.insert(fresh, view.fieldReward) end
 		for _, d in done do
 			local key = tostring(d.id or d.name)
