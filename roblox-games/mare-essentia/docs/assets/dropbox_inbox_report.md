@@ -1,9 +1,12 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-04 13:11 UTC
+갱신: 2026-12-04 13:37 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-04T13:37Z | `/Vibe2Transfer/inbox/Naval/sea_caribbean_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T13:37Z | `/Vibe2Transfer/inbox/Naval/sea_channel_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T13:37Z | `/Vibe2Transfer/inbox/Naval/sea_east_china_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-04T13:11Z | `/Vibe2Transfer/inbox/Naval/sea_brazil_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-04T13:11Z | `/Vibe2Transfer/inbox/Naval/sea_cape_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-04T12:52Z | `/Vibe2Transfer/inbox/CardArt/event_yellow_fever.jpg` | 후보 반입 |  |
@@ -81,6 +84,3 @@
 | 2026-12-04T09:13Z | `/Vibe2Transfer/inbox/CardArt/event_calm_seas.jpg` | 후보 반입 |  |
 | 2026-12-04T09:13Z | `/Vibe2Transfer/inbox/CardArt/event_canal_opened.jpg` | 후보 반입 |  |
 | 2026-12-04T09:13Z | `/Vibe2Transfer/inbox/CardArt/event_festival.jpg` | 후보 반입 |  |
-| 2026-12-04T08:49Z | `/Vibe2Transfer/inbox/CardArt/ui_keyword_icons.png` | 후보 반입 |  |
-| 2026-12-04T08:49Z | `/Vibe2Transfer/inbox/CardArt/ui_pass_stamp.png` | 후보 반입 |  |
-| 2026-12-04T08:49Z | `/Vibe2Transfer/inbox/CardArt/ui_anchor_vs.png` | 후보 반입 |  |
