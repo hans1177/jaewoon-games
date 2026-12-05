@@ -94,10 +94,12 @@ names = {"mesh2motion_motion_sources", "mesh2motion_motion_proof"}
 funcs = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in names]
 exec(compile(ast.Module(body=funcs, type_ignores=[]), "<motion-source>", "exec"))
 catalog = mesh2motion_motion_sources()
-assert len(catalog) == 136 and len({v[0] for v in catalog.values()}) == 136
+assert len(catalog) == 182 and len({v[0] for v in catalog.values()}) == 182
+assert sum(k.startswith("human/zombie-") for k in catalog) == 9
+assert all(k in catalog for k in ("human/zombie-rise", "human/zombie-scratch", "human/levitate-idle", "human/weapon-block", "fox/shake-off", "spider/death-2"))
 assert all("human/"+clip in catalog for clip in ("consume", "sleeping", "sitting-enter", "sitting-exit", "sitting-writing", "greeting", "idle-listening", "open-door", "shovel-dig", "mount-idle", "walk-injured"))
 assert {k.split("/")[0] for k in catalog} >= {"human", "bird", "horse", "fox", "dragon", "kaiju", "shark", "snake", "spider"}
-assert sum(k.startswith(("kaiju/", "shark/", "snake/", "spider/")) for k in catalog) == 22
+assert sum(k.startswith(("kaiju/", "shark/", "snake/", "spider/")) for k in catalog) == 23
 assert all("dagger-stab" not in k and "farm-watering" not in k for k in catalog)
 assert all(len(sha)==40 and 0<size<5000000 for sha,size in catalog.values())
 keys=list(catalog)
