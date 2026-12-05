@@ -1895,4 +1895,7 @@ return {
 	["Town/windmill"] = 124744982400234,
 	["Town/workbench-anvil"] = 72094044297354,
 	["Town/workbench-grind"] = 96115114127004,
+	["Town/busan_landmark_base"] = 93713407751480,
+	["Town/busan_landmark_full"] = 74666130065456,
+	["Town/busan_palace"] = 89779058720259,
 }
