@@ -306246,7 +306246,7 @@
     },
     {
       "id": "marketing-lost-world-pre-release-v1",
-      "status": "failed",
+      "status": "queued",
       "priority": "critical",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -306275,7 +306275,7 @@
         "marketing-lost-world-pre-release-v1"
       ],
       "blockedTaskIds": [],
-      "retries": 4,
+      "retries": 0,
       "recurrenceCount": 1,
       "failureStage": "system-ai-implementation-failed",
       "failureSignature": "system-ai-implementation-failed",
@@ -306294,7 +306294,7 @@
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "source-mutation-required-before-revalidation",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -307063,7 +307063,20 @@
         "repairRisk": 1
       },
       "createdAt": "2026-12-02T13:57:55.240Z",
-      "updatedAt": "2026-12-05T13:07:37.311Z"
+      "updatedAt": "2026-12-05T13:09:30.891Z",
+      "repairMode": "FOCUSED_REPAIR",
+      "userAssistanceRequired": false,
+      "gameRepairContract": {
+        "version": 1,
+        "mode": "FOCUSED_REPAIR",
+        "prePatchReproductionRequired": true,
+        "causalResponsibleSystemRequired": true,
+        "originalScenarioReplayRequired": true,
+        "invariantValidationRequired": true,
+        "impactRegressionRequired": true,
+        "fullRegressionFanInRequired": true,
+        "multiplayerUserAssistanceRequired": false
+      }
     },
     {
       "id": "sys-qa-source-sync-dc00f8d0edbef3f1ab70e8b4",
@@ -316306,6 +316319,78 @@
       },
       "createdAt": "2026-12-05T06:26:03.420Z",
       "updatedAt": "2026-12-05T06:37:09.954Z"
+    },
+    {
+      "id": "sys-qa-source-sync-6c42710c7796a1c24825322d",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-cc0-library.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/vibe-cc0-fetch.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-cc0-library.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:b5bb28f718983b4867eaa2a4b661933ab60ada4f",
+        "qa-auto-source-head:937bd9927f80d79bb059bfd456dc687c3d7b466d",
+        "qa-auto-source-blob:3141fd08922076551d5e80be08dbd56d09e495b5:tools/vibe-cc0-fetch.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-cc0-library.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-c348132fad5fd7bbc861efce",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/asset-library-sync.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/vibe2-asset-production-plan.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/asset-library-sync.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:9d041e873a96bba4c5a3e0511b251ceab095a197",
+        "qa-auto-source-head:a1564fd414649d07882f88bd8ee979d99b4a84d3",
+        "qa-auto-source-blob:d837a10a181d3ef41a51bfba8660cc3ea048878f:tools/vibe2-asset-production-plan.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/asset-library-sync.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -316860,6 +316945,11 @@
       "createdAt": "2026-12-03T23:20:30.000Z"
     },
     {
+      "runId": "47245497280",
+      "head": "937bd9927f80d79bb059bfd456dc687c3d7b466d",
+      "createdAt": "2026-12-04T01:40:45.000Z"
+    },
+    {
       "runId": "47248745664",
       "head": "818ae7636325138c865c5e7a35e5e82394872dac",
       "createdAt": "2026-12-04T02:04:34.000Z"
@@ -316878,6 +316968,11 @@
       "runId": "47252097807",
       "head": "9d041e873a96bba4c5a3e0511b251ceab095a197",
       "createdAt": "2026-12-04T02:30:26.000Z"
+    },
+    {
+      "runId": "47255740229",
+      "head": "a1564fd414649d07882f88bd8ee979d99b4a84d3",
+      "createdAt": "2026-12-04T02:59:15.000Z"
     },
     {
       "runId": "47293617100",
