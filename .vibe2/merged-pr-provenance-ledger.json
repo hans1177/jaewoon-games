@@ -463233,11 +463233,153 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_ae76bba8626d38051b4452b0",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17194",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "e71397cd57878e919d0dd43eb00e0cc13adb14f9",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17194,
+        "baseBranch": "main",
+        "headBranch": "mare-palace-existing-visual-review",
+        "baseSha": "e71397cd57878e919d0dd43eb00e0cc13adb14f9",
+        "headSha": "e879e779f153634bb37661fb02e536ff29f748cd",
+        "mergeCommitSha": "f36eb13722707fabc5932118910704be029bcaa7",
+        "mergedAt": "2026-12-05T05:35:46Z",
+        "authorLogin": "hans1177",
+        "titleHash": "d3c37486cad857a831b855e960ec252f20e6d7b628dd41a4cbb752b92c3e2872",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare-palace-existing-visual-review",
+        "candidateSha": "e879e779f153634bb37661fb02e536ff29f748cd"
+      },
+      "changeStats": {
+        "changedFileCount": 17,
+        "codingRelevantFileCount": 11,
+        "addedLineCount": 5997,
+        "deletedLineCount": 306,
+        "changedFiles": [
+          ".github/workflows/devloop-gates.yml",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/london_diplomacy_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/london_diplomacy_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/london_diplomacy_2.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/london_diplomacy_2.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/london_diplomacy_3.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/london_diplomacy_3.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/london_diplomacy_4.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/london_diplomacy_4.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/london_diplomacy_5.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/london_diplomacy_5.glb.license.json",
+          "roblox-games/mare-essentia/docs/card_battle/README.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardBook.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DeckBuilder.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Cardbook.luau",
+          "roblox-games/mare-essentia/tests/logic.test.luau"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/devloop-gates.yml",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/london_diplomacy_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/london_diplomacy_2.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/london_diplomacy_3.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/london_diplomacy_4.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/london_diplomacy_5.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardBook.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DeckBuilder.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/Services/Cardbook.luau",
+          "roblox-games/mare-essentia/tests/logic.test.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17194",
+        "merge-commit:f36eb13722707fabc5932118910704be029bcaa7",
+        "base-main:e71397cd57878e919d0dd43eb00e0cc13adb14f9"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3539
+    "total": 3540
   }
 }
