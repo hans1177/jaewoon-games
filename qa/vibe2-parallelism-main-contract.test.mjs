@@ -531,3 +531,26 @@ test('Roblox pinned gap defers only pre-download DCC verification without claimi
   assert.ok(download>=0&&execute>download);
   assert.match(worker.slice(execute,execute+700),/NATIVE_DCC_CANDIDATE_PERSISTENCE_REQUIRED/);
 });
+
+test('failed fan-in reopens only its original production lane on newer main',()=>{
+  const fan=core.slice(core.indexOf('\n  fan_in:'));
+  const begin=fan.indexOf('            latest_main="$(gh api "repos/${GITHUB_REPOSITORY}/commits/main"');
+  const end=fan.indexOf('            exit "$regression_rc"',begin);
+  assert.ok(begin>=0&&end>begin);
+  const block=fan.slice(begin,end);
+  assert.ok(block.includes('if [ -n "${latest_main:-}" ] && [ "$latest_main" != "$contract_sha" ]; then'));
+  const title=block.split('\n').filter(line=>/^\s*refill_(?:lane|title)=/.test(line)).join('\n');
+  const payload=block.split('\n').find(line=>line.includes('refill_payload="$(node -e'));
+  assert.ok(title&&payload);
+  assert.ok(block.includes('REFILL_TITLE="$refill_title" CURRENT_MAIN="$latest_main"'));
+  assert.match(block,/DEDUPED_ACTIVE_EXACT/);
+  assert.match(block,/SKIPPED_NO_NEWER_MAIN/);
+  for(const lane of ['game-primary','asset-development']){
+    const result=execFileSync('bash',['-c','set -eu\n'+title+'\n'+payload+'\nprintf "%s\\n%s" "$refill_title" "$refill_payload"'],{
+      encoding:'utf8',env:{...process.env,VIBE2_EXECUTION_LANE:lane,GITHUB_RUN_ID:'123',GITHUB_RUN_ATTEMPT:'2'}
+    }).split('\n');
+    assert.equal(result[0],'Vibe2 Continuous Core · vibe2-fanin-refill · '+lane);
+    assert.deepEqual(JSON.parse(result[1]),{event_type:'vibe2-fanin-refill',client_payload:{
+      source_run:'123',source_attempt:'2',execution_lane:lane,reason:'fan-in-regression-failed-requeued-newer-main'}});
+  }
+});
