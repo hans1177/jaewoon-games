@@ -306379,7 +306379,7 @@
     },
     {
       "id": "marketing-lost-world-pre-release-v1",
-      "status": "failed",
+      "status": "queued",
       "priority": "critical",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -306408,7 +306408,7 @@
         "marketing-lost-world-pre-release-v1"
       ],
       "blockedTaskIds": [],
-      "retries": 4,
+      "retries": 0,
       "recurrenceCount": 1,
       "failureStage": "system-ai-implementation-failed",
       "failureSignature": "system-ai-implementation-failed",
@@ -306419,7 +306419,7 @@
       "knownGoodRevision": null,
       "repairRisk": 1,
       "sourceMutationRequired": true,
-      "sourceMutationBaseline": "2026-12-05T15:35:53.471Z",
+      "sourceMutationBaseline": "2026-12-05T16:37:03.377Z",
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
       "reservationId": null,
@@ -306427,7 +306427,7 @@
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "source-mutation-required-before-revalidation",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -307270,7 +307270,20 @@
         "repairRisk": 1
       },
       "createdAt": "2026-12-02T13:57:55.240Z",
-      "updatedAt": "2026-12-05T17:16:40.462Z"
+      "updatedAt": "2026-12-05T17:19:40.027Z",
+      "repairMode": "FOCUSED_REPAIR",
+      "userAssistanceRequired": false,
+      "gameRepairContract": {
+        "version": 1,
+        "mode": "FOCUSED_REPAIR",
+        "prePatchReproductionRequired": true,
+        "causalResponsibleSystemRequired": true,
+        "originalScenarioReplayRequired": true,
+        "invariantValidationRequired": true,
+        "impactRegressionRequired": true,
+        "fullRegressionFanInRequired": true,
+        "multiplayerUserAssistanceRequired": false
+      }
     },
     {
       "id": "sys-qa-source-sync-dc00f8d0edbef3f1ab70e8b4",
@@ -316693,6 +316706,42 @@
       },
       "createdAt": "2026-12-05T13:15:18.031Z",
       "updatedAt": "2026-12-05T13:23:03.580Z"
+    },
+    {
+      "id": "sys-qa-source-sync-ea432791b05856573c82c095",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/company-high-end-visual-contract.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/vibe2-learning-motor.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/company-high-end-visual-contract.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:da98985aaed0b59412df652a42b1be89abd1d4e7",
+        "qa-auto-source-head:f3b54a37bae6df6b38c72ce7891e4d2a911b85d8",
+        "qa-auto-source-blob:40a9b4287f37250be154896f2ee476d1ceeae3e4:tools/vibe2-learning-motor.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/company-high-end-visual-contract.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -316927,6 +316976,11 @@
       "createdAt": "2026-12-02T00:55:10.000Z"
     },
     {
+      "runId": "46785619855",
+      "head": "d6e14f8ce4c50ad0cd1ba5d01fea266ef902b29d",
+      "createdAt": "2026-12-02T01:14:33.000Z"
+    },
+    {
       "runId": "46786530069",
       "head": "720713d1078f53f4aa12e3eb0354a3722726b664",
       "createdAt": "2026-12-02T01:21:19.000Z"
@@ -316935,6 +316989,11 @@
       "runId": "46787344723",
       "head": "f6c2031548029953adf095260754fde4f69bbb2e",
       "createdAt": "2026-12-02T01:27:23.000Z"
+    },
+    {
+      "runId": "46788334012",
+      "head": "f3b54a37bae6df6b38c72ce7891e4d2a911b85d8",
+      "createdAt": "2026-12-02T01:34:45.000Z"
     },
     {
       "runId": "46790470065",
