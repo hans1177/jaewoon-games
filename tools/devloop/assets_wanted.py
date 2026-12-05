@@ -2475,11 +2475,14 @@ def animal_source_practice():
     # 정기 원본 수집에서 모션에 최대 한 자리 예약. 기존 전 분야 총 3건 상한 유지.
     if report["downloadAttempts"] < 3 and any(arg.startswith("--source-only-report=") for arg in sys.argv):
         import http.client
+        import time
+        motion_key = None
         try:
             inventory = subprocess.check_output(["git","ls-tree","-r","HEAD"], timeout=45).decode("utf-8")
             library = "\n".join(pinned_file(name, 8_000_000).decode("utf-8").lower() for name in (
                 "company-asset-library.json", "assets/asset-license-ledger.json",
                 "assets/roblox/common-motion-v1/catalog.json", "assets/shared/humanoid-motion-v1/catalog.json"))
+            motion_seen = set(seen)
             for folder in ("Animals","People"):
                 directory = os.path.join(os.path.dirname(hold), folder)
                 if os.path.isdir(directory) and not os.path.islink(directory):
@@ -2492,9 +2495,12 @@ def animal_source_practice():
                         if os.path.isfile(evidence.removesuffix(".license.json")):
                             proof = read_json(evidence)
                             if re.fullmatch(r"[a-f0-9]{64}", str(proof.get("sourceSha256",""))):
-                                seen.add(proof["sourceSha256"])
+                                motion_seen.add(proof["sourceSha256"])
             registered = {row.get("sourceSha256") for row in registry.values() if isinstance(row,dict)}
-            for key, (blob, size) in mesh2motion_motion_sources().items():
+            motion_sources = list(mesh2motion_motion_sources().items())
+            # 실패 원본이 다음 회차도 선점하지 않도록 기존 5분 회차 기준 순환.
+            cursor = int(time.time() // 300) % len(motion_sources)
+            for key, (blob, size) in motion_sources[cursor:] + motion_sources[:cursor]:
                 family, clip = key.split("/")
                 folder = "People" if family == "human" else "Animals"
                 source = os.path.join(os.path.dirname(hold),folder,"mesh2motion-animation-"+family+"-"+clip+".glb")
@@ -2504,6 +2510,7 @@ def animal_source_practice():
                         or os.path.lexists(proof_path) or source in blocked_paths or proof_path in blocked_paths
                         or os.path.islink(os.path.dirname(source)) or os.path.islink(os.path.dirname(hold))):
                     continue
+                motion_key = key
                 # 공식 고정 경로만 요청, 리디렉션/외부 URI 및 과대 파일 금지.
                 prefix = "/Mesh2Motion/mesh2motion-app/017169ae6f7574d8fa75d893c38c2776386ca40b/"
                 conn = http.client.HTTPSConnection("raw.githubusercontent.com", timeout=25)
@@ -2530,7 +2537,7 @@ def animal_source_practice():
                     conn.close()
                 proof = mesh2motion_motion_proof(data, key)
                 digest = proof["sourceSha256"]
-                if digest in blocked_hashes or digest in registered or digest in seen or digest in library:
+                if digest in blocked_hashes or digest in registered or digest in motion_seen or digest in library:
                     raise ValueError("MESH2MOTION_DUPLICATE_OR_BLOCKED")
                 os.makedirs(os.path.dirname(source),exist_ok=True)
                 with open(source,"xb") as handle:
@@ -2548,8 +2555,8 @@ def animal_source_practice():
                 break
         except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError,
                 struct.error, http.client.HTTPException, subprocess.SubprocessError):
-            report["rejected"].append({"name":"mesh2motion","state":"PINNED_MOTION_SOURCE_RETRY"})
-            print("MARE_MESH2MOTION_SOURCE_RETRY")
+            report["rejected"].append({"name":motion_key or "mesh2motion","state":"PINNED_MOTION_SOURCE_RETRY"})
+            print("MARE_MESH2MOTION_SOURCE_RETRY",motion_key or "inventory")
     # 일반 자산 등록이나 5분 원본 탐색에서도 같은 지시서 장부를 갱신한다.
     report["portImplementation"] = {}
     report["battleImplementation"] = {}
