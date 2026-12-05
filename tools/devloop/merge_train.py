@@ -159,6 +159,8 @@ def maintenance_ready(repo):
     mare_source = "tools/devloop/assets_wanted.py"
     mare_visual = "tools/devloop/studio_report.py"
     mare_workflow = ".github/workflows/owner-mare-essentia-assets.yml"
+    mare_uploader = "tools/mare-essentia-upload-assets.mjs"
+    mare_asset_root = "roblox-games/mare-essentia/assets/"
     mare_qa = "qa/company-roblox-dedicated-experience.test.mjs"
     mare_fetch = "tools/vibe-cc0-fetch.mjs"
     mare_fetch_qa = "qa/vibe-cc0-library.test.mjs"
@@ -237,6 +239,24 @@ def maintenance_ready(repo):
         qa_files = {p for p in changed if dev_qa.fullmatch(p) and not protected_qa.search(p)
                     and p != "qa/vibe-browser-smoke.mjs" and not re.search(r"(?:^qa/web-|^qa/.*(?:web-only|web3d|browser-smoke))", p)}
         flow_files = changed & dev_workflows
+        # 기존 등록기와 원본 격리 이동만 함께 수정한 복구는 이미 Vibe QA의
+        # mare-dropbox-inbox 회귀 검사 대상이다. 다른 실행 코드의 QA 변경 조건은 유지한다.
+        hold_files = [f for f in files if f.get("filename") != mare_uploader]
+        hold_names = {f["filename"] for f in hold_files}
+        hold_prefix = mare_asset_root + "inbox-hold/Town/"
+        inbox_prefix = mare_asset_root + "inbox/Town/"
+        mare_intake_repair = (
+            tool_files == {mare_uploader}
+            and changed == {mare_uploader} | hold_names
+            and any(f.get("filename") == mare_uploader and f.get("status") == "modified" for f in files)
+            and bool(hold_files)
+            and all(re.fullmatch(re.escape(hold_prefix) + r"[a-z0-9_-]+\.glb(?:\.license\.json)?", f["filename"])
+                    and f.get("status") == "renamed"
+                    and f.get("previous_filename") == inbox_prefix + f["filename"][len(hold_prefix):]
+                    and all(type(f.get(k)) is int and f[k] == 0 for k in ("additions", "deletions", "changes"))
+                    for f in hold_files)
+            and all((p[:-len(".license.json")] if p.endswith(".license.json") else p + ".license.json") in hold_names
+                    for p in hold_names))
         general = False
         if mare_light or mare_resident:
             required = set(mare_registration_checks)
@@ -260,7 +280,7 @@ def maintenance_ready(repo):
                 required |= {".github/workflows/vibe-qa.yml",".github/workflows/vibe-regression.yml",".github/workflows/vibe-variation-practice.yml"}
         elif (changed == game_files | asset_files | tool_files | qa_files | flow_files
                 and (game_files or asset_files or tool_files or flow_files)
-                and (not (tool_files or flow_files) or qa_files)
+                and (not (tool_files or flow_files) or qa_files or mare_intake_repair)
                 and all(f.get("status") == "modified" for f in files if f.get("filename") in flow_files)):
             general = True
             mare = any(p.startswith("roblox-games/mare-essentia/") for p in game_files) or bool(
@@ -385,7 +405,8 @@ def maintenance_ready(repo):
         print(f"MAINTENANCE_AUTO_MERGE_MERGED={n}:{merged['sha']}")
         # Actions 토큰 병합은 push 이벤트를 재발행하지 않으므로 변경에 맞는 기존 실행기를 호출한다.
         workflows = []
-        if mare and changed & {mare_seed,mare_source,mare_workflow,mare_qa}:
+        if mare and (changed & {mare_seed,mare_source,mare_workflow,mare_qa,mare_uploader}
+                     or any(p.startswith(mare_asset_root) for p in game_files)):
             workflows.append("owner-mare-essentia-assets.yml")
         elif mare or not general:
             workflows.append("studio-autoqa.yml")
