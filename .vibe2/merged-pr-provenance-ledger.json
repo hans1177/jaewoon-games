@@ -465909,11 +465909,134 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_d1cc0d87e8cf507a7e63e84d",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17261",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "1a8c65cd00f9f356955a418242ff5a7d0e825f23",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17261,
+        "baseBranch": "main",
+        "headBranch": "vibe/animal-animation-originals-20261205",
+        "baseSha": "1a8c65cd00f9f356955a418242ff5a7d0e825f23",
+        "headSha": "ce7befcb122b4cd8789bec1e57977d2c8d8e839c",
+        "mergeCommitSha": "73b2a7eb573a286b61de3b9bbbe4b704e51a1875",
+        "mergedAt": "2026-12-05T14:48:43Z",
+        "authorLogin": "hans1177",
+        "titleHash": "a10ea86209a2b8d90678fd4f9e21a43bf6f9d175bb64b7c36d8a474b41fc53d0",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "vibe/animal-animation-originals-20261205",
+        "candidateSha": "ce7befcb122b4cd8789bec1e57977d2c8d8e839c"
+      },
+      "changeStats": {
+        "changedFileCount": 6,
+        "codingRelevantFileCount": 3,
+        "addedLineCount": 75,
+        "deletedLineCount": 0,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/mesh2motion-animation-bird-flap.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/mesh2motion-animation-bird-flap.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/mesh2motion-animation-fox-run.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/mesh2motion-animation-fox-run.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/mesh2motion-animation-horse-walk.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/mesh2motion-animation-horse-walk.glb.license.json"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/mesh2motion-animation-bird-flap.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/mesh2motion-animation-fox-run.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/mesh2motion-animation-horse-walk.glb.license.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17261",
+        "merge-commit:73b2a7eb573a286b61de3b9bbbe4b704e51a1875",
+        "base-main:1a8c65cd00f9f356955a418242ff5a7d0e825f23"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3557
+    "total": 3558
   }
 }
