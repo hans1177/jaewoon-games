@@ -6746,12 +6746,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				info.refreshDistrictMarket(info.sim, info.day)
 			else -- farm
 				-- [항구별 자원 농촌] 실제 생산품에 맞는 식재 모델만 배치. 논·차밭·후추밭에 밀/옥수수 대용 금지.
-				local ruralProduct = if table.find(made, "rice") then "rice"
-					elseif table.find(made, "maize") then "maize"
-					elseif table.find(made, "grain") or table.find(made, "wheat") then "grain"
-					elseif table.find(made, "wool") or table.find(made, "cheese") then "pasture"
-					elseif #PortBuildings.ruralCrops(made) > 0 then PortBuildings.ruralCrops(made)[1]
-					else "other"
+				local localCrops = PortBuildings.ruralCrops(made)
+				local ruralProduct = localCrops[1] or (if table.find(made, "wool") or table.find(made, "cheese") then "pasture" else "other")
 				local farmAsset = if ruralProduct == "grain" then (if lvl >= 3 then "crops-wheatstageb" else "crops-wheatstagea")
 					elseif ruralProduct == "maize" then "crops-cornstagec"
 					elseif ruralProduct == "rice" and AssetIds["Terrain/veg_rice_mature"] then "veg_rice_mature" else nil
