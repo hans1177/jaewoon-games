@@ -4,6 +4,23 @@ on:
   pull_request:
     branches: [main]
     paths:
+      # 자동병합 대상 실행 도구의 독립 보안 검사. 일반 게임/자산의 전체 검사 확대 금지.
+      - 'tools/devloop/**'
+      - 'tools/mare-essentia-*'
+      - 'tools/vibe-*.mjs'
+      - 'tools/game-development-*.mjs'
+      # 바이브 유지보수 자동 병합의 필수 독립 검사
+      - 'roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md'
+      - 'roblox-games/mare-essentia/assets-wanted.seed.json'
+      - 'tools/devloop/assets_wanted.py'
+      - 'tools/devloop/studio_report.py'
+      - 'qa/company-roblox-dedicated-experience.test.mjs'
+      - 'tools/vibe-cc0-fetch.mjs'
+      - 'qa/vibe-cc0-library.test.mjs'
+      - 'tools/devloop/merge_train.py'
+      - 'tools/vibe-brain.mjs'
+      - 'qa/vibe-brain.test.mjs'
+      - 'tools/company-nemotron-design-review.mjs'
       - '.github/workflows/**'
       - '.github/actions/**'
       - 'tools/company-security-*.mjs'
@@ -728,6 +745,207 @@ jobs:
               throw new Error('SECURITY_OWNER_LOCAL_WEB_DEVELOPMENT_SOURCE_PROOF_MISSING');
             console.log('SECURITY_OWNER_LOCAL_WEB_DEVELOPMENT_EXACT_SCOPE=PASS');
           }
+          // Owner-authorized, exact central context restoration (2026-11-25).
+          // Only these reviewed before/after document bytes and the exact repair scope qualify.
+          const contextRecoveryKeys=['version','developmentLifecycleMachine.sharedWorkerContext.workerLauncherWorkflows','changeRecord.centralContextRecovery20261125'];
+          if(changes.some(key=>contextRecoveryKeys.slice(1).includes(key))){
+            const pins=[
+              [policyPath,'3772dce4b98dff8072e2c6dc0326bb070df44602','930005dd7ad0399a260172792e3140044059da02'],
+              ['company-learning/company-log-map.json','e16dc62d01410f411cdb7100135c93fa160bcd12','e16dc62d01410f411cdb7100135c93fa160bcd12'],
+              ['company-learning/company-architecture-map.json','3e2dcd528dea7a21d5c709e250d7f8ba2b48df2f','723d46c702a83edc8bc21cb55eff97d537fc14bd'],
+              ['company-learning/security-immune-system.json','63e6c91b5f93b98f492a7a75a395753b2f3db742','72e8117cd649f2c8c5c6a06c33881f68454f5e08'],
+              ['tools/company-shared-context.mjs',null,'60044c7d4ef414a53f782115d1de51887240d62d']
+            ];
+            for(const [file,before,after] of pins){
+              if((before&&execFileSync('git',['rev-parse',process.env.BASE_SHA+':'+file],{encoding:'utf8'}).trim()!==before)||
+                execFileSync('git',['hash-object',file],{encoding:'utf8'}).trim()!==after)
+                throw new Error('SECURITY_CONTEXT_RECOVERY_PIN_MISMATCH:'+file);
+            }
+            const oldLaunchers=base.developmentLifecycleMachine.sharedWorkerContext.workerLauncherWorkflows;
+            const retired='.github/workflows/artbook-free-department-bots.yml';
+            const nextLaunchers=head.developmentLifecycleMachine.sharedWorkerContext.workerLauncherWorkflows;
+            const reconstructed=structuredClone(base);
+            reconstructed.version++;
+            reconstructed.developmentLifecycleMachine.sharedWorkerContext.workerLauncherWorkflows=oldLaunchers.filter(file=>file!==retired);
+            reconstructed.changeRecord={centralContextRecovery20261125:head.changeRecord.centralContextRecovery20261125,...reconstructed.changeRecord};
+            if(!same(changes.slice().sort(),contextRecoveryKeys.slice().sort())||
+              oldLaunchers.filter(file=>file===retired).length!==1||fs.existsSync(retired)||
+              !same(nextLaunchers,reconstructed.developmentLifecycleMachine.sharedWorkerContext.workerLauncherWorkflows)||
+              !same(reconstructed,head)||!same(base.finalDevelopmentLock,head.finalDevelopmentLock)||
+              !same(base.ownerCanonicalRules,head.ownerCanonicalRules)||
+              !same(base.fixedAutonomousDevelopmentOperatingContract,head.fixedAutonomousDevelopmentOperatingContract))
+              throw new Error('SECURITY_CONTEXT_RECOVERY_EXACT_SCOPE_REQUIRED');
+            const {validateSharedWorkerContext}=await import('./tools/company-shared-context.mjs');
+            const {enforceConstitution}=await import('./tools/company-constitution-enforcer.mjs');
+            const context=validateSharedWorkerContext();
+            if(!context.pass||!enforceConstitution({policy:head,phase:'policy-qa'}).pass||
+              context.workerLaunchersValidated!==nextLaunchers.length)
+              throw new Error('SECURITY_CONTEXT_RECOVERY_VALIDATION_REQUIRED');
+            for(const key of contextRecoveryKeys)approved.add(key);
+            console.log('SECURITY_OWNER_CONTEXT_RECOVERY_EXACT_SCOPE=PASS');
+          }
+          // OWNER_APPROVED_REFINED_MODEL_BEGIN: 2026-11-29 owner requested the exact private-registration policy.
+          // One reviewed before/after pair only. Unrelated policy changes still require review.
+          const refinedKey='assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration';
+          if(changes.includes(refinedKey)){
+            const before=base.assetProductionParallelContract?.companyGraphicsLibrary24h?.promotionRules;
+            const after=head.assetProductionParallelContract?.companyGraphicsLibrary24h?.promotionRules;
+            const rule=after?.refinedModelPrivateRegistration;
+            const requiredProof=[
+              'APPROVED_IMMUTABLE_PARENT_AND_DERIVATIVE_RIGHTS',
+              'EXACT_SOURCE_AND_CANDIDATE_SHA256',
+              'PASS_EXISTING_FORMAT_GEOMETRY_AND_SECURITY_CHECKS',
+              'SELECTED_POSITIVE_NUMERIC_COMPARISON',
+              'EXACT_12_VIEW_LOCAL_BEFORE_AFTER_IMAGES_AND_REVIEW_SHEET_HASHES',
+              'ACTUAL_COMPLETE_VISUAL_REVIEW_WITH_NO_REJECTED_OR_UNANSWERED_VIEW',
+              'NO_DUPLICATE_OR_BLOCKED_HASH'
+            ];
+            if(!before||!rule||Object.hasOwn(before,'refinedModelPrivateRegistration')
+              ||!same(changes.slice().sort(),['version',refinedKey].sort())
+              ||!same(changedPaths,[policyPath])
+              ||base.version!==611||head.version!==612
+              ||execFileSync('git',['rev-parse',process.env.BASE_SHA+':'+policyPath],{encoding:'utf8'}).trim()!=='930005dd7ad0399a260172792e3140044059da02'
+              ||execFileSync('git',['hash-object',policyPath],{encoding:'utf8'}).trim()!=='591524e90823cd00ec272902f1833e72abc36629')
+              throw new Error('SECURITY_OWNER_REFINED_MODEL_EXACT_SCOPE_INVALID');
+            const reconstructed=structuredClone(head);
+            reconstructed.version=base.version;
+            delete reconstructed.assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration;
+            if(!same(reconstructed,base)
+              ||rule.registrationPurpose!=='PRIVATE_PLATFORM_VALIDATION_ONLY'
+              ||rule.implementationStatus!=='POLICY_AUTHORIZED_IMPLEMENTATION_PENDING'
+              ||rule.automaticPrivateCandidateRegistrationAllowed!==true
+              ||rule.privateValidationTargetOnly!==true
+              ||rule.activeProductionBindingBeforeExistingRuntimeAndMobileQaForbidden!==true
+              ||rule.verifiedCompanyLibraryPromotionStillRequiresRuntimeVerifiedConsumer!==true
+              ||rule.platformAssetIdAndUsePermissionEvidenceRequiredToClaimRegistered!==true
+              ||rule.failedOrUnverifiedCandidateMayNotReplaceOriginal!==true
+              ||rule.originalAssetAndExistingAssetIdsPreserved!==true
+              ||rule.localRenderOrAssetIdAloneIsNotRuntimePass!==true
+              ||rule.freeExistingRouteOnly!==true
+              ||rule.duplicateRegistrationForbidden!==true
+              ||rule.newPipelineQueueOrReleaseGateForbidden!==true
+              ||rule.existingLockedF0F9SequenceUnchanged!==true
+              ||!same(rule.requiredBeforePrivateRegistration,requiredProof)
+              ||after.runtimeVerifiedConsumerRequiredBeforeCompanyAssetPromotion!==true
+              ||after.originalAssetImmutable!==true
+              ||after.positivePromotionRequiresVerifiedPass!==true)
+              throw new Error('SECURITY_OWNER_REFINED_MODEL_INVARIANTS_FAIL');
+            approved.add(refinedKey);
+            console.log('SECURITY_OWNER_REFINED_MODEL_EXACT_REVIEW=PASS');
+          }
+          // OWNER_APPROVED_REFINED_MODEL_END
+          // OWNER_APPROVED_REFINED_CANONICAL_BEGIN: explicit owner authorization, 613 only.
+          // The separate registration permission does not approve binding, publication, or F0-F9 changes.
+          const canonicalRegistrationChanges=['registrationPurpose','privateValidationTargetOnly','canonicalTargetRegistrationAllowed',
+            'canonicalTargetMustMatchExistingGame','registrationLedgerMustRemainSeparateFromActiveBindings',
+            'canonicalRegistrationDoesNotAuthorizePublicationOrRuntimeUse'].map(k=>refinedKey+'.'+k);
+          if(changes.some(k=>canonicalRegistrationChanges.includes(k))){
+            const before=base.assetProductionParallelContract?.companyGraphicsLibrary24h?.promotionRules?.refinedModelPrivateRegistration;
+            const rule=head.assetProductionParallelContract?.companyGraphicsLibrary24h?.promotionRules?.refinedModelPrivateRegistration;
+            if(!before||!rule||base.version!==612||head.version!==613
+              ||!same(changes.slice().sort(),['version',...canonicalRegistrationChanges].sort())
+              ||!same(changedPaths,[policyPath])
+              ||execFileSync('git',['rev-parse',process.env.BASE_SHA+':'+policyPath],{encoding:'utf8'}).trim()!=='591524e90823cd00ec272902f1833e72abc36629'
+              ||execFileSync('git',['hash-object',policyPath],{encoding:'utf8'}).trim()!=='c08af214076233b6412c55387201daef2434d3c2')
+              throw Error('SECURITY_OWNER_REFINED_CANONICAL_EXACT_SCOPE_INVALID');
+            const expected=structuredClone(before);
+            expected.registrationPurpose='UNBOUND_PLATFORM_VALIDATION_ONLY';
+            expected.privateValidationTargetOnly=false;
+            for(const k of ['canonicalTargetRegistrationAllowed','canonicalTargetMustMatchExistingGame',
+              'registrationLedgerMustRemainSeparateFromActiveBindings','canonicalRegistrationDoesNotAuthorizePublicationOrRuntimeUse'])expected[k]=true;
+            const reconstructed=structuredClone(head);
+            reconstructed.version=base.version;
+            reconstructed.assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration=before;
+            if(!same(reconstructed,base)||!same(Object.entries(rule).sort(),Object.entries(expected).sort())
+              ||before.registrationPurpose!=='PRIVATE_PLATFORM_VALIDATION_ONLY'||before.privateValidationTargetOnly!==true
+              ||rule.activeProductionBindingBeforeExistingRuntimeAndMobileQaForbidden!==true
+              ||rule.originalAssetAndExistingAssetIdsPreserved!==true
+              ||rule.existingLockedF0F9SequenceUnchanged!==true||rule.freeExistingRouteOnly!==true)
+              throw Error('SECURITY_OWNER_REFINED_CANONICAL_INVARIANTS_FAIL');
+            for(const k of canonicalRegistrationChanges)approved.add(k);
+            console.log('SECURITY_OWNER_REFINED_CANONICAL_EXACT_REVIEW=PASS');
+          }
+          // OWNER_APPROVED_REFINED_CANONICAL_END
+          // OWNER_APPROVED_MARE_RESIDENT_TRIAL_BEGIN: explicit 2026-12-03 owner authorization.
+          // Exact two outfits, exact policy pair only; never authorizes active binding, runtime pass or public release.
+          const residentKey=refinedKey+'.residentOriginalTrial';
+          const residentRecord='changeRecord.ownerMareResidentTrial20261203';
+          if(changes.includes(residentKey)||changes.includes(residentRecord)){
+            const before=base.assetProductionParallelContract?.companyGraphicsLibrary24h?.promotionRules?.refinedModelPrivateRegistration;
+            const rule=head.assetProductionParallelContract?.companyGraphicsLibrary24h?.promotionRules?.refinedModelPrivateRegistration;
+            if(!before||!rule||Object.hasOwn(before,'residentOriginalTrial')||Object.hasOwn(base.changeRecord||{},'ownerMareResidentTrial20261203')
+              ||base.version!==614||head.version!==615
+              ||!same(changes.slice().sort(),['version',residentKey,residentRecord].sort())
+              ||!same(changedPaths,[policyPath])
+              ||execFileSync('git',['rev-parse',process.env.BASE_SHA+':'+policyPath],{encoding:'utf8'}).trim()!=='36955ca47ee48f615ce7a7c48bbe18f6b07b749e'
+              ||execFileSync('git',['hash-object',policyPath],{encoding:'utf8'}).trim()!=='7461b6ca91e8ee9af912179aa34f406e3b3aac56')
+              throw new Error('SECURITY_OWNER_MARE_RESIDENT_TRIAL_EXACT_SCOPE_INVALID');
+            const expectedGrant={"authorized":true,"authority":"OWNER_DIRECTIVE_2026-12-03","gameId":"mare-essentia","registrationPurpose":"UNBOUND_PLATFORM_VALIDATION_ONLY","allowedAssetKeys":["People/outfit_italy_vest_male","People/outfit_italy_vest_female"],"approvedParentSubstitute":"EXACT_IMMUTABLE_OWNER_AUTHORIZED_PROJECT_ORIGINAL_PROVENANCE_AND_REPRODUCIBLE_DERIVATIVE","localVisualReviewRequired":true,"activeProductionBindingBeforeExistingRuntimeAndMobileQaForbidden":true,"freeExistingRouteOnly":true,"originalAssetAndExistingAssetIdsPreserved":true};
+            const expectedRecord={"authority":"OWNER_DIRECTIVE_2026-12-03","policyPath":"assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration.residentOriginalTrial","scope":"MARE_ESSENTIA_TWO_ITALIAN_OUTFIT_UNBOUND_TRIAL_ONLY","existingF0F9SecurityLicenseAndReleaseGatesUnchanged":true,"implementationOrRuntimePassClaimed":false};
+            const reconstructed=structuredClone(head);
+            reconstructed.version=base.version;
+            delete reconstructed.assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration.residentOriginalTrial;
+            delete reconstructed.changeRecord.ownerMareResidentTrial20261203;
+            if(!same(reconstructed,base)||!same(rule.residentOriginalTrial,expectedGrant)
+              ||!same(head.changeRecord?.ownerMareResidentTrial20261203,expectedRecord)
+              ||base.finalDevelopmentLock?.status!=='LOCKED'
+              ||rule.registrationPurpose!=='UNBOUND_PLATFORM_VALIDATION_ONLY'
+              ||rule.registrationLedgerMustRemainSeparateFromActiveBindings!==true
+              ||rule.canonicalRegistrationDoesNotAuthorizePublicationOrRuntimeUse!==true
+              ||rule.activeProductionBindingBeforeExistingRuntimeAndMobileQaForbidden!==true
+              ||rule.originalAssetAndExistingAssetIdsPreserved!==true
+              ||rule.duplicateRegistrationForbidden!==true||rule.freeExistingRouteOnly!==true
+              ||rule.existingLockedF0F9SequenceUnchanged!==true)
+              throw new Error('SECURITY_OWNER_MARE_RESIDENT_TRIAL_INVARIANTS_FAIL');
+            approved.add(residentKey);
+            approved.add(residentRecord);
+            console.log('SECURITY_OWNER_MARE_RESIDENT_TRIAL_EXACT_REVIEW=PASS');
+          }
+          // OWNER_APPROVED_MARE_RESIDENT_TRIAL_END
+          // OWNER_APPROVED_COMMON_ASSET_MASTER_BEGIN: explicit owner approval 2026-12-01.
+          // Only the reviewed policy and four instruction files; never trust a PR title or arbitrary policy key.
+          const masterKey='assetProductionParallelContract.parallelism.qualityFirstDevelopment.commonHighQualityMaster';
+          const masterRecord='changeRecord.ownerCommonAssetMaster20261201';
+          if(changes.includes(masterKey)||changes.includes(masterRecord)){
+            const exactFiles={
+              [policyPath]:['0d17ce35c1e63151a7a4581b399786cc86da736a','36955ca47ee48f615ce7a7c48bbe18f6b07b749e'],
+              '.github/agents/graphics.agent.md':['e75d9cf6d7b38386b4cba15a0d326dfbe918f209','4df3ec786b451cef68c3ab61785729798943520d'],
+              'roblox-games/mare-essentia/docs/RULES.md':['786181a679a2e2ff6b1eb1ddb90470482dd6d771','dbd9694c775aa2898b268ec413af165a80b3c9c6'],
+              'roblox-games/mare-essentia/docs/SHIP_DESIGN_BRIEF.md':['0a9817520a7c2787936b8e3b1f7867865fad478c','d227fe343caa709f4e86cc71da0c2c870cd74c31'],
+              'roblox-games/mare-essentia/docs/ships/grades.md':['04e98764c36313f99741c71ccfa50db988c706c7','e35192b3e6396e0ed78fe6a40d2e7963de9fad86']
+            };
+            if(base.version!==613||head.version!==614
+              ||!same(changes.slice().sort(),['version',masterKey,masterRecord].sort())
+              ||!same(changedPaths.slice().sort(),Object.keys(exactFiles).sort()))
+              throw new Error('SECURITY_OWNER_COMMON_MASTER_EXACT_SCOPE_INVALID');
+            for(const [file,[beforeHash,afterHash]] of Object.entries(exactFiles)){
+              if(execFileSync('git',['rev-parse',process.env.BASE_SHA+':'+file],{encoding:'utf8'}).trim()!==beforeHash
+                ||execFileSync('git',['hash-object',file],{encoding:'utf8'}).trim()!==afterHash)
+                throw new Error('SECURITY_OWNER_COMMON_MASTER_EXACT_HASH_INVALID:'+file);
+            }
+            const rule=head.assetProductionParallelContract?.parallelism?.qualityFirstDevelopment?.commonHighQualityMaster;
+            const record=head.changeRecord?.ownerCommonAssetMaster20261201;
+            const expectedRule={
+              authority:'OWNER_DIRECTIVE_2026-12-01',scope:'ALL_INTERNAL_VISUAL_ASSET_AND_MOTION_AUTHORING',
+              singleHighQualityMasterPerAssetIdentity:true,separateDeviceSpecificArtAuthoringForbidden:true,
+              existingAutomaticDeviceQualityAdaptationRequired:true,automatedDeviceDerivativesFromSameMasterAllowed:true,
+              existingRegisteredDeviceVariantsAndBindingsPreserved:true,platformNativeCompatibilityAndMeasuredMobileQaRequired:true,
+              visualIdentityAndGameplaySemanticsPreserved:true,newOptimizationPipelineForbidden:true,existingLicenseAndProvenanceRulesUnchanged:true
+            };
+            const expectedRecord={authority:'OWNER_DIRECTIVE_2026-12-01',policyPath:masterKey,scope:'ASSET_AUTHORING_ONLY',
+              existingDeviceAdaptationAndRegisteredBindingsPreserved:true,implementationOrRuntimePassClaimed:false,
+              existingF0F9SecurityLicenseAndReleaseGatesUnchanged:true};
+            const reconstructed=structuredClone(head);
+            reconstructed.version=base.version;
+            delete reconstructed.assetProductionParallelContract.parallelism.qualityFirstDevelopment.commonHighQualityMaster;
+            delete reconstructed.changeRecord.ownerCommonAssetMaster20261201;
+            if(!same(rule,expectedRule)||!same(record,expectedRecord)||!same(reconstructed,base))
+              throw new Error('SECURITY_OWNER_COMMON_MASTER_INVARIANTS_FAIL');
+            approved.add(masterKey);
+            approved.add(masterRecord);
+            console.log('SECURITY_OWNER_COMMON_MASTER_EXACT_REVIEW=PASS');
+          }
+          // OWNER_APPROVED_COMMON_ASSET_MASTER_END
           const bad=changes.filter(key=>!approved.has(key)&&!webFlow.test(key)&&!ownerScope.test(key)&&!(focusChanged&&focusKeys.has(key))&&!designKeys.has(key)&&!(publicationChanged&&publicationKeys.has(key))&&!(localWebChatAdded&&(key==='localVibeWebChat'||key==='localVibeWebChat.existingPwaOwnerCommentReceiver'))&&!(localWebDevelopmentAdded&&key==='localVibeWebDevelopment'));
           if(!changes.length||changes.length>70||bad.length)throw new Error('SECURITY_AUTO_POLICY_UNAPPROVED_SCOPE:'+bad.join(','));
           const scope=head.ownerActiveDevelopmentScope20261009;

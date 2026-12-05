@@ -44,8 +44,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg unzip python3-numpy
-          python3 roblox-games/mare-essentia/audio/synth.py --west-africa
+          sudo apt-get install -y -qq ffmpeg unzip
           AUDIO_CC0_PREFLIGHT=1 node tools/mare-audio-upload.mjs
       - name: Upload verified audio and grant Universe use
         id: upload
@@ -84,7 +83,7 @@ jobs:
           }
           console.log('AUDIO_LIVE_UNIVERSE_PERMISSIONS_VERIFIED '+manifest.tracks.length+' universe='+universe);
           const paths=[];
-          for(const track of manifest.tracks.filter(track=>track.license==='CC0-1.0'||track.name==='music_region_w_africa')){
+          for(const track of manifest.tracks.filter(track=>track.license==='CC0-1.0')){
             const file=base+track.file;
             if(!fs.existsSync(file))throw Error('AUDIO_BINARY_MISSING '+track.name);
             const bytes=fs.readFileSync(file);

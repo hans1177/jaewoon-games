@@ -253,9 +253,19 @@ function tokenOverlap(left='',right=''){
   let hits=0;for(const token of a)if(b.has(token))hits++;return hits;
 }
 
-export function traceFailureResponsibility({failure='',responsibilityGraph={}}={}){
+export function traceFailureResponsibility({failure='',responsibilityGraph={},responsibleFunction=''}={}){
   const systems=failureSystems(failure),nodes=Array.isArray(responsibilityGraph.nodes)?responsibilityGraph.nodes:[];
-  const ranked=nodes.map(node=>{
+  // 실행 로그의 실제 스택 프레임을 일반 오류 본문과 구분한다.
+  // 현재 책임 그래프에 존재하는 정확한 함수명만 후보 근거로 사용한다.
+  const stackFrames=[];
+  const knownNames=new Set(nodes.map(node=>node.name));
+  for(const line of String(failure).split(/\r?\n/).slice(0,128)){
+    const frame=line.match(/^\s*at\s+(?:async\s+)?([A-Za-z_$][\w$]*(?:[.:][A-Za-z_$][\w$]*)*)\s+\([^()\r\n]+:\d+:\d+\)\s*$/);
+    if(frame&&knownNames.has(frame[1])&&!stackFrames.includes(frame[1]))stackFrames.push(frame[1]);
+  }
+  const stackRank=new Map(stackFrames.map((name,index)=>[name,index]));
+  // 정확한 소스 책임 함수가 주어진 경우 오류 문자열의 추정 순위로 대체하지 않는다.
+  const ranked=nodes.filter(node=>!responsibleFunction||node.name===responsibleFunction).map(node=>{
     let score=0;for(const system of systems)if((node.systems||[]).includes(system))score+=5;
     // Prefer the exact existing function named in an observed failure signature.
     // Quoted names and partial identifiers may not claim unrelated source code.
@@ -264,14 +274,55 @@ export function traceFailureResponsibility({failure='',responsibilityGraph={}}={
     const functionMention=exactSymbol.length>=4
       &&new RegExp('(^|[^A-Za-z0-9_$])'+escaped+'(?=$|[^A-Za-z0-9_$])','i').test(String(failure));
     if(functionMention)score+=24;
+    const observedStackFrameIndex=stackRank.get(node.name)??null;
+    if(observedStackFrameIndex!==null)score+=1000-Math.min(127,observedStackFrameIndex)*5;
+    if(responsibleFunction&&node.name===responsibleFunction)score+=1;
     score+=Math.min(4,tokenOverlap(failure,[node.name,...(node.stateWrites||[]),...(node.storageKeys||[])].join(' ')));
     if(systems.includes('SAVE')&&(node.storageKeys||[]).length)score+=3;
     if(systems.includes('INPUT')&&(node.events||[]).length)score+=2;
     if((node.stateWrites||[]).length)score+=1;
-    return{function:node.name,score,exactFailureSymbolMention:functionMention,systems:node.systems,stateWrites:node.stateWrites,stateReads:node.stateReads,callers:node.calledBy,callees:node.calls,storageKeys:node.storageKeys,events:node.events};
+    return{function:node.name,score,observedStackFrameIndex,exactFailureSymbolMention:functionMention,systems:node.systems,stateWrites:node.stateWrites,stateReads:node.stateReads,callers:node.calledBy,callees:node.calls,storageKeys:node.storageKeys,events:node.events};
   }).filter(row=>row.score>0).sort((a,b)=>b.score-a.score||a.function.localeCompare(b.function)).slice(0,6);
   const primary=ranked[0]||null;
-  return{failure:clean(failure),failureSystems:systems,primaryTarget:primary?.function||null,candidates:ranked,causalChain:primary?['FAILURE_EVIDENCE',...(primary.events?.length?['INPUT_OR_EVENT_ENTRY']:[]),`RESPONSIBLE_FUNCTION:${primary.function}`,...(primary.stateWrites||[]).slice(0,4).map(x=>`STATE_WRITE:${x}`),...(primary.callees||[]).slice(0,4).map(x=>`DOWNSTREAM:${x}`)]:['FAILURE_EVIDENCE','RESPONSIBILITY_NOT_RESOLVED'],rule:'PATCH_PRIMARY_RESPONSIBILITY_THEN_REPLAY_ORIGINAL_FAILURE'};
+  // [데이터 흐름] 기존 책임 그래프에서 읽기 전용으로 다단계 호출 경로를 추적한다.
+  // 정적 후보 관계이지 실제 실행 순서 또는 쓰기 권한 증거가 아니다.
+  const byName=new Map(nodes.map(node=>[node.name,node]));
+  const maxDepth=4,maxPaths=24,maxStateLinks=32;
+  const tracePaths=direction=>{
+    if(!primary||!byName.has(primary.function))return {paths:[],truncated:false};
+    const seen=new Set([primary.function]),queue=[[primary.function]],paths=[];
+    let truncated=false;
+    for(let i=0;i<queue.length;i++){
+      const route=queue[i],node=byName.get(route.at(-1));
+      const next=uniq(node?.[direction]||[]).filter(name=>byName.has(name)&&!seen.has(name));
+      if(route.length-1>=maxDepth){if(next.length)truncated=true;continue;}
+      for(const name of next){
+        if(seen.has(name))continue;
+        if(paths.length>=maxPaths){truncated=true;break;}
+        seen.add(name);
+        const path=[...route,name];paths.push(path);queue.push(path);
+      }
+    }
+    return {paths,truncated};
+  };
+  const downstream=tracePaths('calls'),upstream=tracePaths('calledBy');
+  const related=new Set(primary?[primary.function,...downstream.paths.map(path=>path.at(-1)),
+    ...upstream.paths.map(path=>path.at(-1))]:[]);
+  const states=uniq([...related].flatMap(name=>[
+    ...(byName.get(name)?.stateWrites||[]),...(byName.get(name)?.stateReads||[])]));
+  const stateLinks=[];
+  for(const state of states){
+    if(stateLinks.length>=maxStateLinks)break;
+    const writers=nodes.filter(node=>(node.stateWrites||[]).includes(state)).map(node=>node.name);
+    const readers=nodes.filter(node=>(node.stateReads||[]).includes(state)).map(node=>node.name);
+    if(writers.length&&readers.length)stateLinks.push({state,writers:writers.slice(0,maxPaths),
+      readers:readers.slice(0,maxPaths),truncated:writers.length>maxPaths||readers.length>maxPaths});
+  }
+  const dependencyTrace={authority:'POTENTIAL_LEXICAL_DEPENDENCIES_ONLY',
+    runtimeVerified:false,writableScopeExpansionAllowed:false,
+    downstreamPaths:downstream.paths,upstreamPaths:upstream.paths,stateLinks,
+    truncated:downstream.truncated||upstream.truncated||states.length>maxStateLinks||stateLinks.some(row=>row.truncated)};
+  return{failure:clean(failure),failureSystems:systems,primaryTarget:primary?.function||null,candidates:ranked,dependencyTrace,causalChain:primary?['FAILURE_EVIDENCE',...(primary.events?.length?['INPUT_OR_EVENT_ENTRY']:[]),`RESPONSIBLE_FUNCTION:${primary.function}`,...(primary.stateWrites||[]).slice(0,4).map(x=>`STATE_WRITE:${x}`),...(primary.callees||[]).slice(0,4).map(x=>`DOWNSTREAM:${x}`)]:['FAILURE_EVIDENCE','RESPONSIBILITY_NOT_RESOLVED'],rule:'PATCH_PRIMARY_RESPONSIBILITY_THEN_REPLAY_ORIGINAL_FAILURE'};
 }
 
 export function buildCausalDebugPlan({failures=[],responsibilityGraph={}}={}){
