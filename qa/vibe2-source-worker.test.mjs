@@ -11263,3 +11263,42 @@ test('source and QA atomic pairing recognizes game-local regression tests withou
     assert.equal(synchronizedQaPairScope({target,responsibleFiles:[source,regression],bootstrap:true}).required,false);
   }
 });
+
+test('runtime model-call gate rejects billing and offline bypass, permits approved local fallback on free quota exhaustion',async t=>{
+  const keys=['GEMINI_API_KEY','GROQ_API_KEY','OPENROUTER_API_KEY','VIBE2_EXTERNAL_FREE_ROTATION',
+    'VIBE2_GROQ_FREE_PLAN_VERIFIED','VIBE2_GAME_SOURCE_PROVIDER','VIBE2_GEMINI_MODEL','VIBE2_GEMINI_BACKUP_MODEL',
+    'VIBE2_V4_OFFLINE_ONLY','VIBE2_ROBLOX_NO_MODEL_ONLY','VIBE2_V4_NO_EXTERNAL_API',
+    'VIBE2_LOCAL_AI_OWNER_APPROVED','VIBE2_LOCAL_MODEL_ID','VIBE2_LOCAL_OLLAMA_PORT','VIBE2_FREE_AI_COOLDOWN_FILE'];
+  const previous=Object.fromEntries(keys.map(key=>[key,process.env[key]]));
+  t.after(()=>{for(const [key,value] of Object.entries(previous)){if(value===undefined)delete process.env[key];else process.env[key]=value;}});
+  for(const key of keys)delete process.env[key];
+  Object.assign(process.env,{OPENROUTER_API_KEY:'fixture-not-real',VIBE2_EXTERNAL_FREE_ROTATION:'YES',
+    VIBE2_GAME_SOURCE_PROVIDER:'GEMINI_API',VIBE2_LOCAL_MODEL_ID:'qwen3:1.7b',VIBE2_LOCAL_AI_OWNER_APPROVED:'true'});
+  let calls=0,remote=0,status=403;
+  const server=http.createServer((req,res)=>{
+    let body='';req.on('data',chunk=>body+=chunk);req.on('end',()=>{
+      calls++;assert.equal(req.url,'/api/generate');assert.equal(JSON.parse(body).model,'qwen3:1.7b');
+      res.end(JSON.stringify({response:'{"edits":[]}',done:true}));
+    });
+  });
+  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  process.env.VIBE2_LOCAL_OLLAMA_PORT=String(server.address().port);
+  t.mock.method(globalThis,'fetch',async url=>{
+    assert.match(String(url),/^https:\/\/openrouter\.ai\//);remote++;
+    return {ok:false,status};
+  });
+  await assert.rejects(requestLocalModel('fixture'),/OPENROUTER_AUTH_OR_BILLING_BLOCKED/);
+  assert.equal(calls,0);
+  process.env.VIBE2_V4_OFFLINE_ONLY='true';
+  await assert.rejects(requestLocalModel('fixture'),/VIBE59_OFFLINE_SOURCE_MODEL_CALL_FORBIDDEN/);
+  assert.equal(remote,1);delete process.env.VIBE2_V4_OFFLINE_ONLY;
+  status=429;
+  process.env.VIBE2_LOCAL_AI_OWNER_APPROVED='false';
+  await assert.rejects(requestLocalModel('fixture'),/GEMINI_FREE_TWO_MODEL_POOL_UNAVAILABLE_NO_LOCAL_FALLBACK/);
+  assert.equal(calls,0);
+  process.env.VIBE2_LOCAL_AI_OWNER_APPROVED='true';
+  assert.equal(await requestLocalModel('fixture'),'{"edits":[]}');
+  assert.equal(calls,1);assert.equal(remote,2);
+});
+
