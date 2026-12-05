@@ -10162,11 +10162,15 @@ function PortScene.build(info, onFacility)
 				local tower = importedModel(folder, "Castle", "tower-square-mid-windows", at, 22, false, baseColor)
 				if tower then
 					local cf, size = tower:GetBoundingBox()
-					importedModel(folder, "Castle", "tower-square-top-roof",
-						Vector3.new(at.X, cf.Position.Y + size.Y / 2, at.Z), 24, false, roofColor)
+					importedModel(folder, "Town", "observatory-dome-source",
+						Vector3.new(at.X, cf.Position.Y + size.Y / 2, at.Z), 24, false, C(117, 91, 78))
 				end
 			end
 		elseif info.portId == "amsterdam" and hallPieces > 0 then
+			-- 정면 가운데의 삼각 박공과 그 뒤 높은 지붕을 두 겹으로 읽히게 둔다.
+			local pedimentAt = Vector3.new(px + hallX * 0.45, hallTop - 0.5, 0)
+			local pediment = importedModel(folder, "Town", "roof-gable", pedimentAt, 31, false, baseColor)
+			if pediment then rotateAround(pediment, pedimentAt, math.pi / 2) end
 			local at = Vector3.new(px, hallTop, 0)
 			local lantern = importedModel(folder, "Castle", "tower-square-mid-windows", at, 12, false, baseColor)
 			if lantern then
