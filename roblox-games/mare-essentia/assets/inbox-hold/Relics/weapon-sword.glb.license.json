@@ -15,17 +15,17 @@
   "registrationApproved": false,
   "visualQualityApproved": false,
   "nativeRuntimeVerified": false,
-  "modification": "승인 원본의 내장 색상 텍스처, UV, 기존 정점 및 외곽 형태 보존. 기존 면 내부에 제한된 장식용 미세 입체 표면 요철과 색 명암 추가. 기존 파생 장식의 돌출 깊이 및 부위별 두께 정밀 보정, 법선·접선 및 정점 색상 보정. 기존 인덱스·UV·내장 이미지·원본 보존. 기존 공용 적 무장 후보의 좌표 기반 재질 분리. 원본 정점·법선·UV·색상·텍스처 및 삼각면 보존, 실제 시각 및 장착 미검증. 기존 검 칼날 중간 두께를 최대 22% 축소하여 날 형상 보정. 기존 원본 색상 텍스처 연결 유지, 재질 반사/거칠기 및 표면 법선·접선 보정. 실제 시각 검수 미완료.",
-  "sha256": "6d6e55978d9c0e5c440615718ad7d9fcdf98d199954ee90ef664d29e4532154b",
-  "bytes": 34136,
-  "triangles": 128,
+  "modification": "승인 원본의 내장 색상 텍스처, UV, 기존 정점 및 외곽 형태 보존. 기존 면 내부에 제한된 장식용 미세 입체 표면 요철과 색 명암 추가. 기존 파생 장식의 돌출 깊이 및 부위별 두께 정밀 보정, 법선·접선 및 정점 색상 보정. 기존 인덱스·UV·내장 이미지·원본 보존. 기존 공용 적 무장 후보의 좌표 기반 재질 분리. 원본 정점·법선·UV·색상·텍스처 및 삼각면 보존, 실제 시각 및 장착 미검증. 기존 검 칼날 중간 두께를 최대 22% 축소하여 날 형상 보정. 기존 원본 색상 텍스처 연결 유지, 재질 반사/거칠기 및 표면 법선·접선 보정. 실제 시각 검수 미완료. 2026-12-05 등록 비교 탈락 후 재질 재보완: 원본 비교에서 칼날·가드가 검게 변하고 뒤쪽 경계에 과한 반사가 생김. 색상 곱을 원본 중립값으로 복원하고 금속성·거칠기 조정. 기존 후보의 메시·UV·인덱스·내장 텍스처 바이트 보존. 새 비교 미검증. 2026-12-05 형상·후면 재보완: 측면 실루엣 탈락 원인인 파생 돌출면 24개 제거. 승인 원본의 정점·법선·접선·UV·삼각면을 그대로 복구하면서 기존 칼날·가드·손잡이 재질 구분 유지. 실제 재검수 전 등록·시각 미승인.",
+  "sha256": "8fe3117f5f5d004f41559a5157297d0522449d6f484f82bd3c6c50b2207b6e2f",
+  "bytes": 21676,
+  "triangles": 80,
   "embeddedTextures": 1,
   "materialCount": 3,
   "geometryDetail": {
     "originalTriangles": 80,
-    "addedTriangles": 48,
-    "reliefVertices": 24,
-    "existingVertexPositionsPreserved": false,
+    "addedTriangles": 0,
+    "reliefVertices": 0,
+    "existingVertexPositionsPreserved": true,
     "originalUvPreserved": true,
     "originalImageBytesPreserved": true,
     "previousDerivedGeometryRefinement": {
@@ -37,7 +37,8 @@
       "embeddedImageBytesUnchanged": true,
       "uvUnchanged": true,
       "sourceRevision": "98f03b017fa2d613b7f7d8aba1b12b93ad372139"
-    }
+    },
+    "currentGeometry": "RESTORED_APPROVED_ORIGINAL"
   },
   "parentDerivedSha256": "692b23033a07c2c1f19e45c9c16008be5f3733ef85d6d253dc32a1e89ddfc938",
   "materialPartition": {
@@ -166,6 +167,257 @@
         },
         "metallicFactor": 0.02,
         "roughnessFactor": 0.85
+      }
+    ],
+    "visualVerified": false
+  },
+  "registrationRepair": {
+    "sourceRun": 47483192962,
+    "previousRevision": "953d85f425f43d31ffabc7c15d9687ee0b36469f",
+    "previousBlob": "44f421689734ebd83059900c8eff7d37dc153af6",
+    "previousSha256": "6d6e55978d9c0e5c440615718ad7d9fcdf98d199954ee90ef664d29e4532154b",
+    "binaryChunkSha256": "9d363e7ed957d496c2b835161e556ea8fa3221fd49c6c43b1227bb455a699bd7",
+    "binaryChunkPreserved": true,
+    "materialsBefore": [
+      {
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0,
+            "extensions": {
+              "KHR_texture_transform": {
+                "texCoord": 0
+              }
+            }
+          },
+          "metallicFactor": 0.87,
+          "roughnessFactor": 0.32,
+          "baseColorFactor": [
+            0.94,
+            0.96,
+            1,
+            1
+          ]
+        },
+        "doubleSided": true,
+        "name": "Blade"
+      },
+      {
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0,
+            "extensions": {
+              "KHR_texture_transform": {
+                "texCoord": 0
+              }
+            }
+          },
+          "metallicFactor": 0.58,
+          "roughnessFactor": 0.44,
+          "baseColorFactor": [
+            1,
+            0.94,
+            0.79,
+            1
+          ]
+        },
+        "doubleSided": true,
+        "name": "Guard"
+      },
+      {
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0,
+            "extensions": {
+              "KHR_texture_transform": {
+                "texCoord": 0
+              }
+            }
+          },
+          "metallicFactor": 0.02,
+          "roughnessFactor": 0.85
+        },
+        "doubleSided": true,
+        "name": "Grip"
+      }
+    ],
+    "materialsAfter": [
+      {
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0,
+            "extensions": {
+              "KHR_texture_transform": {
+                "texCoord": 0
+              }
+            }
+          },
+          "metallicFactor": 0.12,
+          "roughnessFactor": 0.64
+        },
+        "doubleSided": true,
+        "name": "Blade"
+      },
+      {
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0,
+            "extensions": {
+              "KHR_texture_transform": {
+                "texCoord": 0
+              }
+            }
+          },
+          "metallicFactor": 0.08,
+          "roughnessFactor": 0.71
+        },
+        "doubleSided": true,
+        "name": "Guard"
+      },
+      {
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0,
+            "extensions": {
+              "KHR_texture_transform": {
+                "texCoord": 0
+              }
+            }
+          },
+          "metallicFactor": 0,
+          "roughnessFactor": 0.85
+        },
+        "doubleSided": true,
+        "name": "Grip"
+      }
+    ],
+    "visualVerified": false,
+    "reason": "원본 비교에서 칼날·가드가 검게 변하고 뒤쪽 경계에 과한 반사가 생김. 색상 곱을 원본 중립값으로 복원하고 금속성·거칠기 조정."
+  },
+  "geometryRestore": {
+    "sourceRun": 47524498920,
+    "previousRevision": "8831df02c5a0c371cd20b8467813d1782a3b2eb9",
+    "previousBlob": "928b90789d605bd64d4a89ffa25d7000a034285b",
+    "previousSha256": "8cfc32df13f09f287b23bd9c2ed1cdb24e4c115f12ea36ea29e3ba763db98687",
+    "sourceBlob": "93f72f18bf647a2c92a482240bd3701c091e22be",
+    "sourceBinaryPrefixSha256": "75168ae1fe99c34bc84b5a5c5bcf46d3dde699f416d5734e952fa9737fe02e3d",
+    "sourceBinaryPrefixPreserved": true,
+    "originalOrientedTrianglesPreserved": true,
+    "originalVertices": 150,
+    "originalTriangles": 80,
+    "removedReliefVertices": 24,
+    "mixedMaterialFacesResolved": 0,
+    "partitions": [
+      {
+        "name": "Blade",
+        "triangles": 22
+      },
+      {
+        "name": "Guard",
+        "triangles": 16
+      },
+      {
+        "name": "Grip",
+        "triangles": 42
+      }
+    ],
+    "materialsBefore": [
+      {
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0,
+            "extensions": {
+              "KHR_texture_transform": {
+                "texCoord": 0
+              }
+            }
+          },
+          "metallicFactor": 0.12,
+          "roughnessFactor": 0.64
+        },
+        "doubleSided": true,
+        "name": "Blade"
+      },
+      {
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0,
+            "extensions": {
+              "KHR_texture_transform": {
+                "texCoord": 0
+              }
+            }
+          },
+          "metallicFactor": 0.08,
+          "roughnessFactor": 0.71
+        },
+        "doubleSided": true,
+        "name": "Guard"
+      },
+      {
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0,
+            "extensions": {
+              "KHR_texture_transform": {
+                "texCoord": 0
+              }
+            }
+          },
+          "metallicFactor": 0,
+          "roughnessFactor": 0.85
+        },
+        "doubleSided": true,
+        "name": "Grip"
+      }
+    ],
+    "materialsAfter": [
+      {
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0,
+            "extensions": {
+              "KHR_texture_transform": {
+                "texCoord": 0
+              }
+            }
+          },
+          "metallicFactor": 0.12,
+          "roughnessFactor": 0.64
+        },
+        "doubleSided": true,
+        "name": "Blade"
+      },
+      {
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0,
+            "extensions": {
+              "KHR_texture_transform": {
+                "texCoord": 0
+              }
+            }
+          },
+          "metallicFactor": 0.08,
+          "roughnessFactor": 0.71
+        },
+        "doubleSided": true,
+        "name": "Guard"
+      },
+      {
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0,
+            "extensions": {
+              "KHR_texture_transform": {
+                "texCoord": 0
+              }
+            }
+          },
+          "metallicFactor": 0,
+          "roughnessFactor": 0.85
+        },
+        "doubleSided": true,
+        "name": "Grip"
       }
     ],
     "visualVerified": false
