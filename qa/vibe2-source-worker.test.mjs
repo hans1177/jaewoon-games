@@ -948,12 +948,12 @@ import { createVibeContinuousQueue } from '../assets/vibe-continuous-queue.js';
 import { robloxDeterministicPresentationEligible } from '../tools/vibe2-source-worker.mjs';
 import { focusedDevelopmentGenerationBudget } from '../tools/vibe2-source-worker.mjs';
 
-test('three Roblox completion games receive longer source budgets without extending held platforms or unrelated work',()=>{
+test('owner focused Roblox completion game receives longer source budgets without extending held platforms or unrelated work',()=>{
   const policy=JSON.parse(fs.readFileSync('company-learning/platform-release-roadmap.json','utf8'));
   const focus=policy.developmentLifecycleMachine.focusedDevelopmentCaretakers;
-  assert.equal(focus.targetFocusedGames,3);
-  assert.equal(focus.maxFocusedGames,3);
-  assert.equal(new Set(focus.ownerFocusedGameIds).size,3);
+  assert.equal(focus.targetFocusedGames,1);
+  assert.equal(focus.maxFocusedGames,1);
+  assert.deepEqual(focus.ownerFocusedGameIds,['mare-essentia']);
   for(const gameId of focus.ownerFocusedGameIds){
     const development=focusedDevelopmentGenerationBudget({policy,order:{gameId,target:'roblox',department:'development'}});
     const graphics=focusedDevelopmentGenerationBudget({policy,order:{gameId,target:'roblox',department:'graphics'}});
@@ -1263,12 +1263,18 @@ test.afterEach(() => {
   else process.env.VIBE2_EXECUTION_LANE = inheritedExecutionLane;
 });
 
-function tempRoot() {
+function tempRoot({preserveOwnerFocus=false}={}) {
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe2-source-worker-'));
   const policyPath=path.join(root,'company-learning','platform-release-roadmap.json');
   fs.mkdirSync(path.dirname(policyPath),{recursive:true});
-  // 격리 테스트도 최신 main의 실제 정책 바이트를 사용하며 임시 변경은 원본에 반영되지 않는다.
-  fs.copyFileSync(new URL('../company-learning/platform-release-roadmap.json',import.meta.url),policyPath);
+  const canonical=fs.readFileSync(new URL('../company-learning/platform-release-roadmap.json',import.meta.url),'utf8');
+  // 가상 게임의 소스·저장·권한 검사는 현재 게임 선택과 분리한다. 실제 운영 정책과 나머지 제한은 보존한다.
+  if(preserveOwnerFocus)fs.writeFileSync(policyPath,canonical);
+  else {
+    const policy=JSON.parse(canonical);
+    policy.developmentLifecycleMachine.focusedDevelopmentCaretakers.enabled=false;
+    fs.writeFileSync(policyPath,JSON.stringify(policy));
+  }
   return root;
 }
 test('photo teacher reaches actual image-byte observation and keeps inferred geometry unverified',async t=>{
@@ -9771,8 +9777,12 @@ test('Roblox focused context keeps complete boundary lines and separates the sol
 });
 
 test('owner direct source is protected even when a stale work order claims another game',async()=>{
-  const root=tempRoot();
+  const root=tempRoot({preserveOwnerFocus:true});
   try{
+    // 실제 최신 정책은 가상 게임의 실행을 차단해야 하며 격리 설정이 운영 권한을 열지 않는다.
+    assert.throws(()=>assertOwnerDevelopmentAvailable({cwd:root,order:{gameId:'demo',target:'roblox',source:{root:'roblox-games/demo'}}}),/OWNER_DIRECT_DEVELOPMENT_HELD:demo/);
+    assert.doesNotThrow(()=>assertOwnerDevelopmentAvailable({cwd:root,order:{gameId:'mare-essentia',target:'roblox',source:{root:'roblox-games/mare-essentia'}}}));
+    assert.equal(fs.existsSync(path.join(root,'.vibe2/candidates')),false);
     write(path.join(root,'company-learning/platform-release-roadmap.json'),JSON.stringify({ownerCanonicalRules:{ownerExclusiveDevelopment:{status:'ACTIVE',gameIds:['owner-game']}}}));
     write(path.join(root,'order.json'),JSON.stringify({run:true,workMode:'source-change-candidate',workerPolicy:{directMainWrite:false},target:'roblox',gameId:'other',source:{root:'roblox-games/owner-game'}}));
     await assert.rejects(runVibe2SourceWorker({cwd:root,workOrderFile:'order.json'}),/OWNER_DIRECT_DEVELOPMENT_HELD:owner-game/);
