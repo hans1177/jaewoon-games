@@ -1959,6 +1959,7 @@ end
 
 -- 야자수는 위도 36도 이하(또는 열대/사막)에서만. 프랑스 등 북·서유럽은 참나무·소나무.
 local function palmOk(portId, style)
+	if portId == "busan" then return false end
 	local p = PortData.Ports[portId]
 	if p and p.country == "france" then return false end
 	if p and p.lat > 36 then return false end
@@ -11725,6 +11726,9 @@ function PortScene.build(info, onFacility)
 			if palmOk(info.portId, style) then
 				importedModel(folder, "Naval", "palm-detailed-straight", Vector3.new(13, 0, z), 6.5, false)
 				importedModel(folder, "Naval", "palm-detailed-straight", Vector3.new(17, 0, z + 5), 6, false)
+			elseif info.portId == "busan" then
+				importedModel(folder, "Terrain", "tree-pinedefaulta", Vector3.new(13, 0, z), 8, false)
+				importedModel(folder, "Terrain", "tree-pinedefaultb", Vector3.new(17, 0, z + 5), 6, false)
 			else
 				importedModel(folder, "Terrain", "tree-oak", Vector3.new(13, 0, z), 7, false)
 				importedModel(folder, "Town", "tree", Vector3.new(17, 0, z + 5), 7, false)
@@ -11746,7 +11750,11 @@ function PortScene.build(info, onFacility)
 				if i > cargoQuota then break end
 				wanted[i] = { "Naval", "chest", Vector3.new(x, 2, if i % 2 == 0 then 3.4 else -3.4), 2.4 }
 			end
-			if cargoQuota >= 4 then wanted[5] = { "Naval", "cargo-pile-a", Vector3.new(28, 2, -3.2), 3.6 } end
+			if cargoQuota >= 4 then
+				wanted[5] = if info.portId == "busan"
+					then { "Cargo", "food-barrel-fish", Vector3.new(28, 2, -3.2), 3.6 }
+					else { "Naval", "cargo-pile-a", Vector3.new(28, 2, -3.2), 3.6 }
+			end
 			if cargoQuota >= 6 then wanted[6] = { "Naval", "cargo-pile-b", Vector3.new(70, 2, 3.1), 3.8 } end
 			if cargoQuota >= 8 then wanted[7] = { "Cargo", "barrel", Vector3.new(82, 2, 3.3), 3.1 } end
 			if cargoQuota >= 10 then wanted[8] = { "Cargo", "barrel", Vector3.new(87, 2, -3.3), 2.8 } end
