@@ -4386,6 +4386,8 @@ local function placeSignature(folder, info)
 			-- 3단계에는 종탑 몸체만 보이고, 4단계부터 첨탑을 올린다.
 			if info.portId == "venice" and sceneLevel == 3 and e.kind == "Castle"
 				and e.asset == "tower-square-top-roof" then continue end
+			-- 이스탄불 3단계에는 돔 경관과 첨탑 기단만 드러낸다.
+			if info.portId == "istanbul" and sceneLevel == 3 and e.kind == "Castle" and e.y > 0 then continue end
 			local groupKey = tostring(e.dx) .. ":" .. tostring(e.dz)
 			local variation = visualGroups[groupKey]
 			if not variation then
@@ -9068,6 +9070,12 @@ function PortScene.build(info, onFacility)
 					island.Name = "CoastIsland"
 					island.CanCollide, island.CanQuery = false, false
 					if i == 2 then importedModel(folder, "Naval", "palm-detailed-straight", Vector3.new(x, 1.15, z), 9, false) end
+				elseif info.portId == "istanbul" then
+					-- 양안 실루엣을 엇갈리게 두고 해협 중앙을 비운다.
+					local headland = importedModel(folder, "Town", "rock-wide",
+						Vector3.new(x + (if side < 0 then 14 * i else 0), 0.35, z),
+						25 + i * 3, false, C(144, 141, 125))
+					if headland then headland.Name = "IstanbulStraitHeadland" end
 				elseif form == "hill" or form == "strait" then
 					importedModel(folder, "Town", "rock-wide", Vector3.new(x, 0.9, z), 24 + i * 3, false)
 				elseif form == "bay" and i ~= 2 then
@@ -9095,7 +9103,8 @@ function PortScene.build(info, onFacility)
 			local at = if highRelief then Vector3.new(120 + 32 * i, 0.5, side * (155 + 35 * i))
 				else Vector3.new(100 + 27 * i, 0.5, side * (108 + 19 * i))
 			local seaRock = importedModel(folder, group, name, at,
-				if highRelief then 100 + sceneLevel * 8 + (i - 4) * 10
+				if highRelief and info.portId == "istanbul" then 46 + (i - 4) * 5
+				elseif highRelief then 100 + sceneLevel * 8 + (i - 4) * 10
 				else (if warmShore then 19 else 23), false)
 			if seaRock then
 				seaRock.Name = if highRelief then "DistantCliff_" .. i else "DistantCoast_" .. i
@@ -11514,7 +11523,10 @@ function PortScene.build(info, onFacility)
 			ground.Color = if frosted then base else base:Lerp(Color3.fromRGB(122, 164, 84), 0.7)
 		end
 		water.Color = if temperate then season.sea else C(32, 118, 160):Lerp(season.sea, 0.25)
-		if #lagoonBands > 0 then
+		if info.portId == "istanbul" then
+			-- 깊은 해협의 청회색 바탕에 계절에 따른 바다색을 섞는다.
+			water.Color = C(44, 83, 108):Lerp(season.sea, 0.32)
+		elseif #lagoonBands > 0 then
 			water.Color = C(60, 96, 109):Lerp(season.sea, 0.24)
 			for _, band in lagoonBands do
 				band.surface.Color = band.color:Lerp(season.sea, 0.24)
