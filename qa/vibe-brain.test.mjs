@@ -1167,3 +1167,49 @@ test('공통 카메라 수정은 선택 네 장 외 다른 등록 모델의 중�
   assert.equal(fixed.afterDuplicatePairs,0);
   assert.equal(fixed.beforeDuplicatePairs,12);
 });
+
+test('통합검사 복구 자동병합은 정확한 파일 조합과 독립 검사 5종을 요구한다',()=>{
+  const code=String.raw`
+import importlib.util,os
+spec=importlib.util.spec_from_file_location("merge_train","tools/devloop/merge_train.py")
+m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+repo="hans1177/jaewoon-games";sha="a"*40;base="b"*40
+os.environ["MAINTENANCE_VALIDATED_MAIN"]=base
+os.environ["MAINTENANCE_EVENT_HEAD"]=""
+os.environ["MAINTENANCE_EVENT_PRS"]="[]"
+os.environ["MARE_MAINTENANCE_REFRESH_TOKEN"]=""
+required=["game-development-sync.yml","company-security-immune.yml","main-write-guard.yml","company-central-policy-contract-qa.yml","vibe2-parallelism-contract-qa.yml"]
+def simulate(mode):
+    calls=[]
+    files=[".github/workflows/vibe2-continuous-core.yml","qa/vibe2-parallelism-main-contract.test.mjs"]
+    if mode=="extra":files.append("qa/vibe2-source-worker.test.mjs")
+    if mode=="workflow_only":files=files[:1]
+    pr={"state":"open","draft":False,"mergeable_state":"clean","user":{"login":"hans1177"},"head":{"sha":sha,"repo":{"full_name":repo}},"base":{"sha":base,"ref":"main","repo":{"full_name":repo}},"changed_files":len(files)}
+    def gh(path,method="GET",fields=None,*,token=None):
+        if path.startswith("search/issues?"):return 0,{"items":[{"number":1}]}
+        if path.endswith("/git/ref/heads/main"):return 0,{"object":{"sha":base}}
+        if path.endswith("/files?per_page=100"):return 0,[{"filename":p,"status":"added" if mode=="added" else "modified"} for p in files]
+        if "/actions/runs?" in path:
+            rows=[{"id":i,"path":".github/workflows/"+p,"event":"pull_request","head_sha":sha,"head_repository":{"full_name":repo},"pull_requests":[{"number":1,"head":{"sha":sha},"base":{"sha":base}}],"status":"completed","conclusion":"success"} for i,p in enumerate(required,1)]
+            if mode=="missing":rows.pop()
+            if mode=="failed":rows[1]["conclusion"]="failure"
+            if mode=="skipped":rows[2]["conclusion"]="skipped"
+            if mode=="pending":rows[3]["status"]="in_progress"
+            if mode=="stale":rows[-1]["pull_requests"][0]["base"]["sha"]="c"*40
+            return 0,{"workflow_runs":rows}
+        if path.endswith("/pulls/1"):return 0,pr
+        if path.endswith("/merge"):
+            assert fields=={"merge_method":"squash","sha":sha}
+            calls.append("merge");return 0,{"merged":True,"sha":"d"*40}
+        if path.endswith("/dispatches"):
+            assert path.endswith("/vibe2-continuous-core.yml/dispatches")
+            assert fields=={"ref":"main","inputs[execution_lane]":"asset-development"}
+            calls.append("resume");return 0,{}
+        raise AssertionError(path)
+    m.gh=gh
+    assert m.maintenance_ready(repo)==0
+    assert calls==(["merge","resume"] if mode=="ok" else []),(mode,calls)
+for mode in ("ok","missing","failed","skipped","pending","stale","extra","added","workflow_only"):simulate(mode)
+`;
+  execFileSync('python3',['-c',code],{stdio:'pipe'});
+});
