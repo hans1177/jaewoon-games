@@ -712,6 +712,22 @@ jobs:
                           raise SystemExit('MARE_AMBIENTCG_PACK_INVALID')
                       out.write(file+'\n'+str(proof_path)+'\n')
                       continue
+                  wonder=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Terrain/mint-generated-(angkor-wat-temple|parthenon-temple)\.glb',file)
+                  if wonder:
+                      import ast, math, struct
+                      path=pathlib.Path(file)
+                      proof_path=pathlib.Path(file+'.license.json')
+                      if any(p.is_symlink() for p in (path,path.parent,path.parent.parent,proof_path)) or not 0<path.stat().st_size<=5_000_000:
+                          raise SystemExit('MARE_GENERATED_WONDER_PATH')
+                      proof=json.loads(proof_path.read_text(encoding='utf-8'))
+                      tree=ast.parse(pathlib.Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
+                      names={'inspect_held_animal_glb','verify_generated_wonder_source'}
+                      funcs=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in names]
+                      exec(compile(ast.Module(body=funcs,type_ignores=[]),'<wonder-source-validator>','exec'))
+                      if proof.get('publisherAssetId')!=wonder.group(1) or not verify_generated_wonder_source(path.read_bytes(),proof):
+                          raise SystemExit('MARE_GENERATED_WONDER_INVALID')
+                      out.write(file+'\n'+str(proof_path)+'\n')
+                      continue
                   building_pack=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-(mali_buildings|desert_castle|lowpoly_desert_props|medieval_village_pack|viking_home|modular_temple|harbour_pack)\.zip',file)
                   if building_pack:
                       import ast, io, zipfile

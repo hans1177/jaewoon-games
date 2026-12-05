@@ -1379,11 +1379,11 @@ test('Mare scene auto approval preserves provenance and rejects incomplete evide
   const rejected=make();issue(true,rejected,{...review,state:'VISUAL_OBSERVATION_UNCERTAIN'},proof,revision);
   assert.equal(rejected.sourceVisualContentReview,undefined);
   const gateStart=source.indexOf('      const autoApproved=contentSafety.autonomousVibeReview');
-  const gateEnd=source.indexOf('      const review = proof.sourceVisualContentReview',gateStart);
+  const gateEnd=source.indexOf('      const review = wonder?',gateStart);
   assert.ok(gateStart>=0&&gateEnd>gateStart);
-  const gate=new Function('contentSafety','proof','auto','observation','entry','id','name',source.slice(gateStart,gateEnd)+'return autoApproved;');
+  const gate=new Function('contentSafety','proof','auto','observation','entry','id','name','wonder','kind','generatedWonderSourceMatches',source.slice(gateStart,gateEnd)+'return autoApproved;');
   const policy={autonomousVibeReview:{enabled:true}};
-  const check=(candidate=row,observation=review,original=proof,approval=row.sourceVisualContentReview)=>gate(policy,original,approval,observation,candidate,id,'ship');
+  const check=(candidate=row,observation=review,original=proof,approval=row.sourceVisualContentReview)=>gate(policy,original,approval,observation,candidate,id,'ship',false,'Naval',()=>false);
   assert.equal(check(),true);
   assert.equal(check({...row,regionalAdaptationRequired:true}),false);
   assert.equal(check(row,{...review,contentSafe:false}),false);
@@ -1506,6 +1506,36 @@ for bad in ({**proof,'registrationApproved':True},{**proof,'sourceSha256':'0'*64
   const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
   assert.ok(code.includes('collect_official_scene_sources(report, scene_targets, blocked_paths, blocked_hashes, registry, seen)'));
   assert.ok(workflow.includes('MARE_POLYHAVEN_PACK_INVALID'));
+});
+
+test('Mare generated wonders are held-only with pinned source evidence',()=>{
+  const code=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
+  const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
+  assert.ok(code.includes('MINT_GENERATED_WONDER_HELD_ONLY'));
+  assert.ok(code.includes('verify_generated_wonder_source(data, proof)'));
+  assert.ok(workflow.includes('MARE_GENERATED_WONDER_INVALID'));
+  const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  assert.ok(code.includes('"aiGenerated":True,"publisherAssetId":slug,"regionalAdaptationRequired":False'));
+  assert.ok(uploader.includes('generatedWonderSourceMatches(sceneProof,row.sceneKind,row.name,row.sourceSha256)'));
+  assert.ok(uploader.includes('const review = wonder?(autoApproved?auto:null)'));
+  const script=String.raw`
+import ast, hashlib, re
+from pathlib import Path
+tree=ast.parse(Path('tools/devloop/assets_wanted.py').read_text())
+fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='verify_generated_wonder_source')
+exec(compile(ast.Module(body=[fn],type_ignores=[]),'wonder','exec'))
+data=b'x'*3938264
+page='https://mint.gg/free-3d-models/angkor-wat-temple'
+proof={'publisherAssetId':'angkor-wat-temple','sourceAcquisition':'MINT_GENERATED_WONDER_HELD_ONLY','author':'Mint','license':'CC0-1.0','source':'https://cdn.mint.gg/owned-artifacts/c730d5abe5bb008f05b0de5136a33b2f5d85b3975de0afde77980bce8538691f','sourcePage':page,'licenseEvidenceUrl':page,'candidateTargetIds':['Terrain/field_angkor_jungle'],'aiGenerated':True,'commercialUseAllowed':True,'redistributionAllowed':True,'bytes':len(data),'sourceSha256':hashlib.sha256(data).hexdigest(),'publisherPageSha256':'1'*64,'registrationApproved':False,'historicalFitVerified':False,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False}
+# geometry inspector is tested separately; isolate source metadata gate here.
+inspect_held_animal_glb=lambda b: {'triangles':18792,'jointCount':0,'animationCount':0}
+assert verify_generated_wonder_source(data,proof)
+for key,value in [('registrationApproved',True),('aiGenerated',False),('historicalFitVerified',True),('sourceSha256','0'*64),('candidateTargetIds',['Terrain/other']),('redistributionAllowed',False)]:
+    try: verify_generated_wonder_source(data,{**proof,key:value})
+    except ValueError: continue
+    raise AssertionError('invalid wonder proof accepted: '+key)
+`;
+  execFileSync('python3',['-c',script],{stdio:'pipe'});
 });
 
 test('Mare Mali original pack preserves bytes and rejects unsafe archive paths and approvals',()=>{
