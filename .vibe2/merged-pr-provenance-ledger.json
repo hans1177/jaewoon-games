@@ -466032,11 +466032,156 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_581afb779d3d0b5cff956a5f",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17267",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "1a8c65cd00f9f356955a418242ff5a7d0e825f23",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17267,
+        "baseBranch": "main",
+        "headBranch": "owner/mare-busan-registration-resume",
+        "baseSha": "1a8c65cd00f9f356955a418242ff5a7d0e825f23",
+        "headSha": "e818d2eb9b6f8fce39b468db2213e94e31f3393d",
+        "mergeCommitSha": "1416ab640cf7936d21eccd66cc941bbe6c4075dd",
+        "mergedAt": "2026-12-05T14:54:20Z",
+        "authorLogin": "hans1177",
+        "titleHash": "a43011e8faf67409139343f1fe8f79f58b2e6b5edfb8c273d037e38d7057e8b5",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "owner/mare-busan-registration-resume",
+        "candidateSha": "e818d2eb9b6f8fce39b468db2213e94e31f3393d"
+      },
+      "changeStats": {
+        "changedFileCount": 20,
+        "codingRelevantFileCount": 11,
+        "addedLineCount": 3752,
+        "deletedLineCount": 3662,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/mesh2motion-animation-bird-flap.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/mesh2motion-animation-bird-flap.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/mesh2motion-animation-fox-run.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/mesh2motion-animation-fox-run.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/mesh2motion-animation-horse-walk.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/mesh2motion-animation-horse-walk.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/london_bld_bakery.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/london_bld_bakery.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/london_bld_guild_row.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/london_bld_guild_row.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/london_bld_infirmary.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/london_bld_infirmary.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Town/london_bld_bakery.glb",
+          "roblox-games/mare-essentia/assets/inbox/Town/london_bld_bakery.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Town/london_bld_guild_row.glb",
+          "roblox-games/mare-essentia/assets/inbox/Town/london_bld_guild_row.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Town/london_bld_infirmary.glb",
+          "roblox-games/mare-essentia/assets/inbox/Town/london_bld_infirmary.glb.license.json",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/mesh2motion-animation-bird-flap.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/mesh2motion-animation-fox-run.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/mesh2motion-animation-horse-walk.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/london_bld_bakery.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/london_bld_guild_row.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/london_bld_infirmary.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Town/london_bld_bakery.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Town/london_bld_guild_row.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Town/london_bld_infirmary.glb.license.json",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17267",
+        "merge-commit:1416ab640cf7936d21eccd66cc941bbe6c4075dd",
+        "base-main:1a8c65cd00f9f356955a418242ff5a7d0e825f23"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3558
+    "total": 3559
   }
 }
