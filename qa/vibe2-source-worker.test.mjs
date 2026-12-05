@@ -1367,15 +1367,23 @@ test('asset teacher survives initial compaction and retries at the model request
   const work={target:'roblox',assetProductionLane:true,goal:'refine existing visual sway '+('detail '.repeat(20000)),selectedTask:{goal:'기존 머리의 지연 동작을 다듬어라.\n눈과 몸의 색은 바꾸지 마라.\n고개가 멈춘 뒤 작은 잔동작을 유지하라.',focus:'목표는 기존 개체의 동작이다. 다른 개체를 추가하지 마라.'},assetProduction:{decisions:[{type:'creature'}],styleBible:{styleFamily:'COZY'}}};
   const prompt=buildPrompt(work,{files:[{path:'init.luau',editable:true,content:source}]},['init.luau']);
   const requests=[];
-  const server=http.createServer((req,res)=>{
-    let body='';req.on('data',chunk=>body+=chunk);req.on('end',()=>{
-      const request=JSON.parse(body);requests.push(request);
-      const response=requests.length===1?{edits:[{path:'outside.luau',find:'local sway = 0.025',replace:'local sway = 0.035'}]}:request.format?.required?.includes('replace')?{replace:'local sway = 0.035'}:{edits:[{path:'init.luau',find:'local sway = 0.025',replace:'local sway = 0.035'}]};
-      res.end(JSON.stringify({response:JSON.stringify(response),done:true})+'\n');
-    });
+  const keys=['GEMINI_API_KEY','VIBE2_GAME_SOURCE_PROVIDER','VIBE2_GEMINI_MODEL','VIBE2_GEMINI_BACKUP_MODEL','GROQ_API_KEY','OPENROUTER_API_KEY','VIBE2_EXTERNAL_FREE_ROTATION','VIBE2_GROQ_FREE_PLAN_VERIFIED','VIBE2_V4_OFFLINE_ONLY','VIBE2_ROBLOX_NO_MODEL_ONLY','VIBE2_V4_NO_EXTERNAL_API'];
+  const previous=Object.fromEntries(keys.map(key=>[key,process.env[key]]));
+  t.after(()=>{for(const [key,value] of Object.entries(previous)){if(value===undefined)delete process.env[key];else process.env[key]=value;}});
+  for(const key of keys)delete process.env[key];
+  process.env.GEMINI_API_KEY='test-key-not-real';
+  process.env.VIBE2_GAME_SOURCE_PROVIDER='GEMINI_API';
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    assert.match(String(url),/^https:\/\/generativelanguage\.googleapis\.com\//);
+    const prompt=JSON.parse(options.body).contents[0].parts[0].text;
+    requests.push({prompt});
+    const response=requests.length===1
+      ?{edits:[{path:'outside.luau',find:'local sway = 0.025',replace:'local sway = 0.035'}]}
+      :prompt.includes('Return exactly one JSON object with exactly one key named "replace".')
+        ?{replace:'local sway = 0.035'}
+        :{edits:[{path:'init.luau',find:'local sway = 0.025',replace:'local sway = 0.035'}]};
+    return {ok:true,json:async()=>({candidates:[{content:{parts:[{text:JSON.stringify(response)}]}}]})};
   });
-  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(11434,'127.0.0.1',resolve);});
-  t.after(()=>new Promise(resolve=>server.close(resolve)));
   await generateCandidateWithRecovery({prompt,target:'roblox',responsibleFiles:['init.luau'],sourceRoot:root,sourceRootRelative:'roblox-games/demo',allowFullRewrite:false});
   assert.equal(requests.length,2);
   for(const request of requests){
@@ -10321,7 +10329,8 @@ test('independent authoring key checks occur only at the actual optional model r
   assert.match(workflow,/VIBE2_ACTIVE_SOURCE_PROVIDER=VIBE_FIRST_OPTIONAL_GEMINI/);
   const worker=fs.readFileSync('tools/vibe2-source-worker.mjs','utf8');
   assert.ok(worker.indexOf('if(webInput){')<worker.indexOf('generated=await generateCandidateWithRecovery({prompt',worker.indexOf('if(webInput){')));
-  assert.match(worker,/if\(!key\)throw Object.assign\(new Error\('GEMINI_API_KEY_MISSING_NO_LOCAL_FALLBACK'/);
+  assert.match(worker,/if\(!key&&!eligible\.expertCandidates\.some\(row=>row\.available\)\)\s*throw Object.assign\(new Error\('GEMINI_API_KEY_MISSING_NO_LOCAL_FALLBACK'/);
+  assert.match(worker,/const eligible=selectVibe59FreeExperts\(/);
 });
 
 
