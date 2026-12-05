@@ -2957,7 +2957,19 @@ def animal_source_practice():
             continue
         match = re.fullmatch(r"[a-z0-9_]+_bld_([a-z0-9_]+)", asset)
         if match and match.group(1) not in ("house", "building", "tower", "wall", "gate"):
-            role_targets.setdefault(match.group(1), []).append(asset)
+            role = match.group(1)
+            # 제작자 이름의 정확한 시설 동의어만 원본 가공 후보로 사용한다.
+            aliases = {"well": ("water_well", "village_well", "covered_well"),
+                       "market_stalls": ("market_stall", "market_stand"),
+                       "mill": ("grain_mill", "flour_mill", "windmill", "watermill")}
+            for name in (role, *aliases.get(role, ())):
+                role_targets.setdefault(name, []).append(asset)
+        workshop = re.fullmatch(r"[a-z0-9_]+_workshop_([a-z0-9_]+)", asset)
+        if workshop:
+            goods = workshop.group(1)
+            # 특산품 이름이 일치하는 공방만 검색한다. 일반 주택/공방은 대용하지 않는다.
+            for name in ("workshop_" + goods, goods + "_workshop"):
+                role_targets.setdefault(name, []).append(asset)
     # [자연 부품] 완성 지시서 ID와 제작자 부품명은 다르다. 실제 지시서 본문의 역할만 연결한다.
     # 공통 프롬프트(재질·출처 설명)는 검색에서 제외하고 지역 전용 모델로 승인하지 않는다.
     component_patterns = {
@@ -3129,7 +3141,7 @@ def animal_source_practice():
     # 건축 후보가 있으면 해당 회차의 다운로드를 실제 건물부터 채운다.
     building_picks = [(scene, name) for scene, name in primary + extra
                       if scene and scene_targets.get(name) == "Town"
-                      and re.search(r"_(?:house_[123]|landmark_(?:base|full)|bld_(?:warehouse|tavern|trade|bank|guild|scholar|shipyard|harbor|mill))$", name)
+                      and re.search(r"_(?:house_[123]|landmark_(?:base|full)|bld_(?:warehouse|tavern|trade|bank|guild|scholar|shipyard|harbor|well|market_stalls|mill|bakery|smithy|carpenter|pottery|textile)|workshop_[a-z0-9_]+)$", name)
                       and scene_catalog[name].get("matchMode") != "BRIEF_SCENE_COMPONENT_CANDIDATE_ONLY"]
     if building_picks or building_focus:
         primary = sorted(building_picks, key=lambda pair: 0 if pair[1] in common_missing else 1)
