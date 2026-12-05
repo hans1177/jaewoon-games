@@ -1,9 +1,22 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-04 23:42 UTC
+갱신: 2026-12-05 00:18 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_alexandria_library_zone_2.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_hamburg_docks_zone_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_split_palace_zone_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_antwerp_monastery_herbs_zone_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_alexandria_library_zone_3.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_pompeii_ruins_zone_2.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_athens_parthenon_zone_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_alexandria_pharos_zone_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_edo_castle_zone_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_elmina_castle_zone_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_falun_mine_zone_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_boston_church_zone_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_venice_arsenal_zone_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-04T23:42Z | `/Vibe2Transfer/inbox/Naval/sea_med_east_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-04T23:42Z | `/Vibe2Transfer/inbox/Naval/sea_bengal_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-04T23:42Z | `/Vibe2Transfer/inbox/Naval/sea_japan_sea_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
@@ -71,16 +84,3 @@
 | 2026-12-04T11:50Z | `/Vibe2Transfer/inbox/CardArt/event_chart_world.jpg` | 후보 반입 |  |
 | 2026-12-04T11:50Z | `/Vibe2Transfer/inbox/CardArt/event_chart_pacific.jpg` | 후보 반입 |  |
 | 2026-12-04T11:50Z | `/Vibe2Transfer/inbox/CardArt/event_chart_south_america.jpg` | 후보 반입 |  |
-| 2026-12-04T11:50Z | `/Vibe2Transfer/inbox/CardArt/event_chart_west_europe.jpg` | 후보 반입 |  |
-| 2026-12-04T11:24Z | `/Vibe2Transfer/inbox/CardArt/event_trade_boom.jpg` | 후보 반입 |  |
-| 2026-12-04T11:24Z | `/Vibe2Transfer/inbox/CardArt/event_new_route.jpg` | 후보 반입 |  |
-| 2026-12-04T11:24Z | `/Vibe2Transfer/inbox/CardArt/event_monsoon_fail.jpg` | 후보 반입 |  |
-| 2026-12-04T11:24Z | `/Vibe2Transfer/inbox/CardArt/event_earthquake.jpg` | 후보 반입 |  |
-| 2026-12-04T11:24Z | `/Vibe2Transfer/inbox/CardArt/event_storm.jpg` | 후보 반입 |  |
-| 2026-12-04T11:24Z | `/Vibe2Transfer/inbox/CardArt/event_hurricane.jpg` | 후보 반입 |  |
-| 2026-12-04T11:24Z | `/Vibe2Transfer/inbox/CardArt/event_piracy.jpg` | 후보 반입 |  |
-| 2026-12-04T11:24Z | `/Vibe2Transfer/inbox/CardArt/event_plague_wave.jpg` | 후보 반입 |  |
-| 2026-12-04T11:24Z | `/Vibe2Transfer/inbox/CardArt/event_great_fire.jpg` | 후보 반입 |  |
-| 2026-12-04T11:24Z | `/Vibe2Transfer/inbox/CardArt/event_treasure_wreck.jpg` | 후보 반입 |  |
-| 2026-12-04T11:24Z | `/Vibe2Transfer/inbox/CardArt/event_zanzibar.jpg` | 후보 반입 |  |
-| 2026-12-04T11:24Z | `/Vibe2Transfer/inbox/CardArt/event_tsunami.jpg` | 후보 반입 |  |
