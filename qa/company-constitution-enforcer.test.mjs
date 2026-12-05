@@ -95,11 +95,18 @@ test('CLI policy QA reads canonical roadmap by default and rejects an explicit n
 });
 
 // 개발하지 않는 게임 보호도 CC0 강제와 같은 헌법 수준으로 검증한다.
-test('CC0 constitution rejects weakening inactive-game protection or permanent deletion',()=>{
+test('generated asset constitution preserves rights, quality and inactive-game protection',()=>{
   const rule=policy.ownerCanonicalRules.rule5;
-  assert.equal(rule.replacementScope,'ALL_SELF_AUTHORED_ASSET_LIBRARIES_AND_THEIR_EXISTING_CONSUMERS');
-  for(const field of ['cc0OriginalRequired','inactiveGamesMustRemainUnchanged','inactiveGameAssetsMustNotBeDeleted','sharedSelfAuthoredAssetsMustBePermanentlyDeleted','selfAuthoredLowQualityAssetsMustBePermanentlyDeleted']){
+  assert.equal(rule.replacementScope,'REJECTED_LOW_QUALITY_SELF_AUTHORED_ASSETS_AND_THEIR_EXISTING_CONSUMERS');
+  assert.equal(rule.generatedAssetRegistration.authorized,true);
+  assert.equal(rule.generatedAssetRegistration.noCategoryWhitelist,true);
+  assert.equal(rule.cc0OriginalRequired,false);
+  for(const field of ['externalCc0OriginalRequired','inactiveGamesMustRemainUnchanged','inactiveGameAssetsMustNotBeDeleted','selfAuthoredLowQualityAssetsMustBePermanentlyDeleted']){
     const changed=clone(policy);changed.ownerCanonicalRules.rule5[field]=false;
+    assert.equal(run(changed).pass,false,field);
+  }
+  for(const field of ['externalRightsEvidenceRequired','sourceAndCandidateHashRequired','existingVisualGeometryAudioFormatAndSecurityQaRequired','activeBindingRequiresExistingNativeRuntimeAndMobileQa','paidGenerationOrRegistrationForbidden']){
+    const changed=clone(policy);changed.ownerCanonicalRules.rule5.generatedAssetRegistration[field]=false;
     assert.equal(run(changed).pass,false,field);
   }
 });

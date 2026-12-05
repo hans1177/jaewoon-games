@@ -45,19 +45,23 @@ test('canonical game execution stays in the existing Vibe pipeline without histo
   assert.equal(fs.existsSync('tools/artbook-department-runner.mjs'),false);
 });
 
-test('rule5 permanently binds mandatory verified CC0 replacement and shared consumer-safe cleanup to all game workers',()=>{
+test('rule5 allows all generated categories with verified rights and consumer-safe cleanup',()=>{
   const rule=roadmap.ownerCanonicalRules?.rule5;
   assert.equal(rule?.enabled,true);
   assert.equal(rule?.automaticContractBinding,true);
-  assert.equal(rule?.cc0OriginalRequired,true);
+  assert.equal(rule?.cc0OriginalRequired,false);
+  assert.equal(rule?.externalCc0OriginalRequired,true);
+  assert.equal(rule?.generatedAssetRegistration?.authorized,true);
+  assert.equal(rule?.generatedAssetRegistration?.noCategoryWhitelist,true);
+  assert.equal(rule?.generatedAssetRegistration?.activeBindingRequiresExistingNativeRuntimeAndMobileQa,true);
   assert.equal(rule?.sourceAndLicenseEvidenceRequired,true);
   assert.equal(rule?.sourceHashAndModificationLineageRequired,true);
   assert.equal(rule?.gameSpecificModificationRequired,true);
-  assert.deepEqual(rule?.allowedAssetLicenses,['CC0','CC0-1.0','CC0 1.0 Universal']);
-  assert.equal(rule?.replacementScope,'ALL_SELF_AUTHORED_ASSET_LIBRARIES_AND_THEIR_EXISTING_CONSUMERS');
+  assert.deepEqual(rule?.allowedAssetLicenses,['CC0','CC0-1.0','CC0 1.0 Universal','PROJECT_ORIGINAL_ART']);
+  assert.equal(rule?.replacementScope,'REJECTED_LOW_QUALITY_SELF_AUTHORED_ASSETS_AND_THEIR_EXISTING_CONSUMERS');
   assert.equal(rule?.selfAuthoredLowQualityAssetsMustBePermanentlyDeleted,true);
   assert.equal(rule?.regenerationOrReintroductionForbidden,true);
-  assert.equal(rule?.sharedSelfAuthoredAssetsMustBePermanentlyDeleted,true);
+  assert.equal(rule?.sharedSelfAuthoredAssetsMustBePermanentlyDeleted,false);
   assert.equal(rule?.inactiveGamesMustRemainUnchanged,true);
   assert.equal(rule?.inactiveGameAssetsMustNotBeDeleted,true);
   assert.equal(rule?.existingPipelineOnly,true);
@@ -68,10 +72,10 @@ test('rule5 permanently binds mandatory verified CC0 replacement and shared cons
   const agents=['graphics','audio','director','development','qa','release','planning','homepage'];
   for(const agent of agents){
     const contents=read(`.github/agents/${agent}.agent.md`);
-    assert.match(contents,/## 상시 공지 — 기존 제작물 전부 검증된 CC0 원본 기반으로 교체/,agent);
+    assert.match(contents,/## 상시 공지 — 모든 생성 에셋 검증 후 등록 허용/,agent);
     assert.match(contents,/ownerCanonicalRules\.rule5/,agent);
     assert.match(contents,/issues\/8871/,agent);
-    assert.match(contents,/기존 자체 제작물도 최종적으로 모두 교체/,agent);
+    assert.match(contents,/제작 방식에 따른 일괄 배제 금지/,agent);
     assert.match(contents,/비활성 게임과 공유 소비자는 원상 보존/,agent);
     assert.match(contents,/공지 등록은 교체 완료나 테스트 PASS 증거가 아니다/,agent);
   }
