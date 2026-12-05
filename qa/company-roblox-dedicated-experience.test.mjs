@@ -2073,7 +2073,8 @@ test('Mare exploration preserves combat rules while preserving noncombat party a
   assert.match(field,/wbtn:SetAttribute\("WeaponSecondaryId", reserveWeapon\.id\)/);
   assert.match(field,/wpn, reserveWeapon = reserveWeapon, wpn/);
   assert.doesNotMatch(field,/chooseBtn\.Name = "FieldWeaponSelect"/);
-  assert.match(field,/equipFieldWeapon\(player\.Character, wpn\)/);
+  assert.match(field,/FieldScene\.equipFieldWeapon\(player\.Character, wpn, nil, nil, rank\)/);
+  assert.match(field,/wpn, reserveWeapon = reserveWeapon, wpn[\s\S]*?local rank = practice and practice\.rank or 1[\s\S]*?FieldScene\.equipFieldWeapon\(player\.Character, wpn, nil, nil, rank\)/);
   assert.match(field,/if finished or not folder\.Parent then return \{ finish = finish, cancelled = true \} end/);
   assert.match(field,/local created, model = pcall\(Pose\.createR15, folder, pos,/);
   assert.match(client,/startOk and type\(startResult\) == "table" and startResult\.cancelled == true/);
@@ -4118,7 +4119,10 @@ test('Mare Dropbox model proof keeps verified CC0 derivation and rejects missing
     '    assert check("Town",name,data,raw)[1]=="MODEL_TRUSTED_REVIEW_REQUIRED"',
     '    trusted.write_bytes(raw); assert check("Town",name,data,raw)==(proof,None)',
     '    assert check("Town",name,data+b"x",raw)[1]=="MODEL_PROOF_HASH_OR_SIZE"',
-    '    assert check("Town",name,data,json.dumps({**proof,"visualQualityApproved":False}).encode())[1]=="MODEL_TRUSTED_REVIEW_REQUIRED"',
+    '    stale={**proof,"visualQualityApproved":False}',
+    '    assert check("Town",name,data,json.dumps(stale).encode())==(proof,None)',
+    '    trusted.write_bytes(json.dumps(stale).encode()); assert check("Town",name,data,raw)[1]=="MODEL_TRUSTED_REVIEW_REQUIRED"',
+    '    trusted.write_bytes(raw); assert check("Town",name,data,json.dumps({**proof,"modification":"different"}).encode())[1]=="MODEL_TRUSTED_REVIEW_REQUIRED"',
     '    parent.write_bytes(b"changed"); assert check("Town",name,data,raw)[1]=="MODEL_PARENT_HASH"',
     '    owner={**proof,"license":"PROJECT_ORIGINAL_ART","source":"owner-directed-original-resident-appearance","ownerDirective":"2026-11-30","projectOriginal":True,"r15FitQa":"PASS","registrationStatus":"APPROVED_SOURCE_VISUAL_FIT"}',
     '    assert check("Town",name,data,json.dumps(owner).encode())[1]=="MODEL_ORIGINAL_EXCEPTION_REQUIRED"',
@@ -4281,7 +4285,7 @@ test('Mare Dropbox retains resident proof after registrar refusal and retries th
   'with tempfile.TemporaryDirectory() as temp:',
   '    root=Path(temp); prefix="/Vibe2Transfer/inbox"; game=root/"game"; (game/"docs/assets").mkdir(parents=True)',
   '    approved=root/"approved.json"; approved.write_text("{}"); state=root/"state.json"',
-  '    name="acc_test_hat.glb"; model=prefix+"/People/"+name; side=prefix+"/People/acc_test_hat.license.json"; data={model:b"model",side:b"proof"}; calls=[]; moves=[]',
+  '    name="acc_test_hat.glb"; model=prefix+"/People/"+name; side=prefix+"/People/acc_test_hat.license.json"; data={model:b"model",side:b"{}"}; calls=[]; moves=[]',
   '    class Input:',
   '        def __init__(self,folder): pass',
   '        def list(self): return [{"path_display":p,"content_hash":hashlib.sha256(v).hexdigest()} for p,v in data.items()]',
@@ -4295,9 +4299,9 @@ test('Mare Dropbox retains resident proof after registrar refusal and retries th
   '        target.unlink(); meta.unlink(); return types.SimpleNamespace(returncode=0,stdout="",stderr="")',
   '    ns.update(Local=Input,STATE=str(state),APPROVED=str(approved),ROOT_FOLDER=prefix,GAME=str(game),REPO=str(root),IMAGE_KINDS=set(),MODEL_KINDS={"People"},NAME=re.compile(r"^[a-z0-9_]+[.]glb$"),MAX_MODEL=1024,MAX_PROOF=1024,repo_hashes=lambda:{},check_model=lambda fn,raw,kind:((fn,raw),None),check_model_proof=lambda *args:({},None),MODEL_NOTES={},log=lambda *args:None,subprocess=types.SimpleNamespace(run=register))',
   '    sys.argv=["dropbox_inbox.py","--local",temp]; ns["main"]()',
-  '    assert json.loads(state.read_text())["files"][model]["status"]=="pending_model_proof" and calls==[b"proof"] and not moves',
+  '    assert json.loads(state.read_text())["files"][model]["status"]=="pending_model_proof" and calls==[b"{}"] and not moves',
   '    assert not (game/"assets/inbox/People"/name).exists()',
-  '    ns["main"](); assert json.loads(state.read_text())["files"][model]["status"]=="accepted" and calls==[b"proof",b"proof"]',
+  '    ns["main"](); assert json.loads(state.read_text())["files"][model]["status"]=="accepted" and calls==[b"{}",b"{}"]',
   '    assert [p for p,_ in moves]==[model,side]',
   '    ns["main"](); assert len(calls)==2',
   'print("MARE_DROPBOX_REGISTRAR_RETRY_PASS")'
