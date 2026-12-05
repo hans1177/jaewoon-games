@@ -28,6 +28,13 @@ inputs:
     description: Context window used only by the optional preload request. Default 8192 preserves existing callers.
     required: false
     default: '8192'
+outputs:
+  runtime-cache-hit:
+    description: Exact pinned CPU archive cache hit.
+    value: ${{ steps.runtime-cache.outputs.cache-hit }}
+  model-cache-hit:
+    description: Exact architecture and model cache hit.
+    value: ${{ steps.model-cache.outputs.cache-hit }}
 runs:
   using: composite
   steps:
@@ -87,7 +94,7 @@ runs:
     - name: Probe or restore pinned CPU-only Ollama runtime archive
       id: runtime-cache
       if: steps.model-need.outputs.skip != 'true'
-      uses: actions/cache@v4
+      uses: actions/cache/restore@v4
       with:
         path: ~/.cache/jaewoon-ollama/ollama-linux-*-cpu-${{ inputs.version }}.tar.zst
         key: jaewoon-ollama-cpu-runtime-v2-${{ runner.os }}-${{ runner.arch }}-${{ inputs.version }}
@@ -174,6 +181,15 @@ runs:
         echo 'OLLAMA_GPU_PAYLOAD_EXCLUDED=YES'
         rm -rf "$upstream" "$stage" "$manifest"
 
+    # 저장은 실제 준비 직후 수행하여 이후 작업 실패에도 내려받은 런타임을 재사용한다.
+    - name: Save pinned CPU runtime cache immediately
+      if: steps.model-need.outputs.skip != 'true' && steps.runtime-cache.outputs.cache-hit != 'true'
+      continue-on-error: true
+      uses: actions/cache/save@v4
+      with:
+        path: ~/.cache/jaewoon-ollama/ollama-linux-*-cpu-${{ inputs.version }}.tar.zst
+        key: jaewoon-ollama-cpu-runtime-v2-${{ runner.os }}-${{ runner.arch }}-${{ inputs.version }}
+
     - name: Cache warmup fast-path summary
       if: steps.model-need.outputs.skip != 'true' && inputs.pull-model == 'false'
       shell: bash
@@ -255,6 +271,14 @@ runs:
         echo 'OLLAMA_MODEL_PULL_RETRY_TRANSIENT=YES'
         echo 'PAID_API=NO'
 
+    - name: Save requested Ollama model cache immediately
+      if: steps.model-need.outputs.skip != 'true' && inputs.pull-model == 'true' && inputs.cache-model == 'true' && steps.model-cache.outputs.cache-hit != 'true'
+      continue-on-error: true
+      uses: actions/cache/save@v4
+      with:
+        path: ~/.ollama/models
+        key: ${{ steps.model-cache-key.outputs.key }}
+
     - name: Preload requested local model
       if: steps.model-need.outputs.skip != 'true' && inputs.pull-model == 'true' && inputs.preload-model == 'true'
       shell: bash
@@ -283,11 +307,3 @@ runs:
         echo 'OLLAMA_MODEL_KEEP_ALIVE=20m'
         echo 'EXTERNAL_AI_REQUIRED=NO'
         echo 'PAID_API=NO'
-
-    - name: Save requested Ollama model cache immediately
-      if: steps.model-need.outputs.skip != 'true' && inputs.pull-model == 'true' && inputs.cache-model == 'true' && steps.model-cache.outputs.cache-hit != 'true'
-      continue-on-error: true
-      uses: actions/cache/save@v4
-      with:
-        path: ~/.ollama/models
-        key: ${{ steps.model-cache-key.outputs.key }}
