@@ -6886,6 +6886,8 @@ export function buildPrompt(order,context,responsibleFiles=[],{allowFullRewrite=
     '[SINGLE MOTION WORK UNIT BEGIN]',JSON.stringify(motionUnit),
     motionLesson?'[MOTION TEACHER PRACTICE BEGIN]\n'+JSON.stringify(motionLesson)+'\n[MOTION TEACHER PRACTICE END]':'',
     'One existing object, one existing motion only. Estimate sixty minutes of active modification depth; preparation, QA, waiting and reporting do not fill that estimate. Refine pose/staging, weight/balance, joint arcs/spacing, contact/constraints, overlap/settle, and loop/transition within this one exact sourceWindow. Preserve the original object/clip binding, lockedSource, clip duration and gameplay event times. Do not edit shared functions affecting other objects or clips. Do not switch targets, add motions, or stop at a renamed constant or one cosmetic edit. A complete function-level change may be one edits[] item. Return motionRepairReport: {objectId,clipId,depthEvidence:[{axis,before,after}]} with exactly these axes: '+SINGLE_MOTION_DEPTH_AXES.join(',')+'. Use status CHANGED with distinct exact changed executable source excerpts from the patch. For a sound axis predeclared in preservedAxes, use status PRESERVED with before and after equal to its exact locked excerpt; do not change a sound axis to pad the workload. At least one real refinement remains required. This report proves source scope only, never native animation quality or hours actually worked. Native same-condition before/after inspection remains required.',
+    // 무료 공급자에서도 기존 단일 모션 응답 명세를 모든 작업에 전달한다.
+    'Required response schema: '+JSON.stringify(singleMotionResponseSchema()),
     '[SINGLE MOTION WORK UNIT END]'
   ].join('\n'):'';
   // One exact motion does not need the whole-game rebuilding, marketing and asset universe prompt.
@@ -6908,7 +6910,6 @@ export function buildPrompt(order,context,responsibleFiles=[],{allowFullRewrite=
       '=== FILE '+motionUnit.sourcePath+' [EDITABLE EXACT SOURCE WINDOW] ===\n'+sourceWindow,
       'Preserve the current API and all behavior outside this window. Root authority, gameplay, saves, damage, hitboxes, hit timing and clip duration cannot change. Use only real bound joints. No newFiles or replaceFiles.',
       'SOURCE SAMPLING: the candidate must change an actually visible joint or its ancestor, retain time-varying visible motion, return identical poses when the same times are sampled in reverse order, and never mutate the input bones. Unused-joint edits and frozen poses fail. These source checks cannot prove world-space contact or native visual quality.',
-      'Required response schema: '+JSON.stringify(singleMotionResponseSchema()),
       'motionRepairReport.objectId='+JSON.stringify(motionUnit.objectId)+'; clipId='+JSON.stringify(motionUnit.clipId)+'. Report exact executable before/after excerpts for each axis, not prose. Each CHANGED pair must differ and be distinct; PRESERVED is allowed only for that axis in preservedAxes. Never report tests or runtime inspection as passed unless executed.'
     ].filter(Boolean).join('\n');
   }
