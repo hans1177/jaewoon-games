@@ -19,6 +19,7 @@ export const VERIFIED_FREE_FALLBACK_MODELS=Object.freeze({
   OPENROUTER:'google/gemma-4-31b-it:free'
 });
 const cooldownUntil=new Map();
+const cooldownBasis=new Map();
 const groqQuotaByModel=new Map();
 // [실행 간 쿨다운 공유] 메모리 쿨다운은 새 GitHub 실행에서 사라져 한도가 끝난 모델을 다시 두드렸다.
 // VIBE2_FREE_AI_COOLDOWN_FILE(기존 actions/cache로 실행 간 복원)에 모델별 복구 시각을 남긴다.
@@ -36,11 +37,15 @@ function readSharedCooldowns(){
 function loadSharedCooldowns(now=Date.now()){
   for(const [slot,row] of Object.entries(readSharedCooldowns())){
     const until=Number(row?.until);
-    if(Number.isFinite(until)&&until>now)cooldownUntil.set(slot,Math.max(cooldownUntil.get(slot)||0,until));
+    if(Number.isFinite(until)&&until>now&&until>(cooldownUntil.get(slot)||0)){
+      cooldownUntil.set(slot,until);
+      cooldownBasis.set(slot,clean(row?.basis));
+    }
   }
 }
 function setCooldown(slot,until,basis='observed'){
   const next=Math.max(cooldownUntil.get(slot)||0,Number(until)||0);
+  if(next>(cooldownUntil.get(slot)||0)||!cooldownBasis.has(slot))cooldownBasis.set(slot,basis);
   cooldownUntil.set(slot,next);
   const file=cooldownFile();
   if(!file)return;
@@ -245,7 +250,7 @@ export async function requestGeminiFreePair({
   const models=verifiedFreeGeminiModels();
   const knownRetryAt=Date.parse(clean(geminiRetryAt));
   if(Number.isFinite(knownRetryAt)&&knownRetryAt>Date.now())
-    for(const model of models)setCooldown(model,knownRetryAt,'official');
+    for(const model of models)setCooldown(model,knownRetryAt,'capacity');
   const role=clean(preferredRole).toUpperCase();
   if(role&&!['TRIAGE','CODE_REPAIR','VERIFY'].includes(role))
     throw infrastructureFailure('VIBE2_FREE_AI_ROLE_INVALID');
@@ -330,14 +335,14 @@ export async function requestGeminiFreePair({
           groqQuota.requestsPerDayRemaining===0?Date.parse(groqQuota.requestsResetAt):0,
           groqQuota.tokensPerMinuteRemaining===0?Date.parse(groqQuota.tokensResetAt):0
         ].filter(value=>Number.isFinite(value)&&value>Date.now());
-        if(exhausted.length)setCooldown(slot,Math.max(...exhausted),'official');
+        if(exhausted.length)setCooldown(slot,Math.max(...exhausted),'capacity');
       }
       if(!response.ok){
         const status=response.status;
         // [모델별 인증 실패] 잘못된 키 한 개 때문에 다른 무료 모델까지 중단하지 않는다.
         // 결제 요구 및 안전/권한 차단은 기존대로 전체 요청을 중단한다.
         if(status===401){
-          setCooldown(slot,Date.now()+21600000);
+          setCooldown(slot,Date.now()+21600000,'authentication');
           failures.push(slot+':HTTP_401');
           console.log('VIBE2_EXTERNAL_FREE_ROTATE='+slot+':HTTP_401');
           continue;
@@ -359,7 +364,7 @@ export async function requestGeminiFreePair({
             const delay=status===400
               ?Math.max(1800000,retryDelayMs(response,status,errorBody,{provider:'GEMINI'}))
               :retryDelayMs(response,status,errorBody,{provider:'GEMINI'});
-            setCooldown(slot,Date.now()+delay);
+            setCooldown(slot,Date.now()+delay,status===429||status>=500?'capacity':'request');
           }
           if(contextError)console.log('VIBE2_EXTERNAL_FREE_REQUEST_CONTEXT_REJECTED='+slot);
           if(status===400&&!contextError){
@@ -393,7 +398,7 @@ export async function requestGeminiFreePair({
               delay=Math.max(delay,Number.isFinite(requestReset)?requestReset-Date.now():0,
                 Number.isFinite(tokenReset)?tokenReset-Date.now():0,0);
             }
-            setCooldown(slot,Date.now()+delay);
+            setCooldown(slot,Date.now()+delay,status===429||status>=500?'capacity':'request');
           }
           if(contextError)console.log('VIBE2_EXTERNAL_FREE_REQUEST_CONTEXT_REJECTED='+slot);
           // [400 원인 기록] 실행 44956033693: OpenRouter·Groq 400이 원인 없이 '다음 모델로'만 기록됐다.
@@ -424,7 +429,7 @@ export async function requestGeminiFreePair({
         Array.isArray(content)?content.filter(item=>typeof item?.text==='string')
           .map(item=>item.text).join(''):'';
       if(!textValue.trim()){
-        setCooldown(slot,Date.now()+15000);
+        setCooldown(slot,Date.now()+15000,'empty_output');
         failures.push(slot+':EMPTY_OUTPUT');
         if(provider==='GEMINI')console.log('VIBE2_GEMINI_FREE_ROTATE='+model+':EMPTY_OUTPUT');
         continue;
@@ -436,7 +441,7 @@ export async function requestGeminiFreePair({
       return {text:textValue,model,provider,...(groqQuota?{freeQuota:groqQuota}:{})};
     }catch(error){
       if(error?.name==='AbortError'||error instanceof TypeError||error instanceof SyntaxError){
-        setCooldown(slot,Date.now()+15000);
+        setCooldown(slot,Date.now()+15000,'capacity');
         failures.push(slot+':TRANSPORT_OR_TIMEOUT');
         console.log((provider==='GEMINI'?'VIBE2_GEMINI_FREE_ROTATE=':
           'VIBE2_EXTERNAL_FREE_ROTATE=')+slot+':TRANSPORT_OR_TIMEOUT');
@@ -449,6 +454,15 @@ export async function requestGeminiFreePair({
     route.provider==='GEMINI'?route.model:route.provider+':'+route.model)||Infinity));
   const retryAt=Number.isFinite(nextRetryAt)?nextRetryAt:0;
   const suffix=retryAt?':NEXT_RETRY_AT='+new Date(retryAt).toISOString():'';
-  throw infrastructureFailure('GEMINI_FREE_TWO_MODEL_POOL_UNAVAILABLE_NO_LOCAL_FALLBACK:'+
+  const error=infrastructureFailure('GEMINI_FREE_TWO_MODEL_POOL_UNAVAILABLE_NO_LOCAL_FALLBACK:'+
     failures.join(',')+suffix,retryAt);
+  // 모든 설정된 공급자가 확인된 용량 부족 또는 장애일 때만 개발 실행기가 로컬 전환할 수 있다.
+  // 인증/정책/요청 오류의 쿨다운이나 근거 없는 빈 후보 목록은 용량 증거가 아니다.
+  error.vibe2FreeCapacityExhausted=normalRoutes.length>0&&normalRoutes.every(route=>{
+    const slot=route.provider==='GEMINI'?route.model:route.provider+':'+route.model;
+    const failure=failures.find(item=>item.startsWith(slot+':'));
+    if(failure&&!/:(?:HTTP_429|HTTP_50[0234]|TRANSPORT_OR_TIMEOUT|COOLDOWN)$/.test(failure))return false;
+    return (cooldownUntil.get(slot)||0)>Date.now()&&cooldownBasis.get(slot)==='capacity';
+  });
+  throw error;
 }

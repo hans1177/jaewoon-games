@@ -708,8 +708,12 @@ test('병합 대기 신호는 하나로 합치고 기존 열린 후보 검색을
   const job=flow.split('  maintenance:\n')[1].split('  sync:\n')[0];
   assert.match(job,/group: vibe-brain-maintenance\s+cancel-in-progress: false\s+queue: single/);
   assert.doesNotMatch(job,/queue: max|maintenance_event\.outputs\.skip/);
-  assert.match(job,/MAINTENANCE_EVENT_HEAD: ''/);
-  assert.match(job,/MAINTENANCE_EVENT_PRS: '\[\]'/);
+  assert.ok(job.includes('github.event.workflow_run.pull_requests[0].number > 0'));
+  assert.ok(job.includes('MAINTENANCE_EVENT_HEAD: ${{ github.event_name == \'workflow_run\' && github.event.workflow_run.head_sha'));
+  assert.ok(job.includes('toJSON(github.event.workflow_run.pull_requests.*.number)'));
+  const train=fs.readFileSync('tools/devloop/merge_train.py','utf8');
+  assert.ok(train.includes('page_size = 10'));
+  assert.ok(train.includes('pages = min(100, (total + page_size - 1) // page_size)'));
   assert.match(job,/node tools\/company-shared-context\.mjs/);
   assert.match(job,/python3 tools\/devloop\/merge_train\.py --maintenance-ready/);
   assert.match(flow,/cron: '3-53\/10 \* \* \* \*'/);

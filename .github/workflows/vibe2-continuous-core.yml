@@ -1904,17 +1904,51 @@ jobs:
           echo "VIBE2_DESIGNER_HANDOFF=DISPATCHED|game=$game_id|request=$request_id"
           echo 'VIBE2_DESIGNER_PASS=NOT_YET_VERIFIED'
 
-      - name: Declare external-only model routing (no local AI startup)
+      - name: Declare free provider routing and optional local capacity
         id: model_need
         shell: bash
         run: |
           set -euo pipefail
           echo 'required=false' >> "$GITHUB_OUTPUT"
-          echo 'reason=EXTERNAL_GEMINI_API_ONLY' >> "$GITHUB_OUTPUT"
+          echo 'reason=OPTIONAL_FREE_LOCAL_FALLBACK' >> "$GITHUB_OUTPUT"
+          date +%s%3N > /tmp/vibe2-local-model-prep-start-ms
           echo 'VIBE2_WORKER_MODEL_CACHE_REQUIRED=NO'
-          echo 'VIBE2_WORKER_MODEL_CACHE_REASON=EXTERNAL_GEMINI_API_ONLY'
+          echo 'VIBE2_WORKER_MODEL_CACHE_REASON=OPTIONAL_FREE_LOCAL_FALLBACK'
           echo 'VIBE2_LOCAL_AI_ENABLED=NO'
           echo 'VIBE2_WORKER_PROVIDER=GEMINI_API'
+
+      # Existing shared CPU cache; never a prerequisite for deterministic work or external free inference.
+      - name: Prepare optional free local model
+        id: worker_ollama
+        if: steps.order.outputs.run == 'true' && steps.order.outputs.route == 'text-source-worker' && steps.order.outputs.deterministic_source != 'true' && env.VIBE2_V4_OFFLINE_ONLY != 'true' && env.VIBE2_ROBLOX_NO_MODEL_ONLY != 'true' && env.VIBE2_V4_NO_EXTERNAL_API != 'true' && github.event.repository.visibility == 'public'
+        continue-on-error: true
+        uses: ./vibe2-contract/.github/actions/prepare-ollama
+        env:
+          OLLAMA_HOST: 127.0.0.1:11434
+          OLLAMA_NO_CLOUD: '1'
+        with:
+          model: 'qwen3:1.7b'
+          cache-model: 'true'
+          pull-model: 'true'
+          preload-model: 'false'
+
+      - name: Bind verified free local model readiness
+        id: worker_ollama_metrics
+        if: steps.worker_ollama.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        env:
+          OLLAMA_HOST: 127.0.0.1:11434
+        run: |
+          set -euo pipefail
+          curl -fsS --max-time 5 http://127.0.0.1:11434/api/tags | jq -e 'any(.models[]?; .name == "qwen3:1.7b")' >/dev/null
+          echo 'VIBE2_LOCAL_MODEL_ID=qwen3:1.7b' >> "$GITHUB_ENV"
+          echo 'VIBE2_LOCAL_AI_OWNER_APPROVED=true' >> "$GITHUB_ENV"
+          echo 'VIBE2_LOCAL_OLLAMA_PORT=11434' >> "$GITHUB_ENV"
+          echo 'VIBE2_LOCAL_AI_ENABLED=YES'
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+          started="$(cat /tmp/vibe2-local-model-prep-start-ms)"
+          echo "duration_ms=$(($(date +%s%3N)-started))" >> "$GITHUB_OUTPUT"
 
       # [공용 블렌더] 기존 로블록스 공식 배포물 캐시를 동일 키/경로로 재사용한다.
       - name: Restore pinned Blender for native DCC authoring
@@ -2894,8 +2928,9 @@ jobs:
           MODEL_CACHE_REQUIRED: ${{ steps.model_need.outputs.required }}
           MODEL_CACHE_REASON: ${{ steps.model_need.outputs.reason }}
           MODEL_PREP_MS: ${{ steps.worker_ollama_metrics.outputs.duration_ms }}
-          OLLAMA_CACHE_HIT: ${{ steps.worker_ollama_cache.outputs.cache-hit }}
-          OLLAMA_RUNTIME_SOURCE: ${{ steps.model_need.outputs.required == 'true' && 'SHARED_PREPARE_OLLAMA' || '' }}
+          OLLAMA_CACHE_HIT: ${{ steps.worker_ollama.outputs.model-cache-hit }}
+          OLLAMA_BINARY_CACHE_HIT: ${{ steps.worker_ollama.outputs.runtime-cache-hit }}
+          OLLAMA_RUNTIME_SOURCE: ${{ steps.worker_ollama_metrics.outputs.ready == 'true' && 'SHARED_PREPARE_OLLAMA' || '' }}
           SHARED_CONTEXT_FILE: /tmp/vibe2-shared-context-${{ matrix.safeTask }}-${{ matrix.variant }}-after.json
           CANDIDATE_MS: ${{ steps.candidate.outputs.duration_ms }}
           QA_MS: ${{ steps.incremental_qa.outputs.duration_ms }}
@@ -3163,7 +3198,9 @@ jobs:
             complexPlanDigest:manifest?.generation?.complexPlanDigest??null,
             complexSourceDigest:manifest?.generation?.complexSourceDigest??null,
             modelCacheRequired:clean(process.env.MODEL_CACHE_REQUIRED).toLowerCase()==='true',modelCacheReason:clean(process.env.MODEL_CACHE_REASON)||null,
-            ollamaCacheHit:cacheRaw==='true'?true:cacheRaw==='false'?false:null,ollamaRuntimeSource:clean(process.env.OLLAMA_RUNTIME_SOURCE)||null
+            ollamaCacheHit:cacheRaw==='true'?true:cacheRaw==='false'?false:null,
+            ollamaBinaryCacheHit:clean(process.env.OLLAMA_BINARY_CACHE_HIT)==='true'?true:clean(process.env.OLLAMA_BINARY_CACHE_HIT)==='false'?false:null,
+            ollamaRuntimeSource:clean(process.env.OLLAMA_RUNTIME_SOURCE)||null
           };
           let practiceDistillation=null;
           if(['analysis-only','learning-web-artifact'].includes(route)&&fs.existsSync('/tmp/vibe2-practice-distillation.json')){
