@@ -1029,6 +1029,7 @@ local function villager(parent, pos, facing, coat, rng, role, keepCoat, extra)
 	outfit = outfit or {}
 	outfit.year = year
 	outfit.culture = currentKey
+	outfit.portId = scenePortId -- 항구별 고증이 필요한 주민 머리쓰개에만 사용
 	outfit.profession = if extra and extra.profession then extra.profession else role
 	-- [남녀 외형] 기존 문화권 복장색·연도는 유지하고 남녀별 머리/체형/주민복을 지정한다.
 	local female = if extra and type(extra.female) == "boolean" then extra.female else rng:NextNumber() < 0.47

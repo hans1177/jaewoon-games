@@ -512,6 +512,7 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	if outfit then
 		if type(outfit.year) == "number" then model:SetAttribute("AppearanceYear", outfit.year) end
 		if type(outfit.culture) == "string" then model:SetAttribute("AppearanceCulture", outfit.culture) end
+		if type(outfit.portId) == "string" then model:SetAttribute("AppearancePortId", outfit.portId) end
 		if type(outfit.profession) == "string" then model:SetAttribute("AppearanceProfession", outfit.profession) end
 		if outfit.weatherLayer == "outer_coat" then model:SetAttribute("NpcWeatherLayer", "outer_coat") end
 		if outfit.gender == "female" or outfit.gender == "male" then model:SetAttribute("AppearanceGender", outfit.gender) end
@@ -1530,6 +1531,52 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			end
 		end
 	end
+	-- [문화권 머리쓰개] 기존 장신구 한 슬롯과 실제 등록/로드 관문만 재사용한다.
+	-- 직업·성별·시대에 맞는 실물만 선택하고 미등록/미로딩이면 원래 외형을 유지한다.
+	local regionalHeadwear = nil
+	if npcOutfit and type(year) == "number" and year >= 1500 and year < 1800
+		and model:GetAttribute("Age") ~= "child" then
+		local gender = model:GetAttribute("AppearanceGender")
+		local adultMale = gender == "male"
+		local adultFemale = gender == "female"
+		local worker = string.find(profile, "citizen_worker_", 1, true) == 1
+			or string.find(profile, "citizen_artisan_", 1, true) == 1
+			or profession == "farmer" or profession == "fisher" or profession == "docker"
+			or profession == "construction_worker"
+		local official = string.find(profile, "citizen_official_", 1, true) == 1
+			or profession == "official" or profession == "royal_scribe"
+			or profession == "royal_archivist"
+		local sailor = string.find(profile, "citizen_sailor_", 1, true) == 1
+		local guard = string.find(profile, "citizen_guard_", 1, true) == 1
+		local variant = math.floor(tonumber(model:GetAttribute("NpcHairVariant")) or 1)
+		local merchant = profession == "merchant" or profession == "banker"
+		if culture == "korea" then
+			if worker or sailor then regionalHeadwear = "acc_korea_sakkat"
+			elseif adultMale and (official or merchant or variant % 3 == 0) then regionalHeadwear = "acc_korea_gat" end
+		elseif culture == "japan" and (worker or sailor) then regionalHeadwear = "acc_japan_kasa"
+		elseif culture == "china" and adultMale and official and year < 1645 then regionalHeadwear = "acc_china_guanmao"
+		elseif culture == "ottoman" and adultMale and (official or merchant or variant % 2 == 0) then regionalHeadwear = "acc_ottoman_turban"
+		elseif culture == "desert" and (worker or sailor or variant % 2 == 0) then regionalHeadwear = "acc_desert_headscarf"
+		elseif culture == "swahili" and adultMale and (merchant or variant % 2 == 0) then regionalHeadwear = "acc_swahili_kofia"
+		elseif culture == "wafrica" and adultFemale then regionalHeadwear = "acc_wafrica_gele"
+		elseif culture == "malabar" and adultMale and (worker or merchant) then regionalHeadwear = "acc_malabar_turban"
+		elseif culture == "seasia" and adultMale and (worker or sailor) then regionalHeadwear = "acc_seasia_headcloth"
+		elseif culture == "nordic" and (model:GetAttribute("NpcWeatherLayer") == "outer_coat"
+			or model.Parent:GetAttribute("CitySeasonIndex") == 1) then regionalHeadwear = "acc_nordic_furhat"
+		elseif culture == "stone" and adultFemale and model:GetAttribute("AppearancePortId") == "st_petersburg"
+			and (official or merchant or variant % 3 == 0) then regionalHeadwear = "acc_stone_kokoshnik"
+		elseif accessoryAllowed then
+			if adultFemale and not guard and not sailor then regionalHeadwear = "acc_europe_bonnet"
+			elseif adultMale and year >= 1680 and (official or guard or merchant or sailor) then regionalHeadwear = "acc_europe_tricorn" end
+		end
+		local loaded = regionalHeadwear and peopleNow and peopleNow:FindFirstChild(regionalHeadwear)
+		if regionalHeadwear and AssetIds["People/" .. regionalHeadwear] and loaded and loaded:IsA("Model") then
+			-- 초기 착용 비율은 기존 실물 모자 슬롯을 따른다. 실제 화면 적합성은 기존 Studio 검사로 확인한다.
+			accessory = { regionalHeadwear, "Head", 1.65, 1.35, 1.65, 0.35 }
+		else
+			regionalHeadwear = nil
+		end
+	end
 	local jobGear = detailAllowed and profession and NPC_PROFESSION_GEAR[profession]
 	if accessory and AssetIds["People/" .. accessory[1]] then
 		specs = table.clone(specs)
@@ -1853,7 +1900,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			elseif (npcOutfit or bossSpecs ~= nil) and boneName == "Head" then
 				-- 실제 확대 후 경계 하단을 이마 위로 제한한다. 고정 중심 높이만으로는 큰 모자가 얼굴을 가린다.
 				if assetName == "acc_sailor_headband" or assetName == "acc_feather_hat"
-					or assetName == "cc0_crown" or assetName == "cc0_crown_ornate" then
+					or assetName == regionalHeadwear or assetName == "cc0_crown" or assetName == "cc0_crown_ornate" then
 					hairOffsetY = math.max(hairOffsetY, 0.30 + ext.Y * 0.5 / target.Size.Y)
 				elseif (assetName == "acc_pearl_hairpin" or assetName == "acc_ribbon_bow")
 					and hairOffsetZ - ext.Z * 0.5 / target.Size.Z < -0.35 then
@@ -2095,7 +2142,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 							end
 						end
 					elseif string.sub(assetName, 1, 4) == "acc_" and assetName ~= "acc_pearl_hairpin"
-						and assetName ~= "acc_guild_badge" then
+						and assetName ~= "acc_guild_badge" and assetName ~= regionalHeadwear then
 						local accent = model:GetAttribute("NpcAccentTint")
 						if typeof(accent) == "Color3" then
 							surface.Color = surface.Color:Lerp(accent:Lerp(Color3.new(1, 1, 1), 0.5), 0.28)
@@ -2435,6 +2482,17 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				end
 			end
 		end
+		local regionalVisible = false
+		local regionalHat = regionalHeadwear and model:FindFirstChild("R15Asset_" .. regionalHeadwear .. "_Head")
+		if regionalHat then
+			for _, mesh in regionalHat:GetDescendants() do
+				if mesh:IsA("BasePart") and mesh.Transparency < 0.95 and mesh.LocalTransparencyModifier < 0.95 then
+					regionalVisible = true
+					break
+				end
+			end
+		end
+		if regionalVisible then model:SetAttribute("NpcCultureOutfit", culture) end
 		local crownVisible = false
 		for _, name in { "R15Asset_cc0_crown_Head", "R15Asset_cc0_crown_ornate_Head" } do
 			local crown = model:FindFirstChild(name)
@@ -2450,7 +2508,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		end
 		for _, piece in model:GetChildren() do
 			if piece:IsA("BasePart") and piece.Name == "Hat" then
-				if crownVisible then
+				if crownVisible or regionalVisible then
 					piece.Transparency = 1
 				elseif featherVisible then
 					piece.Transparency = if piece:GetAttribute("NpcHatCrown") == true then 0 else 1
