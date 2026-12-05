@@ -181,6 +181,11 @@ def maintenance_ready(repo):
     dev_qa = re.compile(r"^qa/[a-z0-9][a-z0-9_-]*\.(?:test\.mjs|test\.cjs|test\.js|mjs)$")
     dev_workflows = {mare_gate, mare_workflow, ".github/workflows/devloop-studio.yml",
         ".github/workflows/studio-autoqa.yml", ".github/workflows/vibe-brain.yml"}
+    # 기존 통합검사 복구의 정확한 오너 파일 조합만 분리한다. 일반 워크플로 허용 범위는 확대하지 않는다.
+    recovery_flow = ".github/workflows/vibe2-continuous-core.yml"
+    recovery_scope = {recovery_flow, "qa/vibe2-parallelism-main-contract.test.mjs"}
+    recovery_required = mare_required | {".github/workflows/company-central-policy-contract-qa.yml",
+        ".github/workflows/vibe2-parallelism-contract-qa.yml"}
     sensitive = re.compile(r"(?:^|/)(?:\.git(?:hub)?|\.env(?:\..*)?|credentials?|secrets?|id_rsa)(?:/|$)|\.(?:pem|key|p12|pfx)$", re.I)
     authority_assets = re.compile(r"^assets/(?:company-|department-|vibe-(?:company-|continuous-queue|local-executor|orchestrator|development-ai))")
     protected_tools = re.compile(r"^tools/(?:vibe-(?:llm|.*credential|.*secret)|devloop/[^/]*(?:credential|secret|token|auth)[^/]*)")
@@ -220,7 +225,7 @@ def maintenance_ready(repo):
         if rc or not isinstance(files, list) or len(files) != pr.get("changed_files"):
             continue
         changed = {f.get("filename") for f in files}
-        if not changed or any(not isinstance(p,str) or not p or "\\" in p or any(part in ("", ".", "..") for part in p.split("/")) or (sensitive.search(p) and p not in dev_workflows) for p in changed):
+        if not changed or any(not isinstance(p,str) or not p or "\\" in p or any(part in ("", ".", "..") for part in p.split("/")) or (sensitive.search(p) and p not in dev_workflows and p != recovery_flow) for p in changed):
             continue
         statuses = {f.get("status") for f in files}
         if not statuses.issubset({"modified", "added", "renamed"}):
@@ -261,7 +266,10 @@ def maintenance_ready(repo):
             and all((p[:-len(".license.json")] if p.endswith(".license.json") else p + ".license.json") in hold_names
                     for p in hold_names))
         general = False
-        if mare_light or mare_resident:
+        recovery = modified_only and changed == recovery_scope
+        if recovery:
+            required = set(recovery_required)
+        elif mare_light or mare_resident:
             required = set(mare_registration_checks)
             if mare_resident:
                 required.add(".github/workflows/vibe-regression.yml")
@@ -306,7 +314,7 @@ def maintenance_ready(repo):
         else:
             print(f"MAINTENANCE_AUTO_MERGE_SCOPE_REVIEW={n}")
             continue
-        refreshable = mare or general
+        refreshable = mare or general or recovery
         if not refreshable and pr.get("mergeable_state") != "clean":
             continue
         print(f"MAINTENANCE_AUTO_MERGE_CANDIDATE={n}:{pr.get('mergeable_state')}")
@@ -410,7 +418,10 @@ def maintenance_ready(repo):
         print(f"MAINTENANCE_AUTO_MERGE_MERGED={n}:{merged['sha']}")
         # Actions 토큰 병합은 push 이벤트를 재발행하지 않으므로 변경에 맞는 기존 실행기를 호출한다.
         workflows = []
-        if mare and (changed & {mare_seed,mare_source,mare_workflow,mare_qa,mare_uploader}
+        if recovery:
+            # 정확한 새 정본을 기존 통합검사에 다시 공급한다. 실제 통과를 여기서 주장하지 않는다.
+            workflows.append("vibe2-continuous-core.yml")
+        elif mare and (changed & {mare_seed,mare_source,mare_workflow,mare_qa,mare_uploader}
                      or any(p.startswith(mare_asset_root) for p in game_files)):
             workflows.append("owner-mare-essentia-assets.yml")
         elif mare or not general:
@@ -421,7 +432,10 @@ def maintenance_ready(repo):
             workflows.append("company-roblox-source-drift-sync.yml")
         dispatch_failed = False
         for workflow in dict.fromkeys(workflows):
-            rc, _ = gh(f"repos/{repo}/actions/workflows/{workflow}/dispatches", "POST", {"ref": "main"})
+            fields = {"ref": "main"}
+            if recovery and workflow == "vibe2-continuous-core.yml":
+                fields["inputs[execution_lane]"] = "asset-development"
+            rc, _ = gh(f"repos/{repo}/actions/workflows/{workflow}/dispatches", "POST", fields)
             if rc:
                 dispatch_failed = True
                 print(f"MAINTENANCE_AUTO_MERGE_RECHECK_UNVERIFIED={n}:{workflow}")
