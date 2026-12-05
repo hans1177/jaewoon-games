@@ -494,7 +494,7 @@ jobs:
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
             [[ "$GITHUB_REF" == refs/heads/main ]] || exit 1
             selected=("${names[@]}")
-          elif grep -Fxq '.github/workflows/devloop-gates.yml' "$RUNNER_TEMP/mare-pr-files.txt"; then
+          elif grep -Fxq -e '.github/workflows/devloop-gates.yml' -e 'tools/devloop/glb_preview.py' -e 'tools/devloop/register_asset.py' "$RUNNER_TEMP/mare-pr-files.txt"; then
             selected=("${names[@]}")
           else
             for name in "${names[@]}"; do
@@ -546,6 +546,30 @@ jobs:
             if python3 tools/devloop/glb_preview.py compare "$parent" "$candidate" -o "$out/$name.png" && test -s "$out/$name.png" && test -s "$out/$name.png.json" &&
               jq -e --arg digest "$actual" --arg source "$(sha256sum "$parent" | cut -d' ' -f1)" '.candidateSha256 == $digest and .sourceSha256 == $source and (.views | length) == 12 and .visualQa == "UNVERIFIED" and .nativeVisualQa == "UNVERIFIED"' "$out/$name.png.json" >/dev/null; then
               echo "MARE_RELIC_LOCAL_REVIEW_REQUIRED:$name:$baseline"
+              if [[ "$baseline" == EXISTING_REGISTERED_SOURCE ]]; then
+                if [[ ! -f "$parent.license.json" ]]; then
+                  echo "MARE_RELIC_PARENT_PROOF_REQUIRED:$name"
+                  continue
+                fi
+                refined="$hold/$name-refined.glb"
+                if [[ -e "$refined" || -e "$refined.quality.json" || -e "$refined.review" ]]; then
+                  echo "MARE_RELIC_EXISTING_REFINED_EVIDENCE_PRESERVED:$name"
+                  continue
+                fi
+                # 기존 비교기의 동일 등록용 수치·사진 기준을 그대로 적용한다.
+                if python3 tools/devloop/glb_preview.py compare "$parent" "$candidate" --registration-evidence -o "$refined"; then
+                  echo "MARE_RELIC_NUMERIC_CANDIDATE_ONLY:$name"
+                elif [[ -f "$refined.quality.json" ]] && jq -e '.decision == "KEEP_ORIGINAL" and .selected == null' "$refined.quality.json" >/dev/null; then
+                  echo "MARE_RELIC_NUMERIC_REJECTED:$name"
+                else
+                  echo "::error::MARE_RELIC_REGISTRATION_EVIDENCE_FAILED:$name"
+                  status=1
+                fi
+                mkdir -p "$out/registration"
+                for evidence in "$refined" "$refined.license.json" "$refined.quality.json" "$refined.review" "$refined.diagnostic"; do
+                  if [[ -e "$evidence" ]]; then mv "$evidence" "$out/registration/"; fi
+                done
+              fi
             else
               echo "::error::MARE_RELIC_COMPARISON_FAILED:$name"
               status=1
@@ -558,7 +582,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mare-relic-comparison-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ steps.relic_visual.outputs.path }}/*.png*
+          path: |
+            ${{ steps.relic_visual.outputs.path }}/*.png*
+            ${{ steps.relic_visual.outputs.path }}/registration/
           retention-days: 7
           if-no-files-found: error
       - name: Install Luau
