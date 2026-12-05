@@ -1197,6 +1197,10 @@ def simulate(mode):
             if mode=="pending":rows[3]["status"]="in_progress"
             if mode=="stale":rows[-1]["pull_requests"][0]["base"]["sha"]="c"*40
             return 0,{"workflow_runs":rows}
+        if "/compare/" in path:
+            assert mode=="stale" and path.endswith(base+"..."+sha)
+            # 구 base 검사만 있는 경우 최신 head 여부를 조회해도 실제 병합은 불가하다.
+            return 0,{"behind_by":0}
         if path.endswith("/pulls/1"):return 0,pr
         if path.endswith("/merge"):
             assert fields=={"merge_method":"squash","sha":sha}
