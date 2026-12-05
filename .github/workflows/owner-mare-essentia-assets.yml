@@ -219,14 +219,17 @@ jobs:
           python3 -m pip install --disable-pip-version-check --quiet pillow==12.3.0
           # [주민 검수 실물 연결] 기존 반입 후보의 동일 PR/검사/자동병합 통로만 사용한다.
           # main에 기록된 실제 개별 검토와 정확한 제작 산출물만 보관한다. 활성 연결·등록은 여기서 하지 않는다.
-          resident_receipt=roblox-games/mare-essentia/assets/inbox-hold/People/resident-trial-review.json
-          if [[ -f "$resident_receipt" && ! -L "$resident_receipt" ]]; then
+          for review_receipt in roblox-games/mare-essentia/assets/inbox-hold/People/resident-trial-review.json roblox-games/mare-essentia/assets/inbox-hold/Relics/relic-refined-review.json; do
+          if [[ -f "$review_receipt" && ! -L "$review_receipt" ]]; then
             python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 trimesh==4.11.1 scipy==1.16.3
-            python3 - <<'PYRESIDENT'
+            python3 - "$review_receipt" <<'PYRESIDENT'
           import hashlib, json, os, pathlib, re, shutil, subprocess, sys, tempfile
           root=pathlib.Path('roblox-games/mare-essentia')
-          hold=root/'assets/inbox-hold/People'
-          receipt_path=hold/'resident-trial-review.json'
+          receipt_path=pathlib.Path(sys.argv[1])
+          hold=receipt_path.parent
+          relic=hold==root/'assets/inbox-hold/Relics'
+          require_path=(root/'assets/inbox-hold/Relics/relic-refined-review.json' if relic else root/'assets/inbox-hold/People/resident-trial-review.json')
+          if receipt_path!=require_path: raise SystemExit('REVIEW_INTAKE_RECEIPT_PATH')
           def require(ok, reason):
               if not ok: raise SystemExit('RESIDENT_REVIEW_INTAKE_'+reason)
           def api(path):
@@ -236,14 +239,23 @@ jobs:
               return hashlib.sha256(p.read_bytes()).hexdigest()
           require(subprocess.run(['git','ls-files','--error-unmatch',str(receipt_path)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0 and not subprocess.check_output(['git','status','--porcelain','--',str(receipt_path)],text=True).strip(),'RECEIPT_NOT_TRACKED')
           policy=json.loads(pathlib.Path('company-learning/platform-release-roadmap.json').read_text())
-          rule=policy['assetProductionParallelContract']['companyGraphicsLibrary24h']['promotionRules']['refinedModelPrivateRegistration'].get('residentOriginalTrial',{})
+          private_rule=policy['assetProductionParallelContract']['companyGraphicsLibrary24h']['promotionRules']['refinedModelPrivateRegistration']
+          rule=private_rule.get('residentOriginalTrial',{})
           receipt=json.loads(receipt_path.read_text())
-          require(rule.get('authorized') is True and rule.get('gameId')==root.name and rule.get('registrationPurpose')=='UNBOUND_PLATFORM_VALIDATION_ONLY','POLICY')
+          if relic:
+              require(private_rule.get('automaticPrivateCandidateRegistrationAllowed') is True and private_rule.get('scope')=='DERIVED_REFINEMENT_OF_EXISTING_APPROVED_3D_MODELS' and private_rule.get('registrationPurpose')=='UNBOUND_PLATFORM_VALIDATION_ONLY' and private_rule.get('existingRegistrar')=='tools/devloop/register_asset.py' and private_rule.get('freeExistingRouteOnly') is True and private_rule.get('registrationLedgerMustRemainSeparateFromActiveBindings') is True,'RELIC_POLICY')
+          else:
+              require(rule.get('authorized') is True and rule.get('gameId')==root.name and rule.get('registrationPurpose')=='UNBOUND_PLATFORM_VALIDATION_ONLY','POLICY')
           require(receipt.get('scope')=='LOCAL_SOURCE_RENDER_ONLY' and receipt.get('nativeRuntimeVerified') is False,'SCOPE')
           entries=receipt['candidates']
           names=[e['name'] for e in entries]
-          require(0<len(names)==len(set(names)) and set(names).issubset({"hair_china_female", "hair_china_male", "hair_korea_female", "hair_colonial_female", "hair_nordic_female", "hair_nordic_male", "outfit_italy_vest_male", "outfit_italy_vest_female"}) and {'People/'+n for n in names}.issubset(set(rule['allowedAssetKeys'])),'KEYS')
-          dest=hold/'trial'
+          if relic:
+              allowed={n+'-refined' for n in ('weapon-sword','weapon-spear','weapon-cutlass','weapon-doubleaxe','weapon-dagger','weapon-axe','weapon-bow','weapon-hammer','weapon-mace','weapon-crossbow','shield-round','shield-rectangle')}
+              require(0<len(names)==len(set(names)) and set(names).issubset(allowed),'RELIC_KEYS')
+              require(all(digest(hold/(row['name'].removesuffix('-refined')+'.glb'))==row['sha256'] for row in entries),'RELIC_CURRENT_CANDIDATE_CHANGED')
+          else:
+              require(0<len(names)==len(set(names)) and set(names).issubset({"hair_china_female", "hair_china_male", "hair_korea_female", "hair_colonial_female", "hair_nordic_female", "hair_nordic_male", "outfit_italy_vest_male", "outfit_italy_vest_female"}) and {'People/'+n for n in names}.issubset(set(rule['allowedAssetKeys'])),'KEYS')
+          dest=hold if relic else hold/'trial'
           pending=[]
           for row in entries:
               candidate=dest/(row['name']+'.glb')
@@ -264,13 +276,14 @@ jobs:
           art=api(f'repos/{repo}/actions/artifacts/{artifact}')
           require(info['status']=='completed' and info['conclusion']=='success' and info['path']=='.github/workflows/devloop-gates.yml' and info['event']=='pull_request' and info['head_sha']==sha and info['head_repository']['full_name']==repo and info['repository']['full_name']==repo,'SOURCE_RUN')
           require(pull['merged'] is True and pull['head']['sha']==sha and pull['head']['repo']['full_name']==repo and pull['base']['ref']=='main','SOURCE_PR')
-          require(art['expired'] is False and art['name']==receipt['artifactName']==f"mare-resident-repair-{run}-{info['run_attempt']}" and art['workflow_run']['id']==run and art['workflow_run']['head_sha']==sha,'ARTIFACT')
+          prefix='mare-relic-comparison' if relic else 'mare-resident-repair'
+          require(art['expired'] is False and art['name']==receipt['artifactName']==f"{prefix}-{run}-{info['run_attempt']}" and art['workflow_run']['id']==run and art['workflow_run']['head_sha']==sha,'ARTIFACT')
           angles='front,side,back,left,frontLeft,frontRight,backLeft,backRight,top,highFront,highBack,lowFront'.split(',')
           with tempfile.TemporaryDirectory(dir=hold) as tmp:
               tmp=pathlib.Path(tmp)
               subprocess.run(['gh','run','download',str(run),'--repo',repo,'--name',art['name'],'--dir',str(tmp)],check=True,timeout=180)
               for row in pending:
-                  candidate=tmp/'trial'/(row['name']+'.glb')
+                  candidate=tmp/('registration' if relic else 'trial')/(row['name']+'.glb')
                   folder=pathlib.Path(str(candidate)+'.review')
                   for p,key in [(candidate,'sha256'),(pathlib.Path(str(candidate)+'.quality.json'),'qualitySha256'),(pathlib.Path(str(candidate)+'.license.json'),'licenseSha256'),(folder/'review_sheet.png','sheetSha256')]:
                       require(digest(p)==row[key],'REVIEWED_HASH_MISMATCH')
@@ -279,21 +292,34 @@ jobs:
                   answer_file=tmp/(row['name']+'.json')
                   answer_file.write_text(json.dumps(row['answers'],ensure_ascii=False),encoding='utf-8')
                   subprocess.run([sys.executable,'tools/devloop/review_answer.py',str(folder),str(answer_file)],check=True)
-                  subprocess.run([sys.executable,'tools/devloop/register_asset.py',str(root),'--refined-private-check',str(candidate)],check=True,timeout=180)
-              # 해당 검수 묶음이 모두 통과한 뒤에만 기존 보관 폴더에 넣는다. 원본 및 정식 등록표는 변경하지 않는다.
+                  if not relic:
+                      subprocess.run([sys.executable,'tools/devloop/register_asset.py',str(root),'--refined-private-check',str(candidate)],check=True,timeout=180)
+              # 기존 등록기는 무기 후보의 정식 보관 경로까지 검증한다. 새로 옮긴 파일만 실패 시 원복한다.
               dest.mkdir(exist_ok=True)
-              for row in pending:
-                  candidate=tmp/'trial'/(row['name']+'.glb')
-                  for suffix in ('','.license.json','.quality.json','.review'):
-                      source=pathlib.Path(str(candidate)+suffix)
-                      target=dest/source.name
-                      require(not target.exists() and not target.is_symlink(),'DESTINATION_CONFLICT')
-                      shutil.move(str(source),str(target))
-                  print('RESIDENT_REVIEW_INTAKE_STAGED='+row['name']+':'+row['sha256'])
+              staged=[]
+              try:
+                  for row in pending:
+                      candidate=tmp/('registration' if relic else 'trial')/(row['name']+'.glb')
+                      for suffix in ('','.license.json','.quality.json','.review'):
+                          source=pathlib.Path(str(candidate)+suffix)
+                          target=dest/source.name
+                          require(not target.exists() and not target.is_symlink(),'DESTINATION_CONFLICT')
+                          shutil.move(str(source),str(target))
+                          staged.append(target)
+                      if relic:
+                          subprocess.run([sys.executable,'tools/devloop/register_asset.py',str(root),'--refined-private-check',str(dest/candidate.name)],check=True,timeout=180)
+                  for row in pending:
+                      print(('RELIC_REVIEW_INTAKE_STAGED=' if relic else 'RESIDENT_REVIEW_INTAKE_STAGED=')+row['name']+':'+row['sha256'])
+              except BaseException:
+                  for target in reversed(staged):
+                      if target.is_dir(): shutil.rmtree(target)
+                      else: target.unlink()
+                  raise
           PYRESIDENT
           fi
-          # 같은 후보 병합 통로에서 주민 검수 실물과 별개 원본 반입을 섞지 않는다.
-          if [[ -z "$(git status --porcelain -- roblox-games/mare-essentia/assets/inbox-hold/People)" ]]; then
+          done
+          # 검수 실물과 별개 원본 반입을 섞지 않는다.
+          if [[ -z "$(git status --porcelain -- roblox-games/mare-essentia/assets/inbox-hold/People roblox-games/mare-essentia/assets/inbox-hold/Relics)" ]]; then
             python3 tools/devloop/dropbox_inbox.py
           fi
           if [[ -z "$(git status --porcelain -- roblox-games/mare-essentia/assets roblox-games/mare-essentia/docs/assets)" ]]; then
