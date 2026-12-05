@@ -463098,11 +463098,146 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_d230787f2d3fd21e723d4a97",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17187",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "291b549bc314d355ebf0c4cb9a573fb74ece2b39",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17187,
+        "baseBranch": "main",
+        "headBranch": "mare-relic-visual-review",
+        "baseSha": "291b549bc314d355ebf0c4cb9a573fb74ece2b39",
+        "headSha": "03330918154bca8020b5e6ce7db771e182d9778c",
+        "mergeCommitSha": "37a03b706c1a54d397b219015c34fdcab97145fe",
+        "mergedAt": "2026-12-05T04:04:32Z",
+        "authorLogin": "hans1177",
+        "titleHash": "894521ef0168bccef0d1989eeb0d8baf712fa85b9cee5c7bef9250b43097f096",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare-relic-visual-review",
+        "candidateSha": "03330918154bca8020b5e6ce7db771e182d9778c"
+      },
+      "changeStats": {
+        "changedFileCount": 13,
+        "codingRelevantFileCount": 8,
+        "addedLineCount": 719,
+        "deletedLineCount": 195,
+        "changedFiles": [
+          ".github/workflows/devloop-gates.yml",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/shield-rectangle.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/shield-rectangle.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/shield-round.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/shield-round.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-rapier.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-rapier.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-sword.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-sword.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/london_palace.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/london_palace.glb.license.json",
+          "roblox-games/mare-essentia/docs/BUILDINGS_BY_REGION.md"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/devloop-gates.yml",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/shield-rectangle.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/shield-round.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-rapier.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-sword.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/london_palace.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/london_palace.glb.license.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17187",
+        "merge-commit:37a03b706c1a54d397b219015c34fdcab97145fe",
+        "base-main:291b549bc314d355ebf0c4cb9a573fb74ece2b39"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3538
+    "total": 3539
   }
 }
