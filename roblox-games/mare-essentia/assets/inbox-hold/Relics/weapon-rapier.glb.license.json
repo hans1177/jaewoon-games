@@ -7,14 +7,14 @@
   "sourceRevision": "51fa9a7fca1c5943ae192ed50a895ee707c15c6a",
   "sourceFile": "https://github.com/Fopull-LLC/Floptle/blob/51fa9a7fca1c5943ae192ed50a895ee707c15c6a/packages/fofighter-kit/assets/models/SaesRapier.glb",
   "pinnedBlobSha": "5b8249f323c906df28db40be875fd3cc207e4353",
-  "sha256": "48af040cc72cb990ada614fff5af321a5d95545c7520acdb92f4fec40e751d43",
+  "sha256": "2fc99515466fe15ee7fe38e313e8fa4dea8514f29fd5d0a78cd6c0829c5ab1f3",
   "sourceSha256": "d8066015077b991d04a5897042d2facfa14f813d71c0cf3d56268407ab4f9863",
-  "bytes": 66780,
+  "bytes": 69044,
   "triangles": 240,
   "sourceAcquisition": "CC0_AUTHOR_GITHUB_GLB_HELD_ONLY",
   "commercialUseAllowed": true,
   "derived": true,
-  "sourceNote": "제작자 공개 CC0 원본 그대로 보관. 스타일화된 저폴리 레이피어, 내장 색상 텍스처 1개. 시대 적합성·시각 품질·착용·실행 검수 미완료. 기존 CC0 원본은 이전 커밋과 원본 블롭 및 SHA256으로 보존. 단일 재질의 금속성 및 거칠기를 보수적으로 조정; 부위별 분리는 하지 않음. 실제 렌더 미검증.",
+  "sourceNote": "제작자 공개 CC0 원본 그대로 보관. 스타일화된 저폴리 레이피어, 내장 색상 텍스처 1개. 시대 적합성·시각 품질·착용·실행 검수 미완료. 기존 CC0 원본은 이전 커밋과 원본 블롭 및 SHA256으로 보존. 단일 재질의 금속성 및 거칠기를 보수적으로 조정; 부위별 분리는 하지 않음. 실제 렌더 미검증. 추가 재질 분할: 좌표 기준 칼날/가드/손잡이(끝장식 포함) 삼각면을 분리하여 기존 텍스처 공유, 기존 정점/법선/UV 및 삼각면 집합 보존. 시각적 경계 및 재질 품질 미검증.",
   "registrationApproved": false,
   "visualQualityApproved": false,
   "nativeRuntimeVerified": false,
@@ -49,5 +49,36 @@
     "meshAndEmbeddedTexturesUnchanged": true,
     "visualVerified": false
   },
-  "historicalFitVerified": false
+  "historicalFitVerified": false,
+  "materialPartition": {
+    "revision": 1,
+    "previousBlob": "34a960c4afcc7497a693eb296ecdcfc51083a853",
+    "previousRevision": "72295a8bccfe9c33b58b0cb3fac969f83f7064ee",
+    "previousSha256": "48af040cc72cb990ada614fff5af321a5d95545c7520acdb92f4fec40e751d43",
+    "groups": [
+      {
+        "name": "Blade",
+        "triangles": 12,
+        "metallicFactor": 0.84,
+        "roughnessFactor": 0.31
+      },
+      {
+        "name": "Guard",
+        "triangles": 184,
+        "metallicFactor": 0.53,
+        "roughnessFactor": 0.48
+      },
+      {
+        "name": "Grip",
+        "triangles": 44,
+        "metallicFactor": 0.04,
+        "roughnessFactor": 0.77
+      }
+    ],
+    "originalBinaryPrefixSha256": "a86ee3ddaaf53031843441246e539afff42dfb73773dd25df53c60b610d3515f",
+    "allOriginalBufferBytesPreserved": true,
+    "triangleMultisetPreserved": true,
+    "visualVerified": false
+  },
+  "materialCount": 3
 }
