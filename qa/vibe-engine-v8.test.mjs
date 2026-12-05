@@ -461,6 +461,32 @@ test('자체 헤어 6개 모발 색상·비금속 재질과 장식 7곳 보완 �
    }
    assert.deepEqual(after.meshes,before.meshes);
    assert.deepEqual(after.nodes,before.nodes);
+   // 실제 GLB 내부의 소재별 PNG 픽셀을 검증한다. 이름이나 선언만으로 통과하지 않는다.
+   const pixelCheck=spawnSync('python3',['-c',`
+import io,json,struct,sys
+import numpy as np
+from PIL import Image
+raw=open(sys.argv[1],'rb').read()
+size=struct.unpack_from('<I',raw,12)[0]
+scene=json.loads(raw[20:20+size])
+binary=raw[28+size:]
+def pixels(tex):
+    image=scene['images'][scene['textures'][tex['index']]['source']]
+    view=scene['bufferViews'][image['bufferView']]
+    offset=view.get('byteOffset',0)
+    return np.asarray(Image.open(io.BytesIO(binary[offset:offset+view['byteLength']])).convert('RGB'))
+for row in json.load(open(sys.argv[1]+'.license.json'))['materials']:
+    mat=scene['materials'][row['material']]
+    normal=pixels(mat['normalTexture'])
+    rough=pixels(mat['pbrMetallicRoughness']['metallicRoughnessTexture'])
+    assert normal.shape==rough.shape==(512,512,3)
+    assert max(int(np.ptp(normal[:,:,0])),int(np.ptp(normal[:,:,1])))>=3
+    assert int(np.ptp(rough[:,:,1]))>=1
+    assert np.all(rough[:,:,2]==0)
+print('MARE_RESIDENT_TRIM_PIXELS_VERIFIED')
+`,out],{encoding:'utf8',timeout:20000});
+   assert.equal(pixelCheck.status,0,pixelCheck.stderr+pixelCheck.stdout);
+   assert.match(pixelCheck.stdout,/MARE_RESIDENT_TRIM_PIXELS_VERIFIED/);
    for(const channel of ['pbrColorMap','pbrNormalMap','pbrRoughnessMetallicMap']){
     assert.ok(proof[channel].length>0);
     assert.ok(proof[channel].every(h=>/^[a-f0-9]{64}$/.test(h)));

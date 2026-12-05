@@ -1885,21 +1885,42 @@ def refine_resident_trim(src, out, game, geometry=False):
             size = 512
             y,x = np.mgrid[:size,:size]/size
             fine = np.random.default_rng(int(digest[:8],16)+mi).uniform(-1,1,(size,size))
+            # [장식 소재] 옥·나무·직조 리본·모직은 동일한 격자 무늬로 만들지 않는다.
+            # 원본 컬러맵과 계수는 보존하며 UV에 이어지는 미세 표면만 제작한다.
             phase = np.sin(2*np.pi*(x*3+y*2))
             if role=="jade":
-                h=.08*fine+.08*np.sin(x*73+phase)*np.sin(y*65+phase)
-                relief,variation=.09,.012
+                # 광택을 유지하는 완만한 광물 결. 원본 녹색 문양은 손대지 않는다.
+                h=.12*np.sin(2*np.pi*(x*9+y*5)+phase)+.035*fine
+                relief,variation=.12,.022
             elif role=="wood":
-                h=.48*np.sin(2*np.pi*(x*15+.8*np.sin(y*7)+phase*.25))+.14*fine
-                relief,variation=.20,.025
+                # 나뭇결의 굵은 성장선과 그 사이 미세 결을 분리한다.
+                grain=2*np.pi*(x*19+.6*np.sin(2*np.pi*y*2)+phase*.18)
+                h=.38*np.sin(grain)+.14*np.sin(grain*3)+.045*fine
+                relief,variation=.28,.048
+            elif role=="fabric":
+                # 리본과 머리끈은 경사/위사의 교차가 보이는 평직으로 만든다.
+                warp=np.sin(2*np.pi*x*48)
+                weft=np.sin(2*np.pi*y*36)
+                h=.20*(warp+weft)+.16*warp*weft+.04*fine
+                relief,variation=.25,.045
+            elif role=="wool":
+                # 모직 장식은 평직과 구분되는 사선 능직과 짧은 섬유 결.
+                twill=np.sin(2*np.pi*(x*36+y*36))
+                yarn=np.sin(2*np.pi*(x*54-y*18))
+                h=.29*twill+.14*yarn+.065*fine
+                relief,variation=.33,.065
             else:
-                h=.22*(np.sin(2*np.pi*x*48)+np.sin(2*np.pi*y*48))+.10*fine
-                relief,variation=(.23 if role=="wool" else .16),.035
+                raise ValueError("주민 장식 소재 미정의: "+role)
             dx=(np.roll(h,-1,1)-np.roll(h,1,1))*relief
             dy=(np.roll(h,-1,0)-np.roll(h,1,0))*relief
             normal=np.stack((-dx,-dy,np.ones_like(h)),axis=2)
             normal/=np.linalg.norm(normal,axis=2,keepdims=True)
             mr=np.stack((np.ones_like(h),np.clip(1-variation*(.5+.5*h),.93,1),np.zeros_like(h)),axis=2)
+            # 실제 8비트 인코딩 뒤에도 두 표면 채널에 변화가 남아야 한다.
+            normal8=np.rint(np.clip((normal+1)/2,0,1)*255).astype(np.uint8)
+            rough8=np.rint(mr[:,:,1]*255).astype(np.uint8)
+            if max(int(np.ptp(normal8[:,:,0])),int(np.ptp(normal8[:,:,1]))) < 3 or int(np.ptp(rough8)) < 1:
+                raise ValueError("장식 재질의 실제 픽셀 변화 부족: "+role)
             ids=[]
             for label,arr in zip(("normal","roughmetal"),((normal+1)/2,mr)):
                 png=io.BytesIO()
