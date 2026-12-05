@@ -481,7 +481,7 @@ jobs:
           retention-days: 7
           if-no-files-found: error
       # [무기·방패] 기존 비교 렌더러로 실물 후보와 원본을 촬영한다. 등록·활성 교체는 하지 않는다.
-      - name: Compare existing relic weapon and shield candidates
+      - name: Compare existing relic and London palace candidates
         id: relic_visual
         if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.relic_review == true)
         shell: bash
@@ -503,6 +503,11 @@ jobs:
               fi
             done
           fi
+          # 왕궁도 기존 12각도 원본 비교를 사용한다. 보관 후보이며 등록 승인이 아니다.
+          palace="$game/assets/inbox-hold/Town/london_palace.glb"
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]] && grep -Fxq -e "$palace" -e "$palace.license.json" -e '.github/workflows/devloop-gates.yml' "$RUNNER_TEMP/mare-pr-files.txt"; then
+            selected+=("london_palace")
+          fi
           if (( ${#selected[@]} == 0 )); then exit 0; fi
           out="$RUNNER_TEMP/mare-relic-comparison"
           mkdir -p "$out" "$out/parents"
@@ -518,6 +523,17 @@ jobs:
             candidate="$hold/$name.glb"
             parent="$game/assets/relics/$name.glb"
             case "$name" in
+              london_palace)
+                candidate="$palace"
+                parent="$out/parents/$name.glb"
+                palace_old=044ec557e55323b70a22202e266431995b661249
+                if ! git cat-file -e "$palace_old^{commit}" 2>/dev/null; then
+                  git fetch --no-tags --depth=1 --filter=blob:none origin "$palace_old"
+                fi
+                git show "$palace_old:$palace" > "$parent"
+                [[ "$(git hash-object "$parent")" == 630628e72cd3e375cdbd28a9ad09c0237f647231 ]] || { status=1; continue; }
+                baseline=UNREGISTERED_HISTORICAL_SOURCE
+                ;;
               weapon-dao|weapon-hwando|weapon-shamshir|weapon-talwar|weapon-rapier|weapon-katana)
                 parent="$out/parents/$name.glb"
                 if ! git cat-file -e "$old^{commit}" 2>/dev/null; then
