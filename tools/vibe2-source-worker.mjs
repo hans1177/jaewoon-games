@@ -9079,16 +9079,33 @@ export async function requestLocalModel(prompt,{model=DEFAULT_MODEL,responseFile
   if(!key&&!eligible.expertCandidates.some(row=>row.available))
     throw Object.assign(new Error('GEMINI_API_KEY_MISSING_NO_LOCAL_FALLBACK'),
       {vibe2InfrastructureFailure:true});
-  const {text}=await requestGeminiFreePair({
-    apiKey:key,
-    contents:[{role:'user',parts:[{text:String(prompt)}]}],
-    maxOutputTokens:maxPredict,timeoutMs,temperature,preferredRole:'CODE_REPAIR',
-    // 단일 모션은 기존 엄격한 후보 검증에 맞는 JSON 응답만 요청한다.
-    responseMimeType:completionMode==='JSON_SINGLE_MOTION'?'application/json':null,
-    specialistDepartment:specialistDepartment||'DEVELOPMENT',
-    specialistTask:specialistTask||String(prompt).slice(0,1600),
-    specialistFiles,verifiedOutcomes
-  });
+  let text;
+  try {
+    ({text}=await requestGeminiFreePair({
+      apiKey:key,
+      contents:[{role:'user',parts:[{text:String(prompt)}]}],
+      maxOutputTokens:maxPredict,timeoutMs,temperature,preferredRole:'CODE_REPAIR',
+      // 단일 모션은 기존 엄격한 후보 검증에 맞는 JSON 응답만 요청한다.
+      responseMimeType:completionMode==='JSON_SINGLE_MOTION'?'application/json':null,
+      specialistDepartment:specialistDepartment||'DEVELOPMENT',
+      specialistTask:specialistTask||String(prompt).slice(0,1600),
+      specialistFiles,verifiedOutcomes
+    }));
+  } catch(error) {
+    // 무료 공급자 고갈 시에만 승인된 동일 장비 모델을 사용한다.
+    // 인증·결제·콘텐츠 정책·권한 차단은 로컬 모델로 우회하지 않는다.
+    const message=clean(error?.message);
+    const localModel=clean(process.env.VIBE2_LOCAL_MODEL_ID);
+    const ownerApproved=clean(process.env.VIBE2_LOCAL_AI_OWNER_APPROVED).toLowerCase()==='true';
+    const exhausted=message.match(/^GEMINI_FREE_TWO_MODEL_POOL_UNAVAILABLE_NO_LOCAL_FALLBACK:([^]*?)(?::NEXT_RETRY_AT=|$)/);
+    const capacityOnly=exhausted&&exhausted[1].split(',').every(item=>!item||/:(?:HTTP_429|HTTP_50[0234]|TRANSPORT_OR_TIMEOUT|COOLDOWN)$/.test(item));
+    if(!ownerApproved||!localModel||!capacityOnly||error?.vibe2InfrastructureFailure!==true)throw error;
+    text=await requestVibe4LoopbackModel({
+      prompt,model:localModel,port:process.env.VIBE2_LOCAL_OLLAMA_PORT||11434,
+      maxPredict,contextWindow,timeoutMs,temperature,ownerApproved
+    });
+    console.log('VIBE2_SOURCE_PROVIDER_ACTUAL=LOCAL_OLLAMA;REASON=FREE_CAPACITY_EXHAUSTED');
+  }
   if(rejectSourceControlTokens&&completionMode==='JSON_REPLACE_ONLY'&&(/no_think|think|```/i).test(text))
     throw new Error('ROBLOX_SOURCE_STRUCTURAL_CONTINUITY:MODEL_CONTROL_TOKEN:STREAM_OUTPUT');
   return text;
