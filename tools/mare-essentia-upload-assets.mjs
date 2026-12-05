@@ -15,6 +15,7 @@ import {buildProviders,askChain} from './vibe-llm.mjs';
 const UNIVERSE_ID = process.env.MARE_UNIVERSE_ID || '10775310508';
 const ROOT = 'roblox-games/mare-essentia';
 const JSON_OUT = ROOT + '/assets-registered.json';
+const refinedLedgerPath = ROOT + '/assets-refined-pending.json';
 const LUAU_OUT = ROOT + '/src/ReplicatedStorage/Shared/AssetIds.luau';
 const refinedRegisterArg = process.argv.find(arg => arg.startsWith('--refined-register='));
 const refinedRegisterPath = refinedRegisterArg?.slice('--refined-register='.length);
@@ -581,6 +582,17 @@ if (!animalReviewArg && !process.argv.some(arg=>arg.startsWith('--studio-regrant
     }
   }
 }
+// [주민 등록 동기화] 비공개 발급 장부의 기존 번호/발급 작업을 일반 등록과 중복하지 않는다.
+let privateResidentRows = {};
+if (!refinedRegisterArg) {
+  try {
+    const ledger = JSON.parse(await fs.readFile(refinedLedgerPath,'utf8'));
+    if (ledger.gameId !== 'mare-essentia' || String(ledger.universeId) !== UNIVERSE_ID ||
+        !ledger.assets || typeof ledger.assets !== 'object' || Array.isArray(ledger.assets))
+      throw Error('REFINED_REGISTER_LEDGER_INVALID');
+    privateResidentRows = ledger.assets;
+  } catch(error) { if (error.code !== 'ENOENT') throw error; }
+}
 if (process.argv.includes('--animal-source-preflight')) {
   const pending = [];
   for (const item of approvedAnimalOriginals.values()) {
@@ -635,10 +647,16 @@ if (process.argv.includes('--animal-source-preflight')) {
   const inboxLedger = JSON.parse(await fs.readFile(ROOT+'/assets/dropbox-imported.json','utf8'));
   const sceneIntakePending = new Set();
   for (const [source, entry] of Object.entries(inboxLedger.files || {})) {
-    const match = /^\/Vibe2Transfer\/inbox\/(Town|Terrain|Naval)\/([a-z0-9][a-z0-9_-]*\.glb)$/.exec(source);
-    if (!match || entry.status !== 'accepted' || entry.kind !== match[1] || entry.file !== match[2]) continue;
+    const match = /^\/Vibe2Transfer\/inbox\/(Town|Terrain|Naval|People)\/([a-z0-9][a-z0-9_-]*\.glb)$/.exec(source);
+    if (!match || entry.kind !== match[1] || entry.file !== match[2]) continue;
     const [, kind, filename] = match;
+    const resident = kind === 'People';
+    if (resident ? (!/^(?:outfit_|hair_|acc_)[a-z0-9_]+\.glb$/.test(filename)
+        || !['accepted','already_approved','pending_model_proof','pending_review'].includes(entry.status))
+        : entry.status !== 'accepted') continue;
     const id = kind+'/'+filename.slice(0,-4), file = ROOT+'/assets/'+kind.toLowerCase()+'/'+filename;
+    // 기존 비공개 등록·권한 작업은 별도 실착용 검증의 동일 번호를 유지한다.
+    if (resident && Object.hasOwn(privateResidentRows,id)) continue;
     const row = animalRegistry[id], digest = entry.sha256;
     if (!/^[a-f0-9]{64}$/.test(digest || '') || blockedHashes.has(digest) || blockedPaths.has(file)) continue;
     // 등록 완료·다른 해시·다른 타입의 기존 번호는 건드리지 않는다.
@@ -650,14 +668,30 @@ if (process.argv.includes('--animal-source-preflight')) {
     if (!stat?.isFile() || !proofStat?.isFile() || stat.size < 28 || stat.size > 20_000_000
         || proofStat.size > 1_000_000 || await fs.realpath(file) !== path.resolve(file)
         || await fs.realpath(proofFile) !== path.resolve(proofFile)) continue;
-    const proof = JSON.parse(await fs.readFile(proofFile,'utf8'));
-    if (proof.license !== 'CC0-1.0' || !proof.author || !String(proof.source||'').startsWith('https://')
-        || proof.reviewedSha256 !== digest || proof.visualQualityApproved !== true || proof.historicalFitVerified !== true
+    const outer = JSON.parse(await fs.readFile(proofFile,'utf8'));
+    const proof = resident && outer.license === 'PROJECT_ORIGINAL_ART'
+      && outer.author === 'hans1177 (owner)' && outer.source === 'dropbox:'+source
+      && !outer.sourceSha256 ? outer.dropboxOriginalProof : outer;
+    if (!proof || !proof.author || proof.reviewedSha256 !== digest
+        || proof.visualQualityApproved !== true || proof.historicalFitVerified !== true
         || (proof.sourceSha256 || proof.sha256) !== digest || (proof.bytes ?? proof.sourceSizeBytes) !== stat.size
         || /^PENDING_/.test(String(proof.registration||'')) || proof.registrationStatus === 'BLOCKED') continue;
+    if (resident) {
+      // 제작 검증 통과만으로 등록하지 않는다. 이미 완료된 외형·착용 증빙만 정식 등록기에 전달한다.
+      if (proof.license !== 'PROJECT_ORIGINAL_ART' || proof.source !== 'owner-directed-original-resident-appearance'
+          || proof.projectOriginal !== true || proof.ownerDirective !== '2026-11-30'
+          || !proof.tool || !proof.date || proof.r15FitQa !== 'PASS'
+          || proof.registrationStatus !== 'APPROVED_SOURCE_VISUAL_FIT'
+          || (proof !== outer && outer.sha256 !== digest)
+          || ![3,4,5].includes(proof.pbrVersion)
+          || !['pbrColorMap','pbrNormalMap','pbrRoughnessMetallicMap'].every(k=>Array.isArray(proof[k]) && proof[k].length
+            && proof[k].every(h=>/^[a-f0-9]{64}$/.test(h)))
+          || !/^[a-f0-9]{40}$/.test(proof.sourceGitBlobSha1||'')) continue;
+    } else if (proof.license !== 'CC0-1.0' || !String(proof.source||'').startsWith('https://')) continue;
     const bytes = await fs.readFile(file);
     if (bytes.toString('ascii',0,4) !== 'glTF' || bytes.readUInt32LE(4) !== 2
         || bytes.readUInt32LE(8) !== bytes.length || crypto.createHash('sha256').update(bytes).digest('hex') !== digest) continue;
+    if (resident && crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex') !== proof.sourceGitBlobSha1) continue;
     sceneIntakePending.add(id);
   }
   console.log('MARE_SCENE_INTAKE_PENDING',sceneIntakePending.size,[...sceneIntakePending].sort().join(','));
@@ -677,7 +711,6 @@ if (studioReregister && (!studioRegrantPath || !process.env.MARE_STUDIO_REGRANT_
     || UNIVERSE_ID !== '10775310508')) throw Error('MARE_STUDIO_REREGISTER_EXACT_RUN_REQUIRED');
 if (!key) throw new Error('MISSING_ROBLOX_OPEN_CLOUD_API_KEY');
 // [강화 통합형] 기존 업로드 루프의 대상 장부만 분리한다. 실서버 등록은 기존 오너 워크플로에서만 허용.
-const refinedLedgerPath = ROOT + '/assets-refined-pending.json';
 let refinedPlan = null;
 let refinedLedgerSha = '';
 if (refinedRegisterArg) {
@@ -2514,6 +2547,10 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     // [원본 UV 개선] 복식 9종은 반드시 실제 원본 해시·형상 보존 증빙을 보유한다.
     const originalOutfit = kind === 'People' && /^outfit_(?:vest|coat|guard|apron|sash|belt|cuff|boot|stole)\.glb$/.test(sourceFileName);
     const characterFinish = kind === 'People' && /^(?:outfit_|hair_|acc_)[a-z0-9_]+\.glb$/.test(sourceFileName);
+    if (characterFinish && Object.hasOwn(privateResidentRows,kind+'/'+name)) {
+      console.log('MARE_RESIDENT_EXISTING_PRIVATE_REGISTRATION_RETAINED',kind+'/'+name);
+      continue;
+    }
     // [무료 원본 등록] 새 R15 장신구는 기존 People 모델 등록기에 자동 유입하되,
     // Quaternius CC0 원본 바이너리/해시/모바일 삼각형 수를 검증하지 못하면 업로드를 차단한다.
     const externalR15Item = kind === 'People' && /^cc0_[a-z0-9_]+\.glb$/.test(sourceFileName);
@@ -2664,6 +2701,14 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
           registrationStatus:'HOLD_VISUAL_FIT_QA'
         }));
         continue;
+      }
+      // [증빙 동기화] 실제 승인된 내부 원본 증빙을 기존 정식 등록 검사에 전달한다.
+      // 외피의 해시와 원본 증빙이 다르면 차단하며, 아래 실제 바이트/권리/착용 관문은 유지한다.
+      if (residentIntake && residentProof?.registrationStatus === 'APPROVED_SOURCE_VISUAL_FIT') {
+        if (sourceLicense.sha256 !== residentProof.sourceSha256 ||
+            residentProof.reviewedSha256 !== residentProof.sourceSha256)
+          throw Error('R15_PROJECT_APPEARANCE_SOURCE_HASH_INVALID:'+f);
+        sourceLicense = residentProof;
       }
       // [오너 자체 외형] 기존 People 의상·헤어·착용 장신구만 별도 출처로 인정한다.
       const projectResidentAppearance = characterFinish && sourceLicense?.license === 'PROJECT_ORIGINAL_ART'
