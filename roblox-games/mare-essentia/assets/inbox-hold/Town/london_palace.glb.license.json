@@ -24,33 +24,33 @@
       "gitBlobSha1": "d27c2fc58d086ea82bb7834c31e66174184c7a2c"
     }
   ],
-  "modification": "Tudor-Jacobean palace exterior rebuilt with five palace ranges, six octagonal towers, open arched ceremonial gate, stone mullioned windows, brick and roof PBR maps, grouped chimneys, court fountain, garden and river terrace. Original CC0 garden and flag meshes retained. Repeated window, tower and chimney meshes shared. No room interiors. Historical design inspiration, not measured reconstruction. Corrected 32 inward-facing gate arch soffit triangles and normals; measured actual source bounds.",
+  "modification": "Tudor-Jacobean palace exterior rebuilt with five palace ranges, six octagonal towers, open arched ceremonial gate, stone mullioned windows, brick and roof PBR maps, grouped chimneys, court fountain, garden and river terrace. Original CC0 garden and flag meshes retained. Repeated window, tower and chimney meshes shared. No room interiors. Historical design inspiration, not measured reconstruction. Corrected 32 inward-facing gate arch soffit triangles and normals; measured actual source bounds. Final exterior proportion adjusted to London brief 80 x 60 x 40 (width/depth/height), taller gatehouse towers, original sculpted Tudor double-rose shield and crown (stylized, not exact royal arms), superseded emblem buffers removed. Garden and steps keep original height.",
   "sourceRevision": "044ec557e55323b70a22202e266431995b661249",
   "facility": "palace",
   "exteriorLevel": 1,
   "bounds": {
     "min": [
-      -37.563,
+      -40,
       0,
       -30
     ],
     "max": [
-      37.563,
-      29.808,
+      40,
+      40,
       30
     ],
     "size": [
-      75.126,
-      29.808,
+      80,
+      40,
       60
     ],
-    "note": "Exact source scene transformed vertex bounds; Roblox native fit pending."
+    "note": "Exact transformed source geometry bounds. Native fit and visual verification pending."
   },
-  "sha256": "dec0d9727d267e639e8a97acf5de1f3efa73e0451486ec8dedd9f8b71226487c",
-  "bytes": 332976,
-  "triangles": 2098,
-  "sceneTriangles": 43518,
-  "validation": "GLB_HEADER_BUFFER_ACCESSOR_INDEX_ARCH_WINDING_AND_SOURCE_BOUNDS_CHECKED_VISUAL_RUNTIME_PENDING",
+  "sha256": "e879257888541f2033665b9b2ccbed7e9ec2ca00ba19a9e9d6a823fb69a7212d",
+  "bytes": 438608,
+  "triangles": 3450,
+  "sceneTriangles": 44870,
+  "validation": "GLB_HEADER_BUFFER_ACCESSOR_INDEX_SOURCE_BOUNDS_CHECKED_VISUAL_RUNTIME_PENDING",
   "productionVerified": false,
   "registrationApproved": false,
   "visualQualityApproved": false,
@@ -96,6 +96,6 @@
     "roof normal",
     "roof roughness"
   ],
-  "previousRepairRevision": "7804951267ee16830ac89ed6d0468c9af8995a4e",
-  "previousRepairSha256": "f4d74ba226ccd0b8d4448da5a4ff51bcb2f90bd747e3b89d2b64cce898c861d2"
+  "previousRepairRevision": "7e3f20e12ac1e99c7c3091d947df1f6bbfb560a4",
+  "previousRepairSha256": "dec0d9727d267e639e8a97acf5de1f3efa73e0451486ec8dedd9f8b71226487c"
 }
