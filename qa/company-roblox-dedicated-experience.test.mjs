@@ -3964,11 +3964,13 @@ test('문화권 데이터셋 수급은 기존 보관 경로에서 CC0와 동일 
     'block=ast.Module(body=fn.body[start:start+4],type_ignores=[])',
     'for culture in ({}, {"britain":["britain_bld_well","britain_bld_market_stalls","britain_bld_mill"]}):',
     ' targets={"london_bld_well":"Town","london_bld_mill":"Town","london_bld_market_stalls":"Town","london_landmark_full":"Town","london_workshop_coal":"Town","britain_bld_well":"Town"}',
-    ' ns=dict(culture_assets=culture,port_assets={"london":{k:1 for k in targets if k.startswith("london_")}},outstanding=targets.copy(),progress={})',
+    ' targets["dover_bld_market_stalls"]="Town"',
+    ' ns=dict(MAJOR_PORTS={"london"},culture_assets=culture,port_assets={"london":{k:1 for k in targets if k.startswith("london_")},"dover":{"dover_bld_market_stalls":1}},outstanding=targets.copy(),progress={})',
     ' exec(compile(block,"<shared-facilities>","exec"),ns)',
     ' assert ns["progress"]["sharedFacilityPortSlotsDeferred"]==(3 if culture else 0)',
     ' assert ("london_bld_well" in ns["outstanding"])== (not culture)',
-    ' assert all(k in ns["outstanding"] for k in ("britain_bld_well","london_landmark_full","london_workshop_coal"))',
+    ' assert ("dover_bld_market_stalls" in ns["outstanding"])== (not culture)',
+    ' assert all(k in ns["outstanding"] for k in ("britain_bld_well","london_bld_market_stalls","london_landmark_full","london_workshop_coal"))',
   ].join('\n')],{stdio:'pipe'});
 
   execFileSync('python3',['-c', [
