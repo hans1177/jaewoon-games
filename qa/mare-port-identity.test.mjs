@@ -233,7 +233,7 @@ test('전체 181개 실제 항구의 주택·도로·구역·랜드마크·광�
   }
   assert.match(scene, /CityPortLayoutRevision", "WHOLE_PORT_REPOSITION_V2"/);
   assert.match(scene, /CityDistrictLayoutMode", "WHOLE_PORT_REPOSITION_COLLISION_CHECK"/);
-  assert.match(scene, /CityFacilityLayoutMode", "WHOLE_PORT_REPOSITION_V2"/);
+  assert.match(scene, /CityFacilityLayoutMode", if info\.portId == "london"\s+then "LONDON_THAMES_DISTRICTS" else "WHOLE_PORT_REPOSITION_V2"/);
   assert.match(scene, /districtSeed:NextNumber\(-28, 28\)/);
   assert.match(scene, /local signatureCenter = SIG_ANCHOR \+ Vector3\.new/);
   assert.ok(scene.includes('local civicSide = if (PortData.Ports[info.portId] or {}).shipyard then 1'),
@@ -270,7 +270,7 @@ test('재배치 이후 시설 이용 주민과 주택 골목도 새 좌표를 �
   assert.match(scene, /CityHousingLayoutState/);
   assert.match(scene, /CityPortPlannedPlots/);
   assert.match(scene, /PortOriginalLandmark/);
-  assert.match(scene, /CityFacilityLayoutMode", "WHOLE_PORT_REPOSITION_V2"/);
+  assert.match(scene, /CityFacilityLayoutMode", if info\.portId == "london"\s+then "LONDON_THAMES_DISTRICTS" else "WHOLE_PORT_REPOSITION_V2"/);
 });
 
 test('181개 항구의 왕궁·랜드마크·상징 부속·농업 구획을 실제 신규 위치에서 렌더링한다', () => {
@@ -1002,4 +1002,15 @@ test('주민의 활동 및 근무 소품은 실제 손 파지점에 맞추고 �
     cases++;
   }
   assert.equal(cases,1296);
+});
+
+test('런던의 부두·교역·금융·학술 필지는 개별적으로 고정되고 조선소는 발전도 원본을 쓴다', () => {
+  const lots = scene.match(/local londonLots = if info\.portId == "london" then \{([^}]+)\}/);
+  assert.ok(lots);
+  const positions = Object.fromEntries([...lots[1].matchAll(/(\w+) = (\d+)/g)].map(([, key, value]) => [key, Number(value)]));
+  assert.equal(new Set(Object.values(positions)).size, 7);
+  assert.deepEqual(positions, { trade: 2, board: 4, route: 1, harbor: 3, market: 6, tech: 5, codex: 7 });
+  assert.match(scene, /local yardTier = if sceneLevel >= 5 then 3 elseif sceneLevel >= 3 then 2 else 1/);
+  const ids = fs.readFileSync(root + 'src/ReplicatedStorage/Shared/AssetIds.luau', 'utf8');
+  for (let tier = 1; tier <= 3; tier++) assert.ok(ids.includes(`["Town/london_yard_${tier}"]`));
 });

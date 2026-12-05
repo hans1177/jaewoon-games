@@ -1274,8 +1274,8 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 		elseif scenePortId == "london" and residenceLevel >= 3 and seed % 7 == 3
 		then "london_house_merchant" else nil
 	local selectedHouse = if londonEstate and AssetIds["Town/" .. londonEstate] then londonEstate
-		elseif originalHouse and AssetIds["Town/" .. originalHouse] then originalHouse
-		elseif londonResidence and AssetIds["Town/" .. londonResidence] then londonResidence else nil
+		elseif londonResidence and AssetIds["Town/" .. londonResidence] then londonResidence
+		elseif originalHouse and AssetIds["Town/" .. originalHouse] then originalHouse else nil
 	-- 실시간 교체는 기존 선택 규칙의 승인 원본만 허용하며 미입고/동일 원본이면 현 주택을 유지한다.
 	if currentOriginal ~= nil and (not selectedHouse or selectedHouse == currentOriginal) then return nil end
 	if selectedHouse then
@@ -9341,9 +9341,14 @@ function PortScene.build(info, onFacility)
 	}
 	local rotation = if reflow then reflow.facility else facilityRng:NextInteger(1, #facilitySites - 1)
 	local reflection = if reflow then reflow.side elseif facilityRng:NextInteger(0, 1) == 0 then -1 else 1
+	-- 런던은 부두에서 교역·주점, 금융, 학술 구역 순으로 이어진다.
+	-- 같은 필지를 발전 단계마다 재사용해 안내 표식과 보행 동선을 보존한다.
+	local londonLots = if info.portId == "london" then {
+		trade = 2, board = 4, route = 1, harbor = 3, market = 6, tech = 5, codex = 7,
+	} else nil
 	for index, f in facilities do
-		local site = facilitySites[(index + rotation - 1) % #facilitySites + 1]
-		f.pos = Vector3.new(site.X + facilityRng:NextInteger(-2, 2), 0, site.Z * reflection)
+		local site = facilitySites[if londonLots then londonLots[f.tab] else (index + rotation - 1) % #facilitySites + 1]
+		f.pos = if londonLots then site else Vector3.new(site.X + facilityRng:NextInteger(-2, 2), 0, site.Z * reflection)
 		folder:SetAttribute("CityFacilityPosition_" .. f.tab, f.pos)
 		-- 발전 단계가 바뀌어도 필지가 이동하지 않도록 최고 성장 외곽을 먼저 예약한다.
 		local maximum = math.max(f.w, f.d) * 1.31 * HOUSE_SCALE * math.max(1.165, 1.32 * (style.sizeMul or 1))
@@ -9351,7 +9356,8 @@ function PortScene.build(info, onFacility)
 		folder:SetAttribute("CityFacilityHalfZ_" .. f.tab, math.max(25, maximum / 2 + 6))
 	end
 	end -- 방문 시설 슬롯 배치 완료, 임시 시드·슬롯 해제
-	folder:SetAttribute("CityFacilityLayoutMode", "WHOLE_PORT_REPOSITION_V2")
+	folder:SetAttribute("CityFacilityLayoutMode", if info.portId == "london"
+		then "LONDON_THAMES_DISTRICTS" else "WHOLE_PORT_REPOSITION_V2")
 	info.refreshFacilities = function(nextSim)
 	local previousFacilityGrowth = lastFacilityGrowth[info.portId]
 	local currentFacilityGrowth = {}
@@ -9417,6 +9423,14 @@ function PortScene.build(info, onFacility)
 				elseif f.tab == "market" then "guild" elseif f.tab == "tech" then "scholar" else nil
 			local originalFacility = if identity and facilityKind then info.portId .. "_" .. facilityKind .. "_"
 				.. tostring(if facilityTier >= 5 then 3 elseif facilityTier >= 3 then 2 else 1) else nil
+			if info.portId == "london" then
+				if f.tab == "codex" then
+					originalFacility = "london_bld_library"
+				elseif f.tab == "tech" and originalFacility == "london_scholar_3"
+					and not AssetIds["Town/" .. originalFacility] then
+					originalFacility = "london_scholar_2"
+				end
+			end
 			if originalFacility then
 				folder:SetAttribute("CityPortExpectedFacility_" .. f.tab, originalFacility)
 				-- 점령 이후 문화권이 바뀐 항구의 옛 현지 원본은 새 시대의 시설로 자동 승격하지 않는다.
@@ -9440,6 +9454,9 @@ function PortScene.build(info, onFacility)
 				folder:SetAttribute("CityPortMissingFacility_" .. f.tab, originalFacility)
 			end
 			if signature then
+				if originalFacility and info.portId == "london" and f.pos.Z < 0 then
+					rotateAround(signature, f.pos, math.pi)
+				end
 				signature.Name = if originalFacility then
 					(if info.portId == "london" then "LondonFacility_" else "PortFacility_") .. f.tab
 					elseif f.name == "학자의 서재" then "ScholarStudyTower" else "HarborLibraryHall"
@@ -9791,7 +9808,25 @@ function PortScene.build(info, onFacility)
 		end
 		info.refreshShipyard(info.sim)
 		part(folder, Vector3.new(22, 1, 1), CFrame.new(23, 1.6, -48), Color3.fromRGB(110, 76, 44), Enum.Material.Wood)
-		local shed = house(folder, Vector3.new(-4, 0, -88), 14 * 1.2, 12 * 1.2, 2, style, rng, Color3.fromRGB(150, 118, 84))
+		local shedAt = Vector3.new(-4, 0, -88)
+		local shed
+		if info.portId == "london" and culture == REGION.london then
+			local yardTier = if sceneLevel >= 5 then 3 elseif sceneLevel >= 3 then 2 else 1
+			local yardAsset = "london_yard_" .. yardTier
+			local yard = if AssetIds["Town/" .. yardAsset]
+				then importedModel(folder, "Town", yardAsset, shedAt, 18 + yardTier * 2, true) else nil
+			if yard then
+				yard.Name = "LondonShipyard"
+				rotateAround(yard, shedAt, math.pi)
+				shed = yard:FindFirstChildWhichIsA("BasePart", true)
+				folder:SetAttribute("CityPortAppliedFacility_yard", yardAsset)
+			else
+				folder:SetAttribute("CityPortMissingFacility_yard", yardAsset)
+			end
+		end
+		if not shed then
+			shed = house(folder, shedAt, 14 * 1.2, 12 * 1.2, 2, style, rng, Color3.fromRGB(150, 118, 84))
+		end
 		sign(folder, shed, "조선소", Color3.fromRGB(90, 60, 30), 12)
 		prompt(folder, Vector3.new(8, 3, -79), "조선소", "들어가기", "yard", onFacility)
 	end
