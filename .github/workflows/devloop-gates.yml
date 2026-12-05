@@ -23,6 +23,11 @@ on:
       - '.github/workflows/devloop-gates.yml'
   workflow_dispatch:
     inputs:
+      relic_review:
+        description: '기존 무기·방패 18종 전후 12각도 비교 (승인·등록 아님)'
+        required: false
+        type: boolean
+        default: false
       resident_repair:
         description: '기존 주민 복구 후보 및 사진 증빙 생성 (등록·승인 아님)'
         required: false
@@ -473,6 +478,87 @@ jobs:
         with:
           name: mare-resident-repair-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ steps.resident_material.outputs.path }}/
+          retention-days: 7
+          if-no-files-found: error
+      # [무기·방패] 기존 비교 렌더러로 실물 후보와 원본을 촬영한다. 등록·활성 교체는 하지 않는다.
+      - name: Compare existing relic weapon and shield candidates
+        id: relic_visual
+        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.relic_review == true)
+        shell: bash
+        run: |
+          set -euo pipefail
+          game=roblox-games/mare-essentia
+          hold="$game/assets/inbox-hold/Relics"
+          names=(weapon-sword weapon-spear weapon-cutlass weapon-doubleaxe weapon-dagger weapon-axe weapon-bow weapon-hammer weapon-mace weapon-crossbow shield-round shield-rectangle weapon-dao weapon-hwando weapon-shamshir weapon-talwar weapon-rapier weapon-katana)
+          selected=()
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            [[ "$GITHUB_REF" == refs/heads/main ]] || exit 1
+            selected=("${names[@]}")
+          elif grep -Fxq '.github/workflows/devloop-gates.yml' "$RUNNER_TEMP/mare-pr-files.txt"; then
+            selected=("${names[@]}")
+          else
+            for name in "${names[@]}"; do
+              if grep -Fxq -e "$hold/$name.glb" -e "$hold/$name.glb.license.json" "$RUNNER_TEMP/mare-pr-files.txt"; then
+                selected+=("$name")
+              fi
+            done
+          fi
+          if (( ${#selected[@]} == 0 )); then exit 0; fi
+          out="$RUNNER_TEMP/mare-relic-comparison"
+          mkdir -p "$out" "$out/parents"
+          echo "path=$out" >> "$GITHUB_OUTPUT"
+          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 pillow==12.3.0 trimesh==4.11.1 scipy==1.16.3
+          export MARE_THREE_DIR="$RUNNER_TEMP/mare-relic-render"
+          npm install --no-audit --no-fund --no-save --prefix "$MARE_THREE_DIR" three@0.160.0 playwright@1.56.1
+          "$MARE_THREE_DIR/node_modules/.bin/playwright" install --with-deps chromium
+          # 최초 재질 가공 직전의 불변 소스: 미등록 지역 검의 비교 기준일 뿐 승인 원본이 아니다.
+          old=a38b0fabc53602591097f7944956b759f8062cba
+          status=0
+          for name in "${selected[@]}"; do
+            candidate="$hold/$name.glb"
+            parent="$game/assets/relics/$name.glb"
+            case "$name" in
+              weapon-dao|weapon-hwando|weapon-shamshir|weapon-talwar|weapon-rapier|weapon-katana)
+                parent="$out/parents/$name.glb"
+                if ! git cat-file -e "$old^{commit}" 2>/dev/null; then
+                  git fetch --no-tags --depth=1 --filter=blob:none origin "$old"
+                fi
+                git show "$old:$hold/$name.glb" > "$parent"
+                baseline=UNREGISTERED_HISTORICAL_SOURCE
+                ;;
+              *) baseline=EXISTING_REGISTERED_SOURCE ;;
+            esac
+            if [[ ! -s "$parent" || ! -s "$candidate" || -L "$candidate" ]]; then
+              echo "::error::MARE_RELIC_SOURCE_MISSING:$name"
+              status=1
+              continue
+            fi
+            expected="$(jq -er '.sha256' "$candidate.license.json")"
+            actual="$(sha256sum "$candidate" | cut -d' ' -f1)"
+            if [[ "$expected" != "$actual" ]]; then
+              echo "::error::MARE_RELIC_CANDIDATE_HASH_MISMATCH:$name"
+              status=1
+              continue
+            fi
+            if [[ "$baseline" == EXISTING_REGISTERED_SOURCE ]]; then
+              jq -e --arg key "Relics/$name" --arg source "$parent" '.assets[$key] | .source == $source and .assetType == "Model" and .usePermissionGranted == true' "$game/assets-registered.json" >/dev/null || { status=1; continue; }
+            fi
+            if python3 tools/devloop/glb_preview.py compare "$parent" "$candidate" -o "$out/$name.png" && test -s "$out/$name.png" && test -s "$out/$name.png.json" &&
+              jq -e --arg digest "$actual" --arg source "$(sha256sum "$parent" | cut -d' ' -f1)" '.candidateSha256 == $digest and .sourceSha256 == $source and (.views | length) == 12 and .visualQa == "UNVERIFIED" and .nativeVisualQa == "UNVERIFIED"' "$out/$name.png.json" >/dev/null; then
+              echo "MARE_RELIC_LOCAL_REVIEW_REQUIRED:$name:$baseline"
+            else
+              echo "::error::MARE_RELIC_COMPARISON_FAILED:$name"
+              status=1
+            fi
+          done
+          rm -rf "$out/parents"
+          exit "$status"
+      - name: Retain relic comparison evidence
+        if: ${{ always() && steps.relic_visual.outputs.path != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: mare-relic-comparison-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ steps.relic_visual.outputs.path }}/*.png*
           retention-days: 7
           if-no-files-found: error
       - name: Install Luau
