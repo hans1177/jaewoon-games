@@ -15,12 +15,12 @@
   "registrationApproved": false,
   "visualQualityApproved": false,
   "nativeRuntimeVerified": false,
-  "modification": "승인 원본의 내장 색상 텍스처, UV, 기존 정점 및 외곽 형태 보존. 기존 면 내부에 제한된 장식용 미세 입체 표면 요철과 색 명암 추가. 기존 파생 장식의 돌출 깊이 및 부위별 두께 정밀 보정, 법선·접선 및 정점 색상 보정. 기존 인덱스·UV·내장 이미지·원본 보존.",
-  "sha256": "8b78eb2063d5ee8463c7edafc986ddd83b8fb9dbc16f744508490863a9ba1840",
-  "bytes": 32292,
+  "modification": "승인 원본의 내장 색상 텍스처, UV, 기존 정점 및 외곽 형태 보존. 기존 면 내부에 제한된 장식용 미세 입체 표면 요철과 색 명암 추가. 기존 파생 장식의 돌출 깊이 및 부위별 두께 정밀 보정, 법선·접선 및 정점 색상 보정. 기존 인덱스·UV·내장 이미지·원본 보존. 기존 공용 적 무장 후보의 좌표 기반 재질 분리. 원본 정점·법선·UV·색상·텍스처 및 삼각면 보존, 실제 시각 및 장착 미검증.",
+  "sha256": "44cc8ddb552e68769f74b77d4a88f1a6d86fe8a1264bc501abcbb40b5c5470a6",
+  "bytes": 34068,
   "triangles": 128,
   "embeddedTextures": 1,
-  "materialCount": 1,
+  "materialCount": 3,
   "geometryDetail": {
     "originalTriangles": 80,
     "addedTriangles": 48,
@@ -39,5 +39,35 @@
       "sourceRevision": "98f03b017fa2d613b7f7d8aba1b12b93ad372139"
     }
   },
-  "parentDerivedSha256": "692b23033a07c2c1f19e45c9c16008be5f3733ef85d6d253dc32a1e89ddfc938"
+  "parentDerivedSha256": "692b23033a07c2c1f19e45c9c16008be5f3733ef85d6d253dc32a1e89ddfc938",
+  "materialPartition": {
+    "revision": 1,
+    "previousBlob": "dcf3a424def11598c406af5144c351a86737cc17",
+    "previousRevision": "df0a63d1c2f64ef03190aed65c90b1e2dcfe44b8",
+    "previousSha256": "8b78eb2063d5ee8463c7edafc986ddd83b8fb9dbc16f744508490863a9ba1840",
+    "groups": [
+      {
+        "name": "Blade",
+        "triangles": 38,
+        "metallicFactor": 0.72,
+        "roughnessFactor": 0.39
+      },
+      {
+        "name": "Guard",
+        "triangles": 24,
+        "metallicFactor": 0.36,
+        "roughnessFactor": 0.59
+      },
+      {
+        "name": "Grip",
+        "triangles": 66,
+        "metallicFactor": 0.02,
+        "roughnessFactor": 0.85
+      }
+    ],
+    "originalBinaryPrefixSha256": "204af9d262e06459d84b358786f41e5f0c3cf9511f3070ba0170e6943ecd90c1",
+    "allOriginalBufferBytesPreserved": true,
+    "triangleMultisetPreserved": true,
+    "visualVerified": false
+  }
 }
