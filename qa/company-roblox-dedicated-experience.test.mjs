@@ -1379,11 +1379,11 @@ test('Mare scene auto approval preserves provenance and rejects incomplete evide
   const rejected=make();issue(true,rejected,{...review,state:'VISUAL_OBSERVATION_UNCERTAIN'},proof,revision);
   assert.equal(rejected.sourceVisualContentReview,undefined);
   const gateStart=source.indexOf('      const autoApproved=contentSafety.autonomousVibeReview');
-  const gateEnd=source.indexOf('      const review = proof.sourceVisualContentReview',gateStart);
+  const gateEnd=source.indexOf('      const review = wonder?',gateStart);
   assert.ok(gateStart>=0&&gateEnd>gateStart);
-  const gate=new Function('contentSafety','proof','auto','observation','entry','id','name',source.slice(gateStart,gateEnd)+'return autoApproved;');
+  const gate=new Function('contentSafety','proof','auto','observation','entry','id','name','wonder','kind','generatedWonderSourceMatches',source.slice(gateStart,gateEnd)+'return autoApproved;');
   const policy={autonomousVibeReview:{enabled:true}};
-  const check=(candidate=row,observation=review,original=proof,approval=row.sourceVisualContentReview)=>gate(policy,original,approval,observation,candidate,id,'ship');
+  const check=(candidate=row,observation=review,original=proof,approval=row.sourceVisualContentReview)=>gate(policy,original,approval,observation,candidate,id,'ship',false,'Naval',()=>false);
   assert.equal(check(),true);
   assert.equal(check({...row,regionalAdaptationRequired:true}),false);
   assert.equal(check(row,{...review,contentSafe:false}),false);
