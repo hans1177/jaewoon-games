@@ -52,9 +52,22 @@ function normalizeTask(row={}){
     createdAt:clean(row.createdAt)||now(),updatedAt:clean(row.updatedAt)||now()
   };
 }
+// [공용 검사 회수 기록] 작업 큐 정규화 과정에서도 검증된 처리 기록을 보존한다.
+// 기존 보고서 보관 기간과 동일한 7일, 최대 4096건으로 제한한다.
+export function normalizeQaAssignmentReceipts(input=[],at=Date.now()){
+  const rows=new Map();
+  for(const row of Array.isArray(input)?input:[]){
+    const runId=clean(row?.runId),head=clean(row?.head),created=Date.parse(row?.createdAt);
+    if(!/^\d+$/.test(runId)||!/^[a-f0-9]{40}$/.test(head)||!Number.isFinite(created)||created<at-7*86400000||created>at+60000)continue;
+    rows.set(runId+':'+head,{runId,head,createdAt:new Date(created).toISOString()});
+  }
+  return [...rows.values()].sort((a,b)=>a.createdAt.localeCompare(b.createdAt)||a.runId.localeCompare(b.runId)).slice(-4096);
+}
 export function normalizeSystemAiQueue(input={}){
+  const qaAssignmentReceipts=normalizeQaAssignmentReceipts(input.qaAssignmentReceipts);
   return{version:1,kind:'company-system-ai-queue',policy:'PRIMARY_AI_SUPERVISED_FREE_EXTERNAL_AI_SYSTEM_WORK',
-    worker:'tools/company-system-ai-worker.mjs',tasks:(input.tasks||[]).map(normalizeTask)};
+    worker:'tools/company-system-ai-worker.mjs',tasks:(input.tasks||[]).map(normalizeTask),
+    ...(qaAssignmentReceipts.length?{qaAssignmentReceipts}:{})};
 }
 function rank(p){return({critical:4,high:3,normal:2,low:1})[clean(p).toLowerCase()]||2;}
 function failureSignatureOf(task={}){
@@ -301,8 +314,15 @@ export function systemAiImpactProfile(taskInput={},queueInput={tasks:[]},{at=Dat
   const ageHours=Number.isFinite(createdMs)?Math.max(0,Math.min(168,(at-createdMs)/3600000)):0;
   const severity=rank(task.priority);
   const repairRisk=Math.max(0,Math.min(10,Number(task.repairRisk||0)));
+  // [바이브 5.9 작업 우선순위] 실제 관문 장애와 정책 대조가 확인된 검사 복구만 가중한다.
+  // 단순 검사 확장·미검증 주장에는 가중하지 않으며 기존 의존성/위험/명시 배정 순서는 유지한다.
+  const verifiedQaPriority=task.taskType==='qa-contract-repair'
+    &&Boolean(task.failureStage&&signature)
+    &&task.evidence.includes('qa-contract-drift:VERIFIED')
+    &&task.evidence.includes('current-policy-implementation-agreement:PASS')
+    &&transitiveDependents.size>0?180:0;
   const score=Math.max(0,Math.round(
-    severity*100+
+    severity*100+verifiedQaPriority+
     Math.min(50,blockedTaskCount)*28+
     Math.min(20,recurrenceCount)*22+
     Math.min(50,dependencyCentrality)*16+
@@ -324,7 +344,7 @@ export function systemAiImpactProfile(taskInput={},queueInput={tasks:[]},{at=Dat
     severity,
     repairRisk,
     cohortSize:Math.max(1,signatureCohort.length+1,explicitCohort,blockedTaskCount+1),
-    components:{severity,blockedTaskCount,recurrenceCount,dependencyCentrality,criticalPathDepth,transitiveBlockedTaskCount:transitiveDependents.size,ageHours:Number(ageHours.toFixed(2)),repairRisk}
+    components:{severity,verifiedQaPriority,blockedTaskCount,recurrenceCount,dependencyCentrality,criticalPathDepth,transitiveBlockedTaskCount:transitiveDependents.size,ageHours:Number(ageHours.toFixed(2)),repairRisk}
   };
 }
 function overlap(a,b){const s=new Set(a.responsibleFiles||[]);return (b.responsibleFiles||[]).some(x=>s.has(x));}

@@ -1,0 +1,42 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "hans1177 (owner)",
+  "source": "dropbox:/Vibe2Transfer/inbox/People/hair_japan_male.glb",
+  "sha256": "25cbc2733b6d3a0c18212b7dc34411ebd129410508c14d7144bb1aa1c80b560b",
+  "note": "오너 드롭박스 자동 인입(dropbox_inbox.py) — 자동 검사 통과",
+  "dropboxOriginalProof": {
+    "license": "PROJECT_ORIGINAL_ART",
+    "source": "owner-directed-original-resident-appearance",
+    "author": "ChatGPT",
+    "tool": "Original GLB direct material separation and neutral strand texture reauthoring; Python trimesh Pillow",
+    "date": "2026-12-01",
+    "ownerDirective": "2026-11-30",
+    "projectOriginal": true,
+    "sourceSha256": "25cbc2733b6d3a0c18212b7dc34411ebd129410508c14d7144bb1aa1c80b560b",
+    "sourceGitBlobSha1": "4d423dde087bb2c9a197cbdb8ba2e825a8be6b39",
+    "bytes": 3543592,
+    "triangles": 1120,
+    "reviewStatus": "HOLD_PENDING_VISUAL_AND_R15_QA",
+    "localChecks": {
+      "glbRoundTrip": "PASS",
+      "finiteVertices": "PASS",
+      "nondegenerateTriangles": "PASS",
+      "uvAnd1024ColorTexture": "PASS",
+      "hairNormalAndRoughnessMetallicTextures": "PASS",
+      "actualStudioR15Fit": "UNVERIFIED",
+      "historicalFit": "UNVERIFIED",
+      "visualQualityApproval": "UNVERIFIED",
+      "geometryPreserved": "PASS",
+      "fiberTrimSeparation": "PASS",
+      "neutralHairColorMap": "PASS",
+      "uvPreserved": "PASS",
+      "originalNormalRoughnessPreserved": "PASS",
+      "originalTrimColorPreserved": "PASS"
+    },
+    "note": "Adult chonmage, open crown shows native scalp; no skin mesh. Head-centered front -Z; open hairline; existing slot scaling and face clearance pending.",
+    "parentSourceSha256": "3619adf0a513686405724ab29e74ef1fb4240646efa82f5336159da1ea10d9c6",
+    "parentSourceGitBlobSha1": "f73445f774383b58d5448d8d1f7e7e7cf3ec4a4e",
+    "derived": true,
+    "modification": "Preserved geometry and UV; neutral bright hair-fiber base color; separate fixed-color trim; original normal and roughness maps retained"
+  }
+}

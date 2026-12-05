@@ -17,3 +17,17 @@ test('항구 시계로 인사 고르기·음량', () => {
   assert.match(sfx, /Sfx\.merchantLine\(port, game:GetService\("Lighting"\)\.ClockTime, math\.random\(\)\)/);
   assert.match(sfx, /gujarat = "hi", bengal = "hi", coromandel = "hi"/);
 });
+
+// [시설 메뉴 음향] 같은 시설 중복 요청은 유지하고, 다른 시설 방문 시 이전 예약 재생을 차단한다.
+test('시설 메뉴 지연 효과음은 현재 방문에서만 재생한다', () => {
+  const cue = sfx.split('function Sfx.facilityCue(tabId)')[1].split('function Sfx.currentName()')[0];
+  assert.match(cue, /lastFacility == tabId and now - lastFacilityAt < 1\.5/);
+  assert.ok(cue.indexOf('facilityRevision += 1') < cue.indexOf('if not cues or not sfxOn then return end'));
+  assert.match(cue, /local revision = facilityRevision/);
+  assert.match(cue, /task\.delay\(c\[3\], function\(\)[\s\S]*?if facilityRevision == revision and sfxOn then/);
+  assert.ok(!cue.includes('task.delay(c[3], Sfx.play'));
+  let revision = 0; const pending = [];
+  const visit = () => { const stamp = ++revision; pending.push(() => stamp === revision); };
+  visit(); visit(); visit();
+  assert.deepEqual(pending.map(run => run()), [false, false, true]);
+});

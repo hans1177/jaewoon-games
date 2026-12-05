@@ -228,31 +228,33 @@ return function(D, S)
 	local function visible(state, quest)
 		-- 기존 서막을 이미 마친 선장에게 새 입문 의뢰를 강제하지 않는다. 시작한 갈래는 계속 진행한다.
 		if quest.starterGiver and not quest.after and not state.quests.active[quest.id]
-			and state.quests.done["pr_" .. tostring(state.nationId) .. "_4"] then return false end
+			and state.quests.done["pr_" .. tostring(state.nationId) .. "_4"] then return false, "서막을 이미 마쳤어요" end
 		-- [지역 탐험] 신규 현장 의뢰는 지정된 항구에서만 보여 주고 자동 완료한다.
 		-- 기존 퀘스트와 이미 저장된 도감·완료 기록에는 영향을 주지 않는다.
-		if quest.exploreSite and not quest.chapter and quest.portId ~= state.portId then return false end
+		if quest.exploreSite and not quest.chapter and quest.portId ~= state.portId then return false, "지정 항구에서 의뢰를 확인해 주세요" end
 		if quest.afterAny then
 			local completed = false
 			for _, id in quest.afterAny do
 				if state.quests.done[id] then completed = true break end
 			end
-			if not completed then return false end
+			if not completed then return false, "앞 장의 결말을 먼저 완료해야 해요" end
 		end
 		if quest.after and not state.quests.done[quest.after] then
-			return false
+			return false, "앞 단계 퀘스트를 먼저 끝내야 해요"
 		end
 		if quest.needChoice and not D.Quests.Kit.choiceMet(state, quest.needChoice) then
-			return false -- 이야기 분기: 다른 선택을 한 플레이어에게는 안 보인다
+			return false, "선택한 이야기 갈래에서만 진행할 수 있어요" -- 다른 갈래 차단
 		end
 		if quest.afterPrologue and not state.quests.done["pr_" .. tostring(state.nationId) .. "_4"] then
-			return false -- [장 이야기] 시작 국가 서막을 마친 뒤에 열린다
+			return false, "시작 국가의 서막을 먼저 마쳐야 해요"
 		end
 		if quest.nation and quest.nation ~= state.nationId then
-			return false -- 서막은 시작 국가의 이야기만 보인다
+			return false, "시작 국가의 이야기만 진행할 수 있어요"
 		end
 		if quest.companionId then
-			return (state.affinity[quest.companionId] or 0) >= (quest.minAffinity or 0)
+			if (state.affinity[quest.companionId] or 0) < (quest.minAffinity or 0) then
+				return false, "동료와 더 가까워져야 해요"
+			end
 		end
 		return true
 	end
@@ -265,12 +267,8 @@ return function(D, S)
 		if state.quests.done[quest.id] then
 			return false, "이미 완료한 퀘스트예요"
 		end
-		if quest.after and not state.quests.done[quest.after] then
-			return false, "앞 단계 퀘스트를 먼저 끝내야 해요"
-		end
-		if not visible(state, quest) then
-			return false, "동료와 더 가까워져야 해요"
-		end
+		local allowed, reason = visible(state, quest)
+		if not allowed then return false, reason end
 		if state.quests.active[quest.id] then
 			return false, "이미 진행 중이에요"
 		end
@@ -291,6 +289,11 @@ return function(D, S)
 		local a = quest and state.quests.active[quest.id]
 		if not quest or not a or quest.kind ~= "deliver" then
 			return false, "납품할 수 있는 퀘스트가 아니에요"
+		end
+		if state.quests.done[quest.id] then return false, "이미 완료한 퀘스트예요" end
+		if quest.chapter then
+			local allowed, reason = visible(state, quest)
+			if not allowed then return false, reason end
 		end
 		if state.portId ~= quest.portId then
 			return false, "납품 장소: " .. D.Ports.Ports[quest.portId].name
@@ -317,6 +320,38 @@ return function(D, S)
 		state.fame += quest.rewardFame
 		table.insert(msgs, string.format("%s: %s (+%d코인, 명성 +%d)", label, quest.name, quest.rewardCoins, quest.rewardFame))
 		local _, ending = storyOf(quest)
+		-- 실제 후속 색인과 선행·국가·선택 조건을 사용한다. 완료한 갈래는 다시 안내하지 않는다.
+		local following = {}
+		local giverNames = { board = "주점", battle = "전투 본부", market = "상인 길드", harbor = "항만청", diplomacy = "왕궁·외교", scholar = "학자", gwent = "카드 대결", explore = "탐험", tech = "연구소", status = "선장실", war = "함대전" }
+		for _, nextId in D.Quests.Followups[quest.id] or {} do
+			local follow = D.Quests.ById[nextId]
+			if follow and not state.quests.done[nextId] then
+				local checkState = state
+				-- 다른 항구의 현장 의뢰는 현지 도착 시 기존 공개 조건으로 확인한다.
+				if follow.exploreSite and follow.portId and follow.portId ~= state.portId then
+					checkState = table.clone(state)
+					checkState.portId = follow.portId
+				end
+				if visible(checkState, follow) then
+					local parts = { follow.name }
+					local person = follow.speaker or follow.guide
+					if not person and follow.companionId then
+						local companion = D.Specialties.CompanionById[follow.companionId]
+						person = companion and companion.name
+					end
+					if person then table.insert(parts, "담당: " .. person) end
+					local place = follow.portId and D.Ports.Ports[follow.portId]
+					if place then table.insert(parts, "목적지: " .. place.name) end
+					local facility = giverNames[follow.starterGiver]
+					if facility then table.insert(parts, "의뢰처: " .. facility) end
+					table.insert(parts, if state.quests.active[nextId] then "진행 중" elseif isAuto(follow) then "조건 달성 시 자동 기록" else "의뢰 확인")
+					table.insert(following, table.concat(parts, " · "))
+				end
+			end
+		end
+		if #following > 0 then
+			ending ..= "\n연계 의뢰 안내\n" .. table.concat(following, "\n")
+		end
 		table.insert(msgs, "「" .. quest.name .. "」 " .. ending)
 		-- [첫 카드] '첫 발견' 보상·일지는 유지하지만 자동 퀘스트 컷신을 재생하지 않는다.
 		-- [도시 자동 이벤트] 자동 달성 퀘스트는 같은 방문에서 한 편만 연출한다.
@@ -385,6 +420,11 @@ return function(D, S)
 		local quest = type(p.questId) == "string" and D.Quests.ById[p.questId]
 		if not quest or not state.quests.active[quest.id] then
 			return false, "진행 중인 퀘스트가 아니에요"
+		end
+		if state.quests.done[quest.id] then return false, "이미 완료한 퀘스트예요" end
+		if quest.chapter then
+			local allowed, reason = visible(state, quest)
+			if not allowed then return false, reason end
 		end
 		if progress(state, quest) < quest.amount then
 			return false, "아직 조건을 채우지 못했어요"
@@ -485,7 +525,7 @@ return function(D, S)
 		-- 별도 보상/진행도는 만들지 않으며, 기존 storySeen 저장으로 중복 연출을 막는다.
 		for _, quest in D.Quests.Quests do
 			if quest.routeId and quest.portId == state.portId and not state.quests.done[quest.id]
-				and (not quest.after or state.quests.done[quest.after])
+				and visible(state, quest)
 				and not state.storySeen["route_clue:" .. quest.id] then
 				state.storySeen["route_clue:" .. quest.id] = true
 				state._scenes = state._scenes or {}
@@ -527,7 +567,8 @@ return function(D, S)
 		arrivalHooks(state, msgs)
 		for _, quest in D.Quests.Quests do
 			local a = state.quests.active[quest.id]
-			if a and quest.kind == "deliver" and quest.portId == state.portId and a.delivered < quest.amount then
+			if a and not state.quests.done[quest.id] and quest.kind == "deliver" and quest.portId == state.portId and a.delivered < quest.amount
+				and (not quest.chapter or visible(state, quest)) then
 				local amount = math.min(quest.amount - a.delivered, state.cargo[quest.goodId] or 0)
 				if amount > 0 then
 					S.State.removeCargo(state, quest.goodId, amount)
@@ -538,7 +579,8 @@ return function(D, S)
 		end
 		for _, quest in D.Quests.Quests do
 			local a = state.quests.active[quest.id]
-			if a and not a.notified and progress(state, quest) >= quest.amount then
+			if a and not state.quests.done[quest.id] and not a.notified and progress(state, quest) >= quest.amount
+				and (not quest.chapter or visible(state, quest)) then
 				a.notified = true
 				table.insert(msgs, "일지: 조건을 채웠다 — " .. quest.name)
 			end
@@ -548,6 +590,13 @@ return function(D, S)
 	-- [이야기 선택] kind "choice" 퀘스트에서 선택지를 고른다. 완료·보상은 기존 자동 정산이 처리한다.
 	function handlers.StoryChoose(state: any, p: any): (boolean, string)
 		local quest = type(p) == "table" and type(p.questId) == "string" and D.Quests.ById[p.questId]
+		if quest then
+			if state.quests.done[quest.id] then return false, "이미 완료한 퀘스트예요" end
+			if quest.chapter then
+				local allowed, reason = visible(state, quest)
+				if not allowed then return false, reason end
+			end
+		end
 		return D.Quests.Kit.choose(state, quest, type(p) == "table" and p.value or nil)
 	end
 

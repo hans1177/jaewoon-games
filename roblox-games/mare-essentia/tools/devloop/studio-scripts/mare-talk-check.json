@@ -61,7 +61,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "workspace:SetAttribute('DevCall','TalkNext') task.wait(2.8) local pg=game:GetService('Players').LocalPlayer.PlayerGui local t=pg:FindFirstChild('TalkText',true) local n=pg:FindFirstChild('TalkName',true) local me=pg:FindFirstChild('TalkPortraitCaptain',true) return 'TALK 2 name='..tostring(n and n.Text)..' me='..tostring(me and me.Visible)..' text='..tostring(t and string.sub(t.Text,1,90))"
+  "code": "local function __cut(s,n) s=tostring(s) if #s<=n then return s end return string.sub(s,1,(utf8.offset(s,0,n+1) or (n+1))-1) end workspace:SetAttribute('DevCall','TalkNext') task.wait(2.8) local pg=game:GetService('Players').LocalPlayer.PlayerGui local t=pg:FindFirstChild('TalkText',true) local n=pg:FindFirstChild('TalkName',true) local me=pg:FindFirstChild('TalkPortraitCaptain',true) return 'TALK 2 name='..tostring(n and n.Text)..' me='..tostring(me and me.Visible)..' text='..tostring(t and __cut(t.Text,90))"
  },
  {
   "type": "luau",
@@ -76,7 +76,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "workspace:SetAttribute('DevCall','TalkNext') task.wait(2.8) local pg=game:GetService('Players').LocalPlayer.PlayerGui local t=pg:FindFirstChild('TalkText',true) local n=pg:FindFirstChild('TalkName',true) local me=pg:FindFirstChild('TalkPortraitCaptain',true) return 'TALK 3 name='..tostring(n and n.Text)..' me='..tostring(me and me.Visible)..' text='..tostring(t and string.sub(t.Text,1,90))"
+  "code": "local function __cut(s,n) s=tostring(s) if #s<=n then return s end return string.sub(s,1,(utf8.offset(s,0,n+1) or (n+1))-1) end workspace:SetAttribute('DevCall','TalkNext') task.wait(2.8) local pg=game:GetService('Players').LocalPlayer.PlayerGui local t=pg:FindFirstChild('TalkText',true) local n=pg:FindFirstChild('TalkName',true) local me=pg:FindFirstChild('TalkPortraitCaptain',true) return 'TALK 3 name='..tostring(n and n.Text)..' me='..tostring(me and me.Visible)..' text='..tostring(t and __cut(t.Text,90))"
  },
  {
   "type": "luau",
@@ -91,7 +91,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "workspace:SetAttribute('DevCall','TalkNext') task.wait(2.8) local pg=game:GetService('Players').LocalPlayer.PlayerGui local t=pg:FindFirstChild('TalkText',true) local n=pg:FindFirstChild('TalkName',true) local me=pg:FindFirstChild('TalkPortraitCaptain',true) return 'TALK 4 name='..tostring(n and n.Text)..' me='..tostring(me and me.Visible)..' text='..tostring(t and string.sub(t.Text,1,90))"
+  "code": "local function __cut(s,n) s=tostring(s) if #s<=n then return s end return string.sub(s,1,(utf8.offset(s,0,n+1) or (n+1))-1) end workspace:SetAttribute('DevCall','TalkNext') task.wait(2.8) local pg=game:GetService('Players').LocalPlayer.PlayerGui local t=pg:FindFirstChild('TalkText',true) local n=pg:FindFirstChild('TalkName',true) local me=pg:FindFirstChild('TalkPortraitCaptain',true) return 'TALK 4 name='..tostring(n and n.Text)..' me='..tostring(me and me.Visible)..' text='..tostring(t and __cut(t.Text,90))"
  },
  {
   "type": "luau",
@@ -106,7 +106,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "workspace:SetAttribute('DevCall','TalkNext') task.wait(2.8) local pg=game:GetService('Players').LocalPlayer.PlayerGui local t=pg:FindFirstChild('TalkText',true) local n=pg:FindFirstChild('TalkName',true) local me=pg:FindFirstChild('TalkPortraitCaptain',true) return 'TALK 5 name='..tostring(n and n.Text)..' me='..tostring(me and me.Visible)..' text='..tostring(t and string.sub(t.Text,1,90))"
+  "code": "local function __cut(s,n) s=tostring(s) if #s<=n then return s end return string.sub(s,1,(utf8.offset(s,0,n+1) or (n+1))-1) end workspace:SetAttribute('DevCall','TalkNext') task.wait(2.8) local pg=game:GetService('Players').LocalPlayer.PlayerGui local t=pg:FindFirstChild('TalkText',true) local n=pg:FindFirstChild('TalkName',true) local me=pg:FindFirstChild('TalkPortraitCaptain',true) return 'TALK 5 name='..tostring(n and n.Text)..' me='..tostring(me and me.Visible)..' text='..tostring(t and __cut(t.Text,90))"
  },
  {
   "type": "luau",
@@ -121,7 +121,7 @@
  {
   "type": "luau",
   "ctx": "Client",
-  "code": "workspace:SetAttribute('DevCall','TalkNext') task.wait(2.8) local pg=game:GetService('Players').LocalPlayer.PlayerGui local t=pg:FindFirstChild('TalkText',true) local n=pg:FindFirstChild('TalkName',true) local me=pg:FindFirstChild('TalkPortraitCaptain',true) return 'TALK 6 name='..tostring(n and n.Text)..' me='..tostring(me and me.Visible)..' text='..tostring(t and string.sub(t.Text,1,90))"
+  "code": "local function __cut(s,n) s=tostring(s) if #s<=n then return s end return string.sub(s,1,(utf8.offset(s,0,n+1) or (n+1))-1) end workspace:SetAttribute('DevCall','TalkNext') task.wait(2.8) local pg=game:GetService('Players').LocalPlayer.PlayerGui local t=pg:FindFirstChild('TalkText',true) local n=pg:FindFirstChild('TalkName',true) local me=pg:FindFirstChild('TalkPortraitCaptain',true) return 'TALK 6 name='..tostring(n and n.Text)..' me='..tostring(me and me.Visible)..' text='..tostring(t and __cut(t.Text,90))"
  },
  {
   "type": "luau",

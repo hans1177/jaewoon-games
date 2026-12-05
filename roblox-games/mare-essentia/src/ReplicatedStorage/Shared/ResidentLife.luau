@@ -232,6 +232,11 @@ function L.needs(p, rows, hour: number)
 		if r.routine == "sleep" or r.routine == "rest" or r.routine == "sick" then lastSleepEnd = done end
 		if r.routine == "leisure" or r.routine == "lunch" or r.routine == "dinner" or r.routine == "stroll" or r.routine == "worship" then lastSocial = done end
 		if r.routine == "leisure" or r.routine == "stroll" or r.routine == "chores" then lastFun = done end
+		-- 실제 회복 일과만 반영하며 단순 몸짓은 충족으로 계산하지 않는다.
+		if r.tag == "need_hunger" then lastMeal = math.max(lastMeal, done - 1.8)
+		elseif r.tag == "need_energy" then lastSleepEnd = math.max(lastSleepEnd, done - 3)
+		elseif r.tag == "need_social" then lastSocial = math.max(lastSocial, done - 2)
+		elseif r.tag == "need_fun" then lastFun = math.max(lastFun, done - 2) end
 	end
 	local hungerRate, energyRate = p.hungerRate or 1, p.energyRate or 1
 	local social = p.social or 1
@@ -624,6 +629,46 @@ function L.agenda(p, times, weekday: number, dayIndex: number?)
 					break
 				end
 			end
+		end
+	end
+	-- [개인 자율 휴식] 작업 칸 일부를 욕구 회복 일정으로 바꾼다.
+	-- 기존 장소·이동·문화 습관·이벤트·첫 작업 단계 보존. 하루 최대 3회.
+	if event ~= "sick" then
+		local choices = {
+			{ "hunger", 28, "간식 먹기", { "taste", "drink" } },
+			{ "energy", 25, "잠깐 몸 쉬기", { "lean", "stretch" } },
+			{ "social", 20, "이웃과 안부 나누기", { "gossip", "listen" } },
+			{ "fun", 15, "기분 전환", { "stretch", "look" } },
+		}
+		local last = {}
+		local recovered, workSeen, i = 0, false, 1
+		while i <= #detailed and recovered < 3 do
+			local r = detailed[i]
+			local busy = r.routine == "work" or r.routine == "trade" or r.routine == "market_day"
+			local firstWork = r.routine == "work" and not workSeen
+			if r.routine == "work" then workSeen = true end
+			if busy and not firstWork and not r.from and not r.tag and r.t1 - r.t0 >= 0.55 then
+				local needs = L.needs(p, detailed, r.t0)
+				local key, label, kinds, score
+				for _, choice in choices do
+					local k, limit = choice[1], choice[2]
+					local urgency = (limit - needs[k]) / limit
+					if urgency > 0 and (not last[k] or r.t0 - last[k] >= 2) and (not score or urgency > score) then
+						key, label, kinds, score = k, choice[3], choice[4], urgency
+					end
+				end
+				if key then
+					local finish = r.t0 + 0.22
+					local recovery = { t0 = r.t0, t1 = finish, stop = r.stop, routine = "recovery",
+						label = label, kinds = kinds, tag = "need_" .. key }
+					last[key] = r.t0
+					r.t0 = finish
+					table.insert(detailed, i, recovery)
+					recovered += 1
+					i += 1
+				end
+			end
+			i += 1
 		end
 	end
 	return detailed, event
