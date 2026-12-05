@@ -9415,7 +9415,9 @@ function PortScene.build(info, onFacility)
 	-- 운하 수변은 교역소와 주점을 한쪽 물가에, 리스본은 항만청과 교역소를
 	-- 부두 입구 양편에 둔다. 두 항구 모두 학술 시설은 안쪽 필지에 둔다.
 	local fixedLots = londonLots
-		or (if info.portId == "amsterdam" then {
+		or (if info.portId == "busan" then {
+			trade = 1, board = 3, route = 2, harbor = 5, market = 4, tech = 6, codex = 7,
+		} elseif info.portId == "amsterdam" then {
 			trade = 1, board = 3, route = 2, harbor = 4, market = 5, tech = 6, codex = 7,
 		} elseif info.portId == "lisbon" then {
 			trade = 2, board = 3, route = 1, harbor = 4, market = 6, tech = 7, codex = 5,
@@ -9481,7 +9483,7 @@ function PortScene.build(info, onFacility)
 				elseif count >= 9 then 4 elseif count >= 4 then 3 elseif count >= 1 then 2 else 1
 			local development = info.development and tonumber(info.development.level)
 			local scriptedPort = info.portId == "london" or info.portId == "amsterdam" or info.portId == "lisbon"
-			local facilityTier = if scriptedPort and development then math.clamp(math.floor(development), 1, 5)
+			local facilityTier = if (scriptedPort or info.portId == "busan") and development then math.clamp(math.floor(development), 1, 5)
 				else math.min(sceneLevel, builtTier)
 			-- 실물경제가 침체하면 최고급 5단계 증축만 보류한다. 경제 수치·건설 상태는 그대로 둔다.
 			if not (scriptedPort and development) and nextSim and (tonumber(nextSim.prosperity) or 100) < 90 then
