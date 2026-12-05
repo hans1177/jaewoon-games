@@ -493,7 +493,8 @@ do
 	check("논은 등록 벼 모델", B.ruralCropAsset("rice", 1) == "veg_rice_mature")
 	check("옥수수밭은 옥수수 모델", B.ruralCropAsset("maize", 5) == "crops-cornstagec")
 	check("곡물 성장단계", B.ruralCropAsset("grain", 1) == "crops-wheatstagea" and B.ruralCropAsset("grain", 3) == "crops-wheatstageb")
-	check("차·후추·사탕수수 원본 부족 시 대용 금지", B.ruralCropAsset("tea", 5) == nil and B.ruralCropAsset("pepper", 5) == nil and B.ruralCropAsset("sugar", 5) == nil)
+	check("차·후추·사탕수수·면화·포도 생산품 모델 연결", B.ruralCropAsset("tea", 5) == "veg_crop_tea" and B.ruralCropAsset("pepper", 5) == "veg_crop_pepper" and B.ruralCropAsset("sugar", 5) == "veg_crop_sugarcane" and B.ruralCropAsset("cotton", 5) == "veg_crop_cotton" and B.ruralCropAsset("wine", 5) == "veg_crop_grape" and B.ruralCropAsset("raisins", 5) == "veg_crop_grape")
+	check("정확한 원본 부족 시 대용 금지", B.ruralCropAsset("coffee", 5) == nil and B.ruralCropAsset("spice", 5) == nil)
 	check("농산물 중복 없음", #B.ruralCrops({ "rice", "rice", "grain", "wheat" }) == 2)
 	check("빈 생산품은 경작 없음", #B.ruralCrops({}) == 0)
 end
