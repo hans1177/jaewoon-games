@@ -9482,8 +9482,8 @@ function PortScene.build(info, onFacility)
 			local builtTier = if count == nil then sceneLevel elseif count >= 16 then 5
 				elseif count >= 9 then 4 elseif count >= 4 then 3 elseif count >= 1 then 2 else 1
 			local development = info.development and tonumber(info.development.level)
-			local scriptedPort = info.portId == "london" or info.portId == "amsterdam" or info.portId == "lisbon"
-			local facilityTier = if (scriptedPort or info.portId == "busan") and development then math.clamp(math.floor(development), 1, 5)
+			local scriptedPort = info.portId == "busan" or info.portId == "london" or info.portId == "amsterdam" or info.portId == "lisbon"
+			local facilityTier = if scriptedPort and development then math.clamp(math.floor(development), 1, 5)
 				else math.min(sceneLevel, builtTier)
 			-- 실물경제가 침체하면 최고급 5단계 증축만 보류한다. 경제 수치·건설 상태는 그대로 둔다.
 			if not (scriptedPort and development) and nextSim and (tonumber(nextSim.prosperity) or 100) < 90 then
