@@ -142,6 +142,18 @@ def check_refined_private(game, candidate, target=None, resume=False):
             raise ValueError("RESIDENT_PRIVATE_TARGET_OR_PATH_INVALID")
         if target is not None:
             unified_key = original["assetKey"]
+    elif original["assetKey"].startswith("Relics/"):
+        name = original["assetKey"].split("/", 1)[1]
+        if (game.name != "mare-essentia" or name not in ["weapon-sword","weapon-spear","weapon-cutlass","weapon-doubleaxe","weapon-dagger","weapon-axe","weapon-bow","weapon-hammer","weapon-mace","weapon-crossbow","shield-round","shield-rectangle"]
+                or p != hold / "Relics" / (name + "-refined.glb")
+                or original["repositoryPath"] != str((game / "assets/relics" / (name + ".glb")).relative_to(repo))
+                or proof.get("license") != "CC0-1.0" or proof.get("parentSourceSha256") != original["sha256"]
+                or proof.get("sha256") != digest or proof.get("bytes") != len(data)
+                or proof.get("visualQualityApproved") is not False or proof.get("registrationApproved") is not False
+                or proof.get("nativeRuntimeVerified") is not False or (target is not None and not canonical_target)):
+            raise ValueError("REFINED_RELIC_TARGET_OR_PROVENANCE_INVALID")
+        if target is not None:
+            unified_key = "Relics/" + name + "-refined"
     elif target is not None and canonical_target and (
             "-refit-" in p.stem or "cannon" in proof or "plating" in proof):
         ship, cannon, plating = proof.get("shipBlueprintId"), proof.get("cannon"), proof.get("plating")
