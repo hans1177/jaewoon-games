@@ -8770,7 +8770,10 @@ export async function generateCandidateWithRecovery({prompt,model,responseFile='
       if(!allowFullRewrite){
         const fingerprint=rejectedSourcePatchFingerprint(candidate);
         const rejected=fingerprint?rejectedPatchHistory.get(fingerprint):null;
-        if(rejected?.error){
+        // 단일 모션은 동일 실행 코드라도 누락된 근거 보고를 보완하면 독립 검증할 수 있다.
+        // 다른 소스 오류와 일반 작업의 중복 차단은 그대로 유지한다.
+        const motionEvidenceRepair=singleMotionWorkUnit&&/^SINGLE_MOTION_(?:DEPTH_EVIDENCE_REQUIRED|UNGROUNDED_DEPTH|PRESERVATION_NOT_BOUND)/.test(clean(rejected?.error?.message));
+        if(rejected?.error&&!motionEvidenceRepair){
           console.log('VIBE2_REPEAT_REJECTED_PATCH_SKIP_QA='+attempt+':fingerprint='+fingerprint.slice(0,16));
           throw new Error(clean(rejected.error.message)||'REPEATED_REJECTED_SOURCE_PATCH');
         }
@@ -10127,8 +10130,9 @@ export async function runVibe2SourceWorker({cwd=process.cwd(),workOrderFile='.vi
   // [무모델] 인증된 외부 모델이 없더라도 위의 기존 결정론적 Web·진단·Roblox 수정은
   // 우선 검증한다. 실행 가능한 원본 변경이 없으면 AI 응답을 꾸며내지 않고 큐에 원인을 넘긴다.
   const noExternalModelAvailable=!specialistRoute.expertCandidates.some(row=>row.available);
+  const approvedLocalModelAvailable=clean(process.env.VIBE2_LOCAL_AI_OWNER_APPROVED).toLowerCase()==='true'&&Boolean(clean(process.env.VIBE2_LOCAL_MODEL_ID));
   if(!generated&&target==='roblox'
-    &&(clean(process.env.VIBE2_ROBLOX_NO_MODEL_ONLY).toLowerCase()==='true'||noExternalModelAvailable)
+    &&(clean(process.env.VIBE2_ROBLOX_NO_MODEL_ONLY).toLowerCase()==='true'||(noExternalModelAvailable&&!approvedLocalModelAvailable))
     &&!responseFile&&!(Array.isArray(responseFiles)&&responseFiles.some(Boolean))){
     const error=new Error('ROBLOX_NO_MODEL_SOURCE_REPAIR_UNAVAILABLE: verified responsible-source edit required; never fabricate or publish a model-free candidate');
     error.vibe2GenerationFailureClass='NO_MODEL_SOURCE_REPAIR_UNAVAILABLE';
