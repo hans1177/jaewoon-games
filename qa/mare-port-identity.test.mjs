@@ -696,7 +696,7 @@ test('원거리 주민은 위치와 보행 위상을 보존하고 관절 갱신�
   assert.match(walk, /local fullMotion = RunService:IsStudio\(\) or not motionEye/);
   assert.match(walk, /w\.trav = \(w\.trav or 0\) \+ walked\s+w\.gaitPhase = [^\n]+\s+end\s+--[^\n]*\n\s+if fullMotion or \(motionEye - pos\)\.Magnitude < motionRange then/);
   assert.match(walk, /if fullMotion or \(motionEye - w\.base\.Position\)\.Magnitude < motionRange then/);
-  assert.match(walk, /local close = not motionEye or \(motionEye - destination\)\.Magnitude < \(if UserInputService\.TouchEnabled then 105 else 155\)/);
+  assert.match(walk, /local close = not motionEye or \(motionEye - destination\)\.Magnitude < \(65 \+ 90 \* Pose\.visualScale\(\)\)/);
   assert.match(walk, /if close and now >= w\.groundCheckAt then/);
   assert.match(walk, /local pivot = CFrame\.new\(destination \+ Vector3\.new\(0, w\.groundOffset \+ bob, 0\)\)\s+\* CFrame\.Angles\(0, w\.hd, 0\) \* w\.base\.Rotation\s+w\.model:PivotTo\(pivot\)/);
   assert.match(scene, /if math\.max\(sz\.X, sz\.Y, sz\.Z\) < 4 then\s+d\.CastShadow = false/);
