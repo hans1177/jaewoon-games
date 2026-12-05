@@ -31691,6 +31691,10 @@
       },
       "verificationTiming": "POST_DEPLOYMENT",
       "ordinaryWebPreDeploymentQaGate": false,
+      "allGamesFirstDeploymentPriority": "EARLIEST_EXISTING_AUTHORIZED_DEPLOYMENT_AFTER_ONLY_MANDATORY_CHECKS",
+      "allGamesFirstDeploymentIncludesExistingPrivateNativeCandidate": true,
+      "allGamesFirstDeploymentPreservesPlatformHoldsAndFinalReleaseGates": true,
+      "allGamesMandatoryChecksOnly": true,
       "centralPolicyReadAndCredentialSafetyStillRequired": true,
       "successorDevelopment": {
         "source": "LATEST_MAIN_AFTER_OWNER_PATCH",
