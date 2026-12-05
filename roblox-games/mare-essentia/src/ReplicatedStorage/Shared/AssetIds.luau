@@ -916,7 +916,6 @@ return {
 	["Menu/field_attack"] = 113094397169945,
 	["Menu/field_dodge"] = 89494194387442,
 	["Menu/field_weapon"] = 125606729794656,
-	["Menu/field_weapon_swap"] = 78849420181684,
 	["Menu/harbor"] = 100298643418209,
 	["Menu/leather_grain"] = 127777859653607,
 	["Menu/map"] = 93853116099164,
