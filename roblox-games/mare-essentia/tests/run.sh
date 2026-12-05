@@ -80,8 +80,91 @@ PY
   elif [[ "$(LC_ALL=C sort "$scope_file")" == $'.github/workflows/owner-mare-essentia-assets.yml\nqa/vibe-engine-v8.test.mjs\nroblox-games/mare-essentia/assets/inbox-hold/People/resident-trial-review.json' ]]; then
     qa_scope=asset_metadata
   fi
+  # 보관 전용 원본 신규 쌍만 검사 범위를 제한한다. 등록/기존 파일/혼합 변경은 전체 검사.
+  if [[ -n "${MARE_QA_BASE:-}" ]]; then
+    motion_status=0
+    python3 - "$ROOT" "$scope_file" "$MARE_QA_BASE" "${1:-verify}" <<'PYMOTION' || motion_status=$?
+import hashlib, json, pathlib, re, struct, subprocess, sys, urllib.request
+root, scope, base, op = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3], sys.argv[4]
+repo = root.parents[1]
+def git(*args):
+    return subprocess.check_output(['git','-C',str(repo),*args])
+def need(ok, reason):
+    if not ok: raise ValueError(reason)
+prefix = 'roblox-games/mare-essentia/assets/inbox-hold/'
+confirmed = False
+try:
+    need(re.fullmatch(r'[0-9a-f]{40}',base) and git('rev-parse','HEAD^1').decode().strip()==base,'parent')
+    rows=[x.split('\t') for x in git('diff','--no-renames','--name-status',base,'HEAD','--').decode().splitlines()]
+    paths=scope.read_text().splitlines()
+    need(2<=len(rows)<=6 and all(len(x)==2 and x[0]=='A' for x in rows),'additions')
+    need(len(paths)==len(set(paths))==len(rows) and set(paths)=={x[1] for x in rows},'scope')
+    need(all(re.fullmatch(re.escape(prefix)+r'(Animals|People)/mesh2motion-animation-[a-z0-9_-]+\.glb(?:\.license\.json)?',p) for p in paths),'paths')
+    models=sorted(p for p in paths if p.endswith('.glb'))
+    need(set(paths)==set(models+[p+'.license.json' for p in models]),'pairs')
+    confirmed=True
+    if op!='scope':
+        pin='017169ae6f7574d8fa75d893c38c2776386ca40b'
+        raw='https://raw.githubusercontent.com/Mesh2Motion/mesh2motion-app/'+pin+'/'
+        web='https://github.com/Mesh2Motion/mesh2motion-app/blob/'+pin+'/'
+        def download(path, limit):
+            with urllib.request.urlopen(raw+path,timeout=20) as response:
+                need(response.geturl()==raw+path,'redirect')
+                data=response.read(limit+1)
+            need(0<len(data)<=limit,'source size')
+            return data
+        def blob(data):
+            return hashlib.sha1(('blob %d\0'%len(data)).encode()+data).hexdigest()
+        license_hash=blob(download('LICENSE-CC0.MD',100000))
+        need(license_hash=='94ad1fbd6db91a77e2890ebf92c868a1201308a6','license snapshot')
+        inventory=git('ls-tree','-r','HEAD').decode().splitlines()
+        blocked=json.loads((repo/'company-learning/platform-release-roadmap.json').read_text())['livingMotionVisualQualityContract']['assetAdaptation']['contentSafety']['blockedAssets']
+        forbidden={h for item in blocked for h in item.get('sha256',[])}
+        for p in models:
+            for n in (p,p+'.license.json'):
+                need(git('ls-tree','HEAD','--',n).decode().startswith('100644 blob ') and not (repo/n).is_symlink(),'regular file')
+            data=(repo/p).read_bytes()
+            m=json.loads((repo/(p+'.license.json')).read_text())
+            family=m['sourceRigFamily']
+            need(re.fullmatch(r'[a-z0-9_-]+',family) and (p.startswith(prefix+'People/')==(family=='human')),'family')
+            match=re.fullmatch(re.escape(web+'static/assets/'+family+'/animations/')+r'([a-zA-Z0-9_-]+\.glb)',m['source'])
+            need(match and pathlib.Path(p).stem=='mesh2motion-animation-'+family+'-'+pathlib.Path(match.group(1)).stem.lower(),'official source')
+            need(m['license']=='CC0-1.0' and m['commercialUseAllowed'] is True and m['author']=='Mesh2Motion project' and m['licenseSource']==web+'LICENSE-CC0.MD' and m['licenseGitBlobSha']==license_hash,'rights')
+            need(m['registration']=='SOURCE_ONLY_RIG_NOT_UPLOAD_TARGET' and all(m.get(k) is False for k in ('registrationApproved','speciesVerified','originalModelHandcraftedVerified','actualRobloxRuntimeVerified','visualQualityApproved','robloxPublishedVerified')),'no promotion')
+            sha=hashlib.sha256(data).hexdigest(); bid=blob(data)
+            need(20<=len(data)<=20*1024*1024 and m['bytes']==len(data) and sha==m['sourceSha256']==m['originalSha256'] and sha not in forbidden and bid==m['pinnedBlobSha'],'hash/size')
+            need(sum(line.split('\t',1)[0].split()[-1]==bid for line in inventory)==1,'duplicate')
+            need(data==download('static/assets/'+family+'/animations/'+match.group(1),20*1024*1024),'original bytes')
+            magic,version,total=struct.unpack_from('<4sII',data)
+            need(magic==b'glTF' and version==2 and total==len(data),'GLB header')
+            offset=12; chunks=[]
+            while offset<len(data):
+                size,kind=struct.unpack_from('<II',data,offset);offset+=8
+                need(size%4==0 and offset+size<=len(data),'GLB chunk')
+                chunks.append((kind,data[offset:offset+size]));offset+=size
+            need(len(chunks)==2 and chunks[0][0]==0x4e4f534a and chunks[1][0]==0x004e4942,'GLB chunks')
+            model=json.loads(chunks[0][1]);nodes=model['nodes'];accessors=model['accessors']
+            clips=[a for a in model['animations'] if a.get('name')==m['sourceAnimationName']]
+            need(len(nodes)==m['sourceNodeCount'] and len(clips)==1 and len(clips[0]['channels'])==m['sourceAnimationChannels']>0,'motion data')
+            for a in model['animations']:
+                for c in a['channels']:
+                    t=c['target'];s=a['samplers'][c['sampler']]
+                    need(0<=t['node']<len(nodes) and t['path'] in ('translation','rotation','scale','weights') and 0<=s['input']<len(accessors) and 0<=s['output']<len(accessors),'channel references')
+            print('MARE_MOTION_ORIGINAL_VERIFIED='+p)
+except (OSError,ValueError,KeyError,IndexError,TypeError,struct.error,subprocess.CalledProcessError) as exc:
+    if confirmed and op!='scope': print('MARE_MOTION_ORIGINAL_REJECTED='+str(exc),file=sys.stderr)
+    sys.exit(2 if confirmed and op!='scope' else 1)
+PYMOTION
+    if [[ "$motion_status" == 0 ]]; then qa_scope=motion_original
+    elif [[ "$motion_status" != 1 ]]; then exit 1; fi
+  fi
 fi
 if [[ "${1:-}" == scope ]]; then printf '%s\n' "$qa_scope"; exit 0; fi
+if [[ "$qa_scope" == motion_original && "${1:-}" == "" ]]; then
+  echo "MARE_DEVELOPMENT_QA_SCOPE=motion_original"
+  echo "MARE_QA_DEFERRED=UNBOUND_ORIGINAL_ONLY"
+  exit 0
+fi
 # 문서만 변경된 정확한 PR은 기존 보안/전체 공통 검사에 맡기고 Luau 시뮬레이션을 반복하지 않는다.
 if [[ "$qa_scope" == art_docs && "${1:-}" == "" ]]; then
   git -C "$ROOT" diff --check HEAD^1 HEAD --
