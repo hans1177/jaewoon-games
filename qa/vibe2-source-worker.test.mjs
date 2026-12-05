@@ -1681,6 +1681,7 @@ test('single motion generation sends the required patch schema through the appro
   assert.match(requests[0].url,/^https:\/\/generativelanguage\.googleapis\.com\//);
   const sentPrompt=requests[0].body.contents[0].parts[0].text;
   assert.ok(sentPrompt.includes('Required response schema: '+JSON.stringify(singleMotionResponseSchema())));
+  assert.equal(requests[0].body.generationConfig.responseMimeType,'application/json');
   assert.equal(result.generation.completionMode,'JSON_SINGLE_MOTION');
   assert.equal(result.candidateValidation.runtimeVerified,false);
 });

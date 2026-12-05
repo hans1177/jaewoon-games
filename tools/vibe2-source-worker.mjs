@@ -9083,6 +9083,8 @@ export async function requestLocalModel(prompt,{model=DEFAULT_MODEL,responseFile
     apiKey:key,
     contents:[{role:'user',parts:[{text:String(prompt)}]}],
     maxOutputTokens:maxPredict,timeoutMs,temperature,preferredRole:'CODE_REPAIR',
+    // 단일 모션은 기존 엄격한 후보 검증에 맞는 JSON 응답만 요청한다.
+    responseMimeType:completionMode==='JSON_SINGLE_MOTION'?'application/json':null,
     specialistDepartment:specialistDepartment||'DEVELOPMENT',
     specialistTask:specialistTask||String(prompt).slice(0,1600),
     specialistFiles,verifiedOutcomes
