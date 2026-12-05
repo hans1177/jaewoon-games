@@ -145,6 +145,13 @@ function B.ruralCropAsset(product, level)
 	if product == "rice" then return "veg_rice_mature" end
 	if product == "maize" then return "crops-cornstagec" end
 	if product == "grain" then return if level >= 3 then "crops-wheatstageb" else "crops-wheatstagea" end
+	-- 목표 폭(스터드)은 실제 제작 모델의 가로 길이와 재배 형태를 유지한다.
+	-- PortScene은 등록 번호가 있을 때만 복제한다. 입고 전에는 빈 필지로 유지.
+	if product == "tea" then return "veg_crop_tea", 8.3 end
+	if product == "pepper" then return "veg_crop_pepper", 3.5 end
+	if product == "sugar" then return "veg_crop_sugarcane", 5.6 end
+	if product == "cotton" then return "veg_crop_cotton", 5.3 end
+	if product == "wine" or product == "raisins" then return "veg_crop_grape", 7.6 end
 	return nil
 end
 
