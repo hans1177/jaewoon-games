@@ -10,7 +10,9 @@ return function(D, S)
 	end
 
 	local function hasHere(state, kind)
-		return F.has(kind, state.portId, hereLevel(state))
+		local minimum = F.visitMinimum(kind, state.portId)
+		local development = if minimum and minimum > 1 then S.Village.portDev(state, state.portId) else nil
+		return F.has(kind, state.portId, hereLevel(state), development and development.level)
 	end
 
 	-- 은행 --------------------------------------------------------------
