@@ -465060,11 +465060,150 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_ca69772f81d677117495e945",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17237",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "df4257153c90e6f3b35b5eda6f2368b282091531",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17237,
+        "baseBranch": "main",
+        "headBranch": "mare/register-busan-models",
+        "baseSha": "df4257153c90e6f3b35b5eda6f2368b282091531",
+        "headSha": "06782e82b856ce2ce1a56ee40bf26d5e00944e60",
+        "mergeCommitSha": "5f1926a70c2eab230ebfa26ce1deddd6db81d6c5",
+        "mergedAt": "2026-12-05T13:44:33Z",
+        "authorLogin": "hans1177",
+        "titleHash": "c2be11792dbee28645915d467044731c671a768e3b80a58a28423d1cb6616bfe",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare/register-busan-models",
+        "candidateSha": "06782e82b856ce2ce1a56ee40bf26d5e00944e60"
+      },
+      "changeStats": {
+        "changedFileCount": 15,
+        "codingRelevantFileCount": 10,
+        "addedLineCount": 1251,
+        "deletedLineCount": 545,
+        "changedFiles": [
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/relic-refined-review.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-axe.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-axe.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-bow.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-bow.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-crossbow.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-crossbow.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-dagger.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-dagger.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-mace.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-mace.glb.license.json",
+          "tools/devloop/register_asset.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/relic-refined-review.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-axe.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-bow.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-crossbow.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-dagger.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-mace.glb.license.json",
+          "tools/devloop/register_asset.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17237",
+        "merge-commit:5f1926a70c2eab230ebfa26ce1deddd6db81d6c5",
+        "base-main:df4257153c90e6f3b35b5eda6f2368b282091531"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3551
+    "total": 3552
   }
 }
