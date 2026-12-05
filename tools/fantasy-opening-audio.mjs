@@ -81,13 +81,18 @@ if(!(receipt.sha256===sha&&/^[1-9]\d*$/.test(String(receipt.assetId)))){
   save();
   console.log('OPENING_AUDIO_UPLOADED='+assetId);
 }
-if(!receipt.universeUseGrantVerified){
+if(receipt.universeUseGrantVerified!==true||String(receipt.universeId)!==universeId){
   const grant=await request('https://apis.roblox.com/asset-permissions-api/v1/assets/permissions',{
     method:'PATCH',headers:{'x-api-key':key,'content-type':'application/json'},
     body:JSON.stringify({subjectType:'Universe',subjectId:universeId,action:'Use',
       requests:[{assetId:Number(receipt.assetId),grantToDependencies:true}]}),
   });
-  if(grant.errors?.length)throw Error('OPENING_AUDIO_UNIVERSE_PERMISSION_REJECTED');
+  const granted=Array.isArray(grant.successAssetIds)&&grant.successAssetIds.some(id=>String(id)===String(receipt.assetId))
+    &&(!Array.isArray(grant.errors)||grant.errors.length===0);
+  const already=Array.isArray(grant.errors)&&grant.errors.length===1
+    &&String(grant.errors[0].assetId)===String(receipt.assetId)&&grant.errors[0].code==='AlreadyHasAccess';
+  if(!granted&&!already)throw Error('OPENING_AUDIO_UNIVERSE_PERMISSION_REJECTED');
+  receipt.universeId=universeId;
   receipt.universeUseGrantVerified=true;
   save();
   console.log('OPENING_AUDIO_UNIVERSE_USE_GRANTED='+universeId);

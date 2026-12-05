@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 파일명: tools/vibe-cc0-library.mjs
 // 로컬 CC0 라이브러리(예: E 드라이브 러너의 E:\jaewoon-cc0-library) 관리. 팩(첫 단계 폴더)마다 CC0 증거를 확인해 색인하고,
-// 오너가 승인한 팩만 변형 연습장의 부모/부품으로 내준다. 스캔은 절대 승인하지 않는다(오너 규칙: 승인은 사람이).
+// 기존 승인 장부의 팩만 연습용 부모/부품으로 내준다. 검증된 자동 다운로드는 기존 승인 함수를 사용하며 스캔 자체는 승인하지 않는다.
 // 폴더 구조:  <라이브러리>/<팩 이름>/...모델·이미지...   +  팩 안에 LICENSE 파일 또는 provenance.json
 //             <라이브러리>/_inbox/*.zip  ← 직접 받을 수 없는 출처(itch.io·kenney.nl 등)의 zip을 여기에 넣으면 ingest가 팩으로 푼다
 // 사용: node tools/vibe-cc0-library.mjs scan   [--dir <라이브러리>]
@@ -58,7 +58,7 @@ export function checkLicense(packDir){
   return {ok:false,reason:'NO_CC0_EVIDENCE'};
 }
 
-export function scanLibrary(dir){
+export function scanLibrary(dir,{persist=true}={}){
   const packs=[];
   for(const e of fs.existsSync(dir)?fs.readdirSync(dir,{withFileTypes:true}):[]){
     if(!e.isDirectory()||e.name.startsWith('_')||e.name.startsWith('.'))continue;
@@ -73,13 +73,60 @@ export function scanLibrary(dir){
       models:files.filter(f=>f.kind==='model').length,images:files.filter(f=>f.kind==='image').length,audio:files.filter(f=>f.kind==='audio').length,motion:files.filter(f=>f.kind==='motion').length,files});
   }
   const index={version:1,scannedAt:new Date().toISOString(),packs};
-  fs.writeFileSync(path.join(dir,'library-index.json'),JSON.stringify(index,null,1));
+  if(persist)fs.writeFileSync(path.join(dir,'library-index.json'),JSON.stringify(index,null,1));
   return index;
+}
+
+// 중앙 등록부와 기존 원본 색인을 함께 조회한다. 보유 판정은 다운로드 생략용이며 게임 승격 권한이 아니다.
+export function ownedSourceIds(registry,repoRoot,dir){
+  const sources=registry?.externalSources||[],owned=new Set();
+  const url=v=>String(v||'').replace(/\/+$/,'');
+  const isCc0=v=>/^CC0(?:-1\.0)?$/i.test(String(v||''));
+  const hash=v=>/^[a-f0-9]{64}$/i.test(String(v||''))?String(v).toLowerCase():null;
+  const verifiedFile=(rel,digest)=>{
+    if(!hash(digest)||typeof rel!=='string')return false;
+    const root=path.resolve(repoRoot),file=path.resolve(root,rel);
+    if(!file.startsWith(root+path.sep))return false;
+    try{return fs.realpathSync(file).startsWith(fs.realpathSync(root)+path.sep)&&fs.lstatSync(file).isFile()&&sha256(file)===hash(digest)}catch{return false}
+  };
+  const match=(src,proof,hashes=[])=>{
+    const pin=hash(src.downloadSha256),known=[proof.sourceSha256,proof.sourceArchiveSha256,...hashes].map(hash).filter(Boolean);
+    if(pin)return known.includes(pin);
+    return Boolean((proof.sourceId&&proof.sourceId===src.id)||(proof.id&&proof.id===src.id)||
+      (proof.sourceUrl&&url(proof.sourceUrl)===url(src.sourceUrl)));
+  };
+  // 이름이 달라도 등록기가 기록한 출처와 실제 보유 파일로 확인한다. 미승격 원본도 재다운로드하지 않는다.
+  for(const pack of scanLibrary(dir,{persist:false}).packs){
+    if(!pack.licenseOk||!pack.files.some(f=>f.bytes>0))continue;
+    let proof={sourceId:pack.sourceId,sourceUrl:pack.sourceUrl};
+    try{proof={...proof,...JSON.parse(fs.readFileSync(path.join(dir,pack.name,'provenance.json'),'utf8'))}}catch{}
+    for(const src of sources)if(match(src,proof,pack.files.map(f=>f.sha256)))owned.add(src.id);
+  }
+  // 중앙 원본 팩은 등록부가 가리키는 원본 매니페스트의 전체 파일 해시가 실제로 맞을 때만 보유로 판정한다.
+  for(const row of sources){
+    if(row.acquisitionState!=='ACQUIRED_ORIGINAL_FILES'||!row.localManifest||!isCc0(row.license)||row.gameUseForbidden||row.securityBlocked||row.quarantined)continue;
+    let manifest;
+    try{const root=path.resolve(repoRoot),p=path.resolve(root,row.localManifest);if(!p.startsWith(root+path.sep)||!fs.realpathSync(p).startsWith(fs.realpathSync(root)+path.sep))continue;manifest=JSON.parse(fs.readFileSync(p,'utf8'))}catch{continue}
+    const entry=manifest.sources?.find(s=>s.id===row.id.replace(/^acquired-/,'' )||s.id===row.id);
+    if(!entry||!isCc0(entry.license)||!entry.sourceFiles?.length||!entry.sourceFiles.every(f=>verifiedFile(f.path,f.sha256)))continue;
+    const proof={...entry,sourceId:entry.id,sourceUrl:row.sourceUrl};
+    for(const src of sources)if(match(src,proof))owned.add(src.id);
+  }
+  // 개별 자산은 동일한 원본 해시일 때만 중복 차단한다. 팩 일부가 있다는 이유로 전체 팩을 차단하지 않는다.
+  const pins=new Map(sources.filter(s=>hash(s.downloadSha256)).map(s=>[s.id,hash(s.downloadSha256)]));
+  for(const a of registry?.assets||[]){
+    if(!isCc0(a.license)||a.securityBlocked||a.quarantined||a.gameUseForbidden)continue;
+    const digest=hash(a.sourceSha256||a.sourceHash);
+    if(!digest||![...pins.values()].includes(digest))continue;
+    if(!(a.sourceFiles||[]).some(f=>verifiedFile(f,digest)))continue;
+    for(const [id,pin] of pins)if(pin===digest)owned.add(id);
+  }
+  return owned;
 }
 
 const approvalPath=dir=>path.join(dir,'library-approved.json');
 export function readApprovals(dir){try{return JSON.parse(fs.readFileSync(approvalPath(dir),'utf8'))}catch{return {packs:{}}}}
-// 승인은 사람이 --by 로 이름을 남길 때만. CC0 증거가 없는 팩은 승인할 수 없다.
+// 승인 주체를 기록한다. 다운로드 실행기는 검증 원본에 한해 자동 승인하며 CC0 증거 없는 팩은 거부한다.
 export function approvePack(dir,name,by){
   if(!by||!String(by).trim())throw new Error('APPROVER_REQUIRED');
   const idx=scanLibrary(dir),pack=idx.packs.find(p=>p.name===name);
@@ -123,6 +170,12 @@ export function ingestInbox(dir,{source=null,registry=null}={}){
   if(!fs.existsSync(inbox))return done;
   for(const z of fs.readdirSync(inbox).filter(n=>/\.zip$/i.test(n))){
     const name=z.replace(/\.zip$/i,'').replace(/[^\w.-]+/g,'-'),dest=path.join(dir,name);
+    const archiveSha256=sha256(path.join(inbox,z));
+    const duplicate=scanLibrary(dir,{persist:false}).packs.find(pack=>{
+      if(!pack.licenseOk||!pack.files.some(f=>f.bytes>0))return false;
+      try{return JSON.parse(fs.readFileSync(path.join(dir,pack.name,'provenance.json'),'utf8')).sourceSha256===archiveSha256}catch{return false}
+    });
+    if(duplicate){done.push({zip:z,status:'SKIPPED_EXISTS',pack:duplicate.name});continue}
     if(fs.existsSync(dest)){done.push({zip:z,status:'SKIPPED_EXISTS'});continue}
     fs.mkdirSync(dest,{recursive:true});
     const r=extractZipSafe(path.join(inbox,z),dest);
@@ -130,12 +183,13 @@ export function ingestInbox(dir,{source=null,registry=null}={}){
     const src=source&&registry?.externalSources?.find(s=>s.id===source);
     if(src){
       if(!/^CC0(?:-1\.0)?$/i.test(src.license||'')){fs.rmSync(dest,{recursive:true,force:true});done.push({zip:z,status:'SOURCE_NOT_CC0'});continue}
-      fs.writeFileSync(path.join(dest,'provenance.json'),JSON.stringify({license:'CC0',sourceId:src.id,sourceUrl:src.sourceUrl,licenseEvidenceUrl:src.licenseEvidenceUrl,family:src.category||'PROP',ingestedAt:new Date().toISOString(),ingestedFrom:'_inbox'},null,1));
+      fs.writeFileSync(path.join(dest,'provenance.json'),JSON.stringify({license:'CC0',sourceId:src.id,sourceUrl:src.sourceUrl,licenseEvidenceUrl:src.licenseEvidenceUrl,family:src.category||'PROP',ingestedAt:new Date().toISOString(),ingestedFrom:'_inbox',sourceSha256:archiveSha256},null,1));
     }
     const lic=checkLicense(dest);
     if(!lic.ok){fs.rmSync(dest,{recursive:true,force:true});done.push({zip:z,status:'REJECTED_NO_CC0_EVIDENCE',reason:lic.reason});continue}
     done.push({zip:z,status:'INGESTED',pack:name});
   }
+  if(done.some(x=>x.status==='INGESTED'))scanLibrary(dir);
   return done;
 }
 

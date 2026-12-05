@@ -902,8 +902,9 @@ jobs:
           const registry=JSON.parse(git('show',revision+':assets/roblox/common-registered-external-assets-v1.json'));
           if(registry.license!=='CC0-1.0'||registry.rules?.requireUniverseGrantForEachGame!==true)
             throw new Error('ROBLOX_CC0_REGISTRY_AUTHORITY_INVALID');
-          const gamePaths=git('ls-tree','-r','--name-only',revision,'--',sourceRoot)
-            .split('\n').filter(file=>file.startsWith(sourceRoot+'/')&&/\.(?:luau)$/.test(file));
+          const gameTreePaths=git('ls-tree','-r','--name-only',revision,'--',sourceRoot)
+            .split('\n').filter(file=>file.startsWith(sourceRoot+'/'));
+          const gamePaths=gameTreePaths.filter(file=>/\.(?:luau|lua)$/.test(file));
           const gameCode=gamePaths.map(file=>git('show',revision+':'+file)).join('\n');
           const selected=[];
           for(const row of registry.registeredAssets||[]){
@@ -948,15 +949,58 @@ jobs:
               selected.push(row.assetId);
             }
           }
-          const assetIds=[...new Set(selected)];
-          if(assetIds.length){
+          // [게임별 등록 장부] 기존 등록기가 발급한 실제 모델 중 원본 SHA256이 고정된
+          // 현재 게임의 소비 모델만 공용 모델과 동일한 Universe 권한 검증에 연결한다.
+          const gameRegistryPath=sourceRoot+'/assets-registered.json';
+          if(gameTreePaths.includes(gameRegistryPath)){
+            const gameRegistry=JSON.parse(git('show',revision+':'+gameRegistryPath));
+            const eligible=Object.entries(gameRegistry.assets||{}).filter(([,row])=>
+              row?.assetType==='Model'&&row.license==='CC0-1.0'
+              &&row.usePermissionGranted===true&&row.sourceSha256
+              &&/^[1-9][0-9]*$/.test(String(row.assetId||''))
+              &&new RegExp('(^|[^0-9])'+String(row.assetId)+'([^0-9]|$)').test(gameCode));
+            if(eligible.length){
+              const gameId=String(process.env.GAME_ID||'');
+              const target=JSON.parse(git('show',revision+':'+sourceRoot+'/experience-target.json'));
+              if(gameRegistry.schema!==1||sourceRoot!=='roblox-games/'+gameId
+                ||target.gameId!==gameId||(gameRegistry.gameId!=null&&gameRegistry.gameId!==gameId)
+                ||! /^[1-9][0-9]*$/.test(String(target.universeId||''))
+                ||String(target.universeId)!==String(process.env.ROBLOX_UNIVERSE_ID)
+                ||String(target.placeId)!==String(process.env.ROBLOX_PLACE_ID)
+                ||String(gameRegistry.universeId)!==String(target.universeId))
+                throw new Error('ROBLOX_GAME_ASSET_REGISTRY_TARGET_MISMATCH');
+              const hashes=new Map(),identities=new Map();
+              for(const [key,row] of eligible){
+                const source=String(row.source||''),id=Number(row.assetId);
+                if(!Number.isSafeInteger(id)||! /^[a-f0-9]{64}$/.test(row.sourceSha256)
+                  ||!source.startsWith(sourceRoot+'/assets/')||source.split('/').includes('..')
+                  ||! /^[a-zA-Z0-9_./-]+\.(?:glb|fbx)$/i.test(source)||!gameTreePaths.includes(source))
+                  throw new Error('ROBLOX_GAME_ASSET_REGISTRY_SOURCE_INVALID:'+key);
+                if(identities.has(id)&&identities.get(id)!==row.sourceSha256)
+                  throw new Error('ROBLOX_GAME_ASSET_REGISTRY_ID_CONFLICT:'+key);
+                identities.set(id,row.sourceSha256);
+                if(!hashes.has(source)){
+                  const data=execFileSync('git',['show',revision+':'+source],{timeout:30000,maxBuffer:64*1024*1024});
+                  hashes.set(source,crypto.createHash('sha256').update(data).digest('hex'));
+                }
+                if(hashes.get(source)!==row.sourceSha256)
+                  throw new Error('ROBLOX_GAME_ASSET_REGISTRY_SOURCE_HASH_MISMATCH:'+key);
+                selected.push(id);
+              }
+              console.log('ROBLOX_GAME_ASSET_REGISTRY_VERIFIED='+eligible.length);
+            }
+          }
+          const selectedIds=[...new Set(selected)];
+          if(selectedIds.length){
             // Verified CC0 models still require explicit Roblox Universe grants.
             // If this Open Cloud key has no grant rights, block instead of switching accounts.
             const url='https://apis.roblox.com/asset-permissions-api/v1/assets/permissions';
-            const body=JSON.stringify({subjectType:'Universe',subjectId:String(process.env.ROBLOX_UNIVERSE_ID),
-              action:'Use',requests:assetIds.map(assetId=>({assetId,grantToDependencies:true}))});
             const apiKey=String(process.env.ROBLOX_OPEN_CLOUD_API_KEY||'').trim();
             if(!apiKey)throw new Error('ROBLOX_CC0_GRANT_OPEN_CLOUD_API_KEY_REQUIRED');
+            for(let offset=0;offset<selectedIds.length;offset+=50){
+            const assetIds=selectedIds.slice(offset,offset+50);
+            const body=JSON.stringify({subjectType:'Universe',subjectId:String(process.env.ROBLOX_UNIVERSE_ID),
+              action:'Use',requests:assetIds.map(assetId=>({assetId,grantToDependencies:true}))});
             // [인증] 유니버스 자산 사용 권한도 현재 Open Cloud 키로만 검증한다.
             const request=async headers=>fetch(url,{method:'PATCH',headers,body,signal:AbortSignal.timeout(30000)});
             const decode=async result=>result.json().catch(()=>({}));
@@ -978,7 +1022,8 @@ jobs:
               throw new Error('ROBLOX_CC0_UNIVERSE_GRANT_INCOMPLETE_HTTP_'+(grant?.status||0));
             }
             console.log('ROBLOX_CC0_UNIVERSE_GRANT_AUTHORITY='+authority);
-            console.log('ROBLOX_CC0_UNIVERSE_GRANT_ACCEPTED='+assetIds.length);
+            }
+            console.log('ROBLOX_CC0_UNIVERSE_GRANT_ACCEPTED='+selectedIds.length);
           }else console.log('ROBLOX_CC0_UNIVERSE_GRANT=NO_REGISTERED_ACTOR_USE');
           const result=await publishRobloxPlace({plan,retryDelaysMs:[]});
           console.log(`ROBLOX_V3_STATE=${result.state}`);

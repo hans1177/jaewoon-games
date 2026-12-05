@@ -140,7 +140,11 @@ local function poseTree(node, transforms, root, easing)
 	pose.EasingStyle = easing or Enum.PoseEasingStyle.Linear
 	pose.EasingDirection = Enum.PoseEasingDirection.InOut
 	if root then
-		root:AddPose(pose)
+		if root:IsA("Keyframe") then
+			root:AddPose(pose)
+		else
+			root:AddSubPose(pose)
+		end
 	end
 	for _, child in ipairs(node.children or {}) do
 		poseTree(child, transforms, pose, easing)

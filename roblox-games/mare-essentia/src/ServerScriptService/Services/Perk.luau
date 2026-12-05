@@ -31,6 +31,127 @@ return function(D, S)
 		return state.affinity[companionId] or 0
 	end
 
+	-- 해전 직책 패시브: 기존 친밀도·직책 보정과 분리, 적합하게 배치한 동료만 활성.
+	-- 소폭의 숙련 보너스(1~3%), 응급 정비·치료는 승리 후 해당 전투 손실에 한해 한 번.
+	local DUTY = {
+		helm = { name = "항로 조율", effect = "해전 이동 속도", field = "speed" },
+		gunner = { name = "정밀 포격", effect = "포격 위력", field = "cannon" },
+		mate = { name = "전술 지휘", effect = "백병전 위력", field = "melee" },
+		scholar = { name = "피해 분석", effect = "해전 선체 피해 감소", field = "pump" },
+		boatswain = { name = "응급 정비", effect = "승리 후 이번 전투 기함 손실 일부 복구", field = "repair" },
+		surgeon = { name = "부상자 치료", effect = "승리 후 이번 전투 선원 손실 일부 복구", field = "medic" },
+	}
+	-- 동료의 해전 지원은 배치된 직책과 별개다. 기존 고유 전문 분야와 선박 직책 추천은 보존한다.
+	local COMBAT_PROFESSION = {
+		t_priest = "clergy", t_nun = "clergy", t_monk = "clergy", t_bhikkhuni = "clergy", t_pilgrim = "clergy",
+		t_purser = "merchant", h_netherlands = "merchant", h_ottoman = "merchant", n_ottoman = "merchant", n_netherlands = "merchant",
+		h_england = "scholar", h_japan = "scholar", h_portugal = "helm",
+	}
+	local COMBAT_SUPPORT = {
+		clergy = { name = "위로의 기도", effect = "승리 후 선원 손실에 비례한 사기 회복", field = "morale" },
+		merchant = { name = "비상 보급", effect = "승리 후 보급품을 사용해 부상 선원 추가 치료", field = "supplies" },
+	}
+	local DUTY_THRESHOLDS = { 0, 5, 15, 30, 50 }
+	local DUTY_NAMES = { "초보", "숙련", "전문가", "달인", "거장" }
+	local function dutyInfo(state, id, companionCombat)
+		local station = Sp.CompanionStation[id]
+		local profession = if companionCombat then COMBAT_PROFESSION[id] or station else station
+		local def = profession and (COMBAT_SUPPORT[profession] or DUTY[profession])
+		if not def then return nil end
+		local xp = math.clamp((state.companionDutyXp or {})[id] or 0, 0, 50)
+		local level = 1
+		for i, threshold in DUTY_THRESHOLDS do if xp >= threshold then level = i end end
+		local recovery = def.field == "repair" or def.field == "medic" or def.field == "morale" or def.field == "supplies"
+		local rate = if recovery then 0.05 + 0.025 * (level - 1) else 0.01 + 0.005 * (level - 1)
+		return { id = id, companionName = Sp.CompanionById[id].name, station = station, name = def.name, effect = def.effect, field = def.field, rate = rate,
+			level = level, rank = DUTY_NAMES[level], xp = xp, nextXp = DUTY_THRESHOLDS[level + 1],
+			active = table.find(state.companions, id) ~= nil and (companionCombat == true or state.stations[station] == id),
+			condition = if recovery then "승리 및 해당 손실 발생 시 전투당 1회" else "해전 중 상시" }
+	end
+
+	local function navalDuty(state, companionCombat)
+		local out = { speed = 0, cannon = 0, melee = 0, pump = 0, repair = 0, medic = 0, morale = 0, supplies = 0, entries = {} }
+		local byField = {}
+		for _, station in Sp.Stations do
+			local id = state.stations[station.id]
+			local info = id and dutyInfo(state, id)
+			if info and info.active then
+				out[info.field] = info.rate
+				byField[info.field] = info
+			end
+		end
+		if companionCombat then
+			for _, id in state.companions do
+				local info = dutyInfo(state, id, true)
+				-- 동일 효과는 가장 강한 한 명만 적용해 기존 직책 효과와 이중 가산하지 않는다.
+				if info and info.active and info.rate > out[info.field] then
+					out[info.field] = info.rate
+					byField[info.field] = info
+				end
+			end
+		end
+		for _, field in { "speed", "cannon", "melee", "pump", "repair", "medic", "morale", "supplies" } do
+			if byField[field] then table.insert(out.entries, byField[field]) end
+		end
+		return out
+	end
+
+	-- 일반 해전과 보스전의 승리 정산에서만 실행. 출격 당시 직책과 실제 손실을 기준으로 한 번 복구.
+	local function settleNavalDuty(state, pb, msgs)
+		if pb.winner ~= "a" or not pb.duty then return end
+		state.companionDutyXp = state.companionDutyXp or {}
+		-- 이번 해전 정산의 실제 발동 결과. 저장 키나 클라이언트 보상 권한은 추가하지 않는다.
+		local applied = {}
+		if state.lastBattle then state.lastBattle.companionSupport = applied end
+		local crewLoss = math.max(0, pb.startCrew - state.ship.crew)
+		local trained = {}
+		for _, info in pb.duty.entries do
+			local amount = 0
+			if info.field == "repair" then
+				amount = math.floor(math.max(0, pb.startHull - state.ship.hull) * info.rate)
+				state.ship.hull += amount
+			elseif info.field == "medic" then
+				amount = math.floor(math.max(0, pb.startCrew - state.ship.crew) * info.rate)
+				state.ship.crew += amount
+			elseif info.field == "morale" then
+				amount = math.min(100 - state.morale, math.floor(crewLoss * info.rate))
+				state.morale += amount
+			elseif info.field == "supplies" then
+				amount = math.min(state.ship.supplies, math.max(0, pb.startCrew - state.ship.crew), math.floor(crewLoss * info.rate))
+				state.ship.supplies -= amount
+				state.ship.crew += amount
+				if amount > 0 and msgs then table.insert(msgs, string.format("%s: 비상 식량을 나누겠소! · 보급품 -%d", info.companionName, amount)) end
+			end
+			if amount > 0 then
+				table.insert(applied, { id = info.id, companionName = info.companionName, name = info.name, field = info.field, amount = amount })
+				if msgs then table.insert(msgs, string.format("%s · 패시브 %s +%d", Sp.CompanionById[info.id].name, info.name, amount)) end
+			end
+			local id = info.id
+			local current = dutyInfo(state, id, true)
+			if current and current.active and not trained[id] then
+				trained[id] = true
+				state.companionDutyXp[id] = math.min(50, current.xp + 1)
+				local after = dutyInfo(state, id, true)
+				if after.level > current.level and msgs then
+					table.insert(msgs, Sp.CompanionById[id].name .. " 직책 숙련 " .. after.rank)
+				end
+			end
+		end
+	end
+
+	-- 기존 보정의 단일 계산 경로: 능력치 집계와 동료 상세가 같은 값을 읽는다.
+	local function companionPerk(state, id)
+		local companion = Sp.CompanionById[id]
+		if not companion then return nil end
+		local seat = nil
+		for stId, who in state.stations do
+			if who == id then seat = stId end
+		end
+		local fit = if seat ~= nil and seat == Sp.CompanionStation[id] then Sp.STATION_MATCH else Sp.STATION_MISMATCH
+		local affinity = Sp.affinityMult(affinityOf(state, id))
+		return scaled(companion.perk, affinity * fit), fit, affinity
+	end
+
 	local function activePerks(state)
 		local list = {}
 		if state.specialty and Sp.SpecialtyById[state.specialty] then
@@ -45,18 +166,8 @@ return function(D, S)
 			table.insert(list, origin.perk)
 		end
 		for _, id in state.companions do
-			local c = Sp.CompanionById[id]
-			if c then
-				local seat = nil
-				for stId, who in state.stations do
-					if who == id then
-						seat = stId
-					end
-				end
-				-- 자기 직책에 앉으면 x1.2, 엉뚱한 자리나 자리가 없으면 x0.6
-				local fit = if seat ~= nil and seat == Sp.CompanionStation[id] then Sp.STATION_MATCH else Sp.STATION_MISMATCH
-				table.insert(list, scaled(c.perk, Sp.affinityMult(affinityOf(state, id)) * fit))
-			end
+			local perk = companionPerk(state, id)
+			if perk then table.insert(list, perk) end
 		end
 		for _ = 1, state.escorts do
 			table.insert(list, { cannonMult = 0.08, speedMult = -0.03 })
@@ -330,18 +441,47 @@ return function(D, S)
 	end
 
 	-- 동료를 직책에 가장 잘 맞게 한 번에 앉힌다: 맞는 직책 자리를 먼저 채우고, 남은 동료는 빈 자리에 앉힌다.
-	function handlers.AutoStations(state)
+	function handlers.AutoStations(state, p)
+		local mode = p and p.mode or "battle"
+		if mode ~= "battle" and mode ~= "trade" and mode ~= "explore" then
+			return false, "알 수 없는 배치 목적이에요"
+		end
+		-- 같은 추천 직책 후보끼리만 비교한다. 점수는 선택용이며 실제 효과나 저장 규칙은 변경하지 않는다.
+		local function priority(id)
+			local perk = Sp.CompanionById[id].perk
+			local affinity = Sp.affinityMult(affinityOf(state, id))
+			if mode == "trade" then
+				return (perk.sellBonus or 0) * affinity, (perk.speedMult or 0) * affinity, (perk.healMult or 0) * affinity
+			elseif mode == "explore" then
+				return (perk.discoverBonus or 0) * #(perk.discoverFields or {}) * affinity, (perk.coinMult or 0) * #(perk.coinFields or {}) * affinity, (perk.speedMult or 0) * affinity
+			end
+			local duty = dutyInfo(state, id)
+			return duty and duty.rate or 0, 0, 0
+		end
 		if #state.companions == 0 then
 			return false, "함께하는 동료가 없어요"
 		end
 		local newSeat, placed = {}, {}
 		for _, id in state.companions do
 			local want = Sp.CompanionStation[id]
-			if want and newSeat[want] == nil then
-				newSeat[want] = id
-				placed[id] = true
+			if want then
+				local incumbent = newSeat[want]
+				local better = not incumbent
+				if incumbent then
+					local a, b, d = priority(id)
+					local x, y, z = priority(incumbent)
+					if a ~= x then better = a > x
+					elseif b ~= y then better = b > y
+					elseif d ~= z then better = d > z
+					else
+						local af, bf = affinityOf(state, id), affinityOf(state, incumbent)
+						better = af > bf or (af == bf and state.stations[want] == id)
+					end
+				end
+				if better then newSeat[want] = id end
 			end
 		end
+		for _, id in newSeat do placed[id] = true end
 		for _, id in state.companions do
 			if not placed[id] then
 				for _, st in Sp.Stations do
@@ -387,6 +527,63 @@ return function(D, S)
 		local name = Sp.CompanionById[id].name
 		local good = Sp.CompanionStation[id] == to.id
 		return true, string.format("%s을(를) %s 자리에 앉혔다%s", name, to.name, if good then " (직책에 딱 맞아요, 효과 x1.2)" else " (직책과 달라 효과가 줄어요, x0.6)")
+	end
+
+	-- 동료 전체 효과와 직책 변경 미리보기. 실제 집계·자리 교환 함수를 재사용하며 저장 상태는 건드리지 않는다.
+	local function fleetPassive(state)
+		local totals = {}
+		local function add(key, value)
+			totals[key] = (totals[key] or 0) + (value or 0)
+		end
+		for _, id in state.companions do
+			local p = companionPerk(state, id)
+			if p then
+				for _, spec in { {"speedMult", "항해 속도"}, {"sellBonus", "판매 비율"}, {"cannonMult", "상시 포격 위력"}, {"healMult", "질병·사기 하락 감소"} } do
+					add(spec[2], p[spec[1]])
+				end
+				for _, spec in { {"discoverBonus", "discoverFields", "발견 확률"}, {"coinMult", "coinFields", "카드 등록 보상"} } do
+					for _, fieldId in p[spec[2]] or {} do
+						local field = D.Fields.ById[fieldId]
+						add((field and field.name or fieldId) .. " " .. spec[3], p[spec[1]])
+					end
+				end
+			end
+		end
+		local vs, vc = vacancy(state)
+		add("빈 직책 항해 감점", vs)
+		add("빈 직책 포격 감점", vc)
+		local duty = navalDuty(state)
+		for _, def in DUTY do
+			add(def.effect, duty[def.field])
+		end
+		return totals
+	end
+
+	local function stationPreview(state, id, station, mode)
+		local trial = table.clone(state)
+		trial.stations = table.clone(state.stations)
+		local ok
+		if id == nil and station == nil then
+			ok = handlers.AutoStations(trial, { mode = mode })
+		else
+			ok = handlers.Station(trial, { companionId = id, station = station })
+		end
+		if not ok then return nil end
+		local before, after = fleetPassive(state), fleetPassive(trial)
+		local changes = {}
+		for label, value in before do
+			local nextValue = after[label] or 0
+			if math.abs(nextValue - value) > 0.000001 then
+				table.insert(changes, { label = label, before = value, after = nextValue })
+			end
+		end
+		for label, value in after do
+			if before[label] == nil and math.abs(value) > 0.000001 then
+				table.insert(changes, { label = label, before = 0, after = value })
+			end
+		end
+		table.sort(changes, function(a, b) return a.label < b.label end)
+		return changes, trial.stations
 	end
 
 	-- 동료와 대화: 하루에 한 번 호감도 +2. 호감 단계에 따라 다른 이야기를 한다.
@@ -437,7 +634,7 @@ return function(D, S)
 		end
 		state.talk = { name = c.name, line = line, note = table.concat(msgs, " · ") }
 		local ch = D.CompanionTalk.Choices[id]
-		if ch and state.chatted ~= state.day .. id then
+		if ch and state.chatted[id] ~= state.day then
 			state.talk.pending = id
 			state.talk.question = ch.q
 			state.talk.options = {}
@@ -453,11 +650,11 @@ return function(D, S)
 		local id = state.talk and state.talk.pending
 		local ch = id and D.CompanionTalk.Choices[id]
 		local o = ch and type(p.index) == "number" and ch.opts[p.index]
-		if not o or not table.find(state.companions, id) then
+		if not o or not table.find(state.companions, id) or state.chatted[id] == state.day then
 			return false, "대답할 수 있는 질문이 없어요"
 		end
 		local c = Sp.CompanionById[id]
-		state.chatted = state.day .. id
+		state.chatted[id] = state.day
 		local note
 		if o.kind == "bond" then
 			state.affinity[id] = math.min(Sp.MAX_AFFINITY, affinityOf(state, id) + o.amount)
@@ -523,6 +720,8 @@ return function(D, S)
 			return false, "함께하고 있지 않아요"
 		end
 		table.remove(state.companions, idx)
+		-- 해고한 동료의 미응답 질문은 닫고 호감·퀘스트·하루 보상 기록은 보존한다.
+		if state.talk and state.talk.pending == p.companionId then state.talk = nil end
 		for stId, who in state.stations do
 			if who == p.companionId then
 				state.stations[stId] = nil
@@ -546,6 +745,12 @@ return function(D, S)
 	return {
 		handlers = handlers,
 		companionLines = companionLines,
+		companionPerk = companionPerk,
+		fleetPassive = fleetPassive,
+		stationPreview = stationPreview,
+		dutyInfo = dutyInfo,
+		navalDuty = navalDuty,
+		settleNavalDuty = settleNavalDuty,
 		gainSpec = gainSpec,
 		researchAssist = researchAssist,
 		cardsIn = cardsIn,

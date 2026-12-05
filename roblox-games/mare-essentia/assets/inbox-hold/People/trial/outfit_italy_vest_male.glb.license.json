@@ -1,0 +1,236 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "source": "owner-directed-original-resident-appearance",
+  "author": "ChatGPT",
+  "tool": "Local original GLB structured garment grid reduction and material reauthoring",
+  "date": "2026-12-03",
+  "ownerDirective": "2026-11-30",
+  "projectOriginal": true,
+  "derived": true,
+  "parentSourceSha256": "b6e62ab353bae534127128062750741f597cb35d3021c7c03f775eb135ff0d5a",
+  "parentSourceGitBlobSha1": "2cb5d3bf79fdfd329cbd8f9c53bfd20d6795f14c",
+  "sourceSha256": "9de1a281e35371f345cf3d0aac18a8008621dfe2d34730772935c2b96e03ee85",
+  "sourceGitBlobSha1": "15c65cefd806ac6b610711423132084cf366cca9",
+  "bytes": 2093040,
+  "triangles": 9944,
+  "parentTriangles": 16020,
+  "geometryChanges": [
+    {
+      "mesh": "linen_-1",
+      "before": 1056,
+      "after": 310,
+      "maxSourceUnitDeviation": 0.017939092964648386,
+      "preservedBoundaryTriangles": 46
+    },
+    {
+      "mesh": "back_-1",
+      "before": 1056,
+      "after": 310,
+      "maxSourceUnitDeviation": 0.017939095400318485,
+      "preservedBoundaryTriangles": 46
+    },
+    {
+      "mesh": "cut_velvet_-1",
+      "before": 1056,
+      "after": 310,
+      "maxSourceUnitDeviation": 0.021510236514586927,
+      "preservedBoundaryTriangles": 46
+    },
+    {
+      "mesh": "embroidered_edge_-1",
+      "before": 1620,
+      "after": 820,
+      "maxSourceUnitDeviation": 0.0017943963310242687,
+      "preservedBoundaryTriangles": 0
+    },
+    {
+      "mesh": "linen_1",
+      "before": 1056,
+      "after": 310,
+      "maxSourceUnitDeviation": 0.017939092964648386,
+      "preservedBoundaryTriangles": 46
+    },
+    {
+      "mesh": "back_1",
+      "before": 1056,
+      "after": 310,
+      "maxSourceUnitDeviation": 0.017939095400318485,
+      "preservedBoundaryTriangles": 46
+    },
+    {
+      "mesh": "cut_velvet_1",
+      "before": 1056,
+      "after": 310,
+      "maxSourceUnitDeviation": 0.021510236514586927,
+      "preservedBoundaryTriangles": 46
+    },
+    {
+      "mesh": "embroidered_edge_1",
+      "before": 1620,
+      "after": 820,
+      "maxSourceUnitDeviation": 0.0017943963310242687,
+      "preservedBoundaryTriangles": 0
+    }
+  ],
+  "originalTextureBytesPreserved": false,
+  "originalSourcePreserved": true,
+  "attachmentNodesPreserved": true,
+  "materialChanges": [
+    {
+      "role": "linen",
+      "originalColors": 18,
+      "colors": 1142,
+      "meanColorDelta": 0.000743865966796875,
+      "maxColorDelta": 11,
+      "roughnessRange": 17,
+      "metallicPreserved": true,
+      "resolution": 512
+    },
+    {
+      "role": "velvet",
+      "originalColors": 19,
+      "colors": 2645,
+      "meanColorDelta": 0.00017547607421875,
+      "maxColorDelta": 14,
+      "roughnessRange": 24,
+      "metallicPreserved": true,
+      "resolution": 512
+    },
+    {
+      "role": "braid",
+      "originalColors": 18,
+      "colors": 1408,
+      "meanColorDelta": 0.001800537109375,
+      "maxColorDelta": 13,
+      "roughnessRange": 19,
+      "metallicPreserved": true,
+      "resolution": 512
+    },
+    {
+      "role": "brass",
+      "originalColors": 18,
+      "colors": 688,
+      "meanColorDelta": 0.001316070556640625,
+      "maxColorDelta": 8,
+      "roughnessRange": 22,
+      "metallicPreserved": true,
+      "resolution": 512
+    }
+  ],
+  "geometryAndUvPreservedDuringMaterialRepair": true,
+  "reviewStatus": "HOLD_PENDING_VISUAL_AND_R15_QA",
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "nativeVisualQa": "UNVERIFIED",
+  "r15FitQa": "UNVERIFIED",
+  "pbrColorMap": [
+    "98c4f52b089e49c2685922eeb9aec7296f318c6a2a8b88e7609665f6677a129b",
+    "b4049264b143cf7f376b9c89a4e6efcbc6e567af51f5ee566365153687d77049",
+    "b638b9de872e404f7089206244336f67f8287d8e3eabc06456e95a0da599ddb2",
+    "d7f6d5acc3f5300d5c8f8ebc7f2fa4dd0bff887440f2af106d04f51467759fbd"
+  ],
+  "pbrNormalMap": [
+    "45c98bc51874f4294aa34b8354be12e3f6231685d3eab6003091c4481710963c",
+    "a1afbbaf5b427dadb1822f781bf2319a6e826f195e72a2a7b76a139150ae1c8c",
+    "e280d38dcd8a402d69776fc122c7955b4f163b365e77f58ecccbd30cbcd9d029",
+    "f5d4520f1179113532af01e852fc115de007fdce604caadfc17ff73c86d4d00f"
+  ],
+  "pbrRoughnessMetallicMap": [
+    "28b150ed6f30b40d0b14aceb03ce29434f99708d2331440eeabd705b39260997",
+    "38e4c35828de60fa1fa1ba7c59543d811f76d6cecce286b11444821ee2aef5b4",
+    "40f7585c18ae672297c1e6e37c0233cc7137530bb0252542d48995d0d1b5a8c4",
+    "ca360480f104c1ad46f8df66f0d9b10a6aa8e833dfd6952e2e01ccecad4862ab"
+  ],
+  "producerSource": "owner-directed-original-resident-appearance",
+  "refinementVersion": 1,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/people/outfit_italy_vest_male.glb",
+      "assetKey": "People/outfit_italy_vest_male",
+      "license": "PROJECT_ORIGINAL_ART",
+      "sha256": "b6e62ab353bae534127128062750741f597cb35d3021c7c03f775eb135ff0d5a",
+      "gitBlobSha1": "2cb5d3bf79fdfd329cbd8f9c53bfd20d6795f14c"
+    }
+  ],
+  "visualComparison": {
+    "sourceSha256": "b6e62ab353bae534127128062750741f597cb35d3021c7c03f775eb135ff0d5a",
+    "candidateSha256": "9de1a281e35371f345cf3d0aac18a8008621dfe2d34730772935c2b96e03ee85",
+    "eligible": true,
+    "meanGain": 0.39174343222789904,
+    "worstGain": -0.056679433462718976,
+    "minSilhouetteIoU": 0.9887295812825451,
+    "status": "NUMERIC_CANDIDATE_ONLY",
+    "reviewEvidence": {
+      "scope": "LOCAL_SOURCE_RENDER_ONLY",
+      "sourceSha256": "b6e62ab353bae534127128062750741f597cb35d3021c7c03f775eb135ff0d5a",
+      "candidateSha256": "9de1a281e35371f345cf3d0aac18a8008621dfe2d34730772935c2b96e03ee85",
+      "views": [
+        {
+          "view": "front",
+          "file": "compare_front.png",
+          "sha256": "4e99a887413e1e8d4acf865d274c9647a44abf8d51076d467928d7527863040a"
+        },
+        {
+          "view": "side",
+          "file": "compare_side.png",
+          "sha256": "a0f44f20eeb3a922d9e3150ef5423fe0e8fa43db2129ea40b1aae433ea2f56f1"
+        },
+        {
+          "view": "back",
+          "file": "compare_back.png",
+          "sha256": "9faf30cf44a44dd511111f20d0f16053759956a794e66cc9f727ad7c364ceeca"
+        },
+        {
+          "view": "left",
+          "file": "compare_left.png",
+          "sha256": "bff0e72451662766b7eb044da16340a16fe47dcf506505d74c7de05b90d32e4d"
+        },
+        {
+          "view": "frontLeft",
+          "file": "compare_frontLeft.png",
+          "sha256": "36b8beda50fb8738c67568c032dc3272b46121b9751d03f6b99f7622ccf5950b"
+        },
+        {
+          "view": "frontRight",
+          "file": "compare_frontRight.png",
+          "sha256": "0f4bf0502cc0e3a35a04677346ddcd32ee061f9be0e371867e7732581df5cf21"
+        },
+        {
+          "view": "backLeft",
+          "file": "compare_backLeft.png",
+          "sha256": "ac1e834b4f0dca11383b7cc6681b6e78c7d3c8f3fb6aeb946dec1dbee9e7732d"
+        },
+        {
+          "view": "backRight",
+          "file": "compare_backRight.png",
+          "sha256": "7dbb88ec27396a99bb0328e6cf42ef79e3380903da664d5e05b4fba0c9b958d9"
+        },
+        {
+          "view": "top",
+          "file": "compare_top.png",
+          "sha256": "3c3d06c0cfb1cdc0aa96086bae3fb84406cd28bc27cc0c3081880f0c2998df75"
+        },
+        {
+          "view": "highFront",
+          "file": "compare_highFront.png",
+          "sha256": "6fa8b677f9f2c424788fa333fc6f0e0ade90eb3377c5ee941f42c558bf95a2ab"
+        },
+        {
+          "view": "highBack",
+          "file": "compare_highBack.png",
+          "sha256": "66675b4ee98abfac0598cb326e6aa44cd3b16c26859e909c1fef71c8dae2d73a"
+        },
+        {
+          "view": "lowFront",
+          "file": "compare_lowFront.png",
+          "sha256": "9eb8befebda9b328d32add4f113a4cad079e15b2720d5fbb2cc6eef4f27c57f6"
+        }
+      ],
+      "sheetSha256": "1dc7ea6c159b99e5ec4ed6b1e7eac8cc0637ec7d4bef4e934136a5f472acecdc",
+      "visualQa": "UNVERIFIED",
+      "nativeVisualQa": "UNVERIFIED",
+      "folder": "outfit_italy_vest_male.glb.review"
+    }
+  }
+}

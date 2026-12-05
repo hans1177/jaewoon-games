@@ -397,8 +397,8 @@ export function synthesizeWebAlgorithmWithoutModel(task,source){
     fail('WEB_VIBE_ALGORITHM_SPEC_SCOPE_INVALID');
   if(source.relative!==spec.source)return null;
   const domain=clean(spec.domain).toUpperCase();
-  const inherited=retrieveVerifiedAlgorithmConcepts({stateInput:task.algorithmMemory||{},
-    platform:'WEB',domain});
+  const {concepts:inherited,blocked:blockedKnowledge}=retrieveVerifiedAlgorithmConcepts({stateInput:task.algorithmMemory||{},
+    platform:'WEB',domain,gameId:task.gameId,includeEvidence:true});
   const strategy=preferVerifiedAlgorithmStrategy({stateInput:task.algorithmMemory||{},
     platform:'WEB',domain});
   const candidate=synthesizeVibe59NumericAlgorithmSource({
@@ -419,6 +419,8 @@ export function synthesizeWebAlgorithmWithoutModel(task,source){
       algorithmAst:candidate.search.ast,search:candidate.search.search,
       fitness:candidate.search.fitness,
       acceptedRuntimeCounterexamples:candidate.acceptedRuntimeCounterexamples,
+      retrievedKnowledgeIds:spec.verifiedConcepts==null&&task.verifiedAlgorithmConcepts==null?inherited.map(row=>row.evidenceId):[],
+      blockedKnowledge,preferredStrategyEvidenceIds:strategy.evidenceIds||[],
       runtimeVerified:false,
       modelUsed:false,roles:['SYNTHESIZED_PURE_NUMERIC_ALGORITHM']}};
 }
