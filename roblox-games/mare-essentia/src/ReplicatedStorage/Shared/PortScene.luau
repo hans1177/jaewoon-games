@@ -4541,7 +4541,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	local villageLayout = identity and identity.layout or nil
 	-- [전 항구 시설 실제 좌표] 고정된 옛 건물 보호 박스를 버리고 새 방문 시설과 광장 위치를 사용한다.
 	local facilityLocations, facilityFootprints = {}, {}
-	for _, tab in { "trade", "board", "route", "harbor", "market", "tech", "codex" } do
+	for _, tab in { "trade", "board", "route", "harbor", "market", "tech", "codex", "battle", "diplomacy" } do
 		local location = folder:GetAttribute("CityFacilityPosition_" .. tab)
 		if typeof(location) == "Vector3" then
 			table.insert(facilityLocations, location)
@@ -9359,6 +9359,20 @@ function PortScene.build(info, onFacility)
 	end -- 방문 시설 슬롯 배치 완료, 임시 시드·슬롯 해제
 	folder:SetAttribute("CityFacilityLayoutMode", if info.portId == "london"
 		then "LONDON_THAMES_DISTRICTS" else "WHOLE_PORT_REPOSITION_V2")
+	-- 기존 방문 시설 렌더러와 메뉴를 그대로 사용하는 전투·외교 방문지.
+	for _, entry in {
+		{ name = "전투 본부", tab = "battle", key = "battle", economy = "hall",
+			pos = Vector3.new(-174, 0, -46), w = 15, d = 12, floors = 2, color = C(122, 89, 72) },
+		{ name = "외교관 거처", tab = "diplomacy", key = "diplomacy", economy = "hall",
+			pos = Vector3.new(-226, 0, -46), w = 15, d = 12, floors = 2, color = C(125, 117, 87) },
+	} do
+		if fac[entry.key] then
+			table.insert(facilities, entry)
+			folder:SetAttribute("CityFacilityPosition_" .. entry.tab, entry.pos)
+			folder:SetAttribute("CityFacilityHalfX_" .. entry.tab, 25)
+			folder:SetAttribute("CityFacilityHalfZ_" .. entry.tab, 25)
+		end
+	end
 	info.refreshFacilities = function(nextSim)
 	local previousFacilityGrowth = lastFacilityGrowth[info.portId]
 	local currentFacilityGrowth = {}
@@ -9390,9 +9404,12 @@ function PortScene.build(info, onFacility)
 			-- sqrt(count) 구간(1/4/9/16)과 기존 클라이언트 건설 스탬프를 일치시켜 성장 때만 재배치한다.
 			local builtTier = if count == nil then sceneLevel elseif count >= 16 then 5
 				elseif count >= 9 then 4 elseif count >= 4 then 3 elseif count >= 1 then 2 else 1
-			local facilityTier = math.min(sceneLevel, builtTier)
+			local development = info.development and tonumber(info.development.level)
+			local scriptedPort = info.portId == "london" or info.portId == "amsterdam" or info.portId == "lisbon"
+			local facilityTier = if scriptedPort and development then math.clamp(math.floor(development), 1, 5)
+				else math.min(sceneLevel, builtTier)
 			-- 실물경제가 침체하면 최고급 5단계 증축만 보류한다. 경제 수치·건설 상태는 그대로 둔다.
-			if nextSim and (tonumber(nextSim.prosperity) or 100) < 90 then
+			if not (scriptedPort and development) and nextSim and (tonumber(nextSim.prosperity) or 100) < 90 then
 				facilityTier = math.min(facilityTier, 4)
 			end
 			local old = facilityEntries[f.tab]
@@ -9421,9 +9438,12 @@ function PortScene.build(info, onFacility)
 			-- 기존 경제/해금 판정을 보존한다. 다른 항구 모델을 가져오거나 미등록 모델을 요청하지 않는다.
 			local facilityKind = if f.tab == "trade" then "trade" elseif f.tab == "board" then "tavern"
 				elseif f.tab == "route" then "harbor" elseif f.tab == "harbor" then "bank"
-				elseif f.tab == "market" then "guild" elseif f.tab == "tech" then "scholar" else nil
+				elseif f.tab == "market" then "guild" elseif f.tab == "tech" then "scholar"
+				elseif f.tab == "battle" then "battle" elseif f.tab == "diplomacy" then "diplomacy" else nil
+			local secondExterior = if scriptedPort and (facilityKind == "bank" or facilityKind == "guild"
+				or facilityKind == "diplomacy") then 4 else 3
 			local originalFacility = if identity and facilityKind then info.portId .. "_" .. facilityKind .. "_"
-				.. tostring(if facilityTier >= 5 then 3 elseif facilityTier >= 3 then 2 else 1) else nil
+				.. tostring(if facilityTier >= 5 then 3 elseif facilityTier >= secondExterior then 2 else 1) else nil
 			if info.portId == "london" then
 				if f.tab == "codex" then
 					originalFacility = "london_bld_library"
@@ -9812,7 +9832,8 @@ function PortScene.build(info, onFacility)
 		local shedAt = Vector3.new(-4, 0, -88)
 		local shed
 		if info.portId == "london" and culture == REGION.london then
-			local yardTier = if sceneLevel >= 5 then 3 elseif sceneLevel >= 3 then 2 else 1
+			local yardLevel = info.development and tonumber(info.development.level) or sceneLevel
+			local yardTier = if yardLevel >= 5 then 3 elseif yardLevel >= 3 then 2 else 1
 			local yardAsset = "london_yard_" .. yardTier
 			local yard = if AssetIds["Town/" .. yardAsset]
 				then importedModel(folder, "Town", yardAsset, shedAt, 18 + yardTier * 2, true) else nil

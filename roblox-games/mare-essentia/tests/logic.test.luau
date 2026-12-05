@@ -3977,6 +3977,8 @@ do
 	end
 	-- 은행
 	local st = at("london")
+	check("런던 개발 1단계에서는 은행 거래와 길드 제안이 잠김", not act(st, "Deposit", { amount = 10 }) and #S.Facility.offers(st) == 0)
+	st.harbor.london = D.Harbor.THRESHOLDS[4]
 	check("bank at london", act(st, "Deposit", { amount = 1000 }) and st.bank.deposit == 1000 and st.coins == 4000)
 	check("deposit more than owned clamps", act(st, "Deposit", { amount = 999999 }) and st.coins == 0)
 	st.day += 60
@@ -3986,18 +3988,20 @@ do
 	local st2 = at("dublin")
 	do
 		local F = D.Facilities
-		check("은행: 발전도 3부터 어느 항구에나 생김", not F.has("bank", "dublin", 2) and F.has("bank", "dublin", 3) and F.has("bank", "london", 1))
+		check("은행: 발전도 3부터 어느 항구에나 생김", not F.has("bank", "dublin", 2) and F.has("bank", "dublin", 3) and not F.has("bank", "london", 1, 1) and F.has("bank", "london", 1, 3))
 		check("왕궁: 5단계 항구에는 총독 관저", F.has("palace", "dublin", 5) and not F.has("palace", "dublin", 4) and F.palaceName("dublin") == "총독 관저" and F.palaceName("london") == "잉글랜드 왕궁")
 		check("은행: 단계별 이자·한도 개선", F.bankAt(5).depositRate > F.bankAt(1).depositRate and F.bankAt(5).loanRate < F.bankAt(1).loanRate and F.bankAt(5).loanMult == 3 and F.bankAt(1).name == "환전상")
 	end
 	check("no bank at dublin", not act(st2, "Deposit", { amount = 10 }))
 	st2 = at("london")
 	st2.fame = 0
-	check("loan limit by fame", not act(st2, "Borrow", { amount = D.Facilities.BANK.LOAN_BASE + 1 }) == false)
-	check("loan capped", st2.bank.loan == D.Facilities.BANK.LOAN_BASE)
+	st2.harbor.london = D.Harbor.THRESHOLDS[4]
+	local loanLimit = D.Facilities.BANK.LOAN_BASE * D.Facilities.bankAt(S.Harbor.level(st2)).loanMult
+	check("loan limit by fame", act(st2, "Borrow", { amount = loanLimit + 1 }))
+	check("loan capped", st2.bank.loan == loanLimit)
 	st2.day += 90
 	act(st2, "Repay", { amount = 1 })
-	check("loan interest grows", st2.bank.loan > D.Facilities.BANK.LOAN_BASE)
+	check("loan interest grows", st2.bank.loan > loanLimit)
 	local debt = st2.bank.loan
 	st2.coins = 99999
 	act(st2, "Repay", { amount = 999999 })
@@ -4010,6 +4014,7 @@ do
 		b.bank.lastDay = b.day + 100
 		S.Facility.accrue(b)
 		check("은행 미래 정산 날짜 복구", b.bank.lastDay == b.day and b.bank.deposit == 1000 and b.bank.loan == 1000)
+		b.harbor.london = D.Harbor.THRESHOLDS[4]
 		local balance = b.coins
 		check("은행 무한 금액 거절", not act(b, "Deposit", { amount = math.huge }) and b.coins == balance and b.bank.deposit == 1000)
 		b.harbor.london = 0
@@ -4027,6 +4032,7 @@ do
 
 	-- 길드 계약
 	local g = at("london")
+	g.harbor.london = D.Harbor.THRESHOLDS[4]
 	local offers = S.Facility.offers(g)
 	check("3 guild offers", #offers == 3)
 	check("offers are stable", S.Facility.offers(g)[1].goodId == offers[1].goodId and S.Facility.offers(g)[2].toPortId == offers[2].toPortId)

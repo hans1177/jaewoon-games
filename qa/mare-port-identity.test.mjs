@@ -1010,7 +1010,24 @@ test('런던의 부두·교역·금융·학술 필지는 개별적으로 고정�
   const positions = Object.fromEntries([...lots[1].matchAll(/(\w+) = (\d+)/g)].map(([, key, value]) => [key, Number(value)]));
   assert.equal(new Set(Object.values(positions)).size, 7);
   assert.deepEqual(positions, { trade: 2, board: 4, route: 1, harbor: 3, market: 6, tech: 5, codex: 7 });
-  assert.match(scene, /local yardTier = if sceneLevel >= 5 then 3 elseif sceneLevel >= 3 then 2 else 1/);
+  assert.match(scene, /local yardTier = if yardLevel >= 5 then 3 elseif yardLevel >= 3 then 2 else 1/);
   const ids = fs.readFileSync(root + 'src/ReplicatedStorage/Shared/AssetIds.luau', 'utf8');
   for (let tier = 1; tier <= 3; tier++) assert.ok(ids.includes(`["Town/london_yard_${tier}"]`));
+});
+
+test('주요 항구 방문시설 첫 단계는 각 지시서와 동일하다', () => {
+  const rules = fs.readFileSync(root + 'src/ReplicatedStorage/Shared/Facilities.luau', 'utf8');
+  const tiers = rules.match(/local visitTiers = \{([^}]+)\}/);
+  assert.ok(tiers);
+  const pairs = Object.fromEntries([...tiers[1].matchAll(/(\w+) = (\d+)/g)].map(([, name, value]) => [name, Number(value)]));
+  assert.deepEqual(pairs, { trade: 1, tavern: 1, harbormaster: 1, yard: 1, palace: 1,
+    scholar: 2, battle: 2, diplomacy: 3, bank: 3, guild: 3 });
+  for (const port of ['london', 'amsterdam', 'lisbon']) {
+    const manual = fs.readFileSync(root + 'docs/ports/' + port + '.md', 'utf8');
+    assert.match(manual, /\| 2 마을 \|[^\n]*학자의 서재, 전투 본부 \|/);
+    assert.match(manual, /\| 3 읍 \|[^\n]*외교관 거처, 은행, 상인 길드 \|/);
+  }
+  for (const kind of ['battle', 'diplomacy']) {
+    assert.ok(scene.includes('tab = "' + kind + '", key = "' + kind + '"'));
+  }
 });
