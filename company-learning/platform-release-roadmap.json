@@ -1,5 +1,5 @@
 {
-  "version": 615,
+  "version": 616,
   "status": "OWNER_DIRECT_LOCKED",
   "policySource": "company-learning/platform-release-roadmap.json",
   "recordedAt": "2026-10-26",
@@ -16465,7 +16465,8 @@
         "existingPlannerAndF0F9Only": true,
         "runtimeVerified": false
       },
-      "newSelfAuthoredFallbackAllowed": false,
+      "newSelfAuthoredFallbackAllowed": true,
+      "selfAuthoredFallbackRequires": "OWNER_CANONICAL_RULE5_GENERATED_ASSET_REGISTRATION_AND_EXISTING_QA",
       "mandatorySourceModification": true,
       "replacementScope": "CURRENTLY_AUTHORIZED_ACTIVE_GAME_DEVELOPMENT_ONLY",
       "inactiveGamesMustRemainUnchanged": true
@@ -23064,11 +23065,11 @@
     },
     "rule5": {
       "id": "RULE_5_CC0_SOURCE_DERIVATION_AND_ACTIVE_GAME_REPLACEMENT",
-      "label": "제5규칙 CC0 원본 수정 사용",
+      "label": "제5규칙 검증된 외부 원본 및 생성 에셋 등록",
       "enabled": true,
-      "authority": "OWNER_DIRECTIVE_2026-10-20",
+      "authority": "OWNER_DIRECTIVE_2026-12-05",
       "automaticContractBinding": true,
-      "objective": "GAME_ASSETS_USE_MODIFIED_VERIFIED_CC0_ORIGINALS_ONLY; REMOVE_ALL_VIBE_SELF_AUTHORED_LIBRARY_ARTIFACTS_INCLUDING_SHARED; PRACTICE_OUTPUTS_ARE_DELETED_AFTER_EXERCISE",
+      "objective": "ALL_ASSET_CATEGORIES_ELIGIBLE_FOR_VERIFIED_REGISTRATION_INCLUDING_FREE_GENERATED_ORIGINALS; REMOVE_ONLY_REJECTED_LOW_QUALITY_OR_PRACTICE_OUTPUTS; PRESERVE_EXISTING_CONSUMERS",
       "appliesTo": [
         "CHATGPT",
         "VIBE",
@@ -23077,35 +23078,36 @@
       "allowedAssetLicenses": [
         "CC0",
         "CC0-1.0",
-        "CC0 1.0 Universal"
+        "CC0 1.0 Universal",
+        "PROJECT_ORIGINAL_ART"
       ],
-      "cc0OriginalRequired": true,
+      "cc0OriginalRequired": false,
       "sourceAndLicenseEvidenceRequired": true,
       "sourceHashAndModificationLineageRequired": true,
       "gameSpecificModificationRequired": true,
       "selfAuthoredLowQualityAssetsMustBePermanentlyDeleted": true,
       "excludedOnlyOrQuarantineIsNotDeletion": true,
       "regenerationOrReintroductionForbidden": true,
-      "replacementScope": "ALL_SELF_AUTHORED_ASSET_LIBRARIES_AND_THEIR_EXISTING_CONSUMERS",
+      "replacementScope": "REJECTED_LOW_QUALITY_SELF_AUTHORED_ASSETS_AND_THEIR_EXISTING_CONSUMERS",
       "inactiveGamesMustRemainUnchanged": true,
       "inactiveGameAssetsMustNotBeDeleted": true,
       "explicitOwnerPermanentGameRemovalOverridesInactivePreservation": true,
       "sharedAssetDeletionRequiresNoInactiveConsumer": false,
-      "sharedAssetWithInactiveConsumersAction": "REPLACE_EXISTING_BINDINGS_WITH_VERIFIED_MODIFIED_CC0_THEN_DELETE_ALL_SELF_AUTHORED_SHARED_FILES",
+      "sharedAssetWithInactiveConsumersAction": "REPLACE_REJECTED_SHARED_ASSET_WITH_VERIFIED_COMPATIBLE_ASSET_AND_PRESERVE_EXISTING_CONSUMERS_BEFORE_CLEANUP",
       "deletionOrder": [
-        "VERIFY_CC0_ORIGINAL_SOURCE_LICENSE_AND_HASH",
+        "VERIFY_ORIGINAL_SOURCE_RIGHTS_AND_HASH",
         "MODIFY_FOR_ACTIVE_GAME_STYLE_AND_PLATFORM",
         "REPLACE_EXISTING_RESPONSIBLE_BINDING",
         "VERIFY_ACTIVE_GAME_RUNTIME_MOBILE_SAVE_AND_REGRESSION",
         "CHECK_ALL_REMAINING_CONSUMERS",
         "DELETE_REPLACED_LOW_QUALITY_SOURCE_AND_LIBRARY_ENTRY_ONLY_WHEN_NO_INACTIVE_CONSUMER"
       ],
-      "missingCC0Action": "ACQUIRE_VERIFIED_CC0_SOURCE_OR_REPORT_EXACT_GAP_WITHOUT_SELF_AUTHORED_FALLBACK",
+      "missingCC0Action": "ACQUIRE_VERIFIED_CC0_OR_FREE_GENERATED_ORIGINAL_OR_REPORT_EXACT_GAP",
       "noRepositoryWideGameRewrite": true,
       "existingPipelineOnly": true,
       "existingGameRulesSaveBalanceAndLockedF0F9SequencePreserved": true,
       "newSessionReadAuthority": "centralDocumentation.rules.newChatAndWorkerSessionMustLoadLatestMainCanonicalSet",
-      "migrationCompletionRequires": "EXACT_DELETED_PATHS_CC0_PARENT_AND_DERIVED_HASHES_ACTIVE_GAME_BINDING_DIFF_RUNTIME_AND_INACTIVE_CONSUMER_PROTECTION_EVIDENCE",
+      "migrationCompletionRequires": "EXACT_DELETED_PATHS_WHEN_APPLICABLE_SOURCE_RIGHTS_AND_HASHES_ACTIVE_GAME_BINDING_DIFF_RUNTIME_AND_INACTIVE_CONSUMER_PROTECTION_EVIDENCE",
       "machineEnforcement": {
         "schemaVersion": 1,
         "assertions": [
@@ -23113,7 +23115,7 @@
             "code": "CC0ORIGINALREQUIRED",
             "operator": "EQ",
             "path": "cc0OriginalRequired",
-            "expected": true
+            "expected": false
           },
           {
             "code": "SOURCEANDLICENSEEVIDENCEREQUIRED",
@@ -23179,7 +23181,7 @@
             "code": "ALL_SELF_AUTHORED_LIBRARY_SCOPE",
             "operator": "EQ",
             "path": "replacementScope",
-            "expected": "ALL_SELF_AUTHORED_ASSET_LIBRARIES_AND_THEIR_EXISTING_CONSUMERS"
+            "expected": "REJECTED_LOW_QUALITY_SELF_AUTHORED_ASSETS_AND_THEIR_EXISTING_CONSUMERS"
           },
           {
             "code": "NO_SELF_AUTHORED_FALLBACK",
@@ -23203,7 +23205,7 @@
             "code": "VIBESELFAUTHOREDASSETSPRACTICEONLY",
             "operator": "EQ",
             "path": "vibeSelfAuthoredAssetsPracticeOnly",
-            "expected": true
+            "expected": false
           },
           {
             "code": "PRACTICEARTIFACTGAMEUSEFORBIDDEN",
@@ -23227,20 +23229,134 @@
             "code": "ALL_SHARED_SELF_AUTHORED_DELETION_REQUIRED",
             "operator": "EQ",
             "path": "sharedSelfAuthoredAssetsMustBePermanentlyDeleted",
+            "expected": false
+          },
+          {
+            "code": "GENERATED_AUTHORIZED",
+            "operator": "EQ",
+            "path": "generatedAssetRegistration.authorized",
+            "expected": true
+          },
+          {
+            "code": "GENERATED_NOCATEGORYWHITELIST",
+            "operator": "EQ",
+            "path": "generatedAssetRegistration.noCategoryWhitelist",
+            "expected": true
+          },
+          {
+            "code": "GENERATED_GENERATIONMETHODALONENOTGROUNDFORREJECTION",
+            "operator": "EQ",
+            "path": "generatedAssetRegistration.generationMethodAloneNotGroundForRejection",
+            "expected": true
+          },
+          {
+            "code": "GENERATED_EXISTINGFREEREGISTRATIONROUTEONLY",
+            "operator": "EQ",
+            "path": "generatedAssetRegistration.existingFreeRegistrationRouteOnly",
+            "expected": true
+          },
+          {
+            "code": "GENERATED_EXTERNALRIGHTSEVIDENCEREQUIRED",
+            "operator": "EQ",
+            "path": "generatedAssetRegistration.externalRightsEvidenceRequired",
+            "expected": true
+          },
+          {
+            "code": "GENERATED_PROJECTORIGINALTOOLDATEAUTHORANDRIGHTSREQUIRED",
+            "operator": "EQ",
+            "path": "generatedAssetRegistration.projectOriginalToolDateAuthorAndRightsRequired",
+            "expected": true
+          },
+          {
+            "code": "GENERATED_SOURCEANDCANDIDATEHASHREQUIRED",
+            "operator": "EQ",
+            "path": "generatedAssetRegistration.sourceAndCandidateHashRequired",
+            "expected": true
+          },
+          {
+            "code": "GENERATED_EXISTINGVISUALGEOMETRYAUDIOFORMATANDSECURITYQAREQUIRED",
+            "operator": "EQ",
+            "path": "generatedAssetRegistration.existingVisualGeometryAudioFormatAndSecurityQaRequired",
+            "expected": true
+          },
+          {
+            "code": "GENERATED_BLOCKEDHASHESANDREJECTEDQUALITYASSETSREMAINFORBIDDEN",
+            "operator": "EQ",
+            "path": "generatedAssetRegistration.blockedHashesAndRejectedQualityAssetsRemainForbidden",
+            "expected": true
+          },
+          {
+            "code": "GENERATED_PLACEHOLDERPRIMITIVEFINALASSETSFORBIDDEN",
+            "operator": "EQ",
+            "path": "generatedAssetRegistration.placeholderPrimitiveFinalAssetsForbidden",
+            "expected": true
+          },
+          {
+            "code": "GENERATED_PRIVATEREGISTRATIONFORUNBOUNDRUNTIMEVALIDATIONALLOWED",
+            "operator": "EQ",
+            "path": "generatedAssetRegistration.privateRegistrationForUnboundRuntimeValidationAllowed",
+            "expected": true
+          },
+          {
+            "code": "GENERATED_ACTUALASSETIDANDUSEPERMISSIONREQUIRED",
+            "operator": "EQ",
+            "path": "generatedAssetRegistration.actualAssetIdAndUsePermissionRequired",
+            "expected": true
+          },
+          {
+            "code": "GENERATED_ACTIVEBINDINGREQUIRESEXISTINGNATIVERUNTIMEANDMOBILEQA",
+            "operator": "EQ",
+            "path": "generatedAssetRegistration.activeBindingRequiresExistingNativeRuntimeAndMobileQa",
+            "expected": true
+          },
+          {
+            "code": "GENERATED_VERIFIEDLIBRARYPROMOTIONREQUIRESEXISTINGRUNTIMEEVIDENCE",
+            "operator": "EQ",
+            "path": "generatedAssetRegistration.verifiedLibraryPromotionRequiresExistingRuntimeEvidence",
+            "expected": true
+          },
+          {
+            "code": "GENERATED_PAIDGENERATIONORREGISTRATIONFORBIDDEN",
+            "operator": "EQ",
+            "path": "generatedAssetRegistration.paidGenerationOrRegistrationForbidden",
+            "expected": true
+          },
+          {
+            "code": "GENERATED_DUPLICATEREGISTRATIONFORBIDDEN",
+            "operator": "EQ",
+            "path": "generatedAssetRegistration.duplicateRegistrationForbidden",
+            "expected": true
+          },
+          {
+            "code": "GENERATED_EXISTINGASSETSANDSAVEBALANCEPRESERVED",
+            "operator": "EQ",
+            "path": "generatedAssetRegistration.existingAssetsAndSaveBalancePreserved",
+            "expected": true
+          },
+          {
+            "code": "GENERATED_EXISTINGLOCKEDF0F9SEQUENCEUNCHANGED",
+            "operator": "EQ",
+            "path": "generatedAssetRegistration.existingLockedF0F9SequenceUnchanged",
+            "expected": true
+          },
+          {
+            "code": "EXTERNAL_CC0_REQUIRED",
+            "operator": "EQ",
+            "path": "externalCc0OriginalRequired",
             "expected": true
           }
         ]
       },
-      "vibeSelfAuthoredAssetsPracticeOnly": true,
+      "vibeSelfAuthoredAssetsPracticeOnly": false,
       "practiceArtifactGameUseForbidden": true,
       "practiceArtifactPromotionForbidden": true,
       "practiceArtifactDeleteAfterExercise": true,
       "practiceArtifactRetention": "DELETE_FILES_PREVIEWS_AND_LIBRARY_ENTRIES_AFTER_EXERCISE_KEEP_NON_ASSET_LEARNING_EVIDENCE_ONLY",
       "practiceCleanupOwner": "EXISTING_GRAPHICS_PRODUCTION_AND_ASSET_DEVELOPMENT",
       "practiceCleanupMustPreserveExistingGameConsumers": true,
-      "selfAuthoredLibraryRemovalScope": "ALL_VIBE_SELF_AUTHORED_ASSET_LIBRARIES_INCLUDING_SHARED",
-      "sharedSelfAuthoredAssetsMustBePermanentlyDeleted": true,
-      "sharedSelfAuthoredInactiveConsumerAction": "REPLACE_ALL_CONSUMERS_WITH_VERIFIED_MODIFIED_CC0_THEN_DELETE_SOURCE_AND_REGISTRY",
+      "selfAuthoredLibraryRemovalScope": "REJECTED_LOW_QUALITY_AND_PRACTICE_ONLY",
+      "sharedSelfAuthoredAssetsMustBePermanentlyDeleted": false,
+      "sharedSelfAuthoredInactiveConsumerAction": "PRESERVE_ALL_CONSUMERS_AND_REPLACE_REJECTED_ASSETS_ONLY_AFTER_VERIFIED_REPLACEMENT",
       "permanentlyRemovedSharedAssetIds": [
         "shared-creature-beetle",
         "shared-creature-beetle-actions",
@@ -23314,6 +23430,34 @@
         ],
         "otherMusicAndAssetsRemainCc0Only": true,
         "outsideScopeRule5Unchanged": true
+      },
+      "externalCc0OriginalRequired": true,
+      "generatedAssetRegistration": {
+        "authorized": true,
+        "authority": "OWNER_DIRECTIVE_2026-12-05",
+        "scope": "ALL_GAMES_ALL_ASSET_CATEGORIES_ALL_SUPPORTED_PLATFORMS",
+        "eligibleSources": [
+          "FREE_EXTERNAL_CC0_GENERATED",
+          "FREE_PROJECT_ORIGINAL_GENERATED"
+        ],
+        "noCategoryWhitelist": true,
+        "generationMethodAloneNotGroundForRejection": true,
+        "existingFreeRegistrationRouteOnly": true,
+        "externalRightsEvidenceRequired": true,
+        "projectOriginalToolDateAuthorAndRightsRequired": true,
+        "sourceAndCandidateHashRequired": true,
+        "existingVisualGeometryAudioFormatAndSecurityQaRequired": true,
+        "blockedHashesAndRejectedQualityAssetsRemainForbidden": true,
+        "placeholderPrimitiveFinalAssetsForbidden": true,
+        "privateRegistrationForUnboundRuntimeValidationAllowed": true,
+        "actualAssetIdAndUsePermissionRequired": true,
+        "activeBindingRequiresExistingNativeRuntimeAndMobileQa": true,
+        "verifiedLibraryPromotionRequiresExistingRuntimeEvidence": true,
+        "paidGenerationOrRegistrationForbidden": true,
+        "duplicateRegistrationForbidden": true,
+        "existingAssetsAndSaveBalancePreserved": true,
+        "existingLockedF0F9SequenceUnchanged": true,
+        "implementationStatus": "POLICY_AUTHORIZED_REGISTRAR_AND_CONSUMER_ALIGNMENT_REQUIRED"
       }
     },
     "implementationOrder": [
