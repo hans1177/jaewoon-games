@@ -43,6 +43,16 @@ on:
         type: boolean
         required: false
         default: false
+      studio_regrant_run:
+        description: '클라이언트 미로딩 재검증의 실제 Studio 실행 번호 (기존 보고서 보관 기간 내)'
+        type: string
+        required: false
+        default: ''
+      studio_reregister:
+        description: '지정 Studio 실패 회차의 승인된 미로딩 원화 최대 2장만 무료 재등록 (studio_regrant 및 회차 필수)'
+        type: boolean
+        required: false
+        default: false
       register_v5:
         description: '선박 36척 V5 고품질·모바일 72개 신규 자산 등록'
         type: boolean
@@ -86,10 +96,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 330
     env:
+      MARE_STUDIO_REREGISTER: ${{ inputs.studio_reregister || false }}
       MARE_MODELS_ONLY: ${{ github.event_name == 'schedule' || inputs.scheduled_recovery == true }}
       MARE_ANIMAL_PREVIEW: ${{ github.event_name == 'schedule' || inputs.scheduled_recovery == true || (github.event_name == 'push' && contains(github.event.head_commit.message, '[mare-animal-preview]')) || (github.event_name == 'workflow_dispatch' && inputs.animal_preview == true && inputs.studio_regrant != true) }}
     steps:
+      - name: Validate explicit Studio card recovery inputs
+        if: ${{ inputs.studio_reregister == true }}
+        env:
+          REGRANT: ${{ inputs.studio_regrant }}
+          RUN: ${{ inputs.studio_regrant_run }}
+          OTHER: ${{ inputs.scheduled_recovery == true || inputs.register_v5 == true || inputs.upgrade_cargo_quality == true || inputs.animal_preview == true || inputs.publish_after_register == true }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == refs/heads/main && "$REGRANT" == true && "$OTHER" == false && "$RUN" =~ ^[1-9][0-9]{4,14}$ && "$GITHUB_RUN_ATTEMPT" == 1 ]]
       - uses: actions/checkout@v4
+        id: source_checkout
         with:
           ref: main
           lfs: false
@@ -102,6 +123,34 @@ jobs:
             tools
             qa
             roblox-games/mare-essentia
+
+      # [무료 원본 검수] 마지막 커밋의 파일 목록 대신 실제 push 전후 트리를 비교한다.
+      - name: Resolve source preview changes in push range
+        if: ${{ github.event_name == 'push' && env.MARE_ANIMAL_PREVIEW != 'true' }}
+        env:
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$PUSH_BEFORE" =~ ^[0-9a-f]{40}$ || ! "$PUSH_AFTER" =~ ^[0-9a-f]{40}$ || "$PUSH_BEFORE" == 0000000000000000000000000000000000000000 ]]; then
+            echo 'MARE_SOURCE_PREVIEW_RANGE_UNAVAILABLE' >&2
+            exit 0
+          fi
+          for revision in "$PUSH_BEFORE" "$PUSH_AFTER"; do
+            if ! git cat-file -e "$revision^{commit}" 2>/dev/null && ! git fetch --no-tags --depth=1 --filter=blob:none origin "$revision"; then
+              echo 'MARE_SOURCE_PREVIEW_RANGE_UNAVAILABLE' >&2
+              exit 0
+            fi
+          done
+          if ! changed="$(git diff --no-renames --name-only "$PUSH_BEFORE" "$PUSH_AFTER" -- tools/devloop/assets_wanted.py .github/workflows/owner-mare-essentia-assets.yml)"; then
+            echo 'MARE_SOURCE_PREVIEW_RANGE_UNAVAILABLE' >&2
+            exit 0
+          fi
+          if [[ -n "$changed" ]]; then
+            echo 'MARE_ANIMAL_PREVIEW=true' >> "$GITHUB_ENV"
+            echo 'MARE_SOURCE_PREVIEW_PUSH_CHANGE=YES'
+          fi
 
       - uses: actions/setup-node@v4
         with:
@@ -168,7 +217,111 @@ jobs:
             exit 1
           fi
           python3 -m pip install --disable-pip-version-check --quiet pillow==12.3.0
-          python3 tools/devloop/dropbox_inbox.py
+          # [주민 검수 실물 연결] 기존 반입 후보의 동일 PR/검사/자동병합 통로만 사용한다.
+          # main에 기록된 실제 개별 검토와 정확한 제작 산출물만 보관한다. 활성 연결·등록은 여기서 하지 않는다.
+          for review_receipt in roblox-games/mare-essentia/assets/inbox-hold/People/resident-trial-review.json roblox-games/mare-essentia/assets/inbox-hold/Relics/relic-refined-review.json; do
+          if [[ -f "$review_receipt" && ! -L "$review_receipt" ]]; then
+            python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 trimesh==4.11.1 scipy==1.16.3
+            python3 - "$review_receipt" <<'PYRESIDENT'
+          import hashlib, json, os, pathlib, re, shutil, subprocess, sys, tempfile
+          root=pathlib.Path('roblox-games/mare-essentia')
+          receipt_path=pathlib.Path(sys.argv[1])
+          hold=receipt_path.parent
+          relic=hold==root/'assets/inbox-hold/Relics'
+          require_path=(root/'assets/inbox-hold/Relics/relic-refined-review.json' if relic else root/'assets/inbox-hold/People/resident-trial-review.json')
+          if receipt_path!=require_path: raise SystemExit('REVIEW_INTAKE_RECEIPT_PATH')
+          def require(ok, reason):
+              if not ok: raise SystemExit('RESIDENT_REVIEW_INTAKE_'+reason)
+          def api(path):
+              return json.loads(subprocess.check_output(['gh','api',path],text=True,timeout=60))
+          def digest(p):
+              require(p.is_file() and not p.is_symlink(),'FILE_INVALID')
+              return hashlib.sha256(p.read_bytes()).hexdigest()
+          require(subprocess.run(['git','ls-files','--error-unmatch',str(receipt_path)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0 and not subprocess.check_output(['git','status','--porcelain','--',str(receipt_path)],text=True).strip(),'RECEIPT_NOT_TRACKED')
+          policy=json.loads(pathlib.Path('company-learning/platform-release-roadmap.json').read_text())
+          private_rule=policy['assetProductionParallelContract']['companyGraphicsLibrary24h']['promotionRules']['refinedModelPrivateRegistration']
+          rule=private_rule.get('residentOriginalTrial',{})
+          receipt=json.loads(receipt_path.read_text())
+          if relic:
+              require(private_rule.get('automaticPrivateCandidateRegistrationAllowed') is True and private_rule.get('scope')=='DERIVED_REFINEMENT_OF_EXISTING_APPROVED_3D_MODELS' and private_rule.get('registrationPurpose')=='UNBOUND_PLATFORM_VALIDATION_ONLY' and private_rule.get('existingRegistrar')=='tools/devloop/register_asset.py' and private_rule.get('freeExistingRouteOnly') is True and private_rule.get('registrationLedgerMustRemainSeparateFromActiveBindings') is True,'RELIC_POLICY')
+          else:
+              require(rule.get('authorized') is True and rule.get('gameId')==root.name and rule.get('registrationPurpose')=='UNBOUND_PLATFORM_VALIDATION_ONLY','POLICY')
+          require(receipt.get('scope')=='LOCAL_SOURCE_RENDER_ONLY' and receipt.get('nativeRuntimeVerified') is False,'SCOPE')
+          entries=receipt['candidates']
+          names=[e['name'] for e in entries]
+          if relic:
+              allowed={n+'-refined' for n in ('weapon-sword','weapon-spear','weapon-cutlass','weapon-doubleaxe','weapon-dagger','weapon-axe','weapon-bow','weapon-hammer','weapon-mace','weapon-crossbow','shield-round','shield-rectangle')}
+              require(0<len(names)==len(set(names)) and set(names).issubset(allowed),'RELIC_KEYS')
+              require(all(digest(hold/(row['name'].removesuffix('-refined')+'.glb'))==row['sha256'] for row in entries),'RELIC_CURRENT_CANDIDATE_CHANGED')
+          else:
+              require(0<len(names)==len(set(names)) and set(names).issubset({"hair_china_female", "hair_china_male", "hair_korea_female", "hair_colonial_female", "hair_nordic_female", "hair_nordic_male", "outfit_italy_vest_male", "outfit_italy_vest_female"}) and {'People/'+n for n in names}.issubset(set(rule['allowedAssetKeys'])),'KEYS')
+          dest=hold if relic else hold/'trial'
+          pending=[]
+          for row in entries:
+              candidate=dest/(row['name']+'.glb')
+              if candidate.exists():
+                  require(digest(candidate)==row['sha256'],'EXISTING_CANDIDATE_CONFLICT')
+                  require(subprocess.run([sys.executable,'tools/devloop/review_answer.py',str(candidate)+'.review','--check-approved'],check=False).returncode==0,'EXISTING_REVIEW_INVALID')
+              else:
+                  pending.append(row)
+          if not pending:
+              print('RESIDENT_REVIEW_INTAKE_ALREADY_STAGED')
+              sys.exit(0)
+          run,pr,artifact=receipt['sourceRun'],receipt['sourcePr'],receipt['artifactId']
+          sha=receipt['sourceHead']
+          require(all(type(v) is int and v>0 for v in (run,pr,artifact)) and re.fullmatch(r'[0-9a-f]{40}',sha),'SOURCE_ID')
+          repo=os.environ['GITHUB_REPOSITORY']
+          info=api(f'repos/{repo}/actions/runs/{run}')
+          pull=api(f'repos/{repo}/pulls/{pr}')
+          art=api(f'repos/{repo}/actions/artifacts/{artifact}')
+          require(info['status']=='completed' and info['conclusion']=='success' and info['path']=='.github/workflows/devloop-gates.yml' and info['event']=='pull_request' and info['head_sha']==sha and info['head_repository']['full_name']==repo and info['repository']['full_name']==repo,'SOURCE_RUN')
+          require(pull['merged'] is True and pull['head']['sha']==sha and pull['head']['repo']['full_name']==repo and pull['base']['ref']=='main','SOURCE_PR')
+          prefix='mare-relic-comparison' if relic else 'mare-resident-repair'
+          require(art['expired'] is False and art['name']==receipt['artifactName']==f"{prefix}-{run}-{info['run_attempt']}" and art['workflow_run']['id']==run and art['workflow_run']['head_sha']==sha,'ARTIFACT')
+          angles='front,side,back,left,frontLeft,frontRight,backLeft,backRight,top,highFront,highBack,lowFront'.split(',')
+          with tempfile.TemporaryDirectory(dir=hold) as tmp:
+              tmp=pathlib.Path(tmp)
+              subprocess.run(['gh','run','download',str(run),'--repo',repo,'--name',art['name'],'--dir',str(tmp)],check=True,timeout=180)
+              for row in pending:
+                  candidate=tmp/('registration' if relic else 'trial')/(row['name']+'.glb')
+                  folder=pathlib.Path(str(candidate)+'.review')
+                  for p,key in [(candidate,'sha256'),(pathlib.Path(str(candidate)+'.quality.json'),'qualitySha256'),(pathlib.Path(str(candidate)+'.license.json'),'licenseSha256'),(folder/'review_sheet.png','sheetSha256')]:
+                      require(digest(p)==row[key],'REVIEWED_HASH_MISMATCH')
+                  require(set(row['answers'])=={'compare_'+v for v in angles} and all(isinstance(v,list) and len(v)==2 and v[0]=='예' and v[1] for v in row['answers'].values()),'INDIVIDUAL_REVIEW')
+                  require(set(p.name for p in folder.iterdir())=={'REVIEW.md','review_sheet.png',*('compare_'+v+'.png' for v in angles)} and all(p.is_file() and not p.is_symlink() for p in folder.iterdir()),'PHOTO_SET')
+                  answer_file=tmp/(row['name']+'.json')
+                  answer_file.write_text(json.dumps(row['answers'],ensure_ascii=False),encoding='utf-8')
+                  subprocess.run([sys.executable,'tools/devloop/review_answer.py',str(folder),str(answer_file)],check=True)
+                  if not relic:
+                      subprocess.run([sys.executable,'tools/devloop/register_asset.py',str(root),'--refined-private-check',str(candidate)],check=True,timeout=180)
+              # 기존 등록기는 무기 후보의 정식 보관 경로까지 검증한다. 새로 옮긴 파일만 실패 시 원복한다.
+              dest.mkdir(exist_ok=True)
+              staged=[]
+              try:
+                  for row in pending:
+                      candidate=tmp/('registration' if relic else 'trial')/(row['name']+'.glb')
+                      for suffix in ('','.license.json','.quality.json','.review'):
+                          source=pathlib.Path(str(candidate)+suffix)
+                          target=dest/source.name
+                          require(not target.exists() and not target.is_symlink(),'DESTINATION_CONFLICT')
+                          shutil.move(str(source),str(target))
+                          staged.append(target)
+                      if relic:
+                          subprocess.run([sys.executable,'tools/devloop/register_asset.py',str(root),'--refined-private-check',str(dest/candidate.name)],check=True,timeout=180)
+                  for row in pending:
+                      print(('RELIC_REVIEW_INTAKE_STAGED=' if relic else 'RESIDENT_REVIEW_INTAKE_STAGED=')+row['name']+':'+row['sha256'])
+              except BaseException:
+                  for target in reversed(staged):
+                      if target.is_dir(): shutil.rmtree(target)
+                      else: target.unlink()
+                  raise
+          PYRESIDENT
+          fi
+          done
+          # 검수 실물과 별개 원본 반입을 섞지 않는다.
+          if [[ -z "$(git status --porcelain -- roblox-games/mare-essentia/assets/inbox-hold/People roblox-games/mare-essentia/assets/inbox-hold/Relics)" ]]; then
+            python3 tools/devloop/dropbox_inbox.py
+          fi
           if [[ -z "$(git status --porcelain -- roblox-games/mare-essentia/assets roblox-games/mare-essentia/docs/assets)" ]]; then
             echo "DROPBOX_INBOX_NOTHING_NEW"
             exit 0
@@ -489,12 +642,309 @@ jobs:
           # 봇 병합은 push를 일으키지 않을 수 있으므로 최신 main에서 기존 등록기를 재개한다.
           gh workflow run owner-mare-essentia-assets.yml --repo "$GITHUB_REPOSITORY" --ref main -f scheduled_recovery=true
 
+      # [원본 확보 분리] 기존 5분 수집 책임은 등록·원화 권한·Blender 상태와 독립적이다.
+      - name: Acquire original CC0 sources before registration
+        id: source_acquisition
+        timeout-minutes: 15
+        if: ${{ !cancelled() && env.MARE_ANIMAL_PREVIEW == 'true' && inputs.studio_reregister != true && github.ref == 'refs/heads/main' && steps.source_checkout.outcome == 'success' }}
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(git branch --show-current)" == main ]]
+          node tools/company-shared-context.mjs
+          # [실측 수요] 공식 main Studio 실행의 최신 보관 보고서만 읽는다. 실패하면 기존 제작 순환은 계속한다.
+          studio_args=()
+          studio_dir="$(mktemp -d "$RUNNER_TEMP/mare-source-priority.XXXXXX")"
+          if git fetch --no-tags --depth=1 origin refs/heads/mare-essentia-studio-frames &&
+             git show FETCH_HEAD:checks.json > "$studio_dir/checks.json" &&
+             git show FETCH_HEAD:report.json > "$studio_dir/report.json"; then
+            studio_run="$(jq -r '.runId // empty' "$studio_dir/checks.json" 2>/dev/null || true)"
+            studio_sha="$(jq -r '.sourceRevision // empty' "$studio_dir/checks.json" 2>/dev/null || true)"
+            if [[ "$studio_run" =~ ^[1-9][0-9]{4,14}$ && "$studio_sha" =~ ^[a-f0-9]{40}$ ]] &&
+               jq -e --arg sha "$studio_sha" '.sourceRevision == $sha and (.log | type == "array")' "$studio_dir/report.json" >/dev/null &&
+               GH_TOKEN="${{ github.token }}" gh api "repos/$GITHUB_REPOSITORY/actions/runs/$studio_run" > "$studio_dir/run.json" &&
+               jq -e --arg sha "$studio_sha" '
+                 .head_branch == "main" and .head_sha == $sha and .status == "completed"
+                 and (.path | split("@")[0]) == ".github/workflows/devloop-studio.yml"
+                 and ((now - (.created_at | fromdateiso8601)) as $age | $age >= 0 and $age <= 86400)
+               ' "$studio_dir/run.json" >/dev/null; then
+              studio_args+=("--studio-report=$studio_dir/report.json" "--studio-run=$studio_run")
+            fi
+          fi
+          python3 tools/devloop/assets_wanted.py roblox-games/mare-essentia \
+            "--source-only-report=$RUNNER_TEMP/mare-source-acquisition.json" \
+            "--animal-preview-dir=$RUNNER_TEMP/mare-animal-source-preview" "${studio_args[@]}"
+          rm -rf -- "$studio_dir"
+
+      - name: Persist verified held originals independently of registration
+        id: source_persist
+        if: ${{ !cancelled() && steps.source_acquisition.outcome == 'success' && github.ref == 'refs/heads/main' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # 누락 복구 원본은 보관 폴더에만 저장한다. 메인에 이미 존재하는 승인 증빙과
+          # 실제 원본 해시를 다시 대조하고, 등록 파일/승인 목록은 변경하지 않는다.
+          restored_animals=()
+          test -s "$RUNNER_TEMP/mare-source-acquisition.json"
+          if [[ -f "$RUNNER_TEMP/mare-source-acquisition.json" ]]; then
+            restored_list="$(mktemp)"
+            python3 - "$restored_list" <<'PYRESTORED'
+          import hashlib, json, pathlib, re, subprocess, sys
+          root=pathlib.Path('roblox-games/mare-essentia')
+          import os
+          report=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'mare-source-acquisition.json').read_text())
+          restored=report.get('restoredOriginals',[])
+          acquired=report.get('newOriginals',[])
+          if any(not isinstance(items,list) or len(items)>3 or len(set(items))!=len(items) for items in (restored,acquired)):
+              raise SystemExit('MARE_ANIMAL_RESTORED_LIST_INVALID')
+          attempts=report.get('downloadAttempts')
+          if (set(restored)&set(acquired) or type(attempts) is not int
+              or not len(restored)+len(acquired)<=attempts<=3):
+              raise SystemExit('MARE_ANIMAL_RESTORED_LIST_INVALID')
+          with open(sys.argv[1],'w',encoding='utf-8') as out:
+              for file in restored:
+                  if not re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Animals/[a-zA-Z0-9_-]+\.glb',file):
+                      raise SystemExit('MARE_ANIMAL_RESTORED_PATH_INVALID')
+                  path=pathlib.Path(file)
+                  proof_path=file+'.license.json'
+                  proof=json.loads(subprocess.check_output(['git','show','HEAD:'+proof_path]))
+                  data=path.read_bytes()
+                  digest=hashlib.sha256(data).hexdigest()
+                  if (path.is_symlink() or proof.get('license')!='CC0-1.0'
+                      or proof.get('commercialUseAllowed') is not True
+                      or proof.get('bytes')!=len(data) or not 0<len(data)<=5_000_000
+                      or proof.get('sourceSha256')!=digest or proof.get('originalSha256')!=digest
+                      or proof.get('pinnedBlobSha')!=hashlib.sha1(('blob %d\0'%len(data)).encode()+data).hexdigest()):
+                      raise SystemExit('MARE_ANIMAL_RESTORED_PROOF_INVALID')
+                  out.write(file+'\n')
+              for file in acquired:
+                  if file=='roblox-games/mare-essentia/assets/inbox-hold/Materials/ambientcg-Wood062.zip':
+                      import ast, io, zipfile
+                      path=pathlib.Path(file)
+                      proof_path=pathlib.Path(file+'.license.json')
+                      if path.is_symlink() or path.parent.is_symlink() or path.parent.parent.is_symlink() or proof_path.is_symlink() or not 0<path.stat().st_size<=32_000_000:
+                          raise SystemExit('MARE_AMBIENTCG_PACK_PATH')
+                      proof=json.loads(proof_path.read_text(encoding='utf-8'))
+                      manifest=json.loads(subprocess.check_output(['git','show','HEAD:assets/roblox/common-materials-v1/manifest.json']))
+                      material=next(row for row in manifest['materials'] if row['id']=='Wood062')
+                      tree=ast.parse(pathlib.Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
+                      fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='verify_ambientcg_source_pack')
+                      exec(compile(ast.Module(body=[fn],type_ignores=[]),'<material-pack-validator>','exec'))
+                      if not verify_ambientcg_source_pack(path.read_bytes(),proof,material):
+                          raise SystemExit('MARE_AMBIENTCG_PACK_INVALID')
+                      out.write(file+'\n'+str(proof_path)+'\n')
+                      continue
+                  wonder=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Terrain/mint-generated-(angkor-wat-temple|parthenon-temple)\.glb',file)
+                  if wonder:
+                      import ast, math, struct
+                      path=pathlib.Path(file)
+                      proof_path=pathlib.Path(file+'.license.json')
+                      if any(p.is_symlink() for p in (path,path.parent,path.parent.parent,proof_path)) or not 0<path.stat().st_size<=5_000_000:
+                          raise SystemExit('MARE_GENERATED_WONDER_PATH')
+                      proof=json.loads(proof_path.read_text(encoding='utf-8'))
+                      tree=ast.parse(pathlib.Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
+                      names={'inspect_held_animal_glb','verify_generated_wonder_source'}
+                      funcs=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in names]
+                      exec(compile(ast.Module(body=funcs,type_ignores=[]),'<wonder-source-validator>','exec'))
+                      if proof.get('publisherAssetId')!=wonder.group(1) or not verify_generated_wonder_source(path.read_bytes(),proof):
+                          raise SystemExit('MARE_GENERATED_WONDER_INVALID')
+                      out.write(file+'\n'+str(proof_path)+'\n')
+                      continue
+                  building_pack=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-(mali_buildings|desert_castle|lowpoly_desert_props|medieval_village_pack|viking_home|modular_temple|harbour_pack)\.zip',file)
+                  if building_pack:
+                      import ast, io, zipfile
+                      path=pathlib.Path(file)
+                      proof_path=pathlib.Path(file+'.license.json')
+                      if path.is_symlink() or path.parent.is_symlink() or path.parent.parent.is_symlink() or proof_path.is_symlink() or not 0<path.stat().st_size<=20_000_000:
+                          raise SystemExit('MARE_OPENGAMEART_BUILDING_PACK_PATH')
+                      proof=json.loads(proof_path.read_text(encoding='utf-8'))
+                      tree=ast.parse(pathlib.Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
+                      fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='verify_mali_building_source_pack')
+                      exec(compile(ast.Module(body=[fn],type_ignores=[]),'<building-pack-validator>','exec'))
+                      if proof.get('publisherAssetId')!=building_pack.group(1) or not verify_mali_building_source_pack(path.read_bytes(),proof):
+                          raise SystemExit('MARE_OPENGAMEART_BUILDING_PACK_INVALID')
+                      out.write(file+'\n'+str(proof_path)+'\n')
+                      continue
+                  pack=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Town/polyhaven-free-(wooden_crate_0[12])\.zip',file)
+                  if not pack:
+                      pack=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Interior/polyhaven-free-(chinese_(?:stool|cabinet|console_table|armchair|screen_panels|tea_table|commode|sofa|chandelier)|wooden_lantern_01)\.zip',file)
+                  if pack:
+                      # 기존 원본 저장 게이트에서 같은 검증 함수를 실행한다. 모듈의 장부 갱신은 실행하지 않는다.
+                      import ast, io, zipfile
+                      path=pathlib.Path(file)
+                      proof_path=pathlib.Path(file+'.license.json')
+                      if path.is_symlink() or path.parent.is_symlink() or path.parent.parent.is_symlink() or proof_path.is_symlink() or not 0<path.stat().st_size<=20_000_000:
+                          raise SystemExit('MARE_POLYHAVEN_PACK_PATH')
+                      proof=json.loads(proof_path.read_text(encoding='utf-8'))
+                      tree=ast.parse(pathlib.Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
+                      fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='verify_polyhaven_source_pack')
+                      exec(compile(ast.Module(body=[fn],type_ignores=[]),'<source-pack-validator>','exec'))
+                      if proof.get('publisherAssetId')!=pack.group(1) or not verify_polyhaven_source_pack(path.read_bytes(),proof):
+                          raise SystemExit('MARE_POLYHAVEN_PACK_INVALID')
+                      out.write(file+'\n'+str(proof_path)+'\n')
+                      continue
+                  dataset = re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/People/objaverse-free-(outfit_(?:malabar|britain|wafrica|colonial|china|france|swahili|pacific|korea|iberia|desert|creole|seasia|italy|tropic|ottoman|brick|hanse|nordic|stone|med)_coat_(?:male|female))\.glb',file)
+                  landmark_dataset = re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Town/objaverse-free-(istanbul_landmark_(?:base|full))\.glb',file)
+                  building_dataset = re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Town/objaverse-free-((?:ottoman|seasia|desert|pacific|malabar|swahili|china|colonial|creole|japan|korea|wafrica|italy|iberia|france|hanse|britain|nordic|stone|brick|med|tropic)_house_[123])\.glb',file)
+                  if dataset or landmark_dataset or building_dataset:
+                      dataset_kind = 'Town' if landmark_dataset or building_dataset else 'People'
+                      dataset = dataset or landmark_dataset or building_dataset
+                      path=pathlib.Path(file)
+                      proof_path=pathlib.Path(file+'.license.json')
+                      if path.is_symlink() or path.parent.is_symlink() or path.parent.parent.is_symlink() or proof_path.is_symlink():
+                          raise SystemExit('MARE_RESIDENT_DATASET_PATH_INVALID')
+                      proof=json.loads(proof_path.read_text(encoding='utf-8'))
+                      if not 28<=path.stat().st_size<=20_000_000:
+                          raise SystemExit('MARE_RESIDENT_DATASET_SIZE_INVALID')
+                      data=path.read_bytes()
+                      digest=hashlib.sha256(data).hexdigest()
+                      name=dataset.group(1)
+                      uid=proof.get('datasetUid','')
+                      revision='556637099bf4fa79ea7b239d0d9c328b8a2e9ac8'
+                      base='https://huggingface.co/datasets/allenai/objaverse/resolve/'+revision+'/'
+                      if not re.fullmatch(r'[a-f0-9]{32}',uid):
+                          raise SystemExit('MARE_RESIDENT_DATASET_UID_INVALID')
+                      source=re.fullmatch(re.escape(base)+r'glbs/([0-9]{3}-[0-9]{3})/'+uid+r'\.glb',proof.get('source',''))
+                      if (not source or proof.get('sourceAcquisition')!=('OBJAVERSE_BUILDING_HELD_ONLY' if building_dataset else 'OBJAVERSE_LANDMARK_HELD_ONLY' if landmark_dataset else 'OBJAVERSE_RESIDENT_HELD_ONLY')
+                          or (landmark_dataset and (proof.get('regionalAdaptationRequired') is not True or proof.get('sourceMatchMode')!='HISTORICAL_LANDMARK_REFERENCE_ONLY'))
+                          or (building_dataset and (proof.get('regionalAdaptationRequired') is not True or proof.get('sourceMatchMode')!='HISTORICAL_BUILDING_REFERENCE_ONLY'))
+                          or proof.get('datasetRevision')!=revision
+                          or not re.fullmatch(r'[A-Za-z0-9_.-]{1,100}',str(proof.get('author','')))
+                          or proof.get('sourcePage')!='https://sketchfab.com/3d-models/'+uid
+                          or proof.get('metadataSource')!=base+'metadata/'+source.group(1)+'.json.gz'
+                          or not re.fullmatch(r'[a-f0-9]{64}',str(proof.get('metadataSha256','')))
+                          or proof.get('metadataLicense')!='cc0' or proof.get('license')!='CC0-1.0'
+                          or proof.get('publisherLicenseUid')!='7c23a1ba438d4306920229c12afcb5f9'
+                          or proof.get('commercialUseAllowed') is not True or proof.get('candidateTargetIds')!=[dataset_kind+'/'+name]
+                          or proof.get('registration')!='PENDING_SOURCE_AND_VISUAL_REVIEW'
+                          or any(proof.get(key) is not False for key in ('historicalFitVerified','originalModelHandcraftedVerified','visualQualityApproved','actualRobloxRuntimeVerified'))
+                          or proof.get('bytes')!=len(data) or data[:4]!=b'glTF' or int.from_bytes(data[4:8],'little')!=2
+                          or int.from_bytes(data[8:12],'little')!=len(data)
+                          or proof.get('sourceSha256')!=digest or proof.get('originalSha256')!=digest
+                          or proof.get('downloadedBlobSha')!=hashlib.sha1(('blob %d\0'%len(data)).encode()+data).hexdigest()):
+                          raise SystemExit('MARE_RESIDENT_DATASET_PROOF_INVALID')
+                      out.write(file+'\n'+str(proof_path)+'\n')
+                      continue
+                  match=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/(Animals|Town|Naval|Terrain|People|Outfits|Monsters|Rig|Motion)/gobkit-free-([a-z0-9_-]+)\.glb',file)
+                  if not match:
+                      raise SystemExit('MARE_ANIMAL_PUBLISHER_PATH_INVALID')
+                  path=pathlib.Path(file)
+                  proof_path=pathlib.Path(file+'.license.json')
+                  if path.is_symlink() or proof_path.is_symlink():
+                      raise SystemExit('MARE_ANIMAL_PUBLISHER_PATH_INVALID')
+                  proof=json.loads(proof_path.read_text(encoding='utf8'))
+                  data=path.read_bytes()
+                  digest=hashlib.sha256(data).hexdigest()
+                  kind, asset = match.groups()
+                  pack = r'(?:animal[A-Za-z0-9]*|birds[A-Za-z0-9]*)' if kind == 'Animals' else r'[A-Za-z0-9_-]+'
+                  if (path.parent.is_symlink()
+                      or (kind != 'Animals' and proof.get('candidateTargetIds') != [kind+'/'+asset])
+                      or (kind in ('Rig','Motion') and not (type(proof.get('jointCount')) is int and proof['jointCount'] > 0))
+                      or (kind == 'Motion' and not (type(proof.get('animationCount')) is int and proof['animationCount'] > 0))
+                      or proof.get('sourceAcquisition')!='PUBLISHER_FREE_CATALOG_HELD_ONLY'
+                      or proof.get('sourcePage')!='https://gobkit.com/api/free'
+                      or not re.fullmatch(r'https://gobkit\.com/freebies/'+pack+r'/[A-Za-z0-9_-]+\.glb',proof.get('source',''))
+                      or proof.get('publisherEntry',{}).get('url')!=proof.get('source')
+                      or proof.get('publisherEntry',{}).get('license')!='CC0 1.0 (public domain) — free for any use, commercial or personal, no attribution required.'
+                      or proof.get('license')!='CC0-1.0' or proof.get('commercialUseAllowed') is not True
+                      or proof.get('externalRevisionPinned') is not False
+                      or proof.get('sourceVisualContentReview') is not None
+                      or proof.get('registration')!='PENDING_SOURCE_AND_VISUAL_REVIEW'
+                      or any(proof.get(key) is not False for key in ('speciesVerified','visualQualityApproved','actualRobloxRuntimeVerified','originalModelHandcraftedVerified'))
+                      or proof.get('bytes')!=len(data) or not 0<len(data)<=5_000_000
+                      or proof.get('sourceSha256')!=digest or proof.get('originalSha256')!=digest
+                      or proof.get('downloadedBlobSha')!=hashlib.sha1(('blob %d\0'%len(data)).encode()+data).hexdigest()):
+                      raise SystemExit('MARE_ANIMAL_PUBLISHER_PROOF_INVALID')
+                  out.write(file+'\n'+str(proof_path)+'\n')
+          PYRESTORED
+            mapfile -t restored_animals < "$restored_list"
+            rm -f "$restored_list"
+          fi
+          for f in "${restored_animals[@]}"; do
+            # [등록 장부 저장] 체크아웃 원본을 기준으로 재시도하며 동시 수정은 덮어쓰지 않는다.
+            sha="$(git rev-parse --verify "HEAD:$f" 2>/dev/null || true)"
+            expected_blob="$(git hash-object "$f")"
+            payload="$(mktemp)"
+            read_error="$(mktemp)"
+            python3 - "$f" "$sha" "$payload" <<'PYJSON'
+          import base64
+          import json
+          import os
+          import pathlib
+          import sys
+          source, current_sha, output = sys.argv[1:]
+          body = {
+              "message": "Mare Essentia: preserve verified held source original",
+              "content": base64.b64encode(pathlib.Path(source).read_bytes()).decode("ascii"),
+              "branch": os.environ["GITHUB_REF_NAME"],
+          }
+          if current_sha:
+              body["sha"] = current_sha
+          pathlib.Path(output).write_text(json.dumps(body), encoding="utf-8")
+          PYJSON
+            # 최대 4회 저장, 매 시도 전 및 마지막에 원격 blob 확인. 502/응답 오류 뒤 성공한 저장은 반복하지 않는다.
+            saved_blob=""
+            for attempt in 1 2 3 4 5; do
+              if ! saved_blob="$(gh api "repos/${GITHUB_REPOSITORY}/contents/${f}?ref=${GITHUB_REF_NAME}" --jq .sha 2>"$read_error")"; then
+                saved_blob=""
+                if [[ -n "$sha" ]] || ! grep -Fq 'HTTP 404' "$read_error"; then
+                  echo "MARE_ASSET_READ_RETRY $attempt $f" >&2
+                  if [[ "$attempt" -lt 5 ]]; then sleep "$((attempt * 3))"; fi
+                  continue
+                fi
+              elif [[ ! "$saved_blob" =~ ^[0-9a-f]{40}$ ]]; then
+                saved_blob=""
+                echo "MARE_ASSET_READ_INVALID_SHA $attempt $f" >&2
+                if [[ "$attempt" -lt 5 ]]; then sleep "$((attempt * 3))"; fi
+                continue
+              fi
+              [[ "$saved_blob" == "$expected_blob" ]] && break
+              if [[ "$saved_blob" != "$sha" ]]; then
+                rm -f "$payload" "$read_error"
+                echo "::error::MARE_ASSET_CONCURRENT_WRITE:$f" >&2
+                exit 1
+              fi
+              [[ "$attempt" -lt 5 ]] || break
+              if ! gh api -X PUT "repos/${GITHUB_REPOSITORY}/contents/${f}" --input "$payload" > /dev/null; then
+                echo "MARE_ASSET_WRITE_RESPONSE_ERROR $attempt $f" >&2
+                sleep "$((attempt * 3))"
+              fi
+            done
+            rm -f "$payload" "$read_error"
+            if [[ "$saved_blob" != "$expected_blob" ]]; then
+              echo "::error::MARE_ASSET_WRITE_NOT_VERIFIED:$f" >&2
+              exit 1
+            fi
+            echo "MARE_HELD_ORIGINAL_COMMITTED $f"
+          done
+          count="$(jq -r '(.newOriginals | length) + (.restoredOriginals | length)' "$RUNNER_TEMP/mare-source-acquisition.json")"
+          echo "MARE_HELD_ORIGINALS_PERSISTED_COUNT=$count"
+
       - name: Check reviewed animal originals and rotate missing source search
         id: animal_practice
         if: ${{ env.MARE_MODELS_ONLY == 'true' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: node tools/mare-essentia-upload-assets.mjs --animal-source-preflight
+
+      # [이미지 검수] 기존 승인 장부를 등록 후보 탐지 전에 갱신하여 같은 실행에서 실제 등록까지 이어간다.
+      - name: Review Dropbox images before Blender
+        id: dropbox_image_review
+        if: ${{ always() && inputs.studio_reregister != true }}
+        continue-on-error: true
+        timeout-minutes: 14
+        env:
+          VIBE2_VISION_MODEL: ${{ vars.VIBE2_VISION_MODEL }}
+          VIBE2_LOCAL_AI_OWNER_APPROVED: ${{ vars.VIBE2_LOCAL_AI_OWNER_APPROVED }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tools/company-shared-context.mjs
+          node tools/mare-essentia-upload-assets.mjs --dropbox-image-visual-review
 
       # [원화 등록 복구] 메인에 승인된 실물 원화가 등록표보다 새로우면 정기 실행도 기존 전체 등록기를 사용한다.
       - name: Select existing full registration for pending approved card originals
@@ -508,25 +958,35 @@ jobs:
           root=pathlib.Path('roblox-games/mare-essentia')
           doc=json.loads((root/'assets/APPROVED_IMAGES.json').read_text(encoding='utf-8'))
           registry=json.loads((root/'assets-registered.json').read_text(encoding='utf-8'))['assets']
-          # 승인된 화면 PNG도 이전 번호를 보존한 채 동일 등록기로 재시도한다.
+          # 등록기에서 실제 사용하는 원화 종류와 승인 해시만 누락 탐지에 사용한다.
+          folders={'CardArt':'cardart','Goods':'goods','Menu':'icons','Portraits':'portraits','Materials':'materials'}
+          sealed=json.loads((root/'assets/cardart/SEALED.json').read_text(encoding='utf-8')).get('sealed',{})
           for card,digest in doc.get('approved',{}).items():
-              if not re.fullmatch(r'CardArt/(?:ui_[a-z0-9_]+|event_title_(?:ship|parchment)|history_(?:open|map|record))',card):
+              if not re.fullmatch(r'(?:CardArt|Goods|Menu|Portraits|Materials)/[a-zA-Z0-9_-]+',card) or not re.fullmatch(r'[a-f0-9]{64}',str(digest)):
+                  continue
+              kind,name=card.split('/')
+              if kind=='CardArt' and (name in sealed or card in doc.get('modelOriginals',{})):
                   continue
               old=registry.get(card,{})
-              if not old.get('sourceSha256') or old.get('sourceSha256')==digest or old.get('assetType')!='Image' or old.get('usePermissionGranted') is not True:
-                  continue
-              name=card.split('/')[1]
+              if old.get('assetId'):
+                  if old.get('assetType')!='Image':
+                      continue
+                  if old.get('sourceSha256')==digest and old.get('usePermissionGranted') is True:
+                      continue
+                  # 구형 해시 없는 정상 번호는 강제 교체하지 않는다.
+                  if not old.get('sourceSha256') and old.get('usePermissionGranted') is True:
+                      continue
               valid=False
-              for suffix in ('.png','.jpg'):
-                  source=root/'assets/cardart'/(name+suffix)
-                  if not source.is_file() or source.stat().st_size>20*1024*1024:
+              for suffix in ('.png','.jpg','.jpeg'):
+                  source=root/'assets'/folders[kind]/(name+suffix)
+                  if source.is_symlink() or not source.is_file() or source.stat().st_size>20*1024*1024:
                       continue
                   raw=source.read_bytes()
                   if hashlib.sha256(raw).hexdigest()!=digest:
                       continue
                   if suffix=='.png':
                       valid=len(raw)>=33 and raw[:8]==b'\x89PNG\r\n\x1a\n' and raw[12:16]==b'IHDR' and raw[24]==8 and raw[25] in (2,6)
-                  elif not name.startswith('ui_'):
+                  elif not (kind=='CardArt' and name.startswith('ui_')):
                       valid=raw[:3]==b'\xff\xd8\xff'
                   if valid:
                       break
@@ -565,7 +1025,7 @@ jobs:
       # [풀컬러 원본 인입] 큰 PNG 전송 실패 시 동일 원본의 Base64 분할 파일을 정식 등록 직전에 복원한다.
       # 로블록스 등록기·이미지 승인 절차는 변경하지 않는다. 원본 SHA 불일치 시 실패한다.
       - name: Restore full-color originals from verified transfer parts
-        if: ${{ env.MARE_MODELS_ONLY != 'true' }}
+        if: ${{ env.MARE_MODELS_ONLY != 'true' && inputs.studio_reregister != true }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -625,6 +1085,7 @@ jobs:
 
       # [원화 품질 확인] PNG 색상 종류(헤더 25번째 바이트)를 실제로 검증하고 삭제 대상을 기록한다.
       - name: Audit 256-color indexed card artwork without altering registered assets
+        if: ${{ inputs.studio_reregister != true }}
         shell: bash
         run: |
           set -euo pipefail
@@ -674,6 +1135,7 @@ jobs:
           PY
 
       - name: Practice and verify approved trade goods using existing asset ledger
+        if: ${{ inputs.studio_reregister != true }}
         id: trade_goods
         shell: bash
         run: |
@@ -712,6 +1174,7 @@ jobs:
           PY
 
       - name: Check trade goods practice and safe ingredient game bindings
+        if: ${{ inputs.studio_reregister != true }}
         shell: bash
         run: |
           node --test --test-name-pattern='Mare (trade|generated original|licensed galleon|ship original)' qa/company-roblox-dedicated-experience.test.mjs
@@ -756,9 +1219,93 @@ jobs:
         run: |
           set -euo pipefail
           python3 tools/devloop/register_asset.py roblox-games/mare-essentia --kind=Town --prefix=london_ --allow-partial
+          for name in busan_landmark_base busan_landmark_full busan_palace; do
+            if [[ -f "roblox-games/mare-essentia/assets/inbox/Town/$name.glb" ]]; then
+              python3 tools/devloop/register_asset.py roblox-games/mare-essentia --kind=Town --prefix="$name.glb"
+            fi
+          done
           if compgen -G 'roblox-games/mare-essentia/assets/inbox/Terrain/veg_*.glb' >/dev/null; then
             python3 tools/devloop/register_asset.py roblox-games/mare-essentia --kind=Terrain --prefix=veg_
           fi
+
+      # [검수된 강화형] 기존 정기 등록 루프에서 승인된 실물 한 개만 발급/재개한다.
+      # 미장착 장부만 기록하며, 활성 AssetIds와 게시 관문은 변경하지 않는다.
+      - name: Register one reviewed refined model through existing owner route
+        if: ${{ (github.event_name == 'schedule' || inputs.scheduled_recovery == true) && inputs.studio_regrant != true }}
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_DEPLOY_API_KEY }}
+          ROBLOX_CREATOR_USER_ID: '11664914771'
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tools/company-shared-context.mjs
+          git fetch --no-tags --depth=1 origin '+refs/heads/company-runtime:refs/remotes/origin/company-runtime'
+          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 pillow==12.3.0 trimesh==4.11.1 scipy==1.16.3
+          python3 - <<'PY'
+          import json, os, pathlib, re, subprocess
+          root=pathlib.Path('roblox-games/mare-essentia')
+          target=json.loads((root/'experience-target.json').read_text())
+          universe,place=str(target['universeId']),str(target['placeId'])
+          if target.get('gameId')!=root.name or not all(re.fullmatch(r'[1-9][0-9]*',v) for v in (universe,place)):
+              raise SystemExit('REFINED_AUTO_TARGET_INVALID')
+          ledger_path=root/'assets-refined-pending.json'
+          if ledger_path.is_symlink():
+              raise SystemExit('REFINED_AUTO_LEDGER_SYMLINK')
+          ledger=json.loads(ledger_path.read_text()) if ledger_path.exists() else {'gameId':root.name,'universeId':universe,'assets':{}}
+          if ledger.get('gameId')!=root.name or str(ledger.get('universeId'))!=universe or not isinstance(ledger.get('assets'),dict):
+              raise SystemExit('REFINED_AUTO_LEDGER_INVALID')
+          hold=root/'assets/inbox-hold/refit-review'
+          candidates=[]
+          # 기존 미장착 장부와 동일한 검사기에서만 주민 후보를 처리한다.
+          resident_hold=root/'assets/inbox-hold/People'
+          policy=json.loads(pathlib.Path('company-learning/platform-release-roadmap.json').read_text())
+          resident_rule=policy['assetProductionParallelContract']['companyGraphicsLibrary24h']['promotionRules']['refinedModelPrivateRegistration'].get('residentOriginalTrial',{})
+          resident_files=[]
+          if resident_rule.get('authorized') is True and resident_rule.get('gameId')==root.name:
+              resident_files=[p for name in ("hair_china_female", "hair_china_male", "hair_korea_female", "hair_colonial_female", "hair_nordic_female", "hair_nordic_male", "outfit_italy_vest_male", "outfit_italy_vest_female") for p in resident_hold.rglob(name+'.glb')
+                  if 'People/'+p.stem in resident_rule.get('allowedAssetKeys',[])]
+          relic_hold=root/'assets/inbox-hold/Relics'
+          relic_files=[p for p in relic_hold.glob('*-refined.glb') if re.fullmatch(r'(?:weapon-sword|weapon-spear|weapon-cutlass|weapon-doubleaxe|weapon-dagger|weapon-axe|weapon-bow|weapon-hammer|weapon-mace|weapon-crossbow|shield-round|shield-rectangle)-refined\.glb',p.name)]
+          for p in sorted(hold.glob('*-mobile.glb'))+sorted(resident_files)+sorted(relic_files):
+              resident=p in resident_files
+              relic=p in relic_files
+              match=re.fullmatch(r'(hair_china_female|hair_china_male|hair_korea_female|hair_colonial_female|hair_nordic_female|hair_nordic_male|outfit_italy_vest_male|outfit_italy_vest_female)\.glb' if resident else r'((?:weapon-sword|weapon-spear|weapon-cutlass|weapon-doubleaxe|weapon-dagger|weapon-axe|weapon-bow|weapon-hammer|weapon-mace|weapon-crossbow|shield-round|shield-rectangle)-refined)\.glb' if relic else r'([a-z0-9_]+-refit-(?:basic-p0|culverin-p3))-mobile\.glb',p.name)
+              if not match or p.is_symlink() or not p.is_file():
+                  continue
+              key=('People/' if resident else 'Relics/' if relic else 'Naval/')+match[1]
+              previous=ledger['assets'].get(key)
+              resume=previous is not None and previous.get('registrationStatus') in ('UPLOAD_OPERATION_PENDING','ASSET_ID_ISSUED_PERMISSION_PENDING')
+              if previous is not None and not resume:
+                  continue
+              candidates.append((not resume,p,resume))
+          for _,p,resume in sorted(candidates):
+              # 로컬에서 생성되거나 수정된 미승인 증빙으로는 발급하지 않는다.
+              tracked=[p,pathlib.Path(str(p)+'.license.json'),pathlib.Path(str(p)+'.quality.json')]
+              review=pathlib.Path(str(p)+'.review')
+              tracked.extend(sorted(v for v in review.rglob('*') if v.is_file()))
+              if not (review/'REVIEW.md').is_file() or any(v.is_symlink() for v in tracked):
+                  continue
+              if any(subprocess.run(['git','ls-files','--error-unmatch',str(v)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode for v in tracked):
+                  continue
+              if subprocess.check_output(['git','status','--porcelain','--',*[str(v) for v in tracked]],text=True).strip():
+                  continue
+              args=['--target',universe,place]+(['--resume'] if resume else [])
+              check=subprocess.run(['python3','tools/devloop/register_asset.py',str(root),'--refined-private-check',str(p),*args],capture_output=True,text=True,timeout=180)
+              if check.returncode or 'MODEL_REFINEMENT_PRIVATE_PREFLIGHT=PASS' not in check.stdout:
+                  print('REFINED_AUTO_PREFLIGHT_REJECTED='+p.name)
+                  continue
+              if not os.environ.get('ROBLOX_OPEN_CLOUD_API_KEY'):
+                  raise SystemExit('REFINED_AUTO_OPEN_CLOUD_KEY_REQUIRED')
+              # 기존 발급기에서 정책·해시·대상·장부를 다시 검사하고 실제 발급 및 권한을 확인한다.
+              subprocess.run(['node','tools/mare-essentia-upload-assets.mjs','--refined-register='+str(p)]+(['--refined-resume'] if resume else []),check=True,timeout=360,env={**os.environ,'MARE_UNIVERSE_ID':universe})
+              print('REFINED_AUTO_REGISTERED_RUNTIME_QA_PENDING='+p.name)
+              break
+          else:
+              print('REFINED_AUTO_NO_APPROVED_CANDIDATE')
+          PY
 
       - name: Upload licensed models and menu icons to Roblox and write AssetIds
         id: asset_registration
@@ -770,6 +1317,8 @@ jobs:
           ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_DEPLOY_API_KEY }}
           ROBLOX_CREATOR_USER_ID: '11664914771'
           STUDIO_REGRANT: ${{ inputs.studio_regrant || false }}
+          STUDIO_REGRANT_RUN: ${{ inputs.studio_regrant_run || '' }}
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
@@ -780,7 +1329,45 @@ jobs:
           if [[ "$STUDIO_REGRANT" == "true" ]]; then
             # [기존 실측 증거] 별도 공식 Studio 출력 브랜치에서 실제 실패 자산만 가져온다.
             git fetch --no-tags --depth=1 origin refs/heads/mare-essentia-studio-frames
-            git show FETCH_HEAD:report.json > "$RUNNER_TEMP/mare-studio-report.json"
+            if [[ -n "$STUDIO_REGRANT_RUN" ]]; then
+              [[ "$STUDIO_REGRANT_RUN" =~ ^[1-9][0-9]{4,14}$ ]] || exit 1
+              [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_REF" == refs/heads/main && "$MARE_UNIVERSE_ID" == 10775310508 ]] || exit 1
+              archive="$(git rev-parse FETCH_HEAD)"
+              # [중복 재등록 방지] 최신 정밀검사 이력이 더 있으면 과거 실패를 재업로드 근거로 쓰지 않는다.
+              # 소스 변경으로 최신 포인터가 보존된 회차도 index.runs에 남으므로 포인터 대신 실제 회차 번호를 비교한다.
+              if [[ "$MARE_STUDIO_REREGISTER" == true ]]; then
+                if ! git show "$archive:index.json" | jq -e --arg run "$STUDIO_REGRANT_RUN" '
+                  [.runs[] | select(.kind=="deep" and .scriptIdentity=="roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json") |
+                    (.runId|tostring) | select(test("^[1-9][0-9]{4,14}$")) | tonumber] |
+                  length > 0 and max == ($run|tonumber)
+                ' >/dev/null; then
+                  echo "::error::MARE_STUDIO_REREGISTER_EVIDENCE_SUPERSEDED_OR_UNVERIFIED:$STUDIO_REGRANT_RUN"
+                  exit 1
+                fi
+              fi
+              git show "$archive:runs/$STUDIO_REGRANT_RUN/report.json" > "$RUNNER_TEMP/mare-studio-report.json"
+              git show "$archive:runs/$STUDIO_REGRANT_RUN/checks.json" > "$RUNNER_TEMP/mare-studio-checks.json"
+              source_sha="$(jq -er '.sourceRevision | select(test("^[a-f0-9]{40}$"))' "$RUNNER_TEMP/mare-studio-report.json")"
+              jq -e --arg run "$STUDIO_REGRANT_RUN" --arg sha "$source_sha" '
+                (.runId|tostring)==$run and .sourceRevision==$sha and .kind=="deep" and
+                .scriptIdentity=="roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json" and
+                .audits.models=="PASS" and .audits.features=="PASS" and .audits.registry=="PASS" and .audits.registered=="FAIL" and
+                .summary.completedSteps==.summary.plannedSteps and .summary.capturedFrames==.summary.plannedFrames
+              ' "$RUNNER_TEMP/mare-studio-checks.json" >/dev/null
+              gh api "repos/$GITHUB_REPOSITORY/actions/runs/$STUDIO_REGRANT_RUN" | jq -e --arg repo "$GITHUB_REPOSITORY" --arg sha "$source_sha" '
+                .head_repository.full_name==$repo and .head_sha==$sha and .head_branch=="main" and
+                .path==".github/workflows/devloop-studio.yml" and .event=="workflow_dispatch" and .status=="completed" and .conclusion=="failure"
+              ' >/dev/null
+              git fetch --no-tags --depth=1 --filter=blob:none origin "$source_sha"
+              git show "$source_sha:roblox-games/mare-essentia/assets-registered.json" > "$RUNNER_TEMP/mare-studio-report.json.source-registry.json"
+              export MARE_STUDIO_REGRANT_SOURCE="$source_sha"
+            else
+              git show FETCH_HEAD:report.json > "$RUNNER_TEMP/mare-studio-report.json"
+            fi
+            if [[ "$MARE_STUDIO_REREGISTER" == true ]]; then
+              [[ -n "$STUDIO_REGRANT_RUN" && -n "${MARE_STUDIO_REGRANT_SOURCE:-}" ]]
+              python3 -m pip install --disable-pip-version-check --quiet pillow==12.3.0
+            fi
             node tools/mare-essentia-upload-assets.mjs "--studio-regrant=$RUNNER_TEMP/mare-studio-report.json"
           else
             node tools/mare-essentia-upload-assets.mjs
@@ -855,7 +1442,7 @@ jobs:
 
       - name: Verify external CC0 nau and three coastal merchant hulls with Roblox granted assets
         id: nau_check
-        if: ${{ steps.asset_registration.outcome == 'success' }}
+        if: ${{ steps.asset_registration.outcome == 'success' && inputs.studio_reregister != true }}
         shell: bash
         run: |
           set -euo pipefail
@@ -863,6 +1450,8 @@ jobs:
 
       # [동물 원본 시각 증거] 기존 무료 Blender 검사기를 같은 등록 흐름에서 사용한다.
       - name: Prepare free Blender source preview
+        id: blender_preview
+        timeout-minutes: 5
         if: ${{ always() && env.MARE_ANIMAL_PREVIEW == 'true' }}
         continue-on-error: true
         shell: bash
@@ -870,10 +1459,11 @@ jobs:
           set -euo pipefail
           # 배포판 Blender의 내장 파이썬은 별도 pip 환경이 아니라 시스템 NumPy를 사용한다.
           if ! command -v blender >/dev/null || ! dpkg-query -W -f='${db:Status-Status}' python3-numpy 2>/dev/null | grep -qx installed; then
-            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=25 update
-            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=25 install -y --no-install-recommends blender python3-numpy libegl1 libgl1 libgl1-mesa-dri
+            # 미러/패키지 잠금이 다른 자산의 등록을 장시간 막지 않도록 전체 시간을 제한한다.
+            sudo timeout --kill-after=5s 45s apt-get -o DPkg::Lock::Timeout=15 -o Acquire::Retries=0 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 update
+            sudo timeout --kill-after=10s 150s apt-get -o DPkg::Lock::Timeout=15 -o Acquire::Retries=0 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 install -y --no-install-recommends blender python3-numpy libegl1 libgl1 libgl1-mesa-dri
           fi
-          blender --version | head -n 1
+          timeout --kill-after=5s 15s blender --version | head -n 1
           # 외부 원본이 아닌 고정 삼각형으로 실제 가져오기와 격리 환경의 모듈 로딩을 검사한다.
           probe="$(mktemp -d)"
           trap 'rm -rf "$probe"' EXIT
@@ -889,14 +1479,16 @@ jobs:
           with open(sys.argv[1], "w", encoding="utf-8") as handle:
               json.dump(model, handle)
           PY
-          env -i PATH="$PATH" HOME="$probe" TMPDIR="$probe" LANG=C.UTF-8 LIBGL_ALWAYS_SOFTWARE=1 blender \
+          timeout --kill-after=5s 30s env -i PATH="$PATH" HOME="$probe" TMPDIR="$probe" LANG=C.UTF-8 LIBGL_ALWAYS_SOFTWARE=1 blender \
             --background --factory-startup --disable-autoexec --python-exit-code 1 \
             --python-expr 'import bpy, numpy, os; bpy.ops.wm.read_factory_settings(use_empty=True); assert "FINISHED" in bpy.ops.import_scene.gltf(filepath=os.path.join(os.environ["HOME"], "probe.gltf")); assert any(o.type == "MESH" for o in bpy.data.objects); print("MARE_BLENDER_GLTF_PREFLIGHT=PASS")'
 
       - name: Refresh asset practice ledger after Roblox registration
         id: asset_ledger
-        if: always()
+        if: ${{ always() && inputs.studio_reregister != true }}
         env:
+          MARE_BLENDER_PREFLIGHT_OK: ${{ steps.blender_preview.outcome == 'success' }}
+          MARE_SOURCE_PERSIST_OUTCOME: ${{ steps.source_persist.outcome }}
           VIBE2_VISION_MODEL: ${{ vars.VIBE2_VISION_MODEL }}
           VIBE2_LOCAL_AI_OWNER_APPROVED: ${{ vars.VIBE2_LOCAL_AI_OWNER_APPROVED }}
           VIBE2_GEMINI_FREE_TIER_VERIFIED: ${{ vars.VIBE2_GEMINI_FREE_TIER_VERIFIED }}
@@ -906,10 +1498,22 @@ jobs:
           set -euo pipefail
           preview_args=()
           if [[ "$MARE_ANIMAL_PREVIEW" == "true" ]]; then
+            # push/정기 등록 경로 모두 기존 자체검수 이미지 라이브러리를 확인한다.
+            if [[ "$MARE_BLENDER_PREFLIGHT_OK" == "true" ]] && ! python3 -c 'from PIL import Image, ImageStat'; then
+              timeout --kill-after=5s 45s python3 -m pip install --disable-pip-version-check --quiet pillow==12.3.0 || echo "MARE_NATIVE_IMAGE_DEPENDENCY_RETRY"
+            fi
             preview_args+=("--animal-preview-dir=$RUNNER_TEMP/mare-animal-source-preview")
           fi
-          python3 tools/devloop/assets_wanted.py roblox-games/mare-essentia --verify-goods "${preview_args[@]}"
-          if [[ "$MARE_ANIMAL_PREVIEW" == "true" ]]; then
+          source_args=()
+          if [[ "$MARE_SOURCE_PERSIST_OUTCOME" == "success" ]]; then
+            source_args+=("--source-report=$RUNNER_TEMP/mare-source-acquisition.json")
+          elif [[ "$MARE_ANIMAL_PREVIEW" == "true" ]]; then
+            # 원본 저장 실패는 등록 검사와 별개이며 같은 실행에서 재다운로드하지 않는다.
+            preview_args=()
+            echo "MARE_SOURCE_PERSIST_UNVERIFIED"
+          fi
+          python3 tools/devloop/assets_wanted.py roblox-games/mare-essentia --verify-goods "${preview_args[@]}" "${source_args[@]}"
+          if [[ "$MARE_ANIMAL_PREVIEW" == "true" && "$MARE_BLENDER_PREFLIGHT_OK" == "true" && "$MARE_SOURCE_PERSIST_OUTCOME" == "success" ]]; then
             node tools/mare-essentia-upload-assets.mjs --animal-source-visual-review="$RUNNER_TEMP/mare-animal-source-preview"
           fi
           if [[ "$MARE_MODELS_ONLY" != "true" ]]; then
@@ -947,7 +1551,7 @@ jobs:
 
       - name: Commit registered asset IDs (API, main이 움직여도 안전)
         id: registered_commit
-        if: always()
+        if: ${{ always() && (inputs.studio_reregister != true || steps.asset_registration.outcome == 'success') }}
         env:
           GH_TOKEN: ${{ github.token }}
           MARE_SHIP_V5_OUTCOME: ${{ steps.ship_v5.outcome }}
@@ -955,7 +1559,7 @@ jobs:
           MARE_NAU_CHECK_OUTCOME: ${{ steps.nau_check.outcome }}
           MARE_LONDON_SOURCE_OUTCOME: ${{ steps.london_source.outcome }}
           MARE_CARGO_QUALITY_OUTCOME: ${{ steps.cargo_quality.outcome }}
-          MARE_ASSET_LEDGER_OUTCOME: ${{ steps.asset_ledger.outcome }}
+          MARE_IMAGE_REVIEW_OUTCOME: ${{ steps.dropbox_image_review.outcome }}
         run: |
           set -euo pipefail
           # 검수된 생성 모델 원화만 기존 등록기에서 승격했다면 같은 정식 카드 폴더로 GitHub에 자동 전송한다.
@@ -993,7 +1597,7 @@ jobs:
           verified_london = pathlib.Path(os.environ['RUNNER_TEMP'])/'mare-london-verified'
           pending_london = pathlib.Path(os.environ['RUNNER_TEMP'])/'mare-london-pending'
           verified_sources = []
-          for kind, prefix in (('Town', 'london_'), ('Town', 'observatory-dome-source'), ('Town', 'opera-curtain-'), ('Town', 'london-rope-twist-02-source'), ('Town', 'london-wooden-ladder-source'), ('Town', 'london-wood-stake-source'), ('Town', 'london-brick-source'), ('Town', 'london-scroll-01-source'), ('Town', 'london-wheelbarrow-source'), ('Town', 'london-building-scaffolding-source'), ('Town', 'london-firewood-01-source'), ('Town', 'london-wood-barrel-source'), ('Town', 'london-clothes-peg-source'), ('Town', 'london-noticeboard-source'), ('Town', 'london-shovel-01-source'), ('Town', 'london-chicken-coop-source'), ('Town', 'london-awning-02-source'), ('Town', 'london-column-leg-bench-source'), ('Town', 'london-pick-axe-source'), ('Town', 'london-saw-horse-source'), ('Town', 'london-wooden-mallet-source'), ('Town', 'london-wooden-produce-crate-source'), ('Town', 'london-curved-stone-bench-source'), ('Town', 'london-finger-post-sign-01-source'), ('Town', 'london-flower-pot-source'), ('Town', 'london-rustic-wood-hand-basket-source'), ('Town', 'london-statue-base-source'), ('Town', 'london-architrave-heritage-source'), ('Town', 'london-awning-01-source'), ('Town', 'london-brick-hammer-source'), ('Town', 'london-brick-trowel-source'), ('Town', 'london-cartwheel-source'), ('Town', 'london-chisel-source'), ('Town', 'london-english-bond-brick-source'), ('Town', 'london-iron-flambeaux-01-source'), ('Town', 'london-stone-archway-01-source'), ('Town', 'london-stone-archway-02-source'), ('Town', 'london-wall-open-scaffold-source'), ('Town', 'london-water-drip-source'), ('Town', 'london-wooden-gate-01-source'), ('Terrain', 'veg_')):
+          for kind, prefix in (('Town', 'london_'), ('Town', 'busan_landmark_base'), ('Town', 'busan_landmark_full'), ('Town', 'busan_palace'), ('Town', 'observatory-dome-source'), ('Town', 'opera-curtain-'), ('Town', 'london-rope-twist-02-source'), ('Town', 'london-wooden-ladder-source'), ('Town', 'london-wood-stake-source'), ('Town', 'london-brick-source'), ('Town', 'london-scroll-01-source'), ('Town', 'london-wheelbarrow-source'), ('Town', 'london-building-scaffolding-source'), ('Town', 'london-firewood-01-source'), ('Town', 'london-wood-barrel-source'), ('Town', 'london-clothes-peg-source'), ('Town', 'london-noticeboard-source'), ('Town', 'london-shovel-01-source'), ('Town', 'london-chicken-coop-source'), ('Town', 'london-awning-02-source'), ('Town', 'london-column-leg-bench-source'), ('Town', 'london-pick-axe-source'), ('Town', 'london-saw-horse-source'), ('Town', 'london-wooden-mallet-source'), ('Town', 'london-wooden-produce-crate-source'), ('Town', 'london-curved-stone-bench-source'), ('Town', 'london-finger-post-sign-01-source'), ('Town', 'london-flower-pot-source'), ('Town', 'london-rustic-wood-hand-basket-source'), ('Town', 'london-statue-base-source'), ('Town', 'london-architrave-heritage-source'), ('Town', 'london-awning-01-source'), ('Town', 'london-brick-hammer-source'), ('Town', 'london-brick-trowel-source'), ('Town', 'london-cartwheel-source'), ('Town', 'london-chisel-source'), ('Town', 'london-english-bond-brick-source'), ('Town', 'london-iron-flambeaux-01-source'), ('Town', 'london-stone-archway-01-source'), ('Town', 'london-stone-archway-02-source'), ('Town', 'london-wall-open-scaffold-source'), ('Town', 'london-water-drip-source'), ('Town', 'london-wooden-gate-01-source'), ('Terrain', 'veg_')):
             for path in sorted((root/'assets'/kind.lower()).glob(prefix+'*.glb')):
               inbox = root/'assets/inbox'/kind/path.name
               if inbox.exists() or subprocess.run(['git','ls-files','--error-unmatch',str(inbox)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode:
@@ -1009,7 +1613,7 @@ jobs:
                       continue
                   with verified_vegetation.open('a') as confirmed: confirmed.write(str(path)+'\n')
                   verified_sources.append(f"| `terrain/` | {path.name} | {proof['author']} · {proof['license']} | {proof['source']} |")
-              elif prefix == 'london_':
+              elif prefix in ('london_', 'busan_landmark_base', 'busan_landmark_full', 'busan_palace'):
                   if not verified or row.get('sourceSha256') != proof['sha256']:
                       print('MARE_LONDON_REGISTRATION_PENDING',path.stem)
                       with pending_london.open('a') as pending: pending.write(str(path)+'\n')
@@ -1029,7 +1633,7 @@ jobs:
           PY
             while IFS= read -r src; do
               case "$src" in
-                */assets/inbox/Town/london_*.glb)
+                */assets/inbox/Town/london_*.glb|*/assets/inbox/Town/busan_landmark_base.glb|*/assets/inbox/Town/busan_landmark_full.glb|*/assets/inbox/Town/busan_palace.glb)
                   dest="roblox-games/mare-essentia/assets/town/${src##*/}"
                   grep -Fxq "$dest" "$verified_london" || continue
                   ;;
@@ -1047,76 +1651,10 @@ jobs:
               london_files+=("$dest" "$dest.license.json")
             done < <(git diff --name-only --diff-filter=D)
           fi
-          # 누락 복구 원본은 보관 폴더에만 저장한다. 메인에 이미 존재하는 승인 증빙과
-          # 실제 원본 해시를 다시 대조하고, 등록 파일/승인 목록은 변경하지 않는다.
-          restored_animals=()
-          if [[ "${MARE_ASSET_LEDGER_OUTCOME}" == "success" && "$MARE_ANIMAL_PREVIEW" == "true" ]]; then
-            restored_list="$(mktemp)"
-            python3 - "$restored_list" <<'PYRESTORED'
-          import hashlib, json, pathlib, re, subprocess, sys
-          root=pathlib.Path('roblox-games/mare-essentia')
-          report=json.loads((root/'assets-wanted.json').read_text())['animalSourcePractice']
-          restored=report.get('restoredOriginals',[])
-          acquired=report.get('newOriginals',[])
-          if any(not isinstance(items,list) or len(items)>3 or len(set(items))!=len(items) for items in (restored,acquired)):
-              raise SystemExit('MARE_ANIMAL_RESTORED_LIST_INVALID')
-          attempts=report.get('downloadAttempts')
-          if (set(restored)&set(acquired) or type(attempts) is not int
-              or not len(restored)+len(acquired)<=attempts<=3):
-              raise SystemExit('MARE_ANIMAL_RESTORED_LIST_INVALID')
-          with open(sys.argv[1],'w',encoding='utf-8') as out:
-              for file in restored:
-                  if not re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Animals/[a-zA-Z0-9_-]+\.glb',file):
-                      raise SystemExit('MARE_ANIMAL_RESTORED_PATH_INVALID')
-                  path=pathlib.Path(file)
-                  proof_path=file+'.license.json'
-                  proof=json.loads(subprocess.check_output(['git','show','HEAD:'+proof_path]))
-                  data=path.read_bytes()
-                  digest=hashlib.sha256(data).hexdigest()
-                  if (path.is_symlink() or proof.get('license')!='CC0-1.0'
-                      or proof.get('commercialUseAllowed') is not True
-                      or proof.get('bytes')!=len(data) or not 0<len(data)<=5_000_000
-                      or proof.get('sourceSha256')!=digest or proof.get('originalSha256')!=digest
-                      or proof.get('pinnedBlobSha')!=hashlib.sha1(('blob %d\0'%len(data)).encode()+data).hexdigest()):
-                      raise SystemExit('MARE_ANIMAL_RESTORED_PROOF_INVALID')
-                  out.write(file+'\n')
-              for file in acquired:
-                  match=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/(Animals|Town|Naval|Terrain|People|Outfits|Monsters|Rig|Motion)/gobkit-free-([a-z0-9_-]+)\.glb',file)
-                  if not match:
-                      raise SystemExit('MARE_ANIMAL_PUBLISHER_PATH_INVALID')
-                  path=pathlib.Path(file)
-                  proof_path=pathlib.Path(file+'.license.json')
-                  if path.is_symlink() or proof_path.is_symlink():
-                      raise SystemExit('MARE_ANIMAL_PUBLISHER_PATH_INVALID')
-                  proof=json.loads(proof_path.read_text(encoding='utf8'))
-                  data=path.read_bytes()
-                  digest=hashlib.sha256(data).hexdigest()
-                  kind, asset = match.groups()
-                  pack = r'(?:animal[A-Za-z0-9]*|birds[A-Za-z0-9]*)' if kind == 'Animals' else r'[A-Za-z0-9_-]+'
-                  if (path.parent.is_symlink()
-                      or (kind != 'Animals' and proof.get('candidateTargetIds') != [kind+'/'+asset])
-                      or (kind in ('Rig','Motion') and not (type(proof.get('jointCount')) is int and proof['jointCount'] > 0))
-                      or (kind == 'Motion' and not (type(proof.get('animationCount')) is int and proof['animationCount'] > 0))
-                      or proof.get('sourceAcquisition')!='PUBLISHER_FREE_CATALOG_HELD_ONLY'
-                      or proof.get('sourcePage')!='https://gobkit.com/api/free'
-                      or not re.fullmatch(r'https://gobkit\.com/freebies/'+pack+r'/[A-Za-z0-9_-]+\.glb',proof.get('source',''))
-                      or proof.get('publisherEntry',{}).get('url')!=proof.get('source')
-                      or proof.get('publisherEntry',{}).get('license')!='CC0 1.0 (public domain) — free for any use, commercial or personal, no attribution required.'
-                      or proof.get('license')!='CC0-1.0' or proof.get('commercialUseAllowed') is not True
-                      or proof.get('externalRevisionPinned') is not False
-                      or proof.get('sourceVisualContentReview') is not None
-                      or proof.get('registration')!='PENDING_SOURCE_AND_VISUAL_REVIEW'
-                      or any(proof.get(key) is not False for key in ('speciesVerified','visualQualityApproved','actualRobloxRuntimeVerified','originalModelHandcraftedVerified'))
-                      or proof.get('bytes')!=len(data) or not 0<len(data)<=5_000_000
-                      or proof.get('sourceSha256')!=digest or proof.get('originalSha256')!=digest
-                      or proof.get('downloadedBlobSha')!=hashlib.sha1(('blob %d\0'%len(data)).encode()+data).hexdigest()):
-                      raise SystemExit('MARE_ANIMAL_PUBLISHER_PROOF_INVALID')
-                  out.write(file+'\n'+str(proof_path)+'\n')
-          PYRESTORED
-            mapfile -t restored_animals < "$restored_list"
-            rm -f "$restored_list"
-          fi
-          for f in "${restored_animals[@]}" "${london_files[@]}" roblox-games/mare-essentia/assets-registered.json roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau roblox-games/mare-essentia/assets-wanted.json roblox-games/mare-essentia/assets/relics/weapon-mace.glb roblox-games/mare-essentia/assets/relics/weapon-mace.glb.license.json roblox-games/mare-essentia/assets/relics/weapon-crossbow.glb roblox-games/mare-essentia/assets/relics/weapon-crossbow.glb.license.json "$asset_root"/relics/weapon-flintlock-pistol.glb "$asset_root"/relics/weapon-flintlock-pistol.glb.license.json "$asset_root"/relics/weapon-flintlock-musket.glb "$asset_root"/relics/weapon-flintlock-musket.glb.license.json "$asset_root"/naval/fishing-net.glb "$asset_root"/naval/fishing-net.glb.license.json "$asset_root"/naval/net-floats.glb "$asset_root"/naval/net-floats.glb.license.json "$asset_root"/naval/galleon-heritage.glb "$asset_root"/naval/galleon-heritage.glb.license.json roblox-games/mare-essentia/assets/naval/nau-source.glb roblox-games/mare-essentia/assets/naval/nau-custom.glb roblox-games/mare-essentia/assets/naval/nau-custom.glb.license.json roblox-games/mare-essentia/assets/naval/atlantic_brigantine-custom.glb roblox-games/mare-essentia/assets/naval/atlantic_brigantine-custom.glb.license.json roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-custom.glb roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-custom.glb.license.json roblox-games/mare-essentia/assets/naval/rowboat-source.glb roblox-games/mare-essentia/assets/naval/jahazi-custom.glb roblox-games/mare-essentia/assets/naval/jahazi-custom.glb.license.json roblox-games/mare-essentia/assets/naval/kotia-custom.glb roblox-games/mare-essentia/assets/naval/kotia-custom.glb.license.json roblox-games/mare-essentia/assets/naval/mtepe-custom.glb roblox-games/mare-essentia/assets/naval/mtepe-custom.glb.license.json roblox-games/mare-essentia/assets/cardart/*.png "$asset_root"/terrain/kenney_*.glb* "$asset_root"/SOURCES.md "$asset_root"/naval/*-v5*.glb* "$asset_root"/cargo/{amber,ambergris,camphor,coal,guano,gum_arabic,jade,nitrate}.glb* roblox-games/mare-essentia/assets/people/{outfit_*,hair_*,acc_*}.glb* "$asset_root"/animals/discovery_*.glb* "$asset_root"/animals/{goat,camel,turkey}.glb* "$asset_root"/town/{greenhouse-source,clock-tower-source,scarecrow-source,bread-oven-source,stage-curtain-source}.glb*; do
+          for f in "${london_files[@]}" "$asset_root"/APPROVED_IMAGES.json roblox-games/mare-essentia/assets-registered.json roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau roblox-games/mare-essentia/assets-wanted.json roblox-games/mare-essentia/assets/relics/weapon-mace.glb roblox-games/mare-essentia/assets/relics/weapon-mace.glb.license.json roblox-games/mare-essentia/assets/relics/weapon-crossbow.glb roblox-games/mare-essentia/assets/relics/weapon-crossbow.glb.license.json "$asset_root"/relics/weapon-flintlock-pistol.glb "$asset_root"/relics/weapon-flintlock-pistol.glb.license.json "$asset_root"/relics/weapon-flintlock-musket.glb "$asset_root"/relics/weapon-flintlock-musket.glb.license.json "$asset_root"/naval/fishing-net.glb "$asset_root"/naval/fishing-net.glb.license.json "$asset_root"/naval/net-floats.glb "$asset_root"/naval/net-floats.glb.license.json "$asset_root"/naval/galleon-heritage.glb "$asset_root"/naval/galleon-heritage.glb.license.json roblox-games/mare-essentia/assets/naval/nau-source.glb roblox-games/mare-essentia/assets/naval/nau-custom.glb roblox-games/mare-essentia/assets/naval/nau-custom.glb.license.json roblox-games/mare-essentia/assets/naval/atlantic_brigantine-custom.glb roblox-games/mare-essentia/assets/naval/atlantic_brigantine-custom.glb.license.json roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-custom.glb roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-custom.glb.license.json roblox-games/mare-essentia/assets/naval/rowboat-source.glb roblox-games/mare-essentia/assets/naval/jahazi-custom.glb roblox-games/mare-essentia/assets/naval/jahazi-custom.glb.license.json roblox-games/mare-essentia/assets/naval/kotia-custom.glb roblox-games/mare-essentia/assets/naval/kotia-custom.glb.license.json roblox-games/mare-essentia/assets/naval/mtepe-custom.glb roblox-games/mare-essentia/assets/naval/mtepe-custom.glb.license.json roblox-games/mare-essentia/assets/cardart/*.png "$asset_root"/terrain/kenney_*.glb* "$asset_root"/SOURCES.md "$asset_root"/naval/*-v5*.glb* "$asset_root"/cargo/{amber,ambergris,camphor,coal,guano,gum_arabic,jade,nitrate}.glb* roblox-games/mare-essentia/assets/people/{outfit_*,hair_*,acc_*}.glb* "$asset_root"/animals/discovery_*.glb* "$asset_root"/animals/{goat,camel,turkey}.glb* "$asset_root"/town/{greenhouse-source,clock-tower-source,scarecrow-source,bread-oven-source,stage-curtain-source}.glb*; do
+            if [[ "$MARE_STUDIO_REREGISTER" == true && "$f" != roblox-games/mare-essentia/assets-registered.json && "$f" != roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau ]]; then continue; fi
+            # 승인 장부는 시각 검수 단계가 정상 종료한 경우만 저장한다.
+            if [[ "$f" == "$asset_root"/APPROVED_IMAGES.json && "$MARE_IMAGE_REVIEW_OUTCOME" != "success" ]]; then continue; fi
             if [[ ( "$f" == roblox-games/mare-essentia/assets/naval/nau-source.glb || "$f" == roblox-games/mare-essentia/assets/naval/nau-custom.glb* || "$f" == roblox-games/mare-essentia/assets/naval/atlantic_brigantine-custom.glb* || "$f" == roblox-games/mare-essentia/assets/naval/zanzibar_jahazi-custom.glb* || "$f" == roblox-games/mare-essentia/assets/naval/rowboat-source.glb || "$f" == roblox-games/mare-essentia/assets/naval/jahazi-custom.glb* || "$f" == roblox-games/mare-essentia/assets/naval/kotia-custom.glb* || "$f" == roblox-games/mare-essentia/assets/naval/mtepe-custom.glb* ) && ( "${MARE_ASSET_OUTCOME}" != "success" || "${MARE_NAU_CHECK_OUTCOME}" != "success" ) ]]; then
               echo "SKIP_UNVERIFIED_EXTERNAL_CC0_HULL $f"
               continue
@@ -1306,7 +1844,7 @@ jobs:
 
       # [단일 게시 인계] 모든 등록 트리거는 검증된 장부 변경 또는 명시적 게시 요청에서만 기존 게시기를 호출한다.
       - name: Publish the place with the new asset IDs
-        if: ${{ success() && inputs.studio_regrant != true && (inputs.publish_after_register == true || (steps.asset_registration.outcome == 'success' && steps.registered_commit.outputs.registered_change == 'true')) }}
+        if: ${{ success() && ((inputs.studio_regrant != true && inputs.publish_after_register == true) || ((inputs.studio_regrant != true || inputs.studio_reregister == true) && steps.asset_registration.outcome == 'success' && steps.registered_commit.outputs.registered_change == 'true')) }}
         env:
           GH_TOKEN: ${{ github.token }}
           MARE_PUBLISH_UNIVERSE: ${{ inputs.universe_id || '10775310508' }}

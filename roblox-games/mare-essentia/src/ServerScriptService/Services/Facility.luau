@@ -10,7 +10,9 @@ return function(D, S)
 	end
 
 	local function hasHere(state, kind)
-		return F.has(kind, state.portId, hereLevel(state))
+		local minimum = F.visitMinimum(kind, state.portId)
+		local development = if minimum and minimum > 1 then S.Village.portDev(state, state.portId) else nil
+		return F.has(kind, state.portId, hereLevel(state), development and development.level)
 	end
 
 	-- 은행 --------------------------------------------------------------
@@ -18,13 +20,17 @@ return function(D, S)
 	-- 30일마다 복리로 이자를 정산한다. 여러 번 호출해도 같은 기간은 한 번만 정산된다.
 	local function accrue(state)
 		local b = state.bank
+		-- 미래 정산 날짜가 저장된 경우 실제 현재 날짜부터 정상 정산을 재개한다.
+		if b.lastDay > state.day then b.lastDay = state.day end
 		if b.deposit <= 0 and b.loan <= 0 then
 			b.lastDay = state.day
 			return
 		end
 		local periods = math.floor((state.day - b.lastDay) / F.BANK.PERIOD_DAYS)
 		if periods > 0 then
-			local bk = F.bankAt(if hasHere(state, "bank") then hereLevel(state) else 1)
+			local level = hereLevel(state)
+			local bankRateAvailable = table.find(F.bank, state.portId) ~= nil or level >= F.BANK_OPEN_LEVEL
+			local bk = F.bankAt(if bankRateAvailable then level else 1)
 			b.deposit = math.floor(b.deposit * (1 + bk.depositRate) ^ periods)
 			b.loan = math.ceil(b.loan * (1 + bk.loanRate) ^ periods)
 			b.lastDay += periods * F.BANK.PERIOD_DAYS
@@ -37,8 +43,8 @@ return function(D, S)
 	end
 
 	local function parse(p)
-		local n = p.amount
-		if type(n) ~= "number" or n ~= n or n < 1 then
+		local n = type(p) == "table" and p.amount
+		if type(n) ~= "number" or n ~= n or n == math.huge or n < 1 then
 			return nil
 		end
 		return math.floor(math.min(n, 1e9))
@@ -96,7 +102,7 @@ return function(D, S)
 		end
 		state.bank.loan += n
 		state.coins += n
-		return true, string.format("%d코인을 빌렸다 (빚 %d, 30일마다 이자 %d%%)", n, state.bank.loan, F.BANK.LOAN_RATE * 100)
+		return true, string.format("%d코인을 빌렸다 (빚 %d, 현재 항구 기준 %d일마다 이자 %.2f%%)", n, state.bank.loan, F.BANK.PERIOD_DAYS, F.bankAt(hereLevel(state)).loanRate * 100)
 	end
 
 	function handlers.Repay(state, p)
@@ -132,11 +138,13 @@ return function(D, S)
 		end
 		local slot = math.floor(state.day / F.GUILD.REFRESH_DAYS)
 		local targets = {}
+		local year = S.State.year(state)
 		for portId, p in D.Ports.Ports do
-			if portId ~= port.id then
+			if portId ~= port.id and D.PortEras.isOpen(portId, year) and not S.Sailing.regionBlock(state, p) then
 				table.insert(targets, portId)
 			end
 		end
+		if #targets == 0 or #port.produces == 0 then return list end
 		table.sort(targets)
 		for i = 1, F.GUILD.OFFERS do
 			local h = hash(port.id .. slot, i)
@@ -211,6 +219,8 @@ return function(D, S)
 		S.State.removeCargo(state, c.goodId, c.amount)
 		state.coins += c.reward
 		state.fame += c.fame
+		local intro = state.quests.active.intro_contract_1
+		if intro then intro.delivered = 1 end
 		state.contract = nil
 		local msgs = { string.format("납품 완료! +%d코인, 명성 +%d", c.reward, c.fame) }
 		S.State.gainXp(state, "trade", math.floor(c.reward / 20), msgs)

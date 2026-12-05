@@ -9,7 +9,7 @@ local FLAGS = {
 	netherlands = { { 0, 0, 1, 0.34, Color3.fromRGB(232, 124, 36) }, { 0, 0.33, 1, 0.34, W }, { 0, 0.66, 1, 0.34, B } },
 	france = { { 0, 0, 0.34, 1, B }, { 0.33, 0, 0.34, 1, W }, { 0.66, 0, 0.34, 1, R } },
 	portugal = { { 0, 0, 0.4, 1, Color3.fromRGB(30, 110, 60) }, { 0.4, 0, 0.6, 1, R }, { "o", 0.4, 0.5, 0.34, Color3.fromRGB(240, 200, 60) } },
-	ottoman = { { 0, 0, 1, 1, Color3.fromRGB(176, 32, 56) }, { "o", 0.4, 0.5, 0.42, W }, { "o", 0.47, 0.5, 0.36, Color3.fromRGB(176, 32, 56) }, { "o", 0.66, 0.5, 0.12, W } },
+	ottoman = { { 0, 0, 1, 1, Color3.fromRGB(176, 32, 56) }, { "o", 0.4, 0.5, 0.42, W }, { "o", 0.47, 0.5, 0.36, Color3.fromRGB(176, 32, 56) }, { "star", 0.66, 0.5, 0.25, W } },
 	swahili = { { 0, 0, 1, 0.34, Color3.fromRGB(40, 150, 90) }, { 0, 0.33, 1, 0.34, Color3.fromRGB(240, 240, 236) }, { 0, 0.66, 1, 0.34, Color3.fromRGB(30, 50, 100) }, { "o", 0.5, 0.5, 0.26, R } },
 	malabar = { { 0, 0, 1, 1, Color3.fromRGB(232, 164, 44) }, { 0, 0.7, 1, 0.3, Color3.fromRGB(50, 120, 70) }, { "o", 0.5, 0.38, 0.3, R } },
 	japan = { { 0, 0, 1, 1, W }, { "o", 0.5, 0.5, 0.5, Color3.fromRGB(190, 30, 50) } },
@@ -40,6 +40,19 @@ function Flags.build(parent, nationId, w, h)
 	st.Thickness = 2
 	st.Parent = root
 	for _, sh in FLAGS[nationId] or FALLBACK do
+		if sh[1] == "star" then
+			local star = Instance.new("TextLabel")
+			star.AnchorPoint = Vector2.new(0.5, 0.5)
+			star.Position = UDim2.fromScale(sh[2], sh[3])
+			star.Size = UDim2.fromOffset(sh[4] * w, sh[4] * w)
+			star.BackgroundTransparency = 1
+			star.Text = "★"
+			star.Font = Enum.Font.GothamBold
+			star.TextColor3 = sh[5]
+			star.TextScaled = true
+			star.Parent = root
+			continue
+		end
 		local f = Instance.new("Frame")
 		f.BorderSizePixel = 0
 		if sh[1] == "r" then
@@ -65,6 +78,102 @@ function Flags.build(parent, nationId, w, h)
 	end
 	root.Parent = parent
 	return root
+end
+
+-- [돛 문장] 기존 원화와 제한된 문장 기호만 그린다. 외부 입력 이미지나 신규 3D 파츠 없음.
+function Flags.drawSailDesign(parent, raw, defs, ids, preview)
+	local design = defs.sanitizeSailDesign(raw)
+	if not design then return end
+	local function color(id)
+		local c = defs.SailColors[id]
+		return Color3.fromRGB(c[1], c[2], c[3])
+	end
+	local panel = Instance.new("Frame")
+	panel.Name = "SailDesignCanvas"
+	panel.Size = UDim2.fromScale(1, 1)
+	panel.BackgroundColor3 = color(design.base)
+	panel.BackgroundTransparency = if preview then 0 else 1
+	panel.BorderSizePixel = 0
+	panel.ClipsDescendants = true
+	panel.Parent = parent
+	for i, layer in design.layers do
+		local artId = if layer.pattern == "anchor" then ids["Menu/chart_anchor"] elseif layer.pattern == "compass" then ids["Menu/chart_compass"] else nil
+		local item
+		if artId then
+			item = Instance.new("ImageLabel")
+			item.Image = "rbxassetid://" .. tostring(artId)
+			item.ImageColor3 = color(layer.color)
+			item.ScaleType = Enum.ScaleType.Fit
+		elseif layer.pattern == "sun" or layer.pattern == "moon" or layer.pattern == "star" then
+			item = Instance.new("TextLabel")
+			item.Text = if layer.pattern == "sun" then "☀" elseif layer.pattern == "moon" then "☾" else "★"
+			item.Font = Enum.Font.GothamBold
+			item.TextScaled = true
+			item.TextColor3 = color(layer.color)
+		end
+		if item then
+			item.Name = "SailLayer_" .. i
+			item.BackgroundTransparency = 1
+			item.AnchorPoint = Vector2.new(.5, .5)
+			item.Position = UDim2.fromScale(layer.x / 100, layer.y / 100)
+			item.Size = UDim2.fromScale(layer.size / 100, layer.size / 100)
+			item.Rotation = layer.rotation
+			item.ZIndex = i + 1
+			item.Parent = panel
+		end
+	end
+	return panel
+end
+
+-- 승인 선박의 실제 돛 메시 복제본만 처리한다. UV/텍스처 원본은 변경하지 않는다.
+-- 평면 투영 가능한 얇은 돛에만 문장을 표시한다. 굴곡이 큰 합쳐진 돛은 원본 유지.
+function Flags.applySailDesign(model, shipId, raw, defs, ids)
+	local design = if defs.SailShips[shipId] then defs.sanitizeSailDesign(raw) else nil
+	local key = shipId .. "|" .. defs.sailDesignKey(design)
+	if model:GetAttribute("SailDesignKey") == key then return end
+	local prefix = shipId:lower() .. "_"
+	local count = 0
+	for _, piece in model:GetDescendants() do
+		if not piece:IsA("MeshPart") then continue end
+		local name = piece.Name:lower()
+		if name:sub(1,#prefix) ~= prefix and piece.Parent then name = piece.Parent.Name:lower() end
+		if name:sub(1,#prefix) ~= prefix then continue end
+		local role, material = name:sub(#prefix+1):match("^([%w]+)_([%w]+)$")
+		if role ~= "sails" or not table.find({"sail","sail2","sailbright","ivory","cream","white","mint","turquoise"}, material) then continue end
+		for _, child in piece:GetChildren() do
+			if child:IsA("SurfaceGui") and child.Name == "MareSailDesign" then child:Destroy() end
+		end
+		local original = piece:GetAttribute("SailOriginalColor")
+		if original then piece.Color = original end
+		local surface = piece:FindFirstChildOfClass("SurfaceAppearance")
+		-- 지도 없는 돛의 바탕색만 가공한다. 기존 PBR 및 TextureID 보존.
+		if design and design.base ~= "original" and not surface and piece.TextureID == "" and piece.MaterialVariant == "" then
+			if not original then piece:SetAttribute("SailOriginalColor", piece.Color) end
+			local c = defs.SailColors[design.base]
+			piece.Color = Color3.fromRGB(c[1],c[2],c[3])
+		end
+		if not design or #design.layers == 0 or count >= 8 then continue end
+		local s = piece.Size
+		local thinX = s.X <= s.Z
+		local thin = if thinX then s.X else s.Z
+		local wide = if thinX then s.Z else s.X
+		if thin > math.min(wide, s.Y) * .35 then continue end
+		local faces = if thinX then {Enum.NormalId.Left,Enum.NormalId.Right} else {Enum.NormalId.Front,Enum.NormalId.Back}
+		for _, face in faces do
+			local gui = Instance.new("SurfaceGui")
+			gui.Name = "MareSailDesign"
+			gui.Face = face
+			gui.Adornee = piece
+			gui.AlwaysOnTop = false
+			gui.LightInfluence = 1
+			gui.CanvasSize = Vector2.new(math.clamp(math.floor(256 * wide / math.max(s.Y, .01)), 64, 512), 256)
+			gui.Parent = piece
+			Flags.drawSailDesign(gui, design, defs, ids, false)
+		end
+		count += 1
+	end
+	model:SetAttribute("SailDesignKey", key)
+	model:SetAttribute("SailDesignMeshCount", count)
 end
 
 Flags.Ids = FLAGS

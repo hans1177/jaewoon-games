@@ -83,12 +83,12 @@
 ## 성능
 
 - 근거리만 전체 층·모션, 중거리 단순화, 원거리 실루엣. 모바일 인원 절반.
-- 한 주민 폴리곤 ≤ 6k, 텍스처 512px(아틀라스 공유).
+- 한 주민 전체(몸체·헤어·복장·장신구) 권장 30,000 삼각형, 최대 40,000 삼각형. 권장 초과 경고·최대 초과 실패. 중거리 12,000·원거리 3,000은 실제 표시 최적화 목표(별도 모바일 원본 없이 기존 거리 표시 활용, 모바일 FPS 실측 필요). 텍스처 512px(아틀라스 공유).
 
 ## 코드 위치
 
 - 외형 조립: `src/ReplicatedStorage/Shared/Pose.luau`(옷·헤어·악세 층), 배치·직업: `PortScene.luau`(professionId)
-- 등록: `assets/inbox/People/<id>.glb` + `.license.json`(원본 가공 derived)
+- 등록: `assets/inbox/People/<id>.glb` + `.license.json`(원본 가공 derived 또는 `RULES.md`의 오너 승인 자체 제작 주민 외형 예외). 예외는 `outfit_`, `hair_`, `acc_`만 해당하며 검수 전 보관한다.
 
 ## 검증
 

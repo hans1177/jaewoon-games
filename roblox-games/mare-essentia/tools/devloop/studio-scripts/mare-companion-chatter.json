@@ -31,8 +31,14 @@
   "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Chatter:main') for i=1,20 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end task.wait(2.2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local r=pg:FindFirstChild('CompanionChatter',true) local box=r and string.format(' box=%.0f,%.0f %.0fx%.0f vis=%s',r.AbsolutePosition.X,r.AbsolutePosition.Y,r.AbsoluteSize.X,r.AbsoluteSize.Y,tostring(r.Visible)) or ' nobox' return tostring(workspace:GetAttribute('DevResult'))..box"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).ui() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
   "type": "capture",
-  "name": "chatter_main"
+  "name": "chatter_main",
+  "expect": "왼쪽 아래에 동료 초상과 말풍선이 붙어 있고, 말풍선 글자가 칸 안에 다 보인다"
  },
  {
   "type": "luau",
@@ -40,8 +46,14 @@
   "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Chatter:quest') for i=1,20 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end task.wait(2.2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local r=pg:FindFirstChild('CompanionChatter',true) local box=r and string.format(' box=%.0f,%.0f %.0fx%.0f vis=%s',r.AbsolutePosition.X,r.AbsolutePosition.Y,r.AbsoluteSize.X,r.AbsoluteSize.Y,tostring(r.Visible)) or ' nobox' return tostring(workspace:GetAttribute('DevResult'))..box"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).ui() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
   "type": "capture",
-  "name": "chatter_quest"
+  "name": "chatter_quest",
+  "expect": "왼쪽 아래에 동료 초상과 말풍선이 붙어 있고, 말풍선 글자가 칸 안에 다 보인다"
  },
  {
   "type": "luau",
@@ -49,8 +61,14 @@
   "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Chatter:trade') for i=1,20 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end task.wait(2.2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local r=pg:FindFirstChild('CompanionChatter',true) local box=r and string.format(' box=%.0f,%.0f %.0fx%.0f vis=%s',r.AbsolutePosition.X,r.AbsolutePosition.Y,r.AbsoluteSize.X,r.AbsoluteSize.Y,tostring(r.Visible)) or ' nobox' return tostring(workspace:GetAttribute('DevResult'))..box"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).ui() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
   "type": "capture",
-  "name": "chatter_trade"
+  "name": "chatter_trade",
+  "expect": "왼쪽 아래에 동료 초상과 말풍선이 붙어 있고, 말풍선 글자가 칸 안에 다 보인다"
  },
  {
   "type": "luau",
@@ -58,8 +76,14 @@
   "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Chatter:port') for i=1,20 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end task.wait(2.2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local r=pg:FindFirstChild('CompanionChatter',true) local box=r and string.format(' box=%.0f,%.0f %.0fx%.0f vis=%s',r.AbsolutePosition.X,r.AbsolutePosition.Y,r.AbsoluteSize.X,r.AbsoluteSize.Y,tostring(r.Visible)) or ' nobox' return tostring(workspace:GetAttribute('DevResult'))..box"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).ui() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
   "type": "capture",
-  "name": "chatter_port"
+  "name": "chatter_port",
+  "expect": "왼쪽 아래에 동료 초상과 말풍선이 붙어 있고, 말풍선 글자가 칸 안에 다 보인다"
  },
  {
   "type": "luau",
@@ -67,8 +91,14 @@
   "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Chatter:field') for i=1,20 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end task.wait(2.2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local r=pg:FindFirstChild('CompanionChatter',true) local box=r and string.format(' box=%.0f,%.0f %.0fx%.0f vis=%s',r.AbsolutePosition.X,r.AbsolutePosition.Y,r.AbsoluteSize.X,r.AbsoluteSize.Y,tostring(r.Visible)) or ' nobox' return tostring(workspace:GetAttribute('DevResult'))..box"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).ui() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
   "type": "capture",
-  "name": "chatter_field"
+  "name": "chatter_field",
+  "expect": "왼쪽 아래에 동료 초상과 말풍선이 붙어 있고, 말풍선 글자가 칸 안에 다 보인다"
  },
  {
   "type": "luau",
@@ -76,8 +106,14 @@
   "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Chatter:history') for i=1,20 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end task.wait(2.2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local r=pg:FindFirstChild('CompanionChatter',true) local box=r and string.format(' box=%.0f,%.0f %.0fx%.0f vis=%s',r.AbsolutePosition.X,r.AbsolutePosition.Y,r.AbsoluteSize.X,r.AbsoluteSize.Y,tostring(r.Visible)) or ' nobox' return tostring(workspace:GetAttribute('DevResult'))..box"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).ui() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
   "type": "capture",
-  "name": "chatter_history"
+  "name": "chatter_history",
+  "expect": "왼쪽 아래에 동료 초상과 말풍선이 붙어 있고, 말풍선 글자가 칸 안에 다 보인다"
  },
  {
   "type": "luau",
@@ -85,8 +121,14 @@
   "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Chatter:joke') for i=1,20 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end task.wait(2.2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local r=pg:FindFirstChild('CompanionChatter',true) local box=r and string.format(' box=%.0f,%.0f %.0fx%.0f vis=%s',r.AbsolutePosition.X,r.AbsolutePosition.Y,r.AbsoluteSize.X,r.AbsoluteSize.Y,tostring(r.Visible)) or ' nobox' return tostring(workspace:GetAttribute('DevResult'))..box"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).ui() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
   "type": "capture",
-  "name": "chatter_joke"
+  "name": "chatter_joke",
+  "expect": "왼쪽 아래에 동료 초상과 말풍선이 붙어 있고, 말풍선 글자가 칸 안에 다 보인다"
  },
  {
   "type": "luau",
@@ -94,8 +136,14 @@
   "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Chatter') for i=1,20 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end task.wait(2.2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local r=pg:FindFirstChild('CompanionChatter',true) local box=r and string.format(' box=%.0f,%.0f %.0fx%.0f vis=%s',r.AbsolutePosition.X,r.AbsolutePosition.Y,r.AbsoluteSize.X,r.AbsoluteSize.Y,tostring(r.Visible)) or ' nobox' return tostring(workspace:GetAttribute('DevResult'))..box"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).ui() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
   "type": "capture",
-  "name": "chatter_any1"
+  "name": "chatter_any1",
+  "expect": "왼쪽 아래에 동료 초상과 말풍선이 붙어 있고, 말풍선 글자가 칸 안에 다 보인다"
  },
  {
   "type": "luau",
@@ -103,8 +151,14 @@
   "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Chatter') for i=1,20 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end task.wait(2.2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local r=pg:FindFirstChild('CompanionChatter',true) local box=r and string.format(' box=%.0f,%.0f %.0fx%.0f vis=%s',r.AbsolutePosition.X,r.AbsolutePosition.Y,r.AbsoluteSize.X,r.AbsoluteSize.Y,tostring(r.Visible)) or ' nobox' return tostring(workspace:GetAttribute('DevResult'))..box"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).ui() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
   "type": "capture",
-  "name": "chatter_any2"
+  "name": "chatter_any2",
+  "expect": "왼쪽 아래에 동료 초상과 말풍선이 붙어 있고, 말풍선 글자가 칸 안에 다 보인다"
  },
  {
   "type": "luau",
@@ -112,7 +166,13 @@
   "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','Chatter') for i=1,20 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end task.wait(2.2) local pg=game:GetService('Players').LocalPlayer.PlayerGui local r=pg:FindFirstChild('CompanionChatter',true) local box=r and string.format(' box=%.0f,%.0f %.0fx%.0f vis=%s',r.AbsolutePosition.X,r.AbsolutePosition.Y,r.AbsoluteSize.X,r.AbsoluteSize.Y,tostring(r.Visible)) or ' nobox' return tostring(workspace:GetAttribute('DevResult'))..box"
  },
  {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).ui() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"
+ },
+ {
   "type": "capture",
-  "name": "chatter_any3"
+  "name": "chatter_any3",
+  "expect": "왼쪽 아래에 동료 초상과 말풍선이 붙어 있고, 말풍선 글자가 칸 안에 다 보인다"
  }
 ]

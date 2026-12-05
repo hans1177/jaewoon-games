@@ -254,8 +254,11 @@ local function keyFor(player)
 end
 
 local function loadSession(player)
+	if sessions[player] then return end
 	ReplicatedStorage:SetAttribute("MareCoreStartStage", "loading-save")
 	local session = { state = nil, lastAction = 0, canSave = true, ready = false, dirty = false, saving = false, closing = false, finalSaved = false }
+	-- 읽기 중 퇴장하는 경우 PlayerRemoving에서 이 세션을 제거할 수 있어야 한다.
+	sessions[player] = session
 	if store then
 		local ok, saved
 		for attempt = 1, 3 do
@@ -270,7 +273,7 @@ local function loadSession(player)
 		if ok then
 			if saved ~= nil then
 				local okS, st = pcall(S.State.sanitize, saved)
-				if okS then
+				if okS and st ~= nil then
 					session.state = st
 				else
 					session.canSave = false
@@ -282,9 +285,11 @@ local function loadSession(player)
 			session.canSave = false
 			warn("[Core] load failed for", player.Name)
 		end
+	else
+		session.canSave = false
 	end
+	if sessions[player] ~= session or session.closing or player.Parent ~= Players then return end
 	session.ready = true
-	sessions[player] = session
 	-- [자산 우선순위] 검증된 저장 항구만 서버 전용 속성으로 전달한다.
 	script:SetAttribute("MareAssetPort_" .. player.UserId, session.state and session.state.portId or nil)
 	ReplicatedStorage:SetAttribute("MareCoreStartStage", "session-ready")
@@ -304,22 +309,29 @@ local function saveSession(player, final)
 			task.wait()
 		end
 		if sessions[player] ~= session or (session.finalSaved and not session.dirty) then return end
-	elseif session.saving or session.closing then
-		return -- dirty는 유지하고 기존 자동저장 주기에서 다시 시도한다.
+	elseif session.saving or session.closing or session.state.pendingBattle then
+		return -- 진행 중인 해전을 확정하지 않고 dirty를 유지한다. 기존 주기에 다시 저장한다.
 	end
 	session.saving = true
 	session.dirty = false
 	local fame
 	local ok, err = pcall(function()
-		-- 보류된 해전(도망 대기 중)은 저장 전에 확정한다: 접속을 끊어 패배를 피하지 못하게
-		if session.state.pendingBattle then
-			pcall(S.Battle.resolve, session.state, ctx, false)
+		-- 접속 종료 때만 보류 해전을 기존 서버 판정으로 확정한다. 자동저장은 전투를 중단시키지 않는다.
+		if final and session.state.pendingBattle then
+			local settled, reason = S.Battle.resolve(session.state, ctx, false)
+			if not settled then error(reason or "해전 정산 실패") end
 		end
 		local data = S.State.serialize(session.state)
 		fame = math.max(0, math.floor(session.state.fame))
-		store:SetAsync(keyFor(player), data)
+		-- 종료 저장 실패만 같은 스냅샷으로 한 번 재시도한다. 전투 정산을 반복하지 않는다.
+		local written, writeError = pcall(function() store:SetAsync(keyFor(player), data) end)
+		if not written and final then
+			task.wait(1)
+			written, writeError = pcall(function() store:SetAsync(keyFor(player), data) end)
+		end
+		if not written then error(writeError) end
 	end)
-	if rankStore and fame ~= nil then
+	if ok and rankStore and fame ~= nil then
 		pcall(function()
 			rankStore:SetAsync(tostring(player.UserId), fame)
 		end)
@@ -366,6 +378,10 @@ local function onInvoke(player, action, payload)
 	if not session or not session.ready then
 		return { ok = false, message = "불러오는 중이에요", loading = true }
 	end
+	-- 실제 서버에서 읽기 실패를 빈 저장으로 해석하지 않는다. Studio의 저장 없는 테스트는 유지한다.
+	if not session.canSave and not game:GetService("RunService"):IsStudio() then
+		return { ok = false, message = "저장 데이터를 불러오지 못했어요. 재접속해 주세요.", saveLoadFailed = true }
+	end
 	if type(action) ~= "string" then
 		return { ok = false, message = "잘못된 요청" }
 	end
@@ -378,6 +394,7 @@ local function onInvoke(player, action, payload)
 	-- 시작 안내(Intro*)는 한 번만 되는 검증된 동작이라 제한에서 뺀다: 다른 요청과 겹쳐도 막히지 않게
 	if action ~= "State" and string.sub(action, 1, 5) ~= "Intro" then
 		if now - session.lastAction < RATE_LIMIT then
+			if action == "HaggleRhythmInput" or action == "HaggleCaptureInput" or action == "HaggleStairInput" then return { ok = false, message = "너무 빨라요" } end
 			return reply(session.state, false, "너무 빨라요")
 		end
 		session.lastAction = now
@@ -458,6 +475,16 @@ local function onInvoke(player, action, payload)
 	if not ok then
 		warn("[Core] handler error:", action, success)
 		return reply(state, false, "오류가 발생했어요")
+	end
+	if action == "HaggleStairInput" then
+		return { ok = success, message = message or "", stairs = fieldRunId }
+	end
+	if action == "HaggleCaptureInput" then
+		return { ok = success, message = message or "", capture = fieldRunId }
+	end
+	if action == "HaggleRhythmInput" then
+		-- 기존 원격 호출·속도 제한 사용. 입력마다 전체 시장 스냅샷이나 저장·퀘스트 갱신을 만들지 않는다.
+		return { ok = success, message = message or "", rhythm = fieldRunId }
 	end
 	if action == "FieldCheckpoint" then
 		-- 같은 단계의 재전송은 기존 서버 기록을 확인할 뿐, 추가 저장을 예약하지 않는다.
@@ -555,6 +582,7 @@ Players.PlayerRemoving:Connect(function(player)
 		if other ~= player then lastPlayer = false; break end
 	end
 	local session = sessions[player]
+	if session then session.closing = true end
 	if lastPlayer and session and session.state then
 		S.Econ.sync(session.state, true)
 	end
