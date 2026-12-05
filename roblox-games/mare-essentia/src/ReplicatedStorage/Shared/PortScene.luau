@@ -9940,7 +9940,13 @@ function PortScene.build(info, onFacility)
 		-- [왕궁 발전별 규모] 1~6 발전 단계마다 가로폭이 확실히 증가한다. 기존 모듈만 재사용한다.
 		-- 본관 최대 355스터드, 서측 농장 경계보다 동쪽. 부속 건물은 왕궁 보호 구역 내에 유지한다.
 		local scale = 2.08 + (cityTier - 1) * 0.11 + royalSeed:NextNumber(0, 0.02)
-		local wide, deep = 134 * scale, 138 * scale
+		-- 왕궁 부지의 기존 상한 안에서 본관·측랑의 비율을 항구별로 다르게 잡는다.
+		local courtPlan = if info.portId == "istanbul" then { width = 118, depth = 128, floors = 0, wingOffset = 24, style = "중정형 술탄 궁전" }
+			elseif info.portId == "venice" then { width = 89, depth = 136, floors = -1, wingOffset = -12, style = "수변 회랑 총독궁" }
+			elseif info.portId == "lisbon" then { width = 103, depth = 138, floors = 0, wingOffset = 13, style = "강변 광장 포르투갈 왕궁" }
+			elseif info.portId == "amsterdam" then { width = 100, depth = 107, floors = 1, wingOffset = 3, style = "중앙 지붕 총독 관저" } else nil
+		local wide = (if courtPlan then courtPlan.width else 134) * scale
+		local deep = (if courtPlan then courtPlan.depth else 138) * scale
 		local tall = 48 + sceneLevel * 12
 		-- [지역 관저 판별] 지역 문화 키만으로 통치 체계가 달라지는 항구를 같은 왕궁으로 묶지 않는다.
 		-- 조선은 기존 포트 문화 테이블에서 stone으로 분류돼 있으므로 국가 데이터를 먼저 본다.
@@ -9972,6 +9978,14 @@ function PortScene.build(info, onFacility)
 			elseif east then C(74, 87, 79) elseif indian or southeast then C(114, 79, 56)
 			elseif islamic then C(65, 135, 141) elseif westAfrican then C(120, 79, 55)
 			elseif tropical then C(146, 83, 60) elseif renaissance then C(159, 77, 65) else C(80, 93, 115)
+		if info.portId == "venice" then
+			baseColor, roofColor = C(222, 184, 179), C(126, 74, 61)
+		elseif info.portId == "lisbon" then
+			baseColor, roofColor = C(235, 217, 174), C(147, 67, 53)
+		elseif info.portId == "amsterdam" then
+			baseColor, roofColor = C(182, 169, 146), C(67, 79, 84)
+		end
+		if courtPlan then courtStyle = courtPlan.style end
 		local surface = if east or indian or southeast or tropical then Enum.Material.WoodPlanks
 			elseif islamic or westAfrican then Enum.Material.Sandstone else Enum.Material.Marble
 		local palaceTitle = info.palaceName or "왕궁"
@@ -10005,7 +10019,11 @@ function PortScene.build(info, onFacility)
 			elseif islamic then { wall = "kenney_grey_wall_01", window = "kenney_grey_arch_01", door = "kenney_grey_door_round_01" }
 			elseif indian or southeast or tropical or westAfrican then { wall = "kenney_wood_wall_01", window = "kenney_wood_window_square_01", door = "kenney_wood_door_01", roof = "kenney_roof_straight_red_01" }
 			else { wall = "kenney_grey_wall_01", window = "kenney_grey_window_square_01", door = "kenney_grey_door_round_01", roof = "kenney_roof_straight_red_01" }
+		if info.portId == "venice" then hallSet.window = "kenney_grey_arch_01"
+		elseif info.portId == "lisbon" then hallSet.window = "kenney_grey_window_round_01"
+		elseif info.portId == "amsterdam" then hallSet.window = "kenney_grey_window_narrow_01" end
 		local hallFloors = if palaceTier <= 2 then 2 elseif palaceTier <= 4 then 3 else 4
+		if courtPlan then hallFloors = math.clamp(hallFloors + courtPlan.floors, 2, 4) end
 		local hallPieces, hallTop, hallX, hallZ = modularHall(folder, px, 0, wide * 0.92, deep * 0.72, hallFloors, hallSet, baseColor, roofColor)
 		main:SetAttribute("RoyalVisualFloors", hallFloors)
 		main:SetAttribute("ModularHallPieces", hallPieces)
@@ -10039,15 +10057,16 @@ function PortScene.build(info, onFacility)
 		end
 		for _, side in { -1, 1 } do
 			local z = side * (deep * 0.41 + 20)
-			local wing = part(folder, Vector3.new(wide * 0.74, tall * 0.72, 30), CFrame.new(px - 8, tall * 0.36, z), baseColor, surface)
-			local wingRoof = part(folder, Vector3.new(wide * 0.78, 3.5, 34), CFrame.new(px - 8, tall * 0.72 + 1.5, z), roofColor, Enum.Material.Slate)
+			local wingXOrigin = px - 8 + (if courtPlan then courtPlan.wingOffset else 0)
+			local wing = part(folder, Vector3.new(wide * 0.74, tall * 0.72, 30), CFrame.new(wingXOrigin, tall * 0.36, z), baseColor, surface)
+			local wingRoof = part(folder, Vector3.new(wide * 0.78, 3.5, 34), CFrame.new(wingXOrigin, tall * 0.72 + 1.5, z), roofColor, Enum.Material.Slate)
 			-- [측랑 실물화] 본관 규모에 비례한 넓은 2층 측랑을 같은 문화권 승인 모듈로 조립한다.
 			if hallPieces > 0 then
 				local wingFloors = if palaceTier >= 4 then 3 else 2
-				local wingPieces, wingTop, wingX, wingZ = modularHall(folder, px - 8, z, wide * 0.7, 28, wingFloors, hallSet, baseColor, roofColor)
+				local wingPieces, wingTop, wingX, wingZ = modularHall(folder, wingXOrigin, z, wide * 0.7, 28, wingFloors, hallSet, baseColor, roofColor)
 				if wingPieces > 0 then
 					wing.Size = Vector3.new(wingX - 1.4, wingTop - 0.4, wingZ - 1.4)
-					wing.CFrame = CFrame.new(px - 8, (wingTop - 0.4) / 2, z)
+					wing.CFrame = CFrame.new(wingXOrigin, (wingTop - 0.4) / 2, z)
 					wing.Color = baseColor:Lerp(Color3.new(0, 0, 0), 0.62)
 					wing.Material = Enum.Material.SmoothPlastic
 					wingRoof.Transparency = 1
@@ -10058,7 +10077,7 @@ function PortScene.build(info, onFacility)
 			-- [문화권 탑] 유럽식 성곽 탑은 유럽·지중해 관저에만 둔다(동아시아·이슬람·남아시아·열대 궁정에 붙이지 않음).
 			-- 탑 몸체는 기본 파츠 대신 승인된 성곽 탑 실물 부품(기단+창문층)으로 쌓는다.
 			local europeanCourt = not (east or indian or southeast or islamic or westAfrican or tropical)
-			if palaceTier >= 2 and europeanCourt then
+			if palaceTier >= 2 and europeanCourt and not courtPlan then
 				local zTower = side * (deep * 0.47 + 23)
 				local tx = px - wide * 0.34
 				-- [높은 왕궁 탑] 3층 본관보다 충분히 높은 승인된 성곽 메시를 기존 탑 위치에만 쌓는다.
@@ -10125,6 +10144,46 @@ function PortScene.build(info, onFacility)
 			end
 			for _, z in { -deep * 0.24, deep * 0.24 } do
 				importedModel(folder, "Castle", "tower-square-roof", Vector3.new(px, tall + 3, z), 18, false)
+			end
+		end
+		-- 각 궁정의 정면 표식은 등록된 기존 건축 부재로 구성한다.
+		if info.portId == "istanbul" then
+			importedModel(folder, "Castle", "gate", Vector3.new(facadeX + 11, 0, 0), 27, false, baseColor)
+		elseif info.portId == "venice" or info.portId == "lisbon" then
+			local aisle = if info.portId == "venice" then 13 else 20
+			for k = -2, 2 do
+				local at = Vector3.new(facadeX + 8, 0, k * aisle)
+				local arch = importedModel(folder, "Town", "kenney_grey_arch_01", at,
+					if info.portId == "venice" then 12 else 17, false, baseColor)
+				if arch then rotateAround(arch, at, math.pi / 2) end
+				if info.portId == "venice" and hallPieces > 0 then
+					local upperAt = at + Vector3.new(-1.5, 11, 0)
+					local loggia = importedModel(folder, "Town", "kenney_grey_arch_01",
+						upperAt, 11, false, C(235, 224, 213))
+					if loggia then rotateAround(loggia, upperAt, math.pi / 2) end
+				end
+			end
+			if info.portId == "lisbon" and hallPieces > 0 then
+				-- 히베이라 궁의 강변 탑은 한쪽 끝으로 치우친다.
+				local at = Vector3.new(facadeX - 28, hallTop - 1, -deep * 0.28)
+				local tower = importedModel(folder, "Castle", "tower-square-mid-windows", at, 22, false, baseColor)
+				if tower then
+					local cf, size = tower:GetBoundingBox()
+					importedModel(folder, "Town", "observatory-dome-source",
+						Vector3.new(at.X, cf.Position.Y + size.Y / 2, at.Z), 24, false, C(117, 91, 78))
+				end
+			end
+		elseif info.portId == "amsterdam" and hallPieces > 0 then
+			-- 정면 가운데의 삼각 박공과 그 뒤 높은 지붕을 두 겹으로 읽히게 둔다.
+			local pedimentAt = Vector3.new(px + hallX * 0.45, hallTop - 0.5, 0)
+			local pediment = importedModel(folder, "Town", "roof-gable", pedimentAt, 31, false, baseColor)
+			if pediment then rotateAround(pediment, pedimentAt, math.pi / 2) end
+			local at = Vector3.new(px, hallTop, 0)
+			local lantern = importedModel(folder, "Castle", "tower-square-mid-windows", at, 12, false, baseColor)
+			if lantern then
+				local cf, size = lantern:GetBoundingBox()
+				importedModel(folder, "Castle", "tower-square-top-roof",
+					Vector3.new(px, cf.Position.Y + size.Y / 2, 0), 15, false, roofColor)
 			end
 		end
 		-- 유럽 관저 역시 문화권별로 등록된 외관 장식을 달리한다. 왕궁 필지 외부로 확장하지 않는다.
@@ -12630,6 +12689,22 @@ function PortScene.build(info, onFacility)
 					if war then war.Name = "WarBanner" placed += 1 end
 				end
 			end
+		end
+		local royalBody = folder:FindFirstChild("RoyalPalace")
+		if palaceCourt and royalBody and royalBody:IsA("BasePart") and okFlags and Flags and Flags.Ids[owner] then
+			local mount = Instance.new("Attachment")
+			mount.Name = "RoyalNationFlagMount"
+			mount.Position = royalBody.CFrame:PointToObjectSpace(Vector3.new(palaceCourt.front + 4, 17, 0))
+			mount.Parent = royalBody
+			local flagUi = Instance.new("BillboardGui")
+			flagUi.Name = "RoyalNationFlag"
+			flagUi.Size = UDim2.fromOffset(72, 48)
+			flagUi.MaxDistance = 160
+			flagUi.LightInfluence = 0.2
+			flagUi.Adornee = mount
+			flagUi.Parent = royalBody
+			Flags.build(flagUi, owner, 72, 48)
+			placed += 1
 		end
 		folder:SetAttribute("PortNationFlagsRecolored", recolored)
 		folder:SetAttribute("PortNationFlagsPlaced", placed)
