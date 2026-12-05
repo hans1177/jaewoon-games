@@ -44,6 +44,8 @@ Weapons.List = {
 	{ id = "crossbow", name = "석궁", motion = "CROSSBOW", family = "firearm", ranged = true, range = 26, speed = 1.1, power = 1.25, model = "weapon-crossbow", note = "강한 한 발, 장전이 필요" },
 	{ id = "bow", name = "활", motion = "BOW", family = "bow", ranged = true, range = 26, speed = 1.1, power = 1.25, model = "weapon-bow", note = "지역별 활의 기본형" },
 	{ id = "gun", name = "총", motion = "PISTOL", family = "firearm", ranged = true, range = 22, speed = 1.25, power = 1.1, model = nil, note = "빠른 사격, 소음으로 적이 깬다" },
+	-- [너클] 기존 맨손 전투와 동일한 규칙·모션을 사용하고 실물 외형만 별도 장착한다.
+	{ id = "knuckle", name = "너클", motion = nil, family = "fist", ranged = false, range = 3, speed = 1.3, power = 0.8, model = "weapon-knuckle", note = "맨손 격투 동작을 사용하는 장착형 무기" },
 } :: { Weapon }
 
 local byId: { [string]: Weapon } = {}
