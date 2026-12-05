@@ -1853,7 +1853,7 @@ with tempfile.TemporaryDirectory() as root:
     resident_file=people/'outfit_korea_vest_male.glb'
     local_proof={'license':'PROJECT_ORIGINAL_ART','source':'owner-directed-original-resident-appearance',
         'ownerDirective':'2026-11-30','projectOriginal':True,'bytes':len(source),'sourceSha256':digest,
-        'sourceGitBlobSha1':hashlib.sha1(('blob %d\\0'%len(source)).encode()+source).hexdigest(),
+        'sourceGitBlobSha1':hashlib.sha1(('blob %d\0'%len(source)).encode()+source).hexdigest(),
         'localChecks':{'glbRoundTrip':'PASS','finiteVertices':'PASS','actualStudioR15Fit':'UNVERIFIED'}}
     resident_proof=people/'outfit_korea_vest_male.glb.license.json'
     resident_proof.write_text(json.dumps({'sha256':digest,'dropboxOriginalProof':local_proof}),encoding='utf-8')
