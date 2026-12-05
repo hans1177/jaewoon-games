@@ -884,7 +884,6 @@ return {
 	["Materials/mat_wood_planks_worn_bc"] = 127447931729796,
 	["Materials/mat_wood_planks_worn_n"] = 71440097098133,
 	["Materials/mat_wood_planks_worn_r"] = 133118986308891,
-	["Menu/action_dodge"] = 119234099176417,
 	["Menu/action_fist"] = 131242005659703,
 	["Menu/battle"] = 104809469384292,
 	["Menu/cc0_axe"] = 103122108439596,
