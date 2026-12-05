@@ -28,3 +28,14 @@ test('vibe_check CI 흉내: 같은 임시 폴더·단계 출력·if 조건·PR �
   const v = rd('tools/devloop/vibe_check.py');
   for (const k of ['"GITHUB_OUTPUT": out_file', 'outputs.get(m.group(1)', '/pulls/local/files', '"RUNNER_TEMP": temp']) assert.ok(v.includes(k), k);
 });
+
+
+test('동일 컴파일러의 린터 R5 범위만 중복 컴파일 제거', () => {
+  const v = rd('tools/devloop/vibe_check.py');
+  const lint = rd('tools/devloop/lint_luau.py');
+  assert.ok(lint.includes('root + "/src"'));
+  assert.ok(lint.includes('[compiler, "--null", path]'));
+  assert.ok(v.includes('shutil.which("luau-compile", path=env["PATH"])'));
+  assert.ok(v.includes('os.path.realpath(lint_compiler) == os.path.realpath(COMPILE)'));
+  assert.ok(v.includes('if same_compiler and f.startswith("roblox-games/mare-essentia/src/"):\n            continue\n        ok &= run(f"컴파일'));
+});
