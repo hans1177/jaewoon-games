@@ -8999,7 +8999,29 @@ function PortScene.build(info, onFacility)
 	end
 
 	-- 바다(동쪽, x > 20)와 부두
-	local water = part(folder, Vector3.new(1300, 1, 1000), CFrame.new(670, 0.3, 0), Color3.fromRGB(32, 118, 160), Enum.Material.Glass)
+	local lagoonBands = {}
+	local offshoreStart = 20
+	if info.portId == "venice" then
+		-- 수심에 따라 낮은 채도의 청회색과 녹회색이 이어진다.
+		-- 기존 수면 높이에서 경계가 맞닿도록 만들어 겹침과 깜빡임을 피한다.
+		for _, zone in {
+			{ finish = 92, color = C(105, 139, 122), transparency = 0.32, reflectance = 0.025 },
+			{ finish = 178, color = C(93, 130, 118), transparency = 0.29, reflectance = 0.035 },
+			{ finish = 284, color = C(80, 117, 113), transparency = 0.25, reflectance = 0.045 },
+			{ finish = 408, color = C(69, 105, 110), transparency = 0.23, reflectance = 0.055 },
+		} do
+			local band = part(folder, Vector3.new(zone.finish - offshoreStart, 1, 1000),
+				CFrame.new((offshoreStart + zone.finish) / 2, 0.3, 0), zone.color, Enum.Material.Glass)
+			band.Name = "VeniceLagoonWater"
+			band.Transparency, band.Reflectance = zone.transparency, zone.reflectance
+			band.CanCollide, band.CanQuery, band.CanTouch = false, false, false
+			band.CastShadow = false
+			table.insert(lagoonBands, { surface = band, color = zone.color })
+			offshoreStart = zone.finish
+		end
+	end
+	local water = part(folder, Vector3.new(1320 - offshoreStart, 1, 1000),
+		CFrame.new((1320 + offshoreStart) / 2, 0.3, 0), C(32, 118, 160), Enum.Material.Glass)
 	water.Transparency = 0.28
 	water.Reflectance = 0.1
 	water.CanCollide = false
@@ -11472,6 +11494,12 @@ function PortScene.build(info, onFacility)
 			ground.Color = if frosted then base else base:Lerp(Color3.fromRGB(122, 164, 84), 0.7)
 		end
 		water.Color = if temperate then season.sea else C(32, 118, 160):Lerp(season.sea, 0.25)
+		if #lagoonBands > 0 then
+			water.Color = C(60, 96, 109):Lerp(season.sea, 0.24)
+			for _, band in lagoonBands do
+				band.surface.Color = band.color:Lerp(season.sea, 0.24)
+			end
+		end
 	end
 	setDay(info.day)
 	sliceStart = 0
