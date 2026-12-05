@@ -948,6 +948,26 @@ simulate([{"filename":"roblox-games/test/src/new.luau","previous_filename":"robl
 simulate([{"filename":"roblox-games/test/src/new.luau","previous_filename":"roblox-games/other/src/old.luau","status":"renamed"}],[sync,security,vibe],[])
 simulate([{"filename":"roblox-games/test/src/save.luau","status":"removed"}],[sync,security,vibe],[])
 simulate(["tools/devloop/new_game_validator.py"],[sync,security,vibe],[])
+# 실제 #17267 형태: 검수 보류 폴더로 동일 원본과 증빙만 이동.
+uploader="tools/mare-essentia-upload-assets.mjs"
+root="roblox-games/mare-essentia/assets/"
+hold=root+"inbox-hold/Town/"
+inbox=root+"inbox/Town/"
+moves=[{"filename":hold+p,"previous_filename":inbox+p,"status":"renamed","additions":0,"deletions":0,"changes":0}
+       for p in ("london_bld_bakery.glb","london_bld_bakery.glb.license.json")]
+register="owner-mare-essentia-assets.yml"
+required=[sync,security,vibe,gates]
+simulate([uploader]+moves,required,["merge",register,native])
+for mode in ("missing","failed","pending"):simulate([uploader]+moves,required,[],mode)
+simulate([uploader]+moves,[sync,vibe,gates],[])
+simulate([uploader],required,[])
+simulate([uploader]+moves[:1],required,[])
+simulate([uploader]+[dict(moves[0],changes=1),moves[1]],required,[])
+simulate([uploader]+[dict(moves[0],previous_filename=inbox+"different.glb"),moves[1]],required,[])
+simulate([uploader]+moves+["tools/devloop/new_game_validator.py"],required,[])
+simulate([uploader]+moves+["company-learning/security-immune-system.json"],required+[guard],[])
+simulate([root+"inbox/Town/new.glb"],[sync,vibe,gates],["merge",register,native])
+
 `;
   execFileSync('python3',['-c',code],{stdio:'pipe'});
   const brain=fs.readFileSync('.github/workflows/vibe-brain.yml','utf8');
