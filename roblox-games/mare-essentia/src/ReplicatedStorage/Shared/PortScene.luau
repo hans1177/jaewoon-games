@@ -1274,8 +1274,8 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 		elseif scenePortId == "london" and residenceLevel >= 3 and seed % 7 == 3
 		then "london_house_merchant" else nil
 	local selectedHouse = if londonEstate and AssetIds["Town/" .. londonEstate] then londonEstate
-		elseif originalHouse and AssetIds["Town/" .. originalHouse] then originalHouse
-		elseif londonResidence and AssetIds["Town/" .. londonResidence] then londonResidence else nil
+		elseif londonResidence and AssetIds["Town/" .. londonResidence] then londonResidence
+		elseif originalHouse and AssetIds["Town/" .. originalHouse] then originalHouse else nil
 	-- 실시간 교체는 기존 선택 규칙의 승인 원본만 허용하며 미입고/동일 원본이면 현 주택을 유지한다.
 	if currentOriginal ~= nil and (not selectedHouse or selectedHouse == currentOriginal) then return nil end
 	if selectedHouse then
@@ -1959,6 +1959,7 @@ end
 
 -- 야자수는 위도 36도 이하(또는 열대/사막)에서만. 프랑스 등 북·서유럽은 참나무·소나무.
 local function palmOk(portId, style)
+	if portId == "busan" then return false end
 	local p = PortData.Ports[portId]
 	if p and p.country == "france" then return false end
 	if p and p.lat > 36 then return false end
@@ -4074,10 +4075,13 @@ do
 		one("Naval", "dock-side", 18, 30, 28, 0.9, nil, true))
 	SIG.macau = cat(pagoda, one("Town", "temple-stone", 18, 20, 8)) -- 동아시아 항구: 서양식 성당 대신 탑과 사원
 	SIG.shanghai = cat(pagoda, one("Town", "eastasia-bell", 18, -22, 8))
-	-- [나가사키] 데지마 교역 부두를 암시하는 교량·창고 거리. 전용 부채꼴 섬 원본은 별도 등록.
-	SIG.nagasaki = cat(one("Terrain", "bridge-stone", 26, -8, 11),
-		one("Town", "eastasia-base", 18, -18, -10), one("Town", "eastasia-roof", 19, -18, -10, 9),
-		one("Town", "eastasia-base", 18, 15, -10), one("Town", "eastasia-roof", 19, 15, -10, 9))
+	-- [나가사키] 데지마 예정지의 부두 기초, 석교, 창고를 해안 한쪽에 단계별로 놓는다.
+	SIG.nagasaki = cat(one("Naval", "structure-platform-dock", 24, -8, 119, 0.8, nil, true),
+		one("Terrain", "bridge-stone", 28, -22, 119, 0.5, nil, true),
+		one("Town", "eastasia-base", 18, 8, 111, 2.1, nil, true),
+		one("Town", "eastasia-roof", 19, 8, 111, 11, nil, true),
+		one("Town", "eastasia-base", 18, 8, 133, 2.1, nil, true),
+		one("Town", "eastasia-roof", 19, 8, 133, 11, nil, true))
 	SIG.osaka = cat(one("Castle", "wall", 24, 0, 14), stack("Town", { "eastasia-base", "eastasia-roof", "eastasia-base", "eastasia-roof", "eastasia-base", "eastasia-roof" }, 13, 0, 0))
 	-- [에도] 같은 일본 문화권이라도 오사카의 성곽 윤곽과 복제하지 않고 원본 승인 모델의 배치를 달리한다.
 	SIG.edo = cat(stack("Town", { "eastasia-base", "eastasia-roof", "eastasia-base", "eastasia-roof" }, 12, -6, 0),
@@ -4197,8 +4201,8 @@ do
 	SIG.amoy = cat(one("Town", "temple-tower", 29, -7, 0),
 		one("Town", "eastasia-base", 17, 19, 8), one("Town", "eastasia-roof", 19, 19, 12))
 	-- [부산] 조선 해안 성곽과 기와 누각 윤곽. 전용 관아 원본으로 표기하지 않는다.
-	SIG.busan = cat(one("Castle", "wall", 23, -16, 8), one("Castle", "wall", 23, 9, 8),
-		one("Town", "eastasia-base", 18, 0, -9), one("Town", "eastasia-roof", 19, 0, -9, 9))
+	SIG.busan = cat(one("Castle", "wall", 23, -24, 8), one("Castle", "wall", 23, 24, 8),
+		one("Castle", "wall-narrow-gate", 18, 0, 8), one("Town", "eastasia-roof", 19, 0, 8, 9))
 	SIG.incheon = cat(one("Town", "eastasia-bell", 24, -6, 0),
 		one("Town", "eastasia-base", 18, 18, 8), one("Town", "eastasia-roof", 19, 18, 13))
 	SIG.hakodate = cat(one("Castle", "fortress", 24, 0, 0), one("Terrain", "tree-pinedefaulta", 12, 20, 6))
@@ -4356,6 +4360,18 @@ local function placeSignature(folder, info)
 		if identity then folder:SetAttribute("CityPortMissingLandmark", landmarkAsset) end
 	end
 	if not list and not european then return end
+	-- 베네치아의 원경은 항구에서만 보강한다. 지상전이 참조하는 공용 목록은 그대로 둔다.
+	if info.portId == "venice" and list and sceneLevel >= 3 then
+		list = table.clone(list)
+		table.insert(list, { kind = "Town", asset = "house", size = 18,
+			dx = -43, dz = 7, y = 0, tint = C(191, 143, 130), decorative = true })
+		if not game:GetService("UserInputService").TouchEnabled then
+			table.insert(list, { kind = "Town", asset = "house", size = 15,
+				dx = 42, dz = 11, y = 0, tint = C(189, 159, 117), decorative = true })
+		end
+		table.insert(list, { kind = "Naval", asset = "boat-row-small", size = 8,
+			dx = 41, dz = 112, y = 0, waterfront = true })
+	end
 	-- [181개 항구 실물 변경] 같은 승인 모델 목록을 공유하더라도 항구마다
 	-- 각 건축 덩어리의 높이·방향·간격을 고유하게 바꾼다. 같은 좌표의 탑 층은 한 덩어리로 변형한다.
 	-- 1개 표시(2단계) / 기존 전체 수량(3단계 이상)을 유지해 모바일 모델 수는 늘리지 않는다.
@@ -4371,6 +4387,13 @@ local function placeSignature(folder, info)
 	if list then
 		for index, e in list do
 			if sceneLevel < 3 and index > 1 then break end
+			-- 3단계에는 종탑 몸체만 보이고, 4단계부터 첨탑을 올린다.
+			if info.portId == "venice" and sceneLevel == 3 and e.kind == "Castle"
+				and e.asset == "tower-square-top-roof" then continue end
+			-- 이스탄불 3단계에는 돔 경관과 첨탑 기단만 드러낸다.
+			if info.portId == "istanbul" and sceneLevel == 3 and e.kind == "Castle" and e.y > 0 then continue end
+			-- 부산은 3단계에 양쪽 성벽을 세우고 4단계에 중앙 문루를 완성한다.
+			if (info.portId == "busan" or info.portId == "nagasaki") and sceneLevel == 3 and index > 2 then break end
 			local groupKey = tostring(e.dx) .. ":" .. tostring(e.dz)
 			local variation = visualGroups[groupKey]
 			if not variation then
@@ -4396,7 +4419,7 @@ local function placeSignature(folder, info)
 					(e.dx * layoutSin + e.dz * layoutCos) * layoutWidth * span + variation.shiftZ)
 			local size = (if early then math.min(16, e.size * 0.58) else e.size) * variation.scale
 			sceneryExpected += 1
-			local m = importedModel(folder, e.kind, e.asset, at, size, not early and not e.waterfront, e.tint)
+			local m = importedModel(folder, e.kind, e.asset, at, size, not early and not e.waterfront and not e.decorative, e.tint)
 			if not m and sceneryFailed then sceneryFailed[e.kind .. "/" .. e.asset] = true end
 			if m then
 				m.Name = if early then "EarlyRegionalScenery" else "RegionalScenery_" .. tostring(index)
@@ -4541,7 +4564,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	local villageLayout = identity and identity.layout or nil
 	-- [전 항구 시설 실제 좌표] 고정된 옛 건물 보호 박스를 버리고 새 방문 시설과 광장 위치를 사용한다.
 	local facilityLocations, facilityFootprints = {}, {}
-	for _, tab in { "trade", "board", "route", "harbor", "market", "tech", "codex" } do
+	for _, tab in { "trade", "board", "route", "harbor", "market", "tech", "codex", "battle", "diplomacy" } do
 		local location = folder:GetAttribute("CityFacilityPosition_" .. tab)
 		if typeof(location) == "Vector3" then
 			table.insert(facilityLocations, location)
@@ -8984,7 +9007,29 @@ function PortScene.build(info, onFacility)
 	end
 
 	-- 바다(동쪽, x > 20)와 부두
-	local water = part(folder, Vector3.new(1300, 1, 1000), CFrame.new(670, 0.3, 0), Color3.fromRGB(32, 118, 160), Enum.Material.Glass)
+	local lagoonBands = {}
+	local offshoreStart = 20
+	if info.portId == "venice" then
+		-- 수심에 따라 낮은 채도의 청회색과 녹회색이 이어진다.
+		-- 기존 수면 높이에서 경계가 맞닿도록 만들어 겹침과 깜빡임을 피한다.
+		for _, zone in {
+			{ finish = 92, color = C(105, 139, 122), transparency = 0.32, reflectance = 0.025 },
+			{ finish = 178, color = C(93, 130, 118), transparency = 0.29, reflectance = 0.035 },
+			{ finish = 284, color = C(80, 117, 113), transparency = 0.25, reflectance = 0.045 },
+			{ finish = 408, color = C(69, 105, 110), transparency = 0.23, reflectance = 0.055 },
+		} do
+			local band = part(folder, Vector3.new(zone.finish - offshoreStart, 1, 1000),
+				CFrame.new((offshoreStart + zone.finish) / 2, 0.3, 0), zone.color, Enum.Material.Glass)
+			band.Name = "VeniceLagoonWater"
+			band.Transparency, band.Reflectance = zone.transparency, zone.reflectance
+			band.CanCollide, band.CanQuery, band.CanTouch = false, false, false
+			band.CastShadow = false
+			table.insert(lagoonBands, { surface = band, color = zone.color })
+			offshoreStart = zone.finish
+		end
+	end
+	local water = part(folder, Vector3.new(1320 - offshoreStart, 1, 1000),
+		CFrame.new((1320 + offshoreStart) / 2, 0.3, 0), C(32, 118, 160), Enum.Material.Glass)
 	water.Transparency = 0.28
 	water.Reflectance = 0.1
 	water.CanCollide = false
@@ -9013,12 +9058,40 @@ function PortScene.build(info, onFacility)
 			for i = 1, 3 do
 				local x = 130 + 19 * i
 				local z = side * (140 + 54 * i + coastSeed:NextInteger(-8, 8))
-				if form == "lagoon" or form == "delta" or form == "canal" or form == "river" then
+				if info.portId == "venice" then
+					-- 승인된 바위 메시를 대부분 물에 잠기게 해 낮은 석호 여울을 그린다.
+					-- 외곽만 사용하고 가운데 입항 수로는 비워 둔다.
+					if i <= 2 or not UserInputService.TouchEnabled then
+						local shoal = importedModel(folder, "Naval", if i % 2 == 0 then "rocks-b" else "rocks-a",
+							Vector3.new(x, 0.8, z), 15 + 4 * i, false, C(116, 120, 103))
+						if shoal then
+							local box, size = shoal:GetBoundingBox()
+							shoal:PivotTo(shoal:GetPivot() + Vector3.new(0, 1.75 - (box.Position.Y + size.Y / 2), 0))
+							shoal.Name = "VeniceLagoonShoal"
+						end
+					end
+				elseif form == "lagoon" or form == "delta" or form == "canal" or form == "river" then
 					local island = part(folder, Vector3.new(24 + i * 7, 0.4, 15 + i * 8), CFrame.new(x, 0.89, z),
 						if form == "lagoon" then style.ground else C(185, 170, 132), Enum.Material.Sand)
 					island.Name = "CoastIsland"
 					island.CanCollide, island.CanQuery = false, false
 					if i == 2 then importedModel(folder, "Naval", "palm-detailed-straight", Vector3.new(x, 1.15, z), 9, false) end
+				elseif info.portId == "istanbul" then
+					-- 양안 실루엣을 엇갈리게 두고 해협 중앙을 비운다.
+					local headland = importedModel(folder, "Town", "rock-wide",
+						Vector3.new(x + (if side < 0 then 14 * i else 0), 0.35, z),
+						25 + i * 3, false, C(144, 141, 125))
+					if headland then headland.Name = "IstanbulStraitHeadland" end
+				elseif info.portId == "busan" then
+					local headland = importedModel(folder, "Town", "rock-wide",
+						Vector3.new(x + (if side > 0 then 11 * i else 0), 0.6, z), 28 + i * 5, false)
+					if headland then headland.Name = "BusanCoastalHeadland" end
+				elseif info.portId == "nagasaki" then
+					-- 양쪽 능선의 길이와 높이를 다르게 배치해 가운데 입항 수로를 비운다.
+					local ridge = importedModel(folder, "Town", "rock-wide",
+						Vector3.new(x + (if side > 0 then 22 * i else 0), 0.7, z),
+						if side > 0 then 30 + i * 7 else 20 + i * 4, false)
+					if ridge then ridge.Name = "NagasakiBayRidge" end
 				elseif form == "hill" or form == "strait" then
 					importedModel(folder, "Town", "rock-wide", Vector3.new(x, 0.9, z), 24 + i * 3, false)
 				elseif form == "bay" and i ~= 2 then
@@ -9038,6 +9111,7 @@ function PortScene.build(info, onFacility)
 	local coastRelief = 0
 	for i = 1, (if UserInputService.TouchEnabled then 6 else 8) do
 		local highRelief = i >= 4
+		if highRelief and info.portId == "venice" then break end
 		local name = if highRelief then coastCliffs[(i - 4) % #coastCliffs + 1] else coastalRocks[(i - 1) % #coastalRocks + 1]
 		local group = if highRelief then "Terrain" else "Naval"
 		if AssetIds[group .. "/" .. name] then
@@ -9045,7 +9119,9 @@ function PortScene.build(info, onFacility)
 			local at = if highRelief then Vector3.new(120 + 32 * i, 0.5, side * (155 + 35 * i))
 				else Vector3.new(100 + 27 * i, 0.5, side * (108 + 19 * i))
 			local seaRock = importedModel(folder, group, name, at,
-				if highRelief then 100 + sceneLevel * 8 + (i - 4) * 10
+				if highRelief and info.portId == "istanbul" then 46 + (i - 4) * 5
+				elseif highRelief and info.portId == "busan" then 61 + (i - 4) * 7
+				elseif highRelief then 100 + sceneLevel * 8 + (i - 4) * 10
 				else (if warmShore then 19 else 23), false)
 			if seaRock then
 				seaRock.Name = if highRelief then "DistantCliff_" .. i else "DistantCoast_" .. i
@@ -9341,9 +9417,31 @@ function PortScene.build(info, onFacility)
 	}
 	local rotation = if reflow then reflow.facility else facilityRng:NextInteger(1, #facilitySites - 1)
 	local reflection = if reflow then reflow.side elseif facilityRng:NextInteger(0, 1) == 0 then -1 else 1
+	-- 런던은 부두에서 교역·주점, 금융, 학술 구역 순으로 이어진다.
+	-- 같은 필지를 발전 단계마다 재사용해 안내 표식과 보행 동선을 보존한다.
+	local londonLots = if info.portId == "london" then {
+		trade = 2, board = 4, route = 1, harbor = 3, market = 6, tech = 5, codex = 7,
+	} else nil
+	-- 운하 수변은 교역소와 주점을 한쪽 물가에, 리스본은 항만청과 교역소를
+	-- 부두 입구 양편에 둔다. 두 항구 모두 학술 시설은 안쪽 필지에 둔다.
+	local fixedLots = londonLots
+		or (if info.portId == "busan" then {
+			trade = 1, board = 3, route = 2, harbor = 5, market = 4, tech = 6, codex = 7,
+		} elseif info.portId == "nagasaki" then {
+			trade = 2, board = 4, route = 1, harbor = 3, market = 5, tech = 6, codex = 7,
+		} elseif info.portId == "amsterdam" then {
+			trade = 1, board = 3, route = 2, harbor = 4, market = 5, tech = 6, codex = 7,
+		} elseif info.portId == "lisbon" then {
+			trade = 2, board = 3, route = 1, harbor = 4, market = 6, tech = 7, codex = 5,
+		} elseif info.portId == "venice" then {
+			trade = 1, board = 3, route = 2, harbor = 5, market = 4, tech = 6, codex = 7,
+		} elseif info.portId == "istanbul" then {
+			trade = 2, board = 4, route = 1, harbor = 3, market = 6, tech = 7, codex = 5,
+		} else nil)
 	for index, f in facilities do
-		local site = facilitySites[(index + rotation - 1) % #facilitySites + 1]
-		f.pos = Vector3.new(site.X + facilityRng:NextInteger(-2, 2), 0, site.Z * reflection)
+		local site = if fixedLots then facilitySites[fixedLots[f.tab]]
+			else facilitySites[(index + rotation - 1) % #facilitySites + 1]
+		f.pos = if fixedLots then site else Vector3.new(site.X + facilityRng:NextInteger(-2, 2), 0, site.Z * reflection)
 		folder:SetAttribute("CityFacilityPosition_" .. f.tab, f.pos)
 		-- 발전 단계가 바뀌어도 필지가 이동하지 않도록 최고 성장 외곽을 먼저 예약한다.
 		local maximum = math.max(f.w, f.d) * 1.31 * HOUSE_SCALE * math.max(1.165, 1.32 * (style.sizeMul or 1))
@@ -9351,7 +9449,25 @@ function PortScene.build(info, onFacility)
 		folder:SetAttribute("CityFacilityHalfZ_" .. f.tab, math.max(25, maximum / 2 + 6))
 	end
 	end -- 방문 시설 슬롯 배치 완료, 임시 시드·슬롯 해제
-	folder:SetAttribute("CityFacilityLayoutMode", "WHOLE_PORT_REPOSITION_V2")
+	folder:SetAttribute("CityFacilityLayoutMode", if info.portId == "london"
+		then "LONDON_THAMES_DISTRICTS" elseif info.portId == "amsterdam" then "AMSTERDAM_CANAL_DISTRICTS"
+		elseif info.portId == "lisbon" then "LISBON_HARBOR_DISTRICTS"
+		elseif info.portId == "venice" then "VENICE_LAGOON_DISTRICTS"
+		elseif info.portId == "istanbul" then "ISTANBUL_STRAIT_DISTRICTS" else "WHOLE_PORT_REPOSITION_V2")
+	-- 기존 방문 시설 렌더러와 메뉴를 그대로 사용하는 전투·외교 방문지.
+	for _, entry in {
+		{ name = "전투 본부", tab = "battle", key = "battle", economy = "hall",
+			pos = Vector3.new(-174, 0, -46), w = 15, d = 12, floors = 2, color = C(122, 89, 72) },
+		{ name = "외교관 거처", tab = "diplomacy", key = "diplomacy", economy = "hall",
+			pos = Vector3.new(-226, 0, -46), w = 15, d = 12, floors = 2, color = C(125, 117, 87) },
+	} do
+		if fac[entry.key] then
+			table.insert(facilities, entry)
+			folder:SetAttribute("CityFacilityPosition_" .. entry.tab, entry.pos)
+			folder:SetAttribute("CityFacilityHalfX_" .. entry.tab, 25)
+			folder:SetAttribute("CityFacilityHalfZ_" .. entry.tab, 25)
+		end
+	end
 	info.refreshFacilities = function(nextSim)
 	local previousFacilityGrowth = lastFacilityGrowth[info.portId]
 	local currentFacilityGrowth = {}
@@ -9383,9 +9499,13 @@ function PortScene.build(info, onFacility)
 			-- sqrt(count) 구간(1/4/9/16)과 기존 클라이언트 건설 스탬프를 일치시켜 성장 때만 재배치한다.
 			local builtTier = if count == nil then sceneLevel elseif count >= 16 then 5
 				elseif count >= 9 then 4 elseif count >= 4 then 3 elseif count >= 1 then 2 else 1
-			local facilityTier = math.min(sceneLevel, builtTier)
+			local development = info.development and tonumber(info.development.level)
+			local scriptedPort = info.portId == "busan" or info.portId == "nagasaki" or info.portId == "london" or info.portId == "amsterdam" or info.portId == "lisbon"
+				or info.portId == "venice" or info.portId == "istanbul"
+			local facilityTier = if scriptedPort and development then math.clamp(math.floor(development), 1, 5)
+				else math.min(sceneLevel, builtTier)
 			-- 실물경제가 침체하면 최고급 5단계 증축만 보류한다. 경제 수치·건설 상태는 그대로 둔다.
-			if nextSim and (tonumber(nextSim.prosperity) or 100) < 90 then
+			if not (scriptedPort and development) and nextSim and (tonumber(nextSim.prosperity) or 100) < 90 then
 				facilityTier = math.min(facilityTier, 4)
 			end
 			local old = facilityEntries[f.tab]
@@ -9414,9 +9534,20 @@ function PortScene.build(info, onFacility)
 			-- 기존 경제/해금 판정을 보존한다. 다른 항구 모델을 가져오거나 미등록 모델을 요청하지 않는다.
 			local facilityKind = if f.tab == "trade" then "trade" elseif f.tab == "board" then "tavern"
 				elseif f.tab == "route" then "harbor" elseif f.tab == "harbor" then "bank"
-				elseif f.tab == "market" then "guild" elseif f.tab == "tech" then "scholar" else nil
+				elseif f.tab == "market" then "guild" elseif f.tab == "tech" then "scholar"
+				elseif f.tab == "battle" then "battle" elseif f.tab == "diplomacy" then "diplomacy" else nil
+			local secondExterior = if scriptedPort and (facilityKind == "bank" or facilityKind == "guild"
+				or facilityKind == "diplomacy") then 4 else 3
 			local originalFacility = if identity and facilityKind then info.portId .. "_" .. facilityKind .. "_"
-				.. tostring(if facilityTier >= 5 then 3 elseif facilityTier >= 3 then 2 else 1) else nil
+				.. tostring(if facilityTier >= 5 then 3 elseif facilityTier >= secondExterior then 2 else 1) else nil
+			if info.portId == "london" then
+				if f.tab == "codex" then
+					originalFacility = "london_bld_library"
+				elseif f.tab == "tech" and originalFacility == "london_scholar_3"
+					and not AssetIds["Town/" .. originalFacility] then
+					originalFacility = "london_scholar_2"
+				end
+			end
 			if originalFacility then
 				folder:SetAttribute("CityPortExpectedFacility_" .. f.tab, originalFacility)
 				-- 점령 이후 문화권이 바뀐 항구의 옛 현지 원본은 새 시대의 시설로 자동 승격하지 않는다.
@@ -9440,6 +9571,9 @@ function PortScene.build(info, onFacility)
 				folder:SetAttribute("CityPortMissingFacility_" .. f.tab, originalFacility)
 			end
 			if signature then
+				if originalFacility and info.portId == "london" and f.pos.Z < 0 then
+					rotateAround(signature, f.pos, math.pi)
+				end
 				signature.Name = if originalFacility then
 					(if info.portId == "london" then "LondonFacility_" else "PortFacility_") .. f.tab
 					elseif f.name == "학자의 서재" then "ScholarStudyTower" else "HarborLibraryHall"
@@ -9791,7 +9925,26 @@ function PortScene.build(info, onFacility)
 		end
 		info.refreshShipyard(info.sim)
 		part(folder, Vector3.new(22, 1, 1), CFrame.new(23, 1.6, -48), Color3.fromRGB(110, 76, 44), Enum.Material.Wood)
-		local shed = house(folder, Vector3.new(-4, 0, -88), 14 * 1.2, 12 * 1.2, 2, style, rng, Color3.fromRGB(150, 118, 84))
+		local shedAt = Vector3.new(-4, 0, -88)
+		local shed
+		if info.portId == "london" and culture == REGION.london then
+			local yardLevel = info.development and tonumber(info.development.level) or sceneLevel
+			local yardTier = if yardLevel >= 5 then 3 elseif yardLevel >= 3 then 2 else 1
+			local yardAsset = "london_yard_" .. yardTier
+			local yard = if AssetIds["Town/" .. yardAsset]
+				then importedModel(folder, "Town", yardAsset, shedAt, 18 + yardTier * 2, true) else nil
+			if yard then
+				yard.Name = "LondonShipyard"
+				rotateAround(yard, shedAt, math.pi)
+				shed = yard:FindFirstChildWhichIsA("BasePart", true)
+				folder:SetAttribute("CityPortAppliedFacility_yard", yardAsset)
+			else
+				folder:SetAttribute("CityPortMissingFacility_yard", yardAsset)
+			end
+		end
+		if not shed then
+			shed = house(folder, shedAt, 14 * 1.2, 12 * 1.2, 2, style, rng, Color3.fromRGB(150, 118, 84))
+		end
 		sign(folder, shed, "조선소", Color3.fromRGB(90, 60, 30), 12)
 		prompt(folder, Vector3.new(8, 3, -79), "조선소", "들어가기", "yard", onFacility)
 	end
@@ -9808,7 +9961,13 @@ function PortScene.build(info, onFacility)
 		-- [왕궁 발전별 규모] 1~6 발전 단계마다 가로폭이 확실히 증가한다. 기존 모듈만 재사용한다.
 		-- 본관 최대 355스터드, 서측 농장 경계보다 동쪽. 부속 건물은 왕궁 보호 구역 내에 유지한다.
 		local scale = 2.08 + (cityTier - 1) * 0.11 + royalSeed:NextNumber(0, 0.02)
-		local wide, deep = 134 * scale, 138 * scale
+		-- 왕궁 부지의 기존 상한 안에서 본관·측랑의 비율을 항구별로 다르게 잡는다.
+		local courtPlan = if info.portId == "istanbul" then { width = 118, depth = 128, floors = 0, wingOffset = 24, style = "중정형 술탄 궁전" }
+			elseif info.portId == "venice" then { width = 89, depth = 136, floors = -1, wingOffset = -12, style = "수변 회랑 총독궁" }
+			elseif info.portId == "lisbon" then { width = 103, depth = 138, floors = 0, wingOffset = 13, style = "강변 광장 포르투갈 왕궁" }
+			elseif info.portId == "amsterdam" then { width = 100, depth = 107, floors = 1, wingOffset = 3, style = "중앙 지붕 총독 관저" } else nil
+		local wide = (if courtPlan then courtPlan.width else 134) * scale
+		local deep = (if courtPlan then courtPlan.depth else 138) * scale
 		local tall = 48 + sceneLevel * 12
 		-- [지역 관저 판별] 지역 문화 키만으로 통치 체계가 달라지는 항구를 같은 왕궁으로 묶지 않는다.
 		-- 조선은 기존 포트 문화 테이블에서 stone으로 분류돼 있으므로 국가 데이터를 먼저 본다.
@@ -9840,11 +9999,32 @@ function PortScene.build(info, onFacility)
 			elseif east then C(74, 87, 79) elseif indian or southeast then C(114, 79, 56)
 			elseif islamic then C(65, 135, 141) elseif westAfrican then C(120, 79, 55)
 			elseif tropical then C(146, 83, 60) elseif renaissance then C(159, 77, 65) else C(80, 93, 115)
+		if info.portId == "venice" then
+			baseColor, roofColor = C(222, 184, 179), C(126, 74, 61)
+		elseif info.portId == "lisbon" then
+			baseColor, roofColor = C(235, 217, 174), C(147, 67, 53)
+		elseif info.portId == "amsterdam" then
+			baseColor, roofColor = C(182, 169, 146), C(67, 79, 84)
+		end
+		if courtPlan then courtStyle = courtPlan.style end
 		local surface = if east or indian or southeast or tropical then Enum.Material.WoodPlanks
 			elseif islamic or westAfrican then Enum.Material.Sandstone else Enum.Material.Marble
 		local palaceTitle = info.palaceName or "왕궁"
 		local facadeX = px + wide * 0.5
 		local frontX = facadeX + 18
+		local originalCourt
+		if info.portId == "busan" and culture == REGION[info.portId] and AssetIds["Town/busan_palace"] then
+			local at = Vector3.new(px, 0, 0)
+			originalCourt = importedModel(folder, "Town", "busan_palace", at, 80, true)
+			if originalCourt then
+				originalCourt.Name = "BusanMagistrateCourt"
+				rotateAround(originalCourt, at, -math.pi / 2)
+				local bounds, extent = originalCourt:GetBoundingBox()
+				local halfX = (math.abs(bounds.RightVector.X) * extent.X
+					+ math.abs(bounds.UpVector.X) * extent.Y + math.abs(bounds.LookVector.X) * extent.Z) / 2
+				frontX = bounds.Position.X + halfX
+			end
+		end
 		-- 왕궁 본체와 양쪽 측랑: 축척을 한 번에 확장하며 장식만 비충돌로 둔다.
 		local main = part(folder, Vector3.new(wide, tall, deep * 0.74), CFrame.new(px, tall / 2, 0), baseColor, surface)
 		main.Name = "RoyalPalace"
@@ -9866,184 +10046,240 @@ function PortScene.build(info, onFacility)
 		main:SetAttribute("BuildTier", palaceTier)
 		main:SetAttribute("BuildAuthority", "VISUAL_ONLY")
 		main:SetAttribute("RoyalPlotScale", PortBuildings.RoyalCityPlots.plotScale[sceneLevel])
-		local mainRoof = part(folder, Vector3.new(wide + 6, 3.2, deep * 0.77 + 6), CFrame.new(px, tall + 1.6, 0), roofColor, if east or tropical then Enum.Material.WoodPlanks else Enum.Material.Slate)
-		-- [본관 실물화] 상자 본체 대신 등록된 모듈 실물 부품으로 문화권별 입면을 조립한다.
-		-- 조립에 성공하면 상자·지붕판은 투명한 충돌/발판으로만 남겨 이름·속성·알현 위치를 보존한다.
-		local hallSet = if east then { wall = "kenney_wood_wall_01", window = "kenney_wood_window_square_01", door = "kenney_wood_door_01", roof = "kenney_roof_straight_green_01" }
-			elseif islamic then { wall = "kenney_grey_wall_01", window = "kenney_grey_arch_01", door = "kenney_grey_door_round_01" }
-			elseif indian or southeast or tropical or westAfrican then { wall = "kenney_wood_wall_01", window = "kenney_wood_window_square_01", door = "kenney_wood_door_01", roof = "kenney_roof_straight_red_01" }
-			else { wall = "kenney_grey_wall_01", window = "kenney_grey_window_square_01", door = "kenney_grey_door_round_01", roof = "kenney_roof_straight_red_01" }
-		local hallFloors = if palaceTier <= 2 then 2 elseif palaceTier <= 4 then 3 else 4
-		local hallPieces, hallTop, hallX, hallZ = modularHall(folder, px, 0, wide * 0.92, deep * 0.72, hallFloors, hallSet, baseColor, roofColor)
-		main:SetAttribute("RoyalVisualFloors", hallFloors)
-		main:SetAttribute("ModularHallPieces", hallPieces)
-		-- [부속 건물 역할별 실물 조립] 같은 주택 하나를 반복하지 않고 역할마다 형태를 다르게 조립한다.
-		-- 마구간=목조 단층, 근위소=창 적은 좁은 3층(탑형), 서고=창 많은 2층, 행정청=본관과 같은 입면 2층.
-		-- 조립 실패 시에만 기존 house()로 짓는다. 이름·위치·상호작용은 그대로.
-		local stableSet = { wall = "kenney_wood_wall_01", window = "kenney_wood_wall_01", door = "kenney_wood_door_01",
-			roof = if east then "kenney_roof_straight_green_01" else "kenney_roof_straight_red_01" }
-		local guardSet = { wall = hallSet.wall, window = hallSet.wall, door = hallSet.door, roof = hallSet.roof }
-		local librarySet = { wall = hallSet.window, window = hallSet.window, door = hallSet.door, roof = hallSet.roof }
-		local function royalAnnex(name, pos, sx, sz, floors, set, tint)
-			local holder = Instance.new("Model")
-			holder.Name = name
-			holder.Parent = folder
-			if modularHall(holder, pos.X, pos.Z, sx, sz, floors, set, tint, roofColor) > 0 then
-				return holder
+		local hallPieces, hallTop = 0, 0
+		if originalCourt then
+			-- 기존 알현·국기 표식의 기준점만 관아 정문에 둔다.
+			main.Size = Vector3.one
+			main.CFrame = CFrame.new(frontX, 0, 0)
+			main.Transparency = 1
+			main.CanCollide, main.CanQuery, main.CanTouch = false, false, false
+			main:SetAttribute("RoyalOriginalAsset", "Town/busan_palace")
+		else
+			local mainRoof = part(folder, Vector3.new(wide + 6, 3.2, deep * 0.77 + 6), CFrame.new(px, tall + 1.6, 0), roofColor, if east or tropical then Enum.Material.WoodPlanks else Enum.Material.Slate)
+			-- [본관 실물화] 상자 본체 대신 등록된 모듈 실물 부품으로 문화권별 입면을 조립한다.
+			-- 조립에 성공하면 상자·지붕판은 투명한 충돌/발판으로만 남겨 이름·속성·알현 위치를 보존한다.
+			local hallSet = if east then { wall = "kenney_wood_wall_01", window = "kenney_wood_window_square_01", door = "kenney_wood_door_01", roof = "kenney_roof_straight_green_01" }
+				elseif islamic then { wall = "kenney_grey_wall_01", window = "kenney_grey_arch_01", door = "kenney_grey_door_round_01" }
+				elseif indian or southeast or tropical or westAfrican then { wall = "kenney_wood_wall_01", window = "kenney_wood_window_square_01", door = "kenney_wood_door_01", roof = "kenney_roof_straight_red_01" }
+				else { wall = "kenney_grey_wall_01", window = "kenney_grey_window_square_01", door = "kenney_grey_door_round_01", roof = "kenney_roof_straight_red_01" }
+			if info.portId == "venice" then hallSet.window = "kenney_grey_arch_01"
+			elseif info.portId == "lisbon" then hallSet.window = "kenney_grey_window_round_01"
+			elseif info.portId == "amsterdam" then hallSet.window = "kenney_grey_window_narrow_01" end
+			local hallFloors = if palaceTier <= 2 then 2 elseif palaceTier <= 4 then 3 else 4
+			if courtPlan then hallFloors = math.clamp(hallFloors + courtPlan.floors, 2, 4) end
+			local hallX, hallZ
+			hallPieces, hallTop, hallX, hallZ = modularHall(folder, px, 0, wide * 0.92, deep * 0.72, hallFloors, hallSet, baseColor, roofColor)
+			main:SetAttribute("RoyalVisualFloors", hallFloors)
+			main:SetAttribute("ModularHallPieces", hallPieces)
+			-- [부속 건물 역할별 실물 조립] 같은 주택 하나를 반복하지 않고 역할마다 형태를 다르게 조립한다.
+			-- 마구간=목조 단층, 근위소=창 적은 좁은 3층(탑형), 서고=창 많은 2층, 행정청=본관과 같은 입면 2층.
+			-- 조립 실패 시에만 기존 house()로 짓는다. 이름·위치·상호작용은 그대로.
+			local stableSet = { wall = "kenney_wood_wall_01", window = "kenney_wood_wall_01", door = "kenney_wood_door_01",
+				roof = if east then "kenney_roof_straight_green_01" else "kenney_roof_straight_red_01" }
+			local guardSet = { wall = hallSet.wall, window = hallSet.wall, door = hallSet.door, roof = hallSet.roof }
+			local librarySet = { wall = hallSet.window, window = hallSet.window, door = hallSet.door, roof = hallSet.roof }
+			local function royalAnnex(name, pos, sx, sz, floors, set, tint)
+				local holder = Instance.new("Model")
+				holder.Name = name
+				holder.Parent = folder
+				if modularHall(holder, pos.X, pos.Z, sx, sz, floors, set, tint, roofColor) > 0 then
+					return holder
+				end
+				holder:Destroy()
+				local fallback = house(folder, pos, sx, sz, floors, style, royalSeed, tint)
+				if fallback then fallback.Name = name end
+				return fallback
 			end
-			holder:Destroy()
-			local fallback = house(folder, pos, sx, sz, floors, style, royalSeed, tint)
-			if fallback then fallback.Name = name end
-			return fallback
-		end
-		if hallPieces > 0 then
-			-- [실내 채움] 창·아치 너머가 비어 보이지 않게 기존 본체를 벽 바로 안쪽 크기의 어두운 실내로 쓴다.
-			main.Size = Vector3.new(hallX - 1.4, hallTop - 0.4, hallZ - 1.4)
-			main.CFrame = CFrame.new(px, (hallTop - 0.4) / 2, 0)
-			main.Color = baseColor:Lerp(Color3.new(0, 0, 0), 0.62)
-			main.Material = Enum.Material.SmoothPlastic
-			mainRoof.Transparency = 1
-			mainRoof.CanCollide = false
-		end
-		for _, side in { -1, 1 } do
-			local z = side * (deep * 0.41 + 20)
-			local wing = part(folder, Vector3.new(wide * 0.74, tall * 0.72, 30), CFrame.new(px - 8, tall * 0.36, z), baseColor, surface)
-			local wingRoof = part(folder, Vector3.new(wide * 0.78, 3.5, 34), CFrame.new(px - 8, tall * 0.72 + 1.5, z), roofColor, Enum.Material.Slate)
-			-- [측랑 실물화] 본관 규모에 비례한 넓은 2층 측랑을 같은 문화권 승인 모듈로 조립한다.
 			if hallPieces > 0 then
-				local wingFloors = if palaceTier >= 4 then 3 else 2
-				local wingPieces, wingTop, wingX, wingZ = modularHall(folder, px - 8, z, wide * 0.7, 28, wingFloors, hallSet, baseColor, roofColor)
-				if wingPieces > 0 then
-					wing.Size = Vector3.new(wingX - 1.4, wingTop - 0.4, wingZ - 1.4)
-					wing.CFrame = CFrame.new(px - 8, (wingTop - 0.4) / 2, z)
-					wing.Color = baseColor:Lerp(Color3.new(0, 0, 0), 0.62)
-					wing.Material = Enum.Material.SmoothPlastic
-					wingRoof.Transparency = 1
-					wingRoof.CanCollide = false
+				-- [실내 채움] 창·아치 너머가 비어 보이지 않게 기존 본체를 벽 바로 안쪽 크기의 어두운 실내로 쓴다.
+				main.Size = Vector3.new(hallX - 1.4, hallTop - 0.4, hallZ - 1.4)
+				main.CFrame = CFrame.new(px, (hallTop - 0.4) / 2, 0)
+				main.Color = baseColor:Lerp(Color3.new(0, 0, 0), 0.62)
+				main.Material = Enum.Material.SmoothPlastic
+				mainRoof.Transparency = 1
+				mainRoof.CanCollide = false
+			end
+			for _, side in { -1, 1 } do
+				local z = side * (deep * 0.41 + 20)
+				local wingXOrigin = px - 8 + (if courtPlan then courtPlan.wingOffset else 0)
+				local wing = part(folder, Vector3.new(wide * 0.74, tall * 0.72, 30), CFrame.new(wingXOrigin, tall * 0.36, z), baseColor, surface)
+				local wingRoof = part(folder, Vector3.new(wide * 0.78, 3.5, 34), CFrame.new(wingXOrigin, tall * 0.72 + 1.5, z), roofColor, Enum.Material.Slate)
+				-- [측랑 실물화] 본관 규모에 비례한 넓은 2층 측랑을 같은 문화권 승인 모듈로 조립한다.
+				if hallPieces > 0 then
+					local wingFloors = if palaceTier >= 4 then 3 else 2
+					local wingPieces, wingTop, wingX, wingZ = modularHall(folder, wingXOrigin, z, wide * 0.7, 28, wingFloors, hallSet, baseColor, roofColor)
+					if wingPieces > 0 then
+						wing.Size = Vector3.new(wingX - 1.4, wingTop - 0.4, wingZ - 1.4)
+						wing.CFrame = CFrame.new(wingXOrigin, (wingTop - 0.4) / 2, z)
+						wing.Color = baseColor:Lerp(Color3.new(0, 0, 0), 0.62)
+						wing.Material = Enum.Material.SmoothPlastic
+						wingRoof.Transparency = 1
+						wingRoof.CanCollide = false
+					end
 				end
-			end
-			-- 지역 양식에 따라 관문 탑·첨탑·누각으로 실루엣을 다르게 한다.
-			-- [문화권 탑] 유럽식 성곽 탑은 유럽·지중해 관저에만 둔다(동아시아·이슬람·남아시아·열대 궁정에 붙이지 않음).
-			-- 탑 몸체는 기본 파츠 대신 승인된 성곽 탑 실물 부품(기단+창문층)으로 쌓는다.
-			local europeanCourt = not (east or indian or southeast or islamic or westAfrican or tropical)
-			if palaceTier >= 2 and europeanCourt then
-				local zTower = side * (deep * 0.47 + 23)
-				local tx = px - wide * 0.34
-				-- [높은 왕궁 탑] 3층 본관보다 충분히 높은 승인된 성곽 메시를 기존 탑 위치에만 쌓는다.
-				local tbase = importedModel(folder, "Castle", "tower-square-base", Vector3.new(tx, 0, zTower), 26, true, baseColor)
-				if tbase then tbase.Name = "RoyalTower" end
-				local towerLevels = math.clamp(palaceTier, 2, 4)
-				for level = 1, towerLevels do
-					importedModel(folder, "Castle", "tower-square-mid-windows", Vector3.new(tx, level * 26, zTower), 26, true, baseColor)
+				-- 지역 양식에 따라 관문 탑·첨탑·누각으로 실루엣을 다르게 한다.
+				-- [문화권 탑] 유럽식 성곽 탑은 유럽·지중해 관저에만 둔다(동아시아·이슬람·남아시아·열대 궁정에 붙이지 않음).
+				-- 탑 몸체는 기본 파츠 대신 승인된 성곽 탑 실물 부품(기단+창문층)으로 쌓는다.
+				local europeanCourt = not (east or indian or southeast or islamic or westAfrican or tropical)
+				if palaceTier >= 2 and europeanCourt and not courtPlan then
+					local zTower = side * (deep * 0.47 + 23)
+					local tx = px - wide * 0.34
+					-- [높은 왕궁 탑] 3층 본관보다 충분히 높은 승인된 성곽 메시를 기존 탑 위치에만 쌓는다.
+					local tbase = importedModel(folder, "Castle", "tower-square-base", Vector3.new(tx, 0, zTower), 26, true, baseColor)
+					if tbase then tbase.Name = "RoyalTower" end
+					local towerLevels = math.clamp(palaceTier, 2, 4)
+					for level = 1, towerLevels do
+						importedModel(folder, "Castle", "tower-square-mid-windows", Vector3.new(tx, level * 26, zTower), 26, true, baseColor)
+					end
+					importedModel(folder, "Castle", "tower-square-top-roof", Vector3.new(tx, (towerLevels + 1) * 26, zTower), 29, false)
 				end
-				importedModel(folder, "Castle", "tower-square-top-roof", Vector3.new(tx, (towerLevels + 1) * 26, zTower), 29, false)
-			end
-			if palaceTier >= 2 then
-				importedModel(folder, "Castle", "flag-banner-long", Vector3.new(facadeX + 5, 0, side * (deep * 0.4 + 7)), 12, false)
-			end
-			-- 궁정 담장·정원은 본체와 겹치지 않으며 거주구역보다 낮은 밀도로 배치한다.
-			if palaceTier >= 2 then
-				for k = 1, 4 do
-					local x = facadeX + 15 + (k - 1) * 12
-					importedModel(folder, "Town", "fence_straight", Vector3.new(x, 0, side * (deep * 0.45 + 28)), 7, false)
+				if palaceTier >= 2 then
+					importedModel(folder, "Castle", "flag-banner-long", Vector3.new(facadeX + 5, 0, side * (deep * 0.4 + 7)), 12, false)
 				end
-			end
-			if palaceTier >= 3 then
-				for k = 1, 3 do
-					local at = Vector3.new(facadeX + 16 + k * 12, 0, side * (deep * 0.32 + 24))
-					if tropical or islamic then
-						importedModel(folder, "Naval", "palm-detailed-straight", at, 12, false)
-					else
-						importedModel(folder, "Terrain", "tree-oak", at, 11, false)
+				-- 궁정 담장·정원은 본체와 겹치지 않으며 거주구역보다 낮은 밀도로 배치한다.
+				if palaceTier >= 2 then
+					for k = 1, 4 do
+						local x = facadeX + 15 + (k - 1) * 12
+						importedModel(folder, "Town", "fence_straight", Vector3.new(x, 0, side * (deep * 0.45 + 28)), 7, false)
+					end
+				end
+				if palaceTier >= 3 then
+					for k = 1, 3 do
+						local at = Vector3.new(facadeX + 16 + k * 12, 0, side * (deep * 0.32 + 24))
+						if tropical or islamic then
+							importedModel(folder, "Naval", "palm-detailed-straight", at, 12, false)
+						else
+							importedModel(folder, "Terrain", "tree-oak", at, 11, false)
+						end
 					end
 				end
 			end
-		end
-		-- [검증된 지역 외관 부재] 등록된 문화권 전용 지붕/기둥/아치만 사용한다.
-		-- 기존 상자형 본체를 새 파츠로 덮지 않는다. 완성형 전용 궁전 메시가 없는 지역은 추후 실물 자산 등록 필요.
-		if east then
-			-- [실측 결함 제거] Town/eastasia-roof 원본은 두께 0.15 평판(RoomRoof)이라 지붕 위에 붉은 판으로만 보였다
-			-- (Studio mare-palaces 44970048347). 기와지붕 대체가 아니므로 왕궁에서는 쓰지 않는다(assets-wanted 등록).
+			-- [검증된 지역 외관 부재] 등록된 문화권 전용 지붕/기둥/아치만 사용한다.
+			-- 기존 상자형 본체를 새 파츠로 덮지 않는다. 완성형 전용 궁전 메시가 없는 지역은 추후 실물 자산 등록 필요.
+			if east then
+				-- [실측 결함 제거] Town/eastasia-roof 원본은 두께 0.15 평판(RoomRoof)이라 지붕 위에 붉은 판으로만 보였다
+				-- (Studio mare-palaces 44970048347). 기와지붕 대체가 아니므로 왕궁에서는 쓰지 않는다(assets-wanted 등록).
+				if palaceTier >= 2 then
+					for _, z in { -36, -18, 18, 36 } do
+						importedModel(folder, "Town", "eastasia-column-base", Vector3.new(facadeX + 12, 0, z), 7, false)
+					end
+				end
+			elseif indian or southeast then
+				-- 말라바르 해안과 동남아는 중국식 기와 궁전을 재사용하지 않고 목조 경사 지붕을 사용한다.
+				for _, z in { -deep * 0.23, deep * 0.23 } do
+					importedModel(folder, "Town", "roof-gable", Vector3.new(px, tall + 3, z), 31, false, roofColor)
+				end
+			elseif islamic then
+				-- [기본 도형 금지] 기본 구체 파츠 돔 3개를 제거한다. 승인된 돔 실물 모델은 assets-wanted에 등록해 확보 후 적용.
+				-- 회랑 입구는 승인·등록된 이집트 신전 아치 실물 모델로 정면에 둔다.
+				if palaceTier >= 3 then
+					for _, z in { -30, 30 } do
+						importedModel(folder, "Terrain", "egypt-temple-arch-a", Vector3.new(facadeX + 10, 0, z), 16, false)
+					end
+				end
+			elseif tropical then
+				for k = -4, 4 do
+					part(folder, Vector3.new(2.4, 16, 2.4), CFrame.new(facadeX + 7, 8, k * 13), C(227, 214, 186), Enum.Material.Wood)
+				end
+			else
+				for k = -4, 4 do
+					local z = k * 13
+					part(folder, Vector3.new(3.2, tall * 0.72, 3.2), CFrame.new(facadeX + 4, tall * 0.36, z), C(230, 224, 207), Enum.Material.Marble)
+				end
+				for _, z in { -deep * 0.24, deep * 0.24 } do
+					importedModel(folder, "Castle", "tower-square-roof", Vector3.new(px, tall + 3, z), 18, false)
+				end
+			end
+			-- 각 궁정의 정면 표식은 등록된 기존 건축 부재로 구성한다.
+			if info.portId == "istanbul" then
+				importedModel(folder, "Castle", "gate", Vector3.new(facadeX + 11, 0, 0), 27, false, baseColor)
+			elseif info.portId == "venice" or info.portId == "lisbon" then
+				local aisle = if info.portId == "venice" then 13 else 20
+				for k = -2, 2 do
+					local at = Vector3.new(facadeX + 8, 0, k * aisle)
+					local arch = importedModel(folder, "Town", "kenney_grey_arch_01", at,
+						if info.portId == "venice" then 12 else 17, false, baseColor)
+					if arch then rotateAround(arch, at, math.pi / 2) end
+					if info.portId == "venice" and hallPieces > 0 then
+						local upperAt = at + Vector3.new(-1.5, 11, 0)
+						local loggia = importedModel(folder, "Town", "kenney_grey_arch_01",
+							upperAt, 11, false, C(235, 224, 213))
+						if loggia then rotateAround(loggia, upperAt, math.pi / 2) end
+					end
+				end
+				if info.portId == "lisbon" and hallPieces > 0 then
+					-- 히베이라 궁의 강변 탑은 한쪽 끝으로 치우친다.
+					local at = Vector3.new(facadeX - 28, hallTop - 1, -deep * 0.28)
+					local tower = importedModel(folder, "Castle", "tower-square-mid-windows", at, 22, false, baseColor)
+					if tower then
+						local cf, size = tower:GetBoundingBox()
+						importedModel(folder, "Town", "observatory-dome-source",
+							Vector3.new(at.X, cf.Position.Y + size.Y / 2, at.Z), 24, false, C(117, 91, 78))
+					end
+				end
+			elseif info.portId == "amsterdam" and hallPieces > 0 then
+				-- 정면 가운데의 삼각 박공과 그 뒤 높은 지붕을 두 겹으로 읽히게 둔다.
+				local pedimentAt = Vector3.new(px + hallX * 0.45, hallTop - 0.5, 0)
+				local pediment = importedModel(folder, "Town", "roof-gable", pedimentAt, 31, false, baseColor)
+				if pediment then rotateAround(pediment, pedimentAt, math.pi / 2) end
+				local at = Vector3.new(px, hallTop, 0)
+				local lantern = importedModel(folder, "Castle", "tower-square-mid-windows", at, 12, false, baseColor)
+				if lantern then
+					local cf, size = lantern:GetBoundingBox()
+					importedModel(folder, "Castle", "tower-square-top-roof",
+						Vector3.new(px, cf.Position.Y + size.Y / 2, 0), 15, false, roofColor)
+				end
+			end
+			-- 유럽 관저 역시 문화권별로 등록된 외관 장식을 달리한다. 왕궁 필지 외부로 확장하지 않는다.
+			if palaceTier >= 3 and (key == "france" or key == "italy" or key == "iberia") then
+				for _, z in { -40, 40 } do
+					importedModel(folder, "Terrain", "column", Vector3.new(facadeX + 15, 0, z), 10, false)
+				end
+			elseif palaceTier >= 3 and key == "britain" then
+				for _, z in { -58, 58 } do
+					importedModel(folder, "Castle", "tower-square-mid-windows", Vector3.new(facadeX + 13, 0, z), 13, false)
+				end
+			elseif palaceTier >= 3 and westAfrican then
+				for _, z in { -36, 36 } do
+					importedModel(folder, "Town", "kenney_wood_door_round_01", Vector3.new(facadeX + 12, 0, z), 8, false)
+				end
+			end
+			-- 왕실 출입구·광장·문장·분수·군수 마차·궁정 서고/마구간.
+			local entry = part(folder, Vector3.new(4, 13, 12), CFrame.new(facadeX + 3, 6.5, 0), C(89, 59, 44), Enum.Material.Wood)
+			entry.Name = "RoyalEntrance"
+			part(folder, Vector3.new(75, 0.4, 26), CFrame.new(frontX + 25, 0.24, 0), C(166, 158, 148), Enum.Material.Cobblestone)
 			if palaceTier >= 2 then
-				for _, z in { -36, -18, 18, 36 } do
-					importedModel(folder, "Town", "eastasia-column-base", Vector3.new(facadeX + 12, 0, z), 7, false)
-				end
+				-- 별관 서비스 필지: 남쪽 마구간, 북쪽 근위병영.
+				-- [실물 부속 건물] 상자·지붕판 대신 지역 양식 주택 실물 모델(house)로 짓는다. 위치·이름은 그대로.
+				local stable = royalAnnex("RoyalStable", Vector3.new(px - wide * 0.38, 0, deep * 0.62 + 30), 30, 18, 1, stableSet, C(142, 111, 80))
+				importedModel(folder, "Town", "cart", Vector3.new(px - wide * 0.38 - 18, 0, deep * 0.62 + 30), 7, false)
+				local guardroom = royalAnnex("RoyalGuardHouse", Vector3.new(px - wide * 0.38, 0, -(deep * 0.62 + 30)), 20, 19, 3, guardSet, baseColor)
 			end
-		elseif indian or southeast then
-			-- 말라바르 해안과 동남아는 중국식 기와 궁전을 재사용하지 않고 목조 경사 지붕을 사용한다.
-			for _, z in { -deep * 0.23, deep * 0.23 } do
-				importedModel(folder, "Town", "roof-gable", Vector3.new(px, tall + 3, z), 31, false, roofColor)
-			end
-		elseif islamic then
-			-- [기본 도형 금지] 기본 구체 파츠 돔 3개를 제거한다. 승인된 돔 실물 모델은 assets-wanted에 등록해 확보 후 적용.
-			-- 회랑 입구는 승인·등록된 이집트 신전 아치 실물 모델로 정면에 둔다.
 			if palaceTier >= 3 then
-				for _, z in { -30, 30 } do
-					importedModel(folder, "Terrain", "egypt-temple-arch-a", Vector3.new(facadeX + 10, 0, z), 16, false)
+				-- 정원 분수·정원 벤치와 왕실 학문 서고.
+				for _, z in { -38, 38 } do
+					importedModel(folder, "Town", "fountain-round", Vector3.new(frontX + 29, 0, z), 10, false)
+					importedModel(folder, "Town", "bench_A", Vector3.new(frontX + 38, 0, z + (if z > 0 then 14 else -14)), 5, false)
+				end
+				local library = royalAnnex("RoyalLibrary", Vector3.new(px - wide * 0.28, 0, deep * 0.62 + 65), 30, 20, 2, librarySet, baseColor)
+			end
+			if palaceTier >= 4 then
+				-- 행정청과 의전 깃발. 관문 폭은 최종 단계까지 보존한다.
+				local office = royalAnnex("RoyalAdministration", Vector3.new(px - wide * 0.28, 0, -(deep * 0.62 + 65)), 30, 20, 2, hallSet, baseColor)
+				for _, z in { -38, 38 } do
+					importedModel(folder, "Castle", "flag-banner-long", Vector3.new(frontX + 8, 0, z), 13, false)
 				end
 			end
-		elseif tropical then
-			for k = -4, 4 do
-				part(folder, Vector3.new(2.4, 16, 2.4), CFrame.new(facadeX + 7, 8, k * 13), C(227, 214, 186), Enum.Material.Wood)
-			end
-		else
-			for k = -4, 4 do
-				local z = k * 13
-				part(folder, Vector3.new(3.2, tall * 0.72, 3.2), CFrame.new(facadeX + 4, tall * 0.36, z), C(230, 224, 207), Enum.Material.Marble)
-			end
-			for _, z in { -deep * 0.24, deep * 0.24 } do
-				importedModel(folder, "Castle", "tower-square-roof", Vector3.new(px, tall + 3, z), 18, false)
-			end
-		end
-		-- 유럽 관저 역시 문화권별로 등록된 외관 장식을 달리한다. 왕궁 필지 외부로 확장하지 않는다.
-		if palaceTier >= 3 and (key == "france" or key == "italy" or key == "iberia") then
-			for _, z in { -40, 40 } do
-				importedModel(folder, "Terrain", "column", Vector3.new(facadeX + 15, 0, z), 10, false)
-			end
-		elseif palaceTier >= 3 and key == "britain" then
-			for _, z in { -58, 58 } do
-				importedModel(folder, "Castle", "tower-square-mid-windows", Vector3.new(facadeX + 13, 0, z), 13, false)
-			end
-		elseif palaceTier >= 3 and westAfrican then
-			for _, z in { -36, 36 } do
-				importedModel(folder, "Town", "kenney_wood_door_round_01", Vector3.new(facadeX + 12, 0, z), 8, false)
-			end
-		end
-		-- 왕실 출입구·광장·문장·분수·군수 마차·궁정 서고/마구간.
-		local entry = part(folder, Vector3.new(4, 13, 12), CFrame.new(facadeX + 3, 6.5, 0), C(89, 59, 44), Enum.Material.Wood)
-		entry.Name = "RoyalEntrance"
-		part(folder, Vector3.new(75, 0.4, 26), CFrame.new(frontX + 25, 0.24, 0), C(166, 158, 148), Enum.Material.Cobblestone)
-		if palaceTier >= 2 then
-			-- 별관 서비스 필지: 남쪽 마구간, 북쪽 근위병영.
-			-- [실물 부속 건물] 상자·지붕판 대신 지역 양식 주택 실물 모델(house)로 짓는다. 위치·이름은 그대로.
-			local stable = royalAnnex("RoyalStable", Vector3.new(px - wide * 0.38, 0, deep * 0.62 + 30), 30, 18, 1, stableSet, C(142, 111, 80))
-			importedModel(folder, "Town", "cart", Vector3.new(px - wide * 0.38 - 18, 0, deep * 0.62 + 30), 7, false)
-			local guardroom = royalAnnex("RoyalGuardHouse", Vector3.new(px - wide * 0.38, 0, -(deep * 0.62 + 30)), 20, 19, 3, guardSet, baseColor)
-		end
-		if palaceTier >= 3 then
-			-- 정원 분수·정원 벤치와 왕실 학문 서고.
-			for _, z in { -38, 38 } do
-				importedModel(folder, "Town", "fountain-round", Vector3.new(frontX + 29, 0, z), 10, false)
-				importedModel(folder, "Town", "bench_A", Vector3.new(frontX + 38, 0, z + (if z > 0 then 14 else -14)), 5, false)
-			end
-			local library = royalAnnex("RoyalLibrary", Vector3.new(px - wide * 0.28, 0, deep * 0.62 + 65), 30, 20, 2, librarySet, baseColor)
-		end
-		if palaceTier >= 4 then
-			-- 행정청과 의전 깃발. 관문 폭은 최종 단계까지 보존한다.
-			local office = royalAnnex("RoyalAdministration", Vector3.new(px - wide * 0.28, 0, -(deep * 0.62 + 65)), 30, 20, 2, hallSet, baseColor)
-			for _, z in { -38, 38 } do
-				importedModel(folder, "Castle", "flag-banner-long", Vector3.new(frontX + 8, 0, z), 13, false)
-			end
-		end
-		if palaceTier >= 5 then
-			-- 왕실 퍼레이드용 광장 포장과 조각상: 기존 출입 동선·분수 사이를 피한다.
-			part(folder, Vector3.new(60, 0.25, 23), CFrame.new(frontX + 55, 0.23, 0), C(190, 176, 147), Enum.Material.Marble)
-			for _, z in { -60, 60 } do
-				importedModel(folder, "Terrain", "statue-column", Vector3.new(frontX + 46, 0, z), 13, false)
+			if palaceTier >= 5 then
+				-- 왕실 퍼레이드용 광장 포장과 조각상: 기존 출입 동선·분수 사이를 피한다.
+				part(folder, Vector3.new(60, 0.25, 23), CFrame.new(frontX + 55, 0.23, 0), C(190, 176, 147), Enum.Material.Marble)
+				for _, z in { -60, 60 } do
+					importedModel(folder, "Terrain", "statue-column", Vector3.new(frontX + 46, 0, z), 13, false)
+				end
 			end
 		end
 		sign(folder, main, palaceTitle .. " · " .. courtStyle, C(153, 114, 61),
-			if hallPieces > 0 then math.max(36, hallTop * 0.82) else tall * 0.78)
+			if originalCourt then 9 elseif hallPieces > 0 then math.max(36, hallTop * 0.82) else tall * 0.78)
 		prompt(folder, Vector3.new(frontX + 9, 3, 0), palaceTitle, "알현하기", "harbor", onFacility)
 		-- [궁정 인력] 실제 거주자·번영도·궁정 등급만 읽는다. 경제 직군/거주자/저장 키를 추가하지 않는다.
 		do
@@ -11391,6 +11627,15 @@ function PortScene.build(info, onFacility)
 			ground.Color = if frosted then base else base:Lerp(Color3.fromRGB(122, 164, 84), 0.7)
 		end
 		water.Color = if temperate then season.sea else C(32, 118, 160):Lerp(season.sea, 0.25)
+		if info.portId == "istanbul" then
+			-- 깊은 해협의 청회색 바탕에 계절에 따른 바다색을 섞는다.
+			water.Color = C(44, 83, 108):Lerp(season.sea, 0.32)
+		elseif #lagoonBands > 0 then
+			water.Color = C(60, 96, 109):Lerp(season.sea, 0.24)
+			for _, band in lagoonBands do
+				band.surface.Color = band.color:Lerp(season.sea, 0.24)
+			end
+		end
 	end
 	setDay(info.day)
 	sliceStart = 0
@@ -11516,6 +11761,9 @@ function PortScene.build(info, onFacility)
 			if palmOk(info.portId, style) then
 				importedModel(folder, "Naval", "palm-detailed-straight", Vector3.new(13, 0, z), 6.5, false)
 				importedModel(folder, "Naval", "palm-detailed-straight", Vector3.new(17, 0, z + 5), 6, false)
+			elseif info.portId == "busan" then
+				importedModel(folder, "Terrain", "tree-pinedefaulta", Vector3.new(13, 0, z), 8, false)
+				importedModel(folder, "Terrain", "tree-pinedefaultb", Vector3.new(17, 0, z + 5), 6, false)
 			else
 				importedModel(folder, "Terrain", "tree-oak", Vector3.new(13, 0, z), 7, false)
 				importedModel(folder, "Town", "tree", Vector3.new(17, 0, z + 5), 7, false)
@@ -11537,7 +11785,11 @@ function PortScene.build(info, onFacility)
 				if i > cargoQuota then break end
 				wanted[i] = { "Naval", "chest", Vector3.new(x, 2, if i % 2 == 0 then 3.4 else -3.4), 2.4 }
 			end
-			if cargoQuota >= 4 then wanted[5] = { "Naval", "cargo-pile-a", Vector3.new(28, 2, -3.2), 3.6 } end
+			if cargoQuota >= 4 then
+				wanted[5] = if info.portId == "busan"
+					then { "Cargo", "food-barrel-fish", Vector3.new(28, 2, -3.2), 3.6 }
+					else { "Naval", "cargo-pile-a", Vector3.new(28, 2, -3.2), 3.6 }
+			end
 			if cargoQuota >= 6 then wanted[6] = { "Naval", "cargo-pile-b", Vector3.new(70, 2, 3.1), 3.8 } end
 			if cargoQuota >= 8 then wanted[7] = { "Cargo", "barrel", Vector3.new(82, 2, 3.3), 3.1 } end
 			if cargoQuota >= 10 then wanted[8] = { "Cargo", "barrel", Vector3.new(87, 2, -3.3), 2.8 } end
@@ -12489,6 +12741,22 @@ function PortScene.build(info, onFacility)
 					if war then war.Name = "WarBanner" placed += 1 end
 				end
 			end
+		end
+		local royalBody = folder:FindFirstChild("RoyalPalace")
+		if palaceCourt and royalBody and royalBody:IsA("BasePart") and okFlags and Flags and Flags.Ids[owner] then
+			local mount = Instance.new("Attachment")
+			mount.Name = "RoyalNationFlagMount"
+			mount.Position = royalBody.CFrame:PointToObjectSpace(Vector3.new(palaceCourt.front + 4, 17, 0))
+			mount.Parent = royalBody
+			local flagUi = Instance.new("BillboardGui")
+			flagUi.Name = "RoyalNationFlag"
+			flagUi.Size = UDim2.fromOffset(72, 48)
+			flagUi.MaxDistance = 160
+			flagUi.LightInfluence = 0.2
+			flagUi.Adornee = mount
+			flagUi.Parent = royalBody
+			Flags.build(flagUi, owner, 72, 48)
+			placed += 1
 		end
 		folder:SetAttribute("PortNationFlagsRecolored", recolored)
 		folder:SetAttribute("PortNationFlagsPlaced", placed)

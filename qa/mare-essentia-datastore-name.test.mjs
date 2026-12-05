@@ -1837,8 +1837,8 @@ test('마을 7개 시설은 실제 건설 수량·번영도·항구 발전도에
  for(const threshold of ['count >= 16 then 5','count >= 9 then 4','count >= 4 then 3','count >= 1 then 2']) {
   assert.ok(facilities.includes(threshold),'실제 수량 증축 경계 '+threshold);
  }
- assert.match(facilities,/local facilityTier = math\.min\(sceneLevel, builtTier\)/);
- assert.match(facilities,/if nextSim and \(tonumber\(nextSim\.prosperity\) or 100\) < 90 then/);
+ assert.match(facilities,/local facilityTier = if scriptedPort and development then math\.clamp\(math\.floor\(development\), 1, 5\)\s+else math\.min\(sceneLevel, builtTier\)/);
+ assert.match(facilities,/if not \(scriptedPort and development\) and nextSim and \(tonumber\(nextSim\.prosperity\) or 100\) < 90 then/);
  assert.match(facilities,/facilityTier = math\.min\(facilityTier, 4\)/);
  assert.match(facilities,/local lv = facilityTier/);
  assert.match(facilities,/local visualFloors = math\.min\(3, f\.floors/);

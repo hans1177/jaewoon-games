@@ -142,12 +142,15 @@ local FieldScene = {}
 -- [무기 외형] 등록된 실제 3D 메시만 사용한다. 늦게 도착한 모델도 기존 장착 함수로 갱신한다.
 -- 기존 무기·동료 데이터와 무관한 클라이언트 연출만 교체한다. 전투 수치·저장키는 수정하지 않는다.
 -- [실물 장비] 주인공/동료/적이 같은 검증된 Relics 메시를 공유한다. 오른손 무기, 왼손 실제 방패.
-function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset: string?)
+function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset: string?, masteryRank: number?)
 	if not character or not weapon then return end
 	local prev = character:FindFirstChild("FieldWeapon") or character:FindFirstChild("FieldSword")
 	if prev then prev:Destroy() end
 	local previousShield = character:FindFirstChild("FieldShield")
 	if previousShield then previousShield:Destroy() end
+	local visualGrade = Weapons.masteryVisualGrade(masteryRank)
+	character:SetAttribute("WeaponMasteryVisualGrade", visualGrade)
+	character:SetAttribute("WeaponMasteryDecorationCount", 0)
 	character:SetAttribute("EquippedWeaponId", weapon.id)
 	character:SetAttribute("EquippedWeaponName", weapon.name)
 	character:SetAttribute("EquippedShieldModel", shieldModel or "")
@@ -262,6 +265,19 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 					local chroma = light - math.min(bp.Color.R, bp.Color.G, bp.Color.B)
 					local influence = if light > 0.74 and chroma < 0.12 then 0.58 else 0.08
 					bp.Color = bp.Color:Lerp(tint, influence)
+				end
+				-- [숙련 외형] 원본 PBR/텍스처가 없는 분리 금속 장식에만 청동/황동 색조를 반영한다.
+				-- 통합 메시·검날·목재·가죽·시위와 모든 원본 맵은 변경하지 않는다.
+				if visualGrade > 1 and not item.shield and not item.throwable
+					and not preservedPbr and not preservedTexture and bp.Material == Enum.Material.Metal then
+					local partName = string.lower(bp.Name)
+					local fitting = partName == "guard" or partName == "pommel" or partName == "rivet"
+						or partName == "ferrule" or partName == "brass_fitting" or partName == "metal_fitting"
+					if fitting then
+						local tone = if visualGrade == 3 then Color3.fromRGB(194, 155, 88) else Color3.fromRGB(145, 115, 77)
+						bp.Color = bp.Color:Lerp(tone, 0.45)
+						character:SetAttribute("WeaponMasteryDecorationCount", (character:GetAttribute("WeaponMasteryDecorationCount") or 0) + 1)
+					end
 				end
 			end
 		end
@@ -2856,6 +2872,30 @@ function FieldScene.start(opts)
 		{ "rock-largec", 16, 0.73, -0.78, 0 },
 		{ "ground-pathrocks", 10, -0.52, -0.39, -17 },
 		{ "cliff-blockslope-rock", 24, -0.92, -0.45, 23 }
+	} elseif opts.siteId == "busan_waegwan" and opts.portId == "busan" then {
+		{ "cliff-blockslope-rock", 30, -0.86, -0.80, 12 },
+		{ "veg_conifer_grove", 21, 0.86, -0.71, -13 },
+		{ "river-stone-bank", 12, -0.74, -0.51, 28 },
+		{ "ground-pathrocks", 10, 0.70, -0.36, 12 },
+		{ "veg_coastal_grass", 6, -0.66, -0.29, 18 },
+	} elseif opts.siteId == "elmina_goldfields" and opts.portId == "elmina" then {
+		{ "platform-beach", 22, -0.87, -0.79, -16 },
+		{ "cliff-large-rock", 22, 0.86, -0.68, 25 },
+		{ "ground-riverrocks", 11, -0.81, -0.45, 30 },
+		{ "veg_palm_grove", 20, 0.81, -0.82, -14 },
+		{ "veg_tropical_understory", 7, 0.72, -0.36, 18 },
+	} elseif opts.siteId == "athens_acropolis" and opts.portId == "athens" then {
+		{ "cliff-large-stone", 31, -0.85, -0.78, 21 },
+		{ "ruins-wall-arched", 20, 0.82, -0.68, -18 },
+		{ "greek-ruins-a", 19, 0.88, -0.84, 12 },
+		{ "ground-pathrocks", 9, -0.68, -0.41, -21 },
+		{ "veg_dry_scrub", 7, 0.71, -0.31, 15 },
+	} elseif opts.siteId == "athens_parthenon" and opts.portId == "athens" then {
+		{ "greek-ruins-b", 23, -0.86, -0.78, 12 },
+		{ "greek-column", 15, -0.75, -0.62, 12 },
+		{ "greek-column", 14, 0.82, -0.71, 12 },
+		{ "cliff-cornertop-rock", 24, 0.89, -0.81, -11 },
+		{ "veg_dry_scrub", 7, 0.67, -0.33, 15 },
 	} elseif questTerrain == "archive" then {
 		{ "platform-stone", 20, -0.76, -0.64, 0 },
 		{ "village-fence", 19, 0.77, -0.52, 90 },
@@ -8978,7 +9018,7 @@ function FieldScene.start(opts)
 						if type(id) == "string" then
 							local weapon = Weapons.get(id)
 							if weapon.model == asset.Name or shieldName == asset.Name then
-								FieldScene.equipFieldWeapon(character, weapon, if shieldName ~= "" then shieldName else nil)
+								FieldScene.equipFieldWeapon(character, weapon, if shieldName ~= "" then shieldName else nil, nil, pl.masteryRank)
 							end
 						end
 					end
@@ -9032,7 +9072,7 @@ function FieldScene.start(opts)
 		end
 	end
 	-- 플레이어 무기는 현장 교체 시 즉시 실제 손의 장비까지 교체한다.
-	FieldScene.equipFieldWeapon(player.Character, wpn)
+	FieldScene.equipFieldWeapon(player.Character, wpn, nil, nil, pl.masteryRank)
 	table.insert(conns, { Disconnect = function()
 		local character = player.Character
 		local held = character and (character:FindFirstChild("FieldWeapon") or character:FindFirstChild("FieldSword"))
@@ -9973,6 +10013,9 @@ function FieldScene.start(opts)
 				local rank = practiceRank(practice.xp)
 				local promoted = rank > practice.rank
 				practice.rank = rank
+				if promoted and Weapons.masteryVisualGrade(rank) ~= Weapons.masteryVisualGrade(pl.masteryRank) then
+					FieldScene.equipFieldWeapon(player.Character, wpn, nil, nil, rank)
+				end
 				pl.masteryRank = rank
 				refreshAutoHitPips()
 				weaponRankLabel.Text = string.format("무기 숙련 %d단", rank)
@@ -10932,7 +10975,6 @@ function FieldScene.start(opts)
 					elseif wpn.ranged then "Menu/cc0_crossbow" else "Menu/cc0_sword"
 				attackIcon.Image = "rbxassetid://" .. tostring(AssetIds[iconKey])
 			end
-			FieldScene.equipFieldWeapon(player.Character, wpn)
 			slashIdx = 0
 			swingBridge.basicBeat, swingBridge.basicAt = 0, -100
 			swingBridge.from, swingBridge.lastAt = nil, -100
@@ -10940,6 +10982,7 @@ function FieldScene.start(opts)
 			local practice = weaponPractice[wpn.id]
 			local rank = practice and practice.rank or 1
 			pl.masteryRank = rank
+			FieldScene.equipFieldWeapon(player.Character, wpn, nil, nil, rank)
 			refreshAutoHitPips()
 			weaponRankLabel.Text = string.format("무기 숙련 %d단", rank)
 			attackBtn:SetAttribute("WeaponMasteryRank", rank)
@@ -10947,7 +10990,7 @@ function FieldScene.start(opts)
 			say(string.format("%s — %s", wpn.name, wpn.note))
 		end)
 		task.delay(1, function()
-			if not finished then FieldScene.equipFieldWeapon(player.Character, wpn) end
+			if not finished then FieldScene.equipFieldWeapon(player.Character, wpn, nil, nil, pl.masteryRank) end
 		end)
 	end
 

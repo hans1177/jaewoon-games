@@ -205,6 +205,23 @@ if (refinedReviewArg) {
 
 // [동물 원본 시각 관찰] 기존 등록기의 렌더 증빙만 무료 로컬 바이브에 전달한다.
 // 압축 원본 관찰은 등록 승인 또는 실제 Studio 품질 판정이 아니다.
+// [생성형 원더] 기존 장면 원본 검수와 등록 양쪽에서 동일한 고정 출처를 대조한다.
+const generatedWonderSources = new Map([
+  ['field_angkor_jungle', {slug:'angkor-wat-temple', artifact:'c730d5abe5bb008f05b0de5136a33b2f5d85b3975de0afde77980bce8538691f', bytes:3938264}],
+  ['field_athens_parthenon', {slug:'parthenon-temple', artifact:'175360ba5aa5fa11100e22b11d36658b30129a7d3ca560f7b8b50c30fa822c92', bytes:2448796}],
+]);
+function generatedWonderSourceMatches(proof, kind, name, digest) {
+  const expected=kind==='Terrain' && generatedWonderSources.get(name);
+  return !!expected && proof?.publisherAssetId===expected.slug &&
+    proof.sourceAcquisition==='MINT_GENERATED_WONDER_HELD_ONLY' && proof.aiGenerated===true &&
+    proof.author==='Mint' && proof.license==='CC0-1.0' && proof.commercialUseAllowed===true &&
+    proof.redistributionAllowed===true && proof.source==='https://cdn.mint.gg/owned-artifacts/'+expected.artifact &&
+    proof.sourcePage==='https://mint.gg/free-3d-models/'+expected.slug && proof.licenseEvidenceUrl===proof.sourcePage &&
+    proof.bytes===expected.bytes && /^[a-f0-9]{64}$/.test(digest||'') && proof.sourceSha256===digest &&
+    /^[a-f0-9]{64}$/.test(proof.publisherPageSha256||'') &&
+    JSON.stringify(proof.candidateTargetIds)===JSON.stringify([kind+'/'+name]) &&
+    ['registrationApproved','historicalFitVerified','visualQualityApproved','actualRobloxRuntimeVerified'].every(k=>proof[k]===false);
+}
 const animalReviewArg = process.argv.find(arg => arg.startsWith('--animal-source-visual-review='));
 if (animalReviewArg) {
   const ledgerPath=ROOT+'/assets-wanted.json';
@@ -263,7 +280,8 @@ if (animalReviewArg) {
          !(scene?/^[a-z0-9_-]+$/:/^[a-z0-9_]+$/).test(row.name))throw Error('SOURCE_VISUAL_EVIDENCE_INVALID');
       if(scene){
         const target=row.sceneKind+'/'+row.name;
-        const source=path.join(ROOT,'assets','inbox-hold',row.sceneKind,'gobkit-free-'+row.name+'.glb');
+        const wonder=row.aiGenerated===true && row.sceneKind==='Terrain' && generatedWonderSources.get(row.name);
+        const source=path.join(ROOT,'assets','inbox-hold',row.sceneKind,wonder?'mint-generated-'+wonder.slug+'.glb':'gobkit-free-'+row.name+'.glb');
         if(JSON.stringify(row.targets)!==JSON.stringify([target])||path.resolve(row.source)!==path.resolve(source)||
            await fs.realpath(source)!==path.resolve(source)||row.license!=='CC0-1.0'||row.sourceSha256!==preview.sourceMemberSha256||
            (row.regionalAdaptationRequired===true&&!/^[a-z0-9_]+$/.test(row.sourceRole)))throw Error('SOURCE_VISUAL_EVIDENCE_INVALID');
@@ -273,6 +291,8 @@ if (animalReviewArg) {
         const proofPath=source+'.license.json';
         if(await fs.realpath(proofPath)!==path.resolve(proofPath))throw Error('SOURCE_VISUAL_EVIDENCE_INVALID');
         sceneProof=JSON.parse(await fs.readFile(proofPath,'utf8'));
+        if(row.aiGenerated===true && !generatedWonderSourceMatches(sceneProof,row.sceneKind,row.name,row.sourceSha256))
+          throw Error('SOURCE_VISUAL_EVIDENCE_INVALID');
         const measured=preview.nativeImageCheck;
         if(measured?.state!=='MEASURED_NOT_SEMANTIC'||measured.semanticVerified!==false||
            measured.registrationApproved!==false||!Array.isArray(measured.frames)||measured.frames.length!==3||
@@ -358,14 +378,17 @@ if (animalReviewArg) {
         // 지역 가공 부품, 출처 미확인, 불명확한 사진은 관찰에 머무른다.
         delete row.sourceVisualContentReview;
         if(review.state==='SOURCE_VISUAL_OBSERVED_ONLY' &&
-           sceneProof?.originalModelHandcrafted===true && sceneProof.originalModelHandcraftedVerified===true &&
-           typeof sceneProof.sourceModelingMethod==='string' && sceneProof.sourceModelingMethod.trim() &&
+           ((sceneProof?.originalModelHandcrafted===true && sceneProof.originalModelHandcraftedVerified===true &&
+           typeof sceneProof.sourceModelingMethod==='string' && sceneProof.sourceModelingMethod.trim()) ||
+           (row.aiGenerated===true && generatedWonderSourceMatches(sceneProof,row.sceneKind,row.name,row.sourceSha256))) &&
            sceneProof.license==='CC0-1.0' && sceneProof.commercialUseAllowed===true &&
-           sceneProof.sourceSha256===row.sourceSha256 && sceneProof.originalSha256===row.sourceSha256 &&
+           sceneProof.sourceSha256===row.sourceSha256 && (row.aiGenerated===true || sceneProof.originalSha256===row.sourceSha256) &&
            sceneProof.regionalAdaptationRequired!==true && sceneProof.publisherEntry?.regionalAdaptationRequired!==true &&
            row.regionalAdaptationRequired!==true && JSON.stringify(sceneProof.candidateTargetIds)===JSON.stringify(row.targets) &&
-           sceneProof.publisherEntry?.url===sceneProof.source && sceneProof.source===row.sourceUrl &&
-           String(sceneProof.publisherEntry?.name||'').toLowerCase().replace(/[ -]+/g,'_')===row.name.replace(/-/g,'_')){
+           sceneProof.source===row.sourceUrl &&
+           (row.aiGenerated===true ? generatedWonderSourceMatches(sceneProof,row.sceneKind,row.name,row.sourceSha256) :
+           sceneProof.publisherEntry?.url===sceneProof.source &&
+           String(sceneProof.publisherEntry?.name||'').toLowerCase().replace(/[ -]+/g,'_')===row.name.replace(/-/g,'_'))){
           row.sourceVisualContentReview={reviewScope:'SOURCE_REGISTRATION_ONLY',method:'VIBE_AGENT_VISUAL_REVIEW',
             reviewer:'vibe',targetAssetKey:review.targetAssetKey,sourceSha256:row.sourceSha256,sourceRevision,
             subjectMatch:true,contentSafe:true,silhouetteClear:true,uncertain:false,
@@ -499,8 +522,9 @@ if (!animalReviewArg && !process.argv.some(arg=>arg.startsWith('--studio-regrant
     if (realDir!==path.resolve(dir)) continue;
     for (const proofName of (await fs.readdir(dir)).sort()) {
       const match = /^gobkit-free-([a-z0-9_-]+)\.glb\.license\.json$/.exec(proofName);
-      if (!match) continue;
-      const name = match[1], id = kind+'/'+name;
+      const wonder = kind==='Terrain' && [...generatedWonderSources].find(([,value])=>proofName==='mint-generated-'+value.slug+'.glb.license.json');
+      if (!match && !wonder) continue;
+      const name = wonder?wonder[0]:match[1], id = kind+'/'+name;
       const file = path.join(dir,proofName.slice(0,-'.license.json'.length));
       const sidecar = path.join(dir,proofName);
       if (!(await fs.lstat(sidecar)).isFile()) continue;
@@ -510,7 +534,7 @@ if (!animalReviewArg && !process.argv.some(arg=>arg.startsWith('--studio-regrant
       const entry=entries.length===1?entries[0]:null;
       const auto=entry?.sourceVisualContentReview, observation=entry?.sourceVisualObservation;
       const autoApproved=contentSafety.autonomousVibeReview?.enabled===true &&
-        proof.originalModelHandcraftedVerified===true && auto?.reviewScope==='SOURCE_REGISTRATION_ONLY' &&
+        (wonder?generatedWonderSourceMatches(proof,kind,name,proof.sourceSha256):proof.originalModelHandcraftedVerified===true) && auto?.reviewScope==='SOURCE_REGISTRATION_ONLY' &&
         auto.method==='VIBE_AGENT_VISUAL_REVIEW' && auto.reviewer==='vibe' &&
         auto.registrationApproved===true && auto.nativeRuntimeVerified===false &&
         auto.subjectMatch===true && auto.contentSafe===true && auto.silhouetteClear===true && auto.uncertain===false &&
@@ -523,15 +547,16 @@ if (!animalReviewArg && !process.argv.some(arg=>arg.startsWith('--studio-regrant
         observation.sourceRevision===auto.sourceRevision && observation.responseSha256===auto.responseSha256 &&
         JSON.stringify(observation.frameSha256)===JSON.stringify(auto.frameSha256) &&
         entry.regionalAdaptationRequired!==true && JSON.stringify(entry.targets)===JSON.stringify([id]) &&
-        String(proof.publisherEntry?.name||'').toLowerCase().replace(/[ -]+/g,'_')===name.replace(/-/g,'_');
-      const review = proof.sourceVisualContentReview || (autoApproved?auto:null);
+        (wonder?entry.aiGenerated===true:String(proof.publisherEntry?.name||'').toLowerCase().replace(/[ -]+/g,'_')===name.replace(/-/g,'_'));
+      const review = wonder?(autoApproved?auto:null):proof.sourceVisualContentReview || (autoApproved?auto:null);
       if (proof.license!=='CC0-1.0' || proof.commercialUseAllowed!==true
-        || proof.originalModelHandcrafted!==true || !proof.sourceModelingMethod || !proof.author
-        || proof.sourceAcquisition!=='PUBLISHER_FREE_CATALOG_HELD_ONLY'
-        || proof.sourcePage!=='https://gobkit.com/api/free'
-        || !/^https:\/\/gobkit\.com\/freebies\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.glb$/.test(proof.source || '')
-        || proof.publisherEntry?.url!==proof.source
-        || proof.publisherEntry?.license!=='CC0 1.0 (public domain) — free for any use, commercial or personal, no attribution required.'
+        || (wonder ? !generatedWonderSourceMatches(proof,kind,name,proof.sourceSha256) :
+          (proof.originalModelHandcrafted!==true || !proof.sourceModelingMethod || !proof.author
+          || proof.sourceAcquisition!=='PUBLISHER_FREE_CATALOG_HELD_ONLY'
+          || proof.sourcePage!=='https://gobkit.com/api/free'
+          || !/^https:\/\/gobkit\.com\/freebies\/[A-Za-z0-9_-]+\/[A-Za-z0-9_-]+\.glb$/.test(proof.source || '')
+          || proof.publisherEntry?.url!==proof.source
+          || proof.publisherEntry?.license!=='CC0 1.0 (public domain) — free for any use, commercial or personal, no attribution required.'))
         || JSON.stringify(proof.candidateTargetIds)!==JSON.stringify([id])
         || proof.regionalAdaptationRequired===true
         || proof.publisherEntry?.regionalAdaptationRequired===true
@@ -550,7 +575,7 @@ if (!animalReviewArg && !process.argv.some(arg=>arg.startsWith('--studio-regrant
       const bytes = await fs.readFile(file);
       const hash = crypto.createHash('sha256').update(bytes).digest('hex');
       const blob = crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
-      if (hash!==proof.sourceSha256 || hash!==proof.originalSha256 || blob!==proof.downloadedBlobSha
+      if (hash!==proof.sourceSha256 || (wonder ? !generatedWonderSourceMatches(proof,kind,name,hash) : hash!==proof.originalSha256 || blob!==proof.downloadedBlobSha)
         || bytes.toString('ascii',0,4)!=='glTF' || bytes.readUInt32LE(4)!==2 || bytes.readUInt32LE(8)!==bytes.length) continue;
       reviewedSceneModels.push({kind,name,file,ext:'.glb',assetType:'Model',license:proof.license,sourceLicense:{...proof,sourceVisualContentReview:review}});
     }
@@ -667,9 +692,10 @@ if (refinedRegisterArg) {
       !/^[1-9][0-9]*$/.test(String(target.placeId))) throw Error('REFINED_REGISTER_TARGET_INVALID');
   const file=path.resolve(refinedRegisterPath);
   const residentMatch=/^(hair_china_female|hair_china_male|hair_korea_female|hair_colonial_female|hair_nordic_female|hair_nordic_male|outfit_italy_vest_male|outfit_italy_vest_female)\.glb$/.exec(path.basename(file));
-  const match=residentMatch || /^([a-z0-9_]+-refit-(?:basic-p0|culverin-p3))-mobile\.glb$/.exec(path.basename(file));
-  const kind=residentMatch?'People':'Naval';
-  if (!match || !file.startsWith(path.resolve(ROOT,'assets/inbox-hold',residentMatch?'People':'refit-review')+path.sep) ||
+  const relicMatch=/^((?:weapon-sword|weapon-spear|weapon-cutlass|weapon-doubleaxe|weapon-dagger|weapon-axe|weapon-bow|weapon-hammer|weapon-mace|weapon-crossbow|shield-round|shield-rectangle)-refined)\.glb$/.exec(path.basename(file));
+  const match=residentMatch || relicMatch || /^([a-z0-9_]+-refit-(?:basic-p0|culverin-p3))-mobile\.glb$/.exec(path.basename(file));
+  const kind=residentMatch?'People':relicMatch?'Relics':'Naval';
+  if (!match || !file.startsWith(path.resolve(ROOT,'assets/inbox-hold',residentMatch?'People':relicMatch?'Relics':'refit-review')+path.sep) ||
       await fs.realpath(file)!==file) throw Error('REFINED_REGISTER_CANDIDATE_PATH_INVALID');
   const resume=process.argv.includes('--refined-resume');
   execFileSync('git',['fetch','--no-tags','--depth=1','origin','+refs/heads/company-runtime:refs/remotes/origin/company-runtime'],{stdio:'inherit'});
@@ -684,7 +710,7 @@ if (refinedRegisterArg) {
       sourceLicense.sourceSha256!==digest || report.selected!==digest ||
       !/^[a-f0-9]{64}$/.test(report.reviewEvidence?.sheetSha256||''))
     throw Error('REFINED_REGISTER_PREFLIGHT_EVIDENCE_INVALID');
-  refinedPlan={kind,name:match[1],residentTrial:Boolean(residentMatch),file:path.relative(process.cwd(),file),ext:'.glb',
+  refinedPlan={kind,name:match[1],residentTrial:Boolean(residentMatch),relicTrial:Boolean(relicMatch),file:path.relative(process.cwd(),file),ext:'.glb',
     sourceLicense,license:sourceLicense.license,assetType:'Model',refined:true,resume,sourceSha256:digest,
     parentSha256:report.sourceSha256,sheetSha256:report.reviewEvidence.sheetSha256,
     qualityReportSha256:crypto.createHash('sha256').update(await fs.readFile(file+'.quality.json')).digest('hex'),
@@ -2494,7 +2520,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     // [항구 전용 CC0 원본] 기존 업로더에서 도시별 실물 모델의 출처·해시·권한을 검수한다.
     // 신규 런던 원본만 inbox에서 이동한 실제 파일인지 확인한다. 이전 정식 등록 ID는 변경하지 않는다.
     let stagedLondon = false;
-    if (kind === 'Town' && /^london_.*\.glb$/.test(sourceFileName)) {
+    if (kind === 'Town' && /^(?:london_.*|busan_(?:landmark_base|landmark_full|palace))\.glb$/.test(sourceFileName)) {
       const inbox = path.join(ROOT, 'assets', 'inbox', 'Town', sourceFileName);
       try {
         execFileSync('git', ['ls-files', '--error-unmatch', inbox], {stdio:'ignore'});
@@ -2505,6 +2531,21 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         });
       } catch (error) {
         if (typeof error.status !== 'number') throw error;
+        // 부산 정식 등록 완료 후 inbox 삭제가 정상이다. 기존 등록 장부와 실제 파일이
+        // 정확히 일치할 때만 최초 승격 때와 같은 파생 원본 검증 분기를 계속 사용한다.
+        if (/^busan_(?:landmark_base|landmark_full|palace)\.glb$/.test(sourceFileName) && !compressedGlb) {
+          const published = JSON.parse(await fs.readFile(JSON_OUT, 'utf8'));
+          const row = published.assets?.['Town/' + name];
+          const source = path.join(ROOT, 'assets', dir, sourceFileName);
+          if (String(published.universeId) === String(UNIVERSE_ID)
+            && row?.source === source && row.license === 'CC0-1.0' && row.assetType === 'Model'
+            && row.usePermissionGranted === true && /^[1-9][0-9]*$/.test(String(row.assetId))
+            && /^[a-f0-9]{64}$/.test(String(row.sourceSha256))
+            && !blockedIds.has(String(row.assetId))) {
+            const bytes = await fs.readFile(source);
+            stagedLondon = crypto.createHash('sha256').update(bytes).digest('hex') === row.sourceSha256;
+          }
+        }
       }
     }
     const portOriginalModel = !stagedLondon && kind === 'Town' && /^[a-z][a-z0-9_]*_(?:house_[123]|landmark_(?:base|full)|signature_[123]|plaza_center|street_lamp|stall_[a-z0-9_]+|workshop_[a-z0-9_]+)\.glb$/.test(sourceFileName);
@@ -3305,7 +3346,7 @@ for (const item of plan) {
         : item.assetType === 'Model' && item.license === 'PROJECT_ORIGINAL_ART'
         ? 'Original 3D model for Mare Essentia; source, license, and SHA-256 in assets/' + item.kind.toLowerCase() + '/' + item.name + item.ext + '.license.json'
         : 'CC0 model for Mare Essentia (' + item.kind + '); see assets/SOURCES.md',
-      creationContext: {creator: {userId: Number(creatorId)}, ...((item.studioReregister || item.residentTrial) ? {expectedPrice: 0} : {})},
+      creationContext: {creator: {userId: Number(creatorId)}, ...((item.studioReregister || item.residentTrial || item.relicTrial) ? {expectedPrice: 0} : {})},
     }));
     form.set('fileContent', new Blob([binary], {type: uploadExt === '.png' ? 'image/png' : ['.jpg', '.jpeg'].includes(uploadExt) ? 'image/jpeg' : uploadExt === '.gltf' ? 'model/gltf+json' : uploadExt === '.glb' ? 'model/gltf-binary' : 'model/fbx'}), item.name + uploadExt);
     if (item.refined && !item.resume) {
@@ -3460,7 +3501,7 @@ if (JSON.stringify(registry) !== registryBefore) {
   console.log('MARE_ASSET_REGISTRY_UNCHANGED');
 }
 const lines = Object.entries(registry.assets).filter(([k, v]) =>
-  !(k.startsWith('Terrain/veg_') || k.startsWith('Town/london_')) || v.usePermissionGranted === true
+  !(k.startsWith('Terrain/veg_') || k.startsWith('Town/london_') || /^Town\/busan_(?:landmark_base|landmark_full|palace)$/.test(k)) || v.usePermissionGranted === true
 ).sort().map(([k, v]) => `\t["${k}"] = ${v.assetId},`);
 await fs.writeFile(LUAU_OUT, '-- 자동 생성: tools/mare-essentia-upload-assets.mjs (직접 고치지 말 것)\nreturn {\n' + lines.join('\n') + (lines.length ? '\n' : '') + '}\n');
 console.log('REGISTERED_COUNT=' + Object.keys(registry.assets).length + ' FAILED_COUNT=' + failures.length
