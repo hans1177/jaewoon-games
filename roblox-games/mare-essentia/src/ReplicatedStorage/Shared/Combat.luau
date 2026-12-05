@@ -61,6 +61,37 @@ function Combat.escortHull(elapsed: number): number
 	return math.max(0, Combat.ESCORT_HULL - math.floor(math.max(0, elapsed) / 10) * 8)
 end
 
+-- 일반 실시간 해전의 적선 기동. 피해·발사 간격·보상 판정에는 관여하지 않는다.
+-- 거리 유지와 진입/이탈을 구분하고, 선회 방향은 전투 중 고정하여 매 프레임 뒤집히지 않게 한다.
+function Combat.enemyManeuver(kind: string, distance: number, bearing: number, hullRatio: number, reloading: boolean, orbitSide: number): (number, number, string)
+	local side = if orbitSide < 0 then -1 else 1
+	if kind == "fort" then return bearing, 0, "stationary" end
+	local near, far = 52, 90
+	if kind == "pirate" then
+		near, far = 35, 65
+	elseif kind == "smuggler" then
+		near, far = 76, 98
+	elseif kind == "supply" then
+		near, far = 66, 94
+	elseif kind == "warship" then
+		near, far = 70, 96
+	elseif kind == "escort" then
+		near, far = 42, 74
+	end
+	-- 손상된 보급선과 밀수선은 장전 중 이탈을 우선하되, 사거리 밖 무한 도주는 하지 않는다.
+	if distance > far then return bearing + side * 0.15, 17, "approach" end
+	if distance < near then return bearing + side * 2.0, 17, "disengage" end
+	if reloading and (kind == "smuggler" or (kind == "supply" and hullRatio < 0.5)) and distance < far - 10 then
+		return bearing + side * 1.9, 17, "disengage"
+	end
+	if reloading and (kind == "pirate" or kind == "escort") and distance > near + 12 then
+		return bearing + side * 0.45, 17, "pursue"
+	end
+	-- 측면 포격 준비: 외곽이면 안쪽, 안쪽이면 바깥쪽으로 살짝 선회한다.
+	local offset = math.pi / 2 + math.clamp(((near + far) * 0.5 - distance) / math.max(1, far - near), -0.35, 0.35)
+	return bearing + side * offset, 11, "broadside"
+end
+
 local RANGED_ROUNDS = 5
 local BOARDING_ROUNDS = 12
 local MAX_LOG = 60
