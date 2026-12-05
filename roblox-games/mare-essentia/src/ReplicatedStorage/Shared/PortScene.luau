@@ -9050,7 +9050,19 @@ function PortScene.build(info, onFacility)
 			for i = 1, 3 do
 				local x = 130 + 19 * i
 				local z = side * (140 + 54 * i + coastSeed:NextInteger(-8, 8))
-				if form == "lagoon" or form == "delta" or form == "canal" or form == "river" then
+				if info.portId == "venice" then
+					-- 승인된 바위 메시를 대부분 물에 잠기게 해 낮은 석호 여울을 그린다.
+					-- 외곽만 사용하고 가운데 입항 수로는 비워 둔다.
+					if i <= 2 or not UserInputService.TouchEnabled then
+						local shoal = importedModel(folder, "Naval", if i % 2 == 0 then "rocks-b" else "rocks-a",
+							Vector3.new(x, 0.8, z), 15 + 4 * i, false, C(116, 120, 103))
+						if shoal then
+							local box, size = shoal:GetBoundingBox()
+							shoal:PivotTo(shoal:GetPivot() + Vector3.new(0, 1.75 - (box.Position.Y + size.Y / 2), 0))
+							shoal.Name = "VeniceLagoonShoal"
+						end
+					end
+				elseif form == "lagoon" or form == "delta" or form == "canal" or form == "river" then
 					local island = part(folder, Vector3.new(24 + i * 7, 0.4, 15 + i * 8), CFrame.new(x, 0.89, z),
 						if form == "lagoon" then style.ground else C(185, 170, 132), Enum.Material.Sand)
 					island.Name = "CoastIsland"
@@ -9075,6 +9087,7 @@ function PortScene.build(info, onFacility)
 	local coastRelief = 0
 	for i = 1, (if UserInputService.TouchEnabled then 6 else 8) do
 		local highRelief = i >= 4
+		if highRelief and info.portId == "venice" then break end
 		local name = if highRelief then coastCliffs[(i - 4) % #coastCliffs + 1] else coastalRocks[(i - 1) % #coastalRocks + 1]
 		local group = if highRelief then "Terrain" else "Naval"
 		if AssetIds[group .. "/" .. name] then
