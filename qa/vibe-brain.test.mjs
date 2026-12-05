@@ -703,40 +703,52 @@ test('병합기 경량 QA: 정확한 단독 변경만 허용하고 보호 검사
   assert.match(workflow,/grep -Fxq .*tools\/devloop\/merge_train\.py/);
 });
 
-test('오래된 자동병합 이벤트만 중앙 검사 전 제외하고 미확인 요청은 기존 경로로 보낸다', {skip:process.platform==='win32'}, () => {
+test('병합 대기 신호는 하나로 합치고 기존 열린 후보 검색을 유지한다', () => {
   const flow=fs.readFileSync('.github/workflows/vibe-brain.yml','utf8');
   const job=flow.split('  maintenance:\n')[1].split('  sync:\n')[0];
-  const step=job.split('      - name: Reject obsolete maintenance events before checkout\n')[1].split('      - uses: actions/checkout@v4')[0];
-  const script=step.split('        run: |\n')[1].split('\n').map(line=>line.startsWith('          ')?line.slice(10):line).join('\n');
-  assert.match(step,/if: github.event_name == 'workflow_run'/);
-  assert.equal((job.match(/if: steps\.maintenance_event\.outputs\.skip != 'true'/g)||[]).length,4);
+  assert.match(job,/group: vibe-brain-maintenance\s+cancel-in-progress: false\s+queue: single/);
+  assert.doesNotMatch(job,/queue: max|maintenance_event\.outputs\.skip/);
+  assert.match(job,/MAINTENANCE_EVENT_HEAD: ''/);
+  assert.match(job,/MAINTENANCE_EVENT_PRS: '\[\]'/);
   assert.match(job,/node tools\/company-shared-context\.mjs/);
   assert.match(job,/python3 tools\/devloop\/merge_train\.py --maintenance-ready/);
-  const root=mkRoot({});
-  try{
-    const head='a'.repeat(40), old='b'.repeat(40);
-    const gh=path.join(root,'gh');
-    fs.writeFileSync(gh,'#!/usr/bin/env python3\nimport json,os,sys\nn=sys.argv[-1].split("/")[-1]\nwith open(os.environ["CALLS"],"a") as f: f.write(n+"\\n")\nrow=json.loads(os.environ["ROWS"]).get(n)\nif row is None: sys.exit(1)\nprint(json.dumps(row))\n',{mode:0o755});
-    const event=path.join(root,'event.json'), output=path.join(root,'output'), calls=path.join(root,'calls');
-    const row=(state,sha)=>({state,head:{sha}});
-    const run=(numbers,rows,skip,expectedCalls,sha=head)=>{
-      fs.writeFileSync(event,JSON.stringify({workflow_run:{head_sha:sha,pull_requests:numbers.map(number=>({number}))}}));
-      fs.writeFileSync(output,'');fs.writeFileSync(calls,'');
-      execFileSync('bash',['-ec',script],{env:{...process.env,PATH:root+path.delimiter+process.env.PATH,GITHUB_REPOSITORY:'hans1177/jaewoon-games',GITHUB_EVENT_PATH:event,GITHUB_OUTPUT:output,ROWS:JSON.stringify(rows),CALLS:calls}});
-      assert.equal(fs.readFileSync(output,'utf8'),skip?'skip=true\n':'');
-      assert.equal(fs.readFileSync(calls,'utf8'),expectedCalls);
-    };
-    run([1],{1:row('open',old)},true,'1\n');
-    run([1],{1:row('closed',head)},true,'1\n');
-    run([1],{1:row('open',head)},false,'1\n');
-    run([1,1,2],{1:row('open',old),2:row('open',head)},false,'1\n2\n');
-    run([1,2],{1:row('closed',head),2:row('open',old)},true,'1\n2\n');
-    run([1,2],{1:row('closed',head)},false,'1\n2\n');
-    run([1],{1:row('open','unknown')},false,'1\n');
-    run([],{},false,'');
-    run([true],{},false,'');
-    run([1],{},false,'','invalid');
-  }finally{fs.rmSync(root,{recursive:true,force:true});}
+  assert.match(flow,/cron: '3-53\/10 \* \* \* \*'/);
+  const code=String.raw`
+import importlib.util,os
+spec=importlib.util.spec_from_file_location("merge_train","tools/devloop/merge_train.py")
+m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+repo="hans1177/jaewoon-games";base="b"*40
+os.environ["MAINTENANCE_EVENT_HEAD"]=""
+os.environ["MAINTENANCE_EVENT_PRS"]="[]"
+os.environ["MAINTENANCE_VALIDATED_MAIN"]=base
+os.environ["MARE_MAINTENANCE_REFRESH_TOKEN"]=""
+calls=[]
+heads={1:"a"*40,2:"c"*40,3:"d"*40}
+def gh(path,method="GET",fields=None,*,token=None):
+    if path.startswith("search/issues?"):
+        assert "author%3Ahans1177" in path
+        return 0,{"items":[{"number":1},{"number":2},{"number":3}]}
+    if path.endswith("/git/ref/heads/main"):return 0,{"object":{"sha":base}}
+    if path.endswith("/files?per_page=100"):return 0,[{"filename":"roblox-games/test/src/Example.luau","status":"modified"}]
+    if "/actions/runs?" in path:
+        sha=path.split("head_sha=")[1].split("&")[0]
+        n=next(k for k,v in heads.items() if v==sha)
+        return 0,{"workflow_runs":[{"id":i,"path":".github/workflows/"+p,"event":"pull_request","head_sha":sha,"head_repository":{"full_name":repo},"pull_requests":[{"number":n,"head":{"sha":sha},"base":{"sha":base}}],"status":"in_progress" if n==2 else "completed","conclusion":None if n==2 else "success"} for i,p in enumerate(["game-development-sync.yml","vibe-qa.yml"],1)]}
+    if path.endswith("/merge"):
+        assert path.endswith("/pulls/3/merge") and fields=={"merge_method":"squash","sha":heads[3]}
+        calls.append("merge");return 0,{"merged":True,"sha":"e"*40}
+    if path.endswith("/dispatches"):
+        assert "company-roblox-source-drift-sync.yml" in path
+        calls.append("dispatch");return 0,{}
+    if "/pulls/" in path:
+        n=int(path.rsplit("/",1)[1])
+        return 0,{"state":"closed" if n==1 else "open","draft":False,"mergeable_state":"clean","user":{"login":"hans1177"},"head":{"sha":heads[n],"repo":{"full_name":repo}},"base":{"sha":base,"ref":"main","repo":{"full_name":repo}},"changed_files":1}
+    raise AssertionError(path)
+m.gh=gh
+assert m.maintenance_ready(repo)==0
+assert calls==["merge","dispatch"],calls
+`;
+  execFileSync('python3',['-c',code],{stdio:'pipe'});
 });
 
 // 기존 자동 화면 순환의 실제 후보 검증 및 안전 조건.
@@ -745,7 +757,7 @@ test('바이브 자동 병합: 수동 승인 없이 검사 결과·범위·최�
   assert.ok(brain.includes('python3 tools/devloop/merge_train.py --maintenance-ready'));
   assert.doesNotMatch(brain,/^concurrency:/m);
   const maintenance = brain.split('  maintenance:\n')[1].split('  sync:\n')[0];
-  assert.match(maintenance,/group: vibe-brain-maintenance\s+cancel-in-progress: false\s+queue: max/);
+  assert.match(maintenance,/group: vibe-brain-maintenance\s+cancel-in-progress: false\s+queue: single/);
   assert.match(maintenance,/MAINTENANCE_EVENT_HEAD:/);
   assert.match(maintenance,/MAINTENANCE_EVENT_PRS:/);
   assert.match(brain.split('  sync:\n')[1],/group: vibe-brain\s+cancel-in-progress: false/);
