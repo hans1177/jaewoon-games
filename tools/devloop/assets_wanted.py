@@ -1316,11 +1316,26 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
             source_path = os.path.join(town_directory, "objaverse-free-" + name + ".glb")
             if scene_targets.get(name) != "Town" or any(os.path.lexists(p) for p in (source_path, source_path+".license.json")):
                 continue
+            # 기존 현지명 검색 순환을 건축에도 적용한다. 이름·CC0·원본 상세 검증은 동일하다.
+            building_aliases = {"ottoman": ("Safranbolu house",), "seasia": ("rumah adat", "rumah panggung"),
+                "desert": ("Moroccan riad",), "pacific": ("Samoan fale",), "malabar": ("Kerala nalukettu",),
+                "swahili": ("Zanzibar traditional house",), "china": ("siheyuan", "四合院"),
+                "colonial": ("Spanish colonial townhouse",), "creole": ("Caribbean colonial cottage",),
+                "japan": ("machiya", "古民家"), "korea": ("hanok", "한옥"), "wafrica": ("Mali traditional house",),
+                "italy": ("Venetian palazzo",), "iberia": ("traditional Portuguese house",),
+                "france": ("French half timbered house",), "hanse": ("Hanseatic townhouse",),
+                "britain": ("Tudor townhouse",), "nordic": ("Norwegian wooden cottage",),
+                "stone": ("izba",), "brick": ("Dutch gabled house",), "med": ("Aegean traditional house",),
+                "tropic": ("Mauritius Creole cottage",)}
+            query_aliases[name] = building_aliases.get(culture, ())
             building_targets.append((name, query, r"^(?!.*\b(?:modern|futuristic|fantasy|sci.fi|ai.generated|furniture|miniature|toy|interior only)\b).*?(?:"+terms+")"))
             break
     if building_targets and not os.path.islink(town_directory):
         index_start = (slot * 3) % len(building_targets)
-        targets = tuple((building_targets + building_targets)[index_start:index_start+min(3,len(building_targets))])
+        # 실제 Studio 누락 랜드마크 한 건을 보존하고 나머지 검색 슬롯에 건물을 배정한다.
+        urgent_landmarks = tuple(row for row in targets if row[0] in {item[0] for item in landmark_targets})[:1]
+        building_slots = 3 - len(urgent_landmarks)
+        targets = urgent_landmarks + tuple((building_targets + building_targets)[index_start:index_start+min(building_slots,len(building_targets))])
         print("MARE_BUILDING_DATASET_PRIORITY", ",".join(row[0] for row in targets))
     held_uids = set()
     held_hashes = set()
@@ -2780,8 +2795,11 @@ def animal_source_practice():
                       and re.search(r"_(?:house_[123]|landmark_(?:base|full)|bld_(?:warehouse|tavern|trade|bank|guild|scholar|shipyard|harbor|mill))$", name)
                       and scene_catalog[name].get("matchMode") != "BRIEF_SCENE_COMPONENT_CANDIDATE_ONLY"]
     if building_picks:
-        primary = sorted(building_picks, key=lambda pair: 0 if pair[1] in common_missing else 1)
-        extra = []
+        # 건물 우선순위는 유지하되 실제 다운로드 가능한 다른 분야 후보를 버리지 않는다.
+        # 기존 3건 상한에서 건물 후보 부족·중복·보류 경로 제외 후 남는 슬롯을 채운다.
+        building_set = set(building_picks)
+        primary = sorted(building_picks, key=lambda pair: 0 if pair[1] in studio_priority else 1 if pair[1] in common_missing else 2) + [pair for pair in primary if pair not in building_set]
+        extra = [pair for pair in extra if pair not in building_set]
     # 같은 제작자 원본으로 다운로드 한도를 중복 소비하지 않는다.
     picks = []
     selected_urls = set(held_urls)
