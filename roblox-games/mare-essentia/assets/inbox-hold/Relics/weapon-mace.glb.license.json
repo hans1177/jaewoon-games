@@ -15,13 +15,13 @@
       "sha256": "13896bba3e3817333d4b53125a63952ecf86088846c6e74d520bed93475434ba"
     }
   ],
-  "sha256": "a4d29e4273a1cf38c8297636efbc7e5175e0a1cc6f1af4b20db0cc0d9a4fefc0",
-  "bytes": 617960,
+  "sha256": "bf7a0bb4414222d356d38a64dbb77a55e52cee8bdf1196e9fa894f9d53347471",
+  "bytes": 675880,
   "commercialUseAllowed": true,
   "registrationApproved": false,
   "visualQualityApproved": false,
   "nativeRuntimeVerified": false,
-  "modification": "기존 손잡이 외형의 부드러운 감개 표면 굴곡과 법선 보정. 기존 통합 PBR 지도 보존, 전체 금속성·거칠기·법선 배율을 보수적으로 조정. 부위별 분할 없음, 실제 시각 미검증.",
+  "modification": "기존 손잡이 외형의 부드러운 감개 표면 굴곡과 법선 보정. 기존 통합 PBR 지도 보존, 전체 금속성·거칠기·법선 배율을 보수적으로 조정. 부위별 분할 없음, 실제 시각 미검증. 위치 및 연결된 메시 섬을 기준으로 재질을 분리하고 기존 내장 색상/금속성/거칠기/법선 지도를 공유한다. 모든 원본 버퍼 및 삼각면 보존, 개별 부위 식별 및 실제 렌더 미검증.",
   "geometryDetail": {
     "changedVertices": 1679,
     "triangleCountUnchanged": true,
@@ -74,5 +74,51 @@
       }
     ],
     "visualVerified": false
-  }
+  },
+  "materialPartition": {
+    "revision": 1,
+    "previousBlob": "39ce85f2717d66214595ea80303bd351088b71f0",
+    "previousRevision": "c31c77a316c6702a8647f9c31549b912a21315df",
+    "previousSha256": "a4d29e4273a1cf38c8297636efbc7e5175e0a1cc6f1af4b20db0cc0d9a4fefc0",
+    "method": "POSITION_WELDED_CONNECTED_COMPONENT_CLASSIFICATION_CANDIDATE",
+    "groups": [
+      {
+        "name": "SteelBody",
+        "components": 8,
+        "triangles": 4648,
+        "metallicFactor": 1,
+        "roughnessFactor": 0.78,
+        "normalScale": 0.88
+      },
+      {
+        "name": "Grip",
+        "components": 1,
+        "triangles": 1434,
+        "metallicFactor": 0.15,
+        "roughnessFactor": 1,
+        "normalScale": 1
+      },
+      {
+        "name": "DecorativeMetal",
+        "components": 7,
+        "triangles": 3124,
+        "metallicFactor": 0.94,
+        "roughnessFactor": 0.86,
+        "normalScale": 0.92
+      },
+      {
+        "name": "Gem",
+        "components": 1,
+        "triangles": 196,
+        "metallicFactor": 0.65,
+        "roughnessFactor": 0.82,
+        "normalScale": 0.72
+      }
+    ],
+    "originalBinaryPrefixSha256": "b539fe1116733ffa7f064bc8825180eca69f34305967d9a365e3f45ecc4e1cfd",
+    "allOriginalBufferBytesPreserved": true,
+    "triangleMultisetPreserved": true,
+    "visualVerified": false
+  },
+  "materialCount": 4
 }

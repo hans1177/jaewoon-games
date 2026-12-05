@@ -15,13 +15,13 @@
       "sha256": "9f0534561cb1befcd3ed2c35cfe3dd7e40c40f77df569f7b53beef680c8a95a5"
     }
   ],
-  "sha256": "d32b799d1a1761d9f4445a8e063d83b10852ab89f85d24989edcdd310c3a596c",
-  "bytes": 635548,
+  "sha256": "080a08ec9226ec8cf99f7a141bd903f6910b705e1e4678ff06f412d048863f7f",
+  "bytes": 693568,
   "commercialUseAllowed": true,
   "registrationApproved": false,
   "visualQualityApproved": false,
   "nativeRuntimeVerified": false,
-  "modification": "기존 목재 몸체 후방 장식 표면의 완만한 반복 굴곡과 법선 보정. 기존 통합 PBR 지도 보존, 전체 금속성·거칠기·법선 배율을 보수적으로 조정. 부위별 분할 없음, 실제 시각 미검증.",
+  "modification": "기존 목재 몸체 후방 장식 표면의 완만한 반복 굴곡과 법선 보정. 기존 통합 PBR 지도 보존, 전체 금속성·거칠기·법선 배율을 보수적으로 조정. 부위별 분할 없음, 실제 시각 미검증. 위치 및 연결된 메시 섬을 기준으로 재질을 분리하고 기존 내장 색상/금속성/거칠기/법선 지도를 공유한다. 모든 원본 버퍼 및 삼각면 보존, 개별 부위 식별 및 실제 렌더 미검증.",
   "geometryDetail": {
     "changedVertices": 850,
     "triangleCountUnchanged": true,
@@ -74,5 +74,59 @@
       }
     ],
     "visualVerified": false
-  }
+  },
+  "materialPartition": {
+    "revision": 1,
+    "previousBlob": "667536c9788e6cbccffc5fd3ed36c327972b2e67",
+    "previousRevision": "c31c77a316c6702a8647f9c31549b912a21315df",
+    "previousSha256": "d32b799d1a1761d9f4445a8e063d83b10852ab89f85d24989edcdd310c3a596c",
+    "method": "POSITION_WELDED_CONNECTED_COMPONENT_CLASSIFICATION_CANDIDATE",
+    "groups": [
+      {
+        "name": "WoodBody",
+        "components": 1,
+        "triangles": 1920,
+        "metallicFactor": 0.12,
+        "roughnessFactor": 1,
+        "normalScale": 0.96
+      },
+      {
+        "name": "Grip",
+        "components": 1,
+        "triangles": 1080,
+        "metallicFactor": 0.08,
+        "roughnessFactor": 1,
+        "normalScale": 1
+      },
+      {
+        "name": "MetalFittings",
+        "components": 13,
+        "triangles": 4596,
+        "metallicFactor": 1,
+        "roughnessFactor": 0.83,
+        "normalScale": 0.9
+      },
+      {
+        "name": "StringAndShaft",
+        "components": 2,
+        "triangles": 936,
+        "metallicFactor": 0.4,
+        "roughnessFactor": 1,
+        "normalScale": 0.85
+      },
+      {
+        "name": "MixedDecorativeDetail",
+        "components": 4,
+        "triangles": 808,
+        "metallicFactor": 0.9,
+        "roughnessFactor": 0.96,
+        "normalScale": 0.94
+      }
+    ],
+    "originalBinaryPrefixSha256": "00be47b417a6810ab97da484171067ec1bf60d1b058dd55832800acb3448027c",
+    "allOriginalBufferBytesPreserved": true,
+    "triangleMultisetPreserved": true,
+    "visualVerified": false
+  },
+  "materialCount": 5
 }
