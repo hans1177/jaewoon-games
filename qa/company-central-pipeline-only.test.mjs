@@ -638,6 +638,18 @@ test('Roblox runtime planners reuse current central QA and keep responsibility-l
 
   assert.equal(roadmap.minimumNecessaryProcedurePolicy?.qaAndReview?.reviewMayNotBecomeRoutineSerializationPoint,true);
   assert.equal(roadmap.minimumNecessaryProcedurePolicy?.principles?.unrelatedProcedureMayNotDelayDevelopment,true);
+  const optimizationPrinciples=roadmap.minimumNecessaryProcedurePolicy.principles;
+  const optimizationProjection=JSON.parse(read('company-learning/company-architecture-map.json')).minimumNecessaryProcedurePolicyProjection;
+  for(const key of ["allExistingValidationProceduresSubjectToImpactScopedOptimization","mandatorySecurityAndRequiredAcceptanceEvidencePreserved","validationOptimizationRequiresMeasuredCostAndEquivalentRequiredCoverage"]){
+    assert.equal(optimizationPrinciples[key],true,key);
+    assert.equal(optimizationProjection[key],true,key);
+  }
+  const policy=roadmap.minimumNecessaryProcedurePolicy;
+  assert.equal(policy.security.quarantineStillRequiredForConfirmedHighRiskFinding,true);
+  assert.equal(policy.developmentLoopOptimization.relevantSecurityBoundaryStillFailClosed,true);
+  assert.equal(policy.developmentLoopOptimization.publicReleaseAndExternalPromotionStillRequireExistingReleaseEvidence,true);
+  assert.ok(policy.forbiddenInterpretations.includes('REUSE_INVALIDATED_EVIDENCE'));
+  assert.ok(policy.forbiddenInterpretations.includes('LOWER_QUALITY_THRESHOLD'));
 });
 
 
