@@ -2151,6 +2151,114 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
         break
 
 
+# [공식 모션 원본] 기존 확보 55종과 단검 찌르기를 제외한 고정 원본 후보.
+def mesh2motion_motion_sources():
+    return {
+        "human/kick-front": ("3784d765da9ab028ee668710f66d82517793e829", 60112),
+        "dragon/attack": ("d6a386bc4ca91761c6fcd6113821c7b1483c1aef", 93196),
+        "horse/turn-right": ("d9142746a923cf6d5ccf4465a89c8fc78ee9be65", 72396),
+        "human/attack-ground-pound": ("e9d4c4c7c7e275796a4e6a4c0bbf4a7b604fdba5", 68092),
+        "bird/glide": ("e615e2aecf6aa86c2571a68b4a022708f45cdf50", 50760),
+        "fox/howl": ("734f8fba2918e0ae8b7f22eed373f71a1ef75602", 53392),
+        "human/kick-spin": ("a077ff16bb9ef598b5d32036d2a25b09b7a5a99c", 65620),
+        "dragon/fly-flap": ("0f5e835b9b35b849fdcbc410f41151e8a1b21dce", 91036),
+        "horse/trot": ("99d812d680f43d86b2566b1dceb1844d1420f27e", 54680),
+        "human/fighting-left-jab": ("0e7c7c9ea786a1f311d25613b2eff501fd865c3a", 61024),
+        "bird/walk": ("c5cf5763d4551cc0c7747533413d4e8669f9a045", 50332),
+        "fox/swim": ("bf4488c92ae1df98086a890d64961bd0e527e420", 49748),
+        "human/fighting-right-jab": ("204b74c10b335aa3c229de18c298f46b76a6f7d5", 58632),
+        "dragon/fly-glide": ("0c2f7a07fdc2a0c0b5978821ca61a90955879460", 92244),
+        "horse/headbut": ("cdcbbcea44543aae6e3971ee20f0922fbdc1031e", 54248),
+        "human/punch-cross": ("dddf7ac09f6df1e3219de5053f9d07763537d21f", 60808),
+        "dragon/take-off": ("c442d33ebf13d91aedb30c6317b806834b61f6b3", 110412),
+        "fox/sit": ("a498fd96c718f6550b6ac690cafedd45abe40ee7", 50272),
+        "human/death-a": ("ca9410e2c4715dd2acd95dde19d411a3be4cb3c1", 72068),
+        "dragon/land": ("b3400694cf0528bc7d1d41fadc397bd72c2c1cc5", 110080),
+        "bird/death": ("f368921999f5fbd6020caa564f40ff2400566aae", 56812),
+        "human/death-b": ("6e1a4a5b41c114c332ad9d805d69bee2a64f0858", 64888),
+        "dragon/hurt": ("fba011c2b604c3f26d9da0efda9cb2ce02aeb7cc", 90076),
+        "horse/death": ("1cc0a51989e159a54adacceeeb111d956a50dcb7", 56752),
+        "human/death-spin-rm": ("2b84d87fce3042189db3db1390543cbc90ffc497", 80848),
+        "dragon/death": ("9f39763822a6a083130b260e77725f928c7815f4", 106556),
+        "fox/death": ("8efd7b83de61b3635e21b4cd6369189cb865a91f", 54740),
+        "human/dual-wield-combo": ("b650a838ea3b1c417f4b79ee59b4e778ef0bdff5", 65220),
+        "dragon/walk": ("3c1e11809f36170231bfbc557168d1fbf1065426", 89816),
+        "fox/sleep": ("5dd08575fe185ddb1a920f9a067c5ca60f59e648", 53936),
+        "human/dual-wield-cross-slash": ("c227d68f92200f40058cab71c05f708436390484", 62216),
+        "dragon/idle": ("809b97720e620520820d65d0d163169d3831b578", 88880),
+        "human/climb-ladder": ("2241c0b6c9d237ec13349c7f0df6ec62bae61d17", 82852),
+        "human/climb-wall": ("2f38e63f8d7e2d3190da35bb28f640794c0bf5cb", 71096),
+        "human/pick-up": ("229f8880618c2b8dc57fe8604de4bbb4eb990f8d", 64636),
+        "human/crouch-walk": ("06ebc2ceee72dcede5ae9b754075f05749a09fbe", 63560),
+        "human/chop-tree": ("5783762eb565ab3b90cd96d5742adcb80384ee2a", 61052),
+        "human/power-burst": ("39f2a38196e2e28346c6b2cb4e73a3901e32b8fd", 82168),
+        "human/levitate-entrance": ("815f3802631209e4347583a4246bbad66c8c6cd9", 60636),
+        "human/meditate": ("fe539d9bd2f90e17115a2090034d8d43ab2e664f", 58416),
+        "human/bow-pull-hold": ("75ddcc8a707994d179db836e6ed9b3ceb8bdecab", 56348),
+        "human/hit-head": ("dfe8313f86be1b292957bf83c59820db3c4971fd", 60372),
+        "human/hit-chest": ("bf6a7996badcd82aaa3bd36ceece4cca9f0fba86", 58792),
+    }
+
+
+# [모션 원본 검증] 원본 전용 GLB는 메시/등록 자산으로 간주하지 않는다.
+def mesh2motion_motion_proof(data, key):
+    sha, size = mesh2motion_motion_sources()[key]
+    revision = "017169ae6f7574d8fa75d893c38c2776386ca40b"
+    family, clip = key.split("/")
+    if (len(data) != size or hashlib.sha1(("blob %d\0" % size).encode()+data).hexdigest() != sha
+            or struct.unpack_from("<4sII", data) != (b"glTF", 2, size)):
+        raise ValueError("MESH2MOTION_SOURCE_IDENTITY")
+    document, binary_size, offset = None, 0, 12
+    while offset < size:
+        length, kind = struct.unpack_from("<II", data, offset)
+        offset += 8
+        if length % 4 or offset + length > size:
+            raise ValueError("MESH2MOTION_CHUNK")
+        if kind == 0x4E4F534A and document is None and offset == 20:
+            document = json.loads(data[offset:offset+length])
+        elif kind == 0x004E4942 and not binary_size:
+            binary_size = length
+        else:
+            raise ValueError("MESH2MOTION_CHUNK")
+        offset += length
+    if not document or not binary_size or offset != size:
+        raise ValueError("MESH2MOTION_STRUCTURE")
+    nodes, animations, accessors = document["nodes"], document["animations"], document["accessors"]
+    if (not nodes or not animations or not accessors or
+            any("uri" in b for b in document.get("buffers", [])) or
+            any("uri" in img for img in document.get("images", []))):
+        raise ValueError("MESH2MOTION_EXTERNAL_OR_EMPTY")
+    channels = 0
+    for animation in animations:
+        if not animation["channels"]:
+            raise ValueError("MESH2MOTION_EMPTY_ANIMATION")
+        for channel in animation["channels"]:
+            target = channel["target"]
+            index = channel["sampler"]
+            if (type(target.get("node")) is not int or not 0 <= target["node"] < len(nodes)
+                    or target.get("path") not in ("translation","rotation","scale","weights")
+                    or type(index) is not int or not 0 <= index < len(animation["samplers"])):
+                raise ValueError("MESH2MOTION_CHANNEL")
+            sampler = animation["samplers"][index]
+            if any(type(sampler.get(k)) is not int or not 0 <= sampler[k] < len(accessors)
+                   for k in ("input","output")):
+                raise ValueError("MESH2MOTION_SAMPLER")
+            channels += 1
+    digest = hashlib.sha256(data).hexdigest()
+    source = "https://github.com/Mesh2Motion/mesh2motion-app/blob/" + revision
+    return {"license":"CC0-1.0", "author":"Mesh2Motion project",
+            "source":source+"/static/assets/"+family+"/animations/"+clip+".glb",
+            "sourcePage":"https://mesh2motion.org/", "licenseSource":source+"/LICENSE-CC0.MD",
+            "licenseGitBlobSha":"94ad1fbd6db91a77e2890ebf92c868a1201308a6",
+            "sourceSha256":digest,"originalSha256":digest,"pinnedBlobSha":sha,"bytes":size,
+            "commercialUseAllowed":True,"modification":"Unmodified upstream animation source, no editing",
+            "sourceRigFamily":family,"sourceAnimationName":animations[0].get("name",""),
+            "sourceAnimationChannels":channels,"sourceNodeCount":len(nodes),
+            "registration":"SOURCE_ONLY_RIG_NOT_UPLOAD_TARGET","registrationApproved":False,
+            "speciesVerified":False,"originalModelHandcraftedVerified":False,
+            "actualRobloxRuntimeVerified":False,"visualQualityApproved":False,"robloxPublishedVerified":False}
+
+
 def animal_source_practice():
     goal = next((row for row in seed if row.get("id") == "mare-farm-animals"), None)
     if not goal:
@@ -2364,6 +2472,91 @@ def animal_source_practice():
     report["newOriginals"] = []
     report["downloadAttempts"] = restore_attempts
     report["publisherSearchState"] = "NOT_REQUESTED"
+    # 정기 원본 수집에서 모션에 최대 한 자리 예약. 기존 전 분야 총 3건 상한 유지.
+    if report["downloadAttempts"] < 3 and any(arg.startswith("--source-only-report=") for arg in sys.argv):
+        import http.client
+        import time
+        motion_key = None
+        try:
+            inventory = subprocess.check_output(["git","ls-tree","-r","HEAD"], timeout=45).decode("utf-8")
+            library = "\n".join(pinned_file(name, 8_000_000).decode("utf-8").lower() for name in (
+                "company-asset-library.json", "assets/asset-license-ledger.json",
+                "assets/roblox/common-motion-v1/catalog.json", "assets/shared/humanoid-motion-v1/catalog.json"))
+            motion_seen = set(seen)
+            for folder in ("Animals","People"):
+                directory = os.path.join(os.path.dirname(hold), folder)
+                if os.path.isdir(directory) and not os.path.islink(directory):
+                    for entry in sorted(os.listdir(directory)):
+                        if not entry.endswith(".glb.license.json"):
+                            continue
+                        evidence = os.path.join(directory, entry)
+                        if os.path.islink(evidence) or os.path.islink(evidence.removesuffix(".license.json")):
+                            continue
+                        if os.path.isfile(evidence.removesuffix(".license.json")):
+                            proof = read_json(evidence)
+                            if re.fullmatch(r"[a-f0-9]{64}", str(proof.get("sourceSha256",""))):
+                                motion_seen.add(proof["sourceSha256"])
+            registered = {row.get("sourceSha256") for row in registry.values() if isinstance(row,dict)}
+            motion_sources = list(mesh2motion_motion_sources().items())
+            # 실패 원본이 다음 회차도 선점하지 않도록 기존 5분 회차 기준 순환.
+            cursor = int(time.time() // 300) % len(motion_sources)
+            for key, (blob, size) in motion_sources[cursor:] + motion_sources[:cursor]:
+                family, clip = key.split("/")
+                folder = "People" if family == "human" else "Animals"
+                source = os.path.join(os.path.dirname(hold),folder,"mesh2motion-animation-"+family+"-"+clip+".glb")
+                proof_path = source+".license.json"
+                if (blob in inventory or blob in library or os.path.basename(source) in inventory
+                        or os.path.basename(source) in library or os.path.lexists(source)
+                        or os.path.lexists(proof_path) or source in blocked_paths or proof_path in blocked_paths
+                        or os.path.islink(os.path.dirname(source)) or os.path.islink(os.path.dirname(hold))):
+                    continue
+                motion_key = key
+                # 공식 고정 경로만 요청, 리디렉션/외부 URI 및 과대 파일 금지.
+                prefix = "/Mesh2Motion/mesh2motion-app/017169ae6f7574d8fa75d893c38c2776386ca40b/"
+                conn = http.client.HTTPSConnection("raw.githubusercontent.com", timeout=25)
+                try:
+                    conn.request("GET",prefix+"LICENSE-CC0.MD",headers={"Accept-Encoding":"identity","User-Agent":"Mare-CC0-source-discovery"})
+                    response = conn.getresponse()
+                    license_data = response.read(4097)
+                    if (response.status != 200 or not 0 < len(license_data) <= 4096
+                            or hashlib.sha1(("blob %d\0" % len(license_data)).encode()+license_data).hexdigest()
+                            != "94ad1fbd6db91a77e2890ebf92c868a1201308a6"):
+                        raise ValueError("MESH2MOTION_LICENSE")
+                finally:
+                    conn.close()
+                report["downloadAttempts"] += 1
+                conn = http.client.HTTPSConnection("raw.githubusercontent.com", timeout=25)
+                try:
+                    conn.request("GET",prefix+"static/assets/"+family+"/animations/"+clip+".glb",
+                                 headers={"Accept-Encoding":"identity","User-Agent":"Mare-CC0-source-discovery"})
+                    response = conn.getresponse()
+                    if response.status != 200:
+                        raise ValueError("MESH2MOTION_HTTP")
+                    data = response.read(size+1)
+                finally:
+                    conn.close()
+                proof = mesh2motion_motion_proof(data, key)
+                digest = proof["sourceSha256"]
+                if digest in blocked_hashes or digest in registered or digest in motion_seen or digest in library:
+                    raise ValueError("MESH2MOTION_DUPLICATE_OR_BLOCKED")
+                os.makedirs(os.path.dirname(source),exist_ok=True)
+                with open(source,"xb") as handle:
+                    handle.write(data)
+                try:
+                    with open(proof_path,"x",encoding="utf-8") as handle:
+                        json.dump(proof,handle,ensure_ascii=False,indent=2)
+                        handle.write("\n")
+                except OSError:
+                    os.unlink(source)
+                    raise
+                seen.add(digest)
+                report["newOriginals"].append(source)
+                print("MARE_MESH2MOTION_ORIGINAL_HELD",key,digest)
+                break
+        except (OSError, ValueError, KeyError, TypeError, IndexError, AttributeError,
+                struct.error, http.client.HTTPException, subprocess.SubprocessError):
+            report["rejected"].append({"name":motion_key or "mesh2motion","state":"PINNED_MOTION_SOURCE_RETRY"})
+            print("MARE_MESH2MOTION_SOURCE_RETRY",motion_key or "inventory")
     # 일반 자산 등록이나 5분 원본 탐색에서도 같은 지시서 장부를 갱신한다.
     report["portImplementation"] = {}
     report["battleImplementation"] = {}
