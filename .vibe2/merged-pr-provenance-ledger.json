@@ -464781,11 +464781,140 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_6b3440c9b7f5107ce06bb4b0",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17233",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "d70535d86a468b0373678bfb435c1c5a580aeb09",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17233,
+        "baseBranch": "main",
+        "headBranch": "mare-round-shield-review-1205",
+        "baseSha": "d70535d86a468b0373678bfb435c1c5a580aeb09",
+        "headSha": "611e998165800e2de692664fa30022a94e644eb8",
+        "mergeCommitSha": "25184d8022f53aeadeb3caaa26e41247f9edfaf5",
+        "mergedAt": "2026-12-05T13:43:11Z",
+        "authorLogin": "hans1177",
+        "titleHash": "bff5eddbda7720823b1ba3fccb65a5128133ab1e5bb048d692d9c61c59265aba",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare-round-shield-review-1205",
+        "candidateSha": "611e998165800e2de692664fa30022a94e644eb8"
+      },
+      "changeStats": {
+        "changedFileCount": 9,
+        "codingRelevantFileCount": 6,
+        "addedLineCount": 214,
+        "deletedLineCount": 170,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/relic-refined-review.json",
+          "roblox-games/mare-essentia/assets/inbox/Town/busan_landmark_base.glb",
+          "roblox-games/mare-essentia/assets/inbox/Town/busan_landmark_base.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Town/busan_landmark_full.glb",
+          "roblox-games/mare-essentia/assets/inbox/Town/busan_landmark_full.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Town/busan_palace.glb",
+          "roblox-games/mare-essentia/assets/inbox/Town/busan_palace.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/relic-refined-review.json",
+          "roblox-games/mare-essentia/assets/inbox/Town/busan_landmark_base.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Town/busan_landmark_full.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Town/busan_palace.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17233",
+        "merge-commit:25184d8022f53aeadeb3caaa26e41247f9edfaf5",
+        "base-main:d70535d86a468b0373678bfb435c1c5a580aeb09"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3549
+    "total": 3550
   }
 }
