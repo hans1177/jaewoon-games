@@ -199,6 +199,10 @@ test('드롭박스 원본 증빙 부족은 해당 모델만 보류하고 정상 
 
 test('드롭박스 모델 증빙은 짝지어 보존하고 실제 검수 대기 원본은 승격하지 않는다',()=>{
   for(const pin of ['proof_entries','prev.get("proof_hash") == proof_hash','check_model_proof(kind, fn, data, raw_proof)','proof.get("bytes", proof.get("sourceSizeBytes")) != len(data)','proof["sourceGitBlobSha1"] != blob_sha(data)','status="pending_model_proof"','handle.write(raw_proof)','MODEL_RESIDENT_REVIEW_REQUIRED','MODEL_TRUSTED_REVIEW_REQUIRED']) assert.ok(py.includes(pin),pin);
+  assert.ok(py.indexOf('MODEL_PARENT_HASH') < py.indexOf('same_provenance = reviewed == proof'));
+  assert.ok(py.includes('and not checked_proof.get("reviewedSha256")'));
+  assert.ok(py.includes('with open(target, "xb") as handle:'));
+  assert.ok(py.includes('DROPBOX_SCENERY_SOURCE_REVIEW_STAGED'));
   const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
   const start=uploader.indexOf("if (sourceLicense.registrationStatus === 'HOLD_VISUAL_FIT_QA'");
   const end=uploader.indexOf('if (compressedGlb || sourceLicense.projectOriginal',start);
