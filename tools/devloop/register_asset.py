@@ -391,7 +391,13 @@ for kind in sorted(d for d in os.listdir(inbox) if os.path.isdir(os.path.join(in
             elif m["sourceSha256"] != h:
                 why = "CC0_MATERIAL_SOURCE_HASH_MISMATCH"
         if not why and h in blocked: why = "차단된 해시"
-        if not why and h in known: why = f"중복(이미 {known[h]})"
+        # 부산 원본의 이전 승격이 저장 중 중단된 경우 동일 실물과 증빙만 재개한다.
+        staged_dest = os.path.join(root, "assets", kind.lower(), fn)
+        staged_same = (scoped_busan and not why and os.path.isfile(staged_dest)
+                       and os.path.isfile(staged_dest + ".license.json")
+                       and not os.path.islink(staged_dest) and not os.path.islink(staged_dest + ".license.json")
+                       and sha(staged_dest) == h and sha(staged_dest + ".license.json") == sha(meta_p))
+        if not why and h in known and not (staged_same and known[h] == staged_dest): why = f"중복(이미 {known[h]})"
         if not why and fn.lower().endswith((".png", ".jpg", ".jpeg")):
             # [256색 금지] 팔레트·감색 그림은 카드 원화·UI 모두 등록 거부
             sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -430,7 +436,7 @@ for kind in sorted(d for d in os.listdir(inbox) if os.path.isdir(os.path.join(in
                             raise ValueError("ASSET_ORIGINAL_HASH_INVALID:" + source)
                         if hashlib.sha1(("blob %d\0" % len(original_data)).encode() + original_data).hexdigest() != original["gitBlobSha1"]:
                             raise ValueError("ASSET_ORIGINAL_BLOB_MISMATCH:" + source)
-                if os.path.exists(os.path.join(root, "assets", kind.lower(), fn)):
+                if os.path.exists(staged_dest) and not staged_same:
                     raise ValueError("ASSET_DESTINATION_EXISTS")
                 # 건축과 식생 모두 동일한 실제 GLB 삼각형 수와 증빙 일치를 요구한다.
                 # 내부 일률 상한은 두지 않으며 Roblox 런타임 품질 승인과는 구분한다.
@@ -454,6 +460,10 @@ for kind in sorted(d for d in os.listdir(inbox) if os.path.isdir(os.path.join(in
                 why = f"승인 원본·GLB·해시 검증 실패: {type(exc).__name__}: {exc}"
         if why:
             bad.append((p, why)); continue
+        if staged_same:
+            # 원본·권리·삼각면 검사까지 통과했으며, 실제 등록 장부 저장 전에는 inbox도 유지한다.
+            print("MARE_BUSAN_STAGED_SOURCE_RESUME", fn, h)
+            continue
         dest_dir = os.path.join(root, "assets", kind.lower() if os.path.isdir(os.path.join(root, "assets", kind.lower())) else kind)
         done.append((p, os.path.join(dest_dir, fn), m, h))
         if scoped_derived: known[h] = p
