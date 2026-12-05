@@ -4,8 +4,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { pickGeminiModels, askChain, buildProviders, openaiCompatCall, geminiCall, LlmError } from '../tools/vibe-llm.mjs';
-import { rankProviders, updateProviderStats, signature, similarity, playbookReplay, examplesFor, addCandidate, labelOutcomes, sanitize, datasetLine, emptyPlaybook, pickOrder, gate, findContext, buildPrompt, parseEdits, validateEdits, applyEdits, runBrain, recordAttempt, recordMerged, emptyBrainLedger, LIMITS } from '../tools/vibe-brain.mjs';
+import { rankProviders, updateProviderStats, signature, similarity, playbookReplay, examplesFor, addCandidate, labelOutcomes, sanitize, datasetLine, emptyPlaybook, pickOrder, gate, findContext, buildPrompt, parseEdits, validateEdits, applyEdits, runBrain, recordAttempt, recordMerged, emptyBrainLedger, LIMITS, measureStudioFrames, diagnoseStudioFrames, localStudioCandidate } from '../tools/vibe-brain.mjs';
+
+import { verifyLocalCaptureRepair } from '../tools/company-nemotron-design-review.mjs';
 
 const mkRoot = files => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'brain-'));
@@ -302,7 +306,7 @@ test('무료 외부 AI는 10분마다 다른 Studio 스크린샷을 분석하고
   const source = fs.readFileSync('tools/vibe-brain.mjs', 'utf8');
   const workflow = fs.readFileSync('.github/workflows/vibe-brain.yml', 'utf8');
   for (const needle of [
-    "readStudioVisualOrder(arg('studio-ref'), ledger.visualCoverage, arg('studio-dir'))",
+    "readStudioVisualOrder(arg('studio-ref'), ledger.visualCoverage, arg('studio-dir'), localState)",
     'coverage.sourceRevision === revision',
     'reviewed.has(label)',
     'STUDIO_VISUAL_REVIEWED=',
@@ -312,7 +316,7 @@ test('무료 외부 AI는 10분마다 다른 Studio 스크린샷을 분석하고
   ]) assert.ok(source.includes(needle), '필수 기능 누락: ' + needle);
   for (const needle of [
     "cron: '3-53/10 * * * *'",
-    "workflows: ['Vibe Autopilot', 'Devloop Studio Capture']",
+    "workflows: ['Vibe Autopilot', 'Devloop Studio Capture',", "'Company Security Immune System'", "'Main Write Guard'", "'Owner Roblox Dedicated Private Experiences'",
     'for frames_branch in mare-essentia-studio-frames mare-essentia-autopilot-report',
     'STUDIO_SCREENSHOT_SOURCE_MATCH=',
     "github.event.workflow_run.path == '.github/workflows/devloop-studio.yml'",
@@ -461,7 +465,10 @@ test('Studio 촬영 장면을 실제 책임 함수의 파일·줄로 연결한�
   const cases = {
     tab_trade: /openTradeHall/, ui_yard_inline: /renderYard/, qa_click_codex_to_tech: /RENDERERS\.tech/,
     harbor_motion_walk: /Pose\.makeR15Action/, harbor_npc_face_front: /drawFace/, field_entry: /FieldScene\.start/,
-    v1_start: /VoyageScene\.play/, b2_mid: /NavalBattle\.play/
+    v1_start: /VoyageScene\.play/, b2_mid: /NavalBattle\.play/,
+    london_top: /PortScene\.build/, cape_town_oblique_sea: /PortScene\.build/,
+    london_houses: /local function house/, london_resident: /spawnJobs/,
+    london_animal_side: /local function animal/, london_animal_front: /local function animal/
   };
   for (const [label, re] of Object.entries(cases)) {
     const src = captureSource(process.cwd(), label);
@@ -470,6 +477,8 @@ test('Studio 촬영 장면을 실제 책임 함수의 파일·줄로 연결한�
     assert.match(line, re, label);
   }
   assert.equal(captureSource(process.cwd(), 'c00_start'), null, '알 수 없는 장면은 추측하지 않는다');
+  assert.equal(captureSource(process.cwd(), 'nonexistent_port_top'), null);
+  assert.equal(captureSource(process.cwd(), 'cape_town_oblique_sea').portId, 'cape_town');
 });
 
 test('촬영본 분석 수정은 실제 화면 속성을 바꿀 때만 채택한다', async () => {
@@ -514,19 +523,20 @@ test('Mare port survey covers 181 unique ports without replacing primary QA repo
   }
   assert.match(workflow, /ports\.slice\(\(batch - 1\) \* 10, batch \* 10\)/);
   assert.match(workflow, /CityPortVisualIdentity/);
-  assert.match(workflow, /if \(!portBatch\)/);
+  assert.match(workflow, /if \(!portBatch && !staleSource\) \{/);
+  assert.match(workflow, /latest: \(portBatch \|\| staleSource\) \? \(prior\.latest \|\| null\) : record/);
   assert.match(workflow, /STUDIO_PORT_SURVEY_MAIN_CHANGED_RESTART_REQUIRED/);
   assert.match(workflow, /retention-days: 1/);
 });
 
-// [전체 지형] 원본 592 탐험과 27 해역을 기존 실제 장면으로 촬영한다.
+// [전체 지형] 원본 593 탐험과 27 해역을 기존 실제 장면으로 촬영한다.
 test('Mare world survey binds exact site and sea identities and preserves manual controls', () => {
   const workflow=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
   const base='roblox-games/mare-essentia/';
   const sites=fs.readFileSync(base+'src/ReplicatedStorage/Shared/Sites.luau','utf8');
   const ids=[...sites.matchAll(/^\s*\{\s*id\s*=\s*"([a-z0-9_]+)",\s*name\s*=\s*"[^"]+",\s*portId\s*=\s*"([a-z0-9_]+)"/gm)];
-  assert.equal(ids.length,592);
-  assert.equal(new Set(ids.map(m=>m[1])).size,592);
+  assert.equal(ids.length,593);
+  assert.equal(new Set(ids.map(m=>m[1])).size,593);
   const seaDocs=fs.readdirSync(base+'docs/battle_backdrops/naval').filter(n=>n.endsWith('.md'));
   assert.equal(seaDocs.length,27);
   const manual=JSON.parse(fs.readFileSync(base+'tools/devloop/studio-scripts/mare-voyage-manual.json','utf8'));
@@ -536,6 +546,23 @@ test('Mare world survey binds exact site and sea identities and preserves manual
   assert.match(workflow,/NAVAL_SURVEY_WRONG_SEA/);
   assert.match(workflow,/MareNavalSurveyExit/);
   assert.match(workflow,/STUDIO_WORLD_SURVEY_LAST_BATCH_FINISHED/);
+  assert.match(workflow,/sites\.length !== 593/);
+  assert.match(workflow,/assert\(#S==593,\"FIELD_SURVEY_CATALOG_COUNT\"\)/);
+  const generator=workflow.split("$generate = @'\n")[1]?.split("\n          '@")[0];
+  assert.ok(generator,'기존 촬영기 생성 블록');
+  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'mare-survey-tail-'));
+  try {
+    const root=path.resolve(base+'tools/devloop/studio-scripts');
+    for(const [batch,start,end,climate] of [[79,590,593,false],[474,584,588,true],[475,588,593,true]]){
+      const out=path.join(temp,String(batch)+'.json');
+      execFileSync(process.execPath,['-',root,out,String(batch)],{input:generator,encoding:'utf8'});
+      const steps=JSON.parse(fs.readFileSync(out,'utf8'));
+      const frames=steps.filter(x=>x.type==='capture');
+      assert.equal(frames.length,(end-start)*(climate?8:5));
+      for(const id of ids.slice(start,end).map(x=>x[1]))assert.equal(frames.filter(x=>x.name.startsWith('field_'+id+'_')).length,climate?8:5,id);
+      assert.equal(new Set(frames.map(x=>x.name)).size,frames.length);
+    }
+  } finally {fs.rmSync(temp,{recursive:true,force:true});}
 });
 
 // [항구 변형 촬영] 게임 정본의 발전 단계와 반구별 계절을 실제 장면 속성으로 검증한다.
@@ -624,4 +651,478 @@ test('exact Studio retest hashes an inert local file and validates archived orig
   assert.ok(dispatch.includes('contents/runs/$retest_run/checks.json?ref=mare-essentia-studio-frames'));
   assert.ok(dispatch.includes('.scriptPath == $path and .scriptSha256 == $hash'));
   assert.ok(dispatch.includes('STUDIO_EXACT_RETEST_UNVERIFIED=ORIGINAL_EVIDENCE_MISSING'));
+});
+
+test('병합기 경량 QA: 정확한 단독 변경만 허용하고 보호 검사를 유지한다', () => {
+  const workflow = fs.readFileSync('.github/workflows/vibe-qa.yml','utf8');
+  const block = workflow.split('      - name: Resolve exact development QA scope\n')[1].split('\n      - name:')[0];
+  const script = block.split('        run: |\n')[1].split('\n').map(line=>line.replace(/^          /,'')).join('\n');
+  const runnerPath = 'roblox-games/mare-essentia/tests/run.sh';
+  const known = 'tools/devloop/merge_train.py';
+  const root = mkRoot({[runnerPath]:fs.readFileSync(runnerPath,'utf8'),[known]:'original\n','qa/vibe-brain.test.mjs':'original\n','.github/workflows/vibe-qa.yml':'original\n','.github/workflows/vibe-brain.yml':'original\n','assets/game-session.js':'original\n'});
+  const git = (...args)=>execFileSync('git',args,{cwd:root,stdio:['ignore','pipe','pipe']}).toString().trim();
+  try {
+    git('init','-q'); git('config','user.email','qa@example.invalid'); git('config','user.name','QA');
+    git('add','.'); git('commit','-qm','base');
+    const base=git('rev-parse','HEAD');
+    const temp=path.join(root,'.git','qa-tmp'); fs.mkdirSync(temp);
+    const output=path.join(temp,'output');
+    function verify(changes, expected, invalid=false, event='push') {
+      git('checkout','--detach',base);
+      for (const [name,content] of Object.entries(changes)) {
+        const file=path.join(root,name);
+        if(content===null) fs.unlinkSync(file); else {fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,content);}
+      }
+      git('add','.');git('commit','-qm','candidate');
+      const candidate=git('rev-parse','HEAD');
+      if(event==='pull_request') {
+        git('checkout','--detach',base);
+        git('merge','--no-ff','-m','synthetic',candidate);
+      }
+      const head=git('rev-parse','HEAD');
+      fs.writeFileSync(output,'');
+      execFileSync('bash',['-c',script],{cwd:root,env:{...process.env,GITHUB_EVENT_NAME:event,PR_HEAD:event==='pull_request'?candidate:'',PR_BASE:invalid?'0'.repeat(40):base,PUSH_BEFORE:invalid?'0'.repeat(40):base,EVENT_SHA:head,RUNNER_TEMP:temp,GITHUB_OUTPUT:output},stdio:'pipe'});
+      assert.equal(fs.readFileSync(output,'utf8').trim(),'mode='+expected);
+    }
+    verify({[known]:'changed\n'},'maintenance');
+    verify({[known]:'changed\n','qa/vibe-brain.test.mjs':'changed\n'},'maintenance',false,'pull_request');
+    verify({'.github/workflows/vibe-brain.yml':'changed\n'},'maintenance');
+    verify({[known]:'changed\n','assets/game-session.js':'changed\n'},'full');
+    verify({[known]:'changed\n','.github/workflows/vibe-qa.yml':'changed\n'},'full');
+    verify({[known]:null},'full');
+    verify({[known]:'changed\n','tools/unknown.py':'new\n'},'full');
+    verify({'qa/vibe-brain.test.mjs':'changed\n'},'full');
+    verify({[known]:'changed\n'},'full',true);
+    verify({[known]:'changed\n'},'full',true,'pull_request');
+    verify({[known]:'changed\n'},'full',false,'workflow_dispatch');
+  } finally {fs.rmSync(root,{recursive:true,force:true});}
+  for(const name of ['Test recursive development AI protection','Test game kit and session restore','Run integrated regression','Repository hygiene','Test art asset rights gate','Validate changed Roblox source synchronization and package binding']){
+    const step=workflow.split('      - name: '+name+'\n')[1].split('\n      - name:')[0];
+    assert.doesNotMatch(step,/^        if:.*maintenance/m);
+  }
+  assert.match(workflow,/grep -Fxq .*tools\/devloop\/merge_train\.py/);
+});
+
+test('오래된 자동병합 이벤트만 중앙 검사 전 제외하고 미확인 요청은 기존 경로로 보낸다', {skip:process.platform==='win32'}, () => {
+  const flow=fs.readFileSync('.github/workflows/vibe-brain.yml','utf8');
+  const job=flow.split('  maintenance:\n')[1].split('  sync:\n')[0];
+  const step=job.split('      - name: Reject obsolete maintenance events before checkout\n')[1].split('      - uses: actions/checkout@v4')[0];
+  const script=step.split('        run: |\n')[1].split('\n').map(line=>line.startsWith('          ')?line.slice(10):line).join('\n');
+  assert.match(step,/if: github.event_name == 'workflow_run'/);
+  assert.equal((job.match(/if: steps\.maintenance_event\.outputs\.skip != 'true'/g)||[]).length,4);
+  assert.match(job,/node tools\/company-shared-context\.mjs/);
+  assert.match(job,/python3 tools\/devloop\/merge_train\.py --maintenance-ready/);
+  const root=mkRoot({});
+  try{
+    const head='a'.repeat(40), old='b'.repeat(40);
+    const gh=path.join(root,'gh');
+    fs.writeFileSync(gh,'#!/usr/bin/env python3\nimport json,os,sys\nn=sys.argv[-1].split("/")[-1]\nwith open(os.environ["CALLS"],"a") as f: f.write(n+"\\n")\nrow=json.loads(os.environ["ROWS"]).get(n)\nif row is None: sys.exit(1)\nprint(json.dumps(row))\n',{mode:0o755});
+    const event=path.join(root,'event.json'), output=path.join(root,'output'), calls=path.join(root,'calls');
+    const row=(state,sha)=>({state,head:{sha}});
+    const run=(numbers,rows,skip,expectedCalls,sha=head)=>{
+      fs.writeFileSync(event,JSON.stringify({workflow_run:{head_sha:sha,pull_requests:numbers.map(number=>({number}))}}));
+      fs.writeFileSync(output,'');fs.writeFileSync(calls,'');
+      execFileSync('bash',['-ec',script],{env:{...process.env,PATH:root+path.delimiter+process.env.PATH,GITHUB_REPOSITORY:'hans1177/jaewoon-games',GITHUB_EVENT_PATH:event,GITHUB_OUTPUT:output,ROWS:JSON.stringify(rows),CALLS:calls}});
+      assert.equal(fs.readFileSync(output,'utf8'),skip?'skip=true\n':'');
+      assert.equal(fs.readFileSync(calls,'utf8'),expectedCalls);
+    };
+    run([1],{1:row('open',old)},true,'1\n');
+    run([1],{1:row('closed',head)},true,'1\n');
+    run([1],{1:row('open',head)},false,'1\n');
+    run([1,1,2],{1:row('open',old),2:row('open',head)},false,'1\n2\n');
+    run([1,2],{1:row('closed',head),2:row('open',old)},true,'1\n2\n');
+    run([1,2],{1:row('closed',head)},false,'1\n2\n');
+    run([1],{1:row('open','unknown')},false,'1\n');
+    run([],{},false,'');
+    run([true],{},false,'');
+    run([1],{},false,'','invalid');
+  }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+
+// 기존 자동 화면 순환의 실제 후보 검증 및 안전 조건.
+test('바이브 자동 병합: 수동 승인 없이 검사 결과·범위·최신 본판으로 결정', () => {
+  const brain = fs.readFileSync('.github/workflows/vibe-brain.yml','utf8');
+  assert.ok(brain.includes('python3 tools/devloop/merge_train.py --maintenance-ready'));
+  assert.doesNotMatch(brain,/^concurrency:/m);
+  const maintenance = brain.split('  maintenance:\n')[1].split('  sync:\n')[0];
+  assert.match(maintenance,/group: vibe-brain-maintenance\s+cancel-in-progress: false\s+queue: max/);
+  assert.match(maintenance,/MAINTENANCE_EVENT_HEAD:/);
+  assert.match(maintenance,/MAINTENANCE_EVENT_PRS:/);
+  assert.match(brain.split('  sync:\n')[1],/group: vibe-brain\s+cancel-in-progress: false/);
+  const code = "import importlib.util\nspec = importlib.util.spec_from_file_location(\"merge_train\", \"tools/devloop/merge_train.py\")\nm = importlib.util.module_from_spec(spec)\nspec.loader.exec_module(m)\nrepo = \"hans1177/jaewoon-games\"\nsha, base = \"a\"*40, \"b\"*40\npr = {\"state\":\"open\",\"draft\":False,\"mergeable_state\":\"clean\",\"user\":{\"login\":\"hans1177\"},\"head\":{\"sha\":sha,\"repo\":{\"full_name\":repo}},\"base\":{\"sha\":base,\"ref\":\"main\",\"repo\":{\"full_name\":repo}},\"body\":\"\",\"changed_files\":2}\nfiles = [{\"filename\":p,\"status\":\"modified\"} for p in [\"tools/vibe-brain.mjs\",\"qa/vibe-brain.test.mjs\"]]\nruns = [{\"id\":i,\"path\":\".github/workflows/\"+p,\"event\":\"pull_request\",\"head_sha\":sha,\"head_repository\":{\"full_name\":repo},\"pull_requests\":[{\"number\":1,\"head\":{\"sha\":sha},\"base\":{\"sha\":base}}],\"status\":\"completed\",\"conclusion\":\"success\"} for i,p in enumerate([\"vibe-qa.yml\",\"vibe-regression.yml\",\"game-development-sync.yml\", \"company-security-immune.yml\", \"main-write-guard.yml\"],1)]\ndef simulate(mode):\n    calls=[]\n    design = mode in (\"design\", \"design_missing\")\n    design_file = {\"filename\":\"tools/company-nemotron-design-review.mjs\",\"status\":\"modified\"}\n    def gh(path, method=\"GET\", fields=None):\n        if path.startswith(\"search/issues?\"):\n            assert \"OWNER_AUTO_MERGE\" not in path\n            return 0,{\"items\":[{\"number\":1}],\"total_count\":648}\n        if path.endswith(\"/files?per_page=100\"):\n            return 0, files + ([design_file] if design else [{\"filename\":\".github/workflows/bad.yml\",\"status\":\"modified\"}] if mode==\"scope\" else [])\n        if \"/actions/runs?\" in path:\n            rows = runs[:-1] if mode==\"missing\" else [r for r in runs if not r[\"path\"].endswith(\"company-security-immune.yml\")] if mode==\"security_missing\" else [r for r in runs if not r[\"path\"].endswith(\"main-write-guard.yml\")] if mode==\"guard_missing\" else [dict(r, conclusion=\"skipped\") if r[\"path\"].endswith(\"company-security-immune.yml\") else r for r in runs] if mode==\"security_skipped\" else runs\n            if mode==\"design\":\n                rows = rows + [dict(runs[0], id=6, path=\".github/workflows/devloop-gates.yml\")]\n            return 0,{\"workflow_runs\":rows}\n        if path.endswith(\"/git/ref/heads/main\"): return 0,{\"object\":{\"sha\":base if mode!=\"stale\" else \"c\"*40}}\n        if path.endswith(\"/merge\"):\n            assert fields=={\"merge_method\":\"squash\",\"sha\":sha}\n            calls.append(\"merge\"); return 0,{\"merged\":True,\"sha\":\"d\"*40}\n        if path.endswith(\"/dispatches\"): calls.append(\"dispatch\"); return 0,{}\n        if path.endswith(\"/pulls/1\"):\n            row=dict(pr)\n            if design or mode==\"scope\": row[\"changed_files\"]=3\n            if mode==\"bot\": row[\"user\"]={\"login\":\"github-actions[bot]\"}\n            if mode==\"draft\": row[\"draft\"]=True\n            if mode==\"foreign\": row[\"head\"]={\"sha\":sha,\"repo\":{\"full_name\":\"foreign/fork\"}}\n            return 0,row\n        raise AssertionError(path)\n    m.gh=gh\n    assert m.maintenance_ready(repo)==0\n    assert calls==([\"merge\",\"dispatch\"] if mode in (\"ok\",\"design\") else []), (mode,calls)\nfor mode in [\"ok\",\"missing\",\"security_missing\",\"guard_missing\",\"security_skipped\",\"stale\",\"scope\",\"bot\",\"draft\",\"foreign\",\"design\",\"design_missing\"]: simulate(mode)\nruns[0][\"conclusion\"]=\"failure\"\nsimulate(\"failure\")\nruns[0][\"conclusion\"]=\"success\"\nruns[0][\"status\"]=\"in_progress\"\nsimulate(\"pending\")\n";
+  execFileSync('python3',['-c',code],{stdio:'pipe'});
+});
+
+test('마레 자동 병합: 브랜치 갱신 실패 상태만 기록하고 응답 비공개 유지', () => {
+  const code = String.raw`
+import contextlib, importlib.util, io, subprocess
+from unittest.mock import patch
+spec=importlib.util.spec_from_file_location('merge_train','tools/devloop/merge_train.py')
+m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+path='repos/hans1177/jaewoon-games/pulls/17040/update-branch'
+for rc,err,expected in [(1,'gh: denied private-response (HTTP 403)','403'),(1,'gh: conflict private-response (HTTP 422)','422'),(1,'private-response network failure','UNKNOWN'),(0,'','')]:
+    stream=io.StringIO()
+    with patch.object(m.subprocess,'run',return_value=subprocess.CompletedProcess([],rc,'{}',err)):
+        with contextlib.redirect_stdout(stream):
+            result=m.gh(path,'PUT',{'expected_head_sha':'a'*40},token='private-token')
+    assert result==(rc,{}),result
+    assert stream.getvalue()==('MAINTENANCE_AUTO_MERGE_REFRESH_HTTP=17040:'+expected+'\n' if expected else ''),stream.getvalue()
+    assert 'private-response' not in stream.getvalue() and 'private-token' not in stream.getvalue()
+with patch.object(m.subprocess,'run',return_value=subprocess.CompletedProcess([],1,'{}','gh: denied (HTTP 403)')):
+    stream=io.StringIO()
+    with contextlib.redirect_stdout(stream):m.gh(path,'GET')
+    assert not stream.getvalue()
+`;
+  execFileSync('python3',['-c',code],{stdio:'pipe'});
+});
+
+test('마레 자동 병합: 신뢰된 원본 수정 범위와 독립 검사 전부 필요', () => {
+  const code = String.raw`
+import importlib.util, os
+spec=importlib.util.spec_from_file_location("merge_train","tools/devloop/merge_train.py")
+m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+repo="hans1177/jaewoon-games";sha="a"*40;base="b"*40
+paths=["game-development-sync.yml","company-security-immune.yml","main-write-guard.yml","owner-roblox-dedicated-private-experiences.yml"]
+def simulate(mode):
+    calls=[]; main_reads=[]
+    validated = mode in ("stale_validated", "approval_stale_validated")
+    if validated: os.environ["MAINTENANCE_VALIDATED_MAIN"]=base
+    else: os.environ.pop("MAINTENANCE_VALIDATED_MAIN",None)
+    os.environ["MARE_MAINTENANCE_REFRESH_TOKEN"] = "" if mode=="stale_noauth" else "test-app-token"
+    os.environ["MAINTENANCE_EVENT_HEAD"] = ("c"*40 if mode=="event_stale" else sha) if mode.startswith("event_") else ""
+    os.environ["MAINTENANCE_EVENT_PRS"] = "[1,1]" if mode!="event_invalid" else "[true]"
+    files=["tools/devloop/assets_wanted.py","qa/company-roblox-dedicated-experience.test.mjs"]
+    if mode in ("visual","visual_missing","visual_noqa"):
+        files+=["tools/devloop/studio_report.py","roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md"]
+    if mode=="visual_noqa":files.remove("qa/company-roblox-dedicated-experience.test.mjs")
+    if mode=="noqa":files=files[:1]
+    if mode=="unrelated":files+=["roblox-games/mare-essentia/src/ServerScriptService/Combat.server.luau"]
+    pr={"state":"open","draft":False,"mergeable_state":"clean","user":{"login":"hans1177"},"head":{"sha":sha,"repo":{"full_name":repo}},"base":{"sha":base,"ref":"main","repo":{"full_name":repo}},"changed_files":len(files)}
+    if mode in ("unstable","unstable_pending","approval_stale","approval_current","approval_failure","approval_foreign"):pr["mergeable_state"]="unstable"
+    def gh(path,method="GET",fields=None,*,token=None):
+        if not path.endswith("/update-branch"): assert token is None
+        if path.startswith("search/issues?"):
+            assert not mode.startswith("event_")
+            assert "base%3Amain" in path and "draft%3Afalse" in path
+            return 0,{"items":[{"number":1},{"number":2}] if validated else [{"number":1}]}
+        if path.endswith("/files?per_page=100"):
+            assert mode!="large_scope"
+            return 0,[{"filename":p,"status":"modified"} for p in files]
+        if "/actions/runs?" in path:
+            rows=[{"id":i,"path":".github/workflows/"+p,"event":"pull_request","head_sha":sha,"head_repository":{"full_name":repo},"pull_requests":[{"number":1,"head":{"sha":sha},"base":{"sha":base}}],"status":"completed","conclusion":"success"} for i,p in enumerate(paths,1)]
+            if mode in ("visual","visual_missing","visual_noqa"):
+                for path in (["devloop-gates.yml","vibe-qa.yml"] if mode!="visual_missing" else ["vibe-qa.yml"]):
+                    rows.append(dict(rows[0],id=len(rows)+1,path=".github/workflows/"+path))
+            if mode=="missing":rows=rows[:-1]
+            if mode.startswith("approval_"):
+                for row in rows:
+                    row.update(conclusion="action_required",actor={"login":"github-actions[bot]"})
+                if mode=="approval_failure": rows[1]["conclusion"]="failure"
+                if mode=="approval_foreign": rows[1]["actor"]={"login":"other"}
+            if mode=="failure":rows[1]["conclusion"]="failure"
+            if mode in ("pending","unstable_pending","stale_pending"):rows[2]["status"]="in_progress"
+            return 0,{"workflow_runs":rows}
+        if path.endswith("/git/ref/heads/main"):
+            main_reads.append(path)
+            return 0,{"object":{"sha":"c"*40 if (validated and len(main_reads)>1) or mode in ("stale","stale_pending","stale_noauth","approval_stale","approval_failure","approval_foreign") else base}}
+        if "/compare/" in path:
+            assert path.endswith(("b" if mode=="approval_current" else "c")*40+"..."+sha)
+            return 0,{"behind_by":0 if mode=="approval_current" else 1}
+        if path.endswith("/update-branch"):
+            assert method=="PUT" and fields=={"expected_head_sha":sha} and token=="test-app-token"
+            calls.append("refresh");return 0,{}
+        if path.endswith("/pulls/1"):
+            assert mode!="event_invalid"
+            return 0,dict(pr,changed_files=101) if mode=="large_scope" else pr
+        if path.endswith("/merge"):calls.append("merge");return 0,{"merged":True,"sha":"c"*40}
+        if path.endswith("/dispatches"):assert "owner-mare-essentia-assets.yml" in path;calls.append("dispatch");return 0,{}
+        raise AssertionError(path)
+    m.gh=gh
+    assert m.maintenance_ready(repo)==0
+    assert calls==(["merge","dispatch"] if mode in ("ok","visual","event_ok") else ["refresh"] if mode in ("stale","approval_stale") else []),(mode,calls)
+    if validated: assert len(main_reads)==2,(mode,main_reads)
+    os.environ.pop("MAINTENANCE_VALIDATED_MAIN",None)
+for mode in ("ok","noqa","unrelated","missing","failure","pending","visual","visual_missing","visual_noqa","unstable","unstable_pending","stale","stale_pending","stale_noauth","approval_stale","approval_current","approval_failure","approval_foreign","event_ok","event_stale","event_invalid","large_scope","stale_validated","approval_stale_validated"):simulate(mode)
+`;
+  execFileSync('python3',['-c',code],{stdio:'pipe'});
+});
+
+test('마레 경량화와 주민 등록의 정확한 파일 조합만 기존 자동 병합 대상', () => {
+  const code = String.raw`
+import importlib.util, os
+spec=importlib.util.spec_from_file_location("merge_train","tools/devloop/merge_train.py")
+m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+repo="hans1177/jaewoon-games";sha="a"*40;base="b"*40
+os.environ.pop("MAINTENANCE_EVENT_HEAD",None)
+light=[".github/workflows/devloop-gates.yml","qa/mare-essentia-datastore-name.test.mjs","roblox-games/mare-essentia/tests/run.sh"]
+resident=[".github/workflows/devloop-gates.yml",".github/workflows/owner-mare-essentia-assets.yml","qa/vibe-engine-v8.test.mjs","tools/devloop/register_asset.py","tools/devloop/glb_preview.py","tools/mare-essentia-upload-assets.mjs"]
+checks=["game-development-sync.yml","company-security-immune.yml","main-write-guard.yml","devloop-gates.yml","vibe-qa.yml"]
+def simulate(scope,mode):
+    calls=[]
+    files=list(scope)
+    if mode=="extra": files.append("company-learning/platform-release-roadmap.json")
+    if mode=="partial": files=[p for p in files if not p.startswith("qa/")]
+    required=checks+(["vibe-regression.yml"] if scope==resident else [])
+    pr={"state":"open","draft":False,"mergeable_state":"clean","user":{"login":"hans1177"},"head":{"sha":sha,"repo":{"full_name":repo}},"base":{"sha":base,"ref":"main","repo":{"full_name":repo}},"changed_files":len(files)}
+    def gh(path,method="GET",fields=None,*,token=None):
+        if path.startswith("search/issues?"):return 0,{"items":[{"number":1}]}
+        if path.endswith("/files?per_page=100"):return 0,[{"filename":p,"status":"modified"} for p in files]
+        if "/actions/runs?" in path:
+            rows=[{"id":i,"path":".github/workflows/"+p,"event":"pull_request","head_sha":sha,"head_repository":{"full_name":repo},"pull_requests":[{"number":1,"head":{"sha":sha},"base":{"sha":base}}],"status":"completed","conclusion":"success"} for i,p in enumerate(required,1)]
+            if mode=="missing":rows.pop()
+            if mode=="failed":rows[1]["conclusion"]="failure"
+            if mode=="pending":rows[3]["status"]="in_progress"
+            return 0,{"workflow_runs":rows}
+        if path.endswith("/git/ref/heads/main"):return 0,{"object":{"sha":base}}
+        if path.endswith("/pulls/1"):return 0,pr
+        if path.endswith("/merge"):
+            assert fields=={"merge_method":"squash","sha":sha}
+            calls.append("merge");return 0,{"merged":True,"sha":"c"*40}
+        if path.endswith("/dispatches"):
+            assert ("owner-mare-essentia-assets.yml" if scope==resident else "studio-autoqa.yml") in path
+            calls.append("dispatch");return 0,{}
+        raise AssertionError(path)
+    m.gh=gh
+    assert m.maintenance_ready(repo)==0
+    assert calls==(["merge","dispatch"] if mode=="ok" else []),(scope,mode,calls)
+for scope in (light,resident):
+    for mode in ("ok","extra","partial","missing","failed","pending"):simulate(scope,mode)
+`;
+  execFileSync('python3',['-c',code],{stdio:'pipe'});
+});
+
+test('일반 게임 개발 범위 자동병합과 보호 대상', () => {
+  const code = String.raw`
+import importlib.util,os
+spec=importlib.util.spec_from_file_location("merge_train","tools/devloop/merge_train.py")
+m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+repo="hans1177/jaewoon-games";sha="a"*40;base="b"*40
+os.environ.pop("MAINTENANCE_EVENT_HEAD",None)
+os.environ["MARE_MAINTENANCE_REFRESH_TOKEN"]="test-app-token"
+sync="game-development-sync.yml";security="company-security-immune.yml";vibe="vibe-qa.yml";gates="devloop-gates.yml";guard="main-write-guard.yml";reg="vibe-regression.yml"
+def simulate(files,checks,expected,mode="ok"):
+    calls=[]
+    pr={"state":"open","draft":False,"mergeable_state":"behind" if mode=="behind" else "clean","user":{"login":"hans1177"},"head":{"sha":sha,"repo":{"full_name":repo}},"base":{"sha":base,"ref":"main","repo":{"full_name":repo}},"changed_files":len(files)}
+    def gh(path,method="GET",fields=None,*,token=None):
+        if path.startswith("search/issues?"):return 0,{"items":[{"number":1}]}
+        if path.endswith("/files?per_page=100"):return 0,[f if isinstance(f,dict) else {"filename":f,"status":"modified"} for f in files]
+        if "/actions/runs?" in path:
+            rows=[{"id":i,"path":".github/workflows/"+p,"event":"pull_request","head_sha":sha,"head_repository":{"full_name":repo},"pull_requests":[{"number":1,"head":{"sha":sha},"base":{"sha":base}}],"status":"completed","conclusion":"success"} for i,p in enumerate(checks,1)]
+            if mode=="failed":rows[0]["conclusion"]="failure"
+            if mode=="pending":rows[0]["status"]="in_progress"
+            if mode=="missing":rows.pop()
+            return 0,{"workflow_runs":rows}
+        if path.endswith("/git/ref/heads/main"):return 0,{"object":{"sha":base}}
+        if path.endswith("/pulls/1"):return 0,pr
+        if "/compare/" in path:return 0,{"behind_by":1}
+        if path.endswith("/update-branch"):
+            assert fields=={"expected_head_sha":sha} and token=="test-app-token"
+            calls.append("refresh");return 0,{}
+        if path.endswith("/merge"):
+            assert fields=={"merge_method":"squash","sha":sha}
+            calls.append("merge");return 0,{"merged":True,"sha":"c"*40}
+        if path.endswith("/dispatches"):
+            calls.append(path.split("/")[-2]);return 0,{}
+        raise AssertionError(path)
+    m.gh=gh
+    assert m.maintenance_ready(repo)==0
+    assert calls==expected,(files,mode,calls,expected)
+native="company-roblox-source-drift-sync.yml"
+web=[{"filename":"web-games/new-game/src/new-ui.js","status":"added"}]
+rb=["roblox-games/fantasy-survival/src/NewCombat.luau"]
+mare=["roblox-games/mare-essentia/src/ServerScriptService/NewQuest.luau"]
+simulate(web,[sync],[])
+simulate(rb+web,[sync,vibe],[])
+simulate(["qa/vibe-browser-smoke.mjs"],[sync,vibe,reg],[])
+simulate(rb,[sync,vibe],["merge",native])
+simulate(mare,[sync,vibe,gates],["merge","studio-autoqa.yml",native])
+simulate(["assets/shared/characters/new.glb"],[sync,vibe],["merge",native])
+simulate(["tools/devloop/new_game_validator.py","qa/vibe-new-game.test.mjs"],[sync,security,vibe,reg],["merge",native])
+simulate(["tools/devloop/merge_train.py","qa/vibe-brain.test.mjs"],[sync,security,vibe,reg,guard],["merge",native])
+simulate(rb,[sync,vibe],["refresh"],"behind")
+for mode in ("missing","failed","pending"):simulate(rb,[sync,vibe],[],mode)
+simulate(rb,[sync,security,vibe],[],"failed")
+for bad in ("company-learning/platform-release-roadmap.json","tools/company-security-steward.mjs",".github/workflows/owner-new-experience.yml","unity-games/test/main.cs","web-games/test/.env","assets/vibe-company-development-flow.js","qa/company-security-steward.test.mjs"):
+    simulate(rb+[bad],[sync,security,vibe,gates,guard,reg],[])
+simulate([{"filename":"roblox-games/test/src/new.luau","previous_filename":"roblox-games/test/src/old.luau","status":"renamed"}],[sync,security,vibe],["merge",native])
+simulate([{"filename":"roblox-games/test/src/new.luau","previous_filename":"roblox-games/other/src/old.luau","status":"renamed"}],[sync,security,vibe],[])
+simulate([{"filename":"roblox-games/test/src/save.luau","status":"removed"}],[sync,security,vibe],[])
+simulate(["tools/devloop/new_game_validator.py"],[sync,security,vibe],[])
+`;
+  execFileSync('python3',['-c',code],{stdio:'pipe'});
+  const brain=fs.readFileSync('.github/workflows/vibe-brain.yml','utf8');
+  assert.doesNotMatch(brain.split('  maintenance:\n')[1].split('  sync:\n')[0],/startsWith\(github.event.workflow_run.head_branch, 'mare-'\)/);
+  assert.match(brain,/node tools\/company-shared-context\.mjs/);
+});
+
+test('visual brain candidate uses existing QA, exact Studio and guarded merge', () => {
+  const brain = fs.readFileSync('.github/workflows/vibe-brain.yml', 'utf8');
+  const studio = fs.readFileSync('.github/workflows/devloop-studio.yml', 'utf8');
+  assert.ok(brain.includes('BRAIN_VISUAL_STUDIO_RECHECK=DISPATCHED'));
+  assert.ok(brain.includes('BRAIN_VISUAL_AUTO_MERGE=OWNER_SWITCH_OFF'));
+  assert.ok(brain.includes('BRAIN_VISUAL_QA_DISPATCHED'));
+  assert.ok(studio.includes('BRAIN_VISUAL_BASELINE_UNVERIFIED'));
+  assert.ok(studio.includes('BRAIN_VISUAL_CANDIDATE_PARENT_MISMATCH'));
+  assert.ok(studio.includes('BRAIN_VISUAL_DIFF_NOT_VISUAL_ONLY'));
+  assert.ok(studio.includes('BRAIN_VISUAL_QA_UNVERIFIED'));
+  assert.ok(studio.includes('DESIGN_AUTO_MERGE=BLOCKED_VISUAL_QA'));
+  assert.ok(studio.includes('--match-head-commit'));
+  assert.ok(studio.includes('BRAIN_VISUAL_POST_MERGE_RECHECK=DISPATCHED'));
+});
+test('automatic visual diff rejects incomplete, protected and nonvisual changes', async () => {
+  const {validateBrainVisualDiff} = await import('../tools/company-nemotron-design-review.mjs');
+  const check = (patch, additions=1, deletions=1) => validateBrainVisualDiff([{status:'modified', patch, additions, deletions}]);
+  assert.equal(check('@@ -1 +1 @@\n-frame.TextSize = 14\n+frame.TextSize = 18'), true);
+  assert.equal(check('@@ -1 +1,2 @@\n-frame.TextSize = 14\n+frame.TextSize = 18\n+reward = 100',2), false);
+  assert.equal(check('@@ -1 +1 @@\n-Humanoid.Health = 10\n+Humanoid.Health = 20'), false);
+  assert.equal(check('@@ -1 +1 @@\n-local x = 1\n+local x = 2'), false);
+  assert.equal(check('@@ -1 +1 @@\n-frame.TextSize = 14\n+frame.TextSize = 18',2,2), false);
+});
+
+test('무료 이미지 모델 없이 기존 Studio 자체 측정·동일 근거 재사용·이전 회차 비교를 수행한다', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vibe-local-visual-'));
+  try {
+    const generate = (value) => execFileSync('python3', ['-c',
+      'from PIL import Image; import sys; Image.new("RGB",(32,18),(int(sys.argv[2]),)*3).save(sys.argv[1])',
+      path.join(dir,'tab_trade-0.png'), String(value)]);
+    const manifest = () => {
+      const file = path.join(dir,'tab_trade-0.png');
+      fs.copyFileSync(file, path.join(dir,'tab_harbor-0.png'));
+      const sha256 = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+      return ['tab_trade-0.png','tab_harbor-0.png'].map(name=>({name,sha256,width:32,height:18}));
+    };
+    const checks = (runId, rows) => ({runId,sourceRevision:'a'.repeat(40),scriptSha256:'b'.repeat(64),
+      result:'PASS',errors:[],captureArtifact:{runId,retentionDays:1},screenshotComparison:rows,
+      screenshotFrameAudit:{checked:rows.length,invalid:0},summary:{capturedFrames:rows.length}});
+    generate(10);
+    const rows = manifest(), first = measureStudioFrames(checks('12345', rows),dir);
+    assert.equal(first.status,'MEASURED_NOT_SEMANTIC');
+    assert.equal(first.uniqueImages,1);
+    assert.equal(first.flags,2);
+    assert.equal(first.frames[rows[0].name].mean,10);
+    assert.equal(first.frames[rows[0].name].contrast,0);
+    assert.equal(first.frames[rows[0].name].flat,1);
+    assert.equal(first.frames[rows[0].name].flatBorders,4);
+    assert.equal(measureStudioFrames(checks('12345',rows),dir,first),first);
+    generate(90);
+    const next = manifest().map((row,i)=>({...row,baseline:{runId:'12345',name:rows[i].name,sha256:rows[i].sha256}}));
+    const second = measureStudioFrames(checks('12346',next),dir,first);
+    assert.equal(second.compared,2);
+    assert.equal(second.frames[rows[0].name].delta.pixelDifference,80);
+    assert.equal(second.frames[rows[0].name].delta.mean,80);
+    const mismatch = next.map(row=>({...row,baseline:{...row.baseline,sha256:'f'.repeat(64)}}));
+    assert.equal(measureStudioFrames(checks('12347',mismatch),dir,first).compared,0);
+    assert.equal(measureStudioFrames(checks('12348',rows),dir),null,'변조된 실제 이미지 거부');
+    assert.equal(measureStudioFrames({...checks('12349',next),screenshotFrameAudit:{checked:2,invalid:1}},dir),null);
+    assert.equal(measureStudioFrames(checks('12350',[{...next[0],name:'../tab_trade-0.png'}]),dir),null);
+    const ledger = recordAttempt({...emptyBrainLedger(),localVisual:second},{ok:false,skipped:'무료 모델 없음'});
+    assert.deepEqual(ledger.localVisual,second);
+    assert.equal(ledger.visualCoverage,undefined,'수치 분석을 외부 의미 판정으로 기록하지 않는다');
+    const code = fs.readFileSync('tools/vibe-brain.mjs','utf8');
+    assert.match(code,/const studioVisual = arg\('studio-ref'\) \? readStudioVisualOrder/);
+    assert.match(code,/const visual = ranked\.some\(p => p\.acceptsImages\) \? studioVisual : null/);
+    assert.match(code,/if \(localState\.result\) ledger\.localVisual = localState\.result/);
+  } finally { fs.rmSync(dir,{recursive:true,force:true}); }
+});
+
+test('자체 시각 단서는 실제 모델 키·각도·해시를 대조하고 외부 모델 없이 격리 카메라 후보를 생성한다',async()=>{
+  const file='roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DevChecks.luau';
+  const source='function C.stageShip(name,groupName,view)\n\tif groupName then\n\t\tassert(game:GetService("RunService"):IsStudio(), "REVIEW_STUDIO_ONLY")\n\t\tworkspace:SetAttribute("ShotCF", CFrame.lookAt(cf.Position + direction * distance, cf.Position))\n\tend\nend\n';
+  const root=mkRoot({[file]:source});
+  try {
+    const report={sourceRevision:'a'.repeat(40),log:[]};
+    const measured={status:'MEASURED_NOT_SEMANTIC',sourceRevision:report.sourceRevision,baselinePassed:true,runId:'12345',scriptSha256:'b'.repeat(64),frames:{}};
+    for(const [i,animal] of ['chicken','horse'].entries()) for(const [j,angle] of ['front','side'].entries()){
+      const step=10+i*10+j*2,label='review_animals_'+animal+'_'+angle;
+      report.log.push({step,out:'REVIEW_REGISTERED_ONLY Animals/'+animal+' '+angle+' size=22.0, 33, 44\ntext'},{step:step+1,capture:label});
+      measured.frames[label+'-0.jpg']={sha256:(j?'d':'c').repeat(64),mean:90,contrast:40,flag:''};
+    }
+    const scenario={path:'roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json',runId:'12345',sha256:'b'.repeat(64)};
+    measured.findings=diagnoseStudioFrames(measured,report,root);
+    assert.equal(measured.findings.length,2);
+    assert.ok(measured.findings.every(x=>x.kind==='CROSS_SUBJECT_IDENTICAL_FRAME'&&x.semantic==='CAPTURE_IDENTITY_SUSPECT'&&x.sourceFile===file));
+    assert.equal(localStudioCandidate({...measured,baselinePassed:false},report,root,scenario),null);
+    assert.equal(localStudioCandidate(measured,report,root,{...scenario,runId:'12346'}),null);
+    assert.equal(localStudioCandidate({...measured,findings:measured.findings.slice(0,1)},report,root,scenario),null);
+    // 두 각도에 공통인 닭/말 외에 각도별로 다른 대상이 같은 이미지에 섞인 실제 다중 그룹.
+    const multi = measured.findings.map((finding,i)=>({...finding,rows:[
+      {...finding.rows[0],key:'Animals/'+(i?'sheep':'cow'),label:'review_animals_'+(i?'sheep':'cow')+'_'+finding.rows[0].angle},
+      ...finding.rows
+    ]}));
+    const multiCandidate=localStudioCandidate({...measured,findings:multi},report,root,scenario);
+    assert.ok(multiCandidate?.localCandidate);
+    assert.deepEqual(new Set(multiCandidate.labels),new Set(['review_animals_chicken_front','review_animals_horse_front','review_animals_chicken_side','review_animals_horse_side']));
+    const reordered=localStudioCandidate({...measured,findings:multi.slice().reverse().map(f=>({...f,rows:f.rows.slice().reverse()}))},report,root,scenario);
+    assert.equal(reordered.order.fingerprint,multiCandidate.order.fingerprint,'그룹·대상 순서와 무관한 후보 식별자');
+    const disjoint=multi.map((f,i)=>i?{...f,rows:f.rows.map((row,j)=>({...row,key:'Animals/other'+j,label:'review_animals_other'+j+'_'+row.angle}))}:f);
+    assert.equal(localStudioCandidate({...measured,findings:disjoint},report,root,scenario),null,'각도 사이 공통 대상 쌍이 없으면 후보 금지');
+    const candidate=localStudioCandidate(measured,report,root,scenario);
+    assert.ok(candidate.localCandidate);
+    assert.equal(candidate.parsed.edits.length,1);
+    assert.equal(fs.readFileSync(path.join(root,file),'utf8'),source,'후보 생성만으로 원본 변경 금지');
+    const result=await runBrain({orders:[],ledger:emptyBrainLedger(),root,visual:candidate,llm:async()=>{throw Error('외부 호출 금지');}});
+    assert.equal(result.ok,true);
+    assert.equal(result.provider,'vibe-local');
+    assert.match(fs.readFileSync(path.join(root,file),'utf8'),/camera\.Focus = CFrame\.new\(cf\.Position\)/);
+    assert.equal(localStudioCandidate(measured,report,root,scenario),null,'같은 코드 재수정 금지');
+    const wrong={...report,sourceRevision:'e'.repeat(40)};
+    assert.deepEqual(diagnoseStudioFrames(measured,wrong,root),[]);
+  }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+
+test('주민 사진의 실제 프로필·자세 로그와 동일 이미지 대조는 진단만 하고 카메라 후보로 승격하지 않는다',()=>{
+  const root=mkRoot({});
+  try {
+    const revision='a'.repeat(40), sha='c'.repeat(64);
+    const report={sourceRevision:revision,log:[
+      {step:1,out:'REVIEW_RESIDENT_REGISTERED_ONLY korea_female actualHair=bun'},
+      {step:2,out:'REVIEW_MOTION_APPLIED korea_female attack'},
+      {step:3,out:'REVIEW_RESIDENT_VIEW front hair=bun'},
+      {step:4,capture:'review_resident_korea_female_attack'},
+      {step:5,out:'REVIEW_MOTION_APPLIED korea_female hurt'},
+      {step:6,out:'REVIEW_RESIDENT_VIEW front hair=bun'},
+      {step:7,capture:'review_resident_korea_female_hurt'},
+      {step:8,out:'REVIEW_RESIDENT_REGISTERED_ONLY nordic_female actualHair=braid'},
+      {step:9,out:'REVIEW_RESIDENT_VIEW front hair=braid'},
+      {step:10,capture:'review_resident_nordic_female_front'},
+      {step:11,capture:'review_resident_fake_front'}
+    ]};
+    const frames=Object.fromEntries(report.log.filter(x=>x.capture).map(x=>[x.capture+'-0.jpg',{sha256:sha}]));
+    const measured={status:'MEASURED_NOT_SEMANTIC',sourceRevision:revision,frames,baselinePassed:true,runId:'12345',scriptSha256:'b'.repeat(64)};
+    measured.findings=diagnoseStudioFrames(measured,report,root);
+    assert.equal(measured.findings.length,1);
+    assert.equal(measured.findings[0].kind,'RESIDENT_IDENTICAL_FRAME');
+    assert.equal(measured.findings[0].rows.length,3);
+    assert.equal(localStudioCandidate(measured,report,root,{runId:'12345',sha256:measured.scriptSha256}),null);
+  } finally {fs.rmSync(root,{recursive:true,force:true});}
+});
+
+test('공통 카메라 수정은 선택 네 장 외 다른 등록 모델의 중복이 남아도 승인하지 않는다',()=>{
+  const beforeRevision='a'.repeat(40),candidateRevision='b'.repeat(40),scriptSha='c'.repeat(64),baseRun='12345';
+  const sourceFile='roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DevChecks.luau';
+  const subjects=['chicken','horse','cow','sheep'],angles=['front','side'];
+  const labels=['review_animals_chicken_front','review_animals_horse_front','review_animals_chicken_side','review_animals_horse_side'];
+  function sample(revision,runId,after,residual){
+    const log=[],screenshotComparison=[],frames={};
+    for(const [i,key] of subjects.entries()) for(const [j,angle] of angles.entries()){
+      const label='review_animals_'+key+'_'+angle,name=label+'-0.jpg',step=10+i*10+j*2;
+      const sha256=crypto.createHash('sha256').update(after&&!(residual&&i>=2)?label:'shared:'+j).digest('hex');
+      const frame={name,sha256,width:100,height:100};
+      log.push({step,out:'REVIEW_REGISTERED_ONLY Animals/'+key+' '+angle+' size=1, 2, 3'},{step:step+1,capture:label});
+      screenshotComparison.push(frame);
+      frames[name]={...frame,layout:(after?['20','a0','40','c0'][i]:'50').repeat(576),flag:'',contrast:50,flat:0.2};
+    }
+    const summary={capturedFrames:8,plannedFrames:8,plannedSteps:16,completedSteps:16,plannedClicks:0,successfulClicks:0};
+    return {report:{sourceRevision:revision,errors:[],consoleCapture:{errorCount:0},log,summary},
+      checks:{sourceRevision:revision,runId,result:'PASS',scriptSha256:scriptSha,scriptPath:'roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json',errors:[],summary,screenshotComparison,screenshotFrameAudit:{invalid:0,checked:8}},
+      metrics:{status:'MEASURED_NOT_SEMANTIC',frames}};
+  }
+  const before=sample(beforeRevision,baseRun,false,false);
+  const proofSha=crypto.createHash('sha256').update(beforeRevision+':'+sourceFile+':'+labels.join(',')).digest('hex');
+  const verify=after=>verifyLocalCaptureRepair({beforeReport:before.report,afterReport:after.report,beforeChecks:before.checks,afterChecks:after.checks,beforeRevision,candidateRevision,labels,scriptSha,baseRun,proofSha,beforeMetrics:before.metrics,afterMetrics:after.metrics});
+  assert.equal(verify(sample(candidateRevision,'12346',true,true)),null);
+  const fixed=verify(sample(candidateRevision,'12346',true,false));
+  assert.ok(fixed);
+  assert.equal(fixed.afterDuplicatePairs,0);
+  assert.equal(fixed.beforeDuplicatePairs,12);
 });

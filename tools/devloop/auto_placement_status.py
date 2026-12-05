@@ -82,7 +82,15 @@ def main():
     for i, r in enumerate(todo, 1):
         md.append(f'| {i} | `{r["file"]}` | {r["scene"]} | {r["owner"]} | {r["purpose"]} |')
     os.makedirs(os.path.dirname(BOARD), exist_ok=True)
-    open(BOARD, "w", encoding="utf-8").write("\n".join(md) + "\n")
+    # 내용 변화 없는 정기 회차는 기존 갱신 시각과 파일 바이트를 보존한다.
+    previous = []
+    if os.path.isfile(BOARD):
+        with open(BOARD, encoding="utf-8") as handle:
+            previous = handle.read().splitlines()
+    if not (len(previous) > 2 and previous[2].startswith("갱신: ") and
+            previous[:2] == md[:2] and previous[3:] == md[3:]):
+        with open(BOARD, "w", encoding="utf-8") as handle:
+            handle.write("\n".join(md) + "\n")
 
     # 무료 원본 자동 탐색 장부와 맞추기(기존 형식 유지, auto-slot- 항목만 교체)
     seed = []

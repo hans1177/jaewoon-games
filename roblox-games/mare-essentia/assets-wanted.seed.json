@@ -15,8 +15,10 @@
     "purpose": "문화권별 의상 아이템(셔츠·바지·모자) 실물 모델",
     "status": "missing",
     "candidates": [
-      "Quaternius 의상 팩(CC0)",
-      "Kenney Mini Characters(CC0)"
+      "MakeHuman Community dress01 CC0, Mindfront mindfront_kimono: 일본 여성 복장 원본 검토 후보 https://static.makehumancommunity.org/assets/assetpacks/dress01.html (원본 다운로드·해시·시대·착용 확인 전 승인 금지)",
+      "MakeHuman Community suits02 CC0, Donitz donitz_monk_robe 및 donitz_monk_robe_hood: 서유럽 성직 복장 원본 검토 후보 https://www.makehumancommunity.org/assets/assetpacks/suits02.html (실물·시대 확인 전 승인 금지)",
+      "Quaternius 의상 팩(CC0) https://quaternius.com/packs/modularcharacteroutfitsfantasy.html (무료 배포분만, 근세 복장과 일치하는 개별 메시만 검토)",
+      "Kenney Mini Characters(CC0) (문화권·시대 불일치 시 제외)"
     ],
     "inboxPath": "assets/inbox/People/"
   },
@@ -32,7 +34,7 @@
   },
   {
     "id": "culture-landmarks",
-    "localAcquisition": [{"sourceId":"kenney-fantasy-town-kit"}],
+    "localAcquisition": [{"sourceId":"kenney-fantasy-town-kit","officialZip":"https://kenney.nl/media/pages/assets/fantasy-town-kit/efe948d309-1754222374/kenney_fantasy-town-kit_2.0.zip","sharedArchive":"assets/external/simple-rpg/kenney_fantasy-town-kit_2.0.zip"}],
     "kind": "Terrain",
     "purpose": "문화권 전용 랜드마크(돔 모스크·도리이·종탑)",
     "status": "using-stand-ins",
@@ -91,9 +93,10 @@
   },
   {
     "id": "naval-melee-audio",
-    "localAcquisition": [{"sourceId":"kenney-rpg-audio"},{"sourceId":"kenney-impact-sounds"}],
+    "localAcquisition": [{"sourceId":"kenney-rpg-audio"},{"sourceId":"kenney-impact-sounds","officialZip":"https://kenney.nl/media/pages/assets/impact-sounds/87b4ddecda-1677589768/kenney_impact-sounds.zip","gitPack":{"url":"https://github.com/GeorgeQLe/assets-sfx-combat","commit":"9662dc1bed3b06ae753045915f9accfac044c7ce","prefix":"assets/kenney/impact-sounds/Audio/","licensePath":"LICENSES/kenney-impact-sounds-license.txt","count":130,"bytes":1034296}}],
     "kind": "Audio",
-    "purpose": "백병전 전용 효과음(칼 부딪힘·함성·갑판 발소리). 지금은 기존 타격음(sfx_hit)을 높낮이만 바꿔 겹쳐 쓴다",
+    "purpose": "백병전 전용 효과음(칼 부딪힘·칼 휘두름·함성·갑판 발소리). 실제 원본 지시·등록 영수증으로 부족분만 구분하고 Studio 재생은 별도 검증한다",
+    "requiredAudio": ["sfx_metal_clash", "sfx_boarding_slash", "sfx_boarding_shout", "sfx_deck_step"],
     "status": "using-stand-ins",
     "candidates": [
       "Kenney Impact Sounds / RPG Audio(CC0)",
@@ -250,7 +253,7 @@
   },
   {
     "id": "culture-palace-architecture",
-    "localAcquisition": [{"sourceId":"kenney-fantasy-town-kit"}],
+    "localAcquisition": [{"sourceId":"kenney-fantasy-town-kit","officialZip":"https://kenney.nl/media/pages/assets/fantasy-town-kit/efe948d309-1754222374/kenney_fantasy-town-kit_2.0.zip","sharedArchive":"assets/external/simple-rpg/kenney_fantasy-town-kit_2.0.zip"}],
     "kind": "Town",
     "purpose": "문화권별 왕궁 실물 부품: 동아시아 기와 우진각·팔작 지붕, 조선 궁문·행각, 오스만 돔·회랑 아치, 남아시아 차트리 정자·아치 회랑, 중국 전각·패루, 일본 천수각 지붕",
     "status": "missing",
@@ -262,6 +265,7 @@
   },
   {
     "id": "port-identity-landmark",
+    "localAcquisition": [{"sourceId":"kenney-fantasy-town-kit","officialZip":"https://kenney.nl/media/pages/assets/fantasy-town-kit/efe948d309-1754222374/kenney_fantasy-town-kit_2.0.zip","sharedArchive":"assets/external/simple-rpg/kenney_fantasy-town-kit_2.0.zip"}],
     "kind": "Town",
     "purpose": "항구별 상징물(공사 중·완성) (30종, 시작 항구 15곳)",
     "status": "missing",
@@ -306,6 +310,7 @@
   },
   {
     "id": "port-identity-house",
+    "localAcquisition": [{"sourceId":"kenney-fantasy-town-kit","officialZip":"https://kenney.nl/media/pages/assets/fantasy-town-kit/efe948d309-1754222374/kenney_fantasy-town-kit_2.0.zip","sharedArchive":"assets/external/simple-rpg/kenney_fantasy-town-kit_2.0.zip"}],
     "kind": "Town",
     "purpose": "항구별 주택 3종(1·2·3층) (45종, 시작 항구 15곳)",
     "status": "missing",
@@ -365,6 +370,7 @@
   },
   {
     "id": "port-identity-district",
+    "localAcquisition": [{"sourceId":"kenney-fantasy-town-kit","officialZip":"https://kenney.nl/media/pages/assets/fantasy-town-kit/efe948d309-1754222374/kenney_fantasy-town-kit_2.0.zip","sharedArchive":"assets/external/simple-rpg/kenney_fantasy-town-kit_2.0.zip"}],
     "kind": "Town",
     "purpose": "항구별 구역 특산 건물 (45종, 시작 항구 15곳)",
     "status": "missing",
@@ -424,6 +430,7 @@
   },
   {
     "id": "port-identity-plaza",
+    "localAcquisition": [{"sourceId":"kenney-fantasy-town-kit","officialZip":"https://kenney.nl/media/pages/assets/fantasy-town-kit/efe948d309-1754222374/kenney_fantasy-town-kit_2.0.zip","sharedArchive":"assets/external/simple-rpg/kenney_fantasy-town-kit_2.0.zip"}],
     "kind": "Town",
     "purpose": "항구별 중앙 광장 중심물 (15종, 시작 항구 15곳)",
     "status": "missing",
@@ -511,6 +518,7 @@
   },
   {
     "id": "port-identity-goods",
+    "localAcquisition": [{"sourceId":"kenney-furniture-kit","officialZip":"https://kenney.nl/media/pages/assets/furniture-kit/440e0608a4-1677580847/kenney_furniture-kit.zip","mirrorZip":{"url":"https://github.com/WaviestSun/atelier-packs/releases/download/packs-2/kenney_furniture-kit.zip","sha256":"e67652d0932cee41683f74711c03d3e192a2af9979ef8e6b237711f5482d46b0","evidenceUrl":"https://github.com/WaviestSun/atelier-packs#release-packs-2-2026-10-31"}}],
     "kind": "Town",
     "purpose": "특산물 진열 가판대·창고 재고 3단계 (75종, 시작 항구 15곳)",
     "status": "missing",
@@ -600,6 +608,7 @@
   },
   {
     "id": "port-identity-workshop",
+    "localAcquisition": [{"sourceId":"kenney-fantasy-town-kit","officialZip":"https://kenney.nl/media/pages/assets/fantasy-town-kit/efe948d309-1754222374/kenney_fantasy-town-kit_2.0.zip","sharedArchive":"assets/external/simple-rpg/kenney_fantasy-town-kit_2.0.zip"}],
     "kind": "Town",
     "purpose": "특산물 공방 (60종, 시작 항구 15곳)",
     "status": "missing",
@@ -671,5 +680,389 @@
       "lisbon_workshop_porcelain",
       "lisbon_workshop_pepper"
     ]
+  },
+  {
+    "id": "naval-reward-weapon-models",
+    "kind": "Relics",
+    "purpose": "해전 보상 무기: 기존 근접 무기 유지, 원거리 신규 충원은 총·권총·석궁만. 활 계열 신규 충원 제외, 기존 등록 자산·저장 데이터 보존. 맨손과 적 전용 폭탄 제외, 등급은 동일 실물 원본 재사용.",
+    "status": "missing",
+    "candidates": [
+      "기존 등록 CC0 무기 모델의 정확한 ID 우선 재사용. 동일 외형이 아닌 무기의 대용품 금지.",
+      "부족 원본은 승인된 역사·시대·문화권 일치 CC0 실물 메시 및 파일별 출처·해시·권한 검증 후 등록."
+    ],
+    "inboxPath": "assets/inbox/Relics/",
+    "requiredModels": [
+      {
+        "weaponId": "gun",
+        "name": "총",
+        "proposedFile": "weapon-gun.glb"
+      },
+      {
+        "weaponId": "rapier",
+        "name": "레이피어",
+        "proposedFile": "weapon-rapier.glb"
+      },
+      {
+        "weaponId": "katana",
+        "name": "일본도",
+        "proposedFile": "weapon-katana.glb"
+      },
+      {
+        "weaponId": "hwando",
+        "name": "환도",
+        "proposedFile": "weapon-hwando.glb"
+      },
+      {
+        "weaponId": "dao",
+        "name": "도",
+        "proposedFile": "weapon-dao.glb"
+      },
+      {
+        "weaponId": "shamshir",
+        "name": "샴시르",
+        "proposedFile": "weapon-shamshir.glb"
+      },
+      {
+        "weaponId": "talwar",
+        "name": "탈와르",
+        "proposedFile": "weapon-talwar.glb"
+      },
+      {
+        "weaponId": "matchlock_musket",
+        "name": "화승식 장총",
+        "proposedFile": "weapon-matchlock-musket.glb"
+      },
+      {
+        "weaponId": "tanegashima",
+        "name": "다네가시마 조총",
+        "proposedFile": "weapon-tanegashima.glb"
+      },
+      {
+        "weaponId": "wheellock_pistol",
+        "name": "륜발식 권총",
+        "proposedFile": "weapon-wheellock-pistol.glb"
+      },
+      {
+        "weaponId": "ottoman_kubur",
+        "name": "오스만 쿠부르 권총",
+        "proposedFile": "weapon-ottoman-kubur.glb"
+      },
+      {
+        "weaponId": "dueling_pistol",
+        "name": "결투용 권총",
+        "proposedFile": "weapon-dueling-pistol.glb"
+      },
+      {
+        "weaponId": "knuckle",
+        "name": "너클",
+        "proposedFile": "weapon-knuckle.glb"
+      }
+    ],
+    "registeredReuse": [
+      {
+        "weaponId": "sword",
+        "key": "Relics/weapon-sword",
+        "id": "94183321788602",
+        "license": "CC0-1.0",
+        "source": "roblox-games/mare-essentia/assets/relics/weapon-sword.glb"
+      },
+      {
+        "weaponId": "dagger",
+        "key": "Relics/weapon-dagger",
+        "id": "131409452631533",
+        "license": "CC0-1.0",
+        "source": "roblox-games/mare-essentia/assets/relics/weapon-dagger.glb"
+      },
+      {
+        "weaponId": "axe",
+        "key": "Relics/weapon-axe",
+        "id": "98119058401242",
+        "license": "CC0-1.0",
+        "source": "roblox-games/mare-essentia/assets/relics/weapon-axe.glb"
+      },
+      {
+        "weaponId": "spear",
+        "key": "Relics/weapon-spear",
+        "id": "105667855022451",
+        "license": "CC0-1.0",
+        "source": "roblox-games/mare-essentia/assets/relics/weapon-spear.glb"
+      },
+      {
+        "weaponId": "mace",
+        "key": "Relics/weapon-mace",
+        "id": "83690982555479",
+        "license": "CC0-1.0",
+        "source": "roblox-games/mare-essentia/assets/relics/weapon-mace.glb"
+      },
+      {
+        "weaponId": "crossbow",
+        "key": "Relics/weapon-crossbow",
+        "id": "91262394695157",
+        "license": "CC0-1.0",
+        "source": "roblox-games/mare-essentia/assets/relics/weapon-crossbow.glb"
+      },
+      {
+        "weaponId": "bow",
+        "key": "Relics/weapon-bow",
+        "id": "112122395777633",
+        "license": "CC0-1.0",
+        "source": "roblox-games/mare-essentia/assets/relics/weapon-bow.glb"
+      },
+      {
+        "weaponId": "cutlass",
+        "key": "Relics/weapon-cutlass",
+        "id": "72682351156120",
+        "license": "CC0-1.0",
+        "source": "roblox-games/mare-essentia/assets/relics/weapon-cutlass.glb"
+      },
+      {
+        "weaponId": "flintlock_musket",
+        "key": "Relics/weapon-flintlock-musket",
+        "id": "135534350055137",
+        "license": "CC0-1.0",
+        "source": "roblox-games/mare-essentia/assets/relics/weapon-flintlock-musket.glb"
+      },
+      {
+        "weaponId": "flintlock_pistol",
+        "key": "Relics/weapon-flintlock-pistol",
+        "id": "101278683482636",
+        "license": "CC0-1.0",
+        "source": "roblox-games/mare-essentia/assets/relics/weapon-flintlock-pistol.glb"
+      },
+      {
+        "weaponId": "ship_pistol",
+        "key": "Relics/weapon-pirate-pistol",
+        "id": "74536816061710",
+        "license": "CC0-1.0",
+        "source": "roblox-games/mare-essentia/assets/relics/weapon-pirate-pistol.glb"
+      },
+      {
+        "weaponId": "warhammer",
+        "key": "Relics/weapon-hammer",
+        "id": "114910370681170",
+        "license": "CC0-1.0",
+        "source": "roblox-games/mare-essentia/assets/relics/weapon-hammer.glb"
+      },
+      {
+        "weaponId": "doubleaxe",
+        "key": "Relics/weapon-doubleaxe",
+        "id": "125409232375994",
+        "license": "CC0-1.0",
+        "source": "roblox-games/mare-essentia/assets/relics/weapon-doubleaxe.glb"
+      }
+    ],
+    "noNewPipeline": true
+  },
+  {
+    "id": "naval-reward-equipment-models",
+    "kind": "Relics",
+    "purpose": "전투·모험·교역 장비, 방어구, 동료 직책 도구의 실물 원본 확보. 기존 장착 슬롯·효과·저장 유지.",
+    "status": "missing",
+    "candidates": [
+      "기존 Gear 6종부터 정확한 실물 원본 검사. 승인 CC0만 사용하며 부족 항목은 원본 확보 전 등록 금지.",
+      "방패·지도·컴퍼스류의 등록 키는 동일 실물에 한해 재사용. 육분의를 컴퍼스로 대체하지 않음."
+    ],
+    "inboxPath": "assets/inbox/Relics/",
+    "requiredModels": [
+      {
+        "id": "sextant",
+        "file": "sextant.glb"
+      },
+      {
+        "id": "brass_telescope",
+        "file": "brass-telescope.glb"
+      },
+      {
+        "id": "ledger",
+        "file": "ledger.glb"
+      },
+      {
+        "id": "medicine_chest",
+        "file": "medicine-chest.glb"
+      },
+      {
+        "id": "lucky_charm",
+        "file": "lucky-charm.glb"
+      },
+      {
+        "id": "naval_chart",
+        "file": "naval-chart.glb"
+      },
+      {
+        "id": "leather_armor",
+        "file": "leather-armor.glb",
+        "designExpansion": true
+      },
+      {
+        "id": "breastplate",
+        "file": "breastplate.glb",
+        "designExpansion": true
+      },
+      {
+        "id": "helmet",
+        "file": "helmet.glb",
+        "designExpansion": true
+      },
+      {
+        "id": "trade_scale",
+        "file": "trade-scale.glb",
+        "designExpansion": true
+      },
+      {
+        "id": "medical_tools",
+        "file": "medical-tools.glb",
+        "designExpansion": true
+      },
+      {
+        "id": "exploration_tools",
+        "file": "exploration-tools.glb",
+        "designExpansion": true
+      },
+      {
+        "id": "sacred_object",
+        "file": "sacred-object.glb",
+        "designExpansion": true
+      },
+      {
+        "id": "manuscript",
+        "file": "manuscript.glb",
+        "designExpansion": true
+      }
+    ],
+    "noNewPipeline": true
+  },
+  {
+    "id": "naval-reward-ship-parts",
+    "kind": "Naval",
+    "purpose": "기존 함포 형식 5종·선체 보강 유지. 등급별 함포/선박 부품 실물 원본 확보.",
+    "status": "missing",
+    "candidates": [
+      "기존 Naval/cannon 및 cannon-ball은 동일 모델 용도에만 재사용. 각 함포 실루엣과 시대·기술 해금 조건 유지.",
+      "CC0 원본 확보·승인 후 기존 등록기만 사용. 5등급마다 동일 모델 중복 등록 금지."
+    ],
+    "inboxPath": "assets/inbox/Naval/",
+    "requiredModels": [
+      "cannon-culverin.glb",
+      "cannon-demi.glb",
+      "cannon-carronade.glb",
+      "cannon-steam-gun.glb",
+      "cannon-barrel.glb",
+      "cannon-carriage.glb",
+      "cannon-sight.glb",
+      "ship-plating.glb",
+      "ship-brace.glb",
+      "ship-sail.glb",
+      "ship-rudder.glb",
+      "ship-ram.glb",
+      "ship-figurehead.glb"
+    ],
+    "noNewPipeline": true
+  },
+  {
+    "id": "naval-reward-chart-art",
+    "kind": "CardArt",
+    "purpose": "기존 이야기 전용 잃어버린 해도 3조각과 완성 해도 원화 확인 및 별도 일반 해도 조각 신규 원화 수요. 기존 이야기 카드 획득 조건 유지.",
+    "status": "missing",
+    "candidates": [
+      "기존 승인된 해역 해도 원화를 배경으로만 재사용. 고유 이야기 조각을 일반 드랍으로 대체하지 않는다.",
+      "일반 해도 조각 원화는 풀컬러·글자 없는 2D 프로젝트 원화 또는 승인 CC0. 기존 승인·등록기 경로 사용."
+    ],
+    "inboxPath": "assets/inbox/CardArt/",
+    "requiredArt": [
+      "relic_lostchart_1.png",
+      "relic_lostchart_2.png",
+      "relic_lostchart_3.png",
+      "relic_lostchart.png",
+      "reward_chart_fragment_common.png",
+      "reward_chart_fragment_uncommon.png",
+      "reward_chart_fragment_rare.png",
+      "reward_chart_fragment_epic.png",
+      "reward_chart_fragment_legendary.png"
+    ],
+    "registeredReuse": [
+      {
+        "key": "CardArt/event_chart_caribbean",
+        "id": "96282600339572",
+        "license": "PROJECT_ORIGINAL_ART",
+        "source": "roblox-games/mare-essentia/assets/cardart/event_chart_caribbean.jpg"
+      },
+      {
+        "key": "CardArt/event_chart_east_asia",
+        "id": "108128417584636",
+        "license": "PROJECT_ORIGINAL_ART",
+        "source": "roblox-games/mare-essentia/assets/cardart/event_chart_east_asia.jpg"
+      },
+      {
+        "key": "CardArt/event_chart_indian_ocean",
+        "id": "96896200287224",
+        "license": "PROJECT_ORIGINAL_ART",
+        "source": "roblox-games/mare-essentia/assets/cardart/event_chart_indian_ocean.jpg"
+      },
+      {
+        "key": "CardArt/event_chart_mediterranean",
+        "id": "112821491289063",
+        "license": "PROJECT_ORIGINAL_ART",
+        "source": "roblox-games/mare-essentia/assets/cardart/event_chart_mediterranean.jpg"
+      },
+      {
+        "key": "CardArt/event_chart_north_sea",
+        "id": "128360038358696",
+        "license": "PROJECT_ORIGINAL_ART",
+        "source": "roblox-games/mare-essentia/assets/cardart/event_chart_north_sea.jpg"
+      },
+      {
+        "key": "CardArt/event_chart_pacific",
+        "id": "107014134400818",
+        "license": "PROJECT_ORIGINAL_ART",
+        "source": "roblox-games/mare-essentia/assets/cardart/event_chart_pacific.jpg"
+      },
+      {
+        "key": "CardArt/event_chart_southeast_asia",
+        "id": "93803699957678",
+        "license": "PROJECT_ORIGINAL_ART",
+        "source": "roblox-games/mare-essentia/assets/cardart/event_chart_southeast_asia.jpg"
+      },
+      {
+        "key": "CardArt/event_chart_west_africa",
+        "id": "113509992544711",
+        "license": "PROJECT_ORIGINAL_ART",
+        "source": "roblox-games/mare-essentia/assets/cardart/event_chart_west_africa.jpg"
+      },
+      {
+        "key": "CardArt/event_chart_west_europe",
+        "id": "139421970123643",
+        "license": "PROJECT_ORIGINAL_ART",
+        "source": "roblox-games/mare-essentia/assets/cardart/event_chart_west_europe.jpg"
+      },
+      {
+        "key": "CardArt/event_chart_world",
+        "id": "135448603269501",
+        "license": "PROJECT_ORIGINAL_ART",
+        "source": "roblox-games/mare-essentia/assets/cardart/event_chart_world.jpg"
+      },
+      {
+        "key": "CardArt/event_chart_south_america",
+        "id": "80094413153474",
+        "license": "PROJECT_ORIGINAL_ART",
+        "source": "roblox-games/mare-essentia/assets/cardart/event_chart_south_america.jpg"
+      }
+    ],
+    "noNewPipeline": true
+  },
+  {
+    "id": "naval-reward-item-icons",
+    "kind": "Icons",
+    "purpose": "해상전 전리품용 청동 컨셉 풀컬러 원화 아이콘. 5등급은 동일 아이콘과 등급 프레임 색으로 구분.",
+    "status": "missing",
+    "candidates": [
+      "기존 청동 원화 시트 재사용 우선. 실제 미충족 칸만 4×4 투명 RGBA 시트로 제작·검수.",
+      "등급 프레임은 신규 외형 복제 없이 기존 UI 프레임과 글자 색 사용. HUD 반짝이·진동·타격 효과 금지."
+    ],
+    "inboxPath": "assets/inbox/Icons/",
+    "requiredArt": [
+      "ui_icon_reward_items_1.png",
+      "ui_icon_reward_items_2.png"
+    ],
+    "noNewPipeline": true
   }
 ]
