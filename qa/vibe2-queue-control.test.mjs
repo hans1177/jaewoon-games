@@ -3184,7 +3184,10 @@ test('Unity Web receives sixteen distinct-game priority slots without a seventee
 });
 
 test('owner scope resumes general Web and Roblox while keeping Unity held',()=>{
-  const policy=JSON.parse(fs.readFileSync('company-learning/platform-release-roadmap.json','utf8'));
+  const canonicalPolicy=JSON.parse(fs.readFileSync('company-learning/platform-release-roadmap.json','utf8'));
+  // 플랫폼 예약 계약을 독립 검증한다. 운영 중인 게임 집중 정책은 수정하지 않는다.
+  const policy=structuredClone(canonicalPolicy);
+  policy.developmentLifecycleMachine.focusedDevelopmentCaretakers.enabled=false;
   const scope=policy.ownerActiveDevelopmentScope20261009;
   assert.deepEqual(scope.activeTargets,['ROBLOX','WEB']);
   assert.equal(scope.unityAndroidDevelopmentAllowed,false);
@@ -3201,6 +3204,12 @@ test('owner scope resumes general Web and Roblox while keeping Unity held',()=>{
     task('qa-held-unity-android','unity'),
     task('qa-held-legacy-web','web')
   ];
+  // 현재 운영 정책에서는 마레 외 fixture가 실제로 예약되지 않아야 한다.
+  const current=reserveVibeTaskBatch(createVibeContinuousQueue({tasks:items,maxConcurrentTasks:8}),{
+    lane:'game-primary',maxConcurrentTasks:8,policy:canonicalPolicy
+  });
+  assert.equal(current.tasks.length,0);
+  assert.ok(current.queue.tasks.every(row=>row.ownerDevelopmentHold&&row.status==='cancelled'));
   const batch=reserveVibeTaskBatch(createVibeContinuousQueue({tasks:items,maxConcurrentTasks:8}),{
     lane:'game-primary',maxConcurrentTasks:8,policy,
     reservation:{id:'qa-current:1',runId:'qa-current',runAttempt:1,reservedAt:'2026-10-11T00:00:00Z'}
@@ -3237,7 +3246,10 @@ test('owner scope resumes general Web and Roblox while keeping Unity held',()=>{
 });
 
 test('owner active scope allows general Web but holds Unity Web and Android',()=>{
-  const policy=JSON.parse(fs.readFileSync('company-learning/platform-release-roadmap.json','utf8'));
+  const canonicalPolicy=JSON.parse(fs.readFileSync('company-learning/platform-release-roadmap.json','utf8'));
+  // 플랫폼 예약 계약을 독립 검증한다. 운영 중인 게임 집중 정책은 수정하지 않는다.
+  const policy=structuredClone(canonicalPolicy);
+  policy.developmentLifecycleMachine.focusedDevelopmentCaretakers.enabled=false;
   assert.equal(policy.ownerActiveDevelopmentScope20261009.status,'ACTIVE');
   const make=(gameId,target,evidence=[])=>({
     id:gameId,gameId,target,goal:'verified source development',type:'implementation',
@@ -3308,7 +3320,10 @@ test('Unity Web distinct-game floor and independent same-game file safety surviv
 });
 
 test('Roblox-only asset production holds Unity, web, and mislabeled Unity source work in the existing asset lane',()=>{
-  const policy=JSON.parse(fs.readFileSync(new URL('../company-learning/platform-release-roadmap.json',import.meta.url),'utf8'));
+  const canonicalPolicy=JSON.parse(fs.readFileSync(new URL('../company-learning/platform-release-roadmap.json',import.meta.url),'utf8'));
+  // 플랫폼 예약 계약을 독립 검증한다. 운영 중인 게임 집중 정책은 수정하지 않는다.
+  const policy=structuredClone(canonicalPolicy);
+  policy.developmentLifecycleMachine.focusedDevelopmentCaretakers.enabled=false;
   assert.deepEqual(policy.assetProductionParallelContract.activeProductionTargets,['ROBLOX']);
   const task=(id,target,sourceRoot)=>({id,gameId:'asset-focus',target,sourceRoot,responsibleFiles:[sourceRoot+'/model'],assetProductionLane:true,department:'graphics',type:'implementation',goal:'repair current asset',status:'queued'});
   const tasks=[task('roblox','roblox','assets/roblox/fixture'),task('unity','unity','assets/unity/fixture'),task('web','web','assets/web/fixture'),task('mislabeled','roblox','assets/unity/fixture'),task('shared-without-consumer','shared','assets/shared/fixture')];
