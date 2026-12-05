@@ -462609,11 +462609,166 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_8984b24062b86e45be117d66",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17155",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "d64523808c99c9118f732a06a5029b64e729c810",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17155,
+        "baseBranch": "main",
+        "headBranch": "mare-weapon-mastery-visual",
+        "baseSha": "d64523808c99c9118f732a06a5029b64e729c810",
+        "headSha": "0f8ee4c5e96ef3fc5f78f1c6d6a6a958fef4b683",
+        "mergeCommitSha": "8fa1902c15a7afdbc364434ee7e2990a6a0a52be",
+        "mergedAt": "2026-12-05T00:21:18Z",
+        "authorLogin": "hans1177",
+        "titleHash": "e16184a2ba8bf7fa46323736ce38b79ffbc2f6153fe4679c31fa9c1fd638fc8c",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare-weapon-mastery-visual",
+        "candidateSha": "0f8ee4c5e96ef3fc5f78f1c6d6a6a958fef4b683"
+      },
+      "changeStats": {
+        "changedFileCount": 25,
+        "codingRelevantFileCount": 16,
+        "addedLineCount": 5285,
+        "deletedLineCount": 285,
+        "changedFiles": [
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "qa/company-roblox-dedicated-experience.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets-wanted.seed.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-medieval_village_pack.zip",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-medieval_village_pack.zip.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-modular_temple.zip",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-modular_temple.zip.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/london-awning-02-source.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/london-awning-02-source.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/london-chicken-coop-source.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/london-chicken-coop-source.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Town/london_bld_bakery.glb",
+          "roblox-games/mare-essentia/assets/inbox/Town/london_bld_bakery.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Town/london_bld_guild_row.glb",
+          "roblox-games/mare-essentia/assets/inbox/Town/london_bld_guild_row.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Town/london_bld_infirmary.glb",
+          "roblox-games/mare-essentia/assets/inbox/Town/london_bld_infirmary.glb.license.json",
+          "roblox-games/mare-essentia/docs/assets/dropbox_inbox_report.md",
+          "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Weapons.luau",
+          "roblox-games/mare-essentia/tests/weapons.test.luau",
+          "tools/devloop/assets_wanted.py"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "qa/company-roblox-dedicated-experience.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets-wanted.seed.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-medieval_village_pack.zip.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/opengameart-modular_temple.zip.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/london-awning-02-source.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/london-chicken-coop-source.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Town/london_bld_bakery.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Town/london_bld_guild_row.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Town/london_bld_infirmary.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Weapons.luau",
+          "roblox-games/mare-essentia/tests/weapons.test.luau",
+          "tools/devloop/assets_wanted.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17155",
+        "merge-commit:8fa1902c15a7afdbc364434ee7e2990a6a0a52be",
+        "base-main:d64523808c99c9118f732a06a5029b64e729c810"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3535
+    "total": 3536
   }
 }
