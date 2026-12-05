@@ -310,8 +310,11 @@ kind_filter = next((x.split("=", 1)[1] for x in sys.argv[1:] if x.startswith("--
 prefix_filter = next((x.split("=", 1)[1] for x in sys.argv[1:] if x.startswith("--prefix=")), None)
 scoped_london = kind_filter == "Town" and prefix_filter == "london_"
 scoped_vegetation = kind_filter == "Terrain" and prefix_filter == "veg_"
-scoped_busan = kind_filter == "Town" and prefix_filter in {"busan_landmark_base.glb", "busan_landmark_full.glb", "busan_palace.glb"}
-scoped_derived = scoped_london or scoped_busan or scoped_vegetation
+scoped_port = kind_filter == "Town" and prefix_filter in {
+    "busan_landmark_base.glb", "busan_landmark_full.glb", "busan_palace.glb",
+    "nagasaki_landmark_base.glb", "nagasaki_landmark_full.glb",
+}
+scoped_derived = scoped_london or scoped_port or scoped_vegetation
 # 정식 등록 워크플로만 개별 합격분을 먼저 처리한다. 수동 시험은 계속 엄격 실패한다.
 partial = scoped_vegetation or (scoped_london and not dry and "--allow-partial" in sys.argv)
 if scoped_derived:
