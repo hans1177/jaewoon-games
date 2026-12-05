@@ -1492,6 +1492,25 @@ test('planner exposes automatic motion gap audits for bootstrap sets',async()=>{
 });
 
 
+test('collected motion originals are exact source-only handoffs to the existing asset worker',async()=>{
+  const repoRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+  const {buildVibeAssetProductionPlan,assetProductionGuidance}=await import('../tools/vibe2-asset-production-plan.mjs');
+  const plan=buildVibeAssetProductionPlan({repoRoot,target:'roblox',
+    task:{gameId:'mare-essentia',goal:'주민 명상 모션 보완',motionSourceClip:'human/meditate'}});
+  const held=plan.companyGraphicsLibrary.motionAutoGapFill.heldOriginals;
+  assert.equal(held.requested,true);
+  assert.equal(held.worker,'EXISTING_ASSET_DEVELOPMENT');
+  assert.equal(held.nativeRetargetRequired,true);
+  assert.equal(held.gameBindingVerified,false);
+  assert.equal(held.runtimeVerified,false);
+  assert.equal(held.candidates.length,1);
+  assert.equal(held.candidates[0].sourceKey,'human/meditate');
+  assert.equal(held.candidates[0].sourceSha256,'d9102b6851bc15f5b646b908ec7ae8e5750bbeb602924eb5cb9805f0e24a31ce');
+  assert.equal(held.candidates[0].registrationApproved,false);
+  assert.equal(held.candidates[0].productionVerified,false);
+  assert.ok(assetProductionGuidance(plan).includes('[COLLECTED MOTION ORIGINAL HANDOFF]'));
+});
+
 test('asset planner exposes survival wildlife graphics skins and motion previews',async()=>{
   const here=path.dirname(fileURLToPath(import.meta.url));
   const {buildVibeAssetProductionPlan,assetProductionGuidance}=await import('../tools/vibe2-asset-production-plan.mjs');

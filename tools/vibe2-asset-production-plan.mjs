@@ -6410,6 +6410,79 @@ export function buildVibeAssetProductionPlan({
     customization:studioUniversePlan.customization,styleBible:studioUniversePlan.styleBible,motionStyle,
     motionBindings:task.assetCustomization?.motionBindings||[]
   }):null;
+  // [수집 원본→기존 모션 제작] 실제 보관 원본을 기존 작업지시의 입력 후보로만 제공한다.
+  const heldMotionSources=[];
+  const requestedHeldClip=clean(task.motionSourceClip);
+  const heldMotionRequested=motionAutoGapActive&&resolvedTarget==='roblox'
+    &&currentGameId==='mare-essentia'
+    &&(!declaredRoot||declaredRoot==='roblox-games/mare-essentia')
+    &&task.motionRepairWorkUnit?.scope!=='INTERNAL_ASSET_LIBRARY'
+    &&(Boolean(requestedHeldClip)||careerIds.length>0||monsterIds.length>0
+      ||/MOTION|ANIMATION|모션|동작|애니메이션/.test(requestUpper));
+  if(heldMotionRequested){
+    const families=new Set();
+    if(careerIds.length||/주민|직업|NPC|HUMAN|휴머노이드|생활동작/.test(requestUpper))families.add('human');
+    for(const [family,pattern] of [
+      ['bird',/BIRD|조류|새 날기/],['dragon',/DRAGON|드래곤|용 모션/],
+      ['fox',/FOX|여우/],['horse',/HORSE|말 모션|말 동작/],
+      ['spider',/SPIDER|거미/],['snake',/SNAKE|뱀/],
+      ['shark',/SHARK|상어/],['kaiju',/KAIJU|대형 괴수/],
+      ['human',/ZOMBIE|UNDEAD|좀비|언데드|인간형/]
+    ])if(pattern.test(requestUpper+' '+monsterIds.join(' ')))families.add(family);
+    const zombieOnly=/ZOMBIE|UNDEAD|좀비|언데드/.test(requestUpper+' '+monsterIds.join(' '))
+      &&!careerIds.length&&!/주민|NPC|직업/.test(requestUpper);
+    const sourceRoot='roblox-games/mare-essentia/assets/inbox-hold';
+    const sourceBase='https://github.com/Mesh2Motion/mesh2motion-app/blob/017169ae6f7574d8fa75d893c38c2776386ca40b';
+    const blocked=currentRoadmap?.livingMotionVisualQualityContract?.assetAdaptation?.contentSafety?.blockedAssets;
+    try{
+      if(!Array.isArray(blocked))throw Error('MOTION_SOURCE_SAFETY_POLICY_UNAVAILABLE');
+      const producer=fs.readFileSync(path.join(repoRoot,'tools/devloop/assets_wanted.py'),'utf8');
+      const catalogText=producer.split('def mesh2motion_motion_sources():')[1]?.split('\ndef ')[0]||'';
+      const pinned=new Map([...catalogText.matchAll(/"([a-z]+\/[a-z0-9-]+)"\s*:\s*\("([a-f0-9]{40})",\s*(\d+)\)/g)]
+        .map(match=>[match[1],{blob:match[2],bytes:Number(match[3])}]));
+      const seen=new Set();
+      for(const folder of ['People','Animals']){
+        const relativeDir=sourceRoot+'/'+folder,dir=path.resolve(repoRoot,relativeDir);
+        if(!fs.existsSync(dir)||fs.realpathSync(dir)!==dir)continue;
+        for(const entry of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){
+          const match=/^mesh2motion-animation-([a-z]+)-([a-z0-9-]+)\.glb$/.exec(entry.name);
+          if(!entry.isFile()||!match)continue;
+          const [,family,clip]=match,sourceKey=family+'/'+clip,pin=pinned.get(sourceKey);
+          if(!pin||family==='human'&&folder!=='People'||family!=='human'&&folder!=='Animals'
+            ||requestedHeldClip&&sourceKey!==requestedHeldClip
+            ||families.size&&!families.has(family)
+            ||zombieOnly&&family==='human'&&!clip.startsWith('zombie-'))continue;
+          const sourcePath=relativeDir+'/'+entry.name,proofPath=sourcePath+'.license.json';
+          const full=path.resolve(repoRoot,sourcePath),proofFull=path.resolve(repoRoot,proofPath);
+          try{
+            if(!fs.existsSync(proofFull)||fs.realpathSync(full)!==full||fs.realpathSync(proofFull)!==proofFull
+              ||!fs.lstatSync(proofFull).isFile()||fs.statSync(proofFull).size>16384
+              ||pin.bytes<=0||pin.bytes>5000000||fs.statSync(full).size!==pin.bytes)continue;
+            const proof=readJson(proofFull,null);
+            if(!proof||proof.license!=='CC0-1.0'||proof.commercialUseAllowed!==true
+              ||proof.source!==sourceBase+'/static/assets/'+family+'/animations/'+clip+'.glb'
+              ||proof.licenseSource!==sourceBase+'/LICENSE-CC0.MD'
+              ||proof.licenseGitBlobSha!=='94ad1fbd6db91a77e2890ebf92c868a1201308a6'
+              ||proof.sourceRigFamily!==family||proof.pinnedBlobSha!==pin.blob||proof.bytes!==pin.bytes
+              ||proof.registration!=='SOURCE_ONLY_RIG_NOT_UPLOAD_TARGET'||proof.registrationApproved!==false
+              ||proof.visualQualityApproved!==false||proof.actualRobloxRuntimeVerified!==false
+              ||!Number.isInteger(proof.sourceAnimationChannels)||proof.sourceAnimationChannels<=0
+              ||!Number.isInteger(proof.sourceNodeCount)||proof.sourceNodeCount<=0)continue;
+            const bytes=fs.readFileSync(full),digest=crypto.createHash('sha256').update(bytes).digest('hex');
+            const blob=crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+            if(blob!==pin.blob||digest!==proof.sourceSha256||digest!==proof.originalSha256||seen.has(digest)
+              ||blocked.some(row=>(row.sha256||[]).includes(digest)||(row.sourcePaths||[]).includes(sourcePath)))continue;
+            seen.add(digest);
+            heldMotionSources.push(freeze({sourceKey,sourcePath,proofPath,sourceSha256:digest,
+              pinnedBlobSha:blob,license:'CC0-1.0',sourceRigFamily:family,clipId:clip,
+              sourceAnimationChannels:proof.sourceAnimationChannels,sourceNodeCount:proof.sourceNodeCount,
+              state:'VERIFIED_ORIGINAL_RETARGET_REQUIRED',sourceOnly:true,registrationApproved:false,
+              productionVerified:false,runtimeVerified:false}));
+          }catch(error){continue;}
+        }
+      }
+    }catch(error){heldMotionSources.length=0;}
+  }
   const motionAutoFillPlans=motionAutoGapActive?bootstrapSets.map(profile=>{
     const usage={
       activeGameConsumer:Boolean(profile.archetype&&requestUpper.includes(profile.archetype)),
@@ -7217,6 +7290,11 @@ export function buildVibeAssetProductionPlan({
         verifiedCompleteSetCount:motionAutoFillPlans.filter(row=>row.verifiedComplete).length,
         plannedSemanticSeedCount:motionAutoFillPlans.reduce((n,row)=>n+row.semanticSeeds.length,0),
         plans:freezeList(prioritizedMotionAutoFillPlans),
+        heldOriginals:freeze({
+          requested:heldMotionRequested,state:!heldMotionRequested?'NOT_REQUESTED':heldMotionSources.length?'VERIFIED_ORIGINALS_READY_FOR_EXISTING_WORKER':'NO_MATCHING_VERIFIED_ORIGINAL',
+          candidates:freezeList(heldMotionSources),sourceOnly:true,
+          worker:'EXISTING_ASSET_DEVELOPMENT',nativeRetargetRequired:true,gameBindingVerified:false,runtimeVerified:false
+        }),
         // 기존 자산 제작·선택 흐름에 묶인 공용 직업/스킬/몬스터 모션 데이터.
         sharedGenreKits:freeze({
           state:sharedMotionRequestState,genre:sharedMotionGenre||null,
@@ -7711,6 +7789,9 @@ export function assetProductionGuidance(plan={}){
     plan.companyGraphicsLibrary?.motionBootstrap?.setCount?`모션 시드 세트=${plan.companyGraphicsLibrary.motionBootstrap.setCount}개; archetypes=${plan.companyGraphicsLibrary.motionBootstrap.archetypes.join('|')}; 상태=${plan.companyGraphicsLibrary.motionBootstrap.status}. PREPARED_SEMANTIC은 실제 네이티브 클립 PASS가 아니며 실게임 런타임 검증 후에만 승격한다.`:'',
     plan.companyGraphicsLibrary?.motionAutoGapFill?.enabled?`자동 모션 Gap Fill: auditSets=${plan.companyGraphicsLibrary.motionAutoGapFill.auditedSetCount}; incomplete=${plan.companyGraphicsLibrary.motionAutoGapFill.incompleteSetCount}; semanticSeeds=${plan.companyGraphicsLibrary.motionAutoGapFill.plannedSemanticSeedCount}; fillOrder=${plan.companyGraphicsLibrary.motionAutoGapFill.fillOrder.join('→')}`:'',
     plan.companyGraphicsLibrary?.motionAutoGapFill?.enabled?'빈칸은 호환 검증 모션 재사용→안전한 파생→저장소/외부 검증 후보→PREPARED_SEMANTIC 시드→네이티브 신규 제작 순으로 자동 계획한다. 의미 시드는 자동 생성해도 VERIFIED로 승격하지 않는다.':'',
+    plan.companyGraphicsLibrary?.motionAutoGapFill?.heldOriginals?.candidates?.length?
+      '[COLLECTED MOTION ORIGINAL HANDOFF] '+JSON.stringify(plan.companyGraphicsLibrary.motionAutoGapFill.heldOriginals.candidates)+
+      '. 기존 호환 검증 모션이 없거나 실제 결손이 있는 경우에만 배우·체형·리그·동작 의미가 맞는 원본 한 개를 선택한다. 기존 ASSET_DEVELOPMENT/게임 책임 작업자에서 실제 관절 매핑, 접지·손그립·무게·전환·후행 보정을 수행하고 원본/파생 해시 및 동일 조건 전후 재생 증거를 남긴다. 클립 길이·판정 이벤트·저장·전투 권한을 보존한다. 이펙트·효과음은 동일 승인 이벤트에 연결하고 실제 엔진 재생·모바일 확인 뒤 기존 등록/라이브러리 경로만 사용한다. 리그 미확정·도구 미지원·검사 실패는 해당 클립만 기존 복구 대상으로 남기고 다른 안전 작업을 계속한다. 원본 직접 모델 업로드/게임 바인딩 금지. 별도 큐나 제작기 금지.':'',
     plan.companyGraphicsLibrary?.motionAutoGapFill?.sharedGenreKits?.state==='PREPARED_SEMANTIC_RUNTIME_UNVERIFIED'
       ?`공용 직업/몬스터 모션 선택: 장르=${plan.companyGraphicsLibrary.motionAutoGapFill.sharedGenreKits.genre}; 직업=${plan.companyGraphicsLibrary.motionAutoGapFill.sharedGenreKits.career?.id||'NONE'}; 종족=${plan.companyGraphicsLibrary.motionAutoGapFill.sharedGenreKits.monster?.id||'NONE'}. 캐릭터 역할 상속과 기술 시전/반격/회복/제작 동작, 몬스터 종별 관절·컨택트 곡선은 제작 시드이며 실제 3D 리그 대응·키프레임·장비 접촉·엔진 런타임 검증 후에만 승인한다. 게임별 스타일·장르·기존 밸런스/저장/전투 판정을 유지한다.`
       :'',

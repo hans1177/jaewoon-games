@@ -3243,6 +3243,29 @@ for (const item of plan) {
     continue;
   }
   try {
+    // [공용 입자 재사용] 동일한 시각 검수 원본에 한해서 기존 등록번호의 사용 권한만 요청한다.
+    // 기존 등록번호는 보존하며, 권한이 확인되지 않은 신규 연결은 AssetIds에 출력하지 않는다.
+    if (!item.studioReregister && !previousTypeAssets.has(id) && item.assetType === 'Image'
+        && /^Menu\/vfx_(?:smoke|light)$/.test(id)) {
+      const sharedCatalog = JSON.parse(await fs.readFile('assets/roblox/common-vfx-v1/catalog.json', 'utf8'));
+      const key = item.name.slice(4);
+      const receipt = (sharedCatalog.nativeSprites || []).find(row => row.key === key);
+      const commonPath = 'assets/roblox/common-vfx-v1/sources/' + key + '.png';
+      if (!receipt || receipt.path !== commonPath || receipt.license !== 'CC0-1.0'
+          || receipt.importVerified !== true || !/^[1-9][0-9]*$/.test(String(receipt.assetId || ''))
+          || receipt.sha256 !== sourceSha256 || receipt.sourceSha256 !== sourceSha256
+          || receipt.importedSourceHash !== sourceSha256 || approvedImages[id] !== sourceSha256
+          || blockedHashes.has(sourceSha256) || blockedPaths.has(commonPath)
+          || blockedIds.has(String(receipt.assetId))
+          || crypto.createHash('sha256').update(await fs.readFile(commonPath)).digest('hex') !== sourceSha256
+          || Object.entries(registry.assets).some(([name, row]) => name !== id && String(row.assetId) === String(receipt.assetId)))
+        throw Error('MARE_SHARED_VFX_RECEIPT_INVALID:' + id);
+      registry.assets[id] = {assetId: String(receipt.assetId), source: item.file, license: receipt.license,
+        assetType: 'Image', sourceSha256, usePermissionGranted: false};
+      pendingPermissions.push({id, assetId: String(receipt.assetId)});
+      console.log('MARE_SHARED_VFX_PERMISSION_PENDING', id, receipt.assetId);
+      continue;
+    }
     let binary = originalBytes;
     if (binary.length > 20 * 1024 * 1024) throw new Error('FILE_TOO_LARGE');
     let uploadExt = item.ext;
@@ -3501,7 +3524,7 @@ if (JSON.stringify(registry) !== registryBefore) {
   console.log('MARE_ASSET_REGISTRY_UNCHANGED');
 }
 const lines = Object.entries(registry.assets).filter(([k, v]) =>
-  !(k.startsWith('Terrain/veg_') || k.startsWith('Town/london_') || /^Town\/busan_(?:landmark_base|landmark_full|palace)$/.test(k)) || v.usePermissionGranted === true
+  !(k.startsWith('Terrain/veg_') || k.startsWith('Town/london_') || /^Town\/busan_(?:landmark_base|landmark_full|palace)$/.test(k) || /^Menu\/vfx_(?:smoke|light)$/.test(k)) || v.usePermissionGranted === true
 ).sort().map(([k, v]) => `\t["${k}"] = ${v.assetId},`);
 await fs.writeFile(LUAU_OUT, '-- 자동 생성: tools/mare-essentia-upload-assets.mjs (직접 고치지 말 것)\nreturn {\n' + lines.join('\n') + (lines.length ? '\n' : '') + '}\n');
 console.log('REGISTERED_COUNT=' + Object.keys(registry.assets).length + ' FAILED_COUNT=' + failures.length

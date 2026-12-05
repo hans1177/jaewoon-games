@@ -3672,7 +3672,9 @@ jobs:
             latest_main="$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq '.sha' 2>/dev/null || true)"
             echo "VIBE2_FAN_IN_REGRESSION_LATEST_MAIN=${latest_main:-UNKNOWN}"
             if [ -n "${latest_main:-}" ] && [ "$latest_main" != "$contract_sha" ]; then
-              refill_title='Vibe2 Continuous Core · vibe2-fanin-refill · game-primary'
+              # 실패한 생산 레인만 최신 정본에서 재개한다. 정상 레인으로 잘못 넘기지 않는다.
+              refill_lane="$VIBE2_EXECUTION_LANE"
+              refill_title="Vibe2 Continuous Core · vibe2-fanin-refill · $refill_lane"
               refill_active=no
               if gh api "repos/$GITHUB_REPOSITORY/actions/workflows/vibe2-continuous-core.yml/runs?event=repository_dispatch&per_page=100" > /tmp/vibe2-regression-refill-runs.json 2>/dev/null; then
                 REFILL_TITLE="$refill_title" CURRENT_MAIN="$latest_main" CURRENT_RUN="$GITHUB_RUN_ID" node - <<'NODE' > /tmp/vibe2-regression-refill-active.txt
@@ -3702,7 +3704,7 @@ jobs:
               if [ "$refill_active" = yes ]; then
                 echo "VIBE2_FAN_IN_REGRESSION_REFILL=DEDUPED_ACTIVE_EXACT:$contract_sha:$latest_main"
               else
-                refill_payload="$(node -e "process.stdout.write(JSON.stringify({event_type:'vibe2-fanin-refill',client_payload:{source_run:process.env.GITHUB_RUN_ID||'',source_attempt:process.env.GITHUB_RUN_ATTEMPT||'',execution_lane:'game-primary',reason:'fan-in-regression-failed-requeued-newer-main'}}))")"
+                refill_payload="$(node -e "process.stdout.write(JSON.stringify({event_type:'vibe2-fanin-refill',client_payload:{source_run:process.env.GITHUB_RUN_ID||'',source_attempt:process.env.GITHUB_RUN_ATTEMPT||'',execution_lane:process.env.VIBE2_EXECUTION_LANE,reason:'fan-in-regression-failed-requeued-newer-main'}}))")"
                 if curl --fail-with-body --silent --show-error \
                   --request POST \
                   --header 'Accept: application/vnd.github+json' \
