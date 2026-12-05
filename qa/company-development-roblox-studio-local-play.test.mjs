@@ -5168,7 +5168,7 @@ test('Studio guards live main at launch and archives stale evidence without curr
   assert.ok(workflow.includes('if ([string]$report.sourceRevision -cne $sourceSha)'));
   assert.ok(workflow.includes('$env:STUDIO_MAIN_FRESHNESS = Get-StudioSourceFreshness $sourceSha $currentMain'));
   const compare=workflow.slice(workflow.indexOf('function Get-StudioSourceFreshness'),workflow.indexOf('function Request-StudioLatestSource'));
-  assert.ok(compare.includes("git -C main diff --quiet $expected $current -- . ':(exclude)roblox-games/mare-essentia/assets-wanted.json'"));
+  assert.ok(compare.includes("git -C main diff --quiet $expected $current -- . ':(exclude)roblox-games/mare-essentia/assets-wanted.json' ':(exclude)roblox-games/mare-essentia/assets/inbox-hold/Animals/**' ':(exclude)roblox-games/fantasy-survival/docs/devloop/TELEMETRY.md'"));
   assert.ok(compare.includes("$previousPreference = $ErrorActionPreference"));
   assert.ok(compare.includes("$ErrorActionPreference = 'Continue'"));
   assert.ok(compare.includes("$fetchExit = $LASTEXITCODE"));

@@ -638,7 +638,8 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or $sourceSha -cnotmatch '^[a-f0-9]{40}$') { throw 'STUDIO_CHECKOUT_SHA_UNVERIFIED' }
           # [최신 메인] 후보·공용 모션의 고정 소스는 기존 검증을 유지하고 일반 게임 촬영만 최신 main과 대조한다.
           $checkMainFreshness = ([string]$env:STUDIO_CANDIDATE_REF) -eq '' -and -not $env:STUDIO_MOTION_ATOM
-          # [정본 비교] 등록 대기 목록만 런타임 비의존 파일로 확인됐다. 그 밖의 변경은 허용하지 않는다.
+          # [정본 비교] 등록 대기 목록, Studio 체크아웃 제외 동물 보류 원본, 타 게임 기록 문서는 런타임 비의존이다.
+          # 실제 게임 소스·등록 번호·활성 자산·정책·실행 코드 변경은 계속 STALE로 차단한다.
           function Get-StudioSourceFreshness([string]$expected, [string]$current) {
             if ($expected -cnotmatch '^[a-f0-9]{40}$' -or $current -cnotmatch '^[a-f0-9]{40}$') { return 'UNVERIFIED' }
             if ($expected -ceq $current) { return 'CURRENT' }
@@ -652,7 +653,7 @@ jobs:
               $fetchExit = $LASTEXITCODE
             } finally { $ErrorActionPreference = $previousPreference }
             if ($fetchExit -ne 0) { return 'UNVERIFIED' }
-            & git -C main diff --quiet $expected $current -- . ':(exclude)roblox-games/mare-essentia/assets-wanted.json'
+            & git -C main diff --quiet $expected $current -- . ':(exclude)roblox-games/mare-essentia/assets-wanted.json' ':(exclude)roblox-games/mare-essentia/assets/inbox-hold/Animals/**' ':(exclude)roblox-games/fantasy-survival/docs/devloop/TELEMETRY.md'
             $diffExit = $LASTEXITCODE
             if ($diffExit -eq 0) { return 'CURRENT' }
             if ($diffExit -eq 1) { return 'STALE' }
@@ -1106,7 +1107,7 @@ jobs:
               $env:STUDIO_MAIN_FRESHNESS = 'UNVERIFIED'
             } else {
               $env:STUDIO_MAIN_SHA_AT_ARCHIVE = $currentMain
-              # 촬영 결과의 원본 SHA는 그대로 보존하고 확인된 등록 대기 목록 차이만 허용한다.
+              # 촬영 원본 SHA는 보존하고 위에서 확인한 런타임 비의존 경로 차이만 허용한다.
               if ([string]$report.sourceRevision -cne $sourceSha) {
                 $env:STUDIO_MAIN_FRESHNESS = 'UNVERIFIED'
               } elseif ($env:STUDIO_PORT_BATCH -ne '0' -and $currentMain -cne $sourceSha) {
