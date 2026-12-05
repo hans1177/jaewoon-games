@@ -58,7 +58,13 @@ local visitTiers = { trade = 1, tavern = 1, harbormaster = 1, yard = 1, palace =
 	scholar = 2, battle = 2, diplomacy = 3, bank = 3, guild = 3 }
 
 function Facilities.visitMinimum(kind: string, portId: string): number?
-	if portId == "london" or portId == "amsterdam" or portId == "lisbon" then
+	if portId == "busan" then
+		if kind == "palace" then return 5 end
+		if kind == "yard" or kind == "guild" then return nil end
+		return (visitTiers :: { [string]: number })[kind]
+	end
+	if portId == "london" or portId == "amsterdam" or portId == "lisbon" or portId == "venice" or portId == "istanbul" then
+		if portId == "istanbul" and kind == "guild" then return nil end
 		return (visitTiers :: { [string]: number })[kind]
 	end
 	return nil
