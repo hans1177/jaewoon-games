@@ -83,3 +83,51 @@ with tempfile.TemporaryDirectory() as root:
   assert.match(workflow, /\.head_branch == "main" and \.head_sha == \$sha and \.status == "completed"/);
   assert.match(workflow, /--studio-report=\$studio_dir\/report\.json/);
 });
+
+
+test('무료 모션 원본은 고정 원본만 확보하고 실패 회차를 순환한다', () => {
+  const script = String.raw`
+import ast, hashlib, json, struct
+source = open("tools/devloop/assets_wanted.py", encoding="utf-8").read()
+tree = ast.parse(source)
+names = {"mesh2motion_motion_sources", "mesh2motion_motion_proof"}
+funcs = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in names]
+exec(compile(ast.Module(body=funcs, type_ignores=[]), "<motion-source>", "exec"))
+catalog = mesh2motion_motion_sources()
+assert len(catalog) == 43 and len({v[0] for v in catalog.values()}) == 43
+assert all("dagger-stab" not in k and "farm-watering" not in k for k in catalog)
+assert all(len(sha)==40 and 0<size<5000000 for sha,size in catalog.values())
+keys=list(catalog)
+for i in range(len(keys)):
+    rotated=keys[i:]+keys[:i]
+    assert len(set(rotated))==len(keys) and rotated[0]==keys[i]
+# 검증기만 분리하여 실제 GLB 구조의 최소 시험 자료를 검증한다.
+doc={"nodes":[{}],"accessors":[{},{}],"animations":[{"name":"TEST","channels":[{"target":{"node":0,"path":"rotation"},"sampler":0}],"samplers":[{"input":0,"output":1}]}],"buffers":[{"byteLength":4}]}
+def glb(doc):
+    payload=json.dumps(doc).encode()
+    payload+=b" "*(-len(payload)%4)
+    chunks=struct.pack("<II",len(payload),0x4e4f534a)+payload+struct.pack("<II",4,0x004e4942)+b"\0"*4
+    return struct.pack("<4sII",b"glTF",2,len(chunks)+12)+chunks
+def verify(doc):
+    data=glb(doc)
+    globals()["mesh2motion_motion_sources"]=lambda: {"human/test":(hashlib.sha1(("blob %d\0"%len(data)).encode()+data).hexdigest(),len(data))}
+    return mesh2motion_motion_proof(data,"human/test")
+proof=verify(doc)
+assert proof["sourceAnimationChannels"]==1 and proof["registrationApproved"] is False and proof["actualRobloxRuntimeVerified"] is False
+doc["animations"][0]["channels"][0]["target"]["node"]=1
+try:
+    verify(doc)
+except ValueError:
+    pass
+else:
+    raise AssertionError("invalid joint accepted")
+`;
+  const result = spawnSync('python3', ['-c', script], { encoding: 'utf8' });
+  assert.equal(result.status, 0, result.error?.message || result.stderr);
+  const source = fs.readFileSync('tools/devloop/assets_wanted.py', 'utf8');
+  assert.match(source, /motion_sources\[cursor:\] \+ motion_sources\[:cursor\]/);
+  assert.match(source, /report\["downloadAttempts"\] < 3/);
+  const workflow = fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml', 'utf8');
+  assert.match(workflow, /expected=mesh2motion_motion_proof/);
+  assert.match(workflow, /proof!=expected/);
+});
