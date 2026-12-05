@@ -1,6 +1,6 @@
 {
  "PROP": {
-  "runs": 3576,
+  "runs": 3577,
   "top": [
    {
     "score": 100,
@@ -163,7 +163,7 @@
     }
    }
   ],
-  "meanLastRun": 67
+  "meanLastRun": 79.1
  },
  "CREATURE": {
   "runs": 433,
@@ -664,40 +664,8 @@
   "meanLastRun": 62.7
  },
  "ENVIRONMENT": {
-  "runs": 316,
+  "runs": 315,
   "top": [
-   {
-    "score": 85.7,
-    "params": {
-     "elevation": 8,
-     "azimuth": 356,
-     "kelvin": 4247.55,
-     "sun_strength": 5,
-     "softness": 2.6,
-     "ambient_kelvin": 7103.43,
-     "ambient_strength": 0.15
-    },
-    "roblox": {
-     "ClockTime": 17.5,
-     "Brightness": 4,
-     "ColorShift_Top": [
-      255,
-      212,
-      177
-     ],
-     "Ambient": [
-      36,
-      36,
-      38
-     ],
-     "OutdoorAmbient": [
-      41,
-      41,
-      44
-     ],
-     "ShadowSoftness": 0.22
-    }
-   },
    {
     "score": 85.2,
     "params": {
@@ -825,8 +793,40 @@
      ],
      "ShadowSoftness": 0.28
     }
+   },
+   {
+    "score": 84.9,
+    "params": {
+     "elevation": 8,
+     "azimuth": 347,
+     "kelvin": 6023.39,
+     "sun_strength": 5,
+     "softness": 4.5,
+     "ambient_kelvin": 8702.3,
+     "ambient_strength": 0.15
+    },
+    "roblox": {
+     "ClockTime": 17.5,
+     "Brightness": 4,
+     "ColorShift_Top": [
+      255,
+      247,
+      237
+     ],
+     "Ambient": [
+      32,
+      34,
+      38
+     ],
+     "OutdoorAmbient": [
+      37,
+      39,
+      44
+     ],
+     "ShadowSoftness": 0.38
+    }
    }
   ],
-  "meanLastRun": 66
+  "meanLastRun": 56.4
  }
 }
