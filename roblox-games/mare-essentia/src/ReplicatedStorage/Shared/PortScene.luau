@@ -10013,6 +10013,19 @@ function PortScene.build(info, onFacility)
 		local palaceTitle = info.palaceName or "왕궁"
 		local facadeX = px + wide * 0.5
 		local frontX = facadeX + 18
+		local originalCourt
+		if info.portId == "busan" and culture == REGION[info.portId] and AssetIds["Town/busan_palace"] then
+			local at = Vector3.new(px, 0, 0)
+			originalCourt = importedModel(folder, "Town", "busan_palace", at, 80, true)
+			if originalCourt then
+				originalCourt.Name = "BusanMagistrateCourt"
+				rotateAround(originalCourt, at, -math.pi / 2)
+				local bounds, extent = originalCourt:GetBoundingBox()
+				local halfX = (math.abs(bounds.RightVector.X) * extent.X
+					+ math.abs(bounds.UpVector.X) * extent.Y + math.abs(bounds.LookVector.X) * extent.Z) / 2
+				frontX = bounds.Position.X + halfX
+			end
+		end
 		-- 왕궁 본체와 양쪽 측랑: 축척을 한 번에 확장하며 장식만 비충돌로 둔다.
 		local main = part(folder, Vector3.new(wide, tall, deep * 0.74), CFrame.new(px, tall / 2, 0), baseColor, surface)
 		main.Name = "RoyalPalace"
@@ -10034,229 +10047,240 @@ function PortScene.build(info, onFacility)
 		main:SetAttribute("BuildTier", palaceTier)
 		main:SetAttribute("BuildAuthority", "VISUAL_ONLY")
 		main:SetAttribute("RoyalPlotScale", PortBuildings.RoyalCityPlots.plotScale[sceneLevel])
-		local mainRoof = part(folder, Vector3.new(wide + 6, 3.2, deep * 0.77 + 6), CFrame.new(px, tall + 1.6, 0), roofColor, if east or tropical then Enum.Material.WoodPlanks else Enum.Material.Slate)
-		-- [본관 실물화] 상자 본체 대신 등록된 모듈 실물 부품으로 문화권별 입면을 조립한다.
-		-- 조립에 성공하면 상자·지붕판은 투명한 충돌/발판으로만 남겨 이름·속성·알현 위치를 보존한다.
-		local hallSet = if east then { wall = "kenney_wood_wall_01", window = "kenney_wood_window_square_01", door = "kenney_wood_door_01", roof = "kenney_roof_straight_green_01" }
-			elseif islamic then { wall = "kenney_grey_wall_01", window = "kenney_grey_arch_01", door = "kenney_grey_door_round_01" }
-			elseif indian or southeast or tropical or westAfrican then { wall = "kenney_wood_wall_01", window = "kenney_wood_window_square_01", door = "kenney_wood_door_01", roof = "kenney_roof_straight_red_01" }
-			else { wall = "kenney_grey_wall_01", window = "kenney_grey_window_square_01", door = "kenney_grey_door_round_01", roof = "kenney_roof_straight_red_01" }
-		if info.portId == "venice" then hallSet.window = "kenney_grey_arch_01"
-		elseif info.portId == "lisbon" then hallSet.window = "kenney_grey_window_round_01"
-		elseif info.portId == "amsterdam" then hallSet.window = "kenney_grey_window_narrow_01" end
-		local hallFloors = if palaceTier <= 2 then 2 elseif palaceTier <= 4 then 3 else 4
-		if courtPlan then hallFloors = math.clamp(hallFloors + courtPlan.floors, 2, 4) end
-		local hallPieces, hallTop, hallX, hallZ = modularHall(folder, px, 0, wide * 0.92, deep * 0.72, hallFloors, hallSet, baseColor, roofColor)
-		main:SetAttribute("RoyalVisualFloors", hallFloors)
-		main:SetAttribute("ModularHallPieces", hallPieces)
-		-- [부속 건물 역할별 실물 조립] 같은 주택 하나를 반복하지 않고 역할마다 형태를 다르게 조립한다.
-		-- 마구간=목조 단층, 근위소=창 적은 좁은 3층(탑형), 서고=창 많은 2층, 행정청=본관과 같은 입면 2층.
-		-- 조립 실패 시에만 기존 house()로 짓는다. 이름·위치·상호작용은 그대로.
-		local stableSet = { wall = "kenney_wood_wall_01", window = "kenney_wood_wall_01", door = "kenney_wood_door_01",
-			roof = if east then "kenney_roof_straight_green_01" else "kenney_roof_straight_red_01" }
-		local guardSet = { wall = hallSet.wall, window = hallSet.wall, door = hallSet.door, roof = hallSet.roof }
-		local librarySet = { wall = hallSet.window, window = hallSet.window, door = hallSet.door, roof = hallSet.roof }
-		local function royalAnnex(name, pos, sx, sz, floors, set, tint)
-			local holder = Instance.new("Model")
-			holder.Name = name
-			holder.Parent = folder
-			if modularHall(holder, pos.X, pos.Z, sx, sz, floors, set, tint, roofColor) > 0 then
-				return holder
+		local hallPieces, hallTop = 0, 0
+		if originalCourt then
+			-- 기존 알현·국기 표식의 기준점만 관아 정문에 둔다.
+			main.Size = Vector3.one
+			main.CFrame = CFrame.new(frontX, 0, 0)
+			main.Transparency = 1
+			main.CanCollide, main.CanQuery, main.CanTouch = false, false, false
+			main:SetAttribute("RoyalOriginalAsset", "Town/busan_palace")
+		else
+			local mainRoof = part(folder, Vector3.new(wide + 6, 3.2, deep * 0.77 + 6), CFrame.new(px, tall + 1.6, 0), roofColor, if east or tropical then Enum.Material.WoodPlanks else Enum.Material.Slate)
+			-- [본관 실물화] 상자 본체 대신 등록된 모듈 실물 부품으로 문화권별 입면을 조립한다.
+			-- 조립에 성공하면 상자·지붕판은 투명한 충돌/발판으로만 남겨 이름·속성·알현 위치를 보존한다.
+			local hallSet = if east then { wall = "kenney_wood_wall_01", window = "kenney_wood_window_square_01", door = "kenney_wood_door_01", roof = "kenney_roof_straight_green_01" }
+				elseif islamic then { wall = "kenney_grey_wall_01", window = "kenney_grey_arch_01", door = "kenney_grey_door_round_01" }
+				elseif indian or southeast or tropical or westAfrican then { wall = "kenney_wood_wall_01", window = "kenney_wood_window_square_01", door = "kenney_wood_door_01", roof = "kenney_roof_straight_red_01" }
+				else { wall = "kenney_grey_wall_01", window = "kenney_grey_window_square_01", door = "kenney_grey_door_round_01", roof = "kenney_roof_straight_red_01" }
+			if info.portId == "venice" then hallSet.window = "kenney_grey_arch_01"
+			elseif info.portId == "lisbon" then hallSet.window = "kenney_grey_window_round_01"
+			elseif info.portId == "amsterdam" then hallSet.window = "kenney_grey_window_narrow_01" end
+			local hallFloors = if palaceTier <= 2 then 2 elseif palaceTier <= 4 then 3 else 4
+			if courtPlan then hallFloors = math.clamp(hallFloors + courtPlan.floors, 2, 4) end
+			local hallX, hallZ
+			hallPieces, hallTop, hallX, hallZ = modularHall(folder, px, 0, wide * 0.92, deep * 0.72, hallFloors, hallSet, baseColor, roofColor)
+			main:SetAttribute("RoyalVisualFloors", hallFloors)
+			main:SetAttribute("ModularHallPieces", hallPieces)
+			-- [부속 건물 역할별 실물 조립] 같은 주택 하나를 반복하지 않고 역할마다 형태를 다르게 조립한다.
+			-- 마구간=목조 단층, 근위소=창 적은 좁은 3층(탑형), 서고=창 많은 2층, 행정청=본관과 같은 입면 2층.
+			-- 조립 실패 시에만 기존 house()로 짓는다. 이름·위치·상호작용은 그대로.
+			local stableSet = { wall = "kenney_wood_wall_01", window = "kenney_wood_wall_01", door = "kenney_wood_door_01",
+				roof = if east then "kenney_roof_straight_green_01" else "kenney_roof_straight_red_01" }
+			local guardSet = { wall = hallSet.wall, window = hallSet.wall, door = hallSet.door, roof = hallSet.roof }
+			local librarySet = { wall = hallSet.window, window = hallSet.window, door = hallSet.door, roof = hallSet.roof }
+			local function royalAnnex(name, pos, sx, sz, floors, set, tint)
+				local holder = Instance.new("Model")
+				holder.Name = name
+				holder.Parent = folder
+				if modularHall(holder, pos.X, pos.Z, sx, sz, floors, set, tint, roofColor) > 0 then
+					return holder
+				end
+				holder:Destroy()
+				local fallback = house(folder, pos, sx, sz, floors, style, royalSeed, tint)
+				if fallback then fallback.Name = name end
+				return fallback
 			end
-			holder:Destroy()
-			local fallback = house(folder, pos, sx, sz, floors, style, royalSeed, tint)
-			if fallback then fallback.Name = name end
-			return fallback
-		end
-		if hallPieces > 0 then
-			-- [실내 채움] 창·아치 너머가 비어 보이지 않게 기존 본체를 벽 바로 안쪽 크기의 어두운 실내로 쓴다.
-			main.Size = Vector3.new(hallX - 1.4, hallTop - 0.4, hallZ - 1.4)
-			main.CFrame = CFrame.new(px, (hallTop - 0.4) / 2, 0)
-			main.Color = baseColor:Lerp(Color3.new(0, 0, 0), 0.62)
-			main.Material = Enum.Material.SmoothPlastic
-			mainRoof.Transparency = 1
-			mainRoof.CanCollide = false
-		end
-		for _, side in { -1, 1 } do
-			local z = side * (deep * 0.41 + 20)
-			local wingXOrigin = px - 8 + (if courtPlan then courtPlan.wingOffset else 0)
-			local wing = part(folder, Vector3.new(wide * 0.74, tall * 0.72, 30), CFrame.new(wingXOrigin, tall * 0.36, z), baseColor, surface)
-			local wingRoof = part(folder, Vector3.new(wide * 0.78, 3.5, 34), CFrame.new(wingXOrigin, tall * 0.72 + 1.5, z), roofColor, Enum.Material.Slate)
-			-- [측랑 실물화] 본관 규모에 비례한 넓은 2층 측랑을 같은 문화권 승인 모듈로 조립한다.
 			if hallPieces > 0 then
-				local wingFloors = if palaceTier >= 4 then 3 else 2
-				local wingPieces, wingTop, wingX, wingZ = modularHall(folder, wingXOrigin, z, wide * 0.7, 28, wingFloors, hallSet, baseColor, roofColor)
-				if wingPieces > 0 then
-					wing.Size = Vector3.new(wingX - 1.4, wingTop - 0.4, wingZ - 1.4)
-					wing.CFrame = CFrame.new(wingXOrigin, (wingTop - 0.4) / 2, z)
-					wing.Color = baseColor:Lerp(Color3.new(0, 0, 0), 0.62)
-					wing.Material = Enum.Material.SmoothPlastic
-					wingRoof.Transparency = 1
-					wingRoof.CanCollide = false
+				-- [실내 채움] 창·아치 너머가 비어 보이지 않게 기존 본체를 벽 바로 안쪽 크기의 어두운 실내로 쓴다.
+				main.Size = Vector3.new(hallX - 1.4, hallTop - 0.4, hallZ - 1.4)
+				main.CFrame = CFrame.new(px, (hallTop - 0.4) / 2, 0)
+				main.Color = baseColor:Lerp(Color3.new(0, 0, 0), 0.62)
+				main.Material = Enum.Material.SmoothPlastic
+				mainRoof.Transparency = 1
+				mainRoof.CanCollide = false
+			end
+			for _, side in { -1, 1 } do
+				local z = side * (deep * 0.41 + 20)
+				local wingXOrigin = px - 8 + (if courtPlan then courtPlan.wingOffset else 0)
+				local wing = part(folder, Vector3.new(wide * 0.74, tall * 0.72, 30), CFrame.new(wingXOrigin, tall * 0.36, z), baseColor, surface)
+				local wingRoof = part(folder, Vector3.new(wide * 0.78, 3.5, 34), CFrame.new(wingXOrigin, tall * 0.72 + 1.5, z), roofColor, Enum.Material.Slate)
+				-- [측랑 실물화] 본관 규모에 비례한 넓은 2층 측랑을 같은 문화권 승인 모듈로 조립한다.
+				if hallPieces > 0 then
+					local wingFloors = if palaceTier >= 4 then 3 else 2
+					local wingPieces, wingTop, wingX, wingZ = modularHall(folder, wingXOrigin, z, wide * 0.7, 28, wingFloors, hallSet, baseColor, roofColor)
+					if wingPieces > 0 then
+						wing.Size = Vector3.new(wingX - 1.4, wingTop - 0.4, wingZ - 1.4)
+						wing.CFrame = CFrame.new(wingXOrigin, (wingTop - 0.4) / 2, z)
+						wing.Color = baseColor:Lerp(Color3.new(0, 0, 0), 0.62)
+						wing.Material = Enum.Material.SmoothPlastic
+						wingRoof.Transparency = 1
+						wingRoof.CanCollide = false
+					end
 				end
-			end
-			-- 지역 양식에 따라 관문 탑·첨탑·누각으로 실루엣을 다르게 한다.
-			-- [문화권 탑] 유럽식 성곽 탑은 유럽·지중해 관저에만 둔다(동아시아·이슬람·남아시아·열대 궁정에 붙이지 않음).
-			-- 탑 몸체는 기본 파츠 대신 승인된 성곽 탑 실물 부품(기단+창문층)으로 쌓는다.
-			local europeanCourt = not (east or indian or southeast or islamic or westAfrican or tropical)
-			if palaceTier >= 2 and europeanCourt and not courtPlan then
-				local zTower = side * (deep * 0.47 + 23)
-				local tx = px - wide * 0.34
-				-- [높은 왕궁 탑] 3층 본관보다 충분히 높은 승인된 성곽 메시를 기존 탑 위치에만 쌓는다.
-				local tbase = importedModel(folder, "Castle", "tower-square-base", Vector3.new(tx, 0, zTower), 26, true, baseColor)
-				if tbase then tbase.Name = "RoyalTower" end
-				local towerLevels = math.clamp(palaceTier, 2, 4)
-				for level = 1, towerLevels do
-					importedModel(folder, "Castle", "tower-square-mid-windows", Vector3.new(tx, level * 26, zTower), 26, true, baseColor)
+				-- 지역 양식에 따라 관문 탑·첨탑·누각으로 실루엣을 다르게 한다.
+				-- [문화권 탑] 유럽식 성곽 탑은 유럽·지중해 관저에만 둔다(동아시아·이슬람·남아시아·열대 궁정에 붙이지 않음).
+				-- 탑 몸체는 기본 파츠 대신 승인된 성곽 탑 실물 부품(기단+창문층)으로 쌓는다.
+				local europeanCourt = not (east or indian or southeast or islamic or westAfrican or tropical)
+				if palaceTier >= 2 and europeanCourt and not courtPlan then
+					local zTower = side * (deep * 0.47 + 23)
+					local tx = px - wide * 0.34
+					-- [높은 왕궁 탑] 3층 본관보다 충분히 높은 승인된 성곽 메시를 기존 탑 위치에만 쌓는다.
+					local tbase = importedModel(folder, "Castle", "tower-square-base", Vector3.new(tx, 0, zTower), 26, true, baseColor)
+					if tbase then tbase.Name = "RoyalTower" end
+					local towerLevels = math.clamp(palaceTier, 2, 4)
+					for level = 1, towerLevels do
+						importedModel(folder, "Castle", "tower-square-mid-windows", Vector3.new(tx, level * 26, zTower), 26, true, baseColor)
+					end
+					importedModel(folder, "Castle", "tower-square-top-roof", Vector3.new(tx, (towerLevels + 1) * 26, zTower), 29, false)
 				end
-				importedModel(folder, "Castle", "tower-square-top-roof", Vector3.new(tx, (towerLevels + 1) * 26, zTower), 29, false)
-			end
-			if palaceTier >= 2 then
-				importedModel(folder, "Castle", "flag-banner-long", Vector3.new(facadeX + 5, 0, side * (deep * 0.4 + 7)), 12, false)
-			end
-			-- 궁정 담장·정원은 본체와 겹치지 않으며 거주구역보다 낮은 밀도로 배치한다.
-			if palaceTier >= 2 then
-				for k = 1, 4 do
-					local x = facadeX + 15 + (k - 1) * 12
-					importedModel(folder, "Town", "fence_straight", Vector3.new(x, 0, side * (deep * 0.45 + 28)), 7, false)
+				if palaceTier >= 2 then
+					importedModel(folder, "Castle", "flag-banner-long", Vector3.new(facadeX + 5, 0, side * (deep * 0.4 + 7)), 12, false)
 				end
-			end
-			if palaceTier >= 3 then
-				for k = 1, 3 do
-					local at = Vector3.new(facadeX + 16 + k * 12, 0, side * (deep * 0.32 + 24))
-					if tropical or islamic then
-						importedModel(folder, "Naval", "palm-detailed-straight", at, 12, false)
-					else
-						importedModel(folder, "Terrain", "tree-oak", at, 11, false)
+				-- 궁정 담장·정원은 본체와 겹치지 않으며 거주구역보다 낮은 밀도로 배치한다.
+				if palaceTier >= 2 then
+					for k = 1, 4 do
+						local x = facadeX + 15 + (k - 1) * 12
+						importedModel(folder, "Town", "fence_straight", Vector3.new(x, 0, side * (deep * 0.45 + 28)), 7, false)
+					end
+				end
+				if palaceTier >= 3 then
+					for k = 1, 3 do
+						local at = Vector3.new(facadeX + 16 + k * 12, 0, side * (deep * 0.32 + 24))
+						if tropical or islamic then
+							importedModel(folder, "Naval", "palm-detailed-straight", at, 12, false)
+						else
+							importedModel(folder, "Terrain", "tree-oak", at, 11, false)
+						end
 					end
 				end
 			end
-		end
-		-- [검증된 지역 외관 부재] 등록된 문화권 전용 지붕/기둥/아치만 사용한다.
-		-- 기존 상자형 본체를 새 파츠로 덮지 않는다. 완성형 전용 궁전 메시가 없는 지역은 추후 실물 자산 등록 필요.
-		if east then
-			-- [실측 결함 제거] Town/eastasia-roof 원본은 두께 0.15 평판(RoomRoof)이라 지붕 위에 붉은 판으로만 보였다
-			-- (Studio mare-palaces 44970048347). 기와지붕 대체가 아니므로 왕궁에서는 쓰지 않는다(assets-wanted 등록).
+			-- [검증된 지역 외관 부재] 등록된 문화권 전용 지붕/기둥/아치만 사용한다.
+			-- 기존 상자형 본체를 새 파츠로 덮지 않는다. 완성형 전용 궁전 메시가 없는 지역은 추후 실물 자산 등록 필요.
+			if east then
+				-- [실측 결함 제거] Town/eastasia-roof 원본은 두께 0.15 평판(RoomRoof)이라 지붕 위에 붉은 판으로만 보였다
+				-- (Studio mare-palaces 44970048347). 기와지붕 대체가 아니므로 왕궁에서는 쓰지 않는다(assets-wanted 등록).
+				if palaceTier >= 2 then
+					for _, z in { -36, -18, 18, 36 } do
+						importedModel(folder, "Town", "eastasia-column-base", Vector3.new(facadeX + 12, 0, z), 7, false)
+					end
+				end
+			elseif indian or southeast then
+				-- 말라바르 해안과 동남아는 중국식 기와 궁전을 재사용하지 않고 목조 경사 지붕을 사용한다.
+				for _, z in { -deep * 0.23, deep * 0.23 } do
+					importedModel(folder, "Town", "roof-gable", Vector3.new(px, tall + 3, z), 31, false, roofColor)
+				end
+			elseif islamic then
+				-- [기본 도형 금지] 기본 구체 파츠 돔 3개를 제거한다. 승인된 돔 실물 모델은 assets-wanted에 등록해 확보 후 적용.
+				-- 회랑 입구는 승인·등록된 이집트 신전 아치 실물 모델로 정면에 둔다.
+				if palaceTier >= 3 then
+					for _, z in { -30, 30 } do
+						importedModel(folder, "Terrain", "egypt-temple-arch-a", Vector3.new(facadeX + 10, 0, z), 16, false)
+					end
+				end
+			elseif tropical then
+				for k = -4, 4 do
+					part(folder, Vector3.new(2.4, 16, 2.4), CFrame.new(facadeX + 7, 8, k * 13), C(227, 214, 186), Enum.Material.Wood)
+				end
+			else
+				for k = -4, 4 do
+					local z = k * 13
+					part(folder, Vector3.new(3.2, tall * 0.72, 3.2), CFrame.new(facadeX + 4, tall * 0.36, z), C(230, 224, 207), Enum.Material.Marble)
+				end
+				for _, z in { -deep * 0.24, deep * 0.24 } do
+					importedModel(folder, "Castle", "tower-square-roof", Vector3.new(px, tall + 3, z), 18, false)
+				end
+			end
+			-- 각 궁정의 정면 표식은 등록된 기존 건축 부재로 구성한다.
+			if info.portId == "istanbul" then
+				importedModel(folder, "Castle", "gate", Vector3.new(facadeX + 11, 0, 0), 27, false, baseColor)
+			elseif info.portId == "venice" or info.portId == "lisbon" then
+				local aisle = if info.portId == "venice" then 13 else 20
+				for k = -2, 2 do
+					local at = Vector3.new(facadeX + 8, 0, k * aisle)
+					local arch = importedModel(folder, "Town", "kenney_grey_arch_01", at,
+						if info.portId == "venice" then 12 else 17, false, baseColor)
+					if arch then rotateAround(arch, at, math.pi / 2) end
+					if info.portId == "venice" and hallPieces > 0 then
+						local upperAt = at + Vector3.new(-1.5, 11, 0)
+						local loggia = importedModel(folder, "Town", "kenney_grey_arch_01",
+							upperAt, 11, false, C(235, 224, 213))
+						if loggia then rotateAround(loggia, upperAt, math.pi / 2) end
+					end
+				end
+				if info.portId == "lisbon" and hallPieces > 0 then
+					-- 히베이라 궁의 강변 탑은 한쪽 끝으로 치우친다.
+					local at = Vector3.new(facadeX - 28, hallTop - 1, -deep * 0.28)
+					local tower = importedModel(folder, "Castle", "tower-square-mid-windows", at, 22, false, baseColor)
+					if tower then
+						local cf, size = tower:GetBoundingBox()
+						importedModel(folder, "Town", "observatory-dome-source",
+							Vector3.new(at.X, cf.Position.Y + size.Y / 2, at.Z), 24, false, C(117, 91, 78))
+					end
+				end
+			elseif info.portId == "amsterdam" and hallPieces > 0 then
+				-- 정면 가운데의 삼각 박공과 그 뒤 높은 지붕을 두 겹으로 읽히게 둔다.
+				local pedimentAt = Vector3.new(px + hallX * 0.45, hallTop - 0.5, 0)
+				local pediment = importedModel(folder, "Town", "roof-gable", pedimentAt, 31, false, baseColor)
+				if pediment then rotateAround(pediment, pedimentAt, math.pi / 2) end
+				local at = Vector3.new(px, hallTop, 0)
+				local lantern = importedModel(folder, "Castle", "tower-square-mid-windows", at, 12, false, baseColor)
+				if lantern then
+					local cf, size = lantern:GetBoundingBox()
+					importedModel(folder, "Castle", "tower-square-top-roof",
+						Vector3.new(px, cf.Position.Y + size.Y / 2, 0), 15, false, roofColor)
+				end
+			end
+			-- 유럽 관저 역시 문화권별로 등록된 외관 장식을 달리한다. 왕궁 필지 외부로 확장하지 않는다.
+			if palaceTier >= 3 and (key == "france" or key == "italy" or key == "iberia") then
+				for _, z in { -40, 40 } do
+					importedModel(folder, "Terrain", "column", Vector3.new(facadeX + 15, 0, z), 10, false)
+				end
+			elseif palaceTier >= 3 and key == "britain" then
+				for _, z in { -58, 58 } do
+					importedModel(folder, "Castle", "tower-square-mid-windows", Vector3.new(facadeX + 13, 0, z), 13, false)
+				end
+			elseif palaceTier >= 3 and westAfrican then
+				for _, z in { -36, 36 } do
+					importedModel(folder, "Town", "kenney_wood_door_round_01", Vector3.new(facadeX + 12, 0, z), 8, false)
+				end
+			end
+			-- 왕실 출입구·광장·문장·분수·군수 마차·궁정 서고/마구간.
+			local entry = part(folder, Vector3.new(4, 13, 12), CFrame.new(facadeX + 3, 6.5, 0), C(89, 59, 44), Enum.Material.Wood)
+			entry.Name = "RoyalEntrance"
+			part(folder, Vector3.new(75, 0.4, 26), CFrame.new(frontX + 25, 0.24, 0), C(166, 158, 148), Enum.Material.Cobblestone)
 			if palaceTier >= 2 then
-				for _, z in { -36, -18, 18, 36 } do
-					importedModel(folder, "Town", "eastasia-column-base", Vector3.new(facadeX + 12, 0, z), 7, false)
-				end
+				-- 별관 서비스 필지: 남쪽 마구간, 북쪽 근위병영.
+				-- [실물 부속 건물] 상자·지붕판 대신 지역 양식 주택 실물 모델(house)로 짓는다. 위치·이름은 그대로.
+				local stable = royalAnnex("RoyalStable", Vector3.new(px - wide * 0.38, 0, deep * 0.62 + 30), 30, 18, 1, stableSet, C(142, 111, 80))
+				importedModel(folder, "Town", "cart", Vector3.new(px - wide * 0.38 - 18, 0, deep * 0.62 + 30), 7, false)
+				local guardroom = royalAnnex("RoyalGuardHouse", Vector3.new(px - wide * 0.38, 0, -(deep * 0.62 + 30)), 20, 19, 3, guardSet, baseColor)
 			end
-		elseif indian or southeast then
-			-- 말라바르 해안과 동남아는 중국식 기와 궁전을 재사용하지 않고 목조 경사 지붕을 사용한다.
-			for _, z in { -deep * 0.23, deep * 0.23 } do
-				importedModel(folder, "Town", "roof-gable", Vector3.new(px, tall + 3, z), 31, false, roofColor)
-			end
-		elseif islamic then
-			-- [기본 도형 금지] 기본 구체 파츠 돔 3개를 제거한다. 승인된 돔 실물 모델은 assets-wanted에 등록해 확보 후 적용.
-			-- 회랑 입구는 승인·등록된 이집트 신전 아치 실물 모델로 정면에 둔다.
 			if palaceTier >= 3 then
-				for _, z in { -30, 30 } do
-					importedModel(folder, "Terrain", "egypt-temple-arch-a", Vector3.new(facadeX + 10, 0, z), 16, false)
+				-- 정원 분수·정원 벤치와 왕실 학문 서고.
+				for _, z in { -38, 38 } do
+					importedModel(folder, "Town", "fountain-round", Vector3.new(frontX + 29, 0, z), 10, false)
+					importedModel(folder, "Town", "bench_A", Vector3.new(frontX + 38, 0, z + (if z > 0 then 14 else -14)), 5, false)
+				end
+				local library = royalAnnex("RoyalLibrary", Vector3.new(px - wide * 0.28, 0, deep * 0.62 + 65), 30, 20, 2, librarySet, baseColor)
+			end
+			if palaceTier >= 4 then
+				-- 행정청과 의전 깃발. 관문 폭은 최종 단계까지 보존한다.
+				local office = royalAnnex("RoyalAdministration", Vector3.new(px - wide * 0.28, 0, -(deep * 0.62 + 65)), 30, 20, 2, hallSet, baseColor)
+				for _, z in { -38, 38 } do
+					importedModel(folder, "Castle", "flag-banner-long", Vector3.new(frontX + 8, 0, z), 13, false)
 				end
 			end
-		elseif tropical then
-			for k = -4, 4 do
-				part(folder, Vector3.new(2.4, 16, 2.4), CFrame.new(facadeX + 7, 8, k * 13), C(227, 214, 186), Enum.Material.Wood)
-			end
-		else
-			for k = -4, 4 do
-				local z = k * 13
-				part(folder, Vector3.new(3.2, tall * 0.72, 3.2), CFrame.new(facadeX + 4, tall * 0.36, z), C(230, 224, 207), Enum.Material.Marble)
-			end
-			for _, z in { -deep * 0.24, deep * 0.24 } do
-				importedModel(folder, "Castle", "tower-square-roof", Vector3.new(px, tall + 3, z), 18, false)
-			end
-		end
-		-- 각 궁정의 정면 표식은 등록된 기존 건축 부재로 구성한다.
-		if info.portId == "istanbul" then
-			importedModel(folder, "Castle", "gate", Vector3.new(facadeX + 11, 0, 0), 27, false, baseColor)
-		elseif info.portId == "venice" or info.portId == "lisbon" then
-			local aisle = if info.portId == "venice" then 13 else 20
-			for k = -2, 2 do
-				local at = Vector3.new(facadeX + 8, 0, k * aisle)
-				local arch = importedModel(folder, "Town", "kenney_grey_arch_01", at,
-					if info.portId == "venice" then 12 else 17, false, baseColor)
-				if arch then rotateAround(arch, at, math.pi / 2) end
-				if info.portId == "venice" and hallPieces > 0 then
-					local upperAt = at + Vector3.new(-1.5, 11, 0)
-					local loggia = importedModel(folder, "Town", "kenney_grey_arch_01",
-						upperAt, 11, false, C(235, 224, 213))
-					if loggia then rotateAround(loggia, upperAt, math.pi / 2) end
+			if palaceTier >= 5 then
+				-- 왕실 퍼레이드용 광장 포장과 조각상: 기존 출입 동선·분수 사이를 피한다.
+				part(folder, Vector3.new(60, 0.25, 23), CFrame.new(frontX + 55, 0.23, 0), C(190, 176, 147), Enum.Material.Marble)
+				for _, z in { -60, 60 } do
+					importedModel(folder, "Terrain", "statue-column", Vector3.new(frontX + 46, 0, z), 13, false)
 				end
-			end
-			if info.portId == "lisbon" and hallPieces > 0 then
-				-- 히베이라 궁의 강변 탑은 한쪽 끝으로 치우친다.
-				local at = Vector3.new(facadeX - 28, hallTop - 1, -deep * 0.28)
-				local tower = importedModel(folder, "Castle", "tower-square-mid-windows", at, 22, false, baseColor)
-				if tower then
-					local cf, size = tower:GetBoundingBox()
-					importedModel(folder, "Town", "observatory-dome-source",
-						Vector3.new(at.X, cf.Position.Y + size.Y / 2, at.Z), 24, false, C(117, 91, 78))
-				end
-			end
-		elseif info.portId == "amsterdam" and hallPieces > 0 then
-			-- 정면 가운데의 삼각 박공과 그 뒤 높은 지붕을 두 겹으로 읽히게 둔다.
-			local pedimentAt = Vector3.new(px + hallX * 0.45, hallTop - 0.5, 0)
-			local pediment = importedModel(folder, "Town", "roof-gable", pedimentAt, 31, false, baseColor)
-			if pediment then rotateAround(pediment, pedimentAt, math.pi / 2) end
-			local at = Vector3.new(px, hallTop, 0)
-			local lantern = importedModel(folder, "Castle", "tower-square-mid-windows", at, 12, false, baseColor)
-			if lantern then
-				local cf, size = lantern:GetBoundingBox()
-				importedModel(folder, "Castle", "tower-square-top-roof",
-					Vector3.new(px, cf.Position.Y + size.Y / 2, 0), 15, false, roofColor)
-			end
-		end
-		-- 유럽 관저 역시 문화권별로 등록된 외관 장식을 달리한다. 왕궁 필지 외부로 확장하지 않는다.
-		if palaceTier >= 3 and (key == "france" or key == "italy" or key == "iberia") then
-			for _, z in { -40, 40 } do
-				importedModel(folder, "Terrain", "column", Vector3.new(facadeX + 15, 0, z), 10, false)
-			end
-		elseif palaceTier >= 3 and key == "britain" then
-			for _, z in { -58, 58 } do
-				importedModel(folder, "Castle", "tower-square-mid-windows", Vector3.new(facadeX + 13, 0, z), 13, false)
-			end
-		elseif palaceTier >= 3 and westAfrican then
-			for _, z in { -36, 36 } do
-				importedModel(folder, "Town", "kenney_wood_door_round_01", Vector3.new(facadeX + 12, 0, z), 8, false)
-			end
-		end
-		-- 왕실 출입구·광장·문장·분수·군수 마차·궁정 서고/마구간.
-		local entry = part(folder, Vector3.new(4, 13, 12), CFrame.new(facadeX + 3, 6.5, 0), C(89, 59, 44), Enum.Material.Wood)
-		entry.Name = "RoyalEntrance"
-		part(folder, Vector3.new(75, 0.4, 26), CFrame.new(frontX + 25, 0.24, 0), C(166, 158, 148), Enum.Material.Cobblestone)
-		if palaceTier >= 2 then
-			-- 별관 서비스 필지: 남쪽 마구간, 북쪽 근위병영.
-			-- [실물 부속 건물] 상자·지붕판 대신 지역 양식 주택 실물 모델(house)로 짓는다. 위치·이름은 그대로.
-			local stable = royalAnnex("RoyalStable", Vector3.new(px - wide * 0.38, 0, deep * 0.62 + 30), 30, 18, 1, stableSet, C(142, 111, 80))
-			importedModel(folder, "Town", "cart", Vector3.new(px - wide * 0.38 - 18, 0, deep * 0.62 + 30), 7, false)
-			local guardroom = royalAnnex("RoyalGuardHouse", Vector3.new(px - wide * 0.38, 0, -(deep * 0.62 + 30)), 20, 19, 3, guardSet, baseColor)
-		end
-		if palaceTier >= 3 then
-			-- 정원 분수·정원 벤치와 왕실 학문 서고.
-			for _, z in { -38, 38 } do
-				importedModel(folder, "Town", "fountain-round", Vector3.new(frontX + 29, 0, z), 10, false)
-				importedModel(folder, "Town", "bench_A", Vector3.new(frontX + 38, 0, z + (if z > 0 then 14 else -14)), 5, false)
-			end
-			local library = royalAnnex("RoyalLibrary", Vector3.new(px - wide * 0.28, 0, deep * 0.62 + 65), 30, 20, 2, librarySet, baseColor)
-		end
-		if palaceTier >= 4 then
-			-- 행정청과 의전 깃발. 관문 폭은 최종 단계까지 보존한다.
-			local office = royalAnnex("RoyalAdministration", Vector3.new(px - wide * 0.28, 0, -(deep * 0.62 + 65)), 30, 20, 2, hallSet, baseColor)
-			for _, z in { -38, 38 } do
-				importedModel(folder, "Castle", "flag-banner-long", Vector3.new(frontX + 8, 0, z), 13, false)
-			end
-		end
-		if palaceTier >= 5 then
-			-- 왕실 퍼레이드용 광장 포장과 조각상: 기존 출입 동선·분수 사이를 피한다.
-			part(folder, Vector3.new(60, 0.25, 23), CFrame.new(frontX + 55, 0.23, 0), C(190, 176, 147), Enum.Material.Marble)
-			for _, z in { -60, 60 } do
-				importedModel(folder, "Terrain", "statue-column", Vector3.new(frontX + 46, 0, z), 13, false)
 			end
 		end
 		sign(folder, main, palaceTitle .. " · " .. courtStyle, C(153, 114, 61),
-			if hallPieces > 0 then math.max(36, hallTop * 0.82) else tall * 0.78)
+			if originalCourt then 9 elseif hallPieces > 0 then math.max(36, hallTop * 0.82) else tall * 0.78)
 		prompt(folder, Vector3.new(frontX + 9, 3, 0), palaceTitle, "알현하기", "harbor", onFacility)
 		-- [궁정 인력] 실제 거주자·번영도·궁정 등급만 읽는다. 경제 직군/거주자/저장 키를 추가하지 않는다.
 		do
