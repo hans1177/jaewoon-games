@@ -9346,10 +9346,18 @@ function PortScene.build(info, onFacility)
 	local londonLots = if info.portId == "london" then {
 		trade = 2, board = 4, route = 1, harbor = 3, market = 6, tech = 5, codex = 7,
 	} else nil
+	-- 운하 수변은 교역소와 주점을 한쪽 물가에, 리스본은 항만청과 교역소를
+	-- 부두 입구 양편에 둔다. 두 항구 모두 학술 시설은 안쪽 필지에 둔다.
+	local fixedLots = londonLots
+		or (if info.portId == "amsterdam" then {
+			trade = 1, board = 3, route = 2, harbor = 4, market = 5, tech = 6, codex = 7,
+		} elseif info.portId == "lisbon" then {
+			trade = 2, board = 3, route = 1, harbor = 4, market = 6, tech = 7, codex = 5,
+		} else nil)
 	for index, f in facilities do
-		local site = if londonLots then facilitySites[londonLots[f.tab]]
+		local site = if fixedLots then facilitySites[fixedLots[f.tab]]
 			else facilitySites[(index + rotation - 1) % #facilitySites + 1]
-		f.pos = if londonLots then site else Vector3.new(site.X + facilityRng:NextInteger(-2, 2), 0, site.Z * reflection)
+		f.pos = if fixedLots then site else Vector3.new(site.X + facilityRng:NextInteger(-2, 2), 0, site.Z * reflection)
 		folder:SetAttribute("CityFacilityPosition_" .. f.tab, f.pos)
 		-- 발전 단계가 바뀌어도 필지가 이동하지 않도록 최고 성장 외곽을 먼저 예약한다.
 		local maximum = math.max(f.w, f.d) * 1.31 * HOUSE_SCALE * math.max(1.165, 1.32 * (style.sizeMul or 1))
@@ -9358,7 +9366,8 @@ function PortScene.build(info, onFacility)
 	end
 	end -- 방문 시설 슬롯 배치 완료, 임시 시드·슬롯 해제
 	folder:SetAttribute("CityFacilityLayoutMode", if info.portId == "london"
-		then "LONDON_THAMES_DISTRICTS" else "WHOLE_PORT_REPOSITION_V2")
+		then "LONDON_THAMES_DISTRICTS" elseif info.portId == "amsterdam" then "AMSTERDAM_CANAL_DISTRICTS"
+		elseif info.portId == "lisbon" then "LISBON_HARBOR_DISTRICTS" else "WHOLE_PORT_REPOSITION_V2")
 	-- 기존 방문 시설 렌더러와 메뉴를 그대로 사용하는 전투·외교 방문지.
 	for _, entry in {
 		{ name = "전투 본부", tab = "battle", key = "battle", economy = "hall",
