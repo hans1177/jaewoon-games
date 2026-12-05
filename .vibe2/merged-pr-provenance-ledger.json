@@ -466784,11 +466784,147 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_b2766f67a9221cd9b63c5db3",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17304",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "df236fcb38d6214ba81ec2bddce2ffc7df3f3d19",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17304,
+        "baseBranch": "main",
+        "headBranch": "vibe/mare-vfx-reuse-smoke-light",
+        "baseSha": "df236fcb38d6214ba81ec2bddce2ffc7df3f3d19",
+        "headSha": "e3b7bd327997a62bf19ea0af6dbc2019f62b21d9",
+        "mergeCommitSha": "53cdf2082bda3c60be4acd26e9d26c566a6ceb67",
+        "mergedAt": "2026-12-05T21:34:05Z",
+        "authorLogin": "hans1177",
+        "titleHash": "9a54c12f981da4b614c335ae570aec57ccd5a860334b57eac4cb68bb0beee2f8",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "vibe/mare-vfx-reuse-smoke-light",
+        "candidateSha": "e3b7bd327997a62bf19ea0af6dbc2019f62b21d9"
+      },
+      "changeStats": {
+        "changedFileCount": 12,
+        "codingRelevantFileCount": 10,
+        "addedLineCount": 312,
+        "deletedLineCount": 55,
+        "changedFiles": [
+          ".github/workflows/vibe2-continuous-core.yml",
+          "qa/company-development-roblox-studio-local-play.test.mjs",
+          "qa/mare-auto-fill.test.mjs",
+          "qa/vibe2-parallelism-main-contract.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/mesh2motion-animation-dragon-attack.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/mesh2motion-animation-dragon-attack.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/People/mesh2motion-animation-human-fighting-left-jab.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/People/mesh2motion-animation-human-fighting-left-jab.glb.license.json",
+          "tools/devloop/assets_wanted.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/vibe2-continuous-core.yml",
+          "qa/company-development-roblox-studio-local-play.test.mjs",
+          "qa/mare-auto-fill.test.mjs",
+          "qa/vibe2-parallelism-main-contract.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Animals/mesh2motion-animation-dragon-attack.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/People/mesh2motion-animation-human-fighting-left-jab.glb.license.json",
+          "tools/devloop/assets_wanted.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17304",
+        "merge-commit:53cdf2082bda3c60be4acd26e9d26c566a6ceb67",
+        "base-main:df236fcb38d6214ba81ec2bddce2ffc7df3f3d19"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3564
+    "total": 3565
   }
 }
