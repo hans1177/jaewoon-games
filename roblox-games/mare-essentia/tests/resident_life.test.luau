@@ -254,5 +254,34 @@ do
 	check("발전 단계 전반에서 자율 회복 발생", count >= 5, count)
 end
 
+-- 실제 실행 행동: 같은 일과 칸에서도 순서·거리·상호작용 종류가 달라진다.
+do
+	local row = { routine = "work" }
+	local a, x = L.activityAt(row, { "carry" }, 0.05, true)
+	check("운반 시작: 들어 올리기", a == "lift" and x == 0)
+	a, x = L.activityAt(row, { "carry" }, 0.26, true)
+	check("운반 중 실제 이동", a == "carry" and x > 0 and x < 1)
+	a, x = L.activityAt(row, { "carry" }, 0.5, true)
+	check("목적지에서 짐 내려놓기", a == "stack" and x == 1)
+	a, x = L.activityAt(row, { "carry" }, 0.8, true)
+	check("빈손으로 돌아오기", a == "walk" and x > 0 and x < 1)
+	a, x = L.activityAt(row, { "carry" }, 1, true)
+	check("완료 후 출발점 복귀", x == 0)
+	a, x = L.activityAt(row, { "carry" }, 0.5, false)
+	check("검증된 발판 없으면 이동 금지", a == "carry" and x == 0)
+	a, x = L.activityAt({ routine = "stroll" }, { "look" }, 0.5, true, "storm")
+	check("폭풍 중 여가 이동 생략", x == 0)
+	a, x = L.activityAt({ routine = "stroll" }, { "look" }, 0.5, true, "clear")
+	check("산책은 실제 발판까지 이동", x == 1)
+	local _, _, intent = L.activityAt(row, { "hammer" }, 0.5, true)
+	check("작업 모션은 대화로 덮지 않는다", intent == nil)
+	_, _, intent = L.activityAt(row, { "offer" }, 0.5, false)
+	check("거래 동작끼리 연결", intent == "trade")
+	_, _, intent = L.activityAt({ routine = "leisure" }, { "talk" }, 0.5, false)
+	check("대화와 거래를 구분", intent == "chat")
+	check("세부 활동은 시작부터 순차 진행", L.activityAt(row, { "sweep", "pack", "ledger" }, 0.02, false) == "sweep"
+		and L.activityAt(row, { "sweep", "pack", "ledger" }, 0.98, false) == "ledger")
+end
+
 print(string.format("주민 생활 테스트: 통과 %d, 실패 %d", passed, failed))
 if failed > 0 then error("주민 생활 테스트 실패") end
