@@ -163,7 +163,7 @@ function CB.drop(book: any, source: string, rng: () -> number, field: string?): 
 	return id, string.format("%s에서 %s 「%s」를 얻었다", CB.SOURCE_NAME[source] or "보상", if CB.continentOf(id) == "lost" then "미지의 땅 카드" else "지식 카드", d.name)
 end
 
--- 이긴 뒤 보상: 서로 다른 카드 3장을 보여 주고 1장을 고른다
+-- 승리 보상 후보 생성: 기존 3장 생성 규칙 및 저장 호환을 유지한다. 서버가 첫 후보를 즉시 지급한다.
 CB.BOSS_CARD = { kraken = "boss_kraken", sea_serpent = "boss_serpent", siren = "boss_siren" }
 
 function CB.offer(book: any, source: string, rng: () -> number, field: string?, extra: string?): { string }
@@ -362,7 +362,7 @@ function CB.sanitize(saved: any, factionId: string?): any
 		for _, id in saved.pick.ids do
 			if type(id) == "string" and def(id) then table.insert(ids, id) end
 		end
-		if #ids >= 2 and #ids <= 3 then book.pick = { ids = ids, source = "boss" } end
+		if #ids >= 1 and #ids <= 3 then book.pick = { ids = ids, source = "boss" } end
 	end
 	local fac2 = BC.Factions[factionId or ""]
 	if type(saved.leader) == "string" and fac2 and fac2.leaders and table.find(fac2.leaders, saved.leader) then

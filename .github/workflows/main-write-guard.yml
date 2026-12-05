@@ -4,6 +4,18 @@ on:
   pull_request:
     branches: [main]
     paths:
+      # 바이브 유지보수 자동 병합의 필수 독립 검사
+      - 'roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md'
+      - 'roblox-games/mare-essentia/assets-wanted.seed.json'
+      - 'tools/devloop/assets_wanted.py'
+      - 'tools/devloop/studio_report.py'
+      - 'qa/company-roblox-dedicated-experience.test.mjs'
+      - 'tools/vibe-cc0-fetch.mjs'
+      - 'qa/vibe-cc0-library.test.mjs'
+      - 'tools/devloop/merge_train.py'
+      - 'tools/vibe-brain.mjs'
+      - 'qa/vibe-brain.test.mjs'
+      - 'tools/company-nemotron-design-review.mjs'
       - '.github/workflows/**'
       - 'tools/main-write-guard.mjs'
       - 'qa/main-write-guard.test.mjs'

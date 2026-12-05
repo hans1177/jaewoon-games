@@ -1,0 +1,42 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "hans1177 (owner)",
+  "source": "dropbox:/Vibe2Transfer/inbox/People/hair_seasia_male.glb",
+  "sha256": "554c5ed336e3a9bbe24dec83a6fb5f5b49088340ba3850e924b27f71142c2084",
+  "note": "오너 드롭박스 자동 인입(dropbox_inbox.py) — 자동 검사 통과",
+  "dropboxOriginalProof": {
+    "license": "PROJECT_ORIGINAL_ART",
+    "source": "owner-directed-original-resident-appearance",
+    "author": "ChatGPT",
+    "tool": "Original GLB direct material separation and neutral strand texture reauthoring; Python trimesh Pillow",
+    "date": "2026-12-01",
+    "ownerDirective": "2026-11-30",
+    "projectOriginal": true,
+    "sourceSha256": "554c5ed336e3a9bbe24dec83a6fb5f5b49088340ba3850e924b27f71142c2084",
+    "sourceGitBlobSha1": "8a1dc00ad220f9db1ebd01d644f4f54d3a388004",
+    "bytes": 2369560,
+    "triangles": 2080,
+    "reviewStatus": "HOLD_PENDING_VISUAL_AND_R15_QA",
+    "localChecks": {
+      "glbRoundTrip": "PASS",
+      "finiteVertices": "PASS",
+      "nondegenerateTriangles": "PASS",
+      "uvAnd1024ColorTexture": "PASS",
+      "normalAndRoughnessMetallicTextures": "PASS",
+      "actualStudioR15Fit": "UNVERIFIED",
+      "historicalFit": "UNVERIFIED",
+      "visualQualityApproval": "UNVERIFIED",
+      "geometryPreserved": "PASS",
+      "fiberTrimSeparation": "PASS",
+      "neutralHairColorMap": "PASS",
+      "uvPreserved": "PASS",
+      "originalNormalRoughnessPreserved": "PASS",
+      "originalTrimColorPreserved": "PASS"
+    },
+    "note": "Original short swept hair with six tapered locks",
+    "parentSourceSha256": "b27f024481679824574a9755d6f26ab115835e4c1e3e605f38b9bad2e8c01dc1",
+    "parentSourceGitBlobSha1": "57b1a024fa65cf67915f25478ecafb5aebd27c6d",
+    "derived": true,
+    "modification": "Preserved geometry and UV; neutral bright hair-fiber base color; separate fixed-color trim; original normal and roughness maps retained"
+  }
+}
