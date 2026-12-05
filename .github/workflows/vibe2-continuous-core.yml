@@ -1911,6 +1911,7 @@ jobs:
           set -euo pipefail
           echo 'required=false' >> "$GITHUB_OUTPUT"
           echo 'reason=OPTIONAL_FREE_LOCAL_FALLBACK' >> "$GITHUB_OUTPUT"
+          date +%s%3N > /tmp/vibe2-local-model-prep-start-ms
           echo 'VIBE2_WORKER_MODEL_CACHE_REQUIRED=NO'
           echo 'VIBE2_WORKER_MODEL_CACHE_REASON=OPTIONAL_FREE_LOCAL_FALLBACK'
           echo 'VIBE2_LOCAL_AI_ENABLED=NO'
@@ -1932,6 +1933,7 @@ jobs:
           preload-model: 'false'
 
       - name: Bind verified free local model readiness
+        id: worker_ollama_metrics
         if: steps.worker_ollama.outcome == 'success'
         continue-on-error: true
         shell: bash
@@ -1944,6 +1946,9 @@ jobs:
           echo 'VIBE2_LOCAL_AI_OWNER_APPROVED=true' >> "$GITHUB_ENV"
           echo 'VIBE2_LOCAL_OLLAMA_PORT=11434' >> "$GITHUB_ENV"
           echo 'VIBE2_LOCAL_AI_ENABLED=YES'
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+          started="$(cat /tmp/vibe2-local-model-prep-start-ms)"
+          echo "duration_ms=$(($(date +%s%3N)-started))" >> "$GITHUB_OUTPUT"
 
       # [공용 블렌더] 기존 로블록스 공식 배포물 캐시를 동일 키/경로로 재사용한다.
       - name: Restore pinned Blender for native DCC authoring
@@ -2923,8 +2928,9 @@ jobs:
           MODEL_CACHE_REQUIRED: ${{ steps.model_need.outputs.required }}
           MODEL_CACHE_REASON: ${{ steps.model_need.outputs.reason }}
           MODEL_PREP_MS: ${{ steps.worker_ollama_metrics.outputs.duration_ms }}
-          OLLAMA_CACHE_HIT: ${{ steps.worker_ollama_cache.outputs.cache-hit }}
-          OLLAMA_RUNTIME_SOURCE: ${{ steps.worker_ollama.outcome == 'success' && 'SHARED_PREPARE_OLLAMA' || '' }}
+          OLLAMA_CACHE_HIT: ${{ steps.worker_ollama.outputs.model-cache-hit }}
+          OLLAMA_BINARY_CACHE_HIT: ${{ steps.worker_ollama.outputs.runtime-cache-hit }}
+          OLLAMA_RUNTIME_SOURCE: ${{ steps.worker_ollama_metrics.outputs.ready == 'true' && 'SHARED_PREPARE_OLLAMA' || '' }}
           SHARED_CONTEXT_FILE: /tmp/vibe2-shared-context-${{ matrix.safeTask }}-${{ matrix.variant }}-after.json
           CANDIDATE_MS: ${{ steps.candidate.outputs.duration_ms }}
           QA_MS: ${{ steps.incremental_qa.outputs.duration_ms }}
@@ -3192,7 +3198,9 @@ jobs:
             complexPlanDigest:manifest?.generation?.complexPlanDigest??null,
             complexSourceDigest:manifest?.generation?.complexSourceDigest??null,
             modelCacheRequired:clean(process.env.MODEL_CACHE_REQUIRED).toLowerCase()==='true',modelCacheReason:clean(process.env.MODEL_CACHE_REASON)||null,
-            ollamaCacheHit:cacheRaw==='true'?true:cacheRaw==='false'?false:null,ollamaRuntimeSource:clean(process.env.OLLAMA_RUNTIME_SOURCE)||null
+            ollamaCacheHit:cacheRaw==='true'?true:cacheRaw==='false'?false:null,
+            ollamaBinaryCacheHit:clean(process.env.OLLAMA_BINARY_CACHE_HIT)==='true'?true:clean(process.env.OLLAMA_BINARY_CACHE_HIT)==='false'?false:null,
+            ollamaRuntimeSource:clean(process.env.OLLAMA_RUNTIME_SOURCE)||null
           };
           let practiceDistillation=null;
           if(['analysis-only','learning-web-artifact'].includes(route)&&fs.existsSync('/tmp/vibe2-practice-distillation.json')){
