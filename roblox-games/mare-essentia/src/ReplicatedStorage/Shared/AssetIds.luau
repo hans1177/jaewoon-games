@@ -884,7 +884,6 @@ return {
 	["Materials/mat_wood_planks_worn_bc"] = 127447931729796,
 	["Materials/mat_wood_planks_worn_n"] = 71440097098133,
 	["Materials/mat_wood_planks_worn_r"] = 133118986308891,
-	["Menu/action_fist"] = 131242005659703,
 	["Menu/battle"] = 104809469384292,
 	["Menu/cc0_axe"] = 103122108439596,
 	["Menu/cc0_book"] = 131028028444699,
@@ -1896,4 +1895,7 @@ return {
 	["Town/windmill"] = 124744982400234,
 	["Town/workbench-anvil"] = 72094044297354,
 	["Town/workbench-grind"] = 96115114127004,
+	["Town/busan_landmark_base"] = 93713407751480,
+	["Town/busan_landmark_full"] = 74666130065456,
+	["Town/busan_palace"] = 89779058720259,
 }

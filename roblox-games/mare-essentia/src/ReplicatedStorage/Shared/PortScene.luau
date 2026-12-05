@@ -1959,6 +1959,7 @@ end
 
 -- 야자수는 위도 36도 이하(또는 열대/사막)에서만. 프랑스 등 북·서유럽은 참나무·소나무.
 local function palmOk(portId, style)
+	if portId == "busan" then return false end
 	local p = PortData.Ports[portId]
 	if p and p.country == "france" then return false end
 	if p and p.lat > 36 then return false end
@@ -4074,10 +4075,13 @@ do
 		one("Naval", "dock-side", 18, 30, 28, 0.9, nil, true))
 	SIG.macau = cat(pagoda, one("Town", "temple-stone", 18, 20, 8)) -- 동아시아 항구: 서양식 성당 대신 탑과 사원
 	SIG.shanghai = cat(pagoda, one("Town", "eastasia-bell", 18, -22, 8))
-	-- [나가사키] 데지마 교역 부두를 암시하는 교량·창고 거리. 전용 부채꼴 섬 원본은 별도 등록.
-	SIG.nagasaki = cat(one("Terrain", "bridge-stone", 26, -8, 11),
-		one("Town", "eastasia-base", 18, -18, -10), one("Town", "eastasia-roof", 19, -18, -10, 9),
-		one("Town", "eastasia-base", 18, 15, -10), one("Town", "eastasia-roof", 19, 15, -10, 9))
+	-- [나가사키] 데지마 예정지의 부두 기초, 석교, 창고를 해안 한쪽에 단계별로 놓는다.
+	SIG.nagasaki = cat(one("Naval", "structure-platform-dock", 24, -8, 119, 0.8, nil, true),
+		one("Terrain", "bridge-stone", 28, -22, 119, 0.5, nil, true),
+		one("Town", "eastasia-base", 18, 8, 111, 2.1, nil, true),
+		one("Town", "eastasia-roof", 19, 8, 111, 11, nil, true),
+		one("Town", "eastasia-base", 18, 8, 133, 2.1, nil, true),
+		one("Town", "eastasia-roof", 19, 8, 133, 11, nil, true))
 	SIG.osaka = cat(one("Castle", "wall", 24, 0, 14), stack("Town", { "eastasia-base", "eastasia-roof", "eastasia-base", "eastasia-roof", "eastasia-base", "eastasia-roof" }, 13, 0, 0))
 	-- [에도] 같은 일본 문화권이라도 오사카의 성곽 윤곽과 복제하지 않고 원본 승인 모델의 배치를 달리한다.
 	SIG.edo = cat(stack("Town", { "eastasia-base", "eastasia-roof", "eastasia-base", "eastasia-roof" }, 12, -6, 0),
@@ -4389,7 +4393,7 @@ local function placeSignature(folder, info)
 			-- 이스탄불 3단계에는 돔 경관과 첨탑 기단만 드러낸다.
 			if info.portId == "istanbul" and sceneLevel == 3 and e.kind == "Castle" and e.y > 0 then continue end
 			-- 부산은 3단계에 양쪽 성벽을 세우고 4단계에 중앙 문루를 완성한다.
-			if info.portId == "busan" and sceneLevel == 3 and index > 2 then break end
+			if (info.portId == "busan" or info.portId == "nagasaki") and sceneLevel == 3 and index > 2 then break end
 			local groupKey = tostring(e.dx) .. ":" .. tostring(e.dz)
 			local variation = visualGroups[groupKey]
 			if not variation then
@@ -9082,6 +9086,12 @@ function PortScene.build(info, onFacility)
 					local headland = importedModel(folder, "Town", "rock-wide",
 						Vector3.new(x + (if side > 0 then 11 * i else 0), 0.6, z), 28 + i * 5, false)
 					if headland then headland.Name = "BusanCoastalHeadland" end
+				elseif info.portId == "nagasaki" then
+					-- 양쪽 능선의 길이와 높이를 다르게 배치해 가운데 입항 수로를 비운다.
+					local ridge = importedModel(folder, "Town", "rock-wide",
+						Vector3.new(x + (if side > 0 then 22 * i else 0), 0.7, z),
+						if side > 0 then 30 + i * 7 else 20 + i * 4, false)
+					if ridge then ridge.Name = "NagasakiBayRidge" end
 				elseif form == "hill" or form == "strait" then
 					importedModel(folder, "Town", "rock-wide", Vector3.new(x, 0.9, z), 24 + i * 3, false)
 				elseif form == "bay" and i ~= 2 then
@@ -9417,6 +9427,8 @@ function PortScene.build(info, onFacility)
 	local fixedLots = londonLots
 		or (if info.portId == "busan" then {
 			trade = 1, board = 3, route = 2, harbor = 5, market = 4, tech = 6, codex = 7,
+		} elseif info.portId == "nagasaki" then {
+			trade = 2, board = 4, route = 1, harbor = 3, market = 5, tech = 6, codex = 7,
 		} elseif info.portId == "amsterdam" then {
 			trade = 1, board = 3, route = 2, harbor = 4, market = 5, tech = 6, codex = 7,
 		} elseif info.portId == "lisbon" then {
@@ -9488,7 +9500,7 @@ function PortScene.build(info, onFacility)
 			local builtTier = if count == nil then sceneLevel elseif count >= 16 then 5
 				elseif count >= 9 then 4 elseif count >= 4 then 3 elseif count >= 1 then 2 else 1
 			local development = info.development and tonumber(info.development.level)
-			local scriptedPort = info.portId == "busan" or info.portId == "london" or info.portId == "amsterdam" or info.portId == "lisbon"
+			local scriptedPort = info.portId == "busan" or info.portId == "nagasaki" or info.portId == "london" or info.portId == "amsterdam" or info.portId == "lisbon"
 				or info.portId == "venice" or info.portId == "istanbul"
 			local facilityTier = if scriptedPort and development then math.clamp(math.floor(development), 1, 5)
 				else math.min(sceneLevel, builtTier)
@@ -11749,6 +11761,9 @@ function PortScene.build(info, onFacility)
 			if palmOk(info.portId, style) then
 				importedModel(folder, "Naval", "palm-detailed-straight", Vector3.new(13, 0, z), 6.5, false)
 				importedModel(folder, "Naval", "palm-detailed-straight", Vector3.new(17, 0, z + 5), 6, false)
+			elseif info.portId == "busan" then
+				importedModel(folder, "Terrain", "tree-pinedefaulta", Vector3.new(13, 0, z), 8, false)
+				importedModel(folder, "Terrain", "tree-pinedefaultb", Vector3.new(17, 0, z + 5), 6, false)
 			else
 				importedModel(folder, "Terrain", "tree-oak", Vector3.new(13, 0, z), 7, false)
 				importedModel(folder, "Town", "tree", Vector3.new(17, 0, z + 5), 7, false)
@@ -11770,7 +11785,11 @@ function PortScene.build(info, onFacility)
 				if i > cargoQuota then break end
 				wanted[i] = { "Naval", "chest", Vector3.new(x, 2, if i % 2 == 0 then 3.4 else -3.4), 2.4 }
 			end
-			if cargoQuota >= 4 then wanted[5] = { "Naval", "cargo-pile-a", Vector3.new(28, 2, -3.2), 3.6 } end
+			if cargoQuota >= 4 then
+				wanted[5] = if info.portId == "busan"
+					then { "Cargo", "food-barrel-fish", Vector3.new(28, 2, -3.2), 3.6 }
+					else { "Naval", "cargo-pile-a", Vector3.new(28, 2, -3.2), 3.6 }
+			end
 			if cargoQuota >= 6 then wanted[6] = { "Naval", "cargo-pile-b", Vector3.new(70, 2, 3.1), 3.8 } end
 			if cargoQuota >= 8 then wanted[7] = { "Cargo", "barrel", Vector3.new(82, 2, 3.3), 3.1 } end
 			if cargoQuota >= 10 then wanted[8] = { "Cargo", "barrel", Vector3.new(87, 2, -3.3), 2.8 } end
