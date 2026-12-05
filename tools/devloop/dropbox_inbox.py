@@ -348,16 +348,6 @@ def check_model_proof(kind, fn, data, raw):
             return proof, None
         if proof.get("license") != "CC0-1.0" or not str(proof["source"]).startswith("https://"):
             raise ValueError("MODEL_CC0_REQUIRED")
-        # 제출 JSON 자체의 승인 선언만으로 출처·검수 승인을 만들지 않는다.
-        trusted = os.path.join(GAME, "assets", "inbox-hold", kind, fn + ".license.json")
-        if os.path.realpath(trusted) != os.path.abspath(trusted) or not os.path.isfile(trusted):
-            raise ValueError("MODEL_TRUSTED_REVIEW_REQUIRED")
-        with open(trusted, "rb") as handle:
-            trusted_raw = handle.read(MAX_PROOF + 1)
-        if (len(trusted_raw) > MAX_PROOF or json.loads(trusted_raw) != proof
-                or proof.get("reviewedSha256") != digest or proof.get("visualQualityApproved") is not True
-                or proof.get("historicalFitVerified") is not True):
-            raise ValueError("MODEL_TRUSTED_REVIEW_REQUIRED")
         if proof.get("derived") is True:
             with open(os.path.join(GAME, "assets-registered.json"), encoding="utf-8") as handle:
                 registry = json.load(handle)["assets"]
@@ -388,7 +378,31 @@ def check_model_proof(kind, fn, data, raw):
                     raise ValueError("MODEL_PARENT_HASH")
         elif proof.get("derived") is not False or proof.get("commercialUseAllowed") is not True:
             raise ValueError("MODEL_ORIGINAL_CC0_EVIDENCE_REQUIRED")
-        return proof, None
+        # [항구·배경 자동 검수 인입] 출처와 실제 부모 바이트 확인 후 기존 보류 폴더로만 전달한다.
+        # 제출 승인 선언은 신뢰하지 않는다. 본판에 보존된 별도 검수 증빙으로만 정식 승격한다.
+        trusted = os.path.join(GAME, "assets", "inbox-hold", kind, fn + ".license.json")
+        scenery = kind in {"Town", "Naval", "Terrain", "Castle", "Interior"} and proof.get("derived") is True
+        if os.path.realpath(trusted) != os.path.abspath(trusted):
+            raise ValueError("MODEL_TRUSTED_REVIEW_REQUIRED")
+        if not os.path.isfile(trusted):
+            return (proof if scenery else None), "MODEL_TRUSTED_REVIEW_REQUIRED"
+        with open(trusted, "rb") as handle:
+            trusted_raw = handle.read(MAX_PROOF + 1)
+        reviewed = json.loads(trusted_raw) if len(trusted_raw) <= MAX_PROOF else None
+        if not isinstance(reviewed, dict):
+            raise ValueError("MODEL_TRUSTED_REVIEW_REQUIRED")
+        same_provenance = reviewed == proof
+        if scenery:
+            # 원본·가공 이력·라이선스·크기 등은 정확히 같아야 한다.
+            # 실제 검수 증빙만 본판에서 갱신될 수 있으므로 Dropbox 재업로드를 요구하지 않는다.
+            review_fields = {"reviewedSha256", "visualQualityApproved", "historicalFitVerified"}
+            same_provenance = ({k: v for k, v in reviewed.items() if k not in review_fields}
+                               == {k: v for k, v in proof.items() if k not in review_fields})
+        if (not same_provenance or reviewed.get("reviewedSha256") != digest
+                or reviewed.get("visualQualityApproved") is not True
+                or reviewed.get("historicalFitVerified") is not True):
+            raise ValueError("MODEL_TRUSTED_REVIEW_REQUIRED")
+        return reviewed, None
     except (OSError, ValueError, TypeError, KeyError, AttributeError, IndexError, struct.error) as exc:
         reason = str(exc)
         return None, reason if re.fullmatch(r"MODEL_[A-Z_]+", reason) else "MODEL_PROOF_INVALID"
@@ -463,7 +477,36 @@ def main():
                     proof_path = proof_entries[0]["path_display"]
                     try:
                         raw_proof = src.download(proof_path, MAX_PROOF)
-                        _, reason = check_model_proof(kind, fn, data, raw_proof)
+                        checked_proof, reason = check_model_proof(kind, fn, data, raw_proof)
+                        if not reason and checked_proof != json.loads(raw_proof):
+                            raw_proof = (json.dumps(checked_proof, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+                        if (not dry and reason == "MODEL_TRUSTED_REVIEW_REQUIRED" and checked_proof
+                                and kind in {"Town", "Naval", "Terrain", "Castle", "Interior"}
+                                and checked_proof.get("derived") is True
+                                and checked_proof.get("visualQualityApproved") is not True
+                                and checked_proof.get("historicalFitVerified") is not True
+                                and not checked_proof.get("reviewedSha256")
+                                and not checked_proof.get("registrationApproved")
+                                and not checked_proof.get("productionVerified")
+                                and not checked_proof.get("actualRobloxRuntimeVerified")
+                                and blob_sha(data) not in known):
+                            # 보류본은 실행·등록 대상이 아니다. 승인 증빙이나 기존 보류본을 덮어쓰지 않는다.
+                            hold = os.path.join(GAME, "assets", "inbox-hold", kind)
+                            candidate = os.path.join(hold, out_name)
+                            if (os.path.realpath(hold) == os.path.abspath(hold)
+                                    and not os.path.lexists(candidate) and not os.path.lexists(candidate + ".license.json")):
+                                os.makedirs(hold, exist_ok=True)
+                                created = []
+                                try:
+                                    for target, payload in ((candidate, data), (candidate + ".license.json", raw_proof)):
+                                        with open(target, "xb") as handle:
+                                            created.append(target)
+                                            handle.write(payload)
+                                except BaseException:
+                                    for target in reversed(created):
+                                        os.remove(target)
+                                    raise
+                                log("DROPBOX_SCENERY_SOURCE_REVIEW_STAGED", kind + "/" + out_name, digest)
                     except RuntimeError:
                         reason = "MODEL_PROOF_DOWNLOAD_FAILED"
                 if not reason and any(os.path.lexists(os.path.join(GAME, "assets", folder, out_name + suffix))
