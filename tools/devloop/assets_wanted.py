@@ -24,6 +24,11 @@ seed = []
 if os.path.isfile(seed_path):
     with open(seed_path, encoding="utf-8") as f:
         seed = json.load(f)
+# [자동 배치 빈자리] auto_placement_status.py 가 매번 고른 '오늘 만들 것'을 같은 장부 형식으로 합친다.
+auto_path = os.path.join(root, "assets-wanted.auto.json")
+if os.path.isfile(auto_path):
+    with open(auto_path, encoding="utf-8") as f:
+        seed = seed + [x for x in json.load(f) if isinstance(x, dict)]
 # 게임별 기존 검사기를 호출한다. 정적 참조 결과는 실제 화면 배치 증거가 아니다.
 check_path = os.path.join(root, "tools", "devloop", "asset_check.py")
 check = subprocess.run([sys.executable, check_path, root],
@@ -347,7 +352,8 @@ def inspect_held_animal_glb(data):
                 or type(count) is not int or not 0 < count <= 100000 or v.get("buffer") != 0):
             raise ValueError("GLB_UNSUPPORTED_ACCESSOR")
         fmt, component = {5121: ("B", 1), 5123: ("H", 2), 5125: ("I", 4), 5126: ("f", 4)}[typ]
-        width = component * (3 if shape == "VEC3" else 1)
+        components = {"SCALAR": 1, "VEC3": 3, "VEC4": 4}[shape]
+        width = component * components
         stride = v.get("byteStride", width)
         offset = a.get("byteOffset", 0)
         start = v.get("byteOffset", 0)
@@ -357,7 +363,7 @@ def inspect_held_animal_glb(data):
                 or start + length > buffers[0]["byteLength"]
                 or offset + (count-1)*stride + width > length):
             raise ValueError("GLB_ACCESSOR_RANGE")
-        return count, (struct.unpack_from("<" + fmt*(3 if shape == "VEC3" else 1),
+        return count, (struct.unpack_from("<" + fmt*components,
                                            binary, start+offset+i*stride) for i in range(count))
 
     triangles = inspected_vertices = 0
@@ -395,6 +401,56 @@ def inspect_held_animal_glb(data):
     if any(type(joint) is not int or not 0 <= joint < len(model.get("nodes", []))
            for skin in skins for joint in skin["joints"]):
         raise ValueError("GLB_INVALID_JOINT")
+    # 실제 스킨 인덱스와 가중치를 검사한다. 정적 메시 및 승인 상태는 변경하지 않는다.
+    checked_bindings = set()
+    skin_vertices = 0
+    for node in model.get("nodes", []):
+        if "skin" not in node:
+            continue
+        skin_index, mesh_index = node["skin"], node.get("mesh")
+        if (type(skin_index) is not int or not 0 <= skin_index < len(skins)
+                or type(mesh_index) is not int or not 0 <= mesh_index < len(model["meshes"])):
+            raise ValueError("GLB_SKIN_BINDING")
+        if (mesh_index, skin_index) in checked_bindings:
+            continue
+        checked_bindings.add((mesh_index, skin_index))
+        joints = skins[skin_index]["joints"]
+        if not joints or len(set(joints)) != len(joints):
+            raise ValueError("GLB_SKIN_JOINTS")
+        for primitive in model["meshes"][mesh_index]["primitives"]:
+            attrs = primitive["attributes"]
+            joint_sets = {key[7:] for key in attrs if key.startswith("JOINTS_")}
+            weight_sets = {key[8:] for key in attrs if key.startswith("WEIGHTS_")}
+            if ("0" not in joint_sets or joint_sets != weight_sets
+                    or len(joint_sets) > 4 or any(not re.fullmatch(r"[0-3]", key) for key in joint_sets)):
+                raise ValueError("GLB_SKIN_ATTRIBUTES")
+            count = model["accessors"][attrs["POSITION"]]["count"]
+            skin_vertices += count * len(joint_sets)
+            if skin_vertices > 1_000_000:
+                raise ValueError("GLB_SKIN_INSPECTION_LIMIT")
+            streams = []
+            for key in sorted(joint_sets):
+                ji, wi = attrs["JOINTS_" + key], attrs["WEIGHTS_" + key]
+                jc, indices = accessor(ji, {5121, 5123}, "VEC4")
+                wc, weights = accessor(wi, {5121, 5123, 5126}, "VEC4")
+                ja, wa = model["accessors"][ji], model["accessors"][wi]
+                typ = wa["componentType"]
+                if (jc != count or wc != count or ja.get("normalized", False)
+                        or bool(wa.get("normalized", False)) != (typ != 5126)):
+                    raise ValueError("GLB_SKIN_ACCESSOR_LAYOUT")
+                streams.append((indices, weights, {5121: 255, 5123: 65535, 5126: 1}[typ]))
+            for _ in range(count):
+                total = 0.0
+                for indices, weights, divisor in streams:
+                    row_j, row_w = next(indices), next(weights)
+                    if any(index >= len(joints) for index in row_j):
+                        raise ValueError("GLB_SKIN_JOINT_INDEX")
+                    if any(not math.isfinite(w) or not 0 <= w <= divisor for w in row_w):
+                        raise ValueError("GLB_SKIN_WEIGHT_VALUE")
+                    total += sum(row_w) / divisor
+                if abs(total - 1.0) > 0.01:
+                    raise ValueError("GLB_SKIN_WEIGHT_SUM")
+
     animations = model.get("animations", [])
     for clip in animations:
         channels = clip.get("channels", [])
@@ -486,10 +542,10 @@ def read_gobkit_free(path, limit, scene=False):
     return data
 
 
-def gobkit_animal_sources(manifest, targets, scene=False):
+def gobkit_animal_sources(manifest, targets, scene=False, excluded_urls=()):
     if manifest.get("schemaVersion") != 2 or not isinstance(manifest.get("packs"), list):
         raise ValueError("PUBLISHER_MANIFEST_SCHEMA")
-    listed = set(manifest.get("glbs", []))
+    listed = set(manifest.get("glbs", [])) - set(excluded_urls)
     selected = {}
     pack_path = r"[A-Za-z0-9_-]+" if scene else r"(?:animal[A-Za-z0-9]*|birds[A-Za-z0-9]*)"
     target_names = {}
@@ -567,15 +623,61 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
     with open(os.path.join(shared, "Pose.luau"), encoding="utf-8") as handle:
         for asset in re.findall(r'"((?:hair|outfit|acc)_[a-z0-9_]+)"', handle.read()):
             targets.setdefault(asset, "People")
+    # 동적 문화권 키는 정적 문자열 검색에서 빠지므로 기존 복식 정본의 22개 문화권을 수집한다.
+    culture_assets = {}
+    resident_assets = {}
+    resident_priority = []
+    outfit_spec = os.path.join(docs, "residents", "OUTFIT_SPEC.md")
+    if os.path.isfile(outfit_spec):
+        with open(outfit_spec, encoding="utf-8") as handle:
+            brief = handle.read()
+        cultures = re.findall(r"^\| ([a-z]+)(?:\([^|]*\))? \|", brief, re.M)
+        priority_line = next((line for line in brief.splitlines() if line.startswith("**먼저 만들 10개")), "")
+        resident_priority = re.findall(r"\x60((?:hair|outfit)_[a-z0-9_]+)\x60", priority_line)
+        # [공용 건축] 문화권 22종은 기존 정본, 슬롯 8종은 CULTURE_SET의 실제 표에서 읽는다.
+        culture_spec = os.path.join(ports_dir, "CULTURE_SET.md")
+        town_slots = []
+        if os.path.isfile(culture_spec):
+            with open(culture_spec, encoding="utf-8") as handle:
+                town_slots = list(dict.fromkeys(re.findall(r"^\| \x60([a-z0-9_]+)\x60 \|", handle.read(), re.M)))
+        for culture in sorted(set(cultures)):
+            culture_assets[culture] = [culture + "_" + slot for slot in town_slots]
+            for asset in culture_assets[culture]:
+                targets.setdefault(asset, "Town")
+            resident_assets[culture] = ["outfit_" + culture + "_" + slot
+                                        for slot in ("vest", "coat", "apron", "guard", "belt", "boot", "cuff", "sash", "stole")]
+            resident_assets[culture] += ["outfit_" + culture + "_" + slot + "_" + gender
+                                         for slot in ("vest", "coat") for gender in ("male", "female")]
+            resident_assets[culture] += ["hair_" + culture + "_" + gender + suffix
+                                         for gender in ("male", "female") for suffix in ("", "_old", "_child")]
+            for asset in resident_assets[culture]:
+                targets.setdefault(asset, "People")
     for _, asset_key in missing:
         kind, _, asset = asset_key.partition("/")
         if kind in ("People", "Outfits", "Monsters", "Animals") and re.fullmatch(r"[a-z0-9_-]+", asset):
             targets.setdefault(asset, kind)
 
+    # [해상 보스] 실제 동적 모델 참조만 수집한다. 지시서 후보 파일명은 아직 게임 ID가 아니다.
+    boss_model_keys = {}
+    naval_source = os.path.join(shared, "NavalBattle.luau")
+    if os.path.isfile(naval_source):
+        with open(naval_source, encoding="utf-8") as handle:
+            naval_code = handle.read()
+        match = re.search(r'opts\.isBoss and \(([^)\n]+)\) and AssetIds\["Monsters/" \.\. id\]', naval_code)
+        if match:
+            for asset in re.findall(r'id == "([a-z0-9_]+)"', match.group(1)):
+                boss_model_keys[asset] = "Monsters"
+                targets.setdefault(asset, "Monsters")
+        if re.search(r'opts\.bossId == "ghost_ship" then newShip\("ship-ghost"', naval_code):
+            boss_model_keys["ship-ghost"] = "Naval"
+            targets.setdefault("ship-ghost", "Naval")
+
     # 공용 R15 동작은 재수집하지 않는다. 직업별 작업 동작과 동물별 리그·클립만 찾는다.
+    resident_motion = []
     with open(os.path.join(docs, "residents", "jobs.md"), encoding="utf-8") as handle:
         for job in re.findall(r"^\| [^\n|]+? \(`([a-z0-9_]+)`\)", handle.read(), re.M):
             targets.setdefault(job + "_work", "Motion")
+            resident_motion.append(job + "_work")
     for name in ("rig_f", "rig_m"):
         if not os.path.isfile(os.path.join(root, "assets", "people", name + ".glb")):
             targets.setdefault(name, "Rig")
@@ -585,20 +687,327 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
     with open(os.path.join(docs, "discoveries", "MISSING.md"), encoding="utf-8") as handle:
         species.update(re.findall(r"^- (?:am|pac|zoo)_([a-z0-9_]+) ", handle.read(), re.M))
     species.update(key.split("/", 1)[1] for key in registry if key.startswith(("Animals/", "Monsters/")))
+    # 기존 등록된 리그/개선형은 별도 종으로 늘리지 않는다.
+    species = {name.removesuffix("-rig").removesuffix("_v2") for name in species}
+    motion_actions = ("idle", "idle_look", "walk", "run", "alert", "flee_start", "threat", "attack", "hit", "death")
+    animal_motion = {}
     for name in sorted(species):
         if not re.fullmatch(r"[a-z0-9_-]+", name):
             continue
         targets.setdefault(name + "_rig", "Rig")
-        for action in ("idle", "idle_look", "walk", "run", "alert", "flee_start", "threat",
-                       "attack", "hit", "death"):
+        for action in motion_actions:
             targets.setdefault(name + "_" + action, "Motion")
+        # 실제 등록된 동물 원본에 포함된 리그와 클립을 재사용한다.
+        # FBX, LFS 포인터, 검사 실패 등은 원본 부족으로 확정하지 않는다.
+        source_rows = []
+        for variant in (name + "_v2", name + "-rig", name):
+            for group in ("Animals", "Monsters"):
+                asset_key = group + "/" + variant
+                row = registry.get(asset_key, {})
+                if not row.get("assetId"):
+                    continue
+                source_dir = os.path.join(root, "assets", group.lower())
+                source = os.path.join(source_dir, variant + ".glb")
+                evidence = {"assetKey": asset_key, "state": "SOURCE_INSPECTION_PENDING", "clips": [], "jointCount": None}
+                try:
+                    if os.path.islink(source) or not os.path.isfile(source):
+                        raise ValueError("SOURCE_UNAVAILABLE")
+                    with open(source, "rb") as handle:
+                        data = handle.read(20_000_001)
+                    if len(data) > 20_000_000:
+                        raise ValueError("SOURCE_SIZE")
+                    geometry = inspect_held_animal_glb(data)
+                    doc = json.loads(data[20:20 + struct.unpack_from("<I", data, 12)[0]])
+                    evidence.update(state="GLB_STRUCTURE_INSPECTED", jointCount=geometry["jointCount"],
+                                    clips=sorted({clip["name"].lower() for clip in doc.get("animations", [])
+                                                  if isinstance(clip.get("name"), str)}))
+                except (OSError, ValueError, KeyError, TypeError, struct.error):
+                    pass
+                source_rows.append(evidence)
+        animal_motion[name] = source_rows
     def registered(asset, kind):
         row = registry.get(kind + "/" + asset, {})
         asset_id = str(row.get("assetId") or "")
         return (row.get("assetType") == "Model" and re.fullmatch(r"[1-9][0-9]*", asset_id) is not None
                 and row.get("usePermissionGranted") is True)
     outstanding = {asset: kind for asset, kind in targets.items() if not registered(asset, kind)}
+    # 이미 존재하는 리그/동작은 중복 확보하지 않고, 미검사 원본은 검증 대기로 구분한다.
+    motion_rows = []
+    for name, sources in animal_motion.items():
+        inspected = [row for row in sources if row["state"] == "GLB_STRUCTURE_INSPECTED"]
+        clips = {clip for row in inspected if row["jointCount"] > 0 for clip in row["clips"]}
+        rig_ready = any(row["jointCount"] > 0 for row in inspected)
+        source_pending = any(row["state"] == "SOURCE_INSPECTION_PENDING" for row in sources)
+        required = [(name + "_rig", "Rig", rig_ready)] + [
+            (name + "_" + action, "Motion", action in clips) for action in motion_actions]
+        items = []
+        for asset, kind, included in required:
+            animation = registry.get("Animations/" + asset, {})
+            if included:
+                state = "EXISTING_SOURCE_STRUCTURE_RUNTIME_PENDING"
+            elif kind == "Motion" and animation.get("assetType") == "Animation" and animation.get("usePermissionGranted") is True and re.fullmatch(r"[1-9][0-9]*", str(animation.get("assetId") or "")):
+                state = "REGISTERED_ANIMATION_RUNTIME_PENDING"
+            elif source_pending:
+                state = "SOURCE_INSPECTION_PENDING"
+            elif kind + "/" + asset in registry or animation:
+                state = "REGISTRATION_OR_RIGHTS_REPAIR"
+            elif any(os.path.lexists(os.path.join(root, "assets", directory, kind, filename))
+                     for directory in ("inbox", "inbox-hold") for filename in
+                     (asset + ".glb", "gobkit-free-" + asset + ".glb", asset + ".rbxm")):
+                state = "SOURCE_PRESENT_REVIEW_REQUIRED"
+            else:
+                state = "MISSING_ORIGINAL"
+            if state != "MISSING_ORIGINAL":
+                outstanding.pop(asset, None)
+            items.append({"assetKey": kind + "/" + asset, "state": state})
+        motion_rows.append({"species": name, "sources": sources, "assets": items})
     if progress is not None:
+        states = [item["state"] for row in motion_rows for item in row["assets"]]
+        progress["motionImplementation"] = {
+            "speciesCount": len(motion_rows), "plannedAnimalSlots": len(states),
+            "states": {state: states.count(state) for state in sorted(set(states))},
+            "residentWorkTargets": ["Motion/" + asset for asset in resident_motion],
+            "nativeRuntimeVerified": False, "animals": motion_rows,
+        }
+        print("MARE_MOTION_SOURCE_COVERAGE", json.dumps(progress["motionImplementation"]["states"], sort_keys=True))
+    # 문화권별 원본 부족과 이미 보유한 원본/등록의 복구를 분리한다.
+    # 실제 Studio 장착이나 외형 승인은 이 장부가 대신하지 않는다.
+    # 실제 해시가 일치하는 공용 부품만 가공 후보로 제안한다.
+    # 원본은 보존하고 지역 복식 완성/등록으로 집계하지 않는다.
+    resident_reuse = {}
+    reusable = ("vest", "coat", "apron", "guard", "belt", "boot", "cuff", "sash", "stole")
+    for name in ["outfit_" + slot for slot in reusable] + ["hair_low_bun"]:
+        key = "People/" + name
+        if not registered(name, "People"):
+            continue
+        record = registry[key]
+        original = os.path.join(root, "assets", "people", name + ".glb")
+        proof_path = original + ".license.json"
+        try:
+            if any(os.path.islink(p) or not os.path.isfile(p) for p in (original, proof_path)):
+                continue
+            if not 20 <= os.path.getsize(original) <= 20_000_000:
+                continue
+            proof = read_json(proof_path)
+            with open(original, "rb") as handle:
+                data = handle.read()
+            digest = hashlib.sha256(data).hexdigest()
+            if (data[:4] != b"glTF" or struct.unpack_from("<II", data, 4) != (2, len(data))
+                    or proof.get("license") != "CC0-1.0" or not proof.get("author")
+                    or not proof.get("source") or record.get("license") != "CC0-1.0"
+                    or proof.get("sourceSha256") != digest or record.get("sourceSha256") != digest):
+                continue
+            # 동일 GLB 구조 검사 재사용. 동물 전용 권장 폴리곤 범위는 주민에 적용하지 않는다.
+            geometry = inspect_held_animal_glb(data)
+            # 주민 전체 예산과 개별 재사용 원본의 제한을 분리한다.
+            if not 0 < geometry["triangles"] <= 10000:
+                continue
+            resident_reuse[name] = {"sourceAssetKey": key, "sourceSha256": digest,
+                                    "sourcePath": "assets/people/" + name + ".glb"}
+        except (OSError, ValueError, TypeError, AttributeError, KeyError, IndexError, struct.error):
+            continue
+    western_reuse = {"brick", "britain", "france", "iberia", "italy", "med", "nordic", "stone"}
+    resident_rows = []
+    for culture, assets in resident_assets.items():
+        items = []
+        for asset in assets:
+            key = "People/" + asset
+            original = os.path.join(root, "assets", "people", asset + ".glb")
+            inbox = os.path.join(root, "assets", "inbox", "People", asset + ".glb")
+            held = os.path.join(root, "assets", "inbox-hold", "People", "gobkit-free-" + asset + ".glb")
+            dataset_held = os.path.join(root, "assets", "inbox-hold", "People", "objaverse-free-" + asset + ".glb")
+            if registered(asset, "People"):
+                state = "REGISTERED_MODEL_RIGHTS"
+            elif key in registry:
+                state = "REGISTRATION_OR_RIGHTS_REPAIR"
+            elif any(os.path.lexists(path) or os.path.lexists(path + ".license.json") for path in (original, inbox, held, dataset_held)):
+                state = "SOURCE_PRESENT_REVIEW_REQUIRED"
+            else:
+                state = "MISSING_ORIGINAL"
+            if state != "MISSING_ORIGINAL":
+                outstanding.pop(asset, None)
+            item = {"assetKey": key, "state": state}
+            if state == "MISSING_ORIGINAL":
+                base = None
+                if culture in western_reuse and asset.startswith("outfit_" + culture + "_"):
+                    slot = asset.removeprefix("outfit_" + culture + "_").removesuffix("_male").removesuffix("_female")
+                    base = "outfit_" + slot
+                elif culture in {"korea", "china", "japan"} and asset == "hair_" + culture + "_female":
+                    base = "hair_low_bun"
+                if base in resident_reuse:
+                    item["refinementCandidate"] = {
+                        **resident_reuse[base],
+                        "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+                        "requiredChecks": ["HISTORICAL_SHAPE", "BODY_PART_FIT", "JOINT_CLEARANCE",
+                                           "FULL_COLOR_MATERIAL", "MOBILE_BUDGET", "NATIVE_VISUAL"],
+                        "sourcePreserved": True, "automaticBindingAllowed": False,
+                    }
+            items.append(item)
+        resident_rows.append({"culture": culture, "assets": items})
+    if progress is not None:
+        resident_states = [item["state"] for row in resident_rows for item in row["assets"]]
+        missing_residents = {item["assetKey"].split("/", 1)[1] for row in resident_rows
+                             for item in row["assets"] if item["state"] == "MISSING_ORIGINAL"}
+        progress["residentAppearance"] = {
+            "cultureCount": len(resident_rows), "planned": len(resident_states),
+            "registeredModelRights": resident_states.count("REGISTERED_MODEL_RIGHTS"),
+            "registrationOrRightsRepair": resident_states.count("REGISTRATION_OR_RIGHTS_REPAIR"),
+            "sourcePresentReviewRequired": resident_states.count("SOURCE_PRESENT_REVIEW_REQUIRED"),
+            "missingOriginal": resident_states.count("MISSING_ORIGINAL"),
+            "refinementCandidateCount": sum("refinementCandidate" in item for row in resident_rows for item in row["assets"]),
+            "priorityMissingKeys": ["People/" + asset for asset in dict.fromkeys(resident_priority)
+                                    if asset in missing_residents],
+            "nativeRuntimeVerified": False, "visualQualityApproved": False, "cultures": resident_rows,
+        }
+        # [인입 주민 미연결] 논리 착용 슬롯과 별도로 실제 원본 전종을 대조한다.
+        # 수염·장신구와 비공개 시험 등록도 누락 없이 구분한다.
+        imported_rows = []
+        scan_state = "NO_IMPORT_LEDGER"
+        ledger_path = os.path.join(root, "assets", "dropbox-imported.json")
+        if os.path.lexists(ledger_path):
+            try:
+                pending_path = os.path.join(root, "assets-refined-pending.json")
+                ids_path = os.path.join(shared, "AssetIds.luau")
+                if any(os.path.islink(p) for p in (ledger_path, pending_path, ids_path)):
+                    raise ValueError("RESIDENT_BINDING_LEDGER_SYMLINK")
+                imported = read_json(ledger_path)["files"]
+                trial = read_json(pending_path)["assets"] if os.path.exists(pending_path) else {}
+                if not isinstance(imported, dict) or not isinstance(trial, dict):
+                    raise ValueError("RESIDENT_BINDING_LEDGER_SCHEMA")
+                with open(ids_path, encoding="utf-8") as handle:
+                    static_ids = dict(re.findall(r'\["(People/(?:hair_|outfit_|acc_)[a-z0-9_]+)"\]\s*=\s*([1-9][0-9]*)\s*,', handle.read()))
+                for path, record in sorted(imported.items()):
+                    match = re.fullmatch(r"/Vibe2Transfer/inbox/People/((?:outfit_|hair_|acc_)[a-z0-9_]+)\.glb", path)
+                    if not match or not isinstance(record, dict) or record.get("kind") != "People":
+                        continue
+                    asset = match[1]
+                    if (record.get("status") not in ("pending_model_proof", "pending_review", "accepted", "already_approved")
+                            or record.get("file") != asset + ".glb"
+                            or not re.fullmatch(r"[0-9a-f]{64}", str(record.get("sha256", "")))):
+                        continue
+                    key = "People/" + asset
+                    original = os.path.join(root, "assets", "people", asset + ".glb")
+                    proof_path = original + ".license.json"
+                    source_present = os.path.isfile(original) and not os.path.islink(original)
+                    proof_present = os.path.isfile(proof_path) and not os.path.islink(proof_path)
+                    registered_row = registry.get(key, {})
+                    pending_row = trial.get(key, {})
+                    if registered(asset, "People") and static_ids.get(key) == str(registered_row["assetId"]):
+                        state = "STATIC_ID_LINKED_RUNTIME_PENDING"
+                    elif key in registry:
+                        state = "REGISTRATION_OR_BINDING_REPAIR"
+                    elif key in static_ids:
+                        state = "UNVERIFIED_ACTIVE_REFERENCE"
+                    elif key in trial:
+                        state = ("PRIVATE_REGISTERED_UNBOUND"
+                                 if pending_row.get("registrationStatus") == "REGISTERED_PRIVATE_RUNTIME_QA_PENDING"
+                                 and pending_row.get("assetType") == "Model"
+                                 and pending_row.get("parentSha256") == record["sha256"]
+                                 and pending_row.get("activeBinding") is False
+                                 and pending_row.get("usePermissionGranted") is True
+                                 and re.fullmatch(r"[1-9][0-9]*", str(pending_row.get("assetId", "")))
+                                 else "PRIVATE_REGISTRATION_OR_EVIDENCE_PENDING")
+                    else:
+                        state = "SOURCE_PRESENT_REVIEW_REQUIRED" if source_present else "SOURCE_MISSING_OR_MOVED"
+                    imported_rows.append({"assetKey": key, "state": state, "recordedSourceSha256": record["sha256"],
+                                          "sourcePresent": source_present, "proofPresent": proof_present})
+                scan_state = "STATIC_LEDGER_SCAN"
+            except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                scan_state = "SCAN_ERROR"
+                imported_rows = []
+        # 확보된 원본을 중복 수급하지 않는다. 등록/장착 승인은 기존 관문에서만 처리한다.
+        for item in imported_rows:
+            asset = item["assetKey"].split("/", 1)[1]
+            if (outstanding.get(asset) == "People"
+                    and (item["sourcePresent"] or item["state"] in
+                         ("STATIC_ID_LINKED_RUNTIME_PENDING", "REGISTRATION_OR_BINDING_REPAIR",
+                          "PRIVATE_REGISTERED_UNBOUND", "PRIVATE_REGISTRATION_OR_EVIDENCE_PENDING"))):
+                outstanding.pop(asset, None)
+        states = [item["state"] for item in imported_rows]
+        progress["residentAppearance"]["importedOriginalBinding"] = {
+            "scanState": scan_state, "sourceCount": len(states),
+            "withoutVerifiedStaticBinding": sum(state != "STATIC_ID_LINKED_RUNTIME_PENDING" for state in states),
+            "states": {state: states.count(state) for state in sorted(set(states))},
+            "sourceBytesVerified": False, "nativeRuntimeVerified": False, "assets": imported_rows,
+        }
+        print("MARE_RESIDENT_IMPORTED_BINDING", json.dumps({
+            "scanState": scan_state, "sourceCount": len(states),
+            "states": progress["residentAppearance"]["importedOriginalBinding"]["states"],
+        }, sort_keys=True))
+        print("MARE_RESIDENT_APPEARANCE_COVERAGE", json.dumps({
+            key: progress["residentAppearance"][key] for key in
+            ("cultureCount", "planned", "registeredModelRights", "registrationOrRightsRepair",
+             "sourcePresentReviewRequired", "missingOriginal")
+        }, sort_keys=True))
+        # 공용 건축은 여러 항구에서 재사용되므로 항구별 고유 슬롯 합계에 중복 합산하지 않는다.
+        # 이미 등록된 동일 문화권 건축은 신규 업로드 대신 원본 가공 후보로 먼저 제시한다.
+        # 원본 파일, 라이선스 및 등록 원장의 동일 해시가 확인돼야 한다.
+        # 항구 고유 경관은 공용화하지 않으며 실제 등록/화면 승인은 기존 절차에 남긴다.
+        common_reuse = {
+            "britain_house_1": "london_house_1",
+            "britain_house_2": "london_house_2",
+            "britain_house_3": "london_house_3",
+            "britain_street_lamp": "london_street_lamp",
+            "creole_house_1": "kingston_house_1",
+        }
+        common_rows = []
+        for culture, assets in culture_assets.items():
+            items = []
+            for asset in assets:
+                candidate = os.path.join(root, "assets", "inbox-hold", "Town", "gobkit-free-" + asset + ".glb")
+                state = ("REGISTERED_MODEL_RIGHTS" if registered(asset, "Town") else
+                         "HELD_UNVERIFIED" if os.path.isfile(candidate) and os.path.isfile(candidate + ".license.json")
+                         and not os.path.islink(candidate) and not os.path.islink(candidate + ".license.json")
+                         else "MISSING_ORIGINAL")
+                item = {"assetKey": "Town/" + asset, "state": state}
+                base = common_reuse.get(asset)
+                if state == "MISSING_ORIGINAL" and base and registered(base, "Town"):
+                    record = registry["Town/" + base]
+                    original = os.path.join(root, "assets", "town", base + ".glb")
+                    proof_path = original + ".license.json"
+                    try:
+                        if any(os.path.islink(p) or not os.path.isfile(p) for p in (original, proof_path)):
+                            raise ValueError("COMMON_SOURCE_UNAVAILABLE")
+                        if not 20 <= os.path.getsize(original) <= 20_000_000:
+                            raise ValueError("COMMON_SOURCE_SIZE")
+                        proof = read_json(proof_path)
+                        with open(original, "rb") as handle:
+                            data = handle.read(20_000_001)
+                        digest = hashlib.sha256(data).hexdigest()
+                        if (len(data) > 20_000_000 or proof.get("license") != "CC0-1.0"
+                                or not proof.get("author") or not proof.get("source")
+                                or record.get("license") != "CC0-1.0"
+                                or proof.get("sourceSha256") != digest or record.get("sourceSha256") != digest):
+                            raise ValueError("COMMON_SOURCE_PROVENANCE")
+                        geometry = inspect_held_animal_glb(data)
+                        if geometry["triangles"] <= 0:
+                            raise ValueError("COMMON_SOURCE_GEOMETRY")
+                        item["refinementCandidate"] = {
+                            "sourceAssetKey": "Town/" + base,
+                            "sourceSha256": digest,
+                            "sourcePath": "assets/town/" + base + ".glb",
+                            "state": "SOURCE_HASH_VERIFIED_ADAPTATION_REQUIRED",
+                            "requiredChecks": ["HISTORICAL_SHAPE", "FULL_COLOR_MATERIAL", "PIVOT_SCALE",
+                                               "NATIVE_VISUAL", "COLLISION", "MOBILE_PERFORMANCE"],
+                            "sourcePreserved": True, "automaticBindingAllowed": False,
+                        }
+                    except (OSError, ValueError, TypeError, AttributeError, KeyError, IndexError, struct.error):
+                        pass
+                items.append(item)
+            common_rows.append({"culture": culture, "assets": items})
+        common_states = [item["state"] for row in common_rows for item in row["assets"]]
+        progress["cultureCommon"] = {
+            "cultureCount": len(common_rows), "planned": len(common_states),
+            "registeredModelRights": common_states.count("REGISTERED_MODEL_RIGHTS"),
+            "heldUnverified": common_states.count("HELD_UNVERIFIED"),
+            "missingOriginal": common_states.count("MISSING_ORIGINAL"),
+            "refinementCandidateCount": sum("refinementCandidate" in item for row in common_rows for item in row["assets"]),
+            "nativeRuntimeVerified": False, "visualQualityApproved": False, "cultures": common_rows,
+        }
+        print("MARE_CULTURE_COMMON_COVERAGE", json.dumps({
+            key: progress["cultureCommon"][key] for key in
+            ("cultureCount", "planned", "registeredModelRights", "heldUnverified", "missingOriginal")
+        }, sort_keys=True))
         rows = []
         for port in ports:
             stages = {str(i): {"planned": 0, "registeredModelRights": 0} for i in range(1, 6)}
@@ -613,8 +1022,10 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
                     continue
                 path = os.path.join(root, "assets", "inbox-hold", "Town", "gobkit-free-" + asset + ".glb")
                 # 존재만으로 라이선스나 승인 성공을 표시하지 않는다.
-                if (os.path.isfile(path) and os.path.isfile(path + ".license.json")
-                        and not os.path.islink(path) and not os.path.islink(path + ".license.json")):
+                dataset_path = os.path.join(root, "assets", "inbox-hold", "Town", "objaverse-free-" + asset + ".glb")
+                if any(os.path.isfile(p) and os.path.isfile(p + ".license.json")
+                       and not os.path.islink(p) and not os.path.islink(p + ".license.json")
+                       for p in (path, dataset_path)):
                     held += 1
                 else:
                     missing_assets.append({"assetKey": "Town/" + asset, "tier": tier})
@@ -644,6 +1055,38 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
             else:
                 state = "MISSING_ORIGINAL"
             return {"assetKey": kind + "/" + asset, "state": state}
+        # [보스 제작 상태] 후보와 확정 런타임 참조를 분리해 실제 부족분만 확보한다.
+        boss_brief = os.path.join(docs, "BOSS_BRIEF.md")
+        boss_rows = []
+        if os.path.isfile(boss_brief):
+            with open(boss_brief, encoding="utf-8") as handle:
+                production = handle.read().partition("### 8-3.")[2].partition("### 8-4.")[0]
+            for line in production.splitlines():
+                match = re.fullmatch(r"\| ([GH]\d{2}) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|", line)
+                if not match:
+                    continue
+                number, name, family, candidate, feature = (value.strip() for value in match.groups())
+                asset_match = re.fullmatch(r"(Monsters|Naval)/([a-z0-9_-]+)\.glb", candidate)
+                row = {"briefId": number, "name": name, "family": family, "candidate": candidate,
+                       "feature": feature, "state": "COMBINATION_REVIEW_REQUIRED",
+                       "runtimeVerified": False}
+                if asset_match:
+                    kind, asset = asset_match.groups()
+                    row["candidateAssetKey"] = kind + "/" + asset
+                    row["state"] = "CANDIDATE_KEY_UNCONFIRMED"
+                    if boss_model_keys.get(asset) == kind:
+                        row.update(model_status(asset, kind))
+                if number == "H04" and "ship-ghost" in boss_model_keys:
+                    row.update(model_status("ship-ghost", "Naval"))
+                boss_rows.append(row)
+        battle_progress["bossImplementation"] = {
+            "state": "BRIEF_SOURCE_COVERAGE_ONLY",
+            "plannedBosses": len(boss_rows),
+            "runtimeModelReferences": [model_status(asset, kind) for asset, kind in sorted(boss_model_keys.items())],
+            "candidateKeysUnconfirmed": sum(row["state"] == "CANDIDATE_KEY_UNCONFIRMED" for row in boss_rows),
+            "combinationReviewRequired": sum(row["state"] == "COMBINATION_REVIEW_REQUIRED" for row in boss_rows),
+            "nativeRuntimeVerified": False, "visualQualityApproved": False, "bosses": boss_rows,
+        }
         sea_rows = [{"seaId": sea, "layers": {
                          layer: model_status(assets[layer], "Naval") if layer in assets
                          else {"state": "BRIEF_LAYER_UNSPECIFIED"}
@@ -688,6 +1131,1024 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
           json.dumps({"ports": len(ports), **{kind: sum(v == kind for v in outstanding.values())
                                             for kind in sorted(set(targets.values()))}}, sort_keys=True))
     return outstanding
+
+
+# [스튜디오 실측 수요] 기존 지시서·원장에 있는 미등록 원본만 수급 우선순위에 반영한다.
+# 검사 오류·로딩 실패·권한 대기를 미제작으로 해석하지 않는다.
+def studio_missing_asset_sources(report, registry, scene_targets, game_root):
+    if (not isinstance(report, dict)
+            or not re.fullmatch(r"[a-f0-9]{40}", str(report.get("sourceRevision", "")))
+            or not isinstance(report.get("log"), list)):
+        return set()
+    result = set()
+    messages = [str(row.get("out", "")) for row in report["log"]
+                if isinstance(row, dict) and row.get("ctx") in ("Client", "Server")]
+    observations = report.get("assetDemandObservations")
+    if isinstance(observations, list):
+        messages.extend(row for row in observations[:512] if isinstance(row, str))
+    for message in messages:
+        candidates = []
+        for match in re.finditer(
+                r"\[QA\] PORT_ASSET_IMPORT_OBSERVED port=([a-z0-9_]+) level=([2-5]) "
+                r"unique=\d+ sceneryExpected=(?:\d+|nil) sceneryFailed=(?:\d+|nil) "
+                r"missingLandmark=([a-z0-9_]+)(?=\s|$)", message):
+            port, level, asset = match.groups()
+            expected = port + "_landmark_" + ("full" if int(level) >= 4 else "base")
+            if asset == expected:
+                candidates.append(("Town", asset))
+        candidates.extend(re.findall(
+            r"\[QA\] ASSET_SOURCE_DEMAND (Town|Naval|Terrain|Monsters)/([a-z0-9_-]+)(?=\s|$)", message))
+        for kind, asset in candidates:
+            if scene_targets.get(asset) != kind or kind + "/" + asset in registry:
+                continue
+            # 이미 반입·보관된 원본은 기존 검수/등록 대상이며 새 수급 우선 대상이 아니다.
+            if any(os.path.lexists(os.path.join(game_root, "assets", directory, filename))
+                   for directory in (kind.lower(), "inbox/" + kind, "inbox-hold/" + kind)
+                   for filename in (asset + ".glb", "gobkit-free-" + asset + ".glb", "objaverse-free-" + asset + ".glb")):
+                continue
+            result.add(asset)
+    return result
+
+
+# [문화권 원본 수급] 기존 정기 수집기에서 CC0 공개 자료만 찾아 보관한다.
+def resident_dataset_identity(entry, uid, author, terms):
+    return (isinstance(entry, dict) and entry.get("uid") == uid
+            and isinstance(entry.get("user"), dict)
+            and entry["user"].get("username") == author
+            and isinstance(entry.get("name"), str)
+            and bool(re.search(terms, entry["name"], re.I))
+            and entry.get("isAgeRestricted") is False)
+
+
+def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_hashes, registry, seen):
+    import gzip
+    import urllib.request
+    import urllib.parse
+    import urllib.error
+    revision = "556637099bf4fa79ea7b239d0d9c328b8a2e9ac8"
+    base = "https://huggingface.co/datasets/allenai/objaverse/resolve/" + revision + "/"
+    api = "https://api.sketchfab.com/v3/"
+    license_uid = "7c23a1ba438d4306920229c12afcb5f9"
+    directory = os.path.join(root, "assets", "inbox-hold", "People")
+    if os.path.islink(directory) or os.path.islink(os.path.dirname(directory)):
+        return
+    # 일본 기모노 보관 원본은 재수집하지 않는다. 문화권별 남녀 복식 후보를 구분한다.
+    targets = (
+        ("outfit_malabar_coat_female", "saree", r"\b(?:saree|sari|mundum neriyathum)\b"),
+        ("outfit_malabar_coat_male", "dhoti", r"\b(?:dhoti|mundu)\b"),
+        ("outfit_britain_coat_female", "stays dress", r"\b(?:stays|bodice)\b"),
+        ("outfit_britain_coat_male", "waistcoat", r"\b(?:waistcoat)\b"),
+        ("outfit_wafrica_coat_female", "iro buba", r"\b(?:iro(?: and| &) buba|iro buba|buba dress|yoruba wrapper dress)\b"),
+        ("outfit_wafrica_coat_male", "agbada", r"\b(?:agbada)\b"),
+        ("outfit_colonial_coat_female", "rebozo", r"\b(?:rebozo)\b"),
+        ("outfit_colonial_coat_male", "poncho", r"\b(?:poncho)\b"),
+        ("outfit_china_coat_female", "hanfu ruqun", r"\b(?:ruqun|female hanfu|women's hanfu)\b|襦裙|女式汉服|女式漢服"),
+        ("outfit_china_coat_male", "changshan", r"\b(?:changshan|changpao|male hanfu|men's hanfu)\b|長衫|长衫|男式汉服|男式漢服"),
+        ("outfit_france_coat_female", "robe a la francaise", r"\b(?:robe [aà] la fran[cç]aise)\b"),
+        ("outfit_france_coat_male", "justaucorps", r"\b(?:justaucorps)\b"),
+        ("outfit_swahili_coat_female", "kanga garment", r"\b(?:kanga garment|kanga dress|khanga)\b"),
+        ("outfit_swahili_coat_male", "kanzu", r"\b(?:kanzu)\b"),
+        ("outfit_pacific_coat_female", "tapa skirt", r"\b(?:tapa skirt)\b"),
+        ("outfit_pacific_coat_male", "tapa loincloth", r"\b(?:tapa loincloth)\b"),
+        ("outfit_korea_coat_female", "hanbok chima", r"\b(?:chima|female hanbok|women's hanbok)\b|치마|여자 한복"),
+        ("outfit_korea_coat_male", "hanbok durumagi", r"\b(?:durumagi|male hanbok|men's hanbok)\b|두루마기|남자 한복"),
+        ("outfit_iberia_coat_female", "spanish historical dress", r"\b(?:spanish historical dress|spanish renaissance dress|mantilla dress|portuguese historical dress)\b"),
+        ("outfit_iberia_coat_male", "spanish doublet", r"\b(?:spanish doublet)\b"),
+        ("outfit_desert_coat_female", "haik garment", r"\b(?:haik garment|haik veil)\b"),
+        ("outfit_desert_coat_male", "djellaba", r"\b(?:djellaba|jellaba)\b"),
+        ("outfit_creole_coat_female", "madras dress", r"\b(?:madras dress|creole dress|tignon dress)\b"),
+        ("outfit_creole_coat_male", "creole waistcoat", r"\b(?:creole waistcoat)\b"),
+        ("outfit_seasia_coat_female", "kebaya", r"\b(?:kebaya)\b"),
+        ("outfit_seasia_coat_male", "baju melayu", r"\b(?:baju melayu)\b"),
+        ("outfit_italy_coat_female", "italian renaissance dress", r"\b(?:italian renaissance dress)\b"),
+        ("outfit_italy_coat_male", "italian doublet", r"\b(?:italian doublet)\b"),
+        ("outfit_tropic_coat_female", "mauritian dress", r"\b(?:mauritian dress)\b"),
+        ("outfit_tropic_coat_male", "mauritian shirt", r"\b(?:mauritian shirt)\b"),
+        ("outfit_ottoman_coat_female", "ferace", r"\b(?:ferace|feradje)\b"),
+        ("outfit_ottoman_coat_male", "ottoman kaftan", r"\b(?:ottoman kaftan|ottoman caftan)\b"),
+        ("outfit_brick_coat_female", "dutch bonnet dress", r"\b(?:dutch dress|dutch bonnet)\b"),
+        ("outfit_brick_coat_male", "dutch doublet", r"\b(?:dutch doublet)\b"),
+        ("outfit_hanse_coat_female", "hanseatic dress", r"\b(?:hanseatic dress)\b"),
+        ("outfit_hanse_coat_male", "hanseatic tunic", r"\b(?:hanseatic tunic)\b"),
+        ("outfit_nordic_coat_female", "nordic apron dress", r"\b(?:nordic apron dress|norse apron dress)\b"),
+        ("outfit_nordic_coat_male", "nordic wool tunic", r"\b(?:nordic wool tunic|norse tunic)\b"),
+        ("outfit_stone_coat_female", "sarafan", r"\b(?:sarafan)\b"),
+        ("outfit_stone_coat_male", "russian kaftan", r"\b(?:russian kaftan|russian caftan)\b"),
+        ("outfit_med_coat_female", "mediterranean shawl dress", r"\b(?:mediterranean shawl dress)\b"),
+        ("outfit_med_coat_male", "mediterranean linen vest", r"\b(?:mediterranean linen vest)\b"),
+    )
+    # 기존 5분 수집 주기에서 매번 세 개 검색 슬롯만 순환한다.
+    import time
+    slot = int(time.time() // 300)
+    start = (slot * 3) % len(targets)
+    # 같은 등록 키로 국가별·현지 표기 검색어를 교대로 사용한다. 등록 슬롯을 새로 만들지 않는다.
+    query_aliases = {
+        "outfit_korea_coat_female": ("한복 치마", "female hanbok"),
+        "outfit_korea_coat_male": ("조선 두루마기", "male hanbok"),
+        "outfit_china_coat_female": ("汉服 襦裙", "female hanfu"),
+        "outfit_china_coat_male": ("長衫", "male hanfu"),
+        "outfit_malabar_coat_female": ("Indian sari", "mundum neriyathum"),
+        "outfit_malabar_coat_male": ("Indian dhoti", "Kerala mundu"),
+        "outfit_wafrica_coat_female": ("Nigeria iro and buba",),
+        "outfit_wafrica_coat_male": ("Nigeria agbada",),
+        "outfit_swahili_coat_female": ("Tanzania kanga dress", "Kenya khanga"),
+        "outfit_swahili_coat_male": ("Tanzania kanzu", "Kenya kanzu"),
+        "outfit_desert_coat_female": ("Algerian haik garment",),
+        "outfit_desert_coat_male": ("Moroccan djellaba",),
+        "outfit_colonial_coat_female": ("Mexican rebozo",),
+        "outfit_colonial_coat_male": ("Peruvian poncho", "Chilean poncho"),
+        "outfit_pacific_coat_female": ("Samoan tapa skirt", "Tongan tapa skirt"),
+        "outfit_pacific_coat_male": ("Samoan tapa loincloth", "Tongan tapa loincloth"),
+        "outfit_iberia_coat_female": ("portuguese historical dress", "spanish renaissance dress"),
+    }
+    cycle = slot // ((len(targets) + 2) // 3)
+    targets = (targets + targets)[start:start+3]
+    # 실제 Studio 수요가 있는 기존 지시서의 이스탄불 경관만 동일 CC0 수집기로 검색한다.
+    # 완성 모스크 원본은 공사 중 경관의 가공 후보일 뿐 등록 승인이 아니다.
+    town_directory = os.path.join(os.path.dirname(directory), "Town")
+    observed = set(report.get("studioSourcePriority", {}).get("missingAssetKeys", []))
+    landmark_terms = r"(?=.*(?:mosque|camii|cami|masjid))(?=.*(?:istanbul|ottoman|sultan\s+ahm[ea]d|suleymaniye|blue\s+mosque))"
+    landmark_targets = [
+        (name, "Istanbul mosque", landmark_terms)
+        for name in ("istanbul_landmark_base", "istanbul_landmark_full")
+        if "Town/" + name in observed and scene_targets.get(name) == "Town"
+        and not os.path.lexists(os.path.join(town_directory, "objaverse-free-" + name + ".glb"))
+        and not os.path.lexists(os.path.join(town_directory, "objaverse-free-" + name + ".glb.license.json"))
+    ]
+    if landmark_targets and not os.path.islink(town_directory):
+        landmark = landmark_targets[slot % len(landmark_targets)]
+        query_aliases[landmark[0]] = ("Sultan Ahmed Mosque", "Istanbul camii", "Ottoman mosque")
+        targets = (landmark,) + targets[:2]
+    # [항구 건축 우선] 가구/복장보다 문화권별 실제 건물 원본을 먼저 확보한다.
+    # 지역 명칭과 건축 유형을 함께 요구하며 현대·판타지·소품은 제외한다.
+    building_queries = (
+        ("ottoman", "Ottoman traditional house", r"(?:ottoman|turkish).*?(?:house|mansion|townhouse)|safranbolu"),
+        ("seasia", "traditional Thai stilt house", r"(?:thai|malay|indonesian|vietnamese|southeast asian).*?(?:house|dwelling)|rumah adat|rumah panggung"),
+        ("desert", "traditional Moroccan riad", r"(?:moroccan|arabian|arabic|omani|yemeni|maghrebi).*?(?:house|riad|dwelling)|\briad\b"),
+        ("pacific", "traditional Samoan fale", r"(?:samoan|tongan|tahitian|polynesian|fijian|hawaiian).*?(?:house|hut|fale|dwelling)"),
+        ("malabar", "traditional Kerala house", r"(?:kerala|malabar|goan|sri lankan).*?(?:house|dwelling|mansion)|nalukettu"),
+        ("swahili", "traditional Swahili house", r"(?:swahili|zanzibar|mombasa|kilwa).*?(?:house|dwelling|mansion)"),
+        ("china", "traditional Chinese courtyard house", r"siheyuan|hutong|(?:traditional chinese|chinese traditional|chinese courtyard).*?house|四合院"),
+        ("colonial", "Spanish colonial house", r"(?:spanish colonial|portuguese colonial).*?(?:house|townhouse|mansion)"),
+        ("creole", "Creole cottage", r"(?:creole|caribbean colonial).*?(?:house|cottage|dwelling)"),
+        ("japan", "Japanese machiya house", r"machiya|kominka|\bminka\b|(?:traditional japanese|japanese traditional).*?house|町家|古民家"),
+        ("korea", "Korean hanok", r"hanok|(?:traditional korean|korean traditional).*?house|한옥|초가집"),
+        ("wafrica", "West African traditional house", r"(?:sahelian|mali|west african).*?(?:house|hut|dwelling)"),
+        ("italy", "Venetian Renaissance house", r"(?:venetian|renaissance italian).*?(?:house|palazzo|townhouse)"),
+        ("iberia", "traditional Portuguese house", r"(?:iberian|traditional spanish|traditional portuguese).*?(?:house|townhouse)"),
+        ("france", "French half timbered house", r"(?:french half.timbered|french renaissance|norman timber.framed).*?(?:house|townhouse)"),
+        ("hanse", "Hanseatic brick house", r"(?:hanseatic|north german brick).*?(?:house|townhouse)"),
+        ("britain", "Tudor timber house", r"(?:tudor|jacobean|english timber.framed).*?(?:house|townhouse)"),
+        ("nordic", "traditional Norwegian timber house", r"(?:swedish|norwegian|danish).*?(?:traditional house|timber house|wooden cottage)"),
+        ("stone", "Russian izba house", r"(?:russian traditional|russian log).*?house|\bizba\b"),
+        ("brick", "Dutch canal house", r"dutch canal house|dutch gabled house|flemish gabled house"),
+        ("med", "traditional Aegean house", r"(?:mediterranean traditional|aegean traditional|traditional aegean).*?(?:house|dwelling)"),
+        ("tropic", "Mauritian Creole house", r"(?:mauritian|mauritius creole).*?(?:house|cottage)"),
+    )
+    building_targets = []
+    # 이미 확보된 말리 건축 팩은 먼저 가공한다. 다른 문화권과 같은 원본을 반복 받지 않는다.
+    mali_held = report.get("officialSceneSources", {}).get("mali_buildings", {}).get("state") in ("HELD_SOURCE_BYTES_VERIFIED", "EXISTING_SOURCE_REUSE_REQUIRED")
+    for culture, query, terms in building_queries:
+        if culture == "wafrica" and mali_held:
+            continue
+        for tier in (1, 2, 3):
+            name = culture + "_house_" + str(tier)
+            source_path = os.path.join(town_directory, "objaverse-free-" + name + ".glb")
+            if scene_targets.get(name) != "Town" or any(os.path.lexists(p) for p in (source_path, source_path+".license.json")):
+                continue
+            building_targets.append((name, query, r"^(?!.*\b(?:modern|futuristic|fantasy|sci.fi|ai.generated|furniture|miniature|toy|interior only)\b).*?(?:"+terms+")"))
+            break
+    if building_targets and not os.path.islink(town_directory):
+        index_start = (slot * 3) % len(building_targets)
+        targets = tuple((building_targets + building_targets)[index_start:index_start+min(3,len(building_targets))])
+        print("MARE_BUILDING_DATASET_PRIORITY", ",".join(row[0] for row in targets))
+    held_uids = set()
+    held_hashes = set()
+    for held_directory in (directory, town_directory):
+        if os.path.islink(held_directory) or not os.path.isdir(held_directory):
+            continue
+        for filename in sorted(os.listdir(held_directory)):
+            if not re.fullmatch(r"objaverse-free-(?:outfit_[a-z]+_coat_(?:male|female)|istanbul_landmark_(?:base|full)|[a-z]+_house_[123])\.glb\.license\.json", filename):
+                continue
+            held_proof = os.path.join(held_directory, filename)
+            held_model = held_proof.removesuffix(".license.json")
+            if any(os.path.islink(p) or not os.path.isfile(p) for p in (held_proof, held_model)):
+                continue
+            try:
+                previous = read_json(held_proof)
+                if previous.get("sourceAcquisition") in ("OBJAVERSE_RESIDENT_HELD_ONLY", "OBJAVERSE_LANDMARK_HELD_ONLY", "OBJAVERSE_BUILDING_HELD_ONLY"):
+                    held_uids.add(previous.get("datasetUid"))
+                    held_hashes.add(previous.get("sourceSha256"))
+            except (OSError, ValueError, TypeError, AttributeError):
+                continue
+    class DatasetRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            u = urllib.parse.urlsplit(newurl)
+            if (not req.full_url.startswith("https://huggingface.co/") and
+                    urllib.parse.urlsplit(req.full_url).hostname not in {"cdn-lfs.huggingface.co","cdn-lfs.hf.co","cdn-lfs-us-1.hf.co","cdn-lfs-eu-1.hf.co","cas-bridge.xethub.hf.co"}):
+                raise ValueError("RESIDENT_DATASET_API_REDIRECT")
+            if (u.scheme != "https" or u.username or u.password or u.port not in (None, 443)
+                    or u.hostname not in {"huggingface.co","cdn-lfs.huggingface.co","cdn-lfs.hf.co",
+                                          "cdn-lfs-us-1.hf.co","cdn-lfs-eu-1.hf.co","cas-bridge.xethub.hf.co"}):
+                raise ValueError("RESIDENT_DATASET_REDIRECT")
+            return super().redirect_request(req, fp, code, msg, headers, newurl)
+    opener = urllib.request.build_opener(DatasetRedirect())
+    def read_public(url, limit, compressed=False):
+        with opener.open(urllib.request.Request(url, headers={"Accept-Encoding":"identity", "User-Agent":"Mare-CC0-source-discovery/1.0"}), timeout=40) as response:
+            if response.status != 200:
+                raise ValueError("RESIDENT_DATASET_HTTP")
+            data = response.read(limit + 1)
+        if not 0 < len(data) <= limit:
+            raise ValueError("RESIDENT_DATASET_SIZE")
+        if compressed:
+            with gzip.GzipFile(fileobj=io.BytesIO(data)) as f:
+                decoded = f.read(128_000_001)
+            if len(decoded) > 128_000_000:
+                raise ValueError("RESIDENT_DATASET_METADATA_SIZE")
+            return json.loads(decoded), hashlib.sha256(data).hexdigest()
+        return data
+    index = None
+    shards = {}
+    search_filters = True
+    for name, query, terms in targets:
+        if report["downloadAttempts"] >= 3:
+            break
+        is_landmark = name in ("istanbul_landmark_base", "istanbul_landmark_full")
+        is_building = bool(re.fullmatch(r"[a-z]+_house_[123]", name))
+        is_town = is_landmark or is_building
+        kind = "Town" if is_town else "People"
+        target_directory = town_directory if is_town else directory
+        rows = report.setdefault("sceneDatasetSources" if is_town else "residentDatasetSources", {})
+        source = os.path.join(target_directory, "objaverse-free-" + name + ".glb")
+        proof_path = source + ".license.json"
+        if scene_targets.get(name) != kind or os.path.islink(target_directory) or any(os.path.lexists(p) or p in blocked_paths for p in (source, proof_path)):
+            continue
+        rows[name] = "NO_CC0_DATASET_MATCH"
+        queries = (query,) + query_aliases.get(name, ())
+        offset = (slot if is_landmark else cycle) % len(queries)
+        ordered_queries = queries[offset:] + queries[:offset]
+        query = ordered_queries[0]
+        stage = "SEARCH"
+        try:
+            # 최초 검색에 결과가 없을 때만 다음 현지명으로 한 번 더 검색한다.
+            # 검색 매개변수 400만 1회 복구한다. 상세 권리/원본 검증은 그대로 유지한다.
+            hits = []
+            for query in ordered_queries[:2]:
+                params = {"type":"models","q":query}
+                if search_filters:
+                    params.update(downloadable="free", licenses=license_uid)
+                try:
+                    result = json.loads(read_public(api+"search?"+urllib.parse.urlencode(params), 2_000_000))
+                except urllib.error.HTTPError as error:
+                    if error.code != 400 or not search_filters:
+                        raise
+                    search_filters = False
+                    print("MARE_DATASET_SEARCH_FILTER_RETRY")
+                    result = json.loads(read_public(api+"search?"+urllib.parse.urlencode({"type":"models","q":query}), 2_000_000))
+                hits = result.get("results", [])
+                if not isinstance(hits, list):
+                    raise ValueError("RESIDENT_DATASET_SEARCH_SCHEMA")
+                if hits:
+                    break
+            for hit in hits[:10]:
+                uid = hit.get("uid", "")
+                author = (hit.get("user") or {}).get("username", "")
+                if (not re.fullmatch(r"[a-f0-9]{32}", uid) or uid in held_uids
+                        or not re.fullmatch(r"[A-Za-z0-9_.-]{1,100}", author)
+                        or not isinstance(hit.get("name"), str) or not re.search(terms, hit["name"], re.I)):
+                    continue
+                stage = "CREATOR_LICENSE_DETAIL"
+                detail = json.loads(read_public(api+"models/"+uid, 2_000_000))
+                if (not resident_dataset_identity(detail, uid, author, terms)
+                        or detail.get("isDownloadable") is not True or detail.get("isAiGenerated") is True
+                        or (detail.get("license") or {}).get("uid") != license_uid
+                        or (detail.get("license") or {}).get("slug") != "cc0"):
+                    continue
+                stage = "PINNED_DATASET_INDEX"
+                if index is None:
+                    index, _ = read_public(base+"object-paths.json.gz", 25_000_000, True)
+                member = index.get(uid)
+                if not isinstance(member, str) or not re.fullmatch(r"glbs/[0-9]{3}-[0-9]{3}/"+uid+r"\.glb", member):
+                    continue
+                shard = "metadata/" + member.split("/")[1] + ".json.gz"
+                stage = "PINNED_DATASET_METADATA"
+                if shard not in shards:
+                    shards[shard] = read_public(base+shard, 40_000_000, True)
+                metadata, metadata_hash = shards[shard]
+                entry = metadata.get(uid)
+                if not resident_dataset_identity(entry, uid, author, terms) or entry.get("license") != "cc0":
+                    continue
+                report["downloadAttempts"] += 1
+                stage = "MODEL_DOWNLOAD"
+                data = read_public(base+member, 20_000_000)
+                stage = "MODEL_VALIDATION"
+                digest = hashlib.sha256(data).hexdigest()
+                if digest in blocked_hashes or digest in seen or digest in held_hashes or any(row.get("sourceSha256") == digest for row in registry.values()):
+                    raise ValueError("RESIDENT_DATASET_DUPLICATE_OR_BLOCKED")
+                geometry = inspect_held_animal_glb(data)
+                doc = json.loads(data[20:20 + struct.unpack_from("<I", data, 12)[0]])
+                proof = {"license":"CC0-1.0","commercialUseAllowed":True,"author":author,
+                         "sourcePage":"https://sketchfab.com/3d-models/"+uid,
+                         "source":base+member,"sourceAcquisition":("OBJAVERSE_BUILDING_HELD_ONLY" if is_building else "OBJAVERSE_LANDMARK_HELD_ONLY" if is_landmark else "OBJAVERSE_RESIDENT_HELD_ONLY"),
+                         "sourceType":"Dataset archived GLB, not verified author upload archive",
+                         "datasetRevision":revision,"datasetUid":uid,"metadataSource":base+shard,
+                         "metadataSha256":metadata_hash,"metadataLicense":"cc0","publisherLicenseUid":license_uid,
+                         "sourceSha256":digest,"originalSha256":digest,
+                         "downloadedBlobSha":hashlib.sha1(("blob %d\0"%len(data)).encode()+data).hexdigest(),
+                         "bytes":len(data),"triangles":geometry["triangles"],
+                         "embeddedImageCount":len(doc.get("images",[])),
+                         "candidateTargetIds":[kind+"/"+name],"historicalFitVerified":False,
+                         "originalModelHandcraftedVerified":False,"visualQualityApproved":False,
+                         "actualRobloxRuntimeVerified":False,"registration":"PENDING_SOURCE_AND_VISUAL_REVIEW"}
+                if is_town:
+                    proof["regionalAdaptationRequired"] = True
+                    proof["sourceMatchMode"] = "HISTORICAL_BUILDING_REFERENCE_ONLY" if is_building else "HISTORICAL_LANDMARK_REFERENCE_ONLY"
+                stage = "SOURCE_HOLD_WRITE"
+                os.makedirs(target_directory, exist_ok=True)
+                with open(source,"xb") as f:
+                    f.write(data)
+                try:
+                    with open(proof_path,"x",encoding="utf-8") as f:
+                        json.dump(proof,f,ensure_ascii=False,indent=2)
+                        f.write("\n")
+                except (OSError,ValueError):
+                    os.unlink(source)
+                    raise
+                seen.add(digest)
+                held_uids.add(uid)
+                held_hashes.add(digest)
+                report["newOriginals"].append(source)
+                rows[name] = "HELD_SOURCE_BYTES_VERIFIED"
+                print("MARE_BUILDING_DATASET_ORIGINAL_HELD" if is_building else "MARE_LANDMARK_DATASET_ORIGINAL_HELD" if is_landmark else "MARE_RESIDENT_DATASET_ORIGINAL_HELD", name, digest)
+                break
+        except (OSError,ValueError,TypeError,KeyError,IndexError,AttributeError,struct.error,EOFError) as error:
+            rows[name] = "SOURCE_RETRY_OR_UNVERIFIED"
+            http_status = error.code if isinstance(error, urllib.error.HTTPError) else None
+            # URL, 토큰, 응답 본문 없이 고정 단계/오류 유형만 기존 실행 로그에 기록한다.
+            print("MARE_DATASET_SOURCE_FAILURE", json.dumps({"target": name, "stage": stage,
+                "errorType": type(error).__name__, "httpStatus": http_status}, sort_keys=True))
+            print("MARE_LANDMARK_DATASET_SOURCE_RETRY" if is_landmark else "MARE_RESIDENT_DATASET_SOURCE_RETRY", name)
+            if http_status == 400:
+                break  # 최소 검색도 거절되면 이번 회차의 공급처 호출을 중단한다.
+            if http_status in (429, 503):
+                # 같은 공급처를 이번 회차에 반복 호출하지 않는다. Retry-After가 길면
+                # 별도 영구 상태가 없는 기존 회차에서도 자동 재개를 보장하지 않는다.
+                # 다음 공급처는 기존 animal_source_practice에서 계속 처리한다.
+                break
+        if rows[name] == "NO_CC0_DATASET_MATCH":
+            print("MARE_LANDMARK_DATASET_NO_MATCH" if is_landmark else "MARE_RESIDENT_DATASET_NO_MATCH", name, query)
+
+
+# [공식 무료 원본 충원] 다중 파일 glTF 원본은 원본 바이트 그대로 묶어 보류한다.
+# 기존 5분 확보/저장 절차에서만 호출하며 변환·승인·등록을 주장하지 않는다.
+def verify_polyhaven_source_pack(data, proof):
+    asset = proof.get("publisherAssetId", "")
+    if (asset not in ("wooden_crate_01", "wooden_crate_02", "chinese_stool", "chinese_cabinet", "chinese_console_table", "chinese_armchair", "chinese_screen_panels", "chinese_tea_table", "chinese_commode", "chinese_sofa", "chinese_chandelier", "wooden_lantern_01")
+            or proof.get("sourceAcquisition") != "POLYHAVEN_SOURCE_PACK_HELD_ONLY"
+            or proof.get("sourcePage") != "https://polyhaven.com/a/" + asset
+            or proof.get("licenseEvidenceUrl") != "https://polyhaven.com/license"
+            or proof.get("license") != "CC0-1.0" or proof.get("commercialUseAllowed") is not True
+            or proof.get("registration") != "PENDING_SOURCE_CONVERSION_AND_VISUAL_REVIEW"
+            or any(proof.get(k) is not False for k in ("registrationApproved", "visualQualityApproved", "actualRobloxRuntimeVerified"))
+            or not 0 < len(data) <= 20_000_000 or proof.get("bytes") != len(data)
+            or proof.get("sourceSha256") != hashlib.sha256(data).hexdigest()):
+        raise ValueError("POLYHAVEN_PACK_PROOF")
+    members = proof["members"]
+    if not isinstance(members, dict) or not 2 <= len(members) <= 16:
+        raise ValueError("POLYHAVEN_PACK_MEMBERS")
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        names = z.namelist()
+        if len(names) != len(set(names)) or set(names) != set(members) or sum(i.file_size for i in z.infolist()) > 19_000_000:
+            raise ValueError("POLYHAVEN_PACK_LAYOUT")
+        for name, row in members.items():
+            if (not re.fullmatch(r"(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.(?:gltf|bin|png|jpg|jpeg)", name)
+                    or any(part in ("", ".", "..") for part in name.split("/"))
+                    or not re.fullmatch(r"https://dl\.polyhaven\.(?:org|com)/file/ph-assets/Models/[A-Za-z0-9_./-]+", row["url"])
+                    or any(part in (".", "..") for part in row["url"].split("/"))
+                    or not 0 < row["bytes"] <= 19_000_000 or z.getinfo(name).file_size != row["bytes"]):
+                raise ValueError("POLYHAVEN_PACK_MEMBER")
+            body = z.read(name)
+            if hashlib.sha256(body).hexdigest() != row["sha256"] or hashlib.md5(body).hexdigest() != row["md5"]:
+                raise ValueError("POLYHAVEN_PACK_HASH")
+        model_name = proof["modelMember"]
+        if model_name not in members or "/" in model_name or not model_name.endswith(".gltf"):
+            raise ValueError("POLYHAVEN_MODEL_MEMBER")
+        model = json.loads(z.read(model_name))
+        if model.get("asset", {}).get("version") != "2.0" or not model.get("meshes") or not model.get("buffers"):
+            raise ValueError("POLYHAVEN_GLTF")
+        for item in model["buffers"] + model.get("images", []):
+            uri = item.get("uri")
+            if not isinstance(uri, str) or uri not in members or uri == model_name:
+                raise ValueError("POLYHAVEN_EXTERNAL_RESOURCE")
+    return True
+
+
+def verify_ambientcg_source_pack(data, proof, material):
+    if (material.get("id") != "Wood062" or material.get("license") != "CC0-1.0"
+            or material.get("sourceUrl") != "https://ambientcg.com/a/Wood062"
+            or material.get("licenseEvidenceUrl") != "https://docs.ambientcg.com/license/"
+            or proof.get("sourceAcquisition") != "AMBIENTCG_PINNED_MATERIAL_HELD_ONLY"
+            or proof.get("source") != "https://ambientcg.com/get?file=Wood062_1K-PNG.zip"
+            or proof.get("sourcePage") != material["sourceUrl"] or proof.get("licenseEvidenceUrl") != material["licenseEvidenceUrl"]
+            or proof.get("license") != "CC0-1.0"
+            or any(proof.get(k) is not False for k in ("registrationApproved","visualQualityApproved","actualRobloxRuntimeVerified"))
+            or not 0 < len(data) <= 32_000_000
+            or proof.get("bytes") != len(data) or material["sourceArchiveBytes"] != len(data)
+            or proof.get("sourceSha256") != material["sourceArchiveSha256"]
+            or hashlib.sha256(data).hexdigest() != material["sourceArchiveSha256"]):
+        raise ValueError("AMBIENTCG_PACK_PROOF")
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        if len(z.namelist()) != len(set(z.namelist())) or len(z.namelist()) > 32 or sum(i.file_size for i in z.infolist()) > 100_000_000:
+            raise ValueError("AMBIENTCG_PACK_LAYOUT")
+        if not {"color","normal","roughness"}.issubset(material["maps"]):
+            raise ValueError("AMBIENTCG_MAP_MISSING")
+        for row in material["maps"].values():
+            name = row["sourceArchiveEntry"]
+            if not re.fullmatch(r"Wood062_1K-PNG_[A-Za-z]+\.png",name) or not 0 < row["bytes"] <= 16_000_000 or z.getinfo(name).file_size != row["bytes"]:
+                raise ValueError("AMBIENTCG_MAP_LAYOUT")
+            body=z.read(name)
+            if not body.startswith(b"\x89PNG\r\n\x1a\n") or hashlib.sha256(body).hexdigest()!=row["sha256"]:
+                raise ValueError("AMBIENTCG_MAP_HASH")
+    return True
+
+
+def verify_mali_building_source_pack(data, proof):
+    # 원본은 보류만 한다. 압축을 실행·추출하지 않는다.
+    pack_id = proof.get("publisherAssetId")
+    allowed = {
+        "mali_buildings": ("mali_buildings.zip", "/content/mali-buildings", "m7600"),
+        "desert_castle": ("fbx-file-01.zip", "/node/193892", "unForastero"),
+        "lowpoly_desert_props": ("lowpoly_desert_props.zip", "/content/lowpoly-desert-props", "iPoly3D"),
+        "medieval_village_pack": ("medieval_village_pack_-_dec_2020.zip", "/content/lowpoly-medieval-village-pack", "quaternius"),
+        "viking_home": ("VikingHomeLvl1.zip", "/content/viking-village-town-center-level-1", "City Building Game Art"),
+        "modular_temple": ("modular_temple_collection.zip", "/content/modular-temple-3d-models", "Keith at Fertile Soil Productions"),
+        "harbour_pack": ("3td_Harbor%20Pack.zip", "/content/3td-harbour-pack", "Ron Kapaun"),
+    }
+    filename, page, author = allowed.get(pack_id, ("", "", ""))
+    if (pack_id not in allowed
+            or proof.get("sourceAcquisition") != "OPENGAMEART_BUILDING_PACK_HELD_ONLY"
+            or proof.get("source") != "https://opengameart.org/sites/default/files/" + filename
+            or proof.get("sourcePage") != "https://opengameart.org" + page
+            or proof.get("licenseEvidenceUrl") != proof.get("sourcePage")
+            or proof.get("author") != author or proof.get("license") != "CC0-1.0"
+            or proof.get("commercialUseAllowed") is not True or proof.get("regionalAdaptationRequired") is not True
+            or any(proof.get(k) is not False for k in ("registrationApproved", "visualQualityApproved", "actualRobloxRuntimeVerified"))
+            or not 0 < len(data) <= 20_000_000 or proof.get("bytes") != len(data)
+            or proof.get("sourceSha256") != hashlib.sha256(data).hexdigest()
+            or not re.fullmatch(r"[a-f0-9]{64}", proof.get("publisherPageSha256", ""))):
+        raise ValueError("MALI_BUILDING_PACK_PROOF")
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        rows = z.infolist()
+        if not 1 <= len(rows) <= 512 or sum(row.file_size for row in rows) > 100_000_000:
+            raise ValueError("MALI_BUILDING_PACK_BUDGET")
+        if len({row.filename for row in rows}) != len(rows):
+            raise ValueError("MALI_BUILDING_PACK_DUPLICATE")
+        hashes = {}
+        models = []
+        for row in rows:
+            name = row.filename
+            if (row.flag_bits & 1 or ((row.external_attr >> 16) & 0o170000) not in (0, 0o100000, 0o040000)
+                    or chr(92) in name or name.startswith("/") or re.match(r"^[A-Za-z]:", name)
+                    or any(part in ("", ".", "..") for part in name.rstrip("/").split("/"))):
+                raise ValueError("MALI_BUILDING_PACK_PATH")
+            if row.is_dir():
+                continue
+            ext = name.rsplit(".", 1)[-1].lower()
+            if ext not in ("blend", "obj", "mtl", "fbx", "dae", "glb", "gltf", "bin", "png", "jpg", "jpeg", "txt", "pdf"):
+                raise ValueError("MALI_BUILDING_PACK_MEMBER_TYPE")
+            hashes[name] = hashlib.sha256(z.read(row)).hexdigest()
+            if ext in ("blend", "obj", "fbx", "dae", "glb", "gltf") and row.file_size > 0:
+                models.append(name)
+        if not models or proof.get("memberSha256") != hashes or proof.get("modelMembers") != sorted(models):
+            raise ValueError("MALI_BUILDING_PACK_MODELS")
+        if pack_id == "modular_temple" and not any(name.lower().endswith(".obj") for name in models):
+            raise ValueError("TEMPLE_PACK_NO_OBJ_SOURCE")
+        if pack_id == "harbour_pack" and not any(name.lower().endswith(".dae") for name in models):
+            raise ValueError("HARBOUR_PACK_NO_DAE_SOURCE")
+        if pack_id == "viking_home" and not any(name.lower().endswith(".blend") for name in models):
+            raise ValueError("VIKING_PACK_NO_BLEND_SOURCE")
+        if pack_id in ("lowpoly_desert_props", "medieval_village_pack") and not any(
+                re.search(r"house|building|mosque|dwelling|hut|architecture|palace|riad|tavern|inn|cottage|blacksmith", name, re.I)
+                for name in models):
+            raise ValueError("DESERT_PACK_NO_IDENTIFIED_BUILDING")
+    return True
+
+
+def verify_generated_wonder_source(data, proof):
+    # 외부 무료 생성형 원더는 후보 보류만 허용하며 실측 원본 또는 등록 승인으로 간주하지 않는다.
+    allowed = {
+        "angkor-wat-temple": ("c730d5abe5bb008f05b0de5136a33b2f5d85b3975de0afde77980bce8538691f", 3938264, 18792, "Terrain/field_angkor_jungle"),
+        "parthenon-temple": ("175360ba5aa5fa11100e22b11d36658b30129a7d3ca560f7b8b50c30fa822c92", 2448796, 18992, "Terrain/field_athens_parthenon"),
+    }
+    slug = proof.get("publisherAssetId")
+    if slug not in allowed:
+        raise ValueError("WONDER_SOURCE_ID")
+    artifact, size, triangles, target = allowed[slug]
+    if (proof.get("sourceAcquisition") != "MINT_GENERATED_WONDER_HELD_ONLY"
+            or proof.get("author") != "Mint" or proof.get("license") != "CC0-1.0"
+            or proof.get("source") != "https://cdn.mint.gg/owned-artifacts/" + artifact
+            or proof.get("sourcePage") != "https://mint.gg/free-3d-models/" + slug
+            or proof.get("licenseEvidenceUrl") != proof.get("sourcePage")
+            or proof.get("candidateTargetIds") != [target]
+            or proof.get("aiGenerated") is not True or proof.get("commercialUseAllowed") is not True
+            or proof.get("redistributionAllowed") is not True
+            or any(proof.get(k) is not False for k in ("registrationApproved", "historicalFitVerified", "visualQualityApproved", "actualRobloxRuntimeVerified"))
+            or len(data) != size or proof.get("bytes") != size
+            or proof.get("sourceSha256") != hashlib.sha256(data).hexdigest()
+            or not re.fullmatch(r"[a-f0-9]{64}", proof.get("publisherPageSha256", ""))):
+        raise ValueError("WONDER_SOURCE_PROOF")
+    geometry = inspect_held_animal_glb(data)
+    if geometry["triangles"] != triangles or geometry["jointCount"] or geometry["animationCount"]:
+        raise ValueError("WONDER_SOURCE_GEOMETRY")
+    return True
+
+
+def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked_hashes, registry, seen):
+    # 정확한 항구 창고·시장 소품 수요에 한해서만 제작자 원본을 수급한다.
+    targets = sorted("Town/" + key for key, kind in scene_targets.items()
+                     if kind == "Town" and re.search(r"_(?:warehouse_stock|bld_warehouse|bld_market_stalls)$", key))
+    china_ports = ("amoy", "canton", "guangzhou", "macau", "ningbo", "quanzhou", "shanghai", "fuzhou")
+    china_targets = sorted("Town/" + key for key, kind in scene_targets.items()
+                           if kind == "Town" and key.startswith(tuple(port + "_" for port in china_ports))
+                           and re.search(r"_(?:trade|tavern|scholar|bank|guild|diplomat|harbor)_[123]$", key))
+    lantern_targets = sorted("Town/" + key for key, kind in scene_targets.items()
+                             if kind == "Town" and re.search(r"_(?:tavern|harbor|trade|guild)_[123]$", key))
+    africa_targets = sorted("Town/" + key for key, kind in scene_targets.items()
+                            if kind == "Town" and re.fullmatch(r"wafrica_house_[123]", key))
+    desert_targets = sorted("Town/" + key for key, kind in scene_targets.items()
+                            if kind == "Town" and re.fullmatch(r"desert_house_[123]", key))
+    fortress_targets = sorted("Town/" + key for key, kind in scene_targets.items()
+                              if kind == "Town" and re.search(r"^(?:tunis|tripoli|muscat|jeddah|aden|algiers|hormuz|bahrain|basra|suez|mocha)_.*(?:fort|castle|defen|tower|wall)", key))
+    europe_targets = sorted("Town/" + key for key, kind in scene_targets.items()
+                            if kind == "Town" and re.fullmatch(r"(?:britain|france|hanse|london|amsterdam|rouen)_house_[123]", key))
+    nordic_targets = sorted("Town/" + key for key, kind in scene_targets.items()
+                            if kind == "Town" and re.fullmatch(r"(?:nordic|copenhagen|gothenburg)_house_[123]", key))
+    # 사원 부품은 특정 문화권 완성 모델이 아닌 지상전 구조 가공 후보만 확보한다.
+    temple_targets = sorted("Terrain/" + key for key, kind in scene_targets.items()
+                            if kind == "Terrain" and re.fullmatch(r"field_(?:bangkok_temples|madras_temple|ningbo_temple)", key))
+    harbour_targets = sorted("Town/" + key for key, kind in scene_targets.items()
+                              if kind == "Town" and re.search(r"_bld_(?:dock|warehouse)$", key))
+    if not (targets or china_targets or lantern_targets or africa_targets or desert_targets or fortress_targets or europe_targets or nordic_targets or temple_targets or harbour_targets):
+        return
+    sources = report.setdefault("officialSceneSources", {})
+    # 이미 확보한 공식 원본은 슬롯·파일명이 바뀌어도 다시 받지 않는다.
+    existing_urls = set()
+    existing_hashes = set()
+    for row in registry.values():
+        if not isinstance(row, dict):
+            continue
+        for field in ("source", "sourceUrl", "sourcePage", "originalUrl"):
+            url = row.get(field)
+            if isinstance(url, str) and url.startswith("https://"):
+                existing_urls.add(url)
+        digest = row.get("sourceSha256")
+        if isinstance(digest, str) and re.fullmatch(r"[a-f0-9]{64}", digest):
+            existing_hashes.add(digest)
+    # 기존 승인/보류 모델 및 팩의 출처 증빙을 실제 파일 바이트와 대조한다.
+    # 원본 URL이 정확히 같은 경우에만 다운로드 전 재사용 판단; 범용 라이선스 URL은 제외.
+    for relative in ("town", "interior", "inbox/Town", "inbox/Interior", "inbox-hold/Town", "inbox-hold/Interior"):
+        base_dir = os.path.join(root, "assets", relative)
+        if not os.path.isdir(base_dir) or os.path.islink(base_dir):
+            continue
+        for filename in sorted(os.listdir(base_dir)):
+            if not filename.endswith(".license.json"):
+                continue
+            proof_path = os.path.join(base_dir, filename)
+            model_path = proof_path.removesuffix(".license.json")
+            if any(os.path.islink(p) or not os.path.isfile(p) or p in blocked_paths for p in (proof_path, model_path)):
+                continue
+            try:
+                proof = read_json(proof_path)
+                if proof.get("license") not in ("CC0", "CC0-1.0", "CC0 1.0 Universal"):
+                    continue
+                urls = {proof.get(key) for key in ("source", "sourcePage", "sourceUrl", "originalUrl")
+                        if isinstance(proof.get(key), str)}
+                urls = {url for url in urls if (url.startswith("https://polyhaven.com/a/")
+                            or url in ("https://opengameart.org/content/mali-buildings",
+                                       "https://opengameart.org/sites/default/files/mali_buildings.zip",
+                                       "https://opengameart.org/node/193892",
+                                       "https://opengameart.org/sites/default/files/fbx-file-01.zip",
+                                       "https://opengameart.org/content/lowpoly-desert-props",
+                                       "https://opengameart.org/sites/default/files/lowpoly_desert_props.zip",
+                                       "https://opengameart.org/content/lowpoly-medieval-village-pack",
+                                       "https://opengameart.org/sites/default/files/medieval_village_pack_-_dec_2020.zip",
+                                       "https://opengameart.org/content/viking-village-town-center-level-1",
+                                       "https://opengameart.org/sites/default/files/VikingHomeLvl1.zip",
+                                       "https://opengameart.org/content/modular-temple-3d-models",
+                                       "https://opengameart.org/sites/default/files/modular_temple_collection.zip",
+                                       "https://opengameart.org/content/3td-harbour-pack",
+                                       "https://opengameart.org/sites/default/files/3td_Harbor%20Pack.zip")
+                            or url.startswith("https://gobkit.com/freebies/"))}
+                digest = proof.get("sourceSha256") or proof.get("sha256")
+                if (not urls or not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{64}", digest)
+                        or digest in blocked_hashes or not 0 < os.path.getsize(model_path) <= 20_000_000):
+                    continue
+                with open(model_path, "rb") as f:
+                    if hashlib.sha256(f.read(20_000_001)).hexdigest() != digest:
+                        continue
+                existing_urls.update(urls)
+                existing_hashes.add(digest)
+            except (OSError, ValueError, TypeError, AttributeError):
+                continue
+    report["officialSourceDedupe"] = {"knownSourceUrls":len(existing_urls), "knownSourceHashes":len(existing_hashes)}
+    # 공용 ambientCG 원본은 동일 체크아웃에서 검증해 재사용하고 재다운로드하지 않는다.
+    # 해당 원본은 재질 후보일 뿐 메시·UV 적용/등록 승인이 아니다.
+    manifest = {}
+    try:
+        path = "assets/roblox/common-materials-v1/manifest.json"
+        manifest = json.loads(subprocess.check_output(["git", "show", "HEAD:" + path], timeout=30, stderr=subprocess.DEVNULL))
+        material = next(row for row in manifest["materials"] if row["id"] == "Wood062")
+        if (material["license"] != "CC0-1.0" or material["sourceFilesUnchanged"] is not True
+                or material["licenseEvidenceUrl"] != "https://docs.ambientcg.com/license/"
+                or material["sourceUrl"] != "https://ambientcg.com/a/Wood062"
+                or not {"color","normal","roughness"}.issubset(material["maps"])):
+            raise ValueError("AMBIENTCG_SOURCE_POLICY")
+        for channel, row in material["maps"].items():
+            file = row["path"]
+            if not re.fullmatch(r"assets/roblox/common-materials-v1/sources/Wood062/[A-Za-z0-9_-]+\.png", file) or file in blocked_paths or row["sha256"] in blocked_hashes:
+                raise ValueError("AMBIENTCG_SOURCE_PATH")
+            size = int(subprocess.check_output(["git", "cat-file", "-s", "HEAD:" + file], timeout=30, stderr=subprocess.DEVNULL))
+            if not 0 < size <= 16_000_000 or size != row["bytes"]:
+                raise ValueError("AMBIENTCG_SOURCE_SIZE")
+            body = subprocess.check_output(["git", "show", "HEAD:" + file], timeout=45, stderr=subprocess.DEVNULL)
+            if len(body) != size or not body.startswith(b"\x89PNG\r\n\x1a\n") or hashlib.sha256(body).hexdigest() != row["sha256"]:
+                raise ValueError("AMBIENTCG_SOURCE_HASH")
+        sources["ambientCG"] = {"state":"EXISTING_SOURCE_MAPS_VERIFIED", "id":"Wood062",
+                                "maps":material["maps"], "candidateTargetIds":targets[:12],
+                                "registrationApproved":False, "nativeRuntimeVerified":False}
+        print("MARE_AMBIENTCG_ORIGINAL_REUSE_VERIFIED Wood062")
+    except (OSError, ValueError, KeyError, TypeError, StopIteration, subprocess.SubprocessError):
+        sources["ambientCG"] = {"state":"EXISTING_SOURCE_UNAVAILABLE", "registrationApproved":False}
+        print("MARE_AMBIENTCG_ORIGINAL_REUSE_UNAVAILABLE")
+        # 공용 재질 바이트가 빠진 경우에만 동일 공식 원본 ZIP을 복구한다.
+        # 공용 원장의 해시와 크기가 정확히 일치해야 하며, 임의 신규 재질로 바꾸지 않는다.
+        if report["downloadAttempts"] < 3:
+            material_dir = os.path.join(root, "assets", "inbox-hold", "Materials")
+            archive_path = os.path.join(material_dir, "ambientcg-Wood062.zip")
+            proof_path = archive_path + ".license.json"
+            try:
+                import urllib.request
+                import urllib.parse
+                import urllib.error
+                material = next(row for row in manifest["materials"] if row["id"] == "Wood062")
+                if (material["license"] != "CC0-1.0"
+                        or material["sourceUrl"] != "https://ambientcg.com/a/Wood062"
+                        or material["licenseEvidenceUrl"] != "https://docs.ambientcg.com/license/"
+                        or material["downloadUrl"] != "https://ambientcg.com/get?file=Wood062_1K-PNG.zip"
+                        or not re.fullmatch(r"[a-f0-9]{64}", material["sourceArchiveSha256"])
+                        or not 0 < material["sourceArchiveBytes"] <= 32_000_000
+                        or material["sourceArchiveSha256"] in blocked_hashes
+                        or any(os.path.islink(p) or p in blocked_paths for p in (material_dir,archive_path,proof_path))):
+                    raise ValueError("AMBIENTCG_RECOVERY_POLICY")
+                if os.path.lexists(archive_path) or os.path.lexists(proof_path):
+                    proof = read_json(proof_path)
+                    if os.path.getsize(archive_path) != material["sourceArchiveBytes"]:
+                        raise ValueError("AMBIENTCG_RECOVERY_SIZE")
+                    with open(archive_path,"rb") as f:
+                        data = f.read(32_000_001)
+                    if not verify_ambientcg_source_pack(data,proof,material):
+                        raise ValueError("AMBIENTCG_RECOVERY_PROOF")
+                else:
+                    report["downloadAttempts"] += 1
+                    class MaterialRedirect(urllib.request.HTTPRedirectHandler):
+                        def redirect_request(self, req, fp, code, msg, headers, newurl):
+                            url = urllib.parse.urlsplit(newurl)
+                            if (url.scheme != "https" or url.netloc not in ("ambientcg.com","download.ambientcg.com","cdn.ambientcg.com")
+                                    or url.fragment or not url.path.endswith("/Wood062_1K-PNG.zip")):
+                                raise ValueError("AMBIENTCG_REDIRECT_REJECTED")
+                            return super().redirect_request(req,fp,code,msg,headers,newurl)
+                    opener = urllib.request.build_opener(MaterialRedirect())
+                    request = urllib.request.Request(material["downloadUrl"],headers={"User-Agent":"Mare-CC0-source-discovery/1.0","Accept-Encoding":"identity"})
+                    with opener.open(request,timeout=40) as response:
+                        if response.status != 200:
+                            raise ValueError("AMBIENTCG_HTTP")
+                        data = response.read(material["sourceArchiveBytes"]+1)
+                    proof = {"sourceAcquisition":"AMBIENTCG_PINNED_MATERIAL_HELD_ONLY",
+                             "source":material["downloadUrl"],"sourcePage":material["sourceUrl"],
+                             "licenseEvidenceUrl":material["licenseEvidenceUrl"],"license":"CC0-1.0",
+                             "author":"ambientCG","sourceSha256":material["sourceArchiveSha256"],
+                             "bytes":material["sourceArchiveBytes"],"registrationApproved":False,
+                             "visualQualityApproved":False,"actualRobloxRuntimeVerified":False}
+                    verify_ambientcg_source_pack(data,proof,material)
+                    os.makedirs(material_dir,exist_ok=True)
+                    with open(archive_path,"xb") as f: f.write(data)
+                    with open(proof_path,"x",encoding="utf-8") as f:
+                        json.dump(proof,f,indent=2); f.write("\n")
+                    report["newOriginals"].append(archive_path)
+                sources["ambientCG"] = {"state":"HELD_PINNED_MATERIAL_BYTES_VERIFIED","source":archive_path,
+                                        "sourceSha256":proof["sourceSha256"],"registrationApproved":False}
+                print("MARE_AMBIENTCG_PINNED_ORIGINAL_HELD Wood062")
+            except (OSError, ValueError, KeyError, TypeError, NameError, StopIteration, zipfile.BadZipFile):
+                print("MARE_AMBIENTCG_PINNED_ORIGINAL_RETRY Wood062")
+
+    import http.client
+    import urllib.parse
+    def read_public(url, limit):
+        parsed = urllib.parse.urlsplit(url)
+        if (parsed.scheme != "https" or parsed.netloc not in ("api.polyhaven.com","dl.polyhaven.org","dl.polyhaven.com")
+                or parsed.fragment or parsed.query):
+            raise ValueError("POLYHAVEN_HOST")
+        conn = http.client.HTTPSConnection(parsed.netloc, timeout=25)
+        try:
+            conn.request("GET", parsed.path, headers={"User-Agent":"Mare-CC0-source-discovery/1.0 (https://github.com/hans1177/jaewoon-games; Poly Haven)", "Accept-Encoding":"identity"})
+            response = conn.getresponse()
+            if response.status != 200:
+                raise ValueError("POLYHAVEN_HTTP_" + str(response.status))
+            body = response.read(limit + 1)
+            if not 0 < len(body) <= limit:
+                raise ValueError("POLYHAVEN_BYTES")
+            return body
+        finally:
+            conn.close()
+
+    directory = os.path.join(root, "assets", "inbox-hold", "Town")
+    if os.path.islink(directory) or os.path.islink(os.path.dirname(directory)):
+        return
+    # 같은 원본은 보관 중이면 검증만 하고 다운로드 한도를 쓰지 않는다.
+    # 1회에 하나의 공식 모델 패키지, 기존 전체 회차 3건 상한 공유.
+    # 서아프리카 작가의 완성 원본: 기존 3건 한도와 보류 원장만 사용한다.
+    # 동일 공식 압축 원본 수집·검증 경로를 추가 문화권에도 재사용한다.
+    building_packs = (
+        ("mali_buildings", "/content/mali-buildings", "mali_buildings.zip", "m7600", africa_targets),
+        ("desert_castle", "/node/193892", "fbx-file-01.zip", "unForastero", fortress_targets),
+        ("lowpoly_desert_props", "/content/lowpoly-desert-props", "lowpoly_desert_props.zip", "iPoly3D", desert_targets),
+        ("medieval_village_pack", "/content/lowpoly-medieval-village-pack", "medieval_village_pack_-_dec_2020.zip", "quaternius", europe_targets),
+        ("viking_home", "/content/viking-village-town-center-level-1", "VikingHomeLvl1.zip", "City Building Game Art", nordic_targets),
+        ("modular_temple", "/content/modular-temple-3d-models", "modular_temple_collection.zip", "Keith at Fertile Soil Productions", temple_targets),
+        ("harbour_pack", "/content/3td-harbour-pack", "3td_Harbor%20Pack.zip", "Ron Kapaun", harbour_targets),
+    )
+    for pack_id, page_path, filename, author, pack_targets in building_packs:
+        pack_page = "https://opengameart.org" + page_path
+        archive_path = "/sites/default/files/" + filename
+        pack_url = "https://opengameart.org" + archive_path
+        pack_path = os.path.join(directory, "opengameart-" + pack_id + ".zip")
+        pack_proof = pack_path + ".license.json"
+        if (pack_targets and not any(p in blocked_paths or os.path.islink(p) for p in (pack_path, pack_proof))
+                and not any(row.get("source") in (pack_page, pack_url) for row in registry.values() if isinstance(row, dict))):
+            try:
+                if os.path.lexists(pack_path) or os.path.lexists(pack_proof):
+                    if not 0 < os.path.getsize(pack_path) <= 20_000_000:
+                        raise ValueError("MALI_BUILDING_PACK_SIZE")
+                    with open(pack_path, "rb") as f:
+                        data = f.read(20_000_001)
+                    proof = read_json(pack_proof)
+                    verify_mali_building_source_pack(data, proof)
+                    if proof["sourceSha256"] in blocked_hashes or set(proof["memberSha256"].values()) & blocked_hashes:
+                        raise ValueError("MALI_BUILDING_PACK_BLOCKED")
+                    sources[pack_id] = {"state":"HELD_SOURCE_BYTES_VERIFIED","source":pack_path,
+                                                  "sourceSha256":proof["sourceSha256"],"candidateTargetIds":pack_targets,
+                                                  "registrationApproved":False}
+                elif pack_page in existing_urls or pack_url in existing_urls:
+                    sources[pack_id] = {"state":"EXISTING_SOURCE_REUSE_REQUIRED","registrationApproved":False}
+                    print("MARE_OFFICIAL_SOURCE_DUPLICATE_SKIP", pack_id)
+                elif report["downloadAttempts"] < 3:
+                    report["downloadAttempts"] += 1
+                    conn = http.client.HTTPSConnection("opengameart.org", timeout=30)
+                    try:
+                        conn.request("GET", page_path, headers={"User-Agent":"Mare-CC0-source-discovery/1.0","Accept-Encoding":"identity"})
+                        response = conn.getresponse()
+                        if response.status != 200:
+                            raise ValueError("MALI_PUBLISHER_PAGE_HTTP")
+                        page = response.read(2_000_001)
+                    finally:
+                        conn.close()
+                    if (not 0 < len(page) <= 2_000_000 or not all(s in page.lower() for s in
+                            (author.lower().encode(), b"cc0", b"3d", archive_path.lower().encode()))):
+                        raise ValueError("MALI_PUBLISHER_LICENSE_OR_URL")
+                    conn = http.client.HTTPSConnection("opengameart.org", timeout=40)
+                    try:
+                        conn.request("GET", archive_path, headers={"User-Agent":"Mare-CC0-source-discovery/1.0","Accept-Encoding":"identity"})
+                        response = conn.getresponse()
+                        if response.status != 200:
+                            raise ValueError("MALI_SOURCE_HTTP")
+                        data = response.read(20_000_001)
+                    finally:
+                        conn.close()
+                    digest = hashlib.sha256(data).hexdigest()
+                    if not 0 < len(data) <= 20_000_000 or digest in blocked_hashes or digest in seen or digest in existing_hashes:
+                        raise ValueError("MALI_SOURCE_BYTES_OR_DUPLICATE")
+                    with zipfile.ZipFile(io.BytesIO(data)) as z:
+                        rows = z.infolist()
+                        if len(rows) > 512 or sum(row.file_size for row in rows) > 100_000_000:
+                            raise ValueError("MALI_BUILDING_PACK_BUDGET")
+                        hashes = {row.filename:hashlib.sha256(z.read(row)).hexdigest() for row in rows if not row.is_dir()}
+                        models = sorted(row.filename for row in rows if not row.is_dir() and row.file_size > 0
+                                        and row.filename.rsplit(".",1)[-1].lower() in ("blend","obj","fbx","dae","glb","gltf"))
+                    if set(hashes.values()) & blocked_hashes:
+                        raise ValueError("MALI_BUILDING_PACK_BLOCKED")
+                    proof = {"publisherAssetId":pack_id,"sourceAcquisition":"OPENGAMEART_BUILDING_PACK_HELD_ONLY",
+                             "source":pack_url,"sourcePage":pack_page,"licenseEvidenceUrl":pack_page,
+                             "author":author,"license":"CC0-1.0","commercialUseAllowed":True,
+                             "publisherPageSha256":hashlib.sha256(page).hexdigest(),"sourceSha256":digest,"bytes":len(data),
+                             "memberSha256":hashes,"modelMembers":models,"candidateTargetIds":pack_targets,
+                             "regionalAdaptationRequired":True,"registrationApproved":False,
+                             "visualQualityApproved":False,"actualRobloxRuntimeVerified":False}
+                    verify_mali_building_source_pack(data, proof)
+                    os.makedirs(directory, exist_ok=True)
+                    with open(pack_path,"xb") as f:
+                        f.write(data)
+                    with open(pack_proof,"x",encoding="utf-8") as f:
+                        json.dump(proof,f,ensure_ascii=False,indent=2)
+                        f.write("\n")
+                    seen.add(digest)
+                    report["newOriginals"].append(pack_path)
+                    sources[pack_id] = {"state":"HELD_SOURCE_BYTES_VERIFIED","source":pack_path,
+                                                  "sourceSha256":digest,"candidateTargetIds":pack_targets,"registrationApproved":False}
+                    print("MARE_OPENGAMEART_BUILDING_ORIGINAL_HELD",pack_id,digest,len(models))
+            except (OSError, ValueError, TypeError, KeyError, RuntimeError, http.client.HTTPException, zipfile.BadZipFile) as error:
+                sources[pack_id] = {"state":"SOURCE_RETRY_OR_UNVERIFIED","registrationApproved":False}
+                print("MARE_OPENGAMEART_BUILDING_SOURCE_RETRY",pack_id,type(error).__name__)
+
+    # 오너 지시: 이미 무료 공개된 생성형 원더만 보류 수집. 유료 생성 호출은 하지 않는다.
+    wonder_dir = os.path.join(root, "assets", "inbox-hold", "Terrain")
+    wonder_sources = (
+        ("angkor-wat-temple", "c730d5abe5bb008f05b0de5136a33b2f5d85b3975de0afde77980bce8538691f", 3938264, "field_angkor_jungle"),
+        ("parthenon-temple", "175360ba5aa5fa11100e22b11d36658b30129a7d3ca560f7b8b50c30fa822c92", 2448796, "field_athens_parthenon"),
+    )
+    for slug, artifact, size, target in wonder_sources:
+        if scene_targets.get(target) != "Terrain":
+            continue
+        source = os.path.join(wonder_dir, "mint-generated-" + slug + ".glb")
+        proof_path = source + ".license.json"
+        page_url = "https://mint.gg/free-3d-models/" + slug
+        source_url = "https://cdn.mint.gg/owned-artifacts/" + artifact
+        if any(p in blocked_paths or os.path.islink(p) for p in (os.path.dirname(wonder_dir), wonder_dir, source, proof_path)):
+            continue
+        try:
+            if os.path.lexists(source) or os.path.lexists(proof_path):
+                if os.path.getsize(source) != size:
+                    raise ValueError("WONDER_SOURCE_SIZE")
+                with open(source, "rb") as f:
+                    data = f.read(size + 1)
+                proof = read_json(proof_path)
+                verify_generated_wonder_source(data, proof)
+                if proof["sourceSha256"] in blocked_hashes:
+                    raise ValueError("WONDER_SOURCE_BLOCKED")
+            else:
+                if page_url in existing_urls or source_url in existing_urls or report["downloadAttempts"] >= 3:
+                    continue
+                report["downloadAttempts"] += 1
+                responses = []
+                for host, path, limit in (("mint.gg", "/free-3d-models/" + slug, 2_000_000),
+                                          ("cdn.mint.gg", "/owned-artifacts/" + artifact, size)):
+                    conn = http.client.HTTPSConnection(host, timeout=30)
+                    try:
+                        conn.request("GET", path, headers={"User-Agent":"Mare-CC0-source-discovery/1.0","Accept-Encoding":"identity"})
+                        response = conn.getresponse()
+                        if response.status != 200:
+                            raise ValueError("WONDER_SOURCE_HTTP")
+                        body = response.read(limit + 1)
+                        if not 0 < len(body) <= limit:
+                            raise ValueError("WONDER_SOURCE_SIZE")
+                        responses.append(body)
+                        if len(responses) == 1 and not all(marker in body.lower() for marker in
+                            (b"cc0", b"generated with mint modeler", b"redistribute", artifact.encode())):
+                            raise ValueError("WONDER_SOURCE_LICENSE_OR_PROVENANCE")
+                    finally:
+                        conn.close()
+                page, data = responses
+                digest = hashlib.sha256(data).hexdigest()
+                if digest in blocked_hashes or digest in existing_hashes or digest in seen:
+                    raise ValueError("WONDER_SOURCE_DUPLICATE_OR_BLOCKED")
+                proof = {"publisherAssetId":slug,"sourceAcquisition":"MINT_GENERATED_WONDER_HELD_ONLY",
+                         "source":source_url,"sourcePage":page_url,"licenseEvidenceUrl":page_url,
+                         "author":"Mint","license":"CC0-1.0","aiGenerated":True,"commercialUseAllowed":True,
+                         "redistributionAllowed":True,"bytes":len(data),"sourceSha256":digest,
+                         "publisherPageSha256":hashlib.sha256(page).hexdigest(),"candidateTargetIds":["Terrain/"+target],
+                         "registrationApproved":False,"historicalFitVerified":False,"visualQualityApproved":False,
+                         "actualRobloxRuntimeVerified":False}
+                verify_generated_wonder_source(data, proof)
+                os.makedirs(wonder_dir, exist_ok=True)
+                with open(source, "xb") as f:
+                    f.write(data)
+                with open(proof_path, "x", encoding="utf-8") as f:
+                    json.dump(proof, f, indent=2)
+                    f.write("\n")
+                seen.add(digest)
+                report["newOriginals"].append(source)
+                print("MARE_GENERATED_WONDER_HELD", slug, digest)
+            sources[slug] = {"state":"HELD_SOURCE_BYTES_VERIFIED","source":source,"sourceSha256":proof["sourceSha256"],
+                             "candidateTargetIds":["Terrain/"+target],"aiGenerated":True,"registrationApproved":False}
+        except (OSError, ValueError, KeyError, TypeError, IndexError, struct.error, http.client.HTTPException) as error:
+            sources[slug] = {"state":"SOURCE_RETRY_OR_UNVERIFIED","registrationApproved":False}
+            print("MARE_GENERATED_WONDER_SOURCE_RETRY", slug, type(error).__name__)
+
+    # 건축 부족 중에는 소품 신규 다운로드를 보류한다. 보관 원본은 그대로 보존한다.
+    building_missing = any(kind == "Town" and re.fullmatch(r"[a-z]+_house_[123]", key)
+                           for key, kind in scene_targets.items())
+    if building_missing:
+        print("MARE_BUILDING_PRIORITY_PROP_DOWNLOAD_DEFERRED")
+        return
+    # 후보는 해당 문화권 시설의 실내 가공 원본이다. 건물 등록으로 계산하지 않는다.
+    candidates = [
+        ("chinese_stool", china_targets, "Kirill Sannikov"),
+        ("chinese_cabinet", china_targets, "Kirill Sannikov"),
+        ("chinese_console_table", china_targets, "Kirill Sannikov"),
+        ("chinese_armchair", china_targets, "Kirill Sannikov"),
+        ("chinese_screen_panels", china_targets, "Kirill Sannikov"),
+        ("chinese_tea_table", china_targets, "Kirill Sannikov"),
+        ("chinese_commode", china_targets, "Kirill Sannikov"),
+        ("chinese_sofa", china_targets, "Kirill Sannikov"),
+        ("chinese_chandelier", china_targets, "Kirill Sannikov"),
+        ("wooden_lantern_01", lantern_targets, "James Ray Cock"),
+        ("wooden_crate_01", targets, "Poly Haven (individual creator verification pending)"),
+        ("wooden_crate_02", targets, "Poly Haven (individual creator verification pending)"),
+    ]
+    import time
+    offset = int(time.time() // 300) % len(candidates)
+    for asset, asset_targets, author in candidates[offset:] + candidates[:offset]:
+        if not asset_targets:
+            continue
+        source_directory = directory if asset.startswith("wooden_crate_") else os.path.join(root, "assets", "inbox-hold", "Interior")
+        if os.path.islink(source_directory):
+            continue
+        source = os.path.join(source_directory, "polyhaven-free-" + asset + ".zip")
+        proof_path = source + ".license.json"
+        if any(p in blocked_paths or os.path.islink(p) for p in (source, proof_path)):
+            continue
+        if os.path.lexists(source) or os.path.lexists(proof_path):
+            try:
+                proof = read_json(proof_path)
+                if os.path.getsize(source) > 20_000_000:
+                    raise ValueError("POLYHAVEN_PACK_SIZE")
+                with open(source,"rb") as f:
+                    data = f.read(20_000_001)
+                verify_polyhaven_source_pack(data, proof)
+                if proof["publisherAssetId"] != asset or proof["sourceSha256"] in blocked_hashes or any(m["sha256"] in blocked_hashes for m in proof["members"].values()):
+                    raise ValueError("POLYHAVEN_BLOCKED")
+                sources[asset] = {"state":"HELD_SOURCE_BYTES_VERIFIED", "source":source,
+                                  "sourceSha256":proof["sourceSha256"], "candidateTargetIds":asset_targets[:12],
+                                  "registrationApproved":False}
+            except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile):
+                sources[asset] = {"state":"HELD_SOURCE_UNVERIFIED", "registrationApproved":False}
+            continue
+        if report["downloadAttempts"] >= 3:
+            break
+        # 기존 저장소/등록 원장에 동일 제작자 원본이 있다면 신규 확보하지 않는다.
+        if "https://polyhaven.com/a/" + asset in existing_urls:
+            sources[asset] = {"state":"EXISTING_SOURCE_REUSE_REQUIRED","registrationApproved":False}
+            print("MARE_OFFICIAL_SOURCE_DUPLICATE_SKIP", asset)
+            continue
+        report["downloadAttempts"] += 1
+        stage = "FILE_CATALOG"
+        try:
+            raw = read_public("https://api.polyhaven.com/files/" + asset, 2_000_000)
+            entry = json.loads(raw)["gltf"]["1k"]["gltf"]
+            model_name = entry["url"].rsplit("/",1)[-1]
+            files = {model_name:entry, **entry["include"]}
+            if not 2 <= len(files) <= 16:
+                raise ValueError("POLYHAVEN_INCLUDE_COUNT")
+            if sum(row["size"] for row in files.values()) > 19_000_000:
+                raise ValueError("POLYHAVEN_PACK_SIZE")
+            stage = "SOURCE_BYTES"
+            members = {}
+            packed = io.BytesIO()
+            with zipfile.ZipFile(packed,"w",compression=zipfile.ZIP_DEFLATED) as z:
+                for name, row in sorted(files.items()):
+                    url, size, md5 = row["url"], row["size"], row["md5"]
+                    if (not re.fullmatch(r"(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+\.(?:gltf|bin|png|jpg|jpeg)",name)
+                            or any(part in (".","..","") for part in name.split("/"))
+                            or not re.fullmatch(r"https://dl\.polyhaven\.(?:org|com)/file/ph-assets/Models/[A-Za-z0-9_./-]+",url)
+                            or any(part in (".","..") for part in url.split("/"))
+                            or type(size) is not int or not 0 < size <= 19_000_000
+                            or not re.fullmatch(r"[a-fA-F0-9]{32}",md5)):
+                        raise ValueError("POLYHAVEN_FILE_METADATA")
+                    body = read_public(url,size)
+                    digest = hashlib.sha256(body).hexdigest()
+                    if len(body) != size or hashlib.md5(body).hexdigest() != md5.lower() or digest in blocked_hashes:
+                        raise ValueError("POLYHAVEN_FILE_HASH")
+                    z.writestr(name,body)
+                    members[name] = {"url":url,"bytes":size,"md5":md5.lower(),"sha256":digest}
+            data = packed.getvalue()
+            digest = hashlib.sha256(data).hexdigest()
+            if digest in blocked_hashes or digest in seen or digest in existing_hashes:
+                raise ValueError("POLYHAVEN_PACK_DUPLICATE")
+            proof = {"publisherAssetId":asset,"sourceAcquisition":"POLYHAVEN_SOURCE_PACK_HELD_ONLY",
+                     "source":"https://polyhaven.com/a/"+asset,"sourcePage":"https://polyhaven.com/a/"+asset,
+                     "author":author,
+                     "apiCredit":"Powered by Poly Haven","license":"CC0-1.0","commercialUseAllowed":True,
+                     "licenseEvidenceUrl":"https://polyhaven.com/license","sourceSha256":digest,"bytes":len(data),
+                     "publisherManifestSha256":hashlib.sha256(raw).hexdigest(),"modelMember":model_name,"members":members,
+                     "candidateTargetIds":asset_targets[:12],"regionalAdaptationRequired":True,
+                     "registration":"PENDING_SOURCE_CONVERSION_AND_VISUAL_REVIEW","registrationApproved":False,
+                     "visualQualityApproved":False,"actualRobloxRuntimeVerified":False}
+            stage = "PACK_VALIDATION"
+            verify_polyhaven_source_pack(data,proof)
+            os.makedirs(source_directory,exist_ok=True)
+            with open(source,"xb") as f:
+                f.write(data)
+            with open(proof_path,"x",encoding="utf-8") as f:
+                json.dump(proof,f,ensure_ascii=False,indent=2)
+                f.write("\n")
+            seen.add(digest)
+            report["newOriginals"].append(source)
+            sources[asset] = {"state":"HELD_SOURCE_BYTES_VERIFIED","source":source,"sourceSha256":digest,
+                              "candidateTargetIds":asset_targets[:12],"registrationApproved":False}
+            print("MARE_POLYHAVEN_ORIGINAL_HELD",asset,digest)
+        except (OSError, ValueError, TypeError, KeyError, AttributeError, http.client.HTTPException, zipfile.BadZipFile) as error:
+            sources[asset] = {"state":"SOURCE_RETRY_OR_UNVERIFIED","stage":stage,"registrationApproved":False}
+            print("MARE_POLYHAVEN_SOURCE_RETRY",asset,stage,type(error).__name__)
+        break
 
 
 def animal_source_practice():
@@ -846,9 +2307,13 @@ def animal_source_practice():
     try:
         manifest = json.loads(pinned_file("assets/asset-manifest.json", 8_000_000))
         archives = manifest["sharedOriginalArchives"]["packs"]
+        if not isinstance(archives, list):
+            raise ValueError("SOURCE_ARCHIVE_INVENTORY_SCHEMA")
+        report["archiveInventoryState"] = "AVAILABLE"
     except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
-        return report
-    report["archiveInventoryState"] = "AVAILABLE"
+        # 공용 보관본 조회 실패만으로 검증된 외부 공급처의 독립 검색을 막지 않는다.
+        archives = []
+        print("MARE_SOURCE_ARCHIVE_INVENTORY_UNAVAILABLE")
     for pack in archives:
         file = pack.get("file", "")
         if not re.fullmatch(r"[a-zA-Z0-9_-]+\.(?:tar\.gz|zip)", file):
@@ -903,23 +2368,230 @@ def animal_source_practice():
     report["portImplementation"] = {}
     report["battleImplementation"] = {}
     scene_targets = scene_source_targets(registry, report["portImplementation"], report["battleImplementation"])
+    studio_priority = set()
+    studio_file = next((arg.split("=", 1)[1] for arg in sys.argv if arg.startswith("--studio-report=")), "")
+    studio_run = next((arg.split("=", 1)[1] for arg in sys.argv if arg.startswith("--studio-run=")), "")
+    if studio_file and re.fullmatch(r"[1-9][0-9]{4,14}", studio_run):
+        try:
+            studio_report = read_json(studio_file)
+            studio_priority = studio_missing_asset_sources(studio_report, registry, scene_targets, root)
+            report["studioSourcePriority"] = {"runId": studio_run,
+                "sourceRevision": studio_report.get("sourceRevision"),
+                "missingLandmarkKeys": ["Town/" + asset for asset in sorted(studio_priority)
+                                        if scene_targets[asset] == "Town" and re.search(r"_landmark_(?:base|full)$", asset)],
+                "missingAssetKeys": [scene_targets[asset] + "/" + asset for asset in sorted(studio_priority)],
+                "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
+                "nativeRuntimeVerified": False}
+        except (OSError, ValueError, TypeError, AttributeError):
+            print("MARE_STUDIO_SOURCE_PRIORITY_UNAVAILABLE")
+    print("MARE_STUDIO_SOURCE_PRIORITY_COUNT=" + str(len(studio_priority)))
+    # [배경 원본 검수 인계] 기존 보관 파일과 출처를 다시 대조해 기존 렌더 목록에 연결한다.
+    # 지역 가공용 부품은 부품 후보로만 표시하며 등록 승인으로 승격하지 않는다.
+    report["sceneCandidates"] = []
+    # 생성형이라는 이유로 등록 대기열에서 제외하지 않는다. 동일한 출처·렌더·시각 승인 흐름을 사용한다.
+    for slug, name in (("angkor-wat-temple", "field_angkor_jungle"), ("parthenon-temple", "field_athens_parthenon")):
+        if scene_targets.get(name) != "Terrain":
+            continue
+        key = "Terrain/" + name
+        directory = os.path.join(os.path.dirname(hold), "Terrain")
+        source = os.path.join(directory, "mint-generated-" + slug + ".glb")
+        proof_path = source + ".license.json"
+        if any(p in blocked_paths or os.path.islink(p) for p in (directory, source, proof_path)) or not all(os.path.isfile(p) for p in (source, proof_path)):
+            continue
+        try:
+            proof = read_json(proof_path)
+            if not 28 <= os.path.getsize(source) <= 5_000_000:
+                raise ValueError("WONDER_SOURCE_SIZE")
+            with open(source, "rb") as handle:
+                data = handle.read(5_000_001)
+            verify_generated_wonder_source(data, proof)
+            digest = proof["sourceSha256"]
+            row = registry.get(key, {})
+            if (digest in blocked_hashes or digest in seen
+                    or proof["candidateTargetIds"] != [key]
+                    or (row.get("assetId") and (row.get("sourceSha256") != digest
+                        or row.get("assetType") != "Model" or str(row["assetId"]) in blocked_ids))
+                    or any(k != key and v.get("sourceSha256") == digest for k, v in registry.items() if isinstance(v, dict))):
+                raise ValueError("WONDER_SOURCE_CONFLICT")
+            geometry = inspect_held_animal_glb(data)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, struct.error):
+            report["rejected"].append({"name":name,"sceneKind":"Terrain","state":"WONDER_SOURCE_UNVERIFIED"})
+            continue
+        seen.add(digest)
+        report["sceneCandidates"].append({
+            "name":name,"sceneKind":"Terrain","targets":[key],"source":source,"directModel":True,
+            "modelMembers":[{"member":os.path.basename(source),"format":"GLB","bytes":len(data),"sha256":digest}],
+            "sourceSha256":digest,"bytes":len(data),"license":proof["license"],
+            "sourceUrl":proof["source"],"licenseEvidenceUrl":proof["sourcePage"],"geometry":geometry,
+            "aiGenerated":True,"publisherAssetId":slug,"regionalAdaptationRequired":False,
+            "sourceProvenanceVerified":True,"visualQualityApproved":False,"registrationApproved":False,
+            "actualRobloxRuntimeVerified":False,"state":"HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING"})
+    for kind in ("Town", "Naval", "Terrain"):
+        directory = os.path.join(os.path.dirname(hold), kind)
+        if not os.path.isdir(directory) or os.path.islink(directory):
+            continue
+        for filename in sorted(os.listdir(directory)):
+            match = re.fullmatch(r"gobkit-free-([a-z0-9_-]+)\.glb\.license\.json", filename)
+            if not match or scene_targets.get(match[1]) != kind:
+                continue
+            name = match[1]
+            key = kind + "/" + name
+            proof_path = os.path.join(directory, filename)
+            source = proof_path.removesuffix(".license.json")
+            if any(p in blocked_paths or os.path.islink(p) or not os.path.isfile(p)
+                   for p in (source, proof_path)):
+                continue
+            try:
+                proof = read_json(proof_path)
+                entry = proof["publisherEntry"]
+                digest = proof["sourceSha256"]
+                size = proof["bytes"]
+                row = registry.get(key, {})
+                regional = proof.get("regionalAdaptationRequired") is True
+                role = proof.get("sourceRole", "")
+                if (proof.get("license") != "CC0-1.0" or proof.get("commercialUseAllowed") is not True
+                        or proof.get("sourceAcquisition") != "PUBLISHER_FREE_CATALOG_HELD_ONLY"
+                        or proof.get("sourcePage") != "https://gobkit.com/api/free"
+                        or not proof.get("author") or proof.get("candidateTargetIds") != [key]
+                        or proof.get("externalRevisionPinned") is not False
+                        or not re.fullmatch(r"[a-f0-9]{64}", proof.get("publisherManifestSha256", ""))
+                        or entry.get("url") != proof.get("source")
+                        or entry.get("license") != "CC0 1.0 (public domain) — free for any use, commercial or personal, no attribution required."
+                        or not re.fullmatch(r"https://gobkit\.com/freebies/[A-Za-z0-9_-]+/[A-Za-z0-9_-]+\.glb", entry["url"])
+                        or not re.fullmatch(r"[A-Za-z0-9 _-]{1,80}", entry["name"])
+                        or (regional and (not re.fullmatch(r"[a-z0-9_]+", role) or entry.get("sourceRole") != role
+                                          or entry.get("regionalAdaptationRequired") is not True))
+                        or (not regional and (entry.get("regionalAdaptationRequired") is True
+                            or re.sub(r"[ -]+", "_", entry["name"].lower()) != name.replace("-", "_")))
+                        or not re.fullmatch(r"[a-f0-9]{64}", digest) or digest != proof.get("originalSha256")
+                        or digest in blocked_hashes or digest in seen
+                        or (row.get("assetId") and (row.get("sourceSha256") != digest
+                            or row.get("assetType") != "Model" or str(row["assetId"]) in blocked_ids))
+                        or type(size) is not int or not 28 <= size <= 5_000_000
+                        or os.path.getsize(source) != size):
+                    raise ValueError("SCENE_SOURCE_PROVENANCE")
+                with open(source, "rb") as handle:
+                    data = handle.read(5_000_001)
+                if (len(data) != size or hashlib.sha256(data).hexdigest() != digest
+                        or hashlib.sha1(("blob %d\0" % size).encode()+data).hexdigest() != proof.get("downloadedBlobSha")):
+                    raise ValueError("SCENE_SOURCE_HASH")
+                geometry = inspect_held_animal_glb(data)
+                if geometry["triangles"] != proof.get("triangles"):
+                    raise ValueError("SCENE_SOURCE_GEOMETRY")
+            except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, struct.error):
+                report["rejected"].append({"name":name,"sceneKind":kind,"state":"HELD_SCENE_SOURCE_UNVERIFIED"})
+                continue
+            seen.add(digest)
+            report["sceneCandidates"].append({
+                "name":name,"sceneKind":kind,"targets":[key],"source":source,"directModel":True,
+                "modelMembers":[{"member":os.path.basename(source),"format":"GLB","bytes":size,"sha256":digest}],
+                "sourceSha256":digest,"bytes":size,"license":proof["license"],
+                "sourceUrl":proof["source"],"licenseEvidenceUrl":proof["sourcePage"],"geometry":geometry,
+                "regionalAdaptationRequired":regional,"sourceRole":role,
+                "sourceProvenanceVerified": (proof.get("originalModelHandcrafted") is True
+                    and proof.get("originalModelHandcraftedVerified") is True
+                    and isinstance(proof.get("sourceModelingMethod"), str)
+                    and bool(proof["sourceModelingMethod"].strip())),
+                "visualQualityApproved":False,"registrationApproved":False,"actualRobloxRuntimeVerified":False,
+                "state":"HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING"})
+
     if (not any(arg.startswith("--animal-preview-dir=") for arg in sys.argv)
             or os.path.islink(os.path.dirname(hold)) or os.path.islink(hold)):
         return report
-    covered = {row["name"] for row in report["candidates"]}
+    # [공용 건축 원본 인계] 이미 저장된 CC0 팩을 동일 HEAD에서 검증한다.
+    # 지역별 모델과 일치하거나 가공·착용·시각 검수가 끝났다는 뜻은 아니다.
+    building_sources = {
+        "kenney_fantasy-town-kit_2.0.zip": {"port-identity-house", "port-identity-district", "port-identity-plaza", "port-identity-workshop"},
+        "kenney-castles.zip": {"port-identity-landmark"},
+        "medieval-village-modular.zip": {"port-identity-house", "port-identity-district", "port-identity-workshop"},
+    }
+    for pack in archives:
+        filename = pack.get("file", "")
+        if filename not in building_sources:
+            continue
+        demand_ids = building_sources[filename]
+        targets = sorted({"Town/" + key for row in seed if row.get("id") in demand_ids
+                          for key in row.get("assets", []) if scene_targets.get(key) == "Town"})[:12]
+        if not targets:
+            continue
+        source, digest, size = pack.get("sourcePath", ""), pack.get("sha256", ""), pack.get("bytes")
+        if (pack.get("licenseDeclared") not in ("CC0", "CC0-1.0")
+                or pack.get("sourceOnly") is not True
+                or not re.fullmatch(r"assets/external/[a-zA-Z0-9_./-]+\.zip", source)
+                or any(part in ("", ".", "..") for part in source.split("/"))
+                or os.path.basename(source) != filename
+                or not re.fullmatch(r"[a-f0-9]{64}", digest)
+                or digest in blocked_hashes or source in blocked_paths
+                or type(size) is not int or not 0 < size <= 20_000_000
+                or not str(pack.get("licenseEvidenceUrl", "")).startswith("https://")
+                or not str(pack.get("sourceUrl", "")).startswith("https://")):
+            continue
+        try:
+            data = pinned_file(source, size)
+            if len(data) != size or hashlib.sha256(data).hexdigest() != digest or not data.startswith(b"PK\x03\x04"):
+                raise ValueError("BUILDING_ARCHIVE_HASH")
+            with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                members = archive.infolist()
+                if len(members) > 4096 or sum(row.file_size for row in members) > 200_000_000:
+                    raise ValueError("BUILDING_ARCHIVE_BUDGET")
+                if any(row.flag_bits & 1 or ((row.external_attr >> 16) & 0o170000) not in (0, 0o100000, 0o040000)
+                       or "\\" in row.filename or row.filename.startswith("/") or re.match(r"^[A-Za-z]:", row.filename)
+                       or any(part in ("", ".", "..") for part in row.filename.rstrip("/").split("/")) for row in members):
+                    raise ValueError("BUILDING_ARCHIVE_UNSAFE")
+                model_count = sum(not row.is_dir() and os.path.splitext(row.filename)[1].lower() in (".obj", ".fbx", ".glb", ".gltf", ".blend")
+                                  and row.file_size > 0 for row in members)
+                if not model_count:
+                    raise ValueError("BUILDING_ARCHIVE_NO_MODEL")
+            report.setdefault("officialSceneSources", {})[filename] = {
+                "state": "EXISTING_BUILDING_ARCHIVE_BYTES_VERIFIED", "source": source,
+                "sourceSha256": digest, "bytes": size, "license": pack["licenseDeclared"],
+                "sourceUrl": pack["sourceUrl"], "licenseEvidenceUrl": pack["licenseEvidenceUrl"],
+                "modelMemberCount": model_count, "candidateTargetIds": targets,
+                "regionalAdaptationRequired": True, "registrationApproved": False,
+                "visualQualityApproved": False, "actualRobloxRuntimeVerified": False}
+            print("MARE_SHARED_BUILDING_ARCHIVE_REUSE_VERIFIED", filename, model_count)
+        except (OSError, subprocess.SubprocessError, ValueError, TypeError, zipfile.BadZipFile):
+            print("MARE_SHARED_BUILDING_ARCHIVE_UNVERIFIED", filename)
+    collect_official_scene_sources(report, scene_targets, blocked_paths, blocked_hashes, registry, seen)
+    collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_hashes, registry, seen)
+    # 압축 원본만 확보되고 해당 종의 모델 멤버가 확인되지 않은 경우에는
+    # 실물 확보 후보가 아니므로 정확한 다른 무료 원본 검색을 계속한다.
+    covered = {row["name"] for row in report["candidates"] if row.get("modelMembers")}
     missing = sorted(set(targets)-covered)
     if not missing and not scene_targets:
         report["publisherSearchState"] = "NO_MISSING_SOURCE_TARGETS"
         return report
+    held_urls = set()
+    for kind in ("Town", "Naval", "Terrain", "People", "Outfits", "Monsters", "Rig", "Motion", "Animals"):
+        directory = os.path.join(os.path.dirname(hold), kind)
+        if not os.path.isdir(directory) or os.path.islink(directory):
+            continue
+        for filename in sorted(os.listdir(directory)):
+            if not filename.endswith(".glb.license.json"):
+                continue
+            path = os.path.join(directory, filename)
+            if os.path.islink(path) or os.path.islink(path.removesuffix(".license.json")):
+                continue
+            try:
+                proof = read_json(path)
+                if (proof.get("sourceAcquisition") == "PUBLISHER_FREE_CATALOG_HELD_ONLY"
+                        and os.path.isfile(path.removesuffix(".license.json"))):
+                    held_urls.add(proof["source"])
+            except (OSError, ValueError, KeyError, TypeError):
+                continue
+    held_urls.update(row.get("source") for row in registry.values() if isinstance(row, dict))
     try:
         manifest_bytes = read_gobkit_free("/api/free", 4_000_000)
         manifest = json.loads(manifest_bytes)
-        catalog = gobkit_animal_sources(manifest, missing)
-        scene_catalog = gobkit_animal_sources(manifest, scene_targets, scene=True)
+        catalog = gobkit_animal_sources(manifest, missing, excluded_urls=held_urls)
+        scene_catalog = gobkit_animal_sources(manifest, scene_targets, scene=True, excluded_urls=held_urls)
     except (OSError,ValueError,TypeError,KeyError,AttributeError) as error:
         report["publisherSearchState"] = "PUBLISHER_CATALOG_RETRY"
         print("MARE_ANIMAL_PUBLISHER_CATALOG_RETRY")
         return report
+    common_missing = {item["assetKey"].split("/", 1)[1]
+                      for row in report["portImplementation"].get("cultureCommon", {}).get("cultures", [])
+                      for item in row["assets"] if item["state"] == "MISSING_ORIGINAL"}
     report["publisherSearchState"] = "PUBLISHER_CATALOG_CHECKED"
     report["publisherExactNameCandidates"] = len(catalog)
     report["scenePublisherExactNameCandidates"] = len(scene_catalog)
@@ -962,6 +2634,50 @@ def animal_source_practice():
                 for role, pattern in component_patterns.items():
                     if re.search(pattern, body, re.I):
                         component_targets[role].append(asset)
+    # 문화권 공용 집은 현지 형태가 이름에 명시된 제작자 원본만 후보로 수집한다.
+    # 색만 바꾼 유럽식 모델이나 generic house는 매핑하지 않는다.
+    culture_house_patterns = {
+        "wafrica": r"\b(?:sahelian|sudano[ -]sahelian|mali|west african)\b.*\b(?:house|hut|dwelling)\b",
+        "ottoman": r"\b(?:ottoman|turkish)\b.*\b(?:house|townhouse|mansion)\b",
+        "seasia": r"\b(?:thai|malay|indonesian|vietnamese|southeast asian)\b.*\b(?:stilt house|traditional house|bamboo house)\b",
+        "desert": r"\b(?:arabian|moroccan|arabic|yemeni|omani|maghrebi)\b.*\b(?:house|riad|dwelling)\b",
+        "pacific": r"\b(?:samoan|tongan|tahitian|polynesian|fijian|hawaiian)\b.*\b(?:house|hut|fale|dwelling)\b",
+        "malabar": r"\b(?:kerala|malabar|goan|sri lankan)\b.*\b(?:house|dwelling)\b",
+        "swahili": r"\b(?:swahili|zanzibar|mombasa|kilwa)\b.*\b(?:house|dwelling|mansion)\b",
+        "china": r"\b(?:siheyuan|hutong|chinese traditional house|traditional chinese house|chinese courtyard house)\b",
+        "colonial": r"\b(?:spanish colonial|portuguese colonial)\b.*\b(?:house|townhouse|mansion)\b",
+        "creole": r"\b(?:creole|caribbean colonial)\b.*\b(?:house|cottage|dwelling)\b",
+        "japan": r"\b(?:machiya|kominka|minka|traditional japanese house|japanese traditional house)\b",
+        "korea": r"\b(?:hanok|traditional korean house|korean traditional house|choga)\b",
+        "italy": r"\b(?:venetian|renaissance italian)\b.*\b(?:house|palazzo|townhouse)\b",
+        "iberia": r"\b(?:iberian|traditional spanish|traditional portuguese)\b.*\b(?:house|townhouse)\b",
+        "france": r"\b(?:french half timbered|french renaissance|norman timber framed)\b.*\b(?:house|townhouse)\b",
+        "hanse": r"\b(?:hanseatic|north german brick)\b.*\b(?:house|townhouse)\b",
+        "britain": r"\b(?:tudor|jacobean|english timber framed)\b.*\b(?:house|townhouse)\b",
+        "nordic": r"\b(?:swedish|norwegian|danish)\b.*\b(?:traditional house|timber house|wooden cottage)\b",
+        "stone": r"\b(?:russian traditional|russian log)\b.*\b(?:house|izba)\b",
+        "brick": r"\b(?:dutch canal house|dutch gabled house|flemish gabled house)\b",
+        "med": r"\b(?:mediterranean traditional|aegean traditional)\b.*\b(?:house|dwelling)\b",
+        "tropic": r"\b(?:mauritian|mauritius creole)\b.*\b(?:house|cottage)\b",
+    }
+    for pack in manifest["packs"]:
+        for model in pack.get("models", []):
+            name = model.get("name", "")
+            if not isinstance(name, str) or re.search(r"\b(?:modern|sci[ -]fi|futuristic|fantasy|ai generated)\b", name, re.I):
+                continue
+            key = re.sub(r"[ -]+", "_", name.lower())
+            if not re.fullmatch(r"[a-z0-9_]+", key):
+                continue
+            matches = [culture for culture, pattern in culture_house_patterns.items()
+                       if re.search(pattern, name.replace("_", " "), re.I)]
+            if len(matches) != 1:
+                continue
+            # 모델 하나를 여러 단계에 중복 다운로드하지 않는다. 미확보 공용 슬롯 하나만 선택.
+            culture = matches[0]
+            options = [culture + "_house_" + str(tier) for tier in (1, 2, 3)
+                       if culture + "_house_" + str(tier) in common_missing]
+            if options:
+                role_targets.setdefault(key, []).extend(options)
     component_roles = set()
     for pack in manifest["packs"]:
         if pack.get("id") != "gobkit-nature-kit":
@@ -979,25 +2695,6 @@ def animal_source_practice():
             role_targets[key] = sorted(set(component_targets[match.group(1)]))
             component_roles.add(key)
     role_catalog = gobkit_animal_sources(manifest, role_targets, scene=True)
-    held_urls = set()
-    for kind in ("Town", "Naval", "Terrain", "People", "Outfits", "Monsters", "Rig", "Motion", "Animals"):
-        directory = os.path.join(os.path.dirname(hold), kind)
-        if not os.path.isdir(directory) or os.path.islink(directory):
-            continue
-        for filename in sorted(os.listdir(directory)):
-            if not filename.endswith(".glb.license.json"):
-                continue
-            path = os.path.join(directory, filename)
-            if os.path.islink(path) or os.path.islink(path.removesuffix(".license.json")):
-                continue
-            try:
-                proof = read_json(path)
-                if (proof.get("sourceAcquisition") == "PUBLISHER_FREE_CATALOG_HELD_ONLY"
-                        and os.path.isfile(path.removesuffix(".license.json"))):
-                    held_urls.add(proof["source"])
-            except (OSError, ValueError, KeyError, TypeError):
-                continue
-    held_urls.update(row.get("source") for row in registry.values() if isinstance(row, dict))
     chosen_urls = {entry["url"] for entry in scene_catalog.values()} | {entry["url"] for entry in catalog.values()}
     role_candidates = 0
     for role, entry in sorted(role_catalog.items()):
@@ -1017,6 +2714,10 @@ def animal_source_practice():
             options.append(asset)
         if not options:
             continue
+        common_options = [asset for asset in options if asset in common_missing]
+        # 공유 원본 후보를 우선 확보하되 매 회차 전체 분야 순환과 3건 상한을 유지한다.
+        observed_options = [asset for asset in options if asset in studio_priority]
+        options = observed_options or common_options or options
         target = options[slot % len(options)]
         scene_catalog[target] = {**entry, "matchMode": ("BRIEF_SCENE_COMPONENT_CANDIDATE_ONLY" if is_component
                                                         else "BRIEF_BUILDING_ROLE_CANDIDATE_ONLY"),
@@ -1038,10 +2739,12 @@ def animal_source_practice():
     start = slot * 3
     picks = picks[start % len(picks):] + picks[:start % len(picks)]
     # 분야마다 먼저 한 자리를 배정한다. 세 자리에서 밀린 분야는 다음 회차에 먼저 본다.
-    fields = ("harbor", "wildlife", "field", "naval")
+    fields = ("harbor", "wildlife", "field", "naval", "resident", "motion")
     fields = fields[slot % len(fields):] + fields[:slot % len(fields)]
-    field_for_kind = {"Town": "harbor", "People": "harbor", "Outfits": "harbor",
-                      "Naval": "naval", "Terrain": "field"}
+    field_for_kind = {"Town": "harbor", "People": "resident", "Outfits": "resident",
+                      "Naval": "naval", "Terrain": "field", "Rig": "motion", "Motion": "motion"}
+    resident_priority_keys = report["portImplementation"].get("residentAppearance", {}).get("priorityMissingKeys", [])
+    resident_rank = {key.split("/", 1)[1]: rank for rank, key in enumerate(resident_priority_keys)}
     batch = []
     remaining = 3 - report["downloadAttempts"]
     for scene, name in picks:
@@ -1054,16 +2757,48 @@ def animal_source_practice():
                 or path in blocked_paths or proof_path in blocked_paths or os.path.lexists(proof_path)):
             continue
         batch.append((field_for_kind.get(kind, "wildlife"), scene, name))
-    batch.sort(key=lambda pair: fields.index(pair[0]))
+    batch.sort(key=lambda pair: (fields.index(pair[0]),
+                                 resident_rank.get(pair[2], len(resident_rank)) if pair[0] == "resident"
+                                 else 0 if pair[1] and pair[2] in common_missing else 1))
     primary, extra = [], []
     selected_fields = set()
+    # 확인된 누락 원본에 최대 한 자리 우선 배정하고 나머지는 기존 분야 순환으로 진행한다.
+    urgent = next((row for row in batch if row[1] and row[2] in studio_priority), None)
+    if urgent and remaining > 0:
+        batch.remove(urgent)
+        primary.append((urgent[1], urgent[2]))
+        selected_fields.add(urgent[0])
     for field, scene, name in batch:
         if field in selected_fields:
             extra.append((scene, name))
         else:
             selected_fields.add(field)
             primary.append((scene, name))
-    picks = (primary + extra)[:remaining]
+    # 건축 후보가 있으면 해당 회차의 다운로드를 실제 건물부터 채운다.
+    building_picks = [(scene, name) for scene, name in primary + extra
+                      if scene and scene_targets.get(name) == "Town"
+                      and re.search(r"_(?:house_[123]|landmark_(?:base|full)|bld_(?:warehouse|tavern|trade|bank|guild|scholar|shipyard|harbor|mill))$", name)
+                      and scene_catalog[name].get("matchMode") != "BRIEF_SCENE_COMPONENT_CANDIDATE_ONLY"]
+    if building_picks:
+        primary = sorted(building_picks, key=lambda pair: 0 if pair[1] in common_missing else 1)
+        extra = []
+    # 같은 제작자 원본으로 다운로드 한도를 중복 소비하지 않는다.
+    picks = []
+    selected_urls = set(held_urls)
+    if remaining <= 0:
+        return report
+    for scene, name in primary + extra:
+        url = (scene_catalog if scene else catalog)[name]["url"]
+        source_kind = scene_targets[name] if scene else "Animals"
+        candidate = os.path.join(os.path.dirname(hold), source_kind, "gobkit-free-" + name + ".glb")
+        if (url in selected_urls or os.path.lexists(candidate) or os.path.lexists(candidate + ".license.json")
+                or candidate in blocked_paths or candidate + ".license.json" in blocked_paths
+                or os.path.islink(os.path.dirname(candidate))):
+            continue
+        selected_urls.add(url)
+        picks.append((scene, name))
+        if len(picks) >= remaining:
+            break
     if not picks:
         return report
     # 내려받기만 병렬로 실행하고 파일·증빙·중복 검사 상태는 아래 한 곳에서 갱신한다.
@@ -1134,15 +2869,19 @@ def animal_source_practice():
         report["newOriginals"].append(source)
         if scene:
             print("MARE_SCENE_PUBLISHER_ORIGINAL_HELD", target_ids[0], digest)
-            continue
-        report["candidates"].append({
-            "name":name,"targets":sorted(targets[name]),"source":source,
+            if source_kind not in ("Town", "Naval", "Terrain"):
+                continue
+        report["sceneCandidates" if scene else "candidates"].append({
+            **({"sceneKind":source_kind,"regionalAdaptationRequired":entry.get("regionalAdaptationRequired") is True,
+                "sourceRole":entry.get("sourceRole", "")} if scene else {}),
+            "name":name,"targets":target_ids,"source":source,
             "directModel":True,"modelMembers":[{"member":os.path.basename(source),"format":"GLB",
                 "bytes":len(data),"sha256":digest}],"sourceSha256":digest,"bytes":len(data),"license":"CC0-1.0",
             "sourceUrl":entry["url"],"licenseEvidenceUrl":proof["sourcePage"],"geometry":geometry,
             "speciesVerified":False,"visualQualityApproved":False,"registrationApproved":False,
             "actualRobloxRuntimeVerified":False,"state":"HELD_PUBLISHER_GLB_GEOMETRY_VERIFIED_VISUAL_REVIEW_PENDING"})
-        print("MARE_ANIMAL_PUBLISHER_ORIGINAL_HELD",name,digest)
+        if not scene:
+            print("MARE_ANIMAL_PUBLISHER_ORIGINAL_HELD",name,digest)
     return report
 
 
@@ -1197,14 +2936,14 @@ def materialize_animal_review_member(data, filename, target, member, dest):
 
 
 def render_animal_review_candidates(report, out):
-    candidates = [row for row in report["candidates"] if row.get("modelMembers")]
+    candidates = [row for row in report["candidates"] + report.get("sceneCandidates", []) if row.get("modelMembers")]
     # 기존 메인 장부의 동일 원본 관찰만 순환 우선순위에 사용한다. 승인이나 현재 렌더 증거로 승격하지 않는다.
     last = {}
     try:
         previous_audit = json.loads(subprocess.check_output(
             ["git", "show", "HEAD:" + os.path.join(root, "assets-wanted.json")],
             timeout=30, stderr=subprocess.DEVNULL))["animalSourcePractice"]
-        previous = previous_audit["candidates"]
+        previous = previous_audit["candidates"] + previous_audit.get("sceneCandidates", [])
         last = previous_audit.get("lastPreviewRun", {})
         if isinstance(last, dict):
             # 과거 실행 요약만 보존하며 신규 다운로드·렌더 승인으로 재사용하지 않는다.
@@ -1214,10 +2953,10 @@ def render_animal_review_candidates(report, out):
         last = {}
     if not isinstance(last, dict):
         last = {}
-    prior = {(r.get("name"), r.get("sourceSha256"), tuple(m.get("sha256") for m in r.get("modelMembers", []))): r
+    prior = {(r.get("sceneKind"), r.get("name"), r.get("sourceSha256"), tuple(m.get("sha256") for m in r.get("modelMembers", []))): r
              for r in previous if isinstance(r, dict)}
     for row in candidates:
-        identity = (row["name"], row["sourceSha256"], tuple(m["sha256"] for m in row["modelMembers"]))
+        identity = (row.get("sceneKind"), row["name"], row["sourceSha256"], tuple(m["sha256"] for m in row["modelMembers"]))
         old = prior.get(identity, {})
         # 동일 원본의 최근 렌더·수리 결과는 이력으로만 보존한다.
         # 현재 실행의 sourcePreview/qualityCandidate는 실제 신규 파일 검증에서만 채운다.
@@ -1241,7 +2980,8 @@ def render_animal_review_candidates(report, out):
                 # 기록당 한 건만 유지하며 임시 산출물 경로를 현재 파일로 참조하지 않는다.
                 record = {k: evidence[k] for k in ("state", "sourceMemberSha256", "triangles",
                           "trianglesBefore", "trianglesAfter", "sha256", "bytes", "failureReason",
-                          "frames", "renderer", "originalPreserved") if k in evidence}
+                          "frames", "renderer", "originalPreserved",
+                          "structureFindings", "structureMeasurement", "nativeImageCheck") if k in evidence}
                 record.update(runId=run_id, historicalOnly=True, registrationApproved=False,
                               visualQualityApproved=False, nativeRuntimeVerified=False)
                 row[history_key] = record
@@ -1252,6 +2992,21 @@ def render_animal_review_candidates(report, out):
                 and observation.get("registrationApproved") is False
                 and observation.get("visualQualityApproved") is False):
             row["sourceVisualObservation"] = observation
+            # 기존 장부의 정확히 동일한 완성품 승인만 보존한다. 새 관찰 실패나 해시 변경은 승인으로 승격하지 않는다.
+            approval = old.get("sourceVisualContentReview", {})
+            if (row.get("sceneKind") in ("Town", "Naval", "Terrain")
+                    and row.get("regionalAdaptationRequired") is not True
+                    and observation.get("state") == "SOURCE_VISUAL_OBSERVED_ONLY"
+                    and observation.get("subjectMatch") is True and observation.get("contentSafe") is True
+                    and observation.get("silhouetteClear") is True and observation.get("uncertain") is False
+                    and approval.get("reviewScope") == "SOURCE_REGISTRATION_ONLY"
+                    and approval.get("reviewer") == "vibe" and approval.get("method") == "VIBE_AGENT_VISUAL_REVIEW"
+                    and approval.get("registrationApproved") is True and approval.get("nativeRuntimeVerified") is False
+                    and approval.get("sourceSha256") == row["sourceSha256"] == observation.get("sourceMemberSha256")
+                    and row.get("targets") == [approval.get("targetAssetKey")]
+                    and approval.get("targetAssetKey") == observation.get("targetAssetKey")
+                    and all(approval.get(k) == observation.get(k) for k in ("sourceRevision", "frameSha256", "responseSha256"))):
+                row["sourceVisualContentReview"] = approval
         # 이전 개선 비교는 기록만 보존하고 현재 파일/렌더 또는 승인으로 사용하지 않는다.
         previous_quality = old.get("qualityCandidate", {})
         comparison = previous_quality.get("comparison") or old.get("lastQualityComparison")
@@ -1267,11 +3022,28 @@ def render_animal_review_candidates(report, out):
             if isinstance(reason, str) and re.fullmatch(r"SOURCE_PREVIEW_[A-Z_]+", reason):
                 row["priorRenderFailureReason"] = reason
         geometry = row.get("geometry", {})
-        if type(geometry.get("triangles")) is int:
+        if row.get("sceneKind") and type(geometry.get("triangles")) is int:
+            row["geometryQualityState"] = "SCENE_GEOMETRY_MEASURED"
+        elif type(geometry.get("triangles")) is int:
             row["geometryQualityState"] = ("MOBILE_BUDGET_MET" if geometry.get("mobileGeometryWithinBudget") is True
                                            else "SOURCE_GEOMETRY_REPAIR_REQUIRED")
     report["sourcePreviewState"] = "NOT_REQUESTED" if not out else "NO_MODEL_CANDIDATES"
     if not out or not candidates:
+        return
+    if os.environ.get("MARE_BLENDER_PREFLIGHT_OK") == "false":
+        report["sourcePreviewState"] = "BLENDER_PREFLIGHT_RETRY_REQUIRED"
+        print("MARE_BLENDER_PREFLIGHT_RETRY_REQUIRED")
+        return
+    # 현재 렌더 함수에서도 기존 중앙 차단 해시를 직접 읽는다.
+    # 다른 함수의 지역 변수나 이전 장부를 안전 정책 대신 사용하지 않는다.
+    try:
+        safety = read_json("company-learning/platform-release-roadmap.json")[
+            "livingMotionVisualQualityContract"]["assetAdaptation"]["contentSafety"]
+        if safety.get("enabled") is not True:
+            raise ValueError("SOURCE_SAFETY_POLICY_DISABLED")
+        blocked_hashes = {h for row in safety["blockedAssets"] for h in (row.get("sha256") or [])}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        report["sourcePreviewState"] = "SOURCE_SAFETY_POLICY_UNVERIFIED"
         return
     import shutil
     blender = shutil.which("blender")
@@ -1331,7 +3103,7 @@ def render_animal_review_candidates(report, out):
     fresh = [row for row in ordered if not row.get("sourceVisualObservation") and not row.get("priorRenderRetry")]
     preferred = [row for row in fresh if row.get("geometryQualityState") != "SOURCE_GEOMETRY_REPAIR_REQUIRED"]
     # 한 자리만 실제 수리에 배정하고 기존 신규·재시도 순환도 유지한다.
-    quality = [row for row in ordered if row.get("license") == "CC0-1.0"
+    quality = [row for row in ordered if not row.get("sceneKind") and row.get("license") == "CC0-1.0"
                and row.get("directModel") is True
                and row.get("geometryQualityState") == "SOURCE_GEOMETRY_REPAIR_REQUIRED"
                and 0 < (row.get("geometry", {}).get("triangles") or 0) < 1000
@@ -1343,16 +3115,45 @@ def render_animal_review_candidates(report, out):
                and row["sourceVisualObservation"].get("contentSafe") is True
                and row["sourceVisualObservation"].get("speciesMatch") is True
                and row["sourceVisualObservation"].get("uncertain") is False]
+    # 실제 GLB 재제작에 성공했지만 무료 검수 한도 등으로 비교가 중단된 원본을 먼저 마무리한다.
+    # 과거 성공은 우선순위에만 사용하고 현재 GLB/이미지/권리 검사를 다시 실행한다.
+    quality.sort(key=lambda row: (
+        not (row.get("lastQualityCandidate", {}).get("state") == "QUALITY_CANDIDATE_RENDERED_AWAITING_COMPARISON"
+             and row["lastQualityCandidate"].get("sourceMemberSha256") == row["modelMembers"][0]["sha256"]
+             and row.get("lastQualityComparison", {}).get("state") == "QUALITY_COMPARISON_RETRY_REQUIRED"
+             and row["lastQualityComparison"].get("sourceMemberSha256") == row["modelMembers"][0]["sha256"]
+             and row["lastQualityComparison"].get("candidateSha256") == row["lastQualityCandidate"].get("sha256"))))
     selected = []
-    for pool, limit in ((retry, 1), (quality, 1), (preferred, 1), (fresh, 3), (retry, 3), (ordered, 3)):
+    # 기존 3개 검수 자리 중 하나는 배경 누락/재시도 후보에 보장한다.
+    pending_scenes = [row for row in ordered if row.get("sceneKind") and
+                      row.get("sourceVisualContentReview", {}).get("registrationApproved") is not True and
+                      row.get("sourceVisualObservation", {}).get("state") not in
+                      ("VISUAL_CONTENT_BLOCKED", "VISUAL_IDENTITY_REPAIR_REQUIRED") and
+                      (row.get("sourceVisualObservation", {}).get("state") != "SOURCE_VISUAL_OBSERVED_ONLY"
+                       or (row.get("regionalAdaptationRequired") is not True
+                           and row.get("sourceProvenanceVerified") is True))]
+    # 실제 등록에 가까운 완성품을 먼저 검수하되 지역 부품도 기존 순환에서 관찰한다.
+    pending_scenes.sort(key=lambda row: (row.get("regionalAdaptationRequired") is True,
+                                        row.get("sourceProvenanceVerified") is not True))
+    pending_scene = next(iter(pending_scenes), None)
+    if pending_scene is not None:
+        selected.append(pending_scene)
+    for pool, limit in ((quality, 1), (retry, 1), (preferred, 1), (fresh, 3), (retry, 3), (ordered, 3)):
         for row in pool:
             if len(selected) >= 3 or limit <= 0:
                 break
+            if row.get("sceneKind") and row not in pending_scenes:
+                continue
             if row not in selected and row not in deferred:
                 selected.append(row)
                 limit -= 1
     quality_selected = next((row for row in selected if row in quality), None)
+    # 한 회차 렌더에 12분을 공유한다. 검수 해상도·증빙은 유지하고 남은 원본은 다음 회차로 넘긴다.
+    render_deadline = time.monotonic() + 720
     for row in selected:
+        if render_deadline - time.monotonic() < 120:
+            print("MARE_ANIMAL_PREVIEW_BUDGET_DEFERRED", row["name"])
+            continue
         row.pop("priorRenderRetry", None)
         row.pop("priorRenderFailureReason", None)
         row["sourcePreview"] = {"state": "UNVERIFIED", "registrationApproved": False,
@@ -1408,7 +3209,8 @@ def render_animal_review_candidates(report, out):
                                     os.path.abspath("tools/vibe_mesh_audit.py"), "--",
                                     "--input", source, "--output", audit_path,
                                     "--source-preview-dir", frame_dir] + repair_args, cwd=temp, env=safe_env,
-                                   timeout=600, check=False, stdout=diagnostic, stderr=subprocess.STDOUT)
+                                   timeout=min(600, max(1, int(render_deadline - time.monotonic()))),
+                                   check=False, stdout=diagnostic, stderr=subprocess.STDOUT)
                     if completed.returncode:
                         # 원본 모델의 임의 텍스트나 경로를 기록하지 않는다. 고정 단계·오류 종류·코드 위치만 남긴다.
                         diagnostic.seek(max(0, diagnostic.tell()-65536))
@@ -1449,7 +3251,8 @@ def render_animal_review_candidates(report, out):
                     frames.append(frame)
                 if len({f["name"] for f in frames}) != 3:
                     raise ValueError("SOURCE_PREVIEW_FRAME_DUPLICATE")
-                row["geometryQualityState"] = ("MOBILE_BUDGET_MET" if 1000 <= audit["triangles"] <= 3000
+                row["geometryQualityState"] = ("SCENE_GEOMETRY_MEASURED" if row.get("sceneKind") else
+                                               "MOBILE_BUDGET_MET" if 1000 <= audit["triangles"] <= 3000
                                                and sum(a["bones"] for a in audit["armatures"]) <= 50
                                                else "SOURCE_GEOMETRY_REPAIR_REQUIRED")
                 row["sourcePreview"] = {"state": "RENDERED_AWAITING_VISUAL_REVIEW",
@@ -1459,6 +3262,85 @@ def render_animal_review_candidates(report, out):
                                         "ignoredReferenceImages": preview["ignoredReferenceImages"],
                                         "restoredTextureReferences": preview.get("restoredTextureReferences", 0),
                                         "registrationApproved": False, "visualQualityApproved": False}
+                if row.get("sceneKind"):
+                    # 기존 자체엔진의 픽셀 검사 재사용. 원작·시대·문화권 의미 판정과 분리한다.
+                    try:
+                        from studio_report import health, signature, scene_visual_similarity
+                        from PIL import Image
+                    except ImportError as error:
+                        raise ValueError("SOURCE_PREVIEW_NATIVE_IMAGE_DEPENDENCY") from error
+                    measurements = []
+                    for frame in frames:
+                        with Image.open(os.path.join(frame_dir, frame["name"])) as image:
+                            if image.format != "PNG" or image.size != (640, 640):
+                                raise ValueError("SOURCE_PREVIEW_INVALID_IMAGE")
+                            metrics = {}
+                            health(image, metrics)
+                            hist, layout = signature(image)
+                            # 기존 시각 특징을 작은 16진수로 저장한다. 원본 이미지 복제·별도 원장 없음.
+                            mean = sum(image.convert("RGB").resize((96, 54)).convert("L").resize((32, 18)).tobytes()) / 576
+                            metrics["colorSignature"] = bytes(round(v * 255) for v in hist).hex()
+                            metrics["layoutSignature"] = bytes(max(0, min(255, round(v + mean))) for v in layout).hex()
+                        measurements.append({"name": frame["name"], "sha256": frame["sha256"], **metrics})
+                    empty = all(m["contrast"] < 1 for m in measurements)
+                    native = {
+                        "state": "EMPTY_RENDER_RETRY" if empty else "MEASURED_NOT_SEMANTIC",
+                        "frames": measurements, "semanticVerified": False,
+                        "registrationApproved": False}
+                    # 같은 원본의 이전 촬영 및 동일 분류 합격 표본을 참고한다.
+                    # 이전 실제 승인·원본·응답·3장 해시가 모두 맞는 경우만 합격 비교에 사용한다.
+                    references = []
+                    for other in previous:
+                        if not isinstance(other, dict) or other.get("sceneKind") != row["sceneKind"]:
+                            continue
+                        source_hash = other.get("sourceSha256")
+                        if not isinstance(source_hash, str) or not re.fullmatch(r"[a-f0-9]{64}", source_hash):
+                            continue
+                        if source_hash in blocked_hashes:
+                            continue
+                        same = source_hash == row["sourceSha256"] and other.get("name") == row["name"]
+                        approval = other.get("sourceVisualContentReview", {})
+                        observed = other.get("sourceVisualObservation", {})
+                        for old_preview in (other.get("sourcePreview", {}), other.get("lastSourcePreview", {})):
+                            old_native = old_preview.get("nativeImageCheck", {})
+                            old_frames = old_native.get("frames", [])
+                            if (old_preview.get("sourceMemberSha256") != source_hash
+                                    or old_native.get("state") != "MEASURED_NOT_SEMANTIC"
+                                    or old_native.get("semanticVerified") is not False
+                                    or old_native.get("registrationApproved") is not False
+                                    or not isinstance(old_frames, list) or len(old_frames) != 3):
+                                continue
+                            hashes = [f.get("sha256") for f in old_frames if isinstance(f, dict)]
+                            if hashes != [f.get("sha256") for f in old_preview.get("frames", [])]:
+                                continue
+                            accepted = (approval.get("registrationApproved") is True
+                                        and approval.get("reviewScope") == "SOURCE_REGISTRATION_ONLY"
+                                        and approval.get("reviewer") == "vibe"
+                                        and approval.get("sourceSha256") == source_hash
+                                        and approval.get("targetAssetKey") == other["sceneKind"] + "/" + other["name"]
+                                        and approval.get("frameSha256") == observed.get("frameSha256") == hashes
+                                        and approval.get("responseSha256") == observed.get("responseSha256")
+                                        and observed.get("state") == "SOURCE_VISUAL_OBSERVED_ONLY"
+                                        and observed.get("sourceMemberSha256") == source_hash
+                                        and observed.get("contentSafe") is True
+                                        and observed.get("subjectMatch") is True
+                                        and observed.get("uncertain") is False)
+                            if not same and not accepted:
+                                continue
+                            score = scene_visual_similarity(measurements, old_frames)
+                            if score is not None:
+                                references.append({"sourceSha256": source_hash, "target": other["sceneKind"] + "/" + other["name"],
+                                                   "basis": "SAME_ORIGINAL" if same else "APPROVED_REFERENCE",
+                                                   "similarity": score})
+                                break
+                    native["referenceComparison"] = sorted(references, key=lambda v: (
+                        v["basis"] != "SAME_ORIGINAL", -v["similarity"], v["target"]))[:3]
+                    native["learningScope"] = "PIXEL_REFERENCE_ONLY"
+                    row["sourcePreview"]["nativeImageCheck"] = native
+                    if empty:
+                        row["sourcePreview"]["state"] = "RENDER_FAILED_RETRY"
+                        row["sourcePreview"]["failureReason"] = "SOURCE_PREVIEW_EMPTY_PIXELS"
+                    print("MARE_SCENE_NATIVE_IMAGE_CHECK", row["name"], row["sourcePreview"]["nativeImageCheck"]["state"])
                 if repair_args:
                     repair = audit.get("candidate", {})
                     quality_evidence = {"state": "QUALITY_CANDIDATE_RETRY_REQUIRED",
@@ -1478,10 +3360,30 @@ def render_animal_review_candidates(report, out):
                             raise ValueError("ANIMAL_QUALITY_CANDIDATE_HASH")
                         before_geometry = inspect_held_animal_glb(data)
                         after_geometry = inspect_held_animal_glb(derived)
-                        if (after_geometry["mobileGeometryWithinBudget"] is not True
-                                or after_geometry["triangles"] != repair["trianglesAfter"]
-                                or after_geometry["jointCount"] != before_geometry["jointCount"]
-                                or after_geometry["animationCount"] != before_geometry["animationCount"]):
+                        # [실패 원인 분리] 실제 원본·파생 GLB 측정값만 기록한다.
+                        # 등록 검사 기준은 완화하지 않고, 다음 수리 단계가 실패한 책임만 찾게 한다.
+                        structure_findings = []
+                        if after_geometry["mobileGeometryWithinBudget"] is not True:
+                            structure_findings.append("MOBILE_BUDGET")
+                        if after_geometry["triangles"] != repair["trianglesAfter"]:
+                            structure_findings.append("EXPORTED_TRIANGLES")
+                        if after_geometry["jointCount"] != before_geometry["jointCount"]:
+                            structure_findings.append("JOINT_COUNT")
+                        if after_geometry["animationCount"] != before_geometry["animationCount"]:
+                            structure_findings.append("ANIMATION_COUNT")
+                        if structure_findings:
+                            quality_evidence["structureFindings"] = structure_findings
+                            quality_evidence["structureMeasurement"] = {
+                                "trianglesBefore": before_geometry["triangles"],
+                                "trianglesPlanned": repair["trianglesAfter"],
+                                "trianglesExported": after_geometry["triangles"],
+                                "jointsBefore": before_geometry["jointCount"],
+                                "jointsExported": after_geometry["jointCount"],
+                                "animationsBefore": before_geometry["animationCount"],
+                                "animationsExported": after_geometry["animationCount"]}
+                            print("MARE_ANIMAL_QUALITY_STRUCTURE_FAILURE", row["name"],
+                                  json.dumps({"findings": structure_findings,
+                                              **quality_evidence["structureMeasurement"]}, sort_keys=True))
                             raise ValueError("ANIMAL_QUALITY_CANDIDATE_STRUCTURE")
                         before_doc = json.loads(data[20:20 + struct.unpack_from("<I", data, 12)[0]])
                         after_doc = json.loads(derived[20:20 + struct.unpack_from("<I", derived, 12)[0]])
@@ -1494,7 +3396,8 @@ def render_animal_review_candidates(report, out):
                                         "--python-exit-code", "1", "--python", os.path.abspath("tools/vibe_mesh_audit.py"),
                                         "--", "--input", quality_path, "--output", candidate_audit_path,
                                         "--source-preview-dir", quality_frames_dir], cwd=temp, env=safe_env,
-                                       timeout=600, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                       timeout=min(600, max(1, int(render_deadline - time.monotonic()))),
+                                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                         checked = read_json(candidate_audit_path)
                         if (sorted(sorted(a["boneNames"]) for a in checked["armatures"]) !=
                                 sorted(sorted(a["boneNames"]) for a in audit["armatures"])
@@ -1548,6 +3451,24 @@ def render_animal_review_candidates(report, out):
         row.get("sourcePreview", {}).get("state") == "RENDERED_AWAITING_VISUAL_REVIEW" for row in candidates)))
 
 
+# 원본 수집은 등록 원장·교역품 권한 검사와 분리한다. 기존 함수/3건 상한 그대로 사용.
+# 보고서는 이번 실행의 임시 파일로만 인계하며 정식 장부는 아래 기존 경로에서 갱신한다.
+source_only_report = next((arg.split("=", 1)[1] for arg in sys.argv
+                           if arg.startswith("--source-only-report=")), "")
+source_report = next((arg.split("=", 1)[1] for arg in sys.argv
+                      if arg.startswith("--source-report=")), "")
+if source_only_report:
+    if source_report or verify_goods or not any(arg.startswith("--animal-preview-dir=") for arg in sys.argv):
+        raise SystemExit("MARE_SOURCE_ONLY_ARGS_INVALID")
+    source_result = animal_source_practice()
+    if not isinstance(source_result, dict) or "downloadAttempts" not in source_result:
+        raise SystemExit("MARE_SOURCE_ONLY_REPORT_UNAVAILABLE")
+    with open(source_only_report, "x", encoding="utf-8") as handle:
+        json.dump(source_result, handle, ensure_ascii=False)
+        handle.write("\n")
+    print("MARE_SOURCE_ACQUISITION_ONLY_COMPLETE=" + str(len(source_result.get("newOriginals", []))))
+    sys.exit(0)
+
 audit, failures, audit_3d = trade_goods_practice()
 if audit_3d:
     goal_3d = next((row for row in seed if row.get("id") == "trade-goods-3d-models"), None)
@@ -1570,11 +3491,30 @@ out = {
     "registry": {"used": int(counts[1]), "registered": int(counts[2]), "unused": int(counts[3])} if counts else None,
     "inboxWaiting": pending,
 }
+# 기존 음향 부족 목표를 실제 등록 원장과 대조한다. 새 원본이 필요한 경우만 무료 수급 대상으로 남긴다.
+audio_goal = next((row for row in seed if row.get("id") == "naval-melee-audio"), None)
+if audio_goal and audio_goal.get("requiredAudio"):
+    from sound_ledger import audit_audio
+    try:
+        audio_audit = audit_audio(root, audio_goal["requiredAudio"])
+        audio_goal["audioDemand"] = {name: audio_audit["rows"][name]["state"]
+                                     for name in audio_goal["requiredAudio"]}
+        states = set(audio_goal["audioDemand"].values())
+        audio_goal["status"] = ("missing" if "SOURCE_REQUIRED" in states else
+                                "registered-runtime-qa-pending" if states == {"REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING"}
+                                else "audio-registration-or-rights-repair-pending")
+        out["audioAudit"] = audio_audit
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        audio_goal["status"] = "audio-audit-unverified"
+        out["audioAudit"] = {"scope": "STATIC_AUDIO_DEMAND_NOT_RUNTIME_PLAYBACK",
+                             "nativeRuntimeVerified": False, "state": "SCAN_ERROR"}
+        print("MARE_AUDIO_DEMAND_SCAN_ERROR", type(error).__name__, file=sys.stderr)
 if audit:
     out["tradeGoodsPractice"] = audit
 if audit_3d:
     out["tradeGoods3DPractice"] = audit_3d
-animal_audit = animal_source_practice()
+# 원본 확보 단계에서 전달한 이번 회차 보고서를 사용한다. 같은 실행에서 다시 받지 않는다.
+animal_audit = read_json(source_report) if source_report else animal_source_practice()
 if animal_audit:
     preview_arg = next((arg.split("=", 1)[1] for arg in sys.argv if arg.startswith("--animal-preview-dir=")), "")
     render_animal_review_candidates(animal_audit, preview_arg)
@@ -1582,12 +3522,17 @@ if animal_audit:
         animal_audit["lastPreviewRun"] = {
             "runId": os.environ.get("GITHUB_RUN_ID", ""),
             "publisherSearchState": animal_audit.get("publisherSearchState"),
+            # 직전 탐색의 실측 수요 및 검색 결과만 남긴다. 다음 탐색의 입력으로 재사용하지 않는다.
+            "studioSourcePriority": animal_audit.get("studioSourcePriority"),
+            "sceneDatasetSources": animal_audit.get("sceneDatasetSources", {}),
             "publisherExactNameCandidates": animal_audit.get("publisherExactNameCandidates", 0),
             "scenePublisherExactNameCandidates": animal_audit.get("scenePublisherExactNameCandidates", 0),
             "scenePublisherRoleCandidates": animal_audit.get("scenePublisherRoleCandidates", 0),
             "downloadAttempts": animal_audit.get("downloadAttempts", 0),
             "newOriginalCount": len(animal_audit.get("newOriginals", [])),
             "sourcePreviewState": animal_audit.get("sourcePreviewState"),
+            "sceneRenderedCount": sum(row.get("sourcePreview", {}).get("state") == "RENDERED_AWAITING_VISUAL_REVIEW"
+                                      for row in animal_audit.get("sceneCandidates", [])),
             "renderedCount": sum(row.get("sourcePreview", {}).get("state") == "RENDERED_AWAITING_VISUAL_REVIEW"
                                  for row in animal_audit.get("candidates", [])),
             "renderFailures": [{"name": row["name"], "reason": row["sourcePreview"].get("failureReason")}

@@ -53,7 +53,31 @@ Facilities.BANK_LEVELS = {
 	loanMult = { 1, 1.2, 1.5, 2, 3 },
 }
 
-function Facilities.has(kind: string, portId: string, level: number?): boolean
+-- 항구 지시서의 첫 방문 단계다. 투자 단계와 방문 발전도를 별도로 받는다.
+local visitTiers = { trade = 1, tavern = 1, harbormaster = 1, yard = 1, palace = 1,
+	scholar = 2, battle = 2, diplomacy = 3, bank = 3, guild = 3 }
+
+function Facilities.visitMinimum(kind: string, portId: string): number?
+	if portId == "busan" or portId == "nagasaki" then
+		if kind == "palace" then return Facilities.PALACE_OPEN_LEVEL end
+		if kind == "guild" or (portId == "busan" and kind == "yard") then return nil end
+		return (visitTiers :: { [string]: number })[kind]
+	end
+	if portId == "london" or portId == "amsterdam" or portId == "lisbon" or portId == "venice" or portId == "istanbul" then
+		if portId == "istanbul" and kind == "guild" then return nil end
+		return (visitTiers :: { [string]: number })[kind]
+	end
+	return nil
+end
+
+function Facilities.has(kind: string, portId: string, level: number?, development: number?): boolean
+	local minimum = Facilities.visitMinimum(kind, portId)
+	-- 학자에게 직접 보고하는 기존 경로는 방문 시설 해금과 별개다.
+	if kind == "scholar" and development == nil then return true end
+	if minimum then return (development or level or 1) >= minimum end
+	if kind == "battle" or kind == "diplomacy" or kind == "trade" or kind == "tavern" or kind == "yard" then return false end
+	-- 기존 모든 등록 항구의 기본 서재 건물. 항구 실재 여부는 호출부에서 확인한다.
+	if kind == "scholar" then return true end
 	if table.find((Facilities :: any)[kind], portId) ~= nil then
 		return true
 	end

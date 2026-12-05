@@ -327,6 +327,7 @@ local shipColorModels, shipColorParts, shipUnknownParts, shipColorExpected = 0, 
 local outfitModels, outfitParts, outfitWhite, outfitMapped, outfitMaterialized = 0, 0, 0, 0, 0
 local outfitColorMaps, outfitNormalMaps, outfitRoughnessMaps, outfitMetalnessMaps = 0, 0, 0, 0
 local outfitMissing = {}
+local outfitMapUnreadable, outfitMaterialDetails = 0, {}
 for _, item in queue do
 	if item.kind == "Naval" and (item.name:match("%-v5$") or item.name:match("%-v5%-mobile$")) then
 		shipColorExpected += 1
@@ -339,6 +340,9 @@ local failedKeys = {}
 -- 원본 메시/UV/PBR, AssetId, 게임 진행 데이터, 실서버 성능은 변경하지 않는다.
 local geometryChecked, geometryInvalid = 0, 0
 local geometryIssues = {}
+-- [원본 재질 전수 진단] Studio에서만 수입 직후의 재질 상태를 분류한다.
+local materialGroups = {}
+local materialChecked, materialUnreadable, materialSuspects = 0, 0, 0
 if studioAudit then
 	ReplicatedStorage:SetAttribute("MareModelGeometryAuditState", "RUNNING")
 	ReplicatedStorage:SetAttribute("MareModelAuditState", "RUNNING")
@@ -391,6 +395,52 @@ for _ = 1, 12 do
 							if #geometryIssues < 24 then table.insert(geometryIssues, item.key) end
 						end
 					end
+					-- [원본 재질 전수 진단] 기존 보정 전에 측정하며, 지도 접근 실패와 지도 없음은 구분한다.
+					if studioAudit then
+						materialChecked += 1
+						local detail = { parts = 0, grayPlasticWithoutMap = 0, colorMaps = 0, normalMaps = 0,
+							roughnessMaps = 0, metalnessMaps = 0, textureParts = 0, variants = 0, unreadableMaps = 0 }
+						for _, piece in model:GetDescendants() do
+							if piece:IsA("BasePart") and piece.Transparency < 0.95 then
+								detail.parts += 1
+								local textured = piece:IsA("MeshPart") and piece.TextureID ~= ""
+								for _, child in piece:GetChildren() do
+									if child:IsA("SpecialMesh") and child.TextureId ~= "" then textured = true; break end
+								end
+								if textured then detail.textureParts += 1 end
+								local variant = piece.MaterialVariant ~= ""
+								if variant then detail.variants += 1 end
+								local surface = piece:FindFirstChildOfClass("SurfaceAppearance")
+								local colorMapped, colorUnreadable = false, false
+								if surface then
+									for _, map in { "ColorMap", "NormalMap", "RoughnessMap", "MetalnessMap" } do
+										local readable, present = pcall(function() return (surface :: any)[map] ~= "" end)
+										if not readable then
+											detail.unreadableMaps += 1
+											if map == "ColorMap" then colorUnreadable = true end
+										elseif present then
+											if map == "ColorMap" then detail.colorMaps += 1; colorMapped = true
+											elseif map == "NormalMap" then detail.normalMaps += 1
+											elseif map == "RoughnessMap" then detail.roughnessMaps += 1
+											else detail.metalnessMaps += 1 end
+										end
+									end
+								end
+								local low = math.min(piece.Color.R, piece.Color.G, piece.Color.B)
+								local high = math.max(piece.Color.R, piece.Color.G, piece.Color.B)
+								if not textured and not variant and not colorMapped and not colorUnreadable
+									and low >= 0.35 and high - low <= 0.10
+									and (piece.Material == Enum.Material.Plastic or piece.Material == Enum.Material.SmoothPlastic) then
+									detail.grayPlasticWithoutMap += 1
+								end
+							end
+						end
+						if detail.grayPlasticWithoutMap > 0 then materialSuspects += 1 end
+						materialUnreadable += detail.unreadableMaps
+						local category = materialGroups[item.kind]
+						if not category then category = {}; materialGroups[item.kind] = category end
+						category[item.name] = detail
+					end
 					-- [항구 우물] Studio 실측에서 콘텐츠 표현이 없는 5개 TextureID만 제거한다.
 					-- CC0 원본 모델의 메시·스케일·구조는 보존하며, 라이브러리 복제 전에 재질을 복구한다.
 					if item.key == "Town/village-well" then
@@ -436,12 +486,16 @@ for _ = 1, 12 do
 					if studioAudit and item.kind == "People"
 						and string.sub(item.name, 1, 7) == "outfit_" then
 						outfitModels += 1
+						local detail = { meshParts = 0, whiteParts = 0, colorMaps = 0, normalMaps = 0, roughnessMaps = 0, metalnessMaps = 0, unreadableMaps = 0 }
+						outfitMaterialDetails[item.name] = detail
 						for _, piece in model:GetDescendants() do
 							if piece:IsA("MeshPart") then
 								outfitParts += 1
+								detail.meshParts += 1
 								local color = piece.Color
 								if color.R > 0.94 and color.G > 0.94 and color.B > 0.94 then
 									outfitWhite += 1
+									detail.whiteParts += 1
 								end
 								if piece.Material == Enum.Material.Metal or piece.Material == Enum.Material.Fabric
 									or piece.Material == Enum.Material.Leather then
@@ -453,13 +507,19 @@ for _ = 1, 12 do
 								end
 								-- [실물 재질 4종] 색만 입힌 플라스틱이 아닌 원본 256px 텍스처 여부를 확인한다.
 								if surface then
-									if surfaceHasColorMap(surface) then outfitColorMaps += 1 end
-									-- 맵 속성은 플러그인 권한에서만 읽힐 수 있어 실패해도 집계만 건너뛴다.
-									pcall(function()
-										if surface.NormalMap ~= "" then outfitNormalMaps += 1 end
-										if surface.RoughnessMap ~= "" then outfitRoughnessMaps += 1 end
-										if surface.MetalnessMap ~= "" then outfitMetalnessMaps += 1 end
-									end)
+									-- [권한과 실제 누락 분리] 접근 불가를 빈 맵 또는 정상 맵으로 추정하지 않는다.
+									for _, map in { "ColorMap", "NormalMap", "RoughnessMap", "MetalnessMap" } do
+										local readable, present = pcall(function() return (surface :: any)[map] ~= "" end)
+										if not readable then
+											outfitMapUnreadable += 1
+											detail.unreadableMaps += 1
+										elseif present then
+											if map == "ColorMap" then outfitColorMaps += 1; detail.colorMaps += 1
+											elseif map == "NormalMap" then outfitNormalMaps += 1; detail.normalMaps += 1
+											elseif map == "RoughnessMap" then outfitRoughnessMaps += 1; detail.roughnessMaps += 1
+											else outfitMetalnessMaps += 1; detail.metalnessMaps += 1 end
+										end
+									end
 								end
 							end
 						end
@@ -541,11 +601,12 @@ for _ = 1, 12 do
 					colorMaps = outfitColorMaps, normalMaps = outfitNormalMaps,
 					roughnessMaps = outfitRoughnessMaps, metalnessMaps = outfitMetalnessMaps,
 					nativeMaterialParts = outfitMaterialized, missing = outfitMissing,
+					unreadableMapReads = outfitMapUnreadable, perAsset = outfitMaterialDetails,
 				}))
 				ReplicatedStorage:SetAttribute("MareOutfitMaterialAuditState",
 					if outfitModels == 9 and outfitParts >= 9 and outfitWhite == 0
 						and outfitColorMaps >= 9 and outfitNormalMaps >= 9 and outfitRoughnessMaps >= 9
-						and outfitMetalnessMaps >= 1 then "PASS" else "FAIL")
+						and outfitMetalnessMaps >= 1 and outfitMapUnreadable == 0 and #outfitMissing == 0 then "PASS" else "FAIL")
 				-- [스튜디오 독립 진단] 미복원 메시가 남았는지 확인할 수 있도록 집계만 기록한다.
 				ReplicatedStorage:SetAttribute("MareShipV5ColorAudit", HttpService:JSONEncode({
 					expected = shipColorExpected, models = shipColorModels,
@@ -558,7 +619,14 @@ for _ = 1, 12 do
 				}))
 				ReplicatedStorage:SetAttribute("MareModelGeometryAuditState",
 					if geometryInvalid == 0 and geometryChecked == #queue then "PASS" else "FAIL")
-				ReplicatedStorage:SetAttribute("MareModelAuditTotals", HttpService:JSONEncode({registered = #queue, loaded = loaded, failed = failed, errors = failedKeys}))
+				-- [전체 재질 결과] 종류별로 나누어 Studio 속성 크기를 제한한다. 지도 없는 회색은 의심 후보일 뿐 원본 유실 확정이 아니다.
+				for kind, details in materialGroups do
+					local group = library:FindFirstChild(kind)
+					if group then group:SetAttribute("MareMaterialAudit", HttpService:JSONEncode(details)) end
+				end
+				ReplicatedStorage:SetAttribute("MareModelAuditTotals", HttpService:JSONEncode({registered = #queue, loaded = loaded, failed = failed, errors = failedKeys,
+					materialChecked = materialChecked, materialSuspectModels = materialSuspects, materialUnreadableMaps = materialUnreadable,
+					materialEvidence = "IMPORTED_MODEL_ONLY_SOURCE_COMPARISON_REQUIRED"}))
 				ReplicatedStorage:SetAttribute("MareModelAuditState", if failed == 0 and loaded == #queue then "PASS" else "FAIL")
 			end
 		end

@@ -249,7 +249,7 @@ if(fantasy&&(process.argv.includes('--register-forest-gear')
   group.models[key]={assetId:id,sha256,sourceArchive:archive,sourceArchiveSha256:expected[archive],
    archiveEntry:entry,license:'CC0-1.0',licenseEvidence:licenseSources[archive],
    universeId:targetUniverse,sourceVerified:true,nativeRegistrationVerified:true,
-   universeUseGrantVerified:prior?.universeUseGrantVerified===true||false,runtimeVerified:false};
+   universeUseGrantVerified:prior?.universeUseGrantVerified===true&&String(prior.universeId)===targetUniverse,runtimeVerified:false};
   await save(); // 외부 업로드 후 작업이 끊겨도 이미 얻은 ID를 기록한다.
   if(!group.models[key].universeUseGrantVerified){
    const grant=await req('https://apis.roblox.com/asset-permissions-api/v1/assets/permissions',{
@@ -257,8 +257,11 @@ if(fantasy&&(process.argv.includes('--register-forest-gear')
     body:JSON.stringify({subjectType:'Universe',subjectId:targetUniverse,action:'Use',
      requests:[{assetId:id,grantToDependencies:true}]}),
    });
-   if(Array.isArray(grant.errors)&&grant.errors.length)
-    throw Error('FOREST_GEAR_USE_PERMISSION_DENIED:'+key);
+   const granted=Array.isArray(grant.successAssetIds)&&grant.successAssetIds.some(value=>String(value)===String(id))
+    &&(!Array.isArray(grant.errors)||grant.errors.length===0);
+   const already=Array.isArray(grant.errors)&&grant.errors.length===1
+    &&String(grant.errors[0].assetId)===String(id)&&grant.errors[0].code==='AlreadyHasAccess';
+   if(!granted&&!already)throw Error('FOREST_GEAR_USE_PERMISSION_DENIED:'+key);
    group.models[key].universeUseGrantVerified=true;
    await save();
   }
@@ -436,7 +439,11 @@ for(const name of names){
   body:JSON.stringify({subjectType:'Universe',subjectId:UNIVERSE,action:'Use',
     requests:[{assetId:id,grantToDependencies:true}]})
  });
- if(Array.isArray(grant.errors)&&grant.errors.length)throw Error('UNIVERSE_GRANT_FAILED:'+name+':'+JSON.stringify(grant.errors).slice(0,300));
+ const granted=Array.isArray(grant.successAssetIds)&&grant.successAssetIds.some(value=>String(value)===String(id))
+   &&(!Array.isArray(grant.errors)||grant.errors.length===0);
+ const already=Array.isArray(grant.errors)&&grant.errors.length===1
+   &&String(grant.errors[0].assetId)===String(id)&&grant.errors[0].code==='AlreadyHasAccess';
+ if(!granted&&!already)throw Error('UNIVERSE_GRANT_FAILED:'+name);
  }
  ids[name]=id;records[name]={assetId:id,sha256:digest,source:ownerCape?'VERIFIED_OWNER_ORIGINAL':'VERIFIED_CC0_ORIGINAL',sourceFile:origin.sourceFile,sourceSha256:origin.sourceSha256,sourceModel:origin.sourceModel,license:origin.license,licenseEvidence:origin.licenseEvidence,universeId:fantasy?null:UNIVERSE,...(ownerCape?{hemTearCount:4}:{} )};
  console.log((fantasy?'FANTASY_NATIVE_MODEL_REGISTERED=':'BAEKSU_WAR_CC0_MESH_GRANTED=')+name+':'+id);

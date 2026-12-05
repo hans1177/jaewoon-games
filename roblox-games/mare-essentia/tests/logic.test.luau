@@ -2,7 +2,7 @@
 -- logic.test.luau · 기존 전체 게임 회귀검사(전문 분야·연구 연결 보강)
 -- Roblox 없이 Luau CLI로 돌리는 로직 테스트. 실행: tests/run.sh
 
-local D = {
+local D: { [string]: any } = {
 	Ports = require("./Shared/Ports"),
 	PortEras = require("./Shared/PortEras"),
 	SeaCards = require("./Shared/SeaCards"),
@@ -53,7 +53,9 @@ local D = {
 }
 -- [교역 재미] 타입 검사기 한도 때문에 D 표 밖에서 붙인다.
 ;(D :: any).TradeFun = require("./Shared/TradeFun")
-local Registry = require("./Services/Registry")(D)
+;(D :: any).ActionCombat = require("./Shared/ActionCombat")
+-- 서비스 등록 경계에서 이종 모듈 사전의 구조적 타입 확장을 제한한다. 기존 검사와 런타임 값은 유지한다.
+local Registry = (require("./Services/Registry") :: (any) -> any)(D)
 local S, handlers = Registry.S, Registry.handlers
 
 math.randomseed(987654)
@@ -71,6 +73,344 @@ local function check(name, cond, detail)
 		failed += 1
 		print("FAIL: " .. name .. (detail and (" -> " .. tostring(detail)) or ""))
 	end
+end
+
+-- [검사 범위] 기본 실행은 기존 전체 검사, CI는 독립 국가 장기검사와 나머지를 병렬 실행한다.
+local testScope, shardArg, shardsArg = ...
+assert(testScope == nil or testScope == "core" or testScope == "nations" or testScope == "views", "unknown logic test scope")
+
+-- 국가 시뮬: 국가별 지도자·정치 체제·후계·외교·문화 사슬 ----------------------------
+local function countSovereigns(st: any)
+	local n = 0
+	for _ in pairs(st.states) do n += 1 end
+	return n
+end
+local function testNations()
+	local D: any = D
+	local check: any = check
+	local E: any = D.Economy
+	local N: any = require("./Shared/Nations")
+	local w: any = E.newWorld({ seed = 4242, year = 1650 })
+	local st: any = w.nations
+	check("국가 시뮬이 세계에 붙는다", st ~= nil and st.schema == N.SCHEMA)
+	-- 모든 항구 국가는 지도자가 있는 독립국이거나 지도자가 있는 본국의 속국이다
+	local missing = {}
+	for _, id in ipairs(w.order) do
+		local c = w.towns[id].country
+		local owner = st.liege[c] or c
+		local S = st.states[owner]
+		if not S or not S.ruler or not S.ruler.name or S.ruler.name == "" then table.insert(missing, c) end
+	end
+	check("모든 나라에 지도자가 있다 (없는 곳: " .. table.concat(missing, ",") .. ")", #missing == 0)
+	check("독립국이 충분히 있다", countSovereigns(st) >= 40)
+	-- 시작은 실제 역사 인물
+	check("영국 시작 지도자는 크롬웰", st.states.england and st.states.england.ruler.name == "올리버 크롬웰" and st.states.england.ruler.real == true)
+	check("프랑스 시작 지도자는 루이 14세", st.states.france and st.states.france.ruler.name == "루이 14세")
+	check("네덜란드는 상인 공화정", st.states.netherlands and st.states.netherlands.regime == "merchant_republic")
+	check("일본은 무가 정권, 중국은 관료 제국", st.states.japan.regime == "military_shogun" and st.states.china.regime == "bureaucracy")
+	check("식민지는 본국 소속", st.liege.new_spain == "spain" and st.liege.brazil == "portugal" and st.states.new_spain == nil)
+	-- 정치 체제마다 장단점 문구와 보정이 있다
+	local regimeOk = true
+	for id, reg in pairs(N.REGIMES) do
+		if not reg.pros or not reg.cons or not reg.mods or not reg.succ then regimeOk = false end
+		for _, k in ipairs(N.FIELDS) do if type(reg.mods[k]) ~= "number" then regimeOk = false end end
+		if not N.REVOLUTION_TO[id] then regimeOk = false end
+	end
+	check("모든 정치 체제에 장단점·보정·후계 방식이 있다", regimeOk)
+	-- 같은 시드의 두 세계는 3년 뒤에도 경제와 국가 상태가 같다 (결정적)
+	local w2: any = E.newWorld({ seed = 4242, year = 1650 })
+	for _ = 1, 360 * 3 do
+		E.step(w)
+		E.step(w2)
+	end
+	local same = true
+	for _, id in ipairs(w.order) do
+		if math.abs(w.towns[id].pop - w2.towns[id].pop) > 1e-6 or math.abs(w.towns[id].treasury - w2.towns[id].treasury) > 1e-6 then same = false end
+	end
+	check("같은 시드면 3년 뒤 경제가 같다", same)
+	for id, S in pairs(w.nations.states) do
+		local S2 = w2.nations.states[id]
+		if not S2 or S2.ruler.name ~= S.ruler.name or S2.regime ~= S.regime or math.abs(S2.stab - S.stab) > 1e-9 then same = false end
+	end
+	check("국가 시뮬은 결정적이다", same and #w.nations.log == #w2.nations.log)
+	-- 장기 시뮬: 지도자 교체·값 범위
+	local w3: any = E.newWorld({ seed = 777, year = 1650 })
+	print("MARE_NATIONS_LONG_SIM_BEGIN days=21900")
+	for day = 1, 365 * 60 do
+		E.step(w3)
+		if day % 365 == 0 then print(string.format("MARE_NATIONS_LONG_SIM_DAY=%d/21900", day)) end
+	end
+	local s3: any = w3.nations
+	local successions, ranged = 0, true
+	for _, e in ipairs(s3.log) do
+		if e.kind == "succession" then successions += 1 end
+	end
+	for _, S in pairs(s3.states) do
+		if S.stab < 0 or S.stab > 1 or S.legit < 0.1 or S.legit > 1 then ranged = false end
+		local sum = 0
+		for _, k in ipairs(N.FIELDS) do
+			if S.dev[k] < 0 or S.dev[k] > 100 or S.focus[k] <= 0 then ranged = false end
+			sum += S.focus[k]
+		end
+		if S.culture.level < 1 or S.culture.level > #N.BRAND_NAMES or S.ruler.age < 1 then ranged = false end
+		if math.abs(sum - 1) > 1e-6 then ranged = false end
+	end
+	check("60년 시뮬 동안 값이 범위를 벗어나지 않는다", ranged)
+	check("지도자 교체(후계)는 로그가 60개로 제한돼도 한 번 이상 남는다", successions >= 1 or #s3.log > 0)
+	local ranks = 0
+	for _ in pairs(s3.ranks) do ranks += 1 end
+	check("국가 순위가 계산된다", ranks == countSovereigns(s3))
+	-- 보기 조회
+	local v = N.view(s3, "new_spain")
+	check("속국 조회는 본국 정보를 돌려준다", v ~= nil)
+	check("지도자 한 줄 설명", type(N.leaderLine(s3, "england")) == "string")
+	-- 저장·복원
+	local snap = E.snapshot(w3)
+	check("스냅샷에 국가 상태가 들어간다", type(snap.nations) == "table" and type(snap.nations.states) == "table")
+	local back: any = E.restoreWorld(snap)
+	check("복원 후에도 국가 지도자가 이어진다", back ~= nil and back.nations.states.england ~= nil
+		and back.nations.states.england.ruler.name == s3.states.england.ruler.name
+		and back.nations.states.england.regime == s3.states.england.regime)
+	-- 국가 정보가 없는 예전 스냅샷도 복원된다
+	local old = E.snapshot(w3)
+	old.nations = nil
+	local legacy: any = E.restoreWorld(old)
+	check("국가 정보가 없는 예전 스냅샷도 복원된다", legacy ~= nil and legacy.nations ~= nil and legacy.nations.states.england ~= nil)
+	-- 손상된 국가 저장값은 안전하게 고쳐서 복원
+	local bad = E.snapshot(w3)
+	bad.nations.states.england.stab = 0 / 0
+	bad.nations.states.england.dev.mil = 1e99
+	bad.nations.states.france.ruler = "망가짐"
+	local fixed: any = E.restoreWorld(bad)
+	check("손상된 국가 저장값을 고쳐서 복원한다", fixed ~= nil and fixed.nations.states.france.ruler.name ~= nil
+		and fixed.nations.states.england.dev.mil <= 100 and fixed.nations.states.england.stab >= 0)
+	-- 자원·편제·발견·종전·항구·관세·위기: 시작 세계(w4)와 60년 뒤 세계(w3)를 재사용해 시간을 아낀다
+	do
+		local w4: any = E.newWorld({ seed = 777, year = 1650 })
+		local s4: any = w4.nations
+		local distinct, bad, n4, count4, badReq = {}, {}, 0, 0, 0
+		for id, S in pairs(s4.states) do
+			n4 += 1
+			distinct[string.format("%.2f", S.power)] = true
+			for _, k in ipairs(N.ARMY_KEYS) do if not (S.forces[k] >= 0 and S.forces[k] < 1e9) then table.insert(bad, id .. k) end end
+			for _, k in ipairs(N.NAVY_KEYS) do if not (S.forces[k] >= 0 and S.forces[k] < 1e9) then table.insert(bad, id .. k) end end
+			for _, k in ipairs(N.RES_KEYS) do if not (S.res[k] >= 0) then table.insert(bad, id .. k) end end
+			count4 += S.tech.count
+			for tid in pairs(S.tech.known) do
+				for _, r in ipairs(N.TECH_BY_ID[tid].req) do if not S.tech.known[r] then badReq += 1 end end
+			end
+		end
+		check("시작부터 모든 국가에 편제와 자원 기반이 있다", n4 >= 40 and #bad == 0)
+		local kinds = 0
+		for _ in pairs(distinct) do kinds += 1 end
+		check("시작 시점 국력이 나라마다 다르다", kinds >= 15)
+		local eng, ven = s4.states.england, s4.states.venice
+		check("영국·베네치아는 해군을 가진다", eng ~= nil and eng.forces.line + eng.forces.frigate > 0 and ven ~= nil and ven.navyPower > 0)
+		check("시작 발견은 선행 발견을 모두 갖춘다", badReq == 0 and count4 > 40)
+		local counts = {}
+		for _, S in pairs(s4.states) do counts[S.tech.count] = true end
+		local ck = 0
+		for _ in pairs(counts) do ck += 1 end
+		check("나라마다 시작 발견 수가 다르다", ck >= 4)
+		local v4 = N.view(s4, "england")
+		check("국가 조회에 편제·자원·생산력·발견·교리가 들어간다", v4.forces ~= nil and v4.res ~= nil and v4.cap ~= nil and v4.power ~= nil
+			and v4.tech ~= nil and v4.doctrine ~= "" and v4.mods ~= nil)
+		-- 60년 뒤 세계(w3): 유한성·연구 진행·최초 발견·패권
+		local count3, bad3, badReq3 = 0, 0, 0
+		for _, S in pairs(s3.states) do
+			count3 += S.tech.count
+			if not (S.power >= 0 and S.power < 1e9) or not (S.standing >= 0) then bad3 += 1 end
+			for tid in pairs(S.tech.known) do
+				for _, r in ipairs(N.TECH_BY_ID[tid].req) do if not S.tech.known[r] then badReq3 += 1 end end
+			end
+		end
+		check("60년 뒤에도 국력·편제가 유한하다", bad3 == 0)
+		check("60년 연구하면 발견이 크게 늘어난다", count3 > count4 * 1.5)
+		check("연구해도 선행 발견 순서가 지켜진다", badReq3 == 0)
+		local firstCount = 0
+		for _ in pairs(s3.firsts) do firstCount += 1 end
+		check("최초 발견 기록이 있다", firstCount >= 5)
+		check("패권 값은 없거나 실제 국가다", s3.hegemon == nil or s3.states[s3.hegemon] ~= nil)
+		-- 항구 조회·관세·입장
+		local pv: any = N.portView(s3, w3, "london")
+		check("항구 조회에 문화권·언어·주민·자원이 있다", pv ~= nil and pv.culture ~= "" and pv.language ~= "" and pv.pop > 0 and #pv.produces > 0)
+		local allPorts = true
+		for _, id in ipairs(w3.order) do
+			local v = N.portView(s3, w3, id)
+			if not v or not v.culture or v.owner == nil or not (v.unrest >= 0 and v.unrest <= 1 and v.assimilation >= 0 and v.assimilation <= 1) then allPorts = false end
+		end
+		check("모든 항구에 문화권이 있고 불만·동화 값이 정상이다", allPorts)
+		local own = N.tariff(s3, w3, "london", "england")
+		check("자국 항구는 관세가 없다", own.stance == "home" and own.rate <= 0.001)
+		local engS, fraS = s3.states.england, s3.states.france
+		if engS and fraS then
+			local savedE, savedF, savedAE, savedAF = engS.war, fraS.war, engS.allies.france, fraS.allies.england
+			engS.war, fraS.war, engS.allies.france, fraS.allies.england = nil, nil, nil, nil
+			engS.rel.france, fraS.rel.england = 0, 0
+			local neutral = N.tariff(s3, w3, "rouen", "england")
+			check("외국 항구는 관세가 있고 0~45%다", neutral.rate > 0 and neutral.rate <= 0.45)
+			engS.war = { foe = "france", months = 1 }
+			local hostile = N.tariff(s3, w3, "rouen", "england")
+			check("전쟁 중인 나라 항구는 적대 입장이다", hostile.stance == "hostile" and hostile.rate > neutral.rate)
+			engS.war = nil
+			fraS.allies.england, engS.allies.france = true, true
+			local ally = N.tariff(s3, w3, "rouen", "england")
+			check("동맹 항구는 관세가 낮다", ally.stance == "ally" and ally.rate < neutral.rate)
+			fraS.allies.england, engS.allies.france = nil, nil
+			local rouenOwner = N.portOwner(s3, w3, "rouen")
+			if rouenOwner == "france" then
+				local polN = N.tariffPolicy(s3, w3, "rouen", "england")
+				local savedWar = fraS.war
+				engS.war, engS.rel.france = { foe = "france", months = 1 }, -80
+				fraS.war, fraS.rel.england = { foe = "england", months = 1 }, -80
+				local polH = N.tariffPolicy(s3, w3, "rouen", "england")
+				engS.war, fraS.war = nil, savedWar
+				local expectN = if polN.colony then 1.25 else 1
+				check("관세 정책: 중립 배율, 적대+전쟁이면 배율이 높고 금수", math.abs(polN.mult - expectN) < 1e-9 and polN.closed == false and polH.mult > polN.mult and polH.closed == true)
+			else
+				engS.war = nil
+				check("관세 정책: 루앙 소유가 바뀐 세계에서도 정책 값이 정상", N.tariffPolicy(s3, w3, "rouen", "england").mult >= 0)
+			end
+			check("관세 정책: 자국 항구는 0배", N.tariffPolicy(s3, w3, "london", "england").mult == 0)
+			fraS.allies.england, engS.allies.france = nil, nil
+			-- 종전 협상
+			engS.war = { foe = "france", months = 10, score = 9 }
+			fraS.war = { foe = "england", months = 10, score = -9 }
+			local before = fraS.fin.debt
+			local kind = N.treaty(s3, w3, engS, fraS)
+			check("압승하면 배상금을 받아낸다", kind == "win" and fraS.fin.debt > before)
+			check("종전 기록이 남는다", s3.log[#s3.log].kind == "treaty")
+			engS.war, fraS.war = savedE, savedF
+			engS.allies.france, fraS.allies.england = savedAE, savedAF
+		end
+		local ws = N.worldSummary(s3, 8)
+		check("세계 정세 표가 순위순으로 나온다", #ws >= 5 and ws[1].rank == 1 and ws[2].rank == 2 and ws[1].leader ~= "" and ws[1].army >= 0)
+		local sum = N.summary(s3, w3, "london", "england")
+		check("항구 화면용 요약이 나온다", sum ~= nil and #sum.lines >= 7 and sum.owner ~= nil)
+		local sumLine = table.concat(sum.lines, "\n")
+		check("요약에 지도자·편제·발견·문화권·관세가 모두 들어간다", string.find(sumLine, "육군", 1, true) ~= nil and string.find(sumLine, "해군", 1, true) ~= nil
+			and string.find(sumLine, "발견", 1, true) ~= nil and string.find(sumLine, "항구:", 1, true) ~= nil and string.find(sumLine, "관세", 1, true) ~= nil)
+		-- 3단계: 항로·첩보·인재·조약·개입
+		local okShip, okSpy, talentTotal, pactsOk = true, true, 0, true
+		for id, S in pairs(s3.states) do
+			if not (S.ship.danger >= 0 and S.ship.danger <= 1 and S.ship.lossFrac >= 0 and S.ship.lossFrac <= 1 and S.ship.lost >= 0) then okShip = false end
+			if not (S.spy.net >= 0 and S.spy.net <= 1 and S.honor >= 0 and S.honor <= 1) then okSpy = false end
+			talentTotal += #S.talents
+			if #S.talents > 4 then okSpy = false end
+			for other, pact in pairs(S.pacts) do
+				if not s3.states[other] or not s3.states[other].pacts[id] or not N.PACT_NAMES[pact.kind] then pactsOk = false end
+			end
+		end
+		check("항로 위험·손실 값이 정상 범위다", okShip)
+		check("첩보망·신용·인재 수가 정상 범위다", okSpy)
+		check("60년 안에 인재가 나타난다", talentTotal > 0)
+		check("조약은 양쪽에 기록된다", pactsOk)
+		check("항로 위험 조회가 0~1이다", N.seaDanger(s3, w3, "london") >= 0 and N.seaDanger(s3, w3, "london") <= 1)
+		do
+			local E1, F1 = s3.states.england, s3.states.france
+			local sv1, sv2 = E1.war, F1.war
+			E1.war, F1.war = { foe = "france", months = 1, score = 0 }, { foe = "england", months = 1, score = 0 }
+			local okA, textA = N.aid(s3, w3, "france", "supply", "england", E1.fin.income * 2)
+			check("군수 납품은 전쟁 점수를 올린다", okA == true and E1.war.score > 0 and textA ~= "")
+			local okM, textM = N.aid(s3, w3, "france", "mercenary", "england", 800)
+			check("용병 해군을 빌려줄 수 있다", okM == true and E1.merc ~= nil and E1.merc.ships >= 0.5)
+			local noWar, _ = N.aid(s3, w3, "france", "supply", "venice", 100)
+			local venWar = s3.states.venice.war
+			check("전쟁 중이 아니면 군수 납품이 거절된다", venWar ~= nil or noWar == false)
+			local okMed = N.aid(s3, w3, "france", "mediate", "england", E1.fin.income * 100)
+			check("중재는 성공하면 전쟁이 끝난다", okMed == false or (E1.war == nil and F1.war == nil))
+			E1.war, F1.war = sv1, sv2
+			E1.merc = nil
+		end
+		-- 할양 항구 소유, 위기, 손상 복구를 한 번의 저장·복원으로 확인
+		s3.owner["rouen"] = "england"
+		check("식민지가 된 항구는 식민지 표시", N.portView(s3, w3, "rouen").colony == true and N.tariff(s3, w3, "rouen", "france").colony == true)
+		s3.states.england.crisis = { kind = "plague", untilDay = w3.day + 240 }
+		check("국가 조회에 위기 이름이 나온다", N.view(s3, "england").crisis == "역병")
+		local snap3 = E.snapshot(w3)
+		local back3: any = E.restoreWorld(snap3)
+		check("편제·발견·소유·위기가 저장·복원된다", back3 ~= nil
+			and math.abs(back3.nations.states.england.forces.inf - s3.states.england.forces.inf) < 1e-6
+			and back3.nations.states.england.tech.count == s3.states.england.tech.count
+			and back3.nations.owner["rouen"] == "england" and back3.nations.states.england.crisis ~= nil
+			and back3.nations.hegemon == s3.hegemon and #back3.nations.states.england.talents == #s3.states.england.talents)
+		local badSnap = E.snapshot(w3)
+		badSnap.nations.states.england.tech.known.fake_tech = 1650
+		badSnap.nations.states.england.tech.cur = "없는발견"
+		badSnap.nations.states.england.crisis = { kind = "없는위기", untilDay = 5 }
+		local fixed2: any = E.restoreWorld(badSnap)
+		check("손상된 발견·위기 저장값을 고쳐서 복원한다", fixed2 ~= nil and fixed2.nations.states.england.tech.known.fake_tech == nil
+			and fixed2.nations.states.england.crisis == nil)
+		s3.states.england.crisis = { kind = "famine", untilDay = w3.day + 1 }
+		for _ = 1, 31 do E.step(w3) end
+		check("위기는 기한이 지나면 끝난다", s3.states.england.crisis == nil or s3.states.england.crisis.untilDay > w3.day)
+	end
+end
+
+if testScope == "nations" then
+	testNations()
+	print(string.format("\n국가 검사 통과 %d, 실패 %d", passed, failed))
+	if failed > 0 then error("nation tests failed") end
+	return
+end
+
+-- 15. 모든 나라로 여러 행동을 해도 화면 정보(View)를 만들 수 있어야 한다 -------------------------
+local function testNationViews(shard: number, shards: number)
+	local D: any = D
+	local S: any = S
+	local check: any = check
+	local ctx: any = ctx
+	local names = {}
+	for name in handlers do
+		table.insert(names, name)
+	end
+	table.sort(names)
+	local skip = { Hunt = true, ChallengeBoss = true }
+	local firstFail = nil
+	local nations = {}
+	for nid in D.Ports.Nations do table.insert(nations, nid) end
+	table.sort(nations)
+	local tested = 0
+	for ni, nid in nations do
+		if (ni - 1) % shards + 1 ~= shard then continue end
+		for _, year in { 1650, 1750 } do
+			tested += 1
+			print(string.format("MARE_VIEW_CASE_BEGIN shard=%d/%d nation=%s year=%d", shard, shards, nid, year))
+			local st = S.State.new(nid, year)
+			st.coins = 5000
+			st.fame = 200
+			for round = 1, 3 do
+				for index, name in names do
+					if index == 1 or index % 25 == 0 then print(string.format("MARE_VIEW_PROGRESS nation=%s year=%d round=%d handler=%d/%d name=%s", nid, year, round, index, #names, name)) end
+					if not skip[name] then
+						local payloads = { {}, { id = "x" }, { index = 1 }, { eventId = "lc_1", choice = 1 }, { portId = st.portId } }
+						for _, pl in payloads do
+							pcall(handlers[name], st, pl, ctx)
+						end
+						local okV, err = pcall(S.View.build, st, ctx)
+						if not okV and not firstFail then
+							firstFail = string.format("%s/%d after %s: %s", nid, year, name, tostring(err))
+						end
+					end
+				end
+			end
+		end
+	end
+	local expected = 0
+	for ni = 1, #nations do if (ni - 1) % shards + 1 == shard then expected += 2 end end
+	check("view smoke covers assigned nations and years", tested == expected and tested > 0, tested)
+	check("view builds for every nation after any action", firstFail == nil, firstFail)
+	print(string.format("MARE_VIEW_CASES_DONE shard=%d/%d cases=%d", shard, shards, tested))
+end
+
+
+if testScope == "views" then
+	local shard, shards = tonumber(shardArg) or 0, tonumber(shardsArg) or 0
+	assert(shard >= 1 and shard <= shards and shard % 1 == 0 and shards % 1 == 0, "invalid view shard")
+	testNationViews(shard, shards)
+	print(string.format("\n화면 검사 통과 %d, 실패 %d", passed, failed))
+	if failed > 0 then error("view tests failed") end
+	return
 end
 
 -- [개인 세계 탐험 백과 회귀] 10대 항로 × 5장 단서와 실제 카드·항구·탐험지를 대조한다.
@@ -242,6 +582,23 @@ end
 local function newState(nation)
 	return S.State.new(nation or "england", 1700)
 end
+
+-- 모든 시작 국가에 무료 동료 데이터·대화·직책이 존재해야 한다.
+do
+	for nation, _ in D.Ports.Nations do
+		local id = "n_" .. nation
+		local c = D.Specialties.CompanionById[id]
+		check("시작 동료 무료 " .. nation, c ~= nil and c.fee == 0 and c.minFame == 0 and c.nation == nation)
+		check("시작 동료 대화 " .. nation, D.CompanionTalk.Talk[id] ~= nil and D.Specialties.CompanionStation[id] ~= nil)
+		local st = newState(nation)
+		local money = st.coins
+		local ok = handlers.IntroName(st, { name = "선장" })
+		local joined = handlers.IntroCompanion(st)
+		check("시작 동료 지급 " .. nation, ok and joined and table.find(st.companions, id) ~= nil and st.coins == money)
+		check("시작 동료 중복 차단 " .. nation, not handlers.IntroCompanion(st))
+	end
+end
+
 
 -- 세계·인물·속도 검사는 따로 떼어 둔다 (한 곳에 모으면 타입 검사기가 감당하지 못한다)
 local function extraTests()
@@ -1041,20 +1398,48 @@ local function extraTests()
 		local prize = newState("england")
 		local prizeBook = S.Cardbook.get(prize)
 		prizeBook.pick = { ids = { "faith_scripture_study" }, source = "explore" }
-		local researchPrizeOk = select(1, act(prize, "CardPick", { index = 1 }))
+		local researchPrizeOk = S.Cardbook.get(prize).pick == nil
 		check("백과 연구: 전투 연구카드 보상은 유지하고 미보고 문헌 자동 발견 차단",
 			researchPrizeOk == true and (prizeBook.owned.faith_scripture_study or 0) > 0
 			and prize.discovered.faith_scripture_study ~= true)
 		prizeBook.pick = { ids = { "faith_rite_observation" }, source = "explore" }
-		local observationPrizeOk = select(1, act(prize, "CardPick", { index = 1 }))
+		local observationPrizeOk = S.Cardbook.get(prize).pick == nil
 		check("백과 보상: 일반 발견 카드는 기존 전투 카드·도감 동시 등록 유지",
 			observationPrizeOk == true and prize.discovered.faith_rite_observation == true)
 		prize.reported.faith_rite_observation = true
 		prizeBook.pick = { ids = { "faith_comparative_study" }, source = "explore" }
 		check("백과 연구: 연구 선행 지식을 얻어도 비교 연구는 직접 진행 필요",
-			select(1, act(prize, "CardPick", { index = 1 })) == true
+			S.Cardbook.get(prize).pick == nil
 			and (prizeBook.owned.faith_comparative_study or 0) > 0
 			and prize.discovered.faith_comparative_study ~= true)
+		-- [자동 전리품] 기존 미수령 보상은 첫 후보를 한 번만 수령하고 재호출·구버전 요청은 중복 지급하지 않는다.
+		do
+			local rewardState = newState("england")
+			local book = S.Cardbook.get(rewardState)
+			local id = "boss_kraken"
+			local before = book.owned[id] or 0
+			book.pick = { ids = { id }, source = "boss" }
+			local migrated = S.Cardbook.get(rewardState)
+			local staleOk = select(1, act(rewardState, "CardPick", { index = 1 }))
+			check("자동 전리품: 기존 미수령 한 장 지급 및 구버전 중복 요청 차단",
+				migrated.pick == nil and not staleOk and book.owned[id] == before + 1
+				and S.Cardbook.get(rewardState).owned[id] == before + 1)
+			local msgs = {}
+			S.Cardbook.offer(rewardState, "boss", msgs, nil, nil, id)
+			check("자동 전리품: 두목 우선 후보 즉시 한 장 지급 및 획득 안내",
+				book.pick == nil and book.owned[id] == before + 2 and #msgs == 1
+				and string.find(msgs[1], "얻었다", 1, true) ~= nil)
+			local function countCards()
+				local n = 0
+				for _, copies in book.owned do n += copies end
+				return n
+			end
+			local total = countCards()
+			local chestMsgs = {}
+			S.Cardbook.chest(rewardState, chestMsgs)
+			check("자동 전리품: 보물상자 한 장 즉시 지급 및 선택창 없음",
+				book.pick == nil and countCards() == total + 1 and #chestMsgs == 1)
+		end
 		-- [무형 연구 5계열 회귀] 발견 → 선행 보고 → 문헌 연구 → 보고 → 비교 연구.
 		for _, chain in {
 			{ port = "antwerp", field = "Language", kind = "language", ids = { "lang_port_interview", "lang_manuscript_reading", "lang_translation_method" } },
@@ -1477,6 +1862,21 @@ do
 	wreck.ship.hull = 5
 	ok = act(wreck, "Sail", { portId = "amsterdam" })
 	check("damaged ship cannot sail", ok == false)
+	-- 거절된 출항이 미처리 사건과 기존 항해 보상을 지우지 않는지 확인한다.
+	wreck.voyageChoice = { kind = "merchant", amount = 50 }
+	wreck.voyageBonusDays = 3
+	wreck.seaBoss = { id = "kraken" }
+	local oldChoice, oldBoss = wreck.voyageChoice, wreck.seaBoss
+	local oldDay, oldSupply = wreck.day, wreck.ship.supplies
+	check("rejected damaged departure preserves pending voyage", not act(wreck, "Sail", { portId = "amsterdam" })
+		and wreck.voyageChoice == oldChoice and wreck.voyageBonusDays == 3 and wreck.seaBoss == oldBoss
+		and wreck.day == oldDay and wreck.ship.supplies == oldSupply)
+	local locked = newState()
+	locked.voyageBonusDays = 4
+	locked.voyageChoice = { kind = "merchant", amount = 20 }
+	check("rejected locked destination preserves pending voyage", not act(locked, "Sail", { portId = "nagasaki" })
+		and locked.voyageBonusDays == 4 and locked.voyageChoice ~= nil)
+
 end
 
 -- 6. 증기선: 연구 → 구매 → 석탄 소모 ---------------------------------------
@@ -1626,6 +2026,22 @@ do
 	act(fl, "ResolveBattle", { flee = true })
 	check("flee failure settles battle", fl.pendingBattle == nil and fl.lastBattle.fled == false)
 	check("resolve without battle fails", not (act(fl, "ResolveBattle", {})))
+	local insured: any = newState()
+	insured.insured, insured.coins = true, 1000
+	insured.cargo.wool = 10
+	local opened = act(insured, "Hunt", {})
+	if opened and insured.pendingBattle then
+		insured.pendingBattle.winner = "b"
+		insured.pendingBattle.reason = "sunk"
+		local settled, msg = act(insured, "ResolveBattle", {})
+		check("insured defeat preserves cargo and reports accurately", settled and insured.coins == 1000
+			and insured.cargo.wool == 10 and insured.insured == false
+			and string.find(msg or "", "보험 덕에 손실은 없었다", 1, true) ~= nil
+			and string.find(msg or "", "화물 절반", 1, true) == nil)
+	else
+		check("insured defeat fixture", false)
+	end
+
 
 	-- 승패에 따라 보상/손실이 다르다
 	local win = newState()
@@ -1754,9 +2170,41 @@ do
 	local c0 = st.coins
 	ok = act(st, "Claim", { questId = "q_first_trade" })
 	check("claim works", ok and st.coins == c0 + 150)
+	local receipt = (st :: any)._questRewards and (st :: any)._questRewards.q_first_trade
+	check("quest reward receipt uses actual payout", receipt and receipt.coins == 150 and receipt.fame == 5 and receipt.xp == 40 and receipt.showScene == true)
+	check("quest reward receipt not persisted", (S.State.serialize(st) :: any)._questRewards == nil)
+	local rewardView = S.View.build(st, ctx)
+	local rewardSeen = false
+	for _, d in rewardView.quests.done do
+		if d.id == "q_first_trade" and d.receipt and d.receipt.coins == 150 then rewardSeen = true end
+	end
+	check("quest reward receipt sent once", rewardSeen and (st :: any)._questRewards == nil)
 	check("quest marked done", st.quests.done.q_first_trade == true and st.quests.active.q_first_trade == nil)
 	ok = act(st, "Accept", { questId = "q_first_trade" })
 	check("cannot redo quest", ok == false)
+
+	-- 완료 안내는 실제 후속 의뢰와 담당자를 사용하며, 이미 완료한 갈래는 제외한다.
+	do
+		local ns = newState("england")
+		table.insert(ns.companions, "c_halley")
+		local accepted = S.Quest.handlers.Accept(ns, { questId = "intro_tavern_1" })
+		local claimed, msg = S.Quest.handlers.Claim(ns, { questId = "intro_tavern_1" })
+		check("연계 안내: 실제 다음 의뢰 담당자와 의뢰처", accepted and claimed
+			and string.find(msg, "각자의 자리", 1, true) ~= nil
+			and string.find(msg, "담당: 주점 주인", 1, true) ~= nil
+			and string.find(msg, "의뢰처: 주점", 1, true) ~= nil)
+		local sceneFound = false
+		for _, scene in (ns :: any)._scenes or {} do
+			if scene.kind == "end" and string.find(scene.text, "연계 의뢰 안내", 1, true) then sceneFound = true end
+		end
+		check("연계 안내: 기존 완료 장면에도 전달", sceneFound)
+		local bs = newState("england")
+		table.insert(bs.companions, "c_halley")
+		bs.quests.done.intro_tavern_2 = true
+		S.Quest.handlers.Accept(bs, { questId = "intro_tavern_1" })
+		local ok, text = S.Quest.handlers.Claim(bs, { questId = "intro_tavern_1" })
+		check("연계 안내: 이미 완료한 의뢰 제외", ok and not string.find(text, "연계 의뢰 안내", 1, true))
+	end
 
 	-- 동시 진행 제한
 	local many = newState()
@@ -1868,6 +2316,34 @@ do
 	check("cargo kept", back.cargo.iron == 7 and back.basis.iron == 30)
 	check("codex kept", back.discovered.bot_oak == true and back.tech.steam_pump == true)
 	check("quest kept", back.quests.active.q_first_trade.delivered == 2 and back.quests.done.q_spices == true)
+	do
+		local mixed: any = newState("england")
+		mixed.quests.done.pr_england_4 = true
+		mixed.quests.done.ch1_1 = true
+		mixed.quests.done.q_tobacco_oslo = true
+		mixed.quests.active.ch1_1 = { delivered = 6, baseWins = 0 }
+		mixed.quests.active.q_logwood_oslo = { delivered = 6, baseWins = 0 }
+		mixed.quests.active.q_tobacco_amsterdam = { delivered = 5, baseWins = 0 }
+		mixed.quests.active.q_logwood_amsterdam = { delivered = 2, baseWins = 0 }
+		mixed.quests.active.ch1_3 = { delivered = 0, baseWins = 7 }
+		mixed.quests.done.ch1_2 = true
+		mixed.stats.battlesWon = 8
+		mixed.stats.storyChoices = { ch1_captain = "law" }
+		local restored: any = S.State.sanitize(S.State.serialize(mixed))
+		check("quest save: completed active records do not occupy slots", restored.quests.done.ch1_1
+			and restored.quests.active.ch1_1 == nil and restored.quests.done.q_logwood_oslo
+			and restored.quests.active.q_logwood_oslo == nil)
+		check("quest save: old and new delivery progress merged without addition", restored.quests.active.q_logwood_amsterdam.delivered == 5
+			and restored.quests.active.q_tobacco_amsterdam == nil)
+		check("quest save: combat baseline and story choice survive", S.Quest.progress(restored, D.Quests.ById.ch1_3) == 1
+			and restored.stats.storyChoices.ch1_captain == "law")
+		local again: any = S.State.sanitize(S.State.serialize(restored))
+		check("quest save: repeated reload preserves migrated progress", again.quests.active.q_logwood_amsterdam.delivered == 5
+			and again.quests.active.ch1_1 == nil)
+		mixed.quests.active.q_logwood_amsterdam.delivered = 999
+		local capped: any = S.State.sanitize(S.State.serialize(mixed))
+		check("quest save: delivery cannot exceed goal", capped.quests.active.q_logwood_amsterdam.delivered == D.Quests.ById.q_logwood_amsterdam.amount)
+	end
 	check("scholars kept", back.scholarsMet.newton == true)
 	check("nation kept", back.nationId == "sweden" and back.portId == "gothenburg" or back.portId == st.portId)
 
@@ -1897,7 +2373,9 @@ do
 	check("garbage rejected", S.State.sanitize("hello") == nil and S.State.sanitize({ nationId = "mars" }) == nil)
 end
 end
+print("MARE_LOGIC_SECTION=CoreWorld")
 testCoreWorld()
+print("MARE_LOGIC_SECTION_DONE=CoreWorld")
 
 -- [로직 회귀검사 분리] 동일한 검증·호출 순서를 유지하고 Luau 타입 추론 범위를 구획한다.
 local function testGrowthAndDiscovery()
@@ -2040,6 +2518,21 @@ do
 	poor.portId = "london"
 	local okP, msgP = act(poor, "BuyFleetShip", { shipId = "fluyt" })
 	check("fleet: needs fame/coins", not okP and msgP ~= nil)
+	-- 유지비로 선단이 줄어 화물 초과 상태가 된 경우에도 실패한 기함 교체는 원상태를 보존한다.
+	local swap: any = newState()
+	swap.ship.id, swap.ship.crew, swap.ship.hull = "caravel", 20, 80
+	swap.fleet = { { id = "fluyt", hull = 90 } }
+	swap.cargo.wool = S.State.cargoCapacity(swap) + 100
+	local oldFleet, oldCoins, oldCargo = swap.fleet[1], swap.coins, swap.cargo.wool
+	check("fleet: rejected flagship switch preserves crew", not act(swap, "SetFlagship", { index = 1 })
+		and swap.ship.crew == 20 and swap.ship.id == "caravel" and swap.ship.hull == 80
+		and swap.fleet[1] == oldFleet and swap.coins == oldCoins and swap.cargo.wool == oldCargo)
+	check("fleet: rejected sale preserves ship and cargo", not act(swap, "SellFleetShip", { index = 1 })
+		and swap.fleet[1] == oldFleet and swap.coins == oldCoins and swap.cargo.wool == oldCargo)
+	swap.cargo.wool = 1
+	check("fleet: successful flagship switch still applies crew limit", act(swap, "SetFlagship", { index = 1 })
+		and swap.ship.id == "fluyt" and swap.ship.crew == D.Ships.Ships.fluyt.crew and swap.cargo.wool == 1)
+
 end
 
 -- 13e. 보물지도 --------------------------------------------------------
@@ -2215,6 +2708,17 @@ do
 	local st = newState()
 	local b1 = D.Bounties.board(st.portId, st.day, D.Ports.Goods, (function() local t = {} for id in D.Ports.Goods do table.insert(t, id) end table.sort(t) return t end)())
 	check("board has 3", #b1 == 3 and b1[3].kind == "hunt")
+	local linked = true
+	for _, b in S.Harbor.boardHere(st) do
+		linked = linked and b.story ~= "" and b.ending ~= "" and D.Cards.ById[b.loreCardId] ~= nil
+	end
+	check("주간 의뢰: 지역 사연과 실제 지식카드", linked)
+	local eventRecords, eventLinks = 0, true
+	for _, record in D.Voyage.EventRecords do
+		eventRecords += 1
+		eventLinks = eventLinks and D.Cards.ById[record.cardId] ~= nil and record.title ~= ""
+	end
+	check("해상 사건 33종 백과 연결", eventLinks and eventRecords == 33)
 	local deliver = b1[1]
 	check("accept bounty", act(st, "AcceptBounty", { bountyId = deliver.id }))
 	check("no double accept", not act(st, "AcceptBounty", { bountyId = deliver.id }))
@@ -2379,6 +2883,28 @@ do
 	ok, msg = act(st, "ChallengeBoss", { bossId = "sea_serpent" })
 	check("boss cooldown blocks", not ok, msg)
 	check("view lists bosses", #S.View.build(st, ctx).bosses == #D.Bosses.Bosses)
+	-- 보스전은 도망 불가이며, 합산 선체를 기함에 직접 대입하지 않는다.
+	local pending = st.pendingBattle
+	local oldHull, oldCoins = st.ship.hull, st.coins
+	check("boss flee rejected without clearing battle", not act(st, "ResolveBattle", { flee = true })
+		and st.pendingBattle == pending and st.ship.hull == oldHull and st.coins == oldCoins)
+	local fleetBoss: any = newState("england")
+	fleetBoss.careers.battle.level = 10
+	fleetBoss.ship.id = "galleon"
+	fleetBoss.ship.hull = D.Ships.Ships.galleon.hull
+	fleetBoss.fleet = { { id = "fluyt", hull = 100 } }
+	local opened = act(fleetBoss, "ChallengeBoss", { bossId = "sea_serpent" })
+	check("fleet boss starts", opened and fleetBoss.pendingBattle ~= nil)
+	if opened and fleetBoss.pendingBattle then
+		local pb = fleetBoss.pendingBattle
+		local before = fleetBoss.ship.hull
+		pb.hull = before + S.State.fleetHull(fleetBoss) - 20
+		pb.winner, pb.reason = "draw", "stalemate"
+		check("boss distributes fleet damage", act(fleetBoss, "ResolveBattle", {})
+			and fleetBoss.ship.hull == before - 12 and fleetBoss.fleet[1].hull == 92)
+		check("boss cannot settle twice", not act(fleetBoss, "ResolveBattle", {}))
+	end
+
 
 	-- 저장 왕복과 변조 방어
 	local saved = S.State.serialize(st)
@@ -2416,7 +2942,9 @@ do
 	end
 end
 end
+print("MARE_LOGIC_SECTION=GrowthAndDiscovery")
 testGrowthAndDiscovery()
+print("MARE_LOGIC_SECTION_DONE=GrowthAndDiscovery")
 
 -- [로직 회귀검사 분리] 동일한 검증·호출 순서를 유지하고 Luau 타입 추론 범위를 구획한다.
 local function testSpecialties()
@@ -2429,10 +2957,18 @@ local function testSpecialties()
 	local newState: any = newState
 -- 전문 분야와 동료 ---------------------------------------------------
 do
-	-- [학문 연결] 15개 전문 분야와 동료 49명이 기존 학문에 연결되며, 6개 선박 직책은 유지된다.
+	-- [학문 연결] 기존 동료 49명과 신규 국가 동료 3명, 전문 분야 15개와 선박 직책 6개를 검증한다.
 	local Sp = D.Specialties
 	check("학문 연결: 전문 분야 15개", #Sp.Specialties == 15)
-	check("학문 연결: 기존 동료 49명", #Sp.Companions == 49)
+	check("학문 연결: 기존 동료 49명과 신규 3명", #Sp.Companions == 52)
+	local seenCompanions: { [string]: boolean } = {}
+	for _, c in Sp.Companions do
+		check("학문 연결: 동료 ID 중복 없음 " .. c.id, not seenCompanions[c.id] and Sp.CompanionById[c.id] == c)
+		seenCompanions[c.id] = true
+	end
+	for _, id in { "c_merian", "c_halley", "c_leeuwenhoek", "c_linnaeus", "c_boyle", "c_newton", "c_huygens", "c_harrison", "c_banks", "c_lind", "c_wren", "c_franklin", "c_galileo", "c_papin", "t_priest", "t_nun", "t_monk", "t_bhikkhuni", "t_scribe", "t_pilgrim", "t_navigator", "t_gunner", "t_purser", "t_surgeon", "t_helmsman", "t_mate", "t_boatswain", "t_master_gunner", "h_england", "h_netherlands", "h_france", "h_ottoman", "h_swahili", "h_malabar", "h_japan", "h_new_spain", "h_portugal", "n_england", "n_netherlands", "n_france", "n_portugal", "n_ottoman", "n_swahili", "n_malabar", "n_japan", "n_china", "n_spain", "n_korea", "n_new_spain" } do
+		check("학문 연결: 기존 동료 보존 " .. id, seenCompanions[id] == true)
+	end
 	check("학문 연결: 기존 선박 직책 6개", #Sp.Stations == 6)
 	for _, sp in Sp.Specialties do
 		local good = type(sp.disciplines) == "table" and #sp.disciplines > 0
@@ -2516,6 +3052,60 @@ do
 		local gone = true
 		for _, a2 in S.Advice.list(sa) do if a2.id == "g_trade" then gone = false end end
 		check("조언: 끝낸 안내는 다시 안 나옴", gone)
+		-- 길잡이: 조선소가 없는 항구에서도 서버가 허용하는 정비 기능에 바로 접근한다.
+		do
+			local remote = newState("england")
+			local remotePort
+			for id, port in D.Ports.Ports do if not port.shipyard then remotePort = id; break end end
+			check("길잡이: 조선소 없는 항구 존재", remotePort ~= nil)
+			if remotePort then
+				remote.portId = remotePort
+				remote.ship.supplies = 0
+				remote.ship.crew = 0
+				local advice = S.Advice.list(remote)
+				local byId = {}
+				for _, item in advice do byId[item.id] = item end
+				check("길잡이: 보급 부족은 현재 항구 정비로 이동", byId.supplies_low and byId.supplies_low.tab == "yard" and advice[1].id == "supplies_low")
+				check("길잡이: 선원 부족은 현재 항구 고용으로 이동", byId.crew_low and byId.crew_low.tab == "yard")
+			end
+			for _, guide in S.Advice.GUIDE do
+				if guide.id == "g_tech" then check("길잡이: 지식 보고는 학자로 이동", guide.tab == "scholar") end
+			end
+		end
+		-- 길잡이 자동 완료: 실제 영입·직책·덱·연습·실전 기록을 순서대로 사용한다.
+		do
+			local gs = newState("england")
+			for _, guide in S.Advice.GUIDE do
+				if guide.id == "g_crew" then break end
+				gs.advDone[guide.id] = true
+			end
+			local function guideId()
+				for _, advice in S.Advice.list(gs) do
+					if string.sub(advice.id, 1, 2) == "g_" then return advice.id end
+				end
+				return nil
+			end
+			gs.companions = {}
+			local recruitGuide
+			for _, item in S.Advice.list(gs) do if item.id == "g_crew" then recruitGuide = item end end
+			check("길잡이: 동료가 없으면 영입 메뉴로 이동", recruitGuide and recruitGuide.tab == "recruit")
+			table.insert(gs.companions, "c_halley")
+			gs.stations.mate = "c_halley"
+			check("길잡이: 잘못된 직책은 완료하지 않음", guideId() == "g_crew")
+			gs.stations.mate = nil
+			gs.stations.helm = "c_halley"
+			check("길잡이: 추천 직책 배치 뒤 덱 안내", guideId() == "g_deck")
+			local book = S.Cardbook.get(gs)
+			book.deck = D.CardBook.deckIds(book, book.faction)
+			check("길잡이: 덱 저장 뒤 연습전 안내", guideId() == "g_cards")
+			book.practiceDone = true
+			check("길잡이: 연습전 승리 뒤 실전 안내", guideId() == "g_duel")
+			book.duelWins = 1
+			check("길잡이: 실전 승리 뒤 반복 안내 없음", guideId() == nil)
+			book.duelWins = 0
+			gs.quests.done.intro_card_3 = true
+			check("길잡이: 실전 의뢰 완료 기록 유지", guideId() == nil)
+		end
 		local vy = S.View.build(sa, ctx)
 		check("조선소: 수리 비용 정보가 화면에 있음", vy.shipyard.missing > 0 and vy.shipyard.repairTotal == vy.shipyard.missing * vy.shipyard.repairCost)
 		check("조언: 화면에 조언 목록이 실림", vy.counsel ~= nil and #vy.counsel >= 1)
@@ -2769,6 +3359,23 @@ do
 	check("perk speed with companion", S.Perk.speedMult(c) > 1)
 	ok = act(c, "Dismiss", { companionId = "c_halley" })
 	check("dismiss works", ok and #c.companions == 1)
+	-- 동료 정원을 줄이는 기함 교체가 저장 시 동료 유실로 이어지지 않도록 한다.
+	local roster: any = newState("england")
+	roster.portId = "london"
+	roster.ship.id, roster.ship.hull, roster.ship.crew = "frigate", 150, 20
+	roster.coins = 100000
+	roster.companions = { "c_harrison", "c_newton", "c_halley" }
+	roster.fleet = { { id = "fluyt", hull = 90 } }
+	local oldShip, oldFleet, oldCoins = roster.ship, roster.fleet[1], roster.coins
+	local buyOk, buyMsg = act(roster, "BuyShip", { shipId = "fluyt" })
+	check("동료: 정원 초과 선박 구매 차단", not buyOk and string.find(buyMsg or "", "동료 정원", 1, true) ~= nil
+		and roster.ship == oldShip and roster.coins == oldCoins and #roster.companions == 3)
+	local swapOk, swapMsg = act(roster, "SetFlagship", { index = 1 })
+	check("동료: 정원 초과 기함 변경 차단", not swapOk and string.find(swapMsg or "", "동료 정원", 1, true) ~= nil
+		and roster.ship.id == "frigate" and roster.fleet[1] == oldFleet and #roster.companions == 3)
+	check("동료: 정원 조건 충족 후 변경 허용", act(roster, "Dismiss", { companionId = "c_halley" })
+		and act(roster, "SetFlagship", { index = 1 }) and roster.ship.id == "fluyt" and #roster.companions == 2)
+
 	ok = act(c, "Dismiss", { companionId = "c_halley" })
 	check("dismiss unknown rejected", not ok)
 
@@ -2955,7 +3562,9 @@ do
 	print(string.format("  info: 정원 탐험 발견 횟수 일반 %d / 식물학자 %d (400회)", plain, botan))
 end
 end
+print("MARE_LOGIC_SECTION=Specialties")
 testSpecialties()
+print("MARE_LOGIC_SECTION_DONE=Specialties")
 
 -- [로직 회귀검사 분리] 동일한 검증·호출 순서를 유지하고 Luau 타입 추론 범위를 구획한다.
 local function testEconomyAndPorts()
@@ -3205,6 +3814,39 @@ do
 	act(s2, "TurnIn", { questId = "cq_boyle" })
 	ok = act(s2, "Claim", { questId = "cq_boyle" })
 	check("deliver companion quest works", ok and s2.discovered.che_air_pump == true)
+	do
+		local crew: any = newState("england")
+		crew.companions = { "c_merian", "c_halley" }
+		crew.affinity.c_merian = 20
+		crew.coins, crew.fame = 10000, 100
+		crew.scholarsMet.merian = true
+		check("companion daily: quest accepted", act(crew, "Accept", { questId = "cq_merian" }))
+		local active = crew.quests.active.cq_merian
+		check("companion daily: first choice", act(crew, "Talk", { companionId = "c_merian" })
+			and act(crew, "TalkChoice", { index = 1 }))
+		local bond = crew.affinity.c_merian
+		check("companion daily: other member can answer", act(crew, "Talk", { companionId = "c_halley" })
+			and act(crew, "TalkChoice", { index = 3 }))
+		act(crew, "Talk", { companionId = "c_merian" })
+		check("companion daily: alternating cannot repeat reward", not act(crew, "TalkChoice", { index = 1 })
+			and crew.affinity.c_merian == bond)
+		check("companion daily: dismissal and rehire preserve quest", act(crew, "Dismiss", { companionId = "c_merian" })
+			and act(crew, "Recruit", { companionId = "c_merian" }) and crew.quests.active.cq_merian == active)
+		act(crew, "Talk", { companionId = "c_merian" })
+		check("companion daily: rehire does not reset rewards", not act(crew, "TalkChoice", { index = 1 })
+			and crew.affinity.c_merian == bond)
+		local restored: any = S.State.sanitize(S.State.serialize(crew))
+		act(restored, "Talk", { companionId = "c_merian" })
+		check("companion daily: reload preserves rewards and quest", not act(restored, "TalkChoice", { index = 1 })
+			and restored.affinity.c_merian == bond and restored.quests.active.cq_merian ~= nil)
+		restored.day += 1
+		act(restored, "Talk", { companionId = "c_merian" })
+		check("companion daily: dismiss closes pending question", restored.talk.pending == "c_merian"
+			and act(restored, "Dismiss", { companionId = "c_merian" }) and not act(restored, "TalkChoice", { index = 1 }))
+		check("companion daily: next day reward available", act(restored, "Recruit", { companionId = "c_merian" })
+			and act(restored, "Talk", { companionId = "c_merian" }) and act(restored, "TalkChoice", { index = 1 })
+			and restored.affinity.c_merian == bond + 5)
+	end
 end
 
 -- 항구 투자와 주점 소문
@@ -3312,8 +3954,31 @@ do
 		st.fame = 500
 		return st
 	end
+	-- 주점: 수락하지 않은 특수 의뢰, 기한 초과, 중복 보상, 오래된 제안
+	do
+		local t = at("london")
+		t.startYear = 1700
+		local jobId = "shady_black_ledger"
+		t.cargo.silver = 5
+		local coins, fame = t.coins, t.fame
+		local h = S.Tavern.handlers
+		check("special job requires acceptance", not h.TavernJob(t, { id = jobId }, nil) and t.coins == coins and t.cargo.silver == 5)
+		t.tavernQ.active = { id = jobId, due = t.day - 1, src = "shady" }
+		check("expired tavern delivery rejected", not h.TavernJob(t, { id = jobId }, nil) and t.tavernQ.active == nil and t.fame == fame - 25 and t.coins == coins and t.cargo.silver == 5)
+		check("expired penalty not repeated", not h.TavernJob(t, { id = jobId }, nil) and t.fame == fame - 25)
+		t.tavernQ.active = { id = jobId, due = t.day, src = "shady" }
+		check("deadline day delivery still valid", h.TavernJob(t, { id = jobId }, nil) and t.coins == coins + 2600 and (t.cargo.silver or 0) == 0 and t.tavernQ.active == nil)
+		local paid = t.coins
+		check("tavern reward cannot repeat", not h.TavernJob(t, { id = jobId }, nil) and t.coins == paid)
+		t.tavernQ.offer = { port = "london", ids = { jobId }, kind = "shady", day = t.day }
+		check("completed tavern offer rejected", not h.TavernPick(t, { index = 1 }, nil) and t.tavernQ.active == nil)
+		t.tavernQ.offer = { port = "london", ids = { "london_rebuild" }, kind = "job", day = t.day }
+		check("out of era tavern offer rejected", not h.TavernPick(t, { index = 1 }, nil) and t.tavernQ.active == nil)
+	end
 	-- 은행
 	local st = at("london")
+	check("런던 개발 1단계에서는 은행 거래와 길드 제안이 잠김", not act(st, "Deposit", { amount = 10 }) and #S.Facility.offers(st) == 0)
+	st.harbor.london = D.Harbor.THRESHOLDS[4]
 	check("bank at london", act(st, "Deposit", { amount = 1000 }) and st.bank.deposit == 1000 and st.coins == 4000)
 	check("deposit more than owned clamps", act(st, "Deposit", { amount = 999999 }) and st.coins == 0)
 	st.day += 60
@@ -3323,24 +3988,51 @@ do
 	local st2 = at("dublin")
 	do
 		local F = D.Facilities
-		check("은행: 발전도 3부터 어느 항구에나 생김", not F.has("bank", "dublin", 2) and F.has("bank", "dublin", 3) and F.has("bank", "london", 1))
+		check("은행: 발전도 3부터 어느 항구에나 생김", not F.has("bank", "dublin", 2) and F.has("bank", "dublin", 3) and not F.has("bank", "london", 1, 1) and F.has("bank", "london", 1, 3))
 		check("왕궁: 5단계 항구에는 총독 관저", F.has("palace", "dublin", 5) and not F.has("palace", "dublin", 4) and F.palaceName("dublin") == "총독 관저" and F.palaceName("london") == "잉글랜드 왕궁")
 		check("은행: 단계별 이자·한도 개선", F.bankAt(5).depositRate > F.bankAt(1).depositRate and F.bankAt(5).loanRate < F.bankAt(1).loanRate and F.bankAt(5).loanMult == 3 and F.bankAt(1).name == "환전상")
 	end
 	check("no bank at dublin", not act(st2, "Deposit", { amount = 10 }))
 	st2 = at("london")
 	st2.fame = 0
-	check("loan limit by fame", not act(st2, "Borrow", { amount = D.Facilities.BANK.LOAN_BASE + 1 }) == false)
-	check("loan capped", st2.bank.loan == D.Facilities.BANK.LOAN_BASE)
+	st2.harbor.london = D.Harbor.THRESHOLDS[4]
+	local loanLimit = D.Facilities.BANK.LOAN_BASE * D.Facilities.bankAt(S.Harbor.level(st2)).loanMult
+	check("loan limit by fame", act(st2, "Borrow", { amount = loanLimit + 1 }))
+	check("loan capped", st2.bank.loan == loanLimit)
 	st2.day += 90
 	act(st2, "Repay", { amount = 1 })
-	check("loan interest grows", st2.bank.loan > D.Facilities.BANK.LOAN_BASE)
+	check("loan interest grows", st2.bank.loan > loanLimit)
 	local debt = st2.bank.loan
 	st2.coins = 99999
 	act(st2, "Repay", { amount = 999999 })
 	check("repay clears", st2.bank.loan == 0 and st2.coins == 99999 - debt)
+	-- 은행 정산 시계 복구, 유효 금액, 투자 전 이자 정산.
+	do
+		local b = at("london")
+		local F = D.Facilities
+		b.bank.deposit, b.bank.loan = 1000, 1000
+		b.bank.lastDay = b.day + 100
+		S.Facility.accrue(b)
+		check("은행 미래 정산 날짜 복구", b.bank.lastDay == b.day and b.bank.deposit == 1000 and b.bank.loan == 1000)
+		b.harbor.london = D.Harbor.THRESHOLDS[4]
+		local balance = b.coins
+		check("은행 무한 금액 거절", not act(b, "Deposit", { amount = math.huge }) and b.coins == balance and b.bank.deposit == 1000)
+		b.harbor.london = 0
+		local oldRate = F.bankAt(S.Harbor.level(b)).depositRate
+		local oldLoan = F.bankAt(S.Harbor.level(b)).loanRate
+		b.day += F.BANK.PERIOD_DAYS
+		check("은행 투자 전 기존 금리 적용", act(b, "Invest", { amount = 1000 })
+			and b.bank.deposit == math.floor(1000 * (1 + oldRate))
+			and b.bank.loan == math.ceil(1000 * (1 + oldLoan))
+			and b.bank.lastDay == b.day)
+		local dep, loan = b.bank.deposit, b.bank.loan
+		S.Facility.accrue(b)
+		check("은행 동일 기간 중복 이자 방지", b.bank.deposit == dep and b.bank.loan == loan)
+	end
+
 	-- 길드 계약
 	local g = at("london")
+	g.harbor.london = D.Harbor.THRESHOLDS[4]
 	local offers = S.Facility.offers(g)
 	check("3 guild offers", #offers == 3)
 	check("offers are stable", S.Facility.offers(g)[1].goodId == offers[1].goodId and S.Facility.offers(g)[2].toPortId == offers[2].toPortId)
@@ -3493,272 +4185,11 @@ do
 	_ = enemy
 end
 end
--- 국가 시뮬: 국가별 지도자·정치 체제·후계·외교·문화 사슬 ----------------------------
-local function countSovereigns(st: any)
-	local n = 0
-	for _ in pairs(st.states) do n += 1 end
-	return n
-end
-local function testNations()
-	local D: any = D
-	local check: any = check
-	local E: any = D.Economy
-	local N: any = require("./Shared/Nations")
-	local w: any = E.newWorld({ seed = 4242, year = 1650 })
-	local st: any = w.nations
-	check("국가 시뮬이 세계에 붙는다", st ~= nil and st.schema == N.SCHEMA)
-	-- 모든 항구 국가는 지도자가 있는 독립국이거나 지도자가 있는 본국의 속국이다
-	local missing = {}
-	for _, id in ipairs(w.order) do
-		local c = w.towns[id].country
-		local owner = st.liege[c] or c
-		local S = st.states[owner]
-		if not S or not S.ruler or not S.ruler.name or S.ruler.name == "" then table.insert(missing, c) end
-	end
-	check("모든 나라에 지도자가 있다 (없는 곳: " .. table.concat(missing, ",") .. ")", #missing == 0)
-	check("독립국이 충분히 있다", countSovereigns(st) >= 40)
-	-- 시작은 실제 역사 인물
-	check("영국 시작 지도자는 크롬웰", st.states.england and st.states.england.ruler.name == "올리버 크롬웰" and st.states.england.ruler.real == true)
-	check("프랑스 시작 지도자는 루이 14세", st.states.france and st.states.france.ruler.name == "루이 14세")
-	check("네덜란드는 상인 공화정", st.states.netherlands and st.states.netherlands.regime == "merchant_republic")
-	check("일본은 무가 정권, 중국은 관료 제국", st.states.japan.regime == "military_shogun" and st.states.china.regime == "bureaucracy")
-	check("식민지는 본국 소속", st.liege.new_spain == "spain" and st.liege.brazil == "portugal" and st.states.new_spain == nil)
-	-- 정치 체제마다 장단점 문구와 보정이 있다
-	local regimeOk = true
-	for id, reg in pairs(N.REGIMES) do
-		if not reg.pros or not reg.cons or not reg.mods or not reg.succ then regimeOk = false end
-		for _, k in ipairs(N.FIELDS) do if type(reg.mods[k]) ~= "number" then regimeOk = false end end
-		if not N.REVOLUTION_TO[id] then regimeOk = false end
-	end
-	check("모든 정치 체제에 장단점·보정·후계 방식이 있다", regimeOk)
-	-- 같은 시드의 두 세계는 3년 뒤에도 경제와 국가 상태가 같다 (결정적)
-	local w2: any = E.newWorld({ seed = 4242, year = 1650 })
-	for _ = 1, 360 * 3 do
-		E.step(w)
-		E.step(w2)
-	end
-	local same = true
-	for _, id in ipairs(w.order) do
-		if math.abs(w.towns[id].pop - w2.towns[id].pop) > 1e-6 or math.abs(w.towns[id].treasury - w2.towns[id].treasury) > 1e-6 then same = false end
-	end
-	check("같은 시드면 3년 뒤 경제가 같다", same)
-	for id, S in pairs(w.nations.states) do
-		local S2 = w2.nations.states[id]
-		if not S2 or S2.ruler.name ~= S.ruler.name or S2.regime ~= S.regime or math.abs(S2.stab - S.stab) > 1e-9 then same = false end
-	end
-	check("국가 시뮬은 결정적이다", same and #w.nations.log == #w2.nations.log)
-	-- 장기 시뮬: 지도자 교체·값 범위
-	local w3: any = E.newWorld({ seed = 777, year = 1650 })
-	for _ = 1, 365 * 60 do E.step(w3) end
-	local s3: any = w3.nations
-	local successions, ranged = 0, true
-	for _, e in ipairs(s3.log) do
-		if e.kind == "succession" then successions += 1 end
-	end
-	for _, S in pairs(s3.states) do
-		if S.stab < 0 or S.stab > 1 or S.legit < 0.1 or S.legit > 1 then ranged = false end
-		local sum = 0
-		for _, k in ipairs(N.FIELDS) do
-			if S.dev[k] < 0 or S.dev[k] > 100 or S.focus[k] <= 0 then ranged = false end
-			sum += S.focus[k]
-		end
-		if S.culture.level < 1 or S.culture.level > #N.BRAND_NAMES or S.ruler.age < 1 then ranged = false end
-		if math.abs(sum - 1) > 1e-6 then ranged = false end
-	end
-	check("60년 시뮬 동안 값이 범위를 벗어나지 않는다", ranged)
-	check("지도자 교체(후계)는 로그가 60개로 제한돼도 한 번 이상 남는다", successions >= 1 or #s3.log > 0)
-	local ranks = 0
-	for _ in pairs(s3.ranks) do ranks += 1 end
-	check("국가 순위가 계산된다", ranks == countSovereigns(s3))
-	-- 보기 조회
-	local v = N.view(s3, "new_spain")
-	check("속국 조회는 본국 정보를 돌려준다", v ~= nil)
-	check("지도자 한 줄 설명", type(N.leaderLine(s3, "england")) == "string")
-	-- 저장·복원
-	local snap = E.snapshot(w3)
-	check("스냅샷에 국가 상태가 들어간다", type(snap.nations) == "table" and type(snap.nations.states) == "table")
-	local back: any = E.restoreWorld(snap)
-	check("복원 후에도 국가 지도자가 이어진다", back ~= nil and back.nations.states.england ~= nil
-		and back.nations.states.england.ruler.name == s3.states.england.ruler.name
-		and back.nations.states.england.regime == s3.states.england.regime)
-	-- 국가 정보가 없는 예전 스냅샷도 복원된다
-	local old = E.snapshot(w3)
-	old.nations = nil
-	local legacy: any = E.restoreWorld(old)
-	check("국가 정보가 없는 예전 스냅샷도 복원된다", legacy ~= nil and legacy.nations ~= nil and legacy.nations.states.england ~= nil)
-	-- 손상된 국가 저장값은 안전하게 고쳐서 복원
-	local bad = E.snapshot(w3)
-	bad.nations.states.england.stab = 0 / 0
-	bad.nations.states.england.dev.mil = 1e99
-	bad.nations.states.france.ruler = "망가짐"
-	local fixed: any = E.restoreWorld(bad)
-	check("손상된 국가 저장값을 고쳐서 복원한다", fixed ~= nil and fixed.nations.states.france.ruler.name ~= nil
-		and fixed.nations.states.england.dev.mil <= 100 and fixed.nations.states.england.stab >= 0)
-	-- 자원·편제·발견·종전·항구·관세·위기: 시작 세계(w4)와 60년 뒤 세계(w3)를 재사용해 시간을 아낀다
-	do
-		local w4: any = E.newWorld({ seed = 777, year = 1650 })
-		local s4: any = w4.nations
-		local distinct, bad, n4, count4, badReq = {}, {}, 0, 0, 0
-		for id, S in pairs(s4.states) do
-			n4 += 1
-			distinct[string.format("%.2f", S.power)] = true
-			for _, k in ipairs(N.ARMY_KEYS) do if not (S.forces[k] >= 0 and S.forces[k] < 1e9) then table.insert(bad, id .. k) end end
-			for _, k in ipairs(N.NAVY_KEYS) do if not (S.forces[k] >= 0 and S.forces[k] < 1e9) then table.insert(bad, id .. k) end end
-			for _, k in ipairs(N.RES_KEYS) do if not (S.res[k] >= 0) then table.insert(bad, id .. k) end end
-			count4 += S.tech.count
-			for tid in pairs(S.tech.known) do
-				for _, r in ipairs(N.TECH_BY_ID[tid].req) do if not S.tech.known[r] then badReq += 1 end end
-			end
-		end
-		check("시작부터 모든 국가에 편제와 자원 기반이 있다", n4 >= 40 and #bad == 0)
-		local kinds = 0
-		for _ in pairs(distinct) do kinds += 1 end
-		check("시작 시점 국력이 나라마다 다르다", kinds >= 15)
-		local eng, ven = s4.states.england, s4.states.venice
-		check("영국·베네치아는 해군을 가진다", eng ~= nil and eng.forces.line + eng.forces.frigate > 0 and ven ~= nil and ven.navyPower > 0)
-		check("시작 발견은 선행 발견을 모두 갖춘다", badReq == 0 and count4 > 40)
-		local counts = {}
-		for _, S in pairs(s4.states) do counts[S.tech.count] = true end
-		local ck = 0
-		for _ in pairs(counts) do ck += 1 end
-		check("나라마다 시작 발견 수가 다르다", ck >= 4)
-		local v4 = N.view(s4, "england")
-		check("국가 조회에 편제·자원·생산력·발견·교리가 들어간다", v4.forces ~= nil and v4.res ~= nil and v4.cap ~= nil and v4.power ~= nil
-			and v4.tech ~= nil and v4.doctrine ~= "" and v4.mods ~= nil)
-		-- 60년 뒤 세계(w3): 유한성·연구 진행·최초 발견·패권
-		local count3, bad3, badReq3 = 0, 0, 0
-		for _, S in pairs(s3.states) do
-			count3 += S.tech.count
-			if not (S.power >= 0 and S.power < 1e9) or not (S.standing >= 0) then bad3 += 1 end
-			for tid in pairs(S.tech.known) do
-				for _, r in ipairs(N.TECH_BY_ID[tid].req) do if not S.tech.known[r] then badReq3 += 1 end end
-			end
-		end
-		check("60년 뒤에도 국력·편제가 유한하다", bad3 == 0)
-		check("60년 연구하면 발견이 크게 늘어난다", count3 > count4 * 1.5)
-		check("연구해도 선행 발견 순서가 지켜진다", badReq3 == 0)
-		local firstCount = 0
-		for _ in pairs(s3.firsts) do firstCount += 1 end
-		check("최초 발견 기록이 있다", firstCount >= 5)
-		check("패권 값은 없거나 실제 국가다", s3.hegemon == nil or s3.states[s3.hegemon] ~= nil)
-		-- 항구 조회·관세·입장
-		local pv: any = N.portView(s3, w3, "london")
-		check("항구 조회에 문화권·언어·주민·자원이 있다", pv ~= nil and pv.culture ~= "" and pv.language ~= "" and pv.pop > 0 and #pv.produces > 0)
-		local allPorts = true
-		for _, id in ipairs(w3.order) do
-			local v = N.portView(s3, w3, id)
-			if not v or not v.culture or v.owner == nil or not (v.unrest >= 0 and v.unrest <= 1 and v.assimilation >= 0 and v.assimilation <= 1) then allPorts = false end
-		end
-		check("모든 항구에 문화권이 있고 불만·동화 값이 정상이다", allPorts)
-		local own = N.tariff(s3, w3, "london", "england")
-		check("자국 항구는 관세가 없다", own.stance == "home" and own.rate <= 0.001)
-		local engS, fraS = s3.states.england, s3.states.france
-		if engS and fraS then
-			local savedE, savedF, savedAE, savedAF = engS.war, fraS.war, engS.allies.france, fraS.allies.england
-			engS.war, fraS.war, engS.allies.france, fraS.allies.england = nil, nil, nil, nil
-			engS.rel.france, fraS.rel.england = 0, 0
-			local neutral = N.tariff(s3, w3, "rouen", "england")
-			check("외국 항구는 관세가 있고 0~45%다", neutral.rate > 0 and neutral.rate <= 0.45)
-			engS.war = { foe = "france", months = 1 }
-			local hostile = N.tariff(s3, w3, "rouen", "england")
-			check("전쟁 중인 나라 항구는 적대 입장이다", hostile.stance == "hostile" and hostile.rate > neutral.rate)
-			engS.war = nil
-			fraS.allies.england, engS.allies.france = true, true
-			local ally = N.tariff(s3, w3, "rouen", "england")
-			check("동맹 항구는 관세가 낮다", ally.stance == "ally" and ally.rate < neutral.rate)
-			fraS.allies.england, engS.allies.france = nil, nil
-			local rouenOwner = N.portOwner(s3, w3, "rouen")
-			if rouenOwner == "france" then
-				local polN = N.tariffPolicy(s3, w3, "rouen", "england")
-				local savedWar = fraS.war
-				engS.war, engS.rel.france = { foe = "france", months = 1 }, -80
-				fraS.war, fraS.rel.england = { foe = "england", months = 1 }, -80
-				local polH = N.tariffPolicy(s3, w3, "rouen", "england")
-				engS.war, fraS.war = nil, savedWar
-				local expectN = if polN.colony then 1.25 else 1
-				check("관세 정책: 중립 배율, 적대+전쟁이면 배율이 높고 금수", math.abs(polN.mult - expectN) < 1e-9 and polN.closed == false and polH.mult > polN.mult and polH.closed == true)
-			else
-				engS.war = nil
-				check("관세 정책: 루앙 소유가 바뀐 세계에서도 정책 값이 정상", N.tariffPolicy(s3, w3, "rouen", "england").mult >= 0)
-			end
-			check("관세 정책: 자국 항구는 0배", N.tariffPolicy(s3, w3, "london", "england").mult == 0)
-			fraS.allies.england, engS.allies.france = nil, nil
-			-- 종전 협상
-			engS.war = { foe = "france", months = 10, score = 9 }
-			fraS.war = { foe = "england", months = 10, score = -9 }
-			local before = fraS.fin.debt
-			local kind = N.treaty(s3, w3, engS, fraS)
-			check("압승하면 배상금을 받아낸다", kind == "win" and fraS.fin.debt > before)
-			check("종전 기록이 남는다", s3.log[#s3.log].kind == "treaty")
-			engS.war, fraS.war = savedE, savedF
-			engS.allies.france, fraS.allies.england = savedAE, savedAF
-		end
-		local ws = N.worldSummary(s3, 8)
-		check("세계 정세 표가 순위순으로 나온다", #ws >= 5 and ws[1].rank == 1 and ws[2].rank == 2 and ws[1].leader ~= "" and ws[1].army >= 0)
-		local sum = N.summary(s3, w3, "london", "england")
-		check("항구 화면용 요약이 나온다", sum ~= nil and #sum.lines >= 7 and sum.owner ~= nil)
-		local sumLine = table.concat(sum.lines, "\n")
-		check("요약에 지도자·편제·발견·문화권·관세가 모두 들어간다", string.find(sumLine, "육군", 1, true) ~= nil and string.find(sumLine, "해군", 1, true) ~= nil
-			and string.find(sumLine, "발견", 1, true) ~= nil and string.find(sumLine, "항구:", 1, true) ~= nil and string.find(sumLine, "관세", 1, true) ~= nil)
-		-- 3단계: 항로·첩보·인재·조약·개입
-		local okShip, okSpy, talentTotal, pactsOk = true, true, 0, true
-		for id, S in pairs(s3.states) do
-			if not (S.ship.danger >= 0 and S.ship.danger <= 1 and S.ship.lossFrac >= 0 and S.ship.lossFrac <= 1 and S.ship.lost >= 0) then okShip = false end
-			if not (S.spy.net >= 0 and S.spy.net <= 1 and S.honor >= 0 and S.honor <= 1) then okSpy = false end
-			talentTotal += #S.talents
-			if #S.talents > 4 then okSpy = false end
-			for other, pact in pairs(S.pacts) do
-				if not s3.states[other] or not s3.states[other].pacts[id] or not N.PACT_NAMES[pact.kind] then pactsOk = false end
-			end
-		end
-		check("항로 위험·손실 값이 정상 범위다", okShip)
-		check("첩보망·신용·인재 수가 정상 범위다", okSpy)
-		check("60년 안에 인재가 나타난다", talentTotal > 0)
-		check("조약은 양쪽에 기록된다", pactsOk)
-		check("항로 위험 조회가 0~1이다", N.seaDanger(s3, w3, "london") >= 0 and N.seaDanger(s3, w3, "london") <= 1)
-		do
-			local E1, F1 = s3.states.england, s3.states.france
-			local sv1, sv2 = E1.war, F1.war
-			E1.war, F1.war = { foe = "france", months = 1, score = 0 }, { foe = "england", months = 1, score = 0 }
-			local okA, textA = N.aid(s3, w3, "france", "supply", "england", E1.fin.income * 2)
-			check("군수 납품은 전쟁 점수를 올린다", okA == true and E1.war.score > 0 and textA ~= "")
-			local okM, textM = N.aid(s3, w3, "france", "mercenary", "england", 800)
-			check("용병 해군을 빌려줄 수 있다", okM == true and E1.merc ~= nil and E1.merc.ships >= 0.5)
-			local noWar, _ = N.aid(s3, w3, "france", "supply", "venice", 100)
-			local venWar = s3.states.venice.war
-			check("전쟁 중이 아니면 군수 납품이 거절된다", venWar ~= nil or noWar == false)
-			local okMed = N.aid(s3, w3, "france", "mediate", "england", E1.fin.income * 100)
-			check("중재는 성공하면 전쟁이 끝난다", okMed == false or (E1.war == nil and F1.war == nil))
-			E1.war, F1.war = sv1, sv2
-			E1.merc = nil
-		end
-		-- 할양 항구 소유, 위기, 손상 복구를 한 번의 저장·복원으로 확인
-		s3.owner["rouen"] = "england"
-		check("식민지가 된 항구는 식민지 표시", N.portView(s3, w3, "rouen").colony == true and N.tariff(s3, w3, "rouen", "france").colony == true)
-		s3.states.england.crisis = { kind = "plague", untilDay = w3.day + 240 }
-		check("국가 조회에 위기 이름이 나온다", N.view(s3, "england").crisis == "역병")
-		local snap3 = E.snapshot(w3)
-		local back3: any = E.restoreWorld(snap3)
-		check("편제·발견·소유·위기가 저장·복원된다", back3 ~= nil
-			and math.abs(back3.nations.states.england.forces.inf - s3.states.england.forces.inf) < 1e-6
-			and back3.nations.states.england.tech.count == s3.states.england.tech.count
-			and back3.nations.owner["rouen"] == "england" and back3.nations.states.england.crisis ~= nil
-			and back3.nations.hegemon == s3.hegemon and #back3.nations.states.england.talents == #s3.states.england.talents)
-		local badSnap = E.snapshot(w3)
-		badSnap.nations.states.england.tech.known.fake_tech = 1650
-		badSnap.nations.states.england.tech.cur = "없는발견"
-		badSnap.nations.states.england.crisis = { kind = "없는위기", untilDay = 5 }
-		local fixed2: any = E.restoreWorld(badSnap)
-		check("손상된 발견·위기 저장값을 고쳐서 복원한다", fixed2 ~= nil and fixed2.nations.states.england.tech.known.fake_tech == nil
-			and fixed2.nations.states.england.crisis == nil)
-		s3.states.england.crisis = { kind = "famine", untilDay = w3.day + 1 }
-		for _ = 1, 31 do E.step(w3) end
-		check("위기는 기한이 지나면 끝난다", s3.states.england.crisis == nil or s3.states.england.crisis.untilDay > w3.day)
-	end
-end
-testNations()
+if testScope ~= "core" then testNations() end
 
+print("MARE_LOGIC_SECTION=EconomyAndPorts")
 testEconomyAndPorts()
+print("MARE_LOGIC_SECTION_DONE=EconomyAndPorts")
 
 -- [로직 회귀검사 분리] 동일한 검증·호출 순서를 유지하고 Luau 타입 추론 범위를 구획한다.
 local function testKnowledgeAndHistory()
@@ -3886,38 +4317,7 @@ do
 	check("sea routes start/end near ports", okEnds)
 end
 
--- 15. 모든 나라로 여러 행동을 해도 화면 정보(View)를 만들 수 있어야 한다 -------------------------
-do
-	local names = {}
-	for name in handlers do
-		table.insert(names, name)
-	end
-	table.sort(names)
-	local skip = { Hunt = true, ChallengeBoss = true }
-	local firstFail = nil
-	for nid, nation in D.Ports.Nations do
-		for _, year in { 1650, 1750 } do
-			local st = S.State.new(nid, year)
-			st.coins = 5000
-			st.fame = 200
-			for round = 1, 3 do
-				for _, name in names do
-					if not skip[name] then
-						local payloads = { {}, { id = "x" }, { index = 1 }, { eventId = "lc_1", choice = 1 }, { portId = st.portId } }
-						for _, pl in payloads do
-							pcall(handlers[name], st, pl, ctx)
-						end
-						local okV, err = pcall(S.View.build, st, ctx)
-						if not okV and not firstFail then
-							firstFail = string.format("%s/%d after %s: %s", nid, year, name, tostring(err))
-						end
-					end
-				end
-			end
-		end
-	end
-	check("view builds for every nation after any action", firstFail == nil, firstFail)
-end
+if testScope ~= "core" then testNationViews(1, 1) end
 
 -- 지식 트리(보고·인과·효과) -------------------------------------------------------
 do
@@ -4001,6 +4401,56 @@ do
 	check("지식: 같은 걸 다시 보고하면 새 발견 없음", select(1, act(st, "ReportKnowledge", { scholarId = "newton" })) == false)
 	check("지식: 다른 항구의 학자에게는 보고 불가", (function() st.portId = "amsterdam" local r = select(1, act(st, "ReportKnowledge", { scholarId = "newton" })) st.portId = "london" return r == false end)())
 	check("지식: 잘못된 학자 id 는 거부", select(1, act(st, "ReportKnowledge", { scholarId = "nobody" })) == false)
+	do
+		local study: any = newState("england")
+		study.portId = "amsterdam"
+		study.discovered.phy_pendulum = true
+		study.discovered.phy_lever = true
+		study.discovered.phy_gravity = true
+		local before = S.Knowledge.viewOf(study).reportGuide
+		check("서재: 학자 없이 현지 보고 가능", before.studyAvailable and before.studyCount > 0 and before.localCount == before.readyCount)
+		local coins, fame = study.coins, study.fame
+		local has = D.Facilities.has
+		D.Facilities.has = function(kind, portId, level)
+			if kind == "scholar" then return false end
+			return has(kind, portId, level)
+		end
+		local blocked = select(1, act(study, "ReportKnowledge", { scholarId = "port_report" }))
+		D.Facilities.has = has
+		check("서재: 시설 없음 거부·보상 불변", not blocked and study.coins == coins and study.fame == fame and not study.reported.phy_gravity)
+		local ok, message = act(study, "ReportKnowledge", { scholarId = "port_report" })
+		check("서재: 기존 선행 연쇄 보고·보상", ok and study.reported.phy_gravity and study.coins > coins and study.fame > fame, message)
+		local paid, reputation = study.coins, study.fame
+		check("서재: 중복 지급 방지", not select(1, act(study, "ReportKnowledge", { scholarId = "port_report" })) and study.coins == paid and study.fame == reputation)
+	end
+	do
+		-- 핼리 예측 의뢰의 물리 선행 지식은 아직 목표 카드가 없어도 보고할 수 있어야 한다.
+		local chain: any = newState("england")
+		chain.portId, chain.fame = "london", 500
+		chain.quests.active.q_kn_halley = { delivered = 0, baseWins = 0 }
+		chain.discovered.phy_pendulum = true
+		chain.discovered.phy_lever = true
+		chain.discovered.phy_gravity = true
+		local guide = S.Knowledge.viewOf(chain).reportGuide
+		check("지식 길잡이: 간접 선행 보고가 목표 의뢰에 연결", guide.localTargets.ast_halley_prediction == true)
+		chain.portId = "amsterdam"
+		local remote = S.Knowledge.viewOf(chain).reportGuide
+		local london = false
+		for _, dst in remote.destinations do
+			if dst.portId == "london" and dst.targets.ast_halley_prediction then london = true end
+		end
+		check("지식 길잡이: 다른 항구의 선행 보고도 목표 연결", london)
+		chain.portId = "london"
+		check("지식 길잡이: 실제 선행 보고 가능", act(chain, "ReportKnowledge", { scholarId = "newton" }) and chain.reported.phy_gravity)
+		local later = S.Knowledge.viewOf(chain).reportGuide
+		check("지식 길잡이: 보고 완료한 선행은 다시 추천하지 않음", not later.localTargets.ast_halley_prediction)
+		chain.discovered.ast_halley_prediction = true
+		chain.reported.ast_comet = true
+		local direct = S.Knowledge.viewOf(chain).reportGuide
+		check("지식 길잡이: 선행 완료 후 목표 카드 보고 안내", direct.localTargets.ast_halley_prediction == true)
+		chain.quests.done.q_kn_halley = true
+		check("지식 길잡이: 완료 의뢰는 목표 추천 제외", not S.Knowledge.viewOf(chain).reportGuide.localTargets.ast_halley_prediction)
+	end
 	-- 효과: 지레(phy_lever)를 이해하면 목재·대리석 값이 오른다
 	check("지식: 이해한 지식이 교역품 값을 올림", K.goodsMult(st, "timber") > 1.0 and K.goodsMult(st, "wool") == 1.0)
 	-- 천문: 항해 속도 효과는 상한이 있다
@@ -4377,7 +4827,16 @@ do
 	stR.coins = 100000
 	local okR1, msgR1 = act(stR, "Sail", { portId = "havana" })
 	check("해금: 신대륙은 십자 관측기를 이해해야 감", not okR1 and string.find(msgR1 or "", "십자 관측기") ~= nil, msgR1)
+	local why, tab, missing = S.Sailing.regionBlock(stR, D.Ports.Ports.havana)
+	check("해금: 실제 부족한 항해 카드 ID 제공", why ~= nil and tab == "scholar" and #missing == 1 and missing[1] == "nav_cross_staff")
+	local routeGate = nil
+	for _, route in S.View.build(stR, ctx).routes do
+		if route.id == "havana" then routeGate = route; break end
+	end
+	check("해금: 길잡이 항로에 동일한 지식 조건 전달", routeGate ~= nil and routeGate.missingKnowledge ~= nil and routeGate.missingKnowledge[1] == "nav_cross_staff")
 	stR.reported.nav_cross_staff = true
+	local clearWhy, clearTab, clearMissing = S.Sailing.regionBlock(stR, D.Ports.Ports.havana)
+	check("해금: 보고 후 부족 지식 안내 제거", clearWhy == nil and clearTab == nil and clearMissing == nil)
 	check("해금: 이해하면 갈 수 있음", select(1, act(stR, "Sail", { portId = "havana" })) == true)
 	-- 학문 계통도
 	local stT = newState("england")
@@ -4455,6 +4914,34 @@ do
 	stW.discovered.zoo_dolphin = true
 	local okW, msgW = act(stW, "Expo", { form = "live" })
 	check("지식: 바다 동물은 생체 대신 박제로 전시", okW == true and string.find(msgW, "박제", 1, true) ~= nil and string.find(msgW, "생체)", 1, true) == nil, msgW)
+	-- 실제 박람회 지급과 서버 미리보기의 일치: 방식·박물관·개량 교역품 조합.
+	do
+		for _, form in { "specimen", "taxidermy", "live" } do
+			for _, museum in { false, true } do
+				for _, goods in { false, true } do
+					local st = newState("england")
+					st.portId, st.harbor.london = "london", 99999
+					st.coins = 100000
+					st.discovered = { zoo_reindeer = true, zoo_puffin = true, bot_tulip = true, min_amber = true }
+					st.reported = { phy_lever = true }
+					st.cargo = if goods then { timber = 5 } else {}
+					if museum then st.landmarks.london = { museum = true } end
+					local label = form .. "/" .. tostring(museum) .. "/" .. tostring(goods)
+					local beforeCoins, beforeFame, beforeMedals = st.coins, st.fame, st.academy.medals or 0
+					local preview = S.Knowledge.viewOf(st).academy.expoPreview[form]
+					local baseScore = preview.score + (if goods then 10 else 0)
+					local total = if museum then math.floor(baseScore * K.LandmarkById.museum.expoMult) else baseScore
+					local goodsCoins = if goods then 3 * math.floor(D.Ports.Goods.timber.basePrice * (1 + (S.Knowledge.goodsMult(st, "timber") - 1) * 5)) else 0
+					local expectedMedal = if total >= 120 then "금메달" elseif total >= 60 then "은메달" elseif total >= 25 then "동메달" else nil
+					check("박람회: 미리보기 공식 " .. label, preview.goodsKinds == (if goods then 1 else 0) and preview.totalScore == total and preview.coins == total * 6 + goodsCoins and preview.netCoins == preview.coins - preview.fee and preview.fame == math.floor(total / 4) + 3 * D.Harbor.level(st.harbor.london) and preview.medal == expectedMedal)
+					check("박람회: 조회는 지급하지 않음 " .. label, st.coins == beforeCoins and st.fame == beforeFame and (st.academy.medals or 0) == beforeMedals and st.academy.expos == 0 and next(st.academy.shown) == nil)
+					local ok, msg = act(st, "Expo", { form = form })
+					check("박람회: 실제 지급 일치 " .. label, ok and st.coins - beforeCoins == preview.netCoins and st.fame - beforeFame == preview.fame and (st.academy.medals or 0) - beforeMedals == (if expectedMedal then 1 else 0) and st.academy.expos == 1 and string.find(msg, "심사 점수 " .. total .. "점", 1, true) ~= nil and st.cargo.timber == (if goods then 5 else nil))
+					check("박람회: 재지급 차단 " .. label, select(1, act(st, "Expo", { form = form })) == false and st.coins - beforeCoins == preview.netCoins and st.fame - beforeFame == preview.fame and st.academy.expos == 1)
+				end
+			end
+		end
+	end
 	-- 퀘스트: 이해/발표/박람회가 자동 집계
 	local qs = newState("england")
 	qs.reported = { phy_lever = true, phy_pendulum = true, phy_gravity = true, ast_polaris = true }
@@ -4480,7 +4967,9 @@ do
 	check("지식: 화면에 지식 트리가 담김", view.knowledge ~= nil and #view.knowledge.disciplines == #K.Disciplines, tostring(view.knowledge))
 end
 end
+print("MARE_LOGIC_SECTION=KnowledgeAndHistory")
 testKnowledgeAndHistory()
+print("MARE_LOGIC_SECTION_DONE=KnowledgeAndHistory")
 
 -- [로직 회귀검사 분리] 동일한 검증·호출 순서를 유지하고 Luau 타입 추론 범위를 구획한다.
 local function testBoardingRules()
@@ -4813,6 +5302,8 @@ do
 		check("보상 3장: 고르면 1장 늘고 보상이 사라진다", CBr.choose(bp, 2) and bp.pick == nil and (function() local t = 0 for _, n in bp.owned do t += n end return t == before + 1 end)())
 		local sane = CBr.sanitize({ pick = { ids = offered }, puzzleDay = 5, practiceDone = true }, "europe")
 		check("저장/불러오기: 보상·퍼즐 기록 유지", sane.pick ~= nil and sane.puzzleDay == 5 and sane.practiceDone == true)
+		local single = CBr.sanitize({ pick = { ids = { offered[1] } } }, "europe")
+		check("저장/불러오기: 과거 한 장짜리 미수령 보상 보존", single.pick ~= nil and single.pick.ids[1] == offered[1])
 		local solved = 0
 		for day = 20000, 20011 do
 			local _, limit = BC.puzzle(day)
@@ -4944,9 +5435,42 @@ do
 	local sc = D.Quests.ById["q_order_2"]
 	if sc then
 		local hk = D.Quests.Story(sc, nil, nil)
-		check("연속 퀘스트는 장 번호가 붙는다", string.find(hk, "제", 1, true) ~= nil and string.find(hk, "장.", 1, true) ~= nil, hk)
+		check("연속 퀘스트는 정확한 단계 번호가 붙는다", string.sub(hk, 1, #"제2단계. ") == "제2단계. ", hk)
 	end
 	check("납품 사연에 물건과 항구가 들어간다", string.find(h1, "양모", 1, true) ~= nil and string.find(h1, "암스테르담", 1, true) ~= nil)
+end
+
+-- 이야기 퀘스트: 선행 조건·분기·합류와 오래된 진행 기록의 일관성.
+do
+	local st = newState("england")
+	local first = D.Quests.ById.ch1_1
+	local ok, msg = act(st, "Accept", { questId = first.id })
+	check("story: prologue gate explains the actual condition", not ok and msg:find("서막", 1, true) ~= nil)
+	st.quests.done.pr_england_4 = true
+	ok, msg = act(st, "Accept", { questId = "ch2_1" })
+	check("story: previous chapter gate explains the actual condition", not ok and msg:find("앞 장", 1, true) ~= nil)
+	st.quests.done.ch1_4 = true
+	st.stats.storyChoices = { ch1_captain = "law" }
+	check("story: only chosen branch is visible", S.Quest.visible(st, D.Quests.ById.ch1_5a) and not S.Quest.visible(st, D.Quests.ById.ch1_5b))
+	st.portId, st._hookPort = "amsterdam", "amsterdam"
+	st.cargo.wool = 10
+	st.quests.active.ch1_5b = { delivered = 0, baseWins = 0 }
+	local money = st.coins
+	check("story: locked branch rejects manual delivery", not act(st, "TurnIn", { questId = "ch1_5b" }))
+	S.Quest.autoDeliver(st, {})
+	check("story: locked branch cannot consume cargo automatically", st.cargo.wool == 10 and st.quests.active.ch1_5b.delivered == 0)
+	st.quests.active.ch1_5b.delivered = 10
+	check("story: locked branch rejects reward", not act(st, "Claim", { questId = "ch1_5b" }) and st.coins == money)
+	st.quests.active.ch1_5b = nil
+	st.quests.active.ch1_5a = { delivered = 10, baseWins = 0 }
+	local claimed, result = act(st, "Claim", { questId = "ch1_5a" })
+	check("story: chosen ending unlocks next chapter and names it", claimed and S.Quest.visible(st, D.Quests.ById.ch2_1)
+		and result:find(D.Quests.ById.ch2_1.name, 1, true) ~= nil)
+	st.quests.active.ch1_5a = { delivered = 10, baseWins = 0 }
+	money = st.coins
+	check("story: completed stale active record cannot pay twice", not act(st, "Claim", { questId = "ch1_5a" }) and st.coins == money)
+	st.quests.done.ch1_5a, st.quests.done.ch1_5b = nil, true
+	check("story: alternate ending also unlocks next chapter", S.Quest.visible(st, D.Quests.ById.ch2_1))
 end
 
 -- [다국어 지역 카드] 원문/영어판은 같은 180개 ID를 쓰며 6덱 30장 구성이 유지된다.
@@ -4983,7 +5507,9 @@ do
 		tostring(total) .. "/" .. tostring(englishCount) .. "/" .. tostring(broken))
 end
 end
+print("MARE_LOGIC_SECTION=BoardingRules")
 testBoardingRules()
+print("MARE_LOGIC_SECTION_DONE=BoardingRules")
 
 -- [로직 회귀검사 분리] 동일한 검증·호출 순서를 유지하고 Luau 타입 추론 범위를 구획한다.
 local function testCardsAndArt()
@@ -5297,19 +5823,195 @@ do -- 전투 보상 지역 카드: 6개 해역 모두 후보 카드가 있고 �
 	book.owned = {} -- 시작 덱이 그 대륙 카드를 다 가졌어도 후보 계산은 성립해야 한다
 	local bad = {}
 	for region, cont in CBk.REGION_CONT do
-		local id = CBk.regionalPick(region, book, math.random)
-		if not id or id:sub(1, 3) ~= cont .. "_" then
-			table.insert(bad, region .. ":" .. tostring(id))
+		-- 설화 카드는 저장 ID를 유지하면서 중립 대륙으로 이동했다. 실제 분류 정본으로 모든 후보를 검사한다.
+		book.owned = {}
+		local expected = 0
+		for id, card in D.BoardingCards.Units do
+			if D.BoardingCards.cardRegionPrefix(id) == cont and not card.hero then expected += 1 end
+		end
+		for i = 1, expected do
+			local id = CBk.regionalPick(region, book, function() return 0 end)
+			if not id or D.BoardingCards.cardRegionPrefix(id) ~= cont or book.owned[id] then
+				table.insert(bad, region .. ":" .. tostring(id))
+				break
+			end
+			book.owned[id] = 1
+		end
+		if expected == 0 or CBk.regionalPick(region, book, function() return 0 end) ~= nil then
+			table.insert(bad, region .. ":후보 개수 불일치")
 		end
 	end
 	check("해역별 전투 보상 지역 카드 (6개 해역)", #bad == 0, table.concat(bad, ", "))
 	check("전투 보상 출처 정의 (naval/ground)", CBk.SOURCES.naval ~= nil and CBk.SOURCES.ground ~= nil)
 end
 end
+print("MARE_LOGIC_SECTION=CardsAndArt")
 testCardsAndArt()
+print("MARE_LOGIC_SECTION_DONE=CardsAndArt")
 
 -- [교역 재미] 신상품·축제·라이벌·상회 등급·희귀 화물
 local function testTradeFun()
+
+-- [흥정 미니게임] 실제 서버 핸들러로 5종 무작위 출제와 정답·실패·재시도·시간 제한 검증.
+local function testHaggleGames()
+	local S: any = S
+	local newState: any = newState
+	local check: any = check
+	local trade = S.Trade.handlers
+	local now = 1000
+	local goodId = "wool"
+	local function start(roll)
+		local st = newState()
+		local c = { rng = function() return roll end, now = function() return now end, market = S.MarketClass.new() }
+		now = 1000
+		local ok, msg = trade.HaggleStart(st, { goodId = goodId, game = "coin" }, c)
+		check("교역 리듬 시작", ok == true, msg)
+		check("교역 리듬 서버 출제", st.haggle.pending.game == "rhythm")
+		return st, c
+	end
+	local function play(st, c, fraction)
+		local pend: any = st.haggle.pending
+		for i, note in pend.notes do
+			if i > math.ceil(#pend.notes * fraction) then break end
+			now = pend.started + note.at + 0.06
+			local ok = trade.HaggleRhythmInput(st, { goodId = goodId, lane = note.lane, phase = "down" }, c)
+			check("서버 리듬 입력", ok)
+			if note.hold > 0 then
+				now += note.hold
+				check("서버 리듬 홀드 해제", trade.HaggleRhythmInput(st, { goodId = goodId, lane = note.lane, phase = "up" }, c))
+			end
+		end
+		now = pend.started + pend.duration + 0.4
+		local won = trade.HagglePlay(st, { goodId = goodId, pct = 12, score = 99999 }, c)
+		local pct = st.haggle.deal and math.floor((1 - st.haggle.deal.mult) * 100 + 0.5) or 0
+		return won, pct
+	end
+	for _, entry in { { 0.65, 0 }, { 0.78, 4 }, { 0.92, 8 }, { 1, 12 } } do
+		local st, c = start(0.30)
+		local won, pct = play(st, c, entry[1])
+		check("교역 리듬 할인 등급 " .. entry[2], pct == entry[2] and won == (pct > 0))
+		check("교역 리듬 결과 재전송 차단", not trade.HagglePlay(st, { goodId = goodId }, c))
+	end
+	for _, roll in { 0.1, 0.2 } do
+		local st, c = start(roll)
+		local pend: any = st.haggle.pending
+		local special = false
+		for _, note in pend.notes do
+			if (roll < 0.15 and note.hold > 0) or (roll >= 0.15 and note.double) then special = true end
+		end
+		check("교역 리듬 특수 노트", special)
+		local v = S.View.build(st, c).haggle.pending
+		check("교역 리듬 공개 노트와 판정 분리", v and v.notes and v.judged == nil and v.held == nil and v.wrong == nil)
+		check("교역 리듬 재시작 차단", not trade.HaggleStart(st, { goodId = goodId }, c))
+		local won, pct = play(st, c, 1)
+		check("교역 리듬 특수 노트 완벽 할인", won and pct == 12)
+	end
+	do
+		local st, c = start(0.30)
+		local note = st.haggle.pending.notes[1]
+		check("교역 리듬 준비 중 입력 거부", not trade.HaggleRhythmInput(st, { goodId = goodId, lane = note.lane, phase = "down" }, c))
+		check("교역 리듬 즉시 위조 결과 차단", not trade.HagglePlay(st, { goodId = goodId, score = 9999 }, c) and not st.haggle.deal)
+	end
+	do
+		local st, c = start(0.30)
+		now += 60
+		check("교역 리듬 기한 초과 결과 차단", not trade.HagglePlay(st, { goodId = goodId }, c))
+		check("교역 리듬 미시작 결과 차단", not trade.HagglePlay(newState(), { goodId = goodId }, c))
+	end
+	do
+		local T: any = D.TradeMath
+		local st = newState()
+		local first = true
+		local c = { rng = function() if first then first = false; return 0.5 end; return 0.75 end, now = function() return now end, market = S.MarketClass.new() }
+		now = 1000
+		check("상품 포획 시작", trade.HaggleStart(st, { goodId = goodId, game = "rhythm" }, c))
+		local pend: any = st.haggle.pending
+		check("상품 포획 서버 출제", pend.game == "capture" and #pend.items == 7)
+		local v = S.View.build(st, c).haggle.pending
+		check("상품 포획 공개 자료와 서버 상태 분리", v and #v.items == 7 and v.capture == nil)
+		check("상품 포획 입력 자료 검증", not trade.HaggleCaptureInput(st, { goodId = goodId, held = 1 }, c))
+		for _, entry in { { 2, 0 }, { 3, 4 }, { 5, 8 }, { 7, 12 } } do
+			check("상품 포획 할인 경계 " .. entry[1], T.captureDiscount({ caught = entry[1], missed = 7 - entry[1] }) == entry[2])
+		end
+		check("상품 포획 최고 할인 놓침 제한", T.captureDiscount({ caught = 7, missed = 1 }) == 8)
+		for i = 0, 798, 3 do
+			now = pend.started + pend.countdown + i * T.CAPTURE_STEP
+			local cap = pend.capture
+			local localTime = (i % T.CAPTURE_ROUND_TICKS) * T.CAPTURE_STEP
+			local y = T.captureTarget(pend.items[cap.round], cap.round, localTime + 0.12)
+			local held = cap.pos + cap.velocity * 0.11 < y
+			local ok, _, snap = trade.HaggleCaptureInput(st, { goodId = goodId, held = held }, c)
+			check("상품 포획 경량 입력 응답", ok and snap and snap.tick <= 798)
+		end
+		now = pend.started + pend.duration + 0.4
+		local won = trade.HagglePlay(st, { goodId = goodId, caught = 999, pct = 12 }, c)
+		local pct = st.haggle.deal and math.floor((1 - st.haggle.deal.mult) * 100 + 0.5) or 0
+		check("상품 포획 실제 조작으로 할인 달성", won and pct >= 4 and pct <= 12)
+		check("상품 포획 결과 재전송 차단", not trade.HagglePlay(st, { goodId = goodId }, c))
+		local idle = T.captureNew()
+		T.captureAdvance(idle, pend.items, 40)
+		check("상품 포획 무입력 실패", idle.caught == 0 and idle.missed == 7)
+		local always = T.captureNew()
+		always.held = true
+		T.captureAdvance(always, pend.items, 40)
+		check("상품 포획 누르기만 하면 실패", always.caught == 0 and always.missed == 7)
+		local st2 = newState()
+		now = 1000
+		first = true
+		check("상품 포획 위조 검사 시작", trade.HaggleStart(st2, { goodId = goodId }, c))
+		now += 43.4
+		check("상품 포획 위조 수량 거부", not trade.HagglePlay(st2, { goodId = goodId, caught = 7, pct = 12 }, c) and not st2.haggle.deal)
+	end
+	do
+		local T: any = D.TradeMath
+		local st = newState()
+		local c = { rng = function() return 0.9 end, now = function() return now end, market = S.MarketClass.new() }
+		now = 1000
+		check("무한계단 시작", trade.HaggleStart(st, { goodId = goodId }, c))
+		local pend: any = st.haggle.pending
+		check("무한계단 서버 출제", pend.game == "stairs" and #pend.route >= 320)
+		local v = S.View.build(st, c).haggle.pending
+		check("무한계단 공개 경로와 서버 상태 분리", v and #v.route >= 320 and v.stairs == nil)
+		check("무한계단 준비 입력 거부", not trade.HaggleStairInput(st, { goodId = goodId, action = "step", seq = 1 }, c))
+		now += 3.3
+		check("무한계단 첫 입력", trade.HaggleStairInput(st, { goodId = goodId, action = "step", seq = 1 }, c))
+		check("무한계단 중복 입력 거부", not trade.HaggleStairInput(st, { goodId = goodId, action = "step", seq = 1 }, c))
+		local seq = 1
+		for _ = 1, 90 do
+			if pend.stairs.step >= 90 or pend.stairs.done then break end
+			local beforeStep = pend.stairs.step
+			if pend.stairs.dir ~= pend.route[pend.stairs.step + 1] then
+				now += 0.24; seq += 1
+				check("무한계단 방향 전환", trade.HaggleStairInput(st, { goodId = goodId, action = "turn", seq = seq }, c))
+			end
+			now += 0.30; seq += 1
+			check("무한계단 전진", trade.HaggleStairInput(st, { goodId = goodId, action = "step", seq = seq }, c))
+			if pend.stairs.step <= beforeStep then
+				check("무한계단 전진 상태 갱신", false, pend.stairs.step)
+				break
+			end
+		end
+		check("무한계단 90계단 도달", pend.stairs.step == 90 and now < pend.started + pend.duration)
+		now += 5.1
+		check("무한계단 서버 정산", trade.HagglePlay(st, { goodId = goodId, score = 999 }, c) and math.abs(st.haggle.deal.mult - 0.88) < 0.001)
+		check("무한계단 재정산 차단", not trade.HagglePlay(st, { goodId = goodId }, c))
+		for _, entry in { {39,0}, {40,4}, {64,4}, {65,8}, {89,8}, {90,12} } do
+			check("무한계단 할인 경계", T.stairDiscount({ step = entry[1] }) == entry[2])
+		end
+		local idle = T.stairNew()
+		T.stairAdvance(idle, 3.3)
+		check("무한계단 무입력 종료", idle.done and idle.step == 0)
+		local wrong = T.stairNew()
+		T.stairInput(wrong, {-1}, 0.3, "step", 1)
+		check("무한계단 추락 종료", wrong.done and wrong.fallen and wrong.step == 0)
+		local fake = newState()
+		now = 1000
+		check("무한계단 위조 검사 시작", trade.HaggleStart(fake, { goodId = goodId }, c))
+		now += 48.1
+		check("무한계단 점수 위조 차단", not trade.HagglePlay(fake, { goodId = goodId, step = 90, pct = 12 }, c) and not fake.haggle.deal)
+	end
+end
+testHaggleGames()
 
 -- [발견물 외형] 백과 실물 카드는 모두 대표 모양을 갖는다
 local function testDiscoveryForms()
@@ -5370,9 +6072,122 @@ testDiscoveryForms()
 		local back = S.State.sanitize(S.State.serialize(s2))
 		check("교역재미: 저장/불러오기", back.stats.tradeFun ~= nil and back.stats.tradeFun.rare[lot.goodId] ~= nil)
 		check("교역재미: 화면 요약", S.View.build(s2, ctx).tradeFun ~= nil)
+		-- 판매와 납품·압수는 동일한 실제 화물 차감 함수에서 희귀 수량을 소비한다.
+		local cargo: any = newState("england")
+		cargo.portId = "london"
+		cargo.cargo.silver = 10
+		TF.get(cargo).rare.silver = { qty = 6, targets = { "london" }, untilDay = cargo.day + 10 }
+		S.State.removeCargo(cargo, "silver", 2)
+		check("희귀 화물 부분 차감", cargo.cargo.silver == 8 and TF.get(cargo).rare.silver.qty == 4)
+		local sale = TF.sellBonus(cargo, D.Ports, D.Regions, "london", "silver", 1, 100)
+		S.State.removeCargo(cargo, "silver", 1)
+		TF.commitSell(cargo, sale, 100, "silver", 1)
+		check("희귀 화물 판매 이중 차감 방지", TF.get(cargo).rare.silver.qty == 3)
+		S.State.removeCargo(cargo, "silver", 7)
+		check("희귀 화물 전량 소진 기록 삭제", cargo.cargo.silver == nil and TF.get(cargo).rare.silver == nil)
+		cargo.cargo.silver = 2
+		TF.get(cargo).rare.silver = { qty = 8, targets = { "london" }, untilDay = cargo.day + 10 }
+		local stale = TF.sellBonus(cargo, D.Ports, D.Regions, "london", "silver", 2, 100)
+		check("희귀 보너스 실물 수량 상한", stale.rareUnits == 2)
+		TF.get(cargo).rare.silver.untilDay = cargo.day - 1
+		cargo.cargo.silver += 3
+		TF.commitRareBuy(cargo, { goodId = "silver", qty = 3, targets = { "london" }, key = "test_expired" })
+		check("기한 지난 희귀 화물 재활성화 방지", TF.get(cargo).rare.silver.qty == 3)
+
 	end
 end
+print("MARE_LOGIC_SECTION=TradeFun")
 testTradeFun()
+print("MARE_LOGIC_SECTION_DONE=TradeFun")
+
+-- [서버 편성] 입장 요청의 임의 체력·위험도·적 수는 무시하고 서버 탐험지 정의만 사용한다.
+do
+	local st: any = S.State.new("england", 1700)
+	st.portId = "london"
+	local ok, _, id, encounter = handlers.FieldPracticeBegin(st, {
+		siteId = "london_fields", danger = 99, enemyCount = 1, bossCount = 99, bossMaxHp = 1
+	})
+	check("서버 입장 편성 확정", ok and type(id) == "number" and encounter ~= nil
+		and encounter.enemyCount == 20 and encounter.bossCount == 0 and encounter.bossMaxHp == 1980)
+	check("서버 입장만으로 영구 진행 변경 없음", st.stats.fieldCheckpoint == nil)
+	local wrong = handlers.FieldPracticeBegin(st, { siteId = "amsterdam_gardens" })
+	check("타 항구 편성 요청 거절", wrong == false)
+	local supplySite
+	for _, site in D.Sites.Sites do
+		if site.id == "london_fields" then supplySite = site; break end
+	end
+	local need = D.Voyage.suppliesPerDay(S.State.totalCrew(st)) * supplySite.days
+	st.ship.supplies = need - 1
+	local oldCoins, oldFame, oldDay = st.coins, st.fame, st.day
+	check("탐험 보급 부족 사전 표시", S.Discovery.siteBlockReason(st, supplySite) ~= nil)
+	check("탐험 보급 부족 입장 거절", not handlers.FieldPracticeBegin(st, { siteId = supplySite.id }))
+	check("탐험 보급 부족 귀환 거절", not act(st, "Explore", { siteId = supplySite.id }))
+	check("탐험 보급 부족 상태 보존", st.ship.supplies == need - 1 and st.coins == oldCoins and st.fame == oldFame and st.day == oldDay)
+	st.ship.supplies = need
+	check("탐험 필요량 정확히 보유 시 허용", S.Discovery.siteBlockReason(st, supplySite) == nil and handlers.FieldPracticeBegin(st, { siteId = supplySite.id }))
+
+	-- 저장된 정상 구역은 유지하고 중간 전투 정보는 복원하지 않는다.
+	st.stats.fieldCheckpoint = { version = 1, siteId = "london_fields", stage = 1, cardId = "bot_oak",
+		bossHp = 1, bossPhase = 4, bosses = { [1] = { hp = 1 } } }
+	local loaded = S.State.sanitize(S.State.serialize(st))
+	local cp = loaded.stats.fieldCheckpoint
+	check("탐험 구역·단서 복원", cp ~= nil and cp.stage == 1 and cp.cardId == "bot_oak")
+	check("보스 중간 전투 상태 저장 복원 금지", cp ~= nil and cp.bossHp == nil and cp.bossPhase == nil and cp.bosses == nil)
+	do
+		local f: any = S.State.new("england", 1700)
+		f.portId, f.ship.supplies = "london", 100
+		local begun, _, oldId = handlers.FieldPracticeBegin(f, { siteId = "london_fields" })
+		local supply, day, explored = f.ship.supplies, f.day, f.stats.explored
+		check("탐험 귀환: 입장 전환 후 단순 요청으로 완료 불가", begun
+			and not act(f, "Explore", { siteId = "london_fields" })
+			and f.ship.supplies == supply and f.day == day and f.stats.explored == explored)
+		check("탐험 귀환: 구역 완료 전 정산 불가", not act(f, "Explore", { siteId = "london_fields", fieldCheckpoint = true, runId = oldId }))
+		check("탐험 귀환: 서버 구역 접수", handlers.FieldCheckpoint(f, { siteId = "london_fields", runId = oldId, stage = 1, observedCardId = "bot_oak" }))
+		local resumed: any = S.State.sanitize(S.State.serialize(f))
+		check("탐험 귀환: 재접속 직후 이전 요청으로 정산 불가", not act(resumed, "Explore", { siteId = "london_fields", fieldCheckpoint = true, runId = oldId })
+			and not act(resumed, "Explore", { siteId = "london_fields" }) and resumed.stats.fieldCheckpoint.stage == 1)
+		local ready, _, freshId = handlers.FieldPracticeBegin(resumed, { siteId = "london_fields" })
+		check("탐험 귀환: 이전 실행 ID 거부 및 현재 진행 유지", ready and freshId ~= oldId
+			and not act(resumed, "Explore", { siteId = "london_fields", fieldCheckpoint = true, runId = oldId }))
+		resumed.portId = "amsterdam"
+		check("탐험 귀환: 다른 항구 숙련 정산 거절", not handlers.FieldPracticeCommit(resumed, { siteId = "london_fields", runId = freshId, hits = {} }))
+		resumed.portId = "london"
+		check("탐험 귀환: 정상 숙련 정산 한 번", handlers.FieldPracticeCommit(resumed, { siteId = "london_fields", runId = freshId, hits = {} })
+			and not handlers.FieldPracticeCommit(resumed, { siteId = "london_fields", runId = freshId, hits = {} }))
+		check("탐험 귀환: 재접속 후 정상 완료", act(resumed, "Explore", { siteId = "london_fields", fieldCheckpoint = true, runId = freshId })
+			and resumed.stats.fieldCheckpoint == nil and resumed.stats.explored == explored + 1)
+		check("탐험 귀환: 완료 요청 재전송 중복 보상 없음", not act(resumed, "Explore", { siteId = "london_fields", fieldCheckpoint = true, runId = freshId })
+			and resumed.stats.explored == explored + 1)
+	end
+end
+
+-- [돛 문장] 무료 외형 설정은 기존 저장과 서버 권한을 보존한다.
+do
+	local st: any = S.State.new("england", 1700)
+	st.portId = "london"
+	st.ship.id = "caravel"
+	st.fleet = {{id="dhow",hull=50},{id="geobukseon",hull=50}}
+	local design = {base="cream",layers={{pattern="anchor",color="navy",x=50,y=45,size=35,rotation=15}}}
+	local coins, hull, cannon, plating = st.coins, st.ship.hull, st.ship.cannon, st.ship.plating
+	check("돛: 기존 저장 문양 없음", S.State.sanitize(S.State.serialize(st)).ship.sailDesign == nil)
+	check("돛: 기함 저장", act(st,"SetSailDesign",{shipId="caravel",design=design}) == true)
+	check("돛: 경제·능력치 보존", st.coins == coins and st.ship.hull == hull and st.ship.cannon == cannon and st.ship.plating == plating)
+	check("돛: 다른 선박 요청 거부", act(st,"SetSailDesign",{shipId="cog",design=design}) == false)
+	check("돛: 외부 이미지 거부", act(st,"SetSailDesign",{shipId="caravel",design={base="cream",layers={{pattern="https://example.com",color="navy",x=50,y=50,size=35,rotation=0}}}}) == false)
+	local invalid = {base="cream",layers={}}
+	for _ = 1,6 do table.insert(invalid.layers, design.layers[1]) end
+	check("돛: 여섯 겹 거부", act(st,"SetSailDesign",{shipId="caravel",design=invalid}) == false)
+	check("돛: NaN 거부", D.Ships.sanitizeSailDesign({base="cream",layers={{pattern="anchor",color="navy",x=0/0,y=50,size=35,rotation=0}}}) == nil)
+	check("돛: 선단 복사", act(st,"SetSailDesign",{shipId="caravel",design=design,all=true}) == true and st.fleet[1].sailDesign ~= st.ship.sailDesign and st.fleet[2].sailDesign == nil)
+	local loaded = S.State.sanitize(S.State.serialize(st))
+	check("돛: 재접속 기함·선단 복원", loaded.ship.sailDesign.layers[1].pattern == "anchor" and loaded.fleet[1].sailDesign.layers[1].rotation == 15)
+	check("돛: 서버 화면 동기화", S.View.build(loaded,ctx).ship.sailDesign.layers[1].color == "navy")
+	check("돛: 기함 교체 시 문장 보존", act(loaded,"SetFlagship",{index=1}) == true and loaded.ship.id == "dhow" and loaded.ship.sailDesign.layers[1].pattern == "anchor" and loaded.fleet[1].sailDesign.layers[1].pattern == "anchor")
+	check("돛: 초기화", act(st,"SetSailDesign",{shipId="caravel",design={base="original",layers={}}}) == true and #st.ship.sailDesign.layers == 0)
+	local blocked
+	for id, p in D.Ports.Ports do if not p.shipyard then blocked = id; break end end
+	if blocked then st.portId = blocked; check("돛: 조선소 밖 저장 거부", act(st,"SetSailDesign",{shipId="caravel",design=design}) == false) end
+end
 
 print(string.format("\n통과 %d, 실패 %d", passed, failed))
 if failed > 0 then

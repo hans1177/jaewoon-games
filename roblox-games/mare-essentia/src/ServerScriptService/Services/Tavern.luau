@@ -348,6 +348,13 @@ return function(D, S)
 		if not j or not here(state, j) or not active(state, j) then
 			return false, "이 항구에는 그런 의뢰가 없어요"
 		end
+		local q = tq(state)
+		local expired = q.active and q.active.id == j.id and state.day > q.active.due
+		expire(state)
+		if expired then return false, "의뢰 기한이 지났어요" end
+		if (j.shady or j.legend) and not (q.active and q.active.id == j.id) then
+			return false, "먼저 이 의뢰를 맡아 주세요"
+		end
 		local block = blockReason(state, j)
 		if block then
 			return false, block
@@ -457,6 +464,7 @@ return function(D, S)
 	end
 
 	function handlers.TavernPick(state, p, ctx)
+		expire(state)
 		local q = tq(state)
 		local offer = q.offer
 		if not offer or offer.port ~= state.portId then
@@ -467,7 +475,7 @@ return function(D, S)
 		end
 		local id = type(p) == "table" and offer.ids[math.floor(tonumber(p.index) or 0)]
 		local j = id and JOB_BY_ID[id]
-		if not j then
+		if not j or not here(state, j) or not active(state, j) or state.tavernJobs[j.id] then
 			return false, "고를 수 있는 의뢰가 아니에요"
 		end
 		q.active = { id = j.id, src = if j.shady then "shady" else "job", due = state.day + (j.days or 25) }
@@ -482,6 +490,7 @@ return function(D, S)
 	end
 
 	function handlers.TavernAbandon(state)
+		expire(state)
 		local q = tq(state)
 		if not q.active then
 			return false, "맡은 의뢰가 없어요"
