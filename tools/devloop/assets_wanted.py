@@ -2388,6 +2388,44 @@ def animal_source_practice():
     # [배경 원본 검수 인계] 기존 보관 파일과 출처를 다시 대조해 기존 렌더 목록에 연결한다.
     # 지역 가공용 부품은 부품 후보로만 표시하며 등록 승인으로 승격하지 않는다.
     report["sceneCandidates"] = []
+    # 생성형이라는 이유로 등록 대기열에서 제외하지 않는다. 동일한 출처·렌더·시각 승인 흐름을 사용한다.
+    for slug, name in (("angkor-wat-temple", "field_angkor_jungle"), ("parthenon-temple", "field_athens_parthenon")):
+        if scene_targets.get(name) != "Terrain":
+            continue
+        key = "Terrain/" + name
+        directory = os.path.join(os.path.dirname(hold), "Terrain")
+        source = os.path.join(directory, "mint-generated-" + slug + ".glb")
+        proof_path = source + ".license.json"
+        if any(p in blocked_paths or os.path.islink(p) for p in (directory, source, proof_path)) or not all(os.path.isfile(p) for p in (source, proof_path)):
+            continue
+        try:
+            proof = read_json(proof_path)
+            if not 28 <= os.path.getsize(source) <= 5_000_000:
+                raise ValueError("WONDER_SOURCE_SIZE")
+            with open(source, "rb") as handle:
+                data = handle.read(5_000_001)
+            verify_generated_wonder_source(data, proof)
+            digest = proof["sourceSha256"]
+            row = registry.get(key, {})
+            if (digest in blocked_hashes or digest in seen
+                    or proof["candidateTargetIds"] != [key]
+                    or (row.get("assetId") and (row.get("sourceSha256") != digest
+                        or row.get("assetType") != "Model" or str(row["assetId"]) in blocked_ids))
+                    or any(k != key and v.get("sourceSha256") == digest for k, v in registry.items() if isinstance(v, dict))):
+                raise ValueError("WONDER_SOURCE_CONFLICT")
+            geometry = inspect_held_animal_glb(data)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, struct.error):
+            report["rejected"].append({"name":name,"sceneKind":"Terrain","state":"WONDER_SOURCE_UNVERIFIED"})
+            continue
+        seen.add(digest)
+        report["sceneCandidates"].append({
+            "name":name,"sceneKind":"Terrain","targets":[key],"source":source,"directModel":True,
+            "modelMembers":[{"member":os.path.basename(source),"format":"GLB","bytes":len(data),"sha256":digest}],
+            "sourceSha256":digest,"bytes":len(data),"license":proof["license"],
+            "sourceUrl":proof["source"],"licenseEvidenceUrl":proof["sourcePage"],"geometry":geometry,
+            "aiGenerated":True,"publisherAssetId":slug,"regionalAdaptationRequired":False,
+            "sourceProvenanceVerified":True,"visualQualityApproved":False,"registrationApproved":False,
+            "actualRobloxRuntimeVerified":False,"state":"HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING"})
     for kind in ("Town", "Naval", "Terrain"):
         directory = os.path.join(os.path.dirname(hold), kind)
         if not os.path.isdir(directory) or os.path.islink(directory):

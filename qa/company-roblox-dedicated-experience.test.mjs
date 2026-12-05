@@ -1514,6 +1514,10 @@ test('Mare generated wonders are held-only with pinned source evidence',()=>{
   assert.ok(code.includes('MINT_GENERATED_WONDER_HELD_ONLY'));
   assert.ok(code.includes('verify_generated_wonder_source(data, proof)'));
   assert.ok(workflow.includes('MARE_GENERATED_WONDER_INVALID'));
+  const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  assert.ok(code.includes('"aiGenerated":True,"publisherAssetId":slug,"regionalAdaptationRequired":False'));
+  assert.ok(uploader.includes('generatedWonderSourceMatches(sceneProof,row.sceneKind,row.name,row.sourceSha256)'));
+  assert.ok(uploader.includes('const review = wonder?(autoApproved?auto:null)'));
   const script=String.raw`
 import ast, hashlib, re
 from pathlib import Path
