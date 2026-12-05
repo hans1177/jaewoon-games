@@ -15,13 +15,13 @@
       "sha256": "9f0534561cb1befcd3ed2c35cfe3dd7e40c40f77df569f7b53beef680c8a95a5"
     }
   ],
-  "sha256": "65ea09a82e87b48f4c3a0ffae3b9741ad2c3d3a5893a8cab9a2fe137446bbd8a",
-  "bytes": 635460,
+  "sha256": "d32b799d1a1761d9f4445a8e063d83b10852ab89f85d24989edcdd310c3a596c",
+  "bytes": 635548,
   "commercialUseAllowed": true,
   "registrationApproved": false,
   "visualQualityApproved": false,
   "nativeRuntimeVerified": false,
-  "modification": "기존 목재 몸체 후방 장식 표면의 완만한 반복 굴곡과 법선 보정.",
+  "modification": "기존 목재 몸체 후방 장식 표면의 완만한 반복 굴곡과 법선 보정. 기존 통합 PBR 지도 보존, 전체 금속성·거칠기·법선 배율을 보수적으로 조정. 부위별 분할 없음, 실제 시각 미검증.",
   "geometryDetail": {
     "changedVertices": 850,
     "triangleCountUnchanged": true,
@@ -38,5 +38,41 @@
     "architectureBlob": "723d46c702a83edc8bc21cb55eff97d537fc14bd",
     "securityBlob": "72e8117cd649f2c8c5c6a06c33881f68454f5e08",
     "finalLockVersion": 2
+  },
+  "materialCorrectionRevision": 1,
+  "materialCorrection": {
+    "previousBlob": "b3411bac320220981969b584fb86914a9b09c7e8",
+    "previousRevision": "ffd1fe444eb10045cad4d769418da5c0a105b217",
+    "previousSha256": "65ea09a82e87b48f4c3a0ffae3b9741ad2c3d3a5893a8cab9a2fe137446bbd8a",
+    "binChunkSha256": "0fc298573fbb3e88d5cfdf2f3a30d356e219b98090ce3a8955b3b8f4c91c95a2",
+    "meshAndEmbeddedTexturesUnchanged": true,
+    "materials": [
+      {
+        "name": "crossbow_body_pbr",
+        "before": {
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "metallicFactor": 1,
+          "roughnessFactor": 1,
+          "normalScale": 1
+        },
+        "after": {
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "metallicFactor": 0.9,
+          "roughnessFactor": 0.96,
+          "normalScale": 0.94
+        }
+      }
+    ],
+    "visualVerified": false
   }
 }
