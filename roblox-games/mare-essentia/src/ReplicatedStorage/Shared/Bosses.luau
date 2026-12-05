@@ -106,4 +106,39 @@ for _, b in Bosses do
 	ById[b.id] = b
 end
 
-return { Bosses = Bosses, ById = ById }
+-- 실시간 해전: 체력 단계별 예고 공격. 기존 보스의 체력/보상/스킬 수치는 유지한다.
+local Patterns = {
+	kraken = {
+		{ name = "촉수 내려찍기", radius = 20, interval = 3.0, lead = 0.2 },
+		{ name = "쌍촉수 강타", radius = 25, interval = 2.8, lead = 0.5 },
+		{ name = "소용돌이", radius = 30, interval = 3.0, lead = 0 },
+		{ name = "먹물 폭류", radius = 28, interval = 2.1, lead = 0.5 },
+	},
+	sea_serpent = {
+		{ name = "꼬리 휘두르기", radius = 18, interval = 2.8, lead = 0.5 },
+		{ name = "몸통 휘감기", radius = 24, interval = 2.8, lead = 0 },
+		{ name = "잠수 돌격", radius = 20, interval = 2.5, lead = 1.4 },
+		{ name = "연속 물기", radius = 18, interval = 1.8, lead = 1.0 },
+	},
+	siren = {
+		{ name = "유혹의 파동", radius = 22, interval = 3.2, lead = 0 },
+		{ name = "혼란의 노래", radius = 25, interval = 3.0, lead = 0.4 },
+		{ name = "환영 파동", radius = 22, interval = 2.5, lead = -0.6 },
+		{ name = "암초 파동", radius = 30, interval = 2.8, lead = 1.2 },
+	},
+	ghost_ship = {
+		{ name = "유령 포격", radius = 20, interval = 2.8, lead = 0.9 },
+		{ name = "망령의 일제사격", radius = 24, interval = 2.6, lead = 0.9 },
+		{ name = "저주 포탄", radius = 26, interval = 2.4, lead = 0.4 },
+		{ name = "저주 불꽃 일제사격", radius = 28, interval = 2.0, lead = 1.1 },
+	},
+}
+
+local function phase(hullFraction: number): number
+	if hullFraction <= 0.15 then return 4 end
+	if hullFraction <= 0.40 then return 3 end
+	if hullFraction <= 0.70 then return 2 end
+	return 1
+end
+
+return { Bosses = Bosses, ById = ById, Patterns = Patterns, phase = phase }

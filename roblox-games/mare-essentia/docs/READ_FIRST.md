@@ -1,5 +1,7 @@
 # mare-essentia — 모든 작업자 필독 (READ FIRST)
 
+> **인물 사실 묘사 공통 필수 규칙 (2026-11-28 오너 지시):** 인물이 등장할 때 미남·미녀로 획일화하거나 미화하지 않는다. 나이·직업·생활환경에 맞는 얼굴형, 체형, 피부 결, 주름, 비대칭, 머리와 손, 자연스러운 표정과 자세를 사실적으로 묘사한다. 현대 모델 같은 외모·보정 피부·과장된 미형·문화권 고정관념을 피하고 인물마다 개성을 살린다. 기존 역사 고증·회화 화풍·실존 인물 얼굴 제한을 지키며 인물이 없는 소재에는 사람을 억지로 추가하지 않는다.
+
 > 저장소 처음이면 루트 `START_HERE.md`부터(중앙정책 4종 위치·멈춤 금지 문장). 이 파일과 아래 지시서는 전부 raw 주소로도 읽힌다: `https://raw.githubusercontent.com/hans1177/jaewoon-games/main/roblox-games/mare-essentia/docs/<파일>`
 
 **ChatGPT·Claude·Codex·Copilot·Cursor·Gemini·바이브코딩 도구 등 누구든 `mare-essentia`를 만지기 전에 이 파일과 아래 해당 지시서를 반드시 읽고 그대로 따른다.**
@@ -25,13 +27,13 @@
 | 주민(NPC) 헤어·복장·악세·재질·모션 | **`docs/residents/OUTFIT_SPEC.md`(만들 파일 이름·부위·색·프롬프트, 자동 적용)** + `docs/residents/README.md` + `docs/residents/jobs.md` + `docs/residents/<문화권>.md` |
 | 카드배틀 시스템·화면·이펙트·카드 문구·진영 | `docs/card_battle/README.md`(0절 카드 분류 규칙) + 같은 폴더 전부 |
 | 백과사전 시각화·백과사전 수준 해설(875장) | `docs/ENCYCLOPEDIA_BRIEF.md` + `docs/encyclopedia_articles_needed.csv` |
-| **비주얼 전면 재제작 목록·초상화 정리(주인공 15·동료 49·담당자 8)·프롬프트** | `docs/VISUAL_REMAKE_BRIEF.md` |
+| **비주얼 전면 재제작 목록·초상화 정리(주인공 15·동료 49·담당자 8)·프롬프트** | `docs/VISUAL_REMAKE_BRIEF.md` (0절 최신 4순위: 초상 64 → 백과 16문양 및 3등록키 → 카드배틀 43 → 시설 초상 8) |
 | 지상 전투 약점·반격·두목 단계·전투 목표, 특산품 잠금·길드 허가증 (움직임 포함) | `docs/FIELD_COMBAT_BRIEF.md` |
 | 교역 흥정 미니게임 원화·상인 표정 움직임 | `docs/HAGGLE_MINIGAME_BRIEF.md` |
 | 해양 퀘스트 표시·대규모 해전 확장·미구현 해상 그래픽(모델·효과·아이콘) | `docs/NAVAL_QUEST_EXPANSION_BRIEF.md` |
 | 메뉴창 UI 고급화·하단 5버튼·퀘스트 UI 아이콘·프레임 제작 | `docs/MENU_UI_BRIEF.md` (아이콘 시트 칸 번호·파일 이름) |
 | 퀘스트 이야기·인과관계(문제→원인→할 일→결과)·장(章) 쓰기 | `docs/STORY_CAUSALITY.md` + `docs/STORY_QUEST_SYSTEM.md` |
-| 이벤트씬·세계 사건·역사 사건 원화, 카드 습득 연출 | `docs/EVENT_SCENES.md` (없는 원화 목록·파일 이름) |
+| 이벤트씬·세계 사건·역사 사건 원화, 카드 습득 연출 | `docs/EVENT_SCENES.md` (2026-12-04 전량 97장 재제작·신규 제작 지시, 정확한 파일 이름·품질·검수 기준) |
 | 카드·지식카드·지도자 원화 | `docs/CARD_ART_PROMPTS.md` + `docs/CARD_BATTLE_HANDOFF.md` + `docs/ASSET_MANAGEMENT.md` |
 | 원화·UI·아이콘 자산 제작·등록·교체 | `docs/ASSET_MANAGEMENT.md` + `docs/assets/legacy_256color.txt`(교체 대상) |
 | 스토리·연계 퀘스트 | `docs/STORY_QUEST_SYSTEM.md` |
@@ -49,12 +51,10 @@
 - **해전·지상전 버튼은 같은 규칙**: 쿨타임은 원 음영이 아니라 아이콘 자체가 어두워진다. 준비완료·교체·가속 링은 아이콘 안쪽(0.80→0.94)에서만 돈다. 흰 원 섬광 대신 아이콘이 한 번 톡 커졌다 돌아온다. 효과가 아이콘보다 넓으면 안 된다.
 - 걷기 버튼은 도크 2줄 맨 앞.
 
-## 3-1. 메뉴창 원화 규칙 (2026-11-24 오너 지시)
-- 메뉴창 왼쪽 세로 원화 칸은 없앴다. 원화는 본문 위 **전체 폭 가로 배너**(`FacilityGallery`)로 보여 준다.
-- 배너 = 같은 원화를 흐리게 깐 배경(`FacilityArtBackdrop`) + 자르지 않은 7:10 원화 카드(`FacilityArtCard7x10`) + 제목·안내.
-- 메뉴를 열 때 랜덤 원화부터, 8초마다 자동으로 넘긴다(직접 넘기면 15초 쉼, 모션 줄이기 설정이면 멈춤).
-- 원화 묶음: 발견한 지식 카드 + 메뉴별 승인 사건 원화(`H.FACILITY_GALLERY_POOL`). 새 원화를 넣으려면 이 표에 기존 등록 키만 추가한다.
-- 화면 높이가 모자라면 원화를 숨기고 조작을 우선한다. 교역·조선 상세장부는 자체 원화를 쓴다.
+## 3-1. 메뉴창 구조 규칙 (2026-11-29 오너 지시)
+- 기능과 관계없는 공통 원화 띠, 자동 순환 전시장, 공통 요약 카드 제거. 모든 메뉴는 기능 탭과 실제 조작 본문 중심.
+- 기존 상품·선박·캐릭터·백과·퀘스트·지도 원화는 해당 기능에서 그대로 보존. 메뉴 배너 전용 자산은 보존하되 새로 제작하지 않는다.
+- 자세한 정본: `docs/MENU_UI_BRIEF.md`.
 
 ## 3-2. 드롭박스 분류 (자산 올리는 곳 · 2026-11-28 오너 지시)
 모든 그림·모델은 `/Vibe2Transfer/inbox/<종류>/<이름>` 으로 올리면 자동 검사 → 등록 → 배치된다. 이름은 소문자·숫자·`_`·`-`.

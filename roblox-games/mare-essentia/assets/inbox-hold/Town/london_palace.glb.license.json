@@ -1,0 +1,151 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "Mare Essentia original architectural modelling; Kenney",
+  "source": "https://github.com/hans1177/jaewoon-games/blob/a84e2996e82eb5b15fe1adf4c60efbb6cac1ca1b/roblox-games/mare-essentia/assets/inbox-hold/Town/london_palace.glb",
+  "sourceLicense": "Project-authored building geometry, pending scope/registration review; only originalFiles components carry external CC0 evidence",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "terrain/veg_garden_hedge.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/veg_garden_hedge.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "751f43bfb4b86d153a18a7a83db95e613e63f7ed74c9c8c9235dbc381f0e816a",
+      "gitBlobSha1": "0db62934855dd611a071aebcb41bb9cfafe7f838"
+    },
+    {
+      "name": "naval/flag-high.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/flag-high.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "5fb9d8e4f7dc42341a258e566fb9fbb9b7c2de2454c707a4e7301cfd1719f295",
+      "gitBlobSha1": "d27c2fc58d086ea82bb7834c31e66174184c7a2c"
+    }
+  ],
+  "modification": "Tudor-Jacobean palace exterior rebuilt with five palace ranges, six octagonal towers, open arched ceremonial gate, stone mullioned windows, brick and roof PBR maps, grouped chimneys, court fountain, garden and river terrace. Original CC0 garden and flag meshes retained. Repeated window, tower and chimney meshes shared. No room interiors. Historical design inspiration, not measured reconstruction. Corrected 32 inward-facing gate arch soffit triangles and normals; measured actual source bounds. Final exterior proportion adjusted to London brief 80 x 60 x 40 (width/depth/height), taller gatehouse towers, original sculpted Tudor double-rose shield and crown (stylized, not exact royal arms), superseded emblem buffers removed. Garden and steps keep original height. Aligned all 144 octagonal tower windows to measured brick face planes, checking 9 contact rays per window. Retained all mesh and texture binary bytes. Removed two zero-area brick arch triangles; all remaining local triangles nondegenerate and index-valid. Source gate corridor checked at 483 sample rays from z=-30 to 0 (x=-2.5..2.5 and y=.5..6 in .25 increments), zero hits. Removed faces had no area and cannot change geometric clearance.",
+  "sourceRevision": "044ec557e55323b70a22202e266431995b661249",
+  "facility": "palace",
+  "exteriorLevel": 1,
+  "bounds": {
+    "min": [
+      -40,
+      0,
+      -30
+    ],
+    "max": [
+      40,
+      40,
+      30
+    ],
+    "size": [
+      80,
+      40,
+      60
+    ],
+    "note": "Measured source vertices, native fit pending"
+  },
+  "sha256": "3df5ef9be925c522ffbfd67785450c30e4c1139b34e40169f7c6c6348d8a2f27",
+  "bytes": 437408,
+  "triangles": 44868,
+  "sceneTriangles": 44868,
+  "validation": "SOURCE_WINDOW_CONTACT_AND_GATE_CLEARANCE_GLB_NONDEGENERATE_INDEX_CHECKED_NATIVE_PENDING",
+  "productionVerified": false,
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "registration": "HOLD_OWNER_DIRECTED_ORIGINAL_BUILDING_REVIEW",
+  "derivedParent": {
+    "path": "roblox-games/mare-essentia/assets/inbox-hold/Town/london_palace.glb",
+    "ref": "044ec557e55323b70a22202e266431995b661249",
+    "sha256": "2f599f01ffc33db90ce980fd6ae2774d74a73e2abf7c89a7cb1ec16100876bca",
+    "gitBlobSha1": "630628e72cd3e375cdbd28a9ad09c0237f647231"
+  },
+  "historicalReference": "https://historicengland.org.uk/listing/the-list/list-entry/1002009",
+  "retainedParentNodes": [
+    "formal_garden_-1_0",
+    "formal_garden_-1_1",
+    "formal_garden_-1_2",
+    "ceremonial_standard_-1",
+    "formal_garden_1_0",
+    "formal_garden_1_1",
+    "formal_garden_1_2",
+    "ceremonial_standard_1"
+  ],
+  "originalGeometryGroups": [
+    "mullioned_window",
+    "octagonal_tower",
+    "west_royal_range",
+    "east_royal_range",
+    "great_hall",
+    "front_west_range",
+    "front_east_range",
+    "ceremonial_gatehouse",
+    "crest",
+    "chimney",
+    "royal_courtyard",
+    "formal_fountain",
+    "river_terrace"
+  ],
+  "generatedTextureMaps": [
+    "brick albedo",
+    "brick normal",
+    "brick roughness",
+    "roof albedo",
+    "roof normal",
+    "roof roughness"
+  ],
+  "previousRepairRevision": "6f6bc9d7280cc6f8eb0acd53381c1d9d99ddf894",
+  "previousRepairSha256": "84b1ebd5b52c2d891336ec9cffc308cf76786723da5dad03259246bf643bfa45",
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "registrationReview": {
+    "decision": "HOLD_PENDING_EXPLICIT_SCOPE_REVIEW_AND_NATIVE_QA",
+    "reason": "Owner directed production if download fails on 2026-12-05. Source candidate repaired under specific production instruction; no approval or global policy exception inferred. Original external CC0 proof applies only to retained garden/flag meshes.",
+    "policy": [
+      "AGENTS.md",
+      "roblox-games/mare-essentia/docs/RULES.md",
+      "roblox-games/mare-essentia/docs/BUILDINGS_BY_REGION.md"
+    ],
+    "reviewedSha256": "3df5ef9be925c522ffbfd67785450c30e4c1139b34e40169f7c6c6348d8a2f27",
+    "alternateCandidate": "assets/inbox-hold/london_palace.glb",
+    "sourceRevision": "6f6bc9d7280cc6f8eb0acd53381c1d9d99ddf894"
+  },
+  "uniqueMeshTriangles": 3448,
+  "projectOriginal": true,
+  "ownerProductionDirective": {
+    "date": "2026-12-05",
+    "scope": "london_palace exterior only",
+    "instruction": "게속 안돼면제작",
+    "downloadRetry": "FAILED_DNS_CDN_3DASSETS_DEV",
+    "registrationApproval": false
+  },
+  "windowContact": {
+    "windows": 144,
+    "rays": 1296,
+    "failed": 0,
+    "priorGapOver004": 0,
+    "adjusted": 144,
+    "maxShift": 0.035
+  },
+  "sourceGeometryQa": {
+    "gateClearance": {
+      "rays": 483,
+      "blocked": 0,
+      "width": 5,
+      "sampledHeight": [
+        0.5,
+        6
+      ],
+      "rangeZ": [
+        -30,
+        0
+      ],
+      "method": "triangle intersections on prior identical nondegenerate surface; removed exactly two zero-area faces"
+    },
+    "degenerateFacesRemoved": 2,
+    "remainingDegenerateFaces": 0,
+    "invalidIndices": 0,
+    "nativeCollisionVerified": false
+  }
+}

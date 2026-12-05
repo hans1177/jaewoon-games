@@ -5,6 +5,7 @@
 // 코드 수정이 필요한 발견은 "작업 지시서(orders)"로 남겨 사람이나 Claude 세션이 이어받는다(여기서 코드를 마구 고치지 않는다).
 import fs from 'fs';
 import path from 'path';
+import { createHash } from 'node:crypto';
 import { spawnSync } from 'child_process';
 
 const DAY = 24 * 60;
@@ -94,11 +95,11 @@ export const KINDS = {
 const STEP_CATEGORY = [
   [/^(MOTION|R15|ANIM|GAIT|POSE)_/, 'animation', 'error'],
   [/^NPC_/, 'npc', 'error'],
-  [/^(UI|CLICK|BUTTON|MENU|HUD)_/, 'ui', 'ui'],
+  [/^(UI|CLICK|BUTTON|MENU|HUD|QA_NAV|FIELD_ENTRY)_/, 'ui', 'ui'],
   [/^(ASSET|MEDIA|IMAGE|SOUND|MODEL)_/, 'asset', 'asset_link'],
   [/^(STUDIO|MCP|ROBLOX_STUDIO)_/, 'runtime', 'infra']
 ];
-export function studioStepFailure(errorText, root = process.cwd(), script = M + 'mare-qa-click.json') {
+export function studioStepFailure(errorText, root = process.cwd(), script = M + 'mare-qa-click.json', sourceVerified = false) {
   const m = String(errorText || '').match(/^step(\d+):.*AssistantCommand:\d+:\s*([A-Z][A-Z0-9_]{3,80})(?::([^\s]{0,60}))?/);
   if (!m) return null;
   const step = Number(m[1]), marker = m[2];
@@ -117,6 +118,58 @@ export function studioStepFailure(errorText, root = process.cwd(), script = M + 
   for (let i = at; i >= 0 && !call; i--) {
     const calls = [...lines[i].matchAll(/\b([A-Za-z_]\w*)\.([A-Za-z_]\w*)\s*\(/g)].filter(c => modules[c[1]]);
     if (calls.length) call = calls[calls.length - 1];
+  }
+  if (!call && sourceVerified && kind === 'ui') {
+    // 실제 UI 단언의 인스턴스명·속성·버튼 문구가 같은 책임 파일에서 생성되는 경우만 연결한다.
+    // 흔한 GUI 이름 하나나 가장 가까운 문자열만으로 수리 파일을 추정하지 않는다.
+    const section = lines.slice(0, at + 1).join('\n');
+    const attrs = [...new Set([...section.matchAll(/:GetAttribute\(\s*["']([A-Za-z_]\w*)["']\s*\)/g)].map(m=>m[1]))];
+    const names = [...new Set([...section.matchAll(/:(?:FindFirstChild|WaitForChild)\(\s*["']([A-Za-z_]\w*)["']/g)].map(m=>m[1]))];
+    const labels = [...new Set([...section.matchAll(/\.Text\s*==\s*["']([^"'\r\n]+)["']/g)].map(m=>m[1]))];
+    const candidates = [];
+    const scope = path.join(root, 'roblox-games', script.split('/')[1], 'src');
+    const escape = value=>value.replace(/[.*+?^$\x7b\x7d()|[\]\\]/g, ch => '\\' + ch);
+    const visit = dir => {
+      for (const e of fs.readdirSync(dir, {withFileTypes:true})) {
+        const f = path.join(dir,e.name);
+        if (e.isDirectory()) { visit(f); continue; }
+        if (!e.isFile() || !e.name.endsWith('.luau')) continue;
+        const src = fs.readFileSync(f,'utf8').split('\n');
+        const hits = [];
+        for (const attr of attrs) {
+          const re = new RegExp(':SetAttribute\\(\\s*["\\x27]'+escape(attr)+'["\\x27]');
+          const n = src.findIndex(l=>re.test(l) && !l.trimStart().startsWith('--'));
+          if (n >= 0) hits.push({key:'attr:'+attr,line:n+1});
+        }
+        for (const name of names) {
+          const re = new RegExp('\\.Name\\s*=\\s*["\\x27]'+escape(name)+'["\\x27]');
+          const prefix = name.match(/^([A-Za-z][A-Za-z0-9]*_)[a-z][a-z0-9_]*$/)?.[1];
+          const dynamic = prefix && new RegExp('\\.Name\\s*=\\s*["\\x27]'+escape(prefix)+'["\\x27]\\s*\\.\\.');
+          const n = src.findIndex(l=>(re.test(l) || (dynamic && dynamic.test(l))) && !l.trimStart().startsWith('--'));
+          if (n >= 0) hits.push({key:'name:'+(dynamic?prefix:name),line:n+1});
+        }
+        for (const label of labels) {
+          const re = new RegExp('\\b(?:text|Text)\\s*=.*["\\x27]'+escape(label)+'["\\x27]');
+          const n = src.findIndex(l=>re.test(l) && !l.trimStart().startsWith('--'));
+          if (n >= 0) hits.push({key:'label:'+label,line:n+1});
+        }
+        const unique = [...new Map(hits.map(h=>[h.key,h])).values()];
+        if (unique.length >= 2 && unique.some(h=>h.key.startsWith('attr:')) &&
+            unique.some(h=>!h.key.startsWith('attr:'))) {
+          const nearest = unique.find(h=>h.key.startsWith('label:')) || unique.find(h=>h.key.startsWith('name:') && h.key.endsWith('_')) || unique.find(h=>h.key.startsWith('name:'));
+          candidates.push({file:f,line:nearest.line,anchors:unique.map(h=>h.key)});
+        }
+      }
+    };
+    try { visit(scope); } catch { return out; }
+    if (candidates.length === 1) {
+      const hit = candidates[0];
+      out.sourceFile = path.relative(root,hit.file).replace(/\\/g,'/');
+      out.sourceLine = hit.line;
+      out.sourceFunction = 'UI creation';
+      out.sourceAnchors = hit.anchors;
+    }
+    return out;
   }
   if (!call) return out;
   const mod = modules[call[1]], fn = call[2];
@@ -153,12 +206,61 @@ export function parseReport(report, root = process.cwd()) {
   // [단계 단언] 잘리기 전 원문으로 실패 단계·마커·책임 함수를 찾는다.
   const evidence = report.autopilotEvidence;
   const script = String(evidence?.scriptPath || '');
-  const validScript = Object.values(GAMES).some(game => Object.values(game.scripts).includes(script));
-  // [검사 출처] 다른 장면의 검사 코드를 현재 오류의 책임 함수로 오인하지 않는다.
-  s.stepFailure = evidence
-    ? (validScript && /^[a-f0-9]{64}$/.test(String(evidence.scriptSha256 || ''))
-      ? studioStepFailure(String((report.errors || [])[0] || ''), root, script) : null)
-    : studioStepFailure(String((report.errors || [])[0] || ''), root);
+  const validScript = Object.values(GAMES).some(game => Object.values(game.scripts).includes(script)) ||
+    /^roblox-games\/mare-essentia\/tools\/devloop\/studio-scripts\/mare-[a-z0-9-]+\.json$/.test(script);
+  let exactScript = false;
+  if (evidence && evidence.sourceTreeMatch !== false && validScript && /^[a-f0-9]{64}$/.test(String(evidence.scriptSha256 || ''))) {
+    try {
+      const raw = fs.readFileSync(path.join(root, script));
+      exactScript = createHash('sha256').update(raw).digest('hex') === evidence.scriptSha256;
+    } catch {}
+  }
+  // 원본 검사 해시가 같을 때만 책임 파일을 찾는다. 첫 실패가 다른 실패를 가리지 않는다.
+  const seenFailures = new Set();
+  s.stepFailures = [];
+  s.exactScript = exactScript;
+  for (const error of (Array.isArray(report.errors) ? report.errors : [])) {
+    const sf = evidence ? (exactScript ? studioStepFailure(error, root, script, evidence.sourceTreeMatch === true) : null) : studioStepFailure(error, root);
+    if (!sf) continue;
+    const key = sf.step + ':' + sf.marker + ':' + sf.sourceFile;
+    if (seenFailures.has(key)) continue;
+    seenFailures.add(key);
+    if (exactScript && /^[1-9]\d{4,14}$/.test(String(evidence.runId || '')))
+      sf.retestScript = {path:script,sha256:evidence.scriptSha256,runId:String(evidence.runId)};
+    s.stepFailures.push(sf);
+  }
+  s.stepFailure = s.stepFailures[0] || null;
+  // [지시서 증거] 동일 회차·스크립트가 검증된 검사 결과만 작업에 연결한다.
+  // 문서 불일치/미실행은 구현 실패로 추정하지 않는다.
+  s.directiveChecks = [];
+  const coverage = evidence?.directiveCoverage;
+  if (exactScript && coverage?.exactScript === true && coverage.sourceRevision === report.sourceRevision &&
+      /^[a-f0-9]{40}$/.test(String(report.sourceRevision || '')) &&
+      /^[1-9]\d{4,14}$/.test(String(evidence.runId || '')) &&
+      /^roblox-games\/mare-essentia\/tools\/devloop\/studio-scripts\/mare-[a-z0-9-]+\.json$/.test(script)) {
+    const seen = new Set();
+    for (const row of (Array.isArray(coverage.requirements) ? coverage.requirements : []).slice(0,200)) {
+      const document = String(row?.document || ''), marker = String(row?.marker || '');
+      if (!/^roblox-games\/mare-essentia\/docs\/[A-Za-z0-9_./-]+\.md$/.test(document) ||
+          document.includes('..') || !/^[A-Z][A-Z0-9_]{3,100}$/.test(marker) ||
+          !['CHECK_OBSERVED','CHECK_FAILED','CHECK_NOT_RUN','CHECK_MISSING','EVIDENCE_MISSING','DOCUMENT_CHANGED_REVIEW_REQUIRED','DOCUMENT_UNVERIFIED'].includes(row.status)) continue;
+      const key = document + ':' + marker;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const steps = (Array.isArray(row.steps) ? row.steps : []).filter(x=>Number.isInteger(x?.step)&&x.step>=0);
+      const failedSteps = steps.filter(x=>x.status==='FAIL').map(x=>x.step);
+      const matched = s.stepFailures.filter(sf=>failedSteps.includes(sf.step)&&sf.sourceFile&&['error','ui'].includes(sf.kind));
+      const requirement = String(row.requirement || '').slice(0,180);
+      const item = {document,marker,requirement,status:row.status,steps:steps.map(x=>x.step),
+        matchedMarkers:matched.map(sf=>sf.marker),retestScript:{path:script,sha256:evidence.scriptSha256,runId:String(evidence.runId)}};
+      s.directiveChecks.push(item);
+      if (row.status==='CHECK_FAILED') for(const sf of matched) {
+        sf.directiveRequirements ||= [];
+        sf.directiveRequirements.push({document,marker,requirement});
+      }
+    }
+  }
+
   // [실물 Studio] HEALTH_* 로그가 없는 241단계 점검도 콘솔 오류를 작업으로 인식한다.
   const capturedConsole = Array.isArray(report.consoleCapture?.errors)
     ? report.consoleCapture.errors.filter(e => e?.type === 'studio-console-error' && String(e.signature || '').trim())
@@ -198,24 +300,38 @@ const FALLBACK_GROUP = { background: ['background'], combat: ['combat'], ui: ['u
 export function findingsFrom(game, s) {
   const f = [];
   // [단계 단언 중단] 단언 실패로 멈춘 회차는 Studio 연결 불가가 아니라 책임 함수 작업이다.
-  const sf = s.stepFailure;
-  const stepAssert = !!(sf && sf.sourceFile && (sf.kind === 'error' || sf.kind === 'ui'));
-  if (!stepAssert && (s.aborted || (!s.ok && s.captured === 0 && s.studioErrors.length)))
+  const failures = s.stepFailures || (s.stepFailure ? [s.stepFailure] : []);
+  const repairable = failures.filter(sf => sf.sourceFile && (sf.kind === 'error' || sf.kind === 'ui'));
+  if (!failures.length && (s.aborted || (!s.ok && s.captured === 0 && s.studioErrors.length)))
     f.push({ id: 'studio-unreachable', kind: 'infra', task: 'health', text: 'Studio 점검이 중간에 멈춤: ' + (s.studioErrors[0] || '원인 불명') });
-  if (s.err > 0) f.push({ id: 'console-errors', kind: 'error', task: 'health', text: `콘솔 오류 ${s.err}건. 첫 오류: ${s.errFirst}` });
-  // [단계 단언 → 책임 함수] 코드로 고칠 수 있는 분류(모션·NPC·UI·게임)만 두뇌 작업으로 보낸다.
-  // 자산·Studio 실행 문제는 기존대로 infra/asset 지시서로 남긴다(코드 변경으로 해결하지 않음).
-  if (stepAssert) {
-    f.push({ id: 'studio-step-' + sf.marker.toLowerCase().replace(/_/g, '-'), kind: sf.kind, task: 'health',
-      sourceFile: sf.sourceFile, sourceLine: sf.sourceLine, category: sf.category,
-      text: `Studio 검사 ${sf.step}단계 실패 ${sf.marker}${sf.value ? ':' + sf.value : ''} (${sf.category}). ` +
-        `검사 단언: ${sf.qaAssert}. 단언 직전 호출한 게임 함수: ${sf.sourceFunction} (${sf.sourceFile}:${sf.sourceLine}). ` +
+  if (s.err > 0) f.push({ id: 'console-errors', kind: 'error', task: 'health', text: '콘솔 오류 '+s.err+'건. 첫 오류: '+s.errFirst });
+  for (const sf of repairable) {
+    const exactId = sf.retestScript ? '-' + createHash('sha256').update(sf.retestScript.path).digest('hex').slice(0,12) + '-' + sf.step : '';
+    f.push({ id: 'studio-step-' + sf.marker.toLowerCase().replace(/_/g, '-') + exactId, kind: sf.kind, task: 'health',
+      qaStep: sf.step, qaMarker: sf.marker,
+      sourceFile: sf.sourceFile, sourceLine: sf.sourceLine, category: sf.category, retestScript:sf.retestScript || null,
+      directiveRequirements:sf.directiveRequirements || [],
+      text: 'Studio 검사 '+sf.step+'단계 실패 '+sf.marker+(sf.value?':'+sf.value:'')+' ('+sf.category+'). '+
+        '검사 단언: '+sf.qaAssert+'. 단언 직전 호출한 게임 함수: '+sf.sourceFunction+' ('+sf.sourceFile+':'+sf.sourceLine+'). '+
+        (sf.directiveRequirements || []).map(row=>'정본 지시서: '+row.document+' / '+row.requirement+'. ').join('') +
+        (sf.sourceAnchors?.length ? '실제 UI 생성 근거: '+sf.sourceAnchors.join(', ')+'. ' : '') +
         '게임 함수의 실제 동작이 틀린 경우에만 고친다. 검사 측정 시점·위상 문제로 보이면 수정하지 않는다(cannot fix).' });
-  } else
-  // [0건 방지] 외부 AI로 수리할 수 없는 Studio 실행 실패도 기존 점검 복구 지시서로 보존한다.
-  if (!s.ok && !s.aborted && s.studioErrors.length && s.captured > 0)
+  }
+  // 책임 코드 미확인, 자산, 실행 오류는 코드 자동수리 대상이 아니다.
+  for (const sf of failures.filter(sf => !repairable.includes(sf))) {
+    f.push({id:'studio-unbound-'+sf.marker.toLowerCase().replace(/_/g,'-'),kind:sf.kind==='asset_link'?'asset_link':'infra',task:'health',
+      text:'Studio 검사 '+sf.step+'단계 '+sf.marker+' 실패. 책임 코드 또는 자산 연결 확인 필요.'});
+  }
+  if (!failures.length && !s.ok && !s.aborted && s.studioErrors.length && s.captured > 0)
     f.push({ id: 'studio-qa-incomplete', kind: 'infra', task: 'health',
       text: 'Studio 원본 보고서에 정상 판정 없음: ' + s.studioErrors[0] });
+  // [미검증 지시서] 기존 원장에 증거 누락을 남긴다. 책임 코드가 없는 항목은 두뇌의 코드 수리 대상으로 보내지 않는다.
+  for(const row of s.directiveChecks || []){
+    if(row.status==='CHECK_OBSERVED'||(row.status==='CHECK_FAILED'&&row.matchedMarkers.length))continue;
+    const id='directive-gap-'+row.marker.toLowerCase().replace(/_/g,'-');
+    f.push({id,kind:'infra',task:'health',directiveMarker:row.marker,directiveDocument:row.document,
+      retestScript:row.retestScript,text:'지시서 '+row.document+' / '+row.requirement+' : '+row.status+' (검사 증거 보강 필요)'});
+  }
   if (s.cardErr > 0) f.push({ id: 'card-console-errors', kind: 'error', task: 'cards', text: `카드 화면 점검 중 콘솔 오류 ${s.cardErr}건` });
   if (s.cardIssues.length) f.push({ id: 'card-ui-issues', kind: 'ui', task: 'cards', text: '카드 화면 글자 잘림/겹침: ' + s.cardIssues.slice(0, 3).join(' | ') });
   if (s.assetFail > 0) f.push({ id: 'asset-fail', kind: 'asset_link', task: 'health', text: `화면 이미지 ${s.assetFail}/${s.assetTotal} 불러오기 실패. ID: ${s.failedIds.slice(0, 8).join(',')}`, ids: s.failedIds });
@@ -229,6 +345,30 @@ export function findingsFrom(game, s) {
 
 // ---- 점수와 선택 -------------------------------------------------------------------------------
 export function emptyLedger() { return { v: 1, tasks: {}, lastReport: {}, orders: {} }; }
+
+// [수동 호출] 기존 소유자 전용 댓글창의 최신 미처리 요청 한 건만 선택한다.
+// 이전 미검증 호출은 재생하지 않고 새 댓글만 처리한다. 최대 1시간 유효, 수정 댓글은 거부한다.
+const MANUAL_COMMENT_BASELINE = 7352315546;
+export function selectManualRequest(comments, ledger, now = Date.now()) {
+  if (!Array.isArray(comments) || !ledger || typeof ledger.tasks !== 'object') return null;
+  const last = ledger.manualRequestId ?? MANUAL_COMMENT_BASELINE;
+  if (!Number.isSafeInteger(last) || last < MANUAL_COMMENT_BASELINE) return null;
+  let selected = null;
+  for (const c of comments) {
+    if (!Number.isSafeInteger(c?.id) || c.id <= last ||
+        c.user?.login !== 'hans1177' || c.user?.id !== 229349415 ||
+        c.user?.type !== 'User' || c.author_association !== 'OWNER' ||
+        c.issue_url !== 'https://api.github.com/repos/hans1177/jaewoon-games/issues/16816' ||
+        !c.created_at || c.created_at !== c.updated_at) continue;
+    const created = Date.parse(c.created_at);
+    if (!Number.isFinite(created) || created > now || now-created > 3600000) continue;
+    const match = /^\/studio-run(?: ([a-z][a-z0-9]*))?$/.exec(c.body || '');
+    const kind = match?.[1] || 'health';
+    if (!match || match[0] !== c.body || !Object.hasOwn(GAMES['mare-essentia'].scripts, kind)) continue;
+    if (!selected || c.id > selected.id) selected = {id:c.id,kind};
+  }
+  return selected;
+}
 
 const taskKey = (game, kind) => game + ':' + kind;
 
@@ -290,11 +430,17 @@ function why({ sinceMin, found, penalty, repeat, fresh, unchanged }) {
 }
 
 // Studio 는 한 대뿐이라 한 번에 하나만 보낸다. 대기열이 2개 이상이면 쉰다.
-export function decide({ signals, ledger, now = Date.now(), queued = 0, budget = 1, heads = {}, gameId = '' }) {
+export function decide({ signals, ledger, now = Date.now(), queued = 0, budget = 1, heads = {}, gameId = '', manualKind = '' }) {
   const rows = scoreTasks({ signals, ledger, now, queued, heads, gameId });
+  if (manualKind && (!Number.isSafeInteger(queued) || queued < 0 || queued > 0)) return { picks: [], rows, skipped: 'STUDIO_MANUAL_REQUEST=BUSY_OR_QUEUE_UNVERIFIED' };
   if (queued >= 2) return { picks: [], rows, skipped: `Studio 대기열이 ${queued}개라 이번엔 쉰다` };
   // 점검이 연달아 실패해도 계속 돌지 않게, 방금 보냈으면 10분은 쉰다(점검이 끝날 때마다 이어 실행되는 구조의 안전판)
   if (ledger.lastDispatchAt && (now - ledger.lastDispatchAt) / 60000 < MIN_GAP_MIN) return { picks: [], rows, skipped: `방금 점검을 보냈다(${MIN_GAP_MIN}분 간격)` };
+  // 소유자 수동 요청은 지정된 기존 검사만 선택한다. 공용 대기열·발송 간격 제한은 유지한다.
+  if (manualKind) {
+    const pick = gameId === 'mare-essentia' && Object.hasOwn(GAMES[gameId].scripts, manualKind) && heads[gameId] && rows.find(r => r.game === gameId && r.kind === manualKind);
+    return { picks: pick ? [pick] : [], rows, skipped: pick ? '' : 'STUDIO_MANUAL_REQUEST=INVALID_KIND_OR_SOURCE' };
+  }
   const picks = rows.filter(r => !r.blocked).slice(0, budget);
   return { picks, rows, skipped: picks.length ? '' : '모든 점검이 쿨다운 중' };
 }
@@ -341,7 +487,13 @@ export function learn({ ledger, reports, signals, now = Date.now() }) {
     // [성공 학습] 실패·중단·사진 없는 결과는 이전 오류를 해결한 근거가 아니다.
     const report = reports[game] || {};
     const summary = report.summary || {};
-    const complete = s.ok && !s.aborted && s.captured > 0
+    const exactRun = s.exactScript && evidence?.sourceTreeMatch === true && evidence.result === 'PASS' &&
+      /^[1-9]\d{4,14}$/.test(String(evidence.runId || '')) && Array.isArray(evidence.steps) &&
+      Number.isInteger(summary.plannedSteps) && summary.plannedSteps > 0 && summary.completedSteps === summary.plannedSteps &&
+      evidence.steps.length === summary.plannedSteps && evidence.steps.every((row,i)=>row.step===i && ['PASS','SKIPPED'].includes(row.status)) &&
+      Number.isInteger(summary.plannedFrames) && summary.plannedFrames > 0 && s.captured >= summary.plannedFrames &&
+      report.consoleCapture?.captured === true && Array.isArray(report.consoleCapture.errors) && report.consoleCapture.errors.length === 0;
+    const complete = (s.ok || exactRun) && evidence?.sourceTreeMatch !== false && !s.aborted && s.captured > 0
       && (!report.autopilotEvidence || report.autopilotEvidence.result === 'PASS')
       && !(Array.isArray(report.errors) && report.errors.length)
       && !(Number(summary.plannedSteps || 0) > Number(summary.completedSteps || 0))
@@ -363,7 +515,15 @@ export function learn({ ledger, reports, signals, now = Date.now() }) {
           'sky-missing': s.light?.atmos === true && s.light?.sky === true,
           'sparse-world': s.parts !== null && s.parts >= 300
         }[o.id] === true;
-        if (verified) o.resolvedAt = now;
+        const directiveVerified = o.directiveMarker && o.directiveDocument && (s.directiveChecks || []).some(row =>
+          row.marker === o.directiveMarker && row.document === o.directiveDocument && row.status === 'CHECK_OBSERVED' &&
+          row.retestScript.path === o.retestScript?.path && row.retestScript.sha256 === o.retestScript?.sha256);
+        const stepVerified = exactRun && Number.isInteger(o.qaStep) && o.qaStep >= 0 && o.qaMarker &&
+          o.retestScript?.path === script && o.retestScript?.sha256 === evidence.scriptSha256 &&
+          Number(evidence.runId) > Number(o.retestScript.runId) &&
+          evidence.steps[o.qaStep]?.status === 'PASS' && evidence.steps[o.qaStep]?.type === 'luau' &&
+          (report.log || []).some(row=>row.step === o.qaStep && typeof row.out === 'string' && row.out.trim() && row.at !== 'OPTIONAL_SKIPPED');
+        if (verified || directiveVerified || stepVerified) o.resolvedAt = now;
       }
     }
     if (pending) {
@@ -396,7 +556,69 @@ export function openOrders(ledger) {
 // ---- 실행 ---------------------------------------------------------------------------------------
 export function dispatchPlan(pick) {
   const g = GAMES[pick.game];
-  return ['api', '-X', 'POST', 'repos/hans1177/jaewoon-games/actions/workflows/devloop-studio.yml/dispatches', '-f', 'ref=main', '-f', 'inputs[game]=' + pick.game, '-f', 'inputs[script]=' + g.scripts[pick.kind]];
+  const script = pick.script || g.scripts[pick.kind];
+  if (pick.script && (pick.game !== 'mare-essentia' || !/^roblox-games\/mare-essentia\/tools\/devloop\/studio-scripts\/mare-[a-z0-9-]+\.json$/.test(script))) throw new Error('STUDIO_QA_SYNC_REPLAY_PATH_INVALID');
+  return ['api', '-X', 'POST', 'repos/hans1177/jaewoon-games/actions/workflows/devloop-studio.yml/dispatches', '-f', 'ref=main', '-f', 'inputs[game]=' + pick.game, '-f', 'inputs[script]=' + script];
+}
+
+// [격리 후보 실패] 기존 자동 판단 원장에만 남긴다. 정상 게임 보고서와 해결 판정에는 사용하지 않는다.
+export function syncRecovery(ledger, incoming, queued, now, { exec = spawnSync, root = process.cwd(), run = false } = {}) {
+  const records = ledger.syncRecoveries || {};
+  const sha = value=>/^[a-f0-9]{40}$/.test(String(value || ''));
+  const read = args => {
+    const result = exec(args[0], args.slice(1), {cwd:root,encoding:'utf8'});
+    if (result.status !== 0) throw new Error('STUDIO_QA_SYNC_RECOVERY_READ_FAILED');
+    return String(result.stdout || '').trim();
+  };
+  const policyPaths=['roblox-games/mare-essentia','company-learning/platform-release-roadmap.json','company-learning/company-log-map.json',
+    'company-learning/company-architecture-map.json','company-learning/security-immune-system.json'];
+  if (incoming && /^[1-9]\d{4,14}$/.test(incoming.runId || '') && Number.isInteger(incoming.attempt) && incoming.attempt > 0 &&
+      sha(incoming.head) && sha(incoming.base) && sha(incoming.main) && policyPaths.every(p=>sha(incoming.hashes?.[p]))) {
+    const key=incoming.runId+':'+incoming.attempt;
+    if (!records[key]) records[key]={...incoming,at:now,status:['RETRY_INFRA','REPLAY_CANONICAL'].includes(incoming.action)?'PENDING':'UNRESOLVED'};
+  }
+  ledger.syncRecoveries=Object.fromEntries(Object.entries(records).sort((a,b)=>b[1].at-a[1].at).slice(0,32));
+  const pending=Object.values(ledger.syncRecoveries).filter(r=>r.status==='PENDING').sort((a,b)=>a.at-b.at);
+  for (const r of pending) {
+    try {
+      if (now-r.at>24*3600000) {r.status='UNRESOLVED_EXPIRED';continue;}
+      const main=read(['gh','api','repos/hans1177/jaewoon-games/branches/main','--jq','.commit.sha']);
+      const local=read(['git','rev-parse','HEAD']);
+      if (!sha(main) || main!==local) return {handled:false,reason:'MAIN_MOVED'};
+      if (!policyPaths.every(p=>read(['git','rev-parse','HEAD:'+p])===r.hashes?.[p])) {
+        r.status='UNRESOLVED_SOURCE_CHANGED';continue;
+      }
+      if (queued>0 || (ledger.lastDispatchAt && (now-ledger.lastDispatchAt)/60000<MIN_GAP_MIN)) return {handled:true,reason:'WAITING_FOR_STUDIO'};
+      let command;
+      if (r.action==='RETRY_INFRA') {
+        const original=JSON.parse(read(['gh','api','repos/hans1177/jaewoon-games/actions/runs/'+r.runId]));
+        if (original.run_attempt!==1 || r.attempt!==1 || original.head_sha!==r.head ||
+            original.head_repository?.full_name!=='hans1177/jaewoon-games' ||
+            original.path!=='.github/workflows/devloop-studio.yml' || original.status!=='completed' || original.conclusion!=='failure') {
+          r.status='UNRESOLVED_RETRY_NOT_ELIGIBLE';continue;
+        }
+        command=['gh','run','rerun',r.runId,'--failed','-R','hans1177/jaewoon-games'];
+      } else if (r.action==='REPLAY_CANONICAL') {
+        if (!/^roblox-games\/mare-essentia\/tools\/devloop\/studio-scripts\/mare-[a-z0-9-]+\.json$/.test(r.script || '') ||
+            !/^[a-f0-9]{64}$/.test(r.scriptSha256 || '') ||
+            createHash('sha256').update(fs.readFileSync(path.join(root,r.script))).digest('hex')!==r.scriptSha256) {
+          r.status='UNRESOLVED_SCRIPT_CHANGED';continue;
+        }
+        command=['gh',...dispatchPlan({game:'mare-essentia',script:r.script})];
+      } else {r.status='UNRESOLVED';continue;}
+      if (!run) return {handled:true,reason:'PLAN_ONLY'};
+      // 마지막 main 확인 뒤 기존 공식 요청만 사용. API 요청 실패는 자동 반복하지 않는다.
+      if (read(['gh','api','repos/hans1177/jaewoon-games/branches/main','--jq','.commit.sha'])!==main) return {handled:false,reason:'MAIN_MOVED'};
+      const result=exec(command[0],command.slice(1),{cwd:root,encoding:'utf8'});
+      r.status=result.status===0?'REQUESTED':'UNRESOLVED_DISPATCH_FAILED';
+      r.requestedAt=now;
+      if (result.status===0) ledger.lastDispatchAt=now;
+      return {handled:true,reason:r.status+':'+r.action+':'+r.runId};
+    } catch {
+      r.status='UNRESOLVED_EVIDENCE';
+    }
+  }
+  return {handled:false,reason:''};
 }
 
 function readJson(f, dflt) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return dflt; } }
@@ -414,16 +636,45 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   for (const g of Object.keys(GAMES)) { reports[g] = readJson(path.join(reportsDir, g + '.json'), null); signals[g] = parseReport(reports[g]); }
   ledger = learn({ ledger, reports, signals });
   const decisionAt = Date.now();
-  const d = decide({ signals, ledger, now: decisionAt, queued, heads, gameId: arg('game'), budget: Number(arg('budget') || 1) });
+  const manualKind = process.env.AUTOPILOT_MANUAL_KIND || '';
+  const manualId = Number(process.env.AUTOPILOT_MANUAL_ID || 0);
+  const recovery = manualKind ? {handled:false,reason:''} : syncRecovery(ledger, arg('sync-recovery') ? readJson(arg('sync-recovery'), null) : null, queued, decisionAt, {run});
+  if (recovery.reason) console.log('STUDIO_QA_SYNC_RECOVERY='+recovery.reason);
+  const d = recovery.handled ? {picks:[], rows:[], skipped:recovery.reason} : decide({ signals, ledger, now: decisionAt, queued, heads, gameId: arg('game'), budget: Number(arg('budget') || 1), manualKind });
   console.log('상위 점검 후보:');
   for (const r of d.rows.slice(0, 6)) console.log(` ${r.blocked ? '·' : '▶'} ${r.game} ${r.kind} 점수 ${r.score} — ${r.why}`);
   if (d.skipped) console.log('건너뜀:', d.skipped);
+  if (manualKind && d.skipped) console.log('STUDIO_MANUAL_REQUEST=NOT_DISPATCHED reason=' + d.skipped);
   for (const p of d.picks) {
     console.log(`선택: ${p.game} / ${p.area}`);
     if (run) {
+      // [중복 차단] 실제 호출보다 먼저 같은 원장에 요청 ID를 조건부 저장한다.
+      // 저장 충돌이나 전달 결과 불명은 자동 재호출하지 않는다. 새 소유자 댓글로 다시 요청한다.
+      if (manualKind) {
+        const ledgerSha = process.env.AUTOPILOT_LEDGER_SHA || '';
+        if (!Number.isSafeInteger(manualId) || manualId <= (ledger.manualRequestId ?? MANUAL_COMMENT_BASELINE) ||
+            !/^[a-f0-9]{40}$/.test(ledgerSha)) {
+          console.error('STUDIO_MANUAL_REQUEST=CLAIM_INVALID');
+          process.exitCode = 1;
+          break;
+        }
+        const claimed = {...ledger, manualRequestId:manualId, manualRequestStatus:'CLAIMED'};
+        const claim = spawnSync('gh',['api','-X','PUT','repos/hans1177/jaewoon-games/contents/autopilot-ledger.json','--input','-'],{
+          encoding:'utf8',input:JSON.stringify({message:'autopilot: claim owner studio request',branch:'vibe-gym-data',
+            sha:ledgerSha,content:Buffer.from(JSON.stringify(claimed,null,2)+'\n').toString('base64')})
+        });
+        if (claim.status !== 0) {
+          console.error('STUDIO_MANUAL_REQUEST=CLAIM_UNVERIFIED');
+          process.exitCode = 1;
+          break;
+        }
+        ledger = claimed;
+        console.log('STUDIO_MANUAL_REQUEST=CLAIMED id='+manualId);
+      }
       const r = spawnSync('gh', dispatchPlan(p), { encoding: 'utf8' });
       if (r.status === 0) {
         ledger = markDispatched(ledger, p, decisionAt, heads[p.game] || '');
+        if (manualKind) ledger.manualRequestStatus = 'DISPATCH_ACCEPTED';
         console.log('AUTOPILOT_STUDIO_DISPATCH=PASS game=' + p.game + ' script=' + GAMES[p.game].scripts[p.kind]);
       } else {
         console.error('AUTOPILOT_STUDIO_DISPATCH=FAIL status=' + r.status + ' error=' + (r.stderr || r.error?.message || 'unknown').slice(0, 400));
