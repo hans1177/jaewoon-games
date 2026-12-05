@@ -358,3 +358,54 @@ test('주민 드롭박스 실제 내장 재질과 원본 해시를 검증하고 
   const approved={...evidence,reviewStatus:'APPROVED',registrationStatus:'APPROVED_SOURCE_VISUAL_FIT'};
   assert.equal((await check(approved,changed,f,new Set(),crypto,path)).entered,false);
 });
+
+
+test('주민 제작 증빙 동기화는 실제 승인 원본만 기존 정기 등록으로 전달하고 비공개 번호를 보존한다',async()=>{
+  const crypto=await import('node:crypto'),path=await import('node:path');
+  const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  const start=uploader.indexOf('const sceneIntakePending = new Set();');
+  const end=uploader.indexOf("console.log('MARE_SCENE_INTAKE_PENDING'",start);
+  assert.ok(start>=0&&end>start);
+  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+  const select=new AsyncFunction('inboxLedger','privateResidentRows','animalRegistry','fs','path','crypto','ROOT','blockedHashes','blockedPaths','blockedIds',
+    uploader.slice(start,end)+'return [...sceneIntakePending];');
+  const root='roblox-games/mare-essentia',filename='outfit_korea_vest_male.glb',id='People/'+filename.slice(0,-4);
+  const remote='/Vibe2Transfer/inbox/People/'+filename;
+  const file=root+'/assets/people/'+filename;
+  const bytes=fs.readFileSync(file);
+  const digest=crypto.createHash('sha256').update(bytes).digest('hex');
+  const blob=crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+  // 합성 승인 증빙은 선택기의 단위 테스트에서만 사용한다. 실제 원본 증빙은 변경하지 않는다.
+  const proof={license:'PROJECT_ORIGINAL_ART',source:'owner-directed-original-resident-appearance',author:'fixture',
+    projectOriginal:true,ownerDirective:'2026-11-30',tool:'fixture',date:'2026-12-01',
+    sourceSha256:digest,reviewedSha256:digest,sourceGitBlobSha1:blob,bytes:bytes.length,
+    visualQualityApproved:true,historicalFitVerified:true,r15FitQa:'PASS',
+    registrationStatus:'APPROVED_SOURCE_VISUAL_FIT',pbrVersion:5,
+    pbrColorMap:[digest],pbrNormalMap:[digest],pbrRoughnessMetallicMap:[digest]};
+  const outer={license:'PROJECT_ORIGINAL_ART',author:'hans1177 (owner)',source:'dropbox:'+remote,
+    sha256:digest,dropboxOriginalProof:proof};
+  const ledger={files:{[remote]:{status:'pending_model_proof',kind:'People',file:filename,sha256:digest}}};
+  const run=(metadata=outer,privateRows={},registry={},raw=bytes,blocked=new Set())=>{
+    const fakeFs={lstat:async p=>({isFile:()=>true,size:p===file?raw.length:Buffer.byteLength(JSON.stringify(metadata))}),
+      realpath:async p=>path.resolve(p),readFile:async p=>p===file?raw:JSON.stringify(metadata)};
+    return select(ledger,privateRows,registry,fakeFs,path,crypto,root,blocked,new Set(),new Set());
+  };
+  assert.deepEqual(await run(),[id]);
+  assert.deepEqual(await run(proof),[id]);
+  assert.deepEqual(await run({...outer,dropboxOriginalProof:{...proof,r15FitQa:'UNVERIFIED'}}),[]);
+  assert.deepEqual(await run({...outer,sha256:'a'.repeat(64)}),[]);
+  assert.deepEqual(await run({...outer,dropboxOriginalProof:{...proof,sourceGitBlobSha1:'a'.repeat(40)}}),[]);
+  assert.deepEqual(await run(outer,{[id]:{assetId:'123',activeBinding:false}}),[]);
+  assert.deepEqual(await run(outer,{}, {[id]:{assetId:'123',assetType:'Model',sourceSha256:digest,usePermissionGranted:true}}),[]);
+  const changed=Buffer.from(bytes);changed[changed.length-1]^=1;
+  assert.deepEqual(await run(outer,{}, {},changed),[]);
+  assert.deepEqual(await run(outer,{}, {},bytes,new Set([digest])),[]);
+  const syncStart=uploader.indexOf("if (residentIntake && residentProof?.registrationStatus === 'APPROVED_SOURCE_VISUAL_FIT')");
+  const syncEnd=uploader.indexOf('// [오너 자체 외형]',syncStart);
+  assert.ok(syncStart>=0&&syncEnd>syncStart);
+  const sync=new Function('residentIntake','residentProof','sourceLicense','f',uploader.slice(syncStart,syncEnd)+'return sourceLicense;');
+  assert.equal(sync(true,proof,outer,filename),proof);
+  assert.throws(()=>sync(true,proof,{...outer,sha256:'b'.repeat(64)},filename),/SOURCE_HASH_INVALID/);
+  assert.equal(sync(true,{...proof,registrationStatus:'HOLD_VISUAL_FIT_QA'},outer,filename),outer);
+  assert.match(uploader,/characterFinish && Object\.hasOwn\(privateResidentRows,kind\+'\/'\+name\)/);
+});
