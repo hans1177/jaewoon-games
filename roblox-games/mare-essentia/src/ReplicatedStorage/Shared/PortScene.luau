@@ -2198,7 +2198,9 @@ local function residentBubble(w, show: boolean, now: number)
 	local text = string.format("<b>%s</b> <font color=\"#e2b65c\">%s</font>  <font size=\"10\" color=\"#bba588\">%s · %s</font>%s\n%s\n%s %s %s %s\n<font size=\"11\" color=\"#c9b48f\">다음: %s</font>\n<font size=\"11\" color=\"#d9c7a5\">오늘 목표: %s %d%%</font>",
 		life.name, life.subName or RESIDENT_JOB_KO[life.job] or "", life.traitText, life.family or "",
 		if event then "  <font color=\"#ff9f6a\">" .. event .. "</font>" else "",
-		ResidentLife.describe(life, routine, kind, needs, w.lifeRow),
+		if w.lifeVisitActive then "이웃집 앞 방문 중"
+		elseif routine == "work" and w.lifeWorksiteRole and not (w.lifeWorksite and w.lifeWorksite.Parent) then "일터 미연결 · 일반 작업"
+		else ResidentLife.describe(life, routine, kind, needs, w.lifeRow),
 		needBar("🍞", needs.hunger), needBar("⚡", needs.energy), needBar("💬", needs.social), needBar("🎭", needs.fun),
 		if nextRow then ResidentLife.clock(nextRow.t0) .. " " .. tostring(nextRow.label) else "잠",
 		life.goal, pct)
@@ -2663,6 +2665,7 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 							duty.job, key, fig:GetAttribute("Female") == true,
 							math.clamp(math.floor(tonumber(nextSim and nextSim.stage) or lvl), 1, 5))
 						this.life = life
+						this.lifeHomeAssigned = #(houseSpots or {}) > 0
 						-- [세부 직업 · 마을 발전도] 1단계 13가지 → 5단계 56가지(빵집·대장간 … 은행가·인쇄공·지도 제작자)
 						fig:SetAttribute("ResidentJob", life.subName or duty.job)
 						this.lifeTimes = { wake = duty.wake + shift, market = marketAt, leave = marketEnd, home = homeAt }
@@ -10689,7 +10692,7 @@ function PortScene.build(info, onFacility)
 					local marketEnd, homeAt = w.marketEnd or 17, w.homeAt or 22
 					local where, routine, route, progress, routeStart, routeEnd
 					local commuteSpan = 0.8
-					local lifeNeeds = nil
+					local lifeNeeds, lifeKind, lifeIntent = nil, nil, nil
 					if w.life and w.lifeTimes then
 						-- [개인 일정표] 요일(항구 하루 = 실제 10분)마다 일정이 바뀐다: 평일·장날·쉬는 날.
 						-- [세부 일과 · 2026-11-29 오너: "주민 심즈처럼 방대한 스케줄"] 하루를 30~60분 세부 활동 25~35칸으로 나눈다.
@@ -10704,9 +10707,29 @@ function PortScene.build(info, onFacility)
 						end
 						local row, p = ResidentLife.at(w.lifeRows, hour)
 						w.lifeRow = row
-						if w.lastLifeLabel ~= row.label then
-							w.lastLifeLabel = row.label
-							w.model:SetAttribute("ResidentActivity", row.label or "")
+						-- [실제 이웃 방문] 집에 있는 이웃과 승인된 집 앞 발판이 있을 때만 한 칸을 방문으로 실행한다.
+						-- 선택은 칸 시작에서 고정해 날씨·상대 상태가 바뀌어도 도중에 순간 이동하지 않는다.
+						if w.lifeVisitRow ~= row then
+							w.lifeVisitRow = row
+							local host = w.lifeVisitHost
+							local weather = folder:GetAttribute("PortVisualWeather")
+							w.lifeVisitActive = row.stop == "home" and not row.from and not row.tag
+								and (row.routine == "rest" or row.routine == "chores")
+								and p <= 0.20 and (w.life.seed + dayIndex + math.floor(row.t0 * 4)) % 3 == 0
+								and weather ~= "storm" and weather ~= "rain" and weather ~= "snow"
+								and host ~= nil and host.model.Parent ~= nil and host.mode == "schedule"
+								and not host.wasWalking and not host.lifeVisitActive
+								and (host.lastRoutine == "rest" or host.lastRoutine == "chores")
+								and host.lastPos ~= nil and host.home ~= nil and (host.lastPos - host.home).Magnitude <= 3
+								and w.lifeActivitySpots ~= nil and w.lifeActivitySpots.home ~= nil
+							w.model:SetAttribute("ResidentVisiting", w.lifeVisitActive == true)
+						end
+						local missingWorksite = w.lifeWorksiteRole ~= nil and not (w.lifeWorksite and w.lifeWorksite.Parent)
+						local displayLabel = if w.lifeVisitActive then "이웃집 앞 방문"
+							elseif row.routine == "work" and missingWorksite then "일터 미연결 · 일반 작업" else row.label
+						if w.lastLifeLabel ~= displayLabel then
+							w.lastLifeLabel = displayLabel
+							w.model:SetAttribute("ResidentActivity", displayLabel or "")
 						end
 						local stops = { home = home, work = w.morning, market = w.market, evening = w.evening }
 						local target = stops[row.stop] or home
@@ -10716,7 +10739,12 @@ function PortScene.build(info, onFacility)
 							routeStart, routeEnd = stops[row.from], target
 							where, route = stops[row.from]:Lerp(target, p), target - stops[row.from]
 						else
-							where = target
+							local spot = w.lifeActivitySpots and w.lifeActivitySpots[row.stop]
+							local roster = if routine == "work" and missingWorksite then { "sweep", "inspect", "pack" }
+								else ResidentLife.kindsFor(routine, w, w.lifeRow)
+							local excursion
+							lifeKind, excursion, lifeIntent = ResidentLife.activityAt(row, roster, p, spot ~= nil, folder:GetAttribute("PortVisualWeather"), w.lifeVisitActive)
+							where = if spot then target:Lerp(spot, excursion) else target
 						end
 						if not w.lifeNeedsAt or now >= w.lifeNeedsAt then
 							w.lifeNeedsAt = now + 0.5
@@ -10862,7 +10890,41 @@ function PortScene.build(info, onFacility)
 					-- [만남 동선] 둘 다 장터에 멈춰 있고 서로 가까우면 상대를 바라본다.
 					local partner = w.socialPartner
 					local facingPartner = false
-					if not moving and (routine == "trade" or routine == "market_day" or routine == "stroll") and partner and partner.model.Parent then
+					if w.life then
+						-- 같은 종류의 실제 활동을 하는 가까운 주민만 만난다. 직업·식사·휴식 모션을 덮지 않는다.
+						w.lifeSocialIntent = if not moving then lifeIntent else nil
+						if not w.lifeSocialIntent then
+							w.lifePartner, w.lifePartnerIndex, w.lifeSocialCheckAt = nil, nil, nil
+						elseif now >= (w.lifeSocialCheckAt or 0) then
+							w.lifeSocialCheckAt = now + 1.5
+							local cx, cz = math.floor(where.X / 6), math.floor(where.Z / 6)
+							local best, bestIndex, bestScore, checked = nil, nil, math.huge, 0
+							for dx = -1, 1 do
+								for dz = -1, 1 do
+									for _, entry in trafficCells[(cx + dx) .. ":" .. (cz + dz)] or {} do
+										if checked >= 24 then break end
+										checked += 1
+										local other = walkers[entry.index]
+										if other == w or not other or not other.model.Parent or other.wasWalking
+											or other.lifeSocialIntent ~= w.lifeSocialIntent or math.abs(entry.pos.Y - where.Y) > 2 then continue end
+										local distance = (entry.pos - where).Magnitude
+										local known = other.life and w.lifeFriends and w.lifeFriends[other.life.seed]
+										local score = distance - (if known then known.score * 0.25 else 0)
+										if distance > 1.5 and distance < 8 and (score < bestScore or (score == bestScore and entry.index < (bestIndex or math.huge))) then
+											best, bestIndex, bestScore = other, entry.index, score
+										end
+									end
+									if checked >= 24 then break end
+								end
+								if checked >= 24 then break end
+							end
+							w.lifePartner, w.lifePartnerIndex = best, bestIndex
+						end
+						partner = w.lifePartner
+						if not partner or not partner.model.Parent or partner.lifePartner ~= w or partner.wasWalking
+							or partner.lifeSocialIntent ~= w.lifeSocialIntent then partner = nil end
+					end
+					if not moving and (if w.life then w.lifeSocialIntent ~= nil else (routine == "trade" or routine == "market_day" or routine == "stroll")) and partner and partner.model.Parent then
 						local other = partner.lastPos or partner.market
 						local toward = other - where
 						if toward.Magnitude > 0.5 and toward.Magnitude < 12 then
@@ -10916,7 +10978,11 @@ function PortScene.build(info, onFacility)
 						local poseDue = fullMotion or (motionEye - where).Magnitude <= nearMotionRange or now >= (w.nextPoseAt or 0) or w.lastPoseMoving ~= moving
 						if poseDue then w.nextPoseAt = now + middleMotionInterval; w.lastPoseMoving = moving end
 						if moving then
-							if w.life and w.propShown then setActivityProp(w, nil) end -- 걸을 땐 활동 소품을 내려놓는다
+							-- 실제 운반 구간은 기존 등록 소품과 상체 운반 자세를 유지한다.
+							if w.life then
+								setActivityProp(w, if lifeKind == "carry" then "carry" else nil)
+								w.lifeMeetingPartner, w.lifeMeetingAt, w.lifeMeetingRecorded = nil, nil, nil
+							end
 							if w.speech and w.speech.Enabled then w.speech.Enabled = false end
 							local gazeLead = 0
 							if gazeRoute and not yielding then
@@ -10927,7 +10993,14 @@ function PortScene.build(info, onFacility)
 									gazeLead = math.clamp(math.atan2(cross, dot), -0.45, 0.45) * gazeWeight * (0.5 + 0.5 * moveEffort)
 								end
 							end
-							if poseDue then Pose.makeR15Action(w.model, "walk", 0, w.gaitPhase, moveEffort, gazeLead) end
+							if poseDue then
+								Pose.makeR15Action(w.model, "walk", 0, w.gaitPhase, moveEffort, gazeLead)
+								if lifeKind == "carry" then Pose.work(w.model, "carry", now + w.phase, true) end
+							end
+							if w.life then
+								local walkingKind = if lifeKind == "carry" then "carry" else "walk"
+								if w.lastActivity ~= walkingKind then w.lastActivity = walkingKind; w.model:SetAttribute("Activity", walkingKind) end
+							end
 						else
 							local roster = if w.life then ResidentLife.kindsFor(routine, w, w.lifeRow)
 								elseif routine == "work" then w.workKinds
@@ -10936,7 +11009,7 @@ function PortScene.build(info, onFacility)
 								elseif routine == "night_watch" then NIGHT_DUTY else EVENING_REST
 							roster = roster or { w.socialKind or "look" }
 							local period = math.floor((now + w.phase * 2.1) / (w.activitySpan or 16))
-							local kind = roster[((period + (w.personality or 0)) % #roster) + 1]
+							local kind = lifeKind or roster[((period + (w.personality or 0)) % #roster) + 1]
 							if routine == "break" then
 								-- [점심 휴식] 개인별 휴식 시간을 맞춰 작업복 상태로 물·식사·이웃 대화.
 								local interval = math.floor((now + w.phase) / 5) % 4
@@ -10946,9 +11019,39 @@ function PortScene.build(info, onFacility)
 							-- [욕구 행동] 배고프면 한 입, 지치면 땀 닦기·기대기, 외로우면 수다(심즈처럼 잠깐 멈추고 채운다)
 							if lifeNeeds then
 								local urge = ResidentLife.urge(lifeNeeds, routine, math.floor((now + w.phase) / 3.5))
-								if urge then kind = urge end
+								if urge and lifeKind ~= "carry" and lifeKind ~= "lift" and lifeKind ~= "stack" then kind = urge end
 							end
-							if facingPartner then
+							local actualMeeting = facingPartner and w.life ~= nil and kind == lifeKind and partner.life ~= nil
+								and folder:GetAttribute("ForceActivity") == nil
+							if actualMeeting then
+								if w.lifeMeetingPartner ~= partner then
+									w.lifeMeetingPartner, w.lifeMeetingAt, w.lifeMeetingRecorded = partner, now, false
+								elseif not w.lifeMeetingRecorded and now - (w.lifeMeetingAt or now) >= 2.5 then
+									w.lifeMeetingRecorded = true
+									w.lifeFriends = w.lifeFriends or {}
+									local score, changed = ResidentLife.rememberMeeting(w.lifeFriends, partner.life.seed, now)
+									if changed then
+										w.model:SetAttribute("ResidentLastMet", partner.life.name)
+										w.model:SetAttribute("ResidentLastMetFamiliarity", score)
+									end
+								end
+							else
+								w.lifeMeetingPartner, w.lifeMeetingAt, w.lifeMeetingRecorded = nil, nil, nil
+							end
+							if facingPartner and w.life and kind == lifeKind then
+								local scene = math.floor((now + (w.phase + partner.phase) * 0.5) / 3.2) % 4
+								local lead = walkerIndex < (w.lifePartnerIndex or math.huge)
+								if w.lifeSocialIntent == "trade" then
+									kind = if scene == 0 then (if lead then "offer" else "inspect")
+										elseif scene == 1 then (if lead then "bargain" else "listen")
+										elseif scene == 2 then (if lead then "offer" else "receive") else "nod"
+								elseif w.lifeSocialIntent == "celebrate" then
+									kind = if scene % 2 == 0 then "clap" else (if lead then "dance" else "cheer")
+								else
+									kind = if scene == 0 then "wave" elseif scene == 3 then "nod"
+										elseif (scene == 1) == lead then "talk" else "listen"
+								end
+							elseif facingPartner and not w.life then
 								-- [인사→거래→반응→작별] 짝끼리 같은 시계로 동작을 맞추되 역할을 나눠 자연스럽게 연출.
 								local scene = math.floor(now / 4.2) % 6
 								local lead = w.socialLead == true
@@ -10971,7 +11074,7 @@ function PortScene.build(info, onFacility)
 							end
 							if w.lastSocialScene ~= facingPartner then
 								w.lastSocialScene = facingPartner
-								w.model:SetAttribute("SocialInteraction", if facingPartner then "market_meeting" else "none")
+								w.model:SetAttribute("SocialInteraction", if facingPartner then (w.lifeSocialIntent or "market_meeting") else "none")
 							end
  							if poseDue or w.lastPoseKind ~= kind then
 								Pose.work(w.model, kind, now + w.phase)
@@ -12855,6 +12958,7 @@ function PortScene.build(info, onFacility)
 				elseif candidates and existing.mode == "schedule" then
 					if existing.market then table.insert(destinationClaims, existing.market) end
 					if existing.evening then table.insert(destinationClaims, existing.evening) end
+					for _, point in existing.lifeActivitySpots or {} do table.insert(destinationClaims, point) end
 				end
 			end
 		end
@@ -12872,6 +12976,21 @@ function PortScene.build(info, onFacility)
 			end
 			return false
 		end
+		-- 실제 로드된 등록 건축/작업 설비만 일터 후보로 한 번 수집한다.
+		local workplaces = {}
+		for _, node in folder:GetChildren() do
+			if not node:IsA("Model") or not node.Parent then continue end
+			local asset = node:GetAttribute("ImportedAsset")
+			if type(asset) ~= "string" or not AssetIds[asset] then continue end
+			local role = ResidentLife.workplaceRole(asset, node.Name)
+			if not role then continue end
+			local cf, size = node:GetBoundingBox()
+			local hx = (math.abs(cf.RightVector.X) * size.X + math.abs(cf.UpVector.X) * size.Y + math.abs(cf.LookVector.X) * size.Z) * 0.5
+			local hz = (math.abs(cf.RightVector.Z) * size.X + math.abs(cf.UpVector.Z) * size.Y + math.abs(cf.LookVector.Z) * size.Z) * 0.5
+			local group = workplaces[role]
+			if not group then group = {}; workplaces[role] = group end
+			table.insert(group, { model = node, asset = asset, pos = cf.Position, hx = hx, hz = hz })
+		end
 		for _, walker in candidates or walkers do
 			if not walker.model.Parent or walker.mode == "sparring" or walker.mode == "animal" then
 				continue
@@ -12883,6 +13002,8 @@ function PortScene.build(info, onFacility)
 			local circling = walker.mode == "circle" and walker.cx and walker.cz and walker.r
 			local safe
 			walker.dailyDetours, walker.passingLegs = nil, nil
+			walker.lifeWorksite, walker.lifeWorksiteAsset = nil, nil
+			walker.lifeWorksiteRole = ResidentLife.workplaceRequirement(walker.life)
 			walker.trafficHeading, walker.trafficStart, walker.trafficEnd = nil, nil, nil
 			for _, offset in offsets do
 				-- [좌표 정합] 주민 위치와 일과형 경유지를 모두 세계 좌표로 평행 이동한다.
@@ -13079,7 +13200,32 @@ function PortScene.build(info, onFacility)
 						end
 						return best ~= nil, best
 					end
-					-- 목적지 주변 4~6스터드의 실제 발판과 장애물을 검사한다. 집과 직장의 정본 위치는 바꾸지 않는다.
+					-- 세부 직업의 실제 작업장 입구 후보를 기존 일과 경로 검사에서 연결한다.
+					local originalMorning = morning
+					local worksite
+					if walker.lifeWorksiteRole and offset == Vector3.zero then
+						local options = {}
+						for _, site in workplaces[walker.lifeWorksiteRole] or {} do
+							for _, delta in { Vector3.new(site.hx + 3.5, 0, 0), Vector3.new(-site.hx - 3.5, 0, 0),
+								Vector3.new(0, 0, site.hz + 3.5), Vector3.new(0, 0, -site.hz - 3.5) } do
+								local point = Vector3.new(site.pos.X, morning.Y, site.pos.Z) + delta
+								table.insert(options, { site = site, point = point, distance = (point - originalMorning).Magnitude })
+							end
+						end
+						table.sort(options, function(a, b) return a.distance < b.distance end)
+						for n = 1, math.min(8, #options) do
+							local option = options[n]
+							local point = option.point
+							if destinationCrowded(point) or crossesCanal(point, point) or blocked(CFrame.new(point), 0, walker.model) then continue end
+							local ground = workspace:Raycast(point + Vector3.new(0, 3, 0), Vector3.new(0, -6, 0), animalGround)
+							if not ground or ground.Normal.Y < 0.85 or math.abs(ground.Position.Y - point.Y) > 0.6 then continue end
+							if routeBetween(home, point) and routeBetween(point, market) and routeBetween(point, evening) then
+								morning, worksite = point, option.site
+								break
+							end
+						end
+					end
+					-- 목적지 주변 4~6스터드의 실제 발판과 장애물을 검사한다.
 					local originalMarket, originalEvening = market, evening
 					local function dispersedStop(at)
 						if not destinationCrowded(at) then return at end
@@ -13101,8 +13247,9 @@ function PortScene.build(info, onFacility)
 					-- 분산 후보의 전체 일과를 먼저 검사한다. 연결에 실패하면 원래 목적지로 복귀한다.
 					for attempt = 1, 2 do
 						if attempt == 2 then
-							if market == originalMarket and evening == originalEvening then break end
+							if market == originalMarket and evening == originalEvening and not worksite then break end
 							market, evening = originalMarket, originalEvening
+							morning, worksite = originalMorning, nil
 						end
 						if not blocked(CFrame.new(home), 0, walker.model)
 							and not blocked(CFrame.new(morning), 0, walker.model)
@@ -13126,6 +13273,53 @@ function PortScene.build(info, onFacility)
 								walker.home, walker.morning, walker.market, walker.evening = home, morning, market, evening
 								walker.dailyDetours = plans
 								walker.passingLegs = passing
+								if worksite then
+									walker.lifeWorksite, walker.lifeWorksiteAsset = worksite.model, worksite.asset
+									table.insert(destinationClaims, morning)
+								end
+								-- [개인 생활 발판] 이미 승인된 집·일터·시장·여가 주변만 검사한다.
+								-- 각 장소에서 한 번만 실제 장애물·수로·바닥·다른 활동 자리 간격을 확인한다.
+								walker.lifeActivitySpots = {}
+								walker.lifeVisitHost = nil
+								if walker.life then
+									local directions = { Vector3.new(5, 0, 0), Vector3.new(0, 0, 5), Vector3.new(-5, 0, 0), Vector3.new(0, 0, -5) }
+									for i, place in { { "home", home }, { "work", morning }, { "market", market }, { "evening", evening } } do
+										local candidates = {}
+										-- 이미 집·경로 검증을 끝낸 실제 이웃의 집 앞 빈 자리를 우선한다(최대 두 후보).
+										if place[1] == "home" and walker.lifeHomeAssigned then
+											for _, other in walkers do
+												if #candidates >= 2 then break end
+												if other == walker or other.mode ~= "schedule" or not other.model.Parent
+													or not other.lifeHomeAssigned or not other.dailyDetours or other.model:GetAttribute("DailyRouteShort")
+													or not other.home then continue end
+												local delta = Vector3.new(home.X - other.home.X, 0, home.Z - other.home.Z)
+												if delta.Magnitude >= 7 and delta.Magnitude <= 14 then
+													local point = Vector3.new(other.home.X, home.Y, other.home.Z) + delta.Unit * 3.8
+													table.insert(candidates, { point = point, host = other })
+												end
+											end
+										end
+										for n = 1, #directions do
+											table.insert(candidates, { point = place[2] + directions[((walker.life.seed + i + n - 1) % #directions) + 1] })
+										end
+										for _, candidateSpot in candidates do
+											local point = candidateSpot.point
+											if destinationCrowded(point) or not clearSegment(place[2], point) then continue end
+											if candidateSpot.host and not clearSegment(point, Vector3.new(candidateSpot.host.home.X, point.Y, candidateSpot.host.home.Z)) then continue end
+											local grounded = true
+											for _, at in { place[2], place[2]:Lerp(point, 0.5), point } do
+												local ground = workspace:Raycast(at + Vector3.new(0, 3, 0), Vector3.new(0, -6, 0), animalGround)
+												if not ground or ground.Normal.Y < 0.85 or math.abs(ground.Position.Y - at.Y) > 0.6 then grounded = false; break end
+											end
+											if grounded then
+												walker.lifeActivitySpots[place[1]] = point
+												if candidateSpot.host then walker.lifeVisitHost = candidateSpot.host end
+												table.insert(destinationClaims, point)
+												break
+											end
+										end
+									end
+								end
 								if market ~= originalMarket or evening ~= originalEvening then dispersed += 1 end
 								break
 							end
@@ -13133,6 +13327,7 @@ function PortScene.build(info, onFacility)
 					end
 					if safe then break end
 					market, evening = originalMarket, originalEvening
+					morning = originalMorning
 					-- [짧은 하루 동선 · 2026-11-29 오너: "직업별 동선 다양하게"] 4곳을 다 돌 길이 막혔으면
 					-- 바로 서 버리지 말고 두 곳만 오가는 짧은 일과(일터↔시장, 집↔일터)로 줄여 계속 걷게 한다.
 					-- [막힘 줄이기 · 2026-11-29 181곳 실측 막힘 9~23%] 두 곳 짝을 더 시도하고, 그래도 막히면
@@ -13248,6 +13443,7 @@ function PortScene.build(info, onFacility)
 								walker.market += lift
 								walker.evening += lift
 								if walker.home then walker.home += lift end
+								for stop, point in walker.lifeActivitySpots or {} do walker.lifeActivitySpots[stop] = point + lift end
 								for _, plan in walker.dailyDetours or {} do
 									for i, point in plan.points do plan.points[i] = point + lift end
 								end
@@ -13273,6 +13469,12 @@ function PortScene.build(info, onFacility)
 					table.insert(destinationClaims, walker.evening)
 				elseif walker.mode == "stay" then
 					table.insert(destinationClaims, startAt)
+				end
+				if walker.lifeWorksiteRole then
+					walker.model:SetAttribute("ResidentWorkplaceRole", walker.lifeWorksiteRole)
+					walker.model:SetAttribute("ResidentWorkplaceAsset", walker.lifeWorksiteAsset or "")
+					walker.model:SetAttribute("ResidentWorkplaceState", if walker.lifeWorksite then "ROUTE_BOUND"
+						elseif workplaces[walker.lifeWorksiteRole] then "NO_SAFE_ROUTE" else "MISSING_LOADED_FACILITY")
 				end
 				walker.lastPos = startAt
 			else
