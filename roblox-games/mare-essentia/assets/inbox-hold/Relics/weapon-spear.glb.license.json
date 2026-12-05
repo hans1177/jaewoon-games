@@ -15,17 +15,17 @@
   "registrationApproved": false,
   "visualQualityApproved": false,
   "nativeRuntimeVerified": false,
-  "modification": "승인 원본의 내장 색상 텍스처, UV, 기존 정점 및 외곽 형태 보존. 기존 면 내부에 제한된 장식용 미세 입체 표면 요철과 색 명암 추가. 기존 파생 장식의 돌출 깊이 및 부위별 두께 정밀 보정, 법선·접선 및 정점 색상 보정. 기존 인덱스·UV·내장 이미지·원본 보존. 기존 공용 적 무장 후보의 좌표 기반 재질 분리. 원본 정점·법선·UV·색상·텍스처 및 삼각면 보존, 실제 시각 및 장착 미검증. 2026-12-05 등록 비교 탈락 후 재질 재보완: 원본 비교에서 창날 정면 반사 집중과 후면·측면 암부 증가. 원본 색상 곱 유지, 금속성 완화와 거칠기 조정. 기존 후보의 메시·UV·인덱스·내장 텍스처 바이트 보존. 새 비교 미검증.",
-  "sha256": "467ca3fee63f11d0bd8620cf2595fd869c2f690a358f85079de71c255baf1340",
-  "bytes": 28544,
-  "triangles": 92,
+  "modification": "승인 원본의 내장 색상 텍스처, UV, 기존 정점 및 외곽 형태 보존. 기존 면 내부에 제한된 장식용 미세 입체 표면 요철과 색 명암 추가. 기존 파생 장식의 돌출 깊이 및 부위별 두께 정밀 보정, 법선·접선 및 정점 색상 보정. 기존 인덱스·UV·내장 이미지·원본 보존. 기존 공용 적 무장 후보의 좌표 기반 재질 분리. 원본 정점·법선·UV·색상·텍스처 및 삼각면 보존, 실제 시각 및 장착 미검증. 2026-12-05 등록 비교 탈락 후 재질 재보완: 원본 비교에서 창날 정면 반사 집중과 후면·측면 암부 증가. 원본 색상 곱 유지, 금속성 완화와 거칠기 조정. 기존 후보의 메시·UV·인덱스·내장 텍스처 바이트 보존. 새 비교 미검증. 2026-12-05 형상·후면 재보완: 측면 실루엣 탈락 원인인 파생 돌출면 17개 제거. 승인 원본 정점·법선·접선·UV·삼각면 복구 및 기존 창날·소켓·자루 재질 유지. 혼합된 3개 원본 면은 기존 자식면 다수 재질로 복원. 실제 재검수 전 등록·시각 미승인.",
+  "sha256": "4378c63f87f7469cbdd27a9d20f371c171f6de59ed5f9f94033651098e87d5a0",
+  "bytes": 19412,
+  "triangles": 58,
   "embeddedTextures": 1,
   "materialCount": 3,
   "geometryDetail": {
     "originalTriangles": 58,
-    "addedTriangles": 34,
-    "reliefVertices": 17,
-    "existingVertexPositionsPreserved": false,
+    "addedTriangles": 0,
+    "reliefVertices": 0,
+    "existingVertexPositionsPreserved": true,
     "originalUvPreserved": true,
     "originalImageBytesPreserved": true,
     "previousDerivedGeometryRefinement": {
@@ -37,7 +37,8 @@
       "embeddedImageBytesUnchanged": true,
       "uvUnchanged": true,
       "sourceRevision": "98f03b017fa2d613b7f7d8aba1b12b93ad372139"
-    }
+    },
+    "currentGeometry": "RESTORED_APPROVED_ORIGINAL"
   },
   "parentDerivedSha256": "47e67e237e7cbdb974d310d2957dc7a3959c0d201e8b8e4122c0d13a00b0baca",
   "materialPartition": {
@@ -179,5 +180,134 @@
     ],
     "visualVerified": false,
     "reason": "원본 비교에서 창날 정면 반사 집중과 후면·측면 암부 증가. 원본 색상 곱 유지, 금속성 완화와 거칠기 조정."
+  },
+  "geometryRestore": {
+    "sourceRun": 47524498920,
+    "previousRevision": "8831df02c5a0c371cd20b8467813d1782a3b2eb9",
+    "previousBlob": "623e18053803f6d337085de8858f517c08d3d8be",
+    "previousSha256": "467ca3fee63f11d0bd8620cf2595fd869c2f690a358f85079de71c255baf1340",
+    "sourceBlob": "83d5f145ad75cf29cee81f22452679b7b749f37c",
+    "sourceBinaryPrefixSha256": "529f968ecc581c78561e3a5aba2a2a55eaab16d7d1d2b406368d1c99cfc7d9d0",
+    "sourceBinaryPrefixPreserved": true,
+    "originalOrientedTrianglesPreserved": true,
+    "originalVertices": 108,
+    "originalTriangles": 58,
+    "removedReliefVertices": 17,
+    "mixedMaterialFacesResolved": 3,
+    "partitions": [
+      {
+        "name": "Spearhead",
+        "triangles": 18
+      },
+      {
+        "name": "Socket",
+        "triangles": 22
+      },
+      {
+        "name": "Shaft",
+        "triangles": 18
+      }
+    ],
+    "materialsBefore": [
+      {
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0,
+            "extensions": {
+              "KHR_texture_transform": {
+                "texCoord": 0
+              }
+            }
+          },
+          "metallicFactor": 0.1,
+          "roughnessFactor": 0.65
+        },
+        "doubleSided": true,
+        "name": "Spearhead"
+      },
+      {
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0,
+            "extensions": {
+              "KHR_texture_transform": {
+                "texCoord": 0
+              }
+            }
+          },
+          "metallicFactor": 0.06,
+          "roughnessFactor": 0.72
+        },
+        "doubleSided": true,
+        "name": "Socket"
+      },
+      {
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0,
+            "extensions": {
+              "KHR_texture_transform": {
+                "texCoord": 0
+              }
+            }
+          },
+          "metallicFactor": 0,
+          "roughnessFactor": 0.85
+        },
+        "doubleSided": true,
+        "name": "Shaft"
+      }
+    ],
+    "materialsAfter": [
+      {
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0,
+            "extensions": {
+              "KHR_texture_transform": {
+                "texCoord": 0
+              }
+            }
+          },
+          "metallicFactor": 0.1,
+          "roughnessFactor": 0.65
+        },
+        "doubleSided": true,
+        "name": "Spearhead"
+      },
+      {
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0,
+            "extensions": {
+              "KHR_texture_transform": {
+                "texCoord": 0
+              }
+            }
+          },
+          "metallicFactor": 0.06,
+          "roughnessFactor": 0.72
+        },
+        "doubleSided": true,
+        "name": "Socket"
+      },
+      {
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0,
+            "extensions": {
+              "KHR_texture_transform": {
+                "texCoord": 0
+              }
+            }
+          },
+          "metallicFactor": 0,
+          "roughnessFactor": 0.85
+        },
+        "doubleSided": true,
+        "name": "Shaft"
+      }
+    ],
+    "visualVerified": false
   }
 }
