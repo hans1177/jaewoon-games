@@ -1634,6 +1634,35 @@ def verify_mali_building_source_pack(data, proof):
     return True
 
 
+def verify_generated_wonder_source(data, proof):
+    # 외부 무료 생성형 원더는 후보 보류만 허용하며 실측 원본 또는 등록 승인으로 간주하지 않는다.
+    allowed = {
+        "angkor-wat-temple": ("c730d5abe5bb008f05b0de5136a33b2f5d85b3975de0afde77980bce8538691f", 3938264, 18792, "Terrain/field_angkor_jungle"),
+        "parthenon-temple": ("175360ba5aa5fa11100e22b11d36658b30129a7d3ca560f7b8b50c30fa822c92", 2448796, 18992, "Terrain/field_athens_parthenon"),
+    }
+    slug = proof.get("publisherAssetId")
+    if slug not in allowed:
+        raise ValueError("WONDER_SOURCE_ID")
+    artifact, size, triangles, target = allowed[slug]
+    if (proof.get("sourceAcquisition") != "MINT_GENERATED_WONDER_HELD_ONLY"
+            or proof.get("author") != "Mint" or proof.get("license") != "CC0-1.0"
+            or proof.get("source") != "https://cdn.mint.gg/owned-artifacts/" + artifact
+            or proof.get("sourcePage") != "https://mint.gg/free-3d-models/" + slug
+            or proof.get("licenseEvidenceUrl") != proof.get("sourcePage")
+            or proof.get("candidateTargetIds") != [target]
+            or proof.get("aiGenerated") is not True or proof.get("commercialUseAllowed") is not True
+            or proof.get("redistributionAllowed") is not True
+            or any(proof.get(k) is not False for k in ("registrationApproved", "historicalFitVerified", "visualQualityApproved", "actualRobloxRuntimeVerified"))
+            or len(data) != size or proof.get("bytes") != size
+            or proof.get("sourceSha256") != hashlib.sha256(data).hexdigest()
+            or not re.fullmatch(r"[a-f0-9]{64}", proof.get("publisherPageSha256", ""))):
+        raise ValueError("WONDER_SOURCE_PROOF")
+    geometry = inspect_held_animal_glb(data)
+    if geometry["triangles"] != triangles or geometry["jointCount"] or geometry["animationCount"]:
+        raise ValueError("WONDER_SOURCE_GEOMETRY")
+    return True
+
+
 def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked_hashes, registry, seen):
     # 정확한 항구 창고·시장 소품 수요에 한해서만 제작자 원본을 수급한다.
     targets = sorted("Town/" + key for key, kind in scene_targets.items()
@@ -1929,6 +1958,80 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
             except (OSError, ValueError, TypeError, KeyError, RuntimeError, http.client.HTTPException, zipfile.BadZipFile) as error:
                 sources[pack_id] = {"state":"SOURCE_RETRY_OR_UNVERIFIED","registrationApproved":False}
                 print("MARE_OPENGAMEART_BUILDING_SOURCE_RETRY",pack_id,type(error).__name__)
+
+    # 오너 지시: 이미 무료 공개된 생성형 원더만 보류 수집. 유료 생성 호출은 하지 않는다.
+    wonder_dir = os.path.join(root, "assets", "inbox-hold", "Terrain")
+    wonder_sources = (
+        ("angkor-wat-temple", "c730d5abe5bb008f05b0de5136a33b2f5d85b3975de0afde77980bce8538691f", 3938264, "field_angkor_jungle"),
+        ("parthenon-temple", "175360ba5aa5fa11100e22b11d36658b30129a7d3ca560f7b8b50c30fa822c92", 2448796, "field_athens_parthenon"),
+    )
+    for slug, artifact, size, target in wonder_sources:
+        if scene_targets.get(target) != "Terrain":
+            continue
+        source = os.path.join(wonder_dir, "mint-generated-" + slug + ".glb")
+        proof_path = source + ".license.json"
+        page_url = "https://mint.gg/free-3d-models/" + slug
+        source_url = "https://cdn.mint.gg/owned-artifacts/" + artifact
+        if any(p in blocked_paths or os.path.islink(p) for p in (os.path.dirname(wonder_dir), wonder_dir, source, proof_path)):
+            continue
+        try:
+            if os.path.lexists(source) or os.path.lexists(proof_path):
+                if os.path.getsize(source) != size:
+                    raise ValueError("WONDER_SOURCE_SIZE")
+                with open(source, "rb") as f:
+                    data = f.read(size + 1)
+                proof = read_json(proof_path)
+                verify_generated_wonder_source(data, proof)
+                if proof["sourceSha256"] in blocked_hashes:
+                    raise ValueError("WONDER_SOURCE_BLOCKED")
+            else:
+                if page_url in existing_urls or source_url in existing_urls or report["downloadAttempts"] >= 3:
+                    continue
+                report["downloadAttempts"] += 1
+                responses = []
+                for host, path, limit in (("mint.gg", "/free-3d-models/" + slug, 2_000_000),
+                                          ("cdn.mint.gg", "/owned-artifacts/" + artifact, size)):
+                    conn = http.client.HTTPSConnection(host, timeout=30)
+                    try:
+                        conn.request("GET", path, headers={"User-Agent":"Mare-CC0-source-discovery/1.0","Accept-Encoding":"identity"})
+                        response = conn.getresponse()
+                        if response.status != 200:
+                            raise ValueError("WONDER_SOURCE_HTTP")
+                        body = response.read(limit + 1)
+                        if not 0 < len(body) <= limit:
+                            raise ValueError("WONDER_SOURCE_SIZE")
+                        responses.append(body)
+                        if len(responses) == 1 and not all(marker in body.lower() for marker in
+                            (b"cc0", b"generated with mint modeler", b"redistribute", artifact.encode())):
+                            raise ValueError("WONDER_SOURCE_LICENSE_OR_PROVENANCE")
+                    finally:
+                        conn.close()
+                page, data = responses
+                digest = hashlib.sha256(data).hexdigest()
+                if digest in blocked_hashes or digest in existing_hashes or digest in seen:
+                    raise ValueError("WONDER_SOURCE_DUPLICATE_OR_BLOCKED")
+                proof = {"publisherAssetId":slug,"sourceAcquisition":"MINT_GENERATED_WONDER_HELD_ONLY",
+                         "source":source_url,"sourcePage":page_url,"licenseEvidenceUrl":page_url,
+                         "author":"Mint","license":"CC0-1.0","aiGenerated":True,"commercialUseAllowed":True,
+                         "redistributionAllowed":True,"bytes":len(data),"sourceSha256":digest,
+                         "publisherPageSha256":hashlib.sha256(page).hexdigest(),"candidateTargetIds":["Terrain/"+target],
+                         "registrationApproved":False,"historicalFitVerified":False,"visualQualityApproved":False,
+                         "actualRobloxRuntimeVerified":False}
+                verify_generated_wonder_source(data, proof)
+                os.makedirs(wonder_dir, exist_ok=True)
+                with open(source, "xb") as f:
+                    f.write(data)
+                with open(proof_path, "x", encoding="utf-8") as f:
+                    json.dump(proof, f, indent=2)
+                    f.write("\n")
+                seen.add(digest)
+                report["newOriginals"].append(source)
+                print("MARE_GENERATED_WONDER_HELD", slug, digest)
+            sources[slug] = {"state":"HELD_SOURCE_BYTES_VERIFIED","source":source,"sourceSha256":proof["sourceSha256"],
+                             "candidateTargetIds":["Terrain/"+target],"aiGenerated":True,"registrationApproved":False}
+        except (OSError, ValueError, KeyError, TypeError, IndexError, struct.error, http.client.HTTPException) as error:
+            sources[slug] = {"state":"SOURCE_RETRY_OR_UNVERIFIED","registrationApproved":False}
+            print("MARE_GENERATED_WONDER_SOURCE_RETRY", slug, type(error).__name__)
 
     # 건축 부족 중에는 소품 신규 다운로드를 보류한다. 보관 원본은 그대로 보존한다.
     building_missing = any(kind == "Town" and re.fullmatch(r"[a-z]+_house_[123]", key)
