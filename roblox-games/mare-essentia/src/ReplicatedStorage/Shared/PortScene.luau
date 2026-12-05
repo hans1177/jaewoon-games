@@ -10149,9 +10149,31 @@ function PortScene.build(info, onFacility)
 				local arch = importedModel(folder, "Town", "kenney_grey_arch_01", at,
 					if info.portId == "venice" then 12 else 17, false, baseColor)
 				if arch then rotateAround(arch, at, math.pi / 2) end
+				if info.portId == "venice" and hallPieces > 0 then
+					local upperAt = at + Vector3.new(-1.5, 11, 0)
+					local loggia = importedModel(folder, "Town", "kenney_grey_arch_01",
+						upperAt, 11, false, C(235, 224, 213))
+					if loggia then rotateAround(loggia, upperAt, math.pi / 2) end
+				end
+			end
+			if info.portId == "lisbon" and hallPieces > 0 then
+				-- 히베이라 궁의 강변 탑은 한쪽 끝으로 치우친다.
+				local at = Vector3.new(facadeX - 28, hallTop - 1, -deep * 0.28)
+				local tower = importedModel(folder, "Castle", "tower-square-mid-windows", at, 22, false, baseColor)
+				if tower then
+					local cf, size = tower:GetBoundingBox()
+					importedModel(folder, "Castle", "tower-square-top-roof",
+						Vector3.new(at.X, cf.Position.Y + size.Y / 2, at.Z), 24, false, roofColor)
+				end
 			end
 		elseif info.portId == "amsterdam" and hallPieces > 0 then
-			importedModel(folder, "Castle", "tower-square-top-roof", Vector3.new(px, hallTop, 0), 23, false, roofColor)
+			local at = Vector3.new(px, hallTop, 0)
+			local lantern = importedModel(folder, "Castle", "tower-square-mid-windows", at, 12, false, baseColor)
+			if lantern then
+				local cf, size = lantern:GetBoundingBox()
+				importedModel(folder, "Castle", "tower-square-top-roof",
+					Vector3.new(px, cf.Position.Y + size.Y / 2, 0), 15, false, roofColor)
+			end
 		end
 		-- 유럽 관저 역시 문화권별로 등록된 외관 장식을 달리한다. 왕궁 필지 외부로 확장하지 않는다.
 		if palaceTier >= 3 and (key == "france" or key == "italy" or key == "iberia") then
@@ -12658,7 +12680,7 @@ function PortScene.build(info, onFacility)
 			end
 		end
 		local royalBody = folder:FindFirstChild("RoyalPalace")
-		if palaceCourt and royalBody and royalBody:IsA("BasePart") and okFlags and Flags.Ids[owner] then
+		if palaceCourt and royalBody and royalBody:IsA("BasePart") and okFlags and Flags and Flags.Ids[owner] then
 			local mount = Instance.new("Attachment")
 			mount.Name = "RoyalNationFlagMount"
 			mount.Position = royalBody.CFrame:PointToObjectSpace(Vector3.new(palaceCourt.front + 4, 17, 0))
