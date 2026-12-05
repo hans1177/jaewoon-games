@@ -254,7 +254,7 @@ test('전체 181개 실제 항구의 주택·도로·구역·랜드마크·광�
   assert.doesNotMatch(scene, /Vector3\.new\(-134 \+ districtOffset, 0, 86/);
   assert.doesNotMatch(scene, /CityPortPlazaLocation", Vector3\.new\(-106, 0, 122\)/);
   assert.match(scene, /for _, f in facilities do\s+if f\.always or \(f\.key and fac\[f\.key\]\)/);
-  assert.match(scene, /f\.pos = Vector3\.new\(site\.X \+ facilityRng:NextInteger\(-2, 2\), 0, site\.Z \* reflection\)/);
+  assert.match(scene, /f\.pos = if londonLots then site else Vector3\.new\(site\.X \+ facilityRng:NextInteger\(-2, 2\), 0, site\.Z \* reflection\)/);
 });
 
 test('재배치 이후 시설 이용 주민과 주택 골목도 새 좌표를 사용한다', () => {
@@ -694,7 +694,7 @@ test('원거리 주민은 위치와 보행 위상을 보존하고 관절 갱신�
   assert.match(walk, /local motionEye = motionCamera and motionCamera\.CFrame\.Position/);
   assert.match(walk, /local motionRange = 80 \+ 100 \* Pose\.visualScale\(\)/);
   assert.match(walk, /local fullMotion = RunService:IsStudio\(\) or not motionEye/);
-  assert.match(walk, /w\.trav = \(w\.trav or 0\) \+ walked\s+end\s+--[^\n]*\n\s+if fullMotion or \(motionEye - pos\)\.Magnitude < motionRange then/);
+  assert.match(walk, /w\.trav = \(w\.trav or 0\) \+ walked\s+w\.gaitPhase = [^\n]+\s+end\s+--[^\n]*\n\s+if fullMotion or \(motionEye - pos\)\.Magnitude < motionRange then/);
   assert.match(walk, /if fullMotion or \(motionEye - w\.base\.Position\)\.Magnitude < motionRange then/);
   assert.match(walk, /local close = not motionEye or \(motionEye - destination\)\.Magnitude < \(if UserInputService\.TouchEnabled then 105 else 155\)/);
   assert.match(walk, /if close and now >= w\.groundCheckAt then/);
