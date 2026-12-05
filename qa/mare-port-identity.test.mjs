@@ -233,7 +233,7 @@ test('전체 181개 실제 항구의 주택·도로·구역·랜드마크·광�
   }
   assert.match(scene, /CityPortLayoutRevision", "WHOLE_PORT_REPOSITION_V2"/);
   assert.match(scene, /CityDistrictLayoutMode", "WHOLE_PORT_REPOSITION_COLLISION_CHECK"/);
-  assert.match(scene, /CityFacilityLayoutMode", "WHOLE_PORT_REPOSITION_V2"/);
+  assert.match(scene, /CityFacilityLayoutMode", if info\.portId == "london"\s+then "LONDON_THAMES_DISTRICTS" else "WHOLE_PORT_REPOSITION_V2"/);
   assert.match(scene, /districtSeed:NextNumber\(-28, 28\)/);
   assert.match(scene, /local signatureCenter = SIG_ANCHOR \+ Vector3\.new/);
   assert.ok(scene.includes('local civicSide = if (PortData.Ports[info.portId] or {}).shipyard then 1'),
@@ -254,7 +254,7 @@ test('전체 181개 실제 항구의 주택·도로·구역·랜드마크·광�
   assert.doesNotMatch(scene, /Vector3\.new\(-134 \+ districtOffset, 0, 86/);
   assert.doesNotMatch(scene, /CityPortPlazaLocation", Vector3\.new\(-106, 0, 122\)/);
   assert.match(scene, /for _, f in facilities do\s+if f\.always or \(f\.key and fac\[f\.key\]\)/);
-  assert.match(scene, /f\.pos = Vector3\.new\(site\.X \+ facilityRng:NextInteger\(-2, 2\), 0, site\.Z \* reflection\)/);
+  assert.match(scene, /f\.pos = if londonLots then site else Vector3\.new\(site\.X \+ facilityRng:NextInteger\(-2, 2\), 0, site\.Z \* reflection\)/);
 });
 
 test('재배치 이후 시설 이용 주민과 주택 골목도 새 좌표를 사용한다', () => {
@@ -270,7 +270,7 @@ test('재배치 이후 시설 이용 주민과 주택 골목도 새 좌표를 �
   assert.match(scene, /CityHousingLayoutState/);
   assert.match(scene, /CityPortPlannedPlots/);
   assert.match(scene, /PortOriginalLandmark/);
-  assert.match(scene, /CityFacilityLayoutMode", "WHOLE_PORT_REPOSITION_V2"/);
+  assert.match(scene, /CityFacilityLayoutMode", if info\.portId == "london"\s+then "LONDON_THAMES_DISTRICTS" else "WHOLE_PORT_REPOSITION_V2"/);
 });
 
 test('181개 항구의 왕궁·랜드마크·상징 부속·농업 구획을 실제 신규 위치에서 렌더링한다', () => {
@@ -686,17 +686,17 @@ test('항해 중 항구 간판과 동료 연산을 중단하고 해상 날씨 �
   const climate = scene.split('local climateConn = RunService.Heartbeat:Connect')[1].split('climateConn:Disconnect()')[0];
   assert.match(climate, /if workspace:GetAttribute\("VoyageActive"\) or workspace:GetAttribute\("ShotCF"\) or workspace:FindFirstChild\("FieldScene"\) then\s+if snow and snow\.Rate ~= 0 then snow\.Rate = 0 end\s+return\s+end/);
   assert.ok(climate.indexOf('workspace:GetAttribute("VoyageActive")') < climate.indexOf('portClouds.Cover ='));
-  assert.match(climate, /snow\.Rate = if seasonIndex == 1 then 18 \+ dawn \* 9 else 0/);
+  assert.match(climate, /snow\.Rate = if seasonIndex == 1 then \(18 \+ dawn \* 9\) \* visualScale else 0/);
 });
 
 test('원거리 주민은 위치와 보행 위상을 보존하고 관절 갱신만 제한한다', () => {
   const walk = scene.split('local walkConn = RunService.PreSimulation:Connect')[1].split('walkConn:Disconnect()')[0];
   assert.match(walk, /local motionEye = motionCamera and motionCamera\.CFrame\.Position/);
-  assert.match(walk, /local motionRange = if UserInputService\.TouchEnabled then 135 else 180/);
+  assert.match(walk, /local motionRange = 80 \+ 100 \* Pose\.visualScale\(\)/);
   assert.match(walk, /local fullMotion = RunService:IsStudio\(\) or not motionEye/);
-  assert.match(walk, /w\.trav = \(w\.trav or 0\) \+ walked\s+end\s+--[^\n]*\n\s+if fullMotion or \(motionEye - pos\)\.Magnitude < motionRange then/);
+  assert.match(walk, /w\.trav = \(w\.trav or 0\) \+ walked\s+w\.gaitPhase = [^\n]+\s+end\s+--[^\n]*\n\s+if fullMotion or \(motionEye - pos\)\.Magnitude < motionRange then/);
   assert.match(walk, /if fullMotion or \(motionEye - w\.base\.Position\)\.Magnitude < motionRange then/);
-  assert.match(walk, /local close = not motionEye or \(motionEye - destination\)\.Magnitude < \(if UserInputService\.TouchEnabled then 105 else 155\)/);
+  assert.match(walk, /local close = not motionEye or \(motionEye - destination\)\.Magnitude < \(65 \+ 90 \* Pose\.visualScale\(\)\)/);
   assert.match(walk, /if close and now >= w\.groundCheckAt then/);
   assert.match(walk, /local pivot = CFrame\.new\(destination \+ Vector3\.new\(0, w\.groundOffset \+ bob, 0\)\)\s+\* CFrame\.Angles\(0, w\.hd, 0\) \* w\.base\.Rotation\s+w\.model:PivotTo\(pivot\)/);
   assert.match(scene, /if math\.max\(sz\.X, sz\.Y, sz\.Z\) < 4 then\s+d\.CastShadow = false/);
@@ -1002,4 +1002,15 @@ test('주민의 활동 및 근무 소품은 실제 손 파지점에 맞추고 �
     cases++;
   }
   assert.equal(cases,1296);
+});
+
+test('런던의 부두·교역·금융·학술 필지는 개별적으로 고정되고 조선소는 발전도 원본을 쓴다', () => {
+  const lots = scene.match(/local londonLots = if info\.portId == "london" then \{([^}]+)\}/);
+  assert.ok(lots);
+  const positions = Object.fromEntries([...lots[1].matchAll(/(\w+) = (\d+)/g)].map(([, key, value]) => [key, Number(value)]));
+  assert.equal(new Set(Object.values(positions)).size, 7);
+  assert.deepEqual(positions, { trade: 2, board: 4, route: 1, harbor: 3, market: 6, tech: 5, codex: 7 });
+  assert.match(scene, /local yardTier = if sceneLevel >= 5 then 3 elseif sceneLevel >= 3 then 2 else 1/);
+  const ids = fs.readFileSync(root + 'src/ReplicatedStorage/Shared/AssetIds.luau', 'utf8');
+  for (let tier = 1; tier <= 3; tier++) assert.ok(ids.includes(`["Town/london_yard_${tier}"]`));
 });
