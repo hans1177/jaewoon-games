@@ -63,7 +63,8 @@ function Facilities.visitMinimum(kind: string, portId: string): number?
 		if kind == "yard" or kind == "guild" then return nil end
 		return (visitTiers :: { [string]: number })[kind]
 	end
-	if portId == "london" or portId == "amsterdam" or portId == "lisbon" then
+	if portId == "london" or portId == "amsterdam" or portId == "lisbon" or portId == "venice" or portId == "istanbul" then
+		if portId == "istanbul" and kind == "guild" then return nil end
 		return (visitTiers :: { [string]: number })[kind]
 	end
 	return nil
