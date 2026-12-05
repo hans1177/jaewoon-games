@@ -4197,8 +4197,8 @@ do
 	SIG.amoy = cat(one("Town", "temple-tower", 29, -7, 0),
 		one("Town", "eastasia-base", 17, 19, 8), one("Town", "eastasia-roof", 19, 19, 12))
 	-- [부산] 조선 해안 성곽과 기와 누각 윤곽. 전용 관아 원본으로 표기하지 않는다.
-	SIG.busan = cat(one("Castle", "wall", 23, -16, 8), one("Castle", "wall", 23, 9, 8),
-		one("Town", "eastasia-base", 18, 0, -9), one("Town", "eastasia-roof", 19, 0, -9, 9))
+	SIG.busan = cat(one("Castle", "wall", 23, -24, 8), one("Castle", "wall", 23, 24, 8),
+		one("Castle", "wall-narrow-gate", 18, 0, 8), one("Town", "eastasia-roof", 19, 0, 8, 9))
 	SIG.incheon = cat(one("Town", "eastasia-bell", 24, -6, 0),
 		one("Town", "eastasia-base", 18, 18, 8), one("Town", "eastasia-roof", 19, 18, 13))
 	SIG.hakodate = cat(one("Castle", "fortress", 24, 0, 0), one("Terrain", "tree-pinedefaulta", 12, 20, 6))
@@ -4388,6 +4388,8 @@ local function placeSignature(folder, info)
 				and e.asset == "tower-square-top-roof" then continue end
 			-- 이스탄불 3단계에는 돔 경관과 첨탑 기단만 드러낸다.
 			if info.portId == "istanbul" and sceneLevel == 3 and e.kind == "Castle" and e.y > 0 then continue end
+			-- 부산은 3단계에 양쪽 성벽을 세우고 4단계에 중앙 문루를 완성한다.
+			if info.portId == "busan" and sceneLevel == 3 and index > 2 then break end
 			local groupKey = tostring(e.dx) .. ":" .. tostring(e.dz)
 			local variation = visualGroups[groupKey]
 			if not variation then
@@ -9076,6 +9078,10 @@ function PortScene.build(info, onFacility)
 						Vector3.new(x + (if side < 0 then 14 * i else 0), 0.35, z),
 						25 + i * 3, false, C(144, 141, 125))
 					if headland then headland.Name = "IstanbulStraitHeadland" end
+				elseif info.portId == "busan" then
+					local headland = importedModel(folder, "Town", "rock-wide",
+						Vector3.new(x + (if side > 0 then 11 * i else 0), 0.6, z), 28 + i * 5, false)
+					if headland then headland.Name = "BusanCoastalHeadland" end
 				elseif form == "hill" or form == "strait" then
 					importedModel(folder, "Town", "rock-wide", Vector3.new(x, 0.9, z), 24 + i * 3, false)
 				elseif form == "bay" and i ~= 2 then
@@ -9104,6 +9110,7 @@ function PortScene.build(info, onFacility)
 				else Vector3.new(100 + 27 * i, 0.5, side * (108 + 19 * i))
 			local seaRock = importedModel(folder, group, name, at,
 				if highRelief and info.portId == "istanbul" then 46 + (i - 4) * 5
+				elseif highRelief and info.portId == "busan" then 61 + (i - 4) * 7
 				elseif highRelief then 100 + sceneLevel * 8 + (i - 4) * 10
 				else (if warmShore then 19 else 23), false)
 			if seaRock then
