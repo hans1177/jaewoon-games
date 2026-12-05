@@ -717,36 +717,45 @@ test('병합 대기 신호는 하나로 합치고 기존 열린 후보 검색을
 import importlib.util,os
 spec=importlib.util.spec_from_file_location("merge_train","tools/devloop/merge_train.py")
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
-repo="hans1177/jaewoon-games";base="b"*40
+repo="hans1177/jaewoon-games";base="b"*40;old="f"*40
 os.environ["MAINTENANCE_EVENT_HEAD"]=""
 os.environ["MAINTENANCE_EVENT_PRS"]="[]"
 os.environ["MAINTENANCE_VALIDATED_MAIN"]=base
-os.environ["MARE_MAINTENANCE_REFRESH_TOKEN"]=""
-calls=[]
-heads={1:"a"*40,2:"c"*40,3:"d"*40}
-def gh(path,method="GET",fields=None,*,token=None):
-    if path.startswith("search/issues?"):
-        assert "author%3Ahans1177" in path
-        return 0,{"items":[{"number":1},{"number":2},{"number":3}]}
-    if path.endswith("/git/ref/heads/main"):return 0,{"object":{"sha":base}}
-    if path.endswith("/files?per_page=100"):return 0,[{"filename":"roblox-games/test/src/Example.luau","status":"modified"}]
-    if "/actions/runs?" in path:
-        sha=path.split("head_sha=")[1].split("&")[0]
-        n=next(k for k,v in heads.items() if v==sha)
-        return 0,{"workflow_runs":[{"id":i,"path":".github/workflows/"+p,"event":"pull_request","head_sha":sha,"head_repository":{"full_name":repo},"pull_requests":[{"number":n,"head":{"sha":sha},"base":{"sha":base}}],"status":"in_progress" if n==2 else "completed","conclusion":None if n==2 else "success"} for i,p in enumerate(["game-development-sync.yml","vibe-qa.yml"],1)]}
-    if path.endswith("/merge"):
-        assert path.endswith("/pulls/3/merge") and fields=={"merge_method":"squash","sha":heads[3]}
-        calls.append("merge");return 0,{"merged":True,"sha":"e"*40}
-    if path.endswith("/dispatches"):
-        assert "company-roblox-source-drift-sync.yml" in path
-        calls.append("dispatch");return 0,{}
-    if "/pulls/" in path:
-        n=int(path.rsplit("/",1)[1])
-        return 0,{"state":"closed" if n==1 else "open","draft":False,"mergeable_state":"clean","user":{"login":"hans1177"},"head":{"sha":heads[n],"repo":{"full_name":repo}},"base":{"sha":base,"ref":"main","repo":{"full_name":repo}},"changed_files":1}
-    raise AssertionError(path)
-m.gh=gh
-assert m.maintenance_ready(repo)==0
-assert calls==["merge","dispatch"],calls
+os.environ["MARE_MAINTENANCE_REFRESH_TOKEN"]="test-app-token"
+heads={1:"a"*40,2:"c"*40,3:"d"*40,4:"e"*40}
+def simulate(mode):
+    calls=[]
+    def gh(path,method="GET",fields=None,*,token=None):
+        if path.startswith("search/issues?"):
+            assert "author%3Ahans1177" in path
+            return 0,{"items":[{"number":n} for n in (1,2,3,4)]}
+        if path.endswith("/git/ref/heads/main"):return 0,{"object":{"sha":base}}
+        if path.endswith("/files?per_page=100"):return 0,[{"filename":"roblox-games/test/src/Example.luau","status":"modified"}]
+        if "/actions/runs?" in path:
+            sha=path.split("head_sha=")[1].split("&")[0]
+            n=next(k for k,v in heads.items() if v==sha)
+            b=old if n in (2,4) else base
+            pending=n==3 and mode=="pending"
+            failed=n==3 and mode=="refresh"
+            return 0,{"workflow_runs":[{"id":i,"path":".github/workflows/"+p,"event":"pull_request","head_sha":sha,"head_repository":{"full_name":repo},"pull_requests":[{"number":n,"head":{"sha":sha},"base":{"sha":b}}],"status":"in_progress" if pending else "completed","conclusion":None if pending else "failure" if failed else "success"} for i,p in enumerate(["game-development-sync.yml","vibe-qa.yml"],1)]}
+        if "/compare/" in path:return 0,{"behind_by":1}
+        if path.endswith("/update-branch"):
+            assert fields=={"expected_head_sha":heads[2]} and token=="test-app-token"
+            calls.append("refresh");return 0,{}
+        if path.endswith("/merge"):
+            assert path.endswith("/pulls/3/merge") and fields=={"merge_method":"squash","sha":heads[3]}
+            calls.append("merge");return 0,{"merged":True,"sha":"e"*40}
+        if path.endswith("/dispatches"):
+            assert "company-roblox-source-drift-sync.yml" in path
+            calls.append("dispatch");return 0,{}
+        if "/pulls/" in path:
+            n=int(path.rsplit("/",1)[1])
+            return 0,{"state":"closed" if n==1 else "open","draft":False,"mergeable_state":"clean","user":{"login":"hans1177"},"head":{"sha":heads[n],"repo":{"full_name":repo}},"base":{"sha":old if n in (2,4) else base,"ref":"main","repo":{"full_name":repo}},"changed_files":1}
+        raise AssertionError(path)
+    m.gh=gh
+    assert m.maintenance_ready(repo)==0
+    assert calls==({"merge":["merge","dispatch"],"pending":[],"refresh":["refresh"]}[mode]),(mode,calls)
+for mode in ("merge","pending","refresh"):simulate(mode)
 `;
   execFileSync('python3',['-c',code],{stdio:'pipe'});
 });
