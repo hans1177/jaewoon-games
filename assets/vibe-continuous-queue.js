@@ -382,6 +382,14 @@ function normalizeTask(input = {}, index = 0) {
     // 일반 작업의 저장 형식은 그대로이며 새 큐나 실행 권한은 만들지 않는다.
     ...(input.assetDetailReview&&typeof input.assetDetailReview==='object'&&!Array.isArray(input.assetDetailReview)
       ?{assetDetailReview:normalizeSourceContract(input.assetDetailReview)}:{}),
+    // [자산 커스터마이징] 기존 제작 계획기가 소비하는 조형·공유 문서·인물 설정을 보존한다.
+    // 명시적 객체만 기존 JSON 계약으로 복제하며 승인이나 새 실행 권한을 추가하지 않는다.
+    ...(input.assetCustomization&&typeof input.assetCustomization==='object'&&!Array.isArray(input.assetCustomization)
+      ?{assetCustomization:normalizeSourceContract(input.assetCustomization)}:{}),
+    ...(input.characterCustomization&&typeof input.characterCustomization==='object'&&!Array.isArray(input.characterCustomization)
+      ?{characterCustomization:normalizeSourceContract(input.characterCustomization)}:{}),
+    ...(input.npcCustomization&&typeof input.npcCustomization==='object'&&!Array.isArray(input.npcCustomization)
+      ?{npcCustomization:normalizeSourceContract(input.npcCustomization)}:{}),
     executionLane: inferExecutionLane({...input,evidence:normalizedEvidence}),
     goal: clean(input.goal),
     responsibleFiles: freezeList(input.responsibleFiles || []),
