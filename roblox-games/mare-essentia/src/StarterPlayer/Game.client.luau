@@ -4573,7 +4573,7 @@ local function call(action, payload)
 	if gap < 0.13 then
 		task.wait(0.13 - gap)
 	end
-	-- [첫 게임 카드 팝업] 서버 요청 이전에 실제 카드 선택 보상이 있었는지 기억한다.
+	-- [기존 보상 장부] 서버 요청 이전 후보를 기록해 이번에 발생한 보상만 연결한다.
 	local oldPick = view and view.cardbook and view.cardbook.pick
 	local pickBefore = if type(oldPick) == "table" and #oldPick > 0 then table.concat(oldPick, ",") else nil
 	busy = true
@@ -4708,7 +4708,9 @@ local function call(action, payload)
 		-- 해전 정산은 성공한 서버 종료 응답에서만 기존 보상 장부로 전달한다.
 		if H.checkQuestResults then
 			local naval = if action == "ResolveBattle" and result.ok and view.lastBattle and view.lastBattle.pending == false then view.lastBattle else nil
-			H.checkQuestResults(naval, result.message)
+			local newPick = view.cardbook and view.cardbook.pick
+			local rewardPick = if result.ok and type(newPick) == "table" and #newPick > 0 and table.concat(newPick, ",") ~= pickBefore then table.clone(newPick) else nil
+			H.checkQuestResults(naval, result.message, rewardPick)
 		end
 		if H.checkQuestTalks then H.checkQuestTalks() end
 		if view.scenes and #view.scenes > 0 and H.playQuestScenes then
@@ -4741,31 +4743,7 @@ local function call(action, payload)
 	if H.cabinRefresh then
 		H.cabinRefresh()
 	end
-	-- [카드 보상 창] 새로 획득한 3장 선택 보상만 자동으로 연다.
-	-- 첫 접속 State·NewGame·시작 안내 중 기존 선택 보상을 다시 띄우지 않는다.
-	local pickIds = view and view.cardbook and view.cardbook.pick
-	if type(pickIds) ~= "table" or #pickIds == 0 then
-		H.deckPickShown = nil
-	elseif result.ok and action ~= "State" and action ~= "NewGame" and action ~= "CardPick"
-		and string.sub(action, 1, 5) ~= "Intro" -- 이름·동료·초상 안내는 카드 보상 이벤트가 아니다.
-		and (not view.captain or view.captain.step == "done")
-		and H.openDeck and not inField and not sceneHold and not newGameMode
-		and not H.titleMenuOpen and not H.openingPending then
-		local pickKey = table.concat(pickIds, ",")
-		if pickBefore ~= pickKey and H.deckPickShown ~= pickKey then
-			H.deckPickShown = pickKey
-			task.delay(1.5, function()
-				local currentPick = view and view.cardbook and view.cardbook.pick
-				if type(currentPick) == "table" and #currentPick > 0
-					and table.concat(currentPick, ",") == pickKey
-					and not inField and not sceneHold and not newGameMode
-					and (not view.captain or view.captain.step == "done")
-					and not H.titleMenuOpen and not H.openingPending then
-					H.openDeck(true)
-				end
-			end)
-		end
-	end
+	-- 카드 후보는 기존 결과 장부 또는 사용자가 직접 연 내 카드에서 수령한다. 자동 덱 창은 열지 않는다.
 	-- 주점 대화 결과는 기존 인물 대화창에서 직접 확인한다.
 	if result.ok and H.showTavernDialogue and (action == "TavernDrink" or action == "TavernRumor" or action == "TavernStranger" or action == "TavernTalk" or action == "Talk" or action == "TalkChoice") then
 		H.showTavernDialogue(action, result.message)
@@ -5816,10 +5794,102 @@ function H.playRumorScene(r)
 end
 
 
+-- [사건 연출 프로필 · 공통] 기존 역사·퀘스트·세계 사건 연출이 같은 사건 분류와 재질 규칙을 사용한다.
+function H.storyPresentationProfile(ev)
+	local subject = string.lower(table.concat({
+		tostring(ev.storyType or ""), tostring(ev.eventType or ""), tostring(ev.category or ""),
+		tostring(ev.kind or ""), tostring(ev.id or ""), tostring(ev.tag or ""),
+		tostring(ev.title or ""), tostring(ev.art or ""), tostring(ev.npc or ""),
+	}, " "))
+	local function has(...)
+		for _, token in { ... } do
+			if string.find(subject, token, 1, true) then return true end
+		end
+		return false
+	end
+	local kind
+	if has("disaster", "재난", "화산", "지진", "폭풍", "기근", "전염병") then kind = "disaster"
+	elseif has("blackmarket", "black_market", "암시장", "밀수", "밀매") then kind = "blackmarket"
+	elseif has("treasure", "보물", "유물", "발견품") then kind = "treasure"
+	elseif has("naval", "battle", "전쟁", "해전", "함대", "포격") then kind = "naval"
+	elseif has("diplomacy", "외교", "조약", "왕궁", "사절", "총독", "동맹") then kind = "diplomacy"
+	elseif has("trade", "commerce", "교역", "무역", "시장", "상단", "풍작", "수확") then kind = "trade"
+	elseif has("explore", "탐험", "발견", "미지", "유적", "항로 개척") then kind = "exploration"
+	elseif has("companion", "동료", "선원 영입", "만남", "합류") then kind = "companion"
+	elseif has("history", "역사", "연대기", "사건 기록") then kind = "history"
+	else kind = "voyage" end
+	local profiles = {
+		naval = {
+			label = "해전", resultTitle = "전투 보고", mood = "war", duration = 7.5, cameraSweep = 42,
+			sceneTint = Color3.fromRGB(92, 28, 22), titleColor = Color3.fromRGB(255, 190, 150),
+			panelTop = Color3.fromRGB(43, 39, 38), panelBottom = Color3.fromRGB(16, 20, 25),
+			metalLight = Color3.fromRGB(224, 174, 111), metalDark = Color3.fromRGB(88, 57, 43), grainTint = Color3.fromRGB(126, 99, 82),
+		},
+		diplomacy = {
+			label = "외교", resultTitle = "외교 기록", mood = "scholar", duration = 5.5, cameraSweep = 24,
+			sceneTint = Color3.fromRGB(83, 58, 36), titleColor = Color3.fromRGB(255, 224, 172),
+			panelTop = Color3.fromRGB(75, 53, 39), panelBottom = Color3.fromRGB(34, 27, 24),
+			metalLight = Color3.fromRGB(235, 196, 123), metalDark = Color3.fromRGB(111, 72, 43), grainTint = Color3.fromRGB(150, 111, 75),
+		},
+		trade = {
+			label = "교역", resultTitle = "교역 장부", mood = "commerce", duration = 4.5, cameraSweep = 20,
+			sceneTint = Color3.fromRGB(106, 78, 34), titleColor = Color3.fromRGB(255, 222, 150),
+			panelTop = Color3.fromRGB(39, 53, 64), panelBottom = Color3.fromRGB(16, 27, 37),
+			metalLight = Color3.fromRGB(255, 218, 139), metalDark = Color3.fromRGB(128, 83, 39), grainTint = Color3.fromRGB(148, 126, 92),
+		},
+		exploration = {
+			label = "탐험", resultTitle = "탐험 일지", mood = "voyage", duration = 7, cameraSweep = 48,
+			sceneTint = Color3.fromRGB(47, 82, 79), titleColor = Color3.fromRGB(225, 238, 190),
+			panelTop = Color3.fromRGB(79, 67, 47), panelBottom = Color3.fromRGB(34, 31, 25),
+			metalLight = Color3.fromRGB(224, 199, 139), metalDark = Color3.fromRGB(109, 84, 51), grainTint = Color3.fromRGB(164, 145, 104),
+		},
+		companion = {
+			label = "동료", resultTitle = "동료 기록", mood = "voyage", duration = 5, cameraSweep = 18,
+			sceneTint = Color3.fromRGB(77, 65, 53), titleColor = Color3.fromRGB(255, 223, 184),
+			panelTop = Color3.fromRGB(73, 52, 44), panelBottom = Color3.fromRGB(31, 25, 26),
+			metalLight = Color3.fromRGB(225, 189, 132), metalDark = Color3.fromRGB(111, 71, 51), grainTint = Color3.fromRGB(150, 112, 94),
+		},
+		history = {
+			label = "역사", resultTitle = "역사 기록", mood = "scholar", duration = 6, cameraSweep = 28,
+			sceneTint = Color3.fromRGB(91, 73, 49), titleColor = Color3.fromRGB(248, 221, 174),
+			panelTop = Color3.fromRGB(83, 67, 48), panelBottom = Color3.fromRGB(39, 32, 27),
+			metalLight = Color3.fromRGB(233, 196, 128), metalDark = Color3.fromRGB(116, 81, 48), grainTint = Color3.fromRGB(176, 145, 99),
+		},
+		disaster = {
+			label = "세계 재난", resultTitle = "재난 보고", mood = "war", duration = 8, cameraSweep = 54,
+			sceneTint = Color3.fromRGB(102, 24, 19), titleColor = Color3.fromRGB(255, 173, 145),
+			panelTop = Color3.fromRGB(48, 35, 35), panelBottom = Color3.fromRGB(17, 18, 23),
+			metalLight = Color3.fromRGB(192, 143, 107), metalDark = Color3.fromRGB(75, 48, 45), grainTint = Color3.fromRGB(119, 82, 74),
+		},
+		treasure = {
+			label = "보물", resultTitle = "발견 기록", mood = "commerce", duration = 6.5, cameraSweep = 36,
+			sceneTint = Color3.fromRGB(94, 81, 48), titleColor = Color3.fromRGB(255, 235, 177),
+			panelTop = Color3.fromRGB(55, 58, 64), panelBottom = Color3.fromRGB(24, 28, 36),
+			metalLight = Color3.fromRGB(241, 225, 184), metalDark = Color3.fromRGB(112, 112, 105), grainTint = Color3.fromRGB(153, 148, 126),
+		},
+		blackmarket = {
+			label = "암시장", resultTitle = "비밀 거래 기록", mood = "commerce", duration = 5, cameraSweep = 22,
+			sceneTint = Color3.fromRGB(42, 34, 51), titleColor = Color3.fromRGB(211, 193, 232),
+			panelTop = Color3.fromRGB(39, 34, 48), panelBottom = Color3.fromRGB(14, 16, 24),
+			metalLight = Color3.fromRGB(172, 158, 193), metalDark = Color3.fromRGB(73, 61, 92), grainTint = Color3.fromRGB(109, 99, 132),
+		},
+		voyage = {
+			label = "항해", resultTitle = "항해 기록", mood = "voyage", duration = 4.5, cameraSweep = 26,
+			sceneTint = Color3.fromRGB(32, 67, 91), titleColor = Color3.fromRGB(232, 211, 164),
+			panelTop = Color3.fromRGB(32, 48, 65), panelBottom = Color3.fromRGB(12, 21, 34),
+			metalLight = Color3.fromRGB(250, 218, 150), metalDark = Color3.fromRGB(102, 65, 32), grainTint = Color3.fromRGB(97, 117, 141),
+		},
+	}
+	local profile = profiles[kind] or profiles.voyage
+	profile.kind = kind
+	return profile
+end
+
 -- [역사 시네마틱 · 메인] 책이 열리면 실제 항구 좌표의 세계 해도와 등록 3D 역사 무대가 펼쳐진다.
 -- 서버 선택/보상/저장에 개입하지 않고 기존 모델·음원만 사용하는 순수 클라이언트 연출.
 function H.historyCinematic(parent, ev)
 	local TS = game:GetService("TweenService")
+	local profile = H.storyPresentationProfile(ev)
 	local lessMotion = game:GetService("GuiService").ReducedMotionEnabled
 	local keyPorts = {
 		magellan_circum = "seville", mercator_projection = "amsterdam", lepanto = "venice",
@@ -5851,7 +5921,7 @@ function H.historyCinematic(parent, ev)
 	map.AnchorPoint = Vector2.new(0.5, 0.5)
 	map.Position = UDim2.fromScale(0.5, 0.5)
 	map.Size = UDim2.fromScale(1, 1)
-	map.BackgroundColor3 = Color3.fromRGB(65, 70, 69)
+	map.BackgroundColor3 = profile.sceneTint
 	map.BorderSizePixel = 0
 	map.Parent = root
 	local imageId = AssetIds["CardArt/event_chart_world"] or AssetIds["Menu/chart_folded_map"]
@@ -5867,8 +5937,8 @@ function H.historyCinematic(parent, ev)
 	end
 	local tint = Instance.new("Frame")
 	tint.Size = UDim2.fromScale(1, 1)
-	tint.BackgroundColor3 = Color3.fromRGB(17, 34, 44)
-	tint.BackgroundTransparency = 0.55
+	tint.BackgroundColor3 = profile.sceneTint
+	tint.BackgroundTransparency = 0.62
 	tint.BorderSizePixel = 0
 	tint.Parent = map
 	for i = 1, 5 do
@@ -5973,28 +6043,37 @@ function H.historyCinematic(parent, ev)
 	stage.Size = UDim2.fromScale(0.44, 0.78)
 	stage.BackgroundColor3 = Color3.fromRGB(27, 40, 52)
 	stage.BackgroundTransparency = 1 -- 모델이 안 보일 때 빈 어두운 칸이 남지 않게
-	stage.Ambient = Color3.fromRGB(169, 153, 147)
-	stage.LightColor = Color3.fromRGB(255, 222, 161)
+	stage.Ambient = profile.sceneTint:Lerp(Color3.fromRGB(169, 153, 147), 0.58)
+	stage.LightColor = profile.titleColor
 	stage.LightDirection = Vector3.new(-0.65, -0.75, -0.46).Unit
 	stage.Parent = root
 	corner(stage, 10)
 	local world = Instance.new("WorldModel")
 	world.Parent = stage
 	local cam = Instance.new("Camera")
-	cam.FieldOfView = 42
+	cam.FieldOfView = if profile.kind == "exploration" or profile.kind == "disaster" then 38 else 42
 	cam.CFrame = CFrame.lookAt(Vector3.new(13, 9, 18), Vector3.new(0, 2, 0))
 	cam.Parent = stage
 	stage.CurrentCamera = cam
 	local subject = tostring(ev.tag or "") .. " " .. tostring(ev.title or "") .. " " .. tostring(ev.art or "")
-	local war = string.find(subject, "전쟁", 1, true) or string.find(subject, "해전", 1, true)
-	local scholar = string.find(subject, "학문", 1, true) or string.find(subject, "과학", 1, true)
-		or ev.art == "library" or ev.art == "observatory"
-	local commerce = string.find(subject, "무역", 1, true) or string.find(subject, "경제", 1, true)
-		or ev.art == "tavern"
-	local selection = if war then { { "Naval", "ship-large" }, { "Naval", "ship-medium" }, { "People", "Soldier_Male" } }
-		elseif scholar then { { "Interior", "bookcaseopenlow" }, { "People", "Doctor_Male_Old" }, { "Relics", "map" } }
-		elseif commerce then { { "Naval", "ship-medium" }, { "Cargo", "box-open" }, { "People", "Worker_Male" } }
-		else { { "Naval", "ship-medium" }, { "People", "Casual_Male" }, { "Relics", "map" } }
+	local selection = if profile.kind == "naval" or profile.kind == "disaster" then
+		{ { "Naval", "ship-large" }, { "Naval", "ship-medium" }, { "People", "Soldier_Male" } }
+		elseif profile.kind == "diplomacy" then
+		{ { "Interior", "bookcaseopenlow" }, { "People", "Doctor_Male_Old" }, { "Relics", "map" } }
+		elseif profile.kind == "trade" then
+		{ { "Naval", "ship-medium" }, { "Cargo", "box-open" }, { "People", "Worker_Male" } }
+		elseif profile.kind == "exploration" then
+		{ { "Naval", "ship-medium" }, { "Relics", "map" }, { "People", "Casual_Male" } }
+		elseif profile.kind == "companion" then
+		{ { "People", "Casual_Male" }, { "People", "Worker_Male" }, { "Naval", "ship-medium" } }
+		elseif profile.kind == "history" then
+		{ { "Interior", "bookcaseopenlow" }, { "People", "Doctor_Male_Old" }, { "Relics", "map" } }
+		elseif profile.kind == "treasure" then
+		{ { "Cargo", "box-open" }, { "Relics", "map" }, { "People", "Worker_Male" } }
+		elseif profile.kind == "blackmarket" then
+		{ { "Cargo", "box-open" }, { "People", "Worker_Male" }, { "Naval", "ship-medium" } }
+		else
+		{ { "Naval", "ship-medium" }, { "People", "Casual_Male" }, { "Relics", "map" } }
 	task.spawn(function()
 		local library = ReplicatedStorage:FindFirstChild("MareAssets") or ReplicatedStorage:WaitForChild("MareAssets", 2)
 		if not library or not stage.Parent then return end
@@ -6138,11 +6217,12 @@ end
 -- 서버 선택/보상/저장에는 개입하지 않는 순수 클라이언트 연출이다.
 function H.questCinematic(parent, ev, overlay)
 	local TS = game:GetService("TweenService")
+	local profile = H.storyPresentationProfile(ev)
 	local lessMotion = game:GetService("GuiService").ReducedMotionEnabled
 	local seen = H.seenScenes and H.seenScenes[tostring(ev.id)] == true
 	local long = ev.long == true and not seen
-	local duration = if lessMotion then 0.01 elseif long then 8 else 3.5
-	local mood = tostring(ev.mood or "voyage")
+	local duration = if lessMotion then 0.01 elseif long then 8 elseif seen then 1.4 else profile.duration
+	local mood = tostring(ev.mood or profile.mood)
 	local gold = Color3.fromRGB(248, 199, 113)
 	local root = Instance.new("Frame")
 	root.Name = "QuestLiveScene"
@@ -6160,7 +6240,7 @@ function H.questCinematic(parent, ev, overlay)
 	local bound = true
 	cam.CameraType = Enum.CameraType.Scriptable
 	local function place(t)
-		local angle = math.rad(if long then 50 else 26) * t
+		local angle = math.rad(if long then math.max(50, profile.cameraSweep) else profile.cameraSweep) * t
 		local off = CFrame.Angles(0, angle, 0):VectorToWorldSpace(startOffset) * (1 - 0.25 * t) + Vector3.new(0, 7 * t, 0)
 		local cf = CFrame.lookAt(focus + off, focus)
 		if shake then
@@ -6225,10 +6305,7 @@ function H.questCinematic(parent, ev, overlay)
 	fg.Parent = fade
 
 	-- 2) 분위기 효과
-	local moodTint = if mood == "war" then Color3.fromRGB(120, 24, 16)
-		elseif mood == "scholar" then Color3.fromRGB(150, 96, 30)
-		elseif mood == "commerce" then Color3.fromRGB(150, 120, 40)
-		else Color3.fromRGB(30, 70, 110)
+	local moodTint = profile.sceneTint
 	local vignette = Instance.new("Frame")
 	vignette.Name = "SceneMoodVignette"
 	vignette.Size = UDim2.fromScale(1, 1)
@@ -6414,7 +6491,12 @@ function playStory(ev)
 		end
 		task.defer(function() layer:Destroy() end)
 	end)
-	local picture = mkBox(overlay, UDim2.fromScale(0, 0), UDim2.fromScale(1, 0.56), Color3.new(0, 0, 0))
+	local storyViewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
+	local profile = H.storyPresentationProfile(ev)
+	local compact = storyViewport.Y < 460 or storyViewport.X < 520
+	local portraitWidth = math.min(256, math.max(64, math.floor(math.min(storyViewport.X * 0.19, storyViewport.Y * 0.27))))
+	local panelHeight = math.min(math.floor(storyViewport.Y * 0.58), math.max(154, math.floor(storyViewport.Y * 0.39)))
+	local picture = mkBox(overlay, UDim2.fromScale(0, 0), UDim2.new(1, 0, 1, -panelHeight), Color3.new(0, 0, 0))
 	picture.ClipsDescendants = true
 	-- [연출씬 · 2026-11-24 오너] 퀘스트 장면은 일러스트 없이 실제 3D 세계를 카메라가 훑고,
 	-- 목적지 항로·분위기 효과·수락 도장으로 연출한다. 그 밖의 사건은 기존 해도 연출.
@@ -6426,8 +6508,99 @@ function playStory(ev)
 	local recordHistory = if liveScene then H.questCinematic(picture, ev, overlay) else H.historyCinematic(picture, ev)
 
 	-- [초상 원본 화질] 256폭 지역 아틀라스를 330px로 확장하지 않고 원본 이하로 표시한다.
-	local storyViewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
-	local portraitWidth = math.min(256, math.max(110, math.floor(storyViewport.Y * 0.56 * 0.76)))
+	local narration = ev.npc == nil or ev.npc == "" or ev.npc == "일지" or ev.npc == "이야기"
+	-- [대항해시대 대화 프레임] 선장 항해일지의 남색 가죽과 주조 황동 장정.
+	local box = mkBox(overlay, UDim2.new(0, 10, 1, -panelHeight), UDim2.new(1, -20, 0, panelHeight - 8), Color3.new(1, 1, 1), 0.03)
+	box.Name = "StoryDialoguePanel"
+	box.ZIndex = 62
+	corner(box, 8)
+	do
+		local wash = Instance.new("UIGradient")
+		wash.Color = ColorSequence.new(profile.panelTop, profile.panelBottom)
+		wash.Rotation = 90
+		wash.Parent = box
+		local grain = bookMaterial(box, "leather", 192)
+		if grain then
+			grain.ImageColor3 = profile.grainTint
+			grain.ImageTransparency = if profile.kind == "treasure" then 0.88 else 0.82
+		end
+		local edge = Instance.new("UIStroke")
+		edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		edge.Color = Color3.new(1, 1, 1)
+		edge.Thickness = 3
+		edge.Parent = box
+		local metal = Instance.new("UIGradient")
+		metal.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, profile.metalLight),
+			ColorSequenceKeypoint.new(0.42, profile.metalDark),
+			ColorSequenceKeypoint.new(0.65, profile.titleColor),
+			ColorSequenceKeypoint.new(1, profile.metalDark),
+		})
+		metal.Rotation = 90
+		metal.Parent = edge
+		local inset = mkBox(box, UDim2.fromOffset(5, 5), UDim2.new(1, -10, 1, -10), Color3.new(0, 0, 0), 1)
+		inset.Name = "StoryBrassInlay"
+		inset.ZIndex = 62
+		inset.Active = false
+		corner(inset, 5)
+		local innerEdge = Instance.new("UIStroke")
+		innerEdge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		innerEdge.Color = profile.metalLight
+		innerEdge.Thickness = 1
+		innerEdge.Transparency = 0.28
+		innerEdge.Parent = inset
+		-- 네 모서리의 황동 리벳: 대사·터치 영역을 침범하지 않는 6px 장식.
+		for _, x in { 0, 1 } do
+			for _, y in { 0, 1 } do
+				local rivet = mkBox(box, UDim2.new(x, if x == 0 then 5 else -5, y, if y == 0 then 5 else -5), UDim2.fromOffset(6, 6), Color3.fromRGB(235, 194, 116))
+				rivet.Name = "StoryBrassRivet"
+				rivet.AnchorPoint = Vector2.new(0.5, 0.5)
+				rivet.ZIndex = 63
+				rivet.Active = false
+				corner(rivet, 3)
+			end
+		end
+	end
+	local portraitHeight = math.min(panelHeight - 24, math.floor(portraitWidth * 336 / 256))
+	local portraitSlot = mkBox(box, UDim2.fromOffset(8, 8), UDim2.fromOffset(portraitWidth, portraitHeight), Color3.fromRGB(36, 42, 52))
+	portraitSlot.Name = "StorySpeakerFrame"
+	portraitSlot.Visible = not narration
+	portraitSlot.ClipsDescendants = true
+	portraitSlot.ZIndex = 63
+	corner(portraitSlot, 4)
+	do
+		local faceEdge = Instance.new("UIStroke")
+		faceEdge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		faceEdge.Color = Color3.new(1, 1, 1)
+		faceEdge.Thickness = 2.5
+		faceEdge.Parent = portraitSlot
+		local metal = Instance.new("UIGradient")
+		metal.Color = ColorSequence.new(Color3.fromRGB(250, 215, 142), Color3.fromRGB(120, 76, 37))
+		metal.Rotation = 90
+		metal.Parent = faceEdge
+	end
+	-- [실제 원화 프레임] 등록된 투명 황동 원화를 초상 위에 직접 장착한다.
+	-- 카드 상세의 금속 장정은 중앙이 투명해 얼굴과 직업 복장을 가리지 않는다.
+	local portraitFrameId = AssetIds["CardArt/ui_frame_card_detail"]
+	if portraitFrameId then
+		local art = Instance.new("ImageLabel")
+		art.Name = "StoryPortraitBrassArt"
+		art.BackgroundTransparency = 1
+		art.BorderSizePixel = 0
+		art.Size = UDim2.fromScale(1, 1)
+		art.Image = "rbxassetid://" .. tostring(portraitFrameId)
+		art.ScaleType = Enum.ScaleType.Stretch
+		art.ZIndex = 65
+		art.Active = false
+		art.Parent = portraitSlot
+	end
+	local function placePortrait(face)
+		face.AnchorPoint = Vector2.zero
+		face.Position = UDim2.fromScale(0.055, 0.045)
+		face.Size = UDim2.fromScale(0.89, 0.91)
+		face.ZIndex = 64
+		face.Parent = portraitSlot
+	end
 	-- 등장 인물: 승인된 3D 인물 모델을 반신 초상으로 보여 준다 (모델이 없으면 실루엣)
 	local portraitModel = storyPortraitModel(ev.npc or "", ev.id or "")
 	local lib = game:GetService("ReplicatedStorage"):FindFirstChild("MareAssets")
@@ -6469,7 +6642,7 @@ function playStory(ev)
 	if not cport and ev.regionalPortrait then -- 주점 소문 등: 그 항구 지역 사람 얼굴
 		cport = ev.regionalPortrait
 	end
-	if cport then
+	if not narration and cport then
 		local ph = Instance.new("ImageLabel")
 		ph.Name = "NpcPortrait"
 		ph.AnchorPoint = Vector2.new(0.5, 1)
@@ -6483,12 +6656,7 @@ function playStory(ev)
 		ph.ImageRectSize = (cport.size or Vector2.new(256, 336)) * pk
 		if ph.ImageRectSize == Vector2.zero then ph.ScaleType = Enum.ScaleType.Fit end
 		corner(ph, 10)
-		local pst = Instance.new("UIStroke")
-		pst.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		pst.Color = Color3.fromRGB(214, 170, 82)
-		pst.Thickness = 3
-		pst.Parent = ph
-		ph.Parent = picture
+		placePortrait(ph)
 		tile = nil
 		tpl = nil
 	end
@@ -6501,7 +6669,9 @@ function playStory(ev)
 	end
 	local storyImageId = if regId then regId
 		elseif tile and FACILITY_ATLAS and FACILITY_TILE[tile] then FACILITY_ATLAS else nil
-	if storyImageId then
+	if narration then
+		portraitSlot.Visible = false
+	elseif storyImageId then
 		local photo = Instance.new("ImageLabel")
 		photo.Name = "NpcPortrait"
 		photo.AnchorPoint = Vector2.new(0.5, 1)
@@ -6513,7 +6683,8 @@ function playStory(ev)
 		photo.Image = "rbxassetid://" .. tostring(storyImageId)
 		photo.ImageRectOffset = if regId then regOffset else FACILITY_TILE[tile]
 		photo.ImageRectSize = if regId then regSize else PORTRAIT_SIZE
-		photo.Parent = picture
+		if photo.ImageRectSize == Vector2.zero then photo.ScaleType = Enum.ScaleType.Fit end
+		placePortrait(photo)
 	elseif cport then
 		-- 그린 초상을 이미 올렸다
 	elseif tpl then
@@ -6525,7 +6696,8 @@ function playStory(ev)
 		vf.Ambient = Color3.fromRGB(170, 170, 178)
 		vf.LightColor = Color3.fromRGB(255, 236, 205)
 		vf.LightDirection = Vector3.new(-0.6, -0.8, -1).Unit
-		vf.Parent = picture
+		vf.Name = "NpcPortrait"
+		placePortrait(vf)
 		local cam = Instance.new("Camera")
 		cam.FieldOfView = 32
 		cam.Parent = vf
@@ -6553,59 +6725,69 @@ function playStory(ev)
 			cam.CFrame = CFrame.lookAt(focus + Vector3.new(0.3, 0.12, -1).Unit * (size.Y * 1.05), focus)
 		end
 	else
-		local npc = mkBox(picture, UDim2.fromScale(0.5, 0.95), UDim2.fromOffset(90, 150), Color3.new(0, 0, 0), 1)
-		npc.AnchorPoint = Vector2.new(0.5, 1)
-		local body = mkBox(npc, UDim2.fromOffset(10, 56), UDim2.fromOffset(70, 94), Color3.fromRGB(58, 44, 70))
-		local bc = Instance.new("UICorner")
-		bc.CornerRadius = UDim.new(0.3, 0)
-		bc.Parent = body
-		mkRound(npc, UDim2.fromOffset(45, 34), UDim2.fromOffset(40, 40), Color3.fromRGB(232, 196, 160), 0, Vector2.new(0.5, 0.5))
+		-- 승인된 인물 이미지·모델이 없으면 가짜 얼굴을 그리지 않는다.
+		portraitSlot.Visible = false
 	end
 
-	if liveScene then
-		-- 초상은 오른쪽 아래로 비켜 실제 장면이 가운데 보이게 한다.
-		for _, c in picture:GetChildren() do
-			if c.Name == "NpcPortrait" or c:IsA("ViewportFrame") then
-				c.AnchorPoint = Vector2.new(1, 1)
-				c.Position = UDim2.new(1, -18, 1, 0)
-				c.Size = UDim2.new(0, math.floor(portraitWidth * 0.8), 0.86, 0)
-			end
-		end
-	end
 	local chapter = Instance.new("TextLabel")
 	chapter.BackgroundTransparency = 1
 	chapter.Position = UDim2.fromOffset(0, 14)
-	chapter.Size = UDim2.new(1, -140, 0, 64)
+	chapter.Size = UDim2.new(1, -152, 0, 48)
 	chapter.Position = UDim2.fromOffset(8, 4)
 	chapter.Font = Enum.Font.GothamBold
-	chapter.TextSize = if storyViewport.X < 600 then 26 else 30
+	chapter.TextSize = if compact then 19 else 24
 	chapter.TextWrapped = true
 	chapter.TextXAlignment = Enum.TextXAlignment.Center
-	chapter.TextColor3 = Color3.new(1, 1, 1)
+	chapter.TextColor3 = profile.titleColor
 	chapter.TextStrokeTransparency = 1
 	chapter.Text = (if ev.chapter then ev.chapter .. " · " else "") .. ev.title
 	chapter.ZIndex = 61
 	chapter.Parent = overlay
 
 	-- 대화창
-	local split = if storyViewport.Y < 460 then 0.34 else 0.46
-	local box = mkBox(overlay, UDim2.fromScale(0, split), UDim2.fromScale(1, 1 - split), Color3.fromRGB(24, 28, 38))
+	local left = if portraitSlot.Visible then portraitWidth + 18 else 12
+	local nextWidth = if storyViewport.X < 520 then 82 else 112
+	local textRight = nextWidth + 22
 	local nameTag = Instance.new("TextLabel")
 	nameTag.BackgroundTransparency = 1
-	nameTag.Position = UDim2.fromOffset(14, 6)
-	nameTag.Size = UDim2.new(1, -28, 0, 28)
+	nameTag.Name = "StorySpeakerName"
+	nameTag.Position = UDim2.fromOffset(left, 6)
+	nameTag.Size = UDim2.new(1, -left - 48, 0, 28)
+	nameTag.ZIndex = 64
 	nameTag.Font = Enum.Font.GothamBold
-	nameTag.TextSize = 24
+	nameTag.TextSize = if compact then 19 else 22
 	nameTag.TextXAlignment = Enum.TextXAlignment.Left
-	nameTag.TextColor3 = COLORS.gold
-	nameTag.Text = ev.npc
+	nameTag.TextColor3 = profile.titleColor
+	nameTag.Text = if narration then profile.resultTitle else npcName
 	nameTag.Parent = box
+	nameTag.TextTruncate = Enum.TextTruncate.AtEnd
+	local nameRule = mkBox(box, UDim2.fromOffset(left, 35), UDim2.new(1, -left - 48, 0, 1), Color3.fromRGB(187, 143, 77), 0.25)
+	nameRule.Name = "StoryNameRule"
+	nameRule.ZIndex = 63
+	nameRule.Active = false
+	-- 기존 지도용 승인 나침반을 항해 기록의 표장으로 재사용한다.
+	local compassId = AssetIds["Menu/chart_compass"]
+	if compassId then
+		local compass = Instance.new("ImageLabel")
+		compass.Name = "StoryCompassSeal"
+		compass.AnchorPoint = Vector2.new(1, 0)
+		compass.Position = UDim2.new(1, -12, 0, 8)
+		compass.Size = UDim2.fromOffset(28, 28)
+		compass.BackgroundTransparency = 1
+		compass.Image = "rbxassetid://" .. tostring(compassId)
+		compass.ScaleType = Enum.ScaleType.Fit
+		compass.ImageTransparency = 0.16
+		compass.ZIndex = 64
+		compass.Active = false
+		compass.Parent = box
+	end
 	local dialogue = Instance.new("ScrollingFrame")
 	dialogue.Name = "StoryDialogueScroll"
 	dialogue.BackgroundTransparency = 1
 	dialogue.BorderSizePixel = 0
-	dialogue.Position = UDim2.fromOffset(14, 38)
-	dialogue.Size = UDim2.new(1, -28, 1, -94)
+	dialogue.Position = UDim2.fromOffset(left, 38)
+	dialogue.Size = UDim2.new(1, -left - textRight, 1, -52)
+	dialogue.ZIndex = 63
 	dialogue.CanvasSize = UDim2.new()
 	dialogue.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	dialogue.ScrollBarThickness = 5
@@ -6616,7 +6798,8 @@ function playStory(ev)
 	text.Size = UDim2.new(1, -8, 0, 0)
 	text.AutomaticSize = Enum.AutomaticSize.Y
 	text.Font = Enum.Font.Gotham
-	text.TextSize = if storyViewport.Y < 460 then 22 else 26
+	text.TextSize = if compact then 19 else 22
+	text.ZIndex = 64
 	text.TextWrapped = true
 	text.TextXAlignment = Enum.TextXAlignment.Left
 	text.TextYAlignment = Enum.TextYAlignment.Top
@@ -6624,19 +6807,35 @@ function playStory(ev)
 	text.Parent = dialogue
 	local next = Instance.new("TextButton")
 	next.Name = "StoryNext"
-	next.BackgroundColor3 = Color3.fromRGB(65, 48, 29)
-	next.BackgroundTransparency = 0.1
-	next.Position = UDim2.new(0, 14, 1, -50)
-	next.Size = UDim2.new(1, -28, 0, 44)
-	next.Text = "다음 대사"
+	next.BackgroundColor3 = Color3.new(1, 1, 1)
+	next.BackgroundTransparency = 0
+	next.BorderSizePixel = 0
+	next.Font = Enum.Font.GothamBold
+	next.AnchorPoint = Vector2.new(1, 1)
+	next.Position = UDim2.new(1, -10, 1, -10)
+	next.Size = UDim2.fromOffset(nextWidth, 44)
+	next.Text = "다음 ▶"
 	next.TextSize = 20
-	next.TextColor3 = COLORS.gold
-	next.ZIndex = 2
+	next.TextColor3 = INK
+	next.ZIndex = 65
 	next.Parent = box
+	corner(next, 5)
+	do
+		local metal = Instance.new("UIGradient")
+		metal.Color = ColorSequence.new(profile.metalLight, profile.metalDark)
+		metal.Rotation = 90
+		metal.Parent = next
+		local edge = Instance.new("UIStroke")
+		edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		edge.Color = Color3.fromRGB(112, 73, 35)
+		edge.Thickness = 1.5
+		edge.Parent = next
+	end
 	local hint = Instance.new("TextLabel")
 	hint.BackgroundTransparency = 1
-	hint.Position = UDim2.new(0, 0, 1, -24)
-	hint.Size = UDim2.new(1, -12, 0, 20)
+	hint.Position = UDim2.new(0, left, 1, -22)
+	hint.Size = UDim2.new(1, -left - textRight, 0, 20)
+	hint.ZIndex = 65
 	hint.Font = Enum.Font.Gotham
 	hint.TextSize = 18
 	hint.TextXAlignment = Enum.TextXAlignment.Right
@@ -6670,18 +6869,24 @@ function playStory(ev)
 	local function showChoices()
 		next:Destroy()
 		hint.Text = ""
-		dialogue.Size = UDim2.new(1, -28, 0.32, 0)
+		hint.Size = UDim2.new(1, -left - 12, 0, 20)
+		-- 선택 단계에서만 대화 영역을 확장해 작은 가로 화면에서도 선택지를 읽을 수 있게 한다.
+		box.Position = UDim2.new(0, 10, 0.40, 0)
+		box.Size = UDim2.new(1, -20, 0.60, -8)
+		picture.Size = UDim2.fromScale(1, 0.40)
+		dialogue.Size = UDim2.new(1, -left - 12, 0.28, 0)
 		dialogue.CanvasPosition = Vector2.zero
 		text.MaxVisibleGraphemes = -1
 		text.Text = ev.lines[#ev.lines]
-		text.TextSize = 22
+		text.TextSize = if compact then 18 else 22
 		local list = Instance.new("ScrollingFrame")
 		list.CanvasSize = UDim2.new()
 		list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 		list.ScrollBarThickness = 5
 		list.BackgroundTransparency = 1
-		list.Position = UDim2.new(0, 14, 0.32, 44)
-		list.Size = UDim2.new(1, -28, 0.68, -70)
+		list.Position = UDim2.new(0, left, 0.28, 42)
+		list.Size = UDim2.new(1, -left - 12, 0.72, -66)
+		list.ZIndex = 64
 		list.Parent = box
 		local lay = Instance.new("UIListLayout")
 		lay.Padding = UDim.new(0, 5)
@@ -6706,9 +6911,16 @@ function playStory(ev)
 							c:Destroy()
 						end
 					end
-					nameTag.Text = ""
-					text.TextSize = 22
-					dialogue.Size = UDim2.new(1, -28, 1, -100)
+					nameTag.Text = profile.resultTitle
+					nameTag.Position = UDim2.fromOffset(12, 6)
+					nameTag.Size = UDim2.new(1, -60, 0, 28)
+					nameRule.Position = UDim2.fromOffset(12, 35)
+					nameRule.Size = UDim2.new(1, -60, 0, 1)
+					hint.Text = ""
+					portraitSlot.Visible = false
+					text.TextSize = 20
+					dialogue.Position = UDim2.fromOffset(12, 38)
+					dialogue.Size = UDim2.new(1, -24, 1, -100)
 					dialogue.CanvasPosition = Vector2.zero
 					text.Text = result.message
 					text.MaxVisibleGraphemes = -1
@@ -6717,11 +6929,13 @@ function playStory(ev)
 					end
 					local ok = mkButton(list, "닫기", COLORS.gold, UDim2.new(1, 0, 0, 46), close, true)
 					ok.LayoutOrder = 9
-					list.Position = UDim2.new(0, 14, 1, -56)
-					list.Size = UDim2.new(1, -28, 0, 48)
+					ok.ZIndex = 65
+					list.Position = UDim2.new(0, 12, 1, -56)
+					list.Size = UDim2.new(1, -24, 0, 48)
 				end
 			end, true)
-			b.TextSize = 22
+			b.TextSize = 18
+			b.ZIndex = 65
 		end
 	end
 	next.Activated:Connect(function()
@@ -8162,7 +8376,7 @@ function RENDERERS.status()
 	if page == "cards" then
 		add(function()
 			local book = view.cardbook or {}
-			local row = mkRow(content, "내 카드 · 선장실", string.format("현재 편성 %d장 · 보유 원화와 카드 강화는 기존 카드 수집책에서 관리해요.", #(book.deck or {})), {
+			local row = mkRow(content, "내 카드 · 선장실", string.format("현재 편성 %d장 · 보유 원화와 카드 강화는 기존 카드 수집책에서 관리해요.", #(book.deck or {})) .. (if type(book.pick) == "table" and #book.pick > 0 then "\n미수령 카드 보상 있음 · 내 카드에서 수령" else ""), {
 				{ text = "내 카드", color = COLORS.gold, onClick = function() H.openDeck(true, "collection") end },
 				{ text = "덱 편성", color = COLORS.blue, onClick = function() H.openDeck(true, "deck") end },
 			}, 100)
@@ -14543,7 +14757,8 @@ do
 		local old = pg:FindFirstChild("WorldEventScene")
 		if old then return end
 		local g = overlayGui("WorldEventScene", 70)
-		local disaster = a.kind == "disaster"
+		local profile = H.storyPresentationProfile(a)
+		local disaster = a.kind == "disaster" or profile.kind == "disaster"
 		local reduced = game:GetService("GuiService").ReducedMotionEnabled
 		local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
 		local short = vp.Y < 480
@@ -14570,7 +14785,7 @@ do
 		art.Parent = root
 		local tint = Instance.new("Frame")
 		tint.Size = UDim2.fromScale(1, 1)
-		tint.BackgroundColor3 = if disaster then Color3.fromRGB(60, 8, 6) else Color3.fromRGB(120, 86, 20)
+		tint.BackgroundColor3 = profile.sceneTint
 		tint.BackgroundTransparency = 0.62
 		tint.BorderSizePixel = 0
 		tint.ZIndex = 3
@@ -14582,8 +14797,8 @@ do
 		tag.BackgroundTransparency = 1
 		tag.Font = Enum.Font.GothamBold
 		tag.TextSize = 18
-		tag.TextColor3 = if disaster then Color3.fromRGB(255, 140, 120) else Color3.fromRGB(255, 220, 140)
-		tag.Text = (if disaster then "⚠ 세계 재해 · " else "✦ 세계 행운 · ") .. tostring(a.region or "")
+		tag.TextColor3 = profile.titleColor
+		tag.Text = (if disaster then "⚠ " else "✦ ") .. profile.label .. " · " .. tostring(a.region or "")
 		tag.ZIndex = 5
 		tag.Parent = root
 		local title = Instance.new("TextLabel")
@@ -14625,7 +14840,7 @@ do
 		body.TextYAlignment = Enum.TextYAlignment.Top
 		body.BackgroundTransparency = 1
 		body.Font = Enum.Font.Gotham
-		body.TextSize = 24
+		body.TextSize = if short then 17 else 21
 		body.TextWrapped = true
 		body.TextColor3 = Color3.fromRGB(240, 230, 210)
 		body.ZIndex = 5
@@ -14653,7 +14868,8 @@ do
 			TS:Create(art, TweenInfo.new(0.3), { ImageTransparency = 1 }):Play()
 			task.delay(0.32, function() if g.Parent then g:Destroy() end end)
 		end
-		local confirm = mkButton(root, "확인", COLORS.gold, UDim2.fromOffset(144, 48), close, true)
+		local confirmWidth = math.clamp(math.floor(vp.X * 0.38), 112, 144)
+		local confirm = mkButton(root, "확인", COLORS.gold, UDim2.fromOffset(confirmWidth, 48), close, true)
 		confirm.AnchorPoint = Vector2.new(0.5, 1)
 		confirm.Position = UDim2.new(0.5, 0, 1, -6)
 		confirm.ZIndex = 8
@@ -15968,6 +16184,47 @@ do
 				end
 			end
 		end
+		-- [선택 보상] 별도 덱 팝업 없이 기존 결과 장부에서 서버 후보 한 장을 직접 수령한다.
+		if type(d.rewardPick) == "table" and #d.rewardPick > 0 then
+			local currentPick = view and view.cardbook and view.cardbook.pick
+			local pickKey = table.concat(d.rewardPick, ",")
+			if type(currentPick) == "table" and table.concat(currentPick, ",") == pickKey then
+				local cards = require(Shared:WaitForChild("KnowledgeCards"))
+				local bc = require(Shared:WaitForChild("BoardingCards"))
+				local pickBox = Instance.new("Frame")
+				pickBox.Name = "QuestRewardCardPick"
+				pickBox.BackgroundTransparency = 1
+				pickBox.Size = UDim2.new(1, 0, 0, 0)
+				pickBox.AutomaticSize = Enum.AutomaticSize.Y
+				pickBox.LayoutOrder = 11
+				pickBox.Parent = box
+				local pickList = Instance.new("UIListLayout")
+				pickList.Padding = UDim.new(0, 6)
+				pickList.SortOrder = Enum.SortOrder.LayoutOrder
+				pickList.Parent = pickBox
+				local status = mkLabel(pickBox, "전리품 카드 한 장 선택 · 미수령 시 내 카드에서 확인", 18, INK, true, 0)
+				status.Size = UDim2.new(1, 0, 0, 0)
+				local claiming = false
+				for index, id in d.rewardPick do
+					local card = cards.ById[id] or bc.Units[id] or bc.Specials[id]
+					local name = card and card.name or id
+					local choice = mkButton(pickBox, name .. " 받기", COLORS.gold, UDim2.new(1, 0, 0, 48), function()
+						if claiming then return end
+						local pending = view and view.cardbook and view.cardbook.pick
+						if type(pending) ~= "table" or table.concat(pending, ",") ~= pickKey then status.Text = "현재 후보가 변경됐어. 내 카드에서 확인해 줘."; return end
+						claiming = true
+						local response = H.call("CardPick", { index = index })
+						claiming = false
+						if not pickBox.Parent then return end
+						if response and response.ok then
+							for _, child in pickBox:GetChildren() do if child:IsA("TextButton") then child:Destroy() end end
+							status.Text = name .. " 획득 완료"
+						else status.Text = tostring(response and response.message or "수령 실패 · 다시 시도해 줘.") end
+					end, true)
+					choice.LayoutOrder = index
+				end
+			end
+		end
 		local hint = mkLabel(box, if graduation == "all" then "모든 입문 의뢰를 마쳤어. 이제 자유롭게 세계를 항해해." elseif graduation == "basic" then "기본 항해 수료! 카드 대결·연구·함대전 등 심화 의뢰를 이어 갈 수 있어." elseif d.boss then "카드 보상은 기존 카드 메뉴에서 확인해 줘." elseif d.naval then "전투 정산이 완료됐어." elseif chapterEnd and d.hasNext then "다음 장은 일지에서 확인해 줘." elseif chapterEnd then "이야기의 결말을 항해 일지에 남겼어요." elseif d.nextName then "다음 이야기: " .. tostring(d.nextName) elseif d.hasNext then "다음 이야기의 선택지를 일지에서 확인해 줘." else "일지에서 다시 확인할 수 있어.", 18, Color3.fromRGB(110, 96, 76), false, 20)
 		hint.Size = UDim2.new(1, 0, 0, 0)
 		hint.TextXAlignment = Enum.TextXAlignment.Center
@@ -16004,7 +16261,7 @@ do
 	end
 
 	-- 새로 끝난 퀘스트 감지(첫 화면은 기준선) → 결과 장면을 차례로
-	function H.checkQuestResults(naval, navalMessage)
+	function H.checkQuestResults(naval, navalMessage, rewardPick)
 		local done = view and view.quests and view.quests.done
 		if type(done) ~= "table" then return end
 		local first = H.seenDoneQuests == nil
@@ -16031,6 +16288,8 @@ do
 			end
 		end
 		if #fresh == 0 then return end
+		-- 새 후보는 이번 정산 장부 한 곳에만 연결한다. 기존 미수령 후보는 내 카드에서 유지한다.
+		if rewardPick then fresh[1] = table.clone(fresh[1]); fresh[1].rewardPick = rewardPick end
 		H.questResultQueue = H.questResultQueue or {}
 		for _, d in fresh do table.insert(H.questResultQueue, d) end
 		if H.questResultQueueRunning then return end
@@ -22418,6 +22677,10 @@ syncScene = function()
 	-- 인구·고용은 기존 주민 슬롯에서 개별 갱신한다. 실제 시장/천막 배치 변화만 구조 키에 남긴다.
 	local econBucket = table.concat({if econIndex >= 130 then "market" else "-", if (eco.migration or 0) >= 25 then "migration" else "-", table.concat(boostIds, "+")}, ":")
 	local key = p.portId .. "|Y" .. tostring(p.year) .. "|E" .. econKind .. econBucket .. "|L" .. portLevel .. "|S" .. tostring(sim and (sim.stage .. "_T" .. techStamp .. "_I" .. industryStamp .. "_B" .. buildStamp) or "-") .. "|V" .. siteStamp .. "|" .. ship.id .. "|" .. table.concat(view.facilities or {}, ",") .. "|" .. tostring(p.hasShipyard) .. "|" .. tostring(#(view.story or {}) > 0) .. "|v" .. #((view.diplo and view.diplo.voyagers) or {})
+	if p.portId == "busan" or p.portId == "london" or p.portId == "amsterdam" or p.portId == "lisbon"
+		or p.portId == "venice" or p.portId == "istanbul" then
+		key ..= "|D" .. tostring(view.village and view.village.here and view.village.here.level or 1)
+	end
 	-- [분할 생성 재진입 방지] 기존 키와 같더라도 생성 중에는 최신 상태 확인을 예약한다.
 	-- A→B 생성 중 다시 A로 돌아오면 이전 A의 키만 보고 갱신을 누락하지 않는다.
 	if H.portBuilding then
@@ -25981,7 +26244,9 @@ end)()
 	end
 	local CAT_TAG = { main = "📜 메인 이야기", quest = "📌 의뢰", trade = "💰 교역 정보", port = "⚓ 항구", field = "🔭 내 분야", history = "🕯 옛날 얘기", joke = "😄 농담" }
 
-	-- 화면: 기존 플레이어 상태 카드 바로 아래, 초상 + 말풍선
+	-- 화면: 왼쪽 동료 초상 줄 옆에만 대사를 표시한다.
+	local crewStrip
+	local crewButtons, crewMembers = {}, {}
 	local root = Instance.new("TextButton")
 	root.Name = "CompanionChatter"
 	root.Text = ""
@@ -26078,15 +26343,29 @@ end)()
 	local cur = { comp = nil, typing = false, shownAt = 0, doneAt = 0, count = 0, token = 0 }
 	local function layout()
 		local vp = hud.AbsoluteSize
-		local top = math.floor(vp.Y * 0.58)
 		local compact = vp.X < 610 or vp.Y < 450
 		local faceW, faceH = H.mobileUI.CompanionPortraitWidth, H.mobileUI.CompanionPortraitHeight
 		local gap = 10
-		local totalW = math.max(1, math.min(360, vp.X - 24))
-		local w = math.max(1, totalW - faceW - gap)
+		local stripPos = if crewStrip then crewStrip.AbsolutePosition - hud.AbsolutePosition else H.hudCard.AbsolutePosition - hud.AbsolutePosition + Vector2.new(0, H.hudCard.AbsoluteSize.Y + H.mobileUI.Gap)
+		local left, top = stripPos.X, stripPos.Y
+		local anchored = false
+		local visibleRight = left
+		for i, button in crewButtons do
+			if button.Visible then
+				visibleRight = math.max(visibleRight, button.AbsolutePosition.X - hud.AbsolutePosition.X + button.AbsoluteSize.X)
+				if cur.comp and crewMembers[i] and crewMembers[i].id == cur.comp.id then anchored = true end
+			end
+		end
+		-- 기존 초상이 보이면 복제하지 않고 그 줄 오른쪽으로 이어 붙인다.
+		if anchored then left = visibleRight + 4 else top += faceH + H.mobileUI.Gap end
+		face.Visible = not anchored and face.Image ~= ""
+		local offset = if face.Visible then faceW + gap else gap
+		local totalW = math.max(1, math.min(360, vp.X - left - 8))
+		local w = math.max(1, totalW - offset)
 		face.Size = UDim2.fromOffset(faceW, faceH)
-		bubble.Position = UDim2.fromOffset(faceW + gap, 0)
-		tail.Position = UDim2.fromOffset(faceW + 3, 24)
+		bubble.Position = UDim2.fromOffset(offset, 0)
+		tail.Visible = anchored or face.Visible
+		tail.Position = UDim2.fromOffset(offset - 7, 24)
 		who.TextSize = if compact then 13 else 15
 		say.TextSize = if compact then 14 else 16
 		local TextService = game:GetService("TextService")
@@ -26094,10 +26373,9 @@ end)()
 			return TextService:GetTextSize(say.Text, say.TextSize, say.Font, Vector2.new(math.max(1, w - 24), 1000))
 		end)
 		local textH = (if okB then bounds.Y else 60) + 4
-		local reserve = if H.nextChipTop and H.nextChipTop + H.mobileUI.TouchMin > top then H.mobileUI.TouchMin + 4 else 0
-		local available = vp.Y - top - 8 - reserve
+		local available = vp.Y - top - 8
 		local h = math.min(math.max(faceH, textH + 58), math.max(1, available))
-		root.Position = UDim2.fromOffset(math.floor((vp.X - totalW) / 2), top)
+		root.Position = UDim2.fromOffset(left, top)
 		root.Size = UDim2.fromOffset(totalW, h)
 		bubble.Size = UDim2.fromOffset(w, h)
 		textScroll.Size = UDim2.new(1, 0, 1, -38)
@@ -26106,7 +26384,7 @@ end)()
 		textScroll.ScrollingEnabled = textH > math.max(0, h - 54)
 		-- 최소 읽기 공간조차 없을 때만 노출을 보류한다.
 		if root.Visible and H.refreshNextStep then H.refreshNextStep() end
-		return available >= 76
+		return available >= 76 and w >= 100
 	end
 	root:GetPropertyChangedSignal("Visible"):Connect(function()
 		if H.refreshNextStep then H.refreshNextStep() end
@@ -26136,9 +26414,8 @@ end)()
 		-- (2026-11-29 촬영: 초상 자리에 얼굴 20개짜리 시트 전체가 보임) → 따로 부른다.
 		local img, off, size = nil, nil, nil
 		if H.portraitFor then img, off, size = H.portraitFor({ key = "comp:" .. tostring(comp.id) }) end
-		face.Visible = img ~= nil
+		face.Image = if img then "rbxassetid://" .. tostring(img) else ""
 		if img then
-			face.Image = "rbxassetid://" .. tostring(img)
 			face.ImageRectOffset = off or Vector2.zero
 			face.ImageRectSize = size or Vector2.zero
 		end
@@ -26194,12 +26471,11 @@ end)()
 		return true
 	end
 	H.companionChatter = chatter
-	local crewStrip = Instance.new("Frame")
+	crewStrip = Instance.new("Frame")
 	crewStrip.Name = "PortCrewPortraits"
 	crewStrip.BackgroundTransparency = 1
 	crewStrip.Size = UDim2.fromOffset(H.mobileUI.CompanionPortraitWidth * 2 + H.mobileUI.Gap, H.mobileUI.CompanionPortraitHeight)
 	crewStrip.Parent = hud
-	local crewButtons, crewMembers = {}, {}
 	for i = 1, 2 do
 		local button = Instance.new("ImageButton")
 		button.Name = "CompanionPortrait" .. i
@@ -26232,6 +26508,7 @@ end)()
 		local card = H.hudCard
 		crewStrip.Position = UDim2.fromOffset(card.AbsolutePosition.X - hud.AbsolutePosition.X,
 			card.AbsolutePosition.Y - hud.AbsolutePosition.Y + card.AbsoluteSize.Y + H.mobileUI.Gap)
+		if root.Visible and not layout() then hide() end
 	end
 	H.hudCard:GetPropertyChangedSignal("AbsolutePosition"):Connect(positionCrew)
 	H.hudCard:GetPropertyChangedSignal("AbsoluteSize"):Connect(positionCrew)

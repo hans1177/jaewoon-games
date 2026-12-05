@@ -156,7 +156,14 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
         resident = (game == repo / "roblox-games/mare-essentia"
                     and a.parent == game / "assets/people"
                     and a.stem in ("hair_china_female", "hair_china_male", "hair_korea_female", "hair_colonial_female", "hair_nordic_female", "hair_nordic_male", "outfit_italy_vest_male", "outfit_italy_vest_female"))
-        key = ("People/" if resident else "Naval/") + a.stem
+        relic = (game == repo / "roblox-games/mare-essentia"
+                 and a.parent == game / "assets/relics"
+                 and a.stem in ["weapon-sword","weapon-spear","weapon-cutlass","weapon-doubleaxe","weapon-dagger","weapon-axe","weapon-bow","weapon-hammer","weapon-mace","weapon-crossbow","shield-round","shield-rectangle"])
+        if relic:
+            if len(candidates) != 1 or repair_rounds or out != hold / "Relics" / (a.stem + "-refined.glb"):
+                raise ValueError("무기·방패 등록 증빙 경로 불일치")
+            glb_tool.approved_original(a, game)
+        key = ("People/" if resident else "Relics/" if relic else "Naval/") + a.stem
         registry = json.loads((game / "assets-registered.json").read_text(encoding="utf-8"))["assets"]
         registered_row = registry.get(key)
         if resident:
@@ -203,6 +210,36 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
                 if actual["fail"] or not 0 < actual["tris"] <= 10000 or actual["tris"] != proof["triangles"]:
                     raise ValueError("주민 후보 메시 검사 실패")
                 return (b, data, candidate_hash, proof)
+            if relic:
+                originals = proof.get("originalFiles")
+                parent_blob = hashlib.sha1(("blob %d" % len(parent_data)).encode() + bytes(1) + parent_data).hexdigest()
+                # 동일 원본의 저장소 공용 미러 증빙만 추가로 허용한다. 다른 모델·해시는 금지.
+                if isinstance(originals, list) and len(originals) == 2:
+                    mirror = originals[1]
+                    mirror_path = repo / mirror.get("path", "")
+                    if (mirror.get("path") != parent_proof.get("sourceMirror")
+                            or mirror_path.is_symlink() or not mirror_path.is_file()
+                            or not mirror_path.resolve().is_relative_to(repo / "assets/external/simple-rpg/priority-v1/medieval-weapons")
+                            or mirror.get("sha256") != source_hash or mirror.get("gitBlobSha") != parent_blob
+                            or hashlib.sha256(mirror_path.read_bytes()).hexdigest() != source_hash):
+                        raise ValueError("무기 공용 원본 미러 증빙 불일치")
+                    proof = {**proof, "sourceMirrors": [mirror]}
+                    originals = originals[:1]
+                if (b != hold / "Relics" / a.name or not isinstance(originals, list) or len(originals) != 1
+                        or originals[0].get("path") != source or originals[0].get("gitBlobSha") != parent_blob
+                        or originals[0].get("sha256") != source_hash
+                        or proof.get("license") != "CC0-1.0" or proof.get("author") != parent_proof["author"]
+                        or proof.get("source") != parent_proof["source"] or proof.get("derived") is not True
+                        or proof.get("sourceSha256") != source_hash or proof.get("sha256") != candidate_hash
+                        or proof.get("bytes") != len(data) or source_hash == candidate_hash
+                        or proof.get("visualQualityApproved") is not False or proof.get("registrationApproved") is not False
+                        or proof.get("nativeRuntimeVerified") is not False):
+                    raise ValueError("무기·방패 원본과 후보 증빙 불일치")
+                actual = glb_tool.inspect(str(b))
+                if actual["fail"] or not actual["tris"] or actual["tris"] != proof["triangles"]:
+                    raise ValueError("무기·방패 후보 메시 검사 실패")
+                proof = {**proof, "parentSourceSha256": source_hash, "sourceSha256": candidate_hash}
+                return (b, data, candidate_hash, proof)
             variant, ship = proof["variant"], proof["shipBlueprintId"]
             suffix = {"full": "-v5", "mobile": "-v5-mobile"}[variant]
             if (a.parent != game / "assets/naval" or a.stem != ship + suffix
@@ -230,7 +267,9 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
         raise ValueError("다중 후보는 등록 증빙 비교 전용")
     with tempfile.TemporaryDirectory() as da, tempfile.TemporaryDirectory() as db:
         flags = ("--quality",) if registration_evidence else ()
-        ra = render(str(a), da, "--views", views, "--size", "384", *flags)
+        # 얇은 무기 단면은 고해상도로 동일한 각도·수치 기준을 검사한다. 다른 자산은 기존 해상도 유지.
+        size = "1024" if registration_evidence and relic else "384"
+        ra = render(str(a), da, "--views", views, "--size", size, *flags)
         if not ra or ra.get("errs") or len(ra.get("views", [])) != 12:
             return None
         if registration_evidence:
@@ -293,7 +332,7 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
                     continue
                 dest = Path(db) / str(index)
                 dest.mkdir()
-                rb = render(str(b), str(dest), "--views", views, "--size", "384", *flags)
+                rb = render(str(b), str(dest), "--views", views, "--size", size, *flags)
                 if not rb or rb.get("error") or rb.get("errs") or [Path(p).name for p in rb.get("views", [])] != expected:
                     return None
                 B = []

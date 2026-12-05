@@ -938,7 +938,6 @@ function DeckBuilder.build(parent, ctx)
 		cur.saveMode = not cur.saveMode
 		refresh(true)
 	end)
-	local pickBanner -- 승리 보상 카드 고르기
 	local chipBtns = {}
 	local rebuildGrid
 	local vaultQuery, pickerQuery = "", ""
@@ -1608,128 +1607,6 @@ function DeckBuilder.build(parent, ctx)
 		end
 	end
 
-	-- 승리 보상: 카드 한 장 고르기 (화면 가운데에 큰 안내)
-	-- [선택 보상] 후보 선택과 서버 지급을 별개 터치로 처리한다.
-	local function rebuildPick()
-		if pickBanner then pickBanner:Destroy(); pickBanner = nil end
-		local candidates = ctx.getBook().pick
-		if not candidates or #candidates == 0 then return end
-		local panel = Instance.new("Frame")
-		pickBanner = panel
-		panel.Name = "RewardCardChoice"
-		panel.Size = UDim2.fromScale(1, 1)
-		panel.BackgroundColor3 = CardTheme.leather
-		panel.BorderSizePixel = 0
-		panel.Active = true
-		panel.ZIndex = 40
-		panel.Parent = root
-
-		local seaId = ctx.AssetIds["CardArt/ui_battle_dawn"]
-		if seaId then
-			local sea = Instance.new("ImageLabel")
-			sea.BackgroundTransparency = 1
-			sea.Size = UDim2.fromScale(1, 1)
-			sea.Image = "rbxassetid://" .. tostring(seaId)
-			sea.ScaleType = Enum.ScaleType.Crop
-			sea.ZIndex = 40
-			sea.Parent = panel
-		end
-		local heading = text(panel, "전리품 카드 선택", 24, INK, true)
-		heading.Position = UDim2.fromScale(0.05, 0.04)
-		heading.Size = UDim2.fromScale(0.90, 0.12)
-		heading.ZIndex = 41
-
-		local selected
-		local confirming = false
-		local highlights = {}
-		local confirm = button(panel, "이 카드 받기", PAPER, 17, function()
-			if not selected or confirming then return end
-			confirming = true
-			Sfx.play("sfx_card_coin", 0.7, 1, "sfx_coin")
-			ctx.act("CardPick", { index = selected })
-			confirming = false
-		end)
-		confirm.AnchorPoint = Vector2.new(0.5, 1)
-		confirm.Position = UDim2.fromScale(0.68, 0.96)
-		confirm.Size = UDim2.new(0.42, 0, 0, 44)
-		confirm.TextColor3 = SEPIA
-		confirm.ZIndex = 42
-		confirm.Active = false
-		confirm.AutoButtonColor = false
-		confirm.BackgroundTransparency = 0.4
-		buttonArt(confirm, "ui_button_paper")
-		local detailButton = button(panel, "효과 보기", PANEL, 16, function()
-			if not selected then return end
-			local rewardContext = table.clone(ctx.galleryCtx)
-			rewardContext.overlay = panel
-			Gallery.showDetail(rewardContext, candidates[selected], true)
-		end)
-		detailButton.AnchorPoint = Vector2.new(0.5, 1)
-		detailButton.Position = UDim2.fromScale(0.27, 0.96)
-		detailButton.Size = UDim2.new(0.33, 0, 0, 44)
-		detailButton.TextColor3 = INK
-		detailButton.ZIndex = 42
-		detailButton.Visible = false
-		local confirmArt = confirm:FindFirstChild("ButtonArtwork")
-		if confirmArt then confirmArt.ImageTransparency = 0.4 end
-
-		for i, id in candidates do
-			local card = CB.def(id)
-			local candidate = button(panel, "", PAPER, 16, function()
-				if confirming then return end
-				selected = i
-				detailButton.Visible = true
-				for index, stroke in highlights do
-					stroke.Color = if index == selected then GOLD else BINDING
-					stroke.Thickness = if index == selected then 3 else 1
-				end
-				confirm.Active = true
-				confirm.AutoButtonColor = true
-				confirm.BackgroundTransparency = if confirmArt then 1 else 0
-				if confirmArt then confirmArt.ImageTransparency = 0 end
-				Sfx.play("sfx_ui_select", 0.5, 1, "sfx_click")
-			end)
-			candidate.AnchorPoint = Vector2.new(0.5, 0.5)
-			candidate.Position = UDim2.fromScale(0.05 + 0.90 * (i - 0.5) / #candidates, 0.48)
-			candidate.Size = UDim2.fromScale(0.85 / #candidates, 0.59)
-			candidate.ZIndex = 42
-			highlights[i] = candidate:FindFirstChildOfClass("UIStroke")
-			local ratio = Instance.new("UIAspectRatioConstraint")
-			ratio.AspectRatio = 7 / 10
-			ratio.AspectType = Enum.AspectType.FitWithinMaxSize
-			ratio.Parent = candidate
-			local art = Instance.new("ImageLabel")
-			art.BackgroundTransparency = 1
-			art.Position = UDim2.fromScale(0.025, 0.025)
-			art.Size = UDim2.fromScale(0.95, 0.73)
-			art.ScaleType = Enum.ScaleType.Fit
-			art.ZIndex = 43
-			local artId = card and ctx.AssetIds[ctx.artKey(card)]
-			art.Image = if artId then "rbxassetid://" .. tostring(artId) else ""
-			art.Parent = candidate
-			local frameKey = REGION_FRAME[BC.cardRegionPrefix(id)]
-			local frameId = frameKey and ctx.AssetIds[frameKey]
-			if frameId then
-				local frameArt = Instance.new("ImageLabel")
-				frameArt.Name = "RegionCardFrame"
-				frameArt.Size = UDim2.fromScale(1, 1)
-				frameArt.BackgroundTransparency = 1
-				frameArt.ScaleType = Enum.ScaleType.Stretch
-				frameArt.Image = "rbxassetid://" .. tostring(frameId)
-				frameArt.ZIndex = 44
-				frameArt.Parent = candidate
-			end
-			local name = text(candidate, card and card.name or id, 15, SEPIA, true)
-			name.Position = UDim2.fromScale(0.04, 0.76)
-			name.Size = UDim2.fromScale(0.92, 0.23)
-			name.TextScaled = true
-			name.ZIndex = 43
-			local limit = Instance.new("UITextSizeConstraint")
-			limit.MaxTextSize = 16
-			limit.Parent = name
-		end
-	end
-
 	-- 전체 다시 그리기. keepGrid=true 면 격자는 그대로 두고 숫자·덱만 갱신한다 (스크롤 위치 보존)
 	refresh = function(keepGrid)
 		local book = ctx.getBook()
@@ -1837,7 +1714,6 @@ function DeckBuilder.build(parent, ctx)
 
 		if not keepGrid then rebuildGrid() end
 		rebuildDeckList()
-		rebuildPick()
 	end
 
 	paintChips()

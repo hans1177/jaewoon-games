@@ -217,9 +217,21 @@ test('새 항해 첫 카드 창 오발동 차단과 가죽·양피지 버튼 계
   const source=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
   const capture=JSON.parse(readText('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json'));
   const buttonCode=source.slice(source.indexOf('local function mkButton('),source.indexOf('local function mkRow('));
-  assert.match(source,/pickBefore ~= pickKey/);
-  assert.match(source,/action ~= "State" and action ~= "NewGame" and action ~= "CardPick"/);
-  assert.match(source,/and not H.titleMenuOpen and not H.openingPending/);
+  assert.match(source,/table\.concat\(newPick, ","\) ~= pickBefore/);
+  assert.doesNotMatch(source,/H\.deckPickShown/);
+  assert.match(source,/H\.checkQuestResults\(naval, result\.message, rewardPick\)/);
+  assert.match(source,/pickBox\.Name = "QuestRewardCardPick"/);
+  assert.match(source,/H\.call\("CardPick", \{ index = index \}\)/);
+  assert.match(source,/미수령 카드 보상 있음/);
+  const openDeck=source.slice(source.indexOf("function H.openDeck("),source.indexOf("local layer = overlayGui(\"DeckWindow\", 56)"));
+  assert.match(openDeck,/if not view or newGameMode or H\.titleMenuOpen or H\.openingPending or sceneHold/);
+  assert.match(openDeck,/or \(view\.captain and view\.captain\.step ~= "done"\) then return end/);
+  const chatter=source.slice(source.indexOf('-- [동료 잡담 팝업'),source.indexOf('-- 개발 캡처용: 로컬에서 "DevCall" 속성에 State'));
+  assert.doesNotMatch(chatter,/vp\.Y \* 0\.58/);
+  assert.match(chatter,/crewStrip\.AbsolutePosition - hud\.AbsolutePosition/);
+  assert.match(chatter,/if anchored then left = visibleRight \+ 4/);
+  assert.match(chatter,/face\.Visible = not anchored and face\.Image ~= ""/);
+  assert.match(chatter,/root\.Position = UDim2\.fromOffset\(left, top\)/);
   assert.match(studioStep(capture,'INTRO_UNEXPECTED_DECK_WINDOW').code,/INTRO_UNEXPECTED_DECK_WINDOW/);
   assert.doesNotMatch(buttonCode,/Color3\.fromRGB\(183, 226, 177\)/);
   assert.doesNotMatch(buttonCode,/Color3\.fromRGB\(183, 215, 236\)/);
@@ -1825,8 +1837,8 @@ test('마을 7개 시설은 실제 건설 수량·번영도·항구 발전도에
  for(const threshold of ['count >= 16 then 5','count >= 9 then 4','count >= 4 then 3','count >= 1 then 2']) {
   assert.ok(facilities.includes(threshold),'실제 수량 증축 경계 '+threshold);
  }
- assert.match(facilities,/local facilityTier = math\.min\(sceneLevel, builtTier\)/);
- assert.match(facilities,/if nextSim and \(tonumber\(nextSim\.prosperity\) or 100\) < 90 then/);
+ assert.match(facilities,/local facilityTier = if scriptedPort and development then math\.clamp\(math\.floor\(development\), 1, 5\)\s+else math\.min\(sceneLevel, builtTier\)/);
+ assert.match(facilities,/if not \(scriptedPort and development\) and nextSim and \(tonumber\(nextSim\.prosperity\) or 100\) < 90 then/);
  assert.match(facilities,/facilityTier = math\.min\(facilityTier, 4\)/);
  assert.match(facilities,/local lv = facilityTier/);
  assert.match(facilities,/local visualFloors = math\.min\(3, f\.floors/);
@@ -5769,8 +5781,14 @@ test('모바일 사건과 의뢰 대사는 스크롤과 명시적 확인으로 �
  assert.ok(talk.includes('body.TextSize = if narrow then 22 else 24'));
  assert.ok(talk.includes('next.Size = UDim2.fromOffset(156, 48)') && talk.includes('next.Activated:Connect'));
  assert.ok(talk.includes('bodyScroll.CanvasPosition = Vector2.zero'));
- assert.ok(event.includes('WorldEventTextScroll') && event.includes('body.TextSize = 24'));
- assert.ok(event.includes('UDim2.fromOffset(144, 48), close, true'));
+ assert.ok(event.includes('WorldEventTextScroll') && event.includes('body.AutomaticSize = Enum.AutomaticSize.Y'));
+ assert.ok(event.includes('body.TextSize = if short then 17 else 21') && event.includes('body.TextWrapped = true'));
+ assert.ok(event.includes('local confirmWidth = math.clamp(math.floor(vp.X * 0.38), 112, 144)'));
+ assert.ok(event.includes('UDim2.fromOffset(confirmWidth, 48), close, true'));
+ for(const width of [320,360,390,568,832,1280]){
+  const confirmWidth=Math.min(144,Math.max(112,Math.floor(width*0.38)));
+  assert.ok(confirmWidth>=112 && confirmWidth<=144 && confirmWidth<width);
+ }
  assert.ok(!event.includes('task.delay(math.clamp((utf8.len(body.Text)'));
  for(const height of [320,360,384,480,600,800]){
   const short=height<480;
