@@ -66,6 +66,8 @@ end
 
 function Facilities.has(kind: string, portId: string, level: number?, development: number?): boolean
 	local minimum = Facilities.visitMinimum(kind, portId)
+	-- 학자에게 직접 보고하는 기존 경로는 방문 시설 해금과 별개다.
+	if kind == "scholar" and development == nil then return true end
 	if minimum then return (development or level or 1) >= minimum end
 	if kind == "battle" or kind == "diplomacy" or kind == "trade" or kind == "tavern" or kind == "yard" then return false end
 	-- 기존 모든 등록 항구의 기본 서재 건물. 항구 실재 여부는 호출부에서 확인한다.
