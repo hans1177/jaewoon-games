@@ -1,46 +1,10 @@
 {
   "license": "CC0-1.0",
-  "author": "Kenney; Quaternius; Tim Steer / The Base Mesh; M3-org",
+  "author": "Mare Essentia original architectural modelling; Kenney",
   "source": "https://kenney.nl/assets/fantasy-town-kit",
   "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
   "derived": true,
   "originalFiles": [
-    {
-      "name": "town/village-house-3.glb",
-      "repositoryPath": "roblox-games/mare-essentia/assets/town/village-house-3.glb",
-      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
-      "author": "Quaternius",
-      "license": "CC0-1.0",
-      "sha256": "cfa287a38da4c661457c2bb16cb2af3d65158361d7d9490f7c743eaf86e24d58",
-      "gitBlobSha1": "8beb250ade5125a93f9ce2e3a3c6bb3abfe3efec"
-    },
-    {
-      "name": "town/village-house-4.glb",
-      "repositoryPath": "roblox-games/mare-essentia/assets/town/village-house-4.glb",
-      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
-      "author": "Quaternius",
-      "license": "CC0-1.0",
-      "sha256": "e3f48621763c1314e1f4f2a98ed6c61b76dfa436cdde263d1014a0404c1ba935",
-      "gitBlobSha1": "74e71b5fd358ef9933e298b4ae6f89d86963505b"
-    },
-    {
-      "name": "naval/tower-complete-large.glb",
-      "repositoryPath": "roblox-games/mare-essentia/assets/naval/tower-complete-large.glb",
-      "originalUrl": "https://kenney.nl/assets/pirate-kit",
-      "author": "Kenney",
-      "license": "CC0-1.0",
-      "sha256": "767de094b9f98dac6f4e3768db88bba26bd91addc42cf40b5a158c7aed8c0bb4",
-      "gitBlobSha1": "c193b989680a20e0290b89f53be1ea15368bd1b2"
-    },
-    {
-      "name": "town/london-english-bond-brick-source.glb",
-      "repositoryPath": "roblox-games/mare-essentia/assets/town/london-english-bond-brick-source.glb",
-      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb",
-      "author": "Tim Steer / The Base Mesh; M3-org conversion",
-      "license": "CC0-1.0",
-      "sha256": "efb54932156cfa48ea83d4c0dcec81d76f1446120081cd74f2a23ea3295d8a66",
-      "gitBlobSha1": "f8add23c4b218d4af465652fa9d5927dd50fac4d"
-    },
     {
       "name": "terrain/veg_garden_hedge.glb",
       "repositoryPath": "roblox-games/mare-essentia/assets/terrain/veg_garden_hedge.glb",
@@ -58,378 +22,78 @@
       "license": "CC0-1.0",
       "sha256": "5fb9d8e4f7dc42341a258e566fb9fbb9b7c2de2454c707a4e7301cfd1719f295",
       "gitBlobSha1": "d27c2fc58d086ea82bb7834c31e66174184c7a2c"
-    },
-    {
-      "name": "naval/castle-gate.glb",
-      "repositoryPath": "roblox-games/mare-essentia/assets/naval/castle-gate.glb",
-      "originalUrl": "https://kenney.nl/assets/pirate-kit",
-      "author": "Kenney",
-      "license": "CC0-1.0",
-      "sha256": "c7a22b53a449fac0810690bc3dd18fc2a11fd88503ae05ca111a233308725611",
-      "gitBlobSha1": "243c8b85b7f746c12380b6883598b4acce5f34f9"
     }
   ],
-  "modification": "Exterior-only royal palace candidate, great hall, wings, four towers, gatehouse, formal courtyard. Exact Tudor brick surfaces and octagonal tower historical fit pending; no palace interior produced.",
-  "sourceRevision": "a38b0fabc53602591097f7944956b759f8062cba",
+  "modification": "Tudor-Jacobean palace exterior rebuilt with five palace ranges, six octagonal towers, open arched ceremonial gate, stone mullioned windows, brick and roof PBR maps, grouped chimneys, court fountain, garden and river terrace. Original CC0 garden and flag meshes retained. Repeated window, tower and chimney meshes shared. No room interiors. Historical design inspiration, not measured reconstruction.",
+  "sourceRevision": "044ec557e55323b70a22202e266431995b661249",
   "facility": "palace",
   "exteriorLevel": 1,
   "bounds": {
     "min": [
-      -35.5,
+      -38,
       0,
-      -27.5
+      -30
     ],
     "max": [
-      35.5,
-      34,
-      26.5
+      38,
+      30,
+      30
     ],
     "size": [
-      71,
-      34,
-      54
-    ]
+      76,
+      30,
+      60
+    ],
+    "note": "design envelope only; native dimensions pending"
   },
-  "instances": [
-    {
-      "source": "house3",
-      "name": "palace_great_hall",
-      "translation": [
-        0.15679218767009304,
-        -0.0028433141810165208,
-        14.952982487328462
-      ],
-      "scale": [
-        18.06977960242504,
-        11.488815801001726,
-        10.830833124045512
-      ],
-      "yawDegrees": 0
-    },
-    {
-      "source": "house4",
-      "name": "palace_side_wing_-1",
-      "translation": [
-        -26.038842411939562,
-        0.0017536989131311412,
-        2
-      ],
-      "scale": [
-        13.423266138357887,
-        16.770667961644882,
-        8.947209370040609
-      ],
-      "yawDegrees": 90
-    },
-    {
-      "source": "tower",
-      "name": "palace_front_tower_-1",
-      "translation": [
-        -30,
-        0,
-        -22
-      ],
-      "scale": [
-        2.205026006670062,
-        3.0317850107385134,
-        2.205026006670062
-      ],
-      "yawDegrees": 0
-    },
-    {
-      "source": "tower",
-      "name": "palace_rear_tower_-1",
-      "translation": [
-        -31,
-        0,
-        20
-      ],
-      "scale": [
-        2.205026006670062,
-        3.325183560164821,
-        2.205026006670062
-      ],
-      "yawDegrees": 0
-    },
-    {
-      "source": "brick",
-      "name": "courtyard_boundary_-1_0",
-      "translation": [
-        -14.770895344569317,
-        1.7582847972428424e-7,
-        -22.803778936152163
-      ],
-      "scale": [
-        5.8521367645919415,
-        5.970030957740245,
-        3.4883695881820134
-      ],
-      "yawDegrees": 0
-    },
-    {
-      "source": "hedge",
-      "name": "formal_garden_-1_0",
-      "translation": [
-        -13.063913726213068,
-        0,
-        -15
-      ],
-      "scale": [
-        3.3102711649459513,
-        4.855568627886974,
-        2.3570315779792734
-      ],
-      "yawDegrees": 0
-    },
-    {
-      "source": "brick",
-      "name": "courtyard_boundary_-1_1",
-      "translation": [
-        -21.770895344569315,
-        1.7582847972428424e-7,
-        -22.803778936152163
-      ],
-      "scale": [
-        5.8521367645919415,
-        5.970030957740245,
-        3.4883695881820134
-      ],
-      "yawDegrees": 0
-    },
-    {
-      "source": "hedge",
-      "name": "formal_garden_-1_1",
-      "translation": [
-        -13.063913726213068,
-        0,
-        -9
-      ],
-      "scale": [
-        3.3102711649459513,
-        4.855568627886974,
-        2.3570315779792734
-      ],
-      "yawDegrees": 0
-    },
-    {
-      "source": "brick",
-      "name": "courtyard_boundary_-1_2",
-      "translation": [
-        -28.770895344569315,
-        1.7582847972428424e-7,
-        -22.803778936152163
-      ],
-      "scale": [
-        5.8521367645919415,
-        5.970030957740245,
-        3.4883695881820134
-      ],
-      "yawDegrees": 0
-    },
-    {
-      "source": "hedge",
-      "name": "formal_garden_-1_2",
-      "translation": [
-        -13.063913726213068,
-        0,
-        -3
-      ],
-      "scale": [
-        3.3102711649459513,
-        4.855568627886974,
-        2.3570315779792734
-      ],
-      "yawDegrees": 0
-    },
-    {
-      "source": "flag",
-      "name": "ceremonial_standard_-1",
-      "translation": [
-        -8.12253512114742,
-        0,
-        -16.00000001783563
-      ],
-      "scale": [
-        2.393858085884368,
-        2.393858085884368,
-        2.393858085884368
-      ],
-      "yawDegrees": 0
-    },
-    {
-      "source": "house4",
-      "name": "palace_side_wing_1",
-      "translation": [
-        25.961157588060438,
-        0.0017536989131311412,
-        2
-      ],
-      "scale": [
-        13.423266138357887,
-        16.770667961644882,
-        8.947209370040609
-      ],
-      "yawDegrees": 90
-    },
-    {
-      "source": "tower",
-      "name": "palace_front_tower_1",
-      "translation": [
-        30,
-        0,
-        -22
-      ],
-      "scale": [
-        2.205026006670062,
-        3.0317850107385134,
-        2.205026006670062
-      ],
-      "yawDegrees": 0
-    },
-    {
-      "source": "tower",
-      "name": "palace_rear_tower_1",
-      "translation": [
-        31,
-        0,
-        20
-      ],
-      "scale": [
-        2.205026006670062,
-        3.325183560164821,
-        2.205026006670062
-      ],
-      "yawDegrees": 0
-    },
-    {
-      "source": "brick",
-      "name": "courtyard_boundary_1_0",
-      "translation": [
-        9.229104655430683,
-        1.7582847972428424e-7,
-        -22.803778936152163
-      ],
-      "scale": [
-        5.8521367645919415,
-        5.970030957740245,
-        3.4883695881820134
-      ],
-      "yawDegrees": 0
-    },
-    {
-      "source": "hedge",
-      "name": "formal_garden_1_0",
-      "translation": [
-        12.936086273786932,
-        0,
-        -15
-      ],
-      "scale": [
-        3.3102711649459513,
-        4.855568627886974,
-        2.3570315779792734
-      ],
-      "yawDegrees": 0
-    },
-    {
-      "source": "brick",
-      "name": "courtyard_boundary_1_1",
-      "translation": [
-        16.229104655430685,
-        1.7582847972428424e-7,
-        -22.803778936152163
-      ],
-      "scale": [
-        5.8521367645919415,
-        5.970030957740245,
-        3.4883695881820134
-      ],
-      "yawDegrees": 0
-    },
-    {
-      "source": "hedge",
-      "name": "formal_garden_1_1",
-      "translation": [
-        12.936086273786932,
-        0,
-        -9
-      ],
-      "scale": [
-        3.3102711649459513,
-        4.855568627886974,
-        2.3570315779792734
-      ],
-      "yawDegrees": 0
-    },
-    {
-      "source": "brick",
-      "name": "courtyard_boundary_1_2",
-      "translation": [
-        23.229104655430685,
-        1.7582847972428424e-7,
-        -22.803778936152163
-      ],
-      "scale": [
-        5.8521367645919415,
-        5.970030957740245,
-        3.4883695881820134
-      ],
-      "yawDegrees": 0
-    },
-    {
-      "source": "hedge",
-      "name": "formal_garden_1_2",
-      "translation": [
-        12.936086273786932,
-        0,
-        -3
-      ],
-      "scale": [
-        3.3102711649459513,
-        4.855568627886974,
-        2.3570315779792734
-      ],
-      "yawDegrees": 0
-    },
-    {
-      "source": "flag",
-      "name": "ceremonial_standard_1",
-      "translation": [
-        8.12253512114742,
-        0,
-        -15.999999982164367
-      ],
-      "scale": [
-        2.393858085884368,
-        2.393858085884368,
-        2.393858085884368
-      ],
-      "yawDegrees": 180
-    },
-    {
-      "source": "gate",
-      "name": "royal_gatehouse",
-      "translation": [
-        0,
-        0,
-        -24
-      ],
-      "scale": [
-        4.25,
-        4.090909445581388,
-        1.9444444959546328
-      ],
-      "yawDegrees": 0
-    }
-  ],
-  "sha256": "2f599f01ffc33db90ce980fd6ae2774d74a73e2abf7c89a7cb1ec16100876bca",
-  "bytes": 715004,
-  "triangles": 10324,
-  "sceneTriangles": 21144,
-  "validation": "GLB_HEADER_BUFFER_ACCESSOR_INDEX_SOURCE_SHA256_VERIFIED_VISUAL_RUNTIME_PENDING",
+  "sha256": "f4d74ba226ccd0b8d4448da5a4ff51bcb2f90bd747e3b89d2b64cce898c861d2",
+  "bytes": 332976,
+  "triangles": 2098,
+  "sceneTriangles": 43518,
+  "validation": "GLB_HEADER_BUFFER_ACCESSOR_INDEX_CHECKED_VISUAL_RUNTIME_PENDING",
   "productionVerified": false,
   "registrationApproved": false,
   "visualQualityApproved": false,
   "actualRobloxRuntimeVerified": false,
-  "registration": "PENDING_EXISTING_CANONICAL_REVIEW"
+  "registration": "PENDING_EXISTING_CANONICAL_REVIEW",
+  "derivedParent": {
+    "path": "roblox-games/mare-essentia/assets/inbox-hold/Town/london_palace.glb",
+    "ref": "044ec557e55323b70a22202e266431995b661249",
+    "sha256": "2f599f01ffc33db90ce980fd6ae2774d74a73e2abf7c89a7cb1ec16100876bca",
+    "gitBlobSha1": "630628e72cd3e375cdbd28a9ad09c0237f647231"
+  },
+  "historicalReference": "https://historicengland.org.uk/listing/the-list/list-entry/1002009",
+  "retainedParentNodes": [
+    "formal_garden_-1_0",
+    "formal_garden_-1_1",
+    "formal_garden_-1_2",
+    "ceremonial_standard_-1",
+    "formal_garden_1_0",
+    "formal_garden_1_1",
+    "formal_garden_1_2",
+    "ceremonial_standard_1"
+  ],
+  "originalGeometryGroups": [
+    "mullioned_window",
+    "octagonal_tower",
+    "west_royal_range",
+    "east_royal_range",
+    "great_hall",
+    "front_west_range",
+    "front_east_range",
+    "ceremonial_gatehouse",
+    "crest",
+    "chimney",
+    "royal_courtyard",
+    "formal_fountain",
+    "river_terrace"
+  ],
+  "generatedTextureMaps": [
+    "brick albedo",
+    "brick normal",
+    "brick roughness",
+    "roof albedo",
+    "roof normal",
+    "roof roughness"
+  ]
 }
