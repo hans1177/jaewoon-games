@@ -1010,7 +1010,7 @@ test('런던의 부두·교역·금융·학술 필지는 개별적으로 고정�
   const positions = Object.fromEntries([...lots[1].matchAll(/(\w+) = (\d+)/g)].map(([, key, value]) => [key, Number(value)]));
   assert.equal(new Set(Object.values(positions)).size, 7);
   assert.deepEqual(positions, { trade: 2, board: 4, route: 1, harbor: 3, market: 6, tech: 5, codex: 7 });
-  assert.match(scene, /local yardTier = if sceneLevel >= 5 then 3 elseif sceneLevel >= 3 then 2 else 1/);
+  assert.match(scene, /local yardTier = if yardLevel >= 5 then 3 elseif yardLevel >= 3 then 2 else 1/);
   const ids = fs.readFileSync(root + 'src/ReplicatedStorage/Shared/AssetIds.luau', 'utf8');
   for (let tier = 1; tier <= 3; tier++) assert.ok(ids.includes(`["Town/london_yard_${tier}"]`));
 });
