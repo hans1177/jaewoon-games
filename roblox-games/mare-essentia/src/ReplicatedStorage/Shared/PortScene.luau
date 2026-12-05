@@ -4388,6 +4388,8 @@ local function placeSignature(folder, info)
 				and e.asset == "tower-square-top-roof" then continue end
 			-- 이스탄불 3단계에는 돔 경관과 첨탑 기단만 드러낸다.
 			if info.portId == "istanbul" and sceneLevel == 3 and e.kind == "Castle" and e.y > 0 then continue end
+			-- 부산의 조립 문루는 돌 성벽이 열린 다음, 도시 단계에서 표시한다.
+			if info.portId == "busan" and sceneLevel < 4 and e.kind == "Town" then continue end
 			local groupKey = tostring(e.dx) .. ":" .. tostring(e.dz)
 			local variation = visualGroups[groupKey]
 			if not variation then
@@ -9412,6 +9414,12 @@ function PortScene.build(info, onFacility)
 			trade = 1, board = 3, route = 2, harbor = 4, market = 5, tech = 6, codex = 7,
 		} elseif info.portId == "lisbon" then {
 			trade = 2, board = 3, route = 1, harbor = 4, market = 6, tech = 7, codex = 5,
+		} elseif info.portId == "venice" then {
+			trade = 1, board = 3, route = 2, harbor = 5, market = 4, tech = 6, codex = 7,
+		} elseif info.portId == "istanbul" then {
+			trade = 2, board = 4, route = 1, harbor = 3, market = 6, tech = 7, codex = 5,
+		} elseif info.portId == "busan" then {
+			trade = 1, board = 3, route = 2, harbor = 4, market = 6, tech = 7, codex = 5,
 		} else nil)
 	for index, f in facilities do
 		local site = if fixedLots then facilitySites[fixedLots[f.tab]]
@@ -9426,7 +9434,10 @@ function PortScene.build(info, onFacility)
 	end -- 방문 시설 슬롯 배치 완료, 임시 시드·슬롯 해제
 	folder:SetAttribute("CityFacilityLayoutMode", if info.portId == "london"
 		then "LONDON_THAMES_DISTRICTS" elseif info.portId == "amsterdam" then "AMSTERDAM_CANAL_DISTRICTS"
-		elseif info.portId == "lisbon" then "LISBON_HARBOR_DISTRICTS" else "WHOLE_PORT_REPOSITION_V2")
+		elseif info.portId == "lisbon" then "LISBON_HARBOR_DISTRICTS"
+		elseif info.portId == "venice" then "VENICE_LAGOON_DISTRICTS"
+		elseif info.portId == "istanbul" then "ISTANBUL_STRAIT_DISTRICTS"
+		elseif info.portId == "busan" then "BUSAN_FISHING_HARBOR_DISTRICTS" else "WHOLE_PORT_REPOSITION_V2")
 	-- 기존 방문 시설 렌더러와 메뉴를 그대로 사용하는 전투·외교 방문지.
 	for _, entry in {
 		{ name = "전투 본부", tab = "battle", key = "battle", economy = "hall",
@@ -9474,6 +9485,7 @@ function PortScene.build(info, onFacility)
 				elseif count >= 9 then 4 elseif count >= 4 then 3 elseif count >= 1 then 2 else 1
 			local development = info.development and tonumber(info.development.level)
 			local scriptedPort = info.portId == "london" or info.portId == "amsterdam" or info.portId == "lisbon"
+				or info.portId == "venice" or info.portId == "istanbul" or info.portId == "busan"
 			local facilityTier = if scriptedPort and development then math.clamp(math.floor(development), 1, 5)
 				else math.min(sceneLevel, builtTier)
 			-- 실물경제가 침체하면 최고급 5단계 증축만 보류한다. 경제 수치·건설 상태는 그대로 둔다.
