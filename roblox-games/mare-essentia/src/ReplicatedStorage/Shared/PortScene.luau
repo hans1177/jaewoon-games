@@ -9423,6 +9423,14 @@ function PortScene.build(info, onFacility)
 				elseif f.tab == "market" then "guild" elseif f.tab == "tech" then "scholar" else nil
 			local originalFacility = if identity and facilityKind then info.portId .. "_" .. facilityKind .. "_"
 				.. tostring(if facilityTier >= 5 then 3 elseif facilityTier >= 3 then 2 else 1) else nil
+			if info.portId == "london" then
+				if f.tab == "codex" then
+					originalFacility = "london_bld_library"
+				elseif f.tab == "tech" and originalFacility == "london_scholar_3"
+					and not AssetIds["Town/" .. originalFacility] then
+					originalFacility = "london_scholar_2"
+				end
+			end
 			if originalFacility then
 				folder:SetAttribute("CityPortExpectedFacility_" .. f.tab, originalFacility)
 				-- 점령 이후 문화권이 바뀐 항구의 옛 현지 원본은 새 시대의 시설로 자동 승격하지 않는다.
