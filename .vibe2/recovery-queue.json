@@ -240223,7 +240223,9 @@
         "system-ai-handoff-to-reservation:system-ai:47506786765:1",
         "actions-run:47506786765",
         "system-ai-handoff-to-reservation:system-ai:47508051758:1",
-        "actions-run:47508051758"
+        "actions-run:47508051758",
+        "system-ai-handoff-to-reservation:system-ai:47509716153:1",
+        "actions-run:47509716153"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -240241,7 +240243,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-21T09:08:00.673Z",
-      "updatedAt": "2026-12-05T10:38:25.767Z"
+      "updatedAt": "2026-12-05T10:52:12.528Z"
     },
     {
       "id": "recovery-f9f51b7f66eb42e3d75b",
@@ -248162,7 +248164,9 @@
         "system-ai-handoff-to-reservation:system-ai:47506786765:1",
         "actions-run:47506786765",
         "system-ai-handoff-to-reservation:system-ai:47508051758:1",
-        "actions-run:47508051758"
+        "actions-run:47508051758",
+        "system-ai-handoff-to-reservation:system-ai:47509716153:1",
+        "actions-run:47509716153"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -248180,7 +248184,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-21T09:17:42.330Z",
-      "updatedAt": "2026-12-05T10:38:25.543Z"
+      "updatedAt": "2026-12-05T10:52:12.363Z"
     },
     {
       "id": "recovery-51642fb27b4ee133c75b",
@@ -256039,7 +256043,9 @@
         "system-ai-handoff-to-reservation:system-ai:47506786765:1",
         "actions-run:47506786765",
         "system-ai-handoff-to-reservation:system-ai:47508051758:1",
-        "actions-run:47508051758"
+        "actions-run:47508051758",
+        "system-ai-handoff-to-reservation:system-ai:47509716153:1",
+        "actions-run:47509716153"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -256057,7 +256063,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-21T10:41:46.057Z",
-      "updatedAt": "2026-12-05T10:38:25.490Z"
+      "updatedAt": "2026-12-05T10:52:12.311Z"
     },
     {
       "id": "recovery-88a76c5b49488f41e4c8",
@@ -264241,7 +264247,9 @@
         "system-ai-handoff-to-reservation:system-ai:47506786765:1",
         "actions-run:47506786765",
         "system-ai-handoff-to-reservation:system-ai:47508051758:1",
-        "actions-run:47508051758"
+        "actions-run:47508051758",
+        "system-ai-handoff-to-reservation:system-ai:47509716153:1",
+        "actions-run:47509716153"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -264259,7 +264267,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-10-21T17:53:20.895Z",
-      "updatedAt": "2026-12-05T10:38:25.678Z"
+      "updatedAt": "2026-12-05T10:52:12.467Z"
     },
     {
       "id": "recovery-a258d5d15eee47e09daf",
@@ -294960,7 +294968,9 @@
         "system-ai-handoff-to-reservation:system-ai:47506786765:1",
         "actions-run:47506786765",
         "system-ai-handoff-to-reservation:system-ai:47508051758:1",
-        "actions-run:47508051758"
+        "actions-run:47508051758",
+        "system-ai-handoff-to-reservation:system-ai:47509716153:1",
+        "actions-run:47509716153"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -294978,7 +294988,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-11-18T05:48:40.335Z",
-      "updatedAt": "2026-12-05T10:38:25.893Z"
+      "updatedAt": "2026-12-05T10:52:12.671Z"
     },
     {
       "id": "recovery-000fe4cf648e182f3ac1",
@@ -340884,7 +340894,10 @@
         "system-ai-applied-answer-sha256:50619f9260aa3e324b6be8f3acebf944de9c44805a89ca984701c506106545f3",
         "repair-strategy-fingerprint:d9f12343c869aa51a34fb087b1146897f3ed1b928456497daa6e623725da9e57",
         "failed-strategy-fingerprint:d9f12343c869aa51a34fb087b1146897f3ed1b928456497daa6e623725da9e57",
-        "model-output-sha256:50619f9260aa3e324b6be8f3acebf944de9c44805a89ca984701c506106545f3"
+        "model-output-sha256:50619f9260aa3e324b6be8f3acebf944de9c44805a89ca984701c506106545f3",
+        "system-ai-impact-score:2200",
+        "system-ai-handoff-to-reservation:system-ai:47509716153:1",
+        "actions-run:47509716153"
       ],
       "recoveryStrategy": "ASSIGN_SCOPED_IMPLEMENTATION_REPAIR_TO_SUPERVISED_SYSTEM_AI_CANDIDATE_AND_RERUN_EXACT_FAILED_CHECK",
       "verificationPlan": [
@@ -340902,7 +340915,7 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
       "createdAt": "2026-12-02T14:51:00.710Z",
-      "updatedAt": "2026-12-05T10:38:26.025Z"
+      "updatedAt": "2026-12-05T10:52:12.777Z"
     },
     {
       "id": "recovery-b605d61fcfc3c7ec9357",
