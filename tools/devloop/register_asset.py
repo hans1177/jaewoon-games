@@ -312,7 +312,7 @@ scoped_london = kind_filter == "Town" and prefix_filter == "london_"
 scoped_vegetation = kind_filter == "Terrain" and prefix_filter == "veg_"
 scoped_port = kind_filter == "Town" and prefix_filter in {
     "busan_landmark_base.glb", "busan_landmark_full.glb", "busan_palace.glb",
-    "nagasaki_landmark_base.glb", "nagasaki_landmark_full.glb",
+    "nagasaki_landmark_base.glb", "nagasaki_landmark_full.glb", "nagasaki_palace.glb",
 }
 scoped_derived = scoped_london or scoped_port or scoped_vegetation
 # 정식 등록 워크플로만 개별 합격분을 먼저 처리한다. 수동 시험은 계속 엄격 실패한다.
