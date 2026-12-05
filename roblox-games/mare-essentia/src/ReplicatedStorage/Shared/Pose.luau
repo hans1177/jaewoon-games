@@ -94,18 +94,41 @@ local r15RetryAt = 0 -- 일시적인 아바타 생성 실패 후 재시도. 영�
 local rigMotors = setmetatable({}, { __mode = "k" })
 -- R15 모션 전환: 게임 데이터에 저장하지 않는 NPC별 관절 보간 상태.
 local r15ActionBlends = setmetatable({}, { __mode = "k" })
--- [모바일 실제 성능] 임의 기기 등급표 대신 현재 프레임으로 복식 여유를 판단한다.
--- 장면당 새 갱신기를 만들지 않고 Pose 모듈의 기존 생명주기 동안 한 번만 수집한다.
+-- [공통 실측 그래픽 예산] 기존 Pose 생명주기에서 렌더 프레임을 한 번만 수집.
+-- 2초 표본, 하향 1회 / 상향 3회 연속으로 품질 왕복을 억제한다.
 local mobileDetailFps = 48
-if UserInputService.TouchEnabled then
-	local RunService = game:GetService("RunService")
+local visualTier = if UserInputService.TouchEnabled then 2 else 3
+local stableSamples = 0
+local RunService = game:GetService("RunService")
+function Pose.nextVisualTier(tier, fps, stable)
+	local down = if tier == 4 then 50 elseif tier == 3 then 40 elseif tier == 2 then 27 else 0
+	local up = if tier == 1 then 34 elseif tier == 2 then 48 else 56
+	if tier > 1 and fps < down then
+		return tier - 1, 0
+	elseif tier < 4 and fps >= up then
+		stable += 1
+		if stable >= 3 then return tier + 1, 0 end
+		return tier, stable
+	end
+	return tier, 0
+end
+function Pose.visualTier()
+	return visualTier
+end
+function Pose.visualScale()
+	return if visualTier == 4 then 1 elseif visualTier == 3 then 0.85 elseif visualTier == 2 then 0.65 else 0.45
+end
+if RunService:IsClient() then
 	local fpsTime, fpsFrames = 0, 0
-	RunService.Heartbeat:Connect(function(dt)
-		if dt <= 0 or dt >= 0.2 then return end
+	RunService.RenderStepped:Connect(function(dt)
+		if dt <= 0 then return end
+		if dt > 1 then fpsTime, fpsFrames, stableSamples = 0, 0, 0; return end
 		fpsTime += dt
 		fpsFrames += 1
 		if fpsTime >= 2 then
-			mobileDetailFps = mobileDetailFps * 0.55 + fpsFrames / fpsTime * 0.45
+			local fps = fpsFrames / fpsTime
+			mobileDetailFps = mobileDetailFps * 0.35 + fps * 0.65
+			visualTier, stableSamples = Pose.nextVisualTier(visualTier, mobileDetailFps, stableSamples)
 			fpsTime, fpsFrames = 0, 0
 		end
 	end)
@@ -635,10 +658,31 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 		rightAnkle = model:FindFirstChild("RightAnkle", true),
 		leftElbow = model:FindFirstChild("LeftElbow", true),
 		rightElbow = model:FindFirstChild("RightElbow", true),
+		leftWrist = model:FindFirstChild("LeftWrist", true),
+		rightWrist = model:FindFirstChild("RightWrist", true),
 		waist = model:FindFirstChild("Waist", true),
 		neck = model:FindFirstChild("Neck", true),
 		root = model:FindFirstChild("Root", true),
 	}
+	-- 주인공 FieldMotion과 동일하게 실제 연결된 관절만 읽고 새 아바타의 AnimationConstraint를 우선한다.
+	local channels = rigMotors[model]
+	local jointKeys = { Root = "root", Waist = "waist", Neck = "neck", LeftShoulder = "leftArm", RightShoulder = "rightArm",
+		LeftElbow = "leftElbow", RightElbow = "rightElbow", LeftWrist = "leftWrist", RightWrist = "rightWrist",
+		LeftHip = "leftLeg", RightHip = "rightLeg", LeftKnee = "leftKnee", RightKnee = "rightKnee",
+		LeftAnkle = "leftAnkle", RightAnkle = "rightAnkle" }
+	table.clear(channels)
+	for _, joint in model:GetDescendants() do
+		local key = jointKeys[joint.Name]
+		if key and (joint:IsA("Motor6D") or joint:IsA("AnimationConstraint"))
+			and joint.Part0 ~= nil and joint.Part1 ~= nil
+			and (not channels[key] or joint:IsA("AnimationConstraint")) then
+			channels[key] = joint
+		end
+	end
+	local channelCount = 0
+	for _ in channels do channelCount += 1 end
+	model:SetAttribute("NpcJointChannels", channelCount)
+	model:SetAttribute("NpcJointReady", channelCount == 15)
 	-- [실제 R15 관절 보정] 몸의 전방(-Z)과 실제 어깨/골반/무릎의 부착 축을 비교해
 	-- 주민마다 회전 방향을 한 번만 결정한다. 기존 C0/C1/Attachment는 수정하지 않는다.
 	-- 양팔과 양다리는 서로 거울 축일 수 있으므로 고정 부호 보정보다 실제 축을 우선한다.
@@ -1001,6 +1045,50 @@ local MOB_OUTFIT_PARTS = {
 
 -- [주민·동료 추가 실물 헤어 6종] 기등록 모델을 먼저 유지하고 등록된 원본 번호가 있을 때만 전환한다.
 -- 주민 역할/성별/머리색 결정은 기존 R15에서 가져오고 저장·전투·직업 수치는 변경하지 않는다.
+-- [공유 문화권 헤어] 오너 중복 제작 금지 지시: 동일 실루엣은 기존 원본 키를 직접 공유한다.
+-- 각 항목은 기존 자산 이름과 장착 높이 분류만 가진다. 번호·복제 파일·추가 로더는 만들지 않는다.
+local NPC_SHARED_CULTURE_HAIR = {
+	creole = { male = { "hair_swahili_male", "short" }, female = { "hair_swahili_female", "bun" } },
+	pacific = { male = { "hair_hanse_male", "long" }, female = { "hair_hanse_male", "long" } },
+	stone = { male = { "hair_hanse_male", "long" }, female = { "hair_colonial_female", "long" } },
+	tropic = { male = { "hair_seasia_male", "short" }, female = { "hair_med_female", "bun" } },
+}
+
+-- [주민 수염] 공용 원본을 문화권별 후보로 공유한다. 개인별 변형값과 기존 머리색 유지.
+-- 폭·높이·깊이 상한, 윗경계 Y, 전면 Z. 기존 공용 수염의 부착 방식은 보존한다.
+local NPC_BEARD_FIT = {
+	hair_beard = { 0.76, 0.58, 0.74, -0.29, -0.42 },
+	hair_mustache = { 0.64, 0.18, 0.19, -0.09, -0.49 },
+	hair_goatee = { 0.34, 0.42, 0.24, -0.35, -0.46 },
+	hair_beard_long = { 0.76, 0.94, 0.35, -0.17, -0.41 },
+	hair_beard_curly = { 0.86, 0.72, 0.55, -0.12, -0.36 },
+	hair_beard_split = { 0.50, 0.88, 0.22, -0.27, -0.46 },
+	hair_beard_coiled = { 0.82, 0.48, 0.36, -0.17, -0.43 },
+}
+local NPC_CULTURE_BEARD = {
+	desert = { "hair_beard_curly", "hair_beard_coiled", "hair_mustache" },
+	ottoman = { "hair_mustache", "hair_beard_curly", "hair_goatee" },
+	china = { "hair_beard_split", "hair_goatee", "hair_mustache" },
+	korea = { "hair_beard_long", "hair_beard_split", "hair_goatee" },
+	japan = { "hair_goatee", "hair_mustache" },
+	malabar = { "hair_mustache", "hair_beard_curly", "hair_goatee" },
+	seasia = { "hair_mustache", "hair_goatee" },
+	wafrica = { "hair_beard_coiled", "hair_beard_curly", "hair_goatee" },
+	swahili = { "hair_beard_coiled", "hair_beard_curly", "hair_mustache" },
+	creole = { "hair_beard_coiled", "hair_goatee", "hair_mustache" },
+	pacific = { "hair_goatee", "hair_beard_coiled" },
+	tropic = { "hair_mustache", "hair_goatee", "hair_beard_coiled" },
+	med = { "hair_beard_curly", "hair_goatee", "hair_mustache" },
+	iberia = { "hair_goatee", "hair_mustache", "hair_beard_long" },
+	italy = { "hair_goatee", "hair_mustache", "hair_beard_curly" },
+	france = { "hair_mustache", "hair_goatee" },
+	britain = { "hair_goatee", "hair_mustache", "hair_beard_long" },
+	hanse = { "hair_beard_long", "hair_mustache", "hair_goatee" },
+	nordic = { "hair_beard_long", "hair_beard_curly", "hair_mustache" },
+	stone = { "hair_beard_long", "hair_beard_curly", "hair_mustache" },
+	brick = { "hair_goatee", "hair_mustache", "hair_beard_long" },
+	colonial = { "hair_mustache", "hair_goatee", "hair_beard_coiled" },
+}
 local NPC_REGISTERED_HAIR = {
 	-- [개성별 실물 헤어] AssetIds에 있는 등록 모델만. R15의 직업·성별·연대 스타일로 구분한다.
 	-- 모든 후보가 실물 로드되지 않으면 기존 메시/두피를 보존한다. 허가되지 않은 번호를 만들지 않는다.
@@ -1250,7 +1338,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		if not UserInputService.TouchEnabled or not model:GetAttribute("NpcAssetProfile") then return true end
 		local now = os.clock()
 		if now < (model:GetAttribute("NpcOutfitNextCheckAt") or 0) then return true end
-		model:SetAttribute("NpcOutfitNextCheckAt", now + 2.4 + (tonumber(model:GetAttribute("MotionPersonality")) or 1) * 0.17)
+		model:SetAttribute("NpcOutfitNextCheckAt", now + 2.4 + (tonumber(model:GetAttribute("MotionPersonality")) or 1) * 0.17
+			+ (math.floor(tonumber(model:GetAttribute("NpcHairVariant")) or 1) % 8) * 0.07)
 	end
 	local npcProfile = model:GetAttribute("NpcAssetProfile")
 	local profile = model:GetAttribute("MobAssetProfile") or npcProfile
@@ -1302,6 +1391,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	-- 기존 서유럽 제한은 일반 복장에 유지하고, 승인된 지역 전용 모델만 별도로 허용한다.
 	local cultureSlots = {}
 	local cultureHair = nil
+	local sharedCultureHairStyle = nil
 	local shelfNow = ReplicatedStorage:FindFirstChild("MareAssets")
 	local peopleNow = shelfNow and shelfNow:FindFirstChild("People")
 	if npcOutfit and type(culture) == "string" and culture ~= "" and type(year) == "number" and year >= 1500 and year < 1800 then
@@ -1313,7 +1403,14 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			local alt = nil
 			if slot then
 				alt = "outfit_" .. culture .. "_" .. slot
-			elseif string.sub(name, 1, 5) == "hair_" and name ~= "hair_beard" and (gender == "male" or gender == "female") then
+				-- 남녀 재단이 다른 상의·겉옷은 실제 등록/로드된 전용 모델을 먼저 쓴다.
+				-- 공용 문화권 모델과 기존 복장은 전용 모델이 준비되기 전까지 보존한다.
+				if (slot == "vest" or slot == "coat") and (gender == "male" or gender == "female") then
+					local variant = alt .. "_" .. gender
+					local loaded = peopleNow and peopleNow:FindFirstChild(variant)
+					if AssetIds["People/" .. variant] and loaded and loaded:IsA("Model") then alt = variant end
+				end
+			elseif string.sub(name, 1, 5) == "hair_" and name ~= "hair_beard" and not NPC_BEARD_FIT[name] and (gender == "male" or gender == "female") then
 				alt = "hair_" .. culture .. "_" .. gender
 				local age = model:GetAttribute("Age")
 				local suffix = if age == "elder" then "_old" elseif age == "child" then "_child" else nil
@@ -1321,6 +1418,18 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					local variant = alt .. suffix
 					local loaded = peopleNow and peopleNow:FindFirstChild(variant)
 					if AssetIds["People/" .. variant] and loaded and loaded:IsA("Model") then alt = variant end
+				end
+				-- [기존 원본 재사용] 문화권 자체의 나이별/기본 모델이 준비되지 않았을 때만 공유한다.
+				-- 노년 색상과 어린이 두상 크기는 이미 정한 주민의 값을 그대로 쓴다.
+				local ownHair = peopleNow and peopleNow:FindFirstChild(alt)
+				if not (AssetIds["People/" .. alt] and ownHair and ownHair:IsA("Model")) then
+					local shared = NPC_SHARED_CULTURE_HAIR[culture]
+					local choice = shared and shared[gender]
+					local sharedModel = choice and peopleNow and peopleNow:FindFirstChild(choice[1])
+					if choice and AssetIds["People/" .. choice[1]] and sharedModel and sharedModel:IsA("Model") then
+						alt = choice[1]
+						sharedCultureHairStyle = choice[2]
+					end
 				end
 			end
 			local loaded = alt and peopleNow and peopleNow:FindFirstChild(alt)
@@ -1342,11 +1451,14 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local distance = if model.Parent:IsA("WorldModel") then 0
 			elseif camera and torso then (camera.CFrame.Position - torso.Position).Magnitude else 0
 		local previous = model:GetAttribute("NpcOutfitDetailLimit") or 4
-		if distance > (if previous > 2 then 85 else 70)
-			or (mobileDetailFps < 38 and distance > (if previous > 2 then 48 else 38)) then
+		-- 실제 단계(3/4/99)로 진입·복귀 경계를 분리해 복장 갱신 떨림을 줄인다.
+		if model.Parent:IsA("WorldModel") then
+			detailLimit = 99 -- 초상화/상세보기는 월드 주민 밀집도와 별개로 전체 복식 유지.
+		elseif distance > (if previous == 3 then 70 else 85)
+			or (visualTier <= 2 and distance > (if previous == 3 then 38 else 48)) then
 			-- [원거리·저사양] 주요 직업 실루엣을 구별하는 복식 3종까지 유지하되 관절·머리·저장은 보존한다.
 			detailLimit = 3
-		elseif mobileDetailFps >= 52 and distance <= (if previous == 2 then 26 else 36) then
+		elseif visualTier >= 3 and distance <= (if previous == 99 then 36 else 26) then
 			-- [실측 고성능 근거리] 재단복 전체 표시(장식·소매·허리띠·장화).
 			detailLimit = 99
 		else
@@ -1385,28 +1497,35 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	-- [등록·사용 권한 관문] 기존 AssetIds에 등록된 추가 액세서리만 장착 시도한다.
 	-- 등록 전에는 기등록 복식만 사용한다. 기존 프로필 표는 수정하지 않는다.
 	local profession = npcOutfit and model:GetAttribute("AppearanceProfession")
-	local professionAccessory = detailAllowed and profession and NPC_PROFESSION_ACCESSORY[profession]
+	-- [기존 문화권 보존] 프로필 기본 장신구도 근세 유럽 범위에서만 선택한다.
+	-- 한자 동맹 문화권은 기존 복장 정책과 분리하여 유럽 장신구의 허용 범위에만 포함한다.
+	local accessoryAllowed = npcOutfit and type(year) == "number" and year >= 1500 and year < 1800
+		and (EUROPEAN_DETAIL_CULTURES[culture] == true or culture == "hanse")
+	local professionAccessory = accessoryAllowed and profession and NPC_PROFESSION_ACCESSORY[profession]
+	local professionModel = professionAccessory and peopleNow and peopleNow:FindFirstChild(professionAccessory[1])
 	local accessory = professionAccessory and AssetIds["People/" .. professionAccessory[1]]
-		and professionAccessory or (npcOutfit and NPC_REGISTERED_ACCESSORY[profile])
+		and professionModel and professionModel:IsA("Model")
+		and professionAccessory or (accessoryAllowed and NPC_REGISTERED_ACCESSORY[profile])
 	-- [기등록 액세서리 개성] 머리핀과 리본은 성별/직업을 보존하며 기존 실물 중 한 가지를 선택한다.
 	-- 신규 자산 번호 없이 개인 해시의 머리 변형만 사용해 같은 마을 주민의 반복을 줄인다.
-	if detailAllowed and not professionAccessory and (profile == "citizen_female"
+	if accessoryAllowed and not professionAccessory and (profile == "citizen_female"
 		or profile == "citizen_official_female" or profile == "citizen_worker_female")
 		and (tonumber(model:GetAttribute("NpcHairVariant")) or 1) % 2 == 0 then
 		local alternate = if profile == "citizen_official_female" then NPC_REGISTERED_ACCESSORY.citizen_female
 			else NPC_REGISTERED_ACCESSORY.citizen_official_female
-		if alternate and AssetIds["People/" .. alternate[1]] then accessory = alternate end
+		local loaded = alternate and peopleNow and peopleNow:FindFirstChild(alternate[1])
+		if alternate and AssetIds["People/" .. alternate[1]] and loaded and loaded:IsA("Model") then accessory = alternate end
 	end
 	-- [직업·신분·문화권 기반 무료 복식] 개인별 헤어 해시로 등록 완료된 실물 후보를 1개만 선택한다.
 	-- 모바일 원거리에서는 추가 후보를 포기하고 기존 복식을 보존한다. 번호 미발급 시 기존 장신구 유지.
-	local cc0Choices = detailAllowed and profession and NPC_CC0_WARDROBE[profession]
+	local cc0Choices = accessoryAllowed and profession and NPC_CC0_WARDROBE[profession]
 	if cc0Choices and #cc0Choices > 0 and detailLimit > 3 then
 		local variant = math.floor(tonumber(model:GetAttribute("NpcHairVariant")) or 1)
 		for offset = 0, #cc0Choices - 1 do
 			local selected = cc0Choices[((variant + offset - 1) % #cc0Choices) + 1]
-			if AssetIds["People/" .. selected[1]] then
+			local loaded = peopleNow and peopleNow:FindFirstChild(selected[1])
+			if AssetIds["People/" .. selected[1]] and loaded and loaded:IsA("Model") then
 				accessory = selected
-				model:SetAttribute("NpcExternalAccessorySelected", selected[1])
 				break
 			end
 		end
@@ -1425,13 +1544,30 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	-- [얼굴 다양화] 같은 남성 주민 얼굴 반복을 줄이려 성격 값 3인 남성(두건 없는 직업)에 등록 수염을 더한다.
 	-- 수염은 헤어 교체·높이 보정·헤어 슬롯 정리·예비 머리 숨김 대상이 아니다. 직업·저장·전투 불변.
 	local beardPersona = math.floor(math.clamp(tonumber(model:GetAttribute("MotionPersonality")) or 1, 1, 3))
-	if detailAllowed and beardPersona == 3 and string.sub(profile, -5) == "_male"
-		and string.find(profile, "clergy", 1, true) == nil and AssetIds["People/hair_beard"] then
-		if specs == MOB_OUTFIT_PARTS[profile] then specs = table.clone(specs) end
-		table.insert(specs, { "hair_beard", "Head", 1.14, 1.25, 1.15, 0.18 })
-	end
 	local shelf = ReplicatedStorage:FindFirstChild("MareAssets")
 	local people = shelf and shelf:FindFirstChild("People")
+	if npcOutfit and type(year) == "number" and year >= 1500 and year < 1800
+		and beardPersona == 3 and string.sub(profile, -5) == "_male"
+		and model:GetAttribute("Age") ~= "child" and string.find(profile, "clergy", 1, true) == nil then
+		local options = NPC_CULTURE_BEARD[culture]
+		local variation = math.clamp(math.floor(tonumber(model:GetAttribute("NpcHairVariant")) or 1), 1, 8)
+		local selected = nil
+		if options then
+			for offset = 0, #options - 1 do
+				local choice = options[((variation - 1 + offset) % #options) + 1]
+				local loaded = people and people:FindFirstChild(choice)
+				if AssetIds["People/" .. choice] and loaded and loaded:IsA("Model") then
+					selected = choice
+					break
+				end
+			end
+		end
+		if not selected and detailAllowed and AssetIds["People/hair_beard"] then selected = "hair_beard" end
+		if selected then
+			specs = table.clone(specs)
+			table.insert(specs, { selected, "Head", 1.14, 1.25, 1.15, 0.18 })
+		end
+	end
 
 	-- [주민 기본복 유지] 원본 peasant/ranger 몸체 GLB는 팔 소매와 등·옆면까지 포함한다.
 	-- 조끼/외투/경비복은 장식적 부분 외피라서 기본 몸체를 지우면 R15 기본 팔이 드러난다.
@@ -1494,10 +1630,25 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	local missing = {}
 	for _, spec in specs do
 		local assetName, boneName = spec[1], spec[2]
+		local beardFit = NPC_BEARD_FIT[assetName]
+		local baseSlot = cultureSlots[assetName] or assetName
 		local propGroup, propName = string.match(assetName, "^(Relics)/(.+)$")
 		if not propGroup then propGroup, propName = string.match(assetName, "^(Cargo)/(.+)$") end
 		local jobProp = propGroup ~= nil
 		local slotName = "R15Asset_" .. string.gsub(assetName, "/", "_") .. "_" .. boneName
+		-- [기존 고밀도 모자] 원본 증빙 7696 삼각형: 원거리 표시 부담이 큰 개별 장신구다.
+		-- 기존 모자가 있는 모바일 원거리 주민만 실물 깃털모자를 숨긴다. 근거리에서 같은 슬롯을 복원한다.
+		if npcOutfit and assetName == "acc_feather_hat" and UserInputService.TouchEnabled
+			and detailLimit == 3 and model:FindFirstChild("Hat") then
+			local inactive = model:FindFirstChild(slotName)
+			if inactive then
+				for _, part in inactive:GetDescendants() do
+					if part:IsA("BasePart") then part.LocalTransparencyModifier = 1 end
+				end
+			end
+			lodHidden += 1
+			continue
+		end
 		-- [모바일 원거리] 소형 직업 도구는 렌더링에서만 제외한다.
 		-- 기존 소품은 보관해 가까워질 때 재복제 없이 복구한다.
 		if jobProp and UserInputService.TouchEnabled and detailLimit == 3 then
@@ -1514,7 +1665,6 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		-- [입체 복식 거리 제어] 근접 시 추가 메시를 장착하고 멀어지면 보이는 부품만 숨긴다.
 		-- 이미 생성된 원본은 재복제하지 않으므로 LOD 왕복 시 메시/메모리가 중복되지 않는다.
 		if string.sub(assetName, 1, 7) == "outfit_" then
-			local baseSlot = cultureSlots[assetName] or assetName
 			local allowed = ((detailAllowed or cultureSlots[assetName] ~= nil) and (not mobileEssentials or mobileEssentials[baseSlot] == true))
 				or (bossSpecs ~= nil and type(year) == "number" and year >= 1500 and year < 1800)
 			if allowed and not detailOrder[assetName] then
@@ -1535,7 +1685,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		end
 		-- [신규 메시 자동 선택] 실제로 등록된 머리만 기존 스타일·성별·직업에 맞춰 교체한다.
 		-- 신규 등록이 없으면 기등록 긴머리/올림머리/짧은머리를 정확히 보존한다.
-		if npcOutfit and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" and assetName ~= cultureHair then
+		if npcOutfit and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" and not beardFit and assetName ~= cultureHair then
 			local hairstyle = model:GetAttribute("NpcHairStyle")
 			local femaleLong = profile == "citizen_female" or profile == "citizen_official_female"
 				or profile == "citizen_sailor_female" or profile == "citizen_artisan_female"
@@ -1599,7 +1749,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			visibleCount += 1
 			if cultureSlots[assetName] or assetName == cultureHair then cultureVisible = true end
 			if string.sub(assetName, 1, 7) == "outfit_" then garmentVisible += 1 end
-			if assetName == "hair_beard" or string.sub(assetName, 1, 4) == "acc_"
+			if beardFit or string.sub(assetName, 1, 4) == "acc_"
 				or string.sub(assetName, 1, 4) == "cc0_" then accessoryVisible += 1 end
 			continue
 		end
@@ -1648,22 +1798,23 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			if ext.X < 0.01 or ext.Y < 0.01 or ext.Z < 0.01 then error("empty mesh") end
 			-- [소매·장화 실물 맞춤] 흰 띠처럼 과대 출력되던 커프/장화의 R15 관절 대비 높이를 줄인다.
 			-- 기존 메시·관절·피부/복장 색상과 직업별 착용 슬롯은 그대로 사용한다.
-			local belt = npcOutfit and assetName == "outfit_belt"
-			local cuff = npcOutfit and assetName == "outfit_cuff"
-			local boot = npcOutfit and assetName == "outfit_boot"
-			local beard = npcOutfit and assetName == "hair_beard"
+			local belt = npcOutfit and baseSlot == "outfit_belt"
+			local cuff = npcOutfit and baseSlot == "outfit_cuff"
+			local boot = npcOutfit and baseSlot == "outfit_boot"
+			local beard = npcOutfit and beardFit ~= nil
 			-- [수염 전용 크기] 얼굴용 실물 수염을 머리카락 크기(가로 114%, 높이 125%)로 늘리지 않는다.
 			-- 다른 헤어·소매·장화·모자는 원래 비율을 유지한다.
 			local ratio = math.min(
-				target.Size.X * (if belt then 1.04 elseif cuff then 1.02 elseif boot then 1.05 elseif beard then 0.76 else spec[3]) / ext.X,
-				target.Size.Y * (if belt then 0.38 elseif cuff then 0.36 elseif boot then 0.94 elseif beard then 0.58 else spec[4]) / ext.Y,
-				target.Size.Z * (if belt then 1.04 elseif cuff then 1.08 elseif boot then 1.07 elseif beard then 0.74 else spec[5]) / ext.Z
+				target.Size.X * (if belt then 1.04 elseif cuff then 1.02 elseif boot then 1.05 elseif beard then beardFit[1] else spec[3]) / ext.X,
+				target.Size.Y * (if belt then 0.38 elseif cuff then 0.36 elseif boot then 0.94 elseif beard then beardFit[2] else spec[4]) / ext.Y,
+				target.Size.Z * (if belt then 1.04 elseif cuff then 1.08 elseif boot then 1.07 elseif beard then beardFit[3] else spec[5]) / ext.Z
 			)
 			-- [헤어 장착 비율] 긴 머리를 머리 높이 한 칸에 압축하면 숱과 폭이 사라진다.
 			-- 실물 헤어는 R15 두상 폭·깊이를 우선 맞추고 머리형에 필요한 아래쪽 길이를 허용한다.
 			-- 원본 메시·R15 관절·모자 부착점은 바꾸지 않고 과도한 머리 길이는 제한한다.
-			if npcOutfit and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" then
+			if npcOutfit and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" and not beardFit then
 				local hairStyle = model:GetAttribute("NpcHairStyle")
+				if assetName == cultureHair and sharedCultureHairStyle then hairStyle = sharedCultureHairStyle end
 				local hairHeightAllowance = if hairStyle == "long" then 2.20
 					elseif hairStyle == "bun" then 1.68 else 1.42
 				ratio = math.min(target.Size.X * spec[3] / ext.X,
@@ -1685,11 +1836,12 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			-- 기존 헤어 크기·리그·장착 대상은 유지하고 뒤쪽 긴 머리의 공중부양만 방지한다.
 			local hairOffsetY = spec[6]
 			local hairOffsetZ = spec[8] or 0
-			if bossSpecs and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" then
+			if bossSpecs and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" and not beardFit then
 				-- 기존 원본 머리의 윗선을 두상에 맞춰 얼굴 가림을 줄인다.
 				hairOffsetY = 0.67 - ext.Y * 0.5 / target.Size.Y
-			elseif npcOutfit and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" then
+			elseif npcOutfit and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" and not beardFit then
 				local hairStyle = model:GetAttribute("NpcHairStyle")
+				if assetName == cultureHair and sharedCultureHairStyle then hairStyle = sharedCultureHairStyle end
 				local crownY = if hairStyle == "bun" then 0.79 elseif hairStyle == "long" then 0.67 else 0.65
 				hairOffsetY = crownY - ext.Y * 0.5 / target.Size.Y
 				-- [짧은 머리 얼굴 간섭] 눈높이까지 내려온 넓은 머리만 제한적으로 뒤로 이동한다.
@@ -1698,16 +1850,78 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					local frontOverlap = ext.Z * 0.5 / target.Size.Z - hairOffsetZ - 0.42
 					hairOffsetZ += math.clamp(frontOverlap, 0, 0.18)
 				end
-			elseif (npcOutfit or bossSpecs ~= nil) and assetName == "acc_sailor_headband" and boneName == "Head" then
-				-- 머리띠의 실제 아래 경계를 이마 위로 올려 눈과 얼굴 중앙을 가리지 않는다.
-				hairOffsetY = math.max(hairOffsetY, 0.30 + ext.Y * 0.5 / target.Size.Y)
+			elseif (npcOutfit or bossSpecs ~= nil) and boneName == "Head" then
+				-- 실제 확대 후 경계 하단을 이마 위로 제한한다. 고정 중심 높이만으로는 큰 모자가 얼굴을 가린다.
+				if assetName == "acc_sailor_headband" or assetName == "acc_feather_hat"
+					or assetName == "cc0_crown" or assetName == "cc0_crown_ornate" then
+					hairOffsetY = math.max(hairOffsetY, 0.30 + ext.Y * 0.5 / target.Size.Y)
+				elseif (assetName == "acc_pearl_hairpin" or assetName == "acc_ribbon_bow")
+					and hairOffsetZ - ext.Z * 0.5 / target.Size.Z < -0.35 then
+					-- 앞쪽으로 돌출되는 머리 장식만 얼굴 위로 올리고 뒤쪽 리본은 원래 위치를 유지한다.
+					hairOffsetY = math.max(hairOffsetY, 0.20 + ext.Y * 0.5 / target.Size.Y)
+				end
+			elseif npcOutfit and assetName == "acc_guild_badge" and boneName == "UpperTorso" then
+				-- 몸통 앞면과 배지 뒷면 사이의 최소 간격. 원래 더 바깥에 있으면 이동하지 않는다.
+				hairOffsetZ = math.min(hairOffsetZ, -0.5 - (ext.Z * 0.5 + 0.02) / target.Size.Z)
 			end
 			-- [수염·소매·장화 부착 위치] 수염은 얼굴 앞면(-Z)과 턱 아래(-Y)에 맞춘다.
 			-- 실제 R15 Head 관절을 따라가는 용접은 유지하고 피부/얼굴 데칼을 가리지 않게 크기를 제한한다.
 			skin:PivotTo((target.CFrame * CFrame.new(target.Size.X * (spec[7] or 0),
-				target.Size.Y * (if cuff then -0.36 elseif boot then -0.15 elseif beard then -0.29 else hairOffsetY),
-				target.Size.Z * (if beard then -0.42 else hairOffsetZ))
+				target.Size.Y * (if cuff then -0.36 elseif boot then -0.15 elseif beard then (if assetName == "hair_beard" then beardFit[4] else beardFit[4] - ext.Y * 0.5 / target.Size.Y) else hairOffsetY),
+				target.Size.Z * (if beard then beardFit[5] else hairOffsetZ))
 				* CFrame.Angles(math.rad(spec[9] or 0), 0, 0)) * bounds:ToObjectSpace(skin:GetPivot()))
+			-- [기존 장신구 층 간격] 이미 착용된 가시 헤어·허리 복장의 실제 경계를 관절 좌표에서 비교한다.
+			-- 모자 전체를 머리 위로 띄우거나 원본 머리를 숨기지 않고 작은 장식만 제한적으로 바깥으로 이동한다.
+			if npcOutfit and ((boneName == "Head" and (assetName == "acc_pearl_hairpin" or assetName == "acc_ribbon_bow"))
+				or (boneName == "LowerTorso" and string.sub(assetName, 1, 4) == "cc0_")) then
+				local skinCf, skinSize = skin:GetBoundingBox()
+				local localSkin = target.CFrame:ToObjectSpace(skinCf)
+				local skinHalf = skinSize * 0.5
+				local skinExtent = Vector3.new(
+					math.abs(localSkin.XVector.X) * skinHalf.X + math.abs(localSkin.YVector.X) * skinHalf.Y + math.abs(localSkin.ZVector.X) * skinHalf.Z,
+					math.abs(localSkin.XVector.Y) * skinHalf.X + math.abs(localSkin.YVector.Y) * skinHalf.Y + math.abs(localSkin.ZVector.Y) * skinHalf.Z,
+					math.abs(localSkin.XVector.Z) * skinHalf.X + math.abs(localSkin.YVector.Z) * skinHalf.Y + math.abs(localSkin.ZVector.Z) * skinHalf.Z)
+				local center = localSkin.Position
+				-- 머리핀/리본은 옆면, 허리 소품은 원래 위치의 우세 방향을 유지한다.
+				local axisX = boneName == "Head" or math.abs(center.X) / target.Size.X >= math.abs(center.Z) / target.Size.Z
+				local direction = if (if axisX then center.X else center.Z) < 0 then -1 else 1
+				local displacement = 0
+				for _, layer in model:GetChildren() do
+					local eligible = layer:IsA("Model") and (if boneName == "Head"
+						then string.match(layer.Name, "^R15Asset_hair_.+_Head$") ~= nil and not NPC_BEARD_FIT[string.match(layer.Name, "^R15Asset_(hair_[%w_]+)_Head$") or ""]
+						else string.match(layer.Name, "^R15Asset_outfit_.+_LowerTorso$") ~= nil)
+					if not eligible then continue end
+					local visible = false
+					for _, mesh in layer:GetDescendants() do
+						if mesh:IsA("BasePart") and mesh.Transparency < 0.95 and mesh.LocalTransparencyModifier < 0.95 then
+							visible = true
+							break
+						end
+					end
+					if not visible then continue end
+					local layerCf, layerSize = layer:GetBoundingBox()
+					local localLayer = target.CFrame:ToObjectSpace(layerCf)
+					local half = layerSize * 0.5
+					local extent = Vector3.new(
+						math.abs(localLayer.XVector.X) * half.X + math.abs(localLayer.YVector.X) * half.Y + math.abs(localLayer.ZVector.X) * half.Z,
+						math.abs(localLayer.XVector.Y) * half.X + math.abs(localLayer.YVector.Y) * half.Y + math.abs(localLayer.ZVector.Y) * half.Z,
+						math.abs(localLayer.XVector.Z) * half.X + math.abs(localLayer.YVector.Z) * half.Y + math.abs(localLayer.ZVector.Z) * half.Z)
+					local delta = center - localLayer.Position
+					if math.abs(delta.X) < skinExtent.X + extent.X and math.abs(delta.Y) < skinExtent.Y + extent.Y
+						and math.abs(delta.Z) < skinExtent.Z + extent.Z then
+						local penetration = if axisX then skinExtent.X + extent.X - delta.X * direction
+							else skinExtent.Z + extent.Z - delta.Z * direction
+						-- 장착 부위에서 분리되지 않도록 이동 상한을 둔다. 경계 교차는 실제 메시 관통 확정이 아니다.
+						displacement = math.max(displacement, penetration + 0.02)
+					end
+				end
+				local axisSize = if axisX then target.Size.X else target.Size.Z
+				displacement = math.min(displacement, axisSize * (if boneName == "Head" then 0.08 else 0.18))
+				if displacement > 0 then
+					local shift = if axisX then Vector3.new(direction * displacement, 0, 0) else Vector3.new(0, 0, direction * displacement)
+					skin:PivotTo(skin:GetPivot() + target.CFrame:VectorToWorldSpace(shift))
+				end
+			end
 			for _, part in parts do
 				part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery = false, false, false, false
 				part.Massless = true
@@ -1730,18 +1944,37 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					and math.abs(part.Color.R - 163 / 255) <= 1 / 255
 					and math.abs(part.Color.G - 162 / 255) <= 1 / 255
 					and math.abs(part.Color.B - 165 / 255) <= 1 / 255
+				-- [주민 헤어·수염 공통 색] 동일 인물의 색상값을 한 번 읽고 머리카락 재질에만 적용한다.
+				-- 새 문화권 GLB는 밝은 머릿결 컬러맵과 별도 hair_fiber_/hair_trim_ 메시로 제작한다.
+				-- 원본에 색이 섞인 미분리 지역 헤어는 장식과 머릿결 보호를 위해 원본을 유지한다.
+				local hairAsset = string.sub(assetName, 1, 5) == "hair_"
+				local hairPartName = part.Name:lower()
+				local explicitHairFiber = hairAsset and hairPartName:find("hair_fiber_", 1, true) ~= nil
+				local protectedHairPart = hairAsset and (
+					hairPartName:find("hair_trim_", 1, true) ~= nil
+					or hairPartName:find("hairpin", 1, true) ~= nil
+					or hairPartName:find("binyeo", 1, true) ~= nil
+					or hairPartName:find("comb_", 1, true) ~= nil
+					or hairPartName:find("ribbon", 1, true) ~= nil
+					or hairPartName:find("hair_tie", 1, true) ~= nil
+					or hairPartName:find("braid_tie", 1, true) ~= nil
+					or hairPartName:find("jade_tip", 1, true) ~= nil
+					or hairPartName:find("jasmine", 1, true) ~= nil
+					or hairPartName:find("flower", 1, true) ~= nil
+					or part.Material == Enum.Material.Metal
+					or (assetName == cultureHair and not explicitHairFiber))
 				-- [색상 지도 없는 경우] TextureID만 가져온 헤어는 SurfaceAppearance 경로를
 				-- 지나지 않는다. 머리카락 메시의 원본 TextureID를 유지한 채 색상 배율만 적용한다.
 				-- PBR SurfaceAppearance가 있는 모델은 아래 기존 PBR 분기에서 처리한다.
 				if npcOutfit and not surface and part:IsA("MeshPart") and part.TextureID ~= ""
 					and part.MaterialVariant == "" and string.sub(assetName, 1, 5) == "hair_" then
 					local hairTint = model:GetAttribute("NpcHairTint")
-					if typeof(hairTint) == "Color3" then
+					if typeof(hairTint) == "Color3" and not protectedHairPart then
 						-- [원본 머리색 보호] 이미 색이 있는 텍스처에는 어두운 배율을 중복 적용하지 않는다.
 						local pale = part.Color.R >= 0.90 and part.Color.G >= 0.90 and part.Color.B >= 0.90
 							and math.max(part.Color.R, part.Color.G, part.Color.B)
 								- math.min(part.Color.R, part.Color.G, part.Color.B) <= 0.08
-						if pale then
+						if explicitHairFiber or pale then
 							-- [흰 머리 문제 · 2026-11-29 오너: "주민 헤어 색은 왜 다 흰색이냐"] 흰 텍스처는 색을 입혀 쓰라고
 							-- 만든 원본이다. 예전엔 15%만 섞어 거의 흰색으로 남았다. 이제 정한 머리색을 그대로 곱한다.
 							part.Color = hairTint:Lerp(Color3.new(1, 1, 1), 0.12)
@@ -1756,7 +1989,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					local sourceTint = surface.Color
 					local paleOutfitSurface = sourceTint.R >= 0.90 and sourceTint.G >= 0.90 and sourceTint.B >= 0.90
 						and math.max(sourceTint.R, sourceTint.G, sourceTint.B) - math.min(sourceTint.R, sourceTint.G, sourceTint.B) <= 0.08
-					if string.sub(assetName, 1, 5) == "hair_" then
+					if hairAsset and not protectedHairPart then
 						local hairTint = model:GetAttribute("NpcHairTint")
 						if typeof(hairTint) == "Color3" then
 							-- [PBR 헤어] 컬러맵 자체의 머리색을 살리고 밝은 무채색 배율에만 약한 개인색을 섞는다.
@@ -1765,7 +1998,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 							local pale = base.R >= 0.90 and base.G >= 0.90 and base.B >= 0.90
 								and math.max(base.R, base.G, base.B)
 									- math.min(base.R, base.G, base.B) <= 0.08
-							if pale then
+							if explicitHairFiber or pale then
 								surface.Color = hairTint:Lerp(Color3.new(1, 1, 1), 0.12) -- 흰 PBR 헤어도 정한 색을 그대로
 							end
 						end
@@ -1961,6 +2194,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					end
 				-- [직업 실물 도구] Cargo/Relics 원본 금속·목재·직물과 PBR을 보존한다.
 				-- 기존 People 보조 스킨용 무채색 보정은 작업 도구에는 적용하지 않는다.
+				elseif protectedHairPart then
+					-- 명시적 장식 및 미분리 문화권 헤어는 원본 재질을 유지한다.
 				elseif not textured and not jobProp and string.sub(assetName, 1, 4) ~= "cc0_" then
 					local meshName = (assetName .. "_" .. part.Name):lower()
 					local armor = meshName:find("pauldron", 1, true) or meshName:find("plate", 1, true)
@@ -1996,7 +2231,10 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					local faded = (neutral and part.Color.R > 0.87) or (hair and defaultImportGray)
 					-- [기존 채색 보존] 이미 컬러가 들어간 메시를 황토색으로 몰아넣지 않는다.
 					-- 원본 색상 누락만 복구한다. 무텍스처라도 이미 유색인 주민 머리는 다시 어둡게 하지 않는다.
-					if faded or (npcOutfit and not hair and (ribbon or headwear)) then
+					if npcOutfit and explicitHairFiber and hair then
+						local hairTint = model:GetAttribute("NpcHairTint")
+						if typeof(hairTint) == "Color3" then part.Color = hairTint:Lerp(Color3.new(1, 1, 1), 0.12) end
+					elseif faded or (npcOutfit and not hair and (ribbon or headwear)) then
 						part.Color = part.Color:Lerp(tint,
 							if hair and faded then 0.90
 							elseif ribbon or headwear then 0.38 else 0.78)
@@ -2017,21 +2255,33 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			if cultureSlots[assetName] then
 				local previous = model:FindFirstChild("R15Asset_" .. cultureSlots[assetName] .. "_" .. boneName)
 				if previous then previous:Destroy(); merged += 1 end
+				local common = string.gsub(assetName, "_female$", "")
+				common = string.gsub(common, "_male$", "")
+				if common ~= assetName then
+					local old = model:FindFirstChild("R15Asset_" .. common .. "_" .. boneName)
+					if old then old:Destroy(); merged += 1 end
+				end
 			end
 			if string.sub(assetName, 1, 7) == "outfit_" then garmentVisible += 1 end
-			if assetName == "hair_beard" or string.sub(assetName, 1, 4) == "acc_"
+			if beardFit or string.sub(assetName, 1, 4) == "acc_"
 				or string.sub(assetName, 1, 4) == "cc0_" then accessoryVisible += 1 end
 			-- [실물 확인] 실제 장착된 메시 종류를 읽을 수 있게 남긴다. 저장·경제 데이터와 무관하다.
-			if npcOutfit and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" then
+			if npcOutfit and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" and not beardFit then
 				-- [교체 헤어 정리] 새 머리 장착을 확인한 뒤에만 기존 실물 헤어 슬롯을 제거한다.
 				-- 로드 실패 시 기존 머리를 보존한다.
 				for _, previous in model:GetChildren() do
 					if previous:IsA("Model") and string.sub(previous.Name, 1, 14) == "R15Asset_hair_"
-						and string.find(previous.Name, "hair_beard", 1, true) == nil and previous.Name ~= slotName then previous:Destroy() end
+						and string.find(previous.Name, "hair_beard", 1, true) == nil
+						and not NPC_BEARD_FIT[string.match(previous.Name, "^R15Asset_(hair_[%w_]+)_Head$") or ""] and previous.Name ~= slotName then previous:Destroy() end
 				end
 				model:SetAttribute("NpcVisibleHairMesh", assetName)
-			elseif npcOutfit and (string.sub(assetName, 1, 4) == "acc_" or string.sub(assetName, 1, 4) == "cc0_") then
-				model:SetAttribute("NpcVisibleAccessoryMesh", assetName)
+			elseif npcOutfit and beardFit then
+				-- 새 수염의 실제 장착 성공 후에만 기존 수염 슬롯을 정리한다.
+				for _, previous in model:GetChildren() do
+					if previous:IsA("Model") and previous.Name ~= slotName
+						and NPC_BEARD_FIT[string.match(previous.Name, "^R15Asset_(hair_[%w_]+)_Head$") or ""] then previous:Destroy() end
+				end
+				model:SetAttribute("NpcVisibleBeardMesh", assetName)
 			end
 		else
 			-- [진단] 예전에는 어떤 런타임 오류든 fit_failed 한 단어로 숨겼다.
@@ -2052,7 +2302,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local wornHair = nil
 		for _, worn in model:GetChildren() do
 			if worn:IsA("Model") and string.sub(worn.Name, 1, 14) == "R15Asset_hair_"
-				and not string.find(worn.Name, "hair_beard", 1, true) then
+				and not string.find(worn.Name, "hair_beard", 1, true)
+				and not NPC_BEARD_FIT[string.match(worn.Name, "^R15Asset_(hair_[%w_]+)_Head$") or ""] then
 				for _, mesh in worn:GetDescendants() do
 					if mesh:IsA("BasePart") and mesh.Transparency < 0.95 and mesh.LocalTransparencyModifier < 0.95 then
 						wornHair = worn
@@ -2153,7 +2404,11 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				if worn:IsA("Model") and worn.Name ~= selectedSlot
 					and (string.sub(worn.Name, 1, 13) == "R15Asset_cc0_"
 						or string.sub(worn.Name, 1, 13) == "R15Asset_acc_") then
-					worn:Destroy()
+					-- 원거리에서 선택 해제된 기존 무료 장신구는 아래 LOD 구간에서 숨기고 재사용한다.
+					if not (UserInputService.TouchEnabled and detailLimit == 3
+						and string.sub(worn.Name, 1, 13) == "R15Asset_cc0_") then
+						worn:Destroy()
+					end
 				end
 			end
 		end
@@ -2180,15 +2435,61 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				end
 			end
 		end
+		local crownVisible = false
+		for _, name in { "R15Asset_cc0_crown_Head", "R15Asset_cc0_crown_ornate_Head" } do
+			local crown = model:FindFirstChild(name)
+			if crown then
+				for _, mesh in crown:GetDescendants() do
+					if mesh:IsA("BasePart") and mesh.Transparency < 0.95 and mesh.LocalTransparencyModifier < 0.95 then
+						crownVisible = true
+						break
+					end
+				end
+			end
+			if crownVisible then break end
+		end
 		for _, piece in model:GetChildren() do
 			if piece:IsA("BasePart") and piece.Name == "Hat" then
-				if featherVisible then
+				if crownVisible then
+					piece.Transparency = 1
+				elseif featherVisible then
 					piece.Transparency = if piece:GetAttribute("NpcHatCrown") == true then 0 else 1
 				else
 					piece.Transparency = 0
 				end
 			end
 		end
+	end
+	-- [기존 장신구 실측] 교체/거리 숨김이 끝난 뒤 살아 있는 가시 슬롯만 다시 집계한다.
+	-- 선택 시점이나 신규 복제 결과만 기록하면 기존 슬롯 복귀와 실패 시 이전 이름이 남는다.
+	if npcOutfit then
+		accessoryVisible = 0
+		local visibleAccessory = nil
+		local selectedSlot = accessory and ("R15Asset_" .. accessory[1] .. "_" .. accessory[2])
+		local preferredVisible = false
+		for _, worn in model:GetChildren() do
+			if worn:IsA("Model") then
+				local wornAsset = string.match(worn.Name, "^R15Asset_(.+)_[^_]+$")
+				local isAccessory = wornAsset and (string.sub(wornAsset, 1, 4) == "acc_"
+					or string.sub(wornAsset, 1, 4) == "cc0_")
+				if isAccessory or NPC_BEARD_FIT[wornAsset or ""] then
+					for _, part in worn:GetDescendants() do
+						if part:IsA("BasePart") and part.Transparency < 0.95 and part.LocalTransparencyModifier < 0.95 then
+							accessoryVisible += 1
+							if isAccessory and (worn.Name == selectedSlot or not preferredVisible
+								and (not visibleAccessory or wornAsset < visibleAccessory)) then
+								visibleAccessory = wornAsset
+								preferredVisible = worn.Name == selectedSlot
+							end
+							break
+						end
+					end
+				end
+			end
+		end
+		model:SetAttribute("NpcVisibleAccessoryMesh", visibleAccessory)
+		model:SetAttribute("NpcExternalAccessorySelected", if visibleAccessory
+			and string.sub(visibleAccessory, 1, 4) == "cc0_" then visibleAccessory else nil)
 	end
 	-- [검증용 진단] 저장·경제와 무관한 표시 상태. 근거리(detailLimit 99) 생략은 0이어야 한다.
 	model:SetAttribute("OutfitVisibleCount", visibleCount)
@@ -2238,7 +2539,11 @@ function Pose.work(model, kind, t, moving)
 		workSmooth[model] = st
 	end
 	local interval = now - st.at
-	local changing = st.kind ~= kind or st.moving ~= (moving == true) or interval > 0.3
+	local actionBlend = r15ActionBlends[model]
+	local fromWalk = not moving and actionBlend and actionBlend.initialized and actionBlend.state == "walk" and model.Name == "Villager"
+	local changing = st.kind ~= kind or st.moving ~= (moving == true) or interval > 0.3 or fromWalk
+	-- 제자리 작업이 보행을 끝냈으면 같은 보행 상태로 돌아와도 이전 작업 자세에서 새로 전환한다.
+	if fromWalk then actionBlend.initialized = false end
 	if changing then
 		for _, joint in m do
 			if joint and (joint:IsA("Motor6D") or joint:IsA("AnimationConstraint")) then
@@ -2256,6 +2561,9 @@ function Pose.work(model, kind, t, moving)
 	table.clear(touched)
 	local function set(motor, cf)
 		if not motor then return end
+		-- 이동 업무의 손·허리만 바꾸며 이미 계산한 지지발과 무릎은 덮어쓰지 않는다.
+		if moving and (motor == m.leftLeg or motor == m.rightLeg or motor == m.leftKnee
+			or motor == m.rightKnee or motor == m.leftAnkle or motor == m.rightAnkle or motor == m.root) then return end
 		if motor == m.leftArm or motor == m.rightArm then
 			-- [연속 관절 회전] 후방(-X)으로 작성된 작업 팔 모션을 전방(+X)으로 매끄럽게 매핑한다.
 			-- 음수 -0.30에서만 갑자기 0.60rad 뛰던 임계값 반전을 제거한다.
@@ -2281,6 +2589,7 @@ function Pose.work(model, kind, t, moving)
 		set(m.root, CFrame.identity)
 		set(m.leftArm, A(-0.12, 0, 0.08)); set(m.rightArm, A(-0.12, 0, -0.08))
 		set(m.leftElbow, A(-0.15, 0, 0)); set(m.rightElbow, A(-0.15, 0, 0))
+		set(m.leftWrist, CFrame.identity); set(m.rightWrist, CFrame.identity)
 		set(m.waist, CFrame.identity); set(m.neck, CFrame.identity)
 	end
 	if kind == "carry" then
@@ -2289,8 +2598,9 @@ function Pose.work(model, kind, t, moving)
 		set(m.leftArm, A(0.95, 0, 0.12)); set(m.rightArm, A(0.95, 0, -0.12))
 		set(m.leftElbow, A(-0.38, 0, 0)); set(m.rightElbow, A(-0.38, 0, 0))
 		-- [하역꾼·짐꾼] 상체만 짐의 무게를 받는 자세로 숙이고 보행·발 접지는 유지한다.
-		set(m.waist, A(if moving then 0.16 else 0.10, 0, 0))
-		set(m.neck, A(if moving then -0.08 else -0.04, 0, 0))
+		local burden = if model:GetAttribute("LogisticsLoaded") == true then 1 elseif model:GetAttribute("MotionStyle") == "heavy" then 0.8 else 0.45
+		set(m.waist, A((if moving then 0.10 else 0.06) + burden * 0.10, 0, 0))
+		set(m.neck, A(-(if moving then 0.04 else 0.02) - burden * 0.05, 0, 0))
 	elseif kind == "look" then
 		-- 손을 흔들다 둘러보기로 돌아왔을 때 팔이 허공에 남지 않도록 중립으로 복귀.
 		if not moving then
@@ -2321,8 +2631,12 @@ function Pose.work(model, kind, t, moving)
 		set(m.leftArm, A(-1.0 - s * 0.5, 0, 0.1)); set(m.rightArm, A(-1.0 - s * 0.5, 0, -0.1))
 		set(m.leftKnee, A(-0.15, 0, 0)); set(m.rightKnee, A(-0.15, 0, 0))
 	elseif kind == "stir" then
-		set(m.rightArm, A(-1.0 + math.sin(t * 3) * 0.15, 0, 0.15 * math.cos(t * 3))); set(m.rightElbow, A(-0.8, 0, 0))
-		set(m.leftArm, A(-0.2, 0, 0.35)); set(m.waist, A(0.18, 0, 0))
+		-- [양손 조리] 왼손의 그릇을 받치는 자세와 오른손의 젓는 궤도를 분리한다.
+		local stir = t * 3
+		set(m.rightArm, A(-1.0 + math.sin(stir) * 0.15, 0, -0.16 + 0.10 * math.cos(stir)))
+		set(m.rightElbow, A(-0.8 + math.sin(stir) * 0.08, 0, 0))
+		set(m.leftArm, A(-0.82, 0, 0.18)); set(m.leftElbow, A(-0.98, 0, 0))
+		set(m.waist, A(0.18, 0, 0))
 	elseif kind == "sit" or kind == "fish" then
 		set(m.root, CFrame.new(0, -1.1, 0))
 		set(m.leftLeg, A(1.45, 0, 0.05)); set(m.rightLeg, A(1.45, 0, -0.05))
@@ -2569,7 +2883,8 @@ function Pose.work(model, kind, t, moving)
 	elseif kind == "chart" then
 		local s = math.sin(t * 1.2)
 		set(m.leftArm, A(-1.2, 0, 0.35)); set(m.rightArm, A(-1.15, 0, -0.30))
-		set(m.rightElbow, A(-0.95 + s * 0.25, 0, 0)); set(m.neck, A(0.15, s * 0.16, 0))
+		set(m.leftElbow, A(-1.05, 0, 0)); set(m.rightElbow, A(-0.95 + s * 0.18, 0, 0))
+		set(m.neck, A(0.15, s * 0.16, 0))
 	elseif kind == "knot" then
 		local s = math.sin(t * 3.3)
 		set(m.leftArm, A(-1.1, 0, 0.18 + s * 0.08)); set(m.rightArm, A(-1.1, 0, -0.18 - s * 0.08))
@@ -2775,9 +3090,11 @@ function Pose.work(model, kind, t, moving)
 		set(m.leftKnee, A(-0.35, 0, 0))
 	elseif kind == "push_cart" then
 		local beat = math.sin(t * 1.6)
-		set(m.leftArm, A(1.08 + beat * 0, 0, 0.22))
-		set(m.rightArm, A(1.08 + beat * 0, 0, -0.22))
-		set(m.rightElbow, A(-0.85 + beat * 0.12, 0, 0))
+		-- [양손 수레] 동일한 팔꿈치 하중으로 손잡이를 받치는 자세를 유지한다.
+		local cartElbow = -0.85 + beat * 0.035
+		set(m.leftArm, A(1.08, 0, 0.22))
+		set(m.rightArm, A(1.08, 0, -0.22))
+		set(m.leftElbow, A(cartElbow, 0, 0)); set(m.rightElbow, A(cartElbow, 0, 0))
 		set(m.waist, A(0.24 + beat * 0.06, beat * 0.06, 0))
 		set(m.neck, A(0.1, math.sin(t * 0.65) * 0.11, 0))
 		set(m.leftKnee, A(-0.13, 0, 0))
@@ -2834,6 +3151,8 @@ function Pose.work(model, kind, t, moving)
 	end
 	-- 온몸 거들기: 팔만 움직이지 않고 무릎·허리·체중도 일에 맞춰 같이 움직인다(더해서 곱한다)
 	local function add(motor, cf)
+		if moving and (motor == m.leftLeg or motor == m.rightLeg or motor == m.leftKnee
+			or motor == m.rightKnee or motor == m.leftAnkle or motor == m.rightAnkle or motor == m.root) then return end
 		if motor then
 			motor.Transform = motor.Transform * cf
 			touched[motor] = true
@@ -2870,8 +3189,10 @@ function Pose.work(model, kind, t, moving)
 		local tempo = if profession == "smith" or profession == "carpenter" or profession == "shipwright" then 2.5
 			elseif profession == "tailor" or profession == "clerk" or profession == "royal_scribe" then 1.65
 			elseif profession == "fisher" or profession == "docker" then 1.9 else 2.05
-		local beat = math.sin(t * tempo + (model:GetAttribute("MotionPersonality") or 1) * 0.8)
-		local settle = math.max(0, beat)
+		local persona = math.clamp(tonumber(model:GetAttribute("MotionPersonality")) or 1, 1, 3)
+		local beat = math.sin(t * tempo * (0.92 + persona * 0.04) + persona * 0.8)
+		-- 손은 직업의 원래 주기를 유지하고 체중 이동만 개인별 강도로 표현한다.
+		local settle = math.max(0, beat) * (0.82 + persona * 0.06)
 		add(m.root, CFrame.new(0, -0.025 * settle, 0.015 * beat))
 		add(m.waist, A(0.035 * settle, 0.035 * beat, 0))
 		add(m.neck, A(-0.035 * settle, 0.045 * beat, 0))
@@ -2904,6 +3225,29 @@ function Pose.work(model, kind, t, moving)
 		add(m.root, CFrame.new(w * 0.05, 0, 0))
 		add(m.waist, A(0, 0, -w * 0.025))
 	end
+	-- 손목은 도구를 쥔 자세, 힘을 쓰는 순간, 대화 제스처에 따라 팔꿈치보다 늦게 반응한다.
+	local handBeat = math.sin(t * 2.1 - 0.45)
+	if kind == "carry" or kind == "push_cart" then
+		set(m.leftWrist, A(0.08, 0, -0.04)); set(m.rightWrist, A(0.08, 0, 0.04))
+	elseif kind == "stir" then
+		-- 받침 손은 고정하고 실제 젓는 손만 같은 동작 주기로 회전한다.
+		set(m.leftWrist, A(0.04, 0, -0.035))
+		set(m.rightWrist, A(math.sin(t * 3 - 0.35) * 0.10, math.cos(t * 3) * 0.06, 0.035))
+	elseif kind == "read" or kind == "chart" or kind == "write" then
+		local page = if kind == "read" then math.max(0, math.sin(t * 1.15))
+			elseif kind == "chart" then math.sin(t * 1.2) else math.sin(t * 6)
+		set(m.leftWrist, A(0.04, 0, -0.035))
+		set(m.rightWrist, A(page * 0.07, page * 0.035, 0.035))
+	elseif kind == "hammer" or kind == "hoe" or kind == "saw" or kind == "forge" then
+		set(m.leftWrist, A(0.035 * handBeat, 0, -0.035))
+		set(m.rightWrist, A(0.13 * handBeat, 0.045 * handBeat, 0.035))
+	elseif kind == "pack" or kind == "unload" or kind == "lift" or kind == "stack" then
+		set(m.leftWrist, A(0.08 * handBeat, 0, -0.04)); set(m.rightWrist, A(0.08 * handBeat, 0, 0.04))
+	elseif kind == "talk" or kind == "offer" or kind == "wave" or kind == "bargain" then
+		if not moving or touched[m.rightArm] then set(m.rightWrist, A(0.12 * handBeat, 0.06 * handBeat, 0.05)) end
+	elseif not moving and busy then
+		set(m.leftWrist, A(0.045 * handBeat, 0, -0.025)); set(m.rightWrist, A(-0.075 * handBeat, 0, 0.025))
+	end
 	-- [관절별 감쇠] 큰 각도 변화는 회전 속도를 제한하고, 작은 변위는 프레임 독립 지수보간한다.
 	-- 시선은 천천히, 팔과 무릎은 빠르게 반응하며 보행 중 발목·무릎은 원래 접지 주기를 보존한다.
 	for _, joint in m do
@@ -2916,8 +3260,10 @@ function Pose.work(model, kind, t, moving)
 			if prev and not gaitJoint and (not moving or touched[joint]) then
 				local head = joint == m.neck
 				local body = joint == m.waist or joint == m.root
-				local rate = if head then 9 elseif body then 11
-					elseif joint == m.leftArm or joint == m.rightArm then 15 else 14
+				local rate = if head then 17 elseif body then 15
+					elseif joint == m.leftWrist or joint == m.rightWrist then 28
+					elseif joint == m.leftElbow or joint == m.rightElbow then 25
+					elseif joint == m.leftArm or joint == m.rightArm then 22 else 15
 				local maxTurnPerSecond = if head then 4.5 elseif body then 5.5 else 9
 				local alpha = 1 - math.exp(-rate * dt)
 				local _, angle = (prev:ToObjectSpace(target)):ToAxisAngle()
@@ -2987,7 +3333,7 @@ end
 -- 게임의 공격 판정·스킬 수치·저장 구조는 변경하지 않는다.
 -- state: idle, walk, run, attack, shoot, reload, guard, hurt, cheer, talk
 -- progress: 동작 진행률(0~1), t: 누적 시간(초)
-function Pose.makeR15Action(model, state, progress, t, moveEffort)
+function Pose.makeR15Action(model, state, progress, t, moveEffort, gazeLead)
 	local m = rigMotors[model]
 	if not m then return false end
 	if UserInputService.TouchEnabled and model:GetAttribute("NpcAssetProfile") then
@@ -3024,7 +3370,7 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort)
 			previousPose[joint] = joint.Transform
 		end
 	end
-	if blend.state ~= state or not blend.initialized then
+	if blend.state ~= state or not blend.initialized or (model.Name == "Villager" and blend.lastPoseTime and blendTime - blend.lastPoseTime > 0.3) then
 		-- [일·보행 연속성] 이전 액션 캐시가 아닌 현재 실제 관절 자세를 기준으로 전환한다.
 		-- 직전 프레임에 작업 모션이 겹쳐도 팔과 발목이 과거 자세로 되튀지 않는다.
 		local from = {}
@@ -3087,6 +3433,11 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort)
 		local companionRun = run and companionMove
 		-- [실제 이동 연동] 느리게 접근하면 팔·발걸음이 줄고 전속력에서만 크게 뛴다.
 		local speedStride = if companionMove then 0.42 + 0.58 * math.clamp(tonumber(moveEffort) or 1, 0.12, 1) else 1
+		if not companionMove and moveEffort ~= nil then
+			local wanted = math.clamp(tonumber(moveEffort) or 1, 0.12, 1)
+			blend.gaitEffort = (blend.gaitEffort or wanted) + (wanted - (blend.gaitEffort or wanted)) * (1 - math.exp(-12 * turnDt))
+			speedStride = 0.42 + 0.58 * blend.gaitEffort
+		end
 		-- [발걸음] 걷기·달리기 모두 이동거리로 받은 위상을 사용한다.
 		local w = time
 		local s, c = math.sin(w), math.cos(w)
@@ -3095,25 +3446,35 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort)
 		local kneeAmp = (if run then 1.22 else 0.84) * stride * (if companionRun then 1.15 else 1) * speedStride
 		-- [동료 축발] 관절 각도를 일정하게 왕복시키는 인형식 보행 대신 착지-밀기-들기 위상을 나눈다.
 		local pushL, pushR = math.max(0, -s), math.max(0, s)
-		set(m.leftLeg, A(s * amp + (if companionRun then -pushL * 0.10 else 0), 0, 0))
-		set(m.rightLeg, A(-s * amp + (if companionRun then -pushR * 0.10 else 0), 0, 0))
+		-- [주민 지지발] 발 들기(sin)와 다리 전후 이동(-cos)을 분리한다.
+		-- 들린 발은 뒤에서 앞으로, 지지발은 앞에서 뒤로만 이동하며 기존 거리 기반 주기를 유지한다.
+		local residentWalk = model.Name == "Villager" and not companionMove and not run and moveEffort ~= nil
+		local hipSwing = if residentWalk then -c else s
+		set(m.leftLeg, A(hipSwing * amp + (if companionRun then -pushL * 0.10 else 0), 0, 0))
+		set(m.rightLeg, A(-hipSwing * amp + (if companionRun then -pushR * 0.10 else 0), 0, 0))
 		-- 무릎은 다리가 앞으로 나올 때 접힌다 (R15 무릎은 음수 방향이 접힘)
 		-- [실제 발 내딛기] 다리가 전방으로 스윙할 때만 무릎이 접히고
 		-- 착지·후방 밀기 때는 펴진다. 독립 코사인 위상으로 생기던 역관절을 방지한다.
 		local liftL, liftR = math.max(0, s), math.max(0, -s)
 		set(m.leftKnee, A(-(0.06 + liftL * kneeAmp * 0.78), 0, 0))
 		set(m.rightKnee, A(-(0.06 + liftR * kneeAmp * 0.78), 0, 0))
-		-- [착지 발목] 이동 중 발끝이 지면에 박히지 않도록 들린 발만 더 굽힌다.
-		set(m.leftAnkle, A(-s * 0.13 + liftL * 0.19 + (if companionRun then pushL * 0.12 else 0), 0, 0))
-		set(m.rightAnkle, A(s * 0.13 + liftR * 0.19 + (if companionRun then pushR * 0.12 else 0), 0, 0))
+		-- [주민 발 하중] 기존 거리 기반 위상에서 뒤꿈치 착지와 발끝 밀기를 분리한다.
+		-- 전방 스윙 종료/시작에 각각 부드러운 회전 봉우리를 두고 중간 지지에서는 기존 자세를 보존한다.
+		-- 실제 위치·충돌 판정·동료 및 전투 캐릭터의 보행은 변경하지 않는다.
+		local residentRoll = if model.Name == "Villager" and not companionMove then stride * speedStride * (if run then 0.65 else 1) else 0
+		local heelL, toeL = math.max(0, -c)^4, math.max(0, c)^4
+		local rollL = (toeL * 0.16 - heelL * 0.10) * residentRoll
+		local rollR = (heelL * 0.16 - toeL * 0.10) * residentRoll
+		set(m.leftAnkle, A(-s * 0.13 + liftL * 0.19 + (if companionRun then pushL * 0.12 else 0) + rollL, 0, 0))
+		set(m.rightAnkle, A(s * 0.13 + liftR * 0.19 + (if companionRun then pushR * 0.12 else 0) + rollR, 0, 0))
 		-- 반대 다리와 교차하는 팔. 앞팔은 충분히 나가되 뒤팔은 짧게 흔들어
 		-- 뒤로 과하게 꺾이거나 등 뒤에 고정돼 보이지 않게 한다 (R15 전방 = 양의 X 회전).
 		-- [팔-다리 역위상] 짧은 후방 스윙 때문에 교차가 사라진 회귀 수정. 팔 전후 비대칭은 유지한다.
 		-- [실제 스튜디오 회귀] 노인·중갑병의 짧은 보폭에서도 팔·반대 다리 교차가 식별되도록 조절한다.
 		local armForward = (if run then 0.90 else 0.68) * stride * (if companionRun then 1.18 else 1) * speedStride
 		local armBack = (if run then 0.49 else 0.42) * stride * (if companionRun then 1.1 else 1) * speedStride
-		local leftForward, rightForward = math.max(0, -s), math.max(0, s)
-		local leftBack, rightBack = math.max(0, s), math.max(0, -s)
+		local leftForward, rightForward = math.max(0, -hipSwing), math.max(0, hipSwing)
+		local leftBack, rightBack = math.max(0, hipSwing), math.max(0, -hipSwing)
 		set(m.leftArm, A(leftForward * armForward - leftBack * armBack, 0, 0.06))
 		set(m.rightArm, A(rightForward * armForward - rightBack * armBack, 0, -0.06))
 		-- 팔꿈치는 앞에 나오는 팔만 확실히 접고 뒤팔은 가볍게 구부린다.
@@ -3121,18 +3482,51 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort)
 		local elbowBack = if run then 0.38 else 0.15
 		set(m.leftElbow, A(-(elbowBack + (elbowFront - elbowBack) * leftForward), 0, 0))
 		set(m.rightElbow, A(-(elbowBack + (elbowFront - elbowBack) * rightForward), 0, 0))
+		-- 팔꿈치보다 늦게 따라오는 손목과 뒤꿈치-발끝의 하중 전달. 실제 루트 이동은 그대로 둔다.
+		local wristLag = math.sin(w - 0.45) * 0.085 * stride * speedStride
+		set(m.leftWrist, A(wristLag, 0, -0.025)); set(m.rightWrist, A(-wristLag, 0, 0.025))
 		-- [지면 접지] 과도한 수직 바운스를 줄이고 하중 이동은 무릎·발목에 분산한다.
 		local bob = (math.cos(2 * w) * 0.5 + 0.5)
-			* (if companionMove then 0.022 elseif run then 0.095 else 0.04) * stride
+			* (if companionMove then 0.022 elseif run then 0.095 else 0.04) * stride * speedStride
 		-- 동료는 착지 순간 골반을 높이 띄우지 않는다. 비주얼 요철은 무릎·발목이 담당한다.
 		local lean = if motionStyle == "elder" then 0.12 elseif motionStyle == "nimble" then -0.06 else 0
 		-- [유기적 질주] 발이 지면을 차는 순간 골반 회전·어깨 반작용·시선 안정화를 각기 다른 위상으로 준다.
-		local pelvisShift = if companionRun then s * 0.055 * stride else 0
+		local pelvisShift = if companionRun then s * 0.055 * stride else s * 0.025 * stride * speedStride
 		set(m.root, CFrame.new(pelvisShift, bob, 0) * A((if companionRun then -0.20 elseif run then -0.13 else -0.03) + lean,
 			s * (if companionRun then 0.12 else 0.08), s * (if companionRun then 0.06 else 0.03)))
 		set(m.waist, A((if companionRun then -0.10 elseif run then -0.04 else 0) - lean * 0.4,
 			-s * (if companionRun then 0.20 else 0.13), s * (if companionRun then 0.055 else 0)))
 		set(m.neck, A(if run then 0.085 else 0, s * (if companionRun then 0.052 else 0.035), -s * (if companionRun then 0.028 else 0)))
+		-- [주민 경사지] 기존 보행 자세에만 제한된 지지발 회전과 무릎·골반 보정을 적용한다.
+		-- 이동 경로/물리 루트/동료 및 전투 자세는 건드리지 않는다.
+		if model.Name == "Villager" and not companionMove and not run and moveEffort ~= nil then
+			local normalL = model:GetAttribute("ResidentGroundLeft")
+			local normalR = model:GetAttribute("ResidentGroundRight")
+			local difference = model:GetAttribute("ResidentGroundDifference")
+			local hasGround = typeof(normalL) == "Vector3" and typeof(normalR) == "Vector3" and type(difference) == "number"
+			if hasGround or blend.groundLeft then
+				local alphaGround = 1 - math.exp(-10 * turnDt)
+				blend.groundLeft = (blend.groundLeft or Vector3.yAxis):Lerp(if hasGround then normalL else Vector3.yAxis, alphaGround)
+				blend.groundRight = (blend.groundRight or Vector3.yAxis):Lerp(if hasGround then normalR else Vector3.yAxis, alphaGround)
+				blend.groundDifference = (blend.groundDifference or 0) + ((if hasGround then math.clamp(difference, -0.5, 0.5) else 0) - (blend.groundDifference or 0)) * alphaGround
+				local frame = model:GetPivot()
+				local nl = frame:VectorToObjectSpace(blend.groundLeft)
+				local nr = frame:VectorToObjectSpace(blend.groundRight)
+				local plantL, plantR = 1 - liftL, 1 - liftR
+				local pitchL = math.clamp(math.atan2(nl.Z, math.max(nl.Y, 0.7)), -0.22, 0.22) * plantL
+				local pitchR = math.clamp(math.atan2(nr.Z, math.max(nr.Y, 0.7)), -0.22, 0.22) * plantR
+				local rollL = math.clamp(math.atan2(-nl.X, math.max(nl.Y, 0.7)), -0.18, 0.18) * plantL
+				local rollR = math.clamp(math.atan2(-nr.X, math.max(nr.Y, 0.7)), -0.18, 0.18) * plantR
+				local stepDelta = blend.groundDifference
+				local kneeL = math.max(0, stepDelta) * 0.28 * plantL
+				local kneeR = math.max(0, -stepDelta) * 0.28 * plantR
+				if m.leftAnkle then m.leftAnkle.Transform *= A(pitchL * (if m.leftAnkle:GetAttribute("NpcPitchSign") == -1 then -1 else 1), 0, rollL) end
+				if m.rightAnkle then m.rightAnkle.Transform *= A(pitchR * (if m.rightAnkle:GetAttribute("NpcPitchSign") == -1 then -1 else 1), 0, rollR) end
+				if m.leftKnee then m.leftKnee.Transform *= A(-kneeL * (if m.leftKnee:GetAttribute("NpcPitchSign") == -1 then -1 else 1), 0, 0) end
+				if m.rightKnee then m.rightKnee.Transform *= A(-kneeR * (if m.rightKnee:GetAttribute("NpcPitchSign") == -1 then -1 else 1), 0, 0) end
+				if m.root then m.root.Transform *= CFrame.new(0, -math.max(kneeL, kneeR) * 0.35, 0) * A(0, 0, math.clamp(stepDelta * 0.12, -0.06, 0.06)) end
+			end
+		end
 		-- [몸 좌우 기울기] 착지한 쪽에 허리 힘을 싣고 목으로 균형을 잡는다.
 		if m.waist then m.waist.Transform = m.waist.Transform * A(0, 0, -s * 0.024) end
 		if m.neck then m.neck.Transform = m.neck.Transform * A(0, 0, s * 0.014) end
@@ -3179,8 +3573,15 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort)
 	-- [선행 시선·후행 상체] 역할과 관계없이 기존 이동·대기 자세 위에 작은 회전 반작용만 합성한다.
 	if state == "idle" or state == "walk" or state == "run" then
 		local turn = blend.turn or 0
-		if m.neck then m.neck.Transform = m.neck.Transform * A(0, -turn * 0.85, 0) end
-		if m.waist then m.waist.Transform = m.waist.Transform * A(0, -turn * 0.42, 0) end
+		if state == "idle" then
+			set(m.leftWrist, A(math.sin(time * 0.9 - 0.45) * 0.025, 0, -0.02))
+			set(m.rightWrist, A(-math.sin(time * 0.9 - 0.45) * 0.025, 0, 0.02))
+		end
+		-- [주민 선행 시선] 다음 승인된 경로 구간을 바라보되 기존 몸통 회전과 발 접지는 그대로 둔다.
+		-- 선택 인자이므로 다른 호출자와 전투 자세에는 영향을 주지 않는다.
+		local lead = if state == "walk" and model.Name == "Villager" then math.clamp(tonumber(gazeLead) or 0, -0.45, 0.45) else 0
+		if m.neck then m.neck.Transform = m.neck.Transform * A(0, math.clamp(-turn * 0.85 + lead, -0.55, 0.55), 0) end
+		if m.waist then m.waist.Transform = m.waist.Transform * A(0, math.clamp(-turn * 0.42 + lead * 0.25, -0.30, 0.30), 0) end
 		if m.leftLeg then m.leftLeg.Transform = m.leftLeg.Transform * A(0, turn * 0.14, 0) end
 		if m.rightLeg then m.rightLeg.Transform = m.rightLeg.Transform * A(0, turn * 0.14, 0) end
 	end
@@ -3195,7 +3596,7 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort)
 	local poseDt = math.clamp(turnDt, 0, 1 / 20)
 	-- [모바일 관절 보간] 같은 프레임·같은 속도의 지수 계산은 관절 간 재사용한다.
 	-- 실제 보간이 필요한 속도만 계산하고 공격·전환 중에는 기존 분기를 그대로 따른다.
-	local alphaHead, alphaBody, alphaArm, alphaOther
+	local alphaHead, alphaBody, alphaArm, alphaOther, alphaElbow, alphaWrist
 	for _, joint in m do
 		if joint and (joint:IsA("Motor6D") or joint:IsA("AnimationConstraint")) then
 			local target = joint.Transform
@@ -3211,14 +3612,20 @@ function Pose.makeR15Action(model, state, progress, t, moveEffort)
 					local body = joint == m.waist
 					local alpha
 					if head then
-						alphaHead = alphaHead or (1 - math.exp(-10 * poseDt))
+						alphaHead = alphaHead or (1 - math.exp(-17 * poseDt))
 						alpha = alphaHead
 					elseif body then
-						alphaBody = alphaBody or (1 - math.exp(-12 * poseDt))
+						alphaBody = alphaBody or (1 - math.exp(-15 * poseDt))
 						alpha = alphaBody
 					elseif joint == m.leftArm or joint == m.rightArm then
-						alphaArm = alphaArm or (1 - math.exp(-19 * poseDt))
+						alphaArm = alphaArm or (1 - math.exp(-22 * poseDt))
 						alpha = alphaArm
+					elseif joint == m.leftElbow or joint == m.rightElbow then
+						alphaElbow = alphaElbow or (1 - math.exp(-25 * poseDt))
+						alpha = alphaElbow
+					elseif joint == m.leftWrist or joint == m.rightWrist then
+						alphaWrist = alphaWrist or (1 - math.exp(-28 * poseDt))
+						alpha = alphaWrist
 					else
 						alphaOther = alphaOther or (1 - math.exp(-17 * poseDt))
 						alpha = alphaOther

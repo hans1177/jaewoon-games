@@ -1484,6 +1484,38 @@ do
 	check("기존 저장 직책 숙련 기본값", S.Perk.dutyInfo(S.State.sanitize(saved), "c_halley").level == 1)
 end
 
+-- 해전 동료 직업 지원은 직책 배치와 무관하며 기존 직책 패시브와 중복 가산하지 않는다.
+do
+	local st = S.State.new("england", 1700)
+	st.companions = { "t_surgeon", "t_priest", "t_purser", "t_navigator" }
+	st.stations = {}
+	st.companionDutyXp.t_priest = 50
+	st.companionDutyXp.t_purser = 50
+	local fighter = S.Battle.playerFighter(st)
+	local duty = fighter.duty
+	check("미배치 동료 해전 지원", duty.medic == 0.05 and duty.speed == 0.01 and math.abs(duty.morale - 0.15) < 0.00001 and math.abs(duty.supplies - 0.15) < 0.00001)
+	st.stations.surgeon = "t_surgeon"
+	check("직책과 동료 지원 중복 금지", S.Battle.playerFighter(st).duty.medic == 0.05)
+	-- 최소 정수 회복량을 확실히 검사할 수 있는 독립 정산 표본.
+	local startCrew = 40
+	st.ship.crew = 1
+	st.ship.supplies = 20
+	st.morale = 40
+	st.lastBattle = {}
+	local loss = startCrew - 1
+	local treatment = math.floor(loss * duty.medic)
+	local expected = math.min(20, loss - treatment, math.floor(loss * duty.supplies))
+	S.Perk.settleNavalDuty(st, { winner = "a", duty = duty, startHull = st.ship.hull, startCrew = startCrew }, {})
+	check("상인 실제 보급 사용과 선원 회복", st.ship.supplies == 20 - expected and st.ship.crew == 1 + treatment + expected)
+	check("성직자 실제 선원 손실 기준 사기 회복", st.morale == 40 + math.floor(loss * duty.morale))
+	check("미배치 동료 숙련 성장", st.companionDutyXp.t_navigator == 1)
+	local receipts = {}
+	for _, receipt in st.lastBattle.companionSupport do receipts[receipt.field] = receipt end
+	check("해전 정산 실제 발동 증빙", receipts.medic and receipts.medic.amount == treatment and receipts.supplies and receipts.supplies.amount == expected and receipts.morale and receipts.morale.amount == math.floor(loss * duty.morale))
+	S.Perk.settleNavalDuty(st, { winner = "a", duty = duty, startHull = st.ship.hull, startCrew = st.ship.crew }, {})
+	check("손실 없는 경우 연출 없음", #st.lastBattle.companionSupport == 0)
+end
+
 -- 직책 비교는 실제 교환과 일치하고, 미리보기만으로 저장 상태를 변경하지 않는다.
 do
 	local st = S.State.new("england", 1700)
@@ -1633,6 +1665,41 @@ do
 	check("무기 숙련 실제 경험치", S.Quest.progress(st, Q.intro_mastery_1) == 1)
 	local restored = S.State.sanitize(S.State.serialize(st))
 	check("심화 의뢰 저장 복원", restored and restored.quests.active.intro_gear_1 ~= nil and restored.quests.done.intro_guild_2 == true)
+end
+
+-- [입문 의뢰 자동 정산] 실제 서버 서비스 경로의 회귀시험 (Studio 실플레이 아님).
+do
+	local st = S.State.new("england", 1700)
+	local H, Q = Registry.handlers, D.Quests.ById
+	local first, second = Q.intro_tavern_1, Q.intro_tavern_2
+	if not table.find(st.companions, "c_halley") then table.insert(st.companions, "c_halley") end
+	for station in st.stations do st.stations[station] = nil end
+	S.Quest.autoReport(st, {})
+	check("입문 자동 정산: 수락 전 지급 금지", not st.quests.done[first.id])
+	check("입문 자동 정산: 선행 잠금", H.Accept(st, { questId = second.id }) == false)
+	local coins = st.coins
+	check("입문 자동 정산: 첫 수락", H.Accept(st, { questId = first.id }) == true)
+	S.Quest.autoReport(st, {})
+	local receipt = st._questRewards and st._questRewards[first.id]
+	check("입문 자동 정산: 완료와 지급", st.quests.done[first.id] == true and st.quests.active[first.id] == nil
+		and receipt and receipt.coins == first.rewardCoins and receipt.fame == first.rewardFame and st.coins >= coins + first.rewardCoins)
+	coins = st.coins
+	check("입문 자동 정산: 수동 재청구 차단", H.Claim(st, { questId = first.id }) == false and st.coins == coins)
+	check("입문 자동 정산: 재수락 차단", H.Accept(st, { questId = first.id }) == false and st.coins == coins)
+	check("입문 자동 정산: 다음 수락", H.Accept(st, { questId = second.id }) == true)
+	S.Quest.autoReport(st, {})
+	check("입문 자동 정산: 직책 미배치 상태 유지", not st.quests.done[second.id] and st.quests.active[second.id] ~= nil)
+	coins = st.coins
+	check("입문 자동 정산: 실제 직책 요청", H.Station(st, { companionId = "c_halley", station = "helm" }) == true)
+	S.Quest.autoReport(st, {})
+	local nextReceipt = st._questRewards and st._questRewards[second.id]
+	check("입문 자동 정산: 직책 목표와 보상", st.quests.done[second.id] == true and st.quests.active[second.id] == nil
+		and nextReceipt and nextReceipt.coins == second.rewardCoins and st.coins >= coins + second.rewardCoins)
+	coins = st.coins
+	check("입문 자동 정산: 두 번째 중복 지급 차단", H.Claim(st, { questId = second.id }) == false and st.coins == coins)
+	local restored = S.State.sanitize(S.State.serialize(st))
+	check("입문 자동 정산: 완료와 직책 저장 복원", restored and restored.quests.done[first.id] == true
+		and restored.quests.done[second.id] == true and restored.stations.helm == "c_halley")
 end
 
 print(string.format("지식=전투 테스트: 통과 %d, 실패 %d", pass, fail))

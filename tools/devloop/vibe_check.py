@@ -113,6 +113,8 @@ def main(argv):
     luau = [f for f in changed if f.endswith(".luau") and os.path.exists(os.path.join(ROOT, f))]
     ok = True
     env = dict(os.environ, PATH=f"/tmp/luaubin:/tmp/luau:{os.environ.get('PATH', '')}")
+    # 기존 검사 전 동일 내용으로 증명된 원본 이동의 시험 경로만 갱신한다.
+    ok &= run("공통 QA 자동 동기화", ["node", "tools/game-development-qa-runner.mjs", "--sync-only", "--apply-sync", f"--sync-base={base}"], env=env)
     ok &= run("린트", [sys.executable, os.path.join(HERE, "lint_luau.py"), "roblox-games/mare-essentia", "--diff", base], env=env)
     for f in luau:
         ok &= run(f"컴파일 {os.path.basename(f)}", [COMPILE, "--null", f])

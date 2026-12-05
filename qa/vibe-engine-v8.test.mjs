@@ -62,6 +62,38 @@ test('정밀 가공: 승인 강철 원본 실제 UV·PBR·형상 보존, 미검�
   } finally { fs.rmSync(dir, {recursive:true,force:true}); }
 });
 
+test('후보 자동 제작: 같은 가공 바이트의 12각도 렌더 중복 제거', () => {
+ const script=[
+  'import ast,hashlib,json,os,shutil,subprocess,sys,tempfile,types',
+  'from pathlib import Path',
+  'tree=ast.parse(Path("tools/devloop/glb_preview.py").read_text(encoding="utf-8"))',
+  'ns={"Path":Path,"hashlib":hashlib,"json":json,"tempfile":tempfile,"shutil":shutil,"subprocess":subprocess,"QUALITY_VIEWS":",".join(str(i) for i in range(12))}',
+  'exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in ("improve","quality_result")],type_ignores=[]),"preview","exec"),ns)',
+  'class Shot:',
+  '    def __enter__(self): return self',
+  '    def __exit__(self,*args): pass',
+  '    def convert(self,mode): return self',
+  'sys.modules["PIL"]=types.SimpleNamespace(Image=types.SimpleNamespace(open=lambda p:Shot()))',
+  'sha=lambda data:hashlib.sha256(data).hexdigest()',
+  'with tempfile.TemporaryDirectory() as temp:',
+  '    game=Path(temp); hold=game/"assets/inbox-hold"; hold.mkdir(parents=True); src=game/"source.glb"; src.write_bytes(b"original"); out=hold/"candidate.glb"',
+  '    variants=iter([b"same",b"same",b"distinct"]); renders=[]',
+  '    def refine(src,candidate,*args,**kwargs):',
+  '        data=next(variants); candidate.write_bytes(data); return {"originalFiles":[{"sha256":sha(src.read_bytes())}],"sourceSha256":sha(data)}',
+  '    def render(path,dest,*args):',
+  '        renders.append(path); return {"views":[str(Path(dest)/("view_"+str(i)+".png")) for i in range(12)]}',
+  '    sys.modules["glb_tool"]=types.SimpleNamespace(approved_original=lambda src,game:(src.read_bytes(),{"sha256":sha(src.read_bytes())},None),refine=refine)',
+  '    ns.update(render=render,quality_view=lambda a,b:{"safe":True,"gain":-1,"silhouetteIoU":1.0})',
+  '    report=ns["improve"](src,out,game,{"0":"steel"},rounds=3)',
+  '    assert len(renders)==3 and len(report["attempts"])==3,report',
+  '    assert report["attempts"][1]["duplicateCandidateSha256"]==sha(b"same"),report',
+  '    assert "candidateSha256" not in report["attempts"][1] and report["decision"]=="KEEP_ORIGINAL",report',
+  '    assert src.read_bytes()==b"original" and not out.exists()'
+ ].join('\n');
+ const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:10000});
+ assert.equal(r.status,0,r.stderr+r.stdout);
+});
+
 test('정밀 가공 소재 9종 및 전후 12각도 비교 연결', () => {
   for (const k of ['steel','brass','wood','leather','fabric','skin','stone','fur','scale']) assert.ok(tool.includes('"'+k+'": ('));
   assert.match(tool, /def refine\(/);
@@ -124,6 +156,24 @@ test('시각 수치 반복: 물체만 비교·암전/잘림/실루엣 손실 방
   assert.match(rd('tools/devloop/glb_preview.py'), /KEEP_ORIGINAL/);
 });
 
+
+test('시각 비교: 비정상 점수 및 실루엣 손실은 선택 후보가 될 수 없다',()=>{
+ const script=[
+  'import sys; sys.path.insert(0,"tools/devloop"); import glb_preview as g',
+  'good={"safe":True,"gain":1.0,"silhouetteIoU":0.99}',
+  'assert g.quality_result([good]*12)["eligible"] is True',
+  'assert g.quality_result([good]*11+[dict(good,silhouetteIoU=0.96)])["eligible"] is False',
+  'assert g.quality_result([good]*11+[dict(good,gain=-3.01)])["eligible"] is False',
+  'for invalid in [dict(good,gain=float("nan")),dict(good,gain=float("inf")),dict(good,gain=True),dict(good,safe="true"),dict(good,silhouetteIoU=1.1),dict(good,silhouetteIoU=float("nan"))]:',
+  '    try: g.quality_result([good]*11+[invalid])',
+  '    except ValueError: continue',
+  '    raise AssertionError(invalid)',
+  'print("QUALITY_EVIDENCE_FIXTURES=9")'
+ ].join('\n');
+ const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:10000});
+ assert.equal(r.status,0,r.stderr+r.stdout);
+ assert.match(r.stdout,/QUALITY_EVIDENCE_FIXTURES=9/);
+});
 
 test('선택 후보 검토 증빙: 전후 12각도 이미지·검토판·미승인 양식과 해시 유지', {skip: !hasNumpy || spawnSync('python3',['-c','import PIL']).status!==0}, () => {
   const r=spawnSync('python3',['-c',
@@ -234,4 +284,290 @@ test('강화 자산 실제 시각 검수: 무료 로컬 사진별 답만 허용'
   assert.ok(mode.includes("flag:'wx'"));
   assert.doesNotMatch(mode,/askChain|buildProviders|--all-yes|https:\/\/apis\.roblox\.com/);
   assert.equal(spawnSync('node',['--check','tools/mare-essentia-upload-assets.mjs'],{encoding:'utf8'}).status,0);
+});
+
+
+test('주민 실제 선택 구성 합산: 몸체와 반복 착용물 합계 40000 초과 및 누락 차단', {skip: !hasNumpy}, () => {
+  const model = 'roblox-games/mare-essentia/assets/people/cc0_metal_armor.glb';
+  const run = (...args) => spawnSync('python3', ['tools/devloop/glb_tool.py', ...args], {encoding:'utf8', timeout:120000});
+  const count = JSON.parse(run('inspect',model,'--json').stdout).tris;
+  assert.ok(count > 0 && count <= 3000);
+  const safe = Math.floor(40000/count);
+  const good = run('budget','--resident', ...Array(safe).fill(model));
+  assert.equal(good.status,0,good.stderr);
+  assert.ok(good.stdout.includes(String(safe*count)+'/40000'));
+  assert.match(good.stdout,/권장 제작량 30000 초과/);
+  const recommended = Math.floor(30000/count);
+  const preferred = run('budget','--resident', ...Array(recommended).fill(model));
+  assert.equal(preferred.status,0,preferred.stderr);
+  assert.doesNotMatch(preferred.stdout,/권장 제작량 30000 초과/);
+  const over = run('budget','--resident', ...Array(safe+1).fill(model));
+  assert.equal(over.status,1,over.stdout);
+  assert.ok(over.stderr.includes(String((safe+1)*count)+'/40000'));
+  assert.equal(run('budget','--resident',model).status,1);
+  assert.equal(run('budget','--resident',model,'missing.glb').status,1);
+  assert.equal(run('budget',model).status,0);
+});
+
+test('기존 주민 기본 착용표 전체 예산은 반복 슬롯을 포함하고 실제 착용 승인과 분리한다', {skip: !hasNumpy}, () => {
+  const result = spawnSync('python3', ['tools/devloop/glb_tool.py','budget','--resident-profiles','roblox-games/mare-essentia'], {encoding:'utf8',timeout:120000,maxBuffer:4*1024*1024});
+  assert.equal(result.status,0,result.stderr || result.error?.message);
+  const report=JSON.parse(result.stdout);
+  assert.equal(report.budget,40000);
+  assert.equal(report.recommendedBudget,30000);
+  assert.equal(report.runtimeVerified,false);
+  assert.equal(report.scope,'DEFAULT_POSE_PROFILE_BASELINE_NOT_RUNTIME');
+  assert.equal(report.fullResidentBudgetVerified,false);
+  assert.equal(report.baseRigTriangles,null);
+  const inventory=report.candidateSourceInventory;
+  assert.ok(inventory.length>27);
+  assert.equal(new Set(inventory.map(p=>p.asset)).size,inventory.length);
+  const sourceByName=new Map(inventory.map(p=>[p.asset,p]));
+  for(const name of ['head_f','head_m','male_peasant_arms','hair_braided_crown','hair_swahili_male','hair_hanse_male']) {
+    assert.ok(sourceByName.has(name),name);
+  }
+  for(const item of inventory) {
+    if(item.triangles===null) assert.ok(item.reason,item.asset);
+    else { assert.ok(Number.isInteger(item.triangles)&&item.triangles>0); assert.equal(item.reason,null); }
+  }
+  const guard=report.profiles.find(p=>p.profile==='citizen_guard_male');
+  assert.ok(guard);
+  assert.equal(guard.slots,guard.parts.length+guard.unknown.length);
+  const slots=[...guard.parts,...guard.unknown].map(p=>p.asset);
+  assert.equal(slots.filter(x=>x==='outfit_boot').length,2);
+  assert.equal(slots.filter(x=>x==='outfit_cuff').length,2);
+  assert.ok(slots.includes('acc_feather_hat'));
+  for(const profile of report.profiles) {
+    assert.equal(profile.knownTriangles,profile.parts.reduce((sum,p)=>sum+p.triangles,0));
+    assert.equal(profile.knownRecommendedExceeded,profile.knownTriangles>report.recommendedBudget);
+    assert.equal(profile.slots,profile.parts.length+profile.unknown.length);
+    for(const part of profile.parts) assert.equal(sourceByName.get(part.asset).triangles,part.triangles);
+    for(const part of profile.unknown) assert.equal(sourceByName.get(part.asset).reason,part.reason);
+    if(profile.knownTriangles>report.budget) assert.equal(profile.state,'STATIC_BASELINE_OVER_BUDGET');
+    else if(profile.unknown.length) assert.equal(profile.state,'INCOMPLETE_SOURCE_EVIDENCE');
+    else assert.equal(profile.state,'STATIC_BASELINE_WITHIN_BUDGET');
+  }
+});
+
+test('모바일 비용: 동일 메시 인스턴스 합산 및 미측정 텍스처 표시', {skip: !hasNumpy}, () => {
+ const r=spawnSync('python3',['-c',[
+  'import sys,tempfile,pathlib,json,struct; sys.path.insert(0,"tools/devloop"); import glb_tool as g; import numpy as n',
+  'j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0,1]}],"nodes":[{"mesh":0},{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}],"images":[{"uri":"external.png"}]}',
+  'raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4); b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)',
+  'p=b.add_accessor(n.array([[0,0,0],[1,0,0],[0,1,0]],float),5126,"VEC3",34962,True); b.j["meshes"][0]["primitives"]=[{"attributes":{"POSITION":p}}]',
+  'with tempfile.TemporaryDirectory() as d:',
+  '    a=pathlib.Path(d)/"test.glb"; a.write_bytes(b.to_bytes()); rep=g.inspect(a,"Animals"); m=rep["mobileEstimate"]',
+  '    assert rep["tris"]==2 and m["trianglePrimitiveInstances"]==2,rep',
+  '    assert m["triangleBudget"]==3000 and m["triangleBudgetConfirmed"] is True,m',
+  '    assert m["unmeasuredTextureCount"]==1 and m["textureEstimateComplete"] is False,m',
+  '    assert m["runtimeVerified"] is False and any("메모리 미측정" in x for x in rep["warn"]),rep',
+  '    assert "실제 기기 검증 아님" in g.show(rep)'
+ ].join('\n')],{encoding:'utf8',timeout:10000});
+ assert.equal(r.status,0,r.stderr+r.stdout);
+});
+
+test('품질 개선 방향: 원본을 쓰지 않고 원점 및 재질 검수 후보를 산출', {skip: !hasNumpy}, () => {
+ const r=spawnSync('python3',['-c',[
+  'import sys,tempfile,pathlib,json,struct; sys.path.insert(0,"tools/devloop"); import glb_tool as g; import numpy as n',
+  'j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"materials":[{}],"buffers":[{"byteLength":0}]}',
+  'raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4); b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)',
+  'p=b.add_accessor(n.array([[10,0,0],[11,0,0],[10,1,0]],float),5126,"VEC3",34962,True); b.j["meshes"][0]["primitives"]=[{"attributes":{"POSITION":p},"material":0}]',
+  'with tempfile.TemporaryDirectory() as d:',
+  '    a=pathlib.Path(d)/"test.glb"; a.write_bytes(b.to_bytes()); before=a.read_bytes(); rep=g.inspect(str(a),"Animals"); plan=rep["improvementPlan"]',
+  '    actions={x["action"] for x in plan["actions"]}; assert "FIX_ORIGIN_CANDIDATE" in actions and "REVIEW_ORIGINAL_MATERIAL" in actions,plan',
+  '    assert "MOBILE_STATIC_CANDIDATE" not in actions and plan["sourceWrite"] is False and plan["runtimeVerified"] is False,plan',
+  '    assert plan["requiresExistingVisualFitReview"] is True and a.read_bytes()==before'
+ ].join('\n')],{encoding:'utf8',timeout:10000});
+ assert.equal(r.status,0,r.stderr+r.stdout);
+});
+
+
+test('선박 후보: 전 함종 좌우 외판과 선수·선미의 법선 방향, 기존 정점·삼각형 수 보존', {skip: !hasNumpy}, () => {
+ const script=[
+  'import ast,math,json,sys; from pathlib import Path; import numpy as np',
+  'tree=ast.parse(Path("tools/mare-essentia-ship-v5.py").read_text(encoding="utf-8"))',
+  'cls=next(n for n in tree.body if isinstance(n,ast.ClassDef) and n.name=="Builder")',
+  'cls.body=[n for n in cls.body if isinstance(n,ast.FunctionDef) and n.name in ("width","hull_cross","hull")]',
+  'ns={"np":np,"math":math,"json":json}',
+  'defs=[n for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(k,ast.Name) and k.id in ("OLD","STYLES") for k in n.targets)]',
+  'exec(compile(ast.Module(body=defs+[cls],type_ignores=[]),"hull","exec"),ns)',
+  'class Stop(Exception): pass',
+  'count=0',
+  'for e in ns["OLD"]:',
+  ' for mobile in (False,True):',
+  '  captured=[]',
+  '  for refit in (None,("basic",0)):',
+  '   b=ns["Builder"](); b.id=e["id"]; b.form=ns["STYLES"][b.id][0]; b.L,b.B,b.H=[e["targetStuds"][k] for k in ("length","beam","height")]; b.deck_y=b.B*.11; b.refit=refit; b.mobile=mobile',
+  '   parts=[]',
+  '   def add(v,f,mat): parts.append((np.asarray(v),np.asarray(f)))',
+  '   def stop(*args): raise Stop()',
+  '   b.add=add; b.path=stop',
+  '   try: b.hull()',
+  '   except Stop: pass',
+  '   assert len(parts)==7',
+  '   captured.append(parts)',
+  '  original,candidate=captured',
+  '  for i,(v,f) in enumerate(candidate):',
+  '   tri=v[f]; normal=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0])',
+  '   if i<5: assert np.all(normal[:,2]*np.sign(tri[:,:,2].mean(1))>0),(e["id"],mobile,i)',
+  '   else: assert np.all(normal[:,0]*(-1 if i==5 else 1)>0),(e["id"],mobile,i)',
+  '   ov,of=original[i]',
+  '   if i>=5 or e["id"] not in ("galleon","geobukseon","nile_papyrus"):',
+  '    assert np.array_equal(v,ov) and np.array_equal(np.sort(f,axis=1),np.sort(of,axis=1))',
+  '  count+=1',
+  'assert count==72; print("HULL_NORMAL_FIXTURES=72")'
+ ].join('\n');
+ const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:30000});
+ assert.equal(r.status,0,r.stderr+r.stdout);
+ assert.match(r.stdout,/HULL_NORMAL_FIXTURES=72/);
+});
+
+test('자체 헤어 6개 모발 색상·비금속 재질과 장식 7곳 보완 및 원본 보존', {skip: !hasNumpy || spawnSync('python3',['-c','import PIL']).status !== 0}, () => {
+ const game='roblox-games/mare-essentia';
+ const names=['hair_china_female','hair_china_male','hair_korea_female','hair_colonial_female','hair_nordic_female','hair_nordic_male'];
+ const parent=game+'/assets/inbox-hold/People'; fs.mkdirSync(parent,{recursive:true});
+ const dir=fs.mkdtempSync(parent+'/trim-test-'); let count=0;
+ try{
+  for(const name of names){
+   const src=game+'/assets/people/'+name+'.glb',out=dir+'/'+name+'.glb',original=fs.readFileSync(src);
+   const args=['tools/devloop/glb_tool.py','refine',src,'-o',out,'--game',game,'--resident-trim'];
+   const r=spawnSync('python3',args,{encoding:'utf8',timeout:60000});
+   assert.equal(r.status,0,r.stderr+r.stdout);
+   const proof=JSON.parse(r.stdout);
+   assert.equal(proof.registrationStatus,'HOLD_VISUAL_FIT_QA');
+   assert.equal(proof.visualQualityApproved,false);
+   assert.equal(proof.r15FitQa,'UNVERIFIED');
+   assert.ok(proof.originalGeometryAndTextureBytesPreserved);
+   const glbJson=buf=>JSON.parse(buf.subarray(20,20+buf.readUInt32LE(12)).toString('utf8'));
+   const before=glbJson(original), after=glbJson(fs.readFileSync(out));
+   assert.ok(proof.hairFiberMaterials.length>0);
+   for(const row of proof.hairFiberMaterials){
+    const old=before.materials[row.material], next=after.materials[row.material];
+    assert.match(old.name,/^hair_fiber_/);
+    assert.deepEqual(old.pbrMetallicRoughness.baseColorFactor,row.beforeColorFactor);
+    assert.deepEqual(next.pbrMetallicRoughness.baseColorFactor,row.afterColorFactor);
+    assert.ok(row.afterColorFactor.slice(0,3).every(v=>v>0&&v<1));
+    assert.equal(next.pbrMetallicRoughness.metallicFactor,0);
+    assert.deepEqual(next.pbrMetallicRoughness.baseColorTexture,old.pbrMetallicRoughness.baseColorTexture);
+    if(name==='hair_korea_female'){
+     assert.deepEqual(row.beforeNormalTexture,old.normalTexture);
+     assert.deepEqual(row.afterColorFactor,[0.65,0.60,0.54,1.0]);
+     assert.deepEqual(row.afterNormalTexture,{...old.normalTexture,scale:2.5});
+     assert.deepEqual(next.normalTexture,row.afterNormalTexture);
+    }else{
+     assert.deepEqual(next.normalTexture,old.normalTexture);
+     assert.equal(row.afterNormalTexture,undefined);
+    }
+   }
+   assert.deepEqual(after.meshes,before.meshes);
+   assert.deepEqual(after.nodes,before.nodes);
+   for(const channel of ['pbrColorMap','pbrNormalMap','pbrRoughnessMetallicMap']){
+    assert.ok(proof[channel].length>0);
+    assert.ok(proof[channel].every(h=>/^[a-f0-9]{64}$/.test(h)));
+   }
+   assert.deepEqual(fs.readFileSync(src),original);
+   assert.ok(fs.existsSync(out+'.license.json'));
+   count+=proof.materials.length;
+   assert.notEqual(spawnSync('python3',args,{encoding:'utf8'}).status,0);
+  }
+  assert.equal(count,7);
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+
+
+test('이탈리아 주민 의상은 경량화와 원색 보존 풀컬러 재질 보완을 함께 검증한다', {skip: !hasNumpy || spawnSync('python3',['-c','import PIL']).status !== 0}, () => {
+ const game='roblox-games/mare-essentia';
+ const parent=game+'/assets/inbox-hold/People'; fs.mkdirSync(parent,{recursive:true});
+ const dir=fs.mkdtempSync(parent+'/budget-test-');
+ try {
+  for(const [name,before,after] of [['outfit_italy_vest_female',14640,8564],['outfit_italy_vest_male',16020,9944]]) {
+   const src=game+'/assets/people/'+name+'.glb',out=dir+'/'+name+'.glb',original=fs.readFileSync(src);
+   const args=['tools/devloop/glb_tool.py','refine',src,'-o',out,'--game',game,'--resident-budget'];
+   const r=spawnSync('python3',args,{encoding:'utf8',timeout:60000});
+   assert.equal(r.status,0,r.stderr+r.stdout);
+   const proof=JSON.parse(r.stdout);
+   assert.equal(proof.parentTriangles,before);
+   assert.equal(proof.triangles,after);
+   assert.equal(proof.geometryChanges.length,8);
+   assert.ok(proof.geometryChanges.every(x=>x.after<x.before && x.maxSourceUnitDeviation<=0.025));
+   assert.equal(proof.geometryChanges.reduce((sum,x)=>sum+x.preservedBoundaryTriangles,0),276);
+   assert.ok(proof.geometryChanges.every(x=>x.preservedBoundaryTriangles===(x.mesh.startsWith('embroidered_edge')?0:46)));
+   assert.equal(proof.originalTextureBytesPreserved,false);
+   assert.equal(proof.originalSourcePreserved,true);
+   assert.equal(proof.geometryAndUvPreservedDuringMaterialRepair,true);
+   assert.equal(proof.materialChanges.length,name.endsWith('_female')?3:4);
+   for(const m of proof.materialChanges){
+    assert.ok(m.colors>256 && m.meanColorDelta<=2 && m.maxColorDelta<=16);
+    assert.ok(m.roughnessRange>0 && m.metallicPreserved===true && m.resolution===512);
+   }
+   assert.equal(proof.attachmentNodesPreserved,true);
+   for(const channel of ['pbrColorMap','pbrNormalMap','pbrRoughnessMetallicMap']){
+    assert.ok(proof[channel].length>0);
+    assert.ok(proof[channel].every(h=>/^[a-f0-9]{64}$/.test(h)));
+   }
+   assert.equal(proof.registrationStatus,'HOLD_VISUAL_FIT_QA');
+   assert.equal(proof.visualQualityApproved,false);
+   assert.equal(proof.r15FitQa,'UNVERIFIED');
+   const check=spawnSync('python3',['tools/devloop/glb_tool.py','inspect',out,'--kind','People','--json'],{encoding:'utf8',timeout:60000});
+   assert.equal(check.status,0,check.stderr+check.stdout);
+   assert.equal(JSON.parse(check.stdout).tris,after);
+   assert.deepEqual(fs.readFileSync(src),original);
+   assert.ok(fs.existsSync(out+'.license.json'));
+   // 미검수 후보는 기존 사전검사에서 차단된다. 중앙정책 또는 사진 승인을 위조하지 않는다.
+   fs.writeFileSync(out+'.quality.json',JSON.stringify({selected:proof.sourceSha256}));
+   fs.writeFileSync(out+'.license.json',JSON.stringify({...proof,originalFiles:[{assetKey:'People/'+name,repositoryPath:src,license:proof.license,sha256:proof.parentSourceSha256,gitBlobSha1:proof.parentSourceGitBlobSha1}]}));
+   const privateCheck=spawnSync('python3',['tools/devloop/register_asset.py',game,'--refined-private-check',out],{encoding:'utf8',timeout:60000});
+   assert.notEqual(privateCheck.status,0,privateCheck.stdout+privateCheck.stderr);
+   const policy=JSON.parse(fs.readFileSync('company-learning/platform-release-roadmap.json','utf8'));
+   const rule=policy.assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration.residentOriginalTrial;
+   if(rule?.authorized!==true) assert.match(privateCheck.stderr,/RESIDENT_PRIVATE_POLICY_NOT_AUTHORIZED/);
+   assert.deepEqual(fs.readFileSync(src),original);
+   assert.notEqual(spawnSync('python3',args,{encoding:'utf8'}).status,0);
+  }
+ } finally {fs.rmSync(dir,{recursive:true,force:true});}
+});
+
+test('이탈리아 주민 복장 단품은 폐지된 8천 기준으로 경량화하지 않는다', {skip: !hasNumpy}, () => {
+ for(const name of ['outfit_italy_vest_male','outfit_italy_vest_female']) {
+  const r=spawnSync('python3',['tools/devloop/glb_tool.py','inspect','roblox-games/mare-essentia/assets/people/'+name+'.glb','--kind','People','--json'],{encoding:'utf8',timeout:60000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+  const report=JSON.parse(r.stdout);
+  assert.ok(report.tris>8000 && report.tris<30000);
+  assert.equal(report.mobileEstimate.triangleBudget,30000);
+  assert.equal(report.mobileEstimate.triangleBudgetConfirmed,false);
+  assert.ok(!report.improvementPlan.actions.some(x=>x.action==='MOBILE_STATIC_CANDIDATE'));
+ }
+});
+
+test('reviewed resident artifact intake uses existing candidate and registrar without active binding',()=>{
+  const flow=rd('.github/workflows/owner-mare-essentia-assets.yml');
+  const s=flow.split('# [주민 검수 실물 연결]')[1].split('# 자동 채우기 현황판')[0];
+  assert.match(s,/SOURCE_RUN/);
+  assert.match(s,/SOURCE_PR/);
+  assert.match(s,/REVIEWED_HASH_MISMATCH/);
+  assert.match(s,/INDIVIDUAL_REVIEW/);
+  assert.match(s,/--refined-private-check/);
+  assert.match(s,/git status --porcelain -- roblox-games\/mare-essentia\/assets\/inbox-hold\/People/);
+  assert.ok(!s.includes('--all-yes')&&!s.includes('assets-registered.json')&&!s.includes('--refined-register'));
+  const r=JSON.parse(rd('roblox-games/mare-essentia/assets/inbox-hold/People/resident-trial-review.json'));
+  assert.equal(r.scope,'LOCAL_SOURCE_RENDER_ONLY');
+  assert.equal(r.nativeRuntimeVerified,false);
+  const names=['hair_china_female','hair_china_male','hair_korea_female','hair_colonial_female','hair_nordic_female','hair_nordic_male','outfit_italy_vest_male','outfit_italy_vest_female'];
+  const rule=JSON.parse(rd('company-learning/platform-release-roadmap.json')).assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration.residentOriginalTrial;
+  assert.ok(r.candidates.length>0&&r.candidates.length<=names.length);
+  assert.equal(new Set(r.candidates.map(x=>x.name)).size,r.candidates.length);
+  assert.ok(r.candidates.every(x=>names.includes(x.name)&&rule.allowedAssetKeys.includes('People/'+x.name)));
+  for(const name of names){
+    assert.ok(flow.includes(name));
+    assert.ok(rd('tools/devloop/register_asset.py').includes('People/'+name));
+    assert.ok(rd('tools/devloop/glb_preview.py').includes(name));
+    assert.ok(rd('tools/mare-essentia-upload-assets.mjs').includes(name));
+  }
+  assert.match(rd('tools/devloop/register_asset.py'),/geometry=p\.stem\.startswith\("outfit_"\)/);
+  assert.match(rd('tools/devloop/glb_preview.py'),/originalGeometryAndTextureBytesPreserved/);
+  for(const row of r.candidates){
+    assert.equal(Object.keys(row.answers).length,12);
+    assert.ok(Object.values(row.answers).every(a=>a[0]==='예'&&a[1]));
+    for(const k of ['sha256','qualitySha256','licenseSha256','sheetSha256'])assert.match(row[k],/^[a-f0-9]{64}$/);
+  }
 });

@@ -14,17 +14,24 @@
 종료 코드: 0 모두 합침 · 1 일부 남음
 """
 import json
+import os
 import re
 import subprocess
 import sys
 import time
 
 
-def gh(path, method="GET", fields=None):
+def gh(path, method="GET", fields=None, *, token=None):
     cmd = ["gh", "api", "-X", method, path]
     for k, v in (fields or {}).items():
         cmd += ["-f", f"{k}={v}"]
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    env = dict(os.environ, GH_TOKEN=token) if token else None
+    r = subprocess.run(cmd, capture_output=True, text=True, env=env)
+    # 갱신 실패는 HTTP 상태만 기록한다. 응답 본문·인증정보는 로그에 노출하지 않는다.
+    refresh = re.fullmatch(r"repos/[^/]+/[^/]+/pulls/([0-9]+)/update-branch", path)
+    if r.returncode and method == "PUT" and refresh:
+        status = re.search(r"\(HTTP ([45][0-9]{2})\)", r.stderr or "")
+        print(f"MAINTENANCE_AUTO_MERGE_REFRESH_HTTP={refresh.group(1)}:{status.group(1) if status else 'UNKNOWN'}")
     try:
         return r.returncode, json.loads(r.stdout or "{}")
     except json.JSONDecodeError:
@@ -90,8 +97,319 @@ def failure_reason(repo, sha, names):
     return out
 
 
+
+def maintenance_ready(repo):
+    """같은 저장소의 신뢰된 바이브 유지보수 PR을 검사 증거만으로 자동 병합한다."""
+    if repo != "hans1177/jaewoon-games":
+        return 2
+    from urllib.parse import urlencode
+    # 후보 브랜치 갱신에만 앱 인증 사용. 병합·조회·배포 인증은 기존 그대로.
+    refresh_token = os.environ.get("MARE_MAINTENANCE_REFRESH_TOKEN", "").strip()
+    # 검사 완료 이벤트는 정확한 PR/커밋만 조회. 정기 실행은 누락 작업을 기존 검색으로 복구한다.
+    validated_main = os.environ.get("MAINTENANCE_VALIDATED_MAIN", "").strip()
+    if validated_main:
+        rc, main = gh(f"repos/{repo}/git/ref/heads/main")
+        if rc or not re.fullmatch(r"[a-f0-9]{40}", validated_main) or (main.get("object") or {}).get("sha") != validated_main:
+            print("MAINTENANCE_AUTO_MERGE=CONTEXT_STALE")
+            return 0
+    event_head = os.environ.get("MAINTENANCE_EVENT_HEAD", "").strip()
+    if event_head:
+        try:
+            numbers = json.loads(os.environ.get("MAINTENANCE_EVENT_PRS", "[]"))
+        except (ValueError, TypeError):
+            numbers = None
+        if (not re.fullmatch(r"[a-f0-9]{40}", event_head) or not isinstance(numbers, list)
+                or not numbers or any(type(n) is not int or n < 1 for n in numbers)):
+            print("MAINTENANCE_AUTO_MERGE=EVENT_UNVERIFIED")
+            return 0
+        result = {"items": [{"number": n} for n in dict.fromkeys(numbers)]}
+    else:
+        search = {"q": f"repo:{repo} is:pr is:open base:main draft:false author:hans1177", "sort": "updated", "order": "desc", "per_page": 100}
+        rc, result = gh(f"search/issues?{urlencode(search)}")
+        if rc or result.get("incomplete_results") or not isinstance(result.get("items"), list):
+            print("MAINTENANCE_AUTO_MERGE=SEARCH_UNVERIFIED")
+            return 1
+        # 최근 100건 뒤의 후보도 기존 10분 정기 회차마다 한 페이지씩 우선 확인한다.
+        # 한 회차의 검색 비용은 두 페이지로 제한하고 이벤트 후보 및 병합 권한은 그대로 유지한다.
+        total = result.get("total_count")
+        if type(total) is int and total > 100 and len(result["items"]) == 100:
+            pages = min(10, (total + 99) // 100)
+            page = 2 + (int(time.time()) // 600) % (pages - 1)
+            rc, older = gh(f"search/issues?{urlencode(dict(search, page=page))}")
+            if not rc and not older.get("incomplete_results") and isinstance(older.get("items"), list):
+                seen = set()
+                candidates = []
+                for item in older["items"] + result["items"]:
+                    number = item.get("number") if isinstance(item, dict) else None
+                    if type(number) is int and number > 0 and number not in seen:
+                        seen.add(number)
+                        candidates.append(item)
+                result["items"] = candidates
+                print(f"MAINTENANCE_AUTO_MERGE_SEARCH_PAGE={page}/{pages}")
+            else:
+                print(f"MAINTENANCE_AUTO_MERGE_SEARCH_PAGE_UNVERIFIED={page}")
+            if total > 1000:
+                print("MAINTENANCE_AUTO_MERGE_SEARCH_LIMIT=1000")
+    required_base = {".github/workflows/vibe-qa.yml", ".github/workflows/vibe-regression.yml", ".github/workflows/game-development-sync.yml", ".github/workflows/company-security-immune.yml", ".github/workflows/main-write-guard.yml"}
+    core = {"tools/vibe-brain.mjs", "qa/vibe-brain.test.mjs"}
+    design = "tools/company-nemotron-design-review.mjs"
+    allowed = core | {design}
+    mare_doc = "roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md"
+    mare_seed = "roblox-games/mare-essentia/assets-wanted.seed.json"
+    mare_source = "tools/devloop/assets_wanted.py"
+    mare_visual = "tools/devloop/studio_report.py"
+    mare_workflow = ".github/workflows/owner-mare-essentia-assets.yml"
+    mare_qa = "qa/company-roblox-dedicated-experience.test.mjs"
+    mare_fetch = "tools/vibe-cc0-fetch.mjs"
+    mare_fetch_qa = "qa/vibe-cc0-library.test.mjs"
+    mare_allowed = {mare_doc, mare_seed, mare_source, mare_workflow, mare_qa, mare_fetch, mare_fetch_qa, mare_visual}
+    mare_required = {".github/workflows/game-development-sync.yml", ".github/workflows/company-security-immune.yml", ".github/workflows/main-write-guard.yml"}
+    # 오너가 요청한 기존 마레 검사 경량화·주민 반입/등록 책임 파일 조합만 허용한다.
+    # 중앙정책·보안 규칙·게임 저장/전투 파일은 이 범위에 포함하지 않는다.
+    mare_gate = ".github/workflows/devloop-gates.yml"
+    mare_light_scope = {mare_gate, "qa/mare-essentia-datastore-name.test.mjs", "roblox-games/mare-essentia/tests/run.sh"}
+    mare_resident_scope = {mare_gate, mare_workflow, "qa/vibe-engine-v8.test.mjs",
+        "tools/devloop/register_asset.py", "tools/devloop/glb_preview.py", "tools/mare-essentia-upload-assets.mjs"}
+    mare_registration_checks = mare_required | {mare_gate, ".github/workflows/vibe-qa.yml"}
+    # 오너 로블록스 집중 지시: 이 유지보수 자동병합기의 웹 게임 후보만 제외한다.
+    # 중앙 권한·기존 웹 서비스·정규 공개 정책은 변경하지 않는다.
+    game_root = re.compile(r"^roblox-games/[a-z0-9][a-z0-9_-]*/[^/].*$")
+    asset_root = re.compile(r"^assets/(?:(?:external|roblox|shared|native-authoring)/.+|[a-z0-9][a-z0-9_-]*\.(?:js|mjs|css))$")
+    dev_tool = re.compile(r"^tools/(?:devloop/.+|mare-essentia-[a-z0-9_-]+\.(?:py|mjs)|vibe-[a-z0-9_-]+\.mjs|game-development-[a-z0-9_-]+\.mjs)$")
+    dev_qa = re.compile(r"^qa/[a-z0-9][a-z0-9_-]*\.(?:test\.mjs|test\.cjs|test\.js|mjs)$")
+    dev_workflows = {mare_gate, mare_workflow, ".github/workflows/devloop-studio.yml",
+        ".github/workflows/studio-autoqa.yml", ".github/workflows/vibe-brain.yml"}
+    sensitive = re.compile(r"(?:^|/)(?:\.git(?:hub)?|\.env(?:\..*)?|credentials?|secrets?|id_rsa)(?:/|$)|\.(?:pem|key|p12|pfx)$", re.I)
+    authority_assets = re.compile(r"^assets/(?:company-|department-|vibe-(?:company-|continuous-queue|local-executor|orchestrator|development-ai))")
+    protected_tools = re.compile(r"^tools/(?:vibe-(?:llm|.*credential|.*secret)|devloop/[^/]*(?:credential|secret|token|auth)[^/]*)")
+    protected_qa = re.compile(r"^qa/(?:company-security-|company-central-|main-write-guard|vibe2-owner-game-flow-lock)")
+    guard_paths = mare_allowed | core | {design, "tools/devloop/merge_train.py"}
+    game_sync = ".github/workflows/game-development-sync.yml"
+    security_check = ".github/workflows/company-security-immune.yml"
+    vibe_check = ".github/workflows/vibe-qa.yml"
+    regression_check = ".github/workflows/vibe-regression.yml"
+    for item in result.get("items", []):
+        n = item.get("number")
+        if type(n) is not int or n < 1:
+            continue
+        rc, pr = gh(f"repos/{repo}/pulls/{n}")
+        if rc:
+            continue
+        head, base = pr.get("head") or {}, pr.get("base") or {}
+        sha = head.get("sha", "")
+        base_sha = base.get("sha", "")
+        if event_head and sha != event_head:
+            print(f"MAINTENANCE_AUTO_MERGE_EVENT_STALE={n}")
+            continue
+        if (pr.get("state") != "open" or pr.get("draft") or pr.get("mergeable_state") not in ("clean", "behind", "unstable", "unknown")
+                or (pr.get("user") or {}).get("login") != "hans1177"
+                or (head.get("repo") or {}).get("full_name") != repo
+                or (base.get("repo") or {}).get("full_name") != repo or base.get("ref") != "main"
+                or not re.fullmatch(r"[a-f0-9]{40}", sha) or not re.fullmatch(r"[a-f0-9]{40}", base_sha)):
+            continue
+        # 기존 단일 페이지의 정확한 파일 집합 검증을 만족할 수 없는 후보는 조회하지 않는다.
+        if type(pr.get("changed_files")) is not int or not 1 <= pr["changed_files"] <= 100:
+            print(f"MAINTENANCE_AUTO_MERGE_FILES_UNVERIFIED={n}")
+            continue
+        rc, files = gh(f"repos/{repo}/pulls/{n}/files?per_page=100")
+        if rc or not isinstance(files, list) or len(files) != pr.get("changed_files"):
+            continue
+        changed = {f.get("filename") for f in files}
+        if not changed or any(not isinstance(p,str) or not p or "\\" in p or any(part in ("", ".", "..") for part in p.split("/")) or (sensitive.search(p) and p not in dev_workflows) for p in changed):
+            continue
+        statuses = {f.get("status") for f in files}
+        if not statuses.issubset({"modified", "added", "renamed"}):
+            print(f"MAINTENANCE_AUTO_MERGE_REMOVAL_REVIEW={n}")
+            continue
+        if any(f.get("status") == "renamed" and (
+                not isinstance(f.get("previous_filename"), str) or not game_root.fullmatch(f["previous_filename"])
+                or sensitive.search(f["previous_filename"]) or
+                f["previous_filename"].split("/")[:2] != f["filename"].split("/")[:2]) for f in files):
+            print(f"MAINTENANCE_AUTO_MERGE_RENAME_REVIEW={n}")
+            continue
+        modified_only = statuses == {"modified"}
+        mare_light = modified_only and changed == mare_light_scope
+        mare_resident = modified_only and changed == mare_resident_scope
+        mare = (modified_only and changed.issubset(mare_allowed)) or mare_light or mare_resident
+        game_files = {p for p in changed if game_root.fullmatch(p)}
+        asset_files = {p for p in changed if asset_root.fullmatch(p) and not authority_assets.search(p)}
+        tool_files = {p for p in changed if dev_tool.fullmatch(p) and not protected_tools.search(p)}
+        qa_files = {p for p in changed if dev_qa.fullmatch(p) and not protected_qa.search(p)
+                    and p != "qa/vibe-browser-smoke.mjs" and not re.search(r"(?:^qa/web-|^qa/.*(?:web-only|web3d|browser-smoke))", p)}
+        flow_files = changed & dev_workflows
+        general = False
+        if mare_light or mare_resident:
+            required = set(mare_registration_checks)
+            if mare_resident:
+                required.add(".github/workflows/vibe-regression.yml")
+        elif modified_only and core.issubset(changed) and changed.issubset(allowed):
+            required = required_base | ({".github/workflows/devloop-gates.yml"} if design in changed else set())
+        elif mare:
+            # 실행 파일은 해당 계약 검사와 함께 변경한 소유자 후보만 자동 병합한다.
+            if ((changed & {mare_source, mare_workflow} and mare_qa not in changed)
+                    or (mare_fetch in changed and mare_fetch_qa not in changed)
+                    or (mare_visual in changed and not {mare_source, mare_qa, mare_doc}.issubset(changed))):
+                print(f"MAINTENANCE_AUTO_MERGE_SCOPE_QA_REQUIRED={n}")
+                continue
+            required = set(mare_required)
+            if changed & {mare_doc,mare_seed,mare_visual}:
+                required |= {".github/workflows/devloop-gates.yml",".github/workflows/vibe-qa.yml"}
+            if mare_qa in changed:
+                required.add(".github/workflows/owner-roblox-dedicated-private-experiences.yml")
+            if mare_fetch_qa in changed:
+                required |= {".github/workflows/vibe-qa.yml",".github/workflows/vibe-regression.yml",".github/workflows/vibe-variation-practice.yml"}
+        elif (changed == game_files | asset_files | tool_files | qa_files | flow_files
+                and (game_files or asset_files or tool_files or flow_files)
+                and (not (tool_files or flow_files) or qa_files)
+                and all(f.get("status") == "modified" for f in files if f.get("filename") in flow_files)):
+            general = True
+            mare = any(p.startswith("roblox-games/mare-essentia/") for p in game_files) or bool(
+                changed & {mare_workflow, mare_gate, "tools/devloop/glb_preview.py", "tools/devloop/glb_tool.py",
+                    "tools/devloop/glb_render.mjs", "qa/vibe-engine-v8.test.mjs"}) or any(p.startswith("tools/mare-essentia-") for p in tool_files)
+            # 일반 게임은 기존 영향 범위별 QA를 사용한다. 실행 도구/워크플로와
+            # 기존 민감 경로의 독립 보안 검사는 반드시 유지한다.
+            required = {game_sync}
+            if tool_files or flow_files or changed & guard_paths:
+                required.add(security_check)
+            if changed & guard_paths or flow_files:
+                required.add(".github/workflows/main-write-guard.yml")
+            if asset_files or tool_files or flow_files or any(p.startswith("roblox-games/") for p in game_files):
+                required.add(vibe_check)
+            if mare:
+                required.add(mare_gate)
+            if any(p.startswith("qa/vibe-") for p in qa_files):
+                required.add(regression_check)
+            print(f"MAINTENANCE_AUTO_MERGE_SCOPE={n}:games={len(game_files)} assets={len(asset_files)} tools={len(tool_files)} qa={len(qa_files)}")
+        else:
+            print(f"MAINTENANCE_AUTO_MERGE_SCOPE_REVIEW={n}")
+            continue
+        refreshable = mare or general
+        if not refreshable and pr.get("mergeable_state") != "clean":
+            continue
+        print(f"MAINTENANCE_AUTO_MERGE_CANDIDATE={n}:{pr.get('mergeable_state')}")
+        rc, data = gh(f"repos/{repo}/actions/runs?event=pull_request&head_sha={sha}&per_page=100")
+        if rc or not isinstance(data.get("workflow_runs"), list) or data.get("total_count", 0) > 100:
+            print(f"MAINTENANCE_AUTO_MERGE_RUNS_UNVERIFIED={n}")
+            continue
+        latest = {}
+        prior = {}
+        for run in data.get("workflow_runs", []):
+            path = run.get("path")
+            if (run.get("event") != "pull_request" or run.get("head_sha") != sha
+                    or (run.get("head_repository") or {}).get("full_name") != repo
+                    or not any(p.get("number") == n and (p.get("head") or {}).get("sha") == sha
+                               for p in run.get("pull_requests", []))):
+                continue
+            if path not in prior or run["id"] > prior[path]["id"]:
+                prior[path] = run
+            if not any(p.get("number") == n and (p.get("head") or {}).get("sha") == sha
+                       and (p.get("base") or {}).get("sha") == base_sha for p in run.get("pull_requests", [])):
+                continue
+            if path not in latest or run["id"] > latest[path]["id"]:
+                latest[path] = run
+        if (not required.issubset(latest) or any(latest[p].get("status") != "completed"
+                or latest[p].get("conclusion") != "success" for p in required)
+                or any(r.get("status") != "completed" or r.get("conclusion") not in ("success", "skipped")
+                       for r in latest.values())):
+            absent = sorted(required-set(latest))
+            failed = sorted(p for p,r in latest.items() if r.get("status")=="completed" and r.get("conclusion") not in ("success","skipped"))
+            pending = sorted(p for p,r in latest.items() if r.get("status")!="completed")
+            # 오래된 검사와 미실행/실패를 구분한다. 이미 최신 head의 검사 중에는 재갱신하지 않는다.
+            print(f"MAINTENANCE_AUTO_MERGE_QA_WAIT={n} missing={','.join(absent)} pending={','.join(pending)} failed={','.join(failed)}")
+            # 기존 기본 토큰이 생성한 승인 대기 검사만 구분한다. 실제 실패/진행 중인 검사는 건드리지 않는다.
+            approval_blocked = (required.issubset(prior)
+                and any(r.get("conclusion") == "action_required" for r in prior.values())
+                and all(r.get("status") == "completed" and (r.get("conclusion") in ("success", "skipped")
+                    or (r.get("conclusion") == "action_required" and (r.get("actor") or {}).get("login") == "github-actions[bot]"))
+                    for r in prior.values()))
+            if (refreshable and ((absent and not failed and required.issubset(prior)
+                    and all(r.get("status")=="completed" and r.get("conclusion")=="success" for p,r in prior.items() if p in required)
+                    and all(r.get("status")=="completed" and r.get("conclusion") in ("success","skipped") for r in prior.values())
+                    and any(p not in latest for p in required)) or approval_blocked)):
+                # 기존 병합 열차의 GitHub 서버 갱신 사용. 성공 여부를 숨기거나 구 검사로 병합하지 않는다.
+                rc, current = gh(f"repos/{repo}/pulls/{n}")
+                brc, main = gh(f"repos/{repo}/git/ref/heads/main")
+                # 시작 시 검증한 main이 바뀌면 나머지 후보도 이 회차에서 병합/갱신할 수 없다.
+                if validated_main and not brc and re.fullmatch(r"[a-f0-9]{40}", (main.get("object") or {}).get("sha", "")) and main["object"]["sha"] != validated_main:
+                    print("MAINTENANCE_AUTO_MERGE=CONTEXT_STALE")
+                    return 0
+                if (not rc and not brc and current.get("state")=="open" and current.get("mergeable_state") in ("clean","behind","unstable")
+                        and (current.get("head") or {}).get("sha")==sha and (current.get("base") or {}).get("sha")==base_sha
+                        and re.fullmatch(r"[a-f0-9]{40}", (main.get("object") or {}).get("sha",""))
+                        and (not validated_main or main["object"]["sha"]==validated_main)):
+                    # PR 응답의 과거 base가 아니라 실제 main과 비교한다.
+                    live_main = main["object"]["sha"]
+                    rc, comparison = gh(f"repos/{repo}/compare/{live_main}...{sha}")
+                    if not rc and comparison.get("behind_by",0)>0:
+                        if not refresh_token:
+                            print(f"MAINTENANCE_AUTO_MERGE_REFRESH_AUTH_REQUIRED={n}")
+                            continue
+                        code,_ = gh(f"repos/{repo}/pulls/{n}/update-branch","PUT",{"expected_head_sha":sha},token=refresh_token)
+                        print(f"MAINTENANCE_AUTO_MERGE_BASE_REFRESH={n}:{'REQUESTED' if not code else 'FAILED'}")
+            continue
+        # 권한과 SHA를 병합 직전에 다시 확인한다. 후보 브랜치의 코드는 여기서 실행하지 않는다.
+        rc, current = gh(f"repos/{repo}/pulls/{n}")
+        brc, main = gh(f"repos/{repo}/git/ref/heads/main")
+        if validated_main and not brc and re.fullmatch(r"[a-f0-9]{40}", (main.get("object") or {}).get("sha", "")) and main["object"]["sha"] != validated_main:
+            print("MAINTENANCE_AUTO_MERGE=CONTEXT_STALE")
+            return 0
+        if (rc or brc or current.get("state") != "open" or current.get("draft")
+                or current.get("mergeable_state") != "clean"
+                or (current.get("head") or {}).get("sha") != sha
+                or (current.get("base") or {}).get("sha") != base_sha
+                or (main.get("object") or {}).get("sha") != base_sha
+                or (validated_main and base_sha != validated_main)):
+            print(f"MAINTENANCE_AUTO_MERGE_STALE={n}")
+            # 정확한 기존 검사 전부가 통과했어도 main이 전진하면 병합하지 않는다.
+            live_main = (main.get("object") or {}).get("sha","") if not brc else ""
+            if (refreshable and not rc and current.get("state")=="open" and not current.get("draft")
+                    and current.get("mergeable_state") in ("clean","behind")
+                    and (current.get("head") or {}).get("sha")==sha
+                    and (current.get("base") or {}).get("ref")=="main"
+                    and (current.get("base") or {}).get("sha")==base_sha
+                    and re.fullmatch(r"[a-f0-9]{40}",live_main)
+                    and (not validated_main or live_main==validated_main)
+                    and (live_main!=base_sha or current.get("mergeable_state")=="behind")):
+                crc, comparison = gh(f"repos/{repo}/compare/{live_main}...{sha}")
+                if not crc and comparison.get("behind_by",0)>0:
+                    if not refresh_token:
+                        print(f"MAINTENANCE_AUTO_MERGE_REFRESH_AUTH_REQUIRED={n}")
+                        continue
+                    code,_ = gh(f"repos/{repo}/pulls/{n}/update-branch","PUT",{"expected_head_sha":sha},token=refresh_token)
+                    print(f"MAINTENANCE_AUTO_MERGE_BASE_REFRESH={n}:{'REQUESTED' if not code else 'FAILED'}")
+            continue
+        rc, merged = gh(f"repos/{repo}/pulls/{n}/merge", "PUT", {"merge_method": "squash", "sha": sha})
+        if rc or not merged.get("merged") or not re.fullmatch(r"[a-f0-9]{40}", merged.get("sha", "")):
+            print(f"MAINTENANCE_AUTO_MERGE_UNVERIFIED={n}")
+            return 1
+        print(f"MAINTENANCE_AUTO_MERGE_MERGED={n}:{merged['sha']}")
+        # Actions 토큰 병합은 push 이벤트를 재발행하지 않으므로 변경에 맞는 기존 실행기를 호출한다.
+        workflows = []
+        if mare and changed & {mare_seed,mare_source,mare_workflow,mare_qa}:
+            workflows.append("owner-mare-essentia-assets.yml")
+        elif mare or not general:
+            workflows.append("studio-autoqa.yml")
+        if general:
+            # 로블록스·공용 제작 도구 개선은 기존 소스 동기화에 연결한다.
+            # 로블록스 집중 중에는 웹 Pages 별도 실행을 요청하지 않는다.
+            workflows.append("company-roblox-source-drift-sync.yml")
+        dispatch_failed = False
+        for workflow in dict.fromkeys(workflows):
+            rc, _ = gh(f"repos/{repo}/actions/workflows/{workflow}/dispatches", "POST", {"ref": "main"})
+            if rc:
+                dispatch_failed = True
+                print(f"MAINTENANCE_AUTO_MERGE_RECHECK_UNVERIFIED={n}:{workflow}")
+            else:
+                print(f"MAINTENANCE_AUTO_MERGE_RECHECK_DISPATCHED={n}:{workflow}")
+        if dispatch_failed:
+            return 1
+        return 0
+    return 0
+
 def main(argv):
     repo = arg(argv, "--repo", "hans1177/jaewoon-games")
+    if "--maintenance-ready" in argv:
+        return maintenance_ready(repo)
     names = arg(argv, "--checks", "gates,qa,discover-and-verify").split(",")
     deadline = time.time() + int(arg(argv, "--minutes", "120")) * 60
     # 깃발 다음 값(--minutes 110 등)은 묶음 번호로 세지 않는다

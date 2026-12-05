@@ -1,5 +1,5 @@
 {
-  "version": 613,
+  "version": 615,
   "status": "OWNER_DIRECT_LOCKED",
   "policySource": "company-learning/platform-release-roadmap.json",
   "recordedAt": "2026-10-26",
@@ -213,6 +213,36 @@
         },
         "warningHistoryCannotBeClaimedClearedBySourceRemoval": true,
         "blockedAssets": [
+          {
+            "reason": "SANCTIONED_SEXUAL_CONTENT_IMAGE",
+            "gameId": "mare-essentia",
+            "assetIds": [
+              "116922958729931"
+            ],
+            "sha256": [
+              "aacb951d181b3a9d80c41f72869341cde9f3e6634d400b014db7098b8205d76a"
+            ]
+          },
+          {
+            "reason": "OWNER_VISUAL_REVIEW_CHEST_OR_NECKLINE",
+            "gameId": "mare-essentia",
+            "assetIds": [
+              "76479413626532",
+              "91121583055299",
+              "140533591329966",
+              "113010380540677",
+              "130811692272251",
+              "80595127920726"
+            ],
+            "sha256": [
+              "9a3498a9d27ffa1a9cb9c0a5aad95e6f8bdfeee7f5dddb21c65f44ecea85b122",
+              "da9f8fce17610063016243ac93a91db75b78d950a7b06a7543754bd2ec5be000",
+              "df2de06f1e18b30d835e9968a747f92c48086e7c59150ded00c13afaca1ec68d",
+              "4a8c5ffdafe3b762d84aee645dcd6bdad7c73c50a22e31bcf6862bb9cbbfb406",
+              "c93046bb87291635e28f823279f800899f96c53010af5a20119f77bab99fca89",
+              "3ad38bf2261bd00b3ea42b2197056c21c1fbc94e19cde2f1622ad178f388e387"
+            ]
+          },
           {
             "reason": "REGULATED_ALCOHOL_IMAGE",
             "gameId": "mare-essentia",
@@ -7823,6 +7853,21 @@
     }
   },
   "changeRecord": {
+    "ownerMareResidentTrial20261203": {
+      "authority": "OWNER_DIRECTIVE_2026-12-03",
+      "policyPath": "assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration.residentOriginalTrial",
+      "scope": "MARE_ESSENTIA_TWO_ITALIAN_OUTFIT_UNBOUND_TRIAL_ONLY",
+      "existingF0F9SecurityLicenseAndReleaseGatesUnchanged": true,
+      "implementationOrRuntimePassClaimed": false
+    },
+    "ownerCommonAssetMaster20261201": {
+      "authority": "OWNER_DIRECTIVE_2026-12-01",
+      "policyPath": "assetProductionParallelContract.parallelism.qualityFirstDevelopment.commonHighQualityMaster",
+      "scope": "ASSET_AUTHORING_ONLY",
+      "existingDeviceAdaptationAndRegisteredBindingsPreserved": true,
+      "implementationOrRuntimePassClaimed": false,
+      "existingF0F9SecurityLicenseAndReleaseGatesUnchanged": true
+    },
     "centralContextRecovery20261125": {
       "scope": "RESTORE_EXISTING_CANONICAL_PREFLIGHT_VALIDATION",
       "retiredLauncher": ".github/workflows/artbook-free-department-bots.yml",
@@ -16272,6 +16317,19 @@
           "DEMAND_BOUND_MISSING_ASSET"
         ],
         "qualityBeforeVolume": true,
+        "commonHighQualityMaster": {
+          "authority": "OWNER_DIRECTIVE_2026-12-01",
+          "scope": "ALL_INTERNAL_VISUAL_ASSET_AND_MOTION_AUTHORING",
+          "singleHighQualityMasterPerAssetIdentity": true,
+          "separateDeviceSpecificArtAuthoringForbidden": true,
+          "existingAutomaticDeviceQualityAdaptationRequired": true,
+          "automatedDeviceDerivativesFromSameMasterAllowed": true,
+          "existingRegisteredDeviceVariantsAndBindingsPreserved": true,
+          "platformNativeCompatibilityAndMeasuredMobileQaRequired": true,
+          "visualIdentityAndGameplaySemanticsPreserved": true,
+          "newOptimizationPipelineForbidden": true,
+          "existingLicenseAndProvenanceRulesUnchanged": true
+        },
         "recommendedVolumeBlocksQuality": false,
         "quantityQuotaRequiresNewAsset": false,
         "currentConsumerEvidenceRequired": true,
@@ -17142,6 +17200,18 @@
         "refinedModelPrivateRegistration": {
           "authority": "OWNER_DIRECTIVE_2026-11-29",
           "scope": "DERIVED_REFINEMENT_OF_EXISTING_APPROVED_3D_MODELS",
+          "residentOriginalTrial": {
+            "authorized": true,
+            "authority": "OWNER_DIRECTIVE_2026-12-03",
+            "gameId": "mare-essentia",
+            "registrationPurpose": "UNBOUND_PLATFORM_VALIDATION_ONLY",
+            "allowedAssetKeys": ["People/outfit_italy_vest_male", "People/outfit_italy_vest_female"],
+            "approvedParentSubstitute": "EXACT_IMMUTABLE_OWNER_AUTHORIZED_PROJECT_ORIGINAL_PROVENANCE_AND_REPRODUCIBLE_DERIVATIVE",
+            "localVisualReviewRequired": true,
+            "activeProductionBindingBeforeExistingRuntimeAndMobileQaForbidden": true,
+            "freeExistingRouteOnly": true,
+            "originalAssetAndExistingAssetIdsPreserved": true
+          },
           "implementationStatus": "POLICY_AUTHORIZED_IMPLEMENTATION_PENDING",
           "automaticPrivateCandidateRegistrationAllowed": true,
           "registrationPurpose": "UNBOUND_PLATFORM_VALIDATION_ONLY",

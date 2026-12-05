@@ -15,42 +15,222 @@ on:
       - 'tools/mare-essentia-ship-v5.py'
       - 'tools/devloop/glb_render.mjs'
       - 'tools/devloop/glb_preview.py'
+      - 'tools/devloop/glb_tool.py'
+      - 'qa/vibe-engine-v8.test.mjs'
       - 'qa/mare-essentia-datastore-name.test.mjs'
       - 'company-learning/external-ai-distillation-policy.json'
       - '.github/workflows/devloop-studio.yml'
       - '.github/workflows/devloop-gates.yml'
   workflow_dispatch:
     inputs:
+      relic_review:
+        description: '기존 무기·방패 18종 전후 12각도 비교 (승인·등록 아님)'
+        required: false
+        type: boolean
+        default: false
+      resident_repair:
+        description: '기존 주민 복구 후보 및 사진 증빙 생성 (등록·승인 아님)'
+        required: false
+        type: choice
+        options: [off, hair, outfit, all]
+        default: off
       refit_review_run:
         description: '기존 성공 제작 실행 번호 (선박 사진 증빙 재생성, 등록 아님)'
         required: false
         type: string
+      refit_phase:
+        description: '대표 24개 → 기본 72개 → 강화 72개 추가. 기본/강화는 직전 성공 실행 번호 필요'
+        type: choice
+        options: [review, pilot, basic, refit]
+        default: review
 permissions:
   contents: read
   pull-requests: read
   actions: read
+# 동일 PR의 구버전 읽기 전용 검사만 취소한다. main/수동 제작 증빙 실행은 각각 보존한다.
+concurrency:
+  group: mare-devloop-gates-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   gates:
-    runs-on: ubuntu-latest
-    timeout-minutes: 55
+    # 기존 refit_review와 동일한 렌더링 지원 운영체제.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
     outputs:
       review_run: ${{ steps.review_source.outputs.run }}
       review_sha: ${{ steps.review_source.outputs.sha }}
+      review_phase: ${{ steps.review_source.outputs.phase }}
+      review_label: ${{ steps.review_source.outputs.label }}
+      review_batches: ${{ steps.review_source.outputs.batches }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Resolve exact development QA scope
+        id: qa_scope
+        env:
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.event.after }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          scope_file="$RUNNER_TEMP/mare-qa-scope.txt"
+          : > "$scope_file"
+          # 정확한 합성 병합 부모 또는 단일 메인 장부 갱신만 경량 범위로 인정한다.
+          # 삭제·이름 변경·미확인 범위는 전체 검사. 검수 영수증 신규 추가만 예외다.
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && -n "$PR_HEAD" && -n "$PR_BASE" ]] &&
+              [[ "$(git rev-parse --verify HEAD^2 2>/dev/null || true)" == "$PR_HEAD" &&
+                 "$(git rev-parse --verify HEAD^1 2>/dev/null || true)" == "$PR_BASE" ]]; then
+            if git diff --no-renames --name-status HEAD^1 HEAD -- > "$scope_file.status" &&
+               awk -F '\t' 'NF != 2 || ($1 != "M" && !($1 == "A" && $2 == "roblox-games/mare-essentia/assets/inbox-hold/People/resident-trial-review.json")) {bad=1} END {exit bad}' "$scope_file.status"; then
+              cut -f2 "$scope_file.status" > "$scope_file"
+            fi
+          elif [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main &&
+                  "$PUSH_BEFORE" =~ ^[a-f0-9]{40}$ && "$PUSH_AFTER" =~ ^[a-f0-9]{40}$ ]] &&
+               [[ "$(git rev-parse HEAD)" == "$PUSH_AFTER" &&
+                  "$(git rev-parse --verify HEAD^1 2>/dev/null || true)" == "$PUSH_BEFORE" ]] &&
+               ! git rev-parse --verify HEAD^2 >/dev/null 2>&1; then
+            if changed="$(git diff --no-renames --name-status "$PUSH_BEFORE" "$PUSH_AFTER" --)" &&
+               [[ "$changed" == $'M\troblox-games/mare-essentia/assets-wanted.json' ]]; then
+              printf '%s\n' 'roblox-games/mare-essentia/assets-wanted.json' > "$scope_file"
+            fi
+          fi
+          mode="$(bash roblox-games/mare-essentia/tests/run.sh scope "$scope_file")"
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "MARE_QA_SCOPE=$mode"
       # [선박 원본 전송] 제작기가 변경된 PR에만 기존 체크아웃의 승인 원본을 읽기 전용으로 검증·보관.
       - name: Detect changed ship producer
         id: ship_change
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          REQUESTED_PHASE: ${{ inputs.refit_phase }}
         run: |
           set -euo pipefail
-          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" --jq '.[].filename' > "$RUNNER_TEMP/mare-pr-files.txt"
-          if grep -Fxq 'tools/mare-essentia-ship-v5.py' "$RUNNER_TEMP/mare-pr-files.txt"; then
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" --jq '.[].filename' > "$RUNNER_TEMP/mare-pr-files.txt"
+            if grep -Fxq -e 'tools/mare-essentia-ship-v5.py' -e '.github/workflows/devloop-gates.yml' "$RUNNER_TEMP/mare-pr-files.txt"; then
+              # 합성 병합 부모가 정확하며 선박 책임 코드/작업이 그대로인 검사 조건 변경만 제외.
+              # 이 분류기 자체 변경, 혼합·불명 변경은 기존 선박 제작·촬영으로 검증한다.
+              if [[ -n "$PR_HEAD" && -n "$PR_BASE" &&
+                    "$(git rev-parse --verify HEAD^2 2>/dev/null || true)" == "$PR_HEAD" &&
+                    "$(git rev-parse --verify HEAD^1 2>/dev/null || true)" == "$PR_BASE" ]] &&
+                 python3 - "$RUNNER_TEMP/mare-pr-files.txt" <<'PY'
+          import re, subprocess, sys
+          workflow = '.github/workflows/devloop-gates.yml'
+          allowed = {workflow, 'roblox-games/mare-essentia/tests/run.sh',
+                     'qa/mare-essentia-datastore-name.test.mjs'}
+          def git(*args):
+              return subprocess.check_output(['git', *args], stderr=subprocess.DEVNULL).decode()
+          def normalize(source):
+              # 검사 실행 조건 두 줄만 비교에서 제외한다. 명령·환경·선박 작업·검수 조건의 변경은 모두 검수한다.
+              for name in ('Install Luau', 'Port quality table'):
+                  marker = '      - name: ' + name + '\n'
+                  if source.count(marker) != 1:
+                      raise ValueError('ambiguous QA step')
+                  left, right = source.split(marker)
+                  condition = re.match(r"        if: steps\.qa_scope\.outputs\.mode != '(?:scene|art_docs|map_ui|asset_metadata)'(?: && steps\.qa_scope\.outputs\.mode != '(?:scene|art_docs|map_ui|asset_metadata)')*\n", right)
+                  if condition:
+                      right = right[condition.end():]
+                  if not right.startswith('        run: '):
+                      raise ValueError('unexpected QA step structure')
+                  source = left + marker + right
+              return source
+          try:
+              rows = [line.split('\t') for line in git('diff', '--no-renames', '--name-status', 'HEAD^1', 'HEAD', '--').splitlines()]
+              if not rows or any(len(row) != 2 or row[0] != 'M' or row[1] not in allowed for row in rows):
+                  raise ValueError('unverified or mixed scope')
+              files = {row[1] for row in rows}
+              with open(sys.argv[1], encoding='utf8') as f:
+                  api_files = f.read().splitlines()
+              if workflow not in files or len(api_files) != len(files) or set(api_files) != files:
+                  raise ValueError('scope mismatch')
+              before, after = git('show', 'HEAD^1:' + workflow), git('show', 'HEAD:' + workflow)
+              if before == after or normalize(before) != normalize(after):
+                  raise ValueError('ship contract or other step changed')
+          except (OSError, UnicodeError, ValueError, subprocess.CalledProcessError):
+              sys.exit(1)
+          PY
+              then
+                echo "qa_only=true" >> "$GITHUB_OUTPUT"
+                echo "MARE_SHIP_QA_DEFERRED=UNCHANGED_PRODUCER_AND_REVIEW_CONTRACT"
+              else
+                echo "changed=true" >> "$GITHUB_OUTPUT"
+                echo "phase=pilot" >> "$GITHUB_OUTPUT"
+              fi
+            fi
+          elif [[ "$REQUESTED_PHASE" =~ ^(pilot|basic|refit)$ ]]; then
+            [[ "$GITHUB_REF" == refs/heads/main ]] || { echo "단계 제작은 main에서만 허용"; exit 1; }
             echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "phase=$REQUESTED_PHASE" >> "$GITHUB_OUTPUT"
           fi
+      # 동일 정본 제작/검수 코드와 직전 성공 실행의 정확한 증빙으로만 다음 범위를 연다.
+      - name: Verify previous scoped refit evidence
+        id: previous_scope
+        if: steps.ship_change.outputs.phase == 'basic' || steps.ship_change.outputs.phase == 'refit'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.refit_review_run }}
+          PHASE: ${{ steps.ship_change.outputs.phase }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_RUN" =~ ^[0-9]+$ ]]
+          info="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN")"
+          jq -e --arg repo "$GITHUB_REPOSITORY" '.status=="completed" and .conclusion=="success" and .path==".github/workflows/devloop-gates.yml" and .repository.full_name==$repo and .head_repository.full_name==$repo' <<< "$info" >/dev/null
+          prior=pilot; [[ "$PHASE" != refit ]] || prior=basic
+          mkdir -p "$RUNNER_TEMP/mare-prior-review"
+          gh run download "$SOURCE_RUN" --repo "$GITHUB_REPOSITORY" --pattern "mare-v5-refit-$prior-review-*" --dir "$RUNNER_TEMP/mare-prior-review"
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'mare-prior-review'
+          prior='pilot' if os.environ['PHASE']=='basic' else 'basic'
+          reports=list(root.rglob('batch-report.json'))
+          assert len(reports)==(1 if prior=='pilot' else 6)
+          rows=[r for p in reports for r in json.loads(p.read_text(encoding='utf-8'))]
+          ids={'galleon','geobukseon','nile_papyrus'} if prior=='pilot' else {k.removeprefix('Naval/').removesuffix('-v5') for k in json.loads(pathlib.Path('roblox-games/mare-essentia/assets-registered.json').read_text(encoding='utf-8'))['assets'] if k.startswith('Naval/') and k.endswith('-v5')}
+          assert len(ids)==(3 if prior=='pilot' else 36)
+          expected={('Naval/'+s+'-refit-basic-p0',v) for s in ids for v in ('full','mobile')}
+          assert len(rows)==len(expected) and {(r['registrationKey'],r['variant']) for r in rows}==expected
+          revisions={r['sourceRevision'] for r in rows}
+          assert len(revisions)==1
+          revision=revisions.pop()
+          assert len(revision)==40 and all(c in '0123456789abcdef' for c in revision)
+          for file in ('tools/mare-essentia-ship-v5.py','tools/devloop/glb_preview.py','tools/devloop/glb_render.mjs','.github/workflows/devloop-gates.yml','roblox-games/mare-essentia/assets-registered.json'):
+              old=subprocess.check_output(['gh','api',f"repos/{os.environ['GITHUB_REPOSITORY']}/contents/{file}?ref={revision}",'--jq','.sha'],text=True).strip()
+              now=subprocess.check_output(['git','rev-parse','HEAD:'+file],text=True).strip()
+              assert old==now, '선검수 이후 정본 변경: '+file
+          common={.45,.65,.85,1.0}
+          for r in rows:
+              assert r['phase']==prior and str(r['sourceRun'])==os.environ['SOURCE_RUN'] and r['decision']=='NUMERIC_CANDIDATE_ONLY'
+              assert r['actualVisualReview'] is False and r['registered'] is False
+              common.intersection_update(r['eligibleOriginalStrengths'])
+          assert common, '공통 합격 강도 없음: 원본 유지 및 다음 제작 중단'
+          strength=next(s for s in (.65,.45,.85,1.0) if s in common)
+          label={.45:'s45',.65:'s65',.85:'s85',1.0:'s100'}[strength]
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write(f'label={label}\n')
+          print('MARE_REFIT_PHASE_STRENGTH='+label,flush=True)
+          PY
+      - name: Reuse verified material candidates from previous scope
+        if: steps.ship_change.outputs.phase == 'basic' || steps.ship_change.outputs.phase == 'refit'
+        uses: actions/download-artifact@v4
+        with:
+          name: mare-ship-material-candidates
+          path: ${{ runner.temp }}/mare-ship-material-candidates
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.refit_review_run }}
+      - name: Reuse 72 verified basic candidates
+        if: steps.ship_change.outputs.phase == 'refit'
+        uses: actions/download-artifact@v4
+        with:
+          name: mare-v5-refit-basic-candidates
+          path: ${{ runner.temp }}/mare-v5-refit
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.refit_review_run }}
       - name: Verify and collect the 72 approved ship originals
         if: steps.ship_change.outputs.changed == 'true'
         run: |
@@ -96,11 +276,11 @@ jobs:
           retention-days: 3
       # [미등록 CC0 재질 후보] 원본 확보와 파일 검사만 한다. 승인·등록·배포 및 모델 적용은 하지 않는다.
       - name: Acquire and inspect missing ship material candidates
-        if: steps.ship_change.outputs.changed == 'true'
+        if: steps.ship_change.outputs.phase == 'pilot'
         timeout-minutes: 4
         run: |
           set -euo pipefail
-          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 trimesh==4.11.1 pillow==12.3.0
+          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 trimesh==4.11.1 pillow==12.3.0 scipy==1.16.3
           python3 - <<'PY'
           import hashlib, json, os, pathlib, subprocess, zipfile
           from PIL import Image
@@ -156,14 +336,17 @@ jobs:
           path: ${{ runner.temp }}/mare-ship-material-candidates
           if-no-files-found: error
           retention-days: 3
-      - name: Build all 36 ship refit candidates using existing producer
+      - name: Build scoped ship refit candidates using existing producer
         if: steps.ship_change.outputs.changed == 'true'
         env:
           MARE_V5_BUILD_DIR: ${{ runner.temp }}/mare-v5-refit
           MARE_REFIT_MATERIAL_CANDIDATES: ${{ runner.temp }}/mare-ship-material-candidates
+          PHASE: ${{ steps.ship_change.outputs.phase }}
+          LABEL: ${{ steps.previous_scope.outputs.label }}
         run: |
           set -euo pipefail
-          # [36척 실물 후보] 기존 V5 등록기와 동일한 6척 단위 실행으로 메모리 누적 방지.
+          if [[ "$PHASE" != pilot ]]; then python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 trimesh==4.11.1 pillow==12.3.0 scipy==1.16.3; fi
+          # 기존 6척 단위 제작기. 대표 실패 시 36척 생산으로 확장하지 않는다.
           python3 - <<'PY'
           import hashlib, json, os, pathlib, subprocess, sys
           source = 'tools/mare-essentia-ship-v5.py'
@@ -171,18 +354,29 @@ jobs:
           ids = [row['ship'] for row in manifest if row['variant'] == 'full']
           assert len(ids) == len(set(ids)) == 36
           root = pathlib.Path(os.environ['MARE_V5_BUILD_DIR'])
+          phase=os.environ['PHASE']
           strengths = [('s45','0.45'),('s65','0.65'),('s85','0.85'),('s100','1.0')]
+          if phase=='pilot':
+              ids=[s for s in ids if s in {'galleon','geobukseon','nile_papyrus'}]
+              assert len(ids)==3
+          else:
+              strengths=[(label,value) for label,value in strengths if label==os.environ['LABEL']]
+              assert len(strengths)==1
+          build_combos=[('culverin','3')] if phase=='refit' else [('basic','0')]
+          all_combos=[('basic','0'),('culverin','3')] if phase=='refit' else build_combos
+          if phase=='refit':
+              assert {root/strengths[0][0]/d/(s+'-refit-basic-p0.glb') for s in ids for d in ('models','models_mobile')}==set(root.glob('s*/models*/*.glb'))
           expected = set()
           for label, strength in strengths:
               trial = root / label
               for start in range(0, len(ids), 6):
                   batch = ids[start:start + 6]
-                  for cannon, plating in [('basic', '0'), ('culverin', '3')]:
+                  for cannon, plating in build_combos:
                       print('MARE_REFIT_BUILD_BATCH', label, start // 6 + 1, cannon, plating, batch, flush=True)
                       subprocess.run([sys.executable, source, '--refit-preview', '--cannon', cannon, '--plating', plating, '--surface-strength', strength, *batch], env={**os.environ,'MARE_V5_BUILD_DIR':str(trial)}, check=True)
               for directory, variant in [('models', 'full'), ('models_mobile', 'mobile')]:
                   for ship in ids:
-                      for cannon, plating in [('basic', '0'), ('culverin', '3')]:
+                      for cannon, plating in all_combos:
                           model = trial / directory / (ship + '-refit-' + cannon + '-p' + plating + '.glb')
                           proof = json.loads(model.with_suffix('.glb.license.json').read_text(encoding='utf-8'))
                           assert model.is_file() and proof['shipBlueprintId'] == ship and proof['variant'] == variant
@@ -196,44 +390,277 @@ jobs:
                           if ship=='nile_papyrus':
                               assert not ({'Fabric001','Metal054B','Wicker010A'} & set(proof['materialSources'])), (ship,variant,cannon,plating)
                           expected.add(model)
-          assert len(expected)==576 and expected==set(root.glob('s*/models*/*-refit-*.glb'))
-          print('MARE_REFIT_CANDIDATES_VERIFIED=576', flush=True)
+          assert len(expected)=={'pilot':24,'basic':72,'refit':144}[phase] and expected==set(root.glob('s*/models*/*-refit-*.glb'))
+          print('MARE_REFIT_CANDIDATES_VERIFIED='+str(len(expected)), flush=True)
           PY
       - name: Retain verified refit candidates for visual QA
         if: steps.ship_change.outputs.changed == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: mare-v5-refit-candidates
+          name: ${{ steps.ship_change.outputs.phase == 'refit' && 'mare-v5-refit-candidates' || format('mare-v5-refit-{0}-candidates', steps.ship_change.outputs.phase) }}
           path: ${{ runner.temp }}/mare-v5-refit/s*/models*/*-refit-*.glb*
           if-no-files-found: error
           retention-days: 7
+      # 기존 제작기로 재생성한 주민 헤어·의상 검수 후보만 보관한다. 등록/승인 아님.
+      - name: Build resident material repair candidates
+        id: resident_material
+        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.resident_repair != 'off')
+        env:
+          RESIDENT_REPAIR: ${{ inputs.resident_repair }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          hair=(hair_china_female hair_china_male hair_korea_female hair_colonial_female hair_nordic_female hair_nordic_male)
+          outfit=(outfit_italy_vest_female outfit_italy_vest_male)
+          names=()
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            [[ "$GITHUB_REF" == refs/heads/main ]] || { echo "주민 후보 재생성은 main에서만 허용"; exit 1; }
+            case "$RESIDENT_REPAIR" in
+              hair) names=("${hair[@]}") ;;
+              outfit) names=("${outfit[@]}") ;;
+              all) names=("${hair[@]}" "${outfit[@]}") ;;
+              *) exit 1 ;;
+            esac
+          elif grep -Fxq -e 'tools/devloop/glb_tool.py' -e 'tools/devloop/glb_preview.py' -e 'tools/devloop/glb_render.mjs' -e 'tools/devloop/register_asset.py' -e 'qa/vibe-engine-v8.test.mjs' -e '.github/workflows/devloop-gates.yml' "$RUNNER_TEMP/mare-pr-files.txt"; then
+            names=("${hair[@]}" "${outfit[@]}")
+          else
+            # 실제 담당 원본 변경도 기존 검수기에 연결한다. 무관한 PR은 재생성하지 않는다.
+            for name in "${hair[@]}" "${outfit[@]}"; do
+              if grep -Fxq -e "roblox-games/mare-essentia/assets/people/$name.glb" -e "roblox-games/mare-essentia/assets/people/$name.glb.license.json" "$RUNNER_TEMP/mare-pr-files.txt"; then
+                names+=("$name")
+              fi
+            done
+          fi
+          if (( ${#names[@]} == 0 )); then
+            echo "MARE_RESIDENT_GENERATION_DEFERRED=UNCHANGED_ORIGINAL_AND_PRODUCER"
+            exit 0
+          fi
+          echo "MARE_RESIDENT_REPAIR_SELECTED=${names[*]}"
+          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 pillow==12.3.0 trimesh==4.11.1 scipy==1.16.3
+          export MARE_THREE_DIR="$RUNNER_TEMP/mare-resident-render"
+          npm install --no-audit --no-fund --no-save --prefix "$MARE_THREE_DIR" three@0.160.0 playwright@1.56.1
+          "$MARE_THREE_DIR/node_modules/.bin/playwright" install --with-deps chromium
+          game=roblox-games/mare-essentia
+          hold="$game/assets/inbox-hold/People/repair-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          mkdir -p "$hold"
+          echo "path=$hold" >> "$GITHUB_OUTPUT"
+          status=0
+          for name in "${names[@]}"; do
+            case "$name" in outfit_*) mode=--resident-budget ;; *) mode=--resident-trim ;; esac
+            if python3 tools/devloop/glb_tool.py refine "$game/assets/people/$name.glb" -o "$hold/$name.glb" --game "$game" "$mode"; then
+              echo "MARE_RESIDENT_CANDIDATE_CREATED $name"
+              # 같은 렌더러의 전체 형상 투명 12각도와 해시 검토판을 사용한다.
+              # 수치 탈락도 진단 증빙을 남기되 등록 후보로 승격하지 않는다.
+              trial="$hold/trial/$name.glb"
+              if python3 tools/devloop/glb_preview.py compare "$game/assets/people/$name.glb" "$hold/$name.glb" -o "$trial" --registration-evidence --game "$game"; then
+                cp "$trial.review/review_sheet.png" "$hold/$name-comparison.png"
+                echo "MARE_RESIDENT_LOCAL_REVIEW_REQUIRED $name"
+              elif test -s "$trial.quality.json" && jq -e '.decision=="KEEP_ORIGINAL"' "$trial.quality.json" >/dev/null && test -s "$trial.diagnostic/review_sheet.png"; then
+                cp "$trial.diagnostic/review_sheet.png" "$hold/$name-comparison.png"
+                echo "MARE_RESIDENT_NUMERIC_REVIEW_REJECTED $name"
+              else
+                echo "::error::MARE_RESIDENT_COMPARISON_FAILED:$name"
+                status=1
+              fi
+              if test -s "$trial.quality.json"; then
+                jq '{sourceSha256, candidateSha256:(.attempts[0].candidateSha256),views:.attempts[0].views,decision,visualQa,nativeVisualQa}' "$trial.quality.json" > "$hold/$name-comparison.png.json"
+              fi
+              python3 tools/devloop/glb_tool.py inspect "$hold/$name.glb" --kind People --json > "$hold/$name-inspection.json" || status=1
+            else
+              echo "::error::MARE_RESIDENT_CANDIDATE_FAILED:$name"
+              status=1
+            fi
+          done
+          exit "$status"
+      - name: Retain resident repair candidates for visual and fit review
+        if: ${{ always() && steps.resident_material.outputs.path != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: mare-resident-repair-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ steps.resident_material.outputs.path }}/
+          retention-days: 7
+          if-no-files-found: error
+      # [무기·방패] 기존 비교 렌더러로 실물 후보와 원본을 촬영한다. 등록·활성 교체는 하지 않는다.
+      - name: Compare existing relic and London palace candidates
+        id: relic_visual
+        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.relic_review == true)
+        shell: bash
+        run: |
+          set -euo pipefail
+          game=roblox-games/mare-essentia
+          hold="$game/assets/inbox-hold/Relics"
+          names=(weapon-sword weapon-spear weapon-cutlass weapon-doubleaxe weapon-dagger weapon-axe weapon-bow weapon-hammer weapon-mace weapon-crossbow shield-round shield-rectangle weapon-dao weapon-hwando weapon-shamshir weapon-talwar weapon-rapier weapon-katana)
+          selected=()
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            [[ "$GITHUB_REF" == refs/heads/main ]] || exit 1
+            selected=("${names[@]}")
+          elif grep -Fxq -e '.github/workflows/devloop-gates.yml' -e 'tools/devloop/glb_preview.py' -e 'tools/devloop/register_asset.py' "$RUNNER_TEMP/mare-pr-files.txt"; then
+            selected=("${names[@]}")
+          else
+            for name in "${names[@]}"; do
+              if grep -Fxq -e "$hold/$name.glb" -e "$hold/$name.glb.license.json" "$RUNNER_TEMP/mare-pr-files.txt"; then
+                selected+=("$name")
+              fi
+            done
+          fi
+          # 왕궁도 기존 12각도 원본 비교를 사용한다. 보관 후보이며 등록 승인이 아니다.
+          palace="$game/assets/inbox-hold/Town/london_palace.glb"
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]] && grep -Fxq -e "$palace" -e "$palace.license.json" -e '.github/workflows/devloop-gates.yml' "$RUNNER_TEMP/mare-pr-files.txt"; then
+            selected+=("london_palace")
+          fi
+          if (( ${#selected[@]} == 0 )); then exit 0; fi
+          out="$RUNNER_TEMP/mare-relic-comparison"
+          mkdir -p "$out" "$out/parents"
+          echo "path=$out" >> "$GITHUB_OUTPUT"
+          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 pillow==12.3.0 trimesh==4.11.1 scipy==1.16.3
+          export MARE_THREE_DIR="$RUNNER_TEMP/mare-relic-render"
+          npm install --no-audit --no-fund --no-save --prefix "$MARE_THREE_DIR" three@0.160.0 playwright@1.56.1
+          "$MARE_THREE_DIR/node_modules/.bin/playwright" install --with-deps chromium
+          # 최초 재질 가공 직전의 불변 소스: 미등록 지역 검의 비교 기준일 뿐 승인 원본이 아니다.
+          old=a38b0fabc53602591097f7944956b759f8062cba
+          status=0
+          for name in "${selected[@]}"; do
+            candidate="$hold/$name.glb"
+            parent="$game/assets/relics/$name.glb"
+            case "$name" in
+              london_palace)
+                candidate="$palace"
+                parent="$out/parents/$name.glb"
+                palace_old=044ec557e55323b70a22202e266431995b661249
+                if ! git cat-file -e "$palace_old^{commit}" 2>/dev/null; then
+                  git fetch --no-tags --depth=1 --filter=blob:none origin "$palace_old"
+                fi
+                git show "$palace_old:$palace" > "$parent"
+                [[ "$(git hash-object "$parent")" == 630628e72cd3e375cdbd28a9ad09c0237f647231 ]] || { status=1; continue; }
+                baseline=UNREGISTERED_HISTORICAL_SOURCE
+                ;;
+              weapon-dao|weapon-hwando|weapon-shamshir|weapon-talwar|weapon-rapier|weapon-katana)
+                parent="$out/parents/$name.glb"
+                if ! git cat-file -e "$old^{commit}" 2>/dev/null; then
+                  git fetch --no-tags --depth=1 --filter=blob:none origin "$old"
+                fi
+                git show "$old:$hold/$name.glb" > "$parent"
+                baseline=UNREGISTERED_HISTORICAL_SOURCE
+                ;;
+              *) baseline=EXISTING_REGISTERED_SOURCE ;;
+            esac
+            if [[ ! -s "$parent" || ! -s "$candidate" || -L "$candidate" ]]; then
+              echo "::error::MARE_RELIC_SOURCE_MISSING:$name"
+              status=1
+              continue
+            fi
+            expected="$(jq -er '.sha256' "$candidate.license.json")"
+            actual="$(sha256sum "$candidate" | cut -d' ' -f1)"
+            if [[ "$expected" != "$actual" ]]; then
+              echo "::error::MARE_RELIC_CANDIDATE_HASH_MISMATCH:$name"
+              status=1
+              continue
+            fi
+            if [[ "$baseline" == EXISTING_REGISTERED_SOURCE ]]; then
+              jq -e --arg key "Relics/$name" --arg source "$parent" '.assets[$key] | .source == $source and .assetType == "Model" and .usePermissionGranted == true' "$game/assets-registered.json" >/dev/null || { status=1; continue; }
+            fi
+            if python3 tools/devloop/glb_preview.py compare "$parent" "$candidate" -o "$out/$name.png" && test -s "$out/$name.png" && test -s "$out/$name.png.json" &&
+              jq -e --arg digest "$actual" --arg source "$(sha256sum "$parent" | cut -d' ' -f1)" '.candidateSha256 == $digest and .sourceSha256 == $source and (.views | length) == 12 and .visualQa == "UNVERIFIED" and .nativeVisualQa == "UNVERIFIED"' "$out/$name.png.json" >/dev/null; then
+              echo "MARE_RELIC_LOCAL_REVIEW_REQUIRED:$name:$baseline"
+              if [[ "$baseline" == EXISTING_REGISTERED_SOURCE ]]; then
+                if [[ ! -f "$parent.license.json" ]]; then
+                  echo "MARE_RELIC_PARENT_PROOF_REQUIRED:$name"
+                  continue
+                fi
+                refined="$hold/$name-refined.glb"
+                if [[ -e "$refined" || -e "$refined.quality.json" || -e "$refined.review" ]]; then
+                  echo "MARE_RELIC_EXISTING_REFINED_EVIDENCE_PRESERVED:$name"
+                  continue
+                fi
+                # 기존 비교기의 동일 등록용 수치·사진 기준을 그대로 적용한다.
+                if python3 tools/devloop/glb_preview.py compare "$parent" "$candidate" --registration-evidence -o "$refined"; then
+                  echo "MARE_RELIC_NUMERIC_CANDIDATE_ONLY:$name"
+                elif [[ -f "$refined.quality.json" ]] && jq -e '.decision == "KEEP_ORIGINAL" and .selected == null' "$refined.quality.json" >/dev/null; then
+                  echo "MARE_RELIC_NUMERIC_REJECTED:$name"
+                else
+                  echo "::error::MARE_RELIC_REGISTRATION_EVIDENCE_FAILED:$name"
+                  status=1
+                fi
+                mkdir -p "$out/registration"
+                for evidence in "$refined" "$refined.license.json" "$refined.quality.json" "$refined.review" "$refined.diagnostic"; do
+                  if [[ -e "$evidence" ]]; then mv "$evidence" "$out/registration/"; fi
+                done
+              fi
+            else
+              echo "::error::MARE_RELIC_COMPARISON_FAILED:$name"
+              status=1
+            fi
+          done
+          rm -rf "$out/parents"
+          exit "$status"
+      - name: Retain relic comparison evidence
+        if: ${{ always() && steps.relic_visual.outputs.path != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: mare-relic-comparison-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ steps.relic_visual.outputs.path }}/*.png*
+            ${{ steps.relic_visual.outputs.path }}/registration/
+          retention-days: 7
+          if-no-files-found: error
       - name: Install Luau
+        if: steps.qa_scope.outputs.mode != 'art_docs'
         run: |
           curl -fsSL --retry 3 -o /tmp/luau.zip https://github.com/luau-lang/luau/releases/download/0.739/luau-ubuntu.zip
           mkdir -p /tmp/luau && unzip -q /tmp/luau.zip -d /tmp/luau && chmod +x /tmp/luau/*
-      - name: Existing Studio design model and source regression
-        run: |
-          node --check tools/company-nemotron-design-review.mjs
-          node --test qa/mare-essentia-datastore-name.test.mjs
-      - name: Asset registration gate
-        run: python3 roblox-games/mare-essentia/tools/devloop/asset_check.py roblox-games/mare-essentia
+      - name: Existing Studio design model syntax
+        run: node --check tools/company-nemotron-design-review.mjs
+      # 자산 등록과 저장 회귀는 정본 run.sh에서 이미 필수 실행한다. 동일 체크아웃에서 중복하지 않는다.
       - name: Type check and logic tests
-        run: LUAU_DIR=/tmp/luau bash roblox-games/mare-essentia/tests/run.sh
+        id: logic_tests
+        env:
+          LUAU_DIR: /tmp/luau
+          MARE_LOG_DIR: ${{ runner.temp }}/mare-logic-logs
+          MARE_PREVIOUS_LOG_DIR: ${{ runner.temp }}/mare-logic-previous
+          GH_TOKEN: ${{ github.token }}
+          MARE_QA_CHANGED_FILES: ${{ runner.temp }}/mare-qa-scope.txt
+        run: |
+          set -euo pipefail
+          mkdir -p "$MARE_LOG_DIR"
+          if (( GITHUB_RUN_ATTEMPT > 1 )); then
+            if ! gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "mare-logic-diagnostics-$GITHUB_RUN_ID-$((GITHUB_RUN_ATTEMPT - 1))" --dir "$MARE_PREVIOUS_LOG_DIR"; then
+              rm -rf "$MARE_PREVIOUS_LOG_DIR"
+              echo "MARE_PREVIOUS_EVIDENCE_UNAVAILABLE: full run"
+            fi
+          fi
+          status=0
+          bash roblox-games/mare-essentia/tests/run.sh 2>&1 | tee "$MARE_LOG_DIR/run.log" || status=$?
+          if [[ -f "$MARE_LOG_DIR/had-retry" ]]; then echo "had_retry=true" >> "$GITHUB_OUTPUT"; fi
+          exit "$status"
+      - name: Retain exact logic diagnostics
+        if: ${{ always() && steps.logic_tests.outcome != 'skipped' && steps.logic_tests.outcome != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: mare-logic-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mare-logic-logs/
+          retention-days: 1
+          if-no-files-found: warn
       - name: Port quality table
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'art_docs' && steps.qa_scope.outputs.mode != 'map_ui'
         run: LUAU_DIR=/tmp/luau bash roblox-games/mare-essentia/tests/run.sh quality | head -20
       # 기존 제작 실물에서 사진 증빙만 생성. 등록·활성 게임 연결·시각 승인 금지.
       - name: Resolve exact refit review artifact
         id: review_source
-        if: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || github.event_name == 'workflow_dispatch' }}
+        if: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.ship_change.outputs.qa_only != 'true') || github.event_name == 'workflow_dispatch' }}
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_RUN: ${{ inputs.refit_review_run }}
           BUILT: ${{ steps.ship_change.outputs.changed }}
+          PHASE: ${{ steps.ship_change.outputs.phase }}
+          LABEL: ${{ steps.previous_scope.outputs.label }}
         run: |
           set -euo pipefail
           if [[ "$BUILT" == true ]]; then
             echo "run=$GITHUB_RUN_ID" >> "$GITHUB_OUTPUT"
             echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+            echo "phase=$PHASE" >> "$GITHUB_OUTPUT"
+            echo "label=$LABEL" >> "$GITHUB_OUTPUT"
+            if [[ "$PHASE" == pilot ]]; then echo "batches=[0]" >> "$GITHUB_OUTPUT"; else echo "batches=[0,1,2,3,4,5]" >> "$GITHUB_OUTPUT"; fi
             exit 0
           fi
           if [[ -z "$SOURCE_RUN" ]]; then
@@ -250,8 +677,20 @@ jobs:
             info="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run")"
             if ! jq -e --arg repo "$GITHUB_REPOSITORY" '.status=="completed" and .conclusion=="success" and .path==".github/workflows/devloop-gates.yml" and .repository.full_name==$repo and .head_repository.full_name==$repo and (.head_sha|test("^[0-9a-f]{40}$"))' <<< "$info" >/dev/null; then continue; fi
             if ! gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?per_page=100" --jq '.artifacts[] | select(.name=="mare-v5-refit-candidates" and .expired==false) | .id' | grep -Eq '^[0-9]+$'; then continue; fi
+            source_sha="$(jq -r .head_sha <<< "$info")"
+            # [제작 산출물 계약] 공용 단일 모델 72/288개를 일반·모바일 144/576개 증빙으로 재사용하지 않는다.
+            # 실제 파일 집합·해시·재질·시각 검사 조건은 아래 refit_review에서 그대로 검증한다.
+            if ! source_workflow="$(gh api "repos/$GITHUB_REPOSITORY/contents/.github/workflows/devloop-gates.yml?ref=$source_sha" --jq .content | base64 --decode)"; then
+              echo "MARE_REFIT_REVIEW_SOURCE_CONTRACT_LOOKUP_FAILED=$run" >&2; exit 1
+            fi
+            if ! grep -Fq "mare-v5-refit/s*/models*/*-refit-*.glb*" <<< "$source_workflow"; then
+              echo "MARE_REFIT_REVIEW_SOURCE_INCOMPATIBLE=$run"
+              continue
+            fi
             echo "run=$run" >> "$GITHUB_OUTPUT"
-            echo "sha=$(jq -r .head_sha <<< "$info")" >> "$GITHUB_OUTPUT"
+            echo "sha=$source_sha" >> "$GITHUB_OUTPUT"
+            echo "phase=legacy" >> "$GITHUB_OUTPUT"
+            echo "batches=[0,1,2,3,4,5]" >> "$GITHUB_OUTPUT"
             echo "MARE_REFIT_REVIEW_SOURCE_RUN=$run"
             exit 0
           done
@@ -271,7 +710,7 @@ jobs:
       fail-fast: false
       max-parallel: 6
       matrix:
-        batch: [0, 1, 2, 3, 4, 5]
+        batch: ${{ fromJSON(needs.gates.outputs.review_batches || '[0]') }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -291,7 +730,7 @@ jobs:
           node-version: '22'
       - uses: actions/download-artifact@v4
         with:
-          name: mare-v5-refit-candidates
+          name: ${{ (needs.gates.outputs.review_phase == 'pilot' || needs.gates.outputs.review_phase == 'basic') && format('mare-v5-refit-{0}-candidates', needs.gates.outputs.review_phase) || 'mare-v5-refit-candidates' }}
           path: ${{ runner.temp }}/mare-refit-input
           github-token: ${{ github.token }}
           run-id: ${{ needs.gates.outputs.review_run }}
@@ -306,7 +745,7 @@ jobs:
         env:
           MARE_THREE_DIR: ${{ runner.temp }}/mare-render
         run: |
-          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 trimesh==4.11.1 pillow==12.3.0
+          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 trimesh==4.11.1 pillow==12.3.0 scipy==1.16.3
           npm install --no-audit --no-fund --no-save --prefix "$MARE_THREE_DIR" three@0.160.0 playwright@1.56.1
           "$MARE_THREE_DIR/node_modules/.bin/playwright" install --with-deps chromium
       - name: Capture original and candidate twelve-angle evidence
@@ -316,6 +755,8 @@ jobs:
           REVIEW_RUN: ${{ needs.gates.outputs.review_run }}
           REVIEW_SHA: ${{ needs.gates.outputs.review_sha }}
           BATCH: ${{ matrix.batch }}
+          PHASE: ${{ needs.gates.outputs.review_phase }}
+          LABEL: ${{ needs.gates.outputs.review_label }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -328,15 +769,29 @@ jobs:
           registry = json.loads((game/'assets-registered.json').read_text(encoding='utf-8'))['assets']
           ids = sorted(key.removeprefix('Naval/').removesuffix('-v5') for key in registry if key.startswith('Naval/') and key.endswith('-v5') and key+'-mobile' in registry)
           assert len(ids)==len(set(ids))==36
-          labels = ('s45','s65','s85','s100') if any((source/s).exists() for s in ('s45','s65','s85','s100')) else ('',)
-          expected = {source/label/directory/(ship+'-refit-'+cannon+'-p'+plating+'.glb') for label in labels for ship in ids for directory in ('models','models_mobile') for cannon,plating in [('basic','0'),('culverin','3')]}
-          assert expected == set(source.rglob('*.glb')), '정확한 144 또는 576개 후보 필요'
+          phase=os.environ['PHASE']
+          all_labels=('s45','s65','s85','s100')
+          combos=[('basic','0'),('culverin','3')]
+          if phase=='pilot':
+              ids=[s for s in ids if s in {'galleon','geobukseon','nile_papyrus'}]
+              assert len(ids)==3
+              labels=all_labels; combos=[('basic','0')]
+          elif phase in ('basic','refit'):
+              assert os.environ['LABEL'] in all_labels
+              labels=(os.environ['LABEL'],)
+              if phase=='basic': combos=[('basic','0')]
+          else:
+              assert phase=='legacy'
+              labels=tuple(s for s in all_labels if (source/s).exists()) or ('',)
+              assert len(labels) in (1,4)
+          expected = {source/label/directory/(ship+'-refit-'+cannon+'-p'+plating+'.glb') for label in labels for ship in ids for directory in ('models','models_mobile') for cannon,plating in combos}
+          assert expected == set(source.rglob('*.glb')), '단계별 정확한 후보 집합 필요'
           strengths = {'s45':.45,'s65':.65,'s85':.85,'s100':1.0}
           repair_rounds = 3 if len(labels)==4 and os.environ['REVIEW_RUN']==os.environ['GITHUB_RUN_ID'] else 0
           report = []
           for ship in ids[int(os.environ['BATCH'])*6:(int(os.environ['BATCH'])+1)*6]:
               for directory,suffix in [('models','-v5'),('models_mobile','-v5-mobile')]:
-                  for cannon,plating in [('basic','0'),('culverin','3')]:
+                  for cannon,plating in combos:
                       models = [source/label/directory/(ship+'-refit-'+cannon+'-p'+plating+'.glb') for label in labels]
                       model = models[0]
                       parent = naval/(ship+suffix+'.glb')
@@ -398,26 +853,27 @@ jobs:
                           and all((diagnostic_dir/row['file']).is_file() and hashlib.sha256((diagnostic_dir/row['file']).read_bytes()).hexdigest()==row['sha256'] for row in diagnostic['views'])
                           and (diagnostic_dir/'review_sheet.png').is_file()
                           and hashlib.sha256((diagnostic_dir/'review_sheet.png').read_bytes()).hexdigest()==diagnostic.get('sheetSha256'))
-                      report.append({'candidate':out.name,'candidateSha256':digest,'sourceRun':os.environ['REVIEW_RUN'],'sourceRevision':os.environ['REVIEW_SHA'],'registrationKey':'Naval/'+model.stem,'variant':'mobile' if directory=='models_mobile' else 'full','decision':'NUMERIC_CANDIDATE_ONLY' if selected else 'KEEP_ORIGINAL' if diagnostic_ok else 'RENDER_OR_EVIDENCE_FAILED','actualVisualReview':False,'registered':False,'score':{k:score.get(k) for k in ('meanGain','worstGain','minSilhouetteIoU')},'rejectionReasons':rejection,'diagnosticEvidenceVerified':diagnostic_ok,'strengthsCompared':len(models),'uniqueCandidatesCompared':len(attempts),'selectedSurfaceStrength':score.get('surfaceStrength') if selected else None,'repairHistory':history,'repairStop':evidence.get('repairStop')})
+                      eligible_original=sorted({strength for row in initial if complete and row.get('eligible') is True for strength in (row.get('surfaceStrength'),*row.get('equivalentSurfaceStrengths',[])) if strength in strengths.values()})
+                      report.append({'phase':phase,'eligibleOriginalStrengths':eligible_original,'candidate':out.name,'candidateSha256':digest,'sourceRun':os.environ['REVIEW_RUN'],'sourceRevision':os.environ['REVIEW_SHA'],'registrationKey':'Naval/'+model.stem,'variant':'mobile' if directory=='models_mobile' else 'full','decision':'NUMERIC_CANDIDATE_ONLY' if selected else 'KEEP_ORIGINAL' if diagnostic_ok else 'RENDER_OR_EVIDENCE_FAILED','actualVisualReview':False,'registered':False,'score':{k:score.get(k) for k in ('meanGain','worstGain','minSilhouetteIoU')},'rejectionReasons':rejection,'diagnosticEvidenceVerified':diagnostic_ok,'strengthsCompared':len(models),'uniqueCandidatesCompared':len(attempts),'selectedSurfaceStrength':score.get('surfaceStrength') if selected else None,'repairHistory':history,'repairStop':evidence.get('repairStop')})
                       if diagnostic_ok:
                           print('MARE_REFIT_REJECTION',out.name,json.dumps({'score':report[-1]['score'],'reasons':rejection},separators=(',',':')),flush=True)
                       print('MARE_REFIT_REVIEW_RESULT',out.name,report[-1]['decision'],flush=True)
-          assert len(report)==24
+          assert len(report)=={'pilot':6,'basic':12}.get(phase,24)
           # 일반형은 비교 증빙 전용. 각 선박/강화 조합의 모바일 최적화 통합형만 후속 검수 대상으로 선택한다.
           keys = sorted({row['registrationKey'] for row in report})
-          assert len(keys)==12
+          assert len(keys)==len(report)//2
           for key in keys:
               pair = [row for row in report if row['registrationKey']==key]
               assert len(pair)==2 and {row['variant'] for row in pair}=={'full','mobile'}
               for row in pair:
-                  row['unifiedReviewSelected'] = row['variant']=='mobile' and row['decision']=='NUMERIC_CANDIDATE_ONLY'
+                  row['unifiedReviewSelected'] = phase in ('refit','legacy') and row['variant']=='mobile' and row['decision']=='NUMERIC_CANDIDATE_ONLY'
                   row['registrationEligible'] = False  # 기존 실제 시각·보안 검사 및 등록 정책을 우회하지 않는다.
                   row['registrationDisposition'] = ('HOLD_VISUAL_AND_SECURITY_QA' if row['unifiedReviewSelected'] else 'KEEP_ORIGINAL' if row['variant']=='mobile' else 'COMPARISON_ONLY')
           chosen = [row for row in report if row['unifiedReviewSelected']]
-          assert len({row['registrationKey'] for row in chosen})==len(chosen)<=12
+          assert len({row['registrationKey'] for row in chosen})==len(chosen)<=len(keys)
           (hold/'batch-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
-          print('MARE_REFIT_REVIEW_BATCH_RECORDED=24',flush=True)
-          print('MARE_REFIT_UNIFIED_REVIEW_SELECTED='+str(len(chosen))+'/12',flush=True)
+          print('MARE_REFIT_REVIEW_BATCH_RECORDED='+str(len(report)),flush=True)
+          print('MARE_REFIT_UNIFIED_REVIEW_SELECTED='+str(len(chosen))+'/'+str(len(keys)),flush=True)
           if any(row['decision']=='RENDER_OR_EVIDENCE_FAILED' for row in report):
               raise SystemExit('MARE_REFIT_REVIEW_BATCH_HAS_RENDER_FAILURES')
           PY
@@ -425,7 +881,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: mare-v5-refit-review-${{ matrix.batch }}
+          name: ${{ (needs.gates.outputs.review_phase == 'pilot' || needs.gates.outputs.review_phase == 'basic') && format('mare-v5-refit-{0}-review-{1}', needs.gates.outputs.review_phase, matrix.batch) || format('mare-v5-refit-review-{0}', matrix.batch) }}
           path: roblox-games/mare-essentia/assets/inbox-hold/refit-review
           if-no-files-found: error
           retention-days: 7

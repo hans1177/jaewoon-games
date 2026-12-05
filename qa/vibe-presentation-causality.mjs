@@ -40,6 +40,23 @@ assert.ok(execution.commands.some(x=>x.channel==='animation'));
 assert.ok(execution.commands.some(x=>x.channel==='vfx'));
 assert.ok(execution.commands.some(x=>x.channel==='camera'));
 
+// 파티클 실행 명령의 실제 개수는 군중 부하 예산을 초과하지 않는다.
+for(const mobile of [true,false]){
+  const quiet=createVibeMotionEffectExecution({...first,importance:'major'},{mobile,enemyCount:0}).commands.find(x=>x.channel==='vfx');
+  const crowded=createVibeMotionEffectExecution({...first,importance:'major'},{mobile,enemyCount:100}).commands.find(x=>x.channel==='vfx');
+  assert.ok(quiet.impact.limits.particles>crowded.impact.limits.particles);
+  assert.ok(quiet.impact.limits.particles<=quiet.budget.particlesPerImpact);
+  assert.ok(crowded.impact.limits.particles<=crowded.budget.particlesPerImpact);
+  assert.ok(crowded.impact.layers.includes('contact-flash'),'contact readability is preserved');
+  assert.equal(crowded.impact.contact.confirmedContactRequired,true);
+  for(const enemyCount of [NaN,Infinity,-1,'unknown']){
+    const uncertain=createVibeMotionEffectExecution(first,{mobile,enemyCount}).commands.find(x=>x.channel==='vfx');
+    assert.equal(uncertain.budget.score,crowded.budget.score);
+    assert.ok(Number.isFinite(uncertain.impact.limits.particles));
+    assert.ok(uncertain.impact.limits.particles<=uncertain.budget.particlesPerImpact);
+  }
+}
+
 const audioUI=createVibeAudioUIExecution(first,{muted:false,reducedMotion:true});
 assert.equal(audioUI.accepted,true);
 assert.equal(audioUI.causeId,'cause_attack_1');

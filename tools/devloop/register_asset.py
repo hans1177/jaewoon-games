@@ -126,7 +126,35 @@ def check_refined_private(game, candidate, target=None, resume=False):
     # 기존 일반형과 모바일 원본, 비교용 일반형 후보는 그대로 보존한다.
     unified_key = None
     pending_resume = None
-    if target is not None and canonical_target and (
+    resident_trial = original["assetKey"].startswith("People/")
+    if resident_trial:
+        # 중앙정책에서 명시적으로 허용하기 전에는 이 경로로 자산번호를 발급하지 않는다.
+        resident_rule = rule.get("residentOriginalTrial", {})
+        if (resident_rule.get("authorized") is not True
+                or resident_rule.get("registrationPurpose") != "UNBOUND_PLATFORM_VALIDATION_ONLY"
+                or resident_rule.get("gameId") != "mare-essentia"
+                or original["assetKey"] not in resident_rule.get("allowedAssetKeys", [])
+                or original["assetKey"] not in ("People/hair_china_female", "People/hair_china_male", "People/hair_korea_female", "People/hair_colonial_female", "People/hair_nordic_female", "People/hair_nordic_male", "People/outfit_italy_vest_male", "People/outfit_italy_vest_female")):
+            raise ValueError("RESIDENT_PRIVATE_POLICY_NOT_AUTHORIZED")
+        if (game.name != "mare-essentia" or hold / "People" not in p.parents
+                or p.stem != original["assetKey"].split("/", 1)[1]
+                or (target is not None and not canonical_target)):
+            raise ValueError("RESIDENT_PRIVATE_TARGET_OR_PATH_INVALID")
+        if target is not None:
+            unified_key = original["assetKey"]
+    elif original["assetKey"].startswith("Relics/"):
+        name = original["assetKey"].split("/", 1)[1]
+        if (game.name != "mare-essentia" or name not in ["weapon-sword","weapon-spear","weapon-cutlass","weapon-doubleaxe","weapon-dagger","weapon-axe","weapon-bow","weapon-hammer","weapon-mace","weapon-crossbow","shield-round","shield-rectangle"]
+                or p != hold / "Relics" / (name + "-refined.glb")
+                or original["repositoryPath"] != str((game / "assets/relics" / (name + ".glb")).relative_to(repo))
+                or proof.get("license") != "CC0-1.0" or proof.get("parentSourceSha256") != original["sha256"]
+                or proof.get("sha256") != digest or proof.get("bytes") != len(data)
+                or proof.get("visualQualityApproved") is not False or proof.get("registrationApproved") is not False
+                or proof.get("nativeRuntimeVerified") is not False or (target is not None and not canonical_target)):
+            raise ValueError("REFINED_RELIC_TARGET_OR_PROVENANCE_INVALID")
+        if target is not None:
+            unified_key = "Relics/" + name + "-refined"
+    elif target is not None and canonical_target and (
             "-refit-" in p.stem or "cannon" in proof or "plating" in proof):
         ship, cannon, plating = proof.get("shipBlueprintId"), proof.get("cannon"), proof.get("plating")
         if (not isinstance(ship, str) or not re.fullmatch(r"[a-z0-9_]+", ship)
@@ -136,6 +164,7 @@ def check_refined_private(game, candidate, target=None, resume=False):
                 or original["assetKey"] != f"Naval/{ship}-v5-mobile"):
             raise ValueError("REFINED_UNIFIED_MOBILE_CANDIDATE_REQUIRED")
         unified_key = f"Naval/{ship}-refit-{cannon}-p{plating}"
+    if unified_key is not None:
         if unified_key in registry:
             raise ValueError("REFINED_UNIFIED_ACTIVE_KEY_ALREADY_EXISTS")
         # 미장착 장부는 활성 AssetIds 생성 입력과 분리한다. 이미 발급된 키/해시 재등록 금지.
@@ -182,19 +211,45 @@ def check_refined_private(game, candidate, target=None, resume=False):
         raise ValueError("REFINED_UNIFIED_RESUME_RECORD_REQUIRED")
     source = original["repositoryPath"]
     parent = repo / source
-    row = registry[original["assetKey"]]
+    row = registry.get(original["assetKey"])
     if (not parent.is_file() or parent.is_symlink() or game not in parent.resolve().parents
-            or source in blocked_paths or row.get("source") != source
-            or row.get("assetType") != "Model" or row.get("usePermissionGranted") is not True
-            or not str(row.get("assetId", "")).isdigit() or int(row["assetId"]) <= 0
-            or str(row["assetId"]) in blocked_ids):
+            or source in blocked_paths):
         raise ValueError("REFINED_PRIVATE_PARENT_NOT_APPROVED")
     parent_proof = json.loads(Path(str(parent) + ".license.json").read_text(encoding="utf-8"))
     parent_data = parent.read_bytes()
     parent_hash = hashlib.sha256(parent_data).hexdigest()
+    if resident_trial:
+        outer = parent_proof
+        parent_proof = outer.get("dropboxOriginalProof", {})
+        if (row is not None or parent != game / "assets/people" / p.name
+                or outer.get("source") != "dropbox:/Vibe2Transfer/inbox/People/" + p.name
+                or outer.get("sha256") != parent_hash or outer.get("license") != "PROJECT_ORIGINAL_ART"
+                or parent_proof.get("source") != "owner-directed-original-resident-appearance"
+                or parent_proof.get("ownerDirective") != "2026-11-30"
+                or parent_proof.get("projectOriginal") is not True
+                or parent_proof.get("bytes") != len(parent_data)
+                or parent_proof.get("sourceGitBlobSha1") != original["gitBlobSha1"]
+                or proof.get("ownerDirective") != "2026-11-30"
+                or proof.get("visualQualityApproved") is not False
+                or proof.get("nativeVisualQa") != "UNVERIFIED" or proof.get("r15FitQa") != "UNVERIFIED"):
+            raise ValueError("RESIDENT_PRIVATE_ORIGINAL_PROOF_INVALID")
+        # 동일한 기존 제작기를 실행해 후보의 실제 기하·UV·재질·바이트까지 대조한다.
+        import tempfile
+        from glb_tool import refine_resident_trim
+        with tempfile.TemporaryDirectory(dir=hold / "People") as temp:
+            rebuilt = Path(temp) / p.name
+            refine_resident_trim(str(parent), str(rebuilt), str(game), geometry=p.stem.startswith("outfit_"))
+            if rebuilt.read_bytes() != data:
+                raise ValueError("RESIDENT_PRIVATE_CANDIDATE_REBUILD_MISMATCH")
+    elif (row is None or row.get("source") != source
+            or row.get("assetType") != "Model" or row.get("usePermissionGranted") is not True
+            or not str(row.get("assetId", "")).isdigit() or int(row["assetId"]) <= 0
+            or str(row["assetId"]) in blocked_ids):
+        raise ValueError("REFINED_PRIVATE_PARENT_NOT_APPROVED")
     license = proof.get("license")
+    related = (original, parent_proof) if resident_trial else (original, row, parent_proof)
     if (license not in ("CC0-1.0", "PROJECT_ORIGINAL_ART")
-            or any(v.get("license") != license for v in (original, row, parent_proof))
+            or any(v.get("license") != license for v in related)
             or not parent_proof.get("author") or not parent_proof.get("source")
             or proof.get("author") != parent_proof["author"]
             or proof.get("source") != parent_proof["source"]
@@ -202,7 +257,7 @@ def check_refined_private(game, candidate, target=None, resume=False):
             or parent_hash == digest or parent_hash in blocked_hashes
             or parent_hash != original["sha256"] or parent_hash != parent_proof["sourceSha256"]
             or parent_hash != report["sourceSha256"]
-            or (row.get("sourceSha256") and parent_hash != row["sourceSha256"])
+            or (row and row.get("sourceSha256") and parent_hash != row["sourceSha256"])
             or original["gitBlobSha1"] != hashlib.sha1(("blob %d\0" % len(parent_data)).encode() + parent_data).hexdigest()):
         raise ValueError("REFINED_PRIVATE_PARENT_RIGHTS_OR_HASH_MISMATCH")
     # 기존 실제 GLB 검사와 내장 데이터 조건을 재실행한다.
@@ -212,8 +267,8 @@ def check_refined_private(game, candidate, target=None, resume=False):
     if (len(model.j.get("buffers", [])) != 1 or any("uri" in v for v in model.j["buffers"])
             or any("uri" in v or "bufferView" not in v for v in model.j.get("images", []))):
         raise ValueError("REFINED_PRIVATE_EXTERNAL_DATA_FORBIDDEN")
-    actual = inspect(str(p))
-    if actual["fail"] or not actual["tris"] or actual["tris"] != proof["triangles"]:
+    actual = inspect(str(p), kind="People" if resident_trial else None)
+    if actual["fail"] or not actual["tris"] or actual["tris"] != proof["triangles"] or (resident_trial and actual["tris"] > 10000):
         raise ValueError("REFINED_PRIVATE_GEOMETRY_REJECTED")
     attempts = [a for a in report["attempts"] if a.get("candidateSha256") == digest]
     if len(attempts) != 1 or report["decision"] != "NUMERIC_CANDIDATE_ONLY":
@@ -255,7 +310,8 @@ kind_filter = next((x.split("=", 1)[1] for x in sys.argv[1:] if x.startswith("--
 prefix_filter = next((x.split("=", 1)[1] for x in sys.argv[1:] if x.startswith("--prefix=")), None)
 scoped_london = kind_filter == "Town" and prefix_filter == "london_"
 scoped_vegetation = kind_filter == "Terrain" and prefix_filter == "veg_"
-scoped_derived = scoped_london or scoped_vegetation
+scoped_busan = kind_filter == "Town" and prefix_filter in {"busan_landmark_base.glb", "busan_landmark_full.glb", "busan_palace.glb"}
+scoped_derived = scoped_london or scoped_busan or scoped_vegetation
 # 정식 등록 워크플로만 개별 합격분을 먼저 처리한다. 수동 시험은 계속 엄격 실패한다.
 partial = scoped_vegetation or (scoped_london and not dry and "--allow-partial" in sys.argv)
 if scoped_derived:
@@ -302,6 +358,28 @@ for kind in sorted(d for d in os.listdir(inbox) if os.path.isdir(os.path.join(in
                 elif not str(m.get("source", "")).startswith("http") and m.get("license") != "PROJECT_ORIGINAL_ART": why = "출처 URL 없음"
                 elif not m.get("author"): why = "제작자(author) 없음"
         h = sha(p)
+        # [오너 자체 외형] 복장·헤어·착용 장신구만 자체 원본 예외로 승격한다.
+        if not why and m.get("source") == "owner-directed-original-resident-appearance":
+            if (os.path.basename(os.path.normpath(root)) != "mare-essentia" or kind != "People"
+                    or not re.fullmatch(r"(?:outfit_|hair_|acc_)[a-z0-9_]+\.glb", fn)
+                    or m.get("license") != "PROJECT_ORIGINAL_ART"
+                    or m.get("projectOriginal") is not True or m.get("ownerDirective") != "2026-11-30"
+                    or not m.get("tool") or not m.get("date")
+                    or m.get("sourceSha256") != h or m.get("reviewedSha256") != h
+                    or m.get("bytes") != os.path.getsize(p)
+                    or m.get("visualQualityApproved") is not True
+                    or m.get("historicalFitVerified") is not True or m.get("r15FitQa") != "PASS"
+                    or m.get("registrationStatus") != "APPROVED_SOURCE_VISUAL_FIT"
+                    or m.get("pbrVersion") not in (3, 4, 5)
+                    or not all(m.get(k) for k in ("pbrColorMap", "pbrNormalMap", "pbrRoughnessMetallicMap"))):
+                why = "RESIDENT_ORIGINAL_APPEARANCE_REVIEW_REQUIRED"
+            else:
+                with open(p, "rb") as source_file:
+                    data = source_file.read()
+                if (len(data) < 28 or len(data) > 20_000_000
+                        or struct.unpack_from("<4sII", data) != (b"glTF", 2, len(data))
+                        or hashlib.sha1(("blob %d\0" % len(data)).encode() + data).hexdigest() != m.get("sourceGitBlobSha1")):
+                    why = "RESIDENT_ORIGINAL_APPEARANCE_BINARY_INVALID"
         # [정밀 가공] 보관 후보가 실수로 inbox에 들어가도 미검증 등록을 막는다.
         if not why and (m.get("refinementVersion") or m.get("registrationStatus") == "HOLD_VISUAL_FIT_QA"):
             why = "MODEL_REFINEMENT_VISUAL_FIT_REVIEW_REQUIRED"

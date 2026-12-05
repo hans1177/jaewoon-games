@@ -236,3 +236,52 @@ test('function inspection can reach late web symbols without changing default ca
  assert.equal(expanded.at(-1).name,'action199');
  assert.equal(source.slice(expanded.at(-1).start,expanded.at(-1).end),'function action199(){return 199;}');
 });
+
+test('causal debugger traces bounded multi-hop calls and shared state readers without expanding authority',()=>{
+ const source=[
+  'let hp=100;',
+  'function applyDamage(){hp-=10;}',
+  'function resolveAttack(){applyDamage();}',
+  'function onAttack(){resolveAttack();}',
+  'function refreshHud(){return hp;}',
+  'function persist(){localStorage.setItem("save-v1",String(hp));}',
+  'function loopA(){loopB();}',
+  'function loopB(){loopA();}'
+ ].join('\n');
+ const graph=buildResponsibilityGraph({source});
+ const before=JSON.stringify(graph);
+ const trace=traceFailureResponsibility({failure:'onAttack failed',responsibilityGraph:graph});
+ const dep=trace.dependencyTrace;
+ assert.equal(trace.primaryTarget,'onAttack');
+ assert.ok(dep.downstreamPaths.some(path=>path.join('>')==='onAttack>resolveAttack>applyDamage'));
+ assert.ok(dep.stateLinks.some(row=>row.state==='hp'&&row.writers.includes('applyDamage')&&
+  row.readers.includes('refreshHud')&&row.readers.includes('persist')));
+ const upstream=traceFailureResponsibility({failure:'applyDamage failed',responsibilityGraph:graph}).dependencyTrace;
+ assert.ok(upstream.upstreamPaths.some(path=>path.join('>')==='applyDamage>resolveAttack>onAttack'));
+ assert.equal(traceFailureResponsibility({failure:'loopA failed',responsibilityGraph:graph}).dependencyTrace.downstreamPaths.length,1);
+ assert.equal(dep.runtimeVerified,false);
+ assert.equal(dep.writableScopeExpansionAllowed,false);
+ assert.equal(JSON.stringify(graph),before);
+ const deep=buildResponsibilityGraph({source:Array.from({length:9},(_,i)=>
+  'function action'+i+'(){'+(i<8?'action'+(i+1)+'();':'')+'}').join('\n')});
+ const bounded=traceFailureResponsibility({failure:'action0 failed',responsibilityGraph:deep}).dependencyTrace;
+ assert.equal(bounded.truncated,true);
+ assert.equal(bounded.downstreamPaths.length,4);
+});
+
+test('causal trace prioritizes the nearest known stack frame without overriding explicit responsibility',()=>{
+ const graph=buildResponsibilityGraph({source:[
+  'let hp=100;',
+  'function readHp(){return hp;}',
+  'function applyDamage(){hp-=10;}',
+  'function onAttack(){applyDamage();readHp();}'
+ ].join('\n')});
+ const failure='TypeError: onAttack readHp combat failed\n    at unknown (/tmp/game.js:1:2)\n    at applyDamage (/tmp/game.js:3:5)\n    at onAttack (/tmp/game.js:4:7)';
+ const trace=traceFailureResponsibility({failure,responsibilityGraph:graph});
+ assert.equal(trace.primaryTarget,'applyDamage');
+ assert.equal(trace.candidates[0].observedStackFrameIndex,0);
+ assert.equal(trace.dependencyTrace.runtimeVerified,false);
+ assert.equal(trace.dependencyTrace.writableScopeExpansionAllowed,false);
+ assert.equal(traceFailureResponsibility({failure,responsibilityGraph:graph,responsibleFunction:'onAttack'}).primaryTarget,'onAttack');
+ assert.equal(traceFailureResponsibility({failure:'at applyDamage (not a stack location)',responsibilityGraph:graph}).candidates.find(x=>x.function==='applyDamage').observedStackFrameIndex,null);
+});

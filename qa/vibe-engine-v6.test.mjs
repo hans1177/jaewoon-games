@@ -55,3 +55,19 @@ test('사운드·월드·경제·서버·QA', () => {
   assert.match(rd('tools/devloop/repro_new.py'), /재현 촬영/);
   assert.match(rd('AGENTS.md'), /바이브 엔진 v6/);
 });
+
+test('음향 부족과 등록 복구는 구분하고 동적 접두사는 제작하지 않는다', () => {
+  const result = spawnSync('python3', ['-c', [
+    'import sys',
+    'sys.path.insert(0, "tools/devloop")',
+    'from sound_ledger import audit_audio',
+    'r = audit_audio(required=["sfx_boarding_shout", "sfx_deck_step"])',
+    'assert r["rows"]["sfx_boarding_shout"]["state"] == "SOURCE_REQUIRED"',
+    'assert r["rows"]["sfx_deck_step"]["state"] == "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING"',
+    'assert r["nativeRuntimeVerified"] is False',
+    'assert all(not n.endswith("_") for n in r["missingReferences"])',
+    'assert all(not any(n.startswith(p) for p in r["dynamicPrefixes"]) for n in r["unusedCandidates"])',
+  ].join('\n')], {encoding:'utf8'});
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(rd('tools/devloop/assets_wanted.py'), /audio_goal\["status"\] = \("missing" if "SOURCE_REQUIRED" in states/);
+});

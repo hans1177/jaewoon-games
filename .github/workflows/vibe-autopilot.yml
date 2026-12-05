@@ -6,6 +6,11 @@
 name: Vibe Autopilot
 run-name: Vibe Autopilot · ${{ github.run_number }}
 on:
+  # [게임 변경] 기존 자동 판단기에서 정확한 main 전후 소스로 검사 동기화 후보를 요청한다.
+  push:
+    branches: [main]
+    paths:
+      - 'roblox-games/mare-essentia/src/**'
   schedule:
     - cron: '8-58/10 * * * *'
   # [예약 누락 복구] 기존 Studio 결과와 독립 System AI 이벤트를 사용한다.
@@ -13,6 +18,9 @@ on:
     workflows: ['Devloop Studio Capture', 'Company System AI Workers']
     types: [requested, completed]
   workflow_dispatch:
+  # 소유자 본인 댓글로 기존 자동 판단기의 수동 검사만 요청한다.
+  issue_comment:
+    types: [created]
 permissions:
   contents: write
   actions: write
@@ -21,10 +29,41 @@ concurrency:
   group: vibe-autopilot
   cancel-in-progress: false
 jobs:
+  # 기존 공식 Studio 대기열에만 전달한다. 일반 개발·게시 검사를 대신하지 않는다.
+  sync:
+    if: github.repository == 'hans1177/jaewoon-games' && vars.VIBE_AUTOPILOT != 'off' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 100
+          sparse-checkout: tools/devloop
+          lfs: false
+      - name: Request source-bound Studio selector synchronization
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SYNC_BASE: ${{ github.event.before }}
+          SYNC_HEAD: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$SYNC_BASE" =~ ^[a-f0-9]{40}$ && "$SYNC_HEAD" =~ ^[a-f0-9]{40}$ ]]
+          git merge-base --is-ancestor "$SYNC_BASE" "$SYNC_HEAD"
+          git config user.name vibe-autopilot
+          git config user.email vibe-autopilot@users.noreply.github.com
+          python3 tools/devloop/studio_queue.py --ref "$SYNC_HEAD" --base "$SYNC_BASE" --auto --dispatch-only
   decide:
     if: >-
       github.repository == 'hans1177/jaewoon-games' &&
       vars.VIBE_AUTOPILOT != 'off' &&
+      github.event_name != 'push' &&
+      (github.event_name != 'issue_comment' ||
+       (github.run_attempt == 1 && github.actor == 'hans1177' &&
+        github.event.comment.user.login == 'hans1177' && github.event.comment.user.id == 229349415 &&
+        github.event.comment.user.type == 'User' && github.event.comment.author_association == 'OWNER' &&
+        github.event.issue.number == 16816 &&
+        (github.event.comment.body == '/studio-run' || startsWith(github.event.comment.body, '/studio-run ')))) &&
       (github.event_name != 'workflow_run' ||
        (github.event.workflow_run.path == '.github/workflows/devloop-studio.yml' &&
         github.event.action == 'completed') ||
@@ -36,7 +75,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event_name == 'issue_comment' && 'main' || github.sha }}
           lfs: false
+          fetch-depth: 100
+          filter: blob:none
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -63,9 +105,19 @@ jobs:
                 ancestry=$(gh api "repos/${GITHUB_REPOSITORY}/compare/${revision}...${GITHUB_SHA}" --jq .status 2>/dev/null) || continue
                 [[ "$ancestry" == "ahead" || "$ancestry" == "identical" ]] || continue
               fi
-              jq -e --arg run "$run_id" --slurpfile checks build/checks-candidate.json '
+              # [책임 코드·재검증] 현재 정본과 검사 당시 게임·중앙정책 원본이 일치해야 수리 근거로 인정한다.
+              source_match=false
+              if git cat-file -e "$revision^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$revision"; then
+                source_match=true
+                for source_path in "roblox-games/$g" company-learning/platform-release-roadmap.json company-learning/company-log-map.json company-learning/company-architecture-map.json company-learning/security-immune-system.json; do
+                  old=$(git rev-parse "$revision:$source_path" 2>/dev/null) || { source_match=false; break; }
+                  current=$(git rev-parse "HEAD:$source_path" 2>/dev/null) || { source_match=false; break; }
+                  if [[ "$old" != "$current" ]]; then source_match=false; break; fi
+                done
+              fi
+              jq -e --arg run "$run_id" --argjson source_match "$source_match" --slurpfile checks build/checks-candidate.json '
                 select((.log | type) == "array" and (.errors | type) == "array") |
-                . + {autopilotEvidence: {runId: $run, kind: $checks[0].kind, result: $checks[0].result, scriptPath: $checks[0].scriptPath, scriptSha256: $checks[0].scriptSha256}}
+                . + {autopilotEvidence: {runId: $run, kind: $checks[0].kind, result: $checks[0].result, scriptPath: $checks[0].scriptPath, scriptSha256: $checks[0].scriptSha256, directiveCoverage: $checks[0].directiveCoverage, steps: $checks[0].steps, sourceTreeMatch: $source_match}}
               ' build/report-candidate.json > build/report-selected.json || continue
               mv build/report-selected.json "build/reports/${g}.json"
               best=$run_id
@@ -73,9 +125,41 @@ jobs:
             echo "AUTOPILOT_REPORT_RUN=$best game=$g"
             rm -f build/report-candidate.json build/checks-candidate.json build/report-selected.json
           done
-          gh api "repos/${GITHUB_REPOSITORY}/contents/autopilot-ledger.json?ref=vibe-gym-data" --jq .content 2>/dev/null | base64 -d > build/autopilot-ledger.json 2>/dev/null || rm -f build/autopilot-ledger.json
+          # [수동 호출 전달] 댓글 이벤트가 생성되지 않아도 기존 판단 회차에서 같은 소유자 요청을 읽는다.
+          # 한 개의 정본 댓글창과 원장만 사용하며 과거 요청·수정 댓글·타 계정은 재실행하지 않는다.
+          if gh api "repos/${GITHUB_REPOSITORY}/contents/autopilot-ledger.json?ref=vibe-gym-data" > build/ledger-response.json 2>/dev/null &&
+             jq -er '.content' build/ledger-response.json | base64 -d > build/autopilot-ledger.json &&
+             jq -e 'type == "object" and (.tasks | type == "object")' build/autopilot-ledger.json >/dev/null; then
+            ledger_sha=$(jq -er '.sha | select(test("^[a-f0-9]{40}$"))' build/ledger-response.json) || exit 1
+            echo "AUTOPILOT_LEDGER_SHA=$ledger_sha" >> "$GITHUB_ENV"
+            since=$(date -u -d '1 hour ago' +%Y-%m-%dT%H:%M:%SZ)
+            if gh api --paginate --slurp "repos/${GITHUB_REPOSITORY}/issues/16816/comments?per_page=100&since=$since" > build/manual-comments.json; then
+              manual=$(node --input-type=module -e 'import fs from "node:fs"; import {selectManualRequest} from "./tools/vibe-autopilot.mjs"; const pages=JSON.parse(fs.readFileSync("build/manual-comments.json","utf8")); if(!Array.isArray(pages)||!pages.every(Array.isArray)) throw Error("INVALID_COMMENT_PAGES"); const request=selectManualRequest(pages.flat(),JSON.parse(fs.readFileSync("build/autopilot-ledger.json","utf8"))); if(request) console.log(request.id+" "+request.kind);') || exit 1
+              if [[ -n "$manual" ]]; then
+                read -r manual_id kind <<< "$manual"
+                [[ "$manual_id" =~ ^[1-9][0-9]{4,14}$ && "$kind" =~ ^[a-z][a-z0-9]*$ ]] || exit 1
+                echo "AUTOPILOT_MANUAL_ID=$manual_id" >> "$GITHUB_ENV"
+                echo "AUTOPILOT_MANUAL_KIND=$kind" >> "$GITHUB_ENV"
+                echo "STUDIO_MANUAL_REQUEST=FOUND id=$manual_id kind=$kind"
+              fi
+            else
+              echo 'STUDIO_MANUAL_REQUEST=COMMENTS_UNVERIFIED'
+              if [[ "$GITHUB_EVENT_NAME" == 'issue_comment' ]]; then exit 1; fi
+            fi
+          else
+            rm -f build/autopilot-ledger.json
+            echo 'STUDIO_MANUAL_REQUEST=LEDGER_UNVERIFIED'
+            # 원장을 읽지 못한 회차는 기존 수신 번호와 작업 상태를 초기화할 수 없다.
+            exit 1
+          fi
+          rm -f build/ledger-response.json build/manual-comments.json
+          if [[ "$GITHUB_EVENT_NAME" == 'issue_comment' && -z "${manual_id:-}" ]]; then
+            echo 'AUTOPILOT_SKIP=true' >> "$GITHUB_ENV"
+            echo 'STUDIO_MANUAL_REQUEST=NO_NEW_AUTHORIZED_REQUEST'
+            exit 0
+          fi
           # [중복 방지] 독립 신호만 10분 내 판단 기록이 있으면 생략한다.
-          if [[ "$GITHUB_EVENT_NAME" == 'workflow_run' ]] &&
+          if [[ -z "${manual_id:-}" && "$GITHUB_EVENT_NAME" == 'workflow_run' ]] &&
              jq -e '.workflow_run.path == ".github/workflows/company-system-ai-workers.yml"' "$GITHUB_EVENT_PATH" >/dev/null 2>&1; then
             last_decision=$(node -e "const fs=require('fs');try{const j=JSON.parse(fs.readFileSync('build/autopilot-ledger.json','utf8'));process.stdout.write(String(Number(j.lastDecisionAt)||0))}catch{process.stdout.write('0')}")
             now_ms=$(date +%s%3N)
@@ -93,8 +177,17 @@ jobs:
           done
           node -e "const fs=require('fs');const h={};for(const l of fs.readFileSync('build/heads.txt','utf8').split('\n')){const [k,v]=l.split('=');if(k&&v)h[k]=v}fs.writeFileSync('build/heads.json',JSON.stringify(h))"
           q=0
-          for st in queued in_progress pending; do
-            n=$(gh run list --workflow devloop-studio.yml --status $st -L 20 --json databaseId --jq 'length' 2>/dev/null || echo 0)
+          states='queued in_progress pending'
+          if [[ -n "${manual_id:-}" ]]; then states='queued in_progress pending waiting requested'; fi
+          for st in $states; do
+            if ! n=$(gh run list --workflow devloop-studio.yml --status "$st" -L 20 --json databaseId --jq 'length' 2>/dev/null); then
+              if [[ -n "${manual_id:-}" ]]; then
+                echo 'STUDIO_MANUAL_REQUEST=QUEUE_UNVERIFIED'
+                exit 1
+              fi
+              n=0
+            fi
+            [[ "$n" =~ ^[0-9]+$ ]] || exit 1
             q=$((q + n))
           done
           echo "QUEUED=$q" >> "$GITHUB_ENV"
@@ -142,11 +235,77 @@ jobs:
           fi
           gh workflow run company-roblox-runner-pwsh-bootstrap.yml --ref main
           echo 'VIBE_STUDIO_RECOVERY=EXISTING_BOOTSTRAP_DISPATCHED'
+      # [격리 실패 복구] 실패한 실제 회차만 읽고 후보 파일을 실행하지 않는다.
+      - name: Diagnose failed source-bound Studio candidate
+        if: >-
+          env.AUTOPILOT_SKIP != 'true' &&
+          github.event_name == 'workflow_run' &&
+          github.event.workflow_run.path == '.github/workflows/devloop-studio.yml' &&
+          github.event.workflow_run.head_repository.full_name == github.repository &&
+          github.event.workflow_run.conclusion == 'failure' &&
+          startsWith(github.event.workflow_run.head_branch, 'studio-run/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SYNC_HEAD: ${{ github.event.workflow_run.head_sha }}
+          SYNC_RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          [[ "$SYNC_HEAD" =~ ^[a-f0-9]{40}$ && "$SYNC_RUN" =~ ^[1-9][0-9]{4,14}$ ]]
+          rm -f build/sync-recovery.json
+          # 후보 증거 불충분은 미확인 로그로 남긴다. 정상 게임 보고서에는 섞지 않는다.
+          if ! python3 tools/devloop/studio_queue.py --ref "$SYNC_HEAD" --diagnose-run "$SYNC_RUN" --out build/sync-recovery.json; then
+            rm -f build/sync-recovery.json
+            echo "STUDIO_QA_SYNC_RECOVERY_UNVERIFIED=$SYNC_RUN"
+          fi
       - name: Decide and request the next check
         if: env.AUTOPILOT_SKIP != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node tools/vibe-autopilot.mjs --run --game mare-essentia --queued "$QUEUED" --ledger build/autopilot-ledger.json --reports build/reports --heads build/heads.json
+        run: |
+          set -euo pipefail
+          if [[ -n "${AUTOPILOT_MANUAL_KIND:-}" ]]; then
+            # [최신 정본] 실행기 변경 시 새 회차로 넘기고, 게임 변경 시 최신 소스로 다시 판단한다.
+            # 등록 대기 목록은 플레이스 입력이 아니므로 목록만 바뀐 경우 불필요한 취소를 하지 않는다.
+            ready=false
+            for attempt in 1 2 3; do
+              latest=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)
+              [[ "$latest" =~ ^[a-f0-9]{40}$ ]]
+              previous=$(git rev-parse HEAD)
+              if [[ "$previous" != "$latest" ]]; then
+                git fetch --no-tags --depth=1 --filter=blob:none origin "$latest"
+                if ! git diff --quiet "$previous" "$latest" -- .github/workflows/vibe-autopilot.yml tools/vibe-autopilot.mjs; then
+                  echo 'AUTOPILOT_SKIP=true' >> "$GITHUB_ENV"
+                  echo 'STUDIO_MANUAL_REQUEST=DEFERRED_MAIN_MOVED_EXECUTOR'
+                  exit 0
+                fi
+                if ! git diff --quiet "$previous" "$latest" -- roblox-games/mare-essentia company-learning; then
+                  rm -f build/reports/mare-essentia.json
+                fi
+                git checkout --detach "$latest"
+                head=$(gh api "repos/$GITHUB_REPOSITORY/commits?sha=$latest&path=roblox-games/mare-essentia&per_page=1" --jq '.[0].sha')
+                [[ "$head" =~ ^[a-f0-9]{40}$ ]]
+                jq -n --arg head "$head" '{"mare-essentia":$head}' > build/heads.json
+                echo "STUDIO_MANUAL_REQUEST=MAIN_REFRESHED sha=$latest"
+              fi
+              node tools/company-shared-context.mjs
+              current=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq .commit.sha)
+              [[ "$current" =~ ^[a-f0-9]{40}$ ]]
+              if [[ "$latest" == "$current" ]]; then ready=true; break; fi
+              git fetch --no-tags --depth=1 --filter=blob:none origin "$current"
+              # 전체 변경 경로 중 확인된 등록 대기 목록 변경만 허용한다. 정책/게임/실행기 변경은 재확인.
+              if git diff --quiet "$latest" "$current" -- . ':(exclude)roblox-games/mare-essentia/assets-wanted.json'; then
+                echo "STUDIO_MANUAL_REQUEST=UNRELATED_QUEUE_CHANGE source=$latest current=$current"
+                ready=true
+                break
+              fi
+            done
+            if [[ "$ready" != true ]]; then
+              echo 'AUTOPILOT_SKIP=true' >> "$GITHUB_ENV"
+              echo 'STUDIO_MANUAL_REQUEST=DEFERRED_MAIN_MOVED'
+              exit 0
+            fi
+          fi
+          node tools/vibe-autopilot.mjs --run --game mare-essentia --queued "$QUEUED" --ledger build/autopilot-ledger.json --reports build/reports --heads build/heads.json --sync-recovery build/sync-recovery.json
       - name: Save ledger and work orders to vibe-gym-data (never main)
         if: env.AUTOPILOT_SKIP != 'true'
         env:
