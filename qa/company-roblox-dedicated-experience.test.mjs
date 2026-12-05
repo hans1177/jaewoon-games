@@ -3944,7 +3944,7 @@ test('문화권 데이터셋 수급은 기존 보관 경로에서 CC0와 동일 
     ' assert ns["building_focus"]==expected',
     ' assert eval(compile(ast.Expression(guard),"<guard>","eval"),ns)==(source_only and not expected)',
     'collector=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="collect_resident_objaverse")',
-    'restriction=next(n for n in collector.body if isinstance(n,ast.If) and ast.unparse(n.test)==\'report.get("buildingSourceFocus")\')',
+    'restriction=next(n for n in collector.body if isinstance(n,ast.If) and isinstance(n.test,ast.Call) and isinstance(n.test.func,ast.Attribute) and n.test.func.attr=="get" and n.test.args and isinstance(n.test.args[0],ast.Constant) and n.test.args[0].value=="buildingSourceFocus")',
     'filter_assignment=restriction.body[0]',
     'for focus_on in (True,False):',
     ' ns=dict(report={"buildingSourceFocus":focus_on},scene_targets={"korea_house_1":"Town","outfit_korea_coat_male":"People"},targets=(("korea_house_1","house","x"),("outfit_korea_coat_male","coat","x")))',
