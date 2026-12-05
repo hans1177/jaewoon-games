@@ -1322,6 +1322,10 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
         index_start = (slot * 3) % len(building_targets)
         targets = tuple((building_targets + building_targets)[index_start:index_start+min(3,len(building_targets))])
         print("MARE_BUILDING_DATASET_PRIORITY", ",".join(row[0] for row in targets))
+    if report.get("buildingSourceFocus"):
+        targets = tuple(row for row in targets if scene_targets.get(row[0]) == "Town")
+        if not targets:
+            return
     held_uids = set()
     held_hashes = set()
     for held_directory in (directory, town_directory):
@@ -2627,6 +2631,7 @@ def animal_source_practice():
     building_focus = source_only and any(kind == "Town" and re.search(
         r"_(?:house_[123]|landmark_(?:base|full)|bld_[a-z0-9_]+|(?:trade|tavern|scholar|bank|guild|diplomacy|harbor)_[123]|signature_[123]|workshop_[a-z0-9_]+)$", key)
         for key, kind in scene_targets.items())
+    report["buildingSourceFocus"] = building_focus
     if building_focus:
         print("MARE_BUILDING_PRIORITY_MOTION_DOWNLOAD_DEFERRED")
     # 건축 부족분이 없으면 기존 모션 순환 수집을 재개한다. 전체 3건 상한은 유지한다.
@@ -2900,8 +2905,7 @@ def animal_source_practice():
         except (OSError, subprocess.SubprocessError, ValueError, TypeError, zipfile.BadZipFile):
             print("MARE_SHARED_BUILDING_ARCHIVE_UNVERIFIED", filename)
     collect_official_scene_sources(report, scene_targets, blocked_paths, blocked_hashes, registry, seen)
-    if not building_focus:
-        collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_hashes, registry, seen)
+    collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_hashes, registry, seen)
     # 압축 원본만 확보되고 해당 종의 모델 멤버가 확인되지 않은 경우에는
     # 실물 확보 후보가 아니므로 정확한 다른 무료 원본 검색을 계속한다.
     covered = {row["name"] for row in report["candidates"] if row.get("modelMembers")}
