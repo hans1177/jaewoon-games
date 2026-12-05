@@ -1398,20 +1398,48 @@ local function extraTests()
 		local prize = newState("england")
 		local prizeBook = S.Cardbook.get(prize)
 		prizeBook.pick = { ids = { "faith_scripture_study" }, source = "explore" }
-		local researchPrizeOk = select(1, act(prize, "CardPick", { index = 1 }))
+		local researchPrizeOk = S.Cardbook.get(prize).pick == nil
 		check("백과 연구: 전투 연구카드 보상은 유지하고 미보고 문헌 자동 발견 차단",
 			researchPrizeOk == true and (prizeBook.owned.faith_scripture_study or 0) > 0
 			and prize.discovered.faith_scripture_study ~= true)
 		prizeBook.pick = { ids = { "faith_rite_observation" }, source = "explore" }
-		local observationPrizeOk = select(1, act(prize, "CardPick", { index = 1 }))
+		local observationPrizeOk = S.Cardbook.get(prize).pick == nil
 		check("백과 보상: 일반 발견 카드는 기존 전투 카드·도감 동시 등록 유지",
 			observationPrizeOk == true and prize.discovered.faith_rite_observation == true)
 		prize.reported.faith_rite_observation = true
 		prizeBook.pick = { ids = { "faith_comparative_study" }, source = "explore" }
 		check("백과 연구: 연구 선행 지식을 얻어도 비교 연구는 직접 진행 필요",
-			select(1, act(prize, "CardPick", { index = 1 })) == true
+			S.Cardbook.get(prize).pick == nil
 			and (prizeBook.owned.faith_comparative_study or 0) > 0
 			and prize.discovered.faith_comparative_study ~= true)
+		-- [자동 전리품] 기존 미수령 보상은 첫 후보를 한 번만 수령하고 재호출·구버전 요청은 중복 지급하지 않는다.
+		do
+			local rewardState = newState("england")
+			local book = S.Cardbook.get(rewardState)
+			local id = "boss_kraken"
+			local before = book.owned[id] or 0
+			book.pick = { ids = { id }, source = "boss" }
+			local migrated = S.Cardbook.get(rewardState)
+			local staleOk = select(1, act(rewardState, "CardPick", { index = 1 }))
+			check("자동 전리품: 기존 미수령 한 장 지급 및 구버전 중복 요청 차단",
+				migrated.pick == nil and not staleOk and book.owned[id] == before + 1
+				and S.Cardbook.get(rewardState).owned[id] == before + 1)
+			local msgs = {}
+			S.Cardbook.offer(rewardState, "boss", msgs, nil, nil, id)
+			check("자동 전리품: 두목 우선 후보 즉시 한 장 지급 및 획득 안내",
+				book.pick == nil and book.owned[id] == before + 2 and #msgs == 1
+				and string.find(msgs[1], "얻었다", 1, true) ~= nil)
+			local function countCards()
+				local n = 0
+				for _, copies in book.owned do n += copies end
+				return n
+			end
+			local total = countCards()
+			local chestMsgs = {}
+			S.Cardbook.chest(rewardState, chestMsgs)
+			check("자동 전리품: 보물상자 한 장 즉시 지급 및 선택창 없음",
+				book.pick == nil and countCards() == total + 1 and #chestMsgs == 1)
+		end
 		-- [무형 연구 5계열 회귀] 발견 → 선행 보고 → 문헌 연구 → 보고 → 비교 연구.
 		for _, chain in {
 			{ port = "antwerp", field = "Language", kind = "language", ids = { "lang_port_interview", "lang_manuscript_reading", "lang_translation_method" } },
@@ -5268,6 +5296,8 @@ do
 		check("보상 3장: 고르면 1장 늘고 보상이 사라진다", CBr.choose(bp, 2) and bp.pick == nil and (function() local t = 0 for _, n in bp.owned do t += n end return t == before + 1 end)())
 		local sane = CBr.sanitize({ pick = { ids = offered }, puzzleDay = 5, practiceDone = true }, "europe")
 		check("저장/불러오기: 보상·퍼즐 기록 유지", sane.pick ~= nil and sane.puzzleDay == 5 and sane.practiceDone == true)
+		local single = CBr.sanitize({ pick = { ids = { offered[1] } } }, "europe")
+		check("저장/불러오기: 과거 한 장짜리 미수령 보상 보존", single.pick ~= nil and single.pick.ids[1] == offered[1])
 		local solved = 0
 		for day = 20000, 20011 do
 			local _, limit = BC.puzzle(day)
