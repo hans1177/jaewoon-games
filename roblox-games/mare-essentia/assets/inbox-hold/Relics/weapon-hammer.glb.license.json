@@ -1,0 +1,479 @@
+{
+  "license": "CC0-1.0",
+  "author": "Quaternius",
+  "source": "https://quaternius.com/packs/medievalweapons.html",
+  "sourceUrl": "https://github.com/trebeljahr/quaternius-showcase/blob/c06a6fa9a1b13576edf3bd62d7b52aba334f8fc0/public/glb/medieval_weapons_pack/Hammer_Small.glb",
+  "derived": true,
+  "originalFiles": [
+    {
+      "path": "roblox-games/mare-essentia/assets/relics/weapon-hammer.glb",
+      "gitBlobSha": "9b6d6ebc4b9b98fc70c48c81c1478614d1e98c0a",
+      "sha256": "aa313ac5b683dee8f75fbfd4f391ad44b762ce1c8598808cae9b22f601340d3c"
+    },
+    {
+      "path": "assets/external/simple-rpg/priority-v1/medieval-weapons/Hammer_Small.glb",
+      "gitBlobSha": "9b6d6ebc4b9b98fc70c48c81c1478614d1e98c0a",
+      "sha256": "aa313ac5b683dee8f75fbfd4f391ad44b762ce1c8598808cae9b22f601340d3c"
+    }
+  ],
+  "sourceSha256": "aa313ac5b683dee8f75fbfd4f391ad44b762ce1c8598808cae9b22f601340d3c",
+  "sha256": "e78d5defc50291eefc5adcdca4a31efb41536ba3b7fd15ff64017ca3a8a8c2b8",
+  "bytes": 735368,
+  "triangles": 1474,
+  "materialCount": 4,
+  "modification": "승인 원본의 기존 메시·좌표·법선·인덱스·스케일을 바꾸지 않고 소재별 금속성·거칠기·기본색 및 미세 정점색 변화 추가. 원본 UV 없음으로 텍스처 맵은 생성하지 않음. 추가 수정: 기존 메시와 정점색 유지, 사선 평면 투영 UV 생성, 소재별 128px RGB 내장 기본색/금속성·거칠기/미세 요철 맵 추가. 투영 왜곡·이음새와 로블록스 수입 표시 미검증. 재질 개선 2차: 목재 결의 방향성, 감개 띠 명암, 금속 미세 흠집과 마모, 지정 장식면의 기하학 음각 테두리 및 반복 문양을 3종 내장 맵으로 정교화. 실제 위치/왜곡 검수 대기. 추가 형상 가공: 기존 자루 감개 및 머리 장식 구간의 입체 굴곡. 기존 정점 위치와 법선을 연속 변형, 인덱스·텍스처·UV·노드 스케일 유지. 시각 검수 대기. 기존 내장 색상맵과 기본색의 중복 감쇠 완화, 목재 금속성 제거 및 강철 재질 차별화. 정점·텍스처 유지, 시각 미검증. 실제 12각도 탈락 원인에 따라 원본 목재 갈색·금속색 복원, 기본 반사와 노멀 강도를 보수적으로 조정. 기존 색상·법선 맵 유지, 금속성·거칠기 지도 바이트 보존하되 과도한 배율을 막기 위해 해당 지도 연결 해제. 메시 및 내장 데이터 그대로. 시각 검수 미완료.",
+  "vertexColorCount": 2868,
+  "materials": [
+    {
+      "name": "Steel",
+      "metallic": 0.9,
+      "roughness": 0.43,
+      "color": [
+        0.2859592288732528,
+        0.3151506417989735,
+        0.3657947564125057,
+        1
+      ]
+    },
+    {
+      "name": "LightSteel",
+      "metallic": 0.9,
+      "roughness": 0.29,
+      "color": [
+        0.4140210247039799,
+        0.43995466232299796,
+        0.4747421056032182,
+        1
+      ]
+    },
+    {
+      "name": "DarkWood",
+      "metallic": 0,
+      "roughness": 0.78,
+      "color": [
+        0.14051902055740345,
+        0.05695016443729397,
+        0.025295841861516257,
+        1
+      ]
+    },
+    {
+      "name": "LightWood",
+      "metallic": 0,
+      "roughness": 0.64,
+      "color": [
+        0.20597551524639182,
+        0.08201933488249777,
+        0.03568354513496159,
+        1
+      ]
+    }
+  ],
+  "commercialUseAllowed": true,
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "previousDerivedSha256": "5794d42bf9241970a85ec6f01e1363ee576302464e28e755a57a6ddc9948bc0e",
+  "textureResolution": [
+    128,
+    128
+  ],
+  "embeddedTextures": 12,
+  "textureMaps": [
+    "baseColor",
+    "metallicRoughness",
+    "normal"
+  ],
+  "uvVertexCount": 2868,
+  "textureDetailRevision": 2,
+  "decorativeTextureDetails": [
+    {
+      "material": "Steel",
+      "grain": false,
+      "binding": false,
+      "engravedBorder": true,
+      "wornEdges": true
+    },
+    {
+      "material": "LightSteel",
+      "grain": false,
+      "binding": false,
+      "engravedBorder": false,
+      "wornEdges": true
+    },
+    {
+      "material": "DarkWood",
+      "grain": true,
+      "binding": false,
+      "engravedBorder": false,
+      "wornEdges": true
+    },
+    {
+      "material": "LightWood",
+      "grain": true,
+      "binding": true,
+      "engravedBorder": false,
+      "wornEdges": true
+    }
+  ],
+  "geometryDetailRevision": 1,
+  "geometryDetail": {
+    "changedVertices": 2130,
+    "triangles": 1474,
+    "maxLocalDisplacement": 0.00029950141468903244,
+    "faceOrientationCheck": true,
+    "sourceHashVerified": true
+  },
+  "materialCorrectionRevision": 1,
+  "materialCorrection": {
+    "previousBlob": "3048d06da2572e984db795c52ef094573394ca6b",
+    "previousRevision": "ffd1fe444eb10045cad4d769418da5c0a105b217",
+    "previousSha256": "716e48b5eecffb0f3f20a21c050a972c536f2719f9ea66f480847f9b3c26af51",
+    "binChunkSha256": "23bb37043917cb45ed9dae87ef367e2b594cfd180e316c6daee468688e814836",
+    "meshAndEmbeddedTexturesUnchanged": true,
+    "materials": [
+      {
+        "name": "Steel",
+        "before": {
+          "baseColorFactor": [
+            0.2859592288732528,
+            0.3151506417989735,
+            0.3657947564125057,
+            1
+          ],
+          "metallicFactor": 1,
+          "roughnessFactor": 1,
+          "normalScale": 0.3
+        },
+        "after": {
+          "baseColorFactor": [
+            0.88,
+            0.91,
+            0.95,
+            1
+          ],
+          "metallicFactor": 0.85,
+          "roughnessFactor": 0.79,
+          "normalScale": 0.34
+        }
+      },
+      {
+        "name": "LightSteel",
+        "before": {
+          "baseColorFactor": [
+            0.4140210247039799,
+            0.43995466232299796,
+            0.4747421056032182,
+            1
+          ],
+          "metallicFactor": 1,
+          "roughnessFactor": 1,
+          "normalScale": 0.3
+        },
+        "after": {
+          "baseColorFactor": [
+            0.98,
+            0.99,
+            1,
+            1
+          ],
+          "metallicFactor": 0.93,
+          "roughnessFactor": 0.67,
+          "normalScale": 0.24
+        }
+      },
+      {
+        "name": "DarkWood",
+        "before": {
+          "baseColorFactor": [
+            0.14051902055740345,
+            0.05695016443729397,
+            0.025295841861516257,
+            1
+          ],
+          "metallicFactor": 1,
+          "roughnessFactor": 1,
+          "normalScale": 0.45
+        },
+        "after": {
+          "baseColorFactor": [
+            0.84,
+            0.76,
+            0.66,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 0.98,
+          "normalScale": 0.45
+        }
+      },
+      {
+        "name": "LightWood",
+        "before": {
+          "baseColorFactor": [
+            0.20597551524639182,
+            0.08201933488249777,
+            0.03568354513496159,
+            1
+          ],
+          "metallicFactor": 1,
+          "roughnessFactor": 1,
+          "normalScale": 0.45
+        },
+        "after": {
+          "baseColorFactor": [
+            0.94,
+            0.87,
+            0.76,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 0.93,
+          "normalScale": 0.48
+        }
+      }
+    ],
+    "visualVerified": false
+  },
+  "qualityRepair": {
+    "previousRevision": "fe1ce8caef58724390d0721f56ff97f17a677082",
+    "previousBlob": "835b91be367f4cf4d218327577ee28a3a1ad355a",
+    "previousSha256": "794ea6f50e9950386025e7bf2e61e68f78fcb665a8728ca7ad73719d7f6ab4ee",
+    "sourceRun": 47479789400,
+    "binSha256": "a62bbe8952645094e675f42f49b3d5d6e4e977889444e0a7d29cc8a44580af21",
+    "allBinaryBytesPreserved": true,
+    "materialsBefore": [
+      {
+        "name": "Steel",
+        "alphaMode": "OPAQUE",
+        "extras": {
+          "fromFBX": {
+            "shadingModel": "Phong",
+            "isTruePBR": false
+          }
+        },
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.88,
+            0.91,
+            0.95,
+            1
+          ],
+          "metallicFactor": 0.85,
+          "roughnessFactor": 0.79,
+          "baseColorTexture": {
+            "index": 0
+          },
+          "metallicRoughnessTexture": {
+            "index": 1
+          }
+        },
+        "normalTexture": {
+          "index": 2,
+          "scale": 0.34
+        }
+      },
+      {
+        "name": "LightSteel",
+        "alphaMode": "OPAQUE",
+        "extras": {
+          "fromFBX": {
+            "shadingModel": "Phong",
+            "isTruePBR": false
+          }
+        },
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.98,
+            0.99,
+            1,
+            1
+          ],
+          "metallicFactor": 0.93,
+          "roughnessFactor": 0.67,
+          "baseColorTexture": {
+            "index": 3
+          },
+          "metallicRoughnessTexture": {
+            "index": 4
+          }
+        },
+        "normalTexture": {
+          "index": 5,
+          "scale": 0.24
+        }
+      },
+      {
+        "name": "DarkWood",
+        "alphaMode": "OPAQUE",
+        "extras": {
+          "fromFBX": {
+            "shadingModel": "Phong",
+            "isTruePBR": false
+          }
+        },
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.84,
+            0.76,
+            0.66,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 0.98,
+          "baseColorTexture": {
+            "index": 6
+          },
+          "metallicRoughnessTexture": {
+            "index": 7
+          }
+        },
+        "normalTexture": {
+          "index": 8,
+          "scale": 0.45
+        }
+      },
+      {
+        "name": "LightWood",
+        "alphaMode": "OPAQUE",
+        "extras": {
+          "fromFBX": {
+            "shadingModel": "Phong",
+            "isTruePBR": false
+          }
+        },
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.94,
+            0.87,
+            0.76,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 0.93,
+          "baseColorTexture": {
+            "index": 9
+          },
+          "metallicRoughnessTexture": {
+            "index": 10
+          }
+        },
+        "normalTexture": {
+          "index": 11,
+          "scale": 0.48
+        }
+      }
+    ],
+    "materialsAfter": [
+      {
+        "name": "Steel",
+        "alphaMode": "OPAQUE",
+        "extras": {
+          "fromFBX": {
+            "shadingModel": "Phong",
+            "isTruePBR": false
+          }
+        },
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.3551914632320403,
+            0.3794670993089681,
+            0.41503635823726603,
+            1
+          ],
+          "metallicFactor": 0.48,
+          "roughnessFactor": 0.44,
+          "baseColorTexture": {
+            "index": 0
+          }
+        },
+        "normalTexture": {
+          "index": 2,
+          "scale": 0.13
+        }
+      },
+      {
+        "name": "LightSteel",
+        "alphaMode": "OPAQUE",
+        "extras": {
+          "fromFBX": {
+            "shadingModel": "Phong",
+            "isTruePBR": false
+          }
+        },
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.43620072245597874,
+            0.4635236620903014,
+            0.5092688041925432,
+            1
+          ],
+          "metallicFactor": 0.48,
+          "roughnessFactor": 0.44,
+          "baseColorTexture": {
+            "index": 3
+          }
+        },
+        "normalTexture": {
+          "index": 5,
+          "scale": 0.13
+        }
+      },
+      {
+        "name": "DarkWood",
+        "alphaMode": "OPAQUE",
+        "extras": {
+          "fromFBX": {
+            "shadingModel": "Phong",
+            "isTruePBR": false
+          }
+        },
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.1561322450637816,
+            0.06973489522933955,
+            0.034890816360712076,
+            1
+          ],
+          "metallicFactor": 0.3,
+          "roughnessFactor": 0.52,
+          "baseColorTexture": {
+            "index": 6
+          }
+        },
+        "normalTexture": {
+          "index": 8,
+          "scale": 0.19
+        }
+      },
+      {
+        "name": "LightWood",
+        "alphaMode": "OPAQUE",
+        "extras": {
+          "fromFBX": {
+            "shadingModel": "Phong",
+            "isTruePBR": false
+          }
+        },
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.228861683607102,
+            0.10043183863162992,
+            0.0492186829447746,
+            1
+          ],
+          "metallicFactor": 0.3,
+          "roughnessFactor": 0.52,
+          "baseColorTexture": {
+            "index": 9
+          }
+        },
+        "normalTexture": {
+          "index": 11,
+          "scale": 0.19
+        }
+      }
+    ],
+    "visualVerified": false
+  }
+}

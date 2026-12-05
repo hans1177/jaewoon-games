@@ -95,7 +95,13 @@ return function(D, S)
 			if not state.discovered[cardId] then
 				pending += 1
 				local why = cardBlockReason(state, D.Cards.ById[cardId])
-				if not why then return nil end
+				if not why then
+					local need = D.Voyage.suppliesPerDay(S.State.totalCrew(state)) * site.days
+					if state.ship.supplies < need then
+						return string.format("보급품이 부족해요 (필요 %d, 보유 %d)", need, state.ship.supplies)
+					end
+					return nil
+				end
 				firstBlock = firstBlock or why
 			end
 		end
@@ -228,9 +234,10 @@ return function(D, S)
 	-- 유효 무기·정수·탐험 경과시간·중복 정산 상한을 강제하고 기존 피해/보상 판정엔 연결하지 않는다.
 	function handlers.FieldPracticeCommit(state, p)
 		local run = fieldRuns[state]
-		-- 이전 장면의 지연 응답이나 잘못된 요청이 현재 탐험을 폐기하지 못하게 한다.
-		if not run or run.id ~= p.runId or run.committed or type(p.siteId) ~= "string" or p.siteId ~= run.siteId
-			or type(p.hits) ~= "table" then return false, "숙련 정산 요청이 올바르지 않아요" end
+		local site = type(p.siteId) == "string" and findSite(p.siteId)
+		-- 이전 장면의 지연 응답이나 다른 항구에서의 정산이 현재 탐험을 변경하지 못하게 한다.
+		if not run or run.id ~= p.runId or run.committed or not site or site.id ~= run.siteId
+			or site.portId ~= state.portId or type(p.hits) ~= "table" then return false, "숙련 정산 요청이 올바르지 않아요" end
 		local limit = math.min(120, math.floor(math.max(0, os.clock() - run.started) / 0.2) + 1)
 		local total, count = 0, 0
 		for id, earned in p.hits do
@@ -277,13 +284,14 @@ return function(D, S)
 		if blocked then return false, blocked end
 
 		local checkpoint = checkpointOf(state, site)
-		if p.fieldCheckpoint == true then
-			local run = fieldRuns[state]
-			if not run or run.id ~= p.runId or run.siteId ~= site.id then
-				return false, "현재 탐험의 귀환 요청이 아니에요"
+		local run = fieldRuns[state]
+		-- 이미 현장에 입장했거나 저장된 구역이 있으면 이전 단순 탐험 요청으로 귀환 조건을 건너뛸 수 없다.
+		if p.fieldCheckpoint == true or checkpoint or (run and run.siteId == site.id) then
+			if p.fieldCheckpoint ~= true or not run or run.id ~= p.runId or run.siteId ~= site.id then
+				return false, "현재 탐험을 이어서 귀환해 주세요"
 			end
 		end
-		if p.fieldCheckpoint == true or checkpoint then
+		if p.fieldCheckpoint == true then
 			if not checkpoint or checkpoint.stage ~= math.clamp(site.days, 1, 3) then
 				return false, "마지막 구역까지 완료해야 귀환 보상을 받을 수 있어요"
 			end
@@ -297,10 +305,8 @@ return function(D, S)
 			end
 		end
 
+		-- siteBlockReason에서 같은 보급 조건을 이미 검증했다. 기존 소비량은 유지한다.
 		local need = D.Voyage.suppliesPerDay(S.State.totalCrew(state)) * site.days
-		if state.ship.supplies < need then
-			return false, string.format("보급품이 부족해요 (필요 %d)", need)
-		end
 		state.ship.supplies -= need
 		S.State.advanceDays(state, site.days)
 		state.stats.explored += 1

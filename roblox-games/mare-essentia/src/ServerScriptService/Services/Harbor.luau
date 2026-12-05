@@ -45,6 +45,8 @@ return function(D, S)
 		if amount > state.coins then
 			return false, "코인이 부족해요"
 		end
+		-- 지난 이자는 투자로 은행 단계가 바뀌기 전에 기존 금리로 정산한다.
+		S.Facility.accrue(state)
 		local before = levelAt(state)
 		state.coins -= amount
 		state.harbor[state.portId] = invested(state) + amount

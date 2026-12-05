@@ -36,3 +36,37 @@ def shot_steps(port: str, settle_ms: int = 700):
         steps.append({"type": "wait", "ms": settle_ms})
         steps.append({"type": "capture", "name": f"{port}_{name}"})
     return steps
+
+
+def check_step(which="all"):
+    """자동 판정 단계(DevChecks.luau): which = all | ui | props | joints | feet | inside.
+    결과 "CHECK 이름=PASS|FAIL …" 은 studio_report.py 가 합격/불합격 표로 모은다."""
+    return {"type": "luau", "ctx": "Client",
+            "code": f"local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).{which}() end) return if ok then r else 'CHECK error=FAIL '..tostring(r)"}
+
+
+def capture(name, expect=None):
+    """사진 단계. expect = 사진에서 눈으로 확인할 것(REVIEW.md 로 모임)."""
+    st = {"type": "capture", "name": name}
+    if expect:
+        st["expect"] = expect
+    return st
+
+
+def clock_step(hour=None, day=None):
+    """게임 시각·날짜 고정(PortClockHour·PortDayIndex). hour=None 이면 고정을 푼다."""
+    h = "nil" if hour is None else repr(float(hour))
+    d = "nil" if day is None else str(int(day))
+    return {"type": "luau", "ctx": "Client",
+            "code": f"workspace:SetAttribute('PortClockHour',{h}) workspace:SetAttribute('PortDayIndex',{d}) task.wait(1.2) return 'CLOCK '..tostring(game:GetService('Lighting').ClockTime)"}
+
+
+def timelapse_steps(name, hours=(6.5, 9.5, 12.5, 15.5, 18.5, 21.5), day=0, expect=None):
+    """같은 자리에서 시각만 바꿔 연속으로 찍는다(주민 하루 흐름 확인용)."""
+    steps = []
+    for h in hours:
+        steps.append(clock_step(h, day))
+        steps.append({"type": "wait", "ms": 2500})
+        steps.append(capture(f"{name}_{int(h * 10):03d}", expect))
+    steps.append(clock_step(None, None))
+    return steps
