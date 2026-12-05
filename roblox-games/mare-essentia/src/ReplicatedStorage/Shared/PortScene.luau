@@ -9409,7 +9409,7 @@ function PortScene.build(info, onFacility)
 			local facilityTier = if scriptedPort and development then math.clamp(math.floor(development), 1, 5)
 				else math.min(sceneLevel, builtTier)
 			-- 실물경제가 침체하면 최고급 5단계 증축만 보류한다. 경제 수치·건설 상태는 그대로 둔다.
-			if nextSim and (tonumber(nextSim.prosperity) or 100) < 90 then
+			if not (scriptedPort and development) and nextSim and (tonumber(nextSim.prosperity) or 100) < 90 then
 				facilityTier = math.min(facilityTier, 4)
 			end
 			local old = facilityEntries[f.tab]
@@ -9440,8 +9440,10 @@ function PortScene.build(info, onFacility)
 				elseif f.tab == "route" then "harbor" elseif f.tab == "harbor" then "bank"
 				elseif f.tab == "market" then "guild" elseif f.tab == "tech" then "scholar"
 				elseif f.tab == "battle" then "battle" elseif f.tab == "diplomacy" then "diplomacy" else nil
+			local secondExterior = if scriptedPort and (facilityKind == "bank" or facilityKind == "guild"
+				or facilityKind == "diplomacy") then 4 else 3
 			local originalFacility = if identity and facilityKind then info.portId .. "_" .. facilityKind .. "_"
-				.. tostring(if facilityTier >= 5 then 3 elseif facilityTier >= 3 then 2 else 1) else nil
+				.. tostring(if facilityTier >= 5 then 3 elseif facilityTier >= secondExterior then 2 else 1) else nil
 			if info.portId == "london" then
 				if f.tab == "codex" then
 					originalFacility = "london_bld_library"
@@ -9830,7 +9832,8 @@ function PortScene.build(info, onFacility)
 		local shedAt = Vector3.new(-4, 0, -88)
 		local shed
 		if info.portId == "london" and culture == REGION.london then
-			local yardTier = if sceneLevel >= 5 then 3 elseif sceneLevel >= 3 then 2 else 1
+			local yardLevel = info.development and tonumber(info.development.level) or sceneLevel
+			local yardTier = if yardLevel >= 5 then 3 elseif yardLevel >= 3 then 2 else 1
 			local yardAsset = "london_yard_" .. yardTier
 			local yard = if AssetIds["Town/" .. yardAsset]
 				then importedModel(folder, "Town", yardAsset, shedAt, 18 + yardTier * 2, true) else nil
