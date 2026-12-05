@@ -198,6 +198,7 @@ jobs:
               awk -F '\t' '$1 != "M" || NF != 2 { bad=1 } $2 == "tools/devloop/merge_train.py" || $2 == ".github/workflows/vibe-brain.yml" { changed=1; next } $2 != "qa/vibe-brain.test.mjs" { bad=1 } END { exit !(changed && !bad) }' "$RUNNER_TEMP/vibe-qa-status.txt"; then
             mode=maintenance
           fi
+          if [[ -n "$before" ]] && git diff --no-renames --name-only "$before" HEAD -- > "$RUNNER_TEMP/vibe-motion-scope.txt" && [[ "$(MARE_QA_BASE="$before" bash roblox-games/mare-essentia/tests/run.sh scope "$RUNNER_TEMP/vibe-motion-scope.txt")" == motion_original ]]; then mode=motion_original; fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           echo "MARE_QA_SCOPE=$mode"
 
@@ -215,7 +216,7 @@ jobs:
           PY
 
       - name: Check all JavaScript syntax
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.mode != 'motion_original'
         run: |
           for file in assets/*.js; do
             node --input-type=module --check < "$file"
@@ -248,16 +249,16 @@ jobs:
 
       - name: Validate Vibe runtime visual quality contract
         # [Vibe 5.9] 기존 검사 단계에서 실제 리깅·관절·모션·렌더 회귀검사도 실행한다.
-        if: steps.qa_scope.outputs.mode != 'maintenance'
+        if: steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.mode != 'motion_original'
         run: node --test qa/vibe-visual-runtime-quality.test.mjs qa/vibe-premium-character-pipeline.test.mjs qa/vibe-adaptive-climb-ik.test.mjs qa/vibe-motion-engine.test.mjs qa/vibe-cinematic-polish.test.mjs
 
       - name: Validate composable motion director
         # 장면 전용 변경은 기존 공용 엔진/제작기 검사를 반복하지 않는다.
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.mode != 'motion_original'
         run: node --test qa/vibe-motion-director.test.mjs
 
       - name: Validate studio asset universe
-        if: steps.qa_scope.outputs.mode != 'maintenance'
+        if: steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.mode != 'motion_original'
         run: |
           set -euo pipefail
           # [설계 원본] 실제 승인 아트북은 company-runtime에 보관한다.
@@ -271,13 +272,13 @@ jobs:
 
       - name: Validate narrative story quest persona and memory
         # 장면 전용 변경은 기존 공용 엔진/제작기 검사를 반복하지 않는다.
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.mode != 'motion_original'
         run: |
           node --test qa/vibe2-artbook-story-core.test.mjs
           node --test qa/vibe-runtime-actor-ai.test.mjs
 
       - name: Test gameplay quantitative analysis
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.mode != 'motion_original'
         run: |
           node --input-type=module <<'NODE'
           import { analyzeGameplayCostPowerRisk, createGameplayStatBudget, createGameplayEncounterBudget, createGameplayEconomyGraph, createGameplayProgressionCurve } from './assets/game-content.js';
@@ -297,6 +298,7 @@ jobs:
           NODE
 
       - name: Test recursive development AI protection
+        if: steps.qa_scope.outputs.mode != 'motion_original'
         run: |
           node --input-type=module <<'NODE'
           import { validateVibeDevelopmentAICandidate } from './assets/vibe-development-ai.js';
@@ -312,7 +314,7 @@ jobs:
           NODE
 
       - name: Test core and common systems
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.mode != 'motion_original'
         run: |
           node --input-type=module <<'NODE'
           import { JaewoonD20Rules } from './assets/d20-rules.js';
@@ -373,7 +375,7 @@ jobs:
           NODE
 
       - name: Test game kit and session restore
-        if: steps.qa_scope.outputs.mode != 'scene'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'motion_original'
         run: |
           node --input-type=module <<'NODE'
           import { createGameKit } from './assets/game-kit.js';
@@ -404,21 +406,22 @@ jobs:
           NODE
 
       - name: Validate canonical game catalog and homepage normalization
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.mode != 'motion_original'
         run: |
           node --check tools/game-catalog-normalization.mjs
           node qa/game-catalog-normalization.test.mjs
 
       - name: Validate Google Play rotation workflow structure
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.mode != 'motion_original'
         run: |
           node qa/external-mobile-free-game-playtest-workflow.test.mjs
           node qa/vibe2-google-play-catalog-coverage.test.mjs
       - name: Validate horror escape room release gates
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.mode != 'motion_original'
         run: node --test qa/horror-escape-room-release.test.mjs
 
       - name: Validate changed Roblox source synchronization and package binding
+        if: steps.qa_scope.outputs.mode != 'motion_original'
         run: |
           node --check tools/company-roblox-source-drift-sync.mjs
           node --check tools/company-development-roblox-source-reconcile.mjs
@@ -428,6 +431,7 @@ jobs:
           node --test qa/company-roblox-source-drift-sync.test.mjs qa/company-development-roblox-source-reconcile.test.mjs qa/company-development-roblox-package.test.mjs qa/company-development-roblox-gameplay-product-readiness.test.mjs
 
       - name: Verify CC0 GLB game binding and provenance
+        if: steps.qa_scope.outputs.mode != 'motion_original'
         run: |
           node --test qa/vibe-glb-game-integration.test.mjs
           # 등록기·드롭박스 검사 변경은 실제 원본 회귀검사를 반드시 실행한다.
@@ -438,7 +442,7 @@ jobs:
 
       - name: Verify CC0 source acquisition, native production and registry recovery
         # 장면 전용 변경은 기존 공용 엔진/제작기 검사를 반복하지 않는다.
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.mode != 'motion_original'
         run: |
           python -m py_compile assets/native-authoring/build-game-visual.py
           # 신규 오디오의 부모 해시뿐 아니라 실제 인코딩·디코딩도 검증한다.
@@ -448,7 +452,7 @@ jobs:
 
       - name: Run integrated regression
         # 장면 전용 변경은 기존 공용 엔진/제작기 검사를 반복하지 않는다.
-        if: steps.qa_scope.outputs.mode != 'scene'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'motion_original'
         run: |
           node qa/vibe-regression.mjs
           # [정식 5개 부서] 기존 통합회귀 단계에서 배정·심사·경험치·과거 후보 호환을 검증한다.
@@ -463,7 +467,7 @@ jobs:
           fi
 
       - name: Check Godot common toolkit structure
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'maintenance' && steps.qa_scope.outputs.mode != 'motion_original'
         run: |
           python - <<'PY'
           from pathlib import Path

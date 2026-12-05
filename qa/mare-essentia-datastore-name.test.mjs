@@ -6210,6 +6210,29 @@ test('마레 반입 및 장부 경량화는 정확한 파일 집합만 허용한
 });
 
  
+test('모션 원본 신규 쌍만 경량 분류한다',{skip:process.platform==='win32'},async()=>{
+  const {spawnSync,execFileSync}=await import('node:child_process');
+  const os=await import('node:os'),path=await import('node:path');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mare-motion-scope-'));
+  const runner='roblox-games/mare-essentia/tests/run.sh';
+  const model='roblox-games/mare-essentia/assets/inbox-hold/Animals/mesh2motion-animation-bird-idle.glb',proof=model+'.license.json';
+  try{
+    const git=(...args)=>execFileSync('git',args,{cwd:dir,stdio:'pipe',encoding:'utf8'}).trim();
+    const write=(name,value)=>{const f=path.join(dir,name);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,value);};
+    git('init','-b','main');git('config','user.name','QA');git('config','user.email','qa@example.invalid');
+    write(runner,readText(runner));git('add','.');git('commit','-m','base');const base=git('rev-parse','HEAD');
+    write(model,'fixture');write(proof,'{}');git('add','.');git('commit','-m','new');
+    const scope=path.join(dir,'scope');
+    const classify=(files,ref=base)=>{fs.writeFileSync(scope,files.join('\n')+'\n');const q=spawnSync('bash',[runner,'scope',scope],{cwd:dir,env:{...process.env,MARE_QA_BASE:ref},encoding:'utf8'});assert.equal(q.status,0,q.stderr);return q.stdout.trim();};
+    assert.equal(classify([model,proof]),'motion_original');
+    assert.equal(classify([model]),'full');
+    assert.equal(classify([model,proof,proof]),'full');
+    assert.equal(classify([model,proof],git('rev-parse','HEAD')),'full');
+    write(model,'modified');git('add','.');git('commit','-m','modified');
+    assert.equal(classify([model],git('rev-parse','HEAD^1')),'full');
+  }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+
 // 선박 원본/제작/촬영 계약은 그대로이고 기존 개발 검사 조건만 변한 정확한 후보만 경량화한다.
 test('선박 검수는 검증된 개발 검사 조건 변경만 제외한다',{skip:process.platform==='win32'},async()=>{
   const {spawnSync,execFileSync}=await import('node:child_process');
@@ -6222,7 +6245,7 @@ test('선박 검수는 검증된 개발 검사 조건 변경만 제외한다',{s
   assert.match(block,/HEAD\^2[^\n]*"\$PR_HEAD"/);
   assert.match(block,/HEAD\^1[^\n]*"\$PR_BASE"/);
   assert.match(code,/id: review_source\n[^\n]*steps\.ship_change\.outputs\.qa_only != 'true'/);
-  const baseline=code.replace("        if: steps.qa_scope.outputs.mode != 'art_docs'\n        run: |\n          curl","        run: |\n          curl");
+  const baseline=code.replace(/        if: steps\.qa_scope\.outputs\.mode != 'art_docs'[^\n]*\n        run: \|\n          curl/,"        run: |\n          curl");
   assert.notEqual(baseline,code);
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mare-ship-scope-'));
   try{
