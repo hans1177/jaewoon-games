@@ -15,13 +15,13 @@
       "sha256": "9f0534561cb1befcd3ed2c35cfe3dd7e40c40f77df569f7b53beef680c8a95a5"
     }
   ],
-  "sha256": "080a08ec9226ec8cf99f7a141bd903f6910b705e1e4678ff06f412d048863f7f",
-  "bytes": 693568,
+  "sha256": "a4445d876f9500c4fed49d7db7e7b25b0b3db1f2c0744156ecf2b9e0f578dff8",
+  "bytes": 693572,
   "commercialUseAllowed": true,
   "registrationApproved": false,
   "visualQualityApproved": false,
   "nativeRuntimeVerified": false,
-  "modification": "기존 목재 몸체 후방 장식 표면의 완만한 반복 굴곡과 법선 보정. 기존 통합 PBR 지도 보존, 전체 금속성·거칠기·법선 배율을 보수적으로 조정. 부위별 분할 없음, 실제 시각 미검증. 위치 및 연결된 메시 섬을 기준으로 재질을 분리하고 기존 내장 색상/금속성/거칠기/법선 지도를 공유한다. 모든 원본 버퍼 및 삼각면 보존, 개별 부위 식별 및 실제 렌더 미검증.",
+  "modification": "기존 목재 몸체 후방 장식 표면의 완만한 반복 굴곡과 법선 보정. 기존 통합 PBR 지도 보존, 전체 금속성·거칠기·법선 배율을 보수적으로 조정. 부위별 분할 없음, 실제 시각 미검증. 위치 및 연결된 메시 섬을 기준으로 재질을 분리하고 기존 내장 색상/금속성/거칠기/법선 지도를 공유한다. 모든 원본 버퍼 및 삼각면 보존, 개별 부위 식별 및 실제 렌더 미검증. 실제 12각도 수치 탈락 원인에 따라 원본 색·반사 기준 복원, 금속성·거칠기 및 표면 법선 보정. 내장 이미지·UV·인덱스 보존, 새 검수 미완료.",
   "geometryDetail": {
     "changedVertices": 850,
     "triangleCountUnchanged": true,
@@ -128,5 +128,262 @@
     "triangleMultisetPreserved": true,
     "visualVerified": false
   },
-  "materialCount": 5
+  "materialCount": 5,
+  "qualityRepair": {
+    "previousRevision": "d8a251128dd18f5b5dd2abc18c9b1da411482831",
+    "previousBlob": "35e6e1956f4b41beb60fe3b87bd6a5445ea7766c",
+    "previousSha256": "080a08ec9226ec8cf99f7a141bd903f6910b705e1e4678ff06f412d048863f7f",
+    "sourceRun": 47479789400,
+    "changedVertices": 0,
+    "remainingReliefFactor": null,
+    "originalAndCandidateHashesVerified": true,
+    "triangleCountUnchanged": true,
+    "embeddedImageBytesPreserved": true,
+    "uvAndIndexPreserved": true,
+    "materialsBefore": [
+      {
+        "doubleSided": true,
+        "name": "WoodBody",
+        "normalTexture": {
+          "index": 0,
+          "scale": 0.96
+        },
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 1
+          },
+          "metallicRoughnessTexture": {
+            "index": 2
+          },
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "metallicFactor": 0.12,
+          "roughnessFactor": 1
+        }
+      },
+      {
+        "doubleSided": true,
+        "name": "Grip",
+        "normalTexture": {
+          "index": 0,
+          "scale": 1
+        },
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 1
+          },
+          "metallicRoughnessTexture": {
+            "index": 2
+          },
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "metallicFactor": 0.08,
+          "roughnessFactor": 1
+        }
+      },
+      {
+        "doubleSided": true,
+        "name": "MetalFittings",
+        "normalTexture": {
+          "index": 0,
+          "scale": 0.9
+        },
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 1
+          },
+          "metallicRoughnessTexture": {
+            "index": 2
+          },
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "metallicFactor": 1,
+          "roughnessFactor": 0.83
+        }
+      },
+      {
+        "doubleSided": true,
+        "name": "StringAndShaft",
+        "normalTexture": {
+          "index": 0,
+          "scale": 0.85
+        },
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 1
+          },
+          "metallicRoughnessTexture": {
+            "index": 2
+          },
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "metallicFactor": 0.4,
+          "roughnessFactor": 1
+        }
+      },
+      {
+        "doubleSided": true,
+        "name": "MixedDecorativeDetail",
+        "normalTexture": {
+          "index": 0,
+          "scale": 0.94
+        },
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 1
+          },
+          "metallicRoughnessTexture": {
+            "index": 2
+          },
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "metallicFactor": 0.9,
+          "roughnessFactor": 0.96
+        }
+      }
+    ],
+    "materialsAfter": [
+      {
+        "doubleSided": true,
+        "name": "WoodBody",
+        "normalTexture": {
+          "index": 0,
+          "scale": 1.1
+        },
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 1
+          },
+          "metallicRoughnessTexture": {
+            "index": 2
+          },
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "metallicFactor": 0.88,
+          "roughnessFactor": 0.98
+        }
+      },
+      {
+        "doubleSided": true,
+        "name": "Grip",
+        "normalTexture": {
+          "index": 0,
+          "scale": 1.1
+        },
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 1
+          },
+          "metallicRoughnessTexture": {
+            "index": 2
+          },
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "metallicFactor": 0.88,
+          "roughnessFactor": 0.98
+        }
+      },
+      {
+        "doubleSided": true,
+        "name": "MetalFittings",
+        "normalTexture": {
+          "index": 0,
+          "scale": 1.1
+        },
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 1
+          },
+          "metallicRoughnessTexture": {
+            "index": 2
+          },
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "metallicFactor": 0.99,
+          "roughnessFactor": 1
+        }
+      },
+      {
+        "doubleSided": true,
+        "name": "StringAndShaft",
+        "normalTexture": {
+          "index": 0,
+          "scale": 1.1
+        },
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 1
+          },
+          "metallicRoughnessTexture": {
+            "index": 2
+          },
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "metallicFactor": 0.88,
+          "roughnessFactor": 0.98
+        }
+      },
+      {
+        "doubleSided": true,
+        "name": "MixedDecorativeDetail",
+        "normalTexture": {
+          "index": 0,
+          "scale": 1.1
+        },
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 1
+          },
+          "metallicRoughnessTexture": {
+            "index": 2
+          },
+          "baseColorFactor": [
+            1,
+            1,
+            1,
+            1
+          ],
+          "metallicFactor": 0.99,
+          "roughnessFactor": 1
+        }
+      }
+    ],
+    "visualVerified": false
+  }
 }
