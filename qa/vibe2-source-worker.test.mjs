@@ -1232,24 +1232,31 @@ test('asset Web first request bounds planner history while preserving binding an
   const prompt=buildPrompt(work,context,['game.js']);
   assert.ok(Buffer.byteLength(prompt)>6600000);
   const requests=[];
-  const server=http.createServer((req,res)=>{
-    let body='';req.on('data',chunk=>body+=chunk);req.on('end',()=>{
-      requests.push(JSON.parse(body));res.writeHead(503);res.end('fixture ends before model execution');
-    });
+  const keys=['GEMINI_API_KEY','VIBE2_GAME_SOURCE_PROVIDER','VIBE2_GEMINI_MODEL','VIBE2_GEMINI_BACKUP_MODEL','GROQ_API_KEY','OPENROUTER_API_KEY','VIBE2_EXTERNAL_FREE_ROTATION','VIBE2_GROQ_FREE_PLAN_VERIFIED','VIBE2_V4_OFFLINE_ONLY','VIBE2_ROBLOX_NO_MODEL_ONLY','VIBE2_V4_NO_EXTERNAL_API'];
+  const previous=Object.fromEntries(keys.map(key=>[key,process.env[key]]));
+  t.after(()=>{for(const [key,value] of Object.entries(previous)){if(value===undefined)delete process.env[key];else process.env[key]=value;}});
+  for(const key of keys)delete process.env[key];
+  process.env.GEMINI_API_KEY='test-key-not-real';
+  process.env.VIBE2_GAME_SOURCE_PROVIDER='GEMINI_API';
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    assert.match(String(url),/^https:\/\/generativelanguage\.googleapis\.com\//);
+    requests.push(JSON.parse(options.body));
+    // 인증·결제 차단은 다른 무료 모델이나 유료 호출로 우회하지 않아야 한다.
+    return {ok:false,status:403};
   });
-  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(11434,'127.0.0.1',resolve);});
-  t.after(()=>new Promise(resolve=>server.close(resolve)));
   await assert.rejects(generateCandidateWithRecovery({
     prompt,model:'qwen3:4b-instruct',target:'web',allowFullRewrite:false,responsibleFiles:['game.js'],sourceRootRelative:'web-games/demo'
-  }),/Ollama HTTP 503/);
+  }),/GEMINI_AUTH_OR_BILLING_BLOCKED_NO_LOCAL_FALLBACK:403/);
   assert.equal(requests.length,1);
   const sent=requests[0];
-  assert.ok(Buffer.byteLength(sent.prompt)<64000);
-  assert.ok(sent.options.num_ctx<=40960);
+  const sentPrompt=sent.contents[0].parts[0].text;
+  assert.ok(Buffer.byteLength(sentPrompt)<64000);
+  assert.ok(Number.isFinite(sent.generationConfig.maxOutputTokens));
+  assert.ok(sent.generationConfig.maxOutputTokens>0&&sent.generationConfig.maxOutputTokens<=16384);
   for(const expected of [source,'ACTUAL_HERO','actual-hero@assets/hero.glb','createHero(options)','HERO_GRADE','fakeBinaryForbidden','clipped-hand','current-source-hash','hitTiming']){
-    assert.ok(sent.prompt.includes(expected),'missing implementation input: '+expected);
+    assert.ok(sentPrompt.includes(expected),'missing implementation input: '+expected);
   }
-  assert.equal(sent.format,'json');
+  assert.match(sentPrompt,/Return JSON only/i);
   assert.equal(work.assetProduction.flowAssetLoadout.selections.length,1);
 });
 
