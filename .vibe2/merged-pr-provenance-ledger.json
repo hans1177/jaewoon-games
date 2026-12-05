@@ -465199,11 +465199,159 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_360cd18f4aa71d8be7fced27",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17234",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "5af3ea6dc8df6a38348260ffbe11290d98a24e3b",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17234,
+        "baseBranch": "main",
+        "headBranch": "mare/remove-fist-icon",
+        "baseSha": "5af3ea6dc8df6a38348260ffbe11290d98a24e3b",
+        "headSha": "dedd2460169f1e22d98316097f3fd43f502412d9",
+        "mergeCommitSha": "2a4c4e67c343cbf5e6b3c503717c53a22707bb0c",
+        "mergedAt": "2026-12-05T13:48:54Z",
+        "authorLogin": "hans1177",
+        "titleHash": "76b55faf8588db54d54502a9922a5cfdac75618286609ccefae64faa8ccdf1a0",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare/remove-fist-icon",
+        "candidateSha": "dedd2460169f1e22d98316097f3fd43f502412d9"
+      },
+      "changeStats": {
+        "changedFileCount": 20,
+        "codingRelevantFileCount": 14,
+        "addedLineCount": 1661,
+        "deletedLineCount": 219,
+        "changedFiles": [
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/icons/action_fist.png",
+          "roblox-games/mare-essentia/assets/icons/action_fist.png.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/relic-refined-review.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-axe.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-axe.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-bow.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-bow.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-crossbow.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-crossbow.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-dagger.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-dagger.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-mace.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-mace.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "tools/devloop/register_asset.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/icons/action_fist.png.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/relic-refined-review.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-axe.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-bow.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-crossbow.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-dagger.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Relics/weapon-mace.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "tools/devloop/register_asset.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17234",
+        "merge-commit:2a4c4e67c343cbf5e6b3c503717c53a22707bb0c",
+        "base-main:5af3ea6dc8df6a38348260ffbe11290d98a24e3b"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3552
+    "total": 3553
   }
 }
