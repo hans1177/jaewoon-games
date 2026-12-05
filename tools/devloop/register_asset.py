@@ -127,6 +127,7 @@ def check_refined_private(game, candidate, target=None, resume=False):
     unified_key = None
     pending_resume = None
     resident_trial = original["assetKey"].startswith("People/")
+    weapon_trial = original["assetKey"].startswith("Relics/weapon-")
     if resident_trial:
         # 중앙정책에서 명시적으로 허용하기 전에는 이 경로로 자산번호를 발급하지 않는다.
         resident_rule = rule.get("residentOriginalTrial", {})
@@ -142,6 +143,19 @@ def check_refined_private(game, candidate, target=None, resume=False):
             raise ValueError("RESIDENT_PRIVATE_TARGET_OR_PATH_INVALID")
         if target is not None:
             unified_key = original["assetKey"]
+    elif weapon_trial:
+        # [무기 외형 후보] 승인 원본과 분리된 미장착 등록 키만 허용한다.
+        name = original["assetKey"].split("/", 1)[1]
+        if (game.name != "mare-essentia" or not re.fullmatch(r"weapon-(?:axe|bow|cutlass|dagger|doubleaxe|hammer|spear|sword|mace|crossbow)", name)
+                or hold / "Relics" not in p.parents or p.stem != name + "-refined"
+                or original.get("repositoryPath") != str((game / "assets/relics" / (name + ".glb")).relative_to(repo))
+                or proof.get("parentSourceSha256") != original.get("sha256")
+                or proof.get("license") != "CC0-1.0" or proof.get("nativeRuntimeVerified") is not False
+                or proof.get("registrationApproved") is not False
+                or (target is not None and not canonical_target)):
+            raise ValueError("REFINED_WEAPON_TARGET_OR_PATH_INVALID")
+        if target is not None:
+            unified_key = original["assetKey"] + "-refined"
     elif target is not None and canonical_target and (
             "-refit-" in p.stem or "cannon" in proof or "plating" in proof):
         ship, cannon, plating = proof.get("shipBlueprintId"), proof.get("cannon"), proof.get("plating")
@@ -255,7 +269,7 @@ def check_refined_private(game, candidate, target=None, resume=False):
     if (len(model.j.get("buffers", [])) != 1 or any("uri" in v for v in model.j["buffers"])
             or any("uri" in v or "bufferView" not in v for v in model.j.get("images", []))):
         raise ValueError("REFINED_PRIVATE_EXTERNAL_DATA_FORBIDDEN")
-    actual = inspect(str(p), kind="People" if resident_trial else None)
+    actual = inspect(str(p), kind="People" if resident_trial else "Relics" if weapon_trial else None)
     if actual["fail"] or not actual["tris"] or actual["tris"] != proof["triangles"] or (resident_trial and actual["tris"] > 10000):
         raise ValueError("REFINED_PRIVATE_GEOMETRY_REJECTED")
     attempts = [a for a in report["attempts"] if a.get("candidateSha256") == digest]

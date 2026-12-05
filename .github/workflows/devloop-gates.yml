@@ -466,6 +466,31 @@ jobs:
               status=1
             fi
           done
+          # [무기 외형] 이미 확보한 실물 가공 후보만 기존 렌더러로 전후 비교한다.
+          # 개별 승인 원본 증빙이 없는 후보는 보류하고 자동 승인하지 않는다.
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]] && grep -Fxq -e 'tools/devloop/glb_preview.py' -e 'tools/devloop/register_asset.py' "$RUNNER_TEMP/mare-pr-files.txt"; then
+            weapon_hold="$game/assets/inbox-hold/Relics"
+            weapon_review="$weapon_hold/review-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+            mkdir -p "$weapon_review"
+            echo "weapon_path=$weapon_review" >> "$GITHUB_OUTPUT"
+            for name in axe bow cutlass dagger doubleaxe hammer spear sword mace crossbow; do
+              parent="$game/assets/relics/weapon-$name.glb"
+              candidate="$weapon_hold/weapon-$name.glb"
+              trial="$weapon_review/weapon-$name-refined.glb"
+              if [[ ! -f "$parent.license.json" ]]; then
+                echo "MARE_WEAPON_PARENT_PROOF_MISSING=$name"
+                continue
+              fi
+              if python3 tools/devloop/glb_preview.py compare "$parent" "$candidate" -o "$trial" --registration-evidence --game "$game"; then
+                echo "MARE_WEAPON_LOCAL_REVIEW_REQUIRED=$name"
+              elif test -s "$trial.quality.json" && jq -e '.decision=="KEEP_ORIGINAL"' "$trial.quality.json" >/dev/null && test -s "$trial.diagnostic/review_sheet.png"; then
+                echo "MARE_WEAPON_NUMERIC_REVIEW_REJECTED=$name"
+              else
+                echo "::error::MARE_WEAPON_COMPARISON_FAILED:$name"
+                status=1
+              fi
+            done
+          fi
           exit "$status"
       - name: Retain resident repair candidates for visual and fit review
         if: ${{ always() && steps.resident_material.outputs.path != '' }}
@@ -475,6 +500,14 @@ jobs:
           path: ${{ steps.resident_material.outputs.path }}/
           retention-days: 7
           if-no-files-found: error
+      - name: Retain weapon comparison evidence for visual review
+        if: ${{ always() && steps.resident_material.outputs.weapon_path != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: mare-weapon-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ steps.resident_material.outputs.weapon_path }}/
+          retention-days: 7
+          if-no-files-found: warn
       - name: Install Luau
         if: steps.qa_scope.outputs.mode != 'art_docs'
         run: |

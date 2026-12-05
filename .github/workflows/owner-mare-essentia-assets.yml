@@ -1220,12 +1220,16 @@ jobs:
           if resident_rule.get('authorized') is True and resident_rule.get('gameId')==root.name:
               resident_files=[p for name in ("hair_china_female", "hair_china_male", "hair_korea_female", "hair_colonial_female", "hair_nordic_female", "hair_nordic_male", "outfit_italy_vest_male", "outfit_italy_vest_female") for p in resident_hold.rglob(name+'.glb')
                   if 'People/'+p.stem in resident_rule.get('allowedAssetKeys',[])]
-          for p in sorted(hold.glob('*-mobile.glb'))+sorted(resident_files):
+          # 기존 미장착 장부·시각 승인·무료 등록 검사만 재사용한다. 원본 무기 이름은 등록 대상이 아니다.
+          weapon_hold=root/'assets/inbox-hold/Relics'
+          weapon_files=sorted(weapon_hold.glob('weapon-*-refined.glb'))
+          for p in sorted(hold.glob('*-mobile.glb'))+sorted(resident_files)+weapon_files:
               resident=p in resident_files
-              match=re.fullmatch(r'(hair_china_female|hair_china_male|hair_korea_female|hair_colonial_female|hair_nordic_female|hair_nordic_male|outfit_italy_vest_male|outfit_italy_vest_female)\.glb' if resident else r'([a-z0-9_]+-refit-(?:basic-p0|culverin-p3))-mobile\.glb',p.name)
+              weapon=p in weapon_files
+              match=re.fullmatch(r'(hair_china_female|hair_china_male|hair_korea_female|hair_colonial_female|hair_nordic_female|hair_nordic_male|outfit_italy_vest_male|outfit_italy_vest_female)\.glb' if resident else r'(weapon-(?:axe|bow|cutlass|dagger|doubleaxe|hammer|spear|sword|mace|crossbow)-refined)\.glb' if weapon else r'([a-z0-9_]+-refit-(?:basic-p0|culverin-p3))-mobile\.glb',p.name)
               if not match or p.is_symlink() or not p.is_file():
                   continue
-              key=('People/' if resident else 'Naval/')+match[1]
+              key=('People/' if resident else 'Relics/' if weapon else 'Naval/')+match[1]
               previous=ledger['assets'].get(key)
               resume=previous is not None and previous.get('registrationStatus') in ('UPLOAD_OPERATION_PENDING','ASSET_ID_ISSUED_PERMISSION_PENDING')
               if previous is not None and not resume:

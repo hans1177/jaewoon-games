@@ -571,3 +571,21 @@ test('reviewed resident artifact intake uses existing candidate and registrar wi
     for(const k of ['sha256','qualitySha256','licenseSha256','sheetSha256'])assert.match(row[k],/^[a-f0-9]{64}$/);
   }
 });
+
+test('마레 무기 외형 후보는 기존 원본·실제 비교·무료 미장착 등록 조건을 유지한다',()=>{
+  const preview=rd('tools/devloop/glb_preview.py');
+  const registrar=rd('tools/devloop/register_asset.py');
+  const upload=rd('tools/mare-essentia-upload-assets.mjs');
+  const owner=rd('.github/workflows/owner-mare-essentia-assets.yml');
+  const gates=rd('.github/workflows/devloop-gates.yml');
+  assert.ok(preview.includes('glb_tool.approved_original(a, game)'));
+  assert.ok(preview.includes('proof.get("sha256") != candidate_hash'));
+  assert.ok(registrar.includes('REFINED_WEAPON_TARGET_OR_PATH_INVALID'));
+  assert.ok(registrar.includes('unified_key = original["assetKey"] + "-refined"'));
+  assert.ok(registrar.includes('review([str(p) + ".review", "--check-approved"])'));
+  assert.ok(upload.includes('item.refined && item.kind === "Relics"'));
+  assert.ok(owner.includes("weapon_hold.glob('weapon-*-refined.glb')"));
+  assert.ok(owner.includes("REFINED_AUTO_PREFLIGHT_REJECTED="));
+  assert.ok(gates.includes("MARE_WEAPON_PARENT_PROOF_MISSING="));
+  assert.ok(gates.includes("MARE_WEAPON_LOCAL_REVIEW_REQUIRED="));
+});

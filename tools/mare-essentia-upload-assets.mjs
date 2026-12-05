@@ -667,9 +667,10 @@ if (refinedRegisterArg) {
       !/^[1-9][0-9]*$/.test(String(target.placeId))) throw Error('REFINED_REGISTER_TARGET_INVALID');
   const file=path.resolve(refinedRegisterPath);
   const residentMatch=/^(hair_china_female|hair_china_male|hair_korea_female|hair_colonial_female|hair_nordic_female|hair_nordic_male|outfit_italy_vest_male|outfit_italy_vest_female)\.glb$/.exec(path.basename(file));
-  const match=residentMatch || /^([a-z0-9_]+-refit-(?:basic-p0|culverin-p3))-mobile\.glb$/.exec(path.basename(file));
-  const kind=residentMatch?'People':'Naval';
-  if (!match || !file.startsWith(path.resolve(ROOT,'assets/inbox-hold',residentMatch?'People':'refit-review')+path.sep) ||
+  const weaponMatch=/^(weapon-(?:axe|bow|cutlass|dagger|doubleaxe|hammer|spear|sword|mace|crossbow)-refined)\.glb$/.exec(path.basename(file));
+  const match=residentMatch || weaponMatch || /^([a-z0-9_]+-refit-(?:basic-p0|culverin-p3))-mobile\.glb$/.exec(path.basename(file));
+  const kind=residentMatch?'People':weaponMatch?'Relics':'Naval';
+  if (!match || !file.startsWith(path.resolve(ROOT,'assets/inbox-hold',residentMatch?'People':weaponMatch?'Relics':'refit-review')+path.sep) ||
       await fs.realpath(file)!==file) throw Error('REFINED_REGISTER_CANDIDATE_PATH_INVALID');
   const resume=process.argv.includes('--refined-resume');
   execFileSync('git',['fetch','--no-tags','--depth=1','origin','+refs/heads/company-runtime:refs/remotes/origin/company-runtime'],{stdio:'inherit'});
@@ -3305,7 +3306,7 @@ for (const item of plan) {
         : item.assetType === 'Model' && item.license === 'PROJECT_ORIGINAL_ART'
         ? 'Original 3D model for Mare Essentia; source, license, and SHA-256 in assets/' + item.kind.toLowerCase() + '/' + item.name + item.ext + '.license.json'
         : 'CC0 model for Mare Essentia (' + item.kind + '); see assets/SOURCES.md',
-      creationContext: {creator: {userId: Number(creatorId)}, ...((item.studioReregister || item.residentTrial) ? {expectedPrice: 0} : {})},
+      creationContext: {creator: {userId: Number(creatorId)}, ...((item.studioReregister || item.residentTrial || (item.refined && item.kind === "Relics")) ? {expectedPrice: 0} : {})},
     }));
     form.set('fileContent', new Blob([binary], {type: uploadExt === '.png' ? 'image/png' : ['.jpg', '.jpeg'].includes(uploadExt) ? 'image/jpeg' : uploadExt === '.gltf' ? 'model/gltf+json' : uploadExt === '.glb' ? 'model/gltf-binary' : 'model/fbx'}), item.name + uploadExt);
     if (item.refined && !item.resume) {
