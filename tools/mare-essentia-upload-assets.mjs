@@ -2520,7 +2520,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     // [항구 전용 CC0 원본] 기존 업로더에서 도시별 실물 모델의 출처·해시·권한을 검수한다.
     // 신규 런던 원본만 inbox에서 이동한 실제 파일인지 확인한다. 이전 정식 등록 ID는 변경하지 않는다.
     let stagedLondon = false;
-    if (kind === 'Town' && /^(?:london_.*|busan_(?:landmark_base|landmark_full|palace))\.glb$/.test(sourceFileName)) {
+    if (kind === 'Town' && /^(?:london_.*|busan_(?:landmark_base|landmark_full|palace)|nagasaki_(?:landmark_base|landmark_full|palace|trade_1|tavern_1))\.glb$/.test(sourceFileName)) {
       const inbox = path.join(ROOT, 'assets', 'inbox', 'Town', sourceFileName);
       try {
         execFileSync('git', ['ls-files', '--error-unmatch', inbox], {stdio:'ignore'});
@@ -3486,7 +3486,7 @@ if (JSON.stringify(registry) !== registryBefore) {
   console.log('MARE_ASSET_REGISTRY_UNCHANGED');
 }
 const lines = Object.entries(registry.assets).filter(([k, v]) =>
-  !(k.startsWith('Terrain/veg_') || k.startsWith('Town/london_') || /^Town\/busan_(?:landmark_base|landmark_full|palace)$/.test(k)) || v.usePermissionGranted === true
+  !(k.startsWith('Terrain/veg_') || k.startsWith('Town/london_') || /^Town\/(?:busan_(?:landmark_base|landmark_full|palace)|nagasaki_(?:landmark_base|landmark_full|palace|trade_1|tavern_1))$/.test(k)) || v.usePermissionGranted === true
 ).sort().map(([k, v]) => `\t["${k}"] = ${v.assetId},`);
 await fs.writeFile(LUAU_OUT, '-- 자동 생성: tools/mare-essentia-upload-assets.mjs (직접 고치지 말 것)\nreturn {\n' + lines.join('\n') + (lines.length ? '\n' : '') + '}\n');
 console.log('REGISTERED_COUNT=' + Object.keys(registry.assets).length + ' FAILED_COUNT=' + failures.length

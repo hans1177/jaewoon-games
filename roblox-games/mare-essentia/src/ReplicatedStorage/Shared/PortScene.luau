@@ -4347,9 +4347,12 @@ local function placeSignature(folder, info)
 		local stageName = if sceneLevel >= 4 then "full" else "base"
 		local landmarkAsset = info.portId .. "_landmark_" .. stageName
 		if AssetIds["Town/" .. landmarkAsset] then
-			local landmark = importedModel(folder, "Town", landmarkAsset, signatureCenter,
-				if sceneLevel >= 4 then 40 else 28, true)
+			local dejima = info.portId == "nagasaki"
+			local at = if dejima then Vector3.new(38, 0.65, 119) else signatureCenter
+			local landmark = importedModel(folder, "Town", landmarkAsset, at,
+				if dejima or sceneLevel >= 4 then 40 else 28, not dejima)
 			if landmark then
+				if dejima then rotateAround(landmark, at, math.pi / 2) end
 				landmark.Name = "RegionalLandmarkOriginal"
 				landmark:SetAttribute("PortOriginalLandmark", landmarkAsset)
 				landmark:SetAttribute("BuildAuthority", "VISUAL_ONLY")
