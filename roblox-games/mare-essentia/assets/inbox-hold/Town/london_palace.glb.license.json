@@ -24,7 +24,7 @@
       "gitBlobSha1": "d27c2fc58d086ea82bb7834c31e66174184c7a2c"
     }
   ],
-  "modification": "Tudor-Jacobean palace exterior rebuilt with five palace ranges, six octagonal towers, open arched ceremonial gate, stone mullioned windows, brick and roof PBR maps, grouped chimneys, court fountain, garden and river terrace. Original CC0 garden and flag meshes retained. Repeated window, tower and chimney meshes shared. No room interiors. Historical design inspiration, not measured reconstruction. Corrected 32 inward-facing gate arch soffit triangles and normals; measured actual source bounds. Final exterior proportion adjusted to London brief 80 x 60 x 40 (width/depth/height), taller gatehouse towers, original sculpted Tudor double-rose shield and crown (stylized, not exact royal arms), superseded emblem buffers removed. Garden and steps keep original height. Aligned all 144 octagonal tower windows to measured brick face planes, checking 9 contact rays per window. Retained all mesh and texture binary bytes.",
+  "modification": "Tudor-Jacobean palace exterior rebuilt with five palace ranges, six octagonal towers, open arched ceremonial gate, stone mullioned windows, brick and roof PBR maps, grouped chimneys, court fountain, garden and river terrace. Original CC0 garden and flag meshes retained. Repeated window, tower and chimney meshes shared. No room interiors. Historical design inspiration, not measured reconstruction. Corrected 32 inward-facing gate arch soffit triangles and normals; measured actual source bounds. Final exterior proportion adjusted to London brief 80 x 60 x 40 (width/depth/height), taller gatehouse towers, original sculpted Tudor double-rose shield and crown (stylized, not exact royal arms), superseded emblem buffers removed. Garden and steps keep original height. Aligned all 144 octagonal tower windows to measured brick face planes, checking 9 contact rays per window. Retained all mesh and texture binary bytes. Removed two zero-area brick arch triangles; all remaining local triangles nondegenerate and index-valid. Source gate corridor checked at 483 sample rays from z=-30 to 0 (x=-2.5..2.5 and y=.5..6 in .25 increments), zero hits. Removed faces had no area and cannot change geometric clearance.",
   "sourceRevision": "044ec557e55323b70a22202e266431995b661249",
   "facility": "palace",
   "exteriorLevel": 1,
@@ -46,11 +46,11 @@
     ],
     "note": "Measured source vertices, native fit pending"
   },
-  "sha256": "84b1ebd5b52c2d891336ec9cffc308cf76786723da5dad03259246bf643bfa45",
+  "sha256": "3df5ef9be925c522ffbfd67785450c30e4c1139b34e40169f7c6c6348d8a2f27",
   "bytes": 437408,
-  "triangles": 44870,
-  "sceneTriangles": 44870,
-  "validation": "SOURCE_WINDOW_CONTACT_1296_RAYS_GLB_INDEX_BOUNDS_CHECKED_NATIVE_PENDING",
+  "triangles": 44868,
+  "sceneTriangles": 44868,
+  "validation": "SOURCE_WINDOW_CONTACT_AND_GATE_CLEARANCE_GLB_NONDEGENERATE_INDEX_CHECKED_NATIVE_PENDING",
   "productionVerified": false,
   "registrationApproved": false,
   "visualQualityApproved": false,
@@ -96,8 +96,8 @@
     "roof normal",
     "roof roughness"
   ],
-  "previousRepairRevision": "013a009990935675c527d5c79e9cb5d6bd087486",
-  "previousRepairSha256": "e879257888541f2033665b9b2ccbed7e9ec2ca00ba19a9e9d6a823fb69a7212d",
+  "previousRepairRevision": "6f6bc9d7280cc6f8eb0acd53381c1d9d99ddf894",
+  "previousRepairSha256": "84b1ebd5b52c2d891336ec9cffc308cf76786723da5dad03259246bf643bfa45",
   "registrationStatus": "HOLD_VISUAL_FIT_QA",
   "registrationReview": {
     "decision": "HOLD_PENDING_EXPLICIT_SCOPE_REVIEW_AND_NATIVE_QA",
@@ -107,11 +107,11 @@
       "roblox-games/mare-essentia/docs/RULES.md",
       "roblox-games/mare-essentia/docs/BUILDINGS_BY_REGION.md"
     ],
-    "reviewedSha256": "84b1ebd5b52c2d891336ec9cffc308cf76786723da5dad03259246bf643bfa45",
+    "reviewedSha256": "3df5ef9be925c522ffbfd67785450c30e4c1139b34e40169f7c6c6348d8a2f27",
     "alternateCandidate": "assets/inbox-hold/london_palace.glb",
-    "sourceRevision": "013a009990935675c527d5c79e9cb5d6bd087486"
+    "sourceRevision": "6f6bc9d7280cc6f8eb0acd53381c1d9d99ddf894"
   },
-  "uniqueMeshTriangles": 3450,
+  "uniqueMeshTriangles": 3448,
   "projectOriginal": true,
   "ownerProductionDirective": {
     "date": "2026-12-05",
@@ -127,5 +127,25 @@
     "priorGapOver004": 0,
     "adjusted": 144,
     "maxShift": 0.035
+  },
+  "sourceGeometryQa": {
+    "gateClearance": {
+      "rays": 483,
+      "blocked": 0,
+      "width": 5,
+      "sampledHeight": [
+        0.5,
+        6
+      ],
+      "rangeZ": [
+        -30,
+        0
+      ],
+      "method": "triangle intersections on prior identical nondegenerate surface; removed exactly two zero-area faces"
+    },
+    "degenerateFacesRemoved": 2,
+    "remainingDegenerateFaces": 0,
+    "invalidIndices": 0,
+    "nativeCollisionVerified": false
   }
 }
