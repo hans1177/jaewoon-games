@@ -309,5 +309,17 @@ do
 	check("친밀도 상한", memory[9].score == 8)
 end
 
+-- 직업별 실제 등록 건축 용도 매칭. 외형이 유사해도 다른 용도의 건물로 위장하지 않는다.
+do
+	check("제빵사는 빵집", L.workplaceRequirement({ sub = { id = "baker" } }) == L.workplaceRole("Town/london_bld_bakery"))
+	check("대장장이는 대장간", L.workplaceRequirement({ sub = { id = "smith" } }) == L.workplaceRole("Town/london_bld_smithy"))
+	check("농부는 실제 작물", L.workplaceRequirement({ sub = { id = "farmer" } }) == L.workplaceRole("Terrain/veg_rice_mature"))
+	check("물장수는 우물", L.workplaceRequirement({ sub = { id = "water" } }) == L.workplaceRole("Town/wafrica_bld_well"))
+	check("일반 주택은 전문 시설 아님", L.workplaceRole("Town/london_house_1") == nil)
+	check("거래소를 은행으로 위장하지 않음", L.workplaceRole("Town/london_bld_exchange") == nil)
+	check("장식용 모루는 일터 아님", L.workplaceRole("Town/workbench-anvil", "Decoration") == nil)
+	check("실제 공방 모루만 허용", L.workplaceRole("Town/workbench-anvil", "FacilityEquipment_workshop") == "smithy")
+end
+
 print(string.format("주민 생활 테스트: 통과 %d, 실패 %d", passed, failed))
 if failed > 0 then error("주민 생활 테스트 실패") end
