@@ -3931,6 +3931,29 @@ test('문화권 데이터셋 수급은 기존 보관 경로에서 CC0와 동일 
   assert.ok(residentCollector.includes('OBJAVERSE_BUILDING_HELD_ONLY'));
   assert.ok(workflow.includes('HISTORICAL_BUILDING_REFERENCE_ONLY'));
   assert.ok(code.includes('MARE_BUILDING_PRIORITY_PROP_DOWNLOAD_DEFERRED'));
+  // 기존 수집 경로에서 건축 수요가 실제로 있을 때만 모션 예약을 제외한다.
+  execFileSync('python3',['-c', [
+    'import ast,re,types',
+    'tree=ast.parse(open("tools/devloop/assets_wanted.py",encoding="utf-8").read())',
+    'fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="animal_source_practice")',
+    'focus=next(n for n in fn.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=="building_focus" for t in n.targets))',
+    'guard=next(n.test for n in fn.body if isinstance(n,ast.If) and "not building_focus" in ast.unparse(n.test))',
+    'for source_only,targets,expected in [(True,{"korea_house_1":"Town"},True),(True,{"london_bld_dock":"Town"},True),(True,{"human_walk":"Motion"},False),(False,{"korea_house_1":"Town"},False)]:',
+    ' ns=dict(re=re,source_only=source_only,scene_targets=targets,report={"downloadAttempts":0})',
+    ' exec(compile(ast.Module(body=[focus],type_ignores=[]),"<focus>","exec"),ns)',
+    ' assert ns["building_focus"]==expected',
+    ' assert eval(compile(ast.Expression(guard),"<guard>","eval"),ns)==(source_only and not expected)',
+    'collector=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="collect_resident_objaverse")',
+    'restriction=next(n for n in collector.body if isinstance(n,ast.If) and ast.unparse(n.test)==\'report.get("buildingSourceFocus")\')',
+    'filter_assignment=restriction.body[0]',
+    'for focus_on in (True,False):',
+    ' ns=dict(report={"buildingSourceFocus":focus_on},scene_targets={"korea_house_1":"Town","outfit_korea_coat_male":"People"},targets=(("korea_house_1","house","x"),("outfit_korea_coat_male","coat","x")))',
+    ' node=ast.If(test=restriction.test,body=[filter_assignment],orelse=[])',
+    ' exec(compile(ast.fix_missing_locations(ast.Module(body=[node],type_ignores=[])),"<filter>","exec"),ns)',
+    ' assert len(ns["targets"])==(1 if focus_on else 2)',
+  ].join('\n')],{stdio:'pipe'});
+  assert.ok(code.includes('if building_picks or building_focus:'));
+
   execFileSync('python3',['-c', [
     'import ast,re',
     'tree=ast.parse(open("tools/devloop/assets_wanted.py",encoding="utf-8").read())',
