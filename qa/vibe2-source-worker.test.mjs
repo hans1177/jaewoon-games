@@ -1641,22 +1641,25 @@ test('single motion work unit retry keeps full JSON and rejects partial depth be
   assert.equal(result.candidateValidation.runtimeVerified,false);
 });
 function write(file, content) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, content, 'utf8'); }
-test('single motion generation sends a required nonempty patch schema through the real Ollama HTTP transport',async t=>{
+test('single motion generation sends the required patch schema through the approved free provider request',async t=>{
   const f=singleMotionFixture(t),requests=[];
-  const server=http.createServer((req,res)=>{
-    let body='';req.on('data',chunk=>{body+=chunk;});req.on('end',()=>{
-      requests.push(JSON.parse(body));
-      res.writeHead(200,{'content-type':'application/x-ndjson'});
-      res.end(JSON.stringify({response:JSON.stringify(f.candidate),done:true})+'\n');
-    });
+  // 실제 인증·유료 호출 없이 기존 무료 공급자 요청 함수와 후보 검증을 함께 실행한다.
+  const keys=['GEMINI_API_KEY','VIBE2_GAME_SOURCE_PROVIDER','VIBE2_GEMINI_MODEL','VIBE2_GEMINI_BACKUP_MODEL','GROQ_API_KEY','OPENROUTER_API_KEY','VIBE2_EXTERNAL_FREE_ROTATION','VIBE2_GROQ_FREE_PLAN_VERIFIED','VIBE2_V4_OFFLINE_ONLY','VIBE2_ROBLOX_NO_MODEL_ONLY','VIBE2_V4_NO_EXTERNAL_API'];
+  const previous=Object.fromEntries(keys.map(key=>[key,process.env[key]]));
+  t.after(()=>{for(const [key,value] of Object.entries(previous)){if(value===undefined)delete process.env[key];else process.env[key]=value;}});
+  for(const key of keys)delete process.env[key];
+  process.env.GEMINI_API_KEY='test-key-not-real';
+  process.env.VIBE2_GAME_SOURCE_PROVIDER='GEMINI_API';
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    requests.push({url:String(url),body:JSON.parse(options.body)});
+    return {ok:true,json:async()=>({candidates:[{content:{parts:[{text:JSON.stringify(f.candidate)}]}}]})};
   });
-  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(11434,'127.0.0.1',resolve);});
-  t.after(()=>new Promise(resolve=>server.close(resolve)));
   const prompt=buildPrompt({...f.order,target:'web'},{files:[{path:'motion.js',content:f.unit.sourceWindow}]},f.responsibleFiles);
   const result=await generateCandidateWithRecovery({prompt,model:'test-local-model',target:'web',sourceRoot:f.sourceRoot,sourceRootRelative:'web-games/demo',responsibleFiles:f.responsibleFiles,allowFullRewrite:false,singleMotionWorkUnit:true,candidateValidator(candidate){const check=evaluateSingleMotionWorkUnit({...f,candidate});if(!check.pass)throw new Error(check.reason);return check;}});
   assert.equal(requests.length,1);
-  assert.deepEqual(requests[0].format,singleMotionResponseSchema());
-  assert.equal(requests[0].think,false);
+  assert.match(requests[0].url,/^https:\/\/generativelanguage\.googleapis\.com\//);
+  const sentPrompt=requests[0].body.contents[0].parts[0].text;
+  assert.ok(sentPrompt.includes('Required response schema: '+JSON.stringify(singleMotionResponseSchema())));
   assert.equal(result.generation.completionMode,'JSON_SINGLE_MOTION');
   assert.equal(result.candidateValidation.runtimeVerified,false);
 });
