@@ -267,7 +267,9 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
         raise ValueError("다중 후보는 등록 증빙 비교 전용")
     with tempfile.TemporaryDirectory() as da, tempfile.TemporaryDirectory() as db:
         flags = ("--quality",) if registration_evidence else ()
-        ra = render(str(a), da, "--views", views, "--size", "384", *flags)
+        # 얇은 무기 단면은 고해상도로 동일한 각도·수치 기준을 검사한다. 다른 자산은 기존 해상도 유지.
+        size = "1024" if registration_evidence and relic else "384"
+        ra = render(str(a), da, "--views", views, "--size", size, *flags)
         if not ra or ra.get("errs") or len(ra.get("views", [])) != 12:
             return None
         if registration_evidence:
@@ -330,7 +332,7 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
                     continue
                 dest = Path(db) / str(index)
                 dest.mkdir()
-                rb = render(str(b), str(dest), "--views", views, "--size", "384", *flags)
+                rb = render(str(b), str(dest), "--views", views, "--size", size, *flags)
                 if not rb or rb.get("error") or rb.get("errs") or [Path(p).name for p in rb.get("views", [])] != expected:
                     return None
                 B = []
