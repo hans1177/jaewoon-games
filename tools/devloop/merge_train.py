@@ -190,6 +190,9 @@ def maintenance_ready(repo):
     security_check = ".github/workflows/company-security-immune.yml"
     vibe_check = ".github/workflows/vibe-qa.yml"
     regression_check = ".github/workflows/vibe-regression.yml"
+    # 한 회차는 병합 우선, 갱신은 검사 통과 후보가 없을 때 최대 한 건만 한다.
+    refresh_candidate = None
+    current_qa_pending = False
     for item in result.get("items", []):
         n = item.get("number")
         if type(n) is not int or n < 1:
@@ -334,6 +337,8 @@ def maintenance_ready(repo):
             absent = sorted(required-set(latest))
             failed = sorted(p for p,r in latest.items() if r.get("status")=="completed" and r.get("conclusion") not in ("success","skipped"))
             pending = sorted(p for p,r in latest.items() if r.get("status")!="completed")
+            if validated_main and base_sha == validated_main and not failed and pending:
+                current_qa_pending = True
             # 오래된 검사와 미실행/실패를 구분한다. 이미 최신 head의 검사 중에는 재갱신하지 않는다.
             print(f"MAINTENANCE_AUTO_MERGE_QA_WAIT={n} missing={','.join(absent)} pending={','.join(pending)} failed={','.join(failed)}")
             # 기존 기본 토큰이 생성한 승인 대기 검사만 구분한다. 실제 실패/진행 중인 검사는 건드리지 않는다.
@@ -364,8 +369,8 @@ def maintenance_ready(repo):
                         if not refresh_token:
                             print(f"MAINTENANCE_AUTO_MERGE_REFRESH_AUTH_REQUIRED={n}")
                             continue
-                        code,_ = gh(f"repos/{repo}/pulls/{n}/update-branch","PUT",{"expected_head_sha":sha},token=refresh_token)
-                        print(f"MAINTENANCE_AUTO_MERGE_BASE_REFRESH={n}:{'REQUESTED' if not code else 'FAILED'}")
+                        if refresh_candidate is None:
+                            refresh_candidate = (n, sha, base_sha, live_main)
             continue
         # 권한과 SHA를 병합 직전에 다시 확인한다. 후보 브랜치의 코드는 여기서 실행하지 않는다.
         rc, current = gh(f"repos/{repo}/pulls/{n}")
@@ -395,8 +400,8 @@ def maintenance_ready(repo):
                     if not refresh_token:
                         print(f"MAINTENANCE_AUTO_MERGE_REFRESH_AUTH_REQUIRED={n}")
                         continue
-                    code,_ = gh(f"repos/{repo}/pulls/{n}/update-branch","PUT",{"expected_head_sha":sha},token=refresh_token)
-                    print(f"MAINTENANCE_AUTO_MERGE_BASE_REFRESH={n}:{'REQUESTED' if not code else 'FAILED'}")
+                    if refresh_candidate is None:
+                        refresh_candidate = (n, sha, base_sha, live_main)
             continue
         rc, merged = gh(f"repos/{repo}/pulls/{n}/merge", "PUT", {"merge_method": "squash", "sha": sha})
         if rc or not merged.get("merged") or not re.fullmatch(r"[a-f0-9]{40}", merged.get("sha", "")):
@@ -425,6 +430,29 @@ def maintenance_ready(repo):
         if dispatch_failed:
             return 1
         return 0
+    # 이미 최신 본판의 검사가 진행 중이면 추가 갱신으로 경쟁을 만들지 않는다.
+    if current_qa_pending:
+        print("MAINTENANCE_AUTO_MERGE=WAIT_CURRENT_QA")
+        return 0
+    if refresh_candidate:
+        n, sha, base_sha, live_main = refresh_candidate
+        # 검색 중 후보/본판이 바뀌면 갱신하지 않는다. 기존 앱·정확한 head 조건 유지.
+        rc, current = gh(f"repos/{repo}/pulls/{n}")
+        brc, main = gh(f"repos/{repo}/git/ref/heads/main")
+        if (rc or brc or current.get("state") != "open" or current.get("draft")
+                or current.get("mergeable_state") not in ("clean", "behind", "unstable")
+                or (current.get("user") or {}).get("login") != "hans1177"
+                or (current.get("head") or {}).get("sha") != sha
+                or ((current.get("head") or {}).get("repo") or {}).get("full_name") != repo
+                or (current.get("base") or {}).get("sha") != base_sha
+                or (current.get("base") or {}).get("ref") != "main"
+                or ((current.get("base") or {}).get("repo") or {}).get("full_name") != repo
+                or (main.get("object") or {}).get("sha") != live_main
+                or (validated_main and live_main != validated_main)):
+            print(f"MAINTENANCE_AUTO_MERGE_REFRESH_STALE={n}")
+            return 0
+        code,_ = gh(f"repos/{repo}/pulls/{n}/update-branch","PUT",{"expected_head_sha":sha},token=refresh_token)
+        print(f"MAINTENANCE_AUTO_MERGE_BASE_REFRESH={n}:{'REQUESTED' if not code else 'FAILED'}")
     return 0
 
 def main(argv):
