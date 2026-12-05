@@ -233,7 +233,7 @@ test('전체 181개 실제 항구의 주택·도로·구역·랜드마크·광�
   }
   assert.match(scene, /CityPortLayoutRevision", "WHOLE_PORT_REPOSITION_V2"/);
   assert.match(scene, /CityDistrictLayoutMode", "WHOLE_PORT_REPOSITION_COLLISION_CHECK"/);
-  assert.match(scene, /CityFacilityLayoutMode", if info\.portId == "london"\s+then "LONDON_THAMES_DISTRICTS" else "WHOLE_PORT_REPOSITION_V2"/);
+  assert.match(scene, /CityFacilityLayoutMode", if info\.portId == "london"\s+then "LONDON_THAMES_DISTRICTS" elseif info\.portId == "amsterdam" then "AMSTERDAM_CANAL_DISTRICTS"\s+elseif info\.portId == "lisbon" then "LISBON_HARBOR_DISTRICTS" else "WHOLE_PORT_REPOSITION_V2"/);
   assert.match(scene, /districtSeed:NextNumber\(-28, 28\)/);
   assert.match(scene, /local signatureCenter = SIG_ANCHOR \+ Vector3\.new/);
   assert.ok(scene.includes('local civicSide = if (PortData.Ports[info.portId] or {}).shipyard then 1'),
@@ -254,7 +254,7 @@ test('전체 181개 실제 항구의 주택·도로·구역·랜드마크·광�
   assert.doesNotMatch(scene, /Vector3\.new\(-134 \+ districtOffset, 0, 86/);
   assert.doesNotMatch(scene, /CityPortPlazaLocation", Vector3\.new\(-106, 0, 122\)/);
   assert.match(scene, /for _, f in facilities do\s+if f\.always or \(f\.key and fac\[f\.key\]\)/);
-  assert.match(scene, /f\.pos = if londonLots then site else Vector3\.new\(site\.X \+ facilityRng:NextInteger\(-2, 2\), 0, site\.Z \* reflection\)/);
+  assert.match(scene, /f\.pos = if fixedLots then site else Vector3\.new\(site\.X \+ facilityRng:NextInteger\(-2, 2\), 0, site\.Z \* reflection\)/);
 });
 
 test('재배치 이후 시설 이용 주민과 주택 골목도 새 좌표를 사용한다', () => {
@@ -270,7 +270,7 @@ test('재배치 이후 시설 이용 주민과 주택 골목도 새 좌표를 �
   assert.match(scene, /CityHousingLayoutState/);
   assert.match(scene, /CityPortPlannedPlots/);
   assert.match(scene, /PortOriginalLandmark/);
-  assert.match(scene, /CityFacilityLayoutMode", if info\.portId == "london"\s+then "LONDON_THAMES_DISTRICTS" else "WHOLE_PORT_REPOSITION_V2"/);
+  assert.match(scene, /CityFacilityLayoutMode", if info\.portId == "london"\s+then "LONDON_THAMES_DISTRICTS" elseif info\.portId == "amsterdam" then "AMSTERDAM_CANAL_DISTRICTS"\s+elseif info\.portId == "lisbon" then "LISBON_HARBOR_DISTRICTS" else "WHOLE_PORT_REPOSITION_V2"/);
 });
 
 test('181개 항구의 왕궁·랜드마크·상징 부속·농업 구획을 실제 신규 위치에서 렌더링한다', () => {
@@ -1013,4 +1013,17 @@ test('런던의 부두·교역·금융·학술 필지는 개별적으로 고정�
   assert.match(scene, /local yardTier = if sceneLevel >= 5 then 3 elseif sceneLevel >= 3 then 2 else 1/);
   const ids = fs.readFileSync(root + 'src/ReplicatedStorage/Shared/AssetIds.luau', 'utf8');
   for (let tier = 1; tier <= 3; tier++) assert.ok(ids.includes(`["Town/london_yard_${tier}"]`));
+});
+
+test('암스테르담과 리스본의 방문 시설은 각 항구의 고정 필지를 사용한다', () => {
+  for (const [port, expected] of Object.entries({
+    amsterdam: { trade: 1, board: 3, route: 2, harbor: 4, market: 5, tech: 6, codex: 7 },
+    lisbon: { trade: 2, board: 3, route: 1, harbor: 4, market: 6, tech: 7, codex: 5 },
+  })) {
+    const layout = scene.split('local fixedLots = londonLots')[1].split('for index, f in facilities do')[0];
+    const slots = layout.split('info.portId == "' + port + '" then {')[1].split('}')[0];
+    const actual = Object.fromEntries([...slots.matchAll(/(\w+) = (\d+)/g)].map(([, tab, slot]) => [tab, Number(slot)]));
+    assert.deepEqual(actual, expected);
+    assert.equal(new Set(Object.values(actual)).size, 7);
+  }
 });
