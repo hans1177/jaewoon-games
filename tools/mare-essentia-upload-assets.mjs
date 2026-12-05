@@ -2531,6 +2531,21 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         });
       } catch (error) {
         if (typeof error.status !== 'number') throw error;
+        // 부산 정식 등록 완료 후 inbox 삭제가 정상이다. 기존 등록 장부와 실제 파일이
+        // 정확히 일치할 때만 최초 승격 때와 같은 파생 원본 검증 분기를 계속 사용한다.
+        if (/^busan_(?:landmark_base|landmark_full|palace)\.glb$/.test(sourceFileName) && !compressedGlb) {
+          const published = JSON.parse(await fs.readFile(JSON_OUT, 'utf8'));
+          const row = published.assets?.['Town/' + name];
+          const source = path.join(ROOT, 'assets', dir, sourceFileName);
+          if (String(published.universeId) === String(UNIVERSE_ID)
+            && row?.source === source && row.license === 'CC0-1.0' && row.assetType === 'Model'
+            && row.usePermissionGranted === true && /^[1-9][0-9]*$/.test(String(row.assetId))
+            && /^[a-f0-9]{64}$/.test(String(row.sourceSha256))
+            && !blockedIds.has(String(row.assetId))) {
+            const bytes = await fs.readFile(source);
+            stagedLondon = crypto.createHash('sha256').update(bytes).digest('hex') === row.sourceSha256;
+          }
+        }
       }
     }
     const portOriginalModel = !stagedLondon && kind === 'Town' && /^[a-z][a-z0-9_]*_(?:house_[123]|landmark_(?:base|full)|signature_[123]|plaza_center|street_lamp|stall_[a-z0-9_]+|workshop_[a-z0-9_]+)\.glb$/.test(sourceFileName);
