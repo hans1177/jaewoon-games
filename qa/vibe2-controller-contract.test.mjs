@@ -1194,6 +1194,14 @@ test('restored local Ollama action stays optional and cannot become a coding pre
   assert.match(workflow,/steps.worker_ollama.outcome == 'success'/);
   assert.match(workflow,/VIBE2_WORKER_PROVIDER=GEMINI_API/);
   assert.match(workflow,/VIBE2_WORKER_MODEL_CACHE_REQUIRED=NO/);
+  assert.match(action,/uses: actions\/cache\/restore@v4/);
+  assert.match(action,/name: Save pinned CPU runtime cache immediately[\s\S]*?uses: actions\/cache\/save@v4/);
+  assert.ok(action.indexOf('Save pinned CPU runtime cache immediately')<action.indexOf('Install slim CPU runtime and start local server'));
+  assert.ok(action.indexOf('Save requested Ollama model cache immediately')<action.indexOf('Preload requested local model'));
+  assert.match(action,/jaewoon-ollama-cpu-runtime-v2-\$\{\{ runner.os \}\}-\$\{\{ runner.arch \}\}-\$\{\{ inputs.version \}\}/);
+  assert.match(workflow,/OLLAMA_CACHE_HIT: \$\{\{ steps.worker_ollama.outputs.model-cache-hit \}\}/);
+  assert.match(workflow,/OLLAMA_BINARY_CACHE_HIT: \$\{\{ steps.worker_ollama.outputs.runtime-cache-hit \}\}/);
+  assert.match(workflow,/steps.worker_ollama_metrics.outputs.ready == 'true'/);
 });
 test('fan-in release requires exact candidate manifest identity',()=>{
   const branch='vibe2/candidate/demo/primary';
