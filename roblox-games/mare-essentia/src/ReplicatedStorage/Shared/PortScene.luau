@@ -530,7 +530,8 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 		local dx, dz = bottomPosition.X + 6, bottomPosition.Z
 		if dx * dx + dz * dz < CENTRAL_PLAZA_RADIUS * CENTRAL_PLAZA_RADIUS then return nil end
 	end
-	tint = tint or assetTint(kind, asset)
+	local authoredCrop = kind == "Terrain" and string.sub(asset, 1, 9) == "veg_crop_"
+	tint = if authoredCrop then nil else tint or assetTint(kind, asset)
 	local library = ReplicatedStorage:FindFirstChild("MareAssets")
 	local group = library and library:FindFirstChild(kind)
 	local template = group and group:FindFirstChild(asset)
@@ -551,6 +552,8 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 			or asset:find("bridge", 1, true) or asset:find("column", 1, true)))
 		or (kind == "Naval" and (asset:find("dock", 1, true) or asset:find("platform", 1, true)))
 		or kind == "Town" or kind == "Terrain" or kind == "Interior"
+	-- 작물의 흰 면화·열매·녹색 잎은 승인된 원본 재질을 유지한다.
+	architecture = architecture and not authoredCrop
 	local east = currentKey == "japan" or currentKey == "china" or currentKey == "seasia"
 	local sandy = currentKey == "desert" or currentKey == "ottoman"
 		or currentKey == "swahili" or currentKey == "wafrica" or currentKey == "malabar"
@@ -6748,9 +6751,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				-- [항구별 자원 농촌] 실제 생산품에 맞는 식재 모델만 배치. 논·차밭·후추밭에 밀/옥수수 대용 금지.
 				local localCrops = PortBuildings.ruralCrops(made)
 				local ruralProduct = localCrops[1] or (if table.find(made, "wool") or table.find(made, "cheese") then "pasture" else "other")
-				local farmAsset = if ruralProduct == "grain" then (if lvl >= 3 then "crops-wheatstageb" else "crops-wheatstagea")
-					elseif ruralProduct == "maize" then "crops-cornstagec"
-					elseif ruralProduct == "rice" and AssetIds["Terrain/veg_rice_mature"] then "veg_rice_mature" else nil
+				local farmAsset, cropSize = PortBuildings.ruralCropAsset(ruralProduct, lvl)
+				if farmAsset and not AssetIds["Terrain/" .. farmAsset] then farmAsset = nil end
 				folder:SetAttribute("CityPortRuralProduct", ruralProduct)
 				folder:SetAttribute("CityPortRuralCropAsset", farmAsset or "MISSING_EXACT_3D_CROP")
 				-- [농업 지구] 실제 경작 농장 수량·도시 발전도에 비례한 경작 줄만 표현한다.
@@ -6766,7 +6768,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					if cropRows > 0 then
 						local rowOffset = if villageLayout == "terrace" and row % 2 ~= 0 then 3 else 0
 						for k = -cropColumns, cropColumns, 2 do
-							put("Terrain", farmAsset, 5, cx + k * cropPitchX + rowOffset, cz + row * cropPitchZ, false)
+							put("Terrain", farmAsset, cropSize or 5, cx + k * cropPitchX + rowOffset, cz + row * cropPitchZ, false)
 						end
 					end
 				end
@@ -7478,7 +7480,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				local c = penAt(i, lay.pens)
 				local center = c + Vector3.new(rural.cropOffsetX, 0, 0)
 				local product = lay.crops[(i - 1) % #lay.crops + 1]
-				local crop = PortBuildings.ruralCropAsset(product, lvl)
+				local crop, cropSize = PortBuildings.ruralCropAsset(product, lvl)
 				if crop and AssetIds["Terrain/" .. crop] then cropKeys["Terrain/" .. crop] = true
 				else crop = nil; missingCrops[product] = true end
 				local soil = part(folder, Vector3.new(rural.cropWidth, 0.14, rural.cropDepth),
@@ -7500,7 +7502,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				water.Name = "FarmIrrigationChannel"
 				water.CanCollide = false
 				water.CanQuery = false
-				fieldPlots[i] = { soil = soil, water = water, center = center, rows = {}, crop = crop }
+				fieldPlots[i] = { soil = soil, water = water, center = center, rows = {}, crop = crop, cropSize = cropSize }
 			end
 			local missingList = {}
 			for product in missingCrops do table.insert(missingList, product) end
@@ -7572,7 +7574,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							local asset = "Terrain/" .. crop
 							local model
 							if not live or (cropCounts[asset] or 0) < 6 then
-								model = one("Terrain", crop, 5.5, x, 0, z)
+								model = one("Terrain", crop, plot.cropSize or 5.5, x, 0, z)
 								if model then cropCounts[asset] = (cropCounts[asset] or 0) + 1 end
 							end
 							entry.crops[k] = model or false
