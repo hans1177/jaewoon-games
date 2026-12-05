@@ -473,25 +473,25 @@ test('candidate publication rebases transport onto latest main only when respons
   assert.equal(publication.remoteRefCleanupOnPushFailure,false);
 });
 
-test('reserve and worker no longer depend on downloaded local AI runtimes',()=>{
+test('reserve and worker do not require downloaded local AI runtimes',()=>{
   const reserveStart=workflow.indexOf('\n  reserve:');
   const workerStart=workflow.indexOf('\n  worker:',reserveStart);
   const fanInStart=workflow.indexOf('\n  fan_in:',workerStart);
   assert.ok(reserveStart>=0&&workerStart>reserveStart&&fanInStart>workerStart);
   const workerPart=workflow.slice(workerStart,fanInStart);
-  assert.doesNotMatch(workflow,/uses:\s*\.\/vibe2-contract\/\.github\/actions\/prepare-ollama/);
+  assert.doesNotMatch(workflow.slice(reserveStart,workerStart),/uses:.*prepare-ollama/);
   assert.doesNotMatch(workflow,/ollama pull|ollama serve|ollama\.com\/download/);
   assert.match(workerPart,/VIBE2_WORKER_PROVIDER=GEMINI_API/);
   assert.match(workerPart,/VIBE2_LOCAL_AI_ENABLED=NO/);
 });
-test('Vibe worker uses external Gemini without local model startup before obtaining game source lock',()=>{
+test('Vibe worker keeps local preparation optional and verifies source lock before mutation',()=>{
   const start=workflow.indexOf('  worker:');
   const end=workflow.indexOf('  fan_in:',start);
   const workerPart=workflow.slice(start,end);
   const sync=workerPart.indexOf('- name: Synchronize worker with Vibe before work');
   const constitution=workerPart.indexOf('- name: Enforce canonical constitution before source write');
   const order=workerPart.indexOf('- name: Build reserved task work order');
-  const external=workerPart.indexOf('- name: Declare external-only model routing (no local AI startup)');
+  const external=workerPart.indexOf('- name: Declare free provider routing and optional local capacity');
   const exploration=workerPart.indexOf('- name: Build task-local exploration handoff');
   const lock=workerPart.indexOf('- name: Acquire shared Work Lock before source write');
   const candidate=workerPart.indexOf('- name: Generate isolated candidate from pinned main contract');
@@ -509,7 +509,7 @@ test('Vibe worker uses external Gemini without local model startup before obtain
   assert.match(workerPart,/VIBE2_WORKER_PROVIDER=GEMINI_API/);
   assert.match(workerPart,/VIBE2_WORKER_MODEL_CACHE_REQUIRED=NO/);
   assert.doesNotMatch(workerPart,/VIBE2_WORKER_MODEL_CACHE_REQUIRED=YES/);
-  assert.doesNotMatch(workerPart,/uses:.*prepare-ollama/);
+  assert.match(workerPart,/id: worker_ollama\s+if:.*VIBE2_V4_OFFLINE_ONLY != 'true'.*visibility == 'public'\s+continue-on-error: true\s+uses:.*prepare-ollama/);
   assert.doesNotMatch(workerPart,/ollama\.com\/install\.sh/);
   assert.match(workerPart,/GEMINI_API_KEY: \$\{\{ vars\.VIBE2_GEMINI_FREE_TIER_VERIFIED == 'YES' && secrets\.GEMINI_API_KEY \|\| '' \}\}/);
   assert.match(workerPart,/VIBE2_GAME_SOURCE_PROVIDER=GEMINI_API/);
@@ -1187,9 +1187,11 @@ test('worker never mutates shared queue state and only emits an atomic completio
   assert(workerPart.includes('VIBE2_ATOMIC_NEURON_COMPLETION_DISPATCH=PASS'));
 });
 
-test('removed local Ollama action cannot be restored as a coding prerequisite',()=>{
-  assert.equal(fs.existsSync(new URL('../.github/actions/prepare-ollama/action.yml',import.meta.url)),false);
-  assert.doesNotMatch(workflow,/uses:\s*\.\/vibe2-contract\/\.github\/actions\/prepare-ollama/);
+test('restored local Ollama action stays optional and cannot become a coding prerequisite',()=>{
+  const action=fs.readFileSync(new URL('../.github/actions/prepare-ollama/action.yml',import.meta.url),'utf8');
+  assert.match(action,/OLLAMA_HOST=127\.0\.0\.1:11434 OLLAMA_NO_CLOUD=1/);
+  assert.match(workflow,/id: worker_ollama\s+if:.*deterministic_source != 'true'.*VIBE2_V4_OFFLINE_ONLY != 'true'.*visibility == 'public'\s+continue-on-error: true\s+uses:.*prepare-ollama/);
+  assert.match(workflow,/steps.worker_ollama.outcome == 'success'/);
   assert.match(workflow,/VIBE2_WORKER_PROVIDER=GEMINI_API/);
   assert.match(workflow,/VIBE2_WORKER_MODEL_CACHE_REQUIRED=NO/);
 });
