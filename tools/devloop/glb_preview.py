@@ -329,9 +329,42 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
                 for shot in rb["views"]:
                     with Image.open(shot) as im:
                         B.append(im.convert("RGBA"))
-                rows = [{"view": angle, **quality_view(x, y)} for angle, x, y in zip(views.split(","), A, B)]
+                render_size = 384
+                try:
+                    rows = [{"view": angle, **quality_view(x, y)} for angle, x, y in zip(views.split(","), A, B)]
+                except ValueError as exc:
+                    # 얇은 무기의 특정 각도에서 표본 부족 시 원본·후보를 모두 재촬영.
+                    # 기존 12각도·최소 픽셀·실루엣·품질 기준은 변경하지 않는다.
+                    if not weapon or str(exc) not in ("물체 렌더 부족", "물체 내부 픽셀 부족"):
+                        raise
+                    render_size = 768
+                    print("MARE_WEAPON_RENDER_SAMPLE_RETRY:", a.stem, str(exc), flush=True)
+                    retry_a, retry_b = Path(da) / "retry", dest / "retry"
+                    retry_a.mkdir()
+                    retry_b.mkdir()
+                    retry_results = [
+                        render(str(model), str(folder), "--views", views, "--size", str(render_size), *flags)
+                        for model, folder in ((a, retry_a), (b, retry_b))
+                    ]
+                    if any(not result or result.get("error") or result.get("errs")
+                           or [Path(p).name for p in result.get("views", [])] != expected
+                           for result in retry_results):
+                        raise ValueError("무기 고해상도 재촬영 실패")
+                    images = []
+                    for result in retry_results:
+                        shots = []
+                        for shot in result["views"]:
+                            with Image.open(shot) as im:
+                                if im.size != (render_size, render_size):
+                                    raise ValueError("무기 재촬영 크기 불일치")
+                                shots.append(im.convert("RGBA"))
+                        images.append(shots)
+                    A, B = images
+                    rows = [{"view": angle, **quality_view(x, y)} for angle, x, y in zip(views.split(","), A, B)]
                 score = quality_result(rows)
                 attempt = {"candidateSha256": candidate_hash, "views": rows, **score}
+                if weapon:
+                    attempt["renderSize"] = render_size
                 if "surfaceStrength" in proof:
                     attempt["surfaceStrength"] = proof["surfaceStrength"]
                 if proof.get('repairRound',0):
