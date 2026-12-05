@@ -322,12 +322,12 @@ jobs:
           if [[ -z "$(git status --porcelain -- roblox-games/mare-essentia/assets/inbox-hold/People roblox-games/mare-essentia/assets/inbox-hold/Relics)" ]]; then
             python3 tools/devloop/dropbox_inbox.py
           fi
-          if [[ -z "$(git status --porcelain -- roblox-games/mare-essentia/assets roblox-games/mare-essentia/docs/assets)" ]]; then
+          # 인입 원본이 바뀌지 않아도 최신 검수 대기·등록 현황에 따라 기존 제작 목록을 갱신한다.
+          python3 tools/devloop/auto_placement_status.py || echo "AUTO_FILL_STATUS_FAILED"
+          if [[ -z "$(git status --porcelain -- roblox-games/mare-essentia/assets roblox-games/mare-essentia/docs/assets roblox-games/mare-essentia/docs/auto_placement_needed.csv roblox-games/mare-essentia/assets-wanted.auto.json)" ]]; then
             echo "DROPBOX_INBOX_NOTHING_NEW"
             exit 0
           fi
-          # 자동 채우기 현황판·오늘 만들 것·CC0 자동 찾기 목록·안 쓰는 자산을 같은 후보에 갱신한다(ASSET_MANAGEMENT 5절).
-          python3 tools/devloop/auto_placement_status.py || echo "AUTO_FILL_STATUS_FAILED"
           branch="mare-dropbox-inbox-${GITHUB_RUN_ID}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -47,6 +47,20 @@ def priority(row):
 def main():
     reg = json.load(open(os.path.join(GAME, "assets-registered.json"), encoding="utf-8"))["assets"]
     rows = list(csv.DictReader(open(CSV, encoding="utf-8")))
+    # 해전 후보가 검수/등록 대기 중이면 신규 제작 몫을 점유하지 않는다.
+    # 등록 상태는 기존 원장만 결정하며 인입 기록은 제작 중복 방지용이다.
+    ledger_path = os.path.join(GAME, "assets", "dropbox-imported.json")
+    pending = set()
+    if os.path.isfile(ledger_path) and not os.path.islink(ledger_path):
+        with open(ledger_path, encoding="utf-8") as handle:
+            imported = json.load(handle).get("files", {})
+        for path, record in imported.items():
+            match = re.fullmatch(r"/Vibe2Transfer/inbox/Naval/(sea_[a-z0-9_]+_(?:near|mid|far))\.glb", path)
+            if (match and isinstance(record, dict) and record.get("kind") == "Naval"
+                    and record.get("file") == match[1] + ".glb"
+                    and re.fullmatch(r"[0-9a-f]{64}", str(record.get("sha256", "")))
+                    and record.get("status") == "pending_model_proof"):
+                pending.add("Naval/" + match[1])
     for r in rows:
         r["status"] = "등록됨" if f'{r["group"]}/{r["name"]}' in reg else "없음"
     with open(CSV, "w", encoding="utf-8", newline="") as f:
@@ -65,7 +79,13 @@ def main():
         bar = "█" * int(pct // 5) + "░" * (20 - int(pct // 5))
         md.append(f"| {sc} | {len(sel)} | {ok} | {bar} {pct:.1f}% |")
     # 장면을 섞어 고른다: 항구 4 · 해전 3 · 백과 실물 2 · 지상 탐험 1 (모자라면 다른 장면으로 채움)
-    ranked = sorted([r for r in rows if r["status"] == "없음" and r["required"] == "필수"], key=lambda r: (-priority(r), r["name"]))
+    naval_pending = [r for r in rows if r["scene"] == "해전" and r["status"] == "없음"
+                     and f'{r["group"]}/{r["name"]}' in pending]
+    md += ["", f"해전 모델 검수 대기(미등록): {len(naval_pending)}개", ""]
+    for r in naval_pending:
+        md.append(f'- `{r["file"]}` — 기존 검수·등록 절차 계속')
+    ranked = sorted([r for r in rows if r["status"] == "없음" and r["required"] == "필수"
+                     and f'{r["group"]}/{r["name"]}' not in pending], key=lambda r: (-priority(r), r["name"]))
     quota = {"항구": 4, "해전": 3, "백과 실물": 2, "지상 탐험": 1}
     todo = []
     for r in ranked:
