@@ -722,6 +722,29 @@ jobs:
                       raise SystemExit('MARE_ANIMAL_RESTORED_PROOF_INVALID')
                   out.write(file+'\n')
               for file in acquired:
+                  motion=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/(Animals|People)/mesh2motion-animation-([a-z]+)-([a-z0-9-]+)\.glb',file)
+                  if motion:
+                      import ast, struct
+                      path=pathlib.Path(file)
+                      proof_path=pathlib.Path(file+'.license.json')
+                      folder,family,clip=motion.groups()
+                      if (folder != ('People' if family=='human' else 'Animals')
+                          or any(p.is_symlink() for p in (path,path.parent,path.parent.parent,proof_path))
+                          or not 0<path.stat().st_size<=5_000_000):
+                          raise SystemExit('MARE_MESH2MOTION_PATH')
+                      proof=json.loads(proof_path.read_text(encoding='utf-8'))
+                      tree=ast.parse(pathlib.Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
+                      names={'mesh2motion_motion_sources','mesh2motion_motion_proof'}
+                      funcs=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in names]
+                      exec(compile(ast.Module(body=funcs,type_ignores=[]),'<motion-source-validator>','exec'))
+                      expected=mesh2motion_motion_proof(path.read_bytes(),family+'/'+clip)
+                      safety=json.loads(pathlib.Path('company-learning/platform-release-roadmap.json').read_text(encoding='utf-8'))['livingMotionVisualQualityContract']['assetAdaptation']['contentSafety']
+                      if (proof!=expected or safety.get('enabled') is not True or
+                          any(proof['sourceSha256'] in (row.get('sha256') or []) or file in (row.get('sourcePaths') or [])
+                              or str(proof_path) in (row.get('sourcePaths') or []) for row in safety['blockedAssets'])):
+                          raise SystemExit('MARE_MESH2MOTION_PROOF_INVALID')
+                      out.write(file+'\n'+str(proof_path)+'\n')
+                      continue
                   if file=='roblox-games/mare-essentia/assets/inbox-hold/Materials/ambientcg-Wood062.zip':
                       import ast, io, zipfile
                       path=pathlib.Path(file)
