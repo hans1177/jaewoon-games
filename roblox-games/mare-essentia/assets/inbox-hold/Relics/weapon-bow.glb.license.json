@@ -17,11 +17,11 @@
     }
   ],
   "sourceSha256": "70b781f976324b3f698cca5c6406e67c90ab44a9d1dfa80929f0dd3b56f2e26b",
-  "sha256": "49cddac6565ca79cd52b4121992447517ad22a80ef4163e1aba4f6182eceeed0",
-  "bytes": 517984,
+  "sha256": "0a42b0d0476f0d23dcc70d88de569f70c0dca4e7e6ab893a1b869b1644d7af64",
+  "bytes": 517884,
   "triangles": 728,
   "materialCount": 3,
-  "modification": "승인 원본의 기존 메시·좌표·법선·인덱스·스케일을 바꾸지 않고 소재별 금속성·거칠기·기본색 및 미세 정점색 변화 추가. 원본 UV 없음으로 텍스처 맵은 생성하지 않음. 추가 수정: 기존 메시와 정점색 유지, 사선 평면 투영 UV 생성, 소재별 128px RGB 내장 기본색/금속성·거칠기/미세 요철 맵 추가. 투영 왜곡·이음새와 로블록스 수입 표시 미검증. 재질 개선 2차: 목재 결의 방향성, 감개 띠 명암, 금속 미세 흠집과 마모, 지정 장식면의 기하학 음각 테두리 및 반복 문양을 3종 내장 맵으로 정교화. 실제 위치/왜곡 검수 대기. 추가 형상 가공: 기존 중앙 손잡이 감개의 입체 굴곡. 기존 정점 위치와 법선을 연속 변형, 인덱스·텍스처·UV·노드 스케일 유지. 시각 검수 대기. 기존 내장 색상맵과 기본색의 중복 감쇠를 완화하고 목재/시위 금속성 제거 및 강철 날과 몸체 거칠기 배율 차별화. 정점·텍스처 원본 유지, 시각 미검증. 실제 12각도 탈락 원인에 따라 원본 목재 갈색·금속색 복원, 기본 반사와 노멀 강도를 보수적으로 조정. 기존 색상·법선 맵 유지, 금속성·거칠기 지도 바이트 보존하되 과도한 배율을 막기 위해 해당 지도 연결 해제. 메시 및 내장 데이터 그대로. 시각 검수 미완료.",
+  "modification": "승인 원본의 기존 메시·좌표·법선·인덱스·스케일을 바꾸지 않고 소재별 금속성·거칠기·기본색 및 미세 정점색 변화 추가. 원본 UV 없음으로 텍스처 맵은 생성하지 않음. 추가 수정: 기존 메시와 정점색 유지, 사선 평면 투영 UV 생성, 소재별 128px RGB 내장 기본색/금속성·거칠기/미세 요철 맵 추가. 투영 왜곡·이음새와 로블록스 수입 표시 미검증. 재질 개선 2차: 목재 결의 방향성, 감개 띠 명암, 금속 미세 흠집과 마모, 지정 장식면의 기하학 음각 테두리 및 반복 문양을 3종 내장 맵으로 정교화. 실제 위치/왜곡 검수 대기. 추가 형상 가공: 기존 중앙 손잡이 감개의 입체 굴곡. 기존 정점 위치와 법선을 연속 변형, 인덱스·텍스처·UV·노드 스케일 유지. 시각 검수 대기. 기존 내장 색상맵과 기본색의 중복 감쇠를 완화하고 목재/시위 금속성 제거 및 강철 날과 몸체 거칠기 배율 차별화. 정점·텍스처 원본 유지, 시각 미검증. 실제 12각도 탈락 원인에 따라 원본 목재 갈색·금속색 복원, 기본 반사와 노멀 강도를 보수적으로 조정. 기존 색상·법선 맵 유지, 금속성·거칠기 지도 바이트 보존하되 과도한 배율을 막기 위해 해당 지도 연결 해제. 메시 및 내장 데이터 그대로. 시각 검수 미완료. 2026-12-05 기존 12각도 비교 탈락 후 재보완: 정면 -5.49점 및 측면 거친 경계 증가. 목재·시위의 금속성 제거, 미세 법선 완화와 색감쇠 완화. 내장 텍스처·UV·인덱스와 원본 보존. 새 비교 미검증.",
   "vertexColorCount": 1438,
   "materials": [
     {
@@ -375,5 +375,185 @@
       }
     ],
     "visualVerified": false
+  },
+  "registrationRepair": {
+    "sourceRun": 47483192962,
+    "previousRevision": "953d85f425f43d31ffabc7c15d9687ee0b36469f",
+    "previousBlob": "8f4ac4ce5a65d493d10d073ea9c4f23dabff0ddf",
+    "previousSha256": "49cddac6565ca79cd52b4121992447517ad22a80ef4163e1aba4f6182eceeed0",
+    "previousBinaryChunkSha256": "5374ea9af6ff0949c013ef12694d51669aabea36eaad6015f43d6971e2b0864c",
+    "binaryChunkSha256": "5374ea9af6ff0949c013ef12694d51669aabea36eaad6015f43d6971e2b0864c",
+    "binaryChunkPreserved": true,
+    "originalPositionAndNormalRestored": false,
+    "restoredAccessorElements": 0,
+    "embeddedImagesUvIndicesPreserved": true,
+    "materialsBefore": [
+      {
+        "name": "DarkWood",
+        "alphaMode": "OPAQUE",
+        "extras": {
+          "fromFBX": {
+            "shadingModel": "Phong",
+            "isTruePBR": false
+          }
+        },
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.1561322450637816,
+            0.06973489522933955,
+            0.034890816360712076,
+            1
+          ],
+          "metallicFactor": 0.3,
+          "roughnessFactor": 0.52,
+          "baseColorTexture": {
+            "index": 0
+          }
+        },
+        "normalTexture": {
+          "index": 2,
+          "scale": 0.19
+        }
+      },
+      {
+        "name": "LightWood",
+        "alphaMode": "OPAQUE",
+        "extras": {
+          "fromFBX": {
+            "shadingModel": "Phong",
+            "isTruePBR": false
+          }
+        },
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.228861683607102,
+            0.10043183863162992,
+            0.0492186829447746,
+            1
+          ],
+          "metallicFactor": 0.3,
+          "roughnessFactor": 0.52,
+          "baseColorTexture": {
+            "index": 3
+          }
+        },
+        "normalTexture": {
+          "index": 5,
+          "scale": 0.19
+        }
+      },
+      {
+        "name": "White",
+        "alphaMode": "OPAQUE",
+        "extras": {
+          "fromFBX": {
+            "shadingModel": "Phong",
+            "isTruePBR": false
+          }
+        },
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.6912000489234925,
+            0.6912000489234925,
+            0.6912000489234925,
+            1
+          ],
+          "metallicFactor": 0.28,
+          "roughnessFactor": 0.48,
+          "baseColorTexture": {
+            "index": 6
+          }
+        },
+        "normalTexture": {
+          "index": 8,
+          "scale": 0.08
+        }
+      }
+    ],
+    "materialsAfter": [
+      {
+        "name": "DarkWood",
+        "alphaMode": "OPAQUE",
+        "extras": {
+          "fromFBX": {
+            "shadingModel": "Phong",
+            "isTruePBR": false
+          }
+        },
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.179552,
+            0.080195,
+            0.040124,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 0.82,
+          "baseColorTexture": {
+            "index": 0
+          }
+        },
+        "normalTexture": {
+          "index": 2,
+          "scale": 0.09
+        }
+      },
+      {
+        "name": "LightWood",
+        "alphaMode": "OPAQUE",
+        "extras": {
+          "fromFBX": {
+            "shadingModel": "Phong",
+            "isTruePBR": false
+          }
+        },
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.256325,
+            0.112484,
+            0.055125,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 0.76,
+          "baseColorTexture": {
+            "index": 3
+          }
+        },
+        "normalTexture": {
+          "index": 5,
+          "scale": 0.09
+        }
+      },
+      {
+        "name": "White",
+        "alphaMode": "OPAQUE",
+        "extras": {
+          "fromFBX": {
+            "shadingModel": "Phong",
+            "isTruePBR": false
+          }
+        },
+        "pbrMetallicRoughness": {
+          "baseColorFactor": [
+            0.732672,
+            0.732672,
+            0.732672,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 0.86,
+          "baseColorTexture": {
+            "index": 6
+          }
+        },
+        "normalTexture": {
+          "index": 8,
+          "scale": 0.03
+        }
+      }
+    ],
+    "visualVerified": false,
+    "reason": "정면 -5.49점 및 측면 거친 경계 증가. 목재·시위의 금속성 제거, 미세 법선 완화와 색감쇠 완화."
   }
 }
