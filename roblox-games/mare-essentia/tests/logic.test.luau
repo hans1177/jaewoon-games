@@ -483,6 +483,21 @@ local function near(a, b)
 end
 
 -- 왕궁 종사자 수는 기존 경제 거주자 표본 이내에서만 변한다(실제 시민/저장 구조 불변).
+-- 농촌 필지: 실제 생산품에만 작물을 배치하고 목축과 구분한다.
+do
+	local B = D.PortBuildings
+	local crops = B.ruralCrops({ "wool", "cheese", "beer", "fish" })
+	check("목축·가공·어업만 있는 항구에 가짜 밀밭 금지", #crops == 0)
+	crops = B.ruralCrops({ "rice", "maize", "tea", "wool" })
+	check("복합 생산항은 작물별 필지 분리", #crops == 3 and crops[1] == "rice" and crops[2] == "maize" and crops[3] == "tea")
+	check("논은 등록 벼 모델", B.ruralCropAsset("rice", 1) == "veg_rice_mature")
+	check("옥수수밭은 옥수수 모델", B.ruralCropAsset("maize", 5) == "crops-cornstagec")
+	check("곡물 성장단계", B.ruralCropAsset("grain", 1) == "crops-wheatstagea" and B.ruralCropAsset("grain", 3) == "crops-wheatstageb")
+	check("차·후추·사탕수수 원본 부족 시 대용 금지", B.ruralCropAsset("tea", 5) == nil and B.ruralCropAsset("pepper", 5) == nil and B.ruralCropAsset("sugar", 5) == nil)
+	check("농산물 중복 없음", #B.ruralCrops({ "rice", "rice", "grain", "wheat" }) == 2)
+	check("빈 생산품은 경작 없음", #B.ruralCrops({}) == 0)
+end
+
 check("왕궁 인구 없는 항구는 종사자 0명", D.PortBuildings.royalPopulation(0, 100, 5) == 0)
 check("왕궁 거주자 1명은 초과 고용하지 않음", D.PortBuildings.royalPopulation(1, 100, 5) == 1)
 check("왕궁 1단계 인원 목표 2명", D.PortBuildings.royalPopulation(60, 100, 1) == 2)
