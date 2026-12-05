@@ -4356,6 +4356,18 @@ local function placeSignature(folder, info)
 		if identity then folder:SetAttribute("CityPortMissingLandmark", landmarkAsset) end
 	end
 	if not list and not european then return end
+	-- 베네치아의 원경은 항구에서만 보강한다. 지상전이 참조하는 공용 목록은 그대로 둔다.
+	if info.portId == "venice" and list and sceneLevel >= 3 then
+		list = table.clone(list)
+		table.insert(list, { kind = "Town", asset = "house", size = 18,
+			dx = -43, dz = 7, y = 0, tint = C(191, 143, 130), waterfront = false })
+		if not game:GetService("UserInputService").TouchEnabled then
+			table.insert(list, { kind = "Town", asset = "house", size = 15,
+				dx = 42, dz = 11, y = 0, tint = C(189, 159, 117), waterfront = false })
+		end
+		table.insert(list, { kind = "Naval", asset = "boat-row-small", size = 8,
+			dx = 41, dz = 112, y = 0, waterfront = true })
+	end
 	-- [181개 항구 실물 변경] 같은 승인 모델 목록을 공유하더라도 항구마다
 	-- 각 건축 덩어리의 높이·방향·간격을 고유하게 바꾼다. 같은 좌표의 탑 층은 한 덩어리로 변형한다.
 	-- 1개 표시(2단계) / 기존 전체 수량(3단계 이상)을 유지해 모바일 모델 수는 늘리지 않는다.
@@ -4371,6 +4383,9 @@ local function placeSignature(folder, info)
 	if list then
 		for index, e in list do
 			if sceneLevel < 3 and index > 1 then break end
+			-- 3단계에는 종탑 몸체만 보이고, 4단계부터 첨탑을 올린다.
+			if info.portId == "venice" and sceneLevel == 3 and e.kind == "Castle"
+				and e.asset == "tower-square-top-roof" then continue end
 			local groupKey = tostring(e.dx) .. ":" .. tostring(e.dz)
 			local variation = visualGroups[groupKey]
 			if not variation then
