@@ -7,15 +7,90 @@
   "sourceMirror": "https://github.com/Papyszoo/CC0-Public-Domain-Models/blob/77343cac874f06b73d16ad0063339df7c9ca254c/packs/polyhaven-decorative-props/models/antique_katana_01/antique_katana_01.glb",
   "sourceMirrorRevision": "77343cac874f06b73d16ad0063339df7c9ca254c",
   "pinnedBlobSha": "ca385582d7a3f5390ba5eb94921521fb82921a05",
-  "sha256": "1f08f616bf1a35f39c2a3f7ba10136170c72f663ec6a7d8ef47224d95116a5c1",
+  "sha256": "3dae39fd9b0b222526238c77ff41f22ad58d36ce28546338cfbe0652d0f2cb1a",
   "sourceSha256": "1f08f616bf1a35f39c2a3f7ba10136170c72f663ec6a7d8ef47224d95116a5c1",
-  "bytes": 646472,
+  "bytes": 646488,
   "triangles": 6670,
   "sourceAcquisition": "CC0_MIRROR_GLB_HELD_ONLY",
   "commercialUseAllowed": true,
-  "derived": false,
-  "sourceNote": "Poly Haven 제작자 및 CC0 공식 페이지 확인. 공개 미러 GLB 바이트 그대로 보관, 제작자 원본 패키지와 바이너리 동일성은 미확인. 내장 JPEG 색상·법선·금속/거칠기 텍스처, GLB 구조 확인. 시각 참고 미리보기 확인, 실제 렌더·장착 검증 대기.",
+  "derived": true,
+  "sourceNote": "Poly Haven 제작자 및 CC0 공식 페이지 확인. 공개 미러 GLB 바이트 그대로 보관, 제작자 원본 패키지와 바이너리 동일성은 미확인. 내장 JPEG 색상·법선·금속/거칠기 텍스처, GLB 구조 확인. 시각 참고 미리보기 확인, 실제 렌더·장착 검증 대기. 기존 CC0 원본은 이전 커밋과 원본 블롭 및 SHA256으로 보존. 단일 재질의 기존 금속/거칠기 맵 보존, 거칠기 배율 및 법선 강도 조정. 실제 렌더 미검증.",
   "registrationApproved": false,
   "visualQualityApproved": false,
-  "nativeRuntimeVerified": false
+  "nativeRuntimeVerified": false,
+  "previousSourceBlob": "ca385582d7a3f5390ba5eb94921521fb82921a05",
+  "previousSourceRevision": "7bf0b21cf30c5a7fd7985e76db1d49470f1767be",
+  "previousSourceSha256": "1f08f616bf1a35f39c2a3f7ba10136170c72f663ec6a7d8ef47224d95116a5c1",
+  "materialCorrectionRevision": 1,
+  "materialCorrection": {
+    "before": {
+      "doubleSided": true,
+      "name": "antique_katana_01",
+      "normalTexture": {
+        "index": 0,
+        "texCoord": 0
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1,
+          "texCoord": 0
+        },
+        "metallicRoughnessTexture": {
+          "index": 2,
+          "texCoord": 0
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "metallicFactor": 1,
+        "roughnessFactor": 1
+      },
+      "emissiveFactor": [
+        0,
+        0,
+        0
+      ],
+      "alphaMode": "OPAQUE"
+    },
+    "after": {
+      "doubleSided": true,
+      "name": "antique_katana_01",
+      "normalTexture": {
+        "index": 0,
+        "texCoord": 0,
+        "scale": 0.85
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1,
+          "texCoord": 0
+        },
+        "metallicRoughnessTexture": {
+          "index": 2,
+          "texCoord": 0
+        },
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "metallicFactor": 1,
+        "roughnessFactor": 0.87
+      },
+      "emissiveFactor": [
+        0,
+        0,
+        0
+      ],
+      "alphaMode": "OPAQUE"
+    },
+    "binChunkSha256": "5258b8ba8d4f53175e0472b8935139f7b65d6a30840c1a76e9f4d60fc3f75dad",
+    "meshAndEmbeddedTexturesUnchanged": true,
+    "visualVerified": false
+  },
+  "historicalFitVerified": false
 }

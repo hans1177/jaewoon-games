@@ -7,15 +7,47 @@
   "sourceRevision": "51fa9a7fca1c5943ae192ed50a895ee707c15c6a",
   "sourceFile": "https://github.com/Fopull-LLC/Floptle/blob/51fa9a7fca1c5943ae192ed50a895ee707c15c6a/packages/fofighter-kit/assets/models/SaesRapier.glb",
   "pinnedBlobSha": "5b8249f323c906df28db40be875fd3cc207e4353",
-  "sha256": "d8066015077b991d04a5897042d2facfa14f813d71c0cf3d56268407ab4f9863",
+  "sha256": "48af040cc72cb990ada614fff5af321a5d95545c7520acdb92f4fec40e751d43",
   "sourceSha256": "d8066015077b991d04a5897042d2facfa14f813d71c0cf3d56268407ab4f9863",
-  "bytes": 66776,
+  "bytes": 66780,
   "triangles": 240,
   "sourceAcquisition": "CC0_AUTHOR_GITHUB_GLB_HELD_ONLY",
   "commercialUseAllowed": true,
-  "derived": false,
-  "sourceNote": "제작자 공개 CC0 원본 그대로 보관. 스타일화된 저폴리 레이피어, 내장 색상 텍스처 1개. 시대 적합성·시각 품질·착용·실행 검수 미완료.",
+  "derived": true,
+  "sourceNote": "제작자 공개 CC0 원본 그대로 보관. 스타일화된 저폴리 레이피어, 내장 색상 텍스처 1개. 시대 적합성·시각 품질·착용·실행 검수 미완료. 기존 CC0 원본은 이전 커밋과 원본 블롭 및 SHA256으로 보존. 단일 재질의 금속성 및 거칠기를 보수적으로 조정; 부위별 분리는 하지 않음. 실제 렌더 미검증.",
   "registrationApproved": false,
   "visualQualityApproved": false,
-  "nativeRuntimeVerified": false
+  "nativeRuntimeVerified": false,
+  "previousSourceBlob": "5b8249f323c906df28db40be875fd3cc207e4353",
+  "previousSourceRevision": "7bf0b21cf30c5a7fd7985e76db1d49470f1767be",
+  "previousSourceSha256": "d8066015077b991d04a5897042d2facfa14f813d71c0cf3d56268407ab4f9863",
+  "materialCorrectionRevision": 1,
+  "materialCorrection": {
+    "before": {
+      "doubleSided": true,
+      "name": "Material",
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0,
+        "roughnessFactor": 0.5
+      }
+    },
+    "after": {
+      "doubleSided": true,
+      "name": "Material",
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0.18,
+        "roughnessFactor": 0.43
+      }
+    },
+    "binChunkSha256": "57b280877a4a5ad6e5072b1b6e91ba946af8a5b5f1d0193bf9d513d94e35b164",
+    "meshAndEmbeddedTexturesUnchanged": true,
+    "visualVerified": false
+  },
+  "historicalFitVerified": false
 }
