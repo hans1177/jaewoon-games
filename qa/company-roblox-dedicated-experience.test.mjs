@@ -500,17 +500,37 @@ test('Mare publisher rejects stale GUI Decal and ungranted registry assets befor
   assert.match(publisher,/MARE_PUBLISH_VERIFIED_REGISTERED_ASSETS=/);
   assert.ok(publisher.indexOf('MARE_GUI_ASSET_NOT_IMAGE') < publisher.indexOf('- name: Build Mare Essentia place with pinned Rojo'));
   assert.match(publisher,/'usePermissionGranted'|"usePermissionGranted"/);
-  const assets=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/assets-registered.json','utf8')).assets;
-  const imageRows=Object.entries(assets).filter(([key])=>/^(Goods|Menu|Portraits)\//.test(key));
-  assert.ok(imageRows.length>=65,'registered image catalog includes all allowed trade goods');
-  assert.ok(imageRows.every(([,row])=>row.assetType==='Image'&&row.usePermissionGranted===true));
-  const ids=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau','utf8');
-  const active=new Map([...ids.matchAll(/\["([^"]+)"\]\s*=\s*(\d+)/g)].map(m=>[m[1],m[2]]));
-  assert.equal(Object.keys(assets).length,active.size,'every registered asset stays bound to its Lua id');
-  for(const [key,row] of Object.entries(assets)){
-    assert.equal(String(row.assetId),active.get(key),key+' id mismatch');
-    assert.equal(row.usePermissionGranted,true,key+' rights');
-  }
+  // 실제 원장 상태는 원본 수집 PR이 아니라 기존 게시기의 실데이터 게이트에서 검증한다.
+  // 여기서는 동일 게시기 Python 본문을 격리된 원장으로 실행해 권한/ID/Decal 거부가 유지되는지 확인한다.
+  const gate=publisher.match(/python3 - <<'PY'\n([\s\S]*?)\n          PY\n\n      - name: Setup Node/);
+  assert.ok(gate,'actual pre-publish registry gate exists');
+  const script=gate[1].split('\n').map(line=>line.replace(/^ {10}/,'')).join('\n');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mare-publish-registry-contract-'));
+  try{
+    const root=path.join(dir,'roblox-games/mare-essentia');
+    fs.mkdirSync(path.join(root,'src/ReplicatedStorage/Shared'),{recursive:true});
+    const assets=Object.fromEntries(Array.from({length:65},(_,i)=>['Goods/test_'+i,{assetId:String(i+1),assetType:'Image',usePermissionGranted:true}]));
+    const ids=Object.entries(assets).map(([key,row])=>'["'+key+'"] = '+row.assetId).join('\n');
+    const write=(rows,active=ids,universeId='10775310508')=>{
+      fs.writeFileSync(path.join(root,'assets-registered.json'),JSON.stringify({universeId,assets:rows}));
+      fs.writeFileSync(path.join(root,'src/ReplicatedStorage/Shared/AssetIds.luau'),active);
+    };
+    const run=()=>execFileSync('python3',['-c',script],{cwd:dir,encoding:'utf8',stdio:'pipe'});
+    const reject=(marker)=>assert.throws(run,error=>String(error.stderr).includes(marker));
+    write(assets);
+    assert.match(run(),/MARE_PUBLISH_VERIFIED_REGISTERED_ASSETS=65/);
+    const key='Goods/test_0';
+    write({...assets,[key]:{...assets[key],usePermissionGranted:false}});
+    reject('MARE_ASSET_ID_OR_UNIVERSE_GRANT_UNVERIFIED');
+    write({...assets,[key]:{...assets[key],assetType:'Decal'}});
+    reject('MARE_GUI_ASSET_NOT_IMAGE');
+    write({...assets,[key]:{...assets[key],assetId:'999'}});
+    reject('MARE_ASSET_ID_OR_UNIVERSE_GRANT_UNVERIFIED');
+    write(assets,ids.split('\n').slice(1).join('\n'));
+    reject('MARE_ASSET_REGISTRY_LUAU_KEYS_MISMATCH');
+    write(assets,ids,'1');
+    reject('MARE_ASSET_UNIVERSE_MISMATCH');
+  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
 
 
@@ -1359,11 +1379,11 @@ test('Mare scene auto approval preserves provenance and rejects incomplete evide
   const rejected=make();issue(true,rejected,{...review,state:'VISUAL_OBSERVATION_UNCERTAIN'},proof,revision);
   assert.equal(rejected.sourceVisualContentReview,undefined);
   const gateStart=source.indexOf('      const autoApproved=contentSafety.autonomousVibeReview');
-  const gateEnd=source.indexOf('      const review = proof.sourceVisualContentReview',gateStart);
+  const gateEnd=source.indexOf('      const review = wonder?',gateStart);
   assert.ok(gateStart>=0&&gateEnd>gateStart);
-  const gate=new Function('contentSafety','proof','auto','observation','entry','id','name',source.slice(gateStart,gateEnd)+'return autoApproved;');
+  const gate=new Function('contentSafety','proof','auto','observation','entry','id','name','wonder','kind','generatedWonderSourceMatches',source.slice(gateStart,gateEnd)+'return autoApproved;');
   const policy={autonomousVibeReview:{enabled:true}};
-  const check=(candidate=row,observation=review,original=proof,approval=row.sourceVisualContentReview)=>gate(policy,original,approval,observation,candidate,id,'ship');
+  const check=(candidate=row,observation=review,original=proof,approval=row.sourceVisualContentReview)=>gate(policy,original,approval,observation,candidate,id,'ship',false,'Naval',()=>false);
   assert.equal(check(),true);
   assert.equal(check({...row,regionalAdaptationRequired:true}),false);
   assert.equal(check(row,{...review,contentSafe:false}),false);
@@ -1474,6 +1494,8 @@ with zipfile.ZipFile(out,'w') as z:
 data=out.getvalue()
 proof={'publisherAssetId':'wooden_crate_01','sourceAcquisition':'POLYHAVEN_SOURCE_PACK_HELD_ONLY','sourcePage':'https://polyhaven.com/a/wooden_crate_01','licenseEvidenceUrl':'https://polyhaven.com/license','license':'CC0-1.0','commercialUseAllowed':True,'registration':'PENDING_SOURCE_CONVERSION_AND_VISUAL_REVIEW','registrationApproved':False,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'bytes':len(data),'sourceSha256':hashlib.sha256(data).hexdigest(),'modelMember':'crate.gltf','members':{n:{'url':'https://dl.polyhaven.org/file/ph-assets/Models/'+n,'bytes':len(b),'sha256':hashlib.sha256(b).hexdigest(),'md5':hashlib.md5(b).hexdigest()} for n,b in files.items()}}
 assert verify_polyhaven_source_pack(data,proof)
+for asset in ('chinese_stool','chinese_cabinet','chinese_console_table','chinese_armchair','chinese_screen_panels','chinese_tea_table','chinese_commode','chinese_sofa','chinese_chandelier','wooden_lantern_01'):
+    assert verify_polyhaven_source_pack(data,{**proof,'publisherAssetId':asset,'sourcePage':'https://polyhaven.com/a/'+asset})
 for bad in ({**proof,'registrationApproved':True},{**proof,'sourceSha256':'0'*64},{**proof,'members':{**proof['members'],'crate.bin':{**proof['members']['crate.bin'],'sha256':'0'*64}}}):
     try: verify_polyhaven_source_pack(data,bad)
     except ValueError: continue
@@ -1484,6 +1506,106 @@ for bad in ({**proof,'registrationApproved':True},{**proof,'sourceSha256':'0'*64
   const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
   assert.ok(code.includes('collect_official_scene_sources(report, scene_targets, blocked_paths, blocked_hashes, registry, seen)'));
   assert.ok(workflow.includes('MARE_POLYHAVEN_PACK_INVALID'));
+});
+
+test('Mare generated wonders are held-only with pinned source evidence',()=>{
+  const code=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
+  const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
+  assert.ok(code.includes('MINT_GENERATED_WONDER_HELD_ONLY'));
+  assert.ok(code.includes('verify_generated_wonder_source(data, proof)'));
+  assert.ok(workflow.includes('MARE_GENERATED_WONDER_INVALID'));
+  const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  assert.ok(code.includes('"aiGenerated":True,"publisherAssetId":slug,"regionalAdaptationRequired":False'));
+  assert.ok(uploader.includes('generatedWonderSourceMatches(sceneProof,row.sceneKind,row.name,row.sourceSha256)'));
+  assert.ok(uploader.includes('const review = wonder?(autoApproved?auto:null)'));
+  const script=String.raw`
+import ast, hashlib, re
+from pathlib import Path
+tree=ast.parse(Path('tools/devloop/assets_wanted.py').read_text())
+fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='verify_generated_wonder_source')
+exec(compile(ast.Module(body=[fn],type_ignores=[]),'wonder','exec'))
+data=b'x'*3938264
+page='https://mint.gg/free-3d-models/angkor-wat-temple'
+proof={'publisherAssetId':'angkor-wat-temple','sourceAcquisition':'MINT_GENERATED_WONDER_HELD_ONLY','author':'Mint','license':'CC0-1.0','source':'https://cdn.mint.gg/owned-artifacts/c730d5abe5bb008f05b0de5136a33b2f5d85b3975de0afde77980bce8538691f','sourcePage':page,'licenseEvidenceUrl':page,'candidateTargetIds':['Terrain/field_angkor_jungle'],'aiGenerated':True,'commercialUseAllowed':True,'redistributionAllowed':True,'bytes':len(data),'sourceSha256':hashlib.sha256(data).hexdigest(),'publisherPageSha256':'1'*64,'registrationApproved':False,'historicalFitVerified':False,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False}
+# geometry inspector is tested separately; isolate source metadata gate here.
+inspect_held_animal_glb=lambda b: {'triangles':18792,'jointCount':0,'animationCount':0}
+assert verify_generated_wonder_source(data,proof)
+for key,value in [('registrationApproved',True),('aiGenerated',False),('historicalFitVerified',True),('sourceSha256','0'*64),('candidateTargetIds',['Terrain/other']),('redistributionAllowed',False)]:
+    try: verify_generated_wonder_source(data,{**proof,key:value})
+    except ValueError: continue
+    raise AssertionError('invalid wonder proof accepted: '+key)
+`;
+  execFileSync('python3',['-c',script],{stdio:'pipe'});
+});
+
+test('Mare Mali original pack preserves bytes and rejects unsafe archive paths and approvals',()=>{
+  const script=String.raw`
+import ast, hashlib, io, re, zipfile
+from pathlib import Path
+tree=ast.parse(Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
+fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='verify_mali_building_source_pack')
+exec(compile(ast.Module(body=[fn],type_ignores=[]),'source-pack','exec'))
+def fixture(name):
+    out=io.BytesIO()
+    body=b'test-only Blender archive member'
+    with zipfile.ZipFile(out,'w') as z: z.writestr(name,body)
+    data=out.getvalue()
+    proof={'publisherAssetId':'mali_buildings','sourceAcquisition':'OPENGAMEART_BUILDING_PACK_HELD_ONLY','source':'https://opengameart.org/sites/default/files/mali_buildings.zip','sourcePage':'https://opengameart.org/content/mali-buildings','licenseEvidenceUrl':'https://opengameart.org/content/mali-buildings','author':'m7600','license':'CC0-1.0','commercialUseAllowed':True,'regionalAdaptationRequired':True,'registrationApproved':False,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'bytes':len(data),'sourceSha256':hashlib.sha256(data).hexdigest(),'publisherPageSha256':'1'*64,'memberSha256':{name:hashlib.sha256(body).hexdigest()},'modelMembers':[name]}
+    return data,proof
+data,proof=fixture('houses/model.blend')
+assert verify_mali_building_source_pack(data,proof)
+for pack,filename,page,author,name in (
+    ('desert_castle','fbx-file-01.zip','/node/193892','unForastero','castle.fbx'),
+    ('lowpoly_desert_props','lowpoly_desert_props.zip','/content/lowpoly-desert-props','iPoly3D','house.fbx'),
+    ('medieval_village_pack','medieval_village_pack_-_dec_2020.zip','/content/lowpoly-medieval-village-pack','quaternius','house.fbx'),
+    ('viking_home','VikingHomeLvl1.zip','/content/viking-village-town-center-level-1','City Building Game Art','home.blend'),
+    ('modular_temple','modular_temple_collection.zip','/content/modular-temple-3d-models','Keith at Fertile Soil Productions','temple.obj'),
+    ('harbour_pack','3td_Harbor%20Pack.zip','/content/3td-harbour-pack','Ron Kapaun','dock.dae')):
+    blob,record=fixture(name)
+    record.update(publisherAssetId=pack,source='https://opengameart.org/sites/default/files/'+filename,sourcePage='https://opengameart.org'+page,licenseEvidenceUrl='https://opengameart.org'+page,author=author)
+    assert verify_mali_building_source_pack(blob,record)
+    try: verify_mali_building_source_pack(blob,{**record,'author':'unknown'})
+    except ValueError: pass
+    else: raise AssertionError('unexpected author accepted')
+blob,record=fixture('sprite.png')
+record.update(publisherAssetId='viking_home',source='https://opengameart.org/sites/default/files/VikingHomeLvl1.zip',sourcePage='https://opengameart.org/content/viking-village-town-center-level-1',licenseEvidenceUrl='https://opengameart.org/content/viking-village-town-center-level-1',author='City Building Game Art')
+try: verify_mali_building_source_pack(blob,record)
+except ValueError: pass
+else: raise AssertionError('2D-only Nordic archive accepted')
+blob,record=fixture('rock.fbx')
+record.update(publisherAssetId='lowpoly_desert_props',source='https://opengameart.org/sites/default/files/lowpoly_desert_props.zip',sourcePage='https://opengameart.org/content/lowpoly-desert-props',licenseEvidenceUrl='https://opengameart.org/content/lowpoly-desert-props',author='iPoly3D')
+try: verify_mali_building_source_pack(blob,record)
+except ValueError: pass
+else: raise AssertionError('props-only pack accepted')
+bad_data,bad_proof=fixture('../model.blend')
+for blob,record in ((bad_data,bad_proof),(data,{**proof,'registrationApproved':True}),(data,{**proof,'sourceSha256':'0'*64}),(data,{**proof,'memberSha256':{}})):
+    try: verify_mali_building_source_pack(blob,record)
+    except ValueError: continue
+    raise AssertionError('invalid building pack accepted')
+`;
+  execFileSync('python3',['-c',script],{stdio:'pipe'});
+  const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
+  assert.ok(workflow.includes('MARE_OPENGAMEART_BUILDING_PACK_INVALID'));
+  assert.ok(workflow.includes('inbox-hold/Interior/polyhaven-free-'));
+});
+
+test('Mare regional house candidate filters cover 22 cultures and reject generic houses',()=>{
+  const script=String.raw`
+import ast, re
+from pathlib import Path
+tree=ast.parse(Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
+fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='animal_source_practice')
+row=next(n for n in ast.walk(fn) if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='culture_house_patterns' for t in n.targets))
+patterns=ast.literal_eval(row.value)
+assert len(patterns)==22
+for title,expected in [('Korean Hanok','korea'),('Traditional Japanese House','japan'),('Thai Stilt House','seasia'),('Ottoman House','ottoman'),('Swahili House','swahili'),('Dutch Canal House','brick'),('Samoan Fale','pacific')]:
+    assert [key for key,value in patterns.items() if re.search(value,title,re.I)]==[expected]
+assert not any(re.search(value,'Generic House',re.I) for value in patterns.values())
+`;
+  execFileSync('python3',['-c',script],{stdio:'pipe'});
+  const code=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
+  assert.ok(code.includes('MARE_OFFICIAL_SOURCE_DUPLICATE_SKIP'));
+  assert.ok(code.includes('url in selected_urls or os.path.lexists(candidate)'));
 });
 
 test('Mare held animal mesh geometry rejects malformed bytes and cannot grant visual approval',()=>{
@@ -1592,9 +1714,17 @@ alternative='https://gobkit.com/freebies/animal014/Pigeon.glb'
 assert gobkit_animal_sources({'schemaVersion':2,'glbs':[url,alternative],'packs':[{'models':[entry,{**entry,'url':alternative}]}]},['pigeon'],excluded_urls={url})['pigeon']['url']==alternative
 # 실제 기존 수급 함수의 선택 구간으로 중복 URL 뒤의 다음 후보가 한도를 채우는지 검증한다.
 block=next(node for node in ast.walk(tree) if isinstance(node,ast.For) and isinstance(node.iter,ast.BinOp) and ast.unparse(node.iter)=='primary + extra')
-ns={'primary':[(False,'pigeon'),(True,'same'),(True,'next')],'extra':[(True,'third')],'catalog':{'pigeon':{'url':url}},'scene_catalog':{'same':{'url':url},'next':{'url':alternative},'third':{'url':'third-url'}},'picks':[],'selected_urls':set(),'remaining':3}
-exec(compile(ast.Module(body=[block],type_ignores=[]),'source-selection','exec'),ns)
-assert ns['picks']==[(False,'pigeon'),(True,'next'),(True,'third')]
+with tempfile.TemporaryDirectory() as hold_root:
+    hold=str(Path(hold_root)/'Animals')
+    ns={'os':os,'hold':hold,'scene_targets':{'same':'Town','next':'Town','third':'Town'},'blocked_paths':set(),'primary':[(False,'pigeon'),(True,'same'),(True,'next')],'extra':[(True,'third')],'catalog':{'pigeon':{'url':url}},'scene_catalog':{'same':{'url':url},'next':{'url':alternative},'third':{'url':'third-url'}},'picks':[],'selected_urls':set(),'remaining':3}
+    exec(compile(ast.Module(body=[block],type_ignores=[]),'source-selection','exec'),ns)
+    assert ns['picks']==[(False,'pigeon'),(True,'next'),(True,'third')]
+    existing=Path(hold_root)/'Town'/'gobkit-free-next.glb'
+    existing.parent.mkdir()
+    existing.write_bytes(b'existing')
+    ns.update(picks=[],selected_urls=set())
+    exec(compile(ast.Module(body=[block],type_ignores=[]),'source-selection','exec'),ns)
+    assert ns['picks']==[(False,'pigeon'),(True,'third')]
 assert gobkit_animal_sources(catalog({**entry,'license':'CC BY'}),['pigeon'])=={}
 assert gobkit_animal_sources(catalog({**entry,'name':'Rockhopper Penguin'}),['penguin'])=={}
 assert gobkit_animal_sources(catalog({**entry,'url':'https://example.com/Pigeon.glb'}),['pigeon'])=={}
@@ -2443,6 +2573,41 @@ test('Mare naval touch controls avoid HUD overlap and card acquisition never for
   assert.match(game,/local previous = pg:FindFirstChild\("CardGain"\)/,'Studio card preview remains opt-in');
   assert.doesNotMatch(game,/새 지식 카드 발견!|TweenInfo\.new\(20, Enum\.EasingStyle\.Sine\)/,'dated reveal and 14%-zoomed blurry illustration removed');
   assert.match(game,/local portraitWidth = math\.min\(256,/,'low-res portrait atlas must not be upscaled to 330px');
+  const story=game.slice(game.indexOf('function playStory(ev)'),game.indexOf('\n-- 탭 화면',game.indexOf('function playStory(ev)')));
+  assert.match(story,/box.Name = "StoryDialoguePanel"/);
+  assert.match(story,/portraitSlot.Name = "StorySpeakerFrame"/);
+  assert.match(story,/face.Parent = portraitSlot/);
+  assert.ok(story.includes('AssetIds["CardArt/ui_frame_card_detail"]'),'registered transparent brass art is used for the speaker frame');
+  assert.match(story,/art.Name = "StoryPortraitBrassArt"/);
+  assert.match(story,/art.ZIndex = 65/);
+  assert.match(story,/art.Active = false/);
+  assert.match(story,/art.Parent = portraitSlot/);
+  assert.match(story,/face.ZIndex = 64/);
+  assert.match(game,/function H\.storyPresentationProfile\(ev\)/,'existing event presentation owner classifies reusable story profiles');
+  const presentation=game.slice(game.indexOf('function H.storyPresentationProfile(ev)'),game.indexOf('-- [역사 시네마틱',game.indexOf('function H.storyPresentationProfile(ev)')));
+  for(const type of ['naval','diplomacy','trade','exploration','companion','history','disaster','treasure','blackmarket','voyage']){
+    assert.ok(presentation.includes(type+' = {'), 'event presentation profile '+type);
+  }
+  assert.match(game,/local selection = if profile\.kind == "naval" or profile\.kind == "disaster"/,'naval and disaster use the registered naval stage assets');
+  assert.match(game,/profile\.panelTop, profile\.panelBottom/,'dialogue frame material is selected per event profile');
+  assert.match(game,/local compact = storyViewport\.Y < 460 or storyViewport\.X < 520/,'portrait and narrow mobile layouts use compact dialogue rules');
+  assert.match(game,/local confirmWidth = math\.clamp\(math\.floor\(vp\.X \* 0\.38\), 112, 144\)/,'world event action button scales on narrow screens');
+  assert.match(story,/nameTag\.Text = if narration then profile\.resultTitle else npcName/);
+  assert.match(story,/nameTag\.Text = profile\.resultTitle/);
+  assert.match(presentation,/voyage = \{[\s\S]*?resultTitle = "항해 기록"/);
+  assert.match(presentation,/naval = \{[\s\S]*?resultTitle = "전투 보고"/);
+  assert.match(story,/local recordHistory = if liveScene then H.questCinematic\(picture, ev, overlay\) else H.historyCinematic\(picture, ev\)/);
+  assert.match(story,/ev.submit\(ch.index\) else call\("PlayStory", \{ eventId = ev.id, choice = ch.index \}\)/);
+  for(const [w,h] of [[568,320],[640,360],[832,384],[915,412],[390,844],[1280,720]]){
+    const pw=Math.min(256,Math.max(64,Math.floor(Math.min(w*0.19,h*0.27))));
+    const ph=Math.min(Math.floor(h*0.58),Math.max(154,Math.floor(h*0.39)));
+    const left=pw+18, right=(w<520?82:112)+22;
+    assert.ok(w-20-left-right>=100,'story dialogue readable '+w+'x'+h);
+    assert.ok(ph-8-52>=60,'story text height');
+    assert.ok(Math.min(ph-24,Math.floor(pw*336/256))+8<=ph-8,'portrait bounds');
+    const choices=h*0.60-8;
+    assert.ok(choices*0.72-66>=46,'choice scroll has room for a touch target');
+  }
   assert.match(game,/bg\.Size = UDim2\.fromScale\(1, 1\)/,'event art must not be magnified beyond display area');
 });
 
@@ -3762,6 +3927,24 @@ test('문화권 데이터셋 수급은 기존 보관 경로에서 CC0와 동일 
   assert.ok(workflow.includes('MARE_RESIDENT_DATASET_PROOF_INVALID'));
   // 기존 수급 대상은 튜플이므로 랜드마크 한 건과 주민 두 건을 같은 자료형으로 결합한다.
   assert.ok(residentCollector.includes('targets = (landmark,) + targets[:2]'));
+  assert.ok(residentCollector.includes('MARE_BUILDING_DATASET_PRIORITY'));
+  assert.ok(residentCollector.includes('OBJAVERSE_BUILDING_HELD_ONLY'));
+  assert.ok(workflow.includes('HISTORICAL_BUILDING_REFERENCE_ONLY'));
+  assert.ok(code.includes('MARE_BUILDING_PRIORITY_PROP_DOWNLOAD_DEFERRED'));
+  execFileSync('python3',['-c', [
+    'import ast,re',
+    'tree=ast.parse(open("tools/devloop/assets_wanted.py",encoding="utf-8").read())',
+    'collector=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="collect_resident_objaverse")',
+    'rows=ast.literal_eval(next(n.value for n in collector.body if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name) and n.targets[0].id=="building_queries"))',
+    'assert len(rows)==22 and len({r[0] for r in rows})==22',
+    'patterns={culture:terms for culture,query,terms in rows}',
+    'for culture,query,terms in rows: re.compile(terms,re.I)',
+    'assert re.search(patterns["korea"],"traditional Korean hanok",re.I)',
+    'assert re.search(patterns["japan"],"Edo machiya",re.I)',
+    'assert re.search(patterns["ottoman"],"Ottoman timber house",re.I)',
+    'assert not re.search(patterns["seasia"],"generic European house",re.I)',
+    'assert not re.search(patterns["china"],"Chinese sofa",re.I)',
+  ].join('\n')],{stdio:'pipe'});
   assert.ok(residentCollector.includes('for query in ordered_queries[:2]:'));
   assert.ok(residentCollector.includes('MARE_DATASET_SOURCE_FAILURE'));
   assert.ok(residentCollector.includes('MARE_DATASET_SEARCH_FILTER_RETRY'));
@@ -4170,6 +4353,7 @@ test('Mare Dropbox image review uses exact local pixels and existing approval le
   assert.ok(workflow.includes('node tools/company-shared-context.mjs\n          node tools/mare-essentia-upload-assets.mjs --dropbox-image-visual-review'));
   assert.ok(workflow.includes('"$asset_root"/APPROVED_IMAGES.json roblox-games/mare-essentia/assets-registered.json'));
   assert.ok(uploader.includes('MARE_DROPBOX_IMAGE_APPROVAL_REVALIDATION_REQUIRED'));
+  for(const reason of ['POLICY_DISABLED','LOCAL_RUNTIME_NOT_AUTHORIZED','VISION_MODEL_NOT_CONFIGURED','ECONNREFUSED','VISUAL_RESPONSE_INVALID','LOCAL_INFERENCE_FAILED']) assert.ok(uploader.slice(start,end).includes(reason),reason);
 });
 
 
@@ -4179,7 +4363,24 @@ test('Mare Blender preparation and preview are bounded without blocking image ap
   const images=workflow.indexOf('- name: Review Dropbox images before Blender');
   const blender=workflow.indexOf('- name: Prepare free Blender source preview');
   const ledger=workflow.indexOf('- name: Refresh asset practice ledger after Roblox registration');
-  assert.ok(images>=0&&images<blender&&blender<ledger);
+  const recovery=workflow.indexOf('id: card_recovery');
+  const registration=workflow.indexOf('id: asset_registration');
+  assert.ok(images>=0&&images<recovery&&recovery<registration&&registration<blender&&blender<ledger);
+  const acquire=workflow.indexOf('- name: Acquire original CC0 sources before registration');
+  const persist=workflow.indexOf('- name: Persist verified held originals independently of registration');
+  assert.ok(acquire>=0&&acquire<persist&&persist<images);
+  const acquisition=workflow.slice(acquire,persist);
+  assert.ok(acquisition.includes('node tools/company-shared-context.mjs'));
+  assert.ok(acquisition.includes('--source-only-report='));
+  assert.ok(!acquisition.includes('--verify-goods'));
+  const persistence=workflow.slice(persist,images);
+  assert.ok(persistence.includes('steps.source_acquisition.outcome'));
+  assert.ok(persistence.includes('MARE_HELD_ORIGINALS_PERSISTED_COUNT='));
+  assert.ok(!persistence.includes('MARE_ASSET_LEDGER_OUTCOME'));
+  assert.ok(!persistence.includes('MARE_ASSET_OUTCOME'));
+  assert.ok(workflow.includes('--source-report=$RUNNER_TEMP/mare-source-acquisition.json'));
+  assert.ok(script.indexOf('if source_only_report:')<script.indexOf('audit, failures, audit_3d = trade_goods_practice()'));
+  assert.ok(script.includes('animal_audit = read_json(source_report) if source_report else animal_source_practice()'));
   const setup=workflow.slice(blender,ledger);
   assert.match(setup,/timeout-minutes: 5/);
   assert.ok(setup.includes('sudo timeout --kill-after=5s 45s apt-get'));

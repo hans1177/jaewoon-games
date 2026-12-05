@@ -1,0 +1,156 @@
+{
+  "license": "CC0-1.0",
+  "author": "Quaternius",
+  "source": "https://quaternius.com/packs/piratekit.html",
+  "derived": true,
+  "originalFiles": [
+    {
+      "path": "roblox-games/mare-essentia/assets/relics/weapon-cutlass.glb",
+      "gitBlobSha": "15fee47883a883e4a04b93cccd283a5de201d90d",
+      "sha256": "ad3bde4e2e38c70b3ca722fe53341fe1b1fbe6c36bad29a4242d32ae961be6ed"
+    }
+  ],
+  "sourceSha256": "ad3bde4e2e38c70b3ca722fe53341fe1b1fbe6c36bad29a4242d32ae961be6ed",
+  "commercialUseAllowed": true,
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "modification": "승인 원본의 내장 색상 텍스처, UV, 기존 정점 및 외곽 형태 보존. 기존 면 내부에 제한된 장식용 미세 입체 표면 요철과 색 명암 추가. 기존 파생 장식의 돌출 깊이 및 부위별 두께 정밀 보정, 법선·접선 및 정점 색상 보정. 기존 인덱스·UV·내장 이미지·원본 보존. 기존 공용 적 무장 후보의 좌표 기반 재질 분리. 원본 정점·법선·UV·색상·텍스처 및 삼각면 보존, 실제 시각 및 장착 미검증. 실제 12각도 수치 탈락 원인에 따라 원본 색·반사 기준 복원, 금속성·거칠기 및 표면 법선 보정, 기존 장식 돌출과 외곽 변형 축소. 내장 이미지·UV·인덱스 보존, 새 검수 미완료.",
+  "sha256": "e45473299a6bc3dc768b22385e2a25826ddcf1ed5ef711d513f7645d82e603b0",
+  "bytes": 65520,
+  "triangles": 766,
+  "embeddedTextures": 1,
+  "materialCount": 3,
+  "geometryDetail": {
+    "originalTriangles": 566,
+    "addedTriangles": 200,
+    "reliefVertices": 100,
+    "existingVertexPositionsPreserved": false,
+    "originalUvPreserved": true,
+    "originalImageBytesPreserved": true,
+    "previousDerivedGeometryRefinement": {
+      "changedVertices": 494,
+      "reliefVerticesEnhanced": 100,
+      "triangleCountUnchanged": true,
+      "nondegenerateTriangleWindingReversals": 0,
+      "existingDegenerateTriangles": 0,
+      "embeddedImageBytesUnchanged": true,
+      "uvUnchanged": true,
+      "sourceRevision": "98f03b017fa2d613b7f7d8aba1b12b93ad372139"
+    }
+  },
+  "parentDerivedSha256": "be47722c085e51d7816b3e03782c0cb6ebf2cd6b25bf7d53a3f3d71e9211f870",
+  "materialPartition": {
+    "revision": 1,
+    "previousBlob": "f8c74eefe9b2ad413dcbb805112494ccd02e5c27",
+    "previousRevision": "df0a63d1c2f64ef03190aed65c90b1e2dcfe44b8",
+    "previousSha256": "c8f394183d844b9b5c7a555611964f8f0d7d0d4986d6f06f8f61d7b8399189a3",
+    "groups": [
+      {
+        "name": "Blade",
+        "triangles": 182,
+        "metallicFactor": 0.72,
+        "roughnessFactor": 0.39
+      },
+      {
+        "name": "Guard",
+        "triangles": 354,
+        "metallicFactor": 0.36,
+        "roughnessFactor": 0.59
+      },
+      {
+        "name": "Grip",
+        "triangles": 230,
+        "metallicFactor": 0.02,
+        "roughnessFactor": 0.85
+      }
+    ],
+    "originalBinaryPrefixSha256": "19b3bd0ba4611465cd59c97faf9def769ef45fa0dfc03c3ceb81fa4d71fc611f",
+    "allOriginalBufferBytesPreserved": true,
+    "triangleMultisetPreserved": true,
+    "visualVerified": false
+  },
+  "qualityRepair": {
+    "previousRevision": "d8a251128dd18f5b5dd2abc18c9b1da411482831",
+    "previousBlob": "27f72581eb68f91da212d3c49b02d0207918b7a0",
+    "previousSha256": "2ef4b64bdc797aab6de6c5b95e8546e79a2933b2a16ce8d3f927dbc4a8c97624",
+    "sourceRun": 47479789400,
+    "changedVertices": 501,
+    "remainingReliefFactor": 0.08,
+    "originalAndCandidateHashesVerified": true,
+    "triangleCountUnchanged": true,
+    "embeddedImageBytesPreserved": true,
+    "uvAndIndexPreserved": true,
+    "materialsBefore": [
+      {
+        "doubleSided": true,
+        "name": "Blade",
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0
+          },
+          "metallicFactor": 0.72,
+          "roughnessFactor": 0.39
+        }
+      },
+      {
+        "doubleSided": true,
+        "name": "Guard",
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0
+          },
+          "metallicFactor": 0.36,
+          "roughnessFactor": 0.59
+        }
+      },
+      {
+        "doubleSided": true,
+        "name": "Grip",
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0
+          },
+          "metallicFactor": 0.02,
+          "roughnessFactor": 0.85
+        }
+      }
+    ],
+    "materialsAfter": [
+      {
+        "doubleSided": true,
+        "name": "Blade",
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0
+          },
+          "metallicFactor": 0.3,
+          "roughnessFactor": 0.64
+        }
+      },
+      {
+        "doubleSided": true,
+        "name": "Guard",
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0
+          },
+          "metallicFactor": 0.18,
+          "roughnessFactor": 0.68
+        }
+      },
+      {
+        "doubleSided": true,
+        "name": "Grip",
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0
+          },
+          "metallicFactor": 0.02,
+          "roughnessFactor": 0.9
+        }
+      }
+    ],
+    "visualVerified": false
+  }
+}

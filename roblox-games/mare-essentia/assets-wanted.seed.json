@@ -684,7 +684,7 @@
   {
     "id": "naval-reward-weapon-models",
     "kind": "Relics",
-    "purpose": "해전 보상 무기: 기존 Weapons 기본·지역형 ID 전수 대응. 맨손과 적 전용 폭탄 제외, 등급은 동일 실물 원본 재사용.",
+    "purpose": "해전 보상 무기: 기존 근접 무기 유지, 원거리 신규 충원은 총·권총·석궁만. 활 계열 신규 충원 제외, 기존 등록 자산·저장 데이터 보존. 맨손과 적 전용 폭탄 제외, 등급은 동일 실물 원본 재사용.",
     "status": "missing",
     "candidates": [
       "기존 등록 CC0 무기 모델의 정확한 ID 우선 재사용. 동일 외형이 아닌 무기의 대용품 금지.",
@@ -728,46 +728,6 @@
         "proposedFile": "weapon-talwar.glb"
       },
       {
-        "weaponId": "english_longbow",
-        "name": "잉글랜드 장궁",
-        "proposedFile": "weapon-english-longbow.glb"
-      },
-      {
-        "weaponId": "japanese_yumi",
-        "name": "일본 화궁",
-        "proposedFile": "weapon-japanese-yumi.glb"
-      },
-      {
-        "weaponId": "korean_gakgung",
-        "name": "조선 각궁",
-        "proposedFile": "weapon-korean-gakgung.glb"
-      },
-      {
-        "weaponId": "chinese_recurve",
-        "name": "중국 각궁",
-        "proposedFile": "weapon-chinese-recurve.glb"
-      },
-      {
-        "weaponId": "ottoman_composite",
-        "name": "오스만 복합궁",
-        "proposedFile": "weapon-ottoman-composite.glb"
-      },
-      {
-        "weaponId": "indian_composite",
-        "name": "인도 복합궁",
-        "proposedFile": "weapon-indian-composite.glb"
-      },
-      {
-        "weaponId": "african_hunting_bow",
-        "name": "아프리카 사냥활",
-        "proposedFile": "weapon-african-hunting-bow.glb"
-      },
-      {
-        "weaponId": "american_hunting_bow",
-        "name": "아메리카 사냥활",
-        "proposedFile": "weapon-american-hunting-bow.glb"
-      },
-      {
         "weaponId": "matchlock_musket",
         "name": "화승식 장총",
         "proposedFile": "weapon-matchlock-musket.glb"
@@ -791,6 +751,11 @@
         "weaponId": "dueling_pistol",
         "name": "결투용 권총",
         "proposedFile": "weapon-dueling-pistol.glb"
+      },
+      {
+        "weaponId": "knuckle",
+        "name": "너클",
+        "proposedFile": "weapon-knuckle.glb"
       }
     ],
     "registeredReuse": [

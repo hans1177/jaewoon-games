@@ -142,12 +142,15 @@ local FieldScene = {}
 -- [무기 외형] 등록된 실제 3D 메시만 사용한다. 늦게 도착한 모델도 기존 장착 함수로 갱신한다.
 -- 기존 무기·동료 데이터와 무관한 클라이언트 연출만 교체한다. 전투 수치·저장키는 수정하지 않는다.
 -- [실물 장비] 주인공/동료/적이 같은 검증된 Relics 메시를 공유한다. 오른손 무기, 왼손 실제 방패.
-function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset: string?)
+function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset: string?, masteryRank: number?)
 	if not character or not weapon then return end
 	local prev = character:FindFirstChild("FieldWeapon") or character:FindFirstChild("FieldSword")
 	if prev then prev:Destroy() end
 	local previousShield = character:FindFirstChild("FieldShield")
 	if previousShield then previousShield:Destroy() end
+	local visualGrade = Weapons.masteryVisualGrade(masteryRank)
+	character:SetAttribute("WeaponMasteryVisualGrade", visualGrade)
+	character:SetAttribute("WeaponMasteryDecorationCount", 0)
 	character:SetAttribute("EquippedWeaponId", weapon.id)
 	character:SetAttribute("EquippedWeaponName", weapon.name)
 	character:SetAttribute("EquippedShieldModel", shieldModel or "")
@@ -200,6 +203,11 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 					local handle = name:find("handle", 1, true) or name:find("grip", 1, true)
 						or name:find("hilt", 1, true) or name:find("shaft", 1, true)
 					local stock = name:find("stock", 1, true) or name:find("wood", 1, true)
+						or name:find("bowstave", 1, true)
+					-- 이름이 통합된 원본 메시도 수입된 색상으로 목재와 금속을 구별한다.
+					local color = bp.Color
+					local woodTone = color.R > color.G * 1.2 and color.G > color.B * 1.15 and color.R < 0.65
+					local brassTone = color.R > 0.45 and color.R > color.B * 1.35 and color.G > color.B * 1.1
 					local edge = name:find("blade", 1, true) or name:find("edge", 1, true)
 						or name:find("sword", 1, true) or name:find("cutlass", 1, true)
 					local iron = name:find("barrel", 1, true) or name:find("lock", 1, true)
@@ -207,6 +215,7 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 						or name:find("axehead", 1, true) or name:find("bolt", 1, true)
 					local guard = name:find("guard", 1, true) or name:find("pommel", 1, true)
 						or name:find("rivet", 1, true) or name:find("rim", 1, true)
+						or name:find("band", 1, true) or name:find("fitting", 1, true)
 					local stringPart = name:find("string", 1, true) or name:find("fuse", 1, true)
 						or name:find("cord", 1, true)
 					local family = weapon.family
@@ -233,16 +242,18 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 						end
 					elseif stringPart then
 						material, tint, reflectance = Enum.Material.Fabric, Color3.fromRGB(186, 167, 131), 0
+					elseif stock or (woodTone and not guard and not iron) then
+						material, tint, reflectance = Enum.Material.Wood, Color3.fromRGB(116, 84, 52), 0
 					elseif handle then
 						material, tint, reflectance = Enum.Material.Leather, Color3.fromRGB(77, 55, 38), 0
-					elseif stock or (family == "bow" and not edge and not iron) or (weapon.id == "crossbow" and not edge and not iron and not guard) or (family == "spear" and not edge and not iron) then
-						material, tint, reflectance = Enum.Material.Wood, Color3.fromRGB(116, 84, 52), 0
+					elseif guard or (brassTone and not stock and not edge) then
+						material, tint, reflectance = Enum.Material.Metal, Color3.fromRGB(142, 121, 80), 0.032
 					elseif edge then
 						material, tint, reflectance = Enum.Material.Metal, Color3.fromRGB(172, 182, 187), 0.055
-					elseif guard then
-						material, tint, reflectance = Enum.Material.Metal, Color3.fromRGB(142, 121, 80), 0.032
-					elseif iron or family == "firearm" then
+					elseif iron or family == "firearm" and weapon.id ~= "crossbow" then
 						material, tint, reflectance = Enum.Material.Metal, Color3.fromRGB(95, 104, 110), 0.035
+					elseif family == "bow" or weapon.id == "crossbow" or family == "spear" then
+						material, tint, reflectance = Enum.Material.Wood, Color3.fromRGB(116, 84, 52), 0
 					elseif family == "axe" or family == "blunt" or family == "blade" or family == "dagger" then
 						material, tint, reflectance = Enum.Material.Metal, Color3.fromRGB(150, 159, 164), 0.04
 					else
@@ -252,8 +263,21 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 					-- 원본에 색이 있으면 최대한 남기고, 색 없는 회백색 메시만 소재에 맞춰 보정한다.
 					local light = math.max(bp.Color.R, bp.Color.G, bp.Color.B)
 					local chroma = light - math.min(bp.Color.R, bp.Color.G, bp.Color.B)
-					local influence = if light > 0.74 and chroma < 0.12 then 0.78 else 0.13
+					local influence = if light > 0.74 and chroma < 0.12 then 0.58 else 0.08
 					bp.Color = bp.Color:Lerp(tint, influence)
+				end
+				-- [숙련 외형] 원본 PBR/텍스처가 없는 분리 금속 장식에만 청동/황동 색조를 반영한다.
+				-- 통합 메시·검날·목재·가죽·시위와 모든 원본 맵은 변경하지 않는다.
+				if visualGrade > 1 and not item.shield and not item.throwable
+					and not preservedPbr and not preservedTexture and bp.Material == Enum.Material.Metal then
+					local partName = string.lower(bp.Name)
+					local fitting = partName == "guard" or partName == "pommel" or partName == "rivet"
+						or partName == "ferrule" or partName == "brass_fitting" or partName == "metal_fitting"
+					if fitting then
+						local tone = if visualGrade == 3 then Color3.fromRGB(194, 155, 88) else Color3.fromRGB(145, 115, 77)
+						bp.Color = bp.Color:Lerp(tone, 0.45)
+						character:SetAttribute("WeaponMasteryDecorationCount", (character:GetAttribute("WeaponMasteryDecorationCount") or 0) + 1)
+					end
 				end
 			end
 		end
@@ -264,15 +288,32 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 		end
 		local bb, ext = held:GetBoundingBox()
 		local longest = math.max(ext.X, ext.Y, ext.Z)
+		-- [실물 외형 비율] 등록 모델마다 길이를 구분하고 원본의 폭·두께 비율은 유지한다.
+		-- 공격 사거리/판정과 별개의 화면 전용 값이다. 미등록 모델에는 적용하지 않는다.
 		local targetLength = if item.shield then (if modelName == "shield-rectangle" then 3.1 else 2.5)
-			elseif item.throwable then 1.25
-			elseif weapon.family == "dagger" then 1.8
+			elseif item.throwable or weapon.family == "explosive" then 1.25
+			elseif modelName == "weapon-cutlass" then 2.85
+			elseif modelName == "weapon-dagger" then 1.45
+			elseif modelName == "weapon-doubleaxe" then 3.35
+			elseif modelName == "weapon-hammer" then 2.75
+			elseif modelName == "weapon-mace" then 2.65
+			elseif modelName == "weapon-crossbow" then 3.05
+			elseif weapon.family == "dagger" then 1.45
 			elseif weapon.family == "bow" then 3.5
 			elseif weapon.family == "spear" then 4.6
 			elseif weapon.family == "axe" or weapon.family == "blunt" then 3.1
-			elseif weapon.family == "firearm" then (if weapon.motion == "PISTOL" then 2.0 else 3.7)
+			elseif weapon.family == "firearm" then (if weapon.motion == "PISTOL" then 1.85 else 3.7)
 			else 3.3
-		if longest > 0.05 then pcall(function() held:ScaleTo(targetLength / longest) end) end
+		if not item.shield and not item.throwable then
+			local humanoid = character:FindFirstChildOfClass("Humanoid")
+			local bodyScale = humanoid and humanoid:FindFirstChild("BodyHeightScale")
+			if bodyScale and bodyScale:IsA("NumberValue") then
+				targetLength *= math.clamp(bodyScale.Value, 0.8, 1.2)
+			end
+		end
+		if longest > 0.05 then
+			pcall(function() held:ScaleTo(held:GetScale() * targetLength / longest) end)
+		end
 		held.Parent = character
 		bb, ext = held:GetBoundingBox()
 		-- [활·석궁 바로잡기] 손목 LookVector는 달리기/사격 중 수시로 회전해 실제 무기가 거꾸로 꺾이므로
@@ -2831,6 +2872,30 @@ function FieldScene.start(opts)
 		{ "rock-largec", 16, 0.73, -0.78, 0 },
 		{ "ground-pathrocks", 10, -0.52, -0.39, -17 },
 		{ "cliff-blockslope-rock", 24, -0.92, -0.45, 23 }
+	} elseif opts.siteId == "busan_waegwan" and opts.portId == "busan" then {
+		{ "cliff-blockslope-rock", 30, -0.86, -0.80, 12 },
+		{ "veg_conifer_grove", 21, 0.86, -0.71, -13 },
+		{ "river-stone-bank", 12, -0.74, -0.51, 28 },
+		{ "ground-pathrocks", 10, 0.70, -0.36, 12 },
+		{ "veg_coastal_grass", 6, -0.66, -0.29, 18 },
+	} elseif opts.siteId == "elmina_goldfields" and opts.portId == "elmina" then {
+		{ "platform-beach", 22, -0.87, -0.79, -16 },
+		{ "cliff-large-rock", 22, 0.86, -0.68, 25 },
+		{ "ground-riverrocks", 11, -0.81, -0.45, 30 },
+		{ "veg_palm_grove", 20, 0.81, -0.82, -14 },
+		{ "veg_tropical_understory", 7, 0.72, -0.36, 18 },
+	} elseif opts.siteId == "athens_acropolis" and opts.portId == "athens" then {
+		{ "cliff-large-stone", 31, -0.85, -0.78, 21 },
+		{ "ruins-wall-arched", 20, 0.82, -0.68, -18 },
+		{ "greek-ruins-a", 19, 0.88, -0.84, 12 },
+		{ "ground-pathrocks", 9, -0.68, -0.41, -21 },
+		{ "veg_dry_scrub", 7, 0.71, -0.31, 15 },
+	} elseif opts.siteId == "athens_parthenon" and opts.portId == "athens" then {
+		{ "greek-ruins-b", 23, -0.86, -0.78, 12 },
+		{ "greek-column", 15, -0.75, -0.62, 12 },
+		{ "greek-column", 14, 0.82, -0.71, 12 },
+		{ "cliff-cornertop-rock", 24, 0.89, -0.81, -11 },
+		{ "veg_dry_scrub", 7, 0.67, -0.33, 15 },
 	} elseif questTerrain == "archive" then {
 		{ "platform-stone", 20, -0.76, -0.64, 0 },
 		{ "village-fence", 19, 0.77, -0.52, 90 },
@@ -8953,7 +9018,7 @@ function FieldScene.start(opts)
 						if type(id) == "string" then
 							local weapon = Weapons.get(id)
 							if weapon.model == asset.Name or shieldName == asset.Name then
-								FieldScene.equipFieldWeapon(character, weapon, if shieldName ~= "" then shieldName else nil)
+								FieldScene.equipFieldWeapon(character, weapon, if shieldName ~= "" then shieldName else nil, nil, pl.masteryRank)
 							end
 						end
 					end
@@ -9007,7 +9072,7 @@ function FieldScene.start(opts)
 		end
 	end
 	-- 플레이어 무기는 현장 교체 시 즉시 실제 손의 장비까지 교체한다.
-	FieldScene.equipFieldWeapon(player.Character, wpn)
+	FieldScene.equipFieldWeapon(player.Character, wpn, nil, nil, pl.masteryRank)
 	table.insert(conns, { Disconnect = function()
 		local character = player.Character
 		local held = character and (character:FindFirstChild("FieldWeapon") or character:FindFirstChild("FieldSword"))
@@ -9948,6 +10013,9 @@ function FieldScene.start(opts)
 				local rank = practiceRank(practice.xp)
 				local promoted = rank > practice.rank
 				practice.rank = rank
+				if promoted and Weapons.masteryVisualGrade(rank) ~= Weapons.masteryVisualGrade(pl.masteryRank) then
+					FieldScene.equipFieldWeapon(player.Character, wpn, nil, nil, rank)
+				end
 				pl.masteryRank = rank
 				refreshAutoHitPips()
 				weaponRankLabel.Text = string.format("무기 숙련 %d단", rank)
@@ -10907,7 +10975,6 @@ function FieldScene.start(opts)
 					elseif wpn.ranged then "Menu/cc0_crossbow" else "Menu/cc0_sword"
 				attackIcon.Image = "rbxassetid://" .. tostring(AssetIds[iconKey])
 			end
-			FieldScene.equipFieldWeapon(player.Character, wpn)
 			slashIdx = 0
 			swingBridge.basicBeat, swingBridge.basicAt = 0, -100
 			swingBridge.from, swingBridge.lastAt = nil, -100
@@ -10915,6 +10982,7 @@ function FieldScene.start(opts)
 			local practice = weaponPractice[wpn.id]
 			local rank = practice and practice.rank or 1
 			pl.masteryRank = rank
+			FieldScene.equipFieldWeapon(player.Character, wpn, nil, nil, rank)
 			refreshAutoHitPips()
 			weaponRankLabel.Text = string.format("무기 숙련 %d단", rank)
 			attackBtn:SetAttribute("WeaponMasteryRank", rank)
@@ -10922,7 +10990,7 @@ function FieldScene.start(opts)
 			say(string.format("%s — %s", wpn.name, wpn.note))
 		end)
 		task.delay(1, function()
-			if not finished then FieldScene.equipFieldWeapon(player.Character, wpn) end
+			if not finished then FieldScene.equipFieldWeapon(player.Character, wpn, nil, nil, pl.masteryRank) end
 		end)
 	end
 
