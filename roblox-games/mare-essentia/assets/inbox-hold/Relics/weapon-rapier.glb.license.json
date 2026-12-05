@@ -7,14 +7,14 @@
   "sourceRevision": "51fa9a7fca1c5943ae192ed50a895ee707c15c6a",
   "sourceFile": "https://github.com/Fopull-LLC/Floptle/blob/51fa9a7fca1c5943ae192ed50a895ee707c15c6a/packages/fofighter-kit/assets/models/SaesRapier.glb",
   "pinnedBlobSha": "5b8249f323c906df28db40be875fd3cc207e4353",
-  "sha256": "2fc99515466fe15ee7fe38e313e8fa4dea8514f29fd5d0a78cd6c0829c5ab1f3",
+  "sha256": "2192be99dc404d3acfc5338fb7690300fd41a7e89e235105caeee0fac0fe3884",
   "sourceSha256": "d8066015077b991d04a5897042d2facfa14f813d71c0cf3d56268407ab4f9863",
-  "bytes": 69044,
+  "bytes": 69092,
   "triangles": 240,
   "sourceAcquisition": "CC0_AUTHOR_GITHUB_GLB_HELD_ONLY",
   "commercialUseAllowed": true,
   "derived": true,
-  "sourceNote": "제작자 공개 CC0 원본 그대로 보관. 스타일화된 저폴리 레이피어, 내장 색상 텍스처 1개. 시대 적합성·시각 품질·착용·실행 검수 미완료. 기존 CC0 원본은 이전 커밋과 원본 블롭 및 SHA256으로 보존. 단일 재질의 금속성 및 거칠기를 보수적으로 조정; 부위별 분리는 하지 않음. 실제 렌더 미검증. 추가 재질 분할: 좌표 기준 칼날/가드/손잡이(끝장식 포함) 삼각면을 분리하여 기존 텍스처 공유, 기존 정점/법선/UV 및 삼각면 집합 보존. 시각적 경계 및 재질 품질 미검증.",
+  "sourceNote": "제작자 공개 CC0 원본 그대로 보관. 스타일화된 저폴리 레이피어, 내장 색상 텍스처 1개. 시대 적합성·시각 품질·착용·실행 검수 미완료. 기존 CC0 원본은 이전 커밋과 원본 블롭 및 SHA256으로 보존. 단일 재질의 금속성 및 거칠기를 보수적으로 조정; 부위별 분리는 하지 않음. 실제 렌더 미검증. 추가 재질 분할: 좌표 기준 칼날/가드/손잡이(끝장식 포함) 삼각면을 분리하여 기존 텍스처 공유, 기존 정점/법선/UV 및 삼각면 집합 보존. 시각적 경계 및 재질 품질 미검증. 비교 렌더의 보라색 칼날·가드를 강철·황동 재질로 보정하고 기존 칼날 상단 단면의 폭을 22% 확대, 해당 법선 갱신. 기존 텍스처 바이트·UV·삼각면·끝점·외곽 크기 보존. 새 시각/장착 검수 미완료.",
   "registrationApproved": false,
   "visualQualityApproved": false,
   "nativeRuntimeVerified": false,
@@ -80,5 +80,76 @@
     "triangleMultisetPreserved": true,
     "visualVerified": false
   },
-  "materialCount": 3
+  "materialCount": 3,
+  "qualityRefinement": {
+    "parentBlob": "399ce49d6aad9adb2c9a8698493918d7db622633",
+    "parentRevision": "291b549bc314d355ebf0c4cb9a573fb74ece2b39",
+    "parentSha256": "2fc99515466fe15ee7fe38e313e8fa4dea8514f29fd5d0a78cd6c0829c5ab1f3",
+    "previousComparisonRun": 47464345395,
+    "changedBladeVertices": 8,
+    "triangleCountUnchanged": true,
+    "triangleWindingVerified": true,
+    "embeddedImagePreserved": true,
+    "originalTextureBindingPreservedOnGrip": true,
+    "bladeAndGuardColorSource": "EXPLICIT_METAL_MATERIAL_CORRECTION_ORIGINAL_PALETTE_RETAINED_IN_GLB",
+    "materialsBefore": [
+      {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0.84,
+        "roughnessFactor": 0.31
+      },
+      {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0.53,
+        "roughnessFactor": 0.48
+      },
+      {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0.04,
+        "roughnessFactor": 0.77
+      }
+    ],
+    "materialsAfter": [
+      {
+        "metallicFactor": 0.91,
+        "roughnessFactor": 0.29,
+        "baseColorFactor": [
+          0.66,
+          0.69,
+          0.72,
+          1
+        ]
+      },
+      {
+        "metallicFactor": 0.82,
+        "roughnessFactor": 0.39,
+        "baseColorFactor": [
+          0.48,
+          0.38,
+          0.23,
+          1
+        ]
+      },
+      {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicFactor": 0.04,
+        "roughnessFactor": 0.77,
+        "baseColorFactor": [
+          0.65,
+          0.82,
+          0.58,
+          1
+        ]
+      }
+    ],
+    "visualVerified": false
+  }
 }

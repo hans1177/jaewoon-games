@@ -1,0 +1,101 @@
+{
+  "license": "CC0-1.0",
+  "author": "Mare Essentia original architectural modelling; Kenney",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "terrain/veg_garden_hedge.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/veg_garden_hedge.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "751f43bfb4b86d153a18a7a83db95e613e63f7ed74c9c8c9235dbc381f0e816a",
+      "gitBlobSha1": "0db62934855dd611a071aebcb41bb9cfafe7f838"
+    },
+    {
+      "name": "naval/flag-high.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/flag-high.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "5fb9d8e4f7dc42341a258e566fb9fbb9b7c2de2454c707a4e7301cfd1719f295",
+      "gitBlobSha1": "d27c2fc58d086ea82bb7834c31e66174184c7a2c"
+    }
+  ],
+  "modification": "Tudor-Jacobean palace exterior rebuilt with five palace ranges, six octagonal towers, open arched ceremonial gate, stone mullioned windows, brick and roof PBR maps, grouped chimneys, court fountain, garden and river terrace. Original CC0 garden and flag meshes retained. Repeated window, tower and chimney meshes shared. No room interiors. Historical design inspiration, not measured reconstruction. Corrected 32 inward-facing gate arch soffit triangles and normals; measured actual source bounds. Final exterior proportion adjusted to London brief 80 x 60 x 40 (width/depth/height), taller gatehouse towers, original sculpted Tudor double-rose shield and crown (stylized, not exact royal arms), superseded emblem buffers removed. Garden and steps keep original height.",
+  "sourceRevision": "044ec557e55323b70a22202e266431995b661249",
+  "facility": "palace",
+  "exteriorLevel": 1,
+  "bounds": {
+    "min": [
+      -40,
+      0,
+      -30
+    ],
+    "max": [
+      40,
+      40,
+      30
+    ],
+    "size": [
+      80,
+      40,
+      60
+    ],
+    "note": "Exact transformed source geometry bounds. Native fit and visual verification pending."
+  },
+  "sha256": "e879257888541f2033665b9b2ccbed7e9ec2ca00ba19a9e9d6a823fb69a7212d",
+  "bytes": 438608,
+  "triangles": 3450,
+  "sceneTriangles": 44870,
+  "validation": "GLB_HEADER_BUFFER_ACCESSOR_INDEX_SOURCE_BOUNDS_CHECKED_VISUAL_RUNTIME_PENDING",
+  "productionVerified": false,
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "registration": "PENDING_EXISTING_CANONICAL_REVIEW",
+  "derivedParent": {
+    "path": "roblox-games/mare-essentia/assets/inbox-hold/Town/london_palace.glb",
+    "ref": "044ec557e55323b70a22202e266431995b661249",
+    "sha256": "2f599f01ffc33db90ce980fd6ae2774d74a73e2abf7c89a7cb1ec16100876bca",
+    "gitBlobSha1": "630628e72cd3e375cdbd28a9ad09c0237f647231"
+  },
+  "historicalReference": "https://historicengland.org.uk/listing/the-list/list-entry/1002009",
+  "retainedParentNodes": [
+    "formal_garden_-1_0",
+    "formal_garden_-1_1",
+    "formal_garden_-1_2",
+    "ceremonial_standard_-1",
+    "formal_garden_1_0",
+    "formal_garden_1_1",
+    "formal_garden_1_2",
+    "ceremonial_standard_1"
+  ],
+  "originalGeometryGroups": [
+    "mullioned_window",
+    "octagonal_tower",
+    "west_royal_range",
+    "east_royal_range",
+    "great_hall",
+    "front_west_range",
+    "front_east_range",
+    "ceremonial_gatehouse",
+    "crest",
+    "chimney",
+    "royal_courtyard",
+    "formal_fountain",
+    "river_terrace"
+  ],
+  "generatedTextureMaps": [
+    "brick albedo",
+    "brick normal",
+    "brick roughness",
+    "roof albedo",
+    "roof normal",
+    "roof roughness"
+  ],
+  "previousRepairRevision": "7e3f20e12ac1e99c7c3091d947df1f6bbfb560a4",
+  "previousRepairSha256": "dec0d9727d267e639e8a97acf5de1f3efa73e0451486ec8dedd9f8b71226487c"
+}
