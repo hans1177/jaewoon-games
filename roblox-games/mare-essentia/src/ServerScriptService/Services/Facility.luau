@@ -28,7 +28,9 @@ return function(D, S)
 		end
 		local periods = math.floor((state.day - b.lastDay) / F.BANK.PERIOD_DAYS)
 		if periods > 0 then
-			local bk = F.bankAt(if hasHere(state, "bank") then hereLevel(state) else 1)
+			local level = hereLevel(state)
+			local bankRateAvailable = table.find(F.bank, state.portId) ~= nil or level >= F.BANK_OPEN_LEVEL
+			local bk = F.bankAt(if bankRateAvailable then level else 1)
 			b.deposit = math.floor(b.deposit * (1 + bk.depositRate) ^ periods)
 			b.loan = math.ceil(b.loan * (1 + bk.loanRate) ^ periods)
 			b.lastDay += periods * F.BANK.PERIOD_DAYS
