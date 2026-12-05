@@ -9427,6 +9427,8 @@ function PortScene.build(info, onFacility)
 	local fixedLots = londonLots
 		or (if info.portId == "busan" then {
 			trade = 1, board = 3, route = 2, harbor = 5, market = 4, tech = 6, codex = 7,
+		} elseif info.portId == "nagasaki" then {
+			trade = 2, board = 4, route = 1, harbor = 3, market = 5, tech = 6, codex = 7,
 		} elseif info.portId == "amsterdam" then {
 			trade = 1, board = 3, route = 2, harbor = 4, market = 5, tech = 6, codex = 7,
 		} elseif info.portId == "lisbon" then {
@@ -9498,7 +9500,7 @@ function PortScene.build(info, onFacility)
 			local builtTier = if count == nil then sceneLevel elseif count >= 16 then 5
 				elseif count >= 9 then 4 elseif count >= 4 then 3 elseif count >= 1 then 2 else 1
 			local development = info.development and tonumber(info.development.level)
-			local scriptedPort = info.portId == "busan" or info.portId == "london" or info.portId == "amsterdam" or info.portId == "lisbon"
+			local scriptedPort = info.portId == "busan" or info.portId == "nagasaki" or info.portId == "london" or info.portId == "amsterdam" or info.portId == "lisbon"
 				or info.portId == "venice" or info.portId == "istanbul"
 			local facilityTier = if scriptedPort and development then math.clamp(math.floor(development), 1, 5)
 				else math.min(sceneLevel, builtTier)
