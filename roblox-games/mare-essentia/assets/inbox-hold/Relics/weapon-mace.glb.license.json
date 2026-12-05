@@ -15,13 +15,13 @@
       "sha256": "13896bba3e3817333d4b53125a63952ecf86088846c6e74d520bed93475434ba"
     }
   ],
-  "sha256": "4fb67f7fd1fbd48c06a05eb1766c43f7f421e35aaddbb21c056f77ebd8204826",
-  "bytes": 617876,
+  "sha256": "8d2730cc60cfbc38f0225c90a9b0e60ad345ce75faecd108acc5938deea0e7f8",
+  "bytes": 617960,
   "commercialUseAllowed": true,
   "registrationApproved": false,
   "visualQualityApproved": false,
   "nativeRuntimeVerified": false,
-  "modification": "기존 손잡이 외형의 부드러운 감개 표면 굴곡과 법선 보정.",
+  "modification": "기존 손잡이 외형의 부드러운 감개 표면 굴곡과 법선 보정. 직접 재질 보정: 기존 PBR 내장맵 유지, 금속 반사 및 거칠기 조절, 과도한 요철 완화. 기존 메시·UV·내장 이미지 보존. 시각검수 대기.",
   "geometryDetail": {
     "changedVertices": 1679,
     "triangleCountUnchanged": true,
@@ -38,5 +38,27 @@
     "architectureBlob": "723d46c702a83edc8bc21cb55eff97d537fc14bd",
     "securityBlob": "72e8117cd649f2c8c5c6a06c33881f68454f5e08",
     "finalLockVersion": 2
+  },
+  "previousDerivedSha256": "4fb67f7fd1fbd48c06a05eb1766c43f7f421e35aaddbb21c056f77ebd8204826",
+  "materialCorrectionRevision": 3,
+  "materialCorrection": {
+    "previousDerivedSha256": "4fb67f7fd1fbd48c06a05eb1766c43f7f421e35aaddbb21c056f77ebd8204826",
+    "binChunkSha256": "3a4b9f0e4a50c6c63d5ce80cf87ec92dae46edb9c209d8f7d4049324694b4d0b",
+    "meshAndEmbeddedTexturesUnchanged": true,
+    "materials": [
+      {
+        "name": "mace_body_pbr",
+        "baseColorFactor": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "metallicFactor": 0.78,
+        "roughnessFactor": 0.9,
+        "normalScale": 0.72
+      }
+    ],
+    "visualVerified": false
   }
 }

@@ -15,8 +15,8 @@
   "registrationApproved": false,
   "visualQualityApproved": false,
   "nativeRuntimeVerified": false,
-  "modification": "승인 원본의 내장 색상 텍스처, UV, 기존 정점 및 외곽 형태 보존. 기존 면 내부에 제한된 장식용 미세 입체 표면 요철과 색 명암 추가. 기존 파생 장식의 돌출 깊이 및 부위별 두께 정밀 보정, 법선·접선 및 정점 색상 보정. 기존 인덱스·UV·내장 이미지·원본 보존.",
-  "sha256": "8b78eb2063d5ee8463c7edafc986ddd83b8fb9dbc16f744508490863a9ba1840",
+  "modification": "승인 원본의 내장 색상 텍스처, UV, 기존 정점 및 외곽 형태 보존. 기존 면 내부에 제한된 장식용 미세 입체 표면 요철과 색 명암 추가. 기존 파생 장식의 돌출 깊이 및 부위별 두께 정밀 보정, 법선·접선 및 정점 색상 보정. 기존 인덱스·UV·내장 이미지·원본 보존. 3차 직접 형상 가공: 원본 정점 기준 외곽 변형 복원, 기존 장식 삼각면 중심의 제한된 입체 깊이 재설정, 법선 및 해당 접선 보정. UV·내장 이미지·인덱스 보존. 시각검수 대기.",
+  "sha256": "78d161efadd24fa2477f4136c68f6f3590d6f826563ad280e3fe50029ccdaaf4",
   "bytes": 32292,
   "triangles": 128,
   "embeddedTextures": 1,
@@ -39,5 +39,16 @@
       "sourceRevision": "98f03b017fa2d613b7f7d8aba1b12b93ad372139"
     }
   },
-  "parentDerivedSha256": "692b23033a07c2c1f19e45c9c16008be5f3733ef85d6d253dc32a1e89ddfc938"
+  "parentDerivedSha256": "692b23033a07c2c1f19e45c9c16008be5f3733ef85d6d253dc32a1e89ddfc938",
+  "previousDerivedSha256": "8b78eb2063d5ee8463c7edafc986ddd83b8fb9dbc16f744508490863a9ba1840",
+  "geometryCorrection": {
+    "changedVertices": 84,
+    "originalVertexDisplacementFactor": 0.35,
+    "reliefDepthFactorUpperBound": 1.12,
+    "nondegenerateTriangleWindingReversals": 0,
+    "newDegenerateTriangles": 0,
+    "uvPreserved": true,
+    "embeddedImagesPreserved": true,
+    "sourceHashVerified": true
+  }
 }

@@ -17,11 +17,11 @@
     }
   ],
   "sourceSha256": "7b9a26d5c5b1f267669c476cbd801af5ff10cede7610cbee28994efe3d254266",
-  "sha256": "02261f59f2d107ae4b2e17899926bb3fa3d947e0dc19cd7bcd3d484f733c9abb",
-  "bytes": 816172,
+  "sha256": "d08968227b138e2c522ca81eba624b25653ac69f69cbc3bd7a4855175746c031",
+  "bytes": 815964,
   "triangles": 726,
   "materialCount": 5,
-  "modification": "승인 원본의 기존 메시·좌표·법선·인덱스·스케일을 바꾸지 않고 소재별 금속성·거칠기·기본색 및 미세 정점색 변화 추가. 원본 UV 없음으로 텍스처 맵은 생성하지 않음. 추가 수정: 기존 메시와 정점색 유지, 사선 평면 투영 UV 생성, 소재별 128px RGB 내장 기본색/금속성·거칠기/미세 요철 맵 추가. 투영 왜곡·이음새와 로블록스 수입 표시 미검증. 재질 개선 2차: 목재 결의 방향성, 감개 띠 명암, 금속 미세 흠집과 마모, 지정 장식면의 기하학 음각 테두리 및 반복 문양을 3종 내장 맵으로 정교화. 실제 위치/왜곡 검수 대기. 추가 형상 가공: 기존 손잡이 감개와 가드의 두께 굴곡. 기존 정점 위치와 법선을 연속 변형, 인덱스·텍스처·UV·노드 스케일 유지. 시각 검수 대기.",
+  "modification": "승인 원본의 기존 메시·좌표·법선·인덱스·스케일을 바꾸지 않고 소재별 금속성·거칠기·기본색 및 미세 정점색 변화 추가. 원본 UV 없음으로 텍스처 맵은 생성하지 않음. 추가 수정: 기존 메시와 정점색 유지, 사선 평면 투영 UV 생성, 소재별 128px RGB 내장 기본색/금속성·거칠기/미세 요철 맵 추가. 투영 왜곡·이음새와 로블록스 수입 표시 미검증. 재질 개선 2차: 목재 결의 방향성, 감개 띠 명암, 금속 미세 흠집과 마모, 지정 장식면의 기하학 음각 테두리 및 반복 문양을 3종 내장 맵으로 정교화. 실제 위치/왜곡 검수 대기. 추가 형상 가공: 기존 손잡이 감개와 가드의 두께 굴곡. 기존 정점 위치와 법선을 연속 변형, 인덱스·텍스처·UV·노드 스케일 유지. 시각 검수 대기. 재질 3차 직접 보정: 내장 색상 맵과 기본색의 중복 어둡기 완화, 금속 반사 강도 및 표면 요철 재조정. 기존 메시·UV·법선·정점색·내장 이미지 바이너리 보존. 시각검수 대기.",
   "vertexColorCount": 1395,
   "materials": [
     {
@@ -84,7 +84,7 @@
   "registrationApproved": false,
   "visualQualityApproved": false,
   "nativeRuntimeVerified": false,
-  "previousDerivedSha256": "e1408a68e0ae338e8fae23bc1611352fb28197d5ba6434fd5ecfe2641689d892",
+  "previousDerivedSha256": "02261f59f2d107ae4b2e17899926bb3fa3d947e0dc19cd7bcd3d484f733c9abb",
   "textureResolution": [
     128,
     128
@@ -141,5 +141,74 @@
     "maxLocalDisplacement": 0.00011992629747991398,
     "faceOrientationCheck": true,
     "sourceHashVerified": true
+  },
+  "materialCorrectionRevision": 3,
+  "materialCorrection": {
+    "previousDerivedSha256": "02261f59f2d107ae4b2e17899926bb3fa3d947e0dc19cd7bcd3d484f733c9abb",
+    "binChunkSha256": "a2defe7bbbfa26e3849f5171c41e42d4b8189c18aaeee627811ac946a10e3b35",
+    "meshAndEmbeddedTexturesUnchanged": true,
+    "materials": [
+      {
+        "name": "DarkSteel",
+        "baseColorFactor": [
+          0.79,
+          0.81,
+          0.78,
+          1
+        ],
+        "metallicFactor": 0.58,
+        "roughnessFactor": 0.95,
+        "normalScale": 0.26
+      },
+      {
+        "name": "DarkWood",
+        "baseColorFactor": [
+          0.84,
+          0.78,
+          0.7,
+          1
+        ],
+        "metallicFactor": 1,
+        "roughnessFactor": 1,
+        "normalScale": 0.36
+      },
+      {
+        "name": "LightWood",
+        "baseColorFactor": [
+          0.96,
+          0.91,
+          0.82,
+          1
+        ],
+        "metallicFactor": 1,
+        "roughnessFactor": 1,
+        "normalScale": 0.38
+      },
+      {
+        "name": "LightSteel",
+        "baseColorFactor": [
+          0.99,
+          1,
+          1,
+          1
+        ],
+        "metallicFactor": 0.74,
+        "roughnessFactor": 0.95,
+        "normalScale": 0.2
+      },
+      {
+        "name": "Steel",
+        "baseColorFactor": [
+          0.9,
+          0.93,
+          0.96,
+          1
+        ],
+        "metallicFactor": 0.68,
+        "roughnessFactor": 0.94,
+        "normalScale": 0.25
+      }
+    ],
+    "visualVerified": false
   }
 }
