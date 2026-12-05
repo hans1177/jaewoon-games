@@ -12848,12 +12848,16 @@ local function paintCardArt(parent, card, fieldDef)
 	pad.Parent = mark
 	pad.PaddingLeft, pad.PaddingRight = UDim.new(0.08, 0), UDim.new(0.08, 0)
 	mark.Parent = parent
-	if card.found and type(card.image) == "string" and card.image ~= "" then
+	local registered = require(Shared:WaitForChild("CardArt")).Art[tostring(card.id)]
+	local excluded = type(card.id) == "string" and string.match(card.id, "^eu_%d%d$") ~= nil and not registered
+	local image = if excluded then "" elseif registered then registered.image
+		elseif type(card.image) == "string" then card.image else ""
+	if card.found and image ~= "" then
 		local img = Instance.new("ImageLabel")
 		img.Size = UDim2.fromScale(1, 1)
 		img.BackgroundTransparency = 1
 		img.ScaleType = Enum.ScaleType.Fit
-		img.Image = card.image
+		img.Image = image
 		img.Parent = parent
 		img:GetPropertyChangedSignal("IsLoaded"):Connect(function()
 			mark.Visible = not img.IsLoaded
@@ -12863,9 +12867,10 @@ local function paintCardArt(parent, card, fieldDef)
 end
 
 function H.combatCardImage(unit)
-	local artKey = if unit.special == "scorch" then "event_harbor_fire"
-		elseif unit.special == "weather" then "event_storm" else "event_calm_seas"
-	return "rbxassetid://" .. AssetIds["CardArt/" .. artKey]
+	-- 내 카드·전투·확대에서 같은 기존 카드배틀 원화 선택을 사용한다.
+	local artKey = NavalBattle.cardArtworkKey(unit)
+	local assetId = artKey and AssetIds[artKey]
+	return if assetId then "rbxassetid://" .. tostring(assetId) else ""
 end
 
 function H.codexCardTile(grid, card, field, badge, tint, onClick)
@@ -13415,7 +13420,7 @@ function H.showCombatCard(unit, origin, skill)
 		description = if kc then kc.description .. (if unit.special then "" else string.format("\n%s 줄  ·  기본 전투력 %d", BC.ROW_NAME[unit.row], unit.power))
 			elseif unit.special then "접현전에서 즉시 효과를 내는 카드예요."
 			else string.format("%s 줄  ·  기본 전투력 %d", BC.ROW_NAME[unit.row], unit.power),
-		image = if kc and kc.image then kc.image else H.combatCardImage(unit),
+		image = H.combatCardImage(unit),
 		combat = { effect = effect, origin = origin },
 	})
 end
@@ -14547,8 +14552,9 @@ do
 
 	-- 카드 원화 이미지 찾기(습득 연출과 같은 규칙)
 	local function cardImage(card)
-		local id = AssetIds["CardArt/" .. tostring(card.id)]
-		if id then return "rbxassetid://" .. tostring(id) end
+		local registered = require(Shared:WaitForChild("CardArt")).Art[tostring(card.id)]
+		if type(card.id) == "string" and string.match(card.id, "^eu_%d%d$") and not registered then return "" end
+		if registered then return registered.image end
 		if type(card.image) == "string" and card.image ~= "" then return card.image end
 		if type(card.stageArt) == "string" and AssetIds[card.stageArt] then return "rbxassetid://" .. tostring(AssetIds[card.stageArt]) end
 		return ""
@@ -18524,7 +18530,7 @@ if codexField == "boarding" then
 			for index, unit in units do
 				local badge = if unit.special then "특수" elseif unit.hero then "영웅 · " .. unit.power else "위력 " .. unit.power
 				local tint = if unit.hero then COLORS.gold elseif unit.special then Color3.fromRGB(193, 166, 221) else Color3.fromRGB(176, 201, 215)
-				local tile = H.codexCardTile(grid, { name = unit.name, found = true, image = H.combatCardImage(unit) },
+				local tile = H.codexCardTile(grid, { id = unit.id, name = unit.name, found = true, image = H.combatCardImage(unit) },
 					field, badge, tint, function() H.showCombatCard(unit) end)
 				tile.LayoutOrder = index
 			end
@@ -19102,9 +19108,10 @@ do
 	H.dexExpanded = H.dexExpanded or false
 
 	local function artOf(card)
-		if type(card.image) == "string" and card.image ~= "" then return card.image end
-		local id = AssetIds["CardArt/" .. tostring(card.id)]
-		return if id then "rbxassetid://" .. tostring(id) else ""
+		local registered = require(Shared:WaitForChild("CardArt")).Art[tostring(card.id)]
+		if type(card.id) == "string" and string.match(card.id, "^eu_%d%d$") and not registered then return "" end
+		if registered then return registered.image end
+		return if type(card.image) == "string" then card.image else ""
 	end
 	local function chip(parent, text, color)
 		local c = Instance.new("TextLabel")
