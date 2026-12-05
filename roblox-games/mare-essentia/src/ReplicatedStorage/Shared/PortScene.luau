@@ -4360,10 +4360,10 @@ local function placeSignature(folder, info)
 	if info.portId == "venice" and list and sceneLevel >= 3 then
 		list = table.clone(list)
 		table.insert(list, { kind = "Town", asset = "house", size = 18,
-			dx = -43, dz = 7, y = 0, tint = C(191, 143, 130), waterfront = false })
+			dx = -43, dz = 7, y = 0, tint = C(191, 143, 130), decorative = true })
 		if not game:GetService("UserInputService").TouchEnabled then
 			table.insert(list, { kind = "Town", asset = "house", size = 15,
-				dx = 42, dz = 11, y = 0, tint = C(189, 159, 117), waterfront = false })
+				dx = 42, dz = 11, y = 0, tint = C(189, 159, 117), decorative = true })
 		end
 		table.insert(list, { kind = "Naval", asset = "boat-row-small", size = 8,
 			dx = 41, dz = 112, y = 0, waterfront = true })
@@ -4411,7 +4411,7 @@ local function placeSignature(folder, info)
 					(e.dx * layoutSin + e.dz * layoutCos) * layoutWidth * span + variation.shiftZ)
 			local size = (if early then math.min(16, e.size * 0.58) else e.size) * variation.scale
 			sceneryExpected += 1
-			local m = importedModel(folder, e.kind, e.asset, at, size, not early and not e.waterfront, e.tint)
+			local m = importedModel(folder, e.kind, e.asset, at, size, not early and not e.waterfront and not e.decorative, e.tint)
 			if not m and sceneryFailed then sceneryFailed[e.kind .. "/" .. e.asset] = true end
 			if m then
 				m.Name = if early then "EarlyRegionalScenery" else "RegionalScenery_" .. tostring(index)
