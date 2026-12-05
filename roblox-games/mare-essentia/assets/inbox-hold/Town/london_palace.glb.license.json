@@ -1,8 +1,8 @@
 {
-  "license": "CC0-1.0",
+  "license": "PROJECT_ORIGINAL_ART",
   "author": "Mare Essentia original architectural modelling; Kenney",
   "source": "https://github.com/hans1177/jaewoon-games/blob/a84e2996e82eb5b15fe1adf4c60efbb6cac1ca1b/roblox-games/mare-essentia/assets/inbox-hold/Town/london_palace.glb",
-  "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "sourceLicense": "Project-authored building geometry, pending scope/registration review; only originalFiles components carry external CC0 evidence",
   "derived": true,
   "originalFiles": [
     {
@@ -24,7 +24,7 @@
       "gitBlobSha1": "d27c2fc58d086ea82bb7834c31e66174184c7a2c"
     }
   ],
-  "modification": "Tudor-Jacobean palace exterior rebuilt with five palace ranges, six octagonal towers, open arched ceremonial gate, stone mullioned windows, brick and roof PBR maps, grouped chimneys, court fountain, garden and river terrace. Original CC0 garden and flag meshes retained. Repeated window, tower and chimney meshes shared. No room interiors. Historical design inspiration, not measured reconstruction. Corrected 32 inward-facing gate arch soffit triangles and normals; measured actual source bounds. Final exterior proportion adjusted to London brief 80 x 60 x 40 (width/depth/height), taller gatehouse towers, original sculpted Tudor double-rose shield and crown (stylized, not exact royal arms), superseded emblem buffers removed. Garden and steps keep original height.",
+  "modification": "Tudor-Jacobean palace exterior rebuilt with five palace ranges, six octagonal towers, open arched ceremonial gate, stone mullioned windows, brick and roof PBR maps, grouped chimneys, court fountain, garden and river terrace. Original CC0 garden and flag meshes retained. Repeated window, tower and chimney meshes shared. No room interiors. Historical design inspiration, not measured reconstruction. Corrected 32 inward-facing gate arch soffit triangles and normals; measured actual source bounds. Final exterior proportion adjusted to London brief 80 x 60 x 40 (width/depth/height), taller gatehouse towers, original sculpted Tudor double-rose shield and crown (stylized, not exact royal arms), superseded emblem buffers removed. Garden and steps keep original height. Aligned all 144 octagonal tower windows to measured brick face planes, checking 9 contact rays per window. Retained all mesh and texture binary bytes.",
   "sourceRevision": "044ec557e55323b70a22202e266431995b661249",
   "facility": "palace",
   "exteriorLevel": 1,
@@ -44,18 +44,18 @@
       40,
       60
     ],
-    "note": "Exact transformed source geometry bounds. Native fit and visual verification pending."
+    "note": "Measured source vertices, native fit pending"
   },
-  "sha256": "e879257888541f2033665b9b2ccbed7e9ec2ca00ba19a9e9d6a823fb69a7212d",
-  "bytes": 438608,
-  "triangles": 3450,
+  "sha256": "84b1ebd5b52c2d891336ec9cffc308cf76786723da5dad03259246bf643bfa45",
+  "bytes": 437408,
+  "triangles": 44870,
   "sceneTriangles": 44870,
-  "validation": "GLB_HEADER_BUFFER_ACCESSOR_INDEX_SOURCE_BOUNDS_CHECKED_VISUAL_RUNTIME_PENDING",
+  "validation": "SOURCE_WINDOW_CONTACT_1296_RAYS_GLB_INDEX_BOUNDS_CHECKED_NATIVE_PENDING",
   "productionVerified": false,
   "registrationApproved": false,
   "visualQualityApproved": false,
   "actualRobloxRuntimeVerified": false,
-  "registration": "HOLD_NONAPPROVED_ORIGINAL_BUILDING_GEOMETRY",
+  "registration": "HOLD_OWNER_DIRECTED_ORIGINAL_BUILDING_REVIEW",
   "derivedParent": {
     "path": "roblox-games/mare-essentia/assets/inbox-hold/Town/london_palace.glb",
     "ref": "044ec557e55323b70a22202e266431995b661249",
@@ -96,19 +96,36 @@
     "roof normal",
     "roof roughness"
   ],
-  "previousRepairRevision": "7e3f20e12ac1e99c7c3091d947df1f6bbfb560a4",
-  "previousRepairSha256": "dec0d9727d267e639e8a97acf5de1f3efa73e0451486ec8dedd9f8b71226487c",
+  "previousRepairRevision": "013a009990935675c527d5c79e9cb5d6bd087486",
+  "previousRepairSha256": "e879257888541f2033665b9b2ccbed7e9ec2ca00ba19a9e9d6a823fb69a7212d",
   "registrationStatus": "HOLD_VISUAL_FIT_QA",
   "registrationReview": {
-    "decision": "REJECT_FOR_REGISTRATION",
-    "reason": "Independent generated architectural geometry is outside the game-specific approved original appearance exception. Garden and flag source provenance applies only to those retained parts. Source-based alternate also lacks a role-appropriate verified palace main hall. Preserve bytes in existing hold area only.",
+    "decision": "HOLD_PENDING_EXPLICIT_SCOPE_REVIEW_AND_NATIVE_QA",
+    "reason": "Owner directed production if download fails on 2026-12-05. Source candidate repaired under specific production instruction; no approval or global policy exception inferred. Original external CC0 proof applies only to retained garden/flag meshes.",
     "policy": [
       "AGENTS.md",
       "roblox-games/mare-essentia/docs/RULES.md",
       "roblox-games/mare-essentia/docs/BUILDINGS_BY_REGION.md"
     ],
-    "reviewedSha256": "e879257888541f2033665b9b2ccbed7e9ec2ca00ba19a9e9d6a823fb69a7212d",
+    "reviewedSha256": "84b1ebd5b52c2d891336ec9cffc308cf76786723da5dad03259246bf643bfa45",
     "alternateCandidate": "assets/inbox-hold/london_palace.glb",
-    "sourceRevision": "a06fbcf46c82c83b3165a05cfef66d5c843f2d46"
+    "sourceRevision": "013a009990935675c527d5c79e9cb5d6bd087486"
+  },
+  "uniqueMeshTriangles": 3450,
+  "projectOriginal": true,
+  "ownerProductionDirective": {
+    "date": "2026-12-05",
+    "scope": "london_palace exterior only",
+    "instruction": "게속 안돼면제작",
+    "downloadRetry": "FAILED_DNS_CDN_3DASSETS_DEV",
+    "registrationApproval": false
+  },
+  "windowContact": {
+    "windows": 144,
+    "rays": 1296,
+    "failed": 0,
+    "priorGapOver004": 0,
+    "adjusted": 144,
+    "maxShift": 0.035
   }
 }
