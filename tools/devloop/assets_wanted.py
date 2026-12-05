@@ -2619,8 +2619,18 @@ def animal_source_practice():
     report["newOriginals"] = []
     report["downloadAttempts"] = restore_attempts
     report["publisherSearchState"] = "NOT_REQUESTED"
-    # 정기 원본 수집에서 모션에 최대 한 자리 예약. 기존 전 분야 총 3건 상한 유지.
-    if report["downloadAttempts"] < 3 and any(arg.startswith("--source-only-report=") for arg in sys.argv):
+    # 오너 건축물 우선 수급: 실제 지시서의 미등록 건축 슬롯이 남으면 정기 원본 수집을 건축에 집중한다.
+    report["portImplementation"] = {}
+    report["battleImplementation"] = {}
+    scene_targets = scene_source_targets(registry, report["portImplementation"], report["battleImplementation"])
+    source_only = any(arg.startswith("--source-only-report=") for arg in sys.argv)
+    building_focus = source_only and any(kind == "Town" and re.search(
+        r"_(?:house_[123]|landmark_(?:base|full)|bld_[a-z0-9_]+|(?:trade|tavern|scholar|bank|guild|diplomacy|harbor)_[123]|signature_[123]|workshop_[a-z0-9_]+)$", key)
+        for key, kind in scene_targets.items())
+    if building_focus:
+        print("MARE_BUILDING_PRIORITY_MOTION_DOWNLOAD_DEFERRED")
+    # 건축 부족분이 없으면 기존 모션 순환 수집을 재개한다. 전체 3건 상한은 유지한다.
+    if report["downloadAttempts"] < 3 and source_only and not building_focus:
         import http.client
         import time
         motion_key = None
@@ -2704,10 +2714,7 @@ def animal_source_practice():
                 struct.error, http.client.HTTPException, subprocess.SubprocessError):
             report["rejected"].append({"name":motion_key or "mesh2motion","state":"PINNED_MOTION_SOURCE_RETRY"})
             print("MARE_MESH2MOTION_SOURCE_RETRY",motion_key or "inventory")
-    # 일반 자산 등록이나 5분 원본 탐색에서도 같은 지시서 장부를 갱신한다.
-    report["portImplementation"] = {}
-    report["battleImplementation"] = {}
-    scene_targets = scene_source_targets(registry, report["portImplementation"], report["battleImplementation"])
+    # 일반 자산 등록이나 5분 원본 탐색에서도 앞서 읽은 같은 지시서 장부를 사용한다.
     studio_priority = set()
     studio_file = next((arg.split("=", 1)[1] for arg in sys.argv if arg.startswith("--studio-report=")), "")
     studio_run = next((arg.split("=", 1)[1] for arg in sys.argv if arg.startswith("--studio-run=")), "")
@@ -2893,7 +2900,8 @@ def animal_source_practice():
         except (OSError, subprocess.SubprocessError, ValueError, TypeError, zipfile.BadZipFile):
             print("MARE_SHARED_BUILDING_ARCHIVE_UNVERIFIED", filename)
     collect_official_scene_sources(report, scene_targets, blocked_paths, blocked_hashes, registry, seen)
-    collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_hashes, registry, seen)
+    if not building_focus:
+        collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_hashes, registry, seen)
     # 압축 원본만 확보되고 해당 종의 모델 멤버가 확인되지 않은 경우에는
     # 실물 확보 후보가 아니므로 정확한 다른 무료 원본 검색을 계속한다.
     covered = {row["name"] for row in report["candidates"] if row.get("modelMembers")}
@@ -3119,7 +3127,7 @@ def animal_source_practice():
                       if scene and scene_targets.get(name) == "Town"
                       and re.search(r"_(?:house_[123]|landmark_(?:base|full)|bld_(?:warehouse|tavern|trade|bank|guild|scholar|shipyard|harbor|mill))$", name)
                       and scene_catalog[name].get("matchMode") != "BRIEF_SCENE_COMPONENT_CANDIDATE_ONLY"]
-    if building_picks:
+    if building_picks or building_focus:
         primary = sorted(building_picks, key=lambda pair: 0 if pair[1] in common_missing else 1)
         extra = []
     # 같은 제작자 원본으로 다운로드 한도를 중복 소비하지 않는다.
