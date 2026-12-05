@@ -2028,10 +2028,12 @@ local function zoneLayout(portId, lvl, shipyardBuilt, buildings)
 		end
 		return false
 	end
+	local crops = PortBuildings.ruralCrops((port and port.produces) or {})
 	local zr = seeded(portId .. "zone")
 	local lay = {
 		fish = any({ "fish", "whale_oil", "salt", "amber" }),
 		farm = any({ "wool", "cheese", "wine", "olive_oil", "rice", "maize", "cotton", "beer", "leather", "dates", "sugar" }),
+		crops = crops,
 		timber = any({ "timber", "mahogany", "kauri", "logwood", "brazilwood", "sandalwood" }),
 		mine = any({ "iron", "coal", "tin", "copper", "gold", "silver", "gems" }),
 		fort = lvl >= 4 or (shipyardBuilt == true and lvl >= 3),
@@ -6748,7 +6750,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					elseif table.find(made, "maize") then "maize"
 					elseif table.find(made, "grain") or table.find(made, "wheat") then "grain"
 					elseif table.find(made, "wool") or table.find(made, "cheese") then "pasture"
-					elseif table.find(made, "tea") or table.find(made, "pepper") or table.find(made, "spice") then "special_crop"
+					elseif #PortBuildings.ruralCrops(made) > 0 then PortBuildings.ruralCrops(made)[1]
 					else "other"
 				local farmAsset = if ruralProduct == "grain" then (if lvl >= 3 then "crops-wheatstageb" else "crops-wheatstagea")
 					elseif ruralProduct == "maize" then "crops-cornstagec"
@@ -7467,21 +7469,28 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		folder:SetAttribute("HarborPlotOwnership", "VISUAL_ONLY")
 		-- [초대형 실경작지] 방목지 서쪽의 별도 농지 320x220에 고랑·작물을 펼친다.
 		-- 모바일에서 한 필지 최대 6x7, PC 최대 9x10 포기만 사용해 기존 메시 부하를 넘기지 않는다.
-		-- 항구 지역 생산품에 옥수수가 있을 때만 옥수수 작물을 배치한다. 생산·재고 계산은 읽기 전용이다.
-		if lay.farm then
+		-- 목축과 경작을 구분하고 실제 생산품의 필지별 원본만 사용한다. 생산·재고는 읽기 전용이다.
+		if #lay.crops > 0 then
 			local fieldPlots = {}
 			local lastRows, lastSettled
 			local rural = PortBuildings.RuralPlots
 			local touch = game:GetService("UserInputService").TouchEnabled
 			local columns = if touch then rural.cropColumnsTouch else rural.cropColumnsDesktop
-			local produced = (PortData.Ports[info.portId] and PortData.Ports[info.portId].produces) or {}
-			local maize = table.find(produced, "maize") ~= nil
+			local cropKeys = {}
+			local missingCrops = {}
 			for i = 1, lay.pens do
 				local c = penAt(i, lay.pens)
 				local center = c + Vector3.new(rural.cropOffsetX, 0, 0)
+				local product = lay.crops[(i - 1) % #lay.crops + 1]
+				local crop = PortBuildings.ruralCropAsset(product, lvl)
+				if crop and AssetIds["Terrain/" .. crop] then cropKeys["Terrain/" .. crop] = true
+				else crop = nil; missingCrops[product] = true end
 				local soil = part(folder, Vector3.new(rural.cropWidth, 0.14, rural.cropDepth),
-					CFrame.new(center.X, 0.21, center.Z), C(105, 84, 57), Enum.Material.Ground)
+					CFrame.new(center.X, 0.21, center.Z), if product == "rice" then C(94, 105, 76) else C(105, 84, 57),
+					if product == "rice" then Enum.Material.Mud else Enum.Material.Ground)
 				soil.Name = "GrandFarmTract"
+				soil:SetAttribute("RuralProduct", product)
+				soil:SetAttribute("RuralCropAsset", crop or "MISSING_EXACT_3D_CROP")
 				soil.CanCollide = false
 				soil.CanQuery = false
 				soil:SetAttribute("BuildPlotId", info.portId .. ":farmland:" .. i)
@@ -7495,14 +7504,20 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				water.Name = "FarmIrrigationChannel"
 				water.CanCollide = false
 				water.CanQuery = false
-				fieldPlots[i] = { soil = soil, center = center, rows = {} }
+				fieldPlots[i] = { soil = soil, water = water, center = center, rows = {}, crop = crop }
 			end
+			local missingList = {}
+			for product in missingCrops do table.insert(missingList, product) end
+			table.sort(missingList)
+			folder:SetAttribute("GrandFarmMissingCropProducts", table.concat(missingList, ","))
 			info.refreshFarmland = function(nextSim)
 				local farmland = if nextSim and nextSim.buildings then nextSim.buildings.farm or 0 else lvl * 4
-				local rows = math.clamp(math.floor(4 + math.sqrt(math.max(0, farmland)) / 3), 4,
+				local rows = if farmland <= 0 then 0 else math.clamp(math.floor(4 + math.sqrt(math.max(0, farmland)) / 3), 4,
 					if touch then rural.maxCropRowsTouch else rural.maxCropRowsDesktop)
 				for _, plot in fieldPlots do
 					plot.soil:SetAttribute("EconomicFarmCount", tonumber(farmland) or -1)
+					plot.soil.Transparency = if rows > 0 then 0 else 1
+					plot.water.Transparency = if rows > 0 then 0 else 1
 				end
 				local settled = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
 				if rows == lastRows and settled == lastSettled then return end
@@ -7512,7 +7527,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				if live then
 					for _, child in folder:GetChildren() do
 						local asset = child:GetAttribute("ImportedAsset")
-						if type(asset) == "string" and string.find(asset, "Terrain/crops-", 1, true) == 1 then
+						if type(asset) == "string" and cropKeys[asset] then
 							cropCounts[asset] = (cropCounts[asset] or 0) + 1
 						end
 					end
@@ -7556,8 +7571,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							-- 이미 배치됐거나 전역 소품 검사에서 정리된 원본은 반복 복제하지 않는다.
 							if entry.crops[k] ~= nil and not (entry.crops[k] == false and settled and lastSettled == false) then continue end
 							local x = center.X + (k - (columns + 1) / 2) * (rural.cropWidth - 54) / (columns - 1)
-							local crop = if maize then "crops-cornstagec"
-								elseif (k + rz) % 3 == 0 then "crops-wheatstageb" else "crops-wheatstagea"
+							local crop = plot.crop
+							if not crop then continue end
 							local asset = "Terrain/" .. crop
 							local model
 							if not live or (cropCounts[asset] or 0) < 6 then
