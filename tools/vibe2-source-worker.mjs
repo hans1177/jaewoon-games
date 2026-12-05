@@ -9071,16 +9071,16 @@ export async function requestLocalModel(prompt,{model=DEFAULT_MODEL,responseFile
   if(images.length)throw new Error('GEMINI_IMAGE_INPUT_ADAPTER_NOT_VERIFIED');
   const key=clean(process.env.GEMINI_API_KEY);
   // [무료 충원] 제미나이 키 부재 시에도 이미 승인된 무료 모델이 있으면 기존 요청기에 위임한다.
-  // 아무 무료 모델도 없을 때는 종전과 동일하게 실패하며 유료/로컬 경로는 열지 않는다.
+  // 무료 외부 모델 미설정은 실제 인증 거부와 구분하며, 승인된 로컬 실행만 허용한다.
   const eligible=selectVibe59FreeExperts({department:specialistDepartment||'DEVELOPMENT',
     taskText:specialistTask||String(prompt).slice(0,1600),
     responsibleFiles:specialistFiles,env:{...process.env,GEMINI_API_KEY:key},
     includeUnconfigured:true});
-  if(!key&&!eligible.expertCandidates.some(row=>row.available))
-    throw Object.assign(new Error('GEMINI_API_KEY_MISSING_NO_LOCAL_FALLBACK'),
-      {vibe2InfrastructureFailure:true});
   let text;
   try {
+    if(!key&&!eligible.expertCandidates.some(row=>row.available))
+      throw Object.assign(new Error('GEMINI_API_KEY_MISSING_NO_LOCAL_FALLBACK'),
+        {vibe2InfrastructureFailure:true,vibe2FreeCapacityExhausted:true});
     ({text}=await requestGeminiFreePair({
       apiKey:key,
       contents:[{role:'user',parts:[{text:String(prompt)}]}],
@@ -9094,17 +9094,14 @@ export async function requestLocalModel(prompt,{model=DEFAULT_MODEL,responseFile
   } catch(error) {
     // 무료 공급자 고갈 시에만 승인된 동일 장비 모델을 사용한다.
     // 인증·결제·콘텐츠 정책·권한 차단은 로컬 모델로 우회하지 않는다.
-    const message=clean(error?.message);
     const localModel=clean(process.env.VIBE2_LOCAL_MODEL_ID);
     const ownerApproved=clean(process.env.VIBE2_LOCAL_AI_OWNER_APPROVED).toLowerCase()==='true';
-    const exhausted=message.match(/^GEMINI_FREE_TWO_MODEL_POOL_UNAVAILABLE_NO_LOCAL_FALLBACK:([^]*?)(?::NEXT_RETRY_AT=|$)/);
-    const capacityOnly=exhausted&&exhausted[1].split(',').every(item=>!item||/:(?:HTTP_429|HTTP_50[0234]|TRANSPORT_OR_TIMEOUT|COOLDOWN)$/.test(item));
-    if(!ownerApproved||!localModel||!capacityOnly||error?.vibe2InfrastructureFailure!==true)throw error;
+    if(!ownerApproved||!localModel||error?.vibe2FreeCapacityExhausted!==true||error?.vibe2InfrastructureFailure!==true)throw error;
     text=await requestVibe4LoopbackModel({
       prompt,model:localModel,port:process.env.VIBE2_LOCAL_OLLAMA_PORT||11434,
       maxPredict,contextWindow,timeoutMs,temperature,ownerApproved
     });
-    console.log('VIBE2_SOURCE_PROVIDER_ACTUAL=LOCAL_OLLAMA;REASON=FREE_CAPACITY_EXHAUSTED');
+    console.log('VIBE2_SOURCE_PROVIDER_ACTUAL=LOCAL_OLLAMA;REASON=FREE_CAPACITY_UNAVAILABLE');
   }
   if(rejectSourceControlTokens&&completionMode==='JSON_REPLACE_ONLY'&&(/no_think|think|```/i).test(text))
     throw new Error('ROBLOX_SOURCE_STRUCTURAL_CONTINUITY:MODEL_CONTROL_TOKEN:STREAM_OUTPUT');
