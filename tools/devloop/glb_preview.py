@@ -213,6 +213,18 @@ def compare(a, b, out, registration_evidence=False, game="roblox-games/mare-esse
             if relic:
                 originals = proof.get("originalFiles")
                 parent_blob = hashlib.sha1(("blob %d" % len(parent_data)).encode() + bytes(1) + parent_data).hexdigest()
+                # 동일 원본의 저장소 공용 미러 증빙만 추가로 허용한다. 다른 모델·해시는 금지.
+                if isinstance(originals, list) and len(originals) == 2:
+                    mirror = originals[1]
+                    mirror_path = repo / mirror.get("path", "")
+                    if (mirror.get("path") != parent_proof.get("sourceMirror")
+                            or mirror_path.is_symlink() or not mirror_path.is_file()
+                            or not mirror_path.resolve().is_relative_to(repo / "assets/external/simple-rpg/priority-v1/medieval-weapons")
+                            or mirror.get("sha256") != source_hash or mirror.get("gitBlobSha") != parent_blob
+                            or hashlib.sha256(mirror_path.read_bytes()).hexdigest() != source_hash):
+                        raise ValueError("무기 공용 원본 미러 증빙 불일치")
+                    proof = {**proof, "sourceMirrors": [mirror]}
+                    originals = originals[:1]
                 if (b != hold / "Relics" / a.name or not isinstance(originals, list) or len(originals) != 1
                         or originals[0].get("path") != source or originals[0].get("gitBlobSha") != parent_blob
                         or originals[0].get("sha256") != source_hash
