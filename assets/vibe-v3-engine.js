@@ -85,12 +85,15 @@ export function createVibeImpactPlan({graph,changedPaths=[],maxDepth=3,maxTests=
     if(!symbolOwners.has(symbol))symbolOwners.set(symbol,[]);
     symbolOwners.get(symbol).push(node.path);
   }
-  const incoming=new Map(),unresolved=[];
+  const incoming=new Map(),unresolvedByFile=new Map();
   for(const node of graph.nodes){
-    for(const [type,references] of [['import',node.imports],['call-or-symbol',node.calls]]){
+    for(const [type,references] of [['import',node.imports],['call-or-symbol',node.calls],['asset',node.assets]]){
       for(const ref of references||[]){
         const target=normalizeImpactReference(node.path,ref,known,symbolOwners,type);
-        if(!target){if(changed.includes(node.path))unresolved.push({from:node.path,reference:ref,type});continue;}
+        if(!target){
+          if(!unresolvedByFile.has(node.path))unresolvedByFile.set(node.path,[]);
+          unresolvedByFile.get(node.path).push({from:node.path,reference:ref,type});continue;
+        }
         if(!incoming.has(target))incoming.set(target,new Set());
         incoming.get(target).add(node.path);
       }
@@ -108,6 +111,10 @@ export function createVibeImpactPlan({graph,changedPaths=[],maxDepth=3,maxTests=
       queue.push(caller);
     }
   }
+  // [영향 범위] 직접 수정 파일뿐 아니라 도달한 호출자의 불명확한 연결도 보존한다.
+  // 깊이 제한으로 제외된 호출자가 있으면 영향 분석을 완전하다고 오인하지 않게 표시한다.
+  const unresolved=[...seen.keys()].flatMap(file=>unresolvedByFile.get(file)||[]);
+  const truncatedSources=[...seen].some(([file,depth])=>depth>=limit&&[...(incoming.get(file)||[])].some(caller=>!seen.has(caller)));
   const relatedTests=new Map();
   for(const [file,depth] of seen){
     const node=known.get(file);
@@ -124,7 +131,7 @@ export function createVibeImpactPlan({graph,changedPaths=[],maxDepth=3,maxTests=
   return Object.freeze({version:1,changedPaths:Object.freeze(changed),
     unknownPaths:Object.freeze(changed.filter(file=>!known.has(file))),
     impactedSources:Object.freeze(impactedSources),affectedTests:Object.freeze(affectedTests),
-    unresolvedReferences:Object.freeze(unresolved),truncatedTests:relatedTests.size>max,
+    unresolvedReferences:Object.freeze(unresolved),truncatedSources,truncatedTests:relatedTests.size>max,
     maxDepth:limit,graphDigest:graph.digest,authority:'advisory-source-impact-only',runtimeVerified:false});
 }
 
@@ -133,7 +140,21 @@ function overlapScore(left,right){const a=tokens(left),b=tokens(right);if(!a.siz
 export function rankVibeResponsibleSources({graph,request='',hints=[],limit=8}={}){
   if(!graph||!Array.isArray(graph.nodes))throw new Error('source graph required');
   const hintSet=new Set(unique(hints)),query=clean(request),incoming=new Map();
-  for(const edge of graph.edges||[]){if(!incoming.has(edge.to))incoming.set(edge.to,[]);incoming.get(edge.to).push(edge);}
+  // [코어 책임 추적] 상대 경로와 파일 간 함수 호출을 실제 기존 파일에 연결한다.
+  // 연결 실패·동명이인 함수는 임의 책임자로 추정하지 않는다.
+  const known=new Map(graph.nodes.map(node=>[node.path,node])),symbolOwners=new Map();
+  for(const node of graph.nodes)for(const symbol of node.symbols||[]){
+    if(!symbolOwners.has(symbol))symbolOwners.set(symbol,[]);
+    symbolOwners.get(symbol).push(node.path);
+  }
+  for(const node of graph.nodes)for(const [type,references] of [['import',node.imports],['call-or-symbol',node.calls]]){
+    for(const reference of references||[]){
+      const target=normalizeImpactReference(node.path,reference,known,symbolOwners,type);
+      if(!target)continue;
+      if(!incoming.has(target))incoming.set(target,[]);
+      incoming.get(target).push({from:node.path,type});
+    }
+  }
   const ranked=graph.nodes.map(node=>{
     const corpus=[node.path,...node.symbols,...node.tags].join(' ');let score=overlapScore(query,corpus)*0.65;
     if(hintSet.has(node.path))score+=0.25;
@@ -157,7 +178,7 @@ function isVerifiedMemoryPositive(record={}){
 }
 function fullTrajectoryPass(record={}){const e=record.finalEvidence||{};return upper(record.outcome)==='VERIFIED_WINNER'&&e.runtimePass===true&&e.qaPassed===true&&e.regressionPassed===true&&e.exactRevision===true&&e.protectedStatePreserved!==false;}
 function memoryCorpus(entry={}){return [
-  entry.taskType,entry.project,entry.request,entry.instruction,entry.input,entry.output,
+  entry.request,entry.instruction,entry.input,entry.output,entry.failure,entry.failureClass,
   ...(entry.distilledApplicationPrinciples||[]),
   ...(entry.distilledAvoidancePrinciples||[]),
   ...(entry.distilledLearningUseAllowed||[]),
@@ -196,16 +217,22 @@ export function buildVibeVerifiedMemoryIndex({trainingSamples=[],trajectories=[]
   const positiveById=new Map();for(const item of positives)positiveById.set(item.id,item);
   const warnings=[];
   failures.forEach((record,index)=>warnings.push(normalizeFailureEntry(record,index)));
-  trajectories.forEach((record,index)=>{for(const [candidateIndex,candidate] of (record.candidates||[]).entries())if(candidate.eligible!==true||candidate.failure)warnings.push(normalizeFailureEntry({...candidate,request:record.request,taskType:record.metadata?.taskType,project:record.metadata?.project},index*100+candidateIndex));});
+  trajectories.forEach((record,index)=>{for(const [candidateIndex,candidate] of (record.candidates||[]).entries())if(candidate.eligible!==true||candidate.failure)warnings.push(normalizeFailureEntry({...candidate,request:record.request,taskType:record.metadata?.taskType,project:record.metadata?.project,sourcePaths:unique([...(candidate.sourcePaths||[]),...(record.metadata?.sourcePaths||[])])},index*100+candidateIndex));});
   const warningById=new Map();for(const item of warnings)warningById.set(item.id,item);
   return Object.freeze({version:1,generation:'V3-PUMP',positive:Object.freeze([...positiveById.values()].sort((a,b)=>a.id.localeCompare(b.id))),failureWarnings:Object.freeze([...warningById.values()].sort((a,b)=>a.id.localeCompare(b.id))),policy:Object.freeze({verifiedPositiveOnly:true,failuresNeverPromotedAsPositive:true,benchmarkCountsAsTrainingSample:false}),authority:'verified-rag-memory-index'});
 }
 
 function rankMemory(query,entry,{taskType='',project='',sourcePaths=[]}={}){
-  let score=overlapScore(query,memoryCorpus(entry))*0.7;
+  // [학습 검색] 프로젝트·작업 분류는 보너스일 뿐, 관련성 증거를 대신하지 않는다.
+  // 다른 플랫폼의 검증된 교훈도 목표 내용이나 실제 책임 경로가 맞으면 참고할 수 있다.
+  const relevance=overlapScore(query,memoryCorpus(entry));
+  const wanted=new Set(unique(sourcePaths));
+  const sameSource=entry.sourcePaths?.some(path=>wanted.has(path))===true;
+  if(tokens(query).size>0&&relevance===0&&!sameSource)return 0;
+  let score=relevance*0.7;
   if(taskType&&entry.taskType===lower(taskType))score+=0.15;
   if(project&&entry.project===clean(project))score+=0.1;
-  const wanted=new Set(unique(sourcePaths));if(entry.sourcePaths?.some(path=>wanted.has(path)))score+=0.05;
+  if(sameSource)score+=0.05;
   return Number(Math.min(1,score).toFixed(6));
 }
 
@@ -248,6 +275,8 @@ export function createVibeTaskPlaybook({taskType='general',retrieval=null,source
     impact:Object.freeze({impactedSources:Object.freeze([...(sourceRanking?.impact?.impactedSources||[])]),
       affectedTests:Object.freeze([...(sourceRanking?.impact?.affectedTests||[])]),
       unresolvedReferences:Object.freeze([...(sourceRanking?.impact?.unresolvedReferences||[])]),
+      truncatedSources:sourceRanking?.impact?.truncatedSources===true,
+      truncatedTests:sourceRanking?.impact?.truncatedTests===true,
       authority:'advisory-source-impact-only'}),
     authority:'verified-task-playbook'
   });
@@ -257,9 +286,20 @@ function evidenceOf(candidate={}){const e=candidate.evidence||{};return Object.f
 
 export function evaluateVibeCandidate(candidate={}){
   const id=clean(candidate.id||candidate.candidateId)||`candidate-${stableHash(JSON.stringify(candidate))}`,evidence=evidenceOf(candidate),blocked=[];
+  if(clean(candidate.failure||candidate.error))blocked.push('reported-failure');
   if(!evidence.syntaxPass)blocked.push('syntax-failed');if(!evidence.testsPass)blocked.push('tests-failed');if(!evidence.runtimePass)blocked.push('runtime-failed');if(!evidence.regressionPass)blocked.push('regression-failed');if(!evidence.protectedStatePreserved)blocked.push('protected-state-changed');if(!evidence.exactRevision)blocked.push('exact-revision-unproven');if(!evidence.responsibleSource)blocked.push('responsible-source-unproven');if(!evidence.checkpoint)blocked.push('checkpoint-missing');if(!evidence.rollbackReady)blocked.push('rollback-unavailable');
-  const changedFiles=Math.max(0,Math.floor(finite(candidate.changedFiles,Array.isArray(candidate.files)?candidate.files.length:0))),diffBytes=Math.max(0,finite(candidate.diffBytes,0)),focusScore=1-Math.min(1,(Math.max(0,changedFiles-1)/8)+(diffBytes/500000)),verificationCore=[evidence.syntaxPass,evidence.testsPass,evidence.runtimePass,evidence.regressionPass,evidence.protectedStatePreserved,evidence.exactRevision,evidence.responsibleSource].filter(Boolean).length/7,score=verificationCore*0.68+evidence.qualityScore*0.14+evidence.performanceScore*0.08+focusScore*0.10;
-  return Object.freeze({id,eligible:blocked.length===0,score:Number(score.toFixed(6)),evidence,focusScore:Number(focusScore.toFixed(6)),changedFiles,diffBytes,blockedReasons:Object.freeze(blocked),failure:clean(candidate.failure||candidate.error),patchRef:clean(candidate.patchRef)||null,authority:'deterministic-candidate-evaluation'});
+  // 실제 편집 목록이 존재하면 선언된 변경량만 믿어 광범위한 후보를 작게 평가하지 않는다.
+  // UTF-8 편집량은 실제 git diff가 아닌 보수적인 변경 비용 추정이다.
+  const editRows=Array.isArray(candidate.edits)?candidate.edits:[],newRows=Array.isArray(candidate.newFiles)?candidate.newFiles:[],
+    replacementRows=Array.isArray(candidate.replaceFiles)?candidate.replaceFiles:[];
+  const contentRows=[...editRows,...newRows,...replacementRows];
+  const actualFiles=new Set(contentRows.map(row=>clean(row?.path)).filter(Boolean)).size;
+  const encoder=new TextEncoder();
+  const contentEditBytes=editRows.reduce((sum,row)=>sum+encoder.encode(String(row?.find??'')).length+encoder.encode(String(row?.replace??'')).length,0)
+    +[...newRows,...replacementRows].reduce((sum,row)=>sum+encoder.encode(String(row?.content??'')).length,0);
+  const changedFiles=Math.max(actualFiles,Array.isArray(candidate.files)?candidate.files.length:0,Math.max(0,Math.floor(finite(candidate.changedFiles,0)))),
+    diffBytes=Math.max(contentEditBytes,finite(candidate.diffBytes,0),0),focusScore=1-Math.min(1,(Math.max(0,changedFiles-1)/8)+(diffBytes/500000)),verificationCore=[evidence.syntaxPass,evidence.testsPass,evidence.runtimePass,evidence.regressionPass,evidence.protectedStatePreserved,evidence.exactRevision,evidence.responsibleSource].filter(Boolean).length/7,score=verificationCore*0.68+evidence.qualityScore*0.14+evidence.performanceScore*0.08+focusScore*0.10;
+  return Object.freeze({id,eligible:blocked.length===0,score:Number(score.toFixed(6)),evidence,focusScore:Number(focusScore.toFixed(6)),changedFiles,diffBytes,contentEditBytes,contentChangedFiles:actualFiles,blockedReasons:Object.freeze(blocked),failure:clean(candidate.failure||candidate.error),patchRef:clean(candidate.patchRef)||null,authority:'deterministic-candidate-evaluation'});
 }
 
 export function runVibeCandidateTournament({candidates=[],requiredCandidateCount=VIBE3_POLICY.defaultCandidateCount,minWinnerScore=0.78}={}){
@@ -271,7 +311,21 @@ export function runVibeCandidateTournament({candidates=[],requiredCandidateCount
     const id=clean(candidate?.id||candidate?.candidateId)||'candidate-'+stableHash(JSON.stringify(candidate));
     if(ids.has(id))duplicateId=true;
     ids.add(id);
-    const patch=clean(candidate?.patchFingerprint||candidate?.diffHash||candidate?.sourceHash||candidate?.patchRef);
+    // [코어 후보 경쟁] 명시적 해시가 없어도 실제 변경 내용이 같으면 다른 이름의 중복 후보로 간주한다.
+    // 소스 내용이 제공되지 않은 과거 후보의 임의 ID는 기존 경로를 유지한다.
+    const changes=[
+      ...(Array.isArray(candidate?.edits)?candidate.edits:[]).map(row=>['EDIT',clean(row?.path),String(row?.find??''),String(row?.replace??'')]),
+      ...(Array.isArray(candidate?.newFiles)?candidate.newFiles:[]).map(row=>['NEW',clean(row?.path),String(row?.content??'')]),
+      ...(Array.isArray(candidate?.replaceFiles)?candidate.replaceFiles:[]).map(row=>['REPLACE',clean(row?.path),String(row?.content??'')])
+    ];
+    // [실제 코드 독립성] 서로 다른 파일의 편집 순서는 결과에 영향을 주지 않는다.
+    // 같은 파일 내부의 순서는 의존 편집의 의미를 보존하기 위해 그대로 유지한다.
+    // 전체 변경 내용을 비교해 짧은 해시 충돌도 중복 후보로 오인하지 않는다.
+    const canonicalChanges=changes.map((row,index)=>({row,index}))
+      .sort((a,b)=>a.row[1].localeCompare(b.row[1])||a.index-b.index)
+      .map(item=>item.row);
+    const patch=changes.length?'content:'+JSON.stringify(canonicalChanges)
+      :clean(candidate?.patchFingerprint||candidate?.diffHash||candidate?.patchRef||candidate?.sourceHash);
     if(patch&&patchIdentities.has(patch))duplicatePatch=true;
     if(patch)patchIdentities.add(patch);
     identities.add(patch?'patch:'+patch:'id:'+id);
@@ -290,8 +344,8 @@ export function runVibeCandidateTournament({candidates=[],requiredCandidateCount
     authority:'deterministic-tournament'});
 }
 
-export function classifyVibeRepairFailure(value=''){const text=lower(typeof value==='string'?value:JSON.stringify(value||{}));if(/syntax|parse|unexpected token|문법/.test(text))return'SYNTAX';if(/test|assert|qa|회귀|regression/.test(text))return'TEST_OR_REGRESSION';if(/runtime|crash|exception|anr|segv|abort|실행/.test(text))return'RUNTIME';if(/protected|save|progression|balance|보존|세이브/.test(text))return'PROTECTED_STATE';if(/responsible|wrong file|책임|source/.test(text))return'RESPONSIBILITY';if(/performance|fps|memory|slow|렉|성능/.test(text))return'PERFORMANCE';return'UNKNOWN';}
-const REPAIR_ACTIONS=Object.freeze({SYNTAX:'repair-minimal-syntax-at-responsible-source',TEST_OR_REGRESSION:'trace-failing-test-to-first-responsible-change-and-repair',RUNTIME:'bind-runtime-stack-to-source-graph-and-repair-smallest-responsible-surface',PROTECTED_STATE:'rollback-protected-mutation-and-regenerate-with-explicit-locks',RESPONSIBILITY:'rerank-source-graph-and-regenerate-candidates-at-responsible-files',PERFORMANCE:'profile-hot-path-and-regenerate-with-behavior-preserving-optimization',UNKNOWN:'collect-more-evidence-before-next-candidate'});
+export function classifyVibeRepairFailure(value=''){const text=lower(typeof value==='string'?value:JSON.stringify(value||{}));if(/protected[-_ ]state|protected[-_ ]mutation|보호 상태/.test(text))return'PROTECTED_STATE';if(/out of local registers|local register limit|exceeded register limit|too many local variables|register pressure|지역변수.*한도/.test(text))return'LUAU_REGISTER_LIMIT';if(/syntax|parse|unexpected token|문법/.test(text))return'SYNTAX';if(/test|assert|qa|회귀|regression/.test(text))return'TEST_OR_REGRESSION';if(/runtime|crash|exception|anr|segv|abort|실행/.test(text))return'RUNTIME';if(/protected|save|progression|balance|보존|세이브/.test(text))return'PROTECTED_STATE';if(/responsible|wrong file|책임|source/.test(text))return'RESPONSIBILITY';if(/performance|fps|memory|slow|렉|성능/.test(text))return'PERFORMANCE';return'UNKNOWN';}
+const REPAIR_ACTIONS=Object.freeze({LUAU_REGISTER_LIMIT:'reduce-active-luau-local-register-scope-in-existing-responsible-function-preserve-gameplay-and-recompile',SYNTAX:'repair-minimal-syntax-at-responsible-source',TEST_OR_REGRESSION:'trace-failing-test-to-first-responsible-change-and-repair',RUNTIME:'bind-runtime-stack-to-source-graph-and-repair-smallest-responsible-surface',PROTECTED_STATE:'rollback-protected-mutation-and-regenerate-with-explicit-locks',RESPONSIBILITY:'rerank-source-graph-and-regenerate-candidates-at-responsible-files',PERFORMANCE:'profile-hot-path-and-regenerate-with-behavior-preserving-optimization',UNKNOWN:'collect-more-evidence-before-next-candidate'});
 
 export function createVibeRepairLoop({attempts=[],maxAttempts=VIBE3_POLICY.defaultMaxRepairAttempts}={}){
   const max=Math.max(1,Math.min(3,Math.floor(finite(maxAttempts,VIBE3_POLICY.defaultMaxRepairAttempts)))),normalized=(attempts||[]).map((attempt,index)=>Object.freeze({index:index+1,candidateId:clean(attempt?.candidateId||attempt?.id),pass:attempt?.pass===true||upper(attempt?.state)==='PASS',failure:clean(attempt?.failure||attempt?.error||attempt?.state)})),successful=[...normalized].reverse().find(item=>item.pass)||null;

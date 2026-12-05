@@ -3,7 +3,8 @@
 // 기존 게임 루트만 사용하며, 소유자 지시가 명시된 Web 프로토타입은 같은 index 파일 전체 교체를 허용한다.
 
 import fs from 'node:fs';
-import {requestGeminiFreePair} from './vibe2-gemini-free-rotation.mjs';
+import {requestGeminiFreePair,selectVibe59FreeExperts} from './vibe2-gemini-free-rotation.mjs';
+import {selectVerifiedDepartmentLearning} from './department-learning-memory.mjs';
 import {requestVibe4LoopbackModel} from './vibe2-v4-loopback-model.mjs';
 import crypto from 'node:crypto';
 import { inflateSync } from 'node:zlib';
@@ -20,6 +21,7 @@ import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { applyExactEdits, boundedLargeExcerpt } from './autonomous-safe-edit.mjs';
 import { exploreVibe2WorkOrder, explorationGuidance } from './vibe2-exploration-worker.mjs';
+import { diagnoseGame } from './autonomous-diagnostics.mjs';
 import { createVibe4OfflinePatternCandidate } from './vibe2-v4-pattern-coder.mjs';
 import { createVibe59CodeCandidates } from './vibe2-v59-autonomy.mjs';
 import { analyzeExistingGameSource } from './company-vibe2-gameplay-intelligence.mjs';
@@ -195,7 +197,35 @@ function targetExtensions(target){const x=TARGET_EXTENSIONS[clean(target).toLowe
 function sourcePrefix(target){if(target==='roblox')return'roblox-games/';if(target==='web')return'web-games/';if(target==='unity')return'unity-games/';if(target==='unreal')return'unreal-games/';if(target==='godot')return'godot-games/';return'';}
 function assertSourceRoot(root,target,order={}){const normalized=posix(root);if(normalized.startsWith('assets/roblox/world-ghosts/motions/')){const unit=order?.assetProduction?.motionRepairWorkUnit;if(target!=='roblox'||order?.source?.internalAssetMotion!==true||unit?.scope!=='INTERNAL_ASSET_LIBRARY'||unit.objectCount!==1||unit.motionCount!==1||unit.clipId!=='walk'||!/^roblox-world-ghost-[a-z0-9-]+$/.test(unit.objectId)||unit.sourcePath!=='init.luau'||normalized!=='assets/roblox/world-ghosts/motions/'+unit.objectId.slice('roblox-world-ghost-'.length))throw new Error('INTERNAL_MOTION_SOURCE_SCOPE_INVALID');return normalized;}if(target==='system'){if(normalized!=='.')throw new Error(`system source root must be repo root: ${root}`);return normalized;}const prefix=sourcePrefix(target);if(!prefix||!normalized.startsWith(prefix)||normalized.includes('..'))throw new Error(`허용되지 않은 source root: ${root}`);if(target==='web'&&normalized.split('/').length!==2)throw new Error(`기존 웹게임 루트만 허용: ${root}`);return normalized;}
 function assertRelativeSourcePath(relative,target){const normalized=posix(relative);if(!normalized||normalized.startsWith('/')||normalized.split('/').includes('..'))throw new Error(`잘못된 상대 경로: ${relative}`);if(target==='system'&&!isAllowedSystemArchitecturePath(normalized))throw new Error(`system architecture 허용 경로 아님: ${relative}`);const ext=path.extname(normalized).toLowerCase();if(BINARY_EXTENSIONS.has(ext))throw new Error(`엔진 에디터 필요 바이너리 파일: ${relative}`);if(!targetExtensions(target).has(ext))throw new Error(`텍스트 worker 허용 확장자 아님: ${relative}`);return normalized;}
-function normalizeResponsibleFiles(order,root,target){return(order?.source?.responsibleFiles||[]).map(value=>{const normalized=posix(value);const relative=normalized.startsWith(`${root}/`)?normalized.slice(root.length+1):normalized;return assertRelativeSourcePath(relative,target);}).filter(Boolean);}
+export function normalizeResponsibleFiles(order,root,target){
+  const files=(order?.source?.responsibleFiles||[]).map(value=>{
+    const normalized=posix(value);
+    const relative=normalized.startsWith(`${root}/`)?normalized.slice(root.length+1):normalized;
+    return assertRelativeSourcePath(relative,target);
+  }).filter(Boolean);
+  // [우선 수정 소유자] 기존 허용 파일만 재정렬한다. 생성·쓰기 범위 확대 없음.
+  // 작업/설계/게임 루트가 모두 일치하는 최신 BUILD_UP 지시에만 적용한다.
+  if(target!=='roblox'||order?.source?.internalAssetMotion===true)return files;
+  const task=order?.selectedTask||{},directive=task.buildUpDirective||{};
+  const plan=directive.robloxHolisticQualityPlan||{},work=plan.autonomousWorkUnit||{};
+  const game=clean(order?.gameId);
+  if(!game||clean(task.gameId)!==game
+    ||clean(task.buildUpDirectiveId)!==clean(directive.directiveId)
+    ||!clean(directive.directiveId)||!(Number(directive.version)>=1)
+    ||posix(task.sourceRoot)!==root||posix(directive.sourceRoot)!==root
+    ||posix(plan.sourceRoot)!==root||clean(plan.gameId)!==game
+    ||!Array.isArray(work.sourceFiles)||!clean(work.id))return files;
+  const priority=new Map();
+  for(const absolute of work.sourceFiles.map(posix)){
+    if(!absolute.startsWith(root+'/'))continue;
+    const relative=absolute.slice(root.length+1);
+    if(!/\\.(?:lua|luau)$/i.test(relative)||!files.includes(relative)||priority.has(relative))continue;
+    priority.set(relative,priority.size);
+  }
+  if(!priority.size)return files;
+  return [...files].sort((a,b)=>
+    (priority.get(a)??Number.MAX_SAFE_INTEGER)-(priority.get(b)??Number.MAX_SAFE_INTEGER));
+}
 function sourceRootBootstrapAllowed(order,target,root,responsibleFiles){
   const evidence=new Set((order?.selectedTask?.evidence||[]).map(clean));
   if(order?.workerPolicy?.sourceRootBootstrapAllowed!==true||!evidence.has('source-root-bootstrap-required'))return false;
@@ -290,10 +320,22 @@ export function focusedSymbolContext(root,target,responsibleFiles=[],exploration
     ...(exploration.sourceDependencies||[]).map(row=>row.symbol)
   ]).filter(name=>/^[A-Za-z_$][\w$]*(?:[.:][A-Za-z_$][\w$]*)*$/.test(name));
   if(!responsibleFiles.length||!symbolCandidates.length||!['HIGH','MEDIUM'].includes(confidence))return null;
+  // [증거 우선] 16개 입력 상한이 오너의 핵심 책임 함수를 조용히 생략하면 안 된다.
+  const approvedHelpers=(contract.reservedHelperEditPlan?.reservedHelperEdits||[])
+    .filter(row=>row?.writableWithinExistingReservation===true&&responsibleFiles.includes(row.file))
+    .map(row=>row.symbol);
+  const allCritical=unique([...(contract.primaryTargets||[]),...approvedHelpers])
+    .filter(name=>/^[A-Za-z_$][\w$]*(?:[.:][A-Za-z_$][\w$]*)*$/.test(name));
+  if(allCritical.length>16||allCritical.some(name=>!symbolCandidates.includes(name)))return null;
+  const criticalSymbols=new Set(allCritical);
+  const confirmedOwners=new Set(),ownerBindingCounts=new Map(),criticalAnchors=[],retainedAnchors=new Set();
   const files=[];
   let total=0,matchedSymbolCount=0;
   const contextPaths=unique([...responsibleFiles,...(exploration.contextFiles||[])]).slice(0,MAX_CONTEXT_FILES);
+  // [장문맥] 거대 파일 한 개가 모든 문맥을 소비하지 않게 파일마다 입력 예산을 보장한다.
+  const perFileLimit=Math.floor(FOCUSED_WEB_REPAIR_CONTEXT_BYTES/Math.max(1,Math.min(8,contextPaths.length)));
   for(const relative of contextPaths){
+    let fileUsed=0;
     const full=path.resolve(root,relative);
     if(!full.startsWith(path.resolve(root)+path.sep))continue;
     if(!fs.existsSync(full)||!fs.statSync(full).isFile())continue;
@@ -304,11 +346,18 @@ export function focusedSymbolContext(root,target,responsibleFiles=[],exploration
     for(const symbol of symbolCandidates.slice(0,16)){
       const declarations=functions.filter(fn=>fn.name===symbol);
       if(declarations.length){
-        for(const fn of declarations)ranges.push({start:fn.start,end:fn.end,labels:[symbol]});
+        for(const fn of declarations){
+          ranges.push({start:fn.start,end:fn.end,labels:[symbol]});
+          if(responsibleFiles.includes(relative)&&criticalSymbols.has(symbol)){
+            confirmedOwners.add(symbol);
+            ownerBindingCounts.set(symbol,(ownerBindingCounts.get(symbol)||0)+1);
+            criticalAnchors.push({path:relative,symbol,at:fn.start});
+          }
+        }
         matched.add(symbol);continue;
       }
-      // Native qualified symbols must be read from real declarations, not comments or string examples.
-      if(target==='roblox'||target==='unity')continue;
+      // 핵심 책임은 원본 함수 선언에서만 확인한다. 문자열/주석 검색 결과는 근거가 아니다.
+      if(criticalSymbols.has(symbol)||target==='roblox'||target==='unity')continue;
       const re=new RegExp('\\b'+regexEscape(symbol)+'\\b','g');
       let match,count=0;
       while((match=re.exec(text))&&count<3){
@@ -332,21 +381,62 @@ export function focusedSymbolContext(root,target,responsibleFiles=[],exploration
     }
     if(!ranges.length)continue;
     matchedSymbolCount+=matched.size;
-    const merged=mergeSourceWindowRanges(ranges).slice(0,8);
+    const merged=mergeSourceWindowRanges(ranges)
+      .sort((a,b)=>{
+        const priority=row=>row.labels?.some(label=>criticalSymbols.has(label))?0:
+          row.labels?.some(label=>label.startsWith('SAVE_KEY:'))?1:
+          row.labels?.some(label=>label.startsWith('STATE:'))?2:3;
+        return priority(a)-priority(b)||a.start-b.start;
+      }).slice(0,8);
+    const importantCount=merged.filter(row=>row.labels?.some(label=>criticalSymbols.has(label))).length;
+    const perImportant=Math.floor(perFileLimit/Math.max(1,importantCount));
     for(const row of merged){
-      let content=text.slice(row.start,row.end);
-      if(!content.trim())continue;
-      const remaining=FOCUSED_WEB_REPAIR_CONTEXT_BYTES-total;
-      if(remaining<=0)break;
-      while(Buffer.byteLength(content,'utf8')>remaining&&content.length>240)content=content.slice(0,Math.floor(content.length*.82));
-      if(!content.trim())continue;
-      files.push({path:relative,content,truncated:row.start>0||row.end<text.length||content.length<row.end-row.start,editable:responsibleFiles.includes(relative),exactSourceWindow:true,windowLabel:(row.labels||[]).join('+')||'responsibility'});
-      total+=Buffer.byteLength(content,'utf8');
-      if(total>=FOCUSED_WEB_REPAIR_CONTEXT_BYTES)break;
+      const original=text.slice(row.start,row.end);
+      const isImportant=row.labels?.some(label=>criticalSymbols.has(label));
+      const budget=Math.min(isImportant?perImportant:perFileLimit-fileUsed,
+        perFileLimit-fileUsed,FOCUSED_WEB_REPAIR_CONTEXT_BYTES-total);
+      if(budget<180||!original.trim())continue;
+      const windows=[];
+      if(Buffer.byteLength(original,'utf8')<=budget){
+        windows.push({content:original,start:row.start,end:row.end});
+      }else{
+        // 크고 긴 책임 함수의 앞·뒤는 독립된 실제 소스 구간이다. 합쳐서 가짜 앵커로 쓰지 않는다.
+        const caps=[Math.floor(budget*.56),budget-Math.floor(budget*.56)];
+        for(let n=0;n<2;n++){
+          if(caps[n]<140)continue;
+          let content=original;
+          while(Buffer.byteLength(content,'utf8')>caps[n]&&content.length>1){
+            const cut=Math.max(1,Math.floor(content.length*.12));
+            content=n===0?content.slice(0,-cut):content.slice(cut);
+          }
+          const boundary=n===0?content.lastIndexOf('\n'):content.indexOf('\n');
+          if(boundary>=0)content=n===0?content.slice(0,boundary+1):content.slice(boundary+1);
+          if(content.trim())windows.push({content,start:n===0?row.start:row.end-content.length,
+            end:n===0?row.start+content.length:row.end,part:n});
+        }
+      }
+      for(const w of windows){
+        const bytes=Buffer.byteLength(w.content,'utf8');
+        if(bytes>perFileLimit-fileUsed||bytes>FOCUSED_WEB_REPAIR_CONTEXT_BYTES-total)continue;
+        files.push({path:relative,content:w.content,
+          truncated:w.start>0||w.end<text.length,editable:responsibleFiles.includes(relative),
+          exactSourceWindow:true,windowLabel:((row.labels||[]).join('+')||'responsibility')+
+            (w.part===undefined?'':w.part===0?':HEAD':':TAIL')});
+        fileUsed+=bytes;total+=bytes;
+        for(const anchor of criticalAnchors)if(anchor.path===relative&&
+          w.start<=anchor.at&&anchor.at<w.end)
+          retainedAnchors.add(anchor.path+':'+anchor.symbol+':'+anchor.at);
+      }
     }
   }
-  if(!files.length)return null;
-  return{files,bytes:total,mode:'PRIMARY_SYMBOL_WINDOWS',codingAnalysisVersion:CODING_ANALYSIS_VERSION,focusedSymbolCount:matchedSymbolCount,exactSourceWindows:true,fullFileFallback:false};
+  // [중복 소유자] 동일한 이름의 쓰기 대상이 둘 이상이면 임의의 파일을 선택하지 않는다.
+  if(!files.length||allCritical.some(symbol=>ownerBindingCounts.get(symbol)!==1)||
+    criticalAnchors.some(anchor=>
+      !retainedAnchors.has(anchor.path+':'+anchor.symbol+':'+anchor.at)))return null;
+  return{files,bytes:total,mode:'PRIMARY_SYMBOL_WINDOWS',codingAnalysisVersion:CODING_ANALYSIS_VERSION,
+    focusedSymbolCount:matchedSymbolCount,requiredOwnerCount:criticalSymbols.size,
+    verifiedOwnerCount:confirmedOwners.size,ownerCoverageVerified:true,
+    exactSourceWindows:true,fullFileFallback:false};
 }
 function isFocusedWebRepair(order,target,responsibleFiles,allowFullRewrite){
   if(target!=='web'||allowFullRewrite||responsibleFiles.length!==1||!responsibleFiles[0].toLowerCase().endsWith('.html'))return false;
@@ -403,12 +493,30 @@ export function diagnosticFocusedReplaceOnlySpec({exploration={},sourceRoot='',r
   if(replay.executable!==true||clean(replay.mode).toUpperCase()!=='DIAGNOSTIC_RESCAN')return null;
   const exactResponsible=unique(responsibleFiles);
   const diagnosticFile=posix(replay.diagnosticFile);
-  if(exactResponsible.length!==1||!diagnosticFile||!exactResponsible.includes(diagnosticFile)||!clean(sourceRoot))return null;
+  if(!exactResponsible.length||exactResponsible.length>4||!diagnosticFile||!exactResponsible.includes(diagnosticFile)||!clean(sourceRoot))return null;
   try{
     const root=path.resolve(sourceRoot),file=path.resolve(root,diagnosticFile);
     if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return null;
     const source=fs.readFileSync(file,'utf8'),type=clean(replay.diagnosticType).toUpperCase(),needle=clean(replay.diagnosticNeedle);
     let find='';
+    // [독립 진단 근거] 확인된 문제 유형, 행 번호, 현재 소스의 정확한 원문을 다시 대조한다.
+    if(type==='MISSING_VIEWPORT'&&!/<meta\b[^>]*name\s*=\s*["']viewport["']/i.test(source)){
+      const head=/<head\b[^>]*>/i.exec(source);
+      if(head&&source.split(head[0]).length===2)find=head[0];
+    }
+    if(type==='ADJACENT_DUPLICATE_EVENT_LISTENER'){
+      const lines=source.split(/\r?\n/),nl=source.includes('\r\n')?'\r\n':'\n',pairs=[];
+      for(let index=1;index<lines.length;index++){
+        const previous=lines[index-1],current=lines[index];
+        if(current.trim().length<24||current.trim()!==previous.trim()||
+           !/\.addEventListener\s*\(/.test(current)||
+           (replay.diagnosticLine!=null&&Number(replay.diagnosticLine)!==index+1)||
+           (needle&&needle!==current.trim()))continue;
+        pairs.push(previous+nl+current);
+      }
+      if(pairs.length===1)find=pairs[0];
+    }
+    if(['MISSING_VIEWPORT','ADJACENT_DUPLICATE_EVENT_LISTENER'].includes(type)&&!find)return null;
     if(type==='TOUCH_ACTION_UNSPECIFIED')find=interactiveCssDiagnosticAnchor(source);
     if(!find&&needle&&source.includes(needle))find=exactDiagnosticAnchor(source,needle);
     if(!find&&type==='INTERVAL_CLEANUP_RISK'&&source.includes('setInterval('))find=exactDiagnosticAnchor(source,'setInterval(');
@@ -940,7 +1048,13 @@ export function executeDeclaredNativeDccAuthoringVerification({cwd=process.cwd()
       const allowed=new Set(declaredGeneratedFiles);
       const escaped=afterStatus.filter(file=>!beforeStatus.includes(file)&&!allowed.has(file));
       if(escaped.length)throw new Error('NATIVE_DCC_CANDIDATE_SCOPE_ESCAPE:'+escaped.join(','));
-    }else if(JSON.stringify(afterStatus)!==beforeStatusKey)throw new Error('NATIVE_DCC_VERIFY_MUTATED_REPOSITORY:'+afterStatus.join(','));
+    }else if(JSON.stringify(afterStatus)!==beforeStatusKey){
+      // [DCC 오류 근거] 실행 전부터 더러웠던 작업 파일을 신규 변조로 오인하지 않는다.
+      // 검증 실패 권한은 유지하고, 이번 실행에서 추가/해제된 경로만 보고한다.
+      const added=afterStatus.filter(file=>!beforeStatus.includes(file));
+      const removed=beforeStatus.filter(file=>!afterStatus.includes(file));
+      throw new Error('NATIVE_DCC_VERIFY_MUTATED_REPOSITORY:added='+added.join(',')+';removed='+removed.join(','));
+    }
     const candidateUsable=results.length>0&&results.every(row=>row.candidateUsable===true);
     const first=results[0]||{};
     return Object.freeze({
@@ -2835,43 +2949,156 @@ export function deterministicRobloxNativeRepairCandidate({order={},sourceRoot=''
       }
     }
   }
-  // [복합 소스 개발] 증명된 독립 수정들을 한 원자적 후보로 조합한다.
-  // 범위가 겹치거나 원본에 정확히 1번 존재하지 않는 앵커는 제외하고,
-  // 생성된 묶음 전체를 기존 source/syntax/semantic 검증기에 다시 전달한다.
-  // 여러 수정을 한꺼번에 실패하더라도 아래 개별 후보 검증 경로는 남긴다.
+  // [함수별 작업 분해] 자연어에 명시된 실제 함수명만 기존 소스와 교차 확인한다.
+  // 이름이 없는 요구를 임의 함수로 매핑하거나 책임 파일 밖으로 쓰기 권한을 넓히지 않는다.
   const composedIntent=/(?:복합|복잡|여러|다중|동시|통합|묶음|자동.?개발|multi[- ]?file|multi[- ]?step|complex|batch|compose|integrat)/i.test(intent);
-  if(composedIntent&&candidates.length>=2){
-    const selected=[],occupied=new Map();
-    for(const raw of [...candidates].sort((a,b)=>(Number(a.deterministicPriority)||0)-(Number(b.deterministicPriority)||0))){
-      if(selected.length>=4)break;
-      if(!Array.isArray(raw.edits)||!raw.edits.length||raw.newFiles?.length||raw.replaceFiles?.length)continue;
-      const ranges=[],seenThisCandidate=new Map();
-      let disjoint=true;
-      for(const edit of raw.edits){
-        const original=sourceTexts.get(edit.path),find=edit.find;
-        if(typeof original!=='string'||typeof find!=='string'||!find||original.split(find).length!==2){disjoint=false;break;}
-        const start=original.indexOf(find),end=start+find.length;
-        const prior=[...(occupied.get(edit.path)||[]),...(seenThisCandidate.get(edit.path)||[])];
-        if(prior.some(row=>start<row.end&&end>row.start)){disjoint=false;break;}
-        ranges.push({path:edit.path,start,end});
-        seenThisCandidate.set(edit.path,[...(seenThisCandidate.get(edit.path)||[]),{start,end}]);
-      }
-      if(!disjoint)continue;
-      selected.push(raw);
-      for(const row of ranges)occupied.set(row.path,[...(occupied.get(row.path)||[]),row]);
+  const sourceFunctions=new Map();
+  // [역할 구분] 함수 이름이 없는 요청은 검증 가능한 기능 영역만 근거로 분해한다.
+  // 근거 없는 함수 추정이나 저장/서버 권한 변경을 허용하지 않는다.
+  const requestedRepairSystems=[
+    /(?:button|gui.?button|touch.?button|버튼|터치.?버튼)/i.test(intent)?'INPUT_BUTTON':null,
+    /(?:camera|카메라)/i.test(intent)?'CAMERA':null,
+    /(?:datastore|persist|저장|save)/i.test(intent)?'SAVE':null,
+    /(?:animation|motion|IK\b|관절|모션|애니메이션)/i.test(intent)?'MOTION':null,
+    /(?:round|terminal|escape|라운드|단말|탈출)/i.test(intent)?'ROUND':null,
+    /(?:viewport|scroll|스크롤)/i.test(intent)?'HUD_SCROLL':null,
+    /(?:cleanup|teardown|누수|연결.?정리)/i.test(intent)?'LIFECYCLE_CLEANUP':null
+  ].filter(Boolean);
+  const candidateSystems=raw=>{
+    const recipes=unique([
+      raw.deterministicRobloxNativeRepair,
+      raw.semanticGrounding?.originalRecipe,
+      ...(raw.semanticGrounding?.recipes||[])
+    ].map(clean).filter(Boolean));
+    const systems=new Set();
+    for(const name of recipes){
+      if(/(?:BUTTON|GUI_BINDING|TOUCH|MODAL_BACKDROP)/.test(name))systems.add('INPUT_BUTTON');
+      if(/CAMERA/.test(name))systems.add('CAMERA');
+      if(/(?:SAVE|PERSIST)/.test(name))systems.add('SAVE');
+      if(/(?:WILDLIFE|ACTOR_|MOTION|ANIMATION)/.test(name))systems.add('MOTION');
+      if(/(?:ROUND|ESCAPE)/.test(name))systems.add('ROUND');
+      if(/(?:SCROLL|VIEWPORT)/.test(name))systems.add('HUD_SCROLL');
+      if(/(?:CLEANUP|TEARDOWN)/.test(name))systems.add('LIFECYCLE_CLEANUP');
     }
-    if(selected.length>=2){
+    return [...systems].sort();
+  };
+  const functionEvidence=raw=>{
+    const rows=[],names=new Set();
+    for(const edit of raw.edits||[]){
+      const original=sourceTexts.get(edit.path),find=edit.find;
+      if(typeof original!=='string'||typeof find!=='string'||!find||original.split(find).length!==2)continue;
+      if(!sourceFunctions.has(edit.path)){
+        sourceFunctions.set(edit.path,inspectSourceFunctions(original,{language:'luau',maxFunctions:4096}));
+      }
+      const start=original.indexOf(find),end=start+find.length;
+      const covering=(sourceFunctions.get(edit.path)||[]).filter(fn=>
+        start>=fn.start&&end<=fn.end).sort((a,b)=>(a.end-a.start)-(b.end-b.start));
+      const owner=covering.length&&covering[0].name&&
+        !(covering.length>1&&covering[0].end-covering[0].start===covering[1].end-covering[1].start)
+        ?covering[0].name:null;
+      if(owner)names.add(owner);
+      rows.push({path:edit.path,responsibleFunction:owner,originalStart:start,originalEnd:end});
+    }
+    return{rows,names:[...names]};
+  };
+  let requestedFunctions=[];
+  if(composedIntent){
+    const found=new Set();
+    for(const [file,original] of sourceTexts){
+      if(!sourceFunctions.has(file))sourceFunctions.set(file,
+        inspectSourceFunctions(original,{language:'luau',maxFunctions:4096}));
+      for(const fn of sourceFunctions.get(file)||[]){
+        const name=clean(fn.name);
+        if(name.length<3||!new RegExp('(?:^|[^A-Za-z0-9_])'+regexEscape(name)+'(?=$|[^A-Za-z0-9_])','i').test(intent))continue;
+        found.add(name);
+      }
+    }
+    requestedFunctions=[...found].sort();
+  }
+  if(composedIntent&&candidates.length>=2){
+    const rawCandidates=[...candidates];
+    const fingerprints=new Set();
+    // [후보 비교] 우선 요청 함수 범위를 크게 만족하는 조합, 다음 최소 변경 조합.
+    // 겹치는 원본 앵커, 모호한 범위, 읽기 종속성이 검증되지 않은 후보는 제외한다.
+    for(const mode of ['FUNCTION_COVERAGE_FIRST','MINIMAL_ANCHOR_CHANGE']){
+      const rankedSource=[...rawCandidates].sort((a,b)=>{
+        const ac=functionEvidence(a),bc=functionEvidence(b);
+        const count=rows=>rows.names.filter(name=>requestedFunctions.includes(name)).length;
+        const aSize=(a.edits||[]).reduce((n,row)=>n+Buffer.byteLength(row.find)+Buffer.byteLength(row.replace),0);
+        const bSize=(b.edits||[]).reduce((n,row)=>n+Buffer.byteLength(row.find)+Buffer.byteLength(row.replace),0);
+        return mode==='FUNCTION_COVERAGE_FIRST'
+          ?(count(bc)-count(ac)||(Number(a.deterministicPriority)||0)-(Number(b.deterministicPriority)||0)||aSize-bSize)
+          :(aSize-bSize||(Number(a.deterministicPriority)||0)-(Number(b.deterministicPriority)||0));
+      });
+      const selected=[],occupied=new Map(),covered=new Set(),coveredSystems=new Set();
+      // [복합 후보 탐색] 같은 버튼 수정을 반복 선택하기보다 아직 빠진
+      // 요청 기능 영역과 함수를 채우는 실제 소스 후보를 우선 조합한다.
+      const remaining=[...rankedSource];
+      while(remaining.length&&selected.length<4){
+        if(requestedRepairSystems.length>=2||requestedFunctions.length>=2){
+          remaining.sort((a,b)=>{
+            const aSystem=candidateSystems(a).filter(name=>
+              requestedRepairSystems.includes(name)&&!coveredSystems.has(name)).length;
+            const bSystem=candidateSystems(b).filter(name=>
+              requestedRepairSystems.includes(name)&&!coveredSystems.has(name)).length;
+            const aFunction=functionEvidence(a).names.filter(name=>
+              requestedFunctions.includes(name)&&!covered.has(name)).length;
+            const bFunction=functionEvidence(b).names.filter(name=>
+              requestedFunctions.includes(name)&&!covered.has(name)).length;
+            return bFunction-aFunction||bSystem-aSystem||
+              (Number(a.deterministicPriority)||0)-(Number(b.deterministicPriority)||0);
+          });
+        }
+        const raw=remaining.shift();
+        if(!Array.isArray(raw.edits)||!raw.edits.length||raw.newFiles?.length||raw.replaceFiles?.length)continue;
+        const dependencies=unique([...raw.edits.map(row=>row.path),...(raw.readDependencies||[])]);
+        if(dependencies.some(path=>!sourceHashes.has(path)))continue;
+        const functionNames=functionEvidence(raw).names,repairSystems=candidateSystems(raw);
+        if(requestedFunctions.length>=2&&!functionNames.some(name=>
+          requestedFunctions.includes(name)&&!covered.has(name)))continue;
+        if(requestedRepairSystems.length>=2&&!repairSystems.some(name=>
+          requestedRepairSystems.includes(name)&&!coveredSystems.has(name)))continue;
+        const ranges=[],seenThisCandidate=new Map();
+        let disjoint=true;
+        for(const edit of raw.edits){
+          const original=sourceTexts.get(edit.path),find=edit.find;
+          if(typeof original!=='string'||typeof find!=='string'||!find||original.split(find).length!==2){disjoint=false;break;}
+          const start=original.indexOf(find),end=start+find.length;
+          const prior=[...(occupied.get(edit.path)||[]),...(seenThisCandidate.get(edit.path)||[])];
+          if(prior.some(row=>start<row.end&&end>row.start)){disjoint=false;break;}
+          ranges.push({path:edit.path,start,end});
+          seenThisCandidate.set(edit.path,[...(seenThisCandidate.get(edit.path)||[]),{start,end}]);
+        }
+        if(!disjoint)continue;
+        selected.push(raw);
+        for(const name of functionNames)covered.add(name);
+        for(const name of repairSystems)coveredSystems.add(name);
+        for(const row of ranges)occupied.set(row.path,[...(occupied.get(row.path)||[]),row]);
+        if((requestedFunctions.length<2||requestedFunctions.every(name=>covered.has(name)))&&
+          (requestedRepairSystems.length<2||requestedRepairSystems.every(name=>coveredSystems.has(name)))&&
+          (requestedFunctions.length>=2||requestedRepairSystems.length>=2))break;
+      }
+      if(selected.length<2)continue;
       const edits=selected.flatMap(row=>row.edits);
       const paths=unique([...selected.flatMap(row=>row.readDependencies||[]),...edits.map(row=>row.path)]);
+      const fingerprint=edits.map(row=>row.path+'\u0000'+row.find+'\u0000'+row.replace).join('\u0001');
+      if(fingerprints.has(fingerprint))continue;
+      fingerprints.add(fingerprint);
+      const functionUnits=selected.flatMap(row=>functionEvidence(row).rows);
       candidates.push({
         summary:'Vibe5.9 model-free composed native game source repair ('+selected.length+' independently grounded operations)',
         expectedEffect:'Apply disjoint existing source interventions atomically with whole-candidate semantic and syntax checks',
         edits,newFiles:[],replaceFiles:[],tests:[],deterministicPriority:-150,
         deterministicRobloxNativeRepair:'COMPOSED_SOURCE_GRAPH',
-        readDependencies:paths,dependencyHashes:Object.fromEntries(paths.map(file=>[file,sourceHashes.get(file)])),
+        readDependencies:paths,dependencyHashes:Object.fromEntries(paths.map(path=>[path,sourceHashes.get(path)])),
         semanticGrounding:{
           recipes:selected.map(row=>row.deterministicRobloxNativeRepair),
-          sourceFiles:paths,sourceBound:true,uniqueOriginalAnchors:true,
+          sourceFiles:paths,sourceFunctionUnits:functionUnits,
+          requestedFunctions,coveredFunctions:[...covered].sort(),
+          uncoveredFunctions:requestedFunctions.filter(name=>!covered.has(name)),
+          requestedRepairSystems,coveredRepairSystems:[...coveredSystems].sort(),
+          missingRepairSystems:requestedRepairSystems.filter(name=>!coveredSystems.has(name)),
+          compositionStrategy:mode,sourceBound:true,uniqueOriginalAnchors:true,
           noNewSaveKeys:true,modelUsed:false,runtimeVerified:false
         }
       });
@@ -2926,16 +3153,124 @@ export function deterministicRobloxNativeRepairCandidate({order={},sourceRoot=''
         originalEditCount:parts.length,functionCount:rewrites.length,
         exactFunctionRewrite:true,sourceBound:true,modelUsed:false,runtimeVerified:false}});
   }
-  // [코딩 엔진] 실제 소스 후보를 전부 비교하고 작은 수정부터 독립 검증한다.
-  // 첫 후보 실패가 다른 책임 함수/파일의 실행 가능한 후보까지 막지 않는다.
+  // [후보 선택] 기존 우선순위·스튜디오 원인 검증을 유지하되 명시된 함수
+  // 요구가 있을 때만 검증 대상 범위 충족률을 우선 비교한다. 통과는 실제 검증기로만 결정한다.
+  const candidateComparison=raw=>{
+    const units=functionEvidence(raw),touched=unique((raw.edits||[]).map(row=>row.path));
+    const coveredFunctions=requestedFunctions.filter(name=>units.names.includes(name));
+    const sourceSystems=candidateSystems(raw),coveredRepairSystems=requestedRepairSystems.filter(name=>sourceSystems.includes(name));
+    return{
+      functionCoverage:coveredFunctions.length,
+      repairSystemCoverage:coveredRepairSystems.length,requestedRepairSystemCount:requestedRepairSystems.length,
+      coveredRepairSystems,missingRepairSystems:requestedRepairSystems.filter(name=>!coveredRepairSystems.includes(name)),
+      sourceRepairSystems:sourceSystems,
+      requestedFunctionCount:requestedFunctions.length,
+      coveredFunctions,uncoveredFunctions:requestedFunctions.filter(name=>!coveredFunctions.includes(name)),
+      sourceFunctions:units.names,sourceFiles:touched,
+      sourceFunctionUnits:units.rows,
+      changedBytes:(raw.edits||[]).reduce((n,row)=>n+Buffer.byteLength(row.replace),0),
+      editCount:(raw.edits||[]).length,
+      sourceBound:true,qaStillRequired:true
+    };
+  };
+  // [Vibe5.9 인과 후보 비평] 원본과 메모리 안의 변경본으로 예상 효과를 대조한다.
+  // 실제 Studio 실행 증거는 여기서 만들 수 없으며, 검증에 실패한 근거는 다음 후보로 전달한다.
+  const causalReview=raw=>{
+    const changes=[],conflicts=[],occupied=new Map();
+    for(const edit of raw.edits||[]){
+      const original=sourceTexts.get(edit.path),find=String(edit.find??''),after=String(edit.replace??'');
+      if(typeof original!=='string'||!find||original.split(find).length!==2){
+        conflicts.push('SOURCE_ANCHOR_NOT_UNIQUE:'+edit.path);continue;
+      }
+      const start=original.indexOf(find),end=start+find.length;
+      if((occupied.get(edit.path)||[]).some(range=>start<range.end&&end>range.start)){
+        conflicts.push('CAUSAL_EDIT_OVERLAP:'+edit.path);continue;
+      }
+      occupied.set(edit.path,[...(occupied.get(edit.path)||[]),{start,end}]);
+      changes.push({path:edit.path,before:find,after,originalStart:start});
+    }
+    const systems=candidateSystems(raw),expectations=[];
+    // 실제 변경 구문에 검증 가능한 이전/이후 관계가 있는 경우만 예측 적중으로 기록한다.
+    for(const system of systems){
+      let observed=false,observable=false;
+      if(system==='INPUT_BUTTON'){
+        observable=true;
+        const studioBackdrop=unique([
+          raw.deterministicRobloxNativeRepair,raw.semanticGrounding?.originalRecipe,
+          ...(raw.semanticGrounding?.recipes||[])
+        ].map(clean)).includes('STUDIO_MCP_MODAL_BACKDROP_INPUT_SEPARATION');
+        const touchAction=unique([
+          raw.deterministicRobloxNativeRepair,raw.semanticGrounding?.originalRecipe,
+          ...(raw.semanticGrounding?.recipes||[])
+        ].map(clean)).includes('EXISTING_ACTION_NATIVE_TOUCH_BUTTONS');
+        observed=touchAction
+          ?changes.some(row=>row.before.includes(':BindAction(')
+            &&row.after===row.before.replace(/,\s*false\s*,/,', true,')
+            &&row.after!==row.before)
+          :studioBackdrop
+          ?changes.some(row=>row.before.includes('shade=Instance.new("TextButton")')
+            &&row.after.includes('shade=Instance.new("Frame")')
+            &&row.after.includes('OutsideActionsMenuClose'))
+            &&changes.some(row=>row.before.includes('shade.Activated:Connect(')
+              &&row.after.includes('outsideClose.Activated:Connect('))
+          :changes.some(row=>
+            row.after.includes('.Activated:Connect(')&&(
+              row.before.includes('.MouseButton1Click:Connect(')
+              ||!row.before.includes('.Activated:Connect(')
+            ));
+      }else if(system==='CAMERA'){
+        observable=true;
+        observed=changes.some(row=>row.before.includes('workspace.CurrentCamera')
+          &&row.after.includes('GetPropertyChangedSignal("CurrentCamera")')
+          &&row.after.includes(':Disconnect()'));
+      }
+      expectations.push({system,mode:observable?'SOURCE_COUNTERFACTUAL':'NATIVE_QA_REQUIRED',
+        sourceEffectObserved:observable?observed:null,actualRuntimeVerified:false});
+      if(observable&&!observed)conflicts.push('CAUSAL_EXPECTED_EFFECT_UNPROVEN:'+system);
+    }
+    // 기존 저장·서버 관련 변경은 추가적인 원본 계약과 기존 검증기가 담당한다.
+    return{
+      version:1,pass:conflicts.length===0,
+      observation:'STATIC_SOURCE_ONLY',actualRuntimeVerified:false,
+      interventionCount:changes.length,expectations,conflicts,
+      changedFiles:unique(changes.map(row=>row.path)),
+      negativeEffectsNotProven:['GAMEPLAY_BALANCE_UNCHANGED_AT_RUNTIME','SAVE_LOAD_UNCHANGED_AT_RUNTIME',
+        'MULTIPLAYER_AUTHORITY_UNCHANGED_AT_RUNTIME'],
+      canonicalQaStillRequired:true
+    };
+  };
   const ranked=[...new Map(candidates.map(candidate=>[rejectedSourcePatchFingerprint(candidate),candidate])).values()]
-    .sort((a,b)=>(Number(a.deterministicPriority)||0)-(Number(b.deterministicPriority)||0)
-      ||a.edits.reduce((n,row)=>n+Buffer.byteLength(row.find)+Buffer.byteLength(row.replace),0)
-      -b.edits.reduce((n,row)=>n+Buffer.byteLength(row.find)+Buffer.byteLength(row.replace),0));
-  const selection={version:2,mode:'SOURCE_GROUNDED_VERIFIED_SELECTION',candidateCount:ranked.length,
-    attempts:[],selectedFingerprint:null,runtimeVerified:false};
+    .sort((a,b)=>{
+      const ac=candidateComparison(a),bc=candidateComparison(b);
+      const coverage=composedIntent&&requestedFunctions.length>=2
+        ?bc.functionCoverage-ac.functionCoverage:0;
+      const systemCoverage=composedIntent&&requestedRepairSystems.length>=2
+        ?bc.repairSystemCoverage-ac.repairSystemCoverage:0;
+      return coverage||systemCoverage||(Number(a.deterministicPriority)||0)-(Number(b.deterministicPriority)||0)
+        ||(composedIntent?bc.sourceFunctions.length-ac.sourceFunctions.length:0)
+        ||ac.changedBytes-bc.changedBytes;
+    });
+  // [인과 가설] 정적 근거는 실행 성공이 아니다. 후보별 가설·불확실성만
+  // 작업 메모리에 보관하며 원본 코드/사적 추론은 기록하지 않는다.
+  const hypotheses=ranked.map(raw=>{
+    const comparison=candidateComparison(raw),review=causalReview(raw);
+    return{fingerprint:rejectedSourcePatchFingerprint(raw),
+      recipe:clean(raw.deterministicRobloxNativeRepair)||'SOURCE_INTERVENTION',
+      responsibleFiles:comparison.sourceFiles,sourceFunctions:comparison.sourceFunctions,
+      predictedSystems:comparison.sourceRepairSystems,
+      predictions:review.expectations.map(row=>({system:row.system,
+        sourceEffectObserved:row.sourceEffectObserved,mode:row.mode})),
+      unknownEffects:review.negativeEffectsNotProven,
+      evidenceKind:'SOURCE_STATIC_ONLY',status:'UNTESTED'};
+  });
+  const selection={version:5,mode:'SOURCE_GROUNDED_VERIFIED_SELECTION',candidateCount:ranked.length,
+    requestedFunctions,requestedRepairSystems,
+    comparisonPolicy:'FUNCTION_AND_SYSTEM_COVERAGE_THEN_SOURCE_PRIORITY_THEN_MINIMAL_CHANGE',
+    hypotheses,replans:[],attempts:[],selectedFingerprint:null,runtimeVerified:false};
+  const pending=[...ranked];
   const deadline=Date.now()+DEFAULT_TIMEOUT_MS;
-  for(const raw of ranked){
+  while(pending.length){
+    const raw=pending.shift();
     if(typeof candidateValidator==='function'&&Date.now()>=deadline){
       const error=new Error('ROBLOX_NO_MODEL_VALIDATION_BUDGET_EXHAUSTED');
       error.vibe2DeterministicSelection={...selection,status:'VALIDATION_BUDGET_EXHAUSTED'};
@@ -2944,9 +3279,13 @@ export function deterministicRobloxNativeRepairCandidate({order={},sourceRoot=''
     const fingerprint=rejectedSourcePatchFingerprint(raw);
     const paths=unique([...raw.edits.map(row=>row.path),...(raw.readDependencies||[])]);
     const decision={recipe:raw.deterministicRobloxNativeRepair,fingerprint,
-      sources:paths.map(file=>({path:file,sha256:raw.dependencyHashes?.[file]||sourceHashes.get(file)})),semanticGrounding:raw.semanticGrounding||null};
+      sources:paths.map(file=>({path:file,sha256:raw.dependencyHashes?.[file]||sourceHashes.get(file)})),
+      comparison:candidateComparison(raw),causalReview:causalReview(raw),semanticGrounding:raw.semanticGrounding||null};
+    let validatorExecuted=false;
     try{
-      if(typeof candidateValidator!=='function')return {...raw,deterministicSelection:{...selection,status:'SOURCE_GROUNDED_UNVALIDATED'}};
+      if(typeof candidateValidator!=='function')return {...raw,
+        causalReview:decision.causalReview,
+        deterministicSelection:{...selection,status:'SOURCE_GROUNDED_UNVALIDATED'}};
       for(const {path:file,sha256} of decision.sources){
         const current=path.resolve(sourceRoot,file);
         if(fs.lstatSync(current).isSymbolicLink()||!fs.realpathSync(current).startsWith(root+path.sep)
@@ -2954,10 +3293,28 @@ export function deterministicRobloxNativeRepairCandidate({order={},sourceRoot=''
           throw new Error('DETERMINISTIC_SOURCE_REVISION_CHANGED');
         }
       }
+      // [복합 요구 완결성] 일부 함수만 수리한 조합은 전체 요구를 충족한 후보로 채택하지 않는다.
+      // 기존 복구 경로에 정확한 실패 근거를 반환하고, 부분 수정의 통과 판정을 금지한다.
+      if(composedIntent&&requestedFunctions.length>=2&&decision.comparison.uncoveredFunctions.length)
+        throw new Error('DETERMINISTIC_FUNCTION_COVERAGE_INCOMPLETE');
+      if(composedIntent&&requestedRepairSystems.length>=2&&decision.comparison.missingRepairSystems.length)
+        throw new Error('DETERMINISTIC_REPAIR_SYSTEM_COVERAGE_INCOMPLETE');
+      if(!decision.causalReview.pass)
+        throw new Error('DETERMINISTIC_CAUSAL_EFFECT_UNPROVEN:'+decision.causalReview.conflicts.join('|'));
       const candidate=normalizeCandidate(raw,{target:'roblox',responsibleFiles,sourceRootRelative,allowFullRewrite:false});
       applyExactEdits(sourceRoot,candidate.edits,{dryRun:true});
+      validatorExecuted=true;
       const candidateValidation=candidateValidator(candidate);
-      if(candidateValidation?.pass!==true)throw new Error('DETERMINISTIC_CANDIDATE_VALIDATION_NOT_PASSED');
+      if(candidateValidation?.pass!==true){
+        // [인과 피드백] 검증기가 반환한 기계 판정 코드를 다음 가설에 전달한다.
+        // 임의 문장·예약된 무결성 오류 코드는 실제 원본 변경 근거로 위장하지 못한다.
+        const reported=clean(candidateValidation?.reasonCode||candidateValidation?.failureCode);
+        const reserved=new Set(['DETERMINISTIC_SOURCE_REVISION_CHANGED',
+          'SOURCE_REVISION_CHANGED','ROBLOX_NO_MODEL_VALIDATION_BUDGET_EXHAUSTED']);
+        const reason=/^[A-Z][A-Z0-9_]{0,79}$/.test(reported)&&!reserved.has(reported)
+          ?reported:'DETERMINISTIC_CANDIDATE_VALIDATION_NOT_PASSED';
+        throw new Error(reason);
+      }
       for(const {path:file,sha256} of decision.sources){
         const current=path.resolve(sourceRoot,file);
         if(fs.lstatSync(current).isSymbolicLink()||!fs.realpathSync(current).startsWith(root+path.sep)
@@ -2965,14 +3322,80 @@ export function deterministicRobloxNativeRepairCandidate({order={},sourceRoot=''
           throw new Error('DETERMINISTIC_SOURCE_REVISION_CHANGED');
         }
       }
-      selection.attempts.push({...decision,status:'VALIDATED'});
+      selection.attempts.push({...decision,status:'VALIDATED',
+        validationEvidence:'CANONICAL_CANDIDATE_VALIDATOR_PASS_RUNTIME_UNVERIFIED'});
+      const acceptedHypothesis=hypotheses.find(row=>row.fingerprint===fingerprint);
+      if(acceptedHypothesis)acceptedHypothesis.status='STATIC_AND_CANDIDATE_VALIDATED';
       selection.selectedFingerprint=fingerprint;
+      selection.selectedComparison=decision.comparison;
+      selection.selectedCausalReview=decision.causalReview;
+      selection.scopeComplete=(requestedFunctions.length>=2||requestedRepairSystems.length>=2)
+        &&decision.comparison.uncoveredFunctions.length===0&&decision.comparison.missingRepairSystems.length===0;
+      selection.scopeCompletionBasis=selection.scopeComplete?'SOURCE_FUNCTION_AND_REPAIR_SYSTEM_COVERAGE_ONLY':'NOT_PROVEN';
       return {...raw,normalizedCandidate:candidate,candidateValidation,
+        causalReview:decision.causalReview,
         deterministicSelection:{...selection,status:'CANDIDATE_VALIDATED'}};
     }catch(error){
-      const code=clean(error?.message).split(':')[0];
-      selection.attempts.push({...decision,status:'REJECTED',failureClass:generationFailureClass(error),
-        reasonCode:/^[A-Z][A-Z0-9_]{0,79}$/.test(code)?code:'CANDIDATE_VALIDATION_REJECTED'});
+      // [소스 무결성] 검증 중 해당 후보 원본이 바뀌면 즉시 중단한다.
+      // 검증 전 변경된 후보만 제외하고 미변경 책임 파일의 기존 복구 흐름은 보존한다.
+      const sourceDrift=decision.sources.some(({path:file,sha256})=>{
+        try{
+          const current=path.resolve(sourceRoot,file);
+          return !sha256||fs.lstatSync(current).isSymbolicLink()
+            ||!fs.realpathSync(current).startsWith(root+path.sep)
+            ||crypto.createHash('sha256').update(fs.readFileSync(current)).digest('hex')!==sha256;
+        }catch{return true;}
+      });
+      const errorParts=clean(error?.message).split(':');
+      const code=errorParts[0];
+      // [기계 실패 세부형] 코드 다음의 안전한 단일 식별자만 기록하고
+      // 경로·사용자 문장·검증기 원문은 학습 메모리에 복사하지 않는다.
+      const failureSubcode=!sourceDrift&&/^[A-Z][A-Z0-9_]{0,63}$/.test(errorParts[1]||'')
+        ?errorParts[1]:null;
+      const reasonCode=sourceDrift?'DETERMINISTIC_SOURCE_REVISION_CHANGED'
+        :/^[A-Z][A-Z0-9_]{0,79}$/.test(code)?code:'CANDIDATE_VALIDATION_REJECTED';
+      const failureClass=generationFailureClass(error);
+      const failed=sourceDrift?'SOURCE_REVISION_CHANGED'
+        :validatorExecuted?'CANONICAL_CANDIDATE_VALIDATOR_REJECTED':'SOURCE_PREFLIGHT_REJECTED';
+      selection.attempts.push({...decision,status:'REJECTED',failureClass,reasonCode,
+        failureSubcode,validationEvidence:failed});
+      const hypothesis=hypotheses.find(row=>row.fingerprint===fingerprint);
+      if(hypothesis)hypothesis.status=failed;
+      if(sourceDrift&&validatorExecuted){
+        const stale=new Error('DETERMINISTIC_SOURCE_REVISION_CHANGED');
+        stale.vibe2DeterministicSelection={...selection,status:'SOURCE_REVISION_CHANGED'};
+        throw stale;
+      }
+      // [실패 반영 재계획] 현재 소스에서 실제로 관측한 검증 실패가 있을 때
+      // 같은 책임 파일·같은 수리법의 반복 대신 겹치지 않는 대체안을 먼저 시험한다.
+      // 함수/기능 완결성 계약과 기존 검증기를 우회하지 않는다.
+      if(!validatorExecuted||!pending.length)continue;
+      const failureFiles=new Set(decision.comparison.sourceFiles);
+      const sourceDiversity=row=>candidateComparison(row).sourceFiles.filter(file=>!failureFiles.has(file)).length;
+      const recipeDiversity=row=>clean(row.deterministicRobloxNativeRepair)!==clean(decision.recipe)?1:0;
+      pending.sort((a,b)=>{
+        const ac=candidateComparison(a),bc=candidateComparison(b);
+        const functionCoverage=composedIntent&&requestedFunctions.length>=2
+          ?bc.functionCoverage-ac.functionCoverage:0;
+        const systemCoverage=composedIntent&&requestedRepairSystems.length>=2
+          ?bc.repairSystemCoverage-ac.repairSystemCoverage:0;
+        const sourceShift=sourceDiversity(b)-sourceDiversity(a);
+        return functionCoverage||systemCoverage||sourceShift
+          ||recipeDiversity(b)-recipeDiversity(a)
+          ||(Number(a.deterministicPriority)||0)-(Number(b.deterministicPriority)||0)
+          ||ac.changedBytes-bc.changedBytes;
+      });
+      const next=pending[0],nextComparison=candidateComparison(next);
+      selection.replans.push({
+        afterRejectedFingerprint:fingerprint,observedFailureCode:reasonCode,
+        observedFailureSubcode:failureSubcode,observedStage:failed,rejectedHypothesisId:fingerprint?.slice(0,16)||null,
+        nextHypothesisId:rejectedSourcePatchFingerprint(next)?.slice(0,16)||null,
+        nextRecipe:clean(next.deterministicRobloxNativeRepair),
+        nextResponsibleFiles:nextComparison.sourceFiles,
+        changedStrategy:sourceDiversity(next)>0?'ALTERNATIVE_SOURCE_OWNER':
+          recipeDiversity(next)?'ALTERNATIVE_REPAIR_RECIPE':'SAME_SCOPE_NEW_INTERVENTION',
+        qaRequired:true,sourceWrite:false,sourceRevisionAuthorityExpanded:false
+      });
     }
   }
   if(ranked.length&&typeof candidateValidator==='function'){
@@ -2989,9 +3412,23 @@ export function deterministicDiagnosticCandidate({exploration={},sourceRoot='',r
   if(!spec)return null;
   let replace='';
   if(spec.diagnosticType==='DOM_NULL_EVENT_BIND'){
-    const unsafe=/(document\.getElementById\s*\([^\n;]+\))\s*\.addEventListener\s*\(/;
+    const unsafe=/(document\.(?:getElementById|querySelector)\s*\([^\n;]+\))\s*\.addEventListener\s*\(/;
     if(!unsafe.test(spec.find))return null;
     replace=spec.find.replace(unsafe,(_match,call)=>call+'?.addEventListener(');
+  }else if(spec.diagnosticType==='DOM_EVENT_TARGET_MISMATCH'){
+    // [원인 직접 수정] 재진단이 확인한 유일한 HTML 버튼 ID만 소스 이벤트에 적용한다.
+    const found=diagnoseGame(sourceRoot,{maxIssues:Infinity}).issues.filter(row=>
+      row.type==='DOM_EVENT_TARGET_MISMATCH'&&row.file===spec.path&&row.needle===spec.diagnosticNeedle
+      &&(spec.diagnosticLine==null||Number(row.line)===Number(spec.diagnosticLine)));
+    if(found.length!==1||!spec.find.includes(found[0].needle))return null;
+    const wire=/document\.(getElementById|querySelector)\s*\(\s*(["'])(#?[A-Za-z][\w-]*)\2\s*\)\s*\.addEventListener\s*\(\s*(["'])click\4\s*,\s*([A-Za-z_$][\w$]*)\s*\)/;
+    const match=wire.exec(found[0].needle);
+    if(!match||match[1]!==found[0].lookupKind||match[5]!==found[0].callback)return null;
+    const expected=match[1]==='querySelector'?'#'+found[0].expectedId:found[0].expectedId;
+    const before='document.'+match[1]+'('+match[2]+match[3]+match[2]+')';
+    const after='document.'+match[1]+'('+match[2]+expected+match[2]+')';
+    if(before===after||spec.find.split(before).length!==2)return null;
+    replace=spec.find.replace(before,after);
   }else if(spec.diagnosticType==='INTERVAL_CLEANUP_RISK'){
     if(/\bclearInterval\s*\(/.test(spec.find))return null;
     const timerAssign=/([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)\s*=\s*setInterval\s*\(/;
@@ -3000,6 +3437,15 @@ export function deterministicDiagnosticCandidate({exploration={},sourceRoot='',r
     const timer=match[1];
     const cleanup="window.addEventListener('pagehide',()=>{if("+timer+"){clearInterval("+timer+");"+timer+"=null;}},{once:true}); ";
     replace=spec.find.replace(timerAssign,value=>cleanup+value);
+  }else if(spec.diagnosticType==='MISSING_VIEWPORT'){
+    if(!/^<head\b[^>]*>$/i.test(spec.find))return null;
+    replace=spec.find+'\n<meta name="viewport" content="width=device-width,initial-scale=1">';
+  }else if(spec.diagnosticType==='ADJACENT_DUPLICATE_EVENT_LISTENER'){
+    const lines=spec.find.split(/\r?\n/);
+    if(lines.length!==2||lines[0].trim()!==lines[1].trim()||
+       !/\.addEventListener\s*\(/.test(lines[0]))return null;
+    // [네이티브 중복 제거] 동일한 이벤트 연결문의 두 번째 행만 제거한다.
+    replace=lines[0];
   }else if(spec.diagnosticType==='TOUCH_ACTION_UNSPECIFIED'){
     if(/touch-action\s*:/i.test(spec.find))return null;
     if(spec.find==='<style>')replace='<style>\nbutton,[data-gameplay-action]{touch-action:manipulation;}';
@@ -3314,7 +3760,7 @@ export function buildDiagnosticFocusedReplaceOnlyPrompt(prompt,{exploration={},s
     :spec.diagnosticType==='TOUCH_ACTION_UNSPECIFIED'
       ?'HARD POSTCONDITION: replacement source must add a real touch-action: CSS declaration to the actual interactive control/arena selector while preserving intended page scrolling. Do not satisfy this with a comment or data attribute.'
       :spec.diagnosticType==='DOM_NULL_EVENT_BIND'
-        ?'HARD POSTCONDITION: directly repair the reproduced document.getElementById(...).addEventListener(...) chain. Preserve the event behavior but add a real null-safe guard or optional chaining so the unsafe direct chain is absent.'
+        ?'HARD POSTCONDITION: directly repair the reproduced document.getElementById/querySelector(...).addEventListener(...) chain. Preserve the event behavior but add a real null-safe guard or optional chaining so the unsafe direct chain is absent.'
         :'HARD POSTCONDITION: the replacement must directly eliminate the reproduced diagnostic target before any unrelated improvement.';
   return{
     spec,
@@ -3352,11 +3798,33 @@ export function evaluateDiagnosticPostcondition({candidate={},exploration={}}={}
   if(pass&&type==='INTERVAL_CLEANUP_RISK'&&!/\bclearInterval\s*\(/.test(changed)){pass=false;reason='CLEAR_INTERVAL_LIFECYCLE_MISSING';}
   if(pass&&type==='TOUCH_ACTION_UNSPECIFIED'&&!/touch-action\s*:/i.test(changed)){pass=false;reason='TOUCH_ACTION_POLICY_MISSING';}
   if(pass&&type==='DOM_NULL_EVENT_BIND'){
-    const unsafe=/document\.getElementById\s*\([^\n;]+\)\s*\.addEventListener\s*\(/;
+    const unsafe=/document\.(?:getElementById|querySelector)\s*\([^\n;]+\)\s*\.addEventListener\s*\(/;
     const targeted=targetEdits.some(row=>unsafe.test(String(row?.find??''))||clean(replay.diagnosticNeedle)&&String(row?.find??'').includes(clean(replay.diagnosticNeedle)));
     if(!targeted){pass=false;reason='DOM_NULL_EVENT_BIND_TARGET_NOT_REPAIRED';}
     else if(unsafe.test(changed)){pass=false;reason='DOM_NULL_EVENT_BIND_STILL_UNSAFE';}
     else if(!/\baddEventListener\s*\(/.test(changed)){pass=false;reason='DOM_EVENT_BEHAVIOR_NOT_PRESERVED';}
+  }
+  if(pass&&type==='DOM_EVENT_TARGET_MISMATCH'){
+    const wire=/document\.(getElementById|querySelector)\s*\(\s*(["'])(#?[A-Za-z][\w-]*)\2\s*\)\s*\.addEventListener\s*\(\s*(["'])click\4\s*,\s*([A-Za-z_$][\w$]*)\s*\)/;
+    const exact=targetEdits.some(row=>{
+      const original=wire.exec(String(row.find??'')),fixed=wire.exec(String(row.replace??''));
+      return original&&fixed&&original[1]===fixed[1]&&original[3]!==fixed[3]&&original[5]===fixed[5];
+    });
+    if(!exact){pass=false;reason='DOM_EVENT_TARGET_OR_CALLBACK_NOT_PRESERVED';}
+  }
+  if(pass&&type==='MISSING_VIEWPORT'){
+    const headChanged=targetEdits.some(row=>/<head\b/i.test(String(row?.find||'')));
+    if(!headChanged||!/<meta\b[^>]*name\s*=\s*["']viewport["'][^>]*content\s*=\s*["']width=device-width,initial-scale=1["']/i.test(changed)){
+      pass=false;reason='EXACT_VIEWPORT_TAG_MISSING';
+    }
+  }
+  if(pass&&type==='ADJACENT_DUPLICATE_EVENT_LISTENER'){
+    const exact=targetEdits.some(row=>{
+      const lines=String(row?.find??'').split(/\r?\n/);
+      return lines.length===2&&lines[0].trim().length>=24&&lines[0].trim()===lines[1].trim()&&
+        /\.addEventListener\s*\(/.test(lines[0])&&String(row?.replace??'').trim()===lines[0].trim();
+    });
+    if(!exact){pass=false;reason='DUPLICATE_LISTENER_EXACT_LINE_NOT_REMOVED';}
   }
   return{required:true,pass,type,file,reason,needle:clean(replay.diagnosticNeedle)||null,authorityExpanded:false};
 }
@@ -5499,7 +5967,7 @@ function visualCraftWorkerGuidance(order={},context={}){
     };
     const identity=clean(game?.visualIdentity||game?.identity||world?.theme||game?.genre||'EXISTING_GAME_STYLE');
     if(hud)nativeVisualSections.push(
-      'UI_LAYOUT_CRAFT: Implement a native ScreenGui hierarchy with one existing client owner, readable HUD counters near screen edges, a single high-priority action, contextual menus and modal focus restoration. Use UICorner, UIStroke, UIPadding, UIListLayout/UIGridLayout, UIScale or proportional UDim2 and UITextSizeConstraint only when the existing source supports them. Maintain 44px+ touch targets and reserved movement/jump/safe inset regions, layout long Korean text, and restore input on close. Simulator-style HUD counters may be icon-forward without boxing every value; stealth/horror UIs should remain minimal. Preserve existing callback and visibility state.');
+      'UI_LAYOUT_CRAFT: Implement a native ScreenGui hierarchy with one existing client owner, readable HUD counters near screen edges, a single high-priority action, contextual menus and modal focus restoration. Use UICorner, UIStroke, UIPadding, UIListLayout/UIGridLayout, UIScale or proportional UDim2 and UITextSizeConstraint only when the existing source supports them. Maintain 44px+ touch targets and reserved movement/jump/safe inset regions, layout long Korean text, and restore input on close. Simulator-style HUD counters may be icon-forward without boxing every value; stealth/horror UIs should remain minimal. Preserve existing callback and visibility state. When an approved RobloxCommonUI module is already imported, the existing CreatePanel({uiPlan=verifiedCraftPlan,onAction=existingGameCallback}) path can consume static Vibe design/font/action metadata in the same panel; otherwise edit the actual owner directly. Never invent action callbacks, install a second UI pipeline, or call the screen runtime-verified without Studio click/screenshot evidence.');
     if(inventory)nativeVisualSections.push(
       'INVENTORY_WINDOW_CRAFT: Prefer imported RobloxCommonUI.CreateInventoryFullScreen and its returned Sync(items) controller, which uses RobloxCommonUI.UpdateInventorySlot to bind actual item image, glyph, quantity, equipped, locked and rarity fields; never mutate server inventory. If not imported, implement in the existing authorized GUI renderer (or its approved slot): construct a single open/close panel with category tabs from ACTUAL item types, a search TextBox with GetPropertyChangedSignal("Text"), a scrolling item grid using UIGridLayout and AutomaticCanvasSize=Enum.AutomaticSize.Y only when no manual canvas sizing exists; use item cards with rarity badges and equipped labels from real inventory data. Add a selected-item detail pane (ViewportFrame only for an authorized model), empty state, back/close actions and consistent search/filter/sort without changing stored IDs. Selection is read-only; equip/delete/trade calls must use the EXISTING server-validated request and never duplicate RemoteEvents or inventory tables.');
     if(icon)nativeVisualSections.push(
@@ -5535,12 +6003,17 @@ function visualCraftWorkerGuidance(order={},context={}){
         :'Web 기존 Canvas/WebGL/DOM/animation frame 책임 함수에 연결하고 추가 렌더 루프나 그림자 pipeline은 만들지 않는다.',
     JSON.stringify({materialRecipes:craft.craftPlans.map(row=>row.materialRecipe),
       surfaceLayouts:craft.craftPlans.map(row=>({surface:row.surface,grammar:row.grammar,
-        layout:row.layout,focus:row.focus})),supportedEffects:craft.craftPlans[0]?.requiredPatterns||[]}),
+        layout:row.layout,focus:row.focus,
+        staticUiQuality:row.score?{score:row.score.score,issues:row.score.issues,
+          metrics:row.score.metrics,runtimeVerified:false}:null,
+        designTokens:row.design?.tokens||null,
+        actions:(row.controls||[]).filter(x=>x.actionId).map(x=>({id:x.id,label:x.label,actionId:x.actionId})),
+        viewport:row.viewport})),supportedEffects:craft.craftPlans[0]?.requiredPatterns||[]}),
     'F0와 이후 반복 BUILD_UP에서 같은 게임의 기존 그래픽/모션 책임 코드를 추적하고, 이전 검증된 시각 기준보다 약한 장면을 이번 허용된 책임 범위에서 실제 수정한다. 새 render loop, wrapper, 우회 stage는 만들지 않는다.',
     '해당 게임 스타일이 픽셀일 때만 지역별 타일 무늬·경계·식생·수면, nearest 픽셀 격자와 부드러운 카메라/이동을 결합한다. 3D/비픽셀 게임은 네이티브 모델·리그·머티리얼 품질을 심화한다.',
     '종별 idle/walk/run/turn/hit/death, foot sliding/문워크 방지, 장비별 windup/impact/recoil/recovery, 기존 적중 시점과 VFX/SFX/카메라 반응을 동기화한다. 같은 색·스탯만 바꾼 몹/무기 복제를 품질 개선으로 보지 않는다.',
     '모바일 터치/위험 예고를 가리지 않게 이펙트 밀도·드로우콜·메모리를 제한하고, 기존 HP·쿨다운·명중 판정·드롭·세이브·네트워크 권한을 유지한다. 실제 QA 근거 없이는 PASS라 하지 않는다.',
-    'For each actual UI surface present in the allowed source, implement the relevant visual behavior in that game client owner: frames/icons/fonts/spacing, damage numbers, tooltip placement, notice stacking, stateful icons, boss/status displays, and native 3D item preview when a verified model is actually available.',
+    'For each actual UI surface present in the allowed source, implement the relevant visual behavior in that game client owner: frames/icons/fonts/spacing, damage numbers, tooltip placement, notice stacking, stateful icons, boss/status displays, and native 3D item preview when a verified model is actually available. Consume surfaceLayouts.staticUiQuality/designTokens/actions as advice only; reject poor contrast, font hierarchy, text overflow, cramped touch, mismatched action IDs, and missing game-owned onAction. Web may reuse existing createWebPresentationController.updateUiSurface; Roblox may reuse imported RobloxCommonUI.CreatePanel({uiPlan,onAction}). Neither creates server authority, or proves actual touch/Studio QA.',
     'Use existing engine-native UI module and graphics runtime functions ONLY if actually imported/bound in the selected game source. Never treat a common library name as proof that the running game uses it; add the normal existing library binding within the authorized responsibility where necessary.',
     'Avoid fixed default themes, fabricated asset IDs, synthetic gameplay events, new parallel render loops, semantic HP changes, save changes, server-authority shifts or broad unrelated rewrites.',
     'Source owner edits must actually change rendered nodes or camera/model binding, not merely append descriptions or contract flags. Re-check portrait/landscape, touch input, popups on boundaries, duplicate event handling, reduced motion and runtime revision evidence.',
@@ -6733,6 +7206,8 @@ clean(order.target).toLowerCase()==='system'?'For system target, edit only exact
 clean(order.target).toLowerCase()==='web'?'For web target, stay inside the existing web-games/<game> root.':'',
 sourceRootBootstrap&&clean(order.target).toLowerCase()==='unity'?'UNITY WEB BOOTSTRAP: the project configuration and WebBuild.cs scaffold are supplied by the system. You MUST edit BOTH Assets/Scripts/GameCore.cs and Assets/Scripts/RuntimeBootstrap.cs from the exact provided stub text. Implement real approved gameplay, state, save meaning, mobile input, and QA markers in those existing files. Do not create HTML/Canvas source and do not return newFiles or replaceFiles.':'',
 'Read-only impact context may explain dependencies but MUST NOT be edited unless it is also listed in Allowed edit paths.',
+'QA SYNCHRONIZATION FOR EVERY SOURCE CHANGE: derive affected checks from the original work order and before/after behavior. If a regression test path is already writable, update stale structural checks AND add an executable independent behavior regression for new or changed behavior in that same candidate. Preserve existing passing tests, save and security invariants, failure cases, thresholds, and test execution. Never copy actual implementation outputs into expected results just to pass. If no test path is reserved, report the exact needed test scope in tests[]; do not claim a test was created or verified.',
+synchronizedQaPairScope({responsibleFiles,target:order.target,allowFullRewrite,bootstrap:sourceRootBootstrap}).required?'QA ATOMIC PAIR: the candidate must edit at least one reserved source file and its reserved regression test. The test must reproduce the old fault or distinguish the old behavior from the approved new behavior. Do not use skip, todo, only, empty assertions or weaken unrelated checks.':'',
 allowFullRewrite?'':'This is an implementation candidate. You MUST produce at least one real source change. Never return empty edits/newFiles/replaceFiles. When responsible files are listed, use an edits[] entry on an exact allowed path; copy find text exactly from the FILE block and make replace materially different.',
 focusedWebRepair&&!allowFullRewrite&&!motionUnit?'FOCUSED WEB REPAIR STREAM CONTRACT: put the edits array first. Emit the smallest single complete edits[0] object before optional summary/tests. The worker may stop generation immediately after one complete exact edit is available, so that first edit must independently satisfy the Goal and preserve unrelated behavior.':'',
 allowFullRewrite?'The replacement must be self-contained enough to run from the existing game root and must finish before the VIBE2_FILE_END marker.':order?.presentationQuality?.graphicsReplacement?.required===true?'GRAPHICS REPLACEMENT RESULT REPORT REQUIRED: graphicsReplacementReport.actualCount must equal replacementEvidence.length exactly. Every replacementEvidence item must name one real replacement with surface, exact touched relative path, an exact runtime bindingKey/identifier, reuseMode, and a short sourceEvidence snippet copied verbatim from NEW changed source for that path. bindingKey must literally occur inside sourceEvidence. Duplicate evidence, comments/markers, untouched paths, or a self-reported count without grounded source evidence cannot pass.':'',
@@ -6920,7 +7395,7 @@ export function evaluateSemanticDiffBudget({candidate={},editContract={},allowFu
   });
   // 기존 책임 그래프의 실제 함수 몸체를 비교한다. 근처에 책임 함수명이 있다는 이유로
   // 옆 함수의 변경을 통과시키지 않는다. 모델의 주장이나 주석은 검증 근거가 아니다.
-  const symbolMutationRows=[];
+  const symbolMutationRows=[],symbolInspectionGaps=[],ambiguousSymbolOwners=[];
   if(hardGate&&clean(sourceRoot)){
     const grouped=new Map();
     for(const edit of edits){
@@ -6932,9 +7407,14 @@ export function evaluateSemanticDiffBudget({candidate={},editContract={},allowFu
     const allowedSymbols=new Set([...primaryTargets,...dependent]);
     for(const [relative,rows] of grouped){
       try{
-        if(!relative||path.isAbsolute(relative)||relative.split(/[\\/]/).includes('..'))continue;
+        // [검증] 보호 모드에서는 파일/파서 증거가 누락된 편집을 추측으로 통과시키지 않는다.
+        if(!relative||path.isAbsolute(relative)||relative.split(/[\\/]/).includes('..')){
+          symbolInspectionGaps.push(relative+':INVALID_PATH');continue;
+        }
         const file=path.resolve(ownerRoot,relative);
-        if(!file.startsWith(ownerRoot+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())continue;
+        if(!file.startsWith(ownerRoot+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile()){
+          symbolInspectionGaps.push(relative+':MISSING_SOURCE');continue;
+        }
         const before=fs.readFileSync(file,'utf8');
         let after=before,exact=true;
         for(const edit of rows){
@@ -6942,10 +7422,21 @@ export function evaluateSemanticDiffBudget({candidate={},editContract={},allowFu
           if(!find||after.split(find).length!==2){exact=false;break;}
           after=after.replace(find,replace);
         }
-        if(!exact)continue; // 기존 exact-edit 검증 단계에서 별도로 거부한다.
+        if(!exact){
+          symbolInspectionGaps.push(relative+':NONEXACT_REPLAY');continue;
+        }
         const language=/\.lua[u]?$/i.test(relative)?'luau':/\.cs$/i.test(relative)?'csharp':'javascript';
         const existing=inspectSourceFunctions(before,{language}),proposed=inspectSourceFunctions(after,{language});
-        if(!existing.length&&!proposed.length)continue; // 미지원 문법은 근거 없이 심볼 PASS를 주장하지 않는다.
+        if(!existing.length&&!proposed.length){
+          symbolInspectionGaps.push(relative+':NO_FUNCTION_EVIDENCE');continue;
+        }
+        // [모호성] 이름만으로 선택하면 같은 이름의 두 책임 함수가 하나로 합쳐진다.
+        // 승인 함수 이름은 수정 전후 모두 유일해야 하며, 클래스·스코프를 추측하지 않는다.
+        for(const name of allowedSymbols){
+          if(existing.filter(row=>row.name===name).length>1||
+             proposed.filter(row=>row.name===name).length>1)
+            ambiguousSymbolOwners.push(relative+':'+name);
+        }
         const existingByName=new Map(existing.map(row=>[row.name,row]));
         const proposedByName=new Map(proposed.map(row=>[row.name,row]));
         const changedSymbols=unique([...existingByName.keys(),...proposedByName.keys()].filter(name=>{
@@ -6982,7 +7473,8 @@ export function evaluateSemanticDiffBudget({candidate={},editContract={},allowFu
         const unownedSourceMutation=nonOwnedSource(before,existing)!==nonOwnedSource(after,proposed);
         symbolMutationRows.push({path:relative,changedSymbols,unrelatedSymbols,unownedSourceMutation});
       }catch{
-        // 소스 검사 자체가 실패한 경우에도 함수 범위를 추측해 PASS로 만들지 않는다.
+        // [실패 폐쇄] 범위 검사 예외는 편집 승인 근거가 아니라 실패 사유다.
+        symbolInspectionGaps.push(relative+':PARSER_OR_READ_ERROR');
       }
     }
   }
@@ -6992,6 +7484,8 @@ export function evaluateSemanticDiffBudget({candidate={},editContract={},allowFu
   }
   const unapprovedSymbols=unique(symbolMutationRows.flatMap(row=>row.unrelatedSymbols.map(name=>row.path+':'+name)));
   const unownedSourcePaths=unique(symbolMutationRows.filter(row=>row.unownedSourceMutation).map(row=>row.path));
+  const unverifiedSymbolPaths=unique(symbolInspectionGaps);
+  const ambiguousSymbolPaths=unique(ambiguousSymbolOwners);
   const unprovenEdits=hardGate&&markers.length?editScopeRows.filter(row=>!row.touchesAllowedMarker):[];
   const protectedSaveKeys=unique(budget.saveKeysMustRemainCompatible||[]);
   const saveKeyViolations=[];
@@ -7008,12 +7502,15 @@ export function evaluateSemanticDiffBudget({candidate={},editContract={},allowFu
   if(hardGate&&unprovenEdits.length)violations.push('UNPROVEN_EDIT_SCOPE:'+unprovenEdits.map(row=>row.path).join(','));
   if(hardGate&&unapprovedSymbols.length)violations.push('UNRELATED_SYMBOL:'+unapprovedSymbols.join(','));
   if(hardGate&&unownedSourcePaths.length)violations.push('UNOWNED_SOURCE_MUTATION:'+unownedSourcePaths.join(','));
+  if(hardGate&&unverifiedSymbolPaths.length)violations.push('SYMBOL_INSPECTION_UNPROVEN:'+unverifiedSymbolPaths.join(','));
+  if(hardGate&&ambiguousSymbolPaths.length)violations.push('AMBIGUOUS_SYMBOL_OWNER:'+ambiguousSymbolPaths.join(','));
   if(!saveKeyMigrationAllowed&&saveKeyViolations.length)violations.push('SAVE_KEY_COMPATIBILITY:'+saveKeyViolations.join(','));
   if(!saveKeyMigrationAllowed&&saveContractMutations.length)violations.push('SAVE_CONTRACT_MUTATION:'+saveContractMutations.join(','));
   return{
     version:1,mode:hardGate?'HARD_ENFORCE':saveInvariantGate?'INVARIANT_ENFORCE':'OBSERVE_ONLY',hardGate,pass:violations.length===0,confidence,developmentMode:developmentMode||null,
     markerCount:markers.length,editCount:edits.length,touchedSystems,allowedSystems:[...allowedSystems],unexpectedSystems,
     unprovenEditPaths:unprovenEdits.map(row=>row.path),symbolMutationRows,unapprovedSymbols,unownedSourcePaths,
+    unverifiedSymbolPaths,ambiguousSymbolPaths,
     protectedSaveKeyCount:protectedSaveKeys.length,saveKeyViolations,saveContractMutations,
     saveKeyMigrationAllowed,saveContractInvariantEnforced:saveInvariantGate,violations,
     ambiguousClassificationObserved:!hardGate&&!saveInvariantGate,writableScopeExpansionAllowed:false,authorityExpanded:false
@@ -7401,9 +7898,22 @@ export function normalizeFocusedReplaceOnly(raw,spec={}){
   };
 }
 
+// [소스·검사 동시 생성] 이미 예약된 회귀검사만 같은 변경 후보에 포함한다.
+// 검사의 기대값을 소스에서 복사하거나 통과 기준을 완화하지 않는다.
+export function isReservedRegressionFile(file){
+  return /(?:^|\/)(?:qa|tests?|specs?|__tests__)\/.*\.(?:mjs|js|cjs|ts|tsx|lua|luau|cs|gd|py|cpp|cc)$/i.test(file)
+    ||/\.(?:test|spec)\.(?:mjs|js|cjs|ts|tsx|lua|luau|cs|gd|py|cpp|cc)$/i.test(file);
+}
+export function synchronizedQaPairScope({responsibleFiles=[],target='',allowFullRewrite=false,bootstrap=false}={}){
+  // Full seed/bootstrap has a separate fixed source-file contract.
+  const tests=unique(responsibleFiles).filter(isReservedRegressionFile);
+  const source=unique(responsibleFiles).filter(f=>!isReservedRegressionFile(f));
+  return {tests,source,required:!allowFullRewrite&&!bootstrap&&tests.length>0&&source.length>0,
+    target:clean(target),scopeExpanded:false};
+}
+
 export function systemAtomicPairCompletionSpec(prompt,{responsibleFiles=[],sourceRoot='',partialCandidate=null,multiFilePairRequired=false}={}){
-  const sourceFiles=unique(responsibleFiles).filter(file=>!/^qa\/.+\.test\.(?:mjs|js|cjs)$/i.test(file));
-  const testFiles=unique(responsibleFiles).filter(file=>/^qa\/.+\.test\.(?:mjs|js|cjs)$/i.test(file));
+  const {source:sourceFiles,tests:testFiles}=synchronizedQaPairScope({responsibleFiles});
   if(!partialCandidate||(!multiFilePairRequired&&(!sourceFiles.length||!testFiles.length)))return null;
   const touched=new Set(unique([
     ...(partialCandidate.edits||[]).map(row=>row.path),
@@ -7442,11 +7952,11 @@ export function buildSystemAtomicPairCompletionPrompt(prompt,{error=null,respons
     ?'Complete the missing Unity game-source file. Connect it to the preserved counterpart using the same state, method names and existing save contract. The final candidate must change BOTH required files and pass all original checks.'
     :completion.missingRole==='regression-test'
     ?'Complete only the missing causal regression-test side. The replacement must assert the repaired behavior so the base failure is reproduced and the repaired source passes.'
-    :'Complete only the missing responsible system-source side. The replacement must repair the structural cause covered by the preserved regression-test candidate.';
+    :'Complete only the missing responsible source side. The replacement must repair the structural cause covered by the preserved regression-test candidate.';
   return{
     ...completion,
     prompt:[
-      'You are the Vibe2 system atomic-pair completion worker. Return JSON only.',
+      'You are the Vibe2 source and QA atomic-pair completion worker. Return JSON only.',
       goal,
       buildUpDirectiveBlockFromPrompt(raw),
       reason?'Previous failure: '+reason:'',
@@ -7690,7 +8200,7 @@ export function buildGenerationRetryPrompt(prompt,{allowFullRewrite=false,error=
       ?'Return exactly one JSON object whose only top-level key is "edits", containing exactly one edit. The single replace block may be larger, but it MUST implement a coherent game-relevant Roblox visual domain plus style and mandatory native motion in coherent executable source at the exact visual owner anchor. Additional visual domains are allowed without an upper limit. Copy path/find exactly; no placeholders, markdown, or extra keys.'
       :'Return exactly one minimal JSON object whose only top-level key is "edits", containing exactly one edit. Copy edits[0].path exactly from Allowed edit paths and edits[0].find exactly from one provided editable source anchor. Write the actual replacement source in edits[0].replace. Never emit template tokens or placeholder path/find/replace values. Do not include summary, expectedEffect, tests, newFiles, replaceFiles, markdown, comments, or extra keys.')
     :(systemCausalTestRequired||systemSyntaxInvalid||systemAtomicPairRequired)
-      ?'Return one strict JSON object with an "edits" array containing at least two exact edits: one for the responsible non-QA system source and one for the responsible qa/*.test.js|mjs|cjs regression file. Both paths and find strings must be copied exactly from editable FILE blocks. The test edit must encode the causal regression so the base fails and the repaired candidate passes.'
+      ?'Return one strict JSON object with an "edits" array containing at least two exact edits: one for the responsible non-QA source and one for the reserved regression test file Both paths and find strings must be copied exactly from editable FILE blocks. The test edit must encode the causal regression so the base fails and the repaired candidate passes.'
       :'Return one strict JSON object only. Use double quotes for every key and string. Escape newlines and quotes inside replacement text. No markdown, comments, trailing commas, or JavaScript object syntax.');
   const correction=allowFullRewrite
     ? [
@@ -7803,7 +8313,7 @@ export function buildGenerationRetryPrompt(prompt,{allowFullRewrite=false,error=
       'Every edits[].path MUST be one exact path from Allowed edit paths.',
       'Every edits[].find MUST be copied character-for-character from one provided EDITABLE FILE block and occur exactly once.',
       multiFilePairRequired?'UNITY WEB BOOTSTRAP PAIR CONTRACT: return at least one exact edits[] entry for EACH Allowed edit path. GameCore.cs and RuntimeBootstrap.cs must both change in the same candidate. Do not use newFiles or replaceFiles.':'',
-      systemAtomicPairRequired?'SYSTEM ATOMIC PAIR CONTRACT: change both the responsible system source and causal regression test in one candidate.':'',
+      systemAtomicPairRequired?'SOURCE AND QA ATOMIC PAIR CONTRACT: change both the responsible source and causal regression test in one candidate.':'',
       ...boundedSections,
       'Return one strict JSON object only. Use double quotes for every key and string. No markdown, comments, placeholders, trailing commas, or extra prose.'
     ].filter(Boolean).join('\n\n');
@@ -7871,7 +8381,7 @@ export function modelResponseComplete(output,mode='JSON_EDIT'){
     return Boolean(parsed&&typeof parsed==='object'&&!Array.isArray(parsed));
   }catch{return false;}
 }
-export async function generateCandidateWithRecovery({prompt,model,responseFile='',responseFiles=[],allowFullRewrite,target,responsibleFiles,sourceRootRelative,sourceRoot='',focusedWebRepair=false,exploration=null,minFullRewriteBytes=MIN_FULL_REWRITE_BYTES,candidateValidator=null,candidateVariant='primary',systemAtomicPairRequired=false,multiFilePairRequired=false,verifiedExternalLearningContract=null,singleMotionWorkUnit=false,focusedDevelopmentBudget=null}={}){
+export async function generateCandidateWithRecovery({prompt,model,responseFile='',responseFiles=[],allowFullRewrite,target,responsibleFiles,sourceRootRelative,sourceRoot='',focusedWebRepair=false,exploration=null,minFullRewriteBytes=MIN_FULL_REWRITE_BYTES,candidateValidator=null,candidateVariant='primary',systemAtomicPairRequired=false,multiFilePairRequired=false,verifiedExternalLearningContract=null,singleMotionWorkUnit=false,focusedDevelopmentBudget=null,specialistTask='',specialistFiles=[],specialistDepartment='',verifiedOutcomes=[]}={}){
   const blueprintFields=requiredBlueprintFieldsFromPrompt(prompt);
   let lastError=null;
   let lastRaw='';
@@ -7987,7 +8497,10 @@ export async function generateCandidateWithRecovery({prompt,model,responseFile='
     const robloxAssetAdaptationTask=!allowFullRewrite&&/Engine:\s*roblox/i.test(String(prompt??''))&&/(?:\[PRESENTATION_PASS:ASSET_ADAPTATION\]|pass=ASSET_ADAPTATION)/i.test(String(prompt??''));
     const priorFailureClass=generationFailureClass(lastError);
     const failureRepeatCount=priorFailureClass?failureHistory.filter(value=>value===priorFailureClass).length:0;
-    const repeatedFailureShiftEligible=!allowFullRewrite&&failureRepeatCount>=2&&['EDIT_MATCH','STUDIO_QUALITY_DELTA','ROBLOX_VISUAL_DOMAINS','ROBLOX_VISUAL_MOTION','SELF_REVIEW'].includes(priorFailureClass);
+    // [로블록스 자동복구] 동일 실패 2회면 기존 책임 함수 안에서 다른 정확 앵커로 전환한다.
+    const repeatedFailureShiftEligible=!allowFullRewrite&&failureRepeatCount>=2
+      &&(['EDIT_MATCH','STUDIO_QUALITY_DELTA','ROBLOX_VISUAL_DOMAINS','ROBLOX_VISUAL_MOTION','SELF_REVIEW'].includes(priorFailureClass)
+        ||(target==='roblox'&&['ROBLOX_STRUCTURAL_CONTINUITY','DIAGNOSTIC_POSTCONDITION','NO_OP'].includes(priorFailureClass)));
     if(repeatedFailureShiftEligible){
       const shiftKey=priorFailureClass+':'+failureRepeatCount;
       if(repeatedFailureShiftKey!==shiftKey){
@@ -8128,7 +8641,8 @@ export async function generateCandidateWithRecovery({prompt,model,responseFile='
     for(const label of ['ROBLOX BUILD UP OPTIMIZATION','PRODUCTION REQUEST CONTRACT','ASSET IMPLEMENTATION CONTRACT','APPLY USABLE ASSETS FIRST','PRECISION PRODUCTION CHAIN','IMAGE ASSET OBSERVATION','ASSET DETAIL REPAIR','RUNTIME VISUAL REVIEW','RUNTIME VISUAL REPAIR','SINGLE MOTION WORK UNIT','INTERNAL MOTION COACHING','ROBLOX SOURCE COACHING','INTERNAL ASSET TEACHER PRACTICE']){
       const block=prompt.match(new RegExp('\\['+label+' BEGIN\\][\\s\\S]*?\\['+label+' END\\]'))?.[0]||'';
       if(!block||attemptPrompt.includes(block))continue;
-      const retryBlock=['ROBLOX BUILD UP OPTIMIZATION','PRODUCTION REQUEST CONTRACT','ASSET IMPLEMENTATION CONTRACT','APPLY USABLE ASSETS FIRST','RUNTIME VISUAL REPAIR','PRECISION PRODUCTION CHAIN','SINGLE MOTION WORK UNIT','INTERNAL MOTION COACHING','ROBLOX SOURCE COACHING','INTERNAL ASSET TEACHER PRACTICE'].includes(label)?block:retry?boundedLargeExcerpt(block,RETRY_OBSERVATION_CHUNK_BYTES).content:block;
+      // 국소 자산 수리는 원본 해시·부위·편집 잠금이 필수 실행 계약이므로 재시도에도 전체 보존한다.
+      const retryBlock=['ROBLOX BUILD UP OPTIMIZATION','PRODUCTION REQUEST CONTRACT','ASSET IMPLEMENTATION CONTRACT','APPLY USABLE ASSETS FIRST','ASSET DETAIL REPAIR','RUNTIME VISUAL REPAIR','PRECISION PRODUCTION CHAIN','SINGLE MOTION WORK UNIT','INTERNAL MOTION COACHING','ROBLOX SOURCE COACHING','INTERNAL ASSET TEACHER PRACTICE'].includes(label)?block:retry?boundedLargeExcerpt(block,RETRY_OBSERVATION_CHUNK_BYTES).content:block;
       attemptPrompt+='\n'+retryBlock;
       if(retry&&retryBlock!==block)console.log(`VIBE2_RETRY_OBSERVATION_COMPACTED=${label}:${Buffer.byteLength(block,'utf8')}->${Buffer.byteLength(retryBlock,'utf8')}`);
     }
@@ -8141,7 +8655,7 @@ export async function generateCandidateWithRecovery({prompt,model,responseFile='
     // 원본 작업 주문·검증 계약은 보존하고 모델 참고 문맥만 명시적 발췌로 전달한다.
     // 수정 경로·정확 소스 앵커·검증된 학습·단일 모션 작업 계약은 이 대상에 포함하지 않는다.
     if(sourceCandidatePressureInitial){
-      for(const label of ['ASSET IMPLEMENTATION CONTRACT','IMAGE ASSET OBSERVATION','ASSET DETAIL REPAIR','RUNTIME VISUAL REVIEW']){
+      for(const label of ['ASSET IMPLEMENTATION CONTRACT','IMAGE ASSET OBSERVATION','RUNTIME VISUAL REVIEW']){
         const begin='['+label+' BEGIN]',end='['+label+' END]';
         let cursor=0;
         while(cursor<attemptPrompt.length){
@@ -8195,7 +8709,10 @@ export async function generateCandidateWithRecovery({prompt,model,responseFile='
       }
       // 이번 요청의 무출력 시간 초과를 이전 응답의 출력으로 잘못 기록하지 않는다.
       lastRaw='';
-      const raw=await requestLocalModel(attemptPrompt,{model,responseFile:fake,maxPredict,timeoutMs,firstOutputTimeoutMs,contextWindow,temperature,completionMode,rejectSourceControlTokens:target==='roblox'&&completionMode==='JSON_REPLACE_ONLY'});
+      const raw=await requestLocalModel(attemptPrompt,{model,responseFile:fake,maxPredict,timeoutMs,
+        firstOutputTimeoutMs,contextWindow,temperature,completionMode,
+        rejectSourceControlTokens:target==='roblox'&&completionMode==='JSON_REPLACE_ONLY',
+        specialistTask,specialistFiles,specialistDepartment,verifiedOutcomes});
       lastRaw=raw;
       const fullWebClosedHtmlEarlyStop=completionMode==='FULL_WEB'
         && String(raw).trimStart().startsWith(FULL_FILE_PREFIX)
@@ -8246,6 +8763,17 @@ export async function generateCandidateWithRecovery({prompt,model,responseFile='
       }
       lastRejectedCandidate=candidate;
       attemptCandidate=candidate;
+      // [중복 실패 차단] 정규화 후 실제 소스 수정 내용이 이전에 거절된 후보와 같다면
+      // 동일한 QA를 다시 실행하지 않는다. 그 실패 근거를 그대로 보존해 다음 전략을 선택한다.
+      // 원본 소스는 이 단계에서 변경되지 않으며, 검증 통과로 절대 승격하지 않는다.
+      if(!allowFullRewrite){
+        const fingerprint=rejectedSourcePatchFingerprint(candidate);
+        const rejected=fingerprint?rejectedPatchHistory.get(fingerprint):null;
+        if(rejected?.error){
+          console.log('VIBE2_REPEAT_REJECTED_PATCH_SKIP_QA='+attempt+':fingerprint='+fingerprint.slice(0,16));
+          throw new Error(clean(rejected.error.message)||'REPEATED_REJECTED_SOURCE_PATCH');
+        }
+      }
       if(candidate.edits.length&&sourceRoot&&fs.existsSync(sourceRoot))applyExactEdits(sourceRoot,candidate.edits,{dryRun:true});
       lastCandidateValidation=typeof candidateValidator==='function'?candidateValidator(candidate):null;
       return {candidate,candidateValidation:lastCandidateValidation,generation:{attempts:attempt,recoveryUsed:retry,verifiedExternalLearningPromptChecks,verifiedExternalLearningPromptAllAttempts:(verifiedExternalLearningContract?.required!==true)||verifiedExternalLearningPromptChecks===attempt,robloxFullGraphicsInitialPackage:robloxGraphicsInitial,robloxRebuildFocused,initialPromptBytes:Buffer.byteLength(prompt,'utf8'),requestPromptBytes:attemptPromptBytes,robloxZeroOutputTimeoutFocusedRecovery:robloxZeroOutputTimeoutFocusedRecoveryActive,robloxTimeoutRecoveryEscalatedFullGraphics,partialTimeoutRecovery:Boolean(streamedPartialEdit)&&!focusedFirstEditEarlyStop,streamedPartialEditRecovery:Boolean(streamedPartialEdit),focusedFirstEditEarlyStop:Boolean(streamedPartialEdit)&&focusedFirstEditEarlyStop,focusedFinalRetry:focusedFinal,focusedReplaceOnly:focusedReplaceOnly!=null,systemAtomicPairCompletion:systemAtomicPairCompletion!=null,gameSourcePairCompletion:multiFilePairRequired&&systemAtomicPairCompletion!=null,truncatedOutputCreditUsed,focusedFirstAttemptFastPath:focusedWebRepair&&attempt===1&&focusedReplaceOnly!=null,malformedFastEscalation,focusedReplaceAnchorRotations,focusedReplaceNoOpCreditUsed,studioCausalRecoveryCreditUsed,repeatedFailureStrategyShifts,repeatedRejectedPatchCount,repeatedRejectedPatchStrategyShifts,repeatedRejectedPatchGuidanceCount,rejectedPatchFingerprintCount:rejectedPatchHistory.size,failureHistory:[...failureHistory],focusedWebRepair,fullWebClosedHtmlEarlyStop,fullWebFinalAdditiveExpansion:expansionMode&&attempt===maxAttempts,fullWebAdditiveAttemptCreditUsed:additiveAttemptCreditUsed,fullWebProgressCreditCount,fullWebProgressCreditUsed:fullWebProgressCreditCount>0,missingPathRecoveries,baseAttemptBudget:baseMaxAttempts,effectiveAttemptBudget:maxAttempts,fullWebRetryPromptCompacted:allowFullRewrite&&retry,fullWebRetryPromptBytes:allowFullRewrite&&retry?attemptPromptBytes:0,fullWebExpansionStages:expansionStages,fullWebExpansionDocumentSeedRecoveries:expansionDocumentSeedRecoveries,fullWebFallbackBestPartialBytes:Buffer.byteLength(bestFullWebFallbackRaw,'utf8'),intermediateGrowthBytes:[...intermediateGrowthBytes],repeatedIntermediateOutputs,expansionStageTargets:[...expansionStageTargets],mode:allowFullRewrite?'FULL_WEB':'JSON_EDIT',maxPredict,timeoutMs,contextWindow,temperature,completionMode}};
@@ -8261,9 +8789,9 @@ export async function generateCandidateWithRecovery({prompt,model,responseFile='
       if(!allowFullRewrite&&attemptCandidate){
         const fingerprint=rejectedSourcePatchFingerprint(attemptCandidate);
         if(fingerprint){
-          const previous=rejectedPatchHistory.get(fingerprint)||0;
-          const count=previous+1;
-          rejectedPatchHistory.set(fingerprint,count);
+          const previous=rejectedPatchHistory.get(fingerprint);
+          const count=(previous?.count||0)+1;
+          rejectedPatchHistory.set(fingerprint,{count,error:previous?.error||error});
           lastRepeatedRejectedPatch=count>=2?{fingerprint,count,failureClass}:null;
           if(count>=2){
             repeatedRejectedPatchCount+=1;
@@ -8510,7 +9038,8 @@ export async function generateCandidateWithRecovery({prompt,model,responseFile='
   }
   throw lastError||new Error('candidate generation failed');
 }
-export async function requestLocalModel(prompt,{model=DEFAULT_MODEL,responseFile='',images=[],maxPredict=DEFAULT_MAX_PREDICT,timeoutMs=DEFAULT_TIMEOUT_MS,firstOutputTimeoutMs=MODEL_FIRST_OUTPUT_TIMEOUT_MS,contextWindow=0,temperature=.08,completionMode='JSON_EDIT',rejectSourceControlTokens=false}={}){
+export async function requestLocalModel(prompt,{model=DEFAULT_MODEL,responseFile='',images=[],maxPredict=DEFAULT_MAX_PREDICT,timeoutMs=DEFAULT_TIMEOUT_MS,firstOutputTimeoutMs=MODEL_FIRST_OUTPUT_TIMEOUT_MS,contextWindow=0,temperature=.08,completionMode='JSON_EDIT',rejectSourceControlTokens=false,
+  specialistTask='',specialistFiles=[],specialistDepartment='',verifiedOutcomes=[]}={}){
   const provider=clean(process.env.VIBE2_GAME_SOURCE_PROVIDER||'GEMINI_API').toUpperCase();
   // Strictly test-only fixtures. Live candidates must come from a selected provider.
   if(clean(responseFile)){
@@ -8540,11 +9069,22 @@ export async function requestLocalModel(prompt,{model=DEFAULT_MODEL,responseFile
     throw new Error('VIBE4_EXTERNAL_AI_DISABLED:NO_REMOTE_MODEL_REQUEST');
   if(images.length)throw new Error('GEMINI_IMAGE_INPUT_ADAPTER_NOT_VERIFIED');
   const key=clean(process.env.GEMINI_API_KEY);
-  if(!key)throw Object.assign(new Error('GEMINI_API_KEY_MISSING_NO_LOCAL_FALLBACK'),{vibe2InfrastructureFailure:true});
+  // [무료 충원] 제미나이 키 부재 시에도 이미 승인된 무료 모델이 있으면 기존 요청기에 위임한다.
+  // 아무 무료 모델도 없을 때는 종전과 동일하게 실패하며 유료/로컬 경로는 열지 않는다.
+  const eligible=selectVibe59FreeExperts({department:specialistDepartment||'DEVELOPMENT',
+    taskText:specialistTask||String(prompt).slice(0,1600),
+    responsibleFiles:specialistFiles,env:{...process.env,GEMINI_API_KEY:key},
+    includeUnconfigured:true});
+  if(!key&&!eligible.expertCandidates.some(row=>row.available))
+    throw Object.assign(new Error('GEMINI_API_KEY_MISSING_NO_LOCAL_FALLBACK'),
+      {vibe2InfrastructureFailure:true});
   const {text}=await requestGeminiFreePair({
     apiKey:key,
     contents:[{role:'user',parts:[{text:String(prompt)}]}],
-    maxOutputTokens:maxPredict,timeoutMs,temperature
+    maxOutputTokens:maxPredict,timeoutMs,temperature,preferredRole:'CODE_REPAIR',
+    specialistDepartment:specialistDepartment||'DEVELOPMENT',
+    specialistTask:specialistTask||String(prompt).slice(0,1600),
+    specialistFiles,verifiedOutcomes
   });
   if(rejectSourceControlTokens&&completionMode==='JSON_REPLACE_ONLY'&&(/no_think|think|```/i).test(text))
     throw new Error('ROBLOX_SOURCE_STRUCTURAL_CONTINUITY:MODEL_CONTROL_TOKEN:STREAM_OUTPUT');
@@ -8965,6 +9505,27 @@ export async function runVibe2SourceWorker({cwd=process.cwd(),workOrderFile='.vi
   const sourceRootRelative=assertSourceRoot(order?.source?.root,target,order);
   const sourceRoot=path.resolve(cwd,sourceRootRelative);
   const responsibleFiles=normalizeResponsibleFiles(order,sourceRootRelative,target);
+  // [Vibe5.9 전문 배정] 실제 사용자 목표와 원본 책임 파일만 입력해 모델을 선택한다.
+  // 기존 부서 학습 장부의 독립 QA 근거만 후보 점수에 반영하며 기록을 변경하지 않는다.
+  const specialistTask=clean(order.selectedTask?.goal||order.originalGoal||order.goal).slice(0,1600);
+  const specialistFiles=responsibleFiles;
+  const specialistDepartment='AUTO';
+  const specialistRoute=selectVibe59FreeExperts({department:specialistDepartment,
+    taskText:specialistTask,responsibleFiles:specialistFiles,includeUnconfigured:true});
+  const specialistRole=['NPC','WORLD','UI','MOTION','GRAPHICS'].includes(specialistRoute.domain)
+    ?'graphics':({PLANNING:'planning',QA:'qa',BALANCE:'balance'}[specialistRoute.domain]||'development');
+  const learned=selectVerifiedDepartmentLearning(
+    readJson(path.join(cwd,'department-experience.json'),{}),
+    {role:specialistRole,gameId:order.gameId,gameSlug:order.gameSlug,
+      sourcePath:sourceRootRelative,workLane:order.workLane||'FULL'},24);
+  const verifiedOutcomes=learned.filter(row=>row?.verified===true&&
+    row?.independentQa==='PASS'&&row?.provider&&row?.model&&
+    row.sourceRevision&&['SUCCESS','FAILURE'].includes(row.outcome))
+    .map(row=>({verified:true,independentQa:'PASS',sourceRevision:row.sourceRevision,
+      provider:row.provider,model:row.model,role:row.role,
+      specialistDomain:row.specialistDomain,outcome:row.outcome}));
+  console.log('VIBE59_GAME_SOURCE_SPECIALIST='+specialistRoute.domain+
+    ':VERIFIED_HISTORY='+verifiedOutcomes.length);
   // Existing Vibe agent assignment is checked before generation or candidate writes.
   const agentHandoffPreflight=order?.agentHandoff
     ?assertVibeAgentHandoffScope({plan:order.agentHandoff,task:order.selectedTask||{id:order.taskId,gameId:order.gameId,target:order.target},
@@ -9206,12 +9767,11 @@ export async function runVibe2SourceWorker({cwd=process.cwd(),workOrderFile='.vi
   if(robloxSourceCoaching.evidence.retrieved)console.log('VIBE2_ROBLOX_SOURCE_COACHING='+JSON.stringify(robloxSourceCoaching.evidence));
   const prompt=buildPrompt(order,context,responsibleFiles,{allowFullRewrite,exploration,sourceRootBootstrap:bootstrap,focusedWebRepair,verifiedExternalLearningContract,motionCoaching,robloxSourceCoaching});
   const editContract=exploration?.editContract||{};
-  const systemRegressionFiles=target==='system'?responsibleFiles.filter(file=>/^qa\/.+\.test\.(?:mjs|js|cjs)$/i.test(file)):[];
-  const systemSourceFiles=target==='system'?responsibleFiles.filter(file=>!/^qa\/.+\.test\.(?:mjs|js|cjs)$/i.test(file)):[];
-  const systemCausalPairRequired=target==='system'
-    &&systemRegressionFiles.length>0
-    &&systemSourceFiles.length>0
-    &&(order?.selectedTask?.completionCriteria||[]).some(value=>/BEFORE_AFTER|CAUSAL_PROOF|STRUCTURAL_CAUSE/i.test(clean(value)));
+  const qaPair=synchronizedQaPairScope({responsibleFiles,target,allowFullRewrite,bootstrap});
+  const systemRegressionFiles=qaPair.tests;
+  const systemSourceFiles=qaPair.source;
+  // 기존 쌍 완성·재시도 엔진을 게임 코드에도 재사용한다. 테스트 경로의 쓰기 권한은 확대하지 않는다.
+  const systemCausalPairRequired=qaPair.required;
   const robloxInternalAssetApplicationRequired=target==='roblox'&&order?.source?.internalAssetMotion!==true
     &&order?.assetProduction?.baseMaterialLoadout?.robloxSelectionHandoff?.handoffRequired===true
     &&order?.assetProduction?.baseMaterialLoadout?.robloxSelectionHandoff?.downstreamApplicationRequired===true;
@@ -9325,6 +9885,13 @@ export async function runVibe2SourceWorker({cwd=process.cwd(),workOrderFile='.vi
       const sourceTouched=systemSourceFiles.some(file=>touched.has(file));
       const testTouched=systemRegressionFiles.some(file=>touched.has(file));
       if(!sourceTouched||!testTouched)throw new Error('SYSTEM_CAUSAL_TEST_REQUIRED:SOURCE_AND_REGRESSION_TEST_MUST_CHANGE_TOGETHER');
+      // 새로 도입한 검사 제외 표시는 기존 실패를 숨길 수 있으므로 원본에서 없던 표시는 금지한다.
+      for(const edit of candidate.edits||[]){
+        if(!isReservedRegressionFile(edit.path))continue;
+        const disabled=/(?:\b(?:test|it|describe)\s*\.\s*(?:skip|todo|only)\s*\(|\bpytest\s*\.\s*mark\s*\.\s*(?:skip|xfail)\b|\[\s*(?:Ignore|Explicit)\b)/g;
+        if([...String(edit.replace).matchAll(disabled)].length>[...String(edit.find).matchAll(disabled)].length)
+          throw new Error('SYSTEM_CAUSAL_TEST_REQUIRED:REGRESSION_TEST_DISABLE_FORBIDDEN');
+      }
     }
     if(target==='roblox'&&!luauCompiler&&(process.env.VIBE2_LUAU_COMPILE_REQUIRED==='true'||order?.source?.internalAssetMotion===true))throw new Error('ROBLOX_LUAU_COMPILER_UNAVAILABLE:NOT_CONFIGURED');
     const sourceSyntax=target==='system'||(target==='roblox'&&luauCompiler)?validateCandidateSyntax({candidate,sourceRoot,target,luauCompiler,internalMotionUnit:order?.source?.internalAssetMotion?order.assetProduction.motionRepairWorkUnit:null}):{pass:null,scope:'NOT_EXECUTED',runtimeVerified:false};
@@ -9475,6 +10042,7 @@ export async function runVibe2SourceWorker({cwd=process.cwd(),workOrderFile='.vi
         vibe59FunctionRewrite:v59.sourceFunctionRewrite===true,
         vibe59FunctionOwner:v59.sourceFunction||null,
         vibe59OfflineAudit:v59.vibe59OfflineAudit||null,
+        vibe59AlgorithmLearning:v59.vibe59AlgorithmLearning||null,
         vibe59IndependentRuntimeVerified:false,
         mode:v59.vibe59CodeKind==='COMPOSED_OFFLINE_SOURCE'?'VIBE59_COMPLEX_DESIGN':v59.vibe59CodeKind==='ROBLOX_CRAFTING_TRANSACTION'?'VIBE59_ROBLOX_CRAFTING_TRANSACTION':v59.vibe59CodeKind==='ROBLOX_PATHFINDING'?'VIBE59_ROBLOX_PATHFINDING':v59.vibe59CodeKind==='ROBLOX_ADVANCED_GAMEPLAY'?'VIBE59_ROBLOX_ADVANCED_GAMEPLAY':v59.vibe59CodeKind==='ROBLOX_SKILL_109'?'VIBE59_ROBLOX_SKILL_109':v59.vibe59CodeKind==='ROBLOX_DOMAIN_OPERATION'?'VIBE59_ROBLOX_DOMAIN_OPERATION':v59.vibe59CodeKind==='ROBLOX_SERVER_ACTION'?'VIBE59_ROBLOX_SERVER_ACTION':v59.vibe59CodeKind==='STATE_MACHINE'?'VIBE59_STATE_MACHINE':'VIBE59_COMPOSED_LOGIC',maxPredict:0,timeoutMs:0,contextWindow:0,
         temperature:0,completionMode:'VIBE59_COMPOSED_LOGIC'}};
@@ -9541,7 +10109,7 @@ export async function runVibe2SourceWorker({cwd=process.cwd(),workOrderFile='.vi
   }
   // [무모델] 인증된 외부 모델이 없더라도 위의 기존 결정론적 Web·진단·Roblox 수정은
   // 우선 검증한다. 실행 가능한 원본 변경이 없으면 AI 응답을 꾸며내지 않고 큐에 원인을 넘긴다.
-  const noExternalModelAvailable=!clean(process.env.GEMINI_API_KEY);
+  const noExternalModelAvailable=!specialistRoute.expertCandidates.some(row=>row.available);
   if(!generated&&target==='roblox'
     &&(clean(process.env.VIBE2_ROBLOX_NO_MODEL_ONLY).toLowerCase()==='true'||noExternalModelAvailable)
     &&!responseFile&&!(Array.isArray(responseFiles)&&responseFiles.some(Boolean))){
@@ -9568,7 +10136,8 @@ export async function runVibe2SourceWorker({cwd=process.cwd(),workOrderFile='.vi
       generationSourceRoot=generationBootstrapRoot;
     }
     try{
-      generated=await generateCandidateWithRecovery({prompt,model:effectiveModel,responseFile,responseFiles,allowFullRewrite,target,responsibleFiles,sourceRootRelative,sourceRoot:generationSourceRoot,focusedWebRepair,exploration,minFullRewriteBytes:fullWebTarget?.minBytes||MIN_FULL_REWRITE_BYTES,candidateValidator,candidateVariant,systemAtomicPairRequired:systemCausalPairRequired,multiFilePairRequired:bootstrap&&target==='unity',verifiedExternalLearningContract,singleMotionWorkUnit:singleMotionPreflight.required,focusedDevelopmentBudget});
+      generated=await generateCandidateWithRecovery({prompt,model:effectiveModel,responseFile,responseFiles,allowFullRewrite,target,responsibleFiles,sourceRootRelative,sourceRoot:generationSourceRoot,focusedWebRepair,exploration,minFullRewriteBytes:fullWebTarget?.minBytes||MIN_FULL_REWRITE_BYTES,candidateValidator,candidateVariant,systemAtomicPairRequired:systemCausalPairRequired,multiFilePairRequired:bootstrap&&target==='unity',verifiedExternalLearningContract,singleMotionWorkUnit:singleMotionPreflight.required,focusedDevelopmentBudget,
+        specialistTask,specialistFiles,specialistDepartment,verifiedOutcomes});
     }finally{
       if(generationBootstrapRoot)fs.rmSync(generationBootstrapRoot,{recursive:true,force:true});
     }
@@ -9605,7 +10174,10 @@ export async function runVibe2SourceWorker({cwd=process.cwd(),workOrderFile='.vi
     console.log('ROBLOX_NATIVE_CODE_QUALITY_FINDINGS='+robloxNativeCandidateQuality.findingCount);
     console.log('ROBLOX_CHARACTER_MOTION_QUALITY='+(robloxNativeCandidateQuality.motionQualityFindings?.length?'REPAIR_REQUIRED:'+robloxNativeCandidateQuality.motionQualityFindings.map(row=>row.class).join(','):'STATIC_READY_RUNTIME_REQUIRED'));
   }
-  const generation={...generated.generation,candidateVariant,attemptBudget:generationAttemptBudget({allowFullRewrite,variant:candidateVariant}),speculativeAttemptBudgetApplied:/^speculative-/i.test(candidateVariant),fullWebInitialSeedStrategy:allowFullRewrite,fullWebInitialSeedTargetBytes:allowFullRewrite?[FULL_WEB_INITIAL_SEED_TARGET_MIN_BYTES,FULL_WEB_INITIAL_SEED_TARGET_MAX_BYTES]:[],contextFiles:context.files.length,contextBytes:context.bytes,contextMode:context.mode||'STANDARD_CONTEXT',focusedSymbolCount:Number(context.focusedSymbolCount||0),exactSourceWindows:context.exactSourceWindows===true,fullFileContextFallback:context.fullFileFallback===true,contextPreferenceRequested:preferredContextMode||null,contextPreferenceApplied:Boolean(preferredContextMode&&preferredContextMode===(context.mode||'STANDARD_CONTEXT'))};
+  const generation={...generated.generation,candidateVariant,attemptBudget:generationAttemptBudget({allowFullRewrite,variant:candidateVariant}),speculativeAttemptBudgetApplied:/^speculative-/i.test(candidateVariant),fullWebInitialSeedStrategy:allowFullRewrite,fullWebInitialSeedTargetBytes:allowFullRewrite?[FULL_WEB_INITIAL_SEED_TARGET_MIN_BYTES,FULL_WEB_INITIAL_SEED_TARGET_MAX_BYTES]:[],contextFiles:context.files.length,contextBytes:context.bytes,contextMode:context.mode||'STANDARD_CONTEXT',focusedSymbolCount:Number(context.focusedSymbolCount||0),
+      requiredOwnerCount:Number(context.requiredOwnerCount||0),verifiedOwnerCount:Number(context.verifiedOwnerCount||0),
+      ownerCoverageVerified:context.ownerCoverageVerified===true,
+      exactSourceWindows:context.exactSourceWindows===true,fullFileContextFallback:context.fullFileFallback===true,contextPreferenceRequested:preferredContextMode||null,contextPreferenceApplied:Boolean(preferredContextMode&&preferredContextMode===(context.mode||'STANDARD_CONTEXT'))};
   if(bootstrap&&target==='web'&&(candidate.edits.length||candidate.newFiles.length||candidate.replaceFiles.length!==1||candidate.replaceFiles[0]?.path!=='index.html')){
     throw new Error('Web source bootstrap는 index.html 전체 파일 생성 1건만 허용');
   }
@@ -9722,6 +10294,9 @@ export async function runVibe2SourceWorker({cwd=process.cwd(),workOrderFile='.vi
     contextPreferenceRequested:generation.contextPreferenceRequested||null,
     contextPreferenceApplied:generation.contextPreferenceApplied===true,
     focusedSymbolCount:Number(generation.focusedSymbolCount||0),
+    requiredOwnerCount:Number(generation.requiredOwnerCount||0),
+    verifiedOwnerCount:Number(generation.verifiedOwnerCount||0),
+    ownerCoverageVerified:generation.ownerCoverageVerified===true,
     exactSourceWindows:generation.exactSourceWindows===true,
     fullFileContextFallback:generation.fullFileContextFallback===true,
     fullWebExpansionStages:Number(generation.fullWebExpansionStages||0),

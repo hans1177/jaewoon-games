@@ -33,6 +33,24 @@ const dependencyGraph=createVibeSourceGraph({files:[
   {path:'src/game.js',imports:['./combat/weapon'],tests:['qa/game.test.mjs']},
   {path:'src/ai.js',calls:['resolveDamage'],tests:['qa/ai.test.mjs']}
 ]});
+// [코어 책임 추적 회귀] 기존 상대경로 import와 함수 호출을 실제 책임 파일로 연결한다.
+const inferredGraph=createVibeSourceGraph({files:[
+  {path:'game/combat.js',symbols:['applyHit']},
+  {path:'game/client.js',imports:['./combat.js'],calls:['applyHit']},
+  {path:'game/unused.js',symbols:['unrelated']},
+]});
+const inferred=rankVibeResponsibleSources({graph:inferredGraph,request:'',hints:['game/client.js']});
+assert.equal(inferred.candidates.find(row=>row.path==='game/combat.js').score,.05);
+assert(inferred.candidates.find(row=>row.path==='game/combat.js').score>inferred.candidates.find(row=>row.path==='game/unused.js').score);
+const ambiguousGraph=createVibeSourceGraph({files:[
+  {path:'game/combat-a.js',symbols:['applyHit']},
+  {path:'game/combat-b.js',symbols:['applyHit']},
+  {path:'game/client.js',calls:['applyHit']},
+]});
+const ambiguous=rankVibeResponsibleSources({graph:ambiguousGraph,request:'',hints:['game/client.js']});
+assert.equal(ambiguous.candidates.find(row=>row.path==='game/combat-a.js').score,0);
+assert.equal(ambiguous.candidates.find(row=>row.path==='game/combat-b.js').score,0);
+
 const impacted=createVibeImpactPlan({graph:dependencyGraph,changedPaths:['src/combat/damage.js']});
 assert.deepEqual(impacted.impactedSources.map(row=>row.path),['src/combat/damage.js','src/ai.js','src/combat/weapon.js','src/game.js']);
 assert.deepEqual(impacted.affectedTests.map(row=>row.path),['qa/damage.test.mjs','qa/ai.test.mjs','qa/weapon.test.mjs','qa/game.test.mjs']);
@@ -74,6 +92,39 @@ assert.equal(duplicateTournament.ready,false);
 assert.equal(duplicateTournament.winner,null);
 assert.equal(duplicateTournament.independentCandidateCount,2);
 assert(duplicateTournament.blockedReasons.includes('duplicate-candidate-patch'));
+// [바이브 코어 경쟁] 실패 후보와 해시 없는 동일 코드 패치를 다른 성공 후보로 위장하지 못한다.
+const reportedFailure=runVibeCandidateTournament({requiredCandidateCount:3,candidates:[
+  {id:'failure',failure:'runtime exception after independent qa',evidence:passEvidence},
+  {id:'healthy-1',evidence:passEvidence},
+  {id:'healthy-2',evidence:passEvidence}
+]});
+assert.equal(reportedFailure.evaluations.find(row=>row.id==='failure').eligible,false);
+assert.equal(reportedFailure.evaluations.find(row=>row.id==='failure').blockedReasons.includes('reported-failure'),true);
+const identicalSourceEdits=runVibeCandidateTournament({requiredCandidateCount:3,candidates:[
+  {id:'candidate-a',edits:[{path:'server/Game.server.luau',find:'old()',replace:'new()'}],evidence:passEvidence},
+  {id:'candidate-b',edits:[{path:'server/Game.server.luau',find:'old()',replace:'new()'}],evidence:passEvidence},
+  {id:'candidate-c',edits:[{path:'server/Game.server.luau',find:'old()',replace:'safe()'}],evidence:passEvidence}
+]});
+assert.equal(identicalSourceEdits.ready,false);
+assert.equal(identicalSourceEdits.independentCandidateCount,2);
+assert.ok(identicalSourceEdits.blockedReasons.includes('duplicate-candidate-patch'));
+
+// [후보 코드 독립성] 동일한 기준 소스 해시만으로 다른 코드를 중복 처리하지 않는다.
+const sameStartingSource=runVibeCandidateTournament({requiredCandidateCount:3,candidates:[
+  {id:'candidate-1',sourceHash:'shared-base',patchRef:'run-1',edits:[{path:'server/Game.luau',find:'old()',replace:'alpha()'}],evidence:passEvidence},
+  {id:'candidate-2',sourceHash:'shared-base',patchRef:'run-2',edits:[{path:'server/Game.luau',find:'old()',replace:'beta()'}],evidence:passEvidence},
+  {id:'candidate-3',sourceHash:'shared-base',patchRef:'run-3',edits:[{path:'server/Game.luau',find:'old()',replace:'gamma()'}],evidence:passEvidence}
+]});
+assert.equal(sameStartingSource.ready,true);
+assert.equal(sameStartingSource.independentCandidateCount,3);
+const duplicateWithDistinctRefs=runVibeCandidateTournament({requiredCandidateCount:3,candidates:[
+  {id:'ref-1',patchRef:'run-1',edits:[{path:'server/Game.luau',find:'old()',replace:'alpha()'}],evidence:passEvidence},
+  {id:'ref-2',patchRef:'run-2',edits:[{path:'server/Game.luau',find:'old()',replace:'alpha()'}],evidence:passEvidence},
+  {id:'ref-3',patchRef:'run-3',edits:[{path:'server/Game.luau',find:'old()',replace:'beta()'}],evidence:passEvidence}
+]});
+assert.equal(duplicateWithDistinctRefs.ready,false);
+assert.ok(duplicateWithDistinctRefs.blockedReasons.includes('duplicate-candidate-patch'));
+
 const shortTournament=runVibeCandidateTournament({requiredCandidateCount:5,candidates:[{id:'only',evidence:passEvidence}]});
 assert.equal(shortTournament.ready,false);
 assert.equal(shortTournament.winner,null);
@@ -83,6 +134,14 @@ const repair=createVibeRepairLoop({attempts:[{candidateId:'c',state:'FAIL',failu
 assert.equal(repair.state,'REPAIR_REQUIRED');
 assert.equal(repair.failureClass,'RUNTIME');
 assert.equal(repair.attemptsRemaining,2);
+// [바이브 코어] 실제 Luau 컴파일러 지역 레지스터 초과는 일반 구문 오류와 다르게 복구한다.
+const luauLimit=createVibeRepairLoop({attempts:[{candidateId:'luau-blocker',state:'FAIL',
+  failure:'Game.server.luau(9106,17): CompileError: Out of local registers when trying to allocate wp: exceeded limit 200'}],maxAttempts:3});
+assert.equal(luauLimit.state,'REPAIR_REQUIRED');
+assert.equal(luauLimit.failureClass,'LUAU_REGISTER_LIMIT');
+assert.equal(luauLimit.nextAction,'reduce-active-luau-local-register-scope-in-existing-responsible-function-preserve-gameplay-and-recompile');
+assert.equal(luauLimit.attemptsRemaining,2);
+
 const trajectory=createVibeTrajectoryRecord({request:'combat fix',sourceGraph:graph,tournament,repairLoop:repair,finalEvidence:{runtime:'PASS'}});
 assert.equal(trajectory.outcome,'VERIFIED_WINNER');
 assert.equal(trajectory.learningUse.failedCandidatesPreserved,true);
@@ -158,3 +217,63 @@ assert.ok(currentWorkflow.includes("targetPlatformDevelopment?.admissionGate!=='
 
 console.log('PASS Vibe3 Pump tournament, repair loop, trajectory and asset variants');
 console.log('PASS verified owner Unity Web 3D, platform holds and Vibe3 policy projection');
+
+ // [회귀] 에셋 변경의 UI/호출자 영향과 깊이 제한의 미확인 구간을 기록한다.
+const assetImpactGraph=createVibeSourceGraph({files:[
+ {path:'assets/card.png'},
+ {path:'src/card.js',assets:['../assets/card.png'],imports:['./missing.js'],tests:['qa/card.test.mjs']},
+ {path:'src/battle.js',imports:['./card.js'],calls:['unknownHandler'],tests:['qa/battle.test.mjs']},
+ {path:'src/game.js',imports:['./battle.js'],tests:['qa/game.test.mjs']},
+ {path:'src/unrelated.js',imports:['./unrelated-missing.js']}
+]});
+const assetImpact=createVibeImpactPlan({graph:assetImpactGraph,changedPaths:['assets/card.png']});
+assert.deepEqual(assetImpact.impactedSources.map(x=>x.path),['assets/card.png','src/card.js','src/battle.js','src/game.js']);
+assert.deepEqual(assetImpact.affectedTests.map(x=>x.path),['qa/card.test.mjs','qa/battle.test.mjs','qa/game.test.mjs']);
+assert.deepEqual(assetImpact.unresolvedReferences.map(x=>x.reference),['./missing.js','unknownHandler']);
+assert.equal(assetImpact.truncatedSources,false);
+assert.equal(assetImpact.runtimeVerified,false);
+const limitedImpact=createVibeImpactPlan({graph:assetImpactGraph,changedPaths:['assets/card.png'],maxDepth:1,maxTests:0});
+assert.equal(limitedImpact.truncatedSources,true);
+assert.equal(limitedImpact.truncatedTests,true);
+assert.deepEqual(limitedImpact.unresolvedReferences.map(x=>x.reference),['./missing.js']);
+const unrelatedImpact=createVibeImpactPlan({graph:assetImpactGraph,changedPaths:['src/unrelated.js'],maxDepth:0});
+assert.equal(unrelatedImpact.truncatedSources,false);
+assert.equal(unrelatedImpact.unresolvedReferences.length,1);
+console.log('PASS Vibe3 asset blast radius and bounded dependency coverage');
+
+ // [회귀] 파일 간 편집 순서만 바뀐 동일 후보는 독립 후보로 인정하지 않는다.
+const editFirst={path:'game/combat.js',find:'hit()',replace:'hitSafely()'};
+const editSecond={path:'game/ui.js',find:'render()',replace:'renderHud()'};
+const reorderedCandidates=runVibeCandidateTournament({requiredCandidateCount:3,candidates:[
+ {id:'order-a',edits:[editFirst,editSecond],evidence:passEvidence},
+ {id:'order-b',edits:[editSecond,editFirst],evidence:passEvidence},
+ {id:'order-c',edits:[{...editFirst,replace:'hitChecked()'},editSecond],evidence:passEvidence}
+]});
+assert.equal(reorderedCandidates.ready,false);
+assert.equal(reorderedCandidates.independentCandidateCount,2);
+assert.ok(reorderedCandidates.blockedReasons.includes('duplicate-candidate-patch'));
+const chainFirst={path:'game/combat.js',find:'hit()',replace:'check()'};
+const chainSecond={path:'game/combat.js',find:'check()',replace:'apply()'};
+const orderedChains=runVibeCandidateTournament({requiredCandidateCount:3,candidates:[
+ {id:'chain-a',edits:[chainFirst,chainSecond],evidence:passEvidence},
+ {id:'chain-b',edits:[chainSecond,chainFirst],evidence:passEvidence},
+ {id:'chain-c',edits:[{...chainFirst,replace:'other()'}],evidence:passEvidence}
+]});
+assert.equal(orderedChains.independentCandidateCount,3);
+assert.ok(!orderedChains.blockedReasons.includes('duplicate-candidate-patch'));
+console.log('PASS Vibe3 candidate identity ignores cross-file ordering while preserving same-file edit semantics');
+
+const measuredCandidateTournament=runVibeCandidateTournament({requiredCandidateCount:3,candidates:[
+  {id:'a-underreported',changedFiles:0,diffBytes:0,edits:[
+    {path:'game/a.js',find:'old()',replace:'wide()'},{path:'game/b.js',find:'old()',replace:'wide()'},
+    {path:'game/c.js',find:'old()',replace:'wide()'}],evidence:passEvidence},
+  {id:'b-focused',changedFiles:0,diffBytes:0,edits:[{path:'game/a.js',find:'old()',replace:'정확()'}],evidence:passEvidence},
+  {id:'c-failed',edits:[{path:'game/a.js',find:'old()',replace:'x()'}],evidence:{...passEvidence,protectedStatePreserved:false}}
+]});
+assert.equal(measuredCandidateTournament.winner.id,'b-focused');
+const wide=measuredCandidateTournament.evaluations.find(x=>x.id==='a-underreported');
+assert.equal(wide.changedFiles,3);
+assert.equal(wide.contentChangedFiles,3);
+assert.ok(wide.diffBytes>0);
+assert.equal(measuredCandidateTournament.winner.contentEditBytes,new TextEncoder().encode('old()정확()').length);
+assert.equal(measuredCandidateTournament.evaluations.find(x=>x.id==='c-failed').eligible,false);

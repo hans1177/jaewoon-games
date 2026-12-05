@@ -298,7 +298,13 @@ test('Vibe candidate evidence binds all four canonical document hashes',()=>{
   assert.match(workflow,/sourceWriteAuthorized:false/);
   assert.match(workflow,/policyAuthorityVerified:false/);
   assert.doesNotMatch(workflow,/OWNER_REMOVED:company-learning\/platform-release-roadmap/);
-  assert.equal(logMap.status,'MINIMAL_RETAINED_SUMMARY_NON_EXECUTABLE');
+  // 최신 중앙 실행 로그 맵은 읽기 전용 축약본이 아니라 필수 실행 계약이다.
+  assert.equal(logMap.authority,'MACHINE_EXECUTION_LOG_MAP');
+  assert.equal(logMap.sourceOfTruth,'company-learning/company-log-map.json');
+  assert.equal(logMap.requiredForAllWorkers,true);
+  assert.equal(logMap.workerContextLogContract.newChatAndWorkerPreflightRequired,true);
+  assert.equal(logMap.workerContextLogContract.staleContextMutationForbidden,true);
+  assert.ok(logMap.requiredMarkers.includes('WORKER_CONTEXT_SYNC=PASS'));
 });
 
 test('verified learning memory is validated once per cohort and workers reuse one immutable artifact',()=>{
@@ -311,6 +317,13 @@ test('verified learning memory is validated once per cohort and workers reuse on
   const worker=workflow.slice(workerStart,fanInStart);
   assert.match(reserve,/Prepare verified learning memory once for worker cohort/);
   assert.match(reserve,/git fetch --depth=1 --no-tags origin vibe2-learning-runtime --quiet/);
+  assert.match(reserve,/git fetch --refetch --depth=1 --no-tags origin vibe2-learning-runtime --quiet/);
+  assert.match(reserve,/VIBE2_LEARNING_MEMORY_FETCH_RETRY=REFETCH_SAME_BRANCH/);
+  assert.match(reserve,/FAILURE_STAGE=VERIFIED_LEARNING_MEMORY_FETCH/);
+  const fetchStart=reserve.indexOf('          if ! timeout --kill-after=10s 3m git fetch --depth=1 --no-tags origin vibe2-learning-runtime');
+  const fetchEnd=reserve.indexOf('          learning_sha=',fetchStart);
+  assert.ok(fetchStart>=0&&fetchEnd>fetchStart);
+  assert.match(reserve.slice(fetchStart,fetchEnd),/exit 1/);
   assert.match(reserve,/VIBE2_VERIFIED_LEARNING_MEMORY_VALIDATION=COHORT_ONCE/);
   assert.match(reserve,/Upload verified learning memory for worker cohort/);
   assert.match(worker,/Download cohort verified learning memory/);
@@ -651,8 +664,9 @@ test('real production Roblox auto-coding preflight binds central policy and exac
   const repoRoot=path.resolve(new URL('..',import.meta.url).pathname);
   const snapshot=loadCentralPolicySnapshot({repoRoot,required:true});
   assert.equal(snapshot.valid,true,snapshot.errors.join('|'));
-  const responsibleFile='roblox-games/simple-rpg/server/Game.server.luau';
-  const task={id:'owner-policy-bound-autocoding',gameId:'simple-rpg',target:'ROBLOX',department:'development'};
+  // [현재 승인된 소스] 영구 제외된 simple-rpg를 정상개발 fixture로 사용하지 않는다.
+  const responsibleFile='roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau';
+  const task={id:'owner-policy-bound-autocoding',gameId:'mare-essentia',target:'ROBLOX',department:'development'};
   const contract=compileVibeCentralWorkContract({
     snapshot,task,plan:{target:'ROBLOX',qa:['CODE_QA','STATIC_QA']},
     route:{route:'text-source-worker'},responsibleFiles:[responsibleFile]
@@ -663,8 +677,12 @@ test('real production Roblox auto-coding preflight binds central policy and exac
   assert.equal(contract.workLock.requiredBeforeSourceWrite,true);
   assert.deepEqual(contract.workLock.files,[responsibleFile]);
   assert.doesNotThrow(()=>assertOwnerDevelopmentAvailable({cwd:repoRoot,order:{
-    ...task,source:{root:'roblox-games/simple-rpg'}
+    ...task,source:{root:'roblox-games/mare-essentia'}
   }}));
+  // [보호 회귀] 영구 제외된 게임에 대한 오너 개발 차단은 기존대로 유지한다.
+  assert.throws(()=>assertOwnerDevelopmentAvailable({cwd:repoRoot,order:{
+    gameId:'simple-rpg',target:'ROBLOX',source:{root:'roblox-games/simple-rpg'}
+  }}),/OWNER_DIRECT_DEVELOPMENT_HELD:simple-rpg/);
   assert.equal(assertCompiledWorkContractFresh({cwd:repoRoot,contract,phase:'PRE_SOURCE_GENERATION'}).status,'PASS');
   assert.throws(()=>assertCompiledWorkContractFresh({cwd:repoRoot,contract:{},phase:'PRE_SOURCE_GENERATION'}),
     /CENTRAL_POLICY_INVALID_AT_COMPILE:PRE_SOURCE_GENERATION/);

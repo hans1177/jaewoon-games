@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
+import {createHash} from 'node:crypto';
 
 const workflow=fs.readFileSync('.github/workflows/company-development-roblox-post-runtime-qa.yml','utf8');
 
@@ -252,7 +253,10 @@ test('post-runtime QA deduplicates heavy scans while Studio planning avoids the 
   const studioPlan=workflow.slice(studioPlanAt,studioAutoPlayAt);
   assert.doesNotMatch(studioPlan,/\n\s+needs:\s+dedupe(?:\s|$)/);
   assert.match(studioPlan,/concurrency:\n\s+group: roblox-studio-mcp-plan-/);
-  assert.match(studioPlan,/runs-on: ubuntu-slim/);
+  assert.match(studioPlan,/runs-on: ubuntu-24\.04/);
+  assert.match(studioPlan,/Prepare exact Place artifacts on hosted runner/);
+  assert.match(studioPlan,/ROBLOX_STUDIO_CLOUD_PLACE_HASH_MISMATCH/);
+  assert.match(studioPlan,/--mode=validate-place/);
   assert.match(studioPlan,/ROBLOX_STUDIO_MCP_PLAN_RUNNER=HOSTED_CONTROL/);
   assert.match(studioPlan,/ROBLOX_STUDIO_SHARED_HOST_CONSUMED_BY_PLANNER=NO/);
   assert.doesNotMatch(studioPlan,/runs-on:[^\n]*roblox-studio-authenticated/);
@@ -358,6 +362,31 @@ test('runtime foundation critical path reuses current-main contract QA instead o
 });
 
 
+test('Roblox foundation preflight binds full canonical validation to all four documents and compiled fingerprints',()=>{
+  const start=workflow.indexOf("const integrity=JSON.parse(fs.readFileSync('/tmp/roblox-foundation-worker-context.json','utf8'));");
+  const end=workflow.indexOf("console.log('ROBLOX_FOUNDATION_CANONICAL_CONSTITUTION=VERIFIED:'",start);
+  assert.ok(start>=0&&end>start);
+  const guard=workflow.slice(start,end);
+  const files={policy:'company-learning/platform-release-roadmap.json',logMap:'company-learning/company-log-map.json',architecture:'company-learning/company-architecture-map.json',securityPolicy:'company-learning/security-immune-system.json'};
+  const policy={version:611,developmentLifecycleMachine:{sharedWorkerContext:{workerLauncherWorkflows:['launcher']}},finalDevelopmentLock:{status:'LOCKED',sequenceLock:{status:'LOCKED'}}};
+  const data=Object.fromEntries(Object.values(files).map(file=>[file,file===files.policy?JSON.stringify(policy):file]));
+  const digest=value=>createHash('sha256').update(value).digest('hex');
+  const hashes=Object.fromEntries(Object.entries(files).map(([key,file])=>[key+'Sha256',digest(data[file])]));
+  const evidence={pass:true,version:2,documentIsCode:true,roadmapSynchronized:true,completionAuthority:'DETERMINISTIC_EVIDENCE_AND_CANONICAL_MACHINE_GATES',policyVersion:611,workerLaunchersValidated:1,files,hashes,constitution:{fingerprint:'constitution'},architectureProjection:{valid:true,fingerprint:'architecture'}};
+  const check=(value,contents=data)=>runInNewContext(guard,{
+    fs:{readFileSync:file=>file==='/tmp/roblox-foundation-worker-context.json'?JSON.stringify(value):contents[file]},
+    createHash,compileOwnerCanonicalConstitution:()=>({valid:true,fingerprint:'constitution'}),
+    compileCentralArchitectureProjection:()=>({valid:true,fingerprint:'architecture'})
+  });
+  assert.doesNotThrow(()=>check(evidence));
+  for(const key of Object.keys(hashes))assert.throws(()=>check({...evidence,hashes:{...hashes,[key]:'wrong'}}),/ROBLOX_FOUNDATION_RETAINED_DOCUMENT_INTEGRITY_INVALID/);
+  assert.throws(()=>check({...evidence,verificationMode:'PINNED_HASH_REUSE'}),/ROBLOX_FOUNDATION_RETAINED_DOCUMENT_INTEGRITY_INVALID/);
+  assert.throws(()=>check({...evidence,workerLaunchersValidated:0}),/ROBLOX_FOUNDATION_RETAINED_DOCUMENT_INTEGRITY_INVALID/);
+  assert.throws(()=>check({...evidence,pass:false}),/ROBLOX_FOUNDATION_RETAINED_DOCUMENT_INTEGRITY_INVALID/);
+  assert.throws(()=>check({...evidence,constitution:{fingerprint:'wrong'}}),/ROBLOX_FOUNDATION_COMPILED_CONTEXT_MISMATCH/);
+  assert.throws(()=>check({...evidence,architectureProjection:{valid:true,fingerprint:'wrong'}}),/ROBLOX_FOUNDATION_COMPILED_CONTEXT_MISMATCH/);
+});
+
 test('Open Cloud runtime stays automatic while official Studio is mandatory for F9',()=>{
   const studioPlanAt=workflow.indexOf('\n  studio-local-plan:');
   const studioAutoPlayAt=workflow.indexOf('\n  studio-mcp-auto-play:',studioPlanAt);
@@ -367,8 +396,16 @@ test('Open Cloud runtime stays automatic while official Studio is mandatory for 
   assert.match(foundation,/name: Probe exact Roblox Open Cloud engine execution/);
   assert.doesNotMatch(foundation,/name: Probe exact Roblox Open Cloud engine execution\n\s+if: \$\{\{ inputs\.retry_open_cloud_only == true \}\}/);
   assert.match(foundation,/SERVER_DIAGNOSTIC_ENABLED: true/);
-  assert.match(studioPlan,/if: \$\{\{ !cancelled\(\) \}\}/);
-  assert.match(studioPlan,/if: \$\{\{ !cancelled\(\) \}\}/);
+  const policy=JSON.parse(fs.readFileSync('company-learning/platform-release-roadmap.json','utf8'));
+  const focus=policy.developmentLifecycleMachine.focusedDevelopmentCaretakers;
+  assert.equal(focus.completionPursuit.nonFocusedDevelopmentContinues,false);
+  assert.equal(focus.ownerFocusedGameIds.length,1);
+  assert.equal(policy.roblox.deploymentControl.studioRuntimeRequired,true);
+  const expectedPlanCondition="    if: ${{ !cancelled() && (inputs.game_id == '' || inputs.game_id == '"+focus.ownerFocusedGameIds[0]+"') }}";
+  assert.ok(studioPlan.split('\n').includes(expectedPlanCondition),'Studio plan must follow current owner focus without treating a skipped job as a pass');
+  assert.ok(studioPlan.includes('ROBLOX_STUDIO_MCP_PLAN_IS_ACTUAL_PLAY_PASS=NO'));
+  const studioPlay=workflow.slice(studioAutoPlayAt);
+  assert.ok(studioPlay.includes("if: always() && needs.studio-local-plan.result == 'success' && needs.studio-local-plan.outputs.count != '0'"));
 });
 
 
@@ -520,4 +557,47 @@ test('exact private candidate first-frame diagnostics retain server simulation s
   assert.ok(workflow.includes("item.robloxRegressionPassed=false;"));
   assert.ok(workflow.includes("item.robloxFailureSignature=groundingObserved?'ROBLOX_FIRST_FRAME_GROUNDING_FAILED':'ROBLOX_FIRST_FRAME_GROUNDING_EVIDENCE_REQUIRED'"));
   assert.ok(workflow.includes('item.canonicalState=\'TARGET_PLATFORM_REPAIR_REQUIRED\''));
+});
+ // [자동 실행 회귀] 기존 Studio MCP 실행기만 사용하며, 정적/클라우드 검사를 실제 플레이로 승격하지 않는다.
+test('post-foundation Studio follow-up dispatch uses existing authenticated executor and dedupes active runs',()=>{
+  const step=workflow.slice(
+    workflow.indexOf('      - name: Dispatch exact Studio MCP follow-up after new runtime foundation evidence'),
+    workflow.indexOf('      - name: Enforce persistent Open Cloud probe failures after evidence persistence')
+  );
+  assert.ok(step.includes("if: ${{ !cancelled() && inputs.candidate_context == '' }}"));
+  assert.ok(!step.includes("if: ${{ false }}"));
+  assert.ok(step.includes('sort -u /tmp/roblox-studio-followup-ids'));
+  assert.ok(step.includes('ROBLOX_STUDIO_MCP_POST_FOUNDATION_DISPATCH=DEDUPED_ACTIVE'));
+  assert.ok(step.includes('gh workflow run company-development-roblox-post-runtime-qa.yml'));
+  assert.ok(step.includes('run_studio=true'));
+  assert.ok(workflow.includes('runs-on: [self-hosted, Windows, X64, roblox-studio-authenticated]'));
+});
+test('post-foundation Studio follow-up reuses canonical candidate planner and exact identity',()=>{
+  const start=workflow.indexOf('const queueStudioFollowupIfEligible=item=>');
+  const end=workflow.indexOf('\n\n          for(const item of candidates)',start);
+  assert.ok(start>0&&end>start);
+  const statement=workflow.slice(start,end);
+  assert.ok(statement.includes('planLocalStudioCandidates({'));
+  const revision='a'.repeat(40),artifact='sha256:'+'b'.repeat(64);
+  const queue=[],calls=[];
+  let eligible=true;
+  const planLocalStudioCandidates=({queue:source,requestedGameId,repoRoot})=>{
+    calls.push([source.items[0].gameId,requestedGameId,repoRoot]);
+    return{include:eligible?[{gameId:requestedGameId,sourceRevision:revision,
+      artifactIdentity:artifact,versionNumber:19}]:[]};
+  };
+  const callback=runInNewContext(statement+';queueStudioFollowupIfEligible',
+    {studioFollowupIds:queue,planLocalStudioCandidates,roadmap:{},process:{cwd:()=>'.'}});
+  const base={gameId:'ocean',robloxSourceCommit:revision,
+    robloxBuildArtifactIdentity:artifact,robloxRuntimeCandidateEvidence:{
+      published:true,sourceRevision:revision,artifactIdentity:artifact,versionNumber:19}};
+  callback(base);
+  assert.deepEqual(queue,['ocean']);
+  callback({...base,robloxSourceCommit:'c'.repeat(40)});
+  callback({...base,robloxBuildArtifactIdentity:'sha256:'+'d'.repeat(64)});
+  callback({...base,robloxRuntimeCandidateEvidence:{...base.robloxRuntimeCandidateEvidence,published:false}});
+  eligible=false;
+  callback(base);
+  assert.deepEqual(queue,['ocean']);
+  assert.equal(calls.length,4);
 });

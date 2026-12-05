@@ -19,7 +19,7 @@ def load_base_trainer():
     return module
 
 
-def practice_validate(args, manifest, train_rows, eval_rows):
+def practice_validate(args, manifest, train_rows, eval_rows, _official_holdout_rows=None):
     if int(manifest.get('version', 0)) < 4:
         raise RuntimeError('practice dataset manifest v4 or newer is required')
     if manifest.get('readyForTraining') is not True:
@@ -28,13 +28,39 @@ def practice_validate(args, manifest, train_rows, eval_rows):
         raise RuntimeError('practice trainer accepts PRACTICE_ONLY dataset only')
     if manifest.get('runtimePromotionAllowed') is not False:
         raise RuntimeError('practice dataset must forbid runtime promotion')
-    if manifest.get('targetTaskType') != args.task_type or args.task_type != 'unity':
-        raise RuntimeError('practice trainer accepts taskType=unity only')
+    if manifest.get('targetTaskType') != args.task_type or args.task_type not in ('unity', 'roblox'):
+        raise RuntimeError('practice trainer accepts taskType=unity or roblox only')
     if not train_rows or not eval_rows:
         raise RuntimeError('practice train and eval rows are required')
     stats = manifest.get('stats') or {}
     if int(stats.get('train', -1)) != len(train_rows) or int(stats.get('eval', -1)) != len(eval_rows):
         raise RuntimeError('practice dataset row counts do not match manifest')
+    # [검증 보류셋] 로블록스 연습 v6부터는 학습·평가와 다른 문제 계열의 보류셋을 고정한다.
+    holdout_rows = []
+    if args.task_type == 'roblox' and int(manifest.get('version', 0)) >= 6:
+        if (manifest.get('holdoutAuthority') != 'DISJOINT_FAMILIES_PRACTICE_ONLY' or
+                manifest.get('independentExternalBenchmarkVerified') is not False):
+            raise RuntimeError('Roblox holdout may be practice-only, never verified external benchmark')
+        holdout_path = getattr(args, 'holdout', None)
+        if not holdout_path or not Path(holdout_path).is_file():
+            raise RuntimeError('Roblox practice holdout file required')
+        holdout_rows = [json.loads(line) for line in Path(holdout_path).read_text(encoding='utf-8').splitlines() if line.strip()]
+        held_hash = hashlib.sha256(('\n'.join(json.dumps(row, ensure_ascii=False,
+            sort_keys=True, separators=(',', ':')) for row in holdout_rows)).encode('utf-8')).hexdigest()
+        if held_hash != manifest.get('holdoutSha256') or len(holdout_rows) != int(stats.get('holdout', -1)):
+            raise RuntimeError('Roblox practice holdout hash/count mismatch')
+        groups = [{row.get('familyId') for row in part} for part in (train_rows, eval_rows, holdout_rows)]
+        if any(None in group for group in groups) or any(groups[i] & groups[j]
+                for i in range(3) for j in range(i + 1, 3)):
+            raise RuntimeError('Roblox practice family leaked across train/eval/holdout')
+        if (sum(r.get('sampleKind') == 'CODE_IMPLEMENTATION' for r in holdout_rows) < 2 or
+                int(stats.get('codeImplementationHoldout', -1)) !=
+                sum(r.get('sampleKind') == 'CODE_IMPLEMENTATION' for r in holdout_rows) or
+                sum(r.get('sampleKind') == 'CODE_IMPLEMENTATION' for r in train_rows) < 10 or
+                sum(r.get('sampleKind') == 'CODE_IMPLEMENTATION' for r in eval_rows) < 2):
+            raise RuntimeError('Roblox implementation holdout stratification failed')
+    elif args.task_type == 'roblox':
+        raise RuntimeError('Roblox practice requires v6 disjoint holdout')
     if int(manifest.get('version', 0)) >= 5:
         for name, rows in [('train', train_rows), ('eval', eval_rows)]:
             payload = '\n'.join(json.dumps(row, ensure_ascii=False, sort_keys=True, separators=(',', ':')) for row in rows)
@@ -44,10 +70,26 @@ def practice_validate(args, manifest, train_rows, eval_rows):
         eval_families = {row.get('familyId') for row in eval_rows}
         if None in train_families | eval_families or train_families & eval_families:
             raise RuntimeError('practice exercise family leakage')
+    # Roblox practice must exercise actual implementation in both disjoint splits.
+    # A historical reference-only artifact is not a valid Roblox coding run.
+    if args.task_type == 'roblox':
+        for split, rows in (('Train', train_rows), ('Eval', eval_rows)):
+            code_rows = sum(
+                row.get('sampleKind') == 'CODE_IMPLEMENTATION'
+                and row.get('sourceKind') == 'teacher'
+                and row.get('synthetic') is True
+                for row in rows
+            )
+            if code_rows < 1 or int(stats.get('codeImplementation' + split, -1)) != code_rows:
+                raise RuntimeError('Roblox practice requires original Luau code samples in both train and eval')
+        source_kinds = set(manifest.get('sourceKinds') or [])
+        if not manifest.get('containsLicensedReference') or not {'teacher', 'licensed-reference'}.issubset(source_kinds):
+            raise RuntimeError('Roblox practice requires original Luau exercises and licensed references')
+
     found_licensed = 0
-    for row in train_rows + eval_rows:
-        if row.get('taskType') != 'unity' or row.get('practiceOnly') is not True:
-            raise RuntimeError('non-Unity practice row reached practice trainer')
+    for row in train_rows + eval_rows + holdout_rows:
+        if row.get('taskType') != args.task_type or row.get('practiceOnly') is not True:
+            raise RuntimeError('non-matching practice row reached practice trainer')
         if row.get('runtimePromotionAllowed') is not False or row.get('lifecycle') != 'active':
             raise RuntimeError('unsafe or inactive practice row reached trainer')
         source_kind = row.get('sourceKind') or (row.get('provenance') or {}).get('sourceKind')
@@ -102,7 +144,7 @@ def main():
     metadata['verifiedProductionEvidence'] = False
     metadata['promotionState'] = 'UNVERIFIED'
     metadata['runtimePromotionAllowed'] = False
-    metadata['requiredNextGate'] = 'VERIFIED_UNITY_HOLDOUT_AB_AND_CANARY'
+    metadata['requiredNextGate'] = 'VERIFIED_' + str(dataset_manifest['targetTaskType']).upper() + '_HOLDOUT_AB_AND_CANARY'
     metadata_file.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(json.dumps({
         'practiceTraining': 'PASS',

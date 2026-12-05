@@ -7,7 +7,7 @@ import {
   VIBE_PRESENTATION_EFFECT_PATTERNS,
   createVibeVisualMaterialRecipe,
   optimizeVibeScreenLayout,placeVibeTooltip,
-  buildVibePresentationCraft,planVibePresentationAutopilot,resolveVibeContextualHud
+  buildVibePresentationCraft,planVibePresentationAutopilot,resolveVibeContextualHud,exerciseVibeUiLayouts,auditVibeUiDesign,createVibeDesignSystem
 } from '../assets/vibe-presentation-director.js';
 import '../assets/jaewoon-graphics-engine.js';
 
@@ -50,6 +50,65 @@ test('visual craft returns real pixel placements and source-safe material slots'
   });
   assert.equal(plan.craftPlans[0].grammar,'RECIPE_GRAPH');
   assert.equal(plan.craftPlans[0].materialRecipe.materialCues[0].construction,'CARVED_JOINERY');
+});
+test('모바일 UI 18종 반복 연습은 기존 배치기·채점기로만 수행하고 실제 게임 적용은 차단한다',()=>{
+  const trials=exerciseVibeUiLayouts();
+  assert.equal(trials.trials,108);
+  assert.equal(trials.staticPasses,108);
+  assert.equal(trials.staticFailures,0);
+  assert.equal(trials.surfaces.length,18);
+  assert.ok(['BOSS','PARTY','NOTIFICATION'].every(x=>trials.surfaces.includes(x)));
+  assert.equal(trials.runtimeVerified,false);
+  assert.ok(trials.rows.every(row=>row.fontIssues===0&&row.bindingIssues===0&&row.designScore>=92));
+  assert.ok(trials.rows.every(row=>row.score>=0&&row.score<=100));
+  assert.ok(trials.rows.every(row=>row.gameApplied===false&&!row.runtimeVerified));
+});
+
+test('모바일 디자인은 명암·폰트·텍스트·연결이 나쁘면 점수를 낮춘다',()=>{
+  const viewport={width:393,height:852};
+  const components=[{id:'bad',label:'너무 긴 버튼 제목이 넘치도록 만든 테스트',touch:true,width:90,height:48}];
+  const layout=optimizeVibeScreenLayout({viewport,components});
+  const tokens={...createVibeDesignSystem().tokens,foreground:'#151b2b',background:'#151b2b',
+    fontTitlePx:13,fontBodyPx:12,fontButtonPx:11};
+  const score=auditVibeUiDesign({components,layout,tokens,viewport});
+  assert.ok(score.score<92);
+  for(const reason of ['low-contrast','font-hierarchy','text-overflow','action-unbound'])assert.ok(score.issues.includes(reason),reason);
+});
+test('디자인 제작안은 실제 DOM과 게임 제공 버튼 콜백으로만 연결된다',()=>{
+  const {host,doc}=fakeDom(),ctrl=getWeb()({host,documentRef:doc,reducedMotion:true});
+  const components=[{id:'list',label:'보유 목록',zone:'LEFT',width:156,height:150},
+    {id:'equip',label:'장착',actionId:'equip_item',touch:true,zone:'BOTTOM',width:112,height:48},
+    {id:'close',label:'닫기',actionId:'close_inventory',touch:true,zone:'TOP',width:48,height:48}];
+  const craft=buildVibePresentationCraft({surface:'INVENTORY',viewport:{width:393,height:852},components});
+  assert.equal(craft.score.issues.length,0,JSON.stringify(craft.score));
+  assert.equal(craft.layout.pass,true);
+  assert.equal(ctrl.updateUiSurface({craft,components}),false);
+  assert.equal(ctrl.updateUiSurface({craft:{...craft,score:null},components,onAction:()=>{}}),false);
+  assert.equal(ctrl.updateUiSurface({craft:{...craft,score:{score:100,issues:[]}},components,onAction:()=>{}}),false);
+  const pressed=[];
+  assert.equal(ctrl.updateUiSurface({craft,components,onAction:(action,id,surface)=>pressed.push([action,id,surface])}),true);
+  const root=host.children[0].children.find(x=>x.attrs['data-vibe-ui-surface']==='INVENTORY');
+  assert.ok(root);
+  const close=root.children.find(x=>x.attrs['data-vibe-ui-id']==='close');
+  assert.equal(close.style.fontSize,'14px');
+  close.onclick();
+  assert.deepEqual(pressed,[['close_inventory','close','INVENTORY']]);
+  assert.equal(ctrl.stats().uiButtons,2);
+  assert.equal(ctrl.updateUiSurface({craft,components:components.map(x=>x.id==='close'?{...x,label:'다르게'}:x),onAction:()=>{}}),false);
+  assert.equal(ctrl.updateUiSurface({visible:false}),true);
+  close.onclick();assert.equal(pressed.length,1);
+  ctrl.destroy();assert.equal(host.children.length,0);
+});
+test('실제 UI 요소가 없거나 배치 실패일 때 디자인 점수 100점 금지',()=>{
+  const blank=buildVibePresentationCraft({surface:'HUD',components:[]});
+  assert.equal(blank.score.score,0);
+  assert.ok(blank.score.issues.includes('no-ui-controls'));
+  assert.equal(blank.runtimeVerified,false);
+  const components=[{id:'a',width:80,height:80},{id:'b',width:80,height:80}];
+  const badLayout=optimizeVibeScreenLayout({viewport:{width:80,height:80},components});
+  const score=auditVibeUiDesign({components,layout:badLayout,viewport:{width:80,height:80}});
+  assert.equal(score.score,0);
+  assert.ok(score.issues.includes('layout-invalid'));
 });
 test('layout optimizer can pack 12 distinct badges without HUD overlaps',()=>{
   const components=Array.from({length:12},(_,i)=>({
@@ -120,6 +179,14 @@ test('both native platform adapters expose concrete event-safe visual abilities'
     assert.ok(src.includes(name),name);
   }
   assert.match(src,/event\.confirmed ~= true/);
+  assert.match(src,/options\.uiPlan/);
+  assert.match(src,/uiPlan\.layout\.pass ~= true/);
+  assert.match(src,/uiPlan\.score\.score/);
+  assert.match(src,/UI_ACTION_NOT_BOUND/);
+  assert.match(src,/RobloxCommonUI\.CreatePrimaryButton\(/);
+  assert.match(src,/element\.Activated:Connect\(/);
+  assert.match(src,/options\.onAction\(actionId, control\.id, uiPlan\.surface\)/);
+  assert.match(src,/frame:SetAttribute\("OwnsGameplayAuthority", false\)/);
   assert.match(src,/descendant:IsA\("BaseScript"\)/);
   assert.match(src,/model:GetBoundingBox\(\)/);
   assert.match(src,/seen\[id\]/);
@@ -133,6 +200,11 @@ test('both native platform adapters expose concrete event-safe visual abilities'
   assert.match(worker,/createWebPresentationController/);
   assert.match(worker,/visualCraftWorkerGuidance\(order,context\)/);
   assert.match(worker,/planVibePresentationAutopilot\(/);
+  assert.match(worker,/staticUiQuality:row\.score/);
+  assert.match(worker,/designTokens:row\.design/);
+  assert.match(worker,/actions:\(row\.controls/);
+  assert.match(worker,/updateUiSurface/);
+  assert.match(worker,/existingGameCallback/);
 });
 
 
@@ -257,18 +329,22 @@ test('every published Vibe web route binds shared effects without replacing the 
 });
 test('Roblox games share native Vibe presentation and confirmed-health impact effects',()=>{
  const names=fs.readdirSync('roblox-games',{withFileTypes:true}).filter(row=>row.isDirectory()).map(row=>row.name);
- let checked=0;
+ let checked=0,configured=0;
  for(const name of names){
    const project='roblox-games/'+name+'/default.project.json';
    const client='roblox-games/'+name+'/client/Game.client.luau';
    if(!fs.existsSync(project)||!fs.existsSync(client))continue;
    const config=fs.readFileSync(project,'utf8');
    if(!config.includes('RobloxCommonPresentation'))continue;
+   // [현재 게임] 존재하는 실제 공용 효과 소비자 수를 별도로 센다.
+   // 삭제된 프로젝트 40개를 고정 분모로 사용하지 않고 모든 실제 등록 소비자를 검증한다.
+   configured++;
    const code=fs.readFileSync(client,'utf8');
    assert.match(code,/presentation\.BindGameUiEffects\(player\)/,name);
    checked++;
  }
- assert.ok(checked>=40,'all registered Roblox gameplay clients must reuse the canonical presentation');
+ assert.ok(configured>0,'the canonical native presentation must have actual registered consumers');
+ assert.equal(checked,configured,'every existing registered Roblox gameplay client must bind the canonical presentation');
  const common=fs.readFileSync('assets/roblox/common-presentation-v1/RobloxCommonPresentation.luau','utf8');
  assert.match(common,/function Presentation.BindGameUiEffects/);
  assert.match(common,/Lighting:FindFirstChildOfClass\("BloomEffect"\)/);

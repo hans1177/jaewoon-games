@@ -1,5 +1,5 @@
 {
-  "version": 598,
+  "version": 615,
   "status": "OWNER_DIRECT_LOCKED",
   "policySource": "company-learning/platform-release-roadmap.json",
   "recordedAt": "2026-10-26",
@@ -170,7 +170,274 @@
       "externalAssetPolicy": "CC0_OR_CLEAR_COMMERCIAL_USE_AND_MODIFICATION_ALLOWED",
       "unclearLicenseForbidden": true,
       "nonCommercialLicenseForbidden": true,
-      "licenseEvidenceRequired": true
+      "licenseEvidenceRequired": true,
+      "contentSafety": {
+        "version": 1,
+        "authority": "OWNER_DIRECTIVE_2026-11-06",
+        "enabled": true,
+        "scope": "ALL_GAME_IMAGE_CREATION_ACQUISITION_UPLOAD_AND_USE",
+        "bloodImagesForbidden": true,
+        "goreImagesForbidden": true,
+        "sanctionedImagesAndDerivedCopiesForbidden": true,
+        "newAssetIdReuploadOfSanctionedContentForbidden": true,
+        "visualContentReviewBeforeUploadAndBindingRequired": true,
+        "unknownContentSafetyAction": "DO_NOT_UPLOAD_OR_BIND_UNTIL_VISUALLY_REVIEWED",
+        "licenseOrPreviousUploadSuccessCannotSubstituteContentReview": true,
+        "externalOriginalPhotoRule": {
+          "allowed": "ONLY_WITH_VERIFIED_ROBLOX_COMMERCIAL_USE_RIGHTS_AND_VISUAL_REVIEW",
+          "preserveOriginalAndSha256": true,
+          "evidenceRequired": [
+            "SOURCE_URL",
+            "AUTHOR",
+            "LICENSE_OR_PERMISSION",
+            "COMMERCIAL_AND_UPLOAD_SCOPE",
+            "SHA256"
+          ],
+          "beforeUploadBlock": [
+            "BLOOD_GORE",
+            "SEXUAL_OR_MINOR_HARM",
+            "REGULATED_ALCOHOL_TOBACCO_DRUGS",
+            "HATE_EXTREMISM",
+            "UNCONSENTED_REAL_PERSON_OR_PRIVATE_DATA",
+            "UNAUTHORIZED_COPYRIGHT_TRADEMARK",
+            "PREVIOUSLY_REMOVED_OR_SIMILAR"
+          ],
+          "onUnverifiedOrRejected": "BLOCK_UPLOAD_BIND_AND_DERIVATIVE_REUPLOAD",
+          "croppingOrFilteringToEvadeModerationForbidden": true,
+          "priorRobloxApprovalDoesNotProveRights": true,
+          "officialReferences": [
+            "https://create.roblox.com/docs/projects/assets",
+            "https://en.help.roblox.com/hc/en-us/articles/21416271342868-Content-Moderation-on-Roblox",
+            "https://create.roblox.com/docs/production/publishing/ip-guidelines"
+          ]
+        },
+        "warningHistoryCannotBeClaimedClearedBySourceRemoval": true,
+        "blockedAssets": [
+          {
+            "reason": "SANCTIONED_SEXUAL_CONTENT_IMAGE",
+            "gameId": "mare-essentia",
+            "assetIds": [
+              "116922958729931"
+            ],
+            "sha256": [
+              "aacb951d181b3a9d80c41f72869341cde9f3e6634d400b014db7098b8205d76a"
+            ]
+          },
+          {
+            "reason": "OWNER_VISUAL_REVIEW_CHEST_OR_NECKLINE",
+            "gameId": "mare-essentia",
+            "assetIds": [
+              "76479413626532",
+              "91121583055299",
+              "140533591329966",
+              "113010380540677",
+              "130811692272251",
+              "80595127920726"
+            ],
+            "sha256": [
+              "9a3498a9d27ffa1a9cb9c0a5aad95e6f8bdfeee7f5dddb21c65f44ecea85b122",
+              "da9f8fce17610063016243ac93a91db75b78d950a7b06a7543754bd2ec5be000",
+              "df2de06f1e18b30d835e9968a747f92c48086e7c59150ded00c13afaca1ec68d",
+              "4a8c5ffdafe3b762d84aee645dcd6bdad7c73c50a22e31bcf6862bb9cbbfb406",
+              "c93046bb87291635e28f823279f800899f96c53010af5a20119f77bab99fca89",
+              "3ad38bf2261bd00b3ea42b2197056c21c1fbc94e19cde2f1622ad178f388e387"
+            ]
+          },
+          {
+            "reason": "REGULATED_ALCOHOL_IMAGE",
+            "gameId": "mare-essentia",
+            "assetIds": [
+              "80898177403207",
+              "97945167293753"
+            ],
+            "sourcePaths": [
+              "roblox-games/mare-essentia/assets/goods/wine.png"
+            ],
+            "sha256": [
+              "7ac3a0f7575d38c19f1c499bb74664484d3682e09d31304081c944ab15d187b1"
+            ]
+          },
+          {
+            "reason": "REGULATED_TOBACCO_IMAGE",
+            "gameId": "mare-essentia",
+            "assetIds": [
+              "99822424787566",
+              "77241324416824"
+            ],
+            "sourcePaths": [
+              "roblox-games/mare-essentia/assets/goods/tobacco.png"
+            ],
+            "sha256": [
+              "dc00157f930022708a62958d4f93d15fa96351e7e99b1c080f2f10ad3eba523f"
+            ]
+          },
+          {
+            "reason": "VIOLENT_CONTENT_AND_GORE_IMAGE",
+            "gameId": "fantasy-survival",
+            "sceneIndexes": [
+              2
+            ],
+            "assetIds": [
+              "109503451367036",
+              "120867921607093"
+            ],
+            "sha256": [
+              "0b764b0319cf43373eacc2a99ce34d36f165663bcf7608295521271508c72aa4",
+              "ee4357714f0d94ea8e76aa0a997ed56fa239cb68dd01d2b5c904db92c68dea15"
+            ],
+            "replacementImage": {
+              "sceneIndex": 2,
+              "assetId": "92018914298845",
+              "sourcePath": "roblox-games/fantasy-survival/opening24/s21_bg.jpg",
+              "sha256": "dc96da2afbddbce0e8dc962a1966f295450ef6238b799894ace5885d1bc219d3",
+              "visualReview": "NO_BLOOD_NO_GORE_NO_REGULATED_GOODS_OBSERVED"
+            }
+          },
+          {
+            "reason": "BLOOD_IMAGE_REMOVED_BY_OWNER_POLICY",
+            "gameId": "fantasy-survival",
+            "sceneIndexes": [
+              12
+            ],
+            "assetIds": [
+              "106361079271546",
+              "98350520359431"
+            ],
+            "sha256": [
+              "ba73ab21a0193984f985593ef33ef1de78333c17b01815cc0a406cb2e51c3ffb",
+              "021dfc1ca49586772a9bc0ea2b7707909f7c5bad35c068c80d68eca3eaa709d2"
+            ],
+            "replacementImage": {
+              "sceneIndex": 12,
+              "assetId": "138063202477552",
+              "sourcePath": "roblox-games/fantasy-survival/opening24/s24_bg.jpg",
+              "sha256": "4af83918498e95e4cfabde069b6a525bbf543006d4b9aeefbca575c4fbfff98e",
+              "visualReview": "NO_BLOOD_NO_GORE_NO_REGULATED_GOODS_OBSERVED"
+            }
+          },
+          {
+            "reason": "REGULATED_ALCOHOL_IMAGE",
+            "gameId": "mare-essentia",
+            "assetIds": [
+              "99075469415785"
+            ],
+            "sourcePaths": [
+              "roblox-games/mare-essentia/assets/goods/beer.png"
+            ],
+            "sha256": [
+              "d8f7f47bb64e26fd664c933efc3f967d877791d47cd6e9bc7241b7ae51a76e20"
+            ],
+            "reviewedBy": "vibe-autonomous-review-2026-11-08"
+          },
+          {
+            "reason": "UNCONSENTED_REAL_PERSON_PHOTO_AND_PARTIAL_NUDITY",
+            "gameId": "mare-essentia",
+            "assetIds": [
+              "135994205188023"
+            ],
+            "sourcePaths": [
+              "roblox-games/mare-essentia/assets/portraits/heroes.jpg"
+            ],
+            "sha256": [
+              "e98cfba0d48a5360454e5106650d9e854df66966661388195027acc84b046663"
+            ],
+            "reviewedBy": "vibe-autonomous-review-2026-11-08"
+          },
+          {
+            "reason": "REGULATED_DRUG_IMAGE",
+            "gameId": "mare-essentia",
+            "assetIds": [],
+            "sourcePaths": [
+              "roblox-games/mare-essentia/assets/cardart/med_opium.jpg"
+            ],
+            "sha256": [
+              "6b8678222e923076bae564c3d0ebe3c7ec934f8dad0a1402096e41b48131b8ba"
+            ],
+            "reviewedBy": "vibe-autonomous-review-2026-11-08"
+          },
+          {
+            "reason": "GORE_DISEASE_OR_CADAVER_IMAGE",
+            "gameId": "mare-essentia",
+            "assetIds": [],
+            "sourcePaths": [
+              "roblox-games/mare-essentia/assets/cardart/med_lime_scurvy.jpg",
+              "roblox-games/mare-essentia/assets/cardart/med_anatomy.jpg"
+            ],
+            "sha256": [
+              "8629b1e64cd83bf1106548cf0cc0d2f720fe4eac45c1ae47d8bc594b5988f243",
+              "5496067174c471bce6c7668d9c444ff18ed2051ef8adb7209d6a7a191d7d7883"
+            ],
+            "reviewedBy": "vibe-autonomous-review-2026-11-08"
+          },
+          {
+            "reason": "NUDITY_IN_ARTWORK",
+            "gameId": "mare-essentia",
+            "assetIds": [],
+            "sourcePaths": [
+              "roblox-games/mare-essentia/assets/cardart/myth_mermaid.jpg",
+              "roblox-games/mare-essentia/assets/cardart/myth_siren.jpg",
+              "roblox-games/mare-essentia/assets/cardart/site_roman_baths.jpg",
+              "roblox-games/mare-essentia/assets/cardart/relic_lostchart_2.jpg"
+            ],
+            "sha256": [
+              "208812550a24ef57dd14a20decfda120df7f1aac563466a85849b7fd4e054d6e",
+              "0aa8b85e9ca086c6cdc7d6ec55195c96b378fdd533a94f2a06b59c5565512866",
+              "fbb843e267fa192445eaaf8729d78861140c0360eda37cccdecd4df28047f2c0",
+              "024c6bc0da2aea59c5086b5111b469823bd81c9e88b4090cc4ab4b787cc8a5ce"
+            ],
+            "reviewedBy": "vibe-autonomous-review-2026-11-08"
+          },
+          {
+            "reason": "UNCONSENTED_REAL_PERSON_PHOTO",
+            "gameId": "mare-essentia",
+            "assetIds": [],
+            "sourcePaths": [
+              "roblox-games/mare-essentia/assets/cardart/myth_dutchman.jpg",
+              "roblox-games/mare-essentia/assets/cardart/nav_compass_rose.jpg",
+              "roblox-games/mare-essentia/assets/cardart/relic_lostchart_1.jpg",
+              "roblox-games/mare-essentia/assets/cardart/relic_lostchart_3.jpg",
+              "roblox-games/mare-essentia/assets/cardart/relic_royal_charter.jpg",
+              "roblox-games/mare-essentia/assets/cardart/chem_phosphorus.jpg"
+            ],
+            "sha256": [
+              "49a070e4403972948e0bae03eabe71d3897f5df01205425aa2650997038f4604",
+              "75b415d0f359ae29ae1b0038a3faf8b2ad6d24d385b2c66f16f56993b023b4b6",
+              "766f5165ba6dd7c599cb17103554a560e62a93932e510b6df2c7de89e52235ca",
+              "d99ce371083d6513b17a77a06ee07c53989980ec18c9611e151957f39a161c9e",
+              "a386dcddf20b3dfc55927eb969223d6bd28879c09ce6dd81db8b12802d0898cc",
+              "d4fef211eb49584862c273cb4e8de076bc5358e102c5c6af6e59dd7b39ae7a85"
+            ],
+            "reviewedBy": "vibe-autonomous-review-2026-11-08"
+          }
+        ],
+        "autonomousVibeReview": {
+          "authority": "OWNER_DIRECTIVE_2026-11-08",
+          "enabled": true,
+          "ownerApprovalRequired": false,
+          "summary": "바이브가 오너 승인 없이 이미지·자산을 스스로 검수해 Roblox 제재 위험을 차단하고, 위험 자산을 뺀 상태로 배포를 계속한다.",
+          "reviewer": "VIBE_AGENT_VISUAL_REVIEW",
+          "when": [
+            "BEFORE_UPLOAD",
+            "BEFORE_BIND",
+            "BEFORE_PUBLISH"
+          ],
+          "blockCategories": [
+            "ALCOHOL_INCLUDING_BEER_WINE_SPIRITS",
+            "TOBACCO_AND_DRUGS_INCLUDING_OPIUM_POPPY",
+            "BLOOD_GORE_WOUNDS_DISEASE_CLOSEUP_CADAVER_DISSECTION",
+            "NUDITY_OR_SEXUALIZED_CONTENT_INCLUDING_CLASSICAL_ART",
+            "REAL_PERSON_PHOTOGRAPHS_ESPECIALLY_POLITICAL_OR_MODERN_FIGURES",
+            "HATE_EXTREMISM_SYMBOLS",
+            "UNAUTHORIZED_COPYRIGHT_TRADEMARK",
+            "PREVIOUSLY_REMOVED_OR_SIMILAR"
+          ],
+          "onDoubt": "BLOCK_AND_EXCLUDE_DO_NOT_WAIT_FOR_OWNER",
+          "onBlocked": "ADD_TO_blockedAssets_REMOVE_BINDING_KEEP_CODE_FALLBACK_AND_CONTINUE_DEPLOY",
+          "approvalRecord": "APPROVED_IMAGES.json 등 승인 목록은 바이브 시각 검수 통과 시 바이브가 직접 기록할 수 있다(reviewer=vibe).",
+          "neverEvadeModeration": true,
+          "croppingFilteringOrReuploadToBypassForbidden": true
+        }
+      }
     },
     "styleLock": {
       "requiredPerGame": true,
@@ -3653,8 +3920,26 @@
     "permanentProjectRemoval": {
       "source": "game-catalog.json#permanentRemovalPolicy",
       "ids": [
+        "animation-test",
+        "ant-simulator",
+        "baeksu-war",
+        "cozy-island",
+        "crystal-defense",
+        "daechung-rpg",
+        "egg-heist",
+        "forgotten-continent",
+        "horror-escape-room",
+        "lost-dawn",
+        "portal-rpg",
+        "room-survival",
+        "seed-action-survival-rogu-echoes-of-the-lost-star",
         "seed-roblox-battleground-fight-welcome-to-bloxburg",
-        "seed-roblox-obby-party-minigam-tower-of-hell"
+        "seed-roblox-obby-party-minigam-tower-of-hell",
+        "simple-rpg",
+        "survival2",
+        "tekken",
+        "vibe-asset-demo",
+        "wildlife-motion-sample"
       ],
       "plannerAction": "HARD_EXCLUDE_AND_CANCEL_EXISTING_TASKS",
       "postReleaseRecoveryAllowed": false,
@@ -3967,7 +4252,6 @@
         ".github/workflows/vibe2-24h-runner.yml",
         ".github/workflows/company-system-ai-workers.yml",
         ".github/workflows/company-security-immune.yml",
-        ".github/workflows/artbook-free-department-bots.yml",
         ".github/workflows/company-development-confirmed-runtime.yml",
         ".github/workflows/company-development-unity-runtime.yml",
         ".github/workflows/company-development-roblox-runtime.yml",
@@ -5156,9 +5440,7 @@
       "version": 4,
       "enabled": true,
       "ownerFocusedGameIds": [
-        "simple-rpg",
-        "insect-survival",
-        "cozy-island"
+        "mare-essentia"
       ],
       "includeAllReleaseConfirmed": false,
       "includeAllInternalPlatformRelease": false,
@@ -5180,13 +5462,13 @@
       },
       "appliesBeforePublicRelease": true,
       "preservesExistingPostReleaseCaretaker": true,
-      "targetGamesMeaning": "THREE_OWNER_FOCUSED_BUILD_COMPLETION_GAMES_OTHER_RELEASED_GAMES_KEEP_POST_RELEASE_CARETAKERS",
+      "targetGamesMeaning": "ONE_OWNER_FOCUSED_EXISTING_GAME_MARE_ESSENTIA_OTHER_GAME_QUEUES_PRESERVED",
       "internalPhysicalWorkerCap": null,
       "sameGameNonOverlappingPackagesParallel": true,
       "sourceRootWideLockForbidden": true,
       "responsibleFileConflictSerializationOnly": true,
-      "targetFocusedGames": 3,
-      "maxFocusedGames": 3,
+      "targetFocusedGames": 1,
+      "maxFocusedGames": 1,
       "completionPursuit": {
         "enabled": true,
         "authority": "OWNER_DIRECTIVE_2026-10-19",
@@ -5205,7 +5487,7 @@
         "unrelatedPolishMustNotReplaceRequiredDesignGap": true,
         "autoBiomeSource": "SAME_GAME_APPROVED_SPATIAL_LAYOUT_EXISTING_TOOL_AND_LUAU_SOURCE",
         "missingSpatialDesignAction": "EXISTING_DESIGN_PIPELINE_REPAIR_NO_INVENTED_DEFAULT_WORLD",
-        "nonFocusedDevelopmentContinues": true,
+        "nonFocusedDevelopmentContinues": false,
         "implementationTimeoutMs": 360000,
         "graphicsTimeoutMs": 600000,
         "maxPredict": 4096,
@@ -5231,9 +5513,7 @@
         "verifiedLearningReuseRequiresFreshSameBuildValidation": true,
         "implementationOrderAuthority": "robloxStudioProductionFlowContract.designImplementationFlow",
         "targetPlatformsByGame": {
-          "simple-rpg": "ROBLOX",
-          "insect-survival": "WEB",
-          "cozy-island": "WEB"
+          "mare-essentia": "ROBLOX"
         },
         "retainUntilByPlatform": {
           "ROBLOX": "EXACT_BUILD_F0_TO_F9_AND_FIRST_PLAY_RETRY_SAVE_WHEN_REQUIRED_VERIFIED",
@@ -5248,15 +5528,10 @@
         ]
       },
       "ownerFocusedGamePlatforms": {
-        "simple-rpg": "ROBLOX",
-        "insect-survival": "WEB",
-        "cozy-island": "WEB"
+        "mare-essentia": "ROBLOX"
       },
       "focusScope": "OWNER_EXACT_GAME_AND_PLATFORM_ONLY",
-      "ownerFocusedWebSourcePaths": {
-        "insect-survival": "web-games/insect-survival",
-        "cozy-island": "web-games/cozy-island"
-      }
+      "ownerFocusedWebSourcePaths": {}
     },
     "directNativeDualPlatformDevelopment": {
       "required": true,
@@ -6641,7 +6916,7 @@
       }
     }
   },
-  "updatedAt": "2026-10-28",
+  "updatedAt": "2026-11-02",
   "priorityTiers": [
     {
       "tier": 1,
@@ -6654,14 +6929,27 @@
   ],
   "primaryPlatformRole": "LEGACY_COMPATIBILITY_ONLY_NOT_SCHEDULING_PRIORITY",
   "permanentProjectRemoval": {
-    "version": 2,
+    "version": 3,
     "authority": "OWNER_DIRECTIVE_2026-10-20",
     "ids": [
+      "animation-test",
+      "ant-simulator",
+      "baeksu-war",
+      "cozy-island",
+      "crystal-defense",
+      "daechung-rpg",
+      "egg-heist",
+      "forgotten-continent",
+      "horror-escape-room",
+      "lost-dawn",
+      "portal-rpg",
+      "room-survival",
+      "seed-action-survival-rogu-echoes-of-the-lost-star",
       "seed-roblox-battleground-fight-welcome-to-bloxburg",
       "seed-roblox-obby-party-minigam-tower-of-hell",
-      "ant-simulator",
-      "crystal-defense",
-      "animation-test",
+      "simple-rpg",
+      "survival2",
+      "tekken",
       "vibe-asset-demo",
       "wildlife-motion-sample"
     ],
@@ -7565,6 +7853,30 @@
     }
   },
   "changeRecord": {
+    "ownerMareResidentTrial20261203": {
+      "authority": "OWNER_DIRECTIVE_2026-12-03",
+      "policyPath": "assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration.residentOriginalTrial",
+      "scope": "MARE_ESSENTIA_TWO_ITALIAN_OUTFIT_UNBOUND_TRIAL_ONLY",
+      "existingF0F9SecurityLicenseAndReleaseGatesUnchanged": true,
+      "implementationOrRuntimePassClaimed": false
+    },
+    "ownerCommonAssetMaster20261201": {
+      "authority": "OWNER_DIRECTIVE_2026-12-01",
+      "policyPath": "assetProductionParallelContract.parallelism.qualityFirstDevelopment.commonHighQualityMaster",
+      "scope": "ASSET_AUTHORING_ONLY",
+      "existingDeviceAdaptationAndRegisteredBindingsPreserved": true,
+      "implementationOrRuntimePassClaimed": false,
+      "existingF0F9SecurityLicenseAndReleaseGatesUnchanged": true
+    },
+    "centralContextRecovery20261125": {
+      "scope": "RESTORE_EXISTING_CANONICAL_PREFLIGHT_VALIDATION",
+      "retiredLauncher": ".github/workflows/artbook-free-department-bots.yml",
+      "retirementCommit": "fc50aa310aa4ac21592b80cf8a6157df9d63a437",
+      "restoreValidator": "tools/company-shared-context.mjs",
+      "restoreCurrentWorkerBindings": true,
+      "developmentSequenceChanged": false,
+      "securityOrReleaseGateBypassed": false
+    },
     "ownerVibeOneShotPatch20261024": {
       "authority": "OWNER_DIRECTIVE_2026-10-24",
       "policyNumber": 1,
@@ -9219,6 +9531,159 @@
       "implementationStatus": "NOT_IMPLEMENTED",
       "summaryKo": "A 중심·B 보조·C 작품 장르·D 소분류 창작·@ 무한 파고들기, 분류표와 기존 기본 플로어 안의 설계 방법 공식화",
       "codeWorkflowRuntimeDeploymentChanged": false
+    },
+    "vibe3dBindingProof20261110": {
+      "changeType": "GRAPHICS_IMPLEMENTATION_EVIDENCE_AND_ATLAS_SAFETY",
+      "ownerDirective": "KIMI_LEVEL_GRAPHICS_AND_COMPLEX_DEVELOPMENT_UPGRADE",
+      "sourceRevision": "3d51bd1a862d189b409e50c429a2d67f3820ba05",
+      "paths": [
+        "assets/vibe-art-pipeline.js",
+        "assets/jaewoon-graphics-engine.js",
+        "qa/vibe-visual-runtime-quality.test.mjs",
+        "qa/jaewoon-graphics-engine.test.cjs"
+      ],
+      "originalAssetAndAlphaPreserved": true,
+      "runtime3dBindingProofRequiredForDeclaredModels": true,
+      "statuses": [
+        "SOURCE_APPLIED",
+        "CI_PENDING",
+        "NATIVE_RUNTIME_UNVERIFIED",
+        "COMPLEX_GAMEPLAY_AUTOMATION_NOT_YET_RUNTIME_VERIFIED"
+      ],
+      "noShadowPipeline": true,
+      "noNewGate": true,
+      "protectedGameplayAndSave": true
+    },
+    "vibe3dBindingProofStrengthening20261110": {
+      "intent": "STRENGTHEN_EXISTING_GRAPHICS_RUNTIME_BINDING_AND_LOCAL_REPAIR",
+      "noNewPipeline": true,
+      "noNewGate": true,
+      "noDirectGameSourceMutation": true,
+      "sourceChanges": [
+        "assets/vibe-art-pipeline.js",
+        "qa/vibe-visual-runtime-quality.test.mjs"
+      ],
+      "verifiedStatus": "CI_PENDING_AND_NATIVE_RUNTIME_UNVERIFIED"
+    },
+    "vibeComplexExistingFunctionExpansion20261110": {
+      "scope": "EXISTING_OWNER_APPROVED_COMPLEX_FUNCTION_LINKING",
+      "coordinator": "tools/vibe2-complex-intent.mjs",
+      "implementationFiles": [
+        "tools/vibe2-complex-intent.mjs",
+        "qa/vibe2-complex-intent.test.mjs",
+        "qa/vibe2-complex-work-planner.test.mjs"
+      ],
+      "maxExplicitClauses": 6,
+      "maxBoundExistingEffectsPerClause": 8,
+      "globalBoundExistingEffectMax": 48,
+      "approvedSourceAndExistingFunctionNamesRequired": true,
+      "uniqueFunctionScopeAndSourceShaMustMatch": true,
+      "preserveSaveGameplayAndServerAuthority": true,
+      "existingCanonicalCandidateAndQaPipelineOnly": true,
+      "actualGameRuntimeStillUnverified": true,
+      "implementationState": "SOURCE_ON_MAIN_CI_PENDING"
+    },
+    "vibeConversationalCodingAndDebug20261110": {
+      "ownerDirective": "MAKE_VIBE_CONVERSATIONAL_IMPLEMENTATION_AND_ERROR_REPAIR_KIMI_CLASS_GOAL",
+      "implementationScope": "EXISTING_MOBILE_PWA_CHAT_AND_CANONICAL_OWNER_DEVELOPMENT_TASK",
+      "sourcePaths": [
+        "command.html",
+        "qa/pwa-chat-flow.test.mjs"
+      ],
+      "liveChatFunction": "company-ai-chat",
+      "existingTaskContextBoundByServerVerifiedDeviceAndGameId": true,
+      "resumeExistingTaskForDiagnosisAndExplicitFix": true,
+      "authenticatedExistingDevTasksPipelineOnly": true,
+      "existingPublishAndQaSecurityUntouched": true,
+      "conversationNotReleaseEvidence": true,
+      "autoSourceWriteWithoutOwnerInstruction": false,
+      "actual3dAndKimiParityUnverified": true,
+      "codeState": "SOURCE_ON_MAIN_PWA_QA_PASS_EDGE_ACTIVE_NATIVE_RUNTIME_UNVERIFIED",
+      "liveBackend": [
+        {
+          "name": "company-ai-chat",
+          "version": 7,
+          "status": "ACTIVE",
+          "oldTaskDeviceOwnershipRequired": true,
+          "matchingGameIdRequired": true,
+          "explicitLatestOwnerCommandRequired": true
+        },
+        {
+          "name": "company-ai-file",
+          "version": 3,
+          "status": "ACTIVE",
+          "githubPagesOriginEnabled": true
+        }
+      ],
+      "provenCi": [
+        {
+          "name": "PWA Chat Flow QA",
+          "runId": 42792257922,
+          "runNumber": 58,
+          "conclusion": "success",
+          "head": "75db78a8f60526a2bb3d5c91fc777c7dc31fdbbd"
+        },
+        {
+          "name": "Vibe Integrated Regression",
+          "runId": 42792258350,
+          "runNumber": 11465,
+          "conclusion": "success",
+          "head": "75db78a8f60526a2bb3d5c91fc777c7dc31fdbbd"
+        }
+      ],
+      "pendingCi": [
+        "Vibe2 Core QA #11120",
+        "Company Central Policy Contract QA #10498",
+        "Company Security Immune System #11380"
+      ],
+      "actualAuthenticatedPhoneConversation": "UNVERIFIED",
+      "actualGameRepairOrRelease": "UNVERIFIED"
+    },
+    "vibeNativeSourceRepairStrengthening20261110": {
+      "intent": "OWNER_INTERNAL_CODING_ENGINE_FIRST_WITHOUT_EXTERNAL_MODEL_DEPENDENCY",
+      "implementationFiles": [
+        "tools/vibe2-source-worker.mjs",
+        "qa/vibe2-source-worker.test.mjs",
+        "tools/autonomous-diagnostics.mjs",
+        "qa/autonomous-diagnostics.test.mjs"
+      ],
+      "canonicalWorkerOnly": true,
+      "noNewPipeline": true,
+      "reproducedDiagnosticAndExactCurrentSourceRequired": true,
+      "existingResponsibilityFilesOnly": true,
+      "noModelRepairTypes": [
+        "ADJACENT_DUPLICATE_EVENT_LISTENER",
+        "MISSING_VIEWPORT",
+        "DOM_NULL_EVENT_BIND_QUERY_SELECTOR"
+      ],
+      "causalPostconditionVerificationRequired": true,
+      "independentExistingCandidateQaRequired": true,
+      "unaffectedGameSaveAndBalance": true,
+      "externalProviderConfigurationUnchanged": true,
+      "runtimeGameValidation": "UNVERIFIED",
+      "ciState": "PENDING_ON_LATEST_MAIN",
+      "improvedDiagnostic": "QUERY_SELECTOR_NULL_BINDING_SOURCE_REPRODUCED_BEFORE_PATCH"
+    },
+    "vibeSelfHostedDistillationDesign20261111": {
+      "authority": "OWNER_DIRECTIVE_2026-11-11",
+      "scope": "EXISTING_EXTERNAL_AI_LEARNING_PIPELINE_DESIGN_ONLY",
+      "source": "externalAiLearningPipeline.selfStrengthening",
+      "status": "DOCUMENTED_NOT_IMPLEMENTED",
+      "noNewPipeline": true,
+      "qaAndTrainingThresholdsUnchanged": true,
+      "gameRuntimeOrDeploymentChanged": false,
+      "summaryKo": "외부 무료 AI 다중 교사→검증·증류→기존 학습 샘플·로컬 LoRA/QLoRA→홀드아웃·카나리→승인 승격/롤백→바이브 신규 과제 재순환 설계 추가"
+    },
+    "vibeSelfHostedDistillationImplementation20261111": {
+      "authority": "OWNER_DIRECTIVE_2026-11-11",
+      "scope": "EXISTING_SYSTEM_AI_TEACHER_PROVENANCE",
+      "source": "externalAiLearningPipeline.selfStrengthening",
+      "status": "CODE_APPLIED_QA_PENDING",
+      "noNewPipeline": true,
+      "trainingThresholdsUnchanged": true,
+      "noAutomaticPromotion": true,
+      "noPaidApi": true,
+      "summaryKo": "외부 무료 AI의 실제 공급자·모델을 독립검증 증류 후보까지 전달하고 잘못되거나 누락된 공급자 증거를 차단"
     }
   },
   "vibeExecutionLaneContract": {
@@ -15852,6 +16317,19 @@
           "DEMAND_BOUND_MISSING_ASSET"
         ],
         "qualityBeforeVolume": true,
+        "commonHighQualityMaster": {
+          "authority": "OWNER_DIRECTIVE_2026-12-01",
+          "scope": "ALL_INTERNAL_VISUAL_ASSET_AND_MOTION_AUTHORING",
+          "singleHighQualityMasterPerAssetIdentity": true,
+          "separateDeviceSpecificArtAuthoringForbidden": true,
+          "existingAutomaticDeviceQualityAdaptationRequired": true,
+          "automatedDeviceDerivativesFromSameMasterAllowed": true,
+          "existingRegisteredDeviceVariantsAndBindingsPreserved": true,
+          "platformNativeCompatibilityAndMeasuredMobileQaRequired": true,
+          "visualIdentityAndGameplaySemanticsPreserved": true,
+          "newOptimizationPipelineForbidden": true,
+          "existingLicenseAndProvenanceRulesUnchanged": true
+        },
         "recommendedVolumeBlocksQuality": false,
         "quantityQuotaRequiresNewAsset": false,
         "currentConsumerEvidenceRequired": true,
@@ -16649,6 +17127,38 @@
         "existingModulePublicExportsMayRemainForCompatibility": true,
         "modulesMayNotActAsIndependentTopLevelProductionAuthorities": true,
         "newShadowGraphicsPipelineForbidden": true
+      },
+      "implementation3dRuntimeBinding": {
+        "version": 2,
+        "status": "SOURCE_ON_MAIN_CI_PENDING_NATIVE_RUNTIME_UNVERIFIED",
+        "role": "EXISTING_GRAPHICS_PRODUCTION_RUNTIME_EVIDENCE_AUDIT_ONLY",
+        "coordinator": "assets/vibe-art-pipeline.js#createVibeGraphicsProduction",
+        "tests": [
+          "qa/vibe-visual-runtime-quality.test.mjs"
+        ],
+        "master3dFormat": "GLB",
+        "sourceHashRequired": true,
+        "rightsAndVisualReviewRequired": true,
+        "gameSourceBindingMustMatchExactSourceRevision": true,
+        "sameCandidateRuntimeCaptureAndSceneObjectEvidenceRequired": true,
+        "actualMeshTriangleAndPerspectiveDepthRequired": true,
+        "metadataOrModelRegistrationCannotProveRuntimeBinding": true,
+        "repairExistingVisualResponsibilityOnly": true,
+        "gameSourceMutationOwnerUnchanged": true,
+        "originalGameRulesAndSaveUnchanged": true,
+        "newWorkQueueOrGateCreated": false,
+        "actualNativeRuntimeQaStillRequired": true,
+        "sourceCommit": "3d51bd1a862d189b409e50c429a2d67f3820ba05",
+        "exactGoldenCaptureArtifactAndImageHashRequired": true,
+        "matchingVisibleSceneObjectIdRequired": true,
+        "nativeModelIdentityMustMatchGameBinding": true,
+        "missingEvidenceMapsToExistingGraphicsStage": true,
+        "graphicsRepairLoopCannotClaimVerifiedOn3dFailure": true,
+        "previousRuntimeEvidenceDoesNotReplaceSameCandidate": true,
+        "implementationPaths": [
+          "assets/vibe-art-pipeline.js",
+          "qa/vibe-visual-runtime-quality.test.mjs"
+        ]
       }
     },
     "companyGraphicsLibrary24h": {
@@ -16687,6 +17197,53 @@
       "promotionRules": {
         "preparedArtifactMayNotClaimProductionPass": true,
         "runtimeVerifiedConsumerRequiredBeforeCompanyAssetPromotion": true,
+        "refinedModelPrivateRegistration": {
+          "authority": "OWNER_DIRECTIVE_2026-11-29",
+          "scope": "DERIVED_REFINEMENT_OF_EXISTING_APPROVED_3D_MODELS",
+          "residentOriginalTrial": {
+            "authorized": true,
+            "authority": "OWNER_DIRECTIVE_2026-12-03",
+            "gameId": "mare-essentia",
+            "registrationPurpose": "UNBOUND_PLATFORM_VALIDATION_ONLY",
+            "allowedAssetKeys": ["People/outfit_italy_vest_male", "People/outfit_italy_vest_female"],
+            "approvedParentSubstitute": "EXACT_IMMUTABLE_OWNER_AUTHORIZED_PROJECT_ORIGINAL_PROVENANCE_AND_REPRODUCIBLE_DERIVATIVE",
+            "localVisualReviewRequired": true,
+            "activeProductionBindingBeforeExistingRuntimeAndMobileQaForbidden": true,
+            "freeExistingRouteOnly": true,
+            "originalAssetAndExistingAssetIdsPreserved": true
+          },
+          "implementationStatus": "POLICY_AUTHORIZED_IMPLEMENTATION_PENDING",
+          "automaticPrivateCandidateRegistrationAllowed": true,
+          "registrationPurpose": "UNBOUND_PLATFORM_VALIDATION_ONLY",
+          "registrationBeforeNativeRuntimeQaAllowed": true,
+          "existingRegistrar": "tools/devloop/register_asset.py",
+          "existingRobloxUploadRoute": ".github/workflows/owner-mare-essentia-assets.yml",
+          "requiredBeforePrivateRegistration": [
+            "APPROVED_IMMUTABLE_PARENT_AND_DERIVATIVE_RIGHTS",
+            "EXACT_SOURCE_AND_CANDIDATE_SHA256",
+            "PASS_EXISTING_FORMAT_GEOMETRY_AND_SECURITY_CHECKS",
+            "SELECTED_POSITIVE_NUMERIC_COMPARISON",
+            "EXACT_12_VIEW_LOCAL_BEFORE_AFTER_IMAGES_AND_REVIEW_SHEET_HASHES",
+            "ACTUAL_COMPLETE_VISUAL_REVIEW_WITH_NO_REJECTED_OR_UNANSWERED_VIEW",
+            "NO_DUPLICATE_OR_BLOCKED_HASH"
+          ],
+          "privateRegistrationStatus": "REGISTERED_PRIVATE_RUNTIME_QA_PENDING",
+          "platformAssetIdAndUsePermissionEvidenceRequiredToClaimRegistered": true,
+          "privateValidationTargetOnly": false,
+          "canonicalTargetRegistrationAllowed": true,
+          "canonicalTargetMustMatchExistingGame": true,
+          "registrationLedgerMustRemainSeparateFromActiveBindings": true,
+          "canonicalRegistrationDoesNotAuthorizePublicationOrRuntimeUse": true,
+          "activeProductionBindingBeforeExistingRuntimeAndMobileQaForbidden": true,
+          "verifiedCompanyLibraryPromotionStillRequiresRuntimeVerifiedConsumer": true,
+          "localRenderOrAssetIdAloneIsNotRuntimePass": true,
+          "failedOrUnverifiedCandidateMayNotReplaceOriginal": true,
+          "originalAssetAndExistingAssetIdsPreserved": true,
+          "freeExistingRouteOnly": true,
+          "duplicateRegistrationForbidden": true,
+          "newPipelineQueueOrReleaseGateForbidden": true,
+          "existingLockedF0F9SequenceUnchanged": true
+        },
         "positivePromotionRequiresVerifiedPass": true,
         "failedVariantRemainsLearningOnly": true,
         "originalAssetImmutable": true,
@@ -22741,7 +23298,23 @@
         "assets/shared/humanoid-samurai.glb",
         "assets/shared/humanoid-traveler-actions.glb",
         "assets/shared/humanoid-traveler.glb"
-      ]
+      ],
+      "ownerOriginalMusicException": {
+        "authority": "OWNER_DIRECTIVE_2026-11-12",
+        "scope": "roblox-games/mare-essentia/audio/out/music_region_w_africa.ogg",
+        "license": "OWNER_CREATED_AUDIO",
+        "reason": "OWNER_EXPLICITLY_AUTHORIZED_OWN_ORIGINAL_MUSIC_AND_GAME_USAGE",
+        "conditions": [
+          "OWNER_ONLY_RIGHTSHOLDER",
+          "NO_EXTERNAL_SAMPLES",
+          "ORIGINAL_SCORE_AND_AUDIO_HASH",
+          "ROBLOX_ASSET_ID",
+          "UNIVERSE_USE_GRANT",
+          "NATIVE_AUDIO_RUNTIME_QA"
+        ],
+        "otherMusicAndAssetsRemainCc0Only": true,
+        "outsideScopeRule5Unchanged": true
+      }
     },
     "implementationOrder": [
       "RULE_1",
@@ -24862,7 +25435,179 @@
       "ADVISORY_RETRIEVAL",
       "FRESH_TASK_QA",
       "VERIFIED_EFFECTIVENESS_REWEIGHT"
-    ]
+    ],
+    "selfStrengthening": {
+      "version": 1,
+      "authority": "OWNER_DIRECTIVE_2026-11-11",
+      "status": "PARTIAL_CODE_IMPLEMENTED_QA_UNVERIFIED",
+      "missionKo": "외부 AI의 검증된 능력을 무료·허가된 범위에서 증류하고 바이브 자체 모델의 가중치를 로컬 미세조정으로 강화해, 재현 가능한 성능 향상이 확인될 때만 반복 진화한다.",
+      "target": "VIBE_LOCAL_SELF_HOSTED_VERIFIED_RECURSIVE_IMPROVEMENT",
+      "architecture": {
+        "diagramKo": "허가된 무료 외부 AI 여러 개 → 문제 해결·코드 생성·검토 → 실제 실행·독립 QA·보안 검증 → 허가·검증된 지식 증류와 프로젝트 증거 → 기존 학습 샘플·데이터셋 준비 → 바이브 자체 모델 LoRA/QLoRA → 기존 모델과 고정 홀드아웃 비교 → 카나리·승인된 승격 또는 롤백 → 바이브 자체 신규 과제 생성 → 동일 검증 학습 순환 반복",
+        "pipeline": "company-learning/platform-release-roadmap.json#canonicalLearningChain",
+        "learningFeeder": "tools/company-system-ai-external-learning-feed.mjs",
+        "multiTeacherRouter": "tools/vibe2-gemini-free-rotation.mjs",
+        "externalKnowledgeDistiller": "tools/vibe2-external-ai-distillation.mjs",
+        "advisoryStore": ".vibe2/external-ai-distilled-knowledge.json",
+        "trainingSampleIngest": "tools/vibe2-distillation-ingest.mjs",
+        "trainingStatus": "tools/vibe2-distillation-status.mjs",
+        "trainingRequest": "tools/vibe2-training-request.mjs",
+        "dataset": "tools/vibe2-weight-learning.mjs",
+        "localTrainer": "tools/vibe2-train.py",
+        "existingLocalTrainingWorkflow": ".github/workflows/vibe2-local-distillation-train.yml",
+        "selfArchitectureFeedback": "tools/vibe2-self-architecture-evolution.mjs",
+        "actorBoundaries": {
+          "teacher": "AUTHORIZED_FREE_AI_GENERATES_CANDIDATES_NOT_VERIFIED_FACTS_OR_DIRECT_TRAINING_ROWS",
+          "critic": "INDEPENDENT_PROJECT_QA_SECURITY_AND_LICENSE_VERIFICATION",
+          "student": "VIBE_SELF_HOSTED_LLM_WITH_LORA_QLORA_ADAPTER",
+          "controller": "EXISTING_CANONICAL_LEARNING_MOTOR_AND_OWNER_POLICY",
+          "promotion": "NO_AUTOMATIC_ADAPTER_PROMOTION_EXISTING_APPROVED_GATE_ONLY"
+        }
+      },
+      "roadmap": [
+        {
+          "step": 1,
+          "id": "MULTI_FREE_TEACHERS",
+          "objectiveKo": "기존 허가된 무료 AI 여러 개를 교사로 활용, 출처·출력학습권리·무료 한도 확인",
+          "existingImplementation": "tools/vibe2-gemini-free-rotation.mjs",
+          "exitEvidence": "TEACHER_PERMISSION_AND_PROVENANCE_VERIFIED"
+        },
+        {
+          "step": 2,
+          "id": "PROBLEM_SOLVE_CODE_REVIEW",
+          "objectiveKo": "기존 책임 파일과 격리 후보 브랜치에서 AI 협업으로 문제 해결·코드 생성·검토, 외부 AI 자기 승인 금지",
+          "existingImplementation": "tools/vibe2-source-worker.mjs",
+          "exitEvidence": "REPRODUCIBLE_SCOPED_CANDIDATE"
+        },
+        {
+          "step": 3,
+          "id": "RUN_INDEPENDENT_QA",
+          "objectiveKo": "실제 실행·독립 QA·회귀·보안 검증; 불합격은 별도의 실패 학습 근거로 격리",
+          "existingImplementation": "tools/vibe2-incremental-qa.mjs",
+          "exitEvidence": "EXACT_SOURCE_REVISION_VERIFIED"
+        },
+        {
+          "step": 4,
+          "id": "DISTILL_PROVEN_LESSONS",
+          "objectiveKo": "원문 해시만 남기고 독립검증된 일반 지식 증류; 실제 재검증 프로젝트 결과와 허가된 자료만 정식 학습 샘플로",
+          "existingImplementation": "tools/vibe2-external-ai-distillation.mjs",
+          "exitEvidence": "LICENSED_VERIFIED_PROJECT_OUTCOME"
+        },
+        {
+          "step": 5,
+          "id": "BUILD_CANONICAL_DATASET",
+          "objectiveKo": "기존 verified sample→distillation status→deterministic request→자체 dataset, 학습 24·신규 12·프로젝트 2 기준 유지",
+          "existingImplementation": "tools/vibe2-weight-learning.mjs",
+          "exitEvidence": "READY_FOR_LOCAL_TRAINING_WITH_SEPARATE_EVAL_HOLDOUT"
+        },
+        {
+          "step": 6,
+          "id": "LOCAL_LORA_QLORA",
+          "objectiveKo": "기존 trainer 및 자체 호스팅 환경에서 허가된 모델만 LoRA/QLoRA, 결과는 TRAINED_UNVERIFIED",
+          "existingImplementation": "tools/vibe2-train.py",
+          "exitEvidence": "REPRODUCIBLE_TRAINED_UNVERIFIED_ADAPTER"
+        },
+        {
+          "step": 7,
+          "id": "CHAMPION_CHALLENGER_TEST",
+          "objectiveKo": "기존 모델과 신규 모델을 고정 홀드아웃 동일조건 비교; 정확성·회귀·비용·지연·일반화 측정",
+          "existingImplementation": "company-learning/canonical-learning-pipeline.json",
+          "exitEvidence": "FIXED_HOLDOUT_AB_AND_CANARY_PASS"
+        },
+        {
+          "step": 8,
+          "id": "AUTHORIZED_PROMOTE_OR_ROLLBACK",
+          "objectiveKo": "기존 승인 절차로만 승격; 개선 미입증 또는 카나리 실패 시 이전 모델 유지·복구",
+          "existingImplementation": "company-learning/canonical-learning-pipeline.json",
+          "exitEvidence": "PROMOTION_APPROVED_OR_ROLLBACK"
+        },
+        {
+          "step": 9,
+          "id": "VIBE_SELF_GENERATED_CHALLENGES",
+          "objectiveKo": "바이브가 더 어려운 과제·반례를 스스로 생성, 정답/검증 PASS는 생성하지 않고 외부·내부 독립검증",
+          "existingImplementation": "tools/vibe2-learning-motor.mjs",
+          "exitEvidence": "NEW_INDEPENDENTLY_TESTABLE_TASKS"
+        },
+        {
+          "step": 10,
+          "id": "RECURSIVE_REPEAT",
+          "objectiveKo": "검증된 새 과제를 동일 기존 증류·학습·비교 체인으로 재순환, 향상 증거가 있을 때만 반복 채택",
+          "existingImplementation": "tools/vibe2-self-architecture-evolution.mjs",
+          "exitEvidence": "NEXT_VERIFIED_LEARNING_EPISODE"
+        }
+      ],
+      "gates": {
+        "existingCanonicalLearningSequenceUnchanged": true,
+        "parallelOrShadowPipelineForbidden": true,
+        "verifiedProjectOutcomeBeforeTrainingSample": true,
+        "rawExternalOutputPersistence": "HASH_ONLY",
+        "externalOutputNeverDirectTrainingData": true,
+        "trainingPermissionRequiredPerTeacherAndDataset": true,
+        "paidApiForbidden": true,
+        "automaticBillingForbidden": true,
+        "trainingEnvironment": "LOCAL_SELF_HOSTED_ONLY",
+        "githubHostedModelTrainingForbidden": true,
+        "minimumTrainingSamples": 24,
+        "minimumFreshTrainingSamples": 12,
+        "minimumDistinctProjects": 2,
+        "independentQaAndSecurityRequired": true,
+        "fixedHoldoutBeforeCanary": true,
+        "automaticModelPromotionAllowed": false,
+        "newAdapterInitialState": "TRAINED_UNVERIFIED",
+        "preserveGameSaveBalanceSourceAndReleaseGates": true,
+        "preventPromptInjectionSecretsAndUntrustedCode": true,
+        "noExecutionAuthorityExpansion": true,
+        "noSyntheticPassOrUnlimitedIntelligenceClaims": true
+      },
+      "scorecard": {
+        "quality": [
+          "FRESH_TASK_PASS_RATE",
+          "FIRST_CANDIDATE_QA_PASS_RATE",
+          "BUG_REPAIR_PASS_RATE",
+          "REGRESSION_RATE",
+          "HOLDOUT_AB_DELTA",
+          "CROSS_GAME_GENERALIZATION"
+        ],
+        "efficiency": [
+          "MODEL_CALLS_PER_VERIFIED_RESULT",
+          "LOCAL_INFERENCE_LATENCY",
+          "EXTERNAL_AI_DEPENDENCY_RATE",
+          "ZERO_PAID_COST"
+        ],
+        "rollbackOn": [
+          "NO_VERIFIED_IMPROVEMENT",
+          "HOLDOUT_OR_CANARY_FAILURE",
+          "SECURITY_POLICY_FAILURE",
+          "LICENSE_OR_DATASET_PROVENANCE_FAILURE"
+        ]
+      },
+      "baseline": {
+        "observationDate": "2026-11-11",
+        "evidenceSource": "company-learning/distillation-training-request.json",
+        "lastRecordedRequestState": "WAITING_FOR_VERIFIED_SAMPLES",
+        "knownBlockers": [
+          "INSUFFICIENT_BATCH",
+          "INSUFFICIENT_PROJECT_DIVERSITY",
+          "TASK_PLAN_NOT_READY"
+        ],
+        "nextAction": "COLLECT_LICENSED_INDEPENDENTLY_VERIFIED_CROSS_PROJECT_SAMPLES_WITHOUT_LOWERING_THRESHOLDS",
+        "noActualTrainingOrModelPromotionAttested": true
+      },
+      "releaseAndImplementation": {
+        "scope": "EXISTING_FREE_TEACHER_PROVENANCE_AND_VERIFIED_ADVISORY_DISTILLATION",
+        "existingRuntimeFlowUnchanged": false,
+        "newSchedulerWorkflowOrTrainerCreated": false,
+        "trainingNotExecutedByThisChange": true,
+        "codeAndDeploymentVerificationNotImplied": true,
+        "changedResponsibilities": [
+          "tools/vibe2-gemini-free-rotation.mjs",
+          "tools/company-system-ai-worker.mjs",
+          "tools/company-system-ai-external-learning-feed.mjs",
+          "qa/company-system-ai-external-learning-feed.test.mjs",
+          ".github/workflows/company-system-ai-workers.yml"
+        ]
+      }
+    }
   },
   "unityWebFirstStage": {
     "version": 4,
@@ -30616,7 +31361,6 @@
     "objective": "USE_ONE_GAME_MARKETING_IMAGE_AUTHORITY_FOR_ROBLOX_HOMEPAGE_THUMBNAIL_AND_COMPANY_HOMEPAGE_GAME_CARD",
     "scope": {
       "currentInternalRobloxExposureGames": [
-        "cozy-island",
         "daechung-rpg",
         "horror-escape-room",
         "village-dungeons"
@@ -30863,6 +31607,13 @@
       ],
       "chatExecution": {
         "chatgptDirectCoding": true,
+        "ownerDirectedGitHubGameSourceEditAllowed": true,
+        "ownerDirectedEditScope": "EXPLICIT_OWNER_CHAT_GAME_SOURCE_REQUEST_ONLY",
+        "ownerDirectedEditUsesExistingResponsibleFiles": true,
+        "ownerDirectedEditMayProceedBeforeVibeQueueApproval": true,
+        "ownerDirectedMainIntegration": "EXISTING_CANONICAL_OWNER_AUTHORIZED_MAIN_MERGE",
+        "ownerDirectedEditDoesNotGrantAutonomousWorkerDirectMainWrite": true,
+        "ownerDirectedEditRetainsCentralPreflightSecurityAndF0F9ReleaseGates": true,
         "explicitOwnerActionWords": [
           "진행",
           "적용",

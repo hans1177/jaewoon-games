@@ -106,3 +106,101 @@ test('CPU practice skips activation recompute without changing production defaul
   assert.match(trainer, /num_train_epochs=args\.epochs/);
   assert.match(trainer, /learning_rate=args\.learning_rate/);
 });
+
+test('오픈소스 로블록스 Lua 참고자료는 독립된 연습 전용 데이터셋으로만 구축된다',()=>{
+  const file='company-learning/roblox-practice.json';
+  const material=JSON.parse(fs.readFileSync(file,'utf8')).licensedReferences;
+  assert.equal(material.scope,'ROBLOX_CODING_ONLY');
+  assert.equal(material.runtimePromotionAllowed,false);
+  assert.equal(material.drills.length,25);
+  assert.deepEqual(material.sources.map(row=>row.licenseSpdx),['MIT','MIT','Apache-2.0']);
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'roblox-public-licensed-'));
+  try{
+    const samples=path.join(root,'samples'),dataset=path.join(root,'dataset');
+    const built=buildLicensedReferenceSamples({drillsFile:file,outDir:samples});
+    assert.equal(built.taskType,'roblox');
+    assert.equal(built.written,25);
+    assert.equal(built.codePracticeWritten,14);
+    const codeSamples=fs.readdirSync(samples).filter(name=>name.startsWith('roblox-code-')&&name.endsWith('.json'));
+    assert.equal(codeSamples.length,14);
+    const original=JSON.parse(fs.readFileSync(file,'utf8'));
+    for(const name of codeSamples){
+      const row=JSON.parse(fs.readFileSync(path.join(samples,name),'utf8'));
+      const drill=original.drills.find(value=>row.familyId==='roblox-practice:'+value.id);
+      assert.ok(drill);
+      assert.equal(row.taskType,'roblox');
+      assert.equal(row.sampleKind,'CODE_IMPLEMENTATION');
+      assert.equal(row.sourceKind,'teacher');
+      assert.equal(row.synthetic,true);
+      assert.equal(row.runtimePromotionAllowed,false);
+      assert.equal(row.output,drill.reference);
+      assert.equal(row.verification.hiddenTestsExcluded,true);
+      for(const hidden of [...drill.tests,...(drill.feedbackTests||[])]){
+        assert.ok(!JSON.stringify(row).includes(JSON.stringify(hidden).slice(1,-1)));
+      }
+    }
+    const manifest=buildPracticeDataset({inputDir:samples,outDir:dataset,minSamples:20,taskType:'roblox'});
+    assert.ok(manifest.stats.codeImplementationTrain>=10);
+    assert.ok(manifest.stats.codeImplementationEval>=2);
+    assert.ok(manifest.stats.codeImplementationHoldout>=2);
+    assert.equal(manifest.version,6);
+    assert.equal(manifest.independentExternalBenchmarkVerified,false);
+    assert.deepEqual(manifest.sourceKinds,['licensed-reference','teacher']);
+    assert.equal(manifest.targetTaskType,'roblox');
+    assert.equal(manifest.authority,'PRACTICE_ONLY');
+    assert.equal(manifest.runtimePromotionAllowed,false);
+    assert.equal(manifest.stats.licensedReferenceTotal,25);
+    assert.ok(manifest.stats.train>=20);
+    assert.ok(manifest.stats.eval>=2);
+    const records=[...fs.readFileSync(path.join(dataset,'train.jsonl'),'utf8').trim().split('\n'),
+      ...fs.readFileSync(path.join(dataset,'eval.jsonl'),'utf8').trim().split('\n'),
+      ...fs.readFileSync(path.join(dataset,'holdout.jsonl'),'utf8').trim().split('\n')].map(JSON.parse);
+    assert.equal(records.length,39);
+    const train=fs.readFileSync(path.join(dataset,'train.jsonl'),'utf8').trim().split('\n').map(JSON.parse);
+    const evalRows=fs.readFileSync(path.join(dataset,'eval.jsonl'),'utf8').trim().split('\n').map(JSON.parse);
+    const holdout=fs.readFileSync(path.join(dataset,'holdout.jsonl'),'utf8').trim().split('\n').map(JSON.parse);
+    assert.equal(train.some(a=>evalRows.some(b=>a.familyId===b.familyId)),false);
+    assert.equal(holdout.some(a=>train.some(b=>a.familyId===b.familyId)||evalRows.some(b=>a.familyId===b.familyId)),false);
+    for(const row of records){
+      assert.equal(row.taskType,'roblox');
+      assert.equal(row.practiceOnly,true);
+      assert.equal(row.runtimePromotionAllowed,false);
+      if(row.sourceKind==='licensed-reference'){
+        assert.equal(row.qa.licenseCheck,'PASS');
+        assert.ok(['MIT','APACHE-2.0'].includes(row.provenance.licenseSpdx));
+        assert.match(row.provenance.commit,/^[a-f0-9]{40}$/i);
+        assert.ok(row.provenance.sourcePaths.length>0);
+      }else{
+        assert.equal(row.sourceKind,'teacher');
+        assert.equal(row.synthetic,true);
+        assert.equal(row.sampleKind,'CODE_IMPLEMENTATION');
+        assert.equal(row.qa.runtime,'NOT_APPLICABLE');
+      }
+    }
+    const trainer=fs.readFileSync('tools/vibe2-practice-train.py','utf8');
+    assert.match(trainer,/args\.task_type not in \('unity', 'roblox'\)/);
+  }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+
+test('24시간 기존 로컬 CPU 학습기가 로블록스 공개 코드 연습을 우선 실행한다',()=>{
+  const wf=fs.readFileSync('.github/workflows/vibe2-practice-cpu-fallback.yml','utf8');
+  assert.match(wf,/prepare-roblox-practice:/);
+  assert.match(wf,/roblox-practice-train:/);
+  const robloxJob=wf.slice(wf.indexOf('  roblox-practice-train:'));
+  assert.match(robloxJob,/group: vibe2-roblox-practice-local-training/);
+  assert.doesNotMatch(robloxJob,/group: vibe2-unity-practice-local-training/);
+  assert.match(wf,/--drills company-learning\/roblox-practice\.json/);
+  assert.match(wf,/--task-type roblox/);
+  assert.match(wf,/'--task-type', 'roblox'/);
+  assert.equal((wf.match(/ref: \$\{\{ github\.sha \}\}/g)||[]).length,4,'each local training job must use the event source revision');
+  assert.match(wf,/ROBLOX_STUDIO_RUNTIME_VERIFIED=NO/);
+  assert.match(wf,/ROBLOX_MODEL_AUTO_PROMOTION=NO/);
+  assert.match(wf,/PRACTICE_PROMOTION_STATE=UNVERIFIED/);
+  assert.match(wf,/runs-on: \[self-hosted, Windows, X64, jaewoon-unity\]/);
+  assert.equal((wf.match(/if: github\.event_name == 'workflow_dispatch'/g)||[]).length,2,
+    'Unity preparation and training must be opt-in while scheduled and push compute stays Roblox-first');
+  assert.match(wf,/PRACTICE_ROBLOX_CODE_TRAIN=/);
+  assert.match(wf,/PRACTICE_ROBLOX_CODE_EVAL=/);
+  assert.match(wf,/licensed Roblox reference samples missing from dataset/);
+  assert.match(wf,/cpu-practice-train:/);
+});

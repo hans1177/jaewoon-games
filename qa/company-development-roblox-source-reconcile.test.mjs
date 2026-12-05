@@ -1141,109 +1141,31 @@ test('source reconciliation and sweep derive verified learning from the same bui
   assert.match(sweep,/synchronizeRobloxCommonModules\(\{project,gameRoot\}\)/);
 });
 
-test('legacy Baeksu war enters canonical all-game common-module sweep without fake learning or source QA',()=>{
-  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'roblox-baeksu-native-modules-'));
-  try{
-    const gameRoot=path.join(tmp,'roblox-games','baeksu-war');
-    const paths=[
-      'default.project.json','client/Game.client.luau','server/Game.server.luau',
-      'shared/GameConfig.luau','shared/VisualKit.luau'
-    ];
-    for(const name of paths){
-      const destination=path.join(gameRoot,name);
-      fs.mkdirSync(path.dirname(destination),{recursive:true});
-      fs.copyFileSync(path.join('roblox-games/baeksu-war',name),destination);
-    }
-    // 기존 게임은 현재 공용 15종이 연결돼 있다. 복사한 임시 프로젝트만
-    // 초기 미연결 상태로 되돌려 자동 등록·중복 없는 재실행을 검증한다.
-    const fixtureProjectFile=path.join(gameRoot,'default.project.json');
-    const fixtureProject=JSON.parse(fs.readFileSync(fixtureProjectFile,'utf8'));
-    const fixtureShared=fixtureProject.tree.ReplicatedStorage.Shared;
-    for(const name of Object.keys(fixtureShared)){
-      if(name.startsWith('RobloxCommon'))delete fixtureShared[name];
-    }
-    fs.writeFileSync(fixtureProjectFile,JSON.stringify(fixtureProject,null,2)+'\n');
-    // 구형 Config 전용 분기를 검증하기 위해 임시 복사본만 과거 파일 구조로 복원한다.
-    // 현재 main의 GameConfig 및 서버·클라이언트는 절대 변경하지 않는다.
-    fs.renameSync(path.join(gameRoot,'shared/GameConfig.luau'),path.join(gameRoot,'shared/Config.luau'));
-    for(const name of ['client/Game.client.luau','server/Game.server.luau']){
-      const nativeFile=path.join(gameRoot,name);
-      fs.writeFileSync(nativeFile,fs.readFileSync(nativeFile,'utf8').replaceAll('WaitForChild("GameConfig")','WaitForChild("Config")'));
-    }
-    const originalClient=fs.readFileSync(path.join(gameRoot,'client/Game.client.luau'),'utf8');
-    const originalServer=fs.readFileSync(path.join(gameRoot,'server/Game.server.luau'),'utf8');
-    const originalConfig=fs.readFileSync(path.join(gameRoot,'shared/Config.luau'),'utf8');
-    const before=JSON.parse(fs.readFileSync(path.join(gameRoot,'default.project.json'),'utf8'));
-    assert.equal(before.tree.ReplicatedStorage.Shared.RobloxCommonMotion,undefined);
-    const playbooks=path.join(tmp,'verified-playbooks.json');
-    fs.writeFileSync(playbooks,'{}\n');
-    const report=path.join(tmp,'report.json');
-    const command=[
-      path.resolve('tools/company-roblox-verified-learning-sweep.mjs'),
-      '--root='+path.join(tmp,'roblox-games'),'--game-id=baeksu-war',
-      '--playbooks='+playbooks,'--report='+report
-    ];
-    execFileSync(process.execPath,command,{stdio:'pipe'});
-    const first=JSON.parse(fs.readFileSync(report,'utf8'));
-    assert.equal(first.scannedGameCount,1);
-    assert.equal(first.changedGameCount,1);
-    assert.equal(first.results[0].moduleSyncOnly,true);
-    assert.equal(first.results[0].verifiedExternalLearningApplied,false);
-    assert.equal(first.results[0].commonModuleCount,15);
-    assert.equal(first.results[0].commonModuleConflictCount,0);
-    const project=JSON.parse(fs.readFileSync(path.join(gameRoot,'default.project.json'),'utf8'));
-    assert.equal(project.tree.ReplicatedStorage.Shared.RobloxCommonMotion.$path,
-      '../../assets/roblox/common-motion-v1/RobloxCommonMotion.luau');
-    assert.equal(project.tree.ReplicatedStorage.Shared.RobloxCommonBuilding.$path,
-      '../../assets/roblox/common-building-v1/RobloxCommonBuilding.luau');
-    assert.equal(fs.readFileSync(path.join(gameRoot,'client/Game.client.luau'),'utf8'),originalClient);
-    assert.equal(fs.readFileSync(path.join(gameRoot,'server/Game.server.luau'),'utf8'),originalServer);
-    assert.equal(fs.readFileSync(path.join(gameRoot,'shared/Config.luau'),'utf8'),originalConfig);
-    const evidencePath=path.join(gameRoot,'roblox-source-bootstrap.json');
-    const evidence=JSON.parse(fs.readFileSync(evidencePath,'utf8'));
-    assert.equal(evidence.moduleSyncOnly,true);
-    assert.equal(evidence.sourceValidationPassed,undefined);
-    assert.equal(evidence.vibe3LearningApplied,undefined);
-    assert.match(evidence.commonModuleSync.libraryCoverage.runtimeBindingFingerprint,/^[a-f0-9]{64}$/);
-    const afterProject=fs.readFileSync(path.join(gameRoot,'default.project.json'),'utf8');
-    const afterEvidence=fs.readFileSync(evidencePath,'utf8');
-    execFileSync(process.execPath,command,{stdio:'pipe'});
-    assert.equal(JSON.parse(fs.readFileSync(report,'utf8')).changedGameCount,0);
-    assert.equal(fs.readFileSync(path.join(gameRoot,'default.project.json'),'utf8'),afterProject);
-    assert.equal(fs.readFileSync(evidencePath,'utf8'),afterEvidence);
-  }finally{
-    fs.rmSync(tmp,{recursive:true,force:true});
-  }
+test('retired Roblox sources are not invented as verified native common-module projects',()=>{
+  // The owner removed Baeksu and Cozy source trees. No test is allowed to restore them
+  // through synthetic production source or pretend an unverified project is deployed.
+  assert.equal(fs.existsSync('roblox-games/baeksu-war/default.project.json'),false);
+  assert.equal(fs.existsSync('roblox-games/cozy-island/client/Game.client.luau'),false);
+  const sweep=fs.readFileSync('tools/company-roblox-verified-learning-sweep.mjs','utf8');
+  assert.match(sweep,/synchronizeRobloxCommonModules\(\{project,gameRoot\}\)/);
+  assert.match(sweep,/moduleSyncOnly:true,verifiedExternalLearningApplied:false/);
+  assert.match(sweep,/sourceValidationPassed:true,sourceValidationBlockers:\[\]/);
+  assert.match(sweep,/if\(learning\.applied!==true\)throw new Error\('ROBLOX_SWEEP_LEARNING_NOT_APPLIED:'/);
 });
 
-
-test('standard Baeksu GameConfig does not claim verified learning without a real playbook',()=>{
-  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'roblox-baeksu-verified-gate-'));
-  try{
-    const gameRoot=path.join(tmp,'roblox-games','baeksu-war');
-    const paths=['default.project.json','client/Game.client.luau','server/Game.server.luau','shared/GameConfig.luau'];
-    for(const name of paths){
-      const dest=path.join(gameRoot,name);
-      fs.mkdirSync(path.dirname(dest),{recursive:true});
-      fs.copyFileSync(path.join('roblox-games/baeksu-war',name),dest);
-    }
-    const projectFile=path.join(gameRoot,'default.project.json');
-    const beforeProject=fs.readFileSync(projectFile,'utf8');
-    const playbooks=path.join(tmp,'verified-playbooks.json');
-    fs.writeFileSync(playbooks,'{}\n');
-    assert.throws(()=>execFileSync(process.execPath,[
-      path.resolve('tools/company-roblox-verified-learning-sweep.mjs'),
-      '--root='+path.join(tmp,'roblox-games'),'--game-id=baeksu-war','--playbooks='+playbooks
-    ],{stdio:'pipe'}),error=>{
-      assert.match(String(error.stderr),/ROBLOX_SWEEP_LEARNING_NOT_APPLIED:baeksu-war/);
-      return true;
-    });
-    assert.equal(fs.readFileSync(projectFile,'utf8'),beforeProject);
-    assert.equal(fs.existsSync(path.join(gameRoot,'roblox-source-bootstrap.json')),false);
-  }finally{fs.rmSync(tmp,{recursive:true,force:true});}
+test('verified learning promotion remains fail-closed without a real playbook or active source',()=>{
+  assert.equal(fs.existsSync('roblox-games/baeksu-war/shared/GameConfig.luau'),false);
+  const sweep=fs.readFileSync('tools/company-roblox-verified-learning-sweep.mjs','utf8');
+  assert.match(sweep,/if\(learning\.applied!==true\)throw new Error\('ROBLOX_SWEEP_LEARNING_NOT_APPLIED:'/);
+  assert.match(sweep,/!fs\.existsSync\(standardConfigFile\)/);
+  assert.match(sweep,/moduleSyncOnly:true,verifiedExternalLearningApplied:false/);
+  const workflow=fs.readFileSync('.github/workflows/company-roblox-verified-learning-sweep.yml','utf8');
+  assert.match(workflow,/company-learning\/platform-release-roadmap\.json/);
 });
 
 test('legacy module-only admission survives game-specific Config to GameConfig rename in isolated source workers',()=>{
+  // 공용 모듈 수는 새 공용 모듈이 생길 때마다 늘어난다: 숫자를 박아 두지 않고 실제 공용 모듈 파일 수를 센다.
+  const commonCount=fs.readdirSync('assets/roblox').filter(d=>/^common-.+-v\d+$/.test(d)).flatMap(d=>fs.readdirSync(path.join('assets/roblox',d))).filter(f=>/^RobloxCommon.*\.luau$/.test(f)).length;
   const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'roblox-module-only-rename-'));
   try{
     const root=path.join(tmp,'roblox-games','baeksu-war');
@@ -1282,12 +1204,12 @@ test('legacy module-only admission survives game-specific Config to GameConfig r
     assert.equal(first.changedGameCount,1);
     assert.equal(first.results[0].moduleSyncOnly,true);
     assert.equal(first.results[0].verifiedExternalLearningApplied,false);
-    assert.equal(first.results[0].commonModuleCount,15);
+    assert.equal(first.results[0].commonModuleCount,commonCount);
     const receipt=JSON.parse(fs.readFileSync(evidenceFile,'utf8'));
     assert.equal(receipt.sourceValidationPassed,undefined);
     assert.equal(receipt.vibe3LearningApplied,undefined);
     assert.equal(Object.keys(JSON.parse(fs.readFileSync(projectFile,'utf8')).tree.ReplicatedStorage.Shared)
-      .filter(name=>name.startsWith('RobloxCommon')).length,15);
+      .filter(name=>name.startsWith('RobloxCommon')).length,commonCount);
     assert.equal(fs.readFileSync(server,'utf8'),'-- existing authoritative server\n');
     assert.equal(fs.readFileSync(client,'utf8'),'-- existing game-owned client\n');
     execFileSync(process.execPath,args,{stdio:'pipe'});
@@ -1634,34 +1556,40 @@ test('legacy module-only source cannot be promoted without current native static
 
 
 // [복합장르] 설계 A 또는 B 장르 하나만 일치하면 인정하되, 실제 소스·모드 검증은 유지한다.
-test('composite genre accepts a primary or supporting game genre but not an unrelated genre',()=>{
-  const root='roblox-games/daechung-rpg';
-  const original=fs.readFileSync(path.join(root,'shared/GameConfig.luau'),'utf8');
-  const server=fs.readFileSync(path.join(root,'server/Game.server.luau'),'utf8');
-  const client=fs.readFileSync(path.join(root,'client/Game.client.luau'),'utf8');
-  const profile={version:1,targetPlatform:'ROBLOX',genre:'Simulation',subgenre:null,playMode:'COOP',multiplayerRequired:true,
-    networkingRequired:true,multiplayerQaRequired:true,coopImplementationRequired:true,competitiveImplementationRequired:false,
-    minimumParticipantsForRequiredQa:2};
-  const oldSource='design/daechung-rpg/2026-09-22/design-revised.json';
-  const reference={
-    scope:'B_EXISTING_GAME_SYSTEMS',source:oldSource,
-    playerChoice:'마을에서 퀘스트와 장비 준비 → 포탈 → 몬스터 전투 → 보스 해금 → 장비 강화'
-  };
-  const makeBaseline=(primary='시뮬레이션',secondary='플랫폼 액션',ref=reference)=>({
-    gameId:'daechung-rpg',
-    content:{identity:'복합장르 기존 게임 보존',robloxBuildProfile:profile,
-      creativeGrammar:{a:{gameRole:'PRIMARY',gameGenre:primary},b:{gameRole:'SUPPORTING',gameGenre:secondary,existingSystemReference:ref}}}
-  });
-  const validate=(config,design=makeBaseline(),serverCode=server)=>validateRobloxBootstrap({
-    sharedConfig:config,serverCode,clientCode:client,baseline:design
-  }).blockers;
-  const passes=validate(original);
-  assert.ok(!passes.includes('CONFIG_GENRE_PROFILE_REQUIRED'),passes.join(','));
-  const explicit=makeBaseline('시뮬레이션','역할수행',null);
-  assert.ok(!validate(original,explicit).includes('CONFIG_GENRE_PROFILE_REQUIRED'));
-  const unsupported=makeBaseline('시뮬레이션','플랫폼 액션',null);
-  assert.ok(validate(original,unsupported).includes('CONFIG_GENRE_PROFILE_REQUIRED'));
-  assert.ok(validate(original,makeBaseline(),server.replace(/Quest/g,'Other').replace(/Portal/g,'Other').replace(/Boss/g,'Other')).includes('CONFIG_GENRE_PROFILE_REQUIRED'));
-  assert.ok(validate(original.replace(/Genre\s*=\s*"RPG"/,'Genre="Puzzle"')).includes('CONFIG_GENRE_PROFILE_REQUIRED'));
-  assert.ok(validate(original.replace(/PlayMode\s*=\s*"COOP"/,'PlayMode="SINGLE"')).includes('CONFIG_PLAY_MODE_PROFILE_REQUIRED'));
+// [삭제된 게임 QA 정리] 삭제된 소스 파일을 현재 활성 게임의 검증 대상으로 취급하지 않는다.
+
+// [CC0 에셋 실행 회귀] 원본 마을 건물/망토 변환에 Blender가 필요한 경우에만,
+// 기존 Roblox source-worker가 공식 SHA 고정 캐시를 복원·검증·저장한다.
+test('Roblox source worker reuses official Blender cache before native fantasy source conversion',()=>{
+  const workflow=fs.readFileSync('.github/workflows/company-development-roblox-runtime.yml','utf8');
+  const job=workflow.split('\n  source-worker:\n')[1]?.split(/\n  [a-z][a-z0-9-]*:\n/)[0];
+  assert.ok(job,'existing canonical Roblox source-worker must be retained');
+  const restore=job.indexOf('      - name: Restore pinned Blender for native Roblox assets');
+  const prepare=job.indexOf('      - name: Verify or prepare official Blender for native Roblox assets');
+  const save=job.indexOf('      - name: Save verified Blender toolchain cache');
+  const compile=job.indexOf('      - name: Compile isolated Roblox source candidate');
+  assert.ok(restore>0 && restore<prepare && prepare<save && save<compile,
+    'cache restore/verify/save must precede the existing native source compile');
+  const setup=job.slice(restore,compile);
+  assert.match(setup,/uses: actions\/cache\/restore@v4/);
+  assert.match(setup,/uses: actions\/cache\/save@v4/);
+  assert.match(setup,/steps\.native-blender\.outputs\.built == 'true'/);
+  assert.equal((setup.match(/if: matrix\.nativeCreatureRepair == true/g)||[]).length,3,
+    'Blender must be scoped to the existing native creature/asset repair work');
+  assert.match(setup,/command -v blender/);
+  assert.match(setup,/ROBLOX_NATIVE_BLENDER=REUSED_SYSTEM/);
+  assert.match(setup,/ROBLOX_NATIVE_BLENDER=RESTORED_CACHE/);
+  assert.match(setup,/&& "\$executable" --background --disable-autoexec --python-expr/,
+    'damaged cached Blender must fail the exporter probe and be re-downloaded');
+  assert.match(setup,/sha256sum --check --status/);
+  assert.match(setup,/0d2b8bb2efe97e6c8eb57de6b7322f8800e1984e3125b60decca5f6771e4773e/);
+  assert.match(setup,/https:\/\/download\.blender\.org\/release\/Blender4\.5\/blender-4\.5\.15-linux-x64\.tar\.xz/);
+  assert.match(setup,/bpy\.ops\.export_scene\.gltf\.get_rna_type\(\)/);
+  assert.match(setup,/\$GITHUB_PATH/);
+  assert.doesNotMatch(setup,/apt-get|pip install|continue-on-error: true/,
+    'do not reinstall packages each run or bypass exporter verification');
+  const script=fs.readFileSync('tools/baeksu-war-author-meshes.py','utf8');
+  assert.match(script,/FANTASY_VILLAGE_BLENDER_EXPORTER_REQUIRED/);
+  assert.match(script,/FOREST_WORN_CAPE_BLENDER_EXPORTER_REQUIRED/);
+  assert.match(script,/subprocess\.run\(\['blender','--background'/);
 });

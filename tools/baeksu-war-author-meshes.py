@@ -9,6 +9,8 @@ import os
 from pathlib import Path
 import re
 import shutil
+import struct
+import subprocess
 import sys
 import tempfile
 import urllib.request
@@ -25,10 +27,12 @@ if '--game-id=fantasy-survival' in sys.argv:
   raise RuntimeError('FANTASY_NATIVE_APPROVED_MANIFEST_REQUIRED')
  records={}
  for role,row in manifest['models'].items():
-  # [사슴 원본] Gobkit 공식 CC0 무료 팩만 허용. 다른 역할·경로와 SHA 검증은 유지한다.
-  verified_deer_license=(role=='deer'
-   and row.get('sourcePath')=='assets/shared/forest/deer-real.glb'
-   and row.get('licenseEvidence')=='https://gobkit.com/api/free')
+  # [사슴 원본] 기존 Gobkit 등록본과 Quaternius CC0 46관절 사슴만 검증한다.
+  verified_deer_license=(role=='deer' and (
+   (row.get('sourcePath')=='assets/shared/forest/deer-real.glb'
+    and row.get('licenseEvidence')=='https://gobkit.com/api/free')
+   or (row.get('sourcePath')=='assets/shared/forest/deer-animated.glb'
+    and row.get('licenseEvidence')=='https://quaternius.com/packs/ultimateanimatedanimals.html')))
   verified_license=(row.get('licenseEvidence','').startswith('https://opengameart.org/content/')
    or (role in {'tree','ruin'} and row.get('licenseEvidence')=='https://kenney.nl/assets/fantasy-town-kit')
    or verified_deer_license)
@@ -72,13 +76,128 @@ if '--game-id=fantasy-survival' in sys.argv:
   if catalog_path!=(ROOT/'assets/shared/party/sources.json').resolve():
    raise RuntimeError('FANTASY_VILLAGE_SOURCE_CATALOG_MISMATCH')
   catalog=json.loads(catalog_path.read_text())
-  if village.get('version')!=1 or len(village.get('models',{}))!=10:
+  if village.get('version')!=1 or len(village.get('models',{}))!=24:
    raise RuntimeError('FANTASY_VILLAGE_APPROVED_SOURCE_SET_REQUIRED')
+  priority=json.loads((ROOT/'assets/external/simple-rpg/priority-v1/manifest.json').read_text())
   for role,row in village['models'].items():
    if not re.fullmatch(r'village[A-Z][A-Za-z]+',role):
     raise RuntimeError('FANTASY_VILLAGE_ROLE_INVALID')
    filename=row.get('sourceFile','')
    source=(ROOT/filename).resolve()
+   is_whole_house=role in {'villageHouseA','villageHouseB','villageHouseC','villageHouseD'}
+   if is_whole_house:
+    # [원본 완성 집 다운로드·변환] 이미 다운로드된 CC0 .blend 압축을 SHA256으로 검증한다.
+    # Blender는 원본 메시를 GLB로 내보내기만 하며 도형 합성/Part 가짜 대체는 하지 않는다.
+    if not source.is_relative_to((ROOT/'assets/external/simple-rpg/priority-v1').resolve()) or source.suffix!='.zip':
+     raise RuntimeError('FANTASY_VILLAGE_HOUSE_ARCHIVE_PATH_INVALID:'+role)
+    pack=next((x for x in priority.get('packs',[]) if x.get('file')==source.name),None)
+    if not pack or pack.get('licenseDeclared')!='CC0-1.0' or pack.get('sha256')!=row.get('sourceSha256') or row.get('licenseEvidence')!='https://opengameart.org/content/medieval-house-pack':
+     raise RuntimeError('FANTASY_VILLAGE_HOUSE_LICENSE_INVALID:'+role)
+    archive=source.read_bytes()
+    if len(archive)!=pack.get('bytes') or hashlib.sha256(archive).hexdigest()!=pack['sha256']:
+     raise RuntimeError('FANTASY_VILLAGE_HOUSE_ARCHIVE_HASH_INVALID:'+role)
+    if shutil.which('blender') is None:
+     raise RuntimeError('FANTASY_VILLAGE_BLENDER_EXPORTER_REQUIRED:'+role)
+    with tempfile.TemporaryDirectory(prefix='forest-cc0-house-') as temporary:
+     temporary=Path(temporary)
+     with zipfile.ZipFile(io.BytesIO(archive)) as zipped:
+      blends=[]
+      total=0
+      for entry in zipped.infolist():
+       file_path=Path(entry.filename)
+       if entry.is_dir():continue
+       if entry.file_size>90*1024*1024 or file_path.is_absolute() or '..' in file_path.parts:
+        raise RuntimeError('FANTASY_VILLAGE_HOUSE_ARCHIVE_ENTRY_UNSAFE:'+role)
+       total+=entry.file_size
+       if total>145*1024*1024:raise RuntimeError('FANTASY_VILLAGE_HOUSE_ARCHIVE_EXPANDED_TOO_LARGE:'+role)
+       target=temporary/file_path
+       target.parent.mkdir(parents=True,exist_ok=True)
+       target.write_bytes(zipped.read(entry))
+       if target.suffix.lower()=='.blend':blends.append(target)
+     if len(blends)!=1 or not blends[0].read_bytes().startswith(b'BLENDER'):
+      raise RuntimeError('FANTASY_VILLAGE_HOUSE_ORIGINAL_BLEND_REQUIRED:'+role)
+     output=OUT/(role+'.glb')
+     expression=(
+      'import bpy\n'
+      + 'bpy.ops.wm.open_mainfile(filepath='+repr(str(blends[0]))+')\n'
+      + "if bpy.context.object and bpy.context.object.mode!='OBJECT':bpy.ops.object.mode_set(mode='OBJECT')\n"
+      + "bpy.ops.object.select_all(action='DESELECT')\n"
+      + "for obj in bpy.data.objects:\n"
+      + " if obj.type=='MESH':obj.select_set(True)\n"
+      + 'bpy.ops.export_scene.gltf(filepath='+repr(str(output))+",export_format='GLB',use_selection=True)\n"
+     )
+     subprocess.run(['blender','--background','--disable-autoexec','--python-use-system-env','--python-expr',expression],
+      check=True,timeout=180)
+    if not output.is_file():
+     raise RuntimeError('FANTASY_VILLAGE_HOUSE_BLENDER_EXPORT_MISSING:'+role)
+    data=output.read_bytes()
+    if len(data)<1000 or len(data)>18*1024*1024 or not data.startswith(b'glTF'):
+     raise RuntimeError('FANTASY_VILLAGE_HOUSE_GLTF_SIZE_OR_FORMAT_INVALID:'+role)
+    if len(data)<20 or struct.unpack_from('<I',data,4)[0]!=2:
+     raise RuntimeError('FANTASY_VILLAGE_HOUSE_GLTF_VERSION_INVALID:'+role)
+    json_bytes=struct.unpack_from('<I',data,12)[0]
+    document=json.loads(data[20:20+json_bytes])
+    if len(document.get('meshes',[]))<1:
+     raise RuntimeError('FANTASY_VILLAGE_HOUSE_NATIVE_GEOMETRY_EMPTY:'+role)
+    digest=hashlib.sha256(data).hexdigest()
+    records[role]={'sourceFile':filename,'sourceSha256':row['sourceSha256'],
+     'sha256':digest,'format':'glb','license':'CC0-1.0',
+     'licenseEvidence':row['licenseEvidence'],'bytes':len(data),
+     'sourceModel':blends[0].name}
+    continue
+   if role=='villageWell':
+    # [독립 CC0 우물 원본] 이전 분수/없는 Kenney Well 대신 Innerscene 원작 3D GLB만 사용한다.
+    # 최초 다운로드는 공식 공개 API 주소로 한정, 이후엔 저장소에 고정된 원본 SHA로만 재사용.
+    well_path=ROOT/'assets/shared/party/village-well.glb'
+    well_source='assets/shared/party/village-well.glb'
+    well_page='https://www.innerscene.com/tools/library/3d-parts/low-poly-medieval-well-7f4acee5'
+    well_url='https://www.innerscene.com/api/library/low-poly-medieval-well-7f4acee5/download'
+    legacy='assets/external/simple-rpg/kenney_fantasy-town-kit_2.0.zip'
+    if filename not in {legacy,well_source}:
+     raise RuntimeError('MEADOW_WELL_UNAPPROVED_SOURCE_PATH')
+    if filename==legacy and (
+      row.get('sourceSha256')!='1a7530c09f4d2fa2cdee259876f089334f8b1f27fa86a0c4f54ef86cdd8676ef'
+      or row.get('licenseEvidence')!='https://kenney.nl/assets/fantasy-town-kit'
+      or row.get('assetId') is not None):
+     raise RuntimeError('MEADOW_WELL_LEGACY_PENDING_PROVENANCE_CHANGED')
+    if filename==well_source and (row.get('licenseEvidence')!=well_page
+      or not re.fullmatch('[a-f0-9]{64}',row.get('sourceSha256',''))):
+     raise RuntimeError('MEADOW_WELL_REGISTERED_PROVENANCE_CHANGED')
+    if well_path.is_file():
+     data=well_path.read_bytes()
+    else:
+     if filename!=legacy:
+      raise RuntimeError('MEADOW_WELL_PINNED_SOURCE_MISSING')
+     request=urllib.request.Request(well_url,headers={'User-Agent':'Jaewoon-Forest-CC0-Well/1.0'})
+     with urllib.request.urlopen(request,timeout=35) as response:
+      if not response.url.startswith('https://files.innerscene.com/library/low-poly-medieval-well-7f4acee5/'):
+       raise RuntimeError('MEADOW_WELL_UNTRUSTED_DOWNLOAD_REDIRECT')
+      data=response.read(256*1024+1)
+    if not (1000<len(data)<256*1024) or data[:4]!=b'glTF':
+     raise RuntimeError('MEADOW_WELL_ORIGINAL_GLB_INVALID')
+    if len(data)<28 or struct.unpack_from('<I',data,4)[0]!=2 or struct.unpack_from('<I',data,8)[0]!=len(data):
+     raise RuntimeError('MEADOW_WELL_ORIGINAL_GLB_HEADER_INVALID')
+    json_length=struct.unpack_from('<I',data,12)[0]
+    if json_length<100 or json_length>len(data)-20 or data[16:20]!=b'JSON':
+     raise RuntimeError('MEADOW_WELL_ORIGINAL_GLB_JSON_INVALID')
+    document=json.loads(data[20:20+json_length])
+    if not document.get('meshes') or not document.get('materials') or document.get('asset',{}).get('version')!='2.0':
+     raise RuntimeError('MEADOW_WELL_ORIGINAL_NATIVE_MESH_MISSING')
+    if document.get('extensionsRequired'):
+     raise RuntimeError('MEADOW_WELL_UNSUPPORTED_REQUIRED_EXTENSION')
+    if any(image.get('uri','').startswith(('http:','https:','../')) for image in document.get('images',[])):
+     raise RuntimeError('MEADOW_WELL_EXTERNAL_TEXTURE_FORBIDDEN')
+    digest=hashlib.sha256(data).hexdigest()
+    if filename==well_source and digest!=row['sourceSha256']:
+     raise RuntimeError('MEADOW_WELL_PINNED_SOURCE_SHA_MISMATCH')
+    if not well_path.is_file():
+     well_path.write_bytes(data)
+    (OUT/(role+'.glb')).write_bytes(data)
+    records[role]={'sourceFile':well_source,'sourceSha256':digest,
+     'sha256':digest,'format':'glb','license':'CC0-1.0',
+     'licenseEvidence':well_page,'sourceUrl':well_url,
+     'sourceModel':'low-poly-medieval-well.glb','bytes':len(data)}
+    continue
    if not source.is_relative_to((ROOT/'assets/shared/party').resolve()) or source.suffix!='.glb':
     raise RuntimeError('FANTASY_VILLAGE_ASSET_PATH_INVALID:'+role)
    entry=next((x for x in catalog.get('records',[]) if x.get('file')==filename),None)
@@ -91,6 +210,111 @@ if '--game-id=fantasy-survival' in sys.argv:
    records[role]={'sourceFile':filename,'sourceSha256':row['sourceSha256'],
     'sha256':row['sourceSha256'],'format':'glb','license':'CC0-1.0',
     'licenseEvidence':row['licenseEvidence'],'bytes':len(data)}
+ # [마력숲 망토] 기존 프로젝트 소유 3D 원본을 사용자가 요청한 헤진 밑단으로 직접 수정한 OBJ.
+ # 신규 파츠/임의 프리미티브 생성 없음. 원본 출처/정점/실제 찢김과 SHA를 검사한 뒤 GLB로 수출.
+ cape=json.loads((ROOT/'roblox-games/fantasy-survival/CC0-ASSET-REGISTRY.json').read_text()).get('capePrefab',{})
+ cape_path=ROOT/'roblox-games/fantasy-survival/assets/worn-cape.obj'
+ if (cape.get('sourceVerified') is not True or cape.get('hemTearCount')!=4
+     or cape.get('sourceFile')!='roblox-games/fantasy-survival/assets/worn-cape.obj'
+     or cape.get('parentSourceFile')!='unity-games/fantasy-survival/Assets/Resources/CompanyAssets/MagicForestCape.obj'
+     or cape.get('parentSourceGitBlob')!='6a011e694414ae3a5ef03d348158fdfbef9da93a'
+     or cape.get('license')!='PROJECT_ORIGINAL'
+     or cape.get('meshVersion')!=2 or cape.get('length')!='HIP_LENGTH' or not cape_path.is_file()):
+  raise RuntimeError('FOREST_WORN_CAPE_PROJECT_ORIGINAL_APPROVAL_REQUIRED')
+ cape_bytes=cape_path.read_bytes()
+ cape_digest=hashlib.sha256(cape_bytes).hexdigest()
+ cape_text=cape_bytes.decode('ascii')
+ if (cape_digest!=cape.get('sourceSha256') or len(re.findall(r'^v ',cape_text,re.M))!=240
+     or len(re.findall(r'^f ',cape_text,re.M))!=174
+     or 'f 7 236 6 235 5 234 4 233 3 2 1' not in cape_text
+     or 'f 8 9 10 237 11 238 12 239 13 240 14' not in cape_text):
+  raise RuntimeError('FOREST_WORN_CAPE_REAL_RIPPED_MESH_INTEGRITY_FAILED')
+ if shutil.which('blender') is None:
+  raise RuntimeError('FOREST_WORN_CAPE_BLENDER_EXPORTER_REQUIRED')
+ output=OUT/'wornCape.glb'
+ expression=(
+  'import bpy\n'
+  + 'bpy.ops.object.select_all(action="SELECT");bpy.ops.object.delete(use_global=False)\n'
+  + 'source='+repr(str(cape_path))+'\n'
+  + 'try:\n bpy.ops.wm.obj_import(filepath=source)\n'
+  + 'except (AttributeError,RuntimeError):\n bpy.ops.import_scene.obj(filepath=source)\n'
+  + 'meshes=[o for o in bpy.context.scene.objects if o.type=="MESH"]\n'
+  + 'assert meshes and sum(len(o.data.polygons) for o in meshes)>=174\n'
+  + 'for obj in meshes:\n'
+  + ' name=obj.name.lower()\n'
+  + ' if "clasp" in name: color=(.38,.29,.20,1)\n'
+  + ' elif "collar" in name: color=(.14,.065,.065,1)\n'
+  + ' elif "fold" in name: color=(.39,.095,.11,1)\n'
+  + ' else: color=(.29,.055,.072,1)\n'
+  + ' mat=bpy.data.materials.new("MeadowWornCrimson_"+obj.name)\n'
+  + ' mat.diffuse_color=color;mat.use_nodes=True\n'
+  + ' bsdf=mat.node_tree.nodes.get("Principled BSDF")\n'
+  + ' if bsdf:\n'
+  + '  bsdf.inputs["Base Color"].default_value=color\n'
+  + '  bsdf.inputs["Roughness"].default_value=.94\n'
+  + ' obj.data.materials.clear();obj.data.materials.append(mat)\n'
+  + ' bpy.context.view_layer.objects.active=obj\n'
+  + 'for o in bpy.context.selected_objects:o.select_set(False)\n'
+  + 'for o in meshes:o.select_set(True)\n'
+  + 'bpy.context.view_layer.objects.active=meshes[0]\n'
+  + 'if len(meshes)>1:bpy.ops.object.join()\n'
+  + 'mesh=bpy.context.view_layer.objects.active\n'
+  + 'bounds=[(min(v.co[i] for v in mesh.data.vertices),max(v.co[i] for v in mesh.data.vertices)) for i in range(3)]\n'
+  + 'axis=sorted(range(3),key=lambda i:bounds[i][1]-bounds[i][0])[-2]\n'
+  + 'low,high=bounds[axis];span=high-low\n'
+  + 'assert span>1.15 and span<1.75\n'
+  + 'center=[(lo+hi)/2 for lo,hi in bounds]\n'
+  + 'rigData=bpy.data.armatures.new("MeadowCapeClothBones")\n'
+  + 'rig=bpy.data.objects.new("MeadowCapeClothRig",rigData)\n'
+  + 'bpy.context.collection.objects.link(rig)\n'
+  + 'rig.matrix_world=mesh.matrix_world.copy()\n'
+  + 'for ob in bpy.context.selected_objects:ob.select_set(False)\n'
+  + 'rig.select_set(True);bpy.context.view_layer.objects.active=rig\n'
+  + 'bpy.ops.object.mode_set(mode="EDIT")\n'
+  + 'names=["CapeShoulder","CapeFoldMiddle","CapeTornHem"]\n'
+  + 'depths=[(0,.29),(.29,.67),(.67,1.0)]\n'
+  + 'parent=None\n'
+  + 'for name,(a,b) in zip(names,depths):\n'
+  + ' bone=rigData.edit_bones.new(name)\n'
+  + ' head=center.copy();tail=center.copy()\n'
+  + ' head[axis]=high-a*span;tail[axis]=high-b*span\n'
+  + ' bone.head=head;bone.tail=tail\n'
+  + ' if parent:bone.parent=parent;bone.use_connect=True\n'
+  + ' parent=bone\n'
+  + 'bpy.ops.object.mode_set(mode="OBJECT")\n'
+  + 'groups=[mesh.vertex_groups.new(name=n) for n in names]\n'
+  + 'for v in mesh.data.vertices:\n'
+  + ' t=max(0,min(1,(high-v.co[axis])/span))\n'
+  + ' shoulder=max(0,min(1,(.62-t)/.42))\n'
+  + ' torn=max(0,min(1,(t-.57)/.43))\n'
+  + ' middle=max(0,1-shoulder-torn)\n'
+  + ' for group,weight in zip(groups,[shoulder,middle,torn]):\n'
+  + '  if weight>.001:group.add([v.index],weight,"REPLACE")\n'
+  + 'skin=mesh.modifiers.new("MeadowCapeSkin","ARMATURE");skin.object=rig\n'
+  + 'world=mesh.matrix_world.copy();mesh.parent=rig;mesh.matrix_world=world\n'
+  + 'for ob in bpy.context.selected_objects:ob.select_set(False)\n'
+  + 'mesh.select_set(True);rig.select_set(True)\n'
+  + 'bpy.context.view_layer.objects.active=mesh\n'
+  + 'bpy.ops.export_scene.gltf(filepath='+repr(str(output))
+  + ',export_format="GLB",use_selection=True,export_animations=False,export_skins=True)\n'
+ )
+ subprocess.run(['blender','--background','--disable-autoexec','--python-use-system-env','--python-expr',expression],
+  check=True,timeout=180)
+ cape_glb=output.read_bytes()
+ if len(cape_glb)<1000 or len(cape_glb)>18*1024*1024 or not cape_glb.startswith(b'glTF'):
+  raise RuntimeError('FOREST_WORN_CAPE_NATIVE_GLB_INVALID')
+ # [실물 관절 검증] GLB 스킨이 실제로 3개 본을 포함하지 않으면 종이처럼 보이는
+ # 정적 원본을 등록하지 않는다. Blender 결과의 glTF JSON 직접 검증.
+ document=json.loads(cape_glb[20:20+struct.unpack_from('<I',cape_glb,12)[0]])
+ nodes={node.get('name','') for node in document.get('nodes',[])}
+ skins=document.get('skins',[])
+ if (not skins or len(skins[0].get('joints',[]))<3
+     or not {'CapeShoulder','CapeFoldMiddle','CapeTornHem'}.issubset(nodes)):
+  raise RuntimeError('FOREST_WORN_CAPE_CLOTH_BONE_RIG_NOT_EXPORTED')
+ records['wornCape']={'sourceFile':cape['sourceFile'],'sourceSha256':cape_digest,
+  'sha256':hashlib.sha256(cape_glb).hexdigest(),'format':'glb',
+  'license':'PROJECT_ORIGINAL','licenseEvidence':cape['licenseEvidence'],
+  'sourceModel':'MagicForestCape.obj','bytes':len(cape_glb),'hemTearCount':4,'clothBones':3,'length':'HIP_LENGTH'}
  (OUT/'provenance.json').write_text(json.dumps({'version':5,'gameId':'fantasy-survival',
   'sourceManifestSha256':hashlib.sha256(manifest_path.read_bytes()).hexdigest(),'roles':records},indent=2)+'\n')
  print('FANTASY_NATIVE_ORIGINALS_VERIFIED='+str(len(records)))

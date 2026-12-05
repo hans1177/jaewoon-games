@@ -432,6 +432,11 @@ export function reconcileDevelopmentQueue({root='.'}={}){
   const roadmap=readJson(p(MACHINE_POLICY_SOURCE),{});
   const dedicatedRegistry=readJson(p(DEDICATED_TARGET_REGISTRY),{version:1,targets:[]});
   assertDirectNativePolicy(roadmap);
+  // [메인: 마레 집중 개발] 다른 게임의 기존 소스·시드·완료 증빙은 보존하고 개발 대기열만 정리한다.
+  const focus=roadmap.developmentLifecycleMachine?.focusedDevelopmentCaretakers||{};
+  const exclusiveFocus=focus.enabled===true&&focus.completionPursuit?.enabled===true
+    &&focus.completionPursuit.nonFocusedDevelopmentContinues===false
+    ?new Set((focus.ownerFocusedGameIds||[]).map(clean).filter(Boolean)):null;
   if(intake.admitted.length)writeJson(p('game-catalog.json'),catalog);
 
   catalog.games ||= [];
@@ -440,7 +445,7 @@ export function reconcileDevelopmentQueue({root='.'}={}){
   const stamp=new Date().toISOString();
   let ownerDirectSeedRepairs=0;
   for(const seed of seedState.seeds){
-    const gameId=clean(seed?.gameId);if(!gameId)continue;
+    const gameId=clean(seed?.gameId);if(!gameId||(exclusiveFocus&&!exclusiveFocus.has(gameId)))continue;
     const game=(catalog.games||[]).find(row=>clean(row?.id)===gameId);
     const design=latestMinimumDesign(root,gameId);
     const staleCatalogPause=upper(seed?.status)==='PAUSED'
@@ -471,7 +476,7 @@ export function reconcileDevelopmentQueue({root='.'}={}){
   const seen=new Set();
 
   for(const game of catalog.games){
-    const gameId=clean(game?.id);if(!gameId)continue;
+    const gameId=clean(game?.id);if(!gameId||(exclusiveFocus&&!exclusiveFocus.has(gameId)))continue;
     const lifecycle=upper(game?.lifecycleState||'ACTIVE');
     const seed=seeds.get(gameId)||null;
     const seedActive=Boolean(seed)&&ACTIVE_SEED_STATUS.has(upper(seed?.status));
@@ -482,10 +487,35 @@ export function reconcileDevelopmentQueue({root='.'}={}){
 
     if(!catalogConfirmed||!lifecycleActive)continue;
     if(!seedActive||!seedConfirmed||!design){
-      // Source continuation is planned from the catalog; incomplete design is not fabricated.
-      // Preserve existing runtime/source evidence until normal admission can resume.
-      if((!seed||(seedActive&&seedConfirmed))&&oldById.has(gameId)&&fs.existsSync(p('roblox-games',gameId,'default.project.json'))){
-        next.push({...oldById.get(gameId),sourceContinuationPendingAdmission:true});seen.add(gameId);preserved.push(gameId);
+      // [개발 대기] 설계/시드가 미검증된 기존 Roblox 게임은 실제 개발 허가 대신
+      // '정본 소스 보존·승인 대기'로 등록한다. 게임 소스/저장/공개 승인은 건드리지 않는다.
+      const sourcePath=directPaths(gameId).ROBLOX;
+      const sourcePresent=fs.existsSync(p(sourcePath,'default.project.json'));
+      const old=oldById.get(gameId);
+      if(sourcePresent&&(!seed||(seedActive&&seedConfirmed))&&old){
+        next.push({...old,sourceContinuationPendingAdmission:true});
+        seen.add(gameId);
+        preserved.push(gameId);
+      }else if(sourcePresent&&!seed&&!old
+        &&clean(game.productionClassSource)==='EXISTING_ROBLOX_SOURCE_INTAKE'
+        &&game.sourceIntake?.kind==='EXISTING_ROJO_PROJECT'){
+        // 새 소스 발견 시에도 기존 큐 형식만 사용. 설계 PASS나 F0 통과는 생성하지 않는다.
+        next.push({
+          gameId,gameName:clean(game.name)||gameId,
+          productionClass:'DEVELOPMENT_CONFIRMED',
+          productionClassSource:'EXISTING_ROBLOX_SOURCE_INTAKE',
+          status:'PENDING',selectedPlatform:'ROBLOX',targetPlatform:'ROBLOX',
+          concurrentTargetPlatforms:[...DIRECT_PLATFORMS],
+          platformExecutionMode:'ROBLOX_ONLY_OWNER_ACTIVE',
+          targetSourcePaths:directPaths(gameId),
+          robloxProjectPath:sourcePath,sourcePath,
+          currentStep:'TARGET_PLATFORM_SOURCE_BIND',
+          canonicalState:'PENDING_ROBLOX_SOURCE_BIND',
+          sourceContinuationPendingAdmission:true,
+          enqueuedAt:stamp,updatedAt:stamp
+        });
+        seen.add(gameId);
+        created.push(gameId);
       }
       continue;
     }

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// 파일명: tools/company-roblox-dedicated-experience.mjs
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 
@@ -206,13 +207,24 @@ export async function publishRobloxDedicatedPlace({
   universeId,placeId,placeFile,
   apiKey=process.env.ROBLOX_OPEN_CLOUD_API_KEY,
   fetchImpl=globalThis.fetch,
-  retryDelaysMs=[3000,8000,15000],
+  retryDelaysMs=[3000,8000,15000,30000,60000,90000,120000,180000],
 }={}){
   if(!validId(universeId)||!validId(placeId))throw new Error('publish target ids invalid');
   const key=clean(apiKey);
   if(!key)throw new Error('ROBLOX_OPEN_CLOUD_API_KEY required');
   if(!placeFile||!fs.existsSync(placeFile))throw new Error('place file missing');
   const body=fs.readFileSync(placeFile);
+  // [이미지 정책] 모든 기존 전용 게시 경로에서 알려진 제재 이미지 연결을 검사한다.
+  const contentSafety=JSON.parse(fs.readFileSync(new URL('../company-learning/platform-release-roadmap.json',import.meta.url),'utf8'))
+    .livingMotionVisualQualityContract.assetAdaptation.contentSafety;
+  if(contentSafety?.enabled!==true)throw new Error('IMAGE_CONTENT_SAFETY_POLICY_REQUIRED');
+  const artifactText=body.toString('utf8');
+  for(const row of contentSafety.blockedAssets){
+    for(const assetId of row.assetIds||[]){
+      if(new RegExp('(^|[^0-9])'+String(assetId)+'([^0-9]|$)').test(artifactText))
+        throw new Error('REMOVED_IMAGE_ID_IN_PUBLISH_ARTIFACT:'+assetId);
+    }
+  }
   const ext=placeFile.toLowerCase().endsWith('.rbxlx')?'application/xml':'application/octet-stream';
   const endpoint=`https://apis.roblox.com/universes/v1/${universeId}/places/${placeId}/versions?versionType=Published`;
   for(let i=0;i<=retryDelaysMs.length;i+=1){
@@ -280,17 +292,25 @@ async function main(){
       const created=await createRobloxDedicatedExperience();
       result.universeId=created.universeId; result.placeId=created.placeId; result.created=true; write();
     }
-    result.stage='CONFIGURE_EXPERIENCE'; write();
-    const configured=await configureRobloxExperience({
+    // [기존 체험 지정] 오너가 Creator Hub에서 만든 체험은 이름·비공개를 이미 정했으므로, 설정 권한이 없어도 게시는 진행한다.
+    const optionalForReuse=async(stage,fn)=>{
+      result.stage=stage; write();
+      try{return await fn();}
+      catch(error){
+        if(!result.reusedTarget||avatarRig)throw error;
+        console.log(`ROBLOX_DEDICATED_${stage}_SKIPPED_FOR_OWNER_TARGET=${String(error?.message||error).slice(0,200)}`);
+        return null;
+      }
+    };
+    const configured=await optionalForReuse('CONFIGURE_EXPERIENCE',()=>configureRobloxExperience({
       universeId:result.universeId,avatarRig,
       name:gameName,
       description:`Private internal build for ${gameName}. Managed from hans1177/jaewoon-games.`,
-    });
-    if(configured.avatarRig){result.avatarRig=configured.avatarRig;console.log('ROBLOX_DEDICATED_AVATAR_RIG='+configured.avatarRig);}
-    result.configured=true; write();
-    result.stage='ENFORCE_PRIVATE'; write();
-    await ensureRobloxExperiencePrivate({universeId:result.universeId});
-    result.private=true; write();
+    }));
+    if(configured?.avatarRig){result.avatarRig=configured.avatarRig;console.log('ROBLOX_DEDICATED_AVATAR_RIG='+configured.avatarRig);}
+    result.configured=!!configured; write();
+    const priv=await optionalForReuse('ENFORCE_PRIVATE',()=>ensureRobloxExperiencePrivate({universeId:result.universeId}).then(()=>true));
+    result.private=!!priv; write();
     result.stage='PUBLISH_PLACE'; write();
     const published=await publishRobloxDedicatedPlace({
       universeId:result.universeId,placeId:result.placeId,placeFile,

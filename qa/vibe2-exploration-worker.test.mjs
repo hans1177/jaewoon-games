@@ -37,6 +37,84 @@ function workOrder(){return{
   workPackage:{id:'demo-wp',sharedContext:{diagnosticEvidence:['diagnostic:PLAYER_MOVE']}}
 };}
 
+// [로블록스 소스 누락] 캐시·안내문이 불완전한 정적 검사를 안전 판정으로 취급하지 않는다.
+test('canonical Vibe2 Roblox handoff warns when Vibe59 responsible source is unobserved',()=>{
+  const report=explorationGuidance({
+    reuseKey:'roblox-coverage-contract',
+    responsibleFiles:['server/Large.server.luau'],
+    impactFiles:['server/Large.server.luau'],
+    robloxCoding:{
+      files:[],warnings:[],diagnostics:[],
+      scanCoverage:{
+        requiredResponsibleFiles:1,observedResponsibleFiles:0,responsibleComplete:false,
+        unscanned:[{path:'server/Large.server.luau',reason:'LUAU_SOURCE_LIMIT_EXCEEDED',responsible:true}]
+      },
+      qualityDirector:{priorityFindings:[],remoteLinks:[],functionLinks:[]}
+    }
+  });
+  assert.match(report,/Vibe5\.9 Roblox 책임 소스 검증=0\/1/);
+  assert.match(report,/불완전 · 위험 없음 판정 금지/);
+  assert.match(report,/LUAU_SOURCE_LIMIT_EXCEEDED/);
+  assert.match(report,/실제 Studio 실행 또는 보안 검증 통과의 증거가 아니다/);
+});
+
+// [바이브2 캐시 정합성] 새 검사 버전이 없는 구형 로블록스 인계 자료는 다시 분석한다.
+test('Vibe2 Roblox exploration refuses obsolete Vibe59 source-integrity cache',()=>{
+  const cwd=tempRoot(),root='roblox-games/source-integrity';
+  write(path.join(cwd,root,'server/Combat.server.luau'),
+    'local function inspect(player) return player end\ninspect(player)\n');
+  const order={
+    run:true,taskId:'roblox-integrity-check',gameId:'source-integrity',
+    target:'roblox',goal:'combat source integrity analysis',
+    source:{root,responsibleFiles:[root+'/server/Combat.server.luau'],ignoredPaths:[]},
+    workPackage:{id:'roblox-integrity',sharedContext:{diagnosticEvidence:[]}}
+  };
+  const prior=process.env.VIBE2_EXPLORATION_FILE;
+  delete process.env.VIBE2_EXPLORATION_FILE;
+  try{
+    const initial=exploreVibe2WorkOrder({cwd,order});
+    assert.equal(initial.robloxCoding.scanCoverage.version,2);
+    assert.equal(initial.robloxCoding.scanCoverage.responsibleComplete,true);
+    const artifact=path.join(cwd,'.vibe2/source-integrity.json');
+    write(artifact,JSON.stringify(initial));
+    process.env.VIBE2_EXPLORATION_FILE=artifact;
+    assert.equal(exploreVibe2WorkOrder({cwd,order}).reused,true);
+    write(artifact,JSON.stringify({
+      ...initial,robloxCoding:{...initial.robloxCoding,
+        scanCoverage:{...initial.robloxCoding.scanCoverage,version:1}}
+    }));
+    const refreshed=exploreVibe2WorkOrder({cwd,order});
+    assert.equal(refreshed.reused,false);
+    assert.equal(refreshed.robloxCoding.scanCoverage.version,2);
+    assert.equal(refreshed.sourceWrite,false);
+  }finally{
+    if(prior===undefined)delete process.env.VIBE2_EXPLORATION_FILE;
+    else process.env.VIBE2_EXPLORATION_FILE=prior;
+  }
+});
+
+test('canonical exploration guidance carries Roblox quality director without granting edit scope',()=>{
+  const report=explorationGuidance({
+    reuseKey:'roblox-director-contract',
+    responsibleFiles:['client/Fight.client.luau'],
+    impactFiles:['client/Fight.client.luau','server/Fight.server.luau'],
+    robloxCoding:{
+      files:[],warnings:[],diagnostics:[],
+      qualityDirector:{
+        priorityFindings:[{path:'client/Fight.client.luau',code:'COMBAT_CLIENT_DAMAGE',line:3,
+          review:'서버 피해 판정',exactAnchorUnique:true}],
+        remoteLinks:[{path:'client/Fight.client.luau',method:'FireServer',remote:'remote',
+          expectedSignal:'OnServerEvent',possibleReceivers:['server/Fight.server.luau'],status:'POTENTIAL_RECEIVER'}]
+      }
+    }
+  });
+  assert.match(report,/Roblox 게임 감독 우선 검토=/);
+  assert.match(report,/COMBAT_CLIENT_DAMAGE@3/);
+  assert.match(report,/Roblox 원격 이벤트 영향 관계=/);
+  assert.match(report,/실제 인스턴스 연결 증명이 아니고/);
+  assert.match(report,/책임 파일의 정확한 함수·유일 앵커만 사용/);
+});
+
 test('exploration worker collects reusable impact context without changing source',()=>{
   const cwd=tempRoot();
   const player=path.join(cwd,'unity-games/demo/Assets/Player.cs');
@@ -211,6 +289,15 @@ test('Vibe4 local model has no network fallback, requires approval and loopback 
     assert.equal(posted.stream,false);
     assert.equal(posted.options.num_predict,256);
     assert.equal(posted.options.num_ctx,4096);
+    assert.equal(posted.images,undefined);
+    await assert.rejects(requestVibe4LoopbackModel({model:'vision:local',prompt:'inspect',port,ownerApproved:true,images:['bad']}),/VIBE4_LOCAL_IMAGE_INVALID/);
+    assert.equal(called,1);
+    const png=Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),Buffer.alloc(128)]).toString('base64');
+    await requestVibe4LoopbackModel({model:'vision:local',prompt:'inspect',port,ownerApproved:true,images:[png]});
+    const visual=JSON.parse(requestBody);
+    assert.deepEqual(visual.images,[png]);
+    assert.equal(visual.format,'json');
+    assert.equal(called,2);
   }finally{
     await new Promise(resolve=>server.close(resolve));
   }
@@ -395,6 +482,13 @@ test('Vibe5.9 repair planning and prior verified memory do not hallucinate passe
   const repeated=planVibe59Repairs({failures:['SyntaxError: unexpected token'],
     attempts:[{fingerprint:p.strategies[0].fingerprint}],maxAttempts:2});
   assert(repeated.strategies.every(x=>x.fingerprint!==p.strategies[0].fingerprint));
+  const luau=planVibe59Repairs({failures:[
+    'Game.server.luau(9106,17): CompileError: Out of local registers when trying to allocate wp: exceeded limit 200'
+  ],attempts:[],maxAttempts:2});
+  assert.equal(luau.automaticRetryPerformed,false);
+  assert.equal(luau.strategies.length,2);
+  assert(luau.strategies.every(x=>x.failureClass==='LUAU_REGISTER_LIMIT'));
+  assert(luau.strategies.some(x=>x.strategy==='recompile-exact-luau-source-without-balance-or-save-change'));
   const m=recallVibe59VerifiedSolutions({request:'damage',samples:[
     {id:'not-verified',request:'damage',testsPass:false,runtimePass:false}
   ]});
@@ -733,6 +827,274 @@ test('static dependency parser identifies ESM, CommonJS and Roblox Luau sibling/
   assert.deepEqual(extractVibeSourceImportRefs(luau,'web'),[]);
 });
 
+
+test('Roblox module import parser follows nested WaitForChild and mixed dotted chains without guessed modules',()=>{
+  const luau=[
+    'local Inventory = require(script.Parent.Parent.shared:WaitForChild("Items"):WaitForChild("Inventory"))',
+    "local Rewards = require(script.Parent:WaitForChild('Modules').Rewards)",
+    'local Config = require(script.Parent.Parent.shared.Modules:WaitForChild("Config"))',
+    'local Deep = require(script.Parent.Parent.Parent.Library.Runtime)',
+    '-- require(script.Parent.FakeComment)',
+    'return Inventory'
+  ].join('\n');
+  assert.deepEqual(extractVibeSourceImportRefs(luau,'roblox'),[
+    '../../Library/Runtime','../shared/Items/Inventory','../shared/Modules/Config',
+    './Modules/Rewards'
+  ]);
+  assert.deepEqual(extractVibeSourceImportRefs(luau,'web'),[]);
+});
+
+test('Luau module graph ignores fake requires in comments while preserving literal paths',()=>{
+  const source=[
+    '-- require(script.Parent.DecoyOne)',
+    '--[[ require(script.Parent.DecoyTwo) ]]',
+    '--[=[ require(script.Parent.DecoyThree) ]=]',
+    'local text = "require(script.Parent.DecoyString)"',
+    'local More = require(script.Parent:WaitForChild("Real--Module"))',
+    'local Actual = require(script.Parent.Parent.shared:WaitForChild("Inventory"))'
+  ].join('\n');
+  assert.deepEqual(extractVibeSourceImportRefs(source,'roblox'),[
+    '../shared/Inventory'
+  ]);
+  assert.deepEqual(extractVibeSourceImportRefs(source,'web'),[]);
+});
+
+test('Roblox coding explorer prioritizes exact required ModuleScripts among decoy modules without widening write scope',()=>{
+  const cwd=tempRoot(),root=path.join(cwd,'roblox-games/module-routing');
+  const mainPath='client/Main.client.luau',modulePath='shared/Modules/Actions.luau';
+  const source=[
+    'local Actions = require(script.Parent.Parent.shared:WaitForChild("Modules"):WaitForChild("Actions"))',
+    'local function performAction() return Actions.Run() end'
+  ].join('\n')+'\n';
+  write(path.join(root,mainPath),source);
+  write(path.join(root,modulePath),'local Actions={}; function Actions.Run() return true end; return Actions\n');
+  for(let i=0;i<20;i++)
+    write(path.join(root,'shared/Unused'+String(i).padStart(2,'0')+'.luau'),
+      'local M={}; function M.Noop() return 0 end; return M\n');
+  const order={run:true,taskId:'roblox-nested-module',gameId:'module-routing',target:'roblox',
+    goal:'repair the main input path with the existing ModuleScript',
+    source:{root:'roblox-games/module-routing',responsibleFiles:['roblox-games/module-routing/'+mainPath],ignoredPaths:[]},
+    workPackage:{id:'module-routing',sharedContext:{diagnosticEvidence:[]}}};
+  const out=exploreVibe2WorkOrder({cwd,order});
+  assert.ok(out.relatedFiles.some(row=>row.path===modulePath),'actual required module must beat unrelated files');
+  assert.ok(out.sourceDependencies.some(row=>row.path===modulePath)
+    ||out.sourceImpact.impactedSources.some(row=>row.path===modulePath)
+    ||out.contextFiles.includes(modulePath),'required module must enter coding context');
+  assert.deepEqual(out.responsibleFiles,[mainPath]);
+  assert.deepEqual(out.editContract.allowedResponsibleFiles,[mainPath]);
+  assert.equal(out.sourceWrite,false);
+  assert.equal(fs.readFileSync(path.join(root,mainPath),'utf8'),source);
+  fs.rmSync(cwd,{recursive:true,force:true});
+});
+
+test('Roblox coding engine follows three actual module hops and prioritizes source code over decoys',()=>{
+  const cwd=tempRoot(),root=path.join(cwd,'roblox-games/module-depth');
+  const original=[
+    'local Service = require(script.Parent.Parent.shared.Service)',
+    'local function openInventory() return Service.Get() end'
+  ].join('\n')+'\n';
+  write(path.join(root,'client/Inventory.client.luau'),original);
+  write(path.join(root,'shared/Service.luau'),
+    'local Provider=require(script.Parent.internal.Provider); return Provider\n');
+  write(path.join(root,'shared/internal/Provider.luau'),
+    'local Reader=require(script.Parent.data.Reader); return Reader\n');
+  write(path.join(root,'shared/internal/data/Reader.luau'),
+    'local Reader={}; function Reader.Get() return true end; return Reader\n');
+  for(let i=0;i<55;i++)write(path.join(root,'shared/Noise'+String(i).padStart(2,'0')+'.luau'),
+    'local M={}; function M.Noop() return 0 end; return M\n');
+  const order={run:true,taskId:'module-deep-coding',gameId:'module-depth',target:'roblox',
+    goal:'repair openInventory and follow existing source owner call chain',
+    source:{root:'roblox-games/module-depth',
+      responsibleFiles:['roblox-games/module-depth/client/Inventory.client.luau'],ignoredPaths:[]},
+    workPackage:{id:'module-depth',sharedContext:{diagnosticEvidence:[]}}};
+  const out=exploreVibe2WorkOrder({cwd,order});
+  assert.deepEqual(out.robloxModuleGraph.modules.map(row=>[row.path,row.depth]),[
+    ['shared/Service.luau',1],
+    ['shared/internal/Provider.luau',2],
+    ['shared/internal/data/Reader.luau',3]
+  ]);
+  assert.ok(out.contextFiles.includes('shared/internal/data/Reader.luau'));
+  assert.equal(out.robloxModuleGraph.sourceWrite,false);
+  assert.equal(out.robloxModuleGraph.runtimeVerified,false);
+  assert.deepEqual(out.editContract.allowedResponsibleFiles,['client/Inventory.client.luau']);
+  assert.match(explorationGuidance(out),/Roblox 기존 모듈 연결=/);
+  assert.equal(fs.readFileSync(path.join(root,'client/Inventory.client.luau'),'utf8'),original);
+  fs.rmSync(cwd,{recursive:true,force:true});
+});
+
+test('Roblox coding engine does not guess ambiguous sibling ModuleScripts or reuse stale module evidence',()=>{
+  const cwd=tempRoot(),root=path.join(cwd,'roblox-games/ambiguous-module');
+  write(path.join(root,'client/Start.client.luau'),
+    'local Choice=require(script.Parent.Parent.shared.Choice); return Choice\n');
+  write(path.join(root,'shared/Choice.luau'),'return {chosen = 1}\n');
+  write(path.join(root,'shared/Choice/init.luau'),'return {chosen = 2}\n');
+  const order={run:true,taskId:'module-ambiguous',gameId:'ambiguous-module',target:'roblox',
+    goal:'inspect ambiguous existing module reference',
+    source:{root:'roblox-games/ambiguous-module',
+      responsibleFiles:['roblox-games/ambiguous-module/client/Start.client.luau'],ignoredPaths:[]},
+    workPackage:{id:'module-ambiguous',sharedContext:{diagnosticEvidence:[]}}};
+  const out=exploreVibe2WorkOrder({cwd,order});
+  assert.equal(out.robloxModuleGraph.modules.length,0);
+  assert.equal(out.robloxModuleGraph.unresolved[0]?.reason,'AMBIGUOUS');
+  assert.deepEqual(out.editContract.allowedResponsibleFiles,['client/Start.client.luau']);
+  const handoff=path.join(cwd,'.vibe2/exploration.json'),old=process.env.VIBE2_EXPLORATION_FILE;
+  process.env.VIBE2_EXPLORATION_FILE=handoff;
+  try{
+    write(handoff,JSON.stringify({...out,robloxModuleGraph:undefined}));
+    assert.equal(exploreVibe2WorkOrder({cwd,order}).reused,false);
+    write(handoff,JSON.stringify(out));
+    assert.equal(exploreVibe2WorkOrder({cwd,order}).reused,true);
+  }finally{
+    if(old===undefined)delete process.env.VIBE2_EXPLORATION_FILE;
+    else process.env.VIBE2_EXPLORATION_FILE=old;
+    fs.rmSync(cwd,{recursive:true,force:true});
+  }
+});
+
+test('open-source-inspired repository map ranks actual Roblox owner and required modules over decoys',()=>{
+  const cwd=tempRoot(),root=path.join(cwd,'roblox-games/ranked-map');
+  const owner='client/Controller.client.luau',module='shared/Combat.luau';
+  const original=[
+    'local Combat=require(script.Parent.Parent.shared.Combat)',
+    'local function handleCombatInput() return Combat.Attack() end',
+    'return handleCombatInput()'
+  ].join('\n')+'\n';
+  write(path.join(root,owner),original);
+  write(path.join(root,module),[
+    'local Combat={}',
+    'function Combat.Attack() return true end',
+    'function Combat.Block() return false end',
+    'return Combat'
+  ].join('\n')+'\n');
+  for(let i=0;i<36;i++)write(path.join(root,'shared/Unrelated'+String(i).padStart(2,'0')+'.luau'),
+    'local Ignore={}; function Ignore.Decoy() return 0 end; return Ignore\n');
+  const order={run:true,taskId:'ranked-code-map',gameId:'ranked-map',target:'roblox',
+    goal:'repair handleCombatInput and Combat.Attack behavior using existing ModuleScript',
+    source:{root:'roblox-games/ranked-map',responsibleFiles:['roblox-games/ranked-map/'+owner],ignoredPaths:[]},
+    workPackage:{id:'ranked-code-map',sharedContext:{diagnosticEvidence:[]}}};
+  const result=exploreVibe2WorkOrder({cwd,order}),map=result.codingRepoMap;
+  assert.equal(map.version,1);
+  assert.equal(map.method,'PERSONALIZED_DEPENDENCY_RANKED_SYMBOL_MAP');
+  assert.equal(map.sourceWrite,false);
+  assert.equal(map.runtimeVerified,false);
+  assert.ok(map.bytes<=map.maxBytes&&map.maxBytes===2400);
+  assert.ok(map.entries.some(row=>row.path===owner&&row.symbol==='handleCombatInput'&&row.editable));
+  assert.ok(map.entries.some(row=>row.path===module&&row.symbol==='Combat.Attack'&&!row.editable));
+  assert.ok(map.entries.every(row=>[owner,module].includes(row.path)));
+  assert.match(explorationGuidance(result),/BOUNDED ROBLOX CODE MAP/);
+  assert.match(explorationGuidance(result),/CODE_MAP shared\/Combat\.luau::Combat\.Attack@/);
+  assert.deepEqual(result.editContract.allowedResponsibleFiles,[owner]);
+  assert.equal(fs.readFileSync(path.join(root,owner),'utf8'),original);
+  fs.rmSync(cwd,{recursive:true,force:true});
+});
+
+test('Roblox repository map remains bounded on many symbols and stale cached maps are not reused',()=>{
+  const cwd=tempRoot(),root=path.join(cwd,'roblox-games/map-limit'),owner='server/Controller.server.luau';
+  const functions=Array.from({length:90},(_,i)=>
+    'local function action'+String(i).padStart(2,'0')+'() return '+i+' end').join('\n');
+  write(path.join(root,owner),functions+'\n');
+  for(let i=0;i<30;i++)write(path.join(root,'server/Unused'+i+'.luau'),
+    'local function unused(){return 5} end\n');
+  const order={run:true,taskId:'bounded-repo-map',gameId:'map-limit',target:'roblox',
+    goal:'change action42 only and preserve other actions',
+    source:{root:'roblox-games/map-limit',responsibleFiles:['roblox-games/map-limit/'+owner],ignoredPaths:[]},
+    workPackage:{id:'map-limit',sharedContext:{diagnosticEvidence:[]}}};
+  const first=exploreVibe2WorkOrder({cwd,order}),map=first.codingRepoMap;
+  assert.ok(map.entries.length<=28);
+  assert.ok(map.bytes<=2400);
+  assert.ok(map.entries.filter(row=>row.path===owner).length<=8);
+  assert.ok(map.entries.some(row=>row.symbol==='action42'),'goal-owned function must rank above unrelated symbols');
+  assert.ok(map.entries.every(row=>row.editable===true));
+  const artifact=path.join(cwd,'.vibe2/map.json'),old=process.env.VIBE2_EXPLORATION_FILE;
+  process.env.VIBE2_EXPLORATION_FILE=artifact;
+  try{
+    write(artifact,JSON.stringify({...first,codingRepoMap:undefined}));
+    assert.equal(exploreVibe2WorkOrder({cwd,order}).reused,false);
+    write(artifact,JSON.stringify(first));
+    assert.equal(exploreVibe2WorkOrder({cwd,order}).reused,true);
+  }finally{
+    if(old===undefined)delete process.env.VIBE2_EXPLORATION_FILE;
+    else process.env.VIBE2_EXPLORATION_FILE=old;
+    fs.rmSync(cwd,{recursive:true,force:true});
+  }
+});
+
+test('Roblox coding engine grounds callable ModuleScript API in actual returned table functions',()=>{
+  const cwd=tempRoot(),root=path.join(cwd,'roblox-games/module-api');
+  const start='client/Main.client.luau',module='shared/Inventory.luau';
+  const source='local Inventory = require(script.Parent.Parent.shared.Inventory)\nreturn Inventory.Open()\n';
+  const moduleSource=[
+    'local Inventory = {}',
+    'local Private = {}',
+    'function Inventory.Open() return true end',
+    'function Inventory:Close() return false end',
+    'function Private.Secret() return true end',
+    'local function LocalOnly() return true end',
+    'return Inventory'
+  ].join('\n')+'\n';
+  write(path.join(root,start),source);
+  write(path.join(root,module),moduleSource);
+  const order={run:true,taskId:'roblox-api-proof',gameId:'module-api',target:'roblox',
+    goal:'use already available Inventory module API instead of inventing a new method',
+    source:{root:'roblox-games/module-api',
+      responsibleFiles:['roblox-games/module-api/'+start],ignoredPaths:[]},
+    workPackage:{id:'module-api',sharedContext:{diagnosticEvidence:[]}}};
+  const report=exploreVibe2WorkOrder({cwd,order});
+  const entry=report.robloxModuleGraph.moduleApi.find(row=>row.path===module);
+  assert.equal(entry.returnedTable,'Inventory');
+  assert.deepEqual(entry.methods,['Open','Close']);
+  assert.equal(entry.evidence,'STATIC_RETURNED_TABLE');
+  assert.equal(entry.sourceWrite,false);
+  assert.equal(entry.runtimeVerified,false);
+  assert.match(explorationGuidance(report),/Inventory\.luau:Open\/Close/);
+  assert.deepEqual(report.editContract.allowedResponsibleFiles,[start]);
+  assert.equal(fs.readFileSync(path.join(root,module),'utf8'),moduleSource);
+  fs.rmSync(cwd,{recursive:true,force:true});
+});
+
+test('Roblox module coding engine keeps dynamically returned APIs unproven, not invented',()=>{
+  const cwd=tempRoot(),root=path.join(cwd,'roblox-games/module-api-dynamic');
+  write(path.join(root,'client/Main.client.luau'),
+    'local API=require(script.Parent.Parent.shared.Dynamic)\nreturn API.Execute()\n');
+  write(path.join(root,'shared/Dynamic.luau'),[
+    'local Dynamic = {}',
+    'function Dynamic.Execute() return true end',
+    'return makeDynamicApi(Dynamic)'
+  ].join('\n')+'\n');
+  const order={run:true,taskId:'dynamic-api-proof',gameId:'module-api-dynamic',target:'roblox',
+    goal:'inspect existing API without declaring dynamic return proven',
+    source:{root:'roblox-games/module-api-dynamic',
+      responsibleFiles:['roblox-games/module-api-dynamic/client/Main.client.luau'],ignoredPaths:[]},
+    workPackage:{id:'module-api-dynamic',sharedContext:{diagnosticEvidence:[]}}};
+  const report=exploreVibe2WorkOrder({cwd,order}),entry=report.robloxModuleGraph.moduleApi[0];
+  assert.equal(entry.path,'shared/Dynamic.luau');
+  assert.deepEqual(entry.methods,[]);
+  assert.equal(entry.evidence,'EXPORT_SHAPE_UNPROVEN');
+  assert.equal(report.robloxModuleGraph.sourceWrite,false);
+  fs.rmSync(cwd,{recursive:true,force:true});
+});
+
+test('Roblox module reverse dependencies find importers with alias calls and preserve reservation',()=>{
+  const cwd=tempRoot(),root=path.join(cwd,'roblox-games/module-reverse');
+  const modulePath='shared/Inventory.luau';
+  write(path.join(root,modulePath),'local Inventory={}; function Inventory.Get() return 1 end; return Inventory\n');
+  write(path.join(root,'client/Hud.client.luau'),
+    'local Inv = require(script.Parent.Parent.shared:WaitForChild("Inventory")); return Inv.Get()\n');
+  write(path.join(root,'server/Store.server.luau'),
+    'local Alias = require(script.Parent.Parent.shared.Inventory); return Alias.Get()\n');
+  for(let i=0;i<18;i++)write(path.join(root,'client/Decoy'+i+'.luau'),
+    'local T={}; function T.Noop() return 0 end; return T\n');
+  const order={run:true,taskId:'roblox-module-reverse',gameId:'module-reverse',target:'roblox',
+    goal:'repair original inventory module behavior',
+    source:{root:'roblox-games/module-reverse',responsibleFiles:['roblox-games/module-reverse/'+modulePath],ignoredPaths:[]},
+    workPackage:{id:'module-reverse',sharedContext:{diagnosticEvidence:[]}}};
+  const out=exploreVibe2WorkOrder({cwd,order});
+  assert.ok(out.relatedFiles.some(row=>row.path==='client/Hud.client.luau'));
+  assert.ok(out.relatedFiles.some(row=>row.path==='server/Store.server.luau'));
+  assert.deepEqual(out.editContract.allowedResponsibleFiles,[modulePath]);
+  assert.equal(out.sourceWrite,false);
+  fs.rmSync(cwd,{recursive:true,force:true});
+});
 
 test('relevant regression after eight decoy tests still wins through observed import dependencies',()=>{
   const cwd=tempRoot(),root=path.join(cwd,'web-games/deep-test-discovery');
@@ -1545,4 +1907,121 @@ test('successful runtime evidence and verification requirements do not manufactu
   const broken=exploreVibe2WorkOrder({cwd,order:{...order,selectedTask:{...order.selectedTask,evidence:[...order.selectedTask.evidence,'runtime-failure:PLAYER_MOVE_BROKEN']}}});
   assert.equal(broken.editContract.gameRepair.required,true);
   assert.equal(broken.editContract.causalReplay.required,true);
+});
+
+test('DOM causal replay keeps the actual button ID and callback as prepatch evidence',()=>{
+  const cwd=tempRoot(),root=path.join(cwd,'web-games/causal-button');
+  write(path.join(root,'index.html'),'<html><body><button id="play" data-gameplay-action="startGame">Play</button><script src="app.js"></script></body></html>');
+  write(path.join(root,'app.js'),"document.getElementById('missing').addEventListener('click',startGame);\nfunction startGame(){}");
+  const evidence=['diagnostic:DOM_EVENT_TARGET_MISMATCH','diagnostic-key:DOM_EVENT_TARGET_MISMATCH:app.js'];
+  const order={run:true,taskId:'causal-button',gameId:'causal-button',target:'web',
+    goal:'실제 시작 버튼의 이벤트 연결을 복구',
+    source:{root:'web-games/causal-button',responsibleFiles:['web-games/causal-button/app.js'],ignoredPaths:[]},
+    selectedTask:{evidence,lastOutcome:'FAIL'},
+    workPackage:{id:'causal-button-wp',sharedContext:{diagnosticEvidence:evidence}}};
+  const result=exploreVibe2WorkOrder({cwd,order});
+  const replay=result.editContract.causalReplay;
+  assert.equal(replay.executable,true);
+  assert.equal(replay.mode,'DIAGNOSTIC_RESCAN');
+  assert.equal(replay.diagnosticType,'DOM_EVENT_TARGET_MISMATCH');
+  assert.deepEqual(replay.diagnosticDomTarget,{pageFile:'index.html',expectedId:'play',callback:'startGame',lookupKind:'getElementById'});
+});
+
+test('Vibe5.9 repair planning matches canonical failure classes and keeps bounded strategy evidence',()=>{
+ for(const [failure,kind,expected] of [
+  ['regression assertion failed','TEST_OR_REGRESSION','isolate-failed-expectation'],
+  ['wrong file selected','RESPONSIBILITY','restore-authorized-file-scope'],
+  ['protected save state changed','PROTECTED_STATE','restore-protected-state-before-regeneration'],
+  ['fps performance degraded','PERFORMANCE','profile-observed-bottleneck'],
+  ['unclassified failure','UNKNOWN','collect-more-causal-evidence']
+ ]){
+  const result=planVibe59Repairs({failures:[{error:failure}],maxAttempts:2});
+  assert.equal(result.failuresObserved,1);
+  assert.equal(result.strategies[0].failureClass,kind);
+  assert.equal(result.strategies[0].strategy,expected);
+  assert.equal(result.automaticRetryPerformed,false);
+  const next=planVibe59Repairs({failures:[{reason:failure}],attempts:[{fingerprint:result.strategies[0].fingerprint}],maxAttempts:2});
+  assert.ok(next.strategies.every(x=>x.fingerprint!==result.strategies[0].fingerprint));
+  assert.ok(next.strategies.length<=1);
+ }
+ assert.equal(planVibe59Repairs({failures:['regression assertion failed'],attempts:[{},{}],maxAttempts:2}).strategies.length,0);
+});
+
+
+test('Vibe5.9 candidate tournament skips unchanged code and compares final function replay',t=>{
+ const cwd=tempRoot(),root=path.join(cwd,'web-games/v59-tournament');
+ t.after(()=>fs.rmSync(cwd,{recursive:true,force:true}));
+ const machine={handlerName:'handleStep',stateVariable:'phase',states:['idle','chase'],
+  events:['spot'],transitions:[{from:'idle',event:'spot',to:'chase',actions:[]}]};
+ const chain=synthesizeVibe59StateMachine({machine,target:'web',variant:'chain'}).source;
+ const file=path.join(root,'enemy.js'),original='let phase="idle";\n'+chain+'\n';
+ write(file,original);
+ const req={ownerApproved:true,path:'enemy.js',find:chain,machine,scenarios:[
+  {name:'spot',initialState:{phase:'idle'},events:['spot'],expectedState:{phase:'chase'},expectedConsumed:[true]},
+  {name:'already chasing',initialState:{phase:'chase'},events:['spot'],expectedState:{phase:'chase'},expectedConsumed:[false]}
+ ]};
+ const args={sourceRoot:root,responsibleFiles:['enemy.js'],target:'web'};
+ const run=request=>createVibe59CodeCandidate({order:{vibe59CodeRequest:request},...args});
+ const candidate=run(req);
+ assert.equal(candidate.vibe59Strategy,'switch');
+ assert.equal(candidate.vibe59StrategiesChecked.length,2);
+ assert.equal(candidate.vibe59StrategiesChecked.find(x=>x.variant==='chain').rejection,'NO_SOURCE_DELTA');
+ assert.equal(candidate.vibe59StrategiesChecked.find(x=>x.variant==='chain').selected,false);
+ const chosen=candidate.vibe59StrategiesChecked.find(x=>x.selected);
+ assert.equal(chosen.pass,true);
+ assert.equal(chosen.sourceChanged,true);
+ assert.equal(chosen.verifiedCaseCount,candidate.vibe59JsReplay.cases.length);
+ assert.equal(chosen.sourceBytes,Buffer.byteLength(candidate.edits[0].replace));
+ assert.equal(candidate.runtimeVerified,false);
+ assert.equal(candidate.sourceWrite,false);
+ assert.equal(fs.readFileSync(file,'utf8'),original);
+ assert.throws(()=>run({...req,codegenVariant:'chain'}),/VIBE59_NOOP/);
+ const rewritten=run({...req,find:undefined,rewriteExistingFunction:true,functionName:'handleStep'});
+ assert.equal(rewritten.vibe59Strategy,'switch');
+ assert.equal(rewritten.vibe59JsReplay.pass,true);
+ assert.equal(rewritten.vibe59StrategiesChecked.find(x=>x.selected).sourceBytes,Buffer.byteLength(rewritten.edits[0].replace));
+});
+
+test('Vibe5.9 candidate tournament preserves exact generated compound guards and rejects foreign behavior',t=>{
+ const cwd=tempRoot(),root=path.join(cwd,'web-games/v59-guard-preserve');
+ t.after(()=>fs.rmSync(cwd,{recursive:true,force:true}));
+ const machine={handlerName:'handleStep',stateVariable:'phase',states:['idle','chase'],events:['spot'],
+  transitions:[{from:'idle',event:'spot',to:'chase',when:{kind:'and',items:[
+   {kind:'compare',op:'gt',left:{kind:'ref',name:'hp'},right:{kind:'number',value:0}},
+   {kind:'compare',op:'eq',left:{kind:'ref',name:'ready'},right:{kind:'boolean',value:true}}
+  ]}}]};
+ const scenarios=[
+  {name:'yes',initialState:{phase:'idle',hp:5,ready:true},events:['spot'],
+   expectedState:{phase:'chase',hp:5,ready:true},expectedConsumed:[true]},
+  {name:'no',initialState:{phase:'idle',hp:0,ready:true},events:['spot'],
+   expectedState:{phase:'idle',hp:0,ready:true},expectedConsumed:[false]},
+  {name:'not ready',initialState:{phase:'idle',hp:5,ready:false},events:['spot'],
+   expectedState:{phase:'idle',hp:5,ready:false},expectedConsumed:[false]}];
+ const file=path.join(root,'enemy.js');
+ const chain=synthesizeVibe59StateMachine({machine,target:'web',variant:'chain'}).source;
+ const run=()=>createVibe59CodeCandidate({target:'web',sourceRoot:root,responsibleFiles:['enemy.js'],
+  order:{vibe59CodeRequest:{ownerApproved:true,path:'enemy.js',rewriteExistingFunction:true,machine,scenarios}}});
+ write(file,chain);
+ const result=run();
+ assert.equal(result.vibe59Strategy,'switch');
+ assert.equal(result.vibe59JsReplay.pass,true);
+ assert.equal(fs.readFileSync(file,'utf8'),chain);
+ for(const extra of ['updateHUD();','score = 1;']){
+  const modified=chain.replace('phase = "chase";','phase = "chase";\n    '+extra);
+  write(file,modified);
+  assert.throws(run,/FUNCTION_REWRITE_EXISTING_BEHAVIOR/);
+  assert.equal(fs.readFileSync(file,'utf8'),modified);
+ }
+});
+
+test('Vibe5.9 protects save and responsibility boundaries before syntax and performance repair',()=>{
+  const observed=['SyntaxError: unexpected token','protected state regression: save progression changed','SyntaxError: unexpected token'];
+  const plan=planVibe59Repairs({failures:observed,maxAttempts:2});
+  assert.equal(plan.strategies[0].failureClass,'PROTECTED_STATE');
+  assert.equal(plan.strategies[1].failureClass,'PROTECTED_STATE');
+  assert.equal(plan.failuresObserved,3);
+  assert.equal(plan.automaticRetryPerformed,false);
+  const next=planVibe59Repairs({failures:observed,attempts:plan.strategies,maxAttempts:3});
+  assert.equal(next.strategies.length,1);
+  assert.equal(next.strategies[0].failureClass,'SYNTAX');
 });

@@ -37,6 +37,23 @@ test('dynamic template attributes are not treated as broken local paths',()=>{
   }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
 
+test('native scanner reproduces null-unsafe querySelector event wiring',()=>{
+  const root=fixture();
+  try{
+    fs.writeFileSync(path.join(root,'index.html'),[
+      '<!doctype html><html><head><meta name="viewport" content="width=device-width"></head><body>',
+      '<button id="start">Play</button><script>',
+      "document.querySelector('#start').addEventListener('click',startGame);",
+      'function startGame(){}','</script></body></html>'
+    ].join('\n'));
+    const issue=diagnoseGame(root).issues.find(row=>row.type==='DOM_NULL_EVENT_BIND');
+    assert.ok(issue);
+    assert.equal(issue.line,3);
+    assert.match(issue.needle,/querySelector/);
+    assert.equal(issue.file,'index.html');
+  }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+
 test('diagnostics records related files so a multi-file issue can feed parallel department scopes',()=>{
   const root=fixture();
   try{
@@ -79,4 +96,35 @@ test('safe diagnostic is converted into evidence-rich micro task',()=>{
   assert.equal(task.line,2);
   assert.equal(task.needle,'<head');
   assert.match(task.goal,/viewport/);
+});
+
+test('cross-file DOM mismatch is proven by unique HTML button, existing callback and script loading order',()=>{
+  const root=fixture();
+  try{
+    const html='<html><body><button id="play" data-gameplay-action="startGame">Play</button><script src="app.js"></script></body></html>';
+    fs.writeFileSync(path.join(root,'index.html'),html);
+    fs.writeFileSync(path.join(root,'app.js'),"document.getElementById('missing').addEventListener('click',startGame);\nfunction startGame(){}");
+    const matched=diagnoseGame(root).issues.filter(row=>row.type==='DOM_EVENT_TARGET_MISMATCH');
+    assert.equal(matched.length,1);
+    assert.equal(matched[0].file,'app.js');
+    assert.equal(matched[0].pageFile,'index.html');
+    assert.equal(matched[0].expectedId,'play');
+    assert.equal(matched[0].missingId,'missing');
+    assert.equal(microTaskFromIssue(matched[0]).type,'DOM_EVENT_TARGET_MISMATCH');
+    fs.writeFileSync(path.join(root,'app.js'),"document.getElementById('play').addEventListener('click',startGame);\nfunction startGame(){}");
+    assert.equal(diagnoseGame(root).issues.some(x=>x.type==='DOM_EVENT_TARGET_MISMATCH'),false);
+  }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+test('cross-file DOM mismatch refuses ambiguous buttons and shared script ownership',()=>{
+  const root=fixture();
+  try{
+    const js="document.querySelector('#missing').addEventListener('click',startGame);\nfunction startGame(){}";
+    fs.writeFileSync(path.join(root,'app.js'),js);
+    const html=button=>'<html><body>'+button+'<script src="app.js"></script></body></html>';
+    fs.writeFileSync(path.join(root,'index.html'),html('<button id="a" data-gameplay-action="startGame"></button><button id="b" data-gameplay-action="startGame"></button>'));
+    assert.equal(diagnoseGame(root).issues.some(x=>x.type==='DOM_EVENT_TARGET_MISMATCH'),false);
+    fs.writeFileSync(path.join(root,'index.html'),html('<button id="a" data-gameplay-action="startGame"></button>'));
+    fs.writeFileSync(path.join(root,'other.html'),html('<button id="b" data-gameplay-action="startGame"></button>'));
+    assert.equal(diagnoseGame(root).issues.some(x=>x.type==='DOM_EVENT_TARGET_MISMATCH'),false);
+  }finally{fs.rmSync(root,{recursive:true,force:true});}
 });

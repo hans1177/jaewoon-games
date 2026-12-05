@@ -14,7 +14,7 @@ import {inspectVibe59RobloxCoding} from './vibe59-roblox-coding.mjs';
 import { diagnoseGame, diagnosticResponsibleSystem } from './autonomous-diagnostics.mjs';
 import { analyzeExistingGameSource } from './company-vibe2-gameplay-intelligence.mjs';
 import { buildCodingArchitecture } from './company-vibe2-coding-architecture.mjs';
-import { CODING_ANALYSIS_VERSION, inspectSourceFunctions, buildResponsibilityGraph, buildExpertDevelopmentAnalysis, traceFailureResponsibility, summarizeResponsibilityArchitecture } from './company-vibe2-expert-development.mjs';
+import { CODING_ANALYSIS_VERSION, inspectSourceFunctions, executableText, buildResponsibilityGraph, buildExpertDevelopmentAnalysis, traceFailureResponsibility, summarizeResponsibilityArchitecture } from './company-vibe2-expert-development.mjs';
 
 const clean=value=>String(value??'').trim();
 const posix=value=>clean(value).replaceAll('\\','/').replace(/^\.\//,'').replace(/\/+$/,'');
@@ -64,40 +64,97 @@ function protectedSignals(text=''){const checks=[['save',/save|세이브|progres
 // Imports are references only: neither this helper nor the explorer may write target files.
 export function extractVibeSourceImportRefs(source='',target=''){
   const text=String(source??''),refs=new Set();
+  const roblox=['roblox','luau','lua'].includes(clean(target).toLowerCase());
+  // [코딩 정확도] 문자열의 -- 는 주석이 아니다. 실제 Luau 주석만 공백으로
+  // 치환해 줄 위치를 지키고, 주석에 적힌 가짜 require를 의존성으로 오인하지 않는다.
+  let scanText=text,quotedMask=null;
+  if(roblox){
+    const chars=text.split('');
+    quotedMask=new Uint8Array(text.length);
+    let quote=null;
+    for(let i=0;i<chars.length;){
+      const c=text[i];
+      if(quote){
+        quotedMask[i]=1;
+        if(c==='\\'){if(i+1<quotedMask.length)quotedMask[i+1]=1;i+=2;continue;}
+        if(c===quote)quote=null;
+        i++;continue;
+      }
+      if(c==='"'||c==="'"){quote=c;quotedMask[i]=1;i++;continue;}
+      if(c==='-'&&text[i+1]==='-'){
+        const opening=/^\[(=*)\[/.exec(text.slice(i+2,i+20));
+        const close=opening?']'+opening[1]+']':null;
+        const at=close?text.indexOf(close,i+2+opening[0].length):-1;
+        const stop=close?(at<0?text.length:at+close.length)
+          :(text.indexOf('\n',i)<0?text.length:text.indexOf('\n',i));
+        for(let j=i;j<stop;j++)if(text[j]!=='\n'&&text[j]!=='\r')chars[j]=' ';
+        i=stop;continue;
+      }
+      i++;
+    }
+    scanText=chars.join('');
+  }
   for(const expression of [
     /\bfrom\s+['"]([^'"]+)['"]/g,
     /\bimport\s*['"]([^'"]+)['"]/g,
     /\b(?:require|import)\s*\(\s*['"]([^'"]+)['"]\s*\)/g
-  ])for(const match of text.matchAll(expression))refs.add(match[1]);
-  if(['roblox','luau','lua'].includes(clean(target).toLowerCase())){
-    // script.Parent.Foo = sibling module; script.Parent.Parent.Foo = parent-directory module.
-    const expression=/\brequire\s*\(\s*script((?:\.Parent)+)((?:\.[A-Za-z_]\w*)+|:WaitForChild\(\s*['"]([A-Za-z_]\w*)['"]\s*\))\s*\)/g;
-    for(const match of text.matchAll(expression)){
+  ])for(const match of scanText.matchAll(expression)){
+    if(quotedMask?.[match.index])continue;
+    refs.add(match[1]);
+  }
+  if(roblox){
+    // [로블록스 모듈 연결] 실제 require 체인을 정적 경로로 변환한다.
+    // 혼합 .Module / :WaitForChild("Module") 체인도 같은 ModuleScript를 가리킨다.
+    const expression=/\brequire\s*\(\s*script((?:\.Parent){1,8})((?:(?:\.[A-Za-z_]\w*)|(?::WaitForChild\(\s*["'][A-Za-z_]\w*["']\s*\))){1,8})\s*\)/g;
+    for(const match of scanText.matchAll(expression)){
+      if(quotedMask?.[match.index])continue;
       const parents=(match[1].match(/\.Parent/g)||[]).length;
-      if(parents<1)continue;
-      const modulePath=match[2].startsWith('.')?match[2].slice(1).replaceAll('.','/'):match[3];
-      refs.add((parents===1?'./':'../'.repeat(parents-1))+modulePath);
+      const parts=[...match[2].matchAll(/\.([A-Za-z_]\w*)|:WaitForChild\(\s*(["'])([A-Za-z_]\w*)\2\s*\)/g)]
+        .map(row=>row[1]||row[3]);
+      if(parts.length===0)continue;
+      refs.add((parents===1?'./':'../'.repeat(parents-1))+parts.join('/'));
     }
   }
   return Object.freeze([...refs].filter(Boolean).sort());
 }
 
-function scoreRelated(row,{responsible,goalTokens:tokens,responsibleNames,responsibleDirs,sourceFunctions=[],target=''}){
-  let score=0;const text=safeRead(row.full);
-  if(responsible.has(row.relative))return{...row,score:10000,text,connections:[]};
+function scoreRelated(row,{responsible,goalTokens:tokens,responsibleNames,responsibleDirs,sourceCalls=new Set(),sourceNames=new Set(),responsibleFunctionsByPath=new Map(),target='',requiredModulePaths=[]}){
+  let score=0;const text=typeof row.text==='string'?row.text:safeRead(row.full);
+  if(responsible.has(row.relative))return{...row,score:10000,text,connections:[],
+    functions:responsibleFunctionsByPath.get(row.relative)||[],
+    imports:target==='roblox'?extractVibeSourceImportRefs(text,target):null};
   const lower=row.relative.toLowerCase(),dir=posix(path.dirname(row.relative));
   if(responsibleDirs.has(dir))score+=35;
   for(const token of tokens)if(lower.includes(token))score+=5;
   for(const name of responsibleNames)if(name&&text.includes(name))score+=24;
   if(/(?:test|spec|qa|playmode|editmode)/i.test(row.relative))score+=8;
   const callNames=fn=>new Set([...fn.code.matchAll(/\b([A-Za-z_$][\w$]*(?:[.:][A-Za-z_$][\w$]*)*)\s*\(/g)].map(match=>match[1].split(/[.:]/).at(-1)));
-  const sourceCalls=new Set(sourceFunctions.flatMap(fn=>[...callNames(fn)])),sourceNames=new Set(sourceFunctions.map(fn=>fn.name.split(/[.:]/).at(-1))),connections=[];
-  for(const fn of inspectSourceFunctions(text,{language:target})){
+  const functions=inspectSourceFunctions(text,{language:target}),connections=[];
+  const imports=target==='roblox'?extractVibeSourceImportRefs(text,target):null;
+  if(target==='roblox'){
+    // A required module and its importers are higher-value coding context than lexical neighbors.
+    // Dependency discovery remains read-only and cannot extend the reserved writable paths.
+    const moduleStem=file=>posix(file).replace(/(?:\/init)?\.luau?$/i,'');
+    const matchModule=(ref,file)=>ref===moduleStem(file)||ref===posix(file)||ref+'/init'===moduleStem(file);
+    if(requiredModulePaths.some(ref=>matchModule(ref,row.relative))){
+      score+=320;
+      connections.push({path:row.relative,symbol:path.basename(moduleStem(row.relative)),direction:'REQUIRED_MODULE'});
+    }
+    const rowImports=imports
+      .filter(ref=>/^\.\.?\//.test(ref))
+      .map(ref=>path.posix.normalize(path.posix.join(dir,ref)))
+      .filter(ref=>ref!=='.'&&!ref.startsWith('../'));
+    if([...responsible].some(owner=>rowImports.some(ref=>matchModule(ref,owner)))){
+      score+=320;
+      connections.push({path:row.relative,symbol:path.basename(moduleStem(row.relative)),direction:'MODULE_IMPORTER'});
+    }
+  }
+  for(const fn of functions){
     if(sourceCalls.has(fn.name.split(/[.:]/).at(-1)))connections.push({path:row.relative,symbol:fn.name,direction:'CALLEE'});
     if([...callNames(fn)].some(name=>sourceNames.has(name)))connections.push({path:row.relative,symbol:fn.name,direction:'CALLER'});
   }
   score+=Math.min(4,connections.length)*80;
-  return{...row,score,text,connections};
+  return{...row,score,text,connections,functions,imports};
 }
 function compactFile(row){return{path:row.relative,hash:sha(row.text||safeRead(row.full)).slice(0,16),bytes:Buffer.byteLength(row.text||safeRead(row.full),'utf8')};}
 // Identity of the requested implementation, not only its task ID. Cached read-only
@@ -135,7 +192,11 @@ function reusableArtifact(cwd,order){
   // They are unsafe to reuse after source or QA changes, even if the owner file is unchanged.
   if(cached.bootstrap!==true&&(
     cached.impactAnalysisSchemaVersion!==6
-    ||(clean(order.target).toLowerCase()==='roblox'&&cached.robloxCoding?.authority!=='roblox-luau-static-analysis')
+    ||(clean(order.target).toLowerCase()==='roblox'&&(
+      cached.robloxCoding?.authority!=='roblox-luau-static-analysis'
+      ||cached.robloxCoding?.scanCoverage?.version!==2
+      ||cached.robloxModuleGraph?.version!==1
+      ||cached.codingRepoMap?.version!==1))
     ||cached.sourceImpact?.authority!=='advisory-source-impact-only'
     ||!clean(cached.sourceImpact?.graphDigest)
     ||!Array.isArray(cached.fileDigests)||cached.fileDigests.length===0
@@ -221,6 +282,11 @@ function verifyDiagnosticReplayBaseline({order={},target='',root=''}={}){
     line:Number.isInteger(Number(matched?.line))?Number(matched.line):null,
     needle:clean(matched?.needle)||null,
     microTask:clean(matched?.microTask)||null,
+    // [인과 증거] 오류가 사라지는 것과 실제 버튼 연결 복구를 별도로 확인한다.
+    domTarget:reproduced&&identity.type==='DOM_EVENT_TARGET_MISMATCH'&&matched?.pageFile
+      &&matched?.expectedId&&matched?.callback&&matched?.lookupKind
+      ?{pageFile:posix(matched.pageFile),expectedId:clean(matched.expectedId),
+        callback:clean(matched.callback),lookupKind:clean(matched.lookupKind)}:null,
     verifiedResponsibleSystem:reproduced?diagnosticResponsibleSystem(identity.type):null,
     verifier:'AUTONOMOUS_DIAGNOSTICS_EXACT_TYPE_FILE_RESCAN',
     sourceWrite:false,
@@ -258,6 +324,7 @@ function compileCausalReplayPlan({order={},failures=[],testTargets=[],diagnostic
     diagnosticLine:diagnosticReplay?.line??null,
     diagnosticNeedle:diagnosticReplay?.needle||null,
     diagnosticMicroTask:diagnosticReplay?.microTask||null,
+    diagnosticDomTarget:diagnosticReplay?.domTarget||null,
     verifiedResponsibleSystem:diagnosticReplay?.verifiedResponsibleSystem||null,
     diagnosticVerifier:diagnosticReplay?.verifier||null,
     identicalOrEquivalentInputStateRequired:true,canonicalQaStillRequired:true,sourceWrite:false,authorityExpanded:false
@@ -658,18 +725,91 @@ export function exploreVibe2WorkOrder({cwd=process.cwd(),order={},outputFile=''}
   const responsibleSet=new Set(responsible);
   const responsibleNames=new Set(responsible.map(v=>path.basename(v)).filter(Boolean));
   const responsibleDirs=new Set(responsible.map(v=>posix(path.dirname(v))).filter(Boolean));
-  const rows=listFiles(root,target,order?.source?.ignoredPaths||[]);
+  // [성능] 소스는 한 번만 읽고 함수 호출 이름도 전체 파일 수와 무관하게 한 번만 계산한다.
+  const rows=listFiles(root,target,order?.source?.ignoredPaths||[])
+    .map(row=>({...row,text:safeRead(row.full)}));
   const scanLimitReached=rows.length>=MAX_SCAN_FILES;
-  const responsibilityRows=responsible.map(relative=>{const full=path.join(root,relative),text=safeRead(full);return{relative,full,text,score:10000};}).filter(row=>fs.existsSync(row.full));
-  const sourceFunctions=responsibilityRows.flatMap(row=>inspectSourceFunctions(row.text,{language:target}));
-  const scored=rows.map(row=>scoreRelated(row,{responsible:responsibleSet,goalTokens:goalTokens(order.goal),responsibleNames,responsibleDirs,sourceFunctions,target})).sort((a,b)=>b.score-a.score||a.relative.localeCompare(b.relative));
+  const scannedByPath=new Map(rows.map(row=>[row.relative,row]));
+  const responsibilityRows=responsible.map(relative=>{
+    const listed=scannedByPath.get(relative),full=path.join(root,relative);
+    return{relative,full,text:listed?.text??safeRead(full),score:10000};
+  }).filter(row=>fs.existsSync(row.full));
+  const responsibleFunctionsByPath=new Map(responsibilityRows.map(row=>[
+    row.relative,inspectSourceFunctions(row.text,{language:target})
+  ]));
+  const sourceFunctions=[...responsibleFunctionsByPath.values()].flat();
+  const sourceCalls=new Set(sourceFunctions.flatMap(fn=>[...fn.code.matchAll(
+    /\b([A-Za-z_$][\w$]*(?:[.:][A-Za-z_$][\w$]*)*)\s*\(/g
+  )].map(match=>match[1].split(/[.:]/).at(-1))));
+  const sourceNames=new Set(sourceFunctions.map(fn=>fn.name.split(/[.:]/).at(-1)));
+  // [코딩 구조] 원본 require 경로가 정확히 하나의 모듈에 대응할 때만 최대 3단계 추적.
+  // 잘못된 추측·경로 이탈·중복 이름은 포함하지 않는다. 결과는 전부 읽기 전용이다.
+  const moduleRows=[],moduleEdges=[],moduleUnresolved=[];
+  if(target==='roblox'){
+    const visited=new Set(responsible),queue=responsibilityRows.map(row=>({path:row.relative,depth:0}));
+    for(let index=0;index<queue.length&&index<32;index++){
+      const current=queue[index];
+      if(current.depth>=3)continue;
+      const source=scannedByPath.get(current.path)?.text
+        ??responsibilityRows.find(row=>row.relative===current.path)?.text??'';
+      for(const ref of extractVibeSourceImportRefs(source,target)){
+        if(!/^\.\.?\//.test(ref))continue;
+        const normalized=path.posix.normalize(path.posix.join(path.posix.dirname(current.path),ref));
+        if(!normalized||normalized==='.'||normalized==='..'||normalized.startsWith('../')
+          ||path.posix.isAbsolute(normalized))continue;
+        const matches=[normalized,normalized+'.luau',normalized+'.lua',
+          normalized+'/init.luau',normalized+'/init.lua']
+          .filter(file=>scannedByPath.has(file));
+        if(matches.length!==1){
+          moduleUnresolved.push({from:current.path,reference:ref,reason:matches.length?'AMBIGUOUS':'NOT_SCANNED'});
+          continue;
+        }
+        const next=matches[0];
+        moduleEdges.push({from:current.path,to:next,depth:current.depth+1});
+        if(visited.has(next)||queue.length>=32)continue;
+        visited.add(next);
+        moduleRows.push({path:next,from:current.path,depth:current.depth+1});
+        queue.push({path:next,depth:current.depth+1});
+      }
+    }
+  }
+  const requiredModulePaths=moduleRows.map(row=>row.path);
+  const scored=rows.map(row=>scoreRelated(row,{
+    responsible:responsibleSet,goalTokens:goalTokens(order.goal),responsibleNames,
+    responsibleDirs,sourceCalls,sourceNames,responsibleFunctionsByPath,target,requiredModulePaths
+  })).sort((a,b)=>b.score-a.score||a.relative.localeCompare(b.relative));
+  // [코드 생성 근거·성능] 직전 책임 함수 분석 결과를 그대로 사용한다.
+  // 추가적인 inspectSourceFunctions 호출 없이, 실제 반환 테이블의 공개 함수만 기록한다.
+  const scoredByPath=new Map(scored.map(row=>[row.relative,row]));
+  const moduleApi=target==='roblox'?moduleRows.slice(0,24).map(row=>{
+    const source=scannedByPath.get(row.path)?.text||'';
+    const executable=executableText(source,'luau');
+    const returned=executable.match(/(?:^|\n)\s*return\s+([A-Za-z_]\w*)\s*$/)?.[1]||null;
+    const methods=returned?unique((scoredByPath.get(row.path)?.functions||[])
+      .map(fn=>{
+        const prefix=returned+'.';
+        const colon=returned+':';
+        return fn.name.startsWith(prefix)?fn.name.slice(prefix.length)
+          :fn.name.startsWith(colon)?fn.name.slice(colon.length):'';
+      }).filter(name=>/^[A-Za-z_]\w*$/.test(name))).slice(0,24):[];
+    return{path:row.path,returnedTable:returned,methods,
+      evidence:returned?'STATIC_RETURNED_TABLE':'EXPORT_SHAPE_UNPROVEN',
+      sourceWrite:false,runtimeVerified:false};
+  }):[];
+  const robloxModuleGraph=target==='roblox'?{
+    version:1,modules:moduleRows.slice(0,24),edges:moduleEdges.slice(0,48),
+    unresolved:moduleUnresolved.slice(0,24),moduleApi,
+    sourceWrite:false,runtimeVerified:false,
+    completeRepositoryGraph:false,authority:'unique-observed-module-require-paths-only'
+  }:null;
   const related=scored.filter(row=>!responsibleSet.has(row.relative)&&row.score>0).slice(0,MAX_RELATED_FILES);
-  const contextFiles=unique([...responsible,...related.map(row=>row.relative)]).slice(0,12);
+  const contextFiles=unique([...responsible,...moduleRows.map(row=>row.path),...related.map(row=>row.relative)]).slice(0,12);
   const testCandidates=unique(scored.filter(row=>/(?:test|spec|qa|playmode|editmode)/i.test(row.relative)).slice(0,32).map(row=>row.relative));
   let testTargets=testCandidates.slice(0,8);
   // Reuse the already scanned files: no extra model, source write, workflow or QA stage.
   const uniqueGraphRows=new Map();
-  for(const row of [...responsibilityRows,...related,
+  for(const row of [...responsibilityRows,
+    ...moduleRows.map(row=>scoredByPath.get(row.path)).filter(Boolean),...related,
     ...scored.filter(row=>testCandidates.includes(row.relative))]){
     if(!uniqueGraphRows.has(row.relative))uniqueGraphRows.set(row.relative,row);
   }
@@ -679,9 +819,9 @@ export function exploreVibe2WorkOrder({cwd=process.cwd(),order={},outputFile=''}
   const ownerSymbols=unique(sourceFunctions.map(fn=>clean(fn.name).split(/[.:]/).at(-1))).slice(0,64);
   const impactGraph=createVibeSourceGraph({files:graphRows.map(row=>{
     const code=row.text||safeRead(row.full);
-    const symbols=unique(inspectSourceFunctions(code,{language:target}).slice(0,64)
+    const symbols=unique((row.functions||inspectSourceFunctions(code,{language:target})).slice(0,64)
       .map(fn=>clean(fn.name).split(/[.:]/).at(-1)));
-    const imports=extractVibeSourceImportRefs(code,target);
+    const imports=row.imports||extractVibeSourceImportRefs(code,target);
     const calls=ownerSymbols.filter(name=>!responsibleSet.has(row.relative)&&code.includes(name+'('));
     const tests=testCandidates.filter(file=>file!==row.relative&&
       ((testSourceByPath.get(file)||'').includes(path.basename(row.relative))
@@ -692,7 +832,7 @@ export function exploreVibe2WorkOrder({cwd=process.cwd(),order={},outputFile=''}
   const codeFlow=analyzeVibe4CodeFlow({target,responsiblePaths:responsible,
     files:graphRows.map(row=>({path:row.relative,source:row.text||safeRead(row.full)}))});
   const robloxCoding=target==='roblox'?inspectVibe59RobloxCoding({
-    files:graphRows.map(row=>({path:row.relative,source:row.text||safeRead(row.full)})),
+    files:graphRows.slice(0,48).map(row=>({path:row.relative,source:row.text||safeRead(row.full)})),
     responsiblePaths:responsible}):null;
   // Prioritize observed graph-reachable regression tests, retaining existing fallback checks.
   const autonomy59=buildVibe59AutonomyPlan({order,target,sourceImpact,codeFlow});
@@ -711,6 +851,85 @@ export function exploreVibe2WorkOrder({cwd=process.cwd(),order={},outputFile=''}
   const editContract=target==='system'
     ?compileSystemEditContract({order,responsibleFiles:responsible,testTargets})
     :compileEditContract({cwd,order,sourceText,responsibleFiles:responsible,protectedScopeSignals,testTargets,diagnosticReplayBaseline,sourceRows:responsibilityRows});
+  // [바이브5.9 코드 작성] Aider(Apache-2.0) repo-map 착안: 현재 게임의
+  // 실제 함수 정의와 require 연결만 개인화 그래프 순위로 정렬한 소형 문맥이다.
+  // 별도 모델/파이프라인/외부 코드 실행 없이 기존 탐색 결과를 재사용한다.
+  let codingRepoMap=null;
+  if(target==='roblox'){
+    // 관련성의 근거가 호출/require/영향 그래프에 있는 함수만 넣는다.
+    // 같은 폴더라는 이유만으로 선택된 무관한 모듈은 문맥 예산을 소모하지 않는다.
+    const reachable=new Set([...responsible,...moduleRows.map(row=>row.path),
+      ...sourceImpact.impactedSources.map(row=>row.path),
+      ...related.filter(row=>(row.connections||[]).length>0).map(row=>row.relative)]);
+    const mapRows=graphRows.slice(0,48)
+      .map(row=>scoredByPath.get(row.relative)||row)
+      .filter(row=>Array.isArray(row.functions)&&reachable.has(row.relative));
+    const mapPaths=new Set(mapRows.map(row=>row.relative));
+    const links=new Map(mapRows.map(row=>[row.relative,new Set()]));
+    for(const row of mapRows){
+      for(const ref of row.imports||[]){
+        if(!/^\.\.?\//.test(ref))continue;
+        const resolved=path.posix.normalize(path.posix.join(path.posix.dirname(row.relative),ref));
+        if(!resolved||resolved==='.'||resolved==='..'||resolved.startsWith('../'))continue;
+        const matches=[resolved,resolved+'.luau',resolved+'.lua',resolved+'/init.luau',resolved+'/init.lua']
+          .filter(value=>mapPaths.has(value));
+        if(matches.length===1&&matches[0]!==row.relative)links.get(row.relative).add(matches[0]);
+      }
+    }
+    // Personalized PageRank: owner를 출발점으로 삼아 직접 의존 모듈에 가중치를 배분.
+    const owners=mapRows.filter(row=>responsibleSet.has(row.relative));
+    const base=new Map(mapRows.map(row=>[row.relative,
+      owners.length?(responsibleSet.has(row.relative)?1/owners.length:0):1/Math.max(mapRows.length,1)]));
+    let ranks=new Map(base);
+    for(let round=0;round<12;round++){
+      const next=new Map(mapRows.map(row=>[row.relative,(base.get(row.relative)||0)*0.2]));
+      let dangling=0;
+      for(const row of mapRows){
+        const outgoing=links.get(row.relative),weight=ranks.get(row.relative)||0;
+        if(!outgoing?.size){dangling+=weight*0.8;continue;}
+        for(const to of outgoing)next.set(to,(next.get(to)||0)+weight*0.8/outgoing.size);
+      }
+      for(const row of mapRows)next.set(row.relative,
+        (next.get(row.relative)||0)+dangling*(base.get(row.relative)||0));
+      ranks=next;
+    }
+    const declared=new Set((editContract.primaryTargets||[]).map(clean));
+    const words=goalTokens(order?.originalGoal||order?.goal);
+    const symbols=[];
+    for(const row of mapRows){
+      const owned=responsibleSet.has(row.relative),rank=ranks.get(row.relative)||0;
+      const count=Math.max(1,row.functions.length);
+      for(const fn of row.functions.slice(0,64)){
+        if(!/^[A-Za-z_][\w]*(?:[.:][A-Za-z_][\w]*)*$/.test(fn.name))continue;
+        const simple=fn.name.split(/[.:]/).at(-1),lower=simple.toLowerCase();
+        const matched=declared.has(fn.name)||declared.has(simple);
+        const relevance=words.some(word=>word.length>=3&&lower.includes(word));
+        const priority=rank*1000/Math.sqrt(count)+(matched?800:0)+(relevance?130:0)+(owned?100:0);
+        const line=(row.text.slice(0,fn.start).match(/\n/g)||[]).length+1;
+        symbols.push({path:row.relative,symbol:fn.name,line,priority,
+          editable:owned,sourceVerified:true,runtimeVerified:false});
+      }
+    }
+    symbols.sort((a,b)=>b.priority-a.priority||a.path.localeCompare(b.path)||a.line-b.line);
+    const selected=[],perFile=new Map();let bytes=0;
+    for(const row of symbols){
+      if(selected.length>=28)break;
+      if((perFile.get(row.path)||0)>=8)continue;
+      const entry={path:row.path,symbol:row.symbol,line:row.line,
+        editable:row.editable,sourceVerified:true,runtimeVerified:false};
+      const line='CODE_MAP '+row.path+'::'+row.symbol+'@'+row.line
+        +(row.editable?' [OWNER]':' [READ_ONLY]');
+      const size=Buffer.byteLength(line+'\n','utf8');
+      if(bytes+size>2400)continue;
+      bytes+=size;selected.push(entry);
+      perFile.set(row.path,(perFile.get(row.path)||0)+1);
+    }
+    codingRepoMap={version:1,method:'PERSONALIZED_DEPENDENCY_RANKED_SYMBOL_MAP',
+      entries:selected,bytes,maxBytes:2400,inspectedFiles:mapRows.length,
+      truncated:mapRows.length<rows.length||symbols.length>selected.length,
+      sourceWrite:false,runtimeVerified:false,completeRepositoryGraph:false,
+      writableFiles:responsible.slice(0,16),authority:'read-only-coding-context-only'};
+  }
   const orderFingerprint=explorationOrderFingerprint(order);
   const reuseKey=sha(JSON.stringify({taskId:order.taskId,baseMainSha,rootRelative,orderFingerprint,fileDigests,diagnosticEvidence,existingWebAssessment,goal:clean(order?.originalGoal||order?.goal),editContract})).slice(0,24);
   const handoff={
@@ -731,6 +950,8 @@ export function exploreVibe2WorkOrder({cwd=process.cwd(),order={},outputFile=''}
     sourceImpact,
     codeFlow,
     robloxCoding,
+    robloxModuleGraph,
+    codingRepoMap,
     autonomy59,
     impactAnalysisSchemaVersion:6,
     scanPathDigest,
@@ -763,9 +984,31 @@ export function explorationGuidance(handoff={}){
       `Vibe5.9 명세=${handoff.autonomy59.requirement.explicitSystems.join(',')||'NONE'} · 추천만=${handoff.autonomy59.requirement.suggestedOnly.join(',')||'NONE'} · 검증완료=${handoff.autonomy59.completion.verified.length}/${handoff.autonomy59.completion.required}`,
       'Vibe5.9 학습·설계·복구 정보는 실행 검증 및 승인되지 않은 코드 변경의 근거가 아니다.'
     ]:[]),
+    ...(handoff.codingRepoMap?[
+      `[BOUNDED ROBLOX CODE MAP] method=${handoff.codingRepoMap.method}; bytes=${handoff.codingRepoMap.bytes}/${handoff.codingRepoMap.maxBytes}; source-only=YES`,
+      ...(handoff.codingRepoMap.entries||[]).map(row=>`CODE_MAP ${row.path}::${row.symbol}@${row.line} [${row.editable?'OWNER':'READ_ONLY'}]`),
+      '함수 맵은 정적 코드 근거이며 읽기 전용 의존 파일 수정, 존재하지 않는 API 추가, 보안·QA 생략을 허용하지 않는다.'
+    ]:[]),
+    ...(handoff.robloxModuleGraph?[
+      `Vibe5.9 Roblox 기존 모듈 연결=${handoff.robloxModuleGraph.modules.map(row=>row.path+' <- '+row.from+':'+row.depth).join(' | ')||'NONE'}`,
+      `Vibe5.9 Roblox 모듈 경로 미확정=${handoff.robloxModuleGraph.unresolved.length} · 읽기 전용 · 직접 수정 권한 없음`,
+      `Vibe5.9 Roblox 실제 모듈 함수=${(handoff.robloxModuleGraph.moduleApi||[]).map(row=>row.path+':'+(row.methods.length?row.methods.join('/'):'확인된 함수 없음')+'('+row.evidence+')').join(' | ')||'NONE'}`,
+      '로블록스 모듈 함수는 정적 소스 서명만 확인했다. 함수 목록에 없는 동적 API를 존재한다고 추측하지 말고, 호출이 필요한 경우 해당 원본을 추가 조사한다. 실제 실행 통과나 쓰기 권한을 의미하지 않는다.'
+    ]:[]),
     ...(handoff.robloxCoding?[
+      ...(handoff.robloxCoding.scanCoverage?[
+        `Vibe5.9 Roblox 책임 소스 검증=${handoff.robloxCoding.scanCoverage.observedResponsibleFiles}/${handoff.robloxCoding.scanCoverage.requiredResponsibleFiles} · ${handoff.robloxCoding.scanCoverage.responsibleComplete?'관측 범위 확보(정적 검사만)':'불완전 · 위험 없음 판정 금지'}`,
+        ...(handoff.robloxCoding.scanCoverage.responsibleComplete?[]:[
+          `Vibe5.9 Roblox 미검사 파일=${handoff.robloxCoding.scanCoverage.unscanned.map(row=>row.path+':'+row.reason).join(' | ')} · 누락 파일 직접 확인 후 판단`
+        ])
+      ]:[]),
       `Vibe5.9 Roblox 책임 경로=${handoff.robloxCoding.files.filter(x=>x.responsible).map(x=>x.path+':'+x.side+':수신 '+x.events.map(e=>e.remote+'.'+e.signal).join('/')+':송신 '+x.calls.map(e=>e.remote+':'+e.method).join('/')+':상태 '+x.stateEffects.map(e=>e.method).join('/')).join(' | ')||'NONE'}`,
       `Vibe5.9 Roblox 점검 신호=${handoff.robloxCoding.warnings.map(x=>x.path+':'+x.code+'@'+x.line).join(',')||'NONE'}`,
+      ...(handoff.robloxCoding.qualityDirector?[
+        `Roblox 게임 감독 우선 검토=${handoff.robloxCoding.qualityDirector.priorityFindings.map(x=>x.path+':'+x.code+'@'+x.line+':'+x.review+(x.exactAnchorUnique?' [정확 앵커 확보]':' [앵커 미확인]')).join(' | ')||'관측된 책임 파일 위험 신호 없음(품질 통과 아님)'}`,
+        `Roblox 원격 이벤트 영향 관계=${handoff.robloxCoding.qualityDirector.remoteLinks.map(x=>x.path+':'+x.method+'('+x.remote+') -> '+x.expectedSignal+':'+(x.possibleReceivers.join('/')||'관측 안 됨')+' ['+x.status+']').join(' | ')||'관측된 원격 호출 없음'}`,
+        'Roblox 감독 결과는 정적 관측이다. Remote 변수명 일치는 실제 인스턴스 연결 증명이 아니고 수신 파일 미관측도 결함 확정이 아니다. 책임 파일의 정확한 함수·유일 앵커만 사용하고 게임 저장·밸런스·서버 권한을 보호한다.'
+      ]:[]),
       'Roblox 정적 분석은 실제 Studio 실행 또는 보안 검증 통과의 증거가 아니다.'
     ]:[]),
     ...(handoff.codeFlow?[

@@ -31,3 +31,59 @@ assets/roblox/actors/native/quaternius-skeleton/preview-motion.mp4 -filter -diff
 
 # Downloaded CC0 browser models must publish as real files, not LFS pointers.
 assets/shared/forest/*.fbx -filter -diff -merge -text
+
+# Mare Essentia CC0 주민 모델은 실제 FBX 원본 바이너리로 보존한다.
+roblox-games/mare-essentia/assets/people/*.fbx -filter -diff -merge -text
+
+# 마리 에센시아 검증된 CC0 파생 오디오는 GitHub의 실제 바이너리로 보관한다.
+# 기존 자체 합성/LFS 음원은 변환하지 않으며 기존 ID와 저장을 보호한다.
+roblox-games/mare-essentia/audio/out/music_pirate.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/music_region_*.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/music_story_*.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/music_history_*.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/music_wonder_*.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_story_*.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_event_*.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_wonder_*.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_ambience_*.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_quest_*.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_cannon_reload.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_metal_clash.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_chart_unfold.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_book_turn.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_sail_fabric.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_coin_pouch.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_contract_stamp.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_cargo_fabric.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_ship_cabin_door.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_treasure_chest.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/music_quest_*.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_anchor_lower.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_boarding_*.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_cargo_drop.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_deck_step*.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_equipment_wear.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_rope_*.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_workshop_chop.ogg -filter -diff -merge -text
+
+# 추가 36개 음원 중 퀘스트/선박조작 12종도 LFS 포인터가 아닌 진짜 CC0 OGG를 배포한다.
+roblox-games/mare-essentia/audio/out/music_quest_*.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_anchor_*.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_rope_*.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_deck_*.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_boarding_*.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_equipment_*.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_cargo_drop.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_workshop_*.ogg -filter -diff -merge -text
+# 해전 CC0 원본 기반으로 변환한 음향은 LFS 포인터가 아닌 실제 음원 파일로 저장한다.
+roblox-games/mare-essentia/audio/out/sfx_naval_*.ogg -filter -diff -merge -text
+
+# 카드배틀·해전 효과음 신규 CC0 파생 OGG도 LFS 포인터가 아닌 일반 바이너리로 저장한다.
+roblox-games/mare-essentia/audio/out/sfx_card_*.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_ui_*.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_skill_*.ogg -filter -diff -merge -text
+roblox-games/mare-essentia/audio/out/sfx_naval_wood.ogg -filter -diff -merge -text
+
+# mare-essentia 보류 원본(inbox-hold)은 LFS 포인터가 아니라 일반 Git 바이너리로 올라가 있다.
+# 원본 바이트를 그대로 보존하고, 체크아웃 때마다 "변경됨"으로 보이지 않게 LFS 필터를 끈다.
+roblox-games/mare-essentia/assets/inbox-hold/** -filter -diff -merge -text

@@ -1,8 +1,8 @@
 {
-  "version": 2,
+  "version": 5,
   "kind": "vibe2-external-ai-distillation-policy",
   "authority": "MACHINE_EXECUTION_CONTRACT",
-  "purpose": "Use external AI only as a knowledge source. Raw external model output never becomes game source, production evidence, Mastery credit, or canonical training data directly.",
+  "purpose": "Owner permits external AI to directly edit all visual design categories in isolated code candidate branches. Raw external knowledge still cannot self-promote or be accepted as verified QA, main, gameplay, save, security, or release authority.",
   "ingestion": {
     "rawExternalAiOutputDirectDevelopment": false,
     "rawExternalAiOutputPersistentRetrieval": false,
@@ -45,7 +45,8 @@
     ],
     "freshProjectOutcomeAttributionRequired": true,
     "infrastructureFailureMayPenalizeKnowledge": false,
-    "retiredKnowledgeRetrievalForbidden": true
+    "retiredKnowledgeRetrievalForbidden": true,
+    "designOnlyCandidateWriteException": "Owner-design full visual code edits ONLY on exact source anchors in allowlisted responsible files; no main/direct release; independent QA and Studio proofs mandatory."
   },
   "retrieval": {
     "distilledKnowledgePath": ".vibe2/external-ai-distilled-knowledge.json",
@@ -67,5 +68,185 @@
     "singleSuccessDoesNotProveGeneralization": true,
     "holdoutEvidenceRequiredForStrongGeneralization": true,
     "authorityExpanded": false
+  },
+  "directVisualDesign": {
+    "enabled": true,
+    "authority": "OWNER_DIRECTIVE_2026-11-18_FULL_VISUAL_DESIGN_EDIT",
+    "provider": "NVIDIA",
+    "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "freeTrialOnly": true,
+    "requiresNoPaidBilling": true,
+    "missingKeyAction": "SKIP_WITH_EVIDENCE_NO_LOCAL_OR_PAID_FALLBACK",
+    "gameIds": [
+      "mare-essentia"
+    ],
+    "responsibility": "ALL_ROBLOX_VISUAL_DESIGN_CATEGORIES_FULL_CODE_EDIT_ON_ISOLATED_CANDIDATE",
+    "existingStudioWorkflow": ".github/workflows/devloop-studio.yml",
+    "executor": "tools/company-nemotron-design-review.mjs",
+    "input": "VERIFIED_OFFICIAL_STUDIO_MCP_JPEG_OR_PNG",
+    "allowedSourceFiles": [
+      "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau",
+      "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+      "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
+      "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau",
+      "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CommonVFX.luau",
+      "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CommonMotion.luau",
+      "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldMotion.luau",
+      "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardArt.luau",
+      "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CardGallery.luau",
+      "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/WonderScenes.luau",
+      "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Flags.luau",
+      "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortBuildings.luau",
+      "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Sfx.luau",
+      "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+      "roblox-games/mare-essentia/src/StarterPlayer/TownMood.client.luau",
+      "roblox-games/mare-essentia/src/StarterPlayer/VisualLadder.client.luau"
+    ],
+    "changesMustUseExactCurrentSourceAnchors": true,
+    "modelMayProposeValuesOnly": false,
+    "modelCannotSelectPathsOrCommands": false,
+    "directCandidateSourceEditAllowed": true,
+    "isolatedCandidateBranchRequired": true,
+    "directMainWriteForbidden": true,
+    "independentQaRequiredBeforePromotion": true,
+    "freshStudioBeforeAfterEvidenceRequiredBeforeCompletion": true,
+    "nativeSecurityAndReleaseGatesMandatory": true,
+    "protected": [
+      "combat",
+      "economy",
+      "save",
+      "remote",
+      "server",
+      "progression",
+      "security",
+      "release-workflow"
+    ],
+    "untrustedModelTextNeverExecuted": false,
+    "sensitiveContentOrCredentialsMayNotBeUploaded": true,
+    "rawModelOutputPersistence": "HASH_ONLY; ONLY_EXACT_ACCEPTED_VISUAL_CANDIDATE_DIFF_IN_GIT",
+    "output": "SANITIZED_STRUCTURED_VISUAL_REVIEW_AND_BOUNDED_CANDIDATE_DIFF",
+    "learningAndProductionTrustUnchanged": true,
+    "editingMode": "EXACT_SOURCE_VISUAL_CODE_REPLACEMENT",
+    "allVisualCategoriesAllowed": true,
+    "visualCategories": [
+      "npc-face",
+      "npc-hair",
+      "npc-clothing",
+      "npc-body-proportions",
+      "npc-motion",
+      "animation",
+      "material",
+      "texture",
+      "lighting",
+      "environment",
+      "architecture",
+      "ship-appearance",
+      "vfx",
+      "particles",
+      "ui",
+      "hud",
+      "typography",
+      "camera",
+      "composition",
+      "colors",
+      "portraits",
+      "card-art",
+      "accessibility",
+      "sound-presentation"
+    ],
+    "modelMayProposeSourceCode": true,
+    "modelMayProposePathsWithinWhitelist": true,
+    "modelCannotExecuteCommands": true,
+    "maximumCandidateFilesPerRun": 4,
+    "maximumSourceEditsPerRun": 10,
+    "maximumReplacementBytes": 1800,
+    "exactOldSourceMustMatchOnce": true,
+    "visualOnlyChangeMustBeProvableFromDiff": true,
+    "disallowGameplayAndSecurityCodeTokens": true,
+    "existingAssetsAndCommercialUseLicenseRequired": true,
+    "designIdeaGenerationAllowed": true,
+    "independentQaBeforeCandidatePR": true,
+    "independentStudioBeforeAfterQaBeforeAcceptance": true,
+    "autoMergeOrReleaseWithoutOwnerDefinedGate": false,
+    "modelGeneratedSourceCannotExecuteUntilBoundedCandidateQa": true,
+    "modelCannotMutateCanonicalCentralPolicy": true,
+    "freeSpecialistPool": {
+      "version": 1,
+      "enabled": true,
+      "authority": "OWNER_DIRECTIVE_2026_11_18_AUTOMATIC_FREE_VISUAL_SPECIALISTS",
+      "scope": "MARE_ESSENTIA_VISUAL_ONLY_EXISTING_STUDIO_AND_VIBE_FLOW",
+      "modelIds": [
+        "NVIDIA_VL",
+        "GEMINI_FLASH",
+        "OPENROUTER_GEMMA",
+        "OPENROUTER_NEMOTRON",
+        "OPENROUTER_GEMMA26",
+        "OPENROUTER_OMNI",
+        "GEMINI_LITE"
+      ],
+      "roles": {
+        "NPC": [
+          "NVIDIA_VL",
+          "OPENROUTER_NEMOTRON",
+          "OPENROUTER_GEMMA",
+          "GEMINI_FLASH"
+        ],
+        "WORLD": [
+          "GEMINI_FLASH",
+          "OPENROUTER_GEMMA26",
+          "OPENROUTER_GEMMA",
+          "NVIDIA_VL"
+        ],
+        "UI": [
+          "OPENROUTER_GEMMA",
+          "GEMINI_FLASH",
+          "OPENROUTER_GEMMA26",
+          "NVIDIA_VL"
+        ],
+        "GENERAL": [
+          "GEMINI_LITE",
+          "OPENROUTER_GEMMA26",
+          "NVIDIA_VL"
+        ],
+        "MOTION": [
+          "OPENROUTER_OMNI",
+          "OPENROUTER_NEMOTRON",
+          "GEMINI_FLASH"
+        ]
+      },
+      "actualFreeTierAndApiKeyRequired": true,
+      "accountTierProofRequired": false,
+      "paidFallbackForbidden": true,
+      "freeOnlyModelIdSuffixRequiredForOpenRouter": ":free",
+      "roleBasedAutomaticRecruitment": true,
+      "providerQuotaOrTimeoutRotatesOncePerEligibleSlot": true,
+      "modelCountNotQualityProof": true,
+      "maxCallsPerCapture": 3,
+      "conservativeDailyCallCaps": {
+        "NVIDIA": 12,
+        "GEMINI": 12,
+        "OPENROUTER": 30
+      },
+      "freeQuotaResetsOnlyAfterDateChange": true,
+      "cooldownAndDailyUseStoredInExistingStudioEvidence": true,
+      "rawResponsesStored": false,
+      "credentialsNotLogged": true,
+      "privateOrPersonalScreenshotsForbidden": true,
+      "pathsAndEditsFromCurrentVerifiedSourceOnly": true,
+      "independentSourceAndStudioQaBeforePromotion": true,
+      "successfulCandidateDoesNotEqualVisualPass": true,
+      "autoMergeOnlyAfterIndependentActualStudioVisualAndSecurityEvidence": true,
+      "releaseViaExistingF0F9AndAuthorizedRobloxPublishOnly": true,
+      "existingStudioWorkflow": ".github/workflows/devloop-studio.yml",
+      "existingReviewer": "tools/company-nemotron-design-review.mjs",
+      "noNewQueueWorkflowOrShadowPipeline": true,
+      "experimentalImageGeneration": {
+        "status": "UNBOUND_LICENSE_HOLD",
+        "exampleModel": "recraft/recraft-v4.1-flash-v2:free",
+        "endDate": "2026-11-28",
+        "automatedGameAssetPublication": false,
+        "reason": "Temporary free API and owner approved asset provenance + license checks required"
+      }
+    }
   }
 }

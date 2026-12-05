@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { normalizeRecoveryQueue, enqueueRecovery } from './company-recovery-queue.mjs';
+import { discoverExistingRobloxGames } from './company-development-queue-reconcile.mjs';
 
 const clean=v=>String(v??'').trim();
 const uniq=xs=>[...new Set((xs||[]).map(clean).filter(Boolean))];
@@ -134,7 +135,8 @@ const DEPLOYMENT_WORKFLOWS=new Map([
   ['Vibe2 Roblox Candidate Runtime',['ROBLOX','.github/workflows/vibe2-roblox-candidate-runtime.yml']],
   ['Vibe2 Roblox Candidate Result',['ROBLOX','.github/workflows/vibe2-roblox-candidate-result.yml']],
   ['Vibe2 Roblox Release Handoff',['ROBLOX','.github/workflows/vibe2-roblox-release-handoff.yml']],
-  ['Magic Forest Static Play',['WEB','.github/workflows/magic-forest-pages.yml']]
+  ['Magic Forest Static Play',['WEB','.github/workflows/magic-forest-pages.yml']],
+  ['Devloop Studio Capture',['ROBLOX','.github/workflows/devloop-studio.yml']]
 ]);
 function deploymentStepKey(value){
   return clean(value).toUpperCase().replace(/[^A-Z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,72)||'UNKNOWN';
@@ -184,7 +186,16 @@ function deploymentSourceFiles(platform,gameId,linkedTask,diagnosticFiles=[]){
 export function escalateDeploymentFailure({event={},jobsInput={},gameQueueInput={},recoveryInput={},catalogInput={}}={}){
   const queue=normalizeRecoveryQueue(recoveryInput);
   const run=event?.workflow_run||event;
-  const definition=DEPLOYMENT_WORKFLOWS.get(clean(run?.name));
+  // [실제 GitHub 실행명] run-name에는 게임 ID와 SHA가 붙는다.
+  // 검증된 워크플로 경로·저장소·실행명·SHA가 모두 일치할 때만 canonical Studio로 분류한다.
+  const runName=clean(run?.name);
+  const studioLabel=/^Devloop Studio Capture · ([a-z0-9][a-z0-9-]*) · ([a-f0-9]{40})$/.exec(runName);
+  const motionLabel=/^Devloop Studio Capture · common-motion · ([A-Z][A-Z0-9_]{0,63})$/.exec(runName);
+  const motionAtom=motionLabel&&clean(run?.display_title)===runName&&clean(run?.head_branch)==='main'
+    &&(clean(run?.event)==='workflow_dispatch'||(clean(run?.event)==='push'&&motionLabel[1]==='WALK'))?motionLabel[1]:'';
+  const canonicalName=motionAtom||(studioLabel&&studioLabel[2]===clean(run?.head_sha).toLowerCase()
+    &&clean(run?.display_title)===runName)?'Devloop Studio Capture':runName;
+  const definition=DEPLOYMENT_WORKFLOWS.get(canonicalName);
   const repository=clean(run?.head_repository?.full_name||event?.repository?.full_name);
   const runId=Number(run?.id),attempt=Math.max(1,Math.floor(Number(run?.run_attempt)||1));
   const sha=clean(run?.head_sha).toLowerCase();
@@ -193,21 +204,35 @@ export function escalateDeploymentFailure({event={},jobsInput={},gameQueueInput=
     return{queue,added:[],reactivated:[],ignored:'NOT_VERIFIED_CANONICAL_DEPLOYMENT_FAILURE'};
   }
   const [platform,workflowFile]=definition;
+  const studio=canonicalName==='Devloop Studio Capture';
+  // [공식 소스 인수] 누락된 기존 Rojo 게임은 허가된 기존 소스 인수 로직으로만 판정한다.
+  const scopedCatalog=studio?discoverExistingRobloxGames(catalogInput).catalog:catalogInput;
+  const studioMarkers=uniq(jobsInput.studioMarkers).filter(v=>
+    /^STUDIO_QA_(?:GAME_ID|FAILURE_STAGE|FAILURE_SIGNATURE|SOURCE_FILE)=[A-Za-z0-9_./-]{1,160}$/.test(v));
+  const studioValue=field=>clean(studioMarkers.find(v=>v.startsWith('STUDIO_QA_'+field+'='))?.slice(('STUDIO_QA_'+field+'=').length));
+  const studioStage=['STUDIO_EXECUTION','STUDIO_GAME_RUNTIME','STUDIO_GAME_SOURCE'].includes(studioValue('FAILURE_STAGE'))?studioValue('FAILURE_STAGE'):'';
+  const studioSignature=['STUDIO_SCRIPT_REPORTED_ERRORS','STUDIO_MCP_TOOL_TIMEOUT','STUDIO_SCREENSHOTS_MISSING',
+    'STUDIO_OBSERVED_RUNTIME_WARNINGS','STUDIO_OBSERVED_SOURCE_RUNTIME_ERROR',
+    'STUDIO_ASSET_AUDIT_FAILED','STUDIO_FEATURE_AUDIT_FAILED','STUDIO_FULL_AUDIT_INCOMPLETE',
+    'STUDIO_SCREENSHOTS_INCOMPLETE','STUDIO_SCREENSHOT_INVALID_IMAGE',
+    'STUDIO_MCP_PLAYCLIENT_UNREACHABLE','STUDIO_CAPTURE_STEP_MISSING',
+    'STUDIO_RUNNER_DISK_EXHAUSTED','STUDIO_ARCHIVE_REPORT_FAILED'].includes(studioValue('FAILURE_SIGNATURE'))?studioValue('FAILURE_SIGNATURE'):'';
   const tasks=Array.isArray(gameQueueInput.tasks)?gameQueueInput.tasks:[];
   const failedJobs=(Array.isArray(jobsInput.jobs)?jobsInput.jobs:[]).filter(job=>clean(job?.conclusion)==='failure');
   const failedStep=failedJobs.flatMap(job=>(Array.isArray(job.steps)?job.steps:[])
     .filter(step=>clean(step?.conclusion)==='failure')
     .map(step=>({job:clean(job.name),step:clean(step.name)})))[0]
     ||(failedJobs.length?{job:clean(failedJobs[0].name),step:clean(failedJobs[0].name)}:{job:'UNKNOWN',step:'UNKNOWN'});
+  if(motionAtom&&!failedJobs.length)return{queue,added:[],reactivated:[],ignored:'STUDIO_MOTION_FAILED_JOB_UNVERIFIED'};
   const stepKey=deploymentStepKey(failedStep.step);
   // Only strict machine markers extracted from the exact failed GitHub job may identify
   // a Unity compile/QA failure. The generic "repair requirement" step is ambiguous:
   // it can also be caused by a Cloudflare/PR publication failure.
   const markers=uniq(jobsInput.failureMarkers).filter(value=>
     /^UNITY_WEB_REPAIR_FAILURE_(?:STAGE|SIGNATURE)=[A-Za-z0-9_.:/-]{1,160}$/.test(value));
-  const exactStage=platform==='UNITY_WEB'
+  const exactStage=motionAtom?(stepKey==='LAUNCH_STUDIO_RUN_SCRIPT_CAPTURE_FRAMES'?'STUDIO_EXECUTION':''):studio?studioStage:platform==='UNITY_WEB'
     ?clean(markers.find(value=>value.startsWith('UNITY_WEB_REPAIR_FAILURE_STAGE='))?.slice('UNITY_WEB_REPAIR_FAILURE_STAGE='.length)):'';
-  const exactSignature=platform==='UNITY_WEB'
+  const exactSignature=motionAtom?(stepKey==='LAUNCH_STUDIO_RUN_SCRIPT_CAPTURE_FRAMES'?'STUDIO_MOTION_CONVERSION_FAILED':''):studio?studioSignature:platform==='UNITY_WEB'
     ?clean(markers.find(value=>value.startsWith('UNITY_WEB_REPAIR_FAILURE_SIGNATURE='))?.slice('UNITY_WEB_REPAIR_FAILURE_SIGNATURE='.length)):'';
   const stage=exactStage||'DEPLOYMENT_'+platform+'_'+stepKey;
   const diagnostics=jobsInput.failureDiagnostics&&typeof jobsInput.failureDiagnostics==='object'?jobsInput.failureDiagnostics:{};
@@ -215,51 +240,95 @@ export function escalateDeploymentFailure({event={},jobsInput={},gameQueueInput=
     ?clean(diagnostics.classification):'';
   const signature=exactSignature&&!['REPAIR_REQUIRED','UNKNOWN'].includes(exactSignature)
     ?exactSignature:'WORKFLOW_FAILED_'+stepKey+(diagnosticClass?'_'+diagnosticClass:'');
-  const known=deploymentGameIds(catalogInput,tasks);
+  const known=deploymentGameIds(scopedCatalog,tasks);
   const title=clean(run?.display_title)+' '+clean(run?.head_branch);
   const matching=known.filter(id=>new RegExp('(^|[^a-z0-9_-])'+id+'(?=$|[^a-z0-9_-])','i').test(title));
-  const gameId=clean(run?.name)==='Magic Forest Static Play'&&known.includes('fantasy-survival')
+  // [Studio 게임 식별] 신뢰할 수 있는 워크플로 제목과 실행 ID가 일치해야 한다.
+  const studioGame=studioValue('GAME_ID');
+  const gameId=motionAtom?'':studio
+    ? (known.includes(studioGame)&&matching.length===1&&matching[0]===studioGame?studioGame:'')
+    :clean(run?.name)==='Magic Forest Static Play'&&known.includes('fantasy-survival')
     ?'fantasy-survival':matching.length===1?matching[0]:'';
   const linkedTask=tasks.find(task=>clean(task.gameId)===gameId&&gameId
     &&(clean(task.candidateBranch)===clean(run.head_branch)
       ||[task.candidateSha,task.sourceRevision,task.baseSourceRevision].map(clean).includes(sha))
     &&uniq(task.responsibleFiles).length>0);
-  const sourceFailure=diagnosticClass==='UNITY_MISSING_COMPONENT'||diagnosticClass==='UNITY_CSHARP_COMPILE'
+  const studioFile=studioValue('SOURCE_FILE');
+  const studioSource=studio&&studioStage==='STUDIO_GAME_SOURCE'&&gameId
+    &&studioFile.startsWith('roblox-games/'+gameId+'/')&&!studioFile.includes('..')
+    &&/\.luau$/.test(studioFile)&&fs.existsSync(studioFile)&&fs.statSync(studioFile).isFile()
+    ?studioFile:'';
+  const sourceFailure=studio?Boolean(studioSource):
+    diagnosticClass==='UNITY_MISSING_COMPONENT'||diagnosticClass==='UNITY_CSHARP_COMPILE'
     ||(exactStage
     ? !/(?:DEPLOY|PUBLISH|CLOUDFLARE|PAGES|PROMOTION|UPLOAD|RELEASE|BUILD_OR_READINESS|UNKNOWN)/.test(exactStage)
     : /(?:SOURCE|CSHARP|COMPILE|GAMEPLAY|BROWSER|INDEPENDENT_QA|STATIC_QA|REGRESSION|UNIT_TEST|F0_SOURCE)/.test(stepKey)
       &&!/(?:DEPLOY|PUBLISH|CLOUDFLARE|PAGES|PROMOTION|UPLOAD|OPEN_CLOUD|MAIN_MERGE|RELEASE)/.test(stepKey));
-  const codeFiles=sourceFailure?deploymentSourceFiles(platform,gameId,linkedTask,diagnostics.sourceFiles):[];
-  const catalogGame=(Array.isArray(catalogInput.games)?catalogInput.games:[]).find(item=>clean(item?.id)===gameId);
+  const codeFiles=studio?(studioSource?[studioSource]:[])
+    :sourceFailure?deploymentSourceFiles(platform,gameId,linkedTask,diagnostics.sourceFiles):[];
+  const catalogGame=(Array.isArray(scopedCatalog.games)?scopedCatalog.games:[]).find(item=>clean(item?.id)===gameId);
   const productionClass=clean(catalogGame?.productionClass||linkedTask?.productionClass).toUpperCase();
   const releaseEligible=['RELEASE_CONFIRMED','DEVELOPMENT_CONFIRMED'].includes(productionClass);
-  const sourceRepair=sourceFailure&&codeFiles.length>0&&releaseEligible;
+  // [Studio 원인별 배치] 확인된 자산/기능 오류는 유일한 기존 Studio 자산 작업으로만 전달한다.
+  const studioAssetTasks=studio&&studioStage==='STUDIO_GAME_RUNTIME'&&gameId
+    &&['STUDIO_ASSET_AUDIT_FAILED','STUDIO_FEATURE_AUDIT_FAILED','STUDIO_OBSERVED_RUNTIME_WARNINGS'].includes(studioSignature)
+    ?tasks.filter(task=>clean(task.gameId)===gameId&&clean(task.target).toLowerCase()==='roblox'
+      &&task.assetProductionLane===true&&clean(task.id).includes('studio-evolution')
+      &&(['queued','failed'].includes(clean(task.status).toLowerCase())
+        // 완료 자산은 새로운 공식 main 실화면 실패와 정확한 검증 소스가 일치할 때만 다시 검수한다.
+        ||(clean(task.status).toLowerCase()==='verified'
+          &&studioSignature==='STUDIO_ASSET_AUDIT_FAILED'&&clean(run.head_branch)==='main'
+          &&clean(task.sourceRevision).toLowerCase()===sha
+          &&!uniq(task.evidence).includes('studio-qa-run:'+runId)
+          &&!tasks.some(other=>['queued','running','blocked'].includes(clean(other.status).toLowerCase())
+            &&uniq(other.dependencies).includes(clean(task.id)))))
+      &&task.ownerDevelopmentHold!==true&&task.ownerDevelopmentStopped!==true
+      &&task.requiresOwnerDecision!==true&&task.protectedChange!==true
+      &&task.paidResourceRequired!==true&&task.securityReviewRequired!==true
+      &&task.securityQuarantined!==true):[];
+  const studioAssetTask=studioAssetTasks.length===1?studioAssetTasks[0]:null;
+  const studioAssetRepair=Boolean(studioAssetTask)&&releaseEligible;
+  const sourceRepair=(sourceFailure&&codeFiles.length>0&&releaseEligible)||studioAssetRepair;
   const owner=sourceRepair?'VIBE2_VIBE3':'SYSTEM_AI';
   const runMarker='deployment-failure-run:'+runId+':'+attempt;
-  const sourceKey='deployment:'+workflowFile+':'+sha+':'+(gameId||'unresolved-run-'+runId);
+  const sourceKey='deployment:'+workflowFile+':'+sha+':'+(motionAtom?'common-motion-'+motionAtom:gameId||'unresolved-run-'+runId);
   let sourceTaskId=sourceKey;
   const previous=queue.tasks.find(item=>item.sourceQueue==='deployment'&&item.sourceTaskId===sourceKey
     &&item.failureStage===stage&&item.failureSignature===signature);
   if(previous?.evidence?.includes(runMarker))return{queue,added:[],reactivated:[],ignored:'EXACT_WORKFLOW_ATTEMPT_ALREADY_INGESTED'};
   // A fresh failure must not silently reuse a previously verified repair as success.
   if(previous?.status==='verified'||previous?.status==='awaiting-primary-ai-review')sourceTaskId+=':new-'+runId+'-'+attempt;
-  const responsibleFiles=sourceRepair?codeFiles:[workflowFile];
+  // [실패 안전] 게임 소스가 확인되지 않은 실행 오류는 게임 원본 자동 수정 금지.
+  // [0건 배치 복구] 소스가 확정되지 않은 Studio 런타임 실패는 기존 실행기를
+  // 검증·원인 추적 책임 파일로 지정한다. 게임 파일을 추정하거나 변경 권한을 부여하지 않는다.
+  const responsibleFiles=studioAssetRepair?[]:sourceRepair?codeFiles:[workflowFile];
   const result=enqueueRecovery(queue,{
-    sourceQueue:'deployment',sourceTaskId,gameId:gameId||null,relatedTaskIds:sourceRepair&&linkedTask?[clean(linkedTask.id)]:[],
-    responsibleFiles,contextFiles:uniq([workflowFile,...(gameId?[(platform==='UNITY_WEB'?'unity':platform.toLowerCase())+'-games/'+gameId]:[])]),
+    sourceQueue:'deployment',sourceTaskId,gameId:gameId||null,relatedTaskIds:studioAssetRepair?[clean(studioAssetTask.id)]:sourceRepair&&linkedTask?[clean(linkedTask.id)]:[],
+    responsibleFiles,contextFiles:uniq([workflowFile,...(motionAtom?['assets/roblox/common-motion-v1/RobloxCommonMotion.luau','assets/roblox/common-motion-v1/catalog.json','tools/company-development-roblox-studio-local-play.mjs']:[]),...(gameId?[(platform==='UNITY_WEB'?'unity':platform.toLowerCase())+'-games/'+gameId]:[])]),
     priority:'critical',failureStage:stage,failureSignature:signature,checkpoint:sha,
     blastRadius:sourceRepair?'game:'+gameId:'deployment-workflow:'+workflowFile,
     recoveryOwner:owner,
-    goal:'Analyze the exact failed '+platform+' deployment stage '+stepKey+' for '+(gameId||'an unresolved game')+
+    goal:motionAtom?'Inspect the exact failed official Studio common-motion conversion '+motionAtom+' at source revision '+sha+' and run '+runId+'. Diagnose the existing capture workflow only; shared motion source is read-only context. If source repair is required, hand off the verified cause to the existing authorized asset development owner without granting source write authority here. Revalidate the identical motion atom after the verified repair, preserve hashes and N drive evidence, and never treat conversion as gameplay or release proof. Do not retry unchanged failing code.':(studioAssetRepair?'Inspect the actual archived Studio screenshots and model/feature checklist for run '+runId+', verify the failing asset responsibility within the existing assigned game task before changing it, then rerun the identical Studio scenario. ': '')
+      +(studio&&!sourceRepair?(studioSignature==='STUDIO_RUNNER_DISK_EXHAUSTED'
+        ?'The verified Studio checkout failed because the authenticated runner E drive has no writable space. Reclaim only known disposable old runner artifacts; preserve runner registration, existing git checkout, current work, game code and saves. Require at least 2 GB free on E before retrying checkout. Never retry the unchanged no-space checkout or mutate game source. '
+        :'Studio runtime source is unresolved. Inspect the exact official Studio run and archived evidence first. The assigned workflow file is for diagnostic and capture-reliability repair only; do not treat unknown game source as an infrastructure defect, invent source files, or change gameplay to hide the failure. Preserve unresolved evidence for canonical Vibe game-source intake. '):'')+
+      'Analyze the exact failed '+platform+' deployment stage '+stepKey+' for '+(gameId||'an unresolved game')+
       ' using the linked GitHub Actions run and failing job. Reproduce and identify the root cause, directly repair only verified responsible files, rerun the exact failed stage and relevant QA/regression, then resume the existing canonical build and deployment pipeline. Never bypass F0-F9, publication authority, security, saves, gameplay, or balance. Do not retry unchanged failing source.',
-    recoveryStrategy:sourceRepair?'VIBE_GAME_SOURCE_CAUSAL_REPAIR_EXACT_QA_THEN_CANONICAL_REDEPLOY'
+    recoveryStrategy:studioAssetRepair?'VIBE_EXISTING_STUDIO_ASSET_REPAIR_WITH_SCREENSHOT_QA_THEN_RECAPTURE'
+      :sourceRepair?'VIBE_GAME_SOURCE_CAUSAL_REPAIR_EXACT_QA_THEN_CANONICAL_REDEPLOY'
       :'SYSTEM_AI_CANONICAL_DEPLOYMENT_INFRASTRUCTURE_CAUSAL_REPAIR_THEN_VERIFIED_REDEPLOY',
-    verificationPlan:['IDENTIFY_EXACT_FAILURE_CAUSE','VERIFY_RESPONSIBLE_SOURCE_MUTATION',
+    verificationPlan:['IDENTIFY_EXACT_FAILURE_CAUSE',...(studioAssetRepair?['REVIEW_SAME_RUN_STUDIO_SCREENSHOT_CHECKS_AND_APPROVED_ASSETS']:[]),'VERIFY_RESPONSIBLE_SOURCE_MUTATION',
       'RERUN_EXACT_FAILED_STAGE','REVALIDATE_RELEVANT_QA_AND_REGRESSION',
       'CANONICAL_REDEPLOY_ONLY_AFTER_REQUIRED_RELEASE_GATES','VERIFY_ACTUAL_DEPLOYMENT_RESULT'],
     recurrenceCount:Math.max(1,Number(previous?.recurrenceCount||0)+1),
     evidence:uniq([runMarker,'deployment-workflow:'+workflowFile,'deployment-platform:'+platform,
       'deployment-game:'+(gameId||'UNRESOLVED'),'deployment-head-sha:'+sha,
+      ...(motionAtom?['studio-motion-atom:'+motionAtom,'studio-motion-run:'+runId]:[]),
+      ...(studio&&gameId?['studio-qa-run:'+runId,
+        'studio-qa-checks:https://github.com/hans1177/jaewoon-games/blob/'+gameId+'-studio-frames/runs/'+runId+'/checks.json',
+        'studio-qa-screenshots:https://github.com/hans1177/jaewoon-games/tree/'+gameId+'-studio-frames/runs/'+runId]:[]),
+      ...(studioAssetRepair?['studio-asset-task:'+clean(studioAssetTask.id),
+      ]:[]),
       'deployment-production-class:'+(releaseEligible?productionClass:'UNVERIFIED'),
       'deployment-failed-job:'+deploymentStepKey(failedStep.job),'deployment-failed-step:'+stepKey,
       ...(diagnosticClass?['deployment-causal-error:'+diagnosticClass]:[]),

@@ -14,6 +14,60 @@ import {planVibeExternalCustomization} from '../assets/asset-selector.js';
 const central=JSON.parse(fs.readFileSync(new URL('../company-learning/platform-release-roadmap.json',import.meta.url),'utf8'));
 const policy=central.robloxStudioProductionFlowContract;
 
+test('마레 지역 부족 장부를 기존 제작 인계로 연결하고 등록된 모델을 다시 요청하지 않는다',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'mare-scene-handoff-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const game=path.join(root,'roblox-games/mare-essentia'),shared=path.join(game,'src/ReplicatedStorage/Shared');
+ fs.mkdirSync(shared,{recursive:true});
+ for(const file of ['PortScene','FieldScene','NavalBattle'])fs.writeFileSync(path.join(shared,file+'.luau'),'return {}');
+ fs.writeFileSync(path.join(root,'game-catalog.json'),JSON.stringify({games:[{id:'mare-essentia',lifecycleState:'ACTIVE'}],ownerStoppedGameIds:[]}));
+ fs.writeFileSync(path.join(game,'assets-registered.json'),JSON.stringify({universeId:'10775310508',assets:{'Town/london_house_1':{assetId:'123'}}}));
+ fs.writeFileSync(path.join(game,'assets-wanted.json'),JSON.stringify({game:'mare-essentia',animalSourcePractice:{
+  portImplementation:{state:'BRIEF_SOURCE_COVERAGE_ONLY',ports:[{portId:'london',nextMissing:[{assetKey:'Town/london_house_1'},{assetKey:'Town/london_house_2'},{assetKey:'Town/london_house_3'},{assetKey:'Town/london_house_4'},{assetKey:'Town/other_house_1'}]}]},
+  battleImplementation:{state:'BRIEF_SOURCE_COVERAGE_ONLY',seas:[{layers:{far:{assetKey:'Naval/sea_biscay_far',state:'MISSING_ORIGINAL'}}}],sites:[{assetKey:'Terrain/field_london_fields',state:'MISSING_ORIGINAL'}]},
+  studioSourcePriority:{missingAssetKeys:['Naval/sea_biscay_far']}
+ }}));
+ const plan=buildVibeAssetProductionPlan({repoRoot:root,target:'roblox',task:{gameId:'mare-essentia',sourceRoot:'roblox-games/mare-essentia',goal:'기존 지역 자산 충원',assetRequirements:[{family:'PROP',role:'existing_prop'},{family:'BUILDING',role:'london_house_2',detailHint:'keep-existing',registrationApproved:true}]},manifest:{assets:[]}});
+ const rows=plan.mareSceneSourceRequirements;
+ assert.deepEqual(rows.map(x=>x.targetAssetKey),['Naval/sea_biscay_far','Town/london_house_2','Town/london_house_3','Terrain/field_london_fields']);
+ assert.deepEqual(plan.flowAssetRequirements.slice(0,4).map(x=>x.targetAssetKey),rows.map(x=>x.targetAssetKey));
+ assert.equal(plan.flowAssetRequirements.filter(x=>x.family==='BUILDING'&&x.role==='london_house_2').length,1);
+ assert.equal(plan.flowAssetRequirements[1].detailHint,'keep-existing');
+ assert.equal(plan.flowAssetRequirements[1].registrationApproved,false);
+ assert.ok(plan.flowAssetRequirements.some(x=>x.role==='existing_prop'));
+ assert.equal(plan.flowAssetRequirements.some(x=>x.targetAssetKey==='Town/london_house_4'),false);
+ assert.ok(rows.every(x=>x.registrationApproved===false&&x.runtimeVerified===false&&x.sourceWrite===false&&x.autoReplaceWithoutRuntimeReview===false));
+ assert.ok(rows.every(x=>plan.flowAssetRequirements.some(r=>r.targetAssetKey===x.targetAssetKey)));
+ assert.equal(plan.flowAssetRequirements.some(r=>r.targetAssetKey==='Town/london_house_1'),false);
+});
+
+// [기존 제작 계획 연결] 오너가 자산 최적화를 요청한 게임만 실제 로컬 자산을 검사한다.
+test('canonical asset production plan includes scoped read-only asset optimization only when requested',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-asset-production-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const gameId='asset-demo',source=path.join(root,'roblox-games',gameId),asset=path.join(source,'assets','model.glb');
+ fs.mkdirSync(path.dirname(asset),{recursive:true});
+ fs.writeFileSync(asset,Buffer.from('existing-verified-object-source'));
+ fs.writeFileSync(path.join(root,'game-catalog.json'),JSON.stringify({
+  games:[{id:gameId,lifecycleState:'ACTIVE'}],ownerStoppedGameIds:[]}));
+ const task={gameId,sourceRoot:'roblox-games/'+gameId,goal:'기존 게임별 자산 최적화'};
+ const plan=buildVibeAssetProductionPlan({task,repoRoot:root,target:'roblox',manifest:{assets:[]}});
+ assert.equal(plan.gameScopedAssetOptimization.status,'ANALYZED');
+ assert.equal(plan.gameScopedAssetOptimization.gameId,gameId);
+ assert.equal(plan.gameScopedAssetOptimization.scannedAssetCount,1);
+ assert.equal(plan.gameScopedAssetOptimization.totalFileBytes,fs.statSync(asset).size);
+ assert.equal(plan.gameScopedAssetOptimization.assetFilesModified,false);
+ assert.equal(plan.gameScopedAssetOptimization.sourceWrite,false);
+ assert.equal(plan.gameScopedAssetOptimization.runtimeVerified,false);
+ const normal=buildVibeAssetProductionPlan({task:{...task,goal:'일반 기존 모델 확인'},
+  repoRoot:root,target:'roblox',manifest:{assets:[]}});
+ assert.equal(normal.gameScopedAssetOptimization,null);
+ const unbound=buildVibeAssetProductionPlan({task:{...task,sourceRoot:'roblox-games/someone-else'},
+  repoRoot:root,target:'roblox',manifest:{assets:[]}});
+ assert.equal(unbound.gameScopedAssetOptimization.status,'BLOCKED');
+ assert.equal(fs.readFileSync(asset,'utf8'),'existing-verified-object-source');
+});
+
 test('common material variants follow each game concept and stale shared style cannot replace approved style',t=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-game-style-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
   fs.mkdirSync(path.join(root,'company-learning'),{recursive:true});
@@ -689,4 +743,70 @@ test('existing game asset worker automatically receives family optimize-apply-me
   assert.equal(plan.familyAssetOptimization.runtimeVerified,false);
   assert.match(assetProductionGuidance(plan),/F0-F9 EXISTING ASSET FAMILY OPTIMIZATION EXECUTION/);
   assert.match(assetProductionGuidance(plan),/기기별 FPS\/메모리\/로딩 실측/);
+});
+
+test('Roblox Vibe ten capability upgrades remain scoped to existing owned source without fabricated asset or runtime PASS',()=>{
+  const files=[
+    'roblox-games/demo/server/World.server.luau',
+    'roblox-games/demo/server/Save.server.luau',
+    'roblox-games/demo/client/Hud.client.luau'
+  ];
+  const plan=buildRobloxProductionPlan({
+    gameId:'demo',platform:'ROBLOX',policy,
+    design:{identity:'승인된 게임',genre:'SURVIVAL',coreLoop:['기존 행동','다음 목표']},
+    responsibleFiles:files
+  });
+  assert.equal(plan.robloxCapabilityWork.length,10);
+  assert.equal(new Set(plan.robloxCapabilityWork.map(row=>row.id)).size,10);
+  assert.ok(plan.robloxCapabilityWork.every(row=>
+    row.actualSourceChanged===false&&row.runtimeVerified===false
+    &&row.existingF0F9Only===true&&row.newStage===false
+    &&row.sourceFiles.every(file=>files.includes(file))));
+  const world=plan.robloxCapabilityWork.find(row=>row.id==='CONNECTED_WORLD');
+  assert.deepEqual(world.sourceFiles,['roblox-games/demo/server/World.server.luau']);
+  const touch=plan.robloxCapabilityWork.find(row=>row.id==='MOBILE_TOUCH_PERFORMANCE');
+  assert.deepEqual(touch.sourceFiles,['roblox-games/demo/client/Hud.client.luau']);
+  const assets=plan.robloxCapabilityWork.find(row=>row.id==='REAL_ASSET_BINDING');
+  assert.ok(assets.evidenceRequired.includes('APPROVED_ORIGINAL_ASSET_HASH_LICENSE_AND_UNIVERSE_GRANT'));
+  const text=robloxProductionPromptLines(plan,{responsibleFiles:['client/Hud.client.luau']}).join('\n');
+  assert.match(text,/ROBLOX_PRODUCTION_CAPABILITY_WORK=/);
+  assert.match(text,/MOBILE_TOUCH_PERFORMANCE/);
+  assert.doesNotMatch(text,/CONNECTED_WORLD/);
+  assert.match(text,/primitive Parts or generated placeholder meshes/);
+  const repair=buildRobloxProductionPlan({
+    gameId:'demo',platform:'ROBLOX',policy,focus:'STABILITY',
+    responsibleFiles:['roblox-games/demo/server/Save.server.luau']
+  });
+  assert.equal(repair.robloxCapabilityWork.length,10);
+  assert.ok(repair.robloxCapabilityWork.every(row=>
+    row.mode==='REPAIR_EXISTING_ONLY'&&!row.runtimeVerified));
+  assert.match(robloxProductionPromptLines(repair).join('\n'),/REPAIR_EXISTING_ONLY forbids new gameplay/);
+});
+
+test('existing precision production assigns advisory refinement budgets without accepting source-only quality',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-iterative-quality-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ fs.mkdirSync(path.join(root,'company-learning'),{recursive:true});
+ const policyPath=path.join(root,'company-learning','platform-release-roadmap.json');
+ fs.writeFileSync(policyPath,JSON.stringify({assetProductionParallelContract:{parallelism:{qualityFirstDevelopment:{qualityBeforeVolume:true}}}}));
+ const base={gameId:'asset-demo',goal:'기존 모델 검수'};
+ const cases=[['일반','NORMAL',10,[2,3]],['희귀','RARE',20,[3,5]],['전설','LEGENDARY',40,[5,8]],['신화','MYTHIC_BOSS',60,[8,12]]];
+ for(const [grade,tier,minutes,passes] of cases){
+  const plan=buildVibeAssetProductionPlan({task:{...base,assetRarity:grade},repoRoot:root,target:'roblox',manifest:{assets:[]}});
+  const q=plan.precisionProduction.iterativeQuality;
+  assert.equal(q.tier,tier);
+  assert.equal(q.budgets[tier].recommendedCumulativeMinutes,minutes);
+  assert.deepEqual(q.budgets[tier].recommendedPasses,passes);
+  assert.equal(q.runtimeVerified,false);
+  assert.equal(q.retainKnownGoodBindingUntilVerifiedImprovement,true);
+  assert.equal(q.nativeBeforeAfterAndMobileRegressionRequired,true);
+  assert.equal(q.noNewQueueOrScheduler,true);
+  assert.match(assetProductionGuidance(plan),/ITERATIVE ASSET QUALITY/);
+ }
+ const boss=buildVibeAssetProductionPlan({task:{...base,assetRole:'BOSS'},repoRoot:root,target:'roblox',manifest:{assets:[]}});
+ assert.equal(boss.precisionProduction.iterativeQuality.tier,'MYTHIC_BOSS');
+ fs.writeFileSync(policyPath,'{}');
+ const disabled=buildVibeAssetProductionPlan({task:base,repoRoot:root,target:'roblox',manifest:{assets:[]}});
+ assert.equal(disabled.precisionProduction.iterativeQuality,null);
+ assert.doesNotMatch(assetProductionGuidance(disabled),/ITERATIVE ASSET QUALITY/);
 });

@@ -1,0 +1,58 @@
+[
+  {
+    "type": "wait",
+    "ms": 35000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA(\"ScreenGui\") then g.Enabled=false end end local RS=game:GetService(\"ReplicatedStorage\") local VS=require(RS.Shared.VoyageScene) local PS=require(RS.Shared.PortScene) local SR=require(RS.Shared.SeaRoutes) local PD=require(RS.Shared.Ports) task.spawn(function() local ok,err=pcall(VS.play,{shipId=\"galleon\",steam=false,days=30,path=SR.path(\"lisbon\",\"london\",PD.Ports),fromName=\"Lisbon\",toName=\"London\",makeShip=PS.makeShip,place=PS.placeModel,escorts=2,weatherId=\"clear\",event={kind=\"merchant\"}}) workspace:SetAttribute(\"VoyageDone\",tostring(ok)..tostring(err)) end) return \"started\""
+  },
+  {
+    "type": "wait",
+    "ms": 6000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local hud=assert(game.Players.LocalPlayer.PlayerGui:FindFirstChild('VoyageHud'),'VOYAGE_HUD_MISSING') local vp=workspace.CurrentCamera.ViewportSize local checked={} local names={'SailModeBadge'} for _,name in names do local o=assert(hud:FindFirstChild(name,true),'VOYAGE_UI_MISSING:'..name) local p,z=o.AbsolutePosition,o.AbsoluteSize assert(p.X>=-1 and p.Y>=-1 and p.X+z.X<=vp.X+1 and p.Y+z.Y<=vp.Y+1,'VOYAGE_UI_CLIPPED:'..name..':'..tostring(vp)) if o:IsA('GuiButton') or name=='VoyageRingTrack' then assert(z.X>=44 and z.Y>=44,'VOYAGE_TOUCH_TOO_SMALL:'..name) end table.insert(checked,name) end assert(string.find(hud.SailModeBadge.Text,'자동 항해',1,true),'VOYAGE_MODE_WRONG') return 'VOYAGE_HUD_BOUNDS_PASS:'..tostring(vp)..':'..table.concat(checked,',')"
+  },
+  {
+    "type": "capture",
+    "name": "v1_start"
+  },
+  {
+    "type": "wait",
+    "ms": 6000
+  },
+  {
+    "type": "capture",
+    "name": "v2_event"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local f=workspace:FindFirstChild('VoyageScene') local c=workspace.CurrentCamera local sh=f.VoyageShip local vis,tot=0,0 local ex={} for _,d in sh:GetDescendants() do if d:IsA('BasePart') then tot+=1 if d.Transparency<1 then vis+=1 end if #ex<4 then table.insert(ex,d.Name..':'..tostring(d.Transparency)..':'..tostring(d.Size)..':'..tostring(d.ClassName)) end end end local v,on=c:WorldToViewportPoint(sh:GetPivot().Position) local lt=game:GetService('Lighting') local at=lt:FindFirstChildOfClass('Atmosphere') local cc=lt:FindFirstChildOfClass('ColorCorrectionEffect') return 'stream='..tostring(workspace.StreamingEnabled)..' parts='..vis..'/'..tot..' ex='..table.concat(ex,';')..' vp='..tostring(v)..' on='..tostring(on)..' parent='..tostring(sh.Parent)..' fog='..lt.FogEnd..' brightness='..lt.Brightness..' atmo='..tostring(at and at.Density)..' camdist='..tostring((c.CFrame.Position-sh:GetPivot().Position).Magnitude)"
+  },
+  {
+    "type": "wait",
+    "ms": 4000
+  },
+  {
+    "type": "capture",
+    "name": "v3_event2"
+  },
+  {
+    "type": "wait",
+    "ms": 6000
+  },
+  {
+    "type": "capture",
+    "name": "v4_late"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "return tostring(workspace:GetAttribute(\"VoyageDone\"))"
+  }
+]

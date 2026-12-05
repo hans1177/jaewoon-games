@@ -4887,28 +4887,177 @@ function RobloxCommonUI.AdaptActionMenu(gui,root,list,title,status,healthTrack,m
  local compact=primary and primary.compact==true
  local pages=primary and primary.pages or {}
  local tabs=nil
- local selectedPage=0
+ local selectedPage=(primary and primary.tabOrder and primary.tabOrder[1]) or 0
  local tabButtons={}
+ local tabDragMoved=false -- [세로 탭 스와이프] 끌어서 스크롤한 직후의 탭 선택 방지
+ -- [마력숲] 기존 페이지 인덱스는 보존하고 화면 탭만 재배열한다.
+ local tabOrder=primary and primary.tabOrder
+ local function tabPage(tabIndex)
+  return tabOrder and tabOrder[tabIndex+1] or tabIndex
+ end
  local function selectPage(index)
   selectedPage=index
   list.Visible=index==0
   for i,page in ipairs(pages)do page.Visible=i==index end
   for i,button in ipairs(tabButtons)do
-   button.BackgroundColor3=i-1==index and Color3.fromRGB(59,93,77) or Color3.fromRGB(22,36,37)
+   button.BackgroundColor3=tabPage(i-1)==index and (primary and primary.witcherStyle and Color3.fromRGB(53,106,81) or Color3.fromRGB(59,93,77))
+     or (primary and primary.witcherStyle and Color3.fromRGB(24,49,44) or Color3.fromRGB(22,36,37))
+   if primary and primary.witcherStyle then
+    local active=tabPage(i-1)==index
+    button.TextColor3=active and Color3.fromRGB(251,240,202) or Color3.fromRGB(176,205,186)
+    local buttonStroke=button:FindFirstChildOfClass("UIStroke")
+    if buttonStroke then
+     buttonStroke.Color=active and Color3.fromRGB(218,189,126) or Color3.fromRGB(75,116,95)
+     buttonStroke.Thickness=active and 1.7 or 1
+    end
+   end
    local underline=button:FindFirstChild("SelectedUnderline")
-   if underline then underline.Visible=i-1==index end
+   if underline then underline.Visible=tabPage(i-1)==index end
+  end
+  -- [가로 탭] 선택된 페이지를 자동으로 스크롤 영역 중앙에 노출한다.
+  if tabs and tabs.AbsoluteSize.X>0 and primary and primary.sideTabs then
+   -- [세로 탭] 선택된 탭이 보이도록 위아래로만 스크롤한다.
+   for i,button in ipairs(tabButtons)do
+    if tabPage(i-1)==index then
+     local offset=button.AbsolutePosition.Y-tabs.AbsolutePosition.Y+tabs.CanvasPosition.Y
+     local maxScroll=math.max(0,tabs.AbsoluteCanvasSize.Y-tabs.AbsoluteSize.Y)
+     tabs.CanvasPosition=Vector2.new(0,math.clamp(offset-(tabs.AbsoluteSize.Y-button.AbsoluteSize.Y)*.5,0,maxScroll))
+     break
+    end
+   end
+  elseif tabs and tabs.AbsoluteSize.X>0 then
+   for i,button in ipairs(tabButtons)do
+    if tabPage(i-1)==index then
+     local offset=button.AbsolutePosition.X-tabs.AbsolutePosition.X+tabs.CanvasPosition.X
+     local maxScroll=math.max(0,tabs.AbsoluteCanvasSize.X-tabs.AbsoluteSize.X)
+     local target=math.clamp(offset-(tabs.AbsoluteSize.X-button.AbsoluteSize.X)*.5,0,maxScroll)
+     tabs.CanvasPosition=Vector2.new(target,0)
+     break
+    end
+   end
   end
   if primary and primary.onPageChanged then primary.onPageChanged(index) end
  end
  if #pages>0 then
-  local names={"활동"};for _,name in ipairs(primary.pageNames or {})do names[#names+1]=name end
+  local names={}
+  for tabIndex=0,(tabOrder and #tabOrder-1 or #pages) do
+   local pageIndex=tabPage(tabIndex)
+   names[#names+1]=pageIndex==0 and "활동" or (primary.pageNames and primary.pageNames[pageIndex]) or tostring(pageIndex)
+  end
   tabs,tabButtons=RobloxCommonUI.CreateFilterBar({name="MeadowMenuTabs",filters=names,selectedIndex=1})
   tabs.Parent=root;tabs.ZIndex=44
+  if primary and primary.sideTabs then
+   -- [외부 로블록스 게임식 왼쪽 세로 탭] 큰 아이콘 탭을 왼쪽 열에 세로로 쌓는다.
+   tabs.ScrollingDirection=Enum.ScrollingDirection.Y
+   tabs.AutomaticCanvasSize=Enum.AutomaticSize.Y
+   tabs.CanvasSize=UDim2.fromOffset(0,0)
+   tabs.ScrollBarThickness=0
+   local tabLayout=tabs:FindFirstChildOfClass("UIListLayout")
+   if tabLayout then
+    tabLayout.FillDirection=Enum.FillDirection.Vertical
+    tabLayout.HorizontalAlignment=Enum.HorizontalAlignment.Center
+    tabLayout.Padding=UDim.new(0,6)
+    -- [위쪽 잘림 수정] 공용 목록은 세로 가운데 정렬이라 스크롤 영역에서 첫 탭들이 위로 잘렸다.
+    tabLayout.VerticalAlignment=Enum.VerticalAlignment.Top
+   end
+   for _,tabButton in ipairs(tabButtons)do tabButton.Size=UDim2.fromOffset(80,58) end
+   -- [직접 스와이프] 기본 스크롤이 버튼 위 드래그에서 안 먹는 문제를 피하려고 입력을 직접 처리한다.
+   tabs.ScrollingEnabled=false
+   local inputService=game:GetService("UserInputService")
+   local playerGui=game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+   local dragInput,dragStartY,dragStartCanvas=nil,0,0
+   local function overTabs(position)
+    for _,object in ipairs(playerGui:GetGuiObjectsAtPosition(position.X,position.Y))do
+     if object==tabs or object:IsDescendantOf(tabs) then return true end
+    end
+    return false
+   end
+   local function scrollTabs(canvasY)
+    local maxScroll=math.max(0,tabs.AbsoluteCanvasSize.Y-tabs.AbsoluteSize.Y)
+    tabs.CanvasPosition=Vector2.new(0,math.clamp(canvasY,0,maxScroll))
+   end
+   inputService.InputBegan:Connect(function(input)
+    if not opened then return end
+    local kind=input.UserInputType
+    if kind~=Enum.UserInputType.Touch and kind~=Enum.UserInputType.MouseButton1 then return end
+    if overTabs(input.Position) then
+     dragInput=input;dragStartY=kind==Enum.UserInputType.Touch and input.Position.Y or inputService:GetMouseLocation().Y
+     dragStartCanvas=tabs.CanvasPosition.Y;tabDragMoved=false
+    end
+   end)
+   inputService.InputChanged:Connect(function(input)
+    if not opened then return end
+    if input.UserInputType==Enum.UserInputType.MouseWheel then
+     if overTabs(inputService:GetMouseLocation()) then scrollTabs(tabs.CanvasPosition.Y-input.Position.Z*60) end
+     return
+    end
+    if not dragInput then return end
+    local y=nil
+    if dragInput.UserInputType==Enum.UserInputType.Touch then
+     if input==dragInput then y=input.Position.Y end
+    elseif input.UserInputType==Enum.UserInputType.MouseMovement then
+     y=inputService:GetMouseLocation().Y
+    end
+    if y then
+     local delta=y-dragStartY
+     if math.abs(delta)>8 then tabDragMoved=true end
+     scrollTabs(dragStartCanvas-delta)
+    end
+   end)
+   inputService.InputEnded:Connect(function(input)
+    if dragInput and (input==dragInput or input.UserInputType==Enum.UserInputType.MouseButton1) then
+     dragInput=nil
+     task.delay(.08,function() tabDragMoved=false end)
+    end
+   end)
+   -- [위·아래 화살표] 스와이프가 안 되는 기기에서도 탭을 넘길 수 있게 한다(글꼴 의존 없는 도형 화살표).
+   local function makeArrow(name,direction)
+    local arrow=Instance.new("TextButton")
+    arrow.Name=name;arrow.Text="";arrow.AutoButtonColor=true
+    arrow.BackgroundColor3=Color3.fromRGB(18,40,38);arrow.BackgroundTransparency=.08
+    arrow.BorderSizePixel=0;arrow.ZIndex=48;arrow.Visible=false;arrow.Parent=root
+    local arrowCorner=Instance.new("UICorner");arrowCorner.CornerRadius=UDim.new(0,10);arrowCorner.Parent=arrow
+    local arrowStroke=Instance.new("UIStroke");arrowStroke.Color=Color3.fromRGB(218,189,126);arrowStroke.Thickness=1.5;arrowStroke.Parent=arrow
+    local chevron=Instance.new("Frame");chevron.BackgroundTransparency=1;chevron.AnchorPoint=Vector2.new(.5,.5)
+    chevron.Size=UDim2.fromOffset(14,14);chevron.Position=UDim2.new(.5,0,.5,direction*3)
+    chevron.Rotation=direction<0 and 45 or 225;chevron.ZIndex=49;chevron.Parent=arrow
+    for _,bar in ipairs({{UDim2.fromOffset(14,3),UDim2.fromOffset(0,0)},{UDim2.fromOffset(3,14),UDim2.fromOffset(0,0)}})do
+     local line=Instance.new("Frame");line.BackgroundColor3=Color3.fromRGB(255,232,160);line.BorderSizePixel=0
+     line.Size=bar[1];line.Position=bar[2];line.ZIndex=49;line.Parent=chevron
+    end
+    arrow.Activated:Connect(function()
+     scrollTabs(tabs.CanvasPosition.Y+direction*76)
+    end)
+    return arrow
+   end
+   local upArrow=makeArrow("MeadowTabUp",-1)
+   local downArrow=makeArrow("MeadowTabDown",1)
+   local function refreshArrows()
+    local maxScroll=math.max(0,tabs.AbsoluteCanvasSize.Y-tabs.AbsoluteSize.Y)
+    upArrow.Visible=opened and maxScroll>2 and tabs.CanvasPosition.Y>2
+    downArrow.Visible=opened and maxScroll>2 and tabs.CanvasPosition.Y<maxScroll-2
+   end
+   tabs:GetPropertyChangedSignal("CanvasPosition"):Connect(refreshArrows)
+   tabs:GetPropertyChangedSignal("AbsoluteCanvasSize"):Connect(refreshArrows)
+   tabs:GetPropertyChangedSignal("AbsoluteSize"):Connect(refreshArrows)
+   root:GetPropertyChangedSignal("Visible"):Connect(refreshArrows)
+  end
   local heading=Instance.new("TextLabel");heading.Name="MeadowMenuHeading"
-  heading.Position=UDim2.fromOffset(16,12);heading.Size=UDim2.new(1,-110,0,40)
-  heading.BackgroundTransparency=1;heading.Text="마력숲 · 모험 수첩"
-  heading.TextColor3=Color3.fromRGB(235,235,211);heading.Font=Enum.Font.GothamBold
-  heading.TextSize=19;heading.TextXAlignment=Enum.TextXAlignment.Left;heading.ZIndex=44;heading.Parent=root
+  heading.Position=UDim2.fromOffset(20,10);heading.Size=UDim2.new(1,-116,0,32)
+  heading.BackgroundTransparency=1;heading.Text="마력숲 · 탐험 수첩"
+  heading.TextColor3=Color3.fromRGB(218,189,126)
+  heading.Font=primary and primary.witcherStyle and Enum.Font.Antique or Enum.Font.GothamBold
+  heading.TextSize=primary and primary.witcherStyle and 24 or 19
+  heading.TextXAlignment=Enum.TextXAlignment.Left;heading.ZIndex=44;heading.Parent=root
+  if primary and primary.witcherStyle then
+   -- [탐험 메뉴] 기능 요약을 제목과 분리하고 탭 아래로 실제 콘텐츠를 배치한다.
+   local subtitle=Instance.new("TextLabel")
+   subtitle.Name="MeadowMenuSubtitle";subtitle.Position=UDim2.fromOffset(22,40)
+   subtitle.Size=UDim2.new(1,-128,0,19);subtitle.BackgroundTransparency=1
+   subtitle.Text="장비 · 소지품 · 탐험 기록"
+   subtitle.TextColor3=Color3.fromRGB(166,199,176);subtitle.Font=Enum.Font.GothamMedium
+   subtitle.TextSize=12;subtitle.TextXAlignment=Enum.TextXAlignment.Left;subtitle.ZIndex=44;subtitle.Parent=root
+  end
   for i,button in ipairs(tabButtons)do
    button.ZIndex=45
    if i>1 and primary.iconAtlas and primary.iconAtlas~="" then
@@ -4919,9 +5068,12 @@ function RobloxCommonUI.AdaptActionMenu(gui,root,list,title,status,healthTrack,m
     icon.Position=UDim2.fromOffset(7,11);icon.ZIndex=46;icon.Parent=button
     button.Text="     "..button.Text
    end
-   button.Activated:Connect(function()selectPage(i-1)end)
+   button.Activated:Connect(function()
+    if tabDragMoved then return end
+    selectPage(tabPage(i-1))
+   end)
   end
-  selectPage(0)
+  selectPage(selectedPage)
  end
  gui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets
  local hud=Instance.new("Frame");hud.Name="MobileGameStatus";hud.BackgroundTransparency=1;hud.Parent=gui
@@ -4968,7 +5120,9 @@ function RobloxCommonUI.AdaptActionMenu(gui,root,list,title,status,healthTrack,m
  end
  local shade=Instance.new("TextButton");shade.Name="ActionMenuShade";shade.Size=UDim2.fromScale(1,1)
  shade.Text="";shade.AutoButtonColor=false
- shade.BackgroundColor3=Color3.new(0,0,0);shade.BackgroundTransparency=.35;shade.Active=true;shade.ZIndex=40;shade.Visible=false;shade.Parent=gui
+ shade.BackgroundColor3=Color3.new(0,0,0)
+ shade.BackgroundTransparency=primary and primary.witcherStyle and .24 or .35
+ shade.Active=true;shade.ZIndex=40;shade.Visible=false;shade.Parent=gui
  root.ZIndex=41;list.ZIndex=42;close.ZIndex=43
  for _,item in ipairs(list:GetDescendants())do if item:IsA("GuiObject")then item.ZIndex=43 end end
  -- [마력숲 UI] 작은 상태창·상단 메뉴·하단 공격 버튼의 위치를 화면에 맞춰 재배치한다.
@@ -5019,34 +5173,99 @@ function RobloxCommonUI.AdaptActionMenu(gui,root,list,title,status,healthTrack,m
    menu.AnchorPoint=Vector2.new(1,1);menu.Position=UDim2.new(1,-8,1,-104);menu.Size=UDim2.fromOffset(128,52)
    if quick then quick.AnchorPoint=Vector2.new(1,1);quick.Position=UDim2.new(1,-8,1,-164);quick.Size=UDim2.fromOffset(128,56) end
   end
-  root.AnchorPoint=Vector2.new(.5,.5);root.Position=UDim2.fromScale(.5,.5);root.Size=UDim2.fromOffset(math.min(480,v.X-16),math.min(520,v.Y-16))
-  close.AnchorPoint=Vector2.new(1,0);close.Position=UDim2.new(1,-8,0,8);close.Size=UDim2.fromOffset(72,52)
-  local bodyTop=tabs and 122 or 68
-  list.Position=UDim2.fromOffset(12,bodyTop);list.Size=UDim2.new(1,-24,1,-bodyTop-12)
-  if tabs then
-   tabs.Position=UDim2.fromOffset(12,64);tabs.Size=UDim2.new(1,-24,0,50)
+  root.AnchorPoint=Vector2.new(.5,.5);root.Position=UDim2.fromScale(.5,.5)
+  if primary and primary.sideTabs then
+   -- [메뉴 크기] 화면 전체를 덮지 않고 인기 로블록스 게임처럼 가운데 창으로 둔다.
+   if v.X>v.Y then
+    root.Size=UDim2.fromOffset(math.floor(math.clamp(v.X*.86,math.min(v.X-16,440),940)),
+     math.floor(math.clamp(v.Y*.94,math.min(v.Y-8,260),640)))
+   else
+    root.Size=UDim2.fromOffset(v.X-16,math.floor(math.clamp(v.Y*.78,300,760)))
+   end
+  elseif primary and primary.witcherStyle then
+   root.Size=UDim2.fromOffset(math.min(900,v.X-16),math.min(740,v.Y-16))
+  else
+   root.Size=UDim2.fromOffset(math.min(480,v.X-16),math.min(520,v.Y-16))
+  end
+  close.AnchorPoint=Vector2.new(1,0)
+  close.Position=UDim2.new(1,-10,0,9);close.Size=UDim2.fromOffset(76,48)
+  if primary and primary.sideTabs then
+   -- [빨간 X 닫기] 유명 로블록스 게임처럼 오른쪽 위 모서리에 걸친 큰 둥근 닫기 버튼.
+   close.Position=UDim2.new(1,-6,0,6);close.Size=UDim2.fromOffset(54,54)
+   close.Text="X";close.TextSize=28;close.Font=Enum.Font.GothamBlack
+   close.BackgroundColor3=Color3.fromRGB(226,62,66);close.TextColor3=Color3.fromRGB(255,255,255)
+   local closeCorner=close:FindFirstChildOfClass("UICorner")
+   if closeCorner then closeCorner.CornerRadius=UDim.new(0,12) end
+   local closeGradient=close:FindFirstChildOfClass("UIGradient")
+   if closeGradient then closeGradient.Color=ColorSequence.new(Color3.fromRGB(255,102,96),Color3.fromRGB(184,34,48)) end
+  end
+  if primary and primary.witcherStyle and not primary.sideTabs then
+   close.BackgroundColor3=Color3.fromRGB(42,76,64)
+   close.TextColor3=Color3.fromRGB(245,242,224)
+  end
+  local shortMenu=primary and primary.witcherStyle and v.Y<420
+  local bodyTop=tabs and (primary and primary.witcherStyle and (shortMenu and 109 or 132) or 122) or 68
+  local sideTabs=tabs and primary and primary.sideTabs==true
+  local bodyLeft=14
+  if sideTabs then bodyTop=58;bodyLeft=106 end
+  list.Position=UDim2.fromOffset(bodyLeft,bodyTop);list.Size=UDim2.new(1,-bodyLeft-14,1,-bodyTop-12)
+  if sideTabs then
+   tabs.Position=UDim2.fromOffset(10,bodyTop);tabs.Size=UDim2.new(0,86,1,-bodyTop-12)
+   local upArrow=root:FindFirstChild("MeadowTabUp")
+   if upArrow then upArrow.AnchorPoint=Vector2.new(0,0);upArrow.Position=UDim2.fromOffset(10,bodyTop);upArrow.Size=UDim2.fromOffset(86,28) end
+   local downArrow=root:FindFirstChild("MeadowTabDown")
+   if downArrow then downArrow.AnchorPoint=Vector2.new(0,1);downArrow.Position=UDim2.new(0,10,1,-12);downArrow.Size=UDim2.fromOffset(86,28) end
+   local subtitle=root:FindFirstChild("MeadowMenuSubtitle")
+   if subtitle then subtitle.Visible=true;subtitle.Position=UDim2.fromOffset(22,38);subtitle.Size=UDim2.new(1,-90,0,18) end
+   local heading=root:FindFirstChild("MeadowMenuHeading")
+   if heading then heading.Position=UDim2.fromOffset(20,8);heading.Size=UDim2.new(1,-90,0,30) end
+   for _,page in ipairs(pages)do
+    page.Position=UDim2.fromOffset(bodyLeft+2,bodyTop);page.Size=UDim2.new(1,-bodyLeft-18,1,-bodyTop-14)
+   end
+  elseif tabs then
+   tabs.Position=UDim2.fromOffset(14,primary and primary.witcherStyle and (shortMenu and 53 or 72) or 64)
+   tabs.Size=UDim2.new(1,-28,0,50)
+   local subtitle=root:FindFirstChild("MeadowMenuSubtitle")
+   if subtitle then subtitle.Visible=not shortMenu end
    for _,page in ipairs(pages)do
     page.Position=UDim2.fromOffset(16,bodyTop);page.Size=UDim2.new(1,-32,1,-bodyTop-16)
    end
   end
  end
  local function setOpen(value)
-  opened=value;root.Visible=value;shade.Visible=value;hud.Visible=not value;menu.Visible=not value
+  opened=value;root.Visible=value;shade.Visible=value;hud.Visible=not value
+   menu.Visible=not value and not (primary and primary.hideMenuButton==true)
   if quick then quick.Visible=not value end
-  for _,page in ipairs(pages)do
-   for _,child in ipairs(page:GetDescendants())do if child:IsA("GuiObject")then child.ZIndex=44 end end
-   page.ZIndex=43
+  if value then
+   -- [마력숲 메뉴 레이어] 원래 HUD의 큰 ZIndex는 탭/닫기 버튼 위로 뜨지 못하게 제한한다.
+   -- 이미 지정된 아이템 아이콘·글씨의 45층은 유지해 슬롯 뒤로 가려지지 않게 한다.
+   for _,page in ipairs(pages)do
+    page.ZIndex=43
+    for _,child in ipairs(page:GetDescendants())do
+     if child:IsA("GuiObject") then
+      child.ZIndex=math.clamp(child.ZIndex,44,45)
+     end
+    end
+   end
   end
   gui:SetAttribute("GameMenuOpen",value)
  end
- menu.Activated:Connect(function()setOpen(true)end)
+ menu.Activated:Connect(function()setOpen(true);selectPage(selectedPage)end)
  close.Activated:Connect(function()setOpen(false)end)
  -- [입력 복구] 메뉴 바깥을 터치하면 즉시 게임 화면으로 돌아간다.
  shade.Activated:Connect(function()setOpen(false)end)
+ -- [키보드·게임패드] 기존 스크롤·검색을 유지하면서 닫기 조작을 제공한다.
+ game:GetService("UserInputService").InputBegan:Connect(function(input,processed)
+  if not opened then return end
+  if input.KeyCode==Enum.KeyCode.ButtonB
+    or (input.KeyCode==Enum.KeyCode.Escape and not processed) then
+   setOpen(false)
+  end
+ end)
  gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
  layout();setOpen(false)
  return {isOpen=function()return opened end,close=function()setOpen(false)end,
-  open=function(index)selectPage(index or 0);setOpen(true)end}
+  open=function(index)setOpen(true);selectPage(index or selectedPage)end}
 end
 
 

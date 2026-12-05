@@ -1147,21 +1147,25 @@
   "verifiedExternalValidationOnlyPrincipleCount": 14,
   "verifiedExternalLearningGameDevelopmentAppliedCount": 9,
   "serverTouchedByVerifiedExternalLearningSweep": false,
-  "verifiedExternalLearningSweepAt": "2026-10-30T11:17:18.222Z",
+  "verifiedExternalLearningSweepAt": "2026-11-30T07:42:03.985Z",
   "commonModuleSync": {
-    "count": 15,
+    "count": 19,
     "linked": [
       "RobloxCommonBuilding",
       "RobloxCommonCharacterGear",
+      "RobloxCommonCombatStatus",
       "RobloxCommonCreatureParts",
       "RobloxCommonEnvironment",
       "RobloxCommonFoliage",
       "RobloxCommonItems",
+      "RobloxCommonLookKit",
       "RobloxCommonMotion",
       "RobloxCommonPresentation",
+      "RobloxCommonRigKit",
       "RobloxCommonSkillPresentation",
       "RobloxCommonTools",
       "RobloxCommonIcons",
+      "RobloxCommonSkillSignature",
       "RobloxCommonVFX",
       "RobloxCommonWorldProps"
     ],
@@ -1180,26 +1184,26 @@
       }
     ],
     "libraryCoverage": {
-      "runtimeModuleCount": 15,
-      "firstPartyPackCount": 14,
+      "runtimeModuleCount": 19,
+      "firstPartyPackCount": 18,
       "firstPartyPatternSourceCount": 79,
       "firstPartyDevelopmentSourceCount": 132,
-      "nativeSpecializedPackCount": 6,
+      "nativeSpecializedPackCount": 7,
       "verifiedCodePatternCount": 0,
       "patternSourcesRuntimeInjected": false,
       "unverifiedAssetsAutoPromoted": false,
       "libraryFingerprints": {
-        "company-asset-library.json": "6873594e232eeda3bfeb7ac3c9b5fc8b764afbc0856ce969905f91717a586348",
+        "company-asset-library.json": "fec1cc33c8c5edc65c5c247765f2e0babaa7ce657fe1ced9d5d837e01bd57080",
         "company-learning/canonical-learning-pipeline.json": "33b1748870fabf0bfaec02c667651a9f7cbce211edf6e0d4da6bdd1ec484a16a",
         "company-learning/vibe2-code-pattern-library.json": "f29210c5520d6ff3ce597ee6168d2b9b9bc9ae221b280c57aa042c0ae51bd826",
         "company-learning/vibe3-task-playbooks.json": "e0ff9baaeef973b14c0b23001704dcde72be6d86908af802eca0e26c72b04dfa",
         "company-learning/vibe3-engine-contract.json": "8364e9d1337ddf6c4c867f7ae6288700f70e01d8ec2bf230dba44fbcc2f59154",
         "assets/asset-manifest.json": "4ea6425265f36b8d9b5dbb683815a30d24d985548413441b053b36b9e2e330d2",
-        "assets/asset-license-ledger.json": "76bcae6c367d44a7280b87302133099472be50d36d6a903a3a4f0e6077eea6c2",
+        "assets/asset-license-ledger.json": "c6815ce8cc3d1060759fdf792ced5abb10e08d98c72028d811407c8e004d2a7f",
         "assets/roblox/common-registered-external-assets-v1.json": "f55af5886be2e7fe3031e7e7939a06274a28d1265fb0ab6356870e98b21fe05a"
       },
-      "sourceFingerprint": "881d2a7ffd8e799b4b6ea630258a82cd369e1f7024f957ff0b463e823d201589",
-      "runtimeBindingFingerprint": "2e3915383214c788d0a3b0b31a3ea2c043b39254a0231dfcd76a324eb73f613b"
+      "sourceFingerprint": "d9a79d345e8add77b411fe49b70eee55a8d420b6171053f87b196457f92b2644",
+      "runtimeBindingFingerprint": "54917d8eb1a917c3722dfa2c0838ec95badcebdd6792d1356e94f744fa72bc04"
     }
   }
 }

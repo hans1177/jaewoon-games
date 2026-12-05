@@ -116,6 +116,19 @@ on:
       - 'qa/vibe-visual-runtime-quality.test.mjs'
       - 'qa/vibe-crossplatform-visual-components.test.mjs'
       - 'qa/vibe2-native-asset-production.test.mjs'
+      - 'qa/vibe-mesh-audit.test.mjs'
+      - 'qa/vibe-light-bake.test.mjs'
+      - 'qa/vibe-practice-session.test.mjs'
+      - 'qa/vibe-autopilot.test.mjs'
+      - 'qa/vibe-brain.test.mjs'
+      - 'tools/vibe-brain.mjs'
+      - 'tools/vibe-llm.mjs'
+      - 'tools/vibe-autopilot.mjs'
+      - 'qa/roblox-studio-autostart.test.mjs'
+      - 'qa/vibe-look-promote.test.mjs'
+      - 'qa/vibe-look-govern.test.mjs'
+      - 'tools/vibe-mesh-audit.mjs'
+      - 'tools/vibe_mesh_audit.py'
       - 'qa/vibe2-core-engine-motion.test.mjs'
       - 'qa/vibe59-roblox-coding.test.mjs'
       - 'qa/vibe59-creative-engine.test.mjs'
@@ -755,6 +768,9 @@ jobs:
           test -x "$VIBE2_LUAU_BINARY"
           node --test qa/roblox-common-motion-source.test.mjs
           VIBE2_TEST_LUAU_COMPILER="$VIBE2_LUAU_COMPILER" node --test --test-name-pattern="internal motion sampler|no-model Roblox generated button|no-model Roblox gameplay generated server action|no-model Roblox native runtime generated code" qa/vibe2-source-worker.test.mjs
+          VIBE2_TEST_LUAU_COMPILER="$VIBE2_LUAU_COMPILER" node --test qa/vibe-look-kit.test.mjs
+          python3 -m pip install --quiet pillow numpy
+          node --test qa/vibe-aesthetic-score.test.mjs qa/vibe-visual-ladder-verify.test.mjs
           node --test qa/vibe3-roblox-studio-lessons.test.mjs
           node --test --test-name-pattern="server-local native Luau|server-local Luau forwards reordered" qa/vibe2-complex-work-planner.test.mjs
           node --test qa/vibe2-complex-codegen.test.mjs
@@ -767,6 +783,12 @@ jobs:
           sudo apt-get install -y --no-install-recommends blender python3-numpy libegl1 libgl1 libgl1-mesa-dri
           blender --background --factory-startup --python-exit-code 1 --python-expr "import numpy; import bpy; print('VIBE_GLB_EXPORT_DEPENDENCIES=PASS')"
           VIBE2_BLENDER_BINARY=blender node --test --test-name-pattern="actual Blender authoring|GLB production inspection|native asset recipe preserves" qa/vibe2-native-asset-production.test.mjs
+          python3 -m pip install --quiet pillow numpy
+          VIBE2_BLENDER_BINARY=blender node --test qa/vibe-variation-gym.test.mjs
+          node --test qa/vibe-cc0-library.test.mjs
+          VIBE2_BLENDER_BINARY=blender node --test qa/vibe-mesh-audit.test.mjs
+          VIBE2_BLENDER_BINARY=blender node --test qa/vibe-light-bake.test.mjs qa/vibe-practice-session.test.mjs qa/vibe-autopilot.test.mjs qa/vibe-brain.test.mjs qa/roblox-studio-autostart.test.mjs
+          node --test qa/vibe-look-promote.test.mjs qa/vibe-look-govern.test.mjs
       - name: Preserve authored GLB and preview evidence
         if: always()
         uses: actions/upload-artifact@v4

@@ -26,9 +26,12 @@ permissions:
   contents: write
   pull-requests: write
 
+## [중복 등록 병목] 동일 main 소스의 로블록스 게시를 직렬화해 두 개의 에셋 업로드가 겹치지 않게 한다.
+## 실행 중인 게시를 취소하면 로블록스 자산 등록이 반쯤 끝나므로 마지막 실행을 보존한다.
 concurrency:
-  group: owner-roblox-dedicated-private-experiences-${{ inputs.game_id || github.sha }}
-  cancel-in-progress: false
+  # PR은 게시하지 않으므로 배포 잠금과 분리하고 동일 PR의 오래된 검사만 취소한다.
+  group: owner-roblox-dedicated-private-experiences-${{ github.event_name == 'pull_request' && format('qa-pr-{0}', github.event.pull_request.number) || inputs.game_id || 'main' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   COMPANY_RUNTIME_BRANCH: company-runtime
@@ -46,8 +49,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      # [원본 다운로드] PR 계약 검사에서 기존 Quaternius 동물 7종 LFS 원본만 복원한다.
+      # checkout 기본값(lfs:false)은 원본 대신 포인터만 남긴다. exclude='*'는 include까지 무효화하므로 사용하지 않는다.
+      # 다른 게임의 LFS 전체를 다운로드하지 않는다. 확인된 해시는 기존 QA에서 강제한다.
+      - name: Download original Mare CC0 animal sources
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs pull --include='roblox-games/mare-essentia/assets/animals/*.fbx' --exclude=''
+          # [정본 확인] LFS 포인터가 아니라 실제 Quaternius 원본을 받은 경우에만 QA를 계속한다.
+          test "$(sha256sum roblox-games/mare-essentia/assets/animals/cow.fbx | cut -d' ' -f1)" = '0202789cad8c1debb8ae5b4a47d1a5d2e5f93a0875878bc0b05a80e42ae37e8d'
+          test "$(sha256sum roblox-games/mare-essentia/assets/animals/horse.fbx | cut -d' ' -f1)" = '6db270ddc7591e9a013f96eab445031381fa6d5d68d2feba567f964e0fe68d90'
+          test "$(sha256sum roblox-games/mare-essentia/assets/animals/chicken.fbx | cut -d' ' -f1)" = 'e5d51fa328f466fc74290c3fa51d769c9b254d771a4b066dd7947bae899a7794'
       - if: github.event_name == 'pull_request'
-        run: node --test qa/company-roblox-dedicated-experience.test.mjs
+        # [강제 종료 진단] 동일 node:test 전체 시험을 직접 실행해 시작 기록을 즉시 출력한다.
+        run: node qa/company-roblox-dedicated-experience.test.mjs
       - name: Select exact owner publication targets
         id: targets
         env:
@@ -57,9 +74,28 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # [정체·중복 처리] 새 main이 이미 존재하면 지난 커밋의 등록·게시를 실행하지 않는다.
+          # 보안·라이선스/F0~F9 검사를 생략하지 않으며 최신 main 게시 요청은 그대로 검사한다.
+          if [[ "$EVENT_NAME" == 'push' || "$EVENT_NAME" == 'workflow_dispatch' ]]; then
+            git fetch --no-tags --depth=1 origin main
+            if [[ "$(git rev-parse HEAD)" != "$(git rev-parse FETCH_HEAD)" ]]; then
+              # [로블록스 배포 병목] 다른 웹게임의 main 커밋은 이 게임 게시를 무효화하지 않는다.
+              # 로블록스 소스/자산/게시 책임 파일이 바뀐 경우에만 오래된 후보를 건너뛴다.
+              # 게임 ID를 지정한 수동 실행은 다른 로블록스 게임의 main 커밋 때문에 건너뛰지 않는다(해당 게임 경로만 비교).
+              if [[ -n "$REQUESTED_GAME_ID" ]] && git diff --quiet HEAD FETCH_HEAD -- "roblox-games/$REQUESTED_GAME_ID/" assets/roblox/; then
+                echo "OWNER_STALE_MAIN_REVISION=UNCHANGED_ROBLOX_SOURCE"
+              elif git diff --quiet HEAD FETCH_HEAD -- roblox-games/ assets/roblox/ assets/shared/ assets/external/ .github/workflows/owner-roblox-dedicated-private-experiences.yml tools/company-roblox-dedicated-experience.mjs company-learning/platform-release-roadmap.json; then
+                echo "OWNER_STALE_MAIN_REVISION=UNCHANGED_ROBLOX_SOURCE"
+              else
+                echo "OWNER_STALE_MAIN_REVISION=SKIP_SUPERSEDED_SOURCE"
+                printf 'matrix={"include":[]}\ncount=0\n' >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+            fi
+          fi
           if [[ "$EVENT_NAME" == 'push' && "$BEFORE_SHA" =~ ^[0-9a-f]{40}$ && "$BEFORE_SHA" != '0000000000000000000000000000000000000000' ]]; then
             git fetch --no-tags --depth=1 origin "$BEFORE_SHA"
-            git diff --name-only "$BEFORE_SHA" HEAD -- roblox-games/ > /tmp/owner-changed-source.txt
+            git diff --name-only "$BEFORE_SHA" HEAD -- roblox-games/ .github/workflows/owner-roblox-dedicated-private-experiences.yml > /tmp/owner-changed-source.txt
           else
             : > /tmp/owner-changed-source.txt
           fi
@@ -68,17 +104,34 @@ jobs:
           const games=[
             {gameId:'cozy-island',gameName: '포근섬: 작은 왕국 키우기'},
             {gameId:'daechung-rpg',gameName: '포탈 알피지'},
-            {gameId:'horror-escape-room',gameName: '심야 대탈출'},
             {gameId:'fantasy-survival',gameName: '마력숲 생존기'},
           ];
           const requested=String(process.env.REQUESTED_GAME_ID||'').trim();
           if(requested&&!games.some(row=>row.gameId===requested))throw Error('OWNER_GAME_NOT_SUPPORTED');
           const changed=fs.readFileSync('/tmp/owner-changed-source.txt','utf8').split('\n').filter(Boolean);
-          const exact=games.filter(row=>changed.some(file=>file.startsWith('roblox-games/'+row.gameId+'/')));
+          const exact=games.filter(row=>changed.some(file=>file.startsWith('roblox-games/'+row.gameId+'/'))
+            ||(row.gameId==='fantasy-survival'&&changed.includes('.github/workflows/owner-roblox-dedicated-private-experiences.yml')));
           const selected=requested?games.filter(row=>row.gameId===requested):exact.length?exact:process.env.EVENT_NAME==='workflow_dispatch'?games.filter(row=>row.gameId!=='fantasy-survival'):[];
           fs.appendFileSync(process.env.GITHUB_OUTPUT,'matrix='+JSON.stringify({include:selected})+'\ncount='+selected.length+'\n');
           console.log('OWNER_DIRECT_SELECTED_GAMES='+selected.map(row=>row.gameId).join(','));
           NODE
+
+      - name: Roblox load smoke (compile + GameConfig runs end to end)
+        # 설정 파일의 로드 순서 오류·nil 인덱스는 서버·클라이언트를 함께 죽이므로 게시 전에 막는다.
+        if: github.event_name != 'pull_request' && steps.targets.outputs.count != '0'
+        env:
+          MATRIX_JSON: ${{ steps.targets.outputs.matrix }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/luau_bin
+          curl -fsSL -o /tmp/luau.zip https://github.com/luau-lang/luau/releases/download/0.700/luau-ubuntu.zip \
+            || curl -fsSL -o /tmp/luau.zip https://github.com/luau-lang/luau/releases/latest/download/luau-ubuntu.zip
+          unzip -q -o /tmp/luau.zip -d /tmp/luau_bin
+          chmod +x /tmp/luau_bin/luau /tmp/luau_bin/luau-compile
+          games=$(node -e "const m=JSON.parse(process.env.MATRIX_JSON);console.log((m.include||[]).map(r=>'roblox-games/'+r.gameId).join(' '))")
+          LUAU_BIN_DIR=/tmp/luau_bin node tools/roblox-luau-load-smoke.mjs $games
+          case " $games " in *roblox-games/fantasy-survival*) node tools/fantasy-asset-link-check.mjs;; esac
 
   publish:
     needs: contract
@@ -116,10 +169,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/rojo-bin
-          curl -fsSL --retry 3 --retry-delay 2 -o /tmp/rojo.zip https://github.com/rojo-rbx/rojo/releases/download/v7.7.0/rojo-7.7.0-linux-x86_64.zip
-          echo '22503e5839864f9d7c2171c48b536fc229f2cc4d8774c9cc149f60941d864073  /tmp/rojo.zip' | sha256sum -c -
-          unzip -q /tmp/rojo.zip -d /tmp/rojo-bin
-          chmod +x /tmp/rojo-bin/rojo
+          bash main/tools/install-rojo.sh /tmp/rojo-bin
 
       - name: Resolve existing dedicated target
         id: reuse
@@ -151,16 +201,136 @@ jobs:
           if(registeredDedicated&&!currentDedicated)console.log('ROBLOX_DEDICATED_TARGET_RECOVERED_FROM_REGISTRY=YES');
           NODE
 
-      # [마력숲 원본 등록] 기존 CC0 생산기를 재사용한다. 등록이 안 된 상태에서는
-      # 이번 Place 게시를 중단하고 원본 ID/해시를 main 병합용 PR로 보존한다.
+      # [마력숲 장비 종류 확장] 기존 네이티브 업로더를 재사용한다. 미등록 ID를 임의 배포하지 않는다.
+      - name: Register source-verified Forest weapons and armor
+        id: forest_gear
+        if: matrix.gameId == 'fantasy-survival'
+        working-directory: main
+        env:
+          ROBLOX_UNIVERSE_ID: ${{ steps.reuse.outputs.universe_id }}
+          ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_DEPLOY_API_KEY }}
+          ROBLOX_CREATOR_USER_ID: ${{ secrets.ROBLOX_CREATOR_USER_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$ROBLOX_UNIVERSE_ID" = '10773436325'
+          # [배포 인증] 키 부재를 Blender 설치 전 확인한다. 키 자체나 응답 원문은 기록하지 않는다.
+          if [ -z "${ROBLOX_OPEN_CLOUD_API_KEY:-}" ]; then
+            echo 'FOREST_DEPLOY_API_KEY_MISSING' >&2
+            exit 1
+          fi
+          # [기존 등록 보존] 원본 20종이 등록·바인딩된 경우 대량 Blender 설치/업로드를 반복하지 않는다.
+          # 실제 Universe 사용 권한은 이어지는 forest_grant 단계에서 매번 재검증한다.
+          if node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const registry=JSON.parse(fs.readFileSync('roblox-games/fantasy-survival/CC0-ASSET-REGISTRY.json','utf8'));
+          const ids=fs.readFileSync('roblox-games/fantasy-survival/shared/VisualAssetIds.luau','utf8');
+          const gear=registry.gearExpansionV1;
+          const models=Object.entries(gear?.models||{});
+          const ready=gear?.gameId==='fantasy-survival'&&gear?.universeId==='10773436325'
+            &&gear?.nativeRegistrationVerified===true&&gear?.modelCount===20&&models.length===20
+            &&models.every(([name,row])=>row.sourceVerified===true
+              &&row.nativeRegistrationVerified===true
+              &&row.universeId==='10773436325'
+              &&row.license==='CC0-1.0'&&/^[a-f0-9]{64}$/.test(String(row.sha256||''))
+              &&Number.isSafeInteger(row.assetId)&&row.assetId>0
+              &&new RegExp('\\b'+name+'\\s*=\\s*'+row.assetId+'\\b').test(ids));
+          process.exit(ready?0:1);
+          NODE
+          then
+            echo 'FOREST_GEAR_REGISTERED_IDS_REUSED_PENDING_LIVE_UNIVERSE_GRANT'
+          else
+            # [기존 제작 경로] 미등록 원본일 때만 기존 Blender/CC0 업로더 사용.
+            if ! command -v blender >/dev/null 2>&1; then
+              echo 'FOREST_BLENDER_INSTALL_STARTED'
+              if ! sudo DEBIAN_FRONTEND=noninteractive timeout 240 apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 install -y -qq --no-install-recommends blender python3-numpy; then
+                echo 'FOREST_PACKAGE_INDEX_REFRESH_STARTED'
+                sudo timeout 120 apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 update -qq
+                sudo DEBIAN_FRONTEND=noninteractive timeout 240 apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 install -y -qq --no-install-recommends blender python3-numpy
+              fi
+              echo 'FOREST_BLENDER_INSTALL_COMPLETED'
+            fi
+            node tools/baeksu-war-upload-meshes.mjs --register-forest-gear --game-id=fantasy-survival
+          fi
+
+      # [실물 등록 영속화] API 업로드 후 실패해도 이미 발급된 ID를 중복 업로드하지 않도록 main에 증거를 보존한다.
+      - name: Persist Forest registered model IDs in canonical sources
+        if: ${{ always() && matrix.gameId == 'fantasy-survival' && steps.forest_gear.outcome != 'skipped' }}
+        working-directory: main
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          registry='roblox-games/fantasy-survival/CC0-ASSET-REGISTRY.json'
+          if git diff --quiet -- "$registry"; then echo 'FOREST_GEAR_REGISTRATION_NO_CHANGES'; exit 0; fi
+          cp "$registry" /tmp/forest-gear-registered.json
+          git config user.name 'jaewoon-roblox-asset-register'
+          git config user.email 'actions@users.noreply.github.com'
+          # [기록] 기존 main 보호규칙을 지키고 소유 원본의 등록 증거는 검토 PR로 남긴다.
+          git fetch --no-tags origin main
+          git reset --hard origin/main
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const file='roblox-games/fantasy-survival/CC0-ASSET-REGISTRY.json';
+          const idsFile='roblox-games/fantasy-survival/shared/VisualAssetIds.luau';
+          const incoming=JSON.parse(fs.readFileSync('/tmp/forest-gear-registered.json','utf8'));
+          const current=JSON.parse(fs.readFileSync(file,'utf8'));
+          const newer=incoming.gearExpansionV1,old=current.gearExpansionV1;
+          if(!newer?.models||newer.gameId!=='fantasy-survival'||newer.universeId!=='10773436325')
+            throw Error('FOREST_GEAR_RECEIPT_UNVERIFIED');
+          const entries={...(old?.models||{})};
+          for(const [name,row] of Object.entries(newer.models)){
+            const prev=entries[name];
+            if(prev&&(prev.sha256!==row.sha256||prev.sourceArchive!==row.sourceArchive||
+                (prev.assetId&&row.assetId&&prev.assetId!==row.assetId)))
+              throw Error('FOREST_GEAR_RECEIPT_CONFLICT:'+name);
+            entries[name]={...prev,...row};
+          }
+          if(Object.keys(entries).length>20)throw Error('FOREST_GEAR_UNEXPECTED_EXTRA_MODELS');
+          const complete=Object.keys(entries).length===20 && Object.values(entries).every(row=>
+            Number.isSafeInteger(row.assetId)&&row.assetId>0&&row.nativeRegistrationVerified===true&&
+            row.universeUseGrantVerified===true);
+          current.gearExpansionV1={
+            ...old,...newer,models:entries,
+            nativeRegistrationVerified:complete,universeUseGrantVerified:complete,
+            runtimeVerified:false,
+            status:complete?'REGISTERED_AND_UNIVERSE_USE_GRANTED_PENDING_RUNTIME':'PARTIAL_REGISTRATION_PENDING',
+          };
+          fs.writeFileSync(file,JSON.stringify(current,null,2)+'\n');
+          if(complete){
+            let lua=fs.readFileSync(idsFile,'utf8');
+            const missing=[];
+            for(const [key,row] of Object.entries(entries)){
+              const match=lua.match(new RegExp('^\\s*'+key+'\\s*=\\s*(\\d+)\\s*,?\\s*$','m'));
+              if(match&&Number(match[1])!==row.assetId)
+                throw Error('FOREST_GEAR_ASSET_ID_CONFLICT:'+key);
+              if(!match)missing.push(' '+key+'='+row.assetId+',');
+            }
+            if(!/}\s*$/.test(lua))throw Error('FOREST_GEAR_LUA_INVALID');
+            lua=lua.replace(/}\s*$/,missing.join('\n')+(missing.length?'\n':'')+'}\n');
+            fs.writeFileSync(idsFile,lua);
+          }
+          NODE
+          git add "$registry" roblox-games/fantasy-survival/shared/VisualAssetIds.luau
+          if git diff --cached --quiet; then echo 'FOREST_GEAR_REGISTRATION_ALREADY_PERSISTED'; exit 0; fi
+          branch="asset/fantasy-gear-${GITHUB_RUN_ID}"
+          git switch -c "$branch"
+          git commit -m 'assets(fantasy-survival): persist CC0 equipment upload IDs and exact Universe grants'
+          git push origin "HEAD:refs/heads/$branch"
+          gh pr create --base main --head "$branch" \
+            --title '마력숲 실물 장비 원본 등록 ID 검토' \
+            --body '검증된 원본 해시·라이선스·Asset ID·Universe 권한 승인 결과를 검토 후 main에 반영한다. 기존 저장과 장비 규칙은 변경하지 않는다.'
+          echo 'FOREST_GEAR_MODEL_IDS_PENDING_PR_REVIEW'
+
+      # [12개 개별 원화] 기존 비공개 게임의 자산 등록/권한 승인기를 직접 확장한다.
+      # 하나의 그림을 잘라 쓰지 않으며, 미인증 이미지 ID는 게임에 바인딩하지 않는다.
       - name: Register approved Forest village originals through the existing asset pipeline
         if: matrix.gameId == 'fantasy-survival'
         working-directory: main
         env:
           ROBLOX_UNIVERSE_ID: ${{ steps.reuse.outputs.universe_id }}
-          ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_OPEN_CLOUD_API_KEY }}
-          ROBLOX_ROBLOSECURITY: ${{ secrets.ROBLOX_ROBLOSECURITY }}
-          ROBLOX_SECURITY_COOKIE: ${{ secrets.ROBLOX_SECURITY_COOKIE }}
+          ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_DEPLOY_API_KEY }}
           ROBLOX_CREATOR_USER_ID: ${{ secrets.ROBLOX_CREATOR_USER_ID }}
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -172,9 +342,15 @@ jobs:
           const registry=JSON.parse(fs.readFileSync('roblox-games/fantasy-survival/CC0-ASSET-REGISTRY.json','utf8'));
           const ids=fs.readFileSync('roblox-games/fantasy-survival/shared/VisualAssetIds.luau','utf8');
           const village=registry.villagePrefabs;
-          if(village?.sourceVerified!==true||Object.keys(village.models||{}).length!==10)
+          if(village?.sourceVerified!==true||Object.keys(village.models||{}).length!==24)
             throw Error('FOREST_VILLAGE_APPROVED_SOURCE_SET_REQUIRED');
-          const valid=village.registrationVerified===true&&Object.entries(village.models).every(([role,row])=>
+          const cape=registry.capePrefab;
+          const capeReady=cape?.sourceVerified===true&&cape.registrationVerified===true
+            &&cape.license==='PROJECT_ORIGINAL'&&cape.hemTearCount===4
+            &&cape.clothBones===3&&cape.length==='HIP_LENGTH'
+            &&Number.isSafeInteger(cape.assetId)&&cape.assetId>0
+            &&ids.includes('wornCape='+cape.assetId);
+          const valid=capeReady&&village.registrationVerified===true&&Object.entries(village.models).every(([role,row])=>
             Number.isSafeInteger(row.assetId)&&row.assetId>0
             &&ids.includes(role+'='+row.assetId));
           process.exit(valid?0:1);
@@ -184,46 +360,58 @@ jobs:
             exit 0
           fi
           # 열려 있는 등록 PR을 중복 실행하거나 외부 자산을 중복 업로드하지 않는다.
-          if [[ "$(gh pr list --state open --head asset/fantasy-village-originals --json number --jq 'length')" != "0" ]]; then
+          if [[ "$(gh pr list --state open --head asset/fantasy-worn-cape-rigged --json number --jq 'length')" != "0" ]]; then
             echo "FOREST_VILLAGE_REGISTRATION_PR_PENDING"
             exit 1
           fi
+          # 기존 원본 등록 경로에서만 네 개의 CC0 완성 집 메시를 변환한다.
+          # [원본 Blender GLB 변환] Ubuntu Blender는 glTF 내보내기에서
+          # NumPy를 요구한다. 존재하는 Blender만 검사하면 모듈 부족으로 실패한다.
+          if ! command -v blender >/dev/null 2>&1 || ! dpkg-query -W -f='${Status}' python3-numpy 2>/dev/null | grep -qx 'install ok installed'; then
+            sudo apt-get update -qq
+            sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq blender python3-numpy
+          fi
           python3 tools/baeksu-war-author-meshes.py -- /tmp/forest-village-assets --game-id=fantasy-survival
           node tools/baeksu-war-upload-meshes.mjs /tmp/forest-village-assets /tmp/forest-village-receipt.json --game-id=fantasy-survival
-          # 기존 모델 ID를 보존하고 새로 등록된 10종만 추가됐는지 재검사한다.
+          # 기존 모델 ID를 보존하고 새 모델을 등록하고 기존 10종 원본 ID가 보존됐는지 재검사한다.
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           const registry=JSON.parse(fs.readFileSync('roblox-games/fantasy-survival/CC0-ASSET-REGISTRY.json','utf8'));
           const village=registry.villagePrefabs;
           const ids=fs.readFileSync('roblox-games/fantasy-survival/shared/VisualAssetIds.luau','utf8');
-          if(village?.registrationVerified!==true||Object.keys(village.models||{}).length!==10
+          const cape=registry.capePrefab;
+          if(village?.registrationVerified!==true||Object.keys(village.models||{}).length!==24
             ||!Object.entries(village.models).every(([role,row])=>
               Number.isSafeInteger(row.assetId)&&row.assetId>0
-              &&row.sourceSha256===row.sha256&&ids.includes(role+'='+row.assetId)))
-            throw Error('FOREST_VILLAGE_REGISTRATION_PROOF_INCOMPLETE');
-          console.log('FOREST_VILLAGE_REGISTERED_MODELS='+Object.keys(village.models).length);
+              &&(row.sourceFile.endsWith('.zip')?(/^[a-f0-9]{64}$/.test(row.sha256)&&row.sha256!==row.sourceSha256):row.sourceSha256===row.sha256)
+              &&ids.includes(role+'='+row.assetId))
+            ||cape?.registrationVerified!==true||cape.hemTearCount!==4
+            ||cape.clothBones!==3||cape.length!=='HIP_LENGTH'
+            ||!Number.isSafeInteger(cape.assetId)||cape.assetId<1
+            ||!ids.includes('wornCape='+cape.assetId))
+            throw Error('FOREST_WORN_CAPE_OR_VILLAGE_REGISTRATION_PROOF_INCOMPLETE');
+          console.log('FOREST_WORN_CAPE_REGISTERED_ID='+cape.assetId);
           NODE
           git config user.name 'jaewoon-roblox-asset-register'
           git config user.email 'actions@users.noreply.github.com'
-          git switch -c asset/fantasy-village-originals
+          git switch -c asset/fantasy-worn-cape-rigged
           git add roblox-games/fantasy-survival/CC0-ASSET-REGISTRY.json roblox-games/fantasy-survival/shared/VisualAssetIds.luau
-          git commit -m 'assets(fantasy-survival): register 10 verified village originals'
-          git push origin HEAD:asset/fantasy-village-originals
-          gh pr create --base main --head asset/fantasy-village-originals \
-            --title '마력숲 CC0 마을 건물 원본 10종 등록' \
-            --body '기존 검증된 CC0 원본 등록기로 발급받은 자산 ID와 해시를 반영한다. main 병합 및 Universe 자산 사용 권한 검증 전에는 게시하지 않는다.'
+          git commit -m 'assets(fantasy-survival): register owned tattered red cape mesh'
+          git push origin HEAD:asset/fantasy-worn-cape-rigged
+          gh pr create --base main --head asset/fantasy-worn-cape-rigged \
+            --title '마력숲 프로젝트 원본 헤진 붉은 망토 메시 등록' \
+            --body '기존 승인된 원본 메시를 직접 수정한 4곳 찢어진 망토다. 소유/해시 및 Universe 권한 검사 후 기존 Place에 반영한다.'
           echo "FOREST_VILLAGE_REGISTRATION_AWAIT_MAIN_MERGE"
           # 새 등록은 반드시 검증된 main 소스에서만 Place에 반영한다.
           exit 1
 
       - name: Grant original Forest models to the existing private Universe
+        id: forest_grant
         if: matrix.gameId == 'fantasy-survival'
         working-directory: main
         env:
           ROBLOX_UNIVERSE_ID: ${{ steps.reuse.outputs.universe_id }}
-          ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_OPEN_CLOUD_API_KEY }}
-          ROBLOX_ROBLOSECURITY: ${{ secrets.ROBLOX_ROBLOSECURITY }}
-          ROBLOX_SECURITY_COOKIE: ${{ secrets.ROBLOX_SECURITY_COOKIE }}
+          ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_DEPLOY_API_KEY }}
         shell: bash
         run: |
           set -euo pipefail
@@ -255,16 +443,34 @@ jobs:
           // [초원 마을] 기존 원본 에셋 사용 권한 검증을 동일한 공식 검수 단계에서 수행한다.
           const village=registry.villagePrefabs;
           if(village?.sourceVerified===true){
-            if(village.registrationVerified!==true||Object.keys(village.models||{}).length!==10)
+            if(village.registrationVerified!==true||Object.keys(village.models||{}).length!==24)
               throw Error('OWNER_FOREST_VILLAGE_MODEL_REGISTRATION_REQUIRED');
             const manifest=JSON.parse(fs.readFileSync('assets/shared/party/sources.json','utf8'));
+            const priority=JSON.parse(fs.readFileSync('assets/external/simple-rpg/priority-v1/manifest.json','utf8'));
             const villageIds=Object.entries(village.models).map(([role,row])=>{
-              const original=(manifest.records||[]).find(entry=>entry.file===row.sourceFile);
-              if(!original||original.license!=='CC0-1.0'||row.license!=='CC0-1.0'
-                ||original.sha256!==row.sourceSha256||row.sha256!==row.sourceSha256
-                ||row.licenseEvidence!=='https://kenney.nl/assets/fantasy-town-kit'
+              const completeHouse=row.sourceFile?.startsWith('assets/external/simple-rpg/priority-v1/')&&row.sourceFile.endsWith('.zip');
+              const completeWell=role==='villageWell'
+                &&row.sourceFile==='assets/shared/party/village-well.glb';
+              const original=completeHouse
+                ?(priority.packs||[]).find(entry=>row.sourceFile==='assets/external/simple-rpg/priority-v1/'+entry.file)
+                :completeWell
+                  ?{sha256:sha(fs.readFileSync(row.sourceFile)),license:'CC0-1.0'}
+                  :(manifest.records||[]).find(entry=>entry.file===row.sourceFile);
+              const originalDigest=original?.sha256;
+              const wellEvidence='https://www.innerscene.com/tools/library/3d-parts/low-poly-medieval-well-7f4acee5';
+              const provenanceValid=completeHouse
+                ?original?.licenseDeclared==='CC0-1.0'
+                  &&original?.licenseSourceUrl==='https://opengameart.org/content/medieval-house-pack'
+                  &&/^[a-f0-9]{64}$/.test(row.sha256)&&row.sha256!==row.sourceSha256
+                :completeWell
+                  ?original?.license==='CC0-1.0'&&row.sha256===row.sourceSha256
+                    &&row.licenseEvidence===wellEvidence
+                    &&row.sourceModel==='low-poly-medieval-well.glb'
+                  :original?.license==='CC0-1.0'&&row.sha256===row.sourceSha256
+                    &&row.licenseEvidence==='https://kenney.nl/assets/fantasy-town-kit';
+              if(!original||!provenanceValid||row.license!=='CC0-1.0'
+                ||originalDigest!==row.sourceSha256||row.licenseEvidence!==(completeHouse?original.licenseSourceUrl:completeWell?wellEvidence:'https://kenney.nl/assets/fantasy-town-kit')
                 ||!Number.isSafeInteger(row.assetId)||row.assetId<1
-                ||!row.sourceFile?.startsWith('assets/shared/party/')
                 ||row.sourceFile.includes('..')||sha(fs.readFileSync(row.sourceFile))!==row.sourceSha256
                 ||!new RegExp('\\b'+role+'\\s*=\\s*'+row.assetId+'\\b').test(ids))
                 throw Error('OWNER_FOREST_VILLAGE_MODEL_BINDING_INVALID:'+role);
@@ -272,56 +478,141 @@ jobs:
             });
             selected.push(...villageIds);
           }
-          const assetIds=selected;
+          // [망토 원본] 기존 게시 권한 검수와 동일하게 실제 등록된 소유 모델만 Universe에 허용한다.
+          const cape=registry.capePrefab;
+          if(cape?.sourceVerified===true){
+            if(cape.registrationVerified!==true||cape.license!=='PROJECT_ORIGINAL'||cape.hemTearCount!==4
+              ||cape.clothBones!==3||cape.length!=='HIP_LENGTH'
+              ||cape.sourceFile!=='roblox-games/fantasy-survival/assets/worn-cape.obj'
+              ||sha(fs.readFileSync(cape.sourceFile))!==cape.sourceSha256
+              ||!Number.isSafeInteger(cape.assetId)||cape.assetId<1
+              ||!new RegExp('\\b'+'wornCape'+'\\s*=\\s*'+cape.assetId+'\\b').test(ids))
+              throw Error('OWNER_FOREST_WORN_CAPE_REGISTRATION_REQUIRED');
+            selected.push(cape.assetId);
+          }
+          // [승인된 기존 장비] 원본 모델 출처와 ID를 보존하고 동일 Universe에만 사용권을 요청한다.
+          const gears=registry.gearExpansionV1;
+          if(!gears||gears.gameId!=='fantasy-survival'||gears.universeId!==String(process.env.ROBLOX_UNIVERSE_ID)
+            ||gears.license!=='CC0-1.0'||gears.sourceVerified!==true
+            ||gears.nativeRegistrationVerified!==true||gears.universeUseGrantVerified!==true
+            ||gears.modelCount!==20||Object.keys(gears.models||{}).length!==20)
+            throw Error('OWNER_FOREST_GEAR_SOURCE_PROVENANCE_REQUIRED');
+          for(const [name,row] of Object.entries(gears.models)){
+            if(!/^gear_[a-z0-9_]+$/.test(name)||row.license!=='CC0-1.0'
+              ||row.sourceVerified!==true||row.nativeRegistrationVerified!==true
+              ||row.universeUseGrantVerified!==true||row.universeId!==gears.universeId
+              ||row.licenseEvidence!==gears.licenseSources?.[row.sourceArchive]
+              ||row.sourceArchiveSha256!==gears.sourcePacks?.[row.sourceArchive]
+              ||!/^[a-f0-9]{64}$/.test(row.sha256||'')
+              ||!Number.isSafeInteger(row.assetId)||row.assetId<1
+              ||!new RegExp('\\b'+name+'\\s*=\\s*'+row.assetId+'\\b').test(ids))
+              throw Error('OWNER_FOREST_GEAR_MODEL_BINDING_INVALID:'+name);
+            selected.push(row.assetId);
+          }
+          // [승인된 Quaternius 아이템] 등록표를 그대로 사용하되 권한은 아래 공식 API로 다시 확인한다.
+          const itemPack=registry.itemPackV1;
+          if(itemPack?.license!=='CC0-1.0'||itemPack.author!=='Quaternius'
+            ||itemPack.licenseEvidence!=='https://quaternius.com/packs/ultimaterpg.html'
+            ||!itemPack.assetIds)throw Error('OWNER_FOREST_ITEM_PACK_SOURCE_REQUIRED');
+          for(const [name,rawId] of Object.entries(itemPack.assetIds)){
+            const id=Number(rawId);
+            if(!/^item_[a-z0-9_]+$/.test(name)||!Number.isSafeInteger(id)||id<1
+              ||!new RegExp('\\b'+name+'\\s*=\\s*'+id+'\\b').test(ids))
+              throw Error('OWNER_FOREST_ITEM_MODEL_BINDING_INVALID:'+name);
+            selected.push(id);
+          }
+          // [원본 장착 도구·방패] 승인 SHA/CC0와 실제 등록 ID가 일치할 때만 권한을 요청한다.
+          const extra=registry.villageExtraV2;
+          if(extra?.universeId!==String(process.env.ROBLOX_UNIVERSE_ID)||extra.license!=='CC0-1.0')
+            throw Error('OWNER_FOREST_VILLAGE_GEAR_SOURCE_REQUIRED');
+          for(const name of ['vxToolAxe','vxShieldA','vxShieldB','vxShieldC','vxShieldD']){
+            const row=extra.models?.[name],id=Number(row?.assetId);
+            if(!row||row.license!=='CC0-1.0'||row.universeUseGrantVerified!==true
+              ||!/^https:\/\//.test(row.licenseEvidence||'')
+              ||!/^[a-f0-9]{64}$/.test(row.sha256||'')||row.sha256!==row.importedSourceHash
+              ||!/^roblox-games\/fantasy-survival\/assets\/village-extra2\/[a-z0-9-]+\.glb$/.test(row.path||'')
+              ||sha(fs.readFileSync(row.path))!==row.sha256
+              ||!Number.isSafeInteger(id)||id<1
+              ||!new RegExp('\\b'+name+'\\s*=\\s*'+id+'\\b').test(ids))
+              throw Error('OWNER_FOREST_VILLAGE_GEAR_MODEL_INVALID:'+name);
+            selected.push(id);
+          }
+          const assetIds=[...new Set(selected)];
           if(assetIds.length){
-            // Verified CC0 models still require explicit Roblox Universe grants.
-            // An owner-authenticated cookie is an official alternative to an API
-            // key without asset-permissions:write; never skip grant verification.
+            // [공식 권한] 원본이 실제 체험에서 거부되면 게시하지 않는다.
+            // Roblox API의 건별 성공 ID를 20개 단위로 검증해 대량 요청도 누락 없이 처리한다.
             const url='https://apis.roblox.com/asset-permissions-api/v1/assets/permissions';
-            const body=JSON.stringify({subjectType:'Universe',subjectId:String(process.env.ROBLOX_UNIVERSE_ID),
-              action:'Use',requests:assetIds.map(assetId=>({assetId,grantToDependencies:true}))});
             const apiKey=String(process.env.ROBLOX_OPEN_CLOUD_API_KEY||'').trim();
-            const ownerRaw=String(process.env.ROBLOX_ROBLOSECURITY||process.env.ROBLOX_SECURITY_COOKIE||'').trim();
-            if(!apiKey&&!ownerRaw)throw new Error('ROBLOX_CC0_GRANT_OWNER_CREDENTIAL_REQUIRED');
-            const request=async headers=>fetch(url,{method:'PATCH',headers,body,signal:AbortSignal.timeout(30000)});
-            const decode=async result=>result.json().catch(()=>({}));
-            const complete=(result,answer)=>{
+            if(!apiKey)throw new Error('ROBLOX_CC0_GRANT_OPEN_CLOUD_API_KEY_REQUIRED');
+            for(let offset=0;offset<assetIds.length;offset+=20){
+              const batch=assetIds.slice(offset,offset+20);
+              const body=JSON.stringify({subjectType:'Universe',subjectId:String(process.env.ROBLOX_UNIVERSE_ID),
+                action:'Use',requests:batch.map(assetId=>({assetId,grantToDependencies:true}))});
+              const grant=await fetch(url,{method:'PATCH',
+                headers:{'x-api-key':apiKey,'content-type':'application/json'},
+                body,signal:AbortSignal.timeout(30000)});
+              const answer=await grant.json().catch(()=>({}));
               const granted=new Set(Array.isArray(answer?.successAssetIds)?answer.successAssetIds.map(String):[]);
-              return result?.ok===true
-                &&(!Array.isArray(answer?.errors)||answer.errors.length===0)
-                &&assetIds.every(assetId=>granted.has(String(assetId)));
-            };
-            let grant=null,answer=null,authority='API_KEY';
-            if(apiKey){
-              grant=await request({'x-api-key':apiKey,'content-type':'application/json'});
-              answer=await decode(grant);
-            }
-            if((!grant||grant.status===403)&&!complete(grant,answer)&&ownerRaw){
-              // Roblox validates the owner and issues the CSRF challenge.
-              const cookie=ownerRaw.includes('.ROBLOSECURITY=')?ownerRaw:'.ROBLOSECURITY='+ownerRaw+';';
-              let headers={'content-type':'application/json',cookie};
-              grant=await request(headers);
-              if(grant.status===403){
-                const csrf=grant.headers.get('x-csrf-token');
-                if(csrf){
-                  headers={...headers,'x-csrf-token':csrf};
-                  grant=await request(headers);
-                }
+              if(grant.ok!==true||Array.isArray(answer?.errors)&&answer.errors.length>0
+                ||!batch.every(assetId=>granted.has(String(assetId)))){
+                // 공개 로그에는 오류 코드만 기록한다. 키·응답 본문은 노출하지 않는다.
+                const reason=String(answer?.error?.code||answer?.errors?.[0]?.code||'UNSPECIFIED')
+                  .replace(/[^A-Za-z0-9_]/g,'_').slice(0,64);
+                console.error('ROBLOX_CC0_UNIVERSE_GRANT_DENIAL_CODE='+reason);
+              // [실패 증거] 수신한 거부 코드만 작업 출력에 남긴다. 인증 키와 응답 원문은 제외한다.
+              fs.appendFileSync(process.env.GITHUB_OUTPUT,'denial_code='+reason+'\ndenial_http='+grant.status+'\n');
+                if(grant.status===403)console.error('ROBLOX_CC0_GRANT_RIGHTS_REQUIRED=ASSET_PERMISSIONS_WRITE_AND_ASSET_SUBJECT_ACCESS');
+                throw Error('ROBLOX_CC0_UNIVERSE_GRANT_INCOMPLETE_HTTP_'+grant.status);
               }
-              answer=await decode(grant);
-              authority='OWNER_COOKIE_CSRF';
+              console.log('ROBLOX_CC0_UNIVERSE_GRANT_BATCH_ACCEPTED='+batch.length);
             }
-            if(!complete(grant,answer)){
-              // Do not log response bodies or auth material.
-              const reason=String(answer?.error?.code||answer?.errors?.[0]?.code||'UNSPECIFIED')
-                .replace(/[^A-Za-z0-9_]/g,'_').slice(0,64);
-              console.error('ROBLOX_CC0_UNIVERSE_GRANT_DENIAL_CODE='+reason);
-              if(grant?.status===403)console.error('ROBLOX_CC0_GRANT_RIGHTS_REQUIRED=ASSET_PERMISSIONS_WRITE_AND_ASSET_SUBJECT_ACCESS');
-              throw new Error('ROBLOX_CC0_UNIVERSE_GRANT_INCOMPLETE_HTTP_'+(grant?.status||0));
-            }
-            console.log('ROBLOX_CC0_UNIVERSE_GRANT_AUTHORITY='+authority);
+            console.log('ROBLOX_CC0_UNIVERSE_GRANT_AUTHORITY=API_KEY');
             console.log('ROBLOX_CC0_UNIVERSE_GRANT_ACCEPTED='+assetIds.length);
           }else console.log('ROBLOX_CC0_UNIVERSE_GRANT=NO_REGISTERED_ACTOR_USE');
+          NODE
+
+      # [실제 권한 거부 기록] 이 작업이 실패해도 기존 게시 증거 경로를 유지한다.
+      # 성공으로 바꾸지 않으며, company-runtime은 이 결과를 REPAIR_REQUIRED로 저장한다.
+      - name: Record failed Forest Universe grant in canonical publication evidence
+        if: ${{ failure() && matrix.gameId == 'fantasy-survival' && steps.forest_grant.outcome == 'failure' }}
+        env:
+          GAME_ID: ${{ matrix.gameId }}
+          GAME_NAME: ${{ matrix.gameName }}
+          OWNER_UNIVERSE_ID: ${{ steps.reuse.outputs.universe_id }}
+          OWNER_PLACE_ID: ${{ steps.reuse.outputs.place_id }}
+          GRANT_DENIAL_CODE: ${{ steps.forest_grant.outputs.denial_code }}
+          GRANT_HTTP_STATUS: ${{ steps.forest_grant.outputs.denial_http }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs=require('node:fs');
+          const gameId=String(process.env.GAME_ID||'');
+          const universeId=String(process.env.OWNER_UNIVERSE_ID||'');
+          const placeId=String(process.env.OWNER_PLACE_ID||'');
+          if(gameId!=='fantasy-survival'||universeId!=='10773436325'
+            ||!/^[1-9][0-9]*$/.test(placeId))throw Error('FOREST_GRANT_FAILURE_TARGET_UNVERIFIED');
+          const denial=String(process.env.GRANT_DENIAL_CODE||'UNSPECIFIED')
+            .replace(/[^A-Za-z0-9_]/g,'_').slice(0,64);
+          const status=String(process.env.GRANT_HTTP_STATUS||'UNKNOWN')
+            .replace(/[^0-9]/g,'').slice(0,3)||'UNKNOWN';
+          const root='/tmp/roblox-dedicated';
+          const target=root+'/'+gameId+'.result.json';
+          fs.mkdirSync(root,{recursive:true});
+          if(fs.existsSync(target))throw Error('FOREST_GRANT_FAILURE_EVIDENCE_ALREADY_EXISTS');
+          const report={
+            version:1,gameId,gameName:String(process.env.GAME_NAME||''),
+            sourceRevision:process.env.GITHUB_SHA,
+            universeId,placeId,reusedTarget:true,created:false,configured:false,
+            private:false,published:false,pass:false,versionNumber:null,
+            stage:'ASSET_UNIVERSE_GRANT',
+            error:'ROBLOX_CC0_UNIVERSE_GRANT_DENIED_'+denial,
+            failureSignature:'ROBLOX_CC0_UNIVERSE_GRANT_HTTP_'+status,
+            checkedAt:new Date().toISOString(),
+            authority:'owner-dedicated-roblox-experience-bootstrap',
+          };
+          fs.writeFileSync(target,JSON.stringify(report,null,2)+'\n');
+          console.log('FOREST_GRANT_FAILURE_EVIDENCE=FAILED_NOT_PUBLISHED:'+denial);
           NODE
 
       - name: Build exact current main Roblox place
@@ -348,9 +639,7 @@ jobs:
           GAME_NAME: ${{ matrix.gameName }}
           REUSE_UNIVERSE_ID: ${{ steps.reuse.outputs.universe_id }}
           REUSE_PLACE_ID: ${{ steps.reuse.outputs.place_id }}
-          ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_OPEN_CLOUD_API_KEY }}
-          ROBLOX_ROBLOSECURITY: ${{ secrets.ROBLOX_ROBLOSECURITY }}
-          ROBLOX_SECURITY_COOKIE: ${{ secrets.ROBLOX_SECURITY_COOKIE }}
+          ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_DEPLOY_API_KEY }}
         shell: bash
         run: |
           set -euo pipefail
@@ -438,9 +727,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git fetch --no-tags origin "$COMPANY_RUNTIME_BRANCH"
-          git reset --hard "origin/$COMPANY_RUNTIME_BRANCH"
-          node <<'NODE'
+          # [동시 저장 충돌 복구] 공용 상태 파일을 재기준화한 뒤 기존 게시 결과를 다시 적용한다.
+          # 충돌한 이전 커밋을 재베이스하지 않아 다른 게임 진행을 덮어쓰지 않는다.
+          git config user.name 'jaewoon-roblox-dedicated'
+          git config user.email 'actions@users.noreply.github.com'
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            git fetch --no-tags origin "$COMPANY_RUNTIME_BRANCH"
+            git reset --hard "origin/$COMPANY_RUNTIME_BRANCH"
+            node <<'NODE'
           const fs=require('fs'),path=require('path');
           const q=JSON.parse(fs.readFileSync('development-queue.json','utf8'));
           const registryPath='roblox-dedicated-targets.json';
@@ -639,17 +933,22 @@ jobs:
           fs.writeFileSync(registryPath,JSON.stringify(registry,null,2)+'\n');
           fs.writeFileSync('/tmp/roblox-dedicated-failures.json',JSON.stringify(failures,null,2)+'\n');
           NODE
-          git config user.name 'jaewoon-roblox-dedicated'
-          git config user.email 'actions@users.noreply.github.com'
-          git add development-queue.json roblox-dedicated-targets.json
-          if ! git diff --cached --quiet; then
+            git add development-queue.json roblox-dedicated-targets.json
+            if git diff --cached --quiet; then
+              echo "ROBLOX_DEDICATED_PERSIST_NO_CHANGE=YES"
+              break
+            fi
             git commit -m 'runtime: persist dedicated private Roblox experiences [skip ci]'
-            for i in 1 2 3 4 5; do
-              git push origin HEAD:"$COMPANY_RUNTIME_BRANCH" && break
-              git fetch --no-tags origin "$COMPANY_RUNTIME_BRANCH"
-              git rebase "origin/$COMPANY_RUNTIME_BRANCH"
-            done
-          fi
+            if git push origin HEAD:"$COMPANY_RUNTIME_BRANCH"; then
+              echo "ROBLOX_DEDICATED_PERSIST_SUCCESS_ATTEMPT=$i"
+              break
+            fi
+            if [[ "$i" -eq 10 ]]; then
+              echo 'ROBLOX_DEDICATED_PERSIST_CONCURRENT_WRITE_RETRY_EXHAUSTED' >&2
+              exit 1
+            fi
+            sleep 1
+          done
 
       - name: Require selected owner publications
         shell: bash

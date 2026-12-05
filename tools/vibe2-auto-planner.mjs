@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { discoverExistingRobloxGames } from './company-development-queue-reconcile.mjs';
-import { ownerDevelopmentHeld, synchronizeOwnerDevelopmentHolds, webSourceRetiredInCatalog } from './vibe2-queue-control.mjs';
+import { ownerDevelopmentHeld, synchronizeOwnerDevelopmentHolds, webSourceRetiredInCatalog, recoverStaleRunningReservations } from './vibe2-queue-control.mjs';
 import {resolveActiveOwnerPolicy} from './company-policy-steward.mjs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -852,8 +852,15 @@ function ownerResumableCatalogGame(game={}){
 }
 function focusedCaretakerPolicy(repoRoot=process.cwd()){
   const policy=centralPresentationPolicy(repoRoot)?.developmentLifecycleMachine?.focusedDevelopmentCaretakers||{};
+  // [오너 집중 개발] 최신 중앙정책의 목표·최대 슬롯을 그대로 검증한다. 과거 고정 슬롯 수로 재해석하지 않는다.
+  // 지정된 게임만 원래 승인된 플랫폼으로 작업하고 미배정 슬롯을 임의로 채우지 않는다.
+  const selectedIds=Array.isArray(policy.ownerFocusedGameIds)?policy.ownerFocusedGameIds:[];
+  const target=Number(policy.targetFocusedGames),max=Number(policy.maxFocusedGames);
   if(policy.enabled===true&&policy.completionPursuit?.enabled===true
-    &&(policy.targetFocusedGames!==3||policy.maxFocusedGames!==3||new Set(policy.ownerFocusedGameIds||[]).size!==3||policy.ownerFocusedGameIds.length!==3))throw new Error('FOCUSED_BUILD_COMPLETION_REQUIRES_THREE_DISTINCT_GAMES');
+    &&(!Number.isSafeInteger(target)||!Number.isSafeInteger(max)||target<1||max<target
+      ||selectedIds.length<1||selectedIds.length>target||selectedIds.length>max
+      ||new Set(selectedIds).size!==selectedIds.length))
+    throw new Error('FOCUSED_BUILD_COMPLETION_OWNER_SELECTION_INVALID');
   const platforms=policy.ownerFocusedGamePlatforms||{};
   const ownerIds=new Set((Array.isArray(policy.ownerFocusedGameIds)?policy.ownerFocusedGameIds:[]).map(clean).filter(Boolean));
   if(policy.enabled===true&&policy.focusScope==='OWNER_EXACT_GAME_AND_PLATFORM_ONLY'){
@@ -964,6 +971,8 @@ function isWeatherPresentationPilot(project={},repoRoot=process.cwd()){
   return contract?.enabled===true&&clean(first.gameId)===clean(project.gameId)&&['unity','roblox','web'].includes(clean(project.engine).toLowerCase());
 }
 function isAutonomousProductionTarget(project={},repoRoot=process.cwd()){
+  // [오너 웹 자동개발 중지] 기존 웹게임의 수동 수정 권한은 건드리지 않고 자율 기획만 제외한다.
+  if(project.engine==='web'&&process.env.VIBE2_WEB_AUTO_DEV_DISABLED==='1')return false;
   const policy=centralPresentationPolicy(repoRoot);
   const ownerScope=resolveActiveOwnerPolicy(policy,{allowMissing:true});
   if(policy?.status==='OWNER_DIRECT_LOCKED'&&!ownerScope)throw new Error('VIBE2_APPROVED_OWNER_SCOPE_REQUIRED');
@@ -3006,7 +3015,7 @@ function applyRobloxF0PreflightRepairDirective(directive,project,platformLane){
   };
 }
 
-function applyRobloxQualityRepairDirective(directive,project,platformLane){
+function applyRobloxQualityRepairDirective(directive,project,platformLane,repoRoot=process.cwd()){
   if(platformLane!=='roblox'||project.queueRobloxQualityBuildUpRequired!==true)return directive;
   const studioQualityFailure=project.queueRobloxQualityBuildUpEvidence||null;
   const packageFailure=studioQualityFailure?.authority==='roblox-package-asset-binding-failure';
@@ -3018,8 +3027,27 @@ function applyRobloxQualityRepairDirective(directive,project,platformLane){
     :contractFailure?'current approved design and source contract failure requires actual source repair; preserve gameplay rules and use the existing design flow for unresolved conflicts'
     :f0Failure?'current source F0 design-bound gameplay gaps require source repair before real runtime testing'
     :'current source Studio product-quality failure requires source repair before another observation';
+  // [자동 개선 판단 갱신] 동일 소스의 기존 BUILD_UP 지시를 재사용해도 신규 실측 실패가 우선한다.
+  // 기존 검증된 책임 소스 선택만 재사용하며, 실패 원인을 확인했다고 주장하거나 새 쓰기 권한을 만들지 않는다.
+  const previousQuality=directive.robloxHolisticQualityPlan;
+  const repairFiles=previousQuality?robloxQualityRepairFiles(project,repoRoot):[];
+  const work=previousQuality?.autonomousWorkUnit||{};
+  const qualityPlan=previousQuality?{
+    ...previousQuality,
+    autonomousWorkUnit:{
+      ...work,id:'CURRENT_CAUSAL_FAILURE',priority:'P0',mode:'REPAIR_CURRENT_CAUSAL_FAILURE_FIRST',
+      sourceFiles:repairFiles,sourceAsset:null,ownerDiscoveryRequired:true,
+      failureSignature:clean(project.queueRobloxFailureSignature)||null,
+      evidence:runtimeObserved?'EXISTING_RUNTIME_QUALITY_FAILURE':'EXISTING_SOURCE_QUALITY_FAILURE',
+      verifiedRuntime:false,
+      workScope:{authorizedSourceFiles:repairFiles,authorizedFileCount:repairFiles.length,
+        writableScopeExpanded:false,directMutationAuthorized:false,exactOwnerCauseVerified:false},
+      action:'INSPECT_CANDIDATE_OWNERS_IDENTIFY_EXACT_CAUSE_REPAIR_AND_RERUN_FAILED_GATE'
+    }
+  }:null;
   return{
     ...directive,
+    ...(qualityPlan?{robloxHolisticQualityPlan:qualityPlan}:{}),
     playtestRuntimeFindings:{...directive.playtestRuntimeFindings,studioQualityFailure,runtimeObserved,runtimePassed:false},
     nextActionDecision:{action:'CAUSAL_REPAIR',reason},
     effectivenessMeasurement:{...directive.effectivenessMeasurement,previousGeneration:{classification:'REGRESSION',reason,runtimeObserved}}
@@ -3192,7 +3220,7 @@ function attachGameSpecificBuildUpDirective(taskInput,project,repoRoot,queue,des
       ...activeDirectiveTask.buildUpDirective,
       playtestRuntimeFindings:{...activeDirectiveTask.buildUpDirective.playtestRuntimeFindings,
         studioQualityFailure:platformLane==='roblox'?project.queueRobloxQualityBuildUpEvidence||null:null}
-    },project,platformLane);
+    },project,platformLane,repoRoot);
     return{
       ...taskInput,
       goal:clean(taskInput.goal)+'\n\n'+directivePrompt(directive),
@@ -3314,7 +3342,7 @@ function attachGameSpecificBuildUpDirective(taskInput,project,repoRoot,queue,des
     responsibleFiles:(taskInput?.responsibleFiles||[]).map(posix).filter(Boolean),
     requestedFocus:sourceSafeNoDesign?requestedFocus:'',
     safeDesignlessMode:sourceSafeNoDesign
-  }),project,platformLane),project,platformLane);
+  }),project,platformLane,repoRoot),project,platformLane);
   return{
     ...taskInput,
     goal:clean(taskInput.goal)+'\n\n'+directivePrompt(directive),
@@ -4073,7 +4101,7 @@ export function synchronizeQueuedBuildUpDirectives(queue,projects,repoRoot){
         candidate=bindSharedBuildUpDirective(candidate,applyRobloxQualityRepairDirective({
           ...candidate.buildUpDirective,
           playtestRuntimeFindings:{...candidate.buildUpDirective.playtestRuntimeFindings,studioQualityFailure}
-        },project,lane));
+        },project,lane,repoRoot));
         changed+=1;
       }
       // 예약 전 작업도 새 작업과 같은 실제 수리 범위를 받는다.
@@ -4477,6 +4505,61 @@ export function findSafeTasks(project,repoRoot,queue,assetRegistryCache=null){
     assetRegistryCache?.set(cacheKey,boundAssetRegistry);
     return boundAssetRegistry;
   };
+  // [지역 카드 원화] 기존 ASSET_DEVELOPMENT에서 등록된 CC0 수요를 실제 작업으로 연결한다.
+  // 별도 큐·워커·유료 API를 만들지 않으며, 권리/소스 검증 전에는 원화를 생성·승인하지 않는다.
+  let regionalCardArtTask=null;
+  if(project.engine==='roblox'&&project.gameId==='mare-essentia'
+    &&posix(project.projectPath)==='roblox-games/mare-essentia'
+    &&assetProductionEnabled(repoRoot)){
+    const assetRoot='roblox-games/mare-essentia';
+    const order=readJson(sourceFile(repoRoot,assetRoot+'/assets-wanted.json'),{wanted:[]});
+    const demand=(order.wanted||[]).find(row=>row?.id==='regional-naval-gwent-150'
+      &&row?.kind==='CardArt'&&row?.status==='requested-vibe-production-execution-unverified'
+      &&row?.productionVerified===false&&row?.deploymentRequested===false);
+    const art=readJson(sourceFile(repoRoot,assetRoot+'/assets/cardart/region-art.json'),null);
+    const target=art?.cards?.find(row=>row?.id==='eu_03'&&row?.category==='선박');
+    const requestId='mare-essentia-roblox-cardart-cc0-production-v1';
+    if(demand&&demand.targetCount===150&&art?.count===150&&art.cards.length===150
+      &&target?.name==='갈레온'&&!hasTask(queue,requestId)
+      &&fs.existsSync(sourceFile(repoRoot,assetRoot+'/assets/cardart/src/eu_03.svg'))){
+      const goal=[
+        '[GRAPHICS_PRODUCTION] [ASSET_DEVELOPMENT] [CARD_ART_CC0_PRODUCTION]',
+        '대항해시대 해상전투 카드 5개 지역 × 30장, 총 150장. 유럽/동아시아/중동/신대륙/아프리카별 선박 10·유물 7·동물 6·지형/원더 7장. 인물·초상화 제외.',
+        '현재 assets/cardart/region-art.json의 고유 카드 ID/지역/설명/스킬/모션과 BoardingCards.luau의 실제 전투 스킬을 먼저 대조한다.',
+        '첫 실물 제작·검증 대상은 eu_03 갈레온. 역사적으로 맞는 CC0 사진/회화 원본 URL, 명시된 CC0 라이선스, 다운로드 원본 SHA256을 확보한 후 기존 바이브 그래픽 제작기가 게임별 회화풍 색·질감·구도·레벨을 변형한다.',
+        '현재 assets/cardart/src의 기존 자체 제작 SVG 150장은 참조 수요 목록일 뿐 CC0 원본이나 고품질 완료 자산으로 승격하지 않는다. 자체 제작 fallback·불분명한 권리·유료 API·무관한 배/동물 대용을 금지한다.',
+        '갈레온 선체/돛/깃발/파도/연기/포구 섬광은 검증된 원본에서 분리 가능한 실제 계층만 사용하고, 기존 Vibe 모션 디렉터와 NavalBattle.luau의 렌더 책임 경로에서 포격 스킬에 맞는 자연스러운 키프레임·보간·후행 움직임을 제작한다. 단순 이미지 전체 흔들기는 완료로 인정하지 않는다.',
+        '실제 원화 파일·레이어·모션 소스와 전후 화면·모바일 연속 프레임 근거가 확보된 경우에만 같은 승인 경로로 후속 149장을 확장한다. 소재별 중복 구도·애매한 문화권·인물 자산 금지.',
+        '원본 및 가공 해시·CC0 권리·기존 소비자·파일 경로를 검증한다. 부족한 CC0 원본은 정확한 GAP로 기록하고 기존 자산/전투 표현은 보존한다.',
+        '기존 카드 번호·덱 최대 30·포격 판정·데미지·세이브 구조·보상·기존 탭 확대는 변경하지 않는다. 오너는 배포를 요청하지 않았다. 실측 전 PASS 또는 배포 성공을 주장하지 않는다.'
+      ].join('\n');
+      const files=[
+        assetRoot+'/assets-wanted.json',
+        assetRoot+'/assets/cardart/region-art.json',
+        assetRoot+'/assets/cardart/src/eu_03.svg'
+      ];
+      const out=task(requestId,project,goal,files,'high','medium',[
+        'asset-production-parallel:v1',
+        'graphics-production:REGIONAL_CARDART',
+        'asset-production-no-paid-api:YES',
+        'asset-production-cc0-original-and-modification-only',
+        'owner-source-request:issue-13011',
+        'cc0-original-license-hash-required',
+        'graphics-pass-real-asset-binding-runtime-required',
+        'presentation-preserve-gameplay-semantics',
+        'mobile-performance-qa-required',
+        'asset-production-candidate-not-release',
+        'card-art-source-manifest:region-art.json'
+      ]);
+      out.assetProductionLane=true;
+      out.executionLane='ASSET_DEVELOPMENT';
+      out.workUnits=6;
+      out.speculativeEligible=false;
+      out.atomicNeuronMode='PER_TASK_MICRO_FANIN';
+      out.atomicCompletionRequired=true;
+      regionalCardArtTask=out;
+    }
+  }
   if(focus?.enabled===true&&project.engine==='roblox'&&(project.gameId===focus.gameId||focus.allRobloxConsumers===true)){
     const motionRoot='assets/roblox/world-ghosts/motions';
     const registry=sourceBoundRegistry();
@@ -4509,7 +4592,7 @@ export function findSafeTasks(project,repoRoot,queue,assetRegistryCache=null){
           lockedSource:[objectBindingEvidence,clipBindingEvidence,'local state="walk"'],preservedAxes:{}},
         evidence:[...(currentConsumers.includes(project.gameId)?['asset-current-consumer:'+project.gameId]:[]),'asset-production-parallel:v1','single-object-motion-repair:v1','internal-asset-only:v1','owner-motion-depth-request:2026-10-05','native-before-after-qa:required']});
     }
-    if(tasks.length)return tasks;
+    if(tasks.length)return uniqueTaskCandidates([regionalCardArtTask,...tasks]);
   }
   const pilot=isAssetProductionPilot(project,repoRoot);
   const weatherPilot=isWeatherPresentationPilot(project,repoRoot);
@@ -4518,6 +4601,7 @@ export function findSafeTasks(project,repoRoot,queue,assetRegistryCache=null){
   const normalStudioTasks=studioTasks.filter(task=>task?.studioQualityEvolution?.existingHolisticBackfillRequired!==true);
   if(project.engine==='roblox'){
     if(project.queueRobloxQualityBuildUpRequired===true)return uniqueTaskCandidates([
+      regionalCardArtTask,
       ...holisticBackfillTasks,
       findDeclaredDccAuthoringTask(project,repoRoot,queue,sourceBoundRegistry),
       ...normalStudioTasks,
@@ -4528,6 +4612,7 @@ export function findSafeTasks(project,repoRoot,queue,assetRegistryCache=null){
     ]);
     return uniqueTaskCandidates([
       findRobloxInternalPlaytestTask(project,repoRoot,queue),
+      regionalCardArtTask,
       ...holisticBackfillTasks,
       findDeclaredDccAuthoringTask(project,repoRoot,queue,sourceBoundRegistry),
       findRobloxStudioAssetBackfillTask(project,repoRoot,queue),
@@ -4709,6 +4794,11 @@ export function planVibe2AutonomousTasks({status={},catalog={},developmentQueue=
   let queue=createVibeContinuousQueue({...synchronizeQueueLifecycle(queueInput||{},catalog,historicalRegistry,repoRoot),maxConcurrentTasks:persistentQueueMax});
   queue=synchronizeOwnerDevelopmentHolds(queue,centralPresentationPolicy(repoRoot)||{});
   const catalogGames=catalogById(catalog);
+  // [자산 자동충원] 기존 예약 복구를 기획에서도 적용해 대기열 0건일 때의 영구 대기를 방지한다.
+  // 현재 생산 승인 게임의 자산 생성 실패만 재검토하며 실제 예약은 기존 실행기가 담당한다.
+  const assetSourceGameIds=[...catalogGames.values()].filter(game=>lifecycleAllowsDevelopment(game)
+    &&['release-confirmed','development-confirmed'].includes(stateFromCatalog(game))).map(game=>clean(game.id));
+  queue=recoverStaleRunningReservations(queue,{assetSourceGameIds}).queue;
   const exactWebRepairItems=(Array.isArray(developmentQueue?.items)?developmentQueue.items:[])
     .filter(item=>{
       const gameId=clean(item?.gameId),game=catalogGames.get(gameId);
@@ -4944,7 +5034,10 @@ export function planVibe2AutonomousTasks({status={},catalog={},developmentQueue=
       for(const candidate of packageTasks){
         const pkg=buildWorkPackage({tasks:[candidate],project:{...project,projectPath:candidate.sourceRoot},sequence:++sequence,policy});
         if(!pkg.accepted)throw new Error('INTERNAL_MOTION_WORK_PACKAGE_REJECTED:'+candidate.id);
-        queue=createVibeContinuousQueue({tasks:[...queue.tasks,...pkg.tasks],maxConcurrentTasks:queue.maxConcurrentTasks});
+        // [메인] 신규 패키지만 기존 정규화기로 검증하고, 현재 기획 큐에 이어 붙인다.
+        // 전체 이력의 반복 정규화/복제는 마지막에 한 번 수행한다.
+        const normalizedMotionTasks=createVibeContinuousQueue({tasks:pkg.tasks,maxConcurrentTasks:queue.maxConcurrentTasks}).tasks;
+        queue={...queue,tasks:[...queue.tasks,...normalizedMotionTasks]};
         planned.push(...pkg.tasks);packages.push(pkg);
       }
       continue;
@@ -4965,7 +5058,10 @@ export function planVibe2AutonomousTasks({status={},catalog={},developmentQueue=
     const acceptedTasks=project.ownerResumableBuildUp===true
       ?pkg.tasks.map(task=>({...task,maxRetries:null,retryPolicy:'UNLIMITED_CAUSAL_REPAIR'}))
       :pkg.tasks;
-    queue=createVibeContinuousQueue({tasks:[...queue.tasks,...acceptedTasks],maxConcurrentTasks:queue.maxConcurrentTasks});
+    // [메인] 책임 파일·DAG 충돌 판정은 기존 전체 작업 배열을 계속 참조한다.
+    // 신규 작업은 정규화하되 매 패키지마다 수백 MB의 기존 이력을 재복제하지 않는다.
+    const normalizedAcceptedTasks=createVibeContinuousQueue({tasks:acceptedTasks,maxConcurrentTasks:queue.maxConcurrentTasks}).tasks;
+    queue={...queue,tasks:[...queue.tasks,...normalizedAcceptedTasks]};
     planned.push(...acceptedTasks);
     packages.push({...pkg,tasks:acceptedTasks});
     if(acceptedTasks.some(task=>task.executionLane==='GAME_PRIMARY'))activeGameIds.add(project.gameId);
@@ -4977,6 +5073,8 @@ export function planVibe2AutonomousTasks({status={},catalog={},developmentQueue=
     if(ownerResumableSeedRequired)ownerResumableMissingLaneKeys.delete(ownerResumableLaneKey);
     if(focusedSeed)focusedMissingLaneKeys.delete(ownerResumableLaneKey);
   }
+  // [저장] 기존 완전 정규화·동결 계약을 마지막에 한 번 적용한다.
+  queue=createVibeContinuousQueue(queue);
   const workloadTelemetry=computeWorkloadTelemetry(queue,packages);
   const quantityTargetMet=workloadTelemetry.plannedFeaturePackageCount>=policy.targetFeaturePackagesPerCycle||workloadTelemetry.plannedRelatedImprovementCount>=policy.minRelatedImprovementsPerPackage;
   const cycleTarget={
@@ -5137,8 +5235,13 @@ export function runVibe2AutoPlanner({
   const robloxDistillationLedger=readJson(resolvedRobloxDistillationFile,{version:1,records:[]});
   const robloxPlaybooks=readJson(path.join(repoRoot,'company-learning','vibe3-task-playbooks.json'),{});
   const queueBefore=readJson(resolvedQueueFile,{tasks:[]});
+  // [오너 웹 자동개발 중지] 무거운 작업 계획보다 먼저 기존 큐의 불필요한 웹 자동개발을 덜어낸다.
+  // 원래 queueBefore와 마지막 계획 결과의 차이는 기존 저장 비교기에서 검증·영속화한다.
+  const planningQueue=process.env.VIBE2_WEB_AUTO_DEV_DISABLED==='1'
+    ?synchronizeOwnerDevelopmentHolds(queueBefore,centralPresentationPolicy(repoRoot)||{})
+    :queueBefore;
   const webTesterState=readJson(path.join(path.dirname(path.resolve(resolvedQueueFile)),'tester-debug-tickets.json'),{});
-  let result=planVibe2AutonomousTasks({status:readJson(statusFile,{}),catalog:readJson(catalogFile,{}),developmentQueue:{...readJson(developmentQueueFile,{items:[]}),webPlaytestObservations:webTesterState.webPlaytestObservations||[]},queue:queueBefore,repoRoot,maxConcurrentTasks:effectivePlannerMax,queueMaxConcurrentTasks:configuredQueueMax,planningBacklogTarget:Number(runtime.continuous?.planningBacklog?.target||60),planningBacklogMinimum:Number(runtime.continuous?.planningBacklog?.minimum||40),workPackagePolicy:runtime.workPackages||{},recombinationMemory,historicalRegistry,robloxDistillationLedger,robloxPlaybooks,runnerPressure:readJson(resolvedControlFile,{})});
+  let result=planVibe2AutonomousTasks({status:readJson(statusFile,{}),catalog:readJson(catalogFile,{}),developmentQueue:{...readJson(developmentQueueFile,{items:[]}),webPlaytestObservations:webTesterState.webPlaytestObservations||[]},queue:planningQueue,repoRoot,maxConcurrentTasks:effectivePlannerMax,queueMaxConcurrentTasks:configuredQueueMax,planningBacklogTarget:Number(runtime.continuous?.planningBacklog?.target||60),planningBacklogMinimum:Number(runtime.continuous?.planningBacklog?.minimum||40),workPackagePolicy:runtime.workPackages||{},recombinationMemory,historicalRegistry,robloxDistillationLedger,robloxPlaybooks,runnerPressure:readJson(resolvedControlFile,{})});
   if(ownerRobloxPatch){
     // 기존 중앙 문서 네 개가 검증되기 전에는 큐도 변경하지 않는다.
     const centralFiles=['platform-release-roadmap.json','company-log-map.json',
@@ -5153,8 +5256,18 @@ export function runVibe2AutoPlanner({
       catalog:readJson(catalogFile,{}),repoRoot,policy:docs[0]});
     result={...result,queue:owned.queue,ownerRobloxPatch:{taskId:owned.taskId,added:owned.added,merged:owned.merged===true,resume:owned.resume||null}};
   }
-  const normalizedBefore=createVibeContinuousQueue(queueBefore);
-  const queueSynchronized=JSON.stringify(normalizedBefore.tasks)!==JSON.stringify(result.queue?.tasks||[]);
+  // [저장] 원래와 똑같이 모든 작업 필드를 비교하되, 두 대형 JSON 문자열을 한 번에 만들지 않는다.
+  const previousTasks=createVibeContinuousQueue(queueBefore).tasks;
+  const nextTasks=result.queue?.tasks||[];
+  let queueSynchronized=previousTasks.length!==nextTasks.length;
+  if(!queueSynchronized){
+    for(let index=0;index<previousTasks.length;index++){
+      if(JSON.stringify(previousTasks[index])!==JSON.stringify(nextTasks[index])){
+        queueSynchronized=true;
+        break;
+      }
+    }
+  }
   const directiveRoot=path.join(path.dirname(path.resolve(resolvedQueueFile)),'build-up-directives');
   const directiveWrites=[];
   const directivesById=new Map();

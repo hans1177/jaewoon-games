@@ -1,6 +1,12 @@
 // 파일명: qa/vibe2-complex-intent.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import vm from 'node:vm';
+import {planVibe2ComplexWork} from '../tools/vibe2-complex-work-planner.mjs';
+import {applyExactEdits} from '../tools/autonomous-safe-edit.mjs';
 import {compileVibe2ComplexIntent,compileComplexOwnerIntent,parseIntentExpression} from '../tools/vibe2-complex-intent.mjs';
 const compile=goal=>compileComplexOwnerIntent({order:{gameId:'line-defense',ownerApproved:true,goal},baseRevisionSha:'a'.repeat(40)});
 test('Korean and English owner clauses produce stable bounded requirements without inventing facts',()=>{
@@ -50,12 +56,79 @@ test('ordered natural-language call connectors retain exact owner text and groun
  for(const goal of [
   '함수 event 실행 후 commitState 호출하고 process.exit 호출해',
   '함수 event 실행 후 commitState 호출하고 render를 추측해서 호출해',
-  'When function event runs, call commitState, render, unknown, extra, fifth'
+  'When function event runs, call commitState, render, unknown, extra, fifth, sixth, seventh, eighth, ninth'
  ]){
   assert.equal(compileVibe2ComplexIntent({...base,order:{selectedTask:{...base.order.selectedTask,goal}}}),null);
  }
 });
 
+
+test('complex owner request binds up to eight real function calls and six independent clauses without guessing',()=>{
+  const base={target:'web',sourceRoot:'web-games/line-defense',responsibleFiles:['game.js'],
+    order:{selectedTask:{gameId:'line-defense',ownerDirective:true,goal:''}}};
+  const names=['prepare','validate','animate','render','audioCue','showHud','logOutcome','settle'];
+  const goal='When function start runs, call '+names.join(', ');
+  const parsed=compileVibe2ComplexIntent({...base,order:{
+    selectedTask:{...base.order.selectedTask,goal}}});
+  assert.deepEqual(parsed.requirements.map(row=>row.effect),names);
+  assert.equal(parsed.requirements.length,8);
+  for(let i=1;i<8;i++)assert.deepEqual(parsed.requirements[i].dependsOn,[parsed.requirements[i-1].id]);
+  const clauses=Array.from({length:6},(_,i)=>
+    'When function trigger'+i+' runs, call action'+i+'A, action'+i+'B, action'+i+'C, action'+i+'D').join('; ');
+  const multiple=compileVibe2ComplexIntent({...base,order:{selectedTask:{
+    ...base.order.selectedTask,goal:clauses}}});
+  assert.equal(multiple.requirements.length,24);
+  assert.deepEqual([...new Set(multiple.requirements.map(row=>row.group))],[0,1,2,3,4,5]);
+  const rejected='When function start runs, call '+[...names,'tooMany'].join(', ');
+  assert.equal(compileVibe2ComplexIntent({...base,order:{selectedTask:{
+    ...base.order.selectedTask,goal:rejected}}}),null);
+  assert.equal(compileVibe2ComplexIntent({...base,order:{selectedTask:{
+    ...base.order.selectedTask,goal:clauses+'; When function extra runs, call one, two'}}}),null);
+});
+
+test('Vibe5.9 merges repeated owner event instructions into one source-grounded atomic edit',t=>{
+ const temp=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-owner-chains-'));
+ t.after(()=>fs.rmSync(temp,{recursive:true,force:true}));
+ const root=path.join(temp,'game');fs.mkdirSync(root);
+ const source=[
+  'let output=[];',
+  'function commitState(){output.push("state");}',
+  'function render(){output.push("ui");}',
+  'function audioCue(){output.push("sound");}',
+  'function updateHud(){output.push("hud");}',
+  'function event(){output.push("event");}'
+ ].join('\n')+'\n';
+ fs.writeFileSync(path.join(root,'game.js'),source);
+ const clauses=[
+  'When function event runs, call commitState then render',
+  'When function event runs, call audioCue then updateHud'
+ ];
+ const goal=clauses.join('; ');
+ const options={target:'web',sourceRoot:root,responsibleFiles:['game.js'],
+  order:{selectedTask:{gameId:'game',ownerDirective:true,goal}}};
+ const intent=compileVibe2ComplexIntent(options);
+ assert.equal(intent.requirements.length,4);
+ assert.deepEqual(intent.requirements.map(row=>row.group),[0,0,0,0]);
+ assert.deepEqual(intent.requirements.map(row=>row.ownerText),[clauses[0],clauses[0],clauses[1],clauses[1]]);
+ assert.deepEqual(intent.requirements.map(row=>row.effect),['commitState','render','audioCue','updateHud']);
+ for(let i=1;i<4;i++)assert.deepEqual(intent.requirements[i].dependsOn,[intent.requirements[i-1].id]);
+ const plan=planVibe2ComplexWork({...options,baseCommit:'a'.repeat(40)});
+ assert.equal(plan.edits.length,1);
+ assert.equal(plan.steps.length,4);
+ const docs=new Map([['game.js',source]]);
+ applyExactEdits(root,plan.edits,{documents:docs});
+ assert.deepEqual(Array.from(vm.runInNewContext(docs.get('game.js')+'\nevent();output;')),
+  ['event','state','ui','sound','hud']);
+ assert.equal(fs.readFileSync(path.join(root,'game.js'),'utf8'),source);
+ for(const invalid of [
+  clauses[0]+'; When function event runs, call commitState then updateHud',
+  clauses[0]+'; When function render runs, call audioCue then event'
+ ]){
+  assert.throws(()=>compileVibe2ComplexIntent({...options,
+   order:{selectedTask:{...options.order.selectedTask,goal:invalid}}}),
+   /VIBE2_COMPLEX_FUNCTIONS_INVALID/);
+ }
+});
 
 test('owner can request the existing state -> UI -> save function chain in Korean and English',()=>{
  for(const goal of [
@@ -72,7 +145,7 @@ test('owner can request the existing state -> UI -> save function chain in Korea
  }
  for(const goal of [
   '함수 collect에서 mutate 호출 뒤 render 호출하고 알수없는 저장을 호출해',
-  'In function collect, after mutate call render then save then another',
+  'In function collect, after mutate call a then b then c then d then e then f then g then h then i',
   '함수 collect에서 mutate 호출 뒤 render 호출하고 process.exit 호출해'
  ])assert.ok(compile(goal).unresolved.length,goal);
  const unapproved=compileComplexOwnerIntent({order:{goal:'함수 collect에서 mutate 호출 뒤 render 호출하고 save를 호출해'}});
@@ -136,4 +209,24 @@ test('owner source instruction survives large exact build-up context without dro
   target:'web',sourceRoot:'web-games/rpg',responsibleFiles:['game.js']});
  assert.deepEqual(legacy.requirements.map(row=>row.effect),['commitState','render']);
  assert.equal(legacy.ownerDirectiveReference.originalText,(chain+'\n\n'+context).trim());
+});
+
+test('bounded complex after-call intent supports three to eight ordered effects in Korean and English',()=>{
+ const names=['prepare','validate','animate','render','audioCue','showHud','logOutcome','settle'];
+ for(const count of [3,8]){
+  const chosen=names.slice(0,count);
+  for(const goal of [
+   'In function collect, after mutate call '+chosen.join(' then '),
+   '함수 collect에서 mutate 호출 뒤 '+chosen.join(' 호출하고 ')+'를 호출해'
+  ]){
+   const intent=compile(goal);
+   assert.equal(intent.unresolved.length,0,goal);
+   assert.equal(intent.requirements.length,1);
+   assert.deepEqual(intent.requirements[0].callees,chosen);
+   assert.equal(intent.requirements[0].callee,chosen[0]);
+   assert.equal(intent.runtimeVerified,false);
+  }
+ }
+ assert.ok(compile('함수 collect에서 mutate 호출 뒤 '+[...names,'extra'].join(' 호출하고 ')+'를 호출해').unresolved.length);
+ assert.ok(compile('In function collect, after mutate call prepare then process.exit then render').unresolved.length);
 });

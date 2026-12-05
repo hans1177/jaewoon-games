@@ -44,7 +44,9 @@ const NATIVE_CREATURE_MODELS=Object.freeze({
   'panda.fbx':['worldtreebear','crystalbear','polarbear','fearbear'],
   'bunny.glb':['foresthare'], 'chick.glb':['worldpheasant'],
   'monster-7.obj':['fairy'],
-  'monster-56.obj':['ironspirit','crystalironspirit','sandSpirit'],
+  'monster-56.obj':['sandSpirit'],
+  // 철 정령: 벌레 원본 대신 기존 CC0 Quaternius 공중 골렘 모션 사용.
+  'party/golem.glb':['ironspirit','crystalironspirit'],
   'mushroom.fbx':['sporegiant','toxicmycelium','toxicsporeorb','sapdeer'],
   'monster-35.obj':['rootsovereign'],
   'caterpillar.glb':['giantburrower','crystallizard','foreststag'], 'monster-31.obj':['sandwalker','mudwalker'],
@@ -56,7 +58,7 @@ const NATIVE_CREATURE_MODELS=Object.freeze({
   'tiger.glb':['jungletiger','jungletigerleader'],
   'yeti.fbx':['yetileader','yeticub','froststalker'], 'cat.glb':['polarfox'],
   'bee.fbx':['giantbee'], 'monster-15.obj':['thornmantis'],
-  'monster-53.obj':['giantspider','giantspiderling','giantVenomScorpion','crystaldeer'],
+  'monster-53.obj':['giantspider','giantspiderling','giantVenomScorpion'],
   // 원시인: 기존 CC0 인간형 3D 리그를 공유한다. 전투/능력은 변경하지 않는다.
   'barbarian.glb':['primitiveSpearman','primitiveArcher','swampPrimitiveSpearman','swampPrimitiveArcher','swampPrimitiveGuard']
 });
@@ -322,7 +324,8 @@ export async function createWorld3d(canvas, initialAppearance={model:'knight',si
     creatureRequests.set(file,true);loadingCreatureCount++;
     try{
       const url=file==='skeleton-warrior.glb'?UNDEAD_URL:
-        file==='barbarian.glb'?new URL('../../assets/roblox/actors/native/barbarian.glb',import.meta.url):new URL(file,CREATURE_SOURCE);
+        file==='barbarian.glb'?new URL('../../assets/roblox/actors/native/barbarian.glb',import.meta.url):
+         file==='party/golem.glb'?new URL('../../assets/shared/party/golem.glb',import.meta.url):new URL(file,CREATURE_SOURCE);
       let model,clips=[];
       if(file.endsWith('.fbx')){
         // 기존 FBX 원본이 모바일 네트워크 로더에서 실패하면 동일한 바이트를 직접 파싱한다.
@@ -653,8 +656,58 @@ export async function createWorld3d(canvas, initialAppearance={model:'knight',si
   const interactables=[];
   const undeadActors=new Map();
   const nativeCreatureActors=new Map();
+  const crystalBodyMaterial=new THREE.MeshStandardMaterial({color:0xc1a0ff,emissive:0x7844c9,emissiveIntensity:.65,metalness:.24,roughness:.28});
   // 메인 · 3D 도감 이름표: 등록한 종에만 기존 몬스터 머리 위 이름을 표시한다.
   const nameTextures=new Map();
+  // [철 정령] 기존 CC0 공중 골렘 위에 부착하는 큰 철제 얼굴 그림.
+  // 원형/상자 3D 대체 파츠를 만들지 않고 기존 SpriteMaterial 기반 눈 표현을 재사용한다.
+  const ironSpiritFaceTextures=new Map();
+  function ironSpiritFaceTexture(speciesId){
+    let texture=ironSpiritFaceTextures.get(speciesId);
+    if(texture)return texture;
+    const crystal=speciesId==='crystalironspirit',surface=document.createElement('canvas');
+    surface.width=512;surface.height=384;
+    const pen=surface.getContext('2d');
+    // 머리: 작은 몸체보다 큰 다각형 철제 두상, 두꺼운 강철 테두리와 마모된 면.
+    pen.lineJoin='round';pen.lineWidth=15;pen.strokeStyle=crystal?'#4c4678':'#354653';
+    pen.fillStyle=crystal?'#8f95c5':'#7c8f9f';
+    pen.beginPath();pen.moveTo(116,44);pen.lineTo(391,44);pen.lineTo(456,111);
+    pen.lineTo(443,276);pen.lineTo(365,346);pen.lineTo(145,346);
+    pen.lineTo(65,276);pen.lineTo(57,114);pen.closePath();pen.fill();pen.stroke();
+    pen.lineWidth=5;pen.strokeStyle=crystal?'#d8d6ff':'#e5f1fb';
+    pen.beginPath();pen.moveTo(118,94);pen.lineTo(157,71);pen.lineTo(349,71);pen.lineTo(390,95);pen.stroke();
+    // 중앙 금속 이음새와 두꺼운 볼 장갑. 곤충 다리, 더듬이, 날개 없음.
+    pen.fillStyle=crystal?'#b3b5e3':'#b8c6d1';
+    pen.beginPath();pen.moveTo(103,125);pen.lineTo(160,94);pen.lineTo(360,94);
+    pen.lineTo(413,132);pen.lineTo(398,271);pen.lineTo(345,311);
+    pen.lineTo(167,311);pen.lineTo(113,267);pen.closePath();pen.fill();
+    pen.fillStyle='#293745';pen.fillRect(247,112,18,35);
+    pen.strokeStyle=crystal?'#625d9d':'#5b7080';pen.lineWidth=9;
+    pen.beginPath();pen.moveTo(114,282);pen.lineTo(155,315);pen.moveTo(398,282);pen.lineTo(355,315);pen.stroke();
+    // 눈: 크고 선명한 파란색, 눈썹은 미간을 향해 내려가는 화난 표정.
+    pen.shadowColor='#008cff';pen.shadowBlur=24;pen.fillStyle='#36aeff';
+    pen.beginPath();pen.moveTo(138,169);pen.lineTo(238,198);pen.lineTo(226,265);
+    pen.lineTo(158,249);pen.closePath();pen.fill();
+    pen.beginPath();pen.moveTo(374,169);pen.lineTo(274,198);pen.lineTo(286,265);
+    pen.lineTo(354,249);pen.closePath();pen.fill();
+    pen.shadowBlur=0;pen.lineWidth=10;pen.strokeStyle='#e5faff';
+    pen.beginPath();pen.moveTo(158,247);pen.lineTo(225,264);pen.moveTo(354,247);pen.lineTo(287,264);pen.stroke();
+    pen.strokeStyle='#263443';pen.lineWidth=28;pen.lineCap='round';
+    pen.beginPath();pen.moveTo(122,144);pen.lineTo(229,184);
+    pen.moveTo(390,144);pen.lineTo(283,184);pen.stroke();
+    pen.lineWidth=8;pen.strokeStyle='#f4f9ff';pen.lineCap='butt';
+    pen.beginPath();pen.moveTo(148,135);pen.lineTo(211,158);
+    pen.moveTo(364,135);pen.lineTo(301,158);pen.stroke();
+    // 살짝 삐친 작은 입. 큰 머리/작은 몸집의 귀여운 실루엣 유지.
+    pen.lineWidth=12;pen.strokeStyle='#324554';pen.lineCap='round';
+    pen.beginPath();pen.moveTo(218,299);pen.lineTo(294,299);pen.stroke();
+    texture=new THREE.CanvasTexture(surface);
+    texture.colorSpace=THREE.SRGBColorSpace;
+    texture.magFilter=THREE.LinearFilter;
+    texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+    ironSpiritFaceTextures.set(speciesId,texture);
+    return texture;
+  }
   function syncBestiaryName(actor,e,state,height){
     // Only a genuinely registered species has a label, including after save reset.
     if(!state.bestiary?.[e.type?.id]){
@@ -695,7 +748,7 @@ export async function createWorld3d(canvas, initialAppearance={model:'knight',si
   // 메인: 기존 CC0 석재 메시를 공유하여 산성 구슬을 GPU 한 번의 배치로 렌더링한다.
   let acidBatch=null,acidBatchCapacity=0;
   const acidTransform=new THREE.Object3D();
-  const acidMaterial=new THREE.MeshStandardMaterial({color:0x9cff6c,emissive:0x5ce22d,emissiveIntensity:1.25});
+  const acidMaterial=new THREE.MeshStandardMaterial({color:0xb7ff55,emissive:0x73ff1a,emissiveIntensity:2.3,roughness:.2});
   function updateBiterAcidMeshes(state){
     const source=models.get('cobblestones');
     if(!source){if(acidBatch)acidBatch.count=0;return}
@@ -707,10 +760,10 @@ export async function createWorld3d(canvas, initialAppearance={model:'knight',si
       acidBatch.frustumCulled=false;scene.add(acidBatch);
     }
     if(!acidBatch)return;
-    const scale=.19/Math.max(.001,source.geometry.boundingSphere?.radius||1);
+    const scale=.37/Math.max(.001,source.geometry.boundingSphere?.radius||1);
     for(let i=0;i<active.length;i++){
       const q=active[i];
-      acidTransform.position.set(q.x*SCALE,.65,q.y*SCALE);
+      acidTransform.position.set(q.x*SCALE,1.1+Math.sin(performance.now()/130+i)*.12,q.y*SCALE);
       acidTransform.scale.setScalar(scale);acidTransform.updateMatrix();
       acidBatch.setMatrixAt(i,acidTransform.matrix);
     }
@@ -836,6 +889,15 @@ export async function createWorld3d(canvas, initialAppearance={model:'knight',si
   // The native rigs follow the *existing* monster coordinates, direction and actions.
   // No new spawn/damage/loot logic is allowed in the rendering layer.
   function synchronizeNativeCreatures(state,px,py,stamp){
+    const CREATURE_VISUAL_PROPORTIONS=synchronizeNativeCreatures.visualProfiles||(synchronizeNativeCreatures.visualProfiles=Object.freeze({
+    shadowwolf:[1,.9,1.05],shadowwolfleader:[1.35,1.28,1.25],firewolf:[.91,.85,1.32],polarwolf:[1.15,1.16,.97],
+    thornhound:[1.22,.91,.87],ironhidehound:[1.24,1,1.09],crystalbiter:[1.95,1.6,1.72],crystallizard:[.76,.8,1.35],
+    crystalguardian:[1.3,1.45,1.2],crystalfiregolem:[1.20,1.64,1.13],icegolem:[1.31,1.20,1.25],
+    crystalboar:[1.2,1.15,1.06],crystalboarjunior:[.83,.82,1],crystalbear:[1.22,1.34,1.08],
+    polarbear:[1.28,1.2,1.05],fearbear:[1.14,.86,1.31],crystalgoat:[.93,1.23,1.05],
+    crystalibex:[1.13,1.18,.98],crystalfiresnake:[1.09,1.1,1.25],crystalgoblin:[.92,1.12,.98],
+    ironspirit:[.60,.68,.60],crystalironspirit:[.68,.76,.68],sandSpirit:[1.24,.9,.90]
+    }));
     // 모바일 화질 축소는 해상도와 그림자만 조절하고, 시야 안의 몹은 제거하지 않는다.
     missingVisibleMonsterIds.clear();
     let unsafeUnmappedEncounter=false;
@@ -876,9 +938,17 @@ export async function createWorld3d(canvas, initialAppearance={model:'knight',si
             let material=materials.get(original.uuid);
             if(!material){
               material=original.clone();
-              if(material.color)material.color.lerp(tint,.22);
+              if(material.color){material.color.lerp(tint,.22);material.color.lerp(tint,speciesId.startsWith('crystal')?.60:.29);}
+               if(speciesId==='ironspirit'||speciesId==='crystalironspirit'){
+                 // 원본 공중 골렘의 모션/지오메트리는 그대로 두고 표면만 철 재질로 마감.
+                 material.map=null;
+                 material.color?.set(speciesId==='ironspirit'?'#a4b2bc':'#a0a9d0');
+                 if(typeof material.metalness==='number')material.metalness=.44;
+                 if(typeof material.roughness==='number')material.roughness=.37;
+                 material.needsUpdate=true;
+               }
               if(child.geometry?.getAttribute('uv')&&'normalMap' in material){
-                const finish=(kind==='monster-41.obj'||speciesId==='crystaldeer')?'lego':
+                const finish=(kind==='monster-41.obj')?'lego':
                   (speciesId==='sapdeer'||kind==='mushroom.fbx')?'soft':'micro';
                 material.normalMap=monsterStudTextures.get(finish);
                 material.normalScale?.set(.92,.92);
@@ -892,12 +962,62 @@ export async function createWorld3d(canvas, initialAppearance={model:'knight',si
           child.material=Array.isArray(child.material)
             ?child.material.map(tintMaterial):tintMaterial(child.material);
         });
-        model.scale.setScalar(scale);
-        model.position.y=-source.floor*scale;
-        const anchor=new THREE.Group();anchor.add(model);scene.add(anchor);
+        // [철 정령] 원본 골렘의 머리 본이 있으면 몸체보다 크게 키운다.
+        if(speciesId==='ironspirit'||speciesId==='crystalironspirit')
+          model.traverse(part=>{if(part.isBone&&/head/i.test(part.name))part.scale.multiplyScalar(1.45)});
+        const profile=CREATURE_VISUAL_PROPORTIONS[speciesId]||[1,1,1];
+        if(model.scale.set)model.scale.set(scale*profile[0],scale*profile[1],scale*profile[2]);else model.scale.setScalar(scale);
+        model.position.y=-source.floor*scale*profile[1];
+        const anchor=new THREE.Group();anchor.add(model);
+        let ironFace=null;
+        if(speciesId==='ironspirit'||speciesId==='crystalironspirit'){
+          const bodyHeight=Math.max(.9,(Number(e.type?.r)||18)*SCALE*2.2);
+          const headHeight=bodyHeight*1.38;
+          ironFace=new THREE.Sprite(new THREE.SpriteMaterial({
+            map:ironSpiritFaceTexture(speciesId),transparent:true,
+            depthTest:false,depthWrite:false,toneMapped:false
+          }));
+          ironFace.scale.set(headHeight*1.13,headHeight*.85,1);
+          ironFace.position.set(0,bodyHeight*.85,bodyHeight*.20);
+          ironFace.renderOrder=14;
+          anchor.add(ironFace);
+        }
+        // 수정 바이터는 하나의 진짜 적이지만 외형은 정품 뱀 리그 3개가 융합된 거대한 괴체.
+        if(speciesId==='crystalbiter'){
+          const height=Math.max(1.6,(Number(e.type.r)||20)*SCALE*2.2)*profile[1];
+          for(const side of [-1,1]){
+            const fused=cloneAnimatedRig(source.model);
+            fused.traverse(child=>{
+              if(!child.isMesh||!child.material)return;
+              const tinted=m=>materials.get(m.uuid)||m;
+              child.material=Array.isArray(child.material)?child.material.map(tinted):tinted(child.material);
+            });
+            fused.scale.set(scale*.73,scale*.88,scale*.80);
+            fused.position.set(side*height*.26,-source.floor*scale*.88,height*.22);
+            fused.rotation.y=side*.66;
+            anchor.add(fused);
+          }
+        }
+        // 등록된 CC0 돌 원본 지오메트리로 만든 수정 외갑은 전투·충돌과 무관한 시각 파츠.
+        const crystalSource=typeof models!=='undefined'?models.get('cobblestones'):null;
+        if(crystalSource&&speciesId.startsWith('crystal')){
+          crystalSource.geometry.computeBoundingSphere();
+          const sourceRadius=Math.max(.01,crystalSource.geometry.boundingSphere.radius);
+          const height=Math.max(1.4,(Number(e.type.r)||20)*SCALE*2.2)*profile[1];
+          const count=speciesId==='crystalbiter'?9:3;
+          for(let i=0;i<count;i++){
+            const shard=new THREE.Mesh(crystalSource.geometry,crystalBodyMaterial);
+            const size=height*(speciesId==='crystalbiter'?.27:.15)/sourceRadius;
+            shard.scale.set(size*.62,size*1.85,size*.75);
+            shard.position.set(Math.sin(i*2.4)*height*.33,height*(.20+(i%3)*.17),Math.cos(i*2.4)*height*.30);
+            shard.rotation.set(.18*Math.sin(i),i*1.36,.20*Math.cos(i));
+            anchor.add(shard);
+          }
+        }
+        scene.add(anchor);
         const mixer=source.clips.length?new THREE.AnimationMixer(model):null;
         actor={anchor,model,mixer,clips:source.clips,clipName:'',action:null,
-          lastFrame:performance.now(),seen:0};
+          ironFace,lastFrame:performance.now(),seen:0};
         nativeCreatureActors.set(key,actor);
       }
 
@@ -918,7 +1038,7 @@ export async function createWorld3d(canvas, initialAppearance={model:'knight',si
         if(actor.anchor.scale)actor.anchor.scale.y=.70;
       }else{actor.anchor.rotation.z=0;if(actor.anchor.scale)actor.anchor.scale.y=1}
       actor.anchor.userData.worldPoint={x:e.x,y:e.y,monsterId:e.netId};
-      syncBestiaryName(actor,e,state,Math.max(1.5,(Number(e.type?.r)||20)*SCALE*2.2)+.2);
+      syncBestiaryName(actor,e,state,Math.max(1.5,(Number(e.type?.r)||20)*SCALE*2.2)*(CREATURE_VISUAL_PROPORTIONS[e.type.id]?.[1]||1)+.4);
       if(actor.anchor.visible)actor.model.traverse(child=>{
         if(!child.isMesh)return;
         child.userData.worldPoint={x:e.x,y:e.y,monsterId:e.netId};
@@ -930,7 +1050,8 @@ export async function createWorld3d(canvas, initialAppearance={model:'knight',si
       const attackAge=poseNow-(Number(e.attackAt)||0);
       const attacking=Number(e.attackAt)>0&&attackAge>=0&&attackAge<430;
       actor.lastX=e.x;actor.lastY=e.y;actor.lastPoseAt=poseNow;
-      actor.anchor.position.y=moving?.016*Math.sin(poseNow/110):.006*Math.sin(poseNow/410);
+      actor.anchor.position.y=(e.type?.id==='ironspirit'||e.type?.id==='crystalironspirit')
+        ? .22+.095*Math.sin(poseNow/285) : moving?.016*Math.sin(poseNow/110):.006*Math.sin(poseNow/410);
       const lean=attacking?-.11:poseNow<(Number(e.hitAt)||0)?.08:0;
       actor.anchor.rotation.x+=(lean-actor.anchor.rotation.x)*Math.min(1,poseElapsed/65);
       // [액션] 종별 실제 리그에서 공격/물기/베기 클립을 찾고 허위 공격 재생을 금지한다.
@@ -987,7 +1108,7 @@ export async function createWorld3d(canvas, initialAppearance={model:'knight',si
         }
       }
       actor.mixer?.stopAllAction();
-      scene.remove(actor.anchor);actor.nameLabel?.material.dispose();nativeCreatureActors.delete(key);
+      scene.remove(actor.anchor);actor.nameLabel?.material.dispose();actor.ironFace?.material.dispose();nativeCreatureActors.delete(key);
     }
     return unsafeUnmappedEncounter;
   }
@@ -1041,14 +1162,22 @@ export async function createWorld3d(canvas, initialAppearance={model:'knight',si
     row.seen=seen;
     if(!visualOnly)interactables.push(model);
   }
-  function resources(arr,kind,px,py,seen,scale=1){
+  function resources(arr,kind,px,py,seen,scale=1,variant=''){
     if(!Array.isArray(arr)||!models.has(kind))return;
     const source=models.get(kind);
-    let batch=resourceBatches.get(kind);
+    const batchKey=variant?kind+':'+variant:kind;
+    let batch=resourceBatches.get(batchKey);
     if(!batch){
-      const mesh=new THREE.InstancedMesh(source.geometry,source.material,128);
+      const material=variant?source.material.clone():source.material;
+      if(variant&&material.color){
+        material.color.set(variant==='crystal'?0xd1b1ff:variant==='essence'?0x80eae7:variant==='gold'?0xf0c366:0x94aaba);
+        if(material.emissive&&['crystal','essence'].includes(variant)){
+          material.emissive.set(variant==='crystal'?0x6735a9:0x0a8585);material.emissiveIntensity=.65;
+        }
+      }
+      const mesh=new THREE.InstancedMesh(source.geometry,material,128);
       mesh.castShadow=true;mesh.receiveShadow=true;mesh.frustumCulled=false;
-      batch={mesh,capacity:128,points:[]};scene.add(mesh);resourceBatches.set(kind,batch);
+      batch={mesh,capacity:128,points:[]};scene.add(mesh);resourceBatches.set(batchKey,batch);
     }
     let count=0;
     for(const item of arr){
@@ -1060,13 +1189,13 @@ export async function createWorld3d(canvas, initialAppearance={model:'knight',si
       if(!cameraFrustum.intersectsSphere(creatureBounds))continue;
       if(count===batch.capacity){
         const previous=batch.mesh;batch.capacity*=2;
-        batch.mesh=new THREE.InstancedMesh(source.geometry,source.material,batch.capacity);
+        batch.mesh=new THREE.InstancedMesh(source.geometry,batch.mesh.material,batch.capacity);
         batch.mesh.castShadow=true;batch.mesh.receiveShadow=true;batch.mesh.frustumCulled=false;
         for(let i=0;i<count;i++){previous.getMatrixAt(i,resourceTransform.matrix);batch.mesh.setMatrixAt(i,resourceTransform.matrix)}
         scene.remove(previous);previous.dispose();scene.add(batch.mesh);
       }
       resourceTransform.position.set(item.x*SCALE,0,item.y*SCALE);
-      resourceTransform.scale.setScalar(size);resourceTransform.rotation.y=variation.rotation*Math.PI/180;
+      resourceTransform.scale.set(size*(variant==='crystal'?.68:1),size*(variant==='crystal'?2.8:variant==='essence'?1.55:1),size*(variant==='crystal'?.68:1));resourceTransform.rotation.y=variation.rotation*Math.PI/180;
       resourceTransform.updateMatrix();batch.mesh.setMatrixAt(count,resourceTransform.matrix);
       const point=batch.points[count]||(batch.points[count]={});point.x=item.x;point.y=item.y;count++;
     }
@@ -1208,6 +1337,7 @@ export async function createWorld3d(canvas, initialAppearance={model:'knight',si
           // 지역별로 서로 다른 원본 배경 메시를 섞어 같은 나무/바위 반복을 줄인다.
           const sceneryChoices=SCENERY_KIND[tileZone]||SCENERY_KIND.forest;
           const kind=sceneryChoices[hash%sceneryChoices.length];
+          const crystalOutcrop=tileZone==='crystal'&&kind==='cobblestones';
           let batch=sceneryBatches.get(kind);
           if(!batch&&models.has(kind)){
             const original=models.get(kind);
@@ -1220,10 +1350,10 @@ export async function createWorld3d(canvas, initialAppearance={model:'knight',si
             const zOffset=(((hash>>>7)%5)-2)*floorPitchZ*.12;
             resourceTransform.position.set(gx+xOffset,0,gz+zOffset);
             resourceTransform.rotation.y=(hash%8)*(Math.PI/4);
-            resourceTransform.scale.setScalar(.38+((hash>>>10)%4)*.09);
+            const terrainScale=.38+((hash>>>10)%4)*.09;resourceTransform.scale.set(terrainScale*(crystalOutcrop?.74:1),terrainScale*(crystalOutcrop?2.8:1),terrainScale*(crystalOutcrop?.74:1));
             resourceTransform.updateMatrix();
             batch.mesh.setMatrixAt(batch.count,resourceTransform.matrix);
-            batch.mesh.setColorAt(batch.count,floorTint.setHex(tileStyle.floor).lerp(floorNeutral,.35));
+            batch.mesh.setColorAt(batch.count,floorTint.setHex(crystalOutcrop?0xdbc4ff:tileStyle.floor).lerp(floorNeutral,crystalOutcrop?.12:.35));
             batch.count++;
           }
         }
@@ -1378,6 +1508,10 @@ export async function createWorld3d(canvas, initialAppearance={model:'knight',si
     if(!isInterior)resources(state.swampTrees,'tree_large',px,py,seen,1.65);
     if(!isInterior)resources(state.rocks,'cobblestones',px,py,seen,1.05);
     if(!isInterior)resources(state.fibers,'foliage_A',px,py,seen,1.2);
+    if(!isInterior)resources(state.irons,'cobblestones',px,py,seen,1.20,'iron');
+    if(!isInterior)resources(state.golds,'cobblestones',px,py,seen,1.30,'gold');
+    if(!isInterior)resources(state.essences,'cobblestones',px,py,seen,1.55,'essence');
+    if(!isInterior)resources(state.crystals,'cobblestones',px,py,seen,2.0,'crystal');
     // Exact category match: original Tiny Treats benches for actual player-owned
     // crafting workstations, positioned at their existing authoritative coordinates.
     for(const [key,workbench,modelName] of [
@@ -1534,7 +1668,7 @@ export async function createWorld3d(canvas, initialAppearance={model:'knight',si
     }
     // 메인 · 모바일 3D 몬스터 터치는 실제 리그의 화면 투영 위치까지 검사한다.
     const projected=new THREE.Vector3();
-    let nearest=null,nearestDistance=52*52;
+    let nearest=null,nearestDistance=26*26;
     for(const actors of [nativeCreatureActors,undeadActors]){
       for(const actor of actors.values()){
         const target=actor.anchor.userData.worldPoint;
@@ -1560,9 +1694,12 @@ export async function createWorld3d(canvas, initialAppearance={model:'knight',si
       hero.model.traverse(object=>{if(object.isMesh){object.geometry?.dispose();const mats=Array.isArray(object.material)?object.material:[object.material];for(const mat of mats)mat?.dispose()}})}
     for(const actor of undeadActors.values()){actor.mixer?.stopAllAction();scene.remove(actor.anchor);actor.nameLabel?.material.dispose()}
     undeadActors.clear();
-    for(const actor of nativeCreatureActors.values()){actor.mixer?.stopAllAction();scene.remove(actor.anchor);actor.nameLabel?.material.dispose()}
+    for(const actor of nativeCreatureActors.values()){actor.mixer?.stopAllAction();scene.remove(actor.anchor);actor.nameLabel?.material.dispose();actor.ironFace?.material.dispose()}
     nativeCreatureActors.clear();
+    for(const texture of ironSpiritFaceTextures.values())texture.dispose();
+    ironSpiritFaceTextures.clear();
     for(const texture of nameTextures.values())texture.dispose();
+    crystalBodyMaterial.dispose();
     nameTextures.clear();
     scene.remove(blueprintGhost);if(blueprintVisual)blueprintGhost.remove(blueprintVisual);
     blueprintMaterial.dispose();
@@ -1592,7 +1729,7 @@ export async function createWorld3d(canvas, initialAppearance={model:'knight',si
     terrainDetailBatches.clear();detailGeometry.dispose();
     scene.remove(biomeTiles);biomeTiles.dispose();
     scene.remove(floorSeamTiles);floorSeamTiles.dispose();
-    for(const {mesh} of resourceBatches.values()){scene.remove(mesh);mesh.dispose()}
+    for(const [key,{mesh}] of resourceBatches){scene.remove(mesh);mesh.dispose();if(key.includes(':'))mesh.material.dispose()}
     resourceBatches.clear();
     for(const {mesh} of sceneryBatches.values()){scene.remove(mesh);mesh.dispose()}
     sceneryBatches.clear();

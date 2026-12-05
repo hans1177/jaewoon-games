@@ -5,15 +5,21 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/company-roblox-runner-pwsh-bootstrap.yml'
-      - '.github/workflows/horror-manor-review.yml'
-      - 'tools/horror-manor-studio-review.mjs'
+      # [기존 복구] 책임 PowerShell 변경 시 현재 연결된 윈도우 러너로 바로 설치 갱신.
+      - 'tools/install-roblox-studio-autostart.ps1'
+      - 'tools/roblox-studio-autostart-supervisor.ps1'
   workflow_dispatch:
+  # [C 드라이브] 로그인된 기존 Roblox PC 실행기로 매일 안전한 파일만 정리한다.
+  schedule:
+    - cron: '15 18 * * *'
 
 permissions:
   contents: read
 
 jobs:
   recover-via-unity:
+    # [로그인 자동복구] 예약 실행에서도 등록된 Roblox 러너를 기존 Unity 호스트에서 복구한다.
+    # Windows 로그인 세션·사용자 동일성 검사는 유지하며 새 등록은 수행하지 않는다.
     name: recover Roblox runner from colocated Unity runner
     runs-on: [self-hosted, Windows, X64, jaewoon-unity]
     timeout-minutes: 3
@@ -80,6 +86,8 @@ jobs:
             # repository binding and the expected machine-specific name pass.
             Add-Candidate (Join-Path $env:LOCALAPPDATA 'JaewoonRobloxStudioRunner')
             Add-Candidate (Join-Path $env:LOCALAPPDATA 'JaewoonRobloxStudioRunner2')
+            # [E 드라이브] 기존 마이그레이션의 표준 등록 경로를 재부팅 복구에서도 직접 확인한다.
+            Add-Candidate 'E:\JaewoonRobloxStudioRunner'
             $patterns = @(
               'C:\actions-runner*','C:\github-actions-runner*',
               'D:\actions-runner*','D:\github-actions-runner*',
@@ -167,10 +175,61 @@ jobs:
 
   bootstrap:
     name: validate native Roblox capture on available Windows host
-    runs-on: [self-hosted, Windows, X64, jaewoon-unity]
+    # [PC 자동 시작] 실제 로그인된 Studio 러너에서 기존 시작프로그램을 등록한다.
+    # Unity 러너가 없어도 인증된 Roblox 러너가 살아있으면 복구 환경을 설치할 수 있다.
+    runs-on: [self-hosted, Windows, X64, roblox-studio-authenticated]
     timeout-minutes: 20
     steps:
+      - name: Clean only aged Windows user temporary files and Roblox logs on C
+        shell: powershell -NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -Command ". '{0}'"
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # [메인] 현재 로그인한 사용자 C 드라이브에서 임시 파일과 오래된 Roblox 로그만 정리한다.
+          # 게임 저장, 설치 앱, 다운로드, 문서, 윈도우 시스템 폴더, E 드라이브는 자동 삭제 금지.
+          $systemRoot = [IO.Path]::GetPathRoot($env:WINDIR)
+          $systemDrive = [IO.DriveInfo]::new($systemRoot)
+          $before = [int64]$systemDrive.AvailableFreeSpace
+          $deletedCount = 0
+          $deletedBytes = [int64]0
+          $rules = @(
+            @{ Root = (Join-Path $env:LOCALAPPDATA 'Roblox\logs'); Days = 2; Ext = @('.log','.txt') },
+            @{ Root = (Join-Path $env:LOCALAPPDATA 'Temp'); Days = 7; Ext = @('.tmp','.log','.dmp') }
+          )
+          foreach ($rule in $rules) {
+            if (-not (Test-Path -LiteralPath $rule.Root -PathType Container)) { continue }
+            $root = [IO.Path]::GetFullPath([string]$rule.Root)
+            if ([IO.Path]::GetPathRoot($root) -ne $systemRoot) { continue }
+            $rootInfo = Get-Item -LiteralPath $root -Force -ErrorAction Stop
+            if ($rootInfo.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
+            $cutoff = (Get-Date).AddDays(-[int]$rule.Days)
+            foreach ($file in @(Get-ChildItem -LiteralPath $root -File -ErrorAction Stop |
+              Where-Object { $_.LastWriteTime -lt $cutoff -and $_.Extension -in $rule.Ext -and
+                -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) -and
+                -not ($_.Attributes -band [IO.FileAttributes]::System) })) {
+              if ($deletedCount -ge 5000) { break }
+              try {
+                $size = [int64]$file.Length
+                Remove-Item -LiteralPath $file.FullName -Force -ErrorAction Stop
+                $deletedCount++
+                $deletedBytes += $size
+              } catch {
+                Write-Host 'C_AUTO_CLEAN=SKIPPED_IN_USE_OR_DENIED'
+              }
+            }
+          }
+          $systemDrive = [IO.DriveInfo]::new($systemRoot)
+          Write-Host "C_AUTO_CLEAN_BEFORE_MB=$([math]::Round($before/1MB,1))"
+          Write-Host "C_AUTO_CLEAN_AFTER_MB=$([math]::Round($systemDrive.AvailableFreeSpace/1MB,1))"
+          Write-Host "C_AUTO_CLEAN_FILES=$deletedCount"
+          Write-Host "C_AUTO_CLEAN_RECLAIMED_MB=$([math]::Round($deletedBytes/1MB,1))"
+          Write-Host 'C_AUTO_CLEAN_SCOPE=AGED_USER_TEMP_AND_ROBLOX_LOGS_ONLY'
+          Write-Host 'C_UNUSED_APPS=REVIEW_ONLY_NO_AUTOMATIC_UNINSTALL'
+          if ($systemDrive.AvailableFreeSpace -lt 5GB) {
+            Write-Warning 'C_DRIVE_BELOW_5GB=OWNER_REVIEW_WINDOWS_STORAGE_CLEANUP_RECOMMENDATIONS'
+          }
+
       - name: Install hidden user-logon Startup launcher
+        # [윈도우 자동시작 복구] 예약 실행에서도 시작프로그램이 빠지거나 감시기가 종료되었는지 확인.
         shell: powershell -NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -Command ". '{0}'"
         run: |
           $ErrorActionPreference = 'Stop'
@@ -197,7 +256,8 @@ jobs:
           $runnerRoot = $null
           foreach ($known in @(
             (Join-Path $env:LOCALAPPDATA 'JaewoonRobloxStudioRunner'),
-            (Join-Path $env:LOCALAPPDATA 'JaewoonRobloxStudioRunner2')
+            (Join-Path $env:LOCALAPPDATA 'JaewoonRobloxStudioRunner2'),
+            'E:\JaewoonRobloxStudioRunner'
           )) {
             if (Test-RunnerRoot $known) { $runnerRoot = $known; break }
           }
@@ -225,6 +285,9 @@ jobs:
             exit 0
           }
 
+          # [연결] 이미 검증한 원본 러너 경로를 이어지는 Studio 감독 설치에서 재사용한다.
+          if ($runnerRoot -match '[\r\n]') { throw 'ROBLOX_RUNNER_ROOT_INVALID' }
+          "STUDIO_RECOVERY_RUNNER_ROOT=$runnerRoot" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           $listenerExe = Join-Path $runnerRoot 'bin\Runner.Listener.exe'
           if ([int](Get-Process -Id $PID).SessionId -le 0) {
             Write-Host 'ROBLOX_RUNNER_STARTUP=BLOCKED_SERVICE_SESSION_PRESERVE_EXISTING_USER_LOGON_SHORTCUT'
@@ -245,20 +308,101 @@ jobs:
           Set shell = CreateObject("WScript.Shell")
           Set svc = GetObject("winmgmts:\\.\root\cimv2")
           target = "$vbsListener"
-          running = False
-          Set listeners = svc.ExecQuery("SELECT * FROM Win32_Process WHERE Name='Runner.Listener.exe'")
-          For Each p In listeners
-            If LCase(p.ExecutablePath) = LCase(target) Then
-              running = True
-              Exit For
+          shell.CurrentDirectory = "$vbsRoot"
+          Do
+            running = False
+            Set listeners = svc.ExecQuery("SELECT * FROM Win32_Process WHERE Name='Runner.Listener.exe'")
+            For Each p In listeners
+              If p.SessionId > 0 And LCase(p.ExecutablePath) = LCase(target) Then
+                running = True
+                Exit For
+              End If
+            Next
+            If Not running Then
+              ' Use the registered runner's original run.cmd to retain its environment.
+              shell.Run "cmd.exe /d /c run.cmd", 0, False
             End If
-          Next
-          If Not running Then
-            shell.CurrentDirectory = "$vbsRoot"
-            shell.Run Chr(34) & target & Chr(34) & " run", 0, False
-          End If
+            WScript.Sleep 15000
+          Loop
           "@
-          $launcher | Set-Content -LiteralPath $startupPath -Encoding ASCII
+          # [로그인 실행기 감시] 기존 감시기가 최신 내용으로 정상 실행 중이면 건드리지 않는다.
+          $hostSessionId = [int](Get-Process -Id $PID).SessionId
+          $existingWatchers = @(Get-CimInstance Win32_Process -Filter "Name='wscript.exe'" -ErrorAction SilentlyContinue |
+            Where-Object { [int]$_.SessionId -eq $hostSessionId -and
+              [string]$_.CommandLine -match [regex]::Escape($startupPath) })
+          if ((Test-Path -LiteralPath $startupPath -PathType Leaf) -and $existingWatchers.Count -eq 1) {
+            $existingScript = [IO.File]::ReadAllText($startupPath,[Text.Encoding]::ASCII)
+            if ($existingScript -ceq [string]$launcher) {
+              Write-Host 'ROBLOX_RUNNER_WATCHDOG=PRESERVED_VERIFIED_SAME_INTERACTIVE_SESSION'
+              return
+            }
+          }
+          # 작업자가 중단됐거나 이전 코드인 경우에만 동일 세션 감시기를 다시 설치한다.
+          foreach ($watcher in $existingWatchers) {
+            Stop-Process -Id ([int]$watcher.ProcessId) -Force -ErrorAction Stop
+          }
+          if ($existingWatchers.Count -gt 0) { Start-Sleep -Seconds 2 }
+          # [디스크 복구] 시작프로그램 경로의 실제 드라이브 공간을 확인한다.
+          # 공간 부족 시 Roblox의 2일 넘은 일반 로그만 정리한다. Place, 저장, 설치, 캐시 등은 보존한다.
+          $systemVolume = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($startupPath))
+          Write-Host "ROBLOX_RUNNER_STARTUP_VOLUME_FREE_MB=$([math]::Round($systemVolume.AvailableFreeSpace/1MB,1))"
+          if ($systemVolume.AvailableFreeSpace -lt 16MB) {
+            $robloxLogs = Join-Path $env:LOCALAPPDATA 'Roblox\logs'
+            if (Test-Path -LiteralPath $robloxLogs -PathType Container) {
+              $logsRootInfo = Get-Item -LiteralPath $robloxLogs -Force
+              if (-not ($logsRootInfo.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+                $cutoff = (Get-Date).AddDays(-2)
+                $staleLogs = @(Get-ChildItem -LiteralPath $robloxLogs -File -ErrorAction Stop |
+                  Where-Object { $_.LastWriteTime -lt $cutoff -and $_.Extension -in @('.log','.txt') -and
+                    -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) })
+                $cleared = 0
+                foreach ($row in $staleLogs) {
+                  try {
+                    Remove-Item -LiteralPath $row.FullName -Force -ErrorAction Stop
+                    $cleared++
+                  } catch {
+                    Write-Warning 'ROBLOX_RUNNER_STALE_LOG_LOCKED_OR_UNAVAILABLE'
+                  }
+                }
+                Write-Host "ROBLOX_RUNNER_STALE_LOGS_CLEARED=$cleared"
+              }
+            }
+            $systemVolume = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($startupPath))
+            Write-Host "ROBLOX_RUNNER_STARTUP_VOLUME_AFTER_LOG_CLEAN_MB=$([math]::Round($systemVolume.AvailableFreeSpace/1MB,1))"
+          }
+          if ($systemVolume.AvailableFreeSpace -lt 1MB) {
+            throw 'ROBLOX_RUNNER_SYSTEM_DISK_SPACE_REQUIRED'
+          }
+          # [저장] 실행 중 읽기 잠금과 파일 비우기를 방지하기 위해 완성본을 먼저 기록한다.
+          $startupTemp = Join-Path $startupRoot ('Jaewoon-Roblox-Runner.' + $PID + '.tmp')
+          try {
+            [IO.File]::WriteAllText($startupTemp, [string]$launcher, [Text.Encoding]::ASCII)
+            $expectedBytes = [Text.Encoding]::ASCII.GetByteCount([string]$launcher)
+            $tempBytes = [int64](Get-Item -LiteralPath $startupTemp -ErrorAction Stop).Length
+            if ($expectedBytes -lt 100 -or $tempBytes -ne $expectedBytes) {
+              throw 'ROBLOX_RUNNER_STARTUP_TEMP_NOT_VERIFIED'
+            }
+            Move-Item -LiteralPath $startupTemp -Destination $startupPath -Force -ErrorAction Stop
+          } finally {
+            Remove-Item -LiteralPath $startupTemp -Force -ErrorAction SilentlyContinue
+          }
+          $startupFile = Get-Item -LiteralPath $startupPath -ErrorAction Stop
+          Write-Host "ROBLOX_RUNNER_STARTUP_SOURCE_BYTES=$expectedBytes"
+          Write-Host "ROBLOX_RUNNER_STARTUP_FILE_BYTES=$($startupFile.Length)"
+          if ($startupFile.Length -ne $expectedBytes) {
+            throw 'ROBLOX_RUNNER_STARTUP_SCRIPT_NOT_PERSISTED'
+          }
+          # [실행 증거] 동일 데스크톱에서 새 감시기를 실행하고 독립 프로세스로 살아 있는지 확인한다.
+          Start-Process -FilePath (Join-Path $env:WINDIR 'System32\wscript.exe') -ArgumentList ('"' + $startupPath + '"') -WindowStyle Hidden | Out-Null
+          Start-Sleep -Seconds 3
+          $activeWatchers = @(Get-CimInstance Win32_Process -Filter "Name='wscript.exe'" -ErrorAction SilentlyContinue |
+            Where-Object { [int]$_.SessionId -eq $hostSessionId -and
+              [string]$_.CommandLine -match [regex]::Escape($startupPath) })
+          if ($activeWatchers.Count -ne 1) {
+            throw 'ROBLOX_RUNNER_INTERACTIVE_WATCHDOG_START_NOT_VERIFIED'
+          }
+          Write-Host 'ROBLOX_RUNNER_WATCHDOG=ACTIVE_SAME_INTERACTIVE_SESSION'
+          Write-Host 'ROBLOX_RUNNER_REBOOT_PROOF=NOT_TESTED_NO_FORCED_REBOOT'
 
           Write-Host "ROBLOX_RUNNER_ROOT=$runnerRoot"
           Write-Host "ROBLOX_RUNNER_STARTUP_LAUNCHER=$startupPath"
@@ -270,16 +414,65 @@ jobs:
           Write-Host 'ROBLOX_STUDIO_USER_PROFILE_PRESERVED=YES'
           Write-Host 'ROBLOX_RUNNER_HIDDEN_BOOTSTRAP=PASS'
 
-      - name: Checkout native recording setup without downloading game assets
+      - name: Checkout existing Windows recovery and native recording tools
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.sha }}
           fetch-depth: 1
           filter: blob:none
           sparse-checkout: |
             tools
 
+      - name: Refresh existing Studio self-recovery on authenticated Windows
+        shell: powershell -NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -Command ". '{0}'"
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # [안전] 임의 로그인·새 러너 등록 없이 현재 인증된 대화형 Windows 세션에서만 설정한다.
+          $session = [int](Get-Process -Id $PID).SessionId
+          $console = (Get-CimInstance Win32_ComputerSystem -ErrorAction SilentlyContinue).UserName
+          if ($session -le 0 -or -not $console -or
+              $console -ine [Security.Principal.WindowsIdentity]::GetCurrent().Name) {
+            Write-Host 'STUDIO_RECOVERY_INSTALL=DEFERRED_INTERACTIVE_USER_REQUIRED'
+            exit 0
+          }
+          $runnerRoot = [string]$env:STUDIO_RECOVERY_RUNNER_ROOT
+          if (-not $runnerRoot -or -not (Test-Path -LiteralPath (Join-Path $runnerRoot '.credentials'))) {
+            Write-Host 'STUDIO_RECOVERY_INSTALL=DEFERRED_REGISTERED_RUNNER_REQUIRED'
+            exit 0
+          }
+          $metadata = Get-Content -LiteralPath (Join-Path $runnerRoot '.runner') -Raw | ConvertFrom-Json
+          if ([string]$metadata.gitHubUrl -ne 'https://github.com/hans1177/jaewoon-games' -or
+              [string]$metadata.agentName -ne ('roblox-studio-' + $env:COMPUTERNAME)) {
+            throw 'STUDIO_RECOVERY_INSTALL=WRONG_REGISTERED_RUNNER'
+          }
+          # [소스 일치] 중앙 main 의 정확한 실행 커밋과 다른 작업 디렉터리는 설치하지 않는다.
+          $checkedOutSha = (& git -C $env:GITHUB_WORKSPACE rev-parse HEAD).Trim()
+          if ($checkedOutSha -ne $env:GITHUB_SHA) { throw 'STUDIO_RECOVERY_INSTALL=STALE_CHECKOUT' }
+          $supervisor = Join-Path $env:GITHUB_WORKSPACE 'tools\roblox-studio-autostart-supervisor.ps1'
+          $installer = Join-Path $env:GITHUB_WORKSPACE 'tools\install-roblox-studio-autostart.ps1'
+          if (-not (Test-Path -LiteralPath $supervisor) -or -not (Test-Path -LiteralPath $installer)) {
+            throw 'STUDIO_RECOVERY_INSTALL=MAIN_SOURCE_MISSING'
+          }
+          $stateDir = Join-Path $env:LOCALAPPDATA 'JaewoonRobloxStudioAutostart'
+          $installed = Join-Path $stateDir 'roblox-studio-autostart-supervisor.ps1'
+          $task = Get-ScheduledTask -TaskName 'JaewoonRobloxStudioAutostart' -ErrorAction SilentlyContinue
+          if ($task -and (Test-Path -LiteralPath $installed -PathType Leaf) -and
+              (Get-FileHash -LiteralPath $installed -Algorithm SHA256).Hash -eq
+              (Get-FileHash -LiteralPath $supervisor -Algorithm SHA256).Hash) {
+            Write-Host 'STUDIO_RECOVERY_INSTALL=VERIFIED_EXISTING_SUPERVISOR'
+            exit 0
+          }
+          # [기존 함수] 설치기는 기존 Runner watcher 를 재사용하고, 사용자 설정의 명시적 OFF를 보존한다.
+          & $installer -RunnerRoot $runnerRoot
+          if (-not (Test-Path -LiteralPath $installed -PathType Leaf) -or
+              (Get-FileHash -LiteralPath $installed -Algorithm SHA256).Hash -ne
+              (Get-FileHash -LiteralPath $supervisor -Algorithm SHA256).Hash) {
+            throw 'STUDIO_RECOVERY_INSTALL=INSTALLED_SOURCE_MISMATCH'
+          }
+          Write-Host 'STUDIO_RECOVERY_INSTALL=SUPERVISOR_UPDATED_MCP_PLAY_NOT_VERIFIED'
+
       - name: Restore real Roblox Player recording on existing interactive Windows runner
+        if: github.event_name != 'schedule'
         shell: powershell -NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -Command ". '{0}'"
         run: |
           $ErrorActionPreference = 'Stop'

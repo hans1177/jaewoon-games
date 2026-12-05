@@ -35,6 +35,28 @@ test('growth marketing fetches only the canonical runtime refs it consumes',()=>
   assert.match(workflow,/"\$CONTROL_BRANCH:refs\/remotes\/origin\/\$CONTROL_BRANCH"/);
 });
 
+test('free worker exposes missing assigned files to the model without relaxing path enforcement',()=>{
+  const worker=fs.readFileSync(new URL('../tools/company-system-ai-worker.mjs',import.meta.url),'utf8');
+  assert.match(worker,/MISSING ASSIGNED FILES \(edits forbidden\)/);
+  assert.match(worker,/\[FILE_MISSING_IN_CHECKOUT\]/);
+  assert.match(worker,/SYSTEM_AI_EDIT_FILE_MISSING/);
+  assert.match(worker,/preferredRole:'VERIFY'/);
+});
+
+test('System AI workers reuse only the canonical verified free-model rotation',()=>{
+  const workflow=fs.readFileSync(new URL('../.github/workflows/company-system-ai-workers.yml',import.meta.url),'utf8');
+  const begin=workflow.indexOf('      - name: Execute external AI assignment');
+  const end=workflow.indexOf('      - name: Verify no-change assignment',begin);
+  assert.ok(begin>=0&&end>begin,'existing System AI model step must remain the only free-route owner');
+  const modelStep=workflow.slice(begin,end);
+  assert.ok(modelStep.includes('GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}'));
+  assert.ok(modelStep.includes('GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}'));
+  assert.ok(modelStep.includes('OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}'));
+  assert.ok(modelStep.includes("VIBE2_GROQ_FREE_PLAN_VERIFIED: ${{ vars.VIBE2_GROQ_FREE_PLAN_VERIFIED || 'NO' }}"));
+  assert.ok(modelStep.includes("VIBE2_EXTERNAL_FREE_ROTATION: 'YES'"));
+  assert.ok(!modelStep.includes("VIBE2_GROQ_FREE_PLAN_VERIFIED || 'YES'"));
+});
+
 test('shared System AI worker loads latest main without downloading repository history',()=>{
   const workflow=fs.readFileSync(new URL('../.github/workflows/company-system-ai-workers.yml',import.meta.url),'utf8');
   const worker=workflow.slice(workflow.indexOf('\n  worker:'),workflow.indexOf('\n  fan_in:'));
@@ -214,12 +236,15 @@ test('system AI immutable result binds owner rule 2 and terminates quarantined e
   assert.match(workflow,/candidatePublicationAllowed:!infrastructureFailure&&security\.verdict==='PASS'/);
   assert.match(workflow,/learningCandidate:!infrastructureFailure/);
   assert.match(workflow,/verifiedDefensiveAbsorptionOnly:true/);
-  assert.equal(security.status,'MINIMAL_SUMMARY_NOT_SECURITY_VERIFICATION');
+  // 최신 중앙문서는 요약본이 아니라 상세 실행 바인딩이다. 차단·검증 권한을 직접 확인한다.
+  assert.equal(security.kind,'company-security-immune-system');
   assert.equal(security.defaultTrust,'DENY_OR_QUARANTINE_UNTIL_VERIFIED');
-  assert.equal(security.enforcement?.unverified,'BLOCK');
-  assert.equal(architecture.status,'MINIMAL_SUMMARY_NOT_EXECUTION_POLICY');
-  assert.equal(architecture.constitutionalEnforcement?.mode,'FAIL_CLOSED');
-  assert.equal(architecture.release,'UNVERIFIED_OR_MISSING_POLICY_MUST_NOT_PASS');
+  assert.equal(security.enforcement?.scanner,'tools/company-security-steward.mjs');
+  assert.equal(security.enforcement?.workflow,'.github/workflows/company-security-immune.yml');
+  assert.equal(architecture.authority,'MACHINE_EXECUTION_ARCHITECTURE_MAP');
+  assert.equal(architecture.constitutionalEnforcement?.mode,'EXECUTABLE_FAIL_CLOSED_PER_SCOPE_GLOBAL_24H_CONTINUES');
+  assert.equal(architecture.constitutionalEnforcement?.subordinateOverrideForbidden,true);
+  assert.equal(architecture.branches.main.directGameWorkerWrite,false);
 });
 
 test('System AI consumes only verified Vibe learning context and records exact knowledge ids',()=>{
@@ -377,6 +402,61 @@ test('System AI repair result carries multi-hypothesis falsification and known-g
     assert.ok(result.hypothesisCandidates.length>=2);
     assert.equal(result.hypothesisCandidates.find(x=>x.id==='pipeline-or-runner')?.rejected,true);
   }finally{process.chdir(prev);fs.rmSync(cwd,{recursive:true,force:true});}
+});
+
+test('free Gemini system worker retries invalid repair schema once and keeps deterministic gates',async()=>{
+  const cwd=root(),prev=process.cwd(),priorFetch=globalThis.fetch;
+  const saved=Object.fromEntries(['GEMINI_API_KEY','SYSTEM_AI_GEMINI_MODEL','VIBE2_GEMINI_MODEL','VIBE2_GEMINI_BACKUP_MODEL']
+    .map(key=>[key,process.env[key]]));
+  process.chdir(cwd);
+  try{
+    write('tools/demo.mjs',"export const value=1;\n");
+    write('task.json',JSON.stringify({
+      id:'schema-retry',status:'running',taskType:'bottleneck-repair',
+      goal:'repair source generation failure',responsibleFiles:['tools/demo.mjs'],
+      failureStage:'SOURCE_CANDIDATE_GENERATION',failureSignature:'EDIT_MATCH',
+      acceptanceCriteria:['value becomes 2']
+    }));
+    const valid={
+      summary:'repair exact assigned source',
+      selectedHypothesisId:'source-generation-path',falsifiedHypothesisIds:[],
+      knownGoodComparison:'NO_KNOWN_GOOD_REFERENCE',
+      strategyOptions:[
+        {id:'minimal',summary:'replace exact value',risk:'LOW',files:['tools/demo.mjs']},
+        {id:'alternative',summary:'replace source declaration',risk:'MEDIUM',files:['tools/demo.mjs']}
+      ],
+      selectedStrategyId:'minimal',
+      edits:[{path:'tools/demo.mjs',find:'value=1',replace:'value=2'}],
+      newFiles:[],recommendedTests:['node --check tools/demo.mjs'],risks:[]
+    };
+    const answers=[{...valid,selectedHypothesisId:'2',strategyOptions:[]},valid,
+      {verdict:'PASS',preferredStrategyId:'minimal',weakPoints:[],requiredCorrections:[],revisedAnswer:null}];
+    const prompts=[];
+    process.env.GEMINI_API_KEY='test-fixture-no-network';
+    process.env.SYSTEM_AI_GEMINI_MODEL='gemini-3.8-flash';
+    process.env.VIBE2_GEMINI_MODEL='gemini-3.8-flash';
+    process.env.VIBE2_GEMINI_BACKUP_MODEL='gemini-3.5-flash-lite';
+    globalThis.fetch=async(_url,request)=>{
+      prompts.push(JSON.parse(request.body).contents[0].parts[0].text);
+      assert.ok(answers.length>0,'only the expected three offline model requests');
+      return {ok:true,status:200,json:async()=>({
+        candidates:[{content:{parts:[{text:JSON.stringify(answers.shift())}]}}]
+      })};
+    };
+    const result=await runSystemAiWorker({taskFile:'task.json',outputFile:'result.json'});
+    assert.equal(result.provider,'GEMINI');
+    assert.equal(result.selectedHypothesisId,'source-generation-path');
+    assert.equal(result.criticVerdict,'PASS');
+    assert.equal(result.strategyOptions.length,2);
+    assert.equal(prompts.length,3);
+    assert.match(prompts[1],/STRICT SCHEMA REPAIR/);
+    assert.match(prompts[1],/source-generation-path/);
+    assert.match(fs.readFileSync('tools/demo.mjs','utf8'),/value=2/);
+  }finally{
+    globalThis.fetch=priorFetch;
+    for(const [key,value] of Object.entries(saved))if(value===undefined)delete process.env[key];else process.env[key]=value;
+    process.chdir(prev);fs.rmSync(cwd,{recursive:true,force:true});
+  }
 });
 
 test('System AI refuses a hypothesis that prior evidence already rejected',async()=>{
@@ -857,4 +937,138 @@ test('existing evolution QA covers repair scoring source and worker regression o
     assert.equal(workflow.split("- '"+file+"'").length-1,2,file);
   }
   assert.match(workflow,/node --test qa\/company-system-ai-worker\.test\.mjs qa\/company-system-ai-evolution\.test\.mjs qa\/company-system-ai-supervision-loop\.test\.mjs/);
+});
+
+ // [자가복구 원자성 회귀] 뒤쪽 편집 오류로 앞쪽 파일이 반쯤 적용되지 않아야 한다.
+test('System AI validates every exact edit before mutating any responsible file',async()=>{
+  const cwd=root(),prev=process.cwd();process.chdir(cwd);
+  try{
+    write('tools/a.mjs','export const a=1;\n');
+    write('tools/b.mjs','export const b=1;\n');
+    write('task.json',JSON.stringify({id:'atomic-edit',status:'running',goal:'update both',responsibleFiles:['tools/a.mjs','tools/b.mjs']}));
+    write('response.json',JSON.stringify({summary:'candidate',edits:[
+      {path:'tools/a.mjs',find:'a=1',replace:'a=2'},
+      {path:'tools/b.mjs',find:'missing-token',replace:'b=2'}
+    ]}));
+    await assert.rejects(runSystemAiWorker({taskFile:'task.json',outputFile:'result.json',responseFile:'response.json'}),/SYSTEM_AI_FIND_MISSING/);
+    assert.equal(fs.readFileSync('tools/a.mjs','utf8'),'export const a=1;\n');
+    assert.equal(fs.readFileSync('tools/b.mjs','utf8'),'export const b=1;\n');
+    assert.equal(fs.existsSync('result.json'),false);
+  }finally{process.chdir(prev);fs.rmSync(cwd,{recursive:true,force:true});}
+});
+test('System AI rejects late new-file scope failure without partial earlier edits',async()=>{
+  const cwd=root(),prev=process.cwd();process.chdir(cwd);
+  try{
+    write('tools/a.mjs','export const a=1;\n');
+    write('task.json',JSON.stringify({id:'atomic-scope',status:'running',goal:'scoped update',responsibleFiles:['tools/a.mjs']}));
+    write('response.json',JSON.stringify({summary:'candidate',edits:[
+      {path:'tools/a.mjs',find:'a=1',replace:'a=2'}
+    ],newFiles:[{path:'tools/unassigned.mjs',content:'unexpected'}]}));
+    await assert.rejects(runSystemAiWorker({taskFile:'task.json',outputFile:'result.json',responseFile:'response.json'}),/SYSTEM_AI_UNASSIGNED_NEW_FILE/);
+    assert.equal(fs.readFileSync('tools/a.mjs','utf8'),'export const a=1;\n');
+    assert.equal(fs.existsSync('tools/unassigned.mjs'),false);
+  }finally{process.chdir(prev);fs.rmSync(cwd,{recursive:true,force:true});}
+});
+test('System AI stages sequential edits on one file and refuses fake source mutations',async()=>{
+  const cwd=root(),prev=process.cwd();process.chdir(cwd);
+  try{
+    write('tools/a.mjs','export const a=1;\n');
+    write('task.json',JSON.stringify({id:'two-edits',status:'running',goal:'update one file twice',responsibleFiles:['tools/a.mjs']}));
+    const response={summary:'candidate',edits:[
+      {path:'tools/a.mjs',find:'a=1',replace:'a=2'},
+      {path:'tools/a.mjs',find:'a=2',replace:'a=3'}
+    ]};
+    write('response.json',JSON.stringify(response));
+    const result=await runSystemAiWorker({taskFile:'task.json',outputFile:'result.json',responseFile:'response.json'});
+    assert.deepEqual(result.changedFiles,['tools/a.mjs']);
+    assert.equal(fs.readFileSync('tools/a.mjs','utf8'),'export const a=3;\n');
+    write('response.json',JSON.stringify({...response,edits:[{path:'tools/a.mjs',find:'a=3',replace:'a=3'}]}));
+    await assert.rejects(runSystemAiWorker({taskFile:'task.json',responseFile:'response.json'}),/SYSTEM_AI_NO_OP_EDIT/);
+    assert.equal(fs.readFileSync('tools/a.mjs','utf8'),'export const a=3;\n');
+  }finally{process.chdir(prev);fs.rmSync(cwd,{recursive:true,force:true});}
+});
+
+ // [자가복구 회귀] 같은 파일 순차 편집은 순서가 전략 의미의 일부다.
+test('System AI strategy fingerprint keeps same-file edit order while normalizing cross-file order',async()=>{
+  const cwd=root(),prev=process.cwd();process.chdir(cwd);
+  try{
+    write('tools/a.mjs','export const a=1;\nexport const b=1;\n');
+    write('tools/b.mjs','export const c=1;\n');
+    const base={id:'fingerprint-order',status:'running',goal:'repair',failureSignature:'REPAIR_SAME_SIGNATURE',
+      responsibleFiles:['tools/a.mjs','tools/b.mjs']};
+    const firstEdits=[
+      {path:'tools/a.mjs',find:'a=1',replace:'a=2'},
+      {path:'tools/a.mjs',find:'a=2',replace:'a=3'},
+      {path:'tools/b.mjs',find:'c=1',replace:'c=2'}
+    ];
+    write('task.json',JSON.stringify(base));
+    write('response.json',JSON.stringify({summary:'ordered',edits:firstEdits}));
+    const first=await runSystemAiWorker({taskFile:'task.json',outputFile:'first.json',responseFile:'response.json'});
+    assert.equal(fs.readFileSync('tools/a.mjs','utf8'),'export const a=3;\nexport const b=1;\n');
+    write('tools/a.mjs','export const a=1;\nexport const b=1;\n');
+    write('tools/b.mjs','export const c=1;\n');
+    write('response.json',JSON.stringify({summary:'same actions, moved different file',
+      edits:[firstEdits[2],firstEdits[0],firstEdits[1]]}));
+    write('task.json',JSON.stringify({...base,id:'retry',failedStrategyFingerprints:[first.repairStrategyFingerprint]}));
+    await assert.rejects(runSystemAiWorker({taskFile:'task.json',outputFile:'retry.json',responseFile:'response.json'}),
+      /SYSTEM_AI_REPEATED_FAILED_STRATEGY/);
+    assert.equal(fs.readFileSync('tools/a.mjs','utf8'),'export const a=1;\nexport const b=1;\n');
+    // 역순 작업은 두 번째 단계의 일치 앵커가 없어서 거부돼야 하며 원본 보존도 확인한다.
+    write('response.json',JSON.stringify({summary:'invalid reversed chain',
+      edits:[firstEdits[1],firstEdits[0],firstEdits[2]]}));
+    write('task.json',JSON.stringify({...base,id:'changed-order'}));
+    await assert.rejects(runSystemAiWorker({taskFile:'task.json',outputFile:'reversed.json',responseFile:'response.json'}),
+      /SYSTEM_AI_FIND_MISSING/);
+    assert.equal(fs.readFileSync('tools/a.mjs','utf8'),'export const a=1;\nexport const b=1;\n');
+  }finally{process.chdir(prev);fs.rmSync(cwd,{recursive:true,force:true});}
+});
+test('System AI never records unevidenced model-claimed hypothesis falsification as fact',async()=>{
+  const cwd=root(),prev=process.cwd();process.chdir(cwd);
+  try{
+    write('tools/demo.mjs','export const value=1;\n');
+    write('task.json',JSON.stringify({id:'unproven-cause',status:'running',goal:'repair current stage',
+      taskType:'bottleneck-repair',failureSignature:'REPAIR_FAILURE',
+      responsibleFiles:['tools/demo.mjs']}));
+    write('response.json',JSON.stringify({summary:'minimal scoped repair',
+      falsifiedHypothesisIds:['execution-integration-path-defect','contract-or-evidence-mismatch'],
+      edits:[{path:'tools/demo.mjs',find:'value=1',replace:'value=2'}]}));
+    const result=await runSystemAiWorker({taskFile:'task.json',outputFile:'result.json',responseFile:'response.json'});
+    assert.ok(result.hypothesisCandidates.some(x=>x.id==='execution-integration-path-defect'&&!x.rejected));
+    assert.ok(result.hypothesisCandidates.some(x=>x.id==='contract-or-evidence-mismatch'&&!x.rejected));
+    assert.deepEqual(result.falsifiedHypothesisIds,[]);
+    assert.equal(result.hypothesisPlanBound,true);
+    assert.equal(result.supervisorReviewRequired,true);
+    assert.equal(fs.readFileSync('tools/demo.mjs','utf8'),'export const value=2;\n');
+  }finally{process.chdir(prev);fs.rmSync(cwd,{recursive:true,force:true});}
+});
+
+
+test('automatic QA additions preserve existing tests byte-for-byte and reject skipped cases',async()=>{
+  const {reviewSystemAiQaContract}=await import('../tools/company-system-ai-qa-contract-review.mjs');
+  const file='qa/demo-auto-regression.test.mjs',before="test('old',()=>assert.equal(1,1));\n";
+  const task={responsibleFiles:[file],evidence:['qa-auto-source-sync:v1']};
+  const policy={policySource:'main',authority:'MACHINE_EXECUTION_CONTRACT',version:1},securityPolicy={sourceOfTruth:'main',kind:'company-security-immune-system'};
+  const review=after=>reviewSystemAiQaContract({task,beforeByPath:{[file]:before},afterByPath:{[file]:after},policy,securityPolicy});
+  assert.equal(review(before+"test('new',()=>assert.equal(actual(),4));\n").allowed,true);
+  assert.equal(review(before.replace('1,1','1,2')+"test('new',()=>assert.equal(actual(),4));").allowed,false);
+  assert.equal(review(before+"test.skip('new',()=>assert.equal(actual(),4));").allowed,false);
+  assert.equal(review(before+"test('new',()=>assert.ok(true));").allowed,false);
+});
+
+test('verified blocking QA repair receives bounded priority without bypassing dependency or file locks',()=>{
+  const at=Date.parse('2026-12-02T00:00:00Z'),createdAt=new Date(at).toISOString();
+  const gate={id:'gate',taskType:'qa-contract-repair',status:'queued',priority:'normal',
+    failureStage:'F0',failureSignature:'VERIFIED_GATE_DRIFT',responsibleFiles:['qa/gate.test.mjs'],createdAt,
+    evidence:['qa-contract-drift:VERIFIED','current-policy-implementation-agreement:PASS']};
+  const peer={id:'peer',status:'queued',priority:'critical',responsibleFiles:['tools/peer.mjs'],createdAt};
+  const downstream={id:'downstream',status:'queued',dependencies:['gate'],responsibleFiles:['tools/downstream.mjs'],createdAt};
+  const queue={tasks:[gate,peer,downstream]};
+  assert.equal(systemAiImpactProfile(gate,queue,{at}).components.verifiedQaPriority,180);
+  assert.equal(reserveSystemAiBatch(queue,{max:1,at}).reserved[0].id,'gate');
+  const unverified={...gate,evidence:['qa-contract-drift:VERIFIED']};
+  assert.equal(systemAiImpactProfile(unverified,queue,{at}).components.verifiedQaPriority,0);
+  assert.equal(reserveSystemAiBatch({tasks:[unverified,peer,downstream]},{max:1,at}).reserved[0].id,'peer');
+  assert.equal(systemAiImpactProfile(gate,{tasks:[gate,peer]},{at}).components.verifiedQaPriority,0);
+  const running={id:'running',status:'running',reservationId:'active-gate-reservation',responsibleFiles:gate.responsibleFiles,reservedAt:createdAt};
+  assert.equal(reserveSystemAiBatch({tasks:[...queue.tasks,running]},{max:1,at}).reserved[0].id,'peer');
 });

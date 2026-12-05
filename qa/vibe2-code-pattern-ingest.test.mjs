@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {deriveVerifiedCodePatterns,ingestVerifiedCodePatterns} from '../tools/vibe2-code-pattern-ingest.mjs';
 import {buildVerifiedTrainingSample} from '../tools/vibe2-training-sample.mjs';
+import {runVibe59CodeLaboratory} from '../tools/vibe2-v59-autonomy.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -608,8 +609,10 @@ test('model-free Roblox coder supports a separate native shutdown hook without t
   assert.equal(deterministicRobloxNativeRepairCandidate(args),null,'unverified read source cannot be patched as if verified');
 });
 
-test('model-free Roblox save migrations preserve existing five games without repeated overwrite',()=>{
-  for(const id of ['egg-heist','exorcist-office','human-go','realistic-builder','amusement-tycoon']){
+test('model-free Roblox save migrations preserve all four retained game sources without repeated overwrite',()=>{
+  const catalog=JSON.parse(fs.readFileSync('game-catalog.json','utf8'));
+  assert.equal(catalog.games.some(row=>row.id==='egg-heist'),false,'retired egg-heist must not be restored by QA');
+  for(const id of ['exorcist-office','human-go','realistic-builder','amusement-tycoon']){
     const relative='roblox-games/'+id+'/server/Game.server.luau';
     const source=fs.readFileSync(relative,'utf8');
     assert.match(source,/local verifiedSaveLoad = \{\}/,id);
@@ -1031,4 +1034,44 @@ test('verified Studio modal repair distills source-bound native recipe without r
  assert.ok(!otherFunction.some(row=>row.system==='STUDIO_MCP_MODAL_BACKDROP_INPUT_SEPARATION'));
  const failed=deriveVerifiedCodePatterns({...base,verification:{...base.verification,runtime:'FAIL'}});
  assert.deepEqual(failed,[]);
+});
+
+
+test('actual runtime algorithm attestations survive canonical training and reach the next code laboratory',()=>{
+ const revision='a'.repeat(40),evidenceId='runtime-lab-1',securityEvidenceId='security-lab-1',playtestRunId=123456;
+ const proof={evidenceId,securityEvidenceId,playtestRunId,sourceRevision:revision,
+  independentQa:'PASS',regression:'PASS',runtime:'PASS',security:'PASS',
+  actualPlatformRuntime:true,actualGamePlaytest:true,gameSourceChanged:true};
+ const lab={...proof,proof,strategy:'balanced',gameId:'lab',platform:'WEB',domain:'AI',
+  sourceChanged:true,modelUsed:false,outcome:'PASS',saveAndBalancePreserved:true,
+  playtestSourceRevision:revision,heldOutCases:3,regressionCount:0};
+ const evidence={goal:'알고리즘 합성 구현',gameId:'lab',sourcePath:'web-games/lab',
+  changedFiles:['web-games/lab/logic.js'],role:'development',codeLaboratory:lab,
+  securityScan:{sourceRevision:revision,conclusion:'PASS',evidenceId:securityEvidenceId},
+  verificationTrace:{state:'PASS',sourceRevision:revision,commitSha:revision,
+   pullRequest:11054,ci:'PASS',independentQa:'PASS',runtime:'PASS'},
+  replayEvidence:[{scenarioId:'algorithm-boundary',horizon:'NEXT_STATE_TRANSITION',sourceRevision:revision,
+   actualPlatformRuntime:true,independentQaPass:true,expectedObservationMet:true,gameplaySemanticsPreserved:true}]};
+ const make=e=>buildVerifiedTrainingSample({evidence:e,patch:'-return 0;\n+return x+y;',
+  sourceRevision:revision,independentQa:'PASS',browserQa:'PASS',taskType:'coding'});
+ const strategy=sample=>deriveVerifiedCodePatterns(sample,'lab.json')
+  .find(row=>row.system==='ALGORITHM_SYNTHESIS').verifiedAlgorithmStrategy;
+ const spec={platform:'WEB',domain:'AI',parameters:['x','y'],maxDepth:3,strategy:'evolution',
+  examples:[{args:[1,0],output:1},{args:[2,0],output:2},{args:[3,0],output:3}],
+  holdouts:[{args:[2,3],output:5},{args:[4,5],output:9}]};
+ const count=row=>runVibe59CodeLaboratory({spec,verifiedHistory:[row]}).strategyEvidenceCount;
+ const sample=make(evidence),accepted=strategy(sample);
+ assert.equal(accepted.evidenceId,evidenceId);
+ assert.equal(accepted.playtestRunId,playtestRunId);
+ assert.equal(accepted.proof.sourceRevision,revision);
+ assert.equal(count(accepted),1);
+ assert.equal(count(strategy(make({...evidence,replayEvidence:[]}))),0);
+ assert.equal(count(strategy(make({...evidence,codeLaboratory:{...lab,actualGamePlaytest:false}}))),0);
+ assert.equal(count(strategy(make({...evidence,securityScan:{...evidence.securityScan,evidenceId:'wrong'}}))),0);
+ assert.equal(count(strategy(make({...evidence,codeLaboratory:{...lab,proof:{...proof,stale:true}}}))),0);
+ const corrupted=JSON.parse(JSON.stringify(sample));
+ corrupted.verification.codeLaboratory.proof.playtestRunId++;
+ assert.equal(count(strategy(corrupted)),0);
+ assert.equal(runVibe59CodeLaboratory({spec:{...spec,domain:'COMBAT'},verifiedHistory:[accepted]}).strategyEvidenceCount,0);
+ assert.equal(runVibe59CodeLaboratory({spec,verifiedHistory:[accepted]}).runtime,'NOT_RUN');
 });

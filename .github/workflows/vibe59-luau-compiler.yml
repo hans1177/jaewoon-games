@@ -6,7 +6,36 @@ on:
     paths:
       - 'tools/vibe59-*.mjs'
       - 'tools/vibe2-v59-autonomy.mjs'
+      - 'qa/vibe2-exploration-worker.test.mjs'
+      - 'tools/vibe2-codegen-counterexample-repair.mjs'
+      - 'tools/vibe2-complex-intent.mjs'
+      - 'tools/vibe2-complex-work-planner.mjs'
+      - 'tools/vibe2-offline-game-operators.mjs'
+      - 'qa/vibe2-complex-intent.test.mjs'
+      - 'qa/vibe2-complex-work-planner.test.mjs'
       - 'tools/vibe2-source-worker.mjs'
+      - 'qa/vibe59-roblox-coding.test.mjs'
+      - 'qa/vibe59-creative-engine.test.mjs'
+      - 'qa/vibe59-luau-compiler.mjs'
+      - 'qa/vibe59-luau-runtime.mjs'
+      - 'qa/vibe59-crafting-runtime.mjs'
+      - 'qa/vibe59-crafting-transaction.test.mjs'
+      - '.github/workflows/vibe59-luau-compiler.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/vibe59-*.mjs'
+      - 'tools/vibe2-v59-autonomy.mjs'
+      - 'qa/vibe2-exploration-worker.test.mjs'
+      - 'tools/vibe2-codegen-counterexample-repair.mjs'
+      - 'tools/vibe2-complex-intent.mjs'
+      - 'tools/vibe2-complex-work-planner.mjs'
+      - 'tools/vibe2-offline-game-operators.mjs'
+      - 'qa/vibe2-complex-intent.test.mjs'
+      - 'qa/vibe2-complex-work-planner.test.mjs'
+      - 'tools/vibe2-source-worker.mjs'
+      - 'qa/vibe59-roblox-coding.test.mjs'
+      - 'qa/vibe59-creative-engine.test.mjs'
       - 'qa/vibe59-luau-compiler.mjs'
       - 'qa/vibe59-luau-runtime.mjs'
       - 'qa/vibe59-crafting-runtime.mjs'
@@ -32,12 +61,18 @@ jobs:
           node --check tools/vibe2-v59-autonomy.mjs
           node --check tools/vibe59-crafting-transaction.mjs
           node --check qa/vibe59-crafting-runtime.mjs
+      - name: Verify offline creative intent and candidate selection
+        run: node --test qa/vibe59-creative-engine.test.mjs
+      - name: Verify existing causal repair and candidate selection regressions
+        run: node --test --test-name-pattern='counterexample|repair fingerprints|repair checks|repair counts|deterministic complex synthesis' qa/vibe2-complex-work-planner.test.mjs
+      - name: Verify existing failure classification and repair strategies
+        run: node --test --test-name-pattern='Vibe5.9 repair planning|Vibe5.9 candidate tournament|Vibe5.9 machine autoselect' qa/vibe2-exploration-worker.test.mjs
       - name: Install official pinned Luau compiler
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/vibe59-luau"
-          curl -fsSL --retry 3 --retry-delay 2 \
+          curl -fsSL --retry 3 --retry-delay 2 --retry-all-errors --connect-timeout 15 --max-time 90 \
             'https://github.com/luau-lang/luau/releases/download/0.744/luau-ubuntu.zip' \
             -o "$RUNNER_TEMP/vibe59-luau/compiler.zip"
           cd "$RUNNER_TEMP/vibe59-luau"
@@ -48,13 +83,24 @@ jobs:
           chmod +x "$compiler"
           "$compiler" --help >/dev/null
           echo "VIBE59_LUAU_COMPILER=$compiler" >> "$GITHUB_ENV"
+          analyzer="$(find "$PWD/binaries" -type f -name 'luau-analyze' -print -quit)"
+          test -n "$analyzer"
+          chmod +x "$analyzer"
+          "$analyzer" --help >/dev/null
+          echo "VIBE59_LUAU_ANALYZER=$analyzer" >> "$GITHUB_ENV"
           runtime="$(find "$PWD/binaries" -type f -name 'luau' -print -quit)"
           test -n "$runtime"
           chmod +x "$runtime"
           echo "VIBE59_LUAU_RUNTIME=$runtime" >> "$GITHUB_ENV"
+      - name: Verify bounded complex call generation and execution
+        run: |
+          node --test --test-name-pattern='bounded complex after-call' qa/vibe2-complex-intent.test.mjs
+          VIBE2_LUAU_BINARY="$VIBE59_LUAU_RUNTIME" node --test --test-name-pattern='single existing-call|bounded complex after-call|complex condition boundary coverage' qa/vibe2-complex-work-planner.test.mjs
+      - name: Validate existing Roblox static flow regression tests
+        run: node --test qa/vibe59-roblox-coding.test.mjs
       - name: Verify crafting candidate and authorization rules with Node tests
         run: node --test qa/vibe59-crafting-transaction.test.mjs
-      - name: Compile 117 complete generated Luau scripts and reject invalid syntax
+      - name: Compile 117 generated Luau scripts and type-check 109 strict recipes
         run: node qa/vibe59-luau-compiler.mjs
       - name: Execute 109 emitted Luau recipes and advanced crafting behavior
         run: node qa/vibe59-luau-runtime.mjs

@@ -1,0 +1,370 @@
+# 파일명: .github/workflows/vibe-brain.yml
+# [메인] 10분마다 기존 Studio 결과·신규 화면을 무료 외부 AI로 분석하고 검증 가능한 수정 후보를 만든다.
+# [중복 방지] 직전 실행에서 본 화면은 동일 소스에서 다시 분석하지 않으며 기존 비용·안전 제한을 지킨다.
+# 검증(문법·게임 테스트)을 통과한 수정만 PR 로 올린다. 병합은 저장소 변수 VIBE_BRAIN_MERGE=on 일 때만 스스로 한다(기본은 PR 만 열고 사람이 본다).
+# 끄기: VIBE_BRAIN=off. Gemini 는 VIBE2_GEMINI_FREE_TIER_VERIFIED=YES 일 때만 쓴다(유료 결제 방지).
+name: Vibe Brain
+run-name: Vibe Brain · ${{ github.run_number }}
+on:
+  schedule:
+    - cron: '3-53/10 * * * *'
+  # [이벤트] 자동 판단기가 Studio 보고서를 수집한 직후에도 실행한다(하루 수정 한도·재시도 제한 유지).
+  workflow_run:
+    workflows: ['Vibe Autopilot', 'Devloop Studio Capture', 'All Games Development Sync', 'Vibe QA', 'Vibe Integrated Regression', 'Devloop Gates (Mare Essentia)', 'Owner Roblox Dedicated Private Experiences', 'Company Security Immune System', 'Main Write Guard', 'Vibe Variation Practice']
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      retry_now:
+        description: '1 이면 지시서별 쉬는 시간을 건너뛰고 지금 다시 시도(시험·복구용)'
+        required: false
+        default: '0'
+permissions:
+  contents: write
+  pull-requests: write
+  models: read
+  actions: write
+jobs:
+  # 기존 병합 열차 책임: 무료 검사 완료 시점 및 기존 정기 회차에서만 실행.
+  maintenance:
+    if: >-
+      github.repository == 'hans1177/jaewoon-games' &&
+      vars.VIBE_BRAIN != 'off' && vars.VIBE_BRAIN_MERGE == 'on' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.event == 'pull_request' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'action_required')))
+    # 완료 이벤트는 작업 자체가 아니라 재검색 신호다. 실행 중 병합은 보호하고 대기 신호만 합친다.
+    # 모든 회차가 기존 열린 오너 PR을 재검색하므로 취소된 대기 신호의 후보도 유실되지 않는다.
+    concurrency:
+      group: vibe-brain-maintenance
+      cancel-in-progress: false
+      queue: single
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: |
+            tools/devloop/
+            tools/company-shared-context.mjs
+            company-learning/platform-release-roadmap.json
+            company-learning/company-log-map.json
+            company-learning/company-architecture-map.json
+            company-learning/security-immune-system.json
+            .github/workflows/
+          sparse-checkout-cone-mode: false
+          lfs: false
+      - name: Verify latest central context before automatic integration
+        id: maintenance_context
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          main="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          test "$(git rev-parse HEAD)" = "$main"
+          node tools/company-shared-context.mjs
+          echo "main=$main" >> "$GITHUB_OUTPUT"
+      # 기존 앱의 현재 저장소 권한 안에서 후보 갱신용 단기 토큰만 발급한다.
+      # 앱 권한 부족 시 기본 토큰으로 갱신하지 않는다. 기존 검사·병합은 계속 유지한다.
+      - name: Create scoped maintenance refresh app token
+        id: maintenance_refresh_app
+        continue-on-error: true
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        with:
+          app-id: ${{ secrets.MARE_ASSET_APP_ID }}
+          private-key: ${{ secrets.MARE_ASSET_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Merge verified owner maintenance candidates
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MARE_MAINTENANCE_REFRESH_TOKEN: ${{ steps.maintenance_refresh_app.outputs.token }}
+          MAINTENANCE_VALIDATED_MAIN: ${{ steps.maintenance_context.outputs.main }}
+          # 기존 정기 회차와 동일한 검색 경로. 후보의 현재 head/base와 필수 검사 증거를 다시 확인한다.
+          MAINTENANCE_EVENT_HEAD: ''
+          MAINTENANCE_EVENT_PRS: '[]'
+        run: python3 tools/devloop/merge_train.py --maintenance-ready
+  # [후보 실증] 기존 Studio 완료 이벤트의 정확한 회차만 읽는다. 후보 브랜치 코드는 실행하지 않는다.
+  sync:
+    if: >-
+      github.repository == 'hans1177/jaewoon-games' &&
+      vars.VIBE_BRAIN != 'off' &&
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.path == '.github/workflows/devloop-studio.yml' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'studio-run/') &&
+      (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: vibe-brain
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 100
+          sparse-checkout: tools/devloop
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify completed Studio synchronization and retain only proven QA
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SYNC_HEAD: ${{ github.event.workflow_run.head_sha }}
+          SYNC_RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          [[ "$SYNC_HEAD" =~ ^[a-f0-9]{40}$ && "$SYNC_RUN" =~ ^[1-9][0-9]{4,14}$ ]]
+          git config user.name vibe-brain
+          git config user.email vibe-brain@users.noreply.github.com
+          python3 -m pip install pillow
+          python3 tools/devloop/studio_queue.py --ref "$SYNC_HEAD" --finalize-run "$SYNC_RUN"
+  think:
+    if: >-
+      github.repository == 'hans1177/jaewoon-games' &&
+      vars.VIBE_BRAIN != 'off' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.path == '.github/workflows/vibe-autopilot.yml' &&
+        github.event.workflow_run.conclusion == 'success') ||
+       (github.event.workflow_run.path == '.github/workflows/devloop-studio.yml' &&
+        (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'failure') &&
+        github.event.workflow_run.head_branch == 'main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency:
+      group: vibe-brain
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Luau
+        run: |
+          curl -fsSL --retry 3 -o /tmp/luau.zip https://github.com/luau-lang/luau/releases/download/0.739/luau-ubuntu.zip
+          mkdir -p /tmp/luau && unzip -q /tmp/luau.zip -d /tmp/luau && chmod +x /tmp/luau/*
+      - name: Prepare existing local visual metrics
+        run: |
+          python3 -c "from PIL import Image" || python3 -m pip install --quiet pillow || echo "STUDIO_LOCAL_VISUAL_DEPENDENCY_UNAVAILABLE"
+      - name: Continue verified visual candidates through existing QA
+        if: vars.VIBE_BRAIN_MERGE == 'on'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # 유지보수 병합은 위 기존 병합 열차에서 독립 처리한다.
+          main=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          # 기존 PR 자체를 작업 기록으로 사용한다. 새 큐 없이 SHA별 기존 검사만 요청한다.
+          prs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" --jq '.[] | select(.head.repo.full_name == .base.repo.full_name and .user.login == "github-actions[bot]") | select(.head.ref | test("^vibe-brain/run-[0-9]+$")) | @base64')
+          while IFS= read -r encoded; do
+            [[ -n "$encoded" ]] || continue
+            pr=$(printf '%s' "$encoded" | base64 -d)
+            branch=$(jq -r .head.ref <<< "$pr")
+            sha=$(jq -r .head.sha <<< "$pr")
+            body=$(jq -r .body <<< "$pr")
+            meta=$(grep -E '^(BRAIN_VISUAL=[a-f0-9]{40} gemini:[A-Za-z0-9_.-]+ [a-f0-9]{64} [A-Za-z0-9_-]{1,80}(,[A-Za-z0-9_-]{1,80}){1,2}|BRAIN_CAPTURE=[a-f0-9]{40} vibe-local [a-f0-9]{64} [A-Za-z0-9_-]{1,80}(,[A-Za-z0-9_-]{1,80}){3})$' <<< "$body" || true)
+            scenario=$(grep -E '^STUDIO_RETEST=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-[a-z0-9-]+\.json [a-f0-9]{64} [1-9][0-9]{4,14}$' <<< "$body" || true)
+            [[ -n "$meta" && -n "$scenario" && "$meta" != *$'\n'* && "$scenario" != *$'\n'* ]] || continue
+            read -r base author response labels <<< "${meta#*=}"
+            read -r script hash original <<< "${scenario#STUDIO_RETEST=}"
+            if [[ "$base" != "$main" ]]; then echo "BRAIN_VISUAL_STALE_BASE=$branch"; continue; fi
+            ready=yes
+            for workflow in vibe-qa.yml devloop-gates.yml game-development-sync.yml; do
+              runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$workflow" --branch "$branch" --event workflow_dispatch --json headSha,status,conclusion --limit 20)
+              state=$(jq -r --arg sha "$sha" '[.[] | select(.headSha==$sha)] | first | if .==null then "missing" elif .status=="completed" then .conclusion else .status end' <<< "$runs")
+              if [[ "$state" == missing ]]; then
+                gh workflow run "$workflow" --repo "$GITHUB_REPOSITORY" --ref "$branch"
+                echo "BRAIN_VISUAL_QA_DISPATCHED=$branch:$workflow"
+              fi
+              if [[ "$state" != success ]]; then ready=no; echo "BRAIN_VISUAL_QA=$branch:$workflow:$state"; fi
+            done
+            [[ "$ready" == yes ]] || continue
+            title="Devloop Studio Capture · mare-essentia · $branch"
+            captures=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow devloop-studio.yml --event workflow_dispatch --json displayTitle,status,conclusion --limit 100)
+            if jq -e --arg title "$title" 'any(.[]; .displayTitle==$title)' <<< "$captures" >/dev/null; then
+              echo "BRAIN_VISUAL_STUDIO_ALREADY_REQUESTED=$branch"
+              continue
+            fi
+            gh workflow run devloop-studio.yml --repo "$GITHUB_REPOSITORY" --ref main -f game=mare-essentia -f candidate_ref="$branch" -f script="$script"
+            echo "BRAIN_VISUAL_STUDIO_RECHECK=DISPATCHED:$branch"
+          done <<< "$prs"
+      - name: Gather work orders and brain ledger
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          mkdir -p build
+          # [화면 분석] 오래된 1장짜리 autopilot 보고서보다 실제 Studio 최신 캡처를 먼저 검토한다.
+          # 현재 게임 소스 트리와 정확히 맞는 보고서만 무료 외부 AI에 넘긴다.
+          for frames_branch in mare-essentia-studio-frames mare-essentia-autopilot-report; do
+            if ! git fetch --no-tags --depth=1 origin "refs/heads/$frames_branch"; then
+              continue
+            fi
+            # [화면 근거 고정] source SHA 재조회가 FETCH_HEAD 를 바꾸더라도 사진 커밋을 보존한다.
+            frames_sha=$(git rev-parse --verify "FETCH_HEAD^{commit}" 2>/dev/null || true)
+            if [[ ! "$frames_sha" =~ ^[a-f0-9]{40}$ ]]; then
+              echo "STUDIO_SCREENSHOT_COMMIT_INVALID=$frames_branch"
+              continue
+            fi
+            source_sha=$(git show "$frames_sha:report.json" 2>/dev/null | jq -r '.sourceRevision // empty' || true)
+            if [[ ! "$source_sha" =~ ^[a-f0-9]{40}$ ]]; then
+              echo "STUDIO_SCREENSHOT_REPORT_INVALID=$frames_branch"
+              continue
+            fi
+            git cat-file -e "$source_sha^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$source_sha" || true
+            source_tree=$(git rev-parse "$source_sha:roblox-games/mare-essentia" 2>/dev/null || true)
+            head_tree=$(git rev-parse "HEAD:roblox-games/mare-essentia" 2>/dev/null || true)
+            if [[ -n "$source_tree" && "$source_tree" == "$head_tree" ]]; then
+              # [실물 근거] 정확한 회차의 1일 결과물만 읽고 만료·누락이면 분석하지 않는다.
+              capture_run=$(git show "$frames_sha:checks.json" 2>/dev/null | jq -r '.captureArtifact.runId // empty' || true)
+              if [[ ! "$capture_run" =~ ^[0-9]{5,}$ ]]; then
+                echo "STUDIO_SCREENSHOT_IMAGES_MISSING=$frames_branch"
+                continue
+              fi
+              rm -rf build/studio-photos
+              if ! gh run download "$capture_run" --repo "$GITHUB_REPOSITORY" --name "studio-frames-$capture_run" --dir build/studio-photos; then
+                echo "STUDIO_SCREENSHOT_ARTIFACT_EXPIRED_OR_UNAVAILABLE=$capture_run"
+                continue
+              fi
+              if ! find build/studio-photos -maxdepth 1 -type f | grep -Eq -- '-0\.(png|jpg)$'; then
+                echo "STUDIO_SCREENSHOT_IMAGES_MISSING=$frames_branch"
+                continue
+              fi
+              if ! git update-ref refs/vibe/brain-studio-report "$frames_sha"; then
+                echo "STUDIO_SCREENSHOT_REF_UPDATE_FAILED=$frames_branch"
+                continue
+              fi
+              echo "STUDIO_SCREENSHOT_SOURCE_MATCH=$frames_branch:$source_sha"
+              echo "STUDIO_SCREENSHOT_EVIDENCE_COMMIT=$frames_sha"
+              break
+            fi
+            echo "STUDIO_SCREENSHOT_STALE=$frames_branch:$source_sha"
+          done
+          # [실증 학습] 한 번 읽은 동일 원장에서 열린 작업과 해결 증거를 함께 가져온다.
+          if gh api "repos/${GITHUB_REPOSITORY}/contents/autopilot-ledger.json?ref=vibe-gym-data" --jq .content 2>/dev/null | base64 -d > build/autopilot-ledger.json &&
+             jq -e '.orders | type == "object"' build/autopilot-ledger.json >/dev/null; then
+            jq '[.orders[] | select(.resolvedAt | not)]' build/autopilot-ledger.json > build/autopilot-orders.json
+          else
+            rm -f build/autopilot-ledger.json
+            echo '[]' > build/autopilot-orders.json
+            echo 'BRAIN_ORDER_EVIDENCE_UNAVAILABLE'
+          fi
+          gh api "repos/${GITHUB_REPOSITORY}/contents/brain-ledger.json?ref=vibe-gym-data" --jq .content 2>/dev/null | base64 -d > build/brain-ledger.json 2>/dev/null || rm -f build/brain-ledger.json
+          gh api "repos/${GITHUB_REPOSITORY}/contents/brain-playbook.json?ref=vibe-gym-data" --jq .content 2>/dev/null | base64 -d > build/brain-playbook.json 2>/dev/null || rm -f build/brain-playbook.json
+          gh api "repos/${GITHUB_REPOSITORY}/contents/brain-dataset.jsonl?ref=vibe-gym-data" --jq .content 2>/dev/null | base64 -d > build/brain-dataset.jsonl 2>/dev/null || rm -f build/brain-dataset.jsonl
+      - name: Think (ask free models for one safe fix)
+        env:
+          GEMINI_API_KEY: ${{ vars.VIBE2_GEMINI_FREE_TIER_VERIFIED == 'YES' && secrets.GEMINI_API_KEY || '' }}
+          MISTRAL_CODESTRAL_API_KEY: ${{ secrets.MISTRAL_CODESTRAL_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GITHUB_MODELS_TOKEN: ${{ github.token }}
+          BRAIN_RETRY_NOW: ${{ github.event.inputs.retry_now || '0' }}
+        run: node tools/vibe-brain.mjs --orders build/autopilot-orders.json --autopilot-ledger build/autopilot-ledger.json --studio-ref refs/vibe/brain-studio-report --studio-dir build/studio-photos --ledger build/brain-ledger.json --playbook build/brain-playbook.json --dataset build/brain-dataset.jsonl --out build/brain-result.json
+      - name: Verify the change (syntax and game tests)
+        id: verify
+        run: |
+          set -uo pipefail
+          ok=$(node -p "require('./build/brain-result.json').ok")
+          if [ "$ok" != "true" ]; then echo "verified=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          fail=0
+          # git diff 에는 LFS 포인터 때문에 관계없는 음원 파일이 섞여 나온다. 두뇌가 실제로 고친 파일만 본다.
+          changed=$(node -p "(require('./build/brain-result.json').files||[]).join('\\n')")
+          echo "$changed"
+          for f in $changed; do
+            case "$f" in
+              roblox-games/fantasy-survival/client/*|roblox-games/fantasy-survival/server/*|roblox-games/fantasy-survival/shared/*|roblox-games/mare-essentia/src/*) ;;
+              *) echo "허용되지 않은 파일: $f"; fail=1 ;;
+            esac
+            git show "HEAD:$f" > /tmp/before.luau 2>/dev/null || true
+            cp "$f" /tmp/after.luau
+            b=$(/tmp/luau/luau-analyze /tmp/before.luau 2>&1 | grep -c "SyntaxError" || true)
+            a=$(/tmp/luau/luau-analyze /tmp/after.luau 2>&1 | grep -c "SyntaxError" || true)
+            echo "SyntaxError before=$b after=$a ($f)"
+            [ "$a" -gt "$b" ] && fail=1
+          done
+          game=$(node -p "require('./build/brain-result.json').fingerprint.split(':')[0]")
+          if [ "$game" = "mare-essentia" ]; then
+            LUAU_DIR=/tmp/luau bash roblox-games/mare-essentia/tests/run.sh || fail=1
+            node --test qa/mare-*.test.mjs || fail=1
+          else
+            for t in qa/fantasy-*.test.mjs; do node --test "$t" >/dev/null 2>&1 || { echo "테스트 실패: $t"; fail=1; }; done
+          fi
+          if [ "$fail" -eq 0 ]; then echo "verified=yes" >> "$GITHUB_OUTPUT"; else echo "verified=no" >> "$GITHUB_OUTPUT"; git checkout -- $changed ; fi
+      - name: Open a pull request, merge only when allowed
+        if: ${{ steps.verify.outputs.verified == 'yes' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MERGE_ON: ${{ vars.VIBE_BRAIN_MERGE }}
+        run: |
+          set -euo pipefail
+          summary=$(node -p "require('./build/brain-result.json').summary")
+          fp=$(node -p "require('./build/brain-result.json').fingerprint")
+          prov=$(node -p "require('./build/brain-result.json').provider")
+          text=$(node -p "require('./build/brain-result.json').text")
+          # 자체 후보는 외부 의미 승인으로 위장하지 않는다. 같은 책임 파일의 열린 후보를 중복 생성하지 않는다.
+          if [[ "$prov" == vibe-local ]]; then
+            [[ "$fp" == mare-essentia:visual:local-* ]] || exit 1
+            local_file=$(node -p "(require('./build/brain-result.json').files||[]).join(' ')")
+            [[ "$local_file" == roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DevChecks.luau ]] || exit 1
+            open_prs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&base=main&per_page=100" --jq '.[].number')
+            for existing in $open_prs; do
+              changed=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$existing/files?per_page=100" --jq '.[].filename')
+              if grep -Fxq "$local_file" <<< "$changed"; then
+                echo "BRAIN_LOCAL_VISUAL_CONFLICT=$existing:$local_file"
+                exit 0
+              fi
+            done
+          fi
+          branch="vibe-brain/run-${GITHUB_RUN_ID}"
+          git config user.name "vibe-brain"
+          git config user.email "vibe-brain@users.noreply.github.com"
+          git checkout -q -b "$branch"
+          git add -- $(node -p "(require('./build/brain-result.json').files||[]).join(' ')")
+          git commit -q -m "fix(vibe-brain): ${summary}"
+          git push -q origin "$branch"
+          body="바이브 두뇌가 자동으로 만든 수정입니다.\n\n- 지시서: ${fp}\n- 내용: ${text}\n- 모델: ${prov}\n- 검증: 문법 오류 증가 없음 + 게임 테스트 통과\n- 병합 후 자동 판단기가 Studio 점검으로 결과를 다시 확인합니다."
+          # [재촬영 근거] 동일 장면의 경로·해시를 수정본에 연결한다. 검사 선택에만 쓰이며 배포 승인은 아니다.
+          retest=$(node -e 'const r=require("./build/brain-result.json").retestScript;if(r && /^roblox-games\/mare-essentia\/tools\/devloop\/studio-scripts\/mare-[a-z0-9-]+\.json$/.test(r.path) && /^[a-f0-9]{64}$/.test(r.sha256) && /^[1-9][0-9]{4,14}$/.test(r.runId))process.stdout.write("STUDIO_RETEST="+r.path+" "+r.sha256+" "+r.runId)')
+          body="$(printf '%b' "$body")"
+          if [[ -n "$retest" ]]; then body="$body"$'\n\n'"$retest"; fi
+          visual=$(node -e 'const r=require("./build/brain-result.json"),v=r.visualEvidence;if(r.kind==="visual"&&v&&/^[a-f0-9]{40}$/.test(v.sourceRevision)&&/^[a-f0-9]{64}$/.test(v.responseSha256)&&/^gemini:[A-Za-z0-9_.-]+$/.test(r.provider)&&Array.isArray(v.labels)&&v.labels.length>=2&&v.labels.length<=3&&v.labels.every(x=>/^[A-Za-z0-9_-]{1,80}$/.test(x)))process.stdout.write("BRAIN_VISUAL="+v.sourceRevision+" "+r.provider+" "+v.responseSha256+" "+v.labels.join(","))')
+          if [[ -n "$visual" ]]; then body="$body"$'\n\n'"$visual"; fi
+          capture=$(node -e 'const r=require("./build/brain-result.json"),v=r.captureEvidence;if(r.provider==="vibe-local"&&r.kind==="visual"&&v&&/^[a-f0-9]{40}$/.test(v.sourceRevision)&&/^[a-f0-9]{64}$/.test(v.proofSha256)&&v.labels.length===4&&new Set(v.labels).size===4&&v.labels.every(x=>/^[A-Za-z0-9_-]{1,80}$/.test(x)))process.stdout.write("BRAIN_CAPTURE="+v.sourceRevision+" vibe-local "+v.proofSha256+" "+v.labels.join(","))')
+          if [[ -n "$capture" ]]; then body="$body"$'\n\n'"$capture"; fi
+          pr=$(gh api -X POST "repos/${GITHUB_REPOSITORY}/pulls" -f title="fix(vibe-brain): ${summary}" -f head="$branch" -f base=main -f body="$body" --jq .number)
+          echo "PR #$pr"
+          if [[ "$fp" == *:visual:* ]]; then
+            if [[ "${MERGE_ON:-off}" != on ]]; then echo "BRAIN_VISUAL_AUTO_MERGE=OWNER_SWITCH_OFF"
+            elif [[ -z "$retest" || ( -z "$visual" && -z "$capture" ) ]]; then echo "BRAIN_VISUAL_AUTO_MERGE=BASELINE_UNVERIFIED"
+            else
+              echo "BRAIN_VISUAL_AUTO_MERGE=QUEUED_EXISTING_QA:$pr"
+            fi
+          elif [ "${MERGE_ON:-off}" = "on" ]; then
+            gh api -X PUT "repos/${GITHUB_REPOSITORY}/pulls/${pr}/merge" -f merge_method=squash >/dev/null && merged=yes || merged=no
+            if [ "$merged" = "yes" ]; then node tools/vibe-brain.mjs --record-merged "$pr" --ledger build/brain-ledger.json --out build/brain-result.json; echo "MERGED #$pr"; fi
+          else
+            echo "병합은 VIBE_BRAIN_MERGE=on 일 때만 한다. PR 만 열어 두었다."
+          fi
+      - name: Save the brain ledger, playbook and learning dataset to vibe-gym-data (never main)
+        if: ${{ always() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          put() {
+            local src="$1" dest="$2" sha
+            [ -f "$src" ] || return 0
+            sha="$(gh api "repos/${GITHUB_REPOSITORY}/contents/${dest}?ref=vibe-gym-data" --jq .sha 2>/dev/null || true)"
+            gh api -X PUT "repos/${GITHUB_REPOSITORY}/contents/${dest}" -f message="brain: ${dest}" -f branch=vibe-gym-data -f content="$(base64 -w0 "$src")" ${sha:+-f sha="$sha"} >/dev/null && echo "SAVED $dest"
+          }
+          # 학습용 기록은 2MB 를 넘으면 오래된 줄부터 버린다
+          if [ -f build/brain-dataset.jsonl ] && [ "$(stat -c %s build/brain-dataset.jsonl)" -gt 2000000 ]; then tail -c 1500000 build/brain-dataset.jsonl | sed '1d' > build/brain-dataset.tmp && mv build/brain-dataset.tmp build/brain-dataset.jsonl; fi
+          put build/brain-ledger.json brain-ledger.json
+          put build/brain-playbook.json brain-playbook.json
+          put build/brain-dataset.jsonl brain-dataset.jsonl

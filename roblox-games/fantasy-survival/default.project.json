@@ -32,6 +32,12 @@
         "RobloxCommonSkillPresentation": {
           "$path": "../../assets/roblox/common-skill-v1/RobloxCommonSkillPresentation.luau"
         },
+        "RobloxCommonSkillSignature": {
+          "$path": "../../assets/roblox/common-vfx-v1/RobloxCommonSkillSignature.luau"
+        },
+        "RobloxCommonCombatStatus": {
+          "$path": "../../assets/roblox/common-combat-v1/RobloxCommonCombatStatus.luau"
+        },
         "RobloxCommonTools": {
           "$path": "../../assets/roblox/common-tools-v1/RobloxCommonTools.luau"
         },
@@ -43,6 +49,12 @@
         },
         "RobloxCommonWorldProps": {
           "$path": "../../assets/roblox/common-world-props-v1/RobloxCommonWorldProps.luau"
+        },
+        "RobloxCommonRigKit": {
+          "$path": "../../assets/roblox/common-rig-kit-v1/RobloxCommonRigKit.luau"
+        },
+        "RobloxCommonLookKit": {
+          "$path": "../../assets/roblox/common-look-v1/RobloxCommonLookKit.luau"
         }
       }
     },
@@ -70,6 +82,28 @@
         "StreamingEnabled": true,
         "StreamingMinRadius": 64,
         "StreamingTargetRadius": 256
+      },
+      "NativeFoundationSpawn": {
+        "$className": "SpawnLocation",
+        "$properties": {
+          "Anchored": true,
+          "CanCollide": true,
+          "CanTouch": false,
+          "CanQuery": false,
+          "Transparency": 1,
+          "Neutral": true,
+          "Enabled": true,
+          "Size": [
+            8,
+            1,
+            8
+          ],
+          "Position": [
+            0,
+            3,
+            -75
+          ]
+        }
       }
     }
   }

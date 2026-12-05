@@ -46,6 +46,18 @@
     ['ASSET_LOAD_FAILURE',/(?:asset.{0,20}(?:load|missing|404)|(?:에셋|이미지|스프라이트).{0,16}(?:로드|누락|404|안 뜸))/i],
     ['LICENSE_LEDGER_MISSING',/(?:license.{0,16}(?:missing|ledger)|라이선스.{0,16}(?:누락|없음))/i],
     ['STYLE_DNA_MISMATCH',/(?:style.?dna.{0,16}mismatch|스타일.{0,16}(?:불일치|안 맞))/i],
+    ['RIG_JOINT_MOTION_MISSING',/(?:rig.{0,20}(?:static|no joint)|관절.{0,16}(?:안 움직|고정|누락)|마네킹.{0,16}움직)/i],
+    ['FOOT_CONTACT_SLIDING',/(?:foot.{0,12}(?:slid|skate)|발.{0,12}(?:미끄|접지))/i],
+    ['ANIMATION_TRANSITION_POP',/(?:animation.{0,20}(?:pop|snap)|동작.{0,16}(?:끊김|튀|급변))/i],
+    ['MOBILE_FRAME_BUDGET_EXCEEDED',/(?:mobile.{0,20}(?:fps|frame).{0,14}(?:drop|slow|low)|모바일.{0,18}(?:프레임|성능).{0,12}(?:하락|저하|끊))/i],
+    ['LOD_TRANSITION_POP',/(?:lod.{0,20}(?:pop|flicker)|거리.{0,12}(?:모델|디테일).{0,12}(?:튀|깜빡))/i],
+    ['RUNTIME_VISUAL_REGRESSION',/(?:visual.{0,20}regression|화면.{0,18}(?:회귀|역행)|이전.{0,12}(?:화면|그래픽).{0,12}(?:악화|퇴보))/i],
+    // [상용급 실제 결함] 관측된 화면/소스에서 확인된 문제만 기존 그래픽 책임 함수로 보낸다.
+    ['MODEL_UV_MATERIAL_FAILURE',/(?:uv.{0,16}(?:seam|broken|missing)|normal.?map.{0,16}(?:missing|broken)|텍스처.{0,12}(?:늘어|찢어|이음)|법선.{0,12}(?:오류|반전))/i],
+    ['PBR_SURFACE_MISMATCH',/(?:roughness.{0,16}(?:wrong|broken)|metalness.{0,16}(?:wrong|broken)|재질.{0,12}(?:플라스틱|광택|금속성).{0,12}(?:오류|과도|부자연)|pbr.{0,12}(?:오류|불일치))/i],
+    ['LIGHTING_EXPOSURE_FAILURE',/(?:over.?expos|under.?expos|lighting.{0,12}(?:blown|flat)|조명.{0,12}(?:과다|어두|날아)|노출.{0,12}(?:과다|부족))/i],
+    ['CAMERA_SUBJECT_OCCLUDED',/(?:camera.{0,20}(?:occlud|block)|카메라.{0,12}(?:가림|시야)|시점.{0,12}(?:가림|차단))/i],
+    ['EVENT_VFX_AUDIO_DESYNC',/(?:vfx.{0,20}(?:desync|late)|audio.{0,20}desync|타격.{0,12}(?:효과|음향).{0,12}(?:불일치|늦|안 맞)|이펙트.{0,12}(?:타이밍|싱크).{0,10}(?:오류|불일치))/i],
   ]);
   const ANOMALY_FILE_HINTS = Object.freeze({
     SPRITE_CLIPPED:['sprite','render','visual','ui'],ALPHA_BACKGROUND_ERROR:['sprite','render','visual','asset'],ABNORMAL_SCALE:['ui','hud','render','visual'],
@@ -53,6 +65,17 @@
     COLOR_ONLY_ENEMY_DUPLICATE:['sprite','visual','render','asset'],VFX_HIDES_TELEGRAPH:['vfx','effect','render','visual'],PARTICLE_EXPLOSION:['vfx','effect','particle','render'],
     SUBJECT_LOST_IN_BACKGROUND:['render','visual','environment','camera'],MOBILE_ENEMY_UNREADABLE:['sprite','render','visual','ui'],FONT_ICON_BLUR:['font','icon','ui','hud','style'],
     ASSET_LOAD_FAILURE:['asset','sprite','render','ui'],LICENSE_LEDGER_MISSING:['asset'],STYLE_DNA_MISMATCH:['visual','render','style','ui','vfx'],
+    RIG_JOINT_MOTION_MISSING:['animation','animator','motion','rig','visual'],
+    FOOT_CONTACT_SLIDING:['animation','animator','motion','visual'],
+    ANIMATION_TRANSITION_POP:['animation','animator','motion','visual'],
+    MOBILE_FRAME_BUDGET_EXCEEDED:['render','visual','effect','vfx','particle','camera'],
+    LOD_TRANSITION_POP:['render','visual','camera','environment','motion'],
+    RUNTIME_VISUAL_REGRESSION:['render','visual','camera','ui','hud'],
+    MODEL_UV_MATERIAL_FAILURE:['material','texture','mesh','uv','model','render','visual'],
+    PBR_SURFACE_MISMATCH:['material','shader','texture','surface','render','visual'],
+    LIGHTING_EXPOSURE_FAILURE:['lighting','light','environment','camera','render','visual'],
+    CAMERA_SUBJECT_OCCLUDED:['camera','render','visual','environment'],
+    EVENT_VFX_AUDIO_DESYNC:['vfx','effect','audio','presentation','animation','visual'],
   });
 
   // 유틸: 렌더링 계측 실패(Infinity/NaN)를 최고 점수로 취급하지 않는다.
@@ -127,8 +150,13 @@
     const grid=style.pixelGrid===undefined?1:style.pixelGrid;
     if(!Number.isInteger(grid)||grid<1||grid>8)
       throw new Error('GRAPHICS_PIXEL_GRID_INVALID');
+    // [재질 디테일] 실제 원본의 명암·마모·입체감 보존 비율. 0은 기존 픽셀 팔레트 모드.
+    const detailRetention=style.detailRetention===undefined?0.55:style.detailRetention;
+    if(typeof detailRetention!=='number'||!Number.isFinite(detailRetention)||
+       detailRetention<0||detailRetention>1)
+      throw new Error('GRAPHICS_DETAIL_RETENTION_INVALID');
     const palette=inputPalette.map(rgb=>rgb.slice());
-    const styleKey=JSON.stringify({palette,grid});
+    const styleKey=JSON.stringify({palette,grid,detailRetention});
     const lum=rgb=>rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;
     const paletteLuma=palette.map(lum);
     const original=new Uint8ClampedArray(pixels);
@@ -156,24 +184,38 @@
         result[i+3]=a;
         if(a===0)continue;
         visible++;
+        // 기존 물체의 실제 텍스처 밝기를 활용한다. 새 도형/재질을 임의 생성하지 않는다.
+        const originalLuma=original[i]*.2126+original[i+1]*.7152+original[i+2]*.0722;
+        // 명암을 먼저 보존하고 색역을 넘는 채도만 줄인다. 채널별 클리핑은
+        // 밝은 금속·어두운 나무 등의 원본 명암과 색상 균형을 손상시킨다.
+        const baseLuma=paletteLuma[best];
+        const targetLuma=baseLuma+(originalLuma-baseLuma)*detailRetention;
+        const lower=baseLuma-Math.min(...color);
+        const upper=Math.max(...color)-baseLuma;
+        const chromaScale=Math.max(0,Math.min(1,
+          lower>0?targetLuma/lower:1,
+          upper>0?(255-targetLuma)/upper:1));
         for(let channel=0;channel<3;channel++){
-          result[i+channel]=color[channel];
+          result[i+channel]=Math.max(0,Math.min(255,Math.round(
+            targetLuma+(color[channel]-baseLuma)*chromaScale)));
           if(result[i+channel]!==original[i+channel])changes++;
         }
       }
     }
     if(visible===0)throw new Error('GRAPHICS_SOURCE_FULLY_TRANSPARENT');
     return Object.freeze({width,height,pixels:result,styleKey,sourceHash,
+      detailRetention,materialDetailSource:'ORIGINAL_CC0_PIXEL_LUMINANCE',
       visiblePixels:visible,changedChannels:changes,modelFree:true,sourceImmutable:true,
       license,productionVerified:false,runtimeVerified:false,
       authority:'GRAPHICS_CC0_SOURCE_DERIVATIVE_CANDIDATE'});
   }
 
   // [메인: 아틀라스] 같은 Style Lock으로 변환한 실제 스프라이트만 시트에 정렬한다.
-  function composeSourceSpriteAtlas({frames=[],columns=4,padding=2}={}){
+  function composeSourceSpriteAtlas({frames=[],columns=4,padding=2,edgeBleed=true}={}){
     if(!Array.isArray(frames)||!frames.length||frames.length>64
        ||!Number.isInteger(columns)||columns<1||columns>8
-       ||!Number.isInteger(padding)||padding<0||padding>8)
+       ||!Number.isInteger(padding)||padding<0||padding>8
+       ||typeof edgeBleed!=='boolean')
       throw new Error('GRAPHICS_ATLAS_LAYOUT_INVALID');
     const first=frames[0],w=first?.width,h=first?.height,key=first?.styleKey;
     if(!Number.isInteger(w)||!Number.isInteger(h)||!key
@@ -195,10 +237,50 @@
         const offset=4*((yy+y)*width+x);
         pixels.set(frame.pixels.subarray(yy*w*4,(yy+1)*w*4),offset);
       }
+      // [경계 색 보존] 원본 내부의 투명 여백에는 손대지 않는다.
+      // 아틀라스 패딩 RGB는 인접한 실제 불투명 픽셀에서 가져오고 alpha=0을 유지한다.
+      if(edgeBleed&&padding){
+        const pixelCount=w*h,distance=new Int32Array(pixelCount),nearest=new Int32Array(pixelCount);
+        const unreachable=w+h+1;
+        for(let i=0;i<pixelCount;i++){
+          const visible=frame.pixels[i*4+3]>0;
+          distance[i]=visible?0:unreachable;
+          nearest[i]=visible?i:-1;
+        }
+        const propagate=(index,adjacent)=>{
+          if(adjacent>=0&&adjacent<pixelCount&&nearest[adjacent]>=0
+            &&distance[adjacent]+1<distance[index]){
+            nearest[index]=nearest[adjacent];
+            distance[index]=distance[adjacent]+1;
+          }
+        };
+        for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){
+          const i=yy*w+xx;
+          if(xx>0)propagate(i,i-1);
+          if(yy>0)propagate(i,i-w);
+        }
+        for(let yy=h-1;yy>=0;yy--)for(let xx=w-1;xx>=0;xx--){
+          const i=yy*w+xx;
+          if(xx+1<w)propagate(i,i+1);
+          if(yy+1<h)propagate(i,i+w);
+        }
+        for(let yy=-padding;yy<h+padding;yy++)for(let xx=-padding;xx<w+padding;xx++){
+          if(xx>=0&&xx<w&&yy>=0&&yy<h)continue;
+          const sourceX=Math.max(0,Math.min(w-1,xx));
+          const sourceY=Math.max(0,Math.min(h-1,yy));
+          const closest=nearest[sourceY*w+sourceX];
+          if(closest<0)continue;
+          const from=closest*4,to=((y+yy)*width+x+xx)*4;
+          pixels[to]=frame.pixels[from];
+          pixels[to+1]=frame.pixels[from+1];
+          pixels[to+2]=frame.pixels[from+2];
+        }
+      }
       cells.push(Object.freeze({index,x,y,width:w,height:h,sourceHash:frame.sourceHash}));
     });
     return Object.freeze({width,height,pixels,frames:Object.freeze(cells),
-      styleKey:key,modelFree:true,productionVerified:false,runtimeVerified:false,
+      styleKey:key,transparentPaddingRgbBleed:edgeBleed,modelFree:true,
+      productionVerified:false,runtimeVerified:false,
       authority:'GRAPHICS_SOURCE_ONLY_SPRITE_ATLAS_CANDIDATE'});
   }
 
@@ -225,15 +307,67 @@
     });
   }
 
-  function deviceVisualBudget(tier='MID') {
-    const key = String(tier).toUpperCase();
-    const profiles = {
-      LOW:{ decorativeParticles:0.30, postFx:0.20, distantEffects:0.35, environmentMotion:0.45, coreSilhouette:1, attackReadability:1, uiHud:1, playerFeedback:1 },
-      MID:{ decorativeParticles:0.65, postFx:0.55, distantEffects:0.70, environmentMotion:0.75, coreSilhouette:1, attackReadability:1, uiHud:1, playerFeedback:1 },
-      HIGH:{ decorativeParticles:1, postFx:1, distantEffects:1, environmentMotion:1, coreSilhouette:1, attackReadability:1, uiHud:1, playerFeedback:1 },
+  // [모바일 성능] 검증된 프레임 관찰이 있을 때만 장식 예산을 축소한다.
+  // 실루엣·공격 전조·HUD·플레이어 피드백은 성능 문제로도 감축하지 않는다.
+  // [모바일 프레임] 실제 프레임 지연 표본을 받으면 90백분위 꼬리 지연으로
+  // 장식 예산을 보수적으로 계산한다. 미확인·손상된 표본은 자동 감축 근거가 아니다.
+  // [모바일 실측 제어] 실제 프레임 꼬리 지연·메모리·드로콜이 확인된 경우에만 장식 비용을 줄인다.
+  // 재질/모델의 원본, 조작계, 공격 전조와 판정은 절대 바꾸지 않는다.
+  function deviceVisualBudget(tier='MID', telemetry={}) {
+    const key=String(tier).toUpperCase();
+    const profiles={
+      LOW:{decorativeParticles:0.30,postFx:0.20,distantEffects:0.35,environmentMotion:0.45,coreSilhouette:1,attackReadability:1,uiHud:1,playerFeedback:1},
+      MID:{decorativeParticles:0.65,postFx:0.55,distantEffects:0.70,environmentMotion:0.75,coreSilhouette:1,attackReadability:1,uiHud:1,playerFeedback:1},
+      HIGH:{decorativeParticles:1,postFx:1,distantEffects:1,environmentMotion:1,coreSilhouette:1,attackReadability:1,uiHud:1,playerFeedback:1}
     };
-    if (!profiles[key]) throw new Error(`unknown device tier: ${tier}`);
-    return Object.freeze({ tier:key, ...profiles[key] });
+    if(!profiles[key])throw new Error('unknown device tier: '+tier);
+    const trace=telemetry?.frameTimesMs,hasTrace=trace!==undefined;
+    const traceValid=Array.isArray(trace)&&trace.length>=30&&trace.length<=240
+      &&trace.every(value=>typeof value==='number'&&Number.isFinite(value)&&value>=1&&value<=1000);
+    const ordered=traceValid?[...trace].sort((a,b)=>a-b):[];
+    const p90FrameMs=traceValid?ordered[Math.ceil(ordered.length*.90)-1]:null;
+    const p99FrameMs=traceValid?ordered[Math.ceil(ordered.length*.99)-1]:null;
+    const observed=Number(telemetry?.observedFps),target=Number(telemetry?.targetFps);
+    const samples=Number(telemetry?.samples);
+    const eligible=telemetry?.runtimeVerified===true&&Number.isFinite(target)&&target>=24&&target<=120
+      &&(hasTrace?traceValid&&samples===trace.length
+        :Number.isFinite(observed)&&observed>0&&Number.isInteger(samples)&&samples>=30);
+    const measured=hasTrace?(traceValid?1000/p90FrameMs:null):observed;
+    // 보조 측정값도 동일 런타임 관측을 명시한 경우에만 사용. 불완전한 값은 성능 PASS 근거가 아니다.
+    const resources=telemetry?.resources||{};
+    const resourceObserved=eligible&&resources.observed===true&&resources.source==='native-runtime-telemetry'
+      &&typeof resources.deviceId==='string'&&resources.deviceId.length>0
+      &&typeof resources.captureHash==='string'&&/^[a-f0-9]{64}$/i.test(resources.captureHash);
+    const validNumber=name=>typeof resources[name]==='number'&&Number.isFinite(resources[name])&&resources[name]>=0;
+    const memoryMb=resourceObserved&&validNumber('memoryPeakMb')?resources.memoryPeakMb:null;
+    const drawCalls=resourceObserved&&validNumber('drawCalls')?resources.drawCalls:null;
+    const visibleTriangles=resourceObserved&&validNumber('visibleTriangles')?resources.visibleTriangles:null;
+    const limits={LOW:{memoryPeakMb:320,drawCalls:175,visibleTriangles:150000},
+      MID:{memoryPeakMb:448,drawCalls:250,visibleTriangles:240000},
+      HIGH:{memoryPeakMb:512,drawCalls:300,visibleTriangles:300000}}[key];
+    const overload=Math.max(1,...[
+      memoryMb===null?1:memoryMb/limits.memoryPeakMb,
+      drawCalls===null?1:drawCalls/limits.drawCalls,
+      visibleTriangles===null?1:visibleTriangles/limits.visibleTriangles
+    ]);
+    const ratio=eligible?clamp(measured/target,0.35,1):1;
+    const resourceRatio=resourceObserved?clamp(1/overload,0.35,1):1;
+    const pressure=Math.min(ratio,resourceRatio);
+    const chosen={...profiles[key]};
+    for(const name of ['decorativeParticles','postFx','distantEffects','environmentMotion'])
+      chosen[name]=Math.round(chosen[name]*pressure*1000)/1000;
+    return Object.freeze({tier:key,...chosen,adaptive:eligible&&pressure<1,
+      performanceRatio:pressure,validatedRuntimeSample:eligible,
+      telemetryMethod:eligible?(hasTrace?'P90_FRAME_TIME':'AGGREGATE_FPS'):'NONE',
+      p90FrameMs:eligible&&hasTrace?p90FrameMs:null,
+      p99FrameMs:eligible&&hasTrace?p99FrameMs:null,
+      measuredFps:eligible?Math.round(measured*100)/100:null,
+      resourceObserved,resourcePressure:resourceObserved?resourceRatio:null,
+      resourceMetrics:Object.freeze({memoryPeakMb:memoryMb,drawCalls,visibleTriangles}),
+      resourceLimits:Object.freeze(limits),
+      presentationOnly:true,actualRendererMutationPerformed:false,
+      telemetryEvidence:'CALLER_REPORTED_NOT_INDEPENDENTLY_VERIFIED',
+      gameplayAndCriticalReadabilityPreserved:true});
   }
 
   function graphicsScore(evidence = {}) {
@@ -265,6 +399,17 @@
       ASSET_LOAD_FAILURE: observation.assetLoadFailure,
       LICENSE_LEDGER_MISSING: observation.licenseLedgerMissing,
       STYLE_DNA_MISMATCH: observation.styleDnaMismatch,
+      RIG_JOINT_MOTION_MISSING: observation.rigJointMotionMissing,
+      FOOT_CONTACT_SLIDING: observation.footContactSliding,
+      ANIMATION_TRANSITION_POP: observation.animationTransitionPop,
+      MOBILE_FRAME_BUDGET_EXCEEDED: observation.mobileFrameBudgetExceeded,
+      LOD_TRANSITION_POP: observation.lodTransitionPop,
+      RUNTIME_VISUAL_REGRESSION: observation.runtimeVisualRegression,
+      MODEL_UV_MATERIAL_FAILURE: observation.modelUvMaterialFailure,
+      PBR_SURFACE_MISMATCH: observation.pbrSurfaceMismatch,
+      LIGHTING_EXPOSURE_FAILURE: observation.lightingExposureFailure,
+      CAMERA_SUBJECT_OCCLUDED: observation.cameraSubjectOccluded,
+      EVENT_VFX_AUDIO_DESYNC: observation.eventVfxAudioDesync,
     };
     return Object.freeze(Object.entries(checks).filter(([, active]) => active === true).map(([name]) => name));
   }
@@ -280,31 +425,78 @@
     // 메인: 시각 책임 후보여도 절대 경로·상위 폴더·URI로 저장소 범위를 벗어나면 거부한다.
     if(rel.startsWith('/')||rel.startsWith('~')||/^[a-z][a-z0-9+.-]*:/i.test(rel)||rel.split('/').includes('..')||rel.includes('\0'))return Object.freeze({file:rel,safe:false,reason:'UNSAFE_VISUAL_PATH'});
     if(lower.startsWith('.github/')||lower.startsWith('.autonomous/')||lower.startsWith('company-learning/')||/\.(?:md|txt)$/.test(lower))return Object.freeze({file:rel,safe:false,reason:'NON_VISUAL_META'});
-    const strongVisual=/\.(?:css|svg|shader|mat|anim|controller|prefab|unity)$/.test(lower)||/(?:^|[\/_-])(?:ui|hud|render|visual|sprite|animation|animator|effect|vfx|particle|shader|material|camera|environment)(?:[\/_\-.]|$)/.test(lower);
+    const strongVisual=/\.(?:css|svg|shader|mat|anim|controller|prefab|unity)$/.test(lower)
+      ||/(?:^|[\/_-])(?:ui|hud|render|visual|sprite|animation|animator|effect|vfx|particle|shader|material|camera|environment)(?:[\/_\-.]|$)/.test(lower)
+      ||/(?:animator|animation|motion|visual|renderer|render|vfx|hud|camera)(?:controller|view|manager)?\.cs$/.test(lower);
     const strongGameplay=/(?:gamecore|game-state|gamestate|playerstate|save|economy|balance|combat|quest|inventory|reward|damage|health|spawn)/.test(lower);
     if(!strongVisual)return Object.freeze({file:rel,safe:false,reason:'NO_VISUAL_IMPLEMENTATION_SIGNAL'});
     if(strongGameplay&&!/(?:ui|hud|render|visual|sprite|animation|animator|effect|vfx)/.test(lower))return Object.freeze({file:rel,safe:false,reason:'GAMEPLAY_AUTHORITY_RISK'});
     return Object.freeze({file:rel,safe:true,reason:'VISUAL_PRESENTATION_SCOPE'});
   }
 
-  function planGraphicsImplementation({anomalies=[],files=[],goal='',deviceTier='MID',leasedFiles=[],maxFiles=2}={}) {
+  // [그래픽 직접 수정] 실제 스크린샷-소스 결함만 우선 배정한다. 알 수 없는 원본은 임의 모델로 대체하지 않는다.
+  function planGraphicsImplementation({anomalies=[],files=[],goal='',deviceTier='MID',deviceTelemetry={},
+    leasedFiles=[],maxFiles=2,observedFindings=[],candidateRevision=''}={}) {
+    const visualBudget=deviceVisualBudget(deviceTier,deviceTelemetry);
+    const revision=clean(candidateRevision);
+    const validFindings=[],rejectedFindings=[],findingIds=new Set();
+    for(const finding of Array.isArray(observedFindings)?observedFindings:[]){
+      const id=clean(finding?.id),path=posix(finding?.sourcePath||'');
+      const authority=visualFileAuthority(path),region=finding?.region||{};
+      const rectValid=['x','y','width','height'].every(k=>typeof region[k]==='number'&&Number.isFinite(region[k]))
+        &&region.x>=0&&region.y>=0&&region.width>0&&region.height>0
+        &&region.x+region.width<=1.000001&&region.y+region.height<=1.000001;
+      const hash=String(finding?.imageSha256||'').toLowerCase(),sourceHash=String(finding?.sourceHash||'').toLowerCase();
+      const severity=String(finding?.severity||'').toUpperCase();
+      const valid=Boolean(id&&!findingIds.has(id)&&authority.safe&&rectValid
+        &&/^[a-f0-9]{64}$/.test(hash)&&/^[a-f0-9]{64}$/.test(sourceHash)
+        &&revision&&clean(finding?.candidateRevision)===revision
+        &&finding?.observed===true&&finding?.reviewed===true
+        &&['BLOCKER','HIGH','MEDIUM','LOW'].includes(severity)
+        &&clean(finding?.observation)&&clean(finding?.targetId)&&clean(finding?.property));
+      if(id)findingIds.add(id);
+      if(!valid){rejectedFindings.push(id||'UNKNOWN');continue;}
+      validFindings.push(Object.freeze({id,sourcePath:path,region:Object.freeze({...region}),
+        imageSha256:hash,sourceHash,severity,observation:clean(finding.observation),
+        targetId:clean(finding.targetId),property:clean(finding.property),candidateRevision:revision}));
+    }
     const explicit=[...new Set([...(Array.isArray(anomalies)?anomalies:[]),...inferVisualAnomalies(goal)])];
     const actionText=clean(goal);
-    const actionable=explicit.length>0||(/(?:그래픽|화면|ui|hud|render|sprite|animation|effect|vfx|스타일|애니메이션|이펙트)/i.test(actionText)&&/(?:수정|구현|추가|개선|연결|고치|fix|implement|improve|update|adjust)/i.test(actionText));
-    if(!actionable)return Object.freeze({run:false,scope:Object.freeze([]),tasks:Object.freeze([]),reason:'NO_ACTIONABLE_VISUAL_EVIDENCE',anomalies:Object.freeze(explicit),deviceBudget:deviceVisualBudget(deviceTier)});
+    const actionable=validFindings.length>0||explicit.length>0
+      ||(/(?:그래픽|화면|ui|hud|render|sprite|animation|effect|vfx|스타일|애니메이션|이펙트)/i.test(actionText)
+        &&/(?:수정|구현|추가|개선|연결|고치|fix|implement|improve|update|adjust)/i.test(actionText));
+    const base={anomalies:Object.freeze(explicit),deviceBudget:visualBudget,
+      acceptedFindings:Object.freeze(validFindings),rejectedFindings:Object.freeze(rejectedFindings),
+      visualRuntimePass:false,productionVerified:false,gameplayMutationAllowed:false};
+    if(!actionable)return Object.freeze({run:false,scope:Object.freeze([]),tasks:Object.freeze([]),
+      reason:'NO_ACTIONABLE_VISUAL_EVIDENCE',...base});
     const leased=new Set((leasedFiles||[]).map(posix));
+    const rankedFindings=[...validFindings].sort((a,b)=>['BLOCKER','HIGH','MEDIUM','LOW'].indexOf(a.severity)
+      -['BLOCKER','HIGH','MEDIUM','LOW'].indexOf(b.severity)||a.id.localeCompare(b.id));
     const candidates=(files||[]).map(item=>typeof item==='string'?{path:item}:{...item,path:item.path}).map((item,index)=>{
       const authority=visualFileAuthority(item.path);if(!authority.safe||leased.has(posix(item.path)))return null;
-      const lower=posix(item.path).toLowerCase();let score=Number(item.score||0)+4;
+      const lower=posix(item.path).toLowerCase(),direct=rankedFindings.find(row=>row.sourcePath===posix(item.path));
+      let score=(Number.isFinite(Number(item.score))?Number(item.score):0)+4;
+      if(direct)score+=100-['BLOCKER','HIGH','MEDIUM','LOW'].indexOf(direct.severity)*10;
       for(const anomaly of explicit)for(const hint of ANOMALY_FILE_HINTS[anomaly]||[])if(lower.includes(hint))score+=6;
       if(/\.(?:css|svg)$/.test(lower))score+=3;
       return {...item,path:posix(item.path),authority,score,index};
     }).filter(Boolean).sort((a,b)=>b.score-a.score||a.index-b.index||a.path.localeCompare(b.path));
     const limit=Math.max(1,Math.min(2,Number(maxFiles)||2)),scope=candidates.slice(0,limit).map(row=>row.path);
-    if(!scope.length)return Object.freeze({run:false,scope:Object.freeze([]),tasks:Object.freeze([]),reason:'NO_SAFE_VISUAL_SCOPE',anomalies:Object.freeze(explicit),deviceBudget:deviceVisualBudget(deviceTier)});
+    if(!scope.length)return Object.freeze({run:false,scope:Object.freeze([]),tasks:Object.freeze([]),
+      reason:'NO_SAFE_VISUAL_SCOPE',...base});
     const primary=explicit[0]||'VISUAL_QUALITY';
-    const tasks=scope.map(file=>Object.freeze({path:file,action:`${primary} 시각 문제를 이 표현 계층에서 최소 수정`,authority:'GAMEPLAY_STATE_READ_ONLY'}));
-    return Object.freeze({run:true,scope:Object.freeze(scope),tasks:Object.freeze(tasks),reason:'ACTIONABLE_VISUAL_SCOPE',anomalies:Object.freeze(explicit),deviceBudget:deviceVisualBudget(deviceTier),maxChangedFiles:2});
+    const tasks=scope.map(file=>{
+      const matched=rankedFindings.filter(row=>row.sourcePath===file);
+      return Object.freeze({path:file,
+        action:matched.length?'수정 대상 영역의 기존 렌더링 책임 함수 직접 수정 후 동일 카메라 재촬영'
+          :`${primary} 시각 문제를 이 표현 계층에서 최소 수정`,
+        findings:Object.freeze(matched),recaptureRequired:matched.length>0,
+        evidenceRequired:'SAME_REVISION_SOURCE_AND_SCREENSHOT_BOUND_BEFORE_AFTER',
+        authority:'GAMEPLAY_STATE_READ_ONLY'});
+    });
+    return Object.freeze({run:true,scope:Object.freeze(scope),tasks:Object.freeze(tasks),
+      reason:'ACTIONABLE_VISUAL_SCOPE',maxChangedFiles:2,...base});
   }
 
   function graphicsImplementationImpact({changedFiles=[]}={}) {
@@ -316,9 +508,13 @@
     return ['sameDevice','sameScene','sameCharacter','sameInput','samePerformanceLimit'].every((key) => conditions[key] === true);
   }
 
+  // [실제 화면 비교] 기본 후보 평가는 유지하고, 네이티브 품질 승격을 요구하는
+  // 호출에는 동일 기기/장면의 서로 다른 캡처와 독립 QA를 필수로 요구한다.
   function evaluateGraphicsExperiment({ baseline, candidates=[], conditions={} } = {}) {
     if (!sameConditions(conditions)) return Object.freeze({ pass:false, reason:'CONDITIONS_MISMATCH', winner:null, comparisons:[] });
     const baseScore = graphicsScore(baseline?.evidence ?? {}).total;
+    const requiredRuntime=conditions.requireRuntimeEvidence===true;
+    const requiredStyleLock=conditions.requireStyleLock===true;
     const comparisons = candidates.map((candidate) => {
       const validation = validateVisualCandidate(candidate);
       const anomalies = detectVisualAnomalies(candidate.observation ?? {});
@@ -327,11 +523,38 @@
       const inputPass = candidate.inputPass !== false;
       const licenses = (candidate.externalAssets ?? []).map(validateAssetLicense);
       const licensePass = licenses.every((item) => item.pass);
-      const pass = validation.pass && anomalies.length === 0 && performancePass && inputPass && licensePass && score > baseScore;
-      return Object.freeze({ id:candidate.id ?? null, variant:candidate.variant ?? null, score, delta:Math.round((score-baseScore)*100)/100, pass, validation, anomalies, performancePass, inputPass, licensePass });
+      const before=baseline?.runtimeCapture??{},after=candidate.runtimeCapture??{};
+      const runtimeEvidencePass=!requiredRuntime || (
+        candidate.runtimeVerified===true && candidate.independentQaPassed===true
+        &&candidate.beforeAfterVisualRegressionPass===true
+        &&/^[a-f0-9]{64}$/i.test(before.sha256??'')&&/^[a-f0-9]{64}$/i.test(after.sha256??'')
+        &&before.sha256.toLowerCase()!==after.sha256.toLowerCase()
+        &&typeof before.id==='string'&&before.id.length>0&&typeof after.id==='string'&&after.id.length>0&&before.id!==after.id
+        &&typeof before.sourceRevision==='string'&&before.sourceRevision.length>0
+        &&typeof after.sourceRevision==='string'&&after.sourceRevision.length>0
+        &&before.sourceRevision!==after.sourceRevision
+        &&typeof before.sceneId==='string'&&before.sceneId.length>0&&before.sceneId===after.sceneId
+        &&typeof before.deviceId==='string'&&before.deviceId.length>0&&before.deviceId===after.deviceId
+        // [화면 비교 정확도] 장면·기기가 같아도 시점/해상도가 다르면 시각 개선 근거가 아니다.
+        &&typeof before.cameraId==='string'&&before.cameraId.length>0&&before.cameraId===after.cameraId
+        &&Number.isInteger(before.viewportWidth)&&before.viewportWidth>=64&&before.viewportWidth<=16384
+        &&Number.isInteger(before.viewportHeight)&&before.viewportHeight>=64&&before.viewportHeight<=16384
+        &&before.viewportWidth===after.viewportWidth&&before.viewportHeight===after.viewportHeight
+      );
+      const styleLockPass=!requiredStyleLock||(typeof baseline?.styleDnaHash==='string'
+        &&baseline.styleDnaHash.length>0&&candidate.styleDnaHash===baseline.styleDnaHash);
+      const pass = validation.pass && anomalies.length === 0 && performancePass
+        && inputPass && licensePass && score > baseScore && runtimeEvidencePass && styleLockPass;
+      return Object.freeze({ id:candidate.id ?? null, variant:candidate.variant ?? null, score,
+        delta:Math.round((score-baseScore)*100)/100, pass, validation, anomalies,
+        performancePass, inputPass, licensePass, runtimeEvidencePass,styleLockPass,
+        runtimeVerified:requiredRuntime&&runtimeEvidencePass,
+        evidenceScope:requiredRuntime?'EXACT_NATIVE_CAPTURE_COMPARISON':'CANDIDATE_SCORE_ONLY' });
     }).sort((a,b) => Number(b.pass)-Number(a.pass) || b.score-a.score);
     const winner = comparisons.find(({ pass }) => pass) ?? null;
-    return Object.freeze({ pass:Boolean(winner), reason:winner ? 'CANDIDATE_IMPROVED' : 'NO_VERIFIED_IMPROVEMENT', baselineScore:baseScore, winner, comparisons:Object.freeze(comparisons) });
+    return Object.freeze({ pass:Boolean(winner), reason:winner ? 'CANDIDATE_IMPROVED' : 'NO_VERIFIED_IMPROVEMENT',
+      baselineScore:baseScore, winner, comparisons:Object.freeze(comparisons),
+      nativeRuntimeEvidenceRequired:requiredRuntime,styleLockRequired:requiredStyleLock });
   }
 
   function graphicsDnaPromotion(records = []) {
@@ -564,7 +787,7 @@
 
     // Read-only commercial HUD: every state comes from confirmed game events.
     // These elements never own hit, quest, skill, save, or network decisions.
-    const rich={player:null,actions:null,boss:null,objective:null,status:null,warnings:new Map(),warningSeen:new Map()};
+    const rich={player:null,actions:null,uiSurface:null,boss:null,objective:null,status:null,warnings:new Map(),warningSeen:new Map()};
     const topInset=()=>Math.max(0,Number(safeInsets.top)||0)+8;
     const outerInset=side=>Math.max(0,Number(safeInsets[side])||0)+8;
     function reflowRichHud(){
@@ -677,6 +900,63 @@
         node.appendChild(button);
       }
       rich.actions={node,count:actions.length};
+      return true;
+    }
+    // [실제 UI] 배치·폰트·버튼은 공통 설계안을 사용하고, 게임 소유 onAction 외에는 동작하지 않는다.
+    function updateUiSurface({craft,components=[],onAction,visible=true}={}){
+      if(destroyed)return false;
+      if(visible===false){if(!rich.uiSurface)return false;
+        remove(rich.uiSurface.node);rich.uiSurface=null;return true;}
+      const view=dimensions(),slots=craft?.layout?.placements;
+      if(!craft?.layout?.pass||!Number.isFinite(craft?.score?.score)||
+        craft.score.score<92||craft.score.authority!=='SYNTHETIC_UI_DESIGN_AND_BINDING_CONTRACT'||
+        !Array.isArray(craft.score.issues)||craft.score.issues.length||
+        craft.viewport?.width!==view.width||craft.viewport?.height!==view.height||
+        !Array.isArray(slots)||!Array.isArray(components)||!Array.isArray(craft.controls)||
+        slots.length!==components.length||craft.controls.length!==components.length)return false;
+      const positions=new Map(slots.map(p=>[p.id,p]));
+      const declared=new Map(craft.controls.map(c=>[c.id,c]));
+      const actions=new Set();
+      if(positions.size!==components.length||declared.size!==components.length)return false;
+      for(const c of components){
+        const p=positions.get(c?.id),b=declared.get(c?.id),actionId=String(c?.actionId||'');
+        if(!p||!b||p.unresolved||b.label!==String(c.label||c.id)||b.actionId!==actionId||
+          (actionId&&(actions.has(actionId)||p.width<44||p.height<44)))return false;
+        if(actionId)actions.add(actionId);
+      }
+      if(actions.size&&typeof onAction!=='function')return false;
+      const tokens=craft.design?.tokens||{},validColor=x=>/^#[0-9a-fA-F]{6}$/.test(String(x||''));
+      const bg=validColor(tokens.background)?tokens.background:panel,
+        fg=validColor(tokens.foreground)?tokens.foreground:ink,
+        accent=validColor(tokens.accent)?tokens.accent:edge;
+      const family=tokens.fontFamily==='system-ui, sans-serif'?tokens.fontFamily:'inherit';
+      const root=make('div',{position:'absolute',inset:'0',pointerEvents:'none',fontFamily:family});
+      root.setAttribute('data-vibe-ui-surface',String(craft.surface).slice(0,32));
+      root.setAttribute('role','group');
+      for(const c of components){
+        const p=positions.get(c.id),interactive=Boolean(c.actionId);
+        const node=doc.createElement(interactive?'button':'div');
+        node.textContent=String(c.label||c.id).slice(0,140);
+        node.setAttribute('data-vibe-ui-id',String(c.id).slice(0,64));
+        if(interactive){node.setAttribute('type','button');node.setAttribute('aria-label',node.textContent);}
+        else node.setAttribute('role','status');
+        Object.assign(node.style,{position:'absolute',left:p.x+'px',top:p.y+'px',width:p.width+'px',
+          height:p.height+'px',boxSizing:'border-box',padding:interactive?'6px':'9px',
+          border:'1px solid '+(interactive?accent:edge),borderRadius:corner+'px',
+          background:bg,color:fg,fontFamily:family,
+          fontSize:(interactive?Number(tokens.fontButtonPx)||14:Number(tokens.fontBodyPx)||15)+'px',
+          lineHeight:String(Number(tokens.lineHeight)||1.4),fontWeight:interactive?'700':'500',
+          textAlign:'center',display:'flex',alignItems:'center',justifyContent:'center',
+          overflow:'hidden',overflowWrap:'anywhere',
+          pointerEvents:interactive?'auto':'none',touchAction:'manipulation'});
+        if(interactive){
+          if(c.enabled===false){node.disabled=true;node.style.opacity='.45';node.setAttribute('aria-disabled','true');}
+          node.onclick=()=>{if(!destroyed&&rich.uiSurface?.node===root&&c.enabled!==false)onAction(c.actionId,c.id,craft.surface);};
+        }
+        root.appendChild(node);
+      }
+      if(rich.uiSurface)remove(rich.uiSurface.node);
+      rich.uiSurface={node:root,surface:craft.surface,actions:actions.size};
       return true;
     }
     function clearBossHud(){
@@ -837,20 +1117,20 @@
       for(const animation of icons.values())if(animation&&animation.cancel)animation.cancel();
       icons.clear();damage.clear();seen.clear();impactSprites.clear();impactSeen.clear();
       shakeSeen.clear();activeImpactSprites=0;toasts.length=0;tooltip=null;
-      rich.warnings.clear();rich.warningSeen.clear();rich.player=null;rich.actions=null;
+      rich.warnings.clear();rich.warningSeen.clear();rich.player=null;rich.actions=null;rich.uiSurface=null;
       rich.boss=null;rich.objective=null;rich.status=null;remove(stage);
       if(changedHostPosition&&host.style.position==='relative')host.style.position='';
     }
     return Object.freeze({ready:true,showDamage,showImpactVfx,requestCameraShake,
       showTooltip,hideTooltip,notify,animateIcon,
-      updateStatusIcon,updatePlayerHud,updateActionHud,
+      updateStatusIcon,updatePlayerHud,updateActionHud,updateUiSurface,
       updateBossHud,clearBossHud,updateObjectiveHud,updateStatusTray,
       showDirectionWarning,destroy,
       stats:()=>Object.freeze({activeDamage:damage.size,activeVfxSprites:activeImpactSprites,
         activeNotices:toasts.length,
         activeWarnings:rich.warnings.size,bossVisible:Boolean(rich.boss),
         objectiveVisible:Boolean(rich.objective),playerVisible:Boolean(rich.player),
-        actionButtons:rich.actions?.count||0,
+        actionButtons:rich.actions?.count||0,uiSurface:rich.uiSurface?.surface||null,uiButtons:rich.uiSurface?.actions||0,
         activeStatusEffects:rich.status?rich.status.children.length:0,
         tooltipVisible:Boolean(tooltip),destroyed}),
       authority:'WEB_PRESENTATION_ONLY_NO_GAMEPLAY_MUTATION'});

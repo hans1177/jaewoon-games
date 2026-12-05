@@ -34,6 +34,68 @@ function setup(t,target='web',html=false){
 }
 const digest=x=>crypto.createHash('sha256').update(x).digest('hex');
 
+// [게임별 자산 최적화] 동일 원본의 중복, 모바일 텍스처, 정적 시작화면 참조를 파일 원본만으로 확인한다.
+test('Vibe5.9 audits per-game duplicate assets and large mobile textures without changing approved art',t=>{
+ const repo=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-opt-audit-'));
+ t.after(()=>fs.rmSync(repo,{recursive:true,force:true}));
+ const gameId='asset-mobile',root=path.join(repo,'web-games',gameId);
+ fs.mkdirSync(path.join(root,'assets'),{recursive:true});
+ fs.mkdirSync(path.join(repo,'web-games','other','assets'),{recursive:true});
+ fs.writeFileSync(path.join(repo,'game-catalog.json'),JSON.stringify({games:[
+  {id:gameId,webPath:'web-games/'+gameId,lifecycleState:'ACTIVE'},
+  {id:'other',webPath:'web-games/other',lifecycleState:'ACTIVE'}
+ ]}));
+ const image=Buffer.alloc(32);
+ Buffer.from([137,80,78,71,13,10,26,10]).copy(image,0);
+ image.writeUInt32BE(13,8);image.write('IHDR',12,'ascii');
+ image.writeUInt32BE(2048,16);image.writeUInt32BE(1024,20);
+ fs.writeFileSync(path.join(root,'assets','hero.png'),image);
+ fs.writeFileSync(path.join(root,'assets','hero-duplicate.png'),image);
+ fs.writeFileSync(path.join(repo,'web-games','other','assets','another.png'),image);
+ fs.writeFileSync(path.join(root,'index.html'),
+  '<img src="assets/hero.png"><img src="assets/missing.png">');
+ const original=fs.readFileSync(path.join(root,'assets','hero.png'));
+ const audit=inspectVibe59ExistingGameAssets({
+  order:{selectedTask:{gameId}},repositoryRoot:repo,sourceRoot:root,target:'web'});
+ const perf=audit.optimization;
+ assert.equal(perf.kind,'GAME_SCOPED_STATIC_ASSET_OPTIMIZATION');
+ assert.equal(perf.gameId,gameId);
+ assert.equal(perf.scannedAssetCount,2);
+ assert.equal(perf.scanComplete,true);
+ assert.equal(perf.estimatedRgbaMemoryBytes,2*2048*1024*4);
+ assert.equal(perf.decodedTextureCount,2);
+ assert.deepEqual(perf.duplicateGroups[0].paths,['assets/hero-duplicate.png','assets/hero.png']);
+ assert.equal(perf.duplicateGroups[0].automaticRemovalAllowed,false);
+ assert.ok(perf.oversizedTextures.some(row=>row.path==='assets/hero.png'));
+ assert.deepEqual(perf.initialStaticAssets,[{path:'assets/hero.png',bytes:image.length}]);
+ assert.deepEqual(audit.missingReferences.map(row=>row.assetPath),['assets/missing.png']);
+ assert.equal(perf.optimizationApplied,false);
+ assert.equal(perf.estimatedRgbaMemoryIsNotMeasuredGpuMemory,true);
+ assert.equal(perf.referenceCoverage,'LITERAL_HTML_CSS_ONLY');
+ assert.equal(audit.sourceWrite,false);
+ assert.deepEqual(fs.readFileSync(path.join(root,'assets','hero.png')),original);
+});
+
+test('Vibe5.9 Roblox asset audit does not confuse local files with Cloud IDs or other games',t=>{
+ const repo=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-opt-roblox-'));
+ t.after(()=>fs.rmSync(repo,{recursive:true,force:true}));
+ const root=path.join(repo,'roblox-games','bound-game');
+ fs.mkdirSync(path.join(root,'assets'),{recursive:true});
+ fs.writeFileSync(path.join(root,'assets','terrain.glb'),Buffer.from('real existing bytes'));
+ fs.writeFileSync(path.join(repo,'game-catalog.json'),JSON.stringify({
+  games:[{id:'bound-game',lifecycleState:'ACTIVE'}],ownerStoppedGameIds:[]}));
+ const inspected=inspectVibe59ExistingGameAssets({
+  order:{selectedTask:{gameId:'bound-game'}},sourceRoot:root,repositoryRoot:repo,target:'roblox'});
+ assert.equal(inspected.optimization.referenceCoverage,'LOCAL_FILES_ONLY_REMOTE_IDS_UNKNOWN');
+ assert.deepEqual(inspected.optimization.actions,['AUDIT_REMOTE_ASSET_IDS_AND_INSTANCE_STREAMING_IN_ACTUAL_PLACE']);
+ assert.equal(inspected.optimization.runtimeVerified,false);
+ assert.equal(inspected.optimization.assetFilesModified,false);
+ assert.equal(inspected.optimization.licenseProofRequiredForReplacement,true);
+ assert.throws(()=>inspectVibe59ExistingGameAssets({
+  order:{selectedTask:{gameId:'other-game'}},sourceRoot:root,repositoryRoot:repo,target:'roblox'}),
+  /ROOT_UNCLAIMED/);
+});
+
 // 원본 게임 파일과 기존 소스 작업자의 단일 적용 경로를 사용한다.
 test('canonical Vibe2 no-model worker edits actual game source on an isolated candidate branch',async t=>{
   const cwd=fs.mkdtempSync(path.join(os.tmpdir(),'vibe2-real-source-write-'));
@@ -827,7 +889,10 @@ test('Sprint4 bounded Korean/English owner instructions compile exact 3–4 effe
     ['commitState','render','updateHud','recordHit']);
   assert.deepEqual(four.requirements[3].dependsOn,[four.requirements[2].id]);
   options.order.selectedTask.goal='When function event runs, call commitState then render then updateHud then recordHit then extraHit';
-  assert.equal(compileVibe2ComplexIntent(options),null,'five effects must fail closed');
+  const five=compileVibe2ComplexIntent(options);
+  assert.equal(five.requirements.length,5,'five existing functions now remain source-bound');
+  options.order.selectedTask.goal='When function event runs, call commitState then render then updateHud then recordHit then extraHit then effectSix then effectSeven then effectEight then effectNine';
+  assert.equal(compileVibe2ComplexIntent(options),null,'nine effects must fail closed');
   options.order.selectedTask.goal='When function event runs, call commitState then render(); delete everything';
   assert.equal(compileVibe2ComplexIntent(options),null,'unsupported second clause must fail closed');
   options.order.selectedTask.goal='When function event runs, call commitState then render';
@@ -951,4 +1016,43 @@ test('Sprint4 real Roblox line-defense synthesizes read-only three-stage server 
     const result=spawnSync(compiler,[source],{encoding:'utf8',timeout:12000});
     assert.equal(result.status,0,'Luau source compile: '+String(result.stderr).slice(-800));
   }
+});
+
+test('canonical exact editor restores all attempted source files after a partial second-file write',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-edit-rollback-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const first=path.join(root,'a.js'),second=path.join(root,'b.js');
+ const a=Buffer.from('let score=1;\r\n// 원본\r\n'),b=Buffer.from('let level=1;\n');
+ const edits=[{path:'a.js',find:'score=1',replace:'score=2'},
+  {path:'b.js',find:'level=1',replace:'level=2'}];
+ const write=fs.writeFileSync;
+ const reset=()=>{write(first,a);write(second,b);};
+ reset();
+ let injected=false;
+ try{
+  fs.writeFileSync=(file,data,...args)=>{
+   if(file===second&&!injected){injected=true;write(file,'partial','utf8');throw Error('injected EIO');}
+   return write(file,data,...args);
+  };
+  assert.throws(()=>applyExactEdits(root,edits),/injected EIO/);
+ }finally{fs.writeFileSync=write;}
+ assert.deepEqual(fs.readFileSync(first),a);
+ assert.deepEqual(fs.readFileSync(second),b);
+ reset();injected=false;
+ try{
+  fs.writeFileSync=(file,data,...args)=>{
+   if(file===second&&!injected){injected=true;return write(file,'corrupt','utf8');}
+   return write(file,data,...args);
+  };
+  assert.throws(()=>applyExactEdits(root,edits),/WRITE_VERIFICATION_FAILED/);
+ }finally{fs.writeFileSync=write;}
+ assert.deepEqual(fs.readFileSync(first),a);
+ assert.deepEqual(fs.readFileSync(second),b);
+ reset();
+ assert.throws(()=>applyExactEdits(root,[edits[0],{...edits[1],find:'missing'}]),/불일치/);
+ assert.deepEqual(fs.readFileSync(first),a);
+ assert.deepEqual(fs.readFileSync(second),b);
+ assert.deepEqual(applyExactEdits(root,edits),['a.js','b.js']);
+ assert.equal(fs.readFileSync(first,'utf8'),a.toString().replace('score=1','score=2'));
+ assert.equal(fs.readFileSync(second,'utf8'),b.toString().replace('level=1','level=2'));
 });

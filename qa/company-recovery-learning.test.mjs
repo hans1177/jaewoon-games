@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { enqueueRecovery, reviewRecovery, settleRecovery } from '../tools/company-recovery-queue.mjs';
+import { enqueueRecovery, reviewRecovery, settleRecovery, recoveryVerificationMetrics, runRecoveryQueue } from '../tools/company-recovery-queue.mjs';
 import { applySystemAiResults, normalizeSystemAiQueue } from '../tools/company-system-ai-queue.mjs';
 import { escalateRecoveryCandidates } from '../tools/company-recovery-escalation.mjs';
 import { promoteVerifiedRecoveryLearning } from '../tools/company-recovery-learning.mjs';
@@ -31,6 +31,51 @@ test('recovery wake counts unique newly dispatched queued games and preserves ac
   assert.deepEqual(second.gameQueue,first.gameQueue);
   const systemOnly=dispatchRecovery({gameQueueInput,recoveryInput,route:'system-ai'});
   assert.deepEqual(systemOnly.gameRequeuedTaskIds,[]);
+});
+
+test('recovery escalation keeps identical records stable and saves substantive changes',()=>{
+  const source={
+    sourceQueue:'vibe',sourceTaskId:'stable-game',gameId:'stable-game',
+    failureStage:'WEB_RUNTIME',failureSignature:'INPUT_ERROR',
+    recoveryStrategy:'REPAIR_AND_REPLAY',verificationPlan:['RERUN_EXACT_FAILED_STAGE'],
+    checkpoint:'revision-a',evidence:['failure-cause:INPUT_ERROR']
+  };
+  const initial=enqueueRecovery({tasks:[]},source);
+  const original={...initial.queue,tasks:initial.queue.tasks.map(row=>({...row,updatedAt:'2026-01-01T00:00:00.000Z'}))};
+  const same=enqueueRecovery(original,source);
+  assert.equal(same.added,false);
+  assert.equal(same.reactivated,false);
+  assert.deepEqual(same.queue,original,'repeat wake must not rewrite updatedAt without a recovery change');
+
+  const enriched=enqueueRecovery(same.queue,{...source,evidence:[...source.evidence,'exact-stage-reproduced:YES']});
+  assert.ok(enriched.queue.tasks[0].evidence.includes('exact-stage-reproduced:YES'));
+  assert.notEqual(enriched.queue.tasks[0].updatedAt,original.tasks[0].updatedAt,'new evidence must be persisted');
+
+  const checkpoint=enqueueRecovery(enriched.queue,{...source,checkpoint:'revision-b',evidence:[...source.evidence,'exact-stage-reproduced:YES']});
+  assert.equal(checkpoint.queue.tasks[0].checkpoint,'revision-b');
+  assert.equal(checkpoint.queue.tasks[0].sourceMutationBaseline,'revision-b');
+
+  const dispatched={...checkpoint.queue,tasks:checkpoint.queue.tasks.map(row=>({...row,status:'dispatched',updatedAt:'2026-01-01T00:00:00.000Z'}))};
+  const reactivated=enqueueRecovery(dispatched,{...source,checkpoint:'revision-b'}, {reactivateDispatched:true});
+  assert.equal(reactivated.reactivated,true);
+  assert.equal(reactivated.queue.tasks[0].status,'queued');
+  assert.ok(reactivated.queue.tasks[0].evidence.includes('recovery-reactivated-after-source-refailure'));
+  assert.notEqual(reactivated.queue.tasks[0].updatedAt,dispatched.tasks[0].updatedAt);
+});
+
+test('recovery fast escalation with the same failed source has no semantic queue change',()=>{
+  const task={id:'stable-failure',gameId:'forest',target:'web',status:'failed',
+    sourceRoot:'web-games/forest',responsibleFiles:['web-games/forest/index.html'],
+    failureStage:'WEB_RUNTIME',failureSignature:'SAME_EXACT_FAILURE',sourceRevision:'rev-one',
+    evidence:['failure-cause:SAME_EXACT_FAILURE']};
+  const first=escalateRecoveryCandidates({gameQueueInput:{tasks:[task]}});
+  const stable={...first.queue,tasks:first.queue.tasks.map(row=>({...row,updatedAt:'2026-01-01T00:00:00.000Z'}))};
+  const repeated=escalateRecoveryCandidates({gameQueueInput:{tasks:[task]},recoveryInput:stable});
+  assert.deepEqual(repeated.queue,stable);
+  assert.deepEqual(repeated.added,[]);
+  const changed=escalateRecoveryCandidates({gameQueueInput:{tasks:[{...task,sourceRevision:'rev-two',evidence:[...task.evidence,'new-proof:YES']}]},recoveryInput:stable});
+  assert.equal(changed.queue.tasks[0].checkpoint,'rev-two');
+  assert.ok(changed.queue.tasks[0].evidence.includes('new-proof:YES'));
 });
 
 test('game recovery escalation uses the latest exact failure instead of historical cause markers',()=>{
@@ -1044,3 +1089,348 @@ test('held web game recovery remains queued instead of reactivating it',async()=
   assert.equal(result.recovery.tasks[0].status,'queued');
   assert.deepEqual(result.gameRequeuedTaskIds,[]);
 });
+
+test('Studio asset audit binds only the unique existing game Studio task and keeps screenshot evidence',async()=>{
+  const {escalateDeploymentFailure}=await import('../tools/company-recovery-escalation.mjs');
+  const {dispatchRecovery}=await import('../tools/company-recovery-dispatch.mjs');
+  const run={name:'Devloop Studio Capture',path:'.github/workflows/devloop-studio.yml',
+    conclusion:'failure',id:42749091900,run_attempt:1,head_sha:'a'.repeat(40),
+    head_branch:'main',display_title:'Devloop Studio Capture · mare-essentia · '+'a'.repeat(40),
+    head_repository:{full_name:'hans1177/jaewoon-games'}};
+  const studioTask={id:'mare-essentia-studio-evolution-roblox-presentation-v1',gameId:'mare-essentia',
+    target:'roblox',assetProductionLane:true,status:'queued',priority:'normal',evidence:[]};
+  const unrelated={...studioTask,id:'mare-essentia-cardart-roblox'};
+  const jobs=sig=>({jobs:[{name:'capture',conclusion:'failure'}],studioMarkers:[
+    'STUDIO_QA_GAME_ID=mare-essentia','STUDIO_QA_FAILURE_STAGE=STUDIO_GAME_RUNTIME',
+    'STUDIO_QA_FAILURE_SIGNATURE='+sig]});
+  for(const sig of ['STUDIO_ASSET_AUDIT_FAILED','STUDIO_FEATURE_AUDIT_FAILED']){
+    const result=escalateDeploymentFailure({event:{workflow_run:run},jobsInput:jobs(sig),
+      gameQueueInput:{tasks:[studioTask,unrelated]},catalogInput:{games:[]}});
+    assert.equal(result.owner,'VIBE2_VIBE3');
+    assert.deepEqual(result.queue.tasks[0].relatedTaskIds,[studioTask.id]);
+    assert.deepEqual(result.queue.tasks[0].responsibleFiles,[]);
+    const dispatched=dispatchRecovery({recoveryInput:result.queue,gameQueueInput:{tasks:[studioTask,unrelated]}});
+    assert.equal(dispatched.dispatched.length,1);
+    assert.equal(dispatched.gameQueue.tasks[0].priority,'critical');
+    assert.ok(dispatched.gameQueue.tasks[0].evidence.some(x=>x.startsWith('studio-qa-checks:')));
+    assert.deepEqual(dispatched.gameQueue.tasks[1],unrelated);
+    assert.deepEqual(dispatched.gameRequeuedTaskIds,[studioTask.id]);
+  }
+  const verified={...studioTask,status:'verified',sourceRevision:run.head_sha,evidence:['signal-state:VERIFIED_CHECKPOINT','asset-quality-workload:v1:3500:2:old-lease']};
+  const fresh=escalateDeploymentFailure({event:{workflow_run:run},jobsInput:jobs('STUDIO_ASSET_AUDIT_FAILED'),
+    gameQueueInput:{tasks:[verified,unrelated]},catalogInput:{games:[]}});
+  assert.equal(fresh.owner,'VIBE2_VIBE3');
+  const reopened=dispatchRecovery({recoveryInput:fresh.queue,gameQueueInput:{tasks:[verified,unrelated]}});
+  assert.deepEqual(reopened.gameRequeuedTaskIds,[verified.id]);
+  assert.equal(reopened.gameQueue.tasks[0].status,'queued');
+  assert.equal(reopened.gameQueue.tasks[0].lastOutcome,'STUDIO_ASSET_QUALITY_REOPENED');
+  assert.ok(reopened.gameQueue.tasks[0].evidence.includes('asset-quality-workload:v1:3500:2:old-lease'));
+  assert.ok(!reopened.gameQueue.tasks[0].evidence.includes('signal-state:VERIFIED_CHECKPOINT'));
+  const wrongRevision=escalateDeploymentFailure({event:{workflow_run:run},jobsInput:jobs('STUDIO_ASSET_AUDIT_FAILED'),
+    gameQueueInput:{tasks:[{...verified,sourceRevision:'b'.repeat(40)}]},catalogInput:{games:[]}});
+  assert.equal(wrongRevision.owner,'SYSTEM_AI');
+  const alreadySeen=escalateDeploymentFailure({event:{workflow_run:run},jobsInput:jobs('STUDIO_ASSET_AUDIT_FAILED'),
+    gameQueueInput:{tasks:[{...verified,evidence:['studio-qa-run:'+run.id]}]},catalogInput:{games:[]}});
+  assert.equal(alreadySeen.owner,'SYSTEM_AI');
+  const activeDependent=escalateDeploymentFailure({event:{workflow_run:run},jobsInput:jobs('STUDIO_ASSET_AUDIT_FAILED'),
+    gameQueueInput:{tasks:[verified,{...unrelated,status:'running',dependencies:[verified.id]}]},catalogInput:{games:[]}});
+  assert.equal(activeDependent.owner,'SYSTEM_AI');
+  const held=escalateDeploymentFailure({event:{workflow_run:run},jobsInput:jobs('STUDIO_ASSET_AUDIT_FAILED'),
+    gameQueueInput:{tasks:[{...studioTask,ownerDevelopmentHold:true}]},catalogInput:{games:[]}});
+  assert.equal(held.owner,'SYSTEM_AI');
+  const forged=escalateDeploymentFailure({event:{workflow_run:{...run,display_title:'Unknown'}},
+    jobsInput:jobs('STUDIO_ASSET_AUDIT_FAILED'),gameQueueInput:{tasks:[studioTask]},catalogInput:{games:[]}});
+  assert.equal(forged.owner,'SYSTEM_AI');
+});
+
+// [실제 실행기 오류] E: 용량 부족은 게임 소스 변경이 아니라 기존 Studio 실행기 복구로 보낸다.
+test('Studio checkout disk exhaustion is classified as infrastructure without game source mutation',async()=>{
+  const {escalateDeploymentFailure}=await import('../tools/company-recovery-escalation.mjs');
+  const sha='a'.repeat(40);
+  const label='Devloop Studio Capture · mare-essentia · '+sha;
+  const run={name:label,display_title:label,path:'.github/workflows/devloop-studio.yml',
+    conclusion:'failure',id:44879935104,run_attempt:1,head_sha:sha,head_branch:'main',
+    head_repository:{full_name:'hans1177/jaewoon-games'}};
+  const jobs={jobs:[{name:'capture',conclusion:'failure',steps:[
+    {name:'Free runner E drive space',conclusion:'success'},
+    {name:'Run actions/checkout@v4',conclusion:'failure'}
+  ]}],studioMarkers:[
+    'STUDIO_QA_FAILURE_STAGE=STUDIO_EXECUTION',
+    'STUDIO_QA_FAILURE_SIGNATURE=STUDIO_RUNNER_DISK_EXHAUSTED'
+  ]};
+  const result=escalateDeploymentFailure({event:{workflow_run:run},jobsInput:jobs,catalogInput:{games:[]}});
+  assert.equal(result.owner,'SYSTEM_AI');
+  assert.equal(result.queue.tasks[0].failureStage,'STUDIO_EXECUTION');
+  assert.equal(result.queue.tasks[0].failureSignature,'STUDIO_RUNNER_DISK_EXHAUSTED');
+  assert.deepEqual(result.queue.tasks[0].responsibleFiles,['.github/workflows/devloop-studio.yml']);
+  assert.match(result.queue.tasks[0].goal,/at least 2 GB free on E/);
+  assert.deepEqual(result.queue.tasks[0].relatedTaskIds,[]);
+  const unconfirmed=escalateDeploymentFailure({event:{workflow_run:run},
+    jobsInput:{jobs:jobs.jobs},catalogInput:{games:[]}});
+  assert.notEqual(unconfirmed.queue.tasks[0].failureSignature,'STUDIO_RUNNER_DISK_EXHAUSTED');
+  const capture=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
+  const recovery=fs.readFileSync('.github/workflows/vibe2-recovery-fast.yml','utf8');
+  assert.match(capture,/STUDIO_QA_FAILURE_SIGNATURE=STUDIO_RUNNER_DISK_EXHAUSTED/);
+  assert.match(recovery,/studioCheckout/);
+  assert.match(recovery,/fatal: write error: No space left on device/);
+});
+
+// [공용 모션 복구] 기존 게임 회복과 분리하고 실제 실패 회차를 동일 동작 단위로 수집한다.
+test('Studio common motion failure reaches canonical recovery without game source write authority',async()=>{
+  const {escalateDeploymentFailure}=await import('../tools/company-recovery-escalation.mjs');
+  const sha='a'.repeat(40);
+  const label='Devloop Studio Capture · common-motion · WALK';
+  const run={name:label,display_title:label,path:'.github/workflows/devloop-studio.yml',
+    conclusion:'failure',id:46371582194,run_attempt:1,head_sha:sha,head_branch:'main',event:'push',
+    head_repository:{full_name:'hans1177/jaewoon-games'}};
+  const jobsInput={jobs:[{name:'capture',conclusion:'failure',steps:[
+    {name:'Launch Studio, run script, capture frames',conclusion:'failure'}
+  ]}]};
+  const execute=(event,other={})=>escalateDeploymentFailure({event:{workflow_run:event},jobsInput,catalogInput:{games:[]},...other});
+  const result=execute(run);
+  assert.equal(result.owner,'SYSTEM_AI');
+  assert.equal(result.gameId,null);
+  const rec=result.queue.tasks[0];
+  assert.equal(rec.failureSignature,'STUDIO_MOTION_CONVERSION_FAILED');
+  assert.deepEqual(rec.responsibleFiles,['.github/workflows/devloop-studio.yml']);
+  assert.ok(rec.contextFiles.includes('assets/roblox/common-motion-v1/RobloxCommonMotion.luau'));
+  assert.ok(rec.evidence.includes('studio-motion-atom:WALK'));
+  assert.ok(rec.goal.includes('read-only context'));
+  assert.equal(execute(run,{recoveryInput:result.queue}).ignored,'EXACT_WORKFLOW_ATTEMPT_ALREADY_INGESTED');
+  assert.equal(execute(run,{jobsInput:{jobs:[]}}).ignored,'STUDIO_MOTION_FAILED_JOB_UNVERIFIED');
+  for(const invalid of [{head_branch:'candidate'},{display_title:'forged'},{event:'schedule'},{conclusion:'success'}])
+    assert.equal(execute({...run,...invalid}).ignored,'NOT_VERIFIED_CANONICAL_DEPLOYMENT_FAILURE');
+  const otherLabel='Devloop Studio Capture · common-motion · RUN';
+  const other=execute({...run,id:46371582195,event:'workflow_dispatch',name:otherLabel,display_title:otherLabel},{recoveryInput:result.queue});
+  assert.equal(other.queue.tasks.length,2);
+  const recovery=fs.readFileSync('.github/workflows/vibe2-recovery-fast.yml','utf8');
+  assert.ok(recovery.includes('||motionRun(run)'));
+  assert.ok(recovery.includes('if(!motionRun(run)&&fields.slice(0,3)'));
+});
+
+test('Studio MCP PlayClient unreachable cannot become a game source repair',async()=>{
+  const {escalateDeploymentFailure}=await import('../tools/company-recovery-escalation.mjs');
+  const run={name:'Devloop Studio Capture',path:'.github/workflows/devloop-studio.yml',
+    conclusion:'failure',id:42749091901,run_attempt:1,head_sha:'b'.repeat(40),
+    head_branch:'main',display_title:'Devloop Studio Capture · mare-essentia · '+'b'.repeat(40),
+    head_repository:{full_name:'hans1177/jaewoon-games'}};
+  const result=escalateDeploymentFailure({event:{workflow_run:run},catalogInput:{games:[]},
+    jobsInput:{jobs:[{name:'capture',conclusion:'failure'}],studioMarkers:[
+      'STUDIO_QA_GAME_ID=mare-essentia','STUDIO_QA_FAILURE_STAGE=STUDIO_EXECUTION',
+      'STUDIO_QA_FAILURE_SIGNATURE=STUDIO_MCP_PLAYCLIENT_UNREACHABLE']}});
+  assert.equal(result.owner,'SYSTEM_AI');
+  assert.deepEqual(result.queue.tasks[0].responsibleFiles,['.github/workflows/devloop-studio.yml']);
+  assert.equal(result.queue.tasks[0].failureSignature,'STUDIO_MCP_PLAYCLIENT_UNREACHABLE');
+  const workflow=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
+  assert.match(workflow,/STUDIO_MCP_PLAYCLIENT_UNREACHABLE/);
+  assert.match(workflow,/ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:Network action .*Target is not reachable/);
+});
+
+test('Studio QA failure uses exact source evidence and canonical source intake before Vibe repair',async()=>{
+  const {escalateDeploymentFailure}=await import('../tools/company-recovery-escalation.mjs');
+  const {dispatchRecovery}=await import('../tools/company-recovery-dispatch.mjs');
+  const run={
+    name:'Devloop Studio Capture',path:'.github/workflows/devloop-studio.yml',
+    conclusion:'failure',id:42749091011,run_attempt:1,head_sha:'a'.repeat(40),
+    head_branch:'main',display_title:'Devloop Studio Capture · mare-essentia · '+'a'.repeat(40),
+    head_repository:{full_name:'hans1177/jaewoon-games'}
+  };
+  const sourceFile='roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau';
+  const jobs={jobs:[{name:'capture',conclusion:'failure',
+    steps:[{name:'Launch Studio, run script, capture frames',conclusion:'failure'}]}],
+    studioMarkers:[
+      'STUDIO_QA_GAME_ID=mare-essentia',
+      'STUDIO_QA_FAILURE_STAGE=STUDIO_GAME_SOURCE',
+      'STUDIO_QA_FAILURE_SIGNATURE=STUDIO_OBSERVED_SOURCE_RUNTIME_ERROR',
+      'STUDIO_QA_SOURCE_FILE='+sourceFile
+    ]};
+  const actualGitHubName={...run,name:run.display_title};
+  const a=escalateDeploymentFailure({event:{workflow_run:actualGitHubName},jobsInput:jobs,catalogInput:{games:[]}});
+  assert.equal(a.gameId,'mare-essentia');
+  assert.equal(a.owner,'VIBE2_VIBE3');
+  assert.deepEqual(a.queue.tasks[0].responsibleFiles,[sourceFile]);
+  assert.equal(a.queue.tasks[0].failureStage,'STUDIO_GAME_SOURCE');
+  const forgedRunName={...actualGitHubName,name:'Devloop Studio Capture · wrong-game · '+run.head_sha};
+  assert.equal(escalateDeploymentFailure({event:{workflow_run:forgedRunName},jobsInput:jobs,catalogInput:{games:[]}}).ignored,
+    'NOT_VERIFIED_CANONICAL_DEPLOYMENT_FAILURE');
+  const dispatched=dispatchRecovery({recoveryInput:a.queue,gameQueueInput:{tasks:[]},systemAiQueueInput:{tasks:[]}});
+  assert.equal(dispatched.gameQueue.tasks.length,1);
+  assert.deepEqual(dispatched.gameQueue.tasks[0].responsibleFiles,[sourceFile]);
+  assert.equal(dispatched.gameQueue.tasks[0].target,'roblox');
+  const duplicate=escalateDeploymentFailure({event:{workflow_run:run},jobsInput:jobs,catalogInput:{games:[]},recoveryInput:a.queue});
+  assert.equal(duplicate.added.length,0);
+  assert.equal(duplicate.ignored,'EXACT_WORKFLOW_ATTEMPT_ALREADY_INGESTED');
+
+  const runtime=escalateDeploymentFailure({event:{workflow_run:run},catalogInput:{games:[]},
+    jobsInput:{...jobs,studioMarkers:[
+      'STUDIO_QA_GAME_ID=mare-essentia',
+      'STUDIO_QA_FAILURE_STAGE=STUDIO_GAME_RUNTIME',
+      'STUDIO_QA_FAILURE_SIGNATURE=STUDIO_OBSERVED_RUNTIME_WARNINGS'
+    ]}});
+  assert.equal(runtime.owner,'SYSTEM_AI');
+  assert.deepEqual(runtime.queue.tasks[0].responsibleFiles,['.github/workflows/devloop-studio.yml']);
+  // [전체 검증] Studio 모델·이미지·미구현 기능 실패를 기존 복구 큐로 직접 연결한다.
+  for (const signature of ['STUDIO_ASSET_AUDIT_FAILED','STUDIO_FEATURE_AUDIT_FAILED']) {
+    const result=escalateDeploymentFailure({event:{workflow_run:run},catalogInput:{games:[]},
+      jobsInput:{...jobs,studioMarkers:[
+        'STUDIO_QA_GAME_ID=mare-essentia',
+        'STUDIO_QA_FAILURE_STAGE=STUDIO_GAME_RUNTIME',
+        'STUDIO_QA_FAILURE_SIGNATURE='+signature
+      ]}});
+    assert.equal(result.owner,'SYSTEM_AI');
+    assert.equal(result.queue.tasks[0].failureSignature,signature);
+    assert.deepEqual(result.queue.tasks[0].responsibleFiles,['.github/workflows/devloop-studio.yml']);
+  }
+
+  // [스튜디오 통신 장애] MCP 타임아웃은 게임 소스 오류로 처리하지 않는다.
+  const timeout=escalateDeploymentFailure({event:{workflow_run:run},catalogInput:{games:[]},
+    jobsInput:{...jobs,studioMarkers:[
+      'STUDIO_QA_GAME_ID=mare-essentia',
+      'STUDIO_QA_FAILURE_STAGE=STUDIO_EXECUTION',
+      'STUDIO_QA_FAILURE_SIGNATURE=STUDIO_MCP_TOOL_TIMEOUT'
+    ]}});
+  assert.equal(timeout.owner,'SYSTEM_AI');
+  assert.equal(timeout.queue.tasks[0].failureSignature,'STUDIO_MCP_TOOL_TIMEOUT');
+  assert.deepEqual(timeout.queue.tasks[0].responsibleFiles,['.github/workflows/devloop-studio.yml']);
+  // [실제 Studio 0장 캡처] 검사 실패 원인을 일반 워크플로 오류로 잃어버리지 않는다.
+  for(const failureSignature of ['STUDIO_SCREENSHOTS_INCOMPLETE','STUDIO_SCREENSHOT_INVALID_IMAGE']){
+    const missingFrames=escalateDeploymentFailure({event:{workflow_run:run},catalogInput:{games:[]},
+      jobsInput:{...jobs,studioMarkers:['STUDIO_QA_GAME_ID=mare-essentia',
+        'STUDIO_QA_FAILURE_STAGE=STUDIO_EXECUTION',
+        'STUDIO_QA_FAILURE_SIGNATURE='+failureSignature]}});
+    assert.equal(missingFrames.owner,'SYSTEM_AI');
+    assert.equal(missingFrames.queue.tasks[0].failureSignature,failureSignature);
+    assert.deepEqual(missingFrames.queue.tasks[0].responsibleFiles,['.github/workflows/devloop-studio.yml']);
+  }
+  const missing=escalateDeploymentFailure({event:{workflow_run:run},catalogInput:{games:[]},
+    jobsInput:{...jobs,studioMarkers:jobs.studioMarkers.filter(v=>!v.startsWith('STUDIO_QA_SOURCE_FILE='))}});
+  assert.equal(missing.owner,'SYSTEM_AI');
+  assert.deepEqual(missing.queue.tasks[0].responsibleFiles,['.github/workflows/devloop-studio.yml']);
+  const forged=escalateDeploymentFailure({event:{workflow_run:{...run,display_title:'Unrelated Capture'}},
+    jobsInput:jobs,catalogInput:{games:[]}});
+  assert.equal(forged.owner,'SYSTEM_AI');
+  assert.equal(forged.gameId,null);
+});
+test('Studio QA evidence feeds the existing recovery queue and preserves reports before failure',()=>{
+  const studio=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
+  const recovery=fs.readFileSync('.github/workflows/vibe2-recovery-fast.yml','utf8');
+  assert.match(studio,/run-name: Devloop Studio Capture/);
+  assert.match(studio,/STUDIO_QA_FAILURE_STAGE=\$qaStage/);
+  assert.match(studio,/STUDIO_QA_FAILURE_SIGNATURE=\$qaSignature/);
+  assert.match(studio,/STUDIO_MCP_TOOL_TIMEOUT/);
+  assert.match(studio,/STUDIO_SYSTEM_DISK_SPACE_REQUIRED/);
+  assert.match(studio,/ROBLOX_STUDIO_BUILD_TEMP_DRIVE=E/);
+  assert.match(studio,/ROBLOX_STUDIO_PROCESS_TEMP_DRIVE=E/);
+  assert.match(studio,/ROBLOX_STUDIO_E_RUNNER_TEMP_REQUIRED/);
+  assert.match(studio,/ROBLOX_STUDIO_E_DRIVE_FREE_SPACE_REQUIRED/);
+  assert.equal((studio.match(/\$env:TEMP = \$jobTemp/g)||[]).length,2);
+  assert.equal((studio.match(/\$env:TMP = \$jobTemp/g)||[]).length,2);
+  assert.match(studio,/AvailableFreeSpace -lt 2GB/);
+  assert.match(studio,/STUDIO_OLD_ROBLOX_LOGS_CLEARED/);
+  assert.match(studio,/Get-ChildItem -LiteralPath \$robloxLogRoot -File/);
+  assert.match(studio,/\.LastWriteTime -lt \$cutoff/);
+  assert.match(studio,/\.Extension -in @\('\.log','\.txt'\)/);
+  assert.doesNotMatch(studio,/Remove-Item .*Roblox\\Versions|Remove-Item .*SavedPlaces/);
+  assert.match(studio,/STUDIO_MCP_TRANSPORT_RETRY=FRESH_OFFICIAL_STUDIO_SESSION_ONCE/);
+  assert.match(studio,/for \(\$studioAttempt = 1; \$studioAttempt -le 2; \$studioAttempt\+\+\)/);
+  assert.match(studio,/if \(\$studioAttempt -ge 2\) \{ break \}/);
+  assert.match(studio,/\$rpcStalled = \$attemptErrors.Count -gt 0 -and/);
+  assert.match(studio,/\[string\]\$_ -notmatch 'MCP timeout: tools\/call\|MCP process exited code=\|ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:Network action .*Target is not reachable'/);
+  assert.match(studio,/STUDIO_SCRIPT_PROCESS_EXIT=\$studioNodeExitCode/);
+  assert.match(studio,/Start-Process -FilePath \$studio -ArgumentList @\(\$env:MARE_PLACE\)/);
+  assert.ok(studio.indexOf('STUDIO_MCP_TRANSPORT_RETRY=')<studio.indexOf('STUDIO_QA_FAILURE_STAGE=$qaStage'));
+  assert.match(studio,/MCP timeout: tools\/call/);
+  assert.match(studio,/STUDIO_QA_FAILED_EVIDENCE_PUBLISHED/);
+  assert.match(studio,/STUDIO_SCRIPT_PROCESS_EXIT=\$studioNodeExitCode/);
+  assert.match(studio,/STUDIO_REPORT_MISSING/);
+  assert.match(studio,/STUDIO_REPORT_INVALID_JSON/);
+  assert.match(studio,/WORKFLOW_FAILURE_DIAGNOSTIC_ONLY_NOT_STUDIO_PLAY/);
+  assert.match(studio,/if \(\$studioNodeExitCode -ne 0\)/);
+  assert.ok(studio.indexOf('PUBLISHED=$LASTEXITCODE')<studio.indexOf('STUDIO_QA_FAILED_EVIDENCE_PUBLISHED'));
+  assert.match(recovery,/      - Devloop Studio Capture/);
+  assert.match(recovery,/studioMarkers/);
+  assert.match(recovery,/workflow_path/);
+  assert.match(recovery,/STUDIO_BACKFILL_PREPARED=/);
+  assert.match(recovery,/studio-backfill-\*\.event\.json/);
+  assert.match(recovery,/--deployment-event=\$GITHUB_EVENT_PATH/);
+});
+
+ // [자가복구 측정] 실패 재시도와 검수 성공만 측정, 진행 중인 작업은 성공으로 간주하지 않는다.
+test('recovery metrics exclude pending and fabricated unreviewed PASS evidence',()=>{
+  const metrics=recoveryVerificationMetrics({tasks:[
+    {id:'verified',status:'verified',primaryAiReview:'PASS',retries:2,
+      deterministicEvidence:['exact-stage:PASS','regression:PASS'],failureSignature:'F1',failureStage:'F0'},
+    {id:'pending',status:'awaiting-primary-ai-review',retries:1,
+      deterministicEvidence:['causal-replay-status:EXECUTED_PASS'],failureSignature:'F2'},
+    {id:'queued',status:'queued',retries:3,
+      evidence:['causal-replay-prepatch-reproduced:YES','causal-replay-executed:YES',
+        'causal-replay-status:EXECUTED_PASS','role-result:regression:PASS','role-result:review:PASS']}
+  ]});
+  assert.equal(metrics.reviewedPasses,1);
+  assert.equal(metrics.pendingReview,1);
+  assert.equal(metrics.failedAttempts,6);
+  assert.equal(metrics.measuredAttempts,7);
+  assert.equal(metrics.reviewedAttemptPassPct,14.29);
+  assert.equal(metrics.replay.replayExecuted,0);
+  assert.equal(metrics.replay.reviewedReplayEvidencePct,null);
+  assert.equal(metrics.runtimeSuccessRatePct,null);
+  assert.equal(metrics.externalRuntimeAttested,false);
+});
+test('recovery metrics require complete deterministic replay markers and reviewed regression',()=>{
+  const evidence=['causal-replay-prepatch-reproduced:YES','causal-replay-executed:YES',
+    'causal-replay-status:EXECUTED_PASS','role-result:regression:PASS','role-result:review:PASS'];
+  const metrics=recoveryVerificationMetrics({tasks:[
+    {id:'complete',status:'verified',primaryAiReview:'PASS',deterministicEvidence:evidence},
+    {id:'partial',status:'verified',primaryAiReview:'PASS',deterministicEvidence:
+      ['causal-replay-executed:YES','causal-replay-status:EXECUTED_PASS']},
+    {id:'unreviewed',status:'awaiting-primary-ai-review',deterministicEvidence:evidence}
+  ]});
+  assert.equal(metrics.replay.prepatchReported,2);
+  assert.equal(metrics.replay.replayExecuted,3);
+  assert.equal(metrics.replay.replayPassReported,2);
+  assert.equal(metrics.replay.replayReviewedWithRegression,1);
+  assert.equal(metrics.replay.reviewedReplayEvidencePct,33.33);
+  assert.equal(metrics.runtimeSuccessRatePct,null);
+});
+test('recovery summary preserves legacy counts and adds read-only measured evidence',()=>{
+  const cwd=fs.mkdtempSync('recovery-metrics-');
+  try{
+    const file=cwd+'/queue.json';
+    fs.writeFileSync(file,JSON.stringify({tasks:[
+      {id:'queued',status:'queued',retries:2},
+      {id:'reviewed',status:'verified',primaryAiReview:'PASS',deterministicEvidence:['stage:PASS']}
+    ]}));
+    const before=fs.readFileSync(file,'utf8');
+    const result=runRecoveryQueue({command:'summary',queue:file});
+    assert.deepEqual(result.counts,{queued:1,verified:1});
+    assert.equal(result.metrics.reviewedPasses,1);
+    assert.equal(result.metrics.failedAttempts,2);
+    assert.equal(fs.readFileSync(file,'utf8'),before);
+    assert.equal(recoveryVerificationMetrics({tasks:[]}).reviewedAttemptPassPct,null);
+  }finally{fs.rmSync(cwd,{recursive:true,force:true});}
+});
+
+test('Studio 런타임 원인 미확정은 작업 배치 0건을 막되 게임 파일을 추정하지 않는다',async()=>{
+  const {escalateDeploymentFailure}=await import('../tools/company-recovery-escalation.mjs');
+  const {dispatchRecovery}=await import('../tools/company-recovery-dispatch.mjs');
+  const sha='c'.repeat(40);
+  const run={name:'Devloop Studio Capture',path:'.github/workflows/devloop-studio.yml',
+    conclusion:'failure',id:42749129999,run_attempt:1,head_sha:sha,head_branch:'main',
+    display_title:'Devloop Studio Capture · mare-essentia · '+sha,
+    head_repository:{full_name:'hans1177/jaewoon-games'}};
+  const result=escalateDeploymentFailure({event:{workflow_run:run},catalogInput:{games:[]},
+    jobsInput:{jobs:[{name:'capture',conclusion:'failure'}],studioMarkers:[
+      'STUDIO_QA_GAME_ID=mare-essentia',
+      'STUDIO_QA_FAILURE_STAGE=STUDIO_GAME_RUNTIME',
+      'STUDIO_QA_FAILURE_SIGNATURE=STUDIO_OBSERVED_RUNTIME_WARNINGS']}});
+  assert.equal(result.owner,'SYSTEM_AI');
+  assert.deepEqual(result.queue.tasks[0].responsibleFiles,['.github/workflows/devloop-studio.yml']);
+  assert.ok(result.queue.tasks[0].goal.includes('do not treat unknown game source as an infrastructure defect'));
+  assert.ok(result.queue.tasks[0].evidence.some(x=>x.startsWith('studio-qa-screenshots:')));
+  const dispatched=dispatchRecovery({recoveryInput:result.queue,gameQueueInput:{tasks:[]},systemAiQueueInput:{tasks:[]}});
+  assert.equal(dispatched.dispatched.length,1);
+  assert.equal(dispatched.systemAi.tasks.length,1);
+  assert.ok(dispatched.systemAi.tasks[0].responsibleFiles.every(x=>x==='.github/workflows/devloop-studio.yml'));
+  assert.ok(dispatched.systemAi.tasks[0].responsibleFiles.every(x=>!x.endsWith('.luau')));
+});
+

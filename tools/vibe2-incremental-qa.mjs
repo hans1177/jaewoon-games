@@ -70,10 +70,13 @@ function gameRepairContract(data={}){
 }
 function runRepairNodeTargets({root,data={},targets=[],category='CHECK'}={}){
   const resolved=resolveReplayTargets(root,data,{nodeTestTargets:targets});
+  // [재귀 테스트 보호] node --test 안의 NODE_TEST_CONTEXT를 자식에 넘기면 실행 없이 0으로 종료한다.
+  const testEnv={...process.env};delete testEnv.NODE_TEST_CONTEXT;
   const results=[];
   for(const target of resolved){
     try{
-      execFileSync(process.execPath,['--test',target.absolute],{cwd:root,stdio:'pipe',encoding:'utf8'});
+      execFileSync(process.execPath,['--test',target.absolute],{
+        cwd:root,stdio:'pipe',encoding:'utf8',env:testEnv,timeout:20_000,maxBuffer:2*1024*1024});
       results.push({target:target.relative,outcome:'PASS'});
     }catch(error){
       const wrapped=new Error(`GAME_REPAIR_${category}_FAILED:${target.relative}`);
@@ -224,6 +227,51 @@ function runCausalReplay({root,data={}}={}){
       };
       throw error;
     }
+
+    // [버튼 실행 계약] 동일 오류가 다시 검출되지 않아도 이벤트가 사라졌거나
+    // 다른 버튼/콜백으로 바뀌면 실제 수리로 인정하지 않는다.
+    if(type==='DOM_EVENT_TARGET_MISMATCH'){
+      const target=plan.diagnosticDomTarget;
+      if(!target||!target.pageFile||!target.expectedId||!target.callback
+        ||!['getElementById','querySelector'].includes(target.lookupKind)
+        ||!/^[A-Za-z][\w-]{0,79}$/.test(target.expectedId)
+        ||!/^[A-Za-z_$][\w$]{0,79}$/.test(target.callback))
+        throw new Error('CAUSAL_REPLAY_DOM_BINDING_EVIDENCE_MISSING');
+      const jsFile=path.resolve(sourceDir,file),pageFile=path.resolve(sourceDir,posix(target.pageFile));
+      const realRoot=fs.realpathSync(sourceDir);
+      for(const candidate of [jsFile,pageFile]){
+        if(!candidate.startsWith(sourceDir+path.sep)||!fs.existsSync(candidate)
+          ||fs.lstatSync(candidate).isSymbolicLink()||!fs.statSync(candidate).isFile()
+          ||!fs.realpathSync(candidate).startsWith(realRoot+path.sep))
+          throw new Error('CAUSAL_REPLAY_DOM_BINDING_SOURCE_UNVERIFIED');
+      }
+      const js=fs.readFileSync(jsFile,'utf8'),html=fs.readFileSync(pageFile,'utf8');
+      if(Buffer.byteLength(js)>1600000||Buffer.byteLength(html)>1600000)
+        throw new Error('CAUSAL_REPLAY_DOM_BINDING_SOURCE_TOO_LARGE');
+      if(pageFile!==jsFile){
+        const linked=[...html.matchAll(/<script\b([^>]*)>/gi)].some(row=>{
+          const src=/\bsrc\s*=\s*(["'])([^"']+)\1/i.exec(row[1])?.[2]||'';
+          return src&&!/^(?:\/|https?:|data:|blob:)/i.test(src)
+            &&path.resolve(path.dirname(pageFile),src.split(/[?#]/)[0])===jsFile;
+        });
+        if(!linked)throw new Error('CAUSAL_REPLAY_DOM_BINDING_SCRIPT_UNLINKED');
+      }
+      const idCount=[...html.matchAll(/\bid\s*=\s*(["'])([^"']+)\1/gi)]
+        .filter(row=>row[2]===target.expectedId).length;
+      const buttonMatches=[...html.matchAll(/<button\b([^>]*)>/gi)].filter(row=>{
+        const id=/\bid\s*=\s*(["'])([^"']+)\1/i.exec(row[1])?.[2];
+        const action=/\bdata-gameplay-action\s*=\s*(["'])([^"']+)\1/i.exec(row[1])?.[2];
+        return id===target.expectedId&&action===target.callback&&
+          !/\bdisabled\b|\bonclick\s*=/i.test(row[1]);
+      });
+      const wires=[...js.matchAll(/document\.(getElementById|querySelector)\s*\(\s*(["'])(#?[A-Za-z][\w-]*)\2\s*\)\s*\.addEventListener\s*\(\s*(["'])click\4\s*,\s*([A-Za-z_$][\w$]*)\s*\)/g)];
+      const verified=wires.filter(row=>row[1]===target.lookupKind&&row[3]===(row[1]==='querySelector'?'#':'')+target.expectedId&&row[5]===target.callback);
+      const functions=[...js.matchAll(new RegExp('(?:^|\\n)\\s*(?:async\\s+)?function\\s+'+target.callback+'\\s*\\(','g'))];
+      if(idCount!==1||buttonMatches.length!==1||verified.length!==1||functions.length!==1
+        ||wires.filter(row=>row[5]===target.callback).length!==1){
+        throw new Error('CAUSAL_REPLAY_DOM_CALLBACK_NOT_CONNECTED:'+file);
+      }
+    }
     return{
       status:'EXECUTED_PASS',executed:true,prePatchReproduced:true,
       targets:[{target:`diagnostic:${type}:${file}`,outcome:'ABSENT_AFTER_PATCH'}],
@@ -236,10 +284,13 @@ function runCausalReplay({root,data={}}={}){
   if(mode!=='NODE_TEST_TARGETS')return{status:'PLAN_ONLY',executed:false,reason:clean(plan.status)||'UNSUPPORTED_REPLAY_MODE',targets:[],verifiedResponsibleSystem:null,canonicalQaStillRequired:true};
   const targets=resolveReplayTargets(root,data,plan);
   if(!targets.length)throw new Error('CAUSAL_REPLAY_EXECUTABLE_WITHOUT_TARGET');
+  // [실제 실행] 외부 테스트 러너의 재귀 컨텍스트를 제거해야 내부 검사 실패가 검출된다.
+  const testEnv={...process.env};delete testEnv.NODE_TEST_CONTEXT;
   const results=[];
   for(const target of targets){
     try{
-      execFileSync(process.execPath,['--test',target.absolute],{cwd:root,stdio:'pipe',encoding:'utf8',timeout:20_000,maxBuffer:2*1024*1024});
+      execFileSync(process.execPath,['--test',target.absolute],{
+        cwd:root,stdio:'pipe',encoding:'utf8',env:testEnv,timeout:20_000,maxBuffer:2*1024*1024});
     }catch(error){
       if(error?.code==='ETIMEDOUT'||error?.signal==='SIGTERM')throw new Error(`CAUSAL_REPLAY_TARGET_TIMEOUT:${target.relative}`);
       throw error;
@@ -947,9 +998,11 @@ export function runIncrementalQa({ root=process.cwd(), files=[], manifest='', ca
   const started = Date.now();
   const data=manifestData(manifest);
   const changed = collectFiles({root, files, manifest});
-  const impactPlan=automaticImpactedChecks(changed);
   const replayPlan=causalReplayPlan(data);
   const gameRepair=gameRepairContract(data);
+  // [영향 회귀] 기존 변경 파일 검사에 실제 복구 계약의 책임 파일·테스트 대상만 전달한다.
+  // 정적 위험도는 평가 우선순위이며 검증 통과나 최종 QA를 대신하지 않는다.
+  const impactPlan=automaticImpactedChecks(changed,{gameRepair,sourceRoot:data.sourceRoot});
   const replayTargets=replayPlan?.executable===true&&clean(replayPlan?.mode)==='NODE_TEST_TARGETS'?resolveReplayTargets(root,data,replayPlan):[];
   const architectureBaseline=data?.exploration?.editContract?.architectureSnapshot||null;
   const presentation=presentationContract(data);
@@ -960,7 +1013,21 @@ export function runIncrementalQa({ root=process.cwd(), files=[], manifest='', ca
   const graphicsReplacementValidation=data?.graphicsReplacementValidation||null;
   const assetSourceUsage=data?.internalAssetSourceUsage||null;
   const assetSourceHashes=Array.isArray(assetSourceUsage?.selectedSourceHashes)?assetSourceUsage.selectedSourceHashes:[];
-  const payload = ['vibe2-incremental-qa-v18', JSON.stringify(data.spatialBlueprintContract||null),JSON.stringify(data.spatialBlueprint||null),JSON.stringify(data.interfaceBlueprintContract||null),JSON.stringify(data.interfaceBlueprint||null), namespace, JSON.stringify(replayPlan||null), JSON.stringify(gameRepair||null), JSON.stringify(architectureBaseline), JSON.stringify(presentation||null), JSON.stringify(weatherPresentation||null), JSON.stringify(specializedRequest||null), JSON.stringify(studioAssetBinding||null), JSON.stringify(graphicsReplacementReport), JSON.stringify(graphicsReplacementValidation), JSON.stringify(assetSourceUsage)];
+  const payload = ['vibe2-incremental-qa-v20', JSON.stringify(data.spatialBlueprintContract||null),JSON.stringify(data.spatialBlueprint||null),JSON.stringify(data.interfaceBlueprintContract||null),JSON.stringify(data.interfaceBlueprint||null), namespace, JSON.stringify(replayPlan||null), JSON.stringify(gameRepair||null), JSON.stringify(architectureBaseline), JSON.stringify(presentation||null), JSON.stringify(weatherPresentation||null), JSON.stringify(specializedRequest||null), JSON.stringify(studioAssetBinding||null), JSON.stringify(graphicsReplacementReport), JSON.stringify(graphicsReplacementValidation), JSON.stringify(assetSourceUsage)];
+  // [바이브 5.9 검증 결과 재사용] 실제 검사 입력이 달라지면 기존 PASS를 폐기한다.
+  // 중앙 정책은 네 문서의 현재 바이트를 포함하고 없는 파일도 식별한다.
+  payload.push(JSON.stringify({node:process.version,platform:process.platform,arch:process.arch,
+    sourceRoot:data.sourceRoot||'',target:data.target||'',gameId:data.gameId||'',
+    responsibleFiles:data.exploration?.responsibleFiles||[],
+    dcc:data.assetProduction?.nativeAuthoringExecution?.dcc||null,changed}));
+  for(const relative of ['company-learning/platform-release-roadmap.json','company-learning/company-log-map.json',
+    'company-learning/company-architecture-map.json','company-learning/security-immune-system.json']){
+    const file=assertInside(root,relative);
+    payload.push('CENTRAL_CONTEXT:'+relative,fs.existsSync(file)?sha256([fs.readFileSync(file)]):'MISSING');
+  }
+  // 전체 게임 트리를 재검사하는 대신 기존 검증기가 실제로 읽는 범위만 해시한다.
+  if(architectureBaseline)payload.push('ARCHITECTURE_INPUT:'+sha256([architectureSourceText(root,data)]));
+  if(studioAssetBinding)payload.push('STUDIO_BINDING_INPUT:'+sha256([robloxSourceTreeText(root,data,changed)]));
   // 자산 소스는 변경 파일 목록 밖에서도 바뀐다. 캐시 조회 전에 현재 내용과 비교한다.
   if(assetSourceUsage?.synchronization?.selectedSourceContentHashesRequired===true){
     const paths=assetSourceUsage.selectedSourcePaths||[];
@@ -985,6 +1052,16 @@ export function runIncrementalQa({ root=process.cwd(), files=[], manifest='', ca
     payload.push(relative, fs.readFileSync(file));
   }
   for(const target of replayTargets)payload.push('CAUSAL_REPLAY:'+target.relative,fs.readFileSync(target.absolute));
+  // [검증 캐시] 저장·불변성 테스트는 변경 파일 외부에 존재한다. 테스트 코드가 바뀌면 과거 PASS를 재사용하지 않는다.
+  // 멀티플레이 검증은 아래의 기존 강제 재실행 정책을 유지한다.
+  if(gameRepair?.required===true){
+    const invariantNames=Array.isArray(gameRepair?.invariants?.testTargets)?gameRepair.invariants.testTargets:[];
+    const saveNames=gameRepair?.saveMigration?.required===true&&Array.isArray(gameRepair.saveMigration.testTargets)
+      ?gameRepair.saveMigration.testTargets:[];
+    const repairTargets=resolveReplayTargets(root,data,{nodeTestTargets:[...invariantNames,...saveNames]});
+    for(const target of new Map(repairTargets.map(target=>[target.relative,target])).values())
+      payload.push('GAME_REPAIR_FOCUSED:'+target.relative,fs.readFileSync(target.absolute));
+  }
   // 도안은 변경되지 않은 지지면·연결 파일에도 의존하므로 캐시 조회 전 전체 바인딩을 다시 읽는다.
   const blueprintSources=new Map();
   for(const blueprint of [data.spatialBlueprint,data.interfaceBlueprint]){
@@ -1003,13 +1080,23 @@ export function runIncrementalQa({ root=process.cwd(), files=[], manifest='', ca
   // Always rescan current inputs; changed-file hashes cannot certify this replay.
   const diagnosticReplay=replayPlan?.required===true&&replayPlan?.executable===true&&clean(replayPlan.mode)==='DIAGNOSTIC_RESCAN';
   // 멀티 계약은 변경 목록 밖의 서버·수신 소스에도 의존한다. 현재 소스를 다시 검사한다.
-  const cached = diagnosticReplay||gameRepair?.multiplayerLifecycle?.required===true ? null : cache.entries?.[contentHash];
+  // [증거 보호] 불변성·저장 복구 검사는 대상 파일 해시가 같아도 실행 증거를 새로 수집한다.
+  // 캐시가 실제 실패를 가리지 않도록 기존 멀티플레이 강제 재검증 경계를 확장한다.
+  const mandatoryRepairCheck=gameRepair?.required===true&&(
+    (Array.isArray(gameRepair?.invariants?.testTargets)&&gameRepair.invariants.testTargets.length>0)||
+    gameRepair?.saveMigration?.required===true);
+  // 실행형 복구 테스트의 간접 의존성은 정적 파일 해시만으로 증명할 수 없다.
+  const executableReplay=replayPlan?.required===true&&replayPlan?.executable===true;
+  const cached = diagnosticReplay||executableReplay||gameRepair?.multiplayerLifecycle?.required===true||mandatoryRepairCheck
+    ? null : cache.entries?.[contentHash];
   if (!force && cached?.outcome === 'PASS') {
+    execFileSync('git',['diff','--check'],{cwd:root,stdio:'pipe'});
     return { outcome:'PASS', cached:true, spatialBlueprintQa,interfaceBlueprintQa, contentHash, changedFiles:changed, impactPlan, checks:cached.checks || [], causalReplay:cached.causalReplay||{status:'PLAN_ONLY',executed:false,canonicalQaStillRequired:true}, gameRepairQa:cached.gameRepairQa||{status:'NOT_REQUIRED',required:false,fullRegressionStillRequired:true}, architectureDrift:cached.architectureDrift||{status:'NOT_AVAILABLE',riskLevel:'LOW',score:0,signals:[],hardReject:false}, presentationQa:cached.presentationQa||{status:'NOT_REQUIRED',pass:null,checks:[],runtimeStillRequired:false,authorityExpanded:false}, graphicsReplacementQa:cached.graphicsReplacementQa||{status:'NOT_REQUIRED',required:false,actualCount:0,groundedCount:0,checks:[],authorityExpanded:false}, weatherPresentationQa:cached.weatherPresentationQa||{status:'NOT_REQUIRED',checks:[],runtimeStillRequired:false,authorityExpanded:false}, robloxStudioAssetBindingQa:cached.robloxStudioAssetBindingQa||{status:'NOT_REQUIRED',checks:[],runtimeStillRequired:false,authorityExpanded:false}, specializedVerificationQa:cached.specializedVerificationQa||{status:'NOT_REQUIRED',requestedMarkers:[],results:{},finalMarkerAuthority:'FAN_IN_ONLY',runtimeStillRequired:false,authorityExpanded:false}, durationMs:Date.now()-started, fullRegressionStillRequired:true };
   }
 
   const checks = changed.map((relative)=>deterministicCheck(root,relative));
   execFileSync('git',['diff','--check'],{cwd:root,stdio:'pipe'});
+
   const causalReplay=runCausalReplay({root,data});
   const gameRepairQa=runGameRepairQa({root,data,causalReplay});
   const architectureDrift=runArchitectureDrift({root,data});

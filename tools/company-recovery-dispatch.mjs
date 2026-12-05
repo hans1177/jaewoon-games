@@ -137,6 +137,12 @@ export function dispatchRecovery({recoveryInput={},gameQueueInput={},systemAiQue
           &&(!recordedSignature||recordedSignature===clean(rec.failureSignature));
       }):[];
     const sourceBoundCandidate=inferredCandidates.length===1?inferredCandidates[0]:null;
+    const studioAssetTaskId=uniq(rec.evidence).find(value=>value.startsWith('studio-asset-task:'))?.slice('studio-asset-task:'.length)||'';
+    const studioAssetRoute=owner==='VIBE2_VIBE3'&&clean(rec.sourceQueue)==='deployment'
+      &&clean(rec.failureStage)==='STUDIO_GAME_RUNTIME'
+      &&['STUDIO_ASSET_AUDIT_FAILED','STUDIO_FEATURE_AUDIT_FAILED','STUDIO_OBSERVED_RUNTIME_WARNINGS'].includes(clean(rec.failureSignature))
+      &&normalizedFiles.length===0&&uniq(rec.relatedTaskIds).includes(studioAssetTaskId)
+      &&/^[a-z0-9][a-z0-9-]*$/.test(clean(rec.gameId));
     const gameSourceFiles=explicitlyBoundFiles.length?explicitlyBoundFiles
       :sourceBoundCandidate?uniq(sourceBoundCandidate.responsibleFiles)
         .map(file=>file.replaceAll('\\','/').replace(/^\.\//,'')):[];
@@ -214,12 +220,28 @@ export function dispatchRecovery({recoveryInput={},gameQueueInput={},systemAiQue
             const primary=clean(task.id)===clean(rec.sourceTaskId);
             if(!primary&&(!taskFiles.length||!taskFiles.some(file=>gameSourceFiles.includes(file))))return task;
             if(primary&&!taskRoot&&!taskFiles.length&&taskTarget!==scopePlatform)return task;
-          }else if(clean(task.id)!==clean(rec.sourceTaskId))return task;
+          }else if(clean(task.id)!==clean(rec.sourceTaskId)
+            &&!(studioAssetRoute&&clean(task.id)===studioAssetTaskId
+              &&task.assetProductionLane===true&&clean(task.target).toLowerCase()==='roblox'
+              &&clean(task.id).includes('studio-evolution')
+              &&task.ownerDevelopmentHold!==true&&task.ownerDevelopmentStopped!==true
+              &&task.requiresOwnerDecision!==true&&task.protectedChange!==true
+              &&task.paidResourceRequired!==true&&task.securityReviewRequired!==true
+              &&task.securityQuarantined!==true))return task;
         }
         // 결정권·유료 자원·보호 정책 변경은 일반 게임별 자동복구 권한 밖이다.
         if(task.ownerDevelopmentHold===true||task.ownerDevelopmentStopped===true
           ||restricted(task)||clean(task.blocker)==='OFFLINE_RECIPE_UNAVAILABLE')return task;
-        if(['done','completed','cancelled','verified'].includes(clean(task.status).toLowerCase()))return task;
+        const freshStudioRun=uniq(rec.evidence).find(value=>/^studio-qa-run:\d+$/.test(value));
+        const reopenVerifiedAsset=studioAssetRoute&&clean(task.id)===studioAssetTaskId
+          &&clean(task.status).toLowerCase()==='verified'
+          &&clean(rec.failureSignature)==='STUDIO_ASSET_AUDIT_FAILED'
+          &&/^[0-9a-f]{40}$/i.test(clean(rec.checkpoint))
+          &&clean(task.sourceRevision).toLowerCase()===clean(rec.checkpoint).toLowerCase()
+          &&freshStudioRun&&!uniq(task.evidence).includes(freshStudioRun)
+          &&!gameQueue.tasks.some(other=>['queued','running','blocked'].includes(clean(other.status).toLowerCase())
+            &&uniq(other.dependencies).includes(clean(task.id)));
+        if(['done','completed','cancelled','verified'].includes(clean(task.status).toLowerCase())&&!reopenVerifiedAsset)return task;
         touched++;
         const running=clean(task.status)==='running';
         if(!running)gameRequeuedTaskIds.add(clean(task.id));
@@ -229,11 +251,12 @@ export function dispatchRecovery({recoveryInput={},gameQueueInput={},systemAiQue
           priority:'critical',
           blocker:running?task.blocker:null,
           retries:running?task.retries:0,
+          ...(reopenVerifiedAsset?{lastOutcome:'STUDIO_ASSET_QUALITY_REOPENED',runtimeEvidenceCandidate:null}:{}),
           // 정확한 게임별 실패를 기존 작업 항목에도 기록해 다음 예약·진단에 전달한다.
           failureStage:clean(rec.failureStage)||task.failureStage||null,
           failureSignature:clean(rec.failureSignature)||task.failureSignature||null,
           sourceMutationRequired:rec.sourceMutationRequired!==false,
-          sourceMutationBaseline:clean(task.sourceMutationBaseline||task.sourceRevision||task.candidateSha||task.baseMainSha||rec.sourceMutationBaseline||rec.checkpoint)||null,
+          sourceMutationBaseline:reopenVerifiedAsset?clean(rec.checkpoint):clean(task.sourceMutationBaseline||task.sourceRevision||task.candidateSha||task.baseMainSha||rec.sourceMutationBaseline||rec.checkpoint)||null,
           recurrenceCount,
           repairMode,
           userAssistanceRequired:false,
@@ -255,8 +278,10 @@ export function dispatchRecovery({recoveryInput={},gameQueueInput={},systemAiQue
             repeatedSameApproachWithoutNewCausalEvidenceForbidden:repairMode==='ROOT_CAUSE_MODE'
           },
           evidence:uniq([
-            ...(task.evidence||[]),
-            ...uniq(rec.evidence).filter(value=>value.startsWith('system-ai-external-application-')),
+            ...(task.evidence||[]).filter(value=>!reopenVerifiedAsset||!/^signal-state:VERIFIED_CHECKPOINT$|^signal-continuity:NEXT_CAUSAL_INPUT$/.test(value)),
+            ...(reopenVerifiedAsset?['studio-asset-quality-reopened:REVIEW_REQUIRED']:[]),
+            ...uniq(rec.evidence).filter(value=>value.startsWith('system-ai-external-application-')
+              ||value.startsWith('studio-qa-')||value.startsWith('studio-asset-task:')),
             ...(requestedOwner!==owner?['recovery-owner-routing:VIBE_GAME_SOURCE']:[]),
             'recovery-queue:'+clean(rec.id),
             ...(sourceBoundCandidate?['recovery-source-bound-from-canonical-game-task:'+clean(sourceBoundCandidate.id)]:[]),

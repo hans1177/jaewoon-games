@@ -20,6 +20,7 @@ import {
   EXTERNAL_MATRIX_BATCH_MAX
 } from '../assets/vibe-continuous-queue.js';
 import { computeParallelismTelemetry } from './vibe2-parallelism-telemetry.mjs';
+import { GEMINI_FREE_MODELS } from './vibe2-gemini-free-rotation.mjs';
 import { adaptiveRequestedMax, createParallelismControl, decideAdaptiveBackpressure, ownerFirstRunnerAllocation, DEFAULT_ADAPTIVE_TARGET, DEFAULT_ADAPTIVE_MIN } from './vibe2-adaptive-backpressure.mjs';
 import { repairStaleAutonomousQueue, rerouteRepeatingAutoFailures, requeueCooledDownAutoFailures, checkAutonomousCandidate } from './vibe2-autonomous-operations.mjs';
 import { evaluateNeuralDiagnosisFeedback, neuralFeedbackEvidence, summarizeNeuralFeedbackEvidence } from './vibe2-neural-feedback.mjs';
@@ -27,6 +28,8 @@ import { critiqueNeuralShadow, neuralCriticEvidence } from './vibe2-neural-criti
 import { verifyNeuralRootCause, neuralRootCauseEvidence } from './vibe2-neural-root-cause.mjs';
 import { simulateNeuralEventRoute, neuralEventRouteEvidence } from './vibe2-neural-event-router.mjs';
 import { summarizeNeuralEventShadowEvidence } from './vibe2-neural-event-telemetry.mjs';
+import {discoverAffectedQaFiles,isQaSourceFile} from './game-development-qa-runner.mjs';
+import {execFileSync} from 'node:child_process';
 
 const clean = (value) => String(value ?? '').trim();
 // 실제 생성기 의존 코드가 바뀌면 기존 실패를 새 버전에서 한 번 재검토한다.
@@ -38,6 +41,11 @@ export const SOURCE_CODEGEN_SHA256 = createHash('sha256').update([
   'vibe2-complex-work-planner.mjs','vibe2-game-source-index.mjs',
   'company-build-up-directive.mjs'
 ].map(file=>file+'\n'+fs.readFileSync(new URL(file,import.meta.url),'utf8')).join('\n')).digest('hex');
+// [자산 자동충원] 자체 제작 계획 변경은 자산 작업의 실패 복구에만 반영한다.
+export const ASSET_SOURCE_CODEGEN_SHA256 = createHash('sha256').update([
+  SOURCE_CODEGEN_SHA256,'vibe2-asset-production-plan.mjs',
+  fs.readFileSync(new URL('vibe2-asset-production-plan.mjs',import.meta.url),'utf8')
+].join('\n')).digest('hex');
 // The executable lives in the exact main contract checkout; cwd can be a stale control branch.
 // 중앙 검증 정책의 상대 경로는 실행 중인 canonical 소스 위치 기준으로 고정한다.
 // 제어 브랜치/임시 테스트 디렉터리의 cwd로 정책이 바뀌면 안 된다.
@@ -470,11 +478,19 @@ export function releaseCompletedWorkerArtifactSlots(queueInput,{runArtifacts=[]}
   return{released:releasedTaskIds.length,releasedTaskIds,queue:next};
 }
 
-export function recoverStaleRunningReservations(queueInput, { nowMs = Date.now(), staleMs = DEFAULT_STALE_RUNNING_MS } = {}) {
+export function recoverStaleRunningReservations(queueInput, { nowMs = Date.now(), staleMs = DEFAULT_STALE_RUNNING_MS, assetSourceGameIds = null } = {}) {
   const queue = createVibeContinuousQueue(queueInput);
   let recovered = 0;
-  let nativeCodegenSha256 = null;
+  // [자산 기획] 예약 작업이 없는 경우에도 기존 복구 판정만 선행한다.
+  // 기획에서 전달된 현재 유효 게임의 결정론적 자산 실패 외에는 상태를 건드리지 않는다.
+  const assetSourceScope=assetSourceGameIds===null?null:new Set(assetSourceGameIds);
   const tasks = queue.tasks.map((task) => {
+    if(assetSourceScope&&(
+      !assetSourceScope.has(clean(task.gameId))||task.status!=='blocked'
+      ||task.blocker!=='SOURCE_MODEL_UNAVAILABLE'||task.assetProductionLane!==true
+      ||clean(task.executionLane).toUpperCase()!=='ASSET_DEVELOPMENT'
+      ||clean(task.target).toLowerCase()!=='roblox'
+      ||!(task.evidence||[]).includes('source-no-model-failure-kind:DETERMINISTIC_ROBLOX')))return task;
     // 과거 asset-development 실행 구간에 혼입된 읽기 전용 연구만 구별해 기존 큐로 복귀한다.
     // 실제 게임/에셋 구현과 외부 원칙 미분류 차단은 변경하지 않는다.
     if(task.status==='blocked'
@@ -539,9 +555,16 @@ export function recoverStaleRunningReservations(queueInput, { nowMs = Date.now()
         &&(evidence.includes('source-no-model-failure-kind:DETERMINISTIC_ROBLOX')
           ||!evidence.some(value=>clean(value).startsWith('source-no-model-failure-kind:')));
       if(deterministicRoblox){
-        if(nativeCodegenSha256===null){
-          nativeCodegenSha256=SOURCE_CODEGEN_SHA256;
-        }
+        // [자산 자동충원] 이전 소스 생성 실패라도 실제 자산 제작기가 바뀌면 같은 작업을 한 번만 재검토한다.
+        // 승인·보안·유료 요구 및 플랫폼 보류는 새 자산 제작기 버전으로 해제하지 않는다.
+        const assetRecovery=task.assetProductionLane===true
+          &&clean(task.executionLane).toUpperCase()==='ASSET_DEVELOPMENT';
+        if(assetRecovery&&(
+          clean(task.department).toLowerCase()!=='development'||clean(task.type).toLowerCase()!=='implementation'
+          ||task.ownerDevelopmentHold===true||task.ownerDevelopmentStopped===true
+          ||task.requiresOwnerDecision===true||task.protectedChange===true||task.paidResourceRequired===true
+          ||task.securityReviewRequired===true||task.securityQuarantined===true))return task;
+        const nativeCodegenSha256=assetRecovery?ASSET_SOURCE_CODEGEN_SHA256:SOURCE_CODEGEN_SHA256;
         // 공식 Studio MCP의 실제 UI 관측이 바뀐 경우에만 검증 재시도를 허용한다.
         // 실행 번호만 바뀌고 실패 원인이 같으면 중복 실행하지 않는다.
         const studio=task?.selectedTask?.buildUpDirective?.playtestRuntimeFindings?.studioQualityFailure
@@ -769,6 +792,16 @@ export function enqueueVibeTask(queueInput, taskInput = {}) {
 
 export function ownerDevelopmentHeld(policy = {}, gameId = '', target = '', task = {}) {
   const id=clean(gameId), exclusive=policy.ownerCanonicalRules?.ownerExclusiveDevelopment;
+  // [메인: 오너 집중] 개별 게임의 신규 자동 개발은 현재 선택한 게임만 허용한다.
+  const gameFocus=policy?.developmentLifecycleMachine?.focusedDevelopmentCaretakers;
+  if(id&&gameFocus?.enabled===true&&gameFocus.completionPursuit?.enabled===true
+    &&gameFocus.completionPursuit.nonFocusedDevelopmentContinues===false
+    &&Array.isArray(gameFocus.ownerFocusedGameIds)&&!gameFocus.ownerFocusedGameIds.includes(id))return true;
+  // [오너 자동개발 중지] 웹게임 제작만 제외한다. 웹 관련 학습과 기존 게임·저장 자료는 유지한다.
+  if(process.env.VIBE2_WEB_AUTO_DEV_DISABLED==='1'
+    &&clean(target||task?.target||task?.selectedTask?.target).toLowerCase()==='web'
+    &&clean(task?.department||task?.selectedTask?.department).toLowerCase()==='development'
+    &&clean(task?.type||task?.selectedTask?.type).toLowerCase()==='implementation')return true;
   const newestOwnerScope=resolveActiveOwnerPolicy(policy,{allowMissing:true});
   const scope=newestOwnerScope||policy.directNativeDualPlatformDevelopment?.ownerActiveDevelopmentScope20261009||policy.ownerActiveDevelopmentScope20261009;
   const selected=task?.selectedTask||{};
@@ -911,10 +944,28 @@ export function synchronizeOwnerDevelopmentHolds(queueInput, policy = readJson(C
   const focusedIds=new Set(focus.enabled===true&&focus.completionPursuit?.enabled===true
     ?(focus.ownerFocusedGameIds||[]).map(clean):[]);
   const platforms=focus.ownerFocusedGamePlatforms||{};
+  const exclusiveFocus=focus.enabled===true&&focus.completionPursuit?.enabled===true
+    &&focus.completionPursuit.nonFocusedDevelopmentContinues===false
+    ?focusedIds:null;
   const games=new Map((Array.isArray(catalog?.games)?catalog.games:[]).map(game=>[clean(game?.id),game]));
   const ownerStoppedIds=new Set((catalog?.ownerStoppedGameIds||[]).map(clean).filter(Boolean));
   const permanentlyDeletedIds=new Set((catalog?.permanentRemovalPolicy?.ids||[]).map(clean).filter(Boolean));
-  return createVibeContinuousQueue({...queue,tasks:queue.tasks.map(task=>{
+  // [기존 대기열 정리] 마레 외 게임의 실행/대기/차단 작업을 취소하고 예약을 해제한다.
+  // 완료·기존 취소 이력, 다른 게임 소스/저장 데이터, 게임 미지정 공용 학습은 그대로 보존한다.
+  // 분할 저장은 기존 packVibeQueueStorage에 맡겨 인덱스와 SHA 무결성을 유지한다.
+  const runnableTasks=queue.tasks.filter(task=>{
+    if(process.env.VIBE2_WEB_AUTO_DEV_DISABLED!=='1'
+      ||clean(task.target).toLowerCase()!=='web'
+      ||clean(task.department).toLowerCase()!=='development'
+      ||clean(task.type).toLowerCase()!=='implementation')return true;
+    return !(['queued','running','blocked','failed'].includes(clean(task.status).toLowerCase())
+      ||(task.status==='cancelled'&&task.blocker==='owner-web-auto-development-disabled'));
+  });
+  return createVibeContinuousQueue({...queue,tasks:runnableTasks.map(task=>{
+    const nonFocusedGame=exclusiveFocus?.size>0&&clean(task.gameId)
+      &&clean(task.gameId)!=='__vibe_system__'
+      &&!exclusiveFocus.has(clean(task.gameId));
+    const cancel=nonFocusedGame&&!['verified','cancelled'].includes(clean(task.status).toLowerCase());
     const game=games.get(clean(task.gameId));
     const ownerStopped=ownerStoppedIds.has(clean(task.gameId))||permanentlyDeletedIds.has(clean(task.gameId))||game?.ownerDevelopmentStopped===true
       ||['OWNER_STOPPED','STOPPED'].includes(clean(game?.lifecycleState||game?.canonical?.lifecycle?.state).toUpperCase());
@@ -928,16 +979,95 @@ export function synchronizeOwnerDevelopmentHolds(queueInput, policy = readJson(C
       &&focusedIds.has(clean(task.gameId))
       &&clean(platforms[task.gameId]).toLowerCase()===clean(task.target).toLowerCase();
     return {
-      ...task,ownerDevelopmentHold,
+      ...task,
+      // [오너 마레 집중] 이미 예약된 실행도 취소 처리해 다시 재배정되지 않도록 한다.
+      ...(cancel?{
+        status:'cancelled',lastOutcome:'CANCELLED',blocker:'OWNER_FOCUS_MARE_ONLY',
+        reservationId:null,reservationRunId:null,reservationRunAttempt:0,reservedAt:null,
+        evidence:[...new Set([...(task.evidence||[]),'owner-cancel:nonfocused-game-queue'])]
+      }:{}),
+      ownerDevelopmentHold:ownerDevelopmentHold||Boolean(nonFocusedGame),
       ...(exactFocus?{ownerFocusedCaretaker:true,focusedCaretaker:true,
         priority:task.priority==='owner-immediate'?'owner-immediate':'critical'}:{})
     };
   })});
 }
 
-export function reserveNextVibeTask(queueInput, { maxConcurrentTasks = null, reservation = {}, lane = 'game-primary', policy = readJson(CANONICAL_RESERVATION_POLICY) } = {}) {
+// [검사 자동 배정] 실제 정본의 기존 검사 경로만 예약 전에 같은 책임 파일에 포함한다.
+// 기존 source-root 권한, 전용 원자 작업, 오너의 정확한 범위 및 병렬 잠금은 그대로 유지한다.
+const QA_ASSIGNMENT_EXTENSIONS=Object.freeze({
+  roblox:['.lua','.luau'],web:['.js','.mjs','.cjs'],unity:['.cs'],
+  unreal:['.h','.hpp','.cpp','.cc','.cxx','.cs'],godot:['.gd']
+});
+const qaAssignmentPath=value=>clean(value).replaceAll('\\','/').replace(/^\.\//,'').replace(/\/+$/,'');
+const canonicalQaAssignmentRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+function qaAssignmentSafeFile(root,relative){
+  if(!relative||relative.startsWith('/')||relative.split('/').includes('..'))return false;
+  const file=path.resolve(root,relative);
+  if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.lstatSync(file).isFile()||fs.lstatSync(file).isSymbolicLink())return false;
+  return fs.realpathSync(file).startsWith(fs.realpathSync(root)+path.sep);
+}
+export function assignQueuedRegressionFiles(queueInput,{repoRoot=canonicalQaAssignmentRoot,lane='game-primary'}={}){
+  if(clean(lane).toLowerCase()!=='game-primary')return {queue:queueInput,assigned:0,unresolved:0};
+  const root=path.resolve(repoRoot);
+  // The reservation contract checkout is pinned to main. Use only its tracked
+  // paths; no source or test bytes are changed by the allocator.
+  let tracked;
+  try{tracked=execFileSync('git',['ls-files','-z','--cached'],{cwd:root,encoding:'utf8',maxBuffer:32*1024*1024}).split('\0').filter(Boolean);}
+  catch{return {queue:queueInput,assigned:0,unresolved:0,discoveryUnavailable:true};}
+  const trackedSet=new Set(tracked);
+  const cache=new Map();let assigned=0,unresolved=0,changed=false;
+  const tasks=(queueInput.tasks||[]).map(task=>{
+    const target=clean(task.target).toLowerCase(),extensions=QA_ASSIGNMENT_EXTENSIONS[target];
+    const scope=qaAssignmentPath(task.sourceRoot);
+    const evidence=(task.evidence||[]).map(clean);
+    const oldEvidence=evidence.filter(e=>!e.startsWith('qa-auto-assignment:')&&!e.startsWith('qa-auto-assigned:')&&!e.startsWith('qa-auto-unresolved:'));
+    if(!extensions||clean(task.status)!=='queued'||clean(task.department)!=='development'
+      ||clean(task.type||'implementation')!=='implementation'||task.ownerDevelopmentHold
+      ||task.assetProductionLane||task.motionRepairWorkUnit||task.ownerDirective||task.protectedChange||task.requiresOwnerDecision
+      ||evidence.some(e=>/^scope-only:|^learning-practice-only$|^asset-production-parallel:|^atomic-neuron-stream:presentation/i.test(e))
+      ||/bootstrap|full[_ -]?rebuild|full[_ -]?web|WEB_BASE_IMPLEMENTATION|WEB_STRICT_80_88_TO_89|EXISTING_WEB_ASSESS_AND_IMPLEMENT|PRESENTATION_PASS:|WEATHER_PRESENTATION/i.test([task.id,task.goal].join(' '))
+      ||!new RegExp('^'+(target==='unreal'?'(?:unreal|uefn)':target)+'-games/[A-Za-z0-9_-]+$').test(scope))return task;
+    const original=[...new Set((task.responsibleFiles||[]).map(qaAssignmentPath).filter(Boolean))];
+    const absolute=original.map(f=>f.startsWith(scope+'/')?f:scope+'/'+f);
+    if(!absolute.length||absolute.some(f=>!f.startsWith(scope+'/')||f.split('/').includes('..')||!trackedSet.has(f)||!qaAssignmentSafeFile(root,f)))return task;
+    const sources=absolute.filter(f=>!isQaSourceFile(f)&&extensions.includes(path.extname(f).toLowerCase()));
+    if(!sources.length)return task;
+    const existing=absolute.filter(isQaSourceFile);
+    // One directly related existing test per uncovered source, at most two
+    // additional files per task. Broader shared suites remain independent QA.
+    const localTests=tracked.filter(f=>f.startsWith(scope+'/')&&isQaSourceFile(f)
+      &&extensions.includes(path.extname(f).toLowerCase())&&qaAssignmentSafeFile(root,f));
+    const key=scope+'\0'+sources.slice().sort().join('\0');
+    let related=cache.get(key);
+    if(!related){
+      related=discoverAffectedQaFiles({repoRoot:root,sourceFiles:sources,testFiles:localTests,strictReferences:true});
+      cache.set(key,related);
+    }
+    const additions=[],missing=[];
+    for(const source of sources){
+      if(related.some(row=>row.sourceFiles.includes(source)&&(existing.includes(row.testPath)||additions.includes(row.testPath))))continue;
+      const candidates=related.filter(row=>row.sourceFiles.includes(source)&&!existing.includes(row.testPath)
+        &&!additions.includes(row.testPath)&&!/(?:security|immune|save|migration|release|policy|auth|credential|permission|economy|combat|invariant)/i.test(path.posix.basename(row.testPath)));
+      const best=candidates.sort((a,b)=>b.sourceFiles.length-a.sourceFiles.length||a.testPath.localeCompare(b.testPath))[0];
+      if(best&&additions.length<2)additions.push(best.testPath);else missing.push(source);
+    }
+    const allTests=[...existing,...additions];
+    const nextEvidence=[...new Set([...oldEvidence,
+      'qa-auto-assignment:'+(missing.length?'PARTIAL_REQUIRES_SCOPED_QA':'RESERVED_EXISTING_TESTS'),
+      ...allTests.map(f=>'qa-auto-assigned:'+f),...missing.map(f=>'qa-auto-unresolved:'+f)])];
+    if(!additions.length&&JSON.stringify(evidence)===JSON.stringify(nextEvidence))return task;
+    assigned+=additions.length;unresolved+=missing.length;changed=true;
+    return {...task,responsibleFiles:[...original,...additions],evidence:nextEvidence};
+  });
+  return {queue:changed?createVibeContinuousQueue({...queueInput,tasks}):queueInput,assigned,unresolved,changed};
+}
+
+export function reserveNextVibeTask(queueInput, { maxConcurrentTasks = null, reservation = {}, lane = 'game-primary', policy = readJson(CANONICAL_RESERVATION_POLICY), repoRoot=canonicalQaAssignmentRoot } = {}) {
   const recovered = recoverRunnableInfrastructureState(queueInput);
-  const queue = synchronizeOwnerDevelopmentHolds(recovered.queue,policy);
+  const held = synchronizeOwnerDevelopmentHolds(recovered.queue,policy);
+  const qaAssignment=assignQueuedRegressionFiles(held,{repoRoot,lane});
+  const queue=qaAssignment.queue;
   const webGameFlowTarget=policy?.developmentSpeedExecution?.webGameFlow?.enabled===true?policy.developmentSpeedExecution.webGameFlow.targetConcurrentGames:0;
   const focus=policy?.assetProductionParallelContract?.parallelism?.internalAssetFocus;
   const internalAssetOnly=focus?.enabled===true&&focus?.exclusive!==false;
@@ -947,14 +1077,16 @@ export function reserveNextVibeTask(queueInput, { maxConcurrentTasks = null, res
       Math.max(1,Number(maxConcurrentTasks)||63));
   const selection = selectVibeQueueBatch(queue, { maxConcurrentTasks, lane, internalAssetOnly, assetDemandFirst, webGameFlowTarget });
   const selected = selection.selected[0];
-  if (!selected) return { reserved: false, queue, selection, recovered: recovered.recovered };
+  if (!selected) return { reserved: false, queue, selection, recovered: recovered.recovered, qaAssignment:{assigned:qaAssignment.assigned,unresolved:qaAssignment.unresolved,changed:qaAssignment.changed===true} };
   const started = beginVibeQueueTask(queue, selected.id, { maxConcurrentTasks, reservation, lane, internalAssetOnly, assetDemandFirst, webGameFlowTarget });
-  return { reserved: started.started, task: started.task || null, queue: started.queue, selection, recovered: recovered.recovered };
+  return { reserved: started.started, task: started.task || null, queue: started.queue, selection, recovered: recovered.recovered, qaAssignment:{assigned:qaAssignment.assigned,unresolved:qaAssignment.unresolved,changed:qaAssignment.changed===true} };
 }
 
-export function reserveVibeTaskBatch(queueInput, { maxConcurrentTasks = null, reservation = {}, lane = 'game-primary', speculativeExpansionAllowed = true, speculativeExpansionReason = 'AVAILABLE', policy = readJson(CANONICAL_RESERVATION_POLICY) } = {}) {
+export function reserveVibeTaskBatch(queueInput, { maxConcurrentTasks = null, reservation = {}, lane = 'game-primary', speculativeExpansionAllowed = true, speculativeExpansionReason = 'AVAILABLE', policy = readJson(CANONICAL_RESERVATION_POLICY), repoRoot=canonicalQaAssignmentRoot } = {}) {
   const recovered = recoverRunnableInfrastructureState(queueInput);
-  const queue=synchronizeOwnerDevelopmentHolds(recovered.queue,policy);
+  const held=synchronizeOwnerDevelopmentHolds(recovered.queue,policy);
+  const qaAssignment=assignQueuedRegressionFiles(held,{repoRoot,lane});
+  const queue=qaAssignment.queue;
   const laneMode=clean(lane||'game-primary').toLowerCase();
   const webGameFlowTarget=policy?.developmentSpeedExecution?.webGameFlow?.enabled===true?policy.developmentSpeedExecution.webGameFlow.targetConcurrentGames:0;
   const focus=policy?.assetProductionParallelContract?.parallelism?.internalAssetFocus;
@@ -1009,6 +1141,7 @@ export function reserveVibeTaskBatch(queueInput, { maxConcurrentTasks = null, re
     queue: annotatedQueue,
     selection: started.selection,
     recovered: recovered.recovered,
+    qaAssignment:{assigned:qaAssignment.assigned,unresolved:qaAssignment.unresolved,changed:qaAssignment.changed===true},
     speculativeExpansionAllowed:speculativeExpansionAllowed===true,
     speculativeExpansionReason:clean(speculativeExpansionReason)||'AVAILABLE',
     primaryTaskCount:tasks.length,
@@ -1328,12 +1461,19 @@ export function applyVibeFanInResults(queueInput, results = []) {
     }
     // 외부 무료 API의 한도 또는 확인된 공급자 대기 상태는 게임 소스 실패로 누적하지 않는다.
     // 기존 재시도 횟수와 학습 평가를 변경하지 않고, 정해진 시각에 기존 큐로 복귀한다.
-    const quotaFailures=passes.length===0&&variants.length>0&&variants.every(row=>
-      clean(row.outcome).toUpperCase()==='FAIL'
-      &&clean(row?.candidateFailure?.class).toUpperCase()==='EXTERNAL_AI_UNAVAILABLE'
-      &&/(?:HTTP_429|GEMINI_FREE_TWO_MODEL_POOL_UNAVAILABLE[^\n]*:COOLDOWN)/.test(clean(row?.candidateFailure?.message))
-      &&/NEXT_RETRY_AT=/.test(clean(row?.candidateFailure?.message))
-    );
+    const quotaFailures=passes.length===0&&variants.length>0&&variants.every(row=>{
+      const message=clean(row?.candidateFailure?.message);
+      // [무료 모델] 실제 Gemini 2슬롯이 각각 제공자 냉각 상태인 경우에만 소스 재시도를 보존한다.
+      // 타 제공자의 단독 429/400 또는 출처 불명 429는 전체 모델 풀의 쿼터 증거가 아니다.
+      // Gemini 404/5xx도 기존 제공자 냉각 처리 대상이며 다른 무료 경로의 400은 소스 오류가 아니다.
+      const providerCooldown='(?:HTTP_(?:404|429|500|502|503|504)|COOLDOWN|TRANSPORT_OR_TIMEOUT|EMPTY_OUTPUT)';
+      return clean(row.outcome).toUpperCase()==='FAIL'
+        &&clean(row?.candidateFailure?.class).toUpperCase()==='EXTERNAL_AI_UNAVAILABLE'
+        &&message.startsWith('GEMINI_FREE_TWO_MODEL_POOL_UNAVAILABLE_NO_LOCAL_FALLBACK:')
+        &&GEMINI_FREE_MODELS.every(model=>new RegExp('(?:^|[:,])'+model.replaceAll('.','\\.')+':'+providerCooldown+'(?=,|:NEXT_RETRY_AT=|$)').test(message))
+        &&/NEXT_RETRY_AT=/.test(message)
+        &&!/(?:AUTH_OR_BILLING_BLOCKED|CONTENT_POLICY_BLOCKED|NONZERO_COST_RESPONSE_BLOCKED)/.test(message);
+    });
     if(quotaFailures){
       const retryTimes=variants.map(row=>{
         const stamp=/NEXT_RETRY_AT=([0-9TZ:.-]+)/.exec(clean(row?.candidateFailure?.message))?.[1];
@@ -1435,6 +1575,27 @@ export function applyVibeFanInResults(queueInput, results = []) {
       ...codingStrategyFailureEvidence(row),
       ...neuralTransactions.get(row).evidence
     ]).map(clean).filter(Boolean))];
+    // [자산 제작 시간] 현재 예약의 선택된 후보 생성 구간만 한 번 누적한다.
+    // 재질 다운로드·검수·대기 시간과 다른 추측 후보의 병렬 시간은 합산하지 않는다.
+    const candidateMs=Number(winner?.metrics?.candidateMs);
+    const practiceOnly=variants.some(row=>(row.evidence||[]).includes('learning-practice-only'));
+    if(currentTask.assetProductionLane===true&&expectedReservationId&&!practiceOnly
+      &&Number.isSafeInteger(candidateMs)&&candidateMs>0){
+      const prefix='asset-quality-workload:v1:';
+      const previous=(currentTask.evidence||[]).findLast(value=>value.startsWith(prefix))||'';
+      const match=/^asset-quality-workload:v1:(\d+):(\d+):([^:]+)$/.exec(previous);
+      const lease=encodeURIComponent(expectedReservationId);
+      if(match?.[3]!==lease){
+        const oldMs=Number(match?.[1]||0),oldCount=Number(match?.[2]||0);
+        const total=Math.min(Number.MAX_SAFE_INTEGER,(Number.isSafeInteger(oldMs)?oldMs:0)+candidateMs);
+        const count=Math.min(Number.MAX_SAFE_INTEGER,(Number.isSafeInteger(oldCount)?oldCount:0)+1);
+        queue=createVibeContinuousQueue({maxConcurrentTasks:queue.maxConcurrentTasks,
+          tasks:queue.tasks.map(task=>task.id===taskId?{...task,evidence:[
+            ...(task.evidence||[]).filter(value=>!value.startsWith(prefix)),
+            prefix+total+':'+count+':'+lease
+          ]}:task)});
+      }
+    }
     if (passes.length) {
       const practiceWinner=passes.find(row=>{
         const ev=(Array.isArray(row.evidence)?row.evidence:[]).map(clean);
@@ -1568,7 +1729,27 @@ export function recordVibeNeuronResult(queueInput, rowInput = {}, { expectedVari
 }
 
 export function runQueueCommand(args = {}) {
+  const command = clean(args.command).toLowerCase();
   const file = queueFileFrom(args);
+  // [예약 슬롯 메모리 병목] 완료된 워커 산출물이 0개면 큐 전체를 JSON.parse하지 않는다.
+  // 기존 관찰 인덱스의 실제 증거를 먼저 검증한다. 미배포/미완료 슬롯은 일절 해제하지 않는다.
+  // 양수 산출물 또는 누락된 큐는 아래 기존 정식 검증/복구 경로를 그대로 사용한다.
+  if(command==='release-completed-worker-artifacts'&&fs.existsSync(file)&&fs.statSync(file).size>0){
+    const input=clean(args.input);
+    if(!input)throw new Error('--input artifact index json required');
+    const payload=readJson(input,null);
+    const runArtifacts=Array.isArray(payload)?payload:Array.isArray(payload?.runs)?payload.runs:null;
+    if(!runArtifacts)throw new Error('VIBE2_WORKER_ARTIFACT_INDEX_INVALID');
+    const hasCompletedWorkerResult=runArtifacts.some(row=>{
+      const runId=clean(row?.runId||row?.id);
+      const names=Array.isArray(row?.artifactNames)?row.artifactNames:Array.isArray(row?.artifacts)?row.artifacts:[];
+      return Boolean(runId)&&names.some(name=>clean(name).startsWith('vibe2-result-'));
+    });
+    if(!hasCompletedWorkerResult)return{
+      command,updated:false,released:0,releasedTaskIds:[],
+      queueStateRecovered:false,summary:{nextTaskId:'UNCHANGED_UNREAD'}
+    };
+  }
   const queueFileMissing=!fs.existsSync(file);
   const queueFileBlank=!queueFileMissing&&!clean(fs.readFileSync(file,'utf8'));
   const rawQueue = queueFileMissing || queueFileBlank ? {tasks:[]} : readVibeQueueStorage(file);
@@ -1592,9 +1773,16 @@ export function runQueueCommand(args = {}) {
   const queueStateRecovered=queueFileMissing||queueFileBlank;
   let queue = createVibeContinuousQueue(queueStateRecovered?{...rawQueue,maxConcurrentTasks:EXTERNAL_MATRIX_BATCH_MAX}:rawQueue);
   if(queueStateRecovered)writeJson(file,queue);
-  const command = clean(args.command).toLowerCase();
   const reservationPolicy=readJson(CANONICAL_RESERVATION_POLICY);
   const webGameFlowTarget=reservationPolicy?.developmentSpeedExecution?.webGameFlow?.enabled===true?reservationPolicy.developmentSpeedExecution.webGameFlow.targetConcurrentGames:0;
+  // [대기 작업 영속 삭제] 예약 진입 시 기존 정식 queue 저장 경로를 사용한다.
+  if(['reserve','reserve-batch'].includes(command)){
+    const filtered=synchronizeOwnerDevelopmentHolds(queue,reservationPolicy);
+    if(filtered.tasks.length!==queue.tasks.length){
+      queue=filtered;
+      writeJson(file,queue);
+    }
+  }
   const transientLockRecovery=['reserve','reserve-batch','neuron-complete'].includes(command)?recoverTransientWorkLockBlocks(queue):{recovered:0,queue};
   queue=transientLockRecovery.queue;
   let automaticMaintenance={cancelled:[],rerouted:[],cooled:[],resumed:[]};
@@ -1684,7 +1872,7 @@ export function runQueueCommand(args = {}) {
     const reserved = ownerFirst?.admissionClosed
       ? {reserved:false,recovered:0,task:null,queue,selection:{stopReason:'OBSERVED_HOSTED_RUNNERS_FULL',selected:[],lane:executionLane}}
       : reserveNextVibeTask(queue, { maxConcurrentTasks: reservationMaxConcurrentTasks, reservation: reservationFromArgs(args), lane:executionLane });
-    if (reserved.reserved || reserved.recovered || transientLockRecovery.recovered || atomicSchemaMigrationNeeded) writeJson(file, reserved.queue);
+    if (reserved.reserved || reserved.recovered || reserved.qaAssignment?.changed || transientLockRecovery.recovered || atomicSchemaMigrationNeeded) writeJson(file, reserved.queue);
     result = { command, executionLane, configuredMaxConcurrentTasks, adaptiveMinimumConcurrentTasks, adaptiveMaxConcurrentTasks, reservationMaxConcurrentTasks, adaptiveControl, schemaMigrated:atomicSchemaMigrationNeeded, ...reserved, summary: summarizeVibeContinuousQueue(reserved.queue, { maxConcurrentTasks:reservationMaxConcurrentTasks, lane:executionLane, webGameFlowTarget }) };
   } else if (command === 'reserve-batch') {
     const executionLane=clean(args.lane)||'game-primary';
@@ -1716,15 +1904,27 @@ export function runQueueCommand(args = {}) {
         speculativeExpansionAllowed:speculativeExpansion.allowed,
         speculativeExpansionReason:speculativeExpansion.reason
       });
-    if (reserved.reserved || reserved.recovered || transientLockRecovery.recovered || atomicSchemaMigrationNeeded) writeJson(file, reserved.queue);
+    if (reserved.reserved || reserved.recovered || reserved.qaAssignment?.changed || transientLockRecovery.recovered || atomicSchemaMigrationNeeded) writeJson(file, reserved.queue);
     if (clean(args.output)) {
       const createdAt=new Date().toISOString();
       const requestedMaxConcurrentTasks=reserved.selection?.requestedMaxConcurrentTasks ?? reservationMaxConcurrentTasks;
       const persistentMaxConcurrentTasks=reserved.selection?.persistentMaxConcurrentTasks ?? queue.maxConcurrentTasks;
+      // [자산 자동 호출] 실제 예약 가능한 작업만 기존 자산 레인에 전달한다.
+      // 게임 배정 충돌 유무와 독립적이며 큐를 변경하지 않는 정식 선택기다.
+      const assetPolicy=reservationPolicy?.assetProductionParallelContract?.parallelism;
+      const assetFocus=assetPolicy?.internalAssetFocus;
+      const assetRefillReady=executionLane==='game-primary'&&selectVibeQueueBatch(reserved.queue,{
+        lane:'asset-development',
+        maxConcurrentTasks:Number(assetPolicy?.assetDevelopmentLaneMax)||63,
+        internalAssetOnly:assetFocus?.enabled===true&&assetFocus?.exclusive!==false,
+        assetDemandFirst:assetPolicy?.qualityFirstDevelopment?.qualityBeforeVolume===true,
+        webGameFlowTarget
+      }).hasEligibleWork===true;
       writeJson(clean(args.output), {
         version:4, createdAt, matrix:reserved.matrix,
         scheduler:{
           lane:reserved.selection?.lane || executionLane,
+          assetRefillReady,
           persistentMaxConcurrentTasks,
           configuredMaxConcurrentTasks,
           adaptiveMaxConcurrentTasks,

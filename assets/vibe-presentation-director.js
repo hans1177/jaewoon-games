@@ -19,7 +19,7 @@ const VFX_INTENSITY_HIERARCHY=Object.freeze(['AMBIENT','NORMAL','HEAVY','CRITICA
 const ADAPTIVE_AUDIO_STATES=Object.freeze(['EXPLORATION','DISCOVERY_OR_TENSION','COMBAT','DANGER','BOSS','VICTORY','REST_OR_HUB','SPECIAL_EVENT']);
 
 export function auditVibePresentation(files=[]){const text=textOf(files).toLowerCase(),dimensions=[];for(const[name,hints]of Object.entries(DIMENSIONS)){const hits=hints.filter(x=>text.includes(x)).length,score=clamp(hits/hints.length*100);dimensions.push(Object.freeze({name,score,debt:100-score,priority:score<30?'critical':score<55?'high':score<75?'medium':'low'}))}dimensions.sort((a,b)=>b.debt-a.debt);const overall=clamp(dimensions.reduce((n,x)=>n+x.score,0)/(dimensions.length||1));return Object.freeze({score:overall,grade:overall>=85?'A':overall>=70?'B':overall>=50?'C':'D',dimensions:Object.freeze(dimensions),priority:Object.freeze(dimensions.slice(0,4).map(x=>x.name))})}
-export function createVibeDesignSystem(files=[]){const text=textOf(files),rounded=/border-radius|corner_radius/i.test(text),shadow=/box-shadow|shadow_/i.test(text),outline=/outline|stroke|border/i.test(text),largeTouch=/44px|48px|custom_minimum_size/i.test(text);return Object.freeze({version:1,principles:Object.freeze(['gameplay-first-hierarchy','one-primary-action','consistent-spacing','state-visible-at-glance','touch-first','safe-area-aware']),tokens:Object.freeze({radius:rounded?'existing':'12px-baseline',shadow:shadow?'existing':'subtle-depth',outline:outline?'existing':'readability-outline',touchTarget:largeTouch?'existing':'44px-minimum'}),protected:Object.freeze(['gameplay-layout-function','input-binding','game-rule-values','save-structure'])})}
+export function createVibeDesignSystem(files=[]){const text=textOf(files),rounded=/border-radius|corner_radius/i.test(text),shadow=/box-shadow|shadow_/i.test(text),outline=/outline|stroke|border/i.test(text),largeTouch=/44px|48px|custom_minimum_size/i.test(text);return Object.freeze({version:1,principles:Object.freeze(['gameplay-first-hierarchy','one-primary-action','consistent-spacing','state-visible-at-glance','touch-first','safe-area-aware']),tokens:Object.freeze({radius:rounded?'existing':'12px-baseline',shadow:shadow?'existing':'subtle-depth',outline:outline?'existing':'readability-outline',touchTarget:largeTouch?'existing':'44px-minimum',fontFamily:'system-ui, sans-serif',fontTitlePx:20,fontBodyPx:15,fontButtonPx:14,lineHeight:1.4,foreground:'#f4f6fa',background:'#151b2b',accent:'#80cfff',border:'#aab9cc',touchTargetPx:44,minContrast:4.5}),protected:Object.freeze(['gameplay-layout-function','input-binding','game-rule-values','save-structure'])})}
 
 // Executable, engine-neutral presentation recipes. Coordinates are viewport pixels;
 // renderers own placement, animation and input. No gameplay/save/network authority.
@@ -138,7 +138,8 @@ export function optimizeVibeScreenLayout({
       const centerX=rect.x+w/2,centerY=rect.y+h/2;
       const positionPenalty=wanted==='TOP'?centerY/height:wanted==='BOTTOM'?(height-centerY)/height:
         wanted==='LEFT'?centerX/width:wanted==='RIGHT'?(width-centerX)/width:0;
-      const cost=normalizedOverlap*8+normalizedFocal*16+positionPenalty*.8;
+      const cost=normalizedOverlap*8+normalizedFocal*16+positionPenalty*.8+
+        ((overlap>0||focalOverlap>0)?1:0);
       if(!best||cost<best.cost)best={...rect,cost,overlap,occludesFocal:focalOverlap>0};
     }
     if(!best){failures.push(element.id);continue;}
@@ -222,8 +223,11 @@ export function buildVibePresentationCraft({game={},world={},surface='HUD',
   const materialRecipe=createVibeVisualMaterialRecipe({game,world,surface:type});
   const focus=resolveVibeContextualHud({components,phase,viewport});
   const layout=optimizeVibeScreenLayout({viewport,components:focus.selected,safeInsets,focalRegion});
+  const design=createVibeDesignSystem(),score=auditVibeUiDesign({components:focus.selected,layout,tokens:design.tokens,viewport,safeInsets});
+  const controls=Object.freeze(focus.selected.map(x=>Object.freeze({id:clean(x.id),label:clean(x.label||x.id),actionId:clean(x.actionId)})));
   return Object.freeze({version:1,surface:type,grammar:grammar.layout,
-    materialRecipe,focus,layout,requiredPatterns:Object.freeze(VIBE_PRESENTATION_EFFECT_PATTERNS),
+    viewport:Object.freeze({width:finite(viewport.width),height:finite(viewport.height)}),
+    controls,materialRecipe,focus,layout,design,score,requiredPatterns:Object.freeze(VIBE_PRESENTATION_EFFECT_PATTERNS),
     engineSpecificImplementationRequired:true,
     sourceBindingsVerified:false,runtimeVerified:false,gameplayMutationAllowed:false});
 }
@@ -290,18 +294,56 @@ export function planVibePresentationAutopilot({files=[],events=[],request='',cha
   // 메인: 관찰된 프레임 비용으로 연출 예산만 조정한다. 게임 판정/스폰/입력은 불변이다.
   const width=Number(viewport?.width)||393, height=Number(viewport?.height)||852;
   const mobile=Math.min(width,height)<600;
+  // [상용 그래픽 제어] 관측된 실제 프레임 분포 및 동일 캡처의 리소스 계측을 사용한다.
+  // 연출 예산의 변경은 기존 렌더러가 채택할 권고이며 게임 상태·판정에는 절대 적용하지 않는다.
   const observedFrameMs=Number(performanceTelemetry?.frameMs);
+  const sampleTimes=performanceTelemetry?.frameSamplesMs;
+  const validSamples=Array.isArray(sampleTimes)&&sampleTimes.length>=60&&sampleTimes.length<=3600
+    &&sampleTimes.every(ms=>typeof ms==='number'&&Number.isFinite(ms)&&ms>0&&ms<1000);
+  const ordered=validSamples?[...sampleTimes].sort((a,b)=>a-b):[];
+  const p95FrameMs=validSamples?ordered[Math.ceil(ordered.length*.95)-1]:null;
+  const p99FrameMs=validSamples?ordered[Math.ceil(ordered.length*.99)-1]:null;
   const measured=performanceTelemetry?.actualRuntime===true&&
     Number.isFinite(observedFrameMs)&&observedFrameMs>0;
   const frameBudgetMs=mobile?33.333:16.667;
-  const pressure=measured?observedFrameMs/frameBudgetMs:null;
-  const tier=!measured?'UNMEASURED':pressure>1.5?'CRITICAL':pressure>1?'PRESSURED':'NORMAL';
+  const effectiveFrameMs=measured?(p95FrameMs??observedFrameMs):null;
+  const pressure=measured?effectiveFrameMs/frameBudgetMs:null;
+  const resources=performanceTelemetry?.resources||{};
+  const resourcesVerified=measured&&resources.observed===true
+    &&resources.source==='native-runtime-telemetry'
+    &&/^[a-f0-9]{64}$/i.test(String(resources.captureHash||''))
+    &&String(resources.captureHash).toLowerCase()===String(performanceTelemetry.captureHash||'').toLowerCase();
+  const resourceFields=['memoryPeakMb','drawCalls','visibleTriangles'];
+  const resourceValues=Object.fromEntries(resourceFields.map(key=>[key,
+    resourcesVerified&&typeof resources[key]==='number'&&Number.isFinite(resources[key])&&resources[key]>=0
+      ?resources[key]:null]));
+  const resourceCeiling=mobile?{memoryPeakMb:512,drawCalls:300,visibleTriangles:300000}
+    :{memoryPeakMb:1024,drawCalls:600,visibleTriangles:600000};
+  const resourcePressure=resourcesVerified?Math.max(0,...resourceFields.map(key=>
+    resourceValues[key]===null?0:resourceValues[key]/resourceCeiling[key])):0;
+  const tier=!measured?'UNMEASURED':pressure>1.5||resourcePressure>1.5?'CRITICAL'
+    :pressure>1||resourcePressure>1?'PRESSURED':'NORMAL';
+  const decorativeScale=tier==='CRITICAL'?0.25:tier==='PRESSURED'?0.5:1;
   const presentationBudget=Object.freeze({
     tier,mobile,frameBudgetMs,
     observedFrameMs:measured?observedFrameMs:null,
+    p95FrameMs:measured?p95FrameMs:null,p99FrameMs:measured?p99FrameMs:null,
+    frameSampleCount:measured&&validSamples?sampleTimes.length:0,
+    measurementMode:!measured?'UNVERIFIED':validSamples?'OBSERVED_P95':'OBSERVED_SINGLE_FRAME',
+    resourceMetrics:Object.freeze(resourceValues),
+    resourceCeiling:Object.freeze(resourceCeiling),
+    resourcesVerified,
     telemetrySource:measured?'OBSERVED_RUNTIME':'UNVERIFIED_OR_ABSENT',
     particlesPerImpact:tier==='CRITICAL'?4:tier==='PRESSURED'?8:16,
     distantDecorativeEffectDensity:tier==='CRITICAL'?'MINIMAL':tier==='PRESSURED'?'REDUCED':'NORMAL',
+    postFxScale:decorativeScale,
+    distantVfxScale:decorativeScale,
+    ambientAnimationScale:decorativeScale,
+    preservePbrMaterialIdentity:true,
+    preserveCharacterSilhouette:true,
+    preserveAttackTelegraph:true,
+    preserveHudAndTouchTargets:true,
+    qualityRestorationRequiresFreshObservedRuntime:true,
     essentialHitFeedbackRequired:true,
     actionInputAndCollisionUnchanged:true,
     spawnedEntityAndCombatBudgetUnchanged:true,
@@ -322,5 +364,151 @@ export function planVibePresentationAutopilot({files=[],events=[],request='',cha
     policy:Object.freeze({serverAI:false,checkpoint:true,checkpointIsTerminal:false,continuousEvolution:true,highEndCompletionIsReleaseGate:false,mobileFirst:true,gameplayAuthoritative:true,noRuleMutation:true,lightingIsPresentationOnly:true,signatureEventPresentationRequired:true,artDirectionCohesionRequired:true,latestOwnerIntentWinsSameScope:true,directResponsibleSystemEditPreferred:true,wrapperOrShadowAccumulationForbidden:true})
   });
 }
-export function scoreVibeScreenComposition({primaryActions=1,overlaps=0,edgeClips=0,unreadableLabels=0,criticalHudVisible=true,touchTargetsSmall=0}={}){let score=100;score-=Math.max(0,primaryActions-1)*8;score-=overlaps*15;score-=edgeClips*18;score-=unreadableLabels*10;score-=touchTargetsSmall*8;if(!criticalHudVisible)score-=30;score=clamp(score);return Object.freeze({score,grade:score>=90?'A':score>=75?'B':score>=60?'C':'D',issues:Object.freeze([overlaps&&'overlap',edgeClips&&'edge-clip',unreadableLabels&&'readability',touchTargetsSmall&&'touch-target',!criticalHudVisible&&'critical-hud-hidden'].filter(Boolean))})}
+export function scoreVibeScreenComposition({primaryActions=1,overlaps=0,edgeClips=0,unreadableLabels=0,criticalHudVisible=true,touchTargetsSmall=0,
+lowContrast=0,fontIssues=0,textOverflow=0,missingBindings=0,touchSpacing=0}={}){
+  const score=clamp(100-Math.max(0,primaryActions-1)*8-overlaps*15-edgeClips*18-unreadableLabels*10-
+    touchTargetsSmall*12-lowContrast*20-fontIssues*15-textOverflow*14-missingBindings*25-touchSpacing*12-
+    (!criticalHudVisible?30:0));
+  return Object.freeze({score,grade:score>=92?'A':score>=80?'B':score>=65?'C':'D',
+    issues:Object.freeze([overlaps&&'overlap',edgeClips&&'edge-clip',unreadableLabels&&'readability',
+      touchTargetsSmall&&'touch-target',lowContrast&&'low-contrast',fontIssues&&'font-hierarchy',
+      textOverflow&&'text-overflow',missingBindings&&'action-unbound',touchSpacing&&'touch-spacing',
+      !criticalHudVisible&&'critical-hud-hidden'].filter(Boolean))});
+}
+// [UI 디자인] 실제 렌더러가 아닌 정적 근사치; 색 대비/글꼴/버튼 계약/터치를 하나의 기준으로 평가한다.
+export function auditVibeUiDesign({components=[],layout={},tokens=createVibeDesignSystem().tokens,viewport={},safeInsets={}}={}){
+  const lum=color=>{
+    if(!/^#[\da-f]{6}$/i.test(String(color)))return NaN;
+    return [1,3,5].reduce((sum,i,k)=>{
+      const v=parseInt(color.slice(i,i+2),16)/255,x=v<=.04045?v/12.92:((v+.055)/1.055)**2.4;
+      return sum+x*[.2126,.7152,.0722][k];
+    },0);
+  };
+  const a=lum(tokens.foreground),b=lum(tokens.background);
+  const contrast=Number.isFinite(a)&&Number.isFinite(b)?+( (Math.max(a,b)+.05)/(Math.min(a,b)+.05) ).toFixed(2):0;
+  const lowContrast=+(contrast<Math.max(4.5,Number(tokens.minContrast)||4.5));
+  const fontIssues=+!(Number(tokens.fontTitlePx)>=Number(tokens.fontBodyPx)+2&&
+    Number(tokens.fontBodyPx)>=14&&Number(tokens.fontButtonPx)>=14&&Number(tokens.lineHeight)>=1.25);
+  const placed=new Map((layout.placements||[]).map(x=>[x.id,x])),ids=new Set(),touch=[];
+  let textOverflow=0,missingBindings=0,touchTargetsSmall=0,touchSpacing=0;
+  for(const c of components){
+    const interactive=c.touch===true||c.touchControl===true||Boolean(c.actionId);
+    const id=clean(c.actionId),p=placed.get(c.id);
+    if(interactive&&(!id||ids.has(id)))missingBindings++;
+    if(id)ids.add(id);
+    if(!p)continue;
+    const size=interactive?Number(tokens.fontButtonPx):Number(tokens.fontBodyPx);
+    const width=[...clean(c.label||c.id)].reduce((n,ch)=>n+(/[가-힣]/.test(ch)?size:/\s/.test(ch)?size*.35:size*.64),0);
+    if(width+12>p.width)textOverflow++;
+    if(interactive){touch.push(p);if(p.width<Math.max(44,Number(tokens.touchTargetPx)||44)||
+      p.height<Math.max(44,Number(tokens.touchTargetPx)||44))touchTargetsSmall++;}
+  }
+  for(let i=0;i<touch.length;i++)for(let j=i+1;j<touch.length;j++){
+    const x=touch[i],y=touch[j],dx=Math.max(0,x.x-y.x-y.width,y.x-x.x-x.width),
+      dy=Math.max(0,x.y-y.y-y.height,y.y-x.y-x.height);
+    if(dx<4&&dy<4)touchSpacing++;
+  }
+  const safe={left:finite(safeInsets.left),right:finite(safeInsets.right),
+    top:finite(safeInsets.top),bottom:finite(safeInsets.bottom)};
+  const edgeClips=(layout.placements||[]).filter(x=>x.x<safe.left||x.y<safe.top||
+    x.x+x.width>finite(viewport.width)-safe.right||x.y+x.height>finite(viewport.height)-safe.bottom).length+
+    components.filter(x=>!placed.has(x.id)).length;
+  const overlaps=(layout.placements||[]).filter(x=>x.unresolved).length;
+  const criticalHudVisible=components.filter(x=>x.critical).every(x=>placed.has(x.id)&&!placed.get(x.id).unresolved);
+  const result=scoreVibeScreenComposition({overlaps,edgeClips,criticalHudVisible,
+    touchTargetsSmall,lowContrast,fontIssues,textOverflow,missingBindings,touchSpacing});
+  // 검증 대상이 없거나 배치 자체가 실패하면 화면이 없는 상태를 100점으로 취급하지 않는다.
+  const missingSurface=!Array.isArray(components)||components.length===0||layout.pass!==true;
+  const score=missingSurface?0:result.score;
+  const issues=missingSurface?Object.freeze([...result.issues,
+    components.length===0?'no-ui-controls':'layout-invalid']):result.issues;
+  return Object.freeze({...result,score,grade:missingSurface?'D':result.grade,issues,
+    metrics:Object.freeze({contrast,lowContrast,fontIssues,
+      textOverflow,missingBindings,touchTargetsSmall,touchSpacing,overlaps,edgeClips}),
+    runtimeVerified:false,actionRuntimeVerified:false,textRenderedVerified:false,
+    authority:'SYNTHETIC_UI_DESIGN_AND_BINDING_CONTRACT'});
+}
+// [UI 반복 연습] 기존 화면 배치기/채점기로 안전 영역·충돌·터치 판독성을 수치 연습한다.
+// 이미지·모델·스크립트 에셋 생성 없음. 연습 결과는 게임 런타임 승인이나 실제 버튼 작동 증거가 아니다.
+export function exerciseVibeUiLayouts(){
+  const profiles=[
+    {surface:'HUD',controls:[['health',148,44,'TOP',false,true],['skills',154,56,'BOTTOM',true],['bag',48,48,'RIGHT',true],['quest',160,46,'TOP']]},
+    {surface:'INVENTORY',controls:[['slots',170,174,'LEFT'],['details',140,154,'RIGHT'],['equip',98,48,'BOTTOM',true],['close',48,48,'TOP',true]]},
+    {surface:'SHOP',controls:[['wares',178,164,'LEFT'],['prices',136,130,'RIGHT'],['purchase',110,48,'BOTTOM',true],['close',48,48,'TOP',true]]},
+    {surface:'SETTINGS',controls:[['tabs',124,138,'LEFT'],['options',172,156,'RIGHT'],['apply',96,48,'BOTTOM',true],['close',48,48,'TOP',true]]},
+    {surface:'CRAFT',controls:[['recipes',172,158,'LEFT'],['ingredients',144,144,'RIGHT'],['craft',100,48,'BOTTOM',true],['close',48,48,'TOP',true]]},
+    {surface:'QUEST',controls:[['journal',180,164,'LEFT'],['objective',140,110,'RIGHT'],['track',96,48,'BOTTOM',true],['close',48,48,'TOP',true]]},
+    {surface:'DIALOGUE',controls:[['dialogue',200,100,'BOTTOM',false,true],['response',160,48,'BOTTOM',true],['close',48,48,'TOP',true]]},
+    {surface:'COMBAT',controls:[['health',152,44,'TOP',false,true],['attack',78,60,'BOTTOM',true],['skills',144,52,'BOTTOM',true],['target',116,46,'TOP']]},
+    // [18종 화면 연습] 기존 배치/검증기를 재사용하며 UI·버튼·아이콘 구조만 정적으로 연습한다.
+    {surface:'EQUIPMENT',controls:[['character',176,166,'LEFT'],['gear',140,148,'RIGHT'],['equip',96,48,'BOTTOM',true],['close',48,48,'TOP',true]]},
+    {surface:'MAP',controls:[['map',210,168,'LEFT'],['legend',112,100,'RIGHT'],['pin',72,48,'BOTTOM',true],['close',48,48,'TOP',true]]},
+    {surface:'CODEX',controls:[['entries',172,154,'LEFT'],['lore',148,136,'RIGHT'],['inspect',96,48,'BOTTOM',true],['close',48,48,'TOP',true]]},
+    {surface:'TOOLTIP',controls:[['hint',186,96,'TOP',false,true],['details',152,92,'RIGHT'],['dismiss',96,48,'BOTTOM',true]]},
+    {surface:'HELP',controls:[['guide',178,136,'LEFT'],['hint',158,96,'RIGHT'],['continue',104,48,'BOTTOM',true],['close',48,48,'TOP',true]]},
+    {surface:'BOSS',controls:[['bossHealth',184,48,'TOP',false,true],['warning',148,52,'TOP',false,true],['evade',92,56,'BOTTOM',true],['attack',84,56,'BOTTOM',true]]},
+    {surface:'BUILD',controls:[['blueprints',176,142,'LEFT'],['preview',148,148,'RIGHT'],['place',96,48,'BOTTOM',true],['rotate',96,48,'BOTTOM',true]]},
+    {surface:'RESULT',controls:[['rewards',182,136,'LEFT'],['summary',142,116,'RIGHT'],['continue',104,48,'BOTTOM',true],['close',48,48,'TOP',true]]},
+    {surface:'PARTY',controls:[['roster',166,158,'LEFT'],['member',158,132,'RIGHT'],['invite',96,48,'BOTTOM',true],['close',48,48,'TOP',true]]},
+    {surface:'NOTIFICATION',controls:[['message',206,72,'TOP',false,true],['icon',64,64,'LEFT'],['dismiss',96,48,'BOTTOM',true]]}
+  ];
+  const viewports=[
+    {name:'SMALL_PORTRAIT',width:360,height:640,safe:{left:12,right:12,top:24,bottom:24}},
+    {name:'MOBILE_PORTRAIT',width:393,height:852,safe:{left:16,right:16,top:32,bottom:24}},
+    {name:'MOBILE_LANDSCAPE',width:844,height:390,safe:{left:16,right:16,top:14,bottom:14}}
+  ];
+  const labels=Object.freeze({health:'체력',skills:'스킬',bag:'가방',quest:'퀘스트',slots:'보유 목록',
+    details:'상세 정보',equip:'장착',close:'닫기',wares:'판매 목록',prices:'가격',purchase:'구매',
+    tabs:'항목',options:'설정 내용',apply:'적용',recipes:'제작법',ingredients:'재료',craft:'제작',
+    journal:'퀘스트 목록',objective:'목표',track:'추적',dialogue:'대화',response:'선택하기',attack:'공격',target:'대상',character:'캐릭터',gear:'장비',map:'지도',legend:'범례',pin:'표시',entries:'목록',lore:'설명',inspect:'보기',hint:'안내',dismiss:'닫기',guide:'도움말',continue:'계속',bossHealth:'우두머리',warning:'위험 경고',evade:'회피',blueprints:'설계',preview:'미리보기',place:'배치',rotate:'회전',rewards:'보상',summary:'결과',roster:'동료',member:'구성원',invite:'초대',message:'알림',icon:'아이콘'});
+  const rows=[];
+  for(const profile of profiles)for(const view of viewports)for(const variant of ['soft','strong']){
+    const factor=variant==='soft'?0.94:1.12;
+    const controls=profile.controls.map(([id,baseW,baseH,zone,touch=false,critical=false])=>({
+      id,zone,priority:critical?8:touch?5:2,width:Math.round(baseW*factor),
+      height:Math.round(baseH*factor),touch,critical,label:labels[id]||id,actionId:touch?id:null
+    }));
+    const viewport={width:view.width,height:view.height},safeInsets=view.safe;
+    const focalRegion=['HUD','COMBAT'].includes(profile.surface)?{
+      x:Math.round(view.width*0.24),y:Math.round(view.height*0.23),
+      width:Math.round(view.width*0.52),height:Math.round(view.height*0.52)
+    }:null;
+    const layout=optimizeVibeScreenLayout({viewport,safeInsets,components:controls,focalRegion});
+    const score=auditVibeUiDesign({components:controls,layout,
+      tokens:createVibeDesignSystem().tokens,viewport,safeInsets});
+    const {edgeClips,overlaps,touchTargetsSmall}=score.metrics;
+    const criticalHudVisible=controls.filter(x=>x.critical).every(x=>layout.placements.some(p=>p.id===x.id&&!p.unresolved));
+    // 비교 기준은 실제 게임 UI가 아니라 같은 요소를 최적화 없이 세로로 쌓은 연습 기준안이다.
+    const raw=[];
+    let y=view.safe.top;
+    for(const control of controls){raw.push({x:view.safe.left,y,width:control.width,height:control.height});
+      y+=control.height+6;}
+    const baselineClips=raw.filter(rect=>rect.x+rect.width>view.width-view.safe.right||
+      rect.y+rect.height>view.height-view.safe.bottom).length;
+    let baselineOverlaps=0;
+    for(let i=0;i<raw.length;i++)for(let j=i+1;j<raw.length;j++)if(overlapArea(raw[i],raw[j])>0)baselineOverlaps++;
+    const baselineScore=scoreVibeScreenComposition({
+      overlaps:baselineOverlaps,edgeClips:baselineClips,
+      touchTargetsSmall:controls.filter(row=>row.touch&&(row.width<44||row.height<44)).length,
+      criticalHudVisible:true}).score;
+    rows.push(Object.freeze({surface:profile.surface,viewport:view.name,variant,
+      score:score.score,baselineScore,gain:score.score-baselineScore,
+      staticPass:layout.pass&&score.score>=92&&score.issues.length===0,
+      designScore:score.score,contrast:score.metrics.contrast,
+      fontIssues:score.metrics.fontIssues+score.metrics.textOverflow,
+      bindingIssues:score.metrics.missingBindings,touchSpacingIssues:score.metrics.touchSpacing,
+      issues:Object.freeze(score.issues.slice()),runtimeVerified:false,gameApplied:false}));
+  }
+  const passing=rows.filter(row=>row.staticPass).length;
+  const totalScore=rows.reduce((sum,row)=>sum+row.score,0);
+  return Object.freeze({surfaces:Object.freeze(profiles.map(p=>p.surface)),
+    viewports:Object.freeze(viewports.map(v=>v.name)),
+    trials:rows.length,staticPasses:passing,staticFailures:rows.length-passing,
+    meanScore:Math.round(totalScore/Math.max(1,rows.length)*10)/10,
+    rows:Object.freeze(rows),source:'EXISTING_VIBE_PRESENTATION_LAYOUT_AND_SCORE',
+    measurement:'SYNTHETIC_UI_DESIGN_AND_BINDING_CONTRACT',screenshotsCaptured:false,
+    buttonsClicked:false,textRenderedVerified:false,
+    runtimeVerified:false,gameApplied:false});
+}
+
 if(typeof window!=='undefined'){window.auditJaewoonVibePresentation=auditVibePresentation;window.createJaewoonVibeDesignSystem=createVibeDesignSystem;window.createJaewoonVibeCinematicDirection=createVibeCinematicDirection;window.createJaewoonVibeCinematicBeat=createVibeCinematicBeat;window.createJaewoonVibePresentationEvent=createVibePresentationEvent;window.compileJaewoonVibePresentationEvents=compileVibePresentationEvents;window.createJaewoonVibeAudioUIExecution=createVibeAudioUIExecution;window.executeJaewoonVibeAudioUIEvent=executeVibeAudioUIEvent;window.routeJaewoonVibePresentationEvent=routeVibePresentationEvent;window.buildJaewoonVibePresentationTimeline=buildVibePresentationTimeline;window.createJaewoonVibeHighEndPresentationStack=createVibeHighEndPresentationStack;window.planJaewoonVibePresentationAutopilot=planVibePresentationAutopilot;window.scoreJaewoonVibeScreenComposition=scoreVibeScreenComposition}

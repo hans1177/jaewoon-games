@@ -20,6 +20,8 @@ test('verified Roblox final publication restarts the same Vibe2 BUILD_UP planner
 import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {runInNewContext} from 'node:vm';
+import crypto from 'node:crypto';
 import {assembleRobloxDevelopmentReleaseEvidence,assertRobloxLatestPublishCandidate} from '../tools/vibe3-roblox-platform.mjs';
 
 const workflow=fs.readFileSync('.github/workflows/company-development-roblox-release-promotion.yml','utf8');
@@ -150,17 +152,23 @@ test('F9 is nonterminal and dispatches exact artifacts for every exact verified 
   assert.match(finalReview,/ROBLOX_F9_CANONICAL_PUBLISH_DISPATCHED=/);
 });
 
-test('cozy island foundation ordering and successful core-loop proof stay fail-closed',()=>{
-  const server=fs.readFileSync('roblox-games/cozy-island/server/Game.server.luau','utf8');
-  const buildIndex=server.indexOf('\nbuildWorld()\n');
-  const bindIndex=server.indexOf('Players.PlayerAdded:Connect(bindPlayer)');
-  assert.ok(buildIndex>=0,'cozy island must build world before binding players');
-  assert.ok(bindIndex>buildIndex,'safe spawn and world foundation must exist before player binding');
-  assert.match(server,/local accepted=H\[a\]\(p\)/);
-  assert.match(server,/if accepted==true then\s+foundationCheckpoint\("CORE_LOOP_READY"/);
-  assert.match(server,/if battling\[p\]then msg\(p,"전투 중"\)return false end/);
-  assert.match(server,/if troops<=0 then msg\(p,"병사가 필요해"\)return false end/);
-  assert.match(server,/task\.spawn\(function\(\)[\s\S]*?end\)\s+return true\s+end/);
+// [마력숲 정식 배포 기본 검증] 삭제된 다른 게임 파일에 의존하지 않고 현재 활성 서버의 저장/입장 권한을 검증한다.
+test('fantasy-survival foundation waits for actual meadow and gates core loop on verified profile',()=>{
+  const server=fs.readFileSync('roblox-games/fantasy-survival/server/Game.server.luau','utf8');
+  const worldIndex=server.indexOf('local gameWorld = workspace:FindFirstChild("FantasySurvivalWorld")');
+  const bindIndex=server.indexOf('Players.PlayerAdded:Connect(onSurvivalPlayerAdded)');
+  const remoteIndex=server.indexOf('local remote = ReplicatedStorage:FindFirstChild(Config.RemoteName)');
+  assert.ok(remoteIndex>=0&&worldIndex>remoteIndex&&bindIndex>worldIndex,
+    'live server must bind the world, remote, and player state before input approval');
+  assert.match(server,/while player.Parent==Players and gameWorld:GetAttribute\("MeadowOuterRegionReady"\)~=true/);
+  assert.match(server,/player:SetAttribute\("ProfileReady", true\)/);
+  assert.match(server,/if typeof\(actionId\)\s*~=\s*"string" then return end/);
+  assert.match(server,/if actionId=="meadow:profile:retry" then[\s\S]*?task\.defer\(onSurvivalPlayerAdded,player\)\s+return\s+end\s+if player:GetAttribute\("ProfileReady"\)\s*~=\s*true then return end\s+if actionId=="meadow:enter-world" then/);
+  assert.match(server,/if actionId=="meadow:enter-world" then/);
+  assert.match(server,/player:SetAttribute\("MeadowEnteredWorld",true\)/);
+  assert.match(server,/if player:GetAttribute\("MeadowEnteredWorld"\)~=true then return false end/);
+  assert.match(server,/GetDataStore\("fantasy-survival-development-v1"\)/);
+  assert.match(server,/ray.FilterDescendantsInstances=\{meadowTerrain\}/);
 });
 
 test('new Roblox runtime candidate atomically invalidates stale release and QA pass state',()=>{
@@ -279,8 +287,9 @@ test('private runtime candidate uses the same shallow checkout contract while pr
   assert.doesNotMatch(workflow,/fetch-depth:\s*0/);
   assert.match(workflow,/git fetch --no-tags --depth=1 origin "\$SOURCE_REVISION"/);
   assert.match(workflow,/gh api "repos\/\$GITHUB_REPOSITORY\/compare\/\$SOURCE_REVISION\.\.\.\$\(git rev-parse HEAD\)"/);
-  assert.match(workflow,/git ls-tree -r "\$SOURCE_REVISION" -- "\$SOURCE_ROOT"[\s\S]*roblox-source-bootstrap\.json/);
-  assert.match(workflow,/git ls-tree -r origin\/main -- "\$SOURCE_ROOT"[\s\S]*roblox-source-bootstrap\.json/);
+  // [현행 소스] 후보와 현재 main의 실행 트리(shared/server/client)를 같은 경로로 비교한다.
+  assert.ok(workflow.includes('git ls-tree -r "$SOURCE_REVISION" -- "$SOURCE_ROOT/default.project.json" "$SOURCE_ROOT/shared" "$SOURCE_ROOT/server" "$SOURCE_ROOT/client" | sha256sum'));
+  assert.ok(workflow.includes('git ls-tree -r origin/main -- "$SOURCE_ROOT/default.project.json" "$SOURCE_ROOT/shared" "$SOURCE_ROOT/server" "$SOURCE_ROOT/client" | sha256sum'));
   assert.doesNotMatch(workflow,/git diff --quiet "\$SOURCE_REVISION" HEAD -- "\$SOURCE_ROOT"/);
 });
 
@@ -478,13 +487,29 @@ test('push-triggered candidate deployment selects any canonical pending Roblox c
   assert.match(candidate,/skip_reason','no-pending-runtime-candidate'|no-pending-runtime-candidate/);
 });
 
-test('dedicated target bootstrap may use existing Roblox security credential only for Experience setup while package publish remains Open Cloud',()=>{
+test('dedicated target bootstrap and place publication never use an old account cookie',()=>{
   const candidate=fs.readFileSync('.github/workflows/company-development-roblox-release-promotion.yml','utf8');
-  assert.match(candidate,/ROBLOX_ROBLOSECURITY: \$\{\{ secrets\.ROBLOX_ROBLOSECURITY \}\}/);
-  assert.match(candidate,/ROBLOX_SECURITY_COOKIE: \$\{\{ secrets\.ROBLOX_SECURITY_COOKIE \}\}/);
-  assert.match(candidate,/const cookie=String\(process\.env\.ROBLOX_ROBLOSECURITY\|\|process\.env\.ROBLOX_SECURITY_COOKIE\|\|''\)/);
+  assert.doesNotMatch(candidate,/ROBLOX_ROBLOSECURITY:\s*\$\{\{ secrets\.ROBLOX_ROBLOSECURITY \}\}/);
+  assert.doesNotMatch(candidate,/ROBLOX_SECURITY_COOKIE:\s*\$\{\{ secrets\.ROBLOX_SECURITY_COOKIE \}\}/);
+  assert.match(candidate,/const cookie='';/);
   assert.match(candidate,/createRobloxDedicatedExperience\([\s\S]*cookie/);
   assert.match(candidate,/publishRobloxPlace\(\{plan,retryDelaysMs:\[\]\}\)/);
+});
+
+test('Forest publication, metadata and thumbnail use the deploy credential, not the legacy key',()=>{
+ const workflow=fs.readFileSync('.github/workflows/company-development-roblox-release-promotion.yml','utf8');
+ const target=workflow.slice(workflow.indexOf('      - name: Ensure game-specific private Roblox target'),workflow.indexOf('      - name: Persist dedicated private target reservation'));
+ assert.match(target,/const apiKey=gameId==='fantasy-survival'/);
+ assert.match(target,/process\.env\.ROBLOX_DEPLOY_API_KEY/);
+ assert.match(target,/ROBLOX_REQUIRED_DEPLOY_CREDENTIAL_MISSING/);
+ assert.match(target,/ROBLOX_OPEN_CLOUD_CREDENTIAL_ROUTE=/);
+ const publish=workflow.slice(workflow.indexOf('      - name: Publish exact package to validation target'),workflow.indexOf('      - name:',workflow.indexOf('      - name: Publish exact package to validation target')+20));
+ assert.ok(publish.includes("steps.target.outputs.game_id == 'fantasy-survival' && secrets.ROBLOX_DEPLOY_API_KEY"));
+ assert.ok(workflow.includes("inputs.game_id == 'fantasy-survival' && secrets.ROBLOX_DEPLOY_API_KEY"));
+ const thumbnails=workflow.slice(workflow.indexOf('      - name: Render upload and verify shared thumbnails'));
+ assert.ok(thumbnails.includes('ROBLOX_DEPLOY_API_KEY: ${{ secrets.ROBLOX_DEPLOY_API_KEY }}'));
+ assert.match(thumbnails,/if \[ "\$game_id" = 'fantasy-survival' \]/);
+ assert.match(thumbnails,/ROBLOX_OPEN_CLOUD_API_KEY="\$scoped_key" node tools\/company-roblox-thumbnail-sync\.mjs/);
 });
 
 test('private runtime dedupe job itself never waits behind a same-game runner lock',()=>{
@@ -504,6 +529,21 @@ test('private runtime guard uses standard control runner while publish remains o
   assert.match(workflow,/\n  release:\n[\s\S]*?runs-on:\s*ubuntu-latest/);
 });
 
+
+test('validation publish compares canonical Rojo inputs and never treats unbound cinematic art as source drift',()=>{
+  const publish=workflow.slice(workflow.indexOf('      - name: Verify unchanged source and exact F0 candidate evidence'),workflow.indexOf('      - name: Resolve retained immutable internal-release package'));
+  const execution=workflow.slice(workflow.indexOf('      - name: Publish exact package to validation target or F9-verified canonical target'),workflow.indexOf('      - name:',workflow.indexOf('      - name: Publish exact package to validation target or F9-verified canonical target')+20));
+  assert.match(publish,/\$SOURCE_ROOT\/default\.project\.json/);
+  assert.match(publish,/\$SOURCE_ROOT\/shared/);
+  assert.match(publish,/\$SOURCE_ROOT\/server/);
+  assert.match(publish,/\$SOURCE_ROOT\/client/);
+  assert.doesNotMatch(publish,/git ls-tree -r [^\n]*-- "\$SOURCE_ROOT" \|/);
+  assert.match(execution,/robloxBuildSourceChangedBetween\(/);
+  assert.match(execution,/ROBLOX_PUBLISH_STALE_BUILD_INPUTS/);
+  assert.match(execution,/PUBLISH_LATEST_MAIN_REVISION/);
+  assert.match(execution,/assertRobloxLatestPublishCandidate\(/);
+  assert.doesNotMatch(execution,/git ls-tree -r [^\n]*-- "\$SOURCE_ROOT" \|/);
+});
 
 test('pre-F9 validation publish requires exact F0 but never current F9',()=>{
   const sourceRevision='a'.repeat(40),artifactIdentity='sha256:build';
@@ -526,6 +566,20 @@ test('pre-F9 validation publish requires exact F0 but never current F9',()=>{
   const candidate={item,sourceRevision,artifactIdentity,sourceTree:'tree',latestSourceTree:'tree',publishStage:'validation'};
   assert.equal(assertRobloxLatestPublishCandidate(candidate),true);
   assert.equal(assertRobloxLatestPublishCandidate({...candidate,item:{...item,robloxQualityBuildUpRequired:true,robloxQualityBuildUpSourceRevision:'c'.repeat(40)}}),true);
+  // [Studio 실기 실패 이력] 오래된 버전의 실제 실패는 유지하되 새 검증용 게시를 막지 않는다.
+  // 같은 버전이나 원본 버전이 불명확한 실패, 그리고 최종 F9 문턱은 계속 차단한다.
+  const staleStudio={...item,robloxStudioLocalPlayRepairRequired:true,
+    robloxStudioRuntimeSession:{sourceRevision:'c'.repeat(40),status:'COMPLETED_PRODUCT_FAILURE',resultPass:false}};
+  assert.equal(assertRobloxLatestPublishCandidate({...candidate,item:staleStudio}),true);
+  assert.throws(()=>assertRobloxLatestPublishCandidate({...candidate,item:{...staleStudio,
+    robloxStudioRuntimeSession:{sourceRevision,status:'COMPLETED_PRODUCT_FAILURE',resultPass:false}}}),
+    /ROBLOX_PUBLISH_CURRENT_QUALITY_REPAIR_REQUIRED/);
+  assert.throws(()=>assertRobloxLatestPublishCandidate({...candidate,item:{...item,robloxStudioLocalPlayRepairRequired:true}}),
+    /ROBLOX_PUBLISH_CURRENT_QUALITY_REPAIR_REQUIRED/);
+  assert.throws(()=>assertRobloxLatestPublishCandidate({...candidate,item:{...staleStudio,robloxFoundationF0Passed:false}}),
+    /ROBLOX_PUBLISH_CURRENT_F0_REQUIRED/);
+  assert.throws(()=>assertRobloxLatestPublishCandidate({...candidate,item:staleStudio,publishStage:'final'}),
+    /ROBLOX_PUBLISH_CURRENT_F9_REQUIRED/);
   assert.throws(()=>assertRobloxLatestPublishCandidate({...candidate,item:{...item,robloxQualityBuildUpRequired:true,robloxQualityBuildUpSourceRevision:sourceRevision}}),/ROBLOX_PUBLISH_CURRENT_QUALITY_REPAIR_REQUIRED/);
   assert.throws(()=>assertRobloxLatestPublishCandidate({...candidate,item:{...item,robloxQualityBuildUpRequired:true}}),/ROBLOX_PUBLISH_CURRENT_QUALITY_REPAIR_REQUIRED/);
   assert.throws(()=>assertRobloxLatestPublishCandidate({...candidate,item:{...item,robloxFoundationF0Passed:false}}),/ROBLOX_PUBLISH_CURRENT_F0_REQUIRED/);
@@ -663,11 +717,8 @@ test('CC0 registered models receive per-target Universe grants only after exact 
  assert.match(publish,/answer\.successAssetIds\.map\(String\)/);
  assert.match(publish,/assetIds\.every\(assetId=>granted\.has\(String\(assetId\)\)\)/);
  assert.match(publish,/ROBLOX_CC0_UNIVERSE_GRANT_INCOMPLETE_HTTP_/);
- assert.match(publish,/ROBLOX_CC0_GRANT_OWNER_CREDENTIAL_REQUIRED/);
- assert.match(publish,/ROBLOX_ROBLOSECURITY\|\|process\.env\.ROBLOX_SECURITY_COOKIE/);
- assert.match(publish,/grant\.status===403/);
- assert.match(publish,/grant\.headers\.get\('x-csrf-token'\)/);
- assert.match(publish,/authority='OWNER_COOKIE_CSRF'/);
+ assert.match(publish,/ROBLOX_CC0_GRANT_OPEN_CLOUD_API_KEY_REQUIRED/);
+ assert.doesNotMatch(publish,/OWNER_COOKIE_CSRF/);
  assert.match(publish,/ROBLOX_CC0_UNIVERSE_GRANT_AUTHORITY=/);
  assert.ok(publish.indexOf('if(!complete(grant,answer))')<actualPublish,
    'all per-asset grants must be confirmed before the source-locked Roblox upload');
@@ -767,8 +818,8 @@ test('approved Roblox games including exact fantasy candidate auto-retry only du
  const retry=workflow.slice(start,end);
  assert.ok(retry.includes('runs-on: ubuntu-slim'));
  assert.ok(retry.includes("github.event.schedule == '*/10 * * * *'"));
- assert.ok(retry.includes("new Set(['cozy-island','horror-escape-room','baeksu-war','daechung-rpg','fantasy-survival'])"));
- assert.ok(retry.includes('[[ "$GAME_ID" =~ ^(cozy-island|horror-escape-room|baeksu-war|daechung-rpg|fantasy-survival)$ ]]'));
+ assert.ok(retry.includes("new Set(['cozy-island','baeksu-war','daechung-rpg','fantasy-survival'])"));
+ assert.ok(retry.includes('[[ "$GAME_ID" =~ ^(cozy-island|baeksu-war|daechung-rpg|fantasy-survival)$ ]]'));
  assert.ok(retry.includes('Number(failure.candidateVersionNumber)===Number(candidate.versionNumber)'));
  assert.ok(retry.includes("item.robloxFoundationF0Passed===true"));
  assert.ok(retry.includes("candidate.published===true&&(candidate.validationOnly===true||("));
@@ -798,4 +849,30 @@ test('approved Roblox games including exact fantasy candidate auto-retry only du
  assert.doesNotMatch(retry,/publishRobloxPlace|ROBLOX_PUBLISHED_VERSION_NUMBER|autoActivate/);
  const thumbnail=workflow.slice(workflow.indexOf('  thumbnail-sync:'));
  assert.ok(thumbnail.includes("github.event.schedule == '17 2 * * *'"));
+});
+
+// 기존 등록 장부를 현재 게임의 정확한 소스와 대상에 결합한다. 실물 업로드는 하지 않는다.
+test('per-game registered model grants require exact source and canonical Universe',()=>{
+ const start=workflow.indexOf('          const gameRegistryPath=');
+ const end=workflow.indexOf('          const selectedIds=',start);
+ assert.ok(start>=0&&end>start);
+ const code=workflow.slice(start,end)+'\nselected;';
+ const sourceRoot='roblox-games/test-game',revision='a'.repeat(40),file=sourceRoot+'/assets/prop.glb';
+ const data=Buffer.from('verified bytes'),sha=crypto.createHash('sha256').update(data).digest('hex');
+ const row={assetType:'Model',license:'CC0-1.0',usePermissionGranted:true,assetId:'1234567',source:file,sourceSha256:sha};
+ const target={gameId:'test-game',universeId:'101',placeId:'202'};
+ const ledger={schema:1,universeId:'101',assets:{prop:row}};
+ const run=({registry=ledger,gameTarget=target,body=data,gameCode='local model=1234567',universe='101',paths=[sourceRoot+'/assets-registered.json',file]}={})=>runInNewContext(code,{
+  sourceRoot,revision,gameTreePaths:paths,gameCode,selected:[],crypto,console:{log(){}},
+  process:{env:{GAME_ID:'test-game',ROBLOX_UNIVERSE_ID:universe,ROBLOX_PLACE_ID:'202'}},
+  git:(verb,arg)=>JSON.stringify(arg.endsWith('assets-registered.json')?registry:gameTarget),execFileSync:()=>body
+ });
+ assert.deepEqual(Array.from(run()),[1234567]);
+ assert.deepEqual(Array.from(run({gameCode:'local model=999'})),[]);
+ assert.deepEqual(Array.from(run({paths:[]})),[]);
+ assert.deepEqual(Array.from(run({registry:{...ledger,assets:{prop:{...row,sourceSha256:null}}}})),[]);
+ assert.throws(()=>run({universe:'999'}),/ROBLOX_GAME_ASSET_REGISTRY_TARGET_MISMATCH/);
+ assert.throws(()=>run({body:Buffer.from('changed')}),/ROBLOX_GAME_ASSET_REGISTRY_SOURCE_HASH_MISMATCH/);
+ assert.throws(()=>run({registry:{...ledger,assets:{prop:{...row,source:'roblox-games/other/assets/prop.glb'}}}}),/ROBLOX_GAME_ASSET_REGISTRY_SOURCE_INVALID/);
+ assert.match(workflow,/for\(let offset=0;offset<selectedIds.length;offset\+=50\)/);
 });

@@ -126,6 +126,23 @@ test('attack timeline emits hit marker once',()=>{
  assert.equal(a.update(.32).events.length,0);
  assert.equal(a.update(.61).phase,'IDLE');
 });
+test('Vibe 5.9 attack timeline preserves authored hit markers across dropped frames',()=>{
+ const a=makeAttackTimeline({windup:.2,active:.2,recovery:.3,hitMarkers:[.16,.02,.09]});
+ assert.equal(a.start(10),true);
+ const jumped=a.update(10.45);
+ assert.equal(jumped.phase,'RECOVERY');
+ assert.deepEqual(jumped.events.map(e=>e.marker),[1,2,0]);
+ assert.deepEqual(jumped.events.map(e=>e.time),[10.22,10.29,10.36]);
+ assert.equal(a.update(10.5).events.length,0);
+ assert.deepEqual(a.update(10.71).events.map(e=>e.type),['COMPLETE']);
+});
+test('Vibe 5.9 attack markers do not fire before their authored active time',()=>{
+ const a=makeAttackTimeline({windup:.2,active:.2,recovery:.2,hitMarkers:[.1]});
+ a.start(0);
+ assert.deepEqual(a.update(.29).events,[]);
+ assert.deepEqual(a.update(.3).events.map(e=>e.marker),[0]);
+ assert.deepEqual(a.update(.61).events.map(e=>e.type),['COMPLETE']);
+});
 test('animation event queue orders events and deduplicates IDs',()=>{
  const q=makeAnimationEventQueue();
  q.schedule({id:'b',at:2,type:'HIT'});q.schedule({id:'a',at:1,type:'STEP'});
@@ -221,4 +238,15 @@ test('cross-system scenario stops on failed command',async()=>{
  const runner=makeCrossSystemScenario({router});
  const r=await runner.run({commands:[{id:'1',type:'one',actorId:'p'},{id:'2',type:'two',actorId:'p'}]});
  assert.equal(r.ok,false);assert.equal(r.results.length,2);
+});
+
+test('Vibe 5.9 directional impact is bounded visual-only response and clears after recovery',()=>{
+ const h=makeHitReaction({duration:.5,staggerThreshold:50,maxOffset:.25,maxTilt:.12});
+ const event=h.hit({now:1,damage:50,impulse:{x:4,z:0}});
+ assert.equal(event.stagger,true);assert.equal(event.visualOnly,true);
+ const active=h.update(1.25);
+ assert.equal(active.active,true);assert.ok(active.displacement.x>0);
+ assert.ok(active.displacement.x<=.25&&active.tilt<=.12);
+ assert.equal(h.update(1.6).tilt,0);
+ h.reset();assert.equal(h.update(1.6).active,false);
 });

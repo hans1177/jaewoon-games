@@ -11,7 +11,9 @@ import {createHash} from 'node:crypto';
 import {runInNewContext} from 'node:vm';
 import {
   synchronizeOwnerDevelopmentHolds,
+  assignQueuedRegressionFiles,
   SOURCE_CODEGEN_SHA256,
+  ASSET_SOURCE_CODEGEN_SHA256,
   webSourceRetiredInCatalog,
   completeOwnerExclusiveGameScope,
   enqueueVibeTask,
@@ -76,7 +78,7 @@ test('오너 마력숲 최우선 바이브 구현 예약은 기존 3종 집중�
     type:'implementation',goal:'implement current Roblox game',status:'queued',priority:'normal',
     sourceRoot:'roblox-games/'+gameId,responsibleFiles:['server/Game.server.luau']});
   const queue=createVibeContinuousQueue({maxConcurrentTasks:2,tasks:[
-    task('ordinary-roblox','simple-rpg'),task('forest','fantasy-survival')
+    task('ordinary-roblox','party-rpg'),task('forest','fantasy-survival')
   ]});
   const one=reserveVibeTaskBatch(queue,{policy,maxConcurrentTasks:1,lane:'game-primary'});
   assert.deepEqual(one.tasks.map(t=>t.id),['forest']);
@@ -86,8 +88,8 @@ test('오너 마력숲 최우선 바이브 구현 예약은 기존 3종 집중�
 
 test('focused existing queues get exact game-platform priority and spare workers still develop other games',()=>{
   const policy={developmentLifecycleMachine:{focusedDevelopmentCaretakers:{
-    enabled:true,ownerFocusedGameIds:['simple-rpg','insect-survival','cozy-island'],
-    ownerFocusedGamePlatforms:{'simple-rpg':'ROBLOX','insect-survival':'WEB','cozy-island':'WEB'},
+    enabled:true,ownerFocusedGameIds:['party-rpg','insect-survival','deep-diver'],
+    ownerFocusedGamePlatforms:{'party-rpg':'ROBLOX','insect-survival':'WEB','deep-diver':'WEB'},
     completionPursuit:{enabled:true,nonFocusedDevelopmentContinues:true}
   }},developmentAccess:{ROBLOX:'ALWAYS_ALLOWED',WEB:'ALWAYS_ALLOWED'}};
   const task=(id,gameId,target)=>({id,gameId,target,department:'development',type:'implementation',
@@ -95,8 +97,8 @@ test('focused existing queues get exact game-platform priority and spare workers
     responsibleFiles:[`${id}.js`],priority:'normal'});
   const queue=createVibeContinuousQueue({maxConcurrentTasks:4,tasks:[
     task('normal-older','ordinary','roblox'),
-    task('wrong-platform','cozy-island','roblox'),
-    task('focus-rpg','simple-rpg','roblox'),
+    task('wrong-platform','deep-diver','roblox'),
+    task('focus-rpg','party-rpg','roblox'),
     task('focus-web','insect-survival','web')
   ]});
   const synced=synchronizeOwnerDevelopmentHolds(queue,policy);
@@ -146,7 +148,7 @@ test('free AI quota exhaustion waits for provider retry window without using gam
     taskId:task.id,reservationId:task.reservationId,variant:'primary',outcome:'FAIL',
     blocker:'source-candidate-generation-failed',
     candidateFailure:{class:'EXTERNAL_AI_UNAVAILABLE',
-      message:'gemini-3.8-flash:HTTP_429,gemini-3.5-flash-lite:HTTP_429:NEXT_RETRY_AT='+resumeAt}
+      message:'GEMINI_FREE_TWO_MODEL_POOL_UNAVAILABLE_NO_LOCAL_FALLBACK:gemini-3.8-flash:HTTP_429,gemini-3.5-flash-lite:HTTP_429:NEXT_RETRY_AT='+resumeAt}
   };
   const settled=applyVibeFanInResults(createVibeContinuousQueue({maxConcurrentTasks:4,tasks:[task]}),[result]);
   const waiting=settled.queue.tasks.find(row=>row.id===task.id);
@@ -168,6 +170,43 @@ test('free AI quota exhaustion waits for provider retry window without using gam
 
 
 // [무모델] 새 로블록스 원본 생성기 버전은 즉시 1회 재검토하고, 동일 버전 재실패는 차단한다.
+// [공급자 복구] 다른 무료 제공자 오류는 Gemini 풀 한도 증거를 무효화하지 않는다.
+test('canonical Gemini pool failures defer only verified two-slot provider cooldowns',()=>{
+  const now=new Date().toISOString(),resumeAt=new Date(Date.now()+3600000).toISOString();
+  const base={id:'free-provider-wait',gameId:'game-a',target:'web',department:'development',
+    type:'implementation',goal:'fix existing source',sourceRoot:'web-games/game-a',
+    responsibleFiles:['index.html'],status:'running',retries:3,maxRetries:5,
+    reservationId:'provider-lease',reservationRunId:'7788',reservedAt:now,evidence:[]};
+  const prefix='GEMINI_FREE_TWO_MODEL_POOL_UNAVAILABLE_NO_LOCAL_FALLBACK:';
+  const allowed=[
+    prefix+'gemini-3.8-flash:HTTP_429,gemini-3.5-flash-lite:HTTP_429,OPENROUTER:google/gemma-4-31b-it:free:HTTP_400:NEXT_RETRY_AT='+resumeAt,
+    prefix+'gemini-3.8-flash:HTTP_404,gemini-3.5-flash-lite:COOLDOWN:NEXT_RETRY_AT='+resumeAt,
+    prefix+'gemini-3.8-flash:HTTP_503,gemini-3.5-flash-lite:TRANSPORT_OR_TIMEOUT:NEXT_RETRY_AT='+resumeAt
+  ];
+  const denied=[
+    'OPENROUTER:google/gemma-4-31b-it:free:HTTP_429:NEXT_RETRY_AT='+resumeAt,
+    prefix+'gemini-3.8-flash:HTTP_429,gemini-3.5-flash-lite:HTTP_400:NEXT_RETRY_AT='+resumeAt,
+    prefix+'gemini-3.8-flash:HTTP_429:NEXT_RETRY_AT='+resumeAt,
+    prefix+'gemini-3x8-flash:HTTP_429,gemini-3.5-flash-lite:HTTP_429:NEXT_RETRY_AT='+resumeAt,
+    prefix+'gemini-3.8-flash:HTTP_429,gemini-3.5-flash-lite:HTTP_429:CONTENT_POLICY_BLOCKED:NEXT_RETRY_AT='+resumeAt
+  ];
+  for(const [expected,messages] of [[true,allowed],[false,denied]]){
+    for(const message of messages){
+      const result={taskId:base.id,reservationId:base.reservationId,variant:'primary',outcome:'FAIL',
+        blocker:'source-candidate-generation-failed',
+        candidateFailure:{class:'EXTERNAL_AI_UNAVAILABLE',message}};
+      const settled=applyVibeFanInResults(createVibeContinuousQueue({maxConcurrentTasks:1,tasks:[base]}),[result]);
+      assert.equal(settled.applied.some(row=>row.outcome==='DEFERRED_EXTERNAL_QUOTA'),expected,message);
+      if(expected){
+        assert.equal(settled.queue.tasks[0].status,'blocked');
+        assert.equal(settled.queue.tasks[0].blocker,'EXTERNAL_AI_QUOTA_COOLDOWN');
+        assert.equal(settled.queue.tasks[0].retries,3);
+        assert.equal(settled.queue.tasks[0].reservationId,null);
+      }
+    }
+  }
+});
+
 test('model-free Roblox source misses retry once per source worker revision without hourly delay',()=>{
   const first={id:'no-model-roblox',gameId:'island-a',target:'roblox',department:'development',type:'implementation',
     goal:'repair exact existing source',sourceRoot:'roblox-games/island-a',responsibleFiles:['server/Game.server.luau'],
@@ -451,8 +490,8 @@ function add(queue, id, gameId, target='unity', extra={}) {
 
 test('enqueue and reservation retain the exact single-object motion source binding',()=>{
   const unit={objectId:'ghost-one',clipId:'walk',sourcePath:'Motion.luau',sourceHash:'current-source',sourceWindow:'function Motion.walk() end',objectBindingEvidence:'ghost-one',clipBindingEvidence:'Motion.walk',objectCount:1,motionCount:1,estimatedModificationMinutes:60,lockedSource:['Motion.walk'],preservedAxes:{}};
-  const queue=add(createVibeContinuousQueue(),'ghost-one-walk','horror-escape-room','roblox',{
-    assetProductionLane:true,responsibleFiles:['roblox-games/horror-escape-room/Motion.luau'],
+  const queue=add(createVibeContinuousQueue(),'ghost-one-walk','fantasy-survival','roblox',{
+    assetProductionLane:true,responsibleFiles:['roblox-games/fantasy-survival/Motion.luau'],
     evidence:['asset-production-parallel:v1','single-object-motion-repair:v1'],motionRepairWorkUnit:unit
   });
   assert.deepEqual(queue.tasks[0].motionRepairWorkUnit,unit);
@@ -463,8 +502,28 @@ test('enqueue and reservation retain the exact single-object motion source bindi
   assert.deepEqual(reserved.task.motionRepairWorkUnit,queue.tasks[0].motionRepairWorkUnit);
 });
 
+test('asset detail review survives existing queue normalization and reservation without granting execution authority',()=>{
+  const review={styles:['CARTOON'],platforms:['ROBLOX'],captureContract:{cameraHash:'camera',lightingHash:'light',actionId:'idle',seed:1,durationSeconds:1,normalizedTimes:[0,.5,1]},
+    captures:[{recipeId:'prop',sourceHash:'original',artifactRef:'qa/prop.png',artifactHash:'current-capture'}],
+    findings:[{id:'defect',recipeId:'prop',failureCode:'OVERLAP',region:'base',parameterKeys:['clearance'],normalizedTimeRange:[0,1]}]};
+  const queue=add(createVibeContinuousQueue(),'detail-prop','fantasy-survival','roblox',{
+    assetProductionLane:true,responsibleFiles:['roblox-games/fantasy-survival/World.luau'],
+    evidence:['asset-production-parallel:v1'],assetDetailReview:review
+  });
+  const baseline=structuredClone(review);
+  review.findings[0].parameterKeys.push('unrelated');
+  assert.deepEqual(queue.tasks[0].assetDetailReview,baseline);
+  const restored=createVibeContinuousQueue(JSON.parse(JSON.stringify(queue)));
+  const reserved=reserveNextVibeTask(restored,{lane:'asset-development',policy:{}});
+  assert.equal(reserved.reserved,true);
+  assert.deepEqual(reserved.task.assetDetailReview,baseline);
+  assert.notEqual(reserved.task.status,'verified');
+  const plain=createVibeContinuousQueue({tasks:[{id:'plain'}]}).tasks[0];
+  assert.equal(Object.hasOwn(plain,'assetDetailReview'),false);
+});
+
 test('internal asset focus reserves 63 independent objects without consuming game presentation tasks',()=>{
-  const tasks=Array.from({length:100},(_,i)=>({id:'motion-'+i,gameId:'horror-escape-room',target:'roblox',department:'graphics',type:'implementation',goal:'motion',assetProductionLane:true,ownerDirective:true,priority:'critical',status:'queued',sourceRoot:'assets/roblox/world-ghosts/motions',responsibleFiles:['assets/roblox/world-ghosts/motions/ghost-'+i+'.luau'],motionRepairWorkUnit:{scope:'INTERNAL_ASSET_LIBRARY',objectId:'ghost-'+i,clipId:'walk'}}));
+  const tasks=Array.from({length:100},(_,i)=>({id:'motion-'+i,gameId:'fantasy-survival',target:'roblox',department:'graphics',type:'implementation',goal:'motion',assetProductionLane:true,ownerDirective:true,priority:'critical',status:'queued',sourceRoot:'assets/roblox/world-ghosts/motions',responsibleFiles:['assets/roblox/world-ghosts/motions/ghost-'+i+'.luau'],motionRepairWorkUnit:{scope:'INTERNAL_ASSET_LIBRARY',objectId:'ghost-'+i,clipId:'walk'}}));
   tasks.push({id:'game-presentation',gameId:'other',target:'roblox',goal:'game',assetProductionLane:true,status:'queued',priority:'critical',ownerDirective:true,responsibleFiles:['roblox-games/other/client/Game.client.luau']});
   const policy={assetProductionParallelContract:{parallelism:{internalAssetFocus:{enabled:true}}}};
   const batch=reserveVibeTaskBatch({tasks,maxConcurrentTasks:256},{lane:'asset-development',maxConcurrentTasks:64,policy});
@@ -1257,6 +1316,40 @@ test('completed worker artifacts release capacity and ordinary source locks befo
   const selection=selectVibeQueueBatch(complete.queue,{maxConcurrentTasks:2});
   assert.equal(selection.selected.length,1);
   assert.equal(selection.selected.some(row=>row.id==='same-lock'),true);
+});
+
+// [예약 OOM 회귀] 증거가 없으면 거대한 큐 복원을 실행하지 않고 원본 상태를 그대로 둔다.
+test('empty completed-worker artifact index skips queue parse without releasing any execution slot',()=>{
+  const folder=fs.mkdtempSync(path.join(os.tmpdir(),'vibe2-no-worker-results-'));
+  try{
+    const file=path.join(folder,'.vibe2','queue.json');
+    const input=path.join(folder,'artifacts.json');
+    fs.mkdirSync(path.dirname(file),{recursive:true});
+    const queue=JSON.stringify({tasks:[{
+      id:'forest-queued',gameId:'fantasy-survival',target:'roblox',
+      department:'development',type:'implementation',goal:'continue source work',status:'queued'
+    }]})+'\n';
+    fs.writeFileSync(file,queue);
+    for(const probe of [
+      {version:1,runs:[]},
+      {version:1,runs:[{runId:'123',artifactNames:['metadata-only']}]}
+    ]){
+      fs.writeFileSync(input,JSON.stringify(probe));
+      const result=runQueueCommand({command:'release-completed-worker-artifacts',queue:file,input});
+      assert.equal(result.released,0);
+      assert.equal(result.updated,false);
+      assert.equal(result.queueStateRecovered,false);
+      assert.equal(result.summary.nextTaskId,'UNCHANGED_UNREAD');
+      assert.equal(fs.readFileSync(file,'utf8'),queue,'zero results must not mutate canonical state');
+    }
+    fs.writeFileSync(input,JSON.stringify({version:1,unexpected:true}));
+    assert.throws(()=>runQueueCommand({command:'release-completed-worker-artifacts',queue:file,input}),
+      /VIBE2_WORKER_ARTIFACT_INDEX_INVALID/,'malformed evidence must not pass');
+    assert.equal(fs.readFileSync(file,'utf8'),queue);
+    fs.rmSync(input);
+    assert.throws(()=>runQueueCommand({command:'release-completed-worker-artifacts',queue:file,input}),
+      /VIBE2_WORKER_ARTIFACT_INDEX_INVALID/,'missing evidence must not pass');
+  }finally{fs.rmSync(folder,{recursive:true,force:true});}
 });
 
 test('worker artifact release ignores artifacts from a different reservation run', () => {
@@ -2218,7 +2311,12 @@ test('atomic completion sends a refill only when the same lane has runnable work
   const inputFile=path.join(dir,'result.json');
   const running={id:'active',gameId:'active',target:'roblox',department:'development',type:'implementation',goal:'active',status:'running',sourceRoot:'roblox-games/active',responsibleFiles:['src/main.luau'],reservationId:'atomic-refill:1',reservationRunId:'atomic-refill',reservationRunAttempt:1,reservedAt:'2026-09-20T10:00:00Z',neuronExpectedVariants:1};
   const blocked={id:'blocked',gameId:'blocked',target:'roblox',department:'development',type:'implementation',goal:'blocked',status:'queued',sourceRoot:'roblox-games/blocked',responsibleFiles:['src/main.luau'],dependencies:['missing']};
-  const result={taskId:'active',variant:'primary',outcome:'PASS',reservationId:'atomic-refill:1',metrics:{requestedMax:20,effectiveMax:20,workerStartedAt:1,workerFinishedAt:2}};
+  // [예약 회귀] 실제 Roblox 개발 PASS와 동일한 후보·소스 변화 증거로 리필 로직을 검사한다.
+  const result={taskId:'active',variant:'primary',outcome:'PASS',reservationId:'atomic-refill:1',
+    metrics:{requestedMax:20,effectiveMax:20,workerStartedAt:1,workerFinishedAt:2,changedFileCount:1,addedLineCount:4,deletedLineCount:0},
+    candidateBranch:'vibe2/candidate/active',baseMainSha:'a'.repeat(40),
+    candidateIdentity:{gameId:'active',target:'roblox',sourceRoot:'roblox-games/active'},
+    evidence:['candidate-sha:'+'b'.repeat(40)]};
   fs.writeFileSync(controlFile,JSON.stringify({version:3,currentMax:20,lastDecision:'HOLD'}));
   fs.writeFileSync(inputFile,JSON.stringify(result));
   fs.writeFileSync(queueFile,JSON.stringify(createVibeContinuousQueue({maxConcurrentTasks:20,tasks:[running,blocked]})));
@@ -3899,4 +3997,200 @@ test('Unity OWNER_HOLD never reserves development capacity while Web and Roblox 
   assert.deepEqual(batch.tasks.map(task=>task.target).sort(),['roblox','web']);
   assert.equal(batch.queue.tasks.find(task=>task.id==='held-unity').ownerDevelopmentHold,true);
   assert.equal(batch.queue.tasks.find(task=>task.id==='held-unity').status,'queued');
+});
+
+test('오너 웹게임 자동개발 중지는 막힌 웹 작업을 이력으로 보내고 로블록스·학습을 보존한다',()=>{
+  const previous=process.env.VIBE2_WEB_AUTO_DEV_DISABLED;
+  process.env.VIBE2_WEB_AUTO_DEV_DISABLED='1';
+  try{
+    const task=(id,target,department,status)=>({id,gameId:id,target,department,
+      type:department==='development'?'implementation':'research',status,goal:'existing work',
+      sourceRoot:target+'-games/'+id,responsibleFiles:['index.html'],evidence:[]});
+    const queue=createVibeContinuousQueue({maxConcurrentTasks:4,tasks:[
+      {...task('web-blocked','web','development','blocked'),blocker:'OFFLINE_RECIPE_UNAVAILABLE'},
+      {...task('web-queued','web','development','queued'),ownerDirective:true},
+      {...task('web-running','web','development','running'),reservationId:'old-run:1',
+        reservationRunId:'old-run',reservedAt:'2026-11-13T00:00:00Z'},
+      task('web-research','web','learning','queued'),
+      task('roblox-cards','roblox','development','queued')
+    ]});
+    const synced=synchronizeOwnerDevelopmentHolds(queue,{developmentAccess:{ROBLOX:'ALWAYS_ALLOWED',WEB:'ALWAYS_ALLOWED'}},{catalog:{games:[]}});
+    for(const id of ['web-blocked','web-queued','web-running']){
+      assert.equal(synced.tasks.some(item=>item.id===id),false);
+    }
+    assert.equal(synced.tasks.length,2,'불필요한 웹 개발은 제외하고 학습·로블록스만 보관한다');
+    assert.equal(synced.tasks.find(item=>item.id==='web-research').status,'queued');
+    assert.equal(synced.tasks.find(item=>item.id==='roblox-cards').status,'queued');
+    const again=synchronizeOwnerDevelopmentHolds(synced,{developmentAccess:{ROBLOX:'ALWAYS_ALLOWED',WEB:'ALWAYS_ALLOWED'}},{catalog:{games:[]}});
+    assert.deepEqual(again.tasks.map(row=>[row.id,row.status,row.blocker]),synced.tasks.map(row=>[row.id,row.status,row.blocker]));
+    const batch=reserveVibeTaskBatch(queue,{maxConcurrentTasks:4,lane:'game-primary',policy:{developmentAccess:{ROBLOX:'ALWAYS_ALLOWED',WEB:'ALWAYS_ALLOWED'}}});
+    assert.ok(batch.tasks.every(row=>row.target!=='web'));
+  }finally{
+    if(previous===undefined)delete process.env.VIBE2_WEB_AUTO_DEV_DISABLED;
+    else process.env.VIBE2_WEB_AUTO_DEV_DISABLED=previous;
+  }
+});
+
+test('owner Mare-only queue cancels every other game task, clears reservations and preserves history',()=>{
+  const policy={developmentLifecycleMachine:{focusedDevelopmentCaretakers:{
+    enabled:true,ownerFocusedGameIds:['mare-essentia'],
+    ownerFocusedGamePlatforms:{'mare-essentia':'ROBLOX'},
+    completionPursuit:{enabled:true,nonFocusedDevelopmentContinues:false}
+  }},developmentAccess:{ROBLOX:'ALWAYS_ALLOWED',WEB:'ALWAYS_ALLOWED'}};
+  const task=(id,gameId,status='queued',department='development',type='implementation')=>({
+    id,gameId,target:'roblox',department,type,status,goal:'preserve game work',
+    sourceRoot:`roblox-games/${gameId||'common'}`,responsibleFiles:[id+'.luau']
+  });
+  const initial=createVibeContinuousQueue({maxConcurrentTasks:8,tasks:[
+    task('mare','mare-essentia'),task('other-queued','other-game'),
+    task('other-blocked','other-game','blocked'),
+    task('other-research','other-game','queued','learning','research'),
+    task('other-architecture','other-game','queued','system-architecture','implementation'),
+    {...task('other-running','other-game','running'),reservationId:'old:1',reservationRunId:'old',reservationRunAttempt:1,reservedAt:'2026-11-18T00:00:00Z'},
+    task('other-cancelled','other-game','cancelled'),
+    task('other-verified','other-game','verified'),
+    task('shared-learning',null,'queued','learning','research'),
+    task('shared-system','__vibe_system__','queued','system-architecture','implementation')
+  ]});
+  const after=synchronizeOwnerDevelopmentHolds(initial,policy,{catalog:{games:[]}});
+  const byId=new Map(after.tasks.map(t=>[t.id,t]));
+  assert.deepEqual([...byId.keys()].sort(),initial.tasks.map(t=>t.id).sort(),'cancel must not erase history');
+  for(const id of ['other-queued','other-blocked','other-research','other-architecture','other-running']){
+    const row=byId.get(id);
+    assert.equal(row.status,'cancelled',id);
+    assert.equal(row.blocker,'OWNER_FOCUS_MARE_ONLY',id);
+    assert.equal(row.lastOutcome,'CANCELLED',id);
+    assert.equal(row.ownerDevelopmentHold,true,id);
+    assert.equal(row.reservationId,null,id);
+    assert.equal(row.reservationRunId,null,id);
+    assert.ok(row.evidence.includes('owner-cancel:nonfocused-game-queue'),id);
+  }
+  assert.equal(byId.get('other-cancelled').status,'cancelled');
+  assert.equal(byId.get('other-verified').status,'verified');
+  assert.equal(byId.get('mare').status,'queued');
+  assert.equal(byId.get('shared-learning').status,'queued');
+  assert.equal(byId.get('shared-system').status,'queued','global Vibe system work must remain');
+  const next=synchronizeOwnerDevelopmentHolds(after,policy,{catalog:{games:[]}});
+  assert.deepEqual(next.tasks.map(t=>[t.id,t.status,t.blocker,t.evidence]),
+    after.tasks.map(t=>[t.id,t.status,t.blocker,t.evidence]),'repeated cleanup must not mutate history');
+  const delayed=finishVibeQueueTask(after,{taskId:'other-running',outcome:'PASS'});
+  assert.equal(delayed.updated,false,'late worker PASS must not overwrite owner cancellation');
+  assert.equal(delayed.outcome,'CANCELLED');
+  assert.equal(delayed.queue.tasks.find(t=>t.id==='other-running').status,'cancelled');
+});
+
+test('asset candidate time accumulates once per current reservation and preserves explicit rarity metadata',()=>{
+ const task={id:'quality-ship',gameId:'mare-essentia',target:'roblox',department:'graphics',
+  type:'implementation',assetProductionLane:true,assetRarity:'전설',assetRole:'SHIP',
+  assetRequirements:[{family:'PROP',role:'ship',rarity:'전설'}],status:'running',
+  reservationId:'quality-lease-a',maxRetries:5,evidence:[]};
+ const result={taskId:task.id,reservationId:task.reservationId,outcome:'FAIL',blocker:'asset-detail-review',
+  variant:'primary',metrics:{candidateMs:1500,workerTotalMs:9000,qaMs:3000}};
+ const first=applyVibeFanInResults(createVibeContinuousQueue({tasks:[task]}),[result]);
+ const row=first.queue.tasks[0];
+ assert.equal(row.assetRarity,'전설');
+ assert.equal(row.assetRequirements[0].rarity,'전설');
+ assert.equal(row.assetRequirements[0].role,'ship');
+ assert.ok(row.evidence.includes('asset-quality-workload:v1:1500:1:quality-lease-a'));
+ const stale=applyVibeFanInResults(first.queue,[result]);
+ assert.equal(stale.applied[0].outcome,'STALE_RESULT_SKIPPED');
+ const next=applyVibeFanInResults(createVibeContinuousQueue({tasks:[{...row,status:'running',reservationId:'quality-lease-b'}]}),
+  [{...result,reservationId:'quality-lease-b',metrics:{candidateMs:2000,workerTotalMs:10000}}]);
+ assert.deepEqual(next.queue.tasks[0].evidence.filter(value=>value.startsWith('asset-quality-workload:')),
+  ['asset-quality-workload:v1:3500:2:quality-lease-b']);
+ assert.notEqual(next.queue.tasks[0].status,'verified');
+ const normal=applyVibeFanInResults(createVibeContinuousQueue({tasks:[{...task,assetProductionLane:false}]}),[result]);
+ assert.ok(!normal.queue.tasks[0].evidence.some(value=>value.startsWith('asset-quality-workload:')));
+});
+
+test('자산 자체 제작기 개선만으로 동일한 차단 자산을 한 번 재검토하고 보류와 중복을 유지한다',()=>{
+  const expected=createHash('sha256').update([
+    SOURCE_CODEGEN_SHA256,'vibe2-asset-production-plan.mjs',
+    fs.readFileSync(new URL('../tools/vibe2-asset-production-plan.mjs',import.meta.url),'utf8')
+  ].join('\n')).digest('hex');
+  assert.equal(ASSET_SOURCE_CODEGEN_SHA256,expected);
+  assert.notEqual(ASSET_SOURCE_CODEGEN_SHA256,SOURCE_CODEGEN_SHA256);
+  const base={id:'asset-refill-native',gameId:'mare-essentia',target:'roblox',
+    department:'development',type:'implementation',executionLane:'ASSET_DEVELOPMENT',
+    assetProductionLane:true,sourceRoot:'roblox-games/mare-essentia',
+    responsibleFiles:['roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau'],
+    goal:'verified asset source adaptation',status:'blocked',blocker:'SOURCE_MODEL_UNAVAILABLE',retries:2,
+    evidence:['source-no-model-failure-kind:DETERMINISTIC_ROBLOX','source-no-model-codegen-sha256:'+SOURCE_CODEGEN_SHA256]};
+  const recover=task=>recoverStaleRunningReservations(createVibeContinuousQueue({tasks:[task]}),{nowMs:Date.now()});
+  const first=recover(base);
+  assert.equal(first.recovered,1);
+  const queued=first.queue.tasks[0];
+  assert.equal(queued.status,'queued');
+  assert.equal(queued.retries,2);
+  assert.ok(queued.evidence.includes('source-no-model-codegen-sha256:'+ASSET_SOURCE_CODEGEN_SHA256));
+  assert.equal(recover({...queued,status:'blocked',blocker:'SOURCE_MODEL_UNAVAILABLE'}).recovered,0);
+  assert.equal(recover({...base,assetProductionLane:false,executionLane:'GAME_PRIMARY'}).recovered,0);
+  for(const flag of ['ownerDevelopmentHold','ownerDevelopmentStopped','requiresOwnerDecision','protectedChange',
+    'paidResourceRequired','securityReviewRequired','securityQuarantined']){
+    assert.equal(recover({...base,[flag]:true}).recovered,0,flag);
+  }
+});
+
+test('자산 기획 복구는 대기열이 비어도 승인 게임의 결정론적 실패만 기존 복구로 되돌린다',()=>{
+  const base={gameId:'mare-essentia',target:'roblox',department:'development',type:'implementation',
+    assetProductionLane:true,executionLane:'ASSET_DEVELOPMENT',sourceRoot:'roblox-games/mare-essentia',
+    responsibleFiles:['roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau'],
+    goal:'verified asset adaptation',status:'blocked',blocker:'SOURCE_MODEL_UNAVAILABLE',retries:2,
+    evidence:['source-no-model-failure-kind:DETERMINISTIC_ROBLOX','source-no-model-codegen-sha256:'+SOURCE_CODEGEN_SHA256]};
+  const tasks=[{...base,id:'eligible'},
+    {...base,id:'not-approved',gameId:'unapproved'},
+    {...base,id:'primary',assetProductionLane:false,executionLane:'GAME_PRIMARY'},
+    {...base,id:'external',evidence:['source-no-model-failure-kind:EXTERNAL_AI','source-no-model-retry-at:2000-01-01T00:00:00Z']},
+    {...base,id:'held',ownerDevelopmentHold:true},
+    {...base,id:'duplicate',evidence:['source-no-model-failure-kind:DETERMINISTIC_ROBLOX','source-no-model-codegen-sha256:'+ASSET_SOURCE_CODEGEN_SHA256]},
+    {...base,id:'running',status:'running',blocker:null,reservationId:'old-lease',reservedAt:'2000-01-01T00:00:00Z'}];
+  const initial=createVibeContinuousQueue({tasks});
+  assert.equal(recoverStaleRunningReservations(initial,{assetSourceGameIds:[]}).recovered,0);
+  const result=recoverStaleRunningReservations(initial,{assetSourceGameIds:['mare-essentia']});
+  assert.equal(result.recovered,1);
+  assert.equal(result.queue.tasks.find(row=>row.id==='eligible').status,'queued');
+  for(const row of initial.tasks.filter(row=>row.id!=='eligible')){
+    assert.deepEqual(result.queue.tasks.find(next=>next.id===row.id),row,row.id);
+  }
+  const eligible=result.queue.tasks.find(row=>row.id==='eligible');
+  assert.equal(eligible.retries,2);
+  assert.equal(eligible.reservationId,null);
+  assert.equal(recoverStaleRunningReservations(result.queue,{assetSourceGameIds:['mare-essentia']}).recovered,0);
+});
+
+
+// [자동 검사 예약] 실제 저장소의 관련 검사만 기존 파일 잠금에 포함한다.
+test('queued implementation reserves exact local QA before selection and never expands active or owner scope',t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-qa-reservation-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'});
+  git('init','-q');
+  const game='roblox-games/qa-demo',source=game+'/src/Scene.luau',other=game+'/src/Other.luau',local=game+'/tests/scene.test.luau';
+  for(const [file,body] of [[source,'return {}'],[other,'return {}'],[local,'local A=require("../src/Scene")\nlocal B=require("../src/Other")'],['qa/demo-central.test.mjs','const p="'+source+'"'],[game+'/tests/save.test.luau','local A=require("../src/Scene")']]){
+    fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});fs.writeFileSync(path.join(root,file),body);
+  }
+  git('add','.');
+  const task=(id,file,extra={})=>({id,gameId:'qa-demo',target:'roblox',department:'development',type:'implementation',sourceRoot:game,responsibleFiles:[file],status:'queued',goal:'Improve scene behavior',...extra});
+  const input={maxConcurrentTasks:4,tasks:[task('first',source),task('second',other),task('owner',source,{ownerDirective:true}),task('running',source,{status:'running'}),task('unknown',source,{goal:'bootstrap required'})]};
+  const result=assignQueuedRegressionFiles(input,{repoRoot:root});
+  assert.equal(result.assigned,2);
+  const first=result.queue.tasks.find(x=>x.id==='first'),second=result.queue.tasks.find(x=>x.id==='second');
+  assert.deepEqual(first.responsibleFiles,[source,local]);assert.deepEqual(second.responsibleFiles,[other,local]);
+  assert.ok(first.evidence.includes('qa-auto-assigned:'+local));
+  for(const id of ['owner','running','unknown'])assert.deepEqual(result.queue.tasks.find(x=>x.id===id).responsibleFiles,[source]);
+  assert.equal(assignQueuedRegressionFiles(result.queue,{repoRoot:root}).changed,false);
+  const queue={maxConcurrentTasks:4,tasks:[task('first',source),task('second',other)]};
+  const reserved=reserveVibeTaskBatch(queue,{repoRoot:root,maxConcurrentTasks:4,policy:{},lane:'game-primary'});
+  assert.equal(reserved.tasks.length,1,'existing responsible-file lock must prevent shared test concurrent edits');
+  assert.ok(reserved.tasks[0].responsibleFiles.includes(local));
+});
+test('no matching game-local regression is recorded as unresolved, never a made-up assignment',t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-qa-unresolved-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  execFileSync('git',['init','-q'],{cwd:root});
+  const game='web-games/qa-demo',file=game+'/game.js';fs.mkdirSync(path.join(root,game),{recursive:true});fs.writeFileSync(path.join(root,file),'export const state=1;');
+  execFileSync('git',['add','.'],{cwd:root});
+  const queue={tasks:[{id:'change',gameId:'qa-demo',target:'web',department:'development',type:'implementation',sourceRoot:game,responsibleFiles:[file],status:'queued',goal:'Change behavior'}]};
+  const result=assignQueuedRegressionFiles(queue,{repoRoot:root});
+  assert.equal(result.assigned,0);assert.equal(result.unresolved,1);
+  assert.deepEqual(result.queue.tasks[0].responsibleFiles,[file]);
+  assert.ok(result.queue.tasks[0].evidence.includes('qa-auto-unresolved:'+file));
 });

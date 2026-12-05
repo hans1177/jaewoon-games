@@ -7,7 +7,7 @@ import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {analyzeVibeSurfaceDistribution,assetProductionGuidance,buildAllGameDynamicLibraryBindingPlan,buildAssetSupplyDecisionSummary,buildVibeAssetProductionPlan,discoverExistingRobloxGameAssets,discoverRuntimeVisualEvidence,inspectVibeSourceObj,inspectVibeSourceGlb,evaluateCrossPlatform3dMasterGlb,isCrossPlatform3dActorType,crossPlatform3dActorFamilyForType,synchronizeSourceBoundAssetConsumers,synchronizeCompanyCommonAssetRegistry} from '../tools/vibe2-asset-production-plan.mjs';
+import {analyzeVibeSurfaceDistribution,assetProductionGuidance,buildAllGameDynamicLibraryBindingPlan,buildAssetSupplyDecisionSummary,buildNativeAuthoringExecution,buildVibeAssetProductionPlan,discoverExistingRobloxGameAssets,discoverRuntimeVisualEvidence,inspectVibeSourceObj,inspectVibeSourceGlb,evaluateCrossPlatform3dMasterGlb,isCrossPlatform3dActorType,crossPlatform3dActorFamilyForType,synchronizeSourceBoundAssetConsumers,synchronizeCompanyCommonAssetRegistry} from '../tools/vibe2-asset-production-plan.mjs';
 import {observeAssetReferenceImages,observeAssetRuntimeCaptures,buildPrompt,deterministicRobloxBuildUpCandidate,buildInternalAssetSourceUsageContract,inspectRobloxNativeCandidateQuality,executeDeclaredNativeDccAuthoringVerification,evaluateNativeAssetAuthoringCandidate,collectNativeAssetRuntimePromotionCandidates,persistedGeneratedAssetBindings,buildInternalAssetApiIndex,attachSelectedInternalAssetApiContext} from '../tools/vibe2-source-worker.mjs';
 import {createVibeReferenceImageStudyRequest,createVibeMapDetailReconstruction} from '../assets/vibe-environment-director.js';
 import {findPresentationQualityTask,findRobloxStudioAssetBackfillTask,findWeatherPresentationTask,planVibe2AutonomousTasks} from '../tools/vibe2-auto-planner.mjs';
@@ -235,6 +235,25 @@ test('existing native DCC automatically derives only role-matched internal sourc
     assert.equal(omitted.args.includes('--sprite-atlas'),false,'per-game sprite output remains optional');
     assert.equal(omitted.outputs.some(output=>output.endsWith('/sprite-atlas.png')),false);
     assert.equal(derived.companyPromotionAllowed,false);
+    // 기존 정적 세계 메시 제작기가 지원하는 축과 모서리 가공을 계획기에서도 허용한다.
+    const worldRecipe={bodyPlan:'WORLD',morph:{width:1.12,depth:.9,height:1.05},detail:'EDGE_BEVEL'};
+    const worldPlan=recipe=>buildVibeAssetProductionPlan({repoRoot:root,target:'unity',
+      task:{...task,assetAuthoring:{reconstruction:recipe}},
+      manifest:{version:1,assets:[]},presetCatalog:{version:1,presets:[]}});
+    const world=worldPlan(worldRecipe).nativeAuthoringExecution.dcc.executionRecipes
+      .find(row=>row.sourceModel==='assets/shared/tree.obj');
+    assert.ok(world);
+    assert.equal(world.args[world.args.indexOf('--profile')+1],'environment');
+    assert.deepEqual(JSON.parse(world.args[world.args.indexOf('--reconstruct-json')+1]),
+      {...worldRecipe,add:[],remove:[]});
+    assert.equal(world.librarySourceSha256,sha);
+    assert.equal(world.companyPromotionAllowed,false);
+    assert.equal(world.runtimeVerificationRequired,true);
+    for(const morph of [{width:1.16},{depth:.84},{height:NaN},{head:1.1}]){
+      assert.throws(()=>worldPlan({...worldRecipe,morph}),/RECONSTRUCTION_MORPH_INVALID/);
+    }
+    assert.throws(()=>worldPlan({...worldRecipe,add:[{kind:'HORN',mode:'EXTRUDE'}]}),
+      /RECONSTRUCTION_WORLD_PART_SPEC_INVALID/);
     const reconstructionTask={...task,assetAuthoring:{reconstruction:{
       bodyPlan:'CREATURE',morph:{head:1.25,torso:1.15,arms:.9,legs:1.1,muscle:.5,monster:.45},
       add:[{kind:'HORN',mode:'EXTRUDE'},{kind:'TAIL',mode:'EXTRUDE'}],
@@ -624,7 +643,7 @@ test('genre UI detection rejects unowned menu keywords and platform-incompatible
 });
 
 test('Vibe source worker applies genre menu suggestions only to exact SHA-matched editable responsibility',()=>{
-  const sourcePath='roblox-games/daechung-rpg/shared/RPGMenu.luau';
+  const sourcePath='roblox-games/fantasy-survival/client/Game.client.luau';
   const content=fs.readFileSync(sourcePath,'utf8');
   const sha256=createHash('sha256').update(content).digest('hex');
   const plan={
@@ -755,7 +774,7 @@ test('Vibe discovers only actual object-specific prompts with source identity, n
 });
 
 test('Vibe emits exact-source-bound object interaction guidance for editable server owners only',()=>{
-  const file='roblox-games/daechung-rpg/server/Game.server.luau';
+  const file='roblox-games/fantasy-survival/server/Game.server.luau';
   const content=fs.readFileSync(file,'utf8'),sha256=createHash('sha256').update(content).digest('hex');
   const object={
     kind:'TREASURE_CHEST',factory:'CreateContainerInteractionPrompt',
@@ -772,7 +791,7 @@ test('Vibe emits exact-source-bound object interaction guidance for editable ser
   assert.match(valid,/TREASURE_CHEST/);
   assert.match(valid,/CreateContainerInteractionPrompt/);
   assert.match(valid,/Preserve per-object InteractionKind, InteractionId/);
-  const scoped={...order,source:{root:'roblox-games/daechung-rpg'}};
+  const scoped={...order,source:{root:'roblox-games/fantasy-survival'}};
   const relative='server/Game.server.luau';
   const actualWorker=buildPrompt(scoped,{files:[{path:relative,content,editable:true}]},[relative]);
   assert.match(actualWorker,/EXISTING GENRE MENU SOURCE SYNCHRONIZATION BEGIN/);
@@ -1599,6 +1618,43 @@ test('master GLB rejects zero skin-weight data even when JOINTS and WEIGHTS acce
   }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
 
+test('downloaded exact actor GLB enters the existing rig-preserving production lane',()=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-actor-source-'));
+  try{
+    const relative='assets/roblox/actors/sources/spider/spider.glb';
+    const file=path.join(root,relative);
+    fs.mkdirSync(path.dirname(file),{recursive:true});
+    fs.copyFileSync('assets/roblox/world-ghosts/native/spider/spider.glb',file);
+    const hash=createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+    const row={action:'ACQUIRE_ADAPT',reason:'CURRENT_GAME_MISSING_ROLE_CC0_SOURCE',family:'CREATURE',
+      requestedRole:'boss',automaticSourceSelectionAuthorized:true,roleEvidence:{matchedRoles:['boss']},
+      externalAcquisition:{sourceType:'ROBLOX_ACTOR_3D',sourceId:'actor-original-'+hash.slice(0,16),
+        localSourcePath:relative,sourceHash:hash,repositoryGitBlobSha:'a'.repeat(40),downloaded:true,
+        license:'CC0-1.0',sourceUrl:'https://example.org/source',licenseEvidenceUrl:'https://example.org/license'}};
+    const plan=(rows,target='roblox',type='boss',authoring)=>buildNativeAuthoringExecution({target,task:{gameId:'g',goal:'actor',...(authoring?{assetAuthoring:authoring}:{})},
+      decisions:[{type,required:true,directAuthoring:['blender-python-original-mesh-rig-and-glb']}],
+      repoRoot:root,assetSupplySummary:{gameId:'g',nextActions:rows}});
+    const recipes=plan([row,row]).dcc.executionRecipes;
+    assert.equal(recipes.length,1);
+    assert.equal(recipes[0].module,'auto');
+    assert.equal(recipes[0].family,'CREATURE');
+    assert.equal(recipes[0].role,'BOSS');
+    assert.equal(recipes[0].sourceModel,relative);
+    assert.equal(recipes[0].librarySourceSha256,hash);
+    assert.equal(recipes[0].args[recipes[0].args.indexOf('--profile')+1],'creature');
+    assert.equal(recipes[0].companyPromotionAllowed,false);
+    assert.equal(plan([row],'unity').dcc.executionRecipes.length,0);
+    assert.equal(plan([row],'roblox','pet').dcc.executionRecipes.length,0);
+    assert.equal(plan([row],'roblox','boss',{module:'object'}).dcc.executionRecipes.length,0);
+    assert.equal(plan([row],'roblox','boss',{modulesByType:{boss:'animation'}}).dcc.executionRecipes.length,0);
+    assert.equal(plan([row],'roblox','boss',{module:'auto'}).dcc.executionRecipes.length,1);
+    assert.equal(plan([{...row,similarCC0VisualProxy:true}]).dcc.executionRecipes.length,0);
+    assert.equal(plan([{...row,externalAcquisition:{...row.externalAcquisition,downloaded:false}}]).dcc.executionRecipes.length,0);
+    fs.writeFileSync(file,'not a GLB');
+    assert.equal(plan([row]).dcc.executionRecipes.length,0);
+  }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+
 test('3D character creature and boss master assets require a structurally complete GLB',()=>{
   const spider=evaluateCrossPlatform3dMasterGlb({
     family:'CREATURE',role:'BOSS',
@@ -2266,6 +2322,9 @@ test('generic environment and prop authoring declares task-specific Blender outp
     assert.equal(recipe.script,'assets/native-authoring/build-game-visual.py');
     assert.equal(recipe.license,'project-original');
     assert.ok(recipe.outputs.every(file=>file.startsWith('assets/generated/roblox/amusement-tycoon/')));
+    // [블렌더 회귀] 실제 출력 파일을 빠뜨리면 정상 생성도 Work Lock 위반으로 판정된다.
+    assert.ok(recipe.outputs.some(file=>file.endsWith('/preview-silhouette.png')),'DCC_SILHOUETTE_OUTPUT_MUST_BE_LOCKED');
+    assert.equal(recipe.outputs.filter(file=>file.endsWith('/preview-silhouette.png')).length,1);
     assert.equal(recipe.targetPlatforms.includes('roblox'),true);
   }
 
@@ -3348,21 +3407,8 @@ test('autonomous planner prioritizes holistic backfill before Studio asset backf
 
 test('priority Roblox games bind package asset families to actual native consumers in current game source',()=>{
   const cases=[
-    {
-      gameId:'daechung-rpg',
-      file:'roblox-games/daechung-rpg/client/Game.client.luau',
-      families:['VFX']
-    },
-    {
-      gameId:'horror-escape-room',
-      file:'roblox-games/horror-escape-room/client/Game.client.luau',
-      families:['AUDIO','VFX','PROP']
-    },
-    {
-      gameId:'cozy-island',
-      file:'roblox-games/cozy-island/client/Game.client.luau',
-      families:['CREATURE','ENVIRONMENT','MATERIAL','AUDIO','VFX','MOTION','PROP']
-    }
+    {gameId:'fantasy-survival',file:'roblox-games/fantasy-survival/client/Game.client.luau',families:['VFX','SKILL']},
+    {gameId:'deep-diver',file:'roblox-games/deep-diver/client/Game.client.luau',families:['UI']}
   ];
   for(const row of cases){
     const source=fs.readFileSync(row.file,'utf8');
@@ -4852,15 +4898,14 @@ test('Roblox native asset uses are counted while unconsumed configuration atoms 
   }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
 
-// RPG 공용 UI 자산 개선은 게임 상태가 아닌 표시 전환만 다룬다.
-test('shared RPG menu transition is interruptible and preserves direct interaction',()=>{
+// [현재 공용 메뉴] 퇴역 게임의 삭제된 복제 파일이 아니라 유지 중인 원본 모듈을 검사한다.
+test('shared RPG menu transition is interruptible without resurrecting a retired game',()=>{
+  const catalog=JSON.parse(fs.readFileSync('game-catalog.json','utf8'));
+  assert.equal(catalog.games.some(row=>row.id==='daechung-rpg'),false,'the retired game must not be silently restored');
+  assert.equal(fs.existsSync('roblox-games/daechung-rpg/shared/RPGMenu.luau'),false);
   const source=fs.readFileSync('assets/roblox/rpg-menu/RPGMenu.luau','utf8');
-  const consumer=fs.readFileSync('roblox-games/daechung-rpg/shared/RPGMenu.luau','utf8');
-  assert.match(consumer,/local RaceData = require\(script\.Parent:WaitForChild\("RaceData"\)\)/,'retain existing game-specific race UI');
-  assert.match(consumer,/local TechTreeData = require\(script\.Parent:WaitForChild\("TechTreeData"\)\)/,'retain existing game-specific skill tree');
-  const sharedModel=fs.readFileSync('assets/roblox/rpg-menu/RPGMenuModel.luau','utf8');
-  const gameModel=fs.readFileSync('roblox-games/daechung-rpg/shared/RPGMenuModel.luau','utf8');
-  assert.ok(sharedModel.length>0&&gameModel.length>0,'both shared and game-specific state models must remain present');
+  const model=fs.readFileSync('assets/roblox/rpg-menu/RPGMenuModel.luau','utf8');
+  assert.ok(model.length>0,'shared state model remains present');
   assert.match(source,/TweenService:Create\(overlay,TweenInfo\.new\(\.18/);
   assert.match(source,/entranceTween:Cancel\(\)/);
   assert.match(source,/panelTween:Cancel\(\)/);
@@ -4869,27 +4914,18 @@ test('shared RPG menu transition is interruptible and preserves direct interacti
   assert.match(source,/stopEntrance\(\)\s*\n\s*opened=value/);
   assert.match(source,/if options\.onOpen then options\.onOpen\(value\)end/);
   assert.match(source,/gui\.Destroying:Connect\(function\(\)\s*\n\s*stopEntrance\(\)/);
-  assert.match(consumer,/gui\.Destroying:Connect\(function\(\)\s*\n\s*stopEntrance\(\)/);
-  assert.match(consumer,/entranceTween:Cancel\(\)/);
-  assert.match(consumer,/panelTween:Cancel\(\)/);
 });
 
-// Shared RPG inventory labels must distinguish equipment from usable tools.
+// 보유 중인 공용 UI에만 착용 상태·분류 계약을 유지한다.
 test('shared RPG inventory labels show equipped state and correct slot category',()=>{
   const source=fs.readFileSync('assets/roblox/rpg-menu/RPGMenu.luau','utf8');
-  const consumer=fs.readFileSync('roblox-games/daechung-rpg/shared/RPGMenu.luau','utf8');
   assert.match(source,/b\.ItemState\.Text=row\.equipped and "착용 중" or \(row\.category=="장비" and "장비" or "도구"\)/);
-  assert.match(consumer,/b\.ItemState\.Text=row\.equipped and "착용 중" or \(row\.category=="장비" and "장비" or "도구"\)/);
 });
 
-// Status-only equipment is not an actionable Roblox Tool; do not show a dead equip button.
 test('shared RPG menu only offers equip action for real Tools',()=>{
-  const shared=fs.readFileSync('assets/roblox/rpg-menu/RPGMenu.luau','utf8');
-  const game=fs.readFileSync('roblox-games/daechung-rpg/shared/RPGMenu.luau','utf8');
-  assert.match(shared,/itemAction\.Visible=row\.tool~=nil/);
-  assert.match(game,/itemAction\.Visible=row\.tool~=nil/);
-  assert.match(shared,/row\.tool and "배낭에서 선택한 도구야/);
-  assert.match(game,/row\.tool and "배낭에서 선택한 도구야/);
+  const source=fs.readFileSync('assets/roblox/rpg-menu/RPGMenu.luau','utf8');
+  assert.match(source,/itemAction\.Visible=row\.tool~=nil/);
+  assert.match(source,/row\.tool and "배낭에서 선택한 도구야/);
 });
 
 test('Roblox native GLB usage maps exact loaded asset ID without promoting runtime verification',()=>{
@@ -5555,40 +5591,63 @@ test('F0-F9 automatically chooses the closest CC0 actor original while refusing 
  }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
 
+test('large Roblox native server source still discovers active creature bindings',()=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'roblox-large-spawn-'));
+ const dir=path.join(root,'roblox-games','large-source','server');
+ try{
+  fs.mkdirSync(dir,{recursive:true});
+  fs.writeFileSync(path.join(dir,'Game.server.luau'),[
+   'local meadowEncounterSites = {',
+   ' {id="wolf",atom="HEAD_CANINE"},',
+   ' {id="bat",atom="WING_LEATHER"}',
+   '}',
+   'local function spawnEnemy(site, siteIndex) return site.id end',
+   'local function refresh()',
+   ' for index,site in ipairs(meadowEncounterSites) do',
+   '  pcall(spawnEnemy,site,index)',
+   ' end',
+   'end',
+   '--'+'.'.repeat(650000)
+  ].join('\n'));
+  const plan=buildVibeAssetProductionPlan({repoRoot:root,target:'roblox',manifest:{assets:[]},
+   task:{gameId:'large-source',goal:'normal F0 source build-up'}});
+  const roles=new Set(plan.sourceActorRequirements.map(row=>row.family+':'+row.role));
+  assert.ok(roles.has('CREATURE:wolf'),'large source must retain wolf');
+  assert.ok(roles.has('CREATURE:bat'),'large source must retain bat');
+  assert.equal(roles.has('CREATURE:golem'),false,'no unused enemy may be invented');
+  assert.equal(plan.sourceActorRequirements.every(row=>row.runtimeVerified===false),true);
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+
 test('each existing Roblox F0 build-up sources real visible actors even without explicit asset roles',()=>{
  const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
- const cozy=buildVibeAssetProductionPlan({
+ const live=buildVibeAssetProductionPlan({
   repoRoot:root,target:'roblox',
-  task:{gameId:'cozy-island',goal:'normal recurring F0-F9 source build-up'}
+  task:{gameId:'fantasy-survival',goal:'normal recurring F0-F9 source build-up'}
  });
- const detected=new Set(cozy.sourceActorRequirements.map(row=>row.family+':'+row.role));
- assert.ok(detected.has('CREATURE:boar'));
- assert.ok(detected.has('CREATURE:raider'));
- assert.ok(cozy.flowAssetRequirements.some(row=>row.family==='CREATURE'&&row.role==='boar'));
- assert.equal(cozy.sourceActorRequirements.every(row=>row.runtimeVerified===false),true);
- assert.equal(cozy.assetSupplySummary.runtimeVerificationGranted,false);
- const daechung=buildVibeAssetProductionPlan({
-  repoRoot:root,target:'roblox',
-  task:{gameId:'daechung-rpg',sourceRoot:'roblox-games/daechung-rpg',
-   goal:'normal recurring F0-F9 source build-up'}
- });
- assert.ok(daechung.sourceActorRequirements.some(row=>row.family==='CHARACTER'&&row.role==='village_chief'));
- assert.ok(daechung.sourceActorRequirements.length<=8,'bound the per-cycle original source selection cost');
+ const detected=new Set(live.sourceActorRequirements.map(row=>row.family+':'+row.role));
+ assert.ok(detected.has('CREATURE:wolf'),'real sites must discover wolves');
+ assert.ok(detected.has('CREATURE:bat'),'real sites must discover bats');
+ assert.equal(detected.has('CREATURE:golem'),false,'deleted golem spawns must not return');
+ assert.ok(live.flowAssetRequirements.some(row=>row.family==='CREATURE'&&row.role==='wolf'));
+ assert.equal(live.sourceActorRequirements.every(row=>row.runtimeVerified===false),true);
+ assert.equal(live.assetSupplySummary.runtimeVerificationGranted,false);
+ assert.ok(live.sourceActorRequirements.length<=8,'bounded per-cycle source discovery');
  const explicit=buildVibeAssetProductionPlan({
   repoRoot:root,target:'roblox',
-  task:{gameId:'cozy-island',goal:'normal build-up',
-   assetRequirements:[{family:'CREATURE',role:'boar'}]}
+  task:{gameId:'fantasy-survival',goal:'normal build-up',
+   assetRequirements:[{family:'CREATURE',role:'wolf'}]}
  });
- assert.equal(explicit.flowAssetRequirements.filter(row=>row.family==='CREATURE'&&row.role==='boar').length,1,
+ assert.equal(explicit.flowAssetRequirements.filter(row=>row.family==='CREATURE'&&row.role==='wolf').length,1,
   'an explicit task must not duplicate a source-discovered role');
  const wrongRoot=buildVibeAssetProductionPlan({
   repoRoot:root,target:'roblox',
-  task:{gameId:'cozy-island',sourceRoot:'roblox-games/daechung-rpg',
+  task:{gameId:'fantasy-survival',sourceRoot:'roblox-games/deep-diver',
    goal:'normal build-up'}
  });
  assert.deepEqual(wrongRoot.sourceActorRequirements,[],'never scan another game');
  const web=buildVibeAssetProductionPlan({
-  repoRoot:root,target:'web',task:{gameId:'cozy-island',goal:'normal web build-up'}
+  repoRoot:root,target:'web',task:{gameId:'fantasy-survival',goal:'normal web build-up'}
  });
  assert.deepEqual(web.sourceActorRequirements,[],'leave web organization unchanged');
  const sourceWorker=fs.readFileSync(path.join(root,'tools/vibe2-source-worker.mjs'),'utf8');

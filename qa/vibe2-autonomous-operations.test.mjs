@@ -174,7 +174,129 @@ test('incremental checks are game-scoped advisory only and shared changes requir
  const source=fs.readFileSync('.github/workflows/vibe2-continuous-core.yml','utf8');
  assert.match(source,/VIBE2_OBSERVED_ACTIVE_HOSTED_JOBS/);
  const qa=fs.readFileSync('tools/vibe2-incremental-qa.mjs','utf8');
- assert.match(qa,/automaticImpactedChecks\(changed\)/);
+ assert.match(qa,/automaticImpactedChecks\(changed,/);
+});
+
+// [위험 예측] 기존 회귀검사를 유지하면서 Roblox 저장·서버 권한 경계·반복 오류를 우선 분류한다.
+test('impacted QA predicts Roblox persistence and authority hotspots with bounded focused tests',()=>{
+ const gameRepair={required:true,prePatchReproduced:true,failureSignature:'save-reconnect',
+  repeatCount:4,responsibleFiles:['server/Profile.server.luau'],
+  invariants:{testTargets:['qa/profile-invariant.test.mjs','qa/../escape.test.mjs']},
+  saveMigration:{testTargets:['qa/save-migration.test.mjs','/tmp/unsafe.test.mjs']},
+  multiplayerLifecycle:{testTargets:['qa/two-client.test.mjs','qa/profile-invariant.test.mjs']}
+ };
+ const files=['roblox-games/demo/server/Profile.server.luau','roblox-games/demo/client/GUI.client.luau'];
+ const result=automaticImpactedChecks(files,{sourceRoot:'roblox-games/demo',gameRepair});
+ assert.deepEqual(result.gameIds,['demo']);
+ assert.equal(result.riskPrediction.level,'HIGH');
+ assert.ok(result.riskPrediction.signals.includes('PERSISTENCE_SOURCE_CHANGE'));
+ assert.ok(result.riskPrediction.signals.includes('ROBLOX_CLIENT_SERVER_BOUNDARY'));
+ assert.ok(result.riskPrediction.signals.includes('REPEATED_DECLARED_FAILURE'));
+ assert.deepEqual(result.focusedTargets.map(x=>x.target),[
+  'qa/profile-invariant.test.mjs','qa/save-migration.test.mjs','qa/two-client.test.mjs']);
+ assert.equal(result.focusedTargetsExecuted,false);
+ assert.equal(result.riskPrediction.runtimeProbabilityKnown,false);
+ assert.equal(result.riskPrediction.evidence,'STATIC_HEURISTIC_AND_DECLARED_MANIFEST_ONLY');
+ assert.equal(result.fullRegressionStillRequired,true);
+ assert.equal(result.canReplaceFinalQA,false);
+ assert.ok(result.tests.includes('full-release-fan-in-unchanged'));
+});
+
+test('impact prediction rejects stale failure context and cannot fabricate focused coverage',()=>{
+ const base=automaticImpactedChecks(['roblox-games/demo/server/Fight.server.luau']);
+ assert.equal(base.riskPrediction.level,'ELEVATED');
+ assert.deepEqual(base.focusedTargets,[]);
+ const repair={required:true,prePatchReproduced:false,failureSignature:'old',
+  repeatCount:20,responsibleFiles:['server/Fight.server.luau'],
+  invariants:{testTargets:['qa/battle.test.mjs']}};
+ const noProof=automaticImpactedChecks(['roblox-games/demo/server/Fight.server.luau'],
+  {sourceRoot:'roblox-games/demo',gameRepair:repair});
+ assert.equal(noProof.riskPrediction.signals.includes('REPEATED_DECLARED_FAILURE'),false);
+ assert.deepEqual(noProof.focusedTargets.map(x=>x.target),['qa/battle.test.mjs']);
+ const irrelevant=automaticImpactedChecks(['web-games/other/ui.css'],
+  {sourceRoot:'roblox-games/demo',gameRepair:{...repair,prePatchReproduced:true}});
+ assert.equal(irrelevant.riskPrediction.level,'LOW');
+ assert.deepEqual(irrelevant.focusedTargets,[]);
+ assert.equal(irrelevant.riskPrediction.signals.length,0);
+ assert.deepEqual(irrelevant.tests,['source-syntax-and-security','game-runtime:other','full-release-fan-in-unchanged']);
+});
+
+// [자동 감시] 기존 실제 QA 권한·F0~F9 진행 순서는 유지한다.
+test('Roblox autonomous source risk identifies startup mobile visuals economy and performance',()=>{
+  const changed=[
+    'roblox-games/demo/client/StartMenu.client.luau',
+    'roblox-games/demo/client/HUD.client.luau',
+    'roblox-games/demo/server/Reward.server.luau',
+    'roblox-games/demo/shared/WorldModel.luau',
+    'roblox-games/demo/shared/Performance.luau'
+  ];
+  const found=automaticImpactedChecks(changed);
+  for(const signal of ['ROBLOX_STARTUP_FIRST_PLAY_TOUCHPOINT','ROBLOX_MOBILE_INPUT_UI_TOUCHPOINT',
+    'ROBLOX_ECONOMY_BALANCE_TOUCHPOINT','ROBLOX_NATIVE_ASSET_BINDING_TOUCHPOINT',
+    'ROBLOX_PERFORMANCE_BUDGET_TOUCHPOINT'])assert.ok(found.riskPrediction.signals.includes(signal),signal);
+  assert.equal(found.riskPrediction.level,'HIGH');
+  assert.equal(found.canReplaceFinalQA,false);
+  assert.equal(found.riskPrediction.runtimeProbabilityKnown,false);
+  assert.equal(found.focusedTargetsExecuted,false);
+});
+
+test('Roblox owned repair prioritizes generic save and multiplayer without stale cross game claims',()=>{
+  const files=['roblox-games/demo/server/Main.server.luau'];
+  const repair={required:true,responsibleFiles:['server/Main.server.luau'],
+    saveMigration:{required:true,testTargets:['qa/save-rejoin.test.mjs']},
+    multiplayerLifecycle:{required:true,testTargets:['qa/two-clients.test.mjs']}};
+  const own=automaticImpactedChecks(files,{sourceRoot:'roblox-games/demo',gameRepair:repair});
+  assert.ok(own.riskPrediction.signals.includes('PERSISTENCE_SOURCE_CHANGE'));
+  assert.ok(own.riskPrediction.signals.includes('ROBLOX_MULTIPLAYER_CONTRACT_TOUCHPOINT'));
+  assert.deepEqual(own.focusedTargets.map(row=>row.target),[
+    'qa/save-rejoin.test.mjs','qa/two-clients.test.mjs']);
+  const other=automaticImpactedChecks(['roblox-games/other/server/Main.server.luau'],
+    {sourceRoot:'roblox-games/demo',gameRepair:repair});
+  assert.ok(!other.riskPrediction.signals.includes('PERSISTENCE_SOURCE_CHANGE'));
+  assert.ok(!other.riskPrediction.signals.includes('ROBLOX_MULTIPLAYER_CONTRACT_TOUCHPOINT'));
+  assert.deepEqual(other.focusedTargets,[]);
+});
+
+// [24시간 회귀] 실제 Rojo src 파일 책임과 게시·플레이 영향은 정적 힌트로만 보고한다.
+test('Mare source paths classify startup mobile field economy save multiplayer and publish target',()=>{
+ const changed=[
+  'roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau',
+  'roblox-games/mare-essentia/src/ServerScriptService/Services/State.luau',
+  'roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau',
+  'roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau',
+  'roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortBuildings.luau',
+  'roblox-games/mare-essentia/src/ServerScriptService/Services/Trade.luau',
+  'roblox-games/mare-essentia/src/ServerScriptService/Services/PlayerSession.luau',
+  'roblox-games/mare-essentia/experience-target.json'
+ ];
+ const got=automaticImpactedChecks(changed);
+ assert.deepEqual(got.gameIds,['mare-essentia']);
+ for(const signal of ['ROBLOX_CLIENT_SERVER_BOUNDARY','PERSISTENCE_SOURCE_CHANGE',
+  'ROBLOX_ECONOMY_BALANCE_TOUCHPOINT','ROBLOX_STARTUP_FIRST_PLAY_TOUCHPOINT',
+  'ROBLOX_MOBILE_INPUT_UI_TOUCHPOINT','ROBLOX_NATIVE_ASSET_BINDING_TOUCHPOINT',
+  'ROBLOX_PERFORMANCE_BUDGET_TOUCHPOINT','ROBLOX_MULTIPLAYER_CONTRACT_TOUCHPOINT',
+  'ROBLOX_PUBLISH_TARGET_TOUCHPOINT'])assert.ok(got.riskPrediction.signals.includes(signal),signal);
+ assert.equal(got.riskPrediction.level,'HIGH');
+ assert.equal(got.focusedTargetsExecuted,false);
+ assert.equal(got.riskPrediction.runtimeProbabilityKnown,false);
+ assert.equal(got.fullRegressionStillRequired,true);
+ assert.equal(got.canReplaceFinalQA,false);
+});
+test('Mare source risk ignores other game repair and never fabricates runtime PASS',()=>{
+ const out=automaticImpactedChecks(
+  ['roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau'],{
+  sourceRoot:'roblox-games/simple-rpg',
+  gameRepair:{required:true,prePatchReproduced:true,repeatCount:4,
+   failureSignature:'unrelated-old-failure',responsibleFiles:['server/Game.server.luau'],
+   multiplayerLifecycle:{required:true,testTargets:['qa/old-game.test.mjs']},
+   saveMigration:{required:true,testTargets:['qa/old-save.test.mjs']}}
+ });
+ assert.deepEqual(out.gameIds,['mare-essentia']);
+ assert.ok(out.riskPrediction.signals.includes('ROBLOX_PERFORMANCE_BUDGET_TOUCHPOINT'));
+ assert.equal(out.riskPrediction.signals.includes('REPEATED_DECLARED_FAILURE'),false);
+ assert.deepEqual(out.focusedTargets,[]);
+ assert.equal(out.focusedTargetsExecuted,false);
+ assert.equal(out.canReplaceFinalQA,false);
 });
 
 test('maintenance takes over only after exact published source and QA are both proven',()=>{
@@ -186,4 +308,20 @@ test('maintenance takes over only after exact published source and QA are both p
  assert.equal(verifiedMaintenanceMode({ownerDirective:true},proof).mode,'OWNER_DIRECT');
  const src=fs.readFileSync('tools/vibe2-post-release-focus.mjs','utf8');
  assert.match(src,/verifiedMaintenanceMode/);
+});
+
+test('Roblox autonomous build-up rejects absent source evidence and mismatched game identity',()=>{
+ const row=task('roblox-build-up',{target:'roblox',gameId:'magic-forest',status:'running',
+   responsibleFiles:['roblox-games/magic-forest/server/Game.server.luau']});
+ const actual={outcome:'PASS',metrics:{changedFileCount:1,addedLineCount:12,deletedLineCount:4},
+   candidateBranch:'vibe2/candidate/magic-forest-test',baseMainSha:sha,
+   candidateIdentity:{gameId:'magic-forest',target:'roblox',sourceRoot:'roblox-games/magic-forest'},
+   evidence:['candidate-sha:'+newer]};
+ assert.equal(checkAutonomousCandidate(row,{...actual,metrics:{}}).reason,'AUTONOMOUS_NO_SOURCE_CHANGE');
+ assert.equal(checkAutonomousCandidate(row,{...actual,metrics:{changedFileCount:1}}).reason,'AUTONOMOUS_NO_SOURCE_CHANGE');
+ assert.equal(checkAutonomousCandidate(row,{...actual,evidence:[]}).reason,'AUTONOMOUS_ROBLOX_SOURCE_PROOF_MISSING');
+ assert.equal(checkAutonomousCandidate(row,{...actual,candidateIdentity:{...actual.candidateIdentity,gameId:'other'}}).reason,'AUTONOMOUS_ROBLOX_SOURCE_PROOF_MISSING');
+ assert.equal(checkAutonomousCandidate(row,{...actual,candidateBranch:'vibe2/candidate/magic-forest-test',baseMainSha:newer}).reason,'AUTONOMOUS_ROBLOX_SOURCE_PROOF_MISSING');
+ assert.equal(checkAutonomousCandidate(row,actual).accepted,true);
+ assert.equal(checkAutonomousCandidate({...row,ownerDirective:true},{outcome:'PASS',metrics:{changedFileCount:0}}).accepted,true);
 });

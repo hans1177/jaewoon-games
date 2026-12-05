@@ -48,11 +48,12 @@ for(const [index,game] of catalog.games.entries()){
 
 const permanentlyRemoved=[
   'seed-roblox-battleground-fight-welcome-to-bloxburg',
-  'seed-roblox-obby-party-minigam-tower-of-hell'
+  'seed-roblox-obby-party-minigam-tower-of-hell',
+  'simple-rpg'
 ];
 for(const id of permanentlyRemoved)assert.ok(catalog.permanentRemovalPolicy?.ids?.includes(id),`protected removal missing: ${id}`);
-assert.equal(catalog.permanentRemovalPolicy?.ids?.includes('simple-rpg'),false,
-  '2026-10-19 explicit owner Roblox focus supersedes the old Simple RPG removal only');
+assert.equal(catalog.permanentRemovalPolicy?.ids?.includes('simple-rpg'),true,
+  '2026-10-31 explicit owner deletion of Simple RPG is canonical and must not be silently reversed');
 assert.equal(new Set(catalog.permanentRemovalPolicy?.ids||[]).size,(catalog.permanentRemovalPolicy?.ids||[]).length,'duplicate removed game IDs');
 assert.equal(catalog.permanentRemovalPolicy?.reentryAllowed,false);
 assert.equal(catalog.permanentRemovalPolicy?.automaticRecoveryAllowed,false);
@@ -358,11 +359,14 @@ assert.equal(catalog.normalization?.automaticFeatureExpansionFreezeForbidden,tru
     assert.equal(game.canonical.sources.roblox.projectPath,'roblox-games/'+id);
     assert.equal(game.canonical.sources.web.playable,false,'HTML prototype is never promoted');
   }
-  for(const id of ['bug-defense','amusement-tycoon','daechung-rpg','survival']){
+  for(const id of ['bug-defense','amusement-tycoon','survival']){
     const game=sourceCatalog.games.find(game=>game.id===id);
+    assert(game,'remaining registered native game must exist: '+id);
     assert.equal(game.unityProjectPath,'unity-games/'+id);
     assert.equal(game.canonical.sources.unity.projectPath,'unity-games/'+id);
   }
+  assert.equal(sourceCatalog.games.some(game=>game.id==='daechung-rpg'),false,
+    'permanently removed Daechung RPG must not be restored to the catalog');
   const renderer=fs.readFileSync('assets/homepage-enhancements.js','utf8');
   const ui=vm.runInNewContext(renderer+';({developmentRows,setExposure(value){platformExposure=value}})',{
     document:{readyState:'loading',addEventListener(){}}
@@ -380,7 +384,9 @@ assert.equal(catalog.normalization?.automaticFeatureExpansionFreezeForbidden,tru
 // Cover bytes, titles and per-game typography must survive the canonical/runtime merge.
 {
   const manifest=JSON.parse(fs.readFileSync('assets/homepage-covers/manifest.json','utf8'));
-  const entries=Object.values(manifest.games);
+  // 영구 삭제 게임의 표지 검사는 제외하고 활성 게임의 표지 검증은 유지한다.
+  const permanentlyRemoved=new Set(catalog.permanentRemovalPolicy?.ids||[]);
+  const entries=Object.values(manifest.games).filter(row=>!permanentlyRemoved.has(row.gameId));
   assert(entries.length>0);
   assert.equal(new Set(entries.map(x=>x.typography)).size,entries.length,'each cover has its own title lettering');
   for(const row of entries){
@@ -453,4 +459,37 @@ console.log('PASS compact unique typography covers, media integrity/source bindi
  catalog.games.push({id:'stopped-demo',name:'오래된 복구',lifecycleState:'ACTIVE'});
  normalizeCatalog(catalog);
  assert.deepEqual(catalog.games.map(game=>game.id),['active-demo']);
+}
+
+
+// [설계 승격 회귀] 실시간 카탈로그 분류가 DESIGN_ONLY로 남아
+// DEVELOPMENT_CONFIRMED의 정식 미러 검증을 실패시키는 경우를 직접 재현한다.
+{
+  const gameId='medieval-defense';
+  const source={games:[{
+    id:gameId,name:'중세 디펜스',lifecycleState:'ACTIVE',selectedPlatform:'WEB',
+    productionClass:'DEVELOPMENT_CONFIRMED',productionClassSource:'MINIMUM_GENERAL_WEB_DESIGN_READY',
+    homepageCategory:'design-only',homepageInfo:{
+      authority:'company-runtime',platform:'WEB',productionClass:'DESIGN_ONLY',
+      latestWork:'기존 디자인 검증',updatedAt:'2026-11-03T08:03:35.198Z'
+    },
+    canonical:{
+      schemaVersion:1,identity:{gameId},production:{class:'DESIGN_ONLY'},
+      homepage:{category:'design-only'}
+    }
+  }],permanentRemovalPolicy:{ids:[]}};
+  normalizeCatalog(source);
+  const game=source.games[0];
+  const check=validateNormalizedCatalog(source);
+  assert.equal(check.pass,true,check.errors.join(','));
+  assert.equal(game.productionClass,'DEVELOPMENT_CONFIRMED');
+  assert.equal(game.homepageInfo.productionClass,'DEVELOPMENT_CONFIRMED');
+  assert.equal(game.homepageCategory,'development-confirmed');
+  assert.equal(game.canonical.production.class,'DEVELOPMENT_CONFIRMED');
+  assert.equal(game.canonical.homepage.category,'development-confirmed');
+  assert.equal(game.canonical.homepage.runtime.productionClass,'DEVELOPMENT_CONFIRMED');
+  assert.equal(game.homepageInfo.updatedAt,'2026-11-03T08:03:35.198Z');
+  const snapshot=JSON.stringify(source);
+  normalizeCatalog(source);
+  assert.equal(JSON.stringify(source),snapshot,'an unchanged catalog must normalize idempotently');
 }

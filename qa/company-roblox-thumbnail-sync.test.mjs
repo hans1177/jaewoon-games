@@ -15,7 +15,10 @@ import {
   renderRobloxConceptTrailer
 } from '../tools/company-roblox-thumbnail-sync.mjs';
 
-const ids=['cozy-island','daechung-rpg','horror-escape-room','village-dungeons'];
+// [현재 등록된 게임] 제거된 구형 게임은 요구하지 않는다. 등록된 게임은 전체 이미지 권한·원본 검증 그대로 유지.
+const catalogExposure=JSON.parse(fs.readFileSync('game-catalog.json','utf8'));
+const ids=['cozy-island','daechung-rpg','village-dungeons']
+  .filter(id=>catalogExposure.games.some(game=>game.id===id));
 
 test('current internal Roblox exposure games share one canonical thumbnail with homepage',()=>{
   const catalog=JSON.parse(fs.readFileSync('game-catalog.json','utf8'));
@@ -62,6 +65,50 @@ test('fantasy-survival reuses only its existing hash-verified game-owned cover a
     /ROBLOX_THUMBNAIL_SOURCE_NOT_CANONICAL/);
 });
 
+// [비공개 후보] F9 승인 이전에는 정확한 검증 장소에서만 공식 이미지 메타데이터를 준비한다.
+test('private F9 validation thumbnail uses exact restricted candidate and never invents a canonical release',()=>{
+  const catalog=JSON.parse(fs.readFileSync('game-catalog.json','utf8'));
+  const sourceRevision='a'.repeat(40);
+  const artifactIdentity='sha256:'+'b'.repeat(64);
+  const target={
+    gameId:'fantasy-survival',universeId:'10773436325',placeId:'108565970231899',
+    verified:true,dedicated:true,shared:false,internalOnly:true,
+    publicDiscoveryAllowed:false,visibilityIntent:'PRIVATE_OR_RESTRICTED_TEST_EXPERIENCE',
+    bootstrapState:'PUBLISHED_PRIVATE'
+  };
+  const candidate={
+    published:true,validationOnly:true,releaseClaim:false,canonicalGameTarget:false,
+    sourceRevision,artifactIdentity,
+    universeId:target.universeId,placeId:target.placeId,versionNumber:132
+  };
+  const item={
+    gameId:'fantasy-survival',robloxSourceCommit:sourceRevision,
+    robloxBuildArtifactIdentity:artifactIdentity,
+    robloxValidationTarget:target,robloxRuntimeCandidateEvidence:candidate
+  };
+  const resolved=resolveRobloxThumbnailTarget({
+    catalog,queue:{items:[item]},gameId:'fantasy-survival'
+  });
+  assert.equal(resolved.privateValidationOnly,true);
+  assert.equal(resolved.universeId,target.universeId);
+  assert.equal(resolved.placeId,target.placeId);
+  assert.equal(resolved.approvedExistingCover,true);
+  assert.equal(item.robloxPublicationTarget,undefined);
+  for(const patch of [
+    {robloxValidationTarget:{...target,publicDiscoveryAllowed:true}},
+    {robloxValidationTarget:{...target,internalOnly:false}},
+    {robloxValidationTarget:{...target,verified:false}},
+    {robloxValidationTarget:{...target,shared:true}},
+    {robloxRuntimeCandidateEvidence:{...candidate,versionNumber:0}},
+    {robloxRuntimeCandidateEvidence:{...candidate,validationOnly:false}},
+    {robloxRuntimeCandidateEvidence:{...candidate,releaseClaim:true}},
+    {robloxRuntimeCandidateEvidence:{...candidate,sourceRevision:'c'.repeat(40)}},
+    {robloxRuntimeCandidateEvidence:{...candidate,universeId:'999'}},
+  ])assert.throws(()=>resolveRobloxThumbnailTarget({
+    catalog,queue:{items:[{...item,...patch}]},gameId:'fantasy-survival'
+  }),/ROBLOX_THUMBNAIL_VERIFIED_DEDICATED_TARGET_MISSING/);
+});
+
 test('homepage renderer and manager prefer canonical marketing thumbnail',()=>{
   const renderer=fs.readFileSync('assets/homepage-enhancements.js','utf8');
   const manager=fs.readFileSync('tools/homepage-manager.mjs','utf8');
@@ -73,15 +120,16 @@ test('homepage renderer and manager prefer canonical marketing thumbnail',()=>{
 });
 
 test('thumbnail target resolves verified runtime universe without changing publication target',()=>{
+  // [등록된 실제 게임] 사라진 Cozy Island의 카탈로그를 요구하지 않고 현존 원본으로 검증한다.
   const catalog=JSON.parse(fs.readFileSync('game-catalog.json','utf8'));
   const queue={items:[{
-    gameId:'cozy-island',
-    robloxPublicationTarget:{gameId:'cozy-island',universeId:'10767445741',placeId:'116850096561713',verified:true,dedicated:true,shared:false}
+    gameId:'village-dungeons',
+    robloxPublicationTarget:{gameId:'village-dungeons',universeId:'12345',placeId:'56789',verified:true,dedicated:true,shared:false}
   }]};
-  const target=resolveRobloxThumbnailTarget({catalog,queue,gameId:'cozy-island'});
-  assert.equal(target.universeId,'10767445741');
-  assert.equal(target.placeId,'116850096561713');
-  assert.equal(target.source,'assets/roblox-thumbnails/cozy-island.svg');
+  const target=resolveRobloxThumbnailTarget({catalog,queue,gameId:'village-dungeons'});
+  assert.equal(target.universeId,'12345');
+  assert.equal(target.placeId,'56789');
+  assert.equal(target.source,'assets/roblox-thumbnails/village-dungeons.svg');
   const validated=validateCanonicalThumbnail({root:'.',target});
   assert.equal(validated.ext,'.svg');
   assert.equal(validated.sha256.length,64);
@@ -89,8 +137,8 @@ test('thumbnail target resolves verified runtime universe without changing publi
 
 test('unverified, shared or mismatched Roblox server target never receives another game thumbnail',()=>{
   const catalog=JSON.parse(fs.readFileSync('game-catalog.json','utf8'));
-  const target={gameId:'cozy-island',universeId:'10767445741',placeId:'116850096561713',verified:true,dedicated:true,shared:false};
-  const evaluate=patch=>resolveRobloxThumbnailTarget({catalog,queue:{items:[{gameId:'cozy-island',robloxPublicationTarget:{...target,...patch}}]},gameId:'cozy-island'});
+  const target={gameId:'village-dungeons',universeId:'12345',placeId:'56789',verified:true,dedicated:true,shared:false};
+  const evaluate=patch=>resolveRobloxThumbnailTarget({catalog,queue:{items:[{gameId:'village-dungeons',robloxPublicationTarget:{...target,...patch}}]},gameId:'village-dungeons'});
   assert.equal(evaluate({}).universeId,target.universeId);
   for(const patch of [
     {verified:false},{dedicated:false},{shared:true},
@@ -617,6 +665,19 @@ test('release promotion auto-syncs thumbnails on main push without republishing 
   assert.match(workflow,/thumbnail_only:/);
   assert.match(workflow,/if: \$\{\{ github\.event_name == 'workflow_dispatch' && inputs\.thumbnail_only != true \}\}/);
   assert.match(workflow,/name: sync canonical Roblox and homepage thumbnails/);
+  // 검증용 비공개 후보에는 본편 썸네일 승인 근거가 없다. 최종 게시 및 기존 독립 미디어 작업은 유지한다.
+  const thumbnailJob=workflow.split('  thumbnail-sync:')[1]?.split('    steps:')[0]||'';
+  assert.match(thumbnailJob,/inputs\.publish_stage == 'final' && needs\.release\.result == 'success'/);
+  assert.doesNotMatch(thumbnailJob,/\|\| needs\.release\.result == 'success'\)/);
+  assert.match(thumbnailJob,/github\.event_name == 'push'/);
+  assert.match(thumbnailJob,/inputs\.thumbnail_only == true/);
+  // 정본 게시 대상이 없으면 자동 미디어 작업을 보류하고 성공/업로드로 오인하지 않는다.
+  assert.match(workflow,/ROBLOX_THUMBNAIL_SYNC=DEFERRED_NO_VERIFIED_CANONICAL_TARGET/);
+  assert.doesNotMatch(workflow,/test -n "\$game_ids"/);
+  const thumbnailSection=workflow.split('  thumbnail-sync:')[1]||'';
+  assert.match(thumbnailSection,/steps\.thumbnail_games\.outputs\.game_ids != ''/);
+  assert.match(thumbnailSection,/name: Render upload and verify shared thumbnails\n\s*# \[권한 보호\][^\n]*\n\s*if:.*steps\.thumbnail_games\.outputs\.game_ids != ''/);
+  assert.match(thumbnailSection,/target\.verified===true&&target\.dedicated===true/);
   assert.match(workflow,/github\.event_name == 'push'/);
   assert.match(workflow,/name: Resolve thumbnail sync games/);
   assert.match(workflow,/target\.verified===true&&target\.dedicated===true/);
@@ -641,7 +702,7 @@ test('release promotion auto-syncs thumbnails on main push without republishing 
   assert.match(workflow,/Publish exact game image to Roblox experience detail page/);
   assert.match(workflow,/robloxDetailMediaEvidence/);
   assert.match(workflow,/ROBLOX_DETAIL_GAMEPLAY_VIDEO_IS_NOT_WEB_COMPANION=YES/);
-  assert.match(workflow,/ROBLOX_ROBLOSECURITY: \$\{\{ secrets\.ROBLOX_ROBLOSECURITY \}\}/);
+  assert.doesNotMatch(workflow,/ROBLOX_ROBLOSECURITY: \$\{\{ secrets\.ROBLOX_ROBLOSECURITY \}\}/);
   assert.match(workflow,/librsvg2-bin/);
   assert.match(workflow,/Archive native gameplay edits and separately labeled art previews/);
   assert.match(workflow,/Render official-source concept art previews without gameplay claims/);
@@ -663,6 +724,7 @@ test('central contract requires same thumbnail source for Roblox and homepage',(
   assert.equal(contract.canonicalImageAuthority.duplicateIndependentRobloxAndHomepageArtForbidden,true);
   assert.equal(contract.robloxOpenCloud.verifiedUniverseOnly,true);
   assert.equal(contract.robloxOpenCloud.failClosedWhenScopeMissing,true);
-  assert.equal(architecture.release,'UNVERIFIED_OR_MISSING_POLICY_MUST_NOT_PASS');
+  assert.equal(architecture.releaseExposureLifecycle.robloxExternalPublicReleaseHardGate.failClosed,true);
+  assert.equal(architecture.releaseExposureLifecycle.robloxExternalPublicReleaseHardGate.explicitExternalPublicationEvidenceRequiredForPublicRelease,true);
   assert.equal(security.defaultTrust,'DENY_OR_QUARANTINE_UNTIL_VERIFIED');
 });

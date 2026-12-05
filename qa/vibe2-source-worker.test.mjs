@@ -7,11 +7,51 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
-import {buildInternalAssetSourceUsageContract,selectWeb3dEngine,deterministicRobloxNativeRepairCandidate,prioritizeVerifiedStudioNativeRepair,focusedSymbolContext,requestLocalModel} from '../tools/vibe2-source-worker.mjs';
+import {buildInternalAssetSourceUsageContract,selectWeb3dEngine,deterministicRobloxNativeRepairCandidate,prioritizeVerifiedStudioNativeRepair,focusedSymbolContext,requestLocalModel,normalizeResponsibleFiles} from '../tools/vibe2-source-worker.mjs';
 import {buildAllGameDynamicLibraryBindingPlan} from '../tools/vibe2-asset-production-plan.mjs';
 import {playerFacingInspectionPromptLines} from '../tools/company-build-up-directive.mjs';
 import {PLAYABLE_IMPROVEMENT_IDS,evaluatePlayableImprovementSourceProof} from '../tools/company-playable-improvement-source-proof.mjs';
 import {compileVibeCentralWorkContract,loadCentralPolicySnapshot} from '../tools/vibe2-central-work-contract.mjs';
+
+test('Roblox coding source reader prioritizes only current approved quality owner without changing file permission',()=>{
+ const root='roblox-games/magic-forest';
+ const originals=[root+'/shared/GameConfig.luau',root+'/server/Game.server.luau',root+'/client/Game.client.luau'];
+ const directive={version:1,directiveId:'forest-verified-work',gameId:'magic-forest',sourceRoot:root,
+  robloxHolisticQualityPlan:{gameId:'magic-forest',sourceRoot:root,autonomousWorkUnit:{
+   id:'CURRENT_CAUSAL_FAILURE',priority:'P0',mode:'REPAIR_CURRENT_CAUSAL_FAILURE_FIRST',
+   sourceFiles:[root+'/client/Game.client.luau',root+'/server/Game.server.luau',
+    'roblox-games/other/client/Game.client.luau',root+'/../other/server/Game.server.luau']
+  }}};
+ const order={target:'roblox',gameId:'magic-forest',source:{root,responsibleFiles:originals},
+  selectedTask:{gameId:'magic-forest',sourceRoot:root,buildUpDirectiveId:'forest-verified-work',buildUpDirective:directive}};
+ const originalRelative=['shared/GameConfig.luau','server/Game.server.luau','client/Game.client.luau'];
+ const ranked=normalizeResponsibleFiles(order,root,'roblox');
+ assert.deepEqual(ranked,['client/Game.client.luau','server/Game.server.luau','shared/GameConfig.luau']);
+ assert.deepEqual([...ranked].sort(),[...originalRelative].sort(),'priority may not add or drop allowed files');
+ assert.deepEqual(normalizeResponsibleFiles({...order,gameId:'other'},root,'roblox'),originalRelative);
+ assert.deepEqual(normalizeResponsibleFiles({...order,selectedTask:{...order.selectedTask,
+  buildUpDirective:{...directive,version:undefined}}},root,'roblox'),originalRelative,
+  'missing directive version cannot force owner prioritization');
+ assert.deepEqual(normalizeResponsibleFiles({...order,selectedTask:{...order.selectedTask,buildUpDirectiveId:'not-current'}},root,'roblox'),originalRelative);
+ assert.deepEqual(normalizeResponsibleFiles({...order,selectedTask:{...order.selectedTask,sourceRoot:'roblox-games/other'}},root,'roblox'),originalRelative);
+ assert.deepEqual(normalizeResponsibleFiles({...order,selectedTask:{...order.selectedTask,buildUpDirective:{
+  ...directive,robloxHolisticQualityPlan:{...directive.robloxHolisticQualityPlan,
+   autonomousWorkUnit:{id:'OTHER_GAME',sourceFiles:['roblox-games/other/client/Game.client.luau']}}
+ }}},root,'roblox'),originalRelative);
+});
+
+test('Roblox source priority ignores advisory owner not in current work order and internal asset work',()=>{
+ const root='roblox-games/forest-scope';
+ const files=[root+'/server/Game.server.luau',root+'/client/Game.client.luau'];
+ const quality={gameId:'forest-scope',sourceRoot:root,autonomousWorkUnit:{
+  id:'UI_HUD_MENUS',mode:'REVIEW_DESIGN_SOURCE_GAP_THEN_REPAIR',sourceFiles:[root+'/server/NotAllowed.server.luau']}};
+ const order={target:'roblox',gameId:'forest-scope',source:{root,responsibleFiles:files},
+  selectedTask:{gameId:'forest-scope',sourceRoot:root,buildUpDirectiveId:'quality-1',
+   buildUpDirective:{version:1,directiveId:'quality-1',sourceRoot:root,robloxHolisticQualityPlan:quality}}};
+ assert.deepEqual(normalizeResponsibleFiles(order,root,'roblox'),['server/Game.server.luau','client/Game.client.luau']);
+ const asset={...order,source:{...order.source,internalAssetMotion:true}};
+ assert.deepEqual(normalizeResponsibleFiles(asset,root,'roblox'),['server/Game.server.luau','client/Game.client.luau']);
+});
 
 test('source coder keeps reserved helper functions ahead of noisy graph evidence without widening file writes',t=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-helper-focus-'));
@@ -40,6 +80,102 @@ test('source coder keeps reserved helper functions ahead of noisy graph evidence
  assert.ok(focused.files.every(x=>x.path==='core.js'&&x.editable===true));
  assert.equal(focused.exactSourceWindows,true);
  assert.equal(fs.readFileSync(file,'utf8'),source);
+});
+
+test('large multi-file change keeps first source tail and next owner in a 48KB context',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-big-context-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const original='function primary(){\n'+('  const decoration = 1;\n'.repeat(4500))+'  return 42;\n}\n';
+ const second='function secondary(){return 9;}\n';
+ fs.writeFileSync(path.join(root,'a.js'),original);
+ fs.writeFileSync(path.join(root,'b.js'),second);
+ const context=focusedSymbolContext(root,'web',['a.js','b.js'],{editContract:{
+   responsibilityConfidence:'HIGH',primaryTargets:['primary','secondary']
+ }});
+ assert.ok(context);assert.ok(context.bytes<=48000);
+ assert.ok(context.files.some(x=>x.path==='a.js'&&x.content.includes('function primary()')));
+ assert.ok(context.files.some(x=>x.path==='a.js'&&x.content.includes('return 42;')));
+ assert.ok(context.files.some(x=>x.path==='b.js'&&x.content.includes('function secondary()')));
+ assert.ok(context.files.every(x=>fs.readFileSync(path.join(root,x.path),'utf8').includes(x.content)));
+ assert.equal(fs.readFileSync(path.join(root,'a.js'),'utf8'),original);
+});
+
+test('focused context reserves space for two distant core functions in one large file',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-owner-focus-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const source='function alpha(){\n'+('  const spam = 1;\n'.repeat(4800))+'  return 1;\n}\n'+
+   'function omega(){return 2;}\n';
+ fs.writeFileSync(path.join(root,'game.js'),source);
+ const ctx=focusedSymbolContext(root,'web',['game.js'],{
+   editContract:{responsibilityConfidence:'HIGH',primaryTargets:['alpha','omega']}
+ });
+ assert.ok(ctx);
+ assert.ok(ctx.bytes<=48000);
+ assert.ok(ctx.files.some(x=>x.content.includes('function alpha()')));
+ assert.ok(ctx.files.some(x=>x.content.includes('function omega()')));
+ assert.ok(ctx.files.some(x=>x.content.includes('return 1;')));
+ assert.ok(ctx.files.every(x=>source.includes(x.content)));
+});
+
+test('focused context prefers a late real target over eight irrelevant earlier state anchors',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-responsible-priority-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const chunks=['const saving = 1;'];
+ for(let i=0;i<14;i++)chunks.push('const memory'+i+'=1;\n'+('x'.repeat(500))+'\n');
+ chunks.push('function actualOwner(){return 42;}');
+ const code=chunks.join('\n');
+ fs.writeFileSync(path.join(root,'state.js'),code);
+ const ctx=focusedSymbolContext(root,'web',['state.js'],{
+  editContract:{responsibilityConfidence:'HIGH',primaryTargets:['actualOwner'],
+   semanticDiffBudget:{saveKeysMustRemainCompatible:Array.from({length:8},(_,i)=>'memory'+i)}}
+ });
+ assert.ok(ctx&&ctx.files.some(x=>x.content.includes('function actualOwner()')));
+ assert.ok(ctx.files.every(x=>code.includes(x.content)));
+});
+
+test('Vibe primary source coverage rejects ungrounded symbols in comments or strings',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-grounded-owner-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const file=path.join(root,'game.js');
+ fs.writeFileSync(file,'// fakeOwner\nconst story="fakeOwner();";\nfunction realOwner(){return 1;}\n');
+ const get=primaryTargets=>focusedSymbolContext(root,'web',['game.js'],{
+  editContract:{responsibilityConfidence:'HIGH',primaryTargets}
+ });
+ assert.equal(get(['fakeOwner']),null,'comments and strings cannot authorize a primary source owner');
+ assert.equal(get(['realOwner','fakeOwner']),null,'missing required owner cannot silently disappear');
+ const real=get(['realOwner']);
+ assert.ok(real?.ownerCoverageVerified);
+ assert.equal(real.requiredOwnerCount,1);
+ assert.equal(real.verifiedOwnerCount,1);
+ assert.ok(real.files.some(row=>row.content.includes('function realOwner()')));
+});
+
+test('Vibe context cannot silently omit the seventeenth required owner under symbol budget',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-coverage-budget-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const names=Array.from({length:17},(_,i)=>'owned'+i);
+ fs.writeFileSync(path.join(root,'game.js'),names.map(name=>
+   'function '+name+'(){return 1;}').join('\n'));
+ assert.equal(focusedSymbolContext(root,'web',['game.js'],{
+  editContract:{responsibilityConfidence:'HIGH',primaryTargets:names}
+ }),null);
+});
+
+test('Vibe source context rejects two editable owners with the same function name',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-duplicate-primary-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ fs.writeFileSync(path.join(root,'first.js'),'function perform(){return "first";}\n');
+ fs.writeFileSync(path.join(root,'second.js'),'function perform(){return "second";}\n');
+ const editContract={responsibilityConfidence:'HIGH',primaryTargets:['perform']};
+ assert.equal(focusedSymbolContext(root,'web',['first.js','second.js'],{editContract}),null,
+   'two editable owners must never be selected by filename order');
+ const safe=focusedSymbolContext(root,'web',['first.js'],{
+   contextFiles:['second.js'],editContract
+ });
+ assert.ok(safe?.ownerCoverageVerified,'read-only dependency must not create a second writer');
+ assert.equal(safe.requiredOwnerCount,1);
+ assert.equal(safe.verifiedOwnerCount,1);
+ assert.ok(safe.files.some(row=>row.path==='second.js'&&row.editable===false));
 });
 
 // [무모델] 기존 액션을 직접 재사용하는 모바일 조작 생성과 거부 경계.
@@ -806,6 +942,7 @@ import { validateCandidateSyntax } from '../tools/vibe2-source-worker.mjs';
 import { requiredBlueprintFieldsFromPrompt } from '../tools/vibe2-source-worker.mjs';
 import { evaluateSingleMotionWorkUnit, SINGLE_MOTION_DEPTH_AXES, generateCandidateWithRecovery, runVibe2SourceWorker, systemAtomicPairCompletionSpec, buildSpecializedVerificationRequest, buildGenerationRetryPrompt, shouldRetryGenerationError, generationFailureClass, modelResponseComplete, evaluateSemanticDiffBudget, recoverPartialJsonEdit, recoverFocusedReplaceOnly, generationAttemptBudget, rejectedSourcePatchFingerprint, exactRetryAnchorSuggestions, focusedReplaceOnlySpec, buildFocusedReplaceOnlyPrompt, normalizeFocusedReplaceOnly, fullWebProgressCreditEligible, diagnosticFocusedReplaceOnlySpec, buildDiagnosticFocusedReplaceOnlyPrompt, evaluateDiagnosticPostcondition, deterministicDiagnosticCandidate, deterministicRobloxBuildUpCandidate, evaluatePresentationCandidateDelta, evaluateStudioQualityCandidateDelta, evaluateRobloxDesignAnchorGrounding, evaluateGraphicsReplacementReport, buildRobloxNativeSourceInspection, inspectRobloxNativeCandidateQuality, buildVerifiedExternalLearningPromptContract, assertVerifiedExternalLearningPromptCoverage, verifiedExternalLearningBlockFromPrompt, compactVerifiedExternalLearningBlockFromPrompt, buildPrompt, buildFullWebExpansionPrompt, localModelContextLimit, sourcePromptContextWindow, normalizeCandidate, buildGameContextCapsule, evaluateCandidateSelfReview, resolveAssetSourceModel, evaluateNativeAssetAuthoringCandidate, collectNativeAssetRuntimePromotionCandidates, executeDeclaredNativeDccAuthoringVerification, persistedGeneratedAssetBindings, attachSelectedInternalAssetApiContext, evaluateRobloxInternalAssetFamilyBindingCandidate, evaluateAllGameDynamicAssetBindingCandidate, assertAllGameDynamicAssetBindingContract, ROBLOX_INTERNAL_ASSET_FAMILIES } from '../tools/vibe2-source-worker.mjs';
 import { applyExactEdits } from '../tools/autonomous-safe-edit.mjs';
+import { diagnoseGame } from '../tools/autonomous-diagnostics.mjs';
 import { buildVibeAssetProductionPlan, assetProductionGuidance, inspectVibeSourceGlb } from '../tools/vibe2-asset-production-plan.mjs';
 import { createVibeContinuousQueue } from '../assets/vibe-continuous-queue.js';
 import { robloxDeterministicPresentationEligible } from '../tools/vibe2-source-worker.mjs';
@@ -2566,6 +2703,13 @@ function dccFixtureGlb({grounded=false}={}){
 }
 
 test('declared Blender verification executes only declared recipe and restores the repository',()=>{
+  // [DCC 회귀] 공식 Blender 실행 검증과 실제 EEVEE 미리보기 렌더 준비를 동시에 요구한다.
+  const workflow=fs.readFileSync(new URL('../.github/workflows/vibe2-continuous-core.yml',import.meta.url),'utf8');
+  const preparation=workflow.split('      - name: Prepare declared native DCC authoring runtime\n')[1]?.split('      - name: Save pinned Blender cache for native DCC authoring\n')[0]||'';
+  assert.match(preparation,/sudo apt-get install -y --no-install-recommends libegl1 libgl1-mesa-dri/);
+  assert.match(preparation,/VIBE2_NATIVE_DCC_EGL_LIBRARY_MISSING/);
+  assert.match(preparation,/bpy\.ops\.render\.render\(write_still=False\)/);
+  assert.match(preparation,/VIBE2_NATIVE_DCC_EGL_PREVIEW=PASS/);
   const root=tempRoot();
   try{
     fs.mkdirSync(path.join(root,'assets/test/native/model'),{recursive:true});
@@ -2605,6 +2749,18 @@ test('declared Blender verification executes only declared recipe and restores t
     assert.equal(result.recipes[0].runtimeVerified,false);
     assert.equal(result.recipes[0].glbDataQaPass,true);
     assert.equal(execFileSync('git',['status','--porcelain'],{cwd:root,encoding:'utf8'}),'');
+    // [DCC 오류 근거] 사전 변경된 회사 자산 원장은 신규 출력 누락의 원인으로 표시하지 않는다.
+    fs.writeFileSync(path.join(root,'company-asset-library.json'),'{"version":1}\n');
+    fs.appendFileSync(blender,'fs.writeFileSync("assets/test/undeclared.png","unexpected-output");\n');
+    assert.throws(
+      ()=>executeDeclaredNativeDccAuthoringVerification({cwd:root,order:workOrder,blenderExecutable:blender}),
+      error=>{
+        assert.match(error.message,/NATIVE_DCC_VERIFY_MUTATED_REPOSITORY:added=assets\/test\/undeclared\.png;removed=/);
+        assert.doesNotMatch(error.message,/company-asset-library\.json/);
+        return true;
+      }
+    );
+    assert.ok(fs.existsSync(path.join(root,'assets/test/undeclared.png')),'unowned file must remain untouched');
   }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
 test('declared Blender authoring persists exact generated outputs only inside the candidate Work Lock',()=>{
@@ -2948,9 +3104,61 @@ test('repeat-rejected source candidates produce one changed implementation and c
   assert.equal(result.generation.rejectedPatchFingerprintCount,1);
   assert.equal(result.generation.focusedReplaceAnchorRotations>=1,true);
   assert.deepEqual(result.generation.failureHistory,['SEMANTIC_DIFF_BUDGET','SEMANTIC_DIFF_BUDGET']);
-  assert.equal(validationCalls,3);
+  assert.equal(validationCalls,2,'same rejected source candidate must not repeat expensive QA');
   assert.equal(result.candidate.edits.some(row=>row.replace.includes('gold += 999')),false);
   assert.equal(result.candidateValidation.pass,true);
+});
+
+test('Roblox repeat Luau syntax failures rotate the exact source anchor and recover without widening scope',async()=>{
+  const cwd=tempRoot(),root='roblox-games/demo',relative='server/Game.server.luau';
+  const source=[
+    'local function movePlayer(input)',
+    '  local speed = 5',
+    '  return input.X * speed',
+    'end'
+  ].join('\n')+'\n';
+  const sourceRoot=path.join(cwd,root);
+  write(path.join(sourceRoot,relative),source);
+  const prompt=[
+    'You are the Vibe2 game source worker. Return strict JSON.',
+    'Engine: roblox',
+    'Goal: repair movement implementation without changing saved player data',
+    'Allowed edit paths: '+relative,
+    '=== FILE '+relative+' [EDITABLE] ===',
+    source
+  ].join('\n');
+  const bad1=path.join(cwd,'bad-luau-1.json'),bad2=path.join(cwd,'bad-luau-2.json');
+  const good3=path.join(cwd,'good-luau-3.json');
+  write(bad1,JSON.stringify({edits:[{path:relative,find:'  local speed = 5',replace:'  local speed = BAD_SYNTAX('}]}));
+  write(bad2,JSON.stringify({edits:[{path:relative,find:'  return input.X * speed',replace:'  return BAD_SYNTAX('}]}));
+  const focused=focusedReplaceOnlySpec(prompt,{responsibleFiles:[relative],sourceRoot,anchorIndex:1});
+  assert.ok(focused?.find,'alternate anchor must come from original Luau source');
+  const replacement=focused.find.includes('input.X * speed')
+    ?focused.find.replace('input.X * speed','input.X * (speed + 0)')
+    :focused.find.includes('local speed = 5')
+      ?focused.find.replace('local speed = 5','local speed = 5 + 0')
+      :focused.find+' -- verified Luau scope';
+  assert.notEqual(replacement,focused.find);
+  write(good3,JSON.stringify({replace:replacement}));
+  let validationCalls=0;
+  const result=await generateCandidateWithRecovery({
+    prompt,model:'qwen3:1.7b',responseFiles:[bad1,bad2,good3],allowFullRewrite:false,
+    target:'roblox',responsibleFiles:[relative],sourceRootRelative:root,sourceRoot,
+    candidateValidator(candidate){
+      validationCalls++;
+      if(candidate.edits.some(row=>row.replace.includes('BAD_SYNTAX(')))
+        throw new Error('ROBLOX_SOURCE_STRUCTURAL_CONTINUITY:LUAU_SYNTAX:invalid function call');
+      return {pass:true};
+    }
+  });
+  assert.equal(result.generation.attempts,3);
+  assert.deepEqual(result.generation.failureHistory,['ROBLOX_STRUCTURAL_CONTINUITY','ROBLOX_STRUCTURAL_CONTINUITY']);
+  assert.equal(result.generation.repeatedFailureStrategyShifts,1);
+  assert.ok(result.generation.focusedReplaceAnchorRotations>=1);
+  assert.equal(result.generation.recoveryUsed,true);
+  assert.equal(result.candidateValidation.pass,true);
+  assert.equal(validationCalls,3);
+  assert.equal(fs.readFileSync(path.join(sourceRoot,relative),'utf8'),source,'source must remain unchanged until canonical write');
 });
 
 test('repeated self-review failure changes strategy inside the existing retry budget',async()=>{
@@ -4205,6 +4413,65 @@ test('deterministic diagnostic repair adds touch-action to the actual interactiv
   assert.ok(candidate);
   assert.match(candidate.edits[0].replace,/touch-action:manipulation/);
   assert.equal(evaluateDiagnosticPostcondition({candidate,exploration}).pass,true);
+});
+
+test('internal code repair removes only reproduced consecutive duplicate event handler',()=>{
+  const cwd=tempRoot(),root=path.join(cwd,'web-games/demo');
+  const listener="button.addEventListener('click',startGame);";
+  const original=['<html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head>',
+    '<body><button>Play</button><script>',"const button=document.querySelector('button');",
+    listener,listener,'function startGame(){}','</script></body></html>'].join('\n');
+  write(path.join(root,'index.html'),original);
+  const replay={required:true,executable:true,mode:'DIAGNOSTIC_RESCAN',
+    diagnosticType:'ADJACENT_DUPLICATE_EVENT_LISTENER',diagnosticFile:'index.html',
+    diagnosticLine:5,diagnosticNeedle:listener};
+  const exploration={editContract:{causalReplay:replay}};
+  const candidate=deterministicDiagnosticCandidate({exploration,sourceRoot:root,responsibleFiles:['index.html']});
+  assert.ok(candidate);
+  assert.equal(candidate.deterministicDiagnosticType,replay.diagnosticType);
+  assert.equal(evaluateDiagnosticPostcondition({candidate,exploration}).pass,true);
+  const after=original.replace(candidate.edits[0].find,candidate.edits[0].replace);
+  assert.equal(after.split(listener).length-1,1);
+  assert.ok(after.includes('function startGame(){}'));
+  assert.equal(fs.readFileSync(path.join(root,'index.html'),'utf8'),original);
+  assert.equal(deterministicDiagnosticCandidate({exploration:{editContract:{causalReplay:{
+    ...replay,diagnosticLine:6}}},sourceRoot:root,responsibleFiles:['index.html']}),null);
+  assert.equal(deterministicDiagnosticCandidate({exploration,sourceRoot:root,
+    responsibleFiles:['other.html']}),null);
+});
+
+test('internal code repair inserts one viewport only from current reproduced source',()=>{
+  const cwd=tempRoot(),root=path.join(cwd,'web-games/demo');
+  const original='<!doctype html><html><head><title>Game</title></head><body><button>Play</button></body></html>';
+  write(path.join(root,'index.html'),original);
+  const exploration={editContract:{causalReplay:{required:true,executable:true,mode:'DIAGNOSTIC_RESCAN',
+    diagnosticType:'MISSING_VIEWPORT',diagnosticFile:'index.html',diagnosticNeedle:'<head'}}};
+  const candidate=deterministicDiagnosticCandidate({exploration,sourceRoot:root,responsibleFiles:['index.html']});
+  assert.ok(candidate);
+  assert.equal(candidate.deterministicDiagnosticType,'MISSING_VIEWPORT');
+  assert.equal(evaluateDiagnosticPostcondition({candidate,exploration}).pass,true);
+  const after=original.replace(candidate.edits[0].find,candidate.edits[0].replace);
+  assert.equal(after.match(/name="viewport"/g).length,1);
+  assert.ok(after.includes('<title>Game</title>'));
+  write(path.join(root,'index.html'),after);
+  assert.equal(deterministicDiagnosticCandidate({exploration,sourceRoot:root,responsibleFiles:['index.html']}),null);
+});
+
+test('model-free coding repairs a reproduced querySelector null handler while preserving event action',()=>{
+  const cwd=tempRoot(),root=path.join(cwd,'web-games/demo');
+  const unsafe="document.querySelector('#start').addEventListener('click',startGame);";
+  const source=['<!doctype html><html><head><meta name="viewport" content="width=device-width"></head><body>',
+    '<button id="start">Play</button><script>',unsafe,'function startGame(){}','</script></body></html>'].join('\n');
+  write(path.join(root,'index.html'),source);
+  const exploration={editContract:{causalReplay:{required:true,executable:true,mode:'DIAGNOSTIC_RESCAN',
+    diagnosticType:'DOM_NULL_EVENT_BIND',diagnosticFile:'index.html',diagnosticLine:3,diagnosticNeedle:unsafe}}};
+  const candidate=deterministicDiagnosticCandidate({exploration,sourceRoot:root,responsibleFiles:['index.html']});
+  assert.ok(candidate);
+  assert.match(candidate.edits[0].replace,/querySelector\('#start'\)\?\.addEventListener\('click',startGame\)/);
+  assert.equal(evaluateDiagnosticPostcondition({candidate,exploration}).pass,true);
+  const after=source.replace(candidate.edits[0].find,candidate.edits[0].replace);
+  assert.ok(after.includes('function startGame(){}'));
+  assert.equal(fs.readFileSync(path.join(root,'index.html'),'utf8'),source);
 });
 
 test('source worker wires deterministic diagnostic before model recovery',()=>{
@@ -5628,6 +5895,62 @@ test('semantic diff hard gate rejects explicit unrelated system mutation even wh
   assert.equal(result.pass,false);
   assert.ok(result.unexpectedSystems.includes('ECONOMY'));
   assert.match(result.violations.join('|'),/UNRELATED_SYSTEM:ECONOMY/);
+});
+
+test('semantic diff rejects a modified duplicate owner symbol instead of guessing which function is authorized',()=>{
+  const cwd=tempRoot(),sourceRoot=path.join(cwd,'web-games/demo');
+  const before=[
+    'function handlePointer(e){ pointerState=e; }',
+    'function handlePointer(e){ pointerState=normalizePointer(e); }'
+  ].join('\n');
+  write(path.join(sourceRoot,'index.html'),before);
+  const result=evaluateSemanticDiffBudget({
+    candidate:{edits:[{path:'index.html',
+      find:'function handlePointer(e){ pointerState=e; }',
+      replace:'function handlePointer(e){ pointerState=normalizePointer(e); }'}]},
+    editContract:{
+      responsibilityConfidence:'HIGH',primaryTargets:['handlePointer'],ownedState:['pointerState'],
+      codingArchitecture:{developmentMode:'PRESERVE_PATCH'},
+      semanticDiffBudget:{allowedSystems:['INPUT'],unrelatedSystemMutationForbidden:true}
+    },sourceRoot
+  });
+  assert.equal(result.mode,'HARD_ENFORCE');
+  assert.equal(result.pass,false);
+  assert.deepEqual(result.ambiguousSymbolPaths,['index.html:handlePointer']);
+  assert.match(result.violations.join('|'),/AMBIGUOUS_SYMBOL_OWNER:index\.html:handlePointer/);
+  assert.equal(fs.readFileSync(path.join(sourceRoot,'index.html'),'utf8'),before);
+});
+
+test('semantic diff refuses high-confidence edits when no function owner can be inspected',()=>{
+  const cwd=tempRoot(),sourceRoot=path.join(cwd,'web-games/demo');
+  write(path.join(sourceRoot,'index.html'),'const handlePointer = true;\n');
+  const result=evaluateSemanticDiffBudget({
+    candidate:{edits:[{path:'index.html',find:'const handlePointer = true;',replace:'const handlePointer = false;'}]},
+    editContract:{
+      responsibilityConfidence:'HIGH',primaryTargets:['handlePointer'],
+      codingArchitecture:{developmentMode:'PRESERVE_PATCH'},
+      semanticDiffBudget:{allowedSystems:['INPUT'],unrelatedSystemMutationForbidden:true}
+    },sourceRoot
+  });
+  assert.equal(result.pass,false);
+  assert.deepEqual(result.unverifiedSymbolPaths,['index.html:NO_FUNCTION_EVIDENCE']);
+  assert.match(result.violations.join('|'),/SYMBOL_INSPECTION_UNPROVEN:index\.html:NO_FUNCTION_EVIDENCE/);
+});
+
+test('semantic diff blocks a missing responsible source instead of treating its name as proof',()=>{
+  const cwd=tempRoot(),sourceRoot=path.join(cwd,'web-games/demo');
+  write(path.join(sourceRoot,'other.js'),'function idle(){}');
+  const result=evaluateSemanticDiffBudget({
+    candidate:{edits:[{path:'game.js',find:'function handlePointer(){}',
+      replace:'function handlePointer(){ return 1; }'}]},
+    editContract:{
+      responsibilityConfidence:'HIGH',primaryTargets:['handlePointer'],
+      codingArchitecture:{developmentMode:'PRESERVE_PATCH'},
+      semanticDiffBudget:{allowedSystems:['INPUT'],unrelatedSystemMutationForbidden:true}
+    },sourceRoot
+  });
+  assert.equal(result.pass,false);
+  assert.deepEqual(result.unverifiedSymbolPaths,['game.js:MISSING_SOURCE']);
 });
 
 test('semantic diff identifies an unrelated function mutation next to an allowed responsibility',()=>{
@@ -8892,7 +9215,10 @@ test('localized asset repair evidence and identity locks survive compact model r
     evidence:{artifactHash:'capture-current',artifactRef:'captures/grip.webm'},
     recipe:{previousParameters:{gripOffset:.05,hornCount:1,skinColor:[.2,.3,.4]},editableParameters:['gripOffset'],lockedParameters:['hornCount'],identityAnchors:['ONE_HORN']},
     closed:false};
-  work.assetProduction={detailReview:{status:'LOCAL_REPAIR_REQUIRED',subjects:[{recipeId:'dokkaebi',sourceHash:'source-current'}],repairs:[repair],protectedSemantics:['GAMEPLAY_EVENTS','CLIP_DURATION']},
+  // 재시도 발췌 한도 및 최종 참고 자료 압축 기준을 넘는 실제 국소 수리 계약.
+  const repairs=Array.from({length:40},(_,i)=>({...structuredClone(repair),findingId:'grip-'+i,region:'rightGrip-'+i}));
+  assert.ok(Buffer.byteLength(JSON.stringify(repairs),'utf8')>16000);
+  work.assetProduction={detailReview:{status:'LOCAL_REPAIR_REQUIRED',subjects:[{recipeId:'dokkaebi',sourceHash:'source-current'}],repairs,protectedSemantics:['GAMEPLAY_EVENTS','CLIP_DURATION']},
     motionContinuityAudit:{verdict:'FAIL',clipId:'swing',sourceHash:'source-current',violations:[{kind:'maxAttachmentOffset',region:'rightGrip',frameRange:[9,12],normalizedTimeRange:[.3,.4]}],runtimeVerified:false}};
   write(path.join(cwd,'.vibe2/work-order.json'),JSON.stringify(work));
   const server=http.createServer((req,res)=>{
@@ -8910,7 +9236,8 @@ test('localized asset repair evidence and identity locks survive compact model r
   const blocks=requests.map(request=>request.prompt.match(/\[ASSET DETAIL REPAIR BEGIN\]\n([^\n]+)\n[\s\S]*?\[ASSET DETAIL REPAIR END\]/));
   for(const [index,block] of blocks.entries()){
     assert.ok(block,'missing repair contract on attempt '+index);
-    assert.deepEqual(JSON.parse(block[1]).repairs,[repair]);
+    assert.deepEqual(JSON.parse(block[1]).repairs,repairs);
+    assert.deepEqual(JSON.parse(block[1]).protectedSemantics,['GAMEPLAY_EVENTS','CLIP_DURATION']);
     assert.deepEqual(JSON.parse(block[1]).motionAudit,work.assetProduction.motionContinuityAudit);
     assert.equal(block[0],blocks[0][0]);
     assert.match(block[0],/Re-measure and recapture/);
@@ -9259,6 +9586,8 @@ test('large JSON prompts compact at 36KB and retry-only observation blocks stay 
   assert.match(workerSource,/const RETRY_OBSERVATION_CHUNK_BYTES=1600;/);
   assert.match(workerSource,/retry\?boundedLargeExcerpt\(block,RETRY_OBSERVATION_CHUNK_BYTES\)\.content:block/);
   assert.match(workerSource,/VIBE2_RETRY_OBSERVATION_COMPACTED/);
+  assert.match(workerSource,/const retryBlock=\[[^\n]+?'ASSET DETAIL REPAIR'[^\n]+?\.includes\(label\)/);
+  assert.doesNotMatch(workerSource,/for\(const label of \['ASSET IMPLEMENTATION CONTRACT','IMAGE ASSET OBSERVATION','ASSET DETAIL REPAIR'/);
 });
 
 test('oversized initial compaction falls back to exact responsible files instead of growing the prompt',()=>{
@@ -10437,6 +10766,15 @@ test('Vibe offline generator makes a genuine native UI patch from current Studio
   assert.equal(candidate.semanticGrounding.exactFunctionRewrite,true);
   assert.equal(candidate.semanticGrounding.originalEditCount,2);
   assert.equal(candidate.semanticGrounding.originalRecipe,'STUDIO_MCP_MODAL_BACKDROP_INPUT_SEPARATION');
+  const validated=deterministicRobloxNativeRepairCandidate({
+    order,sourceRoot:root,responsibleFiles:[rel],sourceRootRelative:'roblox-games/fantasy-survival',
+    candidateValidator:()=>({pass:true})
+  });
+  assert.equal(validated.deterministicSelection.status,'CANDIDATE_VALIDATED');
+  assert.equal(validated.causalReview.pass,true);
+  assert.deepEqual(validated.causalReview.expectations.map(row=>[row.system,row.sourceEffectObserved]),
+    [['INPUT_BUTTON',true]]);
+  assert.equal(validated.causalReview.actualRuntimeVerified,false);
   assert.equal(candidate.semanticGrounding.sourceFunction,'RobloxCommonUI.AdaptActionMenu');
   assert.equal(candidate.semanticGrounding.responsibleFunction,'RobloxCommonUI.AdaptActionMenu');
   const menuStart=original.indexOf('function RobloxCommonUI.AdaptActionMenu(');
@@ -10464,4 +10802,434 @@ test('Vibe offline generator makes a genuine native UI patch from current Studio
   assert.equal(generate({...order,selectedTask:{buildUpDirective:{playtestRuntimeFindings:{studioQualityFailure:{
     ...officialFailure,authority:'unverified-label'
   }}}}}),null,'unverified observations cannot generate a native repair');
+});
+
+test('no-model DOM causal correction retains the original callback and is idempotent',()=>{
+  const cwd=tempRoot(),root=path.join(cwd,'web-games/demo');
+  const html='<html><body><button id="play" data-gameplay-action="startGame">Play</button><script src="app.js"></script></body></html>';
+  const original="document.getElementById('missing').addEventListener('click',startGame);\nfunction startGame(){ globalThis.played=(globalThis.played||0)+1; }";
+  write(path.join(root,'index.html'),html);write(path.join(root,'app.js'),original);
+  const match=diagnoseGame(root).issues.find(row=>row.type==='DOM_EVENT_TARGET_MISMATCH');
+  assert.ok(match);
+  const exploration={editContract:{causalReplay:{required:true,executable:true,mode:'DIAGNOSTIC_RESCAN',
+    diagnosticType:match.type,diagnosticFile:match.file,diagnosticLine:match.line,diagnosticNeedle:match.needle}}};
+  const candidate=deterministicDiagnosticCandidate({exploration,sourceRoot:root,responsibleFiles:['app.js','index.html']});
+  assert.ok(candidate);
+  assert.equal(candidate.edits.length,1);
+  const updated=original.replace(candidate.edits[0].find,candidate.edits[0].replace);
+  assert.match(updated,/getElementById\('play'\)\.addEventListener\('click',startGame\)/);
+  assert.doesNotMatch(updated,/\?\.addEventListener/);
+  assert.equal(evaluateDiagnosticPostcondition({candidate,exploration}).pass,true);
+  const listeners=[],context={globalThis:{},document:{getElementById:id=>id==='play'?{
+    addEventListener:(event,callback)=>listeners.push({event,callback})}:null}};
+  runInNewContext(updated,context);
+  assert.equal(listeners.length,1);
+  listeners[0].callback();
+  assert.equal(context.globalThis.played,1);
+  assert.equal(fs.readFileSync(path.join(root,'app.js'),'utf8'),original);
+  write(path.join(root,'app.js'),updated);
+  assert.equal(diagnoseGame(root).issues.some(row=>row.type==='DOM_EVENT_TARGET_MISMATCH'),false);
+  assert.equal(deterministicDiagnosticCandidate({exploration,sourceRoot:root,responsibleFiles:['app.js','index.html']}),null);
+});
+
+
+// [복합 함수 분해] 실제 소스 함수와 목표 이름을 교차 대조해 무관한 변경을 배제한다.
+test('complex native request composes only named responsible functions and ranks coverage over unrelated smaller edits',t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-complex-function-targets-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  fs.mkdirSync(path.join(root,'client'),{recursive:true});
+  const paths=['client/A.client.luau','client/B.client.luau','client/Noise.client.luau'];
+  const body=name=>[
+    'local function '+name+'()',
+    ' local button = Instance.new("TextButton")',
+    ' button.MouseButton1Click:Connect(function() print("'+name+'") end)',
+    'end',''
+  ].join('\n');
+  const originals=[body('startQuest'),body('finishQuest'),body('unrelated')];
+  for(let i=0;i<paths.length;i++)fs.writeFileSync(path.join(root,paths[i]),originals[i]);
+  const args={order:{target:'roblox',goal:'복잡한 모바일 버튼 작업: startQuest 그리고 finishQuest 함수만 직접 수정'},
+    sourceRoot:root,responsibleFiles:paths};
+  const observed=[];
+  const chosen=deterministicRobloxNativeRepairCandidate({...args,candidateValidator:candidate=>{
+    observed.push(candidate.edits.map(row=>row.path));return{pass:true};
+  }});
+  assert.ok(chosen);
+  assert.deepEqual(chosen.deterministicSelection.requestedFunctions,['finishQuest','startQuest']);
+  assert.equal(chosen.deterministicSelection.selectedComparison.functionCoverage,2);
+  assert.equal(chosen.deterministicSelection.scopeComplete,true);
+  assert.equal(chosen.edits.length,2);
+  assert.deepEqual(new Set(chosen.edits.map(row=>row.path)),new Set(paths.slice(0,2)));
+  assert.ok(chosen.edits.every(row=>row.replace.includes('.Activated:Connect(')));
+  assert.ok(chosen.semanticGrounding.sourceFunctions?.length===2||
+    chosen.semanticGrounding.sourceFunctionUnits?.length===2);
+  assert.deepEqual(observed[0].sort(),paths.slice(0,2).sort());
+  for(let i=0;i<paths.length;i++)assert.equal(fs.readFileSync(path.join(root,paths[i]),'utf8'),originals[i]);
+});
+
+test('complex native source candidate records incomplete named function coverage without false completion',t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-complex-unresolved-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  fs.mkdirSync(path.join(root,'client'),{recursive:true});
+  const file='client/Main.client.luau';
+  const original=[
+    'local function startQuest()',
+    ' local button = Instance.new("TextButton")',
+    ' button.MouseButton1Click:Connect(function() end)',
+    'end',
+    'local function finishQuest()',
+    ' return 42',
+    'end',''
+  ].join('\n');
+  fs.writeFileSync(path.join(root,file),original);
+  assert.throws(()=>deterministicRobloxNativeRepairCandidate({order:{target:'roblox',goal:'복합 모바일 startQuest finishQuest 함수 수정'},
+    sourceRoot:root,responsibleFiles:[file],candidateValidator:()=>({pass:true})}),error=>{
+      assert.equal(error.vibe2DeterministicSelection.status,'ALL_CANDIDATES_REJECTED');
+      assert.deepEqual(error.vibe2DeterministicSelection.requestedFunctions,['finishQuest','startQuest']);
+      assert.ok(error.vibe2DeterministicSelection.attempts.every(row=>
+        row.status==='REJECTED'&&row.reasonCode==='DETERMINISTIC_FUNCTION_COVERAGE_INCOMPLETE'));
+      assert.deepEqual(error.vibe2DeterministicSelection.attempts[0].comparison.uncoveredFunctions,['finishQuest']);
+      return true;
+    });
+  assert.equal(fs.readFileSync(path.join(root,file),'utf8'),original);
+});
+
+
+// [기능 단위 복합 설계] 자연어에 함수명이 없어도 실제 버튼·카메라 책임 후보를 분리하여 조합한다.
+test('complex source worker combines button and camera responsibilities without repeating one system',t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-repair-systems-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  fs.mkdirSync(path.join(root,'client'),{recursive:true});
+  const paths=['client/InputA.client.luau','client/InputB.client.luau','client/Camera.client.luau'];
+  const before=[
+    'local first=Instance.new("TextButton")\nfirst.MouseButton1Click:Connect(function() end)',
+    'local second=Instance.new("TextButton")\nsecond.MouseButton1Click:Connect(function() end)',
+    'local currentCamera = workspace.CurrentCamera'
+  ];
+  for(let i=0;i<paths.length;i++)fs.writeFileSync(path.join(root,paths[i]),before[i]);
+  const opts={order:{target:'roblox',goal:'복합 버튼 카메라 동시에 복구'},
+    sourceRoot:root,responsibleFiles:paths,candidateValidator:()=>({pass:true})};
+  const selected=deterministicRobloxNativeRepairCandidate(opts);
+  assert.equal(selected.deterministicRobloxNativeRepair,'COMPOSED_SOURCE_GRAPH');
+  assert.deepEqual(selected.deterministicSelection.requestedRepairSystems,['INPUT_BUTTON','CAMERA']);
+  assert.equal(selected.deterministicSelection.selectedComparison.repairSystemCoverage,2);
+  assert.deepEqual(selected.deterministicSelection.selectedComparison.missingRepairSystems,[]);
+  assert.equal(selected.deterministicSelection.scopeComplete,true);
+  assert.equal(selected.edits.length,2);
+  assert.ok(selected.edits.some(edit=>edit.path===paths[2]));
+  assert.equal(selected.edits.filter(edit=>edit.path!==paths[2]).length,1);
+  assert.ok(selected.semanticGrounding.sourceFunctionUnits?.length===2);
+  for(let i=0;i<paths.length;i++)assert.equal(fs.readFileSync(path.join(root,paths[i]),'utf8'),before[i]);
+});
+
+test('complex native repair refuses incomplete requested systems with exact missing evidence',t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-repair-systems-incomplete-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  fs.mkdirSync(path.join(root,'client'),{recursive:true});
+  const file='client/Main.client.luau';
+  const before='local btn=Instance.new("TextButton")\nbtn.MouseButton1Click:Connect(function() end)';
+  fs.writeFileSync(path.join(root,file),before);
+  assert.throws(()=>deterministicRobloxNativeRepairCandidate({
+    order:{target:'roblox',goal:'복합 버튼 카메라 동시에 복구'},
+    sourceRoot:root,responsibleFiles:[file],candidateValidator:()=>({pass:true})
+  }),error=>{
+    assert.equal(error.vibe2DeterministicSelection.status,'ALL_CANDIDATES_REJECTED');
+    assert.ok(error.vibe2DeterministicSelection.attempts.every(row=>
+      row.reasonCode==='DETERMINISTIC_REPAIR_SYSTEM_COVERAGE_INCOMPLETE'));
+    assert.deepEqual(error.vibe2DeterministicSelection.attempts[0].comparison.missingRepairSystems,['CAMERA']);
+    return true;
+  });
+  assert.equal(fs.readFileSync(path.join(root,file),'utf8'),before);
+});
+
+
+// [Vibe5.9 인과 비교] 선언된 수리 레시피가 실제 소스 변화로 뒷받침되는지 확인한다.
+test('native candidate critic records actual button transition without claiming Studio runtime success',t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-causal-button-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  fs.mkdirSync(path.join(root,'client'),{recursive:true});
+  const file='client/Input.client.luau';
+  const original='local button=Instance.new("TextButton")\nbutton.MouseButton1Click:Connect(function() end)\n';
+  fs.writeFileSync(path.join(root,file),original);
+  const candidate=deterministicRobloxNativeRepairCandidate({
+    order:{target:'roblox',goal:'모바일 버튼 조작 복구'},
+    sourceRoot:root,responsibleFiles:[file],candidateValidator:()=>({pass:true})
+  });
+  assert.equal(candidate.deterministicRobloxNativeRepair,'GUI_BUTTON_NATIVE_ACTIVATED');
+  assert.equal(candidate.causalReview.pass,true);
+  assert.equal(candidate.causalReview.observation,'STATIC_SOURCE_ONLY');
+  assert.deepEqual(candidate.causalReview.expectations.map(row=>[row.system,row.sourceEffectObserved]),
+    [['INPUT_BUTTON',true]]);
+  assert.equal(candidate.causalReview.actualRuntimeVerified,false);
+  assert.equal(candidate.causalReview.canonicalQaStillRequired,true);
+  assert.equal(candidate.deterministicSelection.selectedCausalReview.pass,true);
+  assert.equal(fs.readFileSync(path.join(root,file),'utf8'),original);
+});
+
+test('native composed critic verifies camera lifecycle and input effects as separate predictions',t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-causal-composed-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  fs.mkdirSync(path.join(root,'client'),{recursive:true});
+  const button='client/Input.client.luau',camera='client/Camera.client.luau';
+  const orig=[
+    'local btn=Instance.new("TextButton")\nbtn.MouseButton1Click:Connect(function() end)\n',
+    'local currentCamera = workspace.CurrentCamera\n'
+  ];
+  fs.writeFileSync(path.join(root,button),orig[0]);
+  fs.writeFileSync(path.join(root,camera),orig[1]);
+  const candidate=deterministicRobloxNativeRepairCandidate({
+    order:{target:'roblox',goal:'복합 버튼 카메라 동시에 복구'},
+    sourceRoot:root,responsibleFiles:[button,camera],candidateValidator:()=>({pass:true})
+  });
+  assert.equal(candidate.deterministicRobloxNativeRepair,'COMPOSED_SOURCE_GRAPH');
+  assert.equal(candidate.causalReview.pass,true);
+  assert.deepEqual(candidate.causalReview.expectations.map(row=>[row.system,row.sourceEffectObserved]),
+    [['CAMERA',true],['INPUT_BUTTON',true]]);
+  assert.deepEqual(candidate.causalReview.changedFiles.sort(),[button,camera].sort());
+  assert.equal(candidate.causalReview.negativeEffectsNotProven.includes('SAVE_LOAD_UNCHANGED_AT_RUNTIME'),true);
+  assert.equal(candidate.deterministicSelection.scopeComplete,true);
+  for(const [index,file] of [button,camera].entries())assert.equal(fs.readFileSync(path.join(root,file),'utf8'),orig[index]);
+});
+
+
+test('causal critic preserves original ContextActionService callback when native touch is enabled',t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-touch-causal-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  fs.mkdirSync(path.join(root,'client'),{recursive:true});
+  const file='client/Actions.client.luau';
+  const original=[
+    'local ContextActionService = game:GetService("ContextActionService")',
+    'local function onJump(action,state,input)',
+    ' return Enum.ContextActionResult.Pass',
+    'end',
+    'ContextActionService:BindAction("Jump",onJump,false,Enum.KeyCode.Space)',''
+  ].join('\n');
+  fs.writeFileSync(path.join(root,file),original);
+  const candidate=deterministicRobloxNativeRepairCandidate({
+    order:{target:'roblox',goal:'모바일 터치 버튼 조작 연결'},
+    sourceRoot:root,responsibleFiles:[file],candidateValidator:()=>({pass:true})
+  });
+  assert.equal(candidate.deterministicRobloxNativeRepair,'EXISTING_ACTION_NATIVE_TOUCH_BUTTONS');
+  assert.equal(candidate.causalReview.pass,true);
+  assert.deepEqual(candidate.causalReview.expectations.map(row=>[row.system,row.sourceEffectObserved]),
+    [['INPUT_BUTTON',true]]);
+  assert.equal(candidate.edits[0].replace,'ContextActionService:BindAction("Jump",onJump, true,Enum.KeyCode.Space)');
+  assert.equal(fs.readFileSync(path.join(root,file),'utf8'),original);
+});
+
+
+// [실패 기반 자기 교정] 첫 후보의 실제 검증 실패 이후 같은 파일의 또다른 수정이 아닌
+// 독립 책임 파일의 다른 가설을 우선 선택한다. 전체 소스는 쓰지 않는다.
+test('Vibe5.9 causal replanner changes source owner after a verified candidate rejection',t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-causal-replan-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  fs.mkdirSync(path.join(root,'client'),{recursive:true});
+  const first='client/First.client.luau',second='client/Second.client.luau';
+  const originalFirst=[
+    'local function attack()',
+    ' local score=1',
+    'end',
+    'local attackButton=Instance.new("TextButton")',
+    'attackButton.Parent = hud',
+    'local action=Instance.new("TextButton")',
+    'action.MouseButton1Click:Connect(function() end)',''
+  ].join('\n');
+  const longName='other'+'X'.repeat(130);
+  const originalSecond='local '+longName+'=Instance.new("TextButton")\n'
+    +longName+'.MouseButton1Click:Connect(function() end)\n';
+  fs.writeFileSync(path.join(root,first),originalFirst);
+  fs.writeFileSync(path.join(root,second),originalSecond);
+  const opts={order:{target:'roblox',goal:'모바일 버튼 복구'},
+    sourceRoot:root,responsibleFiles:[first,second]};
+  const seen=[];
+  const candidate=deterministicRobloxNativeRepairCandidate({...opts,candidateValidator:c=>{
+    const file=c.edits[0].path;
+    seen.push(file);
+    if(file===first)throw new Error('NATIVE_REPRODUCED_INPUT_FAILURE');
+    return{pass:true,runtimeVerified:false};
+  }});
+  assert.deepEqual(seen,[first,second]);
+  assert.equal(candidate.deterministicSelection.attempts.length,2);
+  assert.equal(candidate.deterministicSelection.replans.length,1);
+  const replan=candidate.deterministicSelection.replans[0];
+  assert.equal(replan.observedFailureCode,'NATIVE_REPRODUCED_INPUT_FAILURE');
+  assert.equal(replan.observedStage,'CANONICAL_CANDIDATE_VALIDATOR_REJECTED');
+  assert.equal(replan.changedStrategy,'ALTERNATIVE_SOURCE_OWNER');
+  assert.deepEqual(replan.nextResponsibleFiles,[second]);
+  assert.equal(replan.qaRequired,true);
+  assert.equal(candidate.deterministicSelection.hypotheses.filter(h=>h.status==='STATIC_AND_CANDIDATE_VALIDATED').length,1);
+  assert.equal(candidate.deterministicSelection.runtimeVerified,false);
+  assert.equal(fs.readFileSync(path.join(root,first),'utf8'),originalFirst);
+  assert.equal(fs.readFileSync(path.join(root,second),'utf8'),originalSecond);
+});
+
+test('Vibe5.9 hypotheses stay unverified without a canonical validator or runtime replay',t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-causal-unknown-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  fs.mkdirSync(path.join(root,'client'),{recursive:true});
+  const file='client/Input.client.luau';
+  fs.writeFileSync(path.join(root,file),
+    'local btn=Instance.new("TextButton")\nbtn.MouseButton1Click:Connect(function() end)');
+  const candidate=deterministicRobloxNativeRepairCandidate({
+    order:{target:'roblox',goal:'모바일 버튼 복구'},sourceRoot:root,responsibleFiles:[file]});
+  assert.equal(candidate.deterministicSelection.status,'SOURCE_GROUNDED_UNVALIDATED');
+  assert.ok(candidate.deterministicSelection.hypotheses.length>=1);
+  assert.ok(candidate.deterministicSelection.hypotheses.every(h=>h.status==='UNTESTED'));
+  assert.equal(candidate.deterministicSelection.replans.length,0);
+  assert.equal(candidate.causalReview.actualRuntimeVerified,false);
+});
+
+
+// [회귀] 후보 검증 중 원본 변경이 감지되면 검증기 결과와 무관하게 즉시 중단한다.
+// 같은 스냅샷에서 다른 파일 후보를 시도하면 새로운 변경을 잘못 덮을 수 있다.
+test('Vibe5.9 blocks stale source revisions after candidate validation',t=>{
+  for(const mode of ['pass','reject','throw']){
+    const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-source-drift-'));
+    t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+    fs.mkdirSync(path.join(root,'client'),{recursive:true});
+    const first='client/First.client.luau',second='client/Second.client.luau';
+    const firstSource=[
+      'local function attack()',
+      ' local score=1',
+      'end',
+      'local attackButton=Instance.new("TextButton")',
+      'attackButton.Parent = hud',
+      'local action=Instance.new("TextButton")',
+      'action.MouseButton1Click:Connect(function() end)',''
+    ].join('\n');
+    const other='other'+'X'.repeat(130);
+    fs.writeFileSync(path.join(root,first),firstSource);
+    fs.writeFileSync(path.join(root,second),
+      'local '+other+'=Instance.new("TextButton")\n'
+      +other+'.MouseButton1Click:Connect(function() end)\n');
+    const attempted=[];
+    assert.throws(()=>deterministicRobloxNativeRepairCandidate({
+      order:{target:'roblox',goal:'모바일 버튼 복구'},
+      sourceRoot:root,responsibleFiles:[first,second],
+      candidateValidator:c=>{
+        attempted.push(c.edits[0].path);
+        fs.appendFileSync(path.join(root,first),'-- external source revision\n');
+        if(mode==='throw')throw new Error('NATIVE_REPRODUCED_INPUT_FAILURE');
+        return {pass:mode==='pass',runtimeVerified:false};
+      }
+    }),error=>{
+      assert.equal(error.message,'DETERMINISTIC_SOURCE_REVISION_CHANGED');
+      assert.equal(error.vibe2DeterministicSelection?.status,'SOURCE_REVISION_CHANGED');
+      assert.equal(error.vibe2DeterministicSelection?.replans?.length,0);
+      assert.equal(error.vibe2DeterministicSelection?.attempts?.length,1);
+      assert.equal(error.vibe2DeterministicSelection?.attempts?.[0]?.reasonCode,
+        'DETERMINISTIC_SOURCE_REVISION_CHANGED');
+      return true;
+    });
+    assert.deepEqual(attempted,[first],mode+' must not continue with a stale candidate');
+  }
+});
+
+
+// [인과 피드백 회귀] 정식 검증기가 반환한 오류 코드만 다음 후보 선택에 전달한다.
+// 임의 문장과 소스 무결성 상태 위장은 일반 거절로 처리하며 런타임 PASS는 선언하지 않는다.
+test('Vibe5.9 validator return codes survive causal replanning without trusted-state spoofing',t=>{
+  const cases=[
+    {label:'reasonCode',feedback:{pass:false,reasonCode:'NATIVE_INPUT_CALLBACK_MISSING'},expected:'NATIVE_INPUT_CALLBACK_MISSING'},
+    {label:'failureCode',feedback:{pass:false,failureCode:'NATIVE_GAME_STATE_NOT_UPDATED'},expected:'NATIVE_GAME_STATE_NOT_UPDATED'},
+    {label:'malformed',feedback:{pass:false,reasonCode:'invalid code: source replaced'},expected:'DETERMINISTIC_CANDIDATE_VALIDATION_NOT_PASSED'},
+    {label:'reserved',feedback:{pass:false,reasonCode:'DETERMINISTIC_SOURCE_REVISION_CHANGED'},expected:'DETERMINISTIC_CANDIDATE_VALIDATION_NOT_PASSED'}
+  ];
+  for(const entry of cases){
+    const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-validator-reason-'));
+    t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+    fs.mkdirSync(path.join(root,'client'),{recursive:true});
+    const first='client/First.client.luau',second='client/Second.client.luau';
+    fs.writeFileSync(path.join(root,first),[
+      'local function attack()',
+      ' local score=1',
+      'end',
+      'local attackButton=Instance.new("TextButton")',
+      'attackButton.Parent = hud',
+      'local action=Instance.new("TextButton")',
+      'action.MouseButton1Click:Connect(function() end)',''
+    ].join('\n'));
+    const other='other'+'X'.repeat(130);
+    fs.writeFileSync(path.join(root,second),
+      'local '+other+'=Instance.new("TextButton")\n'
+      +other+'.MouseButton1Click:Connect(function() end)\n');
+    const inspected=[];
+    const candidate=deterministicRobloxNativeRepairCandidate({
+      order:{target:'roblox',goal:'모바일 버튼 복구'},
+      sourceRoot:root,responsibleFiles:[first,second],
+      candidateValidator:patch=>{
+        inspected.push(patch.edits[0].path);
+        return inspected.length===1?entry.feedback:{pass:true,runtimeVerified:false};
+      }
+    });
+    assert.deepEqual(inspected,[first,second],entry.label);
+    assert.equal(candidate.deterministicSelection.attempts[0].reasonCode,entry.expected,entry.label);
+    assert.equal(candidate.deterministicSelection.replans[0].observedFailureCode,entry.expected,entry.label);
+    assert.equal(candidate.deterministicSelection.replans[0].observedStage,'CANONICAL_CANDIDATE_VALIDATOR_REJECTED');
+    assert.equal(candidate.deterministicSelection.runtimeVerified,false);
+    assert.equal(candidate.deterministicSelection.status,'CANDIDATE_VALIDATED');
+  }
+});
+
+
+// [실제 검증기 예외 경로] 원인 세부 식별자는 다음 가설에 남기되,
+// 오류 원문에 포함된 경로·사적 데이터는 기존 재계획 증거에 복사하지 않는다.
+test('Vibe5.9 captures validator exception subcodes safely',t=>{
+  for(const item of [
+    {message:'ROBLOX_SOURCE_STRUCTURAL_CONTINUITY:MODEL_CONTROL_TOKEN:private/Secret.luau',
+      subcode:'MODEL_CONTROL_TOKEN'},
+    {message:'ROBLOX_SOURCE_STRUCTURAL_CONTINUITY:private/Secret.luau',
+      subcode:null}
+  ]){
+    const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-exception-detail-'));
+    t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+    fs.mkdirSync(path.join(root,'client'),{recursive:true});
+    const first='client/First.client.luau',second='client/Second.client.luau';
+    fs.writeFileSync(path.join(root,first),[
+      'local function attack()',
+      ' local score=1',
+      'end',
+      'local attackButton=Instance.new("TextButton")',
+      'attackButton.Parent = hud',
+      'local action=Instance.new("TextButton")',
+      'action.MouseButton1Click:Connect(function() end)',''
+    ].join('\n'));
+    const other='other'+'X'.repeat(130);
+    fs.writeFileSync(path.join(root,second),
+      'local '+other+'=Instance.new("TextButton")\n'
+      +other+'.MouseButton1Click:Connect(function() end)\n');
+    const observed=[];
+    const result=deterministicRobloxNativeRepairCandidate({
+      order:{target:'roblox',goal:'모바일 버튼 복구'},
+      sourceRoot:root,responsibleFiles:[first,second],
+      candidateValidator:patch=>{
+        observed.push(patch.edits[0].path);
+        if(observed.length===1)throw new Error(item.message);
+        return {pass:true,runtimeVerified:false};
+      }
+    });
+    const replan=result.deterministicSelection.replans[0];
+    assert.deepEqual(observed,[first,second]);
+    assert.equal(result.deterministicSelection.attempts[0].reasonCode,'ROBLOX_SOURCE_STRUCTURAL_CONTINUITY');
+    assert.equal(result.deterministicSelection.attempts[0].failureSubcode,item.subcode);
+    assert.equal(replan.observedFailureSubcode,item.subcode);
+    assert.doesNotMatch(JSON.stringify(result.deterministicSelection),/private\/Secret\.luau/);
+    assert.equal(result.deterministicSelection.runtimeVerified,false);
+  }
+});
+
+
+// [전체 플랫폼] 기존 source/test 예약 범위 안에서만 동일 후보에 두 파일을 요구한다.
+test('source and QA atomic pairing recognizes game-local regression tests without expanding scope',async()=>{
+  const {synchronizedQaPairScope}=await import('../tools/vibe2-source-worker.mjs');
+  for(const [target,source,regression] of [
+    ['roblox','src/Shared/Foo.luau','tests/foo.test.luau'],
+    ['web','game.js','tests/game.test.mjs'],
+    ['unity','Assets/Scripts/Game.cs','Assets/Tests/GameTests.cs'],
+    ['system','tools/engine.mjs','qa/engine.test.mjs']
+  ]){
+    const scope=synchronizedQaPairScope({target,responsibleFiles:[source,regression]});
+    assert.equal(scope.required,true);assert.deepEqual(scope.source,[source]);assert.deepEqual(scope.tests,[regression]);assert.equal(scope.scopeExpanded,false);
+    assert.equal(synchronizedQaPairScope({target,responsibleFiles:[source]}).required,false);
+    assert.equal(synchronizedQaPairScope({target,responsibleFiles:[source,regression],bootstrap:true}).required,false);
+  }
 });

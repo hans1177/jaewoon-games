@@ -7,6 +7,8 @@ on:
     secrets:
       ROBLOX_OPEN_CLOUD_API_KEY:
         required: false
+      ROBLOX_DEPLOY_API_KEY:
+        required: false
     inputs:
       run_studio:
         description: Legacy input; authenticated Studio MCP actual play is required for eligible candidates.
@@ -266,21 +268,39 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # 중앙 4개 문서의 무결성과 실제 헌법·아키텍처 정책 권한을 분리 검증한다.
+          # 현재 공통 검증기의 전체 검증 결과와 실제 문서 지문을 대조한다. 실행·배포 권한은 기존 후속 검사에서만 확정한다.
           node tools/company-shared-context.mjs --output=/tmp/roblox-foundation-worker-context.json
           node tools/company-constitution-enforcer.mjs --phase=roblox-runtime-foundation
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
+          import {createHash} from 'node:crypto';
           import {compileOwnerCanonicalConstitution,compileCentralArchitectureProjection} from './tools/company-shared-context.mjs';
           const integrity=JSON.parse(fs.readFileSync('/tmp/roblox-foundation-worker-context.json','utf8'));
-          if(integrity.pass!==true||integrity.scope!=='RETAINED_FOUR_DOCUMENT_INTEGRITY_ONLY'
-              ||integrity.policyAuthorityVerified!==false||integrity.sourceWriteAuthorized!==false
-              ||integrity.releaseAuthorized!==false)throw new Error('ROBLOX_FOUNDATION_RETAINED_DOCUMENT_INTEGRITY_INVALID');
-          const policy=JSON.parse(fs.readFileSync('company-learning/platform-release-roadmap.json','utf8'));
+          const documents=[
+            ['policy','policySha256','company-learning/platform-release-roadmap.json'],
+            ['logMap','logMapSha256','company-learning/company-log-map.json'],
+            ['architecture','architectureSha256','company-learning/company-architecture-map.json'],
+            ['securityPolicy','securityPolicySha256','company-learning/security-immune-system.json']
+          ];
+          const policy=JSON.parse(fs.readFileSync(documents[0][2],'utf8'));
+          const launchers=policy.developmentLifecycleMachine.sharedWorkerContext.workerLauncherWorkflows;
+          if(integrity.pass!==true||integrity.version!==2||integrity.documentIsCode!==true
+              ||integrity.roadmapSynchronized!==true||integrity.verificationMode==='PINNED_HASH_REUSE'
+              ||integrity.completionAuthority!=='DETERMINISTIC_EVIDENCE_AND_CANONICAL_MACHINE_GATES'
+              ||integrity.policyVersion!==policy.version||!Array.isArray(launchers)||launchers.length===0
+              ||integrity.workerLaunchersValidated!==launchers.length
+              ||policy.finalDevelopmentLock?.status!=='LOCKED'||policy.finalDevelopmentLock?.sequenceLock?.status!=='LOCKED'
+              ||!documents.every(([key,hash,file])=>integrity.files?.[key]===file
+                &&integrity.hashes?.[hash]===createHash('sha256').update(fs.readFileSync(file)).digest('hex')))
+            throw new Error('ROBLOX_FOUNDATION_RETAINED_DOCUMENT_INTEGRITY_INVALID');
           const constitution=compileOwnerCanonicalConstitution(policy);
           const architecture=compileCentralArchitectureProjection(policy);
           if(constitution.valid!==true)throw new Error('ROBLOX_FOUNDATION_CANONICAL_CONSTITUTION_INVALID:'+constitution.errors.join('|'));
           if(architecture.valid!==true)throw new Error('ROBLOX_FOUNDATION_CANONICAL_ARCHITECTURE_INVALID:'+architecture.errors.join('|'));
+          if(integrity.constitution?.fingerprint!==constitution.fingerprint
+              ||integrity.architectureProjection?.valid!==true
+              ||integrity.architectureProjection?.fingerprint!==architecture.fingerprint)
+            throw new Error('ROBLOX_FOUNDATION_COMPILED_CONTEXT_MISMATCH');
           console.log('ROBLOX_FOUNDATION_CANONICAL_CONSTITUTION=VERIFIED:'+constitution.fingerprint);
           console.log('ROBLOX_FOUNDATION_ARCHITECTURE_PROJECTION=VERIFIED:'+architecture.fingerprint);
           NODE
@@ -314,6 +334,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           PUSH_BEFORE: ${{ github.event.before || '' }}
           ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_OPEN_CLOUD_API_KEY }}
+          ROBLOX_DEPLOY_API_KEY: ${{ secrets.ROBLOX_DEPLOY_API_KEY }}
         shell: bash
         run: |
           set -euo pipefail
@@ -325,7 +346,7 @@ jobs:
             fi
           fi
           export TRIGGER_CHANGED="$trigger_changed"
-          test -n "$ROBLOX_OPEN_CLOUD_API_KEY"
+          # [게임별 인증] 키가 없는 게임은 해당 후보에서 정확하게 실패한다.
           git -C ../runtime fetch --no-tags origin "$COMPANY_RUNTIME_BRANCH"
           git -C ../runtime reset --hard "origin/$COMPANY_RUNTIME_BRANCH"
           node --input-type=module <<'NODE'
@@ -464,6 +485,52 @@ jobs:
               console.log('ROBLOX_OPEN_CLOUD_ENGINE_PROBE_SKIPPED_EXACT_EVIDENCE_REUSE='+item.gameId);
               return false;
             }
+            // [반복 429 방지] 검증 완료된 동일 비공개 후보의 비시뮬레이션 진단은
+            // 자동 스캔에서 다시 실행하지 않는다. 실제 서버 실행 증거로 승격하지 않으며
+            // 새 후보와 명시적 게임별 검증은 기존 공식 경로로 실행한다.
+            const exactStudioPlay=item.robloxInternalVibePlayEvidence||{};
+            const cloudImage=item.robloxCloudImageEvidence||{};
+            const exactStudioHeadlessDiagnosticReusable=
+              !requested&&!retryOpenCloudOnly
+              &&c.published===true
+              &&c.sourceRevision===sourceRevision
+              &&c.artifactIdentity===artifactIdentity
+              &&String(c.placeId||'')===String(runtime.placeId||'')
+              &&String(c.universeId||'')===String(runtime.universeId||'')
+              &&Number(c.versionNumber)>0
+              &&Number(runtime.candidateVersionNumber)===Number(c.versionNumber)
+              &&runtime.sourceRevision===sourceRevision
+              &&runtime.artifactIdentity===artifactIdentity
+              &&runtime.authority==='roblox-open-cloud-exact-engine-diagnostic-no-server-claim'
+              &&runtime.engineExecuted===true
+              &&runtime.exactPlace===true
+              &&runtime.exactVersion===true
+              &&runtime.simulationRunning===false
+              &&runtime.serverBootObserved===false
+              &&post.authority==='roblox-internal-studio-single-session-qa'
+              &&post.officialStudioMcpActualPlayPassed===true
+              &&post.sourceRevision===sourceRevision
+              &&post.artifactIdentity===artifactIdentity
+              &&Number(post.candidateVersionNumber)===Number(c.versionNumber)
+              &&exactStudioPlay.pass===true
+              &&exactStudioPlay.actualPlay===true
+              &&exactStudioPlay.officialStudioMcp===true
+              &&exactStudioPlay.localPlaceFile===true
+              &&exactStudioPlay.sourceRevision===sourceRevision
+              &&exactStudioPlay.artifactIdentity===artifactIdentity
+              &&String(exactStudioPlay.placeId||'')===String(c.placeId||'')
+              &&Number(exactStudioPlay.versionNumber)===Number(c.versionNumber)
+              &&cloudImage.imageContentPassed===true
+              &&String(cloudImage.requestContext?.sourceRevision||'')===sourceRevision
+              &&String(cloudImage.requestContext?.artifactIdentity||'')===artifactIdentity
+              &&String(cloudImage.requestContext?.universeId||'')===String(c.universeId||'')
+              &&String(cloudImage.requestContext?.placeId||'')===String(c.placeId||'')
+              &&Number(cloudImage.requestContext?.versionNumber)===Number(c.versionNumber);
+            if(exactStudioHeadlessDiagnosticReusable){
+              console.log('ROBLOX_OPEN_CLOUD_ENGINE_PROBE_SKIPPED_EXACT_NON_SIMULATING_STUDIO_DIAGNOSTIC='+item.gameId
+                +':version='+Number(c.versionNumber)+':F9_SERVER_BOOT_STILL_REQUIRED');
+              return false;
+            }
             return c.published===true&&Number(c.versionNumber)>0&&c.universeId&&c.placeId;
           }).sort((a,b)=>{
             if(!requested)return 0;
@@ -485,19 +552,25 @@ jobs:
               const c=item.robloxRuntimeCandidateEvidence;
               let imageEvidence=null;
               try{
+                // [인증] 마력숲은 배포 전용 키만 사용한다. 이전 계정 키로 대체하지 않는다.
+                const apiKey=item.gameId==='fantasy-survival'
+                  ?process.env.ROBLOX_DEPLOY_API_KEY:process.env.ROBLOX_OPEN_CLOUD_API_KEY;
+                if(!apiKey)throw Error('ROBLOX_REQUIRED_DEPLOY_CREDENTIAL_MISSING:'+item.gameId);
                 const universeKey=String(c.universeId);
-                if(!imageRequests.has(universeKey))imageRequests.set(universeKey,probeRobloxOpenCloudImageEvidence({
-                  universeId:universeKey,apiKey:process.env.ROBLOX_OPEN_CLOUD_API_KEY,
+                // [권한 격리] 공유 유니버스여도 서로 다른 자격의 이미지 검증을 재사용하지 않는다.
+                const cacheKey=(item.gameId==='fantasy-survival'?'DEPLOY:':'LEGACY:')+universeKey;
+                if(!imageRequests.has(cacheKey))imageRequests.set(cacheKey,probeRobloxOpenCloudImageEvidence({
+                  universeId:universeKey,apiKey,
                   networkRetryAttempts:2,networkRetryDelayMs:750,
                 }));
                 const [engineAttempt,imageAttempt]=await Promise.allSettled([
                   probeRobloxOpenCloudEngine({
                     universeId:String(c.universeId),placeId:String(c.placeId),versionNumber:Number(c.versionNumber),
-                    apiKey:process.env.ROBLOX_OPEN_CLOUD_API_KEY,pollIntervalMs:1000,maxPolls:45,
+                    apiKey,pollIntervalMs:1000,maxPolls:45,
                     networkRetryAttempts:3,networkRetryDelayMs:1000,
                     expectedStudioAssetBinding:(item.robloxStudioAssetBindingApplied===true||item.robloxStudioAssetBinding?.required===true)?item.robloxStudioAssetBinding:null,
                   }),
-                  imageRequests.get(universeKey),
+                  imageRequests.get(cacheKey),
                 ]);
                 if(imageAttempt.status==='fulfilled')imageEvidence=imageAttempt.value;
                 else{
@@ -572,6 +645,7 @@ jobs:
           PUSH_BEFORE: ${{ github.event.before || '' }}
           SERVER_DIAGNOSTIC_ENABLED: true
           ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_OPEN_CLOUD_API_KEY }}
+          ROBLOX_DEPLOY_API_KEY: ${{ secrets.ROBLOX_DEPLOY_API_KEY }}
         shell: bash
         run: |
           set -euo pipefail
@@ -589,6 +663,7 @@ jobs:
           import fs from 'node:fs';
           import {
             fetchRobloxRuntimeFoundationEvidence,
+            probeRobloxOpenCloudGameServerObservation,
             validateRobloxRuntimeFoundationEvidence,
             validateRobloxMultiplayerSourceContract,
           } from './tools/company-development-roblox-runtime-foundation.mjs';
@@ -702,6 +777,114 @@ jobs:
           const transientRetryPath='/tmp/roblox-open-cloud-transient-retry-ids';
           const transientRetryIds=new Set(fs.existsSync(transientRetryPath)?fs.readFileSync(transientRetryPath,'utf8').split(/\r?\n/).map(v=>v.trim()).filter(Boolean):[]);
           const engineProbeByGame=new Map((Array.isArray(probeRows)?probeRows:[]).map(row=>[String(row?.gameId||''),row]));
+          const officialServerReadByGame=new Map(); // 동일 실행에서 공식 서버 API 조회를 중복하지 않는다.
+          // [공식 서버 조회] 스튜디오 전투 수리나 품질 상태가 바뀌어도
+          // 동일 비공개 후보의 권한 거부(403) 진단은 독립적으로 처리한다.
+          // 정확한 후보의 읽기 전용 API만 10분마다 재검사하며 F9 게임플레이 게이트는 유지한다.
+          const pendingServerReadCandidates=(q.items||[]).filter(item=>{
+            if(requested&&item.gameId!==requested)return false;
+            const candidate=item.robloxRuntimeCandidateEvidence||{};
+            const prior=item.robloxRuntimeFoundationEvidence||{};
+            const previousRead=prior.officialLiveServerObservation||{};
+            const priorExact=
+              prior.sourceRevision===candidate.sourceRevision
+              &&prior.artifactIdentity===candidate.artifactIdentity
+              &&String(prior.universeId||'')===String(candidate.universeId||'')
+              &&String(prior.placeId||'')===String(candidate.placeId||'')
+              &&Number(prior.candidateVersionNumber)===Number(candidate.versionNumber);
+            const firstPublishedRead=
+              candidate.sourceRevision===String(item.robloxSourceCommit||'')
+              &&candidate.artifactIdentity===String(item.robloxBuildArtifactIdentity||'');
+            const lastAt=Date.parse(String(previousRead.observedAt||''));
+            return serverDiagnosticEnabled
+              &&Boolean(item.gameId==='fantasy-survival'
+                  ?process.env.ROBLOX_DEPLOY_API_KEY:process.env.ROBLOX_OPEN_CLOUD_API_KEY)
+              &&item.robloxFinalReviewPassed!==true
+              &&item.robloxPublicRelease!==true
+              &&candidate.published===true
+              // 현재 게임 소스가 새로 바뀌어도, 발행됐던 비공개 후보의
+              // 소스/파일/플레이스/버전과 이전 진단이 정확히 일치하면 읽기 검증은 가능하다.
+              // 이것을 최신 소스의 F9 통과 또는 서버 실행으로 승격하지 않는다.
+              &&(priorExact||firstPublishedRead)
+              &&/^[1-9][0-9]*$/.test(String(candidate.universeId||''))
+              &&/^[1-9][0-9]*$/.test(String(candidate.placeId||''))
+              &&Number.isSafeInteger(Number(candidate.versionNumber))
+              &&Number(candidate.versionNumber)>0
+              &&(
+                (priorExact&&(
+                  !Number.isFinite(lastAt)
+                  ||(previousRead.permissionDenied===true&&Date.now()-lastAt>=10*60*1000)
+                ))
+                ||(!priorExact&&firstPublishedRead)
+              );
+          }).sort((a,b)=>
+            String(b.robloxRuntimeCandidateEvidence?.publishedAt||'')
+              .localeCompare(String(a.robloxRuntimeCandidateEvidence?.publishedAt||'')));
+          for(const item of pendingServerReadCandidates.slice(0,2)){
+            const candidate=item.robloxRuntimeCandidateEvidence;
+            let observation;
+            try{
+              observation=await probeRobloxOpenCloudGameServerObservation({
+                universeId:String(candidate.universeId),
+                placeId:String(candidate.placeId),
+                versionNumber:Number(candidate.versionNumber),
+                apiKey:item.gameId==='fantasy-survival'
+                    ?process.env.ROBLOX_DEPLOY_API_KEY:process.env.ROBLOX_OPEN_CLOUD_API_KEY,
+              });
+            }catch(error){
+              observation={
+                version:1,universeId:String(candidate.universeId),
+                placeId:String(candidate.placeId),
+                candidateVersionNumber:Number(candidate.versionNumber),
+                observedAt:new Date().toISOString(),available:false,permissionDenied:false,
+                serverInstanceObserved:false,activeServerCount:null,
+                actualGameScriptBootVerified:false,actualPlayerPlayVerified:false,
+                state:'GAME_SERVER_LIST_REQUEST_UNAVAILABLE',
+                error:String(error?.message||error).slice(0,180),
+                authority:'roblox-official-version-scoped-game-server-observation'
+              };
+            }
+            officialServerReadByGame.set(item.gameId,observation);
+            const previousRuntime=item.robloxRuntimeFoundationEvidence||{};
+            const priorExact=
+              previousRuntime.sourceRevision===candidate.sourceRevision
+              &&previousRuntime.artifactIdentity===candidate.artifactIdentity
+              &&String(previousRuntime.universeId||'')===String(candidate.universeId)
+              &&String(previousRuntime.placeId||'')===String(candidate.placeId)
+              &&Number(previousRuntime.candidateVersionNumber)===Number(candidate.versionNumber);
+            // 새 비공개 후보에 진단만 기록한다. 오래된 버전의 F1/엔진 증거는 계승하지 않는다.
+            const exactDiagnostic=priorExact?previousRuntime:{
+              version:3,gameId:item.gameId,
+              sourceRevision:String(candidate.sourceRevision),
+              artifactIdentity:String(candidate.artifactIdentity),
+              artifactRunId:Number(candidate.artifactRunId||0),
+              universeId:String(candidate.universeId),placeId:String(candidate.placeId),
+              candidateVersionNumber:Number(candidate.versionNumber),
+              engineExecuted:false,simulationRunning:false,serverBootObserved:false,
+              actualRuntimeEvidence:false,actualServerRuntimeEvidence:false,
+              actualClientRuntimeEvidence:false,onlineServerStartedVerified:false,
+              state:'OFFICIAL_PRIVATE_SERVER_READ_DIAGNOSTIC_ONLY',
+              authority:'roblox-official-exact-private-server-read-only'
+            };
+            item.robloxRuntimeFoundationEvidence={
+              ...exactDiagnostic,officialLiveServerObservation:observation,
+            };
+            item.updatedAt=new Date().toISOString();
+            changed=true;
+            console.log('ROBLOX_PENDING_EXACT_SERVER_READ='+item.gameId
+              +':version='+Number(candidate.versionNumber)
+              +':state='+observation.state
+              +':http='+(observation.status??'UNKNOWN')
+              +':category='+(observation.accessFailureCategory||'NOT_CLASSIFIED')
+              +':readScope='+(observation.readScopeCrosscheck?.state||'NOT_CHECKED')
+              +':keyAudit='+(observation.keyScopeAudit?.state||'NOT_CHECKED')
+              +':active='+(observation.activeServerCount??'UNKNOWN')
+              +':source='+(
+                candidate.sourceRevision===item.robloxSourceCommit
+                &&candidate.artifactIdentity===item.robloxBuildArtifactIdentity
+                  ?'CURRENT':'STALE_PRIVATE_CANDIDATE')
+              +':F9_GAMEPLAY_GATE_UNCHANGED');
+          }
           const candidates=(q.items||[]).filter(item=>{
             if(requested&&item.gameId!==requested)return false;
             if(transientRetryIds.has(item.gameId)){
@@ -803,7 +986,21 @@ jobs:
               clientSource:readLuauTree(root+'/client'),
             });
           };
-          const queueStudioFollowupIfEligible=()=>{}; // Local execution disabled by cloud-only authority.
+          // [스튜디오 자동재검증] 기존 정확 아티팩트 플래너의 선정 결과만 후속 요청한다.
+          // 별도 승인 경로·임시 후보 선택기를 만들지 않으며, 게임 데이터/인증을 변경하지 않는다.
+          const queueStudioFollowupIfEligible=item=>{
+            const gameId=String(item.gameId||'').trim();
+            const candidate=item.robloxRuntimeCandidateEvidence||{};
+            if(!/^[a-z0-9][a-z0-9-]{1,48}$/.test(gameId)||candidate.published!==true)return;
+            const selected=planLocalStudioCandidates({
+              queue:{items:[item]},roadmap,requestedGameId:gameId,repoRoot:process.cwd()
+            }).include||[];
+            const sourceRevision=String(item.robloxSourceCommit||'').trim();
+            const artifactIdentity=String(item.robloxBuildArtifactIdentity||'').trim();
+            if(selected.some(row=>row.gameId===gameId&&row.sourceRevision===sourceRevision
+              &&row.artifactIdentity===artifactIdentity
+              &&Number(row.versionNumber)===Number(candidate.versionNumber)))studioFollowupIds.push(gameId);
+          };
 
           for(const item of candidates){
             const candidate=candidateForItem(item);
@@ -965,8 +1162,11 @@ jobs:
               &&priorMultiplayer.artifactIdentity===artifactIdentity
             );
             const exactMultiplayerValidationReusable=exactPriorMultiplayerValidation||staticMultiplayerCodePass;
+            // [공식 Studio 실제 플레이] 별도 Cloud 구조 진단과 독립적으로
+            // 정확한 원본/아티팩트/게시 버전의 재현 증거만 내부 QA에 사용한다.
+            // F1 서버 실측 및 F9 최종 게이트는 이 검증으로 통과 처리하지 않는다.
             const exactStudioInternalValidation=
-              !cloudApiOnly&&studioPlay.pass===true
+              studioPlay.pass===true
               &&studioPlay.actualPlay===true
               &&studioPlay.runtimeVerified===true
               &&studioPlay.officialStudioMcp===true
@@ -976,6 +1176,11 @@ jobs:
               &&studioPlay.sourceRevision===sourceRevision
               &&studioPlay.artifactIdentity===artifactIdentity
               &&Number(studioPlay.versionNumber)===Number(candidate.versionNumber)
+              &&studioPlay.currentSourceArtifactBinding===true
+              &&studioPlay.publishedCandidateCrossCheckPassed===true
+              &&studioPlay.scenarioCoveragePass===true
+              &&studioPlay.functionalChainEvidence?.runtimeVerified===true
+              &&Array.isArray(studioPlay.errors)&&studioPlay.errors.length===0
               &&Number(studioPlay.runtimeSummary?.consoleErrorCount||0)===0;
             const exactExternalRuntimeEvidenceReusable=
               item.robloxRuntimeFoundationPassed===true
@@ -1038,7 +1243,9 @@ jobs:
               continue;
             }
 
-            if(!serverDiagnosticEnabled){
+            // [중복 대기 해소] 비시뮬레이션 Cloud 조회가 별도 검사로 남아 있어도
+            // 이미 실행/검증된 정확한 Studio 게임 플레이의 내부 QA는 정상 수용한다.
+            if(!serverDiagnosticEnabled||exactStudioInternalValidation){
               if(!exactStudioInternalValidation){
                 queueStudioFollowupIfEligible(item);
                 item.robloxRuntimeFoundationPassed=false;
@@ -1053,6 +1260,84 @@ jobs:
                 continue;
               }
 
+              // [진단/실행 분리] Open Cloud 200은 서버 시뮬레이션 증거가 아니다.
+              // Studio 실제 플레이를 재사용할 때도 최신 공식 엔진 조회 결과를 정확한 후보에 기록하고
+              // 과거 429 진단을 그대로 노출하지 않는다. F1/F9 실서버 승인은 여기서 하지 않는다.
+              const studioCloudDiagnostic=engineProbeByGame.get(item.gameId);
+              let officialLiveServers=officialServerReadByGame.get(item.gameId)||null;
+              if(!officialLiveServers){
+                try{
+                  officialLiveServers=await probeRobloxOpenCloudGameServerObservation({
+                  universeId:String(candidate.universeId),
+                  placeId:String(candidate.placeId),
+                  versionNumber:Number(candidate.versionNumber),
+                  apiKey:item.gameId==='fantasy-survival'
+                    ?process.env.ROBLOX_DEPLOY_API_KEY:process.env.ROBLOX_OPEN_CLOUD_API_KEY,
+                });
+              }catch(error){
+                officialLiveServers={
+                  version:1,available:false,permissionDenied:false,
+                  serverInstanceObserved:false,actualGameScriptBootVerified:false,
+                  state:'GAME_SERVER_LIST_REQUEST_UNAVAILABLE',
+                  error:String(error?.message||error).slice(0,180),
+                  authority:'roblox-official-version-scoped-game-server-observation',
+                };
+              }
+              }
+              console.log('ROBLOX_OFFICIAL_EXACT_VERSION_SERVER_LIST='+item.gameId
+                +':version='+Number(candidate.versionNumber)
+                +':state='+officialLiveServers.state
+                +':category='+(officialLiveServers.accessFailureCategory||'NOT_CLASSIFIED')
+                +':readScope='+(officialLiveServers.readScopeCrosscheck?.state||'NOT_CHECKED')
+                +':keyAudit='+(officialLiveServers.keyScopeAudit?.state||'NOT_CHECKED')
+                +':active='+(officialLiveServers.activeServerCount??'UNKNOWN'));
+              // 정확한 후보의 관측 결과를 429 등 신규 Luau 작업 실패와 독립적으로 보존한다.
+              const previousRuntime=item.robloxRuntimeFoundationEvidence||{};
+              if(previousRuntime.sourceRevision===sourceRevision
+                &&previousRuntime.artifactIdentity===artifactIdentity
+                &&String(previousRuntime.universeId||'')===String(candidate.universeId)
+                &&String(previousRuntime.placeId||'')===String(candidate.placeId)
+                &&Number(previousRuntime.candidateVersionNumber)===Number(candidate.versionNumber)){
+                item.robloxRuntimeFoundationEvidence={
+                  ...previousRuntime,officialLiveServerObservation:officialLiveServers,
+                };
+                changed=true;
+              }
+              if(studioCloudDiagnostic?.engineExecuted===true
+                &&studioCloudDiagnostic.exactPlace===true
+                &&studioCloudDiagnostic.exactVersion===true
+                &&studioCloudDiagnostic.persistentFailure!==true
+                &&Number(studioCloudDiagnostic.versionNumber)===Number(candidate.versionNumber)){
+                const simulationObserved=studioCloudDiagnostic.simulationRunning===true;
+                const serverBootObserved=simulationObserved&&studioCloudDiagnostic.serverBootObserved===true;
+                const diagnostic={
+                  version:3,gameId:item.gameId,sourceRevision,artifactIdentity,
+                  artifactRunId:Number(candidate.artifactRunId||0),
+                  universeId:String(candidate.universeId),placeId:String(candidate.placeId),
+                  candidateVersionNumber:Number(candidate.versionNumber),
+                  engineExecuted:true,exactGame:true,exactPlace:true,exactVersion:true,
+                  exactEngineVersion:true,validationProvider:'ROBLOX_OFFICIAL_CLOUD_API_ONLY',
+                  simulationRunning:simulationObserved,serverBootObserved,
+                  serverBootEvidence:studioCloudDiagnostic.serverBootEvidence||null,
+                  openCloudWorldEvidence:studioCloudDiagnostic.worldEvidence||null,
+                  openCloudImageEvidence:studioCloudDiagnostic.imageEvidence||null,
+                  officialLiveServerObservation:officialLiveServers,
+                  serverInstanceObserved:officialLiveServers?.serverInstanceObserved===true,
+                  actualRuntimeEvidence:false,actualServerRuntimeEvidence:false,
+                  actualClientRuntimeEvidence:false,onlineServerStartedVerified:false,
+                  internalStudioValidationOnly:true,
+                  state:serverBootObserved?'ENGINE_TASK_SERVER_BOOT_MARKER_ONLY':'ENGINE_TASK_ONLY_NO_ONLINE_SERVER',
+                  observedAt:stamp,workflowRunId:Number(process.env.GITHUB_RUN_ID||0),
+                  authority:'roblox-open-cloud-exact-engine-diagnostic-no-server-claim'
+                };
+                item.robloxRuntimeFoundationEvidence=diagnostic;
+                item.robloxCloudImageEvidence=studioCloudDiagnostic.imageEvidence||null;
+                console.log('ROBLOX_EXACT_ENGINE_DIAGNOSTIC_NO_SERVER_CLAIM='+
+                  item.gameId+':version='+Number(candidate.versionNumber)+
+                  ':simulation='+(simulationObserved?'YES':'NO')+
+                  ':cloudImage='+(studioCloudDiagnostic.imageEvidence?.imageContentPassed===true?'VERIFIED':'PENDING'));
+                changed=true;
+              }
               const multiplayerValidationPassed=multiplayer.known===true
                 &&(multiplayer.required!==true||item.robloxMultiplayerQaPassed===true||exactMultiplayerValidationReusable);
               if(multiplayer.required===true&&staticMultiplayerCodePass){
@@ -1157,7 +1442,9 @@ jobs:
               continue;
             }
 
-            if(!process.env.ROBLOX_OPEN_CLOUD_API_KEY)throw new Error('ROBLOX_OPEN_CLOUD_API_KEY_REQUIRED_FOR_RUNTIME_VALIDATION');
+            if(!(item.gameId==='fantasy-survival'
+              ?process.env.ROBLOX_DEPLOY_API_KEY:process.env.ROBLOX_OPEN_CLOUD_API_KEY))
+              throw new Error('ROBLOX_REQUIRED_DEPLOY_CREDENTIAL_MISSING:'+item.gameId);
             const engineProbe=engineProbeByGame.get(item.gameId);
             if(engineProbe?.persistentFailure===true){
               const infrastructureOnly=transientProbeFailure(engineProbe);
@@ -1316,7 +1603,8 @@ jobs:
             try{
               sentinel=await fetchRobloxRuntimeFoundationEvidence({
                 universeId:String(candidate.universeId),
-                apiKey:process.env.ROBLOX_OPEN_CLOUD_API_KEY,
+                apiKey:item.gameId==='fantasy-survival'
+                    ?process.env.ROBLOX_DEPLOY_API_KEY:process.env.ROBLOX_OPEN_CLOUD_API_KEY,
               });
             }catch(error){
               const message=String(error?.message||error);
@@ -2281,22 +2569,44 @@ jobs:
           echo "ROBLOX_F9_EXACT_DEDUPED_COUNT=$deduped_count"
 
       - name: Dispatch exact Studio MCP follow-up after new runtime foundation evidence
-        # Avoid unauthenticated automatic fanout; authenticated exact-game execution uses the existing planner.
-        if: ${{ false }} # EXPLICIT_AUTHENTICATED_STUDIO_OPT_IN_ONLY
+        # [자동복구] 검증된 정확 후보만 재요청. 기존 인증 실행기를 우회하지 않는다.
+        if: ${{ !cancelled() && inputs.candidate_context == '' }}
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          test -f /tmp/roblox-studio-followup-ids || exit 0
+          test -s /tmp/roblox-studio-followup-ids || { echo 'ROBLOX_STUDIO_MCP_POST_FOUNDATION_DISPATCH=NO_EXACT_CANDIDATE'; exit 0; }
+          sort -u /tmp/roblox-studio-followup-ids -o /tmp/roblox-studio-followup-ids
+          # A failed inventory read must not create duplicate Windows Studio jobs.
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/company-development-roblox-post-runtime-qa.yml/runs?per_page=100" > /tmp/roblox-studio-active-runs.json
           dispatch_count=0
+          deduped_count=0
           while read -r id; do
-            [ -n "$id" ] || continue
+            [[ "$id" =~ ^[a-z0-9][a-z0-9-]{1,48}$ ]] || { echo "ROBLOX_STUDIO_MCP_INVALID_GAME_ID"; exit 1; }
+            current_active="$(GAME_ID="$id" CURRENT_RUN_ID="$GITHUB_RUN_ID" node <<'NODE'
+          const fs=require('fs');
+          const runs=JSON.parse(fs.readFileSync('/tmp/roblox-studio-active-runs.json','utf8')).workflow_runs||[];
+          const statuses=new Set(['queued','pending','requested','waiting','in_progress']);
+          const title='Roblox runtime foundation QA · '+process.env.GAME_ID;
+          const own=String(process.env.CURRENT_RUN_ID||'');
+          process.stdout.write(runs.some(row=>String(row.id)!==own
+            &&statuses.has(String(row.status||'').toLowerCase())
+            &&String(row.display_title||'')===title)?'yes':'no');
+          NODE
+            )"
+            if [ "$current_active" = yes ]; then
+              deduped_count=$((deduped_count+1))
+              echo "ROBLOX_STUDIO_MCP_POST_FOUNDATION_DISPATCH=DEDUPED_ACTIVE:$id"
+              continue
+            fi
             gh workflow run company-development-roblox-post-runtime-qa.yml --repo "$GITHUB_REPOSITORY" --ref main -f game_id="$id" -f run_studio=true
             dispatch_count=$((dispatch_count+1))
-            echo "ROBLOX_STUDIO_MCP_POST_FOUNDATION_DISPATCH=$id"
+            echo "ROBLOX_STUDIO_MCP_POST_FOUNDATION_DISPATCH=REQUESTED_AUTHENTICATED_STUDIO:$id"
           done < /tmp/roblox-studio-followup-ids
           echo "ROBLOX_STUDIO_MCP_POST_FOUNDATION_DISPATCH_COUNT=$dispatch_count"
+          echo "ROBLOX_STUDIO_MCP_POST_FOUNDATION_DEDUPED_COUNT=$deduped_count"
+          echo 'ROBLOX_STUDIO_MCP_REAL_PLAY_STILL_REQUIRED=YES'
 
       - name: Enforce persistent Open Cloud probe failures after evidence persistence
         shell: bash
@@ -2328,13 +2638,13 @@ jobs:
     # A skipped job is never Studio actual-play PASS.
     # On an official Studio executor repair, refresh pending old-control jobs on current main.
     # 계획과 실행은 요청 시점의 동일한 제어 리비전을 사용한다.
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && (inputs.game_id == '' || inputs.game_id == 'mare-essentia') }}
     name: plan exact local Studio MCP playtests for earliest eligible artifacts
     concurrency:
       group: roblox-studio-mcp-plan-${{ github.run_id }}
       cancel-in-progress: false
-    runs-on: ubuntu-slim
-    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       count: ${{ steps.plan.outputs.count }}
@@ -2468,7 +2778,7 @@ jobs:
           const plan=JSON.parse(fs.readFileSync(process.env.PLAN_OUTPUT,'utf8'));
           const rawInclude=Array.isArray(plan.include)?plan.include:[];
           const workflowRunId=String(process.env.GITHUB_RUN_ID||'').trim();
-          const include=rawInclude.map(row=>({
+          const include=rawInclude.filter(row=>row.gameId==='mare-essentia').map(row=>({
             ...row,
             sessionId:[workflowRunId,String(row.gameId||''),Number(row.artifactRunId||0),Number(row.versionNumber||0)].join(':')
           }));
@@ -2479,6 +2789,75 @@ jobs:
           console.log('ROBLOX_STUDIO_MCP_PLAN_RUNNER=HOSTED_CONTROL');
           console.log('ROBLOX_STUDIO_SHARED_HOST_CONSUMED_BY_PLANNER=NO');
           NODE
+
+      # Prepare the same exact candidate on a hosted runner before reserving the desktop.
+      - name: Prepare exact Place artifacts on hosted runner
+        if: steps.plan.outputs.count != '0'
+        working-directory: main
+        env:
+          PLANNED_MATRIX: ${{ steps.plan.outputs.matrix }}
+          CANDIDATE_CONTEXT: ${{ inputs.candidate_context }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          prepared="$RUNNER_TEMP/studio-prepared-places"
+          mkdir -p "$prepared"
+          rows="$RUNNER_TEMP/studio-prepared-rows.tsv"
+          node <<'NODE' > "$rows"
+          const m=JSON.parse(process.env.PLANNED_MATRIX);
+          for(const row of m.include||[]){
+            if(!/^[a-zA-Z0-9_-]+$/.test(row.gameId)||!Number.isSafeInteger(Number(row.artifactRunId))||Number(row.artifactRunId)<=0||!/^sha256:[a-f0-9]{64}$/.test(row.artifactIdentity)||!/^[a-f0-9]{40}$/.test(row.sourceRevision))throw Error('invalid Studio candidate identity');
+            console.log([row.gameId,row.artifactRunId,row.artifactIdentity,row.sourceRevision].join('\t'));
+          }
+          NODE
+          while IFS=$'\t' read -r game run identity revision; do
+            scratch="$RUNNER_TEMP/studio-prepare-$game"
+            mkdir -p "$scratch" "$prepared/$game"
+            if ! gh run download "$run" --repo "$GITHUB_REPOSITORY" --name "development-roblox-package-$game" --dir "$scratch"; then
+              if [ -n "$CANDIDATE_CONTEXT" ]; then
+                echo "ROBLOX_STUDIO_CANDIDATE_ARTIFACT_UNAVAILABLE=$game"
+                exit 1
+              fi
+              rm -rf -- "$scratch"
+              mkdir -p "$scratch"
+              metadata="$(GAME_ID="$game" node -e 'const q=require("../runtime/development-queue.json");const row=(q.items||[]).find(x=>x.gameId===process.env.GAME_ID);if(!row)process.exit(2);const source=row.robloxProjectPath||row.targetSourcePath||("roblox-games/"+row.gameId);const baseline=row.designBaselineSource||"";if(!source||!baseline)process.exit(2);process.stdout.write(JSON.stringify({source,baseline}));')"
+              source_path="$(jq -er .source <<< "$metadata")"
+              baseline_source="$(jq -er .baseline <<< "$metadata")"
+              baseline="$(realpath "../runtime/$baseline_source")"
+              [[ "$baseline" == "$(realpath ../runtime)/"* ]] && test -f "$baseline"
+              git fetch --no-tags origin "$revision"
+              rojo_root="$RUNNER_TEMP/studio-prepared-rojo"
+              if [ ! -x "$rojo_root/rojo" ]; then
+                mkdir -p "$rojo_root"
+                curl -fsSL --retry 3 --retry-delay 2 -o "$rojo_root/rojo.zip" https://github.com/rojo-rbx/rojo/releases/download/v7.7.0/rojo-7.7.0-linux-x86_64.zip
+                echo "22503e5839864f9d7c2171c48b536fc229f2cc4d8774c9cc149f60941d864073  $rojo_root/rojo.zip" | sha256sum -c -
+                unzip -oq "$rojo_root/rojo.zip" -d "$rojo_root"
+                chmod +x "$rojo_root/rojo"
+              fi
+              node tools/company-development-roblox-package.mjs --repo-root=. --game-id="$game" --source-path="$source_path" --source-revision="$revision" --baseline="$baseline" --rojo="$rojo_root/rojo" --output-dir="$scratch" --evidence="$scratch/build.json"
+              rebuilt="$(jq -er .artifactIdentity "$scratch/build.json")"
+              test "$rebuilt" = "$identity" || { echo "ROBLOX_STUDIO_CLOUD_REBUILD_IDENTITY_MISMATCH=$game"; exit 1; }
+              echo "ROBLOX_STUDIO_MCP_ARTIFACT_SOURCE=DETERMINISTIC_EXACT_HASH_MATCH:$game"
+            fi
+            mapfile -d '' places < <(find "$scratch" -type f \( -name '*.rbxl' -o -name '*.rbxlx' \) -print0)
+            test "${#places[@]}" -eq 1 || { echo "ROBLOX_STUDIO_CLOUD_PLACE_COUNT_INVALID=$game"; exit 1; }
+            actual="sha256:$(sha256sum "${places[0]}" | cut -d ' ' -f 1)"
+            test "$actual" = "$identity" || { echo "ROBLOX_STUDIO_CLOUD_PLACE_HASH_MISMATCH=$game"; exit 1; }
+            node tools/company-development-roblox-studio-local-play.mjs --mode=validate-place "--place=${places[0]}"
+            cp -- "${places[0]}" "$prepared/$game/"
+            echo "ROBLOX_STUDIO_CLOUD_PREPARED=$game:$revision:$identity"
+          done < "$rows"
+
+      - name: Upload exact cloud-prepared Studio Places
+        if: steps.plan.outputs.count != '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-prepared-exact-places-${{ inputs.candidate_context || inputs.game_id || 'canonical' }}
+          path: ${{ runner.temp }}/studio-prepared-places
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
 
       - name: Report Studio-first deployment prerequisites
         if: steps.plan.outputs.count != '0'
@@ -3054,95 +3433,26 @@ jobs:
           Write-Host 'ROBLOX_PLAYER_AUTOMATION=NO'
           Write-Host 'ROBLOX_UNDOCUMENTED_STUDIO_CLI_AUTOMATION=NO'
 
-      - name: Download exact immutable Roblox build artifact
-        id: artifact_download
-        continue-on-error: true
+      - name: Download exact cloud-prepared Studio Place
         if: steps.mcp_preflight.outputs.setting_blocked != 'true'
         uses: actions/download-artifact@v4
         with:
-          name: development-roblox-package-${{ matrix.gameId }}
+          name: studio-prepared-exact-places-${{ inputs.candidate_context || inputs.game_id || 'canonical' }}
           path: ${{ env.VIBE2_STUDIO_PACKAGE_ROOT }}
-          github-token: ${{ github.token }}
-          repository: ${{ github.repository }}
-          run-id: ${{ matrix.artifactRunId }}
-
-      - name: Rebuild byte-identical exact artifact when GitHub artifact API is unavailable
-        if: inputs.candidate_context == '' && steps.mcp_preflight.outputs.setting_blocked != 'true' && steps.artifact_download.outcome != 'success'
-        shell: powershell -NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -Command ". '{0}'"
-        env:
-          GAME_ID: ${{ matrix.gameId }}
-          SOURCE_REVISION: ${{ matrix.sourceRevision }}
-          EXPECTED_ARTIFACT: ${{ matrix.artifactIdentity }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $root = $env:VIBE2_STUDIO_PACKAGE_ROOT
-          if ([string]::IsNullOrWhiteSpace($root)) { throw 'Isolated Studio package directory missing' }
-          Remove-Item -Recurse -Force $root -ErrorAction SilentlyContinue
-          $packageDir = Join-Path $root 'packages'
-          $evidenceDir = Join-Path $root 'results'
-          New-Item -ItemType Directory -Force -Path $packageDir,$evidenceDir | Out-Null
-
-          $metadataJson = & node -e "const fs=require('fs');const q=JSON.parse(fs.readFileSync(process.argv[1],'utf8').replace(/^\\uFEFF/,''));const row=(q.items||[]).find(x=>x.gameId===process.argv[2]);if(!row)process.exit(2);const sourcePath=row.robloxProjectPath||row.targetSourcePath||('roblox-games/'+row.gameId);const baselineSource=row.designBaselineSource||'';process.stdout.write(JSON.stringify({sourcePath,baselineSource}));" 'runtime/development-queue.json' $env:GAME_ID
-          if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($metadataJson)) { throw 'Studio MCP exact rebuild metadata lookup failed' }
-          $metadata = $metadataJson | ConvertFrom-Json
-          $sourcePath = [string]$metadata.sourcePath
-          $baselineSource = [string]$metadata.baselineSource
-          if ([string]::IsNullOrWhiteSpace($sourcePath) -or [string]::IsNullOrWhiteSpace($baselineSource)) {
-            throw 'Studio MCP exact rebuild source or baseline metadata missing'
-          }
-
-          git -C main fetch --no-tags origin $env:SOURCE_REVISION
-          if ($LASTEXITCODE -ne 0) { throw 'Studio MCP exact source revision fetch failed' }
-
-          $baseline = Join-Path (Resolve-Path 'runtime').Path $baselineSource
-          if (-not (Test-Path $baseline)) { throw "Studio MCP exact rebuild baseline missing: $baselineSource" }
-
-          $rojoZip = Join-Path $env:RUNNER_TEMP 'rojo-7.7.0-windows-x86_64.zip'
-          $rojoDir = Join-Path $env:RUNNER_TEMP 'rojo-7.7.0-windows-x86_64'
-          Remove-Item -Recurse -Force $rojoDir -ErrorAction SilentlyContinue
-          New-Item -ItemType Directory -Force -Path $rojoDir | Out-Null
-          & curl.exe -fL --retry 3 --retry-delay 2 -o $rojoZip 'https://github.com/rojo-rbx/rojo/releases/download/v7.7.0/rojo-7.7.0-windows-x86_64.zip'
-          if ($LASTEXITCODE -ne 0) { throw 'Pinned Windows Rojo download failed' }
-          $rojoZipHash = (Get-FileHash -Path $rojoZip -Algorithm SHA256).Hash.ToLowerInvariant()
-          if ($rojoZipHash -ne '2179c44862a10ecbd725bdfeb4abc64e16dc4aad9b6c8f3e1a7c46a87280b949') {
-            throw "Pinned Windows Rojo SHA256 mismatch: $rojoZipHash"
-          }
-          Expand-Archive -Path $rojoZip -DestinationPath $rojoDir -Force
-          $rojo = Get-ChildItem -Path $rojoDir -Recurse -File -Filter 'rojo.exe' | Select-Object -ExpandProperty FullName -First 1
-          if (-not $rojo) { throw 'Pinned Windows Rojo executable missing after extraction' }
-
-          $buildEvidence = Join-Path $evidenceDir 'build.json'
-          $buildArgs = @(
-            '--repo-root=main',
-            "--game-id=$env:GAME_ID",
-            "--source-path=$sourcePath",
-            "--source-revision=$env:SOURCE_REVISION",
-            "--baseline=$baseline",
-            "--rojo=$rojo",
-            "--output-dir=$packageDir",
-            "--evidence=$buildEvidence"
-          )
-          & node 'main/tools/company-development-roblox-package.mjs' @buildArgs
-          if ($LASTEXITCODE -ne 0) { throw 'Studio MCP exact artifact deterministic rebuild failed' }
-
-          $rebuilt = (& node -e "const e=require(process.argv[1]);process.stdout.write(String(e.artifactIdentity||''));" $buildEvidence).Trim().ToLowerInvariant()
-          $expected = ([string]$env:EXPECTED_ARTIFACT).Trim().ToLowerInvariant()
-          if ($rebuilt -ne $expected) { throw "Studio MCP exact rebuild identity mismatch: $rebuilt != $expected" }
-
-          Write-Host "ROBLOX_STUDIO_MCP_ARTIFACT_REBUILD=PASS:$rebuilt"
-          Write-Host 'ROBLOX_STUDIO_MCP_ARTIFACT_SOURCE=DETERMINISTIC_EXACT_HASH_MATCH'
-          Write-Host 'ROBLOX_STUDIO_MCP_ARTIFACT_API_FALLBACK=NO_GAMEPLAY_OR_RUNTIME_BYPASS'
 
       - name: Bind and open exact local Place artifact
         if: steps.mcp_preflight.outputs.setting_blocked != 'true'
         shell: powershell -NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -Command ". '{0}'"
         env:
           EXPECTED_ARTIFACT: ${{ matrix.artifactIdentity }}
+          STUDIO_PREPARED_GAME_ID: ${{ matrix.gameId }}
         run: |
           $ErrorActionPreference = 'Stop'
           $root = $env:VIBE2_STUDIO_PACKAGE_ROOT
           if ([string]::IsNullOrWhiteSpace($root)) { throw 'Isolated Studio package directory missing' }
-          $places = @(Get-ChildItem -Path $root -Recurse -File | Where-Object { $_.Extension -in @('.rbxl','.rbxlx') })
+          $gameRoot = Join-Path $root $env:STUDIO_PREPARED_GAME_ID
+          if ($env:STUDIO_PREPARED_GAME_ID -notmatch '^[a-zA-Z0-9_-]+$' -or -not (Test-Path -LiteralPath $gameRoot -PathType Container)) { throw 'Exact cloud-prepared Studio game directory missing' }
+          $places = @(Get-ChildItem -LiteralPath $gameRoot -Recurse -File | Where-Object { $_.Extension -in @('.rbxl','.rbxlx') })
           if ($places.Count -ne 1) { throw "Expected exactly one local Place artifact, found $($places.Count)" }
           $hash = (Get-FileHash -Path $places[0].FullName -Algorithm SHA256).Hash.ToLowerInvariant()
           $expected = ([string]$env:EXPECTED_ARTIFACT).ToLowerInvariant()
@@ -3588,9 +3898,11 @@ jobs:
         shell: powershell -NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -Command ". '{0}'"
         run: |
           $ErrorActionPreference='Stop'
-          $queue=Get-Content -LiteralPath 'runtime/development-queue.json' -Raw | ConvertFrom-Json
-          $item=@($queue.items | Where-Object { $_.gameId -eq $env:GAME_ID }) | Select-Object -First 1
-          if (-not $item) { throw 'ROBLOX_STUDIO_F9_GAME_MISSING' }
+          # [F9 실제 플레이 인계] 대형 큐를 Windows PowerShell 5.1로 통째로 역직렬화하지 않는다.
+          # 같은 원본 큐에서 현재 게임의 인증 증거만 추출하고 기존 F9 조건을 그대로 검증한다.
+          $proofJson = & node -e "const fs=require('fs');const q=JSON.parse(fs.readFileSync('runtime/development-queue.json','utf8').replace(/^\uFEFF/,''));const row=(q.items||[]).find(x=>x.gameId===process.env.GAME_ID);if(!row){process.exit(2)}const e=row.robloxInternalVibePlayEvidence||{};process.stdout.write(JSON.stringify({robloxSourceCommit:row.robloxSourceCommit,robloxBuildArtifactIdentity:row.robloxBuildArtifactIdentity,robloxRuntimePassed:row.robloxRuntimePassed,robloxIndependentQaPassed:row.robloxIndependentQaPassed,robloxRegressionPassed:row.robloxRegressionPassed,robloxInternalVibePlayEvidence:{pass:e.pass,actualPlay:e.actualPlay,runtimeVerified:e.runtimeVerified,officialStudioMcp:e.officialStudioMcp,localPlaceFile:e.localPlaceFile,sourceRevision:e.sourceRevision,artifactIdentity:e.artifactIdentity}}))"
+          if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($proofJson)) { throw 'ROBLOX_STUDIO_F9_GAME_MISSING_OR_QUEUE_READ_FAILED' }
+          $item=$proofJson | ConvertFrom-Json
           $e=$item.robloxInternalVibePlayEvidence
           if ($e.pass -ne $true -or $e.actualPlay -ne $true -or $e.runtimeVerified -ne $true -or
               $e.officialStudioMcp -ne $true -or $e.localPlaceFile -ne $true -or
@@ -3604,6 +3916,34 @@ jobs:
           } else {
             Write-Host "ROBLOX_STUDIO_MCP_F9_AWAITING_CLOUD=$env:GAME_ID"
           }
+
+      - name: Publish Studio captures to review branch
+        if: always()
+        continue-on-error: true
+        shell: powershell -NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -Command ". '{0}'"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GAME_ID: ${{ matrix.gameId }}
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $src = Join-Path $env:RUNNER_TEMP 'studio-captures'
+          if (-not (Test-Path -LiteralPath $src)) { Write-Host 'CAPTURES_NONE'; exit 0 }
+          $dst = Join-Path $env:RUNNER_TEMP 'capture-publish'
+          if (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Recurse -Force }
+          New-Item -ItemType Directory -Path $dst | Out-Null
+          Set-Location $dst
+          git init -q
+          git config user.name 'studio-capture-bot'
+          git config user.email 'studio-capture-bot@users.noreply.github.com'
+          $out = Join-Path $dst "captures/$($env:GAME_ID)"
+          New-Item -ItemType Directory -Path $out -Force | Out-Null
+          Get-ChildItem -LiteralPath $src -Recurse -File | Where-Object { $_.Extension -in '.png','.jpg','.jpeg','.webp' } | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $out ($_.Directory.Name + '-' + $_.Name)) }
+          $rt = Join-Path $env:RUNNER_TEMP 'company-roblox-studio-mcp-runtime.json'
+          if (Test-Path -LiteralPath $rt) { Copy-Item -LiteralPath $rt -Destination $out }
+          git add -A
+          git commit -q -m "studio captures $($env:GAME_ID) run ${{ github.run_id }}"
+          git push -f "https://x-access-token:$($env:GH_TOKEN)@github.com/${{ github.repository }}.git" HEAD:refs/heads/studio-captures-latest
+          Write-Host "CAPTURES_PUBLISHED=$LASTEXITCODE"
 
       - name: Upload Studio captures and runtime report
         if: always()

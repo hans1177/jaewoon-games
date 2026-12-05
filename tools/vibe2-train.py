@@ -36,6 +36,7 @@ def parse_args():
     parser = argparse.ArgumentParser(description="Vibe2 Qwen LoRA/QLoRA trainer")
     parser.add_argument("--train", required=True)
     parser.add_argument("--eval", required=True)
+    parser.add_argument("--holdout", default="", help="Disjoint practice-only Roblox holdout JSONL")
     parser.add_argument("--output", required=True)
     parser.add_argument("--base-model", default="Qwen/Qwen3-1.7B")
     parser.add_argument("--method", choices=("lora", "qlora"), default="lora")
@@ -136,7 +137,7 @@ def is_external_black_box_qa(row, qa):
     )
 
 
-def validate_manifest(args, manifest, train_rows, eval_rows):
+def validate_manifest(args, manifest, train_rows, eval_rows, holdout_rows=()):
     if int(manifest.get("version", 0)) < 3:
         raise RuntimeError("dataset manifest v3 or newer is required")
     if manifest.get("readyForTraining") is not True:
@@ -181,7 +182,34 @@ def validate_manifest(args, manifest, train_rows, eval_rows):
     if args.seed != int(manifest.get("seed", args.seed)):
         raise RuntimeError("trainer seed must match dataset manifest seed")
 
-    for row in train_rows + eval_rows:
+    # [정식 보류셋] 학습/평가와 별도인 데이터도 동일한 증거 기준을 검사한다.
+    # 데이터 파일과 manifest 해시가 함께 변조돼도 샘플 중복 또는 QA 미통과를 통과시키지 않는다.
+    official_training = manifest.get("authority") != "PRACTICE_ONLY"
+    if official_training:
+        if not holdout_rows or len(holdout_rows) != int(stats.get("holdout", -1)):
+            raise RuntimeError("official holdout missing or row count mismatch")
+        if dataset_hash(holdout_rows) != manifest.get("holdoutSha256"):
+            raise RuntimeError("official holdout SHA256 mismatch")
+        observed_ids = set()
+        for split_rows in (train_rows, eval_rows, holdout_rows):
+            for sample in split_rows:
+                sample_id = sample.get("sampleId")
+                if not isinstance(sample_id, str) or len(sample_id) != 64 or any(
+                    char not in "0123456789abcdef" for char in sample_id.lower()
+                ):
+                    raise RuntimeError("official dataset sample identity missing")
+                if sample_id in observed_ids:
+                    raise RuntimeError("official train/eval/holdout sample identity overlap")
+                # [샘플 무결성] 기존 JS 데이터셋 생성기가 발급한 식별자를
+                # 로컬 학습기에서 다시 계산해 입력 내용 바꿔치기를 차단한다.
+                sample_identity = hashlib.sha256(stable_row({
+                    key: value for key, value in sample.items() if key != "sampleId"
+                }).encode("utf-8")).hexdigest()
+                if sample_id != sample_identity:
+                    raise RuntimeError("official sample identity digest mismatch")
+                observed_ids.add(sample_id)
+
+    for row in train_rows + eval_rows + (list(holdout_rows) if official_training else []):
         qa = row.get("qa") or {}
         row_task_type = str(row.get("taskType") or "").lower()
         external_black_box = is_external_black_box_qa(row, qa)
@@ -219,6 +247,7 @@ def cpu_practice_identity(args, manifest):
     fields = {
         "trainSha256": manifest.get("trainSha256"),
         "evalSha256": manifest.get("evalSha256"),
+        "holdoutSha256": manifest.get("holdoutSha256"),
         "baseModel": args.base_model, "adapterVersion": args.adapter_version,
         "taskType": args.task_type, "method": args.method,
         "seed": args.seed, "epochs": args.epochs, "learningRate": args.learning_rate,
@@ -271,7 +300,13 @@ def main():
     if not train_rows or not eval_rows:
         raise RuntimeError("train and eval datasets must both contain verified samples")
     manifest = json.loads(Path(args.dataset_manifest).read_text(encoding="utf-8"))
-    validate_manifest(args, manifest, train_rows, eval_rows)
+    # [보류셋] 기존 공식 데이터셋의 분리된 보류 자료를 학습이 끝난 후에만 사용한다.
+    official_training = manifest.get("authority") != "PRACTICE_ONLY"
+    holdout_path = args.holdout or (
+        str(Path(args.train).with_name("holdout.jsonl")) if official_training else ""
+    )
+    holdout_rows = load_jsonl(holdout_path) if holdout_path and Path(holdout_path).is_file() else []
+    validate_manifest(args, manifest, train_rows, eval_rows, holdout_rows)
 
     import torch
     from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
@@ -382,7 +417,116 @@ def main():
     trainer = DifficultyCurriculumTrainer(model=model, args=training_args, train_dataset=train_dataset, eval_dataset=eval_dataset, data_collator=Collator())
     train_result = trainer.train(resume_from_checkpoint=resume_path) if resume_path else trainer.train()
     eval_result = trainer.evaluate()
+    # Same frozen base weights and identical eval windows: practice-only comparison,
+    # never an independent holdout, native-runtime pass, or promotion authority.
+    practice_eval_comparison = None
+    practice_holdout_comparison = None
+    official_holdout_comparison = None
+    if official_training:
+        # [정식 모델 비교] 학습 전·중에는 보류셋을 사용하지 않는다.
+        # 이는 같은 모델·보류셋의 내부 손실 비교이며 독립 QA·카나리 승격은 아니다.
+        official_holdout_dataset = JsonlDataset(holdout_rows)
+        adapted_holdout = trainer.evaluate(eval_dataset=official_holdout_dataset)
+        with model.disable_adapter():
+            baseline_holdout = trainer.evaluate(eval_dataset=official_holdout_dataset)
+        baseline_loss = float(baseline_holdout.get("eval_loss", float("nan")))
+        adapted_loss = float(adapted_holdout.get("eval_loss", float("nan")))
+        official_holdout_comparison = {
+            "scope": "FROZEN_POST_TRAIN_INTERNAL_DIAGNOSTIC_ONLY",
+            "holdoutSha256": manifest.get("holdoutSha256"),
+            "sampleCount": len(holdout_rows),
+            "baselineEvalLoss": baseline_loss,
+            "adaptedEvalLoss": adapted_loss,
+            "lossReduction": baseline_loss - adapted_loss,
+            "lowerEvalLoss": adapted_loss < baseline_loss,
+            "trainingUsedHoldout": False,
+            "independentRuntimeQaVerified": False,
+            "canaryPassed": False,
+            "runtimePromotionAllowed": False,
+            "nextGate": "FIXED_HOLDOUT_AB_AND_CANARY",
+        }
+    if args.task_type == "roblox" and manifest.get("authority") == "PRACTICE_ONLY":
+        # Separate diagnostic: code-implementation rows only, from the existing
+        # disjoint evaluation set; never treat its small size as a fixed holdout.
+        code_eval_rows = [row for row in eval_rows if row.get("sampleKind") == "CODE_IMPLEMENTATION"]
+        if not code_eval_rows:
+            raise RuntimeError("Roblox practice has no code implementation evaluation rows")
+        code_eval_dataset = JsonlDataset(code_eval_rows)
+        code_adapted_evaluation = trainer.evaluate(eval_dataset=code_eval_dataset)
+        # [검증 보류셋] 훈련/정기 평가에 사용하지 않은 계열만 마지막에 수치로 비교한다.
+        if manifest.get("version", 0) >= 6 and not holdout_rows:
+            raise RuntimeError("Roblox practice holdout required by dataset v6")
+        holdout_dataset = JsonlDataset(holdout_rows) if holdout_rows else None
+        holdout_code_rows = [row for row in holdout_rows if row.get("sampleKind") == "CODE_IMPLEMENTATION"]
+        holdout_code_dataset = JsonlDataset(holdout_code_rows) if holdout_code_rows else None
+        holdout_adapted_evaluation = trainer.evaluate(eval_dataset=holdout_dataset) if holdout_dataset else None
+        holdout_code_adapted_evaluation = trainer.evaluate(eval_dataset=holdout_code_dataset) if holdout_code_dataset else None
+        with model.disable_adapter():
+            baseline_evaluation = trainer.evaluate()
+            code_baseline_evaluation = trainer.evaluate(eval_dataset=code_eval_dataset)
+            holdout_baseline_evaluation = trainer.evaluate(eval_dataset=holdout_dataset) if holdout_dataset else None
+            holdout_code_baseline_evaluation = trainer.evaluate(eval_dataset=holdout_code_dataset) if holdout_code_dataset else None
+        baseline_loss = float(baseline_evaluation.get("eval_loss", float("nan")))
+        adapted_loss = float(eval_result.get("eval_loss", float("nan")))
+        code_baseline_loss = float(code_baseline_evaluation.get("eval_loss", float("nan")))
+        code_adapted_loss = float(code_adapted_evaluation.get("eval_loss", float("nan")))
+        if holdout_dataset and holdout_code_dataset:
+            base_holdout = float(holdout_baseline_evaluation.get("eval_loss", float("nan")))
+            adapt_holdout = float(holdout_adapted_evaluation.get("eval_loss", float("nan")))
+            base_code_holdout = float(holdout_code_baseline_evaluation.get("eval_loss", float("nan")))
+            adapt_code_holdout = float(holdout_code_adapted_evaluation.get("eval_loss", float("nan")))
+            practice_holdout_comparison = {
+                "scope": "DISJOINT_FAMILIES_PRACTICE_ONLY",
+                "holdoutSha256": manifest.get("holdoutSha256"),
+                "sampleCount": len(holdout_rows), "codeImplementationSamples": len(holdout_code_rows),
+                "encodedWindows": len(holdout_dataset),
+                "baselineEvalLoss": base_holdout, "adaptedEvalLoss": adapt_holdout,
+                "lossReduction": base_holdout - adapt_holdout, "lowerEvalLoss": adapt_holdout < base_holdout,
+                "codeBaselineEvalLoss": base_code_holdout, "codeAdaptedEvalLoss": adapt_code_holdout,
+                "codeLossReduction": base_code_holdout - adapt_code_holdout,
+                "codeLowerEvalLoss": adapt_code_holdout < base_code_holdout,
+                "familyDisjoint": True, "practiceOnly": True,
+                "independentExternalBenchmarkVerified": False,
+                "fixedHoldoutABVerified": False, "robloxNativeRuntimeVerified": False,
+                "runtimePromotionAllowed": False,
+            }
+        practice_eval_comparison = {
+            "scope": "MATCHED_PRACTICE_EVAL_ONLY",
+            "evalSha256": manifest.get("evalSha256"),
+            "baselineEvalLoss": baseline_loss,
+            "adaptedEvalLoss": adapted_loss,
+            "lossReduction": baseline_loss - adapted_loss,
+            "lowerEvalLoss": adapted_loss < baseline_loss,
+            "codeImplementation": {
+                "scope": "EXISTING_EVAL_SUBSET_ONLY",
+                "sampleCount": len(code_eval_rows),
+                "encodedWindows": len(code_eval_dataset),
+                "baselineEvalLoss": code_baseline_loss,
+                "adaptedEvalLoss": code_adapted_loss,
+                "lossReduction": code_baseline_loss - code_adapted_loss,
+                "lowerEvalLoss": code_adapted_loss < code_baseline_loss,
+                "independentHoldoutVerified": False,
+                "generalizationVerified": False,
+            },
+            "fixedHoldoutABVerified": False,
+            "robloxNativeRuntimeVerified": False,
+            "runtimePromotionAllowed": False,
+        }
     losses = [float(train_result.metrics.get("train_loss", 0)), float(eval_result.get("eval_loss", 0))]
+    if official_holdout_comparison is not None:
+        losses.extend([official_holdout_comparison["baselineEvalLoss"],
+                       official_holdout_comparison["adaptedEvalLoss"]])
+    if args.task_type == "roblox" and manifest.get("version", 0) >= 6:
+        if practice_holdout_comparison is None:
+            raise RuntimeError("Roblox practice v6 holdout A/B comparison is missing")
+        losses.extend(practice_holdout_comparison[key] for key in
+                      ("baselineEvalLoss", "adaptedEvalLoss", "codeBaselineEvalLoss", "codeAdaptedEvalLoss"))
+    if practice_eval_comparison is not None:
+        losses.extend([
+            practice_eval_comparison["baselineEvalLoss"],
+            practice_eval_comparison["codeImplementation"]["baselineEvalLoss"],
+            practice_eval_comparison["codeImplementation"]["adaptedEvalLoss"],
+        ])
     if not all(value == value and abs(value) != float("inf") for value in losses):
         raise RuntimeError("non-finite loss: adapter is not saved")
     model.save_pretrained(output / "adapter")
@@ -402,6 +546,11 @@ def main():
         "encodedTrainWindows": len(train_dataset),
         "encodedEvalWindows": len(eval_dataset),
         "codeImplementationTrainSamples": sum(row.get('sampleKind') == 'CODE_IMPLEMENTATION' for row in train_rows),
+        "codeImplementationEvalSamples": sum(row.get('sampleKind') == 'CODE_IMPLEMENTATION' for row in eval_rows),
+        "practiceEvalComparison": practice_eval_comparison,
+        "practiceHoldoutComparison": practice_holdout_comparison,
+        "officialPostTrainHoldoutComparison": official_holdout_comparison,
+        "codeImplementationHoldoutSamples": sum(row.get("sampleKind") == "CODE_IMPLEMENTATION" for row in holdout_rows),
         "adapterVersion": args.adapter_version,
         "taskType": args.task_type,
         "baseModel": args.base_model,

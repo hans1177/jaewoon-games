@@ -818,20 +818,24 @@ def reconstruct_verified_source():
     permitted={'bodyPlan','morph','add','remove','detail'}
     if set(recipe)-permitted: raise RuntimeError('RECONSTRUCTION_UNKNOWN_FIELD')
     body_plan=recipe.get('bodyPlan','HUMANOID')
-    if body_plan not in ('HUMANOID','CREATURE'):
+    if body_plan not in ('HUMANOID','CREATURE','WORLD'):
         raise RuntimeError('RECONSTRUCTION_BODY_PLAN_UNSUPPORTED')
+    if body_plan=='WORLD' and (ARGS.profile not in ('environment','building','prop','weapon') or ASSET_ARMATURES):
+        raise RuntimeError('RECONSTRUCTION_WORLD_REQUIRES_STATIC_WORLD_SOURCE')
     morph=recipe.get('morph',{})
-    if not isinstance(morph,dict) or set(morph)-{'head','torso','arms','legs','muscle','monster'}:
+    allowed_morph={'width','depth','height'} if body_plan=='WORLD' else {'head','torso','arms','legs','muscle','monster'}
+    if not isinstance(morph,dict) or set(morph)-allowed_morph:
         raise RuntimeError('RECONSTRUCTION_MORPH_INVALID')
     for value in morph.values():
         if not isinstance(value,(int,float)) or isinstance(value,bool) or not math.isfinite(value):
             raise RuntimeError('RECONSTRUCTION_MORPH_INVALID')
-    if any(not .65<=float(value)<=1.45 for key,value in morph.items() if key not in ('muscle','monster')):
+    if any(not (.85 if body_plan=='WORLD' else .65)<=float(value)<=(1.15 if body_plan=='WORLD' else 1.45)
+           for key,value in morph.items() if key not in ('muscle','monster')):
         raise RuntimeError('RECONSTRUCTION_MORPH_OUT_OF_BOUNDS')
     if any(not 0<=float(morph[key])<=1 for key in ('muscle','monster') if key in morph):
         raise RuntimeError('RECONSTRUCTION_MORPH_OUT_OF_BOUNDS')
     detail=recipe.get('detail','KEEP')
-    if detail not in ('KEEP','LOW_POLY','SMOOTH'):
+    if detail not in ('KEEP','LOW_POLY','SMOOTH','EDGE_BEVEL'):
         raise RuntimeError('RECONSTRUCTION_DETAIL_UNSUPPORTED')
     additions=recipe.get('add',[])
     removals=recipe.get('remove',[])
@@ -867,6 +871,13 @@ def reconstruct_verified_source():
         t=max(0.,min(1.,t))
         return t*t*(3-2*t)
     def transform(pos,intensity):
+        if body_plan=='WORLD':
+            width=1+(float(morph.get('width',1))-1)*intensity
+            depth=1+(float(morph.get('depth',1))-1)*intensity
+            height=1+(float(morph.get('height',1))-1)*intensity
+            return Vector((center.x+(pos.x-center.x)*width,
+                           center.y+(pos.y-center.y)*depth,
+                           lo.z+(pos.z-lo.z)*height))
         height=(pos.z-lo.z)/size.z
         side=abs((pos.x-center.x)/(size.x*.5))
         head=smooth((height-.66)/.23)
@@ -887,15 +898,32 @@ def reconstruct_verified_source():
         return Vector((x,y,z))
     # Retry degraded amplitudes, always regenerating from original source vertices.
     # This checks static geometry only; neither render quality nor native runtime passes.
-    original_coords=[(obj,[v.co.copy() for v in obj.data.vertices]) for obj in original_meshes]
+    # 공유 메시 인스턴스는 세계 좌표가 다르므로 변형 전에 개별 데이터로 분리한다.
+    # 표정/형태 키 역시 원본 좌표에서 함께 변형해 재시도마다 누적되지 않게 한다.
+    original_coords=[]
+    for obj in original_meshes:
+        if obj.data.users>1:
+            obj.data=obj.data.copy()
+        keys=obj.data.shape_keys
+        shape_coords=[]
+        if keys:
+            if detail!='KEEP' or any(row['mode']=='EXTRUDE' for row in additions):
+                raise RuntimeError('RECONSTRUCTION_SHAPE_KEY_TOPOLOGY_REQUIRES_REVIEW')
+            for key in keys.key_blocks:
+                shape_coords.append((key.name,[point.co.copy() for point in key.data]))
+        original_coords.append((obj,[v.co.copy() for v in obj.data.vertices],shape_coords))
     max_face_count=450000
     selected_factor=None
     trials=[]
     for factor in (1.,.8,.6):
-        for obj,positions in original_coords:
+        for obj,positions,shape_coords in original_coords:
             inv=obj.matrix_world.inverted_safe()
             for vert,point in zip(obj.data.vertices,positions):
                 vert.co=inv @ transform(obj.matrix_world @ point,factor)
+            for name,points in shape_coords:
+                key=obj.data.shape_keys.key_blocks[name]
+                for vertex,point in zip(key.data,points):
+                    vertex.co=inv @ transform(obj.matrix_world @ point,factor)
             obj.data.update()
         valid=True;triangles=0
         for obj in original_meshes:
@@ -903,6 +931,10 @@ def reconstruct_verified_source():
             mesh.calc_loop_triangles()
             triangles+=len(mesh.loop_triangles)
             if any(not all(math.isfinite(v) for v in vert.co) for vert in mesh.vertices):
+                valid=False
+            if mesh.shape_keys and any(
+                    not all(math.isfinite(v) for v in point.co)
+                    for key in mesh.shape_keys.key_blocks for point in key.data):
                 valid=False
             if any(tri.area<=1e-11 for tri in mesh.loop_triangles):
                 valid=False
@@ -940,9 +972,10 @@ def reconstruct_verified_source():
         if not candidates or len(candidates)==len(ASSET_OBJECTS):
             raise RuntimeError('RECONSTRUCTION_REMOVAL_NO_SEPARATE_SOURCE_PART:'+kind)
         for obj in candidates:
+            source_name=obj.name
             ASSET_OBJECTS.remove(obj)
             bpy.data.objects.remove(obj,do_unlink=True)
-            removed.append({'kind':kind,'sourceMesh':obj.name})
+            removed.append({'kind':kind,'sourceMesh':source_name})
     derived=[]
     for row in additions:
         kind=row['kind']
@@ -1071,6 +1104,14 @@ def reconstruct_verified_source():
             if detail=='LOW_POLY':
                 modifier=obj.modifiers.new('VibeSourceTopologyLOD','DECIMATE')
                 modifier.ratio=.55
+            elif detail=='EDGE_BEVEL':
+                if len(obj.data.polygons)>18000:
+                    raise RuntimeError('RECONSTRUCTION_BEVEL_SOURCE_TRIANGLE_BUDGET')
+                modifier=obj.modifiers.new('VibeSourceEdgeFinish','BEVEL')
+                modifier.width=.006*min(size.x,size.y,size.z)
+                modifier.segments=1
+                modifier.limit_method='ANGLE'
+                modifier.angle_limit=math.radians(38)
             else:
                 modifier=obj.modifiers.new('VibeSourceSurfaceSmoothing','SUBSURF')
                 modifier.subdivision_type='CATMULL_CLARK'
@@ -1087,6 +1128,13 @@ def reconstruct_verified_source():
             raise RuntimeError('RECONSTRUCTION_DEGENERATE_GEOMETRY')
     if not 4<=final_triangles<=max_face_count:
         raise RuntimeError('RECONSTRUCTION_TRIANGLE_BUDGET_EXCEEDED')
+    # [실제 제작 보증] 레시피만 받아 원본과 동일한 메시를 재출력한 경우를 고도화로 기록하지 않는다.
+    geometry_changed=bool(derived or removed) or any(
+        len(obj.data.vertices)!=len(positions) or
+        any((v.co-original).length>1e-7 for v,original in zip(obj.data.vertices,positions))
+        for obj,positions,_ in original_coords if obj in ASSET_OBJECTS)
+    if not geometry_changed:
+        raise RuntimeError('RECONSTRUCTION_VISUAL_CHANGE_REQUIRED')
     SOURCE_ENHANCEMENTS.append({'kind':'VERIFIED_SOURCE_MESH_RECONSTRUCTION',
                                 'morph':morph,'additions':len(derived),'removals':len(removed),
                                 'detail':detail,'staticQa':True})
@@ -1094,6 +1142,7 @@ def reconstruct_verified_source():
         'parentId':ARGS.library_parent_id,'parentSha256':SOURCE_PROVENANCE['sourceSha256'],
         'bodyPlan':body_plan,'morph':morph,'detail':detail,'morphRetries':trials,
         'selectedMorphIntensity':selected_factor,'adjustedRigBoneCount':rig_adjusted,
+        'sourceGeometryActuallyChanged':geometry_changed,
         'additions':derived,'removals':removed,'finalTriangleCount':final_triangles,
         'sourceFileImmutable':True,'externalAiModelUsed':False,
         'meshStaticQaPass':True,'rigRuntimeVerified':False,'runtimeVerified':False}
@@ -1359,7 +1408,8 @@ application={'version':1,'masterSha256':hashlib.sha256(glb.read_bytes()).hexdige
     'internalAsset':{'library':'VIBE_STUDIO_ASSET_UNIVERSE','assetId':ARGS.asset_id,
         'state':'PREPARED_NATIVE_QA_PENDING','providerPartitioned':False,
         'reauthoringAxes':['MESH','PBR_MATERIAL','RIG','MOTION','LOD'],
-        'actualMaterialTransforms':len(SOURCE_ENHANCEMENTS),
+        'actualMaterialTransforms':sum(row['kind'].startswith('PBR_') for row in SOURCE_ENHANCEMENTS),
+        'actualGeometryTransforms':sum(row['kind']=='VERIFIED_SOURCE_MESH_RECONSTRUCTION' for row in SOURCE_ENHANCEMENTS),
         'sourceProvenancePreserved':True,'originalImmutable':True,
         'nativeRuntimePromotionRequired':True},
     'pbrMeshQa':pbr_mesh_qa,

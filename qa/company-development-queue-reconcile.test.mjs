@@ -263,8 +263,8 @@ test('workflow persists only direct-native queue state and dispatches runtime on
   assert.match(reconcileStep,/git checkout origin\/main --[^\n]*company-learning\/platform-release-roadmap\.json/);
   assert.match(reconcileStep,/git restore --source=origin\/main --worktree -- roblox-games/);
   assert.match(reconcileStep,/DEVELOPMENT_QUEUE_OWNER_REMOVAL_POLICY_SYNC=UPDATED/);
-  assert.match(reconcileStep,/OWNER_EXACT_ROBLOX_REACTIVATION_POLICY_NOT_VERIFIED/);
-  assert.match(reconcileStep,/approvedFocusedGame\.productionClass!=='DEVELOPMENT_CONFIRMED'/);
+  assert.match(reconcileStep,/OWNER_PERMANENT_REMOVAL_POLICY_NOT_VERIFIED/);
+  assert.match(reconcileStep,/focus\.ownerFocusedGameIds\.some\(id=>ownerRemoval\.ids\.includes\(id\)\)/);
   assert.match(reconcileStep,/machineRemoved\.some\(id=>!ownerRemoval\.ids\.includes\(id\)\)/);
   assert.match(reconcileStep,/new Set\(ownerRemoval\.ids\)\.size!==ownerRemoval\.ids\.length/);
   assert.doesNotMatch(reconcileStep,/machineRemoved\.length!==ownerRemoval\.ids\?\.length/,
@@ -278,10 +278,10 @@ test('workflow persists only direct-native queue state and dispatches runtime on
     'all original machine-locked removals must remain protected');
   assert.ok(protectedIds.some(id=>!ownerIds.filter(other=>other!==id).includes(id)),
     'omitting a machine-locked removal must still fail');
-  assert.match(reconcileStep,/machineRemoved\.includes\(allowedReactivation\)/);
+  assert.doesNotMatch(reconcileStep,/allowedReactivation|approvedFocusedGame/);
   assert.doesNotMatch(reconcileStep,/\.includes\('SIMPLE_RPG_REACTIVATED_FOR_OWNER_EXACT_ROBLOX_FOCUS_2026-10-19'\)/);
   assert.match(reconcileStep,/UNAUTHORIZED_PERMANENT_REMOVAL_REVERSAL/);
-  assert.match(reconcileStep,/DEVELOPMENT_QUEUE_OWNER_REACTIVATED_SIMPLE_RPG=AUTHORIZED_ROBLOX_SOURCE_ONLY/);
+  assert.match(reconcileStep,/DEVELOPMENT_QUEUE_PERMANENT_REMOVAL_GUARD=PASS/);
   assert.match(workflow,/git checkout origin\/main --[^\n]*tools\/company-design-gate-scoring-v2\.mjs/);
   assert.match(workflow,/git reset --[^\n]*tools\/company-design-gate-scoring-v2\.mjs/);
   assert.match(source,/game-seed-state\.json/);
@@ -317,6 +317,11 @@ test('reconcile trigger bursts serialize and status feedback is change-driven',(
   assert.match(workflow,/steps\.queue_state\.outputs\.changed == '1'/);
   assert.match(workflow,/gh workflow run company-status-sync\.yml/);
   assert.match(workflow,/COMPANY_STATUS_SYNC_DISPATCHED=QUEUE_CHANGED/);
+  // 비활성 canonical 런타임은 강제로 켜지 않고, 활성 상태일 때만 기존 dispatch를 호출한다.
+  assert.ok(workflow.includes('workflow_state='));
+  assert.ok(workflow.includes('if [[ "$workflow_state" == "active" ]]; then'));
+  assert.match(workflow,/DEVELOPMENT_RUNTIME_DISPATCHED=NO_WORKFLOW_DISABLED/);
+  assert.doesNotMatch(workflow,/gh workflow enable company-development-confirmed-runtime/);
   assert.match(workflow,/workflow_run:[\s\S]*- Company Status Sync/);
   const statusWorkflowRun=statusWorkflow.match(/workflow_run:\s*\n\s*workflows:\s*\n([\s\S]*?)\n\s*types:/)?.[1]||'';
   assert.doesNotMatch(statusWorkflowRun,/Company Development Queue Reconcile/);
@@ -325,15 +330,18 @@ test('reconcile trigger bursts serialize and status feedback is change-driven',(
   assert.equal(state?.serializeStateWrites,true);
   assert.equal(state?.cancelRunningReconcileOnNewTrigger,false);
   assert.equal(state?.repeatedWorkflowRunTriggersMayNotCausePerpetualCancellation,true);
-  // 최소 보존 문서는 과거 실행 매핑을 제공하지 않는다. 실제 직렬화와 이벤트 인계는 위의 workflow에서 검증한다.
+  // 중앙 상세 문서의 필수 쓰기 권한·로그 계약을 현재 정책과 교차 검증한다.
   const architecture=JSON.parse(fs.readFileSync('company-learning/company-architecture-map.json','utf8'));
-  assert.equal(architecture.status,'MINIMAL_SUMMARY_NOT_EXECUTION_POLICY');
+  assert.equal(architecture.authority,'MACHINE_EXECUTION_ARCHITECTURE_MAP');
+  assert.equal(architecture.sourceOfTruth,'company-learning/company-architecture-map.json');
   assert.equal(architecture.branches.main.directGameWorkerWrite,false);
-  assert.equal(architecture.constitutionalEnforcement.mode,'FAIL_CLOSED');
+  assert.equal(architecture.constitutionalEnforcement.mode,'EXECUTABLE_FAIL_CLOSED_PER_SCOPE_GLOBAL_24H_CONTINUES');
+  assert.equal(architecture.constitutionalEnforcement.subordinateOverrideForbidden,true);
   const logMap=JSON.parse(fs.readFileSync('company-learning/company-log-map.json','utf8'));
-  assert.equal(logMap.status,'MINIMAL_RETAINED_SUMMARY_NON_EXECUTABLE');
-  assert.equal(logMap.retained.primaryLog,'GITHUB_ACTIONS_JOB_LOG');
-  assert.ok(logMap.retained.keys.includes('FAILURE_SIGNATURE'));
+  assert.equal(logMap.authority,'MACHINE_EXECUTION_LOG_MAP');
+  assert.equal(logMap.requiredForAllWorkers,true);
+  assert.equal(logMap.logChannels.githubActions.location,'GITHUB_ACTIONS_JOB_LOG');
+  assert.ok(logMap.canonicalCorrelationKeys.includes('FAILURE_SIGNATURE'));
 });
 
 
@@ -797,10 +805,13 @@ test('queue reconcile uses fixed 24.04 control capacity without changing seriali
   assert.equal(policy.concurrencyEpochAdvancedToBypassLegacyPendingGroup,true);
   assert.equal(policy.serializeStateWrites,true);
   assert.equal(policy.stateMutationLogicChanged,false);
-  // 보조 문서의 세부 이전 기록은 폐기됐다. 런너 버전은 실제 워크플로에서 검증하고 요약 문서는 비실행임을 확인한다.
-  assert.equal(architecture.status,'MINIMAL_SUMMARY_NOT_EXECUTION_POLICY');
-  assert.equal(logMap.status,'MINIMAL_RETAINED_SUMMARY_NON_EXECUTABLE');
-  assert.equal(logMap.retained.unknownOrMissingPolicy,'FAIL_CLOSED');
+  // 실제 실행 흐름과 상세 중앙문서의 권한·변경 중 컨텍스트 보호를 함께 검증한다.
+  assert.equal(architecture.authority,'MACHINE_EXECUTION_ARCHITECTURE_MAP');
+  assert.equal(architecture.branches.main.directGameWorkerWrite,false);
+  assert.equal(architecture.constitutionalEnforcement.subordinateOverrideForbidden,true);
+  assert.equal(logMap.authority,'MACHINE_EXECUTION_LOG_MAP');
+  assert.equal(logMap.requiredForAllWorkers,true);
+  assert.equal(logMap.workerContextLogContract.staleContextMutationForbidden,true);
 });
 
 
@@ -821,7 +832,17 @@ test('source intake registers unfinished Rojo once without inventing design or r
     const added=saved.games.find(game=>game.id==='new-game');
     assert.equal(added.sourceIntake.designVerified,false);assert.equal(added.sourceIntake.runtimeVerified,false);
     assert.equal(added.sourceIntake.externalReleaseApproved,false);
-    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root,'development-queue.json'))).items,[{...old,sourceContinuationPendingAdmission:true}]);
+    const pending=JSON.parse(fs.readFileSync(path.join(root,'development-queue.json'))).items;
+    assert.deepEqual(pending[0],{...old,sourceContinuationPendingAdmission:true});
+    assert.equal(pending.length,2);
+    assert.equal(pending[1].gameId,'new-game');
+    assert.equal(pending[1].status,'PENDING');
+    assert.equal(pending[1].selectedPlatform,'ROBLOX');
+    assert.deepEqual(pending[1].concurrentTargetPlatforms,['ROBLOX']);
+    assert.equal(pending[1].sourceContinuationPendingAdmission,true);
+    assert.equal(pending[1].productionClassSource,'EXISTING_ROBLOX_SOURCE_INTAKE');
+    assert.equal(pending[1].minimumDesignContract,undefined);
+    assert.equal(pending[1].robloxRuntimePassed,undefined);
     assert.equal(reconcileDevelopmentQueue({root}).changed,false);
     assert.equal(fs.readFileSync(path.join(root,'roblox-games/new-game/server/Game.server.luau'),'utf8'),'local savedProgress = 12\n');
     write(root,'game-seed-state.json',{seeds:[{id:'owner-game',gameId:'owner-game',status:'PAUSED',productionClass:'DEVELOPMENT_CONFIRMED'}]});
@@ -886,4 +907,36 @@ test('portal RPG canonical title wins over stale seed and queue without changing
   assert.equal(simple.customEvidence,'SIMPLE_KEPT');
   assert.equal(reconcileDevelopmentQueue({root}).changed,false);
  }finally{fs.rmSync(root,{recursive:true,force:true})}
+});
+
+test('owner Mare-only development removes every other game from canonical waiting queue without deleting sources or saves',()=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'mare-only-queue-'));
+  try{
+    writePolicy(root);
+    const policyFile='company-learning/platform-release-roadmap.json';
+    const policy=JSON.parse(fs.readFileSync(path.join(root,policyFile),'utf8'));
+    policy.developmentLifecycleMachine.focusedDevelopmentCaretakers={
+      enabled:true,ownerFocusedGameIds:['mare-essentia'],
+      completionPursuit:{enabled:true,nonFocusedDevelopmentContinues:false}
+    };
+    write(root,policyFile,policy);
+    const make=id=>({id,name:id,productionClass:'DEVELOPMENT_CONFIRMED',
+      productionClassSource:'EXISTING_ROBLOX_SOURCE_INTAKE',lifecycleState:'ACTIVE',
+      sourceIntake:{kind:'EXISTING_ROJO_PROJECT'}});
+    write(root,'game-catalog.json',{games:[make('mare-essentia'),make('other-game')]});
+    write(root,'development-queue.json',{items:[
+      {gameId:'other-game',status:'ACTIVE',currentStep:'TARGET_PLATFORM_TECHNICAL_VALIDATION'},
+      {gameId:'mare-essentia',status:'PENDING',currentStep:'TARGET_PLATFORM_SOURCE_BIND'}
+    ]});
+    for(const id of ['mare-essentia','other-game']){
+      write(root,`roblox-games/${id}/default.project.json`,{name:id,tree:{$className:'DataModel'}});
+      write(root,`roblox-games/${id}/server/Game.server.luau`,'local savedProgress = 123\n');
+    }
+    const result=reconcileDevelopmentQueue({root});
+    assert.equal(result.changed,true);
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root,'development-queue.json'))).items.map(x=>x.gameId),['mare-essentia']);
+    assert.equal(fs.readFileSync(path.join(root,'roblox-games/other-game/server/Game.server.luau'),'utf8'),'local savedProgress = 123\n');
+    assert.equal(JSON.parse(fs.readFileSync(path.join(root,'game-catalog.json'))).games.length,2);
+    assert.equal(reconcileDevelopmentQueue({root}).changed,false,'no automatic re-admission');
+  }finally{fs.rmSync(root,{recursive:true,force:true});}
 });

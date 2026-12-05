@@ -142,10 +142,30 @@ export function checkAutonomousCandidate(task={},result={}){
     ||!['implementation','code','build'].includes(lower(task.type))
     ||clean(result.outcome).toUpperCase()!=='PASS')return{accepted:true};
   const metrics=result.metrics||{};
-  // The worker always reports changedFileCount. Only a zero verified source
-  // mutation is rejected; no-op research/analysis tasks are not code changes.
-  if(Number.isFinite(metrics.changedFileCount)&&metrics.changedFileCount===0)
+  // [실제 소스] 기존 타 플랫폼 PASS 계약은 유지한다. 로블록스 코드 작업만 누락 증거도 거부한다.
+  const robloxSourceBuild=lower(task.target)==='roblox'&&task.assetProductionLane!==true
+    &&lower(task.executionLane)!=='asset_development';
+  if((robloxSourceBuild&&(!Number.isSafeInteger(metrics.changedFileCount)||metrics.changedFileCount<1))
+    ||(Number.isFinite(metrics.changedFileCount)&&metrics.changedFileCount===0))
     return{accepted:false,reason:'AUTONOMOUS_NO_SOURCE_CHANGE',category:'NO_OP'};
+  // [로블록스 빌드업] 게임 소스 변경의 원본·대상·커밋 증거를 기존 fan-in에서 검증한다.
+  // 생성 후보의 검증일 뿐 main 병합·실제 Studio 플레이·게시 성공을 의미하지 않는다.
+  if(robloxSourceBuild){
+    const lines=Number(metrics.addedLineCount)+Number(metrics.deletedLineCount);
+    if(!Number.isSafeInteger(lines)||lines<1)
+      return{accepted:false,reason:'AUTONOMOUS_NO_SOURCE_CHANGE',category:'NO_OP'};
+    const identity=result.candidateIdentity||{};
+    const proof=(Array.isArray(result.evidence)?result.evidence:[]).map(clean);
+    const candidateSha=proof.find(value=>/^candidate-sha:[a-f0-9]{40}$/i.test(value))?.slice('candidate-sha:'.length);
+    const baseSha=clean(result.baseMainSha);
+    const branch=clean(result.candidateBranch);
+    const sourceRoot=clean(identity.sourceRoot).replaceAll('\\','/');
+    if(!branch.startsWith('vibe2/candidate/')||!sha40(candidateSha)||!sha40(baseSha)
+      ||candidateSha.toLowerCase()===baseSha.toLowerCase()
+      ||lower(identity.target)!=='roblox'||clean(identity.gameId)!==clean(task.gameId)
+      ||!(sourceRoot==='roblox-games/'+clean(task.gameId)||sourceRoot.startsWith('roblox-games/'+clean(task.gameId)+'/')))
+      return{accepted:false,reason:'AUTONOMOUS_ROBLOX_SOURCE_PROOF_MISSING',category:'SOURCE_PROOF'};
+  }
   const before=result.runtimePerformance?.before||{},after=result.runtimePerformance?.after||{};
   const measured=Number.isFinite(Number(before.fps))&&Number.isFinite(Number(after.fps))
     &&Number(before.fps)>0&&Number(after.fps)>0;
@@ -172,14 +192,88 @@ export function shouldRetryCloudflarePublication(task={}){
     ||flags.has('cloudflare-quota-cleared-verified');
 }
 
-export function automaticImpactedChecks(changedFiles=[]){
+// [메인] 기존 영향 검사 경로를 유지하면서 실제 변경 파일·선언된 반복 실패를 기준으로 위험 우선순위를 제시한다.
+// 위험 점수는 정적 휴리스틱이며 실행 성공, 재현 증거 또는 회귀검사 통과로 승격하지 않는다.
+export function automaticImpactedChecks(changedFiles=[],{gameRepair={},sourceRoot=''}={}){
   const files=unique(changedFiles.map(clean).filter(Boolean));
   const games=unique(files.map(f=>/^(?:web|roblox|unity|unreal)-games\/([^/]+)\//.exec(f)?.[1]).filter(Boolean));
   const shared=files.some(f=>/^(assets\/|tools\/|\.github\/|qa\/)/.test(f));
-  return {gameIds:games,sharedCodeChanged:shared,
-    tests:['source-syntax-and-security',...games.map(g=>'game-runtime:'+g),
-      ...(shared?['shared-dependency-regression']:[]),'full-release-fan-in-unchanged'],
-    scope:'ADVISORY_FIRST_PASS_ONLY',canReplaceFinalQA:false};
+  const tests=['source-syntax-and-security',...games.map(g=>'game-runtime:'+g),
+    ...(shared?['shared-dependency-regression']:[]),'full-release-fan-in-unchanged'];
+  // [위험 예측] 기존 게임의 저장·서버 권한 경계와 공유 코드 변경을 놓치지 않는다.
+  // [로블록스 실경로] Rojo src와 기존 단순 프로젝트의 서버·클라이언트 영역을 직접 분류한다.
+  const server=files.some(f=>/(?:^roblox-games\/[^/]+\/(?:src\/)?(?:server|ServerScriptService)\/|\.server\.lua(?:u)?$)/i.test(f));
+  const client=files.some(f=>/(?:^roblox-games\/[^/]+\/(?:src\/)?(?:client|StarterPlayer|StarterPlayerScripts|StarterGui)\/|\.client\.lua(?:u)?$)/i.test(f));
+  const root=clean(sourceRoot).replaceAll('\\','/').replace(/^\.\/+|\/+$/g,'');
+  const owned=Array.isArray(gameRepair?.responsibleFiles)&&gameRepair.responsibleFiles.some(raw=>{
+    if(typeof raw!=='string'||!raw||raw.startsWith('/')||raw.includes('\\')||
+      raw.split('/').some(segment=>!segment||segment==='.'||segment==='..'))return false;
+    return files.includes(raw)||(root&&files.includes(root+'/'+raw));
+  });
+  // [로블록스 24시간 감시] 정적 경로·소유된 수리 계약만 위험 분류에 사용한다.
+  // 위험 신호는 런타임·모바일·배포 PASS 증거가 아니며 기존 QA를 대체하지 않는다.
+  const robloxParts=files.filter(file=>file.startsWith('roblox-games/')&&file.split('/').length>=3)
+    .map(file=>file.replace(/([a-z0-9])([A-Z])/g,'$1/$2').replace(/[._-]/g,'/').toLowerCase().split('/'));
+  const hasRobloxRole=names=>robloxParts.some(parts=>names.some(name=>parts.includes(name)));
+  const savedPath=files.some(f=>/(?:^|[\/._-])(?:save|saving|profile|data-store|datastore|inventory|economy|currency)(?:[\/._-]|$)/i.test(f));
+  // [자동 위험 감시] 파일·소유된 복구 계약만 본다. 운영 데이터나 PASS를 추정하지 않는다.
+  const save=savedPath||hasRobloxRole(['state','persistence','persist'])||
+    (gameRepair?.required===true&&owned&&gameRepair.saveMigration?.required===true);
+  const economy=hasRobloxRole(['economy','reward','rewards','loot','drop','currency','gold','shop','trade','inventory','market']);
+  const firstPlay=hasRobloxRole(['start','startup','loading','login','menu','lobby','intro','spawn','title','port','harbor'])||
+    files.some(f=>/^roblox-games\/[^/]+\/.*\/(?:Core\.server|Game\.client)\.luau$/i.test(f));
+  const mobile=hasRobloxRole(['gui','hud','touch','mobile','button','joystick','input','ui','control']);
+  const assets=hasRobloxRole(['asset','assets','mesh','meshes','model','models','texture','textures','animation','animations','audio','vfx','world','environment','camera','field','scene','pose','character','port','harbor']);
+  const performance=hasRobloxRole(['performance','streaming','render','lod','optimization','memory','profiler','field','scene']);
+  const multiplayer=hasRobloxRole(['multiplayer','players','session','network','remote','reconnect','rejoin','party'])||
+    (gameRepair?.required===true&&owned&&gameRepair.multiplayerLifecycle?.required===true);
+  const publication=files.some(f=>/^roblox-games\/[^/]+\/(?:experience-target\.json|(?:[^/]+\/)*[^/]*\.project\.json)$/i.test(f));
+  const repeat=Number.isSafeInteger(gameRepair?.repeatCount)&&gameRepair.repeatCount>=2&&gameRepair.repeatCount<=10000;
+  const recurrent=gameRepair?.required===true&&gameRepair?.prePatchReproduced===true&&
+    typeof gameRepair?.failureSignature==='string'&&gameRepair.failureSignature.length>0&&
+    gameRepair.failureSignature.length<=256&&owned&&repeat;
+  const signals=[];
+  if(save)signals.push('PERSISTENCE_SOURCE_CHANGE');
+  if(server&&client)signals.push('ROBLOX_CLIENT_SERVER_BOUNDARY');
+  else if(server)signals.push('ROBLOX_SERVER_AUTHORITY_SOURCE');
+  if(economy)signals.push('ROBLOX_ECONOMY_BALANCE_TOUCHPOINT');
+  if(firstPlay)signals.push('ROBLOX_STARTUP_FIRST_PLAY_TOUCHPOINT');
+  if(mobile)signals.push('ROBLOX_MOBILE_INPUT_UI_TOUCHPOINT');
+  if(assets)signals.push('ROBLOX_NATIVE_ASSET_BINDING_TOUCHPOINT');
+  if(performance)signals.push('ROBLOX_PERFORMANCE_BUDGET_TOUCHPOINT');
+  if(multiplayer)signals.push('ROBLOX_MULTIPLAYER_CONTRACT_TOUCHPOINT');
+  if(publication)signals.push('ROBLOX_PUBLISH_TARGET_TOUCHPOINT');
+  if(shared)signals.push('SHARED_DEPENDENCY_CHANGE');
+  if(recurrent)signals.push('REPEATED_DECLARED_FAILURE');
+  const score=(save?4:0)+(server&&client?3:server?2:0)+(shared?2:0)+(recurrent?5:0)
+    +(economy?4:0)+(firstPlay?3:0)+(mobile?2:0)+(assets?2:0)+(performance?2:0)
+    +(multiplayer?2:0)+(publication?4:0);
+  // [영향 테스트] 미리 승인된 기존 QA 테스트만 추천한다. 경로/실행 검증 없이 자동 실행하지 않는다.
+  const selected=[];
+  if(gameRepair?.required===true&&owned){
+    const categories=[
+      ['invariants',gameRepair.invariants?.testTargets],
+      ...(save?[['saveMigration',gameRepair.saveMigration?.testTargets]]:[]),
+      ...(server||client?[['multiplayerLifecycle',gameRepair.multiplayerLifecycle?.testTargets]]:[])
+    ];
+    for(const [category,targets] of categories){
+      if(!Array.isArray(targets))continue;
+      for(const target of targets){
+        if(typeof target!=='string'||target.length>240||target.startsWith('/')||
+          target.includes('\\')||target.split('/').some(part=>!part||part==='.'||part==='..')||
+          !/(?:test|spec|qa)/i.test(target)||!/\.(?:js|mjs|cjs)$/.test(target))continue;
+        if(!selected.some(row=>row.target===target))selected.push({target,category});
+        if(selected.length>=16)break;
+      }
+      if(selected.length>=16)break;
+    }
+  }
+  return {gameIds:games,sharedCodeChanged:shared,tests,
+    scope:'ADVISORY_FIRST_PASS_ONLY',canReplaceFinalQA:false,
+    riskPrediction:{level:score>=4?'HIGH':score>=2?'ELEVATED':'LOW',score,signals,
+      evidence:'STATIC_HEURISTIC_AND_DECLARED_MANIFEST_ONLY',runtimeProbabilityKnown:false},
+    focusedTargets:selected,focusedTargetsExecuted:false,
+    fullRegressionStillRequired:true};
 }
 
 export function verifiedMaintenanceMode(task={},proof={}){

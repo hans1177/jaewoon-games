@@ -106,22 +106,27 @@ test('fantasy survival keeps a source-owned open-world encounter, attack, harves
   assert.match(server,/applyMeadowMobHit\(targetPlayer,targetHuman,hitDamage,enemy\)/);
   assert.match(server,/applyMeadowMobHit\(victim,human,hitDamage,enemy\)/);
   assert.match(server,/ProximityPrompt/);
-  assert.match(server,/if wood<cost or stone<cost then return false end/);
-  assert.match(server,/local handler = handlers\[actionId\]/);
+  // [제작] 서버의 전체 재료 요구량 검사 및 자원 차감은 계속 확인한다.
+  assert.match(server,/for _,field in ipairs\(Config\.CostFields\)do/);
+  assert.match(server,/if readNumber\(player,field,0\)<need\(field\) then return false end/);
+  assert.match(server,/if cost>0 then setNumber\(player,field,readNumber\(player,field,0\)-cost\) end/);
+  assert.match(server,/local chargedBolt=actionId=="mf-magic-1-1:charge"/);
+  assert.match(server,/local combatActionId=chargedBolt and "mf-magic-1-1" or actionId/);
+  assert.match(server,/local handler = handlers\[combatActionId\]/);
   assert.match(server,/if typeof\(handler\) ~= "function" then return end/);
-  assert.match(server,/local actionAccepted,combatHit=handler\(player\)/);
+  assert.match(server,/local actionAccepted,combatHit=handler\(player,chargedBolt\)/);
   assert.match(server,/if actionAccepted~=true then return end/);
-  assert.match(server,/if action.Id==actionId and action.Kind=="COMBAT" then/);
+  assert.match(server,/if action.Id==combatActionId and action.Kind=="COMBAT" then/);
   assert.match(server,/local approvedSequence=readNumber\(player,"ActionSequence",0\)\+1/);
   assert.match(server,/setNumber\(player,"ActionSequence",approvedSequence\)/);
-  assert.match(server,/local approved=actionId\.\.":"\.\.tostring\(approvedSequence\)/);
+  assert.match(server,/local approved=combatActionId\.\.":"\.\.tostring\(approvedSequence\)/);
   assert.match(server,/player:SetAttribute\("ApprovedCombatMotion",approved\)/);
-  assert.match(server,/remote:FireAllClients\("MEADOW_ACTION_FX",player.UserId,actionId,approvedSequence,targetPos\)/);
+  assert.match(server,/remote:FireAllClients\("MEADOW_ACTION_FX",player.UserId,combatActionId,approvedSequence,targetPos\)/);
   assert.match(server,/humanoid\.HealthChanged:Connect\(reportHealth\)/);
   assert.match(server,/humanoid\.Died:Connect/);
   assert.match(server,/persistenceAllowed\[player\] = validSaved/);
   assert.match(server,/if persistenceAllowed\[player\] ~= true or not store then return false end/);
-  assert.match(server,/player:GetAttribute\("ProfileReady"\) ~= true/);
+  assert.match(server,/player:GetAttribute\("ProfileReady"\)\s*~=\s*true/);
   assert.match(server,/local merged = typeof\(previous\) == "table" and table\.clone\(previous\) or \{\}/);
   assert.match(server,/game:BindToClose\(function\(\)/);
   assert.match(server,/Players\.PlayerAdded:Connect\(onSurvivalPlayerAdded\)/);
@@ -529,6 +534,17 @@ test('F9 blocks exact engine execution without server boot actual play and real 
 });
 
 
+test('F9 routes non-simulating Cloud evidence debt away from gameplay source repair without authorizing release',()=>{
+  const workflow=fs.readFileSync('.github/workflows/company-development-roblox-final-review-revalidation.yml','utf8');
+  assert.match(workflow,/const externalObservationPending=productBlocked&&!productSourceDefect/);
+  assert.match(workflow,/runtime\.simulationRunning!==true/);
+  assert.match(workflow,/ROBLOX_F9_EXTERNAL_RUNTIME_OBSERVATION_PENDING/);
+  assert.match(workflow,/if\(productBlocked&&!productSourceDefect\)\{/);
+  assert.match(workflow,/if\(productSourceDefect\)\{/);
+  assert.match(workflow,/const publicRuntimeAcceptance=false/);
+  assert.match(workflow,/item\.robloxF9ReleaseRegressionPassed=true/);
+});
+
 test('runtime keeps unrelated F0-to-private handoff parallel with source and technical workers',()=>{
   const workflow=fs.readFileSync('.github/workflows/company-development-roblox-runtime.yml','utf8');
   const technicalPlan=workflow.slice(workflow.indexOf('  technical-plan:'),workflow.indexOf('  technical-worker:'));
@@ -641,7 +657,7 @@ test('Roblox survival object gathering keeps legacy reward and save rules until 
 });
 
 test('managed foundation in the middle must not hide real gameplay or generic skeleton debt',()=>{
-  const source=fs.readFileSync('roblox-games/simple-rpg/server/Game.server.luau','utf8');
+  const source=fs.readFileSync('roblox-games/party-rpg/server/Game.server.luau','utf8');
   const start=source.indexOf('-- native-foundation-sentinel-v1');
   const end=source.indexOf('local lastAction = {}',start);
   assert.ok(start>=0&&end>start);
@@ -660,92 +676,12 @@ test('managed foundation in the middle must not hide real gameplay or generic sk
   assert.equal(onlyFoundation.implementedCapabilities.WORLD,false);
   assert.equal(onlyFoundation.implementedCapabilities.CORE_GAMEPLAY_STATE,false);
   const evolvedSource=evaluateRobloxGameplayProductReadiness({...args,server:source});
-  // This source now includes real named gameplay implementations alongside legacy handlers.
-  // Never declare an evolved implementation a generic skeleton solely due to stale helpers.
+  // [회귀 검증] 현재 party-rpg는 범용 핸들러만 포함하므로 실제 게임 구현으로 오판하면 안 된다.
+  // native foundation 블록이 앞이나 중간에 있어도 제네릭 스켈레톤 경고를 유지한다.
   assert.ok(evolvedSource.placeholderDebt.genericScopeHandlerCount>=3);
-  assert.ok(evolvedSource.placeholderDebt.meaningfulGameplayFunctionCount>=2);
-  assert.equal(evolvedSource.antiSkeletonPassed,true);
-  assert.ok(!evolvedSource.blockers.includes('GENERIC_SCOPE_HANDLER_SKELETON'));
+  assert.ok(evolvedSource.placeholderDebt.meaningfulGameplayFunctionCount<2);
+  assert.equal(evolvedSource.antiSkeletonPassed,false);
+  assert.ok(evolvedSource.blockers.includes('GENERIC_SCOPE_HANDLER_SKELETON'));
 });
 
-test('F0 preserves portal RPG native genre only with same-game proven original B gameplay',()=>{
-  const gameId='daechung-rpg',root='roblox-games/'+gameId;
-  const config=fs.readFileSync(root+'/shared/GameConfig.luau','utf8');
-  const server=fs.readFileSync(root+'/server/Game.server.luau','utf8');
-  const client=fs.readFileSync(root+'/client/Game.client.luau','utf8');
-  const project=fs.readFileSync(root+'/default.project.json','utf8');
-  const baseline={gameId,content:{
-    identity:'포탈 알피지는 실제 RPG 보스·장비·퀘스트·포탈을 보존한다.',
-    robloxBuildProfile:{
-      version:1,targetPlatform:'ROBLOX',genre:'Simulation',subgenre:null,
-      playMode:'COOP',multiplayerRequired:true,coopImplementationRequired:true,
-      competitiveImplementationRequired:false,networkingRequired:true,
-      multiplayerQaRequired:true,minimumParticipantsForRequiredQa:2
-    },
-    multiplayerMode:'COOP',
-    coreLoop:['마을 퀘스트·장비 준비','포탈에서 몬스터와 보스 전투','경험치·강화·동료 편성'],
-    creativeGrammar:{
-      a:{gameRole:'PRIMARY',gameGenre:'시뮬레이션'},
-      b:{gameRole:'SUPPORTING',gameGenre:'플랫폼 액션',existingSystemReference:{
-        scope:'B_EXISTING_GAME_SYSTEMS',
-        source:'design/daechung-rpg/2026-09-22/design-revised.json',
-        playerChoice:'마을에서 퀘스트와 장비 준비 → 포탈로 사냥터 이동 → 몬스터 직접 전투 → 보스 격파 후 강화'
-      }},
-      cGenres:[{role:'PRIMARY',name:'비극'},{role:'SECONDARY',name:'공포'}]
-    }
-  }};
-  const inspect=(override={})=>evaluateRobloxGameplayProductReadiness({
-    gameId,baseline,config,server,client,project,...override
-  });
-  const preserved=inspect();
-  assert.equal(preserved.designGenre,'Simulation');
-  assert.equal(preserved.sourceGenre,'RPG');
-  assert.equal(preserved.preservedSourceGenreContractVerified,true);
-  assert.equal(preserved.blockers.includes('DESIGN_GENRE_MISMATCH:Simulation:RPG'),false);
-  assert.equal(preserved.preservedSourceGenreAcceptance,
-    'CURRENT_GAME_SOURCE_BOOTSTRAP_VERIFIED_NOT_C_STORY_GENRE_PROOF');
-  assert.equal(inspect({gameId:'other-game'}).preservedSourceGenreContractVerified,false);
-  assert.equal(inspect({gameId:'other-game'}).blockers.includes('DESIGN_GENRE_MISMATCH:Simulation:RPG'),true);
-  const wrongOrigin=structuredClone(baseline);
-  wrongOrigin.content.creativeGrammar.b.existingSystemReference.source='design/another-game/2026-09-22/design-revised.json';
-  assert.equal(inspect({baseline:wrongOrigin}).preservedSourceGenreContractVerified,false);
-  assert.equal(inspect({baseline:wrongOrigin}).blockers.includes('DESIGN_GENRE_MISMATCH:Simulation:RPG'),true);
-  const noSource=server.replace(/C\.Portals/g,'C.UnknownDestinations');
-  assert.equal(inspect({server:noSource}).preservedSourceGenreContractVerified,false);
-  assert.equal(inspect({server:noSource}).blockers.includes('DESIGN_GENRE_MISMATCH:Simulation:RPG'),true);
-  assert.equal(inspect({config:config.replace(/Genre\s*=\s*"RPG"/,'Genre="Puzzle"')}).preservedSourceGenreContractVerified,false);
-  assert.equal(inspect({config:config.replace(/Genre\s*=\s*"RPG"/,'Genre="Puzzle"')}).blockers.includes('DESIGN_GENRE_MISMATCH:Simulation:Puzzle'),true);
-  assert.equal(inspect({baseline:{...baseline,content:{...baseline.content,
-    creativeGrammar:{cGenres:[{role:'PRIMARY',name:'RPG'},{role:'SECONDARY',name:'공포'}]}}}})
-    .preservedSourceGenreContractVerified,false,'C story-genre names alone cannot authorize a gameplay genre change');
-});
-
-test('Daechung village SpawnLocation stays grounded on the real plaza and returns clear the rig feet',()=>{
-  const server=fs.readFileSync('roblox-games/daechung-rpg/server/Game.server.luau','utf8');
-  // The previous hardcoded position floated 1.15 studs above the plaza.
-  assert.doesNotMatch(server,/foundationSpawn\.Position=C\.VillageCenter\+Vector3\.new\(0,2,0\)/);
-  const plaza=server.match(/local plaza=ppart\(f,"VillagePlaza",Vector3\.new\(([\d.]+),([\d.]+),([\d.]+)\),Vector3\.new\(([\d.]+),([\d.]+),([\d.]+)\)/);
-  assert.ok(plaza,'derive spawn from the actual built plaza, not from VillageCenter nominal Y');
-  const top=Number(plaza[5])+Number(plaza[2])/2;
-  const spawnSize=server.match(/foundationSpawn\.Size=Vector3\.new\(([\d.]+),([\d.]+),([\d.]+)\)/);
-  assert.ok(spawnSize,'Roblox SpawnLocation must be a real physics part');
-  const gap=server.match(/plaza\.Position\.Y\+plaza\.Size\.Y\*\.5-foundationSpawn\.Size\.Y\*\.5\+(\.[\d]+)/);
-  assert.ok(gap,'spawn plate must derive its upper surface from the actual plaza');
-  const actualGap=Number(gap[1]);
-  const plateHeight=Number(spawnSize[2]);
-  const spawnCenterY=top-plateHeight/2+actualGap;
-  assert.ok(plateHeight>0&&plateHeight<=.25,'spawn plate must be thin enough to avoid visible floating');
-  assert.ok(actualGap>=0&&actualGap<=.1,'spawn top-to-plaza gap must stay below 0.1 studs');
-  assert.ok(Math.abs((spawnCenterY+plateHeight/2)-top-actualGap)<1e-9);
-  assert.match(server,/foundationSpawn\.Anchored=true;foundationSpawn\.Neutral=true;foundationSpawn\.Transparency=1;foundationSpawn\.CanCollide=true/);
-  // Initial spawn, death respawn and portal return need root clearance relative
-  // to the exact spawn top (not the uncorrected C.VillageCenter + fixed Y).
-  assert.match(server,/if foundationSpawn and foundationSpawn\.Parent and \(pos-C\.VillageCenter\)\.Magnitude<\.05 then/);
-  assert.match(server,/feetClearance=\(h and h\.HipHeight or 2\)\+r\.Size\.Y\*\.5\+\.2/);
-  assert.match(server,/spawnTop=foundationSpawn\.Position\.Y\+foundationSpawn\.Size\.Y\*\.5/);
-  assert.match(server,/arrival=Vector3\.new\(foundationSpawn\.Position\.X,spawnTop\+feetClearance,foundationSpawn\.Position\.Z\)/);
-  assert.match(server,/p\.RespawnLocation=foundationSpawn/);
-  assert.match(server,/if hit and h\.FloorMaterial~=Enum\.Material\.Air then foundationCheckpoint\("GROUND_CONTACT"/);
-  assert.match(server,/teleportPlayer\(p,spawnDestination\(\)\)/);
-  assert.match(server,/teleportPlayer\(p,C\.VillageCenter\)/);
-});
+// [삭제된 게임 QA 정리] 삭제된 소스 파일을 현재 활성 게임의 검증 대상으로 취급하지 않는다.

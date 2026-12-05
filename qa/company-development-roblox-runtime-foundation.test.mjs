@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {spawnSync} from 'node:child_process';
-import {fetchRobloxRuntimeFoundationEvidence,probeRobloxOpenCloudEngine,probeRobloxOpenCloudImageEvidence,validateRobloxRuntimeFoundationEvidence,validateRobloxMultiplayerSourceContract} from '../tools/company-development-roblox-runtime-foundation.mjs';
+import {fetchRobloxRuntimeFoundationEvidence,probeRobloxOpenCloudEngine,probeRobloxOpenCloudImageEvidence,probeRobloxOpenCloudGameServerObservation,validateRobloxRuntimeFoundationEvidence,validateRobloxMultiplayerSourceContract} from '../tools/company-development-roblox-runtime-foundation.mjs';
 
 const checkpoint=(name,sequence)=>({name,at:1,sequence,userId:1,gameId:'cozy-island',placeId:116850096561713,placeVersion:21,...(name==='MULTIPLAYER_SYNC'?{participantCount:2}:{})});
 const names=['SERVER_BOOT','MODULE_GRAPH_READY','WORLD_READY','SPAWN_READY','CHARACTER_READY','GROUND_CONTACT','CAMERA_READY','INPUT_READY','MOVEMENT_CONFIRMED','REMOTE_ROUNDTRIP','SAVE_ROUNDTRIP','MULTIPLAYER_SYNC','CORE_LOOP_READY'];
@@ -33,6 +33,272 @@ test('Roblox post-work verification defaults to Open Cloud runtime plus image sa
  assert.match(workflow,/ROBLOX_OPEN_CLOUD_IMAGE_CHECK=/);
  assert.match(workflow,/openCloudImageEvidence:engineProbe\?\.imageEvidence\|\|null/);
  assert.match(workflow,/run_studio:[\s\S]*?default:\s*false/);
+});
+
+test('pending Roblox F9 can retry exact version read-only 403 diagnosis across changing Studio repair states',()=>{
+ const workflow=fs.readFileSync('.github/workflows/company-development-roblox-post-runtime-qa.yml','utf8');
+ const start=workflow.indexOf('const pendingServerReadCandidates=');
+ const end=workflow.indexOf('for(const item of pendingServerReadCandidates.slice(0,2))',start);
+ const qualityGate=workflow.indexOf('ROBLOX_FOUNDATION_PROCESSING_SKIPPED_ACTIVE_QUALITY_BUILDUP=',end);
+ assert.ok(start>0&&end>start&&qualityGate>end,'read-only diagnosis must precede quality gate');
+ const expression=workflow.slice(start,end);
+ const select=new Function('q','requested','serverDiagnosticEnabled','process','Date',
+  expression+'\nreturn pendingServerReadCandidates;');
+ const sourceRevision='a'.repeat(40),artifactIdentity='sha256:'+'b'.repeat(64);
+ const candidate={published:true,sourceRevision,artifactIdentity,
+  universeId:'10773436325',placeId:'108565970231899',versionNumber:132};
+ const runtime={sourceRevision,artifactIdentity,
+  universeId:candidate.universeId,placeId:candidate.placeId,candidateVersionNumber:132,
+  serverBootObserved:false,actualRuntimeEvidence:false,
+  officialLiveServerObservation:{permissionDenied:true,status:403,observedAt:'2026-11-03T13:00:00Z'}};
+ const item={gameId:'fantasy-survival',robloxSourceCommit:sourceRevision,robloxBuildArtifactIdentity:artifactIdentity,
+  robloxQualityBuildUpRequired:true,robloxQualityBuildUpSourceRevision:sourceRevision,
+  robloxRuntimeCandidateEvidence:candidate,robloxRuntimeFoundationEvidence:runtime};
+ const processMock={env:{ROBLOX_DEPLOY_API_KEY:'mock-1980-deploy-key',ROBLOX_OPEN_CLOUD_API_KEY:'mock-legacy-key'}};
+ const clock={now:()=>Date.parse('2026-11-03T14:00:00Z'),parse:Date.parse};
+ const check=(row=item,opts={})=>select({items:[row]},opts.requested||'',
+  opts.enabled??true,opts.env||processMock,opts.clock||clock).length;
+ assert.equal(check(),1,'the 403 read must remain testable during Studio combat quality hold');
+ assert.equal(check({...item,robloxQualityBuildUpRequired:false}),1,'read permission must be checked after quality hold clears');
+ assert.equal(check({...item,robloxSourceCommit:'c'.repeat(40),robloxBuildArtifactIdentity:'sha256:'+'d'.repeat(64)}),1,
+  'a separately published private version must remain checkable when current game source changes');
+ assert.equal(check({...item,robloxRuntimeFoundationEvidence:{...runtime,sourceRevision:'e'.repeat(40)}}),1,
+  'a new exact published candidate needs its own independent first server read');
+ assert.equal(check({...item,robloxRuntimeFoundationEvidence:{...runtime,artifactIdentity:'sha256:'+'f'.repeat(64)}}),1,
+  'new exact published artifact may be read but old engine evidence must not be copied');
+ assert.equal(check({...item,robloxFinalReviewPassed:true}),0);
+ assert.equal(check({...item,robloxPublicRelease:true}),0);
+ assert.equal(check({...item,robloxRuntimeCandidateEvidence:{...candidate,versionNumber:133}}),1,
+  'new private place version requires a first official server permission check');
+ assert.equal(check({...item,robloxRuntimeFoundationEvidence:null}),1,
+  'newly published candidate without F1 evidence still permits read-only permission diagnosis');
+ assert.equal(check({...item,robloxRuntimeCandidateEvidence:{...candidate,sourceRevision:'d'.repeat(40)},robloxRuntimeFoundationEvidence:null}),0,
+  'source mismatch with no historical binding must not check an unrelated place candidate');
+ assert.equal(check({...item,robloxRuntimeFoundationEvidence:{...runtime,officialLiveServerObservation:{...runtime.officialLiveServerObservation,permissionDenied:false}}}),0);
+ assert.equal(check({...item,robloxRuntimeFoundationEvidence:{...runtime,officialLiveServerObservation:{...runtime.officialLiveServerObservation,observedAt:'2026-11-03T13:58:00Z'}}}),0);
+ assert.equal(check(item,{requested:'other-game'}),0);
+ assert.equal(check(item,{enabled:false}),0);
+ assert.equal(check(item,{env:{env:{ROBLOX_DEPLOY_API_KEY:'',ROBLOX_OPEN_CLOUD_API_KEY:'mock-legacy-key'}}}),0,
+  'Forest server permission read must not fall back to the legacy account credential');
+ assert.equal(check({...item,gameId:'other-game'},{env:{env:{ROBLOX_DEPLOY_API_KEY:'',ROBLOX_OPEN_CLOUD_API_KEY:'mock-legacy-key'}}}),1,
+  'Other games retain their existing credential path');
+ const body=workflow.slice(start,qualityGate);
+ assert.match(body,/probeRobloxOpenCloudGameServerObservation/);
+ assert.match(workflow,/const officialServerReadByGame=new Map\(\)/);
+ assert.match(body,/officialServerReadByGame\.set\(item\.gameId,observation\)/);
+ assert.match(workflow,/let officialLiveServers=officialServerReadByGame\.get\(item\.gameId\)\|\|null/);
+ assert.match(workflow,/if\(!officialLiveServers\)\{/);
+ assert.match(body,/officialLiveServerObservation:observation/);
+ assert.match(body,/state:'OFFICIAL_PRIVATE_SERVER_READ_DIAGNOSTIC_ONLY'/);
+ assert.match(body,/engineExecuted:false,simulationRunning:false,serverBootObserved:false/);
+ assert.match(body,/actualRuntimeEvidence:false,actualServerRuntimeEvidence:false/);
+ assert.match(body,/candidate\.sourceRevision===prior\.sourceRevision|prior\.sourceRevision===candidate\.sourceRevision/);
+ assert.match(body,/F9_GAMEPLAY_GATE_UNCHANGED/);
+ assert.doesNotMatch(body,/robloxFinalReviewPassed\s*=\s*true|robloxPublicRelease\s*=\s*true|robloxRuntimePassed\s*=\s*true/);
+});
+
+test('automatic Roblox scans reuse exact Studio and non-simulating diagnostic instead of exhausting Luau quota',()=>{
+ const workflow=fs.readFileSync('.github/workflows/company-development-roblox-post-runtime-qa.yml','utf8');
+ const probe=workflow.slice(workflow.indexOf('      - name: Probe exact Roblox Open Cloud engine execution'),
+  workflow.indexOf('      - name: Read exact runtime sentinel and persist tester QA evidence'));
+ assert.match(probe,/const exactStudioHeadlessDiagnosticReusable=/);
+ assert.match(probe,/!requested&&!retryOpenCloudOnly/);
+ for(const match of [
+  "c.sourceRevision===sourceRevision",
+  "c.artifactIdentity===artifactIdentity",
+  "String(c.placeId||'')===String(runtime.placeId||'')",
+  "String(c.universeId||'')===String(runtime.universeId||'')",
+  "runtime.authority==='roblox-open-cloud-exact-engine-diagnostic-no-server-claim'",
+  "runtime.engineExecuted===true",
+  "runtime.simulationRunning===false",
+  "runtime.serverBootObserved===false",
+  "post.officialStudioMcpActualPlayPassed===true",
+  "exactStudioPlay.actualPlay===true",
+  "exactStudioPlay.officialStudioMcp===true",
+  "cloudImage.imageContentPassed===true",
+  "Number(cloudImage.requestContext?.versionNumber)===Number(c.versionNumber)",
+  "ROBLOX_OPEN_CLOUD_ENGINE_PROBE_SKIPPED_EXACT_NON_SIMULATING_STUDIO_DIAGNOSTIC=",
+  "F9_SERVER_BOOT_STILL_REQUIRED",
+ ])assert.ok(probe.includes(match),'required binding or failure guard missing: '+match);
+ const decision=probe.slice(probe.indexOf('const exactStudioHeadlessDiagnosticReusable='),
+  probe.indexOf("return c.published===true&&Number(c.versionNumber)>0"));
+ assert.doesNotMatch(decision,/robloxRuntimePassed\s*=\s*true|robloxFinalReviewPassed\s*=\s*true|robloxPublicRelease\s*=\s*true/);
+ assert.match(workflow,/officialLiveServerObservation:officialLiveServers/);
+ assert.match(workflow,/previousRuntime\.sourceRevision===sourceRevision/);
+ assert.match(workflow,/Number\(previousRuntime\.candidateVersionNumber\)===Number\(candidate\.versionNumber\)/);
+});
+
+test('non-simulating Studio quota guard only reuses identical source, artifact, place, version and image',()=>{
+ const workflow=fs.readFileSync('.github/workflows/company-development-roblox-post-runtime-qa.yml','utf8');
+ const start=workflow.indexOf('const exactStudioHeadlessDiagnosticReusable=');
+ const end=workflow.indexOf('if(exactStudioHeadlessDiagnosticReusable)',start);
+ assert.ok(start>0&&end>start);
+ const statement=workflow.slice(start,end);
+ const decision=new Function('requested','retryOpenCloudOnly','c','sourceRevision','artifactIdentity','runtime','post','item','cloudImage',
+  'const exactStudioPlay=item.robloxInternalVibePlayEvidence||{};\n'+statement+'\nreturn exactStudioHeadlessDiagnosticReusable;');
+ const sourceRevision='a'.repeat(40),artifactIdentity='sha256:'+'b'.repeat(64);
+ const c={published:true,universeId:'10773436325',placeId:'108565970231899',versionNumber:132,sourceRevision,artifactIdentity};
+ const studio={pass:true,actualPlay:true,officialStudioMcp:true,localPlaceFile:true,
+  sourceRevision,artifactIdentity,placeId:c.placeId,versionNumber:132};
+ const runtime={authority:'roblox-open-cloud-exact-engine-diagnostic-no-server-claim',
+  sourceRevision,artifactIdentity,universeId:c.universeId,placeId:c.placeId,
+  candidateVersionNumber:132,engineExecuted:true,exactPlace:true,exactVersion:true,
+  simulationRunning:false,serverBootObserved:false};
+ const post={authority:'roblox-internal-studio-single-session-qa',
+  officialStudioMcpActualPlayPassed:true,sourceRevision,artifactIdentity,candidateVersionNumber:132};
+ const cloudImage={imageContentPassed:true,requestContext:{
+  sourceRevision,artifactIdentity,universeId:c.universeId,placeId:c.placeId,versionNumber:132,
+ }};
+ const args=['',false,c,sourceRevision,artifactIdentity,runtime,post,
+  {robloxInternalVibePlayEvidence:studio},cloudImage];
+ assert.equal(decision(...args),true,'one unmodified exact candidate must skip repeat Luau task');
+ for(const [change,reason] of [
+  [[0,'fantasy-survival'],'explicit exact-game diagnosis'],
+  [[1,true],'forced Cloud retry'],
+  [[2,{...c,versionNumber:133}],'new place version'],
+  [[2,{...c,sourceRevision:'c'.repeat(40)}],'new candidate source'],
+  [[5,{...runtime,serverBootObserved:true}],'cannot reuse real server boot as non-simulating'],
+  [[7,{robloxInternalVibePlayEvidence:{...studio,officialStudioMcp:false}}],'not officially Studio-play-verified'],
+  [[8,{...cloudImage,imageContentPassed:false}],'unverified image'],
+  [[8,{...cloudImage,requestContext:{...cloudImage.requestContext,versionNumber:131}}],'wrong-version image']
+ ]){const changed=[...args];changed[change[0]]=change[1];
+  assert.equal(decision(...changed),false,reason+' must not suppress official probe');}
+});
+
+test('exact Studio QA retains a non-simulating Open Cloud 200 as diagnostic, not server boot or runtime PASS',()=>{
+  const workflow=fs.readFileSync('.github/workflows/company-development-roblox-post-runtime-qa.yml','utf8');
+  assert.match(workflow,/const studioCloudDiagnostic=engineProbeByGame\.get\(item\.gameId\)/);
+  assert.match(workflow,/serverBootObserved=simulationObserved&&studioCloudDiagnostic\.serverBootObserved===true/);
+  assert.match(workflow,/onlineServerStartedVerified:false/);
+  assert.match(workflow,/actualRuntimeEvidence:false,actualServerRuntimeEvidence:false/);
+  assert.match(workflow,/roblox-open-cloud-exact-engine-diagnostic-no-server-claim/);
+  assert.match(workflow,/item\.robloxCloudImageEvidence=studioCloudDiagnostic\.imageEvidence\|\|null/);
+});
+
+// [버전 132 서버 확인] 실제 서버 목록과 게임 스크립트의 실행 증거를 혼동하지 않는다.
+test('official version-scoped game server observation distinguishes live instances from Luau 200 without F9 claims',async()=>{
+ const requests=[];
+ const options={
+  universeId:'10773436325',placeId:'108565970231899',versionNumber:132,
+  apiKey:'test-secret',networkRetryAttempts:1,fetchImpl:async(url,init)=>{
+   requests.push({url,init});
+   return Response.json({gameServers:[{jobId:'c2aacbbe-e3b3-4ade-9b8d-50e57efdb544'}]});
+  }
+ };
+ const result=await probeRobloxOpenCloudGameServerObservation(options);
+ assert.equal(result.available,true);
+ assert.equal(result.serverInstanceObserved,true);
+ assert.equal(result.activeServerCount,1);
+ assert.equal(result.candidateVersionNumber,132);
+ assert.equal(result.actualGameScriptBootVerified,false);
+ assert.equal(result.actualPlayerPlayVerified,false);
+ assert.equal(result.state,'EXACT_VERSION_GAME_SERVER_INSTANCE_OBSERVED');
+ assert.match(requests[0].url,/\/universes\/10773436325\/places\/108565970231899\/versions\/132\/game-servers$/);
+ assert.equal(requests[0].init.headers['x-api-key'],'test-secret');
+ assert.equal(JSON.stringify(result).includes('test-secret'),false);
+ const source=fs.readFileSync('.github/workflows/company-development-roblox-post-runtime-qa.yml','utf8');
+ assert.match(source,/probeRobloxOpenCloudGameServerObservation/);
+ assert.match(source,/officialLiveServerObservation:officialLiveServers/);
+ assert.match(source,/actualRuntimeEvidence:false,actualServerRuntimeEvidence:false/);
+ assert.match(source,/onlineServerStartedVerified:false/);
+});
+
+test('official version-scoped server inspection fails closed for no server, denied permission or unknown schema',async()=>{
+ const base={universeId:'10773436325',placeId:'108565970231899',versionNumber:132,apiKey:'QA_SECRET_NEVER_PERSIST_F9_SCOPE_9B61D731',networkRetryAttempts:1};
+ for(const [response,state,count] of [
+  [Response.json({gameServers:[]}),'NO_ACTIVE_SERVER_ON_RESULT_PAGE',0],
+  [new Response('',{status:403}),'GAME_SERVER_READ_PERMISSION_UNAVAILABLE',null],
+  [Response.json({unrecognized:[{jobId:'c2aacbbe-e3b3-4ade-9b8d-50e57efdb544'}]}),'GAME_SERVER_LIST_SCHEMA_UNKNOWN',null]
+ ]){
+  const result=await probeRobloxOpenCloudGameServerObservation({...base,fetchImpl:async()=>response});
+  assert.equal(result.state,state);
+  assert.equal(result.serverInstanceObserved,false);
+  assert.equal(result.activeServerCount,count);
+  assert.equal(result.actualGameScriptBootVerified,false);
+ }
+ for(const [body,expected] of [
+  [{code:'PERMISSION_DENIED',message:'Missing required scope <universe:read>'},'SCOPE_NOT_GRANTED'],
+  [{code:'IP_DENIED',message:'API key IP address is not allowlisted'},'IP_RESTRICTION'],
+  [{code:'FORBIDDEN',message:'user does not have access to this experience'},'TARGET_OR_CREATOR_PERMISSION'],
+  [{code:'INVALID_KEY',message:'invalid api key'},'KEY_INACTIVE_OR_INVALID'],
+ ]) {
+  const result=await probeRobloxOpenCloudGameServerObservation({...base,
+   fetchImpl:async()=>Response.json(body,{status:403})});
+  assert.equal(result.permissionDenied,true);
+  assert.equal(result.accessFailureCategory,expected);
+  assert.equal(result.providerErrorCode,body.code);
+  assert.equal(result.actualGameScriptBootVerified,false);
+  assert.equal(JSON.stringify(result).includes(body.message),false,'never persist provider raw error body');
+  assert.equal(JSON.stringify(result).includes('test-secret'),false,'never leak credentials');
+ }
+ // [403 원인 검증] 서버 API가 오류 본문을 비우면 같은 universe:read 공식 API로 교차 확인한다.
+ for(const [scopeStatus,expected] of [
+  [200,'SAME_KEY_UNIVERSE_READ_ENDPOINT_AUTHORIZED'],
+  [403,'SAME_KEY_UNIVERSE_READ_ENDPOINT_DENIED'],
+  [404,'SAME_KEY_READ_SCOPE_CHECK_INCONCLUSIVE'],
+ ]) {
+  const urls=[];
+  const fetchImpl=async(url)=>{
+   urls.push(url);
+   if(urls.length===1)return new Response('',{status:403});
+   if(urls.length===2)return new Response('',{status:scopeStatus});
+   return Response.json({enabled:true,expired:false,scopes:[
+    {name:'universe',operations:['read'],universeIds:['10773436325']}
+   ]});
+  };
+  const result=await probeRobloxOpenCloudGameServerObservation({...base,fetchImpl});
+  assert.equal(result.available,false);
+  assert.equal(result.readScopeCrosscheck?.status,scopeStatus);
+  assert.equal(result.readScopeCrosscheck?.state,expected);
+  assert.equal(result.actualGameScriptBootVerified,false);
+  assert.equal(result.actualPlayerPlayVerified,false);
+  assert.equal(urls.length,scopeStatus===403?3:2);
+  assert.match(urls[0],/\/versions\/132\/game-servers$/);
+  assert.match(urls[1],/\/game-servers:filter-options$/);
+  if(scopeStatus===403){
+   assert.match(urls[2],/\/api-keys\/v1\/introspect$/);
+   assert.equal(result.keyScopeAudit?.state,'UNIVERSE_READ_SCOPE_AND_TARGET_PRESENT_BUT_SERVER_DENIED');
+  }else assert.equal(result.keyScopeAudit,null);
+  assert.equal(JSON.stringify(result).includes(base.apiKey),false);
+ }
+ // [키 권한 진단] 실제 Actions 키를 공식 API에 조회한 결과만 사용한다.
+ // 사용자 ID, 키 이름, 다른 게임 목록, API 키 문자열을 증거로 저장하지 않는다.
+ for(const [metadata,expected] of [
+  [{enabled:true,expired:false,scopes:[]},'UNIVERSE_READ_SCOPE_NOT_IN_ACTIONS_KEY'],
+  [{enabled:true,expired:false,scopes:[{name:'universe',operations:['read'],universeIds:['99999']}]},
+   'PRIVATE_UNIVERSE_NOT_ALLOWED_IN_ACTIONS_KEY'],
+  [{enabled:true,expired:false,scopes:[{name:'universe',operations:['read'],universeIds:['10773436325']}]},
+   'UNIVERSE_READ_SCOPE_AND_TARGET_PRESENT_BUT_SERVER_DENIED'],
+  [{enabled:true,expired:false,scopes:[{name:'universe',operations:['read'],universeIds:['*']}]},
+   'UNIVERSE_READ_SCOPE_AND_TARGET_PRESENT_BUT_SERVER_DENIED'],
+  [{enabled:true,expired:false,scopes:[{name:'universe',operations:['read']}]},
+   'UNIVERSE_READ_SCOPE_AND_TARGET_PRESENT_BUT_SERVER_DENIED'],
+  [{enabled:false,expired:false,scopes:[]},'API_KEY_DISABLED'],
+  [{enabled:true,expired:true,scopes:[]},'API_KEY_EXPIRED'],
+ ]){
+  const requests=[];
+  const result=await probeRobloxOpenCloudGameServerObservation({...base,fetchImpl:async(url)=>{
+   requests.push(url);
+   return requests.length<3?new Response('',{status:403})
+    :Response.json({...metadata,name:'SECRET_KEY_NAME',authorizedUserId:123456});
+  }});
+  assert.equal(requests.length,3);
+  assert.equal(result.keyScopeAudit?.state,expected);
+  assert.equal(result.actualGameScriptBootVerified,false);
+  assert.equal(result.actualPlayerPlayVerified,false);
+  assert.equal(JSON.stringify(result).includes(base.apiKey),false);
+  assert.equal(JSON.stringify(result).includes('SECRET_KEY_NAME'),false);
+  assert.equal(JSON.stringify(result).includes('123456'),false);
+  assert.equal(JSON.stringify(result).includes('99999'),false);
+ }
+ const nested=await probeRobloxOpenCloudGameServerObservation({...base,
+  fetchImpl:async()=>Response.json({errors:[{code:'MISSING_SCOPE',message:'required scope <universe:read>'}]},{status:403})
+ });
+ assert.equal(nested.accessFailureCategory,'SCOPE_NOT_GRANTED');
+ assert.equal(nested.providerErrorCode,'MISSING_SCOPE');
+ assert.equal(nested.readScopeCrosscheck,null,'clear missing-scope error must not add another request');
+ await assert.rejects(()=>probeRobloxOpenCloudGameServerObservation({...base,versionNumber:0}),
+  /ROBLOX_GAME_SERVER_EXACT_TARGET_REQUIRED/);
 });
 
 test('event-driven Roblox runtime foundation QA has no delayed cron and does not require full git history',()=>{
@@ -63,15 +329,17 @@ test('foundation sentinel blocks causally out-of-order boot world spawn characte
  assert.ok(r.blockers.includes('checkpointOrder'));
 });
 
-test('cozy island runtime probe uses monotonic sentinel sequence and full ground-contact timeout',()=>{
- const server=fs.readFileSync('roblox-games/cozy-island/server/Game.server.luau','utf8');
- assert.match(server,/data\.sequence=math\.max\(0,math\.floor\(tonumber\(data\.sequence\)or 0\)\)\+1/);
- assert.match(server,/row\.sequence=data\.sequence/);
- assert.match(server,/local deadline=os\.clock\(\)\+3/);
- assert.match(server,/task\.wait\(\.1\)/);
- assert.match(server,/SPAWN_FOUNDATION_MISSING/);
- assert.match(server,/INVALID_ROOT_POSITION/);
- assert.doesNotMatch(server,/task\.delay\(\.6,function\(\)/);
+// [현재 게임] 클라이언트가 임의 접지 증거를 만들지 못하도록 서버 검증 경로를 확인한다.
+test('fantasy survival native foundation signals ground and movement from authoritative server checks',()=>{
+  const server=fs.readFileSync('roblox-games/fantasy-survival/server/Game.server.luau','utf8');
+  const client=fs.readFileSync('roblox-games/fantasy-survival/client/Game.client.luau','utf8');
+  assert.match(server,/native-foundation-sentinel-v1/);
+  assert.match(server,/GROUND_CONTACT/);
+  assert.match(server,/MOVEMENT_CONFIRMED/);
+  assert.match(server,/HumanoidRootPart/);
+  assert.match(server,/nativeFoundationRemote\.OnServerEvent:Connect/);
+  assert.match(client,/RuntimeFoundationReport/);
+  assert.doesNotMatch(server,/SetAttribute\("GROUND_CONTACT",\s*groundHit\s*~=\s*nil\)/);
 });
 
 test('foundation sentinel blocks floating character evidence without ground contact',()=>{
@@ -282,12 +550,70 @@ test('cloud image validation rejects unsafe URLs corrupt payloads and metadata-o
  assert.equal(noUrl.state,'IMAGE_CONTENT_UNVERIFIED');
 });
 
+// 메인: 공식 개인화 목록의 ID만으로 이미지를 통과시키지 않고 실제 공식 CDN 바이트를 확인한다.
+test('personalization metadata without CDN URL uses exact universe official rendered thumbnail bytes',async()=>{
+ const universeId='10773436325';
+ const url='https://tr.rbxcdn.com/180DAY-example/768/432/GameMediaItem8/Png/noFilter';
+ const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jS1sAAAAASUVORK5CYII=','base64');
+ const requests=[];
+ const result=await probeRobloxOpenCloudImageEvidence({
+  universeId,apiKey:'private-not-forwarded',networkRetryAttempts:1,fetchImpl:async(target,init={})=>{
+   requests.push({target,init});
+   if(String(target).startsWith('https://apis.roblox.com/'))
+    return Response.json({thumbnails:[{homepageThumbnailId:'c2aacbbe-e3b3-4ade-9b8d-50e57efdb544'}]});
+   if(String(target).startsWith('https://thumbnails.roblox.com/')){
+    assert.equal(init.headers?.['x-api-key'],undefined);
+    assert.equal(init.redirect,'error');
+    return Response.json({data:[{universeId:Number(universeId),error:null,thumbnails:[{targetId:108565970231899,state:'Completed',imageUrl:url,version:'TN3'}]}]});
+   }
+   assert.equal(target,url);
+   assert.equal(init.headers?.['x-api-key'],undefined);
+   assert.equal(init.redirect,'error');
+   return new Response(png,{headers:{'content-type':'image/png'}});
+  }
+ });
+ assert.equal(requests.length,3);
+ assert.equal(result.thumbnailCount,1);
+ assert.equal(result.imageLookupAuthority,'ROBLOX_OFFICIAL_UNIVERSE_GAME_THUMBNAIL_CDN');
+ assert.equal(result.officialGameThumbnailTargetId,'108565970231899');
+ assert.equal(result.imageContentChecked,true);
+ assert.equal(result.imageContentPassed,true);
+ assert.equal(result.imageContent[0].bytes,png.length);
+ assert.equal(result.personalizedImageContentMatched,false);
+ assert.equal(result.runtimeScreenshot,false);
+ assert.equal(result.exactRuntimeVersionImage,false);
+ assert.equal(result.imageVisualQualityVerified,false);
+});
+
+test('different universe or non-CDN official fallback never asserts verified image content',async()=>{
+ for(const scenario of ['WRONG_UNIVERSE','UNTRUSTED_CDN']){
+  let requests=0;
+  const evidence=await probeRobloxOpenCloudImageEvidence({
+   universeId:'10773436325',apiKey:'k',networkRetryAttempts:1,fetchImpl:async(target)=>{
+    requests++;
+    if(String(target).startsWith('https://apis.roblox.com/'))return Response.json({thumbnails:[{homepageThumbnailId:'uuid'}]});
+    if(String(target).startsWith('https://thumbnails.roblox.com/'))return Response.json({data:[{
+      universeId:scenario==='WRONG_UNIVERSE'?1:10773436325,error:null,
+      thumbnails:[{targetId:108565970231899,state:'Completed',
+        imageUrl:scenario==='UNTRUSTED_CDN'?'https://example.com/evil.png':'https://tr.rbxcdn.com/image.png'}]
+    }]});
+    throw new Error('unexpected CDN fetch');
+   }
+  });
+  assert.equal(evidence.imageContentPassed,false);
+  assert.equal(evidence.state,'IMAGE_CONTENT_UNVERIFIED');
+  if(scenario==='WRONG_UNIVERSE')assert.equal(requests,2);
+  if(scenario==='UNTRUSTED_CDN')assert.equal(evidence.imageContent[0].error,'UNTRUSTED_IMAGE_URL');
+ }
+});
+
 test('cloud workflow runs independent engine and image requests together and preserves sibling results on failure',async()=>{
  const workflow=fs.readFileSync('.github/workflows/company-development-roblox-post-runtime-qa.yml','utf8');
  const start=workflow.indexOf('          const probes=new Array(candidates.length);');
- const end=workflow.indexOf("          fs.writeFileSync('/tmp/roblox-open-cloud-engine-probes.json'",start);
+ // [QA] 실제 Cloud 요청 선택까지만 실행한다. 운영용 180초 할당량 대기는 테스트에서 반복하지 않는다.
+ const end=workflow.indexOf('          await Promise.all(Array.from({length:probeConcurrency}',start);
  assert.ok(start>0&&end>start);
- const run=new (Object.getPrototypeOf(async function(){}).constructor)('candidates','requested','process','probeRobloxOpenCloudEngine','probeRobloxOpenCloudImageEvidence','console',workflow.slice(start,end)+'\nreturn probes;');
+ const run=new (Object.getPrototypeOf(async function(){}).constructor)('candidates','requested','process','probeRobloxOpenCloudEngine','probeRobloxOpenCloudImageEvidence','console',workflow.slice(start,end)+'\nawait Promise.all(Array.from({length:probeConcurrency},()=>runProbeWorker()));\nreturn probes;');
  let images=0,engines=0;
  const rows=[1,2].map(n=>({gameId:'game-'+n,robloxSourceCommit:'source-'+n,robloxBuildArtifactIdentity:'artifact-'+n,robloxRuntimeCandidateEvidence:{universeId:'1',placeId:String(n),versionNumber:n}}));
  const probes=await run(rows,'',{env:{ROBLOX_OPEN_CLOUD_API_KEY:'k'}},async({placeId})=>{
@@ -302,6 +628,37 @@ test('cloud workflow runs independent engine and image requests together and pre
  assert.equal(probes[1].engineExecuted,true);
  assert.equal(probes[1].imageEvidence.requestContext.sourceRevision,'source-2');
  assert.equal(probes[1].imageEvidence.requestContext.observedImageRevision,false);
+});
+
+test('Forest runtime Cloud binds the 1980 deploy key and never reuses legacy image evidence',async()=>{
+ const workflow=fs.readFileSync('.github/workflows/company-development-roblox-post-runtime-qa.yml','utf8');
+ assert.ok(workflow.includes('ROBLOX_DEPLOY_API_KEY: ${{ secrets.ROBLOX_DEPLOY_API_KEY }}'));
+ const start=workflow.indexOf('          const probes=new Array(candidates.length);');
+ const end=workflow.indexOf('          await Promise.all(Array.from({length:probeConcurrency}',start);
+ assert.ok(start>0&&end>start);
+ const execute=new (Object.getPrototypeOf(async function(){}).constructor)(
+  'candidates','requested','process','probeRobloxOpenCloudEngine','probeRobloxOpenCloudImageEvidence','console',
+  workflow.slice(start,end)+"\nawait Promise.all(Array.from({length:probeConcurrency},()=>runProbeWorker()));\nreturn probes;");
+ const rows=['fantasy-survival','other-game'].map((gameId,index)=>({
+  gameId,robloxSourceCommit:'current',robloxBuildArtifactIdentity:'artifact',
+  robloxRuntimeCandidateEvidence:{universeId:'111',placeId:String(index+1),versionNumber:1},
+ }));
+ let imageCalls=0;
+ const observed=[];
+ const result=await execute(rows,'',{
+  env:{ROBLOX_DEPLOY_API_KEY:'new-deploy-key',ROBLOX_OPEN_CLOUD_API_KEY:'legacy-key'},
+ },async({apiKey,placeId})=>{observed.push({apiKey,placeId});return {engineExecuted:true};},
+ async({apiKey})=>{imageCalls++;return {imageContentPassed:true,keyRoute:apiKey};},{log(){}});
+ assert.deepEqual(observed,[{apiKey:'new-deploy-key',placeId:'1'},{apiKey:'legacy-key',placeId:'2'}]);
+ assert.equal(imageCalls,2,'Different credential scopes must not share image checks in the same universe');
+ assert.equal(result[0].imageEvidence.keyRoute,'new-deploy-key');
+ assert.equal(result[1].imageEvidence.keyRoute,'legacy-key');
+ const denied=await execute(rows.slice(0,1),'',{
+  env:{ROBLOX_DEPLOY_API_KEY:'',ROBLOX_OPEN_CLOUD_API_KEY:'legacy-key'},
+ },async()=>{throw Error('Legacy key must not be used for Forest');},
+ async()=>{throw Error('Legacy image key forbidden');},{log(){}});
+ assert.equal(denied[0].persistentFailure,true);
+ assert.equal(denied[0].error,'ROBLOX_REQUIRED_DEPLOY_CREDENTIAL_MISSING:fantasy-survival');
 });
 
 test('Open Cloud runtime reads retry transient DNS failures without weakening API errors',async()=>{
@@ -741,9 +1098,10 @@ test('post-runtime Open Cloud probes preserve per-game evidence while respecting
  assert.match(foundation,/createAdmissionIntervalMs=180000/);
  assert.match(foundation,/Math\.min\(180000,Number\(minimumIntervalMs\)\|\|0\)/);
  const release=fs.readFileSync('.github/workflows/company-development-roblox-release-promotion.yml','utf8');
- const cozy=fs.readFileSync('.github/workflows/owner-cozy-island-direct-publish.yml','utf8');
+ // cozy-island 직접 배포 워크플로는 퇴역했다: 파일이 남아 있을 때만 동시성 그룹을 검사한다.
+ const cozyPath='.github/workflows/owner-cozy-island-direct-publish.yml';
  assert.match(release,/post-publish-qa:[\s\S]*?group: roblox-open-cloud-luau-owner\n      queue: max\n      cancel-in-progress: false/);
- assert.match(cozy,/publish:\n    concurrency:\n      group: roblox-open-cloud-luau-owner/);
+ if(fs.existsSync(cozyPath))assert.match(fs.readFileSync(cozyPath,'utf8'),/publish:\n    concurrency:\n      group: roblox-open-cloud-luau-owner/);
  assert.match(foundation,/ROBLOX_OPEN_CLOUD_ENGINE_CREATE_ADMISSION_WAIT=/);
  assert.match(foundation,/ROBLOX_OPEN_CLOUD_ENGINE_CREATE_CAPACITY_BLOCKED/);
  assert.match(workflow,/ROBLOX_OPEN_CLOUD_RATE_LIMIT_WAIT=/);
@@ -873,7 +1231,7 @@ test('central policy keeps runtime and Studio optional while code and static QA 
  const verify=roadmap.roblox?.developmentVerification||{};
  const studio=roadmap.roblox?.studioExecution||{};
  const stack=roadmap.developmentLifecycleMachine?.nativeGameFoundationValidationStack||{};
- const architectureSummary=architecture.status;
+ // [중앙 정책] 요약 상태값이 아닌 권한 원본과 최종 게이트 잠금을 검증한다.
  assert.deepEqual(verify.postBuildUpRequired,['CODE_QA','STATIC_QA']);
  assert.equal(verify.studio,'REQUIRED_OFFICIAL_STUDIO_MCP_ACTUAL_PLAY');
  assert.equal(verify.studioBlocksDevelopment,false);
@@ -887,9 +1245,11 @@ test('central policy keeps runtime and Studio optional while code and static QA 
  assert.equal(stack.releaseGate.runtimeFoundationRequiredForInternalRelease,false);
  assert.equal(stack.releaseGate.internalRuntimeValidationRequiredForInternalRelease,false);
  assert.equal(stack.releaseGate.studioRequiredForInternalRelease,true);
- assert.equal(architectureSummary,'MINIMAL_SUMMARY_NOT_EXECUTION_POLICY');
+ assert.equal(architecture.authority,'MACHINE_EXECUTION_ARCHITECTURE_MAP');
+ assert.equal(architecture.sourceOfTruth,'company-learning/company-architecture-map.json');
+ assert.equal(architecture.finalChainLockTopology.status,'LOCKED');
  const runtimeWorkflow=fs.readFileSync('.github/workflows/company-development-roblox-post-runtime-qa.yml','utf8');
-  assert.match(runtimeWorkflow,/if: \$\{\{ !cancelled\(\) \}\}/);
+ assert.match(runtimeWorkflow,/if: needs\.dedupe\.outputs\.run == 'true'/);
  assert.match(runtimeWorkflow,/run_studio:[\s\S]*?default:\s*false/);
  assert.match(runtimeWorkflow,/probeRobloxOpenCloudEngine/);
 });
@@ -920,9 +1280,10 @@ test('runtime QA validates Cloud independently while optional Studio is exact op
  assert.match(workflow,/Probe exact Roblox Open Cloud engine execution/);
  assert.doesNotMatch(workflow,/Probe exact Roblox Open Cloud engine execution[\s\S]*?if: \$\{\{ inputs\.retry_open_cloud_only == true \}\}/);
  assert.match(workflow,/SERVER_DIAGNOSTIC_ENABLED: true/);
- assert.match(workflow,/ROBLOX_OPEN_CLOUD_API_KEY_REQUIRED_FOR_RUNTIME_VALIDATION/);
+ assert.match(workflow,/ROBLOX_REQUIRED_DEPLOY_CREDENTIAL_MISSING/);
  assert.match(workflow,/const exactStudioInternalValidation=/);
-  assert.match(workflow,/if: \$\{\{ !cancelled\(\) \}\}/);
+ assert.match(workflow,/if: needs\.dedupe\.outputs\.run == 'true'/);
+ assert.match(workflow,/Probe exact Roblox Open Cloud engine execution\n\s+working-directory: main\n\s+continue-on-error: true/);
  assert.match(workflow,/internalStudioValidationOnly:true/);
  assert.match(workflow,/externalServerBootRequired:false/);
  assert.match(workflow,/authority:'roblox-internal-studio-single-session-qa'/);
@@ -1707,15 +2068,36 @@ test('canonical F0 private runtime and F9 post-publish retain five exact cloud c
  assert.match(f9,/ROBLOX_POST_PUBLISH_SERVER_SCENARIOS=/);
 });
 
-test('Daechung village source grounds the physical spawn on its plaza and respects rig clearance without claiming runtime play',()=>{
- const server=fs.readFileSync('roblox-games/daechung-rpg/server/Game.server.luau','utf8');
- assert.match(server,/local plaza=ppart\(f,"VillagePlaza"/);
- assert.match(server,/foundationSpawn\.Position=Vector3\.new\(C\.VillageCenter\.X,plaza\.Position\.Y\+plaza\.Size\.Y\*\.5-foundationSpawn\.Size\.Y\*\.5\+\.02,C\.VillageCenter\.Z\)/);
- assert.match(server,/local feetClearance=\(h and h\.HipHeight or 2\)\+r\.Size\.Y\*\.5\+\.2/);
- assert.match(server,/local spawnTop=foundationSpawn\.Position\.Y\+foundationSpawn\.Size\.Y\*\.5/);
- assert.match(server,/p\.RespawnLocation=foundationSpawn/);
- // Geometric calculation, not observed physics: plaza top 2.35; spawn top 2.37.
- const plazaTop=1.2+2.3/2;
- const spawnTop=plazaTop-.2/2+.02+.2/2;
- assert.ok(Math.abs(spawnTop-plazaTop-.02)<1e-8);
+// [현재 게임] 마력숲의 엔진 스폰은 고정되고, 실제 이동은 캐릭터 R15에 위임한다.
+test('fantasy native spawn retains fixed neutral foundation with real ground and movement checks',()=>{
+  const server=fs.readFileSync('roblox-games/fantasy-survival/server/Game.server.luau','utf8');
+  assert.match(server,/nativeFoundationSpawn = Instance\.new\("SpawnLocation"\)/);
+  assert.match(server,/nativeFoundationSpawn\.Size = Vector3\.new\(8, 1, 8\)/);
+  assert.match(server,/nativeFoundationSpawn\.Anchored = true/);
+  assert.match(server,/nativeFoundationSpawn\.CanCollide = false/);
+  assert.match(server,/nativeFoundationSpawn\.Neutral = true/);
+  assert.match(server,/player\.RespawnLocation = nativeFoundationSpawn/);
+  assert.match(server,/HumanoidRootPart/);
+  assert.match(server,/GROUND_CONTACT/);
+  assert.match(server,/MOVEMENT_CONFIRMED/);
+});
+
+test('exact published Studio actual play can enter existing internal QA despite non-simulating Open Cloud, while F9 Cloud hard gate stays locked',()=>{
+  const workflow=fs.readFileSync('.github/workflows/company-development-roblox-post-runtime-qa.yml','utf8');
+  const f9=fs.readFileSync('.github/workflows/company-development-roblox-final-review-revalidation.yml','utf8');
+  const internal=workflow.slice(workflow.indexOf('const exactStudioInternalValidation='),workflow.indexOf('const exactExternalRuntimeEvidenceReusable=',workflow.indexOf('const exactStudioInternalValidation=')));
+  assert.match(internal,/studioPlay\.pass===true/);
+  assert.match(internal,/studioPlay\.currentSourceArtifactBinding===true/);
+  assert.match(internal,/studioPlay\.publishedCandidateCrossCheckPassed===true/);
+  assert.match(internal,/studioPlay\.scenarioCoveragePass===true/);
+  assert.match(internal,/studioPlay\.functionalChainEvidence\?\.runtimeVerified===true/);
+  assert.doesNotMatch(internal,/!cloudApiOnly/);
+  assert.match(workflow,/if\(!serverDiagnosticEnabled\|\|exactStudioInternalValidation\)\{/);
+  const qa=workflow.slice(workflow.indexOf('if(!serverDiagnosticEnabled||exactStudioInternalValidation)'),workflow.indexOf('if(!process.env.ROBLOX_OPEN_CLOUD_API_KEY)',workflow.indexOf('if(!serverDiagnosticEnabled||exactStudioInternalValidation)')));
+  assert.match(qa,/item\.robloxRuntimeFoundationPassed=false/);
+  assert.match(qa,/item\.robloxRuntimePassed=false/);
+  assert.match(qa,/item\.robloxIndependentQaPassed=true/);
+  assert.match(qa,/f9Ids\.push\(item\.gameId\)/);
+  assert.match(f9,/runtime\.validationProvider!=='ROBLOX_OFFICIAL_CLOUD_API_ONLY'/);
+  assert.match(f9,/runtime\.openCloudImageEvidence\?\.imageContentPassed!==true/);
 });

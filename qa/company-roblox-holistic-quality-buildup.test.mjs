@@ -1,3 +1,4 @@
+// 파일명: qa/company-roblox-holistic-quality-buildup.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -174,32 +175,173 @@ test('existing Roblox BUILD_UP feeds source-only whole asset and action plan to 
 }));
 
 
-test('implemented gameplay visuals: linked rig attacks, actor animation phases and server-event-only RPG combos',()=>{
-  const read=file=>fs.readFileSync(file,'utf8');
-  const animal=read('roblox-games/cozy-island/shared/WildlifeAnimator.luau');
-  const wildlifeServer=read('roblox-games/cozy-island/shared/SurvivalWildlife.luau');
-  const cozyClient=read('roblox-games/cozy-island/client/Game.client.luau');
-  const battle=read('roblox-games/cozy-island/server/BattleVisual.luau');
-  const rpg=read('roblox-games/simple-rpg/client/Game.client.luau');
-  assert.match(animal,/actingSpeed \*= 0\.14/);
-  assert.match(animal,/lastServerState/);
-  assert.match(animal,/WildlifeRenderedMotionState/);
-  assert.doesNotMatch(animal,/self\.model:SetAttribute\("WildlifeMotionState", nextState\)/);
-  assert.match(wildlifeServer,/WildlifeMotionSerial/);
-  assert.match(wildlifeServer,/model:SetAttribute\("WildlifeMotionState", nextState\)/);
-  assert.match(cozyClient,/local anticipate=state=="ATTACK"/);
-  assert.match(cozyClient,/local strike=state=="ATTACK"/);
-  assert.match(cozyClient,/local recoil=state=="HIT"/);
-  assert.match(cozyClient,/local collapse=state=="DEATH"/);
-  assert.match(cozyClient,/WildlifeMotionSerial/);
-  assert.match(cozyClient,/record\.gaitPhase\+=record\.smoothSpeed/);
-  assert.match(battle,/Instance\.new\("Motor6D"\)/);
-  assert.match(battle,/function marchAndStrike/);
-  assert.match(battle,/CozyBattleVisualOnly/);
-  assert.match(battle,/OwnsDamageAuthority",false/);
-  assert.match(battle,/BattleVisual\.finish\(player,won\)/);
-  assert.match(rpg,/motion\.actions\[nextStep\]/);
-  assert.match(rpg,/activeMotionCharacter ~= character or not activeMotionController/);
-  assert.match(rpg,/elseif kind == "CIV_HIT"/);
-  assert.doesNotMatch(rpg,/pcall\(commonMotion\.CreateCombatCombo, motion\.profile, \{motion\.action\}\)/);
+// 삭제된 코지 아일랜드 검사만 제외하고 활성 마력숲 서버 승인 모션 검증을 유지한다.
+test('active Magic Forest server-approved combat motion remains visual only',()=>{
+  const forest=fs.readFileSync('roblox-games/fantasy-survival/client/Game.client.luau','utf8');
+  assert.match(forest,/playNativeCombatMotion=function\(approvedScope,approvedEvent,serverApproved\)/);
+  assert.match(forest,/GetAttributeChangedSignal\("ApprovedCombatMotion"\)/);
+  assert.match(forest,/local constraint=joint:IsA\("AnimationConstraint"\)/);
+  assert.doesNotMatch(forest,/Humanoid:TakeDamage\(/);
+});
+
+
+test('Vibe maps actual BUILD_UP domain gaps to the existing Roblox owner without inventing a runtime PASS',()=>fixture(({dir,game,base})=>{
+  fs.writeFileSync(path.join(base,'client','UI.client.luau'),
+    'local UserInputService=game:GetService("UserInputService")\\nlocal function openMenu() end');
+  const plan=buildRobloxHolisticQualityPlan({repoRoot:dir,gameId:game,
+    qualityGaps:[{domain:'MOBILE_UX',state:'GAP'},{domain:'MENU_FLOW',state:'GAP'}]});
+  assert.equal(plan.families.find(row=>row.id==='MOBILE_TOUCH').priority,'P1');
+  assert.equal(plan.families.find(row=>row.id==='UI_HUD_MENUS').priority,'P1');
+  assert.ok(plan.families.find(row=>row.id==='UI_HUD_MENUS').gapDomains.includes('MENU_FLOW'));
+  assert.equal(plan.autonomousWorkUnit.id,'UI_HUD_MENUS');
+  assert.equal(plan.autonomousWorkUnit.mode,'REVIEW_DESIGN_SOURCE_GAP_THEN_REPAIR');
+  assert.deepEqual(plan.autonomousWorkUnit.sourceFiles,['roblox-games/'+game+'/client/UI.client.luau']);
+  assert.equal(plan.autonomousWorkUnit.verifiedRuntime,false);
+  assert.equal(plan.actualSourceDefects,0);
+  assert.equal(plan.qualityComplete,false);
+  const text=robloxHolisticQualityPromptLines(plan).join('\\n');
+  assert.match(text,/AUTONOMOUS_QUALITY_WORK_UNIT/);
+  assert.match(text,/sourceFiles/);
+  assert.match(text,/Never infer PASS from static clues/);
+  assert.match(robloxHolisticQualityPromptLines(plan,10,true).join('\\n'),/AUTONOMOUS_QUALITY_WORK_UNIT/);
+}));
+
+test('Vibe selects observed missing asset owner before heuristic quality ideas and fingerprints changed binary assets',()=>fixture(({dir,game,base})=>{
+  const source=path.join(base,'client','UI.client.luau');
+  const glb=path.join(base,'models','bad.glb');
+  fs.writeFileSync(source,'local icon="assets/roblox/common-icons-v1/not-found.png"');
+  fs.writeFileSync(glb,Buffer.from('INVALID_GLTF_A'));
+  const initial=buildRobloxHolisticQualityPlan({repoRoot:dir,gameId:game,
+    sourceObservation:{sourceTreeFingerprint:'wrong-platform-fingerprint',topFiles:[
+      {file:'roblox-games/other-game/server/NotMine.server.luau'}]},
+    qualityGaps:[{domain:'MENU_FLOW',state:'GAP'}]});
+  assert.equal(initial.autonomousWorkUnit.priority,'P0');
+  assert.equal(initial.autonomousWorkUnit.mode,'REPAIR_CONFIRMED_STATIC_DEFECT');
+  assert.equal(initial.autonomousWorkUnit.verifiedRuntime,false);
+  assert.notEqual(initial.sourceTreeFingerprint,'wrong-platform-fingerprint');
+  assert.ok(initial.priorityWork.some(row=>row.priority==='P0'));
+  assert.equal(initial.families.some(row=>row.sourceFiles.some(file=>file.includes('other-game'))),false);
+  fs.writeFileSync(glb,Buffer.from('INVALID_GLTF_B'));
+  const after=buildRobloxHolisticQualityPlan({repoRoot:dir,gameId:game,previousPlan:initial});
+  assert.equal(after.sourceChangedSincePrevious,true);
+  assert.notEqual(initial.sourceTreeFingerprint,after.sourceTreeFingerprint);
+}));
+
+test('Vibe missing shared asset keeps exact game source owner for direct repair',()=>fixture(({dir,game,base})=>{
+  fs.writeFileSync(path.join(base,'client','Inventory.client.luau'),
+    'local icon="assets/roblox/common-icons-v1/not-found.png"');
+  const plan=buildRobloxHolisticQualityPlan({repoRoot:dir,gameId:game});
+  assert.equal(plan.autonomousWorkUnit.id,'SOURCE_ASSET_REFERENCE_MISSING');
+  assert.equal(plan.autonomousWorkUnit.mode,'REPAIR_CONFIRMED_STATIC_DEFECT');
+  assert.deepEqual(plan.autonomousWorkUnit.sourceFiles,['roblox-games/'+game+'/client/Inventory.client.luau']);
+  assert.equal(plan.autonomousWorkUnit.ownerDiscoveryRequired,false);
+  assert.equal(plan.autonomousWorkUnit.verifiedRuntime,false);
+}));
+
+
+test('Vibe active causal failure is repaired before automatic content or visual expansion',()=>fixture(({dir,game,base})=>{
+  fs.writeFileSync(path.join(base,'models','bad.glb'),Buffer.from('broken imported mesh'));
+  const plan=buildRobloxHolisticQualityPlan({repoRoot:dir,gameId:game,
+    repairRequested:true,runtimeEvidence:{failureSignature:'STUDIO_FEATURE_AUDIT_FAILED'},
+    qualityGaps:[{domain:'MENU_FLOW',state:'GAP'}]});
+  assert.ok(plan.issues.length>0,'source defects must remain visible');
+  assert.equal(plan.autonomousWorkUnit.id,'CURRENT_CAUSAL_FAILURE');
+  assert.equal(plan.autonomousWorkUnit.mode,'REPAIR_CURRENT_CAUSAL_FAILURE_FIRST');
+  assert.equal(plan.autonomousWorkUnit.failureSignature,'STUDIO_FEATURE_AUDIT_FAILED');
+  assert.equal(plan.autonomousWorkUnit.verifiedRuntime,false);
+  assert.equal(plan.autonomousWorkUnit.ownerDiscoveryRequired,true);
+  assert.equal(plan.autonomousDecisionOwner,'VIBE_EXISTING_BUILD_UP');
+  assert.match(robloxHolisticQualityPromptLines(plan).join('\\n'),/INSPECT_CANDIDATE_OWNERS_IDENTIFY_EXACT_CAUSE/);
+  const directiveSource=fs.readFileSync('tools/company-build-up-directive.mjs','utf8');
+  assert.ok(directiveSource.includes("repairRequested:clean(nextActionDecision?.action).toUpperCase()==='CAUSAL_REPAIR'"));
+}));
+
+
+test('Vibe failure repair retains only same-game authorized existing Luau candidates',()=>fixture(({dir,game,base})=>{
+  const expected='roblox-games/'+game+'/server/Combat.server.luau';
+  fs.writeFileSync(path.join(base,'server','Combat.server.luau'),'local damage = 5');
+  fs.writeFileSync(path.join(base,'client','UI.client.luau'),'local gui = {}');
+  fs.mkdirSync(path.join(dir,'roblox-games','other'),{recursive:true});
+  fs.writeFileSync(path.join(dir,'roblox-games','other','Game.server.luau'),'print("other")');
+  const plan=buildRobloxHolisticQualityPlan({repoRoot:dir,gameId:game,repairRequested:true,
+    runtimeEvidence:{failureSignature:'OBSERVED_COMBAT_FAILURE'},
+    responsibleFiles:[expected,'roblox-games/other/Game.server.luau',
+      'roblox-games/'+game+'/../other/Game.server.luau','../../policy.json']});
+  assert.equal(plan.autonomousWorkUnit.mode,'REPAIR_CURRENT_CAUSAL_FAILURE_FIRST');
+  assert.deepEqual(plan.autonomousWorkUnit.sourceFiles,[expected]);
+  assert.deepEqual(plan.autonomousWorkUnit.workScope.authorizedSourceFiles,[expected]);
+  assert.equal(plan.autonomousWorkUnit.workScope.writableScopeExpanded,false);
+  assert.equal(plan.autonomousWorkUnit.workScope.directMutationAuthorized,false);
+  assert.equal(plan.autonomousWorkUnit.workScope.exactOwnerCauseVerified,false);
+  assert.equal(plan.autonomousWorkUnit.ownerDiscoveryRequired,true);
+  assert.equal(plan.autonomousWorkUnit.verifiedRuntime,false);
+}));
+
+test('Vibe source ownership rejects symlink escaping into other game',()=>fixture(({dir,game,base})=>{
+  const other=path.join(dir,'outside.luau');
+  fs.writeFileSync(other,'print("do not edit")');
+  const bad=path.join(base,'server','Wrong.server.luau');
+  fs.symlinkSync(other,bad);
+  const plan=buildRobloxHolisticQualityPlan({repoRoot:dir,gameId:game,repairRequested:true,
+    responsibleFiles:['roblox-games/'+game+'/server/Wrong.server.luau']});
+  assert.deepEqual(plan.autonomousWorkUnit.sourceFiles,[]);
+  assert.equal(plan.autonomousWorkUnit.workScope.authorizedFileCount,0);
+  assert.equal(plan.autonomousWorkUnit.ownerDiscoveryRequired,true);
+}));
+
+test('BUILD_UP passes current authorized source files to Vibe autonomous quality evaluator',()=>fixture(({dir,game,base})=>{
+  fs.writeFileSync(path.join(base,'server','Combat.server.luau'),'local combat=true');
+  const file='roblox-games/'+game+'/server/Combat.server.luau';
+  const directive=buildGameSpecificBuildUpDirective({
+    gameId:game,platform:'ROBLOX',repoRoot:dir,sourceRoot:'roblox-games/'+game,
+    responsibleFiles:[file,'roblox-games/another/server/Game.server.luau'],
+    runtimeEvidence:{runtimeObserved:true,runtimePassed:false,failureSignature:'ACTUAL_RUNTIME_FAIL'},
+    designRecord:{content:{identity:'숲 생존',coreFun:'사냥',coreLoop:['사냥']}}
+  });
+  const work=directive.robloxHolisticQualityPlan.autonomousWorkUnit;
+  assert.deepEqual(work.sourceFiles,[file]);
+  assert.equal(work.workScope.authorizedFileCount,1);
+  assert.equal(work.mode,'REPAIR_CURRENT_CAUSAL_FAILURE_FIRST');
+  assert.equal(directive.robloxHolisticQualityPlan.qualityComplete,false);
+}));
+
+
+test('Vibe first-quality decision precedes large design context in actual Roblox BUILD_UP coding prompt',()=>fixture(({dir,game,base})=>{
+  fs.writeFileSync(path.join(base,'server','Game.server.luau'),'local combat=true');
+  const owner='roblox-games/'+game+'/server/Game.server.luau';
+  const directive=buildGameSpecificBuildUpDirective({
+    gameId:game,platform:'ROBLOX',repoRoot:dir,sourceRoot:'roblox-games/'+game,
+    responsibleFiles:[owner],
+    runtimeEvidence:{runtimeObserved:true,runtimePassed:false,
+      failureStage:'TARGET_PLATFORM_RUNTIME',failureSignature:'LIVE_ABILITY_FAILED'},
+    designRecord:{content:{identity:'숲 생존',coreFun:'기존 사냥',coreLoop:['사냥']}}
+  });
+  const prompt=directivePrompt(directive);
+  const top=prompt.indexOf('VIBE_QUALITY_FIRST_WORK: ');
+  assert.ok(top>0);
+  assert.ok(top<prompt.indexOf('DESIGN_IMPLEMENTATION_CONTEXT: '));
+  assert.ok(top<prompt.indexOf('STUDIO_OBSERVED_FAILURES: '));
+  assert.ok(prompt.includes('REPAIR_CURRENT_CAUSAL_FAILURE_FIRST'));
+  assert.ok(prompt.includes(owner));
+  assert.ok(prompt.includes('NO_WRITE_SCOPE_EXPANSION'));
+  assert.ok(prompt.includes('VIBE_QUALITY_FIRST_RULE'));
+  assert.equal(directive.robloxHolisticQualityPlan.autonomousWorkUnit.verifiedRuntime,false);
+}));
+
+test('existing Vibe source worker prioritizes quality only for exact current game and allowed owners',()=>{
+  const worker=fs.readFileSync('tools/vibe2-continuous-runner.mjs','utf8');
+  const start=worker.indexOf('  // [메인] 실제 코딩 주문은 기존 BUILD_UP 진단 우선순위를 맨 앞에서 전달한다.');
+  const end=worker.indexOf('  const taskEvidence=',start);
+  assert.ok(start>=0&&end>start);
+  const section=worker.slice(start,end);
+  assert.match(section,/trustedBuildUp&&plan\.target==='roblox'/);
+  assert.match(section,/qualityPlan\?\.gameId===clean\(task\.gameId\)/);
+  assert.match(section,/posix\(task\.sourceRoot\)===exactGameRoot/);
+  assert.match(section,/authorizedTaskFiles\.has\(file\)/);
+  assert.match(section,/qualityAuthorizedOwners\.join/);
+  assert.match(section,/NONE_OWNER_DISCOVERY_REQUIRED/);
+  assert.match(section,/report scope\/ownership blocker/);
+  assert.match(section,/const executionGoal = \[qualityExecutionGuidance,packageGuidance/);
+  assert.doesNotMatch(section,/responsibleFiles\.push\(|authorizedTaskFiles\.add\(|task\.responsibleFiles\s*=/);
+  assert.match(worker,/ignoredPaths:freezeList\(adapter\.source\.ignoredPaths\), responsibleFiles/);
 });

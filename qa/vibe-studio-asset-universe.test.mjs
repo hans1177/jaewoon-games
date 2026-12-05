@@ -108,6 +108,8 @@ import {
 } from '../assets/vibe-studio-asset-universe.js';
 import {createVibeCharacterPersona,resolveVibeCharacterBehaviorIntent,createVibePopulationPersonaDiversity,VIBE_CHARACTER_CUSTOMIZATION_BREADTH_CONTRACT,VIBE_NPC_ROLE_PRODUCTION_CONTRACT,VIBE_NPC_ROLE_MOTION_REQUIREMENTS,createVibeNpcRoleMotionRequirement,createVibeNpcPhysicalProfile,createVibeNpcRoleProfile,createVibeCharacterCustomizationRecipe,createVibeNpcCustomizationPopulation,createVibePhysicalDiversityGate} from '../assets/vibe-character-identity-director.js';
 import {synchronizeCompanyCommonAssetRegistry,synchronizeSourceBoundAssetConsumers,buildAssetSupplyDecisionSummary,buildVibeAssetProductionPlan} from '../tools/vibe2-asset-production-plan.mjs';
+// 테스트는 실제 company-asset-library.json을 절대 덮어쓰지 않는다(node 직접 실행이든 node --test든 동일).
+process.env.VIBE_ASSET_LIBRARY_NO_PERSIST='1';
 
 const fullQualityEvidence=Object.freeze({
   SILHOUETTE_FORM:100,
@@ -402,6 +404,37 @@ test('style comparison findings require current matched captures and produce bou
   assert.equal(mismatch.acceptedCaptureCount,0);assert.equal(mismatch.repairs.length,0);assert.equal(mismatch.status,'CAPTURES_REQUIRED');
   const staleParameters=createAssetDetailReviewPlan({...input,captures:[{...capture,parameters:{jaw:.3,wear:.5}}]});
   assert.equal(staleParameters.acceptedCaptureCount,0);assert.deepEqual(staleParameters.repairs,[]);
+});
+
+test('all twelve asset families receive typed local repair prescriptions without duplicate work or approval',()=>{
+  const codes={CHARACTER:'JOINT_DEFORMATION',CREATURE:'FOOT_SLIP',BUILDING:'NAVIGATION_CLEARANCE',ENVIRONMENT:'GROUND_CONTACT',
+    WEAPON:'ATTACHMENT_PENETRATION',SKILL:'VFX_DENSITY',MATERIAL:'EXCESS_REFLECTION',AUDIO:'AUDIO_DISTORTION',
+    VFX:'BRIGHT_AREA_INCREASED',UI:'UI_CLIPPING',MOTION:'MOTION_TRANSITION',PROP:'OVERLAP'};
+  assert.deepEqual(Object.keys(codes).sort(),[...STUDIO_ASSET_FAMILIES].sort());
+  const contract={cameraHash:'camera',lightingHash:'light',actionId:'current',seed:12,durationSeconds:2,normalizedTimes:[0,.5,1]};
+  for(const [family,failureCode] of Object.entries(codes)){
+    const item={id:'asset',family,baseAssetId:'base',sourceHash:'source',parameters:{local:.3,other:.2,locked:.5},
+      editableParameters:['local'],lockedParameters:['locked'],identityAnchors:['identity']};
+    const capture={...contract,recipeId:item.id,sourceHash:item.sourceHash,parameters:item.parameters,identityAnchors:item.identityAnchors,
+      styleFamily:'CARTOON',platform:'ROBLOX',artifactRef:'qa/asset.png',artifactHash:'capture',iconPreviewPixels:[24,32,48,64]};
+    const finding={id:'one',recipeId:item.id,sourceHash:item.sourceHash,styleFamily:'CARTOON',platform:'ROBLOX',artifactHash:'capture',
+      region:'local',severity:'HIGH',normalizedTimeRange:[0,.5],parameterKeys:['local'],observed:'Measured defect',requestedChange:'Repair existing parameter',failureCode};
+    const input={customization:{items:[item]},styles:['CARTOON'],platforms:['ROBLOX'],captureContract:contract,captures:[capture]};
+    const result=createAssetDetailReviewPlan({...input,findings:[finding,{...finding,id:'duplicate'},{...finding,id:'other-region',region:'different'}]});
+    assert.equal(result.status,'LOCAL_REPAIR_REQUIRED',family);
+    assert.equal(result.repairs.length,2,family);
+    assert.deepEqual(result.duplicateFindings,['duplicate']);
+    assert.ok(result.repairs.every(row=>row.failureCode===failureCode&&row.repairPrescription&&row.recaptureRequired&&row.retainPriorVerifiedBinding&&!row.closed&&!row.runtimeVerified));
+    assert.deepEqual(result.repairs[0].recipe.parameters,{});
+    assert.deepEqual(result.repairs[0].recipe.previousParameters,item.parameters);
+    assert.equal(result.sourceMutationPerformed,false);
+    for(const bad of [{failureCode:'UNKNOWN'},{failureCode:''},{parameterKeys:['other']},{parameterKeys:['locked']},{artifactHash:'stale'}]){
+      const rejected=createAssetDetailReviewPlan({...input,findings:[{...finding,...bad}]});
+      assert.equal(rejected.repairs.length,0);
+      assert.equal(rejected.rejectedFindings.length,1);
+    }
+    if(family!=='AUDIO')assert.equal(createAssetDetailReviewPlan({...input,findings:[{...finding,failureCode:'AUDIO_DISTORTION'}]}).repairs.length,0);
+  }
 });
 
 test('Unity and Web round-trip one visual document with explicit morph scales and matching motion events',()=>{
@@ -810,7 +843,8 @@ test('one mixed reference image can seed multiple internal asset domains without
   const here=path.dirname(fileURLToPath(import.meta.url));
   const {buildVibeAssetProductionPlan}=await import('../tools/vibe2-asset-production-plan.mjs');
   const sourceId='qa-mixed-harbor-reference';
-  const imageRef='assets/homepage-covers/cozy-island.webp';
+  // [실제 저장소 이미지] 삭제된 cozy-island 표지를 참조하지 않고 보존 중인 프로젝트 원본을 사용한다.
+  const imageRef='assets/homepage-covers/fantasy-survival.webp';
   const sourceHash=createHash('sha256').update(fs.readFileSync(path.resolve(here,'..',imageRef))).digest('hex');
   const plan=buildVibeAssetProductionPlan({
     task:{
@@ -3493,7 +3527,7 @@ test('latest action survival rogue seed ideas fill environment item prop charact
 });
 
 
-test('company common seed asset ideation reads all company seed artbooks and produces cross-genre volume-up demand',()=>{
+test('company common seed asset ideation reads all company seed artbooks and produces cross-genre volume-up demand',{skip:!fs.existsSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..','artbook-submissions'))&&'artbook-submissions fixture dir absent'},()=>{
   const here=path.dirname(fileURLToPath(import.meta.url));
   const root=path.resolve(here,'..');
   const seedRoot=path.join(root,'artbook-submissions');
@@ -3740,6 +3774,37 @@ test('declared internal score without sufficient axis evidence is informational 
   assert.equal(snapshot.nextQualityActions[0].kind,'INSPECT_ASSET_QUALITY');
 });
 
+test('automatic asset quality work improves measured defects before repeated unmeasured inspections',()=>{
+  const consumerGames=[{id:'live',lifecycleState:'ACTIVE',productionClass:'RELEASE_CONFIRMED'}];
+  const assets=[
+    {id:'a-unmeasured',family:'PROP',platform:'ROBLOX',sourceFiles:['assets/a.glb'],
+      consumerGameIds:['live'],internalAuditScore:999},
+    {id:'b-measured',family:'PROP',platform:'ROBLOX',sourceFiles:['assets/b.glb'],
+      consumerGameIds:['live'],sourceHash:'original-b',internalAuditEvidence:{DETAIL_FINISH:20,MATERIAL_SURFACE:90}},
+    {id:'c-quarantined',family:'PROP',platform:'ROBLOX',status:'QUARANTINED',
+      consumerGameIds:['live'],sourceFiles:['assets/c.glb'],internalAuditEvidence:{DETAIL_FINISH:0}}
+  ];
+  const first=buildInternalAssetMaintenanceSnapshot({assets,consumerGames});
+  assert.equal(first.nextQualityActions[0].assetId,'b-measured');
+  assert.equal(first.nextQualityActions[0].kind,'IMPROVE_ASSET_DETAIL');
+  assert.equal(first.nextQualityActions[0].weakestAxis,'DETAIL_FINISH');
+  assert.equal(first.nextQualityActions[0].currentAxisScore,20);
+  assert.equal(first.nextQualityActions[0].sourceHash,'original-b');
+  assert.equal(first.nextQualityActions[0].productionPromotionAllowed,false);
+  assert.equal(first.nextQualityActions[1].kind,'INSPECT_ASSET_QUALITY');
+  assert.equal(first.nextQualityActions.some(row=>row.assetId==='c-quarantined'),false);
+  const inspected=buildInternalAssetMaintenanceSnapshot({
+    assets:assets.map(row=>row.id==='b-measured'
+      ?{...row,sourceHash:'changed-b',internalAuditEvidence:{DETAIL_FINISH:100,MATERIAL_SURFACE:90}}
+      :row),consumerGames,previous:first
+  });
+  assert.equal(inspected.nextQualityActions[0].assetId,'b-measured');
+  assert.equal(inspected.nextQualityActions[0].weakestAxis,'MATERIAL_SURFACE');
+  assert.equal(inspected.nextQualityActions[0].currentAxisScore,90);
+  assert.notEqual(inspected.qualityFingerprint,first.qualityFingerprint);
+  assert.equal(inspected.continueWithoutHuman,true);
+});
+
 test('internal maintenance excludes inactive donors and binds detail repairs to current audit axes',()=>{
   const assets=[
     {id:'active',family:'PROP',internalAuditScore:1000,sourceHash:'source-a',sourceFiles:['assets/props.js'],internalAuditEvidence:{DETAIL_FINISH:20,MATERIAL_SURFACE:90}},
@@ -3761,6 +3826,23 @@ test('internal maintenance excludes inactive donors and binds detail repairs to 
   assert.ok(second.refreshReasons.includes('QUALITY_METADATA_CHANGED'));
   assert.deepEqual(first,buildInternalAssetMaintenanceSnapshot({assets:[...assets].reverse()}));
   assert.equal(assets[0].internalAuditScore,1000);
+});
+
+test('focused asset repair never protects its own weak axis or an unmeasured score',()=>{
+  const axes=scoreInternalAssetAudit1000({asset:{family:'PROP'}}).applicableAxes;
+  const evidence=Object.fromEntries(axes.map(axis=>[axis,100]));
+  const asset={id:'focused',family:'PROP',sourceFiles:['assets/focused.glb'],
+    internalAuditEvidence:{...evidence,DETAIL_FINISH:95,MATERIAL_SURFACE:'100'}};
+  const repair=buildInternalAssetMaintenanceSnapshot({assets:[asset]}).nextQualityActions[0];
+  assert.equal(repair.kind,'IMPROVE_ASSET_DETAIL');
+  assert.equal(repair.weakestAxis,'DETAIL_FINISH');
+  assert.equal(repair.currentAxisScore,95);
+  assert.ok(!repair.preserveAxes.includes('DETAIL_FINISH'));
+  assert.ok(!repair.preserveAxes.includes('MATERIAL_SURFACE'));
+  assert.ok(repair.preserveAxes.includes('PERFORMANCE_LOD'));
+  const complete=buildInternalAssetMaintenanceSnapshot({assets:[{...asset,internalAuditEvidence:evidence}]}).nextQualityActions[0];
+  assert.equal(complete.kind,'REAUDIT_ASSET_QUALITY');
+  assert.deepEqual([...complete.preserveAxes].sort(),[...axes].sort());
 });
 
 test('internal role coverage cannot be satisfied by a different family or stale object',()=>{
@@ -4055,7 +4137,7 @@ test('studio audio breadth covers music ambience creature howls spatial layers a
   assert.ok(INTERNAL_ASSET_STUDIO_VARIATION_AXES.AUDIO.includes('OCCLUSION_REVERB'));
 });
 
-test('internal asset library automation uses loose bands and concrete UI subsystem idea pools',()=>{
+test('internal asset library automation uses loose bands and concrete UI subsystem idea pools',{skip:!fs.existsSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..','artbook-submissions'))&&'artbook-submissions fixture dir absent'},()=>{
   const here=path.dirname(fileURLToPath(import.meta.url));
   const root=path.resolve(here,'..');
   const registry=JSON.parse(fs.readFileSync(path.join(root,'company-asset-library.json'),'utf8'));
@@ -4551,19 +4633,15 @@ test('quality-first repairs current released Roblox assets before unused volume 
 });
 
 
-test('current-consumer RPG menu preserves reusable APIs and game-specific race and tech without runtime claims',()=>{
+test('unused RPG menu library retains reusable APIs without claiming active consumer runtime parity',()=>{
   const here=path.dirname(fileURLToPath(import.meta.url));
   const root=path.resolve(here,'..');
   const assetRoot=path.join(root,'assets','roblox','rpg-menu');
-  const gameRoot=path.join(root,'roblox-games','daechung-rpg','shared');
+  // [삭제 게임] 원본 라이브러리 API는 검사하되 없어진 게임의 소비자 파일을 읽지 않는다.
   const source=fs.readFileSync(path.join(assetRoot,'RPGMenu.luau'),'utf8');
   const model=fs.readFileSync(path.join(assetRoot,'RPGMenuModel.luau'),'utf8');
-  const gameMenu=fs.readFileSync(path.join(gameRoot,'RPGMenu.luau'),'utf8');
-  const gameModel=fs.readFileSync(path.join(gameRoot,'RPGMenuModel.luau'),'utf8');
-  for(const text of [source,gameMenu])assert.match(text,/function Menu\.install\(config,gui,player,options\)/);
-  for(const text of [model,gameModel])assert.match(text,/function Model\.partySummary\(attributes, config\)/);
-  assert.match(gameMenu,/WaitForChild\("RaceData"\)/);
-  assert.match(gameMenu,/WaitForChild\("TechTreeData"\)/);
+  assert.match(source,/function Menu\.install\(config,gui,player,options\)/);
+  assert.match(model,/function Model\.partySummary\(attributes, config\)/);
   assert.doesNotMatch(source,/WaitForChild\("RaceData"\)|WaitForChild\("TechTreeData"\)/);
   assert.match(source,/local itemRows=\{\}/);
   assert.match(source,/GuiService\.SelectedObject=itemButtons\[selectedId\] or filterButtons\[category\]/);
@@ -4574,7 +4652,7 @@ test('current-consumer RPG menu preserves reusable APIs and game-specific race a
   const quality=JSON.parse(fs.readFileSync(path.join(assetRoot,'quality-evidence.json'),'utf8'));
   assert.equal(quality.productionVerified,false);
   assert.equal(quality.runtimeVerificationState,'PENDING_STUDIO');
-  assert.equal(quality.sourceAudit.evidenceBasis.currentConsumerCanonicalParity,true);
+  // 삭제된 소비자와의 과거 일치 기록은 활성 게임의 통과 증거로 재사용하지 않는다.
   assert.equal(quality.sourceAudit.claim,'SOURCE_AUTHORING_INTERNAL_ASSET_AUDIT_ONLY_NOT_RUNTIME_OR_PRODUCTION_PASS');
 });
 
@@ -4988,9 +5066,10 @@ test('common VFX image particles bind native receipts and preserve bounded cosme
  assert.match(source,/node\.token~=token/);
  assert.match(source,/node\.folder\.Parent=nil/);
  assert.match(source,/EFFECT_LIMIT\+6/);
- const client=fs.readFileSync(path.join(root,'roblox-games/horror-escape-room/client/Game.client.luau'),'utf8');
- assert.match(client,/CommonVFX\.CreateImpactFlash/);
- assert.match(client,/CommonVFX\.CreateShapeBurst/);
+ // [활성 소비자] 삭제된 공포 게임 대신 마력숲의 실제 VFX 모듈 호출을 검증한다.
+ const client=fs.readFileSync(path.join(root,'roblox-games/fantasy-survival/client/Game.client.luau'),'utf8');
+ assert.match(client,/combatVFX\.CreateImpactFlash/);
+ assert.match(client,/pcall\(meadowCommonVFX.Create,selectedFx,settings\)/);
  assert.doesNotMatch(client,/combatEffects\.abilityVfxPart/);
  assert.doesNotMatch(source,/FireServer|FireAllClients|TakeDamage/);
 });

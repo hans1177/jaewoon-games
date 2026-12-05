@@ -9,7 +9,7 @@ const identifier='([A-Za-z_$][A-Za-z0-9_$]{0,63})';
 const english=new RegExp('^when\\s+(?:function\\s+)?'+identifier+'\\s*(?:\\(\\))?\\s+(?:runs|finishes|completes)\\s*,?\\s*call\\s+(.+?)\\.?$','i');
 const korean=new RegExp('^함수\\s+'+identifier+'\\s+실행\\s*후\\s+(.+?)\\s+호출(?:해|해줘|해주세요)?\\.?$');
 const effectIdentifier=new RegExp('^'+identifier+'(?:\\(\\))?$');
-// 기존 함수 호출만 2~4개, 원문 순서 그대로. 미지의 문장·인자는 추측하지 않는다.
+// [복합 명령] 기존 함수 호출만 최대 8개, 원문 순서 그대로. 미지의 문장·인자는 추측하지 않는다.
 function extractExistingChain(text){
   const en=english.exec(text),ko=en?null:korean.exec(text);
   if(!en&&!ko)return null;
@@ -18,7 +18,7 @@ function extractExistingChain(text){
   const parts=match[2].replace(/\.$/,'').split(en?
     /\s*,\s*(?:(?:then|and)\s+)?|\s+(?:then|and)\s+/i:
     /\s*호출(?:한)?\s*(?:하고|후|뒤|다음)\s*|\s+(?:다음|그리고)\s+/);
-  if(parts.length<2||parts.length>4)return null;
+  if(parts.length<2||parts.length>8)return null;
   const names=parts.map(part=>effectIdentifier.exec(part.trim())?.[1]);
   if(names.some(name=>!name))return null;
   return {ownerText:text,trigger:match[1],effects:names};
@@ -37,14 +37,23 @@ export function compileVibe2ComplexIntent({order={},target='',sourceRoot='',resp
     String(directive.platform).toLowerCase()===target&&typeof directive.gameIdentityAndNonNegotiables?.identity==='string'&&
     ['gameplayImplementationDirectives','progressionContentWorldDirectives','uxInputDirectives','preserveConstraints','acceptanceEvidence','nextEscalationCandidates'].every(key=>Array.isArray(directive[key]))&&goal.slice(at+2)===directivePrompt(directive).trimEnd())
     goal=goal.slice(0,at).trim();
-  if(!['web','roblox'].includes(target)||!goal||goal.length>640||
+  if(!['web','roblox'].includes(target)||!goal||goal.length>1280||
     /[\r\n\x00-\x1f\`{}]/.test(goal))return null;
-  // [메인] 세미콜론으로 구분된 최대 4개 명시 지시만 해석한다. 임의 문장을 보완하지 않는다.
+  // [메인] 최대 6개 소스 기반 지시와 48개 실제 기존 함수 연결만 허용한다.
+  // 임의 인자/함수 생성 없이 기존 단일 원자 편집 및 검증 절차를 재사용한다.
   const clauses=goal.split(';').map(text=>text.trim());
-  if(clauses.length>4||clauses.some(text=>!text||text.length>320))return null;
-  const steps=clauses.map(extractExistingChain);
-  if(steps.some(step=>!step))return null; // 알 수 없는 자연어는 추정하지 않고 거절.
-  const names=steps.flatMap(step=>[step.trigger,...step.effects]);
+  if(clauses.length>6||clauses.some(text=>!text||text.length>320))return null;
+  const parsed=clauses.map(extractExistingChain);
+  if(parsed.some(step=>!step)||parsed.reduce((n,step)=>n+step.effects.length,0)>48)return null;
+  // [메인] 같은 원본 이벤트에 대한 여러 오너 지시는 하나의 순서 있는 함수 편집으로 합친다.
+  // 서로 다른 트리거/효과 간 중복·자기 호출은 기존처럼 허용하지 않는다.
+  const steps=[],byTrigger=new Map();
+  for(const step of parsed){
+    let group=byTrigger.get(step.trigger);
+    if(!group){group={trigger:step.trigger,effects:[]};byTrigger.set(step.trigger,group);steps.push(group);}
+    for(const effect of step.effects)group.effects.push({name:effect,ownerText:step.ownerText});
+  }
+  const names=[...byTrigger.keys(),...steps.flatMap(step=>step.effects.map(effect=>effect.name))];
   if(task.ownerDirective!==true&&order.ownerApproved!==true)
     throw Error('VIBE2_COMPLEX_OWNER_DIRECTIVE_REQUIRED');
   if(new Set(names).size!==names.length||
@@ -60,12 +69,12 @@ export function compileVibe2ComplexIntent({order={},target='',sourceRoot='',resp
     ownerDirectiveReference:{originalText,interpretedText:goal,derivedFromOwnerRequest:originalText!==goal,verifiedFromOwnerOrder:true},
     allowedGameRoot:sourceRoot,authorizedFiles:[...responsibleFiles],
     baseCommit:String(baseCommit),sourceWrite:false,runtimeVerified:false,
-    requirements:steps.flatMap((step,group)=>step.effects.map((effect,index)=>({
-      id:hash(requestId+'|'+group+'|'+index+'|'+effect),ownerText:step.ownerText,
+    requirements:steps.flatMap((step,group)=>step.effects.map((entry,index)=>({
+      id:hash(requestId+'|'+group+'|'+index+'|'+entry.name),ownerText:entry.ownerText,
       system:'existing-function-chain',event:'function-completion',
-      group,trigger:step.trigger,effect,
-      dependsOn:index?[hash(requestId+'|'+group+'|'+(index-1)+'|'+step.effects[index-1])]:[],
-      actors:[step.trigger,effect],preconditions:['existing-original-function','unique-owner-scope'],
+      group,trigger:step.trigger,effect:entry.name,
+      dependsOn:index?[hash(requestId+'|'+group+'|'+(index-1)+'|'+step.effects[index-1].name)]:[],
+      actors:[step.trigger,entry.name],preconditions:['existing-original-function','unique-owner-scope'],
       invariants:['no-save-schema-change','no-new-assets','no-unrelated-game-change'],
       acceptanceScenarios:['original-handler-preserved','once-per-completion','call-order'],
       stateOwnership:target==='roblox'?'ORIGINAL_LUAU_SCOPE':'ORIGINAL_WEB_SCOPE',
@@ -147,9 +156,11 @@ export function compileComplexOwnerIntent({order={},target='web',baseRevisionSha
     [,functionName,callback]=m;operation='guard-return';condition=parseIntentExpression(m[3]);
    }else if((m=new RegExp('^In (?:function )?('+name+')(?: callback ('+name+'))?,? return when (.+)$','i').exec(ownerText))){
     [,functionName,callback]=m;operation='guard-return';condition=parseIntentExpression(m[3]);
-   }else if((m=new RegExp('^함수 ('+name+')에서 ('+name+') 호출 뒤 ('+name+') 호출하고 ('+name+')(?:을|를)? 호출(?:해|해줘|하라|해주세요)?$').exec(ownerText))||
-     (m=new RegExp('^In (?:function )?('+name+'),? after ('+name+') call ('+name+') then ('+name+')$','i').exec(ownerText))){
-    [,functionName,after,callee]=m;callees=[m[3],m[4]];operation='existing-call';
+   // [복합 호출] 기존 순서·원본 심벌 검증 경로에서 2~8개 효과를 연결한다.
+   }else if((m=new RegExp('^함수 ('+name+')에서 ('+name+') 호출 뒤 ('+name+'(?: 호출하고 '+name+'){1,7})(?:을|를)? 호출(?:해|해줘|하라|해주세요)?$').exec(ownerText))||
+     (m=new RegExp('^In (?:function )?('+name+'),? after ('+name+') call ('+name+'(?: then '+name+'){1,7})$','i').exec(ownerText))){
+    functionName=m[1];after=m[2];callees=m[3].split(/ 호출하고 | then /i);
+    callee=callees[0];operation='existing-call';
    }else if((m=new RegExp('^함수 ('+name+')에서 ('+name+') 호출 뒤 ('+name+')(?:을|를) 호출(?:해|해줘|하라|해주세요)?$').exec(ownerText))||
      (m=new RegExp('^In (?:function )?('+name+'),? after ('+name+') call ('+name+')$','i').exec(ownerText))){
     [,functionName,after,callee]=m;operation='existing-call';

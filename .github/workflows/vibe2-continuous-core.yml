@@ -65,6 +65,7 @@ on:
       - 'company-learning/security-immune-system.json'
       - 'company-learning/vibe2-learning-motor.json'
       - 'tools/vibe2-*.mjs'
+      - 'tools/department-learning-memory.mjs'
       - 'tools/company-shared-context.mjs'
       - 'tools/company-constitution-enforcer.mjs'
       - 'tools/company-build-up-directive.mjs'
@@ -94,6 +95,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  # [오너 지시 2026-11-13] 웹게임 자동개발 중지. Roblox/학습/소스 유지.
+  VIBE2_WEB_AUTO_DEV_DISABLED: '1'
   VIBE2_MODEL_MAX_PREDICT: '3072'
   VIBE2_MODEL_TIMEOUT_MS: '240000'
   VIBE2_MAX_CONCURRENT_GAME_TASKS: '256'
@@ -120,8 +123,9 @@ jobs:
     # Result callbacks and stateless refills use ubuntu-latest because the ARM control pool was observed queued
     # while ubuntu-latest game workers were actively running. Push/manual reserve stays on slim.
     runs-on: ${{ (github.event_name == 'repository_dispatch' && (github.event.action == 'vibe2-fanin-refill' || github.event.action == 'vibe2-neuron-complete') && 'ubuntu-latest' || 'ubuntu-slim') }}
-    # 예약 전 준비·계획과 저장 충돌 재시도가 7분에 잘려 작업자 실행이 사라지지 않게 한다.
-    timeout-minutes: 15
+    # 전체 메인 소스 준비가 지연되어도 검증과 실제 배정 시간을 확보한다.
+    # 다운로드 자체는 아래에서 제한 및 재시도하며 러너/병렬성은 그대로 유지한다.
+    timeout-minutes: 40
     # Reserve runs are run-unique. Shared queue writes use optimistic fetch/reset/replan/push retry,
     # so fan-in refill wakes must not serialize by lane or occupy a single pending concurrency slot.
     outputs:
@@ -413,18 +417,65 @@ jobs:
               requested_contract_sha="$(node -e "const fs=require('fs');const e=JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH,'utf8'));process.stdout.write(String(e.client_payload?.contract_sha||''))")"
             fi
           fi
-          if [ -n "$requested_contract_sha" ]; then
-            git fetch --depth=1 --no-tags origin "$requested_contract_sha" --quiet
-          else
-            git fetch --depth=1 --no-tags origin main --quiet
+          # [배정 소스 준비] 대용량 전체 소스의 네트워크 지연과 체크아웃 지연을 구분한다.
+          # 콜백은 요청된 정확한 커밋, 일반 배정은 현재 main만 사용한다.
+          contract_ref="${requested_contract_sha:-main}"
+          # [자산 배정 전용] 이미 계획된 큐를 소비하는 현재 계약에만 부분 소스를 준비한다.
+          # 과거 콜백 계약, 전체 게임 재계획, 실제 작업자 및 독립 품질·보안 검사는 기존 전체 소스를 유지한다.
+          source_scope=FULL
+          if [ "$VIBE2_EXECUTION_LANE" = 'asset-development' ] && { [ -z "$requested_contract_sha" ] || [ "$requested_contract_sha" = "$GITHUB_SHA" ]; }; then
+            source_scope=ASSET_QUEUE_ONLY
+          fi
+          echo "VIBE2_RESERVE_CONTRACT_SOURCE_SCOPE=$source_scope"
+          fetch_ok=0
+          for fetch_attempt in 1 2; do
+            echo "VIBE2_RESERVE_CONTRACT_FETCH_START=$fetch_attempt:$contract_ref"
+            fetch_rc=0
+            if [ "$source_scope" = 'ASSET_QUEUE_ONLY' ]; then
+              # 명령 단위 설정으로 기존 제어 저장소의 origin 설정을 바꾸지 않는다.
+              timeout --kill-after=10s 14m git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=90 -c remote.origin.promisor=true -c remote.origin.partialclonefilter=blob:none fetch --filter=blob:none --depth=1 --no-tags --progress origin "$contract_ref" || fetch_rc=$?
+            else
+              timeout --kill-after=10s 14m git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=90 fetch --depth=1 --no-tags --progress origin "$contract_ref" || fetch_rc=$?
+            fi
+            if [ "$fetch_rc" = 0 ]; then
+              fetch_ok=1
+              echo "VIBE2_RESERVE_CONTRACT_FETCH_DONE=$fetch_attempt"
+              break
+            else
+              echo "VIBE2_RESERVE_CONTRACT_FETCH_FAILED=$fetch_attempt:$fetch_rc" >&2
+              if [ "$fetch_attempt" = 1 ]; then sleep 5; fi
+            fi
+          done
+          if [ "$fetch_ok" != 1 ]; then
+            echo 'FAILURE_STAGE=RESERVE_CONTRACT_FETCH' >&2
+            exit 1
           fi
           contract_sha="$(git rev-parse FETCH_HEAD)"
+          if [ -n "$requested_contract_sha" ]; then
+            test "$contract_sha" = "$requested_contract_sha"
+          fi
           git worktree remove --force /tmp/vibe2-main 2>/dev/null || true
           rm -rf /tmp/vibe2-main
           git worktree prune
           # 소스 식별: 고정된 main의 Git 트리 정보를 보존하고 LFS 자동 다운로드는 하지 않는다.
-          GIT_LFS_SKIP_SMUDGE=1 git worktree add --detach /tmp/vibe2-main "$contract_sha" >/dev/null
+          echo "VIBE2_RESERVE_CONTRACT_CHECKOUT_START=$contract_sha"
+          if [ "$source_scope" = 'ASSET_QUEUE_ONLY' ]; then
+            # 공용 도구·정책·자산·계약 QA는 남기고 실제 게임별 소스만 제외한다.
+            # Git 트리/커밋은 그대로 보존한다. 누락된 경로를 성공으로 간주하지 않는다.
+            if ! git worktree add --detach --no-checkout /tmp/vibe2-main "$contract_sha" \
+              || ! GIT_LFS_SKIP_SMUDGE=1 timeout --kill-after=10s 14m git -C /tmp/vibe2-main -c http.lowSpeedLimit=1 -c http.lowSpeedTime=90 -c remote.origin.promisor=true -c remote.origin.partialclonefilter=blob:none sparse-checkout set --no-cone '/*' '!/roblox-games/' '!/unity-games/' '!/web-games/' '!/unreal-games/' '!/godot-games/' '!/uefn-games/' \
+              || ! GIT_LFS_SKIP_SMUDGE=1 timeout --kill-after=10s 14m git -C /tmp/vibe2-main -c http.lowSpeedLimit=1 -c http.lowSpeedTime=90 -c remote.origin.promisor=true -c remote.origin.partialclonefilter=blob:none reset --hard "$contract_sha"; then
+              echo 'FAILURE_STAGE=RESERVE_CONTRACT_CHECKOUT' >&2
+              exit 1
+            fi
+            echo "VIBE2_RESERVE_CONTRACT_MATERIALIZED_FILES=$(git -C /tmp/vibe2-main ls-files -t | awk '$1 != \"S\" {n++} END {print n+0}')"
+            echo "VIBE2_RESERVE_CONTRACT_TREE_FILES=$(git -C /tmp/vibe2-main ls-files | wc -l)"
+          elif ! GIT_LFS_SKIP_SMUDGE=1 git worktree add --detach /tmp/vibe2-main "$contract_sha"; then
+            echo 'FAILURE_STAGE=RESERVE_CONTRACT_CHECKOUT' >&2
+            exit 1
+          fi
           test "$(git -C /tmp/vibe2-main rev-parse HEAD)" = "$contract_sha"
+          echo "VIBE2_RESERVE_CONTRACT_CHECKOUT_DONE=$contract_sha"
           # An old callback contract must not silently execute index summaries.
           grep -q '^export function unpackVibeQueueStorage' /tmp/vibe2-main/tools/vibe2-queue-control.mjs
           test -f /tmp/vibe2-main/vibe2-runtime.json
@@ -569,11 +620,11 @@ jobs:
             # Keep executable reservation, isolation, worker, and security contracts blocking.
             # Full source/model transport fixtures stay in independent Core QA; actual central
             # work contracts and candidate reconciliation remain blocking at reservation.
-            (cd /tmp/vibe2-main && node --test --test-concurrency=4 \
+            (cd /tmp/vibe2-main && VIBE2_WEB_AUTO_DEV_DISABLED=0 node --test --test-concurrency=4 \
             qa/vibe2-central-work-contract.test.mjs \
             qa/vibe2-candidate-reconcile.test.mjs)
             # Current active development authority, worker identity, per-file conflicts, and owner holds.
-            (cd /tmp/vibe2-main && node --test --test-name-pattern='^active owner Unity Web and Roblox reserve real game work without held platforms or file conflicts$' qa/vibe2-queue-control.test.mjs)
+            (cd /tmp/vibe2-main && VIBE2_WEB_AUTO_DEV_DISABLED=0 node --test --test-name-pattern='^active owner Unity Web and Roblox reserve real game work without held platforms or file conflicts$' qa/vibe2-queue-control.test.mjs)
             fi
             echo 'contract_regression_passed=true' >> "$GITHUB_OUTPUT"
             echo 'VIBE2_RESERVE_CONTRACT_REGRESSION=PASS'
@@ -592,7 +643,15 @@ jobs:
           playbooks="$learning_root/company-learning/vibe3-task-playbooks.json"
           rm -rf "$learning_root"
           mkdir -p "$learning_root/company-learning"
-          git fetch --depth=1 --no-tags origin vibe2-learning-runtime --quiet
+          # [학습 원본 복구] 얕은 저장소의 pack delta 불일치 시 동일 브랜치를 협상 없이 재수신한다.
+          # 실패한 FETCH_HEAD, 이전 학습 파일, 미검증 대체 데이터로 작업자를 시작하지 않는다.
+          if ! timeout --kill-after=10s 3m git fetch --depth=1 --no-tags origin vibe2-learning-runtime --quiet; then
+            echo 'VIBE2_LEARNING_MEMORY_FETCH_RETRY=REFETCH_SAME_BRANCH' >&2
+            if ! timeout --kill-after=10s 3m git fetch --refetch --depth=1 --no-tags origin vibe2-learning-runtime --quiet; then
+              echo 'FAILURE_STAGE=VERIFIED_LEARNING_MEMORY_FETCH' >&2
+              exit 1
+            fi
+          fi
           learning_sha="$(git rev-parse FETCH_HEAD)"
           test -n "$learning_sha"
           git show "$learning_sha:company-learning/vibe3-task-playbooks.json" > "$playbooks"
@@ -627,6 +686,33 @@ jobs:
           echo "VIBE2_VERIFIED_LEARNING_MEMORY_SHA=$learning_sha"
           echo "VIBE2_VERIFIED_LEARNING_MEMORY_FILE_SHA256=$file_sha256"
           echo 'VIBE2_VERIFIED_LEARNING_MEMORY_VALIDATION=COHORT_ONCE'
+          # [비권한 시각 연습] 숫자형 성적만 배치당 한 번 읽는다. 검증된 학습 지식과 분리한다.
+          practice_dir="$learning_root/visual-practice"
+          mkdir -p "$practice_dir"
+          if git fetch --depth=1 --no-tags origin vibe-gym-data --quiet \
+            && git show FETCH_HEAD:op-stats.json > "$practice_dir/op-stats.json" 2>/dev/null; then
+            if node - "$practice_dir/op-stats.json" <<'NODE'
+          const fs=require('fs');
+          const buf=fs.readFileSync(process.argv[2]);
+          if(buf.length>200000)process.exit(1);
+          const stats=JSON.parse(buf.toString('utf8'));
+          if(!stats||Array.isArray(stats)||typeof stats!=='object'||Object.keys(stats).length>64)process.exit(1);
+          for(const [family,ops] of Object.entries(stats)){
+            if(!/^[A-Z_]{2,32}$/.test(family)||!ops||Array.isArray(ops)||typeof ops!=='object'||Object.keys(ops).length>96)process.exit(1);
+            for(const [name,s] of Object.entries(ops)){
+              if(!/^[a-z_]{3,32}:(?:soft|strong)$/.test(name)||!s||typeof s!=='object')process.exit(1);
+              for(const k of ['n','keep','gainSum'])if(!Number.isFinite(Number(s[k]||0)))process.exit(1);
+            }
+          }
+          NODE
+            then echo 'VIBE2_VISUAL_PRACTICE_HINTS=READ_ONLY_ADVISORY'; else
+              rm -f "$practice_dir/op-stats.json"
+              echo 'VIBE2_VISUAL_PRACTICE_HINTS=INVALID_IGNORED'
+            fi
+          else
+            rm -f "$practice_dir/op-stats.json"
+            echo 'VIBE2_VISUAL_PRACTICE_HINTS=UNAVAILABLE_IGNORED'
+          fi
 
       - name: Upload verified learning memory for worker cohort
         if: steps.main_wake.outputs.proceed == 'true' && (env.VIBE2_EXECUTION_LANE == 'game-primary' || env.VIBE2_EXECUTION_LANE == 'asset-development')
@@ -643,6 +729,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VIBE2_PREFLIGHT_CONTRACT_SHA: ${{ steps.contract.outputs.sha }}
+          # [큐 예약] 수백 MB의 무손실 기존 큐를 파싱할 때 기본 2 GiB V8 힙 OOM이 발생했다.
+          # 기존 reserve/release 명령과 큐 보관·잠금·검증은 그대로 유지하고 이 단계만 3.5 GiB로 제한한다.
+          NODE_OPTIONS: '--max-old-space-size=3584'
           VIBE2_GAME_PRIMARY_FIXED_REPEAT_SLOTS: '128'
           # The owner's direct game tasks borrow all 20 logical slots; unattended
           # automatic batches retain eight slots of headroom for owner/QA/release.
@@ -1301,6 +1390,59 @@ jobs:
           }
           NODE
 
+          # [자산 자동 호출] 게임 작업 충돌 없이도 정식 배정기가 실행 가능 자산을 찾으면 호출한다.
+          # 기존 자산 레인과 실행 중복 검사, 책임 파일 충돌 검증을 유지한다.
+          if [ "$VIBE2_EXECUTION_LANE" = 'game-primary' ] \
+            && jq -e '.scheduler.assetRefillReady == true' /tmp/vibe2-batch.json >/dev/null; then
+            # 전체 저장소의 100건 첫 페이지가 아닌 기존 Core 워크플로 전체 활성 페이지를 확인한다.
+            asset_wake_api="repos/$GITHUB_REPOSITORY/actions/workflows/vibe2-continuous-core.yml/runs"
+            if gh api --paginate --slurp "$asset_wake_api?status=queued&per_page=100" > /tmp/vibe2-asset-wake-queued.json 2>/dev/null \
+              && gh api --paginate --slurp "$asset_wake_api?status=in_progress&per_page=100" > /tmp/vibe2-asset-wake-running.json 2>/dev/null \
+              && gh api --paginate --slurp "$asset_wake_api?status=pending&per_page=100" > /tmp/vibe2-asset-wake-pending.json 2>/dev/null \
+              && gh api --paginate --slurp "$asset_wake_api?status=requested&per_page=100" > /tmp/vibe2-asset-wake-requested.json 2>/dev/null; then
+              if node - <<'ASSET_WAKE_CHECK'
+          const fs=require('fs');
+          try {
+            const records=['queued','running','pending','requested'].map(status=>{
+              const pages=JSON.parse(fs.readFileSync('/tmp/vibe2-asset-wake-'+status+'.json','utf8'));
+              if(!Array.isArray(pages)||!pages.length||pages.some(p=>!Array.isArray(p.workflow_runs)
+                ||!Number.isSafeInteger(p.total_count)||p.total_count<0))throw Error('INVALID_PAGES');
+              const rows=pages.flatMap(p=>p.workflow_runs);
+              if(rows.some(run=>!Number.isSafeInteger(run.id)||typeof run.path!=='string'
+                ||typeof run.display_title!=='string'))throw Error('INVALID_RUN');
+              if(new Set(rows.map(run=>run.id)).size<Math.max(...pages.map(p=>p.total_count)))
+                throw Error('INCOMPLETE_PAGES');
+              return rows;
+            });
+            const active=records.flat().some(run=>
+              run.path==='.github/workflows/vibe2-continuous-core.yml'
+              &&String(run.display_title||'').endsWith('· asset-development'));
+            process.exit(active?1:0);
+          } catch(error) {
+            console.error('VIBE2_ASSET_PRIORITY_WAKE_STATUS_UNVERIFIED='+error.message);
+            process.exit(2);
+          }
+          ASSET_WAKE_CHECK
+              then
+                if gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/vibe2-continuous-core.yml/dispatches" \
+                  -f 'ref=main' -f 'inputs[execution_lane]=asset-development' -f 'inputs[lane_max]=63' >/dev/null; then
+                  echo 'VIBE2_ASSET_PRIORITY_WAKE=DISPATCHED_EXISTING_ASSET_LANE'
+                else
+                  echo 'VIBE2_ASSET_PRIORITY_WAKE=FAILED_GITHUB_DISPATCH' >&2
+                fi
+              else
+                asset_wake_status=$?
+                if [ "$asset_wake_status" -eq 1 ]; then
+                  echo 'VIBE2_ASSET_PRIORITY_WAKE=DEDUPED_OR_UNKNOWN'
+                else
+                  echo 'VIBE2_ASSET_PRIORITY_WAKE=SKIPPED_STATUS_UNAVAILABLE'
+                fi
+              fi
+            else
+              echo 'VIBE2_ASSET_PRIORITY_WAKE=SKIPPED_STATUS_UNAVAILABLE'
+            fi
+          fi
+
           node /tmp/vibe2-main/tools/vibe2-handoff.mjs --check \
             --runtime=/tmp/vibe2-main/vibe2-runtime.json \
             --queue="$control_root/.vibe2/queue.json" \
@@ -1560,6 +1702,7 @@ jobs:
       WORKER_CONTEXT_EXPECTED_SECURITY_POLICY_SHA256: ${{ needs.reserve.outputs.shared_security_sha256 }}
       VIBE2_VERIFIED_LEARNING_MEMORY_SHA: ${{ needs.reserve.outputs.verified_learning_memory_sha }}
       VIBE2_VERIFIED_LEARNING_MEMORY_FILE_SHA256: ${{ needs.reserve.outputs.verified_learning_memory_file_sha256 }}
+      VIBE2_VISUAL_PRACTICE_HINTS_PATH: ${{ github.workspace }}/vibe2-learning-memory/visual-practice/op-stats.json
     steps:
       - name: Mark worker start
         shell: bash
@@ -1773,18 +1916,120 @@ jobs:
           echo 'VIBE2_LOCAL_AI_ENABLED=NO'
           echo 'VIBE2_WORKER_PROVIDER=GEMINI_API'
 
+      # [공용 블렌더] 기존 로블록스 공식 배포물 캐시를 동일 키/경로로 재사용한다.
+      - name: Restore pinned Blender for native DCC authoring
+        id: native-dcc-cache
+        if: steps.order.outputs.run == 'true' && steps.order.outputs.route == 'text-source-worker' && steps.order.outputs.dcc_recipe_count != '0' && runner.arch == 'X64'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/vibe2-blender-4.5.15
+          key: native-blender-4.5.15-linux-x64-0d2b8bb2efe97e6c8eb57de6b7322f8800e1984e3125b60decca5f6771e4773e-v1
+
+      # [ARM 블렌더] Ubuntu 패키지 다운로드만 캐시하고 OS 설치/검증은 원래 흐름을 사용한다.
+      - name: Restore ARM Blender package archives
+        id: native-dcc-arm-cache
+        if: steps.order.outputs.run == 'true' && steps.order.outputs.route == 'text-source-worker' && steps.order.outputs.dcc_recipe_count != '0' && runner.arch == 'ARM64'
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/vibe2-blender-arm64-apt
+          key: native-blender-arm64-ubuntu2404-apt-archives-v1
+
       - name: Prepare declared native DCC authoring runtime
-        timeout-minutes: 5
+        # [블렌더] 공식 SHA 고정 캐시 → 검증된 시스템 → 공식 다운로드 순서. ARM은 기존 무료 apt 경로.
+        timeout-minutes: 12
+        id: native-dcc
         if: steps.order.outputs.run == 'true' && steps.order.outputs.route == 'text-source-worker' && steps.order.outputs.dcc_recipe_count != '0'
         shell: bash
+        env:
+          BLENDER_SHA256: 0d2b8bb2efe97e6c8eb57de6b7322f8800e1984e3125b60decca5f6771e4773e
         run: |
           set -euo pipefail
-          if ! command -v blender >/dev/null 2>&1; then
-            sudo apt-get update -y
-            sudo apt-get install -y blender python3-numpy libegl1 libgl1 libgl1-mesa-dri
+          if [ "$RUNNER_ARCH" = X64 ]; then
+            # [실제 렌더 의존성] 블렌더 실행 검증만으로는 EGL 기반 미리보기 렌더가 보장되지 않는다.
+            # 공식 캐시는 유지하고, 없는 시스템 라이브러리만 무료 Ubuntu 패키지로 보충한다.
+            if ! ldconfig -p | grep -F 'libEGL.so.1' >/dev/null; then
+              sudo apt-get update -y
+              sudo apt-get install -y --no-install-recommends libegl1 libgl1-mesa-dri
+            fi
+            ldconfig -p | grep -F 'libEGL.so.1' >/dev/null || { echo 'VIBE2_NATIVE_DCC_EGL_LIBRARY_MISSING' >&2; exit 1; }
+            echo 'VIBE2_NATIVE_DCC_EGL_LIBRARY=READY'
+            runtime="$RUNNER_TEMP/vibe2-blender-4.5.15"
+            executable="$runtime/blender-4.5.15-linux-x64/blender"
+            if [ -x "$executable" ] && [ -f "$runtime/.official-sha256" ] \
+              && [ "$(cat "$runtime/.official-sha256")" = "$BLENDER_SHA256" ] \
+              && "$executable" --background --disable-autoexec --python-expr 'import bpy; assert bpy.app.version[:3] == (4, 5, 15); assert bpy.ops.export_scene.gltf.get_rna_type()' >/dev/null 2>&1; then
+              blender_binary="$executable"
+              echo "VIBE2_NATIVE_DCC_CACHE=RESTORED_VERIFIED"
+              echo "$runtime/blender-4.5.15-linux-x64" >> "$GITHUB_PATH"
+            elif command -v blender >/dev/null 2>&1 \
+              && blender --version 2>/dev/null | grep -qF 'Blender 4.5.15' \
+              && blender --background --disable-autoexec --python-expr 'import bpy; assert bpy.app.version[:3] == (4, 5, 15); assert bpy.ops.export_scene.gltf.get_rna_type()' >/dev/null 2>&1; then
+              blender_binary="$(command -v blender)"
+              echo 'VIBE2_NATIVE_DCC_CACHE=REUSED_SYSTEM'
+            else
+              # [캐시 누락/손상] 기존 공식 Blender 4.5.15 아카이브와 SHA를 그대로 사용.
+              rm -rf -- "$runtime"
+              mkdir -p "$runtime"
+              archive="$RUNNER_TEMP/blender-4.5.15-linux-x64.tar.xz"
+              curl --fail --location --retry 3 --connect-timeout 20 --max-time 300 \
+                --output "$archive" \
+                'https://download.blender.org/release/Blender4.5/blender-4.5.15-linux-x64.tar.xz'
+              printf '%s  %s\n' "$BLENDER_SHA256" "$archive" | sha256sum --check --status
+              tar --no-same-owner -xJf "$archive" -C "$runtime"
+              rm -f -- "$archive"
+              [ -x "$executable" ] || { echo 'VIBE2_NATIVE_DCC_BLENDER_BINARY_MISSING' >&2; exit 1; }
+              "$executable" --background --disable-autoexec --python-expr 'import bpy; assert bpy.app.version[:3] == (4, 5, 15); assert bpy.ops.export_scene.gltf.get_rna_type()'
+              printf '%s\n' "$BLENDER_SHA256" > "$runtime/.official-sha256"
+              echo 'built=true' >> "$GITHUB_OUTPUT"
+              echo "$runtime/blender-4.5.15-linux-x64" >> "$GITHUB_PATH"
+              blender_binary="$executable"
+              echo 'VIBE2_NATIVE_DCC_CACHE=VERIFIED_OFFICIAL_ARCHIVE'
+            fi
+          else
+            # [ARM] 실행파일 대신 apt 패키지 아카이브(.deb)만 복원하며 기존 OS 설치를 유지한다.
+            if ! command -v blender >/dev/null 2>&1; then
+              apt_cache="$RUNNER_TEMP/vibe2-blender-arm64-apt"
+              sudo mkdir -p "$apt_cache/partial"
+              sudo apt-get update -y
+              # [정식 설치] apt가 서명된 저장소의 후보 버전을 선택하며 캐시 파일은 재검증한다.
+              sudo apt-get -o "Dir::Cache::archives=$apt_cache" -o "APT::Keep-Downloaded-Packages=true" \
+                install -y --no-install-recommends blender python3-numpy libegl1 libgl1 libgl1-mesa-dri
+              # [캐시 소유권] 루트로 저장된 다운로드 파일을 Actions 캐시가 읽게 한다.
+              sudo chown -R "$(id -u):$(id -g)" "$apt_cache"
+              if compgen -G "$apt_cache/*.deb" >/dev/null; then
+                echo 'arm_packages_built=true' >> "$GITHUB_OUTPUT"
+                echo 'VIBE2_NATIVE_DCC_ARM_PACKAGE_CACHE=ARCHIVES_READY'
+              else
+                echo 'VIBE2_NATIVE_DCC_ARM_PACKAGE_CACHE=EMPTY_NO_SAVE'
+              fi
+            fi
+            blender --background --disable-autoexec --python-expr 'import bpy; assert bpy.ops.export_scene.gltf.get_rna_type()'
+            blender_binary="$(command -v blender)"
+            echo 'VIBE2_NATIVE_DCC_CACHE=ARM_SYSTEM_PACKAGE'
           fi
-          blender --version | head -n 1
+          "$blender_binary" --version | head -n 1
+          # [실제 미리보기 검사] X64 공식 블렌더에서 동일한 EEVEE 엔진의 초소형 프레임을 렌더해 EGL 장애를 조기에 검출한다.
+          if [ "$RUNNER_ARCH" = X64 ]; then
+            "$blender_binary" --background --disable-autoexec --python-exit-code 1 --python-expr 'import bpy; s=bpy.context.scene; s.render.engine="BLENDER_EEVEE_NEXT"; s.render.resolution_x=16; s.render.resolution_y=16; s.render.resolution_percentage=100; cam=bpy.data.objects.new("DCC_EGL_SMOKE",bpy.data.cameras.new("DCC_EGL_SMOKE")); s.collection.objects.link(cam); s.camera=cam; bpy.ops.render.render(write_still=False)'
+            echo 'VIBE2_NATIVE_DCC_EGL_PREVIEW=PASS'
+          fi
           echo 'VIBE2_NATIVE_DCC_RUNTIME=BLENDER_READY'
+
+      # [공용 캐시] 공식 해시/Blender 실행 검증 후에만 저장한다.
+      - name: Save pinned Blender cache for native DCC authoring
+        if: steps.order.outputs.run == 'true' && steps.order.outputs.route == 'text-source-worker' && steps.order.outputs.dcc_recipe_count != '0' && runner.arch == 'X64' && steps.native-dcc.outputs.built == 'true' && steps.native-dcc-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/vibe2-blender-4.5.15
+          key: native-blender-4.5.15-linux-x64-0d2b8bb2efe97e6c8eb57de6b7322f8800e1984e3125b60decca5f6771e4773e-v1
+
+      # [ARM 캐시 저장] 실제 OS 설치와 Blender 기능 검증에 성공한 패키지만 저장한다.
+      - name: Save ARM Blender package archives
+        if: steps.order.outputs.run == 'true' && steps.order.outputs.route == 'text-source-worker' && steps.order.outputs.dcc_recipe_count != '0' && runner.arch == 'ARM64' && steps.native-dcc.outputs.arm_packages_built == 'true' && steps.native-dcc-arm-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/vibe2-blender-arm64-apt
+          key: native-blender-arm64-ubuntu2404-apt-archives-v1
 
       - name: Execute declared native DCC authoring verification
         if: steps.order.outputs.run == 'true' && steps.order.outputs.route == 'text-source-worker' && steps.order.outputs.dcc_recipe_count != '0'
@@ -1803,8 +2048,27 @@ jobs:
           const root=process.env.CONTRACT_ROOT;
           const order=JSON.parse(fs.readFileSync('/tmp/vibe2-work-order.json','utf8'));
           const mod=await import(pathToFileURL(root+'/tools/vibe2-source-worker.mjs').href);
-          const result=mod.executeDeclaredNativeDccAuthoringVerification({cwd:root,order});
-          if(result.required===true&&result.executed!==true)throw new Error('NATIVE_DCC_AUTHORING_EXECUTION_REQUIRED');
+          // 로블록스 원본 다운로드는 잠금 획득 후 실제 후보 작업에서 이루어진다.
+          // 정확한 원본 예약만 사전 실행을 보류하며, 후보 작업의 실물 제작 검증은 필수다.
+          const deferPinnedSourceVerification=String(order.target||'').toLowerCase()==='roblox'
+            &&mod.assetDevelopmentTask(order)
+            &&order.compiledWorkContract?.workLock?.requiredBeforeSourceWrite===true
+            &&(order.assetProduction?.nativeAuthoringExecution?.dcc?.executionRecipes||[]).some(recipe=>
+              recipe.automaticLibraryDerivative===true
+              &&(order.assetProduction?.assetSupplySummary?.nextActions||[]).some(row=>{
+                const e=row.externalAcquisition;
+                return row.action==='ACQUIRE_ADAPT'&&row.reason==='CURRENT_GAME_MISSING_ROLE_CC0_SOURCE'
+                  &&row.automaticSourceSelectionAuthorized===true&&row.similarCC0VisualProxy!==true
+                  &&e?.sourceType==='SHARED_ORIGINAL_ARCHIVE'&&e.downloaded===false
+                  &&e.acquisitionState==='PINNED_ARCHIVE_ON_DEMAND_DOWNLOAD_REQUIRED'
+                  &&e.sourceId===recipe.librarySourceAssetId&&e.localSourcePath===recipe.sourceModel
+                  &&/^[a-f0-9]{64}$/.test(e.sourceHash||'')&&e.sourceHash===recipe.librarySourceSha256;
+              }));
+          const result=deferPinnedSourceVerification
+            ?{required:true,executed:false,status:'PENDING_LOCKED_CANDIDATE_SOURCE_HYDRATION',
+              candidateUsable:false,persistedForCandidate:false,allRecipesPassed:false}
+            :mod.executeDeclaredNativeDccAuthoringVerification({cwd:root,order});
+          if(!deferPinnedSourceVerification&&result.required===true&&result.executed!==true)throw new Error('NATIVE_DCC_AUTHORING_EXECUTION_REQUIRED');
           fs.writeFileSync('/tmp/vibe2-dcc-authoring-evidence.json',JSON.stringify(result,null,2)+'\n');
           console.log('VIBE2_NATIVE_DCC_AUTHORING_STATUS='+String(result.status||'NOT_REQUIRED'));
           console.log('VIBE2_NATIVE_DCC_AUTHORING_RECIPES='+Number(result.recipeCount||0));
@@ -1812,11 +2076,21 @@ jobs:
           NODE
           test -s /tmp/vibe2-dcc-authoring-evidence.json
 
+      # [무료 AI 쿨다운 공유] 다른 실행·워커가 남긴 모델별 복구 시각을 기존 actions/cache로 복원한다.
+      - name: Restore shared free AI cooldown (run-isolated-learning-practice)
+        if: steps.order.outputs.run == 'true' && (steps.order.outputs.route == 'analysis-only' || steps.order.outputs.route == 'learning-web-artifact')
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/vibe2-free-ai-cooldown.json
+          key: vibe2-free-ai-cooldown-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index }}-run-isolated-learning-practice
+          restore-keys: vibe2-free-ai-cooldown-
       - name: Run isolated learning practice
         id: practice
         if: steps.order.outputs.run == 'true' && (steps.order.outputs.route == 'analysis-only' || steps.order.outputs.route == 'learning-web-artifact')
         continue-on-error: true
         env:
+          VIBE2_FREE_AI_COOLDOWN_FILE: ${{ runner.temp }}/vibe2-free-ai-cooldown.json
           SAFE_TASK: ${{ matrix.safeTask }}
           VARIANT: ${{ matrix.variant }}
           GEMINI_API_KEY: ${{ vars.VIBE2_GEMINI_FREE_TIER_VERIFIED == 'YES' && secrets.GEMINI_API_KEY || '' }}
@@ -1879,6 +2153,13 @@ jobs:
             echo 'VIBE2_PRACTICE_EPHEMERAL_WEB_ARTIFACT=NO'
           fi
 
+      - name: Save shared free AI cooldown (run-isolated-learning-practice)
+        if: always() && (steps.order.outputs.run == 'true' && (steps.order.outputs.route == 'analysis-only' || steps.order.outputs.route == 'learning-web-artifact'))
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/vibe2-free-ai-cooldown.json
+          key: vibe2-free-ai-cooldown-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index }}-run-isolated-learning-practice-save
       - name: Upload ephemeral Web practice artifact
         if: always() && steps.order.outputs.route == 'learning-web-artifact'
         uses: actions/upload-artifact@v4
@@ -1999,11 +2280,21 @@ jobs:
           echo "VIBE2_SHARED_WORK_LOCK_REASON=${reason:-UNKNOWN}"
           echo 'VIBE2_WORK_LOCK_ACQUIRE_TIMING=POST_MODEL_PREP_READ_ONLY_EXPLORATION_PRE_SOURCE_WRITE'
 
+      # [무료 AI 쿨다운 공유] 다른 실행·워커가 남긴 모델별 복구 시각을 기존 actions/cache로 복원한다.
+      - name: Restore shared free AI cooldown (generate-isolated-candidate-from-pinned-)
+        if: steps.order.outputs.run == 'true' && steps.order.outputs.route == 'text-source-worker' && steps.work_lock.outputs.acquired == 'true'
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/vibe2-free-ai-cooldown.json
+          key: vibe2-free-ai-cooldown-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index }}-generate-isolated-candidate-from-pinned-
+          restore-keys: vibe2-free-ai-cooldown-
       - name: Generate isolated candidate from pinned main contract
         id: candidate
         if: steps.order.outputs.run == 'true' && steps.order.outputs.route == 'text-source-worker' && steps.work_lock.outputs.acquired == 'true'
         continue-on-error: true
         env:
+          VIBE2_FREE_AI_COOLDOWN_FILE: ${{ runner.temp }}/vibe2-free-ai-cooldown.json
           TASK_ID: ${{ steps.order.outputs.task_id }}
           SAFE_TASK: ${{ matrix.safeTask }}
           SOURCE_ROOT: ${{ steps.order.outputs.source_root }}
@@ -2083,6 +2374,9 @@ jobs:
           else
             echo 'VIBE2_VERIFIED_CODE_PATTERN_SOURCE=UNAVAILABLE_FAIL_CLOSED'
           fi
+
+          # 기존 학습 엔진 상태를 동일한 정식 상태 체크아웃에서 읽기 전용으로 전달한다.
+          export VIBE2_VERIFIED_LEARNING_STATE_PATH="$GITHUB_WORKSPACE/.vibe2/learning-motor-state.json"
 
           cd "$candidate_dir"
           verify_candidate_shared_context_sha() {
@@ -2336,6 +2630,13 @@ jobs:
           echo "VIBE2_GENERATED_ASSET_FILE_COUNT=${#generated_asset_files[@]}"
           echo "VIBE2_CHANGED_LINE_COUNT=$(( ${added_line_count:-0} + ${deleted_line_count:-0} ))"
 
+      - name: Save shared free AI cooldown (generate-isolated-candidate-from-pinned-)
+        if: always() && (steps.order.outputs.run == 'true' && steps.order.outputs.route == 'text-source-worker' && steps.work_lock.outputs.acquired == 'true')
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/vibe2-free-ai-cooldown.json
+          key: vibe2-free-ai-cooldown-${{ github.run_id }}-${{ github.run_attempt }}-${{ strategy.job-index }}-generate-isolated-candidate-from-pinned--save
       - name: Restore incremental QA content-hash cache
         if: steps.candidate.outcome == 'success'
         uses: actions/cache@v4
@@ -3208,7 +3509,10 @@ jobs:
           }).map(task=>String(task.id||'')).filter(Boolean));
           const resumed=read('/tmp/vibe2-stranded-results').filter(row=>eligible.has(String(row.taskId||'')));
           const results=[...current,...resumed];
-          fs.writeFileSync('/tmp/vibe2-fan-in.json',JSON.stringify({version:3,results,tasks:queue.tasks||[]},null,2)+'\n');
+          // [결과 병합] 전체 작업 원문은 기존 queue.json에서 읽는다. 전달물에는 집계·시스템 후보 조회에 필요한 필드만 보존한다.
+          // 모든 작업의 packageId/status는 유지해 완료율 분모를 바꾸지 않고, 대용량 목표·근거·진단 기록의 중복 직렬화만 막는다.
+          const taskSummaries=(queue.tasks||[]).map(({id,status,retries,packageId,target,department})=>({id,status,retries,packageId,target,department}));
+          fs.writeFileSync('/tmp/vibe2-fan-in.json',JSON.stringify({version:3,results,tasks:taskSummaries},null,2)+'\n');
           console.log(`VIBE2_FAN_IN_RESULT_COUNT=${results.length}`);
           console.log(`VIBE2_BATCH_EARLY_FAN_IN_ELIGIBLE=${eligible.size}`);
           console.log(`VIBE2_BATCH_EARLY_FAN_IN_RESULT_COUNT=${resumed.length}`);
@@ -3279,7 +3583,7 @@ jobs:
             else
               echo 'VIBE2_FAN_IN_REGRESSION_SOURCE=LOCAL_FULL_REGRESSION'
             set +e
-            (cd "$contract_root" && node --test --test-concurrency=4 \
+            (cd "$contract_root" && VIBE2_WEB_AUTO_DEV_DISABLED=0 node --test --test-concurrency=4 \
             qa/vibe2-auto-planner.test.mjs \
             qa/company-build-up-experience-quality.test.mjs \
             qa/vibe2-native-asset-production.test.mjs \

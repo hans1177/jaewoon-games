@@ -397,8 +397,8 @@ export function synthesizeWebAlgorithmWithoutModel(task,source){
     fail('WEB_VIBE_ALGORITHM_SPEC_SCOPE_INVALID');
   if(source.relative!==spec.source)return null;
   const domain=clean(spec.domain).toUpperCase();
-  const inherited=retrieveVerifiedAlgorithmConcepts({stateInput:task.algorithmMemory||{},
-    platform:'WEB',domain});
+  const {concepts:inherited,blocked:blockedKnowledge}=retrieveVerifiedAlgorithmConcepts({stateInput:task.algorithmMemory||{},
+    platform:'WEB',domain,gameId:task.gameId,includeEvidence:true});
   const strategy=preferVerifiedAlgorithmStrategy({stateInput:task.algorithmMemory||{},
     platform:'WEB',domain});
   const candidate=synthesizeVibe59NumericAlgorithmSource({
@@ -419,6 +419,8 @@ export function synthesizeWebAlgorithmWithoutModel(task,source){
       algorithmAst:candidate.search.ast,search:candidate.search.search,
       fitness:candidate.search.fitness,
       acceptedRuntimeCounterexamples:candidate.acceptedRuntimeCounterexamples,
+      retrievedKnowledgeIds:spec.verifiedConcepts==null&&task.verifiedAlgorithmConcepts==null?inherited.map(row=>row.evidenceId):[],
+      blockedKnowledge,preferredStrategyEvidenceIds:strategy.evidenceIds||[],
       runtimeVerified:false,
       modelUsed:false,roles:['SYNTHESIZED_PURE_NUMERIC_ALGORITHM']}};
 }
@@ -662,6 +664,9 @@ function markWebVibeReview(task,pr,token,changed=[]){
 
 export async function runWebVibeWorker(argv=process.argv.slice(2),{fetchImpl=fetch,geminiImpl=requestGeminiFreePair}={}){
   const args=options(argv);
+  // [오너 2026-11-20] 보관용 웹 전용 실행기가 다시 코드를 수정하지 못하도록 방지.
+  const ownerPolicy=JSON.parse(fs.readFileSync(path.join(ROOT,'company-learning','platform-release-roadmap.json'),'utf8'));
+  if(!args.check&&ownerPolicy?.localVibeWebChat?.webGameAuthoringEnabled!==true)fail('WEB_VIBE_OWNER_WEB_GAME_AUTHORING_STOPPED');
   if(args.pr&&!args.apply)fail('WEB_VIBE_PR_REQUIRES_EXPLICIT_APPLY');
   if(args.apply&&!args.pr)fail('WEB_VIBE_APPLY_REQUIRES_REVIEWABLE_PR');
   const token=clean(process.env.WEB_VIBE_GH_TOKEN);

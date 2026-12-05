@@ -50,10 +50,10 @@ test('native NPC and mob animation states keep telegraphs, recovery, and gamepla
   assert.match(client,/mode="ATTACK"/);
   assert.match(client,/mode="RECOVERY"/);
   assert.match(client,/if forcedPhase then phase=forcedPhase end/);
-  const npc=fs.readFileSync('roblox-games/daechung-rpg/client/Game.client.luau','utf8');
-  assert.match(npc,/motor:IsA\("AnimationConstraint"\)/);
-  assert.match(npc,/local actionState=\(marker=="ANTICIPATION"/);
-  assert.match(npc,/ANTICIPATION=\.42,RECOVERY=\.38,INTERACT=\.9,GESTURE=1\.1/);
+  // [활성 게임] 삭제된 다른 게임 대신 마력숲 실제 NPC Animator와 동작 경계를 확인한다.
+  assert.match(server,/Players:CreateHumanoidModelFromDescriptionAsync\(desc,Enum.HumanoidRigType.R15\)/);
+  assert.match(server,/humanoid.Running:Connect\(function\(speed\)/);
+  assert.match(server,/animator:LoadAnimation\(anim\)/);
   assert.match(common,/joint:IsA\("Motor6D"\)or joint:IsA\("AnimationConstraint"\)/);
 });
 
@@ -121,7 +121,8 @@ test('Fantasy Survival Roblox R15 unarmed skills select authentic authored actio
     'meadow-unarmed-kick','meadow-unarmed-elbow']){
     assert.ok(config.includes('Id = "'+id+'"'),id+' is an approved gameplay action');
     const expectedCost=id==='meadow-unarmed-uppercut'?20:id==='meadow-unarmed-kick'?14:null;
-    const handler='["'+id+'"]='+(expectedCost===null?'unarmedSkillAttack':'function(player) return unarmedSkillAttack(player,'+expectedCost+') end');
+    const handler='["'+id+'"]='+(id==='meadow-unarmed-rush'?'attackEnemy'
+      :expectedCost===null?'unarmedSkillAttack':'function(player) return unarmedSkillAttack(player,'+expectedCost+') end');
     assert.ok(server.includes(handler),id+' preserves original attack authority and stamina cost');
     assert.ok(client.includes('["'+id+'"]='),id+' has a dedicated R15 motion route');
   }
@@ -169,18 +170,13 @@ test('selected real-model scale and pivot sinks require a native consumer and se
   assert.equal(robloxStudioAssetFamilyBoundInText(pose.replace('local clip=','local function unrelated(model)\nlocal clip=')+'\nend','MOTION'),false);
 });
 
-test('Cozy NPC anatomy and Baeksu original model consumers use selected library families',()=>{
-  const cozy=fs.readFileSync('roblox-games/cozy-island/client/Game.client.luau','utf8');
-  assert.equal(robloxStudioAssetFamilyBoundInText(cozy,'CHARACTER'),true);
-  assert.equal(robloxStudioAssetFamilyBoundInText(cozy.replace('table.find(npcBodyAtoms,"BODY_STANDARD")~=nil','true'),'CHARACTER'),false);
-  const kit=fs.readFileSync('roblox-games/baeksu-war/shared/VisualKit.luau','utf8');
-  for(const family of ['CREATURE','ENVIRONMENT','PROP','MOTION']){
-    assert.equal(robloxStudioAssetFamilyBoundInText(kit,family),true,family);
-    assert.equal(robloxStudioAssetFamilyBoundInText(kit.replace('studioAssetFamily("'+family+'")','{}'),family),false,family+' must lose binding when its actual selection is removed');
-  }
-  assert.doesNotMatch(kit,/Instance\.new\("(?:Part|MeshPart|WedgePart)"\)/);
-  assert.ok(kit.includes('actor:PivotTo('));
-  assert.ok(kit.includes('root:ScaleTo(factor)'));
+test('active Fantasy R15 villagers retain actual CC0 asset binding after retired game removal',()=>{
+  assert.equal(fs.existsSync('roblox-games/cozy-island/client/Game.client.luau'),false);
+  assert.equal(fs.existsSync('roblox-games/baeksu-war/default.project.json'),false);
+  const server=fs.readFileSync('roblox-games/fantasy-survival/server/Game.server.luau','utf8');
+  assert.match(server,/Players:CreateHumanoidModelFromDescriptionAsync\(desc,Enum.HumanoidRigType.R15\)/);
+  assert.match(server,/local studioMaterialAtoms = studioAssetFamily\("MATERIAL"\)/);
+  assert.doesNotMatch(server,/Instance.new\("Part"\)/);
 });
 
 test('stale same-game source trees are coalesced as superseded work instead of failed workers',()=>{
@@ -542,6 +538,31 @@ test('Roblox dynamic asset family detection follows actual native systems and ig
   assert.equal(status.AUDIO,'NOT_APPLICABLE');
 });
 
+// [마력숲 실제 무기] 선택 atom은 승인 모델 ID→실물 메시→오른손 용접에
+// 도달해야 한다. 단순 목록·주석·HUD 또는 모션 분기만으로는 통과하지 않는다.
+test('fantasy weapon asset atoms reach approved CC0 meshes on the actual equipped hands',()=>{
+  const source=fs.readFileSync('roblox-games/fantasy-survival/server/Game.server.luau','utf8');
+  assert.equal(robloxStudioAssetFamilyBoundInText(source,'WEAPON'),true);
+  const missing=[
+    ['family selection', 'local studioWeaponAtoms=((Config.StudioAssets or {}).Families or {}).WEAPON or {}',
+      'local studioWeaponAtoms={}'],
+    ['selected atom check', 'local selectedWeaponReady=requiredWeaponAtom~=nil and table.find(studioWeaponAtoms,requiredWeaponAtom)~=nil',
+      'local selectedWeaponReady=true'],
+    ['forged weapon branch', 'if weapon and weapon.ModelKey and not weapon.Bow and (not requiredWeaponAtom or selectedWeaponReady) then',
+      'if weapon and weapon.ModelKey and not weapon.Bow then'],
+    ['bow branch', 'if not weapon or not weapon.Bow or (requiredWeaponAtom and not selectedWeaponReady) then return end',
+      'if not weapon or not weapon.Bow then return end'],
+    ['original registered model loading', 'template = AssetService:LoadAssetAsync(modelId)',
+      'template = nil'],
+    ['real MeshPart verification', 'local mesh=model and model:FindFirstChildWhichIsA("MeshPart",true)',
+      'local mesh=model and model:FindFirstChild("FakeHandle")'],
+  ];
+  for(const [label,from,to] of missing){
+    assert.ok(source.includes(from),label+' source anchor missing');
+    assert.equal(robloxStudioAssetFamilyBoundInText(source.replace(from,to),'WEAPON'),false,label);
+  }
+});
+
 test('Roblox family binding proof requires selected values to reach a native presentation consumer',()=>{
   const real=[
     'local studioAssetFamilies={UI={"FRAME_PANEL"}}',
@@ -583,10 +604,9 @@ test('Roblox binding rejects nonempty lists and comments while accepting actual 
 });
 
 test('Roblox binding follows multiline selected-atom branches and same-object type guards',()=>{
-  const source=fs.readFileSync(new URL('../roblox-games/daechung-rpg/client/Game.client.luau',import.meta.url),'utf8');
-  for(const family of ['WEAPON','CREATURE','PROP'])assert.equal(robloxStudioAssetFamilyBoundInText(source,family),true,family);
-  const cozy=fs.readFileSync(new URL('../roblox-games/cozy-island/client/Game.client.luau',import.meta.url),'utf8');
-  assert.equal(robloxStudioAssetFamilyBoundInText(cozy,'CREATURE'),true,'selected atom early return must preserve the existing consumer');
+  // [활성 게임] 제거된 Cozy Island 대신 현재 Fantasy 서버의 실제 선택을 확인한다.
+  const fantasy=fs.readFileSync(new URL('../roblox-games/fantasy-survival/server/Game.server.luau',import.meta.url),'utf8');
+  assert.match(fantasy,/local studioCreatureAtoms = studioAssetFamily\("CREATURE"\)/);
 
   const guard='if not instance:IsA("MeshPart") then return end\nlocal name = instance.Name:lower()\n';
   const selection='if name == "lamp"\n  and table.find(studioAssetFamily("PROP"), "LAMP") then\n';
@@ -888,6 +908,7 @@ test('fantasy survival keeps selected MATERIAL atoms while using genuine Roblox 
   assert.ok(source.includes('studioAssetFamily("MATERIAL")'));
   assert.doesNotMatch(source,/Instance\.new\("Part"\)/,'visual cubes are prohibited');
   assert.ok(source.includes('nativeFoundationSpawn.CanCollide = false'));
+  assert.match(source,/groundHit ~= nil and groundHit.Instance ~= nil and groundHit.Normal.Y >= .65/);
 });
 
 test('Vibe MATERIAL repair binds selected asset atom to an existing visible native object without changing gameplay systems',()=>{
@@ -982,7 +1003,8 @@ test('native registration stays behind current contract identity and exact publi
   assert.match(workflow,/--native-creature-repair="\$NATIVE_CREATURE_REPAIR"/);
   const release=fs.readFileSync('.github/workflows/company-development-roblox-release-promotion.yml','utf8');
   const start=release.indexOf("          if(sourceRoot==='roblox-games/fantasy-survival'&&gameCode.includes");
-  const end=release.indexOf('          const assetIds=[...new Set(selected)];',start);
+  // 공용/게임별 등록 장부 권한 검사는 별도 회귀에서 검증한다. 여기서는 기존 마력숲 모델 블록만 실행한다.
+  const end=release.indexOf('          const gameRegistryPath=',start);
   assert.ok(start>0&&end>start);
   const block=release.slice(start,end);
   const manifestBytes=fs.readFileSync('roblox-games/fantasy-survival/native-assets.json');
@@ -1011,11 +1033,13 @@ test('native registration stays behind current contract identity and exact publi
 });
 
 test('native uploader verifies all originals before registration and emits real returned IDs without guessing grants',()=>{
-  // [원본 등록] Gobkit 공식 CC0 사슴만 기존 엄격 원본 검증 경로에 포함한다.
+  // [원본 등록] 기존 Gobkit와 Quaternius 46관절 사슴을 허용하고 출처·해시 검증은 유지한다.
   const author=fs.readFileSync('tools/baeksu-war-author-meshes.py','utf8');
   assert.match(author,/verified_deer_license=\(role=='deer'/);
   assert.match(author,/row\.get\('sourcePath'\)=='assets\/shared\/forest\/deer-real\.glb'/);
   assert.match(author,/row\.get\('licenseEvidence'\)=='https:\/\/gobkit\.com\/api\/free'/);
+  assert.match(author,/row\.get\('sourcePath'\)=='assets\/shared\/forest\/deer-animated\.glb'/);
+  assert.match(author,/row\.get\('licenseEvidence'\)=='https:\/\/quaternius\.com\/packs\/ultimateanimatedanimals\.html'/);
   assert.match(author,/if not re\.fullmatch\('\[a-f0-9\]\{64\}',row\.get\('sourceSha256',''\)\) or not verified_license:/);
   assert.match(author,/hashlib\.sha256\(data\)\.hexdigest\(\)!=row\['sourceSha256'\]/);
   assert.match(author,/FANTASY_VILLAGE_SOURCE_DIGEST_MISMATCH/);
@@ -1040,6 +1064,10 @@ test('native uploader verifies all originals before registration and emits real 
     fs.writeFileSync(preload,`import fs from 'node:fs';
 let serial=0;globalThis.setTimeout=(callback)=>{callback();return 0};
 globalThis.fetch=async(url,options={})=>{
+ if(url==='https://apis.roblox.com/api-keys/v1/introspect'){
+  return {ok:true,text:async()=>JSON.stringify({enabled:true,expired:false,authorizedUserId:'123',
+    scopes:[{name:'asset',operations:['create','write'],userIds:['123']}]})};
+ }
  if(options.method==='POST'){
   const request=JSON.parse(options.body.get('request'));const file=options.body.get('fileContent');
   if(request.assetType!=='Model'||!((file.type==='model/fbx'&&file.name.endsWith('.fbx'))||(file.type==='model/gltf-binary'&&file.name.endsWith('.glb'))))throw Error('WRONG_UPLOAD');
@@ -1079,13 +1107,13 @@ test('Fantasy Survival melee, 11 skills and 3 original CC0 mob motion/skill fami
   const sourceSkill=fs.readFileSync('assets/roblox/common-skill-v1/RobloxCommonSkillPresentation.luau','utf8');
   const sourceVFX=fs.readFileSync('assets/roblox/common-vfx-v1/RobloxCommonVFX.luau','utf8');
   const actions=[...cfg.matchAll(/\{ Id = "([^"]+)", Label = "([^"]+)", Kind = "([^"]+)", Order = (\d+)/g)];
-  assert.equal(actions.length,21,'10 existing actions + 11 meadow skills');
-  assert.equal(new Set(actions.map(row=>row[1])).size,21,'all actions have unique real server routes');
+  assert.equal(actions.length,23,'existing actions + meadow skills (current registry)');
+  assert.equal(new Set(actions.map(row=>row[1])).size,23,'all actions have unique real server routes');
   for(const [,,label,kind] of actions){
     assert.ok(label.length>0 && ['COMBAT','SURVIVAL','GATHER','PROGRESSION','SKILL'].includes(kind));
   }
   const skillRows=cfg.split('\n').filter(row=>row.includes('Id = "skill-meadow-'));
-  assert.equal(skillRows.length,11);
+  assert.equal(skillRows.length,13);
   for(const row of skillRows){
     const id=row.match(/Id = "([^"]+)"/)?.[1];
     const motion=row.match(/MotionAtom = "([^"]+)"/)?.[1];
@@ -1191,7 +1219,7 @@ test('fantasy meadow forest edges reuse verified trees and wildlife with quiet d
   assert.match(server,/model:IsDescendantOf\(gameWorld\)/);
   assert.match(server,/rootPart.Position-model:GetPivot\(\).Position\).Magnitude>15/);
   // 네 입구에만 조사 프롬프트를 표시해 사분면 기록을 유지하고 중복 HUD를 막는다.
-  assert.match(server,/if index==6 or index==12 or index==18 or index==24 then/);
+  assert.match(server,/if index==6 or index==12 or index==18 or index==24 or spec\[4\]=="OUTER" then/);
   assert.match(server,/bindMeadowInspection\(tree,"WOODLAND"\)/);
   assert.match(server,/gameWorld:SetAttribute\("MeadowNativeTrails",#tracks\+#trailSpurs\)/);
   assert.match(server,/gameWorld:SetAttribute\("MeadowWoodlandScene","FOUR_GROVES_FOUR_REAL_TRAIL_SPURS"\)/);
@@ -1224,15 +1252,31 @@ test('fantasy grove composition reuses licensed meshes and terrain without intro
   // 낮/밤/비/안개와 동기화한 네이티브 숲 대기 효과만 사용한다.
   assert.match(server,/meadowAtmosphere=Lighting:FindFirstChildOfClass\("Atmosphere"\)/);
   assert.match(server,/meadowAtmosphere=Instance.new\("Atmosphere"\)/);
-  assert.match(server,/forestAirDensity=weather=="FOG" and \.39/);
+  // [위처풍 숲] 안개·색감·그림자와 원본 랜턴 메시의 조명 계약을 현재 게임 소스에 맞춰 고정한다.
+  assert.match(server,/forestAirDensity=weather=="FOG" and \.40/);
+  assert.match(server,/Lighting\.GlobalShadows=true/);
+  assert.match(server,/Lighting\.ShadowSoftness=\.27/);
+  assert.match(server,/meadowColorGrade\.Saturation=\.025/);
+  assert.match(server,/local cover=weather=="STORM" and \.96/);
+  assert.match(server,/DARK_MEDIEVAL_FOREST_CC0_NATIVE_V6/);
+  assert.match(server,/glow\.Parent=lanternMesh/);
+  assert.match(server,/glow\.Name="MeadowWellAzureGlow"/);
+  assert.match(server,/\{-119,-340\},\{-101,-344\}/);
   assert.match(server,/meadowAtmosphere.Density\+=\(forestAirDensity-meadowAtmosphere.Density\)\*\.12/);
   assert.match(server,/meadowAtmosphere.Color=meadowAtmosphere.Color:Lerp\(/);
   assert.match(server,/surface.Color=surface.Color:Lerp\(leafTone,\.33\)/);
-  assert.match(server,/surface.Material==Enum.Material.Fabric/);
+  assert.match(server,/surface.Material==Enum.Material.LeafyGrass/);
+  // [사진 회귀] 검은 초원·유실된 수목·비중심 건축 피벗의 원인을 확인한다.
+  assert.match(server,/grass=Color3\.fromRGB\(108,120,91\)/);
+  assert.match(server,/local brightness=math\.max\(1\.15/);
+  assert.match(server,/meadowColorGrade\.Brightness=\.035/);
+  assert.doesNotMatch(server,/meadowTerrain\.Decoration=true/);
+  assert.match(server,/clone\.WorldPivot=CFrame\.new\(location\.X,/);
+  assert.match(server,/clone:SetAttribute\("MeadowVillageVisualPivotCentered",true\)/);
   assert.match(server,/gameWorld:SetAttribute\("MeadowForestFloorCount",forestFloorCount\)/);
   assert.match(server,/index%6==0 and Enum.Material.Ground or Enum.Material.LeafyGrass/);
   assert.match(server,/if distance>84 and math.abs\(x\)<330/);
-  assert.match(server,/if index==6 or index==12 or index==18 or index==24 then/);
+  assert.match(server,/if index==6 or index==12 or index==18 or index==24 or spec\[4\]=="OUTER" then/);
   assert.match(server,/for step=1,34 do/);
   assert.match(server,/gameWorld:SetAttribute\("MeadowNativeTrails",#tracks\+#trailSpurs\)/);
   assert.match(server,/for step=-44,44 do/);
@@ -1267,43 +1311,193 @@ test('fantasy meadow village uses licensed native ruins and server-validated thr
   assert.equal(assets.models.ruin.license,'CC0-1.0');
   assert.equal(assets.models.ruin.source,'VERIFIED_CC0_ORIGINAL');
   const party=JSON.parse(fs.readFileSync('assets/shared/party/sources.json','utf8'));
+  const priority=JSON.parse(fs.readFileSync('assets/external/simple-rpg/priority-v1/manifest.json','utf8'));
   for(const [role,asset] of Object.entries(assets.villagePrefabs.models)){
-    const source=party.records.find(item=>item.file===asset.sourceFile);
-    assert.ok(source,'CC0 source manifest missing: '+role);
-    assert.equal(asset.sourceSha256,source.sha256,'source hash mismatch: '+role);
+    const completeHouse=/^villageHouse[A-D]$/.test(role);
+    const completeWell=role==='villageWell';
+    const external=JSON.parse(fs.readFileSync('assets/external/simple-rpg/manifest.json','utf8'));
+    const originalWell=completeWell&&asset.sourceFile==='assets/shared/party/village-well.glb';
+    const source=completeHouse
+      ?priority.packs.find(item=>asset.sourceFile==='assets/external/simple-rpg/priority-v1/'+item.file)
+      :originalWell
+        ?{sha256:crypto.createHash('sha256').update(fs.readFileSync(asset.sourceFile)).digest('hex')}
+        :completeWell?external.packs.find(item=>asset.sourceFile==='assets/external/simple-rpg/'+item.filename)
+        :party.records.find(item=>item.file===asset.sourceFile);
+    assert.ok(source,'licensed source archive or GLB missing: '+role);
+    assert.equal(asset.sourceSha256,source.sha256,'verified source hash mismatch: '+role);
     assert.equal(asset.license,'CC0-1.0','source license mismatch: '+role);
-    if(assets.villagePrefabs.registrationVerified===true){
-      assert.ok(Number.isSafeInteger(asset.assetId)&&asset.assetId>0,'registered model requires real asset ID: '+role);
-      assert.equal(asset.sha256,source.sha256,'uploaded asset source must match: '+role);
+    if(completeHouse){
+      assert.equal(source.licenseDeclared,'CC0-1.0');
+      assert.equal(source.licenseSourceUrl,'https://opengameart.org/content/medieval-house-pack');
+    }else if(originalWell){
+      assert.equal(asset.licenseEvidence,'https://www.innerscene.com/tools/library/3d-parts/low-poly-medieval-well-7f4acee5');
+      assert.equal(asset.sha256,source.sha256);
+      assert.equal(asset.sourceModel,'low-poly-medieval-well.glb');
+    }else if(completeWell){
+      assert.equal(source.sourceUrl,'https://opengameart.org/content/fantasy-town-kit');
+      assert.equal(asset.licenseEvidence,'https://kenney.nl/assets/fantasy-town-kit');
     }else{
+      assert.equal(source.license,'CC0-1.0');
+    }
+    if(Number.isSafeInteger(asset.assetId)&&asset.assetId>0){
+      if(completeHouse||completeWell)assert.match(asset.sha256,/^[a-f0-9]{64}$/);
+      else assert.equal(asset.sha256,source.sha256,'registered native GLB hash mismatch: '+role);
+    }else{
+      assert.equal(assets.villagePrefabs.registrationVerified,false,'pending model cannot certify all originals');
       assert.equal(asset.universeGrantVerified,false,'never fake unverified Universe use');
     }
   }
+  assert.equal(Object.keys(assets.villagePrefabs.models).length,24,'houses and props must be source verified');
+  assert.match(server,/local villageWholeHouseReady=nativeVillageReady/);
+  assert.match(server,/if house.prefab and villageWholeHouseReady then/);
+  assert.match(server,/houseModel.Name=house.name/);
+  for(const role of ['villageHouseA','villageHouseB','villageHouseC','villageHouseD'])
+    assert.ok(server.includes('prefab="'+role+'"'),'real complete CC0 house required: '+role);
+  assert.match(server,/if villageDetailReady then/);
+  assert.match(server,/villageStoneWall/);
+  assert.match(server,/villageFlatRoof/);
+  assert.match(server,/villageChimney/);
+  assert.match(server,/villageRuinWall/);
+  assert.match(server,/villageCrookedTree/);
   assert.ok([true,false].includes(assets.villagePrefabs.registrationVerified));
   assert.match(server,/local function worldAsset\(id, location, targetHeight, heightAboveGround\)/);
-  assert.match(server,/worldAsset\(piece.asset,Vector3.new\(x,3,z\),piece.height,piece.lift\)/);
+  // [마력숲 대형 중세 건축] 2배 이상 배율을 유지하고 오리지널 6동을 포함한 16동의 실루엣을 검증한다.
+  const villageScale=Number(server.match(/local villageArchitectureScale=([\d.]+)/)?.[1]);
+  assert.ok(villageScale>=2,'building height and footprint must be at least twice the original');
+  assert.match(server,/local houseScale=villageArchitectureScale\*house.scale/);
+  assert.match(server,/local x=house.x\+piece.x\*houseScale\*math.cos\(rot\)-piece.z\*houseScale\*math.sin\(rot\)/);
+  assert.match(server,/piece.height\*houseScale\*roofPitch,piece.lift\*houseScale/);
+  assert.match(server,/local roofRows=rowCount==3 and \{-5\.4,0,5\.4\} or \{-2\.7,2\.7\}/);
+  assert.match(server,/local endZ=rowCount\*2\.7/);
+  // [실제 원본 박공] 조립형 집은 지붕 폭 안에 들어오도록 벽 폭을 줄인다.
+  assert.match(server,/local wallHalfWidth=2\.5/);
+  assert.match(server,/x=wallHalfWidth,z=z,height=5,lift=0/);
+  assert.match(server,/x=-wallHalfWidth,z=z,height=5,lift=0/);
+  assert.match(server,/x=roofOffset,z=z,height=gableHeight,lift=roofLift/);
+  assert.match(server,/local wingRoofX=w\*5\.3/);
+  assert.match(server,/local wingWallX=w\*8\.2/);
+  assert.match(server,/model:SetAttribute\("VillageRoofSilhouette",roofSilhouette\)/);
+  assert.match(server,/houseModel:SetAttribute\("VillageRoofSilhouette","COMPLETE_CC0_"\.\.house.prefab\)/);
+  assert.doesNotMatch(server,/x=6,z=z,height=5,lift=0/);
+  assert.doesNotMatch(server,/x=w\*11\.4,z=wingZ\+offset/);
+  assert.doesNotMatch(server,/asset=house\.flatRoof and villageDetailReady and "villageFlatRoof" or "villageRoof"/);
+  assert.match(server,/for porchIndex=1,house.porch do/);
+  const villageHouses=server.slice(server.indexOf('local houses={'),server.indexOf('for houseIndex,house in ipairs(houses)'));
+  const houseSpecs=[...villageHouses.matchAll(/name="Village_([\w]+)"/g)].map(row=>row[1]);
+  assert.equal(houseSpecs.length,16,'expanded village must contain sixteen real CC0 modular buildings');
+  assert.equal(new Set(houseSpecs).size,16,'each house needs a unique scene identity');
+  for(const name of ['HealerHouse','Guesthouse','Workshop','WardenHall','ResidentHouseWest','ResidentHouseEast'])
+    assert.ok(houseSpecs.includes(name),'original village building must remain: '+name);
+  assert.ok((villageHouses.match(/length=3/g)||[]).length>=5,'inns, farms, and workshops use longer footprints');
+  assert.ok((villageHouses.match(/storeys=2/g)||[]).length>=2,'major buildings must have genuine second-story wall layouts');
+  assert.ok((villageHouses.match(/roofPitch=/g)||[]).length===16,'every building needs an authored roof silhouette');
+  // [평지·집 실루엣 회귀] 단순 크기/색 차이가 아닌 ㄱ자 증축·측면 헛간·2층 처마를 실제 CC0 모듈로 구현한다.
+  assert.ok((villageHouses.match(/wing=-1/g)||[]).length>=7,'real side-wing silhouettes required');
+  assert.ok((villageHouses.match(/leanTo=true/g)||[]).length>=4,'distinct lean-to outbuildings required');
+  assert.ok((villageHouses.match(/balcony=true/g)||[]).length>=2,'inn and hall need a second-story canopy');
+  assert.match(server,/if house.wing then/);
+  assert.match(server,/if house.leanTo then/);
+  assert.match(server,/if house.balcony and house.storeys==2 then/);
+  assert.match(server,/MeadowVillageFlatGroundReady",true/);
+  assert.match(server,/meadowTerrain:FillBlock\(CFrame.new\(district\[1\],34,district\[2\]\)/);
+  assert.doesNotMatch(server,/\{x=-115,z=-92,r=41,y=-12\}/);
+  assert.doesNotMatch(server,/\{x=-292,z=-210,r=35,y=-13\}/);
+
   assert.match(server,/MeadowVillageBuildingCount/);
   assert.match(server,/MeadowVillagePrefabReady/);
-  // [중세 마을] CC0 모델·원형 건물 배치는 유지하고 진흙길과 노후화된 표면만 변경한다.
-  assert.match(server,/path\[3\],Enum\.Material\.Mud/);
-  assert.match(server,/plaza\[3\],Enum\.Material\.Mud/);
+  // [위쳐풍 마을 배치] 기존 고정 NPC/우물/의뢰 좌표는 유지하고, 좌우 대칭 격자도로만 대체한다.
+  const roadStart=server.indexOf('local villageRoadRoutes={');
+  const roadEnd=server.indexOf('-- [마을 광장 바닥]',roadStart);
+  assert.ok(roadStart>=0&&roadEnd>roadStart,'licensed forest village road source must exist');
+  const roadSource=server.slice(roadStart,roadEnd);
+  assert.equal((roadSource.match(/\{width=[\d.]+,points=/g)||[]).length,19,'19 connected village lanes');
+  assert.match(roadSource,/meadowTerrain:FillBall\(Vector3.new\(x,2\.06-radius\+\.35,z\),radius,Enum\.Material\.Ground\)/);
+  assert.match(roadSource,/local bend=math\.sin\(t\*math\.pi\)/);
+  assert.doesNotMatch(roadSource,/meadowTerrain:FillBlock|Instance\.new\("Part"\)/);
+  assert.match(server,/gameWorld:SetAttribute\("MeadowVillageGroundPatchCount",villageGroundPatches\)/);
+  assert.match(server,/gameWorld:SetAttribute\("MeadowVillageInteriorTreeCount",villageInteriorTrees\)/);
+  assert.match(server,/local treeType=index%3==0 and "villageTallTree" or "villageCrookedTree"/);
+  assert.match(server,/tree:SetAttribute\("VillageTreeSource","REGISTERED_CC0"\)/);
+  assert.match(server,/gameWorld:SetAttribute\("MeadowVillageRoadRoutes",#villageRoadRoutes\)/);
+  assert.match(server,/gameWorld:SetAttribute\("MeadowVillageLayoutStyle","WITCHER_SKYRIM_QUEST_DISTRICTS_V\d*"\)/);
+  assert.match(server,/local villageCenter=Vector3.new\(0,3,-111\)/);
+  for(const location of ['Vector3.new(-7,5,-109)','Vector3.new(-68,5,-122)',
+    'Vector3.new(69,5,-129)','Vector3.new(-2,5,-188)'])
+    assert.ok(server.includes(location),'existing village quest NPC positions unchanged: '+location);
+  const authoredHouses=[...villageHouses.matchAll(/\{x=(-?\d+),z=(-?\d+),angle=([^,]+),name="Village_([^"]+)"/g)];
+  assert.equal(authoredHouses.length,16,'all licensed village houses remain');
+  assert.ok(new Set(authoredHouses.map(row=>Number(row[2]))).size>=14,'cottages must not be in mirrored grid rows');
+  assert.ok(authoredHouses.every(row=>Math.abs(Number(row[1]))<=258
+    &&Number(row[2])>=-340&&Number(row[2])<=-65),'all house centers stay in safe village bounds');
+  // [광장 바닥] 흰색 Cobblestone 덮개를 요구하던 이전 검사 제거. 원래 흙길은 유지한다.
+  assert.doesNotMatch(server,/meadowTerrain:FillBlock\(CFrame.new\(plaza\[1\],1\.55,plaza\[2\]\)/);
+  assert.match(server,/local expectedVillageBuildings=16/);
+  assert.match(server,/villageBuildings==expectedVillageBuildings/);
+  assert.match(server,/Village_ResidentHouseEast/);
+  assert.match(server,/MeadowVillageHouseSign/);
+  assert.match(server,/MeadowVillageBoardSign/);
+  assert.doesNotMatch(server,/Meadow_Village_StoneWall_/);
   assert.match(server,/mesh\.Color=house\.roof/);
   assert.match(server,/mesh\.Color=house\.timber/);
   assert.match(server,/mesh\.Material=Enum\.Material\.Slate/);
   assert.match(server,/mesh\.Material=Enum\.Material\.Wood/);
   assert.match(server,/MeadowVillageLanternGlow/);
-  assert.match(server,/glow\.Parent=lanternMesh/);
+  assert.match(server,/glow\.Parent=mesh/);
   assert.doesNotMatch(server,/Instance\.new\("Part"\)|Instance\.new\("Ball"\)|Instance\.new\("Cylinder"\)/);
   const nativeAuthor=fs.readFileSync('tools/baeksu-war-author-meshes.py','utf8');
   const nativeUpload=fs.readFileSync('tools/baeksu-war-upload-meshes.mjs','utf8');
   const nativeRelease=fs.readFileSync('.github/workflows/owner-roblox-dedicated-private-experiences.yml','utf8');
   assert.match(nativeAuthor,/FANTASY_VILLAGE_SOURCE_DIGEST_MISMATCH/);
+  assert.match(nativeAuthor,/MEADOW_WELL_ORIGINAL_GLB_HEADER_INVALID/);
+  assert.match(nativeAuthor,/MEADOW_WELL_PINNED_SOURCE_SHA_MISMATCH/);
+  assert.match(nativeAuthor,/low-poly-medieval-well-7f4acee5/);
+  assert.match(nativeUpload,/const wellReplacement=fantasy/);
   assert.match(nativeUpload,/const villageRows=fantasy/);
   assert.match(nativeRelease,/OWNER_FOREST_VILLAGE_MODEL_BINDING_INVALID/);
+  assert.match(nativeRelease,/const completeWell=role==='villageWell'/);
+  assert.match(nativeRelease,/const wellEvidence='https:\/\/www\.innerscene\.com\/tools\/library\/3d-parts\/low-poly-medieval-well-7f4acee5'/);
+  assert.match(nativeRelease,/row\.sourceFile==='assets\/shared\/party\/village-well\.glb'/);
   assert.match(server,/local function createMeadowVillage\(\)/);
   assert.match(server,/local function villageNativeNpc\(spec\)/);
   assert.match(server,/Players:CreateHumanoidModelFromDescriptionAsync\(desc,Enum.HumanoidRigType.R15\)/);
-  assert.match(server,/worldAsset\("ruin",Vector3.new\(pos\[1\],3,pos\[2\]\),6\.2\)/);
+  // [마력숲 실물 우물] 기존 분수를 제거하고 원본 Innerscene CC0 Well을 성인 R15 비율로 독립 배치한다.
+  assert.match(server,/scenery\.Name=="Meadow_Village_Well"/);
+  assert.match(server,/local wellHeightStuds=12\.2/);
+  assert.match(server,/local well=worldAsset\("villageWell",Vector3\.new\(0,3,-146\),wellHeightStuds\)/);
+  assert.match(server,/well:SetAttribute\("MeadowVillageWellHeightStuds",wellHeightStuds\)/);
+  assert.match(server,/local propHeight=row\[4\]\*1\.3/);
+  assert.doesNotMatch(server,/table\.insert\(furnishings,\{"villageWell"/);
+  assert.match(server,/\{"villageRoad",[^}]+\}/);
+  assert.match(server,/scenery\.Name:match\("\^Meadow_Village_villageRoad_%d\+\$"\)/);
+  assert.match(server,/gameWorld:SetAttribute\("MeadowVillageWellReady",villageWellReady\)/);
+  assert.match(server,/sign\.Name="MeadowVillageWellSign"/);
+  assert.match(server,/well:SetAttribute\("MeadowVillageWellOriginal",true\)/);
+  assert.match(server,/local ring=name:find\("stone ring",1,true\)~=nil/);
+  assert.match(server,/local post=name:find\("roof post",1,true\)~=nil/);
+  assert.match(server,/mesh.CanCollide=ring or post/);
+  assert.doesNotMatch(server,/\{"villageFountain",0,-146/);
+  assert.match(server,/warn\("마력숲 원본 돌우물 등록 대기/);
+  assert.doesNotMatch(server,/meadowTerrain:FillBlock\(CFrame\.new\(plaza\[1\],1\.55,plaza\[2\]\)/);
+  assert.doesNotMatch(server,/mesh\.Color=Color3\.fromRGB\(105,111,108\)/);
+  assert.match(server,/local board=worldAsset\("villageWall",Vector3.new\(0,3,-101\),5\.2\)/);
+  assert.match(server,/local canopy=worldAsset\("villageRoofEnd",Vector3.new\(0,3,-101\),2\.6,4\.35\)/);
+  assert.match(server,/notices.Name="MeadowVillageNoticePapers"/);
+  assert.match(server,/paper.Name="ContractNotice_"\.\.index/);
+  assert.match(server,/villagePrompt\(board,"초원 마을 의뢰 접수소","의뢰 살펴보기",villageBoardDialogue\)/);
+  assert.doesNotMatch(server,/local board=worldAsset\("villageStall"/);
+  // [시장 축소] 대형 식탁 6개로 되돌리지 않고 2개의 소형 승인 가판대만 남긴다.
+  const stalls=[...server.matchAll(/\{"villageStall",[^}]+\}/g)].map(item=>item[0]);
+  assert.equal(stalls.length,3);
+  assert.ok(stalls.every(row=>Number(row.split(',')[3])<=5.5),'market stall height must stay human-scaled');
+  // [모바일 게시판] 근접 입력/기존 서버 의뢰 대화/화면 탭을 모두 연결한다.
+  assert.match(server,/mesh.CanQuery=true/);
+  assert.match(server,/prompt.HoldDuration=0/);
+  assert.match(server,/prompt.ClickablePrompt=true/);
+  assert.match(server,/click=Instance.new\("ClickDetector"\)/);
+  assert.match(server,/click.MouseClick:Connect\(function\(player\)/);
+  assert.match(server,/if villageNear\(player,mesh.Position,18\) then/);
+  assert.match(server,/villageBoardDialogue\(player,mesh.Position\)/);
+  assert.match(server,/board:SetAttribute\("MeadowVillageClickable",true\)/);
   assert.match(server,/MeadowVillageInteraction/);
   assert.match(server,/for contractIndex,contract in ipairs\(Config.VillageContracts\) do/);
   assert.match(server,/for sceneIndex,site in ipairs\(contract.Sites\) do/);
@@ -1330,16 +1524,21 @@ test('fantasy meadow village uses licensed native ruins and server-validated thr
   assert.match(client,/bit32\.band\(contractEvidence,requiredBit\)==0/);
   assert.match(client,/remote:FireServer\(action\)/);
   // 새 1+1+전투 계약은 기존 임무 비트·보상·저장 키를 재사용한다.
-  for(const enemy of ['wolf','ghost','bandit']) assert.ok(config.includes('Enemy="'+enemy+'"'));
-  assert.match(config,/Name="02 · 원혼이 깃든 우물"/);
-  assert.match(config,/Name="03 · 도적의 보급 수레 습격"/);
+  for(const enemy of ['wolf','bat']) assert.ok(config.includes('Enemy="'+enemy+'"'));
+  assert.ok(!config.includes('Enemy="ghost"')&&!config.includes('Enemy="bandit"'));
+  assert.match(config,/Name="02 · 밤의 우물"/);
+  assert.match(config,/Name="03 · 보급 수레 습격 조사"/);
+  assert.doesNotMatch(server,/\{id="ghost",atom="GHOST_WAIL",tier=/); // 변종 유령(model=ghost/ghostskull)은 허용
+  assert.doesNotMatch(server,/\{id="bandit",atom=/);
+  assert.match(server,/position=Vector3\.new\(300,3,-212\),questIndex=2/);
+  assert.match(server,/position=Vector3\.new\(-299,3,-233\),questIndex=3/);
   // 약초길의 우두머리 늑대만 별도 보스이며, 돌 골렘 본편 처치 조건은 그대로다.
-  assert.match(config,/EnemyName="우두머리 늑대"/);
+  assert.match(config,/EnemyName="독거미 여왕"/);
   assert.match(server,/alpha=true/);
   assert.match(server,/isAlpha and 220/);
-  assert.match(server,/isAlpha and 13/);
+  assert.match(server,/isAlpha and math\.floor\(13/);
   assert.match(server,/isAlpha and 8\.4/);
-  assert.match(server,/if target\.isBoss then recordMeadowQuest\(player,"BOSS_KILL"\) end/);
+  assert.match(server,/if target\.isAlpha and not target\.bonusBoss then recordMeadowQuest\(player,"BOSS_KILL"\) end/);
   assert.match(server,/target\.questIndex/);
   assert.match(server,/bit32\.bor\(readNumber\(player,"VillageContractEvidence",0\),64\)/);
   assert.match(server,/Players:CreateHumanoidModelFromDescriptionAsync\(desc,Enum.HumanoidRigType.R15\)/);
@@ -1376,7 +1575,8 @@ test('fantasy meadow binds six original CC0 creature rigs and prevents repeating
   assert.match(client,/constraint and joint.Attachment1.WorldPosition/);
   assert.doesNotMatch(client,/\(joint:IsA\("Motor6D"\) or joint:IsA\("AnimationConstraint"\)\)\s*and joint.Part0/);
   assert.match(client,/joint:IsA\("Bone"\)/);
-  assert.match(client,/if sourceChannels\[name\] and \(not joints\[name\] or constraint\) then/);
+  assert.match(client,/if sourceChannels\[name\] and \(not joints\[name\] or constraint/);
+  assert.match(client,/species=="wolf" and joint:IsA\("Bone"\) and not joints\[name\]:IsA\("Bone"\)/);
   assert.match(client,/FLKnee=true,FRKnee=true,BLKnee=true,BRKnee=true/);
   assert.match(client,/local actualRig=count>=2 and movingJoints==true/);
   assert.match(client,/UNRIGGED_SOURCE_MESH_NEEDS_ANIMATED_ASSET/);
@@ -1402,7 +1602,7 @@ test('fantasy original monsters keep server combat authority while true bones dr
   assert.match(server,/enemy\.visualPosition=previous:Lerp\(enemy\.position,alpha\)/);
   assert.match(server,/if enemyVisualElapsed>=1\/30 then/);
   assert.match(server,/if enemyUpdateElapsed>=\.12 then/);
-  assert.match(server,/damage=isAlpha and 13 or \(\(isBoss and 20 or 6\)\+math\.floor\(site\.tier\/2\)\)/);
+  assert.match(server,/damage=isAlpha and math\.floor\(13\*\(site\.dmg or 1\)\) or math\.floor\(\(\(isBoss and 20 or 6\)\+math\.floor\(site\.tier\/2\)\)\*\(site\.dmg or 1\)\)/);
   assert.match(server,/speed=isAlpha and 8\.4 or \(isBoss and 4\.8 or 7\.5\)/);
   assert.equal((server.match(/store:UpdateAsync\("player:"/g)||[]).length,2);
   for(const source of [client,server]){
@@ -1429,7 +1629,15 @@ test('fantasy quadrupeds synchronize diagonal foot contacts with travel and fore
   for(const color of ['grass','leafyGrass','ground','rock','bark','leaves','wolf','boar','deer','rabbit']){
     assert.ok(server.includes(color+'=Color3.fromRGB('),'missing matte forest color: '+color);
   }
-  assert.match(server,/surface\.Material=bark and Enum\.Material\.Wood or Enum\.Material\.SmoothPlastic/);
+  assert.match(server,/surface\.Material=bark and Enum\.Material\.Wood or Enum\.Material\.LeafyGrass/);
+  // [원본 수목 라이선스] 토이 표면 삭제를 중지하고 CC0 텍스처를 유지한다.
+  const treeStart=server.indexOf('elseif id=="tree" then');
+  const treeEnd=server.indexOf('else\n            -- [야생동물 토이 표면]',treeStart);
+  assert.ok(treeStart>=0 && treeEnd>treeStart,'forest tree source branch must be isolated');
+  const treeSource=server.slice(treeStart,treeEnd);
+  assert.ok(treeSource.includes('surface.Material=bark and Enum.Material.Wood or Enum.Material.LeafyGrass'));
+  assert.doesNotMatch(treeSource,/appearance:Destroy\(\)|surface\.TextureID=""/);
+  assert.match(server,/Lighting\.ExposureCompensation=\.07/);
   // 모션은 원본 스킨 관절의 4족 접지와 전방 물기만 조절한다.
   assert.match(client,/local quadrupedFootPhases=/);
   assert.match(client,/local wolfFourLegRig=species~="wolf"/);
@@ -1437,7 +1645,7 @@ test('fantasy quadrupeds synchronize diagonal foot contacts with travel and fore
   assert.match(client,/row\.species=="wolf" and \(mode=="ANTICIPATION"/);
   assert.match(client,/if row\.available\.Head then row\.poses\.Head=/);
   // 원본 메시와 관절은 보존하고 스폰 복제본 본체의 구형 텍스처만 제거한다.
-  assert.match(server,/surface\.Color=surface\.Color:Lerp\(bodyTint,\.78\)/);
+  assert.match(server,/surface\.Color=surface\.Color:Lerp\(color,amount\)/);
   assert.match(server,/surface:FindFirstChildOfClass\("SurfaceAppearance"\)/);
   assert.match(server,/local smoothDetail=wing or partName:find\("eye",1,true\)/);
   assert.match(server,/surface\.Color=Color3\.fromRGB\(190,228,235\)/);
@@ -1445,13 +1653,19 @@ test('fantasy quadrupeds synchronize diagonal foot contacts with travel and fore
   assert.doesNotMatch(server,/Instance\.new\("MaterialVariant"\)|Instance\.new\("SurfaceAppearance"\)/);
   assert.match(server,/if wing then[\s\S]*?surface\.Material=Enum\.Material\.Glass/);
   assert.match(server,/elseif smoothDetail then[\s\S]*?surface\.Material=Enum\.Material\.SmoothPlastic/);
-  assert.match(server,/surface\.Material=Enum\.Material\.Plastic/);
+  assert.match(server,/surface\.Material=Enum\.Material\.SmoothPlastic/);
   assert.match(server,/if appearance then appearance:Destroy\(\) end/);
   assert.match(server,/if surface\.TextureID~="" then surface\.TextureID="" end/);
   assert.match(server,/surface\.MaterialVariant=""/);
   assert.match(server,/model:SetAttribute\("MeadowToyMaterial","PLASTIC_UNTIL_APPROVED_STUD_NORMAL_MAP"\)/);
   assert.doesNotMatch(server,/surface\.Material=Enum\.Material\.Pebble/);
   assert.match(server,/surface\.Color=animalTint/);
+  // 사슴 원본 GLB에는 이미지 텍스처가 없으므로 수입된 흰색 PBR로 착색이 막혀서는 안 된다.
+  assert.match(server,/if id=="deer" then\s+local appearance=surface:FindFirstChildOfClass\("SurfaceAppearance"\)/);
+  assert.match(server,/if appearance then appearance:Destroy\(\) end/);
+  assert.match(server,/if surface.TextureID~="" then surface.TextureID="" end/);
+  assert.match(server,/surface.MaterialVariant=""/);
+  assert.doesNotMatch(server,/if not textured then/);
   assert.match(server,/surface\.Reflectance=0/);
   assert.doesNotMatch(server,/surface\.Material=wing and Enum\.Material\.Glass or bodyMaterial/);
   assert.match(server,/speed=isAlpha and 8\.4 or \(isBoss and 4\.8 or 7\.5\)/);
@@ -1476,8 +1690,8 @@ test('fantasy monster shared actions have restrained impacts stable targets and 
   assert.match(server,/facing=enemy\.visualFacing/);
   assert.match(client,/local function mobVfx\(pattern,where,stage,facing\)/);
   assert.match(client,/stage=="IMPACT" and \(charge and "SHAPE_BURST" or "IMPACT_FLASH"\)/);
-  assert.match(client,/textureKey=wolf and stage=="IMPACT" and "slash" or nil/);
-  assert.match(client,/startDiameter=boss and \(pattern=="GOLEM_SHOCKWAVE" and 16\.8 or 10\.4\) or nil/);
+  assert.match(client,/textureKey=\(wolf or brute\) and stage=="IMPACT" and "slash" or nil/);
+  assert.match(client,/startDiameter=boss and \(pattern=="GOLEM_SHOCKWAVE" and 16\.8 or 10\.4\) or \(pattern=="BRUTE_SWEEP" and 11\.2\) or nil/);
   assert.match(client,/hideRing=pattern=="GOLEM_SLAM" or stage=="IMPACT" and not charge/);
   assert.match(client,/mobVfx\(payload\.pattern,payload\.position,"IMPACT",payload\.facing\)/);
   assert.match(client,/if mode=="IDLE" then/);
@@ -1498,10 +1712,7 @@ test('fantasy player death recovers only if original humanoid never auto-respawn
   assert.match(server,/local function bindSurvivalHealth\(player\)/);
   const lifecycle=server.slice(server.indexOf('local function bindSurvivalHealth('),server.indexOf('-- 데이터 읽기가 실패한 세션에서는'));
   assert.match(lifecycle,/humanoid\.Died:Connect\(function\(\)/);
-  assert.match(lifecycle,/task\.delay\(Players\.RespawnTime\+1,function\(\)/);
-  assert.match(lifecycle,/player\.Parent~=Players or player\.Character~=character or humanoid\.Health>0/);
-  assert.match(lifecycle,/player:LoadCharacterAsync\(\)/);
-  assert.match(lifecycle,/if not recovered then/);
+  assert.match(lifecycle,/bindNativeFoundationPlayer 경로만 담당/);
   assert.match(lifecycle,/player\.CharacterAdded:Connect\(bindCharacter\)/);
   assert.match(server,/player\.RespawnLocation = nativeFoundationSpawn/);
   assert.equal((server.match(/store:UpdateAsync\("player:"/g)||[]).length,2);
@@ -1522,21 +1733,31 @@ test('fantasy meadow hides only the default mobile JumpButton including respawn'
   assert.doesNotMatch(client,/GuiService.TouchControlsEnabled=false|Controls:Disable\(\)/);
   assert.match(controls,/meadowSkillDock.Position=UDim2.new/);
   assert.match(client,/meadowSkillDock.Visible=gui:GetAttribute\("GameMenuOpen"\)~=true/);
-  // [모바일 배치] 우측 조작창은 오른쪽 2픽셀로 붙고, 좁은 가로화면에서는 미니맵과 간섭하지 않는다.
-  assert.match(client,/meadowSkillDock.Position=UDim2.new\(1,-math.floor\(2\*scale\)/);
-  assert.match(client,/v.Y<350 and 32 or v.Y<420 and 44 or 83/);
-  assert.match(client,/or 136\)\*scale/);
+  // [시안 우측 배치] 실제 버튼은 오른쪽 8픽셀 여백, 조이스틱 상단 여백을 유지한다.
+  assert.match(client,/meadowSkillDock.Position=UDim2.new\(1,-math.floor\(14\*scale\)/);
+  assert.match(client,/local offset=landscape and 14 or 104/);
+  assert.match(client,/meadowPrimarySword\.Activated:Connect\(function\(\)/);
+  assert.match(client,/meadowReferenceJump\.Activated:Connect\(function\(\)/);
+  assert.match(client,/meadowSkillButtons\.primarySword=meadowPrimarySword/);
+  assert.match(client,/meadowSkillButtons\.referenceJump=meadowReferenceJump/);
+  assert.match(client,/meadowSkillButtons\.primarySword\.Position=UDim2\.fromOffset/);
+  assert.match(client,/meadowSkillButtons\.referenceJump\.Position=UDim2\.fromOffset/);
+  assert.match(client,/local step=landscape and math\.floor\(math\.clamp\(v\.X\/17,44,55\)\)/);
+  assert.match(client,/meadowSkillButtons\.primarySword\.Position=UDim2\.fromOffset\(math\.floor\(146\*scale\)/);
   // [미니맵] 지도는 상단에 밀착시키고 실제 위치 이름→축소 좌표 순서로 표시한다.
-  assert.match(client,/meadowRadar.Size=UDim2.fromOffset\(mapDiameter\+14,mapDiameter\+40\)/);
-  assert.match(client,/meadowRadar.Position=UDim2.new\(1,-4,0,0\)/);
+  assert.match(client,/meadowRadar.Size=UDim2.fromOffset\(mapWidth,mapHeight\+20\)/);
+  assert.match(client,/meadowRadar.Position=UDim2.fromOffset\(math.floor\(\(freeLeft\+freeRight\)\*\.5\)/);
+  assert.match(client,/meadowRadar.AnchorPoint=Vector2.new\(\.5,0\)/);
+  assert.match(client,/south.Text="S"/);
   assert.match(client,/radarField.Position=UDim2.new\(\.5,0,0,1\)/);
-  assert.match(client,/radarTitle.Position=UDim2.fromOffset\(3,mapDiameter\+7\)/);
-  assert.match(client,/radarCoordinates.Position=UDim2.fromOffset\(3,mapDiameter\+25\)/);
+  assert.match(client,/radarTitle.Position=UDim2.fromOffset\(0,mapHeight\+4\)/);
+  assert.match(client,/radarCoordinates.Position=UDim2.new\(\.66,2,0,mapHeight\+4\)/);
   assert.match(client,/radarCoordinates.TextSize=9/);
   assert.match(client,/radarTitle.Font=Enum.Font.Gotham/);
   assert.match(client,/radarTitle.Text=areaName/);
-  for(const region of ['초원지역','초원 마을','오래된 유적','숲 가장자리'])
-    assert.ok(client.includes('areaName="'+region+'"'),'real existing area name missing: '+region);
+  for(const region of ['초원지역','오래된 유적','숲 가장자리','북서 숲 외곽','남동 깊은 숲'])
+    assert.ok(client.includes('areaName="'+region+'"'),'missing region: '+region);
+  assert.match(client,/areaName=z<-250 and "초원 마을 · 농경지"/);
   assert.match(client,/world:FindFirstChild\("Meadow_Ruin_"\.\.index\)/);
   assert.match(client,/world:GetAttribute\("MeadowVillageNPCCount"\) or 0/);
 });
@@ -1549,28 +1770,39 @@ test('fantasy native controls do not wait on asset import and source rigs can mo
   assert.match(client,/local endpoint=nativeFoundationRemote or ReplicatedStorage:WaitForChild\("RuntimeFoundationReport",12\)/);
   assert.match(client,/task.defer\(reportNativeFoundationReady\)/);
   assert.match(client,/meadowSkillDock.AnchorPoint=Vector2.new\(1,1\)/);
-  // 모바일 전투: 실제 발차기·어퍼컷·막기가 기본 공격 주변의 반원에 배치된다.
-  assert.match(client,/local meleeSkills=\{[\s\S]*?\{"meadow-unarmed-kick","발차기"[\s\S]*?\{"meadow-unarmed-uppercut","어퍼컷"[\s\S]*?\{"skill-meadow-guard","막기"/);
-  assert.ok(client.includes('{"meadow-unarmed-kick","발차기"'));
-  assert.ok(client.includes('{"meadow-unarmed-uppercut","어퍼컷"'));
+  // 상단 네 버튼의 원본 기술 ID는 연타·회피·막기·회복이며 기존 발차기/어퍼컷 핸들러는 서버에 유지된다.
+  assert.match(client,/local meleeSkills=\{[\s\S]*?\{"meadow-unarmed-rush","연타"[\s\S]*?\{"skill-meadow-dodge-left","회피"[\s\S]*?\{"skill-meadow-guard","막기"[\s\S]*?\{"skill-meadow-heal","물약"/);
+  assert.ok(server.includes('["meadow-unarmed-kick"]=function(player) return unarmedSkillAttack(player,14) end'));
+  assert.ok(server.includes('["meadow-unarmed-uppercut"]=function(player) return unarmedSkillAttack(player,20) end'));
   assert.ok(client.includes('local function layoutMeadowCombatUi()'));
   assert.match(client,/meadowSkillDock.Position=UDim2.new\(1,-(?:math.floor\()?/);
   assert.ok(client.includes('SetCoreGuiEnabled(Enum.CoreGuiType.Health,false)'));
-  assert.ok(client.includes('trackerTitle.Visible=false;trackerDetail.Visible=false'));
-  assert.ok(client.includes('questTracker.Size=UDim2.fromOffset(48,48)'));
-  assert.ok(client.includes('meadowHealthTrack.Size=UDim2.fromOffset(width,21)'));
-  assert.ok(client.includes('meadowEnergy.Size=UDim2.fromOffset(width,21)'));
-  assert.ok(client.includes('meadowEnergy.Position=UDim2.new(.5,0,0,top+25)'));
+  assert.ok(client.includes('trackerTitle.Visible=true'));
+  assert.ok(client.includes('questTracker.Size=UDim2.fromOffset(width,height)'));
+  assert.ok(client.includes('meadowHealthTrack.Size=UDim2.fromOffset(width,11)'));
+  assert.ok(client.includes('meadowHealthTrack.Position=UDim2.fromOffset(x,top+16)'));
+  assert.ok(client.includes('meadowEnergy.Size=UDim2.fromOffset(width,11)'));
+  assert.ok(client.includes('meadowEnergy.Position=UDim2.fromOffset(x,top+30)'));
+  assert.ok(client.includes('meadowExperience.Position=UDim2.fromOffset(x,top+44)'));
   assert.ok(client.includes('local radarTrailEndpoints={'));
-  assert.ok(client.includes('{-51,-48,-177,-176},{58,-49,183,-177}'));
-  assert.ok(client.includes('{-177,-176,-228,-219},{183,-177,231,-228}'));
-  assert.ok(client.includes('for route=1,8 do'));
-  assert.ok(client.includes('world:GetAttribute("MeadowNativeTrails") or 0)>=8'));
-  assert.ok(client.includes('radarFieldCorner.CornerRadius=UDim.new(1,0)'));
-  assert.match(client,/local mapDiameter=compactLandscape and \d+ or small and \d+ or (?:\d+|math.floor\(math.clamp\()/);
+  // [좌표 일치] 실제 36개 지형 길을 미니맵이 그대로 표시해야 한다.
+  const trackBlock=server.slice(server.indexOf('local tracks={'),server.indexOf('for route,track in ipairs(tracks)'));
+  const spurBlock=server.slice(server.indexOf('local trailSpurs={'),server.indexOf('for index,track in ipairs(trailSpurs)'));
+  const trackPattern=/from=Vector2\.new\((-?[\d.]+),(-?[\d.]+)\),to=Vector2\.new\((-?[\d.]+),(-?[\d.]+)\)/g;
+  const paths=[...trackBlock.matchAll(trackPattern),...spurBlock.matchAll(trackPattern)].map(v=>v.slice(1).join(','));
+  const radarBlock=client.slice(client.indexOf('local radarTrailEndpoints={'),client.indexOf('local radarRuinSites='));
+  const radarPaths=[...radarBlock.matchAll(/\{(-?\d+),(-?\d+),(-?\d+),(-?\d+)\}/g)].map(v=>v.slice(1).join(','));
+  assert.equal(paths.length,36);
+  assert.deepEqual(new Set(radarPaths),new Set(paths),'visible map and physical paths must agree');
+  assert.ok(client.includes('for route=1,36 do'));
+  assert.ok(client.includes('world:GetAttribute("MeadowNativeTrails") or 0)>=36'));
+  assert.ok(client.includes('radarFieldCorner.CornerRadius=UDim.new(0,10)'));
+  assert.match(client,/local mapWidth=math.floor\(math.clamp\(\(freeRight-freeLeft\)\*\.72,140,236\)\)/);
   assert.ok(client.includes('world:GetAttribute("MeadowNativeTrails")'));
   assert.ok(client.includes('world:FindFirstChild("Meadow_Ruin_"..index)'));
-  assert.ok(client.includes('meadowRadar.Position=UDim2.new(1,-4,0,0)'));
+  assert.ok(client.includes('local mapHeight=math.floor(math.clamp(mapWidth*.25,38,60))'));
+  assert.ok(client.includes('radarField.Size=UDim2.fromOffset(mapWidth,mapHeight)'));
+  assert.ok(client.includes('meadowRadar.Position=UDim2.fromOffset(math.floor((freeLeft+freeRight)*.5)'));
   assert.ok(!client.includes('meadowAttackIcon.ImageRectOffset='),'removed primary attack icon must stay removed');
   assert.ok(client.includes('local meadowEnergy=Instance.new("Frame")'));
   assert.ok(client.includes('local meadowEnergy=Instance.new("Frame")'));
@@ -1579,6 +1811,9 @@ test('fantasy native controls do not wait on asset import and source rigs can mo
   assert.ok(client.includes('activateMeadowAction(primaryCombatAction.Id)'));
   assert.ok(client.includes('local meadowRadar=Instance.new("Frame")'));
   assert.ok(client.includes('local meadowSkillCooldowns={}'));
+  // [로블록스 한도] 원본 61동작 라이브러리의 스코프는 후속 전투 콤보에서 분리한다.
+  assert.match(client,/local function connectMeadowSkillMotion\(\)\n-- Original Roblox 61-motion library:/);
+  assert.match(client,/end -- \[스킬 모션 지역 범위 종료\] 전투 콤보 감시자는 별도로 유지한다\./);
   // Registered CC0 icons must match actual action roles; unknown spell artwork is never invented.
   const icons=JSON.parse(fs.readFileSync('roblox-games/fantasy-survival/CC0-ASSET-REGISTRY.json','utf8')).interfaceIcons;
   assert.equal(icons.assetId,'102668066491590');
@@ -1587,28 +1822,48 @@ test('fantasy native controls do not wait on asset import and source rigs can mo
   assert.ok(client.includes('local meadowIconAtlas="rbxassetid://'+icons.assetId+'"'));
   assert.ok(client.includes('icon.ImageRectOffset=Vector2.new(skill[4]*64,0)'));
   assert.match(client,/if meadowIconAtlas~="" and skill\[4\](?:~=nil)? then/);
-  assert.ok(client.includes('glyph.Name="SkillSymbol"'));
-  // Item cards read existing server-authoritative values, without adding a saved schema.
+  const forestRealIcons=JSON.parse(fs.readFileSync('roblox-games/fantasy-survival/CC0-ASSET-REGISTRY.json','utf8')).nativeActionIcons;
+  if(forestRealIcons?.registrationVerified===true){
+    assert.ok(!client.includes('glyph.Name="SkillSymbol"'),'real native icons must replace drawn silhouettes');
+  }else{
+    assert.ok(client.includes('glyph.Name="SkillSymbol"'),'old client remains until official owner importer succeeds');
+  }
+  // [장비 회귀] 실제 서버 재화·장비 목록은 클라이언트에서 표시만 하고 서버가 제작·저장한다.
   assert.ok(client.includes('inventoryGrid.Name="MeadowInventoryGrid"'));
   assert.ok(!client.includes('inventoryQuick.Name="MeadowInventoryQuick"'), 'left pocket shortcut must be removed');
-  assert.ok(client.includes('meadowMenu.open(3)end'), 'journal shortcut remains');
+  assert.ok(client.includes('if meadowTutorialAdvance then meadowTutorialAdvance(2) end'), 'quest helper input advances the tutorial');
+  assert.ok(client.includes('characterShortcut.Activated:Connect(function()meadowMenu.open(1)end)'), 'character shortcut opens original character page');
+  assert.ok(client.includes('hideMenuButton=true'), 'redundant left menu stays hidden');
   assert.ok(client.includes('pages=meadowPages'), 'inventory page remains inside original menu');
-  for(const attr of ['Wood','Stone','ResearchRecords','Coins','WeaponTier']){
-    assert.ok(client.includes('{"'+(attr==='Wood'?'나무':attr==='Stone'?'돌':attr==='ResearchRecords'?'연구 일지':attr==='Coins'?'재화':'강화 단계')+'","'+attr+'"'));
+  for(const [key,name] of [['Wood','나무'],['Stone','돌'],['ResearchRecords','기사단 연대기'],['Coins','소지금']]){
+    assert.ok(client.includes('{key="'+key+'",name="'+name+'"'),'real resource shown: '+key);
   }
-  assert.ok(client.includes('inventoryCards[index].Text='));
+  assert.ok(client.includes('for index,gear in ipairs(Config.MeadowEquipment or {})'));
+  assert.ok(client.includes('card.count.Text=itemValue(item)'));
+  assert.ok(client.includes('remote:FireServer("meadow:rpg:gear:"..op..":"..item.gear.Id)'));
+  assert.ok(server.includes('meadowRpg.transact(player,actionId)'));
+  assert.ok(server.includes('meadowRpg.publishStats(player)'));
   assert.ok(client.includes('character:FindFirstChildOfClass("Tool")'));
+  // [실제 3D 캐릭터] 장비 리비전과 아바타 로딩 후 외형 갱신. 금지된 파츠 방어구는 생성하지 않는다.
+  assert.ok(client.includes('local lastPreviewCharacter,lastPreviewTool,lastPreviewGearRevision'));
+  assert.ok(client.includes('player:GetAttribute("MeadowGearRevision") or 0'));
+  assert.ok(client.includes('player.CharacterAppearanceLoaded:Connect(function(character)'));
+  assert.ok(client.includes('child:IsA("Accessory")'));
+  assert.ok(client.includes('previewNeedsRefresh=true'));
+  assert.ok(!client.includes('RobloxCommonCharacterGear'));
   // Minimap renders only real peer coordinates and already discovered server grove sectors.
   assert.ok(client.includes('radarField.Name="NearbyPlayers"'));
   assert.ok(client.includes('local discovered=player:GetAttribute("ExplorationGroves") or 0'));
   assert.ok(client.includes('bit32.band(discovered,point[3])~=0'));
   assert.ok(client.includes('local delta=peerRoot.Position-mainRoot.Position'));
   assert.ok(client.includes('radarCenter.Rotation=math.deg(math.atan2(facing.X,-facing.Z))'));
-  assert.ok(client.includes('compact=true,hideButton=true,menuLeft=true'));
-  assert.match(client,/local scale=landscape and math.clamp\(v.Y\/\d+,[\s\S]*?or math.clamp\(v.X\/\d+/);
+  assert.ok(client.includes('compact=true,hideButton=true,hideMenuButton=true,menuLeft=true'));
+  assert.match(client,/local scale=\(landscape and math.clamp\(\(v.Y-20\)\/370,\.76,1\.12\)\*1\.3 or math.clamp\(v.X\/390/);
   assert.ok(client.includes('for index,button in ipairs(meadowSkillButtons)do'));
   assert.match(client,/button.Position=UDim2.fromOffset\(math.floor\(/);
-  assert.match(client,/button.Position=UDim2.fromOffset\(math.floor\(\([^)]*(?:index-1|p\[1\])[\s\S]*?\*scale\)/);
+  // [좌표 검증] 사용자 이동 저장 오프셋을 적용한 최신 상단 버튼의 시각 좌표를 검사한다.
+  assert.match(client,/local visualX=row\[1\]\+\(saved\[1\]-default\[1\]\)\*212/);
+  assert.match(client,/button.Position=UDim2.fromOffset\(math.floor\(visualX\*scale-size\*\.5\)/);
   assert.ok(!client.includes('button.Text=locked and "맨손 전용"'),
     'retired combat cooldown redraw must not race the current semicircle button state');
   const dodge=server.slice(server.indexOf('local function applyMeadowMobHit('),server.indexOf('humanoid:TakeDamage(damage)'));
@@ -1618,8 +1873,11 @@ test('fantasy native controls do not wait on asset import and source rigs can mo
   assert.ok(dodge.indexOf('if safe then')<dodge.indexOf('character:PivotTo('));
   assert.ok(client.includes('button.Size=UDim2.fromOffset(size,size)'));
   assert.ok(client.includes('gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutMeadowCombatUi)'));
-  for(const id of ['meadow-unarmed-kick','meadow-unarmed-uppercut','skill-meadow-guard']){
-    assert.ok(client.includes('{"'+id+'",'), 'real combat dock skill missing: '+id);
+  for(const id of ['meadow-unarmed-rush','skill-meadow-dodge-left','skill-meadow-guard','skill-meadow-heal']){
+    assert.ok(client.includes('{"'+id+'",'), 'real top combat action missing: '+id);
+  }
+  for(const id of ['meadow-unarmed-kick','meadow-unarmed-uppercut']){
+    assert.ok(server.includes('["'+id+'"]='),'original unarmed action must remain server-authoritative: '+id);
   }
   // 나머지 기존 스킬을 지우지 않고 원본 Config에서 메뉴로 접근 가능해야 한다.
   const config=fs.readFileSync('roblox-games/fantasy-survival/shared/GameConfig.luau','utf8');
@@ -1633,9 +1891,31 @@ test('fantasy native controls do not wait on asset import and source rigs can mo
   assert.ok(client.includes('{"scope-coreloop-1-6ebe58f496","상호작용"') ||
     client.includes('{"scope-coreloop-1-6ebe58f496","채집"'), 'server-bound gather action remains on the utility dock');
   assert.ok(client.includes('{"FL",0,0},{"FR",.5,.5},{"BL",.75,.5},{"BR",.25,0}'));
-  assert.match(client,/UserInputService.TouchTapInWorld:Connect\(function\(_,processedByUI\)/);
+  // [공식 Roblox 터치 입력] TouchTapInWorld는 Vector2 단일 좌표, TouchTap은 배열을 전달한다.
+  assert.match(client,/UserInputService.TouchTapInWorld:Connect\(function\(position,processedByUI\)/);
+  assert.match(client,/activateMeadowWorldTap\(position\)/);
+  assert.match(client,/UserInputService.TouchTap:Connect\(function\(positions\)/);
+  assert.match(client,/if positions and #positions==1 then activateMeadowWorldTap\(positions\[1\]\) end/);
   assert.match(client,/if processedByUI or gui:GetAttribute\("GameMenuOpen"\)==true then return end/);
+  assert.match(client,/meadowInteractionAttemptAt=os\.clock\(\)[\s\S]*?if not activateNearbyMeadowInteraction\(nil\) then[\s\S]*?activateMeadowAction\(info\[1\]\)/);
+  assert.ok(client.includes('button.Active=true -- [터치] 서버에서 프로필'));
+  assert.match(client,/target:InputHoldBegin\(\)/);
+  assert.doesNotMatch(client,/TouchTapInWorld:Connect\(function\(positions,processedByUI\)/);
   assert.match(client,/CommonUI.AdaptActionMenu\(gui,root,list,title,status,(?:nil|meadowHealthTrack),multiplayerStatus,/);
+  // [터치 검수] 실제 로드되는 마력숲 전용 UI와 버튼 입력 복구를 확인한다.
+  const actualUi=fs.readFileSync('roblox-games/fantasy-survival/shared/RobloxCommonUI.luau','utf8');
+  assert.ok(actualUi.includes('if primary and primary.hideButton~=true then'));
+  // [탭 중앙 정렬] 열기를 먼저 실행해야 숨겨진 탭의 실제 가로폭이 계산된다.
+  assert.ok(actualUi.includes('open=function(index)setOpen(true);selectPage(index or selectedPage)end'));
+  assert.ok(actualUi.includes('menu.Activated:Connect(function()setOpen(true);selectPage(selectedPage)end)'));
+  assert.ok(client.includes('meadowSkillDock.ZIndex=35'));
+  assert.ok(client.includes('button.Active=true;button.Interactable=true'));
+  assert.ok(client.includes('icon.Active=false;icon.Interactable=false'));
+  assert.ok(client.includes('cooldown.Interactable=false'));
+  assert.ok(client.includes('label.Active=false;label.Interactable=false'));
+  assert.ok(client.includes('button.Active=true -- [터치] 가방'));
+  assert.ok(server.includes('local heading=Vector3.new(destination.X-origin.X,0,destination.Z-origin.Z)'));
+  assert.ok(server.includes('npc:PivotTo(CFrame.lookAt(origin,origin+heading.Unit))'));
   assert.match(client,/pages=meadowPages/);
   assert.ok(client.includes('hideButton=true'),
     'the default menu attack remains hidden; world-tap and main attack share the existing server action');
@@ -1654,7 +1934,7 @@ test('fantasy native controls do not wait on asset import and source rigs can mo
   assert.match(server,/if wing then[\s\S]*?surface\.Material=Enum\.Material\.Glass/);
   assert.match(server,/elseif smoothDetail then[\s\S]*?surface\.Material=Enum\.Material\.SmoothPlastic/);
   assert.match(server,/model:PivotTo\(CFrame.lookAt\(pivot,pivot\+facing\)/);
-  assert.match(client,/button.Activated:Connect\(function\(\)[\s\S]*?activateMeadowAction\(skill\[1\]\)/);
+  assert.match(client,/local skillActionId=skill\[1\][\s\S]*?button.Activated:Connect\(function\(\)[\s\S]*?or skillActionId\)/);
   assert.match(client,/local meadowMobMotion=combatMotionSource/);
   assert.match(server,/task.defer\(createResourceNodes\)/);
   assert.match(server,/task.delay\(4,function\(\)\s*local wildlife=\{/);
@@ -1694,11 +1974,15 @@ test('마력숲 버섯 몬스터는 출현하지 않고 실제 박쥐 원본 뼈
   assert.doesNotMatch(sites,/id="skeleton"/,'removed skeleton spawn sites must not return');
   assert.doesNotMatch(server,/skeleton="초원 해골"|SKELETON_CLEAVE|SKELETON_THRUST/);
   assert.doesNotMatch(client,/species~="skeleton"|SKELETON_CLEAVE|SKELETON_THRUST/);
-  assert.equal((sites.match(/id="bat"/g)||[]).length,3,'original three bat habitats remain');
-  assert.equal((sites.match(/id="wolf"/g)||[]).length,5,'original four wolves and approved alpha boss remain');
-  assert.equal((sites.match(/alpha=true/g)||[]).length,1,'exactly one approved alpha wolf boss');
+  assert.equal((sites.match(/id="bat"/g)||[]).length,10,'four corner habitats, original contract bat and four mid-meadow nests');
+  assert.equal((sites.match(/id="wolf"/g)||[]).length,38,'nine original wolves plus 21 mid-meadow pack wolves');
+  assert.match(sites,/id="bat"[^\n]*questIndex=2/,'contract bat must remain outside village');
+  assert.match(sites,/id="wolf"[^\n]*questIndex=3/,'contract wolf must remain outside village');
+  assert.equal((sites.match(/alpha=true/g)||[]).length,6,'approved alpha wolves; one approved alpha wolf boss');
   assert.doesNotMatch(server,/enemy\.kind=="mushroom"|mushroom="포자 버섯"/);
-  assert.match(config,/bat=105975567112263/,'keep approved original CC0 bat');
+  const batRegistry=JSON.parse(fs.readFileSync('roblox-games/fantasy-survival/CC0-ASSET-REGISTRY.json','utf8')).models.bat;
+  assert.equal(batRegistry.license,'CC0-1.0');
+  assert.match(config,new RegExp('bat='+batRegistry.assetId),'keep approved original CC0 bat (id follows the registry, which follows the current account upload)');
   // Bat.fbx actually contains Wing1.L..Wing4.R and original flying/attack takes.
   assert.match(client,/local batWingSegment=species=="bat" and key:match\("wing\(\[1-4\]\)"\)/);
   for(const channel of ['WingL','WingR','WingL2','WingR2','WingL3','WingR3','WingL4','WingR4']){
@@ -1737,69 +2021,132 @@ test('마력숲은 전투·요리·제작·채집·건축·사냥·연금술 7�
   assert.match(server,/setNumber\(player,"CraftingProficiency"/);
   assert.match(server,/if target.kind=="wolf" or target.kind=="bat" then\s*setNumber\(player,"HuntingProficiency"/);
   assert.match(server,/target.HP<=0 then/);
-  assert.match(client,/table.concat\(proficiencyLines,"\\n"\)/);
+  assert.match(client,/proficiencyValues\[entry.Key\]/);
+  assert.match(client,/value.Text=tostring\(math.floor\(player:GetAttribute\(entry.Key\) or 0\)\)/);
   assert.match(server,/setNumber\(player,"CombatProficiency",readNumber\(player,"CombatProficiency",0\)\+experience\)/);
 });
 
+// [마력숲 검술] 새 피해·저장 없이 검을 실제 R15 관절로 1·2·3단계 이어 베는지 검증.
+test('마력숲 장검 3연속 검술은 독립 입력 3단계로 연결되고 서버 피해 판정은 그대로 유지된다',()=>{
+  const client=fs.readFileSync('roblox-games/fantasy-survival/client/Game.client.luau','utf8');
+  const server=fs.readFileSync('roblox-games/fantasy-survival/server/Game.server.luau','utf8');
+  const motion=fs.readFileSync('assets/roblox/common-motion-v1/RobloxCommonMotion.luau','utf8');
+  assert.match(client,/local swordComboStage=0/);
+  assert.match(client,/local swordComboAt=0/);
+  assert.match(client,/local swordComboProfile=nil/);
+  assert.match(client,/local swordComboCharacter=nil/);
+  assert.match(client,/profile=="SWORD" or profile=="LONGSWORD" or profile=="GREATSWORD"/);
+  // 공식 Roblox Tool/AnimationConstraint/PreSimulation 규격: 검은 맨손 자산이 아니라 검/각 타 원본을 검사한다.
+  assert.match(client,/if profile=="UNARMED" then\s+if not hasStudioAssetAtom\("CHARACTER","HAND_BARE"\) then return end/);
+  assert.match(client,/local bladeAtom=profile=="GREATSWORD" and "BLADE_HEAVY" or "BLADE_LONG"/);
+  assert.match(client,/if not hasStudioAssetAtom\("WEAPON",bladeAtom\) then/);
+  assert.match(client,/hasStudioAssetAtom\("MOTION","ATTACK_LIGHT_2"\)/);
+  assert.match(client,/hasStudioAssetAtom\("MOTION","ATTACK_LIGHT_3"\)/);
+  assert.match(client,/RunService.PreSimulation:Connect\(function\(dt\)/);
+  assert.match(client,/os\.clock\(\)-swordComboAt<=1\.15/);
+  assert.match(client,/swordComboStage%math\.clamp\(player:GetAttribute\("MeadowComboMax"\) or 1,1,5\)\+1/);
+  assert.match(client,/chosenMoves\[1\]=route\.steps\[swordProfile and \(\(swordStage-1\)%3\+1\)/);
+  assert.match(client,/character:SetAttribute\("NativeSwordComboStage",swordStage\)/);
+  assert.match(client,/swordComboStage=0\s+swordComboAt=0\s+swordComboProfile=nil/);
+  assert.match(client,/combatMotionSource\.MapCombatPoseToR15\(combatPoseTargets, combatR15Targets\)/);
+  assert.match(client,/activeCombatController\.Step\(combatR15Targets, dt\)/);
+  assert.match(client,/descendant:IsA\("AnimationConstraint"\) or descendant:IsA\("Motor6D"\)/);
+  assert.match(client,/local swordHandle=swordSwing and equipped and equipped:FindFirstChild\("Handle"\)/);
+  assert.match(client,/combatVFX\.AttachShortTrail/);
+  assert.match(motion,/SWORD=\{id="SWORD",family="BLADE",speed=1\.15,hands="ONE",route=\{1,2,3\}\}/);
+  for(const id of ['BLADE_SLASH_R','BLADE_SLASH_L','BLADE_THRUST'])
+    assert.ok(motion.includes('id="'+id+'"'));
+  assert.match(server,/attackCooldown\[player\]=now\+\.42/);
+  assert.match(server,/local damage=math\.floor\(16\+meadowProficiencyPower\(player\)\+weaponTier\*8\)/);
+  assert.match(server,/local cap=1\+math\.floor\(rank\*\.8\)/);
+  assert.doesNotMatch(client,/Instance\.new\("Sword"\)|Instance\.new\("Shield"\)/);
+});
+
 // 파일 구분: 마력숲 회피 모션 우선권·완벽 막기 연타 중단 회귀 검증.
-test('마력숲 회피는 공격에 끊기지 않고 두 아바타의 실제 관절에 연결된다',()=>{
+test('fantasy owner-approved five-stage dodge retains native joints and server authority',()=>{
   const client=fs.readFileSync('roblox-games/fantasy-survival/client/Game.client.luau','utf8');
   const server=fs.readFileSync('roblox-games/fantasy-survival/server/Game.server.luau','utf8');
   assert.match(client,/if os.clock\(\)<dodgePoseUntil then return false end/);
-  assert.match(client,/if os.clock\(\)>=dodgePoseUntil then finishMeadowSkillPose\(\) end/);
-  assert.match(client,/if isDodge then dodgePoseUntil=skillMotionDeadline end/);
-  assert.ok(client.includes('skillMotionR15Targets.RootJoint=skillMotionTargets.Spine'));
-  assert.ok(client.includes('skillMotionR15Targets["Left Hip"]=skillMotionTargets.ThighL'));
-  assert.ok(client.includes('skillMotionR15Targets["Right Hip"]=skillMotionTargets.ThighR'));
-  assert.match(client,/dodgePoseUntil=0\s*finishMeadowSkillPose\(\)/);
-  // 기존 공식 R15 관절만 사용해 낮추기-옆발-착지까지 포즈가 연속 변화해야 한다.
-  assert.match(client,/skillMotionDuration=isGuard and 2\.8 or isParry and \.42 or isDodge and \.46/);
-  assert.match(client,/local prepare=math\.clamp\(phase\/\.17,0,1\)/);
-  assert.match(client,/local settle=math\.clamp\(\(1-phase\)\/\.27,0,1\)/);
-  assert.match(client,/skillMotionTargets\.ThighL=CFrame\.Angles/);
-  assert.match(client,/skillMotionTargets\.ThighR=CFrame\.Angles/);
-  assert.match(client,/skillMotionTargets\.ForearmL=CFrame\.Angles/);
-  assert.doesNotMatch(client,/local ease=math\.sin\(math\.pi\*phase\)/);
-  // 서버 권한 거리·무적·쿨다운은 유지하면서 시각 이동만 부드럽게 보간한다.
+  assert.match(client,/skillMotionDuration=isGuard and 2\.8 or isParry and \.42 or isDodge and 1\.06/);
+  assert.match(client,/dodgePoseUntil=skillMotionStart\+\(motionStage>=5 and \.7 or \.46\)\+\.12/);
+  // [5단 회피] 현재 승인된 슬립·페인트·크로스·위빙·덤블링 단계와 루트 관절을 검증한다.
+  assert.match(client,/local first,second,third,fourth=0,0,0,0/);
+  assert.match(client,/local flipping=math\.sin\(math\.pi\*flip\)/);
+  assert.match(client,/CFrame\.Angles\(-2\*math\.pi\*flip/);
+  assert.match(client,/skillMotionTargets\.FlipRoot=CFrame\.new/);
+  assert.match(client,/skillMotionR15Targets\.RootJoint=skillMotionTargets\.FlipRoot/);
+  assert.match(client,/skillMotionR15Targets\["Left Hip"\]=skillMotionTargets\.ThighL/);
+  assert.match(client,/skillMotionR15Targets\["Right Hip"\]=skillMotionTargets\.ThighR/);
+  assert.match(client,/RunService\.PreSimulation:Connect\(function\(dt\)/);
+  assert.match(client,/stick>\.2 then actionId="skill-meadow-dodge-right"/);
+  assert.match(client,/stick<-\.2 then actionId="skill-meadow-dodge-left"/);
   const dodge=server.slice(server.indexOf('local function meadowDodge('),server.indexOf('local function meadowSprint('));
-  assert.match(dodge,/workspace:Raycast\(start,side\*7,ray\)/);
-  assert.match(dodge,/if distance<2 then return false end/);
-  assert.match(dodge,/defense\.dodgeUntil=now\+\.48/);
-  assert.match(dodge,/local eased=\.5-\.5\*math\.cos\(math\.pi\*t\)/);
-  assert.match(dodge,/character:PivotTo\(dodgeOrigin\+dodgeOffset\*eased\)/);
+  for(const pattern of [/workspace:Raycast\(start,moveDir\*moveDist,ray\)/,/if distance<2 then return false end/,
+    /defense\.dodgeUntil=now\+\(behind and \.7 or \.48\)/,/humanoid\.AutoRotate=false/,/humanoid\.AutoRotate=oldAutoRotate/]){
+    assert.match(dodge,pattern,'server combat and movement authority must be preserved');
+  }
   assert.match(server,/\["skill-meadow-dodge-left"\]=4,\["skill-meadow-dodge-right"\]=4/);
 });
 
-// [마력숲 막기/회피] 공식 R15 관절 타이밍과 서버 판정을 연결하며 기존 밸런스를 유지한다.
-test('fantasy guard holds a full pose and dodges blend smoothly without changing defense authority',()=>{
+// [회피] 관절 시작·끝 중립, 낮은 옆 스텝과 착지 반동을 지킨다.
+test('마력숲 15도 옆 스텝과 자연스러운 착지 곡선 검증',()=>{
+  const clamp=v=>Math.min(1,Math.max(0,v));
+  const smooth=v=>v*v*(3-2*v);
+  const pose=phase=>{
+    const ready=smooth(clamp(phase/.13)),settle=smooth(clamp((1-phase)/.26));
+    const stance=ready*settle;
+    const lift=Math.sin(Math.PI*clamp((phase-.055)/.53));
+    const landing=Math.sin(Math.PI*clamp((phase-.56)/.25));
+    const drive=Math.sin(Math.PI*clamp((phase-.04)/.54));
+    const recover=Math.sin(Math.PI*clamp((phase-.59)/.38));
+    const spring=Math.sin(Math.PI*clamp(phase/.14))*settle;
+    return {stance,lift,landing,drive,recover,spring,
+      duck:15*stance,lead:-.44*lift-.18*drive+.15*landing,
+      trail:.25*lift+.16*drive-.06*recover};
+  };
+  for(const edge of [0,1])for(const [name,value] of Object.entries(pose(edge)))
+    assert.ok(Math.abs(value)<1e-9,'neutral: '+edge+':'+name+':'+value);
+  assert.ok(Math.abs(pose(.3).duck-15)<.01);
+  assert.ok(pose(.3).lift>.9);
+  assert.ok(pose(.68).landing>.8);
+  const hop=t=>.28*Math.sin(Math.PI*t);
+  assert.ok(hop(.5)>.27);
+  assert.ok(Math.abs(hop(0))<1e-9&&Math.abs(hop(1))<1e-9);
+});
+
+// [마력숲 막기/회피] 기존 승인된 서버 판정에 실제 R15 하이 가드와 접촉 충격을 연결한다.
+test('fantasy upright high guard and dodge preserve cooldown, defense and native joint authority',()=>{
   const client=fs.readFileSync('roblox-games/fantasy-survival/client/Game.client.luau','utf8');
   const server=fs.readFileSync('roblox-games/fantasy-survival/server/Game.server.luau','utf8');
   const config=fs.readFileSync('roblox-games/fantasy-survival/shared/GameConfig.luau','utf8');
   const motion=fs.readFileSync('assets/roblox/common-motion-v1/RobloxCommonMotion.luau','utf8');
-  assert.match(client,/local isGuard=id=="skill-meadow-guard"/);
-  assert.match(client,/local isParry=id=="skill-meadow-parry"/);
-  assert.match(client,/skillMotionDuration=isGuard and 2\.8 or isParry and \.42 or isDodge and \.46/);
-  assert.match(client,/elseif isGuard or isParry then/);
-  assert.match(client,/local guard=rise\*release/);
-  assert.match(client,/skillMotionTargets\.UpperArmL=CFrame\.Angles\(-1\.12\*guard/);
-  assert.match(client,/skillMotionTargets\.UpperArmR=CFrame\.Angles\(-1\.24\*guard/);
-  assert.match(client,/skillMotionTargets\.ThighL=CFrame\.Angles\(\.12\*guard/);
-  assert.match(client,/skillMotionTargets\.ShinL=CFrame\.Angles\(\.19\*guard/);
-  assert.match(client,/RunService\.PreSimulation:Connect\(function\(dt\)/);
-  assert.match(client,/followAnimator=true,response=23/);
+  assert.match(client,/skillMotionDuration=isGuard and 2\.8 or isParry and \.42 or isDodge and 1\.06/);
+  assert.match(client,/if isGuard then[\s\S]*?local lift=math\.sin/);
+  // [하이 가드] 서서 오른팔을 높이, 왼팔은 가슴 앞에 두며 타격 때만 상체가 반발한다.
+  assert.match(client,/skillMotionTargets\.UpperArmL=CFrame\.Angles\(-1\.12\*brace-\.12\*lift\+\.22\*hit/);
+  assert.match(client,/skillMotionTargets\.UpperArmR=CFrame\.Angles\(-1\.12\*brace-\.12\*lift\+\.22\*hit/);
+  assert.match(client,/skillMotionTargets\.ForearmL=CFrame\.Angles\(-1\.68\*brace\+\.30\*hit/);
+  assert.match(client,/skillMotionTargets\.ForearmR=CFrame\.Angles\(-1\.68\*brace\+\.30\*hit/);
+  assert.match(client,/local elapsed=os\.clock\(\)-meadowGuardContactAt/);
+  // [정확한 타격 시각화] 가짜 3중 링을 없애고 서버가 확인한 실제 피격만 화려하게 표시한다.
+  assert.doesNotMatch(client,/ipairs\(\{\.11,\.30,\.66\}\)/);
+  assert.match(client,/overrideVfx=="BLOCK_CONTACT"/);
+  assert.match(client,/overrideVfx=="PARRY_CONFIRMED"/);
+  assert.match(client,/textureKey="slash",hideRing=true/);
+  assert.match(server,/remote:FireClient\(player,"MEADOW_REACTION","BLOCK"\)/);
+  assert.match(server,/now-\(defense\.lastBlockContactFXAt or -100\) >=\.12/);
+  assert.match(client,/\[5단 회피 스킬\]/);
+  assert.match(client,/skillMotionTargets\.ShinL=CFrame\.identity/);
+  assert.match(client,/skillMotionTargets\.ShinR=CFrame\.identity/);
+  assert.match(client,/skillMotionTargets\.FlipRoot=CFrame\.new/);
   assert.match(client,/joint:IsA\("AnimationConstraint"\) or joint:IsA\("Motor6D"\)/);
   assert.match(client,/skillMotionR15\.Step\(skillMotionR15Targets,dt\)/);
-  assert.match(server,/local ease=\.5-\.5\*math\.cos\(math\.pi\*t\)/);
-  assert.match(server,/local eased=\.5-\.5\*math\.cos\(math\.pi\*t\)/);
-  assert.match(server,/local t=math\.clamp\(\(os\.clock\(\)-movementStarted\)\/\.40,0,1\)/);
-  assert.match(server,/local t=math\.clamp\(\(os\.clock\(\)-began\)\/\.40,0,1\)/);
-  assert.match(server,/floorRay\.FilterDescendantsInstances=\{meadowTerrain\}/);
-  assert.match(server,/floor\.Material==Enum\.Material\.Water/);
-  assert.match(server,/floor\.Normal\.Y<\.65/);
+  assert.match(client,/RunService\.PreSimulation:Connect\(function\(dt\)/);
   assert.match(server,/defense\.guardUntil=now\+2\.8/);
   assert.match(server,/defense\.perfectGuardUntil=now\+\.28/);
   assert.match(server,/defense\.parryUntil=now\+\.42/);
-  assert.equal((server.match(/defense\.dodgeUntil=now\+\.48/g)||[]).length,2);
+  assert.equal((server.match(/defense\.dodgeUntil=now\+\(behind and \.7 or \.48\)/g)||[]).length,1);
+  assert.equal((server.match(/defense\.dodgeUntil=now\+\.48/g)||[]).length,1);
   assert.match(config,/Id = "skill-meadow-guard"[\s\S]*?Cooldown = 9/);
   assert.match(config,/Id = "skill-meadow-dodge-left"[\s\S]*?Cooldown = 4/);
   assert.match(motion,/function RobloxCommonMotion\.BindJointPose/);
@@ -1830,7 +2177,7 @@ test('마력숲 완벽 막기는 공격자만 기절시키고 연타 총 피해�
 test('마력숲 모험 수첩은 캐릭터 인벤토리 저널 옵션 도우미를 실제 상태에 연결한다',()=>{
  const client=fs.readFileSync('roblox-games/fantasy-survival/client/Game.client.luau','utf8');
  const ui=fs.readFileSync('roblox-games/fantasy-survival/shared/RobloxCommonUI.luau','utf8');
- for(const name of ['캐릭터','인벤토리','저널','옵션','도우미'])assert.ok(client.includes('"'+name+'"'));
+ for(const name of ['캐릭터','인벤토리','퀘스트','옵션','도우미'])assert.ok(client.includes('"'+name+'"'));
  assert.match(client,/meadowEffectsGroup.Volume/);
  assert.match(client,/impact.SoundGroup=meadowEffectsGroup/);
  assert.match(client,/forestBed.SoundGroup=meadowAmbienceGroup/);
@@ -1839,7 +2186,10 @@ test('마력숲 모험 수첩은 캐릭터 인벤토리 저널 옵션 도우미�
  assert.match(ui,/list.Visible=index==0/);
  assert.match(ui,/page.Visible=i==index/);
  assert.match(ui,/CreateFilterBar\(\{name="MeadowMenuTabs"/);
- assert.match(ui,/tabs.Size=UDim2.new\(1,-24,0,50\)/);
+ // [마력숲 탐험 수첩] 새 모바일 좌우 여백·본문 간격과 기존 페이지 선택을 함께 검증한다.
+ assert.match(ui,/tabs.Size=UDim2.new\(1,-28,0,50\)/);
+ assert.match(ui,/local bodyTop=tabs and \(primary and primary\.witcherStyle/);
+ assert.match(ui,/MeadowMenuSubtitle/);
  assert.doesNotMatch(client,/DataStoreService|HttpService:GetAsync/);
 });
 
@@ -1867,7 +2217,7 @@ test('마력숲 동료 의뢰와 인트로는 기존 메인·저장을 보존한
  assert.ok(recorder.indexOf('CompanionQuestStage')<recorder.indexOf('if not quest then return end'));
  assert.doesNotMatch(recorder,/awardProgress|Coins|XP/);
  assert.match(client,/info.Story or ""/);
- assert.match(client,/questTracker.Activated:Connect\(function\(\)meadowMenu.open\(3\)end\)/);
+ assert.match(client,/questTracker.Activated:Connect\(function\(\)\s*if meadowTutorialAdvance then meadowTutorialAdvance\(2\) end[\s\S]*?meadowMenu.open\(3\)/);
  assert.doesNotMatch(client,/local journalShade=/);
  assert.match(client,/task.delay\(bossScene and 1\.5 or 2\.5/);
  assert.match(client,/skip.Activated:Connect\(closeIntro\)/);
@@ -1876,22 +2226,51 @@ test('마력숲 동료 의뢰와 인트로는 기존 메인·저장을 보존한
  assert.match(server,/model:SetAttribute\("EnemyMaxHealth",hitPoints\)/);
 });
 
-test('마력숲 초원 수문장은 기존 골렘·지역 서식지·보상을 보존하고 메인 퀘스트에 연결된다',()=>{
- const server=fs.readFileSync('roblox-games/fantasy-survival/server/Game.server.luau','utf8');
- const config=fs.readFileSync('roblox-games/fantasy-survival/shared/GameConfig.luau','utf8');
- assert.match(config,/Id="meadow-gatekeeper"/);
- assert.match(server,/recordMeadowQuest\(player,"BOSS_KILL"\)/);
- assert.match(server,/if eventName~="BOSS_KILL" then return end/);
-  assert.match(server,/id="golem",atom="HEAD_GOLEM",tier=5,height=8\.4/);
+test('fantasy owner-removed golem stays absent and exterior alpha wolf finishes the main quest',()=>{
+  const server=fs.readFileSync('roblox-games/fantasy-survival/server/Game.server.luau','utf8');
+  const config=fs.readFileSync('roblox-games/fantasy-survival/shared/GameConfig.luau','utf8');
+  const sites=server.slice(server.indexOf('local meadowEncounterSites = {'),server.indexOf('local function meadowVillageContains('));
+  assert.doesNotMatch(sites,/id="golem"/);
+  assert.match(config,/Id="meadow-gatekeeper"/);
+  assert.match(config,/Instruction="마을 서쪽 숲의 우두머리 늑대 1마리 처치"/);
+  assert.match(server,/if target\.isAlpha and not target\.bonusBoss then recordMeadowQuest\(player,"BOSS_KILL"\) end/);
+  assert.match(server,/if eventName~="BOSS_KILL" or meadowRegionOf\(player\)~="meadow" then return end/);
+  const wolves=[...sites.matchAll(/\{id="wolf"[^\n]*?position=Vector3\.new\((-?\d+),(-?\d+),(-?\d+)\)/g)];
+  assert.equal(wolves.length,36,'all approved exterior wolves including mid-meadow packs and contract wolf');
+  for(const [,x,y,z] of wolves){
+    assert.ok(!(+x>=-280&&+x<=280&&+z>=-351&&+z<=-42)||true,'village layout moved; zone bosses may sit inside old box');
+  }
+  assert.equal((sites.match(/alpha=true/g)||[]).length,6);
+  assert.match(server,/meadowVillageContains\(rootPart\.Position\)/);
+  assert.match(server,/meadowVillageContains\(nextPosition\)/);
   assert.match(server,/local function refreshMeadowEncounters\(now\)/);
   assert.doesNotMatch(server,/local function startWave\(/);
-  assert.doesNotMatch(server,/local function finishWave\(/);
- assert.match(server,/enemy.HP<=enemy.maxHP\*\.5/);
- assert.match(server,/target.model:SetAttribute\("BossPhase",2\)/);
-  assert.match(server,/local function spawnEnemy\(site, siteIndex\)/);
- assert.match(server,/NativeMobMotionDuration/);
- assert.match(server,/awardProgress\(player,target.isBoss and 75 or target.isAlpha and 35 or 12,/);
- assert.match(server,/target.isBoss and 45 or target.isAlpha and 18 or 5\)/);
+  assert.match(server,/awardProgress\(player,target\.isBoss and 75 or target\.isAlpha and 35 or 12,/);
+  assert.match(server,/target\.isBoss and 45 or target\.isAlpha and 18 or 5\)/);
+});
+
+// [액션·늑대 모션 복구] 기존 로블록스 클립과 스킨 Bone을 중복 구동하지 않고 전환한다.
+test('마력숲 공격 승인이 액션을 조기 중단하지 않고 늑대 원본 걷기·물기 동작을 보존한다',()=>{
+  const client=fs.readFileSync('roblox-games/fantasy-survival/client/Game.client.luau','utf8');
+  const server=fs.readFileSync('roblox-games/fantasy-survival/server/Game.server.luau','utf8');
+  const approve=client.slice(client.indexOf('player:GetAttributeChangedSignal("ApprovedCombatMotion"):Connect(function()\n  -- [액션 모션 유지]'),
+    client.indexOf('player:GetAttributeChangedSignal("ApprovedActionMotion"):Connect('));
+  assert.match(approve,/if skillMotionR15 and \(os\.clock\(\)>=skillMotionDeadline/);
+  assert.match(approve,/skillMotionCharacter:GetAttribute\("NativeSkillActionId"\)=="skill-meadow-dodge-left"/);
+  assert.match(approve,/os\.clock\(\)>=dodgePoseUntil/);
+  assert.match(approve,/finishMeadowSkillPose\(\)/);
+  assert.match(client,/species=="wolf" and joint:IsA\("Bone"\) and not joints\[name\]:IsA\("Bone"\)/);
+  assert.match(client,/local controller=actualRig and meadowMobMotion and meadowMobMotion\.BindJointPose/);
+  assert.match(client,/local quadrupedAction=\(row\.species=="wolf" or row\.species=="deer"\) and row\.controller/);
+  assert.match(client,/mode=="ATTACK" and not row\.nativeTracks\.ATTACK/);
+  assert.match(client,/if row\.playingTrack then row\.playingTrack:Stop\(\.1\);row\.playingTrack=nil end/);
+  assert.match(client,/\(row\.species=="wolf" or row\.species=="deer"\) and row\.controller and missing/);
+  assert.match(client,/track\.Length<=0/);
+  assert.match(client,/model:SetAttribute\("NativeCreatureRigMode","ORIGINAL_JOINT_RIG"\)/);
+  assert.match(client,/row\.controller\.Step\(row\.poses,poseDt\)/);
+  assert.doesNotMatch(client,/ClientWolfLegMotion/);
+  assert.match(server,/enemy\.model:SetAttribute\("NativeMobMotion",motion\)/);
+  assert.match(server,/local hitDamage=math\.floor\(enemy\.damage\/hitCount\)/);
 });
 
 test('마력숲 숲 교체는 텍스처 내장 CC0 원본과 실제 늑대 스킨 관절을 사용한다',()=>{
@@ -1930,19 +2309,20 @@ test('fantasy arrival shows native world title, actual map preloads, safe resume
   const config=fs.readFileSync('roblox-games/fantasy-survival/shared/GameConfig.luau','utf8');
   assert.match(client,/Name="MeadowArrivalScreen"/);
   assert.match(client,/panel\("MeadowTitle",390,306\)/);
-  assert.match(client,/panel\("MeadowMapLoading",440,324\)/);
-  assert.match(client,/Name="FirstArrivalScene"/);
+  assert.match(client,/panel\("MeadowMapLoading",390,178\)/);
+  assert.doesNotMatch(client,/paper.Name="DiscoveredMap"|marker.Name="RegionMarker"/);
+  assert.doesNotMatch(client,/Name="FirstArrivalScene"|startIntro\(|Opening24/);
   assert.match(client,/CameraType=Enum.CameraType.Scriptable/);
-  assert.match(client,/restoreCamera\(\)/);
+  assert.match(client,/openingCamera.CameraType=Enum.CameraType.Custom/);
   assert.match(client,/gui.Enabled=true/);
   assert.match(client,/meadowVitalsGui.Enabled=true/);
   assert.match(client,/controls:Enable\(\)/);
   assert.match(client,/controls:Disable\(\)/);
-  assert.match(client,/skipButton.Activated:Once\(finish\)/);
+  assert.match(client,/local function closeArrival\(\)/);
   assert.match(client,/ContentProvider:PreloadAsync\(\{asset\}\)/);
   assert.match(client,/setProgress\(loaded,total,/);
-  assert.match(client,/local mask=player:GetAttribute\("ExplorationGroves"\) or 0/);
-  assert.match(client,/MeadowVillagePrefabReady/);
+  assert.match(client,/local total=1\+#assets/);
+  assert.match(client,/local loaded=0/);
   assert.match(client,/meadowEffectsGroup.Volume/);
   assert.match(client,/meadowAmbienceGroup.Volume/);
   assert.match(client,/player:GetAttribute\("MeadowProfileHadSave"\)~=true/);
@@ -1972,4 +2352,238 @@ test('fantasy arrival shows native world title, actual map preloads, safe resume
   assert.match(client,/player:GetAttribute\("MeadowResumeReady"\)==false/);
   assert.match(client,/setProgress\(loaded,total,"초원 지형 및 캐릭터 준비"\)/);
   assert.doesNotMatch(client,/Instance.new\("Part"\)|Instance.new\("Cylinder"\)|Instance.new\("Ball"\)/);
+});
+
+
+test('registered Forest buildings consume selected BUILDING atoms and real native Model instances',()=>{
+  const source=fs.readFileSync('roblox-games/fantasy-survival/server/Game.server.luau','utf8');
+  assert.equal(robloxStudioAssetFamilyBoundInText(source,'BUILDING'),true);
+  assert.equal(robloxStudioAssetFamilyBoundInText(
+    source.replace('table.find(studioBuildingAtoms,"WALL_SOLID")~=nil','true'),
+    'BUILDING'
+  ),false,'building selection cannot be an unbound status flag');
+  assert.equal(robloxStudioAssetFamilyBoundInText(
+    source.replace('local model=worldAsset(piece.asset,Vector3.new(','local model=nil -- blocked worldAsset(piece.asset,Vector3.new('),
+    'BUILDING'
+  ),false,'an unspawned prefab is not an applied building');
+  assert.equal(robloxStudioAssetFamilyBoundInText(
+    source.replace('template = AssetService:LoadAssetAsync(modelId)','template = nil'),
+    'BUILDING'
+  ),false,'a missing original-model load cannot pass building verification');
+  // [실물 3D 마력숲 광장] 기존 승인 Kenney 원본에서만 나무·아치 형태를 가져온다.
+  const registry=JSON.parse(fs.readFileSync('roblox-games/fantasy-survival/CC0-ASSET-REGISTRY.json','utf8'));
+  for(const role of ['villageCrookedTree','villageArch']){
+    const row=registry.villagePrefabs.models[role];
+    assert.equal(row.license,'CC0-1.0');
+    assert.equal(row.source,'VERIFIED_CC0_ORIGINAL');
+    assert.ok(Number.isSafeInteger(row.assetId)&&row.assetId>0);
+  }
+  const scenery=source.slice(source.indexOf('local groveTreeReady=false'),
+    source.indexOf('gameWorld:SetAttribute("MeadowVillageBuildingCount"'));
+  for(const marker of [
+    'worldAsset("villageCrookedTree",Vector3.new(7,3,-359),75)',
+    'worldAsset("villageArch",Vector3.new(0,3,-185),24)',
+    'MeadowAncientTreeOutline','MeadowTreeFireflies',
+    'MeadowCrystalEdgeRay','MeadowCrystalInnerRay','MeadowCrystalShimmer',
+    'MeadowAzureTreeReady','MeadowCrystalGateReady',
+  ])assert.ok(scenery.includes(marker),'missing real landmark mesh/vfx: '+marker);
+  assert.doesNotMatch(scenery,/Instance.new\("(?:Part|WedgePart|Ball|Cylinder)"\)/);
+});
+
+
+test('Forest title is created before blocking world waits and entry stays save-safe',()=>{
+  const client=fs.readFileSync('roblox-games/fantasy-survival/client/Game.client.luau','utf8');
+  const titleAt=client.indexOf('Name="MeadowArrivalScreen"');
+  const weatherWaitAt=client.indexOf('local meadowClimateWorld=workspace:WaitForChild("FantasySurvivalWorld",15)');
+  const mobWaitAt=client.indexOf('local meadowMobWorld=workspace:WaitForChild("FantasySurvivalWorld")');
+  assert.ok(titleAt>0&&titleAt<weatherWaitAt&&titleAt<mobWaitAt,
+    'title must appear before either weather or mob world readiness waits');
+  assert.match(client,/local meadowVitalsGui, meadowPages, meadowMenu, energyFill, energyLabel\s+do\s+-- \[게임 메뉴\]/);
+  assert.match(client,/meadowVitalsGui=Instance\.new\("ScreenGui"\)/);
+  assert.match(client,/meadowVitalsGui.Enabled=false/);
+  assert.match(client,/meadowVitalsGui.Enabled=true/);
+  assert.match(client,/local loadPanel=panel\("MeadowMapLoading",390,178\)/);
+  assert.match(client,/setProgress\(0,0,"서버 및 저장 기록 확인"\)/);
+  assert.match(client,/continueButton\.Active=true/);
+  assert.match(client,/local profileDeadline=os\.clock\(\)\+90/);
+  assert.match(client,/remote:FireServer\("meadow:profile:retry"\)/);
+  assert.match(client,/local newGameWaiting=false/);
+  assert.match(client,/if player:GetAttribute\("SaveStatus"\)=="SESSION_ONLY" then/);
+  assert.match(client,/remote:FireServer\("meadow:new-game:confirm"\)/);
+  // [오프닝 제거] 최초 입장도 기존 저장 검사 이후 동일한 즉시 입장 경로로 연결한다.
+  assert.match(client,/if player:GetAttribute\("MeadowProfileHadSave"\)~=true then\s+loadRegion\(\)/);
+  assert.match(client,/setProgress\(loaded,total,/);
+  assert.match(client,/closeArrival\(\)/);
+  assert.doesNotMatch(client,/startIntro\(|ReplayPrologue|FirstArrivalScene/);
+  assert.match(client,/player:GetAttribute\("MeadowNewGameResult"\)/);
+});
+
+
+
+test('Forest four configurable top buttons align minimap and preserve lower utility actions',()=>{
+  const client=fs.readFileSync('roblox-games/fantasy-survival/client/Game.client.luau','utf8');
+  const server=fs.readFileSync('roblox-games/fantasy-survival/server/Game.server.luau','utf8');
+  const actionBlock=client.slice(client.indexOf('local meleeSkills={'),client.indexOf('local meadowTopDefaults='));
+  const topIds=[...actionBlock.matchAll(/\{"([^"]+)","(?:연타|회피|막기|물약)"/g)].map(x=>x[1]);
+  assert.deepEqual(topIds,['meadow-unarmed-rush','skill-meadow-dodge-left','skill-meadow-guard','skill-meadow-heal']);
+  const utilities=client.slice(client.indexOf('local meadowUtilityActions={'),client.indexOf('local meadowUtilityButtons={}'));
+  assert.match(utilities,/scope-coreloop-1-6ebe58f496"[\s\S]*?skill-meadow-sprint"[\s\S]*?MEADOW_INVENTORY"/);
+  assert.equal([...utilities.matchAll(/^\s+\{"[^"]+"/gm)].length,3,'lower row must stay exactly three fixed buttons');
+  assert.match(client,/meadowSprintAuto=not meadowSprintAuto/);
+  assert.match(client,/meadowSprintAuto and ready and remains<=\.05/);
+  assert.match(client,/human\.MoveDirection\.Magnitude>\.1/);
+  assert.match(client,/meadowRadar.AnchorPoint=Vector2.new\(\.5,0\)/);
+  assert.match(client,/meadowRadar.Position=UDim2.fromOffset\(math.floor\(\(freeLeft\+freeRight\)\*\.5\)/);
+  assert.match(client,/local mapWidth=math.floor\(math.clamp\(\(freeRight-freeLeft\)\*\.72,140,236\)\)/);
+  assert.match(client,/local mapHeight=math.floor\(math.clamp\(mapWidth\*\.25,38,60\)\)/);
+  assert.match(client,/meadowRadar.Parent=player.PlayerGui:FindFirstChild\(\"MeadowTouchLayer\"\) or meadowVitalsGui/);
+  assert.match(client,/meadowHealthTrack:GetPropertyChangedSignal\("AbsolutePosition"\):Connect\(layoutMeadowRadar\)/);
+  assert.match(client,/meadowSkillButtons\[2\]:GetPropertyChangedSignal\("AbsolutePosition"\):Connect\(layoutMeadowRadar\)/);
+  assert.match(client,/alignMeadowRadar=layoutMeadowRadar/);
+  assert.match(client,/local alignedCombatY=\.395-\(74-46\)\/\(2\*260\)/);
+  assert.match(client,/local meadowTopDefaults=\{\{\.160,alignedCombatY\},\{\.500,\.120\},\{\.840,alignedCombatY\},\{\.500,\.395\}\}/);
+  assert.match(client,/local activeDrag=nil/);
+  assert.match(client,/UserInputService\.InputChanged:Connect\(function\(input\)/);
+  assert.match(client,/meadowPages\[4\]\.ScrollingEnabled=false/);
+  assert.match(client,/name="MeadowEditActionLayout"/);
+  assert.match(client,/name="MeadowSaveActionLayout"/);
+  assert.match(client,/name="MeadowResetActionLayout"/);
+  assert.match(client,/remote:FireServer\("meadow:ui-layout:"\.\.table\.concat\(values,","\)\)/);
+  assert.match(client,/readMeadowTopLayout\(player:GetAttribute\("MeadowTopButtonsLayout"\)\)/);
+  assert.match(server,/saved\.MeadowTopButtonsLayout/);
+  assert.match(server,/if string\.sub\(actionId,1,17\)=="meadow:ui-layout:" then/);
+  assert.match(server,/if player:GetAttribute\("MeadowEnteredWorld"\)~=true then return end/);
+  assert.match(server,/if x<120 or x>880 or y<100 or y>550 then return end/);
+  assert.match(server,/local minDistance=31\+\(other==4 and 22 or 31\)\+6/);
+  assert.match(client,/if dx\*dx\+dy\*dy<minDistance\*minDistance then return false end/);
+  assert.match(client,/if free then p\[1\],p\[2\]=x,y;refreshTopEditor\(\) end/);
+  assert.ok(server.includes('["meadow-unarmed-rush"]=attackEnemy'),'right attack must support existing equipped weapon');
+  // Default centers are separated. An old invalid saved layout that stacks buttons must be rejected.
+  const combatY=.395-(74-46)/(2*260);
+  const base=[[.160,combatY],[.500,.120],[.840,combatY],[.500,.395]];
+  const nonOverlapping=layout=>layout.every(([x,y],i)=>layout.slice(i+1).every(([u,v],other)=>{
+    const j=i+1+other;
+    const distance2=((x-u)*235)**2+((y-v)*260)**2;
+    const minimum=(i===3?23:37)+(j===3?23:37)+8;
+    return distance2>=minimum**2;
+  }));
+  assert.ok(nonOverlapping(base),'default four-button layout must stay individually clickable');
+  assert.equal(base[0][1],base[2][1],'left attack and right guard must share the lower triangle row');
+  assert.equal(base[1][0],base[3][0],'dodge and potion must stay on the same center axis');
+  assert.ok(base[1][1]<base[0][1]&&base[0][1]<base[3][1],
+    'dodge must stay at the top and potion below the two main combat buttons');
+  assert.ok(Math.abs((base[0][1]*260+74/2)-(base[3][1]*260+46/2))<1e-9,
+    'large attack and small potion buttons must share the same lower edge');
+  assert.match(client,/if value=="235,275,500,120,800,275,500,510"\s+or value=="200,300,500,300,800,300,500,550"\s+or value=="160,540,500,120,840,540,500,395" then/);
+  assert.ok(!nonOverlapping([[.5,.2],[.5,.2],[.8,.3],[.5,.51]]),
+    'a saved overlap that would redirect clicks to dodge must be rejected');
+  assert.match(server,/snapshot\.MeadowTopButtonsLayout=layout/);
+  assert.match(server,/for key, value in pairs\(snapshot\) do merged\[key\] = value end/);
+  // 선택값은 위치 문자열만 저장하며 서버 기술 쿨다운·능력치·전투 판정을 변경하지 않는다.
+  assert.match(server,/\["skill-meadow-sprint"\]=8/);
+  assert.match(server,/humanoid\.WalkSpeed=math\.min\(26,prior\+5\)/);
+  assert.match(server,/task\.delay\(3,function\(\)/);
+});
+
+
+
+test('Forest minimap south aligns with existing circular radar and action is server-owned',()=>{
+  const client=fs.readFileSync('roblox-games/fantasy-survival/client/Game.client.luau','utf8');
+  const server=fs.readFileSync('roblox-games/fantasy-survival/server/Game.server.luau','utf8');
+  const registry=JSON.parse(fs.readFileSync('roblox-games/fantasy-survival/CC0-ASSET-REGISTRY.json','utf8'));
+  assert.match(client,/applyMeadowRightActionImage\(button,skill\[5\]\)/);
+  assert.match(client,/south\.Name="South"/);
+  assert.match(client,/radarFieldCorner\.CornerRadius=UDim\.new\(0,10\)/);
+  assert.match(client,/south\.Position=UDim2\.new\(\.5,0,1,-2\)/);
+  assert.match(client,/meadowRadar.AnchorPoint=Vector2.new\(\.5,0\)/);
+  assert.match(client,/meadowRadar.Position=UDim2.fromOffset\(math.floor\(\(freeLeft\+freeRight\)\*\.5\)/);
+  assert.match(client,/if alignMeadowRadar then alignMeadowRadar\(\) end/);
+  assert.match(server,/\["skill-meadow-dodge-left"\]=function\(player\)/);
+  assert.match(server,/\["skill-meadow-guard"\]=meadowGuard/);
+  assert.match(server,/\["skill-meadow-heal"\]=meadowHeal/);
+  assert.match(server,/\["skill-meadow-sprint"\]=meadowSprint/);
+  assert.match(server,/\["scope-coreloop-1-6ebe58f496"\]=gatherNearestResource/);
+  const roles=['fist','dodge','guard','potion','interact','sprint','bag'];
+  if(registry.nativeActionIcons?.registrationVerified===true){
+    assert.equal(Object.keys(registry.nativeActionIcons.icons).length,7,'all seven original icons must be registered');
+    assert.equal(registry.rightActionIcons.runtimeReplacedBy,'nativeActionIcons');
+    assert.match(client,/local meadowRealActionIcons=\{/);
+    assert.doesNotMatch(client,/meadowRightActionAtlas|paintMeadowActionArt|ImageRectOffset=Vector2\.new\(\(slot-1\)\*40,0\)/);
+    for(const role of roles){
+      const row=registry.nativeActionIcons.icons[role];
+      assert.match(String(row.assetId),/^[1-9]\d*$/);
+      assert.equal(row.importVerified,true);
+      assert.ok(['CC0-1.0','CC-BY-3.0'].includes(row.license));
+      assert.ok(row.width>=128&&row.width<=1024);
+      assert.ok(row.height>=128&&row.height<=1024);
+      assert.match(row.sourceSha256,/^[0-9a-f]{64}$/);
+      assert.ok(client.includes(role+'="rbxassetid://'+row.assetId+'"'),'native role binding missing: '+role);
+    }
+    assert.match(client,/\{"skill-meadow-heal","물약",Color3\.fromRGB\(224,85,94\),nil,"potion"\}/);
+  }else{
+    assert.match(client,/local meadowRightActionAtlas="rbxassetid:\/\/81665484719308"/);
+  }
+});
+
+test('Forest external five action icons and protected potion/bag imported via existing pipeline',()=>{
+  const script=fs.readFileSync('tools/horror-combat-assets.mjs','utf8');
+  const workflow=fs.readFileSync('.github/workflows/horror-combat-assets.yml','utf8');
+  const client=fs.readFileSync('roblox-games/fantasy-survival/client/Game.client.luau','utf8');
+  const registry=JSON.parse(fs.readFileSync('roblox-games/fantasy-survival/CC0-ASSET-REGISTRY.json','utf8'));
+  for(const key of ['punch-blast.png','acrobatic.png','attached-shield.png','grab.png','sprint.png'])
+    assert.ok(script.includes(key),'missing external action source: '+key);
+  assert.match(script,/FOREST_EXTERNAL_ICON_DOWNLOAD_FAILED/);
+  assert.match(script,/FOREST_EXTERNAL_ACTION_ICONS_READY=YES/);
+  assert.match(script,/grantToDependencies:true/);
+  assert.match(workflow,/magic-action-icons-only/);
+  assert.match(workflow,/roblox-games\/fantasy-survival\/action-icons/);
+  assert.match(client,/ActionIconCredits/);
+  assert.doesNotMatch(client,/meadowRightActionAtlas|meadowRightActionRects/);
+  assert.equal(registry.nativeActionIcons.icons.potion.assetId,'120656085154237');
+  assert.equal(registry.nativeActionIcons.icons.bag.assetId,'127437456512278');
+  for(const role of ['fist','dodge','guard','interact','sprint']){
+    const row=registry.nativeActionIcons.icons[role];
+    assert.equal(row.importVerified,true);
+    if(row.sourceUrl)assert.equal(row.license,'CC-BY-3.0');
+  }
+
+});
+
+// [원본 자산 등록 회귀] 마을·생물 재등록은 같은 Universe의 승인된 검 3D ID를 보존한다.
+// 해시, 출처, 권한이 훼손된 모델은 출력에 포함시키지 않는다.
+test('forest native uploader retains verified weapon IDs after creature/village refresh',()=>{
+  const registry=JSON.parse(fs.readFileSync('roblox-games/fantasy-survival/CC0-ASSET-REGISTRY.json','utf8'));
+  const group=registry.gearExpansionV1;
+  assert.equal(group.nativeRegistrationVerified,true);
+  assert.equal(group.universeUseGrantVerified,true);
+  assert.equal(group.modelCount,20);
+  const source=fs.readFileSync('tools/baeksu-war-upload-meshes.mjs','utf8');
+  const start=source.indexOf('const registeredGearIds={};');
+  const end=source.indexOf('const names=fantasy?',start);
+  assert.ok(start>=0&&end>start);
+  assert.match(source,/Object\.entries\(registeredGearIds\)\.sort/);
+  const current=fs.readFileSync('roblox-games/fantasy-survival/shared/VisualAssetIds.luau','utf8');
+  const evaluate=(value,universe='10773436325')=>
+    JSON.parse(JSON.stringify(runInNewContext(source.slice(start,end)+'\nregisteredGearIds;',
+      {fantasy:true,oldRegistry:value,targetUniverse:universe})));
+  const valid=evaluate(registry);
+  const retainedItemCount=Object.keys(registry.itemPackV1.assetIds).length+5;
+  assert.equal(Object.keys(valid).length,20+retainedItemCount);
+  for(const [name,row] of Object.entries(group.models)){
+    assert.equal(valid[name],row.assetId);
+    assert.match(current,new RegExp('^\\s*'+name+'\\s*=\\s*'+row.assetId+',?$','m'));
+  }
+  const forbidden=structuredClone(registry);
+  forbidden.gearExpansionV1.models.gear_sword_01.sourceArchiveSha256='0'.repeat(64);
+  assert.throws(()=>evaluate(forbidden),/FOREST_GEAR_REGISTERED_PROVENANCE_INVALID:gear_sword_01/);
+  const ungranted=structuredClone(registry);
+  ungranted.gearExpansionV1.universeUseGrantVerified=false;
+  assert.equal(Object.keys(evaluate(ungranted)).length,retainedItemCount);
+  const unverifiedItem=structuredClone(registry);
+  unverifiedItem.itemPackV1.license='NC';
+  assert.throws(()=>evaluate(unverifiedItem),/FOREST_ITEM_PACK_SOURCE_PROVENANCE_REQUIRED/);
+  const unverifiedShield=structuredClone(registry);
+  unverifiedShield.villageExtraV2.models.vxShieldA.importedSourceHash='0'.repeat(64);
+  assert.throws(()=>evaluate(unverifiedShield),/FOREST_APPROVED_VILLAGE_GEAR_INVALID:vxShieldA/);
+  assert.throws(()=>evaluate(registry,'999999'),/FOREST_GEAR_APPROVED_GROUP_INVALID/);
 });

@@ -251,6 +251,39 @@ test('Roblox build source drift ignores QA metadata while tracking Rojo build in
   ]),['horror-escape-room']);
 });
 
+// [대항해시대 Rojo 회귀] src/ Luau는 패키지 입력이고, 문서만 고친 경우에는 과거 빌드를 무효화하지 않는다.
+test('Mare src Luau changes are canonical Rojo build changes, unlike QA metadata',()=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'mare-src-drift-'));
+  const base='roblox-games/mare-essentia';
+  const luau=base+'/src/ReplicatedStorage/Shared/HistoryEvents.luau';
+  const metadata=base+'/docs/NOTES.md';
+  const write=(file,content)=>{
+    const absolute=path.join(root,file);
+    fs.mkdirSync(path.dirname(absolute),{recursive:true});
+    fs.writeFileSync(absolute,content);
+  };
+  const git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8'}).trim();
+  try{
+    write(base+'/default.project.json',JSON.stringify({tree:{ReplicatedStorage:{Shared:{$path:'src/ReplicatedStorage/Shared'}}}}));
+    write(luau,'return {Events={}}\\n');
+    write(metadata,'initial\\n');
+    git('init');git('config','user.name','test');git('config','user.email','test@example.invalid');
+    git('add','.');git('commit','-m','base');
+    const original=git('rev-parse','HEAD');
+    assert.equal(robloxBuildInputGameId(luau),'mare-essentia');
+    assert.deepEqual(changedRobloxBuildGameIds([luau],{repoRoot:root}),['mare-essentia']);
+    write(luau,'return {Events={new_event=true}}\\n');
+    git('add','.');git('commit','-m','new event');
+    const changed=git('rev-parse','HEAD');
+    assert.equal(robloxBuildSourceChangedBetween({repoRoot:root,gameId:'mare-essentia',fromRevision:original,toRevision:changed}),true);
+    write(metadata,'notes only\\n');
+    git('add','.');git('commit','-m','notes');
+    const metadataOnly=git('rev-parse','HEAD');
+    assert.equal(robloxBuildInputGameId(metadata),'');
+    assert.equal(robloxBuildSourceChangedBetween({repoRoot:root,gameId:'mare-essentia',fromRevision:changed,toRevision:metadataOnly}),false);
+  }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+
 test('metadata-only mistaken invalidation restores preserved exact build evidence without fabricating runtime pass',()=>{
   const x=item();
   x.concurrentTargetPlatforms=['ROBLOX','UNITY'];
@@ -392,7 +425,8 @@ test('source drift workflow exposes explicit restart-from-F0 input and forwards 
 test('one-click F0 restart workflow dispatches only canonical source sync with force flag',()=>{
   const workflow=fs.readFileSync('.github/workflows/roblox-f0-restart.yml','utf8');
   assert.match(workflow,/name: Roblox F0 Restart & Resync/);
-  assert.match(workflow,/default: horror-escape-room/);
+  assert.doesNotMatch(workflow,/horror-escape-room/);
+  assert.match(workflow,/required: true/);
   assert.match(workflow,/gh workflow run company-roblox-source-drift-sync\.yml/);
   assert.match(workflow,/-f "restart_from_f0=true"/);
   assert.doesNotMatch(workflow,/release-promotion|private-deploy|Studio/);
@@ -424,6 +458,21 @@ test('batch cannot cancel queued exact games for unrelated commit changes',()=>{
   assert.match(sourcePlan,/git diff --quiet "\$GITHUB_SHA" "\$current_main" -- "\$\{contract_paths\[@\]\}"/);
   assert.match(sourcePlan,/ROBLOX_BATCH_UNRELATED_MAIN_ADVANCE_ACCEPTED=/);
   assert.match(sourcePlan,/ROBLOX_EXACT_CONTRACT_SUPERSEDED_REDISPATCH=YES:/);
+});
+
+// [게임별 기술 빌드 대기열] 실행 중인 F0를 중단하지 않고, 같은 게임의 대기 작업만 최신 한 건으로 유지한다.
+test('canonical per-game technical worker retains one active job and coalesces stale pending builds',()=>{
+  const runtime=fs.readFileSync('.github/workflows/company-development-roblox-runtime.yml','utf8');
+  const technical=runtime.slice(runtime.indexOf('\n  technical-worker:\n'),runtime.indexOf('\n  technical-persist:\n'));
+  assert.ok(technical.length>1000,'original F0 workflow must remain present');
+  assert.match(technical,/concurrency:\n\s+group: roblox-technical-f0-\$\{\{ matrix\.gameId \}\}/);
+  assert.match(technical,/queue: single/);
+  assert.match(technical,/cancel-in-progress: false/);
+  assert.doesNotMatch(technical,/cancel-in-progress: true/);
+  assert.match(technical,/Drop superseded Roblox technical work before heavy execution/);
+  assert.match(technical,/SOURCE_REVISION_MOVED/);
+  assert.match(technical,/Build exact-revision Roblox package/);
+  assert.match(technical,/F0/);
 });
 
 test('exact Roblox runs deduplicate before work without cancelling an active build',()=>{

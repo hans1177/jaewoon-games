@@ -7,6 +7,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { buildPracticeDataset } from '../tools/vibe2-practice-dataset.mjs';
 import { buildPracticeTeacherSamples } from '../tools/vibe2-online-unity-teacher.mjs';
+import { buildLicensedReferenceSamples } from '../tools/vibe2-licensed-reference-samples.mjs';
 
 test('teacher practice samples become a real train/eval dataset without pretending to be verified evidence', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vibe2-practice-'));
@@ -42,11 +43,129 @@ test('teacher practice samples become a real train/eval dataset without pretendi
   assert.ok(train.every((row) => row.synthetic && row.practiceOnly && row.runtimePromotionAllowed === false));
 });
 
+test('Roblox practice includes original implementation in train and eval; stale reference-only artifacts fail closed', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vibe2-roblox-practice-'));
+  try {
+    const samples = path.join(root, 'samples');
+    const data = path.join(root, 'data');
+    const result = buildLicensedReferenceSamples({
+      drillsFile: 'company-learning/roblox-practice.json', outDir: samples, max: 96,
+    });
+    assert.equal(result.written, 25);
+    assert.equal(result.codePracticeWritten, 14);
+    const manifest = buildPracticeDataset({ inputDir: samples, outDir: data, minSamples: 20, taskType: 'roblox' });
+    assert.equal(manifest.practiceOnly, true);
+    assert.equal(manifest.runtimePromotionAllowed, false);
+    assert.equal(manifest.stats.licensedReferenceTotal, 25);
+    assert.equal(manifest.version, 6);
+    assert.equal(manifest.holdoutAuthority, 'DISJOINT_FAMILIES_PRACTICE_ONLY');
+    assert.equal(manifest.independentExternalBenchmarkVerified, false);
+    assert.match(manifest.holdoutSha256, /^[a-f0-9]{64}$/);
+    assert.equal(manifest.stats.codeImplementationTrain, 10);
+    assert.equal(manifest.stats.codeImplementationEval, 2);
+    assert.equal(manifest.stats.codeImplementationHoldout, 2);
+    assert.equal(manifest.stats.holdout, 4);
+    assert.equal(manifest.stats.train + manifest.stats.eval + manifest.stats.holdout, 39);
+    const trainCodeFamilies = fs.readFileSync(path.join(data, 'train.jsonl'), 'utf8').trim().split('\n').map(JSON.parse)
+      .filter(row => row.sampleKind === 'CODE_IMPLEMENTATION').map(row => row.familyId);
+    const evalCodeFamilies = fs.readFileSync(path.join(data, 'eval.jsonl'), 'utf8').trim().split('\n').map(JSON.parse)
+      .filter(row => row.sampleKind === 'CODE_IMPLEMENTATION').map(row => row.familyId);
+    const holdoutCodeFamilies = fs.readFileSync(path.join(data, 'holdout.jsonl'), 'utf8').trim().split('\n').map(JSON.parse)
+      .filter(row => row.sampleKind === 'CODE_IMPLEMENTATION').map(row => row.familyId);
+    assert.equal(new Set(trainCodeFamilies).size, 10);
+    assert.equal(new Set(evalCodeFamilies).size, 2);
+    assert.equal(new Set(holdoutCodeFamilies).size, 2);
+    assert.ok(evalCodeFamilies.every(id => !trainCodeFamilies.includes(id)));
+    assert.ok(holdoutCodeFamilies.every(id => !trainCodeFamilies.includes(id) && !evalCodeFamilies.includes(id)));
+    assert.deepEqual(manifest.sourceKinds, ['licensed-reference', 'teacher']);
+    const validate = "import importlib.util,json,sys,types; p='tools/vibe2-practice-train.py'; s=importlib.util.spec_from_file_location('practice',p); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); d=sys.argv[1]; rows=lambda n:[json.loads(x) for x in open(d+'/'+n+'.jsonl',encoding='utf-8')]; m.practice_validate(types.SimpleNamespace(task_type='roblox',holdout=d+'/holdout.jsonl'),json.load(open(d+'/manifest.json')),rows('train'),rows('eval'))";
+    const python = process.platform === 'win32' ? 'python' : 'python3';
+    execFileSync(python, ['-c', validate, data]);
+    // [보류셋 위변조 방어] 해시가 다르면 사전 검증에서 즉시 실패한다.
+    const holdoutFile=path.join(data, 'holdout.jsonl');
+    const originalHoldout=fs.readFileSync(holdoutFile, 'utf8');
+    fs.writeFileSync(holdoutFile, originalHoldout+'\n{}\n');
+    assert.throws(()=>execFileSync(python, ['-c', validate, data], {stdio:'pipe'}));
+    fs.writeFileSync(holdoutFile, originalHoldout);
+    execFileSync(python, ['-c', validate, data]);
+    const staleSamples = path.join(root, 'stale-samples');
+    fs.mkdirSync(staleSamples);
+    for (const file of fs.readdirSync(samples).filter(name => name.startsWith('roblox-ref-'))) {
+      fs.copyFileSync(path.join(samples, file), path.join(staleSamples, file));
+    }
+    const staleData = path.join(root, 'stale-data');
+    const stale = buildPracticeDataset({ inputDir: staleSamples, outDir: staleData, minSamples: 20, taskType: 'roblox' });
+    assert.equal(stale.stats.codeImplementationTrain, 0);
+    assert.equal(stale.stats.codeImplementationEval, 0);
+    assert.throws(() => execFileSync(python, ['-c', validate, staleData], {stdio: 'pipe'}));
+  } finally {
+    fs.rmSync(root, {recursive: true, force: true});
+  }
+});
+
+test('Roblox practice compares frozen baseline and adapter on the same eval without claiming holdout or native pass', () => {
+  const trainer = fs.readFileSync('tools/vibe2-train.py', 'utf8');
+  const workflow = fs.readFileSync('.github/workflows/vibe2-practice-cpu-fallback.yml', 'utf8');
+  assert.match(trainer, /args\.task_type == "roblox" and manifest\.get\("authority"\) == "PRACTICE_ONLY"/);
+  assert.match(trainer, /with model\.disable_adapter\(\):\s+baseline_evaluation = trainer\.evaluate\(\)/);
+  assert.match(trainer, /"evalSha256": manifest\.get\("evalSha256"\)/);
+  assert.match(trainer, /"lossReduction": baseline_loss - adapted_loss/);
+  assert.match(trainer, /"fixedHoldoutABVerified": False/);
+  assert.match(trainer, /"robloxNativeRuntimeVerified": False/);
+  assert.match(workflow, /Roblox baseline comparison missing or incorrectly claims promotion authority/);
+  assert.match(workflow, /PRACTICE_BASELINE_EVAL_LOSS=/);
+  assert.match(workflow, /PRACTICE_ADAPTED_EVAL_LOSS=/);
+  assert.match(workflow, /PRACTICE_FIXED_HOLDOUT_AB_VERIFIED=NO/);
+  assert.match(workflow, /PRACTICE_NATIVE_RUNTIME_VERIFIED=NO/);
+  assert.match(workflow, /PRACTICE_EVAL_PASSES=8/);
+  assert.match(workflow, /PRACTICE_HOLDOUT_CODE_ADAPTED_EVAL_LOSS=/);
+  assert.match(workflow, /PRACTICE_HOLDOUT_EXTERNAL_BENCHMARK_VERIFIED=NO/);
+  assert.match(trainer, /practice_holdout_comparison = \{/);
+  assert.match(trainer, /"independentExternalBenchmarkVerified": False/);
+  assert.match(trainer, /"holdoutSha256": manifest\.get\("holdoutSha256"\)/);
+  assert.match(trainer, /code_eval_rows = \[row for row in eval_rows if row.get\("sampleKind"\) == "CODE_IMPLEMENTATION"\]/);
+  assert.match(trainer, /code_adapted_evaluation = trainer.evaluate\(eval_dataset=code_eval_dataset\)/);
+  assert.match(trainer, /code_baseline_evaluation = trainer.evaluate\(eval_dataset=code_eval_dataset\)/);
+  assert.match(trainer, /"sampleCount": len\(code_eval_rows\)/);
+  assert.match(trainer, /"independentHoldoutVerified": False/);
+  assert.match(trainer, /"generalizationVerified": False/);
+  assert.match(workflow, /Roblox code-only evaluation or non-promotion scope missing/);
+  assert.match(workflow, /PRACTICE_CODE_BASELINE_EVAL_LOSS=/);
+  assert.match(workflow, /PRACTICE_CODE_ADAPTED_EVAL_LOSS=/);
+  assert.match(workflow, /PRACTICE_CODE_INDEPENDENT_HOLDOUT_VERIFIED=NO/);
+});
+
+test('automatic Roblox practice coalesces pending pushes and uses permitted small CPU model without changing canonical base', () => {
+  const workflow = fs.readFileSync('.github/workflows/vibe2-practice-cpu-fallback.yml', 'utf8');
+  const trainer = fs.readFileSync('tools/vibe2-train.py', 'utf8');
+  assert.ok(workflow.includes('group: vibe2-unity-practice-cpu-'));
+  assert.ok(workflow.includes("github.event_name == 'workflow_dispatch' && github.run_id || 'scheduled-and-push'"));
+  assert.ok(workflow.includes('queue: single'));
+  assert.ok(workflow.includes('cancel-in-progress: false'));
+  const roblox = workflow.split('  roblox-practice-train:')[1];
+  const unity = workflow.split('  cpu-practice-train:')[1].split('  roblox-practice-train:')[0];
+  assert.ok(roblox);
+  assert.ok(roblox.includes('group: vibe2-roblox-practice-local-training'));
+  assert.ok(roblox.includes('queue: single'));
+  assert.ok(roblox.includes("'--base-model', 'Qwen/Qwen3-0.6B'"));
+  assert.ok(roblox.includes('Roblox CPU practice trained an unexpected base model'));
+  assert.ok(roblox.includes('SMALL_CPU_PRACTICE_NOT_CANONICAL_1P7B'));
+  assert.ok(roblox.includes('PRACTICE_FIXED_HOLDOUT_AB_VERIFIED=NO'));
+  assert.ok(!unity.includes("'--base-model', 'Qwen/Qwen3-0.6B'"));
+  assert.ok(trainer.includes('parser.add_argument("--base-model", default="Qwen/Qwen3-1.7B")'));
+  assert.ok(workflow.includes('unity_practice:'));
+  assert.ok(workflow.includes('default: false'));
+  assert.ok(workflow.includes("if: github.event_name == 'workflow_dispatch' && inputs.unity_practice == true"));
+  assert.ok(workflow.includes('needs: [prepare-practice, roblox-practice-train]'));
+  assert.ok(workflow.includes('LEARNING_FOCUS: ROBLOX_CODING_ONLY'));
+  assert.ok(unity.includes('LEARNING_FOCUS: UNITY_CODING_ONLY'));
+});
+
 test('practice trainer and workflow keep learned adapter unverified and require actual training execution', () => {
   const trainer = fs.readFileSync('tools/vibe2-practice-train.py', 'utf8');
   assert.match(trainer, /PRACTICE_ONLY/);
   assert.match(trainer, /runtimePromotionAllowed.*False/);
-  assert.match(trainer, /VERIFIED_UNITY_HOLDOUT_AB_AND_CANARY/);
+  assert.match(trainer, /metadata\['requiredNextGate'\] = 'VERIFIED_' \+ str\(dataset_manifest\['targetTaskType'\]\)\.upper\(\) \+ '_HOLDOUT_AB_AND_CANARY'/);
   const workflow = fs.readFileSync('.github/workflows/vibe2-structural-repair-distillation.yml', 'utf8');
   assert.match(workflow, /unity-practice-train:/);
   assert.match(workflow, /needs\.online-teacher\.outputs\.practice_count != '0'/);
@@ -99,7 +218,7 @@ test('answer supervision keeps complete code targets at the CPU token budget',()
 test('hourly Windows CPU practice coalesces duplicate queue wakes and resumes only complete exact-input checkpoints',()=>{
   const workflow=fs.readFileSync('.github/workflows/vibe2-practice-cpu-fallback.yml','utf8');
   const trainer=fs.readFileSync('tools/vibe2-train.py','utf8');
-  assert.match(workflow,/group: vibe2-unity-practice-cpu-.*schedule.*hourly/);
+  assert.match(workflow,/group: vibe2-unity-practice-cpu-.*workflow_dispatch.*scheduled-and-push/);
   assert.match(workflow,/queue: single/);
   assert.match(workflow,/cancel-in-progress: false/);
   assert.match(workflow,/runs-on: \[self-hosted, Windows, X64, jaewoon-unity\]/);

@@ -1,13 +1,43 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3D 에셋 미리보기</title><style>html,body{margin:0;height:100%;background:#182238;color:#fff;font:14px system-ui}#message{position:absolute;left:12px;top:8px;z-index:2}canvas{display:block;width:100%;height:100%}</style><div id="message">모델 로딩 중</div><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><script type="module">
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>3D 에셋 미리보기</title><style>
+/* [화면] 실사 모델·배경을 가리지 않는 고대비 상태표시 */
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#182238;color:#f4f8ff;font:14px system-ui,sans-serif}
+canvas{display:block;width:100%;height:100%}
+#message{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:5;max-width:min(44ch,calc(100vw - 112px));padding:9px 12px;border:1px solid #7993a9;border-radius:12px;background:rgba(11,22,36,.82);box-shadow:0 6px 28px #040d1d55;line-height:1.4;pointer-events:none}
+/* [조작창] 기존 버튼·셀렉트만 재배치, 터치 최소 44px 및 안전영역 보호 */
+.studio-panel{position:fixed;z-index:6;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:min(340px,calc(100vw - 24px));max-height:min(64vh,550px);box-sizing:border-box;overflow:auto;padding:8px;border:1px solid #7292ac;border-radius:16px;background:rgba(12,24,41,.93);box-shadow:0 14px 40px #050a16a6;backdrop-filter:blur(10px);color:#f4f8ff}
+.studio-panel>summary{position:sticky;top:-8px;margin:-8px -8px 8px;padding:13px 14px;min-height:44px;box-sizing:border-box;cursor:pointer;font-weight:750;background:#1c3954;border-radius:15px 15px 0 0}
+.studio-panel:not([open])>summary{margin-bottom:-8px;border-radius:15px}
+.studio-panel>button,.studio-panel>select,.studio-panel>label{display:inline-flex;align-items:center;justify-content:center;vertical-align:top;box-sizing:border-box;width:calc(50% - 8px);min-height:44px;margin:4px;padding:8px 7px;border:1px solid #7196b4;border-radius:9px;background:#213b53;color:#f4f8ff;font:600 12px system-ui,sans-serif;touch-action:manipulation}
+.studio-panel>button:focus-visible,.studio-panel>select:focus-visible,.studio-panel>summary:focus-visible{outline:3px solid #95d7ff;outline-offset:2px}
+.studio-panel>button:active{background:#315c7c}
+.studio-panel>label{gap:5px;cursor:pointer}
+.studio-panel>select{cursor:pointer}
+@media(max-width:560px){#message{font-size:12px;max-width:calc(100vw - 120px)}.studio-panel{max-height:60vh}}
+/* [모바일 이동] 원본 입력 집합에 접속하는 44px 이상 방향 패드. 3D 공간에는 새 모델을 만들지 않는다. */
+.vibe-touch-controls{display:none;position:fixed;z-index:6;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:4px;touch-action:none;user-select:none}
+.vibe-touch-controls button{border:1px solid #91bdd2;border-radius:12px;background:rgba(20,45,66,.86);color:#f9fcff;font:700 24px system-ui;touch-action:none;min-height:48px;min-width:48px}
+.vibe-touch-controls button[aria-pressed=true]{background:#477ea3;border-color:white}
+.vibe-touch-controls button:focus-visible{outline:3px solid #f0c780;outline-offset:2px}
+.vibe-touch-controls [data-code=ArrowUp]{grid-column:2;grid-row:1}
+.vibe-touch-controls [data-code=ArrowLeft]{grid-column:1;grid-row:2}
+.vibe-touch-controls [data-code=ArrowDown]{grid-column:2;grid-row:2}
+.vibe-touch-controls [data-code=ArrowRight]{grid-column:3;grid-row:2}
+@media(pointer:coarse){
+ .vibe-touch-controls{display:grid}
+ .studio-panel:not([open]){width:137px}
+ .studio-panel[open]{bottom:max(132px,calc(132px + env(safe-area-inset-bottom)));max-height:45dvh}
+}
+
+</style><div id="message">모델 로딩 중</div><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script><script type="module">
 import {connectVibeCharacter} from './vibe-character-adapter.mjs';
 import {createVibeBrowserPresentation} from './vibe-browser-presentation.mjs';
 import {connectMotionPresentation} from './vibe-presentation-engine.mjs';
 import {VibeCinematicDirector,createCharacterPerformance} from './vibe-cinematic-director.mjs';
 import {createVibeHero,createVibeHandAnimation,setupVibeCinematicLighting,vibeSceneShots} from './vibe-character-studio.mjs';
-import {createVibeFacialRig,createVibeHandRig,createVibeKeyframePlayer} from './vibe-premium-character-pipeline.mjs';
-import {createVibeLightingDirector,createVibeExpressionDirector,inspectVibeCharacterAsset} from './vibe-cinematic-polish.mjs';
+import {createVibeFacialRig,createVibeHandRig,createVibeKeyframePlayer,inspectVibeCharacterRig} from './vibe-premium-character-pipeline.mjs';
+import {createVibeLightingDirector,createVibeShotComposer,createVibeExpressionDirector,inspectVibeCharacterAsset,inspectVibeRenderedScene,createVibeRenderQualityController,createVibeAuthoredMeshLOD,batchVibeExistingStaticMeshes} from './vibe-cinematic-polish.mjs';
 import {VibeActionDirector,VibeLocomotionPolish,VibeCameraPolish,VibeScreenFxDirector,createVibeAudioCuePlanner} from './vibe-premium-gameplay-fx.mjs';
-import {createVibeStorybookWorld,createVibeAtmosphericSound,createVibeScreenFxOverlay} from './vibe-storybook-cinematics.mjs';
+import {createVibeStorybookWorld,createVibeAtmosphericSound,createVibeScreenFxOverlay,vibeStorybookPresets} from './vibe-storybook-cinematics.mjs';
 import {vibeGenreCatalog,resolveVibeGenre} from './vibe-genre-director.mjs';
 import {createVibeGenreCharacter,createVibeGenreAnimation,createVibeGenreMusic} from './vibe-genre-character-music.mjs';
 import {mountVibeGenreUi} from './vibe-genre-game-ui-browser.mjs';
@@ -19,71 +49,259 @@ import {createVibeEnemyDummy} from './vibe-enemy-training-dummy.mjs';
 import {createClimbMotion} from './vibe-climb-motion.mjs';
 import {createVibeDamageReceiver,checkVibeMeleeHit} from './vibe-combat-climb-ik.mjs';
 import {createAdaptiveClimbIK,discoverClimbSkeleton} from './vibe-adaptive-climb-ik.mjs';
+import {makeHitReaction} from './vibe-studio-animation.js';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 const status=document.getElementById('message'),asset=new URLSearchParams(location.search).get('asset')||'';
-if(!/^assets\/[a-zA-Z0-9._/-]+\.(?:glb|gltf)$/i.test(asset)||asset.includes('..')){status.textContent='잘못된 모델 경로';throw Error('invalid model')}
+if(asset&&(!/^assets\/[a-zA-Z0-9._/-]+\.(?:glb|gltf)$/i.test(asset)||asset.includes('..'))){status.textContent='잘못된 모델 경로';throw Error('invalid model')}
 const base=new URL('../',location.href),url=asset?new URL(asset,base):null;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x182238);
 const camera=new THREE.PerspectiveCamera(45,1,0.01,1000);
+// [카메라] 기존 시네마틱 추적 함수를 실 렌더링에 연결한다. 배경/게임 판정과 독립적이다.
+const shotComposer=createVibeShotComposer(THREE,camera);
+const cameraOffset=new THREE.Vector3(3,2.4,5.5),cameraFocusOffset=new THREE.Vector3(),cameraAimOffset=new THREE.Vector3(0,1.2,0),cameraFocus=new THREE.Vector3();
 const presentation=createVibeBrowserPresentation({camera});
-const cinematic=new VibeCinematicDirector({adapter:{applyCamera:(name,pose)=>{if(name==='showcase'){camera.position.set(pose.position.x,pose.position.y,pose.position.z);camera.lookAt(pose.lookAt.x,pose.lookAt.y,pose.lookAt.z);camera.fov=pose.fov;camera.updateProjectionMatrix()}}}});
-const performance=createCharacterPerformance();
+// [시네마틱 감독] 카메라 프레임과 동시에 기존 표정·효과음·화면 연출을 동기화한다.
+let cinematicEmotion=null,cinematicEmotionUntil=0;
+const cinematic=new VibeCinematicDirector({adapter:{
+ applyCamera:(name,pose)=>{if(name==='showcase'){camera.position.set(pose.position.x,pose.position.y,pose.position.z);camera.lookAt(pose.lookAt.x,pose.lookAt.y,pose.lookAt.z);camera.fov=pose.fov;camera.updateProjectionMatrix()}},
+ onEvent:event=>{
+  if(event.track!=='showcase')return;
+  if(event.type==='impact'){
+   screenFx.add('flash',{duration:.12,strength:.2});
+   atmosphericSound.play('chime',{volume:.07});
+   cinematicEmotion='fear';cinematicEmotionUntil=window.performance.now()+650;
+  }else if(event.type==='establish'||event.type==='focus'){
+   atmosphericSound.play('chime',{volume:.04});
+  }else if(event.type==='resolve'){
+   cinematicEmotion=null;cinematicEmotionUntil=0;
+  }
+ }
+}});
+const characterPerformance=createCharacterPerformance();
 let handAnimation=null,facialRig=null,handRig=null,keyframePlayer=null,expressionDirector=null;
+let handGesture=null; // [손 동작] 실제 원본 본이 있는 GLTF에만 재생 이후 보조 포즈를 적용한다.
 const premiumActions=new VibeActionDirector({onCue:event=>{if(event.type==='impact-window')screenFx.add('flash',{duration:.12,strength:.25})}});
-const locomotion=new VibeLocomotionPolish({onStep:()=>{const cue=audioCues.plan('footstep',{now:performance.now()/1000});if(cue)atmosphericSound.play('footstep',{volume:cue.volume})}});
-const screenFx=new VibeScreenFxDirector();const audioCues=createVibeAudioCuePlanner();const heldKeys=new Set();
+const locomotion=new VibeLocomotionPolish({onStep:()=>{const cue=audioCues.plan('footstep',{now:window.performance.now()/1000});if(cue)atmosphericSound.play('footstep',{volume:cue.volume})}});
+const screenFx=new VibeScreenFxDirector();const audioCues=createVibeAudioCuePlanner();const heldKeys=new Set(),touchKeys=new Set();
 window.addEventListener('keydown',event=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD','KeyE','KeyP','KeyO','Space'].includes(event.code)){heldKeys.add(event.code);if(event.code==='Space')premiumActions.request('dodge',{priority:1});}});
 window.addEventListener('keyup',event=>heldKeys.delete(event.code));
-window.addEventListener('keydown',event=>{if(event.code==='KeyO')trainingEnemy.attack();if(event.code==='KeyP'){const result=trainingEnemy.parry();parryActive=result==='perfect'||result==='parry';status.textContent='패링 판정: '+result}});
+window.addEventListener('keydown',event=>{if(event.code==='KeyO'){trainingEnemy.root.visible=true;trainingEnemy.attack();}if(event.code==='KeyP'){const result=trainingEnemy.parry();parryActive=result==='perfect'||result==='parry';status.textContent='패링 판정: '+result}});
 let showcaseActive=false;
-scene.add(new THREE.HemisphereLight(0xffffff,0x445577,1.5));
-const fill=new THREE.DirectionalLight(0x78b9ff,0.9);fill.position.set(-4,2,-5);scene.add(fill);
-const rim=new THREE.DirectionalLight(0xffd49a,1.1);rim.position.set(0,5,-6);scene.add(rim);
-const light=new THREE.DirectionalLight(0xffffff,2);light.position.set(4,8,5);scene.add(light);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));document.body.append(renderer.domElement);
+// [조명] 중복 광원 제거: 기존 시네마틱 조명 감독기만 사용.
+// [렌더] 명암 압축과 기기별 픽셀 예산: 모바일 고비용 그림자/과도한 해상도 제한.
+const mobileView=window.matchMedia('(max-width:720px)').matches,touchDevice=window.matchMedia('(pointer:coarse)').matches;
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.setPixelRatio(Math.min(devicePixelRatio,mobileView?1.5:2));document.body.append(renderer.domElement);
 const styles={realistic:[.25,.48,1],fantasy:[.12,.68,1.05],scifi:[.68,.28,1.2],horror:[.06,.82,.75],cartoon:[0,.9,1.15]};
+// [미술감독] 픽셀 측정 기반 임시 노출 보정만 저장하며 게임 설정·세이브를 변경하지 않는다.
+let visualExposureOffset=0,visualReviewPhase='idle',visualReviewBaseline=null;
 const picker=document.createElement('select');picker.setAttribute('aria-label','장르별 재질 스타일');picker.style.cssText='position:absolute;top:40px;left:12px;z-index:3;padding:8px;border-radius:8px;background:#101b2e;color:white';
 for(const [key,label] of [['realistic','실사'],['fantasy','판타지'],['scifi','SF'],['horror','호러'],['cartoon','카툰']]){const opt=document.createElement('option');opt.value=key;opt.textContent=label;picker.append(opt)}
 document.body.append(picker);
-let activeModel=null;let climbMotion=null;let climbRig=null;let climbLedge=null;const originals=new WeakMap();
-const lightingDirector=createVibeLightingDirector(THREE,scene);
+let activeModel=null;let climbMotion=null;let climbRig=null;let climbLedge=null;let authoredLOD=null,staticBatch=null;const originals=new WeakMap();
+// [조명] 배경을 어둡게 복제하거나 새 자산을 추가하지 않고 피사체 윤곽광의 비율만 높인다.
+const lightingDirector=createVibeLightingDirector(THREE,scene,{mobile:mobileView,subjectSeparation:.28});
+// [렌더] 모바일/데스크톱 모두 기존 공통 품질 제어기를 사용한다. 게임 플레이/화면 크기/저장 데이터는 유지.
+let cinematicComposer=null;
+const renderQuality=createVibeRenderQualityController(renderer,{
+ mobile:mobileView,maxPixelRatio:Math.min(devicePixelRatio,mobileView?1.5:2),
+ minPixelRatio:mobileView?.85:.8,targetFps:mobileView?29:55,
+ onTierChange:tier=>{lightingDirector.setShadowQuality(tier);cinematicComposer?.setPixelRatio?.(renderer.getPixelRatio());}
+});
+if(!mobileView&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+ Promise.all([
+  import('three/addons/postprocessing/EffectComposer.js'),
+  import('three/addons/postprocessing/RenderPass.js'),
+  import('three/addons/postprocessing/UnrealBloomPass.js')
+ ]).then(([composerModule,renderModule,bloomModule])=>{
+  const compositor=new composerModule.EffectComposer(renderer);
+  compositor.addPass(new renderModule.RenderPass(scene,camera));
+  compositor.addPass(new bloomModule.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.18,.16,.94));
+  cinematicComposer=compositor;cinematicComposer.setSize(innerWidth,innerHeight);
+ }).catch(()=>{cinematicComposer=null});
+}
 let costume=null,genreMotion=null;const genreMusic=createVibeGenreMusic();let storybookWorld=createVibeStorybookWorld(THREE,scene);const atmosphericSound=createVibeAtmosphericSound();const fxOverlay=createVibeScreenFxOverlay(document);
 const audioButton=document.createElement('button');audioButton.textContent='효과음 켜기';audioButton.style.cssText='position:absolute;top:245px;left:12px;z-index:5';audioButton.addEventListener('click',async()=>{const effects=await atmosphericSound.unlock();const music=await genreMusic.start(genrePicker.value);audioButton.textContent=effects&&music?'효과음·음악 활성화':'오디오 사용 불가'});document.body.append(audioButton);
-const studioControls=document.createElement('div');studioControls.style.cssText='position:absolute;top:270px;left:12px;z-index:4;display:flex;gap:6px;flex-wrap:wrap;max-width:280px';document.body.append(studioControls);
-for(const action of ['idle','walk','run','attack','wave','react']){const button=document.createElement('button');button.textContent=action;button.style.cssText='background:#203d59;color:white;border:1px solid #8ab6d5;border-radius:5px;padding:6px';button.addEventListener('click',()=>handAnimation?.play(action));studioControls.append(button)}
+// [모바일 조작] 겹치던 모든 기존 컨트롤을 원래 동작 그대로 접이식 패널로 정리한다.
+const studioControls=document.createElement('details');studioControls.className='studio-panel';studioControls.open=!touchDevice;const panelTitle=document.createElement('summary');panelTitle.textContent='연출·재질 설정';studioControls.append(panelTitle);document.body.append(studioControls);picker.style.cssText='';audioButton.style.cssText='';studioControls.append(picker,audioButton);
+// [메인: 터치 입력] 기존 키보드 이동 판정을 재사용하고 포인터 해제·취소·포커스 상실 시 입력을 정리한다.
+const touchControls=document.createElement('nav');touchControls.className='vibe-touch-controls';touchControls.setAttribute('aria-label','이동 조작');
+for(const [code,label,name] of [['ArrowUp','↑','위로 이동'],['ArrowLeft','←','왼쪽 이동'],['ArrowDown','↓','아래로 이동'],['ArrowRight','→','오른쪽 이동']]){
+ const button=document.createElement('button');button.type='button';button.dataset.code=code;button.textContent=label;button.setAttribute('aria-label',name);button.setAttribute('aria-pressed','false');
+ button.addEventListener('pointerdown',event=>{
+  event.preventDefault();touchKeys.add(code);button.setAttribute('aria-pressed','true');button.setPointerCapture(event.pointerId);
+ });
+ const release=()=>{touchKeys.delete(code);button.setAttribute('aria-pressed','false')};
+ button.addEventListener('pointerup',release);
+ button.addEventListener('pointercancel',release);
+ button.addEventListener('lostpointercapture',release);
+ touchControls.append(button);
+}
+document.body.append(touchControls);
+window.addEventListener('blur',()=>{heldKeys.clear();touchKeys.clear();for(const b of touchControls.querySelectorAll('button'))b.setAttribute('aria-pressed','false')});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){heldKeys.clear();touchKeys.clear();for(const b of touchControls.querySelectorAll('button'))b.setAttribute('aria-pressed','false')}});
+for(const action of ['idle','walk','run','attack','wave','react']){const button=document.createElement('button');button.textContent=({idle:'대기',walk:'걷기',run:'달리기',attack:'공격',wave:'인사',react:'반응'})[action];button.setAttribute('aria-label',action);button.addEventListener('click',()=>{if(characterMotion){const played=characterMotion.play(action);if(played){previewManualMotion=true;previewAutoCycle=false;}status.textContent=played?'원본 동작 재생 · '+button.textContent:'원본에 해당 동작 없음 또는 이미 재생 중 · '+button.textContent+' · 원본 목록에서 직접 선택';return;}if(handAnimation)handAnimation.play(action);else status.textContent='원본 모델 애니메이션 연결 대기 중';});studioControls.append(button)}
 const emotionPicker=document.createElement('select');emotionPicker.setAttribute('aria-label','표정');for(const emotion of ['neutral','joy','fear','pain']){const option=document.createElement('option');option.value=emotion;option.textContent=emotion;emotionPicker.append(option)}studioControls.append(emotionPicker);
 const lightingPicker=document.createElement('select');lightingPicker.setAttribute('aria-label','장면 조명');for(const name of ['forest','volcano','laboratory']){const option=document.createElement('option');option.value=name;option.textContent=name;lightingPicker.append(option)}lightingPicker.addEventListener('change',()=>lightingDirector.transition(lightingPicker.value,1.2));studioControls.append(lightingPicker);
-const playerHealth=createVibeDamageReceiver({health:100,onDamage:event=>{status.textContent='체력 '+event.health+'/100'+(event.dead?' · 쓰러짐':'');presentation.cue('impact',{shake:.16,flash:.08,label:'피격'})}});let parryActive=false;
+const visualHitReaction=makeHitReaction({duration:.45,maxTilt:.09});
+ const playerHealth=createVibeDamageReceiver({health:100,onDamage:event=>{visualHitReaction.hit({now:window.performance.now()/1000,damage:event.amount,impulse:{x:.7,z:.7}});status.textContent='체력 '+event.health+'/100'+(event.dead?' · 쓰러짐':'');presentation.cue('impact',{shake:.16,flash:.08,label:'피격'})}});let parryActive=false;
 const trainingEnemy=createVibeEnemyDummy(THREE,scene,{onHit:()=>{if(!activeModel||parryActive)return;const facing=new THREE.Vector3(0,0,1).applyQuaternion(trainingEnemy.root.quaternion);if(checkVibeMeleeHit({attacker:{position:trainingEnemy.root.position,forward:{x:facing.x,z:facing.z}},target:activeModel,range:2.5}))playerHealth.hit(15)},onTelegraph:()=>{parryActive=false;status.textContent='적 공격 예고 — P키 패링'}});
 const survivalDisplay=mountSurvivalDisplay(document);const survivalEffects=createSurvivalSceneEffects(THREE,{scene,camera});const ledgeController=createLedgeRaycastController(THREE,{scene});let survivalVisible=false;
 const worldBridge=createVibeWorldBridge(THREE,scene);const worldVfx=createVibeWorldVfx(THREE,scene);let previousBuildings=0;
 const gameUi=mountVibeGenreUi({genre:'storybook',onAction:event=>{if(event.type==='settings'){fxOverlay.setReducedMotion(event.settings.reducedMotion);storybookWorld.setReducedMotion(event.settings.reducedMotion)}}});
-const genrePicker=document.createElement('select');genrePicker.setAttribute('aria-label','게임 장르');for(const [id,profile] of Object.entries(vibeGenreCatalog)){const option=document.createElement('option');option.value=id;option.textContent=profile.label;genrePicker.append(option)}genrePicker.addEventListener('change',()=>{const genre=resolveVibeGenre(genrePicker.value);gameUi.setGenre(genrePicker.value);if(activeModel){costume?.dispose();genreMotion?.dispose();costume=createVibeGenreCharacter(THREE,activeModel,genrePicker.value);genreMotion=createVibeGenreAnimation(activeModel,genrePicker.value)}genreMusic.setGenre(genrePicker.value);lightingDirector.transition(genre.lighting,1);storybookWorld.dispose();storybookWorld=createVibeStorybookWorld(THREE,scene,{preset:genre.world});if(typeof worldPicker!=='undefined')worldPicker.value=genre.world;if(typeof lightingPicker!=='undefined')lightingPicker.value=genre.lighting;camera.fov=genre.camera.fov;camera.updateProjectionMatrix();});studioControls.append(genrePicker);
+const genrePicker=document.createElement('select');genrePicker.setAttribute('aria-label','게임 장르');for(const [id,profile] of Object.entries(vibeGenreCatalog)){const option=document.createElement('option');option.value=id;option.textContent=profile.label;genrePicker.append(option)}genrePicker.addEventListener('change',()=>{const genre=resolveVibeGenre(genrePicker.value);gameUi.setGenre(genrePicker.value);if(activeModel){costume?.dispose();genreMotion?.dispose();costume=createVibeGenreCharacter(THREE,activeModel,genrePicker.value);genreMotion=createVibeGenreAnimation(activeModel,genrePicker.value)}genreMusic.setGenre(genrePicker.value);lightingDirector.transition(genre.lighting,1);storybookWorld.transitionRegion(genre.world,1);visualExposureOffset=0;restyle();if(typeof worldPicker!=='undefined')worldPicker.value=genre.world;if(typeof lightingPicker!=='undefined')lightingPicker.value=genre.lighting;camera.fov=genre.camera.fov;camera.updateProjectionMatrix();});studioControls.append(genrePicker);
 const genrePlanPicker=document.createElement('select');genrePlanPicker.setAttribute('aria-label','확장 게임 시스템');for(const [id,entry] of Object.entries(vibeGenreSystems)){const option=document.createElement('option');option.value=id;option.textContent=entry.label;genrePlanPicker.append(option)}genrePlanPicker.addEventListener('change',()=>{const plan=planVibeGame({primary:genrePlanPicker.value});survivalVisible=plan.systems.includes('hunger');status.textContent=plan.primary+' · 시스템 '+plan.systems.join(', ')+' · UI '+plan.ui.join(', ')});studioControls.append(genrePlanPicker);
-const worldPicker=document.createElement('select');worldPicker.setAttribute('aria-label','동화풍 배경');for(const name of ['enchantedForest','sunsetVillage','moonlitRuins','emberVolcano']){const option=document.createElement('option');option.value=name;option.textContent=name;worldPicker.append(option)}worldPicker.addEventListener('change',()=>{storybookWorld.dispose();storybookWorld=createVibeStorybookWorld(THREE,scene,{preset:worldPicker.value})});studioControls.append(worldPicker);
-const shotPicker=document.createElement('select');shotPicker.setAttribute('aria-label','장면 연출');for(const name of Object.keys(vibeSceneShots)){const option=document.createElement('option');option.value=name;option.textContent=name;shotPicker.append(option)}studioControls.append(shotPicker);const shotButton=document.createElement('button');shotButton.textContent='장면 실행';shotButton.addEventListener('click',()=>{cinematic.addTrack('showcase',vibeSceneShots[shotPicker.value],{onComplete:()=>{showcaseActive=false}});showcaseActive=true});studioControls.append(shotButton);
-function loadStudioHero(){const hero=createVibeHero(THREE);activeModel=hero.root;scene.add(hero.root);handAnimation=createVibeHandAnimation(hero);handAnimation.play('idle');costume?.dispose();genreMotion?.dispose();costume=createVibeGenreCharacter(THREE,hero,genrePicker.value);genreMotion=createVibeGenreAnimation(hero,genrePicker.value);facialRig=createVibeFacialRig(hero.root);handRig=createVibeHandRig(hero.root);expressionDirector=createVibeExpressionDirector(facialRig);camera.position.set(3,2.4,5.5);camera.lookAt(0,1.2,0);status.textContent='바이브 오리지널 3D 캐릭터 · 얼굴 리깅 · 동작 · 조명';}
-function restyle(){const [metal,rough,exposure]=styles[picker.value];renderer.toneMappingExposure=exposure;if(!activeModel)return;activeModel.traverse(obj=>{if(!obj.isMesh)return;for(const material of (Array.isArray(obj.material)?obj.material:[obj.material])){if(!material||typeof material.roughness!=='number')continue;if(!originals.has(material))originals.set(material,[material.metalness,material.roughness]);const [m,r]=originals.get(material);material.metalness=Math.min(1,m*.5+metal*.5);material.roughness=Math.min(1,Math.max(.05,r*.5+rough*.5));material.needsUpdate=true}})}
+const worldPicker=document.createElement('select');worldPicker.setAttribute('aria-label','동화풍 배경');for(const name of ['enchantedForest','sunsetVillage','moonlitRuins','emberVolcano']){const option=document.createElement('option');option.value=name;option.textContent=name;worldPicker.append(option)}worldPicker.addEventListener('change',()=>{storybookWorld.transitionRegion(worldPicker.value,1);visualExposureOffset=0;restyle();const mood=({enchantedForest:'forest',sunsetVillage:'forest',moonlitRuins:'laboratory',emberVolcano:'volcano'})[worldPicker.value];lightingDirector.transition(mood,1);lightingPicker.value=mood});studioControls.append(worldPicker);
+const shotPicker=document.createElement('select');shotPicker.setAttribute('aria-label','장면 연출');for(const name of Object.keys(vibeSceneShots)){const option=document.createElement('option');option.value=name;option.textContent=name;shotPicker.append(option)}studioControls.append(shotPicker);const shotButton=document.createElement('button');shotButton.textContent='장면 실행';shotButton.addEventListener('click',()=>{cinematic.addTrack('showcase',vibeSceneShots[shotPicker.value],{stageBeats:true,onComplete:()=>{showcaseActive=false}});showcaseActive=true});studioControls.append(shotButton);
+function loadStudioHero(){staticBatch?.dispose();staticBatch=null;authoredLOD?.reset();authoredLOD=null;const hero=createVibeHero(THREE);activeModel=hero.root;scene.add(hero.root);handAnimation=createVibeHandAnimation(hero);handAnimation.play('idle');costume?.dispose();genreMotion?.dispose();costume=createVibeGenreCharacter(THREE,hero,genrePicker.value);genreMotion=createVibeGenreAnimation(hero,genrePicker.value);facialRig=createVibeFacialRig(hero.root);handRig=createVibeHandRig(hero.root);expressionDirector=createVibeExpressionDirector(facialRig);camera.position.set(3,2.4,5.5);camera.lookAt(0,1.2,0);cameraOffset.set(3,2.4,5.5);cameraFocusOffset.set(0,0,0);cameraAimOffset.set(0,1.2,0);shotComposer.reset();restyle();status.textContent='바이브 오리지널 3D 캐릭터 · 얼굴 리깅 · 동작 · 조명';}
+// [재질] 원본 맵과 재질 기준값을 보존하며 금속/천/피부만 목적에 맞게 변주한다.
+function restyle(){
+ const [metal,rough,exposure]=styles[picker.value];
+  const art=resolveVibeGenre(genrePicker.value).artDirection;
+  const region=vibeStorybookPresets[worldPicker.value]||vibeStorybookPresets[art.world];
+  renderer.toneMappingExposure=Math.max(.65,Math.min(1.45,exposure+art.exposureOffset+(region.exposure-1)*.12+visualExposureOffset));
+ if(!activeModel)return;
+ activeModel.traverse(obj=>{
+  if(!obj.isMesh)return;
+  for(const material of (Array.isArray(obj.material)?obj.material:[obj.material])){
+   if(!material||typeof material.roughness!=='number'||typeof material.metalness!=='number')continue;
+   if(!originals.has(material))originals.set(material,[material.metalness,material.roughness,material.envMapIntensity]);
+   const [baseMetal,baseRough,baseEnvironment]=originals.get(material);
+   const role=(obj.name+' '+(material.name||'')).toLowerCase();
+   const metalSurface=/armor|armour|blade|metal|steel|iron|gold|weapon|sword|gear|갑옷|무기|검/.test(role);
+   const softSurface=/cloth|fabric|leather|shirt|coat|hair|skin|fur|천|옷|피부/.test(role);
+   material.metalness=Math.min(1,Math.max(0,baseMetal*.86+(metalSurface?metal*.65:softSurface?0:metal*.08)));
+   material.roughness=Math.min(.95,Math.max(.12,baseRough*.72+rough*.28+(softSurface?.1:metalSurface?-.09:0)));
+   if(Number.isFinite(baseEnvironment)&&material.envMap)material.envMapIntensity=Math.max(.2,Math.min(1.8,baseEnvironment*(metalSurface?1.15:softSurface?.75:1)));
+   material.needsUpdate=true;
+  }
+ });
+}
 picker.addEventListener('change',restyle);
-const resize=()=>{const w=innerWidth,h=innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)};addEventListener('resize',resize);resize();
-let mixer=null, characterMotion=null;
-const showcaseButton=document.createElement('button');showcaseButton.textContent='부드러운 카메라 연출';showcaseButton.style.cssText='position:absolute;top:218px;left:12px;z-index:3;padding:8px;background:#294b72;color:white;border:1px solid #89b7f5;border-radius:8px';document.body.append(showcaseButton);showcaseButton.addEventListener('click',()=>{const p=camera.position.clone();cinematic.addTrack('showcase',[{at:0,position:p,lookAt:{x:0,y:0,z:0},fov:camera.fov},{at:1.6,position:{x:p.z*.8,y:p.y*1.15,z:-p.x*.8},lookAt:{x:0,y:0,z:0},fov:38},{at:3.2,position:p,lookAt:{x:0,y:0,z:0},fov:45}],{onComplete:()=>{showcaseActive=false}});showcaseActive=true});
-const impactButton=document.createElement('button');impactButton.textContent='타격 연출 테스트';impactButton.style.cssText='position:absolute;top:128px;left:12px;z-index:3;padding:8px;background:#294b72;color:white;border:1px solid #89b7f5;border-radius:8px';document.body.append(impactButton);
+const resize=()=>{const w=Math.max(1,innerWidth),h=Math.max(1,innerHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);cinematicComposer?.setSize(w,h)};addEventListener('resize',resize);resize();
+let mixer=null, characterMotion=null, previewManualMotion=false, previewClipElapsed=0, previewClipIndex=0, previewAutoCycle=false;
+const showcaseButton=document.createElement('button');showcaseButton.textContent='카메라 연출';studioControls.append(showcaseButton);showcaseButton.addEventListener('click',()=>{const p=camera.position.clone();cinematic.addTrack('showcase',[{at:0,position:p,lookAt:{x:0,y:0,z:0},fov:camera.fov},{at:1.6,position:{x:p.z*.8,y:p.y*1.15,z:-p.x*.8},lookAt:{x:0,y:0,z:0},fov:38},{at:3.2,position:p,lookAt:{x:0,y:0,z:0},fov:45}],{stageBeats:true,onComplete:()=>{showcaseActive=false}});showcaseActive=true});
+const impactButton=document.createElement('button');impactButton.textContent='타격 연출 테스트';studioControls.append(impactButton);
 impactButton.addEventListener('click',()=>presentation.cue('impact',{shake:.3,hitStop:.045,flash:.12,sound:'impact',label:'타격'}));
-const motionToggle=document.createElement('label');motionToggle.style.cssText='position:absolute;top:174px;left:12px;z-index:3;background:#101b2e;padding:6px';motionToggle.innerHTML='<input type="checkbox"> 움직임 감소';document.body.append(motionToggle);motionToggle.querySelector('input').addEventListener('change',e=>presentation.engine.setAccessibility({reducedMotion:e.target.checked}));const clipNames=[];
-const animationPicker=document.createElement('select');animationPicker.setAttribute('aria-label','애니메이션 동작');animationPicker.style.cssText='position:absolute;top:84px;left:12px;z-index:3;padding:8px;border-radius:8px;background:#101b2e;color:white';document.body.append(animationPicker);
+const motionToggle=document.createElement('label');motionToggle.innerHTML='<input type="checkbox"> 움직임 감소';studioControls.append(motionToggle);motionToggle.querySelector('input').addEventListener('change',e=>presentation.engine.setAccessibility({reducedMotion:e.target.checked}));const clipNames=[],clipDurations=[];
+const animationPicker=document.createElement('select');animationPicker.setAttribute('aria-label','애니메이션 동작');studioControls.append(animationPicker);
+// [메인: 손 제스처] 별도 엔진이나 외부 에셋 없이 현재 승인된 원본 모델의 본을 사용한다.
+const handGestureButton=document.createElement('button');handGestureButton.type='button';
+handGestureButton.textContent='손 제스처: 원본';handGestureButton.setAttribute('aria-label','실제 손가락 제스처 변경');
+handGestureButton.addEventListener('click',()=>{
+ if(!url||!activeModel||!handRig){status.textContent='손가락 본이 있는 실제 GLTF 모델이 필요해';return;}
+ const supported=Object.values(handRig.hands).some(hand=>Object.values(hand).some(chain=>chain.length));
+ if(!supported){status.textContent='원본 모델에 인식 가능한 손가락 본이 없어';return;}
+ const gestures=[null,'grip','fist','point'],labels=['원본','잡기','주먹','가리키기'];
+ const next=(gestures.indexOf(handGesture)+1)%gestures.length;
+ handGesture=gestures[next];
+ if(!handGesture)handRig.reset();
+ handGestureButton.textContent='손 제스처: '+labels[next];
+ status.textContent='기존 본 손 제스처 · '+labels[next];
+});
+studioControls.append(handGestureButton);
 const designPromise=fetch('./vibe-visual-design-system.json').then(r=>{if(!r.ok)throw Error('design unavailable');return r.json()});
-const ground=new THREE.GridHelper(20,20,0x486a91,0x273a54);ground.position.y=-1;scene.add(ground);if(url)new GLTFLoader().load(url.href,gltf=>{
-const model=gltf.scene;scene.add(model);activeModel=model;facialRig=createVibeFacialRig(model);handRig=createVibeHandRig(model);expressionDirector=createVibeExpressionDirector(facialRig);restyle();const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());model.position.sub(center);
-const radius=Math.max(size.x,size.y,size.z,0.1);ground.scale.setScalar(Math.max(radius/5,.05));ground.position.y=-size.y/2;camera.position.set(radius*1.5,radius*.9,radius*2.2);camera.lookAt(0,0,0);
+// [실제 픽셀 진단] 25개 화면 좌표에서 WebGL 읽기. 테스트 마커/가상 점수는 시각 품질 증거가 아니다.
+const reviewButton=document.createElement('button');reviewButton.textContent='실제 화면 품질 진단';
+reviewButton.addEventListener('click',()=>{visualReviewBaseline=null;visualReviewPhase='baseline';status.textContent='렌더 화면 밝기·대비 측정 중'});
+studioControls.append(reviewButton);
+// [메인: 실제 모델 진단] 기존 미리보기에서 스킨/본 검사만 수행하고 원본을 수정하지 않는다.
+const rigAuditButton=document.createElement('button');rigAuditButton.textContent='리깅·메쉬 진단';
+rigAuditButton.setAttribute('aria-label','실제 모델 리깅 진단');
+rigAuditButton.addEventListener('click',()=>{
+ if(!url||!activeModel){status.textContent='실제 GLTF 모델을 먼저 선택해';return;}
+ const report=inspectVibeCharacterRig(activeModel,{sampleLimit:4096});
+ if(!report.skinnedMeshes){status.textContent='정적 모델 · 리깅 검사 대상 아님';return;}
+ const count=report.weightsSampled+'/'+report.totalVertices+' 정점';
+ if(report.productionEligible)status.textContent='리깅 검사 정상 · 본 '+report.bones+'개 · '+count;
+ else status.textContent='리깅 '+(report.coverageComplete?'문제 감지':'검증 미완료')+
+  ' · '+count+' · '+report.issues.slice(0,3).join(', ').slice(0,130);
+});
+studioControls.append(rigAuditButton);
+const ground=new THREE.GridHelper(20,20,0x486a91,0x273a54);ground.position.y=-1;ground.visible=false;scene.add(ground);const gridToggle=document.createElement('button');gridToggle.textContent='격자 표시';gridToggle.setAttribute('aria-pressed','false');gridToggle.addEventListener('click',()=>{ground.visible=!ground.visible;gridToggle.setAttribute('aria-pressed',String(ground.visible))});studioControls.append(gridToggle);if(url)new GLTFLoader().load(url.href,gltf=>{
+const model=gltf.scene;if(characterMotion){characterMotion.dispose();characterMotion=null;}clipNames.length=0;clipDurations.length=0;animationPicker.replaceChildren();animationPicker.onchange=null;previewClipElapsed=0;previewClipIndex=0;previewAutoCycle=false;previewManualMotion=false;scene.add(model);activeModel=model;storybookWorld.setDecorationsVisible(false);trainingEnemy.root.visible=false;facialRig=createVibeFacialRig(model);handRig=createVibeHandRig(model);expressionDirector=createVibeExpressionDirector(facialRig);restyle();
+ // [메쉬/GPU] 승인된 원본에 LOD가 있을 때만 전환하고 무애니메이션 정적 반복 모델만 배칭.
+ authoredLOD=createVibeAuthoredMeshLOD(THREE,model);
+ staticBatch=batchVibeExistingStaticMeshes(THREE,model,{minimum:4,animated:!!gltf.animations?.length});const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());model.position.sub(center);
+const radius=Math.max(size.x,size.y,size.z,0.1);ground.scale.setScalar(Math.max(radius/5,.05));ground.position.y=-size.y/2;
+// [모바일 카메라] 실제 원본의 바운딩 구를 세로·가로 화각 중 좁은 쪽에 맞춘다. 장르 카메라가 35도까지 좁아져도 전신을 유지한다.
+const halfVerticalFov=THREE.MathUtils.degToRad(Math.min(camera.fov,35))*.5;
+const halfHorizontalFov=Math.atan(Math.tan(halfVerticalFov)*camera.aspect);
+const fitDistance=Math.max(.1,box.getBoundingSphere(new THREE.Sphere()).radius)*1.3/Math.sin(Math.min(halfVerticalFov,halfHorizontalFov));
+cameraOffset.set(1.5,.9,2.2).normalize().multiplyScalar(fitDistance);
+camera.position.copy(cameraOffset);camera.lookAt(0,0,0);cameraFocusOffset.copy(center);cameraAimOffset.set(0,0,0);shotComposer.reset();
 if(gltf.animations?.length){
- mixer=new THREE.AnimationMixer(model);
- for(const clip of gltf.animations){clipNames.push(clip.name);const opt=document.createElement('option');opt.value=clip.name;opt.textContent=clip.name||'동작 '+clipNames.length;animationPicker.append(opt)}
- const activate=name=>{mixer.stopAllAction();const clip=gltf.animations.find(c=>c.name===name)||gltf.animations[0];mixer.clipAction(clip).reset().fadeIn(.15).play()};
- animationPicker.addEventListener('change',()=>activate(animationPicker.value));activate(gltf.animations[0].name);
- connectVibeCharacter({character:model,clips:gltf.animations,genre:picker.value,THREE}).then(adapter=>{characterMotion=adapter;connectMotionPresentation(adapter.engine,presentation.engine,{map:{'state-change':{sound:'state',cooldown:.12}}});picker.addEventListener('change',()=>adapter.engine.setGenre(picker.value));adapter.action('idle')}).catch(()=>{});
+ for(const clip of gltf.animations){clipNames.push(clip.name);clipDurations.push(clip.duration);const opt=document.createElement('option');opt.value=clip.name;opt.textContent=clip.name||'동작 '+clipNames.length;animationPicker.append(opt)}
+  connectVibeCharacter({character:model,clips:gltf.animations,genre:picker.value,THREE}).then(adapter=>{
+   if(activeModel!==model){adapter.dispose();return;}
+   characterMotion=adapter;
+   animationPicker.onchange=()=>{if(characterMotion!==adapter)return;const played=adapter.play(animationPicker.value);if(played){previewManualMotion=true;previewAutoCycle=false;previewClipElapsed=0;previewClipIndex=Math.max(0,clipNames.indexOf(animationPicker.value));}status.textContent=played?'원본 애니메이션 재생 · '+animationPicker.value:'원본 동작 연결 실패 · '+animationPicker.value;};
+   // [원본 모션 자동 검증] 실제 GLB에 존재하는 클립만 순차 재생한다.
+   previewClipElapsed=0;previewClipIndex=0;previewAutoCycle=gltf.animations.length>1;previewManualMotion=true;
+   adapter.play(gltf.animations[0].name,{blendSeconds:0});
+   status.textContent='원본 모션 자동 재생 · '+gltf.animations[0].name+' · '+gltf.animations.length+'개';
+   connectMotionPresentation(adapter.engine,presentation.engine,{map:{'state-change':{sound:'state',cooldown:.12}}});
+   picker.addEventListener('change',()=>adapter.engine.setGenre(picker.value));
+  }).catch(error=>{status.textContent='원본 애니메이션 연결 실패 · '+error.message});
 }status.textContent='원본 3D · '+(gltf.animations?.length||0)+'개 애니메이션';
-},undefined,()=>{loadStudioHero();status.textContent='외부 모델 로딩 실패 · 오리지널 캐릭터로 대체'});else loadStudioHero();
-const clock=new THREE.Clock();let last=0;function draw(now){requestAnimationFrame(draw);if(document.hidden||now-last<33)return;last=now;const delta=Math.min(clock.getDelta(),.1);if(characterMotion)characterMotion.update(delta);else mixer?.update(delta);const input={x:Number(heldKeys.has('KeyD')||heldKeys.has('ArrowRight'))-Number(heldKeys.has('KeyA')||heldKeys.has('ArrowLeft')),z:Number(heldKeys.has('KeyS')||heldKeys.has('ArrowDown'))-Number(heldKeys.has('KeyW')||heldKeys.has('ArrowUp'))};const actionState=premiumActions.update(delta);const motionState=locomotion.update(delta,{input,speed:resolveVibeGenre(genrePicker.value).movement.speed,locked:actionState.movementLocked});if(activeModel&&handAnimation&&!climbMotion?.busy()&&playerHealth.alive){activeModel.position.x+=motionState.velocity.x*delta;activeModel.position.z+=motionState.velocity.z*delta;if(motionState.speed>.15&&handAnimation.action!=='walk')handAnimation.play('walk');if(motionState.speed<=.15&&handAnimation.action==='walk')handAnimation.play('idle');}if(climbMotion?.busy())climbMotion.update(delta);playerHealth.tick(delta);trainingEnemy.update(delta);storybookWorld.update(delta);if(survivalVisible){const vitals=survivalDisplay.tick(delta,{sprinting:heldKeys.has('ShiftLeft')});survivalEffects.update(vitals,{reducedMotion:gameUi.ui.settings.reducedMotion})}if(heldKeys.has('KeyE')&&activeModel){const p=activeModel.position;const ledge=ledgeController.find({x:p.x,y:p.y,z:p.z});if(ledge.canGrab){climbMotion=createClimbMotion(activeModel);climbMotion.begin(ledge);climbLedge=ledge.landing;const rig=discoverClimbSkeleton(activeModel);climbRig=createAdaptiveClimbIK(THREE,{avatar:activeModel,rig});status.textContent='난간 잡기 · 매달리기 · 올라가기';heldKeys.delete('KeyE')}}const built=worldBridge.sync(gameUi.gameplay.snapshot());if(built>previousBuildings)worldVfx.burst({x:1,y:1,z:1});previousBuildings=built;worldVfx.update(delta);genreMusic.update();genreMotion?.update(delta);fxOverlay.render(screenFx.update(delta));handAnimation?.update(delta,{emotion:emotionPicker.value});keyframePlayer?.update(delta);lightingDirector.update(delta);if(expressionDirector){expressionDirector.set(emotionPicker.value==='neutral'?'neutral':emotionPicker.value==='joy'?'joy':emotionPicker.value==='fear'?'fear':'pain');expressionDirector.update(delta)}if(facialRig&& !handAnimation){facialRig.pose({mouthSmileLeft:emotionPicker.value==='joy'?.7:0,mouthSmileRight:emotionPicker.value==='joy'?.7:0,browInnerUp:emotionPicker.value==='fear'?.6:0,jawOpen:emotionPicker.value==='pain'?.4:0})}if(climbMotion?.busy())climbRig?.update(climbLedge,{phase:climbMotion.phase,weight:.65});if(showcaseActive)cinematic.update(delta);if(activeModel){const acting=performance.update(delta);activeModel.rotation.z=acting.secondarySway*.12;}presentation.update(delta);renderer.render(scene,camera)}requestAnimationFrame(draw);
+},undefined,error=>{loadStudioHero();const detail=String(error?.message||'알 수 없는 오류').slice(0,180);status.dataset.modelLoad='failed';status.textContent='실제 모델 검증 실패 · '+asset+' · '+detail+' · 대체 캐릭터는 검증 대상 아님';console.error('[Vibe 5.9] 실제 모델 로딩 실패',url?.href,error)});else loadStudioHero();
+// [성능] 실제 렌더 프레임으로 모바일 해상도를 점진 조정한다. 게임 이동·판정·세이브와 무관하다.
+const clock=new THREE.Clock();let last=0;
+function draw(now){
+ requestAnimationFrame(draw);
+ if(document.hidden){renderQuality.resetSample();clock.getDelta();return}
+ if(now-last<(mobileView?33:16))return;
+ last=now;
+ const delta=Math.min(clock.getDelta(),.1);const input={x:Number(heldKeys.has('KeyD')||heldKeys.has('ArrowRight')||touchKeys.has('ArrowRight'))-Number(heldKeys.has('KeyA')||heldKeys.has('ArrowLeft')||touchKeys.has('ArrowLeft')),z:Number(heldKeys.has('KeyS')||heldKeys.has('ArrowDown')||touchKeys.has('ArrowDown'))-Number(heldKeys.has('KeyW')||heldKeys.has('ArrowUp')||touchKeys.has('ArrowUp'))};const actionState=premiumActions.update(delta);const motionState=locomotion.update(delta,{input,speed:resolveVibeGenre(genrePicker.value).movement.speed,locked:actionState.movementLocked});if(characterMotion){characterMotion.move({speed:Math.min(1,motionState.speed/Math.max(.1,resolveVibeGenre(genrePicker.value).movement.speed)),direction:motionState.facing,grounded:!climbMotion?.busy()});if(previewManualMotion){if(motionState.speed>.15){previewManualMotion=false;previewAutoCycle=false;}else{if(previewAutoCycle&&clipNames.length>1){previewClipElapsed+=delta;const clipDuration=clipDurations[previewClipIndex];const clipSeconds=Math.max(.35,Math.min(8,Number.isFinite(clipDuration)?clipDuration:3));const switchAt=Math.max(.2,clipSeconds-.15);if(previewClipElapsed>=switchAt){previewClipElapsed=0;previewClipIndex=(previewClipIndex+1)%clipNames.length;characterMotion.play(clipNames[previewClipIndex]);animationPicker.value=clipNames[previewClipIndex];status.textContent='원본 모션 자동 재생 · '+clipNames[previewClipIndex]+' · '+(previewClipIndex+1)+'/'+clipNames.length;}}characterMotion.mixer.update(Math.min(delta,.1))}}if(!previewManualMotion)characterMotion.update(delta)}else mixer?.update(delta);if(activeModel&&!climbMotion?.busy()&&playerHealth.alive){activeModel.position.x+=motionState.velocity.x*delta;activeModel.position.z+=motionState.velocity.z*delta;if(handAnimation){if(motionState.speed>.15&&handAnimation.action!=='walk')handAnimation.play('walk');if(motionState.speed<=.15&&handAnimation.action==='walk')handAnimation.play('idle');}}if(climbMotion?.busy())climbMotion.update(delta);playerHealth.tick(delta);trainingEnemy.update(delta);storybookWorld.update(delta);if(survivalVisible){const vitals=survivalDisplay.tick(delta,{sprinting:heldKeys.has('ShiftLeft')});survivalEffects.update(vitals,{reducedMotion:gameUi.ui.settings.reducedMotion})}if(heldKeys.has('KeyE')&&activeModel){const p=activeModel.position;const ledge=ledgeController.find({x:p.x,y:p.y,z:p.z});if(ledge.canGrab){climbMotion=createClimbMotion(activeModel);climbMotion.begin(ledge);climbLedge=ledge.landing;const rig=discoverClimbSkeleton(activeModel);climbRig=createAdaptiveClimbIK(THREE,{avatar:activeModel,rig});status.textContent='난간 잡기 · 매달리기 · 올라가기';heldKeys.delete('KeyE')}}const built=worldBridge.sync(gameUi.gameplay.snapshot());if(built>previousBuildings)worldVfx.burst({x:1,y:1,z:1});previousBuildings=built;worldVfx.update(delta);genreMusic.update();genreMotion?.update(delta);fxOverlay.render(screenFx.update(delta));const actingEmotion=cinematicEmotion&&window.performance.now()<cinematicEmotionUntil?cinematicEmotion:emotionPicker.value;
+ handAnimation?.update(delta,{emotion:actingEmotion});keyframePlayer?.update(delta);
+// [메인: 관절 포즈] 기존 애니메이션 믹서가 갱신된 뒤 실제 손가락 본에만 선택 제스처를 적용한다.
+if(handGesture&&handRig){handRig.gesture('left',handGesture);handRig.gesture('right',handGesture)}
+lightingDirector.update(delta);if(expressionDirector){expressionDirector.set(actingEmotion==='neutral'?'neutral':actingEmotion==='joy'?'joy':actingEmotion==='fear'?'fear':'pain');expressionDirector.update(delta,{reducedMotion:gameUi.ui.settings.reducedMotion})}if(facialRig&& !handAnimation){facialRig.pose({mouthSmileLeft:emotionPicker.value==='joy'?.7:0,mouthSmileRight:emotionPicker.value==='joy'?.7:0,browInnerUp:emotionPicker.value==='fear'?.6:0,jawOpen:emotionPicker.value==='pain'?.4:0})}if(climbMotion?.busy())climbRig?.update(climbLedge,{phase:climbMotion.phase,weight:.65});if(showcaseActive)cinematic.update(delta);
+ // [메인: 구도] 장르별 카메라 화각과 추적 관성을 적용하되 쇼케이스 트랙은 덮어쓰지 않는다.
+ else if(activeModel){
+  const view=resolveVibeGenre(genrePicker.value).camera;
+  cameraFocus.copy(activeModel.position).add(cameraFocusOffset);
+  shotComposer.update(delta,{
+   subjectPosition:cameraFocus,offset:[cameraOffset.x,cameraOffset.y,cameraOffset.z],
+   lookOffset:[cameraAimOffset.x,cameraAimOffset.y,cameraAimOffset.z],
+   damping:view.follow,lookDamping:view.follow*1.4,
+   fieldOfView:view.fov,reducedMotion:gameUi.ui.settings.reducedMotion
+  });
+ }
+ if(activeModel){const acting=characterPerformance.update(delta);activeModel.rotation.z=acting.secondarySway*.12+visualHitReaction.update(window.performance.now()/1000).tilt;}presentation.update(delta);authoredLOD?.update(camera);
+  if(cinematicComposer)cinematicComposer.render(delta);else renderer.render(scene,camera);
+  renderQuality.sample(delta,{drawCalls:renderer.info.render.calls});
+ // [실제 화면 평가] 동일 카메라 프레임의 중앙/주변 25점을 읽어 제한된 노출 보정을 전후 비교한다.
+ if(visualReviewPhase!=='idle'){
+  try{
+   const gl=renderer.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight;
+   if(w<5||h<5)throw Error('프레임 크기 부족');
+   const samples=new Uint8Array(100),pixel=new Uint8Array(4);
+   const coords=[.12,.31,.5,.69,.88];let index=0;
+   for(const y of coords)for(const x of coords){
+    gl.readPixels(Math.floor((w-1)*x),Math.floor((h-1)*y),1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
+    samples.set(pixel,index);index+=4;
+   }
+   if(gl.getError()!==gl.NO_ERROR)throw Error('픽셀 읽기 실패');
+   const measured=inspectVibeRenderedScene({pixels:samples,width:w,height:h,source:'webgl-readpixels',observed:true});
+   if(!measured.observed)throw Error('실제 픽셀 미확인');
+   if(visualReviewPhase==='baseline'&&measured.exposureDelta){
+    visualReviewBaseline={result:measured,offset:visualExposureOffset};
+    visualExposureOffset=Math.max(-.12,Math.min(.12,visualExposureOffset+measured.exposureDelta));
+    visualReviewPhase='candidate';restyle();
+   }else{
+    if(visualReviewPhase==='candidate'&&visualReviewBaseline){
+     const oldError=Math.abs(visualReviewBaseline.result.luminance-.48);
+     const newError=Math.abs(measured.luminance-.48);
+     if(newError>oldError+.005){visualExposureOffset=visualReviewBaseline.offset;restyle()}
+    }
+    status.textContent='실제 픽셀 '+measured.samples+'점 · 밝기 '+measured.luminance+
+     ' · 중심 대비 '+measured.centerContrast+' · 진단 '+(measured.findings.join(', ')||'특이 신호 없음')+' · 심사 별도';
+    visualReviewPhase='idle';visualReviewBaseline=null;
+   }
+  }catch(error){visualReviewPhase='idle';visualReviewBaseline=null;status.textContent='화면 픽셀 진단 불가 · '+error.message}
+ }
+ // [성능] 프레임·드로우콜 관측은 기존 renderQuality.sample()에서 처리한다.
+}
+requestAnimationFrame(draw);
 </script></html>

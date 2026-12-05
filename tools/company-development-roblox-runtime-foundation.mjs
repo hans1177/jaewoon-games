@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {introspectRobloxApiKey} from './company-roblox-dedicated-experience.mjs';
 
 const clean=v=>String(v??'').trim();
 const baseRequired=['SERVER_BOOT','MODULE_GRAPH_READY','WORLD_READY','SPAWN_READY','CHARACTER_READY','GROUND_CONTACT','CAMERA_READY','INPUT_READY','MOVEMENT_CONFIRMED','REMOTE_ROUNDTRIP','CORE_LOOP_READY'];
@@ -202,6 +203,125 @@ export async function fetchRobloxRuntimeFoundationEvidence({
   return body&&typeof body.value==='object'&&body.value!==null?body.value:body;
 }
 
+// [공식 온라인 서버 진단] Open Cloud Luau Task의 HTTP 200과 실제 게임 서버를 구분한다.
+// 게임 버전별 서버 목록은 실제 인스턴스 발견에만 사용하고 Game.server 실행이나 F9 PASS로 승격하지 않는다.
+export async function probeRobloxOpenCloudGameServerObservation({
+  universeId='',placeId='',versionNumber=0,apiKey='',fetchImpl=globalThis.fetch,
+  networkRetryAttempts=2,networkRetryDelayMs=500,
+}={}){
+  const universe=clean(universeId),place=clean(placeId),key=clean(apiKey),version=Number(versionNumber);
+  if(!/^[1-9][0-9]*$/.test(universe)||!/^[1-9][0-9]*$/.test(place)
+    ||!Number.isSafeInteger(version)||version<=0)throw new Error('ROBLOX_GAME_SERVER_EXACT_TARGET_REQUIRED');
+  if(!key)throw new Error('ROBLOX_OPEN_CLOUD_API_KEY required');
+  if(typeof fetchImpl!=='function')throw new Error('fetch implementation required');
+  const endpoint='https://apis.roblox.com/server-management/v1/universes/'
+    +encodeURIComponent(universe)+'/places/'+encodeURIComponent(place)
+    +'/versions/'+encodeURIComponent(version)+'/game-servers';
+  const response=await fetchWithNetworkRetry(fetchImpl,endpoint,{headers:{'x-api-key':key}},{
+    attempts:networkRetryAttempts,delayMs:networkRetryDelayMs,label:'ROBLOX_OFFICIAL_LIVE_GAME_SERVER_LIST'
+  });
+  const status=Number(response?.status||0);
+  const observedAt=new Date().toISOString();
+  const base={version:1,universeId:universe,placeId:place,candidateVersionNumber:version,
+    observedAt,status,endpoint,requiredScope:'universe:read',
+    actualGameScriptBootVerified:false,actualPlayerPlayVerified:false,
+    authority:'roblox-official-version-scoped-game-server-observation'};
+  if(status===401||status===403){
+    // [권한 진단] 인증 실패 원인은 공급자 응답에서 검증된 분류만 남긴다.
+    // 전체 오류 본문, 자격 증명, 사용자 식별자는 로그/장기 상태에 저장하지 않는다.
+    let providerError={};
+    try{
+      const raw=await response.text();
+      providerError=JSON.parse(raw.slice(0,4096));
+    }catch{}
+    const firstError=Array.isArray(providerError?.errors)?providerError.errors[0]:null;
+    const providerCode=clean(providerError?.code||providerError?.error?.code||firstError?.code);
+    const errorCode=/^[a-z][a-z0-9_-]{1,63}$/i.test(providerCode)?providerCode:null;
+    const message=clean(
+      providerError?.message||providerError?.error?.message||providerError?.errorMessage||firstError?.message
+    );
+    const accessFailureCategory=
+      /required scope|missing scope|insufficient scope|scope.*(missing|denied|invalid)|not.*scope/i.test(message)
+        ?'SCOPE_NOT_GRANTED'
+      :/ip address|ip restriction|ip allowlist|not allowed from.*ip/i.test(message)
+        ?'IP_RESTRICTION'
+      :/expir|revok|disabled.*key|invalid api key|api key.*invalid/i.test(message)
+        ?'KEY_INACTIVE_OR_INVALID'
+      :/universe|experience|target|resource/i.test(message)&&/permission|authoriz|access|not found|forbidden/i.test(message)
+        ?'TARGET_OR_CREATOR_PERMISSION'
+      :'UNCLASSIFIED_AUTHORIZATION_DENIAL';
+    // [읽기 권한 구분] 원문이 제공되지 않는 403에 한해 같은 인증 키로
+    // universe:read가 요구되는 공식 필터 조회를 1회 교차 확인한다.
+    // 비교 API가 200이면 동일 키의 범위/대상 권한은 있으므로 서버 버전 경로의 별도 거부다.
+    let readScopeCrosscheck=null;
+    if(status===403&&accessFailureCategory==='UNCLASSIFIED_AUTHORIZATION_DENIAL'){
+      const checkEndpoint='https://apis.roblox.com/server-management/v1/universes/'
+        +encodeURIComponent(universe)+'/places/'+encodeURIComponent(place)+'/game-servers:filter-options';
+      try{
+        const check=await fetchWithNetworkRetry(fetchImpl,checkEndpoint,{headers:{'x-api-key':key}},{
+          attempts:1,delayMs:0,label:'ROBLOX_SERVER_READ_SCOPE_CHECK'
+        });
+        const checkStatus=Number(check?.status||0);
+        readScopeCrosscheck=Object.freeze({
+          status:checkStatus,
+          state:checkStatus===200?'SAME_KEY_UNIVERSE_READ_ENDPOINT_AUTHORIZED'
+            :(checkStatus===401||checkStatus===403)?'SAME_KEY_UNIVERSE_READ_ENDPOINT_DENIED'
+            :'SAME_KEY_READ_SCOPE_CHECK_INCONCLUSIVE',
+        });
+      }catch{
+        readScopeCrosscheck=Object.freeze({status:0,state:'SAME_KEY_READ_SCOPE_CHECK_UNAVAILABLE'});
+      }
+    }
+    // [동일 키 검증] 두 공식 universe:read 요청이 403이면 Roblox의 공식 키
+    // 인트로스펙션으로 현재 Actions 비밀 키의 실제 권한/대상만 확인한다.
+    // 키 이름, 키 원문, 생성자 ID, 다른 게임 ID는 상태/로그로 내보내지 않는다.
+    let keyScopeAudit=null;
+    if(readScopeCrosscheck?.status===403){
+      try{
+        const meta=await introspectRobloxApiKey({apiKey:key,fetchImpl});
+        const scopeRows=meta.scopes.filter(row=>
+          row.name==='universe'&&row.operations.includes('read'));
+        const targetMatches=scopeRows.some(row=>
+          row.universeIds.length===0||row.universeIds.includes('*')||row.universeIds.includes(universe));
+        const auditState=meta.expired?'API_KEY_EXPIRED'
+          :!meta.enabled?'API_KEY_DISABLED'
+          :scopeRows.length===0?'UNIVERSE_READ_SCOPE_NOT_IN_ACTIONS_KEY'
+          :!targetMatches?'PRIVATE_UNIVERSE_NOT_ALLOWED_IN_ACTIONS_KEY'
+          :'UNIVERSE_READ_SCOPE_AND_TARGET_PRESENT_BUT_SERVER_DENIED';
+        keyScopeAudit=Object.freeze({state:auditState,
+          keyEnabled:meta.enabled,keyExpired:meta.expired,
+          universeReadGranted:scopeRows.length>0,
+          targetConfigured:targetMatches});
+      }catch{
+        keyScopeAudit=Object.freeze({state:'ACTIONS_KEY_INTROSPECTION_UNAVAILABLE'});
+      }
+    }
+    return Object.freeze({...base,available:false,permissionDenied:true,
+      providerErrorCode:errorCode,accessFailureCategory,readScopeCrosscheck,keyScopeAudit,
+      serverInstanceObserved:false,activeServerCount:null,
+      state:'GAME_SERVER_READ_PERMISSION_UNAVAILABLE'});
+  }
+  if(!response.ok)return Object.freeze({...base,available:false,permissionDenied:false,
+    serverInstanceObserved:false,activeServerCount:null,state:'GAME_SERVER_LIST_HTTP_'+status});
+  let body;try{body=await response.json();}catch{
+    return Object.freeze({...base,available:false,permissionDenied:false,
+      serverInstanceObserved:false,activeServerCount:null,state:'GAME_SERVER_LIST_INVALID_JSON'});
+  }
+  const rows=Array.isArray(body?.gameServers)?body.gameServers
+    :Array.isArray(body?.servers)?body.servers
+    :Array.isArray(body?.data)?body.data
+    :null;
+  if(rows===null)return Object.freeze({...base,available:false,permissionDenied:false,
+    serverInstanceObserved:false,activeServerCount:null,state:'GAME_SERVER_LIST_SCHEMA_UNKNOWN'});
+  // 서버 식별자를 외부 로그/장기 상태에 노출하지 않는다. 공식 버전 경로에서 유효한 작업 ID만 집계한다.
+  const serverCount=rows.filter(row=>row&&typeof row==='object'
+    &&/^[a-f0-9-]{16,64}$/i.test(clean(row.jobId||row.id||row.serverId))).length;
+  return Object.freeze({...base,available:true,permissionDenied:false,
+    serverInstanceObserved:serverCount>0,activeServerCount:serverCount,
+    resultPageComplete:!clean(body?.nextPageToken||body?.nextPageCursor),
+    state:serverCount>0?'EXACT_VERSION_GAME_SERVER_INSTANCE_OBSERVED':'NO_ACTIVE_SERVER_ON_RESULT_PAGE'});
+}
+
 export async function probeRobloxOpenCloudImageEvidence({
   universeId='',apiKey='',fetchImpl=globalThis.fetch,networkRetryAttempts=4,networkRetryDelayMs=500,
 }={}){
@@ -244,6 +364,35 @@ export async function probeRobloxOpenCloudImageEvidence({
   const largestArray=arrays.reduce((best,row)=>row.length>best.length?row:best,[]);
   const thumbnailCount=largestArray.length;
   const metadataAvailable=thumbnailCount>0||imageUrls.length>0;
+  // 메인: 개인화 목록에 CDN URL이 없을 때만 같은 universe의 공식 제공 이미지를 조회한다.
+  // 공식 이미지 전송 확인은 현재 후보의 실제 실행·스크린샷·개인화 이미지 동일성 증거가 아니다.
+  let imageLookupAuthority='ROBLOX_THUMBNAIL_PERSONALIZATION_METADATA';
+  let imageLookupFailure=null;
+  let officialGameThumbnailTargetId=null;
+  if(thumbnailCount>0&&imageUrls.length===0){
+    const lookupUrl='https://thumbnails.roblox.com/v1/games/multiget/thumbnails?'
+      +new URLSearchParams({universeIds:universe,size:'768x432',format:'Png',isCircular:'false'}).toString();
+    try{
+      const lookup=await fetchWithNetworkRetry(fetchImpl,lookupUrl,{redirect:'error'},{
+        attempts:networkRetryAttempts,delayMs:networkRetryDelayMs,label:'ROBLOX_OFFICIAL_GAME_THUMBNAIL_LOOKUP'
+      });
+      if(!lookup.ok)throw new Error('OFFICIAL_GAME_THUMBNAIL_HTTP_'+lookup.status);
+      const lookupBody=await lookup.json();
+      const rows=(Array.isArray(lookupBody?.data)?lookupBody.data:[])
+        .filter(row=>clean(row?.universeId)===universe&&row?.error==null);
+      const entries=rows.flatMap(row=>Array.isArray(row?.thumbnails)?row.thumbnails:[])
+        .filter(row=>row?.state==='Completed'&&/^[1-9][0-9]*$/.test(clean(row?.targetId))
+          &&typeof row?.imageUrl==='string'&&row.imageUrl.startsWith('https://'));
+      if(entries.length){
+        // URL 자체는 아래 공통 허용 도메인·서명·크기 검증을 반드시 거친다.
+        imageUrls.push(...entries.map(row=>row.imageUrl));
+        imageLookupAuthority='ROBLOX_OFFICIAL_UNIVERSE_GAME_THUMBNAIL_CDN';
+        officialGameThumbnailTargetId=clean(entries[0].targetId);
+      }else imageLookupFailure='OFFICIAL_GAME_THUMBNAIL_NOT_COMPLETED';
+    }catch(error){
+      imageLookupFailure=clean(error?.message||error).slice(0,180);
+    }
+  }
   const urls=[...new Set(imageUrls)];
   const imageContent=new Array(urls.length);
   const maxImageBytes=8*1024*1024;
@@ -298,6 +447,8 @@ export async function probeRobloxOpenCloudImageEvidence({
     imageMetadataAvailable:metadataAvailable,
     thumbnailCount,
     imageUrls:Object.freeze(urls),imageContent:Object.freeze(imageContent),
+    imageLookupAuthority,imageLookupFailure,officialGameThumbnailTargetId,
+    personalizedImageContentMatched:false,
     imageContentChecked:urls.length>0,imageContentPassed,imageVisualQualityVerified:false,
     metadataCoverage:'RETURNED_API_PAGE_ONLY',
     runtimeScreenshot:false,

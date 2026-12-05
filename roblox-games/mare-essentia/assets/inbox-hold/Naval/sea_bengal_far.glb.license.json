@@ -1,0 +1,445 @@
+{
+  "license": "CC0-1.0",
+  "author": "Kenney; Quaternius",
+  "source": "https://kenney.nl/assets/nature-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/ground-riverbendbank.glb",
+      "path": "roblox-games/mare-essentia/assets/terrain/ground-riverbendbank.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "c05245fa24f67bdffe59de27e91dea5e288ec93acd887029cc3342148a1f8955",
+      "gitBlobSha1": "3493554fdeeec1c8409478d7e61c0e0338a31556",
+      "assetId": "127800442030614"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/ground-riverside.glb",
+      "path": "roblox-games/mare-essentia/assets/terrain/ground-riverside.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "fe7b03940b46347e03f64c780b340a2cdf52d220c314c80a2b3cc38737743d95",
+      "gitBlobSha1": "7fb71bbd881c3a1b5c5c540a4c139ef2963877f7",
+      "assetId": "127974364932164"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/patch-sand-foliage.glb",
+      "path": "roblox-games/mare-essentia/assets/naval/patch-sand-foliage.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "source": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "e860acd8fbdab9f89c463cbdae058e993ae79cb2b1806d587d304a834693c2e9",
+      "gitBlobSha1": "8e59ffa6dee87552b616fe1d45c7719c7f850759",
+      "assetId": "116716991150927"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/tropical-palm-tall.glb",
+      "path": "roblox-games/mare-essentia/assets/terrain/tropical-palm-tall.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "2cbea0f9621cde884c63a7b4ad787bda1d051fa27ef3c66b9f2b65328dc53683",
+      "gitBlobSha1": "c6d57b64a52b14f834635904b341c2747d00325d",
+      "assetId": "111291834802875"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/east-bamboo-grove.glb",
+      "path": "roblox-games/mare-essentia/assets/terrain/east-bamboo-grove.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "238c4cbeedf747dea96d579cf63301d35bb8709310f0405596c8f988dcc366e6",
+      "gitBlobSha1": "ca556ec07500d1ee8aeaa318074c3d5de870456f",
+      "assetId": "89795645918974"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/temple-tower.glb",
+      "path": "roblox-games/mare-essentia/assets/town/temple-tower.glb",
+      "originalUrl": "https://poly.pizza/m/v36uJiErXS",
+      "source": "https://poly.pizza/m/v36uJiErXS",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "sha256": "511a960964d6cd6066b28783ce9e360f7158d2d4266e54218728162a05533f84",
+      "gitBlobSha1": "0185f370fc7de6b83b6496aff595e0d09acd5a22",
+      "assetId": "96394757235316"
+    }
+  ],
+  "modification": "Composition of existing approved original riverbank, coastal foliage, palms, bamboo and tower-shaped temple meshes. Preserved original buffers, UV, materials, scene node transforms; only placement/scale/rotation added.",
+  "transforms": [
+    {
+      "source": "Terrain/ground-riverbendbank",
+      "translation": [
+        -43,
+        0.6,
+        0
+      ],
+      "scale": [
+        29,
+        3,
+        22
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "source": "Terrain/ground-riverbendbank",
+      "translation": [
+        -13,
+        0.6,
+        -3
+      ],
+      "scale": [
+        29,
+        3,
+        21
+      ],
+      "rotation": [
+        0,
+        0.706825181105366,
+        0,
+        0.7073882691671998
+      ]
+    },
+    {
+      "source": "Terrain/ground-riverbendbank",
+      "translation": [
+        30,
+        0.6,
+        2
+      ],
+      "scale": [
+        30,
+        3,
+        22
+      ],
+      "rotation": [
+        0,
+        0.9999996829318346,
+        0,
+        0.0007963267107332633
+      ]
+    },
+    {
+      "source": "Terrain/ground-riverside",
+      "translation": [
+        -58,
+        0.6,
+        -2
+      ],
+      "scale": [
+        25,
+        3,
+        18
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "source": "Terrain/ground-riverside",
+      "translation": [
+        49,
+        0.6,
+        -2
+      ],
+      "scale": [
+        28,
+        3,
+        20
+      ],
+      "rotation": [
+        0,
+        0.9999996829318346,
+        0,
+        0.0007963267107332633
+      ]
+    },
+    {
+      "source": "Naval/patch-sand-foliage",
+      "translation": [
+        -47,
+        0,
+        7
+      ],
+      "scale": [
+        3.8,
+        2,
+        2.6
+      ],
+      "rotation": [
+        0,
+        0.04997916927067833,
+        0,
+        0.9987502603949663
+      ]
+    },
+    {
+      "source": "Naval/patch-sand-foliage",
+      "translation": [
+        -24,
+        0,
+        9
+      ],
+      "scale": [
+        3.5,
+        2,
+        2.5
+      ],
+      "rotation": [
+        0,
+        -0.0649542388347826,
+        0,
+        0.9978882436713011
+      ]
+    },
+    {
+      "source": "Naval/patch-sand-foliage",
+      "translation": [
+        16,
+        0,
+        9
+      ],
+      "scale": [
+        3.4,
+        2,
+        2.6
+      ],
+      "rotation": [
+        0,
+        0.09983341664682815,
+        0,
+        0.9950041652780258
+      ]
+    },
+    {
+      "source": "Naval/patch-sand-foliage",
+      "translation": [
+        43,
+        0,
+        7
+      ],
+      "scale": [
+        3.6,
+        2,
+        2.7
+      ],
+      "rotation": [
+        0,
+        -0.08987854919801104,
+        0,
+        0.9959527330119943
+      ]
+    },
+    {
+      "source": "Terrain/tropical-palm-tall",
+      "translation": [
+        -52,
+        0.5,
+        -2
+      ],
+      "scale": [
+        4,
+        4,
+        4
+      ],
+      "rotation": [
+        0,
+        0.09983341664682815,
+        0,
+        0.9950041652780258
+      ]
+    },
+    {
+      "source": "Terrain/tropical-palm-tall",
+      "translation": [
+        -44,
+        0.6,
+        -5
+      ],
+      "scale": [
+        4.6,
+        4.6,
+        4.6
+      ],
+      "rotation": [
+        0,
+        0.34289780745545134,
+        0,
+        0.9393727128473789
+      ]
+    },
+    {
+      "source": "Terrain/tropical-palm-tall",
+      "translation": [
+        -30,
+        0.5,
+        -1
+      ],
+      "scale": [
+        3.5,
+        3.5,
+        3.5
+      ],
+      "rotation": [
+        0,
+        0.5646424733950354,
+        0,
+        0.8253356149096783
+      ]
+    },
+    {
+      "source": "Terrain/tropical-palm-tall",
+      "translation": [
+        -17,
+        0.5,
+        -6
+      ],
+      "scale": [
+        4,
+        4,
+        4
+      ],
+      "rotation": [
+        0,
+        0.19866933079506122,
+        0,
+        0.9800665778412416
+      ]
+    },
+    {
+      "source": "Terrain/tropical-palm-tall",
+      "translation": [
+        20,
+        0.5,
+        -5
+      ],
+      "scale": [
+        4.4,
+        4.4,
+        4.4
+      ],
+      "rotation": [
+        0,
+        0.479425538604203,
+        0,
+        0.8775825618903728
+      ]
+    },
+    {
+      "source": "Terrain/tropical-palm-tall",
+      "translation": [
+        35,
+        0.5,
+        -4
+      ],
+      "scale": [
+        3.8,
+        3.8,
+        3.8
+      ],
+      "rotation": [
+        0,
+        0.19866933079506122,
+        0,
+        0.9800665778412416
+      ]
+    },
+    {
+      "source": "Terrain/tropical-palm-tall",
+      "translation": [
+        49,
+        0.5,
+        -5
+      ],
+      "scale": [
+        4.2,
+        4.2,
+        4.2
+      ],
+      "rotation": [
+        0,
+        0.3894183423086505,
+        0,
+        0.9210609940028851
+      ]
+    },
+    {
+      "source": "Terrain/east-bamboo-grove",
+      "translation": [
+        -37,
+        0.5,
+        1
+      ],
+      "scale": [
+        4,
+        4,
+        4
+      ],
+      "rotation": [
+        0,
+        0.19866933079506122,
+        0,
+        0.9800665778412416
+      ]
+    },
+    {
+      "source": "Terrain/east-bamboo-grove",
+      "translation": [
+        27,
+        0.5,
+        0
+      ],
+      "scale": [
+        4.5,
+        4.5,
+        4.5
+      ],
+      "rotation": [
+        0,
+        0.3894183423086505,
+        0,
+        0.9210609940028851
+      ]
+    },
+    {
+      "source": "Town/temple-tower",
+      "translation": [
+        37,
+        0.6,
+        -7
+      ],
+      "scale": [
+        2.6,
+        2.6,
+        2.6
+      ],
+      "rotation": [
+        0,
+        0.07492970727274234,
+        0,
+        0.9971888181122075
+      ]
+    }
+  ],
+  "sha256": "fe03afb17bcbef894537eb358cd8d4263629ecb5c30bfb566b2e789d0bd2fd24",
+  "bytes": 281016,
+  "triangles": 8546,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "status": "PENDING_SOURCE_AND_VISUAL_REVIEW",
+  "limitations": "Delta and tropical shoreline candidate; no verified Bengal mangrove/temple architectural provenance, site landmark, full-color/Studio/mobile review. Not registration approval."
+}

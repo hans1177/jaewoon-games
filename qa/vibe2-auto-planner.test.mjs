@@ -176,7 +176,12 @@ test('폐기된 웹 경로는 계획에서 제외하고 정상 웹게임은 계�
     status:'ACTIVE',selectedPlatform:'WEB',webSourcePath:'web-games/'+game.id}));
   const projects=collectProjects({}, {games}, root, {items});
   assert.equal(projects.some(p=>p.gameId==='bug-defense'&&p.engine==='web'),false);
-  assert.equal(projects.some(p=>p.gameId==='fantasy-survival'&&p.engine==='web'),true);
+  // [현재 오너 집중 범위] 대항해시대 단독 개발 중에는 다른 웹게임을 예약하지 않는다.
+  const focus=JSON.parse(fs.readFileSync(path.join(root,'company-learning/platform-release-roadmap.json'),'utf8'))
+    .developmentLifecycleMachine.focusedDevelopmentCaretakers;
+  const fantasyWebAllowed=focus.completionPursuit?.nonFocusedDevelopmentContinues!==false
+    ||(focus.ownerFocusedGameIds?.includes('fantasy-survival')&&focus.ownerFocusedGamePlatforms?.['fantasy-survival']==='WEB');
+  assert.equal(projects.some(p=>p.gameId==='fantasy-survival'&&p.engine==='web'),fantasyWebAllowed);
 });
 
 test('backlog preserves existing game-primary reservation and confines focused recovery to deferred lanes',()=>{
@@ -216,61 +221,34 @@ test('backlog preserves existing game-primary reservation and confines focused r
 });
 
 
-test('the owner three-game focus selects exactly Simple RPG Roblox and two existing Web sources',()=>{
+// [중앙정책 회귀] 오너는 현재 대항해시대 한 개만 집중 개발한다. 영구 제외 게임은 복원하지 않는다.
+test('current owner exact focus selects only approved Mare Essentia Roblox game',()=>{
   const repoRoot=process.cwd();
   const focus=JSON.parse(fs.readFileSync(path.join(repoRoot,'company-learning/platform-release-roadmap.json'),'utf8'))
     .developmentLifecycleMachine.focusedDevelopmentCaretakers;
-  assert.deepEqual(focus.ownerFocusedGameIds,['simple-rpg','insect-survival','cozy-island']);
-  assert.deepEqual(focus.ownerFocusedGamePlatforms,{
-    'simple-rpg':'ROBLOX','insect-survival':'WEB','cozy-island':'WEB'
-  });
+  assert.equal(focus.enabled,true);
+  assert.equal(focus.targetFocusedGames,1);
+  assert.equal(focus.maxFocusedGames,1);
+  assert.deepEqual(focus.ownerFocusedGameIds,['mare-essentia']);
+  assert.deepEqual(focus.ownerFocusedGamePlatforms,{'mare-essentia':'ROBLOX'});
+  assert.equal(focus.focusScope,'OWNER_EXACT_GAME_AND_PLATFORM_ONLY');
+  assert.equal(focus.completionPursuit.nonFocusedDevelopmentContinues,false);
   const liveCatalog=JSON.parse(fs.readFileSync(path.join(repoRoot,'game-catalog.json'),'utf8'));
-  assert.equal(liveCatalog.permanentRemovalPolicy?.ids?.includes('simple-rpg'),false,
-    'later owner focus must actually remove the old permanent blocker');
-  const realProjects=collectProjects({},liveCatalog,repoRoot,{items:[]});
-  assert.ok(realProjects.some(project=>project.gameId==='simple-rpg'&&project.engine==='roblox'
-    &&focusedCaretakerProject(project,repoRoot)),
-    'the actual canonical catalog and Rojo source must activate Simple RPG, not just a test fixture');
-  for(const protectedId of ['seed-roblox-battleground-fight-welcome-to-bloxburg','seed-roblox-obby-party-minigam-tower-of-hell'])
-    assert.ok(liveCatalog.permanentRemovalPolicy?.ids?.includes(protectedId),
-      'other owner permanent removals must remain protected');
-  // 집중 대상 지정은 설계 승격 권한이 아니다. 현재 카탈로그의 설계 재검토 상태를
-  // 강제로 개발 상태로 취급하면 안 되며, 실제 개발 배정은 아래 승인 상태 fixture로 검증한다.
-  const insect=liveCatalog.games.find(game=>game.id==='insect-survival');
-  assert.ok(insect,'the focused game must remain registered');
-  assert.equal(focusedCaretakerProject({gameId:insect.id,engine:'web'},repoRoot),true);
-  if(insect.productionClass==='DESIGN_ONLY'&&!latestVerifiedDesign(repoRoot,insect.id)){
-    assert.equal(realProjects.some(project=>project.gameId===insect.id&&project.engine==='web'),false,
-      'owner design reset must not be bypassed merely because the game remains focused');
-  }else{
-    assert.ok(realProjects.some(project=>project.gameId===insect.id&&project.engine==='web'
-      &&focusedCaretakerProject(project,repoRoot)),
-      'an admitted focused Web source must retain the focused lane');
+  for(const removedId of ['simple-rpg','cozy-island','horror-escape-room']){
+    assert.ok(liveCatalog.permanentRemovalPolicy?.ids?.includes(removedId),'owner-deleted game may not return: '+removedId);
   }
-  assert.ok(realProjects.some(project=>project.gameId==='fantasy-survival'&&project.engine==='web'
-    &&!focusedCaretakerProject(project,repoRoot)),
-    'fantasy-survival must remain developable but leave the focused lane');
-  const projects=collectProjects({}, {games:[
-    {id:'insect-survival',name:'곤충 생존기',productionClass:'DEVELOPMENT_CONFIRMED',
-      lifecycleState:'ACTIVE',hasWebArchive:true,webPath:'/web-games/insect-survival/'},
-    {id:'cozy-island',name:'포근섬',productionClass:'DEVELOPMENT_CONFIRMED',
-      lifecycleState:'ACTIVE',hasWebArchive:true,webPath:'/web-games/cozy-island/'}
-  ]},repoRoot,{items:[]});
-  const selected=projects.filter(project=>focusedCaretakerProject(project,repoRoot))
-    .map(project=>project.gameId+'|'+project.engine).sort();
-  assert.deepEqual(selected,[
-    'cozy-island|web','insect-survival|web','simple-rpg|roblox'
-  ]);
-  assert.ok(projects.some(project=>project.gameId==='insect-survival'&&project.engine==='roblox'
-    &&!focusedCaretakerProject(project,repoRoot)),
-    'the matching Roblox counterpart must not consume a Web focus slot');
-  assert.ok(projects.some(project=>project.gameId==='cozy-island'&&project.engine==='roblox'
-    &&!focusedCaretakerProject(project,repoRoot)));
-  assert.equal(focus.completionPursuit.nonFocusedDevelopmentContinues,true);
-  assert.equal(focus.targetFocusedGames,3);
-  assert.equal(focus.maxFocusedGames,3);
+  const mare=liveCatalog.games.find(game=>game.id==='mare-essentia');
+  assert.ok(mare&&mare.lifecycleState==='ACTIVE','current owner focused Roblox game must remain active');
+  assert.equal(focusedCaretakerProject({gameId:mare.id,engine:'roblox'},repoRoot),true);
+  assert.equal(focusedCaretakerProject({gameId:mare.id,engine:'web'},repoRoot),false);
+  assert.equal(focusedCaretakerProject({gameId:'insect-survival',engine:'web'},repoRoot),false);
+  assert.equal(focusedCaretakerProject({gameId:'simple-rpg',engine:'roblox'},repoRoot),false);
+  const projects=collectProjects({},liveCatalog,repoRoot,{items:[]});
+  assert.ok(projects.every(project=>!liveCatalog.permanentRemovalPolicy?.ids?.includes(project.gameId)),
+    'removed game cannot reappear in autonomous planning');
+  assert.ok(projects.filter(project=>focusedCaretakerProject(project,repoRoot))
+    .every(project=>project.gameId==='mare-essentia'&&project.engine==='roblox'));
 });
-
 test('exact focus lanes remain visible when generic backlog is full without bypassing work-package gates',()=>{
   const root=tempRepo();
   try{
@@ -5595,15 +5573,14 @@ test('queued rebuild and released caretaker receive lobby binding before backlog
     assert.equal(again.queue.tasks.find(t=>t.id==='task-0').goal,first.queue.tasks.find(t=>t.id==='task-0').goal);
   }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
-test('real cozy-island Web source produces both code BUILD_UP and graphics replacement work',()=>{
+test('real fantasy-survival Web source produces code BUILD_UP and graphics replacement work',()=>{
   const repoRoot=path.resolve(process.cwd());
-  const sourceRoot='web-games/cozy-island';
+  const sourceRoot='web-games/fantasy-survival';
   assert.equal(fs.existsSync(path.join(repoRoot,sourceRoot,'index.html')),true);
-  assert.equal(fs.existsSync(path.join(repoRoot,sourceRoot,'style.css')),true);
-  assert.equal(fs.existsSync(path.join(repoRoot,sourceRoot,'game.js')),true);
+  assert.equal(fs.existsSync(path.join(repoRoot,sourceRoot,'world3d.mjs')),true);
 
   const project={
-    gameId:'cozy-island',
+    gameId:'fantasy-survival',
     name:'포근섬: 작은 왕국 키우기',
     engine:'web',
     target:'web',
@@ -5611,6 +5588,7 @@ test('real cozy-island Web source produces both code BUILD_UP and graphics repla
     lifecycleState:'ACTIVE',
     releaseState:'development-confirmed',
     existing:true,
+    ownerResumableBuildUp:true,
     source:'real-main-game-regression'
   };
   const queue=createVibeContinuousQueue({tasks:[],maxConcurrentTasks:256});
@@ -5659,16 +5637,15 @@ test('owner-direct unfinished games bypass a full normal backlog and keep genera
   const sourceRevision='e3ff6bb1a0ccd6eb8398da4431d413c28974267d';
   const artifactIdentity='sha256:'+'1'.repeat(64);
   const developmentQueue={items:[{
-    gameId:'horror-escape-room',
+    gameId:'fantasy-survival',
     gameName:'심야 대탈출',
     status:'ACTIVE',
     productionClass:'DEVELOPMENT_CONFIRMED',
     selectedPlatform:'ROBLOX',
     targetPlatform:'ROBLOX',
-    concurrentTargetPlatforms:['ROBLOX','UNITY'],
-    robloxProjectPath:'roblox-games/horror-escape-room',
-    unityProjectPath:'unity-games/horror-escape-room',
-    targetSourcePaths:{ROBLOX:'roblox-games/horror-escape-room',UNITY:'unity-games/horror-escape-room'},
+    concurrentTargetPlatforms:['ROBLOX'],
+    robloxProjectPath:'roblox-games/fantasy-survival',
+    targetSourcePaths:{ROBLOX:'roblox-games/fantasy-survival'},
     robloxBuildOrPackagePassed:true,
     robloxSourceCommit:sourceRevision,
     robloxBuildArtifactIdentity:artifactIdentity,
@@ -5687,7 +5664,15 @@ test('owner-direct unfinished games bypass a full normal backlog and keep genera
     routingBlockers:['roblox-studio-internal-validation-pending']
   }]};
   const projects=collectProjects({},catalog,repoRoot,developmentQueue);
-  const robloxProject=projects.find(project=>project.gameId==='horror-escape-room'&&project.engine==='roblox');
+  const robloxProject=projects.find(project=>project.gameId==='fantasy-survival'&&project.engine==='roblox');
+  const currentFocus=JSON.parse(fs.readFileSync(path.join(repoRoot,'company-learning/platform-release-roadmap.json'),'utf8'))
+    .developmentLifecycleMachine.focusedDevelopmentCaretakers;
+  if(currentFocus.completionPursuit?.nonFocusedDevelopmentContinues===false
+    &&!currentFocus.ownerFocusedGameIds?.includes('fantasy-survival')){
+    // [격리 회귀] 소유자 집중 대상 밖의 게임은 백로그가 가득해도 자동 복구·재예약하지 않는다.
+    assert.equal(robloxProject,undefined);
+    return;
+  }
   assert.ok(robloxProject);
   assert.equal(robloxProject.ownerResumableBuildUp,true);
 
@@ -5752,7 +5737,7 @@ test('owner-direct unfinished games bypass a full normal backlog and keep genera
   });
   assert.equal(result.planned,true);
   assert.equal(result.planningBacklog.ownerResumableTargetBypass,true);
-  const resumed=result.tasks.find(task=>task.gameId==='horror-escape-room');
+  const resumed=result.tasks.find(task=>task.gameId==='fantasy-survival');
   assert.ok(resumed);
   assert.equal(resumed.maxRetries,null);
   assert.equal(resumed.retryPolicy,'UNLIMITED_CAUSAL_REPAIR');
@@ -5774,8 +5759,17 @@ test('actual fantasy-survival resumes Web and Roblox while preserving owner-held
   assert.ok(game);
   const projects=collectProjects({projects:[]},{games:[game]},root,{items:[]});
   assert.equal(projects.some(row=>row.engine==='unity'),false,'Unity remains owner-held');
-  assert.equal(projects.some(row=>row.engine==='web'),true,'ordinary Web resumes under the owner scope');
-  assert.ok(projects.some(row=>row.gameId==='fantasy-survival'&&row.engine==='roblox'));
+  const focused=JSON.parse(fs.readFileSync(path.join(root,'company-learning/platform-release-roadmap.json'),'utf8'))
+    .developmentLifecycleMachine.focusedDevelopmentCaretakers;
+  const fantasyAllowed=focused.completionPursuit?.nonFocusedDevelopmentContinues!==false
+    ||focused.ownerFocusedGameIds?.includes('fantasy-survival');
+  assert.equal(projects.some(row=>row.engine==='web'),fantasyAllowed&&(
+    focused.completionPursuit?.nonFocusedDevelopmentContinues!==false
+    ||focused.ownerFocusedGamePlatforms?.['fantasy-survival']==='WEB'),'non-focused Web remains held by owner focus');
+  assert.equal(projects.some(row=>row.gameId==='fantasy-survival'&&row.engine==='roblox'),
+    fantasyAllowed&&(focused.completionPursuit?.nonFocusedDevelopmentContinues!==false
+    ||focused.ownerFocusedGamePlatforms?.['fantasy-survival']==='ROBLOX'),
+    'non-focused Roblox also remains held');
 });
 
 test('queued Web assessment with PRESENTATION generation is repaired into graphics BUILD_UP',()=>{
@@ -6195,6 +6189,14 @@ test('package asset failure reaches the existing Roblox buildup with asset-prese
     assert.ok(refreshedTask.buildUpDirective.responsibleSystemsAndFiles.files.includes(file));
   }
   assert.ok(refreshedTask.responsibleFiles.every(file=>!file.includes('..')&&!file.includes('assets/library.luau')));
+  // [재사용 지시 갱신] 같은 소스의 새 실패는 이전 P1 품질 아이디어를 그대로 실행시키면 안 된다.
+  const refreshedQuality=refreshedTask.buildUpDirective.robloxHolisticQualityPlan;
+  assert.equal(refreshedQuality.autonomousWorkUnit.mode,'REPAIR_CURRENT_CAUSAL_FAILURE_FIRST');
+  assert.equal(refreshedQuality.autonomousWorkUnit.priority,'P0');
+  assert.equal(refreshedQuality.autonomousWorkUnit.verifiedRuntime,false);
+  assert.equal(refreshedQuality.autonomousWorkUnit.workScope.writableScopeExpanded,false);
+  for(const file of [`roblox-games/${gameId}/server/Game.server.luau`,`roblox-games/${gameId}/client/Game.client.luau`])
+    assert.ok(refreshedQuality.autonomousWorkUnit.sourceFiles.includes(file),'new failure must select real game owner: '+file);
   const repeatedPlan=planVibe2AutonomousTasks({status:{projects:[]},catalog,developmentQueue:{items:[item]},
     queue:refreshedPlan.queue,repoRoot:root,maxConcurrentTasks:20,
     queueMaxConcurrentTasks:20,planningBacklogTarget:5,planningBacklogMinimum:0});
@@ -6350,6 +6352,9 @@ test('owner CC0 action replacement covers active Web games through the existing 
 test('all-platform library CC0 replacement uses registered responsible sources and keeps held targets pending',t=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'all-cc0-plan-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
  const policy=JSON.parse(fs.readFileSync('company-learning/platform-release-roadmap.json','utf8'));
+ const focus=policy.developmentLifecycleMachine?.focusedDevelopmentCaretakers;
+ const nonFocusedHold=focus?.enabled===true&&focus.completionPursuit?.nonFocusedDevelopmentContinues===false
+   &&!focus.ownerFocusedGameIds?.includes('demo');
  fs.mkdirSync(path.join(root,'company-learning'),{recursive:true});
  fs.writeFileSync(path.join(root,'company-learning/platform-release-roadmap.json'),JSON.stringify(policy));
  fs.writeFileSync(path.join(root,'game-catalog.json'),JSON.stringify({games:[{id:'demo',lifecycleState:'ACTIVE'}]}));
@@ -6357,8 +6362,11 @@ test('all-platform library CC0 replacement uses registered responsible sources a
   fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});fs.writeFileSync(path.join(root,file),'original presentation source');
   const project={gameId:'demo',engine,projectPath:engine==='unity'?'unity-games/demo':engine==='roblox'?'roblox-games/demo':'web-games/demo',releaseState:'development-confirmed'};
   const next=findPresentationQualityTask(project,root,{tasks:[]});
-  if(engine==='unity')assert.ok(!next?.evidence?.includes('owner-library-cc0-replacement:v1'),'held Unity must not be resumed');
-  else{
+  if(engine==='unity'||nonFocusedHold){
+   // [집중 개발 격리] 승인되지 않은 demo 게임에는 CC0 에셋 작업 권한도 주지 않는다.
+   assert.ok(!next?.evidence?.includes('owner-library-cc0-replacement:v1'),'held target must not be resumed');
+   if(nonFocusedHold)assert.notEqual(next?.id,'demo-'+engine+'-library-cc0-replacement-v1');
+  }else{
    assert.equal(next.id,'demo-'+engine+'-library-cc0-replacement-v1');
    assert.equal(next.ownerDirective,true);assert.ok(next.responsibleFiles.includes(file));
    assert.match(next.goal,/CC0 라이선스·원본 SHA256/);assert.match(next.goal,/같은 빌드/);
@@ -6736,4 +6744,16 @@ test('existing Web recurring CORE_FUN and PROGRESSION may tune balance after own
   assert.equal(authorizedContinuousGameplayImprovement({task:next,centralPolicy:{valid:true,document:policy},repoRoot:root}),true);
   const isolated={...first,evidence:[...first.evidence,'web-recurring-focus:GRAPHICS_AUDIO'],autonomousEvolution:{...first.autonomousEvolution,focus:'GRAPHICS_AUDIO'}};
   assert.equal(authorizedContinuousGameplayImprovement({task:{...isolated,evidence:isolated.evidence.filter(v=>v!=='web-recurring-focus:CORE_FUN')},centralPolicy:{valid:true,document:policy},repoRoot:root}),false);
+});
+
+test('자산 기획은 기존 생명주기와 소유자 보류 확인 후 예약 전 복구를 호출한다',()=>{
+  const source=fs.readFileSync(new URL('../tools/vibe2-auto-planner.mjs',import.meta.url),'utf8');
+  const plan=source.slice(source.indexOf('export function planVibe2AutonomousTasks('));
+  const hold=plan.indexOf('queue=synchronizeOwnerDevelopmentHolds(');
+  const scope=plan.indexOf('const assetSourceGameIds=');
+  const recover=plan.indexOf('queue=recoverStaleRunningReservations(queue,{assetSourceGameIds}).queue;');
+  const capacity=plan.indexOf('const developmentPool=developmentPlanningPool(queue)');
+  assert.ok(hold>=0&&scope>hold&&recover>scope&&capacity>recover);
+  assert.ok(plan.slice(scope,recover).includes('lifecycleAllowsDevelopment(game)'));
+  assert.ok(plan.slice(scope,recover).includes("['release-confirmed','development-confirmed'].includes(stateFromCatalog(game))"));
 });
