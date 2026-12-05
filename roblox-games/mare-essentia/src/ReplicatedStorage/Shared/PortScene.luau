@@ -4075,10 +4075,13 @@ do
 		one("Naval", "dock-side", 18, 30, 28, 0.9, nil, true))
 	SIG.macau = cat(pagoda, one("Town", "temple-stone", 18, 20, 8)) -- 동아시아 항구: 서양식 성당 대신 탑과 사원
 	SIG.shanghai = cat(pagoda, one("Town", "eastasia-bell", 18, -22, 8))
-	-- [나가사키] 데지마 교역 부두를 암시하는 교량·창고 거리. 전용 부채꼴 섬 원본은 별도 등록.
-	SIG.nagasaki = cat(one("Terrain", "bridge-stone", 26, -8, 11),
-		one("Town", "eastasia-base", 18, -18, -10), one("Town", "eastasia-roof", 19, -18, -10, 9),
-		one("Town", "eastasia-base", 18, 15, -10), one("Town", "eastasia-roof", 19, 15, -10, 9))
+	-- [나가사키] 데지마 예정지의 부두 기초, 석교, 창고를 해안 한쪽에 단계별로 놓는다.
+	SIG.nagasaki = cat(one("Naval", "structure-platform-dock", 24, -8, 119, 0.8, nil, true),
+		one("Terrain", "bridge-stone", 28, -22, 119, 0.5, nil, true),
+		one("Town", "eastasia-base", 18, 8, 111, 2.1, nil, true),
+		one("Town", "eastasia-roof", 19, 8, 111, 11, nil, true),
+		one("Town", "eastasia-base", 18, 8, 133, 2.1, nil, true),
+		one("Town", "eastasia-roof", 19, 8, 133, 11, nil, true))
 	SIG.osaka = cat(one("Castle", "wall", 24, 0, 14), stack("Town", { "eastasia-base", "eastasia-roof", "eastasia-base", "eastasia-roof", "eastasia-base", "eastasia-roof" }, 13, 0, 0))
 	-- [에도] 같은 일본 문화권이라도 오사카의 성곽 윤곽과 복제하지 않고 원본 승인 모델의 배치를 달리한다.
 	SIG.edo = cat(stack("Town", { "eastasia-base", "eastasia-roof", "eastasia-base", "eastasia-roof" }, 12, -6, 0),
@@ -4390,7 +4393,7 @@ local function placeSignature(folder, info)
 			-- 이스탄불 3단계에는 돔 경관과 첨탑 기단만 드러낸다.
 			if info.portId == "istanbul" and sceneLevel == 3 and e.kind == "Castle" and e.y > 0 then continue end
 			-- 부산은 3단계에 양쪽 성벽을 세우고 4단계에 중앙 문루를 완성한다.
-			if info.portId == "busan" and sceneLevel == 3 and index > 2 then break end
+			if (info.portId == "busan" or info.portId == "nagasaki") and sceneLevel == 3 and index > 2 then break end
 			local groupKey = tostring(e.dx) .. ":" .. tostring(e.dz)
 			local variation = visualGroups[groupKey]
 			if not variation then
@@ -9083,6 +9086,12 @@ function PortScene.build(info, onFacility)
 					local headland = importedModel(folder, "Town", "rock-wide",
 						Vector3.new(x + (if side > 0 then 11 * i else 0), 0.6, z), 28 + i * 5, false)
 					if headland then headland.Name = "BusanCoastalHeadland" end
+				elseif info.portId == "nagasaki" then
+					-- 양쪽 능선의 길이와 높이를 다르게 배치해 가운데 입항 수로를 비운다.
+					local ridge = importedModel(folder, "Town", "rock-wide",
+						Vector3.new(x + (if side > 0 then 22 * i else 0), 0.7, z),
+						if side > 0 then 30 + i * 7 else 20 + i * 4, false)
+					if ridge then ridge.Name = "NagasakiBayRidge" end
 				elseif form == "hill" or form == "strait" then
 					importedModel(folder, "Town", "rock-wide", Vector3.new(x, 0.9, z), 24 + i * 3, false)
 				elseif form == "bay" and i ~= 2 then
