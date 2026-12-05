@@ -124,16 +124,17 @@ def maintenance_ready(repo):
             return 0
         result = {"items": [{"number": n} for n in dict.fromkeys(numbers)]}
     else:
-        search = {"q": f"repo:{repo} is:pr is:open base:main draft:false author:hans1177", "sort": "updated", "order": "desc", "per_page": 100}
+        page_size = 10
+        search = {"q": f"repo:{repo} is:pr is:open base:main draft:false author:hans1177", "sort": "updated", "order": "desc", "per_page": page_size}
         rc, result = gh(f"search/issues?{urlencode(search)}")
         if rc or result.get("incomplete_results") or not isinstance(result.get("items"), list):
             print("MAINTENANCE_AUTO_MERGE=SEARCH_UNVERIFIED")
             return 1
-        # 최근 100건 뒤의 후보도 기존 10분 정기 회차마다 한 페이지씩 우선 확인한다.
-        # 한 회차의 검색 비용은 두 페이지로 제한하고 이벤트 후보 및 병합 권한은 그대로 유지한다.
+        # 최근 10건과 순환 10건만 확인하여 등록기와 공유하는 API 한도를 보호한다.
+        # 기존 10분 정기 회차에서 모든 검색 가능 페이지를 순환한다.
         total = result.get("total_count")
-        if type(total) is int and total > 100 and len(result["items"]) == 100:
-            pages = min(10, (total + 99) // 100)
+        if type(total) is int and total > page_size and len(result["items"]) == page_size:
+            pages = min(100, (total + page_size - 1) // page_size)
             page = 2 + (int(time.time()) // 600) % (pages - 1)
             rc, older = gh(f"search/issues?{urlencode(dict(search, page=page))}")
             if not rc and not older.get("incomplete_results") and isinstance(older.get("items"), list):

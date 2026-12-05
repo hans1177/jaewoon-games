@@ -2073,7 +2073,8 @@ test('Mare exploration preserves combat rules while preserving noncombat party a
   assert.match(field,/wbtn:SetAttribute\("WeaponSecondaryId", reserveWeapon\.id\)/);
   assert.match(field,/wpn, reserveWeapon = reserveWeapon, wpn/);
   assert.doesNotMatch(field,/chooseBtn\.Name = "FieldWeaponSelect"/);
-  assert.match(field,/equipFieldWeapon\(player\.Character, wpn\)/);
+  assert.match(field,/FieldScene\.equipFieldWeapon\(player\.Character, wpn, nil, nil, rank\)/);
+  assert.match(field,/wpn, reserveWeapon = reserveWeapon, wpn[\s\S]*?local rank = practice and practice\.rank or 1[\s\S]*?FieldScene\.equipFieldWeapon\(player\.Character, wpn, nil, nil, rank\)/);
   assert.match(field,/if finished or not folder\.Parent then return \{ finish = finish, cancelled = true \} end/);
   assert.match(field,/local created, model = pcall\(Pose\.createR15, folder, pos,/);
   assert.match(client,/startOk and type\(startResult\) == "table" and startResult\.cancelled == true/);
@@ -3931,6 +3932,45 @@ test('문화권 데이터셋 수급은 기존 보관 경로에서 CC0와 동일 
   assert.ok(residentCollector.includes('OBJAVERSE_BUILDING_HELD_ONLY'));
   assert.ok(workflow.includes('HISTORICAL_BUILDING_REFERENCE_ONLY'));
   assert.ok(code.includes('MARE_BUILDING_PRIORITY_PROP_DOWNLOAD_DEFERRED'));
+  // 기존 수집 경로에서 건축 수요가 실제로 있을 때만 모션 예약을 제외한다.
+  execFileSync('python3',['-c', [
+    'import ast,re,types',
+    'tree=ast.parse(open("tools/devloop/assets_wanted.py",encoding="utf-8").read())',
+    'fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="animal_source_practice")',
+    'focus=next(n for n in fn.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=="building_focus" for t in n.targets))',
+    'guard=next(n.test for n in fn.body if isinstance(n,ast.If) and "not building_focus" in ast.unparse(n.test))',
+    'for source_only,targets,expected in [(True,{"korea_house_1":"Town"},True),(True,{"london_bld_dock":"Town"},True),(True,{"human_walk":"Motion"},False),(False,{"korea_house_1":"Town"},False)]:',
+    ' ns=dict(re=re,source_only=source_only,scene_targets=targets,report={"downloadAttempts":0})',
+    ' exec(compile(ast.Module(body=[focus],type_ignores=[]),"<focus>","exec"),ns)',
+    ' assert ns["building_focus"]==expected',
+    ' assert eval(compile(ast.Expression(guard),"<guard>","eval"),ns)==(source_only and not expected)',
+    'collector=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="collect_resident_objaverse")',
+    'restriction=next(n for n in collector.body if isinstance(n,ast.If) and isinstance(n.test,ast.Call) and isinstance(n.test.func,ast.Attribute) and n.test.func.attr=="get" and n.test.args and isinstance(n.test.args[0],ast.Constant) and n.test.args[0].value=="buildingSourceFocus")',
+    'filter_assignment=restriction.body[0]',
+    'for focus_on in (True,False):',
+    ' ns=dict(report={"buildingSourceFocus":focus_on},scene_targets={"korea_house_1":"Town","outfit_korea_coat_male":"People"},targets=(("korea_house_1","house","x"),("outfit_korea_coat_male","coat","x")))',
+    ' node=ast.If(test=restriction.test,body=[filter_assignment],orelse=[])',
+    ' exec(compile(ast.fix_missing_locations(ast.Module(body=[node],type_ignores=[])),"<filter>","exec"),ns)',
+    ' assert len(ns["targets"])==(1 if focus_on else 2)',
+  ].join('\n')],{stdio:'pipe'});
+  assert.ok(code.includes('if building_picks or building_focus:'));
+
+  // 공용 시설은 항구 수만큼 원본을 재수집하지 않는다. 고유 경관 및 공방은 유지한다.
+  execFileSync('python3',['-c', [
+    'import ast',
+    'tree=ast.parse(open("tools/devloop/assets_wanted.py",encoding="utf-8").read())',
+    'fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="scene_source_targets")',
+    'start=next(i for i,n in enumerate(fn.body) if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=="shared_facility_slots" for t in n.targets))',
+    'block=ast.Module(body=fn.body[start:start+4],type_ignores=[])',
+    'for culture in ({}, {"britain":["britain_bld_well","britain_bld_market_stalls","britain_bld_mill"]}):',
+    ' targets={"london_bld_well":"Town","london_bld_mill":"Town","london_bld_market_stalls":"Town","london_landmark_full":"Town","london_workshop_coal":"Town","britain_bld_well":"Town"}',
+    ' ns=dict(culture_assets=culture,port_assets={"london":{k:1 for k in targets if k.startswith("london_")}},outstanding=targets.copy(),progress={})',
+    ' exec(compile(block,"<shared-facilities>","exec"),ns)',
+    ' assert ns["progress"]["sharedFacilityPortSlotsDeferred"]==(3 if culture else 0)',
+    ' assert ("london_bld_well" in ns["outstanding"])== (not culture)',
+    ' assert all(k in ns["outstanding"] for k in ("britain_bld_well","london_landmark_full","london_workshop_coal"))',
+  ].join('\n')],{stdio:'pipe'});
+
   execFileSync('python3',['-c', [
     'import ast,re',
     'tree=ast.parse(open("tools/devloop/assets_wanted.py",encoding="utf-8").read())',
@@ -4095,7 +4135,10 @@ test('Mare Dropbox model proof keeps verified CC0 derivation and rejects missing
     '    assert check("Town",name,data,raw)[1]=="MODEL_TRUSTED_REVIEW_REQUIRED"',
     '    trusted.write_bytes(raw); assert check("Town",name,data,raw)==(proof,None)',
     '    assert check("Town",name,data+b"x",raw)[1]=="MODEL_PROOF_HASH_OR_SIZE"',
-    '    assert check("Town",name,data,json.dumps({**proof,"visualQualityApproved":False}).encode())[1]=="MODEL_TRUSTED_REVIEW_REQUIRED"',
+    '    stale={**proof,"visualQualityApproved":False}',
+    '    assert check("Town",name,data,json.dumps(stale).encode())==(proof,None)',
+    '    trusted.write_bytes(json.dumps(stale).encode()); assert check("Town",name,data,raw)[1]=="MODEL_TRUSTED_REVIEW_REQUIRED"',
+    '    trusted.write_bytes(raw); assert check("Town",name,data,json.dumps({**proof,"modification":"different"}).encode())[1]=="MODEL_TRUSTED_REVIEW_REQUIRED"',
     '    parent.write_bytes(b"changed"); assert check("Town",name,data,raw)[1]=="MODEL_PARENT_HASH"',
     '    owner={**proof,"license":"PROJECT_ORIGINAL_ART","source":"owner-directed-original-resident-appearance","ownerDirective":"2026-11-30","projectOriginal":True,"r15FitQa":"PASS","registrationStatus":"APPROVED_SOURCE_VISUAL_FIT"}',
     '    assert check("Town",name,data,json.dumps(owner).encode())[1]=="MODEL_ORIGINAL_EXCEPTION_REQUIRED"',
@@ -4258,7 +4301,7 @@ test('Mare Dropbox retains resident proof after registrar refusal and retries th
   'with tempfile.TemporaryDirectory() as temp:',
   '    root=Path(temp); prefix="/Vibe2Transfer/inbox"; game=root/"game"; (game/"docs/assets").mkdir(parents=True)',
   '    approved=root/"approved.json"; approved.write_text("{}"); state=root/"state.json"',
-  '    name="acc_test_hat.glb"; model=prefix+"/People/"+name; side=prefix+"/People/acc_test_hat.license.json"; data={model:b"model",side:b"proof"}; calls=[]; moves=[]',
+  '    name="acc_test_hat.glb"; model=prefix+"/People/"+name; side=prefix+"/People/acc_test_hat.license.json"; data={model:b"model",side:b"{}"}; calls=[]; moves=[]',
   '    class Input:',
   '        def __init__(self,folder): pass',
   '        def list(self): return [{"path_display":p,"content_hash":hashlib.sha256(v).hexdigest()} for p,v in data.items()]',
@@ -4272,9 +4315,9 @@ test('Mare Dropbox retains resident proof after registrar refusal and retries th
   '        target.unlink(); meta.unlink(); return types.SimpleNamespace(returncode=0,stdout="",stderr="")',
   '    ns.update(Local=Input,STATE=str(state),APPROVED=str(approved),ROOT_FOLDER=prefix,GAME=str(game),REPO=str(root),IMAGE_KINDS=set(),MODEL_KINDS={"People"},NAME=re.compile(r"^[a-z0-9_]+[.]glb$"),MAX_MODEL=1024,MAX_PROOF=1024,repo_hashes=lambda:{},check_model=lambda fn,raw,kind:((fn,raw),None),check_model_proof=lambda *args:({},None),MODEL_NOTES={},log=lambda *args:None,subprocess=types.SimpleNamespace(run=register))',
   '    sys.argv=["dropbox_inbox.py","--local",temp]; ns["main"]()',
-  '    assert json.loads(state.read_text())["files"][model]["status"]=="pending_model_proof" and calls==[b"proof"] and not moves',
+  '    assert json.loads(state.read_text())["files"][model]["status"]=="pending_model_proof" and calls==[b"{}"] and not moves',
   '    assert not (game/"assets/inbox/People"/name).exists()',
-  '    ns["main"](); assert json.loads(state.read_text())["files"][model]["status"]=="accepted" and calls==[b"proof",b"proof"]',
+  '    ns["main"](); assert json.loads(state.read_text())["files"][model]["status"]=="accepted" and calls==[b"{}",b"{}"]',
   '    assert [p for p,_ in moves]==[model,side]',
   '    ns["main"](); assert len(calls)==2',
   'print("MARE_DROPBOX_REGISTRAR_RETRY_PASS")'

@@ -731,6 +731,20 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
         return (row.get("assetType") == "Model" and re.fullmatch(r"[1-9][0-9]*", asset_id) is not None
                 and row.get("usePermissionGranted") is True)
     outstanding = {asset: kind for asset, kind in targets.items() if not registered(asset, kind)}
+    # 공용 시설은 항구별 슬롯 수가 신규 원본 수가 아니다. 기존 문화권 대체 경로를 우선한다.
+    shared_facility_slots = ("bld_well", "bld_market_stalls", "bld_mill")
+    shared_facility_deferred = 0
+    if culture_assets:
+        for port, assets in port_assets.items():
+            for slot in shared_facility_slots:
+                asset = port + "_" + slot
+                if asset in assets and outstanding.get(asset) == "Town":
+                    outstanding.pop(asset)
+                    shared_facility_deferred += 1
+    if progress is not None:
+        progress["sharedFacilityPortSlotsDeferred"] = shared_facility_deferred
+        progress["sharedFacilitySourcePolicy"] = "CULTURE_COMMON_FIRST_PORT_SPECIFIC_OPTIONAL"
+
     # 이미 존재하는 리그/동작은 중복 확보하지 않고, 미검사 원본은 검증 대기로 구분한다.
     motion_rows = []
     for name, sources in animal_motion.items():
@@ -1322,6 +1336,10 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
         index_start = (slot * 3) % len(building_targets)
         targets = tuple((building_targets + building_targets)[index_start:index_start+min(3,len(building_targets))])
         print("MARE_BUILDING_DATASET_PRIORITY", ",".join(row[0] for row in targets))
+    if report.get("buildingSourceFocus"):
+        targets = tuple(row for row in targets if scene_targets.get(row[0]) == "Town")
+        if not targets:
+            return
     held_uids = set()
     held_hashes = set()
     for held_directory in (directory, town_directory):
@@ -2619,8 +2637,19 @@ def animal_source_practice():
     report["newOriginals"] = []
     report["downloadAttempts"] = restore_attempts
     report["publisherSearchState"] = "NOT_REQUESTED"
-    # 정기 원본 수집에서 모션에 최대 한 자리 예약. 기존 전 분야 총 3건 상한 유지.
-    if report["downloadAttempts"] < 3 and any(arg.startswith("--source-only-report=") for arg in sys.argv):
+    # 오너 건축물 우선 수급: 실제 지시서의 미등록 건축 슬롯이 남으면 정기 원본 수집을 건축에 집중한다.
+    report["portImplementation"] = {}
+    report["battleImplementation"] = {}
+    scene_targets = scene_source_targets(registry, report["portImplementation"], report["battleImplementation"])
+    source_only = any(arg.startswith("--source-only-report=") for arg in sys.argv)
+    building_focus = source_only and any(kind == "Town" and re.search(
+        r"_(?:house_[123]|landmark_(?:base|full)|bld_[a-z0-9_]+|(?:trade|tavern|scholar|bank|guild|diplomacy|harbor)_[123]|signature_[123]|workshop_[a-z0-9_]+)$", key)
+        for key, kind in scene_targets.items())
+    report["buildingSourceFocus"] = building_focus
+    if building_focus:
+        print("MARE_BUILDING_PRIORITY_MOTION_DOWNLOAD_DEFERRED")
+    # 건축 부족분이 없으면 기존 모션 순환 수집을 재개한다. 전체 3건 상한은 유지한다.
+    if report["downloadAttempts"] < 3 and source_only and not building_focus:
         import http.client
         import time
         motion_key = None
@@ -2704,10 +2733,7 @@ def animal_source_practice():
                 struct.error, http.client.HTTPException, subprocess.SubprocessError):
             report["rejected"].append({"name":motion_key or "mesh2motion","state":"PINNED_MOTION_SOURCE_RETRY"})
             print("MARE_MESH2MOTION_SOURCE_RETRY",motion_key or "inventory")
-    # 일반 자산 등록이나 5분 원본 탐색에서도 같은 지시서 장부를 갱신한다.
-    report["portImplementation"] = {}
-    report["battleImplementation"] = {}
-    scene_targets = scene_source_targets(registry, report["portImplementation"], report["battleImplementation"])
+    # 일반 자산 등록이나 5분 원본 탐색에서도 앞서 읽은 같은 지시서 장부를 사용한다.
     studio_priority = set()
     studio_file = next((arg.split("=", 1)[1] for arg in sys.argv if arg.startswith("--studio-report=")), "")
     studio_run = next((arg.split("=", 1)[1] for arg in sys.argv if arg.startswith("--studio-run=")), "")
@@ -2945,7 +2971,19 @@ def animal_source_practice():
             continue
         match = re.fullmatch(r"[a-z0-9_]+_bld_([a-z0-9_]+)", asset)
         if match and match.group(1) not in ("house", "building", "tower", "wall", "gate"):
-            role_targets.setdefault(match.group(1), []).append(asset)
+            role = match.group(1)
+            # 제작자 이름의 정확한 시설 동의어만 원본 가공 후보로 사용한다.
+            aliases = {"well": ("water_well", "village_well", "covered_well"),
+                       "market_stalls": ("market_stall", "market_stand"),
+                       "mill": ("grain_mill", "flour_mill", "windmill", "watermill")}
+            for name in (role, *aliases.get(role, ())):
+                role_targets.setdefault(name, []).append(asset)
+        workshop = re.fullmatch(r"[a-z0-9_]+_workshop_([a-z0-9_]+)", asset)
+        if workshop:
+            goods = workshop.group(1)
+            # 특산품 이름이 일치하는 공방만 검색한다. 일반 주택/공방은 대용하지 않는다.
+            for name in ("workshop_" + goods, goods + "_workshop"):
+                role_targets.setdefault(name, []).append(asset)
     # [자연 부품] 완성 지시서 ID와 제작자 부품명은 다르다. 실제 지시서 본문의 역할만 연결한다.
     # 공통 프롬프트(재질·출처 설명)는 검색에서 제외하고 지역 전용 모델로 승인하지 않는다.
     component_patterns = {
@@ -3055,9 +3093,9 @@ def animal_source_practice():
         if not options:
             continue
         common_options = [asset for asset in options if asset in common_missing]
-        # 공유 원본 후보를 우선 확보하되 매 회차 전체 분야 순환과 3건 상한을 유지한다.
+        # 공용 원본 우선. 실측 누락 항구는 공용 원본이 없는 다른 역할에 우선권을 준다.
         observed_options = [asset for asset in options if asset in studio_priority]
-        options = observed_options or common_options or options
+        options = common_options or observed_options or options
         target = options[slot % len(options)]
         scene_catalog[target] = {**entry, "matchMode": ("BRIEF_SCENE_COMPONENT_CANDIDATE_ONLY" if is_component
                                                         else "BRIEF_BUILDING_ROLE_CANDIDATE_ONLY"),
@@ -3117,9 +3155,9 @@ def animal_source_practice():
     # 건축 후보가 있으면 해당 회차의 다운로드를 실제 건물부터 채운다.
     building_picks = [(scene, name) for scene, name in primary + extra
                       if scene and scene_targets.get(name) == "Town"
-                      and re.search(r"_(?:house_[123]|landmark_(?:base|full)|bld_(?:warehouse|tavern|trade|bank|guild|scholar|shipyard|harbor|mill))$", name)
+                      and re.search(r"_(?:house_[123]|landmark_(?:base|full)|bld_(?:warehouse|tavern|trade|bank|guild|scholar|shipyard|harbor|well|market_stalls|mill|bakery|smithy|carpenter|pottery|textile)|workshop_[a-z0-9_]+)$", name)
                       and scene_catalog[name].get("matchMode") != "BRIEF_SCENE_COMPONENT_CANDIDATE_ONLY"]
-    if building_picks:
+    if building_picks or building_focus:
         primary = sorted(building_picks, key=lambda pair: 0 if pair[1] in common_missing else 1)
         extra = []
     # 같은 제작자 원본으로 다운로드 한도를 중복 소비하지 않는다.
