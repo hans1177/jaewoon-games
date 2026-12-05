@@ -1,7 +1,7 @@
 {
   "license": "CC0-1.0",
   "author": "Mare Essentia original architectural modelling; Kenney",
-  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "source": "https://github.com/hans1177/jaewoon-games/blob/a84e2996e82eb5b15fe1adf4c60efbb6cac1ca1b/roblox-games/mare-essentia/assets/inbox-hold/Town/london_palace.glb",
   "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
   "derived": true,
   "originalFiles": [
@@ -55,7 +55,7 @@
   "registrationApproved": false,
   "visualQualityApproved": false,
   "actualRobloxRuntimeVerified": false,
-  "registration": "PENDING_EXISTING_CANONICAL_REVIEW",
+  "registration": "HOLD_NONAPPROVED_ORIGINAL_BUILDING_GEOMETRY",
   "derivedParent": {
     "path": "roblox-games/mare-essentia/assets/inbox-hold/Town/london_palace.glb",
     "ref": "044ec557e55323b70a22202e266431995b661249",
@@ -97,5 +97,18 @@
     "roof roughness"
   ],
   "previousRepairRevision": "7e3f20e12ac1e99c7c3091d947df1f6bbfb560a4",
-  "previousRepairSha256": "dec0d9727d267e639e8a97acf5de1f3efa73e0451486ec8dedd9f8b71226487c"
+  "previousRepairSha256": "dec0d9727d267e639e8a97acf5de1f3efa73e0451486ec8dedd9f8b71226487c",
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "registrationReview": {
+    "decision": "REJECT_FOR_REGISTRATION",
+    "reason": "Independent generated architectural geometry is outside the game-specific approved original appearance exception. Garden and flag source provenance applies only to those retained parts. Source-based alternate also lacks a role-appropriate verified palace main hall. Preserve bytes in existing hold area only.",
+    "policy": [
+      "AGENTS.md",
+      "roblox-games/mare-essentia/docs/RULES.md",
+      "roblox-games/mare-essentia/docs/BUILDINGS_BY_REGION.md"
+    ],
+    "reviewedSha256": "e879257888541f2033665b9b2ccbed7e9ec2ca00ba19a9e9d6a823fb69a7212d",
+    "alternateCandidate": "assets/inbox-hold/london_palace.glb",
+    "sourceRevision": "a06fbcf46c82c83b3165a05cfef66d5c843f2d46"
+  }
 }
