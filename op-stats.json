@@ -120,18 +120,18 @@
    "qualityGainSum": -13.4
   },
   "bevel:strong": {
-   "n": 161,
-   "gainSum": 2,
+   "n": 162,
+   "gainSum": -31.8,
    "keep": 60,
    "improved": 28,
    "broken": 0,
    "fail": {
     "TOO_SIMILAR": 63,
     "DARKENED": 5,
-    "REGRESSED": 33
+    "REGRESSED": 34
    },
-   "qualityTrials": 119,
-   "qualityGainSum": -42.2
+   "qualityTrials": 120,
+   "qualityGainSum": -76
   },
   "hue_shift:strong": {
    "n": 159,
@@ -149,18 +149,18 @@
    "qualityGainSum": -0.5
   },
   "outline:strong": {
-   "n": 1303,
-   "gainSum": 10782.3,
+   "n": 1304,
+   "gainSum": 10781.6,
    "keep": 413,
    "improved": 385,
    "broken": 0,
    "fail": {
-    "DARKENED": 735,
+    "DARKENED": 736,
     "DETAIL_LOST": 150,
     "REGRESSED": 5
    },
-   "qualityTrials": 952,
-   "qualityGainSum": 1498
+   "qualityTrials": 953,
+   "qualityGainSum": 1497.3
   },
   "saturate_contrast:strong": {
    "n": 167,
@@ -1059,16 +1059,16 @@
    "qualityGainSum": 10.5
   },
   "outline:soft": {
-   "n": 1490,
-   "gainSum": 4775.5,
+   "n": 1488,
+   "gainSum": 4772,
    "keep": 587,
    "improved": 584,
    "broken": 0,
    "fail": {
-    "DARKENED": 901,
+    "DARKENED": 899,
     "DETAIL_LOST": 2
    },
-   "qualityTrials": 1345,
+   "qualityTrials": 1343,
    "qualityGainSum": 1788.2
   },
   "bevel:soft": {
@@ -1178,16 +1178,16 @@
    "qualityGainSum": 17.7
   },
   "bevel:strong": {
-   "n": 655,
-   "gainSum": 1049.4,
-   "keep": 648,
-   "improved": 516,
+   "n": 654,
+   "gainSum": 1047.6,
+   "keep": 647,
+   "improved": 515,
    "broken": 0,
    "fail": {
     "DARKENED": 7
    },
-   "qualityTrials": 628,
-   "qualityGainSum": 966.1
+   "qualityTrials": 627,
+   "qualityGainSum": 964.3
   },
   "kitbash:strong": {
    "n": 64,
@@ -1270,9 +1270,9 @@
    "qualityGainSum": 49.4
   },
   "noise_displace:soft": {
-   "n": 1616,
-   "gainSum": 2619.4,
-   "keep": 1540,
+   "n": 1615,
+   "gainSum": 2619,
+   "keep": 1539,
    "improved": 568,
    "broken": 0,
    "fail": {
@@ -1280,8 +1280,8 @@
     "REGRESSED": 3,
     "DETAIL_LOST": 1
    },
-   "qualityTrials": 1512,
-   "qualityGainSum": 2017.2
+   "qualityTrials": 1511,
+   "qualityGainSum": 2016.8
   },
   "wear:soft": {
    "n": 86,
