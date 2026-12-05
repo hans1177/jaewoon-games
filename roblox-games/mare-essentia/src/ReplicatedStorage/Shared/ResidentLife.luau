@@ -272,7 +272,7 @@ end
 
 -- [실행 행동] 실제 일정 칸의 진행률로 준비→수행→마무리를 결정한다.
 -- localWalk는 검증된 근거리 발판을 왕복하는 비율이다. 새 이동 경로를 여기서 만들지 않는다.
-function L.activityAt(row, roster, progress: number, localWalk: boolean, weather: string?)
+function L.activityAt(row, roster, progress: number, localWalk: boolean, weather: string?, neighborVisit: boolean?)
 	local p = math.clamp(progress or 0, 0, 1)
 	roster = roster or { "look" }
 	local kind = roster[math.min(#roster, math.floor(p * #roster) + 1)] or "look"
@@ -281,7 +281,12 @@ function L.activityAt(row, roster, progress: number, localWalk: boolean, weather
 		local carrying = table.find(roster, "carry") ~= nil
 		local patrol = table.find(roster, "patrol") ~= nil
 		local stroll = row.routine == "stroll" or (row.routine == "leisure" and table.find(roster, "look") ~= nil)
-		if carrying then
+		if neighborVisit and (row.routine == "rest" or row.routine == "chores") then
+			if p < 0.30 then kind, travel = "walk", p / 0.30
+			elseif p < 0.62 then kind, travel = if p < 0.42 then "wave" else "talk", 1
+			elseif p < 0.94 then kind, travel = "walk", 1 - (p - 0.62) / 0.32
+			else kind = "look" end
+		elseif carrying then
 			if p < 0.13 then kind = "lift"
 			elseif p < 0.40 then kind, travel = "carry", (p - 0.13) / 0.27
 			elseif p < 0.62 then kind, travel = "stack", 1
@@ -299,6 +304,25 @@ function L.activityAt(row, roster, progress: number, localWalk: boolean, weather
 	elseif kind == "talk" or kind == "gossip" or kind == "listen" or kind == "wave" or kind == "nod" then intent = "chat"
 	elseif kind == "cheer" or kind == "clap" or kind == "dance" then intent = "celebrate" end
 	return kind, travel, intent
+end
+
+-- [이웃 관계] 실제 만남만 기억한다. 항구 화면 세션의 주민별 최대 6명, 저장·경제 변경 없음.
+function L.rememberMeeting(memory, key, now: number)
+	local known = memory[key]
+	if known and now - known.last < 30 then return known.score, false end
+	if not known then
+		local count, oldestKey, oldestAt = 0, nil, math.huge
+		for id, value in memory do
+			count += 1
+			if value.last < oldestAt then oldestKey, oldestAt = id, value.last end
+		end
+		if count >= 6 and oldestKey ~= nil then memory[oldestKey] = nil end
+		known = { score = 0, last = now }
+		memory[key] = known
+	end
+	known.last = now
+	known.score = math.min(8, known.score + 1)
+	return known.score, true
 end
 
 -- 욕구가 바닥이면 하던 일을 잠깐 멈추고 채운다(심즈의 욕구 행동)
