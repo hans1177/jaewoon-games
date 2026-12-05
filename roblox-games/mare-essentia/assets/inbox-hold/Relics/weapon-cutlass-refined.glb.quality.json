@@ -1,0 +1,367 @@
+{
+  "sourceSha256": "ad3bde4e2e38c70b3ca722fe53341fe1b1fbe6c36bad29a4242d32ae961be6ed",
+  "attempts": [
+    {
+      "candidateSha256": "e45473299a6bc3dc768b22385e2a25826ddcf1ed5ef711d513f7645d82e603b0",
+      "views": [
+        {
+          "view": "front",
+          "before": {
+            "score": 43.55788396978598,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.38810039215686265,
+            "detail": 0.04917645824590852,
+            "harsh": 0.0015998741082668905
+          },
+          "after": {
+            "score": 41.12508512502778,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.3217011764705884,
+            "detail": 0.051432018464120856,
+            "harsh": 0.001521191775073437
+          },
+          "silhouetteIoU": 0.9999748415014592,
+          "rgbDelta": 0.07502219512271326,
+          "safe": true,
+          "gain": -2.432798844758203
+        },
+        {
+          "view": "side",
+          "before": {
+            "score": 66.87374855095374,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.5667717647058824,
+            "detail": 0.18358098851301508,
+            "harsh": 0.008430814627463378
+          },
+          "after": {
+            "score": 66.2224681209822,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.5430404705882355,
+            "detail": 0.17978712193065655,
+            "harsh": 0.00800927389609021
+          },
+          "silhouetteIoU": 0.994740796393689,
+          "rgbDelta": 0.04870416444523428,
+          "safe": true,
+          "gain": -0.6512804299715356
+        },
+        {
+          "view": "back",
+          "before": {
+            "score": 25.771095272247184,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.17046823529411764,
+            "detail": 0.05063058811190645,
+            "harsh": 0.00453603922494035
+          },
+          "after": {
+            "score": 29.691620157226733,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.2095764705882352,
+            "detail": 0.05089278691103595,
+            "harsh": 0.0057421537009360495
+          },
+          "silhouetteIoU": 0.9999245548737552,
+          "rgbDelta": 0.061032808284401247,
+          "safe": true,
+          "gain": 3.9205248849795495
+        },
+        {
+          "view": "left",
+          "before": {
+            "score": 69.66149506346967,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.5452760784313726,
+            "detail": 0.3982470280072537,
+            "harsh": 0.011283497884344146
+          },
+          "after": {
+            "score": 69.70380818053597,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.48289882352941166,
+            "detail": 0.3947209349183961,
+            "harsh": 0.009873060648801129
+          },
+          "silhouetteIoU": 0.990189083125223,
+          "rgbDelta": 0.06406229578842886,
+          "safe": true,
+          "gain": 0.04231311706629981
+        },
+        {
+          "view": "frontLeft",
+          "before": {
+            "score": 48.72517962116264,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.486905882352941,
+            "detail": 0.07919660352710646,
+            "harsh": 0.004474199869366427
+          },
+          "after": {
+            "score": 49.372305682560416,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.43683815686274513,
+            "detail": 0.08282168517308948,
+            "harsh": 0.004049640757674723
+          },
+          "silhouetteIoU": 0.9995957585745825,
+          "rgbDelta": 0.07030224437604736,
+          "safe": true,
+          "gain": 0.6471260613977776
+        },
+        {
+          "view": "frontRight",
+          "before": {
+            "score": 49.674893289258314,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.4449215686274509,
+            "detail": 0.08456625694020989,
+            "harsh": 0.004140055842613691
+          },
+          "after": {
+            "score": 50.250168490644754,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.3715214117647059,
+            "detail": 0.08774350909849482,
+            "harsh": 0.0034981867197278475
+          },
+          "silhouetteIoU": 0.999358798204635,
+          "rgbDelta": 0.07693491410211095,
+          "safe": true,
+          "gain": 0.5752752013864395
+        },
+        {
+          "view": "backLeft",
+          "before": {
+            "score": 46.83305106842241,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.3176290196078431,
+            "detail": 0.08688701099546478,
+            "harsh": 0.004502593885608013
+          },
+          "after": {
+            "score": 44.28853927742261,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.2955184313725491,
+            "detail": 0.08525563639922999,
+            "harsh": 0.006101340989918105
+          },
+          "silhouetteIoU": 0.9994098462494176,
+          "rgbDelta": 0.05638481814074875,
+          "safe": true,
+          "gain": -2.544511790999799
+        },
+        {
+          "view": "backRight",
+          "before": {
+            "score": 47.343970493906355,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.3637741176470588,
+            "detail": 0.07148813341885825,
+            "harsh": 0.005548428479794741
+          },
+          "after": {
+            "score": 47.596536241180246,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.3906721568627451,
+            "detail": 0.07293136626042335,
+            "harsh": 0.005548428479794741
+          },
+          "silhouetteIoU": 0.9993896856881294,
+          "rgbDelta": 0.05722420795290126,
+          "safe": true,
+          "gain": 0.25256574727389136
+        },
+        {
+          "view": "top",
+          "before": {
+            "score": 69.62962962962963,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.5397717647058823,
+            "detail": 0.35457938558713753,
+            "harsh": 0.012345679012345678
+          },
+          "after": {
+            "score": 69.59517657192076,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.5414909803921568,
+            "detail": 0.3491243181165662,
+            "harsh": 0.013494114269308067
+          },
+          "silhouetteIoU": 0.9979529170931423,
+          "rgbDelta": 0.08207139265962796,
+          "safe": true,
+          "gain": -0.0344530577088733
+        },
+        {
+          "view": "highFront",
+          "before": {
+            "score": 36.85461010200749,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.2642564705882352,
+            "detail": 0.05993637471233248,
+            "harsh": 0.0019967510491403816
+          },
+          "after": {
+            "score": 40.191844278634704,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.2882203921568628,
+            "detail": 0.06528360633545417,
+            "harsh": 0.0018275348585352646
+          },
+          "silhouetteIoU": 0.9997074882995319,
+          "rgbDelta": 0.10152403451925542,
+          "safe": true,
+          "gain": 3.337234176627213
+        },
+        {
+          "view": "highBack",
+          "before": {
+            "score": 46.6425888960314,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.3934864313725483,
+            "detail": 0.06766586595391955,
+            "harsh": 0.006631254863484115
+          },
+          "after": {
+            "score": 46.80634029163988,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.43085694117646817,
+            "detail": 0.06861318807727441,
+            "harsh": 0.006698920729438035
+          },
+          "silhouetteIoU": 0.9998375199038118,
+          "rgbDelta": 0.06333462488826351,
+          "safe": true,
+          "gain": 0.16375139560847884
+        },
+        {
+          "view": "lowFront",
+          "before": {
+            "score": 44.25185690664287,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.41510745098039215,
+            "detail": 0.05367313193879426,
+            "harsh": 0.004698039421537493
+          },
+          "after": {
+            "score": 44.370226503241376,
+            "dark": 0.0,
+            "bright": 7.873809086375686e-05,
+            "contrast": 0.4337074509803921,
+            "detail": 0.05432928269599223,
+            "harsh": 0.004540563239809978
+          },
+          "silhouetteIoU": 0.9999497424299535,
+          "rgbDelta": 0.01944612388719466,
+          "safe": true,
+          "gain": 0.11836959659850521
+        }
+      ],
+      "eligible": true,
+      "meanGain": 0.2828430047916453,
+      "worstGain": -2.544511790999799,
+      "minSilhouetteIoU": 0.990189083125223
+    }
+  ],
+  "selected": "e45473299a6bc3dc768b22385e2a25826ddcf1ed5ef711d513f7645d82e603b0",
+  "decision": "NUMERIC_CANDIDATE_ONLY",
+  "visualQa": "UNVERIFIED",
+  "nativeVisualQa": "UNVERIFIED",
+  "repairHistory": [],
+  "repairStop": "NOT_REQUESTED",
+  "reviewEvidence": {
+    "scope": "LOCAL_SOURCE_RENDER_ONLY",
+    "sourceSha256": "ad3bde4e2e38c70b3ca722fe53341fe1b1fbe6c36bad29a4242d32ae961be6ed",
+    "candidateSha256": "e45473299a6bc3dc768b22385e2a25826ddcf1ed5ef711d513f7645d82e603b0",
+    "views": [
+      {
+        "view": "front",
+        "file": "compare_front.png",
+        "sha256": "b345e640d3c83d861f9ce622c0f3076a90ad9a99a2a8ef19141362e9afd44f3a"
+      },
+      {
+        "view": "side",
+        "file": "compare_side.png",
+        "sha256": "40680929f928e2444eb963aadf874729cd35aa6cf3107d222ef9f744df818d27"
+      },
+      {
+        "view": "back",
+        "file": "compare_back.png",
+        "sha256": "92b11d7be0208c8986ea6da7031904680e68f63ae86d738d39c990afa061bb68"
+      },
+      {
+        "view": "left",
+        "file": "compare_left.png",
+        "sha256": "0d2822d258d31a159ae9dd1f2e07b01ec6c7ecc58b6bdda0f0e3e0dfc324e871"
+      },
+      {
+        "view": "frontLeft",
+        "file": "compare_frontLeft.png",
+        "sha256": "286f5515b186ebc4bde221e04f997f4e11127d78f33806068347597b4780ad35"
+      },
+      {
+        "view": "frontRight",
+        "file": "compare_frontRight.png",
+        "sha256": "6eef99933e1534fc7ba0428df23725c385a869547f498d47373db7bfe1f83761"
+      },
+      {
+        "view": "backLeft",
+        "file": "compare_backLeft.png",
+        "sha256": "5af828a5a563b7e6b350e7fb25992bde25632da46d2761b7ad9b6e7c9b95dfd5"
+      },
+      {
+        "view": "backRight",
+        "file": "compare_backRight.png",
+        "sha256": "ad8c391c8b9e1b4d0470d200e05b26b82f1fad1cf58514af74d848718fb78b19"
+      },
+      {
+        "view": "top",
+        "file": "compare_top.png",
+        "sha256": "0197c26d7f47491039cbf12e3bc233299c2c23cd29f91f1d600f95ecdd469884"
+      },
+      {
+        "view": "highFront",
+        "file": "compare_highFront.png",
+        "sha256": "904a65132559767f7b82e5389cdffa8738b6bda0a05ee31e3159595f753e60a7"
+      },
+      {
+        "view": "highBack",
+        "file": "compare_highBack.png",
+        "sha256": "ebed9d0542568e35a638c9e8c914fc90a70a548e907866c061bd38048549a9af"
+      },
+      {
+        "view": "lowFront",
+        "file": "compare_lowFront.png",
+        "sha256": "56c45ff7a594386b5accbbedc5619269958bbb726be5518888d2b005adbd1d82"
+      }
+    ],
+    "sheetSha256": "828d9313c7e721af1da11617a4b05214a357392a178b27ed28c983ad72332fd2",
+    "visualQa": "UNVERIFIED",
+    "nativeVisualQa": "UNVERIFIED",
+    "folder": "weapon-cutlass-refined.glb.review"
+  }
+}
