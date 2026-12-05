@@ -424,7 +424,7 @@ test('24h planner pins its latest-main source across optimistic queue retries an
 });
 
 test('controller pins each isolated candidate to the reserve-time main contract and never writes main directly',()=>{
-  assert(workflow.includes('git fetch --depth=1 --no-tags origin main --quiet'));
+  assert(workflow.includes('fetch --depth=1 --no-tags --progress origin "$contract_ref"'));
   assert(workflow.includes('contract_sha="$(git rev-parse FETCH_HEAD)"'));
   assert(workflow.includes('contract_sha: ${{ steps.contract.outputs.sha }}'));
   assert(workflow.includes('ref: ${{ needs.reserve.outputs.contract_sha }}'));
@@ -690,7 +690,7 @@ test('reserve preflight uses the pinned main contract and blocks broken GAME_PRI
   const end=workflow.indexOf('- name: Reserve conflict-free DAG batch');
   assert(start>=0 && end>start);
   const preflight=workflow.slice(start,end);
-  assert(preflight.includes('git fetch --depth=1 --no-tags origin main --quiet'));
+  assert(preflight.includes('fetch --depth=1 --no-tags --progress origin "$contract_ref"'));
   assert(preflight.includes('contract_sha="$(git rev-parse FETCH_HEAD)"'));
   assert(preflight.includes('GIT_LFS_SKIP_SMUDGE=1 git worktree add --detach /tmp/vibe2-main "$contract_sha"'));
   assert(preflight.includes('VIBE2_MAIN_CONTRACT_SNAPSHOT=PINNED_WORKTREE'));
@@ -766,7 +766,16 @@ test('neuron callbacks keep every ingress event and reconcile shared queue state
 
 test('reserve keeps retry budget and restores the expanded queue after durable publication',()=>{
   const reserve=workflow.slice(workflow.indexOf('\n  reserve:'),workflow.indexOf('\n  model_cache:'));
-  assert.match(reserve,/timeout-minutes: 15/);
+  assert.match(reserve,/timeout-minutes: 40/);
+  const snapshot=reserve.slice(reserve.indexOf('- name: Prepare latest main machine contract'),reserve.indexOf('- name: Compile central shared context once for worker cohort'));
+  assert(snapshot.includes('contract_ref="${requested_contract_sha:-main}"'));
+  assert(snapshot.includes('for fetch_attempt in 1 2; do'));
+  assert(snapshot.includes('timeout --kill-after=10s 14m git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=90 fetch'));
+  assert(snapshot.includes('FAILURE_STAGE=RESERVE_CONTRACT_FETCH'));
+  assert(snapshot.includes('FAILURE_STAGE=RESERVE_CONTRACT_CHECKOUT'));
+  assert(snapshot.includes('test "$contract_sha" = "$requested_contract_sha"'));
+  assert(snapshot.indexOf('VIBE2_RESERVE_CONTRACT_FETCH_DONE')<snapshot.indexOf('VIBE2_RESERVE_CONTRACT_CHECKOUT_START'));
+  assert(snapshot.indexOf('VIBE2_RESERVE_CONTRACT_CHECKOUT_DONE')<snapshot.indexOf('VIBE2_MAIN_CONTRACT_SNAPSHOT=PINNED_WORKTREE'));
   const commit=reserve.indexOf('git -C "$control_root" commit -m "vibe2: repair state and reserve parallel DAG batch [skip ci]"');
   const push=reserve.indexOf('if git -C "$control_root" push origin HEAD:vibe2-unreal-core; then',commit);
   const persisted=reserve.indexOf('test "$state_persisted" = 1',push);

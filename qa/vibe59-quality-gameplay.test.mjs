@@ -408,3 +408,23 @@ test('generated DataStore snapshot is immutable and already next-version before 
    code.indexOf('state.save.saving = true'));
  assert.ok(code.indexOf('freezeSnapshot(snapshot)')<code.indexOf('UpdateAsync(key'));
 });
+
+test('generated melee and chase reject invalid spatial distances and preserve existing state on rejection',()=>{
+ for(const row of [cases[0],cases[5]]){
+  const code=synthesizeVibe59QualityGameplay({spec:row.spec,source:row.source,sourcePath,replaceAnchor:'-- VIBE59_QUALITY_SLOT'}).source;
+  assert.match(code,/local distance = .*Magnitude/);
+  assert.match(code,/if distance ~= distance or distance == math\.huge or distance == -math\.huge or distance < 0 then return false end/);
+  const proof=verifyVibe59QualityScenarios({spec:row.spec,scenarios:[
+   scenarioSet(row)[0],
+   {name:'invalid negative distance',facts:{...row.yes,distance:-1},expectedApplied:false,expectedEffects:row.noEffect}
+  ]});
+  assert.equal(proof.pass,true);
+ }
+ const row=cases[5];
+ const proof=verifyVibe59QualityScenarios({spec:row.spec,scenarios:[
+  scenarioSet(row)[0],
+  {name:'dead target',facts:{...row.yes,targetAlive:false},expectedApplied:false,expectedEffects:row.noEffect},
+  {name:'self target',facts:{...row.yes,selfTarget:true},expectedApplied:false,expectedEffects:row.noEffect}
+ ]});
+ assert.equal(proof.pass,true);
+});

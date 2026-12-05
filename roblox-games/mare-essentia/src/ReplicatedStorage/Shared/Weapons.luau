@@ -18,6 +18,22 @@ export type Weapon = {
 
 local Weapons = {}
 
+-- [무기 숙련 정본] 필드 전투와 선장실/상태창이 같은 누적 경험치 기준을 사용한다.
+Weapons.MasteryXp = table.freeze({ 0, 8, 26, 55, 100, 170, 260, 380, 530, 720 })
+function Weapons.masteryRank(xp: number): number
+	for rank = #Weapons.MasteryXp, 2, -1 do
+		if xp >= Weapons.MasteryXp[rank] then return rank end
+	end
+	return 1
+end
+
+-- [숙련 외형] 전투 숙련 10단의 기존 경계(4단·8단)를 장식 표시용으로만 묶는다.
+-- 아이템 희귀도·능력치·저장 구조는 추가하지 않는다.
+function Weapons.masteryVisualGrade(rank: number?): number
+	local level = math.clamp(rank or 1, 1, 10)
+	return if level >= 8 then 3 elseif level >= 4 then 2 else 1
+end
+
 Weapons.List = {
 	{ id = "fist", name = "맨손 격투", motion = nil, family = "fist", ranged = false, range = 3, speed = 1.3, power = 0.8, model = nil, note = "빠른 연타·발차기, 막기 쉽다" },
 	{ id = "sword", name = "검", motion = "SWORD", family = "blade", ranged = false, range = 5, speed = 1.15, power = 1, model = "weapon-sword", note = "균형형: 베기·찌르기" },
@@ -28,6 +44,8 @@ Weapons.List = {
 	{ id = "crossbow", name = "석궁", motion = "CROSSBOW", family = "firearm", ranged = true, range = 26, speed = 1.1, power = 1.25, model = "weapon-crossbow", note = "강한 한 발, 장전이 필요" },
 	{ id = "bow", name = "활", motion = "BOW", family = "bow", ranged = true, range = 26, speed = 1.1, power = 1.25, model = "weapon-bow", note = "지역별 활의 기본형" },
 	{ id = "gun", name = "총", motion = "PISTOL", family = "firearm", ranged = true, range = 22, speed = 1.25, power = 1.1, model = nil, note = "빠른 사격, 소음으로 적이 깬다" },
+	-- [너클] 기존 맨손 전투와 동일한 규칙·모션을 사용하고 실물 외형만 별도 장착한다.
+	{ id = "knuckle", name = "너클", motion = nil, family = "fist", ranged = false, range = 3, speed = 1.3, power = 0.8, model = "weapon-knuckle", note = "맨손 격투 동작을 사용하는 장착형 무기" },
 } :: { Weapon }
 
 local byId: { [string]: Weapon } = {}
@@ -215,7 +233,7 @@ export type ActionDesign = {
 
 -- [탐험 전투: 무기별 모션·스킬 명세]
 -- 기존 피해량, 사거리, 기력, 재사용 시간은 ActionCombat/Weapons 원본을 그대로 사용한다.
--- 평타는 한 번의 입력에 한 번만 판정하고, 숙련 연타 2~3타는 기존 R15 무기 동작으로만 재생한다. 숙련도 자체는 최대 5단계다.
+-- 평타는 한 번의 입력에 한 번만 판정하고, 숙련 연타 2~3타는 기존 R15 무기 동작으로만 재생한다. 숙련도 자체는 최대 10단계다.
 Weapons.ActionDesign = {
 	fist = { basic = "잽", heavy = "승룡", sweep = "회축", heavyName = "승룡 어퍼컷", sweepName = "회전 발차기", cadence = "잽·크로스·훅·회전훅·앞차기·역돌려차기·팔꿈치·회피주먹·공중차기·회전마무리", heavyBeat = 1, sweepBeat = 2 },
 	blade = { basic = "베기", heavy = "강참", sweep = "반월", heavyName = "내려 베기", sweepName = "반월 베기", cadence = "좌베기·우베기·전진찌르기·낮은베기·상승베기·역선회·반월베기·교차베기·도약베기·회전마무리", heavyBeat = 4, sweepBeat = 2 },

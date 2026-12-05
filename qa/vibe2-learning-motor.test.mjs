@@ -806,6 +806,37 @@ test('verified regression recovery memory tracks failure and subsequent pass wit
   assert.equal(duplicate.hotspotEventsAdded,0);
   assert.equal(regressionHotspotRiskForTask({task:{gameId:'recovery-game',target:'roblox'},stateInput:recovered.state}).riskLevel,'LOW');
 });
+test('pre-coding risk prediction escalates only evidence-bound same-game platform responsibilities',()=>{
+  const state=createMasteryState({regressionHotspots:{entries:{
+    'demo|SYMBOL|restore':{gameId:'demo',target:'web',kind:'SYMBOL',name:'restore',
+      verifiedRegressionFailures:3,lastVerifiedOutcome:'REGRESSION_FAIL',lastFailureEvidence:'verified-save-failure'},
+    'demo|SYSTEM|COMBAT':{gameId:'demo',target:'web',kind:'SYSTEM',name:'COMBAT',
+      verifiedRegressionFailures:1,lastVerifiedOutcome:'REGRESSION_FAIL',lastFailureEvidence:'verified-combat-failure'}
+  }}});
+  const task={gameId:'demo',target:'web',type:'implementation',goal:'ordinary repair',
+    evidence:['coding-primary-targets:'+encodeURIComponent(JSON.stringify(['restore']))]};
+  const predict=task=>candidateTournamentPolicy({task,masteryInput:state});
+  const policy=predict(task);
+  assert.equal(policy.candidateCount,3);
+  assert.equal(policy.reason,'predicted-responsibility-regression');
+  assert.equal(policy.preventiveRisk.level,'HIGH');
+  assert.equal(policy.preventiveRisk.evidence[0].evidenceId,'verified-save-failure');
+  assert.equal(policy.preventiveRisk.sourceWriteAuthorized,false);
+  assert.equal(policy.gateBypass,false);
+  for(const variant of [{...task,gameId:'other'},{...task,target:'roblox'},{...task,target:''},
+    {...task,evidence:[]},{...task,evidence:['coding-primary-targets:["restoreOther"]']}])
+    assert.equal(predict(variant).candidateCount,1);
+  const medium=predict({...task,evidence:['coding-primary-systems:["COMBAT"]']});
+  assert.equal(medium.preventiveRisk.level,'MEDIUM');
+  assert.equal(medium.candidateCount,1);
+  assert.equal(medium.preventiveRisk.focusedQaRecommended,true);
+  const recovered=createMasteryState({regressionHotspots:{entries:{
+    'demo|SYMBOL|restore':{gameId:'demo',target:'web',kind:'SYMBOL',name:'restore',
+      verifiedRegressionFailures:3,verifiedPasses:1,lastVerifiedOutcome:'PASS',lastFailureEvidence:'old',lastPassEvidence:'new'}
+  }}});
+  assert.equal(candidateTournamentPolicy({task,masteryInput:recovered}).candidateCount,1);
+});
+
 test('verified architecture drift outcomes become reusable risk only after cross-game regression evidence',()=>{
   const fail=(id,gameId)=>({id,gameId,target:'web',evidence:[
     'architecture-drift-status:ANALYZED','architecture-drift-risk:HIGH','architecture-drift-score:6','architecture-drift-signals:GOD_FUNCTION_GROWTH,STATE_WRITER_FANOUT_GROWTH',
@@ -1517,8 +1548,11 @@ test('phase 4 generalization candidate enters existing idle practice as paired c
     {gameId:'source-game'},
     {gameId:'game-a'},
     {gameId:'game-b'},
-    {gameId:'holdout-game'}
+    {gameId:'aaa-incompatible',selectedPlatform:'ROBLOX'},
+    {gameId:'a-same-genre',selectedPlatform:'WEB',genre:'rpg'},
+    {gameId:'holdout-game',selectedPlatform:'WEB',genre:'survival'}
   ]};
+  companyQueue.items[0]={gameId:'source-game',selectedPlatform:'WEB',genre:'rpg'};
   const benchmark=buildBenchmarkLadder({},experience,companyQueue);
   assert.equal(benchmark.phase4GeneralizationCases,1);
   const phase4Case=benchmark.cases.find(row=>row.track==='CAPABILITY_GENERALIZATION');
@@ -1561,7 +1595,7 @@ test('phase 4 practice waits when no unseen catalog game exists',()=>{
       {applicationId:'nh-2',taskId:'2',workKey:'g2:w',gameId:'g2',selected:true,finalReviewPass:true,freshTaskQaPass:true,independent:true}
     ]
   }]};
-  const benchmark=buildBenchmarkLadder({},experience,{items:[{gameId:'g1'},{gameId:'g2'}]});
+  const benchmark=buildBenchmarkLadder({},experience,{items:[{gameId:'g1'},{gameId:'g2'},{gameId:'incompatible',selectedPlatform:'ROBLOX'}]});
   const phase4Case=benchmark.cases.find(row=>row.track==='CAPABILITY_GENERALIZATION');
   assert.equal(phase4Case.state,'WAITING_FOR_UNSEEN_GAME');
   const practice=buildIdlePracticeQueue({},benchmark);
@@ -2474,12 +2508,17 @@ test('C01-C08 verified coding contracts support real evidence and reject synthet
     events:['INPUT','STATE_TRANSITION','PHYSICS_OR_ANIMATION','COLLISION_OR_HIT','FEEDBACK_OR_REWARD'].map(kind=>({kind}))};
   const input={recipes,attempts,engine:'web',genre:'rpg',sourceRevision:sha,
     failures:[{...shown('failure-1'),failureSignature:'FOOT_SLIDING',reproductionId:'red-1',
-      preventiveTest:'foot-contact-regression',reproduced:true,regressionTestRed:true,regressionTestGreen:true}],
+      preventiveTest:'foot-contact-regression',reproduced:true,regressionTestRed:true,regressionTestGreen:true,
+      gameId:'demo',responsibleScope:'motion/contact',
+      beforeRepair:{sourceRevision:'b'.repeat(40),evidenceId:'foot-red',gameId:'demo',failureSignature:'FOOT_SLIDING',testId:'foot-contact-regression',reproductionId:'red-1',result:'FAIL',independentQaRecorded:true},
+      afterRepair:{...shown('foot-green'),gameId:'demo',failureSignature:'FOOT_SLIDING',testId:'foot-contact-regression',reproductionId:'red-1',result:'PASS',protectedStatePreserved:true}}],
     causalContract:{sourceRevision:sha,gameId:'demo'},causalTrace:trace,
-    candidates:[{...shown('candidate-1'),id:'winner',regressionCount:0,runtimeMs:4,sameTaskBudget:true,saveAndBalancePreserved:true},
-      {...shown('candidate-2'),id:'loser',regressionCount:1,runtimeMs:5,sameTaskBudget:true,saveAndBalancePreserved:true}],
+    optimizationBenchmark:{benchmarkKey:'fixed-scenario',deviceClass:'phone',modelFingerprint:'model@fixed-build',baselineId:'loser'},
+    candidates:[{...shown('candidate-1'),id:'winner',regressionCount:0,runtimeMs:4,peakMemoryMb:40,modelCalls:1,sameTaskBudget:true,saveAndBalancePreserved:true,benchmarkKey:'fixed-scenario',deviceClass:'phone',modelFingerprint:'model@fixed-build'},
+      {...shown('candidate-2'),id:'loser',regressionCount:1,runtimeMs:5,peakMemoryMb:42,modelCalls:2,sameTaskBudget:true,saveAndBalancePreserved:true,benchmarkKey:'fixed-scenario',deviceClass:'phone',modelFingerprint:'model@fixed-build'}],
     transfers:[{id:'genre-transfer',sourceGenre:'survival',targetGenre:'rpg',
-      sourceProof:shown('source-qa'),targetProof:shown('target-qa'),preconditionsMatch:true,protectedStatePreserved:true}],
+      sourceProof:{...shown('source-qa'),gameId:'source-game',genre:'survival',engine:'web'},
+      targetProof:{...shown('target-qa'),gameId:'target-game',genre:'rpg',engine:'web'},preconditionsMatch:true,protectedStatePreserved:true}],
     holdouts:[{...shown('holdout-1'),blind:true,fixedTasks:true,modelCalls:0,
       unseenFingerprint:true,result:'PASS'}]};
   const report=assessVibeCodingCapabilities(input);
@@ -2504,6 +2543,47 @@ test('C01-C08 verified coding contracts support real evidence and reject synthet
     .requirements.C05.verified,false);
 });
 
+
+test('cross-game transfer requires independent game-bound fresh evidence and native adaptation when needed',()=>{
+  const sha='a'.repeat(40),proof={independentQa:'PASS',regression:'PASS',runtime:'PASS',actualPlatformRuntime:true};
+  const source={sourceRevision:'b'.repeat(40),evidenceId:'source-proof',gameId:'source-game',genre:'rpg',engine:'web',proof};
+  const target={sourceRevision:sha,evidenceId:'target-proof',gameId:'target-game',genre:'survival',engine:'web',proof};
+  const transfer={id:'transfer',sourceGenre:'rpg',targetGenre:'survival',sourceProof:source,targetProof:target,preconditionsMatch:true,protectedStatePreserved:true};
+  const assess=transfers=>assessVibeCodingCapabilities({sourceRevision:sha,transfers}).requirements.C07;
+  assert.equal(assess([transfer]).verified,true);
+  assert.deepEqual(assess([transfer,{...transfer,id:'duplicate'}]).eligibleTransfers,['transfer']);
+  for(const bad of [
+    {...target,gameId:source.gameId},{...target,evidenceId:source.evidenceId},
+    {...target,sourceRevision:source.sourceRevision},{...target,genre:'rpg'},
+    {...target,gameId:''},{...target,engine:'roblox'},
+    {...target,proof:{...proof,runtime:'FAIL'}},{...target,proof:{...proof,stale:true}}
+  ])assert.equal(assess([{...transfer,targetProof:bad}]).verified,false);
+  assert.equal(assess([{...transfer,protectedStatePreserved:false}]).verified,false);
+  assert.equal(assess([{...transfer,targetProof:{...target,engine:'roblox'},nativeAdaptationVerified:true}]).verified,true);
+  assert.equal(assess([transfer]).countsAsReleasePass,false);
+});
+
+test('C04 causal repair rejects unmatched, duplicated and unverified before-after evidence',()=>{
+  const sourceRevision='a'.repeat(40);
+  const proof={independentQa:'PASS',regression:'PASS',runtime:'PASS',actualPlatformRuntime:true};
+  const context={gameId:'demo',failureSignature:'SAVE_RESTORE',testId:'save-replay',reproductionId:'repro-1'};
+  const beforeRepair={...context,sourceRevision:'b'.repeat(40),evidenceId:'red-1',result:'FAIL',independentQaRecorded:true};
+  const afterRepair={...context,sourceRevision,evidenceId:'green-1',result:'PASS',proof,protectedStatePreserved:true};
+  const failure={...context,sourceRevision,evidenceId:'repair-1',proof,responsibleScope:'save/restore',
+    preventiveTest:context.testId,reproduced:true,regressionTestRed:true,regressionTestGreen:true,beforeRepair,afterRepair};
+  const assess=failures=>assessVibeCodingCapabilities({sourceRevision,failures}).requirements.C04;
+  assert.equal(assess([failure]).verified,true);
+  assert.equal(assess([failure,failure]).preventions.length,1);
+  assert.equal(assess([failure]).automaticRepairAuthorized,false);
+  for(const red of [{...beforeRepair,gameId:'other'},{...beforeRepair,result:'PASS'},
+    {...beforeRepair,sourceRevision},{...beforeRepair,evidenceId:afterRepair.evidenceId},
+    {...beforeRepair,independentQaRecorded:false}])
+    assert.equal(assess([{...failure,beforeRepair:red}]).verified,false);
+  for(const green of [{...afterRepair,testId:'different'},{...afterRepair,protectedStatePreserved:false},
+    {...afterRepair,proof:{...proof,runtime:'FAIL'}},{...afterRepair,sourceRevision:'c'.repeat(40)}])
+    assert.equal(assess([{...failure,afterRepair:green}]).verified,false);
+  assert.equal(assess([{...failure,beforeRepair:undefined}]).verified,false);
+});
 
 test('autonomous learning selects only measured failure hotspots in existing preemptible practice lane',()=>{
   const state=createMasteryState({
@@ -2555,6 +2635,37 @@ test('autonomous benchmark response requires independent runtime proof and stays
     attempts:[{...evidence(1,'PASS'),proof:{...proof,runtime:'FAIL'}}]
   }});
   assert.equal(stale.eligible,false);
+});
+
+
+test('measured weakness routes into existing same-platform coding curriculum without duplicate tasks',()=>{
+ const revision='a'.repeat(40);
+ const proof={independentQa:'PASS',regression:'PASS',runtime:'PASS',actualPlatformRuntime:true};
+ const attempt=(n,result,extra={})=>({evidenceId:'weak-'+n,sourceRevision:revision,proof,
+  domain:'SAVE',genre:'rpg',platform:'ROBLOX',benchmarkVersion:'fixed-v1',
+  independentQaRecorded:true,regressionRecorded:true,result,modelCalls:0,
+  regressionDetected:result==='FAIL',...extra});
+ const evidence={attempts:[attempt(1,'PASS'),attempt(2,'FAIL'),attempt(3,'FAIL')]};
+ const result=refreshLearningMotor({queueInput:{tasks:[],capabilityEvidence:evidence}});
+ const idle=result.idlePractice;
+ assert.equal(idle.targetedCodingPracticeDrills,1);
+ const focused=idle.drills.find(row=>row.improvementOnly&&row.robloxCodePractice);
+ assert.ok(focused);
+ assert.equal(focused.platformProfile,'roblox');
+ assert.equal(focused.measurement.focus,'REGRESSION');
+ assert.equal(focused.measurement.samples,3);
+ assert.equal(idle.drills.filter(row=>row.id===focused.id).length,1);
+ const task=injectIdlePracticeTask({tasks:[]},idle).task;
+ assert.equal(task.target,'roblox');
+ assert.equal(task.robloxPracticeDrill,focused.robloxPracticeDrill);
+ assert.match(task.goal,/measuredPracticeFocus=REGRESSION/);
+ assert.ok(task.evidence.includes('production-pass:NO'));
+ assert.equal(task.paidResourceRequired,false);
+ assert.deepEqual(task.responsibleFiles,[]);
+ const weak=buildIdlePracticeQueue(createMasteryState(),{capabilityEvidence:{attempts:evidence.attempts.slice(0,2)}});
+ assert.equal(weak.targetedCodingPracticeDrills,0);
+ const healthy=buildIdlePracticeQueue(createMasteryState(),{capabilityEvidence:{attempts:[attempt(4,'PASS'),attempt(5,'PASS'),attempt(6,'PASS')]}});
+ assert.equal(healthy.targetedCodingPracticeDrills,0);
 });
 
 test('two consecutive unimproved failures pause identical practice generations without blocking other drills',()=>{
@@ -2669,6 +2780,32 @@ test('C02 deeply nested source-bound recipes use stack-safe dependency traversal
   assert.equal(composeVerifiedCodingRecipes(cyclic,{engine:'web',genre:'survival',sourceRevision}).verified,false);
 });
 
+test('C02 composite plans reject nested scope conflicts and invalid recipes without claiming integrated runtime',()=>{
+  const sourceRevision='e'.repeat(40);
+  const proof={independentQa:'PASS',regression:'PASS',runtime:'PASS',actualPlatformRuntime:true};
+  const recipe=(id,scope,dependencies=[])=>({id,sourceRevision,evidenceId:'proof-'+id,proof,verified:true,
+    engine:'web',genre:'rpg',rollbackFingerprint:'rollback-'+id,permittedEditScope:[scope],
+    preconditions:['existing-contract'],declarativeTransformation:{kind:'CONNECT_EXISTING_ACTION'},dependencies});
+  const options={engine:'web',genre:'rpg',sourceRevision};
+  const combat=recipe('combat','systems/combat'),save=recipe('save','systems/save',['combat']);
+  const plan=composeVerifiedCodingRecipes([save,combat],options);
+  assert.equal(plan.verified,true);
+  assert.deepEqual(plan.order,['combat','save']);
+  assert.equal(plan.compositionPlanOnly,true);
+  assert.equal(plan.combinedRuntimeVerified,false);
+  assert.equal(plan.automaticCodePromotion,false);
+  assert.ok(plan.requiredCombinedVerification.includes('INTEGRATED_RUNTIME'));
+  for(const scope of ['systems/combat/hit','systems//combat','systems/combat/../save','systems/*','/systems/combat','']){
+    const other=recipe('other',scope);
+    assert.equal(composeVerifiedCodingRecipes([combat,other],options).verified,false);
+    assert.equal(composeVerifiedCodingRecipes([other,combat],options).verified,false);
+  }
+  assert.equal(composeVerifiedCodingRecipes([combat,save],{...options,sourceRevision:''}).verified,false);
+  const invalid={...recipe('invalid','systems/ui'),verified:false};
+  assert.equal(assessVibeCodingCapabilities({...options,recipes:[combat,save,invalid]}).requirements.C02.verified,false);
+  assert.equal(composeVerifiedCodingRecipes([combat,{...save,preconditions:[' ']}],options).verified,false);
+});
+
 test('C03 invalid evidence cannot squat on a later valid proof identifier',()=>{
   const sourceRevision='a'.repeat(40);
   const proof={independentQa:'PASS',regression:'PASS',runtime:'PASS',actualPlatformRuntime:true};
@@ -2683,6 +2820,36 @@ test('C03 invalid evidence cannot squat on a later valid proof identifier',()=>{
   assert.equal(results[0].attempts,1);
   assert.equal(results[0].pass,1);
   assert.equal(results[0].verifiedPassRate,1);
+});
+
+test('C06 all selection paths require matched evidence and retain a safe baseline without improvement',()=>{
+  const sourceRevision='c'.repeat(40);
+  const proof={independentQa:'PASS',regression:'PASS',runtime:'PASS',actualPlatformRuntime:true};
+  const base={id:'baseline',sourceRevision,evidenceId:'base',proof,benchmarkKey:'fixed',deviceClass:'phone',
+    modelFingerprint:'same@build',saveAndBalancePreserved:true,sameTaskBudget:true,
+    regressionCount:0,runtimeMs:20,peakMemoryMb:100,modelCalls:2};
+  const better={...base,id:'better',evidenceId:'better',runtimeMs:15};
+  const worse={...base,id:'worse',evidenceId:'worse',runtimeMs:10,peakMemoryMb:101};
+  const spec={sourceRevision,benchmarkKey:'fixed',deviceClass:'phone',modelFingerprint:'same@build',baselineId:'baseline'};
+  const selected=chooseRegressionSafeVibeWinner([base,worse,better],spec);
+  assert.equal(selected.winnerId,'better');
+  assert.equal(selected.safeImprovementCount,1);
+  assert.equal(selected.selectionDecision,'PREFER_VERIFIED_CANDIDATE');
+  const retained=chooseRegressionSafeVibeWinner([base,worse],spec);
+  assert.equal(retained.verified,false);
+  assert.equal(retained.winnerId,null);
+  assert.equal(retained.selectionDecision,'RETAIN_BASELINE');
+  assert.equal(retained.safeImprovementCount,0);
+  for(const candidates of [[base,{...better,id:7}],[base,{...better,id:' baseline '}],[base,{...better,evidenceId:'base'}]]){
+    const invalid=chooseRegressionSafeVibeWinner(candidates,spec);
+    assert.equal(invalid.verified,false);
+    assert.equal(invalid.selectionDecision,'COLLECT_MATCHED_EVIDENCE');
+    assert.equal(invalid.safeImprovementCount,null);
+  }
+  const missing=assessVibeCodingCapabilities({sourceRevision,candidates:[base,better]}).requirements.C06;
+  assert.equal(missing.verified,false);
+  assert.equal(missing.winnerId,null);
+  assert.equal(missing.selectionDecision,'COLLECT_MATCHED_EVIDENCE');
 });
 
 test('C06 linear winner tournament is deterministic for large candidate sets',()=>{
@@ -2822,4 +2989,242 @@ test('verified recovery cause outranks its own stale evidence fingerprints',()=>
   });
   assert.equal(context.failureLocalMemory[0]?.id,'verified-current');
   assert.ok(context.failureLocalMemory[0]?.reasons.includes('same-game-same-failure'));
+});
+
+
+// [전략 자가학습 회귀] 동일한 변경 증거의 중복과 실제 반례를 구분한다.
+test('verified algorithm strategy ranking rejects duplicate, stale and failure-only histories',()=>{
+ const evolution='BOUNDED_AST_EVOLUTION_CEGIS',enumerative='BOUNDED_ENUMERATIVE_CEGIS';
+ const row=(id,revision,strategy,result='PASS',extra={})=>({
+  evidenceId:id,gameId:'demo',platform:'WEB',domain:'AI',sourceRevision:revision,
+  playtestSourceRevision:revision,playtestRunId:123456,actualGamePlaytest:true,
+  gameSourceChanged:true,saveAndBalancePreserved:true,heldOutCases:3,
+  regressionCount:0,result,searchStrategy:strategy,ast:['abs',['param',0]],
+  reproduced:result==='FAIL',counterexampleId:'counter-'+id,failureSignature:'WRONG_ALGORITHM_RESULT',
+  proof:{evidenceId:id,sourceRevision:revision,independentQa:'PASS',regression:'PASS',
+   runtime:'PASS',actualPlatformRuntime:true},...extra});
+ const a='a'.repeat(40),b='b'.repeat(40),c='c'.repeat(40),d='d'.repeat(40),e='e'.repeat(40);
+ const choose=stateInput=>preferVerifiedAlgorithmStrategy({stateInput,platform:'WEB',domain:'AI'});
+ const baseline=applyVerifiedAlgorithmEvolution({}, {algorithmEvolutionEvidence:[
+  row('ast-a',a,evolution),row('enum-a',a,enumerative),row('ast-b',b,evolution),
+  row('ast-c',c,evolution),row('enum-b',b,enumerative,'FAIL'),
+  row('enum-c',c,enumerative,'FAIL'),row('infra',d,evolution,'FAIL',{infrastructureFailure:true}),
+  row('runner',e,evolution,'FAIL',{failureClass:'RUNNER_OR_INFRASTRUCTURE_FAILURE'})
+ ]});
+ assert.equal(baseline.added,4,'both strategies at the same revision must survive');
+ assert.equal(baseline.negative,2);
+ assert.equal(baseline.rejected,2);
+ const ranked=choose(baseline.state);
+ assert.equal(ranked.strategy,evolution);
+ assert.deepEqual(ranked.evidenceIds,['ast-a','ast-b','ast-c']);
+ assert.equal(ranked.scores.find(x=>x.strategy===enumerative).failures,2);
+ const memory=baseline.state.algorithmEvolutionMemory;
+ const duplicate={...memory.concepts.find(x=>x.id==='ast-a'),id:'ast-duplicate'};
+ duplicate.proof={...duplicate.proof,evidenceId:duplicate.id};
+ const stale={...memory.concepts.find(x=>x.id==='ast-b')};
+ stale.proof={...stale.proof,stale:true};
+ const polluted={...baseline.state,algorithmEvolutionMemory:{...memory,
+  concepts:[...memory.concepts.filter(x=>x.id!=='ast-b'),duplicate,stale,null]}};
+ assert.equal(choose(polluted).eligible,false,'a repeated revision and stale record cannot reach three samples');
+ const worse=applyVerifiedAlgorithmEvolution(baseline.state,{algorithmEvolutionEvidence:[
+  row('ast-a-counter',a,evolution,'FAIL'),row('ast-d-counter',d,evolution,'FAIL'),
+  row('ast-e-counter',e,evolution,'FAIL')
+ ]});
+ const after=choose(worse.state);
+ assert.equal(after.eligible,false);
+ assert.equal(after.strategy,null);
+ assert.equal(after.scores.find(x=>x.strategy===evolution).success,2);
+ assert.equal(after.scores.find(x=>x.strategy===evolution).failures,3);
+ assert.equal(after.sourceWriteAuthorized,false);
+ const reversed={...baseline.state,algorithmEvolutionMemory:{...memory,
+  concepts:[...memory.concepts].reverse(),failures:[...memory.failures].reverse()}};
+ assert.deepEqual(choose(reversed),ranked);
+});
+
+
+test('verified algorithm concept retrieval excludes only matching reproduced counterexamples',()=>{
+ const revision='a'.repeat(40),strategy='BOUNDED_AST_EVOLUTION_CEGIS';
+ const record=(id,gameId,benchmarkKey,result='PASS',extra={})=>({
+  evidenceId:id,gameId,platform:'WEB',domain:'AI',sourceRevision:revision,
+  playtestSourceRevision:revision,playtestRunId:123456,actualGamePlaytest:true,
+  gameSourceChanged:true,saveAndBalancePreserved:true,heldOutCases:3,regressionCount:0,
+  result,benchmarkKey,searchStrategy:strategy,ast:['abs',['param',0]],
+  reproduced:result==='FAIL',counterexampleId:'counter-'+id,failureSignature:'WRONG_RESULT',
+  proof:{evidenceId:id,sourceRevision:revision,independentQa:'PASS',regression:'PASS',
+   runtime:'PASS',actualPlatformRuntime:true},...extra});
+ const learned=applyVerifiedAlgorithmEvolution({}, {algorithmEvolutionEvidence:[
+  record('blocked','demo','combat'),record('other-game','other','combat'),
+  record('different-benchmark','third','movement'),record('local-safe','demo','safe','PASS',{
+   sourceRevision:'b'.repeat(40),playtestSourceRevision:'b'.repeat(40),
+   proof:{evidenceId:'local-safe',sourceRevision:'b'.repeat(40),independentQa:'PASS',
+    regression:'PASS',runtime:'PASS',actualPlatformRuntime:true}}),
+  record('real-counter','demo','combat','FAIL'),record('wrong-benchmark','third','combat','FAIL'),
+  record('infra','other','combat','FAIL',{infrastructureFailure:true}),
+  record('unverified','other','combat','FAIL',{proof:{evidenceId:'unverified',sourceRevision:revision,
+   independentQa:'PASS',regression:'PASS',runtime:'PENDING',actualPlatformRuntime:true}})
+ ]});
+ assert.equal(learned.added,4);
+ assert.equal(learned.negative,2);
+ const result=retrieveVerifiedAlgorithmConcepts({stateInput:learned.state,platform:'WEB',domain:'AI',gameId:'demo',includeEvidence:true});
+ assert.deepEqual(result.concepts.map(row=>row.evidenceId),['local-safe','different-benchmark','other-game']);
+ assert.deepEqual(result.blocked,[{knowledgeId:'blocked',failureEvidenceIds:['real-counter']}]);
+ assert(result.concepts.every(row=>row.requiresFreshHoldoutAndRuntimeQa&&!row.sourceWriteAuthorized));
+ const stale=JSON.parse(JSON.stringify(learned.state));
+ stale.algorithmEvolutionMemory.failures.find(row=>row.id==='real-counter').proof.stale=true;
+ assert(retrieveVerifiedAlgorithmConcepts({stateInput:stale,platform:'WEB',domain:'AI'}).some(row=>row.evidenceId==='blocked'));
+ assert.equal(retrieveVerifiedAlgorithmConcepts({stateInput:learned.state,platform:'WEB',domain:'OTHER'}).length,0);
+});
+
+
+// [학습 성장] 같은 과제·검증 계약의 실제 전후 관측만 지표에 넣고 향상을 자동 승격하지 않는다.
+test('C03 growth compares matched runtime observations and excludes unmatched or infrastructure evidence',()=>{
+ const contract='c'.repeat(64),beforeRevision='a'.repeat(40),afterRevision='b'.repeat(40);
+ const row=(id,role,result,extra={})=>{
+  const sourceRevision=role==='BEFORE'?beforeRevision:afterRevision;
+  const comparisonId='pair-'+id,evidenceId=comparisonId+'-'+role;
+  const proof={evidenceId,sourceRevision,outcome:result,comparisonId,comparisonRole:role,
+   comparisonContractDigest:contract,independentQa:'PASS',regression:'PASS',
+   runtime:'PASS',actualPlatformRuntime:true};
+  return {sourceRevision,evidenceId,proof,comparisonId,comparisonRole:role,
+   comparisonContractDigest:contract,taskClass:'REPAIR',taskFingerprint:'task-'+id,gameId:'demo',
+   domain:'COMBAT',genre:'rpg',platform:'WEB',benchmarkVersion:'v1',result,
+   independentQaRecorded:true,regressionRecorded:true,saveAndBalancePreserved:true,
+   generationAttempts:role==='BEFORE'?3:1,firstCandidatePass:role==='AFTER'&&result==='PASS',
+   repeatedFailure:role==='BEFORE'&&result==='FAIL',...extra};
+ };
+ const observations=[row(1,'BEFORE','FAIL'),row(1,'AFTER','PASS'),row(2,'BEFORE','PASS'),
+  row(2,'AFTER','PASS'),row(3,'BEFORE','FAIL'),row(3,'AFTER','PASS'),
+  row(4,'BEFORE','PASS'),row(4,'AFTER','FAIL',{infrastructureFailure:true}),
+  row(5,'BEFORE','PASS'),row(5,'AFTER','PASS',{taskFingerprint:'other-task'}),
+  row(6,'BEFORE','FAIL'),row(6,'AFTER','PASS',{saveAndBalancePreserved:false}),
+  row(7,'BEFORE','PASS'),row(7,'AFTER','PASS',{comparisonContractDigest:'d'.repeat(64)})];
+ const ledger=buildVerifiedVibeCapabilityLedger([...observations,observations[0]]);
+ assert.equal(ledger.length,1);
+ const growth=ledger[0].growth;
+ assert.equal(growth.matchedPairs,3);
+ assert.equal(growth.before.passRate,1/3);
+ assert.equal(growth.after.passRate,1);
+ assert.equal(growth.before.averageGenerationAttempts,3);
+ assert.equal(growth.after.averageGenerationAttempts,1);
+ assert.equal(growth.delta.averageGenerationAttempts,-2);
+ assert.equal(growth.before.repeatedFailureRate,2/3);
+ assert.equal(growth.after.repeatedFailureRate,0);
+ assert.equal(growth.after.firstCandidatePassRate,1);
+ assert.equal(growth.learningImprovementProven,false);
+ assert.equal(growth.authorityExpanded,false);
+ assert.equal(buildVerifiedVibeCapabilityLedger([observations[0]])[0].growth.before,null);
+ const single=buildVerifiedVibeCapabilityLedger(observations.slice(0,2))[0].growth;
+ assert.equal(single.status,'INSUFFICIENT_MATCHED_SAMPLES');
+ const duplicate={...observations[0],evidenceId:'duplicate-before',
+  proof:{...observations[0].proof,evidenceId:'duplicate-before'}};
+ assert.equal(buildVerifiedVibeCapabilityLedger([...observations,duplicate])[0].growth.matchedPairs,2);
+ const refreshed=refreshLearningMotor({queueInput:{tasks:[],capabilityEvidence:{attempts:observations}}});
+ assert.equal(refreshed.benchmark.capabilityLedger[0].growth.matchedPairs,3);
+});
+
+test('verified coding strategy recovery attribution reuses current exact failure without trusting conflicting history',()=>{
+ const fp='web|FAILED_SAVE',other='web|OTHER_FAILURE';
+ const mk=(id,strategy,gameId,signature,marker,extra=[])=>({
+  id,gameId,target:'web',failureSignature:signature,evidence:[
+   'role-result:regression:PASS','role-result:review:PASS','candidate-identity:PASS',
+   'coding-strategy:'+strategy,'coding-candidate-first-attempt:YES','coding-generation-attempts:1',
+   ...(marker?['coding-failure-fingerprint:'+marker]:[]),...extra]
+ });
+ const tasks=Array.from({length:5},(_,i)=>mk('repair'+i,'CAUSAL_TRACE_FIRST',i%2?'g2':'g1','FAILED_SAVE',null));
+ const rival=Array.from({length:5},(_,i)=>mk('other'+i,'RESPONSIBILITY_FIRST',i%2?'g2':'g3','OTHER_FAILURE',other));
+ const learned=applyVerifiedCodingStrategyOutcomes({}, {tasks:[...tasks,...rival]});
+ assert.equal(learned.state.codingStrategyMemory.strategies.CAUSAL_TRACE_FIRST.failureFingerprints[fp].verifiedApplications,5);
+ const preferred=preferredCodingStrategyForTask({task:{gameId:'g3',target:'web',failureSignature:'FAILED_SAVE'},stateInput:learned.state});
+ assert.equal(preferred.strategy,'CAUSAL_TRACE_FIRST');
+ assert.equal(preferred.selectionReason,'SAME_FAILURE_VERIFIED');
+ assert.equal(preferred.advisoryOnly,true);
+ assert.equal(preferred.authorityExpanded,false);
+ const conflict=applyVerifiedCodingStrategyOutcomes({}, {tasks:[mk('conflict','CAUSAL_TRACE_FIRST','g1','FAILED_SAVE',other)]});
+ assert.equal(conflict.added,1);
+ assert.deepEqual(conflict.state.codingStrategyMemory.strategies.CAUSAL_TRACE_FIRST.failureFingerprints,{});
+ const legacy=applyVerifiedCodingStrategyOutcomes({}, {tasks:[mk('legacy','CAUSAL_TRACE_FIRST','g1',undefined,fp)]});
+ assert.equal(legacy.state.codingStrategyMemory.strategies.CAUSAL_TRACE_FIRST.failureFingerprints[fp].verifiedApplications,1);
+ assert.equal(applyVerifiedCodingStrategyOutcomes(learned.state,{tasks:[...tasks,...rival]}).added,0);
+ assert.equal(applyVerifiedCodingStrategyOutcomes({}, {tasks:[
+  mk('fail','CAUSAL_TRACE_FIRST','g1','FAILED_SAVE',fp,['failure-cause:fan-in-regression-failed'])
+ ]}).added,0);
+ assert.equal(applyVerifiedCodingStrategyOutcomes({}, {tasks:[{...tasks[0],target:'roblox'}]}).added,0);
+});
+
+test('verified cross-game algorithm seeds retain distinct feature benchmarks and match destination inputs',()=>{
+ const revision='b'.repeat(40),strategy='BOUNDED_AST_EVOLUTION_CEGIS';
+ const row=(id,gameId,benchmarkKey,ast,platform='WEB',result='PASS')=>({
+  evidenceId:id,gameId,benchmarkKey,ast,platform,domain:'AI',sourceRevision:revision,
+  playtestSourceRevision:revision,actualGamePlaytest:true,gameSourceChanged:true,
+  saveAndBalancePreserved:true,heldOutCases:3,regressionCount:0,result,
+  searchStrategy:strategy,playtestRunId:123456,reproduced:result==='FAIL',
+  counterexampleId:'counter-'+id,failureSignature:'WRONG_ALGORITHM_RESULT',
+  proof:{evidenceId:id,sourceRevision:revision,independentQa:'PASS',regression:'PASS',
+   runtime:'PASS',actualPlatformRuntime:true}});
+ const max=['max',['param',0],['param',1]],abs=['abs',['param',0]];
+ const evidence=[row('max-origin','origin','combat',max),row('abs-origin','origin','movement',abs),
+  row('too-many','other','combat',['+',['param',0],['param',2]]),
+  row('duplicate-max','third','combat',max),
+  row('native','destination','combat',['min',['param',0],['param',1]],'ROBLOX')];
+ const learned=applyVerifiedAlgorithmEvolution({}, {algorithmEvolutionEvidence:evidence});
+ assert.equal(learned.state.algorithmEvolutionMemory.concepts.filter(x=>x.gameId==='origin').length,2);
+ const retrieve=(stateInput=learned.state,options={})=>retrieveVerifiedAlgorithmConcepts({
+  stateInput,platform:'WEB',domain:'AI',gameId:'destination',benchmarkKey:'combat',parameterCount:2,...options});
+ const concepts=retrieve();
+ assert.deepEqual(concepts[0].ast,max);
+ assert.equal(concepts[0].originPlatform,'WEB');
+ assert.equal(concepts.filter(x=>JSON.stringify(x.ast)===JSON.stringify(max)).length,1);
+ assert.ok(concepts.some(x=>x.evidenceId==='abs-origin'));
+ assert.ok(!concepts.some(x=>x.evidenceId==='too-many'));
+ assert.deepEqual(retrieve(learned.state,{parameterCount:1}).map(x=>x.evidenceId),['abs-origin']);
+ assert.equal(retrieve(learned.state,{parameterCount:0}).length,0);
+ assert.ok(concepts.every(x=>x.requiresFreshHoldoutAndRuntimeQa&&!x.sourceWriteAuthorized));
+ const negative=applyVerifiedAlgorithmEvolution(learned.state,{algorithmEvolutionEvidence:[
+  row('bad-max','origin','combat',max,'WEB','FAIL')]});
+ const result=retrieve(negative.state,{includeEvidence:true});
+ assert.ok(result.blocked.some(x=>x.knowledgeId==='max-origin'));
+ assert.ok(result.concepts.some(x=>x.evidenceId==='duplicate-max'));
+});
+
+
+// [실패 재사용] 같은 기능의 반복 검증 실패만 다음 탐색의 순서에 영향을 준다.
+test('algorithm strategy reuses repeated benchmark failures without granting alternative verification',()=>{
+ const ast='BOUNDED_AST_EVOLUTION_CEGIS',enumerative='BOUNDED_ENUMERATIVE_CEGIS';
+ const record=(id,revision,benchmarkKey,result='FAIL',strategy=ast,extra={})=>({
+  evidenceId:id,gameId:'game',platform:'WEB',domain:'AI',sourceRevision:revision,
+  playtestSourceRevision:revision,playtestRunId:123456,actualGamePlaytest:true,
+  gameSourceChanged:true,saveAndBalancePreserved:true,heldOutCases:3,regressionCount:0,
+  result,benchmarkKey,searchStrategy:strategy,ast:['abs',['param',0]],
+  reproduced:result==='FAIL',counterexampleId:'case-'+id,failureSignature:'WRONG_RESULT',
+  proof:{evidenceId:id,sourceRevision:revision,independentQa:'PASS',regression:'PASS',
+   runtime:'PASS',actualPlatformRuntime:true},...extra});
+ const rev=x=>x.repeat(40);
+ const learned=applyVerifiedAlgorithmEvolution({}, {algorithmEvolutionEvidence:[
+  record('bad-a',rev('a'),'combat'),record('duplicate-a',rev('a'),'combat'),
+  record('bad-b',rev('b'),'combat'),record('unrelated',rev('c'),'movement'),
+  record('pass-d',rev('d'),'movement','PASS'),record('pass-e',rev('e'),'movement','PASS'),
+  record('pass-f',rev('f'),'movement','PASS'),
+  record('infra',rev('9'),'combat','FAIL',ast,{failureClass:'RUNNER_OR_INFRASTRUCTURE_FAILURE'})
+ ]});
+ assert.equal(learned.negative,4);
+ assert.equal(learned.rejected,1);
+ const choose=(benchmarkKey,stateInput=learned.state)=>preferVerifiedAlgorithmStrategy({
+  stateInput,platform:'WEB',domain:'AI',benchmarkKey});
+ const result=choose('combat');
+ assert.equal(result.strategy,null);
+ assert.equal(result.eligible,false);
+ assert.equal(result.advisoryStrategy,enumerative);
+ assert.equal(result.selectionReason,'REPEATED_BENCHMARK_FAILURE');
+ assert.deepEqual(result.repeatedFailures,[{strategy:ast,signature:'WRONG_RESULT',evidenceIds:['bad-a','bad-b']}]);
+ assert.equal(result.sourceWriteAuthorized,false);
+ assert.equal(choose('movement').strategy,ast);
+ assert.equal(choose('unknown').advisoryStrategy,null);
+ assert.equal(choose('').advisoryStrategy,null);
+ const contaminated=JSON.parse(JSON.stringify(learned.state));
+ contaminated.algorithmEvolutionMemory.failures.find(row=>row.id==='bad-b').failureClass='RUNNER_OR_INFRASTRUCTURE_FAILURE';
+ assert.equal(choose('combat',contaminated).advisoryStrategy,null);
+ const opposite=applyVerifiedAlgorithmEvolution(learned.state,{algorithmEvolutionEvidence:[
+  record('enum-bad-c',rev('c'),'combat','FAIL',enumerative),
+  record('enum-bad-d',rev('d'),'combat','FAIL',enumerative)]});
+ assert.equal(choose('combat',opposite.state).advisoryStrategy,null);
 });

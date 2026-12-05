@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
 import {spawnSync} from 'node:child_process';
-import {checkLicense,scanLibrary,approvePack,approvedLibraryParents,ingestInbox,readApprovals} from '../tools/vibe-cc0-library.mjs';
+import {checkLicense,scanLibrary,approvePack,approvedLibraryParents,ingestInbox,readApprovals,ownedSourceIds} from '../tools/vibe-cc0-library.mjs';
 import {countByFamily,shortages,candidateSources,methodFor,plan,acquire} from '../tools/vibe-cc0-fetch.mjs';
 import {guardBranch,pull,publish,summarize} from '../tools/vibe-gym-publish.mjs';
 import {pythonCmd,runPython,findBlender} from '../tools/vibe-python.mjs';
@@ -71,6 +71,49 @@ test('inbox zip 정리: 증거 있는 zip은 팩이 되고, 증거 없는 zip은
 
 const src=(o={})=>({id:'s1',category:'PROP',license:'CC0',licenseEvidenceUrl:'https://x.example/lic',sourceUrl:'https://github.com/o/r',automaticAcquisitionWhenSelected:true,prefetchAllowed:false,speculativeDownloadAllowed:false,...o});
 
+test('공용 등록부와 확보 원본을 같은 출처로 인식하고 파일 없는 후보는 다운로드 대상으로 유지',()=>{
+  const repo=tmp(),lib=tmp();
+  const digest=spawnSync('node',['-e',"process.stdout.write(require('crypto').createHash('sha256').update("+JSON.stringify(OBJ)+").digest('hex'))"],{encoding:'utf8'}).stdout;
+  const original=src({id:'character',sourceUrl:'https://example.com/character'});
+  const absent=src({id:'absent',sourceUrl:'https://example.com/absent'});
+  const local=src({id:'local',sourceUrl:'https://example.com/local'});
+  const reg={assets:[],externalSources:[original,absent,local,{...original,id:'acquired-character',acquisitionState:'ACQUIRED_ORIGINAL_FILES',localManifest:'actors.json'}]};
+  mk(repo,{'actor.fbx':OBJ,'actors.json':JSON.stringify({sources:[{id:'character',license:'CC0',sourceFiles:[{path:'actor.fbx',sha256:digest}]}]})});
+  mk(lib,{'renamed/provenance.json':JSON.stringify({license:'CC0',sourceId:'local',sourceUrl:local.sourceUrl}),'renamed/a.obj':OBJ});
+  const args={registry:reg,repoRoot:repo,libDir:lib,minPerFamily:{}};
+  assert.ok(ownedSourceIds(reg,repo,lib).has('character'));
+  assert.equal(plan({...args,sourceId:'character'}).picks.length,0);
+  assert.equal(plan({...args,sourceId:'local'}).picks.length,0);
+  assert.equal(plan({...args,sourceId:'absent'}).picks.length,1);
+  assert.equal(fs.existsSync(path.join(lib,'library-index.json')),false);
+  fs.appendFileSync(path.join(repo,'actor.fbx'),'changed');
+  assert.equal(plan({...args,sourceId:'character'}).picks.length,1);
+});
+test('공용 원본 압축파일은 해시가 고정된 출처에만 기존 로컬 재사용 경로로 연결',()=>{
+  const repo=tmp(),lib=tmp(),digest='a'.repeat(64),sourcePath='assets/external/shared.zip';
+  const selected=src({id:'archive',sourceUrl:'https://example.com/pack',downloadUrl:'https://example.com/pack.zip',downloadSha256:digest});
+  const reg={assets:[],externalSources:[selected,{...selected,id:'other',downloadSha256:'b'.repeat(64)}]};
+  mk(repo,{[sourcePath]:'zip bytes','assets/asset-manifest.json':JSON.stringify({sharedOriginalArchives:{packs:[{sourcePath,sourceOnly:true,licenseDeclared:'CC0',sha256:digest,bytes:9}]}})});
+  const args={registry:reg,repoRoot:repo,libDir:lib,minPerFamily:{}};
+  assert.equal(plan({...args,sourceId:'archive'}).picks[0].src.mareSharedArchive.path,path.join(repo,sourcePath));
+  assert.equal(plan({...args,sourceId:'other'}).picks[0].src.mareSharedArchive,undefined);
+});
+test('중앙 음향 원본 URL로 기존 압축파일 해시를 연결하고 충돌 및 유사 이름을 제외한다',()=>{
+  const repo=tmp(),lib=tmp(),digest='a'.repeat(64),sourcePath='assets/external/shared.zip';
+  const selected=src({id:'audio-source',category:'AUDIO',sourceUrl:'https://example.com/audio',downloadUrl:'https://example.com/audio.zip'});
+  const reg={assets:[],externalSources:[selected]};
+  const archive={sourcePath,sourceOnly:true,licenseDeclared:'CC0',sha256:digest,bytes:9,sourceUrl:selected.downloadUrl,licenseEvidenceUrl:'https://example.com/license'};
+  const manifest='assets/asset-manifest.json';
+  mk(repo,{[sourcePath]:'zip bytes',[manifest]:JSON.stringify({sharedOriginalArchives:{packs:[archive]}})});
+  const args={registry:reg,repoRoot:repo,libDir:lib,sourceId:selected.id,minPerFamily:{}};
+  const pick=()=>plan(args).picks[0].src;
+  assert.equal(pick().downloadSha256,digest);
+  assert.equal(pick().mareSharedArchive.path,path.join(repo,sourcePath));
+  mk(repo,{[manifest]:JSON.stringify({sharedOriginalArchives:{packs:[{...archive,sourceUrl:'https://other.example/audio.zip'}]}})});
+  assert.equal(pick().mareSharedArchive,undefined);
+  mk(repo,{[manifest]:JSON.stringify({sharedOriginalArchives:{packs:[archive,{...archive,sha256:'b'.repeat(64)}]}})});
+  assert.equal(pick().mareSharedArchive,undefined);
+});
 test('부족 계산과 후보 선택: 부족한 분야만, CC0·자동허용·미리받기금지 규칙을 지키는 출처만', () => {
   const repo=tmp();mk(repo,{'a/1.obj':OBJ});
   const reg={assets:[{id:'x',license:'CC0',family:'PROP',sourceFiles:['a/1.obj']},{id:'y',license:'CC0',family:'PROP',sourceFiles:['missing.obj']},{id:'z',license:'CC-BY',family:'PROP',sourceFiles:['a/1.obj']}],
@@ -82,6 +125,8 @@ test('부족 계산과 후보 선택: 부족한 분야만, CC0·자동허용·�
   assert.deepEqual(candidateSources(reg,'PROP',new Set(['s1'])).map(s=>s.id),[]); // 이미 받은 출처는 다시 안 받는다
   const p=plan({registry:reg,repoRoot:repo,libDir:path.join(repo,'lib'),minPerFamily:{PROP:3}});
   assert.deepEqual(p.picks.map(x=>x.src.id),['s1']);
+  const selected=plan({registry:reg,repoRoot:repo,libDir:path.join(repo,'lib'),sourceId:'s1',minPerFamily:{PROP:3,UI:10}});
+  assert.deepEqual(selected.short,[]);assert.deepEqual(selected.picks.map(x=>x.src.id),['s1']);
   assert.equal(plan({registry:reg,repoRoot:repo,libDir:path.join(repo,'lib'),minPerFamily:{PROP:1}}).picks.length,0); // 충분하면 계획 없음
 });
 
@@ -114,6 +159,46 @@ test('전체 지원 분야: 원화 제외, 수동 주소보다 실제 자동 주
   assert.equal(countByFamily(reg,repo,lib).AUDIO,undefined);
 });
 
+test('마레 명시 수요의 공식 Kenney 무료 팩만 연결하고 기존 회사 ZIP 해시를 재사용한다', () => {
+  const repo=tmp(),lib=tmp();
+  const archive='assets/external/fantasy.zip', sha='a'.repeat(64);
+  const registry={assets:[],externalSources:[src({id:'kenney-fantasy',category:'BUILDING',sourceUrl:'https://kenney.nl/assets/fantasy',platformTargets:['ROBLOX']})]};
+  mk(repo,{'assets/asset-manifest.json':JSON.stringify({sharedOriginalArchives:{packs:[{sourcePath:archive,file:'kenney_fantasy.zip',sourceOnly:true,licenseDeclared:'CC0',sha256:sha,bytes:42}]}})});
+  const request={sourceId:'kenney-fantasy',officialZip:'https://kenney.nl/media/pages/assets/fantasy/abcd-123/kenney_fantasy.zip',sharedArchive:archive};
+  const design=[{id:'house',kind:'Town',localAcquisition:[request]}];
+  const wanted={game:'mare-essentia',wanted:[{id:'house',kind:'Town',status:'missing'}]};
+  const options={registry,repoRoot:repo,libDir:lib,design,wanted};
+  const p=plan(options).picks[0];
+  assert.equal(p.method,'zip');assert.equal(p.src.downloadSha256,sha);assert.equal(p.src.mareSharedArchive.path,path.resolve(repo,archive));
+  const selected=plan({...options,sourceId:'kenney-fantasy'});
+  assert.equal(selected.picks.length,1);assert.deepEqual(selected.picks[0],p);
+  assert.equal(plan({...options,sourceId:'kenney-fantasy',wanted:{...wanted,wanted:[{...wanted.wanted[0],status:'registered-models-runtime-qa-pending'}]}}).picks.length,0);
+  assert.throws(()=>plan({...options,sourceId:'kenney-fantasy',wanted:null}),/DESIGN_DEMAND_UNVERIFIED/);
+  assert.equal(plan({...options,wanted:{...wanted,game:'other'}}).picks.length,0);
+  const bad={...request,officialZip:'https://evil.example/kenney_fantasy.zip'};
+  assert.equal(plan({...options,design:[{...design[0],localAcquisition:[bad]}]}).picks.length,0);
+  const blocked=plan({...options,sourceId:'kenney-fantasy',design:[{...design[0],localAcquisition:[bad]}]});
+  assert.equal(blocked.picks.length,0);assert.equal(blocked.demand[0].state,'OFFICIAL_PACK_POLICY_REJECTED');
+  assert.equal(plan({...options,design:[{...design[0],localAcquisition:[{...request,sharedArchive:'../bad.zip'}]}]}).picks.length,0);
+});
+
+test('마레 항구 건축 부족 지시서가 동일한 검증 공용 팩을 한 번만 선택한다',()=>{
+  const repo=process.cwd(),lib=tmp();
+  const registry=JSON.parse(fs.readFileSync(path.join(repo,'company-asset-library.json'),'utf8'));
+  const seed=JSON.parse(fs.readFileSync(path.join(repo,'roblox-games/mare-essentia/assets-wanted.seed.json'),'utf8'));
+  const ids=['port-identity-landmark','port-identity-house','port-identity-district','port-identity-plaza','port-identity-workshop'];
+  const design=seed.filter(x=>ids.includes(x.id));
+  assert.equal(design.length,ids.length);
+  assert.ok(design.every(x=>x.localAcquisition?.some(y=>y.sourceId==='kenney-fantasy-town-kit'&&y.sharedArchive==='assets/external/simple-rpg/kenney_fantasy-town-kit_2.0.zip')));
+  const wanted={game:'mare-essentia',wanted:design.map(x=>({id:x.id,kind:x.kind,status:'missing'}))};
+  const planned=plan({registry,repoRoot:repo,libDir:lib,design,wanted});
+  assert.equal(planned.picks.length,1);
+  assert.equal(planned.picks[0].src.id,'kenney-fantasy-town-kit');
+  assert.ok(planned.picks[0].src.mareSharedArchive);
+  const code=fs.readFileSync(path.join(repo,'tools/devloop/assets_wanted.py'),'utf8');
+  assert.ok(code.includes('EXISTING_BUILDING_ARCHIVE_BYTES_VERIFIED'));
+  assert.ok(code.includes('MARE_SHARED_BUILDING_ARCHIVE_REUSE_VERIFIED'));
+});
 test('받는 방법 분류: GitHub만 git, downloadUrl만 zip, 나머지는 수동 inbox', () => {
   assert.equal(methodFor(src()),'git');
   assert.equal(methodFor(src({sourceUrl:'https://kenney.nl/assets/x'})),'manual');
@@ -121,18 +206,20 @@ test('받는 방법 분류: GitHub만 git, downloadUrl만 zip, 나머지는 수�
   assert.equal(methodFor(src({sourceUrl:'https://kenney.nl/assets/x',downloadUrl:'http://insecure.example/x.zip'})),'manual');
 });
 
-test('자동 확보(git): 받은 팩은 출처가 기록되고 .git이 지워지며 승인되지 않는다. 라이선스 불일치는 거절·삭제', async () => {
+test('자동 확보(git): 실제 CC0 및 원본 커밋 확인 후 연습용 원본 자동 승인, .git 제거. 라이선스 불일치는 거절·삭제', async () => {
   const remote=tmp();
   mk(remote,{'LICENSE':'CC0 1.0','m.obj':OBJ});
   const g=a=>spawnSync('git',['-c','user.name=t','-c','user.email=t@t',...a],{cwd:remote});
   g(['init','-q']);g(['add','-A']);g(['commit','-q','-m','x']);
   const lib=tmp();
   const r=await acquire(src({id:'fx',localGitPath:remote}),lib,{allowLocal:true});
-  assert.equal(r.status,'ACQUIRED_NEEDS_OWNER_APPROVAL');
+  assert.equal(r.status,'ACQUIRED_AUTO_APPROVED_SOURCE_ONLY');
   assert.ok(!fs.existsSync(path.join(lib,'fx','.git')));
   const prov=JSON.parse(fs.readFileSync(path.join(lib,'fx','provenance.json'),'utf8'));
-  assert.equal(prov.license,'CC0');assert.equal(prov.approved,false);assert.equal(prov.sourceId,'fx');
-  assert.deepEqual(readApprovals(lib).packs,{});
+  assert.equal(prov.license,'CC0');assert.equal(prov.approved,true);assert.equal(prov.sourceId,'fx');
+  assert.match(prov.sourceGitCommit,/^[a-f0-9]{40}$/);assert.equal(prov.runtimeVerified,false);
+  assert.equal(readApprovals(lib).packs.fx.approvedBy,'VIBE_VERIFIED_CC0_SOURCE');
+  assert.equal(approvedLibraryParents(lib).length,1);
   // 라이선스 불일치
   const bad=tmp();mk(bad,{'LICENSE':'CC0 but CC-BY Attribution required','m.obj':OBJ});
   const g2=a=>spawnSync('git',['-c','user.name=t','-c','user.email=t@t',...a],{cwd:bad});
@@ -145,23 +232,98 @@ test('자동 확보(git): 받은 팩은 출처가 기록되고 .git이 지워지
   assert.equal(m.status,'MANUAL_DOWNLOAD_REQUIRED');assert.match(m.hint,/_inbox/);
 });
 
+test('고정 효과음 원본만 확보하고 커밋·파일 형식·수량을 검증한다', async () => {
+  const remote=tmp(),lib=tmp(),prefix='assets/kenney/impact-sounds/Audio/',licensePath='LICENSES/kenney-impact-sounds-license.txt';
+  mk(remote,{[prefix+'hit.ogg']:'OggSfixture',[licensePath]:'CC0 1.0','unrelated/other.ogg':'OggSother','other.js':'never copy'});
+  const g=(...a)=>spawnSync('git',['-c','user.name=t','-c','user.email=t@t',...a],{cwd:remote,encoding:'utf8'});
+  assert.equal(g('init','-q').status,0);assert.equal(g('add','-A').status,0);assert.equal(g('commit','-q','-m','fixture').status,0);
+  const commit=g('rev-parse','HEAD').stdout.trim();
+  const pack={url:'https://github.com/o/r',commit,prefix,licensePath,count:1,bytes:11};
+  const source=src({id:'kenney-impact-sounds',category:'AUDIO',sourceUrl:'https://kenney.nl/assets/impact-sounds',platformTargets:['ROBLOX'],localGitPath:remote,mareGitPack:pack});
+  assert.equal((await acquire(source,lib,{allowLocal:true})).status,'ACQUIRED_AUTO_APPROVED_SOURCE_ONLY');
+  const dest=path.join(lib,source.id);
+  assert.deepEqual(fs.readdirSync(dest).sort(),['Audio','LICENSE.txt','provenance.json']);
+  assert.equal(fs.readFileSync(path.join(dest,'Audio/hit.ogg'),'utf8'),'OggSfixture');
+  const proof=JSON.parse(fs.readFileSync(path.join(dest,'provenance.json'),'utf8'));
+  assert.equal(proof.sourceGitCommit,commit);assert.equal(proof.sourceGitUrl,pack.url);assert.equal(proof.runtimeVerified,false);
+  assert.equal(scanLibrary(lib).packs[0].audio,1);
+  const rejected=tmp();
+  assert.equal((await acquire({...source,mareGitPack:{...pack,bytes:12}},rejected,{allowLocal:true})).status,'SOURCE_GIT_PACK_REJECTED');
+  assert.ok(!fs.existsSync(path.join(rejected,source.id)));
+  const registry={assets:[],externalSources:[source]},wanted={game:'mare-essentia',wanted:[{id:'sfx',kind:'Audio',status:'missing'}]};
+  const request={sourceId:source.id,officialZip:'https://kenney.nl/media/pages/assets/impact-sounds/abcd-123/kenney_impact-sounds.zip',gitPack:{...pack,count:130}};
+  const options={registry,repoRoot:tmp(),libDir:tmp(),design:[{id:'sfx',kind:'Audio',localAcquisition:[request]}],wanted};
+  assert.equal(plan(options).picks[0].method,'git');
+  const bad={...request,gitPack:{...request.gitPack,prefix:'../'}};
+  assert.equal(plan({...options,design:[{...options.design[0],localAcquisition:[bad]}]}).demand[0].state,'GIT_PACK_EVIDENCE_REJECTED');
+});
+
 test('자동 확보(zip): 해시가 맞으면 받고, 틀리면 거절·삭제, 크기 상한 초과는 거절', async () => {
   const dir=tmp();
   assert.equal(spawnSync('python3',['-c',`import zipfile\nz=zipfile.ZipFile(${JSON.stringify(path.join(dir,'p.zip'))},'w');z.writestr('LICENSE','CC0');z.writestr('m.obj','${OBJ.replace(/\n/g,'\\n')}');z.close()`]).status,0);
   const bytes=fs.readFileSync(path.join(dir,'p.zip'));
   const sha=(await import('node:crypto')).createHash('sha256').update(bytes).digest('hex');
-  const server=http.createServer((q,s)=>{s.writeHead(200);s.end(bytes)});
+  let transientRequests=0,failedRequests=0,missingRequests=0;
+  const pack='/media/pages/assets/furniture/',file='/kenney_furniture.zip';
+  const server=http.createServer((q,s)=>{
+    if(q.url===pack+'aaaa-1'+file){s.writeHead(302,{Location:'/cdn/download?id=asset'});return s.end()}
+    if(q.url==='/cdn/download?id=asset'){s.writeHead(307,{Location:'/cdn/final?signature=test'});return s.end()}
+    if(q.url===pack+'cccc-3'+file){s.writeHead(302,{Location:'https://example.com'+pack+'bbbb-2'+file});return s.end()}
+    if(q.url===pack+'dddd-4'+file){s.writeHead(302,{Location:q.url});return s.end()}
+    if(q.url===pack+'eeee-5'+file){s.writeHead(200,{'Content-Type':'text/html'});return s.end('<html>download page</html>')}
+    if(q.url==='/retry.zip'&&++transientRequests<3){s.writeHead(503);return s.end('temporary')}
+    if(q.url==='/fail.zip'){failedRequests++;s.writeHead(503);return s.end('temporary')}
+    if(q.url==='/missing.zip'){missingRequests++;s.writeHead(404);return s.end('missing')}
+    s.writeHead(200);s.end(bytes);
+  });
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
   const url=`http://127.0.0.1:${server.address().port}/p.zip`;
   try{
     const lib=tmp();
     const ok=await acquire(src({id:'z1',sourceUrl:'https://kenney.nl/x',downloadUrl:url,downloadSha256:sha}),lib,{allowLocal:true});
-    assert.equal(ok.status,'ACQUIRED_NEEDS_OWNER_APPROVAL');assert.ok(fs.existsSync(path.join(lib,'z1','m.obj')));
+    assert.equal(ok.status,'ACQUIRED_AUTO_APPROVED_SOURCE_ONLY');assert.ok(fs.existsSync(path.join(lib,'z1','m.obj')));
     const lib2=tmp();
     assert.equal((await acquire(src({id:'z2',sourceUrl:'https://kenney.nl/x',downloadUrl:url,downloadSha256:'0'.repeat(64)}),lib2,{allowLocal:true})).status,'HASH_MISMATCH');
     assert.ok(!fs.existsSync(path.join(lib2,'z2')));
     assert.equal((await acquire(src({id:'z3',sourceUrl:'https://kenney.nl/x',downloadUrl:url}),tmp(),{allowLocal:true,maxBytes:10})).status,'DOWNLOAD_TOO_LARGE');
+    const official=src({id:'official',sourceUrl:'https://kenney.nl/assets/furniture',mareOfficialPack:true,downloadUrl:new URL(pack+'aaaa-1'+file,url).href,downloadSha256:sha});
+    const officialLib=tmp();
+    assert.equal((await acquire(official,officialLib,{allowLocal:true})).status,'ACQUIRED_AUTO_APPROVED_SOURCE_ONLY');
+    const provenance=JSON.parse(fs.readFileSync(path.join(officialLib,'official','provenance.json'),'utf8'));
+    assert.equal(provenance.downloadRedirectCount,2);assert.equal(provenance.downloadFinalHost,new URL(url).host);assert.ok(!JSON.stringify(provenance).includes('signature=test'));
+    for(const [id,version,error] of [['foreign','cccc-3','REDIRECT_TARGET_REJECTED'],['loop','dddd-4','REDIRECT_LIMIT'],['html','eeee-5','OFFICIAL_ZIP_RESPONSE_INVALID']]){
+      const result=await acquire({...official,id,downloadUrl:new URL(pack+version+file,url).href},officialLib,{allowLocal:true});
+      assert.equal(result.status,'DOWNLOAD_FAILED');assert.equal(result.attempts,1);assert.match(result.error,new RegExp(error));if(id==='foreign')assert.match(result.error,/ORIGIN$/);assert.equal(fs.existsSync(path.join(officialLib,id)),false);
+    }
+    const mirrorLib=tmp(),mirrorUrl=new URL('/mirror.zip',url).href;
+    const mirror=await acquire({...official,id:'mirror',downloadUrl:new URL(pack+'eeee-5'+file,url).href,mareMirrorZip:mirrorUrl},mirrorLib,{allowLocal:true});
+    assert.equal(mirror.status,'ACQUIRED_AUTO_APPROVED_SOURCE_ONLY');assert.equal(mirror.attempts,2);
+    const mirrorProof=JSON.parse(fs.readFileSync(path.join(mirrorLib,'mirror','provenance.json'),'utf8'));
+    assert.equal(mirrorProof.downloadUrl,mirrorUrl);assert.equal(mirrorProof.mirrorUsed,true);
+    assert.equal((await acquire({...official,id:'mirror-bad',downloadUrl:new URL(pack+'eeee-5'+file,url).href,mareMirrorZip:mirrorUrl,downloadSha256:'0'.repeat(64)},mirrorLib,{allowLocal:true})).status,'HASH_MISMATCH');
+    const retryLib=tmp(),request=src({id:'retry',sourceUrl:'https://kenney.nl/x',downloadUrl:url.replace('p.zip','retry.zip'),downloadSha256:sha});
+    const retried=await acquire(request,retryLib,{allowLocal:true});
+    assert.equal(retried.status,'ACQUIRED_AUTO_APPROVED_SOURCE_ONLY');assert.equal(retried.attempts,3);assert.equal(transientRequests,3);
+    const failed=await acquire({...request,id:'fail',downloadUrl:url.replace('p.zip','fail.zip')},retryLib,{allowLocal:true});
+    assert.equal(failed.status,'DOWNLOAD_FAILED');assert.equal(failed.attempts,3);assert.equal(failedRequests,3);
+    assert.equal(fs.existsSync(path.join(retryLib,'fail')),false);
+    assert.equal(fs.existsSync(path.join(retryLib,'.dl-fail.zip')),false);
+    assert.ok(readApprovals(retryLib).packs.retry);assert.ok(!readApprovals(retryLib).packs.fail);
+    const missing=await acquire({...request,id:'missing',downloadUrl:url.replace('p.zip','missing.zip')},retryLib,{allowLocal:true});
+    assert.equal(missing.status,'DOWNLOAD_FAILED');assert.equal(missing.attempts,1);assert.equal(missingRequests,1);
   }finally{server.close()}
+});
+
+test('원본 확보 CLI는 미다운로드/출처 부족을 성공으로 표시하지 않는다',()=>{
+  const dir=tmp(),lib=path.join(dir,'library'),cli=path.resolve('tools/vibe-cc0-fetch.mjs');
+  mk(dir,{'company-asset-library.json':JSON.stringify({assets:[],externalSources:[src({sourceUrl:'https://kenney.nl/assets/x'})]})});
+  const blocked=spawnSync(process.execPath,[cli,'--dir',lib,'--source','s1','--execute'],{cwd:dir,encoding:'utf8'});
+  assert.equal(blocked.status,1);assert.match(blocked.stdout,/MANUAL_DOWNLOAD_REQUIRED/);
+  assert.match(blocked.stdout,/VIBE_CC0_FETCH_SUMMARY/);assert.doesNotMatch(blocked.stdout,/VIBE_CC0_FETCH_DONE/);
+  assert.match(blocked.stderr,/VIBE_CC0_FETCH_BLOCKED/);
+  mk(lib,{'s1/LICENSE':'CC0','s1/m.obj':OBJ});
+  const idle=spawnSync(process.execPath,[cli,'--dir',lib,'--source','s1','--execute'],{cwd:dir,encoding:'utf8'});
+  assert.equal(idle.status,0);assert.match(idle.stdout,/VIBE_CC0_FETCH_NO_WORK/);assert.doesNotMatch(idle.stdout,/VIBE_CC0_FETCH_DONE/);
 });
 
 test('직접 GLB: 명시 선택, 파일 크기·해시·구조 검증, 승인 분리와 중복 방지', async () => {
@@ -179,15 +341,19 @@ test('직접 GLB: 명시 선택, 파일 크기·해시·구조 검증, 승인 �
     assert.equal(methodFor(selected,{allowLocal:true}),'glb');
     const lib=tmp(),registry={assets:[],externalSources:[selected]};
     assert.equal(plan({registry,repoRoot:lib,libDir:lib,sourceId:'hippo',minPerFamily:{},allowLocal:true}).picks.length,1);
-    assert.equal((await acquire(selected,lib,{allowLocal:true})).status,'ACQUIRED_NEEDS_OWNER_APPROVAL');
+    assert.equal((await acquire(selected,lib,{allowLocal:true})).status,'ACQUIRED_AUTO_APPROVED_SOURCE_ONLY');
     const prov=JSON.parse(fs.readFileSync(path.join(lib,'hippo','provenance.json'),'utf8'));
-    assert.equal(prov.sourceSha256,sha);assert.equal(prov.approved,false);assert.equal(prov.runtimeVerified,false);
+    assert.equal(prov.sourceSha256,sha);assert.equal(prov.approved,true);assert.equal(prov.runtimeVerified,false);assert.equal(prov.approvalScope,'SOURCE_MATERIAL_ONLY');
     assert.equal(plan({registry,repoRoot:lib,libDir:lib,sourceId:'hippo',minPerFamily:{},allowLocal:true}).picks.length,0);
     assert.equal((await acquire({...selected,id:'bad',downloadUrl:url+'/bad.glb',downloadSha256:null},lib,{allowLocal:true})).status,'INVALID_GLB');
     assert.equal((await acquire({...selected,id:'hash',downloadSha256:'0'.repeat(64)},lib,{allowLocal:true})).status,'HASH_MISMATCH');
     assert.equal((await acquire({...selected,id:'large'},lib,{allowLocal:true,maxBytes:10})).status,'DOWNLOAD_TOO_LARGE');
     assert.equal((await acquire({...selected,id:'paid',license:'CC-BY'},lib,{allowLocal:true})).status,'SOURCE_POLICY_REJECTED');
-    assert.deepEqual(readApprovals(lib).packs,{});
+    assert.equal(readApprovals(lib).packs.hippo.approvedBy,'VIBE_VERIFIED_CC0_SOURCE');
+    assert.equal(approvedLibraryParents(lib).length,1);
+    const unpinned=tmp();
+    assert.equal((await acquire({...selected,id:'unverified',downloadSha256:null},unpinned,{allowLocal:true})).status,'ACQUIRED_SOURCE_EVIDENCE_REQUIRED');
+    assert.deepEqual(readApprovals(unpinned).packs,{});
     assert.equal(scanLibrary(lib).packs.length,1);
   }finally{server.close()}
 });
