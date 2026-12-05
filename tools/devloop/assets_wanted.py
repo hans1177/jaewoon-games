@@ -1279,13 +1279,56 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
         landmark = landmark_targets[slot % len(landmark_targets)]
         query_aliases[landmark[0]] = ("Sultan Ahmed Mosque", "Istanbul camii", "Ottoman mosque")
         targets = (landmark,) + targets[:2]
+    # [항구 건축 우선] 가구/복장보다 문화권별 실제 건물 원본을 먼저 확보한다.
+    # 지역 명칭과 건축 유형을 함께 요구하며 현대·판타지·소품은 제외한다.
+    building_queries = (
+        ("ottoman", "Ottoman traditional house", r"(?:ottoman|turkish).*?(?:house|mansion|townhouse)|safranbolu"),
+        ("seasia", "traditional Thai stilt house", r"(?:thai|malay|indonesian|vietnamese|southeast asian).*?(?:house|dwelling)|rumah adat|rumah panggung"),
+        ("desert", "traditional Moroccan riad", r"(?:moroccan|arabian|arabic|omani|yemeni|maghrebi).*?(?:house|riad|dwelling)|\briad\b"),
+        ("pacific", "traditional Samoan fale", r"(?:samoan|tongan|tahitian|polynesian|fijian|hawaiian).*?(?:house|hut|fale|dwelling)"),
+        ("malabar", "traditional Kerala house", r"(?:kerala|malabar|goan|sri lankan).*?(?:house|dwelling|mansion)|nalukettu"),
+        ("swahili", "traditional Swahili house", r"(?:swahili|zanzibar|mombasa|kilwa).*?(?:house|dwelling|mansion)"),
+        ("china", "traditional Chinese courtyard house", r"siheyuan|hutong|(?:traditional chinese|chinese traditional|chinese courtyard).*?house|四合院"),
+        ("colonial", "Spanish colonial house", r"(?:spanish colonial|portuguese colonial).*?(?:house|townhouse|mansion)"),
+        ("creole", "Creole cottage", r"(?:creole|caribbean colonial).*?(?:house|cottage|dwelling)"),
+        ("japan", "Japanese machiya house", r"machiya|kominka|\bminka\b|(?:traditional japanese|japanese traditional).*?house|町家|古民家"),
+        ("korea", "Korean hanok", r"hanok|(?:traditional korean|korean traditional).*?house|한옥|초가집"),
+        ("wafrica", "West African traditional house", r"(?:sahelian|mali|west african).*?(?:house|hut|dwelling)"),
+        ("italy", "Venetian Renaissance house", r"(?:venetian|renaissance italian).*?(?:house|palazzo|townhouse)"),
+        ("iberia", "traditional Portuguese house", r"(?:iberian|traditional spanish|traditional portuguese).*?(?:house|townhouse)"),
+        ("france", "French half timbered house", r"(?:french half.timbered|french renaissance|norman timber.framed).*?(?:house|townhouse)"),
+        ("hanse", "Hanseatic brick house", r"(?:hanseatic|north german brick).*?(?:house|townhouse)"),
+        ("britain", "Tudor timber house", r"(?:tudor|jacobean|english timber.framed).*?(?:house|townhouse)"),
+        ("nordic", "traditional Norwegian timber house", r"(?:swedish|norwegian|danish).*?(?:traditional house|timber house|wooden cottage)"),
+        ("stone", "Russian izba house", r"(?:russian traditional|russian log).*?house|\bizba\b"),
+        ("brick", "Dutch canal house", r"dutch canal house|dutch gabled house|flemish gabled house"),
+        ("med", "traditional Aegean house", r"(?:mediterranean traditional|aegean traditional|traditional aegean).*?(?:house|dwelling)"),
+        ("tropic", "Mauritian Creole house", r"(?:mauritian|mauritius creole).*?(?:house|cottage)"),
+    )
+    building_targets = []
+    # 이미 확보된 말리 건축 팩은 먼저 가공한다. 다른 문화권과 같은 원본을 반복 받지 않는다.
+    mali_held = report.get("officialSceneSources", {}).get("mali_buildings", {}).get("state") in ("HELD_SOURCE_BYTES_VERIFIED", "EXISTING_SOURCE_REUSE_REQUIRED")
+    for culture, query, terms in building_queries:
+        if culture == "wafrica" and mali_held:
+            continue
+        for tier in (1, 2, 3):
+            name = culture + "_house_" + str(tier)
+            source_path = os.path.join(town_directory, "objaverse-free-" + name + ".glb")
+            if scene_targets.get(name) != "Town" or any(os.path.lexists(p) for p in (source_path, source_path+".license.json")):
+                continue
+            building_targets.append((name, query, r"^(?!.*\b(?:modern|futuristic|fantasy|sci.fi|ai.generated|furniture|miniature|toy|interior only)\b).*?(?:"+terms+")"))
+            break
+    if building_targets and not os.path.islink(town_directory):
+        index_start = (slot * 3) % len(building_targets)
+        targets = tuple((building_targets + building_targets)[index_start:index_start+min(3,len(building_targets))])
+        print("MARE_BUILDING_DATASET_PRIORITY", ",".join(row[0] for row in targets))
     held_uids = set()
     held_hashes = set()
     for held_directory in (directory, town_directory):
         if os.path.islink(held_directory) or not os.path.isdir(held_directory):
             continue
         for filename in sorted(os.listdir(held_directory)):
-            if not re.fullmatch(r"objaverse-free-(?:outfit_[a-z]+_coat_(?:male|female)|istanbul_landmark_(?:base|full))\.glb\.license\.json", filename):
+            if not re.fullmatch(r"objaverse-free-(?:outfit_[a-z]+_coat_(?:male|female)|istanbul_landmark_(?:base|full)|[a-z]+_house_[123])\.glb\.license\.json", filename):
                 continue
             held_proof = os.path.join(held_directory, filename)
             held_model = held_proof.removesuffix(".license.json")
@@ -1293,7 +1336,7 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
                 continue
             try:
                 previous = read_json(held_proof)
-                if previous.get("sourceAcquisition") in ("OBJAVERSE_RESIDENT_HELD_ONLY", "OBJAVERSE_LANDMARK_HELD_ONLY"):
+                if previous.get("sourceAcquisition") in ("OBJAVERSE_RESIDENT_HELD_ONLY", "OBJAVERSE_LANDMARK_HELD_ONLY", "OBJAVERSE_BUILDING_HELD_ONLY"):
                     held_uids.add(previous.get("datasetUid"))
                     held_hashes.add(previous.get("sourceSha256"))
             except (OSError, ValueError, TypeError, AttributeError):
@@ -1331,9 +1374,11 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
         if report["downloadAttempts"] >= 3:
             break
         is_landmark = name in ("istanbul_landmark_base", "istanbul_landmark_full")
-        kind = "Town" if is_landmark else "People"
-        target_directory = town_directory if is_landmark else directory
-        rows = report.setdefault("sceneDatasetSources" if is_landmark else "residentDatasetSources", {})
+        is_building = bool(re.fullmatch(r"[a-z]+_house_[123]", name))
+        is_town = is_landmark or is_building
+        kind = "Town" if is_town else "People"
+        target_directory = town_directory if is_town else directory
+        rows = report.setdefault("sceneDatasetSources" if is_town else "residentDatasetSources", {})
         source = os.path.join(target_directory, "objaverse-free-" + name + ".glb")
         proof_path = source + ".license.json"
         if scene_targets.get(name) != kind or os.path.islink(target_directory) or any(os.path.lexists(p) or p in blocked_paths for p in (source, proof_path)):
@@ -1404,7 +1449,7 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
                 doc = json.loads(data[20:20 + struct.unpack_from("<I", data, 12)[0]])
                 proof = {"license":"CC0-1.0","commercialUseAllowed":True,"author":author,
                          "sourcePage":"https://sketchfab.com/3d-models/"+uid,
-                         "source":base+member,"sourceAcquisition":("OBJAVERSE_LANDMARK_HELD_ONLY" if is_landmark else "OBJAVERSE_RESIDENT_HELD_ONLY"),
+                         "source":base+member,"sourceAcquisition":("OBJAVERSE_BUILDING_HELD_ONLY" if is_building else "OBJAVERSE_LANDMARK_HELD_ONLY" if is_landmark else "OBJAVERSE_RESIDENT_HELD_ONLY"),
                          "sourceType":"Dataset archived GLB, not verified author upload archive",
                          "datasetRevision":revision,"datasetUid":uid,"metadataSource":base+shard,
                          "metadataSha256":metadata_hash,"metadataLicense":"cc0","publisherLicenseUid":license_uid,
@@ -1415,9 +1460,9 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
                          "candidateTargetIds":[kind+"/"+name],"historicalFitVerified":False,
                          "originalModelHandcraftedVerified":False,"visualQualityApproved":False,
                          "actualRobloxRuntimeVerified":False,"registration":"PENDING_SOURCE_AND_VISUAL_REVIEW"}
-                if is_landmark:
+                if is_town:
                     proof["regionalAdaptationRequired"] = True
-                    proof["sourceMatchMode"] = "HISTORICAL_LANDMARK_REFERENCE_ONLY"
+                    proof["sourceMatchMode"] = "HISTORICAL_BUILDING_REFERENCE_ONLY" if is_building else "HISTORICAL_LANDMARK_REFERENCE_ONLY"
                 stage = "SOURCE_HOLD_WRITE"
                 os.makedirs(target_directory, exist_ok=True)
                 with open(source,"xb") as f:
@@ -1434,7 +1479,7 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
                 held_hashes.add(digest)
                 report["newOriginals"].append(source)
                 rows[name] = "HELD_SOURCE_BYTES_VERIFIED"
-                print("MARE_LANDMARK_DATASET_ORIGINAL_HELD" if is_landmark else "MARE_RESIDENT_DATASET_ORIGINAL_HELD", name, digest)
+                print("MARE_BUILDING_DATASET_ORIGINAL_HELD" if is_building else "MARE_LANDMARK_DATASET_ORIGINAL_HELD" if is_landmark else "MARE_RESIDENT_DATASET_ORIGINAL_HELD", name, digest)
                 break
         except (OSError,ValueError,TypeError,KeyError,IndexError,AttributeError,struct.error,EOFError) as error:
             rows[name] = "SOURCE_RETRY_OR_UNVERIFIED"
@@ -1458,7 +1503,7 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
 # 기존 5분 확보/저장 절차에서만 호출하며 변환·승인·등록을 주장하지 않는다.
 def verify_polyhaven_source_pack(data, proof):
     asset = proof.get("publisherAssetId", "")
-    if (asset not in ("wooden_crate_01", "wooden_crate_02")
+    if (asset not in ("wooden_crate_01", "wooden_crate_02", "chinese_stool", "chinese_cabinet", "chinese_console_table", "chinese_armchair", "chinese_screen_panels", "chinese_tea_table", "chinese_commode", "chinese_sofa", "chinese_chandelier", "wooden_lantern_01")
             or proof.get("sourceAcquisition") != "POLYHAVEN_SOURCE_PACK_HELD_ONLY"
             or proof.get("sourcePage") != "https://polyhaven.com/a/" + asset
             or proof.get("licenseEvidenceUrl") != "https://polyhaven.com/license"
@@ -1527,13 +1572,185 @@ def verify_ambientcg_source_pack(data, proof, material):
     return True
 
 
+def verify_mali_building_source_pack(data, proof):
+    # 원본은 보류만 한다. 압축을 실행·추출하지 않는다.
+    pack_id = proof.get("publisherAssetId")
+    allowed = {
+        "mali_buildings": ("mali_buildings.zip", "/content/mali-buildings", "m7600"),
+        "desert_castle": ("fbx-file-01.zip", "/node/193892", "unForastero"),
+        "lowpoly_desert_props": ("lowpoly_desert_props.zip", "/content/lowpoly-desert-props", "iPoly3D"),
+        "medieval_village_pack": ("medieval_village_pack_-_dec_2020.zip", "/content/lowpoly-medieval-village-pack", "quaternius"),
+        "viking_home": ("VikingHomeLvl1.zip", "/content/viking-village-town-center-level-1", "City Building Game Art"),
+        "modular_temple": ("modular_temple_collection.zip", "/content/modular-temple-3d-models", "Keith at Fertile Soil Productions"),
+        "harbour_pack": ("3td_Harbor%20Pack.zip", "/content/3td-harbour-pack", "Ron Kapaun"),
+    }
+    filename, page, author = allowed.get(pack_id, ("", "", ""))
+    if (pack_id not in allowed
+            or proof.get("sourceAcquisition") != "OPENGAMEART_BUILDING_PACK_HELD_ONLY"
+            or proof.get("source") != "https://opengameart.org/sites/default/files/" + filename
+            or proof.get("sourcePage") != "https://opengameart.org" + page
+            or proof.get("licenseEvidenceUrl") != proof.get("sourcePage")
+            or proof.get("author") != author or proof.get("license") != "CC0-1.0"
+            or proof.get("commercialUseAllowed") is not True or proof.get("regionalAdaptationRequired") is not True
+            or any(proof.get(k) is not False for k in ("registrationApproved", "visualQualityApproved", "actualRobloxRuntimeVerified"))
+            or not 0 < len(data) <= 20_000_000 or proof.get("bytes") != len(data)
+            or proof.get("sourceSha256") != hashlib.sha256(data).hexdigest()
+            or not re.fullmatch(r"[a-f0-9]{64}", proof.get("publisherPageSha256", ""))):
+        raise ValueError("MALI_BUILDING_PACK_PROOF")
+    with zipfile.ZipFile(io.BytesIO(data)) as z:
+        rows = z.infolist()
+        if not 1 <= len(rows) <= 512 or sum(row.file_size for row in rows) > 100_000_000:
+            raise ValueError("MALI_BUILDING_PACK_BUDGET")
+        if len({row.filename for row in rows}) != len(rows):
+            raise ValueError("MALI_BUILDING_PACK_DUPLICATE")
+        hashes = {}
+        models = []
+        for row in rows:
+            name = row.filename
+            if (row.flag_bits & 1 or ((row.external_attr >> 16) & 0o170000) not in (0, 0o100000, 0o040000)
+                    or chr(92) in name or name.startswith("/") or re.match(r"^[A-Za-z]:", name)
+                    or any(part in ("", ".", "..") for part in name.rstrip("/").split("/"))):
+                raise ValueError("MALI_BUILDING_PACK_PATH")
+            if row.is_dir():
+                continue
+            ext = name.rsplit(".", 1)[-1].lower()
+            if ext not in ("blend", "obj", "mtl", "fbx", "dae", "glb", "gltf", "bin", "png", "jpg", "jpeg", "txt", "pdf"):
+                raise ValueError("MALI_BUILDING_PACK_MEMBER_TYPE")
+            hashes[name] = hashlib.sha256(z.read(row)).hexdigest()
+            if ext in ("blend", "obj", "fbx", "dae", "glb", "gltf") and row.file_size > 0:
+                models.append(name)
+        if not models or proof.get("memberSha256") != hashes or proof.get("modelMembers") != sorted(models):
+            raise ValueError("MALI_BUILDING_PACK_MODELS")
+        if pack_id == "modular_temple" and not any(name.lower().endswith(".obj") for name in models):
+            raise ValueError("TEMPLE_PACK_NO_OBJ_SOURCE")
+        if pack_id == "harbour_pack" and not any(name.lower().endswith(".dae") for name in models):
+            raise ValueError("HARBOUR_PACK_NO_DAE_SOURCE")
+        if pack_id == "viking_home" and not any(name.lower().endswith(".blend") for name in models):
+            raise ValueError("VIKING_PACK_NO_BLEND_SOURCE")
+        if pack_id in ("lowpoly_desert_props", "medieval_village_pack") and not any(
+                re.search(r"house|building|mosque|dwelling|hut|architecture|palace|riad|tavern|inn|cottage|blacksmith", name, re.I)
+                for name in models):
+            raise ValueError("DESERT_PACK_NO_IDENTIFIED_BUILDING")
+    return True
+
+
+def verify_generated_wonder_source(data, proof):
+    # 외부 무료 생성형 원더는 후보 보류만 허용하며 실측 원본 또는 등록 승인으로 간주하지 않는다.
+    allowed = {
+        "angkor-wat-temple": ("c730d5abe5bb008f05b0de5136a33b2f5d85b3975de0afde77980bce8538691f", 3938264, 18792, "Terrain/field_angkor_jungle"),
+        "parthenon-temple": ("175360ba5aa5fa11100e22b11d36658b30129a7d3ca560f7b8b50c30fa822c92", 2448796, 18992, "Terrain/field_athens_parthenon"),
+    }
+    slug = proof.get("publisherAssetId")
+    if slug not in allowed:
+        raise ValueError("WONDER_SOURCE_ID")
+    artifact, size, triangles, target = allowed[slug]
+    if (proof.get("sourceAcquisition") != "MINT_GENERATED_WONDER_HELD_ONLY"
+            or proof.get("author") != "Mint" or proof.get("license") != "CC0-1.0"
+            or proof.get("source") != "https://cdn.mint.gg/owned-artifacts/" + artifact
+            or proof.get("sourcePage") != "https://mint.gg/free-3d-models/" + slug
+            or proof.get("licenseEvidenceUrl") != proof.get("sourcePage")
+            or proof.get("candidateTargetIds") != [target]
+            or proof.get("aiGenerated") is not True or proof.get("commercialUseAllowed") is not True
+            or proof.get("redistributionAllowed") is not True
+            or any(proof.get(k) is not False for k in ("registrationApproved", "historicalFitVerified", "visualQualityApproved", "actualRobloxRuntimeVerified"))
+            or len(data) != size or proof.get("bytes") != size
+            or proof.get("sourceSha256") != hashlib.sha256(data).hexdigest()
+            or not re.fullmatch(r"[a-f0-9]{64}", proof.get("publisherPageSha256", ""))):
+        raise ValueError("WONDER_SOURCE_PROOF")
+    geometry = inspect_held_animal_glb(data)
+    if geometry["triangles"] != triangles or geometry["jointCount"] or geometry["animationCount"]:
+        raise ValueError("WONDER_SOURCE_GEOMETRY")
+    return True
+
+
 def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked_hashes, registry, seen):
     # 정확한 항구 창고·시장 소품 수요에 한해서만 제작자 원본을 수급한다.
     targets = sorted("Town/" + key for key, kind in scene_targets.items()
                      if kind == "Town" and re.search(r"_(?:warehouse_stock|bld_warehouse|bld_market_stalls)$", key))
-    if not targets:
+    china_ports = ("amoy", "canton", "guangzhou", "macau", "ningbo", "quanzhou", "shanghai", "fuzhou")
+    china_targets = sorted("Town/" + key for key, kind in scene_targets.items()
+                           if kind == "Town" and key.startswith(tuple(port + "_" for port in china_ports))
+                           and re.search(r"_(?:trade|tavern|scholar|bank|guild|diplomat|harbor)_[123]$", key))
+    lantern_targets = sorted("Town/" + key for key, kind in scene_targets.items()
+                             if kind == "Town" and re.search(r"_(?:tavern|harbor|trade|guild)_[123]$", key))
+    africa_targets = sorted("Town/" + key for key, kind in scene_targets.items()
+                            if kind == "Town" and re.fullmatch(r"wafrica_house_[123]", key))
+    desert_targets = sorted("Town/" + key for key, kind in scene_targets.items()
+                            if kind == "Town" and re.fullmatch(r"desert_house_[123]", key))
+    fortress_targets = sorted("Town/" + key for key, kind in scene_targets.items()
+                              if kind == "Town" and re.search(r"^(?:tunis|tripoli|muscat|jeddah|aden|algiers|hormuz|bahrain|basra|suez|mocha)_.*(?:fort|castle|defen|tower|wall)", key))
+    europe_targets = sorted("Town/" + key for key, kind in scene_targets.items()
+                            if kind == "Town" and re.fullmatch(r"(?:britain|france|hanse|london|amsterdam|rouen)_house_[123]", key))
+    nordic_targets = sorted("Town/" + key for key, kind in scene_targets.items()
+                            if kind == "Town" and re.fullmatch(r"(?:nordic|copenhagen|gothenburg)_house_[123]", key))
+    # 사원 부품은 특정 문화권 완성 모델이 아닌 지상전 구조 가공 후보만 확보한다.
+    temple_targets = sorted("Terrain/" + key for key, kind in scene_targets.items()
+                            if kind == "Terrain" and re.fullmatch(r"field_(?:bangkok_temples|madras_temple|ningbo_temple)", key))
+    harbour_targets = sorted("Town/" + key for key, kind in scene_targets.items()
+                              if kind == "Town" and re.search(r"_bld_(?:dock|warehouse)$", key))
+    if not (targets or china_targets or lantern_targets or africa_targets or desert_targets or fortress_targets or europe_targets or nordic_targets or temple_targets or harbour_targets):
         return
     sources = report.setdefault("officialSceneSources", {})
+    # 이미 확보한 공식 원본은 슬롯·파일명이 바뀌어도 다시 받지 않는다.
+    existing_urls = set()
+    existing_hashes = set()
+    for row in registry.values():
+        if not isinstance(row, dict):
+            continue
+        for field in ("source", "sourceUrl", "sourcePage", "originalUrl"):
+            url = row.get(field)
+            if isinstance(url, str) and url.startswith("https://"):
+                existing_urls.add(url)
+        digest = row.get("sourceSha256")
+        if isinstance(digest, str) and re.fullmatch(r"[a-f0-9]{64}", digest):
+            existing_hashes.add(digest)
+    # 기존 승인/보류 모델 및 팩의 출처 증빙을 실제 파일 바이트와 대조한다.
+    # 원본 URL이 정확히 같은 경우에만 다운로드 전 재사용 판단; 범용 라이선스 URL은 제외.
+    for relative in ("town", "interior", "inbox/Town", "inbox/Interior", "inbox-hold/Town", "inbox-hold/Interior"):
+        base_dir = os.path.join(root, "assets", relative)
+        if not os.path.isdir(base_dir) or os.path.islink(base_dir):
+            continue
+        for filename in sorted(os.listdir(base_dir)):
+            if not filename.endswith(".license.json"):
+                continue
+            proof_path = os.path.join(base_dir, filename)
+            model_path = proof_path.removesuffix(".license.json")
+            if any(os.path.islink(p) or not os.path.isfile(p) or p in blocked_paths for p in (proof_path, model_path)):
+                continue
+            try:
+                proof = read_json(proof_path)
+                if proof.get("license") not in ("CC0", "CC0-1.0", "CC0 1.0 Universal"):
+                    continue
+                urls = {proof.get(key) for key in ("source", "sourcePage", "sourceUrl", "originalUrl")
+                        if isinstance(proof.get(key), str)}
+                urls = {url for url in urls if (url.startswith("https://polyhaven.com/a/")
+                            or url in ("https://opengameart.org/content/mali-buildings",
+                                       "https://opengameart.org/sites/default/files/mali_buildings.zip",
+                                       "https://opengameart.org/node/193892",
+                                       "https://opengameart.org/sites/default/files/fbx-file-01.zip",
+                                       "https://opengameart.org/content/lowpoly-desert-props",
+                                       "https://opengameart.org/sites/default/files/lowpoly_desert_props.zip",
+                                       "https://opengameart.org/content/lowpoly-medieval-village-pack",
+                                       "https://opengameart.org/sites/default/files/medieval_village_pack_-_dec_2020.zip",
+                                       "https://opengameart.org/content/viking-village-town-center-level-1",
+                                       "https://opengameart.org/sites/default/files/VikingHomeLvl1.zip",
+                                       "https://opengameart.org/content/modular-temple-3d-models",
+                                       "https://opengameart.org/sites/default/files/modular_temple_collection.zip",
+                                       "https://opengameart.org/content/3td-harbour-pack",
+                                       "https://opengameart.org/sites/default/files/3td_Harbor%20Pack.zip")
+                            or url.startswith("https://gobkit.com/freebies/"))}
+                digest = proof.get("sourceSha256") or proof.get("sha256")
+                if (not urls or not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{64}", digest)
+                        or digest in blocked_hashes or not 0 < os.path.getsize(model_path) <= 20_000_000):
+                    continue
+                with open(model_path, "rb") as f:
+                    if hashlib.sha256(f.read(20_000_001)).hexdigest() != digest:
+                        continue
+                existing_urls.update(urls)
+                existing_hashes.add(digest)
+            except (OSError, ValueError, TypeError, AttributeError):
+                continue
+    report["officialSourceDedupe"] = {"knownSourceUrls":len(existing_urls), "knownSourceHashes":len(existing_hashes)}
     # 공용 ambientCG 원본은 동일 체크아웃에서 검증해 재사용하고 재다운로드하지 않는다.
     # 해당 원본은 재질 후보일 뿐 메시·UV 적용/등록 승인이 아니다.
     manifest = {}
@@ -1649,8 +1866,203 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
         return
     # 같은 원본은 보관 중이면 검증만 하고 다운로드 한도를 쓰지 않는다.
     # 1회에 하나의 공식 모델 패키지, 기존 전체 회차 3건 상한 공유.
-    for asset in ("wooden_crate_01", "wooden_crate_02"):
-        source = os.path.join(directory, "polyhaven-free-" + asset + ".zip")
+    # 서아프리카 작가의 완성 원본: 기존 3건 한도와 보류 원장만 사용한다.
+    # 동일 공식 압축 원본 수집·검증 경로를 추가 문화권에도 재사용한다.
+    building_packs = (
+        ("mali_buildings", "/content/mali-buildings", "mali_buildings.zip", "m7600", africa_targets),
+        ("desert_castle", "/node/193892", "fbx-file-01.zip", "unForastero", fortress_targets),
+        ("lowpoly_desert_props", "/content/lowpoly-desert-props", "lowpoly_desert_props.zip", "iPoly3D", desert_targets),
+        ("medieval_village_pack", "/content/lowpoly-medieval-village-pack", "medieval_village_pack_-_dec_2020.zip", "quaternius", europe_targets),
+        ("viking_home", "/content/viking-village-town-center-level-1", "VikingHomeLvl1.zip", "City Building Game Art", nordic_targets),
+        ("modular_temple", "/content/modular-temple-3d-models", "modular_temple_collection.zip", "Keith at Fertile Soil Productions", temple_targets),
+        ("harbour_pack", "/content/3td-harbour-pack", "3td_Harbor%20Pack.zip", "Ron Kapaun", harbour_targets),
+    )
+    for pack_id, page_path, filename, author, pack_targets in building_packs:
+        pack_page = "https://opengameart.org" + page_path
+        archive_path = "/sites/default/files/" + filename
+        pack_url = "https://opengameart.org" + archive_path
+        pack_path = os.path.join(directory, "opengameart-" + pack_id + ".zip")
+        pack_proof = pack_path + ".license.json"
+        if (pack_targets and not any(p in blocked_paths or os.path.islink(p) for p in (pack_path, pack_proof))
+                and not any(row.get("source") in (pack_page, pack_url) for row in registry.values() if isinstance(row, dict))):
+            try:
+                if os.path.lexists(pack_path) or os.path.lexists(pack_proof):
+                    if not 0 < os.path.getsize(pack_path) <= 20_000_000:
+                        raise ValueError("MALI_BUILDING_PACK_SIZE")
+                    with open(pack_path, "rb") as f:
+                        data = f.read(20_000_001)
+                    proof = read_json(pack_proof)
+                    verify_mali_building_source_pack(data, proof)
+                    if proof["sourceSha256"] in blocked_hashes or set(proof["memberSha256"].values()) & blocked_hashes:
+                        raise ValueError("MALI_BUILDING_PACK_BLOCKED")
+                    sources[pack_id] = {"state":"HELD_SOURCE_BYTES_VERIFIED","source":pack_path,
+                                                  "sourceSha256":proof["sourceSha256"],"candidateTargetIds":pack_targets,
+                                                  "registrationApproved":False}
+                elif pack_page in existing_urls or pack_url in existing_urls:
+                    sources[pack_id] = {"state":"EXISTING_SOURCE_REUSE_REQUIRED","registrationApproved":False}
+                    print("MARE_OFFICIAL_SOURCE_DUPLICATE_SKIP", pack_id)
+                elif report["downloadAttempts"] < 3:
+                    report["downloadAttempts"] += 1
+                    conn = http.client.HTTPSConnection("opengameart.org", timeout=30)
+                    try:
+                        conn.request("GET", page_path, headers={"User-Agent":"Mare-CC0-source-discovery/1.0","Accept-Encoding":"identity"})
+                        response = conn.getresponse()
+                        if response.status != 200:
+                            raise ValueError("MALI_PUBLISHER_PAGE_HTTP")
+                        page = response.read(2_000_001)
+                    finally:
+                        conn.close()
+                    if (not 0 < len(page) <= 2_000_000 or not all(s in page.lower() for s in
+                            (author.lower().encode(), b"cc0", b"3d", archive_path.lower().encode()))):
+                        raise ValueError("MALI_PUBLISHER_LICENSE_OR_URL")
+                    conn = http.client.HTTPSConnection("opengameart.org", timeout=40)
+                    try:
+                        conn.request("GET", archive_path, headers={"User-Agent":"Mare-CC0-source-discovery/1.0","Accept-Encoding":"identity"})
+                        response = conn.getresponse()
+                        if response.status != 200:
+                            raise ValueError("MALI_SOURCE_HTTP")
+                        data = response.read(20_000_001)
+                    finally:
+                        conn.close()
+                    digest = hashlib.sha256(data).hexdigest()
+                    if not 0 < len(data) <= 20_000_000 or digest in blocked_hashes or digest in seen or digest in existing_hashes:
+                        raise ValueError("MALI_SOURCE_BYTES_OR_DUPLICATE")
+                    with zipfile.ZipFile(io.BytesIO(data)) as z:
+                        rows = z.infolist()
+                        if len(rows) > 512 or sum(row.file_size for row in rows) > 100_000_000:
+                            raise ValueError("MALI_BUILDING_PACK_BUDGET")
+                        hashes = {row.filename:hashlib.sha256(z.read(row)).hexdigest() for row in rows if not row.is_dir()}
+                        models = sorted(row.filename for row in rows if not row.is_dir() and row.file_size > 0
+                                        and row.filename.rsplit(".",1)[-1].lower() in ("blend","obj","fbx","dae","glb","gltf"))
+                    if set(hashes.values()) & blocked_hashes:
+                        raise ValueError("MALI_BUILDING_PACK_BLOCKED")
+                    proof = {"publisherAssetId":pack_id,"sourceAcquisition":"OPENGAMEART_BUILDING_PACK_HELD_ONLY",
+                             "source":pack_url,"sourcePage":pack_page,"licenseEvidenceUrl":pack_page,
+                             "author":author,"license":"CC0-1.0","commercialUseAllowed":True,
+                             "publisherPageSha256":hashlib.sha256(page).hexdigest(),"sourceSha256":digest,"bytes":len(data),
+                             "memberSha256":hashes,"modelMembers":models,"candidateTargetIds":pack_targets,
+                             "regionalAdaptationRequired":True,"registrationApproved":False,
+                             "visualQualityApproved":False,"actualRobloxRuntimeVerified":False}
+                    verify_mali_building_source_pack(data, proof)
+                    os.makedirs(directory, exist_ok=True)
+                    with open(pack_path,"xb") as f:
+                        f.write(data)
+                    with open(pack_proof,"x",encoding="utf-8") as f:
+                        json.dump(proof,f,ensure_ascii=False,indent=2)
+                        f.write("\n")
+                    seen.add(digest)
+                    report["newOriginals"].append(pack_path)
+                    sources[pack_id] = {"state":"HELD_SOURCE_BYTES_VERIFIED","source":pack_path,
+                                                  "sourceSha256":digest,"candidateTargetIds":pack_targets,"registrationApproved":False}
+                    print("MARE_OPENGAMEART_BUILDING_ORIGINAL_HELD",pack_id,digest,len(models))
+            except (OSError, ValueError, TypeError, KeyError, RuntimeError, http.client.HTTPException, zipfile.BadZipFile) as error:
+                sources[pack_id] = {"state":"SOURCE_RETRY_OR_UNVERIFIED","registrationApproved":False}
+                print("MARE_OPENGAMEART_BUILDING_SOURCE_RETRY",pack_id,type(error).__name__)
+
+    # 오너 지시: 이미 무료 공개된 생성형 원더만 보류 수집. 유료 생성 호출은 하지 않는다.
+    wonder_dir = os.path.join(root, "assets", "inbox-hold", "Terrain")
+    wonder_sources = (
+        ("angkor-wat-temple", "c730d5abe5bb008f05b0de5136a33b2f5d85b3975de0afde77980bce8538691f", 3938264, "field_angkor_jungle"),
+        ("parthenon-temple", "175360ba5aa5fa11100e22b11d36658b30129a7d3ca560f7b8b50c30fa822c92", 2448796, "field_athens_parthenon"),
+    )
+    for slug, artifact, size, target in wonder_sources:
+        if scene_targets.get(target) != "Terrain":
+            continue
+        source = os.path.join(wonder_dir, "mint-generated-" + slug + ".glb")
+        proof_path = source + ".license.json"
+        page_url = "https://mint.gg/free-3d-models/" + slug
+        source_url = "https://cdn.mint.gg/owned-artifacts/" + artifact
+        if any(p in blocked_paths or os.path.islink(p) for p in (os.path.dirname(wonder_dir), wonder_dir, source, proof_path)):
+            continue
+        try:
+            if os.path.lexists(source) or os.path.lexists(proof_path):
+                if os.path.getsize(source) != size:
+                    raise ValueError("WONDER_SOURCE_SIZE")
+                with open(source, "rb") as f:
+                    data = f.read(size + 1)
+                proof = read_json(proof_path)
+                verify_generated_wonder_source(data, proof)
+                if proof["sourceSha256"] in blocked_hashes:
+                    raise ValueError("WONDER_SOURCE_BLOCKED")
+            else:
+                if page_url in existing_urls or source_url in existing_urls or report["downloadAttempts"] >= 3:
+                    continue
+                report["downloadAttempts"] += 1
+                responses = []
+                for host, path, limit in (("mint.gg", "/free-3d-models/" + slug, 2_000_000),
+                                          ("cdn.mint.gg", "/owned-artifacts/" + artifact, size)):
+                    conn = http.client.HTTPSConnection(host, timeout=30)
+                    try:
+                        conn.request("GET", path, headers={"User-Agent":"Mare-CC0-source-discovery/1.0","Accept-Encoding":"identity"})
+                        response = conn.getresponse()
+                        if response.status != 200:
+                            raise ValueError("WONDER_SOURCE_HTTP")
+                        body = response.read(limit + 1)
+                        if not 0 < len(body) <= limit:
+                            raise ValueError("WONDER_SOURCE_SIZE")
+                        responses.append(body)
+                        if len(responses) == 1 and not all(marker in body.lower() for marker in
+                            (b"cc0", b"generated with mint modeler", b"redistribute", artifact.encode())):
+                            raise ValueError("WONDER_SOURCE_LICENSE_OR_PROVENANCE")
+                    finally:
+                        conn.close()
+                page, data = responses
+                digest = hashlib.sha256(data).hexdigest()
+                if digest in blocked_hashes or digest in existing_hashes or digest in seen:
+                    raise ValueError("WONDER_SOURCE_DUPLICATE_OR_BLOCKED")
+                proof = {"publisherAssetId":slug,"sourceAcquisition":"MINT_GENERATED_WONDER_HELD_ONLY",
+                         "source":source_url,"sourcePage":page_url,"licenseEvidenceUrl":page_url,
+                         "author":"Mint","license":"CC0-1.0","aiGenerated":True,"commercialUseAllowed":True,
+                         "redistributionAllowed":True,"bytes":len(data),"sourceSha256":digest,
+                         "publisherPageSha256":hashlib.sha256(page).hexdigest(),"candidateTargetIds":["Terrain/"+target],
+                         "registrationApproved":False,"historicalFitVerified":False,"visualQualityApproved":False,
+                         "actualRobloxRuntimeVerified":False}
+                verify_generated_wonder_source(data, proof)
+                os.makedirs(wonder_dir, exist_ok=True)
+                with open(source, "xb") as f:
+                    f.write(data)
+                with open(proof_path, "x", encoding="utf-8") as f:
+                    json.dump(proof, f, indent=2)
+                    f.write("\n")
+                seen.add(digest)
+                report["newOriginals"].append(source)
+                print("MARE_GENERATED_WONDER_HELD", slug, digest)
+            sources[slug] = {"state":"HELD_SOURCE_BYTES_VERIFIED","source":source,"sourceSha256":proof["sourceSha256"],
+                             "candidateTargetIds":["Terrain/"+target],"aiGenerated":True,"registrationApproved":False}
+        except (OSError, ValueError, KeyError, TypeError, IndexError, struct.error, http.client.HTTPException) as error:
+            sources[slug] = {"state":"SOURCE_RETRY_OR_UNVERIFIED","registrationApproved":False}
+            print("MARE_GENERATED_WONDER_SOURCE_RETRY", slug, type(error).__name__)
+
+    # 건축 부족 중에는 소품 신규 다운로드를 보류한다. 보관 원본은 그대로 보존한다.
+    building_missing = any(kind == "Town" and re.fullmatch(r"[a-z]+_house_[123]", key)
+                           for key, kind in scene_targets.items())
+    if building_missing:
+        print("MARE_BUILDING_PRIORITY_PROP_DOWNLOAD_DEFERRED")
+        return
+    # 후보는 해당 문화권 시설의 실내 가공 원본이다. 건물 등록으로 계산하지 않는다.
+    candidates = [
+        ("chinese_stool", china_targets, "Kirill Sannikov"),
+        ("chinese_cabinet", china_targets, "Kirill Sannikov"),
+        ("chinese_console_table", china_targets, "Kirill Sannikov"),
+        ("chinese_armchair", china_targets, "Kirill Sannikov"),
+        ("chinese_screen_panels", china_targets, "Kirill Sannikov"),
+        ("chinese_tea_table", china_targets, "Kirill Sannikov"),
+        ("chinese_commode", china_targets, "Kirill Sannikov"),
+        ("chinese_sofa", china_targets, "Kirill Sannikov"),
+        ("chinese_chandelier", china_targets, "Kirill Sannikov"),
+        ("wooden_lantern_01", lantern_targets, "James Ray Cock"),
+        ("wooden_crate_01", targets, "Poly Haven (individual creator verification pending)"),
+        ("wooden_crate_02", targets, "Poly Haven (individual creator verification pending)"),
+    ]
+    import time
+    offset = int(time.time() // 300) % len(candidates)
+    for asset, asset_targets, author in candidates[offset:] + candidates[:offset]:
+        if not asset_targets:
+            continue
+        source_directory = directory if asset.startswith("wooden_crate_") else os.path.join(root, "assets", "inbox-hold", "Interior")
+        if os.path.islink(source_directory):
+            continue
+        source = os.path.join(source_directory, "polyhaven-free-" + asset + ".zip")
         proof_path = source + ".license.json"
         if any(p in blocked_paths or os.path.islink(p) for p in (source, proof_path)):
             continue
@@ -1665,7 +2077,7 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
                 if proof["publisherAssetId"] != asset or proof["sourceSha256"] in blocked_hashes or any(m["sha256"] in blocked_hashes for m in proof["members"].values()):
                     raise ValueError("POLYHAVEN_BLOCKED")
                 sources[asset] = {"state":"HELD_SOURCE_BYTES_VERIFIED", "source":source,
-                                  "sourceSha256":proof["sourceSha256"], "candidateTargetIds":targets[:12],
+                                  "sourceSha256":proof["sourceSha256"], "candidateTargetIds":asset_targets[:12],
                                   "registrationApproved":False}
             except (OSError, ValueError, KeyError, TypeError, zipfile.BadZipFile):
                 sources[asset] = {"state":"HELD_SOURCE_UNVERIFIED", "registrationApproved":False}
@@ -1673,7 +2085,9 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
         if report["downloadAttempts"] >= 3:
             break
         # 기존 저장소/등록 원장에 동일 제작자 원본이 있다면 신규 확보하지 않는다.
-        if any(row.get("source") == "https://polyhaven.com/a/" + asset for row in registry.values() if isinstance(row, dict)):
+        if "https://polyhaven.com/a/" + asset in existing_urls:
+            sources[asset] = {"state":"EXISTING_SOURCE_REUSE_REQUIRED","registrationApproved":False}
+            print("MARE_OFFICIAL_SOURCE_DUPLICATE_SKIP", asset)
             continue
         report["downloadAttempts"] += 1
         stage = "FILE_CATALOG"
@@ -1707,20 +2121,20 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
                     members[name] = {"url":url,"bytes":size,"md5":md5.lower(),"sha256":digest}
             data = packed.getvalue()
             digest = hashlib.sha256(data).hexdigest()
-            if digest in blocked_hashes or digest in seen:
+            if digest in blocked_hashes or digest in seen or digest in existing_hashes:
                 raise ValueError("POLYHAVEN_PACK_DUPLICATE")
             proof = {"publisherAssetId":asset,"sourceAcquisition":"POLYHAVEN_SOURCE_PACK_HELD_ONLY",
                      "source":"https://polyhaven.com/a/"+asset,"sourcePage":"https://polyhaven.com/a/"+asset,
-                     "author":"Poly Haven (individual creator verification pending)",
+                     "author":author,
                      "apiCredit":"Powered by Poly Haven","license":"CC0-1.0","commercialUseAllowed":True,
                      "licenseEvidenceUrl":"https://polyhaven.com/license","sourceSha256":digest,"bytes":len(data),
                      "publisherManifestSha256":hashlib.sha256(raw).hexdigest(),"modelMember":model_name,"members":members,
-                     "candidateTargetIds":targets[:12],"regionalAdaptationRequired":True,
+                     "candidateTargetIds":asset_targets[:12],"regionalAdaptationRequired":True,
                      "registration":"PENDING_SOURCE_CONVERSION_AND_VISUAL_REVIEW","registrationApproved":False,
                      "visualQualityApproved":False,"actualRobloxRuntimeVerified":False}
             stage = "PACK_VALIDATION"
             verify_polyhaven_source_pack(data,proof)
-            os.makedirs(directory,exist_ok=True)
+            os.makedirs(source_directory,exist_ok=True)
             with open(source,"xb") as f:
                 f.write(data)
             with open(proof_path,"x",encoding="utf-8") as f:
@@ -1729,7 +2143,7 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
             seen.add(digest)
             report["newOriginals"].append(source)
             sources[asset] = {"state":"HELD_SOURCE_BYTES_VERIFIED","source":source,"sourceSha256":digest,
-                              "candidateTargetIds":targets[:12],"registrationApproved":False}
+                              "candidateTargetIds":asset_targets[:12],"registrationApproved":False}
             print("MARE_POLYHAVEN_ORIGINAL_HELD",asset,digest)
         except (OSError, ValueError, TypeError, KeyError, AttributeError, http.client.HTTPException, zipfile.BadZipFile) as error:
             sources[asset] = {"state":"SOURCE_RETRY_OR_UNVERIFIED","stage":stage,"registrationApproved":False}
@@ -1974,6 +2388,44 @@ def animal_source_practice():
     # [배경 원본 검수 인계] 기존 보관 파일과 출처를 다시 대조해 기존 렌더 목록에 연결한다.
     # 지역 가공용 부품은 부품 후보로만 표시하며 등록 승인으로 승격하지 않는다.
     report["sceneCandidates"] = []
+    # 생성형이라는 이유로 등록 대기열에서 제외하지 않는다. 동일한 출처·렌더·시각 승인 흐름을 사용한다.
+    for slug, name in (("angkor-wat-temple", "field_angkor_jungle"), ("parthenon-temple", "field_athens_parthenon")):
+        if scene_targets.get(name) != "Terrain":
+            continue
+        key = "Terrain/" + name
+        directory = os.path.join(os.path.dirname(hold), "Terrain")
+        source = os.path.join(directory, "mint-generated-" + slug + ".glb")
+        proof_path = source + ".license.json"
+        if any(p in blocked_paths or os.path.islink(p) for p in (directory, source, proof_path)) or not all(os.path.isfile(p) for p in (source, proof_path)):
+            continue
+        try:
+            proof = read_json(proof_path)
+            if not 28 <= os.path.getsize(source) <= 5_000_000:
+                raise ValueError("WONDER_SOURCE_SIZE")
+            with open(source, "rb") as handle:
+                data = handle.read(5_000_001)
+            verify_generated_wonder_source(data, proof)
+            digest = proof["sourceSha256"]
+            row = registry.get(key, {})
+            if (digest in blocked_hashes or digest in seen
+                    or proof["candidateTargetIds"] != [key]
+                    or (row.get("assetId") and (row.get("sourceSha256") != digest
+                        or row.get("assetType") != "Model" or str(row["assetId"]) in blocked_ids))
+                    or any(k != key and v.get("sourceSha256") == digest for k, v in registry.items() if isinstance(v, dict))):
+                raise ValueError("WONDER_SOURCE_CONFLICT")
+            geometry = inspect_held_animal_glb(data)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, struct.error):
+            report["rejected"].append({"name":name,"sceneKind":"Terrain","state":"WONDER_SOURCE_UNVERIFIED"})
+            continue
+        seen.add(digest)
+        report["sceneCandidates"].append({
+            "name":name,"sceneKind":"Terrain","targets":[key],"source":source,"directModel":True,
+            "modelMembers":[{"member":os.path.basename(source),"format":"GLB","bytes":len(data),"sha256":digest}],
+            "sourceSha256":digest,"bytes":len(data),"license":proof["license"],
+            "sourceUrl":proof["source"],"licenseEvidenceUrl":proof["sourcePage"],"geometry":geometry,
+            "aiGenerated":True,"publisherAssetId":slug,"regionalAdaptationRequired":False,
+            "sourceProvenanceVerified":True,"visualQualityApproved":False,"registrationApproved":False,
+            "actualRobloxRuntimeVerified":False,"state":"HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING"})
     for kind in ("Town", "Naval", "Terrain"):
         directory = os.path.join(os.path.dirname(hold), kind)
         if not os.path.isdir(directory) or os.path.islink(directory):
@@ -2182,6 +2634,50 @@ def animal_source_practice():
                 for role, pattern in component_patterns.items():
                     if re.search(pattern, body, re.I):
                         component_targets[role].append(asset)
+    # 문화권 공용 집은 현지 형태가 이름에 명시된 제작자 원본만 후보로 수집한다.
+    # 색만 바꾼 유럽식 모델이나 generic house는 매핑하지 않는다.
+    culture_house_patterns = {
+        "wafrica": r"\b(?:sahelian|sudano[ -]sahelian|mali|west african)\b.*\b(?:house|hut|dwelling)\b",
+        "ottoman": r"\b(?:ottoman|turkish)\b.*\b(?:house|townhouse|mansion)\b",
+        "seasia": r"\b(?:thai|malay|indonesian|vietnamese|southeast asian)\b.*\b(?:stilt house|traditional house|bamboo house)\b",
+        "desert": r"\b(?:arabian|moroccan|arabic|yemeni|omani|maghrebi)\b.*\b(?:house|riad|dwelling)\b",
+        "pacific": r"\b(?:samoan|tongan|tahitian|polynesian|fijian|hawaiian)\b.*\b(?:house|hut|fale|dwelling)\b",
+        "malabar": r"\b(?:kerala|malabar|goan|sri lankan)\b.*\b(?:house|dwelling)\b",
+        "swahili": r"\b(?:swahili|zanzibar|mombasa|kilwa)\b.*\b(?:house|dwelling|mansion)\b",
+        "china": r"\b(?:siheyuan|hutong|chinese traditional house|traditional chinese house|chinese courtyard house)\b",
+        "colonial": r"\b(?:spanish colonial|portuguese colonial)\b.*\b(?:house|townhouse|mansion)\b",
+        "creole": r"\b(?:creole|caribbean colonial)\b.*\b(?:house|cottage|dwelling)\b",
+        "japan": r"\b(?:machiya|kominka|minka|traditional japanese house|japanese traditional house)\b",
+        "korea": r"\b(?:hanok|traditional korean house|korean traditional house|choga)\b",
+        "italy": r"\b(?:venetian|renaissance italian)\b.*\b(?:house|palazzo|townhouse)\b",
+        "iberia": r"\b(?:iberian|traditional spanish|traditional portuguese)\b.*\b(?:house|townhouse)\b",
+        "france": r"\b(?:french half timbered|french renaissance|norman timber framed)\b.*\b(?:house|townhouse)\b",
+        "hanse": r"\b(?:hanseatic|north german brick)\b.*\b(?:house|townhouse)\b",
+        "britain": r"\b(?:tudor|jacobean|english timber framed)\b.*\b(?:house|townhouse)\b",
+        "nordic": r"\b(?:swedish|norwegian|danish)\b.*\b(?:traditional house|timber house|wooden cottage)\b",
+        "stone": r"\b(?:russian traditional|russian log)\b.*\b(?:house|izba)\b",
+        "brick": r"\b(?:dutch canal house|dutch gabled house|flemish gabled house)\b",
+        "med": r"\b(?:mediterranean traditional|aegean traditional)\b.*\b(?:house|dwelling)\b",
+        "tropic": r"\b(?:mauritian|mauritius creole)\b.*\b(?:house|cottage)\b",
+    }
+    for pack in manifest["packs"]:
+        for model in pack.get("models", []):
+            name = model.get("name", "")
+            if not isinstance(name, str) or re.search(r"\b(?:modern|sci[ -]fi|futuristic|fantasy|ai generated)\b", name, re.I):
+                continue
+            key = re.sub(r"[ -]+", "_", name.lower())
+            if not re.fullmatch(r"[a-z0-9_]+", key):
+                continue
+            matches = [culture for culture, pattern in culture_house_patterns.items()
+                       if re.search(pattern, name.replace("_", " "), re.I)]
+            if len(matches) != 1:
+                continue
+            # 모델 하나를 여러 단계에 중복 다운로드하지 않는다. 미확보 공용 슬롯 하나만 선택.
+            culture = matches[0]
+            options = [culture + "_house_" + str(tier) for tier in (1, 2, 3)
+                       if culture + "_house_" + str(tier) in common_missing]
+            if options:
+                role_targets.setdefault(key, []).extend(options)
     component_roles = set()
     for pack in manifest["packs"]:
         if pack.get("id") != "gobkit-nature-kit":
@@ -2278,6 +2774,14 @@ def animal_source_practice():
         else:
             selected_fields.add(field)
             primary.append((scene, name))
+    # 건축 후보가 있으면 해당 회차의 다운로드를 실제 건물부터 채운다.
+    building_picks = [(scene, name) for scene, name in primary + extra
+                      if scene and scene_targets.get(name) == "Town"
+                      and re.search(r"_(?:house_[123]|landmark_(?:base|full)|bld_(?:warehouse|tavern|trade|bank|guild|scholar|shipyard|harbor|mill))$", name)
+                      and scene_catalog[name].get("matchMode") != "BRIEF_SCENE_COMPONENT_CANDIDATE_ONLY"]
+    if building_picks:
+        primary = sorted(building_picks, key=lambda pair: 0 if pair[1] in common_missing else 1)
+        extra = []
     # 같은 제작자 원본으로 다운로드 한도를 중복 소비하지 않는다.
     picks = []
     selected_urls = set(held_urls)
@@ -2285,7 +2789,11 @@ def animal_source_practice():
         return report
     for scene, name in primary + extra:
         url = (scene_catalog if scene else catalog)[name]["url"]
-        if url in selected_urls:
+        source_kind = scene_targets[name] if scene else "Animals"
+        candidate = os.path.join(os.path.dirname(hold), source_kind, "gobkit-free-" + name + ".glb")
+        if (url in selected_urls or os.path.lexists(candidate) or os.path.lexists(candidate + ".license.json")
+                or candidate in blocked_paths or candidate + ".license.json" in blocked_paths
+                or os.path.islink(os.path.dirname(candidate))):
             continue
         selected_urls.add(url)
         picks.append((scene, name))
@@ -2943,6 +3451,24 @@ def render_animal_review_candidates(report, out):
         row.get("sourcePreview", {}).get("state") == "RENDERED_AWAITING_VISUAL_REVIEW" for row in candidates)))
 
 
+# 원본 수집은 등록 원장·교역품 권한 검사와 분리한다. 기존 함수/3건 상한 그대로 사용.
+# 보고서는 이번 실행의 임시 파일로만 인계하며 정식 장부는 아래 기존 경로에서 갱신한다.
+source_only_report = next((arg.split("=", 1)[1] for arg in sys.argv
+                           if arg.startswith("--source-only-report=")), "")
+source_report = next((arg.split("=", 1)[1] for arg in sys.argv
+                      if arg.startswith("--source-report=")), "")
+if source_only_report:
+    if source_report or verify_goods or not any(arg.startswith("--animal-preview-dir=") for arg in sys.argv):
+        raise SystemExit("MARE_SOURCE_ONLY_ARGS_INVALID")
+    source_result = animal_source_practice()
+    if not isinstance(source_result, dict) or "downloadAttempts" not in source_result:
+        raise SystemExit("MARE_SOURCE_ONLY_REPORT_UNAVAILABLE")
+    with open(source_only_report, "x", encoding="utf-8") as handle:
+        json.dump(source_result, handle, ensure_ascii=False)
+        handle.write("\n")
+    print("MARE_SOURCE_ACQUISITION_ONLY_COMPLETE=" + str(len(source_result.get("newOriginals", []))))
+    sys.exit(0)
+
 audit, failures, audit_3d = trade_goods_practice()
 if audit_3d:
     goal_3d = next((row for row in seed if row.get("id") == "trade-goods-3d-models"), None)
@@ -2987,7 +3513,8 @@ if audit:
     out["tradeGoodsPractice"] = audit
 if audit_3d:
     out["tradeGoods3DPractice"] = audit_3d
-animal_audit = animal_source_practice()
+# 원본 확보 단계에서 전달한 이번 회차 보고서를 사용한다. 같은 실행에서 다시 받지 않는다.
+animal_audit = read_json(source_report) if source_report else animal_source_practice()
 if animal_audit:
     preview_arg = next((arg.split("=", 1)[1] for arg in sys.argv if arg.startswith("--animal-preview-dir=")), "")
     render_animal_review_candidates(animal_audit, preview_arg)

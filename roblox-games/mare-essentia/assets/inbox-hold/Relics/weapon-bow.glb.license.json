@@ -1,0 +1,195 @@
+{
+  "license": "CC0-1.0",
+  "author": "Quaternius",
+  "source": "https://quaternius.com/packs/medievalweapons.html",
+  "sourceUrl": "https://github.com/trebeljahr/quaternius-showcase/blob/c06a6fa9a1b13576edf3bd62d7b52aba334f8fc0/public/glb/medieval_weapons_pack/Bow_Wooden.glb",
+  "derived": true,
+  "originalFiles": [
+    {
+      "path": "roblox-games/mare-essentia/assets/relics/weapon-bow.glb",
+      "gitBlobSha": "ed8ba33364cdd631dc3b615c033867ccc144d5be",
+      "sha256": "70b781f976324b3f698cca5c6406e67c90ab44a9d1dfa80929f0dd3b56f2e26b"
+    },
+    {
+      "path": "assets/external/simple-rpg/priority-v1/medieval-weapons/Bow_Wooden.glb",
+      "gitBlobSha": "ed8ba33364cdd631dc3b615c033867ccc144d5be",
+      "sha256": "70b781f976324b3f698cca5c6406e67c90ab44a9d1dfa80929f0dd3b56f2e26b"
+    }
+  ],
+  "sourceSha256": "70b781f976324b3f698cca5c6406e67c90ab44a9d1dfa80929f0dd3b56f2e26b",
+  "sha256": "d4bb4db3321756d6e5eab9f52c771e3d34244c5a5447c565d781da1dd2bbece8",
+  "bytes": 517960,
+  "triangles": 728,
+  "materialCount": 3,
+  "modification": "승인 원본의 기존 메시·좌표·법선·인덱스·스케일을 바꾸지 않고 소재별 금속성·거칠기·기본색 및 미세 정점색 변화 추가. 원본 UV 없음으로 텍스처 맵은 생성하지 않음. 추가 수정: 기존 메시와 정점색 유지, 사선 평면 투영 UV 생성, 소재별 128px RGB 내장 기본색/금속성·거칠기/미세 요철 맵 추가. 투영 왜곡·이음새와 로블록스 수입 표시 미검증. 재질 개선 2차: 목재 결의 방향성, 감개 띠 명암, 금속 미세 흠집과 마모, 지정 장식면의 기하학 음각 테두리 및 반복 문양을 3종 내장 맵으로 정교화. 실제 위치/왜곡 검수 대기. 추가 형상 가공: 기존 중앙 손잡이 감개의 입체 굴곡. 기존 정점 위치와 법선을 연속 변형, 인덱스·텍스처·UV·노드 스케일 유지. 시각 검수 대기. 기존 내장 색상맵과 기본색의 중복 감쇠를 완화하고 목재/시위 금속성 제거 및 강철 날과 몸체 거칠기 배율 차별화. 정점·텍스처 원본 유지, 시각 미검증.",
+  "vertexColorCount": 1438,
+  "materials": [
+    {
+      "name": "DarkWood",
+      "metallic": 0,
+      "roughness": 0.78,
+      "color": [
+        0.14051902055740345,
+        0.05695016443729397,
+        0.025295841861516257,
+        1
+      ]
+    },
+    {
+      "name": "LightWood",
+      "metallic": 0,
+      "roughness": 0.64,
+      "color": [
+        0.20597551524639182,
+        0.08201933488249777,
+        0.03568354513496159,
+        1
+      ]
+    },
+    {
+      "name": "White",
+      "metallic": 0,
+      "roughness": 0.84,
+      "color": [
+        0.69,
+        0.64,
+        0.53,
+        1
+      ]
+    }
+  ],
+  "commercialUseAllowed": true,
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "previousDerivedSha256": "1099972252acd5248ff73de73430cfd49c0f69d14559a91334eb7d90273f7331",
+  "textureResolution": [
+    128,
+    128
+  ],
+  "embeddedTextures": 9,
+  "textureMaps": [
+    "baseColor",
+    "metallicRoughness",
+    "normal"
+  ],
+  "uvVertexCount": 1438,
+  "textureDetailRevision": 2,
+  "decorativeTextureDetails": [
+    {
+      "material": "DarkWood",
+      "grain": true,
+      "binding": false,
+      "engravedBorder": false,
+      "wornEdges": true
+    },
+    {
+      "material": "LightWood",
+      "grain": true,
+      "binding": true,
+      "engravedBorder": false,
+      "wornEdges": true
+    },
+    {
+      "material": "White",
+      "grain": false,
+      "binding": false,
+      "engravedBorder": false,
+      "wornEdges": false
+    }
+  ],
+  "geometryDetailRevision": 1,
+  "geometryDetail": {
+    "changedVertices": 190,
+    "triangles": 728,
+    "maxLocalDisplacement": 0.000048042945211572625,
+    "faceOrientationCheck": true,
+    "sourceHashVerified": true
+  },
+  "materialCorrectionRevision": 1,
+  "materialCorrection": {
+    "previousBlob": "cb201ff2ab68486636c4bdff333cd61fdec89b2d",
+    "previousRevision": "ffd1fe444eb10045cad4d769418da5c0a105b217",
+    "previousSha256": "0a561f968c683fe5883449425e598708dbd0e97ff422015ce5f2b5161d89f3e5",
+    "binChunkSha256": "2d05b0126f6d9fb350c0873aa2df5439484cd03619d28f9e9afcfb939e80a4c6",
+    "meshAndEmbeddedTexturesUnchanged": true,
+    "materials": [
+      {
+        "name": "DarkWood",
+        "before": {
+          "baseColorFactor": [
+            0.14051902055740345,
+            0.05695016443729397,
+            0.025295841861516257,
+            1
+          ],
+          "metallicFactor": 1,
+          "roughnessFactor": 1,
+          "normalScale": 0.45
+        },
+        "after": {
+          "baseColorFactor": [
+            0.84,
+            0.76,
+            0.66,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 0.98,
+          "normalScale": 0.45
+        }
+      },
+      {
+        "name": "LightWood",
+        "before": {
+          "baseColorFactor": [
+            0.20597551524639182,
+            0.08201933488249777,
+            0.03568354513496159,
+            1
+          ],
+          "metallicFactor": 1,
+          "roughnessFactor": 1,
+          "normalScale": 0.45
+        },
+        "after": {
+          "baseColorFactor": [
+            0.94,
+            0.87,
+            0.76,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 0.93,
+          "normalScale": 0.48
+        }
+      },
+      {
+        "name": "White",
+        "before": {
+          "baseColorFactor": [
+            0.69,
+            0.64,
+            0.53,
+            1
+          ],
+          "metallicFactor": 1,
+          "roughnessFactor": 1,
+          "normalScale": 0.3
+        },
+        "after": {
+          "baseColorFactor": [
+            0.95,
+            0.91,
+            0.82,
+            1
+          ],
+          "metallicFactor": 0,
+          "roughnessFactor": 1,
+          "normalScale": 0.25
+        }
+      }
+    ],
+    "visualVerified": false
+  }
+}
