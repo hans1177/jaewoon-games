@@ -1,9 +1,12 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-05 00:18 UTC
+갱신: 2026-12-05 12:54 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-05T12:54Z | `/Vibe2Transfer/inbox/Town/istanbul_trade_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-05T12:54Z | `/Vibe2Transfer/inbox/Town/istanbul_trade_2.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-05T12:54Z | `/Vibe2Transfer/inbox/Town/istanbul_trade_3.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_alexandria_library_zone_2.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_hamburg_docks_zone_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_split_palace_zone_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
@@ -81,6 +84,3 @@
 | 2026-12-04T11:50Z | `/Vibe2Transfer/inbox/CardArt/event_silver_fleet.jpg` | 후보 반입 |  |
 | 2026-12-04T11:50Z | `/Vibe2Transfer/inbox/CardArt/event_royal_patron.jpg` | 후보 반입 |  |
 | 2026-12-04T11:50Z | `/Vibe2Transfer/inbox/CardArt/event_peace_treaty.jpg` | 후보 반입 |  |
-| 2026-12-04T11:50Z | `/Vibe2Transfer/inbox/CardArt/event_chart_world.jpg` | 후보 반입 |  |
-| 2026-12-04T11:50Z | `/Vibe2Transfer/inbox/CardArt/event_chart_pacific.jpg` | 후보 반입 |  |
-| 2026-12-04T11:50Z | `/Vibe2Transfer/inbox/CardArt/event_chart_south_america.jpg` | 후보 반입 |  |
