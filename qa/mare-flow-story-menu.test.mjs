@@ -392,6 +392,11 @@ test('선장실 직책판은 실제 직책·적합 후보와 지상 지원 순�
  assert.ok(battle.includes('elseif page == "log" then'));
  assert.ok(battle.includes('view.lastBattle.log'));
  assert.ok(battle.includes('H.battleMenuPage = spec[1]'));
+ assert.ok(battle.indexOf('NavalBattleSectionIndex') < battle.indexOf('H.walletBar("battle")'));
+ assert.ok(battle.indexOf('"출격 대상"') < battle.indexOf('"해상 보스 도전"'));
+ assert.ok(battle.indexOf('"해상 보스 도전"') < battle.indexOf('"선박 상태 및 출격 능력"'));
+ assert.ok(battle.indexOf('"자동스킬 저장"') < battle.indexOf('for _, s in orderedSkills do'));
+ assert.equal((battle.match(/call\("SetLoadout"/g)||[]).length,1);
 });
 
  test('외교·시장·은행 메뉴 분리와 기존 서버 행동 보존',()=>{
