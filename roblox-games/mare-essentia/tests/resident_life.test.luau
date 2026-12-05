@@ -283,5 +283,31 @@ do
 		and L.activityAt(row, { "sweep", "pack", "ledger" }, 0.98, false) == "ledger")
 end
 
+-- 실제 이웃 방문의 왕복과 관계 기억의 한도·중복 억제.
+do
+	local row = { routine = "rest" }
+	local a, x = L.activityAt(row, { "look" }, 0.15, true, "clear", true)
+	check("이웃 방문 이동", a == "walk" and x > 0 and x < 1)
+	a, x = L.activityAt(row, { "look" }, 0.4, true, "clear", true)
+	check("이웃집 앞 실제 인사", a == "wave" and x == 1)
+	a, x = L.activityAt(row, { "look" }, 1, true, "clear", true)
+	check("방문 후 집 복귀", x == 0)
+	a, x = L.activityAt(row, { "look" }, 0.4, false, "clear", true)
+	check("검증된 경로 없으면 방문 금지", x == 0 and a == "look")
+	local memory = {}
+	local score, changed = L.rememberMeeting(memory, 1, 10)
+	check("첫 만남 기록", score == 1 and changed)
+	score, changed = L.rememberMeeting(memory, 1, 11)
+	check("연속 중복 만남 억제", score == 1 and not changed)
+	score, changed = L.rememberMeeting(memory, 1, 40)
+	check("재회 친밀도 증가", score == 2 and changed)
+	for n = 2, 9 do L.rememberMeeting(memory, n, 40 + n) end
+	local count = 0
+	for _ in memory do count += 1 end
+	check("주민별 기억 6명 제한", count == 6 and memory[1] == nil)
+	for n = 1, 12 do L.rememberMeeting(memory, 9, 100 + n * 30) end
+	check("친밀도 상한", memory[9].score == 8)
+end
+
 print(string.format("주민 생활 테스트: 통과 %d, 실패 %d", passed, failed))
 if failed > 0 then error("주민 생활 테스트 실패") end
