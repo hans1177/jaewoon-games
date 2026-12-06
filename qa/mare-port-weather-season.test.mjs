@@ -192,6 +192,12 @@ test('방문 시설은 해당 건물만 교체하고 출입구와 다른 장면�
   assert.ok(from >= 0 && to > from);
   const region = scene.slice(from, to);
   for (const token of ['old.tier == facilityTier', 'old.body:SetAttribute("FacilityEconomicCount", count or 0)', 'for _, node in old.nodes do node:Destroy() end', 'for _, node in nodes do node.Parent = folder end', 'entryPrompt.CFrame = CFrame.new(f.pos.X, 3, doorZ)', 'keeper:PivotTo(pivot + Vector3.new', 'info.auditResidents(addedWorkers)', 'info.refreshFacilities(info.sim)']) assert.ok(region.includes(token), token);
+  // 기존 건물 보존 및 상태·직업 복식 연동은 같은 갱신 경로에서 확인한다.
+  for (const token of ['math.min(facilityTier, math.max(4, completedTier))',
+    'nextSim.service[f.economy]', 'nextSim.nationLink', 'FacilityServiceCoverage',
+    'FacilityNationOwner', 'FacilityCulture', 'label.Text ~= labelText',
+    'profession = profession, year = info.year or currentYear', 'sign = facilitySign']) assert.ok(region.includes(token), token);
+  assert.ok(region.indexOf('label.Text ~= labelText') < region.indexOf('for _, node in old.nodes do node:Destroy() end'));
   assert.ok(game.includes('sceneCtl.refreshFacilities(sim)'));
   assert.ok(!game.includes('math.floor(math.sqrt(math.max(0, bld.tavern or 0)))'));
 });
