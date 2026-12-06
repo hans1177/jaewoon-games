@@ -2973,3 +2973,5 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `town/` | istanbul_trade_3.glb | Kenney (원본); 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/castle-kit |
 | `town/` | veracruz_bld_bakery.glb | Kenney; Frakassets (Pixor); Kay Lousberg · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
 | `town/` | veracruz_bld_bathhouse.glb | Kenney and Tim Steer (approved originals); Jaewoon Games (architectural adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | veracruz_bld_carpenter.glb | Kenney; Tim Steer / The Base Mesh; M3-org · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `town/` | veracruz_bld_chapel.glb | Kenney (original); Jaewoon Games (assembly and original detail geometry) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
