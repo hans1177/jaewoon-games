@@ -10029,11 +10029,15 @@ function PortScene.build(info, onFacility)
 		local facadeX = px + wide * 0.5
 		local frontX = facadeX + 18
 		local originalCourt
-		if info.portId == "busan" and culture == REGION[info.portId] and AssetIds["Town/busan_palace"] then
+		-- 지시서의 전용 관저 슬롯은 등록과 모델 로드가 확인된 뒤에만 사용한다.
+		local courtAsset = info.portId .. "_palace"
+		if (info.portId == "busan" or info.portId == "london")
+			and culture == REGION[info.portId] and AssetIds["Town/" .. courtAsset] then
 			local at = Vector3.new(px, 0, 0)
-			originalCourt = importedModel(folder, "Town", "busan_palace", at, 80, true)
+			originalCourt = importedModel(folder, "Town", courtAsset, at, 80, true)
 			if originalCourt then
-				originalCourt.Name = "BusanMagistrateCourt"
+				if info.portId == "london" then courtStyle = "튜더 왕궁" end
+				originalCourt.Name = if info.portId == "busan" then "BusanMagistrateCourt" else "LondonTudorPalace"
 				rotateAround(originalCourt, at, -math.pi / 2)
 				local bounds, extent = originalCourt:GetBoundingBox()
 				local halfX = (math.abs(bounds.RightVector.X) * extent.X
@@ -10069,7 +10073,7 @@ function PortScene.build(info, onFacility)
 			main.CFrame = CFrame.new(frontX, 0, 0)
 			main.Transparency = 1
 			main.CanCollide, main.CanQuery, main.CanTouch = false, false, false
-			main:SetAttribute("RoyalOriginalAsset", "Town/busan_palace")
+			main:SetAttribute("RoyalOriginalAsset", "Town/" .. courtAsset)
 		else
 			local mainRoof = part(folder, Vector3.new(wide + 6, 3.2, deep * 0.77 + 6), CFrame.new(px, tall + 1.6, 0), roofColor, if east or tropical then Enum.Material.WoodPlanks else Enum.Material.Slate)
 			-- [본관 실물화] 상자 본체 대신 등록된 모듈 실물 부품으로 문화권별 입면을 조립한다.
