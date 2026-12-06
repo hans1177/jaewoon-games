@@ -1899,6 +1899,8 @@ return {
 	["Town/veracruz_bld_garden"] = 137935569890284,
 	["Town/veracruz_bld_granary"] = 92824306511580,
 	["Town/veracruz_bld_house_row"] = 129878598474231,
+	["Town/veracruz_bld_hut"] = 72519476097706,
+	["Town/veracruz_bld_infirmary"] = 79047998586519,
 	["Town/village-bell-tower"] = 78089201967913,
 	["Town/village-blacksmith"] = 135916545784351,
 	["Town/village-gazebo"] = 97283651890745,
