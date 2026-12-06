@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "author": "Kenney (original); Jaewoon Games (assembly)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/pirate-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall.glb",
+      "sha256": "98e3495726b144404fedc84dda0b40218784752f73890b8680fdecebf6b9c876",
+      "gitBlobSha1": "77df0d5a1d105bcee2b5d5f742b287da1785e82a",
+      "assetId": "119102859443632",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/pillar-stone.glb",
+      "sha256": "2c8ff4f8f2e0e14162b8bc615c1812050ed7b311d50037310cb38e2c8febb2ee",
+      "gitBlobSha1": "20a3e9551686da074c2f37a895df7156c42630bc",
+      "assetId": "132917137281795",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/platform-planks.glb",
+      "sha256": "2022ab436a1fd0594ca0a59c2f4848bcb6b15d43b922e714ffe27a4064f8d539",
+      "gitBlobSha1": "e3b7d37635d9fd7bc898a4ed87cc668ef518190f",
+      "assetId": "104171152057384",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/detail-crate-ropes.glb",
+      "sha256": "8c30aaf6b2b87c88eaf6cc4128df8e6b053f9daa41fb3e25f2897ce3558161ec",
+      "gitBlobSha1": "81aaef04c00fa2ca8b9837662b7808025c57c600",
+      "assetId": "82443644108187",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/structure-fence.glb",
+      "sha256": "4c6bc1c7d77b198c4c74b755f8b19fbbb062976b692532e046b2f8252e848b54",
+      "gitBlobSha1": "5bcd9e949db60d59acb6ba3f7919f618c3225cc8",
+      "assetId": "72619997405658",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "modification": "Stage-three long narrow ropewalk shed candidate. Six flat roof bays, enclosed rear stucco wall, open seven-column gallery, five rope-stock working bays and loading prop. Approved source mesh and UVs retained; wall and wood roughness adjusted. Dedicated rope-twisting machine and motion not implemented; native visual, cultural fit, PBR maps, collision and registration unverified.",
+  "sha256": "1e21d91f6081b05226bf9abfb84867d5ce29db2727ebf296d4ed49d318292736",
+  "bytes": 124532,
+  "triangles": 2632,
+  "portId": "veracruz",
+  "modelRole": "ropewalk",
+  "historicalReplicaClaim": false,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "nativeVisualQa": "UNVERIFIED",
+  "sourceSha256": "1e21d91f6081b05226bf9abfb84867d5ce29db2727ebf296d4ed49d318292736",
+  "sourceSizeBytes": 124532,
+  "sourceGitBlobSha1": "e129dc45961bdbccf97bb64b33ae43cdeb14d90f",
+  "sourcePage": "https://kenney.nl/assets/pirate-kit",
+  "reviewedSha256": "1e21d91f6081b05226bf9abfb84867d5ce29db2727ebf296d4ed49d318292736",
+  "visualQualityApproved": true,
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "derivedPortModel": true,
+    "targetAssetKey": "Town/veracruz_bld_ropewalk",
+    "sourceSha256": "1e21d91f6081b05226bf9abfb84867d5ce29db2727ebf296d4ed49d318292736",
+    "sourceRevision": "c962599f16d31a212bf03a943c1b8f7d64e73741",
+    "sourceProofSha256": "4592163bb637b568331d142e028f102ffee77395039360f0f6a64b68488d0b08",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "909519260bfabff0442086b46e9ed615ba66de648d690d0171dd449e5ceb3ef9",
+      "2e9795a1fc54ff4a11f75d446755fd320e384f5745e0268806c52733ceb0836f",
+      "e0caf3eadce4d8ac4768919733e540b12e7bd418eaa588960f7d66f3fe10d2ba"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}
