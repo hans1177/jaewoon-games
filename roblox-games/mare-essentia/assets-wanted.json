@@ -3082,22 +3082,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "909e87c6b8309400cdbc6843270d3f670846d4b58736aa31a88974c22bfe1171",
-       "bytes": 235575
+       "sha256": "d5df68b9de48fdec2f94dc1508bf07f6ea91fa50d71b46ea3854476103f6f284",
+       "bytes": 235503
       },
       {
        "name": "rear.png",
-       "sha256": "9626b62a201b083f916c96adcd22846d51a8c60e82b189f1edd7228463240276",
-       "bytes": 244280
+       "sha256": "b42c4dcb5e6ab90592b19e248dd432d211fc436f709bcb96082874650e60663c",
+       "bytes": 244309
       },
       {
        "name": "side.png",
-       "sha256": "240bafc31ba0861f91f701a8478c05406874b6c3a2ec1ed209806b0fd43600ec",
-       "bytes": 238485
+       "sha256": "38b9c2a4dadb86ab33e66ae4ea6bfae700f40de3f05ccb60eeb55277fff01de9",
+       "bytes": 238426
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "47662890852",
+     "runId": "47665031375",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3108,7 +3108,7 @@
      "sourceMemberSha256": "72fed180b8a909ee24bc17751ac427a7de76e232a997f1cc8bd5ba1870d9b986",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "47662890852",
+     "runId": "47665031375",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -36549,18 +36549,18 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "3f29032fa095380cc1a0fd605e8cc1de955a3fbd3c1bb2ec8822b31b92358411",
-       "bytes": 280372
+       "sha256": "0ed2e508965cce7051b13effcf828befa5650be194236e383888768648073e58",
+       "bytes": 280322
       },
       {
        "name": "rear.png",
-       "sha256": "b3c45b3e11a1db5484099a5b81893766bb27f60467f8f9e131e9822c2ec5c1fe",
-       "bytes": 271597
+       "sha256": "d7132875b322fa5e61b9e526be23d46befdc5841e4f8fe905b60a876803c1b39",
+       "bytes": 271541
       },
       {
        "name": "side.png",
-       "sha256": "620a163167619231dd84a5a35463764982c69952fe73f933ffb8442c050e5594",
-       "bytes": 246595
+       "sha256": "be379347fdb5773887b1da7ddf50c92d9c86ef407b00ea67da8028d21ab293ce",
+       "bytes": 246566
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
@@ -36569,7 +36569,7 @@
       "frames": [
        {
         "name": "front.png",
-        "sha256": "3f29032fa095380cc1a0fd605e8cc1de955a3fbd3c1bb2ec8822b31b92358411",
+        "sha256": "0ed2e508965cce7051b13effcf828befa5650be194236e383888768648073e58",
         "mean": 100.66,
         "contrast": 22.786,
         "flat": 0.7222,
@@ -36579,7 +36579,7 @@
        },
        {
         "name": "rear.png",
-        "sha256": "b3c45b3e11a1db5484099a5b81893766bb27f60467f8f9e131e9822c2ec5c1fe",
+        "sha256": "d7132875b322fa5e61b9e526be23d46befdc5841e4f8fe905b60a876803c1b39",
         "mean": 99.579,
         "contrast": 26.004,
         "flat": 0.7153,
@@ -36589,7 +36589,7 @@
        },
        {
         "name": "side.png",
-        "sha256": "620a163167619231dd84a5a35463764982c69952fe73f933ffb8442c050e5594",
+        "sha256": "be379347fdb5773887b1da7ddf50c92d9c86ef407b00ea67da8028d21ab293ce",
         "mean": 104.519,
         "contrast": 15.849,
         "flat": 0.7222,
@@ -36600,22 +36600,77 @@
       ],
       "semanticVerified": false,
       "registrationApproved": false,
-      "referenceComparison": [],
+      "referenceComparison": [
+       {
+        "sourceSha256": "54ccb03ac51dce55ea0439d2fc17e904f8b62554ec51a5f1676b3ed6ce08b619",
+        "target": "Town/amsterdam_house_2",
+        "basis": "SAME_ORIGINAL",
+        "similarity": 1
+       }
+      ],
       "learningScope": "PIXEL_REFERENCE_ONLY"
      },
-     "runId": "47662890852",
+     "runId": "47665031375",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "3c9a8249addfa45fa7323d87c19f58994723c3f8",
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "fd4f7a0d02ee590a5776520e7d2f51f3d21f395a",
      "sourceMemberSha256": "54ccb03ac51dce55ea0439d2fc17e904f8b62554ec51a5f1676b3ed6ce08b619",
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "failureReason": "MODEL_NOT_CONFIGURED"
+     "model": "qwen3-vl:2b-instruct",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "frameSha256": [
+      "0ed2e508965cce7051b13effcf828befa5650be194236e383888768648073e58",
+      "d7132875b322fa5e61b9e526be23d46befdc5841e4f8fe905b60a876803c1b39",
+      "be379347fdb5773887b1da7ddf50c92d9c86ef407b00ea67da8028d21ab293ce"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "subjectMatch": true,
+     "targetAssetKey": "Town/amsterdam_house_2",
+     "regionalAdaptationRequired": false,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY",
+     "nativeRuntimeVerified": false,
+     "derivedPortModel": true,
+     "sourceProofSha256": "a3fb34891780b755dbcf60c7314a3488e571c8fd3110a013500de73e5f892e4c",
+     "portBriefPath": "roblox-games/mare-essentia/docs/ports/amsterdam.md",
+     "portBriefSha256": "5f9743f450b2f448e565f884f960667cd045b76c6189d6f2e9fbb5a218a476df",
+     "visualQuality": true,
+     "historicalFit": true
+    },
+    "sourceVisualContentReview": {
+     "reviewScope": "SOURCE_REGISTRATION_ONLY",
+     "method": "VIBE_AGENT_VISUAL_REVIEW",
+     "reviewer": "vibe",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "derivedPortModel": true,
+     "targetAssetKey": "Town/amsterdam_house_2",
+     "sourceSha256": "54ccb03ac51dce55ea0439d2fc17e904f8b62554ec51a5f1676b3ed6ce08b619",
+     "sourceRevision": "fd4f7a0d02ee590a5776520e7d2f51f3d21f395a",
+     "sourceProofSha256": "a3fb34891780b755dbcf60c7314a3488e571c8fd3110a013500de73e5f892e4c",
+     "portBriefPath": "roblox-games/mare-essentia/docs/ports/amsterdam.md",
+     "portBriefSha256": "5f9743f450b2f448e565f884f960667cd045b76c6189d6f2e9fbb5a218a476df",
+     "subjectMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "uncertain": false,
+     "frameSha256": [
+      "0ed2e508965cce7051b13effcf828befa5650be194236e383888768648073e58",
+      "d7132875b322fa5e61b9e526be23d46befdc5841e4f8fe905b60a876803c1b39",
+      "be379347fdb5773887b1da7ddf50c92d9c86ef407b00ea67da8028d21ab293ce"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "registrationApproved": true,
+     "nativeRuntimeVerified": false
     },
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
@@ -36664,18 +36719,18 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "4ded921b6cfb5f9b66b357ff2b83cde315c05cb22d9d16086640d6b4275cd47e",
-       "bytes": 269516
+       "sha256": "50c4a99f5aa2c45744f12f7b21471c79d6f090c4797b4023b33172db86e5592f",
+       "bytes": 269511
       },
       {
        "name": "rear.png",
-       "sha256": "ed8eaca1863a6600b4fa6c52ad2e0689446aa3ee6dd32cb4aed71e5ea90ea49e",
-       "bytes": 261580
+       "sha256": "6c85cc870758da58e8d2b5aa6ed0f63a38b5a58b67b765769063f73ffb3435c9",
+       "bytes": 261532
       },
       {
        "name": "side.png",
-       "sha256": "7c394b832e557ddd003d4d5daf6f54db589f52fddf1f3cc608fcc43bcf28394a",
-       "bytes": 240765
+       "sha256": "591b074e57b29507440c2819e1d6ceb9e95043e1d3060b69065f223e556c8dc7",
+       "bytes": 240780
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
@@ -36684,7 +36739,7 @@
       "frames": [
        {
         "name": "front.png",
-        "sha256": "4ded921b6cfb5f9b66b357ff2b83cde315c05cb22d9d16086640d6b4275cd47e",
+        "sha256": "50c4a99f5aa2c45744f12f7b21471c79d6f090c4797b4023b33172db86e5592f",
         "mean": 102.893,
         "contrast": 20.73,
         "flat": 0.7708,
@@ -36694,7 +36749,7 @@
        },
        {
         "name": "rear.png",
-        "sha256": "ed8eaca1863a6600b4fa6c52ad2e0689446aa3ee6dd32cb4aed71e5ea90ea49e",
+        "sha256": "6c85cc870758da58e8d2b5aa6ed0f63a38b5a58b67b765769063f73ffb3435c9",
         "mean": 102.07,
         "contrast": 23.533,
         "flat": 0.7639,
@@ -36704,7 +36759,7 @@
        },
        {
         "name": "side.png",
-        "sha256": "7c394b832e557ddd003d4d5daf6f54db589f52fddf1f3cc608fcc43bcf28394a",
+        "sha256": "591b074e57b29507440c2819e1d6ceb9e95043e1d3060b69065f223e556c8dc7",
         "mean": 105.74,
         "contrast": 14.535,
         "flat": 0.7986,
@@ -36715,22 +36770,77 @@
       ],
       "semanticVerified": false,
       "registrationApproved": false,
-      "referenceComparison": [],
+      "referenceComparison": [
+       {
+        "sourceSha256": "d891bf20be9de85308ac6b02d953ccc65e40d9902a40dabb57a7b97450eac4f2",
+        "target": "Town/amsterdam_house_3",
+        "basis": "SAME_ORIGINAL",
+        "similarity": 1
+       }
+      ],
       "learningScope": "PIXEL_REFERENCE_ONLY"
      },
-     "runId": "47662890852",
+     "runId": "47665031375",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "3c9a8249addfa45fa7323d87c19f58994723c3f8",
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "fd4f7a0d02ee590a5776520e7d2f51f3d21f395a",
      "sourceMemberSha256": "d891bf20be9de85308ac6b02d953ccc65e40d9902a40dabb57a7b97450eac4f2",
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "failureReason": "MODEL_NOT_CONFIGURED"
+     "model": "qwen3-vl:2b-instruct",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "frameSha256": [
+      "50c4a99f5aa2c45744f12f7b21471c79d6f090c4797b4023b33172db86e5592f",
+      "6c85cc870758da58e8d2b5aa6ed0f63a38b5a58b67b765769063f73ffb3435c9",
+      "591b074e57b29507440c2819e1d6ceb9e95043e1d3060b69065f223e556c8dc7"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "subjectMatch": true,
+     "targetAssetKey": "Town/amsterdam_house_3",
+     "regionalAdaptationRequired": false,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY",
+     "nativeRuntimeVerified": false,
+     "derivedPortModel": true,
+     "sourceProofSha256": "215ba1bcb00a6bb00d56f837f9a5b0f61429de1bfbd03135c4175c072b1b007b",
+     "portBriefPath": "roblox-games/mare-essentia/docs/ports/amsterdam.md",
+     "portBriefSha256": "5f9743f450b2f448e565f884f960667cd045b76c6189d6f2e9fbb5a218a476df",
+     "visualQuality": true,
+     "historicalFit": true
+    },
+    "sourceVisualContentReview": {
+     "reviewScope": "SOURCE_REGISTRATION_ONLY",
+     "method": "VIBE_AGENT_VISUAL_REVIEW",
+     "reviewer": "vibe",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "derivedPortModel": true,
+     "targetAssetKey": "Town/amsterdam_house_3",
+     "sourceSha256": "d891bf20be9de85308ac6b02d953ccc65e40d9902a40dabb57a7b97450eac4f2",
+     "sourceRevision": "fd4f7a0d02ee590a5776520e7d2f51f3d21f395a",
+     "sourceProofSha256": "215ba1bcb00a6bb00d56f837f9a5b0f61429de1bfbd03135c4175c072b1b007b",
+     "portBriefPath": "roblox-games/mare-essentia/docs/ports/amsterdam.md",
+     "portBriefSha256": "5f9743f450b2f448e565f884f960667cd045b76c6189d6f2e9fbb5a218a476df",
+     "subjectMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "uncertain": false,
+     "frameSha256": [
+      "50c4a99f5aa2c45744f12f7b21471c79d6f090c4797b4023b33172db86e5592f",
+      "6c85cc870758da58e8d2b5aa6ed0f63a38b5a58b67b765769063f73ffb3435c9",
+      "591b074e57b29507440c2819e1d6ceb9e95043e1d3060b69065f223e556c8dc7"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "registrationApproved": true,
+     "nativeRuntimeVerified": false
     },
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
@@ -37455,6 +37565,46 @@
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
    {
+    "name": "veracruz_bld_temple",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_bld_temple"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_temple.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "e9694db8ec90ed9ac849c1c46505429bc57a29492b2266dcf368fe1ab0ea4456",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "modelMembers": [
+     {
+      "member": "veracruz_bld_temple.glb",
+      "format": "GLB",
+      "bytes": 843784,
+      "sha256": "9fa94afb17d8d05e75ef6a494792e8351939162f7ce7914bdb368af8a5e68aaf"
+     }
+    ],
+    "sourceSha256": "9fa94afb17d8d05e75ef6a494792e8351939162f7ce7914bdb368af8a5e68aaf",
+    "bytes": 843784,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 1629,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
     "name": "veracruz_bld_warehouse",
     "sceneKind": "Town",
     "targets": [
@@ -37536,13 +37686,13 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "47662890852",
+   "runId": "47665031375",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": null,
    "sceneDatasetSources": {
-    "brick_house_1": "NO_CC0_DATASET_MATCH",
-    "med_house_1": "NO_CC0_DATASET_MATCH",
-    "tropic_house_1": "NO_CC0_DATASET_MATCH"
+    "iberia_house_1": "NO_CC0_DATASET_MATCH",
+    "france_house_1": "NO_CC0_DATASET_MATCH",
+    "hanse_house_1": "NO_CC0_DATASET_MATCH"
    },
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,
@@ -37562,10 +37712,11 @@
    "registrationApproved": false,
    "nativeRuntimeVerified": false,
    "sourceVisualObservationState": "FREE_VISION_QUOTA_RETRY_REQUIRED",
-   "visualObservationCount": 0,
-   "sceneVisualObservationCount": 0,
+   "visualObservationCount": 2,
+   "sceneVisualObservationCount": 2,
    "visionRoute": "VERIFIED_FREE",
-   "localVisionState": "MODEL_NOT_CONFIGURED"
+   "localVisionState": "MODEL_NOT_CONFIGURED",
+   "derivedPortVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED"
   },
   "sourcePreviewState": "NOT_REQUESTED"
  }
