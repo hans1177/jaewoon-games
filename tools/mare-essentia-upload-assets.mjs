@@ -2557,7 +2557,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     // [항구 전용 CC0 원본] 기존 업로더에서 도시별 실물 모델의 출처·해시·권한을 검수한다.
     // 신규 런던 원본만 inbox에서 이동한 실제 파일인지 확인한다. 이전 정식 등록 ID는 변경하지 않는다.
     let stagedLondon = false;
-    if (kind === 'Town' && /^(?:london_.*|busan_(?:landmark_base|landmark_full|palace))\.glb$/.test(sourceFileName)) {
+    if (kind === 'Town' && /^(?:london_.*|busan_(?:landmark_base|landmark_full|palace)|amsterdam_bld_dock_shed)\.glb$/.test(sourceFileName)) {
       const inbox = path.join(ROOT, 'assets', 'inbox', 'Town', sourceFileName);
       try {
         execFileSync('git', ['ls-files', '--error-unmatch', inbox], {stdio:'ignore'});
@@ -2570,7 +2570,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         if (typeof error.status !== 'number') throw error;
         // 부산 정식 등록 완료 후 inbox 삭제가 정상이다. 기존 등록 장부와 실제 파일이
         // 정확히 일치할 때만 최초 승격 때와 같은 파생 원본 검증 분기를 계속 사용한다.
-        if (/^busan_(?:landmark_base|landmark_full|palace)\.glb$/.test(sourceFileName) && !compressedGlb) {
+        if (/^(?:busan_(?:landmark_base|landmark_full|palace)|amsterdam_bld_dock_shed)\.glb$/.test(sourceFileName) && !compressedGlb) {
           const published = JSON.parse(await fs.readFile(JSON_OUT, 'utf8'));
           const row = published.assets?.['Town/' + name];
           const source = path.join(ROOT, 'assets', dir, sourceFileName);
