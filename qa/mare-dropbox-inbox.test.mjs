@@ -412,8 +412,18 @@ test('주민 제작 증빙 동기화는 실제 승인 원본만 기존 정기 �
 
 test('기존 드롭박스 인입기는 본판 제작물만 전송하고 원본과 증빙을 덮어쓰지 않는다',()=>{
   for(const pin of ['files/upload','"mode": "add"','"autorename": False','DROPBOX_UPLOAD_RECEIPT_MISMATCH',
-    'export_produced_models(src, entries, registry)','origin/main','check_model_proof(kind, fn, data, raw)',
+    'export_produced_models(src, entries, registry)','origin/main','check_model_proof(kind, fn, data, raw, transfer_only=True)',
     'payloads = [(path + ".license.json", raw), (path, data)]','DROPBOX_EXPORT_REMOTE_CONFLICT',
     'if not local and not dry:', 'if path.lower() in mirrored: continue']) assert.ok(py.includes(pin),pin);
   assert.ok(wf.includes('python3 tools/devloop/dropbox_inbox.py'));
+});
+
+test('검수 대기 경관은 전송만 허용하며 기존 실제 등록 검수는 유지한다',()=>{
+  const start=py.indexOf('if transfer_only and scenery:');
+  const end=py.indexOf('if os.path.realpath(trusted)',start);
+  assert.ok(start>py.indexOf('raise ValueError("MODEL_PARENT_HASH")') && end>start);
+  assert.ok(py.slice(start,end).includes('return proof, None'));
+  assert.ok(py.includes('checked_proof, reason = check_model_proof(kind, fn, data, raw_proof)'));
+  assert.ok(py.includes('reviewed.get("visualQualityApproved") is not True'));
+  assert.ok(py.includes('reviewed.get("historicalFitVerified") is not True'));
 });
