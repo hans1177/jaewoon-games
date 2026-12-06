@@ -467756,11 +467756,149 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_e4f61e2d42fb8da78e7b4255",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17334",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "8b96de25ee4c986554b7f14a1b0d92fcd67f5785",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17334,
+        "baseBranch": "main",
+        "headBranch": "mare/london-academy-bridge",
+        "baseSha": "8b96de25ee4c986554b7f14a1b0d92fcd67f5785",
+        "headSha": "f647b6a09b473458a78f56f1d020bb79ecf741dc",
+        "mergeCommitSha": "78ae10f623f69b8b996c7b5fc4c87af2cbe05f2f",
+        "mergedAt": "2026-12-06T02:03:40Z",
+        "authorLogin": "hans1177",
+        "titleHash": "0a6525ffd64de634714a79d388dba64b4c0ebdce639ddbe95319c63fad9aecc1",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare/london-academy-bridge",
+        "candidateSha": "f647b6a09b473458a78f56f1d020bb79ecf741dc"
+      },
+      "changeStats": {
+        "changedFileCount": 15,
+        "codingRelevantFileCount": 9,
+        "addedLineCount": 235,
+        "deletedLineCount": 56,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/SOURCES.md",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/veg_crop_pepper.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/veg_crop_pepper.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/veg_crop_sugarcane.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/veg_crop_sugarcane.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Town/london_landmark_full.glb",
+          "roblox-games/mare-essentia/assets/inbox/Town/london_landmark_full.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Town/london_scholar_3.glb",
+          "roblox-games/mare-essentia/assets/inbox/Town/london_scholar_3.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/london_palace.glb",
+          "roblox-games/mare-essentia/assets/town/london_palace.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/veg_crop_pepper.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/veg_crop_sugarcane.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Town/london_landmark_full.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Town/london_scholar_3.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/london_palace.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17334",
+        "merge-commit:78ae10f623f69b8b996c7b5fc4c87af2cbe05f2f",
+        "base-main:8b96de25ee4c986554b7f14a1b0d92fcd67f5785"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3571
+    "total": 3572
   }
 }
