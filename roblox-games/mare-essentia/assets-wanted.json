@@ -1298,7 +1298,7 @@
   "scope": "STATIC_LITERAL_REFERENCES_ONLY",
   "nativeRuntimeVerified": false,
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 1261,
+   "dynamicPrefixCandidateCount": 1262,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -1396,7 +1396,7 @@
      "unresolvedReferenceCount": 0
     },
     "Town": {
-     "dynamicPrefixCandidateCount": 219,
+     "dynamicPrefixCandidateCount": 220,
      "literalOrPlacementReferenceCount": 96,
      "unresolvedReferenceCount": 0
     }
@@ -1438,8 +1438,8 @@
  },
  "registry": {
   "used": 380,
-  "registered": 1911,
-  "unused": 1531
+  "registered": 1912,
+  "unused": 1532
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -18636,9 +18636,9 @@
    "state": "BRIEF_SOURCE_COVERAGE_ONLY",
    "portCount": 181,
    "planned": 13910,
-   "registeredModelRights": 81,
+   "registeredModelRights": 82,
    "heldUnverified": 1,
-   "missingOriginal": 13828,
+   "missingOriginal": 13827,
    "nativeRuntimeVerified": false,
    "visualQualityApproved": false,
    "ports": [
@@ -22922,13 +22922,13 @@
     {
      "portId": "london",
      "planned": 90,
-     "registeredModelRights": 75,
+     "registeredModelRights": 76,
      "heldUnverified": 0,
-     "missingOriginal": 15,
+     "missingOriginal": 14,
      "stages": {
       "1": {
        "planned": 18,
-       "registeredModelRights": 12
+       "registeredModelRights": 13
       },
       "2": {
        "planned": 17,
@@ -22953,15 +22953,15 @@
      },
      "nextMissing": [
       {
-       "assetKey": "Town/london_construction_kit",
-       "tier": 1
-      },
-      {
        "assetKey": "Town/london_construction_stages",
        "tier": 1
       },
       {
        "assetKey": "Town/london_district_props",
+       "tier": 1
+      },
+      {
+       "assetKey": "Town/london_weather_ground",
        "tier": 1
       }
      ]
