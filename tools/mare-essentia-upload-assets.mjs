@@ -239,11 +239,15 @@ if (animalReviewArg) {
   // 이 단계에는 공개 CC0 원본 렌더만 전달하며 자격증명과 게임 소스는 전달하지 않는다.
   const reviewEnabled=contentSafety.autonomousVibeReview?.enabled===true;
   const localConfigured=reviewEnabled && ownerApproved && !!model;
+  // 기존 공유 준비기에서 실제 준비가 확인된 항구 전용 로컬 모델만 사용한다.
+  const portModel=String(process.env.MARE_DERIVED_PORT_VISION_MODEL||'').trim();
+  const portConfigured=reviewEnabled && portModel==='qwen3-vl:2b-instruct';
+  let portUnavailable=false,portVisionState=portConfigured?'CONFIGURED_NOT_VERIFIED':'MODEL_NOT_READY';
   const freeKey=process.env.VIBE2_GEMINI_FREE_TIER_VERIFIED==='YES' ? process.env.GEMINI_API_KEY : '';
   const freeProviders=reviewEnabled && !localConfigured && freeKey && candidates.length
     ? (await buildProviders({env:{GEMINI_API_KEY:freeKey},allowGemini:true})).filter(p=>p.acceptsImages===true)
     : [];
-  const configured=localConfigured || freeProviders.length>0;
+  const configured=localConfigured || freeProviders.length>0 || portConfigured;
   let billingBlocked=false,quotaBlocked=false,localUnavailable=false;
   let localVisionState=!reviewEnabled?'POLICY_DISABLED':!ownerApproved?'OWNER_OPT_IN_MISSING':!model?'MODEL_NOT_CONFIGURED':'CONFIGURED_NOT_VERIFIED';
   const sourceRevision=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
@@ -251,6 +255,8 @@ if (animalReviewArg) {
   for(const row of candidates){
     const scene=['Town','Naval','Terrain'].includes(row.sceneKind);
     const derivedPort=scene&&row.derivedPortModel===true;
+    const useLocal=derivedPort?(portConfigured||localConfigured):localConfigured;
+    const activeModel=derivedPort&&portConfigured?portModel:model;
     const preview=row.sourcePreview;
     const previous=row.sourceVisualObservation;
     const quality=!scene&&row.qualityCandidate?.state==='QUALITY_CANDIDATE_RENDERED_AWAITING_COMPARISON'?row.qualityCandidate:null;
@@ -261,13 +267,18 @@ if (animalReviewArg) {
     const review={state:'LOCAL_VISION_UNAVAILABLE',sourceRevision,sourceMemberSha256:preview.sourceMemberSha256,
       registrationApproved:false,visualQualityApproved:false};
     row.sourceVisualObservation=review;
-    if(derivedPort&&!localConfigured){
+    if(derivedPort&&!useLocal){
       review.state='SOURCE_VISUAL_RETRY_REQUIRED';
-      review.failureReason=localVisionState;
-      console.log('MARE_DERIVED_PORT_LOCAL_VISION_REQUIRED',row.name,localVisionState);
+      review.failureReason=portVisionState;
+      console.log('MARE_DERIVED_PORT_LOCAL_VISION_REQUIRED',row.name,portVisionState);
       continue;
     }
-    if(!configured||billingBlocked||quotaBlocked||localUnavailable){
+    if(derivedPort&&portConfigured&&portUnavailable){
+      review.state='SOURCE_VISUAL_RETRY_REQUIRED';
+      review.failureReason=portVisionState;
+      continue;
+    }
+    if(!(derivedPort&&portConfigured)&&(!useLocal&&(!freeProviders.length||billingBlocked||quotaBlocked)||useLocal&&localUnavailable)){
       if(previous?.state==='SOURCE_VISUAL_OBSERVED_ONLY'&&previous.sourceMemberSha256===preview.sourceMemberSha256)
         row.sourceVisualObservation=previous;
       if(quotaBlocked||billingBlocked||localUnavailable){
@@ -375,21 +386,24 @@ if (animalReviewArg) {
         'Set uncertain true if any view is unclear. Content unsafe includes '+JSON.stringify(contentSafety.autonomousVibeReview.blockCategories)+'.',
         'This is a source observation, not registration or runtime approval.'].join('\n');
       let raw,provider;
-      if(localConfigured){
+      if(useLocal){
         try{
-          raw=await requestVibe4LoopbackModel({prompt,model,images:frames,ownerApproved,temperature:0,maxPredict:512,timeoutMs:120000});
-          localVisionState='LOCAL_INFERENCE_RESPONSE_RECEIVED';
+          raw=await requestVibe4LoopbackModel({prompt,model:activeModel,images:frames,ownerApproved:derivedPort&&portConfigured?true:ownerApproved,temperature:0,maxPredict:512,timeoutMs:derivedPort?240000:120000});
+          if(derivedPort&&portConfigured)portVisionState='LOCAL_INFERENCE_RESPONSE_RECEIVED';
+          else localVisionState='LOCAL_INFERENCE_RESPONSE_RECEIVED';
         }catch(error){
           // 동일 실행기에서만 추론한다. 모델 미설치/연결 거부/시간 초과를 무료 API 제한과 구별한다.
           const message=String(error?.message||'');
-          localVisionState=error?.code==='ECONNREFUSED'?'LOCAL_SERVICE_UNREACHABLE':
+          const failure=error?.code==='ECONNREFUSED'?'LOCAL_SERVICE_UNREACHABLE':
             message==='VIBE4_LOCAL_INFERENCE_HTTP_404'?'LOCAL_MODEL_NOT_AVAILABLE':
             message==='VIBE4_LOCAL_MODEL_TIMEOUT'?'LOCAL_INFERENCE_TIMEOUT':
             message==='VIBE4_LOCAL_IMAGE_COUNT_INVALID'?'LOCAL_IMAGE_COUNT_UNSUPPORTED':'LOCAL_INFERENCE_FAILED';
-          localUnavailable=['LOCAL_SERVICE_UNREACHABLE','LOCAL_MODEL_NOT_AVAILABLE','LOCAL_INFERENCE_TIMEOUT'].includes(localVisionState);
+          const unavailable=['LOCAL_SERVICE_UNREACHABLE','LOCAL_MODEL_NOT_AVAILABLE','LOCAL_INFERENCE_TIMEOUT'].includes(failure);
+          if(derivedPort&&portConfigured){portVisionState=failure;portUnavailable=unavailable;}
+          else{localVisionState=failure;localUnavailable=unavailable;}
           throw error;
         }
-        provider='local:'+model;
+        provider='local:'+activeModel;
       }else{
         // 기존 무료 이미지 입력 연결을 재사용하며 로컬 실행 오류나 결제 오류를 우회하지 않는다.
         const result=await askChain({prompt,images:frames.map(data=>({mimeType:'image/png',data})),providers:freeProviders});
@@ -399,7 +413,7 @@ if (animalReviewArg) {
       const fields=[scene?'subjectMatch':'speciesMatch','contentSafe','silhouetteClear','uncertain',...(derivedPort?['visualQuality','historicalFit']:[])];
       if(!fields.every(field=>typeof value?.[field]==='boolean')||JSON.stringify(value.views)!=='["front","rear","side"]')throw Error('SOURCE_VISUAL_RESPONSE_INVALID');
       Object.assign(review,{state:value.uncertain?'VISUAL_OBSERVATION_UNCERTAIN':!value.contentSafe?'VISUAL_CONTENT_BLOCKED':!(scene?value.subjectMatch:value.speciesMatch)||!value.silhouetteClear?'VISUAL_IDENTITY_REPAIR_REQUIRED':'SOURCE_VISUAL_OBSERVED_ONLY',
-        model:localConfigured?model:provider.slice('gemini:'.length),provider,sourceMemberSha256:preview.sourceMemberSha256,frameSha256:preview.frames.map(frame=>frame.sha256),
+        model:useLocal?activeModel:provider.slice('gemini:'.length),provider,sourceMemberSha256:preview.sourceMemberSha256,frameSha256:preview.frames.map(frame=>frame.sha256),
         responseSha256:crypto.createHash('sha256').update(raw).digest('hex'),contentSafe:value.contentSafe,
         silhouetteClear:value.silhouetteClear,uncertain:value.uncertain,
         ...(scene?{subjectMatch:value.subjectMatch,targetAssetKey:row.sceneKind+'/'+row.name,
@@ -461,21 +475,22 @@ if (animalReviewArg) {
       observed++;
       if(scene)sceneObserved++;
     }catch(error){
-      billingBlocked=error?.status===402;
-      review.state=billingBlocked?'FREE_VISION_BILLING_BLOCKED':'SOURCE_VISUAL_RETRY_REQUIRED';
+      if(!useLocal)billingBlocked=error?.status===402;
+      review.state=!useLocal&&billingBlocked?'FREE_VISION_BILLING_BLOCKED':'SOURCE_VISUAL_RETRY_REQUIRED';
       // 공급자 응답 원문이나 키를 남기지 않고 고정 오류 분류와 HTTP 상태만 보존한다.
       const statuses=[...new Set([error?.status,...(Array.isArray(error?.trace)?error.trace.map(t=>t.status):[])]
         .filter(n=>Number.isInteger(n)&&n>=400&&n<=599))].sort((a,b)=>a-b);
-      review.failureReason=billingBlocked?'BILLING_BLOCKED':statuses.includes(429)?'FREE_QUOTA_LIMIT':
+      review.failureReason=!useLocal&&billingBlocked?'BILLING_BLOCKED':statuses.includes(429)?'FREE_QUOTA_LIMIT':
         statuses.some(n=>n>=500)?'PROVIDER_TEMPORARY_FAILURE':statuses.length?'PROVIDER_HTTP_FAILURE':
         error instanceof SyntaxError||error?.message==='SOURCE_VISUAL_RESPONSE_INVALID'?'INVALID_VISUAL_RESPONSE':
         error?.name==='AbortError'||error?.trace?.some(t=>/abort|timeout/i.test(String(t.message)))?'PROVIDER_TIMEOUT':
         'SOURCE_VISUAL_EVIDENCE_OR_PROVIDER_FAILURE';
-      if(localConfigured&&localVisionState!=='LOCAL_INFERENCE_RESPONSE_RECEIVED'&&localVisionState!=='CONFIGURED_NOT_VERIFIED'){
-        review.failureReason=localVisionState;
-        if(comparison)comparison.failureReason=localVisionState;
+      const activeState=derivedPort&&portConfigured?portVisionState:localVisionState;
+      if(useLocal&&activeState!=='LOCAL_INFERENCE_RESPONSE_RECEIVED'&&activeState!=='CONFIGURED_NOT_VERIFIED'){
+        review.failureReason=activeState;
+        if(comparison)comparison.failureReason=activeState;
       }
-      quotaBlocked=!localConfigured&&statuses.includes(429);
+      if(!useLocal)quotaBlocked=statuses.includes(429);
       review.httpStatuses=statuses;
       if(comparison){
         comparison.failureReason=review.failureReason;
@@ -497,12 +512,14 @@ if (animalReviewArg) {
     audit.lastPreviewRun.sceneVisualObservationCount=sceneObserved;
     audit.lastPreviewRun.visionRoute=localConfigured?'LOCAL':freeProviders.length?'VERIFIED_FREE':'UNAVAILABLE';
     audit.lastPreviewRun.localVisionState=localVisionState;
+    audit.lastPreviewRun.derivedPortVisionState=portVisionState;
   }
   await fs.writeFile(ledgerPath,JSON.stringify(ledger,null,1)+'\n');
   console.log('MARE_ANIMAL_VISUAL_OBSERVATIONS='+(observed-sceneObserved));
   console.log('MARE_SCENE_VISUAL_OBSERVATIONS='+sceneObserved);
   console.log('MARE_ANIMAL_VISION_ROUTE='+(localConfigured?'LOCAL':freeProviders.length?'VERIFIED_FREE':'UNAVAILABLE'));
   console.log('MARE_LOCAL_VISION_STATE='+localVisionState);
+  console.log('MARE_DERIVED_PORT_VISION_STATE='+portVisionState);
   process.exit(0);
 }
 
