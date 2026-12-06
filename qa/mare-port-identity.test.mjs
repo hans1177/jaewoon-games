@@ -1047,3 +1047,13 @@ test('암스테르담과 리스본의 방문 시설은 각 항구의 고정 필�
     assert.equal(new Set(Object.values(actual)).size, 7);
   }
 });
+
+test('산업 원본은 특산품에 맞고 교육 건축은 실제 등록 대학으로 발전한다', () => {
+  const block = scene.slice(scene.indexOf('info.refreshCivicSites = function'), scene.indexOf('info.refreshCivicSites(info.sim)'));
+  for (const token of ['if c[7] then PortScene.cultureSlot(info.portId .. "_workshop_" .. c[7])',
+    'elseif c[1] == "workshop" and visualLevel >= 2',
+    'if buildingRole == "school" and visualLevel >= 5 then',
+    'PortScene.cultureSlot(info.portId .. "_bld_university")',
+    'if university and AssetIds["Town/" .. university] then portBuilding = university end',
+    'x, z = old.lot.X, old.lot.Z', 'not (old and (requestedWorkshop or requestedBuilding))']) assert.ok(block.includes(token), token);
+});
