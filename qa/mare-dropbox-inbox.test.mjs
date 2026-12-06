@@ -439,7 +439,11 @@ test('직접 제작 항구 모델은 기존 장면 검수의 정확한 승인 �
   assert.ok(wanted.includes('check_model_proof("Town", fn, data, raw, transfer_only=True)'));
   assert.ok(wanted.includes('sourceProofSha256'));
   assert.ok(wanted.includes('portBriefSha256'));
-  assert.ok(uploader.includes('if(derivedPort&&!localConfigured)'));
+  assert.ok(uploader.includes('if(derivedPort&&!useLocal)'));
+  assert.ok(wf.includes('uses: ./.github/actions/prepare-ollama'));
+  assert.ok(wf.includes("model: 'qwen3-vl:2b-instruct'"));
+  assert.ok(wf.includes('MARE_DERIVED_PORT_VISION_MODEL: ${{ steps.port_vision_ready.outputs.model }}'));
+  assert.ok(uploader.includes('const useLocal=derivedPort?(portConfigured||localConfigured):localConfigured;'));
   assert.ok(uploader.includes("review.state==='SOURCE_VISUAL_OBSERVED_ONLY'&&value.visualQuality===true&&value.historicalFit===true"));
   assert.ok(py.includes('local_bytes != data'));
   assert.ok(py.includes('json.loads(local_raw) != proof'));
