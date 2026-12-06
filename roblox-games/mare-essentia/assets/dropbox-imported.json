@@ -8045,6 +8045,54 @@
       "file": "veracruz_bld_watchtower.glb",
       "sha256": "324477af7dab957e9ec1bb05c5783efc776b2491c89e37d8c3b924bcd2517db4",
       "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+    },
+    "/Vibe2Transfer/inbox/Town/amsterdam_house_2.glb": {
+      "content_hash": "7534805606e9685fe9131caf770cfdea3a1a4dcc715ef18b85dd39febf84a8bb",
+      "at": "2026-12-06T15:48Z",
+      "kind": "Town",
+      "proof_hash": [
+        "fc000c69cb4bf4e6abf05759fca406c0dc3558a6c816a7b7a32b996580afaa9e"
+      ],
+      "status": "accepted",
+      "file": "amsterdam_house_2.glb",
+      "sha256": "54ccb03ac51dce55ea0439d2fc17e904f8b62554ec51a5f1676b3ed6ce08b619",
+      "reason": "경고 3: 떠 있는 작은 조각 1205개; 겹친 점 많음 24020; 폴리곤 18176 > 예산 12000 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
+    },
+    "/Vibe2Transfer/inbox/Town/amsterdam_house_3.glb": {
+      "content_hash": "78b3ccaf815072e1f86ac3ead534f3850b52b05e148534e172c28836ee56fb8b",
+      "at": "2026-12-06T15:48Z",
+      "kind": "Town",
+      "proof_hash": [
+        "d989a0525675c324495d2dafe25f83e6c495ad48f4d58f027c646831b24d8cce"
+      ],
+      "status": "accepted",
+      "file": "amsterdam_house_3.glb",
+      "sha256": "d891bf20be9de85308ac6b02d953ccc65e40d9902a40dabb57a7b97450eac4f2",
+      "reason": "경고 3: 떠 있는 작은 조각 1476개; 겹친 점 많음 29500; 폴리곤 22336 > 예산 12000 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
+    },
+    "/Vibe2Transfer/inbox/Town/veracruz_bld_infirmary.glb": {
+      "content_hash": "57242a34ae38b9b0974e7e81a456a0e9f859c92b36e943102b9313ddec0edbc4",
+      "at": "2026-12-06T15:49Z",
+      "kind": "Town",
+      "proof_hash": [
+        "624bb6e12daeeb5530b1bd002bcd0100e0a9ecac576268b020bfb4a07f2e5f5e"
+      ],
+      "status": "pending_model_proof",
+      "file": "veracruz_bld_infirmary.glb",
+      "sha256": "ddce9f65cde541b382eb6b0b90172c13fc3ec24d1da2b8c3baf1a3c31b04aa14",
+      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+    },
+    "/Vibe2Transfer/inbox/Town/veracruz_bld_temple.glb": {
+      "content_hash": "79c83c6ef3a0d96da4303e010b8c6131ba10065be39e758bc36772d85bd87ed9",
+      "at": "2026-12-06T15:49Z",
+      "kind": "Town",
+      "proof_hash": [
+        "94b2533f26ad920d7c43821b0dfbeff819f4a94df9d496cc61d4ca3a4267a8e6"
+      ],
+      "status": "pending_model_proof",
+      "file": "veracruz_bld_temple.glb",
+      "sha256": "9fa94afb17d8d05e75ef6a494792e8351939162f7ce7914bdb368af8a5e68aaf",
+      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
     }
   }
 }
