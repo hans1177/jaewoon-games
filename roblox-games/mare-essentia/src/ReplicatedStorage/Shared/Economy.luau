@@ -239,6 +239,7 @@ function E.industryView(t, w)
 			id = id, name = brand.name, stage = stage, source = brand.source,
 			raw = Data.Goods[brand.source].name, rawStock = math.floor(stock),
 			processed = Data.Goods[processedId].name, processedStock = math.floor(t.stock[processedId] or 0),
+			processedProduced = math.floor((t.out[processedId] or 0) * 100 + 0.5) / 100,
 			status = ({ "원료 확보", "가공 공방", "지역 브랜드", "국제 수출 산업" })[stage] or "자원 부족",
 			stock = math.floor(t.stock[id] or 0),
 			produced = math.floor((t.out[id] or 0) * 100 + 0.5) / 100,
