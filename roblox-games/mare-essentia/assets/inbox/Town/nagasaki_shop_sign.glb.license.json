@@ -1,17 +1,19 @@
 {
   "license": "CC0-1.0",
-  "author": "Tim Steer / The Base Mesh; glTF conversion M3-org",
-  "source": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/noticeboard/noticeboard.glb",
-  "sourceLicense": "https://github.com/M3-org/base-meshes/blob/2b944200d24c8a7caf698257a3047619d3ab9268/LICENSE",
+  "author": "Quaternius; Mare derivative",
+  "source": "https://opengameart.org/content/lowpoly-medieval-buildings",
+  "sourceLicense": "CC0-1.0",
   "derived": true,
   "originalFiles": [
     {
-      "name": "london-noticeboard-source.glb",
-      "repositoryPath": "roblox-games/mare-essentia/assets/town/london-noticeboard-source.glb",
+      "name": "quaternius_banner.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/quaternius_banner.glb",
+      "author": "Quaternius",
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
       "license": "CC0-1.0",
-      "sha256": "e79f5a5031534af31842cd08dc22e276a46b1de188293d18942e5a5d840431be",
-      "gitBlobSha1": "4dbb6fd69c562e7a2cb53189ceb4ed4b4921cb56",
-      "registeredAssetId": "132518267990357"
+      "sha256": "06f507e1285bba7e9247b37819b439ff4e6e8eed94bdeba311f9221329bf69f4",
+      "gitBlobSha1": "9e5043b980acc8c81c03c5aedf0da886bb95af85",
+      "registeredAssetId": "139847404159571"
     },
     {
       "name": "fish.glb",
@@ -74,64 +76,70 @@
       "registeredAssetId": "119977297359116"
     }
   ],
-  "modification": "Vertical timber plaque; noren cloth variant remains required. Six named facility plaque nodes with truecolour 128px motifs, adapted from Amsterdam master with panel aspect compensation. Exact cloth-roll/anvil silhouette, visual approval and individual node extraction remain unverified.",
-  "sha256": "922a1763ec9c6b106d81b2ecdb08a0f6facf36e71b628a87e4fd4a8d121ef90f",
-  "sourceSha256": "922a1763ec9c6b106d81b2ecdb08a0f6facf36e71b628a87e4fd4a8d121ef90f",
-  "bytes": 325564,
-  "triangles": 2640,
-  "sourceRevision": "8e19658a754f995b5685af3e1c23564575537359",
-  "productionVerified": false,
-  "visualQualityApproved": false,
-  "actualRobloxRuntimeVerified": false,
-  "gameBindingApproved": false,
-  "registration": "PENDING_VISUAL_REVIEW_AND_CANONICAL_REGISTRATION",
-  "validation": "BINARY_SHA256_RECHECKED_SIX_NODES_SIX_RGB_TEXTURES_GLB_LENGTH_CHECKED_VISUAL_PENDING",
+  "modification": "Japanese indigo noren, two separate cloth panels with central gap and ivory pictograms; approved registered cloth and wooden pole geometry, rotated and resized, corrected normals, projected UV, matte cloth texture. Six individually named facility sign nodes; static cloth, not simulated. Former wooden plaque remains preserved in prior Git revision. Exact visual/historical quality, individual extraction and native runtime pending.",
+  "sha256": "b5b03f4f616bbfe6ec5861b77d10b2c6f2f7170adea328498035550dfccb7f49",
+  "sourceSha256": "b5b03f4f616bbfe6ec5861b77d10b2c6f2f7170adea328498035550dfccb7f49",
+  "bytes": 305784,
+  "triangles": 432,
+  "sourceRevision": "be8e1f1d8dedbee7ac3f603d9cb0f89c7bebbc93",
   "previousCandidate": {
-    "sha256": "8c63dcee518a8f999b2e6153a1a84474474d133796e259d472bec8708c209f24",
-    "gitBlobSha1": "335114a2e31d478e49a46dfa9d12f19d80e47aa1",
-    "revision": "53dd9c9aedc3fabbf05f298e5f87445f50bd9242"
+    "sha256": "922a1763ec9c6b106d81b2ecdb08a0f6facf36e71b628a87e4fd4a8d121ef90f",
+    "revision": "650f23b3934910603abb7cf1dfecd6c31c3196b5"
   },
   "motifMaster": {
     "sha256": "64a829820eb19a0ed9237ebb3a82d6b882426ffdf7018cc4b5114636847159eb",
-    "revision": "45192dcf6bf52218e3f52ceaf465544418b13fd1",
+    "gitBlobSha1": "2d0599cd353b227bb713bd6f5f79bd62e4d9ea88",
+    "revision": "114bd465eb8cfd2a1742b0296bd7df9e332eef59",
     "path": "roblox-games/mare-essentia/assets/inbox/Town/amsterdam_shop_sign.glb"
   },
   "motifEvidence": [
     {
       "id": "fish",
       "sourceBlob": "8997ccb79bc4cfa1b08d22ce5d3567d0921294bd",
-      "textureSha256": "8f0f813392d06060e96b453e47bef04c13bf5a64a217950bedb1df7d71579e01",
+      "texturePixels": 1231,
+      "textureSha256": "85a99fec4f1e35ad14f6a9e16020c58829162d35d75aa12caded18adc50ff842",
       "masterTextureSha256": "7ebce6af67c48e8f5caec5972b245c1f885416cc85a4d6b04bb0d81a15b581d7"
     },
     {
       "id": "barrel",
       "sourceBlob": "936bb5a946f4ac4693ef3c833a15e134205851a6",
-      "textureSha256": "40b1b42a02e14498ce00be4a304b0ea643d15197b1482d889005717191e2feee",
+      "texturePixels": 2242,
+      "textureSha256": "1bbc7ae2cf08cc0128b778af48a7f75b0a91c33d961634a4fd9f8f9a8fa6103f",
       "masterTextureSha256": "63c3c0524af1bb356f9f2eaa46914608c1460b4064066430c0e0619833343483"
     },
     {
       "id": "cloth",
       "sourceBlob": "18d598457db76dab56cd41903e9b4e1f49944d24",
-      "textureSha256": "4e78a952a2c01060e1b9bf11cb25bef72c0761ebc9ff3395522fbc0239687866",
+      "texturePixels": 2144,
+      "textureSha256": "6babf698e6146c16c06998b1e8e72cb343eb07c3285c35f0e72fe37dd0543fed",
       "masterTextureSha256": "572993311315f975f9f1332c8a379f776a9c1f9d8fb619347a167f1bcb12640a"
     },
     {
       "id": "bread",
       "sourceBlob": "69dc08551a23995a07adf7eb8c705981c1b68d51",
-      "textureSha256": "68ce3e1c1687ecb176f085441dda607e6787d9fab3643ebcf7bb248f19a31a76",
+      "texturePixels": 2106,
+      "textureSha256": "2e0de5f71882b5f079fc540b66a66a8714f618f9d08ae6f0367ca842c5754203",
       "masterTextureSha256": "0fd4651bc918c68784ba973885c26f92c738a5f13bd1940573ecf3903b4921bc"
     },
     {
       "id": "anvil",
       "sourceBlob": "2790fb835872f96514c66c882b29f7096442d0b8",
-      "textureSha256": "c37e71f58bf960a12a282f000b9a6a418b1233e74dc1d4fde6f0ed8384c27495",
+      "texturePixels": 1435,
+      "textureSha256": "97c2b55f49ca91e8d0bc9b7cf2319c2ea090f69aae9dc4dd0ab5b2aeb28c9088",
       "masterTextureSha256": "1a31938057fd7fba6f5debebfaa98239d35df5d5de0edac26f3f1e51842de178"
     },
     {
       "id": "key",
       "sourceBlob": "640ae2dfbd57a19d1b8c9e122f6d5b9c30f8e5bc",
-      "textureSha256": "c6be073bac6948c11d8518f81c81ad4b64bc37b770164125f3e31ee264f4fbd9",
+      "texturePixels": 1343,
+      "textureSha256": "32333310b7a12de477c797717734b60577f416dbb0fbc9f108ca4bf1f68dbc10",
       "masterTextureSha256": "343e33b3f44652ccc3afc11a74893e5bb5979fb982fe9a8106b1a135103e4635"
     }
-  ]
+  ],
+  "validation": "REGISTERED_CC0_SOURCE_MASTER_HASH_CHECKED_SOURCE_INDEX_BOUNDS_FINITE_NORMALS_SIX_NODES_RGB_PNG_CRC_PANEL_COUNT_CHECKED_VISUAL_PENDING",
+  "productionVerified": false,
+  "visualQualityApproved": false,
+  "gameBindingApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "registration": "PENDING_VISUAL_REVIEW_AND_CANONICAL_REGISTRATION"
 }
