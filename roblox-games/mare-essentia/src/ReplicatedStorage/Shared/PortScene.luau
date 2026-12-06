@@ -12257,6 +12257,10 @@ function PortScene.build(info, onFacility)
 				frame:SetAttribute("ProcessedStock", industry.processedStock or 0)
 				frame:SetAttribute("Exported", industry.exported or 0)
 				frame:SetAttribute("Produced", industry.produced or 0)
+				frame:SetAttribute("ProcessedProduced", industry.processedProduced or 0)
+				frame:SetAttribute("RawShortage", industry.shortage == true)
+				local producing = (industry.produced or 0) > 0 or (industry.processedProduced or 0) > 0
+				frame:SetAttribute("ProductionObserved", producing)
 				frame:SetAttribute("ProcessRecipe", recipe and recipe.id or "")
 				frame:SetAttribute("ProductionFlow", "raw-workshop-market-port")
 				local wall = importedModel(folder, "Town", "kenney_wood_wall_01", at + Vector3.new(0, 0, -9), 20, true)
@@ -12291,13 +12295,19 @@ function PortScene.build(info, onFacility)
 				end
 				local anchor = wall and wall:FindFirstChildWhichIsA("BasePart", true)
 					or frame:FindFirstChildWhichIsA("BasePart", true)
-				if anchor then sign(folder, anchor, if industry.stage >= 3 then industry.name else industry.processed, nil, 12, true) end
+				if anchor then
+					local label = if industry.stage >= 3 then industry.name else industry.processed
+					if industry.shortage then label = (label or "공방") .. " · 원료 부족" end
+					sign(folder, anchor, label, nil, 12, true)
+				end
 				prompt(folder, at + Vector3.new(0, 3, 8), industry.name or "지역 산업", "공방 살펴보기", "trade", onFacility)
 				-- 승인된 공방 장비 앞에서 실제 생산품에 해당하는 직업 모션으로 일한다.
 				-- 산업마다 한 명만 생성하고 카메라 밖에서는 관절 애니메이션을 생략한다.
 				local workKind = if materialClass == "mineral" then "forge" elseif materialClass == "fiber" then "sew"
 					elseif materialClass == "forest" then "hammer" elseif recipe and recipe.disc == "brewing" then "stir"
 					elseif materialClass == "farm" then "knead" else "inspect"
+				-- 생산 실적이 없으면 공방은 유지하되 작업자는 재고 점검만 한다.
+				if not producing then workKind = "inspect" end
 				local workPos = at + Vector3.new(5, 0, 5)
 				local clothes = if PortData.Ports[info.portId] and PortData.Ports[info.portId].country == "korea" then OUTFIT.korea else (OUTFIT[currentKey] or OUTFIT.brick)
 				local coat = (clothes.coats and clothes.coats[1]) or C(133, 106, 82)
@@ -12315,9 +12325,13 @@ function PortScene.build(info, onFacility)
 						workKinds = { workKind, "inspect", "count" },
 						tradeKinds = { "offer", "receive", "count" }, leisureKinds = { "stretch", "talk" } })
 				end
-				if industry.stage >= 3 then importedModel(folder, "Town", "cart", at + Vector3.new(-14, 0, 0), 6.5, false) end
+				if industry.stage >= 3 and (industry.imported or 0) > 0 then
+					importedModel(folder, "Town", "cart", at + Vector3.new(-14, 0, 0), 6.5, false)
+				end
 				if industry.stage >= 4 then
-					importedModel(folder, "Town", "cart", at + Vector3.new(15, 0, 0), 6.5, false)
+					if (industry.exported or 0) > 0 then
+						importedModel(folder, "Town", "cart", at + Vector3.new(15, 0, 0), 6.5, false)
+					end
 					importedModel(folder, "Castle", "flag-banner-long", at + Vector3.new(0, 0, 11), 9, false)
 				end
 			end

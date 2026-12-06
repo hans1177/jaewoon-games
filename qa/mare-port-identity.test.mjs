@@ -1047,3 +1047,15 @@ test('암스테르담과 리스본의 방문 시설은 각 항구의 고정 필�
     assert.equal(new Set(Object.values(actual)).size, 7);
   }
 });
+
+test('지역 산업 건축은 실제 가공·브랜드 생산량과 원료 부족 및 수출입을 읽는다', () => {
+  const economy = fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Economy.luau', 'utf8');
+  assert.ok(economy.includes('processedProduced = math.floor((t.out[processedId] or 0) * 100 + 0.5) / 100'));
+  const block = scene.split('local industryLot = 0')[1].split('-- 갈매기')[0];
+  for (const token of ['(industry.produced or 0) > 0 or (industry.processedProduced or 0) > 0',
+    'if not producing then workKind = "inspect" end', 'if industry.shortage then label',
+    'industry.stage >= 3 and (industry.imported or 0) > 0', 'if (industry.exported or 0) > 0 then',
+    'frame:SetAttribute("ProductionObserved", producing)', 'industryLot < industryBudget']) {
+    assert.ok(block.includes(token), token);
+  }
+});
