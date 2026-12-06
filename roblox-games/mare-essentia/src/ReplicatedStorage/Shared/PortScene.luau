@@ -169,7 +169,7 @@ end
 
 -- [항구 건축 가시성] 건물 외관이 먼저 보이게 한다. 기존 출입 프롬프트는 그대로 유지한다.
 -- 이름표만 근거리에서 표시하며 입체 아이콘·회전·재시도·프레임별 갱신은 사용하지 않는다.
-local function sign(parent, adornee, text, color, height, compact, worldAt)
+local function sign(parent, adornee, text, color, height, compact, worldAt, promptAnchor)
 	local bb = Instance.new("BillboardGui")
 	bb.Name = if compact and not worldAt then "NpcRoleTag" else "PortBuildingName"
 	bb.Adornee = adornee
@@ -210,6 +210,15 @@ local function sign(parent, adornee, text, color, height, compact, worldAt)
 	label.Parent = plate
 	-- 기존 건축물과 함께 제거되도록 동일 소유 관계 유지.
 	bb.Parent = if adornee:IsA("BasePart") then adornee else parent
+	-- 가까운 방문 버튼 자체가 이름을 표시하므로 동시에 같은 이름표를 겹쳐 그리지 않는다.
+	local pp = promptAnchor and promptAnchor:FindFirstChildOfClass("ProximityPrompt")
+	if pp then
+		bb.Enabled = pp:GetAttribute("PortPromptVisible") ~= true
+		local visibility = pp:GetAttributeChangedSignal("PortPromptVisible"):Connect(function()
+			bb.Enabled = pp:GetAttribute("PortPromptVisible") ~= true
+		end)
+		bb.Destroying:Once(function() visibility:Disconnect() end)
+	end
 	return bb
 end
 
@@ -224,6 +233,8 @@ local function prompt(parent, at, objectText, actionText, tab, onFacility)
 	pp.MaxActivationDistance = 12
 	pp.RequiresLineOfSight = false
 	pp.Parent = anchor
+	pp.PromptShown:Connect(function() pp:SetAttribute("PortPromptVisible", true) end)
+	pp.PromptHidden:Connect(function() pp:SetAttribute("PortPromptVisible", false) end)
 	pp.Triggered:Connect(function()
 		-- [방문 경로] 건물 이름은 화면 표시용으로만 전달한다. 실제 이동은 기존 탭 함수가 처리한다.
 		onFacility(tab, objectText)
@@ -5005,7 +5016,6 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							end
 							local anchor = back and back:FindFirstChildWhichIsA("BasePart", true)
 								or ground:FindFirstChildWhichIsA("BasePart", true)
-							if anchor then sign(siteParent, anchor, c[2], C(151, 110, 51), 4, false, at + Vector3.new(0, 6.5, face * 7)) end
 							-- [내부 설비] 업종에 맞는 실제 실내가구·장비·원료를 기존 개방형 실내에 놓는다.
 							if not portWorkshop and not portBuilding then
 								-- 중앙 출입축에 설비를 놓지 않고 좌우 작업대로 분리한다.
@@ -5077,7 +5087,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					-- 설치 연출은 최종 배치 확정 뒤 기존 경로에서 실행한다.
 								end
 							end
-							prompt(siteParent, at + Vector3.new(0, 3, face * 7), c[2], "시설 이용", c[8], onFacility)
+							local entryPrompt = prompt(siteParent, at + Vector3.new(0, 3, face * 7), c[2], "시설 이용", c[8], onFacility)
+							if anchor then sign(siteParent, anchor, c[2], C(151, 110, 51), 4, false, at + Vector3.new(0, 6.5, face * 7), entryPrompt) end
 							local bounds, ext = siteParent:GetBoundingBox()
 							local hx = math.max(18, math.abs(bounds.Position.X - x) + ext.X * 0.5 + 2)
 							local hz = math.max(18, math.abs(bounds.Position.Z - z) + ext.Z * 0.5 + 2)
@@ -9496,7 +9507,6 @@ function PortScene.build(info, onFacility)
 			end
 			-- 문이 광장(가운데 길) 쪽을 보도록: 위쪽 줄은 -Z, 아래쪽 줄은 +Z 방향 입구
 			local doorZ = if f.pos.Z > 0 then f.pos.Z - f.d * grow / 2 - 2 else f.pos.Z + f.d * grow / 2 + 2
-			sign(facilityParent, body, f.name, nil, 4, false, Vector3.new(f.pos.X, 6.5, doorZ))
 			do
 				-- 시설별 외형 단계 (승인된 기존 3D 소품만): 2단계 생활 소품, 3단계 장식, 4단계 깃발·기둥, 5단계 상징물
 				local lv = facilityTier
@@ -9707,6 +9717,7 @@ function PortScene.build(info, onFacility)
 			else
 				entryPrompt = prompt(folder, Vector3.new(f.pos.X, 3, doorZ), f.name, "들어가기", f.tab, onFacility)
 			end
+			sign(folder, body, f.name, nil, 4, false, Vector3.new(f.pos.X, 6.5, doorZ), entryPrompt)
 			if keeper and keeper.Parent then
 				local pivot = keeper:GetPivot()
 				keeper:PivotTo(pivot + Vector3.new(f.pos.X + 3 - pivot.Position.X, 0, doorZ - pivot.Position.Z))
@@ -9831,8 +9842,8 @@ function PortScene.build(info, onFacility)
 		if not shed then
 			shed = house(folder, shedAt, 14 * 1.2, 12 * 1.2, 2, style, rng, Color3.fromRGB(150, 118, 84))
 		end
-		sign(folder, shed, "조선소", Color3.fromRGB(90, 60, 30), 4, false, Vector3.new(8, 6.5, -79))
-		prompt(folder, Vector3.new(8, 3, -79), "조선소", "들어가기", "yard", onFacility)
+		local yardPrompt = prompt(folder, Vector3.new(8, 3, -79), "조선소", "들어가기", "yard", onFacility)
+		sign(folder, shed, "조선소", Color3.fromRGB(90, 60, 30), 4, false, Vector3.new(8, 6.5, -79), yardPrompt)
 	end
 
 	-- 왕궁·궁정 구역: 시장·공업·외곽 주거 구역과 분리한 서쪽 중앙 축에만 짓는다.
@@ -10168,9 +10179,9 @@ function PortScene.build(info, onFacility)
 				end
 			end
 		end
+		local palacePrompt = prompt(folder, Vector3.new(frontX + 9, 3, 0), palaceTitle, "알현하기", "harbor", onFacility)
 		sign(folder, main, palaceTitle .. " · " .. courtStyle, C(153, 114, 61),
-			4, false, Vector3.new(frontX + 9, 6.5, 0))
-		prompt(folder, Vector3.new(frontX + 9, 3, 0), palaceTitle, "알현하기", "harbor", onFacility)
+			4, false, Vector3.new(frontX + 9, 6.5, 0), palacePrompt)
 		-- [궁정 인력] 실제 거주자·번영도·궁정 등급만 읽는다. 경제 직군/거주자/저장 키를 추가하지 않는다.
 		do
 		palaceCourt = { front = frontX, name = courtStyle, tint = roofColor, subjects = 0 }
@@ -12133,8 +12144,8 @@ function PortScene.build(info, onFacility)
 				end
 				local anchor = wall and wall:FindFirstChildWhichIsA("BasePart", true)
 					or frame:FindFirstChildWhichIsA("BasePart", true)
-				if anchor then sign(folder, anchor, if industry.stage >= 3 then industry.name else industry.processed, nil, 4, false, at + Vector3.new(0, 6.5, 8)) end
-				prompt(folder, at + Vector3.new(0, 3, 8), industry.name or "지역 산업", "공방 살펴보기", "trade", onFacility)
+				local industryPrompt = prompt(folder, at + Vector3.new(0, 3, 8), industry.name or "지역 산업", "공방 살펴보기", "trade", onFacility)
+				if anchor then sign(folder, anchor, if industry.stage >= 3 then industry.name else industry.processed, nil, 4, false, at + Vector3.new(0, 6.5, 8), industryPrompt) end
 				-- 승인된 공방 장비 앞에서 실제 생산품에 해당하는 직업 모션으로 일한다.
 				-- 산업마다 한 명만 생성하고 카메라 밖에서는 관절 애니메이션을 생략한다.
 				local workKind = if materialClass == "mineral" then "forge" elseif materialClass == "fiber" then "sew"
