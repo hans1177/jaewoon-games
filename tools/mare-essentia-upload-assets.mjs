@@ -2556,8 +2556,9 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     const externalR15Item = kind === 'People' && /^cc0_[a-z0-9_]+\.glb$/.test(sourceFileName);
     // [항구 전용 CC0 원본] 기존 업로더에서 도시별 실물 모델의 출처·해시·권한을 검수한다.
     // 신규 런던 원본만 inbox에서 이동한 실제 파일인지 확인한다. 이전 정식 등록 ID는 변경하지 않는다.
+    const shopSign = kind === 'Town' && /^(?:london|amsterdam|rouen|gothenburg|venice|zanzibar|lisbon|seville|calicut|veracruz|busan|nagasaki|canton|istanbul|copenhagen)_shop_sign\.glb$/.test(sourceFileName);
     let stagedLondon = false;
-    if (kind === 'Town' && /^(?:london_.*|busan_(?:landmark_base|landmark_full|palace))\.glb$/.test(sourceFileName)) {
+    if (shopSign || (kind === 'Town' && /^(?:london_.*|busan_(?:landmark_base|landmark_full|palace))\.glb$/.test(sourceFileName))) {
       const inbox = path.join(ROOT, 'assets', 'inbox', 'Town', sourceFileName);
       try {
         execFileSync('git', ['ls-files', '--error-unmatch', inbox], {stdio:'ignore'});
@@ -2570,7 +2571,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         if (typeof error.status !== 'number') throw error;
         // 부산 정식 등록 완료 후 inbox 삭제가 정상이다. 기존 등록 장부와 실제 파일이
         // 정확히 일치할 때만 최초 승격 때와 같은 파생 원본 검증 분기를 계속 사용한다.
-        if (/^busan_(?:landmark_base|landmark_full|palace)\.glb$/.test(sourceFileName) && !compressedGlb) {
+        if ((shopSign || /^busan_(?:landmark_base|landmark_full|palace)\.glb$/.test(sourceFileName)) && !compressedGlb) {
           const published = JSON.parse(await fs.readFile(JSON_OUT, 'utf8'));
           const row = published.assets?.['Town/' + name];
           const source = path.join(ROOT, 'assets', dir, sourceFileName);
@@ -2585,6 +2586,8 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         }
       }
     }
+    // 간판은 반드시 기존 검증 등록기를 거친 원본만 처리한다.
+    if (shopSign && !stagedLondon) { console.log('MARE_SHOP_SIGN_SOURCE_NOT_STAGED', name); continue; }
     const portOriginalModel = !stagedLondon && kind === 'Town' && /^[a-z][a-z0-9_]*_(?:house_[123]|landmark_(?:base|full)|signature_[123]|plaza_center|street_lamp|stall_[a-z0-9_]+|workshop_[a-z0-9_]+)\.glb$/.test(sourceFileName);
     const townOriginal = kind === 'Town' && ['greenhouse-source.glb','clock-tower-source.glb','scarecrow-source.glb','bread-oven-source.glb','stage-curtain-source.glb','observatory-dome-source.glb','opera-curtain-double-source.glb','opera-curtain-single-source.glb','london-rope-twist-02-source.glb','london-wooden-ladder-source.glb','london-wood-stake-source.glb','london-brick-source.glb','london-scroll-01-source.glb','london-wheelbarrow-source.glb','london-building-scaffolding-source.glb','london-firewood-01-source.glb','london-wood-barrel-source.glb','london-clothes-peg-source.glb','london-noticeboard-source.glb','london-shovel-01-source.glb','london-chicken-coop-source.glb','london-awning-02-source.glb','london-column-leg-bench-source.glb','london-pick-axe-source.glb','london-saw-horse-source.glb','london-wooden-mallet-source.glb','london-wooden-produce-crate-source.glb','london-curved-stone-bench-source.glb','london-finger-post-sign-01-source.glb','london-flower-pot-source.glb','london-rustic-wood-hand-basket-source.glb','london-statue-base-source.glb','london-architrave-heritage-source.glb','london-awning-01-source.glb','london-brick-hammer-source.glb','london-brick-trowel-source.glb','london-cartwheel-source.glb','london-chisel-source.glb','london-english-bond-brick-source.glb','london-iron-flambeaux-01-source.glb','london-stone-archway-01-source.glb','london-stone-archway-02-source.glb','london-wall-open-scaffold-source.glb','london-water-drip-source.glb','london-wooden-gate-01-source.glb'].includes(sourceFileName);
     const derivedVegetation = kind === 'Terrain' && f.startsWith('veg_');
