@@ -1610,7 +1610,8 @@ assert not any(re.search(value,'Generic House',re.I) for value in patterns.value
 
 test('Mare held animal mesh geometry rejects malformed bytes and cannot grant visual approval',()=>{
   const script=String.raw`
-import ast, csv, json, struct, math, hashlib, os, re, tempfile, http.client
+import ast, csv, json, struct, math, hashlib, os, re, tempfile, http.client, sys
+sys.path.insert(0, os.path.abspath('tools/devloop'))
 from unittest.mock import patch
 from pathlib import Path
 tree=ast.parse(Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
