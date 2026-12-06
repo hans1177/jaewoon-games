@@ -467478,11 +467478,165 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_5112ecbcec304dad588fc56d",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17322",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "9fbf698d840234a7aba011f97199628e7cf67f38",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17322,
+        "baseBranch": "main",
+        "headBranch": "fix/mare-five-crop-models",
+        "baseSha": "9fbf698d840234a7aba011f97199628e7cf67f38",
+        "headSha": "0dbdc2283f173cbe3e5772674c5070f4ad082507",
+        "mergeCommitSha": "d187c140e97de90579e6a6bc0b6386417ac0d7c3",
+        "mergedAt": "2026-12-06T00:52:42Z",
+        "authorLogin": "hans1177",
+        "titleHash": "aab3657b9b5df7c59cce972e9708ede709ce4b66e5366b5e1a3511f656f54656",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "fix/mare-five-crop-models",
+        "candidateSha": "0dbdc2283f173cbe3e5772674c5070f4ad082507"
+      },
+      "changeStats": {
+        "changedFileCount": 23,
+        "codingRelevantFileCount": 17,
+        "addedLineCount": 997,
+        "deletedLineCount": 56,
+        "changedFiles": [
+          "qa/company-roblox-dedicated-experience.test.mjs",
+          "qa/mare-dropbox-inbox.test.mjs",
+          "qa/mare-port-identity.test.mjs",
+          "qa/vibe-engine-v8.test.mjs",
+          "roblox-games/fantasy-survival/docs/devloop/TELEMETRY.md",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/veg_crop_cotton.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/veg_crop_cotton.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/veg_crop_grape.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/veg_crop_grape.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/veg_crop_pepper.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/veg_crop_pepper.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/veg_crop_sugarcane.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/veg_crop_sugarcane.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/veg_crop_tea.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/veg_crop_tea.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortBuildings.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentLife.luau",
+          "roblox-games/mare-essentia/tests/logic.test.luau",
+          "roblox-games/mare-essentia/tests/resident_life.test.luau",
+          "tools/devloop/assets_wanted.py",
+          "tools/devloop/glb_tool.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          "qa/company-roblox-dedicated-experience.test.mjs",
+          "qa/mare-dropbox-inbox.test.mjs",
+          "qa/mare-port-identity.test.mjs",
+          "qa/vibe-engine-v8.test.mjs",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/veg_crop_cotton.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/veg_crop_grape.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/veg_crop_pepper.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/veg_crop_sugarcane.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/veg_crop_tea.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortBuildings.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/ResidentLife.luau",
+          "roblox-games/mare-essentia/tests/logic.test.luau",
+          "roblox-games/mare-essentia/tests/resident_life.test.luau",
+          "tools/devloop/assets_wanted.py",
+          "tools/devloop/glb_tool.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17322",
+        "merge-commit:d187c140e97de90579e6a6bc0b6386417ac0d7c3",
+        "base-main:9fbf698d840234a7aba011f97199628e7cf67f38"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3569
+    "total": 3570
   }
 }
