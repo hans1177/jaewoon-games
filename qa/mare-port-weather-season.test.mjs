@@ -192,6 +192,12 @@ test('방문 시설은 해당 건물만 교체하고 출입구와 다른 장면�
   assert.ok(from >= 0 && to > from);
   const region = scene.slice(from, to);
   for (const token of ['old.tier == facilityTier', 'old.body:SetAttribute("FacilityEconomicCount", count or 0)', 'for _, node in old.nodes do node:Destroy() end', 'for _, node in nodes do node.Parent = folder end', 'entryPrompt.CFrame = CFrame.new(f.pos.X, 3, doorZ)', 'keeper:PivotTo(pivot + Vector3.new', 'info.auditResidents(addedWorkers)', 'info.refreshFacilities(info.sim)']) assert.ok(region.includes(token), token);
+  // 기존 건물 보존 및 상태·직업 복식 연동은 같은 갱신 경로에서 확인한다.
+  for (const token of ['math.min(facilityTier, math.max(4, completedTier))',
+    'nextSim.service[f.economy]', 'nextSim.nationLink', 'FacilityServiceCoverage',
+    'FacilityNationOwner', 'FacilityCulture', 'label.Text ~= labelText',
+    'profession = profession, year = info.year or currentYear', 'sign = facilitySign']) assert.ok(region.includes(token), token);
+  assert.ok(region.indexOf('label.Text ~= labelText') < region.indexOf('for _, node in old.nodes do node:Destroy() end'));
   assert.ok(game.includes('sceneCtl.refreshFacilities(sim)'));
   assert.ok(!game.includes('math.floor(math.sqrt(math.max(0, bld.tavern or 0)))'));
 });
@@ -296,7 +302,7 @@ test('주택 철거와 빈 필지 교체는 기존 장면을 유지한다', () =
 // 길가 시장의 건축량 갱신은 실제 가판대 및 상인 슬롯을 함께 관리한다.
 test('길가 시장 고정 필지와 상인은 개별 증감한다', () => {
   const stall = scene.slice(scene.indexOf('info.refreshMarketStalls = function'), scene.indexOf('info.refreshMarketStalls(info.sim)'));
-  for (const token of ['nextSim.buildings.market', 'i > stallMax', 'if near then deferred += 1', 'stallSlots[i], stallSpots[i] = nil, nil', 'stallSlots[i], stallSpots[i] = nodes, spot', 'RoadsideMarketDeferred']) assert.ok(stall.includes(token), token);
+  for (const token of ['nextSim.buildings.market', 'i > stallMax', 'if near then deferred += 1', 'stallSlots[i], stallSpots[i] = nil, nil', 'staged:PivotTo(staged:GetPivot() + chosen - spot)', 'stallSlots[i], stallSpots[i] = { nodes = nodes, footprint = Vector2.new(hx, hz) }, chosen', 'RoadsideMarketDeferred']) assert.ok(stall.includes(token), token);
   const vendor = scene.slice(scene.indexOf('info.refreshMarketVendors = function'), scene.indexOf('info.refreshMarketVendors()'));
   for (const token of ['info.marketStallSpots', 'if not spots[i] then', 'table.remove(walkers, index)', 'model:Destroy()', 'stay(back, spot, "stall"']) assert.ok(vendor.includes(token), token);
   assert.ok(game.includes('sceneCtl.refreshMarketStalls(sim)'));
@@ -421,7 +427,7 @@ test('경제 시설 외형 교체는 기존 슬롯 및 충돌 검사와 승인 �
   const a = scene.indexOf('info.refreshCivicSites = function(nextSim)');
   const b = scene.indexOf('info.refreshCivicSites(info.sim)', a);
   const block = scene.slice(a,b);
-  for (const token of ['old.appearanceStamp == appearanceStamp', 'old.attemptedStamp == appearanceStamp', 'x, z = old.lot.X, old.lot.Z', 'not reserved(x, z, hx, hz, old.lot)', 'hit:IsDescendantOf(node)', 'not (old and requestedWorkshop)', 'CityEconomicSiteReplaced']) assert.ok(block.includes(token), token);
+  for (const token of ['old.appearanceStamp == appearanceStamp', 'old.attemptedStamp == appearanceStamp', 'x, z = old.lot.X, old.lot.Z', 'not reserved(x, z, hx, hz, old.lot)', 'hit:IsDescendantOf(node)', 'not (old and (requestedWorkshop or requestedBuilding))', 'CityEconomicSiteReplaced']) assert.ok(block.includes(token), token);
   const attach = block.indexOf('for _, node in nodes do node.Parent = folder end');
   assert.ok(attach >= 0 && attach < block.indexOf('for _, node in old.nodes do node:Destroy() end', attach));
 });
