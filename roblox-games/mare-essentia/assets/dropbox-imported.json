@@ -7952,27 +7952,27 @@
     },
     "/Vibe2Transfer/inbox/Town/veracruz_bld_lighthouse.glb": {
       "content_hash": "a6c512d9211ab4c83b98f1bba97ceba6b24c58ccee67c8c72f5af48daab33705",
-      "at": "2026-12-06T13:24Z",
+      "at": "2026-12-06T20:28Z",
       "kind": "Town",
       "proof_hash": [
         "7f9cd9c5f0b9180d9e9eb9c945fe9af3ac47da1718438068b4cdbe20823ef63b"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "veracruz_bld_lighthouse.glb",
       "sha256": "4d79049957f097b8bd4fe8d194e85e52063c5924c753f56fc716f5f344db3f6a",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 5: 찌그러진 면 48개; 겹친 점 많음 2136; 텍스처 colormap 색 수 적음(256색 금지 규칙 확인: 256색 팔레트 이미지(mode=P) — 풀컬러(RGB/RGBA 24·32비트)로 다시 저장) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Town/veracruz_bld_market_stalls.glb": {
       "content_hash": "84b1f58a9a780fed6adaf948d465ebd9c7db5a78e11d3385cb11b28e9b581237",
-      "at": "2026-12-06T13:24Z",
+      "at": "2026-12-06T20:28Z",
       "kind": "Town",
       "proof_hash": [
         "8f667ec46d694624e489aca261801eec59cc3af30d7042e74b1e2f4ead3606cf"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "veracruz_bld_market_stalls.glb",
       "sha256": "bde3393b6fb0bff3d4f3ccdff474229ea5418ce59d95b5bd887e8ccbbcc3da70",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 3: 떠 있는 작은 조각 22개; 뒤집힌 면 의심 430변; 겹친 점 많음 1082 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Town/veracruz_bld_ropewalk.glb": {
       "content_hash": "9679c23861ae1145d7cee0821371d28167974d603188e1470bef0b47bcc42244",
