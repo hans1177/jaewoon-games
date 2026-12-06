@@ -9520,13 +9520,30 @@ function PortScene.build(info, onFacility)
 				or info.portId == "venice" or info.portId == "istanbul"
 			local facilityTier = if scriptedPort and development then math.clamp(math.floor(development), 1, 5)
 				else math.min(sceneLevel, builtTier)
-			-- 실물경제가 침체하면 최고급 5단계 증축만 보류한다. 경제 수치·건설 상태는 그대로 둔다.
-			if not (scriptedPort and development) and nextSim and (tonumber(nextSim.prosperity) or 100) < 90 then
-				facilityTier = math.min(facilityTier, 4)
-			end
 			local old = facilityEntries[f.tab]
+			-- 불황만으로 완공 건물을 철거하지 않는다. 실제 건물 수·도시 단계가 감소한 경우에는 기존 판정을 유지한다.
+			if not (scriptedPort and development) and nextSim and (tonumber(nextSim.prosperity) or 100) < 90 then
+				local completedTier = (old and old.tier) or (previousFacilityGrowth and previousFacilityGrowth[f.name]) or 0
+				facilityTier = math.min(facilityTier, math.max(4, completedTier))
+			end
+			-- 기존 서버 보급률·국가 상태의 읽기 전용 표시. 방문 기능이나 실제 영업 여부를 변경하지 않는다.
+			local coverage = nextSim and nextSim.service and tonumber(nextSim.service[f.economy])
+			local nation = nextSim and nextSim.nationLink
+			local civic = f.tab == "battle" or f.tab == "diplomacy" or f.tab == "route"
+			local suffix = if civic and nation and nation.war then " · 국가 전시"
+				elseif coverage and coverage < 100 then " · 시설 부족" else ""
+			local labelText = f.name .. suffix
 			if old and old.tier == facilityTier and (old.body.Parent or old.settled == settled) then
-				if old.body.Parent then old.body:SetAttribute("FacilityEconomicCount", count or 0) end
+				if old.body.Parent then
+					old.body:SetAttribute("FacilityEconomicCount", count or 0)
+					old.body:SetAttribute("FacilityServiceCoverage", coverage)
+					old.body:SetAttribute("FacilityNationOwner", nation and nation.owner)
+					old.body:SetAttribute("FacilityNationAtWar", nation and nation.war == true)
+					old.body:SetAttribute("FacilityCulture", currentKey)
+					local plate = old.sign and old.sign:FindFirstChildOfClass("Frame")
+					local label = plate and plate:FindFirstChildOfClass("TextLabel")
+					if label and label.Text ~= labelText then label.Text = labelText end
+				end
 				if old.signature and old.signature.Parent then old.signature:SetAttribute("FacilityEconomicCount", count or 0) end
 				currentFacilityGrowth[f.name] = facilityTier
 				continue
@@ -9613,6 +9630,10 @@ function PortScene.build(info, onFacility)
 				body:SetAttribute("FacilityCityTier", sceneLevel)
 				body:SetAttribute("FacilityEconomyKind", f.economy)
 				body:SetAttribute("FacilityEconomicCount", count or 0)
+				body:SetAttribute("FacilityServiceCoverage", coverage)
+				body:SetAttribute("FacilityNationOwner", nation and nation.owner)
+				body:SetAttribute("FacilityNationAtWar", nation and nation.war == true)
+				body:SetAttribute("FacilityCulture", currentKey)
 				body:SetAttribute("BuildAuthority", "VISUAL_ONLY")
 			end
 			if signature then
@@ -9626,7 +9647,11 @@ function PortScene.build(info, onFacility)
 				local _, ext = signature:GetBoundingBox()
 				signHeight = math.max(signHeight, ext.Y * 0.64)
 			end
-			sign(facilityParent, body, f.name, nil, signHeight)
+			-- 원래 시설 이름으로 아이콘을 선택하고 기존 이름표만 상태에 맞춰 갱신한다.
+			local facilitySign = sign(facilityParent, body, f.name, nil, signHeight)
+			local plate = facilitySign and facilitySign:FindFirstChildOfClass("Frame")
+			local label = plate and plate:FindFirstChildOfClass("TextLabel")
+			if label then label.Text = labelText end
 			do
 				-- 시설별 외형 단계 (승인된 기존 3D 소품만): 2단계 생활 소품, 3단계 장식, 4단계 깃발·기둥, 5단계 상징물
 				local lv = facilityTier
@@ -9841,9 +9866,14 @@ function PortScene.build(info, onFacility)
 				local pivot = keeper:GetPivot()
 				keeper:PivotTo(pivot + Vector3.new(f.pos.X + 3 - pivot.Position.X, 0, doorZ - pivot.Position.Z))
 			else
-				keeper = villager(folder, Vector3.new(f.pos.X + 3, 0, doorZ), if f.pos.Z > 0 then 0 else math.pi, Color3.fromRGB(rng:NextInteger(60, 160), rng:NextInteger(50, 120), rng:NextInteger(40, 110)), rng, KEEPER_ROLE[f.name] or "Knight")
+				-- 기존 문화권·연도별 착용 경로에 실제 시설 직업을 연결한다. 추가 인구나 경제 직업은 생성하지 않는다.
+				local profession = if f.tab == "harbor" then "banker"
+					elseif f.tab == "trade" or f.tab == "market" or f.tab == "board" then "merchant"
+					elseif f.tab == "tech" then "teacher" elseif f.tab == "codex" then "clerk"
+					elseif f.tab == "battle" then "guard" else "official"
+				keeper = villager(folder, Vector3.new(f.pos.X + 3, 0, doorZ), if f.pos.Z > 0 then 0 else math.pi, Color3.fromRGB(rng:NextInteger(60, 160), rng:NextInteger(50, 120), rng:NextInteger(40, 110)), rng, KEEPER_ROLE[f.name] or "Knight", nil, { profession = profession, year = info.year or currentYear })
 			end
-			facilityEntries[f.tab] = { tier = facilityTier, settled = settled, body = body, signature = signature, nodes = nodes, prompt = entryPrompt, keeper = keeper }
+			facilityEntries[f.tab] = { tier = facilityTier, settled = settled, body = body, signature = signature, nodes = nodes, prompt = entryPrompt, keeper = keeper, sign = facilitySign }
 			changed = true
 		end
 	end
