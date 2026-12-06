@@ -409,3 +409,11 @@ test('주민 제작 증빙 동기화는 실제 승인 원본만 기존 정기 �
   assert.equal(sync(true,{...proof,registrationStatus:'HOLD_VISUAL_FIT_QA'},outer,filename),outer);
   assert.match(uploader,/characterFinish && Object\.hasOwn\(privateResidentRows,kind\+'\/'\+name\)/);
 });
+
+test('기존 드롭박스 인입기는 본판 제작물만 전송하고 원본과 증빙을 덮어쓰지 않는다',()=>{
+  for(const pin of ['files/upload','"mode": "add"','"autorename": False','DROPBOX_UPLOAD_RECEIPT_MISMATCH',
+    'export_produced_models(src, entries, registry)','origin/main','check_model_proof(kind, fn, data, raw)',
+    'payloads = [(path + ".license.json", raw), (path, data)]','DROPBOX_EXPORT_REMOTE_CONFLICT',
+    'if not local and not dry:', 'if path.lower() in mirrored: continue']) assert.ok(py.includes(pin),pin);
+  assert.ok(wf.includes('python3 tools/devloop/dropbox_inbox.py'));
+});

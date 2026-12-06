@@ -17,7 +17,7 @@
 비밀값은 환경변수(DROPBOX_APP_KEY / DROPBOX_APP_SECRET / DROPBOX_REFRESH_TOKEN)로만 받고 출력하지 않는다.
 사용: dropbox_inbox.py [--dry-run] [--local <폴더>]   (--local: 드롭박스 대신 로컬 폴더로 시험)
 """
-import base64, datetime, hashlib, io, json, os, re, struct, subprocess, sys, urllib.error, urllib.parse, urllib.request
+import base64, csv, datetime, hashlib, io, json, os, re, struct, subprocess, sys, urllib.error, urllib.parse, urllib.request
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 GAME = os.path.join(REPO, "roblox-games", "mare-essentia")
@@ -88,6 +88,16 @@ class Dropbox:
 
     def download(self, path, limit):
         return self._req("https://content.dropboxapi.com/2/files/download", {"Authorization": "Bearer " + self.token, "Dropbox-API-Arg": json.dumps({"path": path})}, None, limit)
+
+    def upload(self, path, data):
+        arg = {"path": path, "mode": "add", "autorename": False, "mute": True, "strict_conflict": True}
+        row = json.loads(self._req("https://content.dropboxapi.com/2/files/upload", {
+            "Authorization": "Bearer " + self.token, "Content-Type": "application/octet-stream",
+            "Dropbox-API-Arg": json.dumps(arg, ensure_ascii=True)}, data, 65536))
+        if (row.get("path_lower") != path.lower() or row.get("size") != len(data)
+                or row.get("content_hash") != dropbox_hash(data)):
+            raise RuntimeError("DROPBOX_UPLOAD_RECEIPT_MISMATCH")
+        return row
 
     def move(self, src, dst):
         try:
@@ -408,6 +418,104 @@ def check_model_proof(kind, fn, data, raw):
         return None, reason if re.fullmatch(r"MODEL_[A-Z_]+", reason) else "MODEL_PROOF_INVALID"
 
 
+# ---------- 제작 원본 자동 전송: 기존 인입 절차만 사용 ----------
+def dropbox_hash(data):
+    block = 4 * 1024 * 1024
+    return hashlib.sha256(b"".join(hashlib.sha256(data[i:i+block]).digest()
+                                  for i in range(0, len(data), block))).hexdigest()
+
+
+def export_produced_models(src, entries, registry):
+    root = "roblox-games/mare-essentia/assets/"
+    if subprocess.check_output(["git", "-C", REPO, "rev-parse", "HEAD"]).strip() != subprocess.check_output(
+            ["git", "-C", REPO, "rev-parse", "origin/main"]).strip():
+        raise RuntimeError("DROPBOX_EXPORT_MAIN_REQUIRED")
+    tracked = {}
+    for line in subprocess.check_output(["git", "-C", REPO, "ls-tree", "-rz", "HEAD", "--",
+            root + "inbox", root + "inbox-hold/Town"]).decode().split("\0"):
+        if not line: continue
+        meta, name = line.split("\t", 1)
+        mode, kind, blob = meta.split()
+        if mode == "100644" and kind == "blob":
+            tracked[name] = blob
+    # 보류 폴더의 외부 원본 팩과 비공개 검수 후보는 제외하고 항구 지시서 모델만 전송한다.
+    slots = set()
+    docs = os.path.join(GAME, "docs")
+    with open(os.path.join(docs, "port_asset_prompts.csv"), encoding="utf-8", newline="") as handle:
+        slots.update(row["asset_id"] for row in csv.DictReader(handle))
+    for file in sorted(os.listdir(os.path.join(docs, "ports"))):
+        if not re.fullmatch(r"[a-z0-9_]+\.md", file): continue
+        with open(os.path.join(docs, "ports", file), encoding="utf-8") as handle:
+            slots.update(name for name in re.findall(r"^#### `([a-z0-9_]+)`", handle.read(), re.M)
+                         if name.startswith(file[:-3] + "_"))
+    pairs = {}
+    for name in tracked:
+        match = re.fullmatch(re.escape(root) + r"(inbox|inbox-hold)/([A-Za-z]+)/([a-z0-9_\-]+\.glb)", name)
+        if not match or name + ".license.json" not in tracked: continue
+        folder, kind, fn = match.groups()
+        if kind not in MODEL_KINDS or not NAME.fullmatch(fn): continue
+        if folder == "inbox-hold" and (kind != "Town" or fn[:-4] not in slots): continue
+        pairs.setdefault((kind, fn), []).append(name)
+    remote = {e["path_display"].lower(): e for e in entries}
+    mirrored = set()
+    uploaded = 0
+    for (kind, fn), names in sorted(pairs.items()):
+        key = kind + "/" + fn[:-4]
+        if len({(tracked[n], tracked[n + ".license.json"]) for n in names}) != 1:
+            log("DROPBOX_EXPORT_LOCAL_CONFLICT", key)
+            continue
+        name = names[0]
+        row = registry.get(key, {})
+        if row.get("assetId") and row.get("usePermissionGranted") is True:
+            continue
+        try:
+            model = os.path.join(REPO, name)
+            proof = model + ".license.json"
+            if any(os.path.realpath(p) != os.path.abspath(p) for p in (model, proof)):
+                continue
+            with open(model, "rb") as handle: data = handle.read(MAX_MODEL + 1)
+            with open(proof, "rb") as handle: raw = handle.read(MAX_PROOF + 1)
+            if (len(data) > MAX_MODEL or len(raw) > MAX_PROOF or blob_sha(data) != tracked[name]
+                    or blob_sha(raw) != tracked[name + ".license.json"]):
+                log("DROPBOX_EXPORT_SOURCE_CHANGED", key)
+                continue
+            metadata = json.loads(raw)
+            if metadata.get("refinementVersion") or metadata.get("registrationStatus") in ("HOLD_VISUAL_FIT_QA", "BLOCKED"):
+                continue
+            if "/inbox-hold/" in name and metadata.get("derived") is not True: continue
+            # 기존 출처 검사 재사용. 시각 검수 대기는 전송만 허용하고 승인은 하지 않는다.
+            checked, reason = check_model_proof(kind, fn, data, raw)
+            if not checked or reason not in (None, "MODEL_TRUSTED_REVIEW_REQUIRED"): continue
+            if row.get("assetId") and row.get("sourceSha256") not in (None, hashlib.sha256(data).hexdigest()): continue
+            path = ROOT_FOLDER + "/" + kind + "/" + fn
+            payloads = [(path + ".license.json", raw), (path, data)]
+            if (path[:-4] + ".license.json").lower() in remote: continue
+            def same(entry, payload):
+                return entry and entry.get("size") == len(payload) and entry.get("content_hash") == dropbox_hash(payload)
+            if any(p.lower() in remote and not same(remote[p.lower()], b) for p,b in payloads):
+                log("DROPBOX_EXPORT_REMOTE_CONFLICT", key)
+                continue
+            if any(all(same(remote.get((ROOT_FOLDER + "/" + archive + p[len(ROOT_FOLDER):]).lower()), b)
+                       for p,b in payloads) for archive in ("_done", "_rejected")):
+                continue
+            missing = [(p,b) for p,b in payloads if p.lower() not in remote]
+            if uploaded + len(missing) > 30: continue
+            # 증빙 먼저, 모델 나중. 중간 실패 시 다음 정기 회차에서 부족한 파일만 전송한다.
+            for p,b in missing:
+                receipt = src.upload(p,b)
+                remote[p.lower()] = receipt
+                uploaded += 1
+            if missing: log("DROPBOX_EXPORT_PAIR_CONFIRMED", key)
+            # 본판 정식 대기열에 이미 있는 동일 원본은 다시 반입하지 않는다.
+            if "/inbox/" in name: mirrored.add(path.lower())
+        except (OSError, ValueError, TypeError, AttributeError, KeyError, RuntimeError) as err:
+            log("DROPBOX_EXPORT_PENDING", key, str(err) if isinstance(err, RuntimeError) else type(err).__name__)
+            if str(err) in ("DROPBOX_HTTP_401", "DROPBOX_HTTP_403", "DROPBOX_HTTP_429"):
+                break
+    log("DROPBOX_EXPORT_FILES", uploaded)
+    return mirrored
+
+
 def main():
     dry = "--dry-run" in sys.argv
     local = next((sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == "--local"), None)
@@ -419,9 +527,20 @@ def main():
     tmpdir = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "dropbox_inbox")
     os.makedirs(tmpdir, exist_ok=True)
     entries = src.list()
+    mirrored = set()
+    registry = {}
+    if not local and not dry:
+        with open(os.path.join(GAME, "assets-registered.json"), encoding="utf-8") as handle:
+            registry = json.load(handle)["assets"]
+        try:
+            mirrored = export_produced_models(src, entries, registry)
+        except (OSError, RuntimeError, subprocess.SubprocessError) as err:
+            log("DROPBOX_EXPORT_DEFERRED", type(err).__name__)
+        entries = src.list()
     by_path = {e["path_display"].lower(): e for e in entries}
     for e in entries:
         path = e["path_display"]
+        if path.lower() in mirrored: continue
         rel = path[len(ROOT_FOLDER) + 1:]
         if "/" not in rel or rel.startswith("_"):
             continue
@@ -472,6 +591,11 @@ def main():
             out_name, data = result
             digest = hashlib.sha256(data).hexdigest()
             if model:
+                registered = registry.get(kind + "/" + out_name[:-4], {})
+                if registered.get("assetId") and registered.get("usePermissionGranted") is True and registered.get("sourceSha256") == digest and blob_sha(data) in known:
+                    rec.update(status="already_approved", file=out_name, sha256=digest, reason="동일 등록 원본 보존")
+                    state["files"][path] = rec
+                    continue
                 reason = "MODEL_PROOF_REQUIRED" if not proof_entries else "MODEL_PROOF_AMBIGUOUS"
                 if len(proof_entries) == 1:
                     proof_path = proof_entries[0]["path_display"]
