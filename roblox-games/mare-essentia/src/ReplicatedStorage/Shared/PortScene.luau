@@ -7722,20 +7722,28 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			end
 			if rope and info.portId == "london" then rope:SetAttribute("LondonHarborRopeSupply", true) end
 		end
-		-- [지역 특산품 하역] 이 항구가 실제 생산하고 등록된 품목만 원자재 필지에 놓는다.
-		-- 주류·담배·약물 시각 자산은 새로 사용하지 않는다.
-		if lay.freight then
-			-- [런던 실제 부두 창고·등대] 등록된 CC0 실물만 기존 원자재 필지·해안 경계에 설치한다.
-			local dockShedAsset = if info.portId == "london" and lvl >= 2
-				and AssetIds["Town/london_bld_dock_shed"] then "london_bld_dock_shed" else nil
-			if dockShedAsset then
-				local shed = one("Town", dockShedAsset, 15, -23, 0, lay.freightZ - 13, true)
+		-- [항구별 부두 창고] 런던의 기존 위치·해금과 암스테르담 1단계 지시서를 보존한다.
+		-- 암스테르담은 기존 원자재 구획을 재사용하며 경제상 창고·일꾼 수를 늘리지 않는다.
+		local dockShedAsset = info.portId .. "_bld_dock_shed"
+		if AssetIds["Town/" .. dockShedAsset] and ((info.portId == "london" and lay.freight and lvl >= 2)
+			or (info.portId == "amsterdam" and lvl >= 1)) then
+			local shedX = if info.portId == "london" then -23 else PortBuildings.HarborPlotBounds.freight.x - 9
+			local shedZ = lay.freightZ - 13
+			-- 1단계 땅이 작아도 육지 바깥에는 창고를 만들지 않는다.
+			if info.portId == "london" or (townFloor and townFloor:IsA("BasePart")
+				and math.abs(shedX - townFloor.Position.X) + 7.5 <= townFloor.Size.X * 0.5
+				and math.abs(shedZ - townFloor.Position.Z) + 7.5 <= townFloor.Size.Z * 0.5) then
+				local shed = one("Town", dockShedAsset, 15, shedX, 0, shedZ, true)
 				if shed then
-					shed.Name = "LondonDockShed"
+					shed.Name = if info.portId == "london" then "LondonDockShed" else "AmsterdamDockShed"
 					shed:SetAttribute("HarborPlot", "freight")
 					shed:SetAttribute("BuildAuthority", "VISUAL_ONLY")
 				end
 			end
+		end
+		-- [지역 특산품 하역] 실제 생산하고 등록된 품목만 원자재 필지에 놓는다.
+		-- 주류·담배·약물 시각 자산은 새로 사용하지 않는다.
+		if lay.freight then
 			local lighthouseAsset = if info.portId == "london" and lvl >= 3
 				and AssetIds["Town/london_bld_lighthouse"] then "london_bld_lighthouse" else nil
 			if lighthouseAsset then
