@@ -204,7 +204,7 @@ jobs:
               echo "DROPBOX_INBOX_CANDIDATE $num $states"
               if [[ "$states" == "success" ]]; then
                 gh api -X PUT "repos/$repo/pulls/$num/merge" -f merge_method=squash -f sha="$sha" --silent
-                gh workflow run owner-mare-essentia-assets.yml --repo "$repo" --ref main
+                gh workflow run owner-mare-essentia-assets.yml --repo "$repo" --ref main -f scheduled_recovery=true
                 echo "DROPBOX_INBOX_MERGED_REGISTRATION_REQUESTED $num"
               fi
             done <<< "$open_prs"
