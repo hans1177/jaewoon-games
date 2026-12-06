@@ -119,6 +119,7 @@ jobs:
           filter: blob:none
           sparse-checkout: |
             .github/workflows
+            .github/actions/prepare-ollama
             company-learning
             tools
             qa
@@ -203,7 +204,7 @@ jobs:
               echo "DROPBOX_INBOX_CANDIDATE $num $states"
               if [[ "$states" == "success" ]]; then
                 gh api -X PUT "repos/$repo/pulls/$num/merge" -f merge_method=squash -f sha="$sha" --silent
-                gh workflow run owner-mare-essentia-assets.yml --repo "$repo" --ref main
+                gh workflow run owner-mare-essentia-assets.yml --repo "$repo" --ref main -f scheduled_recovery=true
                 echo "DROPBOX_INBOX_MERGED_REGISTRATION_REQUESTED $num"
               fi
             done <<< "$open_prs"
@@ -1507,12 +1508,77 @@ jobs:
             --background --factory-startup --disable-autoexec --python-exit-code 1 \
             --python-expr 'import bpy, numpy, os; bpy.ops.wm.read_factory_settings(use_empty=True); assert "FINISHED" in bpy.ops.import_scene.gltf(filepath=os.path.join(os.environ["HOME"], "probe.gltf")); assert any(o.type == "MESH" for o in bpy.data.objects); print("MARE_BLENDER_GLTF_PREFLIGHT=PASS")'
 
+      # [항구 시각검수] 기존 무료 CPU 모델 준비기를 동일 실행기에서 사용한다.
+      # 로컬 승인된 자체 제작 항구 모델만 대상이며 무료 외부 원본 검수 경로는 변경하지 않는다.
+      - name: Select pending derived port visual review
+        id: port_vision_needed
+        if: ${{ always() && steps.blender_preview.outcome == 'success' && steps.source_persist.outcome == 'success' && github.event.repository.visibility == 'public' && inputs.studio_reregister != true }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          root = pathlib.Path("roblox-games/mare-essentia")
+          registry = json.loads((root / "assets-registered.json").read_text())["assets"]
+          ledger = json.loads((root / "assets-wanted.json").read_text())
+          approved = {row["name"]: row.get("sourceVisualContentReview", {})
+                      for row in ledger.get("animalSourcePractice", {}).get("sceneCandidates", [])
+                      if row.get("derivedPortModel") is True}
+          needed = False
+          for folder in ("inbox-hold", "inbox"):
+              for file in (root / "assets" / folder / "Town").glob("*.glb.license.json"):
+                  name = file.name.removesuffix(".glb.license.json")
+                  if not re.fullmatch(r"[a-z0-9_]+", name) or registry.get("Town/" + name, {}).get("assetId"):
+                      continue
+                  try:
+                      proof = json.loads(file.read_text())
+                  except (OSError, ValueError):
+                      continue
+                  if proof.get("derived") is not True or proof.get("refinementVersion") or proof.get("registrationStatus") in ("HOLD_VISUAL_FIT_QA", "BLOCKED"):
+                      continue
+                  if approved.get(name, {}).get("registrationApproved") is True and approved[name].get("sourceSha256") == (proof.get("sourceSha256") or proof.get("sha256")):
+                      continue
+                  needed = True
+                  break
+              if needed:
+                  break
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write("needed=" + ("true" if needed else "false") + "\n")
+          PY
+
+      - name: Prepare existing free local port vision model
+        id: port_vision
+        if: ${{ always() && steps.port_vision_needed.outputs.needed == 'true' }}
+        continue-on-error: true
+        timeout-minutes: 15
+        uses: ./.github/actions/prepare-ollama
+        env:
+          OLLAMA_HOST: 127.0.0.1:11434
+          OLLAMA_NO_CLOUD: '1'
+        with:
+          model: 'qwen3-vl:2b-instruct'
+          cache-model: 'true'
+          pull-model: 'true'
+          preload-model: 'false'
+
+      - name: Confirm local port vision readiness
+        id: port_vision_ready
+        if: ${{ always() && steps.port_vision.outcome == 'success' }}
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsS --max-time 5 http://127.0.0.1:11434/api/tags | jq -e 'any(.models[]?; .name == "qwen3-vl:2b-instruct")' >/dev/null
+          echo "model=qwen3-vl:2b-instruct" >> "$GITHUB_OUTPUT"
+          echo "MARE_PORT_LOCAL_VISION_READY=qwen3-vl:2b-instruct"
+
       - name: Refresh asset practice ledger after Roblox registration
         id: asset_ledger
         if: ${{ always() && inputs.studio_reregister != true }}
         env:
           MARE_BLENDER_PREFLIGHT_OK: ${{ steps.blender_preview.outcome == 'success' }}
           MARE_SOURCE_PERSIST_OUTCOME: ${{ steps.source_persist.outcome }}
+          MARE_DERIVED_PORT_VISION_MODEL: ${{ steps.port_vision_ready.outputs.model }}
           VIBE2_VISION_MODEL: ${{ vars.VIBE2_VISION_MODEL }}
           VIBE2_LOCAL_AI_OWNER_APPROVED: ${{ vars.VIBE2_LOCAL_AI_OWNER_APPROVED }}
           VIBE2_GEMINI_FREE_TIER_VERIFIED: ${{ vars.VIBE2_GEMINI_FREE_TIER_VERIFIED }}

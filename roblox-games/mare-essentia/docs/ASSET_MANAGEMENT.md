@@ -37,7 +37,7 @@
   - 이름: 소문자·숫자·`_`·`-` 만
 - 자동 검사: 이름·형식·크기(그림 128~4096px, 모델 20MB 이하)·**256색 금지**·중복. 대륙 카드(eu_01 등)는 세로 7:10 → 1400×2000 으로 맞춤. 그 밖의 카드 그림 PNG 는 JPG 로 바꿔 등록(기존 UI PNG 및 아래 백과 전용 PNG 제외).
 - 백과 전용 `ency_bg_book.png`(1600×1000), `ency_tab_sheet.png`(1024×1024), `ency_map_world.png`(2048×1024), `ency_scale_people.png`(512×512)는 PNG 원본 유지. 문양 시트·크기 비교 그림은 실제 알파 투명도 필수. 시트는 16칸 모두 그림이 있고 칸별 8% 여백을 충족해야 하며 독립 원본 16종과 합성 시각 검수 후 기존 승인표의 정확한 해시가 있어야 등록한다.
-- 흐름: 기존 등록 워크플로(`owner-mare-essentia-assets`) 정기 실행이 드롭박스를 확인 → 통과분을 `register_asset.py` 로 정식 폴더에 넣고 main 저장 → 같은 등록기를 다시 불러 Roblox 등록 → `AssetIds` 반영. 대개 10~20분.
+- 흐름: 기존 등록 워크플로(`owner-mare-essentia-assets`)의 정기 실행 또는 기존 지원 이벤트 → Dropbox 인입 검사 → 통과분만 기존 `register_asset.py` 및 자동 인입 후보 PR → 기존 검사 통과 후 main 병합 → 같은 등록기 재호출 → Roblox 번호·Universe 사용 권한 확인 및 `AssetIds` 반영. 실제 게임 연결·배포·Studio 확인은 별도 결과로 기록한다. 실행 시간은 보장하지 않는다.
 - 결과: `docs/assets/dropbox_inbox_report.md`(등록·거부 이유), 기록 `assets/dropbox-imported.json`. 드롭박스 쓰기 권한이 있으면 처리한 파일은 `_done/`, 거부는 `_rejected/` 로 옮긴다.
 - **이름만 맞추면 게임에 자동 배치**:
   | 올린 이름 | 들어가는 곳 |
@@ -53,11 +53,15 @@
 - 제작은 ChatGPT 등 작업자가 실제 GLB/원화 파일 자체를 만든다. 원본 검색 결과, 프롬프트, 제작기 코드, GitHub에만 저장한 파일은 Dropbox 입고 증거가 아니다.
 - 기존 승인 공용 원본부터 활용하고, 가공 전 원본은 보존한다. `RULES.md`의 원본 출처·AI 자체 제작 예외·문화권/시대·풀컬러 재질 규칙을 유지한다. 색상만 바꾼 대용 건물은 금지한다.
 - 기존 15개 종류 폴더만 사용한다. `/Vibe2Transfer/inbox/` 아래 Town, Naval, Terrain, Animals, Monsters, Relics, Interior, Cargo, Castle, People, Portraits, Goods, CardArt, Icons, Materials 존재 확인(2026-12-02). 임의 하위 폴더·새 인입 파이프라인·유료 경로 금지.
-- 실제 파일 준비 → 재읽기/형식/크기/해시/원본 출처 및 해당 품질 검사 → 지정 종류 폴더로 직접 업로드 → Dropbox 파일 이름·바이트 크기·저장 성공 재조회 → 기존 자동 인입/등록 결과 확인 → 다음 제작. 라이선스에는 원본 경로·해시·URL·저자·라이선스·가공 여부·가공 내용·결과 해시를 유지한다.
-- 모델의 정본 증빙 이름은 `<이름>.glb.license.json`이다. **현재 구현상 장애:** `tools/devloop/dropbox_inbox.py`의 파일명 필터는 JSON 증빙을 거부하고, 통과 모델에 PROJECT_ORIGINAL_ART 증빙을 새로 작성한다. 가공 CC0 모델의 원본 증빙을 무시하거나 자체 창작으로 바꿔 등록하면 안 된다. 기존 인입기에서 모델-증빙 쌍 보존·해시/출처 검증을 지원하기 전에는 해당 모델의 자동 등록을 완료 처리하지 않는다. 별도 자동화나 우회 등록기를 만들지 않는다.
-- 진행 상태는 제작 / Dropbox 입고 / 저장소 인입 / Roblox 번호·권한 / AssetIds 연결 / 실제 Studio 검수로 나누고, 각 단계의 실제 증거만 기록한다. 전송을 못 했으면 입고 미완료로 남긴다.
+- 실제 파일 준비 → 기존 형식·크기·해시·출처 검사 → 지정 종류로 입고 → 기존 자동 인입/등록 결과 확인. 라이선스에는 원본 경로·해시·URL·저자·라이선스·가공 여부·가공 내용·결과 해시를 유지한다.
+- **2026-12-06 오너 지시: GitHub 제작물 자동 Dropbox 입고를 기본으로 사용한다.** 모델과 정본 증빙 `<이름>.glb.license.json`을 기존 `assets/inbox/<종류>/` 또는 해당 품질 보류 경로에 저장하고 기존 PR 검사·병합을 사용한다. main에 반영된 실제 파일을 기존 `tools/devloop/dropbox_inbox.py::export_produced_models`가 찾아 전송한다. 작업자가 매번 수동 업로드하거나 ZIP·별도 등록기를 만들지 않는다.
+- **현재 자동 송신의 실제 구현 범위:** main의 추적된 `assets/inbox/` GLB·증빙 쌍 및 항구 지시서 슬롯과 일치하는 가공 `assets/inbox-hold/Town/` GLB·증빙 쌍. 이미 등록번호와 사용 권한이 확인된 항목, 비공개 검수/차단 후보, 증빙 오류·충돌은 제외한다. 다른 보류 종류·이미지의 GitHub→Dropbox 자동 송신까지 구현됐다고 주장하지 않는다. 미지원 항목은 기존 종류별 Dropbox 직접 입고 경로를 사용한다.
+- 증빙 먼저, 모델 나중에 전송한다. 원본 증빙을 그대로 보존하고 Dropbox 크기·콘텐츠 해시를 대조한다. 동일 파일은 건너뛰고 중간 실패는 누락 파일만 재시도하며 충돌은 덮어쓰지 않는다. 기존 회당 최대 30개 파일 제한을 유지한다. 시각 검수 대기 자산은 전송만 허용하며 자동 승인이나 Roblox 등록으로 승격하지 않는다.
+- 인증은 기존 `DROPBOX_APP_KEY`, `DROPBOX_APP_SECRET`, `DROPBOX_REFRESH_TOKEN`만 사용한다. 장기 갱신 토큰에 `files.content.read`, `files.content.write`, `files.metadata.read`, `files.metadata.write` 등 기존 앱의 필요한 권한을 부여한다. 앱 권한을 변경했으면 OAuth 재동의 및 새 갱신 토큰 발급 후 GitHub Actions 비밀값에 직접 저장한다. 앱 비밀키 변경 시 일치하는 값도 갱신한다. 정상 인증은 반복 변경하지 않고 비밀값은 채팅·로그·문서에 노출하지 않는다.
+- 실제 실행 로그 `DROPBOX_EXPORT_PAIR_CONFIRMED`와 `DROPBOX_EXPORT_FILES`로 전송을 확인하고, `DROPBOX_INBOX_CANDIDATE_OPENED` 및 실제 main 병합, `assets-registered.json`의 번호·권한, `AssetIds.luau` 연결, 실제 게임 배포·Studio 검수 결과를 각각 확인한다. `DROPBOX_WRITE_SCOPE_REQUIRED`는 권한 재동의, 토큰 갱신 HTTP 400은 앱 키·비밀키·갱신 토큰 일치 여부, 증빙 오류는 기존 증빙 보완으로 처리한다. 등록기 전체 성공만으로 입고 성공을 판정하지 않는다. 새 검사·워크플로·우회 경로·유료 서비스 금지.
+- 실제 복구 증거 (2026-12-06): [등록기 4차 실행](https://github.com/hans1177/jaewoon-games/actions/runs/47623169262/attempts/4)에서 건축물 15종의 모델·증빙 30개 전송 성공, [자동 인입 PR #17397](https://github.com/hans1177/jaewoon-games/pull/17397) main 병합 확인. 증빙 보완 대상 6종, 별도 카드 원본 HTTP 409, 당시 등록 자산 1,914종. 신규 건축물 번호·권한·게임 연결·실제 배포는 미확인. 인증 복구와 개별 자산 등록 완료를 구분한다.
 
-현재 작업 증거 (2026-12-02): `Town/wafrica_bld_market_stalls.glb` 가공 후보, GitHub PR #16627, 169872 bytes, 4200 triangles, SHA-256 `d6198c3049bbb9c624efaf490c00ab014568296cde43026ad76d2ae8f37a4760`. 원본 해시 검증 및 메시 조합 완료; 풀컬러 텍스처·지역 외형·충돌·Studio 미검증. 저장 위치는 `assets/inbox-hold/Town/`이며 Dropbox Town 목록은 비어 있었으므로 입고 및 등록은 미완료다. GitHub 바이너리를 대화 파일로 전달하는 기능 제한은 별도로 해결해야 한다.
+과거 작업 증거 (2026-12-02 당시 상태): `Town/wafrica_bld_market_stalls.glb` 가공 후보, GitHub PR #16627, 169872 bytes, 4200 triangles, SHA-256 `d6198c3049bbb9c624efaf490c00ab014568296cde43026ad76d2ae8f37a4760`. 원본 해시 검증 및 메시 조합 완료; 풀컬러 텍스처·지역 외형·충돌·Studio 미검증. 저장 위치는 `assets/inbox-hold/Town/`이며 Dropbox Town 목록은 비어 있었으므로 입고 및 등록은 미완료다. 당시의 수동 전달 제약은 위 2026-12-06 자동 송신 경로로 지원 범위 내에서 해결한다.
 
 ## 3. 품질·규격 체크리스트 (등록 전 모두 확인)
 | 항목 | 기준 |

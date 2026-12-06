@@ -208,8 +208,8 @@ scene,owner,group,name,file,purpose,required,status
 항구,amsterdam 암스테르담,Town,amsterdam_landmark_base,Town/amsterdam_landmark_base.glb,대표 경관(2~3단계),필수,없음
 항구,amsterdam 암스테르담,Town,amsterdam_landmark_full,Town/amsterdam_landmark_full.glb,대표 경관 완성형(4단계 이상),필수,없음
 항구,amsterdam 암스테르담,Town,amsterdam_house_1,Town/amsterdam_house_1.glb,서민 주택,필수,없음
-항구,amsterdam 암스테르담,Town,amsterdam_house_2,Town/amsterdam_house_2.glb,장인 주택,필수,없음
-항구,amsterdam 암스테르담,Town,amsterdam_house_3,Town/amsterdam_house_3.glb,부유층 저택,필수,없음
+항구,amsterdam 암스테르담,Town,amsterdam_house_2,Town/amsterdam_house_2.glb,장인 주택,필수,등록됨
+항구,amsterdam 암스테르담,Town,amsterdam_house_3,Town/amsterdam_house_3.glb,부유층 저택,필수,등록됨
 항구,amsterdam 암스테르담,Town,amsterdam_street_lamp,Town/amsterdam_street_lamp.glb,가로등,필수,없음
 항구,amsterdam 암스테르담,Town,amsterdam_bld_well,Town/amsterdam_bld_well.glb,우물,필수,없음
 항구,amsterdam 암스테르담,Town,amsterdam_bld_market_stalls,Town/amsterdam_bld_market_stalls.glb,시장 가판대 묶음,필수,없음
@@ -1933,11 +1933,11 @@ scene,owner,group,name,file,purpose,required,status
 항구,london 런던,Town,london_bld_market_stalls,Town/london_bld_market_stalls.glb,시장 가판대 묶음,필수,등록됨
 항구,london 런던,Town,london_bld_mill,Town/london_bld_mill.glb,방앗간,필수,등록됨
 항구,london 런던,Town,london_plaza_center,Town/london_plaza_center.glb,중앙 광장 장식,필수,없음
-항구,london 런던,Town,london_workshop_wool,Town/london_workshop_wool.glb,"특산 공방(wool, 3단계 이상)",필수,없음
+항구,london 런던,Town,london_workshop_wool,Town/london_workshop_wool.glb,"특산 공방(wool, 3단계 이상)",필수,등록됨
 항구,london 런던,Town,london_stall_wool,Town/london_stall_wool.glb,"특산 가판대(wool, 2단계 이상)",필수,등록됨
 항구,london 런던,Town,london_workshop_coal,Town/london_workshop_coal.glb,"특산 공방(coal, 3단계 이상)",필수,등록됨
 항구,london 런던,Town,london_stall_coal,Town/london_stall_coal.glb,"특산 가판대(coal, 2단계 이상)",필수,등록됨
-항구,london 런던,Town,london_workshop_tin,Town/london_workshop_tin.glb,"특산 공방(tin, 3단계 이상)",필수,없음
+항구,london 런던,Town,london_workshop_tin,Town/london_workshop_tin.glb,"특산 공방(tin, 3단계 이상)",필수,등록됨
 항구,london 런던,Town,london_stall_tin,Town/london_stall_tin.glb,"특산 가판대(tin, 2단계 이상)",필수,등록됨
 항구,london 런던,Town,london_workshop_p_cloth_wool,Town/london_workshop_p_cloth_wool.glb,"특산 공방(p_cloth_wool, 3단계 이상)",필수,없음
 항구,london 런던,Town,london_stall_p_cloth_wool,Town/london_stall_p_cloth_wool.glb,"특산 가판대(p_cloth_wool, 2단계 이상)",필수,없음
@@ -4123,7 +4123,7 @@ scene,owner,group,name,file,purpose,required,status
 지상 탐험,funchal_vineyards 마데이라 포도밭 (funchal),Terrain,field_funchal_vineyards,Terrain/field_funchal_vineyards.glb,탐험지 원경 대표 지형,필수,없음
 지상 탐험,azores_crater 아조레스 분화구 호수 (ponta_delgada),Terrain,field_azores_crater,Terrain/field_azores_crater.glb,탐험지 원경 대표 지형,필수,없음
 지상 탐험,istanbul_hagia 하기아 소피아 광장 (istanbul),Terrain,field_istanbul_hagia,Terrain/field_istanbul_hagia.glb,탐험지 원경 대표 지형,필수,없음
-지상 탐험,athens_parthenon 파르테논 언덕 (athens),Terrain,field_athens_parthenon,Terrain/field_athens_parthenon.glb,탐험지 원경 대표 지형,필수,없음
+지상 탐험,athens_parthenon 파르테논 언덕 (athens),Terrain,field_athens_parthenon,Terrain/field_athens_parthenon.glb,탐험지 원경 대표 지형,필수,등록됨
 지상 탐험,seville_alhambra 그라나다 알함브라 (seville),Terrain,field_seville_alhambra,Terrain/field_seville_alhambra.glb,탐험지 원경 대표 지형,필수,없음
 지상 탐험,alex_pharos2 파로스 등대 터 발굴 (alexandria),Terrain,field_alex_pharos2,Terrain/field_alex_pharos2.glb,탐험지 원경 대표 지형,필수,없음
 지상 탐험,petersburg_fortress 페트로파블롭스크 요새 (st_petersburg),Terrain,field_petersburg_fortress,Terrain/field_petersburg_fortress.glb,탐험지 원경 대표 지형,필수,없음
@@ -4255,7 +4255,7 @@ scene,owner,group,name,file,purpose,required,status
 지상 탐험,tainan_fort 젤란디아 성 (tainan),Terrain,field_tainan_fort,Terrain/field_tainan_fort.glb,탐험지 원경 대표 지형,필수,없음
 지상 탐험,hoi_an_lanterns 호이안 옛 거리 (hoi_an),Terrain,field_hoi_an_lanterns,Terrain/field_hoi_an_lanterns.glb,탐험지 원경 대표 지형,필수,없음
 지상 탐험,bangkok_temples 방콕 사원 (bangkok),Terrain,field_bangkok_temples,Terrain/field_bangkok_temples.glb,탐험지 원경 대표 지형,필수,없음
-지상 탐험,angkor_jungle 앙코르 가는 길 (bangkok),Terrain,field_angkor_jungle,Terrain/field_angkor_jungle.glb,탐험지 원경 대표 지형,필수,없음
+지상 탐험,angkor_jungle 앙코르 가는 길 (bangkok),Terrain,field_angkor_jungle,Terrain/field_angkor_jungle.glb,탐험지 원경 대표 지형,필수,등록됨
 지상 탐험,rangoon_shwedagon 쉐다곤 파고다 (rangoon),Terrain,field_rangoon_shwedagon,Terrain/field_rangoon_shwedagon.glb,탐험지 원경 대표 지형,필수,없음
 지상 탐험,singapore_strait 싱가포르 해협 (singapore),Terrain,field_singapore_strait,Terrain/field_singapore_strait.glb,탐험지 원경 대표 지형,필수,없음
 지상 탐험,batavia_canal 바타비아 운하 (batavia),Terrain,field_batavia_canal,Terrain/field_batavia_canal.glb,탐험지 원경 대표 지형,필수,없음
