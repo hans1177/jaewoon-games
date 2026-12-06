@@ -1783,6 +1783,7 @@ return {
 	["Town/london_bld_warehouse"] = 119427955089967,
 	["Town/london_bld_watchtower"] = 75171445354756,
 	["Town/london_bld_well"] = 71415337223365,
+	["Town/london_construction_kit"] = 116141365521588,
 	["Town/london_construction_stages_1"] = 106400815619712,
 	["Town/london_construction_stages_2"] = 79114001263636,
 	["Town/london_construction_stages_3"] = 123189868395031,
