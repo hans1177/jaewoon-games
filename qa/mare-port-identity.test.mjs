@@ -661,7 +661,6 @@ test('건축 모델 설치와 시공 인력의 지연 작업은 제거 시 취�
 
 test('간판·시설 작업자·비계·복장 갱신은 제거된 장면에 지연 작업을 남기지 않는다', () => {
   for (const [cleanup, owner, thread] of [
-    ['signCleanup', 'bb', 'signThread'],
     ['builderCleanup', 'builder', 'builderThread'],
     ['scaffoldCleanup', 'scaffold', 'scaffoldThread'],
   ]) {
@@ -669,7 +668,7 @@ test('간판·시설 작업자·비계·복장 갱신은 제거된 장면에 지
     assert.ok(scene.includes('if coroutine.status(' + thread + ') == "suspended" then task.cancel(' + thread + ') end'));
     assert.ok(scene.includes(cleanup + ':Disconnect()'));
   }
-  assert.match(scene, /for _ = 1, 40 do\s+task\.wait\(1\)\s+if not bb\.Parent or not adornee\.Parent then break end\s+if tryShow\(\) then break end/);
+  assert.ok(!scene.includes('signThread'));
   assert.match(scene, /builderCleanup:Disconnect\(\)\s+if builder\.Parent then builder:Destroy\(\) end/);
   assert.match(scene, /scaffoldCleanup:Disconnect\(\)\s+if scaffold\.Parent then scaffold:Destroy\(\) end/);
   assert.match(scene, /outfitThread = task\.delay\(0\.08, function\(\)\s+outfitThread = nil/);
@@ -677,10 +676,16 @@ test('간판·시설 작업자·비계·복장 갱신은 제거된 장면에 지
 });
 
 test('항해 중 항구 간판과 동료 연산을 중단하고 해상 날씨 소유권을 유지한다', () => {
-  const signs = scene.split('local function animateSign(rec)')[1].split('-- 방문시설 간판:')[0];
-  assert.match(signs, /local sailing = workspace:GetAttribute\("VoyageActive"\) == true/);
-  assert.match(signs, /if not a\.bb\.Parent then\s+table\.remove\(signAnims, i\)\s+elseif not sailing then/);
-  assert.match(signs, /if #signAnims == 0 then\s+signLoop:Disconnect\(\)/);
+  const signs = scene.split('local function sign(parent, adornee')[1].split('local function prompt(')[0];
+  assert.ok(signs.includes('bb.AlwaysOnTop = false'));
+  assert.ok(signs.includes('bb.MaxDistance = if compact and not worldAt then 15 else 32'));
+  assert.ok(signs.includes('bb.StudsOffsetWorldSpace = worldAt - origin'));
+  assert.ok(signs.includes('bb.Parent = if adornee:IsA("BasePart") then adornee else parent'));
+  for (const token of ['ViewportFrame', 'WorldModel', 'Heartbeat', 'task.defer', 'task.delay', ':Clone()']) assert.ok(!signs.includes(token), token);
+  for (const token of ['animateSign', 'signAnims', 'signLoop', 'SIGN_MODELS', 'SIGN_ICONS']) assert.ok(!scene.includes(token), token);
+  assert.ok(scene.includes('sign(facilityParent, body, f.name, nil, 4, false, Vector3.new(f.pos.X, 6.5, doorZ))'));
+  assert.ok(scene.includes('pp.MaxActivationDistance = 12'));
+  assert.ok(scene.includes('onFacility(tab, objectText)'));
   assert.doesNotMatch(scene, /info\.companions|followConn|local followers\s*=|"Companion_"|SetAttribute\("CompanionId"/);
   assert.match(scene, /for i, v in info\.voyagers or \{\} do/);
   const climate = scene.split('local climateConn = RunService.Heartbeat:Connect')[1].split('climateConn:Disconnect()')[0];
