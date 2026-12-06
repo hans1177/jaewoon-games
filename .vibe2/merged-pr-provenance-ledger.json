@@ -468918,11 +468918,136 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_5e9a06f636d51c86b2695886",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17402",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "906c4292956eea87f6bbdc2a76a9b3887a2b6ad7",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17402,
+        "baseBranch": "main",
+        "headBranch": "mare/derived-port-review",
+        "baseSha": "906c4292956eea87f6bbdc2a76a9b3887a2b6ad7",
+        "headSha": "6aeec03154b96b4bbe47b19574c67757938eef11",
+        "mergeCommitSha": "3c9a8249addfa45fa7323d87c19f58994723c3f8",
+        "mergedAt": "2026-12-06T14:46:51Z",
+        "authorLogin": "hans1177",
+        "titleHash": "b8899875894624a75c7dc92014f6f0f3178bb0cf155beed169a2d49dbe568161",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare/derived-port-review",
+        "candidateSha": "6aeec03154b96b4bbe47b19574c67757938eef11"
+      },
+      "changeStats": {
+        "changedFileCount": 6,
+        "codingRelevantFileCount": 5,
+        "addedLineCount": 366,
+        "deletedLineCount": 21,
+        "changedFiles": [
+          "qa/mare-dropbox-inbox.test.mjs",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_chapel.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_chapel.glb.license.json",
+          "tools/devloop/assets_wanted.py",
+          "tools/devloop/dropbox_inbox.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          "qa/mare-dropbox-inbox.test.mjs",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_chapel.glb.license.json",
+          "tools/devloop/assets_wanted.py",
+          "tools/devloop/dropbox_inbox.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17402",
+        "merge-commit:3c9a8249addfa45fa7323d87c19f58994723c3f8",
+        "base-main:906c4292956eea87f6bbdc2a76a9b3887a2b6ad7"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3580
+    "total": 3581
   }
 }
