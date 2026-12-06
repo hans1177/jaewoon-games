@@ -2965,16 +2965,23 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 						local at = sites[i]
 						local zs = if at.Z > 0 then 1 else -1
 						local props = {}
-						for _, spec in {
-							{ "Terrain", "wood-structure", at, 10 },
-							{ "Terrain", "wood-support", at + Vector3.new(6, 0, 0), 7 },
-							{ "Terrain", "log-stack", at + Vector3.new(-6, 0, zs * 2), 4 },
-							{ "Cargo", "wood-planks-stack-small", at + Vector3.new(-3, 0, -zs * 5), 2.8 },
-							{ "Town", "cart", at + Vector3.new(9, 0, -zs * 5), 4 },
-							{ "Town", "workbench-anvil", at + Vector3.new(-9, 0, -zs * 3), 3 },
-						} do
-							local model = importedModel(folder, spec[1], spec[2], spec[3], spec[4], false)
-							if model then table.insert(props, model) end
+						local kitAsset = info.portId .. "_construction_kit"
+						local kit = info.portId == "london" and AssetIds["Town/" .. kitAsset]
+							and importedModel(folder, "Town", kitAsset, at, 22, false)
+						if kit then
+							table.insert(props, kit)
+						else
+							for _, spec in {
+								{ "Terrain", "wood-structure", at, 10 },
+								{ "Terrain", "wood-support", at + Vector3.new(6, 0, 0), 7 },
+								{ "Terrain", "log-stack", at + Vector3.new(-6, 0, zs * 2), 4 },
+								{ "Cargo", "wood-planks-stack-small", at + Vector3.new(-3, 0, -zs * 5), 2.8 },
+								{ "Town", "cart", at + Vector3.new(9, 0, -zs * 5), 4 },
+								{ "Town", "workbench-anvil", at + Vector3.new(-9, 0, -zs * 3), 3 },
+							} do
+								local model = importedModel(folder, spec[1], spec[2], spec[3], spec[4], false)
+								if model then table.insert(props, model) end
+							end
 						end
 						-- [실제 공사 단계] 현재 경제의 건설 부족분 대비 이미 건축된 비율로 기초→벽→지붕을 표시한다.
 						-- 원본 저장값이나 공사 완료 판정은 수정하지 않으며, 승인된 3D 건축 메시만 사용한다.
