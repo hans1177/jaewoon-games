@@ -5074,14 +5074,22 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					local id = index .. ":" .. n
 					local old = civicSlots[id]
 					local grade = if c[1] == "hall" then nextDecor.civic elseif c[1] == "workshop" then nextDecor.industry else 0
-					local portWorkshop = if c[1] == "workshop" and (visualLevel >= 2 or info.portId == "london")
-						then info.portId .. (if n % 2 == 0 then "_bld_carpenter" else "_bld_smithy") else nil
+					-- 특산품 공방은 생산품과 정확히 일치하는 등록 원본을 사용한다.
+					-- 없는 경우 기존 개방형 작업장을 유지하며 대장간/목공소로 잘못 분류하지 않는다.
+					local portWorkshop = if c[7] then PortScene.cultureSlot(info.portId .. "_workshop_" .. c[7])
+						elseif c[1] == "workshop" and visualLevel >= 2
+						then PortScene.cultureSlot(info.portId .. (if n % 2 == 0 then "_bld_carpenter" else "_bld_smithy")) else nil
 					if portWorkshop and not AssetIds["Town/" .. portWorkshop] then portWorkshop = nil end
 					-- 정확한 용도의 기존 승인 건축 원본만 선택한다. 미등록 지역은 기존 시설을 보존한다.
 					local buildingRole = if c[7] then nil elseif c[1] == "warehouse" then (if visualLevel >= 3 then "warehouse" elseif table.find(made, "grain") or table.find(made, "wheat") then "granary" else nil)
 						elseif c[1] == "school" and visualLevel >= 3 then "school"
 						elseif c[1] == "hall" and visualLevel >= 4 then "town_hall" else nil
 					local portBuilding = if buildingRole then PortScene.cultureSlot(info.portId .. "_bld_" .. buildingRole) else nil
+					-- 5단계에는 지시서의 대학 원본을 우선하고 없으면 기존 학당을 유지한다.
+					if buildingRole == "school" and visualLevel >= 5 then
+						local university = PortScene.cultureSlot(info.portId .. "_bld_university")
+						if university and AssetIds["Town/" .. university] then portBuilding = university end
+					end
 					if portBuilding and not AssetIds["Town/" .. portBuilding] then portBuilding = nil end
 					local appearanceStamp = table.concat({ tostring(portWorkshop), tostring(portBuilding), tostring(visualLevel >= 3), tostring(grade >= 2), tostring(settled) }, ":")
 					if old and (not live or old.appearanceStamp == appearanceStamp or old.attemptedStamp == appearanceStamp) then
