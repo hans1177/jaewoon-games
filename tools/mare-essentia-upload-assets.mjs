@@ -18,6 +18,14 @@ const ROOT = 'roblox-games/mare-essentia';
 const portAssetNames = new Set((await fs.readFile(ROOT + '/docs/port_asset_prompts.csv','utf8')).split(/\r?\n/)
   .map(line => /^([a-z0-9_]+),[^,\r\n]+,([a-z0-9_]+),/.exec(line))
   .filter(row => row && row[2].startsWith(row[1] + '_')).map(row => row[2]));
+for (const file of await fs.readdir(ROOT + '/docs/ports')) {
+  if (!/^[a-z0-9_]+\.md$/.test(file)) continue;
+  const port = file.slice(0,-3);
+  const document = await fs.readFile(ROOT + '/docs/ports/' + file,'utf8');
+  for (const row of document.matchAll(/^#### `([a-z0-9_]+)`/gm)) {
+    if (row[1].startsWith(port + '_') && /^(?:(?:trade|tavern|harbor|yard|scholar|battle|diplomacy|bank|guild)_[123]|palace|bld_[a-z0-9_]+|house_(?:worker|artisan|merchant|mansion|villa))$/.test(row[1].slice(port.length + 1))) portAssetNames.add(row[1]);
+  }
+}
 if (!portAssetNames.size) throw new Error('MARE_PORT_SLOTS_EMPTY');
 const JSON_OUT = ROOT + '/assets-registered.json';
 const refinedLedgerPath = ROOT + '/assets-refined-pending.json';

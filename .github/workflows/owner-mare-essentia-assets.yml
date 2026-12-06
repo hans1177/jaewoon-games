@@ -1616,6 +1616,11 @@ jobs:
                             if re.fullmatch(r'[a-z0-9_]+', row['port_id'])
                             and re.fullmatch(r'[a-z0-9_]+', row['asset_id'])
                             and row['asset_id'].startswith(row['port_id']+'_')}
+          for document in sorted((root/'docs/ports').glob('*.md')):
+              if not re.fullmatch(r'[a-z0-9_]+', document.stem): continue
+              for name in re.findall(r'^#### `([a-z0-9_]+)`', document.read_text(encoding='utf-8'), re.M):
+                  if re.fullmatch(re.escape(document.stem) + r'_(?:(?:trade|tavern|harbor|yard|scholar|battle|diplomacy|bank|guild)_[123]|palace|bld_[a-z0-9_]+|house_(?:worker|artisan|merchant|mansion|villa))', name):
+                      port_names.add(name)
           if not port_names: raise SystemExit('MARE_PORT_SLOTS_EMPTY')
           verified_vegetation = pathlib.Path(os.environ['RUNNER_TEMP'])/'mare-vegetation-verified'
           pending_vegetation = pathlib.Path(os.environ['RUNNER_TEMP'])/'mare-vegetation-pending'

@@ -416,6 +416,15 @@ test('항구 지시서의 정확한 슬롯은 기존 등록기와 정기 등록�
   const csv=fs.readFileSync('roblox-games/mare-essentia/docs/port_asset_prompts.csv','utf8');
   const names=new Set(csv.split(/\r?\n/).map(line=>/^([a-z0-9_]+),[^,\r\n]+,([a-z0-9_]+),/.exec(line))
     .filter(row=>row && row[2].startsWith(row[1]+'_')).map(row=>row[2]));
+  const docs='roblox-games/mare-essentia/docs/ports';
+  for(const file of fs.readdirSync(docs)){
+    if(!/^[a-z0-9_]+\.md$/.test(file)) continue;
+    const port=file.slice(0,-3);
+    for(const row of fs.readFileSync(docs+'/'+file,'utf8').matchAll(/^#### `([a-z0-9_]+)`/gm)){
+      if(row[1].startsWith(port+'_') && /^(?:(?:trade|tavern|harbor|yard|scholar|battle|diplomacy|bank|guild)_[123]|palace|bld_[a-z0-9_]+|house_(?:worker|artisan|merchant|mansion|villa))$/.test(row[1].slice(port.length+1))) names.add(row[1]);
+    }
+  }
+  assert.ok(!names.has('amsterdam_workers'));
   for(const id of ['amsterdam_palace','amsterdam_trade_3','amsterdam_harbor_3','amsterdam_yard_3','amsterdam_bank_1','amsterdam_guild_1','london_palace','busan_palace']) assert.ok(names.has(id),id);
   assert.ok(!names.has('amsterdam_unknown_test'));
   assert.ok(registrar.includes('fn not in port_names'));

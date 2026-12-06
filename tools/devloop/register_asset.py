@@ -321,6 +321,11 @@ if scoped_port:
                       if re.fullmatch(r"[a-z0-9_]+", row["port_id"])
                       and re.fullmatch(r"[a-z0-9_]+", row["asset_id"])
                       and row["asset_id"].startswith(row["port_id"] + "_")}
+    for document in sorted(Path(root, "docs", "ports").glob("*.md")):
+        if not re.fullmatch(r"[a-z0-9_]+", document.stem): continue
+        for name in re.findall(r"^#### `([a-z0-9_]+)`", document.read_text(encoding="utf-8"), re.M):
+            if re.fullmatch(re.escape(document.stem) + r"_(?:(?:trade|tavern|harbor|yard|scholar|battle|diplomacy|bank|guild)_[123]|palace|bld_[a-z0-9_]+|house_(?:worker|artisan|merchant|mansion|villa))", name):
+                port_names.add(name + ".glb")
     if not port_names:
         sys.exit("MARE_PORT_SLOTS_EMPTY")
 scoped_derived = scoped_london or scoped_busan or scoped_vegetation or scoped_port
