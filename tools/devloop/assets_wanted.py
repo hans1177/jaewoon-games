@@ -731,19 +731,22 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
         return (row.get("assetType") == "Model" and re.fullmatch(r"[1-9][0-9]*", asset_id) is not None
                 and row.get("usePermissionGranted") is True)
     outstanding = {asset: kind for asset, kind in targets.items() if not registered(asset, kind)}
-    # 공용 시설은 항구별 슬롯 수가 신규 원본 수가 아니다. 기존 문화권 대체 경로를 우선한다.
+    # 공용 시설은 항구별 슬롯 수가 신규 원본 수가 아니다. 주요 도시 시장만 전용 원본도 확보한다.
+    from auto_placement_status import MAJOR_PORTS
     shared_facility_slots = ("bld_well", "bld_market_stalls", "bld_mill")
     shared_facility_deferred = 0
     if culture_assets:
         for port, assets in port_assets.items():
             for slot in shared_facility_slots:
+                if slot == "bld_market_stalls" and port in MAJOR_PORTS:
+                    continue
                 asset = port + "_" + slot
                 if asset in assets and outstanding.get(asset) == "Town":
                     outstanding.pop(asset)
                     shared_facility_deferred += 1
     if progress is not None:
         progress["sharedFacilityPortSlotsDeferred"] = shared_facility_deferred
-        progress["sharedFacilitySourcePolicy"] = "CULTURE_COMMON_FIRST_PORT_SPECIFIC_OPTIONAL"
+        progress["sharedFacilitySourcePolicy"] = "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY"
 
     # 이미 존재하는 리그/동작은 중복 확보하지 않고, 미검사 원본은 검증 대기로 구분한다.
     motion_rows = []
