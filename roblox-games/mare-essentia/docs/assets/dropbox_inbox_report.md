@@ -1,9 +1,11 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-06 18:50 UTC
+갱신: 2026-12-06 19:11 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-06T19:10Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_customs.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 43개; 뒤집힌 면 의심 471변; 겹친 점 많음 5634 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T19:10Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_garden.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 18개; 뒤집힌 면 의심 1760변; 겹친 점 많음 13380 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-06T18:50Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_carpenter.glb` | 후보 반입 | 경고 1: 떠 있는 작은 조각 40개 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-06T18:50Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_chapel.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 33개; 뒤집힌 면 의심 104변; 겹친 점 많음 3362 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-06T18:31Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_bathhouse.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 49개; 뒤집힌 면 의심 68변; 겹친 점 많음 2870 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
@@ -22,8 +24,6 @@
 | 2026-12-06T14:52Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_hut.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-06T14:52Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_warehouse.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-06T14:52Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_watchtower.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-06T13:24Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_customs.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-06T13:24Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_garden.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-06T13:24Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_granary.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-06T13:24Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_house_row.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-06T13:24Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_lighthouse.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
