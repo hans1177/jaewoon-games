@@ -272,7 +272,8 @@ def main():
         elif kind in IMAGE_KINDS and not fn.endswith((".png", ".jpg", ".jpeg")):
             why = "그림 폴더에는 png/jpg 만"
         elif kind in MODEL_KINDS and not fn.endswith(".glb"):
-            why = "모델 폴더에는 glb 만(FBX 는 GLB 로 바꿔서)"
+            # (v11) 거절 기준은 그대로. 대신 어떻게 고치면 되는지 안내만 붙인다(asset_prep.py prep 로 GLB·이름 제안).
+            why = "모델 폴더에는 glb 만(FBX 는 GLB 로 바꿔서) · 변환 도우미: python3 tools/devloop/asset_prep.py prep <폴더>"
         else:
             try:
                 raw = src.download(path, MAX_IMAGE if kind in IMAGE_KINDS else MAX_MODEL)

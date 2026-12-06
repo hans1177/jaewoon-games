@@ -157,6 +157,13 @@ GLB 를 로블록스에 올리기 전에 이 컴퓨터에서 바로 보고 고�
 - **CI 흉내(vibe_check):** gates 단계를 돌릴 때 GitHub 처럼 단계끼리 같은 RUNNER_TEMP·GITHUB_OUTPUT 을 쓰고, `if:` 조건(event_name·steps 출력)을 계산하며, PR 바뀐 파일 목록은 로컬 git diff 로 답하는 gh 대역을 쓴다(전엔 배 생산 단계가 로컬에서만 헛실패).
 - **같은 단계 반복 실패:** 실패 단계를 `.studio/abort_history.jsonl` 에 원래 스크립트 이름·단계(합친 스크립트의 'BATCH i/n 이름' 표시로 역산)로 쌓고, 같은 곳이 또 멈추면 "🔁 반복 실패 — 다시 돌리지 말고 그 단계 코드를 고친다"를 띄운다(주민 생활 10단계 3번).
 
+## 바이브 엔진 v11 — 자산등록기 확장 (2026-12-06 오너: "게속이어서")
+
+- `tools/devloop/asset_prep.py prep <폴더> -o <출력> [--fix] [--mobile] [--source URL]`: 올린 파일을 GLB·이름·라이선스 초안·비슷한 자산·정리(그림 여백, 소리 무음·음량)까지 준비하고 `PREP.md` 를 쓴다.
+- glTF 묶음에 없는 바깥 그림이 있어도 죽지 않는다(건너뛰고 적음, 그 질감 연결만 끊김).
+- `dropbox_inbox.py`: 거절 기준은 그대로. GLB 가 아닌 모델에는 변환 도우미 안내만 붙는다.
+- 아직 안 한 것: 검수 상태 추적, 사용처 목록, 되돌리기 도우미.
+
 ## 한방패치
 
 중앙정책 fixedAutonomousDevelopmentOperatingContract.ownerRequestedVibeOneShotPatch를 따른다.
