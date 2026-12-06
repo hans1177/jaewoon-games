@@ -1907,6 +1907,8 @@ return {
 	["Town/veracruz_bld_ropewalk"] = 134227104238876,
 	["Town/veracruz_bld_school"] = 107525386782263,
 	["Town/veracruz_bld_smithy"] = 101287938936026,
+	["Town/veracruz_bld_temple"] = 107257577693683,
+	["Town/veracruz_bld_warehouse"] = 77014392495689,
 	["Town/village-bell-tower"] = 78089201967913,
 	["Town/village-blacksmith"] = 135916545784351,
 	["Town/village-gazebo"] = 97283651890745,
