@@ -468277,11 +468277,136 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_68e2eba31476c32eba26411a",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17377",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "361f0e0aba1706fee4cddac9f2d36a377272f0c1",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17377,
+        "baseBranch": "main",
+        "headBranch": "asset/mare-veracruz-warehouse",
+        "baseSha": "361f0e0aba1706fee4cddac9f2d36a377272f0c1",
+        "headSha": "847d0b64af29e81237b418446cf4e4f5d2c74078",
+        "mergeCommitSha": "326487c463db7a97e2f0052bd3c5254e64e48181",
+        "mergedAt": "2026-12-06T04:31:16Z",
+        "authorLogin": "hans1177",
+        "titleHash": "894e5d28602e11d518910e69843c8e7d97a19325519b1328dc46d401131f10ee",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "asset/mare-veracruz-warehouse",
+        "candidateSha": "847d0b64af29e81237b418446cf4e4f5d2c74078"
+      },
+      "changeStats": {
+        "changedFileCount": 6,
+        "codingRelevantFileCount": 5,
+        "addedLineCount": 119,
+        "deletedLineCount": 9,
+        "changedFiles": [
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_house_row.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_warehouse.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_warehouse.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/london_workshop_tin.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/london_workshop_wool.glb.license.json"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_house_row.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_warehouse.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/london_workshop_tin.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/london_workshop_wool.glb.license.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17377",
+        "merge-commit:326487c463db7a97e2f0052bd3c5254e64e48181",
+        "base-main:361f0e0aba1706fee4cddac9f2d36a377272f0c1"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3575
+    "total": 3576
   }
 }
