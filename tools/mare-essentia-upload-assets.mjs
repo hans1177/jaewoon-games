@@ -282,7 +282,8 @@ if (animalReviewArg) {
       if(scene){
         const target=row.sceneKind+'/'+row.name;
         const wonder=row.aiGenerated===true && row.sceneKind==='Terrain' && generatedWonderSources.get(row.name);
-        const source=path.join(ROOT,'assets','inbox-hold',row.sceneKind,wonder?'mint-generated-'+wonder.slug+'.glb':'gobkit-free-'+row.name+'.glb');
+        const derivedCrop=row.derivedCrop===true && row.sceneKind==='Terrain' && /^veg_crop_(?:tea|pepper|sugarcane|cotton|grape)$/.test(row.name);
+        const source=path.join(ROOT,'assets','inbox-hold',row.sceneKind,derivedCrop?row.name+'.glb':wonder?'mint-generated-'+wonder.slug+'.glb':'gobkit-free-'+row.name+'.glb');
         if(JSON.stringify(row.targets)!==JSON.stringify([target])||path.resolve(row.source)!==path.resolve(source)||
            await fs.realpath(source)!==path.resolve(source)||row.license!=='CC0-1.0'||row.sourceSha256!==preview.sourceMemberSha256||
            (row.regionalAdaptationRequired===true&&!/^[a-z0-9_]+$/.test(row.sourceRole)))throw Error('SOURCE_VISUAL_EVIDENCE_INVALID');
@@ -292,6 +293,13 @@ if (animalReviewArg) {
         const proofPath=source+'.license.json';
         if(await fs.realpath(proofPath)!==path.resolve(proofPath))throw Error('SOURCE_VISUAL_EVIDENCE_INVALID');
         sceneProof=JSON.parse(await fs.readFile(proofPath,'utf8'));
+        // 가공 작물은 기존 원본 관찰만 수행한다. 정식 승격은 별도의 기존 검수 증빙이 필요하다.
+        if(derivedCrop && (sceneProof.derived!==true || sceneProof.targetAssetKey!==target ||
+           sceneProof.license!=='CC0-1.0' || sceneProof.sourceSha256!==row.sourceSha256 ||
+           sceneProof.sha256!==row.sourceSha256 || sceneProof.bytes!==row.bytes ||
+           sceneProof.commercialUseAllowed!==true || sceneProof.derivativesAllowed!==true ||
+           !Array.isArray(sceneProof.originalFiles) || !sceneProof.originalFiles.length ||
+           row.sourceProvenanceVerified!==true)) throw Error('SOURCE_VISUAL_EVIDENCE_INVALID');
         if(row.aiGenerated===true && !generatedWonderSourceMatches(sceneProof,row.sceneKind,row.name,row.sourceSha256))
           throw Error('SOURCE_VISUAL_EVIDENCE_INVALID');
         const measured=preview.nativeImageCheck;
@@ -378,7 +386,7 @@ if (animalReviewArg) {
         // [자동 승인] 원작 증빙과 정확한 완성품 대상이 검증된 경우에만 기존 등록 승인 형식을 기록한다.
         // 지역 가공 부품, 출처 미확인, 불명확한 사진은 관찰에 머무른다.
         delete row.sourceVisualContentReview;
-        if(review.state==='SOURCE_VISUAL_OBSERVED_ONLY' &&
+        if(row.derivedCrop!==true && review.state==='SOURCE_VISUAL_OBSERVED_ONLY' &&
            ((sceneProof?.originalModelHandcrafted===true && sceneProof.originalModelHandcraftedVerified===true &&
            typeof sceneProof.sourceModelingMethod==='string' && sceneProof.sourceModelingMethod.trim()) ||
            (row.aiGenerated===true && generatedWonderSourceMatches(sceneProof,row.sceneKind,row.name,row.sourceSha256))) &&
