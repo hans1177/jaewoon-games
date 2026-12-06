@@ -2805,6 +2805,64 @@ def animal_source_practice():
     # [배경 원본 검수 인계] 기존 보관 파일과 출처를 다시 대조해 기존 렌더 목록에 연결한다.
     # 지역 가공용 부품은 부품 후보로만 표시하며 등록 승인으로 승격하지 않는다.
     report["sceneCandidates"] = []
+    # 제작된 농작물은 기존 배경 원본 렌더/무료 시각 검수에 인계한다.
+    # 원본 등록·사용권과 실제 바이트를 확인하며 자동 승인 또는 런타임 통과를 선언하지 않는다.
+    crop_names = ("veg_crop_tea", "veg_crop_pepper", "veg_crop_sugarcane", "veg_crop_cotton", "veg_crop_grape")
+    approved_parents = {row.get("source"): row for row in registry.values()
+                        if row.get("license") == "CC0-1.0" and row.get("assetType") == "Model"
+                        and row.get("usePermissionGranted") is True}
+    for name in crop_names:
+        key = "Terrain/" + name
+        if registry.get(key, {}).get("assetId"):
+            continue
+        source = os.path.join(os.path.dirname(hold), "Terrain", name + ".glb")
+        proof_path = source + ".license.json"
+        if not all(os.path.isfile(p) and os.path.realpath(p) == os.path.abspath(p)
+                   and p not in blocked_paths for p in (source, proof_path)):
+            continue
+        try:
+            proof = read_json(proof_path)
+            data = pinned_file(source, 5_000_000)
+            digest = hashlib.sha256(data).hexdigest()
+            if (proof.get("targetAssetKey") != key or proof.get("license") != "CC0-1.0"
+                    or proof.get("derived") is not True or proof.get("commercialUseAllowed") is not True
+                    or proof.get("derivativesAllowed") is not True or not proof.get("modification")
+                    or not proof.get("author") or not str(proof.get("source", "")).startswith("https://")
+                    or proof.get("sourceSha256") != digest or proof.get("sha256") != digest
+                    or proof.get("bytes") != len(data) or digest in blocked_hashes or digest in seen
+                    or any(v.get("sourceSha256") == digest for v in registry.values())
+                    or not 1 <= len(proof["originalFiles"]) <= 32):
+                raise ValueError("CROP_SOURCE_PROVENANCE")
+            for original in proof["originalFiles"]:
+                parent = original["repositoryPath"]
+                row = approved_parents.get(parent, {})
+                if (not row or original.get("license") != "CC0-1.0"
+                        or str(row.get("assetId")) != str(original.get("assetId"))
+                        or str(row.get("assetId")) in blocked_ids or parent in blocked_paths
+                        or not re.fullmatch(r"roblox-games/mare-essentia/assets/(?:terrain|cargo)/[A-Za-z0-9_-]+\.glb", parent)
+                        or not str(original.get("originalUrl", "")).startswith("https://")):
+                    raise ValueError("CROP_PARENT_RIGHTS")
+                parent_data = pinned_file(parent, 20_000_000)
+                parent_hash = hashlib.sha256(parent_data).hexdigest()
+                if (parent_hash != original["sha256"] or parent_hash in blocked_hashes
+                        or parent_hash == digest or row.get("sourceSha256") not in (None, parent_hash)
+                        or hashlib.sha1(("blob %d\0" % len(parent_data)).encode() + parent_data).hexdigest() != original["gitBlobSha1"]):
+                    raise ValueError("CROP_PARENT_HASH")
+            geometry = inspect_held_animal_glb(data)
+            if geometry["triangles"] != proof["triangles"] or geometry["triangles"] > 20000:
+                raise ValueError("CROP_GEOMETRY")
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, struct.error, subprocess.SubprocessError):
+            report["rejected"].append({"name":name,"sceneKind":"Terrain","state":"CROP_SOURCE_UNVERIFIED"})
+            continue
+        seen.add(digest)
+        report["sceneCandidates"].append({
+            "name":name,"sceneKind":"Terrain","targets":[key],"source":source,"directModel":True,
+            "modelMembers":[{"member":os.path.basename(source),"format":"GLB","bytes":len(data),"sha256":digest}],
+            "sourceSha256":digest,"bytes":len(data),"license":"CC0-1.0","sourceUrl":proof["source"],
+            "licenseEvidenceUrl":"https://creativecommons.org/publicdomain/zero/1.0/","geometry":geometry,
+            "derivedCrop":True,"regionalAdaptationRequired":False,"sourceProvenanceVerified":True,
+            "visualQualityApproved":False,"registrationApproved":False,"actualRobloxRuntimeVerified":False,
+            "state":"HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING"})
     # 생성형이라는 이유로 등록 대기열에서 제외하지 않는다. 동일한 출처·렌더·시각 승인 흐름을 사용한다.
     for slug, name in (("angkor-wat-temple", "field_angkor_jungle"), ("parthenon-temple", "field_athens_parthenon")):
         if scene_targets.get(name) != "Terrain":
@@ -3559,10 +3617,12 @@ def render_animal_review_candidates(report, out):
                       row.get("sourceVisualObservation", {}).get("state") not in
                       ("VISUAL_CONTENT_BLOCKED", "VISUAL_IDENTITY_REPAIR_REQUIRED") and
                       (row.get("sourceVisualObservation", {}).get("state") != "SOURCE_VISUAL_OBSERVED_ONLY"
-                       or (row.get("regionalAdaptationRequired") is not True
+                       or (row.get("derivedCrop") is not True and row.get("regionalAdaptationRequired") is not True
                            and row.get("sourceProvenanceVerified") is True))]
     # 실제 등록에 가까운 완성품을 먼저 검수하되 지역 부품도 기존 순환에서 관찰한다.
     pending_scenes.sort(key=lambda row: (row.get("regionalAdaptationRequired") is True,
+                                        row.get("sourceVisualObservation", {}).get("state") == "SOURCE_VISUAL_OBSERVED_ONLY",
+                                        row.get("derivedCrop") is not True,
                                         row.get("sourceProvenanceVerified") is not True))
     pending_scene = next(iter(pending_scenes), None)
     if pending_scene is not None:
