@@ -1804,6 +1804,7 @@ return {
 	["Town/london_palace"] = 92453315683909,
 	["Town/london_scholar_1"] = 80241691845534,
 	["Town/london_scholar_2"] = 119570363369935,
+	["Town/london_scholar_3"] = 122903990702241,
 	["Town/london_stall_coal"] = 104016871688384,
 	["Town/london_stall_tin"] = 129329403496705,
 	["Town/london_stall_wool"] = 118165380454607,
