@@ -60,9 +60,9 @@
    "qualityGainSum": 551.6
   },
   "saturate_contrast:soft": {
-   "n": 162,
-   "gainSum": 161.6,
-   "keep": 76,
+   "n": 163,
+   "gainSum": 161.7,
+   "keep": 77,
    "improved": 29,
    "broken": 0,
    "fail": {
@@ -71,8 +71,8 @@
     "DARKENED": 2,
     "DETAIL_LOST": 1
    },
-   "qualityTrials": 126,
-   "qualityGainSum": 54.4
+   "qualityTrials": 127,
+   "qualityGainSum": 54.5
   },
   "bevel:soft": {
    "n": 137,
@@ -267,27 +267,28 @@
    "qualityGainSum": 99.1
   },
   "kitbash:strong": {
-   "n": 57,
-   "gainSum": 242,
-   "keep": 55,
-   "improved": 50,
+   "n": 58,
+   "gainSum": 244.2,
+   "keep": 56,
+   "improved": 51,
    "broken": 0,
-   "qualityTrials": 56,
-   "qualityGainSum": 233.7,
+   "qualityTrials": 57,
+   "qualityGainSum": 235.9,
    "fail": {
     "FLOATING_PART": 2
    }
   },
   "kitbash:soft": {
-   "n": 29,
-   "gainSum": 87.1,
-   "keep": 28,
+   "n": 31,
+   "gainSum": 87.2,
+   "keep": 29,
    "improved": 26,
    "broken": 0,
    "fail": {
-    "DETAIL_LOST": 1
+    "DETAIL_LOST": 1,
+    "TOO_SIMILAR": 1
    },
-   "qualityTrials": 27,
+   "qualityTrials": 29,
    "qualityGainSum": 89.7
   }
  },
@@ -1113,17 +1114,17 @@
    "qualityGainSum": -51.6
   },
   "noise_displace:strong": {
-   "n": 1633,
-   "gainSum": 2952,
-   "keep": 1557,
+   "n": 1630,
+   "gainSum": 2950.4,
+   "keep": 1554,
    "improved": 689,
    "broken": 0,
    "fail": {
     "DARKENED": 74,
     "DETAIL_LOST": 2
    },
-   "qualityTrials": 1479,
-   "qualityGainSum": 2136.9
+   "qualityTrials": 1476,
+   "qualityGainSum": 2135.3
   },
   "moss:soft": {
    "n": 86,
@@ -1270,9 +1271,9 @@
    "qualityGainSum": 51.7
   },
   "noise_displace:soft": {
-   "n": 1619,
-   "gainSum": 2620.3,
-   "keep": 1543,
+   "n": 1618,
+   "gainSum": 2619.6,
+   "keep": 1542,
    "improved": 568,
    "broken": 0,
    "fail": {
@@ -1280,8 +1281,8 @@
     "REGRESSED": 3,
     "DETAIL_LOST": 1
    },
-   "qualityTrials": 1515,
-   "qualityGainSum": 2018.1
+   "qualityTrials": 1514,
+   "qualityGainSum": 2017.4
   },
   "wear:soft": {
    "n": 86,
