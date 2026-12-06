@@ -72,24 +72,34 @@
       "sha256": "cbe41ebed4a528f9687d903e77f4b41bd5c42e08e6a6f901f602a8058004054e",
       "gitBlobSha1": "640ae2dfbd57a19d1b8c9e122f6d5b9c30f8e5bc",
       "registeredAssetId": "119977297359116"
+    },
+    {
+      "name": "iron-bar.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/cargo/iron-bar.glb",
+      "author": "Kay Lousberg",
+      "originalUrl": "https://kaylousberg.itch.io/resource-bits",
+      "license": "CC0-1.0",
+      "sha256": "be7b4ee78a37a470ed6cd08deaaadb8df1e406476d7c5d5104762a290cb19693",
+      "gitBlobSha1": "d97a0b65a7f23a4bcef0aa79edde538eeb717dc8",
+      "registeredAssetId": "83480467593010"
     }
   ],
-  "modification": "Oak plaque, iron-coloured rim; wrought iron hanger remains required. Six named facility plaque nodes with truecolour 128px motifs, adapted from Amsterdam master with panel aspect compensation. Exact cloth-roll/anvil silhouette, visual approval and individual node extraction remain unverified.",
-  "sha256": "e949e7978b2238f1835f72962e94e68fd6974cc509538d395fe3d1cf1fe7a3ad",
-  "sourceSha256": "e949e7978b2238f1835f72962e94e68fd6974cc509538d395fe3d1cf1fe7a3ad",
-  "bytes": 325568,
-  "triangles": 2640,
-  "sourceRevision": "8e19658a754f995b5685af3e1c23564575537359",
+  "modification": "Oak plaque, iron-coloured rim; wrought iron hanger remains required. Six named facility plaque nodes with truecolour 128px motifs, adapted from Amsterdam master with panel aspect compensation. Exact cloth-roll/anvil silhouette, visual approval and individual node extraction remain unverified. Added five-piece forged-iron wall mount with horizontal support, wall rail, diagonal brace and two suspension rods per facility, using transformed registered iron-bar source geometry. Existing sign meshes and image buffers unchanged; no dynamic swing or wall collision verification.",
+  "sha256": "9fbfa2846bd95ef3a9ea445144aea5dab5480b0d1b194218edc6ed3b85300632",
+  "sourceSha256": "9fbfa2846bd95ef3a9ea445144aea5dab5480b0d1b194218edc6ed3b85300632",
+  "bytes": 341856,
+  "triangles": 5880,
+  "sourceRevision": "be8e1f1d8dedbee7ac3f603d9cb0f89c7bebbc93",
   "productionVerified": false,
   "visualQualityApproved": false,
   "actualRobloxRuntimeVerified": false,
   "gameBindingApproved": false,
   "registration": "PENDING_VISUAL_REVIEW_AND_CANONICAL_REGISTRATION",
-  "validation": "BINARY_SHA256_RECHECKED_SIX_NODES_SIX_RGB_TEXTURES_GLB_LENGTH_CHECKED_VISUAL_PENDING",
+  "validation": "PRIOR_SIGN_SHA256_AND_REGISTERED_CC0_IRON_SOURCE_CHECKED_SIX_BRACKETS_INDEX_BOUNDS_FINITE_NORMALS_GLB_IMAGE_COUNT_CHECKED_VISUAL_PENDING",
   "previousCandidate": {
-    "sha256": "64c25bb677c68050a0b4257e3aca873456ef18b7294685aaaf02bef584dbb08e",
-    "gitBlobSha1": "9bad90c94874ce3215ee98a7fa8162203de01c2e",
-    "revision": "53dd9c9aedc3fabbf05f298e5f87445f50bd9242"
+    "sha256": "e949e7978b2238f1835f72962e94e68fd6974cc509538d395fe3d1cf1fe7a3ad",
+    "gitBlobSha1": "5adef175920efd26d057b87934dc56d415e8a6e1",
+    "revision": "ac4ba40824b706f501c83a874c242cdbefd6d36f"
   },
   "motifMaster": {
     "sha256": "64a829820eb19a0ed9237ebb3a82d6b882426ffdf7018cc4b5114636847159eb",
@@ -133,5 +143,6 @@
       "textureSha256": "e78916732af63807dc5e73e397249b073e00763c5c63399654cc0304a221ce63",
       "masterTextureSha256": "343e33b3f44652ccc3afc11a74893e5bb5979fb982fe9a8106b1a135103e4635"
     }
-  ]
+  ],
+  "bracketTrianglesPerSign": 540
 }
