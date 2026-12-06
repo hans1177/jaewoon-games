@@ -7431,6 +7431,24 @@ function RENDERERS.harbor()
 			return mkLabel(content, table.concat(h.sim.nation.lines, "\n"), 15, COLORS.text, true)
 		end)
 	end
+	-- [도시 관리] 공중 간판 대신 기존 항구 현황에서 실제 시설과 보급률을 읽는다.
+	if h.sim and h.sim.buildings then
+		add(function() return mkHeader(content, "도시 건축 · 시설 현황") end)
+		add(function()
+			local sim = h.sim
+			local entries = { {"house", "주택"}, {"farm", "농장"}, {"workshop", "공방"}, {"dock", "부두"},
+				{"market", "시장"}, {"warehouse", "창고"}, {"tavern", "주점"}, {"church", "종교시설"},
+				{"guard", "경비소"}, {"school", "학교"}, {"hall", "관청"} }
+			local lines = {}
+			for _, entry in ipairs(entries) do
+				local coverage = sim.service and sim.service[entry[1]]
+				local count = math.max(0, tonumber(sim.buildings[entry[1]]) or 0)
+				table.insert(lines, entry[2] .. " " .. tostring(count) .. "개"
+					.. (if coverage ~= nil then string.format(" · 보급률 %d%%", coverage) else ""))
+			end
+			return mkLabel(content, table.concat(lines, "\n"), 15, COLORS.text, true)
+		end)
+	end
 	-- [항구별 특산 산업] 실물경제 시뮬의 품목별 생산·재고·가격·기술 발전을 표시한다.
 	if h.sim and h.sim.specialties and #h.sim.specialties > 0 then
 		add(function() return mkHeader(content, "지역 특산품 · 산업 발전") end)
