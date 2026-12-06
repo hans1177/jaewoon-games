@@ -1895,6 +1895,8 @@ return {
 	["Town/veracruz_bld_bathhouse"] = 104855871154929,
 	["Town/veracruz_bld_carpenter"] = 123048124502750,
 	["Town/veracruz_bld_chapel"] = 101688308428633,
+	["Town/veracruz_bld_customs"] = 95739105614373,
+	["Town/veracruz_bld_garden"] = 137935569890284,
 	["Town/village-bell-tower"] = 78089201967913,
 	["Town/village-blacksmith"] = 135916545784351,
 	["Town/village-gazebo"] = 97283651890745,
