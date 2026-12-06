@@ -286,7 +286,7 @@ def blob_sha(data):
 
 
 # ---------- 모델 출처 증빙 ----------
-def check_model_proof(kind, fn, data, raw):
+def check_model_proof(kind, fn, data, raw, *, transfer_only=False):
     """원본 증빙을 보존하고 기존 검수 기록과 실제 해시를 대조한다."""
     try:
         if not raw or len(raw) > MAX_PROOF:
@@ -392,6 +392,9 @@ def check_model_proof(kind, fn, data, raw):
         # 제출 승인 선언은 신뢰하지 않는다. 본판에 보존된 별도 검수 증빙으로만 정식 승격한다.
         trusted = os.path.join(GAME, "assets", "inbox-hold", kind, fn + ".license.json")
         scenery = kind in {"Town", "Naval", "Terrain", "Castle", "Interior"} and proof.get("derived") is True
+        # 기존 권리·해시 확인을 통과한 경관 제작물은 검수 승인과 별개로 전송만 허용한다.
+        if transfer_only and scenery:
+            return proof, None
         if os.path.realpath(trusted) != os.path.abspath(trusted):
             raise ValueError("MODEL_TRUSTED_REVIEW_REQUIRED")
         if not os.path.isfile(trusted):
@@ -484,8 +487,10 @@ def export_produced_models(src, entries, registry):
                 continue
             if "/inbox-hold/" in name and metadata.get("derived") is not True: continue
             # 기존 출처 검사 재사용. 시각 검수 대기는 전송만 허용하고 승인은 하지 않는다.
-            checked, reason = check_model_proof(kind, fn, data, raw)
-            if not checked or reason not in (None, "MODEL_TRUSTED_REVIEW_REQUIRED"): continue
+            checked, reason = check_model_proof(kind, fn, data, raw, transfer_only=True)
+            if not checked or reason not in (None, "MODEL_TRUSTED_REVIEW_REQUIRED"):
+                log("DROPBOX_EXPORT_PROOF_PENDING", key, reason or "MODEL_PROOF_INVALID")
+                continue
             if row.get("assetId") and row.get("sourceSha256") not in (None, hashlib.sha256(data).hexdigest()): continue
             path = ROOT_FOLDER + "/" + kind + "/" + fn
             payloads = [(path + ".license.json", raw), (path, data)]
