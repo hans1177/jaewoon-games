@@ -89,6 +89,33 @@ class Dropbox:
     def download(self, path, limit):
         return self._req("https://content.dropboxapi.com/2/files/download", {"Authorization": "Bearer " + self.token, "Dropbox-API-Arg": json.dumps({"path": path})}, None, limit)
 
+    @staticmethod
+    def content_hash(data):
+        # Dropbox hashes the concatenation of each 4 MiB block's SHA-256.
+        outer = hashlib.sha256()
+        for i in range(0, len(data), 4 * 1024 * 1024):
+            outer.update(hashlib.sha256(data[i:i + 4 * 1024 * 1024]).digest())
+        return outer.hexdigest()
+
+    def upload(self, path, data):
+        if not path.startswith(ROOT_FOLDER + "/"):
+            raise RuntimeError("DROPBOX_UPLOAD_PATH")
+        kind, name = path[len(ROOT_FOLDER) + 1:].split("/", 1)
+        if kind not in MODEL_KINDS or not re.fullmatch(r"[a-z0-9][a-z0-9_\-]{1,60}\.glb(?:\.license\.json)?", name):
+            raise RuntimeError("DROPBOX_UPLOAD_PATH")
+        limit = MAX_PROOF if name.endswith(".json") else MAX_MODEL
+        if not 0 < len(data) <= limit:
+            raise RuntimeError("DROPBOX_UPLOAD_SIZE")
+        arg = {"path": path, "mode": "add", "autorename": False, "strict_conflict": True, "mute": True}
+        self._req("https://content.dropboxapi.com/2/files/upload",
+                  {"Authorization": "Bearer " + self.token, "Content-Type": "application/octet-stream",
+                   "Dropbox-API-Arg": json.dumps(arg)}, data, 65536)
+        meta = self.rpc("files/get_metadata", {"path": path})
+        if (meta.get(".tag") != "file" or meta.get("path_display", "").lower() != path.lower()
+                or meta.get("size") != len(data) or meta.get("content_hash") != self.content_hash(data)):
+            raise RuntimeError("DROPBOX_UPLOAD_VERIFY_FAILED")
+        return meta
+
     def move(self, src, dst):
         try:
             self.rpc("files/move_v2", {"from_path": src, "to_path": dst, "autorename": True})
@@ -276,7 +303,7 @@ def blob_sha(data):
 
 
 # ---------- 모델 출처 증빙 ----------
-def check_model_proof(kind, fn, data, raw):
+def check_model_proof(kind, fn, data, raw, *, transfer_only=False):
     """원본 증빙을 보존하고 기존 검수 기록과 실제 해시를 대조한다."""
     try:
         if not raw or len(raw) > MAX_PROOF:
@@ -378,6 +405,9 @@ def check_model_proof(kind, fn, data, raw):
                     raise ValueError("MODEL_PARENT_HASH")
         elif proof.get("derived") is not False or proof.get("commercialUseAllowed") is not True:
             raise ValueError("MODEL_ORIGINAL_CC0_EVIDENCE_REQUIRED")
+        # Transfer is only transport of a proven derived model, never review or registration approval.
+        if transfer_only and proof.get("derived") is True:
+            return proof, None
         # [항구·배경 자동 검수 인입] 출처와 실제 부모 바이트 확인 후 기존 보류 폴더로만 전달한다.
         # 제출 승인 선언은 신뢰하지 않는다. 본판에 보존된 별도 검수 증빙으로만 정식 승격한다.
         trusted = os.path.join(GAME, "assets", "inbox-hold", kind, fn + ".license.json")
@@ -420,6 +450,93 @@ def main():
     os.makedirs(tmpdir, exist_ok=True)
     entries = src.list()
     by_path = {e["path_display"].lower(): e for e in entries}
+    # [제작물 입고] 정본 main의 보류 모델과 출처 증빙만 기존 Dropbox 인입기로 전송한다.
+    # 미등록 슬롯만, 기존 등록/검수 조건은 변경하지 않는다. 시험 실행에서는 외부 쓰기 금지.
+    if not dry and not local:
+        with open(os.path.join(GAME, "assets-registered.json"), encoding="utf-8") as handle:
+            registry = json.load(handle)["assets"]
+        tracked = subprocess.check_output(
+            ["git", "-C", REPO, "ls-files", "-z", "--", "roblox-games/mare-essentia/assets/inbox-hold"],
+            text=True).split("\0")
+        tracked = set(tracked)
+        candidates = []
+        for relative in sorted(tracked):
+            parts = relative.split("/")
+            if (len(parts) != 6 or parts[3] != "inbox-hold" or parts[4] not in MODEL_KINDS
+                    or not NAME.fullmatch(parts[5]) or not parts[5].endswith(".glb")):
+                continue
+            kind, fn = parts[4:]
+            if kind + "/" + fn[:-4] in registry or relative + ".license.json" not in tracked:
+                continue
+            candidates.append((relative, kind, fn))
+        # Rotate the bounded batch with the existing scheduled run ID, so one broken model
+        # cannot permanently starve later candidates. No new queue or persistent ledger.
+        if candidates:
+            run_id = os.environ.get("GITHUB_RUN_ID", "0")
+            start = (int(run_id) % len(candidates)) if run_id.isdecimal() else 0
+            candidates = candidates[start:] + candidates[:start]
+        attempted = uploaded = 0
+        for relative, kind, fn in candidates:
+            if attempted >= 10:
+                break
+            file = os.path.join(REPO, relative)
+            proof_file = file + ".license.json"
+            try:
+                if any(os.path.realpath(p) != os.path.abspath(p) or not os.path.isfile(p) for p in (file, proof_file)):
+                    continue
+                # Require exact committed bytes, never local modifications or untracked assets.
+                if subprocess.check_output(["git", "-C", REPO, "status", "--porcelain", "--", relative, relative + ".license.json"], text=True).strip():
+                    continue
+                with open(file, "rb") as handle:
+                    data = handle.read(MAX_MODEL + 1)
+                with open(proof_file, "rb") as handle:
+                    raw_proof = handle.read(MAX_PROOF + 1)
+                if len(data) > MAX_MODEL or len(raw_proof) > MAX_PROOF or blob_sha(data) in known:
+                    continue
+                path = ROOT_FOLDER + "/" + kind + "/" + fn
+                digest = hashlib.sha256(data).hexdigest()
+                hashes = {path: src.content_hash(data), path + ".license.json": src.content_hash(raw_proof)}
+                prior = state["files"].get(path, {})
+                if prior.get("content_hash") == hashes[path] and prior.get("status") in ("accepted", "already_approved", "rejected"):
+                    continue
+                if any((ROOT_FOLDER + "/" + sub + "/" + kind + "/" + fn).lower() in by_path
+                       for sub in ("_done", "_rejected")):
+                    continue
+                model_remote = by_path.get(path.lower())
+                proof_remote = by_path.get((path + ".license.json").lower())
+                if model_remote and proof_remote:
+                    continue  # already delivered; the normal importer handles review/retry
+                if by_path.get((path[:-4] + ".license.json").lower()):
+                    continue  # never introduce a second conflicting proof name
+                payloads = ((path + ".license.json", raw_proof), (path, data))
+                if any((meta := by_path.get(target.lower())) and
+                       (meta.get("content_hash") != hashes[target] or meta.get("size") != len(payload))
+                       for target, payload in payloads):
+                    log("DROPBOX_PRODUCTION_CONFLICT", kind + "/" + fn)
+                    continue
+                result, why = check_model(fn, data, kind)
+                if not result or why:
+                    log("DROPBOX_PRODUCTION_MODEL_PENDING", kind + "/" + fn, why)
+                    continue
+                checked, reason = check_model_proof(kind, fn, data, raw_proof, transfer_only=True)
+                if not checked or reason or not (checked.get("derived") is True or checked.get("license") == "PROJECT_ORIGINAL_ART"):
+                    log("DROPBOX_PRODUCTION_PROOF_PENDING", kind + "/" + fn, reason or "MODEL_NOT_PRODUCED")
+                    continue
+                attempted += 1
+                # Proof first; a partial transport is recovered on the next periodic run.
+                for target, payload in payloads:
+                    if target.lower() in by_path:
+                        continue
+                    meta = src.upload(target, payload)
+                    by_path[target.lower()] = meta
+                    entries.append(meta)
+                uploaded += 1
+                log("DROPBOX_PRODUCTION_UPLOADED", kind + "/" + fn, digest, len(data))
+            except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as err:
+                log("DROPBOX_PRODUCTION_RETRY", kind + "/" + fn, str(err) if isinstance(err, RuntimeError) else type(err).__name__)
+                if str(err) in ("DROPBOX_HTTP_401", "DROPBOX_HTTP_403", "DROPBOX_HTTP_429"):
+                    break
+        log("DROPBOX_PRODUCTION_SUMMARY", "attempted=" + str(attempted), "uploaded=" + str(uploaded))
     for e in entries:
         path = e["path_display"]
         rel = path[len(ROOT_FOLDER) + 1:]

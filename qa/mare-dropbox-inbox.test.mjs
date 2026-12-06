@@ -409,3 +409,34 @@ test('주민 제작 증빙 동기화는 실제 승인 원본만 기존 정기 �
   assert.equal(sync(true,{...proof,registrationStatus:'HOLD_VISUAL_FIT_QA'},outer,filename),outer);
   assert.match(uploader,/characterFinish && Object\.hasOwn\(privateResidentRows,kind\+'\/'\+name\)/);
 });
+
+test('제작물 전송은 기존 인입기에서만 미등록 모델 증빙을 보존하고 재시도한다', () => {
+  for (const pin of ['files/upload','files/get_metadata','"mode": "add"','"autorename": False','"strict_conflict": True','DROPBOX_UPLOAD_VERIFY_FAILED','DROPBOX_PRODUCTION_RETRY','transfer_only=True','relative + ".license.json" not in tracked','kind + "/" + fn[:-4] in registry','blob_sha(data) in known','if not dry and not local:']) assert.ok(py.includes(pin),pin);
+  assert.ok(py.indexOf('for target, payload in payloads:') < py.indexOf('for e in entries:',py.indexOf('# [제작물 입고]')));
+  assert.ok(py.includes('payloads = ((path + ".license.json", raw_proof), (path, data))'));
+  const run = spawnSync('python3',['-c', `import sys, hashlib, json
+sys.path.insert(0, "tools/devloop")
+from dropbox_inbox import Dropbox
+data = b"x" * (4 * 1024 * 1024) + b"y"
+assert Dropbox.content_hash(data) == hashlib.sha256(hashlib.sha256(data[:-1]).digest()+hashlib.sha256(data[-1:]).digest()).hexdigest()
+obj=Dropbox.__new__(Dropbox)
+obj.token="fixture"
+calls=[]
+def req(url, headers, body, limit):
+    calls.append((url, json.loads(headers["Dropbox-API-Arg"]), body))
+    return b"{}"
+obj._req=req
+path="/Vibe2Transfer/inbox/Town/test_asset.glb"
+obj.rpc=lambda endpoint,arg: {".tag":"file","path_display":path,"size":3,"content_hash":Dropbox.content_hash(b"abc")}
+assert obj.upload(path,b"abc")["size"]==3
+assert calls[0][1]["mode"]=="add" and calls[0][1]["autorename"] is False
+obj.rpc=lambda endpoint,arg: {".tag":"file","path_display":path,"size":2,"content_hash":"wrong"}
+try: obj.upload(path,b"abc")
+except RuntimeError as e: assert str(e)=="DROPBOX_UPLOAD_VERIFY_FAILED"
+else: raise AssertionError("unverified upload")
+try: obj.upload("/Vibe2Transfer/inbox/../bad.glb",b"abc")
+except RuntimeError as e: assert str(e)=="DROPBOX_UPLOAD_PATH"
+else: raise AssertionError("unsafe path")
+`],{encoding:'utf8'});
+  assert.equal(run.status,0,run.stderr);
+});
