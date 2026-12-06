@@ -7,28 +7,28 @@
   "source": "https://quaternius.com/packs/medievalvillage.html",
   "sourcePage": "https://quaternius.com/packs/medievalvillage.html",
   "derived": true,
-  "sourceSha256": "8e5158984421cfd8ec5040a318a2627911a6dcd7e4b43172bdd7d36f367ad3db",
   "originalFiles": [
     {
-      "path": "roblox-games/mare-essentia/assets/town/village-well-cc0.glb",
       "sha256": "8e5158984421cfd8ec5040a318a2627911a6dcd7e4b43172bdd7d36f367ad3db",
       "gitBlobSha1": "80996c09cdb0680e5f62b62535cdb8bbebba700b",
       "assetId": "82747656087238",
       "source": "https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/medieval_village_pack/Well.glb",
       "license": "CC0-1.0",
-      "author": "Quaternius"
+      "author": "Quaternius",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/village-well-cc0.glb",
+      "originalUrl": "https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/medieval_village_pack/Well.glb"
     },
     {
-      "path": "roblox-games/mare-essentia/assets/terrain/village-path-square.glb",
       "sha256": "360616638698f22b8da884de4e33f8a616b53feddcbf5455e2561393d7b049c8",
       "gitBlobSha1": "71c67d8443cf992069310ba7a50b055bbb2f6d82",
       "assetId": "73987936547769",
       "source": "https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/medieval_village_pack/Path_Square.glb",
       "license": "CC0-1.0",
-      "author": "Quaternius"
+      "author": "Quaternius",
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/village-path-square.glb",
+      "originalUrl": "https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/medieval_village_pack/Path_Square.glb"
     }
   ],
-  "derivation": "New public well ensemble using the original roofed stone well and nine original flagstone apron meshes; ground-aligned, centered, warm limestone material factors and nonmetal roughness. Original mesh, UV, and indices preserved. No newly generated placeholder geometry. Original material colors only; texture maps and cultural/visual review pending.",
   "sha256": "f028b9e10d4a107ab63dde805af18dfe121ae73d74b87ec9b65b82a9b33456fc",
   "bytes": 129480,
   "triangles": 4030,
@@ -36,5 +36,6 @@
   "modelRole": "public_well",
   "historicalReplicaClaim": false,
   "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
-  "nativeVisualQa": "UNVERIFIED"
+  "nativeVisualQa": "UNVERIFIED",
+  "modification": "New public well ensemble using the original roofed stone well and nine original flagstone apron meshes; ground-aligned, centered, warm limestone material factors and nonmetal roughness. Original mesh, UV, and indices preserved. No newly generated placeholder geometry. Original material colors only; texture maps and cultural/visual review pending."
 }
