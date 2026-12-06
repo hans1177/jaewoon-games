@@ -1893,6 +1893,8 @@ return {
 	["Town/tree_tiny"] = 102691540419537,
 	["Town/veracruz_bld_bakery"] = 115464870612766,
 	["Town/veracruz_bld_bathhouse"] = 104855871154929,
+	["Town/veracruz_bld_carpenter"] = 123048124502750,
+	["Town/veracruz_bld_chapel"] = 101688308428633,
 	["Town/village-bell-tower"] = 78089201967913,
 	["Town/village-blacksmith"] = 135916545784351,
 	["Town/village-gazebo"] = 97283651890745,
