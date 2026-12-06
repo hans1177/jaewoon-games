@@ -1,9 +1,13 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-06 13:24 UTC
+갱신: 2026-12-06 14:53 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-06T14:52Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_chapel.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-06T14:52Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_hut.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-06T14:52Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_warehouse.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-06T14:52Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_watchtower.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-06T13:24Z | `/Vibe2Transfer/inbox/Town/havana_bld_house_row.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-06T13:24Z | `/Vibe2Transfer/inbox/Town/london_landmark_full.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-06T13:24Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_bakery.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
@@ -80,7 +84,3 @@
 | 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_channel_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_west_africa_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_malabar_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_north_pacific_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_biscay_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_iberian_atlantic_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-04T12:52Z | `/Vibe2Transfer/inbox/CardArt/event_yellow_fever.jpg` | 후보 반입 |  |
