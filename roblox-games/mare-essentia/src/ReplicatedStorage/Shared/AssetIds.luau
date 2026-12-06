@@ -1644,6 +1644,8 @@ return {
 	["Town/house"] = 111851568384190,
 	["Town/house_chimney"] = 120937265155591,
 	["Town/house_door"] = 106483333239679,
+	["Town/istanbul_trade_1"] = 84573694444514,
+	["Town/istanbul_trade_2"] = 133647370731115,
 	["Town/kenney_banner_01"] = 98614789174969,
 	["Town/kenney_castle_wall_01"] = 94975892579017,
 	["Town/kenney_grey_arch_01"] = 138841586331957,
