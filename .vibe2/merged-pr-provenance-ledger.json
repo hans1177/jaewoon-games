@@ -468022,11 +468022,142 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_16433b6d9d599b443119b7c7",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17364",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "e35696dcd162a686dd8284c01711fd2131aa2be5",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17364,
+        "baseBranch": "main",
+        "headBranch": "asset/mare-veracruz-market",
+        "baseSha": "e35696dcd162a686dd8284c01711fd2131aa2be5",
+        "headSha": "ce657b0c118e66b0efde2aa29b97bd81dea7b68f",
+        "mergeCommitSha": "6742d6ff12a3aff374bcc8bc6a278a85dc7e54fd",
+        "mergedAt": "2026-12-06T03:58:47Z",
+        "authorLogin": "hans1177",
+        "titleHash": "de1be926dac05b55ef18c0324d60e27c5f526df6794a9af5bbe0ceea4376169e",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "asset/mare-veracruz-market",
+        "candidateSha": "ce657b0c118e66b0efde2aa29b97bd81dea7b68f"
+      },
+      "changeStats": {
+        "changedFileCount": 10,
+        "codingRelevantFileCount": 7,
+        "addedLineCount": 1006,
+        "deletedLineCount": 49,
+        "changedFiles": [
+          "qa/mare-dropbox-inbox.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_bld_house_row.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_house_row.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_house_row.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_market_stalls.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_market_stalls.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Town/amsterdam_yard_3.glb",
+          "roblox-games/mare-essentia/assets/inbox/Town/amsterdam_yard_3.glb.license.json",
+          "tools/devloop/dropbox_inbox.py"
+        ],
+        "codingRelevantFiles": [
+          "qa/mare-dropbox-inbox.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_bld_house_row.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_house_row.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_market_stalls.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Town/amsterdam_yard_3.glb.license.json",
+          "tools/devloop/dropbox_inbox.py"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17364",
+        "merge-commit:6742d6ff12a3aff374bcc8bc6a278a85dc7e54fd",
+        "base-main:e35696dcd162a686dd8284c01711fd2131aa2be5"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3573
+    "total": 3574
   }
 }
