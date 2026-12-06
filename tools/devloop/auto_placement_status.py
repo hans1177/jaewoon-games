@@ -20,6 +20,7 @@ UNUSED = os.path.join(GAME, "docs", "assets", "unused_assets.md")
 
 MAJOR_PORTS = {"london", "lisbon", "amsterdam", "seville", "venice", "istanbul", "alexandria", "goa", "calicut",
                "malacca", "canton", "nagasaki", "havana", "cape_town", "zanzibar", "batavia", "manila", "boston"}
+# 파일명: tools/devloop/auto_placement_status.py
 # 장면·슬롯별 우선순위(높을수록 먼저). 많이 보이고 한 번에 넓게 바뀌는 것부터.
 def priority(row):
     scene, name = row["scene"], row["name"]
@@ -54,25 +55,86 @@ def main():
         w.writeheader()
         w.writerows(rows)
 
+    # 기존 CSV는 전용 등록 여부를 뜻하는 호환 장부로 유지한다.
+    # 현황판과 수급 목록은 실제 코드의 공용 대체 규칙을 별도로 대조한다.
+    # 등록번호와 권한은 정적 증거이며 실제 Studio 배치 성공을 뜻하지 않는다.
+    ready = {key for key, item in reg.items()
+             if re.fullmatch(r"[1-9][0-9]*", str(item.get("assetId", "")))
+             and item.get("usePermissionGranted") is True
+             and item.get("assetType") == "Model"}
+    supply = {}
+    for r in rows:
+        key = f'{r["group"]}/{r["name"]}'
+        targets = [key]
+        if key not in reg:
+            if r["scene"] == "항구" and r["group"] == "Town":
+                if r["name"].endswith("_bld_well"):
+                    targets = ["Town/village-well"]
+                elif r["name"].endswith("_bld_mill"):
+                    targets = ["Town/village-mill"]
+                elif (r["name"].endswith("_bld_market_stalls") and
+                      r["name"].removesuffix("_bld_market_stalls") not in MAJOR_PORTS):
+                    targets = ["Town/stall-red", "Town/stall-green"]
+            elif r["scene"] == "항해" and r["group"] == "Naval" and r["name"].startswith("voyage_"):
+                targets = ["Naval/sea_" + r["name"][len("voyage_"):]]
+        unresolved = []
+        for target in targets:
+            if target in ready:
+                continue
+            group, name = target.split("/", 1)
+            if target in reg:
+                state = "권한·등록정보 확인"
+            elif any(os.path.isfile(os.path.join(GAME, "assets", folder, name + ".glb"))
+                     for folder in (group.lower(), os.path.join("inbox", group),
+                                    os.path.join("inbox-hold", group))):
+                state = "원본 있음·등록 대기"
+            else:
+                state = "원본 필요"
+            unresolved.append((target, state))
+        supply[key] = (targets, unresolved)
+
     scenes = ["항구", "지상 탐험", "해전", "항해", "백과 실물"]
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     md = ["# 자동 채우기 현황판", "", f"갱신: {now} · 원본: `docs/auto_placement_needed.csv` (드롭박스 인입 때마다 자동 갱신)", "",
-          "| 장면 | 필요 | 등록됨 | 채움 |", "|---|---|---|---|"]
+          "> 배치 슬롯 수와 실제 수급할 고유 자산 수는 별개다. 공용 재사용은 기존 코드의 확인된 대체 경로만 집계하며 Studio 실배치는 미검증이다.", "",
+          "| 장면 | 배치 슬롯 | 전용 등록·권한 | 공용 재사용 가능 | 등록 대기 | 권한·정보 확인 | 원본 필요 |",
+          "|---|---:|---:|---:|---:|---:|---:|"]
+    demand = {}
     for sc in scenes:
         sel = [r for r in rows if r["scene"] == sc and r["required"] == "필수"]
-        ok = sum(1 for r in sel if r["status"] == "등록됨")
-        pct = (100 * ok / len(sel)) if sel else 0
-        bar = "█" * int(pct // 5) + "░" * (20 - int(pct // 5))
-        md.append(f"| {sc} | {len(sel)} | {ok} | {bar} {pct:.1f}% |")
-    # 장면을 섞어 고른다: 항구 4 · 해전 3 · 백과 실물 2 · 지상 탐험 1 (모자라면 다른 장면으로 채움)
-    # 공용 생활 시설의 항구별 중복 제작 요청을 오늘 목록에 넣지 않는다.
-    # 전용 시장은 기존 주요 도시 목록에서만 신규 수급한다.
-    ranked = sorted([r for r in rows if r["status"] == "없음" and r["required"] == "필수"
-                     and not (r["scene"] == "항구" and (
-                         r["name"].endswith(("_bld_well", "_bld_mill")) or
-                         (r["name"].endswith("_bld_market_stalls") and
-                          r["name"].removesuffix("_bld_market_stalls") not in MAJOR_PORTS)))],
-                    key=lambda r: (-priority(r), r["name"]))
+        direct = reuse = pending = permission = missing = 0
+        for r in sel:
+            key = f'{r["group"]}/{r["name"]}'
+            targets, unresolved = supply[key]
+            if not unresolved:
+                if targets == [key]: direct += 1
+                else: reuse += 1
+            elif any(state == "원본 필요" for _, state in unresolved): missing += 1
+            elif any(state == "권한·등록정보 확인" for _, state in unresolved): permission += 1
+            else: pending += 1
+            for target, state in unresolved:
+                if target not in demand:
+                    demand[target] = {"state": state, "rows": []}
+                demand[target]["rows"].append(r)
+        md.append(f"| {sc} | {len(sel)} | {direct} | {reuse} | {pending} | {permission} | {missing} |")
+    md += ["", "## 실제 고유 자산 수급", "",
+           "| 상태 | 고유 자산 수 |", "|---|---:|"]
+    for state in ("원본 필요", "원본 있음·등록 대기", "권한·등록정보 확인"):
+        md.append(f'| {state} | {sum(item["state"] == state for item in demand.values())} |')
+    # 원본이 있는 항목은 다시 제작하지 않는다. 기존 등록·검수 경로의 책임은 그대로 둔다.
+    # 공용 이름 하나가 여러 슬롯에 필요해도 수급 요청은 한 번만 생성한다.
+    ranked = []
+    for target, item in demand.items():
+        if item["state"] != "원본 필요":
+            continue
+        consumers = item["rows"]
+        r = dict(max(consumers, key=priority))
+        group, name = target.split("/", 1)
+        r.update(group=group, name=name, file=target + ".glb",
+                 purpose=r["purpose"] + f" · 필요 슬롯 {len(consumers)}개")
+        ranked.append(r)
+    ranked.sort(key=lambda r: (-priority(r), r["group"], r["name"]))
+    # 기존 장면별 처리 한도와 전체 10개 한도 유지.
     quota = {"항구": 4, "해전": 3, "백과 실물": 2, "지상 탐험": 1}
     todo = []
     for r in ranked:
