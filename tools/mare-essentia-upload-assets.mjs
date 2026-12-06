@@ -14,6 +14,11 @@ import {buildProviders,askChain} from './vibe-llm.mjs';
 
 const UNIVERSE_ID = process.env.MARE_UNIVERSE_ID || '10775310508';
 const ROOT = 'roblox-games/mare-essentia';
+// 기존 항구 지시서의 정확한 자산 슬롯만 자동 등록 대상으로 사용한다.
+const portAssetNames = new Set((await fs.readFile(ROOT + '/docs/port_asset_prompts.csv','utf8')).split(/\r?\n/)
+  .map(line => /^([a-z0-9_]+),[^,\r\n]+,([a-z0-9_]+),/.exec(line))
+  .filter(row => row && row[2].startsWith(row[1] + '_')).map(row => row[2]));
+if (!portAssetNames.size) throw new Error('MARE_PORT_SLOTS_EMPTY');
 const JSON_OUT = ROOT + '/assets-registered.json';
 const refinedLedgerPath = ROOT + '/assets-refined-pending.json';
 const LUAU_OUT = ROOT + '/src/ReplicatedStorage/Shared/AssetIds.luau';
@@ -2557,7 +2562,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     // [항구 전용 CC0 원본] 기존 업로더에서 도시별 실물 모델의 출처·해시·권한을 검수한다.
     // 신규 런던 원본만 inbox에서 이동한 실제 파일인지 확인한다. 이전 정식 등록 ID는 변경하지 않는다.
     let stagedLondon = false;
-    if (kind === 'Town' && /^(?:london_.*|busan_(?:landmark_base|landmark_full|palace))\.glb$/.test(sourceFileName)) {
+    if (kind === 'Town' && (portAssetNames.has(name) && ext === '.glb' || /^(?:london_.*|busan_(?:landmark_base|landmark_full|palace))\.glb$/.test(sourceFileName))) {
       const inbox = path.join(ROOT, 'assets', 'inbox', 'Town', sourceFileName);
       try {
         execFileSync('git', ['ls-files', '--error-unmatch', inbox], {stdio:'ignore'});
@@ -2570,7 +2575,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         if (typeof error.status !== 'number') throw error;
         // 부산 정식 등록 완료 후 inbox 삭제가 정상이다. 기존 등록 장부와 실제 파일이
         // 정확히 일치할 때만 최초 승격 때와 같은 파생 원본 검증 분기를 계속 사용한다.
-        if (/^busan_(?:landmark_base|landmark_full|palace)\.glb$/.test(sourceFileName) && !compressedGlb) {
+        if ((portAssetNames.has(name) || /^busan_(?:landmark_base|landmark_full|palace)\.glb$/.test(sourceFileName)) && !compressedGlb) {
           const published = JSON.parse(await fs.readFile(JSON_OUT, 'utf8'));
           const row = published.assets?.['Town/' + name];
           const source = path.join(ROOT, 'assets', dir, sourceFileName);
@@ -2580,7 +2585,13 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
             && /^[a-f0-9]{64}$/.test(String(row.sourceSha256))
             && !blockedIds.has(String(row.assetId))) {
             const bytes = await fs.readFile(source);
-            stagedLondon = crypto.createHash('sha256').update(bytes).digest('hex') === row.sourceSha256;
+            const proof = await fs.readFile(source + '.license.json','utf8').then(JSON.parse, error => {
+              if (error.code !== 'ENOENT') throw error;
+              return null;
+            });
+            stagedLondon = proof?.derived === true && proof.license === 'CC0-1.0'
+              && proof.sha256 === row.sourceSha256
+              && crypto.createHash('sha256').update(bytes).digest('hex') === row.sourceSha256;
           }
         }
       }
@@ -3569,7 +3580,7 @@ if (JSON.stringify(registry) !== registryBefore) {
   console.log('MARE_ASSET_REGISTRY_UNCHANGED');
 }
 const lines = Object.entries(registry.assets).filter(([k, v]) =>
-  !(k.startsWith('Terrain/veg_') || k.startsWith('Town/london_') || /^Town\/busan_(?:landmark_base|landmark_full|palace)$/.test(k) || /^Menu\/vfx_(?:smoke|light)$/.test(k)) || v.usePermissionGranted === true
+  !(k.startsWith('Terrain/veg_') || k.startsWith('Town/london_') || (k.startsWith('Town/') && portAssetNames.has(k.slice(5))) || /^Town\/busan_(?:landmark_base|landmark_full|palace)$/.test(k) || /^Menu\/vfx_(?:smoke|light)$/.test(k)) || v.usePermissionGranted === true
 ).sort().map(([k, v]) => `\t["${k}"] = ${v.assetId},`);
 await fs.writeFile(LUAU_OUT, '-- 자동 생성: tools/mare-essentia-upload-assets.mjs (직접 고치지 말 것)\nreturn {\n' + lines.join('\n') + (lines.length ? '\n' : '') + '}\n');
 console.log('REGISTERED_COUNT=' + Object.keys(registry.assets).length + ' FAILED_COUNT=' + failures.length

@@ -409,3 +409,23 @@ test('주민 제작 증빙 동기화는 실제 승인 원본만 기존 정기 �
   assert.equal(sync(true,{...proof,registrationStatus:'HOLD_VISUAL_FIT_QA'},outer,filename),outer);
   assert.match(uploader,/characterFinish && Object\.hasOwn\(privateResidentRows,kind\+'\/'\+name\)/);
 });
+
+test('항구 지시서의 정확한 슬롯은 기존 등록기와 정기 등록·권한 확인·자동 배치에서 함께 처리한다',()=>{
+  const registrar=fs.readFileSync('tools/devloop/register_asset.py','utf8');
+  const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  const csv=fs.readFileSync('roblox-games/mare-essentia/docs/port_asset_prompts.csv','utf8');
+  const names=new Set(csv.split(/\r?\n/).map(line=>/^([a-z0-9_]+),[^,\r\n]+,([a-z0-9_]+),/.exec(line))
+    .filter(row=>row && row[2].startsWith(row[1]+'_')).map(row=>row[2]));
+  for(const id of ['amsterdam_palace','amsterdam_trade_3','amsterdam_harbor_3','amsterdam_yard_3','amsterdam_bank_1','amsterdam_guild_1','london_palace','busan_palace']) assert.ok(names.has(id),id);
+  assert.ok(!names.has('amsterdam_unknown_test'));
+  assert.ok(registrar.includes('fn not in port_names'));
+  assert.ok(registrar.includes('scoped_derived = scoped_london or scoped_busan or scoped_vegetation or scoped_port'));
+  assert.ok(wf.includes('--kind=Town --port-assets --allow-partial'));
+  assert.ok(wf.includes("if: ${{ inputs.studio_regrant != true }}"));
+  assert.ok(wf.includes("path.stem in port_names"));
+  assert.ok(wf.includes("inbox.stem in port_names"));
+  assert.ok(wf.includes("row.get('sourceSha256') != proof['sha256']"));
+  assert.ok(uploader.includes("portAssetNames.has(name) && ext === '.glb'"));
+  assert.ok(uploader.includes("portAssetNames.has(k.slice(5))"));
+  assert.ok(uploader.includes("v.usePermissionGranted === true"));
+});

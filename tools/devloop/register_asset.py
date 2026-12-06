@@ -3,7 +3,7 @@
 사용: register_asset.py <게임폴더(roblox-games/mare-essentia)> [--dry-run] [--kind=Town --prefix=london_]
 차단: 라이선스 누락·허용 목록 밖, 출처 URL 없음, 이미 차단된 해시(company-learning/platform-release-roadmap.json), 중복 해시,
       256색(팔레트·저색상) 이미지 — 2026-11-24 오너 지시로 절대 등록 금지(asset_color_check.py)."""
-import json, os, sys, shutil, hashlib, glob, struct, re, subprocess
+import json, os, sys, shutil, hashlib, glob, struct, re, subprocess, csv
 # [강화 자산] 기존 등록기의 미연결 등록 사전검사. 보관 후보를 정식 폴더로 옮기지 않는다.
 # 자산번호 발급·사용권 부여·활성 게임 연결은 이 검사에서 수행하거나 주장하지 않는다.
 from pathlib import Path
@@ -311,9 +311,21 @@ prefix_filter = next((x.split("=", 1)[1] for x in sys.argv[1:] if x.startswith("
 scoped_london = kind_filter == "Town" and prefix_filter == "london_"
 scoped_vegetation = kind_filter == "Terrain" and prefix_filter == "veg_"
 scoped_busan = kind_filter == "Town" and prefix_filter in {"busan_landmark_base.glb", "busan_landmark_full.glb", "busan_palace.glb"}
-scoped_derived = scoped_london or scoped_busan or scoped_vegetation
+scoped_port = kind_filter == "Town" and "--port-assets" in sys.argv
+port_names = set()
+if scoped_port:
+    if prefix_filter or os.path.basename(os.path.normpath(root)) != "mare-essentia":
+        sys.exit("MARE_PORT_SCOPE_INVALID")
+    with open(os.path.join(root, "docs", "port_asset_prompts.csv"), encoding="utf-8", newline="") as f:
+        port_names = {row["asset_id"] + ".glb" for row in csv.DictReader(f)
+                      if re.fullmatch(r"[a-z0-9_]+", row["port_id"])
+                      and re.fullmatch(r"[a-z0-9_]+", row["asset_id"])
+                      and row["asset_id"].startswith(row["port_id"] + "_")}
+    if not port_names:
+        sys.exit("MARE_PORT_SLOTS_EMPTY")
+scoped_derived = scoped_london or scoped_busan or scoped_vegetation or scoped_port
 # 정식 등록 워크플로만 개별 합격분을 먼저 처리한다. 수동 시험은 계속 엄격 실패한다.
-partial = scoped_vegetation or (scoped_london and not dry and "--allow-partial" in sys.argv)
+partial = scoped_vegetation or ((scoped_london or scoped_port) and not dry and "--allow-partial" in sys.argv)
 if scoped_derived:
     with open(os.path.join(root, "assets-registered.json"), encoding="utf-8") as f:
         registered = json.load(f)["assets"]
@@ -339,6 +351,7 @@ for kind in sorted(d for d in os.listdir(inbox) if os.path.isdir(os.path.join(in
     if kind_filter and kind != kind_filter: continue
     for fn in sorted(os.listdir(os.path.join(inbox, kind))):
         if prefix_filter and not fn.startswith(prefix_filter): continue
+        if scoped_port and fn not in port_names and not fn.startswith("london_") and fn not in {"busan_landmark_base.glb", "busan_landmark_full.glb", "busan_palace.glb"}: continue
         p = os.path.join(inbox, kind, fn)
         if fn.endswith(".license.json") or os.path.splitext(fn)[1].lower() not in EXT:
             continue
@@ -461,7 +474,7 @@ for p, why in bad: print(f"거부: {p} — {why}")
 if scoped_derived and bad and not partial:
     sys.exit(1)
 if partial and bad:
-    scope = "LONDON" if scoped_london else "VEGETATION"
+    scope = "PORT" if scoped_port else "LONDON" if scoped_london else "VEGETATION"
     print(f"MARE_{scope}_STAGING_PARTIAL: ready={len(done)} rejected={len(bad)}")
 for src, dst, m, h in done:
     print(("[시험] " if dry else "") + f"등록: {src} → {dst}  ({m['license']}, {h[:10]})")
