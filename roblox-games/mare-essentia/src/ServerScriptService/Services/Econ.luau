@@ -173,6 +173,13 @@ return function(D, S)
 			needed += construction[id]
 		end
 		construction.active = construction.spending > 0.01 and needed > 0.01
+		-- 시설별 실제 수요·공급 과잉 판정만 투영한다. 개별 건물 노후도나 보수비를 추정하지 않는다.
+		local buildingDemand = {}
+		for _, b in ipairs(E.BUILDINGS) do
+			local have, want = t.bld[b.id] or 0, targets[b.id] or 0
+			buildingDemand[b.id] = if have > want * E.BUILDING_SURPLUS_RATIO + E.BUILDING_SURPLUS_MARGIN then "surplus"
+				elseif want - have > 0.01 then "shortage" else "balanced"
+		end
 		return {
 			pop = math.floor(t.pop), stage = t.stage, stageName = v.name, residents = v.residents, buildingScale = v.buildingScale,
 			houses = v.houses, perNpc = v.perNpc, districts = v.districts, mood = v.mood, jobs = jobs, facilities = E.facilities(t),
@@ -184,7 +191,7 @@ return function(D, S)
 			day = w.day, year = math.floor(E.year(w)), technology = technology, specialties = specialties, industries = industries,
 			buildings = bld, housing = { cap = math.floor(E.housingCap(t)), ratio = math.floor(t.housingRatio * 100 + 0.5) },
 			work = { jobs = math.floor(E.jobsCap(t)), unemployment = math.floor(t.unemp * 100 + 0.5) },
-			service = svc, construction = construction,
+			service = svc, construction = construction, buildingDemand = buildingDemand,
 			nation = X.nationSummary(state, w, portId),
 			nationLink = X.portNation(state, w, portId),
 		}

@@ -5006,6 +5006,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		local maxSites = if game:GetService("UserInputService").TouchEnabled then 7 else 10
 		info.refreshCivicSites = function(nextSim)
 		local stock = nextSim and nextSim.buildings
+		local demand = nextSim and nextSim.buildingDemand
 		local live = folder:GetAttribute("PortSceneActive") == true
 		local simStage = math.clamp(math.floor(tonumber(nextSim and nextSim.stage) or lvl), 1, 5)
 		local visualLevel = math.clamp(simStage + (if (tonumber(info.level) or lvl) > simStage then 1 else 0), 1, 5)
@@ -5035,6 +5036,12 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				if slot.ground.Parent then
 					slot.ground:SetAttribute("BuildEconomicCount", count)
 					slot.ground:SetAttribute("BuildTier", math.clamp(1 + math.floor(math.sqrt(math.max(0, count)) / 3), 1, visualLevel))
+					local status = demand and demand[c[1]]
+					slot.ground:SetAttribute("BuildSectorDemand", status)
+					local plate = slot.sign and slot.sign:FindFirstChildOfClass("Frame")
+					local label = plate and plate:FindFirstChildOfClass("TextLabel")
+					local text = c[2] .. (if status == "surplus" then " · 시설 과잉" elseif status == "shortage" then " · 증설 필요" else "")
+					if label and label.Text ~= text then label.Text = text end
 				end
 			end
 		end
@@ -5130,7 +5137,12 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							end
 							local anchor = back and back:FindFirstChildWhichIsA("BasePart", true)
 								or ground:FindFirstChildWhichIsA("BasePart", true)
-							if anchor then sign(siteParent, anchor, c[2], C(151, 110, 51), 10) end
+							local siteSign = if anchor then sign(siteParent, anchor, c[2], C(151, 110, 51), 10) else nil
+							local status = demand and demand[c[1]]
+							ground:SetAttribute("BuildSectorDemand", status)
+							local plate = siteSign and siteSign:FindFirstChildOfClass("Frame")
+							local label = plate and plate:FindFirstChildOfClass("TextLabel")
+							if label then label.Text = c[2] .. (if status == "surplus" then " · 시설 과잉" elseif status == "shortage" then " · 증설 필요" else "") end
 							-- [내부 설비] 업종에 맞는 실제 실내가구·장비·원료를 기존 개방형 실내에 놓는다.
 							if not portWorkshop and not portBuilding then
 								-- 중앙 출입축에 설비를 놓지 않고 좌우 작업대로 분리한다.
@@ -5246,7 +5258,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								end
 								table.insert(placedLots, lot)
 								civicSlots[id] = { index = index, n = n, ground = ground, nodes = nodes, lot = lot,
-									decoration = decoration, appearanceStamp = appearanceStamp }
+									decoration = decoration, appearanceStamp = appearanceStamp, sign = siteSign }
 								changed = true
 								if decoration then
 									decorPlaced += 1
