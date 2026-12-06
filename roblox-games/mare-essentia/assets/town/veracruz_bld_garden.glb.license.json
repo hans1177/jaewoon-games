@@ -1,0 +1,63 @@
+{
+  "license": "CC0-1.0",
+  "author": "Kenney; Quaternius; Frakassets (Pixor); Jaewoon Games (derived layout)",
+  "source": "https://kenney.nl/assets/nature-kit",
+  "sourcePage": "https://kenney.nl/assets/nature-kit",
+  "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "commercialUseAllowed": true,
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "london_bld_garden.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_bld_garden.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney; Quaternius; Frakassets (Pixor)",
+      "license": "CC0-1.0",
+      "sha256": "01f7c8665236ca9331b12092749d23e336e662ab5f0872e15c44ac25c73143b4",
+      "gitBlobSha1": "513330ec8c4783747871d8264e198d383aece2a4",
+      "assetId": "117762323825810"
+    }
+  ],
+  "modification": "Stage one Veracruz courtyard garden candidate: two narrow long planting beds, twenty original crop instances, wide central access and open street entrance, nine original low timber fence modules. Removed scarecrow and four-bed English layout. Original mesh, UV, material and binary buffers preserved. Crop species and historical tropical fit require visual review; no historical replica claim.",
+  "sha256": "e2e5569888ab9d116f175fbac5d0929e051f534d33b701491106cb66dfbf01cb",
+  "sourceSha256": "e2e5569888ab9d116f175fbac5d0929e051f534d33b701491106cb66dfbf01cb",
+  "sourceGitBlobSha1": "18f005aff4dd08b53ecf98dc7d4d7f8ffaf76db5",
+  "bytes": 86892,
+  "sourceSizeBytes": 86892,
+  "triangles": 5156,
+  "portId": "veracruz",
+  "modelRole": "garden",
+  "productionVerified": false,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "nativeVisualQa": "UNVERIFIED",
+  "reviewedSha256": "e2e5569888ab9d116f175fbac5d0929e051f534d33b701491106cb66dfbf01cb",
+  "visualQualityApproved": true,
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "derivedPortModel": true,
+    "targetAssetKey": "Town/veracruz_bld_garden",
+    "sourceSha256": "e2e5569888ab9d116f175fbac5d0929e051f534d33b701491106cb66dfbf01cb",
+    "sourceRevision": "288eac6fce0327c04f8e396a6cc3429a6de1763a",
+    "sourceProofSha256": "871d35010beb2126db9ac2aa1a9ca2308776abbef739480a57e9e5d3b815ad73",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "c97343d39222ea90e6a816242a43caf73ef097dc981d14697f5c57895662c34d",
+      "3b50f1ac53c4294b89b175b0eedd400881f1b7841d78ccc5107e1de479c1b5ab",
+      "93e033dc5b576f0274fc71b1b9d611ab25379cd65f7ef038f2f255c031dc133b"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}
