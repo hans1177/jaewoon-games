@@ -318091,6 +318091,78 @@
       "impactComponents": null,
       "createdAt": "2026-12-06T01:50:35.018Z",
       "updatedAt": "2026-12-06T01:50:35.018Z"
+    },
+    {
+      "id": "sys-qa-source-sync-45ed00419e7fe2ef6cd9d9f8",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/company-roblox-character-motion-quality.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/vibe2-incremental-qa.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/company-roblox-character-motion-quality.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:c3e260bb4252c8a9e74eb49aeaf39778fcbe7a83",
+        "qa-auto-source-head:4be3650b81825de6b613f2518de0c6ab4fd1d0a6",
+        "qa-auto-source-blob:f3dc908c5022bd730cd906e5b035c21c9d77a9c9:tools/vibe2-incremental-qa.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/company-roblox-character-motion-quality.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-258c63861edb9a2b5f594186",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/company-recovery-learning.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/company-system-ai-queue.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/company-recovery-learning.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:4be3650b81825de6b613f2518de0c6ab4fd1d0a6",
+        "qa-auto-source-head:aa7ee46750f8f2eece6c9fa398e117ebfbebed6f",
+        "qa-auto-source-blob:fe9e885925f30f4f3ea06325ae777cf435656b82:tools/company-system-ai-queue.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/company-recovery-learning.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -318388,6 +318460,16 @@
       "runId": "46788334012",
       "head": "f3b54a37bae6df6b38c72ce7891e4d2a911b85d8",
       "createdAt": "2026-12-02T01:34:45.000Z"
+    },
+    {
+      "runId": "46790420583",
+      "head": "4be3650b81825de6b613f2518de0c6ab4fd1d0a6",
+      "createdAt": "2026-12-02T01:50:38.000Z"
+    },
+    {
+      "runId": "46790431047",
+      "head": "aa7ee46750f8f2eece6c9fa398e117ebfbebed6f",
+      "createdAt": "2026-12-02T01:50:43.000Z"
     },
     {
       "runId": "46790470065",
