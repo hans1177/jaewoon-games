@@ -469293,11 +469293,149 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_1834e350c10d7370dd3291c0",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17413",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "735636e015c62b7bed40bd3c9bd6d8cf9b87295f",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17413,
+        "baseBranch": "main",
+        "headBranch": "mare-dropbox-inbox-47665031375",
+        "baseSha": "735636e015c62b7bed40bd3c9bd6d8cf9b87295f",
+        "headSha": "67e99d7f1e75f0e1d8ea42473636f73747e30ded",
+        "mergeCommitSha": "21f21cea1f983d0fb16a412300b5475f55d88127",
+        "mergedAt": "2026-12-06T17:28:14Z",
+        "authorLogin": "jaewoon-auto-assets[bot]",
+        "titleHash": "2f6e246248685ddf62d6d2d073b0e0c3c97485569eba1bdd4ec17f53e948dd28",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare-dropbox-inbox-47665031375",
+        "candidateSha": "67e99d7f1e75f0e1d8ea42473636f73747e30ded"
+      },
+      "changeStats": {
+        "changedFileCount": 16,
+        "codingRelevantFileCount": 8,
+        "addedLineCount": 2139,
+        "deletedLineCount": 1586,
+        "changedFiles": [
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "roblox-games/fantasy-survival/docs/devloop/TELEMETRY.md",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/SOURCES.md",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_bathhouse.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_bathhouse.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Town/amsterdam_house_2.glb",
+          "roblox-games/mare-essentia/assets/inbox/Town/amsterdam_house_2.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Town/amsterdam_house_3.glb",
+          "roblox-games/mare-essentia/assets/inbox/Town/amsterdam_house_3.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/amsterdam_house_2.glb",
+          "roblox-games/mare-essentia/assets/town/amsterdam_house_2.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/amsterdam_house_3.glb",
+          "roblox-games/mare-essentia/assets/town/amsterdam_house_3.glb.license.json",
+          "roblox-games/mare-essentia/docs/assets/dropbox_inbox_report.md"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_bathhouse.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Town/amsterdam_house_2.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Town/amsterdam_house_3.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/amsterdam_house_2.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/amsterdam_house_3.glb.license.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17413",
+        "merge-commit:21f21cea1f983d0fb16a412300b5475f55d88127",
+        "base-main:735636e015c62b7bed40bd3c9bd6d8cf9b87295f"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3583
+    "total": 3584
   }
 }
