@@ -60,6 +60,17 @@ class Dropbox:
             with urllib.request.urlopen(req, timeout=60) as r:
                 raw = r.read(limit + 1)
         except urllib.error.HTTPError as e:
+            # 인증 응답의 고정 분류만 기록한다. 토큰·원문은 로그에 남기지 않는다.
+            if e.code in (401, 403):
+                try:
+                    error = json.loads(e.read(65536)).get("error", {})
+                    tag = error.get(".tag") if isinstance(error, dict) else None
+                except (ValueError, AttributeError, OSError):
+                    tag = None
+                if tag == "missing_scope" and error.get("required_scope") == "files.content.write":
+                    raise RuntimeError("DROPBOX_WRITE_SCOPE_REQUIRED") from None
+                if tag in ("expired_access_token", "invalid_access_token"):
+                    raise RuntimeError("DROPBOX_ACCESS_TOKEN_REAUTH_REQUIRED") from None
             raise RuntimeError("DROPBOX_HTTP_" + str(e.code)) from None
         except urllib.error.URLError:
             raise RuntimeError("DROPBOX_NETWORK_ERROR") from None
@@ -494,7 +505,6 @@ def export_produced_models(src, entries, registry):
             if row.get("assetId") and row.get("sourceSha256") not in (None, hashlib.sha256(data).hexdigest()): continue
             path = ROOT_FOLDER + "/" + kind + "/" + fn
             payloads = [(path + ".license.json", raw), (path, data)]
-            if (path[:-4] + ".license.json").lower() in remote: continue
             def same(entry, payload):
                 return entry and entry.get("size") == len(payload) and entry.get("content_hash") == dropbox_hash(payload)
             if any(p.lower() in remote and not same(remote[p.lower()], b) for p,b in payloads):
@@ -515,7 +525,8 @@ def export_produced_models(src, entries, registry):
             if "/inbox/" in name: mirrored.add(path.lower())
         except (OSError, ValueError, TypeError, AttributeError, KeyError, RuntimeError) as err:
             log("DROPBOX_EXPORT_PENDING", key, str(err) if isinstance(err, RuntimeError) else type(err).__name__)
-            if str(err) in ("DROPBOX_HTTP_401", "DROPBOX_HTTP_403", "DROPBOX_HTTP_429"):
+            if str(err) in ("DROPBOX_HTTP_401", "DROPBOX_HTTP_403", "DROPBOX_HTTP_429",
+                            "DROPBOX_WRITE_SCOPE_REQUIRED", "DROPBOX_ACCESS_TOKEN_REAUTH_REQUIRED"):
                 break
     log("DROPBOX_EXPORT_FILES", uploaded)
     return mirrored
