@@ -167,201 +167,48 @@ local function gableRoof(parent, center, w, d, h, color)
 	wedge(parent, Vector3.new(w, h, d / 2), CFrame.new(center + Vector3.new(0, h / 2, d / 4)) * CFrame.Angles(0, math.pi, 0), color)
 end
 
-local SIGN_ICONS = {
-	{ "증권", "📈" }, { "박물관", "🏛️" }, { "극장", "🎭" }, { "식물원", "🌿" }, { "천문대", "🔭" }, { "학술원", "🎓" }, { "동물원", "🦁" }, { "제철", "⚙️" }, { "교역", "💰" }, { "주점", "🍺" }, { "항만", "⚓" }, { "은행", "🏦" }, { "길드", "📜" }, { "서재", "🔬" },
-	{ "도서관", "📚" }, { "조선", "🔨" }, { "왕궁", "👑" }, { "총독", "👑" }, { "이야기", "❗" },
-}
-local function signIcon(text)
-	for _, e in SIGN_ICONS do
-		if text:find(e[1], 1, true) then return e[2] end
-	end
-	return "⛵"
-end
-
--- 간판 3D 아이콘: 승인된 MareAssets 모델 (없으면 이모지로 대체)
-local SIGN_MODELS = {
-	{ "증권", "Cargo", "gold-bars" }, { "박물관", "Cargo", "jade" }, { "극장", "Relics", "shield-round" }, { "식물원", "Cargo", "pineapple" },
-	{ "천문대", "Relics", "magnifying-glass" }, { "학술원", "Relics", "journal-open" }, { "동물원", "Cargo", "ivory" }, { "제철", "Cargo", "iron-bars" },
-	{ "교역", "Cargo", "chest" }, { "주점", "Cargo", "barrel" }, { "항만", "Relics", "rope-bundle-a" }, { "은행", "Cargo", "gems-chest" },
-	{ "길드", "Relics", "map-rolled" }, { "서재", "Relics", "drafting-compass" }, { "도서관", "Relics", "journal-closed" }, { "조선", "Relics", "hammer" },
-	{ "왕궁", "Cargo", "gold" }, { "총독", "Cargo", "gold" }, { "이야기", "Relics", "key" }, { "공사", "Relics", "saw" }, { "마굿간", "Cargo", "bucket" }, { "축사", "Cargo", "wool" },
-}
-local function signModel(text)
-	for _, e in SIGN_MODELS do
-		if text:find(e[1], 1, true) then return e[2], e[3] end
-	end
-	return "Relics", "compass-base"
-end
-
--- 방문시설 간판 움직임: 3D 아이콘이 천천히 돌고(카메라가 모델 둘레를 돈다), 위아래로 떠다니고, 가까이 가면 커진다.
--- 연결은 하나만 둔다. 간판이 사라지면(항구를 떠나면) 목록에서 빠지고, 카메라와 멀리 있는 간판은 건드리지 않는다.
-local signAnims = {}
-local signLoop = nil
-local SIGN_NEAR, SIGN_ACTIVE = 26, 140
-local function animateSign(rec)
-	table.insert(signAnims, rec)
-	if signLoop then return end
-	-- [모바일 간판] 장식용 3D 뷰포트 갱신만 최대 30Hz로 제한한다. 실제 시설 입력은 그대로다.
-	local signElapsed, lastSignUpdate = 0, os.clock()
-	signLoop = RunService.Heartbeat:Connect(function(dt)
-		local mobile = UserInputService.TouchEnabled
-		if mobile then
-			signElapsed += dt
-			if signElapsed < 1 / 30 then return end
-			signElapsed %= 1 / 30
-		end
-		local camera = workspace.CurrentCamera
-		if not camera then return end
-		local t = os.clock()
-		local scaleBlend = if mobile then 1 - 0.88 ^ (math.max(0, t - lastSignUpdate) * 60) else 0.12
-		lastSignUpdate = t
-		local eye = camera.CFrame.Position
-		local sailing = workspace:GetAttribute("VoyageActive") == true
-		for i = #signAnims, 1, -1 do
-			local a = signAnims[i]
-			if not a.bb.Parent then
-				table.remove(signAnims, i)
-			elseif not sailing then
-				local d = (a.base - eye).Magnitude
-				if d < SIGN_ACTIVE then
-					local ang = t * 0.9 + a.phase
-					local dir = Vector3.new(math.sin(ang) * 0.95, 0.6, math.cos(ang) * 1.1).Unit
-					a.cam.CFrame = CFrame.lookAt(a.center + dir * a.reach, a.center)
-					a.bb.StudsOffset = Vector3.new(0, a.height + math.sin(t * 1.8 + a.phase) * 0.35, 0)
-					local want = if d < SIGN_NEAR then 1.18 else 1
-					a.scale += (want - a.scale) * scaleBlend
-					a.bb.Size = UDim2.fromScale(a.w * a.scale, a.h * a.scale)
-				end
-			end
-		end
-		if #signAnims == 0 then
-			signLoop:Disconnect()
-			signLoop = nil
-		end
-	end)
-end
-
--- 방문시설 간판: 큰 3D 아이콘 + 아래 작은 이름표 (멀리서도 무슨 건물인지 보이게)
-local function sign(parent, adornee, text, color, height, compact, iconModel)
-	if compact then
-		-- [모바일 NPC 표식] 화면을 가리던 7스터드 이름판 대신 근접 시에만 보이는 투명 소형 표식.
-		local nb = Instance.new("BillboardGui")
-		nb.Name = "NpcRoleTag"
-		nb.Adornee = adornee
-		nb.Size = UDim2.fromOffset(68, 18)
-		nb.StudsOffset = Vector3.new(0, (height or 4) + 0.6, 0)
-		nb.AlwaysOnTop = false
-		nb.LightInfluence = 0
-		nb.MaxDistance = 25
-		local pl = Instance.new("TextLabel")
-		pl.Size = UDim2.fromScale(1, 1)
-		pl.BackgroundTransparency = 1
-		pl.TextColor3 = color or Color3.fromRGB(255, 244, 214)
-		pl.Font = Enum.Font.GothamBold
-		pl.TextScaled = false
-		pl.TextSize = 12
-		pl.TextTruncate = Enum.TextTruncate.AtEnd
-		pl.TextStrokeTransparency = 0.5
-		pl.Text = text
-		pl.Parent = nb
-		nb.Parent = if adornee:IsA("BasePart") then adornee else parent
-		return nb
-	end
+-- [항구 건축 가시성] 건물 외관이 먼저 보이게 한다. 기존 출입 프롬프트는 그대로 유지한다.
+-- 이름표만 근거리에서 표시하며 입체 아이콘·회전·재시도·프레임별 갱신은 사용하지 않는다.
+local function sign(parent, adornee, text, color, height, compact, worldAt)
 	local bb = Instance.new("BillboardGui")
+	bb.Name = if compact and not worldAt then "NpcRoleTag" else "PortBuildingName"
 	bb.Adornee = adornee
-	bb.Size = UDim2.fromScale(9, 9.5) -- 스터드 단위: 멀수록 자연스럽게 작아진다
-	bb.StudsOffset = Vector3.new(0, (height or 4) + 5, 0)
 	bb.AlwaysOnTop = false
 	bb.LightInfluence = 0
-	bb.MaxDistance = 130
-	-- 3D 아이콘 (위쪽 80%)
-	local kind, asset = signModel(text)
-	if iconModel then kind, asset = iconModel[1], iconModel[2] end
-	local vf = Instance.new("ViewportFrame")
-	vf.Size = UDim2.fromScale(1, 0.78)
-	vf.BackgroundTransparency = 1
-	vf.Ambient = Color3.fromRGB(205, 198, 184)
-	vf.LightColor = Color3.fromRGB(255, 247, 224)
-	vf.LightDirection = Vector3.new(-0.8, -1.6, -0.55).Unit
-	local cam = Instance.new("Camera")
-	cam.FieldOfView = 32
-	cam.Parent = vf
-	vf.CurrentCamera = cam
-	vf.Parent = bb
-	local world = Instance.new("WorldModel")
-	world.Parent = vf
-	-- 모델은 서버가 늦게 올릴 수 있어서 뜰 때까지 기다린다. 그동안은 이모지가 자리를 채운다.
-	local em = Instance.new("TextLabel")
-	em.Size = UDim2.fromScale(1, 0.78)
-	em.BackgroundTransparency = 1
-	em.Text = signIcon(text)
-	em.TextScaled = true
-	em.Font = Enum.Font.GothamBold
-	em.TextColor3 = Color3.new(1, 1, 1)
-	em.Parent = bb
-	local function tryShow()
-		local lib = ReplicatedStorage:FindFirstChild("MareAssets")
-		local group = lib and lib:FindFirstChild(kind)
-		local template = group and group:FindFirstChild(asset)
-		if not (template and template:IsA("Model") and template:FindFirstChildWhichIsA("BasePart", true)) then return false end
-		local m = template:Clone()
-		for _, p in m:GetDescendants() do
-			if p:IsA("BasePart") then p.Anchored = true end
-		end
-		m.Parent = world
-		local cf, size = m:GetBoundingBox()
-		local reach = math.max(size.Magnitude * 0.5, 0.1) / math.sin(math.rad(cam.FieldOfView * 0.5)) * 1.05
-		cam.CFrame = CFrame.lookAt(cf.Position + Vector3.new(0.85, 0.65, 1.2).Unit * reach, cf.Position)
-		em:Destroy()
-		local at = if adornee:IsA("BasePart") then adornee.Position else adornee:GetPivot().Position
-		animateSign({ bb = bb, cam = cam, center = cf.Position, reach = reach, phase = (at.X * 0.37 + at.Z * 0.23) % 6.28,
-			base = at + Vector3.new(0, (height or 4) + 5, 0), height = (height or 4) + 5, w = 9, h = 9.5, scale = 1 })
-		return true
+	bb.MaxDistance = if compact and not worldAt then 15 else 32
+	bb.Size = if compact and not worldAt then UDim2.fromOffset(94, 18) else UDim2.fromOffset(144, 27)
+	if worldAt then
+		local origin = if adornee:IsA("BasePart") then adornee.Position else adornee:GetPivot().Position
+		bb.StudsOffsetWorldSpace = worldAt - origin
+	else
+		bb.StudsOffsetWorldSpace = Vector3.new(0, if compact then math.clamp((height or 4) * 0.45, 1.5, 4) else math.clamp((height or 4) * 0.35, 2, 5), 0)
 	end
-	if not tryShow() then
-		-- [간판 로딩] 제거된 간판의 재시도 스레드와 모델 참조를 즉시 정리한다.
-		local signCleanup
-		local signThread = task.defer(function()
-			for _ = 1, 40 do
-				task.wait(1)
-				if not bb.Parent or not adornee.Parent then break end
-				if tryShow() then break end
-			end
-			signCleanup:Disconnect()
-		end)
-		signCleanup = bb.Destroying:Once(function()
-			if coroutine.status(signThread) == "suspended" then task.cancel(signThread) end
-		end)
-	end
-	-- 작은 이름표 (아래쪽)
+	-- Frame/TextLabel 계층은 기존 경제 상태 및 항만 이름 갱신과 호환된다.
 	local plate = Instance.new("Frame")
-	plate.AnchorPoint = Vector2.new(0.5, 1)
-	plate.Position = UDim2.fromScale(0.5, 1)
-	plate.Size = UDim2.fromScale(1, 0.2)
-	plate.BackgroundColor3 = Color3.fromRGB(62, 42, 30)
+	plate.Size = UDim2.fromScale(1, 1)
+	plate.BackgroundColor3 = Color3.fromRGB(38, 32, 26)
+	plate.BackgroundTransparency = if compact and not worldAt then 1 else 0.22
 	plate.BorderSizePixel = 0
-	local st = Instance.new("UIStroke")
-	st.Color = color and color:Lerp(Color3.fromRGB(232, 190, 96), 0.5) or Color3.fromRGB(232, 190, 96)
-	st.Thickness = 2
-	st.Parent = plate
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, 8)
-	c.Parent = plate
-	local l = Instance.new("TextLabel")
-	l.Size = UDim2.fromScale(0.94, 0.8)
-	l.Position = UDim2.fromScale(0.03, 0.1)
-	l.BackgroundTransparency = 1
-	l.TextColor3 = Color3.fromRGB(255, 244, 214)
-	l.Font = Enum.Font.GothamBold
-	l.TextScaled = true
-	l.Text = text
-	local lim = Instance.new("UITextSizeConstraint")
-	lim.MaxTextSize = 40
-	lim.MinTextSize = 6
-	lim.Parent = l
-	l.Parent = plate
 	plate.Parent = bb
-	-- 간판은 건물(Adornee) 자신의 자식으로 둔다: 폴더 아래에 두면 화면에 안 뜰 수 있고, 건물이 지워질 때 함께 사라진다
+	local radius = Instance.new("UICorner")
+	radius.CornerRadius = UDim.new(0, 4)
+	radius.Parent = plate
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(0.94, 0.86)
+	label.Position = UDim2.fromScale(0.03, 0.07)
+	label.BackgroundTransparency = 1
+	label.TextColor3 = Color3.fromRGB(255, 244, 221)
+	label.TextStrokeTransparency = 0.55
+	label.Font = Enum.Font.GothamMedium
+	label.TextScaled = true
+	label.TextTruncate = Enum.TextTruncate.AtEnd
+	label.Text = text
+	local limit = Instance.new("UITextSizeConstraint")
+	limit.MaxTextSize = if compact and not worldAt then 11 else 14
+	limit.MinTextSize = 9
+	limit.Parent = label
+	label.Parent = plate
+	-- 기존 건축물과 함께 제거되도록 동일 소유 관계 유지.
 	bb.Parent = if adornee:IsA("BasePart") then adornee else parent
 	return bb
 end
@@ -3000,7 +2847,7 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 						constructionPlots[i] = plot
 						mark.Transparency = 1
 						mark.CanCollide = false
-						sign(folder, mark, "🚧 공사 중", Color3.fromRGB(200, 120, 30), 9)
+						sign(folder, mark, "공사 중", Color3.fromRGB(200, 120, 30), 4, false, at + Vector3.new(0, 5, -zs * 5))
 						local firstWorker = #walkers + 1
 						for k = 1, 3 do
 							local wp = at + Vector3.new(-3 + k * 3, 0, -zs * 3.2)
@@ -5158,7 +5005,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							end
 							local anchor = back and back:FindFirstChildWhichIsA("BasePart", true)
 								or ground:FindFirstChildWhichIsA("BasePart", true)
-							if anchor then sign(siteParent, anchor, c[2], C(151, 110, 51), 10) end
+							if anchor then sign(siteParent, anchor, c[2], C(151, 110, 51), 4, false, at + Vector3.new(0, 6.5, face * 7)) end
 							-- [내부 설비] 업종에 맞는 실제 실내가구·장비·원료를 기존 개방형 실내에 놓는다.
 							if not portWorkshop and not portBuilding then
 								-- 중앙 출입축에 설비를 놓지 않고 좌우 작업대로 분리한다.
@@ -7120,7 +6967,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						end
 						importedModel(folder, "Cargo", "box-open", chosen + Vector3.new(-7.6, 0, 7.4), 2.4, false)
 						sign(folder, body, SPECIAL_NAME[good] or "특산품 공방",
-							C(150, 110, 40), floorCount * 3 + 6, false, { mesh[1], mesh[2] })
+							C(150, 110, 40), 4, false, chosen + Vector3.new(0, 6, 7.4))
 					else
 						specialtyRejected += 1
 					end
@@ -8820,7 +8667,7 @@ local function placeLandmarks(folder, info, style, rng, onFacility, walkers, lan
 			local adorn = body
 			if typeof(body) == "Instance" and not body:IsA("BasePart") then adorn = body:FindFirstChildWhichIsA("BasePart", true) end
 			if adorn then
-				sign(folder, adorn, lm.name, nil, 18)
+				sign(folder, adorn, lm.name, nil, 4, false, Vector3.new(x + 17, 6.5, z + front * 17))
 			end
 			-- [준공·랜드마크 운영] 실제 해금·건축 완료된 시설에서 주민들이 순찰·안내·점검한다.
 			if body and landmarkStaff < staffCap then
@@ -9367,7 +9214,7 @@ function PortScene.build(info, onFacility)
 	part(folder, Vector3.new(1.2, 1.2, 13), CFrame.new(22, 10, 0), Color3.fromRGB(90, 64, 40), Enum.Material.Wood)
 	-- [항구 간판] 클라이언트가 전달한 영문 ID 대신 기존 항구 정본의 현지화 이름을 표시한다.
 	info.harborSign = sign(folder, gate, (port and port.name or info.portName or info.portId) .. " · " .. dockGrowth.name,
-		Color3.fromRGB(150, 110, 40), 5)
+		Color3.fromRGB(150, 110, 40), 5, false, Vector3.new(22, 9.5, 0))
 	prompt(folder, Vector3.new(60, 4, 0), "부두", "출항 준비 (지도)", "map", onFacility)
 
 	-- 내 배
@@ -9649,12 +9496,7 @@ function PortScene.build(info, onFacility)
 			end
 			-- 문이 광장(가운데 길) 쪽을 보도록: 위쪽 줄은 -Z, 아래쪽 줄은 +Z 방향 입구
 			local doorZ = if f.pos.Z > 0 then f.pos.Z - f.d * grow / 2 - 2 else f.pos.Z + f.d * grow / 2 + 2
-			local signHeight = (visualFloors * 3 + 6) * grow
-			if signature then
-				local _, ext = signature:GetBoundingBox()
-				signHeight = math.max(signHeight, ext.Y * 0.64)
-			end
-			sign(facilityParent, body, f.name, nil, signHeight)
+			sign(facilityParent, body, f.name, nil, 4, false, Vector3.new(f.pos.X, 6.5, doorZ))
 			do
 				-- 시설별 외형 단계 (승인된 기존 3D 소품만): 2단계 생활 소품, 3단계 장식, 4단계 깃발·기둥, 5단계 상징물
 				local lv = facilityTier
@@ -9989,7 +9831,7 @@ function PortScene.build(info, onFacility)
 		if not shed then
 			shed = house(folder, shedAt, 14 * 1.2, 12 * 1.2, 2, style, rng, Color3.fromRGB(150, 118, 84))
 		end
-		sign(folder, shed, "조선소", Color3.fromRGB(90, 60, 30), 12)
+		sign(folder, shed, "조선소", Color3.fromRGB(90, 60, 30), 4, false, Vector3.new(8, 6.5, -79))
 		prompt(folder, Vector3.new(8, 3, -79), "조선소", "들어가기", "yard", onFacility)
 	end
 
@@ -10327,7 +10169,7 @@ function PortScene.build(info, onFacility)
 			end
 		end
 		sign(folder, main, palaceTitle .. " · " .. courtStyle, C(153, 114, 61),
-			if originalCourt then 9 elseif hallPieces > 0 then math.max(36, hallTop * 0.82) else tall * 0.78)
+			4, false, Vector3.new(frontX + 9, 6.5, 0))
 		prompt(folder, Vector3.new(frontX + 9, 3, 0), palaceTitle, "알현하기", "harbor", onFacility)
 		-- [궁정 인력] 실제 거주자·번영도·궁정 등급만 읽는다. 경제 직군/거주자/저장 키를 추가하지 않는다.
 		do
@@ -12206,7 +12048,7 @@ function PortScene.build(info, onFacility)
 				if body then
 					body.Name = "Civilization_" .. node.id
 					local anchor = if body:IsA("BasePart") then body else body:FindFirstChildWhichIsA("BasePart", true)
-					if anchor then sign(folder, anchor, node.name, nil, 13, true) end
+					if anchor then sign(folder, anchor, node.name, nil, 4, false, at + Vector3.new(0, 6, 8)) end
 				end
 				if node.id == "steam_pumping" or node.id == "industrial_metallurgy" or node.id == "glassmaking" then
 					local pipe = importedModel(folder, "Town", "chimney", at + Vector3.new(8, 11, 0), 9, false)
@@ -12291,7 +12133,7 @@ function PortScene.build(info, onFacility)
 				end
 				local anchor = wall and wall:FindFirstChildWhichIsA("BasePart", true)
 					or frame:FindFirstChildWhichIsA("BasePart", true)
-				if anchor then sign(folder, anchor, if industry.stage >= 3 then industry.name else industry.processed, nil, 12, true) end
+				if anchor then sign(folder, anchor, if industry.stage >= 3 then industry.name else industry.processed, nil, 4, false, at + Vector3.new(0, 6.5, 8)) end
 				prompt(folder, at + Vector3.new(0, 3, 8), industry.name or "지역 산업", "공방 살펴보기", "trade", onFacility)
 				-- 승인된 공방 장비 앞에서 실제 생산품에 해당하는 직업 모션으로 일한다.
 				-- 산업마다 한 명만 생성하고 카메라 밖에서는 관절 애니메이션을 생략한다.
