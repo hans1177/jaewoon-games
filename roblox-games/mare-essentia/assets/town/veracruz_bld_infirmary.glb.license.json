@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "author": "Kenney (approved CC0 source); Jaewoon Games (derived architecture)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_bld_infirmary.glb",
+      "sha256": "3c5271823b7c41e971a41bc10ee6dc6db647295d31997c275106db7f4aed92f7",
+      "gitBlobSha1": "c659748b085e042f111d67e29cdfa4c27a9e7f44",
+      "assetId": "92733855666750",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney",
+      "provenanceFile": "roblox-games/mare-essentia/assets/town/london_bld_infirmary.glb.license.json"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall.glb",
+      "sha256": "98e3495726b144404fedc84dda0b40218784752f73890b8680fdecebf6b9c876",
+      "gitBlobSha1": "77df0d5a1d105bcee2b5d5f742b287da1785e82a",
+      "assetId": "119102859443632",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "modification": "Stage-three Veracruz infirmary derived from registered London infirmary and approved wall mesh. Retains four beds, bedside tables, ward, stone arcade, twelve species-neutral planting clusters. Replaces gables with flat terrace, low parapets, garden boundary and street entrance arch. Source geometry, UV and texture data retained. Exact medicinal species, cultural fit, full PBR maps, access, collision and native visual review pending.",
+  "sha256": "ddce9f65cde541b382eb6b0b90172c13fc3ec24d1da2b8c3baf1a3c31b04aa14",
+  "bytes": 249480,
+  "triangles": 10406,
+  "portId": "veracruz",
+  "modelRole": "infirmary",
+  "historicalReplicaClaim": false,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "nativeVisualQa": "UNVERIFIED",
+  "sourceSha256": "ddce9f65cde541b382eb6b0b90172c13fc3ec24d1da2b8c3baf1a3c31b04aa14",
+  "sourceSizeBytes": 249480,
+  "sourceGitBlobSha1": "1a137cd469c6a527a5e8a4fce90170b5d099b302",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "reviewedSha256": "ddce9f65cde541b382eb6b0b90172c13fc3ec24d1da2b8c3baf1a3c31b04aa14",
+  "visualQualityApproved": true,
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "derivedPortModel": true,
+    "targetAssetKey": "Town/veracruz_bld_infirmary",
+    "sourceSha256": "ddce9f65cde541b382eb6b0b90172c13fc3ec24d1da2b8c3baf1a3c31b04aa14",
+    "sourceRevision": "69ed36d7a65d502a9c6f266d135e00881cddae37",
+    "sourceProofSha256": "c3663a4d0658cfd04a842139880638a5ff721e56663fb515667fec0fed9c86a5",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "ed4e9bae686e772c1c6718e5cdb9086cfa2b2a7b191a7c83690a889578114dde",
+      "d3b442b55490f1723736b862aa8bbf3123580735a2bc66c7a9ca05fc6cf731df",
+      "10f7195330b42b8fa4edf3dd4756ed6a73319ec650d45bd40510f9ba2f864ba6"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}
