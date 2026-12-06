@@ -136,3 +136,46 @@ else:
   assert.match(workflow, /expected=mesh2motion_motion_proof/);
   assert.match(workflow, /proof!=expected/);
 });
+
+test('필요 자산 현황판은 공용 재사용·원본 대기·권한 대기와 고유 수급을 분리한다', () => {
+  const script = String.raw`
+import csv, json, os, runpy, tempfile
+ns = runpy.run_path("tools/devloop/auto_placement_status.py")
+main = ns["main"]
+with tempfile.TemporaryDirectory() as root:
+    g = main.__globals__
+    g.update(GAME=root, CSV=os.path.join(root,"slots.csv"), SEED=os.path.join(root,"seed.json"),
+             BOARD=os.path.join(root,"board.md"), UNUSED=os.path.join(root,"unused.md"))
+    def row(scene, group, name):
+        return dict(scene=scene, owner=name, group=group, name=name, file=group+"/"+name+".glb",
+                    purpose="test", required="필수", status="없음")
+    rows = [row("항구","Town","a_bld_well"), row("항구","Town","b_bld_well"),
+            row("항구","Town","a_bld_mill"), row("항구","Town","b_bld_mill"),
+            row("항구","Town","a_bld_market_stalls"), row("항구","Town","london_bld_market_stalls"),
+            row("항구","Town","a_landmark_full"), row("항구","Town","b_landmark_full"),
+            row("해전","Naval","sea_test_far"), row("항해","Naval","voyage_test_far")]
+    with open(g["CSV"],"w",encoding="utf-8",newline="") as f:
+        w=csv.DictWriter(f,fieldnames=rows[0].keys()); w.writeheader(); w.writerows(rows)
+    ready=dict(assetId="123",assetType="Model",usePermissionGranted=True)
+    denied=dict(assetId="124",assetType="Model",usePermissionGranted=False)
+    with open(os.path.join(root,"assets-registered.json"),"w") as f:
+        json.dump({"assets":{"Town/village-well":ready,"Town/stall-red":ready,
+                            "Town/stall-green":ready,"Town/b_landmark_full":denied}},f)
+    os.makedirs(os.path.join(root,"assets","inbox-hold","Town"))
+    open(os.path.join(root,"assets","inbox-hold","Town","a_landmark_full.glb"),"wb").close()
+    main()
+    board=open(g["BOARD"],encoding="utf-8").read()
+    seed=json.load(open(g["SEED"],encoding="utf-8"))
+    keys={x["inboxPath"] for x in seed}
+    assert keys=={"assets/inbox/Town/village-mill.glb","assets/inbox/Town/london_bld_market_stalls.glb",
+                  "assets/inbox/Naval/sea_test_far.glb"}, keys
+    assert "| 항구 | 8 | 0 | 3 | 1 | 1 | 3 |" in board, board
+    assert "| 원본 필요 | 3 |" in board
+    assert "| 원본 있음·등록 대기 | 1 |" in board
+    assert "| 권한·등록정보 확인 | 1 |" in board
+    main()
+    assert open(g["BOARD"],encoding="utf-8").read()==board
+`;
+  const result = spawnSync('python3', ['-c', script], { encoding: 'utf8' });
+  assert.equal(result.status, 0, result.error?.message || result.stderr);
+});
