@@ -926,8 +926,51 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
                                  else "PRIVATE_REGISTRATION_OR_EVIDENCE_PENDING")
                     else:
                         state = "SOURCE_PRESENT_REVIEW_REQUIRED" if source_present else "SOURCE_MISSING_OR_MOVED"
+                    # [제작 증빙 동기화] 기존 원본의 실제 해시가 일치할 때만 통과한
+                    # 제작 검사를 재사용한다. 실착용 승인이나 등록 권한은 생성하지 않는다.
+                    source_verified = False
+                    local_passes = []
+                    pending_checks = []
+                    if source_present and proof_present:
+                        try:
+                            outer = read_json(proof_path)
+                            proof = outer.get("dropboxOriginalProof", outer)
+                            size = os.path.getsize(original)
+                            if (28 <= size <= 20_000_000 and proof.get("projectOriginal") is True
+                                    and proof.get("license") == "PROJECT_ORIGINAL_ART"
+                                    and proof.get("source") == "owner-directed-original-resident-appearance"
+                                    and proof.get("ownerDirective") == "2026-11-30"
+                                    and proof.get("bytes") == size
+                                    and proof.get("sourceSha256") == record["sha256"]
+                                    and (proof is outer or outer.get("sha256") == record["sha256"])):
+                                with open(original, "rb") as handle:
+                                    data = handle.read()
+                                source_verified = (struct.unpack_from("<4sII", data) == (b"glTF", 2, size)
+                                    and hashlib.sha256(data).hexdigest() == record["sha256"]
+                                    and hashlib.sha1(("blob %d\0" % size).encode() + data).hexdigest() == proof.get("sourceGitBlobSha1"))
+                                if source_verified:
+                                    checks = proof.get("localChecks", {})
+                                    local_passes = sorted(k for k, val in checks.items()
+                                                          if val == "PASS" and k not in ("actualStudioR15Fit", "historicalFit", "visualQualityApproval"))
+                                    pending_checks = sorted(k for k, val in checks.items() if val != "PASS")
+                        except (OSError, ValueError, TypeError, AttributeError, struct.error):
+                            source_verified = False
+                            local_passes = []
+                            pending_checks = []
+                    if state == "PRIVATE_REGISTERED_UNBOUND":
+                        next_action = "PRIVATE_RUNTIME_AND_MOBILE_QA"
+                    elif state == "STATIC_ID_LINKED_RUNTIME_PENDING":
+                        next_action = "EXISTING_RUNTIME_QA"
+                    elif state == "SOURCE_PRESENT_REVIEW_REQUIRED" and source_verified and local_passes:
+                        next_action = "REUSE_PRODUCTION_CHECKS_REVIEW_REMAINING_ONLY"
+                    elif state == "SOURCE_PRESENT_REVIEW_REQUIRED":
+                        next_action = "RECONCILE_SOURCE_EVIDENCE"
+                    else:
+                        next_action = state
                     imported_rows.append({"assetKey": key, "state": state, "recordedSourceSha256": record["sha256"],
-                                          "sourcePresent": source_present, "proofPresent": proof_present})
+                                          "sourcePresent": source_present, "proofPresent": proof_present,
+                                          "sourceBytesVerified": source_verified, "productionChecksPassed": local_passes,
+                                          "recordedPendingChecks": pending_checks, "nextAction": next_action})
                 scan_state = "STATIC_LEDGER_SCAN"
             except (OSError, ValueError, KeyError, TypeError, AttributeError):
                 scan_state = "SCAN_ERROR"
@@ -945,7 +988,12 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
             "scanState": scan_state, "sourceCount": len(states),
             "withoutVerifiedStaticBinding": sum(state != "STATIC_ID_LINKED_RUNTIME_PENDING" for state in states),
             "states": {state: states.count(state) for state in sorted(set(states))},
-            "sourceBytesVerified": False, "nativeRuntimeVerified": False, "assets": imported_rows,
+            "sourceBytesVerified": bool(imported_rows) and all(row["sourceBytesVerified"] for row in imported_rows),
+            "verifiedSourceCount": sum(row["sourceBytesVerified"] for row in imported_rows),
+            "productionEvidenceReusableCount": sum(bool(row["productionChecksPassed"]) for row in imported_rows),
+            "nextActions": {action: sum(row["nextAction"] == action for row in imported_rows)
+                            for action in sorted({row["nextAction"] for row in imported_rows})},
+            "nativeRuntimeVerified": False, "assets": imported_rows,
         }
         print("MARE_RESIDENT_IMPORTED_BINDING", json.dumps({
             "scanState": scan_state, "sourceCount": len(states),

@@ -270,6 +270,61 @@ function L.kindsFor(routine: string, w, row)
 	return nil
 end
 
+-- [실행 행동] 실제 일정 칸의 진행률로 준비→수행→마무리를 결정한다.
+-- localWalk는 검증된 근거리 발판을 왕복하는 비율이다. 새 이동 경로를 여기서 만들지 않는다.
+function L.activityAt(row, roster, progress: number, localWalk: boolean, weather: string?, neighborVisit: boolean?)
+	local p = math.clamp(progress or 0, 0, 1)
+	roster = roster or { "look" }
+	local kind = roster[math.min(#roster, math.floor(p * #roster) + 1)] or "look"
+	local travel = 0
+	if row and not row.from and localWalk then
+		local carrying = table.find(roster, "carry") ~= nil
+		local patrol = table.find(roster, "patrol") ~= nil
+		local stroll = row.routine == "stroll" or (row.routine == "leisure" and table.find(roster, "look") ~= nil)
+		if neighborVisit and (row.routine == "rest" or row.routine == "chores") then
+			if p < 0.30 then kind, travel = "walk", p / 0.30
+			elseif p < 0.62 then kind, travel = if p < 0.42 then "wave" else "talk", 1
+			elseif p < 0.94 then kind, travel = "walk", 1 - (p - 0.62) / 0.32
+			else kind = "look" end
+		elseif carrying then
+			if p < 0.13 then kind = "lift"
+			elseif p < 0.40 then kind, travel = "carry", (p - 0.13) / 0.27
+			elseif p < 0.62 then kind, travel = "stack", 1
+			elseif p < 0.92 then kind, travel = "walk", 1 - (p - 0.62) / 0.30
+			else kind = "inspect" end
+		elseif patrol or (stroll and weather ~= "storm" and weather ~= "rain" and weather ~= "snow") then
+			if p < 0.30 then kind, travel = "walk", p / 0.30
+			elseif p < 0.65 then kind, travel = if patrol then "scan" else kind, 1
+			elseif p < 0.95 then kind, travel = "walk", 1 - (p - 0.65) / 0.30
+			else kind = "look" end
+		end
+	end
+	local intent = nil
+	if kind == "offer" or kind == "receive" or kind == "bargain" then intent = "trade"
+	elseif kind == "talk" or kind == "gossip" or kind == "listen" or kind == "wave" or kind == "nod" then intent = "chat"
+	elseif kind == "cheer" or kind == "clap" or kind == "dance" then intent = "celebrate" end
+	return kind, travel, intent
+end
+
+-- [이웃 관계] 실제 만남만 기억한다. 항구 화면 세션의 주민별 최대 6명, 저장·경제 변경 없음.
+function L.rememberMeeting(memory, key, now: number)
+	local known = memory[key]
+	if known and now - known.last < 30 then return known.score, false end
+	if not known then
+		local count, oldestKey, oldestAt = 0, nil, math.huge
+		for id, value in memory do
+			count += 1
+			if value.last < oldestAt then oldestKey, oldestAt = id, value.last end
+		end
+		if count >= 6 and oldestKey ~= nil then memory[oldestKey] = nil end
+		known = { score = 0, last = now }
+		memory[key] = known
+	end
+	known.last = now
+	known.score = math.min(8, known.score + 1)
+	return known.score, true
+end
+
 -- 욕구가 바닥이면 하던 일을 잠깐 멈추고 채운다(심즈의 욕구 행동)
 function L.urge(needs, routine: string, slot: number): string?
 	local busy = routine == "work" or routine == "trade" or routine == "market_day" or routine == "night_watch"
@@ -552,6 +607,73 @@ L.SUBJOBS = {
 		{ id = "musician", name = "악사", lvl = 4, phases = ph({ "악기 조율", { "inspect", "listen" } }, { "연습", { "clap", "dance" } }), trade = ph({ "장터 연주", { "clap", "cheer", "dance" } }, { "노래 부르기", { "cheer", "wave" } }) },
 	},
 }
+-- [실제 일터] 등록된 건축/설비의 용도만 매칭한다. 다른 지역의 건물이나 일반 주택을
+-- 대장간·학교·은행 등으로 이름만 바꾸어 사용하지 않는다.
+local WORKPLACE_ROLES = {
+	grocer = "market", baker = "bakery", butcher = "butcher", innkeeper = "tavern",
+	spice = "market", cloth = "market", banker = "bank", jeweler = "jeweler",
+	carpenter = "carpenter", smith = "smithy", potter = "pottery", weaver = "textile",
+	cooper = "cooper", tailor = "tailor", cobbler = "cobbler", glass = "glass",
+	printer = "printer", clock = "clock",
+	farmer = "crop", shepherd = "pasture", miller = "mill", beekeeper = "apiary",
+	vintner = "vineyard", gardener = "garden",
+	fisher = "dock", oyster = "fishery", netmaker = "fishery", salter = "fishery",
+	deckhand = "dock", ropemaker = "ropewalk", shipwright = "yard",
+	navigator = "dock", sailmaker = "sailmaker", cartographer = "library",
+	porter = "warehouse", water = "well", washer = "washhouse", mason = "mason",
+	carter = "warehouse", lamplighter = "lamp",
+	watchman = "watchtower", gatekeeper = "gate", musketeer = "arsenal", officer = "arsenal",
+	clerk = "hall", tax = "customs", harbor = "harbor", notary = "hall", judge = "hall",
+	priest = "religious", teacher = "school", healer = "hospital", apothecary = "apothecary",
+	scholar = "library", painter = "art", musician = "theater",
+}
+function L.workplaceRole(asset: string, name: string?): string?
+	if type(asset) ~= "string" then return nil end
+	local exact = {
+		["Town/village-blacksmith"] = "smithy", ["Town/village-sawmill"] = "carpenter",
+		["Town/village-mill"] = "mill", ["Town/watermill"] = "mill", ["Town/windmill"] = "mill",
+		["Town/village-well"] = "well", ["Town/village-well-cc0"] = "well", ["Town/quaternius_well"] = "well",
+		["Town/village-inn"] = "tavern", ["Town/village-market-stand-1"] = "market",
+		["Town/village-market-stand-2"] = "market", ["Town/stall-red"] = "market", ["Town/stall-green"] = "market",
+		["Naval/structure-platform-dock"] = "dock", ["Naval/structure-platform-dock-small"] = "dock",
+		["Terrain/crops-wheatstagea"] = "crop", ["Terrain/crops-wheatstageb"] = "crop",
+		["Terrain/crops-cornstagec"] = "crop", ["Terrain/veg_rice_mature"] = "crop",
+	}
+	if exact[asset] then return exact[asset] end
+	if name == "FacilityEquipment_workshop" and asset == "Town/workbench-anvil" then return "smithy" end
+	if string.sub(asset, 1, 5) ~= "Town/" then return nil end
+	local suffix = string.match(asset, "_bld_(.+)$")
+	local civic = {
+		market_stalls = "market", bakery = "bakery", carpenter = "carpenter", smithy = "smithy",
+		warehouse = "warehouse", granary = "warehouse", mill = "mill", well = "well",
+		chapel = "religious", temple = "religious", school = "school", university = "library",
+		library = "library", town_hall = "hall", hospital = "hospital", infirmary = "hospital",
+		customs = "customs", ropewalk = "ropewalk", dock_shed = "dock",
+		watchtower = "watchtower", arsenal = "arsenal", theater = "theater", opera = "theater",
+		garden = "garden", botanic = "garden",
+		butcher = "butcher", pottery = "pottery", textile = "textile", cooper = "cooper",
+		tailor = "tailor", jeweler = "jeweler", glass = "glass", printer = "printer", clock = "clock",
+		pasture = "pasture", apiary = "apiary", vineyard = "vineyard", fishery = "fishery",
+		sailmaker = "sailmaker", washhouse = "washhouse", mason = "mason", gate = "gate",
+		apothecary = "apothecary", art = "art", bank = "bank",
+	}
+	if suffix and civic[suffix] then return civic[suffix] end
+	if string.match(asset, "_trade_[1-5]$") then return "market" end
+	if string.match(asset, "_tavern_[1-5]$") then return "tavern" end
+	if string.match(asset, "_yard_[1-5]$") then return "yard" end
+	if string.match(asset, "_harbor_[1-5]$") then return "harbor" end
+	if string.match(asset, "_street_lamp$") then return "lamp" end
+	if string.match(asset, "_workshop_fish$") or string.match(asset, "_workshop_p_fish_cure$") then return "fishery" end
+	if string.match(asset, "_workshop_timber$") or string.match(asset, "_workshop_p_timber_plank$") then return "carpenter" end
+	if string.match(asset, "_workshop_porcelain$") then return "pottery" end
+	if string.match(asset, "_workshop_p_cloth_[a-z]+$") or string.match(asset, "_workshop_silk$") then return "textile" end
+	if string.match(asset, "_workshop_p_glass$") or string.match(asset, "_workshop_glass$") then return "glass" end
+	return nil
+end
+function L.workplaceRequirement(profile)
+	return profile and profile.sub and WORKPLACE_ROLES[profile.sub.id] or nil
+end
+
 -- 단계에서 열린 세부 직업 중 하나(씨앗 고정). 단계가 높을수록 고를 수 있는 폭이 넓다.
 function L.subjob(job: string, lvl: number, seed: number)
 	local list = L.SUBJOBS[job]

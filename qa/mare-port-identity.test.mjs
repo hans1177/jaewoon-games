@@ -775,7 +775,8 @@ test('시장·농업 구획은 항구 유형과 실제 생산품에 따라 기�
   assert.ok(scene.includes('elseif villageLayout == "canal" then 14'));
   assert.ok(scene.includes('local stallPitch = if info.portId == "london" then 10'));
   assert.ok(scene.includes('math.ceil(n / 2) * stallPitch'));
-  assert.ok(scene.includes('ruralProduct == "rice" and AssetIds["Terrain/veg_rice_mature"]'));
+  assert.ok(scene.includes('local farmAsset, cropSize = PortBuildings.ruralCropAsset(ruralProduct, lvl)'));
+  assert.ok(scene.includes('if farmAsset and not AssetIds["Terrain/" .. farmAsset] then farmAsset = nil end'));
   assert.ok(scene.includes('cx + k * cropPitchX + rowOffset, cz + row * cropPitchZ'));
   const assets = fs.readFileSync(root + 'src/ReplicatedStorage/Shared/AssetIds.luau', 'utf8');
   assert.ok(assets.includes('["Terrain/veg_rice_mature"]'));
