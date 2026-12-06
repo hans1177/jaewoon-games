@@ -380,6 +380,16 @@ for _ = 1, 12 do
 			local good, container = pcall(InsertService.LoadAsset, InsertService, item.id)
 			if good and container then
 				local model = container:FindFirstChildWhichIsA("Model") or container
+				-- [항구 간판 세트] 6종이 최상위로 분리 수입되면 첫 모델만 남기지 않는다.
+				if item.kind == "Town" and string.match(item.name, "_shop_sign$") then
+					local allInContainer, allInModel = true, true
+					for _, motif in { "fish", "barrel", "cloth", "bread", "anvil", "key" } do
+						local name = "sign_" .. motif
+						allInContainer = allInContainer and container:FindFirstChild(name, true) ~= nil
+						allInModel = allInModel and model:FindFirstChild(name, true) ~= nil
+					end
+					if allInContainer and not allInModel then model = container end
+				end
 				local group = library:FindFirstChild(item.kind)
 				if model:IsA("Model") and model:FindFirstChildWhichIsA("BasePart", true) and group then
 					-- [기존 원본 품질 검사] 등록된 모델의 실제 3축 크기만 스튜디오에서 확인.

@@ -242,7 +242,7 @@ local function animateSign(rec)
 end
 
 -- 방문시설 간판: 큰 3D 아이콘 + 아래 작은 이름표 (멀리서도 무슨 건물인지 보이게)
-local function sign(parent, adornee, text, color, height, compact, iconModel)
+local function sign(parent, adornee, text, color, height, compact, iconModel, shop)
 	if compact then
 		-- [모바일 NPC 표식] 화면을 가리던 7스터드 이름판 대신 근접 시에만 보이는 투명 소형 표식.
 		local nb = Instance.new("BillboardGui")
@@ -299,8 +299,75 @@ local function sign(parent, adornee, text, color, height, compact, iconModel)
 	em.Font = Enum.Font.GothamBold
 	em.TextColor3 = Color3.new(1, 1, 1)
 	em.Parent = bb
+	-- [항구 그림 간판] 등록된 해당 항구의 시설 문양만 실제 건축물 앞에 설치한다.
+	-- 다른 항구/전체 6종 미리보기/미등록 모델은 사용하지 않는다. 기존 이름표와 입력은 보존한다.
+	local plate
 	local function tryShow()
 		local lib = ReplicatedStorage:FindFirstChild("MareAssets")
+		if shop and shop.motif and shop.portId and shop.front then
+			local assetName = shop.portId .. "_shop_sign"
+			if AssetIds["Town/" .. assetName] then
+				local town = lib and lib:FindFirstChild("Town")
+				local set = town and town:FindFirstChild(assetName)
+				local named = set and set:FindFirstChild("sign_" .. shop.motif, true)
+				-- 단일 메시만으로 완성되는 타일/야자잎 외에는 부품이 보존된 Model만 허용한다.
+				local onePiece = shop.portId == "lisbon" or shop.portId == "seville" or shop.portId == "calicut"
+				local building = shop.building or (if adornee.Parent and adornee.Parent:IsA("Model") then adornee.Parent else adornee)
+				if named and (named:IsA("Model") or (onePiece and named:IsA("MeshPart")))
+					and (building:IsA("Model") or building:IsA("BasePart")) then
+					local wallCF, wallSize
+					if building:IsA("Model") then wallCF, wallSize = building:GetBoundingBox()
+					else wallCF, wallSize = building.CFrame, building.Size end
+					local hx = (math.abs(wallCF.RightVector.X) * wallSize.X + math.abs(wallCF.UpVector.X) * wallSize.Y + math.abs(wallCF.LookVector.X) * wallSize.Z) * 0.5
+					local hy = (math.abs(wallCF.RightVector.Y) * wallSize.X + math.abs(wallCF.UpVector.Y) * wallSize.Y + math.abs(wallCF.LookVector.Y) * wallSize.Z) * 0.5
+					local hz = (math.abs(wallCF.RightVector.Z) * wallSize.X + math.abs(wallCF.UpVector.Z) * wallSize.Y + math.abs(wallCF.LookVector.Z) * wallSize.Z) * 0.5
+					if hx >= 2 and hy >= 2.6 and hz >= 0.1 then
+						local m
+						if named:IsA("Model") then m = named:Clone()
+						else m = Instance.new("Model"); named:Clone().Parent = m end
+						local partCount = 0
+						for _, p in m:GetDescendants() do
+							if p:IsA("BasePart") then
+								partCount += 1
+								p.Anchored = true; p.CanCollide = false; p.CanTouch = false; p.CanQuery = false
+							end
+						end
+						if partCount > 0 then
+							local _, size = m:GetBoundingBox()
+							local span = math.max(size.X, size.Y, size.Z)
+							if span > 0.001 and span < math.huge then
+								m:ScaleTo(m:GetScale() * math.clamp(hx * 0.45, 2.6, 4.2) / span)
+								local hanging = shop.portId == "london" or shop.portId == "veracruz"
+								local yaw = if hanging then -shop.front * math.pi * 0.5 elseif shop.front > 0 then math.pi else 0
+								m:PivotTo(CFrame.Angles(0, yaw, 0))
+								local cf, ext = m:GetBoundingBox()
+								local halfZ = (math.abs(cf.RightVector.Z) * ext.X + math.abs(cf.UpVector.Z) * ext.Y + math.abs(cf.LookVector.Z) * ext.Z) * 0.5
+								local halfY = (math.abs(cf.RightVector.Y) * ext.X + math.abs(cf.UpVector.Y) * ext.Y + math.abs(cf.LookVector.Y) * ext.Z) * 0.5
+								local center = Vector3.new(wallCF.Position.X + hx * 0.5,
+									wallCF.Position.Y - hy + math.min(hy * 1.6, math.max(5.2 + halfY, hy)),
+									wallCF.Position.Z + shop.front * (hz + halfZ + 0.04))
+								m:PivotTo(CFrame.new(center - cf.Position) * m:GetPivot())
+								m.Name = "PortShopSign_" .. shop.motif
+								m:SetAttribute("ImportedAsset", "Town/" .. assetName)
+								m:SetAttribute("PortShopSignMotif", shop.motif)
+								m:SetAttribute("BuildAuthority", "VISUAL_ONLY")
+								m.Parent = adornee
+								vf:Destroy(); em:Destroy()
+								bb.Size = UDim2.fromScale(6, 1.3)
+								bb.StudsOffset = Vector3.zero
+								local anchorPosition = if adornee:IsA("BasePart") then adornee.Position else adornee:GetPivot().Position
+								bb.StudsOffsetWorldSpace = center + Vector3.new(0, halfY + 0.65, 0) - anchorPosition
+								plate.Size = UDim2.fromScale(1, 1)
+								return true
+							end
+						end
+						m:Destroy()
+					end
+				elseif not set and ReplicatedStorage:GetAttribute("MareAssetsSettled") ~= true then
+					return false
+				end
+			end
+		end
 		local group = lib and lib:FindFirstChild(kind)
 		local template = group and group:FindFirstChild(asset)
 		if not (template and template:IsA("Model") and template:FindFirstChildWhichIsA("BasePart", true)) then return false end
@@ -318,23 +385,8 @@ local function sign(parent, adornee, text, color, height, compact, iconModel)
 			base = at + Vector3.new(0, (height or 4) + 5, 0), height = (height or 4) + 5, w = 9, h = 9.5, scale = 1 })
 		return true
 	end
-	if not tryShow() then
-		-- [간판 로딩] 제거된 간판의 재시도 스레드와 모델 참조를 즉시 정리한다.
-		local signCleanup
-		local signThread = task.defer(function()
-			for _ = 1, 40 do
-				task.wait(1)
-				if not bb.Parent or not adornee.Parent then break end
-				if tryShow() then break end
-			end
-			signCleanup:Disconnect()
-		end)
-		signCleanup = bb.Destroying:Once(function()
-			if coroutine.status(signThread) == "suspended" then task.cancel(signThread) end
-		end)
-	end
 	-- 작은 이름표 (아래쪽)
-	local plate = Instance.new("Frame")
+	plate = Instance.new("Frame")
 	plate.AnchorPoint = Vector2.new(0.5, 1)
 	plate.Position = UDim2.fromScale(0.5, 1)
 	plate.Size = UDim2.fromScale(1, 0.2)
@@ -363,6 +415,21 @@ local function sign(parent, adornee, text, color, height, compact, iconModel)
 	plate.Parent = bb
 	-- 간판은 건물(Adornee) 자신의 자식으로 둔다: 폴더 아래에 두면 화면에 안 뜰 수 있고, 건물이 지워질 때 함께 사라진다
 	bb.Parent = if adornee:IsA("BasePart") then adornee else parent
+	if not tryShow() then
+		-- [간판 로딩] 제거된 간판의 재시도 스레드와 모델 참조를 즉시 정리한다.
+		local signCleanup
+		local signThread = task.defer(function()
+			for _ = 1, 40 do
+				task.wait(1)
+				if not bb.Parent or not adornee.Parent then break end
+				if tryShow() then break end
+			end
+			signCleanup:Disconnect()
+		end)
+		signCleanup = bb.Destroying:Once(function()
+			if coroutine.status(signThread) == "suspended" then task.cancel(signThread) end
+		end)
+	end
 	return bb
 end
 
@@ -5165,7 +5232,14 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							end
 							local anchor = back and back:FindFirstChildWhichIsA("BasePart", true)
 								or ground:FindFirstChildWhichIsA("BasePart", true)
-							if anchor then sign(siteParent, anchor, c[2], C(151, 110, 51), 10) end
+							if anchor then
+								local motif = if c[7] == "fish" then "fish"
+									elseif table.find({ "wool", "cloth", "linen", "silk", "cotton" }, c[7] or "") then "cloth"
+									elseif c[7] == "grain" then "bread" elseif c[1] == "workshop" then "anvil"
+									elseif c[1] == "warehouse" then "key" elseif c[1] == "tavern" then "barrel" else nil
+								sign(siteParent, anchor, c[2], C(151, 110, 51), 10, false, nil,
+									{ portId = info.portId, motif = motif, front = face, building = back or ground })
+							end
 							-- [내부 설비] 업종에 맞는 실제 실내가구·장비·원료를 기존 개방형 실내에 놓는다.
 							if not portWorkshop and not portBuilding then
 								-- 중앙 출입축에 설비를 놓지 않고 좌우 작업대로 분리한다.
@@ -7126,8 +7200,12 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							importedModel(folder, propGroup, propName, chosen + Vector3.new(7, 0, 7.4), 3.2, false)
 						end
 						importedModel(folder, "Cargo", "box-open", chosen + Vector3.new(-7.6, 0, 7.4), 2.4, false)
+						local motif = if family == "fishery" then "fish" elseif family == "textile" then "cloth"
+							elseif family == "mineral" then "anvil" elseif good == "grain" then "bread"
+							elseif table.find({ "beer", "wine", "rum", "sake" }, good) then "barrel" else nil
 						sign(folder, body, SPECIAL_NAME[good] or "특산품 공방",
-							C(150, 110, 40), floorCount * 3 + 6, false, { mesh[1], mesh[2] })
+							C(150, 110, 40), floorCount * 3 + 6, false, { mesh[1], mesh[2] },
+							{ portId = info.portId, motif = motif, front = if chosen.Z > 0 then -1 else 1, building = workshop })
 					else
 						specialtyRejected += 1
 					end
@@ -9661,7 +9739,12 @@ function PortScene.build(info, onFacility)
 				local _, ext = signature:GetBoundingBox()
 				signHeight = math.max(signHeight, ext.Y * 0.64)
 			end
-			sign(facilityParent, body, f.name, nil, signHeight)
+			sign(facilityParent, body, f.name, nil, signHeight, false, nil, {
+				portId = info.portId,
+				motif = if culture ~= REGION[info.portId] then nil elseif f.tab == "trade" or f.tab == "board" then "barrel"
+					elseif f.tab == "harbor" or f.tab == "market" then "key" else nil,
+				front = if f.pos.Z > 0 then -1 else 1, building = signature,
+			})
 			do
 				-- 시설별 외형 단계 (승인된 기존 3D 소품만): 2단계 생활 소품, 3단계 장식, 4단계 깃발·기둥, 5단계 상징물
 				local lv = facilityTier
@@ -9996,7 +10079,10 @@ function PortScene.build(info, onFacility)
 		if not shed then
 			shed = house(folder, shedAt, 14 * 1.2, 12 * 1.2, 2, style, rng, Color3.fromRGB(150, 118, 84))
 		end
-		sign(folder, shed, "조선소", Color3.fromRGB(90, 60, 30), 12)
+		if shed then
+			sign(folder, shed, "조선소", Color3.fromRGB(90, 60, 30), 12, false, nil,
+				{ portId = info.portId, motif = if culture == REGION[info.portId] then "anvil" else nil, front = 1 })
+		end
 		prompt(folder, Vector3.new(8, 3, -79), "조선소", "들어가기", "yard", onFacility)
 	end
 
