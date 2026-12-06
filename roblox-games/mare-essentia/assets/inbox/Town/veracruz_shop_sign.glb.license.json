@@ -6,16 +6,6 @@
   "derived": true,
   "originalFiles": [
     {
-      "name": "iron-bar.glb",
-      "repositoryPath": "roblox-games/mare-essentia/assets/cargo/iron-bar.glb",
-      "author": "Kay Lousberg",
-      "originalUrl": "https://kaylousberg.itch.io/resource-bits",
-      "license": "CC0-1.0",
-      "sha256": "be7b4ee78a37a470ed6cd08deaaadb8df1e406476d7c5d5104762a290cb19693",
-      "gitBlobSha1": "d97a0b65a7f23a4bcef0aa79edde538eeb717dc8",
-      "registeredAssetId": "83480467593010"
-    },
-    {
       "name": "haunted-iron-gate.glb",
       "repositoryPath": "roblox-games/mare-essentia/assets/terrain/haunted-iron-gate.glb",
       "author": "Kenney",
@@ -84,13 +74,23 @@
       "sha256": "cbe41ebed4a528f9687d903e77f4b41bd5c42e08e6a6f901f602a8058004054e",
       "gitBlobSha1": "640ae2dfbd57a19d1b8c9e122f6d5b9c30f8e5bc",
       "registeredAssetId": "119977297359116"
+    },
+    {
+      "name": "iron-bar.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/cargo/iron-bar.glb",
+      "author": "Kay Lousberg",
+      "originalUrl": "https://kaylousberg.itch.io/resource-bits",
+      "license": "CC0-1.0",
+      "sha256": "be7b4ee78a37a470ed6cd08deaaadb8df1e406476d7c5d5104762a290cb19693",
+      "gitBlobSha1": "d97a0b65a7f23a4bcef0aa79edde538eeb717dc8",
+      "registeredAssetId": "83480467593010"
     }
   ],
-  "modification": "Veracruz six pictorial forged-iron sign candidates. Registered iron ingot geometry flattened into a plate; registered historic-style iron gate geometry retained and scaled as openwork frame; dark iron PBR and warm metallic painted source motifs. No letters. Wall bracket not included. Native visual review and individual extraction pending.",
-  "sha256": "a43af84d359e0aa634b70b08e166a303f85bba3e5302b8cae82870e8d63d4e4a",
-  "sourceSha256": "a43af84d359e0aa634b70b08e166a303f85bba3e5302b8cae82870e8d63d4e4a",
-  "bytes": 323660,
-  "triangles": 2424,
+  "modification": "Veracruz six pictorial forged-iron sign candidates. Registered iron ingot geometry flattened into a plate; registered historic-style iron gate geometry retained and scaled as openwork frame; dark iron PBR and warm metallic painted source motifs. No letters. Wall bracket not included. Native visual review and individual extraction pending. Added five-piece forged-iron wall mount with horizontal support, wall rail, diagonal brace and two suspension rods per facility, using transformed registered iron-bar source geometry. Existing sign meshes and image buffers unchanged; no dynamic swing or wall collision verification.",
+  "sha256": "ea2c22f288bc03ce4eef5362e2f2ab59e9e46b1f9dba2b9115d99a15ca495076",
+  "sourceSha256": "ea2c22f288bc03ce4eef5362e2f2ab59e9e46b1f9dba2b9115d99a15ca495076",
+  "bytes": 340136,
+  "triangles": 5664,
   "sourceRevision": "be8e1f1d8dedbee7ac3f603d9cb0f89c7bebbc93",
   "motifMaster": {
     "sha256": "64a829820eb19a0ed9237ebb3a82d6b882426ffdf7018cc4b5114636847159eb",
@@ -142,10 +142,16 @@
       "masterTextureSha256": "343e33b3f44652ccc3afc11a74893e5bb5979fb982fe9a8106b1a135103e4635"
     }
   ],
-  "validation": "REGISTERED_CC0_SOURCE_HASHES_MOTIF_HASHES_SOURCE_INDEX_BOUNDS_FINITE_NORMALS_SIX_NODES_SIX_RGB_PNG_CRC_CHECKED_VISUAL_PENDING",
+  "validation": "PRIOR_SIGN_SHA256_AND_REGISTERED_CC0_IRON_SOURCE_CHECKED_SIX_BRACKETS_INDEX_BOUNDS_FINITE_NORMALS_GLB_IMAGE_COUNT_CHECKED_VISUAL_PENDING",
   "productionVerified": false,
   "visualQualityApproved": false,
   "gameBindingApproved": false,
   "actualRobloxRuntimeVerified": false,
-  "registration": "PENDING_VISUAL_REVIEW_AND_CANONICAL_REGISTRATION"
+  "registration": "PENDING_VISUAL_REVIEW_AND_CANONICAL_REGISTRATION",
+  "previousCandidate": {
+    "sha256": "a43af84d359e0aa634b70b08e166a303f85bba3e5302b8cae82870e8d63d4e4a",
+    "gitBlobSha1": "a356e84be411a9cab96f9373fe9d74f4237ad356",
+    "revision": "114bd465eb8cfd2a1742b0296bd7df9e332eef59"
+  },
+  "bracketTrianglesPerSign": 540
 }
