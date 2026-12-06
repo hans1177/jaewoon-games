@@ -431,3 +431,19 @@ test('검수 대기 경관은 전송만 허용하며 기존 실제 등록 검수
   assert.ok(py.includes('reviewed.get("visualQualityApproved") is not True'));
   assert.ok(py.includes('reviewed.get("historicalFitVerified") is not True'));
 });
+
+
+test('직접 제작 항구 모델은 기존 장면 검수의 정확한 승인 증빙으로만 승격한다',()=>{
+  const wanted=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
+  const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  assert.ok(wanted.includes('check_model_proof("Town", fn, data, raw, transfer_only=True)'));
+  assert.ok(wanted.includes('sourceProofSha256'));
+  assert.ok(wanted.includes('portBriefSha256'));
+  assert.ok(uploader.includes('if(derivedPort&&!localConfigured)'));
+  assert.ok(uploader.includes("review.state==='SOURCE_VISUAL_OBSERVED_ONLY'&&value.visualQuality===true&&value.historicalFit===true"));
+  assert.ok(py.includes('local_bytes != data'));
+  assert.ok(py.includes('json.loads(local_raw) != proof'));
+  assert.ok(py.includes('hashlib.sha256(brief_bytes).hexdigest() != approval["portBriefSha256"]'));
+  assert.ok(py.includes('previous_proof is not None'));
+  assert.ok(uploader.includes('(!alreadyRegistered&&approved.length!==1)'));
+});
