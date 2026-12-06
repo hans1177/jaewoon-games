@@ -2981,3 +2981,5 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `town/` | veracruz_bld_house_row.glb | Quaternius · CC0-1.0 | https://github.com/Papyszoo/CC0-Public-Domain-Models/blob/main/packs/quaternius-piratekit/models/environment_house1/environment_house1.glb |
 | `town/` | veracruz_bld_hut.glb | Kenney (original); Jaewoon Games (assembly and original detail geometry) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
 | `town/` | veracruz_bld_infirmary.glb | Kenney (approved CC0 source); Jaewoon Games (derived architecture) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | veracruz_bld_ropewalk.glb | Kenney (original); Jaewoon Games (assembly) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `town/` | veracruz_bld_school.glb | Kenney and Quaternius (approved originals); Jaewoon Games (architectural adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
