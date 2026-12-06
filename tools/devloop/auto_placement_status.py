@@ -65,7 +65,14 @@ def main():
         bar = "█" * int(pct // 5) + "░" * (20 - int(pct // 5))
         md.append(f"| {sc} | {len(sel)} | {ok} | {bar} {pct:.1f}% |")
     # 장면을 섞어 고른다: 항구 4 · 해전 3 · 백과 실물 2 · 지상 탐험 1 (모자라면 다른 장면으로 채움)
-    ranked = sorted([r for r in rows if r["status"] == "없음" and r["required"] == "필수"], key=lambda r: (-priority(r), r["name"]))
+    # 공용 생활 시설의 항구별 중복 제작 요청을 오늘 목록에 넣지 않는다.
+    # 전용 시장은 기존 주요 도시 목록에서만 신규 수급한다.
+    ranked = sorted([r for r in rows if r["status"] == "없음" and r["required"] == "필수"
+                     and not (r["scene"] == "항구" and (
+                         r["name"].endswith(("_bld_well", "_bld_mill")) or
+                         (r["name"].endswith("_bld_market_stalls") and
+                          r["name"].removesuffix("_bld_market_stalls") not in MAJOR_PORTS)))],
+                    key=lambda r: (-priority(r), r["name"]))
     quota = {"항구": 4, "해전": 3, "백과 실물": 2, "지상 탐험": 1}
     todo = []
     for r in ranked:
