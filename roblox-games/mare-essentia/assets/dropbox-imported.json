@@ -7928,27 +7928,27 @@
     },
     "/Vibe2Transfer/inbox/Town/veracruz_bld_granary.glb": {
       "content_hash": "007050dcca9cc10a17fbcbeffd559110882a2b920978e25b177e6763be64904b",
-      "at": "2026-12-06T13:24Z",
+      "at": "2026-12-06T19:28Z",
       "kind": "Town",
       "proof_hash": [
         "0fcfc0d7a689b099f811ca5a13d520296a18f036b40032804b4168f6bffbfc81"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "veracruz_bld_granary.glb",
       "sha256": "22192b2c7b7e5ff9142162334730187679a47803d479be697d13e7616d2edaf8",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 4: 떠 있는 작은 조각 11개; 뒤집힌 면 의심 96변; 찌그러진 면 38개 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Town/veracruz_bld_house_row.glb": {
       "content_hash": "b18fc332c999083cc94da83cbceae74802f608682a5eefca3bb9f435e3038fd8",
-      "at": "2026-12-06T13:24Z",
+      "at": "2026-12-06T19:28Z",
       "kind": "Town",
       "proof_hash": [
         "206a3c285734e145cb65b8db81684e270fba9efbb32a97c20211cfa917aacbf9"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "veracruz_bld_house_row.glb",
       "sha256": "9a68dc00c3a88f845ea820fc8968f5716f3b0af92682a693aaea69e3e72cbbe5",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 5: 떠 있는 작은 조각 429개; 겹친 점 많음 15979; 폴리곤 23756 > 예산 12000 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Town/veracruz_bld_lighthouse.glb": {
       "content_hash": "a6c512d9211ab4c83b98f1bba97ceba6b24c58ccee67c8c72f5af48daab33705",
@@ -8128,6 +8128,18 @@
       "status": "pending_model_proof",
       "file": "veracruz_bld_school.glb",
       "sha256": "0cce6b090977e3c510076439edc45703490cdef7e517735a8f20e8377e6adcc0",
+      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+    },
+    "/Vibe2Transfer/inbox/Town/veracruz_bld_mill.glb": {
+      "content_hash": "a484e42704578ab3c3e746f75c041bf4982398e26e9f7114043f97cc5583ff7f",
+      "at": "2026-12-06T19:28Z",
+      "kind": "Town",
+      "proof_hash": [
+        "46c9ed6e6ca2530006a122ccee4a43e9a168454c93db04448048f619a26e6f88"
+      ],
+      "status": "pending_model_proof",
+      "file": "veracruz_bld_mill.glb",
+      "sha256": "2152a41db2d06137d8781172376a3939062b243a7d5f0e3cd988424d8f3026f9",
       "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
     }
   }
