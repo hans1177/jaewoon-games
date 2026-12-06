@@ -3273,25 +3273,15 @@ for (const item of plan) {
       continue;
     }
   }
-  if (!item.refined && registry.assets[id]?.assetId) {
-    // 이미 발급된 ID는 다시 업로드하지 않고 실제 파일 형식/경로만 갱신한다.
-    // 승인 해시가 없는 카드 변형은 기존 등록 원본 경로를 바꾸지 않는다.
-    if (item.kind !== 'CardArt' || approvedImages[id] === sourceSha256 || registry.assets[id].source === item.file)
-      registry.assets[id].source = item.file;
-    // 구형 등록표는 로컬 승인 원본 해시를 기준으로 다음 이미지 변경을 탐지한다.
-    // 이 값만으로 Roblox 원격 바이너리 동일성/Studio 표시를 주장하지 않는다.
-    if ((item.kind === 'Goods' && item.assetType === 'Image') || item.kind === 'Materials' || regionalCardArt
-      || (item.kind === 'CardArt' && approvedImages[id] === sourceSha256))
-      registry.assets[id].sourceSha256 = sourceSha256;
-    if (registry.assets[id].usePermissionGranted !== true) pendingPermissions.push({id, assetId: registry.assets[id].assetId});
-    console.log('SKIP_ALREADY_REGISTERED', id);
-    continue;
-  }
+  let sharedVfxOwnedUpload = false;
   try {
-    // [공용 입자 재사용] 동일한 시각 검수 원본에 한해서 기존 등록번호의 사용 권한만 요청한다.
-    // 기존 등록번호는 보존하며, 권한이 확인되지 않은 신규 연결은 AssetIds에 출력하지 않는다.
-    if (!item.studioReregister && !previousTypeAssets.has(id) && item.assetType === 'Image'
-        && /^Menu\/vfx_(?:smoke|light)$/.test(id)) {
+    // [공용 입자] 기존 미승인 공용 ID의 사용권부터 실제 재확인한다.
+    // 관리권 거절만 승인된 동일 CC0 원본의 오너 소유 무료 등록으로 이어진다.
+    // 이미 활성화된 ID 및 발급된 신규 오너 ID는 이 경로에서 교체하지 않는다.
+    const sharedVfx = !item.studioReregister && !item.refined && !previousTypeAssets.has(id)
+      && item.assetType === 'Image' && item.license === 'CC0-1.0' && /^Menu\/vfx_(?:smoke|light)$/.test(id);
+    const oldVfx = registry.assets[id];
+    if (sharedVfx && (!oldVfx?.assetId || oldVfx.usePermissionGranted !== true)) {
       const sharedCatalog = JSON.parse(await fs.readFile('assets/roblox/common-vfx-v1/catalog.json', 'utf8'));
       const key = item.name.slice(4);
       const receipt = (sharedCatalog.nativeSprites || []).find(row => row.key === key);
@@ -3305,10 +3295,49 @@ for (const item of plan) {
           || crypto.createHash('sha256').update(await fs.readFile(commonPath)).digest('hex') !== sourceSha256
           || Object.entries(registry.assets).some(([name, row]) => name !== id && String(row.assetId) === String(receipt.assetId)))
         throw Error('MARE_SHARED_VFX_RECEIPT_INVALID:' + id);
-      registry.assets[id] = {assetId: String(receipt.assetId), source: item.file, license: receipt.license,
-        assetType: 'Image', sourceSha256, usePermissionGranted: false};
-      pendingPermissions.push({id, assetId: String(receipt.assetId)});
-      console.log('MARE_SHARED_VFX_PERMISSION_PENDING', id, receipt.assetId);
+      if (!oldVfx?.assetId) {
+        registry.assets[id] = {assetId: String(receipt.assetId), source: item.file, license: receipt.license,
+          assetType: 'Image', sourceSha256, usePermissionGranted: false};
+        pendingPermissions.push({id, assetId: String(receipt.assetId)});
+        console.log('MARE_SHARED_VFX_PERMISSION_PENDING', id, receipt.assetId);
+        continue;
+      }
+      if (String(oldVfx.assetId) === String(receipt.assetId)) {
+        if (UNIVERSE_ID !== '10775310508' || oldVfx.source !== item.file
+            || oldVfx.assetType !== 'Image' || oldVfx.license !== 'CC0-1.0'
+            || oldVfx.sourceSha256 !== sourceSha256)
+          throw Error('MARE_SHARED_VFX_EXISTING_PROOF_INVALID:' + id);
+        const grant = await request('https://apis.roblox.com/asset-permissions-api/v1/assets/permissions', {
+          method: 'PATCH', headers: {'content-type': 'application/json'},
+          body: JSON.stringify({subjectType: 'Universe', subjectId: UNIVERSE_ID, action: 'Use',
+            requests: [{assetId: Number(receipt.assetId), grantToDependencies: true}]}),
+        });
+        if ((grant.successAssetIds || []).map(String).includes(String(receipt.assetId))) {
+          oldVfx.usePermissionGranted = true;
+          console.log('GRANTED_ASSET', id);
+          continue;
+        }
+        const rejected = (grant.errors || []).find(row => String(row.assetId) === String(receipt.assetId));
+        if (rejected?.code !== 'CannotManageAsset')
+          throw Error('MARE_SHARED_VFX_PERMISSION_UNVERIFIED:' + id + ':' + (rejected?.code || 'NOT_CONFIRMED'));
+        // 기존 공용 카탈로그·ID는 보존한다. 아직 게임에 연결되지 않은 항목에 한해서
+        // 동일 원본을 아래 기존 업로드 경로로 등록하며 새 ID 발급 뒤 사용권을 확인한다.
+        sharedVfxOwnedUpload = true;
+        console.log('MARE_SHARED_VFX_OWNER_FREE_UPLOAD', id, receipt.assetId);
+      }
+    }
+    if (!sharedVfxOwnedUpload && !item.refined && registry.assets[id]?.assetId) {
+      // 이미 발급된 ID는 다시 업로드하지 않고 실제 파일 형식/경로만 갱신한다.
+      // 승인 해시가 없는 카드 변형은 기존 등록 원본 경로를 바꾸지 않는다.
+      if (item.kind !== 'CardArt' || approvedImages[id] === sourceSha256 || registry.assets[id].source === item.file)
+        registry.assets[id].source = item.file;
+      // 구형 등록표는 로컬 승인 원본 해시를 기준으로 다음 이미지 변경을 탐지한다.
+      // 이 값만으로 Roblox 원격 바이너리 동일성/Studio 표시를 주장하지 않는다.
+      if ((item.kind === 'Goods' && item.assetType === 'Image') || item.kind === 'Materials' || regionalCardArt
+        || (item.kind === 'CardArt' && approvedImages[id] === sourceSha256))
+        registry.assets[id].sourceSha256 = sourceSha256;
+      if (registry.assets[id].usePermissionGranted !== true) pendingPermissions.push({id, assetId: registry.assets[id].assetId});
+      console.log('SKIP_ALREADY_REGISTERED', id);
       continue;
     }
     let binary = originalBytes;
@@ -3414,7 +3443,7 @@ for (const item of plan) {
         : item.assetType === 'Model' && item.license === 'PROJECT_ORIGINAL_ART'
         ? 'Original 3D model for Mare Essentia; source, license, and SHA-256 in assets/' + item.kind.toLowerCase() + '/' + item.name + item.ext + '.license.json'
         : 'CC0 model for Mare Essentia (' + item.kind + '); see assets/SOURCES.md',
-      creationContext: {creator: {userId: Number(creatorId)}, ...((item.studioReregister || item.residentTrial || item.relicTrial) ? {expectedPrice: 0} : {})},
+      creationContext: {creator: {userId: Number(creatorId)}, ...((item.studioReregister || item.residentTrial || item.relicTrial || sharedVfxOwnedUpload) ? {expectedPrice: 0} : {})},
     }));
     form.set('fileContent', new Blob([binary], {type: uploadExt === '.png' ? 'image/png' : ['.jpg', '.jpeg'].includes(uploadExt) ? 'image/jpeg' : uploadExt === '.gltf' ? 'model/gltf+json' : uploadExt === '.glb' ? 'model/gltf-binary' : 'model/fbx'}), item.name + uploadExt);
     if (item.refined && !item.resume) {
@@ -3454,6 +3483,9 @@ for (const item of plan) {
       if (op.done) assetId = String(op.response?.assetId || op.response?.asset?.assetId || '');
     }
     if (!/^[1-9][0-9]*$/.test(assetId || '')) throw new Error('NO_ASSET_ID');
+    if (sharedVfxOwnedUpload && (blockedIds.has(assetId)
+        || Object.values(registry.assets).some(row => String(row.assetId) === assetId)))
+      throw Error('MARE_SHARED_VFX_OWNER_ID_CONFLICT');
     if (item.studioReregister) {
       console.log('MARE_STUDIO_REREGISTER_ISSUED_ID=' + id + ':' + assetId);
       if (blockedIds.has(assetId) || Object.values(registry.assets).some(row => String(row.assetId) === assetId)
