@@ -1839,7 +1839,12 @@ test('마을 7개 시설은 실제 건설 수량·번영도·항구 발전도에
  }
  assert.match(facilities,/local facilityTier = if scriptedPort and development then math\.clamp\(math\.floor\(development\), 1, 5\)\s+else math\.min\(sceneLevel, builtTier\)/);
  assert.match(facilities,/if not \(scriptedPort and development\) and nextSim and \(tonumber\(nextSim\.prosperity\) or 100\) < 90 then/);
- assert.match(facilities,/facilityTier = math\.min\(facilityTier, 4\)/);
+ assert.match(facilities,/local completedTier = \(old and old\.tier\) or \(previousFacilityGrowth and previousFacilityGrowth\[f\.name\]\) or 0/);
+ assert.match(facilities,/facilityTier = math\.min\(facilityTier, math\.max\(4, completedTier\)\)/);
+ // 불황이어도 이미 완공된 5단계는 유지하되 실제 건설량 감소는 그대로 반영한다.
+ for (const [target, completed, expected] of [[5,0,4],[5,4,4],[5,5,5],[3,5,3]]) {
+  assert.equal(Math.min(target, Math.max(4, completed)), expected);
+ }
  assert.match(facilities,/local lv = facilityTier/);
  assert.match(facilities,/local visualFloors = math\.min\(3, f\.floors/);
  assert.match(facilities,/body:SetAttribute\("FacilityVisualTier", facilityTier\)/);
