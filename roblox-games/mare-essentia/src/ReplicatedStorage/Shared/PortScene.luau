@@ -7479,14 +7479,22 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			local columns = if touch then rural.cropColumnsTouch else rural.cropColumnsDesktop
 			local cropKeys = {}
 			local missingCrops = {}
-			for i = 1, lay.pens do
-				local c = penAt(i, lay.pens)
-				local center = c + Vector3.new(rural.cropOffsetX, 0, 0)
+			-- 목장 수나 외곽 경계는 늘리지 않는다. 생산품이 더 많으면 기존 농지를 폭 방향으로 분할한다.
+			local fieldCount = math.max(lay.pens, #lay.crops)
+			for i = 1, fieldCount do
+				local penIndex = (i - 1) % lay.pens + 1
+				local subIndex = math.floor((i - 1) / lay.pens) + 1
+				local subCount = math.floor((fieldCount - penIndex) / lay.pens) + 1
+				local slotWidth = rural.cropWidth / subCount
+				local fieldWidth = slotWidth - (if subCount > 1 then 8 else 0)
+				local fieldColumns = math.floor(columns / subCount) + (if subIndex <= columns % subCount then 1 else 0)
+				local c = penAt(penIndex, lay.pens)
+				local center = c + Vector3.new(rural.cropOffsetX + (subIndex - (subCount + 1) / 2) * slotWidth, 0, 0)
 				local product = lay.crops[(i - 1) % #lay.crops + 1]
 				local crop, cropSize = PortBuildings.ruralCropAsset(product, lvl)
 				if crop and AssetIds["Terrain/" .. crop] then cropKeys["Terrain/" .. crop] = true
 				else crop = nil; missingCrops[product] = true end
-				local soil = part(folder, Vector3.new(rural.cropWidth, 0.14, rural.cropDepth),
+				local soil = part(folder, Vector3.new(fieldWidth, 0.14, rural.cropDepth),
 					CFrame.new(center.X, 0.21, center.Z), if product == "rice" then C(94, 105, 76) else C(105, 84, 57),
 					if product == "rice" then Enum.Material.Mud else Enum.Material.Ground)
 				soil.Name = "GrandFarmTract"
@@ -7497,15 +7505,15 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				soil:SetAttribute("BuildPlotId", info.portId .. ":farmland:" .. i)
 				soil:SetAttribute("BuildType", "farm")
 				soil:SetAttribute("BuildAuthority", "VISUAL_ONLY")
-				soil:SetAttribute("PlotHalfWidth", rural.cropWidth / 2)
+				soil:SetAttribute("PlotHalfWidth", fieldWidth / 2)
 				soil:SetAttribute("PlotHalfDepth", rural.cropDepth / 2)
 				-- 길게 뻗은 관개 수로가 넓은 경작지의 경계를 한눈에 구분해 준다.
-				local water = part(folder, Vector3.new(rural.cropWidth - 12, 0.12, 5),
+				local water = part(folder, Vector3.new(fieldWidth - 12, 0.12, 5),
 					CFrame.new(center.X, 0.30, center.Z - rural.cropDepth / 2 + 8), C(69, 131, 153), Enum.Material.Glass)
 				water.Name = "FarmIrrigationChannel"
 				water.CanCollide = false
 				water.CanQuery = false
-				fieldPlots[i] = { soil = soil, water = water, center = center, rows = {}, crop = crop, cropSize = cropSize }
+				fieldPlots[i] = { soil = soil, water = water, center = center, rows = {}, crop = crop, cropSize = cropSize, width = fieldWidth, columns = fieldColumns }
 			end
 			local missingList = {}
 			for product in missingCrops do table.insert(missingList, product) end
@@ -7553,7 +7561,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						local z = center.Z + (rz - (rows + 1) / 2) * (rural.cropDepth - 38) / rows
 						local entry = plot.rows[rz]
 						if not entry then
-							local furrow = part(folder, Vector3.new(rural.cropWidth - 18, 0.17, 5.5),
+							local furrow = part(folder, Vector3.new(plot.width - 18, 0.17, 5.5),
 								CFrame.new(center.X, 0.35, z), C(88, 62, 40), Enum.Material.Ground)
 							furrow.Name = "FarmFurrow"
 							furrow.CanCollide = false
@@ -7568,10 +7576,10 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							end
 							entry.z = z
 						end
-						for k = 1, columns do
+						for k = 1, plot.columns do
 							-- 이미 배치됐거나 전역 소품 검사에서 정리된 원본은 반복 복제하지 않는다.
 							if entry.crops[k] ~= nil and not (entry.crops[k] == false and settled and lastSettled == false) then continue end
-							local x = center.X + (k - (columns + 1) / 2) * (rural.cropWidth - 54) / (columns - 1)
+							local x = center.X + (k - (plot.columns + 1) / 2) * (plot.width - math.min(54, plot.width * 0.35)) / math.max(1, plot.columns - 1)
 							local crop = plot.crop
 							if not crop then continue end
 							local asset = "Terrain/" .. crop
@@ -7586,6 +7594,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				end
 				lastRows, lastSettled = rows, settled
 				folder:SetAttribute("GrandFarmRowsPerPlot", rows)
+				folder:SetAttribute("GrandFarmProductPlots", #fieldPlots)
 				folder:SetAttribute("PortWeatherInput", nil)
 			end
 			info.refreshFarmland(info.sim)
