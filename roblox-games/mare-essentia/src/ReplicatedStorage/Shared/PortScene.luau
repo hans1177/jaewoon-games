@@ -2953,6 +2953,7 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 						if worker.model.Parent then worker.model:Destroy() end
 					end
 					for _, model in plot.models do if model.Parent then model:Destroy() end end
+					if plot.stageModel then plot.stageModel:Destroy() end
 					for _, model in plot.props do if model.Parent then model:Destroy() end end
 					plot.mark:Destroy()
 					constructionPlots[i] = nil
@@ -3024,31 +3025,58 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 				local unfinished = tonumber(liveConstruction and liveConstruction[plot.kind]) or 0
 				local progress = tonumber(nextConstruction and nextConstruction.progress)
 				if progress == nil and unfinished > 0 then progress = builtCount / (builtCount + unfinished) end
-				local phase = math.clamp(math.floor(math.clamp(progress or 0, 0, 1) * 3 + 0.001), 0, 3)
-				if plot.phase ~= phase or plot.settled ~= settled then
-					for stage = 1, 3 do
-						local model = plot.models[stage]
-						if stage > phase then
-							if model and model.Parent then model:Destroy(); changed = true end
-							plot.models[stage] = nil
-						elseif not model or not model.Parent then
-							local spec = plot.specs[stage]
-							model = importedModel(folder, "Town", spec.asset, spec.position, spec.size, false, nil, spec.delay)
-							if model then
-								plot.models[stage] = model
-								model:SetAttribute("BuildPlotId", plot.mark:GetAttribute("BuildPlotId"))
-								model:SetAttribute("ConstructionStageModel", stage)
-								changed = true
+				local completion = math.clamp(progress or 0, 0, 1)
+				local phase = math.floor(completion * 3 + 0.001)
+				local originalPhase = if info.portId == "london" then math.floor(completion * 4) + 1 else nil
+				if plot.phase ~= phase or plot.settled ~= settled or plot.originalPhase ~= originalPhase then
+					local model = plot.stageModel
+					if originalPhase ~= plot.originalPhase or not (model and model.Parent) then
+						local asset = originalPhase and (info.portId .. "_construction_stages_" .. originalPhase)
+						model = nil
+						if asset and AssetIds["Town/" .. asset] then
+							-- 원본 5종의 지면 폭을 그대로 사용해 공정이 바뀌어도 기초가 움직이지 않게 한다.
+							local width = ({12.07, 14.58, 14.58, 14.58, 12.36})[originalPhase]
+							model = importedModel(folder, "Town", asset, plot.mark.Position, width, false)
+						end
+						if plot.stageModel then plot.stageModel:Destroy(); changed = true end
+						plot.stageModel = model
+						if model then
+							model:SetAttribute("BuildPlotId", plot.mark:GetAttribute("BuildPlotId"))
+							model:SetAttribute("ConstructionStageModel", originalPhase)
+							changed = true
+						end
+					end
+					if model then
+						for _, old in plot.models do old:Destroy(); changed = true end
+						table.clear(plot.models)
+					else
+						for stage = 1, 3 do
+							local model = plot.models[stage]
+							if stage > phase then
+								if model and model.Parent then model:Destroy(); changed = true end
+								plot.models[stage] = nil
+							elseif not model or not model.Parent then
+								local spec = plot.specs[stage]
+								model = importedModel(folder, "Town", spec.asset, spec.position, spec.size, false, nil, spec.delay)
+								if model then
+									plot.models[stage] = model
+									model:SetAttribute("BuildPlotId", plot.mark:GetAttribute("BuildPlotId"))
+									model:SetAttribute("ConstructionStageModel", stage)
+									changed = true
+								end
 							end
 						end
 					end
-					plot.phase, plot.settled = phase, settled
-					plot.mark:SetAttribute("ConstructionPhase", phase)
-					plot.mark:SetAttribute("BuildPhase", phase)
-					local placed = 0
-					for stage = 1, phase do
-						local model = plot.models[stage]
-						if model and model.Parent then placed += 1 else break end
+					plot.phase, plot.settled, plot.originalPhase = phase, settled, originalPhase
+					local visiblePhase = if model then originalPhase else phase
+					plot.mark:SetAttribute("ConstructionPhase", visiblePhase)
+					plot.mark:SetAttribute("BuildPhase", visiblePhase)
+					local placed = if model then originalPhase else 0
+					if not model then
+						for stage = 1, phase do
+							local partModel = plot.models[stage]
+							if partModel and partModel.Parent then placed += 1 else break end
+						end
 					end
 					plot.mark:SetAttribute("ConstructionPlacedPhase", placed)
 				end
