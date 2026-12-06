@@ -1596,6 +1596,8 @@ return {
 	["Terrain/village-stairs"] = 76280188613037,
 	["Terrain/wood-structure"] = 107119245034104,
 	["Terrain/wood-support"] = 108259457061538,
+	["Town/amsterdam_house_2"] = 114689478478188,
+	["Town/amsterdam_house_3"] = 111777924540805,
 	["Town/balcony-wall"] = 94337034555507,
 	["Town/balcony-wall-fence"] = 83230748928214,
 	["Town/bell-tower"] = 87124330677335,
