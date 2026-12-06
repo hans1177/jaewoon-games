@@ -2966,3 +2966,5 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `town/` | london_workshop_wool.glb | The Base Mesh·Kenney (원본); 재운게임즈 (가공) · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb |
 | `town/` | amsterdam_house_2.glb | Kenney; Tim Steer / The Base Mesh (원본); 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
 | `town/` | amsterdam_house_3.glb | Kenney; Tim Steer / The Base Mesh (원본); 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | amsterdam_yard_3.glb | Quaternius; Kenney (원본); 재운게임즈 (가공) · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
+| `town/` | havana_bld_house_row.glb | Quaternius · CC0-1.0 | https://github.com/Papyszoo/CC0-Public-Domain-Models/blob/main/packs/quaternius-piratekit/models/environment_house1/environment_house1.glb |
