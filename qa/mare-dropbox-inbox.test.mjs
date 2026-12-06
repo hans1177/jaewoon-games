@@ -416,6 +416,10 @@ test('기존 드롭박스 인입기는 본판 제작물만 전송하고 원본�
     'payloads = [(path + ".license.json", raw), (path, data)]','DROPBOX_EXPORT_REMOTE_CONFLICT',
     'if not local and not dry:', 'if path.lower() in mirrored: continue']) assert.ok(py.includes(pin),pin);
   assert.ok(wf.includes('python3 tools/devloop/dropbox_inbox.py'));
+  assert.ok(py.includes('DROPBOX_WRITE_SCOPE_REQUIRED'));
+  assert.ok(py.includes('DROPBOX_ACCESS_TOKEN_REAUTH_REQUIRED'));
+  assert.ok(py.includes('missing = [(p,b) for p,b in payloads if p.lower() not in remote]'));
+  assert.ok(!py.includes('if (path[:-4] + ".license.json").lower() in remote: continue'));
 });
 
 test('검수 대기 경관은 전송만 허용하며 기존 실제 등록 검수는 유지한다',()=>{
