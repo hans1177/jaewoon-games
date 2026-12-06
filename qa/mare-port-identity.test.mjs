@@ -683,7 +683,11 @@ test('항해 중 항구 간판과 동료 연산을 중단하고 해상 날씨 �
   assert.ok(signs.includes('bb.Parent = if adornee:IsA("BasePart") then adornee else parent'));
   for (const token of ['ViewportFrame', 'WorldModel', 'Heartbeat', 'task.defer', 'task.delay', ':Clone()']) assert.ok(!signs.includes(token), token);
   for (const token of ['animateSign', 'signAnims', 'signLoop', 'SIGN_MODELS', 'SIGN_ICONS']) assert.ok(!scene.includes(token), token);
-  assert.ok(scene.includes('sign(facilityParent, body, f.name, nil, 4, false, Vector3.new(f.pos.X, 6.5, doorZ))'));
+  assert.ok(scene.includes('sign(folder, body, f.name, nil, 4, false, Vector3.new(f.pos.X, 6.5, doorZ), entryPrompt)'));
+  assert.ok(signs.includes('bb.Enabled = pp:GetAttribute("PortPromptVisible") ~= true'));
+  assert.ok(signs.includes('bb.Destroying:Once(function() visibility:Disconnect() end)'));
+  assert.ok(scene.includes('pp.PromptShown:Connect(function() pp:SetAttribute("PortPromptVisible", true) end)'));
+  assert.ok(scene.includes('pp.PromptHidden:Connect(function() pp:SetAttribute("PortPromptVisible", false) end)'));
   assert.ok(scene.includes('pp.MaxActivationDistance = 12'));
   assert.ok(scene.includes('onFacility(tab, objectText)'));
   assert.doesNotMatch(scene, /info\.companions|followConn|local followers\s*=|"Companion_"|SetAttribute\("CompanionId"/);
