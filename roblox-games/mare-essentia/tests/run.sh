@@ -190,7 +190,7 @@ import hashlib, json, pathlib, struct, subprocess, sys, tempfile
 registrar = pathlib.Path(sys.argv[1]).resolve()
 with tempfile.TemporaryDirectory() as tmp:
     base = pathlib.Path(tmp)
-    root = base / "game"
+    root = base / "mare-essentia"
     inbox = root / "assets/inbox/Town"
     town = root / "assets/town"
     inbox.mkdir(parents=True)
@@ -268,6 +268,40 @@ with tempfile.TemporaryDirectory() as tmp:
         raise SystemExit("MARE_LONDON_UNREGISTERED_SOURCE_LEDGER_WRITE")
     if model.exists() or proof.exists() or (town / model.name).read_bytes() != data or not (town / proof.name).exists():
         raise SystemExit("MARE_LONDON_VALIDATED_SOURCE_NOT_STAGED")
+    # 기존 런던 회귀에 전체 항구의 실제 입고 선별과 부분 성공을 추가한다.
+    docs = root / "docs"
+    (docs / "ports").mkdir(parents=True)
+    (docs / "port_asset_prompts.csv").write_text(
+        "port_id,port,asset_id\namsterdam,Amsterdam,amsterdam_house_2\n", encoding="utf-8")
+    (docs / "ports/amsterdam.md").write_text(
+        "#### `amsterdam_bank_1` — bank\n#### `amsterdam_guild_1` — guild\n#### `amsterdam_workers` — workers\n",
+        encoding="utf-8")
+    def port_fixture(name, count, recorded=None):
+        target = inbox / (name + ".glb")
+        binary = make_model(count)
+        target.write_bytes(binary)
+        target.with_suffix(".glb.license.json").write_text(json.dumps(dict(meta,
+            sha256=digest(binary), bytes=len(binary), triangles=count // 3 if recorded is None else recorded)))
+        return target
+    valid = [port_fixture("amsterdam_house_2", 9), port_fixture("amsterdam_bank_1", 12)]
+    wrong = port_fixture("amsterdam_guild_1", 15, 99)
+    excluded = [port_fixture("amsterdam_workers", 18), port_fixture("amsterdam_unknown_test", 21)]
+    args = [sys.executable, "-O", str(registrar), str(root), "--kind=Town", "--port-assets"]
+    result = subprocess.run(args + ["--dry-run"], cwd=base, capture_output=True, text=True)
+    if result.returncode != 1 or "ASSET_TRIANGLE_COUNT_MISMATCH" not in result.stdout or not all(x.exists() for x in valid + [wrong] + excluded):
+        raise SystemExit("MARE_PORT_STRICT_REGRESSION: " + result.stdout + result.stderr)
+    result = subprocess.run(args + ["--allow-partial"], cwd=base, capture_output=True, text=True)
+    if result.returncode != 0 or "MARE_PORT_STAGING_PARTIAL: ready=2 rejected=2" not in result.stdout:
+        raise SystemExit("MARE_PORT_PARTIAL_REGRESSION: " + result.stdout + result.stderr)
+    for model in valid:
+        if model.exists() or model.with_suffix(".glb.license.json").exists() or not (town / model.name).is_file() or not (town / (model.name + ".license.json")).is_file():
+            raise SystemExit("MARE_PORT_VALID_SOURCE_NOT_STAGED:" + model.name)
+    for model in [wrong] + excluded:
+        if not model.is_file() or not model.with_suffix(".glb.license.json").is_file() or (town / model.name).exists():
+            raise SystemExit("MARE_PORT_REJECTED_OR_OUT_OF_SCOPE_MUTATED:" + model.name)
+    if (root / "assets/SOURCES.md").read_text():
+        raise SystemExit("MARE_PORT_UNREGISTERED_SOURCE_LEDGER_WRITE")
+print("MARE_PORT_REGISTRATION_REGRESSION=PASS")
 print("MARE_LONDON_REGISTRATION_REGRESSION=PASS")
 PY
 else
