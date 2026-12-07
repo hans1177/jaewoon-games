@@ -3042,3 +3042,5 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `town/` | veracruz_palace.glb | Kenney; Quaternius; Jaewoon Games (registered-source adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
 | `town/` | veracruz_scholar_2.glb | Kenney; Quaternius; Tim Steer / The Base Mesh; M3-org glTF conversion; Jaewoon Games (registered-source adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
 | `town/` | veracruz_scholar_3.glb | Kenney; Quaternius; Tim Steer / The Base Mesh; M3-org glTF conversion; Jaewoon Games (registered-source adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | veracruz_tavern_1.glb | Kenney; Tim Steer / The Base Mesh; M3-org glTF conversion; Jaewoon Games (architectural adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | veracruz_workshop_silver.glb | Original CC0 authors; Jaewoon Games (architectural adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
