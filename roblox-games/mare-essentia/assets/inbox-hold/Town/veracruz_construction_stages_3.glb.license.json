@@ -26,11 +26,11 @@
       "license": "CC0-1.0"
     }
   ],
-  "modification": "Same foundation and scaffold, local half-height masonry walls with open doorway.",
-  "sha256": "1e9aa273486676653d3b1264fd5deb622073fa1cc4462525352535ee581f8ed1",
-  "bytes": 43584,
-  "triangles": 1022,
-  "sceneTriangles": 1022,
+  "modification": "Same foundation and scaffold, local half-height masonry walls with open doorway. Subsequent repair: removed exactly ten named scaffold posts, planks and braces from the building stage; separate construction kit preserved. All remaining geometry, foundation transforms, materials and textures unchanged.",
+  "sha256": "e2e268139590cad00c4ec85f9e55c12e582c00712db2577eba9f93af54b5223b",
+  "bytes": 31644,
+  "triangles": 902,
+  "sceneTriangles": 902,
   "portId": "veracruz",
   "modelRole": "construction_stages_3",
   "stage": 1,
@@ -40,21 +40,24 @@
   "nativeVisualQa": "UNVERIFIED",
   "missingRequiredDetails": [
     "Native visual and historical fit, PBR maps, access/collision and mobile performance",
-    "Actual registration, game binding (currently London-only), construction progress and deployment"
+    "Actual registration, game binding, construction progress and deployment",
+    "Separate scaffold placement and identical foundation scale in Studio need verification"
   ],
   "sourceRevision": "0ba4d3025ba2a45d508c09bec3fcfd0c581256e6",
   "sourceUniverseId": "10775310508",
   "staticBounds": {
     "min": [
-      -7.29000037947252,
+      -6.035000687190268,
       0,
       -4.575000882729089
     ],
     "max": [
-      7.29000037947252,
-      5.320000171661377,
+      6.035000687190795,
+      3.62,
       4.575000923856294
     ]
   },
-  "validation": "GLB_STRUCTURE_FINITE_POSITIONS_SCENE_TRIANGLES_VERIFIED"
+  "validation": "GLB_STRUCTURE_FINITE_POSITIONS_SCENE_TRIANGLES_FOUNDATION_AND_SCAFFOLD_SEPARATION_VERIFIED",
+  "previousCandidateSha256": "1e9aa273486676653d3b1264fd5deb622073fa1cc4462525352535ee581f8ed1",
+  "repairBaseRevision": "b1c1d3c3e76b9517fd40b21091c80f14b8a3129f"
 }
