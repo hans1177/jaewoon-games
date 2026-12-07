@@ -1931,6 +1931,7 @@ return {
 	["Town/veracruz_bld_watchtower"] = 125335065950416,
 	["Town/veracruz_bld_well"] = 71851900801935,
 	["Town/veracruz_construction_kit"] = 77142162286862,
+	["Town/veracruz_construction_stages_1"] = 115729231695588,
 	["Town/veracruz_tavern_3"] = 110793198777925,
 	["Town/veracruz_trade_1"] = 115719412132461,
 	["Town/veracruz_trade_3"] = 94020775965470,
