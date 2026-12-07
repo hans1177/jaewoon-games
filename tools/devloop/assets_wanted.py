@@ -3652,11 +3652,30 @@ def render_animal_review_candidates(report, out):
     pending_scene = next(iter(pending_scenes), None)
     if pending_scene is not None:
         selected.append(pending_scene)
+    # [무료 한도 복구] 기존 항구 로컬 모델 준비가 실제 확인된 회차에서만
+    # 외부 무료 한도에 막혔던 자리 하나를 독립적인 항구 완성품 검수로 돌린다.
+    # 전체 3자리, 기존 동물 수리/재시도 1자리 및 모든 시각 승인 조건을 유지한다.
+    extra_port_scene = None
+    if (last.get("sourceVisualObservationState") == "FREE_VISION_QUOTA_RETRY_REQUIRED"
+            and os.environ.get("MARE_DERIVED_PORT_VISION_MODEL") == "qwen3-vl:2b-instruct"
+            and pending_scene is not None and pending_scene.get("derivedPortModel") is True):
+        eligible = [row for row in pending_scenes if row not in selected and row not in deferred
+                    and row.get("sceneKind") == "Town" and row.get("derivedPortModel") is True
+                    and row.get("sourceProvenanceVerified") is True
+                    and row.get("regionalAdaptationRequired") is not True]
+        # 신규·오래 기다린 원본부터. 이전 렌더 기록은 순서에만 사용하고 승인으로 쓰지 않는다.
+        eligible.sort(key=lambda row: int(row.get("lastSourcePreview", {}).get("runId") or "0"))
+        if eligible:
+            extra_port_scene = eligible[0]
+            selected.append(extra_port_scene)
+            print("MARE_LOCAL_PORT_QUOTA_RECOVERY_SLOT", extra_port_scene["name"])
+    reserve_animal = extra_port_scene is not None and any(
+        not row.get("sceneKind") and row not in deferred for row in ordered)
     for pool, limit in ((quality, 1), (retry, 1), (preferred, 1), (fresh, 3), (retry, 3), (ordered, 3)):
         for row in pool:
             if len(selected) >= 3 or limit <= 0:
                 break
-            if row.get("sceneKind") and row not in pending_scenes:
+            if row.get("sceneKind") and (row not in pending_scenes or reserve_animal):
                 continue
             if row not in selected and row not in deferred:
                 selected.append(row)
