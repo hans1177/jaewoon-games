@@ -1924,6 +1924,8 @@ return {
 	["Town/veracruz_bld_smithy"] = 101287938936026,
 	["Town/veracruz_bld_suburb"] = 103316700167791,
 	["Town/veracruz_bld_temple"] = 107257577693683,
+	["Town/veracruz_bld_theater"] = 128777329747451,
+	["Town/veracruz_bld_town_hall"] = 139481039290157,
 	["Town/veracruz_bld_warehouse"] = 77014392495689,
 	["Town/veracruz_bld_watchtower"] = 125335065950416,
 	["Town/veracruz_tavern_3"] = 110793198777925,
