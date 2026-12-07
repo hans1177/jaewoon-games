@@ -1732,6 +1732,99 @@ def verify_generated_wonder_source(data, proof):
     return True
 
 
+def verify_3dassets_source(data, proof, source_row):
+    # 원본 바이트와 공식 메타데이터만 검증한다. 양자화된 메시의 실제 시각/형상 검수는 별도다.
+    allowed = {
+        "3dassets-balance-scale": ("20814", "trading-post-and-barter-market-balance-scale-d04e210b", 67508, 1372,
+                                   ["Town/veracruz_trade_1", "Town/veracruz_workshop_silver"]),
+        "3dassets-prickly-pear": ("37097", "greek-island-village-and-harbour-prickly-pear-20255a64", 122584, 1200,
+                                  ["Town/veracruz_workshop_cochineal"]),
+    }
+    source_id = proof.get("sourceId")
+    if source_id not in allowed:
+        raise ValueError("MARE_3DASSETS_ID")
+    asset_id, slug, size, triangles, targets = allowed[source_id]
+    page = "https://3dassets.dev/assets/" + slug
+    url = "https://cdn.3dassets.dev/assets/" + asset_id + "/v1/model.glb"
+    api = "https://3dassets.dev/api/v1/assets/" + slug
+    if (source_row.get("id") != source_id or source_row.get("sourceUrl") != page
+            or source_row.get("downloadUrl") != url or source_row.get("licenseEvidenceUrl") != page
+            or source_row.get("license") != "CC0-1.0" or source_row.get("creator") != "3D Assets (AI-generated)"
+            or "ROBLOX" not in source_row.get("platformTargets", [])
+            or any(source_row.get(k) is not True for k in ("aiGenerated", "commercialUseAllowed", "rawRedistributionAllowed", "derivativesAllowed", "freeEditionOnly", "automaticAcquisitionWhenSelected"))
+            or any(source_row.get(k) is not False for k in ("paidResourceRequired", "prefetchAllowed", "speculativeDownloadAllowed"))
+            or any(source_row.get(k) for k in ("gameUseForbidden", "securityBlocked", "quarantined"))):
+        raise ValueError("MARE_3DASSETS_POLICY")
+    chosen = proof.get("candidateTargetIds")
+    snapshot = proof.get("publisherMetadata")
+    if (proof.get("sourceAcquisition") != "3DASSETS_GENERATED_PROP_HELD_ONLY"
+            or proof.get("publisherAssetId") != asset_id or proof.get("source") != url
+            or proof.get("sourcePage") != page or proof.get("licenseEvidenceUrl") != page
+            or proof.get("metadataSource") != api or proof.get("author") != "3D Assets"
+            or proof.get("license") != "CC0-1.0" or not isinstance(chosen, list) or not chosen
+            or chosen != sorted(set(chosen)) or not set(chosen).issubset(targets)
+            or any(proof.get(k) is not True for k in ("aiGenerated", "commercialUseAllowed", "redistributionAllowed", "regionalAdaptationRequired"))
+            or any(proof.get(k) is not False for k in ("registrationApproved", "historicalFitVerified", "visualQualityApproved", "actualRobloxRuntimeVerified"))
+            or not isinstance(snapshot, str) or not 0 < len(snapshot.encode("utf-8")) <= 64_000
+            or proof.get("publisherMetadataSha256") != hashlib.sha256(snapshot.encode("utf-8")).hexdigest()
+            or len(data) != size or proof.get("bytes") != size
+            or proof.get("sourceSha256") != hashlib.sha256(data).hexdigest()
+            or (source_row.get("downloadSha256") and source_row["downloadSha256"] != proof["sourceSha256"])):
+        raise ValueError("MARE_3DASSETS_PROOF")
+    meta = json.loads(snapshot)["data"]
+    stats = meta["stats"]
+    if (meta.get("id") != asset_id or meta.get("slug") != slug or meta.get("status") != "published"
+            or meta.get("url") != page or meta.get("cdnUrl") != url or meta.get("aiGenerated") is not True
+            or meta.get("contributor", {}).get("username") != "3dassets"
+            or meta.get("contributor", {}).get("name") != "3D Assets"
+            or meta.get("license", {}).get("slug") != "cc0-1.0"
+            or meta.get("license", {}).get("url") != "https://creativecommons.org/publicdomain/zero/1.0/"
+            or stats.get("fileSize") != size or stats.get("triangles") != triangles
+            or stats.get("animations") != [] or not isinstance(meta.get("aiModel"), str)
+            or not meta["aiModel"] or proof.get("aiModel") != meta["aiModel"]):
+        raise ValueError("MARE_3DASSETS_METADATA")
+    if (data[:4] != b"glTF" or struct.unpack_from("<II", data, 4) != (2, len(data)) or data[16:20] != b"JSON"):
+        raise ValueError("MARE_3DASSETS_GLB")
+    end = 20 + struct.unpack_from("<I", data, 12)[0]
+    if (end % 4 or end < 24 or end + 8 > len(data) or data[end+4:end+8] != b"BIN\x00"
+            or end + 8 + struct.unpack_from("<I", data, end)[0] != len(data)):
+        raise ValueError("MARE_3DASSETS_CHUNKS")
+    model = json.loads(data[20:end])
+    buffers = model.get("buffers", [])
+    if (model.get("asset", {}).get("version") != "2.0" or len(buffers) != 1
+            or "uri" in buffers[0] or not 0 < buffers[0]["byteLength"] <= len(data)-end-8
+            or len(data)-end-8-buffers[0]["byteLength"] > 3 or model.get("skins") or model.get("animations")
+            or not model.get("meshes") or not set(model.get("extensionsRequired", [])).issubset({"KHR_mesh_quantization", "EXT_texture_webp"})):
+        raise ValueError("MARE_3DASSETS_BUFFER")
+    views = model.get("bufferViews", [])
+    for view in views:
+        start, length = view.get("byteOffset", 0), view.get("byteLength")
+        if (view.get("buffer") != 0 or type(start) is not int or type(length) is not int
+                or start < 0 or length <= 0 or start+length > buffers[0]["byteLength"]):
+            raise ValueError("MARE_3DASSETS_VIEW")
+    if any("uri" in image or type(image.get("bufferView")) is not int or not 0 <= image["bufferView"] < len(views)
+           for image in model.get("images", [])):
+        raise ValueError("MARE_3DASSETS_EXTERNAL_IMAGE")
+    accessors = model.get("accessors", [])
+    actual_triangles = 0
+    for mesh in model["meshes"]:
+        for primitive in mesh["primitives"]:
+            position = primitive["attributes"]["POSITION"]
+            index = primitive.get("indices", position)
+            if (primitive.get("mode", 4) != 4 or type(position) is not int or type(index) is not int
+                    or not 0 <= position < len(accessors) or not 0 <= index < len(accessors)):
+                raise ValueError("MARE_3DASSETS_PRIMITIVE")
+            pos, indices = accessors[position], accessors[index]
+            count = indices.get("count")
+            if (pos.get("type") != "VEC3" or type(count) is not int or not 0 < count <= 300_000 or count % 3
+                    or (index != position and (indices.get("type") != "SCALAR" or indices.get("componentType") not in (5121, 5123, 5125)))):
+                raise ValueError("MARE_3DASSETS_TRIANGLES")
+            actual_triangles += count//3
+    if actual_triangles != triangles or proof.get("triangles") != triangles:
+        raise ValueError("MARE_3DASSETS_TRIANGLE_COUNT")
+    return True
+
+
 def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked_hashes, registry, seen):
     # 정확한 항구 창고·시장 소품 수요에 한해서만 제작자 원본을 수급한다.
     targets = sorted("Town/" + key for key, kind in scene_targets.items()
@@ -1757,7 +1850,32 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
                             if kind == "Terrain" and re.fullmatch(r"field_(?:bangkok_temples|madras_temple|ningbo_temple)", key))
     harbour_targets = sorted("Town/" + key for key, kind in scene_targets.items()
                               if kind == "Town" and re.search(r"_bld_(?:dock|warehouse)$", key))
-    if not (targets or china_targets or lantern_targets or africa_targets or desert_targets or fortress_targets or europe_targets or nordic_targets or temple_targets or harbour_targets):
+    # 등록 건축도 증빙에 실제 부족 세부 원본이 남아 있으면 기존 보완 수요로 취급한다.
+    detail_targets = {}
+    if any(arg.startswith("--source-only-report=") for arg in sys.argv):
+        for source_id, details in (
+            ("3dassets-balance-scale", (("veracruz_trade_1", "physical merchant balance scale"), ("veracruz_workshop_silver", "Verified scale"))),
+            ("3dassets-prickly-pear", (("veracruz_workshop_cochineal", "Exact nopal species"),)),
+        ):
+            chosen = []
+            for target, marker in details:
+                key = "Town/" + target
+                model_path = os.path.join(root, "assets", "town", target + ".glb")
+                proof_path = model_path + ".license.json"
+                try:
+                    if any(os.path.islink(p) or p in blocked_paths for p in (model_path, proof_path)) or not 0 < os.path.getsize(model_path) <= 20_000_000:
+                        continue
+                    proof = read_json(proof_path)
+                    with open(model_path, "rb") as f:
+                        digest = hashlib.sha256(f.read(20_000_001)).hexdigest()
+                    if (registry.get(key, {}).get("sourceSha256") == digest == proof.get("sourceSha256")
+                            and digest not in blocked_hashes and any(marker.lower() in s.lower() for s in proof.get("missingRequiredDetails", []) if isinstance(s, str))):
+                        chosen.append(key)
+                except (OSError, ValueError, TypeError, AttributeError):
+                    continue
+            if chosen:
+                detail_targets[source_id] = sorted(chosen)
+    if not (targets or china_targets or lantern_targets or africa_targets or desert_targets or fortress_targets or europe_targets or nordic_targets or temple_targets or harbour_targets or detail_targets):
         return
     sources = report.setdefault("officialSceneSources", {})
     # 이미 확보한 공식 원본은 슬롯·파일명이 바뀌어도 다시 받지 않는다.
@@ -1820,6 +1938,105 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
             except (OSError, ValueError, TypeError, AttributeError):
                 continue
     report["officialSourceDedupe"] = {"knownSourceUrls":len(existing_urls), "knownSourceHashes":len(existing_hashes)}
+    # 기존 정기 원본 확보에서 한 회차 최대 한 개의 명시된 공방 세부 소품만 수집한다.
+    # 공식 JSON과 버전 고정 GLB만 요청하고, 전체 기존 3건 한도와 보류 원장을 공유한다.
+    if detail_targets:
+        import http.client
+        try:
+            catalog = read_json("company-asset-library.json")["externalSources"]
+        except (OSError, ValueError, KeyError, TypeError):
+            catalog = []
+        for source_id, asset_id, slug, size, triangles in (
+            ("3dassets-balance-scale", "20814", "trading-post-and-barter-market-balance-scale-d04e210b", 67508, 1372),
+            ("3dassets-prickly-pear", "37097", "greek-island-village-and-harbour-prickly-pear-20255a64", 122584, 1200),
+        ):
+            if source_id not in detail_targets:
+                continue
+            directory = os.path.join(root, "assets", "inbox-hold", "Town")
+            source = os.path.join(directory, source_id + ".glb")
+            proof_path = source + ".license.json"
+            page = "https://3dassets.dev/assets/" + slug
+            url = "https://cdn.3dassets.dev/assets/" + asset_id + "/v1/model.glb"
+            api = "https://3dassets.dev/api/v1/assets/" + slug
+            try:
+                row = next(x for x in catalog if x.get("id") == source_id)
+                if (any(os.path.islink(p) or p in blocked_paths for p in (directory, os.path.dirname(directory), source, proof_path))
+                        or row.get("sourceUrl") != page or row.get("downloadUrl") != url or row.get("licenseEvidenceUrl") != page
+                        or row.get("license") != "CC0-1.0" or row.get("creator") != "3D Assets (AI-generated)"
+                        or "ROBLOX" not in row.get("platformTargets", [])
+                        or any(row.get(k) is not True for k in ("aiGenerated", "commercialUseAllowed", "rawRedistributionAllowed", "derivativesAllowed", "freeEditionOnly", "automaticAcquisitionWhenSelected"))
+                        or any(row.get(k) is not False for k in ("paidResourceRequired", "prefetchAllowed", "speculativeDownloadAllowed"))
+                        or any(row.get(k) for k in ("gameUseForbidden", "securityBlocked", "quarantined"))):
+                    raise ValueError("MARE_3DASSETS_POLICY")
+                if os.path.lexists(source) or os.path.lexists(proof_path):
+                    if os.path.getsize(source) != size:
+                        raise ValueError("MARE_3DASSETS_SIZE")
+                    with open(source, "rb") as f:
+                        data = f.read(size+1)
+                    proof = read_json(proof_path)
+                    verify_3dassets_source(data, proof, row)
+                    if proof["sourceSha256"] in blocked_hashes:
+                        raise ValueError("MARE_3DASSETS_BLOCKED")
+                else:
+                    if page in existing_urls or url in existing_urls or report["downloadAttempts"] >= 3:
+                        continue
+                    report["downloadAttempts"] += 1
+                    responses = []
+                    for host, request_path, limit in (("3dassets.dev", "/api/v1/assets/"+slug, 64_000),
+                                                       ("cdn.3dassets.dev", "/assets/"+asset_id+"/v1/model.glb", size)):
+                        conn = http.client.HTTPSConnection(host, timeout=25)
+                        try:
+                            conn.request("GET", request_path, headers={"User-Agent":"Mare-CC0-source-discovery/1.0", "Accept-Encoding":"identity"})
+                            response = conn.getresponse()
+                            if response.status != 200:
+                                raise ValueError("MARE_3DASSETS_HTTP")
+                            body = response.read(limit+1)
+                            if not 0 < len(body) <= limit:
+                                raise ValueError("MARE_3DASSETS_BYTES")
+                            responses.append(body)
+                            if len(responses) == 1:
+                                meta = json.loads(body)["data"]
+                                if (meta.get("id") != asset_id or meta.get("slug") != slug or meta.get("url") != page
+                                        or meta.get("cdnUrl") != url or meta.get("status") != "published" or meta.get("aiGenerated") is not True
+                                        or meta.get("license", {}).get("slug") != "cc0-1.0"
+                                        or meta.get("license", {}).get("url") != "https://creativecommons.org/publicdomain/zero/1.0/"
+                                        or meta.get("contributor", {}).get("username") != "3dassets"
+                                        or meta.get("stats", {}).get("fileSize") != size or meta.get("stats", {}).get("triangles") != triangles):
+                                    raise ValueError("MARE_3DASSETS_METADATA")
+                        finally:
+                            conn.close()
+                    snapshot, data = responses
+                    digest = hashlib.sha256(data).hexdigest()
+                    if digest in blocked_hashes or digest in existing_hashes or digest in seen:
+                        raise ValueError("MARE_3DASSETS_DUPLICATE_OR_BLOCKED")
+                    proof = {"sourceId":source_id,"publisherAssetId":asset_id,"sourceAcquisition":"3DASSETS_GENERATED_PROP_HELD_ONLY",
+                             "source":url,"sourcePage":page,"licenseEvidenceUrl":page,"metadataSource":api,
+                             "publisherMetadata":snapshot.decode("utf-8"),"publisherMetadataSha256":hashlib.sha256(snapshot).hexdigest(),
+                             "author":"3D Assets","license":"CC0-1.0","aiGenerated":True,"aiModel":meta["aiModel"],
+                             "commercialUseAllowed":True,"redistributionAllowed":True,"regionalAdaptationRequired":True,
+                             "bytes":len(data),"sourceSha256":digest,"triangles":triangles,"candidateTargetIds":detail_targets[source_id],
+                             "registrationApproved":False,"historicalFitVerified":False,"visualQualityApproved":False,"actualRobloxRuntimeVerified":False}
+                    verify_3dassets_source(data, proof, row)
+                    os.makedirs(directory, exist_ok=True)
+                    with open(source, "xb") as f:
+                        f.write(data)
+                    with open(proof_path, "x", encoding="utf-8") as f:
+                        json.dump(proof, f, indent=2, ensure_ascii=False)
+                        f.write("\n")
+                    seen.add(digest)
+                    report["newOriginals"].append(source)
+                    print("MARE_3DASSETS_ORIGINAL_HELD", source_id, digest)
+                    sources[source_id] = {"state":"HELD_SOURCE_BYTES_VERIFIED","source":source,"sourceSha256":digest,
+                                          "candidateTargetIds":proof["candidateTargetIds"],"registrationApproved":False}
+                    break
+                sources[source_id] = {"state":"HELD_SOURCE_BYTES_VERIFIED","source":source,"sourceSha256":proof["sourceSha256"],
+                                      "candidateTargetIds":proof["candidateTargetIds"],"registrationApproved":False}
+            except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, StopIteration, struct.error, http.client.HTTPException) as error:
+                sources[source_id] = {"state":"SOURCE_RETRY_OR_UNVERIFIED","registrationApproved":False}
+                print("MARE_3DASSETS_SOURCE_RETRY", source_id, type(error).__name__)
+                # 한 후보의 실패가 다른 명시 수요를 영구 차단하지 않도록 기존 전체 상한 안에서 순환한다.
+                continue
+
     # 공용 ambientCG 원본은 동일 체크아웃에서 검증해 재사용하고 재다운로드하지 않는다.
     # 해당 원본은 재질 후보일 뿐 메시·UV 적용/등록 승인이 아니다.
     manifest = {}
