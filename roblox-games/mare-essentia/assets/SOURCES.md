@@ -2992,3 +2992,5 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `town/` | veracruz_bld_watchtower.glb | Kenney (original); Jaewoon Games (assembly) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
 | `town/` | veracruz_bld_hospital.glb | Kenney (approved original chain); Jaewoon Games (architectural adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
 | `town/` | veracruz_bld_fort_wall.glb | Kenney; Quaternius; Jaewoon Games (architectural adaptation) · CC0-1.0 | https://kenney.nl/assets/castle-kit |
+| `town/` | london_landmark_full.glb | The Base Mesh·Kenney (원본); 재운게임즈 (가공) · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb |
+| `town/` | veracruz_bld_library.glb | Kenney; Quaternius; Jaewoon Games (architectural adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
