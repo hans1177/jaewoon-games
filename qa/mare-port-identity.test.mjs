@@ -1047,3 +1047,26 @@ test('암스테르담과 리스본의 방문 시설은 각 항구의 고정 필�
     assert.equal(new Set(Object.values(actual)).size, 7);
   }
 });
+
+
+test('베라크루스 공사 주민은 기존 4명 동선·직군별 등록 도구와 작업복만 사용한다', () => {
+  const pose = fs.readFileSync(root + 'src/ReplicatedStorage/Shared/Pose.luau', 'utf8');
+  const assets = JSON.parse(fs.readFileSync(root + 'assets-registered.json', 'utf8')).assets;
+  const crew = scene.split('local firstWorker = #walkers + 1')[1].split('for worker = firstWorker, #walkers do')[0];
+  const scoped = crew.split('if info.portId == "veracruz" then')[1].split('else')[0];
+  assert.equal((scoped.match(/\bstay\(/g) || []).length, 3);
+  assert.equal((scoped.match(/\bpath\(/g) || []).length, 1);
+  for (const [job, activity, profile] of [['foreman','read','artisan'], ['carpenter','saw','artisan'], ['mason','hammer','worker'], ['porter','carry','worker']]) {
+    assert.ok(scoped.includes('"' + activity + '"'));
+    assert.ok(scoped.includes('profession = "construction_' + job + '"'));
+    assert.ok(pose.includes('construction_' + job + ' = "' + profile + '"'));
+  }
+  for (const key of ['People/cc0_scroll', 'Relics/saw', 'Relics/hammer', 'Cargo/resource-stone', 'People/outfit_apron', 'People/outfit_vest']) {
+    assert.equal(assets[key]?.license, 'CC0-1.0', key);
+    assert.equal(assets[key]?.usePermissionGranted, true, key);
+  }
+  assert.ok(scene.includes('t.job == "construction_foreman" and t.kind == "read"'));
+  assert.ok(scene.includes('t.job == "construction_carpenter" and t.kind == "saw"'));
+  assert.ok(pose.includes('culture == "colonial" and model:GetAttribute("AppearancePortId") == "veracruz"'));
+  assert.ok(crew.includes('if k == 2 then "stoop" else "hammer"'));
+});
