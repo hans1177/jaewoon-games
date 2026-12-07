@@ -3085,22 +3085,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "5bbed036e05d94722e74ca934313682dcbe7cbc160127966ffb3192504a1942a",
+       "sha256": "0cffd04b036cbc2331a2c2f5628c7612dd3a66b398e2c9caccb04a0a4ff7ff64",
        "bytes": 235575
       },
       {
        "name": "rear.png",
-       "sha256": "5efc0ed5611ca87895ac171196ba40ca12f35cb4c2abdfe888121fd6b1f00d08",
+       "sha256": "a370af394de8c93181f87800341df57fde1b7ebe43301f193bca4ebb8802d502",
        "bytes": 244280
       },
       {
        "name": "side.png",
-       "sha256": "c0ca0f3eba19e173255dd5c52ed21b8803d5cb222e707e4bfb34d79ae35db6a8",
+       "sha256": "7ae351adb5d1b8049ff457bf0622c21d2532d74b3b8c97593e10278495cc1702",
        "bytes": 238485
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "47932659856",
+     "runId": "47937144259",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3119,14 +3119,11 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "31b49765416b9b3100b7038371401f40b8afec21",
+     "sourceRevision": "2c326171fcab3c338676682233aadecc35ca3a21",
      "sourceMemberSha256": "72fed180b8a909ee24bc17751ac427a7de76e232a997f1cc8bd5ba1870d9b986",
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT",
-     "httpStatuses": [
-      429
-     ]
+     "failureReason": "FREE_QUOTA_LIMIT"
     },
     "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
@@ -3382,22 +3379,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "b790f782b539a8fbe493b213bbd83be1d0527d43598582451f9de66abd184c55",
+       "sha256": "277c3bfabc7855ac5460d89b69b9a2178ae129b46c88a3efe644b72d370b65fd",
        "bytes": 245616
       },
       {
        "name": "rear.png",
-       "sha256": "a8c964336477b3b54c985894cf7ac0fd7bc9bcda516811fe721270ac07f99af3",
+       "sha256": "411beb495bec8310a580095d66689274a11778dc11ccfa3c6b9219214349ef38",
        "bytes": 239317
       },
       {
        "name": "side.png",
-       "sha256": "0d60dc826a102086b326008ce3fe2578c1fcfa83344e495cf7316a99da1270b2",
+       "sha256": "d15809a38c8b095971e9c470b682dcc797a0f673c751b263d402eff07e9a26ef",
        "bytes": 239532
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "47932659856",
+     "runId": "47937144259",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3413,22 +3410,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "a0fb2d4d309b1ce9d910fba64246e0e22d7a75fea44184c4c6b204618895d748",
+       "sha256": "f830bc329e75cc0e41f4c4b1d3baedf06177f5a0e4173e49fbea516c7d06becf",
        "bytes": 259642
       },
       {
        "name": "rear.png",
-       "sha256": "7d9c7ee646133cfb4015f1483bdcc166d3116af83396ba9dfd0fe48764deb3c7",
+       "sha256": "e00b7e1e23c6b7deb6ba81fd68fd8db88d359d6651e64c40d8007c53a8f93367",
        "bytes": 250792
       },
       {
        "name": "side.png",
-       "sha256": "035abbd6131e6156e0d2d9bcfe708b545535a4e0364bf9b830e0283727c30e95",
+       "sha256": "eeb009305bc5965d1d9f940ade4c190f8ca5653dccefc5b015b2bd96b6aba039",
        "bytes": 249441
       }
      ],
      "originalPreserved": true,
-     "runId": "47932659856",
+     "runId": "47937144259",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3455,31 +3452,17 @@
      "mobileGeometryWithinBudget": false
     },
     "lastQualityComparison": {
-     "state": "QUALITY_COMPARISON_REPAIR_REQUIRED",
-     "sourceRevision": "31b49765416b9b3100b7038371401f40b8afec21",
+     "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
+     "sourceRevision": "2c326171fcab3c338676682233aadecc35ca3a21",
      "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
      "candidateSha256": "5f3b059d8ba399ab9a37a15f5120e601d48225e32d914792d3d8ed995c8823d2",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false,
-     "provider": "gemini:gemini-3.6-flash",
-     "sourceFrameSha256": [
-      "b790f782b539a8fbe493b213bbd83be1d0527d43598582451f9de66abd184c55",
-      "a8c964336477b3b54c985894cf7ac0fd7bc9bcda516811fe721270ac07f99af3",
-      "0d60dc826a102086b326008ce3fe2578c1fcfa83344e495cf7316a99da1270b2"
-     ],
-     "candidateFrameSha256": [
-      "a0fb2d4d309b1ce9d910fba64246e0e22d7a75fea44184c4c6b204618895d748",
-      "7d9c7ee646133cfb4015f1483bdcc166d3116af83396ba9dfd0fe48764deb3c7",
-      "035abbd6131e6156e0d2d9bcfe708b545535a4e0364bf9b830e0283727c30e95"
-     ],
-     "responseSha256": "dba6ebcf4315e0370c04091555aa48ca2510dcf41e5b58237759d6af3af180dc",
-     "speciesPreserved": true,
-     "silhouettePreserved": false,
-     "materialsPreserved": false,
-     "visibleQualityImproved": false,
-     "contentSafe": true,
-     "uncertain": false
+     "failureReason": "FREE_QUOTA_LIMIT",
+     "httpStatuses": [
+      429
+     ]
     },
     "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
@@ -37397,46 +37380,6 @@
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
    {
-    "name": "havana_stall_sugar",
-    "sceneKind": "Town",
-    "targets": [
-     "Town/havana_stall_sugar"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_stall_sugar.glb",
-    "directModel": true,
-    "derivedPortModel": true,
-    "sourceProofSha256": "885154a65474586b9304101638200ae4b9e8131c0c2085380f8b4b4d0f88a295",
-    "portBriefPath": "roblox-games/mare-essentia/docs/ports/havana.md",
-    "portBriefSha256": "11de0ac986f336b9102d2b1781b60750895a36a5fb828f92c8377a722763ce72",
-    "modelMembers": [
-     {
-      "member": "havana_stall_sugar.glb",
-      "format": "GLB",
-      "bytes": 55608,
-      "sha256": "6e112eab8a6e9f2e580d88901aae206701efea7cdae4b8bb71be707f9ba2961e"
-     }
-    ],
-    "sourceSha256": "6e112eab8a6e9f2e580d88901aae206701efea7cdae4b8bb71be707f9ba2961e",
-    "bytes": 55608,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
-    "geometry": {
-     "triangles": 368,
-     "jointCount": 0,
-     "animationCount": 0,
-     "mobileGeometryWithinBudget": false,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "regionalAdaptationRequired": false,
-    "sourceProvenanceVerified": true,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
-   },
-   {
     "name": "havana_workshop_sugar",
     "sceneKind": "Town",
     "targets": [
@@ -38024,22 +37967,37 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "47935574165",
+   "runId": "47937144259",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": null,
-   "sceneDatasetSources": {},
+   "sceneDatasetSources": {
+    "iberia_house_1": "NO_CC0_DATASET_MATCH",
+    "france_house_1": "NO_CC0_DATASET_MATCH",
+    "hanse_house_1": "NO_CC0_DATASET_MATCH"
+   },
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,
    "scenePublisherRoleCandidates": 0,
-   "downloadAttempts": 3,
-   "newOriginalCount": 1,
-   "sourcePreviewState": "BLENDER_PREFLIGHT_RETRY_REQUIRED",
-   "sceneRenderedCount": 0,
-   "renderedCount": 0,
+   "downloadAttempts": 2,
+   "newOriginalCount": 0,
+   "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
+   "sceneRenderedCount": 1,
+   "renderedCount": 2,
    "renderFailures": [],
-   "deferredTextureOriginals": [],
+   "deferredTextureOriginals": [
+    {
+     "name": "hippo",
+     "reason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
+    }
+   ],
    "registrationApproved": false,
-   "nativeRuntimeVerified": false
+   "nativeRuntimeVerified": false,
+   "sourceVisualObservationState": "FREE_VISION_QUOTA_RETRY_REQUIRED",
+   "visualObservationCount": 0,
+   "sceneVisualObservationCount": 0,
+   "visionRoute": "VERIFIED_FREE",
+   "localVisionState": "MODEL_NOT_CONFIGURED",
+   "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
   },
   "sourcePreviewState": "NOT_REQUESTED"
  }
