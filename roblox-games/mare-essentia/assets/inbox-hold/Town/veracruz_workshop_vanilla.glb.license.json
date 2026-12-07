@@ -42,20 +42,40 @@
       "originalUrl": "https://kenney.nl/assets/survival-kit",
       "license": "CC0-1.0",
       "author": "Kenney; Jaewoon Games (where adapted)"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz-sorting-tray-source.glb",
+      "sha256": "9516b30126d2c635606975fcb4ef66c13f3da797eab56481d78d07e10ad32729",
+      "gitBlobSha1": "a6ed339e8877292eb2d7f031a8f5c8a482a1cce5",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/metal_tray/metal_tray.glb",
+      "license": "CC0-1.0",
+      "author": "Tim Steer / The Base Mesh; glTF conversion M3-org",
+      "sourceRevision": "2b944200d24c8a7caf698257a3047619d3ab9268",
+      "sourceLicense": "https://github.com/M3-org/base-meshes/blob/2b944200d24c8a7caf698257a3047619d3ab9268/LICENSE"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz-storage-basket-source.glb",
+      "sha256": "a86f31e6ec7bd7a9b25159e084cabd77265ab7181a75a07046c94dabc8fdbe01",
+      "gitBlobSha1": "a79f0e61b23ba71b24529f81f5f805ed88223f77",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/storage_basket_02/storage_basket_02.glb",
+      "license": "CC0-1.0",
+      "author": "Tim Steer / The Base Mesh; glTF conversion M3-org",
+      "sourceRevision": "2b944200d24c8a7caf698257a3047619d3ab9268",
+      "sourceLicense": "https://github.com/M3-org/base-meshes/blob/2b944200d24c8a7caf698257a3047619d3ab9268/LICENSE"
     }
   ],
-  "modification": "Covered curing shed and separated sweat-box working yard; verified registered CC0 mesh/texture reuse, resized and spatially arranged; no specialty crop represented by substitute objects.",
-  "sha256": "3c10b1413e5f4b75645cf0a23ac483eab5fdc8fe3f214a094fbd2fc604e0243a",
-  "bytes": 235180,
-  "triangles": 2784,
-  "sceneTriangles": 2784,
+  "modification": "Covered curing shed and separated sweat-box working yard; verified registered CC0 mesh/texture reuse, resized and spatially arranged; no specialty crop represented by substitute objects. Added two resized, recolored artist-authored metal tray candidates on the existing platforms and two storage basket candidates alongside the boxes. Existing geometry and roots unchanged. No crop substitution.",
+  "sha256": "ef7e450ca00a231809d004890c9c755b1e51109db8661d6fb24e43a7f229a166",
+  "bytes": 289400,
+  "triangles": 6000,
+  "sceneTriangles": 6000,
   "portId": "veracruz",
   "modelRole": "workshop_vanilla",
   "stage": 3,
   "historicalReplicaClaim": false,
   "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
   "nativeVisualQa": "UNVERIFIED",
-  "sourceRevision": "c4ae9b8682fcce5e3bf813fea0b4a1a6f67d50d5",
+  "sourceRevision": "fe2156c21016c89505c1331298079e2c889a462e",
   "sourceUniverseId": "10775310508",
   "staticBounds": {
     "min": [
@@ -71,7 +91,13 @@
   },
   "validation": "GLB_HEADER_SCENE_HIERARCHY_FINITE_TRANSFORM_INDEX_BOUNDS_TRIANGLE_BUDGET_SOURCE_HASH_VERIFIED",
   "missingRequiredDetails": [
-    "Verified vanilla pods, curing trays, actual insulated sweat-box design",
+    "Verified vanilla pods and historical curing tray / insulated sweat-box fit remain missing; generic trays and baskets are candidates only.",
     "Independent visual and historical review, PBR normal/roughness maps, collision, mobile runtime and registration"
-  ]
+  ],
+  "parentCandidate": {
+    "repositoryPath": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_workshop_vanilla.glb",
+    "sha256": "3c10b1413e5f4b75645cf0a23ac483eab5fdc8fe3f214a094fbd2fc604e0243a",
+    "gitBlobSha1": "fe985c2dfbf122672cf8ea85c0136958ef69d6e5",
+    "sourceRevision": "fe2156c21016c89505c1331298079e2c889a462e"
+  }
 }
