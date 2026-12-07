@@ -763,6 +763,27 @@ jobs:
                           raise SystemExit('MARE_AMBIENTCG_PACK_INVALID')
                       out.write(file+'\n'+str(proof_path)+'\n')
                       continue
+                  prop=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Town/(3dassets-balance-scale|3dassets-prickly-pear)\.glb',file)
+                  if prop:
+                      import ast, struct
+                      path=pathlib.Path(file)
+                      proof_path=pathlib.Path(file+'.license.json')
+                      if any(p.is_symlink() for p in (path,path.parent,path.parent.parent,proof_path)) or not 0<path.stat().st_size<=200_000:
+                          raise SystemExit('MARE_3DASSETS_PATH')
+                      proof=json.loads(proof_path.read_text(encoding='utf-8'))
+                      catalog=json.loads(subprocess.check_output(['git','show','HEAD:company-asset-library.json']))['externalSources']
+                      row=next(x for x in catalog if x.get('id')==prop.group(1))
+                      tree=ast.parse(pathlib.Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
+                      fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='verify_3dassets_source')
+                      exec(compile(ast.Module(body=[fn],type_ignores=[]),'<prop-source-validator>','exec'))
+                      safety=json.loads(pathlib.Path('company-learning/platform-release-roadmap.json').read_text(encoding='utf-8'))['livingMotionVisualQualityContract']['assetAdaptation']['contentSafety']
+                      if (proof.get('sourceId')!=prop.group(1) or not verify_3dassets_source(path.read_bytes(),proof,row)
+                          or safety.get('enabled') is not True
+                          or any(proof['sourceSha256'] in (entry.get('sha256') or []) or file in (entry.get('sourcePaths') or [])
+                              or str(proof_path) in (entry.get('sourcePaths') or []) for entry in safety['blockedAssets'])):
+                          raise SystemExit('MARE_3DASSETS_INVALID')
+                      out.write(file+'\n'+str(proof_path)+'\n')
+                      continue
                   wonder=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Terrain/mint-generated-(angkor-wat-temple|parthenon-temple)\.glb',file)
                   if wonder:
                       import ast, math, struct
