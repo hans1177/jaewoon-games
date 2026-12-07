@@ -457,7 +457,15 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
   // 버튼끼리, 파티창·미니맵·조이스틱·카메라와 겹치지 않아야 한다. 실제 명중/스킬 판정은 보존한다.
   assert.ok(field.includes('addIcon(wbtn, "Menu/field_weapon")'));
   assert.ok(field.includes('map.Name = "FieldMiniMap"'));
-  assert.ok(field.includes('map.Position = if compactTouch then UDim2.new(1, -MM - 10, 0, 74) else UDim2.fromOffset(226, 74)'));
+  assert.match(field,/map\.Position = if compactTouch then UDim2\.new\(1, -MM - 10, 0, 74\)\s+elseif visualMobile then UDim2\.new\(1, -MM - \(if workspace\.CurrentCamera\.ViewportSize\.Y < 380 then 108 else 12\), 0, if workspace\.CurrentCamera\.ViewportSize\.Y < 380 then 12 else 64\)\s+else UDim2\.fromOffset\(226, 74\)/);
+  assert.ok(field.includes('elseif visualMobile then -66 else -88'));
+  assert.ok(field.includes('elseif visualMobile then -74 else -88'));
+  assert.ok(field.includes('attackBtn.Position.X.Offset - 108, 1, attackBtn.Position.Y.Offset - 8'));
+  assert.ok(field.includes('attackBtn.Position.X.Offset - 78, 1, attackBtn.Position.Y.Offset - 78'));
+  assert.ok(field.includes('attackBtn.Position.X.Offset, 1, attackBtn.Position.Y.Offset - 108'));
+  assert.match(field,/comboInfo\.Position = if visualMobile and not compactTouch then UDim2\.new\(0\.5, math\.min\(0, workspace\.CurrentCamera\.ViewportSize\.X \* 0\.5 - 330\), 1, -54\)/);
+  assert.match(field,/comboGauge\.Position = if visualMobile and not compactTouch then UDim2\.new\(0\.5, math\.min\(0, workspace\.CurrentCamera\.ViewportSize\.X \* 0\.5 - 330\), 1, -38\)/);
+  assert.ok(field.includes('UDim2.fromOffset(math.min(220, workspace.CurrentCamera.ViewportSize.X - 320), 24)'));
   assert.ok(field.includes('if compactTouch then UDim2.new(1, -68, 1, -315)'));
   assert.ok(field.includes('if compactTouch then UDim2.new(1, -62, 1, -202)'));
   assert.ok(field.includes('status.Size = UDim2.fromOffset(if visualMobile then MobileUI.CompanionPortraitWidth else MobileUI.CompanionCardWidth, MobileUI.CompanionPortraitHeight)'));
@@ -478,18 +486,20 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
   const box=(x,y,w,h)=>({left:x,top:y,right:x+w,bottom:y+h});
   const overlaps=(a,b)=>a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
   for(const [width,height] of [
-    [320,540],[320,640],[360,780],[384,832],[428,926],[600,280],
-    [640,320],[680,380],[720,320],[720,384],[832,384],[960,440],
+    [320,540],[320,640],[360,780],[384,832],[428,926],[520,280],[600,280],
+    [600,330],[640,320],[650,359],[680,360],[680,379],[680,380],[720,320],[720,384],[832,384],[960,440],
   ]){
     const portrait=width<520 || width<=height,short=height<330;
-    const attack=rect(width-(portrait?76:short&&width<650?76:95),
-      height-(portrait?85:short?70:88),portrait?mobile.AttackCompact:mobile.AttackNormal,10);
-    const dodge=rect(width-(portrait?62:235),
-      height-(portrait?202:short?67:106),portrait?mobile.DodgeCompact:mobile.DodgeNormal);
-    const weapon=rect(width-(portrait?68:175),
-      height-(portrait?315:short?181:225),portrait?mobile.AuxCompact:mobile.AuxNormal);
+    const attackX=width-(portrait?76:short&&width<650?76:66);
+    const attackY=height-(portrait?85:short?70:74);
+    const attack=rect(attackX,attackY,portrait?mobile.AttackCompact:mobile.AttackNormal,10);
+    const dodge=rect(portrait?width-62:attackX-108,
+      portrait?height-202:attackY-8,portrait?mobile.DodgeCompact:mobile.DodgeNormal);
+    const weapon=rect(portrait?width-68:attackX-78,
+      portrait?height-315:attackY-78,portrait?mobile.AuxCompact:mobile.AuxNormal);
     const mapSize=height<mobile.ShortHeight?mobile.MapSmall:mobile.MapNormal;
-    const map=box(portrait?width-mapSize-10:226,74,mapSize,mapSize);
+    const map=box(width-mapSize-(portrait?10:height<380?108:12),
+      portrait?74:height<380?12:64,mapSize,mapSize);
     const landscape=width>height;
     const preferred=landscape?Math.min(mobile.MapNormal,Math.max(mobile.StickMin,height-mobile.FieldStickReserve)):mobile.MapNormal;
     const allyY=74+Math.round(82*.78)+mobile.Gap;
@@ -505,8 +515,18 @@ test('탐험 공격·회피 두 메달은 실제 터치와 무기별 5타 자동
       ['카메라',box(width-100,12,88,44)],
       ['동료1',allies[0]],['동료2',allies[1]],
     ];
-    const ultimate=portrait?box(12,height-226,76,44):box(width-88,62,76,44);
+    const ultimate=portrait?box(12,height-226,76,44):rect(attackX,attackY-108,mobile.AuxNormal);
     const buttons=[['공격',attack],['회피',dodge],['교체',weapon],['필살기',ultimate]];
+    if(!portrait){
+      const cx=width/2+Math.min(0,width/2-330), recordWidth=Math.min(220,width-320);
+      const record=box(cx-recordWidth/2,height-66,recordWidth,24);
+      const timer=box(cx-55,height-41,110,6);
+      for(const [name,a] of [['연타 기록',record],['연타 타이머',timer]]){
+        assert.ok(a.left>=0 && a.right<=width && a.top>=0 && a.bottom<=height,width+'×'+height+' '+name+' 화면 밖');
+        for(const [other,b] of [...rest,...buttons]) assert.equal(overlaps(a,b),false,width+'×'+height+' '+name+'/'+other+' HUD 겹침');
+      }
+      assert.equal(overlaps(record,timer),false,width+'×'+height+' 연타 기록/타이머 겹침');
+    }
     for(const [name,a] of buttons){
       for(const [other,b] of [...rest,...buttons.filter(([n])=>n!==name)]){
         assert.equal(overlaps(a,b),false, width+'×'+height+' '+name+'/'+other+' HUD 겹침');
@@ -558,7 +578,7 @@ test('영입 동료는 상시 출전하지 않고 기존 초상·직업별 자�
   assert.doesNotMatch(field,/call\.Name = "FieldAllyCall" \.\. count/);
   assert.equal((field.match(/ultimate\.Name = "FieldUltimate"/g)||[]).length,1);
   assert.match(field,/ultimate\.Name = "FieldUltimate"/);
-  assert.match(field,/if compactTouch then UDim2\.new\(0, 12, 1, -226\) else UDim2\.new\(1, -12, 0, 62\)/);
+  assert.match(field,/if compactTouch then UDim2\.new\(0, 12, 1, -226\)\s+elseif visualMobile then UDim2\.new\(1, attackBtn\.Position\.X\.Offset, 1, attackBtn\.Position\.Y\.Offset - 108\)\s+else UDim2\.new\(1, -12, 0, 62\)/);
   assert.match(field,/JobSkills\.Categories\[role\]\.skills/);
   assert.match(field,/member\.ready\[id\] = now \+ JobSkills\.Skills\[id\]\.cooldown/);
   assert.match(field,/support\.nextAt, support\.failed = math\.max\(support\.nextAt, now \+ \(if automatic then 12 else 4\)\), 0/);
@@ -4588,6 +4608,7 @@ test('지상전 21종 무료 자연 모델과 대륙·항구·퀘스트별 환�
   }
   assert.match(field,/local depthLandforms = if folder:GetAttribute\("FieldSiteComposition"\) == "shallow-reef-shore"/,'얕은 해안의 중경 암벽 제거');
   assert.match(field,/local nearBands = if folder:GetAttribute\("FieldSiteComposition"\) == "shallow-reef-shore"/,'얕은 해안의 근경 암벽 제거');
+  assert.match(field,/elseif opts\.siteId == "rouen_coast" then \{\s*\{ "cliff-large-stone", 28,[\s\S]*?\{ "coast-grass-patch", 5,/,'노르망디 전용 석회암과 해안 식생 유지');
   assert.match(field,/FieldSiteSpecialOriginalMissing/,'미확보 역사·자연 원본 명시');
   for(const [id,theme] of Object.entries({bergen_fjord:'coast',amsterdam_flats:'coast',stockholm_runes:'ruins',rotterdam_dike:'lake',bergen_ice_edge:'glacier',edinburgh_colliery:'mine',edinburgh_castle_rock:'fort',dublin_cranberry:'swamp'})){
     assert.ok(siteProfile.includes(id+' = "'+theme+'"'),'북해·발트 지점 지형 불일치 '+id);

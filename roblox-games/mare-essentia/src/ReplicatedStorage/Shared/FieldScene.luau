@@ -1752,7 +1752,11 @@ function FieldScene.start(opts)
 		if portColor then biome.ground = biome.ground:Lerp(portColor, 0.17) end
 	end
 	-- [지점 지질] 도버 백악·카라라 대리석·팔룬 광산의 구별된 지표.
-	if opts.siteId == "london_chalk" or opts.siteId == "carrara_quarry" or opts.siteId == "marble_quarry" then
+	if opts.siteId == "rouen_coast" then
+		-- 노르망디 백악 해안은 사막 모래가 아닌 풀 덮인 해안 지면과 석회암 경관으로 구분한다.
+		biome.mat = Enum.Material.Grass
+		biome.ground = Color3.fromRGB(132, 151, 104)
+	elseif opts.siteId == "london_chalk" or opts.siteId == "carrara_quarry" or opts.siteId == "marble_quarry" then
 		biome.mat = Enum.Material.Limestone
 		biome.ground = Color3.fromRGB(205, 203, 189)
 	elseif opts.siteId == "falun_mine" then
@@ -2691,9 +2695,9 @@ function FieldScene.start(opts)
 			elseif cliffs then
 				featureList[1] = { "Terrain", "cliff-blockslope-rock", 28, -0.76, -0.74, true, 15 }
 				featureList[2] = { "Terrain", "rock-largec", 12, -0.76, -0.53, true, 90 }
-				featureList[4][2], featureList[5][2] = if siteId == "london_chalk" then "cliff-large-stone" else "cliff-large-rock",
-					if siteId == "london_chalk" then "cliff-cornerlarge-stone" else "cliff-cornerlarge-rock"
-				featureList[4][3], featureList[5][3] = if fjord then 43 else 39, if fjord then 36 else 32
+				featureList[4][2], featureList[5][2] = if siteId == "london_chalk" or siteId == "rouen_coast" then "cliff-large-stone" else "cliff-large-rock",
+					if siteId == "london_chalk" or siteId == "rouen_coast" then "cliff-cornerlarge-stone" else "cliff-cornerlarge-rock"
+				featureList[4][3], featureList[5][3] = if fjord then 43 elseif siteId == "rouen_coast" then 24 else 39, if fjord then 36 elseif siteId == "rouen_coast" then 20 else 32
 				featureList[9] = { "Terrain", "rock-largea", 7, -0.58, -0.42, true, 0 }
 				folder:SetAttribute("FieldSiteComposition", if fjord then "fjord" else "rocky-shore")
 			elseif shipyard then
@@ -2864,6 +2868,14 @@ function FieldScene.start(opts)
 		{ "ground-rivertile", 19, 0.89, -0.83, 15 },
 		{ "river-stone-bank", 10, -0.70, -0.37, 8 },
 		{ "grass-leafslarge", 4, 0.64, -0.34, 18 },
+	} elseif opts.siteId == "rouen_coast" then {
+		{ "cliff-large-stone", 28, -0.87, -0.82, 18 },
+		{ "cliff-cornerinnertop-stone", 25, -0.72, -0.75, 32 },
+		{ "cliff-cornerlarge-stone", 22, 0.86, -0.78, -16 },
+		{ "rock-largec", 9, 0.76, -0.53, 25 },
+		{ "veg_coastal_grass", 7, -0.70, -0.36, 12 },
+		{ "coast-grass-patch", 5, 0.76, -0.27, -10 },
+		{ "ground-pathrocks", 8, -0.56, -0.49, 40 },
 	} elseif questTerrain == "glacier" then {
 		{ AssetIds["Terrain/cliff-cornerinnertop-stone"] and "cliff-cornerinnertop-stone" or "cliff-large-stone", 45, -0.85, -0.66, 14 },
 		{ "cliff-cornerlarge-stone", 32, 0.82, -0.43, 28 },
@@ -5756,7 +5768,9 @@ function FieldScene.start(opts)
 		local map = Instance.new("Frame")
 		map.AnchorPoint = Vector2.new(0, 0)
 		map.Name = "FieldMiniMap"
-		map.Position = if compactTouch then UDim2.new(1, -MM - 10, 0, 74) else UDim2.fromOffset(226, 74)
+		map.Position = if compactTouch then UDim2.new(1, -MM - 10, 0, 74)
+			elseif visualMobile then UDim2.new(1, -MM - (if workspace.CurrentCamera.ViewportSize.Y < 380 then 108 else 12), 0, if workspace.CurrentCamera.ViewportSize.Y < 380 then 12 else 64)
+			else UDim2.fromOffset(226, 74)
 		map.Size = UDim2.fromOffset(MM, MM)
 		map.BackgroundColor3 = Color3.fromRGB(16, 24, 30)
 		map.BackgroundTransparency = 0.35
@@ -6007,9 +6021,9 @@ function FieldScene.start(opts)
 			if compactTouch then MobileUI.AttackCompact elseif visualMobile then MobileUI.AttackNormal else 82),
 		UDim2.new(1, if compactTouch then -76
 			elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 and workspace.CurrentCamera.ViewportSize.X < 650 then -76
-			elseif visualMobile then -95 else -88,
+			elseif visualMobile then -66 else -88,
 			1, if compactTouch then -85 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then -70
-				elseif visualMobile then -88 else -88), Vector2.new(0.5, 0.5))
+				elseif visualMobile then -74 else -88), Vector2.new(0.5, 0.5))
 	attackBtn.Name = "FieldAttack"
 	attackBtn:SetAttribute("SkillFullName", "일반 공격")
 	attackBtn:SetAttribute("TouchPriority", "ATTACK")
@@ -7978,8 +7992,8 @@ function FieldScene.start(opts)
 	local comboInfo = label(gui, "", if visualMobile then 12 else 15, Color3.fromRGB(202, 235, 255))
 	comboInfo.Name = "FieldStreakRecord"
 	comboInfo.AnchorPoint = Vector2.new(0.5, 0.5)
-	comboInfo.Position = UDim2.fromScale(0.5, 0.44)
-	comboInfo.Size = UDim2.new(0.92, 0, 0, 30)
+	comboInfo.Position = if visualMobile and not compactTouch then UDim2.new(0.5, math.min(0, workspace.CurrentCamera.ViewportSize.X * 0.5 - 330), 1, -54) else UDim2.fromScale(0.5, 0.44)
+	comboInfo.Size = if visualMobile and not compactTouch then UDim2.fromOffset(math.min(220, workspace.CurrentCamera.ViewportSize.X - 320), 24) else UDim2.new(0.92, 0, 0, 30)
 	comboInfo.TextStrokeColor3 = Color3.fromRGB(15, 22, 30)
 	comboInfo.TextStrokeTransparency = 0.06
 	comboInfo.Font = Enum.Font.GothamBlack
@@ -7988,8 +8002,8 @@ function FieldScene.start(opts)
 	local comboGauge = Instance.new("Frame")
 	comboGauge.Name = "FieldStreakTimer"
 	comboGauge.AnchorPoint = Vector2.new(0.5, 0.5)
-	comboGauge.Position = UDim2.fromScale(0.5, 0.492)
-	comboGauge.Size = UDim2.new(0.46, 0, 0, 9)
+	comboGauge.Position = if visualMobile and not compactTouch then UDim2.new(0.5, math.min(0, workspace.CurrentCamera.ViewportSize.X * 0.5 - 330), 1, -38) else UDim2.fromScale(0.5, 0.492)
+	comboGauge.Size = if visualMobile and not compactTouch then UDim2.fromOffset(110, 6) else UDim2.new(0.46, 0, 0, 9)
 	comboGauge.BackgroundColor3 = Color3.fromRGB(23, 32, 45)
 	comboGauge.BackgroundTransparency = 0.2
 	comboGauge.BorderSizePixel = 0
@@ -10870,9 +10884,7 @@ function FieldScene.start(opts)
 			UDim2.fromOffset(if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60,
 				if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60),
 			if compactTouch then UDim2.new(1, -68, 1, -315)
-				elseif visualMobile then UDim2.new(1,
-					-175,
-					1, if workspace.CurrentCamera.ViewportSize.Y < 330 then -181 else -225)
+				elseif visualMobile then UDim2.new(1, attackBtn.Position.X.Offset - 78, 1, attackBtn.Position.Y.Offset - 78)
 				else UDim2.new(1, if workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize.Y < 440
 					then -175 else attackBtn.Position.X.Offset - 12, 1, attackBtn.Position.Y.Offset - 182),
 			Vector2.new(0.5, 0.5))
@@ -11022,8 +11034,7 @@ function FieldScene.start(opts)
 			UDim2.fromOffset(if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70,
 				if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70),
 			if compactTouch then UDim2.new(1, -62, 1, -202)
-				elseif visualMobile then UDim2.new(1, -235, 1,
-					if workspace.CurrentCamera.ViewportSize.Y < 330 then -67 else -106)
+				elseif visualMobile then UDim2.new(1, attackBtn.Position.X.Offset - 108, 1, attackBtn.Position.Y.Offset - 8)
 				else UDim2.new(1, attackBtn.Position.X.Offset - 146, 1, attackBtn.Position.Y.Offset - 66),
 			Vector2.new(0.5, 0.5))
 		b.Name = "FieldDodge"
@@ -12525,10 +12536,17 @@ function FieldScene.start(opts)
 			return true
 		end
 		local ultimate = btn(gui, "필살기 0%", Color3.fromRGB(99, 69, 119),
-			UDim2.fromOffset(76, 44), if compactTouch then UDim2.new(0, 12, 1, -226) else UDim2.new(1, -12, 0, 62),
-			if compactTouch then Vector2.zero else Vector2.new(1, 0))
+			UDim2.fromOffset(if visualMobile and not compactTouch then MobileUI.AuxNormal else 76, if visualMobile and not compactTouch then MobileUI.AuxNormal else 44),
+			if compactTouch then UDim2.new(0, 12, 1, -226)
+			elseif visualMobile then UDim2.new(1, attackBtn.Position.X.Offset, 1, attackBtn.Position.Y.Offset - 108)
+			else UDim2.new(1, -12, 0, 62),
+			if compactTouch then Vector2.zero elseif visualMobile then Vector2.new(0.5, 0.5) else Vector2.new(1, 0))
 		ultimate.Name = "FieldUltimate"
-		ultimate.TextSize = 13
+		if visualMobile and not compactTouch then
+			ultimate:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
+			ultimate.TextWrapped = true
+		end
+		ultimate.TextSize = if visualMobile and not compactTouch then 11 else 13
 		ultimate.TextYAlignment = Enum.TextYAlignment.Center
 		ultimate:SetAttribute("SkillFullName", "무기 필살기")
 		bindPress(ultimate, function()
