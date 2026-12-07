@@ -334,6 +334,14 @@ if (animalReviewArg) {
              crypto.createHash('sha256').update(proofBytes).digest('hex')!==row.sourceProofSha256||
              sceneProof.derived!==true||sceneProof.license!=='CC0-1.0'||
              (sceneProof.sourceSha256||sceneProof.sha256)!==row.sourceSha256)throw Error('DERIVED_PORT_REVIEW_SOURCE_INVALID');
+          // 제작자가 명시한 필수 외형 누락은 시각 모델의 긍정 답변으로 해제하지 않는다.
+          if(sceneProof.requiredSubjectDetailsMissing===true){
+            review.state='VISUAL_IDENTITY_REPAIR_REQUIRED';
+            review.failureReason='REQUIRED_SUBJECT_DETAILS_MISSING';
+            delete row.sourceVisualContentReview;
+            console.log('MARE_DERIVED_PORT_SUBJECT_DETAILS_REQUIRED',row.name);
+            continue;
+          }
           const briefBytes=await fs.readFile(briefPath);
           if(crypto.createHash('sha256').update(briefBytes).digest('hex')!==row.portBriefSha256)
             throw Error('DERIVED_PORT_REVIEW_BRIEF_CHANGED');
@@ -2683,11 +2691,27 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         if(error.code==='ENOENT')return null;
         throw error;
       });
+      if(candidate?.derived===true&&candidate.requiredSubjectDetailsMissing===true){
+        console.log('MARE_DERIVED_PORT_SUBJECT_DETAILS_REQUIRED',kind+'/'+name);
+        continue;
+      }
       let receipt=candidate?.sourceVisualContentReview;
       if(receipt?.derivedPortModel===true){
         const bytes=await fs.readFile(source),digest=crypto.createHash('sha256').update(bytes).digest('hex');
         const existing=animalRegistry['Town/'+name];
         const alreadyRegistered=existing?.assetId&&existing.usePermissionGranted===true&&existing.sourceSha256===digest;
+        // 기존 장부가 과거 승인과 일치하더라도 최신 보류 원본의 명시적 누락은 우선한다.
+        if(!alreadyRegistered){
+          const heldProofPath=path.join(ROOT,'assets','inbox-hold','Town',sourceFileName+'.license.json');
+          const heldProof=await fs.readFile(heldProofPath,'utf8').then(JSON.parse,error=>{
+            if(error.code==='ENOENT')return null;
+            throw error;
+          });
+          if((heldProof?.sourceSha256||heldProof?.sha256)===digest&&heldProof.requiredSubjectDetailsMissing===true){
+            console.log('MARE_DERIVED_PORT_SUBJECT_DETAILS_REQUIRED',kind+'/'+name);
+            continue;
+          }
+        }
         const ledger=JSON.parse(execFileSync('git',['show','HEAD:'+ROOT+'/assets-wanted.json'],{encoding:'utf8',maxBuffer:32*1024*1024}));
         const entries=ledger.animalSourcePractice?.sceneCandidates||[];
         let approved=entries.filter(row=>row.derivedPortModel===true&&row.sourceSha256===digest&&
