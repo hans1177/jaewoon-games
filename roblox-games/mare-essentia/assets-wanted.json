@@ -38024,37 +38024,22 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "47932659856",
+   "runId": "47935574165",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": null,
-   "sceneDatasetSources": {
-    "britain_house_1": "NO_CC0_DATASET_MATCH",
-    "nordic_house_1": "NO_CC0_DATASET_MATCH",
-    "stone_house_1": "NO_CC0_DATASET_MATCH"
-   },
+   "sceneDatasetSources": {},
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,
    "scenePublisherRoleCandidates": 0,
-   "downloadAttempts": 2,
-   "newOriginalCount": 0,
-   "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-   "sceneRenderedCount": 1,
-   "renderedCount": 2,
+   "downloadAttempts": 3,
+   "newOriginalCount": 1,
+   "sourcePreviewState": "BLENDER_PREFLIGHT_RETRY_REQUIRED",
+   "sceneRenderedCount": 0,
+   "renderedCount": 0,
    "renderFailures": [],
-   "deferredTextureOriginals": [
-    {
-     "name": "hippo",
-     "reason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
-    }
-   ],
+   "deferredTextureOriginals": [],
    "registrationApproved": false,
-   "nativeRuntimeVerified": false,
-   "sourceVisualObservationState": "FREE_VISION_QUOTA_RETRY_REQUIRED",
-   "visualObservationCount": 2,
-   "sceneVisualObservationCount": 1,
-   "visionRoute": "VERIFIED_FREE",
-   "localVisionState": "MODEL_NOT_CONFIGURED",
-   "derivedPortVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED"
+   "nativeRuntimeVerified": false
   },
   "sourcePreviewState": "NOT_REQUESTED"
  }
