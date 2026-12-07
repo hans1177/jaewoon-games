@@ -5756,7 +5756,9 @@ function FieldScene.start(opts)
 		local map = Instance.new("Frame")
 		map.AnchorPoint = Vector2.new(0, 0)
 		map.Name = "FieldMiniMap"
-		map.Position = if compactTouch then UDim2.new(1, -MM - 10, 0, 74) else UDim2.fromOffset(226, 74)
+		map.Position = if compactTouch then UDim2.new(1, -MM - 10, 0, 74)
+			elseif visualMobile then UDim2.new(1, -MM - (if workspace.CurrentCamera.ViewportSize.Y < 330 then 108 else 12), 0, if workspace.CurrentCamera.ViewportSize.Y < 330 then 12 else 64)
+			else UDim2.fromOffset(226, 74)
 		map.Size = UDim2.fromOffset(MM, MM)
 		map.BackgroundColor3 = Color3.fromRGB(16, 24, 30)
 		map.BackgroundTransparency = 0.35
@@ -6007,9 +6009,9 @@ function FieldScene.start(opts)
 			if compactTouch then MobileUI.AttackCompact elseif visualMobile then MobileUI.AttackNormal else 82),
 		UDim2.new(1, if compactTouch then -76
 			elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 and workspace.CurrentCamera.ViewportSize.X < 650 then -76
-			elseif visualMobile then -95 else -88,
+			elseif visualMobile then -66 else -88,
 			1, if compactTouch then -85 elseif visualMobile and workspace.CurrentCamera.ViewportSize.Y < 330 then -70
-				elseif visualMobile then -88 else -88), Vector2.new(0.5, 0.5))
+				elseif visualMobile then -74 else -88), Vector2.new(0.5, 0.5))
 	attackBtn.Name = "FieldAttack"
 	attackBtn:SetAttribute("SkillFullName", "일반 공격")
 	attackBtn:SetAttribute("TouchPriority", "ATTACK")
@@ -7978,8 +7980,8 @@ function FieldScene.start(opts)
 	local comboInfo = label(gui, "", if visualMobile then 12 else 15, Color3.fromRGB(202, 235, 255))
 	comboInfo.Name = "FieldStreakRecord"
 	comboInfo.AnchorPoint = Vector2.new(0.5, 0.5)
-	comboInfo.Position = UDim2.fromScale(0.5, 0.44)
-	comboInfo.Size = UDim2.new(0.92, 0, 0, 30)
+	comboInfo.Position = if visualMobile and not compactTouch then UDim2.new(0.5, 0, 1, -54) else UDim2.fromScale(0.5, 0.44)
+	comboInfo.Size = if visualMobile and not compactTouch then UDim2.fromOffset(220, 24) else UDim2.new(0.92, 0, 0, 30)
 	comboInfo.TextStrokeColor3 = Color3.fromRGB(15, 22, 30)
 	comboInfo.TextStrokeTransparency = 0.06
 	comboInfo.Font = Enum.Font.GothamBlack
@@ -7988,8 +7990,8 @@ function FieldScene.start(opts)
 	local comboGauge = Instance.new("Frame")
 	comboGauge.Name = "FieldStreakTimer"
 	comboGauge.AnchorPoint = Vector2.new(0.5, 0.5)
-	comboGauge.Position = UDim2.fromScale(0.5, 0.492)
-	comboGauge.Size = UDim2.new(0.46, 0, 0, 9)
+	comboGauge.Position = if visualMobile and not compactTouch then UDim2.new(0.5, 0, 1, -38) else UDim2.fromScale(0.5, 0.492)
+	comboGauge.Size = if visualMobile and not compactTouch then UDim2.fromOffset(110, 6) else UDim2.new(0.46, 0, 0, 9)
 	comboGauge.BackgroundColor3 = Color3.fromRGB(23, 32, 45)
 	comboGauge.BackgroundTransparency = 0.2
 	comboGauge.BorderSizePixel = 0
@@ -10870,9 +10872,7 @@ function FieldScene.start(opts)
 			UDim2.fromOffset(if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60,
 				if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60),
 			if compactTouch then UDim2.new(1, -68, 1, -315)
-				elseif visualMobile then UDim2.new(1,
-					-175,
-					1, if workspace.CurrentCamera.ViewportSize.Y < 330 then -181 else -225)
+				elseif visualMobile then UDim2.new(1, attackBtn.Position.X.Offset - 78, 1, attackBtn.Position.Y.Offset - 78)
 				else UDim2.new(1, if workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize.Y < 440
 					then -175 else attackBtn.Position.X.Offset - 12, 1, attackBtn.Position.Y.Offset - 182),
 			Vector2.new(0.5, 0.5))
@@ -11022,8 +11022,7 @@ function FieldScene.start(opts)
 			UDim2.fromOffset(if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70,
 				if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70),
 			if compactTouch then UDim2.new(1, -62, 1, -202)
-				elseif visualMobile then UDim2.new(1, -235, 1,
-					if workspace.CurrentCamera.ViewportSize.Y < 330 then -67 else -106)
+				elseif visualMobile then UDim2.new(1, attackBtn.Position.X.Offset - 108, 1, attackBtn.Position.Y.Offset - 8)
 				else UDim2.new(1, attackBtn.Position.X.Offset - 146, 1, attackBtn.Position.Y.Offset - 66),
 			Vector2.new(0.5, 0.5))
 		b.Name = "FieldDodge"
@@ -12525,10 +12524,17 @@ function FieldScene.start(opts)
 			return true
 		end
 		local ultimate = btn(gui, "필살기 0%", Color3.fromRGB(99, 69, 119),
-			UDim2.fromOffset(76, 44), if compactTouch then UDim2.new(0, 12, 1, -226) else UDim2.new(1, -12, 0, 62),
-			if compactTouch then Vector2.zero else Vector2.new(1, 0))
+			UDim2.fromOffset(if visualMobile and not compactTouch then MobileUI.AuxNormal else 76, if visualMobile and not compactTouch then MobileUI.AuxNormal else 44),
+			if compactTouch then UDim2.new(0, 12, 1, -226)
+			elseif visualMobile then UDim2.new(1, attackBtn.Position.X.Offset, 1, attackBtn.Position.Y.Offset - 108)
+			else UDim2.new(1, -12, 0, 62),
+			if compactTouch then Vector2.zero elseif visualMobile then Vector2.new(0.5, 0.5) else Vector2.new(1, 0))
 		ultimate.Name = "FieldUltimate"
-		ultimate.TextSize = 13
+		if visualMobile and not compactTouch then
+			ultimate:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
+			ultimate.TextWrapped = true
+		end
+		ultimate.TextSize = if visualMobile and not compactTouch then 11 else 13
 		ultimate.TextYAlignment = Enum.TextYAlignment.Center
 		ultimate:SetAttribute("SkillFullName", "무기 필살기")
 		bindPress(ultimate, function()
