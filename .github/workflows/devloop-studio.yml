@@ -120,6 +120,19 @@ jobs:
               if ($mb -ge 200) { Write-Host "RUNNER_DISK_TOP=E:\$($top.Name) MB=$mb" }
             }
           } catch { Write-Warning 'RUNNER_DISK_TOP=UNREADABLE' }
+          # [용량 진단 2단계 · 2026-12-07] 실행기 폴더(17GB↑) 안에서 무엇이 큰지 기록(읽기만).
+          try {
+            foreach ($d1 in @(Get-ChildItem -LiteralPath $runnerRoot -Directory -Force -ErrorAction SilentlyContinue)) {
+              if ($d1.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
+              foreach ($d2 in @(Get-ChildItem -LiteralPath $d1.FullName -Directory -Force -ErrorAction SilentlyContinue) + @($d1)) {
+                if ($d2.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
+                $opt = if ($d2.FullName -eq $d1.FullName) { @() } else { @('-Recurse') }
+                $sum = (Get-ChildItem -LiteralPath $d2.FullName -File -Force -Recurse:($opt.Count -gt 0) -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum
+                $m2 = [math]::Round($sum/1MB)
+                if ($m2 -ge 300) { Write-Host "RUNNER_DISK_TOP2=$($d2.FullName.Substring($runnerRoot.Length)) MB=$m2" }
+              }
+            }
+          } catch { Write-Warning 'RUNNER_DISK_TOP2=UNREADABLE' }
           # [최근 사진만 · 2026-11-28 오너] 지난 촬영본·임시 파일은 1시간 지나면 정리(사진은 1일 Actions 결과물에 남음).
           $cut = (Get-Date).AddHours(-1)
           # [원본 보호] 기존 체크아웃의 .git이 포함된 폴더는 전체 보존한다.
@@ -166,6 +179,28 @@ jobs:
               if ($remaining.Count -eq 0) { Remove-Item -LiteralPath $dir -Force -ErrorAction SilentlyContinue }
             }
           }
+          # [실행기 찌꺼기 · 2026-12-07] 디스크가 꽉 차면 액션 내려받기가 중간에 멈춰 _actions\_temp_* 가 남는다. 1시간 지난 것만 지운다.
+          # 실행기 진단 로그(_diag\*.log)는 24시간 지난 것만 지운다. 등록정보·실행기 본체·체크아웃은 건드리지 않는다.
+          $junk = @()
+          $actionsDir = Join-Path $work '_actions'
+          if (Test-Path -LiteralPath $actionsDir -PathType Container) {
+            $junk += @(Get-ChildItem -LiteralPath $actionsDir -Directory -Force -Filter '_temp_*' -ErrorAction SilentlyContinue |
+              Where-Object { -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) -and $_.LastWriteTime -lt $cut })
+          }
+          $diagDir = Join-Path $runnerRoot '_diag'
+          if (Test-Path -LiteralPath $diagDir -PathType Container) {
+            $junk += @(Get-ChildItem -LiteralPath $diagDir -File -Force -Filter '*.log' -ErrorAction SilentlyContinue |
+              Where-Object { $_.LastWriteTime -lt (Get-Date).AddHours(-24) })
+          }
+          $junkMB = 0
+          foreach ($item in $junk) {
+            try {
+              $sz = if ($item.PSIsContainer) { (Get-ChildItem -LiteralPath $item.FullName -Recurse -File -Force -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum } else { $item.Length }
+              Remove-Item -LiteralPath $item.FullName -Recurse -Force -ErrorAction Stop
+              $junkMB += [math]::Round($sz/1MB)
+            } catch { Write-Warning "RUNNER_DISK_JUNK_LOCKED=$($item.Name)" }
+          }
+          Write-Host "RUNNER_DISK_JUNK_REMOVED=$($junk.Count) MB=$junkMB"
           Write-Host "RUNNER_DISK_REMOVED_FILES=$removed RUNNER_DISK_REMOVED_MB=$([math]::Round($freed/1MB)) RUNNER_DISK_CLEAN_FAILURES=$failed"
           $volume = [IO.DriveInfo]::new('E:\')
           Write-Host "RUNNER_DISK_FREE_MB_AFTER=$([math]::Round($volume.AvailableFreeSpace/1MB))"
