@@ -1059,7 +1059,8 @@ test('베라크루스 공사 주민은 기존 4명 동선·직군별 등록 도�
   for (const [job, activity, profile] of [['foreman','read','artisan'], ['carpenter','saw','artisan'], ['mason','hammer','worker'], ['porter','carry','worker']]) {
     assert.ok(scoped.includes('"' + activity + '"'));
     assert.ok(scoped.includes('profession = "construction_' + job + '"'));
-    assert.ok(pose.includes('construction_' + job + ' = "' + profile + '"'));
+    assert.ok(pose.includes('outfit.profession == "construction_' + job + '"'));
+    assert.ok(pose.includes('jobLook = NPC_PROFESSION_LOOK.' + (profile === 'artisan' ? 'carpenter' : 'construction_worker')));
   }
   for (const key of ['People/cc0_scroll', 'Relics/saw', 'Relics/hammer', 'Cargo/resource-stone', 'People/outfit_apron', 'People/outfit_vest']) {
     assert.equal(assets[key]?.license, 'CC0-1.0', key);
@@ -1069,4 +1070,17 @@ test('베라크루스 공사 주민은 기존 4명 동선·직군별 등록 도�
   assert.ok(scene.includes('t.job == "construction_carpenter" and t.kind == "saw"'));
   assert.ok(pose.includes('culture == "colonial" and model:GetAttribute("AppearancePortId") == "veracruz"'));
   assert.ok(crew.includes('if k == 2 then "stoop" else "hammer"'));
+});
+
+
+test('베라크루스 공사 원본은 등록 후 기존 공정 표시 경로에서만 사용한다', () => {
+  const part = scene.split('local constructionPlots = {}')[1].split('info.refreshConstruction = refreshConstruction')[0];
+  assert.match(part, /if info\.portId == "london" then \{12\.07, 14\.58, 14\.58, 14\.58, 12\.36\}/);
+  assert.match(part, /elseif info\.portId == "veracruz" then \{12\.07, 14\.58, 14\.58, 14\.58, 12\.35\}/);
+  assert.ok(part.includes('AssetIds["Town/" .. kitAsset]'));
+  assert.ok(part.includes('if asset and AssetIds["Town/" .. asset] then'));
+  assert.ok(part.includes('math.floor(completion * 4) + 1'));
+  assert.ok(part.includes('Vector3.new(0, 0, -0.1375)'));
+  assert.ok(part.includes('Vector3.new(0, 0, zs * 13)'));
+  assert.ok(part.includes('for stage = 1, 3 do'));
 });

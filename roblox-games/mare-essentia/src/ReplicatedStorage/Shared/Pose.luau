@@ -334,9 +334,6 @@ local NPC_PROFESSION_LOOK = {
 	-- [1차 산업/도시 장인/해양직] 기존 직업 ID만 외형 분류한다. 수익·생산량·저장값 불변.
 	farmer = "worker", docker = "worker", herder = "worker", laborer = "worker", construction_worker = "worker",
 	royal_stablehand = "worker", royal_gardener = "worker",
-	-- 베라크루스 공사 외형 전용: 기존 장인/일꾼 복식 슬롯을 재사용한다.
-	construction_foreman = "artisan", construction_carpenter = "artisan",
-	construction_mason = "worker", construction_porter = "worker",
 	craftsman = "artisan", carpenter = "artisan", smith = "artisan", tailor = "artisan", baker = "artisan",
 	shipwright = "artisan", industry_artisan = "artisan",
 	fisher = "sailor", sailor = "sailor", boatswain = "sailor",
@@ -734,7 +731,15 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 			if outfit.profession == "clergy" then
 				look = "companion_clergy"
 			else
+				-- 공사 연출 역할은 기존 35개 경제 직업 및 장비 표에 추가하지 않는다.
 				local jobLook = NPC_PROFESSION_LOOK[outfit.profession]
+				if outfit.portId == "veracruz" then
+					if outfit.profession == "construction_foreman" or outfit.profession == "construction_carpenter" then
+						jobLook = NPC_PROFESSION_LOOK.carpenter
+					elseif outfit.profession == "construction_mason" or outfit.profession == "construction_porter" then
+						jobLook = NPC_PROFESSION_LOOK.construction_worker
+					end
+				end
 				if jobLook then look = "citizen_" .. jobLook end
 			end
 		end
