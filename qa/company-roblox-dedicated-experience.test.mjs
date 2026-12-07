@@ -1563,16 +1563,12 @@ for source_id, asset_id, slug, size, triangles, targets in (
     metadata={'data':{'id':asset_id,'slug':slug,'status':'published','url':page,'cdnUrl':url,'aiGenerated':True,'aiModel':'fixture','contributor':{'username':'3dassets','name':'3D Assets'},'license':{'slug':'cc0-1.0','url':'https://creativecommons.org/publicdomain/zero/1.0/'},'stats':{'fileSize':size,'triangles':triangles,'animations':[]}}}
     snapshot=json.dumps(metadata)
     model={'asset':{'version':'2.0'},'buffers':[{'byteLength':triangles*18}],'bufferViews':[{'buffer':0,'byteLength':triangles*18}],'accessors':[{'bufferView':0,'count':triangles*3,'type':'VEC3','componentType':5122}],'meshes':[{'primitives':[{'attributes':{'POSITION':0}}]}],'extensionsRequired':['KHR_mesh_quantization']}
-    raw=json.dumps(model).encode()
-    raw+=b' '*((-len(raw))%4)
-    body=b'\x00'*(size-28-len(raw))
+    # Fixed JSON chunk size makes the two exact-length source-only fixtures deterministic.
+    model['buffers'][0]['byteLength']=size-28-1024
+    raw=json.dumps(model).encode().ljust(1024,b' ')
+    body=b'\x00'*model['buffers'][0]['byteLength']
     data=struct.pack('<4sII',b'glTF',2,size)+struct.pack('<I4s',len(raw),b'JSON')+raw+struct.pack('<I4s',len(body),b'BIN\x00')+body
-    # Test source-evidence gate only; geometry and rendering remain deliberately unapproved.
-    model['buffers'][0]['byteLength']=len(body)
-    raw2=json.dumps(model).encode()
-    raw2+=b' '*((-len(raw2))%4)
-    assert len(raw2)==len(raw)
-    data=struct.pack('<4sII',b'glTF',2,size)+struct.pack('<I4s',len(raw2),b'JSON')+raw2+struct.pack('<I4s',len(body),b'BIN\x00')+body
+    # Geometry and rendering remain deliberately unapproved.
     proof={'sourceId':source_id,'publisherAssetId':asset_id,'sourceAcquisition':'3DASSETS_GENERATED_PROP_HELD_ONLY','source':url,'sourcePage':page,'licenseEvidenceUrl':page,'metadataSource':'https://3dassets.dev/api/v1/assets/'+slug,'author':'3D Assets','license':'CC0-1.0','publisherMetadata':snapshot,'publisherMetadataSha256':hashlib.sha256(snapshot.encode()).hexdigest(),'aiGenerated':True,'aiModel':'fixture','commercialUseAllowed':True,'redistributionAllowed':True,'regionalAdaptationRequired':True,'bytes':size,'triangles':triangles,'sourceSha256':hashlib.sha256(data).hexdigest(),'candidateTargetIds':targets,'registrationApproved':False,'historicalFitVerified':False,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False}
     assert verify_3dassets_source(data,proof,row)
     for key,value in [('registrationApproved',True),('visualQualityApproved',True),('aiGenerated',False),('sourceSha256','0'*64),('publisherMetadataSha256','0'*64),('candidateTargetIds',['Town/unrelated']),('source','https://example.com/model.glb')]:
