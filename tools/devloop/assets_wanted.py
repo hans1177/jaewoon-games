@@ -1786,7 +1786,7 @@ def verify_3dassets_source(data, proof, source_row):
     if (data[:4] != b"glTF" or struct.unpack_from("<II", data, 4) != (2, len(data)) or data[16:20] != b"JSON"):
         raise ValueError("MARE_3DASSETS_GLB")
     end = 20 + struct.unpack_from("<I", data, 12)[0]
-    if (end % 4 or end < 24 or end + 8 > len(data) or data[end+4:end+8] != b"BIN\\x00"
+    if (end % 4 or end < 24 or end + 8 > len(data) or data[end+4:end+8] != b"BIN\x00"
             or end + 8 + struct.unpack_from("<I", data, end)[0] != len(data)):
         raise ValueError("MARE_3DASSETS_CHUNKS")
     model = json.loads(data[20:end])
@@ -2034,8 +2034,8 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
             except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, StopIteration, struct.error, http.client.HTTPException) as error:
                 sources[source_id] = {"state":"SOURCE_RETRY_OR_UNVERIFIED","registrationApproved":False}
                 print("MARE_3DASSETS_SOURCE_RETRY", source_id, type(error).__name__)
-                # 연결 실패 시 다음 정기 회차에서 재시도. 기존 다른 수요의 한도를 보존한다.
-                break
+                # 한 후보의 실패가 다른 명시 수요를 영구 차단하지 않도록 기존 전체 상한 안에서 순환한다.
+                continue
 
     # 공용 ambientCG 원본은 동일 체크아웃에서 검증해 재사용하고 재다운로드하지 않는다.
     # 해당 원본은 재질 후보일 뿐 메시·UV 적용/등록 승인이 아니다.
