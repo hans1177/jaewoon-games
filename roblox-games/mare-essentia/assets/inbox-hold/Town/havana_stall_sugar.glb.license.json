@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games (approved-source stall adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/stall-green.glb",
+      "sha256": "b7c21488f0bbab0df872018dbd99873bb0c4c5c8d348ab2e5bf7393964177dba",
+      "gitBlobSha1": "97120efc6a5939f7cb001d4db567efde45054c2e",
+      "assetId": "105408698002830",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/cargo/bag.glb",
+      "sha256": "9e6dbed700ba195f7b55b4b19c13dd2ffe78a10c3f0092b0081c5fe72a6d6199",
+      "gitBlobSha1": "6aa5459a0135a51aeb771b814985b68516b67559",
+      "assetId": "119303193248420",
+      "originalUrl": "https://kenney.nl/assets/survival-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "modification": "Resized existing registered covered stall and arranged four closed supply sacks outside the customer approach; original indexed meshes, UVs and embedded textures retained. The closed sacks' contents are unverified. Sugar cones not included. Incomplete source candidate only.",
+  "sha256": "6e112eab8a6e9f2e580d88901aae206701efea7cdae4b8bb71be707f9ba2961e",
+  "sourceSha256": "6e112eab8a6e9f2e580d88901aae206701efea7cdae4b8bb71be707f9ba2961e",
+  "sourceGitBlobSha1": "e520ce3f7bd70456cb82802519700fc08b7a378a",
+  "bytes": 55608,
+  "sourceSizeBytes": 55608,
+  "triangles": 506,
+  "sceneTriangles": 506,
+  "staticBounds": {
+    "min": [
+      -3.5815825013965368,
+      0,
+      -2
+    ],
+    "max": [
+      3.5815825013965368,
+      4.947931289672852,
+      2
+    ]
+  },
+  "portId": "havana",
+  "modelRole": "stall_sugar",
+  "stage": 2,
+  "sourceRevision": "9bbbb57d9f712e18c2102f960e9ebc34b7b8431d",
+  "sourceUniverseId": "10775310508",
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Verified sugar loaves in period paper cones, verified sugar sacks, region fit, PBR, visual/collision/mobile runtime"
+  ],
+  "externalSourceCandidate": {
+    "sourcePage": "https://3dassets.dev/assets/survival-food-and-preservation-sugar-cone-ad4d829a",
+    "source": "https://cdn.3dassets.dev/assets/21770/v1/model.glb",
+    "license": "CC0-1.0",
+    "author": "3D Assets",
+    "aiGenerated": true,
+    "sourceDownloaded": false,
+    "historicalFitVerified": false
+  },
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "validation": "GLB_HEADER_FINITE_VERTEX_INDEX_BOUNDS_TRIANGLE_BUDGET_SOURCE_HASH_VERIFIED",
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false
+}
