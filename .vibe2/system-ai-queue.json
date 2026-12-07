@@ -320681,6 +320681,42 @@
       "impactComponents": null,
       "createdAt": "2026-12-07T03:16:14.172Z",
       "updatedAt": "2026-12-07T03:16:14.172Z"
+    },
+    {
+      "id": "sys-qa-source-sync-c3e2ba66e5b7a58a5964a273",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/company-recovery-learning.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/company-recovery-escalation.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/company-recovery-learning.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:b37a396ff8278fba67a8b87692aea1bcb9dfe3d2",
+        "qa-auto-source-head:4377f1611e852dc43650d36434704dbeca604b36",
+        "qa-auto-source-blob:1618650feed2e9dee21507b93d584944c5aef10b:tools/company-recovery-escalation.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/company-recovery-learning.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -320708,6 +320744,16 @@
       "runId": "46595154097",
       "head": "2a67ecc2c93e3cda67cac29874ace07b5d912f9c",
       "createdAt": "2026-12-01T07:02:30.000Z"
+    },
+    {
+      "runId": "46595447869",
+      "head": "4377f1611e852dc43650d36434704dbeca604b36",
+      "createdAt": "2026-12-01T07:04:43.000Z"
+    },
+    {
+      "runId": "46595510618",
+      "head": "c6c4cb932d2011773b92381ca2149155462fcbd2",
+      "createdAt": "2026-12-01T07:05:11.000Z"
     },
     {
       "runId": "46603353810",
