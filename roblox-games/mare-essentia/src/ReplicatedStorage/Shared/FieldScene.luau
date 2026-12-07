@@ -2852,15 +2852,7 @@ function FieldScene.start(opts)
 	-- [원근 입체감] Kenney CC0 실물 절벽 면/상단/경사와 숲 하층을 지형 높이 위에 층으로 배치한다.
 	-- 동선과 퀘스트 조사 대상은 그대로 유지하며 시각 모델 충돌은 만들지 않는다.
 	do -- [Luau 지역변수 상한] 추가 실물 깊이 배치표는 기존 구획과 지역변수 생명주기를 분리한다.
-	local depthLandforms = if opts.siteId == "rouen_coast" then {
-		{ "cliff-large-stone", 28, -0.87, -0.82, 18 },
-		{ "cliff-cornerinnertop-stone", 25, -0.72, -0.75, 32 },
-		{ "cliff-cornerlarge-stone", 22, 0.86, -0.78, -16 },
-		{ "rock-largec", 9, 0.76, -0.53, 25 },
-		{ "veg_coastal_grass", 7, -0.70, -0.36, 12 },
-		{ "coast-grass-patch", 5, 0.76, -0.27, -10 },
-		{ "ground-pathrocks", 8, -0.56, -0.49, 40 },
-	} elseif folder:GetAttribute("FieldSiteComposition") == "shallow-reef-shore"
+	local depthLandforms = if folder:GetAttribute("FieldSiteComposition") == "shallow-reef-shore"
 		or folder:GetAttribute("FieldSiteComposition") == "tidal-flat"
 		or folder:GetAttribute("FieldSiteComposition") == "low-sandy-shore" then {
 		{ "platform-beach", 25, -0.87, -0.82, -18 },
@@ -2876,6 +2868,14 @@ function FieldScene.start(opts)
 		{ "ground-rivertile", 19, 0.89, -0.83, 15 },
 		{ "river-stone-bank", 10, -0.70, -0.37, 8 },
 		{ "grass-leafslarge", 4, 0.64, -0.34, 18 },
+	} elseif opts.siteId == "rouen_coast" then {
+		{ "cliff-large-stone", 28, -0.87, -0.82, 18 },
+		{ "cliff-cornerinnertop-stone", 25, -0.72, -0.75, 32 },
+		{ "cliff-cornerlarge-stone", 22, 0.86, -0.78, -16 },
+		{ "rock-largec", 9, 0.76, -0.53, 25 },
+		{ "veg_coastal_grass", 7, -0.70, -0.36, 12 },
+		{ "coast-grass-patch", 5, 0.76, -0.27, -10 },
+		{ "ground-pathrocks", 8, -0.56, -0.49, 40 },
 	} elseif questTerrain == "glacier" then {
 		{ AssetIds["Terrain/cliff-cornerinnertop-stone"] and "cliff-cornerinnertop-stone" or "cliff-large-stone", 45, -0.85, -0.66, 14 },
 		{ "cliff-cornerlarge-stone", 32, 0.82, -0.43, 28 },
@@ -5769,7 +5769,7 @@ function FieldScene.start(opts)
 		map.AnchorPoint = Vector2.new(0, 0)
 		map.Name = "FieldMiniMap"
 		map.Position = if compactTouch then UDim2.new(1, -MM - 10, 0, 74)
-			elseif visualMobile then UDim2.new(1, -MM - (if workspace.CurrentCamera.ViewportSize.Y < 330 then 108 else 12), 0, if workspace.CurrentCamera.ViewportSize.Y < 330 then 12 else 64)
+			elseif visualMobile then UDim2.new(1, -MM - (if workspace.CurrentCamera.ViewportSize.Y < 380 then 108 else 12), 0, if workspace.CurrentCamera.ViewportSize.Y < 380 then 12 else 64)
 			else UDim2.fromOffset(226, 74)
 		map.Size = UDim2.fromOffset(MM, MM)
 		map.BackgroundColor3 = Color3.fromRGB(16, 24, 30)
@@ -7992,8 +7992,8 @@ function FieldScene.start(opts)
 	local comboInfo = label(gui, "", if visualMobile then 12 else 15, Color3.fromRGB(202, 235, 255))
 	comboInfo.Name = "FieldStreakRecord"
 	comboInfo.AnchorPoint = Vector2.new(0.5, 0.5)
-	comboInfo.Position = if visualMobile and not compactTouch then UDim2.new(0.5, 0, 1, -54) else UDim2.fromScale(0.5, 0.44)
-	comboInfo.Size = if visualMobile and not compactTouch then UDim2.fromOffset(220, 24) else UDim2.new(0.92, 0, 0, 30)
+	comboInfo.Position = if visualMobile and not compactTouch then UDim2.new(0.5, math.min(0, workspace.CurrentCamera.ViewportSize.X * 0.5 - 330), 1, -54) else UDim2.fromScale(0.5, 0.44)
+	comboInfo.Size = if visualMobile and not compactTouch then UDim2.fromOffset(math.min(220, workspace.CurrentCamera.ViewportSize.X - 320), 24) else UDim2.new(0.92, 0, 0, 30)
 	comboInfo.TextStrokeColor3 = Color3.fromRGB(15, 22, 30)
 	comboInfo.TextStrokeTransparency = 0.06
 	comboInfo.Font = Enum.Font.GothamBlack
@@ -8002,7 +8002,7 @@ function FieldScene.start(opts)
 	local comboGauge = Instance.new("Frame")
 	comboGauge.Name = "FieldStreakTimer"
 	comboGauge.AnchorPoint = Vector2.new(0.5, 0.5)
-	comboGauge.Position = if visualMobile and not compactTouch then UDim2.new(0.5, 0, 1, -38) else UDim2.fromScale(0.5, 0.492)
+	comboGauge.Position = if visualMobile and not compactTouch then UDim2.new(0.5, math.min(0, workspace.CurrentCamera.ViewportSize.X * 0.5 - 330), 1, -38) else UDim2.fromScale(0.5, 0.492)
 	comboGauge.Size = if visualMobile and not compactTouch then UDim2.fromOffset(110, 6) else UDim2.new(0.46, 0, 0, 9)
 	comboGauge.BackgroundColor3 = Color3.fromRGB(23, 32, 45)
 	comboGauge.BackgroundTransparency = 0.2
