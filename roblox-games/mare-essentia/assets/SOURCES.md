@@ -3007,3 +3007,10 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `town/` | veracruz_bank_2.glb | Kenney; Quaternius; Jaewoon Games (registered-source adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
 | `town/` | veracruz_trade_1.glb | Kenney; Tim Steer / The Base Mesh; M3-org glTF conversion; Jaewoon Games (architectural adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
 | `town/` | veracruz_trade_2.glb | Kenney; Tim Steer / The Base Mesh; M3-org glTF conversion; Jaewoon Games (architectural adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | veracruz_bld_exchange.glb | Kenney; Frakassets (Pixor); Jaewoon Games (architectural adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | veracruz_tavern_3.glb | Kenney; Tim Steer / The Base Mesh; M3-org glTF conversion; Jaewoon Games (architectural adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | veracruz_bank_3.glb | Kenney; Quaternius; Jaewoon Games (registered-source adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | veracruz_bld_suburb.glb | Kenney; Jaewoon Games (architectural adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | veracruz_bld_guild_row.glb | Kenney; Jaewoon Games (architectural adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | veracruz_bld_town_hall.glb | Kenney and Frakassets (approved originals); Jaewoon Games (architectural adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | veracruz_bld_theater.glb | Kenney; Jaewoon Games (architectural adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |

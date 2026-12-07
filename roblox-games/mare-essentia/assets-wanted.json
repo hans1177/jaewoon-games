@@ -1298,7 +1298,7 @@
   "scope": "STATIC_LITERAL_REFERENCES_ONLY",
   "nativeRuntimeVerified": false,
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 1305,
+   "dynamicPrefixCandidateCount": 1310,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -1396,7 +1396,7 @@
      "unresolvedReferenceCount": 0
     },
     "Town": {
-     "dynamicPrefixCandidateCount": 263,
+     "dynamicPrefixCandidateCount": 268,
      "literalOrPlacementReferenceCount": 96,
      "unresolvedReferenceCount": 0
     }
@@ -1438,8 +1438,8 @@
  },
  "registry": {
   "used": 380,
-  "registered": 1955,
-  "unused": 1575
+  "registered": 1960,
+  "unused": 1580
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -3397,22 +3397,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "5381e199e54026327cc65152eedc048e7f08023d510576816ad0a9445e10da83",
+       "sha256": "7078a3722e13d927c9526ba14dee70169ddf626b7785331922717e261c9f18f9",
        "bytes": 245616
       },
       {
        "name": "rear.png",
-       "sha256": "8ec8a03853be45d8be47588af35d379d09d84f91cd12ecc0b777e7a78f585f21",
+       "sha256": "b538eb4b1b92527c4a063d87af236a401746f3b85a074a71079ab485a831a77b",
        "bytes": 239317
       },
       {
        "name": "side.png",
-       "sha256": "1a40fd80e98f24ce2197ff3dcd2c9a29292951945b730deed6e5a7aae7b1ee17",
+       "sha256": "37fef0f84b5d3ddf075c8928d494459aa18b6a8b280438f06f28f37d97483f8a",
        "bytes": 239532
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "47753649054",
+     "runId": "47758390499",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3428,22 +3428,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "8655afcbf2fe4a1577dee7deec49921dadce84da823e94e6358abc9471bcf246",
+       "sha256": "e4972d10176a2031465b84713703cc5da824c060eed9d9aad39846ea5dcc7583",
        "bytes": 259642
       },
       {
        "name": "rear.png",
-       "sha256": "c3016c51d25532f5f3d871779f4abb1e1d7d84610366fdcea868c3379b2250b6",
+       "sha256": "5cb1b5167ac1dd34a78f5ca2778f64e23b013db89c749446bf0db4bb9b38bb9b",
        "bytes": 250792
       },
       {
        "name": "side.png",
-       "sha256": "62cf6583c2559f255727f64ba81e6f6da2285fca56eeca9d4e07ead102c8091b",
+       "sha256": "6037dc37cda487c7f2a12a629158332333784f44427ce7e5ac0741482bee6c75",
        "bytes": 249441
       }
      ],
      "originalPreserved": true,
-     "runId": "47753649054",
+     "runId": "47758390499",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3451,16 +3451,16 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "2300cca444209ffcee812198abb8d15ee703e82d",
+     "sourceRevision": "51f89cca84b9386a8fac749b2437d7c6217c752e",
      "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "model": "gemini-3.6-flash",
      "provider": "gemini:gemini-3.6-flash",
      "frameSha256": [
-      "fa1dfce34c40d3df3b02440ef24aae5721ff641a9052e73ef23a3a475b81d515",
-      "4e06cff3b85b9af1e6a03e2922a6c9afbb97b3c289d2dd93d5ad0becd5de45ed",
-      "e3b142eeae9dba06f1ccf92760ac05838d0453fb6e354cfa62177330d4d36777"
+      "7078a3722e13d927c9526ba14dee70169ddf626b7785331922717e261c9f18f9",
+      "b538eb4b1b92527c4a063d87af236a401746f3b85a074a71079ab485a831a77b",
+      "37fef0f84b5d3ddf075c8928d494459aa18b6a8b280438f06f28f37d97483f8a"
      ],
      "responseSha256": "1d92a779a5ad779a3b0598e1d2177632759ee760c51157c7b3701962eb4df76c",
      "contentSafe": true,
@@ -3470,17 +3470,31 @@
      "mobileGeometryWithinBudget": false
     },
     "lastQualityComparison": {
-     "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
-     "sourceRevision": "9e2b88d028a30f740480f921788466867715ff7b",
+     "state": "QUALITY_COMPARISON_REPAIR_REQUIRED",
+     "sourceRevision": "51f89cca84b9386a8fac749b2437d7c6217c752e",
      "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
      "candidateSha256": "5f3b059d8ba399ab9a37a15f5120e601d48225e32d914792d3d8ed995c8823d2",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false,
-     "failureReason": "FREE_QUOTA_LIMIT",
-     "httpStatuses": [
-      429
-     ]
+     "provider": "gemini:gemini-3.6-flash",
+     "sourceFrameSha256": [
+      "7078a3722e13d927c9526ba14dee70169ddf626b7785331922717e261c9f18f9",
+      "b538eb4b1b92527c4a063d87af236a401746f3b85a074a71079ab485a831a77b",
+      "37fef0f84b5d3ddf075c8928d494459aa18b6a8b280438f06f28f37d97483f8a"
+     ],
+     "candidateFrameSha256": [
+      "e4972d10176a2031465b84713703cc5da824c060eed9d9aad39846ea5dcc7583",
+      "5cb1b5167ac1dd34a78f5ca2778f64e23b013db89c749446bf0db4bb9b38bb9b",
+      "6037dc37cda487c7f2a12a629158332333784f44427ce7e5ac0741482bee6c75"
+     ],
+     "responseSha256": "1d92a779a5ad779a3b0598e1d2177632759ee760c51157c7b3701962eb4df76c",
+     "speciesPreserved": true,
+     "silhouettePreserved": false,
+     "materialsPreserved": false,
+     "visibleQualityImproved": false,
+     "contentSafe": true,
+     "uncertain": false
     },
     "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
@@ -3759,22 +3773,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "27c5df0bcfb4f0e082807fa6b514b3ef10916581a9fb9d6b2d2967982150c393",
+       "sha256": "2408a5e17187ad62947fe2419b803531da0335fc7569af53989b4f6064e8d54f",
        "bytes": 239675
       },
       {
        "name": "rear.png",
-       "sha256": "01752329432affa6398b0540545d1f93dd2cb7a61a7a349e231945eb7cd4003f",
+       "sha256": "5da39cfe6e82c9f68d618367d24589bd9b2eeb11e9f122592d2b9472236aa4d2",
        "bytes": 232490
       },
       {
        "name": "side.png",
-       "sha256": "27089fade7187dfcb37aecb7bb7cf44354816a0b942ed5cba3272e9fadf9550c",
+       "sha256": "02f5d615129745cb5637765452aaf30b3f15c48806201c7517cc7161af841119",
        "bytes": 240964
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "47538534409",
+     "runId": "47764014625",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3785,31 +3799,20 @@
      "sourceMemberSha256": "4a8584e5d3ab846a316cbe4f7ef542e1e737cc3fbbe5027b23324d8abdcdbdf9",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "47538534409",
+     "runId": "47764014625",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false
     },
     "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "07b63af20387d2980a8d07f3def9449c1451d323",
+     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
+     "sourceRevision": "4d162c117b13494e61ccad6d97a1f4e44c680a03",
      "sourceMemberSha256": "4a8584e5d3ab846a316cbe4f7ef542e1e737cc3fbbe5027b23324d8abdcdbdf9",
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "model": "gemini-3.6-flash",
-     "provider": "gemini:gemini-3.6-flash",
-     "frameSha256": [
-      "6d43f216be84eb73f3f588442d42d66bd00e51eaa1781ea9ca2cd4670a5bc8c5",
-      "a5b14015d08453f211d8daf6ef69e43a0998298fabc200ab6bfa5e9064b74f08",
-      "d11901ba6b2bad90f50c6250707af612894348e764e435b448fc87267123d21b"
-     ],
-     "responseSha256": "ed90fd86e135d389da1cfd4da58a6356259c373233127de452783473261fb2ce",
-     "contentSafe": true,
-     "silhouetteClear": true,
-     "uncertain": false,
-     "speciesMatch": true,
-     "mobileGeometryWithinBudget": false
+     "failureReason": "INVALID_VISUAL_RESPONSE",
+     "httpStatuses": []
     },
     "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
    },
@@ -4417,22 +4420,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "4b9dd3efffd2446765e29bd56c128e24a82c55e46f7a18cb1a420d8b6e1440f9",
-       "bytes": 228257
+       "sha256": "50c10a446505d8e870bdf5b0bbbc71701f65fcfec649ed11298b43b0fed9923c",
+       "bytes": 228296
       },
       {
        "name": "rear.png",
-       "sha256": "030f9c35e779393334b97273fc7e7001ab9b41d0a082dce9d630a2bc5a97c242",
-       "bytes": 223209
+       "sha256": "a7a71d9fa549a134a75d32e6334c6636faba63f178eea7030318e331cad65581",
+       "bytes": 223253
       },
       {
        "name": "side.png",
-       "sha256": "83887be514ef7e8fd1effaa3ded5664fcf8e9ad5cb5246f5cc5bd32decee99e6",
-       "bytes": 226065
+       "sha256": "6c168f66517e03e9759fc15da6be4637fb0ab0724aac0bb47d7fca701304dddb",
+       "bytes": 226063
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "47623169262",
+     "runId": "47761612119",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -4448,22 +4451,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "6086c3bb2b36e557e38c56a2a09cab3630c56b1492b7154213e14021d421be89",
-       "bytes": 236968
+       "sha256": "0e169ab12385c7fd0e33a458ee5ebf5205ae14db5edf3e171862f768d6284afb",
+       "bytes": 237016
       },
       {
        "name": "rear.png",
-       "sha256": "90e06784cb94287302e9f206f46fac4b96a45cfcda3aeece25682443a0bf444b",
-       "bytes": 234751
+       "sha256": "17b4fad2ff608712bae162719695747afb68767fd5f8544e02503c12fcaf8360",
+       "bytes": 234777
       },
       {
        "name": "side.png",
-       "sha256": "24253709491fbe466edb1547ef9913af704a7e6c432cb3bb439d01681dc9f212",
-       "bytes": 234605
+       "sha256": "f3405d36b3662d5eb4bafa60e7d4bda46b2f8a552cad292e39193f0642a71bd9",
+       "bytes": 234633
       }
      ],
      "originalPreserved": true,
-     "runId": "47623169262",
+     "runId": "47761612119",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -4471,16 +4474,16 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_OBSERVED_ONLY",
-     "sourceRevision": "c334e2977fa425ed010b817f25716bb79e7f87fe",
+     "sourceRevision": "0ff8560a6d724719e3c9edf07d92724fa7202c8e",
      "sourceMemberSha256": "c6075106afad0078f5fa0fc6740b4c806c6d2e7d371337acf185fddae5b6ec75",
      "registrationApproved": false,
      "visualQualityApproved": false,
-     "model": "gemini-3.8-flash",
-     "provider": "gemini:gemini-3.8-flash",
+     "model": "gemini-3.6-flash",
+     "provider": "gemini:gemini-3.6-flash",
      "frameSha256": [
-      "4b9dd3efffd2446765e29bd56c128e24a82c55e46f7a18cb1a420d8b6e1440f9",
-      "030f9c35e779393334b97273fc7e7001ab9b41d0a082dce9d630a2bc5a97c242",
-      "83887be514ef7e8fd1effaa3ded5664fcf8e9ad5cb5246f5cc5bd32decee99e6"
+      "50c10a446505d8e870bdf5b0bbbc71701f65fcfec649ed11298b43b0fed9923c",
+      "a7a71d9fa549a134a75d32e6334c6636faba63f178eea7030318e331cad65581",
+      "6c168f66517e03e9759fc15da6be4637fb0ab0724aac0bb47d7fca701304dddb"
      ],
      "responseSha256": "c0a151f97eb63d8840f365bbaa0509ce03f4b3a18afedb169c8df6b40c424c29",
      "contentSafe": true,
@@ -4491,22 +4494,22 @@
     },
     "lastQualityComparison": {
      "state": "QUALITY_COMPARISON_REPAIR_REQUIRED",
-     "sourceRevision": "c334e2977fa425ed010b817f25716bb79e7f87fe",
+     "sourceRevision": "0ff8560a6d724719e3c9edf07d92724fa7202c8e",
      "sourceMemberSha256": "c6075106afad0078f5fa0fc6740b4c806c6d2e7d371337acf185fddae5b6ec75",
      "candidateSha256": "39dc876f107fdcf6bf2e1472f62e846402f2c430a05694a9ed7129da25f1af03",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false,
-     "provider": "gemini:gemini-3.8-flash",
+     "provider": "gemini:gemini-3.6-flash",
      "sourceFrameSha256": [
-      "4b9dd3efffd2446765e29bd56c128e24a82c55e46f7a18cb1a420d8b6e1440f9",
-      "030f9c35e779393334b97273fc7e7001ab9b41d0a082dce9d630a2bc5a97c242",
-      "83887be514ef7e8fd1effaa3ded5664fcf8e9ad5cb5246f5cc5bd32decee99e6"
+      "50c10a446505d8e870bdf5b0bbbc71701f65fcfec649ed11298b43b0fed9923c",
+      "a7a71d9fa549a134a75d32e6334c6636faba63f178eea7030318e331cad65581",
+      "6c168f66517e03e9759fc15da6be4637fb0ab0724aac0bb47d7fca701304dddb"
      ],
      "candidateFrameSha256": [
-      "6086c3bb2b36e557e38c56a2a09cab3630c56b1492b7154213e14021d421be89",
-      "90e06784cb94287302e9f206f46fac4b96a45cfcda3aeece25682443a0bf444b",
-      "24253709491fbe466edb1547ef9913af704a7e6c432cb3bb439d01681dc9f212"
+      "0e169ab12385c7fd0e33a458ee5ebf5205ae14db5edf3e171862f768d6284afb",
+      "17b4fad2ff608712bae162719695747afb68767fd5f8544e02503c12fcaf8360",
+      "f3405d36b3662d5eb4bafa60e7d4bda46b2f8a552cad292e39193f0642a71bd9"
      ],
      "responseSha256": "c0a151f97eb63d8840f365bbaa0509ce03f4b3a18afedb169c8df6b40c424c29",
      "speciesPreserved": true,
@@ -18659,9 +18662,9 @@
    "state": "BRIEF_SOURCE_COVERAGE_ONLY",
    "portCount": 181,
    "planned": 13914,
-   "registeredModelRights": 125,
+   "registeredModelRights": 130,
    "heldUnverified": 1,
-   "missingOriginal": 13788,
+   "missingOriginal": 13783,
    "nativeRuntimeVerified": false,
    "visualQualityApproved": false,
    "ports": [
@@ -27034,9 +27037,9 @@
     {
      "portId": "veracruz",
      "planned": 92,
-     "registeredModelRights": 33,
+     "registeredModelRights": 38,
      "heldUnverified": 0,
-     "missingOriginal": 59,
+     "missingOriginal": 54,
      "stages": {
       "1": {
        "planned": 21,
@@ -27052,11 +27055,11 @@
       },
       "4": {
        "planned": 9,
-       "registeredModelRights": 4
+       "registeredModelRights": 5
       },
       "5": {
        "planned": 16,
-       "registeredModelRights": 4
+       "registeredModelRights": 8
       },
       "unspecified": {
        "planned": 0,
@@ -36488,166 +36491,6 @@
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
    {
-    "name": "veracruz_bank_3",
-    "sceneKind": "Town",
-    "targets": [
-     "Town/veracruz_bank_3"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bank_3.glb",
-    "directModel": true,
-    "derivedPortModel": true,
-    "sourceProofSha256": "0e49510ea5ffc1aaade78d9a50e7880d530dff6b214415864b08b3fe6973f2e5",
-    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
-    "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
-    "modelMembers": [
-     {
-      "member": "veracruz_bank_3.glb",
-      "format": "GLB",
-      "bytes": 184344,
-      "sha256": "02a927abc34adc3e67ec8640ba18cda4f5a5c85614b6509c85198b2ec2b95060"
-     }
-    ],
-    "sourceSha256": "02a927abc34adc3e67ec8640ba18cda4f5a5c85614b6509c85198b2ec2b95060",
-    "bytes": 184344,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
-    "geometry": {
-     "triangles": 1386,
-     "jointCount": 0,
-     "animationCount": 0,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "regionalAdaptationRequired": false,
-    "sourceProvenanceVerified": true,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
-   },
-   {
-    "name": "veracruz_bld_exchange",
-    "sceneKind": "Town",
-    "targets": [
-     "Town/veracruz_bld_exchange"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_exchange.glb",
-    "directModel": true,
-    "derivedPortModel": true,
-    "sourceProofSha256": "d060ad2349c681d3a9651aaa168ed08c383ef7501ccba758d57fc111cc063ff1",
-    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
-    "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
-    "modelMembers": [
-     {
-      "member": "veracruz_bld_exchange.glb",
-      "format": "GLB",
-      "bytes": 212936,
-      "sha256": "49bbdc9dccc224f2eae198c5c0cd6301700c82c94143090b8294678300741fe3"
-     }
-    ],
-    "sourceSha256": "49bbdc9dccc224f2eae198c5c0cd6301700c82c94143090b8294678300741fe3",
-    "bytes": 212936,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
-    "geometry": {
-     "triangles": 2986,
-     "jointCount": 0,
-     "animationCount": 0,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "regionalAdaptationRequired": false,
-    "sourceProvenanceVerified": true,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
-   },
-   {
-    "name": "veracruz_bld_guild_row",
-    "sceneKind": "Town",
-    "targets": [
-     "Town/veracruz_bld_guild_row"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_guild_row.glb",
-    "directModel": true,
-    "derivedPortModel": true,
-    "sourceProofSha256": "3552c8882d003d84b7f1ec6d0dc9497d6bf8496239b3910047f9ae2c9a0e1892",
-    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
-    "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
-    "modelMembers": [
-     {
-      "member": "veracruz_bld_guild_row.glb",
-      "format": "GLB",
-      "bytes": 218072,
-      "sha256": "b29ff72756c7205403a72956aa367ceda0aca6df8ec2109b8eb42ac4fcb946c1"
-     }
-    ],
-    "sourceSha256": "b29ff72756c7205403a72956aa367ceda0aca6df8ec2109b8eb42ac4fcb946c1",
-    "bytes": 218072,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
-    "geometry": {
-     "triangles": 1588,
-     "jointCount": 0,
-     "animationCount": 0,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "regionalAdaptationRequired": false,
-    "sourceProvenanceVerified": true,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
-   },
-   {
-    "name": "veracruz_bld_suburb",
-    "sceneKind": "Town",
-    "targets": [
-     "Town/veracruz_bld_suburb"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_suburb.glb",
-    "directModel": true,
-    "derivedPortModel": true,
-    "sourceProofSha256": "0f8e0def4c93d71dcc4c230af47f5c36503766e4424032c5c9d219734f0a7d8d",
-    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
-    "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
-    "modelMembers": [
-     {
-      "member": "veracruz_bld_suburb.glb",
-      "format": "GLB",
-      "bytes": 184480,
-      "sha256": "bd107c01c554fa28121dce4b4d4ecaf6c1552cb3e7c701fe8d964ecf723bfe8b"
-     }
-    ],
-    "sourceSha256": "bd107c01c554fa28121dce4b4d4ecaf6c1552cb3e7c701fe8d964ecf723bfe8b",
-    "bytes": 184480,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
-    "geometry": {
-     "triangles": 5264,
-     "jointCount": 0,
-     "animationCount": 0,
-     "mobileGeometryWithinBudget": false,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "regionalAdaptationRequired": false,
-    "sourceProvenanceVerified": true,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
-   },
-   {
     "name": "veracruz_bld_theater",
     "sceneKind": "Town",
     "targets": [
@@ -36685,6 +36528,148 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "lastSourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "sourceMemberSha256": "bd17003f0b3241375a45ffa45a5f864b02c234cbe5fd027239793db89205c2ea",
+     "triangles": 7742,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "f7c3c5d9cf9c6908aff51647957d5116db4a5fbecd96cf5855cb31837293f2fc",
+       "bytes": 265035
+      },
+      {
+       "name": "rear.png",
+       "sha256": "936af5be700c0e3c2a4501b552d094c284884609da2c29b59cbdeae6dd55fcf5",
+       "bytes": 273035
+      },
+      {
+       "name": "side.png",
+       "sha256": "caed33d55cfcf031648f0cae27dc3ffd654151bc7fc3c61b0c4089e8ff9f4841",
+       "bytes": 231114
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "nativeImageCheck": {
+      "state": "MEASURED_NOT_SEMANTIC",
+      "frames": [
+       {
+        "name": "front.png",
+        "sha256": "f7c3c5d9cf9c6908aff51647957d5116db4a5fbecd96cf5855cb31837293f2fc",
+        "mean": 102.922,
+        "contrast": 19.054,
+        "flat": 0.6875,
+        "flag": "",
+        "colorSignature": "000000040302010302090f0a06c4050000000000000000000000000000000000000001070201010305070d0c05c106000000000000000000000000000000000000000103050302020304040508c90c0100000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f716e6b6f7070707070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70716d61524f545f626567696b6d6e6f7071716f6f6f6f6f6f6f6f6f6f6f70716b5f5553504a4443474c4a4f5050575b5c555c706f6f6f6f6f6f6f6f6f6f695c5455504d4e464e5a57544f4c494a5950371f49726f6f6f6f6f6f6f6f70674d54575b59594e51555f5e6365625c4f362424184b726f6f6f6f6f6f6f6f70665b5f565f5c595e5858565250554a32251b1d1c1c51726f6f6f6f6f6f6f6f70665458515a57555f555c5e555f55221c201a213b5e6f6f6f6f6f6f6f6f6f6f706959575054514f544e5456505b54221a23416372716f6f6f6f6f6f6f6f6f6f6f6f706e6d6b6864625c5b5852554e2c476772716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070707070706f6e6c696a72706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "rear.png",
+        "sha256": "936af5be700c0e3c2a4501b552d094c284884609da2c29b59cbdeae6dd55fcf5",
+        "mean": 100.619,
+        "contrast": 22.945,
+        "flat": 0.6736,
+        "flag": "",
+        "colorSignature": "00000503020102070a0a080503c106000000000000000000000000000000000000000701010304070c07070503c007000000000000000000000000000000000000010405020203040607080506c3080000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f717166656b6e6f7070707070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7170634f484d4d5054585c5f6366696c6e71706f6f6f6f6f6f6f6f6f6f6f716f5f4c494f4e44414c4b4d4f535556575350405f716f6f6f6f6f6f6f6f6f6d5c494a52493d3838384b42413e444f54544325145a716f6f6f6f6f6f6f6f71563d494c4a44413b35354341404350513c211817125b716f6f6f6f6f6f6f6f715945453f3d40474945484b4d4a4a3822171312132363716f6f6f6f6f6f6f6f724d455b444b4f464d4440404148371214141429506c706f6f6f6f6f6f6f6f6f706158574945573f5150485b49504c2f172f566f72706f6f6f6f6f6f6f6f6f6f6f7070706f6c6b656261575e544b59485b71726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707070707170706e6b6d726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "side.png",
+        "sha256": "caed33d55cfcf031648f0cae27dc3ffd654151bc7fc3c61b0c4089e8ff9f4841",
+        "mean": 106.305,
+        "contrast": 11.573,
+        "flat": 0.7917,
+        "flag": "단색(장면 없음?)",
+        "colorSignature": "000000000000000004080e0606d305000000000000000000000000000000000000000000000001030707070c06d004000000000000000000000000000000000000000000010203030302020408d70c0000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70707070707070707070707070707070706f6f6f6f6f6f6f6f6f6f6f6f6f6f7059535c5d5b5c5a5b5c5b5a5b5b5a5b57556b706f6f6f6f6f6f6f6f6f6f6f6f714f484d4e464b3e4246453d46483e464c4c6a706f6f6f6f6f6f6f6f6f6f6f6f70574f5653525251535755535555535554506a706f6f6f6f6f6f6f6f6f6f6f6f705e595b54524c53555b5a524f4f52595b5564706f6f6f6f6f6f6f6f6f6f6f6f705d5a5d53585d57555d5a515c5c515a5c5769706f6f6f6f6f6f6f6f6f6f6f6f7060595c575a5d59585c5b565c5c565b5b5866706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       }
+      ],
+      "semanticVerified": false,
+      "registrationApproved": false,
+      "referenceComparison": [
+       {
+        "sourceSha256": "b29ff72756c7205403a72956aa367ceda0aca6df8ec2109b8eb42ac4fcb946c1",
+        "target": "Town/veracruz_bld_guild_row",
+        "basis": "APPROVED_REFERENCE",
+        "similarity": 0.7896
+       },
+       {
+        "sourceSha256": "49bbdc9dccc224f2eae198c5c0cd6301700c82c94143090b8294678300741fe3",
+        "target": "Town/veracruz_bld_exchange",
+        "basis": "APPROVED_REFERENCE",
+        "similarity": 0.7775
+       },
+       {
+        "sourceSha256": "bd107c01c554fa28121dce4b4d4ecaf6c1552cb3e7c701fe8d964ecf723bfe8b",
+        "target": "Town/veracruz_bld_suburb",
+        "basis": "APPROVED_REFERENCE",
+        "similarity": 0.7481
+       }
+      ],
+      "learningScope": "PIXEL_REFERENCE_ONLY"
+     },
+     "runId": "47761612119",
+     "historicalOnly": true,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "0ff8560a6d724719e3c9edf07d92724fa7202c8e",
+     "sourceMemberSha256": "bd17003f0b3241375a45ffa45a5f864b02c234cbe5fd027239793db89205c2ea",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "model": "qwen3-vl:2b-instruct",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "frameSha256": [
+      "f7c3c5d9cf9c6908aff51647957d5116db4a5fbecd96cf5855cb31837293f2fc",
+      "936af5be700c0e3c2a4501b552d094c284884609da2c29b59cbdeae6dd55fcf5",
+      "caed33d55cfcf031648f0cae27dc3ffd654151bc7fc3c61b0c4089e8ff9f4841"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "subjectMatch": true,
+     "targetAssetKey": "Town/veracruz_bld_theater",
+     "regionalAdaptationRequired": false,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY",
+     "nativeRuntimeVerified": false,
+     "derivedPortModel": true,
+     "sourceProofSha256": "9333d649f3e4549872ae6e2c228385067c8ffec64203d9cab7e20b89cd9cd609",
+     "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+     "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
+     "visualQuality": true,
+     "historicalFit": true
+    },
+    "sourceVisualContentReview": {
+     "reviewScope": "SOURCE_REGISTRATION_ONLY",
+     "method": "VIBE_AGENT_VISUAL_REVIEW",
+     "reviewer": "vibe",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "derivedPortModel": true,
+     "targetAssetKey": "Town/veracruz_bld_theater",
+     "sourceSha256": "bd17003f0b3241375a45ffa45a5f864b02c234cbe5fd027239793db89205c2ea",
+     "sourceRevision": "0ff8560a6d724719e3c9edf07d92724fa7202c8e",
+     "sourceProofSha256": "9333d649f3e4549872ae6e2c228385067c8ffec64203d9cab7e20b89cd9cd609",
+     "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+     "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
+     "subjectMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "uncertain": false,
+     "frameSha256": [
+      "f7c3c5d9cf9c6908aff51647957d5116db4a5fbecd96cf5855cb31837293f2fc",
+      "936af5be700c0e3c2a4501b552d094c284884609da2c29b59cbdeae6dd55fcf5",
+      "caed33d55cfcf031648f0cae27dc3ffd654151bc7fc3c61b0c4089e8ff9f4841"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "registrationApproved": true,
+     "nativeRuntimeVerified": false
+    },
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
    {
@@ -36725,6 +36710,148 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "lastSourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "sourceMemberSha256": "2fe121e2466f3b209a052419b78210d1e75dd6930d1556df7415f7dff1aebe4e",
+     "triangles": 8498,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "d64b92a0bb519da88b6f12f5db115f368d6e370773824b917465d0a7042aa080",
+       "bytes": 267567
+      },
+      {
+       "name": "rear.png",
+       "sha256": "4839206ca4e4acf585cc369d76016c98d997b100b503d695199f6623ccf34d25",
+       "bytes": 272354
+      },
+      {
+       "name": "side.png",
+       "sha256": "1260ccb09a87bb7b08dda7032815e1479981ea31b645a820adf90f2b0ba36e04",
+       "bytes": 230390
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "nativeImageCheck": {
+      "state": "MEASURED_NOT_SEMANTIC",
+      "frames": [
+       {
+        "name": "front.png",
+        "sha256": "d64b92a0bb519da88b6f12f5db115f368d6e370773824b917465d0a7042aa080",
+        "mean": 103.949,
+        "contrast": 16.804,
+        "flat": 0.7222,
+        "flag": "",
+        "colorSignature": "000000010202010102090f0c03ca040000000000000000000000000000000000000000030201010305090e0905c406000000000000000000000000000000000000000102040302020405060607ca0c0000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070706f6f6c615a5b66706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70716a666a6e6f6c54494a62716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70695a55595a5b544d625d2d576d6d6f707071706f6f6f6f6f6f6f6f6f6f6f6e57535d61605f5d5b51504d324d545456595c5561706f6f6f6f6f6f6f6f6f6f6c534c55555758585959575656555352514937274c706f6f6f6f6f6f6f6f6f6f6d554e504e4b4f504b515250545452503a2724204d716f6f6f6f6f6f6f6f6f6f6d555955515a555156534e4e4f4f494f2f22231954726f6f6f6f6f6f6f6f6f6f6e635f5b5758545156534f5956515a572a1c2c4466706f6f6f6f6f6f6f6f6f6f6f707070706e6c6a67635f5d59555753354a6872706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070707070706f6d6b6c72706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "rear.png",
+        "sha256": "4839206ca4e4acf585cc369d76016c98d997b100b503d695199f6623ccf34d25",
+        "mean": 101.722,
+        "contrast": 21.165,
+        "flat": 0.7014,
+        "flag": "",
+        "colorSignature": "00000102020102050b0c080303c6050000000000000000000000000000000000000003020202070a0805050503c506000000000000000000000000000000000000010302030405040604050405c6090000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707171706f68686b6d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70726a585b635e4e4c54677171707070706f6f6f6f6f6f6f6f6f6f6f6f6f6f70685243444b4b494d44304d5b5d6165686b6e706f6f6f6f6f6f6f6f6f6f6f715e3d434c4b5153484f421d4f5754565556584d416a706f6f6f6f6f6f6f6f6f715c3c3c4143444645403e3a4c56555e5e523e21286c706f6f6f6f6f6f6f6f6f6f4d323d3e3c3c3c3c3b3f414041444640211a17276d706f6f6f6f6f6f6f6f6f725424435038444c3d44443a3f3e3e3f331a1b14266c706f6f6f6f6f6f6f6f6f6f6a635e5e50474f4047513846523c474a122243636f6f6f6f6f6f6f6f6f6f6f6f70717171716e6a6863605c5e5e545353476872716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070707171717071706e72706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "side.png",
+        "sha256": "1260ccb09a87bb7b08dda7032815e1479981ea31b645a820adf90f2b0ba36e04",
+        "mean": 107.198,
+        "contrast": 11.23,
+        "flat": 0.8125,
+        "flag": "단색(장면 없음?)",
+        "colorSignature": "00000000000001010408060505de03000000000000000000000000000000000000000000000001030507070503db04000000000000000000000000000000000000000000000201030302020506df060000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706a6061636f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70707070706d584d63716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706255605f5f5d5d66555669706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f715840504f4f4d4f53463b626f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f715c45514f50514e4c5047475e716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7064524e54534e54534d513a58716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f715e5154525250525353504261706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f715c535b534f4850555b534b6b706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70675f626060616061625e69706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70707070707070707071706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       }
+      ],
+      "semanticVerified": false,
+      "registrationApproved": false,
+      "referenceComparison": [
+       {
+        "sourceSha256": "49bbdc9dccc224f2eae198c5c0cd6301700c82c94143090b8294678300741fe3",
+        "target": "Town/veracruz_bld_exchange",
+        "basis": "APPROVED_REFERENCE",
+        "similarity": 0.8314
+       },
+       {
+        "sourceSha256": "66870cda3592cc210783ffe80bdb1ae7e76415aa241a415492ef64a24ced9392",
+        "target": "Town/veracruz_tavern_3",
+        "basis": "APPROVED_REFERENCE",
+        "similarity": 0.7905
+       },
+       {
+        "sourceSha256": "b29ff72756c7205403a72956aa367ceda0aca6df8ec2109b8eb42ac4fcb946c1",
+        "target": "Town/veracruz_bld_guild_row",
+        "basis": "APPROVED_REFERENCE",
+        "similarity": 0.7818
+       }
+      ],
+      "learningScope": "PIXEL_REFERENCE_ONLY"
+     },
+     "runId": "47761612119",
+     "historicalOnly": true,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "0ff8560a6d724719e3c9edf07d92724fa7202c8e",
+     "sourceMemberSha256": "2fe121e2466f3b209a052419b78210d1e75dd6930d1556df7415f7dff1aebe4e",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "model": "qwen3-vl:2b-instruct",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "frameSha256": [
+      "d64b92a0bb519da88b6f12f5db115f368d6e370773824b917465d0a7042aa080",
+      "4839206ca4e4acf585cc369d76016c98d997b100b503d695199f6623ccf34d25",
+      "1260ccb09a87bb7b08dda7032815e1479981ea31b645a820adf90f2b0ba36e04"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "subjectMatch": true,
+     "targetAssetKey": "Town/veracruz_bld_town_hall",
+     "regionalAdaptationRequired": false,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY",
+     "nativeRuntimeVerified": false,
+     "derivedPortModel": true,
+     "sourceProofSha256": "ca29dc58adc8e5ea950dc23fba35fed837c7f5c105da8a68d534ccd6d2cd1094",
+     "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+     "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
+     "visualQuality": true,
+     "historicalFit": true
+    },
+    "sourceVisualContentReview": {
+     "reviewScope": "SOURCE_REGISTRATION_ONLY",
+     "method": "VIBE_AGENT_VISUAL_REVIEW",
+     "reviewer": "vibe",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "derivedPortModel": true,
+     "targetAssetKey": "Town/veracruz_bld_town_hall",
+     "sourceSha256": "2fe121e2466f3b209a052419b78210d1e75dd6930d1556df7415f7dff1aebe4e",
+     "sourceRevision": "0ff8560a6d724719e3c9edf07d92724fa7202c8e",
+     "sourceProofSha256": "ca29dc58adc8e5ea950dc23fba35fed837c7f5c105da8a68d534ccd6d2cd1094",
+     "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+     "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
+     "subjectMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "uncertain": false,
+     "frameSha256": [
+      "d64b92a0bb519da88b6f12f5db115f368d6e370773824b917465d0a7042aa080",
+      "4839206ca4e4acf585cc369d76016c98d997b100b503d695199f6623ccf34d25",
+      "1260ccb09a87bb7b08dda7032815e1479981ea31b645a820adf90f2b0ba36e04"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "registrationApproved": true,
+     "nativeRuntimeVerified": false
+    },
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
    {
@@ -36765,6 +36892,148 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "lastSourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "sourceMemberSha256": "4c88e690b95445ba67e71cdee62524b2199a301154d139c8f171e48c0d30eb62",
+     "triangles": 7742,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "b9f749398cd0c1a915be728902646d81455c29e6fc3a43a1ca4d34fb4007aac3",
+       "bytes": 268621
+      },
+      {
+       "name": "rear.png",
+       "sha256": "2e9c62ca647341c2d535901b1518713326bec5fd5ad9561d52112ba8e09ae343",
+       "bytes": 273493
+      },
+      {
+       "name": "side.png",
+       "sha256": "48cf9e088156f9d425f34b47e2aeb2e733e5f6611b6dd1b0ff786552ccf5c339",
+       "bytes": 229156
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "nativeImageCheck": {
+      "state": "MEASURED_NOT_SEMANTIC",
+      "frames": [
+       {
+        "name": "front.png",
+        "sha256": "b9f749398cd0c1a915be728902646d81455c29e6fc3a43a1ca4d34fb4007aac3",
+        "mean": 103.239,
+        "contrast": 18.456,
+        "flat": 0.6875,
+        "flag": "",
+        "colorSignature": "0000000402010101020a0f0a06c3050000000000000000000000000000000000000001060101010306070e0c04c00600000000000000000000000000000000000000010205020203030304060ac80c0100000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70716b646a6d6e6f70707070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70716a594b505255585b5f6265686a6c6d6e6f71716f6f6f6f6f6f6f6f6f717068574f5355422d525a535355575a59595e6063575c706f6f6f6f6f6f6f6d5d534c515852394a514b474e51484b504c53594e382045726f6f6f6f6f6f7062505654545551547c754d4a5d5d49485257503b231a1647726f6f6f6f6f6f7061575b514e4d4f5859525157585b5d5a412a201d1b2b4c6a706f6f6f6f6f6f70655a5b52585a50575a5050514e565b4b1e191c2f526d72706f6f6f6f6f6f6f6f6f6f6d6b6967626160585a5c53565b4a1d34586f72706f6f6f6f6f6f6f6f6f6f6f6f6f7070707070706f6e6d6a68675e5d71726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70707071716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "rear.png",
+        "sha256": "2e9c62ca647341c2d535901b1518713326bec5fd5ad9561d52112ba8e09ae343",
+        "mean": 100.46,
+        "contrast": 22.57,
+        "flat": 0.6667,
+        "flag": "",
+        "colorSignature": "00000502010101060b10090203be06000000000000000000000000000000000000000702010105070c0a060603bd07000000000000000000000000000000000000010306030203050405090905c1080000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70707070706f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070646065696b6d6f6d696f717070706f6f6f6f6f6f6f6f6f6f6f6f6f6f7070684f4653535656555d664d445d67696c6e70706f6f6f6f6f6f6f6f6f716f655652564d342544484244453f3d474a4d4f503f5a716f6f6f6f6f6f6f6e62544e535341221d2b3c49423c413d434b4e4b3c25114c726f6f6f6f6f6f71584351535450504c4e4c4c525043464a5659452c18110f4f726f6f6f6f6f6f715443453e4143424a4b464a4b4c4b444a3822151313284e6c706f6f6f6f6f6f715b4b4a4145453e47514a40413e4547361310152d546f73706f6f6f6f6f6f6f6f6f6e6c6965615a54575d4a4a4044473215345b7072706f6f6f6f6f6f6f6f6f6f6f6f6f7070717171706f6e6b676460565f72726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070707172716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "side.png",
+        "sha256": "48cf9e088156f9d425f34b47e2aeb2e733e5f6611b6dd1b0ff786552ccf5c339",
+        "mean": 107.067,
+        "contrast": 10.56,
+        "flat": 0.7222,
+        "flag": "단색(장면 없음?)",
+        "colorSignature": "000000000000000004090a0707d6040000000000000000000000000000000000000000000000010104060a0907d206000000000000000000000000000000000000000000000202020201020407dd0a0100000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d6c6d6d6e6f6f6f6f6f6f6f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f705d797d4d41565d5b5c5c5b5c5a4d5053515d716f6f6f6f6f6f6f6f6f6f6f6f70565f605040495351595a53595949484d4b58716f6f6f6f6f6f6f6f6f6f6f6f7057595c5d4950565455555457554a575b595c706f6f6f6f6f6f6f6f6f6f6f6f705e5c5f5c525c5c535353535b5d535c5f5d5d706f6f6f6f6f6f6f6f6f6f6f6f705d545654515b5a525b5b525a5b525457555b706f6f6f6f6f6f6f6f6f6f6f6f6f6c6a6a6a696a6a696a6a6a6a6a696a6a6a6c6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707070707070707070707070707070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       }
+      ],
+      "semanticVerified": false,
+      "registrationApproved": false,
+      "referenceComparison": [
+       {
+        "sourceSha256": "bd17003f0b3241375a45ffa45a5f864b02c234cbe5fd027239793db89205c2ea",
+        "target": "Town/veracruz_bld_theater",
+        "basis": "APPROVED_REFERENCE",
+        "similarity": 0.8691
+       },
+       {
+        "sourceSha256": "2fe121e2466f3b209a052419b78210d1e75dd6930d1556df7415f7dff1aebe4e",
+        "target": "Town/veracruz_bld_town_hall",
+        "basis": "APPROVED_REFERENCE",
+        "similarity": 0.821
+       },
+       {
+        "sourceSha256": "f6d1245d4b61c45ed8459c80efbf8af1f44d69fe676e3c985a62687db89c12cc",
+        "target": "Town/veracruz_trade_1",
+        "basis": "APPROVED_REFERENCE",
+        "similarity": 0.7491
+       }
+      ],
+      "learningScope": "PIXEL_REFERENCE_ONLY"
+     },
+     "runId": "47764014625",
+     "historicalOnly": true,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "4d162c117b13494e61ccad6d97a1f4e44c680a03",
+     "sourceMemberSha256": "4c88e690b95445ba67e71cdee62524b2199a301154d139c8f171e48c0d30eb62",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "model": "qwen3-vl:2b-instruct",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "frameSha256": [
+      "b9f749398cd0c1a915be728902646d81455c29e6fc3a43a1ca4d34fb4007aac3",
+      "2e9c62ca647341c2d535901b1518713326bec5fd5ad9561d52112ba8e09ae343",
+      "48cf9e088156f9d425f34b47e2aeb2e733e5f6611b6dd1b0ff786552ccf5c339"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "subjectMatch": true,
+     "targetAssetKey": "Town/veracruz_bld_university",
+     "regionalAdaptationRequired": false,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY",
+     "nativeRuntimeVerified": false,
+     "derivedPortModel": true,
+     "sourceProofSha256": "2988b0a130439ea57bc276cbb5eae9ef49fcc5b606d4ad33b829abdc4a3568e2",
+     "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+     "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
+     "visualQuality": true,
+     "historicalFit": true
+    },
+    "sourceVisualContentReview": {
+     "reviewScope": "SOURCE_REGISTRATION_ONLY",
+     "method": "VIBE_AGENT_VISUAL_REVIEW",
+     "reviewer": "vibe",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "derivedPortModel": true,
+     "targetAssetKey": "Town/veracruz_bld_university",
+     "sourceSha256": "4c88e690b95445ba67e71cdee62524b2199a301154d139c8f171e48c0d30eb62",
+     "sourceRevision": "4d162c117b13494e61ccad6d97a1f4e44c680a03",
+     "sourceProofSha256": "2988b0a130439ea57bc276cbb5eae9ef49fcc5b606d4ad33b829abdc4a3568e2",
+     "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+     "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
+     "subjectMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "uncertain": false,
+     "frameSha256": [
+      "b9f749398cd0c1a915be728902646d81455c29e6fc3a43a1ca4d34fb4007aac3",
+      "2e9c62ca647341c2d535901b1518713326bec5fd5ad9561d52112ba8e09ae343",
+      "48cf9e088156f9d425f34b47e2aeb2e733e5f6611b6dd1b0ff786552ccf5c339"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "registrationApproved": true,
+     "nativeRuntimeVerified": false
+    },
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
    {
@@ -36805,6 +37074,148 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "lastSourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "sourceMemberSha256": "f028b9e10d4a107ab63dde805af18dfe121ae73d74b87ec9b65b82a9b33456fc",
+     "triangles": 4030,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "aad99493781ee33d42ae328b46328be588d5648c403af07154a2e05b2a6780a3",
+       "bytes": 271938
+      },
+      {
+       "name": "rear.png",
+       "sha256": "f8eeb8303ed5e0f74e4df72c177492d09d00707a1f2f1a1a526db21701b4a6e1",
+       "bytes": 270254
+      },
+      {
+       "name": "side.png",
+       "sha256": "993aa89b3a39bf15bd5fa6d037f7c4806e9cdc7a8f939345ce5ad4ad8c4a011a",
+       "bytes": 244882
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "nativeImageCheck": {
+      "state": "MEASURED_NOT_SEMANTIC",
+      "frames": [
+       {
+        "name": "front.png",
+        "sha256": "aad99493781ee33d42ae328b46328be588d5648c403af07154a2e05b2a6780a3",
+        "mean": 102.799,
+        "contrast": 21.509,
+        "flat": 0.6806,
+        "flag": "",
+        "colorSignature": "00000001060402020302070d07c8080000000000000000000000000000000000000007030101020202040e0706c50700000000000000000000000000000000000103060101020202060d060504c3080000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f726f67716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f736f552c2564726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70714f27151517265f716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f716b43201c191b1a15265e706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f705a3730303219172146626c6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6765612f3d3b384777716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707169482743525645646e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070684f46422a444444433b5c706f70707070706f6f6f6f6f6f6f6f6f6f706f675c5349485b3e5d5e64553853585d62686562686f6f6f6f6f6f6f6f6f6e64605857525b575d395f5f625a4756585652584c5066706f6f6f6f6f6f706a5d5353575d56525857515655595a555459584b536671706f6f6f6f6f6f6f6f6e6d6c6a6765625d5a585e5a5353555f504b586971706f6f6f6f6f6f6f6f6f6f6f6f6f7070707070706e6d6b686663605c6b71706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070707071706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "rear.png",
+        "sha256": "f8eeb8303ed5e0f74e4df72c177492d09d00707a1f2f1a1a526db21701b4a6e1",
+        "mean": 101.496,
+        "contrast": 24.005,
+        "flat": 0.6944,
+        "flag": "",
+        "colorSignature": "00000306010202020504090805c6070000000000000000000000000000000000010702010202010405070a0504c508000000000000000000000000000000000003070102020103050809050302c4080000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f72726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f727158396a716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f716f53280d09306c716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f73662d0a0a0e100c2662706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c502a292f0f0f0e123358706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f705d4548252b1e17215a72716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f72706a3a474f564571706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f67593c222e2e31393d526d6e6f70707070706f6f6f6f6f6f6f6f6f6f706e655f555150314d53493d2147555b605e5e6265686f6f6f6f6f6f6f6f706d645b4f585958522f47544b3b284758515a5853485366706f6f6f6f6f6f706653545d5552515659313f514e44394055524e4c566570706f6f6f6f6f6f6f6f6e6c6b6968615b5b61564a42424c45423d4b566871706f6f6f6f6f6f6f6f6f6f6f6f7070707071706f6f6c6966656059576b71706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707070707171706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "side.png",
+        "sha256": "993aa89b3a39bf15bd5fa6d037f7c4806e9cdc7a8f939345ce5ad4ad8c4a011a",
+        "mean": 104.288,
+        "contrast": 18.358,
+        "flat": 0.6806,
+        "flag": "",
+        "colorSignature": "00000000010101030706090904cb08010100000000000000000000000000000000000001040305040205090602c909010100000000000000000000000000000000010102030505030509040402c80b0000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707171717171717171706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f656262626162626262666f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f715b3b3b373a3c38393c57716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f716036302c31322c2f355b716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70724e343935383a36383649716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6a6a495066635c5b62645144716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e6467525a6a5d615964715e51726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070707173575256474330526544517470706f6f6f6f6f6f6f6f6f6f6f6f6f6f6a6667666a504f777a735143342b466461686f6f6f6f6f6f6f6f6f6f6f6f6f705d4f555155434f787e765e433a283245455c716f6f6f6f6f6f6f6f6f6f6f6f705d4f55515453505c625e5f4b484c51525462706f6f6f6f6f6f6f6f6f6f6f6f6f6a656666656565656565646666676766656a6f6f6f6f6f6f6f6f6f6f6f6f6f6f70707070707070707070707070707070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       }
+      ],
+      "semanticVerified": false,
+      "registrationApproved": false,
+      "referenceComparison": [
+       {
+        "sourceSha256": "2fe121e2466f3b209a052419b78210d1e75dd6930d1556df7415f7dff1aebe4e",
+        "target": "Town/veracruz_bld_town_hall",
+        "basis": "APPROVED_REFERENCE",
+        "similarity": 0.6326
+       },
+       {
+        "sourceSha256": "bd17003f0b3241375a45ffa45a5f864b02c234cbe5fd027239793db89205c2ea",
+        "target": "Town/veracruz_bld_theater",
+        "basis": "APPROVED_REFERENCE",
+        "similarity": 0.5966
+       },
+       {
+        "sourceSha256": "f6d1245d4b61c45ed8459c80efbf8af1f44d69fe676e3c985a62687db89c12cc",
+        "target": "Town/veracruz_trade_1",
+        "basis": "APPROVED_REFERENCE",
+        "similarity": 0.5674
+       }
+      ],
+      "learningScope": "PIXEL_REFERENCE_ONLY"
+     },
+     "runId": "47764014625",
+     "historicalOnly": true,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "4d162c117b13494e61ccad6d97a1f4e44c680a03",
+     "sourceMemberSha256": "f028b9e10d4a107ab63dde805af18dfe121ae73d74b87ec9b65b82a9b33456fc",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "model": "qwen3-vl:2b-instruct",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "frameSha256": [
+      "aad99493781ee33d42ae328b46328be588d5648c403af07154a2e05b2a6780a3",
+      "f8eeb8303ed5e0f74e4df72c177492d09d00707a1f2f1a1a526db21701b4a6e1",
+      "993aa89b3a39bf15bd5fa6d037f7c4806e9cdc7a8f939345ce5ad4ad8c4a011a"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "subjectMatch": true,
+     "targetAssetKey": "Town/veracruz_bld_well",
+     "regionalAdaptationRequired": false,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY",
+     "nativeRuntimeVerified": false,
+     "derivedPortModel": true,
+     "sourceProofSha256": "7b78682662b8ad0c6c42c6cc1b6a74b4a30eea075502edbf2ec19894d24cf6b6",
+     "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+     "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
+     "visualQuality": true,
+     "historicalFit": true
+    },
+    "sourceVisualContentReview": {
+     "reviewScope": "SOURCE_REGISTRATION_ONLY",
+     "method": "VIBE_AGENT_VISUAL_REVIEW",
+     "reviewer": "vibe",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "derivedPortModel": true,
+     "targetAssetKey": "Town/veracruz_bld_well",
+     "sourceSha256": "f028b9e10d4a107ab63dde805af18dfe121ae73d74b87ec9b65b82a9b33456fc",
+     "sourceRevision": "4d162c117b13494e61ccad6d97a1f4e44c680a03",
+     "sourceProofSha256": "7b78682662b8ad0c6c42c6cc1b6a74b4a30eea075502edbf2ec19894d24cf6b6",
+     "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+     "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
+     "subjectMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "uncertain": false,
+     "frameSha256": [
+      "aad99493781ee33d42ae328b46328be588d5648c403af07154a2e05b2a6780a3",
+      "f8eeb8303ed5e0f74e4df72c177492d09d00707a1f2f1a1a526db21701b4a6e1",
+      "993aa89b3a39bf15bd5fa6d037f7c4806e9cdc7a8f939345ce5ad4ad8c4a011a"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "registrationApproved": true,
+     "nativeRuntimeVerified": false
+    },
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
    {
@@ -36896,23 +37307,23 @@
     "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_construction_stages_2.glb",
     "directModel": true,
     "derivedPortModel": true,
-    "sourceProofSha256": "b8d3e7b4c47ba959a9aff5a680246b594d564c7b8815ba031d95fec96b7b6a6b",
+    "sourceProofSha256": "5ff6e355bff258a7fe6e16e9b0cbce75d8387834506872f4ec11361dfac200ff",
     "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
     "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
     "modelMembers": [
      {
       "member": "veracruz_construction_stages_2.glb",
       "format": "GLB",
-      "bytes": 41212,
-      "sha256": "e18a1cc66f27fcc6f4151809c75c762411cd34b53844f442a9c0f888bd356ab6"
+      "bytes": 29284,
+      "sha256": "ad6a8506df5f4c4d6a465bd96a970c66a0eccc1438d2718c4be26eb28da132ef"
      }
     ],
-    "sourceSha256": "e18a1cc66f27fcc6f4151809c75c762411cd34b53844f442a9c0f888bd356ab6",
-    "bytes": 41212,
+    "sourceSha256": "ad6a8506df5f4c4d6a465bd96a970c66a0eccc1438d2718c4be26eb28da132ef",
+    "bytes": 29284,
     "license": "CC0-1.0",
     "sourceUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb",
     "geometry": {
-     "triangles": 454,
+     "triangles": 334,
      "jointCount": 0,
      "animationCount": 0,
      "mobileGeometryWithinBudget": false,
@@ -36936,23 +37347,23 @@
     "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_construction_stages_3.glb",
     "directModel": true,
     "derivedPortModel": true,
-    "sourceProofSha256": "bb0cd66f4e88dc6b1f6f0d04aac20f4ae9836dcc191dfefb09e7a6a9b2daea98",
+    "sourceProofSha256": "5f92481b68d10af0c479f9f976964e9831f376cb215b728f88eda6269bfded0f",
     "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
     "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
     "modelMembers": [
      {
       "member": "veracruz_construction_stages_3.glb",
       "format": "GLB",
-      "bytes": 43584,
-      "sha256": "1e9aa273486676653d3b1264fd5deb622073fa1cc4462525352535ee581f8ed1"
+      "bytes": 31644,
+      "sha256": "e2e268139590cad00c4ec85f9e55c12e582c00712db2577eba9f93af54b5223b"
      }
     ],
-    "sourceSha256": "1e9aa273486676653d3b1264fd5deb622073fa1cc4462525352535ee581f8ed1",
-    "bytes": 43584,
+    "sourceSha256": "e2e268139590cad00c4ec85f9e55c12e582c00712db2577eba9f93af54b5223b",
+    "bytes": 31644,
     "license": "CC0-1.0",
     "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
     "geometry": {
-     "triangles": 318,
+     "triangles": 198,
      "jointCount": 0,
      "animationCount": 0,
      "mobileGeometryWithinBudget": false,
@@ -36976,23 +37387,23 @@
     "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_construction_stages_4.glb",
     "directModel": true,
     "derivedPortModel": true,
-    "sourceProofSha256": "c740588f4c25e3c43c1dd94bb046cc2e26f7078f8849cc90f7eee1537f7576ee",
+    "sourceProofSha256": "877c6729b4dbcafe1cbb08a4db399669d8ee855ce956abf0ecf8e2339be8087f",
     "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
     "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
     "modelMembers": [
      {
       "member": "veracruz_construction_stages_4.glb",
       "format": "GLB",
-      "bytes": 80964,
-      "sha256": "cb6195f33f87816a912eccbad49c779dc5812a4c92b3a29029ad74b8302023d3"
+      "bytes": 69020,
+      "sha256": "fbbe28caec40e9da49fb9d1e01df30f28eed687e1c411738ad1ea0f1a6f390b4"
      }
     ],
-    "sourceSha256": "cb6195f33f87816a912eccbad49c779dc5812a4c92b3a29029ad74b8302023d3",
-    "bytes": 80964,
+    "sourceSha256": "fbbe28caec40e9da49fb9d1e01df30f28eed687e1c411738ad1ea0f1a6f390b4",
+    "bytes": 69020,
     "license": "CC0-1.0",
     "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
     "geometry": {
-     "triangles": 628,
+     "triangles": 508,
      "jointCount": 0,
      "animationCount": 0,
      "mobileGeometryWithinBudget": false,
@@ -37273,6 +37684,126 @@
     "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
     "geometry": {
      "triangles": 3594,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "veracruz_house_1",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_house_1"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_house_1.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "d6ed370a5be28aef650196b7672de1cad14189b7f340b61fe2c64bb9f7fc7387",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
+    "modelMembers": [
+     {
+      "member": "veracruz_house_1.glb",
+      "format": "GLB",
+      "bytes": 115164,
+      "sha256": "7a3e09c324dbc5d4c2c7c374748b72c5e9a98199820523974e7d2e06c1b28d23"
+     }
+    ],
+    "sourceSha256": "7a3e09c324dbc5d4c2c7c374748b72c5e9a98199820523974e7d2e06c1b28d23",
+    "bytes": 115164,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 810,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "veracruz_house_2",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_house_2"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_house_2.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "dd9ddcec9492d29a1426a0fdca72128be4d7659e498a69378c56c133356b65b1",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
+    "modelMembers": [
+     {
+      "member": "veracruz_house_2.glb",
+      "format": "GLB",
+      "bytes": 119320,
+      "sha256": "eb108ef1971575bbbf886d13138eb8e8f36c3b1f483ce67f039799d90187267e"
+     }
+    ],
+    "sourceSha256": "eb108ef1971575bbbf886d13138eb8e8f36c3b1f483ce67f039799d90187267e",
+    "bytes": 119320,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 810,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "veracruz_house_3",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_house_3"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_house_3.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "d2c2310122279e0be1f175766621c5f7157333667333b353dbe514d03567141c",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
+    "modelMembers": [
+     {
+      "member": "veracruz_house_3.glb",
+      "format": "GLB",
+      "bytes": 124480,
+      "sha256": "ae772748ab1c49cc0c7a405a89b5f0aef0d8aa769259907c80b7cfa8a8b4f6cc"
+     }
+    ],
+    "sourceSha256": "ae772748ab1c49cc0c7a405a89b5f0aef0d8aa769259907c80b7cfa8a8b4f6cc",
+    "bytes": 124480,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 810,
      "jointCount": 0,
      "animationCount": 0,
      "mobileGeometryWithinBudget": false,
@@ -37728,46 +38259,6 @@
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
    {
-    "name": "veracruz_tavern_3",
-    "sceneKind": "Town",
-    "targets": [
-     "Town/veracruz_tavern_3"
-    ],
-    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_tavern_3.glb",
-    "directModel": true,
-    "derivedPortModel": true,
-    "sourceProofSha256": "b3be9ad8b1f3ae6b759b02d3f81747c85cde769a88fc0b0283afb1e128a06e20",
-    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
-    "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
-    "modelMembers": [
-     {
-      "member": "veracruz_tavern_3.glb",
-      "format": "GLB",
-      "bytes": 238384,
-      "sha256": "66870cda3592cc210783ffe80bdb1ae7e76415aa241a415492ef64a24ced9392"
-     }
-    ],
-    "sourceSha256": "66870cda3592cc210783ffe80bdb1ae7e76415aa241a415492ef64a24ced9392",
-    "bytes": 238384,
-    "license": "CC0-1.0",
-    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
-    "geometry": {
-     "triangles": 2368,
-     "jointCount": 0,
-     "animationCount": 0,
-     "mobileGeometryWithinBudget": true,
-     "speciesVerified": false,
-     "visualQualityApproved": false
-    },
-    "regionalAdaptationRequired": false,
-    "sourceProvenanceVerified": true,
-    "visualQualityApproved": false,
-    "registrationApproved": false,
-    "actualRobloxRuntimeVerified": false,
-    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
-    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
-   },
-   {
     "name": "veracruz_trade_1",
     "sceneKind": "Town",
     "targets": [
@@ -37805,6 +38296,129 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "lastSourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "sourceMemberSha256": "f6d1245d4b61c45ed8459c80efbf8af1f44d69fe676e3c985a62687db89c12cc",
+     "triangles": 1550,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "006331d8becede4ea063e752f189d9c06b60a216a298f9a5ccca7e6bf86007ea",
+       "bytes": 241736
+      },
+      {
+       "name": "rear.png",
+       "sha256": "a1d2ebff58e571426bf554c48f86a7ca61d5cebb9c9db9dc55df1c959c12d3fe",
+       "bytes": 259949
+      },
+      {
+       "name": "side.png",
+       "sha256": "c6168a959092c3fc238baa96d70e9dfda72a44587155bab3e5b4bd22c456b506",
+       "bytes": 222872
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "nativeImageCheck": {
+      "state": "MEASURED_NOT_SEMANTIC",
+      "frames": [
+       {
+        "name": "front.png",
+        "sha256": "006331d8becede4ea063e752f189d9c06b60a216a298f9a5ccca7e6bf86007ea",
+        "mean": 106.274,
+        "contrast": 15.027,
+        "flat": 0.7917,
+        "flag": "",
+        "colorSignature": "00000003010100000106080703d907000000000000000000000000000000000000000003010200020402080804d607000000000000000000000000000000000000000002030402010101020206dd090100000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706d686c6e6f7070707070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70634e4e54585b5f626569696a70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7057565f5c5b5a5a5a5a50314f706c706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f717155575f5f6060606158321a3a4e47536b736e6e6f6f6f6f6f6f6f6f6f6f6f5b3c415359595a5a5b5d56321a384a445b6f55446a706f6f6f6f6f6f6f6f706a4f60514e535353545556512f134955435043536a706f6f6f6f6f6f6f6f6f6f6f72716c696663605d5a5751353c694a3a576d72706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070707070706f6c6b7370626f716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "rear.png",
+        "sha256": "a1d2ebff58e571426bf554c48f86a7ca61d5cebb9c9db9dc55df1c959c12d3fe",
+        "mean": 103.365,
+        "contrast": 19.855,
+        "flat": 0.7361,
+        "flag": "",
+        "colorSignature": "00010301010101030409070805cc07000000000000000000000000000000000000010402020204040605040803cb07000000000000000000000000000000000000000204050303020305090703cd050000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070686a6d6f7070707070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7067505358595a5b5d6064686a6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7158454d484c4d4c4d4c462d3d726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70745943453d3e3f3f474b321038726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f717265514f2e49464144404345301038726f6f6f6f6f6f6f6f6f6f6f6f6f7171604f392c3125515350574c43553c0c36756e6e6f6f6f6f6f6f6f6f6f6f6f593c3c4d413e44615d5655483a313d38234b513c68706f6f6f6f6f6f6f6f706a435a716c59515b6a665544463e3a47342c3747656f6f6f6f6f6f6f6f6f6f6f6f707170706c686668706d595c585640354e6972706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070706f706f6f6d685b6b72706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7071706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "side.png",
+        "sha256": "c6168a959092c3fc238baa96d70e9dfda72a44587155bab3e5b4bd22c456b506",
+        "mean": 107.994,
+        "contrast": 9.513,
+        "flat": 0.8194,
+        "flag": "단색(장면 없음?)",
+        "colorSignature": "00000000000000000203090503e503000000000000000000000000000000000000000000000002010404050604e004000000000000000000000000000000000000000000000102030203010204e4070100000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d6e6e6d6e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c4c50504e5b716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c535a5a585c706f707171706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d5b6363605e7272695b60697170706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6d575d5d5b555c5b523e41515d5564706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6b535857564e453f4c4d4c4c4e4f5b6d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6b5051565553555655524c4e58545b6d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f66616767676767676767676761656e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70707070707070707070707070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       }
+      ],
+      "semanticVerified": false,
+      "registrationApproved": false,
+      "referenceComparison": [],
+      "learningScope": "PIXEL_REFERENCE_ONLY"
+     },
+     "runId": "47756075431",
+     "historicalOnly": true,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "c4ae9b8682fcce5e3bf813fea0b4a1a6f67d50d5",
+     "sourceMemberSha256": "f6d1245d4b61c45ed8459c80efbf8af1f44d69fe676e3c985a62687db89c12cc",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "model": "qwen3-vl:2b-instruct",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "frameSha256": [
+      "006331d8becede4ea063e752f189d9c06b60a216a298f9a5ccca7e6bf86007ea",
+      "a1d2ebff58e571426bf554c48f86a7ca61d5cebb9c9db9dc55df1c959c12d3fe",
+      "c6168a959092c3fc238baa96d70e9dfda72a44587155bab3e5b4bd22c456b506"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "subjectMatch": true,
+     "targetAssetKey": "Town/veracruz_trade_1",
+     "regionalAdaptationRequired": false,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY",
+     "nativeRuntimeVerified": false,
+     "derivedPortModel": true,
+     "sourceProofSha256": "12c1db37dd478adea2b4bbdc695aaa7ba733152fb3abf32466d2f7658d57ba20",
+     "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+     "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
+     "visualQuality": true,
+     "historicalFit": true
+    },
+    "sourceVisualContentReview": {
+     "reviewScope": "SOURCE_REGISTRATION_ONLY",
+     "method": "VIBE_AGENT_VISUAL_REVIEW",
+     "reviewer": "vibe",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "derivedPortModel": true,
+     "targetAssetKey": "Town/veracruz_trade_1",
+     "sourceSha256": "f6d1245d4b61c45ed8459c80efbf8af1f44d69fe676e3c985a62687db89c12cc",
+     "sourceRevision": "c4ae9b8682fcce5e3bf813fea0b4a1a6f67d50d5",
+     "sourceProofSha256": "12c1db37dd478adea2b4bbdc695aaa7ba733152fb3abf32466d2f7658d57ba20",
+     "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+     "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
+     "subjectMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "uncertain": false,
+     "frameSha256": [
+      "006331d8becede4ea063e752f189d9c06b60a216a298f9a5ccca7e6bf86007ea",
+      "a1d2ebff58e571426bf554c48f86a7ca61d5cebb9c9db9dc55df1c959c12d3fe",
+      "c6168a959092c3fc238baa96d70e9dfda72a44587155bab3e5b4bd22c456b506"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "registrationApproved": true,
+     "nativeRuntimeVerified": false
+    },
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
    {
@@ -37833,6 +38447,46 @@
     "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
     "geometry": {
      "triangles": 912,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "veracruz_workshop_silver",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_workshop_silver"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_workshop_silver.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "9049ff519b108e77a4274fa3adb2f674b041308cfe1a1a4ce0c035493981a433",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
+    "modelMembers": [
+     {
+      "member": "veracruz_workshop_silver.glb",
+      "format": "GLB",
+      "bytes": 494320,
+      "sha256": "9764b8e4706cc8b21f704bf1f09cd343737d17aa6f2eddd348635853da4c1dc5"
+     }
+    ],
+    "sourceSha256": "9764b8e4706cc8b21f704bf1f09cd343737d17aa6f2eddd348635853da4c1dc5",
+    "bytes": 494320,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 7368,
      "jointCount": 0,
      "animationCount": 0,
      "mobileGeometryWithinBudget": false,
@@ -37889,13 +38543,13 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "47753649054",
+   "runId": "47764014625",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": null,
    "sceneDatasetSources": {
-    "japan_house_1": "NO_CC0_DATASET_MATCH",
-    "korea_house_1": "NO_CC0_DATASET_MATCH",
-    "italy_house_1": "NO_CC0_DATASET_MATCH"
+    "brick_house_1": "NO_CC0_DATASET_MATCH",
+    "med_house_1": "NO_CC0_DATASET_MATCH",
+    "tropic_house_1": "NO_CC0_DATASET_MATCH"
    },
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,
@@ -37914,7 +38568,7 @@
    ],
    "registrationApproved": false,
    "nativeRuntimeVerified": false,
-   "sourceVisualObservationState": "FREE_VISION_QUOTA_RETRY_REQUIRED",
+   "sourceVisualObservationState": "PARTIAL_SOURCE_OBSERVATION_RETRY_REQUIRED",
    "visualObservationCount": 2,
    "sceneVisualObservationCount": 2,
    "visionRoute": "VERIFIED_FREE",
