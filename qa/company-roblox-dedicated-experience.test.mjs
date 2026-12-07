@@ -1344,6 +1344,15 @@ check(dict(scene,sourceVisualObservation={'state':'SOURCE_VISUAL_OBSERVED_ONLY'}
 check(dict(scene,sourceProvenanceVerified=True,sourceVisualObservation={'state':'SOURCE_VISUAL_OBSERVED_ONLY'}),True)
 check(dict(scene,sourceVisualContentReview={'registrationApproved':True}),False)
 check(dict(scene,sourceVisualObservation={'state':'VISUAL_CONTENT_BLOCKED'}),False)
+blocked=dict(scene,name='incomplete_port',sceneKind='Town',derivedPortModel=True,sourceProvenanceVerified=True,requiredSubjectDetailsMissing=True)
+check(blocked,False)
+check(dict(blocked,requiredSubjectDetailsMissing=False),True)
+check(dict(blocked,derivedPortModel=False),True)
+ready=dict(blocked,name='ready_port',requiredSubjectDetailsMissing=False)
+ordered=[blocked]+animals+[ready]
+scope={'ordered':ordered,'quality':animals[:1],'retry':[blocked],'preferred':animals,'fresh':ordered,'deferred':[],'last':{},'os':os}
+exec(code,scope)
+assert scope['selected'][0] is ready and blocked not in scope['selected']
 part=dict(scene,name='regional_part',regionalAdaptationRequired=True)
 exact=dict(scene,name='exact',sourceProvenanceVerified=True)
 ordered=[part]+animals+[exact]
@@ -1364,6 +1373,7 @@ print('MARE_SCENE_PREVIEW_SELECTION=PASS')
   assert.ok(source.includes('from studio_report import health, signature, scene_visual_similarity'));
   assert.ok(source.includes('SOURCE_PREVIEW_NATIVE_IMAGE_DEPENDENCY'));
   assert.ok(source.includes('PIXEL_REFERENCE_ONLY'));
+  assert.ok(source.includes('"requiredSubjectDetailsMissing": proof.get("requiredSubjectDetailsMissing") is True'));
   assert.ok(source.includes('"referenceComparison"'));
   const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
   assert.match(workflow,/from PIL import Image, ImageStat/);
