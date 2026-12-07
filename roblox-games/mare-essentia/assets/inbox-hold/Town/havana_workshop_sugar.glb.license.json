@@ -63,32 +63,31 @@
       "author": "Tim Steer / The Base Mesh; glTF conversion M3-org"
     }
   ],
-  "modification": "Incomplete sugar boiling house shell candidate: widened apron, removed front wall and parapets, open three-post processing bay, retained shutter and masonry meshes, taller existing chimney, added pitched roof. Original UV and textures retained. No generic replacement for the cane crusher or sugar boiling pan; no claim of exact historical fit. Added five original registered timber wall panels replacing solid walls, preserving shutter bay; staged three wooden cargo crates and two closed wooden barrels outside clear central loading path. No sugar content claim. Added five separate split firewood logs from registered CC0 original, stacked horizontally in the side fuel storage area away from the front loading path; preserved indexed geometry and adapted the wood material. Not a cane crusher or boiling pan; both remain missing.",
-  "sha256": "3dd6f099b108bf2666b391f02867660cac4efb879e8ab27beb9b7ecad1b01e51",
-  "sourceSha256": "3dd6f099b108bf2666b391f02867660cac4efb879e8ab27beb9b7ecad1b01e51",
-  "bytes": 199680,
-  "sourceSizeBytes": 199680,
-  "triangles": 2658,
-  "sceneTriangles": 2658,
+  "modification": "Incomplete sugar boiling house shell candidate: widened apron, removed front wall and parapets, open three-post processing bay, retained shutter and masonry meshes, taller existing chimney, added pitched roof. Original UV and textures retained. No generic replacement for the cane crusher or sugar boiling pan; no claim of exact historical fit. Added five original registered timber wall panels replacing solid walls, preserving shutter bay; staged three wooden cargo crates and two closed wooden barrels outside clear central loading path. No sugar content claim. Added five separate split firewood logs from registered CC0 original, stacked horizontally in the side fuel storage area away from the front loading path; preserved indexed geometry and adapted the wood material. Not a cane crusher or boiling pan; both remain missing. Owner specifically directed original manufacture of the missing cane press and boiling pan on 2026-12-08. Added custom indexed three vertical fluted rollers, axle bearings, mortised frame, drive lever, feed trough, thick-wall hollow copper pan and open masonry firebox. Existing original source geometry, texture and log placement preserved. This is a held source candidate, not a claim of external source or registration approval.",
+  "sha256": "ffab3c9885caac1214ca4e0f5541fbc9dd86f3b105c8ef0521fb85cf2027199b",
+  "sourceSha256": "ffab3c9885caac1214ca4e0f5541fbc9dd86f3b105c8ef0521fb85cf2027199b",
+  "bytes": 504436,
+  "sourceSizeBytes": 504436,
+  "triangles": 5404,
+  "sceneTriangles": 5404,
   "portId": "havana",
   "modelRole": "workshop_sugar",
   "stage": 3,
   "historicalReplicaClaim": false,
   "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
   "nativeVisualQa": "UNVERIFIED",
-  "sourceRevision": "70a8f076aaa63426333b939c5fbfb664255afe78",
+  "sourceRevision": "c8710f76ecfa8f27149ad1fb7ca7cf0dc8047ae4",
   "sourceUniverseId": "10775310508",
-  "validation": "GLB_HEADER_SCENE_HIERARCHY_FINITE_VERTEX_INDEX_BOUNDS_TRIANGLE_BUDGET_SOURCE_HASH_VERIFIED",
+  "validation": "GLB_HEADER_FINITE_VERTEX_INDEX_BOUNDS_TRIANGLE_BUDGET_SOURCE_HASH_VERIFIED",
   "requiredSubjectDetailsMissing": true,
   "missingRequiredDetails": [
-    "Exact cane crusher, sugar boiling pan, hearth and cane, hipped roof, historical and visual QA, PBR/collision/mobile runtime",
-    "Incomplete workshop: do not register or bind until required subject details are reviewed"
+    "Original cane press and copper pan candidate geometry present; verify regional historical construction, cane crop, hipped roof, UV/PBR finish, collision and Studio/mobile visual/runtime before registration. Original component policy/rights review required."
   ],
   "historicalReference": "https://slaveryandremembrance.org/collections/object/index.cfm?id=OB0248&lang=spa",
   "visualQualityApproved": false,
   "historicalFitVerified": false,
-  "sourceGitBlobSha1": "b5fdbffd01c63bad3891385225fbf021b153c4a8",
-  "previousCandidateSha256": "f6dca40f3fe075874bfd47f8e35c54c6e6c8cbeffb84308105bdecf70024f2dd",
+  "sourceGitBlobSha1": "8cf53cc35302a7cd263552f548b29b18ace9ac2e",
+  "previousCandidateSha256": "3dd6f099b108bf2666b391f02867660cac4efb879e8ab27beb9b7ecad1b01e51",
   "staticBounds": {
     "min": [
       -9.360000000000001,
@@ -102,5 +101,21 @@
     ]
   },
   "actualRobloxRuntimeVerified": false,
-  "gameBindingApproved": false
+  "gameBindingApproved": false,
+  "ownerDirectedOriginalComponents": {
+    "license": "PROJECT_ORIGINAL_ART",
+    "source": "owner-directed-original-havana-sugar-workshop-components",
+    "author": "Jaewoon Games (ChatGPT modeled)",
+    "tool": "ChatGPT indexed mesh modeling",
+    "date": "2026-12-08",
+    "ownerDirective": "게속 없으면 제작해",
+    "scope": [
+      "cane_press",
+      "boiling_pan_and_firebox"
+    ],
+    "projectOriginal": true,
+    "triangles": 2746,
+    "externalSourceClaim": false,
+    "registrationApproved": false
+  }
 }
