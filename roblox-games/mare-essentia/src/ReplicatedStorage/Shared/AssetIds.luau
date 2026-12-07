@@ -1938,6 +1938,8 @@ return {
 	["Town/veracruz_diplomacy_3"] = 116722661720878,
 	["Town/veracruz_harbor_1"] = 72925790927870,
 	["Town/veracruz_harbor_2"] = 132869388743438,
+	["Town/veracruz_harbor_3"] = 72407596282105,
+	["Town/veracruz_house_1"] = 100884951343933,
 	["Town/veracruz_house_mansion"] = 114541191484083,
 	["Town/veracruz_house_merchant"] = 104361219766082,
 	["Town/veracruz_tavern_3"] = 110793198777925,
