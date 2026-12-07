@@ -321896,6 +321896,42 @@
       },
       "createdAt": "2026-12-07T13:42:35.126Z",
       "updatedAt": "2026-12-07T13:52:40.475Z"
+    },
+    {
+      "id": "sys-qa-source-sync-e089e031a580a0c895fbfd68",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-cc0-library.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/vibe-cc0-fetch.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-cc0-library.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:ceebb399310e793d04e9c01dd9fa626e5278ed69",
+        "qa-auto-source-head:6df058a772d777762acdec271633b1165ec533a9",
+        "qa-auto-source-blob:5fd339ff3f2d217dab716e19e9e58e840299cfc9:tools/vibe-cc0-fetch.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-cc0-library.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -323148,6 +323184,11 @@
       "runId": "47839691475",
       "head": "ceebb399310e793d04e9c01dd9fa626e5278ed69",
       "createdAt": "2026-12-07T14:15:22.000Z"
+    },
+    {
+      "runId": "47840901392",
+      "head": "6df058a772d777762acdec271633b1165ec533a9",
+      "createdAt": "2026-12-07T14:21:25.000Z"
     }
   ]
 }
