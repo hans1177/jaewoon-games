@@ -1934,6 +1934,7 @@ return {
 	["Town/veracruz_construction_stages_1"] = 115729231695588,
 	["Town/veracruz_construction_stages_5"] = 123518750896566,
 	["Town/veracruz_diplomacy_1"] = 83897935873729,
+	["Town/veracruz_diplomacy_2"] = 71628816679937,
 	["Town/veracruz_house_mansion"] = 114541191484083,
 	["Town/veracruz_house_merchant"] = 104361219766082,
 	["Town/veracruz_tavern_3"] = 110793198777925,
