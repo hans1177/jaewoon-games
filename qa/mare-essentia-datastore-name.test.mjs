@@ -3990,6 +3990,21 @@ test('주민 복장 천·피혁·금속 재질과 계절 상의 교체는 원본
   assert.ok(pose.includes('weld.Part0, weld.Part1, weld.Parent = target, part, part'), 'R15 관절 유지');
 });
 
+test('주민 장신구의 원본 색과 금속 가죽 깃털을 보존하고 확인된 직물만 염색한다',()=>{
+  const pose=read('ReplicatedStorage/Shared/Pose.luau');
+  const start=pose.indexOf('elseif paleOutfitSurface and (assetName == "acc_ribbon_bow"');
+  const end=pose.indexOf('-- [원본 재질 복원]',start);
+  assert.ok(start>=0 && end>start);
+  const section=pose.slice(start,end);
+  for(const name of ['feather','metal','buckle','button','stud','rivet','pearl','leather']){
+    assert.ok(section.includes('name:find("'+name+'", 1, true)'),name);
+  }
+  assert.ok(section.includes('if not fixedTrim and part.Material == Enum.Material.Fabric'));
+  assert.ok(section.includes('and part.MaterialVariant == "" and typeof(accent) == "Color3"'));
+  assert.equal((section.match(/surface\.Color = /g)||[]).length,1);
+  assert.ok(!section.includes('surface.ColorMap ='));
+});
+
 // [계절·날씨 충돌 회귀] 비옷 선택과 항구 겨울 플래그가 달라도 실제 요청된 상의를 남긴다.
 test('주민 계절 외투와 개별 비옷은 현재 착용 목록을 기준으로 교체한다',()=>{
   const pose=read('ReplicatedStorage/Shared/Pose.luau');
