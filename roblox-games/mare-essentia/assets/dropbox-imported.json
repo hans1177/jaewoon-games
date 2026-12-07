@@ -8936,15 +8936,51 @@
     },
     "/Vibe2Transfer/inbox/Town/havana_bld_garden.glb": {
       "content_hash": "8895fc264a14c87d3d37a7c97902afd33f8b841b365c4a87eb16817b1e62701f",
-      "at": "2026-12-07T23:12Z",
+      "at": "2026-12-07T23:48Z",
       "kind": "Town",
       "proof_hash": [
         "01b0af7ab9475b6307013a752feff664a65b5ffb5280763fd3dcdedc7b63c3b9"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "havana_bld_garden.glb",
       "sha256": "55bf49c52e100ccb602607bed2df7bb830fbc75c8b815c18736be312b35d9a9e",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 3: 떠 있는 작은 조각 21개; 뒤집힌 면 의심 960변; 겹친 점 많음 9518 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
+    },
+    "/Vibe2Transfer/inbox/Town/havana_bld_chapel.glb": {
+      "content_hash": "a5545254c1f3c495a29547cd0dddd9c5d3039dc89b9c140a5b6527ee07db6dcb",
+      "at": "2026-12-07T23:48Z",
+      "kind": "Town",
+      "proof_hash": [
+        "cbdf1716b8899578cb301bf607cf30f151eccce318eadce036f2e1fb0527e4bd"
+      ],
+      "status": "pending_model_proof",
+      "file": "havana_bld_chapel.glb",
+      "sha256": "1bba7bb440b2f513f4e15f05a9c15c4df00349251c6034262698087378cec36d",
+      "reason": "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
+    },
+    "/Vibe2Transfer/inbox/Town/havana_bld_mill.glb": {
+      "content_hash": "691eae56b9f385f004f18e64150a1531b6e0d435bf03ad55a81da1d12c4e872d",
+      "at": "2026-12-07T23:48Z",
+      "kind": "Town",
+      "proof_hash": [
+        "79f6eec93d1ef0d11c8cccd2bf7c024349735a191162d8049909738260017369"
+      ],
+      "status": "accepted",
+      "file": "havana_bld_mill.glb",
+      "sha256": "71dc870ed5b773a44a08cf672e62e2d0b99ae45ed7f5ac277e72a71e17da420b",
+      "reason": "경고 2: 떠 있는 작은 조각 44개; 겹친 점 많음 7806 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
+    },
+    "/Vibe2Transfer/inbox/Town/havana_house_3.glb": {
+      "content_hash": "5702d16fd2b1b12b9d7fbe4490f5787472ae177a4a5118922963d9c24c5ca0e4",
+      "at": "2026-12-07T23:48Z",
+      "kind": "Town",
+      "proof_hash": [
+        "4c4204ba47c778c8ef63224579039161cb0c1501971f5a969cc7eb4b5cb629d7"
+      ],
+      "status": "pending_model_proof",
+      "file": "havana_house_3.glb",
+      "sha256": "32711b6a33f378ddc3167b3aa6617f98f7ada4334d3b7364ad7dc2bfa66c100d",
+      "reason": "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
     }
   }
 }
