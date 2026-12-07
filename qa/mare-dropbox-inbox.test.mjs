@@ -8,7 +8,16 @@ const py = fs.readFileSync('tools/devloop/dropbox_inbox.py', 'utf8');
 test('기존 등록 워크플로의 한 단계로 연결', () => {
   assert.match(wf, /name: Import all Dropbox inbox assets \(auto-checked\)/);
   assert.match(wf, /python3 tools\/devloop\/dropbox_inbox\.py/);
-  assert.match(wf, /github\.event_name == 'schedule' \|\| github\.event_name == 'repository_dispatch'/, '수동 재실행에서는 다시 돌지 않음');
+  assert.match(wf, /github\.event_name == 'schedule' \|\| github\.event_name == 'repository_dispatch'/, '기존 정기·알림 인입 유지');
+  // 일반 수동 등록 최초 요청만 정식 인입에 포함한다. 재실행·특수 등록·게시 실행은 기존 범위 유지.
+  const normal = "(github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.studio_regrant != true && inputs.studio_reregister != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.animal_preview != true && inputs.publish_after_register != true)";
+  for (const step of ['Create scoped Dropbox intake app token', 'Import all Dropbox inbox assets (auto-checked)']) {
+    const at = wf.indexOf('name: ' + step);
+    assert.ok(at >= 0);
+    const guard = wf.slice(at).match(/^name:[^\n]*\n(?:[^\n]*\n)*?        if: ([^\n]+)/)?.[1];
+    assert.ok(guard?.includes(normal), step);
+    assert.ok(guard?.includes("(github.event_name == 'workflow_dispatch' && inputs.scheduled_recovery == true)"), step);
+  }
   assert.match(wf, /gh workflow run owner-mare-essentia-assets\.yml --repo "\$repo" --ref main/);
   assert.match(wf, /git push -q origin "HEAD:refs\/heads\/\$branch"/, '후보 브랜치로만 push');
   assert.doesNotMatch(wf, /git push -q origin HEAD:main/, 'main 직접 push 금지');
