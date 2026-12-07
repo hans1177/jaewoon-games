@@ -1948,13 +1948,12 @@ test('항구 35개 직업은 등록된 실물 장비를 직접 R15에 착용하�
  const professions=pose.match(/local NPC_PROFESSION_LOOK = \{([\s\S]*?)\n\}/)?.[1];
  const equipment=pose.match(/local NPC_PROFESSION_GEAR = \{([\s\S]*?)\n\}/)?.[1];
  assert.ok(professions && equipment,'기존 직업과 원본 장비 직결');
- const allJobs=[...professions.matchAll(/\b([a-z_]+)\s*=\s*"(?:worker|artisan|sailor|guard|official)"/g)].map(match=>match[1]);
- // 베라크루스 공사 직군은 일반 휴대품이 아니라 기존 작업 소품 용접 경로를 사용한다.
+ const jobs=[...professions.matchAll(/\b([a-z_]+)\s*=\s*"(?:worker|artisan|sailor|guard|official)"/g)].map(match=>match[1]);
+ // 공사 연출 4직군은 기존 35직업 표에 들어가지 않고 베라크루스 외형 분기에서만 매핑한다.
  const constructionJobs=['construction_carpenter','construction_foreman','construction_mason','construction_porter'];
- assert.equal(allJobs.length,39,'기존 35종과 공사 외형 전용 4종만 허용');
- assert.equal(new Set(allJobs).size,39,'직업 외형 중복 금지');
- assert.deepEqual(allJobs.filter(job=>constructionJobs.includes(job)).sort(),constructionJobs);
- const jobs=allJobs.filter(job=>!constructionJobs.includes(job));
+ assert.equal(new Set(jobs).size,35,'기존 직업 외형 중복 금지');
+ for(const job of constructionJobs)assert.ok(!jobs.includes(job),'경제 직업표에 공사 연출 직군 혼입 금지: '+job);
+ assert.match(pose,/if outfit\.portId == "veracruz" then\s*if outfit\.profession == "construction_foreman" or outfit\.profession == "construction_carpenter" then\s*jobLook = NPC_PROFESSION_LOOK\.carpenter\s*elseif outfit\.profession == "construction_mason" or outfit\.profession == "construction_porter" then\s*jobLook = NPC_PROFESSION_LOOK\.construction_worker/);
  const tools=[...equipment.matchAll(/\b([a-z_]+)\s*=\s*\{\s*"((?:Relics|Cargo)\/[^"]+)"/g)]
   .map(match=>({job:match[1],asset:match[2]}));
  assert.equal(jobs.length,35,'기존 직업 35종 보존');
