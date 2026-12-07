@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "author": "Registered construction asset authors; Jaewoon Games (registered-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_construction_stages_2.glb",
+      "sha256": "f974146929eaa9385d1a6f866fe99e6e2f3b44ca753c3bdccae9392d1d5493d0",
+      "gitBlobSha1": "62d10a519747e04202769f96ef07617f160b95d1",
+      "assetId": "79114001263636",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb",
+      "author": "The Base Mesh; Kenney; Jaewoon Games",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Reuse registered foundation geometry and footprint with local coral limestone material.",
+  "sha256": "d3ba09b5c0a6d782bce41943ae2da760882d409c0bf2c036c62abfc8c75f5968",
+  "bytes": 12344,
+  "triangles": 166,
+  "sceneTriangles": 166,
+  "portId": "veracruz",
+  "modelRole": "construction_stages_1",
+  "stage": 1,
+  "constructionPhase": 1,
+  "historicalReplicaClaim": false,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "nativeVisualQa": "UNVERIFIED",
+  "missingRequiredDetails": [
+    "Native visual and historical fit, PBR maps, access/collision and mobile performance",
+    "Actual registration, game binding (currently London-only), construction progress and deployment"
+  ],
+  "sourceRevision": "0ba4d3025ba2a45d508c09bec3fcfd0c581256e6",
+  "sourceUniverseId": "10775310508",
+  "staticBounds": {
+    "min": [
+      -6.035000687190268,
+      0,
+      -4.575000882729089
+    ],
+    "max": [
+      6.035000687190795,
+      0.5199999809265137,
+      4.575000923856294
+    ]
+  },
+  "validation": "GLB_STRUCTURE_FINITE_POSITIONS_SCENE_TRIANGLES_VERIFIED",
+  "sourceSha256": "d3ba09b5c0a6d782bce41943ae2da760882d409c0bf2c036c62abfc8c75f5968",
+  "sourceSizeBytes": 12344,
+  "sourceGitBlobSha1": "5f7c3bde8e8fc1e5f7200301df86a1212c03013b",
+  "sourcePage": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb",
+  "reviewedSha256": "d3ba09b5c0a6d782bce41943ae2da760882d409c0bf2c036c62abfc8c75f5968",
+  "visualQualityApproved": true,
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "derivedPortModel": true,
+    "targetAssetKey": "Town/veracruz_construction_stages_1",
+    "sourceSha256": "d3ba09b5c0a6d782bce41943ae2da760882d409c0bf2c036c62abfc8c75f5968",
+    "sourceRevision": "4f9da6d1caa69eebc75120160aaafb6f5fda83ae",
+    "sourceProofSha256": "fe0f76a5b1757ad1f47d43e01a6fcb04ff791ed893b8e4f41ae10a265b272e9b",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "cbbe86025d16a36fb8cd739b9b1e0939c91bb71e86112858e6bdc66115cf69f6",
+      "aad4d58535ce72184c25f9613b681a2167af86dcec963fa8cb2b3ebb7f0e64a5",
+      "398e5ea69c31a3d9522011a2b4c6d12b18964f6af793982b6017019441796dab"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}
