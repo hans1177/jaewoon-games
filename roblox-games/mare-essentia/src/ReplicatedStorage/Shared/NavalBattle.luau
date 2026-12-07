@@ -273,6 +273,30 @@ local function placeShip(parent, asset, at, length, yaw, tint, assetGroup)
 	end
 	if tpl and tpl:IsA("Model") then
 		local m = tpl:Clone()
+		-- V5 제작기의 실제 부위_재질 이름과 원본 팔레트로만 유실된 재질을 복원한다.
+		local sourceShipId = tpl.Name:match("^(.-)%-v5%-mobile$") or tpl.Name:match("^(.-)%-v5$")
+		local sourcePrefix = if sourceShipId then sourceShipId:lower() .. "_" else nil
+		local sourceMaterials = if sourcePrefix then {
+			iron = { Enum.Material.Metal, Color3.fromRGB(67, 76, 81) },
+			bronze = { Enum.Material.Metal, Color3.fromRGB(168, 112, 53) },
+			gold = { Enum.Material.Metal, Color3.fromRGB(223, 178, 78) },
+			lightgold = { Enum.Material.Metal, Color3.fromRGB(245, 211, 130) },
+			silver = { Enum.Material.Metal, Color3.fromRGB(171, 187, 190) },
+			hull = { Enum.Material.WoodPlanks, Color3.fromRGB(98, 59, 36) },
+			hull2 = { Enum.Material.WoodPlanks, Color3.fromRGB(124, 73, 43) },
+			darkwood = { Enum.Material.Wood, Color3.fromRGB(62, 39, 29) },
+			wood = { Enum.Material.Wood, Color3.fromRGB(162, 105, 58) },
+			pine = { Enum.Material.Wood, Color3.fromRGB(189, 138, 81) },
+			pale = { Enum.Material.Wood, Color3.fromRGB(222, 181, 108) },
+			deck = { Enum.Material.WoodPlanks, Color3.fromRGB(178, 124, 74) },
+			decklight = { Enum.Material.WoodPlanks, Color3.fromRGB(199, 150, 91) },
+			rope = { Enum.Material.Fabric, Color3.fromRGB(110, 86, 57) },
+			rig = { Enum.Material.Fabric, Color3.fromRGB(91, 68, 48) },
+			sail = { Enum.Material.Fabric, Color3.fromRGB(241, 220, 173) },
+			sail2 = { Enum.Material.Fabric, Color3.fromRGB(226, 193, 137) },
+			sailbright = { Enum.Material.Fabric, Color3.fromRGB(250, 235, 200) },
+			sailshade = { Enum.Material.Fabric, Color3.fromRGB(194, 169, 133) },
+		} else nil
 		for _, d in m:GetDescendants() do
 			if d:IsA("BasePart") then
 				d.Anchored = true
@@ -290,7 +314,20 @@ local function placeShip(parent, asset, at, length, yaw, tint, assetGroup)
 				if not textured and d.Transparency < 0.95 and low >= 0.35 and high - low <= 0.10
 					and (d.Material == Enum.Material.Plastic or d.Material == Enum.Material.SmoothPlastic) then
 					local role = d.Name:lower()
-					if role:find("sail", 1, true) or role:find("canvas", 1, true) or role:find("cloth", 1, true) then
+					local sourceName = role
+					if sourcePrefix and sourceName:sub(1, #sourcePrefix) ~= sourcePrefix and d.Parent then
+						sourceName = d.Parent.Name:lower()
+					end
+					local sourceMaterial = if sourcePrefix and sourceName:sub(1, #sourcePrefix) == sourcePrefix
+						then sourceName:sub(#sourcePrefix + 1):match("^%w+_(%w+)$") else nil
+					local original = if sourceMaterials and sourceMaterial then sourceMaterials[sourceMaterial] else nil
+					if original then
+						-- 포차 목재와 선체 황동 장식처럼 부위명과 재질이 다른 경우도 정확히 구분한다.
+						d.Material, d.Color = original[1], original[2]
+					elseif sourceMaterial then
+						-- 색상만으로는 소재를 확정할 수 없는 원본 부위는 임의 덧칠하지 않는다.
+						continue
+					elseif role:find("sail", 1, true) or role:find("canvas", 1, true) or role:find("cloth", 1, true) then
 						d.Material, d.Color = Enum.Material.Fabric, Color3.fromRGB(216, 207, 182)
 					elseif role:find("cannon", 1, true) or role:find("iron", 1, true) or role:find("metal", 1, true) or role:find("anchor", 1, true) then
 						d.Material, d.Color = Enum.Material.Metal, Color3.fromRGB(84, 85, 83)
