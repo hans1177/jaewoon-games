@@ -473087,11 +473087,163 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_cce99a41cd625f5de01785e1",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17457",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "e7af0b9478e69efab4a25ac96c4756835a874cd5",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17457,
+        "baseBranch": "main",
+        "headBranch": "asset/mare-veracruz-yard",
+        "baseSha": "e7af0b9478e69efab4a25ac96c4756835a874cd5",
+        "headSha": "8fbb94743b2bc32f2b3c737d85975c85679040a8",
+        "mergeCommitSha": "318feb78be9e0da11c99944f3fe4703b1ec80962",
+        "mergedAt": "2026-12-07T02:24:41Z",
+        "authorLogin": "hans1177",
+        "titleHash": "34919a7d3253b1d4582b8110c71f620a4e294759b521d24c43310bf2e1e0b6b1",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "asset/mare-veracruz-yard",
+        "candidateSha": "8fbb94743b2bc32f2b3c737d85975c85679040a8"
+      },
+      "changeStats": {
+        "changedFileCount": 22,
+        "codingRelevantFileCount": 16,
+        "addedLineCount": 1354,
+        "deletedLineCount": 37,
+        "changedFiles": [
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "qa/mare-dropbox-inbox.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_harbor_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_harbor_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_harbor_2.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_harbor_2.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_harbor_3.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_harbor_3.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_yard_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_yard_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_yard_2.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_yard_2.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_yard_3.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_yard_3.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Flags.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Ships.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/logic.test.luau",
+          "roblox-games/mare-essentia/tests/run.sh",
+          "tools/devloop/register_asset.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "qa/mare-dropbox-inbox.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_harbor_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_harbor_2.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_harbor_3.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_yard_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_yard_2.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_yard_3.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Flags.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Ships.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tests/logic.test.luau",
+          "roblox-games/mare-essentia/tests/run.sh",
+          "tools/devloop/register_asset.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17457",
+        "merge-commit:318feb78be9e0da11c99944f3fe4703b1ec80962",
+        "base-main:e7af0b9478e69efab4a25ac96c4756835a874cd5"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3602
+    "total": 3603
   }
 }
