@@ -1752,7 +1752,11 @@ function FieldScene.start(opts)
 		if portColor then biome.ground = biome.ground:Lerp(portColor, 0.17) end
 	end
 	-- [지점 지질] 도버 백악·카라라 대리석·팔룬 광산의 구별된 지표.
-	if opts.siteId == "london_chalk" or opts.siteId == "carrara_quarry" or opts.siteId == "marble_quarry" then
+	if opts.siteId == "rouen_coast" then
+		-- 노르망디 백악 해안은 사막 모래가 아닌 풀 덮인 해안 지면과 석회암 경관으로 구분한다.
+		biome.mat = Enum.Material.Grass
+		biome.ground = Color3.fromRGB(132, 151, 104)
+	elseif opts.siteId == "london_chalk" or opts.siteId == "carrara_quarry" or opts.siteId == "marble_quarry" then
 		biome.mat = Enum.Material.Limestone
 		biome.ground = Color3.fromRGB(205, 203, 189)
 	elseif opts.siteId == "falun_mine" then
@@ -2691,9 +2695,9 @@ function FieldScene.start(opts)
 			elseif cliffs then
 				featureList[1] = { "Terrain", "cliff-blockslope-rock", 28, -0.76, -0.74, true, 15 }
 				featureList[2] = { "Terrain", "rock-largec", 12, -0.76, -0.53, true, 90 }
-				featureList[4][2], featureList[5][2] = if siteId == "london_chalk" then "cliff-large-stone" else "cliff-large-rock",
-					if siteId == "london_chalk" then "cliff-cornerlarge-stone" else "cliff-cornerlarge-rock"
-				featureList[4][3], featureList[5][3] = if fjord then 43 else 39, if fjord then 36 else 32
+				featureList[4][2], featureList[5][2] = if siteId == "london_chalk" or siteId == "rouen_coast" then "cliff-large-stone" else "cliff-large-rock",
+					if siteId == "london_chalk" or siteId == "rouen_coast" then "cliff-cornerlarge-stone" else "cliff-cornerlarge-rock"
+				featureList[4][3], featureList[5][3] = if fjord then 43 elseif siteId == "rouen_coast" then 24 else 39, if fjord then 36 elseif siteId == "rouen_coast" then 20 else 32
 				featureList[9] = { "Terrain", "rock-largea", 7, -0.58, -0.42, true, 0 }
 				folder:SetAttribute("FieldSiteComposition", if fjord then "fjord" else "rocky-shore")
 			elseif shipyard then
@@ -2848,7 +2852,15 @@ function FieldScene.start(opts)
 	-- [원근 입체감] Kenney CC0 실물 절벽 면/상단/경사와 숲 하층을 지형 높이 위에 층으로 배치한다.
 	-- 동선과 퀘스트 조사 대상은 그대로 유지하며 시각 모델 충돌은 만들지 않는다.
 	do -- [Luau 지역변수 상한] 추가 실물 깊이 배치표는 기존 구획과 지역변수 생명주기를 분리한다.
-	local depthLandforms = if folder:GetAttribute("FieldSiteComposition") == "shallow-reef-shore"
+	local depthLandforms = if opts.siteId == "rouen_coast" then {
+		{ "cliff-large-stone", 28, -0.87, -0.82, 18 },
+		{ "cliff-cornerinnertop-stone", 25, -0.72, -0.75, 32 },
+		{ "cliff-cornerlarge-stone", 22, 0.86, -0.78, -16 },
+		{ "rock-largec", 9, 0.76, -0.53, 25 },
+		{ "veg_coastal_grass", 7, -0.70, -0.36, 12 },
+		{ "coast-grass-patch", 5, 0.76, -0.27, -10 },
+		{ "ground-pathrocks", 8, -0.56, -0.49, 40 },
+	} elseif folder:GetAttribute("FieldSiteComposition") == "shallow-reef-shore"
 		or folder:GetAttribute("FieldSiteComposition") == "tidal-flat"
 		or folder:GetAttribute("FieldSiteComposition") == "low-sandy-shore" then {
 		{ "platform-beach", 25, -0.87, -0.82, -18 },
