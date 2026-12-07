@@ -3022,3 +3022,4 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `town/` | veracruz_construction_stages_5.glb | Registered construction asset authors; Jaewoon Games (registered-source adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
 | `town/` | veracruz_house_mansion.glb | Kenney; Jaewoon Games (architectural adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
 | `town/` | veracruz_house_merchant.glb | Kenney; Jaewoon Games (architectural adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | veracruz_diplomacy_2.glb | Kenney; Quaternius; Frakassets (Pixor); Jaewoon Games (registered-source adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
