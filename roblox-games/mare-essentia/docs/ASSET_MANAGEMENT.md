@@ -24,6 +24,7 @@
 1. 파일을 `assets/inbox/<종류>/` 에 넣는다. 종류 예: `CardArt`, `Menu`, `Portraits`, `Town`.
 2. 같은 이름 + `.license.json` 을 붙인다: `license`, `author`, `source`(URL 또는 `PROJECT_ORIGINAL_ART`), 원본 가공이면 `derived:true`, `originalFiles`, `modification`.
    - 자체 제작 3D 예외는 `People/outfit_*.glb`, `People/hair_*.glb`, `People/acc_*.glb`에 한정한다(`RULES.md` 2026-11-30 오너 지시). `PROJECT_ORIGINAL_ART`와 `owner-directed-original-resident-appearance` 출처·실제 검수 증빙을 기록하고, 다른 3D나 미검수 주민 외형은 예외로 등록하지 않는다.
+   - 외부 공개 AI 생성 3D 원본은 모든 기존 부족 슬롯에서 허용한다(2026-12-07 오너 지시). 원저자·공식 원본 URL·무료 CC0·상업 이용·재배포 권리·생성 방식·원본 해시를 검증하고 `aiGenerated:true`로 기록한다. 기존 형상·고증·시각·보안·중복·등록 검사를 그대로 적용한다.
 3. `python3 tools/devloop/register_asset.py roblox-games/mare-essentia --dry-run` 으로 먼저 시험한다. 거부가 0건이어야 한다.
 4. 실제 등록 → `owner-mare-essentia-assets` 워크플로로 Roblox 업로드 → `AssetIds.luau` 에 ID가 들어온다.
 5. 코드는 **`AssetIds["종류/이름"]`으로만** 참조한다. `rbxassetid://숫자`를 코드에 직접 박지 않는다.
@@ -51,7 +52,7 @@
 ### 2-2. 직접 제작·가공 자산 입고 절차 (2026-12-02 오너 지시)
 
 - 제작은 ChatGPT 등 작업자가 실제 GLB/원화 파일 자체를 만든다. 원본 검색 결과, 프롬프트, 제작기 코드, GitHub에만 저장한 파일은 Dropbox 입고 증거가 아니다.
-- 기존 승인 공용 원본부터 활용하고, 가공 전 원본은 보존한다. `RULES.md`의 원본 출처·AI 자체 제작 예외·문화권/시대·풀컬러 재질 규칙을 유지한다. 색상만 바꾼 대용 건물은 금지한다.
+- 기존 승인 공용 원본부터 활용하고, 가공 전 원본은 보존한다. `RULES.md`의 원본 출처·외부 공개 AI 생성 3D 원본 허용 및 AI 자체 제작 예외·문화권/시대·풀컬러 재질 규칙을 유지한다. 색상만 바꾼 대용 건물은 금지한다.
 - 기존 15개 종류 폴더만 사용한다. `/Vibe2Transfer/inbox/` 아래 Town, Naval, Terrain, Animals, Monsters, Relics, Interior, Cargo, Castle, People, Portraits, Goods, CardArt, Icons, Materials 존재 확인(2026-12-02). 임의 하위 폴더·새 인입 파이프라인·유료 경로 금지.
 - 실제 파일 준비 → 기존 형식·크기·해시·출처 검사 → 지정 종류로 입고 → 기존 자동 인입/등록 결과 확인. 라이선스에는 원본 경로·해시·URL·저자·라이선스·가공 여부·가공 내용·결과 해시를 유지한다.
 - **2026-12-06 오너 지시: GitHub 제작물 자동 Dropbox 입고를 기본으로 사용한다.** 모델과 정본 증빙 `<이름>.glb.license.json`을 기존 `assets/inbox/<종류>/` 또는 해당 품질 보류 경로에 저장하고 기존 PR 검사·병합을 사용한다. main에 반영된 실제 파일을 기존 `tools/devloop/dropbox_inbox.py::export_produced_models`가 찾아 전송한다. 작업자가 매번 수동 업로드하거나 ZIP·별도 등록기를 만들지 않는다.
@@ -115,7 +116,7 @@
 | KayKit | [제작자 공식 저장소](https://github.com/KayKit-Game-Assets), 고정 커밋의 무료 팩·LICENSE | 캐릭터·장비·모션. 실제 뼈대·애니메이션·재질 확인, 유료 팩 제외. |
 | Quaternius | [공식 팩 목록](https://quaternius.com/), 팩별 무료 공식 다운로드 | 동물·몬스터·캐릭터·모션. [FAQ](https://quaternius.com/faq.html)에 CC0와 QAL 혼재 명시: 해당 무료 파일의 CC0 증빙이 없으면 제외(QAL 포함). |
 | GobKit | 기존 공식 `/api/free`와 GLB 다운로드 | 기존 역할·종 일치, 출처·해시 검사 유지. |
-| 3DAssets.dev | [공개 검색 API](https://3dassets.dev/docs/api), `GET /api/v1/assets` | 추가 검색 후보만. 서비스 가공 GLB는 제작자 원본과 다르므로 원저자·원본 URL·정확한 CC0·비AI 제작 증빙 및 공식 다운로드 경로 확인 전 자동 다운로드·등록 금지. |
+| 3DAssets.dev | [공개 검색 API](https://3dassets.dev/docs/api), `GET /api/v1/assets` | 추가 검색 후보만. 서비스 가공 GLB는 제작자 원본과 다르므로 원저자·원본 URL·정확한 무료 CC0·상업 이용 및 재배포 권리·생성 방식 증빙 및 공식 다운로드 경로 확인 전 자동 다운로드·등록 금지. AI 생성 원본도 같은 검사를 통과하면 허용하며 aiGenerated=true로 기록한다. |
 | Objaverse | 기존 고정 데이터셋/제작자 대조 | 기존 허용된 주민 외형·랜드마크 후보만. 오류 단계 기록, 검증 실패 시 다른 공급처로 순환. |
 
 - 위 목록은 **충원 구현 지시**이며 새로운 다운로드 연결이 완료되었다는 증거가 아니다. 회사 외부 공급처 정본 `company-asset-library.json#externalSources` 및 기존 `assets/asset-manifest.json`의 허용 범위·다운로드 계약과 먼저 대조한다. 신규 공급처/자산은 중앙 계약과 기존 승인 절차를 충족한 뒤 활성화한다. 카탈로그 전체를 무차별 다운로드하지 않는다.
