@@ -362,8 +362,25 @@ test('직접 GLB: 명시 선택, 파일 크기·해시·구조 검증, 승인 �
     assert.equal(readApprovals(lib).packs.hippo.approvedBy,'VIBE_VERIFIED_CC0_SOURCE');
     assert.equal(approvedLibraryParents(lib).length,1);
     const unpinned=tmp();
-    assert.equal((await acquire({...selected,id:'unverified',downloadSha256:null},unpinned,{allowLocal:true})).status,'ACQUIRED_SOURCE_EVIDENCE_REQUIRED');
+    const heldSource={...selected,id:'unverified',downloadSha256:null};
+    const held=await acquire(heldSource,unpinned,{allowLocal:true});
+    assert.equal(held.status,'ACQUIRED_SOURCE_EVIDENCE_REQUIRED');
+    assert.equal(held.sourceSha256,sha);
+    assert.equal(held.sourceBytes,bytes.length);
     assert.deepEqual(readApprovals(unpinned).packs,{});
+    const retainedFile=path.join(unpinned,'unverified','original.glb');
+    const retainedTime=fs.statSync(retainedFile).mtimeMs;
+    const pinnedSource={...heldSource,downloadSha256:sha};
+    const retry=plan({registry:{assets:[],externalSources:[pinnedSource]},repoRoot:unpinned,libDir:unpinned,sourceId:'unverified',minPerFamily:{},allowLocal:true});
+    assert.equal(retry.picks.length,1);assert.equal(retry.picks[0].recheck,true);
+    const badPin=await acquire({...pinnedSource,downloadSha256:'0'.repeat(64)},unpinned,{allowLocal:true});
+    assert.equal(badPin.status,'HASH_MISMATCH');assert.deepEqual(readApprovals(unpinned).packs,{});
+    assert.deepEqual(fs.readFileSync(retainedFile),bytes);
+    const recovered=await acquire(pinnedSource,unpinned,{allowLocal:true});
+    assert.equal(recovered.status,'ACQUIRED_AUTO_APPROVED_SOURCE_ONLY');assert.equal(recovered.attempts,0);
+    assert.equal(fs.statSync(retainedFile).mtimeMs,retainedTime);
+    assert.equal(readApprovals(unpinned).packs.unverified.approvedBy,'VIBE_VERIFIED_CC0_SOURCE');
+    assert.equal(plan({registry:{assets:[],externalSources:[pinnedSource]},repoRoot:unpinned,libDir:unpinned,sourceId:'unverified',minPerFamily:{},allowLocal:true}).picks.length,0);
     assert.equal(scanLibrary(lib).packs.length,1);
   }finally{server.close()}
 });
