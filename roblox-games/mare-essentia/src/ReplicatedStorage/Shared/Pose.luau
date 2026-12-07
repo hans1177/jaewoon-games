@@ -731,7 +731,15 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 			if outfit.profession == "clergy" then
 				look = "companion_clergy"
 			else
+				-- 공사 연출 역할은 기존 35개 경제 직업 및 장비 표에 추가하지 않는다.
 				local jobLook = NPC_PROFESSION_LOOK[outfit.profession]
+				if outfit.portId == "veracruz" then
+					if outfit.profession == "construction_foreman" or outfit.profession == "construction_carpenter" then
+						jobLook = NPC_PROFESSION_LOOK.carpenter
+					elseif outfit.profession == "construction_mason" or outfit.profession == "construction_porter" then
+						jobLook = NPC_PROFESSION_LOOK.construction_worker
+					end
+				end
 				if jobLook then look = "citizen_" .. jobLook end
 			end
 		end
@@ -1348,8 +1356,13 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	-- [시대·문화권 보존] 기존 근세 서유럽만 상세 재단복을 착용한다.
 	local year = model:GetAttribute("AppearanceYear")
 	local culture = model:GetAttribute("AppearanceCulture")
+	local profession = npcOutfit and model:GetAttribute("AppearanceProfession")
+	-- 식민지 전체가 아니라 베라크루스의 네 공사 직군에만 기존 근세 작업복을 사용한다.
 	local detailAllowed = npcOutfit and type(year) == "number" and year >= 1500 and year < 1800
-		and EUROPEAN_DETAIL_CULTURES[culture] == true
+		and (EUROPEAN_DETAIL_CULTURES[culture] == true
+			or (culture == "colonial" and model:GetAttribute("AppearancePortId") == "veracruz"
+				and (profession == "construction_foreman" or profession == "construction_carpenter"
+					or profession == "construction_mason" or profession == "construction_porter")))
 	-- [염색과 마감] 개인별 기존 외투·바지 팔레트와 체격 개성만 쓰며 새 파츠/자산을 만들지 않는다.
 	local npcClothTint = if detailAllowed then model:GetAttribute("NpcClothTint") else nil
 	local npcTrouserTint = if detailAllowed then model:GetAttribute("NpcTrouserTint") else nil
@@ -1497,7 +1510,6 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	end
 	-- [등록·사용 권한 관문] 기존 AssetIds에 등록된 추가 액세서리만 장착 시도한다.
 	-- 등록 전에는 기등록 복식만 사용한다. 기존 프로필 표는 수정하지 않는다.
-	local profession = npcOutfit and model:GetAttribute("AppearanceProfession")
 	-- [기존 문화권 보존] 프로필 기본 장신구도 근세 유럽 범위에서만 선택한다.
 	-- 한자 동맹 문화권은 기존 복장 정책과 분리하여 유럽 장신구의 허용 범위에만 포함한다.
 	local accessoryAllowed = npcOutfit and type(year) == "number" and year >= 1500 and year < 1800

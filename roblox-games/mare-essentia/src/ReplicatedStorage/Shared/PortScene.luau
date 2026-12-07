@@ -2431,7 +2431,9 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 		fig:SetAttribute("LivingTempo", t.activitySpan)
 		-- [NPC 직업 소품] 기존 승인된 모델을 손 관절에 연결한다. 가상 손동작이 아니라 실제 도구를 사용한다.
 		-- 짐·잔·망치·삽은 생성 시 단 한 번만 붙여 모바일 프레임당 소품 생성 비용이 없다.
-		local spec = if t.kind == "carry" then { group = "Cargo", asset = if t.goodId and AssetIds["Cargo/" .. t.goodId] then t.goodId else "box-open", mount = "UpperTorso", size = 1.05, offset = CFrame.new(0, -0.35, -1.0) }
+		local spec = if t.job == "construction_foreman" and t.kind == "read" then { group = "People", asset = "cc0_scroll", mount = "LeftHand", size = 0.7, offset = CFrame.new(0.15, -0.25, -0.35) * CFrame.Angles(math.rad(-60), 0, 0) }
+			elseif t.job == "construction_carpenter" and t.kind == "saw" then { group = "Relics", asset = "saw", mount = "RightHand", size = 1.4, offset = GRIP * CFrame.Angles(math.rad(90), 0, 0) }
+			elseif t.kind == "carry" then { group = "Cargo", asset = if t.goodId and AssetIds["Cargo/" .. t.goodId] then t.goodId else "box-open", mount = "UpperTorso", size = 1.05, offset = CFrame.new(0, -0.35, -1.0) }
 			elseif t.kind == "drink" then { group = "Cargo", asset = "mug", mount = "RightHand", size = 0.45, offset = CFrame.new(0, -0.2, -0.25) }
 			elseif t.kind == "hammer" then { group = "Relics", asset = "hammer", mount = "RightHand", size = 1.05, offset = CFrame.new(0, -0.45, -0.15) * CFrame.Angles(0, 0, math.rad(80)) }
 			elseif t.kind == "hoe" then { group = "Naval", asset = "tool-shovel", mount = "RightHand", size = 1.6, offset = CFrame.new(0, -0.8, -0.3) * CFrame.Angles(math.rad(80), 0, 0) }
@@ -2919,6 +2921,9 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 		local types = { "house", "workshop", "farm", "warehouse", "market", "hall" }
 		local maxSites = if game:GetService("UserInputService").TouchEnabled then 3 else 6
 		local constructionPlots = {}
+		-- 실제 승인된 원본만 연결하고 항구별 원래 폭과 기초 중심을 유지한다.
+		local stageWidths = if info.portId == "london" then {12.07, 14.58, 14.58, 14.58, 12.36}
+			elseif info.portId == "veracruz" then {12.07, 14.58, 14.58, 14.58, 12.35} else nil
 		local function refreshConstruction(nextConstruction, nextSim)
 			local liveConstruction = nextSim and nextSim.construction
 			if not nextConstruction and liveConstruction and liveConstruction.active then
@@ -2968,8 +2973,10 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 						local zs = if at.Z > 0 then 1 else -1
 						local props = {}
 						local kitAsset = info.portId .. "_construction_kit"
-						local kit = info.portId == "london" and AssetIds["Town/" .. kitAsset]
-							and importedModel(folder, "Town", kitAsset, at, 22, false)
+						local kitPosition = if info.portId == "veracruz" then at + Vector3.new(0, 0, zs * 13) else at
+						local kitWidth = if info.portId == "veracruz" then 21.295 else 22
+						local kit = stageWidths and AssetIds["Town/" .. kitAsset]
+							and importedModel(folder, "Town", kitAsset, kitPosition, kitWidth, false)
 						if kit then
 							table.insert(props, kit)
 						else
@@ -3000,7 +3007,7 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 						mark:SetAttribute("BuildTier", lvl)
 						mark:SetAttribute("BuildAuthority", "VISUAL_ONLY")
 						-- 기존 공정 모델·좌표·등장 지연 그대로 사용.
-						local plot = { kind = buildingType, mark = mark, models = {}, props = props, workers = {}, specs = {
+						local plot = { kind = buildingType, mark = mark, models = {}, props = props, workers = {}, kit = kit, specs = {
 							{ asset = "floor_base", position = at, size = 13, delay = 0.14 },
 							{ asset = "kenney_wood_wall_01", position = at + Vector3.new(0, 0, zs * 4), size = 12, delay = 0.85 },
 							{ asset = "kenney_roof_straight_red_01", position = at + Vector3.new(0, 7, zs * 4), size = 13, delay = 1.55 },
@@ -3010,11 +3017,24 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 						mark.CanCollide = false
 						sign(folder, mark, "🚧 공사 중", Color3.fromRGB(200, 120, 30), 9)
 						local firstWorker = #walkers + 1
-						for k = 1, 3 do
-							local wp = at + Vector3.new(-3 + k * 3, 0, -zs * 3.2)
-							stay(wp, at + Vector3.new(0, 0, 0), if k == 2 then "stoop" else "hammer", { role = "Barbarian", hat = "cap" })
+						-- [베라크루스 공사 직군] 기존 3명 작업·1명 운반 경로, R15와 주민 예산을 그대로 사용.
+						-- 직군 키는 복식/소품 선택 전용이며 경제 고용이나 저장에는 추가하지 않는다.
+						if info.portId == "veracruz" then
+							stay(at + Vector3.new(0, 0, -zs * 3.2), at, "read",
+								{ role = "Barbarian", profession = "construction_foreman", hat = "wide", coat = C(147, 119, 82) })
+							stay(at + Vector3.new(3, 0, -zs * 3.2), at, "saw",
+								{ role = "Barbarian", profession = "construction_carpenter", hat = "straw", coat = C(151, 106, 68) })
+							stay(at + Vector3.new(6, 0, -zs * 3.2), at, "hammer",
+								{ role = "Barbarian", profession = "construction_mason", hat = "straw", coat = C(176, 155, 122) })
+							path(at + Vector3.new(-8, 0, -zs * 8), at + Vector3.new(10, 0, -zs * 8), "carry", 1.7,
+								{ role = "Barbarian", profession = "construction_porter", hat = "straw", coat = C(128, 107, 78), goodId = "resource-stone" })
+						else
+							for k = 1, 3 do
+								local wp = at + Vector3.new(-3 + k * 3, 0, -zs * 3.2)
+								stay(wp, at + Vector3.new(0, 0, 0), if k == 2 then "stoop" else "hammer", { role = "Barbarian", hat = "cap" })
+							end
+							path(at + Vector3.new(-8, 0, -zs * 8), at + Vector3.new(10, 0, -zs * 8), "carry", 1.7, { role = "Barbarian", hat = "cap" })
 						end
-						path(at + Vector3.new(-8, 0, -zs * 8), at + Vector3.new(10, 0, -zs * 8), "carry", 1.7, { role = "Barbarian", hat = "cap" })
 						for worker = firstWorker, #walkers do
 							table.insert(plot.workers, walkers[worker])
 						end
@@ -3022,13 +3042,28 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 					changed = true
 				end
 				local plot = constructionPlots[i]
+				-- 비계 등록 자산이 늦게 도착하면 기존 소품을 성공한 경우에만 교체한다.
+				if info.portId == "veracruz" and not plot.kit and plot.settled ~= nil and plot.settled ~= settled then
+					local kitAsset = info.portId .. "_construction_kit"
+					local at = sites[i]
+					local zs = if at.Z > 0 then 1 else -1
+					local kit = AssetIds["Town/" .. kitAsset]
+						and importedModel(folder, "Town", kitAsset, at + Vector3.new(0, 0, zs * 13), 21.295, false)
+					if kit then
+						for _, old in plot.props do if old.Parent then old:Destroy() end end
+						plot.props = { kit }
+						plot.kit = kit
+						plot.needsAudit = true
+						changed = true
+					end
+				end
 				local builtCount = tonumber(stock and stock[plot.kind]) or 0
 				local unfinished = tonumber(liveConstruction and liveConstruction[plot.kind]) or 0
 				local progress = tonumber(nextConstruction and nextConstruction.progress)
 				if progress == nil and unfinished > 0 then progress = builtCount / (builtCount + unfinished) end
 				local completion = math.clamp(progress or 0, 0, 1)
 				local phase = math.floor(completion * 3 + 0.001)
-				local originalPhase = if info.portId == "london" then math.floor(completion * 4) + 1 else nil
+				local originalPhase = if stageWidths then math.floor(completion * 4) + 1 else nil
 				if plot.phase ~= phase or plot.settled ~= settled or plot.originalPhase ~= originalPhase then
 					local model = plot.stageModel
 					if originalPhase ~= plot.originalPhase or not (model and model.Parent) then
@@ -3036,8 +3071,11 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 						model = nil
 						if asset and AssetIds["Town/" .. asset] then
 							-- 원본 5종의 지면 폭을 그대로 사용해 공정이 바뀌어도 기초가 움직이지 않게 한다.
-							local width = ({12.07, 14.58, 14.58, 14.58, 12.36})[originalPhase]
-							model = importedModel(folder, "Town", asset, plot.mark.Position, width, false)
+							local width = stageWidths[originalPhase]
+							-- 완공 원본은 정면 계단 때문에 경계 중심이 -0.1375 이동한다. 동일 기초 축을 보존한다.
+							local bottom = if info.portId == "veracruz" and originalPhase == 5
+								then plot.mark.Position + Vector3.new(0, 0, -0.1375) else plot.mark.Position
+							model = importedModel(folder, "Town", asset, bottom, width, false)
 						end
 						if plot.stageModel then plot.stageModel:Destroy(); changed = true end
 						plot.stageModel = model
