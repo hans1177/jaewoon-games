@@ -3018,3 +3018,5 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `town/` | veracruz_bld_well.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/medievalvillage.html |
 | `town/` | veracruz_construction_kit.glb | Registered construction asset authors; Jaewoon Games (registered-source adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
 | `town/` | veracruz_construction_stages_1.glb | Registered construction asset authors; Jaewoon Games (registered-source adaptation) · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb |
+| `town/` | veracruz_diplomacy_1.glb | Kenney; Quaternius; Frakassets (Pixor); Jaewoon Games (registered-source adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | veracruz_construction_stages_5.glb | Registered construction asset authors; Jaewoon Games (registered-source adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
