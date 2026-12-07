@@ -1,9 +1,14 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-07 03:53 UTC
+갱신: 2026-12-07 04:15 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-07T04:15Z | `/Vibe2Transfer/inbox/Town/veracruz_scholar_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-07T04:15Z | `/Vibe2Transfer/inbox/Town/veracruz_scholar_2.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-07T04:15Z | `/Vibe2Transfer/inbox/Town/veracruz_scholar_3.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-07T04:14Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_botanic.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 160개; 뒤집힌 면 의심 94변; 겹친 점 많음 9220 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-07T04:14Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_dock_shed.glb` | 후보 반입 | 경고 5: 떠 있는 작은 조각 28개; 뒤집힌 면 의심 114변; 겹친 점 많음 1496 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-07T03:53Z | `/Vibe2Transfer/inbox/Town/veracruz_battle_3.glb` | 후보 반입 | 경고 10: 떠 있는 작은 조각 196개; 뒤집힌 면 의심 364변; 겹친 점 많음 9456 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-07T03:36Z | `/Vibe2Transfer/inbox/Town/veracruz_battle_2.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 124개; 뒤집힌 면 의심 208변; 겹친 점 많음 7449 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-07T03:17Z | `/Vibe2Transfer/inbox/Town/veracruz_battle_1.glb` | 후보 반입 | 경고 5: 떠 있는 작은 조각 129개; 뒤집힌 면 의심 1186변; 찌그러진 면 145개 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
@@ -18,8 +23,6 @@
 | 2026-12-07T03:02Z | `/Vibe2Transfer/inbox/Town/veracruz_yard_2.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-07T03:02Z | `/Vibe2Transfer/inbox/Town/veracruz_yard_3.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-07T03:01Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_arsenal.glb` | 후보 반입 | 경고 7: 떠 있는 작은 조각 270개; 뒤집힌 면 의심 1122변; 겹친 점 많음 9706 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-07T02:43Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_botanic.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-07T02:43Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_dock_shed.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-07T02:43Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_exchange.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-07T02:43Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_guild_row.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-07T02:43Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_theater.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
@@ -81,6 +84,3 @@
 | 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_med_east_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
 | 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_med_west_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
 | 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_north_atlantic_america_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
-| 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_north_pacific_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
-| 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_north_sea_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
-| 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_pacific_south_america_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
