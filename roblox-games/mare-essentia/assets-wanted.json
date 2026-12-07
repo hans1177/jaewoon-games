@@ -3379,22 +3379,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "277c3bfabc7855ac5460d89b69b9a2178ae129b46c88a3efe644b72d370b65fd",
+       "sha256": "04fbcda93cd4611cbfa79d8a17007772154dd746d4379ada2e291b4297cdb686",
        "bytes": 245616
       },
       {
        "name": "rear.png",
-       "sha256": "411beb495bec8310a580095d66689274a11778dc11ccfa3c6b9219214349ef38",
+       "sha256": "c95ec017712a8a129d3f20a53497116fb03b8071b37c526b25841fe117652ec1",
        "bytes": 239317
       },
       {
        "name": "side.png",
-       "sha256": "d15809a38c8b095971e9c470b682dcc797a0f673c751b263d402eff07e9a26ef",
+       "sha256": "6d1cfbab2356b227263be9650233b2f0f67a6b197fce6b81037a7151327d1022",
        "bytes": 239532
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "47937144259",
+     "runId": "47941196303",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3410,22 +3410,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "f830bc329e75cc0e41f4c4b1d3baedf06177f5a0e4173e49fbea516c7d06becf",
+       "sha256": "a51327fe48a389d60791d0bc405828a24596f73be442b57836cbb9352292d8f6",
        "bytes": 259642
       },
       {
        "name": "rear.png",
-       "sha256": "e00b7e1e23c6b7deb6ba81fd68fd8db88d359d6651e64c40d8007c53a8f93367",
+       "sha256": "f678a3eba72eeb0bac45d090865fc95802e9a5e6bd9950f7fa613c3dca8b85d3",
        "bytes": 250792
       },
       {
        "name": "side.png",
-       "sha256": "eeb009305bc5965d1d9f940ade4c190f8ca5653dccefc5b015b2bd96b6aba039",
+       "sha256": "848313a187d38384de50e76db67b5cc938938846fce70dc53324e0fbfc148551",
        "bytes": 249441
       }
      ],
      "originalPreserved": true,
-     "runId": "47937144259",
+     "runId": "47941196303",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3453,7 +3453,7 @@
     },
     "lastQualityComparison": {
      "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
-     "sourceRevision": "2c326171fcab3c338676682233aadecc35ca3a21",
+     "sourceRevision": "0c6c1178a29acdd0dd9a7a6297fc75437dfff288",
      "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
      "candidateSha256": "5f3b059d8ba399ab9a37a15f5120e601d48225e32d914792d3d8ed995c8823d2",
      "registrationApproved": false,
@@ -36470,6 +36470,230 @@
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
    {
+    "name": "havana_bld_chapel",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/havana_bld_chapel"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_bld_chapel.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": true,
+    "sourceProofSha256": "f800e29df71779f2eb8f2016b7806aec0d58bee1b8668fc2786c16c5c4f0888b",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/havana.md",
+    "portBriefSha256": "11de0ac986f336b9102d2b1781b60750895a36a5fb828f92c8377a722763ce72",
+    "modelMembers": [
+     {
+      "member": "havana_bld_chapel.glb",
+      "format": "GLB",
+      "bytes": 186508,
+      "sha256": "1bba7bb440b2f513f4e15f05a9c15c4df00349251c6034262698087378cec36d"
+     }
+    ],
+    "sourceSha256": "1bba7bb440b2f513f4e15f05a9c15c4df00349251c6034262698087378cec36d",
+    "bytes": 186508,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 1430,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "havana_bld_garden",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/havana_bld_garden"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_bld_garden.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
+    "sourceProofSha256": "a3682ba47997d6adcca07dd8c8460b195689247f49a3e1909b88d2b8264a38e7",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/havana.md",
+    "portBriefSha256": "11de0ac986f336b9102d2b1781b60750895a36a5fb828f92c8377a722763ce72",
+    "modelMembers": [
+     {
+      "member": "havana_bld_garden.glb",
+      "format": "GLB",
+      "bytes": 110148,
+      "sha256": "55bf49c52e100ccb602607bed2df7bb830fbc75c8b815c18736be312b35d9a9e"
+     }
+    ],
+    "sourceSha256": "55bf49c52e100ccb602607bed2df7bb830fbc75c8b815c18736be312b35d9a9e",
+    "bytes": 110148,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/nature-kit",
+    "geometry": {
+     "triangles": 1568,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "lastSourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "sourceMemberSha256": "55bf49c52e100ccb602607bed2df7bb830fbc75c8b815c18736be312b35d9a9e",
+     "triangles": 5390,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "232976c583ed2cb4432e8e05f2d628836faa48320f417adb1f7770828bca8103",
+       "bytes": 244069
+      },
+      {
+       "name": "rear.png",
+       "sha256": "558c02b99e3eb1e0026348bf1cf9d364343ee27ce0fbd07bff20eec046c1f837",
+       "bytes": 247674
+      },
+      {
+       "name": "side.png",
+       "sha256": "cb4d0e4d2f3780b561dc3f32b1aae3e418afca7afd1b072a8a3ffdbb55ab4e69",
+       "bytes": 223961
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "nativeImageCheck": {
+      "state": "MEASURED_NOT_SEMANTIC",
+      "frames": [
+       {
+        "name": "front.png",
+        "sha256": "232976c583ed2cb4432e8e05f2d628836faa48320f417adb1f7770828bca8103",
+        "mean": 106.785,
+        "contrast": 16.78,
+        "flat": 0.7986,
+        "flag": "",
+        "colorSignature": "00000001000102040503020202e007000001000000000000000000000000000000000101020304030202020202e008010000000000000000000000000000000000010202040202020201020202df080000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70716a6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7171634f50676a6d6f706f6f6f6f706f6f6f6f70706f6f6f6f6f6f6f6f6f71705f4e4a584e40414243536c6f6f71686d717070626a706f6f6f6f6f6f6f6e5a484c594a393b3f40405a6c706f68595362524048506a706f6f6f6f6f6f70693f4e4a3531322d364c6d6c6a6757565a4e36394e6772706f6f6f6f6f6f6f6f6f716f6d6a635d5a59544e433e3b3944363c526d72706f6f6f6f6f6f6f6f6f6f6f6f6f6f7071717171716f6d6d6964575c70726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707071716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "rear.png",
+        "sha256": "558c02b99e3eb1e0026348bf1cf9d364343ee27ce0fbd07bff20eec046c1f837",
+        "mean": 105.659,
+        "contrast": 18.909,
+        "flat": 0.7778,
+        "flag": "",
+        "colorSignature": "00000001010204040403020302dc09000000000000000000000000000000000000000101040403030202020203db08000000000000000000000000000000000000010205040302020201020202da080000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f717168676c6e707171686e71706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7171634f4b4e4c50515051324c67696d6f707172706f6f6f6f6f6f6f6f6f716f604c4a63614c445746475f59584b44495153534e6a706f6f6f6f6f6f6f6e5d484b635e4742463d40586d6e5d443335413c3a41476a706f6f6f6f6f6f70665568503f373b41445c6f6e55363136382c2b394c68736f6f6f6f6f6f6f6f6f6f716f6e6c6a656370726b4d38313439343d516d73706f6f6f6f6f6f6f6f6f6f6f6f6f6f707070706f6f6f6f6f6c68675f6f726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707070716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "side.png",
+        "sha256": "cb4d0e4d2f3780b561dc3f32b1aae3e418afca7afd1b072a8a3ffdbb55ab4e69",
+        "mean": 107.878,
+        "contrast": 14.346,
+        "flat": 0.8889,
+        "flag": "",
+        "colorSignature": "00000000000104030201010305e605000000000000000000000000000000000000000000030300020101030205e506000000000000000000000000000000000000000203010002000102020205e4050000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e6d6f6f6f6f6e6e6f6e6f6e6f6f6e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f544748534e514e50514e524d524f4d58706f6f6f6f6f6f6f6f6f6f6f6f6f6f6d6552434b4348454a46484648484452716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e5648415a4356445449524a4e4e3d475e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f656465656363636565636362656564666f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707070707070707070707070707070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       }
+      ],
+      "semanticVerified": false,
+      "registrationApproved": false,
+      "referenceComparison": [
+       {
+        "sourceSha256": "e2e268139590cad00c4ec85f9e55c12e582c00712db2577eba9f93af54b5223b",
+        "target": "Town/veracruz_construction_stages_3",
+        "basis": "APPROVED_REFERENCE",
+        "similarity": 0.7867
+       },
+       {
+        "sourceSha256": "fbbe28caec40e9da49fb9d1e01df30f28eed687e1c411738ad1ea0f1a6f390b4",
+        "target": "Town/veracruz_construction_stages_4",
+        "basis": "APPROVED_REFERENCE",
+        "similarity": 0.6093
+       },
+       {
+        "sourceSha256": "ad6a8506df5f4c4d6a465bd96a970c66a0eccc1438d2718c4be26eb28da132ef",
+        "target": "Town/veracruz_construction_stages_2",
+        "basis": "APPROVED_REFERENCE",
+        "similarity": 0.603
+       }
+      ],
+      "learningScope": "PIXEL_REFERENCE_ONLY"
+     },
+     "runId": "47941196303",
+     "historicalOnly": true,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "0c6c1178a29acdd0dd9a7a6297fc75437dfff288",
+     "sourceMemberSha256": "55bf49c52e100ccb602607bed2df7bb830fbc75c8b815c18736be312b35d9a9e",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "model": "qwen3-vl:2b-instruct",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "frameSha256": [
+      "232976c583ed2cb4432e8e05f2d628836faa48320f417adb1f7770828bca8103",
+      "558c02b99e3eb1e0026348bf1cf9d364343ee27ce0fbd07bff20eec046c1f837",
+      "cb4d0e4d2f3780b561dc3f32b1aae3e418afca7afd1b072a8a3ffdbb55ab4e69"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "subjectMatch": true,
+     "targetAssetKey": "Town/havana_bld_garden",
+     "regionalAdaptationRequired": false,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY",
+     "nativeRuntimeVerified": false,
+     "derivedPortModel": true,
+     "sourceProofSha256": "a3682ba47997d6adcca07dd8c8460b195689247f49a3e1909b88d2b8264a38e7",
+     "portBriefPath": "roblox-games/mare-essentia/docs/ports/havana.md",
+     "portBriefSha256": "11de0ac986f336b9102d2b1781b60750895a36a5fb828f92c8377a722763ce72",
+     "visualQuality": true,
+     "historicalFit": true
+    },
+    "sourceVisualContentReview": {
+     "reviewScope": "SOURCE_REGISTRATION_ONLY",
+     "method": "VIBE_AGENT_VISUAL_REVIEW",
+     "reviewer": "vibe",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "derivedPortModel": true,
+     "targetAssetKey": "Town/havana_bld_garden",
+     "sourceSha256": "55bf49c52e100ccb602607bed2df7bb830fbc75c8b815c18736be312b35d9a9e",
+     "sourceRevision": "0c6c1178a29acdd0dd9a7a6297fc75437dfff288",
+     "sourceProofSha256": "a3682ba47997d6adcca07dd8c8460b195689247f49a3e1909b88d2b8264a38e7",
+     "portBriefPath": "roblox-games/mare-essentia/docs/ports/havana.md",
+     "portBriefSha256": "11de0ac986f336b9102d2b1781b60750895a36a5fb828f92c8377a722763ce72",
+     "subjectMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "uncertain": false,
+     "frameSha256": [
+      "232976c583ed2cb4432e8e05f2d628836faa48320f417adb1f7770828bca8103",
+      "558c02b99e3eb1e0026348bf1cf9d364343ee27ce0fbd07bff20eec046c1f837",
+      "cb4d0e4d2f3780b561dc3f32b1aae3e418afca7afd1b072a8a3ffdbb55ab4e69"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "registrationApproved": true,
+     "nativeRuntimeVerified": false
+    },
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
     "name": "havana_workshop_sugar",
     "sceneKind": "Town",
     "targets": [
@@ -36478,6 +36702,7 @@
     "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_workshop_sugar.glb",
     "directModel": true,
     "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": true,
     "sourceProofSha256": "0100fe1aabc777ad7432c76f6931664e250fdc3a731fd56b6a5197d634f8ec67",
     "portBriefPath": "roblox-games/mare-essentia/docs/ports/havana.md",
     "portBriefSha256": "11de0ac986f336b9102d2b1781b60750895a36a5fb828f92c8377a722763ce72",
@@ -36507,6 +36732,100 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "lastSourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "sourceMemberSha256": "f6dca40f3fe075874bfd47f8e35c54c6e6c8cbeffb84308105bdecf70024f2dd",
+     "triangles": 1338,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "15f820605955c02112fd6e25765dcec7321bda40c32a04311e52fda5087eb526",
+       "bytes": 239398
+      },
+      {
+       "name": "rear.png",
+       "sha256": "88b2443206c04d7f3eb6af8865d8c017119e82459046e09a6033d47224e9efe7",
+       "bytes": 250606
+      },
+      {
+       "name": "side.png",
+       "sha256": "3051dc3592db73991ebc0afe79dae366257799871d7c773db79df8ebf6896316",
+       "bytes": 225967
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "nativeImageCheck": {
+      "state": "MEASURED_NOT_SEMANTIC",
+      "frames": [
+       {
+        "name": "front.png",
+        "sha256": "15f820605955c02112fd6e25765dcec7321bda40c32a04311e52fda5087eb526",
+        "mean": 105.209,
+        "contrast": 17.056,
+        "flat": 0.7778,
+        "flag": "",
+        "colorSignature": "00000001010105030403090503d606000000000000000000000000000000000000010001030302030308030202d608020000000000000000000000000000000000010205030205060202020204d6070000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e6f6f6f646f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706b686767685c3a68686a70706f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f7071645e6061636556454b2145686a6e706c6d716f6f6f6f6f6f6f6f6f6f707068513a3d3e494b4d54411f27465b545644344d5e6a6f6f6f6f6f6f6f6f6e66584a3f3c312a39332d371517294c544631324355656e6f6f6f6f6f6f6f6f6c605a5855504840433b33372335474b4b49495a6970706f6f6f6f6f6f6f6f6f6f7070706f6e6d6b6865605b5655514d4e5c6b71706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070707070706f6d6b6c71706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "rear.png",
+        "sha256": "88b2443206c04d7f3eb6af8865d8c017119e82459046e09a6033d47224e9efe7",
+        "mean": 102.8,
+        "contrast": 20.922,
+        "flat": 0.7222,
+        "flag": "",
+        "colorSignature": "00000201060303030403070702cd07000000000000000000000000000000000001010103020203030308070603cd06000000000000000000000000000000000002020402030307040604040201cc070000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c6e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e3d65706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706d683d5f7070707172706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706a524d4b4d53575b5d5061706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7071716d4d3d424544454847240e5a716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f726d595c523b211e243b3e371c0d0c5e717070706f6f6f6f6f6f6f6f6f6f706d513534434d3d25413a485535071422445456595d6a6f6f6f6f6f6f6f6f6e674c2a39393f5d625a564b4e543820322e293e4955646e6f6f6f6f6f6f6f6f6b5f58514e4a4e5152544e4c4d492a2422293a516770706f6f6f6f6f6f6f6f6f6f7071706f6e6b6864605d564f50473c3f576a71706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707070707171706f6d6b6c71706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "side.png",
+        "sha256": "3051dc3592db73991ebc0afe79dae366257799871d7c773db79df8ebf6896316",
+        "mean": 105.727,
+        "contrast": 15.345,
+        "flat": 0.7917,
+        "flag": "",
+        "colorSignature": "00000100010101010508050404db05000000000000000000000000000000000000000000010304050705020501db04000000000000000000000000000000000000000003030605040104020102db050000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70656c717171706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f535d5a4a5a676f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7069534e4d4b3c312e4471717171706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706b43393d46525049435b5e5e59606d71706f6f6f6f6f6f6f6f6f6f6f6f6f706755402f2f41543f53453a373b313d4e5467706f6f6f6f6f6f6f6f6f6f6f6f70604241353543514d4c3e4142433e3a404060706f6f6f6f6f6f6f6f6f6f6f6f70644c5050505151524d494745474446494a64716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e6e6e6e6e6e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       }
+      ],
+      "semanticVerified": false,
+      "registrationApproved": false,
+      "referenceComparison": [
+       {
+        "sourceSha256": "ad6a8506df5f4c4d6a465bd96a970c66a0eccc1438d2718c4be26eb28da132ef",
+        "target": "Town/veracruz_construction_stages_2",
+        "basis": "APPROVED_REFERENCE",
+        "similarity": 0.6687
+       },
+       {
+        "sourceSha256": "fbbe28caec40e9da49fb9d1e01df30f28eed687e1c411738ad1ea0f1a6f390b4",
+        "target": "Town/veracruz_construction_stages_4",
+        "basis": "APPROVED_REFERENCE",
+        "similarity": 0.6386
+       },
+       {
+        "sourceSha256": "e2e268139590cad00c4ec85f9e55c12e582c00712db2577eba9f93af54b5223b",
+        "target": "Town/veracruz_construction_stages_3",
+        "basis": "APPROVED_REFERENCE",
+        "similarity": 0.625
+       }
+      ],
+      "learningScope": "PIXEL_REFERENCE_ONLY"
+     },
+     "runId": "47941196303",
+     "historicalOnly": true,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
+    },
+    "sourceVisualObservation": {
+     "state": "VISUAL_IDENTITY_REPAIR_REQUIRED",
+     "sourceRevision": "0c6c1178a29acdd0dd9a7a6297fc75437dfff288",
+     "sourceMemberSha256": "f6dca40f3fe075874bfd47f8e35c54c6e6c8cbeffb84308105bdecf70024f2dd",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "failureReason": "REQUIRED_SUBJECT_DETAILS_MISSING"
+    },
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
    {
@@ -36518,6 +36837,7 @@
     "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_construction_stages_2.glb",
     "directModel": true,
     "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
     "sourceProofSha256": "5ff6e355bff258a7fe6e16e9b0cbce75d8387834506872f4ec11361dfac200ff",
     "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
     "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
@@ -36700,6 +37020,7 @@
     "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_construction_stages_3.glb",
     "directModel": true,
     "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
     "sourceProofSha256": "5f92481b68d10af0c479f9f976964e9831f376cb215b728f88eda6269bfded0f",
     "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
     "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
@@ -36882,6 +37203,7 @@
     "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_construction_stages_4.glb",
     "directModel": true,
     "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": false,
     "sourceProofSha256": "877c6729b4dbcafe1cbb08a4db399669d8ee855ce956abf0ecf8e2339be8087f",
     "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
     "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
@@ -37057,13 +37379,13 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "47937144259",
+   "runId": "47941196303",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": null,
    "sceneDatasetSources": {
-    "iberia_house_1": "NO_CC0_DATASET_MATCH",
-    "france_house_1": "NO_CC0_DATASET_MATCH",
-    "hanse_house_1": "NO_CC0_DATASET_MATCH"
+    "china_house_1": "NO_CC0_DATASET_MATCH",
+    "colonial_house_1": "NO_CC0_DATASET_MATCH",
+    "creole_house_1": "NO_CC0_DATASET_MATCH"
    },
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,
@@ -37071,8 +37393,8 @@
    "downloadAttempts": 2,
    "newOriginalCount": 0,
    "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
-   "sceneRenderedCount": 1,
-   "renderedCount": 2,
+   "sceneRenderedCount": 2,
+   "renderedCount": 1,
    "renderFailures": [],
    "deferredTextureOriginals": [
     {
@@ -37083,11 +37405,11 @@
    "registrationApproved": false,
    "nativeRuntimeVerified": false,
    "sourceVisualObservationState": "FREE_VISION_QUOTA_RETRY_REQUIRED",
-   "visualObservationCount": 0,
-   "sceneVisualObservationCount": 0,
+   "visualObservationCount": 1,
+   "sceneVisualObservationCount": 1,
    "visionRoute": "VERIFIED_FREE",
    "localVisionState": "MODEL_NOT_CONFIGURED",
-   "derivedPortVisionState": "CONFIGURED_NOT_VERIFIED"
+   "derivedPortVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED"
   },
   "sourcePreviewState": "NOT_REQUESTED"
  }
