@@ -58,7 +58,27 @@ export async function acquire(src,libDir,{allowLocal=false,maxBytes=500*1024*102
   if(!/^[a-z0-9][a-z0-9_-]*$/i.test(String(src.id||''))||!candidateSources({externalSources:[src]},String(src.category||'')).length)return {id:src.id,status:'SOURCE_POLICY_REJECTED'};
   const method=methodFor(src,{allowLocal}),dest=path.join(libDir,src.id);
   let sourceFileEvidence={},attempts=0,downloadFinalHost=null,downloadRedirectCount=0,activeDownloadUrl=src.downloadUrl,usingMirror=false;
-  if(fs.existsSync(dest))return {id:src.id,status:'SKIPPED_EXISTS'};
+  // 보류 GLB는 중앙에 실제 원본 해시가 고정된 뒤 동일 파일을 재검증한다. 다시 내려받거나 기존 파일을 덮지 않는다.
+  let retained=null;
+  if(fs.existsSync(dest)){
+    if(method!=='glb'||!/^[a-f0-9]{64}$/i.test(src.downloadSha256||''))return {id:src.id,status:'SKIPPED_EXISTS'};
+    try{
+      const file=path.join(dest,'original.glb'),proofPath=path.join(dest,'provenance.json');
+      const root=fs.realpathSync(libDir);
+      if(!fs.lstatSync(dest).isDirectory()||!fs.realpathSync(dest).startsWith(root+path.sep)||!fs.lstatSync(file).isFile()||!fs.lstatSync(proofPath).isFile()||
+        fs.readdirSync(dest).some(n=>!['original.glb','provenance.json'].includes(n)))return {id:src.id,status:'SKIPPED_EXISTS'};
+      const proof=JSON.parse(fs.readFileSync(proofPath,'utf8'));
+      if(proof.approved!==false||proof.acquiredBy!=='vibe-cc0-fetch'||proof.sourceId!==src.id||proof.sourceUrl!==src.sourceUrl||
+        proof.licenseEvidenceUrl!==src.licenseEvidenceUrl||proof.downloadUrl!==src.downloadUrl||!isCc0(proof.license)||proof.sourceFile!=='original.glb')
+        return {id:src.id,status:'SKIPPED_EXISTS'};
+      const bytes=fs.statSync(file).size;
+      if(bytes>Math.min(maxBytes,20*1024*1024))return {id:src.id,status:'DOWNLOAD_TOO_LARGE'};
+      const buf=fs.readFileSync(file),digest=crypto.createHash('sha256').update(buf).digest('hex');
+      if(digest!==src.downloadSha256.toLowerCase()||digest!==proof.sourceSha256||buf.length!==proof.sourceBytes)
+        return {id:src.id,status:'HASH_MISMATCH'};
+      retained={buf,proof};
+    }catch{return {id:src.id,status:'RETAINED_SOURCE_EVIDENCE_INVALID'};}
+  }
   if(method==='manual')return {id:src.id,status:'MANUAL_DOWNLOAD_REQUIRED',hint:`${src.sourceUrl} 에서 zip을 받아 ${path.join(libDir,'_inbox')} 에 넣고: node tools/vibe-cc0-library.mjs ingest --source ${src.id}`};
   fs.mkdirSync(libDir,{recursive:true});
   if(method==='git'){
@@ -124,7 +144,8 @@ export async function acquire(src,libDir,{allowLocal=false,maxBytes=500*1024*102
     const tmpZip=path.join(libDir,`.dl-${src.id}.zip`);
     try{
       let buf,size;
-      if(method==='zip'&&src.mareSharedArchive){
+      if(retained){buf=retained.buf;size=buf.length;}
+      else if(method==='zip'&&src.mareSharedArchive){
         if(!fs.existsSync(src.mareSharedArchive.path))return {id:src.id,status:'ARCHIVE_EVIDENCE_MISMATCH'};
         const archive=src.mareSharedArchive,stat=fs.lstatSync(archive.path);
         if(!stat.isFile()||stat.isSymbolicLink()||stat.size!==archive.bytes)return {id:src.id,status:'ARCHIVE_EVIDENCE_MISMATCH'};
@@ -251,8 +272,7 @@ export async function acquire(src,libDir,{allowLocal=false,maxBytes=500*1024*102
             doc.buffers[0].byteLength>binLength||binLength-doc.buffers[0].byteLength>3||
             (doc.images||[]).some(x=>x.uri!==undefined||!Number.isSafeInteger(x.bufferView)))
           return {id:src.id,status:'INVALID_OR_EXTERNAL_GLB'};
-        fs.mkdirSync(dest);
-        fs.writeFileSync(path.join(dest,'original.glb'),buf,{flag:'wx'});
+        if(!retained){fs.mkdirSync(dest);fs.writeFileSync(path.join(dest,'original.glb'),buf,{flag:'wx'});}
         sourceFileEvidence.sourceFile='original.glb';
       }else{
         fs.writeFileSync(tmpZip,buf,{flag:'wx'});
@@ -260,7 +280,7 @@ export async function acquire(src,libDir,{allowLocal=false,maxBytes=500*1024*102
         const r=extractZipSafe(tmpZip,dest);
         if(r.status!==0){fs.rmSync(dest,{recursive:true,force:true});return {id:src.id,status:'EXTRACT_FAILED',error:String(r.stderr).slice(0,160)}}
       }
-    }catch(e){fs.rmSync(dest,{recursive:true,force:true});return {id:src.id,status:'DOWNLOAD_FAILED',attempts,error:String(e.message).slice(0,160)}}
+    }catch(e){if(!retained)fs.rmSync(dest,{recursive:true,force:true});return {id:src.id,status:'DOWNLOAD_FAILED',attempts,error:String(e.message).slice(0,160)}}
     finally{if(method==='zip')fs.rmSync(tmpZip,{force:true})}
   }
   // 원본 파일의 실제 조건을 검증한다. 등록된 공급처 표기만으로 다른 권리나 로컬 변조를 덮지 않는다.
@@ -285,10 +305,10 @@ export async function acquire(src,libDir,{allowLocal=false,maxBytes=500*1024*102
     sourceFileEvidence.sourceSha256===src.downloadSha256.toLowerCase();
   const actualCc0=licenseTexts.some(t=>/CC0|Creative Commons Zero|public domain dedication/i.test(t));
   const sourceVerified=pinned||(actualCc0&&(Boolean(sourceFileEvidence.sourceGitCommit)||Boolean(sourceFileEvidence.sourceSha256)));
-  const proof={license:'CC0',sourceId:src.id,sourceUrl:src.sourceUrl,licenseEvidenceUrl:src.licenseEvidenceUrl,family:String(src.category||'PROP').toUpperCase(),acquiredAt:new Date().toISOString(),acquiredBy:'vibe-cc0-fetch',approved:false,...sourceFileEvidence,...(src.aiGenerated===true?{aiGenerated:true,author:src.creator,commercialUseAllowed:src.commercialUseAllowed===true,redistributionAllowed:src.rawRedistributionAllowed===true}:{}),visualQualityApproved:false,runtimeVerified:false};
+  const proof={license:'CC0',sourceId:src.id,sourceUrl:src.sourceUrl,licenseEvidenceUrl:src.licenseEvidenceUrl,family:String(src.category||'PROP').toUpperCase(),acquiredAt:retained?.proof.acquiredAt||new Date().toISOString(),acquiredBy:'vibe-cc0-fetch',approved:false,...sourceFileEvidence,...(src.aiGenerated===true?{aiGenerated:true,author:src.creator,commercialUseAllowed:src.commercialUseAllowed===true,redistributionAllowed:src.rawRedistributionAllowed===true}:{}),visualQualityApproved:false,runtimeVerified:false};
   const proofPath=path.join(dest,'provenance.json');
   fs.writeFileSync(proofPath,JSON.stringify(proof,null,1));
-  if(!sourceVerified)return {id:src.id,status:'ACQUIRED_SOURCE_EVIDENCE_REQUIRED',pack:src.id};
+  if(!sourceVerified)return {id:src.id,status:'ACQUIRED_SOURCE_EVIDENCE_REQUIRED',pack:src.id,...sourceFileEvidence};
   const pack=scanLibrary(libDir).packs.find(p=>p.name===src.id);
   if(!pack?.licenseOk||!pack.files.length||pack.files.some(x=>x.bytes<=0))
     return {id:src.id,status:'ACQUIRED_SOURCE_EVIDENCE_REQUIRED',pack:src.id};
@@ -319,6 +339,18 @@ export function plan({registry,repoRoot,libDir,family=null,sourceId=null,max=2,d
   })};
   const have=ownedSourceIds(registry,repoRoot,libDir);
   for(const name of fs.existsSync(libDir)?fs.readdirSync(libDir):[])have.add(name);
+  const rechecks=new Set();
+  for(const src of registry.externalSources||[]){
+    if(methodFor(src,{allowLocal})!=='glb'||!/^[a-f0-9]{64}$/i.test(src.downloadSha256||'')||!/^[a-z0-9][a-z0-9_-]*$/i.test(String(src.id||'')))continue;
+    try{
+      const dest=path.join(libDir,src.id),p=path.join(dest,'provenance.json');
+      if(!fs.lstatSync(dest).isDirectory()||!fs.lstatSync(p).isFile())continue;
+      const proof=JSON.parse(fs.readFileSync(p,'utf8'));
+      if(proof.approved===false&&proof.acquiredBy==='vibe-cc0-fetch'&&proof.sourceId===src.id&&proof.sourceUrl===src.sourceUrl&&proof.sourceFile==='original.glb'){
+        have.delete(src.id);rechecks.add(src.id);
+      }
+    }catch{}
+  }
   const counts=countByFamily(registry,repoRoot,libDir);
   const short=shortages(counts,minPerFamily).filter(s=>!family||s.family===family.toUpperCase());
   const picks=[];
@@ -330,7 +362,7 @@ export function plan({registry,repoRoot,libDir,family=null,sourceId=null,max=2,d
     if(family&&String(selected.category).toUpperCase()!==family.toUpperCase())throw new Error('SOURCE_FAMILY_MISMATCH');
     if(!have.has(sourceId)&&!candidateSources(registry,String(selected.category),have).some(x=>x.id===sourceId))throw new Error('SOURCE_POLICY_REJECTED:'+sourceId);
     if(!selectedDemand){
-      if(!have.has(sourceId))picks.push({family:selected.category,missing:null,src:selected,method:methodFor(selected,{allowLocal})});
+      if(!have.has(sourceId))picks.push({family:selected.category,missing:null,src:selected,method:methodFor(selected,{allowLocal}),recheck:rechecks.has(sourceId)});
       // 지시서와 무관한 기존 명시 출처는 등록 원장 기준을 보존한다.
       return {counts,short:[],picks};
     }
@@ -391,13 +423,13 @@ export function plan({registry,repoRoot,libDir,family=null,sourceId=null,max=2,d
         if(method==='manual'){demand.push({demandId:row.id,sourceId:src.id,family:src.category,state:'NO_AUTOMATIC_SOURCE'});continue;}
         if((perFamily[src.category]||0)>=max)continue;
         seen.add(src.id);perFamily[src.category]=(perFamily[src.category]||0)+1;
-        picks.push({family:src.category,missing:null,src,method,demandId:row.id,game:wanted.game});
+        picks.push({family:src.category,missing:null,src,method,demandId:row.id,game:wanted.game,recheck:rechecks.has(src.id)});
       }
     }
     return {counts,short:[],picks,demand};
   }
   for(const s of short){
-    const candidates=candidateSources(registry,s.family,have).map(src=>({family:s.family,missing:s.missing,src,method:methodFor(src,{allowLocal})}));
+    const candidates=candidateSources(registry,s.family,have).map(src=>({family:s.family,missing:s.missing,src,method:methodFor(src,{allowLocal}),recheck:rechecks.has(src.id)}));
     const automatic=candidates.filter(p=>p.method!=='manual');
     // 수동 후보가 첫 자리를 차지해 실제 자동 원본을 막지 않게 한다.
     picks.push(...(automatic.length?automatic:candidates).slice(0,max));
@@ -425,7 +457,7 @@ if(import.meta.url===pathToFileURL(process.argv[1]||'').href){
     for(const p of picks){
       const currentRegistry=JSON.parse(fs.readFileSync('company-asset-library.json','utf8'));
       const owned=ownedSourceIds(currentRegistry,repoRoot,libDir);
-      if(owned.has(p.src.id)){console.log(JSON.stringify({id:p.src.id,status:'SKIPPED_SHARED_SOURCE'}));continue;}
+      if(owned.has(p.src.id)&&!p.recheck){console.log(JSON.stringify({id:p.src.id,status:'SKIPPED_SHARED_SOURCE'}));continue;}
       const result=await acquire(p.src,libDir);
       results.push(result);
       console.log(JSON.stringify(result));
