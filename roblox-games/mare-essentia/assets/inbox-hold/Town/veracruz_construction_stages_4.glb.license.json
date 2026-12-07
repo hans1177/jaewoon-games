@@ -26,11 +26,11 @@
       "license": "CC0-1.0"
     }
   ],
-  "modification": "Full local walls, shutters, doorway lintel, flat timber roof joists and retained scaffold.",
-  "sha256": "cb6195f33f87816a912eccbad49c779dc5812a4c92b3a29029ad74b8302023d3",
-  "bytes": 80964,
-  "triangles": 2654,
-  "sceneTriangles": 2654,
+  "modification": "Full local walls, shutters, doorway lintel, flat timber roof joists and retained scaffold. Subsequent repair: removed exactly ten named scaffold posts, planks and braces from the building stage; separate construction kit preserved. All remaining geometry, foundation transforms, materials and textures unchanged.",
+  "sha256": "fbbe28caec40e9da49fb9d1e01df30f28eed687e1c411738ad1ea0f1a6f390b4",
+  "bytes": 69020,
+  "triangles": 2534,
+  "sceneTriangles": 2534,
   "portId": "veracruz",
   "modelRole": "construction_stages_4",
   "stage": 1,
@@ -40,21 +40,24 @@
   "nativeVisualQa": "UNVERIFIED",
   "missingRequiredDetails": [
     "Native visual and historical fit, PBR maps, access/collision and mobile performance",
-    "Actual registration, game binding (currently London-only), construction progress and deployment"
+    "Actual registration, game binding, construction progress and deployment",
+    "Separate scaffold placement and identical foundation scale in Studio need verification"
   ],
   "sourceRevision": "0ba4d3025ba2a45d508c09bec3fcfd0c581256e6",
   "sourceUniverseId": "10775310508",
   "staticBounds": {
     "min": [
-      -7.29000037947252,
+      -6.035000687190268,
       0,
       -4.575000882729089
     ],
     "max": [
-      7.29000037947252,
+      6.035000687190795,
       7.42,
       4.575000923856294
     ]
   },
-  "validation": "GLB_STRUCTURE_FINITE_POSITIONS_SCENE_TRIANGLES_VERIFIED"
+  "validation": "GLB_STRUCTURE_FINITE_POSITIONS_SCENE_TRIANGLES_FOUNDATION_AND_SCAFFOLD_SEPARATION_VERIFIED",
+  "previousCandidateSha256": "cb6195f33f87816a912eccbad49c779dc5812a4c92b3a29029ad74b8302023d3",
+  "repairBaseRevision": "b1c1d3c3e76b9517fd40b21091c80f14b8a3129f"
 }
