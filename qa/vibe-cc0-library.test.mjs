@@ -206,6 +206,14 @@ test('받는 방법 분류: GitHub만 git, downloadUrl만 zip, 나머지는 수�
   assert.equal(methodFor(src({sourceUrl:'https://kenney.nl/assets/x',downloadUrl:'http://insecure.example/x.zip'})),'manual');
 });
 
+test('Mint 생성형 CC0 원본: 공식 고정 CDN만 GLB 분류, 권리 및 URL 위조 차단',()=>{
+  const page='https://mint.gg/free-3d-models/prickly-pear-cactus';
+  const candidate=src({sourceUrl:page,licenseEvidenceUrl:page,creator:'Mint',aiGenerated:true,commercialUseAllowed:true,rawRedistributionAllowed:true,freeEditionOnly:true,paidResourceRequired:false,downloadUrl:'https://cdn.mint.gg/owned-artifacts/756473ff260be0b7918783e4bdecea87612f753d33ae9f6ef2ce931adc40d1d3'});
+  assert.equal(methodFor(candidate),'glb');
+  for(const change of [{aiGenerated:false},{creator:'unknown'},{commercialUseAllowed:false},{rawRedistributionAllowed:false},{paidResourceRequired:true},{license:'CC-BY'},{licenseEvidenceUrl:'https://example.com/'},{downloadUrl:candidate.downloadUrl+'?x=1'},{downloadUrl:candidate.downloadUrl.replace('cdn.mint.gg','cdn.mint.gg.example.com')},{downloadUrl:candidate.downloadUrl.replace('https:','http:')}])
+    assert.equal(methodFor({...candidate,...change}),'manual');
+});
+
 test('자동 확보(git): 실제 CC0 및 원본 커밋 확인 후 연습용 원본 자동 승인, .git 제거. 라이선스 불일치는 거절·삭제', async () => {
   const remote=tmp();
   mk(remote,{'LICENSE':'CC0 1.0','m.obj':OBJ});
