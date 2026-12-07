@@ -285,7 +285,7 @@ export async function acquire(src,libDir,{allowLocal=false,maxBytes=500*1024*102
     sourceFileEvidence.sourceSha256===src.downloadSha256.toLowerCase();
   const actualCc0=licenseTexts.some(t=>/CC0|Creative Commons Zero|public domain dedication/i.test(t));
   const sourceVerified=pinned||(actualCc0&&(Boolean(sourceFileEvidence.sourceGitCommit)||Boolean(sourceFileEvidence.sourceSha256)));
-  const proof={license:'CC0',sourceId:src.id,sourceUrl:src.sourceUrl,licenseEvidenceUrl:src.licenseEvidenceUrl,family:String(src.category||'PROP').toUpperCase(),acquiredAt:new Date().toISOString(),acquiredBy:'vibe-cc0-fetch',approved:false,...sourceFileEvidence,visualQualityApproved:false,runtimeVerified:false};
+  const proof={license:'CC0',sourceId:src.id,sourceUrl:src.sourceUrl,licenseEvidenceUrl:src.licenseEvidenceUrl,family:String(src.category||'PROP').toUpperCase(),acquiredAt:new Date().toISOString(),acquiredBy:'vibe-cc0-fetch',approved:false,...sourceFileEvidence,...(src.aiGenerated===true?{aiGenerated:true,author:src.creator,commercialUseAllowed:src.commercialUseAllowed===true,redistributionAllowed:src.rawRedistributionAllowed===true}:{}),visualQualityApproved:false,runtimeVerified:false};
   const proofPath=path.join(dest,'provenance.json');
   fs.writeFileSync(proofPath,JSON.stringify(proof,null,1));
   if(!sourceVerified)return {id:src.id,status:'ACQUIRED_SOURCE_EVIDENCE_REQUIRED',pack:src.id};
