@@ -4376,6 +4376,23 @@ test('대항해시대 4차 하천·절벽·수관 CC0 등록 및 지형 시차 �
   assert.match(naval,/cliff-large-stone/);
 });
 
+test('Mare V5 선박은 원본 재질 이름을 우선하고 기존 텍스처를 보존한다',()=>{
+  const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
+  const place=naval.slice(naval.indexOf('local function placeShip('),naval.indexOf('m.Parent = parent',naval.indexOf('local function placeShip(')));
+  for(const name of ['SurfaceAppearance','MaterialVariant','TextureID','SpecialMesh','Decal','Texture']) assert.ok(place.includes(name),name);
+  assert.ok(place.includes('if not textured and d.Transparency < 0.95'));
+  assert.ok(place.includes('tpl.Name:match("^(.-)%-v5%-mobile$")'));
+  assert.ok(place.includes('sourceName = d.Parent.Name:lower()'));
+  for(const [key,material,rgb] of [
+    ['bronze','Metal','168, 112, 53'],['gold','Metal','223, 178, 78'],
+    ['iron','Metal','67, 76, 81'],['wood','Wood','162, 105, 58'],
+    ['deck','WoodPlanks','178, 124, 74'],['sail','Fabric','241, 220, 173'],
+    ['rig','Fabric','91, 68, 48']
+  ]) assert.ok(place.includes(key+' = { Enum.Material.'+material+', Color3.fromRGB('+rgb+') }'),key);
+  assert.ok(place.indexOf('if original then')<place.indexOf('elseif role:find("sail"'));
+  assert.ok(place.includes('elseif sourceMaterial then'));
+});
+
 test('Mare naval weather and distant merchants preserve cadence and restore the scene',()=>{
   const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
   const env=naval.slice(naval.indexOf('local envConnection'),naval.indexOf('-- [후미 흰 포말]'));
