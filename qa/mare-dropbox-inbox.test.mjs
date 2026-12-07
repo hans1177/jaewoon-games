@@ -480,3 +480,53 @@ test('직접 제작 항구 모델은 기존 장면 검수의 정확한 승인 �
   assert.ok(py.includes('previous_proof is not None'));
   assert.ok(uploader.includes('(!alreadyRegistered&&approved.length!==1)'));
 });
+
+test('Mare derived port refreshes only the latest committed matching receipt', async () => {
+  const { default: path } = await import('node:path');
+  const { default: crypto } = await import('node:crypto');
+  const { isDeepStrictEqual } = await import('node:util');
+  const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  const from=uploader.indexOf("    if(kind==='Town'&&!compressedGlb&&ext==='.glb'){");
+  const until=uploader.indexOf("    if (kind === 'Cargo'",from);
+  assert.ok(from>=0&&until>from);
+  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+  const execute=new AsyncFunction('fs','path','crypto','execFileSync','isDeepStrictEqual','contentSafety','blockedPaths','blockedHashes','blockedIds','animalRegistry','console','ROOT','name','sourceFileName',
+    "let sourceLicense=null; const kind='Town',dir='town',compressedGlb=false,ext='.glb'; for(let i=0;i<1;i++){"+uploader.slice(from,until)+"} return sourceLicense;");
+  const ROOT='roblox-games/mare-essentia',name='fixture_trade_1',sourceFileName=name+'.glb';
+  const source=path.join(ROOT,'assets','town',sourceFileName),held=path.join(ROOT,'assets','inbox-hold','Town',sourceFileName);
+  const portBriefPath=ROOT+'/docs/ports/fixture.md',key='Town/'+name;
+  const sha=value=>crypto.createHash('sha256').update(value).digest('hex');
+  const model=Buffer.from('fixture geometry'),digest=sha(model);
+  const original={license:'CC0-1.0',commercialUseAllowed:true,derived:true,author:'fixture',source:'https://example.test/model',originalFiles:[{repositoryPath:'parent.glb'}],modification:'fixture',sha256:digest,bytes:model.length};
+  const raw=Buffer.from(JSON.stringify(original)),brief=Buffer.from('#### '+String.fromCharCode(96)+name+String.fromCharCode(96)+' — fixture');
+  const current={reviewScope:'SOURCE_REGISTRATION_ONLY',method:'VIBE_AGENT_VISUAL_REVIEW',reviewer:'vibe',provider:'local:fixture',derivedPortModel:true,targetAssetKey:key,sourceSha256:digest,sourceRevision:'a'.repeat(40),sourceProofSha256:sha(raw),portBriefPath,portBriefSha256:sha(brief),responseSha256:'b'.repeat(64),frameSha256:['c','d','e'].map(v=>v.repeat(64)),subjectMatch:true,contentSafe:true,silhouetteClear:true,visualQuality:true,historicalFit:true,registrationApproved:true,nativeRuntimeVerified:false,uncertain:false};
+  const stale={...current,sourceRevision:'f'.repeat(40)};
+  const candidate={...original,sourceSha256:digest,sourceSizeBytes:model.length,sourceGitBlobSha1:crypto.createHash('sha1').update('blob '+model.length+'\0').update(model).digest('hex'),sourcePage:original.source,reviewedSha256:digest,visualQualityApproved:true,historicalFitVerified:true,sourceVisualContentReview:stale};
+  const row={derivedPortModel:true,sourceSha256:digest,targets:[key],sourceProvenanceVerified:true,regionalAdaptationRequired:false,source:held,sourceProofSha256:sha(raw),portBriefPath,portBriefSha256:sha(brief),sourceVisualContentReview:current,sourceVisualObservation:{...current,state:'SOURCE_VISUAL_OBSERVED_ONLY',sourceMemberSha256:digest}};
+  async function run(change=()=>{}){
+    const data=new Map([[source,model],[source+'.license.json',Buffer.from(JSON.stringify(candidate))],[held,model],[held+'.license.json',raw],[portBriefPath,brief]]);
+    const committed=new Map(data), rows=[structuredClone(row)],registry={},blocked=new Set(),writes=[];
+    change({data,committed,rows,registry,blocked});
+    const fakeFs={readFile:async(file,encoding)=>{if(!data.has(file))throw Error('missing');return encoding?data.get(file).toString(encoding):data.get(file);},realpath:async file=>path.resolve(file),writeFile:async(file,value)=>{writes.push(file);data.set(file,Buffer.from(value));}};
+    const git=(_cmd,args)=>args[1]==='HEAD:'+ROOT+'/assets-wanted.json'?JSON.stringify({animalSourcePractice:{sceneCandidates:rows}}):committed.get(args[1].slice(5));
+    const result=await execute(fakeFs,path,crypto,git,isDeepStrictEqual,{autonomousVibeReview:{enabled:true}},new Set(),blocked,new Set(),registry,{log(){}},ROOT,name,sourceFileName);
+    return {result,writes,data};
+  }
+  const ok=await run();
+  assert.deepEqual(ok.result?.sourceVisualContentReview,current);
+  assert.deepEqual(ok.writes,[source+'.license.json']);
+  assert.deepEqual(ok.data.get(source),model);
+  for(const [label,change] of [
+    ['duplicate',x=>x.rows.push(structuredClone(row))],
+    ['failed review',x=>x.rows[0].sourceVisualContentReview.visualQuality=false],
+    ['observation mismatch',x=>x.rows[0].sourceVisualObservation.responseSha256='0'.repeat(64)],
+    ['changed brief',x=>x.data.set(portBriefPath,Buffer.from('changed'))],
+    ['changed source',x=>x.data.set(held,Buffer.from('changed'))],
+    ['uncommitted proof',x=>x.committed.set(held+'.license.json',Buffer.from('changed'))],
+    ['changed metadata',x=>x.data.set(source+'.license.json',Buffer.from(JSON.stringify({...candidate,author:'changed'})))],
+    ['blocked hash',x=>x.blocked.add(digest)],
+    ['other registered hash',x=>x.registry[key]={assetId:'123',sourceSha256:'0'.repeat(64)}],
+  ]){
+    const failed=await run(change);assert.equal(failed.result,null,label);assert.deepEqual(failed.writes,[],label);
+  }
+});
