@@ -473400,11 +473400,156 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_eedde7ab9e404c3e2e2be8e3",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17467",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "3aea6603b18bd30fbf5d7a2ed57b105228f30402",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17467,
+        "baseBranch": "main",
+        "headBranch": "asset/mare-veracruz-diplomacy",
+        "baseSha": "3aea6603b18bd30fbf5d7a2ed57b105228f30402",
+        "headSha": "bb501637451a352f3813ebdad76223ee8ce325b7",
+        "mergeCommitSha": "8a5c66763a0d5b97691be03d43e0fa9a8cc9dfb6",
+        "mergedAt": "2026-12-07T04:10:34Z",
+        "authorLogin": "hans1177",
+        "titleHash": "bb2d40b4a47567a76978ab4d9eb0231e83790af8931d58ad599910cf7c39cf47",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "asset/mare-veracruz-diplomacy",
+        "candidateSha": "bb501637451a352f3813ebdad76223ee8ce325b7"
+      },
+      "changeStats": {
+        "changedFileCount": 20,
+        "codingRelevantFileCount": 11,
+        "addedLineCount": 838,
+        "deletedLineCount": 211,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/SOURCES.md",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_diplomacy_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_diplomacy_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_diplomacy_2.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_diplomacy_2.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_diplomacy_3.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_diplomacy_3.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_scholar_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_scholar_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_scholar_2.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_scholar_2.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_scholar_3.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_scholar_3.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/veracruz_battle_3.glb",
+          "roblox-games/mare-essentia/assets/town/veracruz_battle_3.glb.license.json",
+          "roblox-games/mare-essentia/docs/assets/dropbox_inbox_report.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_diplomacy_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_diplomacy_2.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_diplomacy_3.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_scholar_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_scholar_2.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_scholar_3.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/veracruz_battle_3.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17467",
+        "merge-commit:8a5c66763a0d5b97691be03d43e0fa9a8cc9dfb6",
+        "base-main:3aea6603b18bd30fbf5d7a2ed57b105228f30402"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3604
+    "total": 3605
   }
 }
