@@ -1,0 +1,908 @@
+[
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return 'BATCH 1/2 ship-gallery-1'"
+ },
+ {
+  "type": "wait",
+  "ms": 35000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local RS=game:GetService('RunService') pcall(function() RS:UnbindFromRenderStep('MareShot') end) pcall(function() RS:UnbindFromRenderStep('FcCam') end) RS:BindToRenderStep('MareShot',Enum.RenderPriority.Last.Value+2,function() local cam=workspace.CurrentCamera local cf=workspace:GetAttribute('ShotCF') if cf then cam.CameraType=Enum.CameraType.Scriptable cam.CFrame=cf cam.FieldOfView=workspace:GetAttribute('ShotFov') or 65 end end) return 'bound'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('ReplicatedStorage') local t=os.clock() while not RS:GetAttribute('MareAssetsSettled') and os.clock()-t<40 do task.wait(1) end local g=RS:FindFirstChild('MareAssets') and RS.MareAssets:FindFirstChild('Naval') local n=0 for _,m in ipairs(g and g:GetChildren() or {}) do if string.sub(m.Name,-3)=='-v5' then n+=1 end end return 'ASSETS settled='..tostring(RS:GetAttribute('MareAssetsSettled'))..' navalV5='..n"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',1,'ships', 60) end) return if ok then r else 'PAGE ships error '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',2)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',3)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',4)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',5)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',6)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',7)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',8)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',9)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',10)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',11)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',12)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',13)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',14)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',15)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',16)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',17)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('ships',18)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('astheria_flagship-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_astheria_flagship",
+  "expect": "'astheria_flagship' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('atlantic_brigantine-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_atlantic_brigantine",
+  "expect": "'atlantic_brigantine' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('atlantis_carrier-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_atlantis_carrier",
+  "expect": "'atlantis_carrier' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('baghlah-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_baghlah",
+  "expect": "'baghlah' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('bermuda_sloop-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_bermuda_sloop",
+  "expect": "'bermuda_sloop' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('caravel-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_caravel",
+  "expect": "'caravel' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('carrack-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_carrack",
+  "expect": "'carrack' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('chesapeake_schooner-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_chesapeake_schooner",
+  "expect": "'chesapeake_schooner' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('chola_warship-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_chola_warship",
+  "expect": "'chola_warship' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('cog-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_cog",
+  "expect": "'cog' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('coracora-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_coracora",
+  "expect": "'coracora' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('dhow-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_dhow",
+  "expect": "'dhow' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('flying_dutchman-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_flying_dutchman",
+  "expect": "'flying_dutchman' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('galleon-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_galleon",
+  "expect": "'galleon' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('geobukseon-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_geobukseon",
+  "expect": "'geobukseon' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('javanese_jong-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_javanese_jong",
+  "expect": "'javanese_jong' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('kobaya-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_kobaya",
+  "expect": "'kobaya' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).stageShip('lemuria_scout-v5') end) return if ok then r else 'STAGE error '..tostring(r)"
+ },
+ {
+  "type": "wait",
+  "ms": 1500
+ },
+ {
+  "type": "capture",
+  "name": "ship_lemuria_scout",
+  "expect": "'lemuria_scout' 배가 앞·옆·뒤 세 방향으로 보이고, 돛·돛대·대포가 선체에 붙어 있으며 조각이 떨어져 있지 않다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local s=workspace:FindFirstChild('MareShipStage') if s then s:Destroy() end workspace:SetAttribute('ShotCF',nil) return 'stage cleared'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService(\"ReplicatedStorage\")\nlocal defs=require(RS.Shared.Ships)\nlocal flags=require(RS.Shared.Flags)\nlocal ids=require(RS.Shared.AssetIds)\nlocal naval=assert(RS:FindFirstChild(\"MareAssets\") and RS.MareAssets:FindFirstChild(\"Naval\"),\"SAIL_NAVAL_MISSING\")\nlocal old=workspace:FindFirstChild(\"MareSailQA\")\nif old then old:Destroy() end\nlocal folder=Instance.new(\"Folder\")\nfolder.Name=\"MareSailQA\"\nfolder.Parent=workspace\nlocal design={base=\"navy\",layers={{pattern=\"anchor\",color=\"gold\",x=50,y=50,size=35,rotation=0},{pattern=\"star\",color=\"white\",x=65,y=35,size=20,rotation=15}}}\nfor i,variant in {\"caravel-v5\",\"caravel-v5-mobile\"} do\n local t=naval:FindFirstChild(variant)\n assert(t and t:IsA(\"Model\"),\"SAIL_TEMPLATE_MISSING:\"..variant)\n local model=t:Clone()\n model.Name=variant\n model.Parent=folder\n for _,p in model:GetDescendants() do if p:IsA(\"BasePart\") then p.Anchored=true end end\n model:PivotTo(CFrame.new(8000+(i-1)*100,300,8000))\n local before={}\n for _,p in model:GetDescendants() do if p:IsA(\"MeshPart\") then before[p]={p.Color,p.TextureID,p.MaterialVariant} end end\n flags.applySailDesign(model,\"caravel\",design,defs,ids)\n local n=model:GetAttribute(\"SailDesignMeshCount\") or 0\n assert(n>0 and n<=8,\"SAIL_MESH_COUNT:\"..variant..\":\"..n)\n local function inspect()\n  local count=0\n  for _,p in model:GetDescendants() do\n   if p:IsA(\"SurfaceGui\") and p.Name==\"MareSailDesign\" then\n    count+=1\n    assert(p.Adornee==p.Parent and p:FindFirstChild(\"SailDesignCanvas\"),\"SAIL_GUI_BINDING\")\n    assert(p.SailDesignCanvas:FindFirstChild(\"SailLayer_1\") and p.SailDesignCanvas:FindFirstChild(\"SailLayer_2\"),\"SAIL_LAYERS\")\n   end\n  end\n  return count\n end\n assert(inspect()==n*2,\"SAIL_TWO_FACES\")\n flags.applySailDesign(model,\"caravel\",design,defs,ids)\n assert(inspect()==n*2,\"SAIL_DUPLICATE_GUI\")\n flags.applySailDesign(model,\"caravel\",{base=\"original\",layers={}},defs,ids)\n assert(inspect()==0,\"SAIL_RESET_GUI\")\n for p,v in before do assert(p.Color==v[1] and p.TextureID==v[2] and p.MaterialVariant==v[3],\"SAIL_ORIGINAL_CHANGED\") end\n flags.applySailDesign(model,\"caravel\",design,defs,ids)\n assert(inspect()==n*2,\"SAIL_REAPPLY\")\nend\nreturn \"CHECK sail_design_structure=PASS\""
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(0) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 0\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5_0",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(30) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 30\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5_30",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(60) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 60\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5_60",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(90) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 90\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5_90",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(120) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 120\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5_120",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(150) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 150\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5_150",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(180) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 180\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5_180",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(210) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 210\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5_210",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(240) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 240\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5_240",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(270) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 270\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5_270",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(300) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 300\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5_300",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(330) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 330\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5_330",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5-mobile\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(0) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 0\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5-mobile_0",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5-mobile\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(30) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 30\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5-mobile_30",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5-mobile\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(60) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 60\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5-mobile_60",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5-mobile\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(90) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 90\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5-mobile_90",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5-mobile\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(120) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 120\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5-mobile_120",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5-mobile\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(150) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 150\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5-mobile_150",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5-mobile\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(180) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 180\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5-mobile_180",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5-mobile\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(210) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 210\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5-mobile_210",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5-mobile\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(240) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 240\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5-mobile_240",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5-mobile\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(270) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 270\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5-mobile_270",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5-mobile\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(300) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 300\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5-mobile_300",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local m=assert(workspace.MareSailQA:FindFirstChild(\"caravel-v5-mobile\")) local cf,s=m:GetBoundingBox() local r=math.max(s.X,s.Y,s.Z)*1.7 local a=math.rad(330) workspace:SetAttribute(\"ShotFov\",45) workspace:SetAttribute(\"ShotCF\",CFrame.lookAt(cf.Position+Vector3.new(math.cos(a)*r,r*.15,math.sin(a)*r),cf.Position)) return \"SAIL_ANGLE 330\""
+ },
+ {
+  "type": "wait",
+  "ms": 700
+ },
+ {
+  "type": "capture",
+  "name": "sail_caravel-v5-mobile_330",
+  "expect": "닻과 별 문양이 실제 돛 안에 있고 공중에 떠 있거나 돛 밖으로 잘리지 않으며, 기존 선체와 돛대가 그대로 보인다."
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('MareSailQA') if f then f:Destroy() end workspace:SetAttribute('ShotCF',nil) return 'sail stage cleared'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevResult',nil) workspace:SetAttribute('DevCall','ResetUI') for i=1,12 do task.wait(0.25) if workspace:GetAttribute('DevResult') then break end end return 'RESET '..tostring(workspace:GetAttribute('DevResult'))"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return 'BATCH 2/2 mob-check'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevCards',true) workspace:SetAttribute('DevGod',true) return 'cards on'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevAllies',true) return 'allies on'"
+ },
+ {
+  "type": "wait",
+  "ms": 30000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ch0=game.Players.LocalPlayer.Character if ch0 and ch0:FindFirstChild('HumanoidRootPart') then ch0.HumanoidRootPart.Anchored=true end local ch=game.Players.LocalPlayer.Character local RS=game:GetService('ReplicatedStorage') local FS=require(RS.Shared.FieldScene) local pg=game.Players.LocalPlayer.PlayerGui local before={} for _,g in pg:GetChildren() do if g:IsA('ScreenGui') then before[g]=true g.Enabled=false end end workspace:SetAttribute('VoyageActive',true) task.spawn(function() local ok,err=xpcall(function() return FS.start({name='카리브 해적 소굴',nodes=2,danger=3,seed=5,allies={},onFinish=function(r) workspace:SetAttribute('FieldDone',tostring(r)) end}) end,function(e) return debug.traceback(tostring(e)) end) workspace:SetAttribute('FieldErr',tostring(ok)..' '..tostring(err)) end) task.wait(1) for _,g in pg:GetChildren() do if g:IsA('ScreenGui') and not before[g] then g.Enabled=true end end return 'started'"
+ },
+ {
+  "type": "wait",
+  "ms": 2500
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local RS=game:GetService('RunService') pcall(function() RS:UnbindFromRenderStep('FcCam') end) RS:BindToRenderStep('FcCam',Enum.RenderPriority.Last.Value+1,function() local ch=game.Players.LocalPlayer.Character local h=ch and ch:FindFirstChild('HumanoidRootPart') if not h then return end local c=workspace.CurrentCamera c.CameraType=Enum.CameraType.Scriptable c.FieldOfView=60 local f=workspace:FindFirstChild('FieldScene') local tgt=nil local bd=1e9 if f then for _,m in f:GetChildren() do local r=m:IsA('Model') and m:FindFirstChildOfClass('Humanoid') and m:FindFirstChild('HumanoidRootPart') if r and m~=ch then local d=(r.Position-h.Position).Magnitude if d<bd then bd=d tgt=r end end end end local look=if tgt then (tgt.Position-h.Position)*Vector3.new(1,0,1) else h.CFrame.LookVector if look.Magnitude<0.1 then look=Vector3.new(0,0,-1) end look=look.Unit local side=Vector3.new(-look.Z,0,look.X) c.CFrame=CFrame.lookAt(h.Position-look*13+side*5+Vector3.new(0,7,0),h.Position+look*5+Vector3.new(0,2,0)) end) return 'cam'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('FieldScene') local n=0 if f then for _,m in f:GetChildren() do if m:IsA('Model') then n+=1 end end end return 'scene='..tostring(f~=nil)..' models='..n..' done='..tostring(workspace:GetAttribute('FieldDone'))..' err='..tostring(workspace:GetAttribute('FieldErr'))"
+ },
+ {
+  "type": "wait",
+  "ms": 6000
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local gui=assert(game.Players.LocalPlayer.PlayerGui:FindFirstChild(\"FieldGui\"),\"FIELD_SOLO_GUI_MISSING\")\nassert(workspace:GetAttribute(\"FieldCombatReady\")==true,\"FIELD_SOLO_COMBAT_NOT_READY\")\nassert(not gui:FindFirstChild(\"FieldAllyStatus1\") and not gui:FindFirstChild(\"FieldAllyStatus2\"),\"FIELD_SOLO_UNEXPECTED_COMPANION\")\nassert(not gui:FindFirstChild(\"FieldAllyCall1\",true) and not gui:FindFirstChild(\"FieldAllyCall2\",true),\"FIELD_SOLO_UNEXPECTED_CALL\")\nlocal b=assert(gui:FindFirstChild(\"FieldAttack\",true),\"FIELD_SOLO_ATTACK_MISSING\")\nassert(b:IsA(\"GuiButton\") and b.Visible,\"FIELD_SOLO_ATTACK_INVALID\")\nlocal u=assert(gui:FindFirstChild(\"FieldUltimate\"),\"FIELD_ULTIMATE_MISSING\")\nassert(u:IsA(\"GuiButton\") and u.Visible and u:GetAttribute(\"UltimateRank\")==1,\"FIELD_BASIC_ULTIMATE_NOT_AVAILABLE\")\nreturn \"FIELD_SOLO_PARTY_PASS cards=0 ultimate=1\""
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',1,'rigs') end) return if ok then r else 'PAGE rigs error '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',2)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',3)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',4)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',5)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',6)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',7)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',8)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',9)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',10)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',11)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "return require(game:GetService('ReplicatedStorage').Shared.DevChecks).page('rigs',12)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).mobs() end) return if ok then r else 'CHECK mobs=FAIL error '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).crowd() end) return if ok then r else 'CHECK crowd=FAIL error '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).mobTrace(8) end) return if ok then r else 'MOBTRACE error '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "for _,g in ipairs(game.Players.LocalPlayer.PlayerGui:GetChildren()) do if g:IsA('ScreenGui') then g.Enabled=false end end local RS=game:GetService('RunService') pcall(function() RS:UnbindFromRenderStep('MareShot') end) pcall(function() RS:UnbindFromRenderStep('FcCam') end) RS:BindToRenderStep('MareShot',Enum.RenderPriority.Last.Value+2,function() local cam=workspace.CurrentCamera local cf=workspace:GetAttribute('ShotCF') if cf then cam.CameraType=Enum.CameraType.Scriptable cam.CFrame=cf cam.FieldOfView=workspace:GetAttribute('ShotFov') or 65 end end) return 'bound'"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('FieldScene') local ch=game.Players.LocalPlayer.Character local me=ch and ch:FindFirstChild('HumanoidRootPart') local best,bd=nil,1e9 for _,m in ipairs(f and f:GetChildren() or {}) do if m:IsA('Model') and m.Name=='FieldEnemy' then local d=me and (m:GetPivot().Position-me.Position).Magnitude or 0 if d<bd then best,bd=m,d end end end if not best then return 'MOBSHOT none' end local cf,size=best:GetBoundingBox() local far=math.max(8,size.Y*2.2) workspace:SetAttribute('ShotFov',45) local away=me and (cf.Position-me.Position)*Vector3.new(1,0,1) or cf.LookVector local dir=away.Magnitude>0.1 and away.Unit or Vector3.new(0,0,1) local side=Vector3.new(-dir.Z,0,dir.X) workspace:SetAttribute('ShotCF',CFrame.lookAt(cf.Position+dir*far+side*far*0.35+Vector3.new(0,size.Y*0.3,0),cf.Position)) return 'MOBSHOT '..tostring(best:GetAttribute('MotionRole') or best.Name)..string.format(' d=%.1f h=%.1f',bd,size.Y)"
+ },
+ {
+  "type": "wait",
+  "ms": 600
+ },
+ {
+  "type": "capture",
+  "name": "mob_idle",
+  "expect": "몹이 땅 위에 서 있고(박히거나 뜨지 않음) 무기가 손에 붙어 있다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevFieldSkill','attack') return 'attack'"
+ },
+ {
+  "type": "wait",
+  "ms": 250
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('FieldScene') local ch=game.Players.LocalPlayer.Character local me=ch and ch:FindFirstChild('HumanoidRootPart') local best,bd=nil,1e9 for _,m in ipairs(f and f:GetChildren() or {}) do if m:IsA('Model') and m.Name=='FieldEnemy' then local d=me and (m:GetPivot().Position-me.Position).Magnitude or 0 if d<bd then best,bd=m,d end end end if not best then return 'MOBSHOT none' end local cf,size=best:GetBoundingBox() local far=math.max(8,size.Y*2.2) workspace:SetAttribute('ShotFov',45) local away=me and (cf.Position-me.Position)*Vector3.new(1,0,1) or cf.LookVector local dir=away.Magnitude>0.1 and away.Unit or Vector3.new(0,0,1) local side=Vector3.new(-dir.Z,0,dir.X) workspace:SetAttribute('ShotCF',CFrame.lookAt(cf.Position+dir*far+side*far*0.35+Vector3.new(0,size.Y*0.3,0),cf.Position)) return 'MOBSHOT '..tostring(best:GetAttribute('MotionRole') or best.Name)..string.format(' d=%.1f h=%.1f',bd,size.Y)"
+ },
+ {
+  "type": "capture",
+  "name": "mob_hit",
+  "expect": "공격받은 몹이 맞는 반응을 보이고 관절이 꺾이지 않는다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "workspace:SetAttribute('DevFieldSkill','heavy') return 'heavy'"
+ },
+ {
+  "type": "wait",
+  "ms": 1200
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local f=workspace:FindFirstChild('FieldScene') local ch=game.Players.LocalPlayer.Character local me=ch and ch:FindFirstChild('HumanoidRootPart') local best,bd=nil,1e9 for _,m in ipairs(f and f:GetChildren() or {}) do if m:IsA('Model') and m.Name=='FieldEnemy' then local d=me and (m:GetPivot().Position-me.Position).Magnitude or 0 if d<bd then best,bd=m,d end end end if not best then return 'MOBSHOT none' end local cf,size=best:GetBoundingBox() local far=math.max(8,size.Y*2.2) workspace:SetAttribute('ShotFov',45) local away=me and (cf.Position-me.Position)*Vector3.new(1,0,1) or cf.LookVector local dir=away.Magnitude>0.1 and away.Unit or Vector3.new(0,0,1) local side=Vector3.new(-dir.Z,0,dir.X) workspace:SetAttribute('ShotCF',CFrame.lookAt(cf.Position+dir*far+side*far*0.35+Vector3.new(0,size.Y*0.3,0),cf.Position)) return 'MOBSHOT '..tostring(best:GetAttribute('MotionRole') or best.Name)..string.format(' d=%.1f h=%.1f',bd,size.Y)"
+ },
+ {
+  "type": "capture",
+  "name": "mob_after",
+  "expect": "몹 동작(공격·쓰러짐 등)이 자연스럽고 몸이 땅에 박히지 않는다"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).mobTrace(6) end) return if ok then r else 'MOBTRACE error '..tostring(r)"
+ },
+ {
+  "type": "luau",
+  "ctx": "Client",
+  "code": "local ok,r=pcall(function() return require(game:GetService('ReplicatedStorage').Shared.DevChecks).mobs() end) return if ok then r else 'CHECK mobs=FAIL error '..tostring(r)"
+ }
+]
