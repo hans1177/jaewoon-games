@@ -1234,6 +1234,8 @@ print('MARE_ANIMAL_STRUCTURE_FIXTURES=5')
   assert.match(source,/HEAD:.*assets-wanted\.json/);
   assert.match(uploader,/registrationApproved:false,visualQualityApproved:false/);
   assert.match(workflow,/MARE_ANIMAL_PREVIEW:.*github\.event_name == 'schedule'.*\[mare-animal-preview\].*inputs\.animal_preview == true.*inputs\.studio_regrant != true/);
+  // 일반 main 등록 재호출은 남은 원본을 수집하고 특수 등록 요청은 기존 범위를 유지한다.
+  assert.ok(workflow.split('\n').find(line=>line.trimStart().startsWith('MARE_ANIMAL_PREVIEW:')).includes("(github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.studio_regrant != true && inputs.studio_reregister != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.publish_after_register != true)"));
   // 여러 커밋 push 및 최신 main 체크아웃과 무관하게 실제 이벤트 전후 트리를 비교한다.
   assert.ok(workflow.includes("github.event_name == 'push' && env.MARE_ANIMAL_PREVIEW != 'true'"));
   assert.ok(workflow.includes('PUSH_BEFORE: $'+'{{ github.event.before }}'));
