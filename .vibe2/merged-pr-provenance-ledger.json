@@ -471473,11 +471473,175 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_c1d397651ae5c54138176bd7",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17451",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "d3bf5797c12fc187d7802f9ea938daa6b1090077",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17451,
+        "baseBranch": "main",
+        "headBranch": "asset/mare-veracruz-tavern",
+        "baseSha": "d3bf5797c12fc187d7802f9ea938daa6b1090077",
+        "headSha": "e8904a7002cb39314bd0dd389a786fda9f31973b",
+        "mergeCommitSha": "c739f0276fcc1ae1ddefbfb2ab99875e96df0f25",
+        "mergedAt": "2026-12-07T02:05:28Z",
+        "authorLogin": "hans1177",
+        "titleHash": "ebaf704c982a783d6cc16e07cfbb583692ccd2eeafb9935f27ceb99d502df329",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "asset/mare-veracruz-tavern",
+        "candidateSha": "e8904a7002cb39314bd0dd389a786fda9f31973b"
+      },
+      "changeStats": {
+        "changedFileCount": 33,
+        "codingRelevantFileCount": 17,
+        "addedLineCount": 1400,
+        "deletedLineCount": 421,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/SOURCES.md",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_arsenal.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_arsenal.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_dock_shed.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_dock_shed.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_exchange.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_exchange.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_guild_row.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_guild_row.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_university.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_university.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_well.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_well.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_tavern_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_tavern_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_tavern_2.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_tavern_2.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_tavern_3.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_tavern_3.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_trade_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_trade_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_trade_2.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_trade_2.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_trade_3.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_trade_3.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/veracruz_bld_fort_wall.glb",
+          "roblox-games/mare-essentia/assets/town/veracruz_bld_fort_wall.glb.license.json",
+          "roblox-games/mare-essentia/docs/assets/dropbox_inbox_report.md",
+          "roblox-games/mare-essentia/docs/residents/OUTFIT_SPEC.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_arsenal.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_dock_shed.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_exchange.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_guild_row.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_university.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_well.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_tavern_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_tavern_2.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_tavern_3.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_trade_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_trade_2.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_trade_3.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/veracruz_bld_fort_wall.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17451",
+        "merge-commit:c739f0276fcc1ae1ddefbfb2ab99875e96df0f25",
+        "base-main:d3bf5797c12fc187d7802f9ea938daa6b1090077"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3595
+    "total": 3596
   }
 }
