@@ -476600,11 +476600,136 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_fab8e9a5fe6bdc9ae3e4e14f",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17600",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "8387627e3db3d23725908e35301e1431b56a74f4",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17600,
+        "baseBranch": "main",
+        "headBranch": "studio-roblox-only-1208",
+        "baseSha": "8387627e3db3d23725908e35301e1431b56a74f4",
+        "headSha": "83b05073253580618fdea05f77c7b1181d40d2b2",
+        "mergeCommitSha": "da7640da70b069e6afabfc767d233403413f775f",
+        "mergedAt": "2026-12-07T23:37:18Z",
+        "authorLogin": "hans1177",
+        "titleHash": "e4bc1fae7cf015616d7a5072a118be3f0ffef358facce91bf09741422901f6d4",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "studio-roblox-only-1208",
+        "candidateSha": "83b05073253580618fdea05f77c7b1181d40d2b2"
+      },
+      "changeStats": {
+        "changedFileCount": 6,
+        "codingRelevantFileCount": 5,
+        "addedLineCount": 128,
+        "deletedLineCount": 208,
+        "changedFiles": [
+          ".github/workflows/company-roblox-runner-pwsh-bootstrap.yml",
+          ".github/workflows/studio-autoqa.yml",
+          "qa/company-roblox-dedicated-experience.test.mjs",
+          "qa/company-roblox-studio-runner-recovery.test.mjs",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_house_3.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_house_3.glb.license.json"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/company-roblox-runner-pwsh-bootstrap.yml",
+          ".github/workflows/studio-autoqa.yml",
+          "qa/company-roblox-dedicated-experience.test.mjs",
+          "qa/company-roblox-studio-runner-recovery.test.mjs",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_house_3.glb.license.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17600",
+        "merge-commit:da7640da70b069e6afabfc767d233403413f775f",
+        "base-main:8387627e3db3d23725908e35301e1431b56a74f4"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3626
+    "total": 3627
   }
 }
