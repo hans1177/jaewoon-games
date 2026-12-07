@@ -321932,6 +321932,114 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "shared-qa:qa/vibe-cc0-library.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-3f6107770c464642d8059b6b",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/asset-library-sync.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/vibe2-asset-production-plan.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/asset-library-sync.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:53cdf2082bda3c60be4acd26e9d26c566a6ceb67",
+        "qa-auto-source-head:d3d97570bf1747af173ecb7ee53a0c1d2d300dd0",
+        "qa-auto-source-blob:7d2058af6d4134b78eaab2800554427e577260a5:tools/vibe2-asset-production-plan.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/asset-library-sync.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-d8e5cc3174368a52b15d49b8",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/company-central-pipeline-only.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/vibe2-gemini-free-rotation.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/company-central-pipeline-only.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:5c9a9f5bfbf72ae7434409fa3e3687f43355c69d",
+        "qa-auto-source-head:0fcfcf1440282dcf89b621152611537e237da15e",
+        "qa-auto-source-blob:86974152f5c112db0d60f145df6f63805a537ad5:tools/vibe2-gemini-free-rotation.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/company-central-pipeline-only.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-8699f17cfe9dbfe1f4ccf99e",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/asset-library-sync.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/vibe2-source-worker.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/asset-library-sync.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:5c9a9f5bfbf72ae7434409fa3e3687f43355c69d",
+        "qa-auto-source-head:0fcfcf1440282dcf89b621152611537e237da15e",
+        "qa-auto-source-blob:de286c502a866b60c5b4f9cbc2074a9d801f3f34:tools/vibe2-source-worker.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/asset-library-sync.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -323049,6 +323157,16 @@
       "runId": "47571922204",
       "head": "53cdf2082bda3c60be4acd26e9d26c566a6ceb67",
       "createdAt": "2026-12-05T21:34:09.000Z"
+    },
+    {
+      "runId": "47572239603",
+      "head": "d3d97570bf1747af173ecb7ee53a0c1d2d300dd0",
+      "createdAt": "2026-12-05T21:37:25.000Z"
+    },
+    {
+      "runId": "47575746384",
+      "head": "0fcfcf1440282dcf89b621152611537e237da15e",
+      "createdAt": "2026-12-05T22:14:29.000Z"
     },
     {
       "runId": "47577351554",
