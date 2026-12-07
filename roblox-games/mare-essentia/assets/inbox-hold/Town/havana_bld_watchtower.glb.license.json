@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games (approved-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/pirate-kit",
+  "sourcePage": "https://kenney.nl/assets/pirate-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_watchtower.glb",
+      "sha256": "324477af7dab957e9ec1bb05c5783efc776b2491c89e37d8c3b924bcd2517db4",
+      "gitBlobSha1": "d67b54fa3ccbd830c6d12b4d8bfff2481b40318d",
+      "assetId": "125335065950416",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Jaewoon Games"
+    }
+  ],
+  "modification": "Widened the timber tower frame, footings, observation deck and ladder together by 20%, relocated the original separate unlit signal hearth away from the timber tower, centered the full scene on the ground, adjusted untextured hearth materials. Preserved original binary geometry, UV and texture data. Historic Caribbean roof and signal hearth authenticity require visual review.",
+  "sha256": "1412172ed1c31da6f0a3681761994f67d2a2677d7a2467d0ca4192c62286b3da",
+  "sourceSha256": "1412172ed1c31da6f0a3681761994f67d2a2677d7a2467d0ca4192c62286b3da",
+  "sourceGitBlobSha1": "d78ec2a8e4efb0a5374e53e15e9680caec218283",
+  "bytes": 139072,
+  "sourceSizeBytes": 139072,
+  "triangles": 2656,
+  "sceneTriangles": 2656,
+  "staticBounds": {
+    "min": [
+      -2.9275,
+      0,
+      -1.98
+    ],
+    "max": [
+      2.9275,
+      8.15,
+      1.98
+    ]
+  },
+  "portId": "havana",
+  "modelRole": "watchtower",
+  "stage": 2,
+  "sourceRevision": "4869c0c472a46d6aabd97f33ee6c93b668240a73",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "validation": "GLB_HEADER_FINITE_VERTEX_INDEX_BOUNDS_TRIANGLE_COUNT_SOURCE_HASH_CHECKED",
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "missingRequiredDetails": [
+    "Historical Caribbean fit, signal hearth authenticity, PBR maps, collision, visual and mobile runtime review"
+  ]
+}
