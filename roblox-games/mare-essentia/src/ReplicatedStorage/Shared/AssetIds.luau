@@ -1949,6 +1949,8 @@ return {
 	["Town/veracruz_house_worker"] = 110929867081381,
 	["Town/veracruz_landmark_base"] = 94678146382237,
 	["Town/veracruz_landmark_full"] = 112805309008850,
+	["Town/veracruz_palace"] = 72493008212655,
+	["Town/veracruz_scholar_1"] = 100447162340596,
 	["Town/veracruz_tavern_2"] = 84750412791869,
 	["Town/veracruz_tavern_3"] = 110793198777925,
 	["Town/veracruz_trade_1"] = 115719412132461,
