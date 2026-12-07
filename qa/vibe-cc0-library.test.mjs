@@ -192,9 +192,17 @@ test('마레 항구 건축 부족 지시서가 동일한 검증 공용 팩을 �
   assert.ok(design.every(x=>x.localAcquisition?.some(y=>y.sourceId==='kenney-fantasy-town-kit'&&y.sharedArchive==='assets/external/simple-rpg/kenney_fantasy-town-kit_2.0.zip')));
   const wanted={game:'mare-essentia',wanted:design.map(x=>({id:x.id,kind:x.kind,status:'missing'}))};
   const planned=plan({registry,repoRoot:repo,libDir:lib,design,wanted});
-  assert.equal(planned.picks.length,1);
-  assert.equal(planned.picks[0].src.id,'kenney-fantasy-town-kit');
-  assert.ok(planned.picks[0].src.mareSharedArchive);
+  // 공용 팩은 다섯 수요가 공유하되, 공방의 별도 실제 부족 원본은 각각 한 번 선택한다.
+  assert.deepEqual(planned.picks.map(p=>p.src.id).sort(),['3dassets-balance-scale','3dassets-prickly-pear','kenney-fantasy-town-kit']);
+  const shared=planned.picks.filter(p=>p.src.id==='kenney-fantasy-town-kit');
+  assert.equal(shared.length,1);
+  assert.ok(shared[0].src.mareSharedArchive);
+  for(const id of ['3dassets-balance-scale','3dassets-prickly-pear']){
+    const pick=planned.picks.find(p=>p.src.id===id);
+    assert.equal(pick.demandId,'port-identity-workshop');
+    assert.equal(pick.method,'glb');
+    assert.equal(pick.src.license,'CC0-1.0');
+  }
   const code=fs.readFileSync(path.join(repo,'tools/devloop/assets_wanted.py'),'utf8');
   assert.ok(code.includes('EXISTING_BUILDING_ARCHIVE_BYTES_VERIFIED'));
   assert.ok(code.includes('MARE_SHARED_BUILDING_ARCHIVE_REUSE_VERIFIED'));
