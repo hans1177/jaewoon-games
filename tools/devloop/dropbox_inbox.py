@@ -406,6 +406,9 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False):
         # 기존 권리·해시 확인을 통과한 경관 제작물은 검수 승인과 별개로 전송만 허용한다.
         if transfer_only and scenery:
             return proof, None
+        # 필수 외형이 빠진 제작 원본은 전송·보관만 허용하고 시각 판정으로 등록하지 않는다.
+        if scenery and proof.get("requiredSubjectDetailsMissing") is True:
+            return proof, "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
         # 제작 항구 모델은 기존 장면 장부의 실제 로컬 검수와 동일한 본판 파일만 승격한다.
         if kind == "Town" and scenery and not registry.get("Town/" + fn[:-4], {}).get("assetId"):
             try:
