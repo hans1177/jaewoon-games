@@ -296,6 +296,25 @@ local function placeShip(parent, asset, at, length, yaw, tint, assetGroup)
 			sail2 = { Enum.Material.Fabric, Color3.fromRGB(226, 193, 137) },
 			sailbright = { Enum.Material.Fabric, Color3.fromRGB(250, 235, 200) },
 			sailshade = { Enum.Material.Fabric, Color3.fromRGB(194, 169, 133) },
+			seam = { Enum.Material.Wood, Color3.fromRGB(83, 55, 35) },
+			black = { Enum.Material.Wood, Color3.fromRGB(31, 41, 43) },
+			ivory = { Enum.Material.Fabric, Color3.fromRGB(241, 228, 200) },
+			red = { Enum.Material.Wood, Color3.fromRGB(146, 52, 43) },
+			red2 = { Enum.Material.Wood, Color3.fromRGB(190, 76, 51) },
+			vermillion = { Enum.Material.Wood, Color3.fromRGB(179, 66, 38) },
+			blue = { Enum.Material.Wood, Color3.fromRGB(56, 104, 121) },
+			blue2 = { Enum.Material.Wood, Color3.fromRGB(85, 154, 166) },
+			teal = { Enum.Material.Wood, Color3.fromRGB(29, 114, 126) },
+			turquoise = { Enum.Material.Wood, Color3.fromRGB(65, 171, 173) },
+			mint = { Enum.Material.Wood, Color3.fromRGB(122, 210, 193) },
+			olive = { Enum.Material.Wood, Color3.fromRGB(80, 100, 73) },
+			cream = { Enum.Material.Fabric, Color3.fromRGB(242, 228, 183) },
+			ghost = { Enum.Material.SmoothPlastic, Color3.fromRGB(97, 157, 143) },
+			ghostdark = { Enum.Material.Wood, Color3.fromRGB(38, 66, 72) },
+			window = { Enum.Material.SmoothPlastic, Color3.fromRGB(211, 173, 95) },
+			reed = { Enum.Material.Fabric, Color3.fromRGB(179, 153, 93) },
+			reed2 = { Enum.Material.Fabric, Color3.fromRGB(208, 183, 110) },
+			white = { Enum.Material.Fabric, Color3.fromRGB(245, 241, 224) },
 		} else nil
 		for _, d in m:GetDescendants() do
 			if d:IsA("BasePart") then
@@ -318,12 +337,25 @@ local function placeShip(parent, asset, at, length, yaw, tint, assetGroup)
 					if sourcePrefix and sourceName:sub(1, #sourcePrefix) ~= sourcePrefix and d.Parent then
 						sourceName = d.Parent.Name:lower()
 					end
-					local sourceMaterial = if sourcePrefix and sourceName:sub(1, #sourcePrefix) == sourcePrefix
-						then sourceName:sub(#sourcePrefix + 1):match("^%w+_(%w+)$") else nil
+					local sourceRole, sourceMaterial = nil, nil
+					if sourcePrefix and sourceName:sub(1, #sourcePrefix) == sourcePrefix then
+						sourceRole, sourceMaterial = sourceName:sub(#sourcePrefix + 1):match("^(%w+)_(%w+)$")
+					end
 					local original = if sourceMaterials and sourceMaterial then sourceMaterials[sourceMaterial] else nil
 					if original then
 						-- 포차 목재와 선체 황동 장식처럼 부위명과 재질이 다른 경우도 정확히 구분한다.
-						d.Material, d.Color = original[1], original[2]
+						local material = original[1]
+						-- 동일한 색이라도 실제 부위에 따라 목재, 금속, 직물을 구분한다.
+						if sourceMaterial == "black" and (sourceRole == "cannons" or sourceRole == "armor") then
+							material = Enum.Material.Metal
+						elseif sourceMaterial == "olive" and (sourceRole == "armor" or (sourceShipId == "geobukseon" and sourceRole == "deck")) then
+							material = Enum.Material.Metal
+						elseif sourceRole == "sails" and (sourceMaterial == "mint" or sourceMaterial == "turquoise" or sourceMaterial == "ghost" or sourceMaterial == "ghostdark") then
+							material = Enum.Material.Fabric
+						elseif sourceRole == "flags" and (sourceMaterial == "red" or sourceMaterial == "blue" or sourceMaterial == "olive" or sourceMaterial == "vermillion" or sourceMaterial == "pale" or sourceMaterial == "turquoise" or sourceMaterial == "ghost") then
+							material = Enum.Material.Fabric
+						end
+						d.Material, d.Color = material, original[2]
 					elseif sourceMaterial then
 						-- 색상만으로는 소재를 확정할 수 없는 원본 부위는 임의 덧칠하지 않는다.
 						continue
