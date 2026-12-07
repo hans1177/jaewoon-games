@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games (registered modular architectural adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_hut.glb",
+      "sha256": "da8e135241188a0d80cf011370e2828f830c05499884fddba8a863159a5b069f",
+      "gitBlobSha1": "b007237f7bc5da6a5eacb08e0c679a0cd26ee2f7",
+      "assetId": "72519476097706",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Jaewoon Games"
+    }
+  ],
+  "modification": "3-storey Veracruz residential candidate using registered foundation, wall, shutter, roof, yard and trim meshes. Two iron balconies, facade pilasters, cornices and covered entrance. Actual texture atlas retained; no gameplay changes.",
+  "sha256": "ae772748ab1c49cc0c7a405a89b5f0aef0d8aa769259907c80b7cfa8a8b4f6cc",
+  "bytes": 124480,
+  "triangles": 5948,
+  "sceneTriangles": 5948,
+  "portId": "veracruz",
+  "modelRole": "house_3",
+  "stage": 5,
+  "historicalReplicaClaim": false,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "nativeVisualQa": "UNVERIFIED",
+  "sourceRevision": "bffaad2b06f195c1bc3113dc53b5a551f5d56cbc",
+  "sourceUniverseId": "10775310508",
+  "staticBounds": {
+    "min": [
+      -8,
+      0,
+      -7.000000000000001
+    ],
+    "max": [
+      8,
+      23.279999999999998,
+      7.000000000000001
+    ]
+  },
+  "validation": "GLB_HEADER_SCENE_HIERARCHY_FINITE_TRANSFORM_BOUNDS_TRIANGLE_BUDGET_SOURCE_HASH_VERIFIED",
+  "missingRequiredDetails": [
+    "Independent source visual review, full PBR maps, inner patio detail, historical fit, collision, mobile runtime and registration"
+  ],
+  "sourceSha256": "ae772748ab1c49cc0c7a405a89b5f0aef0d8aa769259907c80b7cfa8a8b4f6cc",
+  "sourceSizeBytes": 124480,
+  "sourceGitBlobSha1": "71a5e9c802354ede94a7217b0144f11a0bb44bfc",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "reviewedSha256": "ae772748ab1c49cc0c7a405a89b5f0aef0d8aa769259907c80b7cfa8a8b4f6cc",
+  "visualQualityApproved": true,
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "derivedPortModel": true,
+    "targetAssetKey": "Town/veracruz_house_3",
+    "sourceSha256": "ae772748ab1c49cc0c7a405a89b5f0aef0d8aa769259907c80b7cfa8a8b4f6cc",
+    "sourceRevision": "b01e0bd908b52b0da2c9a149168e0b3891636199",
+    "sourceProofSha256": "d2c2310122279e0be1f175766621c5f7157333667333b353dbe514d03567141c",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "c6c522162a41c9a7fd406944b578afa9a966c68cf7347703b6db5ad5293c56b6",
+      "3ab38127931cc822209bed9651518fc5ab003e9b55c39e77780adfb76fd35590",
+      "c0bb7cdec9820a13433a5265acc02cdd68aa9e9fe5a90a137fbf7999c63588c2"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}
