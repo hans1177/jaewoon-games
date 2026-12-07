@@ -322680,6 +322680,42 @@
       },
       "createdAt": "2026-12-07T16:32:57.066Z",
       "updatedAt": "2026-12-07T16:39:56.771Z"
+    },
+    {
+      "id": "sys-qa-source-sync-52dbef0651c30bcd56445979",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-cc0-library.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/vibe-cc0-library.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-cc0-library.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:ff89ab6c259a37b672cfb447197eeb9f605a6a53",
+        "qa-auto-source-head:b5bb28f718983b4867eaa2a4b661933ab60ada4f",
+        "qa-auto-source-blob:36668fcec28b8362f0e83c2aa367383369e95457:tools/vibe-cc0-library.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-cc0-library.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -323707,6 +323743,16 @@
       "runId": "47232836804",
       "head": "8412492a7e093e85a0f7208d3c21e722b1d2f6e8",
       "createdAt": "2026-12-04T00:02:50.000Z"
+    },
+    {
+      "runId": "47240401496",
+      "head": "52d82a59133192aaf84a42c1f2d94b04014a8e56",
+      "createdAt": "2026-12-04T01:04:41.000Z"
+    },
+    {
+      "runId": "47244472767",
+      "head": "b5bb28f718983b4867eaa2a4b661933ab60ada4f",
+      "createdAt": "2026-12-04T01:33:26.000Z"
     },
     {
       "runId": "47245497280",
