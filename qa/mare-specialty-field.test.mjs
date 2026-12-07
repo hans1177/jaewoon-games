@@ -69,6 +69,13 @@ test('동료 지원 연출은 실제 지원 성공에만 연결하고 게이지�
   assert.match(invoke, /member\.ready\[id\] = now \+ JobSkills\.Skills\[id\]\.cooldown/);
   assert.match(invoke, /member\.pulse\.Scale = 1\.08/);
   assert.match(invoke, /member\.visualUntil = now \+ 2\.8/);
+  // 기존 개선본의 성공 알림을 최신 지원 전용 대화 및 모바일 공통 규격으로 유지한다.
+  assert.ok(invoke.indexOf("if not effect or effect <= 0 then return false end") < invoke.indexOf('showCombo(string.format("패시브'));
+  assert.match(invoke, /if automatic then\s+showCombo\(string\.format\("패시브 · %s · %s 발동"/);
+  assert.match(invoke, /pulseAt\("BUFF_PULSE", ctx\.root\.CFrame/);
+  assert.match(invoke, /pl\.companionDialogue\(member\.id, member\.name, if automatic then "패시브 · "/);
+  assert.match(field, /face\.Name = "FieldCompanionSpeakerPortrait"\s+face\.Size = UDim2\.fromOffset\(MobileUI\.CompanionPortraitWidth, MobileUI\.CompanionPortraitHeight\)/);
+  assert.match(naval, /portrait\.Name = "DutyPortrait"[\s\S]*?portrait\.Size = UDim2\.fromOffset\(MobileUI\.CompanionPortraitWidth, MobileUI\.CompanionPortraitHeight\)/);
   assert.equal((invoke.match(/castEffect\(/g) || []).length, 1);
   assert.doesNotMatch(invoke, /screenFlash\(/);
   assert.match(field, /if now < member\.visualUntil then/);
