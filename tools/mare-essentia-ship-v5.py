@@ -1228,6 +1228,11 @@ class Builder:
      maps['bc']=Image.fromarray(np.clip(np.rint(rgb),0,255).astype(np.uint8))
     ao,rough,metal=maps['mr'].split()
     rough=Image.blend(rough,Image.new('L',rough.size,{'wood':214,'iron':190,'cloth':232}[kind]),.42)
+    # 기존 수리 후보의 거친 경계와 과다 반사만 완화한다. 원본 색, AO, 금속 맵은 보존.
+    if self.repair_round and {'HARSH_EDGE_INCREASED','BRIGHT_AREA_INCREASED','VIEW_QUALITY_LOSS'} & self.repair_causes:
+     floor={'wood':224,'iron':218,'cloth':240}[kind]
+     softened=np.maximum(np.asarray(rough,dtype=np.uint8),floor).astype(np.uint8)
+     rough=Image.blend(rough,Image.fromarray(softened),.22*self.repair_round)
     maps['mr']=Image.merge('RGB',(ao,rough,metal))
   for (role,mat),shapes in self.parts.items():
    offset=0;vv=[];ff=[]
@@ -1282,7 +1287,11 @@ class Builder:
     mesh=trimesh.Trimesh(vertices=np.concatenate(verts),faces=np.concatenate(faces_uv),process=False,validate=False)
     mesh.vertex_normals=np.concatenate(normals)
     # 기존 무텍스처 승인 원본과 같은 팔레트 계수. 최대 채널 정규화로 인한 색상 변질 금지.
-    material=trimesh.visual.material.PBRMaterial(name=mat,baseColorFactor=PALETTE[mat],baseColorTexture=maps['bc'],normalTexture=maps['n'],metallicRoughnessTexture=maps['mr'],metallicFactor=.38 if surface=='iron' else 0.,roughnessFactor=1.,doubleSided=True)
+    # 최신 철판 반사 기준(.38) 유지. 실패한 수리 후보에만 기존 반복 강도를 적용한다.
+    texture_metallic=.38 if surface=='iron' else 0.
+    if self.repair_round and {'HARSH_EDGE_INCREASED','BRIGHT_AREA_INCREASED','VIEW_QUALITY_LOSS'} & self.repair_causes:
+     texture_metallic*=1.-.16*self.repair_round
+    material=trimesh.visual.material.PBRMaterial(name=mat,baseColorFactor=PALETTE[mat],baseColorTexture=maps['bc'],normalTexture=maps['n'],metallicRoughnessTexture=maps['mr'],metallicFactor=texture_metallic,roughnessFactor=1.,doubleSided=True)
     mesh.visual=trimesh.visual.TextureVisuals(uv=np.concatenate(uv),material=material)
    else:
     # 후보의 밝은 천/금장과 짙은 이음선은 재질 고유 색을 유지하면서 대비만 줄인다.
