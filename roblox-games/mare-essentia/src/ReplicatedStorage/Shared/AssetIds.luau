@@ -1894,6 +1894,7 @@ return {
 	["Town/tree_tiny"] = 102691540419537,
 	["Town/veracruz_battle_1"] = 120340929422485,
 	["Town/veracruz_battle_2"] = 133341290554267,
+	["Town/veracruz_battle_3"] = 103396212248661,
 	["Town/veracruz_bld_arsenal"] = 89139187485812,
 	["Town/veracruz_bld_bakery"] = 115464870612766,
 	["Town/veracruz_bld_bathhouse"] = 104855871154929,
