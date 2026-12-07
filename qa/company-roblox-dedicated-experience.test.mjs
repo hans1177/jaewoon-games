@@ -1105,7 +1105,7 @@ print('MARE_ALTERNATE_RETRY_FIXTURES=4')
   assert.match(source,/SOURCE_GEOMETRY_REPAIR_REQUIRED/);
   assert.match(source,/\(quality, 1\), \(retry, 1\), \(preferred, 1\), \(fresh, 3\)/);
   assert.match(uploader,/FREE_VISION_QUOTA_RETRY_REQUIRED/);
-  assert.match(uploader,/quotaBlocked=!localConfigured&&statuses\.includes\(429\)/);
+  assert.match(uploader,/if\(!useLocal\)quotaBlocked=statuses\.includes\(429\)/);
   const priorityFixture=String.raw`
 import pathlib
 from textwrap import dedent
@@ -1255,7 +1255,7 @@ from unittest.mock import patch
 source=Path('tools/devloop/assets_wanted.py').read_text(encoding='utf8')
 tree=ast.parse(source)
 fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='render_animal_review_candidates')
-root='roblox-games/mare-essentia'
+root='fixture/mare-history'  # 이력 단독 검증: 실제 항구 원본 검색과 분리
 exec(compile(ast.Module(body=[fn],type_ignores=[]),'assets_wanted.py','exec'))
 member='a'*64
 def row():
@@ -1322,7 +1322,7 @@ test('Mare held scene models enter existing bounded preview without animal or re
   const source=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
   const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
   const fixture=String.raw`
-import ast,pathlib,textwrap
+import ast,os,pathlib,textwrap
 s=pathlib.Path('tools/devloop/assets_wanted.py').read_text(encoding='utf8')
 ast.parse(s)
 start=s.index('    selected = []',s.index('def render_animal_review_candidates('))
@@ -1332,7 +1332,7 @@ animals=[{'name':n} for n in ('goat','cow','horse')]
 scene={'name':'sea_coast','sceneKind':'Naval'}
 def check(scene,expected):
     ordered=animals+[scene]
-    scope={'ordered':ordered,'quality':animals[:1],'retry':[],'preferred':animals,'fresh':ordered,'deferred':[]}
+    scope={'ordered':ordered,'quality':animals[:1],'retry':[],'preferred':animals,'fresh':ordered,'deferred':[],'last':{},'os':os}
     exec(code,scope)
     selected=scope['selected']
     assert len(selected)==3 and len([row for row in selected if not row.get('sceneKind')])>=2
@@ -1345,7 +1345,7 @@ check(dict(scene,sourceVisualObservation={'state':'VISUAL_CONTENT_BLOCKED'}),Fal
 part=dict(scene,name='regional_part',regionalAdaptationRequired=True)
 exact=dict(scene,name='exact',sourceProvenanceVerified=True)
 ordered=[part]+animals+[exact]
-scope={'ordered':ordered,'quality':animals[:1],'retry':[],'preferred':animals,'fresh':ordered,'deferred':[]}
+scope={'ordered':ordered,'quality':animals[:1],'retry':[],'preferred':animals,'fresh':ordered,'deferred':[],'last':{},'os':os}
 exec(code,scope)
 assert scope['selected'][0] is exact
 print('MARE_SCENE_PREVIEW_SELECTION=PASS')
@@ -1396,7 +1396,7 @@ assert scene_visual_similarity(frames,[dict(f,colorSignature='00') for f in fram
 // [배경 자동승인] 동일한 원작과 3방향 검수 증거만 기존 등록기에 인계한다.
 test('Mare scene auto approval preserves provenance and rejects incomplete evidence',()=>{
   const source=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
-  const start=source.indexOf('      if(scene){\n        // [자동 승인]');
+  const start=source.indexOf('if(scene){\n        // [자동 승인]');
   const end=source.indexOf('      if(quality){\n        const compared=value.comparison;',start);
   assert.ok(start>=0&&end>start);
   const issue=new Function('scene','row','review','sceneProof','sourceRevision',source.slice(start,end));
@@ -4178,11 +4178,11 @@ test('Mare unapproved resident repair holds do not block unrelated valid registr
 test('Mare Dropbox model proof keeps verified CC0 derivation and rejects missing or mismatched evidence',()=>{
   const code=fs.readFileSync('tools/devloop/dropbox_inbox.py','utf8');
   const script=[
-    'import ast,hashlib,json,os,re,struct,tempfile',
+    'import ast,hashlib,json,os,re,struct,subprocess,tempfile',
     'from pathlib import Path',
     'tree=ast.parse(open("tools/devloop/dropbox_inbox.py",encoding="utf-8").read())',
     'fns=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in ("blob_sha","check_model_proof")]',
-    'ns={"hashlib":hashlib,"json":json,"os":os,"re":re,"struct":struct,"MAX_PROOF":262144,"MAX_MODEL":20971520}',
+    'ns={"hashlib":hashlib,"json":json,"os":os,"re":re,"struct":struct,"subprocess":subprocess,"MAX_PROOF":262144,"MAX_MODEL":20971520}',
     'exec(compile(ast.Module(body=fns,type_ignores=[]),"proof","exec"),ns)',
     'check=ns["check_model_proof"]; blob=ns["blob_sha"]',
     'with tempfile.TemporaryDirectory() as temp:',
