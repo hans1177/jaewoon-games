@@ -8168,15 +8168,15 @@
     },
     "/Vibe2Transfer/inbox/Town/veracruz_bld_town_hall.glb": {
       "content_hash": "78376767ba4d4e862a3eddb697525c23c4c3b6c1257a313a67dd1df448ad9676",
-      "at": "2026-12-07T01:19Z",
+      "at": "2026-12-07T06:37Z",
       "kind": "Town",
       "proof_hash": [
         "4d6e7ff5334e3580cdb1b2b876054439afcca4e276da8f380d7ad6c63120d40f"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "veracruz_bld_town_hall.glb",
       "sha256": "2fe121e2466f3b209a052419b78210d1e75dd6930d1556df7415f7dff1aebe4e",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 3: 떠 있는 작은 조각 153개; 뒤집힌 면 의심 468변; 겹친 점 많음 8993 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Town/veracruz_bld_fort_wall.glb": {
       "content_hash": "e386047147422c5d10867e62d828dc7470f30abf77d4e2b4fd97de1f9b4b6928",
@@ -8264,15 +8264,15 @@
     },
     "/Vibe2Transfer/inbox/Town/veracruz_bld_theater.glb": {
       "content_hash": "b871b2a4d3d31df4c95e90f62bf5ceaffff0bf8f86af8ae08c2a0fc399bcb14f",
-      "at": "2026-12-07T02:43Z",
+      "at": "2026-12-07T06:37Z",
       "kind": "Town",
       "proof_hash": [
         "26ab4e6313143902b11b4f2476c37f5d35417746f8399752c24ad334ce0af1dd"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "veracruz_bld_theater.glb",
       "sha256": "bd17003f0b3241375a45ffa45a5f864b02c234cbe5fd027239793db89205c2ea",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 5: 떠 있는 작은 조각 164개; 뒤집힌 면 의심 492변; 찌그러진 면 204개 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Town/veracruz_bld_university.glb": {
       "content_hash": "868aafa810c1a9b11ca4ce5a4155569caa7ea1f26db14b5362f95f9ee7c6cba3",
@@ -8764,6 +8764,30 @@
       "status": "pending_model_proof",
       "file": "veracruz_house_3.glb",
       "sha256": "ae772748ab1c49cc0c7a405a89b5f0aef0d8aa769259907c80b7cfa8a8b4f6cc",
+      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+    },
+    "/Vibe2Transfer/inbox/Town/veracruz_plaza_center.glb": {
+      "content_hash": "f4b5ea9a441c61c9bd36e664d251c4e5c0b995c0f039e651b34d98997ccfa41a",
+      "at": "2026-12-07T06:38Z",
+      "kind": "Town",
+      "proof_hash": [
+        "467629584f5dfa2ef3c06574f7d2acd96a2af3f5dcc5dc1f6c2252d322cf6971"
+      ],
+      "status": "pending_model_proof",
+      "file": "veracruz_plaza_center.glb",
+      "sha256": "9b0007fad4d0d5cafc358e52b14c9615a016cf6141e59198c1204b4e1053ad94",
+      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+    },
+    "/Vibe2Transfer/inbox/Town/veracruz_workshop_silver.glb": {
+      "content_hash": "8bf7b3d97dffcb71525f0256c4e82d9cc7097652a01699fc5d2ccecf792e8e86",
+      "at": "2026-12-07T06:38Z",
+      "kind": "Town",
+      "proof_hash": [
+        "d048c269b7c606ad0875f4ea942a1dc28ab27b86e4487502f1feb51ba5193087"
+      ],
+      "status": "pending_model_proof",
+      "file": "veracruz_workshop_silver.glb",
+      "sha256": "9764b8e4706cc8b21f704bf1f09cd343737d17aa6f2eddd348635853da4c1dc5",
       "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
     }
   }
