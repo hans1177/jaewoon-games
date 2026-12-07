@@ -32,9 +32,10 @@ jobs:
       (github.event_name != 'workflow_run' ||
        (github.event.workflow_run.event == 'pull_request' &&
         github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.pull_requests[0].number > 0 &&
         (github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.conclusion == 'action_required')))
     # 완료 이벤트는 작업 자체가 아니라 재검색 신호다. 실행 중 병합은 보호하고 대기 신호만 합친다.
-    # 모든 회차가 기존 열린 오너 PR을 재검색하므로 취소된 대기 신호의 후보도 유실되지 않는다.
+    # 완료 이벤트는 해당 PR만 조회한다. 취소·누락된 신호는 기존 정기 순환 검색으로 복구한다.
     concurrency:
       group: vibe-brain-maintenance
       cancel-in-progress: false
@@ -81,9 +82,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           MARE_MAINTENANCE_REFRESH_TOKEN: ${{ steps.maintenance_refresh_app.outputs.token }}
           MAINTENANCE_VALIDATED_MAIN: ${{ steps.maintenance_context.outputs.main }}
-          # 기존 정기 회차와 동일한 검색 경로. 후보의 현재 head/base와 필수 검사 증거를 다시 확인한다.
-          MAINTENANCE_EVENT_HEAD: ''
-          MAINTENANCE_EVENT_PRS: '[]'
+          # 이벤트는 해당 후보만 조회하고 정기 회차는 순환 검색한다. 최신 head/base 검증은 그대로 유지한다.
+          MAINTENANCE_EVENT_HEAD: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || '' }}
+          MAINTENANCE_EVENT_PRS: ${{ github.event_name == 'workflow_run' && toJSON(github.event.workflow_run.pull_requests.*.number) || '[]' }}
         run: python3 tools/devloop/merge_train.py --maintenance-ready
   # [후보 실증] 기존 Studio 완료 이벤트의 정확한 회차만 읽는다. 후보 브랜치 코드는 실행하지 않는다.
   sync:

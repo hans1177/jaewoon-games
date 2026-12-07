@@ -6886,6 +6886,8 @@ export function buildPrompt(order,context,responsibleFiles=[],{allowFullRewrite=
     '[SINGLE MOTION WORK UNIT BEGIN]',JSON.stringify(motionUnit),
     motionLesson?'[MOTION TEACHER PRACTICE BEGIN]\n'+JSON.stringify(motionLesson)+'\n[MOTION TEACHER PRACTICE END]':'',
     'One existing object, one existing motion only. Estimate sixty minutes of active modification depth; preparation, QA, waiting and reporting do not fill that estimate. Refine pose/staging, weight/balance, joint arcs/spacing, contact/constraints, overlap/settle, and loop/transition within this one exact sourceWindow. Preserve the original object/clip binding, lockedSource, clip duration and gameplay event times. Do not edit shared functions affecting other objects or clips. Do not switch targets, add motions, or stop at a renamed constant or one cosmetic edit. A complete function-level change may be one edits[] item. Return motionRepairReport: {objectId,clipId,depthEvidence:[{axis,before,after}]} with exactly these axes: '+SINGLE_MOTION_DEPTH_AXES.join(',')+'. Use status CHANGED with distinct exact changed executable source excerpts from the patch. For a sound axis predeclared in preservedAxes, use status PRESERVED with before and after equal to its exact locked excerpt; do not change a sound axis to pad the workload. At least one real refinement remains required. This report proves source scope only, never native animation quality or hours actually worked. Native same-condition before/after inspection remains required.',
+    // 무료 공급자에서도 기존 단일 모션 응답 명세를 모든 작업에 전달한다.
+    'Required response schema: '+JSON.stringify(singleMotionResponseSchema()),
     '[SINGLE MOTION WORK UNIT END]'
   ].join('\n'):'';
   // One exact motion does not need the whole-game rebuilding, marketing and asset universe prompt.
@@ -6908,7 +6910,6 @@ export function buildPrompt(order,context,responsibleFiles=[],{allowFullRewrite=
       '=== FILE '+motionUnit.sourcePath+' [EDITABLE EXACT SOURCE WINDOW] ===\n'+sourceWindow,
       'Preserve the current API and all behavior outside this window. Root authority, gameplay, saves, damage, hitboxes, hit timing and clip duration cannot change. Use only real bound joints. No newFiles or replaceFiles.',
       'SOURCE SAMPLING: the candidate must change an actually visible joint or its ancestor, retain time-varying visible motion, return identical poses when the same times are sampled in reverse order, and never mutate the input bones. Unused-joint edits and frozen poses fail. These source checks cannot prove world-space contact or native visual quality.',
-      'Required response schema: '+JSON.stringify(singleMotionResponseSchema()),
       'motionRepairReport.objectId='+JSON.stringify(motionUnit.objectId)+'; clipId='+JSON.stringify(motionUnit.clipId)+'. Report exact executable before/after excerpts for each axis, not prose. Each CHANGED pair must differ and be distinct; PRESERVED is allowed only for that axis in preservedAxes. Never report tests or runtime inspection as passed unless executed.'
     ].filter(Boolean).join('\n');
   }
@@ -8769,7 +8770,10 @@ export async function generateCandidateWithRecovery({prompt,model,responseFile='
       if(!allowFullRewrite){
         const fingerprint=rejectedSourcePatchFingerprint(candidate);
         const rejected=fingerprint?rejectedPatchHistory.get(fingerprint):null;
-        if(rejected?.error){
+        // 단일 모션은 동일 실행 코드라도 누락된 근거 보고를 보완하면 독립 검증할 수 있다.
+        // 다른 소스 오류와 일반 작업의 중복 차단은 그대로 유지한다.
+        const motionEvidenceRepair=singleMotionWorkUnit&&/^SINGLE_MOTION_(?:DEPTH_EVIDENCE_REQUIRED|UNGROUNDED_DEPTH|PRESERVATION_NOT_BOUND)/.test(clean(rejected?.error?.message));
+        if(rejected?.error&&!motionEvidenceRepair){
           console.log('VIBE2_REPEAT_REJECTED_PATCH_SKIP_QA='+attempt+':fingerprint='+fingerprint.slice(0,16));
           throw new Error(clean(rejected.error.message)||'REPEATED_REJECTED_SOURCE_PATCH');
         }
@@ -9070,22 +9074,38 @@ export async function requestLocalModel(prompt,{model=DEFAULT_MODEL,responseFile
   if(images.length)throw new Error('GEMINI_IMAGE_INPUT_ADAPTER_NOT_VERIFIED');
   const key=clean(process.env.GEMINI_API_KEY);
   // [무료 충원] 제미나이 키 부재 시에도 이미 승인된 무료 모델이 있으면 기존 요청기에 위임한다.
-  // 아무 무료 모델도 없을 때는 종전과 동일하게 실패하며 유료/로컬 경로는 열지 않는다.
+  // 무료 외부 모델 미설정은 실제 인증 거부와 구분하며, 승인된 로컬 실행만 허용한다.
   const eligible=selectVibe59FreeExperts({department:specialistDepartment||'DEVELOPMENT',
     taskText:specialistTask||String(prompt).slice(0,1600),
     responsibleFiles:specialistFiles,env:{...process.env,GEMINI_API_KEY:key},
     includeUnconfigured:true});
-  if(!key&&!eligible.expertCandidates.some(row=>row.available))
-    throw Object.assign(new Error('GEMINI_API_KEY_MISSING_NO_LOCAL_FALLBACK'),
-      {vibe2InfrastructureFailure:true});
-  const {text}=await requestGeminiFreePair({
-    apiKey:key,
-    contents:[{role:'user',parts:[{text:String(prompt)}]}],
-    maxOutputTokens:maxPredict,timeoutMs,temperature,preferredRole:'CODE_REPAIR',
-    specialistDepartment:specialistDepartment||'DEVELOPMENT',
-    specialistTask:specialistTask||String(prompt).slice(0,1600),
-    specialistFiles,verifiedOutcomes
-  });
+  let text;
+  try {
+    if(!key&&!eligible.expertCandidates.some(row=>row.available))
+      throw Object.assign(new Error('GEMINI_API_KEY_MISSING_NO_LOCAL_FALLBACK'),
+        {vibe2InfrastructureFailure:true,vibe2FreeCapacityExhausted:true});
+    ({text}=await requestGeminiFreePair({
+      apiKey:key,
+      contents:[{role:'user',parts:[{text:String(prompt)}]}],
+      maxOutputTokens:maxPredict,timeoutMs,temperature,preferredRole:'CODE_REPAIR',
+      // 단일 모션은 기존 엄격한 후보 검증에 맞는 JSON 응답만 요청한다.
+      responseMimeType:completionMode==='JSON_SINGLE_MOTION'?'application/json':null,
+      specialistDepartment:specialistDepartment||'DEVELOPMENT',
+      specialistTask:specialistTask||String(prompt).slice(0,1600),
+      specialistFiles,verifiedOutcomes
+    }));
+  } catch(error) {
+    // 무료 공급자 고갈 시에만 승인된 동일 장비 모델을 사용한다.
+    // 인증·결제·콘텐츠 정책·권한 차단은 로컬 모델로 우회하지 않는다.
+    const localModel=clean(process.env.VIBE2_LOCAL_MODEL_ID);
+    const ownerApproved=clean(process.env.VIBE2_LOCAL_AI_OWNER_APPROVED).toLowerCase()==='true';
+    if(!ownerApproved||!localModel||error?.vibe2FreeCapacityExhausted!==true||error?.vibe2InfrastructureFailure!==true)throw error;
+    text=await requestVibe4LoopbackModel({
+      prompt,model:localModel,port:process.env.VIBE2_LOCAL_OLLAMA_PORT||11434,
+      maxPredict,contextWindow,timeoutMs,temperature,ownerApproved
+    });
+    console.log('VIBE2_SOURCE_PROVIDER_ACTUAL=LOCAL_OLLAMA;REASON=FREE_CAPACITY_UNAVAILABLE');
+  }
   if(rejectSourceControlTokens&&completionMode==='JSON_REPLACE_ONLY'&&(/no_think|think|```/i).test(text))
     throw new Error('ROBLOX_SOURCE_STRUCTURAL_CONTINUITY:MODEL_CONTROL_TOKEN:STREAM_OUTPUT');
   return text;
@@ -10110,8 +10130,9 @@ export async function runVibe2SourceWorker({cwd=process.cwd(),workOrderFile='.vi
   // [무모델] 인증된 외부 모델이 없더라도 위의 기존 결정론적 Web·진단·Roblox 수정은
   // 우선 검증한다. 실행 가능한 원본 변경이 없으면 AI 응답을 꾸며내지 않고 큐에 원인을 넘긴다.
   const noExternalModelAvailable=!specialistRoute.expertCandidates.some(row=>row.available);
+  const approvedLocalModelAvailable=clean(process.env.VIBE2_LOCAL_AI_OWNER_APPROVED).toLowerCase()==='true'&&Boolean(clean(process.env.VIBE2_LOCAL_MODEL_ID));
   if(!generated&&target==='roblox'
-    &&(clean(process.env.VIBE2_ROBLOX_NO_MODEL_ONLY).toLowerCase()==='true'||noExternalModelAvailable)
+    &&(clean(process.env.VIBE2_ROBLOX_NO_MODEL_ONLY).toLowerCase()==='true'||(noExternalModelAvailable&&!approvedLocalModelAvailable))
     &&!responseFile&&!(Array.isArray(responseFiles)&&responseFiles.some(Boolean))){
     const error=new Error('ROBLOX_NO_MODEL_SOURCE_REPAIR_UNAVAILABLE: verified responsible-source edit required; never fabricate or publish a model-free candidate');
     error.vibe2GenerationFailureClass='NO_MODEL_SOURCE_REPAIR_UNAVAILABLE';

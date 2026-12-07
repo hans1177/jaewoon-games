@@ -731,6 +731,23 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
         return (row.get("assetType") == "Model" and re.fullmatch(r"[1-9][0-9]*", asset_id) is not None
                 and row.get("usePermissionGranted") is True)
     outstanding = {asset: kind for asset, kind in targets.items() if not registered(asset, kind)}
+    # 공용 시설은 항구별 슬롯 수가 신규 원본 수가 아니다. 주요 도시 시장만 전용 원본도 확보한다.
+    from auto_placement_status import MAJOR_PORTS
+    shared_facility_slots = ("bld_well", "bld_market_stalls", "bld_mill")
+    shared_facility_deferred = 0
+    if culture_assets:
+        for port, assets in port_assets.items():
+            for slot in shared_facility_slots:
+                if slot == "bld_market_stalls" and port in MAJOR_PORTS:
+                    continue
+                asset = port + "_" + slot
+                if asset in assets and outstanding.get(asset) == "Town":
+                    outstanding.pop(asset)
+                    shared_facility_deferred += 1
+    if progress is not None:
+        progress["sharedFacilityPortSlotsDeferred"] = shared_facility_deferred
+        progress["sharedFacilitySourcePolicy"] = "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY"
+
     # 이미 존재하는 리그/동작은 중복 확보하지 않고, 미검사 원본은 검증 대기로 구분한다.
     motion_rows = []
     for name, sources in animal_motion.items():
@@ -909,8 +926,51 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
                                  else "PRIVATE_REGISTRATION_OR_EVIDENCE_PENDING")
                     else:
                         state = "SOURCE_PRESENT_REVIEW_REQUIRED" if source_present else "SOURCE_MISSING_OR_MOVED"
+                    # [제작 증빙 동기화] 기존 원본의 실제 해시가 일치할 때만 통과한
+                    # 제작 검사를 재사용한다. 실착용 승인이나 등록 권한은 생성하지 않는다.
+                    source_verified = False
+                    local_passes = []
+                    pending_checks = []
+                    if source_present and proof_present:
+                        try:
+                            outer = read_json(proof_path)
+                            proof = outer.get("dropboxOriginalProof", outer)
+                            size = os.path.getsize(original)
+                            if (28 <= size <= 20_000_000 and proof.get("projectOriginal") is True
+                                    and proof.get("license") == "PROJECT_ORIGINAL_ART"
+                                    and proof.get("source") == "owner-directed-original-resident-appearance"
+                                    and proof.get("ownerDirective") == "2026-11-30"
+                                    and proof.get("bytes") == size
+                                    and proof.get("sourceSha256") == record["sha256"]
+                                    and (proof is outer or outer.get("sha256") == record["sha256"])):
+                                with open(original, "rb") as handle:
+                                    data = handle.read()
+                                source_verified = (struct.unpack_from("<4sII", data) == (b"glTF", 2, size)
+                                    and hashlib.sha256(data).hexdigest() == record["sha256"]
+                                    and hashlib.sha1(("blob %d\0" % size).encode() + data).hexdigest() == proof.get("sourceGitBlobSha1"))
+                                if source_verified:
+                                    checks = proof.get("localChecks", {})
+                                    local_passes = sorted(k for k, val in checks.items()
+                                                          if val == "PASS" and k not in ("actualStudioR15Fit", "historicalFit", "visualQualityApproval"))
+                                    pending_checks = sorted(k for k, val in checks.items() if val != "PASS")
+                        except (OSError, ValueError, TypeError, AttributeError, struct.error):
+                            source_verified = False
+                            local_passes = []
+                            pending_checks = []
+                    if state == "PRIVATE_REGISTERED_UNBOUND":
+                        next_action = "PRIVATE_RUNTIME_AND_MOBILE_QA"
+                    elif state == "STATIC_ID_LINKED_RUNTIME_PENDING":
+                        next_action = "EXISTING_RUNTIME_QA"
+                    elif state == "SOURCE_PRESENT_REVIEW_REQUIRED" and source_verified and local_passes:
+                        next_action = "REUSE_PRODUCTION_CHECKS_REVIEW_REMAINING_ONLY"
+                    elif state == "SOURCE_PRESENT_REVIEW_REQUIRED":
+                        next_action = "RECONCILE_SOURCE_EVIDENCE"
+                    else:
+                        next_action = state
                     imported_rows.append({"assetKey": key, "state": state, "recordedSourceSha256": record["sha256"],
-                                          "sourcePresent": source_present, "proofPresent": proof_present})
+                                          "sourcePresent": source_present, "proofPresent": proof_present,
+                                          "sourceBytesVerified": source_verified, "productionChecksPassed": local_passes,
+                                          "recordedPendingChecks": pending_checks, "nextAction": next_action})
                 scan_state = "STATIC_LEDGER_SCAN"
             except (OSError, ValueError, KeyError, TypeError, AttributeError):
                 scan_state = "SCAN_ERROR"
@@ -928,7 +988,12 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
             "scanState": scan_state, "sourceCount": len(states),
             "withoutVerifiedStaticBinding": sum(state != "STATIC_ID_LINKED_RUNTIME_PENDING" for state in states),
             "states": {state: states.count(state) for state in sorted(set(states))},
-            "sourceBytesVerified": False, "nativeRuntimeVerified": False, "assets": imported_rows,
+            "sourceBytesVerified": bool(imported_rows) and all(row["sourceBytesVerified"] for row in imported_rows),
+            "verifiedSourceCount": sum(row["sourceBytesVerified"] for row in imported_rows),
+            "productionEvidenceReusableCount": sum(bool(row["productionChecksPassed"]) for row in imported_rows),
+            "nextActions": {action: sum(row["nextAction"] == action for row in imported_rows)
+                            for action in sorted({row["nextAction"] for row in imported_rows})},
+            "nativeRuntimeVerified": False, "assets": imported_rows,
         }
         print("MARE_RESIDENT_IMPORTED_BINDING", json.dumps({
             "scanState": scan_state, "sourceCount": len(states),
@@ -1322,6 +1387,10 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
         index_start = (slot * 3) % len(building_targets)
         targets = tuple((building_targets + building_targets)[index_start:index_start+min(3,len(building_targets))])
         print("MARE_BUILDING_DATASET_PRIORITY", ",".join(row[0] for row in targets))
+    if report.get("buildingSourceFocus"):
+        targets = tuple(row for row in targets if scene_targets.get(row[0]) == "Town")
+        if not targets:
+            return
     held_uids = set()
     held_hashes = set()
     for held_directory in (directory, town_directory):
@@ -2197,6 +2266,153 @@ def mesh2motion_motion_sources():
         "human/bow-pull-hold": ("75ddcc8a707994d179db836e6ed9b3ceb8bdecab", 56348),
         "human/hit-head": ("dfe8313f86be1b292957bf83c59820db3c4971fd", 60372),
         "human/hit-chest": ("bf6a7996badcd82aaa3bd36ceece4cca9f0fba86", 58792),
+        # [추가 종별 모션] 기존 확보 및 병합 대기 원본 제외.
+        "kaiju/attack": ("eee2c1a0d542bc26f82acec5ac4cbf924e45a29d", 59140),
+        "kaiju/death": ("ffe69897bcedaaf72df011377fe8af5f2f337f4f", 71696),
+        "kaiju/hit": ("2d06dbf0c1d754632856feb2b5a0f315cb1c43ed", 54872),
+        "kaiju/idle": ("d9d9b499b28ac2bfa63f72a4ee8ea0d5a060ea83", 60540),
+        "kaiju/roar": ("487696d9690b62f43cc8e3d197b2bc1179675dfd", 78936),
+        "kaiju/swim": ("b1e9ebf2dc998728a4705122944f198a2b455cce", 64744),
+        "kaiju/tail-attack": ("76729a9b251a1cd3070ce1f006d1913aa49b311a", 66372),
+        "kaiju/walk": ("3642bb00824d6e622375b71bfbe14a290b0e0720", 68468),
+        "shark/bite": ("0218c40ccd529e395716bc81d733053b2ce68129", 33288),
+        "shark/dead-floating": ("b45adbd73ca7952bb028e43b5ff292d9ea11733e", 31428),
+        "shark/hit": ("8dc99ad4a058b6b89af3cacc98252c6765d59b60", 29604),
+        "shark/idle": ("1a5ab01678af9cf886f5752a7e8341771faf7c25", 31548),
+        "shark/swim-vertical": ("e56ce94a0e1dadf8d118c5b5ccefb8b837b04dfb", 33904),
+        "snake/coiled": ("75d9b17d566840b04cf46f49747b7e3bfb1f356a", 30608),
+        "snake/death": ("c446c4f20cf79e089ffdfc53d24699acb28728be", 30140),
+        "snake/hit": ("a5935a62b5178110d99182adae1afe5297e91e66", 27804),
+        "snake/idle": ("862bc6fadf0ffcedff5c8ec20cd6a8552cd3c8af", 33272),
+        "spider/bite": ("a337e62f05c601556df8f876811aad10f6dcf35b", 51572),
+        "spider/eating": ("6fc259314bb7ab9cd51f413de70382eae0eef5e2", 57576),
+        "spider/hit": ("9c6ee5998f19bc40a52a6cc04d2314f6d6224e80", 49832),
+        "spider/idle": ("29757e8063ad1f9062f4c7d2b02098ee5f259241", 62652),
+        "spider/threat-display": ("f226140a45dbb3565a03078d5749bdceaadb171d", 62232),
+        # [주민 생활·휴식]
+        "human/consume": ("738d97420f0b294f5be8a7aa3054d48aae8890ec", 63132),
+        "human/kneel": ("6bb1e41a407754c8a904f6340965b98ae08cc5bc", 64708),
+        "human/laytoidle": ("021040c4a4388aef9c12842aa3537119599c4b9c", 67652),
+        "human/sleeping": ("320c35e5f2f46af59d09b30fb43a4653973f4c3f", 58340),
+        "human/sit-ground-idle": ("9b4cd56cc3a0834e815da8e30dc0621d028e2728", 60444),
+        "human/sitting-enter": ("3e54fe61b484dcc2e18ef3c241276f92c8b76acc", 69792),
+        "human/sitting-exit": ("29de0b6a2bbc374d7b0c985f18488f6dbeff58bb", 66940),
+        "human/sitting-idle": ("4a144b4496ac9db7de4ee72ca0d689ffae6b7e30", 59580),
+        "human/pickup-table": ("df988ead47299ede8e5291994912943d45251b44", 59980),
+        "human/open-door": ("49a574af1bf52dd60e1f58d76c51695ec221f273", 74556),
+        "human/knock": ("6b8b63e2e5721caa470a1a32a37e9554313277c8", 62616),
+        "human/interact": ("5bbe10c2b534fbee6e26b050389e80da9b6d05d8", 62060),
+        "human/push": ("2963dc37718486496476fbf6019058c91eabb6cd", 66512),
+        "human/shovel-dig": ("f64ad60e499edea084eebe58b9507a8a153a8ae8", 67600),
+        # [주민 교류·감정]
+        "human/angry": ("e370dcd66e413df3c8a0e9b1a3aa8755d56ac8fa", 59040),
+        "human/bow": ("35e20151e67fd833ec29bb91d61821cf0907ee5f", 60292),
+        "human/clapping": ("3acceec5556502dffad90a774602a16e8b37d270", 61608),
+        "human/confused": ("d31c51cf64caa012354e148e8f2ac6676d867f62", 68444),
+        "human/dizzy": ("e489ea995dcc94860537e79e218bb74ba1cef7fd", 62984),
+        "human/greeting": ("866d4d5eb1d1ffd21705fb4514d5dd94f9581b98", 74420),
+        "human/head-nod": ("c08a26dab316d007855878712cb8ca4654824e36", 56680),
+        "human/idle-foldarms": ("ff918d2ddbd4b2c23507e4aabdd787c3acf71056", 60384),
+        "human/idle-listening": ("af33a7e11ef4b17e2d5057809c5f57b62c547360", 60600),
+        "human/reject": ("c99d757b5195214b4126959d1f563050e59b7831", 69380),
+        "human/shiver": ("4e09cd06252247e5655d940e2714c5b7bc05148a", 56928),
+        "human/sit-ground-crying": ("ad0bedfd85f2e69cd40eb36c2ca9b57c4a6e95dd", 60004),
+        "human/sitting-talking": ("130d0ff4cd811f41d3912e472d6f3f8092e733b0", 69964),
+        "human/sitting-writing": ("65dc839ba97479e2ab32f0b5179b6e433f319d02", 60896),
+        "human/tired-hunched": ("0cc54b2fd403c48ae8efd906dd1d7151be4e6d3e", 58672),
+        "human/tired-kneeling": ("c8825ab5baa466b5626811d0442fda1c42b8b0c0", 59016),
+        "human/yes": ("a414b008d5e5a9aead92bd3f1deca2d58cc4c0a2", 63532),
+        "human/victory-fist-pump": ("7e1befe0ed29a48e19fab64cb2fd7c33ced9d8e4", 66484),
+        # [주민 직업·취미]
+        "human/idle-lantern": ("3b929fd2efcf7a7137ad8a474117fa0d211f5909", 61264),
+        "human/idle-torch": ("b3642020b38bbba5e7396fbb0aab92fb07b12d49", 61148),
+        "human/drumming": ("2f1425469a29b9d7930aaecd60572a3504c96a8f", 65516),
+        "human/guitar-playing": ("45acb52291190681f4cd4d81289345606b1e6b94", 70188),
+        "human/singing": ("501cdde65956bdaad89fc72324f7b6830b39b8ce", 70568),
+        "human/dance-simple": ("8ad06eb158315badf7582e1ab3d3a8b51bd003cd", 60148),
+        "human/dance-arm-pump": ("ed063c2299786ff8e8cad89a1ea5de9b3a31fc18", 63360),
+        "human/dance-charleston": ("cebd6a68a16a53fca7654e33e54c06b13a7cd1ae", 63876),
+        "human/dance-body-roll": ("bb6c3a6d0a45e13dd17e4e4543832b277a7c208e", 94392),
+        "human/dance-reach-hip": ("b37c36137a0320c46aef1b0edd498e97188f5d96", 74376),
+        "human/pray": ("8eb785d0369bb27551723af281769ee4f4fc8c0b", 58340),
+        "human/rope-pull": ("1572dad124bd17c78b93f6e2491c8e0ec45756c9", 62748),
+        "human/mount-idle": ("d06ba3162c0aa9059786f6e2b330f06b52ebc3a8", 56324),
+        # [주민 이동·상태]
+        "human/idle-a": ("accbff27c1f92f08d322bb6cb951cae0278fb1c7", 61684),
+        "human/idle-subtle": ("0a163dc71ec71ec94f7efc461d27b631480f564f", 60440),
+        "human/idle-hurt": ("afb0d802d22459ec971a881b2e4787da2fcd8359", 62908),
+        "human/idle-shakeoff": ("1ef7453ecdee800aa9625453a58318d9231f218f", 62420),
+        "human/crawl": ("1c36d2335ada9d79380b6d5e0e6763cc42246484", 63844),
+        "human/crouch-idle": ("68fb2a5e7e981e0ec2d683bee1f169464788bf73", 66396),
+        "human/jog": ("8c9913fc04ccb1de5b20cd00aefb543ee7d7dc62", 59744),
+        "human/run-female": ("bc11a49e4c38d18ef5a3e5fb7d834f2244fad7ad", 58912),
+        "human/walk-backwards": ("9665be8cb78a283cc1c9fc8da22e1617a134bfea", 60316),
+        "human/walk-cautious": ("631059484641dc63e2ce92216fc13ed5238b7f3b", 70720),
+        "human/walk-female": ("c9141162ea7ca2a3a7fa56f433949b9aa1b17ecc", 64944),
+        "human/walk-formal": ("b744f8fb9a0fe1feb00cd6f6793b79ce8ef5d010", 61740),
+        "human/walk-happy": ("fa53db3f9bfa0c16db25f4d34ae9292d12dd9599", 60012),
+        "human/walk-injured": ("43cb0ba834e27ed78b61c0271f2a46821fedbbaf", 65016),
+        "human/walk-large": ("d264db02884148c1d912f6e1ceac92bd778b7564", 61768),
+        "human/walk-relaxed": ("45e996baa83b5840732aa5ce094ca97cc413ae33", 61260),
+        "human/walk-stealth": ("be8a85411fc87117ffafa5a9f7e88fc92575b59f", 60724),
+        "human/swim-2": ("eda6cdb9340c74b929d231907aeb5f0a10ad1384", 60576),
+        "human/swim-fwd": ("78a2479edade333e0172f7a4778c9f09c2cb7d10", 60836),
+        "human/swim-idle": ("3e40a5f0233080759822a13798dcf74ce09a20d4", 73028),
+        "human/ladder-idle": ("8df07e8afa15a5547dc5cdf65253f3d674d0113d", 61064),
+        "human/ledge-climb-up": ("91070be359e7488b0723f0ece9d0217a6520e9b8", 72172),
+        "human/ledge-hang": ("24a7b8a3c6758b35a4ca7069ca9b1f685d72ee67", 64932),
+        "human/climb-pipe": ("bb654f01aaf3cf6f96038ce6c520130747b730bd", 62920),
+        "human/rope-hang": ("a9766925481c26ad05e017d96d223d6ad773fabc", 62712),
+        "human/rope-swing": ("366f453e6d7101e8ba6d587dcfd187eef02e528e", 62200),
+        # [몬스터 언데드]
+        "human/zombie-idle-2": ("a85f3a9b050c15246dda5e2ebf72d0d0bff55133", 68048),
+        "human/zombie-idle": ("830f0d586df2ebe787331f17e1049cd22899bc95", 63644),
+        "human/zombie-rise": ("d7b6384966fe10311f38ecdf4489b2a9020b15c5", 69740),
+        "human/zombie-run": ("1c0183041409cb62ac9deb968672c45907e327e2", 61552),
+        "human/zombie-scratch": ("1b5b799df7798a47438818c70907b72b8f0a6de0", 67732),
+        "human/zombie-walk-2": ("0beb638850a929779cac250144b30b7474cd14ff", 66840),
+        "human/zombie-walk-3": ("04069b1e38a7157f5c711d13c688dc661a52be31", 64200),
+        "human/zombie-walk": ("10b626549f8abb45facb2e1d465cab914bdb668f", 61220),
+        "human/zombie-yell": ("925582f35ad3018303fff20a56b6aefe862d5205", 82892),
+        # [몬스터 인간형 몬스터 전투·이동]
+        "human/backflip": ("4c4312816bc1cf621341334e5f84679682dbaaf2", 64276),
+        "human/death-c": ("fda6c3a4b8156082d5d42fc892513982075cc7e0", 68596),
+        "human/death-d": ("fcb72562e356ca483f3d9565132bea6ab08c4854", 77876),
+        "human/fighting-idle": ("91be53822cc3faf143982b08736e1ea80dcfffd5", 61296),
+        "human/flying-forward-super": ("229b3cd0b8daff202a802b72a730ad9317b3ff9a", 58476),
+        "human/flying-forward": ("89847aef6f253ccb0a46ae259d16d37ff262e9db", 57936),
+        "human/freefall": ("ccdd696ceb7a9569749b9542af915036f5cee87e", 61552),
+        "human/glide": ("7bb3dc8d27e6fa44c840c31b064cf98632922d7f", 58404),
+        "human/idle-shield-break": ("e3c1f5147a699f023db4a4dc80069bba5c3692d1", 59976),
+        "human/jump-air": ("542492dd221f3ba5cc0e3a47c7a328f5a682f267", 62592),
+        "human/jump-land": ("f81e2e6d66ccd8bb2193107326a102ba416e9039", 65496),
+        "human/jump-start": ("03af0dc204899e564593f45cba0dfd38e44fc775", 65416),
+        "human/land-three-point": ("172ed4f0287218f9828ccb2ca40e859ce1afd9e0", 64568),
+        "human/levitate-idle": ("49ec1e2767de1975a6a77ea13be97331cff94795", 61712),
+        "human/melee-hook-rec": ("3b347d48d518bb117e4d1859cdfd4337c507de14", 58244),
+        "human/melee-hook": ("d0dd1af435e577d7cb777ef18ed2cbb5da089cc0", 58356),
+        "human/power-up": ("614ff24dfa08c841ce1781f06a35aea064f062ed", 58324),
+        "human/punch-jab": ("152d0ca6112fb59cd2110f8ddea6466e06b35eaf", 59828),
+        "human/roll": ("0ccfc90069522e77c22008b7e9def666c9d3b4e2", 71752),
+        "human/slide-exit": ("11ee9d514e9c3c229e1d868e2e2341edad443668", 59644),
+        "human/slide-start": ("605d5b1176954b158d8ceee15ebd0ef382bb2a0c", 60212),
+        "human/slide": ("46c43d15e3813390d1185d3a222348e1a747d128", 66416),
+        "human/sword-attack-air-vertical": ("609f04bde3e0cdfd1ac843e22c1b00afbcf2e97f", 61800),
+        "human/two-hand-blast": ("157a205363767c6b839a4dfd00f7ccc8d1299e60", 57908),
+        "human/weapon-block": ("1c53fd15c4a597328913ba3394477ba5bcf12b7d", 63204),
+        "human/weapon-draw": ("280fdbf88767ded859f68ec0df37a4ed21784ecd", 61504),
+        # [몬스터 야수·절지동물]
+        "fox/bark": ("4e26ba216a4c8fd66230c328e75dd35dc2c93235", 51844),
+        "fox/fall": ("b22478b07a8a67047e871ff21af33fad5dcab6e4", 48936),
+        "fox/fetch": ("d54a467323924119805fcb67a2881e1985d54583", 52456),
+        "fox/flip": ("8e5201215ae0d87fdd5c70b3f03114788b41a04e", 64572),
+        "fox/idle": ("2d0ef965b22d226aef5fe1f0043fc22b8bb0a50b", 51788),
+        "fox/scratch-ear": ("a098cbb0ad0d7c06e6e425ce9bc0de70f4b14425", 59048),
+        "fox/shake-off": ("2a8b45e409694d9a3d37f9e94d456fbc313971ee", 64952),
+        "fox/trot": ("8b7733854feabb43751d68672adcb8686b7e2807", 50396),
+        "horse/lay-to-idle": ("3f0def880e0f425c59ba47a67315eb846a44317b", 65044),
+        "horse/sleep": ("535de166972a1e1f91a4bd960d4946b23abc4192", 49628),
+        "spider/death-2": ("4367bb1cc1373ce934f3dad82254bc7bb918810b", 51312),
     }
 
 
@@ -2472,8 +2688,19 @@ def animal_source_practice():
     report["newOriginals"] = []
     report["downloadAttempts"] = restore_attempts
     report["publisherSearchState"] = "NOT_REQUESTED"
-    # 정기 원본 수집에서 모션에 최대 한 자리 예약. 기존 전 분야 총 3건 상한 유지.
-    if report["downloadAttempts"] < 3 and any(arg.startswith("--source-only-report=") for arg in sys.argv):
+    # 오너 건축물 우선 수급: 실제 지시서의 미등록 건축 슬롯이 남으면 정기 원본 수집을 건축에 집중한다.
+    report["portImplementation"] = {}
+    report["battleImplementation"] = {}
+    scene_targets = scene_source_targets(registry, report["portImplementation"], report["battleImplementation"])
+    source_only = any(arg.startswith("--source-only-report=") for arg in sys.argv)
+    building_focus = source_only and any(kind == "Town" and re.search(
+        r"_(?:house_[123]|landmark_(?:base|full)|bld_[a-z0-9_]+|(?:trade|tavern|scholar|bank|guild|diplomacy|harbor)_[123]|signature_[123]|workshop_[a-z0-9_]+)$", key)
+        for key, kind in scene_targets.items())
+    report["buildingSourceFocus"] = building_focus
+    if building_focus:
+        print("MARE_BUILDING_PRIORITY_MOTION_DOWNLOAD_DEFERRED")
+    # 건축 부족분이 없으면 기존 모션 순환 수집을 재개한다. 전체 3건 상한은 유지한다.
+    if report["downloadAttempts"] < 3 and source_only and not building_focus:
         import http.client
         import time
         motion_key = None
@@ -2557,10 +2784,7 @@ def animal_source_practice():
                 struct.error, http.client.HTTPException, subprocess.SubprocessError):
             report["rejected"].append({"name":motion_key or "mesh2motion","state":"PINNED_MOTION_SOURCE_RETRY"})
             print("MARE_MESH2MOTION_SOURCE_RETRY",motion_key or "inventory")
-    # 일반 자산 등록이나 5분 원본 탐색에서도 같은 지시서 장부를 갱신한다.
-    report["portImplementation"] = {}
-    report["battleImplementation"] = {}
-    scene_targets = scene_source_targets(registry, report["portImplementation"], report["battleImplementation"])
+    # 일반 자산 등록이나 5분 원본 탐색에서도 앞서 읽은 같은 지시서 장부를 사용한다.
     studio_priority = set()
     studio_file = next((arg.split("=", 1)[1] for arg in sys.argv if arg.startswith("--studio-report=")), "")
     studio_run = next((arg.split("=", 1)[1] for arg in sys.argv if arg.startswith("--studio-run=")), "")
@@ -2798,7 +3022,19 @@ def animal_source_practice():
             continue
         match = re.fullmatch(r"[a-z0-9_]+_bld_([a-z0-9_]+)", asset)
         if match and match.group(1) not in ("house", "building", "tower", "wall", "gate"):
-            role_targets.setdefault(match.group(1), []).append(asset)
+            role = match.group(1)
+            # 제작자 이름의 정확한 시설 동의어만 원본 가공 후보로 사용한다.
+            aliases = {"well": ("water_well", "village_well", "covered_well"),
+                       "market_stalls": ("market_stall", "market_stand"),
+                       "mill": ("grain_mill", "flour_mill", "windmill", "watermill")}
+            for name in (role, *aliases.get(role, ())):
+                role_targets.setdefault(name, []).append(asset)
+        workshop = re.fullmatch(r"[a-z0-9_]+_workshop_([a-z0-9_]+)", asset)
+        if workshop:
+            goods = workshop.group(1)
+            # 특산품 이름이 일치하는 공방만 검색한다. 일반 주택/공방은 대용하지 않는다.
+            for name in ("workshop_" + goods, goods + "_workshop"):
+                role_targets.setdefault(name, []).append(asset)
     # [자연 부품] 완성 지시서 ID와 제작자 부품명은 다르다. 실제 지시서 본문의 역할만 연결한다.
     # 공통 프롬프트(재질·출처 설명)는 검색에서 제외하고 지역 전용 모델로 승인하지 않는다.
     component_patterns = {
@@ -2908,9 +3144,9 @@ def animal_source_practice():
         if not options:
             continue
         common_options = [asset for asset in options if asset in common_missing]
-        # 공유 원본 후보를 우선 확보하되 매 회차 전체 분야 순환과 3건 상한을 유지한다.
+        # 공용 원본 우선. 실측 누락 항구는 공용 원본이 없는 다른 역할에 우선권을 준다.
         observed_options = [asset for asset in options if asset in studio_priority]
-        options = observed_options or common_options or options
+        options = common_options or observed_options or options
         target = options[slot % len(options)]
         scene_catalog[target] = {**entry, "matchMode": ("BRIEF_SCENE_COMPONENT_CANDIDATE_ONLY" if is_component
                                                         else "BRIEF_BUILDING_ROLE_CANDIDATE_ONLY"),
@@ -2970,9 +3206,9 @@ def animal_source_practice():
     # 건축 후보가 있으면 해당 회차의 다운로드를 실제 건물부터 채운다.
     building_picks = [(scene, name) for scene, name in primary + extra
                       if scene and scene_targets.get(name) == "Town"
-                      and re.search(r"_(?:house_[123]|landmark_(?:base|full)|bld_(?:warehouse|tavern|trade|bank|guild|scholar|shipyard|harbor|mill))$", name)
+                      and re.search(r"_(?:house_[123]|landmark_(?:base|full)|bld_(?:warehouse|tavern|trade|bank|guild|scholar|shipyard|harbor|well|market_stalls|mill|bakery|smithy|carpenter|pottery|textile)|workshop_[a-z0-9_]+)$", name)
                       and scene_catalog[name].get("matchMode") != "BRIEF_SCENE_COMPONENT_CANDIDATE_ONLY"]
-    if building_picks:
+    if building_picks or building_focus:
         primary = sorted(building_picks, key=lambda pair: 0 if pair[1] in common_missing else 1)
         extra = []
     # 같은 제작자 원본으로 다운로드 한도를 중복 소비하지 않는다.
@@ -3129,6 +3365,85 @@ def materialize_animal_review_member(data, filename, target, member, dest):
 
 
 def render_animal_review_candidates(report, out):
+    # 제작 항구 GLB도 기존 장면 후보 장부·렌더 자리에서 검수한다.
+    if os.path.abspath(root) == os.path.abspath("roblox-games/mare-essentia"):
+        from dropbox_inbox import check_model_proof, blob_sha, MAX_PROOF
+        registry = read_json(os.path.join(root, "assets-registered.json"))["assets"]
+        ports = os.path.join(root, "docs", "ports")
+        port_docs = sorted((f[:-3] for f in os.listdir(ports)
+                            if re.fullmatch(r"[a-z0-9_]+\.md", f)), key=len, reverse=True)
+        groups = {}
+        for folder in ("inbox-hold", "inbox"):
+            directory = os.path.join(root, "assets", folder, "Town")
+            if not os.path.isdir(directory) or os.path.realpath(directory) != os.path.abspath(directory):
+                continue
+            for fn in sorted(os.listdir(directory)):
+                if re.fullmatch(r"[a-z0-9_]+\.glb", fn):
+                    groups.setdefault(fn, []).append(os.path.join(directory, fn))
+        scenes = report.setdefault("sceneCandidates", [])
+        scenes[:] = [row for row in scenes if row.get("derivedPortModel") is not True]
+        for fn, sources in sorted(groups.items()):
+            name = fn[:-4]
+            key = "Town/" + name
+            if registry.get(key, {}).get("assetId"):
+                continue
+            port = next((v for v in port_docs if name.startswith(v + "_")), None)
+            if not port:
+                continue
+            brief_path = os.path.join(ports, port + ".md")
+            try:
+                with open(brief_path, "rb") as handle:
+                    brief = handle.read()
+                if not re.search(r"(?m)^#### " + chr(96) + re.escape(name) + chr(96) + r"(?:\s|$)", brief.decode("utf-8")):
+                    continue
+                source = sources[0]
+                proof_path = source + ".license.json"
+                if any(os.path.realpath(v) != os.path.abspath(v) for v in (source, proof_path, brief_path)):
+                    continue
+                if not 28 <= os.path.getsize(source) <= 5_000_000:
+                    continue
+                with open(source, "rb") as handle:
+                    data = handle.read(5_000_001)
+                with open(proof_path, "rb") as handle:
+                    raw = handle.read(MAX_PROOF + 1)
+                proof = json.loads(raw)
+                if (proof.get("derived") is not True or proof.get("refinementVersion")
+                        or proof.get("registrationStatus") in ("HOLD_VISUAL_FIT_QA", "BLOCKED")):
+                    continue
+                # 보관/입고의 같은 이름 원본이 다르면 임의 선택 금지.
+                conflict = False
+                for other in sources[1:]:
+                    with open(other, "rb") as handle:
+                        other_data = handle.read(5_000_001)
+                    with open(other + ".license.json", "rb") as handle:
+                        other_proof = handle.read(MAX_PROOF + 1)
+                    if other_data != data or other_proof != raw:
+                        conflict = True
+                if conflict:
+                    continue
+                if any(subprocess.check_output(["git", "rev-parse", "HEAD:" + file],
+                                               text=True, timeout=20, stderr=subprocess.DEVNULL).strip() != blob_sha(payload)
+                       for file, payload in ((source, data), (proof_path, raw), (brief_path, brief))):
+                    continue
+                checked, reason = check_model_proof("Town", fn, data, raw, transfer_only=True)
+                if not checked or reason:
+                    continue
+                digest = hashlib.sha256(data).hexdigest()
+                if any(v.get("sourceSha256") == digest and k != key for k, v in registry.items()):
+                    continue
+                geometry = inspect_held_animal_glb(data)
+            except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, struct.error, subprocess.SubprocessError):
+                continue
+            scenes.append({"name": name, "sceneKind": "Town", "targets": [key], "source": source,
+                           "directModel": True, "derivedPortModel": True,
+                           "sourceProofSha256": hashlib.sha256(raw).hexdigest(),
+                           "portBriefPath": brief_path, "portBriefSha256": hashlib.sha256(brief).hexdigest(),
+                           "modelMembers": [{"member": fn, "format": "GLB", "bytes": len(data), "sha256": digest}],
+                           "sourceSha256": digest, "bytes": len(data), "license": proof["license"],
+                           "sourceUrl": proof["source"], "geometry": geometry,
+                           "regionalAdaptationRequired": False, "sourceProvenanceVerified": True,
+                           "visualQualityApproved": False, "registrationApproved": False,
+                           "actualRobloxRuntimeVerified": False, "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING"})
     candidates = [row for row in report["candidates"] + report.get("sceneCandidates", []) if row.get("modelMembers")]
     # 기존 메인 장부의 동일 원본 관찰만 순환 우선순위에 사용한다. 승인이나 현재 렌더 증거로 승격하지 않는다.
     last = {}
@@ -3146,10 +3461,10 @@ def render_animal_review_candidates(report, out):
         last = {}
     if not isinstance(last, dict):
         last = {}
-    prior = {(r.get("sceneKind"), r.get("name"), r.get("sourceSha256"), tuple(m.get("sha256") for m in r.get("modelMembers", []))): r
+    prior = {(r.get("sceneKind"), r.get("name"), r.get("sourceSha256"), r.get("sourceProofSha256"), r.get("portBriefSha256"), tuple(m.get("sha256") for m in r.get("modelMembers", []))): r
              for r in previous if isinstance(r, dict)}
     for row in candidates:
-        identity = (row.get("sceneKind"), row["name"], row["sourceSha256"], tuple(m["sha256"] for m in row["modelMembers"]))
+        identity = (row.get("sceneKind"), row["name"], row["sourceSha256"], row.get("sourceProofSha256"), row.get("portBriefSha256"), tuple(m["sha256"] for m in row["modelMembers"]))
         old = prior.get(identity, {})
         # 동일 원본의 최근 렌더·수리 결과는 이력으로만 보존한다.
         # 현재 실행의 sourcePreview/qualityCandidate는 실제 신규 파일 검증에서만 채운다.
@@ -3198,7 +3513,12 @@ def render_animal_review_candidates(report, out):
                     and approval.get("sourceSha256") == row["sourceSha256"] == observation.get("sourceMemberSha256")
                     and row.get("targets") == [approval.get("targetAssetKey")]
                     and approval.get("targetAssetKey") == observation.get("targetAssetKey")
-                    and all(approval.get(k) == observation.get(k) for k in ("sourceRevision", "frameSha256", "responseSha256"))):
+                    and all(approval.get(k) == observation.get(k) for k in ("sourceRevision", "frameSha256", "responseSha256"))
+                    and (row.get("derivedPortModel") is not True or
+                         (approval.get("derivedPortModel") is True and approval.get("historicalFit") is True
+                          and approval.get("visualQuality") is True and str(approval.get("provider", "")).startswith("local:")
+                          and all(approval.get(k) == row.get(k) == observation.get(k)
+                                  for k in ("sourceProofSha256", "portBriefSha256", "portBriefPath"))))):
                 row["sourceVisualContentReview"] = approval
         # 이전 개선 비교는 기록만 보존하고 현재 파일/렌더 또는 승인으로 사용하지 않는다.
         previous_quality = old.get("qualityCandidate", {})
@@ -3326,7 +3646,8 @@ def render_animal_review_candidates(report, out):
                        or (row.get("regionalAdaptationRequired") is not True
                            and row.get("sourceProvenanceVerified") is True))]
     # 실제 등록에 가까운 완성품을 먼저 검수하되 지역 부품도 기존 순환에서 관찰한다.
-    pending_scenes.sort(key=lambda row: (row.get("regionalAdaptationRequired") is True,
+    pending_scenes.sort(key=lambda row: (row.get("derivedPortModel") is not True,
+                                        row.get("regionalAdaptationRequired") is True,
                                         row.get("sourceProvenanceVerified") is not True))
     pending_scene = next(iter(pending_scenes), None)
     if pending_scene is not None:

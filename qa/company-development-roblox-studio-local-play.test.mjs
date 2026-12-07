@@ -4730,6 +4730,14 @@ test('Mare goods/menu asset replacement requires verified Image uploads with ato
   assert.match(uploader,/const previousTypeAssets = new Map\(\)/);
   assert.match(uploader,/previousTypeAssets\.set\(item\.kind \+ '\/' \+ item\.name, \{\.\.\.row\}\)/);
   assert.match(uploader,/const replacementUnverified = \[\.\.\.previousTypeAssets\]/);
+  // 공용 CC0 입자 두 종은 승인·원본 해시가 같은 기존 ID만 사용하며 권한 전 바인딩 금지.
+  const assetWorkflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
+  const sourceCheckout=assetWorkflow.split('id: source_checkout')[1].split('- name: Resolve source preview changes')[0];
+  assert.match(sourceCheckout,/sparse-checkout: \|[\s\S]*?^\s+assets\/roblox\/common-vfx-v1$/m);
+  assert.match(uploader,/MARE_SHARED_VFX_RECEIPT_INVALID/);
+  assert.match(uploader,/receipt\.importedSourceHash !== sourceSha256/);
+  assert.match(uploader,/MARE_SHARED_VFX_PERMISSION_PENDING/);
+  assert.ok(uploader.includes("|| /^Menu\\/vfx_(?:smoke|light)$/.test(k)) || v.usePermissionGranted === true"));
   assert.match(uploader,/current\?\.usePermissionGranted !== true/);
   assert.match(uploader,/expectedType === 'Model' && current\.sourceSha256 === previous\.sourceSha256/);
   assert.match(uploader,/if \(failures\.length && previousTypeAssets\.size\)/);
