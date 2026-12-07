@@ -2094,10 +2094,18 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 								surface.Color = surface.Color:Lerp(dye:Lerp(Color3.new(1, 1, 1), 0.70), 0.75)
 							end
 						end
-					elseif string.sub(assetName, 1, 4) == "acc_" and assetName ~= "acc_pearl_hairpin"
-						and assetName ~= "acc_guild_badge" then
+					elseif paleOutfitSurface and (assetName == "acc_ribbon_bow" or assetName == "acc_sailor_headband"
+						or assetName == "acc_feather_hat") then
+						-- [장신구 원본 보존] 밝은 중립 배율의 확인된 직물만 개인색을 반영한다.
+						-- 깃털·금속·가죽·진주 및 소재가 불명확한 원본 PBR은 그대로 둔다.
+						local name = part.Name:lower()
+						local fixedTrim = name:find("feather", 1, true) or name:find("metal", 1, true)
+							or name:find("buckle", 1, true) or name:find("button", 1, true)
+							or name:find("stud", 1, true) or name:find("rivet", 1, true)
+							or name:find("pearl", 1, true) or name:find("leather", 1, true)
 						local accent = model:GetAttribute("NpcAccentTint")
-						if typeof(accent) == "Color3" then
+						if not fixedTrim and part.Material == Enum.Material.Fabric
+							and part.MaterialVariant == "" and typeof(accent) == "Color3" then
 							surface.Color = surface.Color:Lerp(accent:Lerp(Color3.new(1, 1, 1), 0.5), 0.28)
 						end
 					end
