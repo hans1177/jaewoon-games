@@ -3365,6 +3365,85 @@ def materialize_animal_review_member(data, filename, target, member, dest):
 
 
 def render_animal_review_candidates(report, out):
+    # 제작 항구 GLB도 기존 장면 후보 장부·렌더 자리에서 검수한다.
+    if os.path.abspath(root) == os.path.abspath("roblox-games/mare-essentia"):
+        from dropbox_inbox import check_model_proof, blob_sha, MAX_PROOF
+        registry = read_json(os.path.join(root, "assets-registered.json"))["assets"]
+        ports = os.path.join(root, "docs", "ports")
+        port_docs = sorted((f[:-3] for f in os.listdir(ports)
+                            if re.fullmatch(r"[a-z0-9_]+\.md", f)), key=len, reverse=True)
+        groups = {}
+        for folder in ("inbox-hold", "inbox"):
+            directory = os.path.join(root, "assets", folder, "Town")
+            if not os.path.isdir(directory) or os.path.realpath(directory) != os.path.abspath(directory):
+                continue
+            for fn in sorted(os.listdir(directory)):
+                if re.fullmatch(r"[a-z0-9_]+\.glb", fn):
+                    groups.setdefault(fn, []).append(os.path.join(directory, fn))
+        scenes = report.setdefault("sceneCandidates", [])
+        scenes[:] = [row for row in scenes if row.get("derivedPortModel") is not True]
+        for fn, sources in sorted(groups.items()):
+            name = fn[:-4]
+            key = "Town/" + name
+            if registry.get(key, {}).get("assetId"):
+                continue
+            port = next((v for v in port_docs if name.startswith(v + "_")), None)
+            if not port:
+                continue
+            brief_path = os.path.join(ports, port + ".md")
+            try:
+                with open(brief_path, "rb") as handle:
+                    brief = handle.read()
+                if not re.search(r"(?m)^#### " + chr(96) + re.escape(name) + chr(96) + r"(?:\s|$)", brief.decode("utf-8")):
+                    continue
+                source = sources[0]
+                proof_path = source + ".license.json"
+                if any(os.path.realpath(v) != os.path.abspath(v) for v in (source, proof_path, brief_path)):
+                    continue
+                if not 28 <= os.path.getsize(source) <= 5_000_000:
+                    continue
+                with open(source, "rb") as handle:
+                    data = handle.read(5_000_001)
+                with open(proof_path, "rb") as handle:
+                    raw = handle.read(MAX_PROOF + 1)
+                proof = json.loads(raw)
+                if (proof.get("derived") is not True or proof.get("refinementVersion")
+                        or proof.get("registrationStatus") in ("HOLD_VISUAL_FIT_QA", "BLOCKED")):
+                    continue
+                # 보관/입고의 같은 이름 원본이 다르면 임의 선택 금지.
+                conflict = False
+                for other in sources[1:]:
+                    with open(other, "rb") as handle:
+                        other_data = handle.read(5_000_001)
+                    with open(other + ".license.json", "rb") as handle:
+                        other_proof = handle.read(MAX_PROOF + 1)
+                    if other_data != data or other_proof != raw:
+                        conflict = True
+                if conflict:
+                    continue
+                if any(subprocess.check_output(["git", "rev-parse", "HEAD:" + file],
+                                               text=True, timeout=20, stderr=subprocess.DEVNULL).strip() != blob_sha(payload)
+                       for file, payload in ((source, data), (proof_path, raw), (brief_path, brief))):
+                    continue
+                checked, reason = check_model_proof("Town", fn, data, raw, transfer_only=True)
+                if not checked or reason:
+                    continue
+                digest = hashlib.sha256(data).hexdigest()
+                if any(v.get("sourceSha256") == digest and k != key for k, v in registry.items()):
+                    continue
+                geometry = inspect_held_animal_glb(data)
+            except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, struct.error, subprocess.SubprocessError):
+                continue
+            scenes.append({"name": name, "sceneKind": "Town", "targets": [key], "source": source,
+                           "directModel": True, "derivedPortModel": True,
+                           "sourceProofSha256": hashlib.sha256(raw).hexdigest(),
+                           "portBriefPath": brief_path, "portBriefSha256": hashlib.sha256(brief).hexdigest(),
+                           "modelMembers": [{"member": fn, "format": "GLB", "bytes": len(data), "sha256": digest}],
+                           "sourceSha256": digest, "bytes": len(data), "license": proof["license"],
+                           "sourceUrl": proof["source"], "geometry": geometry,
+                           "regionalAdaptationRequired": False, "sourceProvenanceVerified": True,
+                           "visualQualityApproved": False, "registrationApproved": False,
+                           "actualRobloxRuntimeVerified": False, "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING"})
     candidates = [row for row in report["candidates"] + report.get("sceneCandidates", []) if row.get("modelMembers")]
     # 기존 메인 장부의 동일 원본 관찰만 순환 우선순위에 사용한다. 승인이나 현재 렌더 증거로 승격하지 않는다.
     last = {}
@@ -3382,10 +3461,10 @@ def render_animal_review_candidates(report, out):
         last = {}
     if not isinstance(last, dict):
         last = {}
-    prior = {(r.get("sceneKind"), r.get("name"), r.get("sourceSha256"), tuple(m.get("sha256") for m in r.get("modelMembers", []))): r
+    prior = {(r.get("sceneKind"), r.get("name"), r.get("sourceSha256"), r.get("sourceProofSha256"), r.get("portBriefSha256"), tuple(m.get("sha256") for m in r.get("modelMembers", []))): r
              for r in previous if isinstance(r, dict)}
     for row in candidates:
-        identity = (row.get("sceneKind"), row["name"], row["sourceSha256"], tuple(m["sha256"] for m in row["modelMembers"]))
+        identity = (row.get("sceneKind"), row["name"], row["sourceSha256"], row.get("sourceProofSha256"), row.get("portBriefSha256"), tuple(m["sha256"] for m in row["modelMembers"]))
         old = prior.get(identity, {})
         # 동일 원본의 최근 렌더·수리 결과는 이력으로만 보존한다.
         # 현재 실행의 sourcePreview/qualityCandidate는 실제 신규 파일 검증에서만 채운다.
@@ -3434,7 +3513,12 @@ def render_animal_review_candidates(report, out):
                     and approval.get("sourceSha256") == row["sourceSha256"] == observation.get("sourceMemberSha256")
                     and row.get("targets") == [approval.get("targetAssetKey")]
                     and approval.get("targetAssetKey") == observation.get("targetAssetKey")
-                    and all(approval.get(k) == observation.get(k) for k in ("sourceRevision", "frameSha256", "responseSha256"))):
+                    and all(approval.get(k) == observation.get(k) for k in ("sourceRevision", "frameSha256", "responseSha256"))
+                    and (row.get("derivedPortModel") is not True or
+                         (approval.get("derivedPortModel") is True and approval.get("historicalFit") is True
+                          and approval.get("visualQuality") is True and str(approval.get("provider", "")).startswith("local:")
+                          and all(approval.get(k) == row.get(k) == observation.get(k)
+                                  for k in ("sourceProofSha256", "portBriefSha256", "portBriefPath"))))):
                 row["sourceVisualContentReview"] = approval
         # 이전 개선 비교는 기록만 보존하고 현재 파일/렌더 또는 승인으로 사용하지 않는다.
         previous_quality = old.get("qualityCandidate", {})
@@ -3562,7 +3646,8 @@ def render_animal_review_candidates(report, out):
                        or (row.get("regionalAdaptationRequired") is not True
                            and row.get("sourceProvenanceVerified") is True))]
     # 실제 등록에 가까운 완성품을 먼저 검수하되 지역 부품도 기존 순환에서 관찰한다.
-    pending_scenes.sort(key=lambda row: (row.get("regionalAdaptationRequired") is True,
+    pending_scenes.sort(key=lambda row: (row.get("derivedPortModel") is not True,
+                                        row.get("regionalAdaptationRequired") is True,
                                         row.get("sourceProvenanceVerified") is not True))
     pending_scene = next(iter(pending_scenes), None)
     if pending_scene is not None:

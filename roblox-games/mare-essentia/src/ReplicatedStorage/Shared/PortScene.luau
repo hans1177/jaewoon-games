@@ -9204,11 +9204,9 @@ function PortScene.build(info, onFacility)
 		end
 	end
 	part(folder, Vector3.new(8, 2, 300), CFrame.new(18, 0, 0), Color3.fromRGB(130, 126, 120), Enum.Material.Cobblestone)
-	local dock = part(folder, Vector3.new(60, 0.8, 10), CFrame.new(50, 1.6, 0), Color3.fromRGB(150, 110, 70), Enum.Material.WoodPlanks)
-	if importedModel(folder, "Naval", "structure-platform-dock", Vector3.new(40, 0.8, 0), 22, false) then
-		-- 실제 메쉬를 보여주면서 기존 부두의 안전한 보행 판정은 유지.
-		dock.Transparency = 1
-	end
+	-- [접안 보행면] 승인 메시 한 개가 전체 60스터드를 덮지 않으므로 기존 목재 보행판은 숨기지 않는다.
+	local dock = part(folder, Vector3.new(60, 0.8, 10), CFrame.new(50, 1.6, 0), Color3.fromRGB(117, 87, 62), Enum.Material.WoodPlanks)
+	importedModel(folder, "Naval", "structure-platform-dock", Vector3.new(40, 0.8, 0), 22, false)
 	for x = 24, 78, 9 do
 		for side = -1, 1, 2 do
 			part(folder, Vector3.new(1.2, 6, 1.2), CFrame.new(x, -1, side * 4.6), Color3.fromRGB(90, 64, 40), Enum.Material.Wood, Enum.PartType.Cylinder).CFrame = CFrame.new(x, -1, side * 4.6) * CFrame.Angles(0, 0, math.pi / 2)
@@ -9253,10 +9251,11 @@ function PortScene.build(info, onFacility)
 			end
 			if nextGrowth.sidePier then
 				local endX = 22 + length
-				local pier = part(staged, Vector3.new(length, 0.8, 7), CFrame.new(22 + length * 0.5, 1.6, 46),
-					Color3.fromRGB(150, 110, 70), Enum.Material.WoodPlanks)
+				-- 육지 끝 x=20과 해안 석재 x=14~22를 겹쳐 연결한다. 기존 끝점과 안전벽은 유지한다.
+				local pier = part(staged, Vector3.new(endX - 19, 0.8, 7), CFrame.new((19 + endX) * 0.5, 1.6, 46),
+					Color3.fromRGB(117, 87, 62), Enum.Material.WoodPlanks)
 				pier.Name = "HarborPierWalkway"
-				pier.CanCollide, pier.Transparency = true, 1
+				pier.CanCollide, pier.Transparency = true, 0
 				for x = 30, endX - 4, 16 do
 					local mesh = importedModel(staged, "Naval", "structure-platform-dock-small", Vector3.new(x, 0.8, 46), 14, false)
 					-- 실물 메시 없는 투명 보행판은 활성 장면에 새로 열지 않는다.
@@ -9369,12 +9368,12 @@ function PortScene.build(info, onFacility)
 	_ = lh
 
 	-- 항구 이름 간판 (부두 입구)
-	local gate = part(folder, Vector3.new(1, 10, 1), CFrame.new(22, 5, -6), Color3.fromRGB(90, 64, 40), Enum.Material.Wood)
+	part(folder, Vector3.new(1, 10, 1), CFrame.new(22, 5, -6), Color3.fromRGB(90, 64, 40), Enum.Material.Wood)
 	part(folder, Vector3.new(1, 10, 1), CFrame.new(22, 5, 6), Color3.fromRGB(90, 64, 40), Enum.Material.Wood)
-	part(folder, Vector3.new(1.2, 1.2, 13), CFrame.new(22, 10, 0), Color3.fromRGB(90, 64, 40), Enum.Material.Wood)
+	local gate = part(folder, Vector3.new(1.2, 1.2, 13), CFrame.new(22, 10, 0), Color3.fromRGB(90, 64, 40), Enum.Material.Wood)
 	-- [항구 간판] 클라이언트가 전달한 영문 ID 대신 기존 항구 정본의 현지화 이름을 표시한다.
 	info.harborSign = sign(folder, gate, (port and port.name or info.portName or info.portId) .. " · " .. dockGrowth.name,
-		Color3.fromRGB(150, 110, 40), 5)
+		Color3.fromRGB(150, 110, 40), 2)
 	prompt(folder, Vector3.new(60, 4, 0), "부두", "출항 준비 (지도)", "map", onFacility)
 
 	-- 내 배

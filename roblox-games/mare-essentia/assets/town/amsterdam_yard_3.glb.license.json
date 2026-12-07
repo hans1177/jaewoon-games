@@ -735,6 +735,40 @@
   "modelUnits": "studs",
   "facing": "glTF -Z",
   "productionVerified": false,
-  "visualQualityApproved": false,
-  "validation": "SOURCE_HASH_PERMISSION_GLB_BUFFER_INDEX_FINITE_VERTEX_TRANSFORM_TRIANGLE_BUDGET_CHECKED; PBR_VISUAL_COLLISION_RUNTIME_UNVERIFIED"
+  "visualQualityApproved": true,
+  "validation": "SOURCE_HASH_PERMISSION_GLB_BUFFER_INDEX_FINITE_VERTEX_TRANSFORM_TRIANGLE_BUDGET_CHECKED; PBR_VISUAL_COLLISION_RUNTIME_UNVERIFIED",
+  "sourceSha256": "de48dce9a9beaa209460431b9fcd33a6f7a69c94d4dde3981fe195a4feb221ea",
+  "sourceSizeBytes": 187192,
+  "sourceGitBlobSha1": "6ac6bbc1e82cec2589d756c1f2ae77e1c8454087",
+  "sourcePage": "https://opengameart.org/content/lowpoly-medieval-buildings",
+  "commercialUseAllowed": true,
+  "reviewedSha256": "de48dce9a9beaa209460431b9fcd33a6f7a69c94d4dde3981fe195a4feb221ea",
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "derivedPortModel": true,
+    "targetAssetKey": "Town/amsterdam_yard_3",
+    "sourceSha256": "de48dce9a9beaa209460431b9fcd33a6f7a69c94d4dde3981fe195a4feb221ea",
+    "sourceRevision": "25bd93aca0cac34893b311cac950c7ac7d5ae126",
+    "sourceProofSha256": "076f73b4bfaadb7061f0c8aee4dd1c71b46504bd5387f9548e1a5fe2ddd50aca",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/amsterdam.md",
+    "portBriefSha256": "5f9743f450b2f448e565f884f960667cd045b76c6189d6f2e9fbb5a218a476df",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "0b6243225374dd9145286d7f1697d00c41a2d59b9f40a5123f893e0c78a59113",
+      "dacbc28bb63ebf29a89d4ac2cb589819049279be5a5a1448519ed8decf8e9840",
+      "7e2858bca76cbd7dd15566e9028fe1923063b2877e976578c31dcb1c7fa131ae"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
 }

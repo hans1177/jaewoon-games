@@ -18,7 +18,7 @@
           "part": "Front left wall",
           "translation": [
             -3.750208445637817,
-            3.566804978353589e-7,
+            3.566804978353589e-07,
             -5.374418524479485
           ],
           "rotation": [
@@ -37,7 +37,7 @@
           "part": "Front right wall",
           "translation": [
             1.5497915543621827,
-            3.566804978353589e-7,
+            3.566804978353589e-07,
             -5.374418524479485
           ],
           "rotation": [
@@ -75,7 +75,7 @@
           "part": "Back wall",
           "translation": [
             -3.2598768759639025,
-            3.566804978353589e-7,
+            3.566804978353589e-07,
             5.625581475520515
           ],
           "rotation": [
@@ -94,7 +94,7 @@
           "part": "West side",
           "translation": [
             -3.724418524479486,
-            3.566804978353589e-7,
+            3.566804978353589e-07,
             4.482330704450366
           ],
           "rotation": [
@@ -113,7 +113,7 @@
           "part": "East side",
           "translation": [
             3.975581475520514,
-            3.566804978353589e-7,
+            3.566804978353589e-07,
             4.482330704450366
           ],
           "rotation": [
@@ -692,7 +692,41 @@
   "modelUnits": "studs",
   "facing": "glTF -Z",
   "productionVerified": false,
-  "visualQualityApproved": false,
+  "visualQualityApproved": true,
   "validation": "APPROVED_SOURCE_SHA256_BLOB_AND_OUTPUT_GLB_INDEX_FINITE_TRANSFORM_BOUNDS_CHECKED; STUDIO_UNVERIFIED",
-  "parentAssemblySha256": "e5eb2bd81c39abd3b8213b242acbdfed1fa1deffc959202b2d34ba8b40266487"
+  "parentAssemblySha256": "e5eb2bd81c39abd3b8213b242acbdfed1fa1deffc959202b2d34ba8b40266487",
+  "sourceSha256": "54ccb03ac51dce55ea0439d2fc17e904f8b62554ec51a5f1676b3ed6ce08b619",
+  "sourceSizeBytes": 114024,
+  "sourceGitBlobSha1": "f3ab4854ac0e61d908a6b6f7628e95c92e0486a2",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "commercialUseAllowed": true,
+  "reviewedSha256": "54ccb03ac51dce55ea0439d2fc17e904f8b62554ec51a5f1676b3ed6ce08b619",
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "derivedPortModel": true,
+    "targetAssetKey": "Town/amsterdam_house_2",
+    "sourceSha256": "54ccb03ac51dce55ea0439d2fc17e904f8b62554ec51a5f1676b3ed6ce08b619",
+    "sourceRevision": "fd4f7a0d02ee590a5776520e7d2f51f3d21f395a",
+    "sourceProofSha256": "a3fb34891780b755dbcf60c7314a3488e571c8fd3110a013500de73e5f892e4c",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/amsterdam.md",
+    "portBriefSha256": "5f9743f450b2f448e565f884f960667cd045b76c6189d6f2e9fbb5a218a476df",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "0ed2e508965cce7051b13effcf828befa5650be194236e383888768648073e58",
+      "d7132875b322fa5e61b9e526be23d46befdc5841e4f8fe905b60a876803c1b39",
+      "be379347fdb5773887b1da7ddf50c92d9c86ef407b00ea67da8028d21ab293ce"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
 }

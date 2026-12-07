@@ -2964,3 +2964,30 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `town/` | london_construction_kit.glb | 등록된 공사 소품 원저자; 재운게임즈 (가공) · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb |
 | `town/` | london_workshop_tin.glb | The Base Mesh·Kenney (원본); 재운게임즈 (가공) · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb |
 | `town/` | london_workshop_wool.glb | The Base Mesh·Kenney (원본); 재운게임즈 (가공) · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb |
+| `town/` | amsterdam_house_2.glb | Kenney; Tim Steer / The Base Mesh (원본); 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | amsterdam_house_3.glb | Kenney; Tim Steer / The Base Mesh (원본); 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | amsterdam_yard_3.glb | Quaternius; Kenney (원본); 재운게임즈 (가공) · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
+| `town/` | havana_bld_house_row.glb | Quaternius · CC0-1.0 | https://github.com/Papyszoo/CC0-Public-Domain-Models/blob/main/packs/quaternius-piratekit/models/environment_house1/environment_house1.glb |
+| `town/` | istanbul_trade_1.glb | Kenney (원본); 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/castle-kit |
+| `town/` | istanbul_trade_2.glb | Kenney (원본); 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/castle-kit |
+| `town/` | istanbul_trade_3.glb | Kenney (원본); 재운게임즈 (가공) · CC0-1.0 | https://kenney.nl/assets/castle-kit |
+| `town/` | veracruz_bld_bakery.glb | Kenney; Frakassets (Pixor); Kay Lousberg · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | veracruz_bld_bathhouse.glb | Kenney and Tim Steer (approved originals); Jaewoon Games (architectural adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | veracruz_bld_carpenter.glb | Kenney; Tim Steer / The Base Mesh; M3-org · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `town/` | veracruz_bld_chapel.glb | Kenney (original); Jaewoon Games (assembly and original detail geometry) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | veracruz_bld_customs.glb | Kenney (original); Jaewoon Games (assembly) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | veracruz_bld_garden.glb | Kenney; Quaternius; Frakassets (Pixor); Jaewoon Games (derived layout) · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `town/` | veracruz_bld_granary.glb | Kenney (original); Jaewoon Games (assembly) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | veracruz_bld_house_row.glb | Quaternius · CC0-1.0 | https://github.com/Papyszoo/CC0-Public-Domain-Models/blob/main/packs/quaternius-piratekit/models/environment_house1/environment_house1.glb |
+| `town/` | veracruz_bld_hut.glb | Kenney (original); Jaewoon Games (assembly and original detail geometry) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | veracruz_bld_infirmary.glb | Kenney (approved CC0 source); Jaewoon Games (derived architecture) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | veracruz_bld_ropewalk.glb | Kenney (original); Jaewoon Games (assembly) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `town/` | veracruz_bld_school.glb | Kenney and Quaternius (approved originals); Jaewoon Games (architectural adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | veracruz_bld_lighthouse.glb | Kenney (original); Jaewoon Games (assembly) · CC0-1.0 | https://kenney.nl/assets/castle-kit |
+| `town/` | veracruz_bld_market_stalls.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | veracruz_bld_smithy.glb | Quaternius and Kenney (original); Jaewoon Games (assembly) · CC0-1.0 | https://quaternius.com/packs/medievalvillage.html |
+| `town/` | veracruz_bld_mill.glb | Quaternius; Kenney (original); Jaewoon Games (assembly) · CC0-1.0 | https://poly.pizza/m/52yaPyaAAG |
+| `town/` | veracruz_bld_warehouse.glb | Kenney and Tiny Treats (original); Jaewoon Games (assembly) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | veracruz_bld_temple.glb | Kenney and Quaternius (approved originals); Jaewoon Games (architectural adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | veracruz_bld_watchtower.glb | Kenney (original); Jaewoon Games (assembly) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `town/` | veracruz_bld_hospital.glb | Kenney (approved original chain); Jaewoon Games (architectural adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |

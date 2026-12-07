@@ -1,9 +1,40 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-05 14:48 UTC
+갱신: 2026-12-07 01:35 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-07T01:34Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_hospital.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 135개; 뒤집힌 면 의심 1250변; 겹친 점 많음 11468 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-07T01:34Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_fort_wall.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-07T01:19Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_library.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-07T01:19Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_town_hall.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-06T21:19Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_watchtower.glb` | 후보 반입 | 경고 5: 떠 있는 작은 조각 49개; 뒤집힌 면 의심 1094변; 찌그러진 면 125개 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T21:00Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_warehouse.glb` | 후보 반입 | 경고 6: 떠 있는 작은 조각 56개; 뒤집힌 면 의심 272변; 겹친 점 많음 2728 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T21:00Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_temple.glb` | 후보 반입 | 경고 4: 떠 있는 작은 조각 66개; 뒤집힌 면 의심 112변; 찌그러진 면 112개 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T20:46Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_smithy.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 397개; 겹친 점 많음 7407; 텍스처 colormap 색 수 적음(256색 금지 규칙 확인: 256색 팔레트 이미지(mode=P) — 풀컬러(RGB/RGBA 24·32비트)로 다시 저장) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T20:46Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_mill.glb` | 후보 반입 | 경고 2: 떠 있는 작은 조각 44개; 겹친 점 많음 7806 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T20:28Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_lighthouse.glb` | 후보 반입 | 경고 5: 찌그러진 면 48개; 겹친 점 많음 2136; 텍스처 colormap 색 수 적음(256색 금지 규칙 확인: 256색 팔레트 이미지(mode=P) — 풀컬러(RGB/RGBA 24·32비트)로 다시 저장) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T20:28Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_market_stalls.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 22개; 뒤집힌 면 의심 430변; 겹친 점 많음 1082 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T20:09Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_ropewalk.glb` | 후보 반입 | 경고 6: 떠 있는 작은 조각 93개; 뒤집힌 면 의심 792변; 찌그러진 면 56개 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T20:09Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_school.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 69개; 뒤집힌 면 의심 124변; 겹친 점 많음 5432 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T19:48Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_hut.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 46개; 뒤집힌 면 의심 48변; 겹친 점 많음 1710 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T19:48Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_infirmary.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 127개; 뒤집힌 면 의심 3616변; 겹친 점 많음 15646 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T19:28Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_granary.glb` | 후보 반입 | 경고 4: 떠 있는 작은 조각 11개; 뒤집힌 면 의심 96변; 찌그러진 면 38개 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T19:28Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_house_row.glb` | 후보 반입 | 경고 5: 떠 있는 작은 조각 429개; 겹친 점 많음 15979; 폴리곤 23756 > 예산 12000 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T19:10Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_customs.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 43개; 뒤집힌 면 의심 471변; 겹친 점 많음 5634 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T19:10Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_garden.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 18개; 뒤집힌 면 의심 1760변; 겹친 점 많음 13380 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T18:50Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_carpenter.glb` | 후보 반입 | 경고 1: 떠 있는 작은 조각 40개 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T18:50Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_chapel.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 33개; 뒤집힌 면 의심 104변; 겹친 점 많음 3362 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T18:31Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_bathhouse.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 49개; 뒤집힌 면 의심 68변; 겹친 점 많음 2870 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T18:30Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_bakery.glb` | 후보 반입 | 경고 4: 떠 있는 작은 조각 63개; 뒤집힌 면 의심 112변; 겹친 점 많음 4518 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T18:09Z | `/Vibe2Transfer/inbox/Town/istanbul_trade_3.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 178개; 찌그러진 면 128개; 겹친 점 많음 5776 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T18:09Z | `/Vibe2Transfer/inbox/Town/london_landmark_full.glb` | 모델 증빙·검수 대기 | MODEL_DESTINATION_EXISTS |
+| 2026-12-06T17:51Z | `/Vibe2Transfer/inbox/Town/istanbul_trade_1.glb` | 후보 반입 | 경고 4: 떠 있는 작은 조각 100개; 뒤집힌 면 의심 40변; 찌그러진 면 100개 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T17:51Z | `/Vibe2Transfer/inbox/Town/istanbul_trade_2.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 178개; 찌그러진 면 112개; 겹친 점 많음 5506 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T17:34Z | `/Vibe2Transfer/inbox/Town/havana_bld_house_row.glb` | 후보 반입 | 경고 5: 떠 있는 작은 조각 390개; 겹친 점 많음 15980; 폴리곤 23756 > 예산 12000 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T17:34Z | `/Vibe2Transfer/inbox/Town/amsterdam_yard_3.glb` | 후보 반입 | 경고 6: 떠 있는 작은 조각 177개; 뒤집힌 면 의심 228변; 겹친 점 많음 7340 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T15:48Z | `/Vibe2Transfer/inbox/Town/amsterdam_house_2.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 1205개; 겹친 점 많음 24020; 폴리곤 18176 > 예산 12000 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T15:48Z | `/Vibe2Transfer/inbox/Town/amsterdam_house_3.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 1476개; 겹친 점 많음 29500; 폴리곤 22336 > 예산 12000 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-05T14:47Z | `/Vibe2Transfer/inbox/Naval/sea_cape_mid.glb` | 모델 증빙·검수 대기 | MODEL_PARENT_RIGHTS |
 | 2026-12-05T14:47Z | `/Vibe2Transfer/inbox/Naval/sea_brazil_mid.glb` | 모델 증빙·검수 대기 | MODEL_PARENT_RIGHTS |
 | 2026-12-05T14:47Z | `/Vibe2Transfer/inbox/Naval/sea_med_east_mid.glb` | 모델 증빙·검수 대기 | MODEL_PARENT_RIGHTS |
@@ -27,9 +58,6 @@
 | 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_red_sea_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
 | 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_south_china_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
 | 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_south_pacific_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
-| 2026-12-05T12:54Z | `/Vibe2Transfer/inbox/Town/istanbul_trade_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-05T12:54Z | `/Vibe2Transfer/inbox/Town/istanbul_trade_2.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-05T12:54Z | `/Vibe2Transfer/inbox/Town/istanbul_trade_3.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_alexandria_library_zone_2.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_hamburg_docks_zone_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_split_palace_zone_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
@@ -56,31 +84,3 @@
 | 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_med_west_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_red_sea_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_south_china_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_east_china_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_caribbean_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_south_pacific_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_gulf_mexico_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_atlantic_islands_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_spice_islands_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_arabian_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_pacific_south_america_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_north_atlantic_america_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_channel_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_west_africa_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_malabar_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_north_pacific_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_biscay_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_iberian_atlantic_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-04T12:52Z | `/Vibe2Transfer/inbox/CardArt/event_yellow_fever.jpg` | 후보 반입 |  |
-| 2026-12-04T12:52Z | `/Vibe2Transfer/inbox/CardArt/event_smallpox.jpg` | 후보 반입 |  |
-| 2026-12-04T12:52Z | `/Vibe2Transfer/inbox/CardArt/event_embargo.jpg` | 거부 | 중복(이미 roblox-games/mare-essentia/assets/cardart/event_embargo.jpg) |
-| 2026-12-04T12:52Z | `/Vibe2Transfer/inbox/CardArt/event_uprising.jpg` | 거부 | 중복(이미 roblox-games/mare-essentia/assets/cardart/event_uprising.jpg) |
-| 2026-12-04T12:28Z | `/Vibe2Transfer/inbox/CardArt/event_scurvy.jpg` | 후보 반입 |  |
-| 2026-12-04T12:28Z | `/Vibe2Transfer/inbox/CardArt/event_blockade.jpg` | 후보 반입 |  |
-| 2026-12-04T12:28Z | `/Vibe2Transfer/inbox/CardArt/event_mutiny.jpg` | 후보 반입 |  |
-| 2026-12-04T12:28Z | `/Vibe2Transfer/inbox/CardArt/event_sunk_cargo.jpg` | 후보 반입 |  |
-| 2026-12-04T11:51Z | `/Vibe2Transfer/inbox/CardArt/event_regime_change.jpg` | 후보 반입 |  |
-| 2026-12-04T11:51Z | `/Vibe2Transfer/inbox/CardArt/event_bank_crash.jpg` | 후보 반입 |  |
-| 2026-12-04T11:50Z | `/Vibe2Transfer/inbox/CardArt/event_gold_rush.jpg` | 후보 반입 |  |
-| 2026-12-04T11:50Z | `/Vibe2Transfer/inbox/CardArt/event_silver_fleet.jpg` | 후보 반입 |  |
-| 2026-12-04T11:50Z | `/Vibe2Transfer/inbox/CardArt/event_royal_patron.jpg` | 후보 반입 |  |
