@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "author": "Original CC0 authors; Jaewoon Games (architectural adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_hut.glb",
+      "sha256": "da8e135241188a0d80cf011370e2828f830c05499884fddba8a863159a5b069f",
+      "gitBlobSha1": "b007237f7bc5da6a5eacb08e0c679a0cd26ee2f7",
+      "assetId": "72519476097706",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Jaewoon Games (where adapted)"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/veg_desert_cactus_patch.glb",
+      "sha256": "2a7e2eed8f5ed9c50e482eb46ff0add1821ce3b25bff35580a946143a84f42c2",
+      "gitBlobSha1": "83128bebdac9a6ff70d325e8b52d99757c23e5cd",
+      "assetId": "119752745057034",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Jaewoon Games (where adapted)"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/platform-planks.glb",
+      "sha256": "2022ab436a1fd0594ca0a59c2f4848bcb6b15d43b922e714ffe27a4064f8d539",
+      "gitBlobSha1": "e3b7d37635d9fd7bc898a4ed87cc668ef518190f",
+      "assetId": "104171152057384",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Jaewoon Games (where adapted)"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/crate.glb",
+      "sha256": "a37f1f8dad79e65a6ffecdafdaade13b9fdeae0b156c683c89eacaeb83bae967",
+      "gitBlobSha1": "48057a430084478d135f2f71498a49353285135d",
+      "assetId": "92517354213611",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Jaewoon Games (where adapted)"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/cargo/box-open.glb",
+      "sha256": "2d1c4e6a40008f2b27541619319d2732a863afabc528691e3668de861a624bea",
+      "gitBlobSha1": "c9d63f7b93fe152b7779a429796035bff33e2a25",
+      "assetId": "92124326683823",
+      "originalUrl": "https://kenney.nl/assets/survival-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Jaewoon Games (where adapted)"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/cargo/mortar-pestle.glb",
+      "sha256": "34b36c73f27708af3ca57b938b6ee444822224db5937af371e250a1c3805d45e",
+      "gitBlobSha1": "b68dbfeb3d0a02554c9e7fd310d2f80898b13853",
+      "assetId": "123953589228536",
+      "originalUrl": "https://kenney.nl/assets/food-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Jaewoon Games (where adapted)"
+    }
+  ],
+  "modification": "Drying hut and cactus growing yard; verified registered CC0 mesh/texture reuse, resized and spatially arranged; no specialty crop represented by substitute objects.",
+  "sha256": "580ff18ba494fda3a0008d6fffb536ed1bcacddad32fdf77bea375e2d0933499",
+  "bytes": 203176,
+  "triangles": 2860,
+  "sceneTriangles": 2860,
+  "portId": "veracruz",
+  "modelRole": "workshop_cochineal",
+  "stage": 3,
+  "historicalReplicaClaim": false,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "nativeVisualQa": "UNVERIFIED",
+  "sourceRevision": "c4ae9b8682fcce5e3bf813fea0b4a1a6f67d50d5",
+  "sourceUniverseId": "10775310508",
+  "staticBounds": {
+    "min": [
+      -10,
+      0,
+      -7.25
+    ],
+    "max": [
+      10.50885755866292,
+      6,
+      9
+    ]
+  },
+  "validation": "GLB_HEADER_SCENE_HIERARCHY_FINITE_TRANSFORM_INDEX_BOUNDS_TRIANGLE_BUDGET_SOURCE_HASH_VERIFIED",
+  "missingRequiredDetails": [
+    "Exact nopal species and cochineal insect / red dye source model; actual drying rack and material finish",
+    "Independent visual and historical review, PBR normal/roughness maps, collision, mobile runtime and registration"
+  ]
+}

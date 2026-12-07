@@ -70,13 +70,13 @@ CC0 원본 <원본 이름/URL> 를 가공해서 Roblox용 GLB 하나를 만들�
 
 ## 6. 동아시아 외부 건축 원본 후보 검토 (2026-12-05)
 
-아래는 중복 검색 방지용 출처 검토 결과이며 원본 확보·등록 승인이 아니다. RULES.md의 CC0 완성형 원본과 비생성형 기준을 유지한다.
+아래는 중복 검색 방지용 출처 검토 결과이며 원본 확보·등록 승인이 아니다. RULES.md의 무료 CC0 완성형 원본 기준을 유지하며 2026-12-07 오너 지시에 따라 외부 공개 AI 생성 모델도 동일한 검증으로 허용한다.
 
 | 문화권 | 후보 출처 | 판정 및 후속 조건 |
 |---|---|---|
 | 조선 | [한국문화정보원 공식 개방 안내](https://www.kcisa.kr/kr/board/report/boardView.do?bbsIdx=11399&pageIndex=4&searchCondition=&searchKeyword=) — 창원의 집, 제주목 관아, 수내동 가옥 | 실제 문화유산 기반 건축 원본 후보. 공개 안내는 출처표시 조건이며 개별 파일의 CC0 권리와 원본 직접 다운로드 URL은 미확인. 참고만 하고 현 정책상 자동 입고 금지. |
 | 조선 | [문화정보원 공개 모델 목록](https://www.artheonmuseum.org/3d/collection/korea-culture-information-service-agency) — 안채, 사랑채, 초가, 관덕정, 대문 | CC BY 표기. CC0 아님. 자동 입고 금지. |
 | 일본 | [작가의 일본 마을 모델](https://reodesuxz.itch.io/low-poly-japanese-town-pack) | 비생성형이나 원본 재배포 금지. 공개 저장소 입고 및 자동 수집 대상 제외. |
-| 중국·조선·일본 | [중국 사합원](https://mint.gg/free-3d-models/chinese-courtyard-house), [한옥](https://mint.gg/free-3d-models/korean-hanok-house), [일본 목조 주택](https://mint.gg/free-3d-models/japanese-wooden-house) | CC0 표시만으로 충분하지 않음. 생성 모델 또는 비생성형 제작 증거 미확인. 입고 보류. |
+| 중국·조선·일본 | [중국 사합원](https://mint.gg/free-3d-models/chinese-courtyard-house), [한옥](https://mint.gg/free-3d-models/korean-hanok-house), [일본 목조 주택](https://mint.gg/free-3d-models/japanese-wooden-house) | CC0 표시만으로 충분하지 않음. 원저자·공식 파일·상업 이용·재배포·생성 방식 및 역사 고증 검증 전 입고 보류. AI 생성 자체는 거부 사유가 아님. |
 
-미확보 슬롯은 기존 부족 원장에 유지한다. 생성형 모델·유료·원본 재배포 금지 자료를 등록하거나 CC0로 재분류하지 않는다. 지붕·벽·문을 분리한 실제 전통 건축 원본과 제작자 출처가 확인될 때 기존 수집기에 연결한다.
+미확보 슬롯은 기존 부족 원장에 유지한다. 유료·원본 재배포 금지 자료를 등록하거나 CC0로 재분류하지 않는다. 검증된 외부 공개 AI 생성 원본은 생성 방식과 권리 증빙을 보존하여 기존 경로로 등록할 수 있다. 지붕·벽·문을 분리한 실제 전통 건축 원본과 제작자 출처가 확인될 때 기존 수집기에 연결한다.
