@@ -7,6 +7,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 import {execFileSync} from 'node:child_process';
+import {isDeepStrictEqual} from 'node:util';
 import {introspectRobloxApiKey} from './company-roblox-dedicated-experience.mjs';
 import {prepareCharacterFinishes} from './mare-essentia-character-finish.mjs';
 import {requestVibe4LoopbackModel} from './vibe2-v4-loopback-model.mjs';
@@ -2678,20 +2679,80 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     // 기존 인입 후보에서 승격한 파생 항구 모델의 출처 검사를 건물 슬롯에도 적용한다.
     if(kind==='Town'&&!compressedGlb&&ext==='.glb'){
       const source=path.join(ROOT,'assets',dir,sourceFileName);
-      const candidate=await fs.readFile(source+'.license.json','utf8').then(JSON.parse,error=>{
+      let candidate=await fs.readFile(source+'.license.json','utf8').then(JSON.parse,error=>{
         if(error.code==='ENOENT')return null;
         throw error;
       });
-      const receipt=candidate?.sourceVisualContentReview;
+      let receipt=candidate?.sourceVisualContentReview;
       if(receipt?.derivedPortModel===true){
         const bytes=await fs.readFile(source),digest=crypto.createHash('sha256').update(bytes).digest('hex');
         const existing=animalRegistry['Town/'+name];
         const alreadyRegistered=existing?.assetId&&existing.usePermissionGranted===true&&existing.sourceSha256===digest;
         const ledger=JSON.parse(execFileSync('git',['show','HEAD:'+ROOT+'/assets-wanted.json'],{encoding:'utf8',maxBuffer:32*1024*1024}));
         const entries=ledger.animalSourcePractice?.sceneCandidates||[];
-        const approved=entries.filter(row=>row.derivedPortModel===true&&row.sourceSha256===digest&&
+        let approved=entries.filter(row=>row.derivedPortModel===true&&row.sourceSha256===digest&&
           row.targets?.length===1&&row.targets[0]==='Town/'+name&&
           JSON.stringify(row.sourceVisualContentReview)===JSON.stringify(receipt));
+        // 기존 승격 모델의 원본은 그대로 두고, 본판의 최신 독립 검수 증빙만 재연결한다.
+        // 새 승인 생성이나 등록번호 변경은 하지 않는다. 원본/지시서/장부가 하나라도 다르면 기존 차단을 유지한다.
+        let refreshed=false;
+        if(!alreadyRegistered&&approved.length!==1){
+          const key='Town/'+name;
+          const current=entries.filter(row=>row.derivedPortModel===true&&row.sourceSha256===digest&&
+            row.targets?.length===1&&row.targets[0]===key);
+          const row=current.length===1?current[0]:null;
+          const latest=row?.sourceVisualContentReview, observation=row?.sourceVisualObservation;
+          const briefMatch=/^roblox-games\/mare-essentia\/docs\/ports\/([a-z0-9_]+)\.md$/.exec(row?.portBriefPath||'');
+          const sha256=value=>crypto.createHash('sha256').update(value).digest('hex');
+          const allowedSources=['inbox-hold','inbox'].map(folder=>path.join(ROOT,'assets',folder,'Town',sourceFileName));
+          if(contentSafety.autonomousVibeReview?.enabled===true&&row?.sourceProvenanceVerified===true&&
+             row.regionalAdaptationRequired===false&&allowedSources.includes(row.source)&&
+             briefMatch&&name.startsWith(briefMatch[1]+'_')&&
+             !blockedHashes.has(digest)&&!blockedPaths.has(source)&&!blockedPaths.has(row.source)&&
+             (!existing?.assetId||(!blockedIds.has(String(existing.assetId))&&existing.sourceSha256===digest))&&
+             latest?.derivedPortModel===true&&latest.reviewScope==='SOURCE_REGISTRATION_ONLY'&&
+             latest.method==='VIBE_AGENT_VISUAL_REVIEW'&&latest.reviewer==='vibe'&&
+             String(latest.provider||'').startsWith('local:')&&latest.targetAssetKey===key&&latest.sourceSha256===digest&&
+             latest.registrationApproved===true&&latest.nativeRuntimeVerified===false&&latest.uncertain===false&&
+             observation?.state==='SOURCE_VISUAL_OBSERVED_ONLY'&&observation.derivedPortModel===true&&
+             observation.sourceMemberSha256===digest&&observation.targetAssetKey===key&&observation.uncertain===false&&
+             ['subjectMatch','contentSafe','silhouetteClear','visualQuality','historicalFit'].every(k=>latest[k]===true&&observation[k]===true)&&
+             ['sourceRevision','frameSha256','responseSha256','provider'].every(k=>isDeepStrictEqual(latest[k],observation[k]))&&
+             ['sourceProofSha256','portBriefPath','portBriefSha256'].every(k=>latest[k]===row[k]&&observation[k]===row[k])&&
+             /^[a-f0-9]{40}$/.test(latest.sourceRevision||'')&&/^[a-f0-9]{64}$/.test(latest.responseSha256||'')&&
+             Array.isArray(latest.frameSha256)&&latest.frameSha256.length===3&&new Set(latest.frameSha256).size===3&&
+             latest.frameSha256.every(v=>/^[a-f0-9]{64}$/.test(v))){
+            try{
+              const proofPath=row.source+'.license.json';
+              const files=[source,source+'.license.json',row.source,proofPath,row.portBriefPath];
+              if(!(await Promise.all(files.map(async file=>await fs.realpath(file)===path.resolve(file)))).every(Boolean))
+                throw Error('SOURCE_PATH');
+              const [held,raw,brief]=await Promise.all([row.source,proofPath,row.portBriefPath].map(file=>fs.readFile(file)));
+              if(!held.equals(bytes)||sha256(raw)!==latest.sourceProofSha256||sha256(brief)!==latest.portBriefSha256||
+                 !brief.toString('utf8').split(/\r?\n/).some(line=>line==='#### '+String.fromCharCode(96)+name+String.fromCharCode(96)||line.startsWith('#### '+String.fromCharCode(96)+name+String.fromCharCode(96)+' ')))
+                throw Error('SOURCE_HASH_OR_BRIEF');
+              // 검수 장부와 원본 파일은 작업 중 생성된 값이 아니라 HEAD에 보존된 실제 입력이어야 한다.
+              for(const [file,data] of [[row.source,held],[proofPath,raw],[row.portBriefPath,brief]]){
+                if(!execFileSync('git',['show','HEAD:'+file],{maxBuffer:32*1024*1024}).equals(data))throw Error('SOURCE_NOT_COMMITTED');
+              }
+              const original=JSON.parse(raw.toString('utf8'));
+              const expected={...original,sha256:digest,bytes:bytes.length,sourceSha256:digest,sourceSizeBytes:bytes.length,
+                sourceGitBlobSha1:crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex'),
+                sourcePage:original.sourcePage||original.source,commercialUseAllowed:true,reviewedSha256:digest,
+                visualQualityApproved:true,historicalFitVerified:true,sourceVisualContentReview:receipt};
+              if(original.license!=='CC0-1.0'||original.derived!==true||original.commercialUseAllowed!==true||
+                 original.sha256!==digest||original.bytes!==bytes.length||!original.author||!original.source||
+                 !Array.isArray(original.originalFiles)||!original.originalFiles.length||!original.modification||
+                 !isDeepStrictEqual(candidate,expected))throw Error('SOURCE_PROOF_CHANGED');
+              candidate={...candidate,sourceVisualContentReview:latest};
+              receipt=latest;
+              approved=[row];
+              refreshed=true;
+            }catch(error){
+              console.log('MARE_DERIVED_PORT_REVIEW_REFRESH_BLOCKED',key,String(error.message).slice(0,100));
+            }
+          }
+        }
         if(candidate.license!=='CC0-1.0'||candidate.derived!==true||candidate.commercialUseAllowed!==true||
            candidate.sourceSha256!==digest||candidate.reviewedSha256!==digest||candidate.sourceSizeBytes!==bytes.length||
            candidate.sourceGitBlobSha1!==crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex')||
@@ -2703,6 +2764,10 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
            (!alreadyRegistered&&approved.length!==1)){
           console.log('MARE_DERIVED_PORT_REVIEW_PENDING',kind+'/'+name);
           continue;
+        }
+        if(refreshed){
+          await fs.writeFile(source+'.license.json',JSON.stringify(candidate,null,2)+'\n');
+          console.log('MARE_DERIVED_PORT_REVIEW_REFRESHED',kind+'/'+name);
         }
         sourceLicense=candidate;
       }
