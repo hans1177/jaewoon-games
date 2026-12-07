@@ -1,11 +1,11 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-07 01:35 UTC
+갱신: 2026-12-07 01:50 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-07T01:50Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_fort_wall.glb` | 후보 반입 | 경고 10: 떠 있는 작은 조각 148개; 뒤집힌 면 의심 246변; 겹친 점 많음 6246 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-07T01:34Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_hospital.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 135개; 뒤집힌 면 의심 1250변; 겹친 점 많음 11468 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-07T01:34Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_fort_wall.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-07T01:19Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_library.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-07T01:19Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_town_hall.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-06T21:19Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_watchtower.glb` | 후보 반입 | 경고 5: 떠 있는 작은 조각 49개; 뒤집힌 면 의심 1094변; 찌그러진 면 125개 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
