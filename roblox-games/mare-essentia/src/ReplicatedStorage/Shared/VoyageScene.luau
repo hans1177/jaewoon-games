@@ -10,10 +10,12 @@ local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 
 local VoyageScene = {}
+local MobileUI = require(script.Parent:WaitForChild("MobileUI"))
 local Voyage = require(script.Parent:WaitForChild("Voyage"))
 local Sfx = require(script.Parent:WaitForChild("Sfx"))
 local HelmPhys = require(script.Parent:WaitForChild("Helm"))
 local Rings = require(script.Parent:WaitForChild("Rings"))
+local Pose = require(script.Parent:WaitForChild("Pose"))
 
 local ORIGIN = Vector3.new(0, 0, 20000) -- 항구와 겹치지 않는 먼 곳
 local SPEED = 70 -- 스터드/초
@@ -185,22 +187,25 @@ function VoyageScene.play(info)
 	skip.Parent = gui
 	local title = Instance.new("TextLabel")
 	title.BackgroundTransparency = 1
-	title.Position = UDim2.new(0, 0, 0, 36)
-	title.Size = UDim2.new(1, 0, 0, 34)
+	title.AnchorPoint = Vector2.new(0.5, 0)
+	title.Position = UDim2.new(0.5, 0, 0, 32)
+	title.Size = UDim2.new(0.75, 0, 0, 22)
 	title.Font = Enum.Font.GothamBold
-	title.TextSize = 24
+	title.TextSize = 16
+	title.TextTruncate = Enum.TextTruncate.AtEnd
 	title.TextColor3 = Color3.new(1, 1, 1)
 	title.TextStrokeTransparency = 0.4
 	title.Text = string.format("%s  →  %s", info.fromName, info.toName)
 	title.ZIndex = 2
 	title.Parent = gui
 	local dayLabel = title:Clone()
-	dayLabel.Position = UDim2.new(0, 0, 0, 72)
-	dayLabel.Size = UDim2.new(1, 0, 0, 22)
+	dayLabel.Position = UDim2.new(0.5, 0, 0, 54)
+	dayLabel.Size = UDim2.new(0.8, 0, 0, 18)
 	dayLabel.TextSize = 16
 	dayLabel.TextScaled = true
 	local dayTextLimit = Instance.new("UITextSizeConstraint")
-	dayTextLimit.MaxTextSize = 16
+	dayTextLimit.MinTextSize = 11
+	dayTextLimit.MaxTextSize = 13
 	dayTextLimit.Parent = dayLabel
 	dayLabel.Font = Enum.Font.Gotham
 	dayLabel.Parent = gui
@@ -219,9 +224,11 @@ function VoyageScene.play(info)
 	bar.ZIndex = 3
 	bar.Parent = barBack
 	local hint = title:Clone()
-	hint.Position = UDim2.new(0, 0, 1, -34)
-	hint.Size = UDim2.new(1, 0, 0, 18)
-	hint.TextSize = 16
+	hint.Position = UDim2.new(0.5, 0, 1, -32)
+	hint.Size = UDim2.new(1, -24, 0, 26)
+	hint.TextSize = 12
+	hint.TextWrapped = true
+	hint.TextTruncate = Enum.TextTruncate.None
 	hint.Font = Enum.Font.Gotham
 	hint.Text = "화면을 누르면 건너뛰어요"
 	hint.Parent = gui
@@ -239,6 +246,7 @@ function VoyageScene.play(info)
 	-- 직접 항해: 바람 띠 안에 배를 두면 점수가 오른다 (A/D·←/→ 또는 화면 버튼). 화면 도형만 쓴다.
 	local manual = info.rings == true and not info.intro
 	local lat, latV = 0, 0
+	local helmConns = {}
 	local held = { l = false, r = false }
 	local dragTarget = nil -- 막대를 손가락으로 끌 때 가고 싶은 위치(-1~1)
 	local bandFrame, bandMark, shipMark, scoreLabel
@@ -266,8 +274,14 @@ function VoyageScene.play(info)
 		hint.Text = "스틱·A/D·◀ ▶ 로 금색 바람 고리를 통과해요 · 연속 통과하면 빨라져요"
 		local track = Instance.new("Frame")
 		track.AnchorPoint = Vector2.new(0.5, 1)
-		track.Position = UDim2.new(0.5, 0, 1, -86)
-		track.Size = UDim2.fromOffset(460, 18)
+		track.Name = "VoyageRingTrack"
+		track.Position = UDim2.new(0.5, 0, 1, -56)
+		track.Size = UDim2.new(1, -128, 0, MobileUI.TouchMin)
+		do
+			local limit = Instance.new("UISizeConstraint")
+			limit.MaxSize = Vector2.new(320, MobileUI.TouchMin)
+			limit.Parent = track
+		end
 		track.BackgroundColor3 = Color3.fromRGB(20, 40, 64)
 		track.BackgroundTransparency = 0.25
 		track.BorderSizePixel = 0
@@ -282,21 +296,27 @@ function VoyageScene.play(info)
 			local rel = (x - track.AbsolutePosition.X) / math.max(track.AbsoluteSize.X, 1)
 			dragTarget = math.clamp((rel - 0.5) / 0.45, -1, 1)
 		end
+		local dragInput: InputObject? = nil
 		track.InputBegan:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			if not dragInput and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) then
+				dragInput = input
 				dragTo(input.Position.X)
 			end
 		end)
-		track.InputChanged:Connect(function(input)
-			if dragTarget and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement) then
+		table.insert(helmConns, UserInputService.InputChanged:Connect(function(input)
+			if dragInput and (input == dragInput or (dragInput.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseMovement)) then
 				dragTo(input.Position.X)
 			end
-		end)
-		track.InputEnded:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
-				dragTarget = nil
+		end))
+		table.insert(helmConns, UserInputService.InputEnded:Connect(function(input)
+			if input == dragInput then
+				dragInput, dragTarget = nil, nil
 			end
-		end)
+		end))
+		table.insert(helmConns, UserInputService.WindowFocusReleased:Connect(function()
+			dragInput, dragTarget = nil, nil
+			held.l, held.r = false, false
+		end))
 		bandFrame = Instance.new("Frame")
 		bandFrame.AnchorPoint = Vector2.new(0.5, 0.5)
 		bandFrame.Size = UDim2.new(0.3, 0, 1, 0)
@@ -319,9 +339,10 @@ function VoyageScene.play(info)
 		scoreLabel.BackgroundTransparency = 1
 		scoreLabel.AnchorPoint = Vector2.new(0.5, 1)
 		scoreLabel.Position = UDim2.new(0.5, 0, 0, -4)
-		scoreLabel.Size = UDim2.fromOffset(300, 20)
+		scoreLabel.Size = UDim2.new(1, 0, 0, 28)
+		scoreLabel.TextWrapped = true
 		scoreLabel.Font = Enum.Font.GothamBold
-		scoreLabel.TextSize = 14
+		scoreLabel.TextSize = 12
 		scoreLabel.TextColor3 = Color3.new(1, 1, 1)
 		scoreLabel.TextStrokeTransparency = 0.4
 		scoreLabel.ZIndex = 7
@@ -329,12 +350,13 @@ function VoyageScene.play(info)
 		for _, side in { "l", "r" } do
 			local b = Instance.new("TextButton")
 			b.AnchorPoint = Vector2.new(0.5, 1)
-			b.Position = UDim2.new(0.5, if side == "l" then -290 else 290, 1, -78)
-			b.Size = UDim2.fromOffset(64, 44)
+			b.Name = if side == "l" then "VoyageRingLeft" else "VoyageRingRight"
+			b.Position = UDim2.new(if side == "l" then 0 else 1, if side == "l" then 34 else -34, 1, -56)
+			b.Size = UDim2.fromOffset(48, MobileUI.TouchMin)
 			b.BackgroundColor3 = Color3.fromRGB(40, 80, 130)
 			b.BackgroundTransparency = 0.2
 			b.Text = if side == "l" then "◀" else "▶"
-			b.TextSize = 24
+			b.TextSize = 16
 			b.TextColor3 = Color3.new(1, 1, 1)
 			b.Font = Enum.Font.GothamBold
 			b.ZIndex = 8
@@ -368,10 +390,11 @@ function VoyageScene.play(info)
 				badge.BackgroundColor3 = Color3.fromRGB(40, 90, 60)
 				badge.BackgroundTransparency = 0.25
 				badge.AnchorPoint = Vector2.new(0, 0)
-				badge.Position = UDim2.new(0, 14, 0, 120)
-				badge.Size = UDim2.fromOffset(250, 28)
+				badge.Position = UDim2.new(0, 10, 0, if camera.ViewportSize.Y < 360 then 76 else 160)
+				badge.Size = UDim2.fromOffset(148, 24)
+				badge.TextWrapped = true
 				badge.Font = Enum.Font.GothamBold
-				badge.TextSize = 15
+				badge.TextSize = 11
 				badge.TextColor3 = Color3.fromRGB(190, 255, 200)
 				badge.Text = "🍀 순풍의 가호 · 초보 선장 우대"
 				badge.ZIndex = 6
@@ -504,9 +527,9 @@ function VoyageScene.play(info)
 				l.BackgroundTransparency = 1
 				l.AnchorPoint = Vector2.new(0.5, 0.5)
 				l.Position = UDim2.fromScale(0.5, 0.40)
-				l.Size = UDim2.fromOffset(420, 56)
+				l.Size = UDim2.new(0.8, 0, 0, 40)
 				l.Font = Enum.Font.GothamBlack
-				l.TextSize = 40
+				l.TextSize = 26
 				l.TextStrokeTransparency = 0.2
 				l.TextTransparency = 1
 				l.TextStrokeTransparency = 1
@@ -607,10 +630,10 @@ function VoyageScene.play(info)
 				local g = Instance.new("TextLabel")
 				g.BackgroundTransparency = 1
 				g.AnchorPoint = Vector2.new(0.5, 0.5)
-				g.Position = UDim2.fromScale(0.5, 0.3)
-				g.Size = UDim2.fromOffset(360, 70)
+				g.Position = if camera.ViewportSize.Y < 360 then UDim2.fromOffset(70, 120) else UDim2.new(0.5, 0, 0, 226)
+				g.Size = if camera.ViewportSize.Y < 360 then UDim2.fromOffset(120, 32) else UDim2.new(0.7, 0, 0, 40)
 				g.Font = Enum.Font.GothamBlack
-				g.TextSize = 54
+				g.TextSize = 30
 				g.TextColor3 = Color3.fromRGB(255, 226, 110)
 				g.TextStrokeTransparency = 0.3
 				g.ZIndex = 9
@@ -620,10 +643,10 @@ function VoyageScene.play(info)
 				guideHint.BackgroundColor3 = Color3.fromRGB(12, 24, 40)
 				guideHint.BackgroundTransparency = 0.25
 				guideHint.AnchorPoint = Vector2.new(0.5, 0)
-				guideHint.Position = UDim2.new(0.5, 0, 0.3, 46)
-				guideHint.Size = UDim2.fromOffset(420, 52)
+				guideHint.Position = if camera.ViewportSize.Y < 360 then UDim2.fromOffset(70, 136) else UDim2.new(0.5, 0, 0, 248)
+				guideHint.Size = if camera.ViewportSize.Y < 360 then UDim2.fromOffset(120, 42) else UDim2.new(0.8, 0, 0, 40)
 				guideHint.Font = Enum.Font.GothamMedium
-				guideHint.TextSize = 16
+				guideHint.TextSize = 12
 				guideHint.TextWrapped = true
 				guideHint.TextColor3 = Color3.fromRGB(255, 244, 214)
 				guideHint.Text = "첫 항해! 화살표 쪽으로 ◀ ▶ (또는 A·D, 화면 드래그)를 눌러\n금빛 고리 한가운데로 배를 보내세요"
@@ -637,10 +660,12 @@ function VoyageScene.play(info)
 		-- 자동 항해 전환 (처음 가는 항구는 직접 항해만)
 		local autoSw = Instance.new("TextButton")
 		autoSw.AnchorPoint = Vector2.new(1, 0)
-		autoSw.Position = UDim2.new(1, -16, 0, 150)
-		autoSw.Size = UDim2.fromOffset(190, 40)
+		autoSw.Name = "VoyageRingAuto"
+		autoSw.Position = UDim2.new(1, -10, 0, if camera.ViewportSize.Y < 360 then 76 else 160)
+		autoSw.Size = UDim2.fromOffset(130, MobileUI.TouchMin)
+		autoSw.TextWrapped = true
 		autoSw.Font = Enum.Font.GothamBold
-		autoSw.TextSize = 15
+		autoSw.TextSize = 12
 		autoSw.TextColor3 = Color3.new(1, 1, 1)
 		autoSw.ZIndex = 9
 		autoSw.Parent = gui
@@ -670,12 +695,12 @@ function VoyageScene.play(info)
 		modeBadge = Instance.new("TextLabel")
 		modeBadge.Name = "SailModeBadge"
 		modeBadge.AnchorPoint = Vector2.new(0.5, 0)
-		modeBadge.Position = UDim2.new(0.5, 0, 1, -84)
-		modeBadge.Size = UDim2.fromOffset(230, 30)
+		modeBadge.Position = UDim2.new(0.5, 0, 0, 74)
+		modeBadge.Size = UDim2.fromOffset(160, 22)
 		modeBadge.BackgroundColor3 = Color3.fromRGB(18, 30, 48)
 		modeBadge.BackgroundTransparency = 0.2
 		modeBadge.Font = Enum.Font.GothamBold
-		modeBadge.TextSize = 15
+		modeBadge.TextSize = 12
 		modeBadge.TextColor3 = Color3.fromRGB(255, 232, 170)
 		modeBadge.Text = if manual then "🌊 직접 항해 (바람 고리)" elseif helm then "🎮 직접 조종 중" else "⚓ 자동 항해 중"
 		modeBadge.ZIndex = 9
@@ -688,7 +713,6 @@ function VoyageScene.play(info)
 		ms.Thickness = 1.5
 		ms.Parent = modeBadge
 	end
-	local helmConns = {}
 	local stickX, stickY = 0, 0
 	-- 바람 고리 항해(폰): 화면 아무 데나 누르고 좌우로 밀면 배가 그쪽으로 간다(스틱 하나로 조종)
 	local floatPush = 0
@@ -711,6 +735,9 @@ function VoyageScene.play(info)
 				origin, floatPush = nil, 0
 			end
 		end))
+		table.insert(helmConns, UserInputService.WindowFocusReleased:Connect(function()
+			origin, floatPush = nil, 0
+		end))
 	end
 	local autoOn = false
 	local helmTrim = 0.8
@@ -724,7 +751,7 @@ function VoyageScene.play(info)
 	local helmShoals, helmCurrents = {}, {}
 	local d0n = Vector3.new(1, 0, 0)
 	local helmMsg, windLabel, speedLabel, distLabel, trimFill, mapFrame, mapShip, mapDest, windArrow, autoBtn
-	local MAP = 150
+	local MAP = if camera.ViewportSize.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal
 	local function wrapAngle(a)
 		return (a + math.pi) % (math.pi * 2) - math.pi
 	end
@@ -788,7 +815,7 @@ function VoyageScene.play(info)
 			l.Position = pos
 			l.Size = size
 			l.Font = Enum.Font.GothamBold
-			l.TextSize = 15
+			l.TextSize = 12
 			l.TextColor3 = Color3.new(1, 1, 1)
 			l.TextStrokeTransparency = 0.35
 			l.Text = text
@@ -800,8 +827,8 @@ function VoyageScene.play(info)
 		local base = Instance.new("Frame")
 		base.Name = "HelmStick"
 		base.AnchorPoint = Vector2.new(0, 1)
-		base.Position = UDim2.new(0, 26, 1, -70)
-		base.Size = UDim2.fromOffset(150, 150)
+		base.Position = UDim2.new(0, 18, 1, -48)
+		base.Size = UDim2.fromOffset(if camera.ViewportSize.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal, if camera.ViewportSize.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal)
 		base.BackgroundColor3 = Color3.fromRGB(18, 38, 62)
 		base.BackgroundTransparency = 0.4
 		base.BorderSizePixel = 0
@@ -820,7 +847,7 @@ function VoyageScene.play(info)
 		local knob = Instance.new("Frame")
 		knob.AnchorPoint = Vector2.new(0.5, 0.5)
 		knob.Position = UDim2.fromScale(0.5, 0.5)
-		knob.Size = UDim2.fromOffset(62, 62)
+		knob.Size = UDim2.fromScale(0.42, 0.42)
 		knob.BackgroundColor3 = Color3.fromRGB(224, 170, 69)
 		knob.BackgroundTransparency = 0.1
 		knob.BorderSizePixel = 0
@@ -839,7 +866,7 @@ function VoyageScene.play(info)
 				v = v.Unit
 			end
 			stickX, stickY = v.X, -v.Y
-			knob.Position = UDim2.new(0.5, v.X * 44, 0.5, v.Y * 44)
+			knob.Position = UDim2.fromScale(0.5 + v.X * 0.28, 0.5 + v.Y * 0.28)
 		end
 		local homeUDim = base.Position
 		local function resetStick()
@@ -849,7 +876,7 @@ function VoyageScene.play(info)
 			base.Position = homeUDim
 		end
 		base.InputBegan:Connect(function(input)
-			if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			if not stickInput and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1) then
 				stickInput = input
 				setStick(input.Position)
 			end
@@ -870,28 +897,31 @@ function VoyageScene.play(info)
 			end
 		end))
 		table.insert(helmConns, UserInputService.InputChanged:Connect(function(input)
-			if stickInput and (input == stickInput or input.UserInputType == Enum.UserInputType.MouseMovement) then
+			if stickInput and (input == stickInput or (stickInput.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseMovement)) then
 				setStick(input.Position)
 			end
 		end))
 		table.insert(helmConns, UserInputService.InputEnded:Connect(function(input)
-			if stickInput and (input == stickInput or input.UserInputType == Enum.UserInputType.MouseButton1) then
+			if stickInput and input == stickInput then
 				resetStick()
 			end
 		end))
+		table.insert(helmConns, UserInputService.WindowFocusReleased:Connect(resetStick))
 		-- 바람·속도·거리 표시
-		windLabel = mkLabel(UDim2.fromOffset(190, 20), UDim2.new(0, 16, 0, 100), "바람", nil)
+		windLabel = mkLabel(UDim2.fromOffset(148, 16), UDim2.new(0, 10, 0, if camera.ViewportSize.X < 520 then 208 else 100), "바람", nil)
 		windLabel.TextXAlignment = Enum.TextXAlignment.Left
-		speedLabel = mkLabel(UDim2.fromOffset(190, 20), UDim2.new(0, 16, 0, 122), "속도", nil)
+		speedLabel = mkLabel(UDim2.fromOffset(148, 16), UDim2.new(0, 10, 0, if camera.ViewportSize.X < 520 then 224 else 116), "속도", nil)
 		speedLabel.TextXAlignment = Enum.TextXAlignment.Left
-		distLabel = mkLabel(UDim2.fromOffset(190, 20), UDim2.new(0, 16, 0, 144), "거리", nil)
+		distLabel = mkLabel(UDim2.fromOffset(148, 16), UDim2.new(0, 10, 0, if camera.ViewportSize.X < 520 then 240 else 132), "거리", nil)
 		distLabel.TextXAlignment = Enum.TextXAlignment.Left
-		helmMsg = mkLabel(UDim2.new(1, 0, 0, 24), UDim2.new(0, 0, 0.18, 0), "", nil)
-		helmMsg.TextSize = 20
+		helmMsg = mkLabel(UDim2.new(0.6, 0, 0, 22), UDim2.new(0.5, 0, 0, 156), "", Vector2.new(0.5, 0))
+		helmMsg.TextSize = 12
+		helmMsg.TextWrapped = true
 		-- 미니맵 (오른쪽 위): 출발·목적지·내 배·바람 화살표
 		mapFrame = Instance.new("Frame")
 		mapFrame.AnchorPoint = Vector2.new(1, 0)
-		mapFrame.Position = UDim2.new(1, -16, 0, 100)
+		mapFrame.Name = "VoyageMiniMap"
+		mapFrame.Position = UDim2.new(1, -10, 0, if camera.ViewportSize.X < 520 then 208 else 100)
 		mapFrame.Size = UDim2.fromOffset(MAP, MAP)
 		mapFrame.BackgroundColor3 = Color3.fromRGB(226, 208, 168)
 		mapFrame.BackgroundTransparency = 0.12
@@ -923,15 +953,15 @@ function VoyageScene.play(info)
 		end
 		local startDot = mapDot("●", 12, Color3.fromRGB(70, 90, 120))
 		startDot.Name = "Start"
-		mapDest = mapDot("⚑", 22, Color3.fromRGB(190, 120, 20))
-		mapShip = mapDot("➤", 20, Color3.fromRGB(20, 60, 140))
-		windArrow = mapDot("➤", 22, Color3.fromRGB(40, 150, 90))
-		windArrow.Position = UDim2.new(0, 22, 0, 22)
+		mapDest = mapDot("⚑", 14, Color3.fromRGB(190, 120, 20))
+		mapShip = mapDot("➤", 14, Color3.fromRGB(20, 60, 140))
+		windArrow = mapDot("➤", 14, Color3.fromRGB(40, 150, 90))
+		windArrow.Position = UDim2.new(0, 12, 0, 12)
 		-- 돛 막대 (오른쪽 가운데): 위로 올리면 돛을 펴고 아래로 내리면 접는다
 		local trimBack = Instance.new("Frame")
 		trimBack.AnchorPoint = Vector2.new(1, 1)
-		trimBack.Position = UDim2.new(1, -22, 1, -70)
-		trimBack.Size = UDim2.fromOffset(16, 150)
+		trimBack.Position = UDim2.new(1, -12, 1, -48)
+		trimBack.Size = UDim2.fromOffset(10, 44)
 		trimBack.BackgroundColor3 = Color3.fromRGB(18, 38, 62)
 		trimBack.BackgroundTransparency = 0.35
 		trimBack.BorderSizePixel = 0
@@ -945,17 +975,18 @@ function VoyageScene.play(info)
 		trimFill.BorderSizePixel = 0
 		trimFill.ZIndex = 9
 		trimFill.Parent = trimBack
-		local trimTag = mkLabel(UDim2.fromOffset(40, 16), UDim2.new(1, -14, 1, -226), "돛", Vector2.new(1, 0))
+		local trimTag = mkLabel(UDim2.fromOffset(32, 16), UDim2.new(1, -6, 1, -108), "돛", Vector2.new(1, 0))
 		trimTag.TextSize = 13
 		-- 자동 항해 전환 버튼
 		autoBtn = Instance.new("TextButton")
 		autoBtn.AnchorPoint = Vector2.new(1, 1)
-		autoBtn.Position = UDim2.new(1, -52, 1, -70)
-		autoBtn.Size = UDim2.fromOffset(120, 44)
+		autoBtn.Name = "VoyageHelmAuto"
+		autoBtn.Position = UDim2.new(1, -34, 1, -48)
+		autoBtn.Size = UDim2.fromOffset(100, MobileUI.TouchMin)
 		autoBtn.BackgroundColor3 = Color3.fromRGB(40, 80, 130)
 		autoBtn.BackgroundTransparency = 0.15
 		autoBtn.Font = Enum.Font.GothamBold
-		autoBtn.TextSize = 15
+		autoBtn.TextSize = 12
 		autoBtn.TextColor3 = Color3.new(1, 1, 1)
 		autoBtn.Text = "⚓ 자동 항해"
 		autoBtn.ZIndex = 9
@@ -1006,8 +1037,8 @@ function VoyageScene.play(info)
 	grade.Parent = Lighting
 	local bloom = Instance.new("BloomEffect")
 	-- [모바일 수평선] 수면 반짝임은 원본 채광만 유지하고 과한 후처리를 없앤다.
-	bloom.Enabled = not UserInputService.TouchEnabled
-	bloom.Intensity = if UserInputService.TouchEnabled then 0 else 0.35
+	bloom.Enabled = Pose.visualTier() >= 3
+	bloom.Intensity = 0.35 * Pose.visualScale()
 	bloom.Size = 28
 	bloom.Threshold = 1.1
 	bloom.Parent = Lighting
@@ -1362,9 +1393,9 @@ function VoyageScene.play(info)
 		current = "숨은 해류!", wreck = "침몰선 발견!", rainbow = "쌍무지개!", mermaid = "인어의 노래...", pigeon = "전서구 도착", bottle = "병 편지 발견", rats = "쥐떼 습격!", vortex = "소용돌이!", fire = "선상 화재!", mutiny = "선상 반란!", shark = "상어 떼!", cursed = "저주받은 보물", phantom = "유령선을 따라간다", kraken = "크라켄 출현!!", volcano = "바다 화산!", meteor = "별똥별!", rival = "라이벌과 경주!",
 	}
 	local banner = title:Clone()
-	banner.Position = UDim2.new(0, 0, 0.22, 0)
-	banner.Size = UDim2.new(1, 0, 0, 44)
-	banner.TextSize = 34
+	banner.Position = UDim2.new(0.5, 0, 0, 116)
+	banner.Size = UDim2.new(0.8, 0, 0, 22)
+	banner.TextSize = 22
 	banner.TextColor3 = Color3.fromRGB(255, 220, 120)
 	banner.Text = eventBanner[ev.kind] or ""
 	banner.TextTransparency = 1
@@ -1378,22 +1409,23 @@ function VoyageScene.play(info)
 		end
 	end
 	local banner2 = banner:Clone()
-	banner2.Position = UDim2.new(0, 0, 0.30, 0)
-	banner2.TextSize = 26
+	banner2.Position = UDim2.new(0.5, 0, 0, 140)
+	banner2.Size = UDim2.new(0.8, 0, 0, 18)
+	banner2.TextSize = 16
 	banner2.TextColor3 = Color3.fromRGB(190, 225, 255)
 	banner2.Text = ""
 	banner2.Parent = gui
 	-- 수동 항해: 화면 한가운데(바람 고리·안내·콤보 팝업 자리)를 비우고, 이벤트 알림은 위쪽 띠로 옮긴다.
 	-- 날짜 줄 아래 가운데에 작은 알림 띠 두 줄(주 사건·추가 사건)만 쓰고, 좌우 HUD(지도·자동 전환·점수)는 피한다.
-	if manual then
-		banner.Position = UDim2.new(0.5, 0, 0, 100)
+	if manual or helm then
+		banner.Position = UDim2.new(0.5, 0, 0, 116)
 		banner.AnchorPoint = Vector2.new(0.5, 0)
-		banner.Size = UDim2.new(0, 280, 0, 30)
-		banner.TextSize = 24
-		banner2.Position = UDim2.new(0.5, 0, 0, 132)
+		banner.Size = if camera.ViewportSize.X >= 520 and (helm or camera.ViewportSize.Y < 360) then UDim2.new(1, -332, 0, 18) else UDim2.new(0.75, 0, 0, 18)
+		banner.TextSize = 15
+		banner2.Position = UDim2.new(0.5, 0, 0, 134)
 		banner2.AnchorPoint = Vector2.new(0.5, 0)
-		banner2.Size = UDim2.new(0, 280, 0, 26)
-		banner2.TextSize = 19
+		banner2.Size = if camera.ViewportSize.X >= 520 and (helm or camera.ViewportSize.Y < 360) then UDim2.new(1, -332, 0, 14) else UDim2.new(0.75, 0, 0, 14)
+		banner2.TextSize = 12
 	end
 	-- [자동 배치 · 해역 배경] 목적지(없으면 출발지) 해역의 Naval/voyage_<해역>_near|mid|far 모델을 양옆에 띄운다.
 	-- 항해 전용 모델이 없으면 같은 해역의 해전 배경(Naval/sea_<해역>_*)을 다시 쓴다. 둘 다 없으면 아무것도 안 놓는다.
@@ -1697,12 +1729,12 @@ function VoyageScene.play(info)
 		local ns = Instance.new("TextLabel")
 		ns.Name = "VoyageNextStep"
 		ns.AnchorPoint = Vector2.new(0.5, 0)
-		ns.Position = UDim2.new(0.5, 0, 0, 86)
-		ns.Size = UDim2.new(0.8, 0, 0, 30)
+		ns.Position = UDim2.new(0.5, 0, 0, 98)
+		ns.Size = if helm and camera.ViewportSize.X >= 520 then UDim2.new(1, -332, 0, 18) else UDim2.new(0.75, 0, 0, 18)
 		ns.BackgroundColor3 = Color3.fromRGB(46, 34, 24)
 		ns.BackgroundTransparency = 0.2
 		ns.Font = Enum.Font.GothamBold
-		ns.TextSize = 15
+		ns.TextSize = 12
 		ns.TextColor3 = Color3.fromRGB(255, 244, 222)
 		ns.TextTruncate = Enum.TextTruncate.AtEnd
 		ns.Text = "▶ 도착하면: " .. tostring(info.nextStep)
@@ -1719,6 +1751,7 @@ function VoyageScene.play(info)
 	local fading = false
 	while not skipped and dist < total and gui.Parent do
 		local dt = RunService.Heartbeat:Wait()
+		local quality, visualScale = Pose.visualTier(), Pose.visualScale()
 		t += dt
 		beaconTick += dt
 		if beacon and beaconTick > 0.2 then
@@ -1798,13 +1831,14 @@ function VoyageScene.play(info)
 			distLabel.Text = string.format("목적지까지 %d", math.floor(remaining))
 			trimFill.Size = UDim2.fromScale(1, helmTrim)
 			if modeBadge then modeBadge.Text = if autoOn then "⚓ 자동 항해 중" else "🎮 직접 조종 중" end
+			autoBtn.Text = if autoOn then "🎮 직접 조종" else "⚓ 자동 항해"
 			helmMsg.Text = if seaNote ~= "" then seaNote elseif autoOn then "자동 항해 중" elseif relWind < math.rad(40) and not info.steam then "맞바람 — 방향을 옆으로 틀어요" else ""
 			-- 미니맵: 동쪽=오른쪽, 북쪽(-Z)=위
 			local mid = (pts[1] + helmDest) / 2
 			local half = math.max(helmStartDist * 0.75, 260)
 			local function toMap(w)
-				local mx = math.clamp(0.5 + (w.X - mid.X) / (2 * half), 0.04, 0.96)
-				local my = math.clamp(0.5 + (w.Z - mid.Z) / (2 * half), 0.04, 0.96)
+				local mx = math.clamp(0.5 + (w.X - mid.X) / (2 * half), 0.10, 0.90)
+				local my = math.clamp(0.5 + (w.Z - mid.Z) / (2 * half), 0.10, 0.90)
 				return UDim2.fromScale(mx, my)
 			end
 			mapFrame:FindFirstChild("Start").Position = toMap(pts[1])
@@ -1865,6 +1899,7 @@ function VoyageScene.play(info)
 				lat += (0 - lat) * math.min(1, dt * 2)
 				bandFrame.Visible = false
 				scoreLabel.Text = "자동 항해 중"
+				if modeBadge then modeBadge.Text = "⚓ 자동 항해 중" end
 				for _, ip in itemParts do
 					if typeof(ip) == "Instance" then
 						ip:Destroy()
@@ -1886,6 +1921,7 @@ function VoyageScene.play(info)
 				end
 				nextRing = #ringList + 1
 			else
+				if modeBadge then modeBadge.Text = "🌊 직접 항해 (바람 고리)" end
 				tally.stun = math.max(0, tally.stun - dt)
 				tally.boost = math.max(0, tally.boost - dt)
 				do
@@ -2093,13 +2129,14 @@ function VoyageScene.play(info)
 			pos = pos + Vector3.new(-dir.Z, 0, dir.X) * lat * LATSCALE
 		end
 		-- 뱃머리는 부드럽게 항로 방향으로 돈다
-		local targetYaw = yawOf(dir)
-		local diff = (targetYaw - yaw + math.pi) % (math.pi * 2) - math.pi
-		yaw += diff * math.min(1, dt * 2.2)
-		heel += (math.clamp(diff, -0.6, 0.6) * 0.22 - heel) * math.min(1, dt * 2)
+		do
+			local targetYaw = yawOf(dir)
+			local diff = (targetYaw - yaw + math.pi) % (math.pi * 2) - math.pi
+			yaw += diff * math.min(1, dt * 2.2)
+			heel += (math.clamp(diff, -0.6, 0.6) * 0.22 - heel) * math.min(1, dt * 2)
+		end
 		applyShip(pos, yaw, t)
-		local progress = dist / total
-		local phase = math.clamp((progress - weatherStart) / (weatherEnd - weatherStart), 0, 1)
+		local phase = math.clamp((dist / total - weatherStart) / (weatherEnd - weatherStart), 0, 1)
 		local weatherLevel = if weather == SEA_WEATHER.clear then 0 else math.sin(phase * math.pi) ^ 2
 		do
 			local fwd = Vector3.new(math.cos(yaw), 0, -math.sin(yaw))
@@ -2116,17 +2153,17 @@ function VoyageScene.play(info)
 				local point = surface + fwd * shipLen * 0.40 + rgt * jet.side * shipLen * 0.115
 				local sprayDirection = fwd * 0.26 + rgt * jet.side * 0.78 + Vector3.new(0, 0.58, 0)
 				jet.anchor.CFrame = CFrame.lookAt(point, point + sprayDirection)
-				local jetRate = math.floor(flow * (15 + 10 * roughness))
+				local jetRate = math.floor(flow * (15 + 10 * roughness) * visualScale)
 				if jet.emitter.Rate ~= jetRate then jet.emitter.Rate = jetRate end
 				local force = 8 + 11 * flow + 7 * roughness
 				jet.emitter.Speed = NumberRange.new(force * 0.57, force)
 				if breakWave then
-					jet.emitter:Emit(math.ceil(3 + 5 * flow + 4 * roughness))
+					jet.emitter:Emit(math.ceil((3 + 5 * flow + 4 * roughness) * visualScale))
 				end
 			end
 			local stern = surface - fwd * shipLen * 0.41
 			sternPart.CFrame = CFrame.lookAt(stern, stern - fwd + Vector3.new(0, 0.14, 0))
-			local sternRate = math.floor(flow * 16)
+			local sternRate = math.floor(flow * 16 * visualScale)
 			if sternEm.Rate ~= sternRate then sternEm.Rate = sternRate end
 			for _, wake in trailParts do
 				local point = stern + rgt * wake.side * shipLen * 0.14
@@ -2201,7 +2238,7 @@ function VoyageScene.play(info)
 		atmosphere.Haze = (if weather == SEA_WEATHER.haze then 3.6 else 1.4) * weatherLevel
 		-- [깊이별 색감/움직이는 구름] 실물 하늘과 먼 해무를 맞추되 0.2~0.35초마다만 갱신한다.
 		if t >= nextSkyWeatherAt then
-			nextSkyWeatherAt = t + (if mobile then 0.35 else 0.20)
+			nextSkyWeatherAt = t + (if quality <= 2 then 0.35 else 0.20)
 			atmosphere.Decay = Color3.fromRGB(106, 148, 185):Lerp(weather.fog, weatherLevel * 0.52)
 			skyClouds.Cover = math.clamp(0.24 + weatherLevel * (if weather.thunder then 0.53 else 0.35), 0.15, 0.79)
 			skyClouds.Density = 0.34 + weatherLevel * 0.34
@@ -2209,19 +2246,20 @@ function VoyageScene.play(info)
 		end
 		sea.Color = season.sea:Lerp(weather.sea, weatherLevel)
 		rays.Intensity = season.rays * (1 - weatherLevel * 0.82)
-		bloom.Intensity = if mobile then 0 else (0.24 + season.rays * 0.9) * (1 - weatherLevel * 0.55)
+		bloom.Enabled = quality >= 3
+		bloom.Intensity = (0.24 + season.rays * 0.9) * (1 - weatherLevel * 0.55) * visualScale
 		grade.TintColor = season.tint:Lerp(weather.fog:Lerp(Color3.new(1, 1, 1), 0.72), weatherLevel)
 		grade.Saturation = 0.16 - weatherLevel * 0.32
 		if precip then
 			local high = if weather.kind == "snow" then 24 else 45
 			local cloud = Vector3.new(pos.X, high, pos.Z)
 			precipAnchor.CFrame = CFrame.new(cloud - right * 17)
-			local precipRate = math.floor(weather.rate * weatherLevel * (if mobile then 0.60 else 1))
+			local precipRate = math.floor(weather.rate * weatherLevel * visualScale)
 			if precip.Rate ~= precipRate then precip.Rate = precipRate end
 		end
 		if hailBurst then
 			hailAnchor.CFrame = CFrame.new(pos.X, waterline + 0.16, pos.Z) * CFrame.Angles(0, yaw, 0)
-			local hailRate = math.floor(weatherLevel * (if mobile then 12 else 22))
+			local hailRate = math.floor(weatherLevel * 22 * visualScale)
 			if hailBurst.Rate ~= hailRate then hailBurst.Rate = hailRate end
 		end
 		if weather.thunder and weatherLevel > 0.42 and t > lightning then
@@ -2231,9 +2269,11 @@ function VoyageScene.play(info)
 		end
 		grade.Brightness = season.brightness - weatherLevel * (if weather == SEA_WEATHER.shower then 0.035 else 0.15)
 			+ (if t < flashUntil then 0.29 else 0)
-		local rock = weather.rock * weatherLevel
-		if rock > 0.02 then
-			ship:PivotTo(ship:GetPivot() * CFrame.Angles(math.sin(t * 2.1) * 0.09 * rock, 0, math.sin(t * 1.7) * 0.12 * rock))
+		do
+			local rock = weather.rock * weatherLevel
+			if rock > 0.02 then
+				ship:PivotTo(ship:GetPivot() * CFrame.Angles(math.sin(t * 2.1) * 0.09 * rock, 0, math.sin(t * 1.7) * 0.12 * rock))
+			end
 		end
 		if enemy then
 			if active then
@@ -2355,13 +2395,15 @@ function VoyageScene.play(info)
 		end
 		camera.FieldOfView = 70 + fovBoost
 		-- 수동 항해의 좌우 중심축·고리 판정·기존 흔들림을 유지한다.
-		local heading = CFrame.new(pos) * CFrame.Angles(0, yaw, 0)
-		local back = heading * CFrame.new(-cameraFit.back, cameraFit.height, 0)
-		shakeAmp *= math.max(0, 1 - dt * 4)
-		local shakeOff = Vector3.new(math.sin(t * 53) * shakeAmp, math.sin(t * 67) * shakeAmp, 0)
-		local target = heading * CFrame.new(cameraFit.ahead, 6 + math.sin(t * 1.3 + 0.6) * 0.3, 0)
-		camera.CFrame = CFrame.lookAt(back.Position + shakeOff + Vector3.new(0, math.sin(t * 1.3) * 0.5, 0), target.Position)
-		camera.CFrame = camera.CFrame * CFrame.Angles(0, 0, bankRoll * 0.55)
+		do
+			local heading = CFrame.new(pos) * CFrame.Angles(0, yaw, 0)
+			local back = heading * CFrame.new(-cameraFit.back, cameraFit.height, 0)
+			shakeAmp *= math.max(0, 1 - dt * 4)
+			local shakeOff = Vector3.new(math.sin(t * 53) * shakeAmp, math.sin(t * 67) * shakeAmp, 0)
+			local target = heading * CFrame.new(cameraFit.ahead, 6 + math.sin(t * 1.3 + 0.6) * 0.3, 0)
+			camera.CFrame = CFrame.lookAt(back.Position + shakeOff + Vector3.new(0, math.sin(t * 1.3) * 0.5, 0), target.Position)
+			camera.CFrame = camera.CFrame * CFrame.Angles(0, 0, bankRoll * 0.55)
+		end
 		ui(k, t)
 
 		if manual and not goShown and t > 0.3 then
@@ -2376,7 +2418,7 @@ function VoyageScene.play(info)
 			local panel = Instance.new("Frame")
 			panel.AnchorPoint = Vector2.new(0.5, 0.5)
 			panel.Position = UDim2.fromScale(0.5, 0.45)
-			panel.Size = UDim2.fromOffset(320, 150)
+			panel.Size = UDim2.new(0.75, 0, 0, 108)
 			panel.BackgroundColor3 = Color3.fromRGB(12, 24, 40)
 			panel.BackgroundTransparency = 0.2
 			panel.ZIndex = 12
@@ -2388,7 +2430,7 @@ function VoyageScene.play(info)
 			lbl.BackgroundTransparency = 1
 			lbl.Size = UDim2.fromScale(1, 1)
 			lbl.Font = Enum.Font.GothamBold
-			lbl.TextSize = 22
+			lbl.TextSize = 16
 			lbl.TextColor3 = Color3.fromRGB(255, 232, 140)
 			lbl.ZIndex = 13
 			lbl.Text = string.format("%s\n통과 %d/%d  (%d%%)\n최고 콤보 %d · 충돌 %d", string.rep("★", st) .. string.rep("☆", 3 - st), tally.hits, tally.total, math.floor(sc * 100 + 0.5), tally.best, tally.crashes)

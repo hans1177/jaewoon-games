@@ -1,0 +1,827 @@
+{
+  "license": "CC0-1.0",
+  "author": "Kenney; Quaternius; Tim Steer / The Base Mesh; M3-org",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "naval/platform-planks.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/platform-planks.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "2022ab436a1fd0594ca0a59c2f4848bcb6b15d43b922e714ffe27a4064f8d539",
+      "gitBlobSha1": "e3b7d37635d9fd7bc898a4ed87cc668ef518190f"
+    },
+    {
+      "name": "town/wall.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "98e3495726b144404fedc84dda0b40218784752f73890b8680fdecebf6b9c876",
+      "gitBlobSha1": "77df0d5a1d105bcee2b5d5f742b287da1785e82a"
+    },
+    {
+      "name": "town/wall-door.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall-door.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "5798bc660cacc637fa428429bd3f32cc80bca64fd07ae01fd76dd17c5651fbbb",
+      "gitBlobSha1": "1cc940cfa77bf38b56386ea5b17f3c58d0767b97"
+    },
+    {
+      "name": "interior/bookcaseclosedwide.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/interior/bookcaseclosedwide.glb",
+      "originalUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "55b9903e9646dc407ed5237a1c41c1f0a14f9edc22e3392bdb9a4804d846af6a",
+      "gitBlobSha1": "e508f7738fc99a383242c6d0a013351026f6c25e"
+    },
+    {
+      "name": "interior/tablecross.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/interior/tablecross.glb",
+      "originalUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "f0d83392aff5df82f6c9585cadff694643dbd30a4ff2b8bb01a00a7a161338a3",
+      "gitBlobSha1": "54b42407d0acd3c793f6e2553d4aec98944d3e6e"
+    },
+    {
+      "name": "interior/stoolbar.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/interior/stoolbar.glb",
+      "originalUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "a86167a9f92401a61fec7e509ad089ecc552d0f299743add3aeb919acb24e341",
+      "gitBlobSha1": "d068c012765129e8b634284ff53fd7770bb8bf4c"
+    },
+    {
+      "name": "people/cc0_book_1.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/people/cc0_book_1.glb",
+      "originalUrl": "https://www.patreon.com/quaternius/posts/ultimate-rpg-29434139",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "sha256": "9319ec9eb0530b2004e7151475db8238611e4b34b46f3e2d193f43fc5a6b1608",
+      "gitBlobSha1": "175d30d5d5a99e37586de42c4b6f649d8f549a99"
+    },
+    {
+      "name": "town/london-noticeboard-source.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london-noticeboard-source.glb",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/noticeboard/noticeboard.glb",
+      "author": "Tim Steer / The Base Mesh; M3-org conversion",
+      "license": "CC0-1.0",
+      "sha256": "e79f5a5031534af31842cd08dc22e276a46b1de188293d18942e5a5d840431be",
+      "gitBlobSha1": "4dbb6fd69c562e7a2cb53189ceb4ed4b4921cb56"
+    }
+  ],
+  "modification": "London library staged interior, reading tables, librarian catalogue, rows of original bookcases and books, quiet rare-volume archive. Original mesh UV and materials retained. Windows, lighting, collision and visual review pending.",
+  "sourceRevision": "a38b0fabc53602591097f7944956b759f8062cba",
+  "facility": "library",
+  "developmentLevel": 2,
+  "exteriorAsset": "Town/london_bld_library",
+  "roomMeters": {
+    "width": 9,
+    "depth": 9,
+    "height": 3.7
+  },
+  "entryMeters": {
+    "x": 0,
+    "z": -4.5
+  },
+  "instances": [
+    {
+      "source": "planks",
+      "name": "floor_-3_-3",
+      "translation": [
+        -3,
+        -0.107,
+        -3
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_-3_-3",
+      "translation": [
+        -3,
+        3.7,
+        -3
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_-3_0",
+      "translation": [
+        -3,
+        -0.107,
+        0
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_-3_0",
+      "translation": [
+        -3,
+        3.7,
+        0
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_-3_3",
+      "translation": [
+        -3,
+        -0.107,
+        3
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_-3_3",
+      "translation": [
+        -3,
+        3.7,
+        3
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_0_-3",
+      "translation": [
+        0,
+        -0.107,
+        -3
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_0_-3",
+      "translation": [
+        0,
+        3.7,
+        -3
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_0_0",
+      "translation": [
+        0,
+        -0.107,
+        0
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_0_0",
+      "translation": [
+        0,
+        3.7,
+        0
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_0_3",
+      "translation": [
+        0,
+        -0.107,
+        3
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_0_3",
+      "translation": [
+        0,
+        3.7,
+        3
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_3_-3",
+      "translation": [
+        3,
+        -0.107,
+        -3
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_3_-3",
+      "translation": [
+        3,
+        3.7,
+        -3
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_3_0",
+      "translation": [
+        3,
+        -0.107,
+        0
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_3_0",
+      "translation": [
+        3,
+        3.7,
+        0
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_3_3",
+      "translation": [
+        3,
+        -0.107,
+        3
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_3_3",
+      "translation": [
+        3,
+        3.7,
+        3
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "wall",
+      "name": "front_0",
+      "translation": [
+        -3,
+        0,
+        -3.15
+      ],
+      "scale": [
+        3,
+        3.7,
+        3
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "wall",
+      "name": "rear_0",
+      "translation": [
+        -3,
+        0,
+        3.15
+      ],
+      "scale": [
+        3,
+        3.7,
+        3
+      ],
+      "yawDegrees": -90
+    },
+    {
+      "source": "door",
+      "name": "front_1",
+      "translation": [
+        -8.266365894244634e-17,
+        0,
+        -3.15
+      ],
+      "scale": [
+        3,
+        3.7,
+        3
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "wall",
+      "name": "rear_1",
+      "translation": [
+        -8.266365894244634e-17,
+        0,
+        3.15
+      ],
+      "scale": [
+        3,
+        3.7,
+        3
+      ],
+      "yawDegrees": -90
+    },
+    {
+      "source": "wall",
+      "name": "front_2",
+      "translation": [
+        3,
+        0,
+        -3.15
+      ],
+      "scale": [
+        3,
+        3.7,
+        3
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "wall",
+      "name": "rear_2",
+      "translation": [
+        3,
+        0,
+        3.15
+      ],
+      "scale": [
+        3,
+        3.7,
+        3
+      ],
+      "yawDegrees": -90
+    },
+    {
+      "source": "wall",
+      "name": "west_0",
+      "translation": [
+        -3.15,
+        0,
+        -3
+      ],
+      "scale": [
+        3,
+        3.7,
+        3
+      ],
+      "yawDegrees": 180
+    },
+    {
+      "source": "wall",
+      "name": "east_0",
+      "translation": [
+        3.15,
+        0,
+        -3
+      ],
+      "scale": [
+        3,
+        3.7,
+        3
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "wall",
+      "name": "west_1",
+      "translation": [
+        -3.15,
+        0,
+        1.6532731788489269e-16
+      ],
+      "scale": [
+        3,
+        3.7,
+        3
+      ],
+      "yawDegrees": 180
+    },
+    {
+      "source": "wall",
+      "name": "east_1",
+      "translation": [
+        3.15,
+        0,
+        0
+      ],
+      "scale": [
+        3,
+        3.7,
+        3
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "wall",
+      "name": "west_2",
+      "translation": [
+        -3.15,
+        0,
+        3
+      ],
+      "scale": [
+        3,
+        3.7,
+        3
+      ],
+      "yawDegrees": 180
+    },
+    {
+      "source": "wall",
+      "name": "east_2",
+      "translation": [
+        3.15,
+        0,
+        3
+      ],
+      "scale": [
+        3,
+        3.7,
+        3
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "shelf",
+      "name": "reading_shelf_-1_0",
+      "translation": [
+        -3.765,
+        0,
+        -2.275
+      ],
+      "scale": [
+        1.9375,
+        2.4050634068258345,
+        2.2
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "shelf",
+      "name": "reading_shelf_-1_1",
+      "translation": [
+        -3.765,
+        0,
+        -0.2749999999999998
+      ],
+      "scale": [
+        1.9375,
+        2.4050634068258345,
+        2.2
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "shelf",
+      "name": "reading_shelf_-1_2",
+      "translation": [
+        -3.765,
+        0,
+        1.725
+      ],
+      "scale": [
+        1.9375,
+        2.4050634068258345,
+        2.2
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "shelf",
+      "name": "reading_shelf_1_0",
+      "translation": [
+        3.765,
+        0,
+        -3.8249999999999997
+      ],
+      "scale": [
+        1.9375,
+        2.4050634068258345,
+        2.2
+      ],
+      "yawDegrees": -90
+    },
+    {
+      "source": "shelf",
+      "name": "reading_shelf_1_1",
+      "translation": [
+        3.765,
+        0,
+        -1.8249999999999997
+      ],
+      "scale": [
+        1.9375,
+        2.4050634068258345,
+        2.2
+      ],
+      "yawDegrees": -90
+    },
+    {
+      "source": "shelf",
+      "name": "reading_shelf_1_2",
+      "translation": [
+        3.765,
+        0,
+        0.17500000000000018
+      ],
+      "scale": [
+        1.9375,
+        2.4050634068258345,
+        2.2
+      ],
+      "yawDegrees": -90
+    },
+    {
+      "source": "table",
+      "name": "librarian_catalogue",
+      "translation": [
+        -0.8999999999999999,
+        0,
+        3.1500000000000004
+      ],
+      "scale": [
+        2.1123784475038128,
+        2.3603008994484993,
+        2.011742659928237
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "stool",
+      "name": "librarian_catalogue_seat_1_0",
+      "translation": [
+        -0.2,
+        0,
+        3.74
+      ],
+      "scale": [
+        1.5069318866787222,
+        1.0574712643678161,
+        1.7400550470764282
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "book",
+      "name": "librarian_catalogue_volume_-1",
+      "translation": [
+        -0.27,
+        0.8809107005405525,
+        2.6981311271029655
+      ],
+      "scale": [
+        0.1496315990849286,
+        0.1496315990849286,
+        0.1496315990849286
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "book",
+      "name": "librarian_catalogue_volume_1",
+      "translation": [
+        0.27,
+        0.8809107005405525,
+        2.6981311271029655
+      ],
+      "scale": [
+        0.1496315990849286,
+        0.1496315990849286,
+        0.1496315990849286
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "board",
+      "name": "catalogue_index",
+      "translation": [
+        -4.03600173419255,
+        0.8999999989674824,
+        3.75
+      ],
+      "scale": [
+        1.3890180698004326,
+        2.9586346597190576,
+        13.860648520512761
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "table",
+      "name": "reading_desk_1",
+      "translation": [
+        1.5,
+        0,
+        0.44999999999999996
+      ],
+      "scale": [
+        2.1123784475038128,
+        2.3603008994484993,
+        2.011742659928237
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "stool",
+      "name": "reading_desk_1_seat_-1_-0.522",
+      "translation": [
+        1.678,
+        0,
+        -0.6399999999999999
+      ],
+      "scale": [
+        1.5069318866787222,
+        1.0574712643678161,
+        1.7400550470764282
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "stool",
+      "name": "reading_desk_1_seat_-1_0.522",
+      "translation": [
+        2.7219999999999995,
+        0,
+        -0.6399999999999999
+      ],
+      "scale": [
+        1.5069318866787222,
+        1.0574712643678161,
+        1.7400550470764282
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "stool",
+      "name": "reading_desk_1_seat_1_-0.522",
+      "translation": [
+        1.678,
+        0,
+        1.04
+      ],
+      "scale": [
+        1.5069318866787222,
+        1.0574712643678161,
+        1.7400550470764282
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "stool",
+      "name": "reading_desk_1_seat_1_0.522",
+      "translation": [
+        2.7219999999999995,
+        0,
+        1.04
+      ],
+      "scale": [
+        1.5069318866787222,
+        1.0574712643678161,
+        1.7400550470764282
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "book",
+      "name": "reading_desk_1_volume_-1",
+      "translation": [
+        2.13,
+        0.8809107005405525,
+        -0.001868872897034459
+      ],
+      "scale": [
+        0.1496315990849286,
+        0.1496315990849286,
+        0.1496315990849286
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "book",
+      "name": "reading_desk_1_volume_1",
+      "translation": [
+        2.67,
+        0.8809107005405525,
+        -0.001868872897034459
+      ],
+      "scale": [
+        0.1496315990849286,
+        0.1496315990849286,
+        0.1496315990849286
+      ],
+      "yawDegrees": 0
+    }
+  ],
+  "sha256": "b79f60f9bb359c6908bcf7ad5ce81ed2c330a81fa3ea1d1efcca313ddc007677",
+  "bytes": 166712,
+  "triangles": 1906,
+  "sceneTriangles": 6636,
+  "validation": "GLB_HEADER_BUFFER_ACCESSOR_INDEX_SOURCE_SHA256_VERIFIED_VISUAL_RUNTIME_PENDING",
+  "productionVerified": false,
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "registration": "PENDING_EXISTING_CANONICAL_REVIEW"
+}

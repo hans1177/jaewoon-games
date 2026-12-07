@@ -4,7 +4,7 @@
 return function(D, S)
 	local handlers = {}
 
-	-- 출항 전 미리보기(바람 1.0 기준). 클라이언트 표시용.
+	-- 출항 전 미리보기와 실제 항해에서 동일한 예보·선단·보급 계산을 사용한다.
 	local function preview(state, toPortId)
 		local from = D.Ports.Ports[state.portId]
 		local to = D.Ports.Ports[toPortId]
@@ -65,15 +65,16 @@ return function(D, S)
 			local gate = D.KnowledgeTree.RegionGates[region.id]
 			local here = D.Regions.of(D.Ports.Ports[state.portId])
 			if gate and here.minLevel < region.minLevel then
-				local lacking = {}
+				local lacking, missingIds = {}, {}
 				for _, id in gate do
 					if not D.KnowledgeTree.understood(state, id) then
 						local c = D.Cards.ById[id]
 						table.insert(lacking, c and c.name or id)
+						table.insert(missingIds, id)
 					end
 				end
 				if #lacking > 0 then
-					return string.format("%s 해역으로 가려면 항해 지식이 필요해요: %s (학자에게 보고해 이해하세요)", region.name, table.concat(lacking, ", ")), "scholar"
+					return string.format("%s 해역으로 가려면 항해 지식이 필요해요: %s (학자에게 보고해 이해하세요)", region.name, table.concat(lacking, ", ")), "scholar", missingIds
 				end
 			end
 		end
@@ -92,29 +93,22 @@ return function(D, S)
 		if not D.PortEras.isOpen(to.id, S.State.year(state)) then
 			return false, string.format("%s은(는) %d년에야 생기는 항구예요 (지금 %d년)", to.name, D.PortEras.openYear(to.id), S.State.year(state))
 		end
-		state.voyageChoice = nil
-		state.voyageBonusDays = nil
-		state.seaBoss = nil
 		local blocked = regionBlock(state, to)
 		if blocked then return false, blocked end
 		local def = S.State.shipDef(state)
 		if state.ship.hull < def.hull * 0.2 then
 			return false, "선체가 너무 손상됐어요. 수리가 필요해요"
 		end
+		-- 거절된 출항은 이전 항해의 미처리 기록을 변경하지 않는다.
+		state.voyageChoice = nil
+		state.voyageBonusDays = nil
+		state.seaBoss = nil
 
 		local from = D.Ports.Ports[state.portId]
-		local nation = D.Ports.Nations[state.nationId]
 		local weather = D.Voyage.weather(state.day, state.portId)
-		local wind = weather.wind
-		local dist = D.SeaRoutes.lengthKm(from.id, to.id, D.Ports.Ports)
-		local coalAvailable = if def.steam then (state.cargo.coal or 0) else 0
-		-- [36척 항속 차별화] 기항 거리·풍향·선박 보급률. 기존 선단 최저속/국가/동료 보정은 유지한다.
 		local trait = def.trait or {}
-		local windFactor = if def.rowed then math.max(1, wind) else wind
-		windFactor += (if windFactor < 1 then 1 - windFactor else windFactor - 1) * (trait.wind or 0)
-		local speedBonus = (trait.sail or 0) + (if dist >= 2000 then trait.long or 0 else 0)
-		local effectiveSpeed = S.State.fleetSpeed(state, def.speed) * nation.speedMult * S.Perk.speedMult(state) * (1 + speedBonus)
-		local plan = D.Voyage.plan(effectiveSpeed, def.steam, def.fuelPerDay, coalAvailable, S.State.totalCrew(state), dist, windFactor, 1 + (trait.supplies or 0))
+		local plan = preview(state, toId)
+		local dist = plan.distanceKm
 		local event = D.Voyage.rollEvent(ctx.rng, plan.days, weather.id)
 
 		local msgs = {}

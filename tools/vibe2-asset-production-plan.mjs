@@ -3527,13 +3527,18 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
       throw new Error('RECONSTRUCTION_SCHEMA_INVALID');
     const bodyPlan=clean(requestedReconstruction.bodyPlan||'HUMANOID').toUpperCase();
     const detail=clean(requestedReconstruction.detail||'KEEP').toUpperCase();
-    if(!['HUMANOID','CREATURE'].includes(bodyPlan)||!['KEEP','LOW_POLY','SMOOTH'].includes(detail))
+    if(!['HUMANOID','CREATURE','WORLD'].includes(bodyPlan)||!['KEEP','LOW_POLY','SMOOTH','EDGE_BEVEL'].includes(detail))
       throw new Error('RECONSTRUCTION_MODE_UNSUPPORTED');
+    const world=bodyPlan==='WORLD';
+    // 실제 Blender의 정적 원본 가공 범위와 비율 제한을 그대로 적용한다.
+    if(world&&!['ENVIRONMENT','BUILDING','PROP','WEAPON'].includes(family))
+      throw new Error('RECONSTRUCTION_WORLD_REQUIRES_STATIC_WORLD_SOURCE');
     const morph=requestedReconstruction.morph||{};
+    const morphAxes=world?['width','depth','height']:['head','torso','arms','legs','muscle','monster'];
     if(!morph||typeof morph!=='object'||Array.isArray(morph)
-      ||Object.entries(morph).some(([k,v])=>!['head','torso','arms','legs','muscle','monster'].includes(k)
+      ||Object.entries(morph).some(([k,v])=>!morphAxes.includes(k)
         ||typeof v!=='number'||!Number.isFinite(v)
-        ||(k==='muscle'||k==='monster'?v<0||v>1:v<.65||v>1.45)))
+        ||(world?v<.85||v>1.15:k==='muscle'||k==='monster'?v<0||v>1:v<.65||v>1.45)))
       throw new Error('RECONSTRUCTION_MORPH_INVALID');
     const remove=requestedReconstruction.remove||[];
     const add=requestedReconstruction.add||[];
@@ -3541,6 +3546,7 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
     if(!Array.isArray(add)||add.length>4||!Array.isArray(remove)||remove.length>4
       ||remove.some(k=>!validPart.has(k)))
       throw new Error('RECONSTRUCTION_PART_SPEC_INVALID');
+    if(world&&(add.length||remove.length))throw new Error('RECONSTRUCTION_WORLD_PART_SPEC_INVALID');
     const verifiedAdd=add.map(item=>{
       if(!item||typeof item!=='object'||Array.isArray(item)||!validPart.has(item.kind)
         ||!['EXTRUDE','CC0_PART'].includes(item.mode))
@@ -3595,7 +3601,9 @@ function genericNativeDccRecipeForType({target='',task={},type='',librarySource=
     editableSource:'assets/native-authoring/build-game-visual.py',
     types:[typeName],targetPlatforms:[targetName],
     args:['--output',outputRoot,'--asset-id',`${gameSlug}-${typeSlug}`,
-      '--profile',actualProfile,'--target',targetName,'--subject',subject,
+      '--profile',meshReconstruction?.bodyPlan==='WORLD'
+        ?({ENVIRONMENT:'environment',BUILDING:'building',PROP:'prop',WEAPON:'weapon'}[family])
+        :actualProfile,'--target',targetName,'--subject',subject,
       '--style-json',JSON.stringify(expression),'--genre',genre,
       ...(module!=='auto'?['--module',module]:[]),
       ...(imageRequested?['--source-image',sourceImage,'--mesh-model',meshModel]:[]),
@@ -5346,10 +5354,84 @@ export function buildVibeAssetProductionPlan({
   // [마리 교역품 3D] 기존 자산 장부의 정확한 품목 공백을 Vibe2 기존 제작 요구에 전달한다.
   // 불충분한 자산은 후보일 뿐이다. 런타임 검증 이전에 게임 자산으로 승격하지 않는다.
   const tradeGoodsSourceRequirements=[];
+  const mareSceneSourceRequirements=[];
   let tradeGoods3DPractice=null;
   if(resolvedTarget==='roblox'&&gameId==='mare-essentia'
     &&(!declaredRoot||declaredRoot==='roblox-games/mare-essentia')){
-    const practice=readJson(path.join(repoRoot,'roblox-games/mare-essentia/assets-wanted.json'),null)?.tradeGoods3DPractice;
+    const mareRoot='roblox-games/mare-essentia';
+    const mareLedger=readJson(path.join(repoRoot,mareRoot,'assets-wanted.json'),null);
+    const practice=mareLedger?.tradeGoods3DPractice;
+    // [항구·환경 제작 인계] 기존 부족 장부의 정확한 지역 슬롯만 기존 ASSET_DEVELOPMENT에 전달한다.
+    // 미검수 원본은 제작 후보일 뿐이며 등록 번호·게임 배치·품질 승인을 생성하지 않는다.
+    const audit=mareLedger?.animalSourcePractice;
+    const registered=readJson(path.join(repoRoot,mareRoot,'assets-registered.json'),null);
+    const requirements=new Map();
+    if(mareLedger?.game==='mare-essentia'&&registered?.universeId==='10775310508'
+      &&registered.assets&&typeof registered.assets==='object'&&!Array.isArray(registered.assets)){
+      const addScene=(key,kind)=>{
+        if(typeof key!=='string'||!new RegExp('^'+kind+'/[a-z][a-z0-9_]{1,79}$').test(key)
+          ||Object.hasOwn(registered.assets,key)||requirements.has(key))return;
+        const role=key.split('/')[1];
+        const consumer=mareRoot+'/src/ReplicatedStorage/Shared/'+(kind==='Town'?'PortScene':kind==='Terrain'?'FieldScene':'NavalBattle')+'.luau';
+        if(!fs.existsSync(path.join(repoRoot,consumer)))return;
+        requirements.set(key,{family:kind==='Town'?'BUILDING':'ENVIRONMENT',role,assetRole:role,
+          source:'CURRENT_MARE_SCENE_SOURCE_PRACTICE',sourcePath:consumer,sourceConsumer:consumer,
+          targetAssetKey:key,required:true,licenseRequirement:'CC0-1.0',
+          preferredAcquisition:'VERIFIED_EXISTING_OR_CC0_BEFORE_AUTHORING',
+          matchRule:'EXACT_REGIONAL_ROLE_AND_HISTORICAL_FIT',
+          regionalAdaptationRequired:true,sourceWrite:false,assetProductionLane:'ASSET_DEVELOPMENT',
+          runtimeVerified:false,registrationApproved:false,autoReplaceWithoutRuntimeReview:false});
+      };
+      if(audit?.portImplementation?.state==='BRIEF_SOURCE_COVERAGE_ONLY')
+        for(const port of audit.portImplementation.ports||[])for(const row of port.nextMissing||[]){
+          if(/^[a-z0-9_]+$/.test(port.portId||'')&&String(row.assetKey||'').startsWith('Town/'+port.portId+'_'))
+            addScene(row.assetKey,'Town');
+        }
+      if(audit?.battleImplementation?.state==='BRIEF_SOURCE_COVERAGE_ONLY'){
+        for(const sea of audit.battleImplementation.seas||[])for(const row of Object.values(sea.layers||{}))
+          if(row?.state==='MISSING_ORIGINAL')addScene(row.assetKey,'Naval');
+        for(const row of audit.battleImplementation.sites||[])
+          if(row?.state==='MISSING_ORIGINAL')addScene(row.assetKey,'Terrain');
+      }
+      // 이미 보관된 지역 가공 부품도 정확한 대상 및 실제 원본 해시를 확인한 뒤 제작 우선순위에 포함한다.
+      const safety=readJson(path.join(repoRoot,'company-learning/platform-release-roadmap.json'),null)?.livingMotionVisualQualityContract?.assetAdaptation?.contentSafety;
+      const blockedHashes=new Set((safety?.blockedAssets||[]).flatMap(row=>row.sha256||[]));
+      const blockedPaths=new Set((safety?.blockedAssets||[]).flatMap(row=>row.sourcePaths||[]));
+      for(const row of safety?.enabled===true&&Array.isArray(safety.blockedAssets)?audit?.sceneCandidates||[]:[]){
+        const kind=row.sceneKind,key=kind+'/'+row.name;
+        if(!['Town','Naval','Terrain'].includes(kind)||!/^[a-z0-9_-]+$/.test(row.name||'')
+          ||row.regionalAdaptationRequired!==true||row.registrationApproved!==false
+          ||row.state!=='HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING'||row.license!=='CC0-1.0'
+          ||JSON.stringify(row.targets)!==JSON.stringify([key])
+          ||row.source!==mareRoot+'/assets/inbox-hold/'+kind+'/gobkit-free-'+row.name+'.glb'
+          ||!/^[a-f0-9]{64}$/.test(row.sourceSha256||'')||!Number.isSafeInteger(row.bytes)||row.bytes<28||row.bytes>5000000
+          ||blockedHashes.has(row.sourceSha256)||blockedPaths.has(row.source)||blockedPaths.has(row.source+'.license.json')
+          ||['VISUAL_CONTENT_BLOCKED','VISUAL_IDENTITY_REPAIR_REQUIRED'].includes(row.sourceVisualObservation?.state))continue;
+        const full=path.resolve(repoRoot,row.source);
+        try{
+          const stat=fs.lstatSync(full);
+          if(!stat.isFile()||stat.size!==row.bytes||!fs.realpathSync(full).startsWith(fs.realpathSync(repoRoot)+path.sep)
+            ||sharedArchiveSha256(full,stat)!==row.sourceSha256)continue;
+          // 실제 원본은 정식 등록기와 기존 시각·권리 검수를 다시 거쳐야 한다.
+          addScene(key,kind);
+          const req=requirements.get(key);
+          if(req)req.heldSourceCandidate={path:row.source,sha256:row.sourceSha256,bytes:row.bytes,
+            sourceOnly:true,license:'CC0-1.0',registrationApproved:false,runtimeVerified:false};
+        }catch{}
+      }
+      const priority=new Set(audit?.studioSourcePriority?.missingAssetKeys||audit?.lastPreviewRun?.studioSourcePriority?.missingAssetKeys||[]);
+      const ranked=[...requirements.values()].sort((a,b)=>Number(priority.has(b.targetAssetKey))-Number(priority.has(a.targetAssetKey))
+        ||Number(Boolean(b.heldSourceCandidate))-Number(Boolean(a.heldSourceCandidate)));
+      // 세 분야가 한꺼번에 폭증하지 않도록 기존 교역품 인계와 같은 4건 상한을 지킨다.
+      const selected=[];
+      for(const kind of ['Town','Naval','Terrain']){
+        const row=ranked.find(item=>item.targetAssetKey.startsWith(kind+'/'));
+        if(row)selected.push(row);
+      }
+      for(const row of ranked)if(selected.length<4&&!selected.includes(row))selected.push(row);
+      // 실제 스튜디오 결손과 확보 원본의 순위를 선택된 네 건 안에서도 유지한다.
+      mareSceneSourceRequirements.push(...ranked.filter(row=>selected.includes(row)));
+    }
     const rows=Array.isArray(practice?.goods)?practice.goods:[];
     const stats=practice?.stats||{};
     const coverage=Number(stats.registeredSourceChecked||0)+Number(stats.missingExactModel||0)
@@ -5376,11 +5458,16 @@ export function buildVibeAssetProductionPlan({
     }
   }
   const explicitRequirements=Array.isArray(task.assetRequirements)?task.assetRequirements:[];
-  const explicitKeys=new Set(explicitRequirements.map(row=>clean(row?.family).toUpperCase()+':'+clean(row?.role).toLowerCase().replace(/[\s-]+/g,'_')));
+  const explicitByKey=new Map(explicitRequirements.map(row=>[clean(row?.family).toUpperCase()+':'+clean(row?.role).toLowerCase().replace(/[\s-]+/g,'_'),row]));
+  const explicitKeys=new Set(explicitByKey.keys());
+  const mareSceneKeys=new Set(mareSceneSourceRequirements.map(row=>row.family+':'+row.role));
+  // [마레 부족 자산 우선] 기존 제작 요구의 첫 순서에 정확한 미등록 지역 슬롯을 전달한다.
+  // 중복 역할은 기존 명시 요구의 추가 속성을 보존하되 지역 슬롯의 검수·등록 제한은 유지한다.
   const flowAssetRequirements=normalizeFlowAssetRequirements([
-    ...explicitRequirements,
-    ...sourceActorRequirements.filter(row=>!explicitKeys.has(row.family+':'+row.role)),
-    ...tradeGoodsSourceRequirements.filter(row=>!explicitKeys.has(row.family+':'+row.role))
+    ...mareSceneSourceRequirements.map(row=>({...explicitByKey.get(row.family+':'+row.role),...row})),
+    ...explicitRequirements.filter(row=>!mareSceneKeys.has(clean(row?.family).toUpperCase()+':'+clean(row?.role).toLowerCase().replace(/[\s-]+/g,'_'))),
+    ...sourceActorRequirements.filter(row=>!explicitKeys.has(row.family+':'+row.role)&&!mareSceneKeys.has(row.family+':'+row.role)),
+    ...tradeGoodsSourceRequirements.filter(row=>!explicitKeys.has(row.family+':'+row.role)&&!mareSceneKeys.has(row.family+':'+row.role))
   ]);
   const currentDemandFamilies=requiredAssetFamilies({request,requirements:flowAssetRequirements});
   const manifestBase=manifest||readJson(path.join(repoRoot,'assets','asset-manifest.json'),{version:0,assets:[]});
@@ -6323,6 +6410,79 @@ export function buildVibeAssetProductionPlan({
     customization:studioUniversePlan.customization,styleBible:studioUniversePlan.styleBible,motionStyle,
     motionBindings:task.assetCustomization?.motionBindings||[]
   }):null;
+  // [수집 원본→기존 모션 제작] 실제 보관 원본을 기존 작업지시의 입력 후보로만 제공한다.
+  const heldMotionSources=[];
+  const requestedHeldClip=clean(task.motionSourceClip);
+  const heldMotionRequested=motionAutoGapActive&&resolvedTarget==='roblox'
+    &&currentGameId==='mare-essentia'
+    &&(!declaredRoot||declaredRoot==='roblox-games/mare-essentia')
+    &&task.motionRepairWorkUnit?.scope!=='INTERNAL_ASSET_LIBRARY'
+    &&(Boolean(requestedHeldClip)||careerIds.length>0||monsterIds.length>0
+      ||/MOTION|ANIMATION|모션|동작|애니메이션/.test(requestUpper));
+  if(heldMotionRequested){
+    const families=new Set();
+    if(careerIds.length||/주민|직업|NPC|HUMAN|휴머노이드|생활동작/.test(requestUpper))families.add('human');
+    for(const [family,pattern] of [
+      ['bird',/BIRD|조류|새 날기/],['dragon',/DRAGON|드래곤|용 모션/],
+      ['fox',/FOX|여우/],['horse',/HORSE|말 모션|말 동작/],
+      ['spider',/SPIDER|거미/],['snake',/SNAKE|뱀/],
+      ['shark',/SHARK|상어/],['kaiju',/KAIJU|대형 괴수/],
+      ['human',/ZOMBIE|UNDEAD|좀비|언데드|인간형/]
+    ])if(pattern.test(requestUpper+' '+monsterIds.join(' ')))families.add(family);
+    const zombieOnly=/ZOMBIE|UNDEAD|좀비|언데드/.test(requestUpper+' '+monsterIds.join(' '))
+      &&!careerIds.length&&!/주민|NPC|직업/.test(requestUpper);
+    const sourceRoot='roblox-games/mare-essentia/assets/inbox-hold';
+    const sourceBase='https://github.com/Mesh2Motion/mesh2motion-app/blob/017169ae6f7574d8fa75d893c38c2776386ca40b';
+    const blocked=currentRoadmap?.livingMotionVisualQualityContract?.assetAdaptation?.contentSafety?.blockedAssets;
+    try{
+      if(!Array.isArray(blocked))throw Error('MOTION_SOURCE_SAFETY_POLICY_UNAVAILABLE');
+      const producer=fs.readFileSync(path.join(repoRoot,'tools/devloop/assets_wanted.py'),'utf8');
+      const catalogText=producer.split('def mesh2motion_motion_sources():')[1]?.split('\ndef ')[0]||'';
+      const pinned=new Map([...catalogText.matchAll(/"([a-z]+\/[a-z0-9-]+)"\s*:\s*\("([a-f0-9]{40})",\s*(\d+)\)/g)]
+        .map(match=>[match[1],{blob:match[2],bytes:Number(match[3])}]));
+      const seen=new Set();
+      for(const folder of ['People','Animals']){
+        const relativeDir=sourceRoot+'/'+folder,dir=path.resolve(repoRoot,relativeDir);
+        if(!fs.existsSync(dir)||fs.realpathSync(dir)!==dir)continue;
+        for(const entry of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){
+          const match=/^mesh2motion-animation-([a-z]+)-([a-z0-9-]+)\.glb$/.exec(entry.name);
+          if(!entry.isFile()||!match)continue;
+          const [,family,clip]=match,sourceKey=family+'/'+clip,pin=pinned.get(sourceKey);
+          if(!pin||family==='human'&&folder!=='People'||family!=='human'&&folder!=='Animals'
+            ||requestedHeldClip&&sourceKey!==requestedHeldClip
+            ||families.size&&!families.has(family)
+            ||zombieOnly&&family==='human'&&!clip.startsWith('zombie-'))continue;
+          const sourcePath=relativeDir+'/'+entry.name,proofPath=sourcePath+'.license.json';
+          const full=path.resolve(repoRoot,sourcePath),proofFull=path.resolve(repoRoot,proofPath);
+          try{
+            if(!fs.existsSync(proofFull)||fs.realpathSync(full)!==full||fs.realpathSync(proofFull)!==proofFull
+              ||!fs.lstatSync(proofFull).isFile()||fs.statSync(proofFull).size>16384
+              ||pin.bytes<=0||pin.bytes>5000000||fs.statSync(full).size!==pin.bytes)continue;
+            const proof=readJson(proofFull,null);
+            if(!proof||proof.license!=='CC0-1.0'||proof.commercialUseAllowed!==true
+              ||proof.source!==sourceBase+'/static/assets/'+family+'/animations/'+clip+'.glb'
+              ||proof.licenseSource!==sourceBase+'/LICENSE-CC0.MD'
+              ||proof.licenseGitBlobSha!=='94ad1fbd6db91a77e2890ebf92c868a1201308a6'
+              ||proof.sourceRigFamily!==family||proof.pinnedBlobSha!==pin.blob||proof.bytes!==pin.bytes
+              ||proof.registration!=='SOURCE_ONLY_RIG_NOT_UPLOAD_TARGET'||proof.registrationApproved!==false
+              ||proof.visualQualityApproved!==false||proof.actualRobloxRuntimeVerified!==false
+              ||!Number.isInteger(proof.sourceAnimationChannels)||proof.sourceAnimationChannels<=0
+              ||!Number.isInteger(proof.sourceNodeCount)||proof.sourceNodeCount<=0)continue;
+            const bytes=fs.readFileSync(full),digest=crypto.createHash('sha256').update(bytes).digest('hex');
+            const blob=crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+            if(blob!==pin.blob||digest!==proof.sourceSha256||digest!==proof.originalSha256||seen.has(digest)
+              ||blocked.some(row=>(row.sha256||[]).includes(digest)||(row.sourcePaths||[]).includes(sourcePath)))continue;
+            seen.add(digest);
+            heldMotionSources.push(freeze({sourceKey,sourcePath,proofPath,sourceSha256:digest,
+              pinnedBlobSha:blob,license:'CC0-1.0',sourceRigFamily:family,clipId:clip,
+              sourceAnimationChannels:proof.sourceAnimationChannels,sourceNodeCount:proof.sourceNodeCount,
+              state:'VERIFIED_ORIGINAL_RETARGET_REQUIRED',sourceOnly:true,registrationApproved:false,
+              productionVerified:false,runtimeVerified:false}));
+          }catch(error){continue;}
+        }
+      }
+    }catch(error){heldMotionSources.length=0;}
+  }
   const motionAutoFillPlans=motionAutoGapActive?bootstrapSets.map(profile=>{
     const usage={
       activeGameConsumer:Boolean(profile.archetype&&requestUpper.includes(profile.archetype)),
@@ -6861,6 +7021,7 @@ export function buildVibeAssetProductionPlan({
     internalLibraryEvolution:effectiveInternalLibraryEvolution,
     sourceActorRequirements:freezeList(sourceActorRequirements.map(row=>freeze({...row}))),
     tradeGoods3DPractice,
+    mareSceneSourceRequirements:freezeList(mareSceneSourceRequirements.map(row=>freeze({...row}))),
     flowAssetRequirements,
     assetSupplySummary,
     detailedAssetCandidateReview,
@@ -7129,6 +7290,11 @@ export function buildVibeAssetProductionPlan({
         verifiedCompleteSetCount:motionAutoFillPlans.filter(row=>row.verifiedComplete).length,
         plannedSemanticSeedCount:motionAutoFillPlans.reduce((n,row)=>n+row.semanticSeeds.length,0),
         plans:freezeList(prioritizedMotionAutoFillPlans),
+        heldOriginals:freeze({
+          requested:heldMotionRequested,state:!heldMotionRequested?'NOT_REQUESTED':heldMotionSources.length?'VERIFIED_ORIGINALS_READY_FOR_EXISTING_WORKER':'NO_MATCHING_VERIFIED_ORIGINAL',
+          candidates:freezeList(heldMotionSources),sourceOnly:true,
+          worker:'EXISTING_ASSET_DEVELOPMENT',nativeRetargetRequired:true,gameBindingVerified:false,runtimeVerified:false
+        }),
         // 기존 자산 제작·선택 흐름에 묶인 공용 직업/스킬/몬스터 모션 데이터.
         sharedGenreKits:freeze({
           state:sharedMotionRequestState,genre:sharedMotionGenre||null,
@@ -7623,6 +7789,9 @@ export function assetProductionGuidance(plan={}){
     plan.companyGraphicsLibrary?.motionBootstrap?.setCount?`모션 시드 세트=${plan.companyGraphicsLibrary.motionBootstrap.setCount}개; archetypes=${plan.companyGraphicsLibrary.motionBootstrap.archetypes.join('|')}; 상태=${plan.companyGraphicsLibrary.motionBootstrap.status}. PREPARED_SEMANTIC은 실제 네이티브 클립 PASS가 아니며 실게임 런타임 검증 후에만 승격한다.`:'',
     plan.companyGraphicsLibrary?.motionAutoGapFill?.enabled?`자동 모션 Gap Fill: auditSets=${plan.companyGraphicsLibrary.motionAutoGapFill.auditedSetCount}; incomplete=${plan.companyGraphicsLibrary.motionAutoGapFill.incompleteSetCount}; semanticSeeds=${plan.companyGraphicsLibrary.motionAutoGapFill.plannedSemanticSeedCount}; fillOrder=${plan.companyGraphicsLibrary.motionAutoGapFill.fillOrder.join('→')}`:'',
     plan.companyGraphicsLibrary?.motionAutoGapFill?.enabled?'빈칸은 호환 검증 모션 재사용→안전한 파생→저장소/외부 검증 후보→PREPARED_SEMANTIC 시드→네이티브 신규 제작 순으로 자동 계획한다. 의미 시드는 자동 생성해도 VERIFIED로 승격하지 않는다.':'',
+    plan.companyGraphicsLibrary?.motionAutoGapFill?.heldOriginals?.candidates?.length?
+      '[COLLECTED MOTION ORIGINAL HANDOFF] '+JSON.stringify(plan.companyGraphicsLibrary.motionAutoGapFill.heldOriginals.candidates)+
+      '. 기존 호환 검증 모션이 없거나 실제 결손이 있는 경우에만 배우·체형·리그·동작 의미가 맞는 원본 한 개를 선택한다. 기존 ASSET_DEVELOPMENT/게임 책임 작업자에서 실제 관절 매핑, 접지·손그립·무게·전환·후행 보정을 수행하고 원본/파생 해시 및 동일 조건 전후 재생 증거를 남긴다. 클립 길이·판정 이벤트·저장·전투 권한을 보존한다. 이펙트·효과음은 동일 승인 이벤트에 연결하고 실제 엔진 재생·모바일 확인 뒤 기존 등록/라이브러리 경로만 사용한다. 리그 미확정·도구 미지원·검사 실패는 해당 클립만 기존 복구 대상으로 남기고 다른 안전 작업을 계속한다. 원본 직접 모델 업로드/게임 바인딩 금지. 별도 큐나 제작기 금지.':'',
     plan.companyGraphicsLibrary?.motionAutoGapFill?.sharedGenreKits?.state==='PREPARED_SEMANTIC_RUNTIME_UNVERIFIED'
       ?`공용 직업/몬스터 모션 선택: 장르=${plan.companyGraphicsLibrary.motionAutoGapFill.sharedGenreKits.genre}; 직업=${plan.companyGraphicsLibrary.motionAutoGapFill.sharedGenreKits.career?.id||'NONE'}; 종족=${plan.companyGraphicsLibrary.motionAutoGapFill.sharedGenreKits.monster?.id||'NONE'}. 캐릭터 역할 상속과 기술 시전/반격/회복/제작 동작, 몬스터 종별 관절·컨택트 곡선은 제작 시드이며 실제 3D 리그 대응·키프레임·장비 접촉·엔진 런타임 검증 후에만 승인한다. 게임별 스타일·장르·기존 밸런스/저장/전투 판정을 유지한다.`
       :'',

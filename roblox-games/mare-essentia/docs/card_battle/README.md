@@ -12,6 +12,8 @@
 > 필독 순서: `AGENTS.md` → `docs/RULES.md` → 이 문서 → `screens.md` → `effects.md` → `card_text.md` → `factions.md`.
 > 원화는 `docs/CARD_ART_PROMPTS.md`·`docs/CARD_BATTLE_HANDOFF.md`, 크기는 `docs/CARD_SIZE_UI_GUIDE.md`.
 > 규칙 코드: `src/ReplicatedStorage/Shared/BoardingCards.luau` (Roblox API 없음, CLI 시험). 덱·보상: `CardBook.luau`, 서버: `Services/Cardbook.luau`.
+
+- **2026-12-04 오너 지시:** 전리품 카드 강제 선택창 제거. 해전·두목·보물상자의 기존 보상 발생 조건과 장수 및 후보 생성 규칙은 유지하고 첫 후보(지역/두목 우선)를 서버에서 즉시 수령한다. 새 보상은 기존 결과 메시지로 획득 안내, 저장된 미수령 보상은 최초 카드북 접근 때 한 번만 정산한다. 내 카드·덱 편집 화면은 보상 때문에 차단하지 않는다.
 > **모바일 궨트의 "느낌"(세로 화면, 묵직한 카드, 판 3개 2선승, 패스의 긴장감)을 목표로 하되 궨트의 이름·로고·카드 그림·UI 그림을 베끼지 않는다.**
 
 ## 0. 카드 분류 원칙 (오너 지시 2026-11-24) — 가장 먼저 지킨다

@@ -372,11 +372,109 @@ function C.ships(limit: number?)
 end
 
 -- 촬영 무대: 배 하나를 하늘 위 빈 곳에 세 방향(앞·옆·뒤)으로 세우고 카메라를 맞춘다
-function C.stageShip(name: string)
+function C.stageShip(name: string, groupName: string?, view: string?)
 	local assets = game:GetService("ReplicatedStorage"):FindFirstChild("MareAssets")
-	local g = assets and assets:FindFirstChild("Naval")
+	local g = assets and assets:FindFirstChild(groupName or "Naval")
 	local src = g and g:FindFirstChild(name)
 	local old = workspace:FindFirstChild("MareShipStage")
+	-- 중앙 검수: 기존 선박 무대에서 등록된 실물 하나만 격리한다. 기존 3면 선박 촬영 호출은 그대로 유지.
+	if groupName then
+		assert(game:GetService("RunService"):IsStudio(), "REVIEW_STUDIO_ONLY")
+		assert(src and src:IsA("Model"), "REVIEW_REGISTERED_MODEL_MISSING:" .. groupName .. "/" .. name)
+		local key = groupName .. "/" .. name
+		local m = old and old:GetAttribute("ReviewKey") == key and old:FindFirstChild("ReviewModel")
+		if not m then
+			if old then old:Destroy() end
+			old = Instance.new("Folder")
+			old.Name = "MareShipStage"
+			old:SetAttribute("ReviewKey", key)
+			old.Parent = workspace
+			m = src:Clone()
+			m.Name = "ReviewModel"
+			for _, d in m:GetDescendants() do
+				if d:IsA("BasePart") then d.Anchored = true; d.CanCollide = false; d.CanTouch = false end
+			end
+			-- 실촬영 47072340177: horse 높이 923, chicken 폭 226스터드로 수입 원본 촬영 거리가 과대했다.
+			-- 기존 등록 원본과 실제 게임 배치는 유지하고 검수 무대의 복제본만 균일 축소한다.
+			local _, originalSize = m:GetBoundingBox()
+			local originalMax = math.max(originalSize.X, originalSize.Y, originalSize.Z)
+			if groupName == "Animals" and originalMax > 64 then
+				local originalScale = m:GetScale()
+				m:ScaleTo(originalScale * 16 / originalMax)
+				local _, reviewSize = m:GetBoundingBox()
+				local reviewMax = math.max(reviewSize.X, reviewSize.Y, reviewSize.Z)
+				if not (reviewMax > 0 and reviewMax <= 16.1) then
+					m:Destroy()
+					old:Destroy()
+					error("REVIEW_ANIMAL_SCALE_FAILED:" .. key)
+				end
+				old:SetAttribute("ReviewOriginalSize", originalSize)
+			end
+			-- 동물 원본의 수입 회전축을 제거하지 않는다. 검수 복제본만 월드 위치 이동.
+			if groupName == "Animals" then
+				local importedPivot = m:GetPivot()
+				local center = m:GetBoundingBox().Position
+				m:PivotTo(CFrame.new(Vector3.new(0, 600, 4000) - center) * importedPivot)
+			else
+				m:PivotTo(CFrame.new(0, 600, 4000))
+			end
+			m.Parent = old
+			-- 실촬영 47062908906: 첫 방향은 모델 대신 하늘만 찍혔다.
+			-- 복제 직후 실제 메시를 먼저 로드하고, 로딩 실패를 빈 사진 합격으로 처리하지 않는다.
+			local meshes = {}
+			for _, d in m:GetDescendants() do
+				if d:IsA("MeshPart") or d:IsA("SpecialMesh") then
+					table.insert(meshes, d)
+				end
+			end
+			if #meshes > 0 then
+				local failures = {}
+				local ready, loaded = false, false
+				task.spawn(function()
+					loaded = pcall(function()
+						game:GetService("ContentProvider"):PreloadAsync(meshes, function(id, status)
+							if status == Enum.AssetFetchStatus.Failure or status == Enum.AssetFetchStatus.TimedOut then
+								if #failures < 4 then table.insert(failures, tostring(id)) end
+							end
+						end)
+					end)
+					ready = true
+				end)
+				local deadline = os.clock() + 8
+				while not ready and os.clock() < deadline do task.wait(0.10) end
+				if not (ready and loaded and #failures == 0) then
+					old:Destroy()
+					error("REVIEW_MESH_LOAD_FAILED:" .. key .. ":" .. table.concat(failures, ","))
+				end
+			end
+		end
+		local cf, size = m:GetBoundingBox()
+		assert(size.Magnitude > 0.01, "REVIEW_EMPTY_MODEL:" .. key)
+		local camera = assert(workspace.CurrentCamera, "REVIEW_CAMERA_MISSING")
+		local pivot = m:GetPivot()
+		-- 동물의 수입 Pivot은 수직축이 다를 수 있어 월드 수평·수직 기준으로 촬영한다.
+		local front = if groupName == "Animals" then Vector3.new(0, 0, -1) else pivot.LookVector
+		local side = if groupName == "Animals" then Vector3.xAxis else pivot.RightVector
+		local directions = {front = front, side = side, back = -front, top = Vector3.new(0.15, 1, 0.15)}
+		local direction = assert(directions[view or "front"], "REVIEW_VIEW_INVALID").Unit
+		local aspect = camera.ViewportSize.X / math.max(1, camera.ViewportSize.Y)
+		local half = math.atan(math.tan(math.rad(25)) * math.min(1, aspect))
+		local distance = size.Magnitude * 0.6 / math.max(0.05, math.sin(half))
+		workspace:SetAttribute("ShotFov", 50)
+		local shot = CFrame.lookAt(cf.Position + direction * distance, cf.Position)
+		workspace:SetAttribute("ShotCF", shot)
+		-- 같은 대상의 모든 방향에서 카메라 적용 및 렌더 정착을 확인한 뒤 캡처한다.
+		local run = game:GetService("RunService")
+		task.wait(0.45)
+		for _ = 1, 3 do run.RenderStepped:Wait() end
+		local actual = assert(workspace.CurrentCamera, "REVIEW_CAMERA_MISSING")
+		local projected, onScreen = actual:WorldToViewportPoint(cf.Position)
+		assert(onScreen and projected.Z > 0 and (actual.CFrame.Position - shot.Position).Magnitude < 0.2
+			and actual.CFrame.LookVector:Dot(shot.LookVector) > 0.999, "REVIEW_CAMERA_NOT_SETTLED:" .. key)
+		local originalSize = old:GetAttribute("ReviewOriginalSize")
+		return "REVIEW_REGISTERED_ONLY " .. key .. " " .. tostring(view) .. " size=" .. tostring(size)
+			.. (if originalSize then " originalSize=" .. tostring(originalSize) else "")
+	end
 	if old then old:Destroy() end
 	if not (src and src:IsA("Model")) then return "STAGE missing " .. name end
 	local stage = Instance.new("Folder")

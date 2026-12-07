@@ -83,3 +83,99 @@ with tempfile.TemporaryDirectory() as root:
   assert.match(workflow, /\.head_branch == "main" and \.head_sha == \$sha and \.status == "completed"/);
   assert.match(workflow, /--studio-report=\$studio_dir\/report\.json/);
 });
+
+
+test('무료 모션 원본은 고정 원본만 확보하고 실패 회차를 순환한다', () => {
+  const script = String.raw`
+import ast, hashlib, json, struct
+source = open("tools/devloop/assets_wanted.py", encoding="utf-8").read()
+tree = ast.parse(source)
+names = {"mesh2motion_motion_sources", "mesh2motion_motion_proof"}
+funcs = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in names]
+exec(compile(ast.Module(body=funcs, type_ignores=[]), "<motion-source>", "exec"))
+catalog = mesh2motion_motion_sources()
+assert len(catalog) == 182 and len({v[0] for v in catalog.values()}) == 182
+assert sum(k.startswith("human/zombie-") for k in catalog) == 9
+assert all(k in catalog for k in ("human/zombie-rise", "human/zombie-scratch", "human/levitate-idle", "human/weapon-block", "fox/shake-off", "spider/death-2"))
+assert all("human/"+clip in catalog for clip in ("consume", "sleeping", "sitting-enter", "sitting-exit", "sitting-writing", "greeting", "idle-listening", "open-door", "shovel-dig", "mount-idle", "walk-injured"))
+assert {k.split("/")[0] for k in catalog} >= {"human", "bird", "horse", "fox", "dragon", "kaiju", "shark", "snake", "spider"}
+assert sum(k.startswith(("kaiju/", "shark/", "snake/", "spider/")) for k in catalog) == 23
+assert all("dagger-stab" not in k and "farm-watering" not in k for k in catalog)
+assert all(len(sha)==40 and 0<size<5000000 for sha,size in catalog.values())
+keys=list(catalog)
+for i in range(len(keys)):
+    rotated=keys[i:]+keys[:i]
+    assert len(set(rotated))==len(keys) and rotated[0]==keys[i]
+# 검증기만 분리하여 실제 GLB 구조의 최소 시험 자료를 검증한다.
+doc={"nodes":[{}],"accessors":[{},{}],"animations":[{"name":"TEST","channels":[{"target":{"node":0,"path":"rotation"},"sampler":0}],"samplers":[{"input":0,"output":1}]}],"buffers":[{"byteLength":4}]}
+def glb(doc):
+    payload=json.dumps(doc).encode()
+    payload+=b" "*(-len(payload)%4)
+    chunks=struct.pack("<II",len(payload),0x4e4f534a)+payload+struct.pack("<II",4,0x004e4942)+b"\0"*4
+    return struct.pack("<4sII",b"glTF",2,len(chunks)+12)+chunks
+def verify(doc):
+    data=glb(doc)
+    globals()["mesh2motion_motion_sources"]=lambda: {"human/test":(hashlib.sha1(("blob %d\0"%len(data)).encode()+data).hexdigest(),len(data))}
+    return mesh2motion_motion_proof(data,"human/test")
+proof=verify(doc)
+assert proof["sourceAnimationChannels"]==1 and proof["registrationApproved"] is False and proof["actualRobloxRuntimeVerified"] is False
+doc["animations"][0]["channels"][0]["target"]["node"]=1
+try:
+    verify(doc)
+except ValueError:
+    pass
+else:
+    raise AssertionError("invalid joint accepted")
+`;
+  const result = spawnSync('python3', ['-c', script], { encoding: 'utf8' });
+  assert.equal(result.status, 0, result.error?.message || result.stderr);
+  const source = fs.readFileSync('tools/devloop/assets_wanted.py', 'utf8');
+  assert.match(source, /motion_sources\[cursor:\] \+ motion_sources\[:cursor\]/);
+  assert.match(source, /report\["downloadAttempts"\] < 3/);
+  const workflow = fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml', 'utf8');
+  assert.match(workflow, /expected=mesh2motion_motion_proof/);
+  assert.match(workflow, /proof!=expected/);
+});
+
+test('필요 자산 현황판은 공용 재사용·원본 대기·권한 대기와 고유 수급을 분리한다', () => {
+  const script = String.raw`
+import csv, json, os, runpy, tempfile
+ns = runpy.run_path("tools/devloop/auto_placement_status.py")
+main = ns["main"]
+with tempfile.TemporaryDirectory() as root:
+    g = main.__globals__
+    g.update(GAME=root, CSV=os.path.join(root,"slots.csv"), SEED=os.path.join(root,"seed.json"),
+             BOARD=os.path.join(root,"board.md"), UNUSED=os.path.join(root,"unused.md"))
+    def row(scene, group, name):
+        return dict(scene=scene, owner=name, group=group, name=name, file=group+"/"+name+".glb",
+                    purpose="test", required="필수", status="없음")
+    rows = [row("항구","Town","a_bld_well"), row("항구","Town","b_bld_well"),
+            row("항구","Town","a_bld_mill"), row("항구","Town","b_bld_mill"),
+            row("항구","Town","a_bld_market_stalls"), row("항구","Town","london_bld_market_stalls"),
+            row("항구","Town","a_landmark_full"), row("항구","Town","b_landmark_full"),
+            row("해전","Naval","sea_test_far"), row("항해","Naval","voyage_test_far")]
+    with open(g["CSV"],"w",encoding="utf-8",newline="") as f:
+        w=csv.DictWriter(f,fieldnames=rows[0].keys()); w.writeheader(); w.writerows(rows)
+    ready=dict(assetId="123",assetType="Model",usePermissionGranted=True)
+    denied=dict(assetId="124",assetType="Model",usePermissionGranted=False)
+    with open(os.path.join(root,"assets-registered.json"),"w") as f:
+        json.dump({"assets":{"Town/village-well":ready,"Town/stall-red":ready,
+                            "Town/stall-green":ready,"Town/b_landmark_full":denied}},f)
+    os.makedirs(os.path.join(root,"assets","inbox-hold","Town"))
+    open(os.path.join(root,"assets","inbox-hold","Town","a_landmark_full.glb"),"wb").close()
+    main()
+    board=open(g["BOARD"],encoding="utf-8").read()
+    seed=json.load(open(g["SEED"],encoding="utf-8"))
+    keys={x["inboxPath"] for x in seed}
+    assert keys=={"assets/inbox/Town/village-mill.glb","assets/inbox/Town/london_bld_market_stalls.glb",
+                  "assets/inbox/Naval/sea_test_far.glb"}, keys
+    assert "| 항구 | 8 | 0 | 3 | 1 | 1 | 3 |" in board, board
+    assert "| 원본 필요 | 3 |" in board
+    assert "| 원본 있음·등록 대기 | 1 |" in board
+    assert "| 권한·등록정보 확인 | 1 |" in board
+    main()
+    assert open(g["BOARD"],encoding="utf-8").read()==board
+`;
+  const result = spawnSync('python3', ['-c', script], { encoding: 'utf8' });
+  assert.equal(result.status, 0, result.error?.message || result.stderr);
+});

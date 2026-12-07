@@ -1,12 +1,13 @@
 // Vibe5.9 offline creativity: 20 bounded algorithms and an owner-gated source candidate selector.
 // Proposals and simulations are not runtime game tests or autonomous model training.
 import {VIBE59_ROBLOX_DOMAIN_PATTERNS,verifyVibe59RobloxDomainScenarios} from './vibe59-roblox-coding.mjs';
-const SYSTEMS={ai:/몬스터|보스|추격|monster|enemy|boss|ai/i,
-  combat:/전투|무기|체력|공격|combat|damage|attack|heal/i,
-  building:/건축|청사진|설치|building|blueprint|construction/i,
-  inventory:/인벤토리|아이템|재료|장비|inventory|item|material/i,
-  bestiary:/도감|발견|처치|bestiary|discovery|kill/i,
-  saving:/저장|세이브|복구|save|checkpoint|persist/i};
+// [목표 분류] 한글 조사·복합어는 유지하고 영문은 독립 단어와 일반 활용형만 인식한다.
+const SYSTEMS={ai:/몬스터|보스|추격|\b(?:monsters?|enemy|enemies|boss(?:es)?|ai)\b/i,
+  combat:/전투|무기|체력|공격|\b(?:combat|damage[ds]?|attack(?:s|ed|ing)?|heal(?:s|ed|ing)?)\b/i,
+  building:/건축|청사진|설치|\b(?:buildings?|blueprints?|construction)\b/i,
+  inventory:/인벤토리|아이템|재료|장비|\b(?:inventory|inventories|items?|materials?)\b/i,
+  bestiary:/도감|발견|처치|\b(?:bestiary|bestiaries|discovery|discoveries|kill(?:s|ed|ing)?)\b/i,
+  saving:/저장|세이브|복구|\b(?:sav(?:e[ds]?|ing)|checkpoints?|persist(?:s|ed|ing|ence|ent)?)\b/i};
 const RISK={ai:'Studio pathfinding and timing untested',combat:'server hit authorization and cooldown untested',
   building:'collision, preview visibility and ownership untested',
   inventory:'atomicity and capacity untested',bestiary:'actual kill authority untested',
@@ -131,12 +132,13 @@ export function buildVibe59CreativityPlan({goal='',approvedOperations=[],existin
     passed:p.scenarioPass,scenarioCount:p.scenarioCount,error:p.error}));
   apply('what-if-simulation',{scenarioSets:simulations.length,
     passed:simulations.filter(x=>x.passed).length});
-  let scored=pool.map(x=>{
+  // [후보 탐색] 목표가 분류되면 해당 시스템만 평가하고 증거가 있는 실패 후보는 제외한다.
+  let scored=target.filter(x=>!fails.has(x.id)).map(x=>{
     const p=approved.get(x.id);
     const score=(requested.includes(x.system)?18:0)
       +(previous.has(x.id)?-16:9)+(verified.has(x.id)?8:0)
       +(p?.scenarioPass===true?30:0)+(p&&!p.scenarioPass?-12:0)
-      +(fails.has(x.id)?-200:0)+(hash(seed+'|'+x.id)%7);
+      +(hash(seed+'|'+x.id)%7);
     return {id:x.id,system:x.system,kind:x.kind,score,
       scenarioPass:p?.scenarioPass===true,
       codeReady:ownerApproved===true&&p?.scenarioPass===true&&!fails.has(x.id)};
@@ -144,7 +146,7 @@ export function buildVibe59CreativityPlan({goal='',approvedOperations=[],existin
   apply('experiment-selection',{ranked:scored.length,independentRuntimeVerified:false});
   const rounds=[];
   for(let i=0;i<maxIterations;i++){
-    scored.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
+    scored.sort((a,b)=>Number(b.codeReady)-Number(a.codeReady)||b.score-a.score||a.id.localeCompare(b.id));
     const winners=scored.slice(0,Math.min(maxIdeas,4));
     rounds.push({iteration:i+1,top:winners.map(x=>x.id)});
     const systems=new Set(winners.map(x=>x.system));
@@ -157,11 +159,11 @@ export function buildVibe59CreativityPlan({goal='',approvedOperations=[],existin
   if(!simulations.some(x=>x.passed))questions.push('Supply successful and rejected behavior scenarios.');
   if(requested.includes('saving'))questions.push('Has DataStore runtime safety been independently tested?');
   apply('self-questioning',{openQuestions:questions.length});
-  scored.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
+  scored.sort((a,b)=>Number(b.codeReady)-Number(a.codeReady)||b.score-a.score||a.id.localeCompare(b.id));
   const ideas=scored.slice(0,maxIdeas).map(x=>({operation:x.id,system:x.system,
     idea:DESCRIPTIONS[x.id],score:x.score,scenarioPass:x.scenarioPass,
     codeReady:x.codeReady,runtimeVerified:false}));
-  apply('open-exploration',{searched:pool.length,maxSearch:40,returned:ideas.length});
+  apply('open-exploration',{searched:scored.length,maxSearch:40,returned:ideas.length});
   const chosen=scored.find(x=>x.codeReady&&(!requested.length||requested.includes(x.system)));
   const selected=chosen&&approved.get(chosen.id);
   return Object.freeze({

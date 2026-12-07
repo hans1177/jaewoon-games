@@ -1492,6 +1492,25 @@ test('planner exposes automatic motion gap audits for bootstrap sets',async()=>{
 });
 
 
+test('collected motion originals are exact source-only handoffs to the existing asset worker',async()=>{
+  const repoRoot=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+  const {buildVibeAssetProductionPlan,assetProductionGuidance}=await import('../tools/vibe2-asset-production-plan.mjs');
+  const plan=buildVibeAssetProductionPlan({repoRoot,target:'roblox',
+    task:{gameId:'mare-essentia',goal:'주민 명상 모션 보완',motionSourceClip:'human/meditate'}});
+  const held=plan.companyGraphicsLibrary.motionAutoGapFill.heldOriginals;
+  assert.equal(held.requested,true);
+  assert.equal(held.worker,'EXISTING_ASSET_DEVELOPMENT');
+  assert.equal(held.nativeRetargetRequired,true);
+  assert.equal(held.gameBindingVerified,false);
+  assert.equal(held.runtimeVerified,false);
+  assert.equal(held.candidates.length,1);
+  assert.equal(held.candidates[0].sourceKey,'human/meditate');
+  assert.equal(held.candidates[0].sourceSha256,'d9102b6851bc15f5b646b908ec7ae8e5750bbeb602924eb5cb9805f0e24a31ce');
+  assert.equal(held.candidates[0].registrationApproved,false);
+  assert.equal(held.candidates[0].productionVerified,false);
+  assert.ok(assetProductionGuidance(plan).includes('[COLLECTED MOTION ORIGINAL HANDOFF]'));
+});
+
 test('asset planner exposes survival wildlife graphics skins and motion previews',async()=>{
   const here=path.dirname(fileURLToPath(import.meta.url));
   const {buildVibeAssetProductionPlan,assetProductionGuidance}=await import('../tools/vibe2-asset-production-plan.mjs');
@@ -1582,6 +1601,25 @@ test('measured transition detects joint popping and produces only bounded visual
   assert.equal(evaluateMotionTransition({metrics:values,continuityTrace:trace}).verdict,'UNVERIFIED');
   const shortButSmooth=evaluateMotionTransition({metrics:values,continuityTrace:continuityFixture(),blendDurationSeconds:.01});
   assert.equal(shortButSmooth.verdict,'WARN');
+});
+
+test('motion smoothing respects irregular frame intervals and attached joints',()=>{
+  const trace=continuityFixture();
+  trace.frames[15].timeSeconds=.49;
+  trace.limits={maxJointSpeed:.3};
+  for(const frame of trace.frames)frame.jointPositions.head=[0,1.8+.5*frame.timeSeconds,0];
+  trace.frames[15].jointPositions.head[1]+=.04;
+  const values={poseDiscontinuity:2,rootVelocityDelta:3,angularVelocityDelta:2,footContactBreak:0,handContactBreak:0,contactMarkerOffset:1,blendDurationPenalty:0,silhouettePop:0};
+  const original=trace.frames[15].jointPositions.head[1];
+  const repaired=evaluateMotionTransition({metrics:values,continuityTrace:trace});
+  const correction=repaired.smoothingProposal.corrections.find(row=>row.frame===15&&row.joint==='head');
+  assert.ok(correction);
+  assert.ok(Math.abs(correction.proposed[1]-(original-.02))<1e-9);
+  assert.equal(trace.frames[15].jointPositions.head[1],original);
+  for(const frame of trace.frames)frame.attachments={head:{active:true,effectorWorldPosition:[0,0,0],targetWorldPosition:[0,0,0]}};
+  const attached=evaluateMotionTransition({metrics:values,continuityTrace:trace});
+  assert.equal(attached.smoothingProposal.corrections.some(row=>row.joint==='head'),false);
+  assert.equal(attached.runtimeVerified,false);
 });
 
 test('automatic contact QA blocks promotion when foot or attack contact drifts',()=>{

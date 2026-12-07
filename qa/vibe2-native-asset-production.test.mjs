@@ -235,6 +235,25 @@ test('existing native DCC automatically derives only role-matched internal sourc
     assert.equal(omitted.args.includes('--sprite-atlas'),false,'per-game sprite output remains optional');
     assert.equal(omitted.outputs.some(output=>output.endsWith('/sprite-atlas.png')),false);
     assert.equal(derived.companyPromotionAllowed,false);
+    // 기존 정적 세계 메시 제작기가 지원하는 축과 모서리 가공을 계획기에서도 허용한다.
+    const worldRecipe={bodyPlan:'WORLD',morph:{width:1.12,depth:.9,height:1.05},detail:'EDGE_BEVEL'};
+    const worldPlan=recipe=>buildVibeAssetProductionPlan({repoRoot:root,target:'unity',
+      task:{...task,assetAuthoring:{reconstruction:recipe}},
+      manifest:{version:1,assets:[]},presetCatalog:{version:1,presets:[]}});
+    const world=worldPlan(worldRecipe).nativeAuthoringExecution.dcc.executionRecipes
+      .find(row=>row.sourceModel==='assets/shared/tree.obj');
+    assert.ok(world);
+    assert.equal(world.args[world.args.indexOf('--profile')+1],'environment');
+    assert.deepEqual(JSON.parse(world.args[world.args.indexOf('--reconstruct-json')+1]),
+      {...worldRecipe,add:[],remove:[]});
+    assert.equal(world.librarySourceSha256,sha);
+    assert.equal(world.companyPromotionAllowed,false);
+    assert.equal(world.runtimeVerificationRequired,true);
+    for(const morph of [{width:1.16},{depth:.84},{height:NaN},{head:1.1}]){
+      assert.throws(()=>worldPlan({...worldRecipe,morph}),/RECONSTRUCTION_MORPH_INVALID/);
+    }
+    assert.throws(()=>worldPlan({...worldRecipe,add:[{kind:'HORN',mode:'EXTRUDE'}]}),
+      /RECONSTRUCTION_WORLD_PART_SPEC_INVALID/);
     const reconstructionTask={...task,assetAuthoring:{reconstruction:{
       bodyPlan:'CREATURE',morph:{head:1.25,torso:1.15,arms:.9,legs:1.1,muscle:.5,monster:.45},
       add:[{kind:'HORN',mode:'EXTRUDE'},{kind:'TAIL',mode:'EXTRUDE'}],

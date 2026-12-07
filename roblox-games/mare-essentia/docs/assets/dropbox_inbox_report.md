@@ -1,86 +1,86 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-11-28 04:21 UTC
+갱신: 2026-12-07 01:35 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
-| 2026-11-28T04:19Z | `/Vibe2Transfer/inbox/CardArt/menu_yard_01.jpg` | 등록 |  |
-| 2026-11-28T04:19Z | `/Vibe2Transfer/inbox/CardArt/menu_trade_01.jpg` | 등록 |  |
-| 2026-11-28T04:19Z | `/Vibe2Transfer/inbox/CardArt/me_14.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
-| 2026-11-28T04:19Z | `/Vibe2Transfer/inbox/CardArt/menu_harbor_01.jpg` | 등록 |  |
-| 2026-11-28T04:19Z | `/Vibe2Transfer/inbox/CardArt/menu_explore_01.jpg` | 등록 |  |
-| 2026-11-28T04:19Z | `/Vibe2Transfer/inbox/CardArt/me_15.png` | 검수 대기 | 이전 등록 원본 복구 후보; 신규 원화 바이트 보류 보존, 원본 시각 검수 대기 |
-| 2026-11-28T04:19Z | `/Vibe2Transfer/inbox/CardArt/menu_route_01.jpg` | 등록 |  |
-| 2026-11-28T04:19Z | `/Vibe2Transfer/inbox/CardArt/me_16.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
-| 2026-11-28T04:19Z | `/Vibe2Transfer/inbox/CardArt/menu_quest_01.jpg` | 등록 |  |
-| 2026-11-28T04:19Z | `/Vibe2Transfer/inbox/CardArt/me_17.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
-| 2026-11-28T04:19Z | `/Vibe2Transfer/inbox/CardArt/me_18.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
-| 2026-11-28T04:19Z | `/Vibe2Transfer/inbox/CardArt/menu_codex_01.jpg` | 등록 |  |
-| 2026-11-28T04:19Z | `/Vibe2Transfer/inbox/CardArt/me_19.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
-| 2026-11-28T04:19Z | `/Vibe2Transfer/inbox/CardArt/menu_scholar_01.jpg` | 등록 |  |
-| 2026-11-28T04:19Z | `/Vibe2Transfer/inbox/CardArt/menu_tech_01.jpg` | 등록 |  |
-| 2026-11-28T04:19Z | `/Vibe2Transfer/inbox/CardArt/menu_diplomacy_01.jpg` | 등록 |  |
-| 2026-11-28T04:19Z | `/Vibe2Transfer/inbox/CardArt/me_20.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
-| 2026-11-28T04:19Z | `/Vibe2Transfer/inbox/CardArt/menu_recruit_01.jpg` | 등록 |  |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/Icons/field_dodge.png` | 등록 |  |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/Icons/naval_fire.png` | 검수 대기 | 기존 승인 원본 복구, 신규 원본 보관 |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/Icons/field_weapon_swap.png` | 등록 |  |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/Icons/action_dodge.png` | 등록 |  |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/Icons/field_weapon.png` | 등록 |  |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/Icons/vfx_spark.png` | 등록 |  |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/Icons/field_attack.png` | 등록 |  |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/Icons/naval_skill.png` | 검수 대기 | 기존 승인 원본 복구, 신규 원본 보관 |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/Icons/vfx_ring.png` | 등록 |  |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/Icons/parchment_grain.png` | 등록 |  |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/Icons/vfx_slash.png` | 등록 |  |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/Icons/action_fist.png` | 등록 |  |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/Icons/leather_grain.png` | 등록 |  |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/Icons/naval_speed.png` | 검수 대기 | 기존 승인 원본 복구, 신규 원본 보관 |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/CardArt/ea_32.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/CardArt/ea_33.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/CardArt/ea_34.png` | 재검사 | 기존 승인 원본과 등록번호 보존; 드롭박스 원본 재검사 대기 |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/CardArt/ea_11.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/CardArt/ea_02.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/CardArt/ea_06.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/CardArt/ea_07.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/CardArt/me_01.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/CardArt/me_02.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/CardArt/me_03.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/CardArt/me_04.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/CardArt/me_05.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/CardArt/me_06.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/CardArt/story_h_england_1.png` | 등록 |  |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/CardArt/me_07.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/CardArt/story_h_netherlands_1.png` | 등록 |  |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/CardArt/story_h_france_1.png` | 등록 |  |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/CardArt/me_08.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/CardArt/me_09.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/CardArt/me_10.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/CardArt/me_11.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
-| 2026-11-28T04:18Z | `/Vibe2Transfer/inbox/CardArt/me_13.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
-| 2026-11-28T04:17Z | `/Vibe2Transfer/inbox/CardArt/eu_40.png` | 거부 | 대륙 카드는 세로 7:10, 1049×1499 이상 (지금 1043×1490) |
-| 2026-11-28T04:17Z | `/Vibe2Transfer/inbox/CardArt/eu_18.png` | 재검사 | 기존 승인 원본과 등록번호 보존; 드롭박스 원본 재검사 대기 |
-| 2026-11-28T04:17Z | `/Vibe2Transfer/inbox/CardArt/af_13.png` | 거부 | 대륙 카드는 세로 7:10, 1049×1499 이상 (지금 1043×1490) |
-| 2026-11-28T04:17Z | `/Vibe2Transfer/inbox/CardArt/event_title_ship.png` | 등록 |  |
-| 2026-11-28T04:17Z | `/Vibe2Transfer/inbox/CardArt/af_10.png` | 거부 | 대륙 카드는 세로 7:10, 1049×1499 이상 (지금 1043×1490) |
-| 2026-11-28T04:17Z | `/Vibe2Transfer/inbox/CardArt/ui_result_win.png` | 등록 |  |
-| 2026-11-28T04:17Z | `/Vibe2Transfer/inbox/CardArt/ea_18.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
-| 2026-11-28T04:17Z | `/Vibe2Transfer/inbox/CardArt/af_14.png` | 거부 | 대륙 카드는 세로 7:10, 1049×1499 이상 (지금 1043×1490) |
-| 2026-11-28T04:17Z | `/Vibe2Transfer/inbox/CardArt/ui_score_enemy.png` | 등록 |  |
-| 2026-11-28T04:17Z | `/Vibe2Transfer/inbox/CardArt/af_09.png` | 거부 | 대륙 카드는 세로 7:10, 1049×1499 이상 (지금 1043×1490) |
-| 2026-11-28T04:17Z | `/Vibe2Transfer/inbox/CardArt/ui_result_loss.png` | 등록 |  |
-| 2026-11-28T04:17Z | `/Vibe2Transfer/inbox/CardArt/nw_32.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
-| 2026-11-28T04:17Z | `/Vibe2Transfer/inbox/CardArt/ui_parchment.png` | 등록 |  |
-| 2026-11-28T04:17Z | `/Vibe2Transfer/inbox/CardArt/af_01.png` | 거부 | 대륙 카드는 세로 7:10, 1049×1499 이상 (지금 1043×1490) |
-| 2026-11-28T04:17Z | `/Vibe2Transfer/inbox/CardArt/af_28.png` | 검수 대기 | 이전 등록 원본 복구 후보; 신규 원화 바이트 보류 보존, 원본 시각 검수 대기 |
-| 2026-11-28T04:17Z | `/Vibe2Transfer/inbox/CardArt/ui_icon_victory.png` | 등록 |  |
-| 2026-11-28T04:17Z | `/Vibe2Transfer/inbox/CardArt/sa_31.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
-| 2026-11-28T04:17Z | `/Vibe2Transfer/inbox/CardArt/ui_departure_duel.png` | 등록 |  |
-| 2026-11-28T04:17Z | `/Vibe2Transfer/inbox/CardArt/af_05.png` | 거부 | 대륙 카드는 세로 7:10, 1049×1499 이상 (지금 1043×1490) |
-| 2026-11-28T04:17Z | `/Vibe2Transfer/inbox/CardArt/ea_20.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
-| 2026-11-28T04:17Z | `/Vibe2Transfer/inbox/CardArt/af_31.png` | 거부 | 대륙 카드는 세로 7:10, 1049×1499 이상 (지금 1043×1490) |
-| 2026-11-28T04:17Z | `/Vibe2Transfer/inbox/CardArt/ui_icon_shield.png` | 등록 |  |
-| 2026-11-28T04:17Z | `/Vibe2Transfer/inbox/CardArt/ui_fleet_table.png` | 등록 |  |
-| 2026-11-28T04:17Z | `/Vibe2Transfer/inbox/CardArt/ui_frame_east_asia.png` | 등록 |  |
-| 2026-11-28T04:17Z | `/Vibe2Transfer/inbox/CardArt/af_07.png` | 거부 | 대륙 카드는 세로 7:10, 1049×1499 이상 (지금 1043×1490) |
-| 2026-11-28T04:17Z | `/Vibe2Transfer/inbox/CardArt/ea_22.png` | 검수 대기 | 미검수 원화 보류 보존; 드롭박스 원본 시각 검수 대기 |
+| 2026-12-07T01:34Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_hospital.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 135개; 뒤집힌 면 의심 1250변; 겹친 점 많음 11468 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-07T01:34Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_fort_wall.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-07T01:19Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_library.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-07T01:19Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_town_hall.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-06T21:19Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_watchtower.glb` | 후보 반입 | 경고 5: 떠 있는 작은 조각 49개; 뒤집힌 면 의심 1094변; 찌그러진 면 125개 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T21:00Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_warehouse.glb` | 후보 반입 | 경고 6: 떠 있는 작은 조각 56개; 뒤집힌 면 의심 272변; 겹친 점 많음 2728 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T21:00Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_temple.glb` | 후보 반입 | 경고 4: 떠 있는 작은 조각 66개; 뒤집힌 면 의심 112변; 찌그러진 면 112개 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T20:46Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_smithy.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 397개; 겹친 점 많음 7407; 텍스처 colormap 색 수 적음(256색 금지 규칙 확인: 256색 팔레트 이미지(mode=P) — 풀컬러(RGB/RGBA 24·32비트)로 다시 저장) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T20:46Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_mill.glb` | 후보 반입 | 경고 2: 떠 있는 작은 조각 44개; 겹친 점 많음 7806 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T20:28Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_lighthouse.glb` | 후보 반입 | 경고 5: 찌그러진 면 48개; 겹친 점 많음 2136; 텍스처 colormap 색 수 적음(256색 금지 규칙 확인: 256색 팔레트 이미지(mode=P) — 풀컬러(RGB/RGBA 24·32비트)로 다시 저장) (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T20:28Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_market_stalls.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 22개; 뒤집힌 면 의심 430변; 겹친 점 많음 1082 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T20:09Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_ropewalk.glb` | 후보 반입 | 경고 6: 떠 있는 작은 조각 93개; 뒤집힌 면 의심 792변; 찌그러진 면 56개 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T20:09Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_school.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 69개; 뒤집힌 면 의심 124변; 겹친 점 많음 5432 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T19:48Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_hut.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 46개; 뒤집힌 면 의심 48변; 겹친 점 많음 1710 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T19:48Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_infirmary.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 127개; 뒤집힌 면 의심 3616변; 겹친 점 많음 15646 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T19:28Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_granary.glb` | 후보 반입 | 경고 4: 떠 있는 작은 조각 11개; 뒤집힌 면 의심 96변; 찌그러진 면 38개 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T19:28Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_house_row.glb` | 후보 반입 | 경고 5: 떠 있는 작은 조각 429개; 겹친 점 많음 15979; 폴리곤 23756 > 예산 12000 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T19:10Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_customs.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 43개; 뒤집힌 면 의심 471변; 겹친 점 많음 5634 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T19:10Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_garden.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 18개; 뒤집힌 면 의심 1760변; 겹친 점 많음 13380 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T18:50Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_carpenter.glb` | 후보 반입 | 경고 1: 떠 있는 작은 조각 40개 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T18:50Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_chapel.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 33개; 뒤집힌 면 의심 104변; 겹친 점 많음 3362 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T18:31Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_bathhouse.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 49개; 뒤집힌 면 의심 68변; 겹친 점 많음 2870 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T18:30Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_bakery.glb` | 후보 반입 | 경고 4: 떠 있는 작은 조각 63개; 뒤집힌 면 의심 112변; 겹친 점 많음 4518 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T18:09Z | `/Vibe2Transfer/inbox/Town/istanbul_trade_3.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 178개; 찌그러진 면 128개; 겹친 점 많음 5776 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T18:09Z | `/Vibe2Transfer/inbox/Town/london_landmark_full.glb` | 모델 증빙·검수 대기 | MODEL_DESTINATION_EXISTS |
+| 2026-12-06T17:51Z | `/Vibe2Transfer/inbox/Town/istanbul_trade_1.glb` | 후보 반입 | 경고 4: 떠 있는 작은 조각 100개; 뒤집힌 면 의심 40변; 찌그러진 면 100개 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T17:51Z | `/Vibe2Transfer/inbox/Town/istanbul_trade_2.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 178개; 찌그러진 면 112개; 겹친 점 많음 5506 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T17:34Z | `/Vibe2Transfer/inbox/Town/havana_bld_house_row.glb` | 후보 반입 | 경고 5: 떠 있는 작은 조각 390개; 겹친 점 많음 15980; 폴리곤 23756 > 예산 12000 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T17:34Z | `/Vibe2Transfer/inbox/Town/amsterdam_yard_3.glb` | 후보 반입 | 경고 6: 떠 있는 작은 조각 177개; 뒤집힌 면 의심 228변; 겹친 점 많음 7340 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T15:48Z | `/Vibe2Transfer/inbox/Town/amsterdam_house_2.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 1205개; 겹친 점 많음 24020; 폴리곤 18176 > 예산 12000 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-06T15:48Z | `/Vibe2Transfer/inbox/Town/amsterdam_house_3.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 1476개; 겹친 점 많음 29500; 폴리곤 22336 > 예산 12000 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-05T14:47Z | `/Vibe2Transfer/inbox/Naval/sea_cape_mid.glb` | 모델 증빙·검수 대기 | MODEL_PARENT_RIGHTS |
+| 2026-12-05T14:47Z | `/Vibe2Transfer/inbox/Naval/sea_brazil_mid.glb` | 모델 증빙·검수 대기 | MODEL_PARENT_RIGHTS |
+| 2026-12-05T14:47Z | `/Vibe2Transfer/inbox/Naval/sea_med_east_mid.glb` | 모델 증빙·검수 대기 | MODEL_PARENT_RIGHTS |
+| 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Town/wafrica_bld_mill.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
+| 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_brazil_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
+| 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_cape_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
+| 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_caribbean_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
+| 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_channel_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
+| 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_east_china_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
+| 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_gulf_mexico_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
+| 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_iberian_atlantic_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
+| 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_japan_sea_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
+| 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_malabar_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
+| 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_malacca_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
+| 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_med_east_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
+| 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_med_west_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
+| 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_north_atlantic_america_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
+| 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_north_pacific_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
+| 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_north_sea_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
+| 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_pacific_south_america_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
+| 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_red_sea_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
+| 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_south_china_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
+| 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_south_pacific_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
+| 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_alexandria_library_zone_2.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_hamburg_docks_zone_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_split_palace_zone_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_antwerp_monastery_herbs_zone_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_alexandria_library_zone_3.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_pompeii_ruins_zone_2.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_athens_parthenon_zone_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_alexandria_pharos_zone_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_edo_castle_zone_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_elmina_castle_zone_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_falun_mine_zone_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_boston_church_zone_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-05T00:18Z | `/Vibe2Transfer/inbox/Interior/field_venice_arsenal_zone_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T23:42Z | `/Vibe2Transfer/inbox/Naval/sea_bengal_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T23:42Z | `/Vibe2Transfer/inbox/Naval/sea_japan_sea_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T23:42Z | `/Vibe2Transfer/inbox/Naval/sea_swahili_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T23:42Z | `/Vibe2Transfer/inbox/Naval/sea_malacca_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T23:42Z | `/Vibe2Transfer/inbox/Terrain/field_elmina_goldfields.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_west_africa_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_spice_islands_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_swahili_far.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_north_sea_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_baltic_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_med_west_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_red_sea_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-04T15:35Z | `/Vibe2Transfer/inbox/Naval/sea_south_china_mid.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |

@@ -44,7 +44,7 @@ return function(D, S)
 			done = function(state) return next(state.discovered) ~= nil end },
 		{ id = "g_quest", topic = "guide", tab = "board", label = "주점으로",
 			text = "주점에서 소문을 듣거나 술을 사 주면 일감을 받아요. 둘 중 하나를 골라 맡으면 되고, 실패해도 명성은 안 떨어져요. 구석의 수상한 손님은 어렵지만 보상이 커요 (실패하면 명성 하락).",
-			done = function(state) return next(state.quests.active) ~= nil or next(state.quests.done) ~= nil end },
+			done = function(state) return (state.tavernQ and state.tavernQ.active ~= nil) or next(state.quests.active) ~= nil or next(state.quests.done) ~= nil end },
 		{ id = "g_tech", topic = "knowledge", tab = "scholar", label = "학자에게",
 			text = "학자를 찾아 발견한 카드를 보고하면 그 지식을 이해하게 돼요. 이해한 지식은 항해 속도와 교역에 실제로 도움이 돼요.",
 			done = function(state) return D.KnowledgeTree.understoodCount(state) >= 1 end },
@@ -80,7 +80,7 @@ return function(D, S)
 			cur += f.hull
 			max += D.Ships.Ships[f.id].hull
 		end
-		return cur / math.max(1, max)
+		return cur / math.max(1, max), state.ship.hull / math.max(1, def.hull)
 	end
 
 	-- 지금 상황에서 줄 조언 목록 (priority 큰 순)
@@ -115,16 +115,19 @@ return function(D, S)
 		end
 
 		-- 선체
-		local hr = hullRatio(state)
+		local fleetRatio, flagshipRatio = hullRatio(state)
+		local hr = math.min(fleetRatio, flagshipRatio)
 		local pct = math.floor(hr * 100 + 0.5)
+		local hullName = if flagshipRatio <= fleetRatio then "기함 선체" else "선단 전체 선체"
+		local flagshipPct = math.floor(flagshipRatio * 100 + 0.5)
 		if hr < 0.5 then
 			if hasYard then
-				add("hull_low", 120, "ship", string.format("선장님, 선체가 %d%%밖에 안 남았어요! 이대로 출항하면 위험해요. 조선소에서 수리하죠.", pct), "yard", "조선소로 가서 수리")
+				add("hull_low", 120, "ship", string.format("선장님, %s가 %d%%밖에 안 남았어요! 이대로 출항하면 위험해요. 조선소에서 수리하죠.", hullName, pct), "yard", "조선소로 가서 수리")
 			else
-				add("hull_low_far", 115, "ship", string.format("선체가 %d%%예요. 이 항구에는 조선소가 없어서 응급 수리(선체 60%%까지)만 돼요. 가까운 조선소로 가서 마저 고치죠.", pct), "yard", "수리 방법 보기")
+				add("hull_low_far", 115, "ship", string.format("%s가 %d%%예요. 이 항구에는 조선소가 없어서 응급 수리(선체 60%%까지)만 돼요. 가까운 조선소로 가서 마저 고치죠.", hullName, pct), "yard", "수리 방법 보기")
 			end
 		elseif hr < 0.8 and hasYard then
-			add("hull_mid", 60, "ship", string.format("선체가 %d%%예요. 여기 조선소에 온 김에 손봐 두면 어떨까요?", pct), "yard", "조선소로")
+			add("hull_mid", 60, "ship", string.format("%s가 %d%%예요. 여기 조선소에 온 김에 손봐 두면 어떨까요?", hullName, pct), "yard", "조선소로")
 		end
 		-- 보급·선원
 		if state.ship.supplies <= 8 then
@@ -221,7 +224,7 @@ return function(D, S)
 			add("menu_trade", 20, "trade", "교역소에서 가격과 보유 화물을 비교하고, 다음 항구의 수요가 높은 물건을 골라 보세요.", "trade", "교역 장부")
 		end
 		if hasYard then
-			add("menu_yard", 20, "ship", string.format("지금 기함 선체는 %d%%입니다. 조선소에서 수리 비용·승조원·보급품과 새 선박의 화물칸을 비교해 보세요.", pct), "yard", "기함·정비 보기")
+			add("menu_yard", 20, "ship", string.format("지금 기함 선체는 %d%%입니다. 조선소에서 수리 비용·승조원·보급품과 새 선박의 화물칸을 비교해 보세요.", flagshipPct), "yard", "기함·정비 보기")
 		else
 			add("menu_yard", 20, "ship", "이 항구에는 조선소가 없어요. 인근 조선항을 확인하고 기함 수리와 다음 배의 성능을 비교하세요.", "yard", "조선항 찾기")
 		end

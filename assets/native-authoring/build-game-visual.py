@@ -898,15 +898,32 @@ def reconstruct_verified_source():
         return Vector((x,y,z))
     # Retry degraded amplitudes, always regenerating from original source vertices.
     # This checks static geometry only; neither render quality nor native runtime passes.
-    original_coords=[(obj,[v.co.copy() for v in obj.data.vertices]) for obj in original_meshes]
+    # 공유 메시 인스턴스는 세계 좌표가 다르므로 변형 전에 개별 데이터로 분리한다.
+    # 표정/형태 키 역시 원본 좌표에서 함께 변형해 재시도마다 누적되지 않게 한다.
+    original_coords=[]
+    for obj in original_meshes:
+        if obj.data.users>1:
+            obj.data=obj.data.copy()
+        keys=obj.data.shape_keys
+        shape_coords=[]
+        if keys:
+            if detail!='KEEP' or any(row['mode']=='EXTRUDE' for row in additions):
+                raise RuntimeError('RECONSTRUCTION_SHAPE_KEY_TOPOLOGY_REQUIRES_REVIEW')
+            for key in keys.key_blocks:
+                shape_coords.append((key.name,[point.co.copy() for point in key.data]))
+        original_coords.append((obj,[v.co.copy() for v in obj.data.vertices],shape_coords))
     max_face_count=450000
     selected_factor=None
     trials=[]
     for factor in (1.,.8,.6):
-        for obj,positions in original_coords:
+        for obj,positions,shape_coords in original_coords:
             inv=obj.matrix_world.inverted_safe()
             for vert,point in zip(obj.data.vertices,positions):
                 vert.co=inv @ transform(obj.matrix_world @ point,factor)
+            for name,points in shape_coords:
+                key=obj.data.shape_keys.key_blocks[name]
+                for vertex,point in zip(key.data,points):
+                    vertex.co=inv @ transform(obj.matrix_world @ point,factor)
             obj.data.update()
         valid=True;triangles=0
         for obj in original_meshes:
@@ -914,6 +931,10 @@ def reconstruct_verified_source():
             mesh.calc_loop_triangles()
             triangles+=len(mesh.loop_triangles)
             if any(not all(math.isfinite(v) for v in vert.co) for vert in mesh.vertices):
+                valid=False
+            if mesh.shape_keys and any(
+                    not all(math.isfinite(v) for v in point.co)
+                    for key in mesh.shape_keys.key_blocks for point in key.data):
                 valid=False
             if any(tri.area<=1e-11 for tri in mesh.loop_triangles):
                 valid=False
@@ -951,9 +972,10 @@ def reconstruct_verified_source():
         if not candidates or len(candidates)==len(ASSET_OBJECTS):
             raise RuntimeError('RECONSTRUCTION_REMOVAL_NO_SEPARATE_SOURCE_PART:'+kind)
         for obj in candidates:
+            source_name=obj.name
             ASSET_OBJECTS.remove(obj)
             bpy.data.objects.remove(obj,do_unlink=True)
-            removed.append({'kind':kind,'sourceMesh':obj.name})
+            removed.append({'kind':kind,'sourceMesh':source_name})
     derived=[]
     for row in additions:
         kind=row['kind']
@@ -1110,7 +1132,7 @@ def reconstruct_verified_source():
     geometry_changed=bool(derived or removed) or any(
         len(obj.data.vertices)!=len(positions) or
         any((v.co-original).length>1e-7 for v,original in zip(obj.data.vertices,positions))
-        for obj,positions in original_coords if obj in ASSET_OBJECTS)
+        for obj,positions,_ in original_coords if obj in ASSET_OBJECTS)
     if not geometry_changed:
         raise RuntimeError('RECONSTRUCTION_VISUAL_CHANGE_REQUIRED')
     SOURCE_ENHANCEMENTS.append({'kind':'VERIFIED_SOURCE_MESH_RECONSTRUCTION',

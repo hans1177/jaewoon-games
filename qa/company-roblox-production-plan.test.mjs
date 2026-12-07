@@ -14,6 +14,33 @@ import {planVibeExternalCustomization} from '../assets/asset-selector.js';
 const central=JSON.parse(fs.readFileSync(new URL('../company-learning/platform-release-roadmap.json',import.meta.url),'utf8'));
 const policy=central.robloxStudioProductionFlowContract;
 
+test('마레 지역 부족 장부를 기존 제작 인계로 연결하고 등록된 모델을 다시 요청하지 않는다',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'mare-scene-handoff-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const game=path.join(root,'roblox-games/mare-essentia'),shared=path.join(game,'src/ReplicatedStorage/Shared');
+ fs.mkdirSync(shared,{recursive:true});
+ for(const file of ['PortScene','FieldScene','NavalBattle'])fs.writeFileSync(path.join(shared,file+'.luau'),'return {}');
+ fs.writeFileSync(path.join(root,'game-catalog.json'),JSON.stringify({games:[{id:'mare-essentia',lifecycleState:'ACTIVE'}],ownerStoppedGameIds:[]}));
+ fs.writeFileSync(path.join(game,'assets-registered.json'),JSON.stringify({universeId:'10775310508',assets:{'Town/london_house_1':{assetId:'123'}}}));
+ fs.writeFileSync(path.join(game,'assets-wanted.json'),JSON.stringify({game:'mare-essentia',animalSourcePractice:{
+  portImplementation:{state:'BRIEF_SOURCE_COVERAGE_ONLY',ports:[{portId:'london',nextMissing:[{assetKey:'Town/london_house_1'},{assetKey:'Town/london_house_2'},{assetKey:'Town/london_house_3'},{assetKey:'Town/london_house_4'},{assetKey:'Town/other_house_1'}]}]},
+  battleImplementation:{state:'BRIEF_SOURCE_COVERAGE_ONLY',seas:[{layers:{far:{assetKey:'Naval/sea_biscay_far',state:'MISSING_ORIGINAL'}}}],sites:[{assetKey:'Terrain/field_london_fields',state:'MISSING_ORIGINAL'}]},
+  studioSourcePriority:{missingAssetKeys:['Naval/sea_biscay_far']}
+ }}));
+ const plan=buildVibeAssetProductionPlan({repoRoot:root,target:'roblox',task:{gameId:'mare-essentia',sourceRoot:'roblox-games/mare-essentia',goal:'기존 지역 자산 충원',assetRequirements:[{family:'PROP',role:'existing_prop'},{family:'BUILDING',role:'london_house_2',detailHint:'keep-existing',registrationApproved:true}]},manifest:{assets:[]}});
+ const rows=plan.mareSceneSourceRequirements;
+ assert.deepEqual(rows.map(x=>x.targetAssetKey),['Naval/sea_biscay_far','Town/london_house_2','Town/london_house_3','Terrain/field_london_fields']);
+ assert.deepEqual(plan.flowAssetRequirements.slice(0,4).map(x=>x.targetAssetKey),rows.map(x=>x.targetAssetKey));
+ assert.equal(plan.flowAssetRequirements.filter(x=>x.family==='BUILDING'&&x.role==='london_house_2').length,1);
+ assert.equal(plan.flowAssetRequirements[1].detailHint,'keep-existing');
+ assert.equal(plan.flowAssetRequirements[1].registrationApproved,false);
+ assert.ok(plan.flowAssetRequirements.some(x=>x.role==='existing_prop'));
+ assert.equal(plan.flowAssetRequirements.some(x=>x.targetAssetKey==='Town/london_house_4'),false);
+ assert.ok(rows.every(x=>x.registrationApproved===false&&x.runtimeVerified===false&&x.sourceWrite===false&&x.autoReplaceWithoutRuntimeReview===false));
+ assert.ok(rows.every(x=>plan.flowAssetRequirements.some(r=>r.targetAssetKey===x.targetAssetKey)));
+ assert.equal(plan.flowAssetRequirements.some(r=>r.targetAssetKey==='Town/london_house_1'),false);
+});
+
 // [기존 제작 계획 연결] 오너가 자산 최적화를 요청한 게임만 실제 로컬 자산을 검사한다.
 test('canonical asset production plan includes scoped read-only asset optimization only when requested',t=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-asset-production-'));

@@ -23,6 +23,31 @@ test('모양·연결 검사: 배 조립 · 몹 관절/발 · 맞는 범위', () 
   // 게임 코드는 건드리지 않는다: 기본 도형 시각물(Part) 만들지 않음
   const stage = chk.split('function C.stageShip')[1].split('\nend\n')[0];
   assert.doesNotMatch(stage, /Instance\.new\("Part"\)/);
+  assert.match(stage, /m\.Parent = old[\s\S]*PreloadAsync\(meshes/);
+  assert.match(stage, /groupName == "Animals" and originalMax > 64/);
+  assert.match(stage, /m:ScaleTo\(originalScale \* 16 \/ originalMax\)/);
+  assert.match(stage, /reviewMax > 0 and reviewMax <= 16\.1/);
+  assert.match(stage, /REVIEW_ANIMAL_SCALE_FAILED/);
+  assert.match(stage, /old:SetAttribute\("ReviewOriginalSize", originalSize\)/);
+  assert.ok(stage.includes('CFrame.new(Vector3.new(0, 600, 4000) - center) * importedPivot'));
+  assert.ok(stage.includes('if groupName == "Animals" then Vector3.new(0, 0, -1) else pivot.LookVector'));
+  assert.ok(stage.includes('if groupName == "Animals" then Vector3.xAxis else pivot.RightVector'));
+  assert.match(stage, /originalSize=/);
+  assert.ok(stage.indexOf('m = src:Clone()') < stage.indexOf('m:ScaleTo('));
+  assert.ok(stage.indexOf('m:ScaleTo(') < stage.indexOf('m.Parent = old'));
+  for (const size of [[256.977,923.503,690.524],[226.910,155.485,161.328]]) {
+    const scale = 16 / Math.max(...size);
+    assert.ok(Math.abs(Math.max(...size.map(n => n * scale)) - 16) < 1e-8);
+    assert.ok(Math.hypot(...size.map(n => n * scale)) * 0.6 / Math.sin(Math.PI * 25 / 180) < 40);
+  }
+  assert.match(stage, /local deadline = os\.clock\(\) \+ 8/);
+  assert.match(stage, /while not ready and os\.clock\(\) < deadline/);
+  assert.match(stage, /REVIEW_MESH_LOAD_FAILED/);
+  assert.match(stage, /old:Destroy\(\)\s*error\("REVIEW_MESH_LOAD_FAILED/);
+  assert.match(stage, /ShotCF", shot\)[\s\S]*task\.wait\(0\.45\)[\s\S]*RenderStepped:Wait\(\)/);
+  assert.match(stage, /REVIEW_CAMERA_NOT_SETTLED/);
+  assert.ok(stage.indexOf('REVIEW_CAMERA_NOT_SETTLED') < stage.indexOf('return "REVIEW_REGISTERED_ONLY'));
+  assert.match(stage, /if old then old:Destroy\(\) end\s*if not \(src and src:IsA\("Model"\)\)/);
 });
 
 test('사진 자동 촬영: 배 사진첩 2판 · 몹 동작 사진', () => {

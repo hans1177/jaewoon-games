@@ -1041,3 +1041,34 @@ test('System AI never records unevidenced model-claimed hypothesis falsification
     assert.equal(fs.readFileSync('tools/demo.mjs','utf8'),'export const value=2;\n');
   }finally{process.chdir(prev);fs.rmSync(cwd,{recursive:true,force:true});}
 });
+
+
+test('automatic QA additions preserve existing tests byte-for-byte and reject skipped cases',async()=>{
+  const {reviewSystemAiQaContract}=await import('../tools/company-system-ai-qa-contract-review.mjs');
+  const file='qa/demo-auto-regression.test.mjs',before="test('old',()=>assert.equal(1,1));\n";
+  const task={responsibleFiles:[file],evidence:['qa-auto-source-sync:v1']};
+  const policy={policySource:'main',authority:'MACHINE_EXECUTION_CONTRACT',version:1},securityPolicy={sourceOfTruth:'main',kind:'company-security-immune-system'};
+  const review=after=>reviewSystemAiQaContract({task,beforeByPath:{[file]:before},afterByPath:{[file]:after},policy,securityPolicy});
+  assert.equal(review(before+"test('new',()=>assert.equal(actual(),4));\n").allowed,true);
+  assert.equal(review(before.replace('1,1','1,2')+"test('new',()=>assert.equal(actual(),4));").allowed,false);
+  assert.equal(review(before+"test.skip('new',()=>assert.equal(actual(),4));").allowed,false);
+  assert.equal(review(before+"test('new',()=>assert.ok(true));").allowed,false);
+});
+
+test('verified blocking QA repair receives bounded priority without bypassing dependency or file locks',()=>{
+  const at=Date.parse('2026-12-02T00:00:00Z'),createdAt=new Date(at).toISOString();
+  const gate={id:'gate',taskType:'qa-contract-repair',status:'queued',priority:'normal',
+    failureStage:'F0',failureSignature:'VERIFIED_GATE_DRIFT',responsibleFiles:['qa/gate.test.mjs'],createdAt,
+    evidence:['qa-contract-drift:VERIFIED','current-policy-implementation-agreement:PASS']};
+  const peer={id:'peer',status:'queued',priority:'critical',responsibleFiles:['tools/peer.mjs'],createdAt};
+  const downstream={id:'downstream',status:'queued',dependencies:['gate'],responsibleFiles:['tools/downstream.mjs'],createdAt};
+  const queue={tasks:[gate,peer,downstream]};
+  assert.equal(systemAiImpactProfile(gate,queue,{at}).components.verifiedQaPriority,180);
+  assert.equal(reserveSystemAiBatch(queue,{max:1,at}).reserved[0].id,'gate');
+  const unverified={...gate,evidence:['qa-contract-drift:VERIFIED']};
+  assert.equal(systemAiImpactProfile(unverified,queue,{at}).components.verifiedQaPriority,0);
+  assert.equal(reserveSystemAiBatch({tasks:[unverified,peer,downstream]},{max:1,at}).reserved[0].id,'peer');
+  assert.equal(systemAiImpactProfile(gate,{tasks:[gate,peer]},{at}).components.verifiedQaPriority,0);
+  const running={id:'running',status:'running',reservationId:'active-gate-reservation',responsibleFiles:gate.responsibleFiles,reservedAt:createdAt};
+  assert.equal(reserveSystemAiBatch({tasks:[...queue.tasks,running]},{max:1,at}).reserved[0].id,'peer');
+});

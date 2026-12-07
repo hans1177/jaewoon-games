@@ -17,6 +17,10 @@ const idsPath='roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AudioIds.
 const universeId=process.env.MARE_UNIVERSE_ID||'10775310508';
 if(universeId!=='10775310508')throw Error('AUDIO_UNIVERSE_MUST_MATCH_MARE_LIVE');
 if(meta.source!=='OWNER_REQUESTED_ORIGINAL_SYNTH_SCORE'||meta.license!=='OWNER_CREATED_AUDIO')throw Error('AUDIO_PROVENANCE_INVALID');
+// [제재 음원] 삭제된 자산은 기존 등록 작업으로 복구하거나 재등록하지 않는다.
+if(meta.tracks.some(t=>t.name==='music_region_w_africa'||t.file==='out/music_region_w_africa.ogg')
+  ||Object.values(preservedReceipts).some(row=>String(row?.assetId)==='76106524394354'))
+  throw Error('AUDIO_RETIRED_ASSET_PRESENT');
 
 // 신규 자산은 기존 저장소에 보관된 CC0 원본의 해시·허락·다운로드 출처를 검증한 뒤
 // 이 게임 전용 변형 OGG를 만든다. 기존 자체 합성 음원은 등록 기록만 보존한다.
@@ -24,41 +28,6 @@ const cc0Base='web-games/ocean-voyage/assets/cc0/';
 const cc0Manifest=JSON.parse(fs.readFileSync(cc0Base+'manifest.json','utf8'));
 const cc0PackDir='assets/external/simple-rpg/priority-v1/';
 const cc0PackManifest=JSON.parse(fs.readFileSync(cc0PackDir+'manifest.json','utf8'));
-
-// 오너가 이번 서아프리카 곡의 저작권과 게임 사용·등록을 명시적으로 승인했다.
-function prepareOwnerOriginalMusic(t){
-  if(t.name!=='music_region_w_africa'||t.file!=='out/music_region_w_africa.ogg'
-     ||t.source!=='OWNER_ORIGINAL_COMPOSITION'||t.license!=='OWNER_CREATED_AUDIO'
-     ||t.creator!=='GAME_OWNER'||t.ownerAuthorized!==true||t.externalSamplesUsed!==false
-     ||t.compositionPath!=='audio/synth.py#music_region_w_africa'
-     ||!/^[a-f0-9]{64}$/.test(String(t.sha256||'')))
-    throw Error('OWNER_ORIGINAL_MUSIC_PROVENANCE_INVALID');
-  const file=dir+'/'+t.file;
-  if(!fs.existsSync(file))throw Error('OWNER_ORIGINAL_MUSIC_MISSING');
-  // 인코더 환경이 달라도 원본 악보 파일은 Git blob 해시로 고정한다.
-  const score=fs.readFileSync(dir+'/synth.py');
-  const scoreBlob=crypto.createHash('sha1').update(Buffer.from('blob '+score.length+'\0')).update(score).digest('hex');
-  if(!/^[a-f0-9]{40}$/.test(String(t.scoreGitBlobSha1||''))||scoreBlob!==t.scoreGitBlobSha1)
-    throw Error('OWNER_ORIGINAL_MUSIC_SCORE_HASH_INVALID');
-  const b=fs.readFileSync(file); const sha=crypto.createHash('sha256').update(b).digest('hex');
-  if(b.length<12000||b.subarray(0,4).toString()!=='OggS')
-    throw Error('OWNER_ORIGINAL_MUSIC_BINARY_INVALID');
-  if(sha!==t.sha256){
-    if(process.env.AUDIO_CC0_PREFLIGHT!=='1'
-      ||t.previewSha256!=='a5c9a7c568edef9b6a41b7be77d18832d325fa6cf09f80808fae7d0419166340')
-      throw Error('OWNER_ORIGINAL_MUSIC_HASH_INVALID');
-    // 원곡 내용은 고정한 채 CI 인코더 바이트의 실제 SHA-256만 장부에 기록한다.
-    console.log('OWNER_ORIGINAL_MUSIC_ENCODER_SHA_UPDATE previous='+t.sha256+' encoded='+sha);
-    t.sha256=sha;
-  }
-  const p=JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries','format=duration',
-    '-of','json',file],{encoding:'utf8',timeout:10000}));
-  if(!Number.isFinite(Number(p.format?.duration))||Math.abs(Number(p.format.duration)-t.durationSeconds)>.15)
-    throw Error('OWNER_ORIGINAL_MUSIC_LENGTH_INVALID');
-  return {license:'OWNER_CREATED_AUDIO',source:'OWNER_ORIGINAL_COMPOSITION',
-    creator:'GAME_OWNER',ownerAuthorized:true,externalSamplesUsed:false,
-    compositionPath:t.compositionPath,compositionSha256:sha};
-}
 
 // 승인된 CC0 효과음 묶음(원본 ZIP 해시 장부가 있는 것만)과 허용하는 ZIP 엔트리 형태
 const SFX_ARCHIVES={
@@ -217,11 +186,11 @@ function prepareVerifiedCC0(track){
 
 // API 키 없이 원본 권리/해시/파생 음원의 디코더까지 검사하는 수동 검증 모드.
 if(process.env.AUDIO_CC0_PREFLIGHT==='1'){
-  const tracks=meta.tracks.filter(t=>t.license==='CC0-1.0'||t.name==='music_region_w_africa');
+  const tracks=meta.tracks.filter(t=>t.license==='CC0-1.0');
   let passed=0,unavailable=0;
   for(const t of tracks){
     try{
-      const evidence=t.license==='CC0-1.0'?prepareVerifiedCC0(t):prepareOwnerOriginalMusic(t);
+      const evidence=prepareVerifiedCC0(t);
       const file=dir+'/'+t.file;
       const info=JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries',
         'format=duration,size','-of','json',file],{encoding:'utf8',timeout:15000}));
@@ -301,8 +270,7 @@ let failures=0;
 
 for(const t of meta.tracks){
   try{
-    const provenance=t.license==='CC0-1.0'?prepareVerifiedCC0(t):
-      (t.name==='music_region_w_africa'?prepareOwnerOriginalMusic(t):null);
+    const provenance=t.license==='CC0-1.0'?prepareVerifiedCC0(t):null;
     const bytes=fs.readFileSync(dir+'/'+t.file);
     const sha=crypto.createHash('sha256').update(bytes).digest('hex');
     let rec=receipts[t.name]||{};

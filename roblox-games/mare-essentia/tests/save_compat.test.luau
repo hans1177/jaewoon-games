@@ -87,6 +87,30 @@ for name, saved in FX do
 	end
 end
 
+-- 기존 항해 기록은 재접속 후에도 자동 항해 보상 기준으로 유지한다.
+do
+	local st: any = S.State.new("england", 1700)
+	st.stats.manualScores = { 0.1, 0.4, 0.6, 0.9, 1 }
+	st.stats.routeStars = { ["london>amsterdam"] = 3, ["amsterdam>london"] = 2 }
+	st.stats.sailTutorialDone = true
+	local back = S.State.sanitize(S.State.serialize(st))
+	check("항해 점수 저장 왕복", same(st.stats.manualScores, back.stats.manualScores))
+	check("항로 별 등급 저장 왕복", same(st.stats.routeStars, back.stats.routeStars))
+	check("항해 안내 완료 저장 왕복", back.stats.sailTutorialDone == true)
+	local again = S.State.sanitize(S.State.serialize(back))
+	check("항해 기록 반복 저장 보존", same(back.stats.manualScores, again.stats.manualScores)
+		and same(back.stats.routeStars, again.stats.routeStars))
+	local saved = S.State.serialize(st)
+	saved.stats.manualScores = { 0.1, 0.2, 0.3, 0.4, 0/0, math.huge, 0.9 }
+	saved.stats.routeStars = { ["london>amsterdam"] = 3, ["london>london"] = 3,
+		["unknown>london"] = 3, ["amsterdam>london"] = 4 }
+	saved.stats.sailTutorialDone = "yes"
+	local clean = S.State.sanitize(saved)
+	check("항해 최근 5개 범위와 잘못된 점수 검증", same(clean.stats.manualScores, { 0.3, 0.4, 0.9 }))
+	check("항로 유효성 및 별 등급 검증", same(clean.stats.routeStars, { ["london>amsterdam"] = 3 }))
+	check("항해 안내 변조 값 제외", clean.stats.sailTutorialDone == nil)
+end
+
 -- (v6 서버·데이터) 저장 크기: 오래 플레이한 저장도 DataStore 한 칸(4MB) 한참 아래인지
 local function size(v)
 	local t = type(v)

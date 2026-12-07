@@ -1,0 +1,54 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "hans1177 (owner)",
+  "source": "dropbox:/Vibe2Transfer/inbox/People/hair_mustache.glb",
+  "sha256": "ede8d28294e4da1a0675ff612d8781d4ffafd7b74e4e78c4694d23c1f93d5fde",
+  "note": "오너 드롭박스 자동 인입(dropbox_inbox.py) — 자동 검사 통과",
+  "dropboxOriginalProof": {
+    "license": "PROJECT_ORIGINAL_ART",
+    "source": "owner-directed-original-resident-appearance",
+    "author": "ChatGPT",
+    "tool": "Direct original sculpted cross-section mesh; reused existing project PBR material",
+    "date": "2026-12-01",
+    "ownerDirective": "2026-11-30",
+    "projectOriginal": true,
+    "sourceSha256": "ede8d28294e4da1a0675ff612d8781d4ffafd7b74e4e78c4694d23c1f93d5fde",
+    "sourceGitBlobSha1": "449a5c7f8006447c05814a86b6770abb46a7674f",
+    "bytes": 550984,
+    "triangles": 3200,
+    "parentAsset": "hair_hanse_male.glb",
+    "parentSha256": "950086a8b3953053b169ffb42fae8835cb079d0848545404c5baffe75deee907",
+    "transformHistory": [
+      "new individually shaped facial hair geometry; original parent mesh untouched",
+      "exact reuse of parent base color, normal and metallic-roughness texture pixels"
+    ],
+    "reviewStatus": "HOLD_PENDING_VISUAL_AND_R15_QA",
+    "localChecks": {
+      "glbRoundTrip": "PASS",
+      "finiteVertices": "PASS",
+      "nondegenerateTriangles": "PASS",
+      "watertightAndWinding": "PASS",
+      "uvAnd1024ColorTexture": "PASS",
+      "normalAndRoughnessMetallicTextures": "PASS",
+      "originalMaterialPixelsIdentical": "PASS",
+      "fiberMeshNaming": "PASS",
+      "actualStudioR15Fit": "UNVERIFIED",
+      "historicalFit": "UNVERIFIED",
+      "visualQualityApproval": "UNVERIFIED",
+      "registeredBeardVisualOverlap": "UNVERIFIED"
+    },
+    "note": "Two swept moustache wings with separate upper-lip profile; no chin coverage.",
+    "bounds": [
+      [
+        -0.3504,
+        -0.16485,
+        -0.49684
+      ],
+      [
+        0.35022,
+        -0.03943,
+        -0.3866
+      ]
+    ]
+  }
+}

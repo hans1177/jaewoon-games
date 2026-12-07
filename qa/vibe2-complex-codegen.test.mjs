@@ -1017,3 +1017,42 @@ test('Sprint4 real Roblox line-defense synthesizes read-only three-stage server 
     assert.equal(result.status,0,'Luau source compile: '+String(result.stderr).slice(-800));
   }
 });
+
+test('canonical exact editor restores all attempted source files after a partial second-file write',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-edit-rollback-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const first=path.join(root,'a.js'),second=path.join(root,'b.js');
+ const a=Buffer.from('let score=1;\r\n// 원본\r\n'),b=Buffer.from('let level=1;\n');
+ const edits=[{path:'a.js',find:'score=1',replace:'score=2'},
+  {path:'b.js',find:'level=1',replace:'level=2'}];
+ const write=fs.writeFileSync;
+ const reset=()=>{write(first,a);write(second,b);};
+ reset();
+ let injected=false;
+ try{
+  fs.writeFileSync=(file,data,...args)=>{
+   if(file===second&&!injected){injected=true;write(file,'partial','utf8');throw Error('injected EIO');}
+   return write(file,data,...args);
+  };
+  assert.throws(()=>applyExactEdits(root,edits),/injected EIO/);
+ }finally{fs.writeFileSync=write;}
+ assert.deepEqual(fs.readFileSync(first),a);
+ assert.deepEqual(fs.readFileSync(second),b);
+ reset();injected=false;
+ try{
+  fs.writeFileSync=(file,data,...args)=>{
+   if(file===second&&!injected){injected=true;return write(file,'corrupt','utf8');}
+   return write(file,data,...args);
+  };
+  assert.throws(()=>applyExactEdits(root,edits),/WRITE_VERIFICATION_FAILED/);
+ }finally{fs.writeFileSync=write;}
+ assert.deepEqual(fs.readFileSync(first),a);
+ assert.deepEqual(fs.readFileSync(second),b);
+ reset();
+ assert.throws(()=>applyExactEdits(root,[edits[0],{...edits[1],find:'missing'}]),/불일치/);
+ assert.deepEqual(fs.readFileSync(first),a);
+ assert.deepEqual(fs.readFileSync(second),b);
+ assert.deepEqual(applyExactEdits(root,edits),['a.js','b.js']);
+ assert.equal(fs.readFileSync(first,'utf8'),a.toString().replace('score=1','score=2'));
+ assert.equal(fs.readFileSync(second,'utf8'),b.toString().replace('level=1','level=2'));
+});

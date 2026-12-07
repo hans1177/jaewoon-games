@@ -734,3 +734,102 @@ test('owner refined canonical registration authorization preserves all existing 
   const changed=structuredClone(head);changed.finalDevelopmentLock.status='OPEN';
   assert.throws(()=>execute(changed),/INVARIANTS_FAIL/);
 });
+
+test('owner common master approval permits only the reviewed policy and exact instruction files',()=>{
+  const begin=securityWorkflow.indexOf('// OWNER_APPROVED_COMMON_ASSET_MASTER_BEGIN');
+  const end=securityWorkflow.indexOf('// OWNER_APPROVED_COMMON_ASSET_MASTER_END',begin);
+  assert.ok(begin>=0&&end>begin);
+  const code=securityWorkflow.slice(begin,end);
+  const policyPath='company-learning/platform-release-roadmap.json';
+  const masterKey='assetProductionParallelContract.parallelism.qualityFirstDevelopment.commonHighQualityMaster';
+  const masterRecord='changeRecord.ownerCommonAssetMaster20261201';
+  const base={version:613,finalDevelopmentLock:{status:'LOCKED'},changeRecord:{},assetProductionParallelContract:{parallelism:{qualityFirstDevelopment:{qualityBeforeVolume:true}}}};
+  const head=structuredClone(base);head.version=614;
+  head.assetProductionParallelContract.parallelism.qualityFirstDevelopment.commonHighQualityMaster={
+    authority:'OWNER_DIRECTIVE_2026-12-01',scope:'ALL_INTERNAL_VISUAL_ASSET_AND_MOTION_AUTHORING',
+    singleHighQualityMasterPerAssetIdentity:true,separateDeviceSpecificArtAuthoringForbidden:true,
+    existingAutomaticDeviceQualityAdaptationRequired:true,automatedDeviceDerivativesFromSameMasterAllowed:true,
+    existingRegisteredDeviceVariantsAndBindingsPreserved:true,platformNativeCompatibilityAndMeasuredMobileQaRequired:true,
+    visualIdentityAndGameplaySemanticsPreserved:true,newOptimizationPipelineForbidden:true,existingLicenseAndProvenanceRulesUnchanged:true
+  };
+  head.changeRecord.ownerCommonAssetMaster20261201={authority:'OWNER_DIRECTIVE_2026-12-01',policyPath:masterKey,scope:'ASSET_AUTHORING_ONLY',
+    existingDeviceAdaptationAndRegisteredBindingsPreserved:true,implementationOrRuntimePassClaimed:false,
+    existingF0F9SecurityLicenseAndReleaseGatesUnchanged:true};
+  const files={
+    [policyPath]:['0d17ce35c1e63151a7a4581b399786cc86da736a','36955ca47ee48f615ce7a7c48bbe18f6b07b749e'],
+    '.github/agents/graphics.agent.md':['e75d9cf6d7b38386b4cba15a0d326dfbe918f209','4df3ec786b451cef68c3ab61785729798943520d'],
+    'roblox-games/mare-essentia/docs/RULES.md':['786181a679a2e2ff6b1eb1ddb90470482dd6d771','dbd9694c775aa2898b268ec413af165a80b3c9c6'],
+    'roblox-games/mare-essentia/docs/SHIP_DESIGN_BRIEF.md':['0a9817520a7c2787936b8e3b1f7867865fad478c','d227fe343caa709f4e86cc71da0c2c870cd74c31'],
+    'roblox-games/mare-essentia/docs/ships/grades.md':['04e98764c36313f99741c71ccfa50db988c706c7','e35192b3e6396e0ed78fe6a40d2e7963de9fad86']
+  };
+  const execute=(candidate,{changes=['version',masterKey,masterRecord],changedPaths=Object.keys(files),wrongHash='',wrongBaseHash=''}={})=>{
+    const approved=new Set(['version']);
+    runInNewContext(code,{base,head:candidate,changes,changedPaths,policyPath,approved,structuredClone,
+      same:(a,b)=>JSON.stringify(a)===JSON.stringify(b),console:{log(){}},process:{env:{BASE_SHA:'base'}},
+      execFileSync:(cmd,args)=>{
+        assert.equal(cmd,'git');
+        const before=args[0]==='rev-parse';
+        const file=before?args[1].slice(5):args[1];
+        return (before&&file===wrongBaseHash)||(!before&&file===wrongHash)?'wrong':files[file][before?0:1];
+      }});
+    return approved.has(masterKey)&&approved.has(masterRecord);
+  };
+  assert.equal(execute(head),true);
+  assert.equal(execute(head,{changes:['unrelated']}),false);
+  assert.throws(()=>execute(head,{changes:['version',masterKey,masterRecord,'unrelated']}),/EXACT_SCOPE_INVALID/);
+  assert.throws(()=>execute(head,{changedPaths:[...Object.keys(files),'.github/workflows/company-security-immune.yml']}),/EXACT_SCOPE_INVALID/);
+  for(const file of Object.keys(files)){
+    assert.throws(()=>execute(head,{wrongHash:file}),/EXACT_HASH_INVALID/);
+    assert.throws(()=>execute(head,{wrongBaseHash:file}),/EXACT_HASH_INVALID/);
+  }
+  const unlocked=structuredClone(head);unlocked.finalDevelopmentLock.status='OPEN';
+  assert.throws(()=>execute(unlocked),/INVARIANTS_FAIL/);
+  const changed=structuredClone(head);changed.assetProductionParallelContract.parallelism.qualityFirstDevelopment.commonHighQualityMaster.platformNativeCompatibilityAndMeasuredMobileQaRequired=false;
+  assert.throws(()=>execute(changed),/INVARIANTS_FAIL/);
+  const fakePass=structuredClone(head);fakePass.changeRecord.ownerCommonAssetMaster20261201.implementationOrRuntimePassClaimed=true;
+  assert.throws(()=>execute(fakePass),/INVARIANTS_FAIL/);
+});
+
+test('owner Mare resident trial review allows exactly two unbound outfits and rejects wider authority',()=>{
+  const begin=securityWorkflow.indexOf('// OWNER_APPROVED_MARE_RESIDENT_TRIAL_BEGIN');
+  const end=securityWorkflow.indexOf('// OWNER_APPROVED_MARE_RESIDENT_TRIAL_END',begin);
+  assert.ok(begin>=0&&end>begin);
+  const code=securityWorkflow.slice(begin,end);
+  const refinedKey='assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration';
+  const key=refinedKey+'.residentOriginalTrial',record='changeRecord.ownerMareResidentTrial20261203';
+  const policyPath='company-learning/platform-release-roadmap.json';
+  const base={version:614,finalDevelopmentLock:{status:'LOCKED'},changeRecord:{},assetProductionParallelContract:{companyGraphicsLibrary24h:{promotionRules:{refinedModelPrivateRegistration:{
+    registrationPurpose:'UNBOUND_PLATFORM_VALIDATION_ONLY',registrationLedgerMustRemainSeparateFromActiveBindings:true,
+    canonicalRegistrationDoesNotAuthorizePublicationOrRuntimeUse:true,activeProductionBindingBeforeExistingRuntimeAndMobileQaForbidden:true,
+    originalAssetAndExistingAssetIdsPreserved:true,duplicateRegistrationForbidden:true,freeExistingRouteOnly:true,existingLockedF0F9SequenceUnchanged:true
+  }}}}};
+  const head=structuredClone(base);head.version=615;
+  const grant=head.assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration.residentOriginalTrial={"authorized":true,"authority":"OWNER_DIRECTIVE_2026-12-03","gameId":"mare-essentia","registrationPurpose":"UNBOUND_PLATFORM_VALIDATION_ONLY","allowedAssetKeys":["People/outfit_italy_vest_male","People/outfit_italy_vest_female"],"approvedParentSubstitute":"EXACT_IMMUTABLE_OWNER_AUTHORIZED_PROJECT_ORIGINAL_PROVENANCE_AND_REPRODUCIBLE_DERIVATIVE","localVisualReviewRequired":true,"activeProductionBindingBeforeExistingRuntimeAndMobileQaForbidden":true,"freeExistingRouteOnly":true,"originalAssetAndExistingAssetIdsPreserved":true};
+  head.changeRecord.ownerMareResidentTrial20261203={"authority":"OWNER_DIRECTIVE_2026-12-03","policyPath":"assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration.residentOriginalTrial","scope":"MARE_ESSENTIA_TWO_ITALIAN_OUTFIT_UNBOUND_TRIAL_ONLY","existingF0F9SecurityLicenseAndReleaseGatesUnchanged":true,"implementationOrRuntimePassClaimed":false};
+  const execute=(candidate,{changes=['version',key,record],changedPaths=[policyPath],beforeHash='36955ca47ee48f615ce7a7c48bbe18f6b07b749e',afterHash='7461b6ca91e8ee9af912179aa34f406e3b3aac56'}={})=>{
+    const approved=new Set(['version']);
+    runInNewContext(code,{base,head:candidate,refinedKey,changes,changedPaths,policyPath,approved,structuredClone,
+      same:(a,b)=>JSON.stringify(a)===JSON.stringify(b),console:{log(){}},process:{env:{BASE_SHA:'base'}},
+      execFileSync:(cmd,args)=>{assert.equal(cmd,'git');return args[0]==='rev-parse'?beforeHash:afterHash}});
+    return approved.has(key)&&approved.has(record);
+  };
+  assert.equal(execute(head),true);
+  assert.equal(execute(head,{changes:['version']}),false);
+  assert.throws(()=>execute(head,{beforeHash:'wrong'}),/EXACT_SCOPE_INVALID/);
+  assert.throws(()=>execute(head,{afterHash:'wrong'}),/EXACT_SCOPE_INVALID/);
+  assert.throws(()=>execute(head,{changedPaths:[policyPath,'.github/workflows/company-security-immune.yml']}),/EXACT_SCOPE_INVALID/);
+  assert.throws(()=>execute(head,{changes:['version',key,record,'finalDevelopmentLock.status']}),/EXACT_SCOPE_INVALID/);
+  for(const field of Object.keys(grant)){
+    const changed=structuredClone(head);
+    const target=changed.assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration.residentOriginalTrial;
+    target[field]=typeof grant[field]==='boolean'?!grant[field]:null;
+    assert.throws(()=>execute(changed),/INVARIANTS_FAIL/,field);
+  }
+  const widened=structuredClone(head);
+  widened.assetProductionParallelContract.companyGraphicsLibrary24h.promotionRules.refinedModelPrivateRegistration.residentOriginalTrial.allowedAssetKeys.push('People/other');
+  assert.throws(()=>execute(widened),/INVARIANTS_FAIL/);
+  const unlocked=structuredClone(head);unlocked.finalDevelopmentLock.status='OPEN';
+  assert.throws(()=>execute(unlocked),/INVARIANTS_FAIL/);
+  const fake=structuredClone(head);fake.changeRecord.ownerMareResidentTrial20261203.implementationOrRuntimePassClaimed=true;
+  assert.throws(()=>execute(fake),/INVARIANTS_FAIL/);
+});

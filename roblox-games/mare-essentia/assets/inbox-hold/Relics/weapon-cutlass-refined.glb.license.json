@@ -1,0 +1,243 @@
+{
+  "license": "CC0-1.0",
+  "author": "Quaternius",
+  "source": "https://quaternius.com/packs/piratekit.html",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/relics/weapon-cutlass.glb",
+      "assetKey": "Relics/weapon-cutlass",
+      "license": "CC0-1.0",
+      "sha256": "ad3bde4e2e38c70b3ca722fe53341fe1b1fbe6c36bad29a4242d32ae961be6ed",
+      "gitBlobSha1": "15fee47883a883e4a04b93cccd283a5de201d90d"
+    }
+  ],
+  "sourceSha256": "e45473299a6bc3dc768b22385e2a25826ddcf1ed5ef711d513f7645d82e603b0",
+  "commercialUseAllowed": true,
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "modification": "승인 원본의 내장 색상 텍스처, UV, 기존 정점 및 외곽 형태 보존. 기존 면 내부에 제한된 장식용 미세 입체 표면 요철과 색 명암 추가. 기존 파생 장식의 돌출 깊이 및 부위별 두께 정밀 보정, 법선·접선 및 정점 색상 보정. 기존 인덱스·UV·내장 이미지·원본 보존. 기존 공용 적 무장 후보의 좌표 기반 재질 분리. 원본 정점·법선·UV·색상·텍스처 및 삼각면 보존, 실제 시각 및 장착 미검증. 실제 12각도 수치 탈락 원인에 따라 원본 색·반사 기준 복원, 금속성·거칠기 및 표면 법선 보정, 기존 장식 돌출과 외곽 변형 축소. 내장 이미지·UV·인덱스 보존, 새 검수 미완료.",
+  "sha256": "e45473299a6bc3dc768b22385e2a25826ddcf1ed5ef711d513f7645d82e603b0",
+  "bytes": 65520,
+  "triangles": 766,
+  "embeddedTextures": 1,
+  "materialCount": 3,
+  "geometryDetail": {
+    "originalTriangles": 566,
+    "addedTriangles": 200,
+    "reliefVertices": 100,
+    "existingVertexPositionsPreserved": false,
+    "originalUvPreserved": true,
+    "originalImageBytesPreserved": true,
+    "previousDerivedGeometryRefinement": {
+      "changedVertices": 494,
+      "reliefVerticesEnhanced": 100,
+      "triangleCountUnchanged": true,
+      "nondegenerateTriangleWindingReversals": 0,
+      "existingDegenerateTriangles": 0,
+      "embeddedImageBytesUnchanged": true,
+      "uvUnchanged": true,
+      "sourceRevision": "98f03b017fa2d613b7f7d8aba1b12b93ad372139"
+    }
+  },
+  "parentDerivedSha256": "be47722c085e51d7816b3e03782c0cb6ebf2cd6b25bf7d53a3f3d71e9211f870",
+  "materialPartition": {
+    "revision": 1,
+    "previousBlob": "f8c74eefe9b2ad413dcbb805112494ccd02e5c27",
+    "previousRevision": "df0a63d1c2f64ef03190aed65c90b1e2dcfe44b8",
+    "previousSha256": "c8f394183d844b9b5c7a555611964f8f0d7d0d4986d6f06f8f61d7b8399189a3",
+    "groups": [
+      {
+        "name": "Blade",
+        "triangles": 182,
+        "metallicFactor": 0.72,
+        "roughnessFactor": 0.39
+      },
+      {
+        "name": "Guard",
+        "triangles": 354,
+        "metallicFactor": 0.36,
+        "roughnessFactor": 0.59
+      },
+      {
+        "name": "Grip",
+        "triangles": 230,
+        "metallicFactor": 0.02,
+        "roughnessFactor": 0.85
+      }
+    ],
+    "originalBinaryPrefixSha256": "19b3bd0ba4611465cd59c97faf9def769ef45fa0dfc03c3ceb81fa4d71fc611f",
+    "allOriginalBufferBytesPreserved": true,
+    "triangleMultisetPreserved": true,
+    "visualVerified": false
+  },
+  "qualityRepair": {
+    "previousRevision": "d8a251128dd18f5b5dd2abc18c9b1da411482831",
+    "previousBlob": "27f72581eb68f91da212d3c49b02d0207918b7a0",
+    "previousSha256": "2ef4b64bdc797aab6de6c5b95e8546e79a2933b2a16ce8d3f927dbc4a8c97624",
+    "sourceRun": 47479789400,
+    "changedVertices": 501,
+    "remainingReliefFactor": 0.08,
+    "originalAndCandidateHashesVerified": true,
+    "triangleCountUnchanged": true,
+    "embeddedImageBytesPreserved": true,
+    "uvAndIndexPreserved": true,
+    "materialsBefore": [
+      {
+        "doubleSided": true,
+        "name": "Blade",
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0
+          },
+          "metallicFactor": 0.72,
+          "roughnessFactor": 0.39
+        }
+      },
+      {
+        "doubleSided": true,
+        "name": "Guard",
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0
+          },
+          "metallicFactor": 0.36,
+          "roughnessFactor": 0.59
+        }
+      },
+      {
+        "doubleSided": true,
+        "name": "Grip",
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0
+          },
+          "metallicFactor": 0.02,
+          "roughnessFactor": 0.85
+        }
+      }
+    ],
+    "materialsAfter": [
+      {
+        "doubleSided": true,
+        "name": "Blade",
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0
+          },
+          "metallicFactor": 0.3,
+          "roughnessFactor": 0.64
+        }
+      },
+      {
+        "doubleSided": true,
+        "name": "Guard",
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0
+          },
+          "metallicFactor": 0.18,
+          "roughnessFactor": 0.68
+        }
+      },
+      {
+        "doubleSided": true,
+        "name": "Grip",
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0
+          },
+          "metallicFactor": 0.02,
+          "roughnessFactor": 0.9
+        }
+      }
+    ],
+    "visualVerified": false
+  },
+  "parentSourceSha256": "ad3bde4e2e38c70b3ca722fe53341fe1b1fbe6c36bad29a4242d32ae961be6ed",
+  "producerSource": "https://quaternius.com/packs/piratekit.html",
+  "refinementVersion": 1,
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "nativeVisualQa": "UNVERIFIED",
+  "visualComparison": {
+    "sourceSha256": "ad3bde4e2e38c70b3ca722fe53341fe1b1fbe6c36bad29a4242d32ae961be6ed",
+    "candidateSha256": "e45473299a6bc3dc768b22385e2a25826ddcf1ed5ef711d513f7645d82e603b0",
+    "eligible": true,
+    "meanGain": 0.2828430047916453,
+    "worstGain": -2.544511790999799,
+    "minSilhouetteIoU": 0.990189083125223,
+    "status": "NUMERIC_CANDIDATE_ONLY",
+    "reviewEvidence": {
+      "scope": "LOCAL_SOURCE_RENDER_ONLY",
+      "sourceSha256": "ad3bde4e2e38c70b3ca722fe53341fe1b1fbe6c36bad29a4242d32ae961be6ed",
+      "candidateSha256": "e45473299a6bc3dc768b22385e2a25826ddcf1ed5ef711d513f7645d82e603b0",
+      "views": [
+        {
+          "view": "front",
+          "file": "compare_front.png",
+          "sha256": "b345e640d3c83d861f9ce622c0f3076a90ad9a99a2a8ef19141362e9afd44f3a"
+        },
+        {
+          "view": "side",
+          "file": "compare_side.png",
+          "sha256": "40680929f928e2444eb963aadf874729cd35aa6cf3107d222ef9f744df818d27"
+        },
+        {
+          "view": "back",
+          "file": "compare_back.png",
+          "sha256": "92b11d7be0208c8986ea6da7031904680e68f63ae86d738d39c990afa061bb68"
+        },
+        {
+          "view": "left",
+          "file": "compare_left.png",
+          "sha256": "0d2822d258d31a159ae9dd1f2e07b01ec6c7ecc58b6bdda0f0e3e0dfc324e871"
+        },
+        {
+          "view": "frontLeft",
+          "file": "compare_frontLeft.png",
+          "sha256": "286f5515b186ebc4bde221e04f997f4e11127d78f33806068347597b4780ad35"
+        },
+        {
+          "view": "frontRight",
+          "file": "compare_frontRight.png",
+          "sha256": "6eef99933e1534fc7ba0428df23725c385a869547f498d47373db7bfe1f83761"
+        },
+        {
+          "view": "backLeft",
+          "file": "compare_backLeft.png",
+          "sha256": "5af828a5a563b7e6b350e7fb25992bde25632da46d2761b7ad9b6e7c9b95dfd5"
+        },
+        {
+          "view": "backRight",
+          "file": "compare_backRight.png",
+          "sha256": "ad8c391c8b9e1b4d0470d200e05b26b82f1fad1cf58514af74d848718fb78b19"
+        },
+        {
+          "view": "top",
+          "file": "compare_top.png",
+          "sha256": "0197c26d7f47491039cbf12e3bc233299c2c23cd29f91f1d600f95ecdd469884"
+        },
+        {
+          "view": "highFront",
+          "file": "compare_highFront.png",
+          "sha256": "904a65132559767f7b82e5389cdffa8738b6bda0a05ee31e3159595f753e60a7"
+        },
+        {
+          "view": "highBack",
+          "file": "compare_highBack.png",
+          "sha256": "ebed9d0542568e35a638c9e8c914fc90a70a548e907866c061bd38048549a9af"
+        },
+        {
+          "view": "lowFront",
+          "file": "compare_lowFront.png",
+          "sha256": "56c45ff7a594386b5accbbedc5619269958bbb726be5518888d2b005adbd1d82"
+        }
+      ],
+      "sheetSha256": "828d9313c7e721af1da11617a4b05214a357392a178b27ed28c983ad72332fd2",
+      "visualQa": "UNVERIFIED",
+      "nativeVisualQa": "UNVERIFIED",
+      "folder": "weapon-cutlass-refined.glb.review"
+    }
+  }
+}

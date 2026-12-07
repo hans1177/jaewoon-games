@@ -9,7 +9,7 @@ local FLAGS = {
 	netherlands = { { 0, 0, 1, 0.34, Color3.fromRGB(232, 124, 36) }, { 0, 0.33, 1, 0.34, W }, { 0, 0.66, 1, 0.34, B } },
 	france = { { 0, 0, 0.34, 1, B }, { 0.33, 0, 0.34, 1, W }, { 0.66, 0, 0.34, 1, R } },
 	portugal = { { 0, 0, 0.4, 1, Color3.fromRGB(30, 110, 60) }, { 0.4, 0, 0.6, 1, R }, { "o", 0.4, 0.5, 0.34, Color3.fromRGB(240, 200, 60) } },
-	ottoman = { { 0, 0, 1, 1, Color3.fromRGB(176, 32, 56) }, { "o", 0.4, 0.5, 0.42, W }, { "o", 0.47, 0.5, 0.36, Color3.fromRGB(176, 32, 56) }, { "o", 0.66, 0.5, 0.12, W } },
+	ottoman = { { 0, 0, 1, 1, Color3.fromRGB(176, 32, 56) }, { "o", 0.4, 0.5, 0.42, W }, { "o", 0.47, 0.5, 0.36, Color3.fromRGB(176, 32, 56) }, { "star", 0.66, 0.5, 0.25, W } },
 	swahili = { { 0, 0, 1, 0.34, Color3.fromRGB(40, 150, 90) }, { 0, 0.33, 1, 0.34, Color3.fromRGB(240, 240, 236) }, { 0, 0.66, 1, 0.34, Color3.fromRGB(30, 50, 100) }, { "o", 0.5, 0.5, 0.26, R } },
 	malabar = { { 0, 0, 1, 1, Color3.fromRGB(232, 164, 44) }, { 0, 0.7, 1, 0.3, Color3.fromRGB(50, 120, 70) }, { "o", 0.5, 0.38, 0.3, R } },
 	japan = { { 0, 0, 1, 1, W }, { "o", 0.5, 0.5, 0.5, Color3.fromRGB(190, 30, 50) } },
@@ -40,6 +40,19 @@ function Flags.build(parent, nationId, w, h)
 	st.Thickness = 2
 	st.Parent = root
 	for _, sh in FLAGS[nationId] or FALLBACK do
+		if sh[1] == "star" then
+			local star = Instance.new("TextLabel")
+			star.AnchorPoint = Vector2.new(0.5, 0.5)
+			star.Position = UDim2.fromScale(sh[2], sh[3])
+			star.Size = UDim2.fromOffset(sh[4] * w, sh[4] * w)
+			star.BackgroundTransparency = 1
+			star.Text = "★"
+			star.Font = Enum.Font.GothamBold
+			star.TextColor3 = sh[5]
+			star.TextScaled = true
+			star.Parent = root
+			continue
+		end
 		local f = Instance.new("Frame")
 		f.BorderSizePixel = 0
 		if sh[1] == "r" then

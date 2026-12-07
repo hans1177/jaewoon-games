@@ -133,7 +133,7 @@ return function(D, S)
 		local boss = D.Bosses.ById[pb.bossId]
 		local rec = state.bosses[pb.bossId]
 		if not boss or not rec then return end
-		state.ship.hull = math.max(1, math.floor(pb.hull))
+		S.Battle.applyHullDamage(state, pb.hull)
 		state.ship.crew = math.max(1, math.floor(pb.crew))
 		local used = pb.startFuel - pb.fuel
 		if used > 0 then

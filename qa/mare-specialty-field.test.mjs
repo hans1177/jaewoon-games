@@ -37,17 +37,6 @@ test('지상 전투: 약점·반격·두목 단계·전투 목표', () => {
   assert.match(field, /pl\.fieldChallenge = \{ kind = pick\.kind/);
   assert.match(field, /" · 약점: " \.\. AC\.WEAK\[ac\.kind\]\.label/);
 });
-test('지상전 동료 말풍선은 실제 영입 명단·초상화를 중앙에 표시하고 해전 초상 규격을 공유한다', () => {
-  const naval = fs.readFileSync(root + '/ReplicatedStorage/Shared/NavalBattle.luau', 'utf8');
-  assert.ok(field.includes('local companionRows: { any } = if type(opts.allies) == "table" then opts.allies else {}'));
-  assert.ok(field.includes('dialogueFrame.Position = UDim2.new(0.5, 0, 0, 112)'));
-  assert.ok(field.includes('speakerFace.Name = "FieldCompanionPortrait"'));
-  assert.ok(field.includes('speakerFace.Size = UDim2.fromOffset(44, 58)'));
-  assert.ok(field.includes('ui.face.Size = UDim2.fromOffset(44, 58)'));
-  assert.ok(naval.includes('portrait.Size = UDim2.fromOffset(44, 58)'));
-  assert.ok(field.includes('string.format("패시브 · %s · %s 발동"'));
-  assert.ok(field.includes('pulseAt("BUFF_PULSE"'));
-});
 test('퀘스트 대화 연출: 말하는 사람·초상·사연 대화·결과 초상', () => {
   const view = fs.readFileSync(`${root}/ServerScriptService/Services/View.luau`, 'utf8');
   assert.match(view, /talk = \(function\(\)/);
@@ -80,6 +69,13 @@ test('동료 지원 연출은 실제 지원 성공에만 연결하고 게이지�
   assert.match(invoke, /member\.ready\[id\] = now \+ JobSkills\.Skills\[id\]\.cooldown/);
   assert.match(invoke, /member\.pulse\.Scale = 1\.08/);
   assert.match(invoke, /member\.visualUntil = now \+ 2\.8/);
+  // 기존 개선본의 성공 알림을 최신 지원 전용 대화 및 모바일 공통 규격으로 유지한다.
+  assert.ok(invoke.indexOf("if not effect or effect <= 0 then return false end") < invoke.indexOf('showCombo(string.format("패시브'));
+  assert.match(invoke, /if automatic then\s+showCombo\(string\.format\("패시브 · %s · %s 발동"/);
+  assert.match(invoke, /pulseAt\("BUFF_PULSE", ctx\.root\.CFrame/);
+  assert.match(invoke, /pl\.companionDialogue\(member\.id, member\.name, if automatic then "패시브 · "/);
+  assert.match(field, /face\.Name = "FieldCompanionSpeakerPortrait"\s+face\.Size = UDim2\.fromOffset\(MobileUI\.CompanionPortraitWidth, MobileUI\.CompanionPortraitHeight\)/);
+  assert.match(naval, /portrait\.Name = "DutyPortrait"[\s\S]*?portrait\.Size = UDim2\.fromOffset\(MobileUI\.CompanionPortraitWidth, MobileUI\.CompanionPortraitHeight\)/);
   assert.equal((invoke.match(/castEffect\(/g) || []).length, 1);
   assert.doesNotMatch(invoke, /screenFlash\(/);
   assert.match(field, /if now < member\.visualUntil then/);
@@ -92,7 +88,6 @@ test('동료 지원 연출은 실제 지원 성공에만 연결하고 게이지�
   assert.match(say, /adviceShown\[key\] = now \+ \(if dutyField == "speed" then 24 else 12\)/);
   assert.match(say, /adviceShown\.dutyNext = now \+ 3/);
   assert.match(say, /portrait\.DutyPortraitPulse\.Scale = 1\.08/);
-  assert.match(say,/portrait\.Size = UDim2\.fromOffset\(44, 58\)/);
   assert.match(say, /\(support\.rate or 0\) \* 100/);
   assert.match(perk, /if pb\.winner ~= "a" or not pb\.duty then return end/);
   assert.match(perk, /state\.lastBattle\.companionSupport = applied/);

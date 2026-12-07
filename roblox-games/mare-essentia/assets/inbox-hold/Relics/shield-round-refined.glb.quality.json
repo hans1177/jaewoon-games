@@ -1,0 +1,367 @@
+{
+  "sourceSha256": "35a10a80b7478a66be8bc1847b6376e09064a2745e1acf53eb031ac5ce649400",
+  "attempts": [
+    {
+      "candidateSha256": "6d16899b221d3a7e13e652c483923b94536340b041618aa87aaf17667cab223e",
+      "views": [
+        {
+          "view": "front",
+          "before": {
+            "score": 36.668568991954245,
+            "dark": 0.0,
+            "bright": 0.16244852953844563,
+            "contrast": 0.6442117647058824,
+            "detail": 0.024081284564891545,
+            "harsh": 0.0036309287941698395
+          },
+          "after": {
+            "score": 37.87429147356271,
+            "dark": 0.0,
+            "bright": 0.08809847871405682,
+            "contrast": 0.7115121568627452,
+            "detail": 0.024852264700308394,
+            "harsh": 0.005112588942680426
+          },
+          "silhouetteIoU": 1.0,
+          "rgbDelta": 0.06939397925862685,
+          "safe": true,
+          "gain": 1.2057224816084613
+        },
+        {
+          "view": "side",
+          "before": {
+            "score": 35.63202000958403,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.541569411764706,
+            "detail": 0.0036115429119087414,
+            "harsh": 0.0
+          },
+          "after": {
+            "score": 36.37653549012962,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.5179772549019608,
+            "detail": 0.007865917086454961,
+            "harsh": 0.0
+          },
+          "silhouetteIoU": 1.0,
+          "rgbDelta": 0.09148354021541902,
+          "safe": true,
+          "gain": 0.7445154805455871
+        },
+        {
+          "view": "back",
+          "before": {
+            "score": 30.453924297281283,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.2913733333333333,
+            "detail": 0.007605380378733022,
+            "harsh": 0.0004783534110109056
+          },
+          "after": {
+            "score": 35.856186746280365,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.34551686274509796,
+            "detail": 0.007706317337019726,
+            "harsh": 0.0014701687402628749
+          },
+          "silhouetteIoU": 1.0,
+          "rgbDelta": 0.07321551047052355,
+          "safe": true,
+          "gain": 5.402262448999082
+        },
+        {
+          "view": "left",
+          "before": {
+            "score": 36.30900760860673,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.549412549019608,
+            "detail": 0.007480043477752715,
+            "harsh": 0.0
+          },
+          "after": {
+            "score": 36.423545774359816,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.6090227450980391,
+            "detail": 0.008134547282056077,
+            "harsh": 0.0
+          },
+          "silhouetteIoU": 1.0,
+          "rgbDelta": 0.07670457663691517,
+          "safe": true,
+          "gain": 0.11453816575308906
+        },
+        {
+          "view": "frontLeft",
+          "before": {
+            "score": 36.40790315308231,
+            "dark": 0.0,
+            "bright": 0.13091530613314878,
+            "contrast": 0.7019341176470588,
+            "detail": 0.019781475772541864,
+            "harsh": 0.0030041838371763817
+          },
+          "after": {
+            "score": 38.27243700651169,
+            "dark": 0.0,
+            "bright": 0.06788511749347259,
+            "contrast": 0.8002878431372549,
+            "detail": 0.02511875176948001,
+            "harsh": 0.0035022596915075446
+          },
+          "silhouetteIoU": 1.0,
+          "rgbDelta": 0.082564688986604,
+          "safe": true,
+          "gain": 1.8645338534293785
+        },
+        {
+          "view": "frontRight",
+          "before": {
+            "score": 36.45195705283466,
+            "dark": 0.0,
+            "bright": 0.13328719868306543,
+            "contrast": 0.6660737254901961,
+            "detail": 0.02019963721388653,
+            "harsh": 0.002789049311650048
+          },
+          "after": {
+            "score": 38.56225032241829,
+            "dark": 0.0,
+            "bright": 0.05995407505268787,
+            "contrast": 0.7490399999999999,
+            "detail": 0.025966468497373472,
+            "harsh": 0.0027523512943914944
+          },
+          "silhouetteIoU": 1.0,
+          "rgbDelta": 0.08368188841870763,
+          "safe": true,
+          "gain": 2.110293269583636
+        },
+        {
+          "view": "backLeft",
+          "before": {
+            "score": 35.168742937576404,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.3313654901960784,
+            "detail": 0.011672585590877492,
+            "harsh": 0.0003502853478333504
+          },
+          "after": {
+            "score": 36.757570205267214,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.373235294117647,
+            "detail": 0.010368446295867171,
+            "harsh": 0.0018969298836513744
+          },
+          "silhouetteIoU": 1.0,
+          "rgbDelta": 0.06396444712915743,
+          "safe": true,
+          "gain": 1.5888272676908102
+        },
+        {
+          "view": "backRight",
+          "before": {
+            "score": 36.8547617892882,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.4019694117647058,
+            "detail": 0.010863766429021777,
+            "harsh": 0.0015465778596871278
+          },
+          "after": {
+            "score": 36.584757316606584,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.44204784313725487,
+            "detail": 0.009511184398424322,
+            "harsh": 0.0026566651039224877
+          },
+          "silhouetteIoU": 1.0,
+          "rgbDelta": 0.06716589704692111,
+          "safe": true,
+          "gain": -0.2700044726816131
+        },
+        {
+          "view": "top",
+          "before": {
+            "score": 35.08826952368682,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.34057960784313723,
+            "detail": 0.005887478510703436,
+            "harsh": 0.0
+          },
+          "after": {
+            "score": 33.02637660376069,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.3261631372549019,
+            "detail": 0.0023432164472599673,
+            "harsh": 0.0
+          },
+          "silhouetteIoU": 1.0,
+          "rgbDelta": 0.13261599187981657,
+          "safe": true,
+          "gain": -2.06189291992613
+        },
+        {
+          "view": "highFront",
+          "before": {
+            "score": 36.06146866177009,
+            "dark": 0.0,
+            "bright": 0.1652670317588946,
+            "contrast": 0.5102807843137256,
+            "detail": 0.02060998962532453,
+            "harsh": 0.0022091348759426246
+          },
+          "after": {
+            "score": 38.067703790111544,
+            "dark": 0.0,
+            "bright": 0.08992933865315034,
+            "contrast": 0.6089333333333333,
+            "detail": 0.025864427250814233,
+            "harsh": 0.0036543632994564907
+          },
+          "silhouetteIoU": 1.0,
+          "rgbDelta": 0.0945554908319303,
+          "safe": true,
+          "gain": 2.0062351283414515
+        },
+        {
+          "view": "highBack",
+          "before": {
+            "score": 37.00646670262246,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.531412549019608,
+            "detail": 0.011763952004357415,
+            "harsh": 0.0017408299380029582
+          },
+          "after": {
+            "score": 36.68358546887599,
+            "dark": 0.0,
+            "bright": 0.0,
+            "contrast": 0.46527843137254904,
+            "detail": 0.0102100209860787,
+            "harsh": 0.0034389401229260896
+          },
+          "silhouetteIoU": 1.0,
+          "rgbDelta": 0.0778352360877677,
+          "safe": true,
+          "gain": -0.3228812337464717
+        },
+        {
+          "view": "lowFront",
+          "before": {
+            "score": 36.5504238237169,
+            "dark": 0.0,
+            "bright": 0.13084695828954396,
+            "contrast": 0.7405992156862745,
+            "detail": 0.020691556260014128,
+            "harsh": 0.0035964715814137795
+          },
+          "after": {
+            "score": 38.714875178746794,
+            "dark": 0.0,
+            "bright": 0.05626001412745723,
+            "contrast": 0.8078792156862745,
+            "detail": 0.026652654066812536,
+            "harsh": 0.0035146357011181365
+          },
+          "silhouetteIoU": 1.0,
+          "rgbDelta": 0.06039013434003058,
+          "safe": true,
+          "gain": 2.1644513550298967
+        }
+      ],
+      "eligible": true,
+      "meanGain": 1.2122167353855982,
+      "worstGain": -2.06189291992613,
+      "minSilhouetteIoU": 1.0
+    }
+  ],
+  "selected": "6d16899b221d3a7e13e652c483923b94536340b041618aa87aaf17667cab223e",
+  "decision": "NUMERIC_CANDIDATE_ONLY",
+  "visualQa": "UNVERIFIED",
+  "nativeVisualQa": "UNVERIFIED",
+  "repairHistory": [],
+  "repairStop": "NOT_REQUESTED",
+  "reviewEvidence": {
+    "scope": "LOCAL_SOURCE_RENDER_ONLY",
+    "sourceSha256": "35a10a80b7478a66be8bc1847b6376e09064a2745e1acf53eb031ac5ce649400",
+    "candidateSha256": "6d16899b221d3a7e13e652c483923b94536340b041618aa87aaf17667cab223e",
+    "views": [
+      {
+        "view": "front",
+        "file": "compare_front.png",
+        "sha256": "5af3f6677438698ac95a3603c6e1a27c97ed28f3250bfef1f8699fc60d365e17"
+      },
+      {
+        "view": "side",
+        "file": "compare_side.png",
+        "sha256": "f90548fb23b8eec35cf2c28df5352befd94fd9582c9f9f84867d8f0d04ab6669"
+      },
+      {
+        "view": "back",
+        "file": "compare_back.png",
+        "sha256": "cd0b5205220059ab018bcaa2a1c9803ac39a333a363f33210dab4a4e70be82c9"
+      },
+      {
+        "view": "left",
+        "file": "compare_left.png",
+        "sha256": "90de0eccbc614c4c077f088e77bd8adc79e82538abc2893711c5920f3bc7e1fe"
+      },
+      {
+        "view": "frontLeft",
+        "file": "compare_frontLeft.png",
+        "sha256": "21768e59dcb71a7b3a2d7adf5705836d585045a4e290f9992c353e1883841529"
+      },
+      {
+        "view": "frontRight",
+        "file": "compare_frontRight.png",
+        "sha256": "11cca31666bc035975aa59ae825f0aab04f33191ebebe9edea2ea24259c5fa74"
+      },
+      {
+        "view": "backLeft",
+        "file": "compare_backLeft.png",
+        "sha256": "fbc5a5ad4ce7305f68fb628d54fc266e66766b276149e3f2cb326d8afef24500"
+      },
+      {
+        "view": "backRight",
+        "file": "compare_backRight.png",
+        "sha256": "b928fa13f48a0c08598b24daa2f3749dbee69be5ce67832b28559c552da8ef78"
+      },
+      {
+        "view": "top",
+        "file": "compare_top.png",
+        "sha256": "07a82ad0bcb90272109f39a767372d9781faa8a279ba30fda583bc0f16c3edd3"
+      },
+      {
+        "view": "highFront",
+        "file": "compare_highFront.png",
+        "sha256": "bf20aa985e7db0aedaf52b041c15f28081f077a20b526ecb2cb44e06ef59f958"
+      },
+      {
+        "view": "highBack",
+        "file": "compare_highBack.png",
+        "sha256": "e77296c70754b62999efe526f3368de339db3d0d5ad2460af9e0b9fc5fd1cfdc"
+      },
+      {
+        "view": "lowFront",
+        "file": "compare_lowFront.png",
+        "sha256": "08e301bc08ac041bff9870d924ea3872b8d14a39b01b5ba0e6989c5be747cf97"
+      }
+    ],
+    "sheetSha256": "9b744e5f250392719b1d9ef01b741ff3c398b986a256c25e047144a249673d15",
+    "visualQa": "UNVERIFIED",
+    "nativeVisualQa": "UNVERIFIED",
+    "folder": "shield-round-refined.glb.review"
+  }
+}

@@ -39,8 +39,15 @@ def fails_on_main(globs, names):
         if r.returncode != 0:
             return set()
         files = sorted({os.path.relpath(f, ROOT) for g in globs for f in glob.glob(os.path.join(ROOT, g))})
-        # 실패 이름이 들어 있는 파일만 다시 돌린다(빠르게)
-        pick = [f for f in files if os.path.exists(os.path.join(wt, f)) and any(n in open(os.path.join(ROOT, f), encoding="utf-8").read() for n in names)]
+        # 실패 이름이 들어 있는 파일만 다시 돌린다. 파일당 한 번만 읽고 모든 이름을 대조한다.
+        pick = []
+        for f in files:
+            if not os.path.exists(os.path.join(wt, f)):
+                continue
+            with open(os.path.join(ROOT, f), encoding="utf-8") as source:
+                body = source.read()
+            if any(n in body for n in names):
+                pick.append(f)
         if not pick:
             return set()
         out = subprocess.run(["node", "--test", *pick], capture_output=True, text=True, cwd=wt)

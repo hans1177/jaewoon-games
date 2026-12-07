@@ -216,6 +216,18 @@ test('world geometry reauthoring uses bounded original CC0 topology and prepared
   }finally{f.cleanup();}
 });
 
+test('CC0 mesh reconstruction keeps instance and shape key coordinates and records removed names safely',()=>{
+  const builder=fs.readFileSync(new URL('../assets/native-authoring/build-game-visual.py',import.meta.url),'utf8');
+  const section=builder.slice(builder.indexOf('def reconstruct_verified_source():'),builder.indexOf('if ARGS.source_model:\n    import_source_surface()'));
+  assert.ok(section.length>0);
+  assert.match(section,/if obj\.data\.users>1:\s+obj\.data=obj\.data\.copy\(\)/);
+  assert.match(section,/shape_coords\.append\(\(key\.name,\[point\.co\.copy\(\) for point in key\.data\]\)\)/);
+  assert.match(section,/for name,points in shape_coords:/);
+  assert.match(section,/vertex\.co=inv @ transform\(obj\.matrix_world @ point,factor\)/);
+  assert.match(section,/RECONSTRUCTION_SHAPE_KEY_TOPOLOGY_REQUIRES_REVIEW/);
+  assert.match(section,/source_name=obj\.name\s+ASSET_OBJECTS\.remove\(obj\)\s+bpy\.data\.objects\.remove\(obj,do_unlink=True\)\s+removed\.append\(\{'kind':kind,'sourceMesh':source_name\}\)/);
+});
+
 test('기존 블렌더 제작기 소스는 파이썬 파서가 실제로 읽을 수 있다',()=>{
   const source=new URL('../assets/native-authoring/build-game-visual.py',import.meta.url).pathname;
   const check=spawnSync('python3',['-c',

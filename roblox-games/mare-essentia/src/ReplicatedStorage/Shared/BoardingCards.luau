@@ -951,6 +951,16 @@ B.CardLines = {
 	nw_39 = { "전열이 열렸다. 달려!", "The front is open. Ride!" },
 	sa_37 = { "포성이 멎었다. 전진.", "The guns are quiet. Advance." },
 	sa_40 = { "함대가 모이면 맹세를 지킨다.", "When the fleet gathers, we fulfill the oath." },
+	ea_35 = { "등 뒤는 강이다. 앞만 봐라.", "The river is behind us. Eyes forward." },
+	ea_36 = { "성문은 열어 두고, 연주는 멈추지 마라.", "Leave the gates open. Let the music play." },
+	ea_42 = { "불빛이 하나둘, 강을 건넌다.", "One by one, the flames cross the river." },
+	eu_60 = { "언덕을 넘는 순간, 대열을 좁혀라.", "Close ranks as we crest the hill." },
+	sa_39 = { "여울에선 한 걸음도 무겁다.", "In the shallows, every step weighs heavy." },
+	sa_41 = { "맹세를 이루기 전엔 입에 대지 않겠다.", "I will not taste it until my oath is fulfilled." },
+	lo_47 = { "실이 끊어져도, 그림자는 남는다.", "Even when the thread snaps, the shadow stays." },
+	lo_49 = { "매듭은 내가 묶었어. 풀 수 있겠니?", "I tied the knot. Can you undo it?" },
+	lo_50 = { "한 걸음 더 오면 결계에 닿을 거야.", "One more step, and you’ll touch the ward." },
+	lo_59 = { "이 활을 당길 수 있다면, 쏴 보아라.", "If you can draw this bow, take the shot." },
 	lo_48 = { "둘은 아직 안 왔나?", "Where are the other two?" },
 	lo_51 = { "길 막지 마. 나 급해.", "Out of the way. I’m in a hurry." },
 	lo_52 = { "내가 막을게. 밥은 네가 사.", "I’ll cover you. Dinner’s on you." },
@@ -2939,21 +2949,21 @@ function B.gainOf(m: any, side, c)
 		end
 		gain = if best >= 6 then lost else -5
 	elseif c.special == "weather" then
-		local before = B.total(m, side) - B.total(m, foe)
+		local before = mine - theirs
 		local prev = m.weather[lane(c)] -- 미리 계산하다 이미 깔린 날씨를 지우지 않도록 원래 값으로 되돌린다
 		m.weather[lane(c)] = true
 		local after = B.total(m, side) - B.total(m, foe)
 		m.weather[lane(c)] = prev
 		gain = after - before
 	elseif c.special == "clear" then
-		local before = B.total(m, side) - B.total(m, foe)
+		local before = mine - theirs
 		local saved = { melee = m.weather.melee, ranged = m.weather.ranged, cannon = m.weather.cannon }
 		m.weather = { melee = false, ranged = false, cannon = false }
 		local after = B.total(m, side) - B.total(m, foe)
 		m.weather = saved
 		gain = after - before
 	elseif c.special == "wind" then
-		local before = B.total(m, side) - B.total(m, foe)
+		local before = mine - theirs
 		local saved = { melee = m.weather.melee, ranged = m.weather.ranged, cannon = m.weather.cannon }
 		m.weather = { melee = false, ranged = false, cannon = false }
 		local after = B.total(m, side) - B.total(m, foe)
@@ -2962,7 +2972,7 @@ function B.gainOf(m: any, side, c)
 	elseif c.special == "horn" then
 		local row = bestHornRow(m, side)
 		if row then
-			local before = B.total(m, side) - B.total(m, foe)
+			local before = mine - theirs
 			m.horn[side][row] = true
 			local after = B.total(m, side) - B.total(m, foe)
 			m.horn[side][row] = nil
@@ -2973,7 +2983,7 @@ function B.gainOf(m: any, side, c)
 	elseif c.special == "refute" then
 		m.refuted = m.refuted or { me = {}, foe = {} }
 		local kind = c.refuteKind or ""
-		local before = B.total(m, side) - B.total(m, foe)
+		local before = mine - theirs
 		local prev = m.refuted[foe][kind]
 		m.refuted[foe][kind] = true
 		local after = B.total(m, side) - B.total(m, foe)
@@ -3003,7 +3013,7 @@ function B.gainOf(m: any, side, c)
 		gain = 0
 	else
 		local target = if c.ability == "spy" or c.ability == "feigned" or c.ability == "defect" then foe else side
-		local before = B.total(m, side) - B.total(m, foe)
+		local before = mine - theirs
 		table.insert(m.rows[target][lane(c)], c)
 		local after = B.total(m, side) - B.total(m, foe)
 		table.remove(m.rows[target][lane(c)])

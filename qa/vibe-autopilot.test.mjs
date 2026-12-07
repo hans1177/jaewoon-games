@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { GAMES, KINDS, parseReport, findingsFrom, decide, scoreTasks, markDispatched, learn, openOrders, emptyLedger, dispatchPlan } from '../tools/vibe-autopilot.mjs';
+import { GAMES, KINDS, parseReport, findingsFrom, decide, scoreTasks, markDispatched, learn, openOrders, emptyLedger, dispatchPlan, selectManualRequest } from '../tools/vibe-autopilot.mjs';
 
 const none = { 'fantasy-survival': parseReport(null), 'mare-essentia': parseReport(null) };
 const heads = { 'fantasy-survival': 'a', 'mare-essentia': 'b' };
@@ -147,6 +147,8 @@ test('Studio 저장 스크립트는 UTF-8 파일로 실행하고 실패 원본 �
   const end=workflow.indexOf("          '@",start);
   assert.ok(start>=0 && end>start);
   const program=workflow.slice(start,end).split('\n').slice(1).map(line=>line.replace(/^ {10}/,'')).join('\n');
+  // Windows PowerShell의 코드페이지 변환에도 실행 문자열은 ASCII로 보존한다.
+  for(const line of program.split('\n').filter(line=>!/^\s*\/\//.test(line)&&!line.includes('/*'))) assert.doesNotMatch(line,/[^\x00-\x7f]/);
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'studio-archive-'));
   try {
     const dst=path.join(root,'archive'),out=path.join(root,'out'),file=path.join(root,'archive.cjs'),script=path.join(root,'script.json');
@@ -165,6 +167,7 @@ test('Studio 저장 스크립트는 UTF-8 파일로 실행하고 실패 원본 �
     assert.deepEqual(saved.errors,errors);
     assert.equal(saved.steps[0].status,'FAIL');
     assert.ok(saved.directiveCoverage.requirements.some(row=>row.requirement==='시설 메뉴 실제 전환'));
+    assert.ok(saved.directiveCoverage.unmapped.includes('마을 건물 간격과 전 구획 실측'));
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dst,'runs','12345','report.json'),'utf8')),raw);
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dst,'checks.json'),'utf8')),saved);
   } finally {fs.rmSync(root,{recursive:true,force:true});}
@@ -468,4 +471,111 @@ test('격리 실패 복구는 기존 공식 실행만 요청하고 중복 및 �
     assert.equal(twice.syncRecoveries['12345:1'].status,'UNRESOLVED_RETRY_NOT_ELIGIBLE');
     assert.equal(calls.length,2);
   } finally {fs.rmSync(root,{recursive:true,force:true});}
+});
+
+
+test('소유자 수동 Studio 요청은 지정된 기존 검사만 선택하고 공용 대기열과 간격을 지킨다', () => {
+  const now = Date.now(), ledger = emptyLedger();
+  ledger.tasks['mare-essentia:ui'] = {lastAt: now-600000, lastSha: heads['mare-essentia'], lastResult: 'CLEAN', runs:1};
+  const input = {signals:none, ledger, now, heads, gameId:'mare-essentia', manualKind:'ui'};
+  assert.equal(decide(input).picks[0].kind,'ui');
+  assert.equal(decide(input).picks.length,1);
+  assert.equal(decide({...input, queued:1}).picks.length,0);
+  assert.equal(decide({...input, queued:NaN}).picks.length,0);
+  assert.equal(decide({...input, manualKind:'constructor'}).picks.length,0);
+  assert.equal(decide({...input, manualKind:'../../other'}).picks.length,0);
+  assert.equal(decide({...input, heads:{}}).picks.length,0);
+  assert.equal(decide({...input, gameId:'fantasy-survival'}).picks.length,0);
+  assert.equal(decide({...input, ledger:{...ledger,lastDispatchAt:now-1000}}).picks.length,0);
+  assert.ok(dispatchPlan(decide(input).picks[0]).includes('inputs[script]='+GAMES['mare-essentia'].scripts.ui));
+  const y=fs.readFileSync('.github/workflows/vibe-autopilot.yml','utf8');
+  assert.match(y,/issue_comment:\s*\n\s*types: \[created\]/);
+  assert.match(y,/github.run_attempt == 1 && github.actor == 'hans1177'/);
+  assert.match(y,/github.event.comment.user.id == 229349415/);
+  assert.match(y,/github.event.comment.user.type == 'User' && github.event.comment.author_association == 'OWNER'/);
+  assert.match(y,/ref: \$\{\{ github.event_name == 'issue_comment' && 'main'/);
+  assert.match(y,/STUDIO_MANUAL_REQUEST=QUEUE_UNVERIFIED/);
+  assert.match(y,/STUDIO_MANUAL_REQUEST=DEFERRED_MAIN_MOVED/);
+  assert.ok(y.includes('git checkout --detach "$latest"'));
+  assert.ok(y.includes('STUDIO_MANUAL_REQUEST=MAIN_REFRESHED'));
+  assert.ok(y.includes('git diff --quiet "$previous" "$latest" -- .github/workflows/vibe-autopilot.yml tools/vibe-autopilot.mjs'));
+  assert.ok(y.includes('rm -f build/reports/mare-essentia.json'));
+  assert.ok(y.includes('for attempt in 1 2 3; do'));
+  assert.ok(y.includes('git diff --quiet "$latest" "$current" -- . \':(exclude)roblox-games/mare-essentia/assets-wanted.json\''));
+  assert.ok(y.includes('STUDIO_MANUAL_REQUEST=UNRELATED_QUEUE_CHANGE'));
+  assert.ok(y.includes('if [[ "$ready" != true ]]; then'));
+  assert.ok(y.indexOf('git checkout --detach "$latest"') < y.indexOf('node tools/company-shared-context.mjs'));
+  assert.doesNotMatch(y,/run:.*\$\{\{ github.event.comment.body/);
+});
+
+
+test('수동 댓글 누락 복구는 최신 소유자 요청만 선택하고 과거·수정·중복 요청을 차단한다', () => {
+  const now=Date.parse('2026-12-03T01:00:00Z'), at=new Date(now-60000).toISOString();
+  const row=(id,body,extra={})=>({id,body,created_at:at,updated_at:at,
+    user:{login:'hans1177',id:229349415,type:'User'},author_association:'OWNER',issue_url:'https://api.github.com/repos/hans1177/jaewoon-games/issues/16816',...extra});
+  const ledger=emptyLedger(), old=row(7352315546,'/studio-run');
+  const first=row(7352315547,'/studio-run'), latest=row(7352315548,'/studio-run ui');
+  const unauthorized=row(7352315549,'/studio-run',{author_association:'MEMBER'});
+  const edited=row(7352315550,'/studio-run',{updated_at:new Date(now).toISOString()});
+  const bad=row(7352315551,'/studio-run constructor');
+  const expired=row(7352315552,'/studio-run',{created_at:new Date(now-3600001).toISOString(),updated_at:new Date(now-3600001).toISOString()});
+  assert.deepEqual(selectManualRequest([old,first,latest,unauthorized,edited,bad,expired],ledger,now),{id:latest.id,kind:'ui'});
+  assert.deepEqual(selectManualRequest([first],ledger,now),{id:first.id,kind:'health'});
+  assert.equal(selectManualRequest([row(7352315553,'/studio-run ui\n')],ledger,now),null);
+  assert.equal(selectManualRequest([row(7352315554,'/studio-run',{issue_url:'https://api.github.com/repos/hans1177/jaewoon-games/issues/16817'})],ledger,now),null);
+  assert.equal(selectManualRequest([old,first,latest,unauthorized,edited,bad,expired],{...ledger,manualRequestId:latest.id},now),null);
+  assert.equal(selectManualRequest([first],{...ledger,manualRequestId:'invalid'},now),null);
+  const y=fs.readFileSync('.github/workflows/vibe-autopilot.yml','utf8');
+  assert.ok(y.includes('issues/16816/comments?per_page=100'));
+  assert.ok(y.includes('AUTOPILOT_MANUAL_ID='));
+  assert.ok(y.includes('node tools/company-shared-context.mjs'));
+  const source=fs.readFileSync('tools/vibe-autopilot.mjs','utf8');
+  assert.ok(source.indexOf('STUDIO_MANUAL_REQUEST=CLAIMED id=')<source.indexOf("const r = spawnSync('gh', dispatchPlan(p)"));
+});
+
+
+test('central registered asset review runs at the end of canonical full QA in one session', () => {
+  const root = 'roblox-games/mare-essentia/tools/devloop/studio-scripts/';
+  const full = JSON.parse(fs.readFileSync(root+'mare-qa-click.json','utf8'));
+  const probe = JSON.parse(fs.readFileSync(root+'mare-poselab.json','utf8'));
+  const finalPlay = full.findIndex(s=>s.code?.includes('STUDIO_1000_FINAL_STATE_PASS'));
+  const central = full.findIndex(s=>s.code?.includes('REVIEW_REGISTERED_ONLY_READY'));
+  assert.ok(finalPlay>=0 && central>finalPlay,'기존 실플레이 검사 이후 중앙검수 시작');
+  assert.ok(full[central].code.includes('REVIEW_STUDIO_ONLY') && full[central].code.includes('folder.Name="PoseLab"'));
+  const cleanup=full.findIndex(s=>s.code?.includes('REVIEW_STAGE_CLEANED'));
+  assert.ok(cleanup>central,'중앙검수 정리 필수');
+  // 실제 회차 47044830786: 검수 중 새 세계 사건 GUI가 60장에 덮여 나왔다.
+  assert.match(full[central].code,/local reviewHiddenGuis=\{\}/);
+  const renderGuard=full[central].code.split('run:BindToRenderStep("MareShot"')[1];
+  assert.ok(renderGuard.includes('for _,g in reviewPlayerGui:GetChildren()') && renderGuard.includes('g.Enabled=false'));
+  assert.ok(full[cleanup].code.indexOf('UnbindFromRenderStep("MareShot")') < full[cleanup].code.indexOf('g.Enabled=true'));
+  assert.ok(full[cleanup].code.includes('_G.ReviewHiddenGuis=nil'));
+  // 실제 회차 47054033417: 중복 0건이나 114장 중 대부분 검수 불가능한 밤 화면.
+  assert.ok(full[central].code.includes('local reviewLightTarget={ClockTime=12,Brightness=2.5'));
+  assert.ok(full[central].code.includes('reviewLightSaved[k]=reviewLighting[k]'));
+  assert.ok(renderGuard.includes('if reviewLighting[k]~=v then reviewLighting[k]=v end'));
+  assert.ok(renderGuard.includes('cam.Focus=subject:GetBoundingBox()'));
+  assert.ok(full[cleanup].code.indexOf('UnbindFromRenderStep("MareShot")')<full[cleanup].code.indexOf('lighting[k]=v'));
+  assert.ok(full[cleanup].code.includes('_G.ReviewLightingSaved=nil'));
+  for (let i=central+1;i<cleanup;i++) {
+    if (full[i].type!=='capture' || !full[i].name?.startsWith('review_')) continue;
+    const previous=full[i-1].type==='wait'?full[i-2]:full[i-1];
+    assert.equal(previous.type,'luau');
+    assert.ok(previous.code.includes('REVIEW_GUI_OCCLUSION:'),full[i].name+' 화면층 가림 검사 누락');
+  }
+  assert.ok(!probe.some(s=>s.name?.startsWith('review_')||s.code?.includes('REVIEW_REGISTERED_ONLY_READY')));
+  const allCaptures = full.filter(s=>s.type==='capture').map(s=>s.name);
+  assert.equal(new Set(allCaptures).size, allCaptures.length);
+  const review=full.slice(central,cleanup+1);
+  assert.ok(full.every((row,i)=>!row.name?.startsWith('review_') || (i>central && i<cleanup)),'중앙검수 사진은 시작·정리 사이에 존재해야 한다');
+  const captures = review.filter(s => s.type === 'capture').map(s => s.name);
+  assert.equal(new Set(captures).size, captures.length);
+  for (const culture of ['china_female','china_male','korea_female','colonial_female','nordic_female','nordic_male']) {
+    for (const view of ['front','side','back','face','idle','walk','run','attack','hurt']) assert.ok(captures.includes('review_resident_'+culture+'_'+view));
+  }
+  for (const group of ['naval','town','castle','interior','terrain','cargo','relics','monsters','animals']) assert.ok(captures.some(n=>n.startsWith('review_'+group+'_')));
+  const source = fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DevChecks.luau','utf8');
+  assert.ok(source.includes('REVIEW_STUDIO_ONLY'));
+  assert.ok(source.includes('REVIEW_REGISTERED_MODEL_MISSING'));
+  assert.ok(!JSON.stringify(review).includes('APPROVED_SOURCE_VISUAL_FIT'));
 });

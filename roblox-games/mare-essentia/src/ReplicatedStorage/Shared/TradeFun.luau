@@ -219,7 +219,7 @@ function TF.sellBonus(state, Ports, Regions, portId: string, goodId: string, amo
 	local rare = t.rare[goodId]
 	local rareUnits = 0
 	if rare and rare.qty > 0 and day <= rare.untilDay and table.find(rare.targets, portId) then
-		rareUnits = math.min(amount, rare.qty)
+		rareUnits = math.min(amount, rare.qty, state.cargo[goodId] or 0)
 		local extra = math.floor(revenue / amount * rareUnits * (TF.RARE_SELL - 1))
 		bonus += extra
 		table.insert(lines, string.format("◆ 희귀 화물 %d개 지정 항구 판매 +%d", rareUnits, extra))
@@ -239,12 +239,7 @@ function TF.commitSell(state, info, profit: number, goodId: string, amount: numb
 	for k, d in t.crazes do if d < day then t.crazes[k] = nil end end
 	local before = TF.rank(state)
 	if profit > 0 then t.profit += profit end
-	local rare = t.rare[goodId]
-	if rare then
-		-- 지정 항구가 아니어도 판 만큼 희귀 표시를 줄인다(일반 판매)
-		rare.qty = math.max(0, rare.qty - (if info.rareUnits > 0 then info.rareUnits else math.min(amount, rare.qty)))
-		if rare.qty <= 0 or day > rare.untilDay then t.rare[goodId] = nil end
-	end
+	-- 희귀 수량은 실제 화물 차감(State.removeCargo)에서 이미 정산한다.
 	local after = TF.rank(state)
 	if after.index > before.index then
 		return string.format("■ 상회 등급 상승: %s → %s (판매 +%d%%, 관세 -%d%%)", before.name, after.name, after.level, after.level * 10)
@@ -258,8 +253,8 @@ function TF.commitRareBuy(state, lot)
 	t.lots[lot.key] = true
 	local cur = t.rare[lot.goodId]
 	local untilDay = (state.day or 0) + TF.RARE_KEEP
-	if cur then
-		cur.qty += lot.qty
+	if cur and (state.day or 0) <= cur.untilDay then
+		cur.qty = math.min(cur.qty, math.max(0, (state.cargo[lot.goodId] or 0) - lot.qty)) + lot.qty
 		cur.targets = lot.targets
 		cur.untilDay = untilDay
 	else

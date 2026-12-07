@@ -421,13 +421,15 @@ test('published Gem Survivor smoke reads live species without a local game check
  await assert.rejects(readSpecies({request:{get:async()=>({ok:()=>true,text:async()=>'<html>unavailable</html>'})}},live,assert),/GEM_NATIVE_SPECIES_DECLARATION_MISSING/);
 });
 
-// 회귀: 공개판 포근섬 모델 검사는 실제 생성자와 동일한 텍스처 캐시를 준비해야 한다.
-test('published Cozy Island smoke initializes model-sign texture cache',()=>{
- const renderer=fs.readFileSync('web-games/cozy-island/render-v3.js','utf8');
+// 영구 삭제된 게임은 배포 검사나 공개 카탈로그에 다시 진입하지 않아야 한다.
+test('permanently retired Cozy Island stays out of published routes and browser smoke',()=>{
+ const catalog=JSON.parse(fs.readFileSync('game-catalog.json','utf8'));
  const smoke=fs.readFileSync('qa/vibe-browser-smoke.mjs','utf8');
- assert.match(renderer,/this\.signTextures3d=new Map\(\)/);
- assert.match(smoke,/const renderer=Object\.create\(IslandRendererV3\.prototype\);\s*(?:\/\/[^\n]*\n\s*)?renderer\.signTextures3d=new Map\(\);/);
- assert.match(smoke,/renderer\.make3d\(kind,3\.05\)/);
+ assert.ok(catalog.permanentRemovalPolicy.ids.includes('cozy-island'));
+ assert.equal(catalog.permanentRemovalPolicy.reentryAllowed,false);
+ assert.ok(!catalog.games.some(game=>game.id==='cozy-island'));
+ assert.equal(fs.existsSync('web-games/cozy-island/render-v3.js'),false);
+ assert.doesNotMatch(smoke,/IslandRendererV3|signTextures3d|web-games\/cozy-island\//);
 });
 
 // 공개판의 입력 검사는 첫 프레임 좌표와 실제 이동을 비교하며 시간 경과만으로 성공하지 않는다.

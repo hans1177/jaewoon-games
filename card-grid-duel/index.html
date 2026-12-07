@@ -22,7 +22,7 @@ h1{font-size:22px;margin:0}
 .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .actions button{width:100%;min-height:50px;border:0;border-radius:10px;padding:0 10px;font-weight:900;color:#fff;background:#4169e1}
 .actions #restartBtn{background:#773e48}
-.boardWrap{display:flex;justify-content:center;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.boardWrap{isolation:isolate;display:flex;justify-content:center;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 .boardWrap.wide{justify-content:flex-start;justify-content:safe center}
 .board.wide{width:900px;min-width:900px;flex-shrink:0}
 /* 6스테이지: 칸 크기 80px 유지한 10×10. 모바일에서는 가로·세로 스크롤. */
@@ -110,7 +110,7 @@ h1{font-size:22px;margin:0}
 .card:disabled{opacity:.42}
 .card .art{width:100%;aspect-ratio:1/1;border-radius:8px;background:#1a2438;overflow:hidden;margin-bottom:6px;border:1px solid #425574}
 .card b{font-size:13px}.card p{font-size:10px;line-height:1.35;margin:4px 0 0;color:#c5d1e9}.cost{color:#ffd978;font-weight:1000}
-.bottom{position:fixed;left:0;right:0;bottom:0;background:#0d1422e8;backdrop-filter:blur(8px);border-top:1px solid #283653;padding:8px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));display:flex;gap:8px;justify-content:center}
+.bottom{position:fixed;z-index:2;left:0;right:0;bottom:0;background:#0d1422e8;backdrop-filter:blur(8px);border-top:1px solid #283653;padding:8px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));display:flex;gap:8px;justify-content:center}
 .bottom button{width:min(46%,260px);min-height:52px;border:0;border-radius:12px;font-weight:1000}
 #endTurn{background:#4169e1;color:#fff}#cancel{background:#2b3549;color:#fff}
 /* 모바일 성직자 대상 선택 */

@@ -1394,17 +1394,34 @@ jobs:
           # 기존 자산 레인과 실행 중복 검사, 책임 파일 충돌 검증을 유지한다.
           if [ "$VIBE2_EXECUTION_LANE" = 'game-primary' ] \
             && jq -e '.scheduler.assetRefillReady == true' /tmp/vibe2-batch.json >/dev/null; then
-            if gh api "repos/$GITHUB_REPOSITORY/actions/runs?status=queued&per_page=100" > /tmp/vibe2-asset-wake-queued.json 2>/dev/null \
-              && gh api "repos/$GITHUB_REPOSITORY/actions/runs?status=in_progress&per_page=100" > /tmp/vibe2-asset-wake-running.json 2>/dev/null; then
+            # 전체 저장소의 100건 첫 페이지가 아닌 기존 Core 워크플로 전체 활성 페이지를 확인한다.
+            asset_wake_api="repos/$GITHUB_REPOSITORY/actions/workflows/vibe2-continuous-core.yml/runs"
+            if gh api --paginate --slurp "$asset_wake_api?status=queued&per_page=100" > /tmp/vibe2-asset-wake-queued.json 2>/dev/null \
+              && gh api --paginate --slurp "$asset_wake_api?status=in_progress&per_page=100" > /tmp/vibe2-asset-wake-running.json 2>/dev/null \
+              && gh api --paginate --slurp "$asset_wake_api?status=pending&per_page=100" > /tmp/vibe2-asset-wake-pending.json 2>/dev/null \
+              && gh api --paginate --slurp "$asset_wake_api?status=requested&per_page=100" > /tmp/vibe2-asset-wake-requested.json 2>/dev/null; then
               if node - <<'ASSET_WAKE_CHECK'
           const fs=require('fs');
-          const records=['/tmp/vibe2-asset-wake-queued.json','/tmp/vibe2-asset-wake-running.json']
-            .map(file=>JSON.parse(fs.readFileSync(file,'utf8')).workflow_runs);
-          if(records.some(rows=>!Array.isArray(rows)||rows.length>=100))process.exit(1);
-          const active=records.flat().some(run=>
-            run.path==='.github/workflows/vibe2-continuous-core.yml'
-            &&String(run.display_title||'').endsWith('· asset-development'));
-          process.exit(active?1:0);
+          try {
+            const records=['queued','running','pending','requested'].map(status=>{
+              const pages=JSON.parse(fs.readFileSync('/tmp/vibe2-asset-wake-'+status+'.json','utf8'));
+              if(!Array.isArray(pages)||!pages.length||pages.some(p=>!Array.isArray(p.workflow_runs)
+                ||!Number.isSafeInteger(p.total_count)||p.total_count<0))throw Error('INVALID_PAGES');
+              const rows=pages.flatMap(p=>p.workflow_runs);
+              if(rows.some(run=>!Number.isSafeInteger(run.id)||typeof run.path!=='string'
+                ||typeof run.display_title!=='string'))throw Error('INVALID_RUN');
+              if(new Set(rows.map(run=>run.id)).size<Math.max(...pages.map(p=>p.total_count)))
+                throw Error('INCOMPLETE_PAGES');
+              return rows;
+            });
+            const active=records.flat().some(run=>
+              run.path==='.github/workflows/vibe2-continuous-core.yml'
+              &&String(run.display_title||'').endsWith('· asset-development'));
+            process.exit(active?1:0);
+          } catch(error) {
+            console.error('VIBE2_ASSET_PRIORITY_WAKE_STATUS_UNVERIFIED='+error.message);
+            process.exit(2);
+          }
           ASSET_WAKE_CHECK
               then
                 if gh api --method POST "repos/$GITHUB_REPOSITORY/actions/workflows/vibe2-continuous-core.yml/dispatches" \
@@ -1414,7 +1431,12 @@ jobs:
                   echo 'VIBE2_ASSET_PRIORITY_WAKE=FAILED_GITHUB_DISPATCH' >&2
                 fi
               else
-                echo 'VIBE2_ASSET_PRIORITY_WAKE=DEDUPED_OR_UNKNOWN'
+                asset_wake_status=$?
+                if [ "$asset_wake_status" -eq 1 ]; then
+                  echo 'VIBE2_ASSET_PRIORITY_WAKE=DEDUPED_OR_UNKNOWN'
+                else
+                  echo 'VIBE2_ASSET_PRIORITY_WAKE=SKIPPED_STATUS_UNAVAILABLE'
+                fi
               fi
             else
               echo 'VIBE2_ASSET_PRIORITY_WAKE=SKIPPED_STATUS_UNAVAILABLE'
@@ -1882,17 +1904,51 @@ jobs:
           echo "VIBE2_DESIGNER_HANDOFF=DISPATCHED|game=$game_id|request=$request_id"
           echo 'VIBE2_DESIGNER_PASS=NOT_YET_VERIFIED'
 
-      - name: Declare external-only model routing (no local AI startup)
+      - name: Declare free provider routing and optional local capacity
         id: model_need
         shell: bash
         run: |
           set -euo pipefail
           echo 'required=false' >> "$GITHUB_OUTPUT"
-          echo 'reason=EXTERNAL_GEMINI_API_ONLY' >> "$GITHUB_OUTPUT"
+          echo 'reason=OPTIONAL_FREE_LOCAL_FALLBACK' >> "$GITHUB_OUTPUT"
+          date +%s%3N > /tmp/vibe2-local-model-prep-start-ms
           echo 'VIBE2_WORKER_MODEL_CACHE_REQUIRED=NO'
-          echo 'VIBE2_WORKER_MODEL_CACHE_REASON=EXTERNAL_GEMINI_API_ONLY'
+          echo 'VIBE2_WORKER_MODEL_CACHE_REASON=OPTIONAL_FREE_LOCAL_FALLBACK'
           echo 'VIBE2_LOCAL_AI_ENABLED=NO'
           echo 'VIBE2_WORKER_PROVIDER=GEMINI_API'
+
+      # Existing shared CPU cache; never a prerequisite for deterministic work or external free inference.
+      - name: Prepare optional free local model
+        id: worker_ollama
+        if: steps.order.outputs.run == 'true' && steps.order.outputs.route == 'text-source-worker' && steps.order.outputs.deterministic_source != 'true' && env.VIBE2_V4_OFFLINE_ONLY != 'true' && env.VIBE2_ROBLOX_NO_MODEL_ONLY != 'true' && env.VIBE2_V4_NO_EXTERNAL_API != 'true' && github.event.repository.visibility == 'public'
+        continue-on-error: true
+        uses: ./vibe2-contract/.github/actions/prepare-ollama
+        env:
+          OLLAMA_HOST: 127.0.0.1:11434
+          OLLAMA_NO_CLOUD: '1'
+        with:
+          model: 'qwen3:1.7b'
+          cache-model: 'true'
+          pull-model: 'true'
+          preload-model: 'false'
+
+      - name: Bind verified free local model readiness
+        id: worker_ollama_metrics
+        if: steps.worker_ollama.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        env:
+          OLLAMA_HOST: 127.0.0.1:11434
+        run: |
+          set -euo pipefail
+          curl -fsS --max-time 5 http://127.0.0.1:11434/api/tags | jq -e 'any(.models[]?; .name == "qwen3:1.7b")' >/dev/null
+          echo 'VIBE2_LOCAL_MODEL_ID=qwen3:1.7b' >> "$GITHUB_ENV"
+          echo 'VIBE2_LOCAL_AI_OWNER_APPROVED=true' >> "$GITHUB_ENV"
+          echo 'VIBE2_LOCAL_OLLAMA_PORT=11434' >> "$GITHUB_ENV"
+          echo 'VIBE2_LOCAL_AI_ENABLED=YES'
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+          started="$(cat /tmp/vibe2-local-model-prep-start-ms)"
+          echo "duration_ms=$(($(date +%s%3N)-started))" >> "$GITHUB_OUTPUT"
 
       # [공용 블렌더] 기존 로블록스 공식 배포물 캐시를 동일 키/경로로 재사용한다.
       - name: Restore pinned Blender for native DCC authoring
@@ -2352,6 +2408,9 @@ jobs:
           else
             echo 'VIBE2_VERIFIED_CODE_PATTERN_SOURCE=UNAVAILABLE_FAIL_CLOSED'
           fi
+
+          # 기존 학습 엔진 상태를 동일한 정식 상태 체크아웃에서 읽기 전용으로 전달한다.
+          export VIBE2_VERIFIED_LEARNING_STATE_PATH="$GITHUB_WORKSPACE/.vibe2/learning-motor-state.json"
 
           cd "$candidate_dir"
           verify_candidate_shared_context_sha() {
@@ -2869,8 +2928,9 @@ jobs:
           MODEL_CACHE_REQUIRED: ${{ steps.model_need.outputs.required }}
           MODEL_CACHE_REASON: ${{ steps.model_need.outputs.reason }}
           MODEL_PREP_MS: ${{ steps.worker_ollama_metrics.outputs.duration_ms }}
-          OLLAMA_CACHE_HIT: ${{ steps.worker_ollama_cache.outputs.cache-hit }}
-          OLLAMA_RUNTIME_SOURCE: ${{ steps.model_need.outputs.required == 'true' && 'SHARED_PREPARE_OLLAMA' || '' }}
+          OLLAMA_CACHE_HIT: ${{ steps.worker_ollama.outputs.model-cache-hit }}
+          OLLAMA_BINARY_CACHE_HIT: ${{ steps.worker_ollama.outputs.runtime-cache-hit }}
+          OLLAMA_RUNTIME_SOURCE: ${{ steps.worker_ollama_metrics.outputs.ready == 'true' && 'SHARED_PREPARE_OLLAMA' || '' }}
           SHARED_CONTEXT_FILE: /tmp/vibe2-shared-context-${{ matrix.safeTask }}-${{ matrix.variant }}-after.json
           CANDIDATE_MS: ${{ steps.candidate.outputs.duration_ms }}
           QA_MS: ${{ steps.incremental_qa.outputs.duration_ms }}
@@ -3138,7 +3198,9 @@ jobs:
             complexPlanDigest:manifest?.generation?.complexPlanDigest??null,
             complexSourceDigest:manifest?.generation?.complexSourceDigest??null,
             modelCacheRequired:clean(process.env.MODEL_CACHE_REQUIRED).toLowerCase()==='true',modelCacheReason:clean(process.env.MODEL_CACHE_REASON)||null,
-            ollamaCacheHit:cacheRaw==='true'?true:cacheRaw==='false'?false:null,ollamaRuntimeSource:clean(process.env.OLLAMA_RUNTIME_SOURCE)||null
+            ollamaCacheHit:cacheRaw==='true'?true:cacheRaw==='false'?false:null,
+            ollamaBinaryCacheHit:clean(process.env.OLLAMA_BINARY_CACHE_HIT)==='true'?true:clean(process.env.OLLAMA_BINARY_CACHE_HIT)==='false'?false:null,
+            ollamaRuntimeSource:clean(process.env.OLLAMA_RUNTIME_SOURCE)||null
           };
           let practiceDistillation=null;
           if(['analysis-only','learning-web-artifact'].includes(route)&&fs.existsSync('/tmp/vibe2-practice-distillation.json')){
@@ -3647,7 +3709,9 @@ jobs:
             latest_main="$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq '.sha' 2>/dev/null || true)"
             echo "VIBE2_FAN_IN_REGRESSION_LATEST_MAIN=${latest_main:-UNKNOWN}"
             if [ -n "${latest_main:-}" ] && [ "$latest_main" != "$contract_sha" ]; then
-              refill_title='Vibe2 Continuous Core · vibe2-fanin-refill · game-primary'
+              # 실패한 생산 레인만 최신 정본에서 재개한다. 정상 레인으로 잘못 넘기지 않는다.
+              refill_lane="$VIBE2_EXECUTION_LANE"
+              refill_title="Vibe2 Continuous Core · vibe2-fanin-refill · $refill_lane"
               refill_active=no
               if gh api "repos/$GITHUB_REPOSITORY/actions/workflows/vibe2-continuous-core.yml/runs?event=repository_dispatch&per_page=100" > /tmp/vibe2-regression-refill-runs.json 2>/dev/null; then
                 REFILL_TITLE="$refill_title" CURRENT_MAIN="$latest_main" CURRENT_RUN="$GITHUB_RUN_ID" node - <<'NODE' > /tmp/vibe2-regression-refill-active.txt
@@ -3677,7 +3741,7 @@ jobs:
               if [ "$refill_active" = yes ]; then
                 echo "VIBE2_FAN_IN_REGRESSION_REFILL=DEDUPED_ACTIVE_EXACT:$contract_sha:$latest_main"
               else
-                refill_payload="$(node -e "process.stdout.write(JSON.stringify({event_type:'vibe2-fanin-refill',client_payload:{source_run:process.env.GITHUB_RUN_ID||'',source_attempt:process.env.GITHUB_RUN_ATTEMPT||'',execution_lane:'game-primary',reason:'fan-in-regression-failed-requeued-newer-main'}}))")"
+                refill_payload="$(node -e "process.stdout.write(JSON.stringify({event_type:'vibe2-fanin-refill',client_payload:{source_run:process.env.GITHUB_RUN_ID||'',source_attempt:process.env.GITHUB_RUN_ATTEMPT||'',execution_lane:process.env.VIBE2_EXECUTION_LANE,reason:'fan-in-regression-failed-requeued-newer-main'}}))")"
                 if curl --fail-with-body --silent --show-error \
                   --request POST \
                   --header 'Accept: application/vnd.github+json' \

@@ -16,7 +16,7 @@ local Regions = require(script.Parent:WaitForChild("Regions"))
 local VOLUME = {
 	music_harbor = 0.7, music_sea = 0.75, music_battle = 0.8, music_market = 0.65,
 	music_pirate = 0.80,
-	music_region_europe = 0.98, music_region_w_africa = 1.08,
+	music_region_europe = 0.98,
 	music_region_new_world = 0.98, music_region_indian = 1.05,
 	music_region_far_east = 0.98, music_region_pacific = 0.98,
 	music_story_tavern = 0.95, music_story_storm = 1.07, music_story_ruins = 1.07,
