@@ -410,6 +410,35 @@ test('주민 제작 증빙 동기화는 실제 승인 원본만 기존 정기 �
   assert.match(uploader,/characterFinish && Object\.hasOwn\(privateResidentRows,kind\+'\/'\+name\)/);
 });
 
+test('항구 지시서의 정확한 슬롯은 기존 등록기와 정기 등록·권한 확인·자동 배치에서 함께 처리한다',()=>{
+  const registrar=fs.readFileSync('tools/devloop/register_asset.py','utf8');
+  const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  const csv=fs.readFileSync('roblox-games/mare-essentia/docs/port_asset_prompts.csv','utf8');
+  const names=new Set(csv.split(/\r?\n/).map(line=>/^([a-z0-9_]+),[^,\r\n]+,([a-z0-9_]+),/.exec(line))
+    .filter(row=>row && row[2].startsWith(row[1]+'_')).map(row=>row[2]));
+  const docs='roblox-games/mare-essentia/docs/ports';
+  for(const file of fs.readdirSync(docs)){
+    if(!/^[a-z0-9_]+\.md$/.test(file)) continue;
+    const port=file.slice(0,-3);
+    for(const row of fs.readFileSync(docs+'/'+file,'utf8').matchAll(/^#### `([a-z0-9_]+)`/gm)){
+      if(row[1].startsWith(port+'_') && /^(?:(?:trade|tavern|harbor|yard|scholar|battle|diplomacy|bank|guild)_[123]|palace|bld_[a-z0-9_]+|house_(?:worker|artisan|merchant|mansion|villa))$/.test(row[1].slice(port.length+1))) names.add(row[1]);
+    }
+  }
+  assert.ok(!names.has('amsterdam_workers'));
+  for(const id of ['amsterdam_palace','amsterdam_trade_3','amsterdam_harbor_3','amsterdam_yard_3','amsterdam_bank_1','amsterdam_guild_1','london_palace','busan_palace']) assert.ok(names.has(id),id);
+  assert.ok(!names.has('amsterdam_unknown_test'));
+  assert.ok(registrar.includes('fn not in port_names'));
+  assert.ok(registrar.includes('scoped_derived = scoped_london or scoped_busan or scoped_vegetation or scoped_port'));
+  assert.ok(wf.includes('--kind=Town --port-assets --allow-partial'));
+  assert.ok(wf.includes("if: ${{ inputs.studio_regrant != true }}"));
+  assert.ok(wf.includes("path.stem in port_names"));
+  assert.ok(wf.includes("inbox.stem in port_names"));
+  assert.ok(wf.includes("row.get('sourceSha256') != proof['sha256']"));
+  assert.ok(uploader.includes("portAssetNames.has(name) && ext === '.glb'"));
+  assert.ok(uploader.includes("portAssetNames.has(k.slice(5))"));
+  assert.ok(uploader.includes("v.usePermissionGranted === true"));
+});
+
 test('기존 드롭박스 인입기는 본판 제작물만 전송하고 원본과 증빙을 덮어쓰지 않는다',()=>{
   for(const pin of ['files/upload','"mode": "add"','"autorename": False','DROPBOX_UPLOAD_RECEIPT_MISMATCH',
     'export_produced_models(src, entries, registry)','origin/main','check_model_proof(kind, fn, data, raw, transfer_only=True)',

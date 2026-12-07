@@ -1568,12 +1568,12 @@
    },
    "music_story_harbor": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:26027",
+    "staticReference": "src/StarterPlayer/Game.client.luau:26039",
     "explicitDemand": false
    },
    "music_story_palace": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:25845",
+    "staticReference": "src/StarterPlayer/Game.client.luau:25857",
     "explicitDemand": false
    },
    "music_story_ruins": {
@@ -1588,7 +1588,7 @@
    },
    "music_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:25726",
+    "staticReference": "src/StarterPlayer/Game.client.luau:25738",
     "explicitDemand": false
    },
    "music_wonder_nature": {
@@ -1763,7 +1763,7 @@
    },
    "sfx_deck_step_alt": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:22900",
+    "staticReference": "src/StarterPlayer/Game.client.luau:22912",
     "explicitDemand": false
    },
    "sfx_equipment_wear": {
@@ -1943,7 +1943,7 @@
    },
    "sfx_story_tavern": {
     "state": "REGISTERED_RECEIPT_MATCH_RUNTIME_PENDING",
-    "staticReference": "src/StarterPlayer/Game.client.luau:26011",
+    "staticReference": "src/StarterPlayer/Game.client.luau:26023",
     "explicitDemand": false
    },
    "sfx_treasure_chest": {
@@ -3079,22 +3079,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "89a2c5d45837237f73a9226cf54de4e4e2e82f20dd040cb422247a236f52c1a9",
+       "sha256": "3ffb51d3c08ea5e53f3314ff21534eee43c20d27dc4cf40978d93863a36baaa8",
        "bytes": 235575
       },
       {
        "name": "rear.png",
-       "sha256": "f2ecd7680e057fd3ae7aef97fcca31b29ce2fda011deac2252bc7331917bbab5",
+       "sha256": "14fe4c4bcc2f63755d06a88f3397d25076c22461155ae3e90ee02cf83404381c",
        "bytes": 244280
       },
       {
        "name": "side.png",
-       "sha256": "9e11874e911feb5a5543bb4f65d192a9b2896202a01c9967169100baee918e3d",
+       "sha256": "92216b91b2ab629fecb94f97da7a560f324741c429f1503a2f5296dc1801b5b5",
        "bytes": 238485
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "47730974595",
+     "runId": "47734115389",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3113,7 +3113,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "90c12eb222abe8829d3281354d0167d5ddd8e0a4",
+     "sourceRevision": "807543090951639dfd7be87e77481fb57457e1c6",
      "sourceMemberSha256": "72fed180b8a909ee24bc17751ac427a7de76e232a997f1cc8bd5ba1870d9b986",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3373,22 +3373,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "38db2cdb8b6f82379c768eb2ca6c0dfbb0ddef8a05235ad2f3674220d58ec9a7",
+       "sha256": "b01d783ad78ae2ebeb6d70bffa10e7bb5c24c298cdb12ae9555030dd780f7eab",
        "bytes": 245616
       },
       {
        "name": "rear.png",
-       "sha256": "0a2e49d63504e0cace0131185714232d63bbb6f635bbb2341ca839dae351629f",
+       "sha256": "dbbc6fe8dc4a568d201278118386f60cca0c09f5b396555b58e0d56f65e3ad8c",
        "bytes": 239317
       },
       {
        "name": "side.png",
-       "sha256": "8456e651180a1ab1b3259d94c349d0f3a8f1af691df86ee4d5d04be82a40bf34",
+       "sha256": "05c3430a3f9b2c88470ccf16ce55a9411e880033783525817bf40b37bf21cc61",
        "bytes": 239532
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "47730974595",
+     "runId": "47734115389",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3404,22 +3404,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "274e27a8ac384ed98c1a51ff19a80fac4fe338aebe76296b869de5190563a581",
+       "sha256": "7128ba54def9c412c3a38f861665616b1f2fca12e2891279d04895bafa44f4b1",
        "bytes": 259642
       },
       {
        "name": "rear.png",
-       "sha256": "e4110c37c3a885a6a26c64f89beb88b7f6ead1cb25d20f448160aee33728281c",
+       "sha256": "ab7469968457108bf2977f8cee2ea57027fdd74ff788165c5f90904cb7127bd0",
        "bytes": 250792
       },
       {
        "name": "side.png",
-       "sha256": "6005f7eae7724500ea16d88bb106713b85926c5d4b3267fa3e5335f0a5e20dfd",
+       "sha256": "d06a92aef7e5be9b00f81788630b6c8876ada1adbe679d7cbe73e32437cbb826",
        "bytes": 249441
       }
      ],
      "originalPreserved": true,
-     "runId": "47730974595",
+     "runId": "47734115389",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3447,7 +3447,7 @@
     },
     "lastQualityComparison": {
      "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
-     "sourceRevision": "90c12eb222abe8829d3281354d0167d5ddd8e0a4",
+     "sourceRevision": "807543090951639dfd7be87e77481fb57457e1c6",
      "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
      "candidateSha256": "5f3b059d8ba399ab9a37a15f5120e601d48225e32d914792d3d8ed995c8823d2",
      "registrationApproved": false,
@@ -36646,6 +36646,206 @@
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
    {
+    "name": "veracruz_bld_arsenal",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_bld_arsenal"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_arsenal.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "f5d6570c5dcef245ae29729b635fe1517f8dafcd98ea15a698f2b7ecf433236d",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "modelMembers": [
+     {
+      "member": "veracruz_bld_arsenal.glb",
+      "format": "GLB",
+      "bytes": 373204,
+      "sha256": "67f89412746fcc4c505427aff11bda7d4d083d2af239e6d7d62bb1cadd59d44b"
+     }
+    ],
+    "sourceSha256": "67f89412746fcc4c505427aff11bda7d4d083d2af239e6d7d62bb1cadd59d44b",
+    "bytes": 373204,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 3401,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "veracruz_bld_botanic",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_bld_botanic"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_botanic.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "ba5debc6ca4b50b851349f415074f835fc4365f7af66f9e491e595a3ac1b6208",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "modelMembers": [
+     {
+      "member": "veracruz_bld_botanic.glb",
+      "format": "GLB",
+      "bytes": 976900,
+      "sha256": "ebb49967e0fa918e2c61a670cfd5faa3215769ad3611f4f3c65fad59914fd49a"
+     }
+    ],
+    "sourceSha256": "ebb49967e0fa918e2c61a670cfd5faa3215769ad3611f4f3c65fad59914fd49a",
+    "bytes": 976900,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 4882,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "veracruz_bld_dock_shed",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_bld_dock_shed"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_dock_shed.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "3d33dfc34a0f67c1e594733c9a282055a627ff6c2a4f49781744c6ceb3c03761",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "modelMembers": [
+     {
+      "member": "veracruz_bld_dock_shed.glb",
+      "format": "GLB",
+      "bytes": 162424,
+      "sha256": "a756c9d9f187ae3516ce39e835afed602d8600171cdf00a22e57d828da1089b3"
+     }
+    ],
+    "sourceSha256": "a756c9d9f187ae3516ce39e835afed602d8600171cdf00a22e57d828da1089b3",
+    "bytes": 162424,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 972,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "veracruz_bld_exchange",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_bld_exchange"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_exchange.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "d060ad2349c681d3a9651aaa168ed08c383ef7501ccba758d57fc111cc063ff1",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "modelMembers": [
+     {
+      "member": "veracruz_bld_exchange.glb",
+      "format": "GLB",
+      "bytes": 212936,
+      "sha256": "49bbdc9dccc224f2eae198c5c0cd6301700c82c94143090b8294678300741fe3"
+     }
+    ],
+    "sourceSha256": "49bbdc9dccc224f2eae198c5c0cd6301700c82c94143090b8294678300741fe3",
+    "bytes": 212936,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 2986,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "veracruz_bld_guild_row",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_bld_guild_row"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_guild_row.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "3552c8882d003d84b7f1ec6d0dc9497d6bf8496239b3910047f9ae2c9a0e1892",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "modelMembers": [
+     {
+      "member": "veracruz_bld_guild_row.glb",
+      "format": "GLB",
+      "bytes": 218072,
+      "sha256": "b29ff72756c7205403a72956aa367ceda0aca6df8ec2109b8eb42ac4fcb946c1"
+     }
+    ],
+    "sourceSha256": "b29ff72756c7205403a72956aa367ceda0aca6df8ec2109b8eb42ac4fcb946c1",
+    "bytes": 218072,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 1588,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
     "name": "veracruz_bld_library",
     "sceneKind": "Town",
     "targets": [
@@ -36868,6 +37068,46 @@
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
    {
+    "name": "veracruz_bld_theater",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_bld_theater"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_theater.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "9333d649f3e4549872ae6e2c228385067c8ffec64203d9cab7e20b89cd9cd609",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "modelMembers": [
+     {
+      "member": "veracruz_bld_theater.glb",
+      "format": "GLB",
+      "bytes": 286096,
+      "sha256": "bd17003f0b3241375a45ffa45a5f864b02c234cbe5fd027239793db89205c2ea"
+     }
+    ],
+    "sourceSha256": "bd17003f0b3241375a45ffa45a5f864b02c234cbe5fd027239793db89205c2ea",
+    "bytes": 286096,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 944,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
     "name": "veracruz_bld_town_hall",
     "sceneKind": "Town",
     "targets": [
@@ -36906,16 +37146,912 @@
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "veracruz_bld_university",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_bld_university"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_university.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "2988b0a130439ea57bc276cbb5eae9ef49fcc5b606d4ad33b829abdc4a3568e2",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "modelMembers": [
+     {
+      "member": "veracruz_bld_university.glb",
+      "format": "GLB",
+      "bytes": 154872,
+      "sha256": "4c88e690b95445ba67e71cdee62524b2199a301154d139c8f171e48c0d30eb62"
+     }
+    ],
+    "sourceSha256": "4c88e690b95445ba67e71cdee62524b2199a301154d139c8f171e48c0d30eb62",
+    "bytes": 154872,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 1442,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "veracruz_bld_well",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_bld_well"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_bld_well.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "7b78682662b8ad0c6c42c6cc1b6a74b4a30eea075502edbf2ec19894d24cf6b6",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "modelMembers": [
+     {
+      "member": "veracruz_bld_well.glb",
+      "format": "GLB",
+      "bytes": 129480,
+      "sha256": "f028b9e10d4a107ab63dde805af18dfe121ae73d74b87ec9b65b82a9b33456fc"
+     }
+    ],
+    "sourceSha256": "f028b9e10d4a107ab63dde805af18dfe121ae73d74b87ec9b65b82a9b33456fc",
+    "bytes": 129480,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://quaternius.com/packs/medievalvillage.html",
+    "geometry": {
+     "triangles": 2110,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "veracruz_harbor_1",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_harbor_1"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_harbor_1.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "b74a5f0a185236368c591be3b9aa7e5efb29994e16d085b0689b84e5d79fb589",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "modelMembers": [
+     {
+      "member": "veracruz_harbor_1.glb",
+      "format": "GLB",
+      "bytes": 171920,
+      "sha256": "33fb7a0fd55ec42d03f87ef707fd947d9ee1e3c5883e32a5be47765d20df647e"
+     }
+    ],
+    "sourceSha256": "33fb7a0fd55ec42d03f87ef707fd947d9ee1e3c5883e32a5be47765d20df647e",
+    "bytes": 171920,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 1590,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "veracruz_harbor_2",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_harbor_2"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_harbor_2.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "8321f39d2ce07d20282bc647b0af51686bb62e18437df3fa9d09714b23c03138",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "modelMembers": [
+     {
+      "member": "veracruz_harbor_2.glb",
+      "format": "GLB",
+      "bytes": 232636,
+      "sha256": "a7731ac7649b1b16284bcd9290ec9a6f6c351071da218c9ff8f03d13bed7fc9e"
+     }
+    ],
+    "sourceSha256": "a7731ac7649b1b16284bcd9290ec9a6f6c351071da218c9ff8f03d13bed7fc9e",
+    "bytes": 232636,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 1798,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "veracruz_harbor_3",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_harbor_3"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_harbor_3.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "ab5656b35b568148198c27e6f41689ceea944b0456ec011d25e24602396a90d2",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "modelMembers": [
+     {
+      "member": "veracruz_harbor_3.glb",
+      "format": "GLB",
+      "bytes": 425260,
+      "sha256": "2220c3d5f4a91b4978e3cb08e9f156eec1ed5d62ed1624322f8a9f947d54d4eb"
+     }
+    ],
+    "sourceSha256": "2220c3d5f4a91b4978e3cb08e9f156eec1ed5d62ed1624322f8a9f947d54d4eb",
+    "bytes": 425260,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 3594,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "veracruz_house_artisan",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_house_artisan"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_house_artisan.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "2ebf3c43d2c505851f0ec32062195cf59adba312d652e0d5d605528055e291b3",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "modelMembers": [
+     {
+      "member": "veracruz_house_artisan.glb",
+      "format": "GLB",
+      "bytes": 121292,
+      "sha256": "2e714bf3c89cc64b86c16ebb35b7ec83f02d63e7385d53fc27f1a55feac0f2e0"
+     }
+    ],
+    "sourceSha256": "2e714bf3c89cc64b86c16ebb35b7ec83f02d63e7385d53fc27f1a55feac0f2e0",
+    "bytes": 121292,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 1012,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "veracruz_house_mansion",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_house_mansion"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_house_mansion.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "857559eb1c198fa234506bb1ab084a3ac85a3a9a5da34175f915fc9b00d3fec2",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "modelMembers": [
+     {
+      "member": "veracruz_house_mansion.glb",
+      "format": "GLB",
+      "bytes": 165104,
+      "sha256": "20ddcf985e32b854d078905e26d9acb3b07d304189c32c540b0a2e2bedff2f6f"
+     }
+    ],
+    "sourceSha256": "20ddcf985e32b854d078905e26d9acb3b07d304189c32c540b0a2e2bedff2f6f",
+    "bytes": 165104,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 1392,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "veracruz_house_merchant",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_house_merchant"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_house_merchant.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "bb31703c9595c1e8d1e6be979c4357b87464c53974ceedb2b09dd0ce7c7aa94a",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "modelMembers": [
+     {
+      "member": "veracruz_house_merchant.glb",
+      "format": "GLB",
+      "bytes": 120876,
+      "sha256": "53494bd54a45e1addfcf1e6b6b0988d3ae61fbc6e2aad7a01ec6b56c940af0c8"
+     }
+    ],
+    "sourceSha256": "53494bd54a45e1addfcf1e6b6b0988d3ae61fbc6e2aad7a01ec6b56c940af0c8",
+    "bytes": 120876,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 984,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "veracruz_house_villa",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_house_villa"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_house_villa.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "8e0a1f28d8854f8e6627b8b35103962cfb87e230492f38caa8729e45080affd6",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "modelMembers": [
+     {
+      "member": "veracruz_house_villa.glb",
+      "format": "GLB",
+      "bytes": 150600,
+      "sha256": "bc6219c86db934294f3f49f65d57f640d6915866f415ee029f399504b7885a89"
+     }
+    ],
+    "sourceSha256": "bc6219c86db934294f3f49f65d57f640d6915866f415ee029f399504b7885a89",
+    "bytes": 150600,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 1236,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "veracruz_house_worker",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_house_worker"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_house_worker.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "bd603bdbcf920fc4385f3ddf4dc8c09a90072224d686507697906fd62c66e3c4",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "modelMembers": [
+     {
+      "member": "veracruz_house_worker.glb",
+      "format": "GLB",
+      "bytes": 90036,
+      "sha256": "8dd3e59fb4f458620b27c78a907ef8299de122afaa1ffb0e046f1a3d79e543da"
+     }
+    ],
+    "sourceSha256": "8dd3e59fb4f458620b27c78a907ef8299de122afaa1ffb0e046f1a3d79e543da",
+    "bytes": 90036,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 824,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "veracruz_tavern_1",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_tavern_1"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_tavern_1.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "81f9c7ecd43e4a91e34c013a9bae58d7717dcf324a98267aadc6ec3f96d88c43",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "modelMembers": [
+     {
+      "member": "veracruz_tavern_1.glb",
+      "format": "GLB",
+      "bytes": 131392,
+      "sha256": "1ae3ee2817044bbfe976095d773508d9c6ff1d31c6a3f565835d41f9c695213b"
+     }
+    ],
+    "sourceSha256": "1ae3ee2817044bbfe976095d773508d9c6ff1d31c6a3f565835d41f9c695213b",
+    "bytes": 131392,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 1472,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "veracruz_tavern_2",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_tavern_2"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_tavern_2.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "edc54bea86bd6c2623b137668eb01bd2b3d6f6009c311fe03e862da1fca90132",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "modelMembers": [
+     {
+      "member": "veracruz_tavern_2.glb",
+      "format": "GLB",
+      "bytes": 638856,
+      "sha256": "9333deacf0f0f1b8d739fa053a5647cad09bcc791a760fa0b1a8a02a38fb4692"
+     }
+    ],
+    "sourceSha256": "9333deacf0f0f1b8d739fa053a5647cad09bcc791a760fa0b1a8a02a38fb4692",
+    "bytes": 638856,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 8344,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "veracruz_tavern_3",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_tavern_3"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_tavern_3.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "b3be9ad8b1f3ae6b759b02d3f81747c85cde769a88fc0b0283afb1e128a06e20",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "modelMembers": [
+     {
+      "member": "veracruz_tavern_3.glb",
+      "format": "GLB",
+      "bytes": 238384,
+      "sha256": "66870cda3592cc210783ffe80bdb1ae7e76415aa241a415492ef64a24ced9392"
+     }
+    ],
+    "sourceSha256": "66870cda3592cc210783ffe80bdb1ae7e76415aa241a415492ef64a24ced9392",
+    "bytes": 238384,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 2368,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "veracruz_trade_1",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_trade_1"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_trade_1.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "12c1db37dd478adea2b4bbdc695aaa7ba733152fb3abf32466d2f7658d57ba20",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "modelMembers": [
+     {
+      "member": "veracruz_trade_1.glb",
+      "format": "GLB",
+      "bytes": 122060,
+      "sha256": "f6d1245d4b61c45ed8459c80efbf8af1f44d69fe676e3c985a62687db89c12cc"
+     }
+    ],
+    "sourceSha256": "f6d1245d4b61c45ed8459c80efbf8af1f44d69fe676e3c985a62687db89c12cc",
+    "bytes": 122060,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 912,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "veracruz_trade_2",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_trade_2"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_trade_2.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "0f6c47a6df482c63d0a27d7bc4a922be0ff24fe48e1b20806d96fd0cf96e2f9f",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "modelMembers": [
+     {
+      "member": "veracruz_trade_2.glb",
+      "format": "GLB",
+      "bytes": 126440,
+      "sha256": "19ccb163f2b51f8708bad1b7e5db3d8b2b6adcb4b67cbbe4da6b0a5e0ed9dd31"
+     }
+    ],
+    "sourceSha256": "19ccb163f2b51f8708bad1b7e5db3d8b2b6adcb4b67cbbe4da6b0a5e0ed9dd31",
+    "bytes": 126440,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 912,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "veracruz_trade_3",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_trade_3"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_trade_3.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "8f33c60fd9cc0ce2c00c9ef201d648adb13210f176ef8c7ab0ff1427efc0f8ed",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "modelMembers": [
+     {
+      "member": "veracruz_trade_3.glb",
+      "format": "GLB",
+      "bytes": 263228,
+      "sha256": "d424d587324cb06d42a389aee326648b4748bed0935f322e618757c495ab427a"
+     }
+    ],
+    "sourceSha256": "d424d587324cb06d42a389aee326648b4748bed0935f322e618757c495ab427a",
+    "bytes": 263228,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 3064,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "lastSourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "sourceMemberSha256": "d424d587324cb06d42a389aee326648b4748bed0935f322e618757c495ab427a",
+     "triangles": 4640,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "1f9b52af8d9ac0a2f3528425794577629016323693aaa9e5da1bb0ac04f746a3",
+       "bytes": 256126
+      },
+      {
+       "name": "rear.png",
+       "sha256": "0571ba61a31b9fecf77c5610dd050303574666cf18e37bc778387f97c37519e3",
+       "bytes": 281877
+      },
+      {
+       "name": "side.png",
+       "sha256": "404c9a7ce51b075788ccbf331f558a8ed7542427b3fd8f4034561ffe80ed8c5f",
+       "bytes": 231314
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "nativeImageCheck": {
+      "state": "MEASURED_NOT_SEMANTIC",
+      "frames": [
+       {
+        "name": "front.png",
+        "sha256": "1f9b52af8d9ac0a2f3528425794577629016323693aaa9e5da1bb0ac04f746a3",
+        "mean": 103.91,
+        "contrast": 16.902,
+        "flat": 0.7778,
+        "flag": "",
+        "colorSignature": "0000000401000101020c0f0a04c8050000000000000000000000000000000000000000050101020206030e0e08c00600000000000000000000000000000000000000000205060102010202040acc0e0100000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070706f6f6e606c6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707067666b6d6e63475f7270706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706a534b4e52554e4e374f68686a6c6e706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f705f4c5d5c5a5958564f545a5b5c5f52446c706f6f6f6f6f6f6f6f6f6f6f6f6f70604d6061626262626261605f5642202b6d706f6f6f6f6f6f6f6f6f6f6f6f6f70604c5b5d5d5e5e5e5f5f606153371b2a65716f6f6f6f6f6f6f6f6f6f6f6f6f705f4a585a5a5a5b5b5b5c5c5d51371b264c66706f6f6f6f6f6f6f6f6f6f6f6f715f485456565757575858595950361a243e414b6f6f6f6f6f6f6f6f6f6f6f6f715e48505151525253535455554e351724414b68706f6f6f6f6f6f6f6f6f6f6f6f6d696764615d5a57555352514b311d437172706f6f6f6f6f6f6f6f6f6f6f6f6f6f7070707070706f6e6c6967615664726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70707071716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "rear.png",
+        "sha256": "0571ba61a31b9fecf77c5610dd050303574666cf18e37bc778387f97c37519e3",
+        "mean": 99.27,
+        "contrast": 23.248,
+        "flat": 0.6597,
+        "flag": "",
+        "colorSignature": "00000501010202070b0e080c04b6060000000000000000000000000000000000000106020101070a0b07050d03b5060000000000000000000000000000000000000103060403050506070d0904b5070000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6c6d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706d6e70716b4a47716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70695a575a5d60573a336b6c6e707072706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e4a4c525555564f3331515454565a5562706f6f6f6f6f6f6f6f6f6f6f6f6f6f6d483a414949444a46474a4a4c4933184b726f6f6f6f6f6f6f6f6f6f6f6f6f6f6e422a3e46463f3f41474a42454219124c726f6f6f6f6f6f6f6f6f6f6f6f6f6f68463e3d40403c3c3d42453e3d3e1a124c726f6f6f6f6f6f6f6f6f6f6f6f6f70543439403d413d3e3b3d3e3b3d3a19114c726f6f6f6f6f6f6f6f6f6f6f6f70735c1c284649534646493b423d3a471a0f4b736f6f6f6f6f6f6f6f6f6f6f706c52343559465c5c4d5d554a5a4f4b56180f4d726f6f6f6f6f6f6f6f6f6f6f713e2d435669535b57415255373d4b4b582f4d696f6f6f6f6f6f6f6f6f6f6f6f70676a696567645f5e5159573e292e4d636b71706f6f6f6f6f6f6f6f6f6f6f6f6f707070706f6f6f6d6b6a686052616c6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070707072706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "side.png",
+        "sha256": "404c9a7ce51b075788ccbf331f558a8ed7542427b3fd8f4034561ffe80ed8c5f",
+        "mean": 107.026,
+        "contrast": 11.097,
+        "flat": 0.7986,
+        "flag": "단색(장면 없음?)",
+        "colorSignature": "000000000000010102070b0603db040000000000000000000000000000000000000000000000020205040a0705d605000000000000000000000000000000000000000000010201020406020306da0a0100000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f66626f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f5c556d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f71584e4d4a4d53706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f71534b5150494f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f705d5d6161605a7070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f705e5f6363615967676a706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f705d5b5e5e5e4d3a3954727171706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f705c585b5b5b4f4c4d59685253656d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f705b555858575363634e494242405d706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7057505453534e4f4e4a5353534e546f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f705e585a5a5a585d5e586060605d616f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7070707070707070706f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       }
+      ],
+      "semanticVerified": false,
+      "registrationApproved": false,
+      "referenceComparison": [
+       {
+        "sourceSha256": "d3bc9808b80ba3b5676d9bc07e698bb0dbca0adc5917a7dba140749edc0e831b",
+        "target": "Town/veracruz_bld_library",
+        "basis": "APPROVED_REFERENCE",
+        "similarity": 0.6711
+       },
+       {
+        "sourceSha256": "dce6f52c5bada60349803d75c0351bdc94f88a7e1bdf45437d7c3c06f4e85790",
+        "target": "Town/london_landmark_full",
+        "basis": "APPROVED_REFERENCE",
+        "similarity": 0.5331
+       }
+      ],
+      "learningScope": "PIXEL_REFERENCE_ONLY"
+     },
+     "runId": "47734115389",
+     "historicalOnly": true,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "807543090951639dfd7be87e77481fb57457e1c6",
+     "sourceMemberSha256": "d424d587324cb06d42a389aee326648b4748bed0935f322e618757c495ab427a",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "model": "qwen3-vl:2b-instruct",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "frameSha256": [
+      "1f9b52af8d9ac0a2f3528425794577629016323693aaa9e5da1bb0ac04f746a3",
+      "0571ba61a31b9fecf77c5610dd050303574666cf18e37bc778387f97c37519e3",
+      "404c9a7ce51b075788ccbf331f558a8ed7542427b3fd8f4034561ffe80ed8c5f"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "subjectMatch": true,
+     "targetAssetKey": "Town/veracruz_trade_3",
+     "regionalAdaptationRequired": false,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY",
+     "nativeRuntimeVerified": false,
+     "derivedPortModel": true,
+     "sourceProofSha256": "8f33c60fd9cc0ce2c00c9ef201d648adb13210f176ef8c7ab0ff1427efc0f8ed",
+     "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+     "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+     "visualQuality": true,
+     "historicalFit": true
+    },
+    "sourceVisualContentReview": {
+     "reviewScope": "SOURCE_REGISTRATION_ONLY",
+     "method": "VIBE_AGENT_VISUAL_REVIEW",
+     "reviewer": "vibe",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "derivedPortModel": true,
+     "targetAssetKey": "Town/veracruz_trade_3",
+     "sourceSha256": "d424d587324cb06d42a389aee326648b4748bed0935f322e618757c495ab427a",
+     "sourceRevision": "807543090951639dfd7be87e77481fb57457e1c6",
+     "sourceProofSha256": "8f33c60fd9cc0ce2c00c9ef201d648adb13210f176ef8c7ab0ff1427efc0f8ed",
+     "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+     "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+     "subjectMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "uncertain": false,
+     "frameSha256": [
+      "1f9b52af8d9ac0a2f3528425794577629016323693aaa9e5da1bb0ac04f746a3",
+      "0571ba61a31b9fecf77c5610dd050303574666cf18e37bc778387f97c37519e3",
+      "404c9a7ce51b075788ccbf331f558a8ed7542427b3fd8f4034561ffe80ed8c5f"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "registrationApproved": true,
+     "nativeRuntimeVerified": false
+    },
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "veracruz_yard_1",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_yard_1"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_yard_1.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "19e8e1b07a8412ccc7d81b3882fe7bb3ded76aa2b5924fffa3288528aafc6dba",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "modelMembers": [
+     {
+      "member": "veracruz_yard_1.glb",
+      "format": "GLB",
+      "bytes": 766128,
+      "sha256": "a13e98d5a32b921475aaa2c5a88d2c78d5dd2beda0a2b7fa1ec8e11d46233468"
+     }
+    ],
+    "sourceSha256": "a13e98d5a32b921475aaa2c5a88d2c78d5dd2beda0a2b7fa1ec8e11d46233468",
+    "bytes": 766128,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 5637,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "veracruz_yard_2",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_yard_2"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_yard_2.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "e5806ec4a1851dda363935d77e4d20dbe5caa4906957abc138b0952c56a5eb08",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "modelMembers": [
+     {
+      "member": "veracruz_yard_2.glb",
+      "format": "GLB",
+      "bytes": 716784,
+      "sha256": "789f149086b315d8473ba4548a5b557643a6b413a809866813b616219b6faeae"
+     }
+    ],
+    "sourceSha256": "789f149086b315d8473ba4548a5b557643a6b413a809866813b616219b6faeae",
+    "bytes": 716784,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 4887,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "veracruz_yard_3",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/veracruz_yard_3"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/veracruz_yard_3.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "sourceProofSha256": "9f6672c919e29b6fe79bd0d003651f2ea8d0975b7d3ad795a0962ab3c557b994",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "modelMembers": [
+     {
+      "member": "veracruz_yard_3.glb",
+      "format": "GLB",
+      "bytes": 728892,
+      "sha256": "4e667f97d1a682a5a47d4c02c397fb0f406f5c750a518928366aa5db04e36f14"
+     }
+    ],
+    "sourceSha256": "4e667f97d1a682a5a47d4c02c397fb0f406f5c750a518928366aa5db04e36f14",
+    "bytes": 728892,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/pirate-kit",
+    "geometry": {
+     "triangles": 5313,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    }
   ],
   "lastPreviewRun": {
-   "runId": "47730974595",
+   "runId": "47734115389",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": null,
    "sceneDatasetSources": {
-    "britain_house_1": "NO_CC0_DATASET_MATCH",
-    "nordic_house_1": "NO_CC0_DATASET_MATCH",
-    "stone_house_1": "NO_CC0_DATASET_MATCH"
+    "iberia_house_1": "NO_CC0_DATASET_MATCH",
+    "france_house_1": "NO_CC0_DATASET_MATCH",
+    "hanse_house_1": "NO_CC0_DATASET_MATCH"
    },
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,
