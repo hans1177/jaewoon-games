@@ -322363,6 +322363,78 @@
       },
       "createdAt": "2026-12-07T15:57:45.789Z",
       "updatedAt": "2026-12-07T16:05:25.987Z"
+    },
+    {
+      "id": "sys-qa-source-sync-c3fe3ed6187221fe83bf0354",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/company-development-roblox-studio-local-play.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/company-nemotron-design-review.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/company-development-roblox-studio-local-play.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:db360632b68ae171d858be593ae47dd6e269c735",
+        "qa-auto-source-head:7ef4f8da3c3e2892a43f13cb3a64ac93da0448e1",
+        "qa-auto-source-blob:537155a16473b9710b9148effb589cafab68d2d8:tools/company-nemotron-design-review.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/company-development-roblox-studio-local-play.test.mjs"
+    },
+    {
+      "id": "sys-qa-source-sync-3b8e3e1f16fd2be70360a5cd",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/vibe-brain.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/vibe-brain.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-brain.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:db360632b68ae171d858be593ae47dd6e269c735",
+        "qa-auto-source-head:7ef4f8da3c3e2892a43f13cb3a64ac93da0448e1",
+        "qa-auto-source-blob:ac2b9997147ab7b992933c24e6c5694ab1782ed2:tools/vibe-brain.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/vibe-brain.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -323210,6 +323282,16 @@
       "runId": "47047995237",
       "head": "155940f2a2c974bd317e4771df1ab16ec76e1f41",
       "createdAt": "2026-12-03T06:10:20.000Z"
+    },
+    {
+      "runId": "47061817198",
+      "head": "db360632b68ae171d858be593ae47dd6e269c735",
+      "createdAt": "2026-12-03T07:54:26.000Z"
+    },
+    {
+      "runId": "47062069213",
+      "head": "7ef4f8da3c3e2892a43f13cb3a64ac93da0448e1",
+      "createdAt": "2026-12-03T07:56:10.000Z"
     },
     {
       "runId": "47062687048",
