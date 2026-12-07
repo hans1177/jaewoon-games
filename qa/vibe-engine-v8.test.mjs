@@ -269,6 +269,12 @@ test('강화 선박 재가공: 기존 후보 비교 안에서 제한 반복, 승
   assert.match(preview,/repair_stop='DUPLICATE_CANDIDATE'/);
   assert.match(preview,/item=verify_candidate\(model\)/);
   assert.match(producer,/self\.shape_strength=1\.-\.16\*repair_round/);
+  assert.match(producer,/if self\.repair_round and \{'HARSH_EDGE_INCREASED','BRIGHT_AREA_INCREASED','VIEW_QUALITY_LOSS'\} & self\.repair_causes:\s+floor=\{'wood':224,'iron':218,'cloth':240\}\[kind\]/);
+  assert.match(producer,/softened=np\.maximum\(np\.asarray\(rough,dtype=np\.uint8\),floor\)/);
+  assert.match(producer,/rough=Image\.blend\(rough,Image\.fromarray\(softened\),\.22\*self\.repair_round\)/);
+  assert.match(producer,/texture_metallic=\.38 if surface=='iron' else 0\./);
+  assert.match(producer,/texture_metallic\*=1\.-\.16\*self\.repair_round/);
+  assert.match(producer,/baseColorFactor=PALETTE\[mat\],baseColorTexture=maps\['bc'\],normalTexture=maps\['n'\],metallicRoughnessTexture=maps\['mr'\],metallicFactor=texture_metallic,roughnessFactor=1\./);
   assert.match(workflow,/repair_rounds = 3 if len\(labels\)==4 and os\.environ\['REVIEW_RUN'\]==os\.environ\['GITHUB_RUN_ID'\] else 0/);
   assert.match(workflow,/registrationEligible'\] = False/);
 });
