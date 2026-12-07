@@ -52,24 +52,33 @@
       "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
       "license": "CC0-1.0",
       "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london-firewood-01-source.glb",
+      "sha256": "c4739dbb0d040ee7a7449b00e60b3fa77332dfd287836bd322800573cc557b97",
+      "gitBlobSha1": "8a85503c1a8e4a1caf40b931bbcf0b74817f3955",
+      "assetId": "79330258981223",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/firewood_01/firewood_01.glb",
+      "license": "CC0-1.0",
+      "author": "Tim Steer / The Base Mesh; glTF conversion M3-org"
     }
   ],
-  "modification": "Incomplete sugar boiling house shell candidate: widened apron, removed front wall and parapets, open three-post processing bay, retained shutter and masonry meshes, taller existing chimney, added pitched roof. Original UV and textures retained. No generic replacement for the cane crusher or sugar boiling pan; no claim of exact historical fit. Added five original registered timber wall panels replacing solid walls, preserving shutter bay; staged three wooden cargo crates and two closed wooden barrels outside clear central loading path. No sugar content claim.",
-  "sha256": "f6dca40f3fe075874bfd47f8e35c54c6e6c8cbeffb84308105bdecf70024f2dd",
-  "sourceSha256": "f6dca40f3fe075874bfd47f8e35c54c6e6c8cbeffb84308105bdecf70024f2dd",
-  "bytes": 190304,
-  "sourceSizeBytes": 190304,
-  "triangles": 1338,
-  "sceneTriangles": 1338,
+  "modification": "Incomplete sugar boiling house shell candidate: widened apron, removed front wall and parapets, open three-post processing bay, retained shutter and masonry meshes, taller existing chimney, added pitched roof. Original UV and textures retained. No generic replacement for the cane crusher or sugar boiling pan; no claim of exact historical fit. Added five original registered timber wall panels replacing solid walls, preserving shutter bay; staged three wooden cargo crates and two closed wooden barrels outside clear central loading path. No sugar content claim. Added five separate split firewood logs from registered CC0 original, stacked horizontally in the side fuel storage area away from the front loading path; preserved indexed geometry and adapted the wood material. Not a cane crusher or boiling pan; both remain missing.",
+  "sha256": "3dd6f099b108bf2666b391f02867660cac4efb879e8ab27beb9b7ecad1b01e51",
+  "sourceSha256": "3dd6f099b108bf2666b391f02867660cac4efb879e8ab27beb9b7ecad1b01e51",
+  "bytes": 199680,
+  "sourceSizeBytes": 199680,
+  "triangles": 2658,
+  "sceneTriangles": 2658,
   "portId": "havana",
   "modelRole": "workshop_sugar",
   "stage": 3,
   "historicalReplicaClaim": false,
   "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
   "nativeVisualQa": "UNVERIFIED",
-  "sourceRevision": "7f34d7caed8d0432cd567b9628db3b9d90afde6b",
+  "sourceRevision": "70a8f076aaa63426333b939c5fbfb664255afe78",
   "sourceUniverseId": "10775310508",
-  "validation": "GLB_HEADER_SCENE_HIERARCHY_FINITE_TRANSFORM_INDEX_BOUNDS_TRIANGLE_BUDGET_SOURCE_HASH_VERIFIED",
+  "validation": "GLB_HEADER_SCENE_HIERARCHY_FINITE_VERTEX_INDEX_BOUNDS_TRIANGLE_BUDGET_SOURCE_HASH_VERIFIED",
   "requiredSubjectDetailsMissing": true,
   "missingRequiredDetails": [
     "Exact cane crusher, sugar boiling pan, hearth and cane, hipped roof, historical and visual QA, PBR/collision/mobile runtime",
@@ -78,8 +87,8 @@
   "historicalReference": "https://slaveryandremembrance.org/collections/object/index.cfm?id=OB0248&lang=spa",
   "visualQualityApproved": false,
   "historicalFitVerified": false,
-  "sourceGitBlobSha1": "4b8020a8e230d81d4b6a3012e19d0323432f4e2e",
-  "previousCandidateSha256": "9772bcd3dfb8a002166bec1759eb6f39a66c2e7660e9e94a14e90ac7ab2c4acc",
+  "sourceGitBlobSha1": "b5fdbffd01c63bad3891385225fbf021b153c4a8",
+  "previousCandidateSha256": "f6dca40f3fe075874bfd47f8e35c54c6e6c8cbeffb84308105bdecf70024f2dd",
   "staticBounds": {
     "min": [
       -9.360000000000001,
@@ -91,5 +100,7 @@
       10.638,
       8.68
     ]
-  }
+  },
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false
 }
