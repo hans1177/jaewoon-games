@@ -4426,6 +4426,12 @@ test('Mare V5 선박은 원본 재질 이름을 우선하고 기존 텍스처를
   ]) assert.ok(place.includes(key+' = { Enum.Material.'+material+', Color3.fromRGB('+rgb+') }'),key);
   assert.ok(place.indexOf('if original then')<place.indexOf('elseif role:find("sail"'));
   assert.ok(place.includes('elseif sourceMaterial then'));
+  const producer=readText('tools/mare-essentia-ship-v5.py');
+  const palette=producer.split('PALETTE={')[1].split('\n}')[0];
+  const entries=[...palette.matchAll(/'([a-z0-9]+)':\[(\d+),(\d+),(\d+),255\]/g)];
+  assert.equal(entries.length,38);
+  for(const [,key,r,g,b] of entries) assert.ok(new RegExp('\\b'+key+' = \\{ Enum\\.Material\\.\\w+, Color3\\.fromRGB\\('+[r,g,b].join(', ')+'\\) \\}').test(place),key);
+  for(const token of ['sourceRole, sourceMaterial = sourceName:sub','sourceMaterial == "black" and (sourceRole == "cannons" or sourceRole == "armor")','sourceShipId == "geobukseon" and sourceRole == "deck"','sourceRole == "sails"','sourceRole == "flags"','d.Material, d.Color = material, original[2]']) assert.ok(place.includes(token),token);
 });
 
 test('Mare naval weather and distant merchants preserve cadence and restore the scene',()=>{
