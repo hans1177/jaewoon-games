@@ -1,9 +1,12 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-07 04:54 UTC
+갱신: 2026-12-07 05:13 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-07T05:13Z | `/Vibe2Transfer/inbox/Town/veracruz_trade_1.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 60개; 뒤집힌 면 의심 272변; 겹친 점 많음 1686 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-07T05:13Z | `/Vibe2Transfer/inbox/Town/veracruz_trade_2.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 83개; 뒤집힌 면 의심 614변; 겹친 점 많음 3502 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-07T05:13Z | `/Vibe2Transfer/inbox/Town/veracruz_construction_kit.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-07T04:54Z | `/Vibe2Transfer/inbox/Town/veracruz_bank_1.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 31개; 뒤집힌 면 의심 418변; 겹친 점 많음 4452 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-07T04:54Z | `/Vibe2Transfer/inbox/Town/veracruz_bank_2.glb` | 후보 반입 | 경고 4: 떠 있는 작은 조각 61개; 뒤집힌 면 의심 434변; 겹친 점 많음 5969 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-07T04:54Z | `/Vibe2Transfer/inbox/Town/veracruz_palace.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
@@ -25,8 +28,6 @@
 | 2026-12-07T03:02Z | `/Vibe2Transfer/inbox/Town/veracruz_tavern_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-07T03:02Z | `/Vibe2Transfer/inbox/Town/veracruz_tavern_2.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-07T03:02Z | `/Vibe2Transfer/inbox/Town/veracruz_tavern_3.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-07T03:02Z | `/Vibe2Transfer/inbox/Town/veracruz_trade_1.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-07T03:02Z | `/Vibe2Transfer/inbox/Town/veracruz_trade_2.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-07T03:02Z | `/Vibe2Transfer/inbox/Town/veracruz_trade_3.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 108개; 뒤집힌 면 의심 362변; 겹친 점 많음 5200 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-07T03:02Z | `/Vibe2Transfer/inbox/Town/veracruz_yard_3.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-07T03:01Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_arsenal.glb` | 후보 반입 | 경고 7: 떠 있는 작은 조각 270개; 뒤집힌 면 의심 1122변; 겹친 점 많음 9706 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
@@ -83,4 +84,3 @@
 | 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_caribbean_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
 | 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_channel_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
 | 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_east_china_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |
-| 2026-12-05T14:46Z | `/Vibe2Transfer/inbox/Naval/sea_gulf_mexico_far.glb` | 모델 증빙·검수 대기 | MODEL_PROOF_INVALID |

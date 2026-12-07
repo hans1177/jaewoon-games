@@ -8468,27 +8468,27 @@
     },
     "/Vibe2Transfer/inbox/Town/veracruz_trade_1.glb": {
       "content_hash": "c1251ae6e2ed8d62586547edd37a1598214d7d8b8c70970c22159eeeadd58b41",
-      "at": "2026-12-07T03:02Z",
+      "at": "2026-12-07T05:13Z",
       "kind": "Town",
       "proof_hash": [
         "63995a4e1b5b321b0e1cb79b818a168c344cd8dc3d8d372bc0f514461ef1789a"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "veracruz_trade_1.glb",
       "sha256": "f6d1245d4b61c45ed8459c80efbf8af1f44d69fe676e3c985a62687db89c12cc",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 3: 떠 있는 작은 조각 60개; 뒤집힌 면 의심 272변; 겹친 점 많음 1686 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Town/veracruz_trade_2.glb": {
       "content_hash": "1df024211cf19b73f61680cc39153ff6c94e2475673abeb47062538e2ad02514",
-      "at": "2026-12-07T03:02Z",
+      "at": "2026-12-07T05:13Z",
       "kind": "Town",
       "proof_hash": [
         "ad7f5a38df6dc91f138588e7681cb377abcd84b8dcd75c26d130732fc5d7a80e"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "veracruz_trade_2.glb",
       "sha256": "19ccb163f2b51f8708bad1b7e5db3d8b2b6adcb4b67cbbe4da6b0a5e0ed9dd31",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 3: 떠 있는 작은 조각 83개; 뒤집힌 면 의심 614변; 겹친 점 많음 3502 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Town/veracruz_trade_3.glb": {
       "content_hash": "e8446c27c8fc46eb9cc1100b6253057957fd9925a59ca0d4d55f0daddf9732c2",
@@ -8656,6 +8656,18 @@
       "status": "pending_model_proof",
       "file": "veracruz_palace.glb",
       "sha256": "45da53012d2cace4f150e25a9dcc27928e0ceda22d5e7044a2a4265bda9a2f70",
+      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+    },
+    "/Vibe2Transfer/inbox/Town/veracruz_construction_kit.glb": {
+      "content_hash": "93fdf9c5fb1eb669493c81ea70257affec68112b68ff30214f93834ac80204e4",
+      "at": "2026-12-07T05:13Z",
+      "kind": "Town",
+      "proof_hash": [
+        "d14201901d44d8ace9863aeaf49b12af70afbd586eda11fbbd63ddae7846bf42"
+      ],
+      "status": "pending_model_proof",
+      "file": "veracruz_construction_kit.glb",
+      "sha256": "2dffd14d56e0eca389649e9124773644b53b4cc5590227c3642273e9aa9caf40",
       "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
     }
   }

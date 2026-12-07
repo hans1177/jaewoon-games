@@ -1949,6 +1949,11 @@ test('항구 35개 직업은 등록된 실물 장비를 직접 R15에 착용하�
  const equipment=pose.match(/local NPC_PROFESSION_GEAR = \{([\s\S]*?)\n\}/)?.[1];
  assert.ok(professions && equipment,'기존 직업과 원본 장비 직결');
  const jobs=[...professions.matchAll(/\b([a-z_]+)\s*=\s*"(?:worker|artisan|sailor|guard|official)"/g)].map(match=>match[1]);
+ // 공사 연출 4직군은 기존 35직업 표에 들어가지 않고 베라크루스 외형 분기에서만 매핑한다.
+ const constructionJobs=['construction_carpenter','construction_foreman','construction_mason','construction_porter'];
+ assert.equal(new Set(jobs).size,35,'기존 직업 외형 중복 금지');
+ for(const job of constructionJobs)assert.ok(!jobs.includes(job),'경제 직업표에 공사 연출 직군 혼입 금지: '+job);
+ assert.match(pose,/if outfit\.portId == "veracruz" then\s*if outfit\.profession == "construction_foreman" or outfit\.profession == "construction_carpenter" then\s*jobLook = NPC_PROFESSION_LOOK\.carpenter\s*elseif outfit\.profession == "construction_mason" or outfit\.profession == "construction_porter" then\s*jobLook = NPC_PROFESSION_LOOK\.construction_worker/);
  const tools=[...equipment.matchAll(/\b([a-z_]+)\s*=\s*\{\s*"((?:Relics|Cargo)\/[^"]+)"/g)]
   .map(match=>({job:match[1],asset:match[2]}));
  assert.equal(jobs.length,35,'기존 직업 35종 보존');
@@ -1956,6 +1961,23 @@ test('항구 35개 직업은 등록된 실물 장비를 직접 R15에 착용하�
  assert.equal(new Set(tools.map(row=>row.job)).size,35,'중복 직업 장비 매핑 금지');
  assert.ok(new Set(tools.map(row=>row.asset)).size>=21,'실물 원본 모델 다양성');
  for(const job of jobs)assert.ok(tools.some(row=>row.job===job),'장비 없는 주민 직업: '+job);
+ // 공사 전용 직군은 일반 R15 휴대품을 중복 생성하지 않고 작업 소품을 직접 장착한다.
+ for(const job of constructionJobs)assert.ok(!tools.some(row=>row.job===job),'공사 작업 소품 중복 금지: '+job);
+ const crew=port.split('local firstWorker = #walkers + 1')[1]?.split('for worker = firstWorker, #walkers do')[0];
+ assert.ok(crew?.includes('if info.portId == "veracruz" then'));
+ for(const [job,kind] of [['foreman','read'],['carpenter','saw'],['mason','hammer'],['porter','carry']]){
+  assert.ok(crew.includes('profession = "construction_'+job+'"'));
+  assert.ok(crew.includes('"'+kind+'"'));
+ }
+ for(const asset of ['People/cc0_scroll','Relics/saw','Relics/hammer','Cargo/resource-stone']){
+  assert.ok(assetIds.includes('["'+asset+'"]'),'등록되지 않은 공사 장비: '+asset);
+ }
+ assert.match(port,/t\.job == "construction_foreman" and t\.kind == "read" then \{ group = "People", asset = "cc0_scroll"/);
+ assert.match(port,/t\.job == "construction_carpenter" and t\.kind == "saw" then \{ group = "Relics", asset = "saw"/);
+ assert.match(port,/t\.kind == "hammer" then \{ group = "Relics", asset = "hammer"/);
+ assert.match(port,/t\.kind == "carry" then \{ group = "Cargo", asset = if t\.goodId and AssetIds\["Cargo\/" \.\. t\.goodId\] then t\.goodId/);
+ assert.ok(crew.includes('goodId = "resource-stone"'));
+ assert.match(port,/joint\.Part0, joint\.Part1 = mount, mesh/);
  for(const {asset} of tools){
   assert.ok(assetIds.includes('["'+asset+'"]'),'등록되지 않은 장비: '+asset);
   assert.ok(loader.includes('["'+asset+'"] = true'),'기존 인입 큐에서 누락: '+asset);
