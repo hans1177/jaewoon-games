@@ -3003,3 +3003,5 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `town/` | veracruz_bld_dock_shed.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
 | `town/` | veracruz_yard_1.glb | Kenney; Tiny Treats; Jaewoon Games (registered-source adaptation) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
 | `town/` | veracruz_yard_2.glb | Kenney; Tiny Treats; Jaewoon Games (registered-source adaptation) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `town/` | veracruz_bank_1.glb | Kenney; Quaternius; Jaewoon Games (registered-source adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | veracruz_bank_2.glb | Kenney; Quaternius; Jaewoon Games (registered-source adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |

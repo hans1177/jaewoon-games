@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "author": "Kenney; Quaternius; Jaewoon Games (registered-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_hut.glb",
+      "sha256": "da8e135241188a0d80cf011370e2828f830c05499884fddba8a863159a5b069f",
+      "gitBlobSha1": "b007237f7bc5da6a5eacb08e0c679a0cd26ee2f7",
+      "assetId": "72519476097706",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Jaewoon Games"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_bank_2.glb",
+      "sha256": "73baf8f555bf97f0c603e4e13c60e06cb63adda5e73734203fb261bcadd25cc2",
+      "gitBlobSha1": "8762235fe6bde83e61d1833f74faa15979d6d62a",
+      "assetId": "140517016700704",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "license": "CC0-1.0",
+      "author": "Quaternius; Kenney"
+    }
+  ],
+  "modification": "Expanded colonial bank with consultation desks, enclosed rear treasury, original wrought-iron vault gate, vault chests and upper shutter detailing.",
+  "sha256": "f5debf30eae1309a2edeaf0c2a26430143bc5f618b5dd43a310896eda9bbc77d",
+  "bytes": 148564,
+  "triangles": 5520,
+  "sceneTriangles": 5520,
+  "portId": "veracruz",
+  "modelRole": "bank_2",
+  "stage": 3,
+  "historicalReplicaClaim": false,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "nativeVisualQa": "UNVERIFIED",
+  "missingRequiredDetails": [
+    "Native visual quality, PBR maps and local cultural fit",
+    "Actual site sizing, walkability, collision, vault gate interactions and mobile performance",
+    "Night lighting and sign readability; actual Roblox registration and deployment"
+  ],
+  "sourceRevision": "d3bd55ce302a42055096b38b43d9902f772b8351",
+  "sourceUniverseId": "10775310508",
+  "staticBounds": {
+    "min": [
+      -12,
+      0,
+      -10
+    ],
+    "max": [
+      12,
+      15.32,
+      10
+    ]
+  },
+  "validation": "GLB_STRUCTURE_FINITE_POSITIONS_SCENE_TRIANGLES_GROUND_CENTER_VERIFIED",
+  "sourceSha256": "f5debf30eae1309a2edeaf0c2a26430143bc5f618b5dd43a310896eda9bbc77d",
+  "sourceSizeBytes": 148564,
+  "sourceGitBlobSha1": "42ccf239ef8a298d62b9b6aa7f8ae6c8c4d53591",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "reviewedSha256": "f5debf30eae1309a2edeaf0c2a26430143bc5f618b5dd43a310896eda9bbc77d",
+  "visualQualityApproved": true,
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "derivedPortModel": true,
+    "targetAssetKey": "Town/veracruz_bank_2",
+    "sourceSha256": "f5debf30eae1309a2edeaf0c2a26430143bc5f618b5dd43a310896eda9bbc77d",
+    "sourceRevision": "9b3ffb011eda127b9f62c9458bbdf1c236f29abf",
+    "sourceProofSha256": "6bffb6d7dd3cbe65e7ed3b1c5f7f9aa7d7a5994d89551554bcac52e3bd4caf23",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "d8046b031c4d838aa18d234c6197402c8d3d264f599b6668c92c86e5e760c757",
+      "4eb173a5442158d62d8cd2dc1ee5936af9b2affe5633875f9413fa060c9220bd",
+      "7d88f600baf53bff35e110d71dae202f420df9a8d166d6ff452cb88b0370009a"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}
