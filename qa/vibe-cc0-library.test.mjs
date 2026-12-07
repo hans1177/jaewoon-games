@@ -202,6 +202,7 @@ test('마레 항구 건축 부족 지시서가 동일한 검증 공용 팩을 �
     assert.equal(pick.demandId,'port-identity-workshop');
     assert.equal(pick.method,'glb');
     assert.equal(pick.src.license,'CC0-1.0');
+    assert.equal(pick.src.aiGenerated,true);
   }
   const code=fs.readFileSync(path.join(repo,'tools/devloop/assets_wanted.py'),'utf8');
   assert.ok(code.includes('EXISTING_BUILDING_ARCHIVE_BYTES_VERIFIED'));
@@ -343,7 +344,7 @@ test('직접 GLB: 명시 선택, 파일 크기·해시·구조 검증, 승인 �
   const server=http.createServer((q,r)=>{r.writeHead(200);r.end(q.url==='/bad.glb'?Buffer.from('not a model'):bytes)});
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
   const url='http://127.0.0.1:'+server.address().port;
-  const selected=src({id:'hippo',category:'CREATURE',sourceUrl:'https://example.com/model',downloadUrl:url+'/model.glb',downloadSha256:sha});
+  const selected=src({id:'hippo',category:'CREATURE',sourceUrl:'https://example.com/model',downloadUrl:url+'/model.glb',downloadSha256:sha,aiGenerated:true,creator:'test publisher',commercialUseAllowed:true,rawRedistributionAllowed:true});
   try{
     assert.equal(methodFor(selected),'manual');
     assert.equal(methodFor(selected,{allowLocal:true}),'glb');
@@ -352,6 +353,7 @@ test('직접 GLB: 명시 선택, 파일 크기·해시·구조 검증, 승인 �
     assert.equal((await acquire(selected,lib,{allowLocal:true})).status,'ACQUIRED_AUTO_APPROVED_SOURCE_ONLY');
     const prov=JSON.parse(fs.readFileSync(path.join(lib,'hippo','provenance.json'),'utf8'));
     assert.equal(prov.sourceSha256,sha);assert.equal(prov.approved,true);assert.equal(prov.runtimeVerified,false);assert.equal(prov.approvalScope,'SOURCE_MATERIAL_ONLY');
+    assert.equal(prov.aiGenerated,true);assert.equal(prov.author,'test publisher');assert.equal(prov.commercialUseAllowed,true);assert.equal(prov.redistributionAllowed,true);
     assert.equal(plan({registry,repoRoot:lib,libDir:lib,sourceId:'hippo',minPerFamily:{},allowLocal:true}).picks.length,0);
     assert.equal((await acquire({...selected,id:'bad',downloadUrl:url+'/bad.glb',downloadSha256:null},lib,{allowLocal:true})).status,'INVALID_GLB');
     assert.equal((await acquire({...selected,id:'hash',downloadSha256:'0'.repeat(64)},lib,{allowLocal:true})).status,'HASH_MISMATCH');
