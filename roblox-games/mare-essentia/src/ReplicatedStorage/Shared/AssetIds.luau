@@ -1953,6 +1953,8 @@ return {
 	["Town/veracruz_trade_1"] = 115719412132461,
 	["Town/veracruz_trade_2"] = 95690877744145,
 	["Town/veracruz_trade_3"] = 94020775965470,
+	["Town/veracruz_workshop_cochineal"] = 85101186301956,
+	["Town/veracruz_workshop_cocoa"] = 90344111214856,
 	["Town/veracruz_yard_1"] = 71607269168790,
 	["Town/veracruz_yard_2"] = 118440332079083,
 	["Town/village-bell-tower"] = 78089201967913,
