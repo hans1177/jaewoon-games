@@ -1,9 +1,11 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-07 08:21 UTC
+갱신: 2026-12-07 09:59 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-07T09:59Z | `/Vibe2Transfer/inbox/Town/veracruz_house_mansion.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 42개; 뒤집힌 면 의심 178변; 겹친 점 많음 2448 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
+| 2026-12-07T09:59Z | `/Vibe2Transfer/inbox/Town/veracruz_house_merchant.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 37개; 뒤집힌 면 의심 324변; 겹친 점 많음 2154 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-07T08:20Z | `/Vibe2Transfer/inbox/Town/veracruz_diplomacy_1.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 24개; 뒤집힌 면 의심 142변; 겹친 점 많음 2257 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-07T08:20Z | `/Vibe2Transfer/inbox/Town/veracruz_construction_stages_5.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 68개; 뒤집힌 면 의심 168변; 겹친 점 많음 2805 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-07T08:20Z | `/Vibe2Transfer/inbox/Town/veracruz_workshop_cochineal.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
@@ -57,8 +59,6 @@
 | 2026-12-07T02:43Z | `/Vibe2Transfer/inbox/Town/veracruz_harbor_2.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-07T02:43Z | `/Vibe2Transfer/inbox/Town/veracruz_harbor_3.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-07T02:43Z | `/Vibe2Transfer/inbox/Town/veracruz_house_artisan.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-07T02:43Z | `/Vibe2Transfer/inbox/Town/veracruz_house_mansion.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
-| 2026-12-07T02:43Z | `/Vibe2Transfer/inbox/Town/veracruz_house_merchant.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-07T02:43Z | `/Vibe2Transfer/inbox/Town/veracruz_house_villa.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-07T02:06Z | `/Vibe2Transfer/inbox/Town/london_landmark_full.glb` | 후보 반입 | 경고 2: 떠 있는 작은 조각 283개; 겹친 점 많음 8195 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-07T02:06Z | `/Vibe2Transfer/inbox/Town/veracruz_bld_library.glb` | 후보 반입 | 경고 4: 떠 있는 작은 조각 76개; 뒤집힌 면 의심 308변; 찌그러진 면 282개 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
