@@ -25,31 +25,71 @@
       "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
       "license": "CC0-1.0",
       "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/crate.glb",
+      "sha256": "a37f1f8dad79e65a6ffecdafdaade13b9fdeae0b156c683c89eacaeb83bae967",
+      "gitBlobSha1": "48057a430084478d135f2f71498a49353285135d",
+      "assetId": "92517354213611",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/barrel.glb",
+      "sha256": "db5f8ddf8f292d590e1feee972289a9f7564f69c2a2727e9bfef0ffe4035140d",
+      "gitBlobSha1": "042823713f7de36f7c1e28fd09b68a82c02c6612",
+      "assetId": "81839854184102",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall-wood.glb",
+      "sha256": "4369244b46fcf70382def5c2686e85c521bf692c0dfe94aadd8376da6389d06e",
+      "gitBlobSha1": "575995b610f527e10d54e3a0e9f647d9ceb268ed",
+      "assetId": "73028461865672",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
     }
   ],
-  "modification": "Incomplete sugar boiling house shell candidate: widened apron, removed front wall and parapets, open three-post processing bay, retained shutter and masonry meshes, taller existing chimney, added pitched roof. Original UV and textures retained. No generic replacement for the cane crusher or sugar boiling pan; no claim of exact historical fit.",
-  "sha256": "9772bcd3dfb8a002166bec1759eb6f39a66c2e7660e9e94a14e90ac7ab2c4acc",
-  "sourceSha256": "9772bcd3dfb8a002166bec1759eb6f39a66c2e7660e9e94a14e90ac7ab2c4acc",
-  "bytes": 130844,
-  "sourceSizeBytes": 130844,
-  "triangles": 814,
-  "sceneTriangles": 814,
+  "modification": "Incomplete sugar boiling house shell candidate: widened apron, removed front wall and parapets, open three-post processing bay, retained shutter and masonry meshes, taller existing chimney, added pitched roof. Original UV and textures retained. No generic replacement for the cane crusher or sugar boiling pan; no claim of exact historical fit. Added five original registered timber wall panels replacing solid walls, preserving shutter bay; staged three wooden cargo crates and two closed wooden barrels outside clear central loading path. No sugar content claim.",
+  "sha256": "f6dca40f3fe075874bfd47f8e35c54c6e6c8cbeffb84308105bdecf70024f2dd",
+  "sourceSha256": "f6dca40f3fe075874bfd47f8e35c54c6e6c8cbeffb84308105bdecf70024f2dd",
+  "bytes": 190304,
+  "sourceSizeBytes": 190304,
+  "triangles": 1338,
+  "sceneTriangles": 1338,
   "portId": "havana",
   "modelRole": "workshop_sugar",
   "stage": 3,
   "historicalReplicaClaim": false,
   "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
   "nativeVisualQa": "UNVERIFIED",
-  "sourceRevision": "5264ea60ec94db62b009c66a4070146ce3c2ccea",
+  "sourceRevision": "7f34d7caed8d0432cd567b9628db3b9d90afde6b",
   "sourceUniverseId": "10775310508",
   "validation": "GLB_HEADER_SCENE_HIERARCHY_FINITE_TRANSFORM_INDEX_BOUNDS_TRIANGLE_BUDGET_SOURCE_HASH_VERIFIED",
   "requiredSubjectDetailsMissing": true,
   "missingRequiredDetails": [
-    "Verified three-vertical-roller cane crusher, sugar boiling pan and hearth connection, cane and cargo props, exact hipped roof/Caribbean timber finish, clearance and collision, historical and visual QA, PBR and mobile runtime",
-    "Incomplete shell; do not register or bind until required subject details are present and reviewed"
+    "Exact cane crusher, sugar boiling pan, hearth and cane, hipped roof, historical and visual QA, PBR/collision/mobile runtime",
+    "Incomplete workshop: do not register or bind until required subject details are reviewed"
   ],
   "historicalReference": "https://slaveryandremembrance.org/collections/object/index.cfm?id=OB0248&lang=spa",
   "visualQualityApproved": false,
   "historicalFitVerified": false,
-  "sourceGitBlobSha1": "8b81901240cb704bafa1c15f4493fb381b95d655"
+  "sourceGitBlobSha1": "4b8020a8e230d81d4b6a3012e19d0323432f4e2e",
+  "previousCandidateSha256": "9772bcd3dfb8a002166bec1759eb6f39a66c2e7660e9e94a14e90ac7ab2c4acc",
+  "staticBounds": {
+    "min": [
+      -9.360000000000001,
+      0,
+      -9.3
+    ],
+    "max": [
+      9.360000000000001,
+      10.638,
+      8.68
+    ]
+  }
 }
