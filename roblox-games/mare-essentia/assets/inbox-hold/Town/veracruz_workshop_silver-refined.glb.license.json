@@ -53,22 +53,35 @@
       "author": "Kay Lousberg (KayKit)",
       "sourceRevision": "b0ca9bd96a8072ab36a3a5464f00ed1e06a16d07",
       "sourceLicense": "https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0/blob/b0ca9bd96a8072ab36a3a5464f00ed1e06a16d07/LICENSE.txt"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/inbox-hold/Town/3dassets-balance-scale.glb",
+      "sha256": "04f3e049f59c170c3cb38e5600c6e10fadec43834f975cb2479e15a5d6e5f61e",
+      "gitBlobSha1": "adf394b8393361e11bf290718189a09243b1a8f4",
+      "originalUrl": "https://cdn.3dassets.dev/assets/20814/v1/model.glb",
+      "sourcePage": "https://3dassets.dev/assets/trading-post-and-barter-market-balance-scale-d04e210b",
+      "sourceLicense": "https://3dassets.dev/assets/trading-post-and-barter-market-balance-scale-d04e210b",
+      "license": "CC0-1.0",
+      "author": "3D Assets",
+      "aiGenerated": true,
+      "aiModel": "Claude Fable 5.1",
+      "sourceRevision": "e808c24311bdff7c3fa7fd37f4baecab8692aedf"
     }
   ],
   "parentSha256": "9764b8e4706cc8b21f704bf1f09cd343737d17aa6f2eddd348635853da4c1dc5",
   "parentAssetId": "89930280510662",
   "parentAssetKey": "Town/veracruz_workshop_silver",
-  "sha256": "95409c1959f3c3dafce4e60ec188f772fe5568da0d4173568cc2a93a9bd465bc",
-  "sourceSha256": "95409c1959f3c3dafce4e60ec188f772fe5568da0d4173568cc2a93a9bd465bc",
-  "bytes": 574488,
-  "triangles": 7312,
-  "sceneTriangles": 7312,
+  "sha256": "07054e45a8486b45c857749bb1d87e47e5a899334bdc31ce3c32f34a90b16ef4",
+  "sourceSha256": "07054e45a8486b45c857749bb1d87e47e5a899334bdc31ce3c32f34a90b16ef4",
+  "bytes": 674816,
+  "triangles": 8684,
+  "sceneTriangles": 8684,
   "portId": "veracruz",
   "modelRole": "workshop_silver",
   "stage": 3,
   "sourceRevision": "c2e6cd96258214ce14bc7909e6dcf8707ebecf83",
   "sourceUniverseId": "10775310508",
-  "modification": "Preserved approved building scene and added scaled KayKit chest candidate beside storage counter. Lid and body hierarchy preserved. No active binding.",
+  "modification": "Preserved approved building scene and added scaled KayKit chest candidate beside storage counter. Lid and body hierarchy preserved. No active binding. Added held CC0 balance scale on inspection counter; decoded normalized quantized vertices/normals to float, retained source mesh hierarchy, aged metal tint, uniform 1.15 scale. No active binding or approval.",
   "registrationStatus": "HOLD_VISUAL_FIT_QA",
   "nativeVisualQa": "UNVERIFIED",
   "visualQualityApproved": false,
@@ -76,8 +89,31 @@
   "actualRobloxRuntimeVerified": false,
   "gameBindingApproved": false,
   "missingRequiredDetails": [
-    "Historical strongbox lock detail and weighing scale absent",
+    "Historical strongbox lock and balance scale historical fit unverified",
     "12-view visual comparison, collision and native mobile/runtime review required"
   ],
-  "validation": "GLB_HEADER_SCENE_HIERARCHY_FINITE_TRANSFORM_INDEX_BOUNDS_TRIANGLE_BUDGET_SOURCE_HASH_VERIFIED"
+  "validation": "GLB_HEADER_SCENE_HIERARCHY_FINITE_TRANSFORM_COUNTER_BOUNDS_TRIANGLE_COUNT_SOURCE_HASH_VERIFIED",
+  "previousCandidateSha256": "95409c1959f3c3dafce4e60ec188f772fe5568da0d4173568cc2a93a9bd465bc",
+  "previousCandidateRevision": "e808c24311bdff7c3fa7fd37f4baecab8692aedf",
+  "scaleCandidatePlacement": {
+    "translation": [
+      -4.1,
+      1.45,
+      -4.25
+    ],
+    "uniformScale": 1.15,
+    "staticBoundsMin": [
+      -4.617499986290931,
+      1.4499851079299444,
+      -4.422478933161061
+    ],
+    "staticBoundsMax": [
+      -3.582500013709068,
+      2.197514932768852,
+      -4.077521066838939
+    ],
+    "geometryPreserved": true,
+    "visualQualityApproved": false,
+    "historicalFitVerified": false
+  }
 }
