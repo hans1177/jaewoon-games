@@ -1124,6 +1124,44 @@ assert [row['name'] for row in quality]==['ready','unfinished','stale']
 print('MARE_QUALITY_RETRY_PRIORITY=PASS')
 `;
   assert.match(execFileSync('python3',['-c',priorityFixture],{encoding:'utf8',timeout:15000}),/MARE_QUALITY_RETRY_PRIORITY=PASS/);
+  const portQuotaRecoveryFixture=String.raw`
+import os, pathlib
+from textwrap import dedent
+s=pathlib.Path('tools/devloop/assets_wanted.py').read_text(encoding='utf8')
+start=s.index('    selected = []',s.index('    quality.sort(key=lambda row:'))
+end=s.index('    quality_selected =',start)
+code=compile(dedent(s[start:end]),'local-port-quota-recovery','exec')
+def port(name,**kw):
+    return dict(name=name,sceneKind='Town',derivedPortModel=True,
+                sourceProvenanceVerified=True,regionalAdaptationRequired=False,**kw)
+first=port('first')
+old=port('old',lastSourcePreview={'runId':'12'})
+fresh_port=port('fresh')
+blocked=port('blocked',sourceVisualObservation={'state':'VISUAL_CONTENT_BLOCKED'})
+approved=port('approved',sourceVisualContentReview={'registrationApproved':True})
+animal={'name':'animal'}
+other={'name':'other-animal'}
+def select(quota,model,items=None):
+    if items is None: items=[first,old,fresh_port,blocked,approved,animal,other]
+    env={'MARE_DERIVED_PORT_VISION_MODEL':model}
+    scope=dict(ordered=items,quality=[animal] if animal in items else [],
+        retry=[old] if old in items else [],preferred=[other] if other in items else [],
+        fresh=items,deferred=[],last={'sourceVisualObservationState':quota},
+        os=type('Env',(),{'environ':env})())
+    exec(code,scope)
+    return [row['name'] for row in scope['selected']]
+quota='FREE_VISION_QUOTA_RETRY_REQUIRED'
+ready='qwen3-vl:2b-instruct'
+assert select(quota,ready)==['first','fresh','animal']
+assert select(quota,'')==['first','animal','old']
+assert select('SOURCE_OBSERVATION_RECORDED',ready)==['first','animal','old']
+assert select(quota,ready,[first,old,blocked,approved,animal])==['first','old','animal']
+assert select(quota,ready,[first,blocked,approved,animal])==['first','animal']
+assert select(quota,ready,[first,old,fresh_port,blocked,approved])==['first','fresh','old']
+print('MARE_LOCAL_PORT_QUOTA_RECOVERY_FIXTURES=6')
+`;
+  assert.match(execFileSync('python3',['-c',portQuotaRecoveryFixture],{encoding:'utf8',timeout:15000}),/MARE_LOCAL_PORT_QUOTA_RECOVERY_FIXTURES=6/);
+
   assert.match(mesh,/CATMULL_CLARK_BUDGETED_ONE_LEVEL/);
   assert.match(mesh,/CATMULL_CLARK_BUDGETED_TWO_LEVELS/);
   const surfaceBudgetFixture=String.raw`
