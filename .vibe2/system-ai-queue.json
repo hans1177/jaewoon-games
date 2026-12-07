@@ -323002,6 +323002,42 @@
       },
       "createdAt": "2026-12-07T18:32:18.560Z",
       "updatedAt": "2026-12-07T18:40:31.402Z"
+    },
+    {
+      "id": "sys-qa-source-sync-1e589c45c67ae9221f5dc9a3",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Facilities.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:f9f9092a4c5c7f652d024309af992140b9dc980f",
+        "qa-auto-source-head:134456afb3b8d95856af8668239679e468b7b1f5",
+        "qa-auto-source-blob:a36dfbde29a0fbb8773c4128aeb137ebbc91404f:roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Facilities.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
@@ -324201,6 +324237,11 @@
       "createdAt": "2026-12-05T13:34:20.000Z"
     },
     {
+      "runId": "47525922388",
+      "head": "5af3ea6dc8df6a38348260ffbe11290d98a24e3b",
+      "createdAt": "2026-12-05T13:36:28.000Z"
+    },
+    {
       "runId": "47526525373",
       "head": "25184d8022f53aeadeb3caaa26e41247f9edfaf5",
       "createdAt": "2026-12-05T13:43:15.000Z"
@@ -324219,6 +324260,11 @@
       "runId": "47527037646",
       "head": "2a4c4e67c343cbf5e6b3c503717c53a22707bb0c",
       "createdAt": "2026-12-05T13:48:58.000Z"
+    },
+    {
+      "runId": "47527970239",
+      "head": "134456afb3b8d95856af8668239679e468b7b1f5",
+      "createdAt": "2026-12-05T13:59:33.000Z"
     },
     {
       "runId": "47528309567",
