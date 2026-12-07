@@ -389,6 +389,16 @@ test('Studio Auto QA routes Mare publisher by workflow path without launching Fo
   assert.ok(qa.includes("    - cron: '*/10 * * * *'")); // Studio 상태 확인 10분 간격
   assert.match(qa,/if \[ "\$busy" -ge 1 \]; then\s+echo "STUDIO_WATCHDOG_SKIP=RUNNER_BUSY:\$busy"\s+exit 0/);
   assert.ok(qa.includes('group: studio-autoqa-dispatch-mare-essentia'));
+  // 상태별 전체 페이지에서 오래된 대기를 찾아 일반 main 검사만 10분 후 취소한다.
+  assert.match(qa,/for state in queued pending requested waiting in_progress; do/);
+  assert.ok(qa.includes('runs?status=$state&per_page=100'));
+  assert.match(qa,/jq -s '\{workflow_runs: unique_by\(\.id\)\}'/);
+  assert.ok(qa.includes('select(.head_branch == "main" and .head_sha != $head and .event == "workflow_dispatch")'));
+  assert.ok(qa.includes('select((now - (.created_at | fromdateiso8601)) >= 600)'));
+  assert.ok(qa.includes('select(.head_sha == $head or .status != "in_progress")'));
+  assert.ok(qa.includes('STUDIO_STALE_QUEUED_CANCEL_FAILED=$id'));
+  assert.ok(qa.includes('state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" --jq \'.status\')'));
+
   assert.match(qa,/assets\/naval\/\*\|[^\n]+mare-ships\.json\)\s+candidate=SHIPS ;;/);
   assert.ok(qa.includes('SHIPS) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ships.json ;;'));
   assert.ok(qa.includes('STUDIO_PUSH_DEVELOPMENT_SCOPE=$scope'));
