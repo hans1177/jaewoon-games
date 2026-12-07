@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games (approved-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/fountain-square.glb",
+      "sha256": "819164b532b27eb0d4a51aa596e3c3d86138a0046337104825e4d7dcafc53338",
+      "gitBlobSha1": "88a3adbeb7509baa0b81068d25ad305cb03de225",
+      "assetId": "99028822061302",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_plate_pavement_01.glb",
+      "sha256": "cb721f0126180464552a532133826efe86477095eb88b1ef93bbf0f04c07b731",
+      "gitBlobSha1": "14777da785227f7187b5f50a4cd53fbccbc746d7",
+      "assetId": "112376136332346",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "modification": "Single central plaza ornament for the Havana parade square: original square fountain with four approved limestone paving tiles as a compact apron, raised basin proportions and adjusted water colour. No additional buildings, stalls or separate obstacles. Original mesh, UV and texture data retained; static water only. Specific historical fit and native visual review pending.",
+  "sha256": "cf8b553c34f08aa1167f0280741dfb1cef8ab64d40e057613a6507f5a446b3f3",
+  "sourceSha256": "cf8b553c34f08aa1167f0280741dfb1cef8ab64d40e057613a6507f5a446b3f3",
+  "sourceGitBlobSha1": "aefb1c469207e02c922e8ffe81de8d81d88835f5",
+  "bytes": 40812,
+  "sourceSizeBytes": 40812,
+  "triangles": 318,
+  "sceneTriangles": 318,
+  "staticBounds": {
+    "min": [
+      -1.5,
+      0,
+      -1.5
+    ],
+    "max": [
+      1.5,
+      0.6895200222730639,
+      1.5
+    ]
+  },
+  "portId": "havana",
+  "modelRole": "plaza_center",
+  "stage": 2,
+  "sourceRevision": "d1ddc2a1c7cbe75f511cbc282f95216d95bce6cb",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "validation": "GLB_HEADER_FINITE_VERTEX_INDEX_HIERARCHY_BOUNDS_TRIANGLE_COUNT_SOURCE_HASH_CHECKED",
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "missingRequiredDetails": [
+    "Historical fit, PBR maps, visual review, actual game collision and mobile performance"
+  ]
+}
