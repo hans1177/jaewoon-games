@@ -5856,7 +5856,7 @@ function FieldScene.start(opts)
 			speechLabel.ZIndex = 11
 			local face = Instance.new("ImageLabel")
 			face.Name = "FieldCompanionSpeakerPortrait"
-			face.Size = UDim2.fromOffset(34, 44)
+			face.Size = UDim2.fromOffset(MobileUI.CompanionPortraitWidth, MobileUI.CompanionPortraitHeight)
 			face.Position = UDim2.fromOffset(8, 8)
 			face.BackgroundTransparency = 1
 			face.ScaleType = Enum.ScaleType.Crop
@@ -5872,7 +5872,7 @@ function FieldScene.start(opts)
 					face.ImageRectOffset = portrait.offset or Vector2.zero
 					face.ImageRectSize = portrait.size or Vector2.zero
 				end
-				local inset = if face.Visible then 50 else 12
+				local inset = if face.Visible then MobileUI.CompanionPortraitWidth + 16 else 12
 				speakerLabel.Position = UDim2.fromOffset(inset, 5)
 				speakerLabel.Size = UDim2.new(1, -inset - 8, 0, 21)
 				speechLabel.Position = UDim2.fromOffset(inset, 27)
@@ -12530,9 +12530,16 @@ function FieldScene.start(opts)
 			member.pulseTween = game:GetService("TweenService"):Create(member.pulse, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Scale = 1})
 			member.pulseTween:Play()
 			if pl.companionDialogue then
-				pl.companionDialogue(member.id, member.name, if automatic then JobSkills.Skills[id].name else chain, dialogue, true)
+				pl.companionDialogue(member.id, member.name, if automatic then "패시브 · " .. JobSkills.Skills[id].name else chain, dialogue, true)
 			end
-			if not automatic then pulseAt("UPGRADE_BURST", ctx.root.CFrame, tint, Color3.fromRGB(255, 244, 215), 12, if visualMobile then 5 else 10) end
+			-- [기존 동료 개선본] 성공한 실제 지원만 직업색 광륜과 발동 알림으로 표시한다.
+			if automatic then
+				showCombo(string.format("패시브 · %s · %s 발동", member.name, JobSkills.Skills[id].name), true, tint)
+				pulseAt("BUFF_PULSE", ctx.root.CFrame * CFrame.new(0, -1.8, 0), tint,
+					Color3.fromRGB(245, 249, 255), 7, if visualMobile then 3 else 5)
+			else
+				pulseAt("UPGRADE_BURST", ctx.root.CFrame, tint, Color3.fromRGB(255, 244, 215), 12, if visualMobile then 5 else 10)
+			end
 			return true
 		end
 		local ultimate = btn(gui, "필살기 0%", Color3.fromRGB(99, 69, 119),
