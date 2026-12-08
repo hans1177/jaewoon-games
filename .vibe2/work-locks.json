@@ -1,30 +1,5 @@
 {
   "version": 1,
   "branch": "vibe2-work-locks",
-  "locks": [
-    {
-      "id": "wl-b11t53",
-      "worker": "vibe2",
-      "taskId": "mare-essentia-studio-evolution-roblox-presentation-v53",
-      "gameId": "mare-essentia",
-      "files": [
-        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AudioIds.luau",
-        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/BuildProjects.luau",
-        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Common/RobloxCommonUI.luau",
-        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/CommonVFX.luau",
-        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/DeckBuilder.luau",
-        "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/EconomyBuildings.luau"
-      ],
-      "baseSha": "527deb97363625de97d6aa5c90361d64dd206991",
-      "runId": "47967927821",
-      "runAttempt": "1",
-      "acquiredAt": "2026-12-08T02:13:52.475Z",
-      "expiresAt": "2026-12-08T02:58:52.475Z",
-      "status": "active",
-      "evidence": [
-        "compiled-central-work-contract",
-        "change-set:mare-essentia-studio-evolution-roblox-presentation-v53"
-      ]
-    }
-  ]
+  "locks": []
 }
