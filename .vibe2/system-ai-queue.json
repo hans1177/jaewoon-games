@@ -1,7 +1,7 @@
 {
   "version": 1,
   "kind": "company-system-ai-queue",
-  "policy": "FULL_PROCESS_EXTERNAL_AI_VIBE_COLLABORATION_WITH_VIBE_CAUSAL_LEARNING",
+  "policy": "PRIMARY_AI_SUPERVISED_FREE_EXTERNAL_AI_SYSTEM_WORK",
   "worker": "tools/company-system-ai-worker.mjs",
   "tasks": [
     {
@@ -1957,7 +1957,7 @@
     },
     {
       "id": "marketing-ant-simulator-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "critical",
       "department": null,
       "taskType": null,
@@ -2003,12 +2003,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:48154686524:1",
+      "reservedAt": "2026-12-08T20:39:03.470Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "source-mutation-required-before-revalidation",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:pre-release",
@@ -3448,7 +3448,8 @@
         "failed-strategy-fingerprint:3919384ba1fc6a20583d7ac0fb03f0b939e3d06c5313920d5ec252a2f3626e5e",
         "model-output-sha256:6cbd9cf86dff71088f08aa9121e88393a873caa96e09253890d5d606d22c49cd",
         "system-ai-handoff-to-reservation:system-ai:48017934853:1",
-        "actions-run:48017934853"
+        "actions-run:48017934853",
+        "system-ai-handoff-to-reservation:system-ai:48154686524:1"
       ],
       "supervisorReviewRequired": true,
       "impactScore": 1446,
@@ -3464,7 +3465,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-21T02:59:00.000Z",
-      "updatedAt": "2026-12-08T08:34:53.596Z"
+      "updatedAt": "2026-12-08T20:39:03.470Z"
     },
     {
       "id": "marketing-amusement-tycoon-pre-release-v1",
@@ -117040,7 +117041,7 @@
     },
     {
       "id": "marketing-cozy-island-pre-release-v1",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "planning-growth-marketing",
       "taskType": "marketing",
@@ -117083,12 +117084,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "BOUNDED_RETRY",
       "maxRetries": 3,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:48154686524:1",
+      "reservedAt": "2026-12-08T20:39:03.470Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": "FAIL",
-      "blocker": "system-ai-implementation-failed",
+      "blocker": null,
       "evidence": [
         "department:planning-growth-marketing",
         "phase:PRE_RELEASE",
@@ -124989,15 +124990,16 @@
         "failed-strategy-fingerprint:f26b2649348c9f5765d042cdb3163ddd78bfe887d2ffb4fcee8e0a67d8a99549",
         "model-output-sha256:bc49cd151c608cd0fc51494c0fc9a0ffec16e60a1f7ea2f1ff6d1a243fe87a6a",
         "system-ai-handoff-to-reservation:system-ai:48043496553:1",
-        "actions-run:48043496553"
+        "actions-run:48043496553",
+        "system-ai-handoff-to-reservation:system-ai:48154686524:1"
       ],
       "supervisorReviewRequired": true,
-      "impactScore": 302,
+      "impactScore": 2030,
       "impactComponents": {
         "severity": 2,
         "verifiedQaPriority": 0,
-        "blockedTaskCount": 0,
-        "recurrenceCount": 0,
+        "blockedTaskCount": 46,
+        "recurrenceCount": 46,
         "dependencyCentrality": 0,
         "criticalPathDepth": 0,
         "transitiveBlockedTaskCount": 0,
@@ -125005,7 +125007,7 @@
         "repairRisk": 1
       },
       "createdAt": "2026-09-22T22:30:12.753Z",
-      "updatedAt": "2026-12-08T11:08:20.251Z"
+      "updatedAt": "2026-12-08T20:39:03.470Z"
     },
     {
       "id": "marketing-horror-escape-room-pre-release-v1",
@@ -326495,6 +326497,5 @@
       "head": "05d2af6ab750cd44ac8645895ab13050a8a2ee14",
       "createdAt": "2026-12-08T13:07:11.000Z"
     }
-  ],
-  "updatedAt": "2026-12-08T20:33:43.261Z"
+  ]
 }
