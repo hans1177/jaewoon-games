@@ -1,55 +1,42 @@
 {
-  "runId": "47284993138",
+  "runId": "48043996022",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ships.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ships.json",
-  "scriptSha256": "91ea00fa6ac8757fc945a1a8f07becf223f92928d7df6ddb050c44070b3a1e16",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-facilities.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-facilities.json",
+  "scriptSha256": "9af25e3db28c5de95a022422826b922c5196749f3195fda7e9b88ac8a4d1cef0",
   "portBatch": null,
-  "sourceRevision": "d20ebae916a188a9f23c29acedc3bd42d6295890",
-  "result": "FAIL",
+  "sourceRevision": "3a6f0ee610d447d19e33b462fe382060a9738cbf",
+  "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-47284993138",
+    "name": "studio-frames-48043996022",
     "retentionDays": 1,
-    "runId": "47284993138"
+    "runId": "48043996022"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "d20ebae916a188a9f23c29acedc3bd42d6295890",
-  "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
+  "mainShaAtArchive": "5f6a4a53d2e3a625b2509680ee978317ddc8e8d3",
+  "failureStage": null,
+  "failureSignature": null,
   "summary": {
-    "plannedSteps": 24,
-    "completedSteps": 6,
+    "plannedSteps": 42,
+    "completedSteps": 42,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 7,
-    "capturedFrames": 1,
-    "abortedEarly": true
+    "plannedFrames": 6,
+    "capturedFrames": 6,
+    "abortedEarly": false
   },
-  "errors": [
-    "step5:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.Assis [중간 생략] bxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:33: SHIP_V5_RENDER_FALLBACK:kobaya:kobaya-v5:kobaya-v5-mobile | text"
-  ],
+  "errors": [],
   "compositeErrors": {
-    "groups": [
-      {
-        "signature": "SHIP_V5_RENDER_FALLBACK",
-        "count": 1,
-        "steps": [
-          5
-        ],
-        "screenshots": [],
-        "screenshotFiles": [],
-        "recoveries": []
-      }
-    ],
-    "failedSteps": 1,
+    "groups": [],
+    "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 18,
+    "remainingSteps": 0,
     "consoleErrors": [],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "d20ebae916a188a9f23c29acedc3bd42d6295890",
+    "sourceRevision": "3a6f0ee610d447d19e33b462fe382060a9738cbf",
     "exactScript": false,
     "mapBlob": "21f725ef2af1f0a4aa7a8a3e37358e612227a915",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -415,184 +402,449 @@
     },
     {
       "step": 2,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 4,
-      "type": "capture",
-      "name": "ships_europe",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "ships_europe-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 5,
       "type": "luau",
       "name": "",
-      "status": "FAIL",
-      "screenshots": [],
-      "failureScreenshots": [],
-      "failureScreenshotPhase": null,
-      "failureScreenshotError": null
+      "status": "PASS",
+      "screenshots": []
     },
     {
       "step": 6,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "capture",
-      "name": "ships_east_asia",
-      "status": "NOT_RUN",
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 8,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "f_trade",
+      "status": "PASS",
+      "screenshots": [
+        "f_trade-0.jpg"
+      ]
     },
     {
       "step": 9,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 10,
-      "type": "capture",
-      "name": "ships_new_world",
-      "status": "NOT_RUN",
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 11,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 12,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 13,
-      "type": "capture",
-      "name": "ships_middle_east",
-      "status": "NOT_RUN",
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 14,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "f_route",
+      "status": "PASS",
+      "screenshots": [
+        "f_route-0.jpg"
+      ]
     },
     {
       "step": 15,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 16,
-      "type": "capture",
-      "name": "ships_southeast_asia",
-      "status": "NOT_RUN",
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 17,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 18,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 19,
-      "type": "capture",
-      "name": "ships_africa",
-      "status": "NOT_RUN",
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 20,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "f_yard",
+      "status": "PASS",
+      "screenshots": [
+        "f_yard-0.jpg"
+      ]
     },
     {
       "step": 21,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 22,
-      "type": "capture",
-      "name": "ships_lost",
-      "status": "NOT_RUN",
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 23,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 24,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 25,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 26,
+      "type": "capture",
+      "name": "f_quest",
+      "status": "PASS",
+      "screenshots": [
+        "f_quest-0.jpg"
+      ]
+    },
+    {
+      "step": 27,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 29,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 30,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 31,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 32,
+      "type": "capture",
+      "name": "f_codex",
+      "status": "PASS",
+      "screenshots": [
+        "f_codex-0.jpg"
+      ]
+    },
+    {
+      "step": 33,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 34,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 35,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 36,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 37,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 38,
+      "type": "capture",
+      "name": "f_status",
+      "status": "PASS",
+      "screenshots": [
+        "f_status-0.jpg"
+      ]
+    },
+    {
+      "step": 39,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 40,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 41,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
       "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "ships_europe-0.jpg",
-      "sha256": "865cc1c473f90a626cc30efe813cac725663b1f29a4d3320d25cff45c89655fa",
-      "comparison": "NO_BASELINE",
+      "name": "f_codex-0.jpg",
+      "sha256": "2ccdefa30860a3f1eadd10143e2358455ab24be04daf408f9d37bd7fd823482e",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 475,
-      "baseline": null,
+      "baseline": {
+        "runId": "47100815230",
+        "name": "f_codex-0.jpg",
+        "sha256": "657bd63e5b918b0d199bfef8371a75af5f2042c7ba363ef2bfa4dd9a101c0655",
+        "width": 1311,
+        "height": 475,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/47100815230"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/47284993138"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48043996022"
+    },
+    {
+      "name": "f_quest-0.jpg",
+      "sha256": "bfc0b3e0dd586d57593523707059ff0187e1ad74b3d299949d59fe5b4f0ea33e",
+      "comparison": "CHANGED_BYTES",
+      "width": 1311,
+      "height": 475,
+      "baseline": {
+        "runId": "47100815230",
+        "name": "f_quest-0.jpg",
+        "sha256": "1c9fd661ca9a7736ab17bec98cd88a4e71c085cd892152e086d6a09090698921",
+        "width": 1311,
+        "height": 475,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/47100815230"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48043996022"
+    },
+    {
+      "name": "f_route-0.jpg",
+      "sha256": "d195562af0035d8b23a44829696c8eb42a7d13182e96cc55ef023eda5a4c29f2",
+      "comparison": "CHANGED_BYTES",
+      "width": 1311,
+      "height": 475,
+      "baseline": {
+        "runId": "47100815230",
+        "name": "f_route-0.jpg",
+        "sha256": "bc03bd22ff35f46ada6678815aa4a80f4c8d9e45b357c20d748749262603826b",
+        "width": 1311,
+        "height": 475,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/47100815230"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48043996022"
+    },
+    {
+      "name": "f_status-0.jpg",
+      "sha256": "f4252ac96cdde04f474378e1d697f334662e012a23c0a1f95aff4fb6ecc598aa",
+      "comparison": "CHANGED_BYTES",
+      "width": 1311,
+      "height": 475,
+      "baseline": {
+        "runId": "47100815230",
+        "name": "f_status-0.jpg",
+        "sha256": "2346d66534f6aa15312437f9ef303cf0c6dd4ddae88d809234d14f22cfed6f38",
+        "width": 1311,
+        "height": 475,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/47100815230"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48043996022"
+    },
+    {
+      "name": "f_trade-0.jpg",
+      "sha256": "a3c89fe6e6b51c58ac2f438070be2764cd232b6d9c58bdb88a43a54b14b25c03",
+      "comparison": "CHANGED_BYTES",
+      "width": 1311,
+      "height": 475,
+      "baseline": {
+        "runId": "47100815230",
+        "name": "f_trade-0.jpg",
+        "sha256": "d2899a969797ec5ccbcf3316b2ce8ae4d9c1052ee7abd2b979f2d89fbb35f091",
+        "width": 1311,
+        "height": 475,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/47100815230"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48043996022"
+    },
+    {
+      "name": "f_yard-0.jpg",
+      "sha256": "b03fdfff7f38fb08a135bb76bc6d8c0699f99eb41a46c78f9c4e0b3addae9cfc",
+      "comparison": "CHANGED_BYTES",
+      "width": 1311,
+      "height": 475,
+      "baseline": {
+        "runId": "47100815230",
+        "name": "f_yard-0.jpg",
+        "sha256": "a4a382050a93eeb232fe800248a4c37000b2e33fd77a6acb577652ff7b170b99",
+        "width": 1311,
+        "height": 475,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/47100815230"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48043996022"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 1,
+    "checked": 6,
     "invalid": 0,
     "images": [
       {
-        "name": "ships_europe-0.jpg",
-        "bytes": 70602,
+        "name": "f_codex-0.jpg",
+        "bytes": 169579,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "f_quest-0.jpg",
+        "bytes": 209271,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "f_route-0.jpg",
+        "bytes": 172312,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "f_status-0.jpg",
+        "bytes": 174124,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "f_trade-0.jpg",
+        "bytes": 115541,
+        "width": 1311,
+        "height": 475,
+        "status": "PASS"
+      },
+      {
+        "name": "f_yard-0.jpg",
+        "bytes": 177955,
         "width": 1311,
         "height": 475,
         "status": "PASS"
@@ -601,5 +853,5 @@
     "meaning": "Real JPEG/PNG headers, dimensions and byte lengths only; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "47100815230"
 }
