@@ -17,20 +17,30 @@
       "author": "Kenney; Jaewoon Games",
       "license": "CC0-1.0",
       "provenanceFile": "roblox-games/mare-essentia/assets/town/veracruz_bld_guild_row.glb.license.json"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london-saw-horse-source.glb",
+      "sha256": "6f1f5b63244038ef769c8582f5eef1544cc0bd204e18718fc1e532505d5d4e88",
+      "gitBlobSha1": "1328ce415b6b6ad9b572ac6f94e2028bd3593a79",
+      "assetId": "89359324537251",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/saw_horse/saw_horse.glb",
+      "author": "Tim Steer / The Base Mesh; glTF conversion M3-org",
+      "license": "CC0-1.0",
+      "provenanceFile": "roblox-games/mare-essentia/assets/town/london-saw-horse-source.glb.license.json"
     }
   ],
-  "modification": "Deepen three balcony decks and align nine railing sections with deck bounds; shift three work stations away from street entrance; vary warm roof material factors. Preserve three workshop bays, original arches, shutters, doors, benches, counter and binary geometry/UV/textures.",
-  "sha256": "d5b82733c6a25e1651ee9f352eb2452b081c1a400e3ec54cb7021054363a9102",
-  "sourceSha256": "d5b82733c6a25e1651ee9f352eb2452b081c1a400e3ec54cb7021054363a9102",
-  "sourceGitBlobSha1": "399d3f66119770854c4445d13402cf2867079b33",
-  "bytes": 218136,
-  "sourceSizeBytes": 218136,
-  "triangles": 6164,
-  "sceneTriangles": 6164,
+  "modification": "Deepen three balcony decks and align nine railing sections with deck bounds; shift three work stations away from street entrance; vary warm roof material factors. Preserve three workshop bays, original arches, shutters, doors, benches, counter and binary geometry/UV/textures. Added a registered CC0 carpentry saw horse to the back-left of the central bay, preserving previous nodes/meshes/UV/textures; actual vertex floor contact and counter/wall clearance checked.",
+  "sha256": "bd5e314d1078a6e69cc0e4bb918e30bba20b4c712e611f468e377391a1dd371e",
+  "sourceSha256": "bd5e314d1078a6e69cc0e4bb918e30bba20b4c712e611f468e377391a1dd371e",
+  "sourceGitBlobSha1": "e62406b47ed6590d49441d946b9f1f8980d51ffa",
+  "bytes": 228956,
+  "sourceSizeBytes": 228956,
+  "triangles": 6312,
+  "sceneTriangles": 6312,
   "portId": "havana",
   "modelRole": "guild_row",
   "stage": 4,
-  "sourceRevision": "e7954b7ab4351af0bff769907a77930eae67054a",
+  "sourceRevision": "edefde138aabe196ba592796fd183f96483b9670",
   "sourceUniverseId": "10775310508",
   "staticBounds": {
     "min": [
@@ -52,6 +62,7 @@
   "gameBindingApproved": false,
   "requiredSubjectDetailsMissing": true,
   "missingRequiredDetails": [
-    "Dedicated pictorial workshop signs and distinct specialty tools still missing; verify historical fit, balcony support, access, PBR, native visual, collision and mobile performance."
-  ]
+    "Dedicated pictorial workshop signs and additional distinct specialty tools remain missing; verify historical fit, balcony support, access, PBR, native visual, collision and mobile performance."
+  ],
+  "previousCandidateSha256": "d5b82733c6a25e1651ee9f352eb2452b081c1a400e3ec54cb7021054363a9102"
 }
