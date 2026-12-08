@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games (architectural adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_guild_row.glb",
+      "sha256": "b29ff72756c7205403a72956aa367ceda0aca6df8ec2109b8eb42ac4fcb946c1",
+      "gitBlobSha1": "f60bff78b4f03af62d0584d0784a14addde8fb93",
+      "assetId": "131780053022877",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney; Jaewoon Games",
+      "license": "CC0-1.0",
+      "provenanceFile": "roblox-games/mare-essentia/assets/town/veracruz_bld_guild_row.glb.license.json"
+    }
+  ],
+  "modification": "Deepen three balcony decks and align nine railing sections with deck bounds; shift three work stations away from street entrance; vary warm roof material factors. Preserve three workshop bays, original arches, shutters, doors, benches, counter and binary geometry/UV/textures.",
+  "sha256": "d5b82733c6a25e1651ee9f352eb2452b081c1a400e3ec54cb7021054363a9102",
+  "sourceSha256": "d5b82733c6a25e1651ee9f352eb2452b081c1a400e3ec54cb7021054363a9102",
+  "sourceGitBlobSha1": "399d3f66119770854c4445d13402cf2867079b33",
+  "bytes": 218136,
+  "sourceSizeBytes": 218136,
+  "triangles": 6164,
+  "sceneTriangles": 6164,
+  "portId": "havana",
+  "modelRole": "guild_row",
+  "stage": 4,
+  "sourceRevision": "e7954b7ab4351af0bff769907a77930eae67054a",
+  "sourceUniverseId": "10775310508",
+  "staticBounds": {
+    "min": [
+      -7.800000047683716,
+      -5.273559366969494e-16,
+      -2.6850000000000005
+    ],
+    "max": [
+      7.800000000000001,
+      5.93,
+      3.8000000476837164
+    ]
+  },
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "validation": "GLB_HEADER_SOURCE_SHA256_ALL_ACTIVE_POSITION_INDEX_BOUNDS_TRIANGLE_COUNT_CHECKED",
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Dedicated pictorial workshop signs and distinct specialty tools still missing; verify historical fit, balcony support, access, PBR, native visual, collision and mobile performance."
+  ]
+}
