@@ -3085,22 +3085,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "fd4ccdca24e92798ef04f8ab07499c0875e5a14f7b8f033953f2b9b010aeec80",
+       "sha256": "1313ccbfb7b393d5082a2481983fd1e3e083c1a8ff454e502c09df23042ad3e3",
        "bytes": 235575
       },
       {
        "name": "rear.png",
-       "sha256": "1629c1e7333b292fc7250d7b61ae630a29553657de17efa76c5fd5d991aa1e10",
+       "sha256": "b11fd935370cf2f9c0a4b6a3f25faf5681fda588d5a4c533534bea28049c1fa3",
        "bytes": 244280
       },
       {
        "name": "side.png",
-       "sha256": "85879760701d23af396e221d30962fd13d2053e8b87f25491361e9ff271a33e8",
+       "sha256": "791add557e2c7a4fe2e0319200638ed9cb8817e25c1b3d0e145eccee60787a57",
        "bytes": 238485
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "47961967251",
+     "runId": "47964211060",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3111,7 +3111,7 @@
      "sourceMemberSha256": "72fed180b8a909ee24bc17751ac427a7de76e232a997f1cc8bd5ba1870d9b986",
      "failureReason": "ANIMAL_QUALITY_BUDGET_UNREACHABLE",
      "originalPreserved": true,
-     "runId": "47961967251",
+     "runId": "47964211060",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3179,22 +3179,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "b278362b320134b0741a1f062c66a7af93203349475d0b68df279ac4e2bda061",
+       "sha256": "87454d62a1803e689f744211480a6d3109152d03a82107b7928a7aff6140820e",
        "bytes": 241401
       },
       {
        "name": "rear.png",
-       "sha256": "1e2cbfe553c6649bae7027dc7340e880237d0f78f20f64841aa2f2bba325eea4",
+       "sha256": "827cbdc88d72fab3cd6cdbc2901f59a812e73546b424f39daef4553caac62c92",
        "bytes": 240486
       },
       {
        "name": "side.png",
-       "sha256": "19a39ae898c4b452493ea56fa6281a3f447e85d1c5107e27b2cfb370cdb2ec83",
+       "sha256": "dafe4cbbbc9277a2b2db55c00d858c47e1d1bf321a4c653a0f8181aa8fea973f",
        "bytes": 240364
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "47961967251",
+     "runId": "47964211060",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3202,7 +3202,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "b6cfd4cbf69bd7a166222c9866832d756ac5ca1c",
+     "sourceRevision": "6b5bdba770ca61d4ff32ceac74484614d68663be",
      "sourceMemberSha256": "15ca99527b87af6d3e13ddbe9b026b6ac0607f56ab14bf37d0e7ca36e69d1180",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3250,22 +3250,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "40734e29e474eb554c4a24c9305d0ef8c8c593fe240a30dda6fcf9752b31b0a7",
+       "sha256": "57d76259a79afbd4583f899829a243ff74181cb9beb748b1e3d6d544590a5f67",
        "bytes": 231953
       },
       {
        "name": "rear.png",
-       "sha256": "8db8e5948459f20c605f13d1a03e8f922b26e393668f6fc67479a8195800c2a4",
+       "sha256": "aa90478becdc0a926a1a4b8928a6599b8d4a59d32140ab9dcffb0db08aac3690",
        "bytes": 235713
       },
       {
        "name": "side.png",
-       "sha256": "50f72beb4e46d536c55e34b565faebaf1022d3b06756d9d2555e3f16bcd782b9",
+       "sha256": "efb8c249c8ef5012a13f16ed22925fda2bee27acfd1065855619bc2c0f4a5749",
        "bytes": 231825
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "47526474731",
+     "runId": "47964211060",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -36619,6 +36619,88 @@
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
    {
+    "name": "havana_bld_fort_wall",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/havana_bld_fort_wall"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_bld_fort_wall.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": true,
+    "sourceProofSha256": "a080fa5f537c8d2014655a254e3e3a7a143e2fa9e520e0bb3bff63d48462e210",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/havana.md",
+    "portBriefSha256": "11de0ac986f336b9102d2b1781b60750895a36a5fb828f92c8377a722763ce72",
+    "modelMembers": [
+     {
+      "member": "havana_bld_fort_wall.glb",
+      "format": "GLB",
+      "bytes": 306460,
+      "sha256": "61385c207800c055650b2242350c3cdc587c0efdbb55a251a137fd97e49594f0"
+     }
+    ],
+    "sourceSha256": "61385c207800c055650b2242350c3cdc587c0efdbb55a251a137fd97e49594f0",
+    "bytes": 306460,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/castle-kit",
+    "geometry": {
+     "triangles": 1112,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "havana_bld_infirmary",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/havana_bld_infirmary"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_bld_infirmary.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": true,
+    "sourceProofSha256": "72f008250f0873261ca4d8829d7054c2d2fc62b4e52d89b8cfb64fc3294eaf50",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/havana.md",
+    "portBriefSha256": "11de0ac986f336b9102d2b1781b60750895a36a5fb828f92c8377a722763ce72",
+    "modelMembers": [
+     {
+      "member": "havana_bld_infirmary.glb",
+      "format": "GLB",
+      "bytes": 246348,
+      "sha256": "d96b29124dcb5d48c840c9315f0d920a207c28e1fc5e17d7b02f3735ef887fdd"
+     }
+    ],
+    "sourceSha256": "d96b29124dcb5d48c840c9315f0d920a207c28e1fc5e17d7b02f3735ef887fdd",
+    "bytes": 246348,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 1762,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
     "name": "havana_bld_school",
     "sceneKind": "Town",
     "targets": [
@@ -37427,13 +37509,13 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "47961967251",
+   "runId": "47964211060",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": null,
    "sceneDatasetSources": {
-    "china_house_1": "NO_CC0_DATASET_MATCH",
-    "colonial_house_1": "NO_CC0_DATASET_MATCH",
-    "creole_house_1": "NO_CC0_DATASET_MATCH"
+    "britain_house_1": "NO_CC0_DATASET_MATCH",
+    "nordic_house_1": "NO_CC0_DATASET_MATCH",
+    "stone_house_1": "NO_CC0_DATASET_MATCH"
    },
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,
