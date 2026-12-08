@@ -389,6 +389,16 @@ test('Studio Auto QA routes Mare publisher by workflow path without launching Fo
   assert.ok(qa.includes("    - cron: '*/10 * * * *'")); // Studio 상태 확인 10분 간격
   assert.match(qa,/if \[ "\$busy" -ge 1 \]; then\s+echo "STUDIO_WATCHDOG_SKIP=RUNNER_BUSY:\$busy"\s+exit 0/);
   assert.ok(qa.includes('group: studio-autoqa-dispatch-mare-essentia'));
+  // 상태별 전체 페이지에서 오래된 대기를 찾아 일반 main 검사만 10분 후 취소한다.
+  assert.match(qa,/for state in queued pending requested waiting in_progress; do/);
+  assert.ok(qa.includes('runs?status=$state&per_page=100'));
+  assert.match(qa,/jq -s '\{workflow_runs: unique_by\(\.id\)\}'/);
+  assert.ok(qa.includes('select(.head_branch == "main" and .head_sha != $head and .event == "workflow_dispatch")'));
+  assert.ok(qa.includes('select((now - (.created_at | fromdateiso8601)) >= 600)'));
+  assert.ok(qa.includes('select(.head_sha == $head or .status != "in_progress")'));
+  assert.ok(qa.includes('STUDIO_STALE_QUEUED_CANCEL_FAILED=$id'));
+  assert.ok(qa.includes('state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" --jq \'.status\')'));
+
   assert.match(qa,/assets\/naval\/\*\|[^\n]+mare-ships\.json\)\s+candidate=SHIPS ;;/);
   assert.ok(qa.includes('SHIPS) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ships.json ;;'));
   assert.ok(qa.includes('STUDIO_PUSH_DEVELOPMENT_SCOPE=$scope'));
@@ -1344,6 +1354,15 @@ check(dict(scene,sourceVisualObservation={'state':'SOURCE_VISUAL_OBSERVED_ONLY'}
 check(dict(scene,sourceProvenanceVerified=True,sourceVisualObservation={'state':'SOURCE_VISUAL_OBSERVED_ONLY'}),True)
 check(dict(scene,sourceVisualContentReview={'registrationApproved':True}),False)
 check(dict(scene,sourceVisualObservation={'state':'VISUAL_CONTENT_BLOCKED'}),False)
+blocked=dict(scene,name='incomplete_port',sceneKind='Town',derivedPortModel=True,sourceProvenanceVerified=True,requiredSubjectDetailsMissing=True)
+check(blocked,False)
+check(dict(blocked,requiredSubjectDetailsMissing=False),True)
+check(dict(blocked,derivedPortModel=False),True)
+ready=dict(blocked,name='ready_port',requiredSubjectDetailsMissing=False)
+ordered=[blocked]+animals+[ready]
+scope={'ordered':ordered,'quality':animals[:1],'retry':[blocked],'preferred':animals,'fresh':ordered,'deferred':[],'last':{},'os':os}
+exec(code,scope)
+assert scope['selected'][0] is ready and blocked not in scope['selected']
 part=dict(scene,name='regional_part',regionalAdaptationRequired=True)
 exact=dict(scene,name='exact',sourceProvenanceVerified=True)
 ordered=[part]+animals+[exact]
@@ -1364,6 +1383,7 @@ print('MARE_SCENE_PREVIEW_SELECTION=PASS')
   assert.ok(source.includes('from studio_report import health, signature, scene_visual_similarity'));
   assert.ok(source.includes('SOURCE_PREVIEW_NATIVE_IMAGE_DEPENDENCY'));
   assert.ok(source.includes('PIXEL_REFERENCE_ONLY'));
+  assert.ok(source.includes('"requiredSubjectDetailsMissing": proof.get("requiredSubjectDetailsMissing") is True'));
   assert.ok(source.includes('"referenceComparison"'));
   const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
   assert.match(workflow,/from PIL import Image, ImageStat/);
@@ -1558,7 +1578,8 @@ exec(compile(ast.Module(body=[fn],type_ignores=[]),'props','exec'))
 catalog=json.loads(Path('company-asset-library.json').read_text())['externalSources']
 for source_id, asset_id, slug, size, triangles, targets in (
     ('3dassets-balance-scale','20814','trading-post-and-barter-market-balance-scale-d04e210b',67508,1372,['Town/veracruz_trade_1','Town/veracruz_workshop_silver']),
-    ('3dassets-prickly-pear','37097','greek-island-village-and-harbour-prickly-pear-20255a64',122584,1200,['Town/veracruz_workshop_cochineal'])):
+    ('3dassets-prickly-pear','37097','greek-island-village-and-harbour-prickly-pear-20255a64',122584,1200,['Town/veracruz_workshop_cochineal']),
+    ('3dassets-sugar-cone','21770','survival-food-and-preservation-sugar-cone-ad4d829a',10000,172,['Town/havana_stall_sugar'])):
     row=next(x for x in catalog if x['id']==source_id)
     page='https://3dassets.dev/assets/'+slug
     url='https://cdn.3dassets.dev/assets/'+asset_id+'/v1/model.glb'
@@ -1587,6 +1608,41 @@ for source_id, asset_id, slug, size, triangles, targets in (
   const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
   assert.ok(code.includes('MARE_3DASSETS_ORIGINAL_HELD'));
   assert.ok(workflow.includes('MARE_3DASSETS_INVALID'));
+});
+
+test('Mare sugar cone acquisition requires a matching held stall and declared missing detail',()=>{
+  const script=String.raw`
+import ast, hashlib, json, os, sys, tempfile
+from pathlib import Path
+tree=ast.parse(Path('tools/devloop/assets_wanted.py').read_text(encoding='utf-8'))
+fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='collect_official_scene_sources')
+start=next(i for i,n in enumerate(fn.body) if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name) and n.targets[0].id=='detail_targets')
+block=compile(ast.Module(body=fn.body[start:start+2],type_ignores=[]),'sugar-demand','exec')
+with tempfile.TemporaryDirectory() as root:
+    target='havana_stall_sugar'
+    model=Path(root,'assets','inbox-hold','Town',target+'.glb')
+    model.parent.mkdir(parents=True)
+    data=b'fixture held model'
+    model.write_bytes(data)
+    digest=hashlib.sha256(data).hexdigest()
+    proof={'derived':True,'license':'CC0-1.0','requiredSubjectDetailsMissing':True,'portId':'havana','modelRole':'stall_sugar','bytes':len(data),'sourceSha256':digest,'missingRequiredDetails':['Verified sugar loaves in period paper cones'],'externalSourceCandidate':{'sourcePage':'https://3dassets.dev/assets/survival-food-and-preservation-sugar-cone-ad4d829a','source':'https://cdn.3dassets.dev/assets/21770/v1/model.glb','license':'CC0-1.0','sourceDownloaded':False}}
+    proof_path=Path(str(model)+'.license.json')
+    sys.argv=['assets_wanted.py','--source-only-report=fixture']
+    def pick(value, targets=None, blocked=None):
+        proof_path.write_text(json.dumps(value),encoding='utf-8')
+        ns={'os':os,'sys':sys,'hashlib':hashlib,'root':root,'registry':{},'scene_targets':{target:'Town'} if targets is None else targets,'blocked_paths':set(),'blocked_hashes':set() if blocked is None else blocked,'read_json':lambda p:json.loads(Path(p).read_text(encoding='utf-8'))}
+        exec(block,ns)
+        return ns['detail_targets']
+    assert pick(proof)=={'3dassets-sugar-cone':['Town/'+target]}
+    assert pick({**proof,'requiredSubjectDetailsMissing':False})=={}
+    assert pick({**proof,'sourceSha256':'0'*64})=={}
+    assert pick({**proof,'externalSourceCandidate':{**proof['externalSourceCandidate'],'source':'https://example.test/model.glb'}})=={}
+    assert pick(proof,targets={})=={}
+    assert pick(proof,blocked={digest})=={}
+    model.unlink()
+    assert pick(proof)=={}
+`;
+  execFileSync('python3',['-c',script],{stdio:'pipe'});
 });
 
 test('Mare generated wonders are held-only with pinned source evidence',()=>{

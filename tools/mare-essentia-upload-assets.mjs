@@ -3,6 +3,7 @@
 // Mare Essentia: CC0 3D 모델과 CC BY 3.0 메뉴 이미지를 기존 Open Cloud 통로로 등록한다.
 // 필요: ROBLOX_OPEN_CLOUD_API_KEY (+ ROBLOX_ROBLOSECURITY 선택). 결과는 JSON과 Luau(AssetIds)로 저장한다.
 import fs from 'node:fs/promises';
+import {existsSync} from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
@@ -334,6 +335,14 @@ if (animalReviewArg) {
              crypto.createHash('sha256').update(proofBytes).digest('hex')!==row.sourceProofSha256||
              sceneProof.derived!==true||sceneProof.license!=='CC0-1.0'||
              (sceneProof.sourceSha256||sceneProof.sha256)!==row.sourceSha256)throw Error('DERIVED_PORT_REVIEW_SOURCE_INVALID');
+          // 제작자가 명시한 필수 외형 누락은 시각 모델의 긍정 답변으로 해제하지 않는다.
+          if(sceneProof.requiredSubjectDetailsMissing===true){
+            review.state='VISUAL_IDENTITY_REPAIR_REQUIRED';
+            review.failureReason='REQUIRED_SUBJECT_DETAILS_MISSING';
+            delete row.sourceVisualContentReview;
+            console.log('MARE_DERIVED_PORT_SUBJECT_DETAILS_REQUIRED',row.name);
+            continue;
+          }
           const briefBytes=await fs.readFile(briefPath);
           if(crypto.createHash('sha256').update(briefBytes).digest('hex')!==row.portBriefSha256)
             throw Error('DERIVED_PORT_REVIEW_BRIEF_CHANGED');
@@ -2683,11 +2692,27 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         if(error.code==='ENOENT')return null;
         throw error;
       });
+      if(candidate?.derived===true&&candidate.requiredSubjectDetailsMissing===true){
+        console.log('MARE_DERIVED_PORT_SUBJECT_DETAILS_REQUIRED',kind+'/'+name);
+        continue;
+      }
       let receipt=candidate?.sourceVisualContentReview;
       if(receipt?.derivedPortModel===true){
         const bytes=await fs.readFile(source),digest=crypto.createHash('sha256').update(bytes).digest('hex');
         const existing=animalRegistry['Town/'+name];
         const alreadyRegistered=existing?.assetId&&existing.usePermissionGranted===true&&existing.sourceSha256===digest;
+        // 기존 장부가 과거 승인과 일치하더라도 최신 보류 원본의 명시적 누락은 우선한다.
+        if(!alreadyRegistered){
+          const heldProofPath=path.join(ROOT,'assets','inbox-hold','Town',sourceFileName+'.license.json');
+          const heldProof=await fs.readFile(heldProofPath,'utf8').then(JSON.parse,error=>{
+            if(error.code==='ENOENT')return null;
+            throw error;
+          });
+          if((heldProof?.sourceSha256||heldProof?.sha256)===digest&&heldProof.requiredSubjectDetailsMissing===true){
+            console.log('MARE_DERIVED_PORT_SUBJECT_DETAILS_REQUIRED',kind+'/'+name);
+            continue;
+          }
+        }
         const ledger=JSON.parse(execFileSync('git',['show','HEAD:'+ROOT+'/assets-wanted.json'],{encoding:'utf8',maxBuffer:32*1024*1024}));
         const entries=ledger.animalSourcePractice?.sceneCandidates||[];
         let approved=entries.filter(row=>row.derivedPortModel===true&&row.sourceSha256===digest&&
@@ -3787,6 +3812,20 @@ const lines = Object.entries(registry.assets).filter(([k, v]) =>
 await fs.writeFile(LUAU_OUT, '-- 자동 생성: tools/mare-essentia-upload-assets.mjs (직접 고치지 말 것)\nreturn {\n' + lines.join('\n') + (lines.length ? '\n' : '') + '}\n');
 console.log('REGISTERED_COUNT=' + Object.keys(registry.assets).length + ' FAILED_COUNT=' + failures.length
   + ' RESIDENT_REPAIR_HOLD_COUNT=' + residentRepairHoldCount);
+// [카드 그림 미등록 기록 · 2026-12-08] 승인됐고 파일도 있는데 등록 장부에 없는 카드를 매번 이름으로 남긴다(읽기만).
+// 건너뛴 이유가 로그에 없어 myth_siren 이 며칠째 빠져 있던 것을 못 찾았다. 실패 목록에 있으면 그 이유도 같이 적는다.
+if (!modelsOnly) {
+  const missingCards = [];
+  for (const k of Object.keys(cardApprovalDocument.approved || {})) {
+    if (!k.startsWith('CardArt/') || registry.assets[k]) continue;
+    const base = k.slice(8);
+    const file = ['.jpg', '.png', '.jpeg'].find(e => existsSync(path.join(ROOT, 'assets', 'cardart', base + e)));
+    if (!file) continue;
+    const why = failures.find(f => String(f).includes(k)) || '이유 기록 없음(등록기가 건너뜀)';
+    missingCards.push(base + ' [' + why + ']');
+  }
+  console.log('CARD_APPROVED_NOT_REGISTERED count=' + missingCards.length + (missingCards.length ? ' ' + missingCards.slice(0, 30).join(' | ') : ''));
+}
 if (residentRepairHoldCount) console.log('MARE_RESIDENT_REPAIR_PENDING=' + residentRepairHoldCount + '; REGISTRATION_APPROVED=false; NATIVE_QA=UNVERIFIED');
 if (!Object.keys(registry.assets).length || failures.length) {
   console.error('REGISTRATION_INCOMPLETE', failures.length, failures.slice(0, 12).join(' | '));

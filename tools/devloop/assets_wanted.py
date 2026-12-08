@@ -1739,6 +1739,7 @@ def verify_3dassets_source(data, proof, source_row):
                                    ["Town/veracruz_trade_1", "Town/veracruz_workshop_silver"]),
         "3dassets-prickly-pear": ("37097", "greek-island-village-and-harbour-prickly-pear-20255a64", 122584, 1200,
                                   ["Town/veracruz_workshop_cochineal"]),
+        "3dassets-sugar-cone": ("21770", "survival-food-and-preservation-sugar-cone-ad4d829a", 10000, 172, ["Town/havana_stall_sugar"]),
     }
     source_id = proof.get("sourceId")
     if source_id not in allowed:
@@ -1856,11 +1857,17 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
         for source_id, details in (
             ("3dassets-balance-scale", (("veracruz_trade_1", "physical merchant balance scale"), ("veracruz_workshop_silver", "Verified scale"))),
             ("3dassets-prickly-pear", (("veracruz_workshop_cochineal", "Exact nopal species"),)),
+            ("3dassets-sugar-cone", (("havana_stall_sugar", "Verified sugar loaves"),)),
         ):
             chosen = []
             for target, marker in details:
                 key = "Town/" + target
-                model_path = os.path.join(root, "assets", "town", target + ".glb")
+                # 미등록 설탕 가판대의 실제 부족 원본만 수집한다.
+                held = source_id == "3dassets-sugar-cone" and not registry.get(key, {}).get("assetId")
+                if held and scene_targets.get(target) != "Town":
+                    continue
+                folder = ("inbox-hold", "Town") if held else ("town",)
+                model_path = os.path.join(root, "assets", *folder, target + ".glb")
                 proof_path = model_path + ".license.json"
                 try:
                     if any(os.path.islink(p) or p in blocked_paths for p in (model_path, proof_path)) or not 0 < os.path.getsize(model_path) <= 20_000_000:
@@ -1868,7 +1875,16 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
                     proof = read_json(proof_path)
                     with open(model_path, "rb") as f:
                         digest = hashlib.sha256(f.read(20_000_001)).hexdigest()
-                    if (registry.get(key, {}).get("sourceSha256") == digest == proof.get("sourceSha256")
+                    candidate = proof.get("externalSourceCandidate", {})
+                    bound = (proof.get("derived") is True and proof.get("license") == "CC0-1.0"
+                             and proof.get("requiredSubjectDetailsMissing") is True
+                             and proof.get("portId") == "havana" and proof.get("modelRole") == "stall_sugar"
+                             and proof.get("bytes") == os.path.getsize(model_path)
+                             and candidate.get("sourcePage") == "https://3dassets.dev/assets/survival-food-and-preservation-sugar-cone-ad4d829a"
+                             and candidate.get("source") == "https://cdn.3dassets.dev/assets/21770/v1/model.glb"
+                             and candidate.get("license") == "CC0-1.0"
+                             and candidate.get("sourceDownloaded") is False) if held else registry.get(key, {}).get("sourceSha256") == digest
+                    if (bound and digest == proof.get("sourceSha256")
                             and digest not in blocked_hashes and any(marker.lower() in s.lower() for s in proof.get("missingRequiredDetails", []) if isinstance(s, str))):
                         chosen.append(key)
                 except (OSError, ValueError, TypeError, AttributeError):
@@ -1949,6 +1965,7 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
         for source_id, asset_id, slug, size, triangles in (
             ("3dassets-balance-scale", "20814", "trading-post-and-barter-market-balance-scale-d04e210b", 67508, 1372),
             ("3dassets-prickly-pear", "37097", "greek-island-village-and-harbour-prickly-pear-20255a64", 122584, 1200),
+            ("3dassets-sugar-cone", "21770", "survival-food-and-preservation-sugar-cone-ad4d829a", 10000, 172),
         ):
             if source_id not in detail_targets:
                 continue
@@ -3653,6 +3670,7 @@ def render_animal_review_candidates(report, out):
                 continue
             scenes.append({"name": name, "sceneKind": "Town", "targets": [key], "source": source,
                            "directModel": True, "derivedPortModel": True,
+                           "requiredSubjectDetailsMissing": proof.get("requiredSubjectDetailsMissing") is True,
                            "sourceProofSha256": hashlib.sha256(raw).hexdigest(),
                            "portBriefPath": brief_path, "portBriefSha256": hashlib.sha256(brief).hexdigest(),
                            "modelMembers": [{"member": fn, "format": "GLB", "bytes": len(data), "sha256": digest}],
@@ -3856,6 +3874,8 @@ def render_animal_review_candidates(report, out):
     selected = []
     # 기존 3개 검수 자리 중 하나는 배경 누락/재시도 후보에 보장한다.
     pending_scenes = [row for row in ordered if row.get("sceneKind") and
+                      # 필수 외형 누락은 보류 장부에 남기되 기존 검수 자리를 소모하지 않는다.
+                      not (row.get("derivedPortModel") is True and row.get("requiredSubjectDetailsMissing") is True) and
                       row.get("sourceVisualContentReview", {}).get("registrationApproved") is not True and
                       row.get("sourceVisualObservation", {}).get("state") not in
                       ("VISUAL_CONTENT_BLOCKED", "VISUAL_IDENTITY_REPAIR_REQUIRED") and

@@ -8,7 +8,16 @@ const py = fs.readFileSync('tools/devloop/dropbox_inbox.py', 'utf8');
 test('기존 등록 워크플로의 한 단계로 연결', () => {
   assert.match(wf, /name: Import all Dropbox inbox assets \(auto-checked\)/);
   assert.match(wf, /python3 tools\/devloop\/dropbox_inbox\.py/);
-  assert.match(wf, /github\.event_name == 'schedule' \|\| github\.event_name == 'repository_dispatch'/, '수동 재실행에서는 다시 돌지 않음');
+  assert.match(wf, /github\.event_name == 'schedule' \|\| github\.event_name == 'repository_dispatch'/, '기존 정기·알림 인입 유지');
+  // 일반 수동 등록 최초 요청만 정식 인입에 포함한다. 재실행·특수 등록·게시 실행은 기존 범위 유지.
+  const normal = "(github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.studio_regrant != true && inputs.studio_reregister != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.animal_preview != true && inputs.publish_after_register != true)";
+  for (const step of ['Create scoped Dropbox intake app token', 'Import all Dropbox inbox assets (auto-checked)']) {
+    const at = wf.indexOf('name: ' + step);
+    assert.ok(at >= 0);
+    const guard = wf.slice(at).match(/^name:[^\n]*\n(?:[^\n]*\n)*?        if: ([^\n]+)/)?.[1];
+    assert.ok(guard?.includes(normal), step);
+    assert.ok(guard?.includes("(github.event_name == 'workflow_dispatch' && inputs.scheduled_recovery == true)"), step);
+  }
   assert.match(wf, /gh workflow run owner-mare-essentia-assets\.yml --repo "\$repo" --ref main/);
   assert.match(wf, /git push -q origin "HEAD:refs\/heads\/\$branch"/, '후보 브랜치로만 push');
   assert.doesNotMatch(wf, /git push -q origin HEAD:main/, 'main 직접 push 금지');
@@ -524,9 +533,53 @@ test('Mare derived port refreshes only the latest committed matching receipt', a
     ['changed source',x=>x.data.set(held,Buffer.from('changed'))],
     ['uncommitted proof',x=>x.committed.set(held+'.license.json',Buffer.from('changed'))],
     ['changed metadata',x=>x.data.set(source+'.license.json',Buffer.from(JSON.stringify({...candidate,author:'changed'})))],
+    ['incomplete candidate',x=>x.data.set(source+'.license.json',Buffer.from(JSON.stringify({...candidate,requiredSubjectDetailsMissing:true})))],
+    ['incomplete held source despite matching old receipt',x=>{
+      const heldRaw=Buffer.from(JSON.stringify({...original,requiredSubjectDetailsMissing:true}));
+      x.data.set(held+'.license.json',heldRaw);x.committed.set(held+'.license.json',heldRaw);
+      x.rows[0].sourceVisualContentReview=stale;
+    }],
     ['blocked hash',x=>x.blocked.add(digest)],
     ['other registered hash',x=>x.registry[key]={assetId:'123',sourceSha256:'0'.repeat(64)}],
   ]){
     const failed=await run(change);assert.equal(failed.result,null,label);assert.deepEqual(failed.writes,[],label);
   }
+});
+
+
+test('필수 외형 누락 항구 모델은 전송만 허용하고 시각 승인 및 등록을 보류한다',()=>{
+  const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  const start=uploader.indexOf('          if(sceneProof.requiredSubjectDetailsMissing===true){');
+  const end=uploader.indexOf('          const briefBytes=',start);
+  assert.ok(start>=0&&end>start);
+  const run=new Function('sceneProof','review','row','console',
+    'for(const once of [0]){'+uploader.slice(start,end)+'return true;}return false;');
+  const review={},row={name:'fixture',sourceVisualContentReview:{registrationApproved:true}};
+  assert.equal(run({requiredSubjectDetailsMissing:true},review,row,{log(){}}),false);
+  assert.equal(review.state,'VISUAL_IDENTITY_REPAIR_REQUIRED');
+  assert.equal(review.failureReason,'REQUIRED_SUBJECT_DETAILS_MISSING');
+  assert.equal(row.sourceVisualContentReview,undefined);
+  assert.equal(run({}, {}, {name:'complete'}, {log(){}}),true);
+  const script=String.raw`
+import ast
+from pathlib import Path
+source=Path("tools/devloop/dropbox_inbox.py").read_text(encoding="utf-8")
+tree=ast.parse(source)
+func=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="check_model_proof")
+outer=next(n for n in func.body if isinstance(n,ast.Try))
+index=next(i for i,n in enumerate(outer.body) if isinstance(n,ast.If) and ast.unparse(n.test)=="transfer_only and scenery")
+gate=outer.body[index:index+2]
+assert len(gate)==2 and isinstance(gate[1],ast.If)
+wrapper=ast.parse("def check(transfer_only, scenery, proof):\n    pass\n")
+wrapper.body[0].body=gate+[ast.Return(value=ast.Constant(None))]
+ns={}
+exec(compile(ast.fix_missing_locations(wrapper),"<subject-hold>","exec"),ns)
+proof={"requiredSubjectDetailsMissing":True}
+assert ns["check"](True,True,proof)==(proof,None)
+assert ns["check"](False,True,proof)==(proof,"MODEL_REQUIRED_SUBJECT_DETAILS_MISSING")
+assert ns["check"](False,True,{}) is None
+assert ns["check"](False,False,proof) is None
+`;
+  const result=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:15000});
+  assert.equal(result.status,0,result.stderr);
 });
