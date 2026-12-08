@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "author": "Kenney; Tim Steer / The Base Mesh; M3-org; Jaewoon Games (registered-source adaptation)",
+  "author": "Kenney; Tim Steer / The Base Mesh; M3-org; Jaewoon Games (registered-source adaptation); registered Kenney timber and The Base Mesh cartwheel adaptation",
   "license": "CC0-1.0",
   "commercialUseAllowed": true,
   "assetType": "Model",
@@ -62,22 +62,49 @@
       "author": "Tim Steer / The Base Mesh; glTF conversion M3-org",
       "license": "CC0-1.0",
       "provenanceFile": "roblox-games/mare-essentia/assets/town/london-saw-horse-source.glb.license.json"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london-cartwheel-source.glb",
+      "sha256": "da0490ceb3241f21301b461fded9f9e3f4b8796c223a98b83c853035d2d0a7c5",
+      "gitBlobSha1": "70cc579f1470e2bc6b5363f96afa5e9bba72dba8",
+      "assetId": "118918766420084",
+      "originalUrl": "https://github.com/M3-org/base-meshes/blob/2b944200d24c8a7caf698257a3047619d3ab9268/models/cartwheel/cartwheel.glb",
+      "license": "CC0-1.0",
+      "author": "Tim Steer / The Base Mesh; M3-org"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_wood_pole_01.glb",
+      "sha256": "dee33564a0429cae6208152490385e1aaebe113f17721670f18ea953ffb45ca8",
+      "gitBlobSha1": "6cc33bb91194ae55f152f75dd63c181e4da8ced2",
+      "assetId": "92047038693115",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/cargo/wood-plank-a.glb",
+      "sha256": "cf6f3f72f0359bb926b6d7c060dae2cfbcf772f0ac0551963d64cf97736cbc52",
+      "gitBlobSha1": "8f73d4ea384131b986ef1c5b9143e9b843bc9ecd",
+      "assetId": "79087208324933",
+      "originalUrl": "https://github.com/hans1177/jaewoon-games/blob/main/roblox-games/mare-essentia/assets/SOURCES.md",
+      "license": "CC0-1.0",
+      "author": "Existing CC0 cargo wood plank"
     }
   ],
-  "modification": "Stage-three long narrow ropewalk, six pitched roof bays replacing parapets, alternating timber and shutter back wall, open seven-column gallery and five existing stock benches retained, two real twisted-rope source workpieces along the bench row. Original mesh and material data retained; no fabricated rope twisting machine. No claim of exact historical replica. Added four supports adapted from the registered CC0 saw horse, between the existing bench stations along both rope workpieces. Ground alignment, rope lower bound/support upper bound agreement and conservative clearance against existing structural triangles checked. Original binary geometry and UV retained; wood tint adapted. Not a twisting machine, actual rope contact and motion remain unverified.",
-  "sha256": "083408996464df9c4d7fe7df9e9794196d4614453ae99aeadb8894f5a1be9595",
-  "sourceSha256": "083408996464df9c4d7fe7df9e9794196d4614453ae99aeadb8894f5a1be9595",
-  "bytes": 226644,
-  "sourceSizeBytes": 226644,
-  "triangles": 5826,
-  "sceneTriangles": 5826,
+  "modification": "Stage-three long narrow ropewalk, six pitched roof bays replacing parapets, alternating timber and shutter back wall, open seven-column gallery and five existing stock benches retained, two real twisted-rope source workpieces along the bench row. Original mesh and material data retained; no fabricated rope twisting machine. No claim of exact historical replica. Added four supports adapted from the registered CC0 saw horse, between the existing bench stations along both rope workpieces. Ground alignment, rope lower bound/support upper bound agreement and conservative clearance against existing structural triangles checked. Original binary geometry and UV retained; wood tint adapted. Not a twisting machine, actual rope contact and motion remain unverified. Added a source-derived hand-crank assembly: wooden drive wheel, square timber axle, offset handle, two bearing crossbars, four posts and two base sills. Wheel and axle share a Z-axis preview rotation, 9 quaternion keys over 8 seconds. Original geometry and image buffers retained. Functional rope twist, historical exactness, physical contact, sweep collision and native animation are not verified.",
+  "sha256": "4dbe0bb821f3ae07e0a805a8c517a8a0ec94dd618977c61f36b92998efc777f8",
+  "sourceSha256": "4dbe0bb821f3ae07e0a805a8c517a8a0ec94dd618977c61f36b92998efc777f8",
+  "bytes": 287600,
+  "sourceSizeBytes": 287600,
+  "triangles": 6774,
+  "sceneTriangles": 6774,
   "portId": "havana",
   "modelRole": "ropewalk",
   "stage": 3,
   "historicalReplicaClaim": false,
   "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
   "nativeVisualQa": "UNVERIFIED",
-  "sourceRevision": "62b56f0810171599d14aa1cfb2ed1b1eb62e3815",
+  "sourceRevision": "e7e59eef0ae5c7b6701bcc10c552f582bd59842b",
   "sourceUniverseId": "10775310508",
   "staticBounds": {
     "min": [
@@ -91,12 +118,18 @@
       7.665
     ]
   },
-  "validation": "GLB_HEADER_FINITE_VERTEX_INDEX_BOUNDS_TRIANGLE_COUNT_SOURCE_HASH_STATIC_SUPPORT_CLEARANCE_CHECKED",
+  "validation": "SOURCE_SHA256_AND_REGISTERED_RIGHTS_VERIFIED; GLB_HEADER_FINITE_VERTEX_INDEX_BUFFER_BOUNDS_TRIANGLE_COUNT_HIERARCHY_CHECKED; ORIGINAL_BINARY_PREFIX_UNCHANGED; PREVIEW_ROTATION_KEYS_ONLY",
   "missingRequiredDetails": [
-    "Exact Caribbean roof and historical ropewalk fit, verified rope twisting machine and working motion, actual rope/support contact and material, PBR/visual/collision/mobile/runtime/registration"
+    "Historical Caribbean ropewalk fit; actual rope twisting action and rope/support/axle contact; full rotating sweep collision; PBR/visual/native animation/mobile/runtime/registration"
   ],
   "visualQualityApproved": false,
   "historicalFitVerified": false,
-  "sourceGitBlobSha1": "06c16fa106f2d274a767a58416d5ffc80120c7bb",
-  "previousCandidateSha256": "5a9d83c28b6a0ae3c7fe642899d32ed81a49e6500739cf8f1734ccb63ae31935"
+  "sourceGitBlobSha1": "d0d0cdc5b5bb5fa109e02454edf74a71aca4ab9f",
+  "previousCandidateSha256": "083408996464df9c4d7fe7df9e9794196d4614453ae99aeadb8894f5a1be9595",
+  "sourcePreviewAnimation": {
+    "name": "Ropewalk_crank_source_preview_8s",
+    "keys": 9,
+    "durationSeconds": 8,
+    "nativeRuntimeVerified": false
+  }
 }
