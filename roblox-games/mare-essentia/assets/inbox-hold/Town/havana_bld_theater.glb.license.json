@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games (architectural adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_theater.glb",
+      "sha256": "bd17003f0b3241375a45ffa45a5f864b02c234cbe5fd027239793db89205c2ea",
+      "gitBlobSha1": "567eb5618f0123f30a8071db4fe068513c0a4085",
+      "assetId": "128777329747451",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney; Jaewoon Games",
+      "license": "CC0-1.0",
+      "provenanceFile": "roblox-games/mare-essentia/assets/town/veracruz_bld_theater.glb.license.json"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/opera-curtain-double-source.glb",
+      "sha256": "3e1c17ee803414382470f1316825005ba4808f5c665602f8223880b1578f76b9",
+      "gitBlobSha1": "79b0746d5c6ddfdce86dcdcca25fe71b388d091c",
+      "assetId": "112832947844103",
+      "originalUrl": "https://raw.githubusercontent.com/trebeljahr/quaternius-showcase/0128ca510d653bb04d6d1e4885bd8890b5050b4f/public/glb/house_interior_pack/Curtains_Double.glb",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "provenanceFile": "roblox-games/mare-essentia/assets/town/opera-curtain-double-source.glb.license.json"
+    }
+  ],
+  "modification": "Close stage roof pillar and stage step boundary gaps, widen center audience aisle by 0.4 source units, move eleven existing gallery rail sections inward, warm terrace material tint. Preserve five arches, eight audience benches, raised stage, banners, galleries and original binary mesh/UV/textures. Add registered CC0 Quaternius double curtain as rear-stage backdrop, preserving all previous geometry, UVs and textures; tint cloth burgundy. Static curtain vertices and index bounds verified, no runtime collision or visual claim.",
+  "sha256": "804c868fb447a5e3cb8b6d288ef26d2285dd72a08cb4e1c7c16b525cbb91f051",
+  "sourceSha256": "804c868fb447a5e3cb8b6d288ef26d2285dd72a08cb4e1c7c16b525cbb91f051",
+  "sourceGitBlobSha1": "51f2a3fe85fd21a768f1706233ed3cf68443cc9f",
+  "bytes": 298672,
+  "sourceSizeBytes": 298672,
+  "triangles": 8062,
+  "sceneTriangles": 8062,
+  "portId": "havana",
+  "modelRole": "theater",
+  "stage": 4,
+  "sourceRevision": "edefde138aabe196ba592796fd183f96483b9670",
+  "sourceUniverseId": "10775310508",
+  "staticBounds": {
+    "min": [
+      -9.899999684704623,
+      -4.291534438927158e-8,
+      -10.9
+    ],
+    "max": [
+      9.2,
+      7.7299999999999995,
+      10.2
+    ]
+  },
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "validation": "GLB_HEADER_SOURCE_SHA256_ALL_ACTIVE_POSITION_INDEX_BOUNDS_TRIANGLE_COUNT_CHECKED",
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Verify backdrop visual and historical fit, actual roof support, gallery stairs and traversal, PBR, native visual, collision and mobile runtime."
+  ],
+  "previousCandidateSha256": "4231f798c3ad3f085b5e07ee873b6198ac97d989ecc1851f15965c42ec2c15b4"
+}

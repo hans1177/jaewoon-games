@@ -389,6 +389,16 @@ test('Studio Auto QA routes Mare publisher by workflow path without launching Fo
   assert.ok(qa.includes("    - cron: '*/10 * * * *'")); // Studio 상태 확인 10분 간격
   assert.match(qa,/if \[ "\$busy" -ge 1 \]; then\s+echo "STUDIO_WATCHDOG_SKIP=RUNNER_BUSY:\$busy"\s+exit 0/);
   assert.ok(qa.includes('group: studio-autoqa-dispatch-mare-essentia'));
+  // 상태별 전체 페이지에서 오래된 대기를 찾아 일반 main 검사만 10분 후 취소한다.
+  assert.match(qa,/for state in queued pending requested waiting in_progress; do/);
+  assert.ok(qa.includes('runs?status=$state&per_page=100'));
+  assert.match(qa,/jq -s '\{workflow_runs: unique_by\(\.id\)\}'/);
+  assert.ok(qa.includes('select(.head_branch == "main" and .head_sha != $head and .event == "workflow_dispatch")'));
+  assert.ok(qa.includes('select((now - (.created_at | fromdateiso8601)) >= 600)'));
+  assert.ok(qa.includes('select(.head_sha == $head or .status != "in_progress")'));
+  assert.ok(qa.includes('STUDIO_STALE_QUEUED_CANCEL_FAILED=$id'));
+  assert.ok(qa.includes('state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" --jq \'.status\')'));
+
   assert.match(qa,/assets\/naval\/\*\|[^\n]+mare-ships\.json\)\s+candidate=SHIPS ;;/);
   assert.ok(qa.includes('SHIPS) script=roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ships.json ;;'));
   assert.ok(qa.includes('STUDIO_PUSH_DEVELOPMENT_SCOPE=$scope'));
@@ -1344,6 +1354,15 @@ check(dict(scene,sourceVisualObservation={'state':'SOURCE_VISUAL_OBSERVED_ONLY'}
 check(dict(scene,sourceProvenanceVerified=True,sourceVisualObservation={'state':'SOURCE_VISUAL_OBSERVED_ONLY'}),True)
 check(dict(scene,sourceVisualContentReview={'registrationApproved':True}),False)
 check(dict(scene,sourceVisualObservation={'state':'VISUAL_CONTENT_BLOCKED'}),False)
+blocked=dict(scene,name='incomplete_port',sceneKind='Town',derivedPortModel=True,sourceProvenanceVerified=True,requiredSubjectDetailsMissing=True)
+check(blocked,False)
+check(dict(blocked,requiredSubjectDetailsMissing=False),True)
+check(dict(blocked,derivedPortModel=False),True)
+ready=dict(blocked,name='ready_port',requiredSubjectDetailsMissing=False)
+ordered=[blocked]+animals+[ready]
+scope={'ordered':ordered,'quality':animals[:1],'retry':[blocked],'preferred':animals,'fresh':ordered,'deferred':[],'last':{},'os':os}
+exec(code,scope)
+assert scope['selected'][0] is ready and blocked not in scope['selected']
 part=dict(scene,name='regional_part',regionalAdaptationRequired=True)
 exact=dict(scene,name='exact',sourceProvenanceVerified=True)
 ordered=[part]+animals+[exact]
@@ -1364,6 +1383,7 @@ print('MARE_SCENE_PREVIEW_SELECTION=PASS')
   assert.ok(source.includes('from studio_report import health, signature, scene_visual_similarity'));
   assert.ok(source.includes('SOURCE_PREVIEW_NATIVE_IMAGE_DEPENDENCY'));
   assert.ok(source.includes('PIXEL_REFERENCE_ONLY'));
+  assert.ok(source.includes('"requiredSubjectDetailsMissing": proof.get("requiredSubjectDetailsMissing") is True'));
   assert.ok(source.includes('"referenceComparison"'));
   const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
   assert.match(workflow,/from PIL import Image, ImageStat/);

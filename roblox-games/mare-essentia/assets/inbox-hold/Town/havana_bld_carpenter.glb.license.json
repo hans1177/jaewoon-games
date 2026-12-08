@@ -25,16 +25,26 @@
       "originalUrl": "https://kenney.nl/assets/nature-kit",
       "license": "CC0-1.0",
       "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london-saw-horse-source.glb",
+      "sha256": "6f1f5b63244038ef769c8582f5eef1544cc0bd204e18718fc1e532505d5d4e88",
+      "gitBlobSha1": "1328ce415b6b6ad9b572ac6f94e2028bd3593a79",
+      "assetId": "89359324537251",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/saw_horse/saw_horse.glb",
+      "author": "Tim Steer / The Base Mesh; glTF conversion M3-org",
+      "license": "CC0-1.0",
+      "provenanceFile": "roblox-games/mare-essentia/assets/town/london-saw-horse-source.glb.license.json"
     }
   ],
-  "modification": "Reproportioned the existing sawmill and separated its covered side workspace; added two actual log stacks behind the shop, corrected derived wood metallic factor to zero, centered on the ground. Source mesh, UV and other material data preserved. Exact Caribbean architecture not verified. Sawhorse and local shutters remain missing.",
-  "sha256": "402fa4233b846fcead8b59b602f0894921fed5f7aec8d73a3bf33109f90fe048",
-  "sourceSha256": "402fa4233b846fcead8b59b602f0894921fed5f7aec8d73a3bf33109f90fe048",
-  "sourceGitBlobSha1": "1c1ab7ada0153797fa1a43c736fd25811b89f92f",
-  "bytes": 370360,
-  "sourceSizeBytes": 370360,
-  "triangles": 5401,
-  "sceneTriangles": 5401,
+  "modification": "Reproportioned the existing sawmill and separated its covered side workspace; added two actual log stacks behind the shop, corrected derived wood metallic factor to zero, centered on the ground. Source mesh, UV and other material data preserved. Exact Caribbean architecture not verified. Sawhorse and local shutters remain missing. Added registered CC0 saw horse below the existing side canopy, with warm nonmetallic wood tint. Source node transforms, original indexed geometry and UV retained; aligned to ground and checked conservative triangle bounding box clearance.",
+  "sha256": "759f6bef2fd6ff1a0572ae4c9ccc0742d90dab52a7b33f458cfe29b88e327947",
+  "sourceSha256": "759f6bef2fd6ff1a0572ae4c9ccc0742d90dab52a7b33f458cfe29b88e327947",
+  "sourceGitBlobSha1": "f283f2f2162bf73314b4cbdeb8f099540a08ccc2",
+  "bytes": 381388,
+  "sourceSizeBytes": 381388,
+  "triangles": 5549,
+  "sceneTriangles": 5549,
   "staticBounds": {
     "min": [
       -6.768809643015266,
@@ -50,16 +60,17 @@
   "portId": "havana",
   "modelRole": "carpenter",
   "stage": 2,
-  "sourceRevision": "70a8f076aaa63426333b939c5fbfb664255afe78",
+  "sourceRevision": "88853664e62ac98d5c5f9a0251e8158f8cf2183c",
   "sourceUniverseId": "10775310508",
   "requiredSubjectDetailsMissing": true,
   "missingRequiredDetails": [
-    "Verified sawhorse; Caribbean hipped roof, local veranda/shutters, period fit; PBR, visual/collision and mobile runtime"
+    "Caribbean hipped roof, local veranda/shutters, period fit; PBR, visual/collision and mobile runtime"
   ],
   "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
-  "validation": "GLB_HEADER_FINITE_VERTEX_INDEX_BOUNDS_TRIANGLE_COUNT_SOURCE_HASH_CHECKED",
+  "validation": "GLB_HEADER_FINITE_VERTEX_INDEX_BOUNDS_TRIANGLE_COUNT_SOURCE_HASH_STATIC_CLEARANCE_CHECKED",
   "visualQualityApproved": false,
   "historicalFitVerified": false,
   "actualRobloxRuntimeVerified": false,
-  "gameBindingApproved": false
+  "gameBindingApproved": false,
+  "previousCandidateSha256": "402fa4233b846fcead8b59b602f0894921fed5f7aec8d73a3bf33109f90fe048"
 }
