@@ -63,11 +63,11 @@
       "author": "Tim Steer / The Base Mesh; glTF conversion M3-org"
     }
   ],
-  "modification": "Incomplete sugar boiling house shell candidate: widened apron, removed front wall and parapets, open three-post processing bay, retained shutter and masonry meshes, taller existing chimney, added pitched roof. Original UV and textures retained. No generic replacement for the cane crusher or sugar boiling pan; no claim of exact historical fit. Added five original registered timber wall panels replacing solid walls, preserving shutter bay; staged three wooden cargo crates and two closed wooden barrels outside clear central loading path. No sugar content claim. Added five separate split firewood logs from registered CC0 original, stacked horizontally in the side fuel storage area away from the front loading path; preserved indexed geometry and adapted the wood material. Not a cane crusher or boiling pan; both remain missing. Owner specifically directed original manufacture of the missing cane press and boiling pan on 2026-12-08. Added custom indexed three vertical fluted rollers, axle bearings, mortised frame, drive lever, feed trough, thick-wall hollow copper pan and open masonry firebox. Existing original source geometry, texture and log placement preserved. This is a held source candidate, not a claim of external source or registration approval.",
-  "sha256": "ffab3c9885caac1214ca4e0f5541fbc9dd86f3b105c8ef0521fb85cf2027199b",
-  "sourceSha256": "ffab3c9885caac1214ca4e0f5541fbc9dd86f3b105c8ef0521fb85cf2027199b",
-  "bytes": 504436,
-  "sourceSizeBytes": 504436,
+  "modification": "Incomplete sugar boiling house shell candidate: widened apron, removed front wall and parapets, open three-post processing bay, retained shutter and masonry meshes, taller existing chimney, added pitched roof. Original UV and textures retained. No generic replacement for the cane crusher or sugar boiling pan; no claim of exact historical fit. Added five original registered timber wall panels replacing solid walls, preserving shutter bay; staged three wooden cargo crates and two closed wooden barrels outside clear central loading path. No sugar content claim. Added five separate split firewood logs from registered CC0 original, stacked horizontally in the side fuel storage area away from the front loading path; preserved indexed geometry and adapted the wood material. Not a cane crusher or boiling pan; both remain missing. Owner specifically directed original manufacture of the missing cane press and boiling pan on 2026-12-08. Added custom indexed three vertical fluted rollers, axle bearings, mortised frame, drive lever, feed trough, thick-wall hollow copper pan and open masonry firebox. Existing original source geometry, texture and log placement preserved. This is a held source candidate, not a claim of external source or registration approval. Repositioned existing cane feed trough: 25% length scale, corrected downhill orientation toward the rollers, rear lower edge aligned to press bed top, rear side edges checked against roller bounds. All original binary geometry, materials, texture and provenance unchanged. Static clearance only; load bearing, historical correctness and operational motion remain unverified.",
+  "sha256": "515da9e30283b4e44b862d9bfbc513aa75075bc15c782566c6b5dacf102c2ade",
+  "sourceSha256": "515da9e30283b4e44b862d9bfbc513aa75075bc15c782566c6b5dacf102c2ade",
+  "bytes": 504548,
+  "sourceSizeBytes": 504548,
   "triangles": 5404,
   "sceneTriangles": 5404,
   "portId": "havana",
@@ -76,9 +76,9 @@
   "historicalReplicaClaim": false,
   "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
   "nativeVisualQa": "UNVERIFIED",
-  "sourceRevision": "c8710f76ecfa8f27149ad1fb7ca7cf0dc8047ae4",
+  "sourceRevision": "96720ac01c2c6552c7e7858d2322f2785222cd92",
   "sourceUniverseId": "10775310508",
-  "validation": "GLB_HEADER_FINITE_VERTEX_INDEX_BOUNDS_TRIANGLE_BUDGET_SOURCE_HASH_VERIFIED",
+  "validation": "GLB_HEADER_FINITE_INDEXED_VERTEX_BOUNDS_FEED_TROUGH_SLOPE_BED_REAR_EDGE_AND_ROLLER_CLEARANCE_TRIANGLE_BUDGET_VERIFIED",
   "requiredSubjectDetailsMissing": true,
   "missingRequiredDetails": [
     "Original cane press and copper pan candidate geometry present; verify regional historical construction, cane crop, hipped roof, UV/PBR finish, collision and Studio/mobile visual/runtime before registration. Original component policy/rights review required."
@@ -86,8 +86,8 @@
   "historicalReference": "https://slaveryandremembrance.org/collections/object/index.cfm?id=OB0248&lang=spa",
   "visualQualityApproved": false,
   "historicalFitVerified": false,
-  "sourceGitBlobSha1": "8cf53cc35302a7cd263552f548b29b18ace9ac2e",
-  "previousCandidateSha256": "3dd6f099b108bf2666b391f02867660cac4efb879e8ab27beb9b7ecad1b01e51",
+  "sourceGitBlobSha1": "602c83f2c405805fd28f56c2a6b315e9c72a2842",
+  "previousCandidateSha256": "ffab3c9885caac1214ca4e0f5541fbc9dd86f3b105c8ef0521fb85cf2027199b",
   "staticBounds": {
     "min": [
       -9.360000000000001,
