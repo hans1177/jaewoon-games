@@ -144,9 +144,9 @@
       "lastSha": "527deb97363625de97d6aa5c90361d64dd206991"
     },
     "mare-essentia:poselab": {
-      "lastAt": 1796638310419,
+      "lastAt": 1796727892202,
       "pending": true,
-      "lastSha": "97cefab12a05a722d5e05d9d67a716228b23f039"
+      "lastSha": "5f6a4a53d2e3a625b2509680ee978317ddc8e8d3"
     },
     "mare-essentia:holes": {
       "lastAt": 1796645467725,
@@ -155,8 +155,12 @@
     },
     "mare-essentia:facilities": {
       "lastAt": 1796727099208,
-      "pending": true,
-      "lastSha": "3a6f0ee610d447d19e33b462fe382060a9738cbf"
+      "pending": false,
+      "lastSha": "3a6f0ee610d447d19e33b462fe382060a9738cbf",
+      "runs": 1,
+      "ema": 0.65,
+      "failStreak": 1,
+      "lastResult": "FAILED"
     },
     "mare-essentia:ships": {
       "lastAt": 1795969604603,
@@ -180,7 +184,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:47284993138:d20ebae916a188a9f23c29acedc3bd42d6295890"
+    "mare-essentia": "studio:48043996022:3a6f0ee610d447d19e33b462fe382060a9738cbf"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -308,16 +312,15 @@
       "id": "card-ui-issues",
       "kind": "ui",
       "task": "cards",
-      "text": "카드 화면 글자 잘림/겹침: deck(1048x380): CUT[999997749] box=76x20 text=80x16 | deck(1048x380): CUT[999997749] box=76x20 text=80x16 | deck(1048x380): CUT[999997749] box=76x20 text=80x16",
+      "text": "카드 화면 글자 잘림/겹침: deck(1048x380): OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >] | deck(1048x380): OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >] | deck(1048x380): OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:card-ui-issues",
       "firstAt": 1795899298506,
-      "lastAt": 1795906624821,
-      "seen": 2
+      "lastAt": 1796727892201,
+      "seen": 3
     }
   },
   "history": [
-    "mare-essentia:cards",
     "mare-essentia:facilities",
     "mare-essentia:poselab",
     "mare-essentia:holes",
@@ -328,10 +331,11 @@
     "mare-essentia:holes",
     "mare-essentia:health",
     "mare-essentia:cards",
-    "mare-essentia:facilities"
+    "mare-essentia:facilities",
+    "mare-essentia:poselab"
   ],
-  "lastDispatchAt": 1796727099208,
-  "lastDecisionAt": 1796727099208,
+  "lastDispatchAt": 1796727892202,
+  "lastDecisionAt": 1796727892202,
   "syncRecoveries": {},
   "manualRequestId": 7352790744,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
