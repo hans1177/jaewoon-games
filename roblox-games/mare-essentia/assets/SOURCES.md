@@ -3056,3 +3056,4 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `town/` | veracruz_construction_stages_2.glb | Registered construction asset authors; Jaewoon Games (registered-source adaptation) · CC0-1.0 | https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb |
 | `town/` | veracruz_construction_stages_3.glb | Registered construction asset authors; Jaewoon Games (registered-source adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
 | `town/` | veracruz_construction_stages_4.glb | Registered construction asset authors; Jaewoon Games (registered-source adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
+| `town/` | havana_bld_ropewalk.glb | Kenney; Tim Steer / The Base Mesh; M3-org; Jaewoon Games (registered-source adaptation) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
