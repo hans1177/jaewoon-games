@@ -59,18 +59,18 @@
       "provenanceFile": "roblox-games/mare-essentia/assets/town/london-finger-post-sign-01-source.glb.license.json"
     }
   ],
-  "modification": "Deepen three balcony decks and align nine railing sections with deck bounds; shift three work stations away from street entrance; vary warm roof material factors. Preserve three workshop bays, original arches, shutters, doors, benches, counter and binary geometry/UV/textures. Added a registered CC0 carpentry saw horse to the back-left of the central bay, preserving previous nodes/meshes/UV/textures; actual vertex floor contact and counter/wall clearance checked. Added registered CC0 chisel horizontally on existing saw horse; original binary buffers retained and actual transformed vertex bounds fit top support. Added registered CC0 wooden mallet beside the chisel on the same saw horse, with nonmetallic warm wood material and original source geometry/UV retained. Transformed vertex bounds fit the top rail and do not intersect chisel bounds. Adapted 20 indexed signboard triangles from the registered CC0 finger-post original (removed post), mounted three painted boards at balcony front rail bounds. Existing registered-source hammer and saw horse geometry reused as contrasting relief emblems (single hammer, saw horse, crossed hammers). No new freehand geometry, no text. Existing meshes, buffers and props preserved. Static emblem bounds and 8k scene triangle budget checked; visual legibility and physical attachment remain unverified. Centered three existing painted signboards on their balcony rails, enlarged sign heights by 16% and existing relief emblems by 15%; recentered emblems, aligned backing faces using actual indexed transformed vertex bounds and preserved edge clearance. Original binary chunk, materials, geometry, UV and source links unchanged. Static bounding-box alignment only, not visual legibility or runtime attachment proof.",
-  "sha256": "9e983c69684f3c81514a07e5e837590548516da45b21d694f1d0023c4b527258",
-  "sourceSha256": "9e983c69684f3c81514a07e5e837590548516da45b21d694f1d0023c4b527258",
-  "sourceGitBlobSha1": "17fd8696df624b1b2920565adffe14da0d9ce2b2",
+  "modification": "Deepen three balcony decks and align nine railing sections with deck bounds; shift three work stations away from street entrance; vary warm roof material factors. Preserve three workshop bays, original arches, shutters, doors, benches, counter and binary geometry/UV/textures. Added a registered CC0 carpentry saw horse to the back-left of the central bay, preserving previous nodes/meshes/UV/textures; actual vertex floor contact and counter/wall clearance checked. Added registered CC0 chisel horizontally on existing saw horse; original binary buffers retained and actual transformed vertex bounds fit top support. Added registered CC0 wooden mallet beside the chisel on the same saw horse, with nonmetallic warm wood material and original source geometry/UV retained. Transformed vertex bounds fit the top rail and do not intersect chisel bounds. Adapted 20 indexed signboard triangles from the registered CC0 finger-post original (removed post), mounted three painted boards at balcony front rail bounds. Existing registered-source hammer and saw horse geometry reused as contrasting relief emblems (single hammer, saw horse, crossed hammers). No new freehand geometry, no text. Existing meshes, buffers and props preserved. Static emblem bounds and 8k scene triangle budget checked; visual legibility and physical attachment remain unverified. Centered three existing painted signboards on their balcony rails, enlarged sign heights by 16% and existing relief emblems by 15%; recentered emblems, aligned backing faces using actual indexed transformed vertex bounds and preserved edge clearance. Original binary chunk, materials, geometry, UV and source links unchanged. Static bounding-box alignment only, not visual legibility or runtime attachment proof. Removed 48 exactly zero-area instanced triangles from existing shutter and door meshes. All valid indexed faces, node transforms, materials, UVs and previously aligned signs retained. Scene triangle count 7840. No new visual or runtime approval claimed.",
+  "sha256": "3902d9a84c0d8f0a0b6507fad7b3df134bdeb2d587ce22c09dc18800d4e482a4",
+  "sourceSha256": "3902d9a84c0d8f0a0b6507fad7b3df134bdeb2d587ce22c09dc18800d4e482a4",
+  "sourceGitBlobSha1": "97e4fc30d1a7fa598d9e94c2906e0cdea780c526",
   "bytes": 274988,
   "sourceSizeBytes": 274988,
-  "triangles": 7888,
-  "sceneTriangles": 7888,
+  "triangles": 7840,
+  "sceneTriangles": 7840,
   "portId": "havana",
   "modelRole": "guild_row",
   "stage": 4,
-  "sourceRevision": "6a096dad97e0148d884a6ebf5bbc262437f64cfa",
+  "sourceRevision": "e7e59eef0ae5c7b6701bcc10c552f582bd59842b",
   "sourceUniverseId": "10775310508",
   "staticBounds": {
     "min": [
@@ -85,7 +85,7 @@
     ]
   },
   "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
-  "validation": "GLB_HEADER_FINITE_INDEXED_VERTEX_BOUNDS_SIGN_RAIL_AND_RELIEF_ALIGNMENT_TRIANGLE_BUDGET_VERIFIED",
+  "validation": "GLB_HEADER_SOURCE_SHA256_FINITE_INDEXED_VERTEX_BOUNDS_EXACT_ZERO_AREA_TRIANGLE_REMOVAL_SCENE_BUDGET_VERIFIED",
   "visualQualityApproved": false,
   "historicalFitVerified": false,
   "actualRobloxRuntimeVerified": false,
@@ -94,5 +94,5 @@
   "missingRequiredDetails": [
     "Verify workshop-specific sign readability and historical fit, balcony/sign support, access, PBR, native visual, collision and mobile performance; any remaining specialty-tool gaps remain unverified."
   ],
-  "previousCandidateSha256": "bf9fe1639d4605b2bac3089440ac56a9ee425ac559b943382686e9435a2b333e"
+  "previousCandidateSha256": "9e983c69684f3c81514a07e5e837590548516da45b21d694f1d0023c4b527258"
 }
