@@ -3051,3 +3051,5 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `town/` | havana_bld_market_stalls.glb | Kenney; Jaewoon Games (registered-source architectural adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
 | `town/` | havana_bld_warehouse.glb | Kenney; Tiny Treats; Jaewoon Games (registered-source architectural adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
 | `town/` | havana_bld_well.glb | Quaternius; Kenney; Jaewoon Games (registered source adaptation) · CC0-1.0 | https://quaternius.com/packs/medievalvillage.html |
+| `town/` | havana_bld_garden.glb | Kenney; Quaternius; Frakassets (Pixor); Jaewoon Games (approved-source adaptation) · CC0-1.0 | https://kenney.nl/assets/nature-kit |
+| `town/` | havana_bld_mill.glb | Quaternius; Kenney; Jaewoon Games (approved-source adaptation) · CC0-1.0 | https://poly.pizza/m/52yaPyaAAG |
