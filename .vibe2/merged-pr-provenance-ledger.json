@@ -477377,11 +477377,156 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_d7354c37753d0d88633a9f0e",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17612",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "243da34bf9d7b7e0dbd3cc8a8aff9aa394c6a431",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17612,
+        "baseBranch": "main",
+        "headBranch": "mare-havana-school-courtyard-1208",
+        "baseSha": "243da34bf9d7b7e0dbd3cc8a8aff9aa394c6a431",
+        "headSha": "e38d0fc0fdc51c0f534d92b721e4cb403dc4bd87",
+        "mergeCommitSha": "589b08d42cfe9e279ebbe8950ae63dba81753188",
+        "mergedAt": "2026-12-08T01:35:03Z",
+        "authorLogin": "hans1177",
+        "titleHash": "eccec19782b0f715feef87734d842db91f067ec56a4fb3f58568771ecf3edf8a",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare-havana-school-courtyard-1208",
+        "candidateSha": "e38d0fc0fdc51c0f534d92b721e4cb403dc4bd87"
+      },
+      "changeStats": {
+        "changedFileCount": 20,
+        "codingRelevantFileCount": 11,
+        "addedLineCount": 630,
+        "deletedLineCount": 528,
+        "changedFiles": [
+          "qa/card-art-register-log.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_bld_customs.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_bld_customs.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_bld_school.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_bld_school.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_construction_kit.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_construction_kit.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_construction_stages_2.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_construction_stages_2.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_construction_stages_3.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_construction_stages_3.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_construction_stages_5.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_construction_stages_5.glb.license.json",
+          "roblox-games/mare-essentia/docs/assets/auto_fill_board.md",
+          "roblox-games/mare-essentia/docs/assets/dropbox_inbox_report.md",
+          "roblox-games/mare-essentia/docs/auto_placement_needed.csv",
+          "tools/devloop/card_reward_art.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          "qa/card-art-register-log.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_bld_customs.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_bld_school.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_construction_kit.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_construction_stages_2.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_construction_stages_3.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_construction_stages_5.glb.license.json",
+          "tools/devloop/card_reward_art.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17612",
+        "merge-commit:589b08d42cfe9e279ebbe8950ae63dba81753188",
+        "base-main:243da34bf9d7b7e0dbd3cc8a8aff9aa394c6a431"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3632
+    "total": 3633
   }
 }
