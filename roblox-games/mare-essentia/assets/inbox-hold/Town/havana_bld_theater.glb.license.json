@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games (architectural adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_theater.glb",
+      "sha256": "bd17003f0b3241375a45ffa45a5f864b02c234cbe5fd027239793db89205c2ea",
+      "gitBlobSha1": "567eb5618f0123f30a8071db4fe068513c0a4085",
+      "assetId": "128777329747451",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney; Jaewoon Games",
+      "license": "CC0-1.0",
+      "provenanceFile": "roblox-games/mare-essentia/assets/town/veracruz_bld_theater.glb.license.json"
+    }
+  ],
+  "modification": "Close stage roof pillar and stage step boundary gaps, widen center audience aisle by 0.4 source units, move eleven existing gallery rail sections inward, warm terrace material tint. Preserve five arches, eight audience benches, raised stage, banners, galleries and original binary mesh/UV/textures.",
+  "sha256": "4231f798c3ad3f085b5e07ee873b6198ac97d989ecc1851f15965c42ec2c15b4",
+  "sourceSha256": "4231f798c3ad3f085b5e07ee873b6198ac97d989ecc1851f15965c42ec2c15b4",
+  "sourceGitBlobSha1": "e530fce903132dc750b929be6458974f3aa60d97",
+  "bytes": 286108,
+  "sourceSizeBytes": 286108,
+  "triangles": 7742,
+  "sceneTriangles": 7742,
+  "portId": "havana",
+  "modelRole": "theater",
+  "stage": 4,
+  "sourceRevision": "d31b5590be8e9fca24b81c7675b15cd834576fbc",
+  "sourceUniverseId": "10775310508",
+  "staticBounds": {
+    "min": [
+      -9.899999684704623,
+      -4.291534438927158e-8,
+      -10.9
+    ],
+    "max": [
+      9.2,
+      7.7299999999999995,
+      10.2
+    ]
+  },
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "validation": "GLB_HEADER_SOURCE_SHA256_ALL_ACTIVE_POSITION_INDEX_BOUNDS_TRIANGLE_COUNT_CHECKED",
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Verify Havana historical architecture, dedicated curtain, actual roof support, gallery stairs and traversal, PBR, native visual, collision and mobile runtime."
+  ]
+}
