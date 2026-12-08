@@ -145,13 +145,17 @@
     },
     "mare-essentia:poselab": {
       "lastAt": 1796727892202,
-      "pending": true,
-      "lastSha": "5f6a4a53d2e3a625b2509680ee978317ddc8e8d3"
+      "pending": false,
+      "lastSha": "5f6a4a53d2e3a625b2509680ee978317ddc8e8d3",
+      "runs": 1,
+      "ema": 0.35,
+      "failStreak": 1,
+      "lastResult": "FAILED"
     },
     "mare-essentia:holes": {
-      "lastAt": 1796645467725,
+      "lastAt": 1796735130253,
       "pending": true,
-      "lastSha": "fb2104d06ae10b3fd1d39e7f2a5673db97ab993e"
+      "lastSha": "6a096dad97e0148d884a6ebf5bbc262437f64cfa"
     },
     "mare-essentia:facilities": {
       "lastAt": 1796727099208,
@@ -184,7 +188,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:48043996022:3a6f0ee610d447d19e33b462fe382060a9738cbf"
+    "mare-essentia": "studio:48046160016:5f6a4a53d2e3a625b2509680ee978317ddc8e8d3"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -321,7 +325,6 @@
     }
   },
   "history": [
-    "mare-essentia:facilities",
     "mare-essentia:poselab",
     "mare-essentia:holes",
     "mare-essentia:health",
@@ -332,10 +335,11 @@
     "mare-essentia:health",
     "mare-essentia:cards",
     "mare-essentia:facilities",
-    "mare-essentia:poselab"
+    "mare-essentia:poselab",
+    "mare-essentia:holes"
   ],
-  "lastDispatchAt": 1796727892202,
-  "lastDecisionAt": 1796727892202,
+  "lastDispatchAt": 1796735130253,
+  "lastDecisionAt": 1796735130253,
   "syncRecoveries": {},
   "manualRequestId": 7352790744,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
