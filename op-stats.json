@@ -120,17 +120,17 @@
    "qualityGainSum": -13.4
   },
   "bevel:strong": {
-   "n": 163,
+   "n": 164,
    "gainSum": -31.7,
    "keep": 60,
    "improved": 28,
    "broken": 0,
    "fail": {
-    "TOO_SIMILAR": 64,
+    "TOO_SIMILAR": 65,
     "DARKENED": 5,
     "REGRESSED": 34
    },
-   "qualityTrials": 121,
+   "qualityTrials": 122,
    "qualityGainSum": -76
   },
   "hue_shift:strong": {
@@ -267,29 +267,29 @@
    "qualityGainSum": 99.1
   },
   "kitbash:strong": {
-   "n": 59,
-   "gainSum": 247.3,
-   "keep": 57,
-   "improved": 52,
+   "n": 60,
+   "gainSum": 250,
+   "keep": 58,
+   "improved": 53,
    "broken": 0,
-   "qualityTrials": 58,
-   "qualityGainSum": 239,
+   "qualityTrials": 59,
+   "qualityGainSum": 241.7,
    "fail": {
     "FLOATING_PART": 2
    }
   },
   "kitbash:soft": {
-   "n": 32,
-   "gainSum": 90.1,
-   "keep": 30,
-   "improved": 27,
+   "n": 34,
+   "gainSum": 96.4,
+   "keep": 32,
+   "improved": 29,
    "broken": 0,
    "fail": {
     "DETAIL_LOST": 1,
     "TOO_SIMILAR": 1
    },
-   "qualityTrials": 30,
-   "qualityGainSum": 92.6
+   "qualityTrials": 32,
+   "qualityGainSum": 98.9
   }
  },
  "BUILDING": {
@@ -1102,17 +1102,17 @@
    "qualityGainSum": 40.7
   },
   "proportion:strong": {
-   "n": 132,
-   "gainSum": -62.1,
-   "keep": 98,
+   "n": 131,
+   "gainSum": -62,
+   "keep": 97,
    "improved": 23,
    "broken": 0,
    "fail": {
     "REGRESSED": 30,
     "DARKENED": 4
    },
-   "qualityTrials": 114,
-   "qualityGainSum": -51.7
+   "qualityTrials": 113,
+   "qualityGainSum": -51.6
   },
   "noise_displace:strong": {
    "n": 1638,
@@ -1218,13 +1218,13 @@
    "qualityGainSum": 1148.6
   },
   "hue_shift:soft": {
-   "n": 129,
-   "gainSum": 13.7,
-   "keep": 127,
+   "n": 128,
+   "gainSum": 13.9,
+   "keep": 126,
    "improved": 6,
    "broken": 0,
-   "qualityTrials": 117,
-   "qualityGainSum": 7.4,
+   "qualityTrials": 116,
+   "qualityGainSum": 7.6,
    "fail": {
     "DARKENED": 1,
     "REGRESSED": 1
@@ -1272,9 +1272,9 @@
    "qualityGainSum": 51.7
   },
   "noise_displace:soft": {
-   "n": 1631,
+   "n": 1629,
    "gainSum": 2622,
-   "keep": 1555,
+   "keep": 1553,
    "improved": 568,
    "broken": 0,
    "fail": {
@@ -1282,7 +1282,7 @@
     "REGRESSED": 3,
     "DETAIL_LOST": 1
    },
-   "qualityTrials": 1527,
+   "qualityTrials": 1525,
    "qualityGainSum": 2019.8
   },
   "wear:soft": {
