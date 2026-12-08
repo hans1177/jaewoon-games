@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games (approved-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_chapel.glb",
+      "sha256": "b87bde7d3e446890d44d968ccf7067e0b38b3c36192c266cb0cfe989076cb41b",
+      "gitBlobSha1": "4abf700994468a1431fc56ec7bac9ba7b7ca6215",
+      "assetId": "101688308428633",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Jaewoon Games"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/roof-gable.glb",
+      "sha256": "fe0a9301d73ef81c5834376636822b1a0802a935c02e31e9751beb748177fd3a",
+      "gitBlobSha1": "9279512118b469e19a310cdd7f55e869235903a1",
+      "assetId": "92399449110327",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "modification": "Removed four flat parapets, added approved pitched roof behind existing bell facade, broadened entrance steps, rotated existing door. Retained original bell, clapper, cross, shutters, geometry, UV and texture. Exact Caribbean hipped roof and timber finish not verified.",
+  "sha256": "1bba7bb440b2f513f4e15f05a9c15c4df00349251c6034262698087378cec36d",
+  "sourceSha256": "1bba7bb440b2f513f4e15f05a9c15c4df00349251c6034262698087378cec36d",
+  "sourceGitBlobSha1": "6c99e94367f385b8a1f3cb5565e1a4783ee76a06",
+  "bytes": 186508,
+  "sourceSizeBytes": 186508,
+  "triangles": 2620,
+  "sceneTriangles": 2620,
+  "staticBounds": {
+    "min": [
+      -1.39150003015995,
+      0,
+      -2.1550000309944153
+    ],
+    "max": [
+      1.39150003015995,
+      2.950000047683716,
+      2.1550000309944153
+    ]
+  },
+  "portId": "havana",
+  "modelRole": "chapel",
+  "stage": 1,
+  "sourceRevision": "2c326171fcab3c338676682233aadecc35ca3a21",
+  "sourceUniverseId": "10775310508",
+  "requiredSubjectDetailsMissing": true,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "validation": "GLB_HEADER_FINITE_VERTEX_INDEX_BOUNDS_TRIANGLE_COUNT_SOURCE_HASH_CHECKED",
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "missingRequiredDetails": [
+    "Exact Caribbean hipped roof, timber finish and facade fit; bell clearance, entrance collision, PBR, visual and mobile runtime review"
+  ]
+}

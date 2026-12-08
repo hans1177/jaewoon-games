@@ -3670,6 +3670,7 @@ def render_animal_review_candidates(report, out):
                 continue
             scenes.append({"name": name, "sceneKind": "Town", "targets": [key], "source": source,
                            "directModel": True, "derivedPortModel": True,
+                           "requiredSubjectDetailsMissing": proof.get("requiredSubjectDetailsMissing") is True,
                            "sourceProofSha256": hashlib.sha256(raw).hexdigest(),
                            "portBriefPath": brief_path, "portBriefSha256": hashlib.sha256(brief).hexdigest(),
                            "modelMembers": [{"member": fn, "format": "GLB", "bytes": len(data), "sha256": digest}],
@@ -3873,6 +3874,8 @@ def render_animal_review_candidates(report, out):
     selected = []
     # 기존 3개 검수 자리 중 하나는 배경 누락/재시도 후보에 보장한다.
     pending_scenes = [row for row in ordered if row.get("sceneKind") and
+                      # 필수 외형 누락은 보류 장부에 남기되 기존 검수 자리를 소모하지 않는다.
+                      not (row.get("derivedPortModel") is True and row.get("requiredSubjectDetailsMissing") is True) and
                       row.get("sourceVisualContentReview", {}).get("registrationApproved") is not True and
                       row.get("sourceVisualObservation", {}).get("state") not in
                       ("VISUAL_CONTENT_BLOCKED", "VISUAL_IDENTITY_REPAIR_REQUIRED") and
