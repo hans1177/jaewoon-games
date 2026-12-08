@@ -8936,15 +8936,207 @@
     },
     "/Vibe2Transfer/inbox/Town/havana_bld_garden.glb": {
       "content_hash": "8895fc264a14c87d3d37a7c97902afd33f8b841b365c4a87eb16817b1e62701f",
-      "at": "2026-12-07T23:12Z",
+      "at": "2026-12-07T23:48Z",
       "kind": "Town",
       "proof_hash": [
         "01b0af7ab9475b6307013a752feff664a65b5ffb5280763fd3dcdedc7b63c3b9"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "havana_bld_garden.glb",
       "sha256": "55bf49c52e100ccb602607bed2df7bb830fbc75c8b815c18736be312b35d9a9e",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 3: 떠 있는 작은 조각 21개; 뒤집힌 면 의심 960변; 겹친 점 많음 9518 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
+    },
+    "/Vibe2Transfer/inbox/Town/havana_bld_chapel.glb": {
+      "content_hash": "a5545254c1f3c495a29547cd0dddd9c5d3039dc89b9c140a5b6527ee07db6dcb",
+      "at": "2026-12-07T23:48Z",
+      "kind": "Town",
+      "proof_hash": [
+        "cbdf1716b8899578cb301bf607cf30f151eccce318eadce036f2e1fb0527e4bd"
+      ],
+      "status": "pending_model_proof",
+      "file": "havana_bld_chapel.glb",
+      "sha256": "1bba7bb440b2f513f4e15f05a9c15c4df00349251c6034262698087378cec36d",
+      "reason": "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
+    },
+    "/Vibe2Transfer/inbox/Town/havana_bld_mill.glb": {
+      "content_hash": "691eae56b9f385f004f18e64150a1531b6e0d435bf03ad55a81da1d12c4e872d",
+      "at": "2026-12-07T23:48Z",
+      "kind": "Town",
+      "proof_hash": [
+        "79f6eec93d1ef0d11c8cccd2bf7c024349735a191162d8049909738260017369"
+      ],
+      "status": "accepted",
+      "file": "havana_bld_mill.glb",
+      "sha256": "71dc870ed5b773a44a08cf672e62e2d0b99ae45ed7f5ac277e72a71e17da420b",
+      "reason": "경고 2: 떠 있는 작은 조각 44개; 겹친 점 많음 7806 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
+    },
+    "/Vibe2Transfer/inbox/Town/havana_house_3.glb": {
+      "content_hash": "5702d16fd2b1b12b9d7fbe4490f5787472ae177a4a5118922963d9c24c5ca0e4",
+      "at": "2026-12-07T23:48Z",
+      "kind": "Town",
+      "proof_hash": [
+        "4c4204ba47c778c8ef63224579039161cb0c1501971f5a969cc7eb4b5cb629d7"
+      ],
+      "status": "pending_model_proof",
+      "file": "havana_house_3.glb",
+      "sha256": "32711b6a33f378ddc3167b3aa6617f98f7ada4334d3b7364ad7dc2bfa66c100d",
+      "reason": "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
+    },
+    "/Vibe2Transfer/inbox/Town/havana_construction_kit.glb": {
+      "content_hash": "cf89b5f95d5fccdc287b91eee989b4ff6257432fcfb51897fb5a80f30335269e",
+      "at": "2026-12-08T00:32Z",
+      "kind": "Town",
+      "proof_hash": [
+        "6b9cb95420d48bf71733871b8acb8dc816899ce257de3a936f3816fe03b152b9"
+      ],
+      "status": "pending_model_proof",
+      "file": "havana_construction_kit.glb",
+      "sha256": "28c5911c4f4c78feb13ccbdb339b1021bccebdc599cb7ec687fca91e06bac7e7",
+      "reason": "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
+    },
+    "/Vibe2Transfer/inbox/Town/havana_bld_customs.glb": {
+      "content_hash": "2457d7b24d4752d4bcdae25e1491afcdb94387473a04ae4e68008d4573a9b7a3",
+      "at": "2026-12-08T01:29Z",
+      "kind": "Town",
+      "proof_hash": [
+        "fe5726570a1bfa8333f5d8d8a37e6d2f81ae59dbe601e8908dbd31bff4d49987"
+      ],
+      "status": "pending_model_proof",
+      "file": "havana_bld_customs.glb",
+      "sha256": "76cb367a0b700d3c904efce57ef0b22baa19321efa7225d6e19d390ed084331a",
+      "reason": "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
+    },
+    "/Vibe2Transfer/inbox/Town/havana_bld_bathhouse.glb": {
+      "content_hash": "187c8d71434598c5a91d2da9d3a89a0cf06d9276052b8a32f5d8da8012f3e8b5",
+      "at": "2026-12-08T01:44Z",
+      "kind": "Town",
+      "proof_hash": [
+        "7e03bf79e2606918070059564d2e449112fdff2f23d7eb297f524f11c34290dc"
+      ],
+      "status": "pending_model_proof",
+      "file": "havana_bld_bathhouse.glb",
+      "sha256": "11a97b86c2f6f827db925c1a97bd9bd3f664b10c8aec24bb522cef16fa2ca13f",
+      "reason": "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
+    },
+    "/Vibe2Transfer/inbox/Town/havana_bld_school.glb": {
+      "content_hash": "0f3ab98d70eb323b7c960cc025316a9d0cbccf43ac53b78d5461a1639700006a",
+      "at": "2026-12-08T01:44Z",
+      "kind": "Town",
+      "proof_hash": [
+        "d996777b372ce8bf627d2c39e1d75f737a7b1dd2832fea7214d5592ab96c4bef"
+      ],
+      "status": "pending_model_proof",
+      "file": "havana_bld_school.glb",
+      "sha256": "bfc4fd4b73328a2d7564d4b602713940fb675ddb4386a3d0ce187aefeadb4220",
+      "reason": "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
+    },
+    "/Vibe2Transfer/inbox/Town/havana_bld_fort_wall.glb": {
+      "content_hash": "f6636e9a1a5c20fcd6557ca2b3dfa32935917c5e36c0f8375ab240fe99a6e190",
+      "at": "2026-12-08T02:03Z",
+      "kind": "Town",
+      "proof_hash": [
+        "b85d289646e06ad72412f8fc40cad5405a86419744a699b959cc21e9e27bdf5b"
+      ],
+      "status": "pending_model_proof",
+      "file": "havana_bld_fort_wall.glb",
+      "sha256": "61385c207800c055650b2242350c3cdc587c0efdbb55a251a137fd97e49594f0",
+      "reason": "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
+    },
+    "/Vibe2Transfer/inbox/Town/havana_bld_infirmary.glb": {
+      "content_hash": "9bed38b72c41d21a83d28e3800cb09cb0f2648de8e7a1cb4883239f0a83e9b60",
+      "at": "2026-12-08T02:03Z",
+      "kind": "Town",
+      "proof_hash": [
+        "25affa33bd5ff593c82e6314dacc62bb4680f1880a88a66f9aefb6ba04935600"
+      ],
+      "status": "pending_model_proof",
+      "file": "havana_bld_infirmary.glb",
+      "sha256": "d96b29124dcb5d48c840c9315f0d920a207c28e1fc5e17d7b02f3735ef887fdd",
+      "reason": "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
+    },
+    "/Vibe2Transfer/inbox/Town/havana_bld_library.glb": {
+      "content_hash": "4c4d0f5a20f61e1b3910867b69a88383087e63144188011373a2a939cff8026d",
+      "at": "2026-12-08T02:03Z",
+      "kind": "Town",
+      "proof_hash": [
+        "3a29e708727a6a95f2b767984f70fe9db3db9240028e132c06d79af290d5ca8c"
+      ],
+      "status": "pending_model_proof",
+      "file": "havana_bld_library.glb",
+      "sha256": "d292bb8a6e67a242ed5a9f53fbffcaa8c6db4c1e4bd03aadcd368a5a15b28abb",
+      "reason": "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
+    },
+    "/Vibe2Transfer/inbox/Town/havana_bld_hospital.glb": {
+      "content_hash": "eac9f3a2fc480540850d620933368481376fe52591909244d7d0fdb44670cb99",
+      "at": "2026-12-08T02:21Z",
+      "kind": "Town",
+      "proof_hash": [
+        "5dc854774294603b1473ded352fef18978224855a0f4b7f7f85dba97d862b793"
+      ],
+      "status": "pending_model_proof",
+      "file": "havana_bld_hospital.glb",
+      "sha256": "d9a750d127f62df41e2d4eff3574b944cfbdfc2785f82132055ee7ff59f33495",
+      "reason": "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
+    },
+    "/Vibe2Transfer/inbox/Town/havana_bld_theater.glb": {
+      "content_hash": "5c5de680ca05523256eb4cfc12b3a83ae9b8e395ad92597c37d66af3905e6e16",
+      "at": "2026-12-08T03:11Z",
+      "kind": "Town",
+      "proof_hash": [
+        "55eb790d13cad4d61f9c70e5272ffeb45b3cbdf06b5388a0896f5df15dd7a8c2"
+      ],
+      "status": "pending_model_proof",
+      "file": "havana_bld_theater.glb",
+      "sha256": "4231f798c3ad3f085b5e07ee873b6198ac97d989ecc1851f15965c42ec2c15b4",
+      "reason": "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
+    },
+    "/Vibe2Transfer/inbox/Town/havana_bld_guild_row.glb": {
+      "content_hash": "2e147eac940628059dfde14c9fef15fc4e211b03802cf6979c3b78dcf9894fd5",
+      "at": "2026-12-08T03:37Z",
+      "kind": "Town",
+      "proof_hash": [
+        "c59e162931c197203db711e9d81d94c6a99f2bd6bd4aa1b22b3ec76d3cb3dcc0"
+      ],
+      "status": "pending_model_proof",
+      "file": "havana_bld_guild_row.glb",
+      "sha256": "d5b82733c6a25e1651ee9f352eb2452b081c1a400e3ec54cb7021054363a9102",
+      "reason": "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
+    },
+    "/Vibe2Transfer/inbox/Town/havana_landmark_base.glb": {
+      "content_hash": "01114e07061030cee5e52b84649470e36918e866d710c68af93bfb9525303983",
+      "at": "2026-12-08T06:22Z",
+      "kind": "Town",
+      "proof_hash": [
+        "b9179e91caffba22489a2b23d9c8fc9c824d6b5def3948ee49fe0194a0caf5ed"
+      ],
+      "status": "pending_model_proof",
+      "file": "havana_landmark_base.glb",
+      "sha256": "c51236c9483b9fe2bb496c7afdc602c3ccf8a8debd1b8f7ed0bd843b85e1fb0e",
+      "reason": "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
+    },
+    "/Vibe2Transfer/inbox/Town/havana_landmark_full.glb": {
+      "content_hash": "7da99eeddeab31ae3c76fabf7b505ebf8f7d6c26385b1867f9b680ffbe73af03",
+      "at": "2026-12-08T06:22Z",
+      "kind": "Town",
+      "proof_hash": [
+        "7922a82a053da5819ed0ef77f41099b61685021ab055fc9de97802694fad43b0"
+      ],
+      "status": "pending_model_proof",
+      "file": "havana_landmark_full.glb",
+      "sha256": "75ac43501fc33df2e69078999d435474d8c3045e39cb8c667981e6ac0aefc2f9",
+      "reason": "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
+    },
+    "/Vibe2Transfer/inbox/Town/havana_bld_town_hall.glb": {
+      "content_hash": "0868373085537abdbfe5af7938e7e9376dd792f746069c6eb40ff7522b0f1669",
+      "at": "2026-12-08T08:26Z",
+      "kind": "Town",
+      "proof_hash": [
+        "354c7db5e800d5f4534b7a90919cdd7c4d1391cd3367e782b65400583bdb40e1"
+      ],
+      "status": "pending_model_proof",
+      "file": "havana_bld_town_hall.glb",
+      "sha256": "75694a32336f2dc2caa1b653c75dd743bbff5ca996a8222538bbbd046f15eb4f",
+      "reason": "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
     }
   }
 }
