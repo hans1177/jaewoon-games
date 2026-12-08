@@ -3816,14 +3816,23 @@ console.log('REGISTERED_COUNT=' + Object.keys(registry.assets).length + ' FAILED
 // 건너뛴 이유가 로그에 없어 myth_siren 이 며칠째 빠져 있던 것을 못 찾았다. 실패 목록에 있으면 그 이유도 같이 적는다.
 if (!modelsOnly) {
   const missingCards = [];
+  const policyHeldCards = [];
   for (const k of Object.keys(cardApprovalDocument.approved || {})) {
     if (!k.startsWith('CardArt/') || registry.assets[k]) continue;
     const base = k.slice(8);
-    const file = ['.jpg', '.png', '.jpeg'].find(e => existsSync(path.join(ROOT, 'assets', 'cardart', base + e)));
-    if (!file) continue;
+    const files = ['.jpg', '.png', '.jpeg'].map(e => path.join(ROOT, 'assets', 'cardart', base + e)).filter(file => existsSync(file));
+    if (!files.length) continue;
+    // 중앙 차단·봉인 원본은 등록 누락이 아니다. 승인 장부 및 실제 업로드 제한은 변경하지 않는다.
+    const heldReason = blockedHashes.has(cardApprovalDocument.approved[k]) || files.every(file => blockedPaths.has(file))
+      ? 'CONTENT_SAFETY_BLOCKED' : !approvedImages[k] ? 'SEALED' : null;
+    if (heldReason) {
+      policyHeldCards.push(base + ' [' + heldReason + ']');
+      continue;
+    }
     const why = failures.find(f => String(f).includes(k)) || '이유 기록 없음(등록기가 건너뜀)';
     missingCards.push(base + ' [' + why + ']');
   }
+  console.log('CARD_APPROVED_POLICY_HELD count=' + policyHeldCards.length + (policyHeldCards.length ? ' ' + policyHeldCards.slice(0, 30).join(' | ') : ''));
   console.log('CARD_APPROVED_NOT_REGISTERED count=' + missingCards.length + (missingCards.length ? ' ' + missingCards.slice(0, 30).join(' | ') : ''));
 }
 if (residentRepairHoldCount) console.log('MARE_RESIDENT_REPAIR_PENDING=' + residentRepairHoldCount + '; REGISTRATION_APPROVED=false; NATIVE_QA=UNVERIFIED');
