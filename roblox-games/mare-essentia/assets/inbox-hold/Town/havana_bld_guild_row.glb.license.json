@@ -37,20 +37,30 @@
       "author": "Tim Steer / The Base Mesh; glTF conversion M3-org",
       "license": "CC0-1.0",
       "provenanceFile": "roblox-games/mare-essentia/assets/town/london-chisel-source.glb.license.json"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london-wooden-mallet-source.glb",
+      "sha256": "87f3b3041d0a5213f7413a412e0b3a4d04bb194242772a2a68bd0524da3133b8",
+      "gitBlobSha1": "197f023b84c2f288abad0ad2dfe0d4943bb4ad99",
+      "assetId": "84277050651291",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/wooden_mallet/wooden_mallet.glb",
+      "author": "Tim Steer / The Base Mesh; glTF conversion M3-org",
+      "license": "CC0-1.0",
+      "provenanceFile": "roblox-games/mare-essentia/assets/town/london-wooden-mallet-source.glb.license.json"
     }
   ],
-  "modification": "Deepen three balcony decks and align nine railing sections with deck bounds; shift three work stations away from street entrance; vary warm roof material factors. Preserve three workshop bays, original arches, shutters, doors, benches, counter and binary geometry/UV/textures. Added a registered CC0 carpentry saw horse to the back-left of the central bay, preserving previous nodes/meshes/UV/textures; actual vertex floor contact and counter/wall clearance checked. Added registered CC0 chisel horizontally on existing saw horse; original binary buffers retained and actual transformed vertex bounds fit top support.",
-  "sha256": "f612c770fcb2fd6312730cb8f02e94e46ea6fedb82622fc815fc0e8ac9a97731",
-  "sourceSha256": "f612c770fcb2fd6312730cb8f02e94e46ea6fedb82622fc815fc0e8ac9a97731",
-  "sourceGitBlobSha1": "38294dcbe063c3cf401d06b687127bcc5c474ccc",
-  "bytes": 247300,
-  "sourceSizeBytes": 247300,
-  "triangles": 6820,
-  "sceneTriangles": 6820,
+  "modification": "Deepen three balcony decks and align nine railing sections with deck bounds; shift three work stations away from street entrance; vary warm roof material factors. Preserve three workshop bays, original arches, shutters, doors, benches, counter and binary geometry/UV/textures. Added a registered CC0 carpentry saw horse to the back-left of the central bay, preserving previous nodes/meshes/UV/textures; actual vertex floor contact and counter/wall clearance checked. Added registered CC0 chisel horizontally on existing saw horse; original binary buffers retained and actual transformed vertex bounds fit top support. Added registered CC0 wooden mallet beside the chisel on the same saw horse, with nonmetallic warm wood material and original source geometry/UV retained. Transformed vertex bounds fit the top rail and do not intersect chisel bounds.",
+  "sha256": "98eb3624feb1302be68248ce487eb53f951de3e09dd7cfc4afe5b7cc0069adf0",
+  "sourceSha256": "98eb3624feb1302be68248ce487eb53f951de3e09dd7cfc4afe5b7cc0069adf0",
+  "sourceGitBlobSha1": "c5a174ecc80b500d5f01bd6b9ef61146b032f41e",
+  "bytes": 268796,
+  "sourceSizeBytes": 268796,
+  "triangles": 7524,
+  "sceneTriangles": 7524,
   "portId": "havana",
   "modelRole": "guild_row",
   "stage": 4,
-  "sourceRevision": "271a1caf00994a81dd7119b1caeb041d889c259d",
+  "sourceRevision": "a2687877c53ff8e2b42fb00bec33b4164c95ef90",
   "sourceUniverseId": "10775310508",
   "staticBounds": {
     "min": [
@@ -72,7 +82,7 @@
   "gameBindingApproved": false,
   "requiredSubjectDetailsMissing": true,
   "missingRequiredDetails": [
-    "Dedicated pictorial workshop signs and further specialty tools remain missing; verify historical fit, balcony support, access, PBR, native visual, collision and mobile performance."
+    "Dedicated pictorial workshop signs and remaining specialty tools; verify historical fit, balcony support, access, PBR, native visual, collision and mobile performance."
   ],
-  "previousCandidateSha256": "bd5e314d1078a6e69cc0e4bb918e30bba20b4c712e611f468e377391a1dd371e"
+  "previousCandidateSha256": "f612c770fcb2fd6312730cb8f02e94e46ea6fedb82622fc815fc0e8ac9a97731"
 }
