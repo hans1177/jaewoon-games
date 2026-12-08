@@ -1645,6 +1645,7 @@ return {
 	["Town/havana_bld_house_row"] = 126899742479768,
 	["Town/havana_bld_market_stalls"] = 79660188761398,
 	["Town/havana_bld_mill"] = 73139779111247,
+	["Town/havana_bld_ropewalk"] = 86223796152792,
 	["Town/havana_bld_warehouse"] = 101424060362811,
 	["Town/havana_bld_well"] = 116317587057636,
 	["Town/havana_house_1"] = 93981697739740,
