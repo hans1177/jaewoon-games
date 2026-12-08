@@ -1,29 +1,29 @@
 {
-  "runId": "48145803274",
+  "runId": "48175369401",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ship-gallery-1.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-ship-gallery-1.json",
-  "scriptSha256": "b22dceaddd007d2941000767c3d02a03a1fb4f807cfca639788f0ee04dbf9cf0",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-regions.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-regions.json",
+  "scriptSha256": "dc34bd5855f7cf83a1f9bc62b481d870ead140d3cb99cb2496989cc39f1a1d97",
   "portBatch": null,
-  "sourceRevision": "994459c6e7235849ffc6a18c84cff9a664441b26",
+  "sourceRevision": "aebddf59ba49303b12f9f5bac63f185fc96c9cfc",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-48145803274",
+    "name": "studio-frames-48175369401",
     "retentionDays": 1,
-    "runId": "48145803274"
+    "runId": "48175369401"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "e7e75bdc79a8d216ac165f5c88c57477a02e43b1",
+  "mainShaAtArchive": "404497c0080bd3c0ffd12298da379e64a1490624",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 150,
-    "completedSteps": 150,
+    "plannedSteps": 99,
+    "completedSteps": 99,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 42,
-    "capturedFrames": 42,
+    "plannedFrames": 24,
+    "capturedFrames": 24,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "994459c6e7235849ffc6a18c84cff9a664441b26",
+    "sourceRevision": "aebddf59ba49303b12f9f5bac63f185fc96c9cfc",
     "exactScript": false,
     "mapBlob": "21f725ef2af1f0a4aa7a8a3e37358e612227a915",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -409,7 +409,7 @@
     },
     {
       "step": 3,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -423,10 +423,12 @@
     },
     {
       "step": 5,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "region_00_london",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "region_00_london-0.jpg"
+      ]
     },
     {
       "step": 6,
@@ -437,7 +439,7 @@
     },
     {
       "step": 7,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -451,10 +453,12 @@
     },
     {
       "step": 9,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "region_01_bergen",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "region_01_bergen-0.jpg"
+      ]
     },
     {
       "step": 10,
@@ -465,7 +469,7 @@
     },
     {
       "step": 11,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -479,10 +483,12 @@
     },
     {
       "step": 13,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "region_02_naples",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "region_02_naples-0.jpg"
+      ]
     },
     {
       "step": 14,
@@ -493,7 +499,7 @@
     },
     {
       "step": 15,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -507,10 +513,12 @@
     },
     {
       "step": 17,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "region_03_aden",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "region_03_aden-0.jpg"
+      ]
     },
     {
       "step": 18,
@@ -521,7 +529,7 @@
     },
     {
       "step": 19,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -535,26 +543,26 @@
     },
     {
       "step": 21,
+      "type": "capture",
+      "name": "region_04_malacca",
+      "status": "PASS",
+      "screenshots": [
+        "region_04_malacca-0.jpg"
+      ]
+    },
+    {
+      "step": 22,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 22,
+      "step": 23,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
-    },
-    {
-      "step": 23,
-      "type": "capture",
-      "name": "ship_astheria_flagship",
-      "status": "PASS",
-      "screenshots": [
-        "ship_astheria_flagship-0.jpg"
-      ]
     },
     {
       "step": 24,
@@ -565,30 +573,30 @@
     },
     {
       "step": 25,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 26,
       "type": "capture",
-      "name": "ship_atlantic_brigantine",
+      "name": "region_05_nagasaki",
       "status": "PASS",
       "screenshots": [
-        "ship_atlantic_brigantine-0.jpg"
+        "region_05_nagasaki-0.jpg"
       ]
     },
     {
-      "step": 27,
+      "step": 26,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 28,
+      "step": 27,
       "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -596,10 +604,10 @@
     {
       "step": 29,
       "type": "capture",
-      "name": "ship_atlantis_carrier",
+      "name": "region_06_havana",
       "status": "PASS",
       "screenshots": [
-        "ship_atlantis_carrier-0.jpg"
+        "region_06_havana-0.jpg"
       ]
     },
     {
@@ -618,35 +626,33 @@
     },
     {
       "step": 32,
-      "type": "capture",
-      "name": "ship_baghlah",
-      "status": "PASS",
-      "screenshots": [
-        "ship_baghlah-0.jpg"
-      ]
-    },
-    {
-      "step": 33,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 33,
+      "type": "capture",
+      "name": "region_07_mombasa",
+      "status": "PASS",
+      "screenshots": [
+        "region_07_mombasa-0.jpg"
+      ]
+    },
+    {
       "step": 34,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 35,
-      "type": "capture",
-      "name": "ship_bermuda_sloop",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "ship_bermuda_sloop-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 36,
@@ -657,30 +663,30 @@
     },
     {
       "step": 37,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 38,
       "type": "capture",
-      "name": "ship_caravel",
+      "name": "region_08_canton",
       "status": "PASS",
       "screenshots": [
-        "ship_caravel-0.jpg"
+        "region_08_canton-0.jpg"
       ]
     },
     {
-      "step": 39,
+      "step": 38,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 40,
+      "step": 39,
       "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 40,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -688,10 +694,10 @@
     {
       "step": 41,
       "type": "capture",
-      "name": "ship_carrack",
+      "name": "region_09_stockholm",
       "status": "PASS",
       "screenshots": [
-        "ship_carrack-0.jpg"
+        "region_09_stockholm-0.jpg"
       ]
     },
     {
@@ -710,35 +716,33 @@
     },
     {
       "step": 44,
-      "type": "capture",
-      "name": "ship_chesapeake_schooner",
-      "status": "PASS",
-      "screenshots": [
-        "ship_chesapeake_schooner-0.jpg"
-      ]
-    },
-    {
-      "step": 45,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 45,
+      "type": "capture",
+      "name": "region_10_sydney",
+      "status": "PASS",
+      "screenshots": [
+        "region_10_sydney-0.jpg"
+      ]
+    },
+    {
       "step": 46,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 47,
-      "type": "capture",
-      "name": "ship_chola_warship",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "ship_chola_warship-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 48,
@@ -749,30 +753,30 @@
     },
     {
       "step": 49,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 50,
       "type": "capture",
-      "name": "ship_cog",
+      "name": "region_11_seville",
       "status": "PASS",
       "screenshots": [
-        "ship_cog-0.jpg"
+        "region_11_seville-0.jpg"
       ]
     },
     {
-      "step": 51,
+      "step": 50,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 52,
+      "step": 51,
       "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 52,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -780,10 +784,10 @@
     {
       "step": 53,
       "type": "capture",
-      "name": "ship_coracora",
+      "name": "region_12_rouen",
       "status": "PASS",
       "screenshots": [
-        "ship_coracora-0.jpg"
+        "region_12_rouen-0.jpg"
       ]
     },
     {
@@ -802,35 +806,33 @@
     },
     {
       "step": 56,
-      "type": "capture",
-      "name": "ship_dhow",
-      "status": "PASS",
-      "screenshots": [
-        "ship_dhow-0.jpg"
-      ]
-    },
-    {
-      "step": 57,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 57,
+      "type": "capture",
+      "name": "region_13_hamburg",
+      "status": "PASS",
+      "screenshots": [
+        "region_13_hamburg-0.jpg"
+      ]
+    },
+    {
       "step": 58,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 59,
-      "type": "capture",
-      "name": "ship_flying_dutchman",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "ship_flying_dutchman-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 60,
@@ -841,30 +843,30 @@
     },
     {
       "step": 61,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 62,
       "type": "capture",
-      "name": "ship_galleon",
+      "name": "region_14_st_petersburg",
       "status": "PASS",
       "screenshots": [
-        "ship_galleon-0.jpg"
+        "region_14_st_petersburg-0.jpg"
       ]
     },
     {
-      "step": 63,
+      "step": 62,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 64,
+      "step": 63,
       "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 64,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -872,10 +874,10 @@
     {
       "step": 65,
       "type": "capture",
-      "name": "ship_geobukseon",
+      "name": "region_15_rhodes",
       "status": "PASS",
       "screenshots": [
-        "ship_geobukseon-0.jpg"
+        "region_15_rhodes-0.jpg"
       ]
     },
     {
@@ -894,35 +896,33 @@
     },
     {
       "step": 68,
-      "type": "capture",
-      "name": "ship_javanese_jong",
-      "status": "PASS",
-      "screenshots": [
-        "ship_javanese_jong-0.jpg"
-      ]
-    },
-    {
-      "step": 69,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 69,
+      "type": "capture",
+      "name": "region_16_santo_domingo",
+      "status": "PASS",
+      "screenshots": [
+        "region_16_santo_domingo-0.jpg"
+      ]
+    },
+    {
       "step": 70,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 71,
-      "type": "capture",
-      "name": "ship_kobaya",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "ship_kobaya-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 72,
@@ -933,23 +933,23 @@
     },
     {
       "step": 73,
-      "type": "wait",
+      "type": "capture",
+      "name": "region_17_busan",
+      "status": "PASS",
+      "screenshots": [
+        "region_17_busan-0.jpg"
+      ]
+    },
+    {
+      "step": 74,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 74,
-      "type": "capture",
-      "name": "ship_lemuria_scout",
-      "status": "PASS",
-      "screenshots": [
-        "ship_lemuria_scout-0.jpg"
-      ]
-    },
-    {
       "step": 75,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -963,26 +963,26 @@
     },
     {
       "step": 77,
+      "type": "capture",
+      "name": "region_18_hoi_an",
+      "status": "PASS",
+      "screenshots": [
+        "region_18_hoi_an-0.jpg"
+      ]
+    },
+    {
+      "step": 78,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 78,
+      "step": 79,
       "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
-    },
-    {
-      "step": 79,
-      "type": "capture",
-      "name": "sail_caravel-v5_0",
-      "status": "PASS",
-      "screenshots": [
-        "sail_caravel-v5_0-0.jpg"
-      ]
     },
     {
       "step": 80,
@@ -993,30 +993,30 @@
     },
     {
       "step": 81,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 82,
       "type": "capture",
-      "name": "sail_caravel-v5_30",
+      "name": "region_19_tangier",
       "status": "PASS",
       "screenshots": [
-        "sail_caravel-v5_30-0.jpg"
+        "region_19_tangier-0.jpg"
       ]
     },
     {
-      "step": 83,
+      "step": 82,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 84,
+      "step": 83,
       "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 84,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -1024,10 +1024,10 @@
     {
       "step": 85,
       "type": "capture",
-      "name": "sail_caravel-v5_60",
+      "name": "region_20_port_louis",
       "status": "PASS",
       "screenshots": [
-        "sail_caravel-v5_60-0.jpg"
+        "region_20_port_louis-0.jpg"
       ]
     },
     {
@@ -1046,35 +1046,33 @@
     },
     {
       "step": 88,
-      "type": "capture",
-      "name": "sail_caravel-v5_90",
-      "status": "PASS",
-      "screenshots": [
-        "sail_caravel-v5_90-0.jpg"
-      ]
-    },
-    {
-      "step": 89,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
+      "step": 89,
+      "type": "capture",
+      "name": "region_21_praia",
+      "status": "PASS",
+      "screenshots": [
+        "region_21_praia-0.jpg"
+      ]
+    },
+    {
       "step": 90,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 91,
-      "type": "capture",
-      "name": "sail_caravel-v5_120",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "sail_caravel-v5_120-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 92,
@@ -1085,30 +1083,30 @@
     },
     {
       "step": 93,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 94,
       "type": "capture",
-      "name": "sail_caravel-v5_150",
+      "name": "region_22_algiers",
       "status": "PASS",
       "screenshots": [
-        "sail_caravel-v5_150-0.jpg"
+        "region_22_algiers-0.jpg"
       ]
     },
     {
-      "step": 95,
+      "step": 94,
       "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 96,
+      "step": 95,
       "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 96,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -1116,10 +1114,10 @@
     {
       "step": 97,
       "type": "capture",
-      "name": "sail_caravel-v5_180",
+      "name": "region_23_amsterdam",
       "status": "PASS",
       "screenshots": [
-        "sail_caravel-v5_180-0.jpg"
+        "region_23_amsterdam-0.jpg"
       ]
     },
     {
@@ -1128,1157 +1126,442 @@
       "name": "",
       "status": "PASS",
       "screenshots": []
-    },
-    {
-      "step": 99,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 100,
-      "type": "capture",
-      "name": "sail_caravel-v5_210",
-      "status": "PASS",
-      "screenshots": [
-        "sail_caravel-v5_210-0.jpg"
-      ]
-    },
-    {
-      "step": 101,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 102,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 103,
-      "type": "capture",
-      "name": "sail_caravel-v5_240",
-      "status": "PASS",
-      "screenshots": [
-        "sail_caravel-v5_240-0.jpg"
-      ]
-    },
-    {
-      "step": 104,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 105,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 106,
-      "type": "capture",
-      "name": "sail_caravel-v5_270",
-      "status": "PASS",
-      "screenshots": [
-        "sail_caravel-v5_270-0.jpg"
-      ]
-    },
-    {
-      "step": 107,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 108,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 109,
-      "type": "capture",
-      "name": "sail_caravel-v5_300",
-      "status": "PASS",
-      "screenshots": [
-        "sail_caravel-v5_300-0.jpg"
-      ]
-    },
-    {
-      "step": 110,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 111,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 112,
-      "type": "capture",
-      "name": "sail_caravel-v5_330",
-      "status": "PASS",
-      "screenshots": [
-        "sail_caravel-v5_330-0.jpg"
-      ]
-    },
-    {
-      "step": 113,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 114,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 115,
-      "type": "capture",
-      "name": "sail_caravel-v5-mobile_0",
-      "status": "PASS",
-      "screenshots": [
-        "sail_caravel-v5-mobile_0-0.jpg"
-      ]
-    },
-    {
-      "step": 116,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 117,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 118,
-      "type": "capture",
-      "name": "sail_caravel-v5-mobile_30",
-      "status": "PASS",
-      "screenshots": [
-        "sail_caravel-v5-mobile_30-0.jpg"
-      ]
-    },
-    {
-      "step": 119,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 120,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 121,
-      "type": "capture",
-      "name": "sail_caravel-v5-mobile_60",
-      "status": "PASS",
-      "screenshots": [
-        "sail_caravel-v5-mobile_60-0.jpg"
-      ]
-    },
-    {
-      "step": 122,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 123,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 124,
-      "type": "capture",
-      "name": "sail_caravel-v5-mobile_90",
-      "status": "PASS",
-      "screenshots": [
-        "sail_caravel-v5-mobile_90-0.jpg"
-      ]
-    },
-    {
-      "step": 125,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 126,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 127,
-      "type": "capture",
-      "name": "sail_caravel-v5-mobile_120",
-      "status": "PASS",
-      "screenshots": [
-        "sail_caravel-v5-mobile_120-0.jpg"
-      ]
-    },
-    {
-      "step": 128,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 129,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 130,
-      "type": "capture",
-      "name": "sail_caravel-v5-mobile_150",
-      "status": "PASS",
-      "screenshots": [
-        "sail_caravel-v5-mobile_150-0.jpg"
-      ]
-    },
-    {
-      "step": 131,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 132,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 133,
-      "type": "capture",
-      "name": "sail_caravel-v5-mobile_180",
-      "status": "PASS",
-      "screenshots": [
-        "sail_caravel-v5-mobile_180-0.jpg"
-      ]
-    },
-    {
-      "step": 134,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 135,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 136,
-      "type": "capture",
-      "name": "sail_caravel-v5-mobile_210",
-      "status": "PASS",
-      "screenshots": [
-        "sail_caravel-v5-mobile_210-0.jpg"
-      ]
-    },
-    {
-      "step": 137,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 138,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 139,
-      "type": "capture",
-      "name": "sail_caravel-v5-mobile_240",
-      "status": "PASS",
-      "screenshots": [
-        "sail_caravel-v5-mobile_240-0.jpg"
-      ]
-    },
-    {
-      "step": 140,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 141,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 142,
-      "type": "capture",
-      "name": "sail_caravel-v5-mobile_270",
-      "status": "PASS",
-      "screenshots": [
-        "sail_caravel-v5-mobile_270-0.jpg"
-      ]
-    },
-    {
-      "step": 143,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 144,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 145,
-      "type": "capture",
-      "name": "sail_caravel-v5-mobile_300",
-      "status": "PASS",
-      "screenshots": [
-        "sail_caravel-v5-mobile_300-0.jpg"
-      ]
-    },
-    {
-      "step": 146,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 147,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 148,
-      "type": "capture",
-      "name": "sail_caravel-v5-mobile_330",
-      "status": "PASS",
-      "screenshots": [
-        "sail_caravel-v5-mobile_330-0.jpg"
-      ]
-    },
-    {
-      "step": 149,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "sail_caravel-v5-mobile_0-0.jpg",
-      "sha256": "a502dafac17b117a43979146a750922ad2bb525b735e89b4514b7e1cef0fada7",
+      "name": "region_00_london-0.jpg",
+      "sha256": "ede104342cd3938879ece4f4f17cb768033eab74629eac20e07539f330074b1e",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48175369401"
     },
     {
-      "name": "sail_caravel-v5-mobile_120-0.jpg",
-      "sha256": "2eaf286956f8c5b6bad12f85752f668028f782b8933bc57009ec79d07442abc0",
+      "name": "region_01_bergen-0.jpg",
+      "sha256": "388491e39583d466123712da42ae8fa59e6390bae7202d6e0f45fb60903fc72e",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48175369401"
     },
     {
-      "name": "sail_caravel-v5-mobile_150-0.jpg",
-      "sha256": "a4ebdbf03c54187e138975f97378871141b3d03258121de5bc5887b7057fc3a5",
+      "name": "region_02_naples-0.jpg",
+      "sha256": "aab1e494b0d6ee7a0219e36283afac0275478c3f9ebb103bd3e5114701e2ea35",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48175369401"
     },
     {
-      "name": "sail_caravel-v5-mobile_180-0.jpg",
-      "sha256": "bea45885c4fce0a601f1a968f7482ef6c442fd50093af1912cdda82c301b8f29",
+      "name": "region_03_aden-0.jpg",
+      "sha256": "694563e64674cea0bc0e2aa000afe6d1854d08cbd386ef85d11964655fc3f3c6",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48175369401"
     },
     {
-      "name": "sail_caravel-v5-mobile_210-0.jpg",
-      "sha256": "934264a6cf7dfe6791493336e650dd8b2ea2981a2a89ad230dbf121739493211",
+      "name": "region_04_malacca-0.jpg",
+      "sha256": "2aa7864d8aed0454c8b5ab4592b85517372b99dbafae607f5c243cffe42f04f7",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48175369401"
     },
     {
-      "name": "sail_caravel-v5-mobile_240-0.jpg",
-      "sha256": "dc835e73ae728d0afa25c5ae4ad0b6428951f04ac6a735efc1a90c42273ee7e4",
+      "name": "region_05_nagasaki-0.jpg",
+      "sha256": "81a69e252f7ac82f240ddbdac87c8e9cacca3435bda27351fd6e56c3fdb5ddfb",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48175369401"
     },
     {
-      "name": "sail_caravel-v5-mobile_270-0.jpg",
-      "sha256": "090bbfc7f0e7d62f486bc00e35c6596e49ccc2ae74a4d42786aecfb4c9238a54",
+      "name": "region_06_havana-0.jpg",
+      "sha256": "389532de2cfe1176e7d8193d971df8feffa0359330983a8fab798fe4d3850931",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48175369401"
     },
     {
-      "name": "sail_caravel-v5-mobile_30-0.jpg",
-      "sha256": "7b9744dfddff22356ec1873d7220ffb7e7d58fdf7f482aa4cc068d987ccdb81c",
+      "name": "region_07_mombasa-0.jpg",
+      "sha256": "574732b61a5e151f04380f5ac47c911514e6403680a9090551e88aec4a9fa313",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48175369401"
     },
     {
-      "name": "sail_caravel-v5-mobile_300-0.jpg",
-      "sha256": "c614bca17feab8c9a6c85781b76b0ce73db4278157ed00ad3177dddd1c909241",
+      "name": "region_08_canton-0.jpg",
+      "sha256": "4bc4a6834408c17b60304c2f2928c789a256d7e812cb605a07fcfda0f5ea5bda",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48175369401"
     },
     {
-      "name": "sail_caravel-v5-mobile_330-0.jpg",
-      "sha256": "002f23818da100b119d238e01bdcaaf5a2b8c7b80968b3f427a0af98ea24b63c",
+      "name": "region_09_stockholm-0.jpg",
+      "sha256": "343d6cf00650aa1895dd800ac6dcc383d9fc26b4923981a280a0979c77296c0d",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48175369401"
     },
     {
-      "name": "sail_caravel-v5-mobile_60-0.jpg",
-      "sha256": "fa5f0d9d6792974a19fd2a62a3c84b78a734658739ba0bf22957ac90f732865a",
+      "name": "region_10_sydney-0.jpg",
+      "sha256": "0b1b31975310e0111c734c39cf1cfdf1b5db97260d3442db763f2f678e0bdc75",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48175369401"
     },
     {
-      "name": "sail_caravel-v5-mobile_90-0.jpg",
-      "sha256": "e1361a748e69a957f8319079b5bc504589d865fcbcfb6e4f849e9e4d8709f918",
+      "name": "region_11_seville-0.jpg",
+      "sha256": "1a050f39accee82c2c37840e83fc5e35dd3207b75e3aff2793e34a2a9abc3f55",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48175369401"
     },
     {
-      "name": "sail_caravel-v5_0-0.jpg",
-      "sha256": "38fec1237c062a430619664d6a98833227ac50f9c71e0bef91e4cd5236341c33",
+      "name": "region_12_rouen-0.jpg",
+      "sha256": "04473bab772de7dbd70eea94c5deb44a37e2597542491120766135e989c7d164",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48175369401"
     },
     {
-      "name": "sail_caravel-v5_120-0.jpg",
-      "sha256": "38e2cd955901a261e07d6b2b5b998f8336c4415c78e76b7d8a4db2dcb1aa5ddb",
+      "name": "region_13_hamburg-0.jpg",
+      "sha256": "0bb09406f2de4919e24df2cdf735d9de30f6c30d71e5cd912f6d4e01b86201c0",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48175369401"
     },
     {
-      "name": "sail_caravel-v5_150-0.jpg",
-      "sha256": "e7e431e6193b127882298a965b88598eef9279587c492e10a2ec69a1de2bc4ab",
+      "name": "region_14_st_petersburg-0.jpg",
+      "sha256": "395b18710a0f890ca213acd072e6efad7d6abfc30fd536b47346f184be493765",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48175369401"
     },
     {
-      "name": "sail_caravel-v5_180-0.jpg",
-      "sha256": "3062bcc469c7a1438bcb27ce4eea517aaef11b869b3473435479532bfa8de02c",
+      "name": "region_15_rhodes-0.jpg",
+      "sha256": "c66bc4c07809a54471dc36bbc0ed9c26a8ad5982cb437b74c398fd8d913ff128",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48175369401"
     },
     {
-      "name": "sail_caravel-v5_210-0.jpg",
-      "sha256": "041065f9fa032cc00e36f8d8c90773a974613d2b4c34a618a5908fc1d4237b0c",
+      "name": "region_16_santo_domingo-0.jpg",
+      "sha256": "520c8bd62f0f5257b8a2091104b69a9a15c67b86a64628e92feef013074656bf",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48175369401"
     },
     {
-      "name": "sail_caravel-v5_240-0.jpg",
-      "sha256": "8cea1f1be59639399b46b03ff9bf06cd7a53c9f659de9cf66c104d23774f4298",
+      "name": "region_17_busan-0.jpg",
+      "sha256": "d2852677da67c6bc17879cbac2dcd4a6a65a3003a0bad572434076b0007ba9e8",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48175369401"
     },
     {
-      "name": "sail_caravel-v5_270-0.jpg",
-      "sha256": "fee0602c3e30199d76f6157561d0007b4cc1fddca5fadc39f66022fa4702815f",
+      "name": "region_18_hoi_an-0.jpg",
+      "sha256": "869049091fb2b3c5a2770c22a77cc7efc515202413672de6f4eab29062ced15b",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48175369401"
     },
     {
-      "name": "sail_caravel-v5_30-0.jpg",
-      "sha256": "652399a420184112e0fde54ff198515e05c185ee2d7a4b1ea0c86830669afda3",
+      "name": "region_19_tangier-0.jpg",
+      "sha256": "9e94aff93e1e43562cf24d4c0d0cdfb5c27e108c42a669066245e11ca6914015",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48175369401"
     },
     {
-      "name": "sail_caravel-v5_300-0.jpg",
-      "sha256": "d9517e2b4cd642e01a852a6586fd3f76f1c98a69970daecf69d600a624676e14",
+      "name": "region_20_port_louis-0.jpg",
+      "sha256": "4ed3ed15efaf79f8251815f72ea7d367b1f19b45672e06cf8c0d0ae5bd1420fc",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48175369401"
     },
     {
-      "name": "sail_caravel-v5_330-0.jpg",
-      "sha256": "1e7831c347a976aa509b75d0ce27028ccc697c41c3b20aeebd3d49df2dad85b1",
+      "name": "region_21_praia-0.jpg",
+      "sha256": "4aabdf114e878cebaa4b2f0e11af7ac75a66e88657d87ebeb911a465673d43fc",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48175369401"
     },
     {
-      "name": "sail_caravel-v5_60-0.jpg",
-      "sha256": "a67cb8f276dfe0a4111a643c8db6a930f87bd58feece6d4db869b25aa234b47e",
+      "name": "region_22_algiers-0.jpg",
+      "sha256": "9ba43a0b9f4eedc245f7b4928395f32778e489176d153cf58e59786cac3b5122",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48175369401"
     },
     {
-      "name": "sail_caravel-v5_90-0.jpg",
-      "sha256": "c2a8b1e6b14a93e5f60cdfa93af10ba9b48297ca833fee52243f2b9413e933ca",
+      "name": "region_23_amsterdam-0.jpg",
+      "sha256": "d491ed6bbc806915467d328237fe9023aaed31ce4622cdbe5c971d6aa5b66d61",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
-    },
-    {
-      "name": "ship_astheria_flagship-0.jpg",
-      "sha256": "459d5a2c5a4e145632a2d9af1d19ed9d5ae967fd56794d499f364b9372cf4d4e",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 475,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
-    },
-    {
-      "name": "ship_atlantic_brigantine-0.jpg",
-      "sha256": "7ba1ca0de4e081059658faa3d02584dc1bad65f69cd8ee8e3b071b973fb6ac73",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 475,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
-    },
-    {
-      "name": "ship_atlantis_carrier-0.jpg",
-      "sha256": "de536b15f96dd18fe84477adb50855398a1ded5d21c9c729d8abf4978893a62c",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 475,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
-    },
-    {
-      "name": "ship_baghlah-0.jpg",
-      "sha256": "7076cd37f50a6019cad4d21b2ca8b295f371d499f5e63fc0f5d5eb6a01dc171d",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 475,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
-    },
-    {
-      "name": "ship_bermuda_sloop-0.jpg",
-      "sha256": "8d7df67076fd726f168f5c1679acd764674e353b46a78e37d01978faf1ccd6fa",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 475,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
-    },
-    {
-      "name": "ship_caravel-0.jpg",
-      "sha256": "3a0812cc09212ac833971a7292345719c6bb4201ebff8a966882c9d4ec1de9e6",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 475,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
-    },
-    {
-      "name": "ship_carrack-0.jpg",
-      "sha256": "f41ac7287d12ba38edd68267d087a001268a42bcc687b0b162137016fc69eaf2",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 475,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
-    },
-    {
-      "name": "ship_chesapeake_schooner-0.jpg",
-      "sha256": "574ceed4b32d845f5cae77f98cbbc6780fd149e15169acdb37f565f331b09b9b",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 475,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
-    },
-    {
-      "name": "ship_chola_warship-0.jpg",
-      "sha256": "395e9b3b5c21730c4d659b151b30d970eac9f186a552f2f8a9a0a5a1f2e2ff61",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 475,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
-    },
-    {
-      "name": "ship_cog-0.jpg",
-      "sha256": "af0167b30b30a183ceb289eaaf2cf9ac8e8421e2a97a1a5fcf159594eb1cc9fa",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 475,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
-    },
-    {
-      "name": "ship_coracora-0.jpg",
-      "sha256": "9290cbfec50e55d8fa5d5e4c1b29a3a7dec297e13b398d29227cfe730e08ae27",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 475,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
-    },
-    {
-      "name": "ship_dhow-0.jpg",
-      "sha256": "1d3f0e038de9e9d5b75a9ae66856f257956ef86a19931cf269cbb9f780212480",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 475,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
-    },
-    {
-      "name": "ship_flying_dutchman-0.jpg",
-      "sha256": "6235915bac4fc882d745499bc68811a75982edc86e1ea23e826c1353675cdea4",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 475,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
-    },
-    {
-      "name": "ship_galleon-0.jpg",
-      "sha256": "4a783c937d70e6abb762b8813536143e70d247b157444e45feab26b9baf686a6",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 475,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
-    },
-    {
-      "name": "ship_geobukseon-0.jpg",
-      "sha256": "814cfedfb42508f5678d9e37ba22ea892a3702577cc6060aee72fc20ec7a1347",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 475,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
-    },
-    {
-      "name": "ship_javanese_jong-0.jpg",
-      "sha256": "d67b2e16fba7d30aa40da9083c2a81ede29c8331f86aa34f07f1df0bb642db97",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 475,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
-    },
-    {
-      "name": "ship_kobaya-0.jpg",
-      "sha256": "aae8067733c6946d875eda0dca4c7a4e7433a89fa894c34c67df2f28508091bc",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 475,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
-    },
-    {
-      "name": "ship_lemuria_scout-0.jpg",
-      "sha256": "bdcb073a8e37f80e64533fa00342b74ea85912914fbf21deb1e7dd8b14874d14",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 475,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48145803274"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48175369401"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 42,
+    "checked": 24,
     "invalid": 0,
     "images": [
       {
-        "name": "sail_caravel-v5-mobile_0-0.jpg",
-        "bytes": 73714,
+        "name": "region_00_london-0.jpg",
+        "bytes": 162232,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "sail_caravel-v5-mobile_120-0.jpg",
-        "bytes": 103859,
+        "name": "region_01_bergen-0.jpg",
+        "bytes": 167320,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "sail_caravel-v5-mobile_150-0.jpg",
-        "bytes": 91467,
+        "name": "region_02_naples-0.jpg",
+        "bytes": 174865,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "sail_caravel-v5-mobile_180-0.jpg",
-        "bytes": 72846,
+        "name": "region_03_aden-0.jpg",
+        "bytes": 170901,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "sail_caravel-v5-mobile_210-0.jpg",
-        "bytes": 87141,
+        "name": "region_04_malacca-0.jpg",
+        "bytes": 188239,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "sail_caravel-v5-mobile_240-0.jpg",
-        "bytes": 99033,
+        "name": "region_05_nagasaki-0.jpg",
+        "bytes": 186966,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "sail_caravel-v5-mobile_270-0.jpg",
-        "bytes": 103518,
+        "name": "region_06_havana-0.jpg",
+        "bytes": 182566,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "sail_caravel-v5-mobile_30-0.jpg",
-        "bytes": 100479,
+        "name": "region_07_mombasa-0.jpg",
+        "bytes": 180373,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "sail_caravel-v5-mobile_300-0.jpg",
-        "bytes": 115075,
+        "name": "region_08_canton-0.jpg",
+        "bytes": 184383,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "sail_caravel-v5-mobile_330-0.jpg",
-        "bytes": 98850,
+        "name": "region_09_stockholm-0.jpg",
+        "bytes": 155813,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "sail_caravel-v5-mobile_60-0.jpg",
-        "bytes": 121073,
+        "name": "region_10_sydney-0.jpg",
+        "bytes": 179634,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "sail_caravel-v5-mobile_90-0.jpg",
-        "bytes": 109217,
+        "name": "region_11_seville-0.jpg",
+        "bytes": 187422,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "sail_caravel-v5_0-0.jpg",
-        "bytes": 72938,
+        "name": "region_12_rouen-0.jpg",
+        "bytes": 188352,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "sail_caravel-v5_120-0.jpg",
-        "bytes": 116911,
+        "name": "region_13_hamburg-0.jpg",
+        "bytes": 161919,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "sail_caravel-v5_150-0.jpg",
-        "bytes": 96506,
+        "name": "region_14_st_petersburg-0.jpg",
+        "bytes": 158391,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "sail_caravel-v5_180-0.jpg",
-        "bytes": 73254,
+        "name": "region_15_rhodes-0.jpg",
+        "bytes": 182134,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "sail_caravel-v5_210-0.jpg",
-        "bytes": 92548,
+        "name": "region_16_santo_domingo-0.jpg",
+        "bytes": 174576,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "sail_caravel-v5_240-0.jpg",
-        "bytes": 111315,
+        "name": "region_17_busan-0.jpg",
+        "bytes": 187927,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "sail_caravel-v5_270-0.jpg",
-        "bytes": 102847,
+        "name": "region_18_hoi_an-0.jpg",
+        "bytes": 179276,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "sail_caravel-v5_30-0.jpg",
-        "bytes": 94565,
+        "name": "region_19_tangier-0.jpg",
+        "bytes": 159049,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "sail_caravel-v5_300-0.jpg",
-        "bytes": 101221,
+        "name": "region_20_port_louis-0.jpg",
+        "bytes": 175689,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "sail_caravel-v5_330-0.jpg",
-        "bytes": 92655,
+        "name": "region_21_praia-0.jpg",
+        "bytes": 172037,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "sail_caravel-v5_60-0.jpg",
-        "bytes": 106466,
+        "name": "region_22_algiers-0.jpg",
+        "bytes": 172420,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "sail_caravel-v5_90-0.jpg",
-        "bytes": 107863,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_astheria_flagship-0.jpg",
-        "bytes": 91797,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_atlantic_brigantine-0.jpg",
-        "bytes": 79003,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_atlantis_carrier-0.jpg",
-        "bytes": 89896,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_baghlah-0.jpg",
-        "bytes": 84825,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_bermuda_sloop-0.jpg",
-        "bytes": 79426,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_caravel-0.jpg",
-        "bytes": 88256,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_carrack-0.jpg",
-        "bytes": 88022,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_chesapeake_schooner-0.jpg",
-        "bytes": 79356,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_chola_warship-0.jpg",
-        "bytes": 82444,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_cog-0.jpg",
-        "bytes": 80034,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_coracora-0.jpg",
-        "bytes": 77596,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_dhow-0.jpg",
-        "bytes": 87175,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_flying_dutchman-0.jpg",
-        "bytes": 92843,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_galleon-0.jpg",
-        "bytes": 93629,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_geobukseon-0.jpg",
-        "bytes": 74215,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_javanese_jong-0.jpg",
-        "bytes": 85777,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_kobaya-0.jpg",
-        "bytes": 73667,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "ship_lemuria_scout-0.jpg",
-        "bytes": 86623,
+        "name": "region_23_amsterdam-0.jpg",
+        "bytes": 191737,
         "width": 1311,
         "height": 475,
         "status": "PASS"
