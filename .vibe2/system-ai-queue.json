@@ -323860,6 +323860,42 @@
       "impactComponents": null,
       "createdAt": "2026-12-08T01:54:25.286Z",
       "updatedAt": "2026-12-08T01:54:25.286Z"
+    },
+    {
+      "id": "sys-qa-source-sync-4c4f8c105d2c75178bd5c84e",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/github-cloud-web-isolation.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/web-vibe-worker.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/github-cloud-web-isolation.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:d37759e27a0dde9036ece829f1ec78257beac215",
+        "qa-auto-source-head:fb369b3622169ffb0604b2a46804c93fa075bdac",
+        "qa-auto-source-blob:958fb627f153ad71038eada54b491826618bf1e2:tools/web-vibe-worker.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/github-cloud-web-isolation.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -323952,6 +323988,11 @@
       "runId": "46608543490",
       "head": "d37759e27a0dde9036ece829f1ec78257beac215",
       "createdAt": "2026-12-01T08:36:49.000Z"
+    },
+    {
+      "runId": "46609737360",
+      "head": "fb369b3622169ffb0604b2a46804c93fa075bdac",
+      "createdAt": "2026-12-01T08:44:36.000Z"
     },
     {
       "runId": "46610396073",
@@ -324267,6 +324308,11 @@
       "runId": "46782856016",
       "head": "aa1e2173cea1a7b17a3f777d47fa8a49a87e1770",
       "createdAt": "2026-12-02T00:54:35.000Z"
+    },
+    {
+      "runId": "46782868345",
+      "head": "4d056c7d6f42750e1e0e6f52c046dde826c26b76",
+      "createdAt": "2026-12-02T00:54:40.000Z"
     },
     {
       "runId": "46782882264",
