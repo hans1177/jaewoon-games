@@ -477644,11 +477644,139 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_8b85e506b580d20cfb6ef506",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17630",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "b6cfd4cbf69bd7a166222c9866832d756ac5ca1c",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17630,
+        "baseBranch": "main",
+        "headBranch": "mare-havana-fort-wall-1208",
+        "baseSha": "b6cfd4cbf69bd7a166222c9866832d756ac5ca1c",
+        "headSha": "ed5bb45f157445b989e9802df51324610a8b5ce6",
+        "mergeCommitSha": "86d0a171f2a7b17dac5f9ef37841059199442d0c",
+        "mergedAt": "2026-12-08T01:41:10Z",
+        "authorLogin": "hans1177",
+        "titleHash": "976eab11517aeb3fcbe3d29f96ddbae72168364bfcebfa91081fba0b7528175b",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare-havana-fort-wall-1208",
+        "candidateSha": "ed5bb45f157445b989e9802df51324610a8b5ce6"
+      },
+      "changeStats": {
+        "changedFileCount": 9,
+        "codingRelevantFileCount": 5,
+        "addedLineCount": 294,
+        "deletedLineCount": 34,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_bld_bathhouse.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_bld_bathhouse.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_bld_fort_wall.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_bld_fort_wall.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_bld_school.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_bld_school.glb.license.json",
+          "roblox-games/mare-essentia/docs/assets/dropbox_inbox_report.md"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_bld_bathhouse.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_bld_fort_wall.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/havana_bld_school.glb.license.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17630",
+        "merge-commit:86d0a171f2a7b17dac5f9ef37841059199442d0c",
+        "base-main:b6cfd4cbf69bd7a166222c9866832d756ac5ca1c"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3634
+    "total": 3635
   }
 }
