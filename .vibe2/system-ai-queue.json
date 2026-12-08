@@ -323275,6 +323275,44 @@
       "learningCandidate": true,
       "createdAt": "2026-12-08T00:20:23.362Z",
       "updatedAt": "2026-12-08T00:20:23.362Z"
+    },
+    {
+      "id": "sys-qa-source-sync-f04851531b0a371defedef0d",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": null,
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/card-art-register-log.test.mjs"
+      ],
+      "contextFiles": [
+        "tools/devloop/card_reward_art.py",
+        "tools/mare-essentia-upload-assets.mjs"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/card-art-register-log.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:bfc205ad32b3a68559460de928267f600ecb3bf0",
+        "qa-auto-source-head:3bdbe314857eb43600e66fc8b06369fb28b67ef7",
+        "qa-auto-source-blob:3e3da412ccd1af48d49722800fa9fd715707e278:tools/devloop/card_reward_art.py",
+        "qa-auto-source-blob:0708fa699e776e4780332071b9cd4399d79f49c0:tools/mare-essentia-upload-assets.mjs"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "shared-qa:qa/card-art-register-log.test.mjs"
     }
   ],
   "qaAssignmentReceipts": [
@@ -324204,6 +324242,11 @@
       "createdAt": "2026-12-03T08:07:58.000Z"
     },
     {
+      "runId": "47068931901",
+      "head": "d9ff25f231e4a0855f84bea3f0230b104c060733",
+      "createdAt": "2026-12-03T08:42:18.000Z"
+    },
+    {
       "runId": "47070815453",
       "head": "fd4ca67489b11c5faf1ad66ec3121349169062de",
       "createdAt": "2026-12-03T08:54:24.000Z"
@@ -324797,6 +324840,11 @@
       "runId": "47939111154",
       "head": "499f59e8023bd3de81cecb2f9844e26e63c270a4",
       "createdAt": "2026-12-07T22:55:17.000Z"
+    },
+    {
+      "runId": "47954671771",
+      "head": "3bdbe314857eb43600e66fc8b06369fb28b67ef7",
+      "createdAt": "2026-12-08T00:32:37.000Z"
     }
   ]
 }
