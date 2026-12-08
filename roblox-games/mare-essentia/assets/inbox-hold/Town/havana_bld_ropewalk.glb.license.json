@@ -91,11 +91,11 @@
       "author": "Existing CC0 cargo wood plank"
     }
   ],
-  "modification": "Stage-three long narrow ropewalk, six pitched roof bays replacing parapets, alternating timber and shutter back wall, open seven-column gallery and five existing stock benches retained, two real twisted-rope source workpieces along the bench row. Original mesh and material data retained; no fabricated rope twisting machine. No claim of exact historical replica. Added four supports adapted from the registered CC0 saw horse, between the existing bench stations along both rope workpieces. Ground alignment, rope lower bound/support upper bound agreement and conservative clearance against existing structural triangles checked. Original binary geometry and UV retained; wood tint adapted. Not a twisting machine, actual rope contact and motion remain unverified. Added a source-derived hand-crank assembly: wooden drive wheel, square timber axle, offset handle, two bearing crossbars, four posts and two base sills. Wheel and axle share a Z-axis preview rotation, 9 quaternion keys over 8 seconds. Original geometry and image buffers retained. Functional rope twist, historical exactness, physical contact, sweep collision and native animation are not verified.",
-  "sha256": "4dbe0bb821f3ae07e0a805a8c517a8a0ec94dd618977c61f36b92998efc777f8",
-  "sourceSha256": "4dbe0bb821f3ae07e0a805a8c517a8a0ec94dd618977c61f36b92998efc777f8",
-  "bytes": 287600,
-  "sourceSizeBytes": 287600,
+  "modification": "Stage-three long narrow ropewalk, six pitched roof bays replacing parapets, alternating timber and shutter back wall, open seven-column gallery and five existing stock benches retained, two real twisted-rope source workpieces along the bench row. Original mesh and material data retained; no fabricated rope twisting machine. No claim of exact historical replica. Added four supports adapted from the registered CC0 saw horse, between the existing bench stations along both rope workpieces. Ground alignment, rope lower bound/support upper bound agreement and conservative clearance against existing structural triangles checked. Original binary geometry and UV retained; wood tint adapted. Not a twisting machine, actual rope contact and motion remain unverified. Added a source-derived hand-crank assembly: wooden drive wheel, square timber axle, offset handle, two bearing crossbars, four posts and two base sills. Wheel and axle share a Z-axis preview rotation, 9 quaternion keys over 8 seconds. Original geometry and image buffers retained. Functional rope twist, historical exactness, physical contact, sweep collision and native animation are not verified. Lowered two bearing crossbars and four post tops by 0.02 studs to clear square axle rotation; all binary mesh/texture/animation bytes unchanged. 360 sampled rotation angles: no positive-volume moving/static bounding-box overlap above 0.0001 studs; minimum axle-crossbar vertical gap 0.0013603896932108395. This is a sampled AABB check, not native collision or functional bearing contact verification.",
+  "sha256": "45edfc524e98b0efecd6480ba75cc9a1cb2de474503dabd3e6a8f33cb9de0829",
+  "sourceSha256": "45edfc524e98b0efecd6480ba75cc9a1cb2de474503dabd3e6a8f33cb9de0829",
+  "bytes": 287604,
+  "sourceSizeBytes": 287604,
   "triangles": 6774,
   "sceneTriangles": 6774,
   "portId": "havana",
@@ -118,18 +118,25 @@
       7.665
     ]
   },
-  "validation": "SOURCE_SHA256_AND_REGISTERED_RIGHTS_VERIFIED; GLB_HEADER_FINITE_VERTEX_INDEX_BUFFER_BOUNDS_TRIANGLE_COUNT_HIERARCHY_CHECKED; ORIGINAL_BINARY_PREFIX_UNCHANGED; PREVIEW_ROTATION_KEYS_ONLY",
+  "validation": "SOURCE_SHA256_AND_REGISTERED_RIGHTS_VERIFIED; GLB_HEADER_FINITE_VERTEX_INDEX_BUFFER_BOUNDS_TRIANGLE_COUNT_HIERARCHY_CHECKED; ORIGINAL_BINARY_PREFIX_UNCHANGED; PREVIEW_ROTATION_KEYS_ONLY; ROTATION_360_SAMPLED_AABB_OVERLAPS_ZERO; BINARY_UNCHANGED",
   "missingRequiredDetails": [
-    "Historical Caribbean ropewalk fit; actual rope twisting action and rope/support/axle contact; full rotating sweep collision; PBR/visual/native animation/mobile/runtime/registration"
+    "Historical Caribbean ropewalk fit; actual rope twisting action and rope/support/axle contact; native collision and unsampled continuous motion; PBR/visual/native animation/mobile/runtime/registration"
   ],
   "visualQualityApproved": false,
   "historicalFitVerified": false,
-  "sourceGitBlobSha1": "d0d0cdc5b5bb5fa109e02454edf74a71aca4ab9f",
-  "previousCandidateSha256": "083408996464df9c4d7fe7df9e9794196d4614453ae99aeadb8894f5a1be9595",
+  "sourceGitBlobSha1": "59995f8086337b8d148da1e3b58823982df04b3f",
+  "previousCandidateSha256": "4dbe0bb821f3ae07e0a805a8c517a8a0ec94dd618977c61f36b92998efc777f8",
   "sourcePreviewAnimation": {
     "name": "Ropewalk_crank_source_preview_8s",
     "keys": 9,
     "durationSeconds": 8,
     "nativeRuntimeVerified": false
+  },
+  "rotationClearance": {
+    "method": "360 one-degree sampled vertex world AABBs; positive overlap threshold 0.0001 studs",
+    "sampleCount": 360,
+    "overlappingPairs": 0,
+    "minimumAxleCrossbarVerticalGapStuds": 0.0013603896932108395,
+    "nativeCollisionVerified": false
   }
 }
