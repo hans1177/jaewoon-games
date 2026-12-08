@@ -324108,6 +324108,118 @@
       "impactComponents": null,
       "createdAt": "2026-12-08T06:28:07.077Z",
       "updatedAt": "2026-12-08T06:28:07.077Z"
+    },
+    {
+      "id": "recovery-recovery-be2a321db525c547d19c",
+      "status": "queued",
+      "priority": "critical",
+      "department": "recovery",
+      "taskType": "bottleneck-repair",
+      "gameId": "mare-essentia",
+      "goal": "Studio runtime source is unresolved. Inspect the exact official Studio run and archived evidence first. The assigned workflow file is for diagnostic and capture-reliability repair only; do not treat unknown game source as an infrastructure defect, invent source files, or change gameplay to hide the failure. Preserve unresolved evidence for canonical Vibe game-source intake. Analyze the exact failed ROBLOX deployment stage LAUNCH_STUDIO_RUN_SCRIPT_CAPTURE_FRAMES for mare-essentia using the linked GitHub Actions run and failing job. Reproduce and identify the root cause, directly repair only verified responsible files, rerun the exact failed stage and relevant QA/regression, then resume the existing canonical build and deployment pipeline. Never bypass F0-F9, publication authority, security, saves, gameplay, or balance. Do not retry unchanged failing source.",
+      "responsibleFiles": [
+        ".github/workflows/devloop-studio.yml"
+      ],
+      "contextFiles": [
+        ".github/workflows/devloop-studio.yml",
+        "roblox-games/mare-essentia"
+      ],
+      "failureStage": "STUDIO_EXECUTION",
+      "failureSignature": "WORKFLOW_FAILED_LAUNCH_STUDIO_RUN_SCRIPT_CAPTURE_FRAMES",
+      "relatedTaskIds": [
+        "deployment:.github/workflows/devloop-studio.yml:d4332bfc6a2b758a511089e16165664d94f6e4a6:mare-essentia"
+      ],
+      "blockedTaskIds": [
+        "deployment:.github/workflows/devloop-studio.yml:d4332bfc6a2b758a511089e16165664d94f6e4a6:mare-essentia"
+      ],
+      "blastRadius": "deployment-workflow:.github/workflows/devloop-studio.yml",
+      "recurrenceCount": 1,
+      "repairMode": "FOCUSED_REPAIR",
+      "userAssistanceRequired": false,
+      "sourceMutationRequired": true,
+      "sourceMutationBaseline": "d4332bfc6a2b758a511089e16165664d94f6e4a6",
+      "gameRepairContract": {
+        "version": 1,
+        "mode": "FOCUSED_REPAIR",
+        "prePatchReproductionRequired": true,
+        "causalResponsibleSystemRequired": true,
+        "compareLastKnownGoodFirstBrokenCurrentRequired": false,
+        "originalScenarioReplayRequired": true,
+        "invariantValidationRequired": true,
+        "saveMigrationValidationRequired": false,
+        "multiplayerLifecycleValidationRequired": false,
+        "multiplayerUserAssistanceRequired": false,
+        "multiplayerMinimumAutomatedClients": 0,
+        "impactRegressionRequired": true,
+        "fullRegressionFanInRequired": true,
+        "repeatedSameApproachWithoutNewCausalEvidenceForbidden": false
+      },
+      "acceptanceCriteria": [
+        "repair only assigned responsible files",
+        "reproduce the exact failure before patch or preserve existing verified reproduction evidence",
+        "identify the causal responsible system before widening scope",
+        "produce a real responsible-source mutation before rerunning the same failed signature",
+        "unchanged-source revalidation is forbidden",
+        "rerun the original player-visible failure scenario after source mutation",
+        "validate affected game-state invariants",
+        "run impact-scoped regression",
+        "full regression fan-in remains required before acceptance",
+        "preserve verified checkpoint and gameplay semantics",
+        "no central policy write",
+        "no self acceptance"
+      ],
+      "verificationCommands": [
+        "IDENTIFY_EXACT_FAILURE_CAUSE",
+        "VERIFY_RESPONSIBLE_SOURCE_MUTATION",
+        "RERUN_EXACT_FAILED_STAGE",
+        "REVALIDATE_RELEVANT_QA_AND_REGRESSION",
+        "CANONICAL_REDEPLOY_ONLY_AFTER_REQUIRED_RELEASE_GATES",
+        "VERIFY_ACTUAL_DEPLOYMENT_RESULT"
+      ],
+      "dependencies": [],
+      "retries": 0,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "maxRetries": null,
+      "reservationId": null,
+      "reservedAt": null,
+      "candidateBranch": null,
+      "pullRequestUrl": null,
+      "lastOutcome": null,
+      "blocker": null,
+      "evidence": [
+        "deployment-failure-run:48000188620:1",
+        "deployment-workflow:.github/workflows/devloop-studio.yml",
+        "deployment-platform:ROBLOX",
+        "deployment-game:mare-essentia",
+        "deployment-head-sha:d4332bfc6a2b758a511089e16165664d94f6e4a6",
+        "studio-qa-run:48000188620",
+        "studio-qa-checks:https://github.com/hans1177/jaewoon-games/blob/mare-essentia-studio-frames/runs/48000188620/checks.json",
+        "studio-qa-screenshots:https://github.com/hans1177/jaewoon-games/tree/mare-essentia-studio-frames/runs/48000188620",
+        "deployment-production-class:DEVELOPMENT_CONFIRMED",
+        "deployment-failed-job:CAPTURE",
+        "deployment-failed-step:LAUNCH_STUDIO_RUN_SCRIPT_CAPTURE_FRAMES",
+        "deployment-confirmed-failure-stage:STUDIO_EXECUTION",
+        "deployment-run-url:https://github.com/hans1177/jaewoon-games/actions/runs/48000188620",
+        "deployment-failure-triage:WORKFLOW_INFRASTRUCTURE_OR_UNRESOLVED_SOURCE",
+        "deployment-auto-redeploy:CANONICAL_VERIFIED_ONLY",
+        "deployment-release-gates:PRESERVED",
+        "source-mutation-required:YES",
+        "primary-ai-collaboration:REQUESTED",
+        "recovery-queue:recovery-be2a321db525c547d19c",
+        "recovery-exact-stage:STUDIO_EXECUTION",
+        "system-ai-scoped-game-repair:NO",
+        "game-repair-mode:FOCUSED_REPAIR",
+        "game-repair-repeat-count:1",
+        "game-repair-save-migration:NOT_APPLICABLE",
+        "game-repair-multiplayer-lifecycle:NOT_APPLICABLE",
+        "learning-route:existing-vibe-learning-motor",
+        "primary-ai-collaboration-task:recovery-recovery-be2a321db525c547d19c"
+      ],
+      "supervisorReviewRequired": true,
+      "workerSelfAcceptance": false,
+      "learningCandidate": true,
+      "createdAt": "2026-12-08T06:40:22.273Z",
+      "updatedAt": "2026-12-08T06:40:22.273Z"
     }
   ],
   "qaAssignmentReceipts": [
@@ -325792,9 +325904,19 @@
       "createdAt": "2026-12-08T01:35:07.000Z"
     },
     {
+      "runId": "47964887907",
+      "head": "d31b5590be8e9fca24b81c7675b15cd834576fbc",
+      "createdAt": "2026-12-08T01:43:02.000Z"
+    },
+    {
       "runId": "47966525088",
       "head": "9d2f3c59815969263181c955b412f2afc633fbd0",
       "createdAt": "2026-12-08T01:54:56.000Z"
+    },
+    {
+      "runId": "48000162084",
+      "head": "4a3b2f2b4bee82dff40b976e84020f45f80e48e3",
+      "createdAt": "2026-12-08T06:11:24.000Z"
     },
     {
       "runId": "48000176144",
