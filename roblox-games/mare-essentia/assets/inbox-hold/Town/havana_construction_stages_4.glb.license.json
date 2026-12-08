@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "author": "The Base Mesh and Kenney (original); Jaewoon Games (registered-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb",
+  "sourcePage": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_construction_stages_4.glb",
+      "sha256": "c4ba4f0417a99df90bdf6ef3190d32231c671aad5faa9feea49d790e3b2fd274",
+      "gitBlobSha1": "336216f644087e3da5240f958e29d6debf858c93",
+      "assetId": "83219469349791",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb",
+      "author": "The Base Mesh·Kenney (원본); 재운게임즈 (가공)",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Retain registered foundation, wall courses and scaffold. Replace four outer gable rafters with diagonal hip rafters from existing approved timber mesh, shorten ridge, add two intermediate foundation sleepers and adjust lime/terracotta/hardwood colors. No new primitive geometry.",
+  "sha256": "8b2bdb77717331740d3325c8e575d900d6e27dcf535bc41fe616d79c7d4126bf",
+  "sourceSha256": "8b2bdb77717331740d3325c8e575d900d6e27dcf535bc41fe616d79c7d4126bf",
+  "sourceGitBlobSha1": "b28e7b180a7952f995c6be680d172ba67cbf4eeb",
+  "bytes": 94948,
+  "sourceSizeBytes": 94948,
+  "triangles": 1232,
+  "sceneTriangles": 1232,
+  "portId": "havana",
+  "modelRole": "construction_stages_4",
+  "stage": 4,
+  "constructionPhase": 4,
+  "sourceRevision": "ce8937b596ebf8e9ef32a27a090a3258aa7537c3",
+  "sourceUniverseId": "10775310508",
+  "staticBounds": {
+    "min": [
+      -7.29000037947252,
+      0,
+      -4.646448900437313
+    ],
+    "max": [
+      7.29000037947252,
+      10.959999799728394,
+      4.646448900437313
+    ]
+  },
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "validation": "GLB_HEADER_SOURCE_SHA256_ALL_POSITION_INDEX_BOUNDS_TRIANGLE_COUNT_CHECKED",
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Historical hip roof fit, PBR texture quality, native collision and mobile visual review."
+  ]
+}
