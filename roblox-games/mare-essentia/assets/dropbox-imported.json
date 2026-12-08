@@ -9161,6 +9161,18 @@
       "file": "havana_bld_smithy.glb",
       "sha256": "bb5d28268f5e82d2e1776bd1a224f691450eaeab197d5f5789ac3eb43541c576",
       "reason": "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
+    },
+    "/Vibe2Transfer/inbox/Town/havana_bld_ropewalk.glb": {
+      "content_hash": "15716026284f56547bf46ce19a19e5a4e7e75e504b6b882362fb416c85014b9f",
+      "at": "2026-12-08T13:30Z",
+      "kind": "Town",
+      "proof_hash": [
+        "685483f9544ab2e3586e77334a039c5ec7ae74629838b7a7c0b558e778f68c93"
+      ],
+      "status": "accepted",
+      "file": "havana_bld_ropewalk.glb",
+      "sha256": "083408996464df9c4d7fe7df9e9794196d4614453ae99aeadb8894f5a1be9595",
+      "reason": "경고 5: 떠 있는 작은 조각 70개; 뒤집힌 면 의심 814변; 겹친 점 많음 6342 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     }
   }
 }
