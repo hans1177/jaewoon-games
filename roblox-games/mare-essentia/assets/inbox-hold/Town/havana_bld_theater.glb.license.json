@@ -17,20 +17,30 @@
       "author": "Kenney; Jaewoon Games",
       "license": "CC0-1.0",
       "provenanceFile": "roblox-games/mare-essentia/assets/town/veracruz_bld_theater.glb.license.json"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/opera-curtain-double-source.glb",
+      "sha256": "3e1c17ee803414382470f1316825005ba4808f5c665602f8223880b1578f76b9",
+      "gitBlobSha1": "79b0746d5c6ddfdce86dcdcca25fe71b388d091c",
+      "assetId": "112832947844103",
+      "originalUrl": "https://raw.githubusercontent.com/trebeljahr/quaternius-showcase/0128ca510d653bb04d6d1e4885bd8890b5050b4f/public/glb/house_interior_pack/Curtains_Double.glb",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "provenanceFile": "roblox-games/mare-essentia/assets/town/opera-curtain-double-source.glb.license.json"
     }
   ],
-  "modification": "Close stage roof pillar and stage step boundary gaps, widen center audience aisle by 0.4 source units, move eleven existing gallery rail sections inward, warm terrace material tint. Preserve five arches, eight audience benches, raised stage, banners, galleries and original binary mesh/UV/textures.",
-  "sha256": "4231f798c3ad3f085b5e07ee873b6198ac97d989ecc1851f15965c42ec2c15b4",
-  "sourceSha256": "4231f798c3ad3f085b5e07ee873b6198ac97d989ecc1851f15965c42ec2c15b4",
-  "sourceGitBlobSha1": "e530fce903132dc750b929be6458974f3aa60d97",
-  "bytes": 286108,
-  "sourceSizeBytes": 286108,
-  "triangles": 7742,
-  "sceneTriangles": 7742,
+  "modification": "Close stage roof pillar and stage step boundary gaps, widen center audience aisle by 0.4 source units, move eleven existing gallery rail sections inward, warm terrace material tint. Preserve five arches, eight audience benches, raised stage, banners, galleries and original binary mesh/UV/textures. Add registered CC0 Quaternius double curtain as rear-stage backdrop, preserving all previous geometry, UVs and textures; tint cloth burgundy. Static curtain vertices and index bounds verified, no runtime collision or visual claim.",
+  "sha256": "804c868fb447a5e3cb8b6d288ef26d2285dd72a08cb4e1c7c16b525cbb91f051",
+  "sourceSha256": "804c868fb447a5e3cb8b6d288ef26d2285dd72a08cb4e1c7c16b525cbb91f051",
+  "sourceGitBlobSha1": "51f2a3fe85fd21a768f1706233ed3cf68443cc9f",
+  "bytes": 298672,
+  "sourceSizeBytes": 298672,
+  "triangles": 8062,
+  "sceneTriangles": 8062,
   "portId": "havana",
   "modelRole": "theater",
   "stage": 4,
-  "sourceRevision": "d31b5590be8e9fca24b81c7675b15cd834576fbc",
+  "sourceRevision": "edefde138aabe196ba592796fd183f96483b9670",
   "sourceUniverseId": "10775310508",
   "staticBounds": {
     "min": [
@@ -52,6 +62,7 @@
   "gameBindingApproved": false,
   "requiredSubjectDetailsMissing": true,
   "missingRequiredDetails": [
-    "Verify Havana historical architecture, dedicated curtain, actual roof support, gallery stairs and traversal, PBR, native visual, collision and mobile runtime."
-  ]
+    "Verify backdrop visual and historical fit, actual roof support, gallery stairs and traversal, PBR, native visual, collision and mobile runtime."
+  ],
+  "previousCandidateSha256": "4231f798c3ad3f085b5e07ee873b6198ac97d989ecc1851f15965c42ec2c15b4"
 }
