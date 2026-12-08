@@ -118,9 +118,9 @@
       7.665
     ]
   },
-  "validation": "SOURCE_SHA256_AND_REGISTERED_RIGHTS_VERIFIED; GLB_HEADER_FINITE_VERTEX_INDEX_BUFFER_BOUNDS_TRIANGLE_COUNT_HIERARCHY_CHECKED; ORIGINAL_BINARY_PREFIX_UNCHANGED; PREVIEW_ROTATION_KEYS_ONLY; ROTATION_360_SAMPLED_AABB_OVERLAPS_ZERO; BINARY_UNCHANGED",
+  "validation": "SOURCE_SHA256_AND_REGISTERED_RIGHTS_VERIFIED; GLB_HEADER_FINITE_VERTEX_INDEX_BUFFER_BOUNDS_TRIANGLE_COUNT_HIERARCHY_CHECKED; ORIGINAL_BINARY_PREFIX_UNCHANGED; PREVIEW_ROTATION_KEYS_ONLY; ROTATION_360_SAMPLED_AABB_OVERLAPS_ZERO; BINARY_UNCHANGED; STATIC_ROPE_SUPPORT_TRIANGLE_RAY_CONTACT_4_OF_4_NO_SAMPLED_PENETRATION",
   "missingRequiredDetails": [
-    "Historical Caribbean ropewalk fit; actual rope twisting action and rope/support/axle contact; native collision and unsampled continuous motion; PBR/visual/native animation/mobile/runtime/registration"
+    "Historical Caribbean ropewalk fit; actual rope twisting action and rope-to-axle contact; native collision and unsampled continuous motion; PBR/visual/native animation/mobile/runtime/registration"
   ],
   "visualQualityApproved": false,
   "historicalFitVerified": false,
@@ -138,5 +138,34 @@
     "overlappingPairs": 0,
     "minimumAxleCrossbarVerticalGapStuds": 0.0013603896932108395,
     "nativeCollisionVerified": false
+  },
+  "staticRopeSupportContact": {
+    "method": "Vertical ray intersections with actual transformed triangle surfaces on a 0.001 model-unit grid, 37 by 181 locations per support; both surfaces present at 3959 samples per support.",
+    "sourceSha256": "45edfc524e98b0efecd6480ba75cc9a1cb2de474503dabd3e6a8f33cb9de0829",
+    "supports": [
+      {
+        "name": "Rope_support_1",
+        "minGap": 8.293977726836488e-10,
+        "maxGap": 0.016002161276517768
+      },
+      {
+        "name": "Rope_support_2",
+        "minGap": 8.021728836737907e-10,
+        "maxGap": 0.016002161916872426
+      },
+      {
+        "name": "Rope_support_3",
+        "minGap": 8.293977726836488e-10,
+        "maxGap": 0.016002161276517768
+      },
+      {
+        "name": "Rope_support_4",
+        "minGap": 8.021728836737907e-10,
+        "maxGap": 0.016002161916872426
+      }
+    ],
+    "validSurfacePairs": 15836,
+    "penetrationSamplesBelowMinus0_0001": 0,
+    "nativePhysicsVerified": false
   }
 }
