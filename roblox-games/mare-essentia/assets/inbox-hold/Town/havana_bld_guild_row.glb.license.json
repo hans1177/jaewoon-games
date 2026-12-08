@@ -27,20 +27,30 @@
       "author": "Tim Steer / The Base Mesh; glTF conversion M3-org",
       "license": "CC0-1.0",
       "provenanceFile": "roblox-games/mare-essentia/assets/town/london-saw-horse-source.glb.license.json"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london-chisel-source.glb",
+      "sha256": "37de652991b29c031b23a69c15732939d3ffa578ec6272094965ef886fa21d0c",
+      "gitBlobSha1": "7b79896e7a173981acab6968ef0c12cdd9e9cce9",
+      "assetId": "139299692608502",
+      "originalUrl": "https://github.com/M3-org/base-meshes/blob/2b944200d24c8a7caf698257a3047619d3ab9268/models/chisel/chisel.glb",
+      "author": "Tim Steer / The Base Mesh; glTF conversion M3-org",
+      "license": "CC0-1.0",
+      "provenanceFile": "roblox-games/mare-essentia/assets/town/london-chisel-source.glb.license.json"
     }
   ],
-  "modification": "Deepen three balcony decks and align nine railing sections with deck bounds; shift three work stations away from street entrance; vary warm roof material factors. Preserve three workshop bays, original arches, shutters, doors, benches, counter and binary geometry/UV/textures. Added a registered CC0 carpentry saw horse to the back-left of the central bay, preserving previous nodes/meshes/UV/textures; actual vertex floor contact and counter/wall clearance checked.",
-  "sha256": "bd5e314d1078a6e69cc0e4bb918e30bba20b4c712e611f468e377391a1dd371e",
-  "sourceSha256": "bd5e314d1078a6e69cc0e4bb918e30bba20b4c712e611f468e377391a1dd371e",
-  "sourceGitBlobSha1": "e62406b47ed6590d49441d946b9f1f8980d51ffa",
-  "bytes": 228956,
-  "sourceSizeBytes": 228956,
-  "triangles": 6312,
-  "sceneTriangles": 6312,
+  "modification": "Deepen three balcony decks and align nine railing sections with deck bounds; shift three work stations away from street entrance; vary warm roof material factors. Preserve three workshop bays, original arches, shutters, doors, benches, counter and binary geometry/UV/textures. Added a registered CC0 carpentry saw horse to the back-left of the central bay, preserving previous nodes/meshes/UV/textures; actual vertex floor contact and counter/wall clearance checked. Added registered CC0 chisel horizontally on existing saw horse; original binary buffers retained and actual transformed vertex bounds fit top support.",
+  "sha256": "f612c770fcb2fd6312730cb8f02e94e46ea6fedb82622fc815fc0e8ac9a97731",
+  "sourceSha256": "f612c770fcb2fd6312730cb8f02e94e46ea6fedb82622fc815fc0e8ac9a97731",
+  "sourceGitBlobSha1": "38294dcbe063c3cf401d06b687127bcc5c474ccc",
+  "bytes": 247300,
+  "sourceSizeBytes": 247300,
+  "triangles": 6820,
+  "sceneTriangles": 6820,
   "portId": "havana",
   "modelRole": "guild_row",
   "stage": 4,
-  "sourceRevision": "edefde138aabe196ba592796fd183f96483b9670",
+  "sourceRevision": "271a1caf00994a81dd7119b1caeb041d889c259d",
   "sourceUniverseId": "10775310508",
   "staticBounds": {
     "min": [
@@ -55,14 +65,14 @@
     ]
   },
   "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
-  "validation": "GLB_HEADER_SOURCE_SHA256_ALL_ACTIVE_POSITION_INDEX_BOUNDS_TRIANGLE_COUNT_CHECKED",
+  "validation": "GLB_HEADER_FINITE_VERTICES_INDEX_BOUNDS_SCENE_TRIANGLES_SOURCE_SHA256_AND_SUPPORT_BOUNDS_VERIFIED",
   "visualQualityApproved": false,
   "historicalFitVerified": false,
   "actualRobloxRuntimeVerified": false,
   "gameBindingApproved": false,
   "requiredSubjectDetailsMissing": true,
   "missingRequiredDetails": [
-    "Dedicated pictorial workshop signs and additional distinct specialty tools remain missing; verify historical fit, balcony support, access, PBR, native visual, collision and mobile performance."
+    "Dedicated pictorial workshop signs and further specialty tools remain missing; verify historical fit, balcony support, access, PBR, native visual, collision and mobile performance."
   ],
-  "previousCandidateSha256": "d5b82733c6a25e1651ee9f352eb2452b081c1a400e3ec54cb7021054363a9102"
+  "previousCandidateSha256": "bd5e314d1078a6e69cc0e4bb918e30bba20b4c712e611f468e377391a1dd371e"
 }
