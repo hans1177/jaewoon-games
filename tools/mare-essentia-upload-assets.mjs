@@ -3,6 +3,7 @@
 // Mare Essentia: CC0 3D 모델과 CC BY 3.0 메뉴 이미지를 기존 Open Cloud 통로로 등록한다.
 // 필요: ROBLOX_OPEN_CLOUD_API_KEY (+ ROBLOX_ROBLOSECURITY 선택). 결과는 JSON과 Luau(AssetIds)로 저장한다.
 import fs from 'node:fs/promises';
+import {existsSync} from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
@@ -3811,6 +3812,20 @@ const lines = Object.entries(registry.assets).filter(([k, v]) =>
 await fs.writeFile(LUAU_OUT, '-- 자동 생성: tools/mare-essentia-upload-assets.mjs (직접 고치지 말 것)\nreturn {\n' + lines.join('\n') + (lines.length ? '\n' : '') + '}\n');
 console.log('REGISTERED_COUNT=' + Object.keys(registry.assets).length + ' FAILED_COUNT=' + failures.length
   + ' RESIDENT_REPAIR_HOLD_COUNT=' + residentRepairHoldCount);
+// [카드 그림 미등록 기록 · 2026-12-08] 승인됐고 파일도 있는데 등록 장부에 없는 카드를 매번 이름으로 남긴다(읽기만).
+// 건너뛴 이유가 로그에 없어 myth_siren 이 며칠째 빠져 있던 것을 못 찾았다. 실패 목록에 있으면 그 이유도 같이 적는다.
+if (!modelsOnly) {
+  const missingCards = [];
+  for (const k of Object.keys(cardApprovalDocument.approved || {})) {
+    if (!k.startsWith('CardArt/') || registry.assets[k]) continue;
+    const base = k.slice(8);
+    const file = ['.jpg', '.png', '.jpeg'].find(e => existsSync(path.join(ROOT, 'assets', 'cardart', base + e)));
+    if (!file) continue;
+    const why = failures.find(f => String(f).includes(k)) || '이유 기록 없음(등록기가 건너뜀)';
+    missingCards.push(base + ' [' + why + ']');
+  }
+  console.log('CARD_APPROVED_NOT_REGISTERED count=' + missingCards.length + (missingCards.length ? ' ' + missingCards.slice(0, 30).join(' | ') : ''));
+}
 if (residentRepairHoldCount) console.log('MARE_RESIDENT_REPAIR_PENDING=' + residentRepairHoldCount + '; REGISTRATION_APPROVED=false; NATIVE_QA=UNVERIFIED');
 if (!Object.keys(registry.assets).length || failures.length) {
   console.error('REGISTRATION_INCOMPLETE', failures.length, failures.slice(0, 12).join(' | '));
