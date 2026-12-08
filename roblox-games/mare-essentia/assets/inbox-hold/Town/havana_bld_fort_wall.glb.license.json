@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "author": "Kenney; Quaternius; Jaewoon Games (architectural adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/castle-kit",
+  "sourcePage": "https://kenney.nl/assets/castle-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_fort_wall.glb",
+      "sha256": "67d31c5556b4f32e4d4ec115155ce1d413d3c498f06f52b6ec0fc94467a2ccb5",
+      "gitBlobSha1": "311113764f78a53796e23f25e0f0cde0536d8f3e",
+      "assetId": "114770512088300",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "author": "Kenney; Quaternius; Jaewoon Games",
+      "license": "CC0-1.0",
+      "provenanceFile": "roblox-games/mare-essentia/assets/town/veracruz_bld_fort_wall.glb.license.json"
+    }
+  ],
+  "modification": "Add projecting stone cornice above existing gateway using approved masonry mesh; slightly raise two decorative guard turrets; warmer limestone material factors. Preserve open gate, wall footprint, stairs, original decorative cannon meshes, mesh/UV/texture payload. No functional weapon or gameplay changes.",
+  "sha256": "77302597d5c16af4e600f0215b99536a970285901c773ba1dd42e926c717ac44",
+  "sourceSha256": "77302597d5c16af4e600f0215b99536a970285901c773ba1dd42e926c717ac44",
+  "sourceGitBlobSha1": "d3eb18a918a17206aa8d8a46df404a6655f363d9",
+  "bytes": 306260,
+  "sourceSizeBytes": 306260,
+  "triangles": 5670,
+  "sceneTriangles": 5670,
+  "portId": "havana",
+  "modelRole": "fort_wall",
+  "stage": 4,
+  "sourceRevision": "a29e2d087417216c819be3f9189b37cb6cd96402",
+  "sourceUniverseId": "10775310508",
+  "staticBounds": {
+    "min": [
+      -19.842820323027553,
+      -0.003825491540292372,
+      -7.185444622496033
+    ],
+    "max": [
+      19.842820323027553,
+      6.115239389486643,
+      8.639999999999999
+    ]
+  },
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "validation": "GLB_HEADER_SOURCE_SHA256_ALL_ACTIVE_POSITION_INDEX_BOUNDS_TRIANGLE_COUNT_CHECKED",
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Verify Havana historical identity, cornice support and guard turret geometry, PBR, visual, collision and mobile runtime."
+  ]
+}
