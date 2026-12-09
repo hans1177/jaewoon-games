@@ -1360,6 +1360,13 @@ local function residentWearableReady(candidate)
 	return visible
 end
 
+-- Studio: 이 두 수입본의 뒤쪽 매듭/꼬리가 주민의 얼굴 정면으로 향했다.
+-- 공용 원본과 다른 헤어를 건드리지 않고 주민 착용 좌표에서만 반전한다.
+local RESIDENT_BACK_HAIR_YAW = {
+	hair_sailor_ponytail = math.pi,
+	hair_low_bun = math.pi,
+}
+
 local function residentOuterLayer(assetName)
 	-- 공용·문화권·성별 재단은 모두 한 상의 슬롯이다. 경비복/기본 전신복은 별도 유지한다.
 	for _, category in { "vest", "coat" } do
@@ -1409,10 +1416,14 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	local bossSpecs = if type(bossRole) == "string" then MOB_OUTFIT_PARTS["boss_" .. bossRole] else nil
 	local specs = bossSpecs or MOB_OUTFIT_PARTS[profile]
 	if not specs then return false end
+	local shelfNow = ReplicatedStorage:FindFirstChild("MareAssets")
+	local peopleNow = shelfNow and shelfNow:FindFirstChild("People")
+	local coatReady = AssetIds["People/outfit_coat"] ~= nil
+		and residentWearableReady(peopleNow and peopleNow:FindFirstChild("outfit_coat"))
 	-- [비·겨울 외투] 승인 등록된 서유럽 외투 메시로 기존 조끼 슬롯만 대체한다.
 	-- 새 의상 부품을 생성하거나 중복 상의를 장착하지 않는다. 비유럽·중세 복식은 그대로.
 	if detailAllowed and model:GetAttribute("NpcWeatherLayer") == "outer_coat"
-		and AssetIds["People/outfit_coat"] then
+		and coatReady then
 		for index, garment in specs do
 			if garment[1] == "outfit_vest" then
 				specs = table.clone(specs)
@@ -1426,7 +1437,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	local winterWardrobe = detailAllowed and (profile == "citizen_male" or profile == "citizen_female"
 		or profile == "citizen_artisan_male" or profile == "citizen_artisan_female")
 	local winterCoat = winterWardrobe and model.Parent and model.Parent:GetAttribute("PortWinterCoat") == true
-		and AssetIds["People/outfit_coat"] ~= nil
+		and coatReady
 	if winterCoat then
 		specs = table.clone(specs)
 		for index, item in specs do
@@ -1440,8 +1451,6 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	local cultureSlots = {}
 	local cultureHair = nil
 	local sharedCultureHairStyle = nil
-	local shelfNow = ReplicatedStorage:FindFirstChild("MareAssets")
-	local peopleNow = shelfNow and shelfNow:FindFirstChild("People")
 	if npcOutfit and type(culture) == "string" and culture ~= "" and type(year) == "number" and year >= 1500 and year < 1800 then
 		local gender = string.match(tostring(npcProfile), "_(%a+)$")
 		local swapped = nil
@@ -1535,7 +1544,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				mobileEssentials = { outfit_coat = true, outfit_boot = true, outfit_belt = true }
 			end
 		end
-		if mobileEssentials and model:GetAttribute("NpcWeatherLayer") == "outer_coat"
+		if mobileEssentials and coatReady and model:GetAttribute("NpcWeatherLayer") == "outer_coat"
 			and mobileEssentials.outfit_vest then
 			mobileEssentials.outfit_coat = true
 			mobileEssentials.outfit_vest = nil
@@ -1807,7 +1816,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				for offset = 0, #options - 1 do
 					local choice = options[((variation - 1 + offset) % #options) + 1]
 					local loaded = people and people:FindFirstChild(choice)
-					if AssetIds["People/" .. choice] and loaded and loaded:IsA("Model") then
+					if AssetIds["People/" .. choice] and residentWearableReady(loaded) then
 						candidate = choice
 						break
 					end
@@ -1816,9 +1825,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			if candidate and AssetIds["People/" .. candidate] and people and people:FindFirstChild(candidate) then
 				assetName = candidate
 			elseif femaleLong and hairstyle == "long" then
-				if AssetIds["People/hair_long"] and people and people:FindFirstChild("hair_long") then assetName = "hair_long" end
+				if AssetIds["People/hair_long"] and residentWearableReady(people and people:FindFirstChild("hair_long")) then assetName = "hair_long" end
 			elseif femaleLong and hairstyle == "bun" then
-				if AssetIds["People/hair_buns"] and people and people:FindFirstChild("hair_buns") then assetName = "hair_buns" end
+				if AssetIds["People/hair_buns"] and residentWearableReady(people and people:FindFirstChild("hair_buns")) then assetName = "hair_buns" end
 			end
 			-- [실제 헤어 슬롯] 교체 확정된 메시 이름으로 슬롯을 찾고 중복 머리 장착을 방지한다.
 			slotName = "R15Asset_" .. string.gsub(assetName, "/", "_") .. "_" .. boneName
@@ -1833,6 +1842,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			equipped = nil
 		end
 		if equipped then
+			if npcOutfit and assetName == regionalHeadwear and boneName == "Head" then
+				equipped:SetAttribute("ResidentRegionalHeadwear", true)
+			end
 			-- [거리 복귀] 기존 메시를 재생성하지 않고 의복·헤어·장신구의 숨김만 복원한다.
 			if string.sub(assetName, 1, 7) == "outfit_" or string.sub(assetName, 1, 4) == "cc0_"
 				or string.sub(assetName, 1, 4) == "acc_" or string.sub(assetName, 1, 5) == "hair_" or jobProp then
@@ -1943,6 +1955,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			-- 기존 헤어 크기·리그·장착 대상은 유지하고 뒤쪽 긴 머리의 공중부양만 방지한다.
 			local hairOffsetY = spec[6]
 			local hairOffsetZ = spec[8] or 0
+			local hairYaw = if npcOutfit and boneName == "Head" and not beardFit
+				then RESIDENT_BACK_HAIR_YAW[assetName] or 0 else 0
 			if bossSpecs and string.sub(assetName, 1, 5) == "hair_" and assetName ~= "hair_beard" and not beardFit then
 				-- 기존 원본 머리의 윗선을 두상에 맞춰 얼굴 가림을 줄인다.
 				hairOffsetY = 0.67 - ext.Y * 0.5 / target.Size.Y
@@ -1976,7 +1990,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			skin:PivotTo((target.CFrame * CFrame.new(target.Size.X * (spec[7] or 0),
 				target.Size.Y * (if cuff then -0.36 elseif boot then -0.15 elseif beard then (if assetName == "hair_beard" then beardFit[4] else beardFit[4] - ext.Y * 0.5 / target.Size.Y) else hairOffsetY),
 				target.Size.Z * (if beard then beardFit[5] else hairOffsetZ))
-				* CFrame.Angles(math.rad(spec[9] or 0), 0, 0)) * bounds:ToObjectSpace(skin:GetPivot()))
+				* CFrame.Angles(0, hairYaw, 0) * CFrame.Angles(math.rad(spec[9] or 0), 0, 0)) * bounds:ToObjectSpace(skin:GetPivot()))
 			-- [기존 장신구 층 간격] 이미 착용된 가시 헤어·허리 복장의 실제 경계를 관절 좌표에서 비교한다.
 			-- 모자 전체를 머리 위로 띄우거나 원본 머리를 숨기지 않고 작은 장식만 제한적으로 바깥으로 이동한다.
 			if npcOutfit and ((boneName == "Head" and (assetName == "acc_pearl_hairpin" or assetName == "acc_ribbon_bow"))
@@ -2361,6 +2375,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			end
 			-- [수염 중복 방지] 부착 완료된 메시만 새 위치 버전을 기록한다.
 			if beard then skin:SetAttribute("NpcBeardFitVersion", 1) end
+			if npcOutfit and assetName == regionalHeadwear and boneName == "Head" then
+				skin:SetAttribute("ResidentRegionalHeadwear", true)
+			end
 			skin.Parent = model
 		end)
 		if ok then
@@ -2548,7 +2565,16 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			end
 		end
 		local regionalVisible = false
+		-- 로딩/거리 갱신 중 선택 이름이 일시적으로 사라져도 실제 착용 중인 지역 모자와 예비 모자를 겹치지 않는다.
 		local regionalHat = regionalHeadwear and model:FindFirstChild("R15Asset_" .. regionalHeadwear .. "_Head")
+		if not residentWearableReady(regionalHat) then
+			for _, worn in model:GetChildren() do
+				if worn:GetAttribute("ResidentRegionalHeadwear") == true and residentWearableReady(worn) then
+					regionalHat = worn
+					break
+				end
+			end
+		end
 		if regionalHat then
 			for _, mesh in regionalHat:GetDescendants() do
 				if mesh:IsA("BasePart") and mesh.Transparency < 0.95 and mesh.LocalTransparencyModifier < 0.95 then
