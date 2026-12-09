@@ -5169,7 +5169,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						then info.portId .. (if n % 2 == 0 then "_bld_carpenter" else "_bld_smithy") else nil
 					if portWorkshop and not AssetIds["Town/" .. portWorkshop] then portWorkshop = nil end
 					-- 정확한 용도의 기존 승인 건축 원본만 선택한다. 미등록 지역은 기존 시설을 보존한다.
-					local buildingRole = if c[7] then nil elseif c[1] == "warehouse" then (if visualLevel >= 3 then "warehouse" elseif table.find(made, "grain") or table.find(made, "wheat") then "granary" else nil)
+					-- 곡물 창고는 생산 시설이 아니라 저장 시설이다. 등록된 현지 원본과 실제 창고 수량으로 판단한다.
+					local buildingRole = if c[7] then nil elseif c[1] == "warehouse" then (if visualLevel >= 3 then "warehouse" else "granary")
 						elseif c[1] == "workshop" and visualLevel >= 4 and n == 1 then "guild_row"
 						elseif c[1] == "school" and visualLevel >= 3 then "school"
 						elseif c[1] == "hall" and visualLevel >= 4 then "town_hall" else nil
