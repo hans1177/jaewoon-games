@@ -9560,15 +9560,15 @@
     },
     "/Vibe2Transfer/inbox/Town/britain_street_lamp.glb": {
       "content_hash": "0fac8dd87506742591092b8f998a3d1e160b50d54573ac03512862e6ca2314b8",
-      "at": "2026-12-09T15:29Z",
+      "at": "2026-12-09T18:20Z",
       "kind": "Town",
       "proof_hash": [
         "ece52b614c94bc0b765dae979653fb193d926256c7021494435ec69dfdc244bf"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "britain_street_lamp.glb",
       "sha256": "6623646aea54d5b9b9a385de5948a119aae1e095513c0d370d3b3219de58a37e",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 4: 떠 있는 작은 조각 3개; 겹친 점 많음 1020; 텍스처 Iron_Base 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Town/venice_landmark_full.glb": {
       "content_hash": "27e0397117d8c48d0b9f260abcaee9552aeaa04830a729af1e77928e75e47fc3",
