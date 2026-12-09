@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "author": "Quaternius; Kenney; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://quaternius.com/packs/medievalvillage.html",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "village-house-2.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/village-house-2.glb",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "sha256": "39b9d7d4c85e170f64d066a3f762ab88689a614c270e95c52927908fb52fa36a",
+      "gitBlobSha1": "daaa54f0be323aa63a3d1b54843a2327130c3e8c",
+      "registeredAssetId": "105128403302823"
+    },
+    {
+      "name": "barrel.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/barrel.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "db5f8ddf8f292d590e1feee972289a9f7564f69c2a2727e9bfef0ffe4035140d",
+      "gitBlobSha1": "042823713f7de36f7c1e28fd09b68a82c02c6612",
+      "registeredAssetId": "81839854184102"
+    },
+    {
+      "name": "lantern.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/lantern.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "23e54b5d333e4c9a316a7840d8e0bb43d6690e0c946a7477264db9ffdf1e8067",
+      "gitBlobSha1": "dc5925bcff73db833708dfadd7f2c3e61da196ae",
+      "registeredAssetId": "71488913039766"
+    },
+    {
+      "name": "stall-bench.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/stall-bench.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "cca3e1373a205cbcd3f0ae67700477d9fb719f1f8316e4f0a15ba69681b1359f",
+      "gitBlobSha1": "b6a9b20c0bdbc4689986df19ac9962a80c201a05",
+      "registeredAssetId": "129111022511912"
+    },
+    {
+      "name": "tablecross.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/interior/tablecross.glb",
+      "originalUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "f0d83392aff5df82f6c9585cadff694643dbd30a4ff2b8bb01a00a7a161338a3",
+      "gitBlobSha1": "54b42407d0acd3c793f6e2553d4aec98944d3e6e",
+      "registeredAssetId": "96356424475771"
+    }
+  ],
+  "modification": "Rose plaster and terracotta palette on approved house, outdoor communal table and two benches, two lantern posts and two barrels, centered ground pivot. Original UV and geometry preserved apart from degenerate index removal.",
+  "sha256": "0413201c521aaa768256b398c1712652c446e28556ae6495cfae616cb212e768",
+  "sourceSha256": "0413201c521aaa768256b398c1712652c446e28556ae6495cfae616cb212e768",
+  "sourceGitBlobSha1": "553ebb1f97b45a5daf1c4b3e9cf815f7671cda32",
+  "bytes": 595820,
+  "sourceSizeBytes": 595820,
+  "triangles": 8286,
+  "sceneTriangles": 8286,
+  "portId": "lisbon",
+  "modelRole": "tavern_1",
+  "stage": 1,
+  "modelUnits": "studs",
+  "facing": "glTF -Z target; entry orientation unverified",
+  "sourceRevision": "7cdd6d245c87b8e0b48da8576af485a0df2c368e",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Hanging pictorial tavern sign, actual tavern interior, Portuguese hip roof/azulejo/iron details, entry and scale visual review, historical fit, PBR maps, collision and mobile runtime"
+  ],
+  "historicalReplicaClaim": false,
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "staticBounds": {
+    "min": [
+      -8.724716064333915,
+      0,
+      -8.7493519378826
+    ],
+    "max": [
+      8.724716064333915,
+      13.326444084632385,
+      8.7493519378826
+    ]
+  },
+  "removedDegenerateSourceTriangles": 18,
+  "validation": "SOURCE_REGISTRY_GIT_BLOB_SHA256_CAPTURE_FINITE_REFERENCED_POSITIONS_INDEX_RANGE_NONDEGENERATE_TRIANGLES_STATIC_BOUNDS_AABB_NONOVERLAP"
+}
