@@ -638,12 +638,16 @@ with tempfile.TemporaryDirectory() as root:
     policy={"livingMotionVisualQualityContract":{"assetAdaptation":{"contentSafety":{"blockedAssets":[]}}},"ownerCanonicalRules":{"rule5":{}}}
     ns={"REPO":root,"os":os,"json":json,"hashlib":hashlib,"re":re,"struct":struct,"MAX_PROOF":262144,"MAX_MODEL":20971520,"MODEL_KINDS":{"Town","Naval","People","Animals","Monsters","Terrain","Relics","Castle","Interior","Cargo"},"NAME":re.compile(r"^[a-z0-9][a-z0-9_-]{1,60}\.glb$"),"blob_sha":lambda b:hashlib.sha1(b"blob "+str(len(b)).encode()+b"\0"+b).hexdigest()}
     exec(compile(ast.Module(body=[func],type_ignores=[]),"<original-proof>","exec"),ns)
-    data=struct.pack("<4sII",b"glTF",2,20)+b"12345678"
+    doc={"asset":{"version":"2.0"},"buffers":[{"byteLength":42}],"bufferViews":[{"buffer":0,"byteOffset":0,"byteLength":36},{"buffer":0,"byteOffset":36,"byteLength":6}],"accessors":[{"bufferView":0,"componentType":5126,"count":3,"type":"VEC3","min":[0,0,0],"max":[1,1,0]},{"bufferView":1,"componentType":5123,"count":3,"type":"SCALAR"}],"meshes":[{"primitives":[{"indices":1,"attributes":{"POSITION":0}}]}],"nodes":[{"mesh":0}],"scenes":[{"nodes":[0]}],"scene":0}
+    chunk=json.dumps(doc).encode()
+    chunk+=b" "*((-len(chunk))%4)
+    binary=struct.pack("<9f3H",0,0,0,1,0,0,0,1,0,0,1,2)+b"\x00\x00"
+    data=struct.pack("<4sII",b"glTF",2,28+len(chunk)+len(binary))+struct.pack("<II",len(chunk),0x4e4f534a)+chunk+struct.pack("<II",len(binary),0x004e4942)+binary
     digest=hashlib.sha256(data).hexdigest()
     rule={"status":"ACTIVE","activationAllowed":True,"authority":"OWNER_DIRECTIVE_2026-12-09","requestedScope":"ALL_ASSET_CATEGORIES_ALL_GAMES_AND_SHARED_LIBRARIES","sourceClass":"VERIFIED_PROJECT_ORIGINAL"}
     for key in ("requestedIndependentOriginalProductionAllowed","externalAssetCc0RequirementsPreserved","practiceArtifactsRemainNonProduction","primitiveOrLowQualitySubstitutesForbidden","freeProductionOnly","existingProductionAndRegistrationPipelineOnly","noPolicyOrRuntimeBypass"):
         rule[key]=True
-    proof={"author":"fixture","source":"owner-directed-original-production","license":"PROJECT_ORIGINAL_ART","projectOriginal":True,"derived":False,"ownerDirective":"2026-12-09","sourceSha256":digest,"sourceGitBlobSha1":ns["blob_sha"](data),"bytes":len(data),"commercialUseAllowed":True,"freeProduction":True,"externalMaterialsUsed":False,"tool":"fixture","date":"2026-12-09","creationMethod":"fixture"}
+    proof={"author":"fixture","source":"owner-directed-original-production","license":"PROJECT_ORIGINAL_ART","projectOriginal":True,"derived":False,"ownerDirective":"2026-12-09","sourceSha256":digest,"sourceGitBlobSha1":ns["blob_sha"](data),"bytes":len(data),"commercialUseAllowed":True,"freeProduction":True,"externalMaterialsUsed":False,"tool":"fixture","date":"2026-12-09","creationMethod":"fixture","triangles":1}
     for kind in ns["MODEL_KINDS"]:
         proof["targetAssetKey"]=kind+"/fixture"
         for status,active,expected in (("PROPOSED_PENDING_EXISTING_POLICY_REVIEW_AND_EXECUTABLE_CONSUMER_SYNC",False,"MODEL_ORIGINAL_EXCEPTION_REQUIRED"),("ACTIVE",True,"MODEL_TRUSTED_REVIEW_REQUIRED")):
@@ -653,6 +657,7 @@ with tempfile.TemporaryDirectory() as root:
             assert reason==expected,(kind,reason)
             if active:
                 assert result==proof
+                assert ns["check_model_proof"](kind,"fixture.glb",data,json.dumps(dict(proof,triangles=2)).encode())[1]=="MODEL_PROJECT_ORIGINAL_TRIANGLES_INVALID"
                 assert ns["check_model_proof"](kind,"fixture.glb",data,json.dumps(proof).encode(),transfer_only=True)==(proof,None)
                 assert ns["check_model_proof"](kind,"fixture.glb",data,json.dumps(dict(proof,practiceOnly=True)).encode())[1]=="MODEL_PROJECT_ORIGINAL_PROVENANCE_REQUIRED"
                 assert ns["check_model_proof"](kind,"fixture.glb",data,json.dumps(dict(proof,targetAssetKey="Town/other")).encode())[1]=="MODEL_PROJECT_ORIGINAL_PROVENANCE_REQUIRED"
