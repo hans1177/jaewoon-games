@@ -6561,3 +6561,19 @@ test('항구 등록 공방 거리는 4단계 첫 공방 필지에 접근축을 �
  assert.match(civic,/not onStreet\(x, hx\)/);
  assert.match(civic,/workspace:GetPartBoundsInBox/);
 });
+
+
+test('등록 대학 외형은 5단계에서 기존 학술원 해금과 안전한 필지를 사용한다', () => {
+ const scene=read('ReplicatedStorage/Shared/PortScene.luau');
+ const models=read('ReplicatedStorage/Shared/AssetIds.luau');
+ const config=read('ReplicatedStorage/Shared/PortBuildings.luau');
+ const part=scene.split('local function placeLandmarks(')[1].split('function PortScene.build(')[0];
+ for(const port of ['london','veracruz']) assert.ok(models.includes('["Town/'+port+'_bld_university"]'));
+ assert.match(config,/id = "academy".*minLevel = 4, since = 1660, tech = "public_schools"/);
+ assert.match(part,/at and lvl >= lm.minLevel and year >= \(lm.since or 0\) and \(not lm.tech or adopted\[lm.tech\]\)/);
+ assert.match(part,/landmarkExterior = if key == REGION\[info.portId\]/);
+ assert.match(part,/lm.id == "academy" and lvl >= 5 then info.portId \.\. "_bld_university"/);
+ assert.match(part,/landmarkExterior and AssetIds\["Town\/" \.\. landmarkExterior\]/);
+ assert.match(part,/halfX \/ 2 <= 12 and math.abs\(box.Position.Z - z\) \+ halfZ \/ 2 <= 12 then/);
+ assert.match(part,/elseif lm.id == "academy" then\s+if not body then\s+body = house/);
+});
