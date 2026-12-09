@@ -40,10 +40,16 @@ return function(D, S)
 		return s
 	end
 
-	-- 초상화 표기: "cp:<시트>:<칸>" (동료·인물 시트), 예전 "hero:<국가>", "npc:<항구>:<0~9>"
-	local function validPortrait(p)
-		if type(p) ~= "string" then
+	-- 국가별 신규 선택지는 서버에 등록된 자기 나라 원화만 저장할 수 있다.
+	-- legacy: cp:<시트>:<칸>, hero:<국가>, npc:<항구>:<0~9>.
+	local function validPortrait(state, p)
+		if type(p) ~= "string" or #p > 40 then
 			return false
+		end
+		local variantNation, variant = D.Specialties.parseCaptainVariant(p)
+		if variantNation then
+			return variantNation == state.nationId and D.Ports.Nations[variantNation] ~= nil
+				and D.AssetIds ~= nil and D.Specialties.registeredCaptainPortrait(D.AssetIds, variantNation, variant) ~= nil
 		end
 		local nation = string.match(p, "^hero:([%w_]+)$")
 		if nation then
@@ -107,7 +113,7 @@ return function(D, S)
 			return false, "이미 초상화를 받았어요"
 		end
 		local portrait = type(p) == "table" and p.portrait
-		if not validPortrait(portrait) then
+		if not validPortrait(state, portrait) then
 			return false, "알 수 없는 초상화예요"
 		end
 		state.captain.portrait = portrait
