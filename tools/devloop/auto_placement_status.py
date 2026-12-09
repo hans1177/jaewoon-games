@@ -45,6 +45,58 @@ def priority(row):
     return 0
 
 
+# 실제 PortCultures의 기본 표와 후속 덮어쓰기 순서를 읽는다.
+def port_cultures(game):
+    path = os.path.join(game, "src", "ReplicatedStorage", "Shared", "PortCultures.luau")
+    if not os.path.isfile(path):
+        return {}
+    with open(path, encoding="utf-8") as handle:
+        code = handle.read()
+    region = re.search(r"local REGION = \{(.*?)\n\}", code, re.S)
+    overrides = re.search(r"for key, list in \{(.*?)\n\} do", code, re.S)
+    if not region or not overrides:
+        return {}
+    result = dict(re.findall(r'(\w+)\s*=\s*"([a-z]+)"', region[1]))
+    for culture, ports in re.findall(r"([a-z]+)\s*=\s*\{([^}]+)\}", overrides[1]):
+        for port in re.findall(r'"([a-z0-9_]+)"', ports):
+            result[port] = culture
+    return result
+
+
+def source_present(game, key):
+    group, name = key.split("/", 1)
+    for folder in (group.lower(), os.path.join("inbox", group), os.path.join("inbox-hold", group)):
+        for prefix in ("", "gobkit-free-", "objaverse-free-"):
+            path = os.path.join(game, "assets", folder, prefix + name + ".glb")
+            if os.path.isfile(path) and not os.path.islink(path):
+                return True
+    return False
+
+
+def port_supply_targets(game, row, registry, cultures):
+    key = row["group"] + "/" + row["name"]
+    if row["scene"] != "항구" or row["group"] != "Town" or key in registry or source_present(game, key):
+        return [key]
+    port = row["owner"].split()[0]
+    name = row["name"]
+    suffix = name[len(port) + 1:] if name.startswith(port + "_") else ""
+    culture = cultures.get(port)
+    # 두 시대의 양식이 다른 항구, 고유 경관, 미확인 문화권은 전용 대상을 보존.
+    common = None
+    if culture and port not in ("rhodes", "famagusta") and re.fullmatch(
+            r"house_[123]|street_lamp|bld_well|bld_market_stalls|bld_mill|plaza_center|(?:workshop|stall)_[a-z0-9_]+", suffix):
+        common = "Town/" + culture + "_" + suffix
+        if common in registry or source_present(game, common):
+            return [common]
+    if name.endswith("_bld_well"):
+        return ["Town/village-well"]
+    if name.endswith("_bld_mill"):
+        return ["Town/village-mill"]
+    if name.endswith("_bld_market_stalls") and name.removesuffix("_bld_market_stalls") not in MAJOR_PORTS:
+        return ["Town/stall-red", "Town/stall-green"]
+    return [common or key]
+
+
 def main():
     reg = json.load(open(os.path.join(GAME, "assets-registered.json"), encoding="utf-8"))["assets"]
     rows = list(csv.DictReader(open(CSV, encoding="utf-8")))
@@ -63,18 +115,13 @@ def main():
              and item.get("usePermissionGranted") is True
              and item.get("assetType") == "Model"}
     supply = {}
+    cultures = port_cultures(GAME)
     for r in rows:
         key = f'{r["group"]}/{r["name"]}'
         targets = [key]
         if key not in reg:
             if r["scene"] == "항구" and r["group"] == "Town":
-                if r["name"].endswith("_bld_well"):
-                    targets = ["Town/village-well"]
-                elif r["name"].endswith("_bld_mill"):
-                    targets = ["Town/village-mill"]
-                elif (r["name"].endswith("_bld_market_stalls") and
-                      r["name"].removesuffix("_bld_market_stalls") not in MAJOR_PORTS):
-                    targets = ["Town/stall-red", "Town/stall-green"]
+                targets = port_supply_targets(GAME, r, reg, cultures)
             elif r["scene"] == "항해" and r["group"] == "Naval" and r["name"].startswith("voyage_"):
                 targets = ["Naval/sea_" + r["name"][len("voyage_"):]]
         unresolved = []
@@ -84,9 +131,7 @@ def main():
             group, name = target.split("/", 1)
             if target in reg:
                 state = "권한·등록정보 확인"
-            elif any(os.path.isfile(os.path.join(GAME, "assets", folder, name + ".glb"))
-                     for folder in (group.lower(), os.path.join("inbox", group),
-                                    os.path.join("inbox-hold", group))):
+            elif source_present(GAME, target):
                 state = "원본 있음·등록 대기"
             else:
                 state = "원본 필요"
@@ -136,6 +181,13 @@ def main():
            "| 상태 | 고유 자산 수 |", "|---|---:|"]
     for state in ("원본 필요", "원본 있음·등록 대기", "권한·등록정보 확인"):
         md.append(f'| {state} | {sum(item["state"] == state for item in demand.values())} |')
+    md += ["", "## 항구 고유 수급 후보 (중복 제외)", "",
+           "| 상태 | 고유 자산 키 |", "|---|---:|"]
+    for state in ("원본 필요", "원본 있음·등록 대기", "권한·등록정보 확인"):
+        count = sum(item["state"] == state and any(r["scene"] == "항구" for r in item["rows"])
+                    for item in demand.values())
+        md.append(f"| {state} | {count} |")
+    md.append("> 공용 후보는 동일 문화권·동일 슬롯/특산품만 묶으며, 원본 가공·고증·실제 등록과 화면 검증은 별도다. 고유 키 수는 원본 제작 확정량이 아니다.")
     # 원본이 있는 항목은 다시 제작하지 않는다. 기존 등록·검수 경로의 책임은 그대로 둔다.
     # 공용 이름 하나가 여러 슬롯에 필요해도 수급 요청은 한 번만 생성한다.
     ranked = []
