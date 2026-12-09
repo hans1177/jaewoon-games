@@ -2866,31 +2866,6 @@ function H.hudShortcut(parent, name, key, label, dockItem)
 	button.BorderSizePixel = 0
 	button.Text = ""
 	button.AutoButtonColor = false
-	-- [원형 테두리] 기존 사각 버튼 테두리 대신 아이콘 아래 동그란 음영만 둔다.
-	local disc = Instance.new("Frame")
-	disc.Name = "CircularSelection"
-	disc.AnchorPoint = Vector2.new(0.5, 0.5)
-	disc.Position = UDim2.new(0.5, 0, 0, 24)
-	disc.Size = UDim2.fromOffset(50, 50)
-	disc.BackgroundColor3 = Color3.fromRGB(225, 171, 83)
-	disc.BackgroundTransparency = 1
-	disc.BorderSizePixel = 0
-	disc.ZIndex = 1
-	disc.Parent = button
-	local round = Instance.new("UICorner")
-	round.CornerRadius = UDim.new(1, 0)
-	round.Parent = disc
-	local grad = Instance.new("UIGradient")
-	grad.Color = ColorSequence.new(Color3.fromRGB(232, 170, 110), Color3.fromRGB(110, 62, 30)) -- 청동
-	grad.Rotation = 90
-	grad.Parent = disc
-	local badgeStroke = Instance.new("UIStroke")
-	badgeStroke.Name = "CircleBorder"
-	badgeStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	badgeStroke.Color = UI_BRASS_DARK
-	badgeStroke.Thickness = 1.5
-	badgeStroke.Transparency = 1 -- [투명 아이콘] 기존 검사·선택 상태용 객체는 유지하되 외곽 사각 테두리는 그리지 않는다.
-	badgeStroke.Parent = disc
 	button:SetAttribute("ActionLabel", label)
 	button.Parent = parent
 	local specialGlyph = if key == "tavern" then "tavern" elseif key == "deck" then "gwent"
@@ -2981,30 +2956,13 @@ function H.hudShortcut(parent, name, key, label, dockItem)
 		end
 		-- [원형 표시 제거 · 2026-11-29 오너: "아이콘에 원형 잔상·원형 표시 제거"] 동그란 테두리·바탕은 그리지 않는다.
 		-- 선택 상태는 아이콘 색(위)과 글자색(아래)으로만 보여 준다.
-		badgeStroke.Transparency = 1
-		disc.BackgroundTransparency = 1
 		local caption = button:FindFirstChild("MenuName")
 		if caption then caption.TextColor3 = if selected then Color3.fromRGB(255, 237, 172) else Color3.fromRGB(255, 244, 214) end
 	end
 	button:GetAttributeChangedSignal("SelectedFacility"):Connect(paintSelection)
 	paintSelection()
 	-- [메인 HUD 아이콘] 원화 자체만 심장박동처럼 커졌다 작아진다. 버튼과 글자는 고정한다.
-	-- 아이콘당 금빛 광휘 1개와 원화 맥동 1개만 반복하며 프레임 업데이트를 만들지 않는다.
 	local iconArt = button:FindFirstChild("MenuArt")
-	local iconGlow = Instance.new("ImageLabel")
-	iconGlow.Name = "IconBreathGlow"
-	iconGlow.AnchorPoint = Vector2.new(0.5, 0.5)
-	iconGlow.Position = UDim2.new(0.5, 0, 0, 23)
-	iconGlow.Size = UDim2.fromOffset(51, 51)
-	iconGlow.BackgroundTransparency = 1
-	iconGlow.BorderSizePixel = 0
-	iconGlow.Image = "rbxasset://textures/particles/sparkles_main.dds"
-	iconGlow.ImageColor3 = Color3.fromRGB(255, 198, 91)
-	iconGlow.ImageTransparency = 0.47
-	iconGlow.Visible = false -- [알림 때만] 평소에는 숨김. IconAlert 속성이 켜질 때만 광휘·맥동.
-	iconGlow.ZIndex = 1
-	iconGlow.Active = false
-	iconGlow.Parent = button
 	local iconScale = nil
 	local breathTween = nil
 	if iconArt and iconArt:IsA("GuiObject") then
@@ -3016,23 +2974,15 @@ function H.hudShortcut(parent, name, key, label, dockItem)
 			TweenInfo.new(1.00 + (name:len() % 4) * 0.12, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
 			{ Scale = 1.14 })
 	end
-	local glowTween = hudTweenService:Create(iconGlow,
-		TweenInfo.new(1.22 + (name:len() % 3) * 0.15, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
-		{ Size = UDim2.fromOffset(63, 63), ImageTransparency = 0.80, Rotation = 24 })
 	local function syncIconMotion()
 		local alerting = button:GetAttribute("IconAlert") == true or button:GetAttribute("GuideAlert") == true
-		iconGlow.Visible = false -- [효과 정리] 반짝이 광휘 제거. 아이콘 맥동만 남긴다.
 		local animate = alerting and not game:GetService("GuiService").ReducedMotionEnabled
 			and (not hudTopGui or hudTopGui.Enabled) and button.Visible
 		if animate then
 			if breathTween then breathTween:Play() end
 		else
 			if breathTween then breathTween:Pause() end
-			glowTween:Pause()
 			if iconScale then iconScale.Scale = 1 end
-			iconGlow.Size = UDim2.fromOffset(51, 51)
-			iconGlow.ImageTransparency = 0.60
-			iconGlow.Rotation = 0
 		end
 	end
 	if hudTopGui then hudTopGui:GetPropertyChangedSignal("Enabled"):Connect(syncIconMotion) end
@@ -3049,45 +2999,6 @@ function H.hudShortcut(parent, name, key, label, dockItem)
 		})
 		H.dockMotion[name] = pulse
 	end
-	-- [터치 광휘] 12개 기존 메뉴에 투명 금빛 파동 1회. 연타 시 이전 파동을 재사용 없이 제거해 누적을 막는다.
-	if dockItem then
-		button.Activated:Connect(function()
-			if game:GetService("GuiService").ReducedMotionEnabled then return end
-			badgeStroke.Transparency = 0
-			hudTweenService:Create(badgeStroke, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-				Transparency = if button:GetAttribute("SelectedFacility") then 0.20 else 1,
-			}):Play()
-			-- [터치 파동] 눌린 아이콘 안에서만 짧게 퍼지므로 화면 전체를 덮지 않는다.
-			local previousGlow = button:FindFirstChild("PressGlow")
-			if previousGlow then previousGlow:Destroy() end
-			local glow = Instance.new("Frame")
-			glow.Name = "PressGlow"
-			glow.AnchorPoint = Vector2.new(0.5, 0.5)
-			glow.Position = UDim2.new(0.5, 0, 0, 23)
-			glow.Size = UDim2.fromOffset(24, 24)
-			glow.BackgroundColor3 = Color3.fromRGB(255, 213, 112)
-			glow.BackgroundTransparency = 0.54
-			glow.BorderSizePixel = 0
-			glow.Active = false
-			glow.ZIndex = 4
-			glow.Parent = button
-			local curve = Instance.new("UICorner")
-			curve.CornerRadius = UDim.new(1, 0)
-			curve.Parent = glow
-			local rim = Instance.new("UIStroke")
-			rim.Color = Color3.fromRGB(255, 243, 166)
-			rim.Thickness = 2
-			rim.Parent = glow
-			hudTweenService:Create(rim, TweenInfo.new(0.48), { Transparency = 1 }):Play()
-			local tw = hudTweenService:Create(glow,
-				TweenInfo.new(0.48, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-				{ Size = UDim2.fromOffset(63, 63), BackgroundTransparency = 1 })
-			tw.Completed:Connect(function() glow:Destroy() end)
-			tw:Play()
-			-- [정리] 누를 때 반짝이 파편은 제거(값싼 효과). 눌림 고리와 크기 반응만 남긴다.
-		end)
-	end
-	-- 터치 중에도 버튼의 실제 크기는 고정한다. 기존 원화 맥동과 눌림 고리만 사용한다.
 	return button
 end
 end
@@ -3106,21 +3017,6 @@ hudTop.Name = "HudTop"
 hudTop.BackgroundTransparency = 1
 hudTop.Size = UDim2.fromScale(1, 1)
 hudTop.Parent = hudTopGui
-do
--- [지상·해상 전환] 바탕화면 입자는 없애고 기존 걷기/전경 아이콘만 색광을 전환한다.
-function H.updateScreenAtmosphere()
-	local walk = H.viewFxButton
-	if not walk then return end
-	local aura = walk:FindFirstChild("IconBreathGlow")
-	if aura then
-		aura.ImageColor3 = if overview then Color3.fromRGB(108, 214, 255)
-			else Color3.fromRGB(255, 190, 90)
-	end
-	local disc = walk:FindFirstChild("CircularSelection")
-	if disc then disc.BackgroundTransparency = 1 end
-end
-H.updateScreenAtmosphere()
-end
 hud:GetPropertyChangedSignal("Visible"):Connect(function()
 	hudTopGui.Enabled = hud.Visible and player.PlayerGui:FindFirstChild("TradeHallGui") == nil
 end)
@@ -3234,13 +3130,10 @@ do
 	help.Visible = false -- [12개] 별도 HUD 아이콘만 숨김. 설정 > 게임 방법은 그대로 유지.
 	help.Activated:Connect(function() openOptions(true) end)
 	local walk = H.hudShortcut(hudTop, "ViewToggle", "view", "걷기", true)
-	H.viewFxButton = walk
-	H.updateScreenAtmosphere()
 	walk.AnchorPoint = Vector2.new(1, 0)
 	walk.Position = UDim2.new(1, -176, 0, SYS_Y)
 	walk.Activated:Connect(function()
 		overview = not overview
-		H.updateScreenAtmosphere()
 		local cap = walk:FindFirstChild("MenuName")
 		if cap then cap.Text = if overview then "걷기" else "전경" end
 		applyView()
@@ -4341,7 +4234,7 @@ do
 		dock.Position = if compact then UDim2.fromOffset(8, 6) else UDim2.new(1, -8, 0, 6)
 		dock.Size = UDim2.fromOffset(dockW, dockH)
 		-- [작은 폰] 선장 상태 카드와 조언은 두 줄 메뉴 아래에 배치한다.
-		card.Position = UDim2.fromOffset(8, if compact then dockH + 12 else 8)
+		card.Position = UDim2.fromOffset(8, if compact then dockH + 14 elseif game:GetService("UserInputService").TouchEnabled then 14 else 8)
 		card.Size = UDim2.fromOffset(262, 114)
 		H.hudCardScale.Scale = if hud.AbsoluteSize.Y < 500 then 0.76 else 0.82
 		local left = if width < 920 then 8 else 234
@@ -25811,7 +25704,7 @@ end
 			face.Position = UDim2.fromOffset(1, 1)
 		end
 		face.Name = "ChipFace"
-		-- [주인공 초상] 별도 회색 사각 배경 없이 원본 얼굴과 기존 금색 테두리만 표시한다.
+		-- Keep the captain portrait itself transparent; do not draw a second plate.
 		chip.BackgroundTransparency = 1
 		face.BackgroundTransparency = 1
 		face.BorderSizePixel = 0
@@ -26493,7 +26386,8 @@ end)()
 		button.Name = "CompanionPortrait" .. i
 		button.Size = UDim2.fromOffset(H.mobileUI.CompanionPortraitWidth, H.mobileUI.CompanionPortraitHeight)
 		button.Position = UDim2.fromOffset((i - 1) * (H.mobileUI.CompanionPortraitWidth + H.mobileUI.Gap), 0)
-		button.BackgroundColor3 = Color3.fromRGB(46, 34, 24)
+		button.BackgroundTransparency = 1
+		button.AutoButtonColor = false
 		button.BorderSizePixel = 0
 		button.ScaleType = Enum.ScaleType.Crop
 		button.Visible = false
@@ -26518,8 +26412,10 @@ end)()
 	end
 	local function positionCrew()
 		local card = H.hudCard
-		crewStrip.Position = UDim2.fromOffset(card.AbsolutePosition.X - hud.AbsolutePosition.X,
-			card.AbsolutePosition.Y - hud.AbsolutePosition.Y + card.AbsoluteSize.Y + H.mobileUI.Gap)
+		local scale = H.hudCardScale.Scale
+		-- Align with the visible captain image, just below the last status line.
+		crewStrip.Position = UDim2.fromOffset(card.AbsolutePosition.X - hud.AbsolutePosition.X + math.round(8 * scale),
+			card.AbsolutePosition.Y - hud.AbsolutePosition.Y + math.round(106 * scale) + H.mobileUI.Gap)
 		if root.Visible and not layout() then hide() end
 	end
 	H.hudCard:GetPropertyChangedSignal("AbsolutePosition"):Connect(positionCrew)

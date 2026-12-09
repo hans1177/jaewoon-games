@@ -6124,7 +6124,27 @@ function FieldScene.start(opts)
 	local retreat = btn(gui, "철수", Color3.fromRGB(54, 75, 86), UDim2.fromOffset(88, 42), UDim2.new(0, 12, 0, 12), Vector2.new(0, 0))
 	retreat.Name = "FieldRetreat"
 	retreat.TextSize = 14
-	addIcon(retreat, "Menu/chart_departure")
+	do
+		local id = AssetIds["Menu/chart_departure"]
+		if id then
+			retreat.BackgroundTransparency = 1
+			retreat.AutoButtonColor = false
+			retreat:FindFirstChildOfClass("UIStroke").Enabled = false
+			local grain = retreat:FindFirstChild("FieldLeatherTexture")
+			if grain then grain:Destroy() end
+			local art = Instance.new("ImageLabel")
+			art.Name = "FieldButtonIcon"
+			art.Size = UDim2.fromOffset(26, 26)
+			art.AnchorPoint = Vector2.new(0.5, 0)
+			art.Position = UDim2.new(0.5, 0, 0, 0)
+			art.BackgroundTransparency = 1
+			art.ScaleType = Enum.ScaleType.Fit
+			art.Image = "rbxassetid://" .. tostring(id)
+			art.ZIndex = retreat.ZIndex + 1
+			art.Parent = retreat
+			retreat:SetAttribute("IconArtKey", "Menu/chart_departure")
+		end
+	end
 	retreat.Activated:Connect(function()
 		finish("retreat")
 	end)
@@ -12548,6 +12568,13 @@ function FieldScene.start(opts)
 		end
 		ultimate.TextSize = if visualMobile and not compactTouch then 11 else 13
 		ultimate.TextYAlignment = Enum.TextYAlignment.Center
+		ultimate.TextColor3 = Color3.fromRGB(255, 247, 222)
+		ultimate.TextStrokeTransparency = 1
+		ultimate:FindFirstChildOfClass("UIStroke").ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		do
+			local grain = ultimate:FindFirstChild("FieldLeatherTexture")
+			if grain then grain:Destroy() end
+		end
 		ultimate:SetAttribute("SkillFullName", "무기 필살기")
 		bindPress(ultimate, function()
 			if finished or pl.hp <= 0 or support.ultimate < 100 or os.clock() < support.nextUltimate then return end
