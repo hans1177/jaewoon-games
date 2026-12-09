@@ -9,12 +9,30 @@ import os from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
+import {updateStats} from './vibe-variation-gym.mjs';
+import {updateUiStats} from './vibe-practice-session.mjs';
+import {mergeLearned} from './vibe-light-search.mjs';
 
 const git=(args,cwd)=>spawnSync('git',['-c','user.name=vibe-gym','-c','user.email=vibe-gym@users.noreply.github.com',...args],{cwd,encoding:'utf8'});
 const must=(r,what)=>{if(r.status!==0)throw new Error(`${what} 실패: ${String(r.stderr||r.stdout).trim().slice(0,300)}`);return r};
 export const guardBranch=b=>{if(!/^vibe-gym-data(?:[-/][\w./-]*)?$/.test(String(b||'')))throw new Error('BRANCH_NOT_ALLOWED: '+b);return b};
 
-const remoteHas=(remote,branch,cwd)=>git(['fetch','--quiet',remote,`+refs/heads/${branch}:refs/remotes/${remote}/${branch}`],cwd).status===0;
+// [원격 조회] 브랜치 부재와 네트워크/권한 오류를 구분한다. 강제 갱신은 로컬 추적 참조에만 적용한다.
+const remoteHas=(remote,branch,cwd)=>{
+  const check=git(['ls-remote','--exit-code','--heads',remote,`refs/heads/${branch}`],cwd);
+  if(check.status===2)return false;
+  must(check,'ls-remote');
+  must(git(['fetch','--quiet','--no-tags',remote,`+refs/heads/${branch}:refs/remotes/${remote}/${branch}`],cwd),'fetch');
+  return true;
+};
+const readState=file=>{
+  try{
+    const value=JSON.parse(fs.readFileSync(file,'utf8'));
+    if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('INVALID_STATE: '+file);
+    return value;
+  }catch(e){if(e.code==='ENOENT')return {};throw e}
+};
 
 export function pull({stats,file='op-stats.json',branch='vibe-gym-data',remote='origin',cwd=process.cwd()}){
   guardBranch(branch);
@@ -45,28 +63,80 @@ export function summarize(ledger){
   })).join('\n')+'\n';
 }
 
-export function publish({stats,ledger,lights=null,branch='vibe-gym-data',remote='origin',cwd=process.cwd(),push=true}){
+export function publish({stats,ledger,lights=null,batch=null,branch='vibe-gym-data',remote='origin',cwd=process.cwd(),push=true}){
   guardBranch(branch);
-  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'gym-publish-'));
-  const wt=path.join(tmp,'wt');
-  try{
-    if(remoteHas(remote,branch,cwd))must(git(['worktree','add','--quiet','-B',branch,wt,`${remote}/${branch}`],cwd),'worktree');
-    else{
-      must(git(['worktree','add','--quiet','--detach',wt],cwd),'worktree');
-      must(git(['checkout','--quiet','--orphan',branch],wt),'orphan');
-      git(['rm','-rf','--quiet','.'],wt);
-    }
-    fs.copyFileSync(path.resolve(cwd,stats),path.join(wt,'op-stats.json'));
-    const led=JSON.parse(fs.readFileSync(path.resolve(cwd,ledger),'utf8')).ledger||[];
-    fs.appendFileSync(path.join(wt,'ledger-summary.jsonl'),summarize(led));
-    const add=['op-stats.json','ledger-summary.jsonl'];
-    if(lights&&fs.existsSync(path.resolve(cwd,lights))){fs.copyFileSync(path.resolve(cwd,lights),path.join(wt,'learned-lights.json'));add.push('learned-lights.json')}
-    // [분류 연습 보관] 기존 전용 데이터 브랜치에 숫자형 분야 성적만 스냅샷으로 남긴다.
-    // 연습 세션이 없는 외부 호출은 기존 동작 그대로 유지한다. 파일/GLB·미검증 자산은 저장하지 않는다.
-    const root=path.resolve(cwd),ledgerDir=path.dirname(path.resolve(root,ledger));
-    const sessionFile=path.resolve(ledgerDir,'..','session.json');
-    if(sessionFile.startsWith(root+path.sep)&&fs.existsSync(sessionFile)){
-      const session=JSON.parse(fs.readFileSync(sessionFile,'utf8'));
+  const root=path.resolve(cwd);
+  // [회차 단위 입력] 누적 로컬 스냅샷을 합산하지 않는다. 실제 신규 채점만 재생한다.
+  let sessions=batch;
+  if(!sessions){
+    const entry=JSON.parse(fs.readFileSync(path.resolve(root,ledger),'utf8'));
+    const sessionFile=path.resolve(path.dirname(path.resolve(root,ledger)),'..','session.json');
+    const session=sessionFile.startsWith(root+path.sep)&&fs.existsSync(sessionFile)?
+      JSON.parse(fs.readFileSync(sessionFile,'utf8')):null;
+    sessions=[{entry,session}];
+  }
+  const inputs=sessions.map(({entry,session})=>{
+    if(!Array.isArray(entry?.ledger))throw new Error('INVALID_LEARNING_LEDGER');
+    if(session?.sessionId&&entry.sessionId&&session.sessionId!==entry.sessionId)throw new Error('SESSION_LEDGER_MISMATCH');
+    if(session?.seed!==undefined&&entry.seed!==undefined&&session.seed!==entry.seed)throw new Error('SESSION_LEDGER_MISMATCH');
+    if(session?.gym?.children!==undefined&&session.gym.children!==entry.ledger.length)throw new Error('SESSION_LEDGER_MISMATCH');
+    const id=session?.sessionId|| (session?.at?
+      createHash('sha256').update(JSON.stringify([session.at,session.seed??null])).digest('hex'):
+      entry.sessionId||createHash('sha256').update(JSON.stringify(entry)).digest('hex'));
+    if(!/^[a-f0-9-]{32,64}$/i.test(id))throw new Error('INVALID_LEARNING_SESSION_ID');
+    return {id,entry,session};
+  });
+  for(let attempt=1;attempt<=3;attempt++){
+    const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'gym-publish-'));
+    const wt=path.join(tmp,'wt');
+    const localBranch=path.basename(tmp)+'-initial';
+    let orphan=false;
+    try{
+      const exists=remoteHas(remote,branch,cwd);
+      if(exists)must(git(['worktree','add','--quiet','--detach',wt,`${remote}/${branch}`],cwd),'worktree');
+      else{
+        must(git(['worktree','add','--quiet','--detach',wt],cwd),'worktree');
+        must(git(['checkout','--quiet','--orphan',localBranch],wt),'orphan');
+        orphan=true;
+        must(git(['rm','-rf','--quiet','.'],wt),'orphan cleanup');
+      }
+      const scorePath=path.join(wt,'op-stats.json'),lightPath=path.join(wt,'learned-lights.json'),ledgerPath=path.join(wt,'ledger-summary.jsonl');
+      const scores=readState(scorePath),learned=readState(lightPath);
+      const known=new Set();
+      if(fs.existsSync(ledgerPath)){
+        const raw=fs.readFileSync(ledgerPath,'utf8');
+        for(const match of raw.matchAll(/"kind":"PRACTICE_SESSION","sessionId":"([a-f0-9-]{32,64})"/gi))known.add(match[1]);
+      }
+      const add=new Set();
+      let entries=0,applied=0;
+      for(const {id,entry,session} of inputs){
+        if(known.has(id))continue;
+        const prior=readState(path.join(wt,'practice-domains.json'));
+        // 구형 마지막 회차는 기존 시각 기록으로도 중복 방지한다. 더 오래된 미식별 회차는 재생하지 않는다.
+        if(!session?.sessionId&&session?.at&&prior.lastSessionAt===session.at)continue;
+        if(!session?.sessionId&&session?.at&&String(prior.lastSessionAt||'')>session.at)throw new Error('LEGACY_SESSION_IDENTITY_UNVERIFIABLE');
+        const led=entry.ledger;
+        if(session?.ui?.trials&&!Array.isArray(session.ui.learningRows))throw new Error('MISSING_UI_LEARNING_ROWS');
+        if(lights&&session?.light?.best!==undefined&&!Array.isArray(session.light.learningBest))throw new Error('MISSING_LIGHT_LEARNING_ROWS');
+        for(const row of led){
+          if(!row.family||!(row.arm||row.op))throw new Error('MISSING_LEARNING_ROW_IDENTITY');
+          updateStats(scores,row.family,[row]);
+        }
+        if(Array.isArray(session?.ui?.learningRows))updateUiStats(scores,session.ui.learningRows);
+        if(Array.isArray(session?.light?.learningBest)&&session.light.learningBest.length){
+          const old=learned[session.light.family],meanLastRun=old?.meanLastRun;
+          const late=String(old?.lastSessionAt||'')>String(session.at||'');
+          mergeLearned(learned,session.light.family,{best:session.light.learningBest,mean:session.light.mean});
+          if(late)learned[session.light.family].meanLastRun=meanLastRun;
+          else learned[session.light.family].lastSessionAt=session.at;
+          add.add('learned-lights.json');
+        }
+        // 기존 장부 안에 회차 영수증을 원자적으로 남긴다(변형 0건의 UI 회차도 포함).
+        const receipt=JSON.stringify({kind:'PRACTICE_SESSION',sessionId:id,at:session?.at||null,registered:false,gameApplied:false});
+        fs.appendFileSync(ledgerPath,(led.length?summarize(led):'')+receipt+'\n');
+        known.add(id);entries+=led.length;applied++;
+        add.add('op-stats.json');add.add('ledger-summary.jsonl');
+        if(session){
       const cleanCount=value=>Number.isSafeInteger(value)&&value>=0?value:0;
       const domains=Object.fromEntries(Object.entries(session.practiceDomains||{})
         .filter(([name,record])=>/^[A-Z_]{2,24}$/.test(name)&&record&&typeof record==='object')
@@ -79,8 +149,8 @@ export function publish({stats,ledger,lights=null,branch='vibe-gym-data',remote=
         }]));
       if(Object.keys(domains).length){
         const previousPath=path.join(wt,'practice-domains.json');
-        let previous={};try{previous=JSON.parse(fs.readFileSync(previousPath,'utf8'))}catch{}
-        const cumulative={};
+        const previous=readState(previousPath);
+        const cumulative={...previous.cumulative};
         for(const [name,record] of Object.entries(domains)){
           const prior=previous.cumulative?.[name]||{};
           cumulative[name]={
@@ -118,6 +188,8 @@ export function publish({stats,ledger,lights=null,branch='vibe-gym-data',remote=
           if(!/^[\w:./-]{1,140}$/.test(id))continue;
           const sourceSha256=/^[a-f0-9]{64}$/.test(row.sourceSha256||'')?row.sourceSha256:null;
           const stored=history[id];
+          const late=String(stored?.lastSession||'')>String(session.at||'');
+          if(late&&stored.sourceSha256&&sourceSha256&&stored.sourceSha256!==sourceSha256)continue;
           const prior=stored?.sourceSha256&&sourceSha256&&stored.sourceSha256!==sourceSha256?
             {attempts:0,failures:0,passes:0,bestNormalDeviation:0}:stored||
             {attempts:0,failures:0,passes:0,bestNormalDeviation:0};
@@ -129,7 +201,7 @@ export function publish({stats,ledger,lights=null,branch='vibe-gym-data',remote=
             failures:cleanCount(prior.failures)+(row.pass===true?0:1),
             passes:cleanCount(prior.passes)+(row.pass===true?1:0),
             bestNormalDeviation:Math.max(Number(prior.bestNormalDeviation)||0,dev||0),
-            lastSession:String(session.at||'').slice(0,40)
+            lastSession:late?stored.lastSession:String(session.at||'').slice(0,40)
           };
           bakeAttempts.push({id,sourceSha256,pass:row.pass===true,
             trianglesHigh:cleanCount(row.trianglesHigh),
@@ -165,6 +237,7 @@ export function publish({stats,ledger,lights=null,branch='vibe-gym-data',remote=
           const id=String(study.parent);
           const sha=/^[a-f0-9]{64}$/.test(study.sourceSha256||'')?study.sourceSha256:null;
           const stored=rigHistory[id]||{};
+          const late=String(stored.lastSession||'')>String(session.at||'');
           const same=!stored.sourceSha256||stored.sourceSha256===sha;
           const old=same?stored:{};
           const failureNames=Array.isArray(study.rigFailures)?study.rigFailures:[];
@@ -220,7 +293,7 @@ export function publish({stats,ledger,lights=null,branch='vibe-gym-data',remote=
               cleanCount(study.curveInspectedClips)>0,
             nativeRuntimeVerified:false,gameApplied:false
           };
-          rigHistory[id]={
+          if(!late||same)rigHistory[id]={
             sourceSha256:sha,attempts:cleanCount(old.attempts)+1,
             passed:cleanCount(old.passed)+(passed?1:0),
             failed:cleanCount(old.failed)+(passed?0:1),
@@ -234,6 +307,8 @@ export function publish({stats,ledger,lights=null,branch='vibe-gym-data',remote=
             lastBoundGroundOffsetRatio:latestRig.groundEvidence.boundGroundOffsetRatio,
             lastFailures:latestRig.failures,lastSession:String(session.at||'').slice(0,40)
           };
+          if(late&&same)for(const key of Object.keys(stored))
+            if(!['attempts','passed','failed','measured'].includes(key))rigHistory[id][key]=stored[key];
         }
         const retainedRigHistory=Object.fromEntries(Object.entries(rigHistory)
           .sort((a,b)=>b[1].lastSession.localeCompare(a[1].lastSession)||
@@ -257,6 +332,7 @@ export function publish({stats,ledger,lights=null,branch='vibe-gym-data',remote=
           const sha=/^[a-f0-9]{64}$/.test(iconStudy.sourceSha256||'')?
             iconStudy.sourceSha256:null;
           const old=iconHistory[id]||{};
+          const late=String(old.lastSession||'')>String(session.at||'');
           const prior=old.sourceSha256&&sha&&old.sourceSha256!==sha?{}:old;
           const pixels64=cleanCount(iconStudy.pixels64);
           const contrast64=Number.isFinite(iconStudy.contrast64)?
@@ -266,17 +342,20 @@ export function publish({stats,ledger,lights=null,branch='vibe-gym-data',remote=
           latestIcon={id,sourceSha256:sha,measured,legible,pixels64,contrast64,
             reason:String(iconStudy.reason||'').slice(0,80),
             nativeRuntimeVerified:false,gameApplied:false};
-          iconHistory[id]={sourceSha256:sha,
+          if(!late||prior===old)iconHistory[id]={sourceSha256:sha,
             attempts:cleanCount(prior.attempts)+1,
             measured:cleanCount(prior.measured)+(measured?1:0),
             passed:cleanCount(prior.passed)+(legible?1:0),
             rejected:cleanCount(prior.rejected)+(legible?0:1),
             pixels64,contrast64,lastSession:String(session.at||'').slice(0,40)};
+          if(late&&prior===old)for(const key of Object.keys(old))
+            if(!['attempts','measured','passed','rejected'].includes(key))iconHistory[id][key]=old[key];
         }
         const retainedIconHistory=Object.fromEntries(Object.entries(iconHistory)
           .sort((a,b)=>b[1].lastSession.localeCompare(a[1].lastSession)||
             b[1].attempts-a[1].attempts||a[0].localeCompare(b[0])).slice(0,64));
-        const coverage={version:1,
+        const older=String(previous.lastSessionAt||'')>String(session.at||'');
+        const coverage={...previous,version:1,
           sessions:cleanCount(previous.sessions)+1,
           lastSessionAt:String(session.at||'').slice(0,40),
           registryAssets:cleanCount(session.assetCoverage?.registryAssets),
@@ -290,19 +369,48 @@ export function publish({stats,ledger,lights=null,branch='vibe-gym-data',remote=
           icon:{latest:latestIcon,history:retainedIconHistory},
           trainingAndDesignOnly:true,nativeRuntimeVerified:false,gameApplied:false,
           productionPromotionAllowed:false};
+        if(older){
+          for(const key of ['lastSessionAt','registryAssets','cataloguedAssets','eligible3dAssets','domains'])coverage[key]=previous[key];
+          coverage.bake={...previous.bake,history:retainedHistory};
+          coverage.rig={...previous.rig,history:retainedRigHistory};
+          coverage.icon={...previous.icon,history:retainedIconHistory};
+        }
         fs.writeFileSync(previousPath,JSON.stringify(coverage,null,1)+'\n');
-        add.push('practice-domains.json');
+        add.add('practice-domains.json');
       }
     }
-    must(git(['add',...add],wt),'add');
-    const st=git(['status','--porcelain'],wt).stdout.trim();
-    if(!st)return {published:false,reason:'NO_CHANGE'};
-    must(git(['commit','--quiet','-m',`vibe-gym: ${led.length} variations`],wt),'commit');
-    if(push)must(git(['push','--quiet',remote,`HEAD:refs/heads/${branch}`],wt),'push');
-    return {published:true,entries:led.length};
-  }finally{
-    git(['worktree','remove','--force',wt],cwd);
-    fs.rmSync(tmp,{recursive:true,force:true});
+      }
+      if(applied){
+        fs.writeFileSync(scorePath,JSON.stringify(scores,null,1)+'\n');
+        if(add.has('learned-lights.json'))fs.writeFileSync(lightPath,JSON.stringify(learned,null,1)+'\n');
+        must(git(['add',...add],wt),'add');
+        must(git(['commit','--quiet','-m',`vibe-gym: ${entries} variations / ${applied} sessions`],wt),'commit');
+        if(push){
+          const result=git(['push','--porcelain',remote,`HEAD:refs/heads/${branch}`],wt);
+          if(result.status!==0){
+            const detail=String(result.stdout||'')+' '+String(result.stderr||'');
+            if(attempt<3&&/non-fast-forward|fetch first|stale info|failed to update ref|cannot lock ref/i.test(detail))continue;
+            must(result,'push');
+          }
+        }
+      }
+      if(push){
+        // 다음 회차의 로컬 캐시도 실제 병합 결과로 동기화한다.
+        if(stats&&fs.existsSync(scorePath)){
+          fs.mkdirSync(path.dirname(path.resolve(root,stats)),{recursive:true});
+          fs.copyFileSync(scorePath,path.resolve(root,stats));
+        }
+        if(lights&&fs.existsSync(lightPath)){
+          fs.mkdirSync(path.dirname(path.resolve(root,lights)),{recursive:true});
+          fs.copyFileSync(lightPath,path.resolve(root,lights));
+        }
+      }
+      return applied?{published:true,entries,sessions:applied,attempts:attempt}:{published:false,reason:'NO_CHANGE'};
+    }finally{
+      git(['worktree','remove','--force',wt],cwd);
+      if(orphan)git(['branch','-D',localBranch],cwd);
+      fs.rmSync(tmp,{recursive:true,force:true});
+    }
   }
 }
 
