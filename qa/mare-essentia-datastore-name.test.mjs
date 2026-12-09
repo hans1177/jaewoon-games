@@ -6433,3 +6433,16 @@ test('항구 건축은 정식 지역 키만 연결하고 로드 실패 시 기�
  assert.match(scene, /local lighthouseAsset = info\.portId \.\. "_bld_lighthouse"/);
  assert.match(scene, /folder\.Destroying:Once\(function\(\) facilityAssetsConn:Disconnect\(\) end\)/);
 });
+
+
+test('등록된 베라크루스 건축물 네 종은 현지 슬롯과 발전 단계에서만 연결한다', () => {
+ const scene = read('ReplicatedStorage/Shared/PortScene.luau');
+ const ids = read('ReplicatedStorage/Shared/AssetIds.luau');
+ for(const key of ['bld_watchtower','bld_fort_wall','bld_library','palace']) assert.ok(ids.includes('["Town/veracruz_'+key+'"]'));
+ assert.match(scene,/f\.tab == "codex" and \(info\.portId == "london" or facilityTier >= 4\)/);
+ assert.match(scene,/local watchtower = info\.portId \.\. "_bld_watchtower"/);
+ assert.match(scene,/sameCulture and lvl >= 2 and AssetIds\["Town\/" \.\. watchtower\]/);
+ assert.match(scene,/sameCulture and lvl >= 4 and AssetIds\["Town\/" \.\. wallKey\]/);
+ assert.match(scene,/if not wall then\s+for _, offset/);
+ assert.match(scene,/or palaceTier >= 5\)\s+and culture == REGION\[info\.portId\]/);
+});
