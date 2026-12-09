@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "author": "Quaternius; Kenney; Jaewoon Games (Iberian well adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://quaternius.com/packs/medievalvillage.html",
+  "sourcePage": "https://quaternius.com/packs/medievalvillage.html",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_well.glb",
+      "sha256": "f028b9e10d4a107ab63dde805af18dfe121ae73d74b87ec9b65b82a9b33456fc",
+      "gitBlobSha1": "d396e5439c52f0627bd620227497212427b23817",
+      "assetId": "71851900801935",
+      "author": "Quaternius; Jaewoon Games (assembly)",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/cargo/bucket.glb",
+      "sha256": "5b447c790783bb1f159a8fc2ae8344864dca4977770080b2626f02c651f919b9",
+      "gitBlobSha1": "e6feb1a202f2b996bdee01f2a5b4c35b66dc4c54",
+      "assetId": "72822874966332",
+      "author": "Kenney",
+      "originalUrl": "https://kenney.nl/assets/survival-kit",
+      "license": "CC0-1.0"
+    }
+  ],
+  "originalComponentProvenance": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/village-well-cc0.glb",
+      "sha256": "8e5158984421cfd8ec5040a318a2627911a6dcd7e4b43172bdd7d36f367ad3db",
+      "gitBlobSha1": "80996c09cdb0680e5f62b62535cdb8bbebba700b",
+      "assetId": "82747656087238",
+      "author": "Quaternius",
+      "originalUrl": "https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/medieval_village_pack/Well.glb",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/village-path-square.glb",
+      "sha256": "360616638698f22b8da884de4e33f8a616b53feddcbf5455e2561393d7b049c8",
+      "gitBlobSha1": "71c67d8443cf992069310ba7a50b055bbb2f6d82",
+      "assetId": "73987936547769",
+      "author": "Quaternius",
+      "originalUrl": "https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/medieval_village_pack/Path_Square.glb",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Adapt registered roofed stone well and flagstone apron: warm pale limestone, ochre paving, terracotta tiles, dark wood; add original textured wooden bucket on apron; retain all source mesh/UV/index data. Ground-center scale to common 4 x 4 x 4 studs. Existing material factors on stone and wood, original bucket color atlas only. No exact historical replica claim.",
+  "sha256": "1bdd8ec4d06025ff03708e2565519a30c3d4f5159b0854c8aa11bb28b6b699f5",
+  "sourceSha256": "1bdd8ec4d06025ff03708e2565519a30c3d4f5159b0854c8aa11bb28b6b699f5",
+  "bytes": 144736,
+  "sourceSizeBytes": 144736,
+  "triangles": 4098,
+  "sceneTriangles": 4098,
+  "staticBounds": {
+    "min": [
+      -2,
+      0,
+      -2
+    ],
+    "max": [
+      2,
+      3.9999999999999996,
+      2
+    ]
+  },
+  "dimensions": [
+    4,
+    4,
+    4
+  ],
+  "textureInfo": [
+    {
+      "width": 512,
+      "height": 512,
+      "bitDepth": 8,
+      "colorType": 3,
+      "sha256": "6ca023be9f12e8c2358fcf94320c8a894b4c05a3dd0bad1f5c268312053caca1"
+    }
+  ],
+  "cultureId": "iberia",
+  "modelRole": "public_well",
+  "stage": 1,
+  "sourceRevision": "e735b949186911caa8cf10e331c0c458de6376f4",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "historicalReplicaClaim": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "nativeVisualQa": "UNVERIFIED",
+  "validation": "SOURCE_SHA256_AND_REGISTERED_IDS_GLB_ACCESSOR_INDEX_BUFFER_BOUNDS_FINITE_VERTICES_GROUND_CENTER_DIMENSIONS_PNG_HEADER_CHECKED",
+  "missingRequiredDetails": [
+    "Well stone/wood/roof lack full-color texture maps and true PBR; bucket original atlas retained. Native visual, local historical fit, wood winch function, collision, mobile QA, universe access recheck and registration pending."
+  ],
+  "sourceGitBlobSha1": "4b045b45bccfcc392e96c36aeef22086b6d1131e"
+}
