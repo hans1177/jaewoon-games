@@ -45,7 +45,7 @@
       "license": "CC0-1.0"
     }
   ],
-  "modification": "Assembled existing approved timber market canopy, three stock crates, nine original copper ingots and two original copper stacks. Original meshes, UVs, materials and textures preserved; no tin recolor or new commodity upload. Native visual, crate clearance and historical fit require review.",
+  "modification": "Assembled existing approved timber market canopy, three stock crates, nine original copper ingots and two original copper stacks. Original meshes, UVs, materials and textures preserved; no tin recolor or new commodity upload. Native visual, crate clearance and historical fit require review. ProductionChains r_smelt_copper produces bronze goods and artillery, not raw copper ingots. This file is raw input display only and cannot be approved as the finished goods stall without verified finished product details.",
   "sha256": "ec8757c0303eab65df76349b95d01362da761677f419963650dd1fdfda30fe32",
   "sourceSha256": "ec8757c0303eab65df76349b95d01362da761677f419963650dd1fdfda30fe32",
   "sourceGitBlobSha1": "ea6d0bda3f91d94643ff85ffc308d546a8666c0d",
@@ -60,7 +60,8 @@
   "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
   "requiredSubjectDetailsMissing": true,
   "missingRequiredDetails": [
-    "Native visual, historical fit, placement clearance and mobile performance"
+    "Native visual, historical fit, placement clearance and mobile performance",
+    "Bronze finished goods display required; raw copper stock is not the output."
   ],
   "historicalFitVerified": false,
   "visualQualityApproved": false,
