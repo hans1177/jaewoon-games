@@ -636,7 +636,7 @@ func=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="che
 with tempfile.TemporaryDirectory() as root:
     p=Path(root)/"company-learning";p.mkdir()
     policy={"livingMotionVisualQualityContract":{"assetAdaptation":{"contentSafety":{"blockedAssets":[]}}},"ownerCanonicalRules":{"rule5":{}}}
-    ns={"REPO":root,"os":os,"json":json,"hashlib":hashlib,"re":re,"struct":struct,"MAX_PROOF":262144,"MAX_MODEL":20971520,"MODEL_KINDS":{"Town","Naval","People","Animals","Monsters","Terrain","Relics","Castle","Interior","Cargo"},"NAME":re.compile(r"^[a-z0-9][a-z0-9_-]{1,60}\\.glb$"),"blob_sha":lambda b:hashlib.sha1(b"blob "+str(len(b)).encode()+b"\\0"+b).hexdigest()}
+    ns={"REPO":root,"os":os,"json":json,"hashlib":hashlib,"re":re,"struct":struct,"MAX_PROOF":262144,"MAX_MODEL":20971520,"MODEL_KINDS":{"Town","Naval","People","Animals","Monsters","Terrain","Relics","Castle","Interior","Cargo"},"NAME":re.compile(r"^[a-z0-9][a-z0-9_-]{1,60}\.glb$"),"blob_sha":lambda b:hashlib.sha1(b"blob "+str(len(b)).encode()+b"\0"+b).hexdigest()}
     exec(compile(ast.Module(body=[func],type_ignores=[]),"<original-proof>","exec"),ns)
     data=struct.pack("<4sII",b"glTF",2,20)+b"12345678"
     digest=hashlib.sha256(data).hexdigest()
