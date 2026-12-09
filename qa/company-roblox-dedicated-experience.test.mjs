@@ -1387,6 +1387,8 @@ print('MARE_SCENE_PREVIEW_SELECTION=PASS')
   assert.ok(source.includes('"referenceComparison"'));
   const workflow=fs.readFileSync('.github/workflows/owner-mare-essentia-assets.yml','utf8');
   assert.match(workflow,/from PIL import Image, ImageStat/);
+  const portSelector=workflow.split("- name: Select pending derived port visual review")[1].split("- name: Prepare existing free local port vision model")[0];
+  assert.match(portSelector,/if proof\.get\("requiredSubjectDetailsMissing"\) is True:\s+continue\s+if approved\.get/);
   const compareFixture=String.raw`
 import ast,re
 from pathlib import Path
