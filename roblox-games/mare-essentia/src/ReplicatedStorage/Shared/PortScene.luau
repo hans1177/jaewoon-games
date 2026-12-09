@@ -5931,13 +5931,27 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								landUse = "garden"
 							end
 						end
-						if AssetIds[spec[1] .. "/" .. spec[2]] then
+						local gardenKey = info.portId .. "_bld_garden"
+						local nativeGarden = agricultural and quarter ~= "edge" and landUse ~= "fallow"
+							and not folder:GetAttribute("CityPortAppliedGarden")
+							and key == REGION[info.portId] and AssetIds["Town/" .. gardenKey]
+						if nativeGarden or AssetIds[spec[1] .. "/" .. spec[2]] then
 							local at = Vector3.new(x, 0, z0)
-							local model = importedModel(folder, spec[1], spec[2], at,
-								spec[3] * plotRng:NextNumber(0.91, 1.09), false)
+							local naturalScale = spec[3] * plotRng:NextNumber(0.91, 1.09)
+							local model = if nativeGarden then importedModel(folder, "Town", gardenKey, at, half, false) else nil
+							local gardenPlaced = model ~= nil
+							if not model and AssetIds[spec[1] .. "/" .. spec[2]] then
+								model = importedModel(folder, spec[1], spec[2], at, naturalScale, false)
+							end
 							if model then
 								rotateAround(model, at, plotRng:NextNumber(-math.pi, math.pi))
-								model.Name = "Undeveloped_" .. spec[2]
+								if gardenPlaced then
+									model.Name = "PortRegisteredGarden"
+									landUse = "garden"
+									folder:SetAttribute("CityPortAppliedGarden", gardenKey)
+								else
+									model.Name = "Undeveloped_" .. spec[2]
+								end
 								model:SetAttribute("BuildPlotId", plotId)
 								model:SetAttribute("BuildType", "house")
 								model:SetAttribute("BuildPhase", 0)
