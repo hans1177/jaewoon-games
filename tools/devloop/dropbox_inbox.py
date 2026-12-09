@@ -517,7 +517,7 @@ def export_produced_models(src, entries, registry):
         mode, kind, blob = meta.split()
         if mode == "100644" and kind == "blob":
             tracked[name] = blob
-    # 보류 폴더의 외부 원본 팩과 비공개 검수 후보는 제외하고 항구 지시서 모델만 전송한다.
+    # 보류 폴더의 외부 원본 팩과 비공개 검수 후보는 제외하고 항구·공용 문화권 지시서 모델만 전송한다.
     slots = set()
     docs = os.path.join(GAME, "docs")
     with open(os.path.join(docs, "port_asset_prompts.csv"), encoding="utf-8", newline="") as handle:
@@ -527,6 +527,12 @@ def export_produced_models(src, entries, registry):
         with open(os.path.join(docs, "ports", file), encoding="utf-8") as handle:
             slots.update(name for name in re.findall(r"^#### `([a-z0-9_]+)`", handle.read(), re.M)
                          if name.startswith(file[:-3] + "_"))
+    # 기존 공용 건축 정본: 주민 문화권 22종 × 공용 건축 슬롯 8종.
+    with open(os.path.join(docs, "residents", "OUTFIT_SPEC.md"), encoding="utf-8") as handle:
+        cultures = set(re.findall(r"^\| ([a-z]+)(?:\([^|]*\))? \|", handle.read(), re.M))
+    with open(os.path.join(docs, "ports", "CULTURE_SET.md"), encoding="utf-8") as handle:
+        town_slots = set(re.findall(r"^\| \x60([a-z0-9_]+)\x60 \|", handle.read(), re.M))
+    slots.update(culture + "_" + slot for culture in cultures for slot in town_slots)
     pairs = {}
     for name in tracked:
         match = re.fullmatch(re.escape(root) + r"(inbox|inbox-hold)/([A-Za-z]+)/([a-z0-9_\-]+\.glb)", name)
