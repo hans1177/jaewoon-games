@@ -10103,14 +10103,26 @@ function PortScene.build(info, onFacility)
 			local yardLevel = info.development and tonumber(info.development.level) or sceneLevel
 			local yardTier = if yardLevel >= 5 then 3 elseif yardLevel >= 3 then 2 else 1
 			local yardAsset = info.portId .. "_yard_" .. yardTier
-			local yard = if AssetIds["Town/" .. yardAsset]
-				then importedModel(folder, "Town", yardAsset, shedAt, 18 + yardTier * 2, true) else nil
-			if yard then
-				yard.Name = if info.portId == "london" then "LondonShipyard" else "PortShipyard"
-				if info.portId == "london" then rotateAround(yard, shedAt, math.pi) end
-				shed = yard:FindFirstChildWhichIsA("BasePart", true)
-				folder:SetAttribute("CityPortAppliedFacility_yard", yardAsset)
-			else
+			folder:SetAttribute("CityPortExpectedFacility_yard", yardAsset)
+			-- Keep the highest usable same-port model that has already unlocked.
+			for exterior = yardTier, 1, -1 do
+				local key = info.portId .. "_yard_" .. exterior
+				if not AssetIds["Town/" .. key] then continue end
+				local yard = importedModel(folder, "Town", key, shedAt, 18 + exterior * 2, true)
+				if yard then
+					shed = yard:FindFirstChildWhichIsA("BasePart", true)
+					if not shed then
+						yard:Destroy()
+						continue
+					end
+					yard.Name = if info.portId == "london" then "LondonShipyard" else "PortShipyard"
+					if info.portId == "london" then rotateAround(yard, shedAt, math.pi) end
+					folder:SetAttribute("CityPortAppliedFacility_yard", key)
+					folder:SetAttribute("CityPortAppliedFacilityTier_yard", exterior)
+					break
+				end
+			end
+			if folder:GetAttribute("CityPortAppliedFacility_yard") ~= yardAsset then
 				folder:SetAttribute("CityPortMissingFacility_yard", yardAsset)
 			end
 		end
