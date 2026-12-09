@@ -6433,3 +6433,15 @@ test('항구 건축은 정식 지역 키만 연결하고 로드 실패 시 기�
  assert.match(scene, /local lighthouseAsset = info\.portId \.\. "_bld_lighthouse"/);
  assert.match(scene, /folder\.Destroying:Once\(function\(\) facilityAssetsConn:Disconnect\(\) end\)/);
 });
+
+
+test('런던·아바나·베라크루스의 등록 밧줄 공장은 기존 조선 자재 구역에만 연결한다', () => {
+ const scene = read('ReplicatedStorage/Shared/PortScene.luau');
+ const ids = read('ReplicatedStorage/Shared/AssetIds.luau');
+ for (const port of ['london','havana','veracruz']) assert.ok(ids.includes('["Town/'+port+'_bld_ropewalk"]'));
+ const block = scene.split('local ropewalkKey = info.portId')[1].split('local ropeSource')[0];
+ assert.match(block,/lvl >= 3 and culture == REGION\[info\.portId\] and AssetIds/);
+ assert.match(block,/one\("Town", ropewalkKey, 12, bounds\.x - 9, 0, lay\.freightZ \+ 12, true\)/);
+ assert.match(block,/if ropewalk then[\s\S]*?CityPortAppliedRopewalk/);
+ assert.match(scene,/if lay\.freight and lay\.shipyardBuilt then\s+local ropewalkKey/);
+});
