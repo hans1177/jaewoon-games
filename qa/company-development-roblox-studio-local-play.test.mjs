@@ -3782,7 +3782,7 @@ test('Studio Auto QA dispatches only Mare and cancels older Forest-only captures
   assert.ok(workflow.includes('workflows: ["Owner Mare Essentia Direct Publish"]'));
   assert.ok(workflow.includes("github.event.workflow_run.path == '.github/workflows/owner-mare-essentia-direct-publish.yml'"));
   assert.ok(workflow.includes('default: mare-essentia'));
-  assert.ok(workflow.includes('select(.head_sha == $head)'));
+  assert.ok(workflow.includes('select(.head_sha == $head and .head_branch == "main" and .event == "workflow_dispatch")'));
   assert.ok(workflow.includes('contains(" · fantasy-survival ·")'));
   assert.ok(workflow.includes('gh run cancel'));
   assert.equal(workflow.split('gh workflow run devloop-studio.yml').length-1,1);
@@ -4910,7 +4910,7 @@ test('Mare central plaza is reserved as empty walking space and all original civ
   assert.match(port,/local CENTRAL_PLAZA_RADIUS = 26/);
   assert.match(port,/parent.Name == "PortScene" and kind ~= "People" and kind ~= "Animals"/);
   assert.match(port,/dx \* dx \+ dz \* dz < CENTRAL_PLAZA_RADIUS \* CENTRAL_PLAZA_RADIUS then return nil end/);
-  assert.match(port,/local function house\(parent, pos, w, d, floors, style, rng, wallColor, visualLevel, currentOriginal\)[\s\S]{0,350}dx \* dx \+ dz \* dz < CENTRAL_PLAZA_RADIUS \* CENTRAL_PLAZA_RADIUS then return nil end/);
+  assert.match(port,/local function house\(parent, pos, w, d, floors, style, rng, wallColor, visualLevel, currentOriginal, residenceSizeClass\)[\s\S]{0,350}dx \* dx \+ dz \* dz < CENTRAL_PLAZA_RADIUS \* CENTRAL_PLAZA_RADIUS then return nil end/);
   assert.match(port,/folder:SetAttribute\("CentralPlazaClearRadius", CENTRAL_PLAZA_RADIUS\)/);
   assert.match(port,/folder:SetAttribute\("CentralPlazaReserved", true\)/);
   for(const kept of ['part(folder, Vector3.new(36, 0.3, 36), CFrame.new(-6, 0.15, 0), roadColor(style), roadMat())','{ name = "교역소", tab = "trade"','{ name = "주점", tab = "board"','local extraStalls =']){
