@@ -6390,3 +6390,33 @@ test('Mare quay walkway and access ramps align with existing shore and safety bo
   assert.ok(Math.abs(z)+size/2<=width/2);
  }
 });
+
+test('Mare harbor mooring slots clear quay and maximum side pier without changing boat growth',()=>{
+ const scene=read('ReplicatedStorage/Shared/PortScene.luau');
+ const boatSection=scene.match(/local boats = \{([\s\S]*?)\n\t\}\n\t-- 중앙 부두 남쪽[\s\S]*?local spots = \{([\s\S]*?)\n\t\}/);
+ assert.ok(boatSection);
+ const sizes=[...boatSection[1].matchAll(/\{ "[^"]+", (\d+) \}/g)].map(m=>Number(m[1]));
+ const spots=[...boatSection[2].matchAll(/\{ (-?\d+), (-?\d+) \}/g)].map((m,i)=>[Number(m[1]),Number(m[2]),sizes[i]]);
+ assert.deepEqual(sizes,[14,14,10,8,6,10,13,14]);
+ assert.equal(spots.length,8);
+ for(const id of [15,16]){
+  const m=scene.match(new RegExp('wanted\\['+id+'\\] = \\{ "Naval", "[^"]+", Vector3\\.new\\((-?\\d+), 0\\.8, (-?\\d+)\\), (\\d+) \\}'));
+  assert.ok(m);spots.push(m.slice(1).map(Number));
+ }
+ assert.deepEqual(spots[0],[48,-20,14]);
+ assert.deepEqual(spots[7],[78,-20,14]);
+ const rectangles=[[19,90,-6.1,6.1],[19,116,41.5,50.5]];
+ // A nominal square footprint's circumscribed circle includes any initial yaw.
+ const radius=s=>s/Math.sqrt(2);
+ for(const [i,[x,z,size]] of spots.entries()){
+  assert.ok(x-radius(size)>22.5,'shore slot '+i);
+  for(const [loX,hiX,loZ,hiZ] of rectangles){
+   const dx=Math.max(loX-x,0,x-hiX),dz=Math.max(loZ-z,0,z-hiZ);
+   assert.ok(Math.hypot(dx,dz)>=radius(size)+2,'pier clearance slot '+i);
+  }
+  for(const [j,[bx,bz,bs]] of spots.slice(0,i).entries())
+   assert.ok(Math.hypot(x-bx,z-bz)>=radius(size)+radius(bs)+2,'boat spacing '+i+'/'+j);
+ }
+ assert.ok(scene.includes('local visibleBoats = if touch then math.min(nextGrowth.boats, 5) else nextGrowth.boats'));
+ assert.ok(scene.includes('Vector3.new(50, 1.2, 16), info.shipRefit'));
+});
