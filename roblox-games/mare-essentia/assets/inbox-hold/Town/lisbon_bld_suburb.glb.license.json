@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games (architectural adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_suburb.glb",
+      "sha256": "bd107c01c554fa28121dce4b4d4ecaf6c1552cb3e7c701fe8d964ecf723bfe8b",
+      "gitBlobSha1": "9b837c407a38f12aa4e6908d36b4167679129e73",
+      "assetId": "103316700167791",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney; Jaewoon Games",
+      "license": "CC0-1.0",
+      "provenanceFile": "roblox-games/mare-essentia/assets/town/veracruz_bld_suburb.glb.license.json"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_roof_point_red_01.glb",
+      "sha256": "4c6c541235cfbc6de6e9289b87392dabad8d6642b7d909c91ced0fc8e7f3dd87",
+      "gitBlobSha1": "1a39c72cf9de8b4171706f14b0a6dfc46e00f960",
+      "assetId": "125101959526203",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Preserve three detached residential houses, two balconies, two covered patios, three garden plots, six palms and twelve shrubs from registered Veracruz suburb. Remove 12 active rooftop parapets and add three hipped terracotta roofs with different heights on original roof slabs. Widen central road from 6 to 7.2 model-local units and shift bordering blocks out by 0.6 each side; extend cross lane; adapt house wall color to white, ochre and cream; retain original UV and binary buffers. Ground center pivot. Regional plant suitability and physical traversal not verified.",
+  "sha256": "f54edfe15d03919c50456867487e2e947eaa3f7af75560f1e4a2b762f68dfbd2",
+  "sourceSha256": "f54edfe15d03919c50456867487e2e947eaa3f7af75560f1e4a2b762f68dfbd2",
+  "sourceGitBlobSha1": "4dc80f313d215b150476089eab3846a7a4de7250",
+  "bytes": 191828,
+  "sourceSizeBytes": 191828,
+  "triangles": 5580,
+  "sceneTriangles": 5580,
+  "staticBounds": {
+    "min": [
+      -14.63,
+      0,
+      -15.000002216921139
+    ],
+    "max": [
+      14.63,
+      7.825000059785854,
+      15.000002216921139
+    ]
+  },
+  "portId": "lisbon",
+  "modelRole": "suburb",
+  "stage": 5,
+  "sourceRevision": "7559a71ae8c371479172de11f7abe68843d33d1e",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "historicalReplicaClaim": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "nativeVisualQa": "UNVERIFIED",
+  "validation": "SOURCE_SHA256_REGISTRY_PERMISSION_GLB_BUFFER_ACCESSOR_INDEX_FINITE_POSITION_GROUND_PIVOT_ROOF_SLAB_AABB_CONTACT_ROAD_WIDTH_SCENE_TRIANGLE_COUNT_CHECKED",
+  "missingRequiredDetails": [
+    "Historical and regional fit, azulejo tile accents, iron window grilles, tile geometry and physical junctions, plant species fit (inherited palms), door and patio access, collision, inherited degenerate faces, actual PBR, mobile and native visual QA, registration."
+  ]
+}
