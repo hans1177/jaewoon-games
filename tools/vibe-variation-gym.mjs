@@ -377,7 +377,7 @@ export function chooseDiverseParents(pool,count){
   return selected;
 }
 
-export function runGymSession({repoRoot=process.cwd(),parents=3,variants=4,seed=1,out='build/variation-gym',statsPath=null,only=null,libraryDir=process.env.VIBE_CC0_LIBRARY_DIR||null,rigAudit=f=>{
+export function runGymSession({repoRoot=process.cwd(),parents=3,variants=4,seed=1,sessionId=crypto.randomUUID(),out='build/variation-gym',statsPath=null,only=null,libraryDir=process.env.VIBE_CC0_LIBRARY_DIR||null,rigAudit=f=>{
     const measured=measureRig(f),verdict=evaluateAudit(measured);
     return {...verdict,actionNames:evaluateMotionCurves(measured.actions||[]).validClipNames};
   }}={}){
@@ -460,7 +460,7 @@ export function runGymSession({repoRoot=process.cwd(),parents=3,variants=4,seed=
     }
     updateStats(stats,p.family,rows);
   }
-  fs.writeFileSync(path.join(outDir,'ledger.json'),JSON.stringify({seed,sessionId:crypto.randomUUID(),generated:ledger.length,ledger},null,1));
+  fs.writeFileSync(path.join(outDir,'ledger.json'),JSON.stringify({seed,sessionId,generated:ledger.length,ledger},null,1));
   if(statsPath){fs.mkdirSync(path.dirname(statsPath),{recursive:true});fs.writeFileSync(statsPath,JSON.stringify(stats,null,1)+'\n')}
   return {ledger,stats,outDir};
 }
