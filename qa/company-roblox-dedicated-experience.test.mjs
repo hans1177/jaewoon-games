@@ -169,6 +169,42 @@ test('publishRobloxDedicatedPlace sends built place to exact dedicated target', 
 });
 
 
+test('dedicated publishing retries observed HTTP 400 and existing HTTP 409 server-busy responses only', async()=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'roblox-publish-busy-'));
+  try{
+    const place=path.join(dir,'place.rbxlx');
+    fs.writeFileSync(place,'<roblox></roblox>');
+    const message='Save failed. Server is busy and unable to process your upload request. Please try again in a couple minutes.';
+    const busy={code:'InvalidRequest',message};
+    for(const status of [400,409]){
+      const calls=[];
+      const result=await publishRobloxDedicatedPlace({
+        universeId:'12345',placeId:'67890',placeFile:place,apiKey:'key',retryDelaysMs:[0],
+        fetchImpl:async(url,init)=>{
+          calls.push({url,body:Buffer.from(init.body)});
+          return calls.length===1?new Response(JSON.stringify(busy),{status}):new Response(JSON.stringify({versionNumber:4}),{status:200});
+        },
+      });
+      assert.equal(result.versionNumber,4);
+      assert.equal(calls.length,2);
+      assert.equal(calls[0].url,calls[1].url);
+      assert.deepEqual(calls[0].body,calls[1].body);
+    }
+    let calls=0;
+    await assert.rejects(publishRobloxDedicatedPlace({
+      universeId:'12345',placeId:'67890',placeFile:place,apiKey:'key',retryDelaysMs:[0],
+      fetchImpl:async()=>{calls++;return new Response(JSON.stringify({code:'InvalidRequest',message:'Invalid place content'}),{status:400});},
+    }),/HTTP 400/);
+    assert.equal(calls,1);
+    calls=0;
+    await assert.rejects(publishRobloxDedicatedPlace({
+      universeId:'12345',placeId:'67890',placeFile:place,apiKey:'key',retryDelaysMs:[0],
+      fetchImpl:async()=>{calls++;return new Response(JSON.stringify(busy),{status:400});},
+    }),/HTTP 400/);
+    assert.equal(calls,2);
+  }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+
 test('dedicated Roblox titles are preserved without requiring retired game projects',()=>{
   const expected={
     'cozy-island':'포근섬: 작은 왕국 키우기',
@@ -683,6 +719,9 @@ test('Mare scheduled verified asset registration dispatches existing publisher o
   assert.doesNotMatch(publisher,/^  workflow_run:/m); // 등록 후 중복 게시 트리거 금지
   assert.match(publisher,/^  workflow_dispatch:/m);
   assert.match(publisher,/^  push:/m);
+  // 공용 게시기 변경도 최신 main의 기존 마레 게시 경로를 실행해야 한다.
+  const pushPaths=publisher.split(/^  push:/m)[1].split(/^  workflow_dispatch:/m)[0];
+  assert.match(pushPaths,/^      - 'tools\/company-roblox-dedicated-experience\.mjs'$/m);
   assert.equal(workflow.split('gh workflow run owner-mare-essentia-direct-publish.yml').length - 1, 1);
   assert.match(publisher,/cancel-in-progress: false/);
   assert.ok(workflow.includes("MARE_MODELS_ONLY: ${{ github.event_name == 'schedule' || inputs.scheduled_recovery == true }}"));

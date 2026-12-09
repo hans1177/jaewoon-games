@@ -11,6 +11,22 @@ const logMap=JSON.parse(fs.readFileSync('company-learning/company-log-map.json',
 const architecture=JSON.parse(fs.readFileSync('company-learning/company-architecture-map.json','utf8'));
 const security=JSON.parse(fs.readFileSync('company-learning/security-immune-system.json','utf8'));
 
+// 채팅 작업의 재개 진입점과 기존 PR 기록 양식이 사전점검/실행검증을 혼동하지 않게 한다.
+const startupGuide=fs.readFileSync('START_HERE.md','utf8');
+const agentGuide=fs.readFileSync('AGENTS.md','utf8');
+const mareGuide=fs.readFileSync('roblox-games/mare-essentia/docs/READ_FIRST.md','utf8');
+const prTemplate=fs.readFileSync('.github/pull_request_template.md','utf8');
+assert.match(startupGuide,/작업 시작·재개마다/);
+assert.match(startupGuide,/ㄱ.*계속.*진행/);
+assert.match(agentGuide,/작업 시작·재개마다 .*START_HERE/);
+assert.match(agentGuide,/로컬 실행·DNS 제한은 사전점검 실패가 아니다/);
+assert.match(mareGuide,/작업 시작·재개마다 .*START_HERE.*AGENTS/);
+assert.match(prTemplate,/중앙문서 4종 해시/);
+assert.match(prTemplate,/개발 잠금 상태/);
+assert.match(prTemplate,/중앙 사전점검 결과 및 근거/);
+assert.match(prTemplate,/PR 자동 검사/);
+assert.match(prTemplate,/미검증 항목/);
+
 const dual=company.directNativeDualPlatformDevelopment||{};
 const floor=directive.developmentLifecycle.unityWebDevelopmentFloor||{};
 
