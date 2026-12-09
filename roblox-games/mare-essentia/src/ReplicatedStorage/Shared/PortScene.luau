@@ -7150,11 +7150,6 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						body:SetAttribute("BuildingFootprintZ", hz * 2)
 						table.insert(placedLots, { X = chosen.X, Z = chosen.Z, HX = hx, HZ = hz, H = math.max(hx, hz), kind = "specialty" })
 						specialtyPlaced += 1
-						-- 기존 생산품 3D 전시·간판과 동일한 수량 상한을 유지한다.
-						for j = -1, 1 do
-							importedModel(folder, mesh[1], mesh[2], chosen + Vector3.new(j * 3.2, 0, 8.6),
-								goodSize(good, 2.8), false, mesh[3])
-						end
 						-- [항구 특산품 소품] Luau 조건식은 복수 반환값을 허용하지 않으므로 기존 선택 순서를 직접 분기한다.
 						local propGroup, propName
 						if family == "fishery" then
@@ -7181,6 +7176,40 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							stall:SetAttribute("BuildAuthority", "VISUAL_ONLY")
 						else
 							importedModel(folder, propGroup, propName, chosen + Vector3.new(7, 0, 7.4), 3.2, false)
+						end
+						-- 리스본 설탕 가판대의 원본 상판만 사용한다. 다른 가판대나 이름 없는 메시는 추측하지 않는다.
+						local counter
+						if stall and stallName == "lisbon_stall_sugar" and good == "sugar"
+							and mesh[1] == "Cargo" and mesh[2] == "sugar" then
+							for _, piece in stall:GetDescendants() do
+								if piece:IsA("MeshPart") and piece.Transparency < 0.98
+									and piece.Name:lower():gsub("[^%w]", "") == "walnutcountertop"
+									and piece.CFrame.UpVector.Y >= 0.99 and piece.Size.Y <= math.min(piece.Size.X, piece.Size.Z) * 0.3 then
+									counter = piece
+									break
+								end
+							end
+						end
+						-- 기존 3개 전시 상한을 유지하고, 실제 등록 상판이 있을 때만 한 개를 이동한다.
+						for j = -1, 1 do
+							local display
+							if j == 1 and counter then
+								local at = counter.CFrame:PointToWorldSpace(Vector3.new(0, counter.Size.Y * 0.5, 0))
+								local size = math.min(goodSize(good, 2.8), math.min(counter.Size.X, counter.Size.Z) * 0.8)
+								if size > 0.05 then
+									display = importedModel(folder, mesh[1], mesh[2], at, size, false, mesh[3])
+									if display then
+										display.Name = "CityPortOriginalStallProduct_sugar"
+										display:SetAttribute("LocalProduct", good)
+										display:SetAttribute("ShowcaseOnly", true)
+										display.Parent = stall
+									end
+								end
+							end
+							if not display then
+								importedModel(folder, mesh[1], mesh[2], chosen + Vector3.new(j * 3.2, 0, 8.6),
+									goodSize(good, 2.8), false, mesh[3])
+							end
 						end
 						importedModel(folder, "Cargo", "box-open", chosen + Vector3.new(-7.6, 0, 7.4), 2.4, false)
 						sign(folder, body, SPECIAL_NAME[good] or "특산품 공방",

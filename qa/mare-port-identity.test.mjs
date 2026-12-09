@@ -1084,3 +1084,17 @@ test('베라크루스 공사 원본은 등록 후 기존 공정 표시 경로에
   assert.ok(part.includes('Vector3.new(0, 0, zs * 13)'));
   assert.ok(part.includes('for stage = 1, 3 do'));
 });
+
+
+test('리스본 설탕 가판대는 기존 등록품 3개 중 한 개만 실제 상판으로 이동한다', () => {
+  const block = scene.split('-- [항구별 장터] 전용 가판대 원본이 있으면 기존 공방 앞 한 슬롯만 교체한다.')[1].split('sign(folder, body, SPECIAL_NAME')[0];
+  assert.ok(block.includes('AssetIds["Town/" .. stallName]'));
+  assert.ok(block.includes('stallName == "lisbon_stall_sugar" and good == "sugar"'));
+  assert.ok(block.includes('mesh[1] == "Cargo" and mesh[2] == "sugar"'));
+  assert.ok(block.includes('== "walnutcountertop"'));
+  assert.ok(block.includes('counter.CFrame:PointToWorldSpace'));
+  assert.equal((block.match(/for j = -1, 1 do/g) || []).length, 1);
+  assert.ok(block.includes('if j == 1 and counter then'));
+  assert.ok(block.includes('if not display then'));
+  assert.ok(block.includes('display.Parent = stall'));
+});
