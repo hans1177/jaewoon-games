@@ -1228,20 +1228,6 @@
    "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
   },
   {
-   "id": "auto-slot-batavia_landmark_full",
-   "kind": "Town",
-   "purpose": "항구 자동 배치 · batavia 바타비아 · 대표 경관 완성형(4단계 이상) · 필요 슬롯 1개",
-   "status": "missing",
-   "candidates": [
-    "Quaternius (CC0)",
-    "Kenney (CC0)",
-    "Poly Pizza CC0 모델",
-    "오너 드롭박스 업로드"
-   ],
-   "inboxPath": "assets/inbox/Town/batavia_landmark_full.glb",
-   "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
-  },
-  {
    "id": "auto-slot-boston_landmark_full",
    "kind": "Town",
    "purpose": "항구 자동 배치 · boston 보스턴 · 대표 경관 완성형(4단계 이상) · 필요 슬롯 1개",
@@ -1253,6 +1239,20 @@
     "오너 드롭박스 업로드"
    ],
    "inboxPath": "assets/inbox/Town/boston_landmark_full.glb",
+   "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
+  },
+  {
+   "id": "auto-slot-calicut_landmark_full",
+   "kind": "Town",
+   "purpose": "항구 자동 배치 · calicut 캘리컷 · 대표 경관 완성형(4단계 이상) · 필요 슬롯 1개",
+   "status": "missing",
+   "candidates": [
+    "Quaternius (CC0)",
+    "Kenney (CC0)",
+    "Poly Pizza CC0 모델",
+    "오너 드롭박스 업로드"
+   ],
+   "inboxPath": "assets/inbox/Town/calicut_landmark_full.glb",
    "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
   },
   {
@@ -3085,22 +3085,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "bfd856ea75848a4d03cdaa381346ce9ffc8b198b55772e040ab9db8570f39b1a",
+       "sha256": "836366a37ac2ac98231faa46cec1660b351aa25ce64937ed566aaac5dbb69ccd",
        "bytes": 235575
       },
       {
        "name": "rear.png",
-       "sha256": "0ab3fc93c1fd1ee7d5551cde0d69c8228233cbe11c56ed623426e28ed21b4f16",
+       "sha256": "dbaa9bc9d4be6c2da6b5b2dfa31560f10d7636c2574c59bcf5a2ead69be43c86",
        "bytes": 244280
       },
       {
        "name": "side.png",
-       "sha256": "dd530cec5a7a8a030377931d06b103679bc746a5361370649adc938647c63f19",
+       "sha256": "2f587ceff2aa13b02c1c5434c38fcf3a2751f30d668a727e2aa06bab088479e3",
        "bytes": 238485
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "48222201969",
+     "runId": "48222375681",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3119,7 +3119,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "835cf44392190e7ad0e1078c54308ffaa24cdfb3",
+     "sourceRevision": "52d7b35a91250289d20738a91aa73287ca6f9665",
      "sourceMemberSha256": "72fed180b8a909ee24bc17751ac427a7de76e232a997f1cc8bd5ba1870d9b986",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3134,17 +3134,17 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "836366a37ac2ac98231faa46cec1660b351aa25ce64937ed566aaac5dbb69ccd",
+       "sha256": "77889a1761463fe1f203d9180b0bea946e4b4931b000980cd34170733b9b7c55",
        "bytes": 235575
       },
       {
        "name": "rear.png",
-       "sha256": "dbaa9bc9d4be6c2da6b5b2dfa31560f10d7636c2574c59bcf5a2ead69be43c86",
+       "sha256": "8829363ffe0418958e2163924fa327c468e2185510ef9f6ca7dd44ec7a87a2b7",
        "bytes": 244280
       },
       {
        "name": "side.png",
-       "sha256": "2f587ceff2aa13b02c1c5434c38fcf3a2751f30d668a727e2aa06bab088479e3",
+       "sha256": "207c6a028471e65e0b8a8935d1690987badc3ab3b124efa6a3d59d03db15cf0f",
        "bytes": 238485
       }
      ],
@@ -3156,7 +3156,7 @@
     },
     "sourceVisualLastAttempt": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "835cf44392190e7ad0e1078c54308ffaa24cdfb3",
+     "sourceRevision": "52d7b35a91250289d20738a91aa73287ca6f9665",
      "sourceMemberSha256": "72fed180b8a909ee24bc17751ac427a7de76e232a997f1cc8bd5ba1870d9b986",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3203,44 +3203,6 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "28d49375cce9fef22115af868161df9a03a40e0d1cdeabc44c6a41f129398f58",
-       "bytes": 241401
-      },
-      {
-       "name": "rear.png",
-       "sha256": "36307b8c7bb05ea6b37b9c3f7905e641b691819467f7cfbdf189d7dacf2e35b5",
-       "bytes": 240486
-      },
-      {
-       "name": "side.png",
-       "sha256": "4b714ab8e5daaa47d88ea94bf0037d9722e15484b0ed2b79d36e0b54c65c411e",
-       "bytes": 240364
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "48222201969",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "835cf44392190e7ad0e1078c54308ffaa24cdfb3",
-     "sourceMemberSha256": "15ca99527b87af6d3e13ddbe9b026b6ac0607f56ab14bf37d0e7ca36e69d1180",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT"
-    },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "15ca99527b87af6d-15ca99527b87af6d",
-     "sourceMemberSha256": "15ca99527b87af6d3e13ddbe9b026b6ac0607f56ab14bf37d0e7ca36e69d1180",
-     "triangles": 390,
-     "frames": [
-      {
-       "name": "front.png",
        "sha256": "569a01f98ab4c485b8b37bbed2532dc96bd963d527528b793e762e8426cbeca2",
        "bytes": 241401
       },
@@ -3256,6 +3218,44 @@
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "runId": "48222375681",
+     "historicalOnly": true,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
+     "sourceRevision": "52d7b35a91250289d20738a91aa73287ca6f9665",
+     "sourceMemberSha256": "15ca99527b87af6d3e13ddbe9b026b6ac0607f56ab14bf37d0e7ca36e69d1180",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "failureReason": "FREE_QUOTA_LIMIT"
+    },
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "15ca99527b87af6d-15ca99527b87af6d",
+     "sourceMemberSha256": "15ca99527b87af6d3e13ddbe9b026b6ac0607f56ab14bf37d0e7ca36e69d1180",
+     "triangles": 390,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "9fbdf53aacc7930ebb1925754da48d63e99669715a64bbc26a2fd0ee077fec13",
+       "bytes": 241401
+      },
+      {
+       "name": "rear.png",
+       "sha256": "aaa50e1f14834e378b73e11b0335646cd1a5016ecfdbdf61d888b3a708f838c2",
+       "bytes": 240486
+      },
+      {
+       "name": "side.png",
+       "sha256": "996c687d479b54ad57679b23d74806044fbd418cd975064fe15de8d52acf3478",
+       "bytes": 240364
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
      "ignoredReferenceImages": 0,
      "restoredTextureReferences": 0,
      "registrationApproved": false,
@@ -3263,7 +3263,7 @@
     },
     "sourceVisualLastAttempt": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "835cf44392190e7ad0e1078c54308ffaa24cdfb3",
+     "sourceRevision": "52d7b35a91250289d20738a91aa73287ca6f9665",
      "sourceMemberSha256": "15ca99527b87af6d3e13ddbe9b026b6ac0607f56ab14bf37d0e7ca36e69d1180",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3451,22 +3451,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "48eec749cba51086c06bf887d294f0477178eb8a79711c6099d0f6038ad7d734",
+       "sha256": "81e3f429316009f5d70730eda396e6589c671eb8d191ef8792e448631c19bc98",
        "bytes": 245616
       },
       {
        "name": "rear.png",
-       "sha256": "b4524c4df6390a58bb233688c3fb300ef5a90edfd87dfa4a9c75b4fadd5a2631",
+       "sha256": "8fa9d3979671dd4ea50f3d03bf6fe96201ff80411266c4eba2485fd349ea1732",
        "bytes": 239317
       },
       {
        "name": "side.png",
-       "sha256": "9ae24f1f726113f83ebcdddcbf57f199af7fed9243da0cd7edaaeabead7cf403",
+       "sha256": "0e7577d3352a96b3d663ff6af790bf44f680ec5eac09b73e757702832cbb7dfe",
        "bytes": 239532
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "48222201969",
+     "runId": "48222375681",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3482,22 +3482,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "3989d42f752663f7112153dd7e378cff8d57ce73b1fd82c3a418f2c8d22c63c5",
+       "sha256": "c4db5aa8b5d8988d2c60097d8405ca8a4fccf0c2928bd21d3fa67c50e4c90a0b",
        "bytes": 259642
       },
       {
        "name": "rear.png",
-       "sha256": "bf0f9cc7bea2a4d81810602c6b535ff6f3ab44104df85797f531b9cac601c43f",
+       "sha256": "a5568b057d10175c7eb5b2d92412fedea485ffb4c7213fdbc23f87c697c23480",
        "bytes": 250792
       },
       {
        "name": "side.png",
-       "sha256": "f0092f668c7b5246506ddf6debf498b469130718090aa9f8230280010a57dba4",
+       "sha256": "3a76739c28d732d8d57aa1dd03ad89e611793fcbac7470337c1685274a13c531",
        "bytes": 249441
       }
      ],
      "originalPreserved": true,
-     "runId": "48222201969",
+     "runId": "48222375681",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3525,7 +3525,7 @@
     },
     "lastQualityComparison": {
      "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
-     "sourceRevision": "31bf838a47f51364bdd46baae33f545165f065d9",
+     "sourceRevision": "835cf44392190e7ad0e1078c54308ffaa24cdfb3",
      "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
      "candidateSha256": "5f3b059d8ba399ab9a37a15f5120e601d48225e32d914792d3d8ed995c8823d2",
      "registrationApproved": false,
@@ -3545,17 +3545,17 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "81e3f429316009f5d70730eda396e6589c671eb8d191ef8792e448631c19bc98",
+       "sha256": "0cc52b8ddf7109c360df775dd79aadb72499d4ec809afe2e9c04d67ff6b20283",
        "bytes": 245616
       },
       {
        "name": "rear.png",
-       "sha256": "8fa9d3979671dd4ea50f3d03bf6fe96201ff80411266c4eba2485fd349ea1732",
+       "sha256": "26fa05a6617bdd1a1923d9b1ac937ad7f71dbf932e1f12204f3790e2192c4b32",
        "bytes": 239317
       },
       {
        "name": "side.png",
-       "sha256": "0e7577d3352a96b3d663ff6af790bf44f680ec5eac09b73e757702832cbb7dfe",
+       "sha256": "8610a654611b00f0b194c877d0a3875f843dfc3055d84fa49d0dc03c54fa7262",
        "bytes": 239532
       }
      ],
@@ -3583,23 +3583,23 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "c4db5aa8b5d8988d2c60097d8405ca8a4fccf0c2928bd21d3fa67c50e4c90a0b",
+       "sha256": "2fc1ced8cad499643b7c0039ffffdc6a655761281356149bbcaacb8372ade8da",
        "bytes": 259642
       },
       {
        "name": "rear.png",
-       "sha256": "a5568b057d10175c7eb5b2d92412fedea485ffb4c7213fdbc23f87c697c23480",
+       "sha256": "7fa797f8ddb96e2242211f4146d96110265070d2ff7a400f40da2522abe7aab9",
        "bytes": 250792
       },
       {
        "name": "side.png",
-       "sha256": "3a76739c28d732d8d57aa1dd03ad89e611793fcbac7470337c1685274a13c531",
+       "sha256": "24227796c9bc0dfa513b8ce9efaa2bc9c58c44ed6f7c7626e218cd5d51ef037e",
        "bytes": 249441
       }
      ],
      "comparison": {
       "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
-      "sourceRevision": "835cf44392190e7ad0e1078c54308ffaa24cdfb3",
+      "sourceRevision": "52d7b35a91250289d20738a91aa73287ca6f9665",
       "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
       "candidateSha256": "5f3b059d8ba399ab9a37a15f5120e601d48225e32d914792d3d8ed995c8823d2",
       "registrationApproved": false,
@@ -3613,7 +3613,7 @@
     },
     "sourceVisualLastAttempt": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "835cf44392190e7ad0e1078c54308ffaa24cdfb3",
+     "sourceRevision": "52d7b35a91250289d20738a91aa73287ca6f9665",
      "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -32234,12 +32234,56 @@
   },
   "buildingSourceFocus": true,
   "studioSourcePriority": {
-   "runId": "48203119970",
-   "sourceRevision": "6a7402436195be58c6da4929c561cec211304ac7",
+   "runId": "48222739871",
+   "sourceRevision": "d9962917e555945e4e76566b42a60bca2e7bf05a",
    "missingLandmarkKeys": [
-    "Town/istanbul_landmark_base"
+    "Town/calicut_landmark_base",
+    "Town/dakar_landmark_base",
+    "Town/goa_landmark_base",
+    "Town/istanbul_landmark_base",
+    "Town/nagasaki_landmark_base",
+    "Town/quebec_landmark_base",
+    "Town/zanzibar_landmark_base"
    ],
    "missingAssetKeys": [
+    "Town/busan_bld_school",
+    "Town/busan_bld_temple",
+    "Town/busan_bld_warehouse",
+    "Town/busan_house_1",
+    "Town/busan_house_2",
+    "Town/busan_plaza_center",
+    "Town/busan_stall_ginseng",
+    "Town/busan_street_lamp",
+    "Town/busan_workshop_ginseng",
+    "Town/calicut_bld_market_stalls",
+    "Town/calicut_bld_school",
+    "Town/calicut_bld_temple",
+    "Town/calicut_bld_warehouse",
+    "Town/calicut_house_1",
+    "Town/calicut_house_2",
+    "Town/calicut_landmark_base",
+    "Town/calicut_plaza_center",
+    "Town/calicut_stall_cotton",
+    "Town/calicut_street_lamp",
+    "Town/calicut_workshop_cotton",
+    "Town/dakar_bld_school",
+    "Town/dakar_bld_temple",
+    "Town/dakar_bld_warehouse",
+    "Town/dakar_house_1",
+    "Town/dakar_house_2",
+    "Town/dakar_landmark_base",
+    "Town/dakar_street_lamp",
+    "Town/goa_bld_market_stalls",
+    "Town/goa_bld_school",
+    "Town/goa_bld_temple",
+    "Town/goa_bld_warehouse",
+    "Town/goa_house_1",
+    "Town/goa_house_2",
+    "Town/goa_landmark_base",
+    "Town/goa_street_lamp",
+    "Town/havana_bld_temple",
+    "Town/havana_house_2",
+    "Town/havana_street_lamp",
     "Town/istanbul_bld_market_stalls",
     "Town/istanbul_bld_school",
     "Town/istanbul_bld_temple",
@@ -32251,14 +32295,37 @@
     "Town/istanbul_stall_silk",
     "Town/istanbul_street_lamp",
     "Town/istanbul_workshop_silk",
-    "Town/lisbon_bld_chapel",
-    "Town/lisbon_bld_market_stalls",
-    "Town/lisbon_house_1",
-    "Town/lisbon_plaza_center",
-    "Town/lisbon_stall_sugar",
-    "Town/lisbon_street_lamp",
-    "Town/lisbon_workshop_sugar",
-    "Town/london_plaza_center"
+    "Town/nagasaki_bld_market_stalls",
+    "Town/nagasaki_bld_school",
+    "Town/nagasaki_bld_temple",
+    "Town/nagasaki_bld_warehouse",
+    "Town/nagasaki_house_1",
+    "Town/nagasaki_house_2",
+    "Town/nagasaki_landmark_base",
+    "Town/nagasaki_plaza_center",
+    "Town/nagasaki_stall_copper",
+    "Town/nagasaki_street_lamp",
+    "Town/nagasaki_workshop_copper",
+    "Town/quebec_bld_school",
+    "Town/quebec_bld_temple",
+    "Town/quebec_bld_warehouse",
+    "Town/quebec_house_1",
+    "Town/quebec_house_2",
+    "Town/quebec_landmark_base",
+    "Town/quebec_stall_timber",
+    "Town/quebec_street_lamp",
+    "Town/quebec_workshop_timber",
+    "Town/zanzibar_bld_market_stalls",
+    "Town/zanzibar_bld_school",
+    "Town/zanzibar_bld_temple",
+    "Town/zanzibar_bld_warehouse",
+    "Town/zanzibar_house_1",
+    "Town/zanzibar_house_2",
+    "Town/zanzibar_landmark_base",
+    "Town/zanzibar_plaza_center",
+    "Town/zanzibar_stall_cloves",
+    "Town/zanzibar_street_lamp",
+    "Town/zanzibar_workshop_cloves"
    ],
    "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
    "nativeRuntimeVerified": false
@@ -37820,23 +37887,67 @@
    "knownSourceHashes": 1152
   },
   "sceneDatasetSources": {
-   "japan_house_1": "NO_CC0_DATASET_MATCH",
-   "korea_house_1": "NO_CC0_DATASET_MATCH",
-   "italy_house_1": "NO_CC0_DATASET_MATCH"
+   "brick_house_1": "NO_CC0_DATASET_MATCH",
+   "med_house_1": "NO_CC0_DATASET_MATCH",
+   "tropic_house_1": "NO_CC0_DATASET_MATCH"
   },
   "publisherExactNameCandidates": 0,
   "scenePublisherExactNameCandidates": 0,
   "scenePublisherRoleCandidates": 0,
   "lastPreviewRun": {
-   "runId": "48222375681",
+   "runId": "48225217067",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": {
-    "runId": "48203119970",
-    "sourceRevision": "6a7402436195be58c6da4929c561cec211304ac7",
+    "runId": "48222739871",
+    "sourceRevision": "d9962917e555945e4e76566b42a60bca2e7bf05a",
     "missingLandmarkKeys": [
-     "Town/istanbul_landmark_base"
+     "Town/calicut_landmark_base",
+     "Town/dakar_landmark_base",
+     "Town/goa_landmark_base",
+     "Town/istanbul_landmark_base",
+     "Town/nagasaki_landmark_base",
+     "Town/quebec_landmark_base",
+     "Town/zanzibar_landmark_base"
     ],
     "missingAssetKeys": [
+     "Town/busan_bld_school",
+     "Town/busan_bld_temple",
+     "Town/busan_bld_warehouse",
+     "Town/busan_house_1",
+     "Town/busan_house_2",
+     "Town/busan_plaza_center",
+     "Town/busan_stall_ginseng",
+     "Town/busan_street_lamp",
+     "Town/busan_workshop_ginseng",
+     "Town/calicut_bld_market_stalls",
+     "Town/calicut_bld_school",
+     "Town/calicut_bld_temple",
+     "Town/calicut_bld_warehouse",
+     "Town/calicut_house_1",
+     "Town/calicut_house_2",
+     "Town/calicut_landmark_base",
+     "Town/calicut_plaza_center",
+     "Town/calicut_stall_cotton",
+     "Town/calicut_street_lamp",
+     "Town/calicut_workshop_cotton",
+     "Town/dakar_bld_school",
+     "Town/dakar_bld_temple",
+     "Town/dakar_bld_warehouse",
+     "Town/dakar_house_1",
+     "Town/dakar_house_2",
+     "Town/dakar_landmark_base",
+     "Town/dakar_street_lamp",
+     "Town/goa_bld_market_stalls",
+     "Town/goa_bld_school",
+     "Town/goa_bld_temple",
+     "Town/goa_bld_warehouse",
+     "Town/goa_house_1",
+     "Town/goa_house_2",
+     "Town/goa_landmark_base",
+     "Town/goa_street_lamp",
+     "Town/havana_bld_temple",
+     "Town/havana_house_2",
+     "Town/havana_street_lamp",
      "Town/istanbul_bld_market_stalls",
      "Town/istanbul_bld_school",
      "Town/istanbul_bld_temple",
@@ -37848,22 +37959,45 @@
      "Town/istanbul_stall_silk",
      "Town/istanbul_street_lamp",
      "Town/istanbul_workshop_silk",
-     "Town/lisbon_bld_chapel",
-     "Town/lisbon_bld_market_stalls",
-     "Town/lisbon_house_1",
-     "Town/lisbon_plaza_center",
-     "Town/lisbon_stall_sugar",
-     "Town/lisbon_street_lamp",
-     "Town/lisbon_workshop_sugar",
-     "Town/london_plaza_center"
+     "Town/nagasaki_bld_market_stalls",
+     "Town/nagasaki_bld_school",
+     "Town/nagasaki_bld_temple",
+     "Town/nagasaki_bld_warehouse",
+     "Town/nagasaki_house_1",
+     "Town/nagasaki_house_2",
+     "Town/nagasaki_landmark_base",
+     "Town/nagasaki_plaza_center",
+     "Town/nagasaki_stall_copper",
+     "Town/nagasaki_street_lamp",
+     "Town/nagasaki_workshop_copper",
+     "Town/quebec_bld_school",
+     "Town/quebec_bld_temple",
+     "Town/quebec_bld_warehouse",
+     "Town/quebec_house_1",
+     "Town/quebec_house_2",
+     "Town/quebec_landmark_base",
+     "Town/quebec_stall_timber",
+     "Town/quebec_street_lamp",
+     "Town/quebec_workshop_timber",
+     "Town/zanzibar_bld_market_stalls",
+     "Town/zanzibar_bld_school",
+     "Town/zanzibar_bld_temple",
+     "Town/zanzibar_bld_warehouse",
+     "Town/zanzibar_house_1",
+     "Town/zanzibar_house_2",
+     "Town/zanzibar_landmark_base",
+     "Town/zanzibar_plaza_center",
+     "Town/zanzibar_stall_cloves",
+     "Town/zanzibar_street_lamp",
+     "Town/zanzibar_workshop_cloves"
     ],
     "scope": "OBSERVED_MISSING_SOURCE_CANDIDATE_ONLY",
     "nativeRuntimeVerified": false
    },
    "sceneDatasetSources": {
-    "japan_house_1": "NO_CC0_DATASET_MATCH",
-    "korea_house_1": "NO_CC0_DATASET_MATCH",
-    "italy_house_1": "NO_CC0_DATASET_MATCH"
+    "brick_house_1": "NO_CC0_DATASET_MATCH",
+    "med_house_1": "NO_CC0_DATASET_MATCH",
+    "tropic_house_1": "NO_CC0_DATASET_MATCH"
    },
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,

@@ -6407,6 +6407,20 @@ test('런던·베라크루스 극장과 거래소는 기존 해금과 보호 외
  assert.match(scope,/front \* \(if hasPortExterior then 16 else -4\)/);
 });
 
+test('등록 의원과 병원은 기존 의료 기술 필지와 발전 단계에서만 사용한다', () => {
+ const scene=read('ReplicatedStorage/Shared/PortScene.luau');
+ const ids=read('ReplicatedStorage/Shared/AssetIds.luau');
+ const block=scene.split('local techRows = info.sim and info.sim.technology and info.sim.technology.rows')[1].split('local industryLot = 0')[0];
+ for (const port of ['london','veracruz']) for (const role of ['hospital','infirmary']) assert.ok(ids.includes('["Town/'+port+'_bld_'+role+'"]'));
+ assert.match(block,/node.status == "adopted" and models\[node.id\] and shown < 8/);
+ assert.match(block,/node.id == "civic_hospitals" and culture == REGION\[info.portId\] and sceneLevel >= 3/);
+ assert.match(block,/for tier = math.min\(sceneLevel, 4\), 3, -1/);
+ assert.match(block,/info.portId \.\. \(if tier == 4 then "_bld_hospital" else "_bld_infirmary"\)/);
+ assert.match(block,/if not AssetIds\["Town\/" \.\. asset\] then continue end/);
+ assert.match(block,/width \/ 2 <= 12[\s\S]*?depth \/ 2 <= 12 then[\s\S]*?candidate.Parent = folder/);
+ assert.match(block,/body = body or importedModel\(folder, model\[1\], model\[2\], at, model\[3\], true\)/);
+});
+
 test('Mare harbor mooring slots clear quay and maximum side pier without changing boat growth',()=>{
  const scene=read('ReplicatedStorage/Shared/PortScene.luau');
  const boatSection=scene.match(/local boats = \{([\s\S]*?)\n\t\}\n\t-- 중앙 부두 남쪽[\s\S]*?local spots = \{([\s\S]*?)\n\t\}/);
@@ -6546,4 +6560,20 @@ test('항구 등록 공방 거리는 4단계 첫 공방 필지에 접근축을 �
  assert.match(civic,/if not ground then\s+if guild then guild:Destroy\(\) end\s+portBuilding = nil/);
  assert.match(civic,/not onStreet\(x, hx\)/);
  assert.match(civic,/workspace:GetPartBoundsInBox/);
+});
+
+
+test('등록 대학 외형은 5단계에서 기존 학술원 해금과 안전한 필지를 사용한다', () => {
+ const scene=read('ReplicatedStorage/Shared/PortScene.luau');
+ const models=read('ReplicatedStorage/Shared/AssetIds.luau');
+ const config=read('ReplicatedStorage/Shared/PortBuildings.luau');
+ const part=scene.split('local function placeLandmarks(')[1].split('function PortScene.build(')[0];
+ for(const port of ['london','veracruz']) assert.ok(models.includes('["Town/'+port+'_bld_university"]'));
+ assert.match(config,/id = "academy".*minLevel = 4, since = 1660, tech = "public_schools"/);
+ assert.match(part,/at and lvl >= lm.minLevel and year >= \(lm.since or 0\) and \(not lm.tech or adopted\[lm.tech\]\)/);
+ assert.match(part,/landmarkExterior = if key == REGION\[info.portId\]/);
+ assert.match(part,/lm.id == "academy" and lvl >= 5 then info.portId \.\. "_bld_university"/);
+ assert.match(part,/landmarkExterior and AssetIds\["Town\/" \.\. landmarkExterior\]/);
+ assert.match(part,/halfX \/ 2 <= 12 and math.abs\(box.Position.Z - z\) \+ halfZ \/ 2 <= 12 then/);
+ assert.match(part,/elseif lm.id == "academy" then\s+if not body then\s+body = house/);
 });
