@@ -5471,7 +5471,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	local homeRejectSize, homePreLoose, homeRejectBody = 0, 0, 0
 	local houseSpots = {}
 	local homeRefresh = { rows = {}, order = {}, live = false, density = dens, visualLevel = lvl,
-		lastStock = info.sim and info.sim.buildings and info.sim.buildings.house or 0 }
+		lastStock = info.sim and info.sim.buildings and info.sim.buildings.house or 0,
+		lastSim = info.sim, settledAtBuild = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true }
 	local function fillRow(z, t, xStart, side, laneIndex, rowIndex)
 		local live = homeRefresh.live
 		local visualLevel = if live then homeRefresh.visualLevel else lvl
@@ -6120,6 +6121,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	-- 기존 골목과 초기 필지 후보를 재사용하여 건설량 증가 시 빈 필지만 채운다.
 	info.refreshHousing = function(nextSim)
 		if not nextSim or not nextSim.buildings or not info.sim or not info.sim.buildings then return end
+		homeRefresh.lastSim = nextSim
 		local simStage = math.clamp(math.floor(tonumber(nextSim.stage) or lvl), 1, 5)
 		local visualLevel = math.clamp(simStage + (if (tonumber(info.level) or lvl) > simStage then 1 else 0), 1, 5)
 		local target = ({ 40, 130, 430, 1600, 4000 })[visualLevel]
@@ -6240,6 +6242,30 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			folder:SetAttribute("CityHousingIncrementalAdded", (folder:GetAttribute("CityHousingIncrementalAdded") or 0) + homePlaced - before)
 			folder:SetAttribute("PortWeatherInput", nil)
 		end
+	end
+	-- 실제 모델이 늦게 도착하면 다음 경제 틱을 기다리지 않고 기존 안전 교체 경로를 사용한다.
+	if not homeRefresh.settledAtBuild then
+		local refreshHomes = info.refreshHousing
+		local housingRefreshBusy = false
+		info.refreshHousing = function(nextSim)
+			if housingRefreshBusy then return end
+			housingRefreshBusy = true
+			local ok, err = pcall(refreshHomes, nextSim)
+			housingRefreshBusy = false
+			if not ok then error(err) end
+		end
+		local function refreshSettledHousing()
+			if ReplicatedStorage:GetAttribute("MareAssetsSettled") ~= true then return end
+			task.defer(function()
+				if folder.Parent and folder:GetAttribute("PortSceneActive") == true then
+					info.refreshHousing(homeRefresh.lastSim)
+				end
+			end)
+		end
+		local housingAssetsConn = ReplicatedStorage:GetAttributeChangedSignal("MareAssetsSettled"):Connect(refreshSettledHousing)
+		folder.Destroying:Once(function() housingAssetsConn:Disconnect() end)
+		-- 장면 생성 중에 완료 신호가 먼저 도착했어도 현지 원본 연결을 놓치지 않는다.
+		refreshSettledHousing()
 	end
 	-- 교차축과 진입로도 지면 축소 이전에 생성해야 기존 도로 잘라내기·증축 복원에 포함된다.
 	for _, sx in streetsOuter do
