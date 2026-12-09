@@ -11,9 +11,9 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:health": {
-      "lastAt": 1796687720247,
+      "lastAt": 1796854911805,
       "pending": true,
-      "lastSha": "34e1d2b5c4bb04fb456f6c9a585273658ca5bd64",
+      "lastSha": "cb00240ee2547de9f79fb81d65ea0bb01e73bbb0",
       "runs": 18,
       "ema": 0.999,
       "failStreak": 2,
@@ -192,7 +192,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:48250022599:0a33a30d2df9fbe9fec1a0cdf69917b844386f3c"
+    "mare-essentia": "studio:48412605150:cb00240ee2547de9f79fb81d65ea0bb01e73bbb0"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -287,12 +287,12 @@
       "id": "console-errors",
       "kind": "error",
       "task": "health",
-      "text": "콘솔 오류 1건. 첫 오류: AssistantCommand:7: QA_NAV_AFTER_TARGET_NOT_SELECTED:FacilityTab_status",
+      "text": "콘솔 오류 2건. 첫 오류: Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limi",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:console-errors",
       "firstAt": 1794456463187,
-      "lastAt": 1796039914651,
-      "seen": 4
+      "lastAt": 1796854911804,
+      "seen": 5
     },
     "mare-essentia:ui-missing": {
       "id": "ui-missing",
@@ -326,10 +326,153 @@
       "firstAt": 1795899298506,
       "lastAt": 1796727892201,
       "seen": 3
+    },
+    "mare-essentia:directive-gap-intro-runtime-state-pass": {
+      "id": "directive-gap-intro-runtime-state-pass",
+      "kind": "infra",
+      "task": "health",
+      "directiveMarker": "INTRO_RUNTIME_STATE_PASS",
+      "directiveDocument": "roblox-games/mare-essentia/docs/DESIGN.md",
+      "retestScript": {
+        "path": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+        "sha256": "e39f90338e9e31fdc37ecb9c6e9355e5fb351611f6a1818146b23caf7d671318",
+        "runId": "48412605150"
+      },
+      "text": "지시서 roblox-games/mare-essentia/docs/DESIGN.md / 게임 시작 상태 : EVIDENCE_MISSING (검사 증거 보강 필요)",
+      "game": "mare-essentia",
+      "fingerprint": "mare-essentia:directive-gap-intro-runtime-state-pass",
+      "firstAt": 1796854911804,
+      "lastAt": 1796854911804,
+      "seen": 1
+    },
+    "mare-essentia:directive-gap-qa-real-tab-click-pass": {
+      "id": "directive-gap-qa-real-tab-click-pass",
+      "kind": "infra",
+      "task": "health",
+      "directiveMarker": "QA_REAL_TAB_CLICK_PASS",
+      "directiveDocument": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
+      "retestScript": {
+        "path": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+        "sha256": "e39f90338e9e31fdc37ecb9c6e9355e5fb351611f6a1818146b23caf7d671318",
+        "runId": "48412605150"
+      },
+      "text": "지시서 roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md / 시설 메뉴 실제 전환 : DOCUMENT_CHANGED_REVIEW_REQUIRED (검사 증거 보강 필요)",
+      "game": "mare-essentia",
+      "fingerprint": "mare-essentia:directive-gap-qa-real-tab-click-pass",
+      "firstAt": 1796854911804,
+      "lastAt": 1796854911804,
+      "seen": 1
+    },
+    "mare-essentia:directive-gap-dock-icon-atlas-glow-pass": {
+      "id": "directive-gap-dock-icon-atlas-glow-pass",
+      "kind": "infra",
+      "task": "health",
+      "directiveMarker": "DOCK_ICON_ATLAS_GLOW_PASS",
+      "directiveDocument": "roblox-games/mare-essentia/docs/READ_FIRST.md",
+      "retestScript": {
+        "path": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+        "sha256": "e39f90338e9e31fdc37ecb9c6e9355e5fb351611f6a1818146b23caf7d671318",
+        "runId": "48412605150"
+      },
+      "text": "지시서 roblox-games/mare-essentia/docs/READ_FIRST.md / 승인 아이콘 시트 및 투명 원화 : DOCUMENT_CHANGED_REVIEW_REQUIRED (검사 증거 보강 필요)",
+      "game": "mare-essentia",
+      "fingerprint": "mare-essentia:directive-gap-dock-icon-atlas-glow-pass",
+      "firstAt": 1796854911804,
+      "lastAt": 1796854911804,
+      "seen": 1
+    },
+    "mare-essentia:directive-gap-ui-mobile-bottom-dock-pass": {
+      "id": "directive-gap-ui-mobile-bottom-dock-pass",
+      "kind": "infra",
+      "task": "health",
+      "directiveMarker": "UI_MOBILE_BOTTOM_DOCK_PASS",
+      "directiveDocument": "roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md",
+      "retestScript": {
+        "path": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+        "sha256": "e39f90338e9e31fdc37ecb9c6e9355e5fb351611f6a1818146b23caf7d671318",
+        "runId": "48412605150"
+      },
+      "text": "지시서 roblox-games/mare-essentia/docs/MENU_UI_BRIEF.md / 메뉴 도크와 탭 도달성 : DOCUMENT_CHANGED_REVIEW_REQUIRED (검사 증거 보강 필요)",
+      "game": "mare-essentia",
+      "fingerprint": "mare-essentia:directive-gap-ui-mobile-bottom-dock-pass",
+      "firstAt": 1796854911804,
+      "lastAt": 1796854911804,
+      "seen": 1
+    },
+    "mare-essentia:directive-gap-card-deck-runtime-pass": {
+      "id": "directive-gap-card-deck-runtime-pass",
+      "kind": "infra",
+      "task": "health",
+      "directiveMarker": "CARD_DECK_RUNTIME_PASS",
+      "directiveDocument": "roblox-games/mare-essentia/docs/card_battle/MOBILE_GRADE_BRIEF.md",
+      "retestScript": {
+        "path": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+        "sha256": "e39f90338e9e31fdc37ecb9c6e9355e5fb351611f6a1818146b23caf7d671318",
+        "runId": "48412605150"
+      },
+      "text": "지시서 roblox-games/mare-essentia/docs/card_battle/MOBILE_GRADE_BRIEF.md / 덱 상태와 창 표시 : DOCUMENT_CHANGED_REVIEW_REQUIRED (검사 증거 보강 필요)",
+      "game": "mare-essentia",
+      "fingerprint": "mare-essentia:directive-gap-card-deck-runtime-pass",
+      "firstAt": 1796854911804,
+      "lastAt": 1796854911804,
+      "seen": 1
+    },
+    "mare-essentia:directive-gap-card-board-runtime-pass": {
+      "id": "directive-gap-card-board-runtime-pass",
+      "kind": "infra",
+      "task": "health",
+      "directiveMarker": "CARD_BOARD_RUNTIME_PASS",
+      "directiveDocument": "roblox-games/mare-essentia/docs/card_battle/MOBILE_GRADE_BRIEF.md",
+      "retestScript": {
+        "path": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+        "sha256": "e39f90338e9e31fdc37ecb9c6e9355e5fb351611f6a1818146b23caf7d671318",
+        "runId": "48412605150"
+      },
+      "text": "지시서 roblox-games/mare-essentia/docs/card_battle/MOBILE_GRADE_BRIEF.md / 실전 보드 및 손패 표시 : DOCUMENT_CHANGED_REVIEW_REQUIRED (검사 증거 보강 필요)",
+      "game": "mare-essentia",
+      "fingerprint": "mare-essentia:directive-gap-card-board-runtime-pass",
+      "firstAt": 1796854911804,
+      "lastAt": 1796854911804,
+      "seen": 1
+    },
+    "mare-essentia:directive-gap-motion-walk-contralateral-pass": {
+      "id": "directive-gap-motion-walk-contralateral-pass",
+      "kind": "infra",
+      "task": "health",
+      "directiveMarker": "MOTION_WALK_CONTRALATERAL_PASS",
+      "directiveDocument": "roblox-games/mare-essentia/docs/residents/README.md",
+      "retestScript": {
+        "path": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+        "sha256": "e39f90338e9e31fdc37ecb9c6e9355e5fb351611f6a1818146b23caf7d671318",
+        "runId": "48412605150"
+      },
+      "text": "지시서 roblox-games/mare-essentia/docs/residents/README.md / 걷기 관절 및 전진 방향 : DOCUMENT_CHANGED_REVIEW_REQUIRED (검사 증거 보강 필요)",
+      "game": "mare-essentia",
+      "fingerprint": "mare-essentia:directive-gap-motion-walk-contralateral-pass",
+      "firstAt": 1796854911804,
+      "lastAt": 1796854911804,
+      "seen": 1
+    },
+    "mare-essentia:directive-gap-motion-run-contralateral-pass": {
+      "id": "directive-gap-motion-run-contralateral-pass",
+      "kind": "infra",
+      "task": "health",
+      "directiveMarker": "MOTION_RUN_CONTRALATERAL_PASS",
+      "directiveDocument": "roblox-games/mare-essentia/docs/residents/README.md",
+      "retestScript": {
+        "path": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+        "sha256": "e39f90338e9e31fdc37ecb9c6e9355e5fb351611f6a1818146b23caf7d671318",
+        "runId": "48412605150"
+      },
+      "text": "지시서 roblox-games/mare-essentia/docs/residents/README.md / 달리기 관절 방향 : DOCUMENT_CHANGED_REVIEW_REQUIRED (검사 증거 보강 필요)",
+      "game": "mare-essentia",
+      "fingerprint": "mare-essentia:directive-gap-motion-run-contralateral-pass",
+      "firstAt": 1796854911804,
+      "lastAt": 1796854911804,
+      "seen": 1
     }
   },
   "history": [
-    "mare-essentia:poselab",
     "mare-essentia:holes",
     "mare-essentia:health",
     "mare-essentia:cards",
@@ -340,10 +483,11 @@
     "mare-essentia:cards",
     "mare-essentia:weapons",
     "mare-essentia:poselab",
-    "mare-essentia:holes"
+    "mare-essentia:holes",
+    "mare-essentia:health"
   ],
-  "lastDispatchAt": 1796814307127,
-  "lastDecisionAt": 1796814307127,
+  "lastDispatchAt": 1796854911805,
+  "lastDecisionAt": 1796854911805,
   "syncRecoveries": {},
   "manualRequestId": 7352790744,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
