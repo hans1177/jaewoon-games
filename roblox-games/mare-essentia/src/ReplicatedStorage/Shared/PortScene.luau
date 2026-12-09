@@ -7177,16 +7177,22 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						else
 							importedModel(folder, propGroup, propName, chosen + Vector3.new(7, 0, 7.4), 3.2, false)
 						end
-						-- 리스본 설탕 가판대의 원본 상판만 사용한다. 다른 가판대나 이름 없는 메시는 추측하지 않는다.
+						-- 리스본의 실제 원본 상판 이름만 허용한다. 일반 가판대/후추 대용품은 추측하지 않는다.
 						local counter
-						if stall and stallName == "lisbon_stall_sugar" and good == "sugar"
-							and mesh[1] == "Cargo" and mesh[2] == "sugar" then
+						local counterName = if stallName == "lisbon_stall_sugar" and good == "sugar" then "walnutcountertop"
+							elseif stallName == "lisbon_stall_spice" and good == "spice" then "longmerchandisecounter"
+							elseif stallName == "lisbon_stall_porcelain" and good == "porcelain" then "frontlowporcelaindisplay"
+							else nil
+						if stall and counterName and mesh[1] == "Cargo" and mesh[2] == good then
 							for _, piece in stall:GetDescendants() do
 								if piece:IsA("MeshPart") and piece.Transparency < 0.98
-									and piece.Name:lower():gsub("[^%w]", "") == "walnutcountertop"
-									and piece.CFrame.UpVector.Y >= 0.99 and piece.Size.Y <= math.min(piece.Size.X, piece.Size.Z) * 0.3 then
+									and piece.Name:lower():gsub("[^%w]", "") == counterName
+									and piece.CFrame.UpVector.Y >= 0.99
+									and math.min(piece.Size.X, piece.Size.Z) > 0.05
+									and piece.Size.Y <= math.max(piece.Size.X, piece.Size.Z) * (if good == "sugar" then 0.06 else 0.35) then
+									-- 동일 이름이 두 개 이상이면 수입 형상이 모호하므로 기존 바닥 진열을 유지한다.
+									if counter then counter = nil; break end
 									counter = piece
-									break
 								end
 							end
 						end
@@ -7199,7 +7205,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								if size > 0.05 then
 									display = importedModel(folder, mesh[1], mesh[2], at, size, false, mesh[3])
 									if display then
-										display.Name = "CityPortOriginalStallProduct_sugar"
+										display.Name = "CityPortOriginalStallProduct_" .. good
 										display:SetAttribute("LocalProduct", good)
 										display:SetAttribute("ShowcaseOnly", true)
 										display.Parent = stall
