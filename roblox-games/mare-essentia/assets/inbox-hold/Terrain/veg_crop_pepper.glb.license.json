@@ -38,11 +38,11 @@
       "assetId": "110896895522971"
     }
   ],
-  "modification": "Black pepper climbing vine: tall woody support, staggered leaf layers, small hanging unripe and ripe pepper spikes composed of individual original berry mesh; not Capsicum. Visual correction: replace sparse twig-like foliage with 21 individually reshaped broader leaves; retain hanging fruit and wooden support. Repositioned the existing 21 broad leaf meshes to the actual horizontal cross-section centers of the existing woody support. All leaf root midpoints verified inside the measured section by ray parity. Preserved original leaf shape, normals, indices, fruit and support mesh bytes. Fruit spike attachment, botanical correctness, visual review and runtime remain unverified.",
-  "sha256": "7fa69b044a890f272e2e19706cf41268326a5a4b20342b662126af5a1cb76c97",
-  "sourceSha256": "7fa69b044a890f272e2e19706cf41268326a5a4b20342b662126af5a1cb76c97",
-  "bytes": 115748,
-  "triangles": 1844,
+  "modification": "Black pepper climbing vine: tall woody support, staggered leaf layers, small hanging unripe and ripe pepper spikes composed of individual original berry mesh; not Capsicum. Visual correction: replace sparse twig-like foliage with 21 individually reshaped broader leaves; retain hanging fruit and wooden support. Repositioned the existing 21 broad leaf meshes to the actual horizontal cross-section centers of the existing woody support. All leaf root midpoints verified inside the measured section by ray parity. Preserved original leaf shape, normals, indices, fruit and support mesh bytes. Fruit spike attachment, botanical correctness, visual review and runtime remain unverified. Added five fruit cluster attachment stems by affine reshaping the existing registered-source woody stem mesh, preserving its index topology and correcting normals by inverse transpose. Starts verified inside measured support sections, tips aligned to centers of the first berry of each existing cluster. Existing leaf, support and fruit mesh bytes preserved. Static attachment geometry only; botanical accuracy, intersection review, actual visual QA and native runtime remain unverified.",
+  "sha256": "de072d56046852fa09511d6d31a7307f0bfa307ddc86b683f3c6a17bf3ee0894",
+  "sourceSha256": "de072d56046852fa09511d6d31a7307f0bfa307ddc86b683f3c6a17bf3ee0894",
+  "bytes": 128380,
+  "triangles": 2034,
   "dimensionsMeters": [
     0.763,
     1.92,
@@ -54,5 +54,5 @@
   "productionVerified": false,
   "reviewState": "HOLD_VISUAL_AND_SPECIES_REVIEW",
   "targetAssetKey": "Terrain/veg_crop_pepper",
-  "previousCandidateSha256": "ed97bb965891db106bd71955a45f48e72783cf5335ed88ed78baae3be05749f2"
+  "previousCandidateSha256": "7fa69b044a890f272e2e19706cf41268326a5a4b20342b662126af5a1cb76c97"
 }
