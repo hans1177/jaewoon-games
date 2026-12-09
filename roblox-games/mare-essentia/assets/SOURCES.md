@@ -3067,3 +3067,4 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `town/` | britain_bld_mill.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/medievalvillage.html |
 | `town/` | britain_plaza_center.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
 | `town/` | britain_bld_well.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
+| `town/` | britain_street_lamp.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/graveyard-kit |
