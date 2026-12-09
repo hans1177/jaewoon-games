@@ -1,29 +1,29 @@
 {
-  "runId": "48012481932",
+  "runId": "48192318966",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-talk-check.json",
-  "scriptPath": null,
-  "scriptSha256": null,
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-cards.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-cards.json",
+  "scriptSha256": "b1b6c23c936d16f1fb3a593572d34772cb6accbd7e6b9670cef2ca0385bb0b7d",
   "portBatch": null,
-  "sourceRevision": "a2687877c53ff8e2b42fb00bec33b4164c95ef90",
-  "result": "FAIL",
+  "sourceRevision": "9cde37db33e3f5a6ea8d7f3eeaf0772587cbfdd1",
+  "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-48012481932",
+    "name": "studio-frames-48192318966",
     "retentionDays": 1,
-    "runId": "48012481932"
+    "runId": "48192318966"
   },
-  "mainFreshness": "STALE",
-  "mainShaAtArchive": "a1bda7d9406b03f9ba8cc54e69611c4c44a5d273",
-  "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
+  "mainFreshness": "CURRENT",
+  "mainShaAtArchive": "9cde37db33e3f5a6ea8d7f3eeaf0772587cbfdd1",
+  "failureStage": null,
+  "failureSignature": null,
   "summary": {
-    "plannedSteps": 28,
-    "completedSteps": 28,
+    "plannedSteps": 24,
+    "completedSteps": 24,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 7,
-    "capturedFrames": 7,
+    "plannedFrames": 3,
+    "capturedFrames": 3,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "a2687877c53ff8e2b42fb00bec33b4164c95ef90",
+    "sourceRevision": "9cde37db33e3f5a6ea8d7f3eeaf0772587cbfdd1",
     "exactScript": false,
     "mapBlob": "21f725ef2af1f0a4aa7a8a3e37358e612227a915",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -402,14 +402,14 @@
     },
     {
       "step": 2,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -423,10 +423,12 @@
     },
     {
       "step": 5,
-      "type": "wait",
-      "name": "",
+      "type": "capture",
+      "name": "k0_deck",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "k0_deck-0.jpg"
+      ]
     },
     {
       "step": 6,
@@ -437,14 +439,14 @@
     },
     {
       "step": 7,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 8,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -452,15 +454,15 @@
     {
       "step": 9,
       "type": "capture",
-      "name": "talk_typing",
+      "name": "k1_practice",
       "status": "PASS",
       "screenshots": [
-        "talk_typing-0.jpg"
+        "k1_practice-0.jpg"
       ]
     },
     {
       "step": 10,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -474,12 +476,10 @@
     },
     {
       "step": 12,
-      "type": "capture",
-      "name": "talk_line1",
+      "type": "luau",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "talk_line1-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 13,
@@ -497,12 +497,10 @@
     },
     {
       "step": 15,
-      "type": "capture",
-      "name": "talk_line2",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "talk_line2-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 16,
@@ -513,7 +511,7 @@
     },
     {
       "step": 17,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
@@ -521,10 +519,10 @@
     {
       "step": 18,
       "type": "capture",
-      "name": "talk_line3",
+      "name": "k2_tactics_hand",
       "status": "PASS",
       "screenshots": [
-        "talk_line3-0.jpg"
+        "k2_tactics_hand-0.jpg"
       ]
     },
     {
@@ -543,12 +541,10 @@
     },
     {
       "step": 21,
-      "type": "capture",
-      "name": "talk_line4",
+      "type": "wait",
+      "name": "",
       "status": "PASS",
-      "screenshots": [
-        "talk_line4-0.jpg"
-      ]
+      "screenshots": []
     },
     {
       "step": 22,
@@ -563,168 +559,64 @@
       "name": "",
       "status": "PASS",
       "screenshots": []
-    },
-    {
-      "step": 24,
-      "type": "capture",
-      "name": "talk_line5",
-      "status": "PASS",
-      "screenshots": [
-        "talk_line5-0.jpg"
-      ]
-    },
-    {
-      "step": 25,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 26,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 27,
-      "type": "capture",
-      "name": "talk_line6",
-      "status": "PASS",
-      "screenshots": [
-        "talk_line6-0.jpg"
-      ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "talk_line1-0.jpg",
-      "sha256": "1b23def3414c885cfb2c191e6a01642baa200d05a2b09d776e81e87d115f7729",
+      "name": "k0_deck-0.jpg",
+      "sha256": "0df82a2b0ee56cd4e8d985cd7bd61c2a71423afdf1ab9f29373f5757ea671664",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48012481932"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48192318966"
     },
     {
-      "name": "talk_line2-0.jpg",
-      "sha256": "379cea000b17379e33b567d712eea5e7b50dda3a53d6b4872ddd076ac3929968",
+      "name": "k1_practice-0.jpg",
+      "sha256": "ab686b37fb99e37f2ae84b7414b4bfae3211f1e8177e8a7868e411d5e3b11f3b",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48012481932"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48192318966"
     },
     {
-      "name": "talk_line3-0.jpg",
-      "sha256": "43b57f6b91ddfd5926ee31d306a3bdd2e2222e945f89ba71a7ae4df56f12e8e7",
+      "name": "k2_tactics_hand-0.jpg",
+      "sha256": "c398c23fc5798f3e9b8b572c7ae7a64f304d6d2db39067702189d8fc63be165d",
       "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 475,
       "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48012481932"
-    },
-    {
-      "name": "talk_line4-0.jpg",
-      "sha256": "7a87f9ccdd415ee83ec12afc5f61ae0fb5c35bcb17550df1377683036466f032",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 475,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48012481932"
-    },
-    {
-      "name": "talk_line5-0.jpg",
-      "sha256": "ea429e802db96aeea52329b27b58aaf01f2129f88491dac8618eb1ec2b3eb4f8",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 475,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48012481932"
-    },
-    {
-      "name": "talk_line6-0.jpg",
-      "sha256": "7140504c5ce93b587ad86fd816c4f5ea7c610b6f33c869f19d5ef031854dcdbf",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 475,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48012481932"
-    },
-    {
-      "name": "talk_typing-0.jpg",
-      "sha256": "9d05ee4bf63f3a39c68250675e1386f9687772064876cd10b050fe936afb5aaf",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 475,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48012481932"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48192318966"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 7,
+    "checked": 3,
     "invalid": 0,
     "images": [
       {
-        "name": "talk_line1-0.jpg",
-        "bytes": 71820,
+        "name": "k0_deck-0.jpg",
+        "bytes": 220501,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "talk_line2-0.jpg",
-        "bytes": 65783,
+        "name": "k1_practice-0.jpg",
+        "bytes": 220630,
         "width": 1311,
         "height": 475,
         "status": "PASS"
       },
       {
-        "name": "talk_line3-0.jpg",
-        "bytes": 70761,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "talk_line4-0.jpg",
-        "bytes": 67601,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "talk_line5-0.jpg",
-        "bytes": 67115,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "talk_line6-0.jpg",
-        "bytes": 70040,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "talk_typing-0.jpg",
-        "bytes": 66248,
+        "name": "k2_tactics_hand-0.jpg",
+        "bytes": 220388,
         "width": 1311,
         "height": 475,
         "status": "PASS"
