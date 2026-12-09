@@ -6675,3 +6675,17 @@ test('늦게 준비된 등록 주택은 현재 장면의 기존 안전 갱신으
  assert.match(block,/folder.Destroying:Once\(function\(\) housingAssetsConn:Disconnect\(\) end\)\s+--[^\n]+\s+refreshSettledHousing\(\)/);
  assert.match(block,/hx <= entry.measuredHalfX and hz <= entry.measuredHalfZ and decorFits/);
 });
+
+
+test('늦게 도착한 시장·창고·공방 등록 원본은 기존 공공건축 갱신 경로를 사용한다', () => {
+ const scene=read('ReplicatedStorage/Shared/PortScene.luau');
+ const scope=scene.split('local civicSettledAtBuild = ')[1].split('-- [시각 전용 주택 등급]')[0];
+ assert.match(scope,/latestCivicSim = nextSim/);
+ assert.match(scope,/old.appearanceStamp == appearanceStamp or old.attemptedStamp == appearanceStamp/);
+ assert.match(scope,/workspace:GetPartBoundsInBox/);
+ assert.match(scope,/if civicBusy then return end/);
+ assert.match(scope,/local ok, err = pcall\(refreshCivic, nextSim\)\s+civicBusy = false/);
+ assert.match(scope,/folder.Parent and folder:GetAttribute\("PortSceneActive"\) == true then\s+info.refreshCivicSites\(latestCivicSim\)/);
+ assert.match(scope,/GetAttributeChangedSignal\("MareAssetsSettled"\):Connect\(refreshSettledCivic\)/);
+ assert.match(scope,/folder.Destroying:Once\(function\(\) civicAssetsConn:Disconnect\(\) end\)\s+refreshSettledCivic\(\)/);
+});
