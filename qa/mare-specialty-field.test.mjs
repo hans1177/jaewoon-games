@@ -53,7 +53,7 @@ test('등록 개별 초상은 기존 동료·주인공·담당자 경로에서 �
   assert.match(game, /local keeperKey = if role == "merchant" then "trade" else role/);
   assert.match(game, /local useAtlas = portraitOffset ~= nil and string.sub\(asset, 1, 5\) ~= "comp_"/);
   assert.match(game, /\(image.size or Vector2.new\(256, 336\)\) \* scale/);
-  assert.match(game, /if portraitSpec then \(portraitSpec.size or PORTRAIT_SIZE\) \* fk/);
+  assert.match(game, /H\.portraitFor\(\{ key = "comp:" \.\. companionId \}, true\)/);
   assert.match(game, /if nid and AssetIds\["Portraits\/hero_" \.\. nid\] then\s*table.insert\(out, "hero:" \.\. nid\)/);
   assert.match(game, /if exact then return nil end/);
   assert.match(game, /return H.portraitFor\(\{ key = "keeper:tavern" \}, true\)/);
@@ -128,4 +128,25 @@ test('필살기 단일 버튼과 직업별 자동 지원·합동 필살기', () 
   assert.match(field, /FieldSupportEffect/);
   for (const name of ['돌격의 맹세','폭풍 포화','성역의 가호','생명의 손길','승리의 항로','황금의 축복','전장의 해석']) assert.ok(field.includes(name));
   assert.doesNotMatch(field, /필살기 8단/);
+});
+
+test('start artwork is a single registered full scene with a heading scrim', () => {
+  const start = game.slice(game.indexOf('local titleGui = overlayGui("TitleBackdrop", 1)'), game.indexOf('local titlePanel = Instance.new("Frame")'));
+  assert.match(start, /AssetIds\["CardArt\/event_title_ship"\]/);
+  assert.match(start, /TitleHeadingScrim/);
+  assert.doesNotMatch(start, /TitlePaintedShip|TitleForegroundWater/);
+});
+
+test('opening action controls sit above content overflow without weakening save confirmation', () => {
+  const title = game.slice(game.indexOf('renderTitle = function()'), game.indexOf('H.wasTitle = false'));
+  const intro = game.slice(game.indexOf('local function openDlg(spec, onDone)'), game.indexOf('-- [주점 대화] 기존 중앙 인물'));
+  assert.match(title, /footer\.Parent = titlePanel/);
+  assert.match(title, /selectedSummary\.Name = "TitleSelectedNation"/);
+  assert.match(title, /local go = mkButton\(footer,/);
+  assert.match(title, /if view and not H\.titleConfirmRestart then/);
+  assert.match(intro, /scroll\.Parent = win/);
+  assert.match(intro, /local go = mkButton\(footer,/);
+  assert.match(intro, /face\.BackgroundTransparency = 1/);
+  assert.match(intro, /face\.Visible = loaded/);
+  assert.match(intro, /face ~= nil and face\.IsLoaded/);
 });
