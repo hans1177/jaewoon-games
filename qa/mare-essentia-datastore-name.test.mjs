@@ -6368,6 +6368,20 @@ test('Mare compound building material recovery preserves ambiguous and explicit 
   assert.match(uniform,/if role:find\("glass", 1, true\) or role:find\("window", 1, true\) then\s+continue/);
 });
 
+test('2단계 현지 곡물 창고는 지역 생산품이 아닌 실제 창고 수량과 등록으로 연결한다', () => {
+ const scene=read('ReplicatedStorage/Shared/PortScene.luau');
+ const ids=read('ReplicatedStorage/Shared/AssetIds.luau');
+ const census=scene.split('info.refreshCivicSites = function')[1];
+ const section=census.split('local requestedWorkshop')[0];
+ for(const port of ['havana','london','veracruz']) for(const role of ['granary','warehouse']) assert.ok(ids.includes('["Town/'+port+'_bld_'+role+'"]'));
+ assert.match(scene,/\{ "warehouse", "창고 구역", 2,/);
+ assert.match(section,/visualLevel >= c\[3\] and count > 0/);
+ assert.match(section,/elseif c\[1\] == "warehouse" then \(if visualLevel >= 3 then "warehouse" else "granary"\)/);
+ assert.match(section,/PortScene\.cultureSlot\(info\.portId \.\. "_bld_" \.\. buildingRole\)/);
+ assert.match(section,/portBuilding and not AssetIds\["Town\/" \.\. portBuilding\]/);
+ assert.match(census,/ground = importedModel\(siteParent, "Town", "floor_base"/);
+});
+
 test('Mare quay walkway and access ramps align with existing shore and safety boundary',()=>{
  const scene=read('ReplicatedStorage/Shared/PortScene.luau');
  const deck=scene.match(/local dock = part\(folder, Vector3\.new\(([\d.]+), ([\d.]+), ([\d.]+)\), CFrame\.new\(([\d.]+), ([\d.]+), 0\)/);
