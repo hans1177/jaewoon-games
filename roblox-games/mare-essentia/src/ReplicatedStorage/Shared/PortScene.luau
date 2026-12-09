@@ -4485,11 +4485,78 @@ local function placeSignature(folder, info)
 	end
 	local stageName = if sceneLevel >= 4 then "full" else "base"
 	local expectedLandmark = info.portId .. "_landmark_" .. stageName
+	local signatureNodes = {}
+	local function importSignature(_, ...)
+		local model = importedModel(folder, ...)
+		if model then table.insert(signatureNodes, model) end
+		return model
+	end
+	local function watchLandmark()
+		if not AssetIds["Town/" .. expectedLandmark] or folder:GetAttribute("CityPortAppliedLandmarkStage") == stageName then return end
+		local busy = false
+		local function tryArrived()
+			if busy or not folder.Parent or folder:GetAttribute("PortSceneActive") ~= true then return end
+			if scenePortId ~= info.portId or folder:GetAttribute("CityPortAppliedLandmarkStage") == stageName then return end
+			local library = ReplicatedStorage:FindFirstChild("MareAssets")
+			local town = library and library:FindFirstChild("Town")
+			local template = town and town:FindFirstChild(expectedLandmark)
+			if not template or not template:IsA("Model") then return end
+			local player = Players.LocalPlayer
+			local root = player and player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+			if not root or (root.Position - signatureCenter).Magnitude < 52 then return end
+			busy = true
+			local staged = Instance.new("Model")
+			staged.Name = "PortScene"
+			local ok, model = pcall(importedModel, staged, "Town", expectedLandmark, signatureCenter,
+				if stageName == "full" then 40 else 28, true)
+			if ok and model and model:FindFirstChildWhichIsA("BasePart", true)
+				and folder.Parent and folder:GetAttribute("PortSceneActive") == true and scenePortId == info.portId then
+				local bounds, size = model:GetBoundingBox()
+				local halfX = (math.abs(bounds.RightVector.X) * size.X + math.abs(bounds.UpVector.X) * size.Y + math.abs(bounds.LookVector.X) * size.Z) * 0.5
+				local halfZ = (math.abs(bounds.RightVector.Z) * size.X + math.abs(bounds.UpVector.Z) * size.Y + math.abs(bounds.LookVector.Z) * size.Z) * 0.5
+				local clear = root.Parent and (root.Position - signatureCenter).Magnitude >= 52
+					and math.abs(bounds.Position.X - signatureCenter.X) + halfX <= 24
+					and math.abs(bounds.Position.Z - signatureCenter.Z) + halfZ <= 24
+				if clear then
+					local params = OverlapParams.new()
+					params.FilterType = Enum.RaycastFilterType.Exclude
+					params.FilterDescendantsInstances = signatureNodes
+					for _, hit in workspace:GetPartBoundsInBox(bounds, size, params) do
+						if hit.CanCollide and hit.Size.Y > 1 and not hit:GetAttribute("RoadStrip")
+							and hit.Name ~= "Ground" and hit.Name ~= "TownFloor" then clear = false; break end
+					end
+				end
+				if clear then
+					model.Name = "RegionalLandmarkOriginal"
+					model:SetAttribute("PortOriginalLandmark", expectedLandmark)
+					model:SetAttribute("BuildAuthority", "VISUAL_ONLY")
+					model.Parent = folder
+					for _, previous in signatureNodes do
+						if previous.Parent == folder then previous:Destroy() end
+					end
+					folder:SetAttribute("CityPortOriginalLandmarkPlaced", true)
+					folder:SetAttribute("CityPortAppliedLandmarkStage", stageName)
+					folder:SetAttribute("CityPortMissingLandmark", nil)
+					folder:SetAttribute("CityPortSceneryPlacedCount", 1)
+					folder:SetAttribute("CityPortSceneryExpectedCount", 1)
+					folder:SetAttribute("CityPortSceneryFailedCount", 0)
+					folder:SetAttribute("CityPortSceneryFailedKeys", nil)
+					folder:SetAttribute("PortWeatherInput", nil)
+				end
+			end
+			staged:Destroy()
+			busy = false
+		end
+		local activeConn = folder:GetAttributeChangedSignal("PortSceneActive"):Connect(function() task.defer(tryArrived) end)
+		local assetsConn = ReplicatedStorage:GetAttributeChangedSignal("MareAssetsSettled"):Connect(function() task.defer(tryArrived) end)
+		folder.Destroying:Once(function() activeConn:Disconnect(); assetsConn:Disconnect() end)
+		task.defer(tryArrived)
+	end
 	-- 완성본이 미입고면 해당 항구의 승인된 기초형을 유지한다. 다른 항구의 원본은 참조하지 않는다.
 	for _, candidateStage in { stageName, if stageName == "full" then "base" else nil } do
 		local landmarkAsset = info.portId .. "_landmark_" .. candidateStage
 		if not AssetIds["Town/" .. landmarkAsset] then continue end
-		local landmark = importedModel(folder, "Town", landmarkAsset, signatureCenter,
+		local landmark = importSignature(folder, "Town", landmarkAsset, signatureCenter,
 			if candidateStage == "full" then 40 else 28, true)
 		if landmark and landmark:FindFirstChildWhichIsA("BasePart", true) then
 			landmark.Name = "RegionalLandmarkOriginal"
@@ -4499,11 +4566,13 @@ local function placeSignature(folder, info)
 			folder:SetAttribute("CityPortAppliedLandmarkStage", candidateStage)
 			folder:SetAttribute("CityPortSceneryPlacedCount", 1)
 			if identity and candidateStage ~= stageName then folder:SetAttribute("CityPortMissingLandmark", expectedLandmark) end
+			watchLandmark()
 			return
 		end
 		if landmark then landmark:Destroy() end
 	end
 	if identity then folder:SetAttribute("CityPortMissingLandmark", expectedLandmark) end
+	watchLandmark()
 	if not list and not european then return end
 	-- 베네치아의 원경은 항구에서만 보강한다. 지상전이 참조하는 공용 목록은 그대로 둔다.
 	if info.portId == "venice" and list and sceneLevel >= 3 then
@@ -4564,7 +4633,7 @@ local function placeSignature(folder, info)
 					(e.dx * layoutSin + e.dz * layoutCos) * layoutWidth * span + variation.shiftZ)
 			local size = (if early then math.min(16, e.size * 0.58) else e.size) * variation.scale
 			sceneryExpected += 1
-			local m = importedModel(folder, e.kind, e.asset, at, size, not early and not e.waterfront and not e.decorative, e.tint)
+			local m = importSignature(folder, e.kind, e.asset, at, size, not early and not e.waterfront and not e.decorative, e.tint)
 			if not m and sceneryFailed then sceneryFailed[e.kind .. "/" .. e.asset] = true end
 			if m then
 				m.Name = if early then "EarlyRegionalScenery" else "RegionalScenery_" .. tostring(index)
@@ -4582,7 +4651,7 @@ local function placeSignature(folder, info)
 			elseif nation == "germany" or nation == "poland" or nation == "prussia" then "bell-tower"
 			else "church"
 		sceneryExpected += 1
-		local m = importedModel(folder, "Town", asset, signatureCenter, 16, true)
+		local m = importSignature(folder, "Town", asset, signatureCenter, 16, true)
 		if m then sceneryCount += 1 elseif sceneryFailed then sceneryFailed["Town/" .. asset] = true end
 	end
 	folder:SetAttribute("CityPortSceneryPlacedCount", sceneryCount)
@@ -4599,7 +4668,7 @@ local function placeSignature(folder, info)
 	-- 멀리서는 지붕·탑 실루엣, 가까이에서는 현관·정원·시장의 순서로 디테일이 드러난다.
 	-- [대표 경관 광장] 기본 직육면체 Part 대신 이미 등록된 3D 건축 바닥 메시를 설치한다.
 	-- 자산 템플릿이 실제 로드되지 않았으면 도형을 새로 만들지 않는다.
-	local landmarkFloor = importedModel(folder, "Town", "floor_base",
+	local landmarkFloor = importSignature(folder, "Town", "floor_base",
 		signatureCenter + Vector3.new(-12, 0, 0), 43, false,
 		if currentKey == "desert" or currentKey == "wafrica" then C(190, 169, 123) else C(166, 152, 139))
 	if landmarkFloor then
@@ -4616,46 +4685,46 @@ local function placeSignature(folder, info)
 		local x, z = signatureCenter.X, signatureCenter.Z
 		if east then
 			for _, dx in { -26, 26 } do
-				importedModel(folder, "Town", "eastasia-column-base", Vector3.new(x + dx, 0, z - 17), 7, false)
+				importSignature(folder, "Town", "eastasia-column-base", Vector3.new(x + dx, 0, z - 17), 7, false)
 			end
-			importedModel(folder, "Terrain", "gate-overhang", Vector3.new(x - 3, 0, z - 20), 12, false)
+			importSignature(folder, "Terrain", "gate-overhang", Vector3.new(x - 3, 0, z - 20), 12, false)
 		elseif humid then
 			for _, dx in { -26, 26 } do
-				importedModel(folder, "Naval", "palm-detailed-straight", Vector3.new(x + dx, 0, z - 18), 9, false)
+				importSignature(folder, "Naval", "palm-detailed-straight", Vector3.new(x + dx, 0, z - 18), 9, false)
 			end
-			importedModel(folder, "Town", "bench_A", Vector3.new(x - 12, 0, z - 20), 4, false)
+			importSignature(folder, "Town", "bench_A", Vector3.new(x - 12, 0, z - 20), 4, false)
 		elseif islamic then
 			for _, dx in { -24, 24 } do
-				importedModel(folder, "Terrain", "egypt-column", Vector3.new(x + dx, 0, z - 20), 8, false)
+				importSignature(folder, "Terrain", "egypt-column", Vector3.new(x + dx, 0, z - 20), 8, false)
 			end
-			importedModel(folder, "Town", "fountain-square", Vector3.new(x - 12, 0, z - 20), 8, false)
+			importSignature(folder, "Town", "fountain-square", Vector3.new(x - 12, 0, z - 20), 8, false)
 		elseif mediterranean then
 			for _, dx in { -24, 24 } do
-				importedModel(folder, "Terrain", "column", Vector3.new(x + dx, 0, z - 20), 8, false)
+				importSignature(folder, "Terrain", "column", Vector3.new(x + dx, 0, z - 20), 8, false)
 			end
-			importedModel(folder, "Town", "fountain-round", Vector3.new(x - 10, 0, z - 20), 7, false)
+			importSignature(folder, "Town", "fountain-round", Vector3.new(x - 10, 0, z - 20), 7, false)
 		else
 			for _, dx in { -24, 24 } do
-				importedModel(folder, "Town", "tree-high", Vector3.new(x + dx, 0, z - 19), 9, false)
+				importSignature(folder, "Town", "tree-high", Vector3.new(x + dx, 0, z - 19), 9, false)
 			end
-			importedModel(folder, "Town", "bench_B", Vector3.new(x - 12, 0, z - 19), 4, false)
+			importSignature(folder, "Town", "bench_B", Vector3.new(x - 12, 0, z - 19), 4, false)
 		end
 	end
 	if sceneLevel >= 5 and info.sim then
 		local bld = info.sim.buildings or {}
 		if (bld.hall or 0) > 0 or (bld.market or 0) >= 3 then
 			for _, dx in { -16, 16 } do
-				importedModel(folder, "Castle", "flag-banner-long", signatureCenter + Vector3.new(dx, 0, -23), 9, false)
+				importSignature(folder, "Castle", "flag-banner-long", signatureCenter + Vector3.new(dx, 0, -23), 9, false)
 			end
 		end
 	end
 	-- [6단계 대도시 경관] 승인 모델만 사용: 대표경관 앞 등불 열주와 깃발 한 쌍(비충돌, 광장 밖).
 	if cityTier >= 6 then
 		for _, dx in { -32, -20, 20, 32 } do
-			importedModel(folder, "Town", "kenney_lightpost_01", signatureCenter + Vector3.new(dx, 0, -27), 7, false)
+			importSignature(folder, "Town", "kenney_lightpost_01", signatureCenter + Vector3.new(dx, 0, -27), 7, false)
 		end
 		for _, dx in { -38, 38 } do
-			importedModel(folder, "Castle", "flag-banner-long", signatureCenter + Vector3.new(dx, 0, -21), 11, false)
+			importSignature(folder, "Castle", "flag-banner-long", signatureCenter + Vector3.new(dx, 0, -21), 11, false)
 		end
 		if landmarkFloor then landmarkFloor:SetAttribute("Tier", cityTier) end
 	end
@@ -4677,10 +4746,10 @@ local function placeSignature(folder, info)
 		end
 		-- [대표 경관 재배치] 부속 시설도 같은 항구별 상징 중심을 따른다.
 		local frontSign = if signatureCenter.Z > 0 then 1 else -1
-		importedModel(folder, kind, asset, signatureCenter + Vector3.new(22, 0, frontSign * 44), 15, false)
+		importSignature(folder, kind, asset, signatureCenter + Vector3.new(22, 0, frontSign * 44), 15, false)
 		if sceneLevel >= 5 then
-			importedModel(folder, "Castle", "flag-banner-long", signatureCenter + Vector3.new(12, 0, frontSign * 25), 10, false)
-			importedModel(folder, "Castle", "flag-banner-long", signatureCenter + Vector3.new(32, 0, frontSign * 25), 10, false)
+			importSignature(folder, "Castle", "flag-banner-long", signatureCenter + Vector3.new(12, 0, frontSign * 25), 10, false)
+			importSignature(folder, "Castle", "flag-banner-long", signatureCenter + Vector3.new(32, 0, frontSign * 25), 10, false)
 		end
 	end
 end
