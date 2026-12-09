@@ -179,3 +179,41 @@ with tempfile.TemporaryDirectory() as root:
   const result = spawnSync('python3', ['-c', script], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.error?.message || result.stderr);
 });
+
+
+test('항구별 부족 원본은 한 항구부터 묶고 다른 장면 할당량을 보존한다', () => {
+  const script = String.raw`
+import csv, json, os, runpy, tempfile
+main = runpy.run_path("tools/devloop/auto_placement_status.py")["main"]
+with tempfile.TemporaryDirectory() as root:
+    g = main.__globals__
+    g.update(GAME=root, CSV=os.path.join(root,"slots.csv"), SEED=os.path.join(root,"seed.json"),
+             BOARD=os.path.join(root,"board.md"), UNUSED=os.path.join(root,"unused.md"))
+    rows=[]
+    def add(scene, owner, group, name):
+        rows.append(dict(scene=scene,owner=owner,group=group,name=name,file=group+"/"+name+".glb",
+                         purpose="test",required="필수",status="없음"))
+    for port in ("london","lisbon"):
+        for suffix in ("landmark_full","landmark_base","house_1","house_2","house_3"):
+            add("항구",port,"Town",port+"_"+suffix)
+    for i in range(3): add("해전","sea","Naval","sea_"+str(i)+"_far")
+    for i in range(2): add("백과 실물","animal","Animals","animal_"+str(i))
+    add("지상 탐험","field","Terrain","field_test")
+    with open(g["CSV"],"w",encoding="utf-8",newline="") as f:
+        w=csv.DictWriter(f,fieldnames=rows[0].keys()); w.writeheader(); w.writerows(rows)
+    ready=dict(assetId="123",assetType="Model",usePermissionGranted=True)
+    with open(os.path.join(root,"assets-registered.json"),"w") as f:
+        json.dump({"assets":{"Town/lisbon_house_3":ready}},f)
+    main()
+    seed=json.load(open(g["SEED"],encoding="utf-8"))
+    assert len(seed)==10
+    assert all(x["inboxPath"].startswith("assets/inbox/Town/lisbon_") for x in seed[:4]), seed
+    assert [sum(x["kind"]==kind for x in seed) for kind in ("Town","Naval","Animals","Terrain")]==[4,3,2,1]
+    assert all("lisbon_house_3" not in x["id"] for x in seed)
+    board=open(g["BOARD"],encoding="utf-8").read()
+    assert "| lisbon | 5 | 1 | 0 | 0 | 0 | 4 |" in board
+    assert "| london | 5 | 0 | 0 | 0 | 0 | 5 |" in board
+`;
+  const result = spawnSync('python3', ['-c', script], { encoding: 'utf8' });
+  assert.equal(result.status, 0, result.error?.message || result.stderr);
+});
