@@ -6367,3 +6367,26 @@ test('Mare compound building material recovery preserves ambiguous and explicit 
   assert.match(uniform,/elseif not surface and not role:find\("wall", 1, true\) then\s+continue/);
   assert.match(uniform,/if role:find\("glass", 1, true\) or role:find\("window", 1, true\) then\s+continue/);
 });
+
+test('Mare quay walkway and access ramps align with existing shore and safety boundary',()=>{
+ const scene=read('ReplicatedStorage/Shared/PortScene.luau');
+ const deck=scene.match(/local dock = part\(folder, Vector3\.new\(([\d.]+), ([\d.]+), ([\d.]+)\), CFrame\.new\(([\d.]+), ([\d.]+), 0\)/);
+ assert.ok(deck);
+ const [length,thickness,width,cx,cy]=deck.slice(1).map(Number);
+ assert.equal(cx-length/2,19);
+ assert.equal(cx+length/2,89);
+ assert.equal(cy+thickness/2,2);
+ assert.equal(width,10);
+ assert.ok(scene.includes('CFrame.new(89.5, 18, 0)'));
+ const theta=Math.atan2(1,6),l=Math.sqrt(37),x=17+Math.sin(theta)*.2,y=1.5-Math.cos(theta)*.2;
+ for(const [sign,ex,ey] of [[-1,14,1],[1,20,2]]){
+  assert.ok(Math.abs(x+sign*l/2*Math.cos(theta)-.2*Math.sin(theta)-ex)<1e-9);
+  assert.ok(Math.abs(y+sign*l/2*Math.sin(theta)+.2*Math.cos(theta)-ey)<1e-9);
+ }
+ for(const token of ['local rampAngle = math.atan2(1, 6)','local rampLength = math.sqrt(37)','ramp.Name = "HarborMainAccessRamp"','access.Name = "HarborPierAccessRamp"','CFrame.new(17 + math.sin(rampAngle) * 0.2, 1.5 - math.cos(rampAngle) * 0.2, 46)']) assert.ok(scene.includes(token));
+ for(const [id,x,z,size] of [[7,61.8,3.3,3.1],[8,60,-3.3,2.8]]){
+  assert.ok(scene.includes('wanted['+id+'] = { "Cargo", "barrel", Vector3.new('+x+', 2, '+z+'), '+size+' }'));
+  assert.ok(x-size/2>=19&&x+size/2<79);
+  assert.ok(Math.abs(z)+size/2<=width/2);
+ }
+});

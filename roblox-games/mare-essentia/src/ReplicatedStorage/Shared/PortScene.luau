@@ -9261,8 +9261,16 @@ function PortScene.build(info, onFacility)
 		end
 	end
 	part(folder, Vector3.new(8, 2, 300), CFrame.new(18, 0, 0), Color3.fromRGB(130, 126, 120), Enum.Material.Cobblestone)
-	-- [접안 보행면] 승인 메시 한 개가 전체 60스터드를 덮지 않으므로 기존 목재 보행판은 숨기지 않는다.
-	local dock = part(folder, Vector3.new(60, 0.8, 10), CFrame.new(50, 1.6, 0), Color3.fromRGB(117, 87, 62), Enum.Material.WoodPlanks)
+	-- [접안 보행면] 기존 안전벽 안쪽 x=89와 해안 석재 x=14~22에 맞춘다.
+	local dock = part(folder, Vector3.new(70, 0.8, 10), CFrame.new(54, 1.6, 0), Color3.fromRGB(117, 87, 62), Enum.Material.WoodPlanks)
+	dock.Name = "HarborMainWalkway"
+	-- 해안 석재 상단 y=1에서 목재 상단 y=2로 연결한다.
+	local rampAngle = math.atan2(1, 6)
+	local rampLength = math.sqrt(37)
+	local ramp = part(folder, Vector3.new(rampLength, 0.4, 10),
+		CFrame.new(17 + math.sin(rampAngle) * 0.2, 1.5 - math.cos(rampAngle) * 0.2, 0)
+			* CFrame.Angles(0, 0, rampAngle), Color3.fromRGB(117, 87, 62), Enum.Material.WoodPlanks)
+	ramp.Name = "HarborMainAccessRamp"
 	importedModel(folder, "Naval", "structure-platform-dock", Vector3.new(40, 0.8, 0), 22, false)
 	for x = 24, 78, 9 do
 		for side = -1, 1, 2 do
@@ -9313,6 +9321,10 @@ function PortScene.build(info, onFacility)
 					Color3.fromRGB(117, 87, 62), Enum.Material.WoodPlanks)
 				pier.Name = "HarborPierWalkway"
 				pier.CanCollide, pier.Transparency = true, 0
+				local access = part(staged, Vector3.new(rampLength, 0.4, 7),
+					CFrame.new(17 + math.sin(rampAngle) * 0.2, 1.5 - math.cos(rampAngle) * 0.2, 46)
+						* CFrame.Angles(0, 0, rampAngle), Color3.fromRGB(117, 87, 62), Enum.Material.WoodPlanks)
+				access.Name = "HarborPierAccessRamp"
 				for x = 30, endX - 4, 16 do
 					local mesh = importedModel(staged, "Naval", "structure-platform-dock-small", Vector3.new(x, 0.8, 46), 14, false)
 					-- 실물 메시 없는 투명 보행판은 활성 장면에 새로 열지 않는다.
@@ -12002,8 +12014,8 @@ function PortScene.build(info, onFacility)
 					else { "Naval", "cargo-pile-a", Vector3.new(28, 2, -3.2), 3.6 }
 			end
 			if cargoQuota >= 6 then wanted[6] = { "Naval", "cargo-pile-b", Vector3.new(70, 2, 3.1), 3.8 } end
-			if cargoQuota >= 8 then wanted[7] = { "Cargo", "barrel", Vector3.new(82, 2, 3.3), 3.1 } end
-			if cargoQuota >= 10 then wanted[8] = { "Cargo", "barrel", Vector3.new(87, 2, -3.3), 2.8 } end
+			if cargoQuota >= 8 then wanted[7] = { "Cargo", "barrel", Vector3.new(61.8, 2, 3.3), 3.1 } end
+			if cargoQuota >= 10 then wanted[8] = { "Cargo", "barrel", Vector3.new(60, 2, -3.3), 2.8 } end
 			-- 중앙 선착장의 경비포·도르래·부표·추가 정박선도 기존 슬롯으로 관리한다.
 			if nextGrowth.tier >= 4 and nextGrowth.sidePier then
 				wanted[9] = { "Naval", "cannon", Vector3.new(40, 2, -3.6), 3.4 }
