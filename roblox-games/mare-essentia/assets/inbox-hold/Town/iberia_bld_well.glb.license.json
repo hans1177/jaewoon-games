@@ -47,11 +47,11 @@
       "license": "CC0-1.0"
     }
   ],
-  "modification": "Adapt registered roofed stone well and flagstone apron: warm pale limestone, ochre paving, terracotta tiles, dark wood; add original textured wooden bucket on apron; retain all source mesh/UV/index data. Ground-center scale to common 4 x 4 x 4 studs. Existing material factors on stone and wood, original bucket color atlas only. No exact historical replica claim. Subsequent material repair: restore collapsed planar UVs on wooden well components and stone apron; embed existing registered CC0 wood and paving color, OpenGL normal, roughness maps without replacing source meshes or existing bucket atlas.",
-  "sha256": "d5185a80e2cf987a8cd4823f735d6931bc2e2fec80e7c0c9d0cfe30ff0eb8fe6",
-  "sourceSha256": "d5185a80e2cf987a8cd4823f735d6931bc2e2fec80e7c0c9d0cfe30ff0eb8fe6",
-  "bytes": 2964328,
-  "sourceSizeBytes": 2964328,
+  "modification": "Adapt registered roofed stone well and flagstone apron: warm pale limestone, ochre paving, terracotta tiles, dark wood; add original textured wooden bucket on apron; retain all source mesh/UV/index data. Ground-center scale to common 4 x 4 x 4 studs. Existing material factors on stone and wood, original bucket color atlas only. No exact historical replica claim. Subsequent material repair: restore collapsed planar UVs on wooden well components and stone apron; embed existing registered CC0 wood and paving color, OpenGL normal, roughness maps without replacing source meshes or existing bucket atlas. Subsequent roof and vertical stone UV repair: project damaged slots 2–4 using dominant face axis with seam-specific vertex duplication; original buffer, geometry, normals, transforms and existing texture maps retained. New roof/stone maps not embedded pending registration and visual approval.",
+  "sha256": "d260812c5a9a024b00a9db9cad3906c3a40124c9c58a9add0fcbfebf91b8609b",
+  "sourceSha256": "d260812c5a9a024b00a9db9cad3906c3a40124c9c58a9add0fcbfebf91b8609b",
+  "bytes": 3036336,
+  "sourceSizeBytes": 3036336,
   "triangles": 4098,
   "sceneTriangles": 4098,
   "staticBounds": {
@@ -83,7 +83,7 @@
   "cultureId": "iberia",
   "modelRole": "public_well",
   "stage": 1,
-  "sourceRevision": "15d40318636dd72b178d718e6d3d945c096397f9",
+  "sourceRevision": "b060e93d13b19b5e96b7807bf35f14d452695712",
   "sourceUniverseId": "10775310508",
   "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
   "requiredSubjectDetailsMissing": true,
@@ -93,16 +93,16 @@
   "actualRobloxRuntimeVerified": false,
   "gameBindingApproved": false,
   "nativeVisualQa": "UNVERIFIED",
-  "validation": "SOURCE_SHA256_AND_REGISTERED_IDS_GLB_ACCESSOR_INDEX_BUFFER_BOUNDS_FINITE_VERTICES_GROUND_CENTER_DIMENSIONS_PNG_HEADER_CHECKED; APPROVED_MATERIAL_MAP_HASHES_JPEG_HEADERS_UV_TRIANGLE_GEOMETRY_AND_NORMALS_PRESERVED",
+  "validation": "SOURCE_SHA256_AND_REGISTERED_IDS_GLB_ACCESSOR_INDEX_BUFFER_BOUNDS_FINITE_VERTICES_GROUND_CENTER_DIMENSIONS_PNG_HEADER_CHECKED; APPROVED_MATERIAL_MAP_HASHES_JPEG_HEADERS_UV_TRIANGLE_GEOMETRY_AND_NORMALS_PRESERVED; ROOF_STONE_UV_NONDEGENERACY_AND_EXACT_TRIANGLE_POSITION_NORMAL_AND_ORIGINAL_BUFFER_CHECKED",
   "missingRequiredDetails": [
-    "Well bag, roof tiles and vertical stone material slots 1–4 still lack appropriate full-color PBR maps. Existing bucket atlas retained; palette/full-color quality unresolved. Wood and paving maps applied; visual texture orientation, historical fit, winch function, collision, mobile QA, universe access recheck and registration pending."
+    "Roof and vertical stone UVs repaired; new roof/stone maps not embedded pending source registration and visual approval. Bag UVs and material still missing. Existing bucket palette atlas unresolved. Visual fit, winch function, collision, mobile QA, universe access and registration pending."
   ],
-  "sourceGitBlobSha1": "645ea12661e956ff028ccf9e710cd124973ddfd4",
+  "sourceGitBlobSha1": "3988a84c5b5302468bf5c59afeed1108470d4830",
   "parentCandidate": {
     "repositoryPath": "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_bld_well.glb",
-    "revision": "15d40318636dd72b178d718e6d3d945c096397f9",
-    "sha256": "1bdd8ec4d06025ff03708e2565519a30c3d4f5159b0854c8aa11bb28b6b699f5",
-    "gitBlobSha1": "4b045b45bccfcc392e96c36aeef22086b6d1131e"
+    "revision": "b060e93d13b19b5e96b7807bf35f14d452695712",
+    "sha256": "d5185a80e2cf987a8cd4823f735d6931bc2e2fec80e7c0c9d0cfe30ff0eb8fe6",
+    "gitBlobSha1": "645ea12661e956ff028ccf9e710cd124973ddfd4"
   },
   "materialSourceFiles": [
     {
@@ -227,6 +227,33 @@
         "collapsedUvTrianglesBefore": 50,
         "collapsedUvTrianglesAfter": 0,
         "textureAspectRatio": 2
+      },
+      {
+        "material": 2,
+        "triangles": 140,
+        "originalVertices": 216,
+        "updatedVertices": 228,
+        "collapsedUvTrianglesBefore": 132,
+        "collapsedUvTrianglesAfter": 0,
+        "projection": "dominant face axis, signed orientation, 500 repeats/local unit; render fit pending"
+      },
+      {
+        "material": 3,
+        "triangles": 608,
+        "originalVertices": 816,
+        "updatedVertices": 864,
+        "collapsedUvTrianglesBefore": 608,
+        "collapsedUvTrianglesAfter": 0,
+        "projection": "dominant face axis, signed orientation, 500 repeats/local unit; render fit pending"
+      },
+      {
+        "material": 4,
+        "triangles": 448,
+        "originalVertices": 864,
+        "updatedVertices": 864,
+        "collapsedUvTrianglesBefore": 448,
+        "collapsedUvTrianglesAfter": 0,
+        "projection": "dominant face axis, signed orientation, 500 repeats/local unit; render fit pending"
       }
     ],
     "originalBufferPreserved": true,
@@ -235,11 +262,21 @@
     "sourceColorFactorsPreserved": true,
     "untouchedMaterialSlots": [
       1,
-      2,
-      3,
-      4,
       7
     ],
-    "review": "UNVERIFIED"
-  }
+    "review": "UNVERIFIED",
+    "uvOnlyMaterialSlots": [
+      2,
+      3,
+      4
+    ]
+  },
+  "parentCandidateHistory": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_bld_well.glb",
+      "revision": "15d40318636dd72b178d718e6d3d945c096397f9",
+      "sha256": "1bdd8ec4d06025ff03708e2565519a30c3d4f5159b0854c8aa11bb28b6b699f5",
+      "gitBlobSha1": "4b045b45bccfcc392e96c36aeef22086b6d1131e"
+    }
+  ]
 }
