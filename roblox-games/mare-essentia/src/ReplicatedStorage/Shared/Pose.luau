@@ -584,7 +584,10 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	end
 	local headPart = model:FindFirstChild("Head")
 	if headPart and headPart:IsA("BasePart") and not parent:IsA("WorldModel") then
-		pcall(drawFace, headPart)
+		local ok, err = pcall(drawFace, headPart)
+		-- The decal being configured does not prove the texture rendered on this head.
+		model:SetAttribute("NpcFaceSetup", if ok then "DECAL_CONFIGURED" else "DECAL_SETUP_FAILED")
+		if not ok then model:SetAttribute("NpcFaceSetupError", string.sub(tostring(err), 1, 120)) end
 	end
 	humanoid.AutoRotate = false
 	humanoid.WalkSpeed = 0
@@ -721,7 +724,10 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	-- 외형 전용 속성만 사용한다. 미로드 시 항구 자산 인입 이벤트에서 원래 장착 함수를 재호출한다.
 	if outfit and (outfit.gender == "female" or outfit.gender == "male") then
 		local look = if outfit.companion then "companion" else "citizen"
-		if outfit.companion then
+		if outfit.profession == "royal_light_cavalry" then
+			-- Cavalry uses companion-style rig options but the court guard wardrobe.
+			look = "citizen_guard"
+		elseif outfit.companion then
 			if outfit.profession == "성직자" or outfit.profession == "수녀" or outfit.profession == "승려"
 				or outfit.profession == "비구니" or outfit.profession == "순례자" then
 				look = "companion_clergy"
