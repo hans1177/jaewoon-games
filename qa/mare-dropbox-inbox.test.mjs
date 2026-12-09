@@ -624,3 +624,41 @@ assert ns["check"](False,False,proof) is None
   const result=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:15000});
   assert.equal(result.status,0,result.stderr);
 });
+
+
+test('독립 제작 원본은 중앙 정책 활성화 전 거부하며 활성화 후에도 전송 및 검수 대기만 허용한다',()=>{
+  const script=String.raw`
+import ast, hashlib, json, os, re, struct, tempfile
+from pathlib import Path
+source=Path("tools/devloop/dropbox_inbox.py").read_text(encoding="utf-8")
+tree=ast.parse(source)
+func=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="check_model_proof")
+with tempfile.TemporaryDirectory() as root:
+    p=Path(root)/"company-learning";p.mkdir()
+    policy={"livingMotionVisualQualityContract":{"assetAdaptation":{"contentSafety":{"blockedAssets":[]}}},"ownerCanonicalRules":{"rule5":{}}}
+    ns={"REPO":root,"os":os,"json":json,"hashlib":hashlib,"re":re,"struct":struct,"MAX_PROOF":262144,"MAX_MODEL":20971520,"MODEL_KINDS":{"Town","Naval","People","Animals","Monsters","Terrain","Relics","Castle","Interior","Cargo"},"NAME":re.compile(r"^[a-z0-9][a-z0-9_-]{1,60}\\.glb$"),"blob_sha":lambda b:hashlib.sha1(b"blob "+str(len(b)).encode()+b"\\0"+b).hexdigest()}
+    exec(compile(ast.Module(body=[func],type_ignores=[]),"<original-proof>","exec"),ns)
+    data=struct.pack("<4sII",b"glTF",2,20)+b"12345678"
+    digest=hashlib.sha256(data).hexdigest()
+    rule={"status":"ACTIVE","activationAllowed":True,"authority":"OWNER_DIRECTIVE_2026-12-09","requestedScope":"ALL_ASSET_CATEGORIES_ALL_GAMES_AND_SHARED_LIBRARIES","sourceClass":"VERIFIED_PROJECT_ORIGINAL"}
+    for key in ("requestedIndependentOriginalProductionAllowed","externalAssetCc0RequirementsPreserved","practiceArtifactsRemainNonProduction","primitiveOrLowQualitySubstitutesForbidden","freeProductionOnly","existingProductionAndRegistrationPipelineOnly","noPolicyOrRuntimeBypass"):
+        rule[key]=True
+    proof={"author":"fixture","source":"owner-directed-original-production","license":"PROJECT_ORIGINAL_ART","projectOriginal":True,"derived":False,"ownerDirective":"2026-12-09","sourceSha256":digest,"sourceGitBlobSha1":ns["blob_sha"](data),"bytes":len(data),"commercialUseAllowed":True,"freeProduction":True,"externalMaterialsUsed":False,"tool":"fixture","date":"2026-12-09","creationMethod":"fixture"}
+    for kind in ns["MODEL_KINDS"]:
+        proof["targetAssetKey"]=kind+"/fixture"
+        for status,active,expected in (("PROPOSED_PENDING_EXISTING_POLICY_REVIEW_AND_EXECUTABLE_CONSUMER_SYNC",False,"MODEL_ORIGINAL_EXCEPTION_REQUIRED"),("ACTIVE",True,"MODEL_TRUSTED_REVIEW_REQUIRED")):
+            policy["ownerCanonicalRules"]["rule5"]["ownerOriginalProductionException"]=dict(rule,status=status,activationAllowed=active)
+            (p/"platform-release-roadmap.json").write_text(json.dumps(policy))
+            result,reason=ns["check_model_proof"](kind,"fixture.glb",data,json.dumps(proof).encode())
+            assert reason==expected,(kind,reason)
+            if active:
+                assert result==proof
+                assert ns["check_model_proof"](kind,"fixture.glb",data,json.dumps(proof).encode(),transfer_only=True)==(proof,None)
+                assert ns["check_model_proof"](kind,"fixture.glb",data,json.dumps(dict(proof,practiceOnly=True)).encode())[1]=="MODEL_PROJECT_ORIGINAL_PROVENANCE_REQUIRED"
+                assert ns["check_model_proof"](kind,"fixture.glb",data,json.dumps(dict(proof,targetAssetKey="Town/other")).encode())[1]=="MODEL_PROJECT_ORIGINAL_PROVENANCE_REQUIRED"
+`;
+  const result=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:15000});
+  assert.equal(result.status,0,result.stderr);
+  const registrar=fs.readFileSync('tools/devloop/register_asset.py','utf8');
+  assert.ok(registrar.includes('MODEL_PROJECT_ORIGINAL_TRUSTED_REVIEW_REQUIRED'));
+});
