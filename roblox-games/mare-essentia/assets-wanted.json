@@ -3085,22 +3085,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "bb0c780056a70217cc02d5d427c7dcf530f1722877dd5416fb93888d4db23553",
-       "bytes": 235503
+       "sha256": "859e88217ae1d3dab60882abba9ea229d5ebe3df3a39b6ca527510412bafa5ed",
+       "bytes": 235575
       },
       {
        "name": "rear.png",
-       "sha256": "cf0fddf1ed6d6d4495ab3f45ff59143b93e5477b3a5346de4b7519b1f65ab239",
-       "bytes": 244309
+       "sha256": "c8ebf7fa6d32b88ad0571d6e9360f17b4b61c0b39cb5914b119a84182f6f333e",
+       "bytes": 244280
       },
       {
        "name": "side.png",
-       "sha256": "955e97ff9f5fc104a718cf30cdd13104ae7ae6ebf0d567a9f7c7ba17bb7fd407",
-       "bytes": 238426
+       "sha256": "9367179acce5cc806985d327877102d0931e6f2d6308aa0a17b08365a853af3a",
+       "bytes": 238485
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "48325235902",
+     "runId": "48334429717",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3119,7 +3119,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "85bbdb147cc45434ebd4614fcab1e1dce4b18775",
+     "sourceRevision": "f03b9ce7367cae16b147c13767335032f65f0c2c",
      "sourceMemberSha256": "72fed180b8a909ee24bc17751ac427a7de76e232a997f1cc8bd5ba1870d9b986",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3379,22 +3379,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "2bd51a5a38460c93de7d5f3fc643d6f68be75d82f822bb15f4cadddaaffc04cb",
-       "bytes": 245569
+       "sha256": "e65aedcc3bce6528f01421f18fe391881179789e32afc5c3f021c77db24a7e35",
+       "bytes": 245616
       },
       {
        "name": "rear.png",
-       "sha256": "37482cf693f2a46c7c47688425f8e6525dc138f81ccb61631823ab244edc5f21",
-       "bytes": 239321
+       "sha256": "aff7000531d1ead1fd7e43557605267c6efc7b92e1cc03511ea4c24f28d5a940",
+       "bytes": 239317
       },
       {
        "name": "side.png",
-       "sha256": "379429df31162f977483910911b8fcee8e24064c802dd8256ee1fccc333a332b",
-       "bytes": 239464
+       "sha256": "c7253740943bfcbb7116e63c737eed2f1bc6a834bb2b94b8ce3966b8ebea84b0",
+       "bytes": 239532
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "48325235902",
+     "runId": "48334429717",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3410,22 +3410,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "f7e2738b35db0a0b2af31e3960beb6864dda1e55b740cd53320b7f0bbc1fde59",
-       "bytes": 259582
+       "sha256": "f3fe78580fee924a41fedbc448b27350ecea49ad8eacc7c93ca96e28dc5a149d",
+       "bytes": 259642
       },
       {
        "name": "rear.png",
-       "sha256": "827f6a45f4ddfde70a7838023473ed21a122589b6c275fe87a6cae6bb29fcb4e",
-       "bytes": 250733
+       "sha256": "26dc64a83efc6283f05638023537c2f81eb5b67f592f7e8ce6c17bc35143c4f8",
+       "bytes": 250792
       },
       {
        "name": "side.png",
-       "sha256": "edd9d8818df2d726159eecde62077fd707a948b2716b740f1a817a25b530dad2",
-       "bytes": 249364
+       "sha256": "9c981a517abfb82ebcf339ec9ccfc7a30b258510d67ae268189799fe2e3c6f12",
+       "bytes": 249441
       }
      ],
      "originalPreserved": true,
-     "runId": "48325235902",
+     "runId": "48334429717",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3453,7 +3453,7 @@
     },
     "lastQualityComparison": {
      "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
-     "sourceRevision": "85bbdb147cc45434ebd4614fcab1e1dce4b18775",
+     "sourceRevision": "f03b9ce7367cae16b147c13767335032f65f0c2c",
      "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
      "candidateSha256": "5f3b059d8ba399ab9a37a15f5120e601d48225e32d914792d3d8ed995c8823d2",
      "registrationApproved": false,
@@ -3461,7 +3461,8 @@
      "nativeRuntimeVerified": false,
      "failureReason": "FREE_QUOTA_LIMIT",
      "httpStatuses": [
-      429
+      429,
+      503
      ]
     },
     "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED"
@@ -36563,7 +36564,7 @@
     "requiredSubjectDetailsMissing": false,
     "sourceProofSha256": "832544c3cde81d908d26597ee07d3911b92ce3a8025a3582a635c9a7dd3d25d0",
     "portBriefPath": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
-    "portBriefSha256": "48a18a1a262a991161f0bfc21235c6c726989c3e846aeeaa40d43f26a5759fcc",
+    "portBriefSha256": "cf765961a63117f9f89fc7b0bccf813219d8b8d8ad5e7382bf814a1e35be4ec5",
     "modelMembers": [
      {
       "member": "britain_bld_market_stalls.glb",
@@ -36604,7 +36605,7 @@
     "requiredSubjectDetailsMissing": false,
     "sourceProofSha256": "40855bcf0f3c94c8d592c6bef9722b6a451067b41ffbf838b787494074cb14e9",
     "portBriefPath": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
-    "portBriefSha256": "48a18a1a262a991161f0bfc21235c6c726989c3e846aeeaa40d43f26a5759fcc",
+    "portBriefSha256": "cf765961a63117f9f89fc7b0bccf813219d8b8d8ad5e7382bf814a1e35be4ec5",
     "modelMembers": [
      {
       "member": "britain_bld_mill.glb",
@@ -36645,7 +36646,7 @@
     "requiredSubjectDetailsMissing": false,
     "sourceProofSha256": "e0ab417383b94e9a3504f4240a9680c31868649790b6790f84dfb861b25f45de",
     "portBriefPath": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
-    "portBriefSha256": "48a18a1a262a991161f0bfc21235c6c726989c3e846aeeaa40d43f26a5759fcc",
+    "portBriefSha256": "cf765961a63117f9f89fc7b0bccf813219d8b8d8ad5e7382bf814a1e35be4ec5",
     "modelMembers": [
      {
       "member": "britain_bld_well.glb",
@@ -36686,7 +36687,7 @@
     "requiredSubjectDetailsMissing": true,
     "sourceProofSha256": "d0f32fbd6c0b4440170133889aed76b16f5d55661a6351cda444739ed81ca702",
     "portBriefPath": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
-    "portBriefSha256": "48a18a1a262a991161f0bfc21235c6c726989c3e846aeeaa40d43f26a5759fcc",
+    "portBriefSha256": "cf765961a63117f9f89fc7b0bccf813219d8b8d8ad5e7382bf814a1e35be4ec5",
     "modelMembers": [
      {
       "member": "britain_house_1.glb",
@@ -36725,19 +36726,19 @@
     "directModel": true,
     "derivedPortModel": true,
     "requiredSubjectDetailsMissing": true,
-    "sourceProofSha256": "02eda95a050d3afc5f4f079de8116e023ccae7f79379fbb8f3d881e18f229e8e",
+    "sourceProofSha256": "d878a9e82ec6961fe7a219de6cb7a007f23a49f634c14f5c82011368d9cc5ad0",
     "portBriefPath": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
-    "portBriefSha256": "48a18a1a262a991161f0bfc21235c6c726989c3e846aeeaa40d43f26a5759fcc",
+    "portBriefSha256": "cf765961a63117f9f89fc7b0bccf813219d8b8d8ad5e7382bf814a1e35be4ec5",
     "modelMembers": [
      {
       "member": "britain_house_2.glb",
       "format": "GLB",
-      "bytes": 1474000,
-      "sha256": "51877e39196a82cc7c14e647f7eb76874b2b43170823beaac2bfa4c8594b68ca"
+      "bytes": 1867792,
+      "sha256": "2e02f0126aab73005a04150bce7d6dfb5a54fe528a7226cb1b3fe73acabea1e3"
      }
     ],
-    "sourceSha256": "51877e39196a82cc7c14e647f7eb76874b2b43170823beaac2bfa4c8594b68ca",
-    "bytes": 1474000,
+    "sourceSha256": "2e02f0126aab73005a04150bce7d6dfb5a54fe528a7226cb1b3fe73acabea1e3",
+    "bytes": 1867792,
     "license": "CC0-1.0",
     "sourceUrl": "https://quaternius.com/packs/medievalvillage.html",
     "geometry": {
@@ -36768,7 +36769,7 @@
     "requiredSubjectDetailsMissing": true,
     "sourceProofSha256": "451b8ce5b7c021b5e493d89eb70f0170cabaa806c1ac42d800adb018c3364db9",
     "portBriefPath": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
-    "portBriefSha256": "48a18a1a262a991161f0bfc21235c6c726989c3e846aeeaa40d43f26a5759fcc",
+    "portBriefSha256": "cf765961a63117f9f89fc7b0bccf813219d8b8d8ad5e7382bf814a1e35be4ec5",
     "modelMembers": [
      {
       "member": "britain_house_3.glb",
@@ -36809,7 +36810,7 @@
     "requiredSubjectDetailsMissing": false,
     "sourceProofSha256": "e86a24836b974558426bef7aedb3cb8ddbb23bab933315604f26a788eee3f5fb",
     "portBriefPath": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
-    "portBriefSha256": "48a18a1a262a991161f0bfc21235c6c726989c3e846aeeaa40d43f26a5759fcc",
+    "portBriefSha256": "cf765961a63117f9f89fc7b0bccf813219d8b8d8ad5e7382bf814a1e35be4ec5",
     "modelMembers": [
      {
       "member": "britain_plaza_center.glb",
@@ -36850,7 +36851,7 @@
     "requiredSubjectDetailsMissing": false,
     "sourceProofSha256": "75c6dc7059abafd0999306e0f66189eed2544c6817d2fb058bebc3b676f8e822",
     "portBriefPath": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
-    "portBriefSha256": "48a18a1a262a991161f0bfc21235c6c726989c3e846aeeaa40d43f26a5759fcc",
+    "portBriefSha256": "cf765961a63117f9f89fc7b0bccf813219d8b8d8ad5e7382bf814a1e35be4ec5",
     "modelMembers": [
      {
       "member": "britain_street_lamp.glb",
@@ -37205,6 +37206,129 @@
     "registrationApproved": false,
     "actualRobloxRuntimeVerified": false,
     "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "lastSourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "sourceMemberSha256": "23f57140b0d6c6c35aff076bbeec3f56113fa1a1e5450f076caeb6ee9b8863d4",
+     "triangles": 3972,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "b208ca3066cb49276d644ca080a564bd540f5dfe77fe26b36f6438325f8b03d1",
+       "bytes": 295555
+      },
+      {
+       "name": "rear.png",
+       "sha256": "069d02fd20ff7a5927ca33cea7b6ad9b0870ac80dcc25085ee5baaaef4262791",
+       "bytes": 277107
+      },
+      {
+       "name": "side.png",
+       "sha256": "d9490a594c15c2e47d2e024cf514f29e5095a262f6dff5db9d55271719c7a22a",
+       "bytes": 254021
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "nativeImageCheck": {
+      "state": "MEASURED_NOT_SEMANTIC",
+      "frames": [
+       {
+        "name": "front.png",
+        "sha256": "b208ca3066cb49276d644ca080a564bd540f5dfe77fe26b36f6438325f8b03d1",
+        "mean": 103.282,
+        "contrast": 18.733,
+        "flat": 0.7153,
+        "flag": "",
+        "colorSignature": "000000020101010203050c0d05cc06000000000000000000000000000000000000000201010103050c0e040203ca06000000000000000000000000000000000000020201030c0e040302010201c8070000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70717070717171706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6b5b4b53595e5f666f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f5b4a474a493f4063706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70584d52482247736f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6e53464e43183d747070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70717170706f50474c42193d6663686b6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70685b6064676753474c411b3c54464a3d58736f6f6f6f6f6f6f6f6f6f6f6f6f706548434943365653594e252e4b434845445472706f6f6f6f6f6f6f6f6f6f6f70613f4749474744474a463e4342414a4b3e375a5e6b6f6f6f6f6f6f6f6f6f6f6b5b4d52504d4d484b383b42463d31444d343d58666e6f6f6f6f6f6f6f6f6f6f6f70706f6c6a67636050554c4d463b434f556770706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707070707171706e6c69666b71706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "rear.png",
+        "sha256": "069d02fd20ff7a5927ca33cea7b6ad9b0870ac80dcc25085ee5baaaef4262791",
+        "mean": 101.751,
+        "contrast": 21.893,
+        "flat": 0.7361,
+        "flag": "",
+        "colorSignature": "00000201010102040e0c030202cd0500000000000000000000000000000000000002010101020a100403010201cd06000000000000000000000000000000000000030102100806020201010101cc060000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70716e6c6f7071716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6b5941424b5054556d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706f6f7264463e42443a2f5c706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f706b6d6d5349453e3f3e1d216b6e7071706f6f6f6f6f6f6f6f6f6f6f6f6f6f70654243463b34343b3a3a1b1740454b4c626d6f6f6f6f6f6f6f6f6f6f6f6f707253383b3a3c222b3c3b3a1b16373b3a3a3358726f6f6f6f6f6f6f6f6f6f6f6a5d45383a3a3a23393e3d3b1c18353c3a3b294a6e6f6f6f6f6f6f6f6f6f6f6b5b524f433b3938303c403f42241e3936333d49626f6f6f6f6f6f6f6f6f6f6f6f706f6e6c67625d59514c47423a342f40566871716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707071717171706f6d6b64616b72706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707071706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       },
+       {
+        "name": "side.png",
+        "sha256": "d9490a594c15c2e47d2e024cf514f29e5095a262f6dff5db9d55271719c7a22a",
+        "mean": 106.468,
+        "contrast": 13.49,
+        "flat": 0.8056,
+        "flag": "",
+        "colorSignature": "00000000000002020303060805dd05000000000000000000000000000000000000000000000004040708020302da0600000000000000000000000000000000000000000001070c030201010302d9070000000000000000000000000000000000",
+        "layoutSignature": "6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f707070706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6b6b6b6b6b6c6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7055484c4c4b58706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f695856564e696f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70706f6f6e574d4e4f6e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f717066656f6f6c4f4a4e526e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7064556a5b4a6e716d504b494e6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70603d5e5e4e6b6b674d484c47606d6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f705f484a3b4047494a4c4c47423455716f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f715e48473140473934404837363256726f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70675c5c595d5c5457595a58595966706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f70717171717171717171717171706f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f"
+       }
+      ],
+      "semanticVerified": false,
+      "registrationApproved": false,
+      "referenceComparison": [],
+      "learningScope": "PIXEL_REFERENCE_ONLY"
+     },
+     "runId": "48334429717",
+     "historicalOnly": true,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_OBSERVED_ONLY",
+     "sourceRevision": "f03b9ce7367cae16b147c13767335032f65f0c2c",
+     "sourceMemberSha256": "23f57140b0d6c6c35aff076bbeec3f56113fa1a1e5450f076caeb6ee9b8863d4",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "model": "qwen3-vl:2b-instruct",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "frameSha256": [
+      "b208ca3066cb49276d644ca080a564bd540f5dfe77fe26b36f6438325f8b03d1",
+      "069d02fd20ff7a5927ca33cea7b6ad9b0870ac80dcc25085ee5baaaef4262791",
+      "d9490a594c15c2e47d2e024cf514f29e5095a262f6dff5db9d55271719c7a22a"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "uncertain": false,
+     "subjectMatch": true,
+     "targetAssetKey": "Town/gibraltar_landmark_full",
+     "regionalAdaptationRequired": false,
+     "reviewScope": "SOURCE_OBSERVATION_ONLY",
+     "nativeRuntimeVerified": false,
+     "derivedPortModel": true,
+     "sourceProofSha256": "b28b1c3ccb5fe2e8343b8a54f4b43167a471aaeb0d498ff9bf0434c98e07da76",
+     "portBriefPath": "roblox-games/mare-essentia/docs/ports/gibraltar.md",
+     "portBriefSha256": "a8431f0272c647bf5c897f2c38d21176e2398bf0ca97379402e1b1a5a2007fc0",
+     "visualQuality": true,
+     "historicalFit": true
+    },
+    "sourceVisualContentReview": {
+     "reviewScope": "SOURCE_REGISTRATION_ONLY",
+     "method": "VIBE_AGENT_VISUAL_REVIEW",
+     "reviewer": "vibe",
+     "provider": "local:qwen3-vl:2b-instruct",
+     "derivedPortModel": true,
+     "targetAssetKey": "Town/gibraltar_landmark_full",
+     "sourceSha256": "23f57140b0d6c6c35aff076bbeec3f56113fa1a1e5450f076caeb6ee9b8863d4",
+     "sourceRevision": "f03b9ce7367cae16b147c13767335032f65f0c2c",
+     "sourceProofSha256": "b28b1c3ccb5fe2e8343b8a54f4b43167a471aaeb0d498ff9bf0434c98e07da76",
+     "portBriefPath": "roblox-games/mare-essentia/docs/ports/gibraltar.md",
+     "portBriefSha256": "a8431f0272c647bf5c897f2c38d21176e2398bf0ca97379402e1b1a5a2007fc0",
+     "subjectMatch": true,
+     "contentSafe": true,
+     "silhouetteClear": true,
+     "visualQuality": true,
+     "historicalFit": true,
+     "uncertain": false,
+     "frameSha256": [
+      "b208ca3066cb49276d644ca080a564bd540f5dfe77fe26b36f6438325f8b03d1",
+      "069d02fd20ff7a5927ca33cea7b6ad9b0870ac80dcc25085ee5baaaef4262791",
+      "d9490a594c15c2e47d2e024cf514f29e5095a262f6dff5db9d55271719c7a22a"
+     ],
+     "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+     "registrationApproved": true,
+     "nativeRuntimeVerified": false
+    },
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
    {
@@ -38039,7 +38163,7 @@
     "requiredSubjectDetailsMissing": true,
     "sourceProofSha256": "728fc5a509b36461af76c169175a8d58c739e8505b9d67925375cdc6cc286987",
     "portBriefPath": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
-    "portBriefSha256": "48a18a1a262a991161f0bfc21235c6c726989c3e846aeeaa40d43f26a5759fcc",
+    "portBriefSha256": "cf765961a63117f9f89fc7b0bccf813219d8b8d8ad5e7382bf814a1e35be4ec5",
     "modelMembers": [
      {
       "member": "iberia_bld_market_stalls.glb",
@@ -38080,7 +38204,7 @@
     "requiredSubjectDetailsMissing": true,
     "sourceProofSha256": "06062cf4437c3989827f85773f5962e69d9faba8dcac4fa25e38741a89c652b2",
     "portBriefPath": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
-    "portBriefSha256": "48a18a1a262a991161f0bfc21235c6c726989c3e846aeeaa40d43f26a5759fcc",
+    "portBriefSha256": "cf765961a63117f9f89fc7b0bccf813219d8b8d8ad5e7382bf814a1e35be4ec5",
     "modelMembers": [
      {
       "member": "iberia_bld_mill.glb",
@@ -38121,7 +38245,7 @@
     "requiredSubjectDetailsMissing": true,
     "sourceProofSha256": "8aa19a54c91a0930198a629cc411b96523e2f2dd56d4b219aa7986581f5d6026",
     "portBriefPath": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
-    "portBriefSha256": "48a18a1a262a991161f0bfc21235c6c726989c3e846aeeaa40d43f26a5759fcc",
+    "portBriefSha256": "cf765961a63117f9f89fc7b0bccf813219d8b8d8ad5e7382bf814a1e35be4ec5",
     "modelMembers": [
      {
       "member": "iberia_bld_well.glb",
@@ -38162,7 +38286,7 @@
     "requiredSubjectDetailsMissing": true,
     "sourceProofSha256": "d060594ccd35cb78f723279f35994a05e314178442a5ed6a9f6c43b9b5e004f9",
     "portBriefPath": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
-    "portBriefSha256": "48a18a1a262a991161f0bfc21235c6c726989c3e846aeeaa40d43f26a5759fcc",
+    "portBriefSha256": "cf765961a63117f9f89fc7b0bccf813219d8b8d8ad5e7382bf814a1e35be4ec5",
     "modelMembers": [
      {
       "member": "iberia_house_1.glb",
@@ -38203,7 +38327,7 @@
     "requiredSubjectDetailsMissing": true,
     "sourceProofSha256": "5539e1c22c8f9cb9242f5cdba6e073392842bc17d2a2002b353606ecc110d076",
     "portBriefPath": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
-    "portBriefSha256": "48a18a1a262a991161f0bfc21235c6c726989c3e846aeeaa40d43f26a5759fcc",
+    "portBriefSha256": "cf765961a63117f9f89fc7b0bccf813219d8b8d8ad5e7382bf814a1e35be4ec5",
     "modelMembers": [
      {
       "member": "iberia_house_2.glb",
@@ -38244,7 +38368,7 @@
     "requiredSubjectDetailsMissing": true,
     "sourceProofSha256": "7c093e322ba395343a9090a337328c3579aea50e5791be5faf1f3081c774d241",
     "portBriefPath": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
-    "portBriefSha256": "48a18a1a262a991161f0bfc21235c6c726989c3e846aeeaa40d43f26a5759fcc",
+    "portBriefSha256": "cf765961a63117f9f89fc7b0bccf813219d8b8d8ad5e7382bf814a1e35be4ec5",
     "modelMembers": [
      {
       "member": "iberia_house_3.glb",
@@ -38285,7 +38409,7 @@
     "requiredSubjectDetailsMissing": true,
     "sourceProofSha256": "ba8703329a5ab743e74a3f8814b0e9e7084dd494ca0b07b32dec2b5145b107e9",
     "portBriefPath": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
-    "portBriefSha256": "48a18a1a262a991161f0bfc21235c6c726989c3e846aeeaa40d43f26a5759fcc",
+    "portBriefSha256": "cf765961a63117f9f89fc7b0bccf813219d8b8d8ad5e7382bf814a1e35be4ec5",
     "modelMembers": [
      {
       "member": "iberia_plaza_center.glb",
@@ -38326,7 +38450,7 @@
     "requiredSubjectDetailsMissing": true,
     "sourceProofSha256": "0a1eb3cb0f64dfcde93f9c6267df666115d4d393c3ab996e27baeba3e06339e4",
     "portBriefPath": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
-    "portBriefSha256": "48a18a1a262a991161f0bfc21235c6c726989c3e846aeeaa40d43f26a5759fcc",
+    "portBriefSha256": "cf765961a63117f9f89fc7b0bccf813219d8b8d8ad5e7382bf814a1e35be4ec5",
     "modelMembers": [
      {
       "member": "iberia_street_lamp.glb",
@@ -38480,7 +38604,7 @@
    }
   ],
   "lastPreviewRun": {
-   "runId": "48329328824",
+   "runId": "48334429717",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": {
     "runId": "48298610082",
@@ -38529,22 +38653,33 @@
     "nativeRuntimeVerified": false
    },
    "sceneDatasetSources": {
-    "iberia_house_1": "NO_CC0_DATASET_MATCH",
-    "france_house_1": "NO_CC0_DATASET_MATCH",
-    "hanse_house_1": "NO_CC0_DATASET_MATCH"
+    "japan_house_1": "NO_CC0_DATASET_MATCH",
+    "korea_house_1": "NO_CC0_DATASET_MATCH",
+    "italy_house_1": "NO_CC0_DATASET_MATCH"
    },
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,
    "scenePublisherRoleCandidates": 0,
    "downloadAttempts": 2,
    "newOriginalCount": 0,
-   "sourcePreviewState": "BLENDER_PREFLIGHT_RETRY_REQUIRED",
-   "sceneRenderedCount": 0,
-   "renderedCount": 0,
+   "sourcePreviewState": "RENDER_EVIDENCE_ONLY",
+   "sceneRenderedCount": 1,
+   "renderedCount": 2,
    "renderFailures": [],
-   "deferredTextureOriginals": [],
+   "deferredTextureOriginals": [
+    {
+     "name": "hippo",
+     "reason": "SOURCE_PREVIEW_EXTERNAL_OR_MISSING_TEXTURE"
+    }
+   ],
    "registrationApproved": false,
-   "nativeRuntimeVerified": false
+   "nativeRuntimeVerified": false,
+   "sourceVisualObservationState": "FREE_VISION_QUOTA_RETRY_REQUIRED",
+   "visualObservationCount": 1,
+   "sceneVisualObservationCount": 1,
+   "visionRoute": "VERIFIED_FREE",
+   "localVisionState": "MODEL_NOT_CONFIGURED",
+   "derivedPortVisionState": "LOCAL_INFERENCE_RESPONSE_RECEIVED"
   },
   "sourcePreviewState": "NOT_REQUESTED"
  }
