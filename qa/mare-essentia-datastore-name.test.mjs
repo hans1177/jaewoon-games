@@ -4035,11 +4035,16 @@ test('주민 계절 외투와 개별 비옷은 현재 착용 목록을 기준으
   assert.ok(from>=0 && to>from,'기존 상의 교체 책임 구간');
   const cleanup=pose.slice(from,to);
   assert.ok(cleanup.includes('for _, spec in specs do'),'날씨·겨울 선택이 끝난 현재 specs만 사용');
-  assert.ok(cleanup.includes('wanted = spec[1]'),'현재 필요 상의를 기준으로 판정');
+  assert.ok(cleanup.includes('wanted = "R15Asset_" .. spec[1] .. "_UpperTorso"'),'현재 필요 상의를 기준으로 판정');
   assert.ok(!cleanup.includes('if winterCoat then'),'항구 겨울 플래그로 개별 비옷을 제거하는 오류 방지');
-  assert.ok(cleanup.includes('part.Transparency < 0.95'),'숨겨진/투명 상의를 착용 성공으로 오판하지 않음');
-  assert.ok(cleanup.includes('part.LocalTransparencyModifier < 0.95'),'모바일 LOD 숨김 상의를 성공으로 오판하지 않음');
-  assert.ok(cleanup.includes('if visible then'),'실제 보이는 상의가 확인된 뒤만 옛 상의 제거');
+  const readiness=pose.slice(pose.indexOf('local function residentWearableReady'),pose.indexOf('local function residentOuterLayer'));
+  assert.match(readiness,/part.Transparency < 0.95 and part.LocalTransparencyModifier < 0.95/,'실제로 보이는 실물 확인');
+  assert.match(readiness,/if count > 12 then return false end/,'부착 한도를 넘은 복제 셸도 미준비');
+  assert.ok(cleanup.includes('if wanted and residentWearableReady(model:FindFirstChild(wanted)) then'),'실제 보이는 상의 확인 이후만 옛 상의 제거');
+  assert.match(cleanup,/worn.Name ~= wanted and key and residentOuterLayer\(key\)/,'문화권 겉옷과 공용조끼에 같은 정리 규칙 사용');
+  assert.ok(pose.includes('if regionalHeadwear and AssetIds["People/" .. regionalHeadwear] and residentWearableReady(loaded) then'));
+  assert.ok(pose.includes('if AssetIds["People/" .. variant] and residentWearableReady(loaded) then alt = variant end'));
+  assert.match(pose,/model:SetAttribute\("NpcVisibleHairMesh", if wornHair then string.match/);
   assert.ok(!cleanup.includes('male_peasant_body'),'원본 전신복 보존');
   assert.ok(pose.includes('model:GetAttribute("NpcWeatherLayer") == "outer_coat"'),'개별 날씨 외투 선택 보존');
   assert.ok(pose.includes('model.Parent:GetAttribute("PortWinterCoat") == true'),'항구 겨울 외투 선택 보존');
@@ -5958,7 +5963,7 @@ test('등록 문화권 복장 지연 도착은 이미 완성된 주민도 재착
   assert.ok(port.includes('includeCompleted or subject:GetAttribute("NpcAppearanceState") ~= "ready"'));
   assert.ok(port.includes('Pose.applyRegisteredMobOutfit(subject)'));
   assert.ok(port.includes('outfitConn:Disconnect()'));
-  assert.ok(pose.includes('AssetIds["People/" .. alt] and loaded and loaded:IsA("Model")'));
+  assert.ok(pose.includes('AssetIds["People/" .. alt] and residentWearableReady(loaded)'));
 });
 
 // [항해 모바일 회귀] 직접 조종/바람 고리/자동 전환의 책임 소스와 12종 화면 경계를 검사한다.
