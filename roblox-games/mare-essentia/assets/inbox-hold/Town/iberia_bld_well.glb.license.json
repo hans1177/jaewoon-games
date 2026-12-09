@@ -47,11 +47,11 @@
       "license": "CC0-1.0"
     }
   ],
-  "modification": "Adapt registered roofed stone well and flagstone apron: warm pale limestone, ochre paving, terracotta tiles, dark wood; add original textured wooden bucket on apron; retain all source mesh/UV/index data. Ground-center scale to common 4 x 4 x 4 studs. Existing material factors on stone and wood, original bucket color atlas only. No exact historical replica claim.",
-  "sha256": "1bdd8ec4d06025ff03708e2565519a30c3d4f5159b0854c8aa11bb28b6b699f5",
-  "sourceSha256": "1bdd8ec4d06025ff03708e2565519a30c3d4f5159b0854c8aa11bb28b6b699f5",
-  "bytes": 144736,
-  "sourceSizeBytes": 144736,
+  "modification": "Adapt registered roofed stone well and flagstone apron: warm pale limestone, ochre paving, terracotta tiles, dark wood; add original textured wooden bucket on apron; retain all source mesh/UV/index data. Ground-center scale to common 4 x 4 x 4 studs. Existing material factors on stone and wood, original bucket color atlas only. No exact historical replica claim. Material-only partial repair: embedded approved CC0 weathered brown planks for Wood and PavingStones150 for apron slots 5/6; original geometry, UV, nodes, index data and bucket atlas unchanged. No visual approval.",
+  "sha256": "fc50e15ac52daa5df529148c3f3946be6d7d90a80e75edcc9d1b15bf3fede880",
+  "sourceSha256": "fc50e15ac52daa5df529148c3f3946be6d7d90a80e75edcc9d1b15bf3fede880",
+  "bytes": 2915820,
+  "sourceSizeBytes": 2915820,
   "triangles": 4098,
   "sceneTriangles": 4098,
   "staticBounds": {
@@ -95,7 +95,94 @@
   "nativeVisualQa": "UNVERIFIED",
   "validation": "SOURCE_SHA256_AND_REGISTERED_IDS_GLB_ACCESSOR_INDEX_BUFFER_BOUNDS_FINITE_VERTICES_GROUND_CENTER_DIMENSIONS_PNG_HEADER_CHECKED",
   "missingRequiredDetails": [
-    "Well stone/wood/roof lack full-color texture maps and true PBR; bucket original atlas retained. Native visual, local historical fit, wood winch function, collision, mobile QA, universe access recheck and registration pending."
+    "Roof tile, bag, well wall and bucket PBR/full-color texture repair still incomplete; 1024px approved material maps need mobile/visual validation and 512px budget comparison. Native historical fit, winch function, collision, universe permission, visual approval and registration unverified. Existing Dropbox pair requires canonical conflict-safe revision handling."
   ],
-  "sourceGitBlobSha1": "4b045b45bccfcc392e96c36aeef22086b6d1131e"
+  "sourceGitBlobSha1": "70182f382dcbebaf0fa2aba24bab14f3c75f9e12",
+  "materialSourceProvenance": [
+    {
+      "assetKey": "Materials/mat_wood_planks_worn_bc",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wood_planks_worn_bc.jpg",
+      "assetId": "127447931729796",
+      "license": "CC0-1.0",
+      "sha256": "94833feda44e025a9139f7b5723ea84e4f0258d3b54939a79e1013c133085e29",
+      "gitBlobSha1": "7100e67bbb3b0a5290a3338b92386ced7d652457",
+      "originalUrl": "https://polyhaven.com/a/weathered_brown_planks",
+      "map": "bc",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_wood_planks_worn_n",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wood_planks_worn_n.jpg",
+      "assetId": "71440097098133",
+      "license": "CC0-1.0",
+      "sha256": "8d38f02f121c0e58eaedc19cd668faea21381ae3ff4d5332cd90de75e6683393",
+      "gitBlobSha1": "02352fbd1ad1c6c205f11ba49e59e722656ab65d",
+      "originalUrl": "https://polyhaven.com/a/weathered_brown_planks",
+      "map": "n",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_wood_planks_worn_r",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wood_planks_worn_r.jpg",
+      "assetId": "133118986308891",
+      "license": "CC0-1.0",
+      "sha256": "b80c45969d8299ca5f21de969f0269138a5e3e78e51fc911af809683d99c5bc9",
+      "gitBlobSha1": "6e070f53a7dd8c233a10846feceba0e44370a224",
+      "originalUrl": "https://polyhaven.com/a/weathered_brown_planks",
+      "map": "r",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_stone_paving_historic_bc",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_stone_paving_historic_bc.jpg",
+      "assetId": "135621559112020",
+      "license": "CC0-1.0",
+      "sha256": "dc766b466d2ab08b8c7bcbf4c59bd3e2c76dca2076aebe63473d5aab52645e72",
+      "gitBlobSha1": "0069504f04924a24b9b4bd572c80ec255b5598ce",
+      "originalUrl": "https://ambientcg.com/view?id=PavingStones150",
+      "map": "bc",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_stone_paving_historic_n",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_stone_paving_historic_n.jpg",
+      "assetId": "138783316843682",
+      "license": "CC0-1.0",
+      "sha256": "eaf2784c0cfe4c548fdd58bcf75b79d2e5ad9a8529a9b26cdcde121b89e1e106",
+      "gitBlobSha1": "c856c190b6443060f61f3972f3d9c19ed30b8f0c",
+      "originalUrl": "https://ambientcg.com/view?id=PavingStones150",
+      "map": "n",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_stone_paving_historic_r",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_stone_paving_historic_r.jpg",
+      "assetId": "111390493775992",
+      "license": "CC0-1.0",
+      "sha256": "5fdfd003185f766c579a8f62cb2bd1c522800bfe426f73e81d41677f1407d586",
+      "gitBlobSha1": "40daa5ba4edf0539c6b2e6f01d4ecceb73c2f333",
+      "originalUrl": "https://ambientcg.com/view?id=PavingStones150",
+      "map": "r",
+      "resolution": "1024x1024"
+    }
+  ],
+  "materialRepairEvidence": {
+    "previousSha256": "1bdd8ec4d06025ff03708e2565519a30c3d4f5159b0854c8aa11bb28b6b699f5",
+    "previousGitBlobSha1": "4b045b45bccfcc392e96c36aeef22086b6d1131e",
+    "originalBinaryBufferSha256": "857936066df62d610adddf11ce432d2c27360009eb0914e52ce02c08d7b9acf8",
+    "repairedMaterialSlots": [
+      0,
+      5,
+      6
+    ],
+    "fullPbrSlots": 3,
+    "remainingMaterialSlots": [
+      1,
+      2,
+      3,
+      4,
+      7
+    ],
+    "nativeVisualVerified": false
+  }
 }
