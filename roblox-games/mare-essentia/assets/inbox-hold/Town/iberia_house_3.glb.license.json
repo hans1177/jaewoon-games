@@ -57,11 +57,11 @@
       "assetId": "116167422539048"
     }
   ],
-  "modification": "Shared Iberian three-storey affluent residence. Preserve two iron balconies, shutters, pilasters, cornices, entry portico, fenced yard and source texture atlas. Replace four parapets and two roof corner piers by approved red hip roof, retain ceiling slab, extend chimney. Add two clipped hedges (six source clumps) on either side of entry approach, resize and ground-center. No per-port duplicate file. Subsequent material repair: add nondegenerate face-projected UVs to seven previously unmapped shared meshes; embed approved CC0 plaster and weathered wood color, OpenGL normal and roughness maps in three material slots. Preserve original atlas, geometry, transforms and existing color factors. Subsequent yard earth refinement: add approved dry soil diffuse only to yard_earth, with dedicated face-proportional UV tiling; retain previous material maps and all geometry.",
-  "sha256": "408f4e5960327f552a2bbd89b49b5f8207d07ce5f59890ad08dda008acf0ec05",
-  "sourceSha256": "408f4e5960327f552a2bbd89b49b5f8207d07ce5f59890ad08dda008acf0ec05",
-  "bytes": 1505372,
-  "sourceSizeBytes": 1505372,
+  "modification": "Shared Iberian three-storey affluent residence. Preserve two iron balconies, shutters, pilasters, cornices, entry portico, fenced yard and source texture atlas. Replace four parapets and two roof corner piers by approved red hip roof, retain ceiling slab, extend chimney. Add two clipped hedges (six source clumps) on either side of entry approach, resize and ground-center. No per-port duplicate file. Subsequent material repair: add nondegenerate face-projected UVs to seven previously unmapped shared meshes; embed approved CC0 plaster and weathered wood color, OpenGL normal and roughness maps in three material slots. Preserve original atlas, geometry, transforms and existing color factors. Subsequent yard earth refinement: add approved dry soil diffuse only to yard_earth, with dedicated face-proportional UV tiling; retain previous material maps and all geometry. Subsequent path paving refinement: registered CC0 color and roughness on five existing path stones only; dedicated size-proportional UVs; original meshes, normals, palette, binary and transforms preserved. Normal map still pending.",
+  "sha256": "c2293fc91b7daf77da0f0a2aba94c0b63d228f9e447a2d5f1e61bd11c81ef95f",
+  "sourceSha256": "c2293fc91b7daf77da0f0a2aba94c0b63d228f9e447a2d5f1e61bd11c81ef95f",
+  "bytes": 2596528,
+  "sourceSizeBytes": 2596528,
   "triangles": 6548,
   "sceneTriangles": 6548,
   "staticBounds": {
@@ -114,7 +114,7 @@
   "cultureId": "iberia",
   "modelRole": "house_3",
   "stage": 3,
-  "sourceRevision": "5542bfcf7137c6580aef952cd1bce1dae5d1eac9",
+  "sourceRevision": "0a40a19c885953260dd9249e75d32356238288de",
   "sourceUniverseId": "10775310508",
   "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
   "requiredSubjectDetailsMissing": true,
@@ -124,11 +124,12 @@
   "actualRobloxRuntimeVerified": false,
   "gameBindingApproved": false,
   "nativeVisualQa": "UNVERIFIED",
-  "validation": "REGISTERED_SOURCE_PERMISSIONS_SHA256_GLB_ACCESSOR_INDEX_BUFFER_BOUNDS_FINITE_VERTICES_GROUND_CENTER_ROOF_COVERAGE_CHIMNEY_HEIGHT_COMMON_DIMENSIONS_BALCONY_RETENTION_GARDEN_PATH_NONOVERLAP_PNG_HEADERS_CHECKED; APPROVED_SOURCE_MAP_SHA256_AND_NONDEGENERATE_ADDED_UV_AND_ORIGINAL_BINARY_PRESERVATION_CHECKED; APPROVED_YARD_SOIL_COLOR_SHA256_AND_PROPORTIONAL_UV_CHECKED",
+  "validation": "REGISTERED_SOURCE_PERMISSIONS_SHA256_GLB_ACCESSOR_INDEX_BUFFER_BOUNDS_FINITE_VERTICES_GROUND_CENTER_ROOF_COVERAGE_CHIMNEY_HEIGHT_COMMON_DIMENSIONS_BALCONY_RETENTION_GARDEN_PATH_NONOVERLAP_PNG_HEADERS_CHECKED; APPROVED_SOURCE_MAP_SHA256_AND_NONDEGENERATE_ADDED_UV_AND_ORIGINAL_BINARY_PRESERVATION_CHECKED; APPROVED_YARD_SOIL_COLOR_SHA256_AND_PROPORTIONAL_UV_CHECKED; REGISTERED_PAVING_COLOR_ROUGHNESS_SOURCE_SHA256_NONDEGENERATE_PATH_UV_ORIGINAL_BINARY_CHECKED",
   "missingRequiredDetails": [
-    "Full PBR for remaining stone, terracotta, earth (normal/roughness), iron, roof and applicable leaf materials; atlas color quality, texture tiling/orientation, historical fit, roof junctions, collision/access, visual/native mobile QA and registration remain unverified."
+    "Full PBR for remaining stone, terracotta, earth (normal/roughness), iron, roof and applicable leaf materials; atlas color quality, texture tiling/orientation, historical fit, roof junctions, collision/access, visual/native mobile QA and registration remain unverified.",
+    "Path paving color and roughness embedded; normal map and visual suitability unverified. New roof/stone/iron sources remain pending approval."
   ],
-  "sourceGitBlobSha1": "b68eed8cc919114ddefd33ffa45b76bfd0bca7a5",
+  "sourceGitBlobSha1": "74ac9421f4b7acb127c4a4bd63b555df64d8d735",
   "parentCandidate": {
     "repositoryPath": "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_house_3.glb",
     "revision": "5542bfcf7137c6580aef952cd1bce1dae5d1eac9",
@@ -219,6 +220,30 @@
       "originalUrl": "https://polyhaven.com/a/dry_mud_field_001",
       "textureMap": "Color",
       "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_stone_paving_historic_bc",
+      "assetId": "135621559112020",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_stone_paving_historic_bc.jpg",
+      "sha256": "dc766b466d2ab08b8c7bcbf4c59bd3e2c76dca2076aebe63473d5aab52645e72",
+      "gitBlobSha1": "0069504f04924a24b9b4bd572c80ec255b5598ce",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "originalUrl": "https://ambientcg.com/view?id=PavingStones150",
+      "textureMap": "Color",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_stone_paving_historic_r",
+      "assetId": "111390493775992",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_stone_paving_historic_r.jpg",
+      "sha256": "5fdfd003185f766c579a8f62cb2bd1c522800bfe426f73e81d41677f1407d586",
+      "gitBlobSha1": "40daa5ba4edf0539c6b2e6f01d4ecceb73c2f333",
+      "license": "CC0-1.0",
+      "author": "ambientCG",
+      "originalUrl": "https://ambientcg.com/view?id=PavingStones150",
+      "textureMap": "Roughness",
+      "resolution": "1024x1024"
     }
   ],
   "materialRefinement": {
@@ -227,7 +252,8 @@
       5,
       7,
       10,
-      8
+      8,
+      16
     ],
     "uvRepair": [
       {
@@ -300,12 +326,37 @@
       "collapsedUvTrianglesAfter": 0,
       "normalAndRoughnessMaps": "MISSING",
       "visualReview": "UNVERIFIED"
+    },
+    "pathPavingRefinement": {
+      "material": 16,
+      "mesh": "historic_path_paving",
+      "meshIndex": 15,
+      "nodes": 5,
+      "trianglesPerNode": 12,
+      "uvRepeatScale": [
+        2.9176470588235297,
+        0.10300000000000001,
+        0.5907692307692307
+      ],
+      "minimumUvDoubleArea": 0.06084923089632621,
+      "collapsedUvTrianglesAfter": 0,
+      "originalGeometryShared": true,
+      "normalMap": "MISSING",
+      "review": "UNVERIFIED"
     }
   },
   "previousMaterialCandidate": {
     "repositoryPath": "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_house_3.glb",
-    "revision": "cf806d96f138cd6d761faeaecd5beee6b119e993",
-    "sha256": "22dea521099086640ef3d07dff0aecfdeb05c775c94d7bf4d373d26d2afc5d16",
-    "gitBlobSha1": "ba234424cd7c13e50fbee77c36d6e4a2e66f4e68"
-  }
+    "revision": "0a40a19c885953260dd9249e75d32356238288de",
+    "sha256": "408f4e5960327f552a2bbd89b49b5f8207d07ce5f59890ad08dda008acf0ec05",
+    "gitBlobSha1": "b68eed8cc919114ddefd33ffa45b76bfd0bca7a5"
+  },
+  "materialCandidateHistory": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_house_3.glb",
+      "revision": "cf806d96f138cd6d761faeaecd5beee6b119e993",
+      "sha256": "22dea521099086640ef3d07dff0aecfdeb05c775c94d7bf4d373d26d2afc5d16",
+      "gitBlobSha1": "ba234424cd7c13e50fbee77c36d6e4a2e66f4e68"
+    }
+  ]
 }
