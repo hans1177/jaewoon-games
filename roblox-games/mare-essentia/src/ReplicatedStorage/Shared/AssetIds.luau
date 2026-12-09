@@ -1640,6 +1640,7 @@ return {
 	["Town/gate_double_right"] = 86389543387469,
 	["Town/gate_single"] = 73880694721343,
 	["Town/greenhouse-source"] = 85231164891894,
+	["Town/hamburg_landmark_full"] = 124876359019846,
 	["Town/havana_bld_dock_shed"] = 131966874290057,
 	["Town/havana_bld_garden"] = 131864607544294,
 	["Town/havana_bld_granary"] = 95327839270600,
