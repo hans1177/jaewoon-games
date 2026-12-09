@@ -2529,6 +2529,22 @@ test('주민 귀가 안전과 시설 업무 종료 시각을 함께 검증한다
  assert.ok(routes.indexOf('if not ok then clear = false; break end') < routes.indexOf('walker.dailyDetours = plans'),'안전 검사 이전 경로 등록 금지');
 });
 
+// [주민 간격] 집/일터도 시장처럼 기존 예약 및 안전 검사에 포함한다.
+test('Mare resident destinations reserve home and work before accepting another route',()=>{
+ const scene=read('ReplicatedStorage/Shared/PortScene.luau');
+ const routes=scene.slice(scene.indexOf('-- [마을 주민·건축물 간섭]'),scene.indexOf('-- [주민 직업 실물 장비]'));
+ for(const token of ['if existing.home then table.insert(destinationClaims, existing.home) end',
+ 'if existing.morning then table.insert(destinationClaims, existing.morning) end',
+ 'home = dispersedStop(home)','if not worksite then morning = dispersedStop(morning) end',
+ 'if not destinationCrowded(home) and not destinationCrowded(morning)',
+ 'and not destinationCrowded(market) and not destinationCrowded(evening)',
+ 'if (b - a).Magnitude > 4 and not destinationCrowded(a) and not destinationCrowded(b)',
+ 'if walker.home then table.insert(destinationClaims, walker.home) end',
+ 'if walker.morning then table.insert(destinationClaims, walker.morning) end',
+ 'math.abs(d.Y) < 2 and d.X * d.X + d.Z * d.Z < 3.2 * 3.2',
+ 'and not destinationCrowded(candidate.Position) then']) assert.ok(routes.includes(token),token);
+});
+
 // [주민 하루 생활] 유령 인구를 방지하고 구역별 출퇴근과 미개발 녹지를 회귀 검증한다.
 test('항구는 실제 거주민과 시설 근무표를 따르고 추가 소품 없이 원본 풀·관목을 재사용한다',()=>{
  const scene=read('ReplicatedStorage/Shared/PortScene.luau');
