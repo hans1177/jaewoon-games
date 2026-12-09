@@ -1606,6 +1606,7 @@ return {
 	["Town/bench_B"] = 102558093797548,
 	["Town/bread-oven-source"] = 74674537123754,
 	["Town/britain_bld_market_stalls"] = 129941094625800,
+	["Town/britain_bld_mill"] = 111403859202716,
 	["Town/busan_landmark_base"] = 93713407751480,
 	["Town/busan_landmark_full"] = 74666130065456,
 	["Town/busan_palace"] = 89779058720259,
