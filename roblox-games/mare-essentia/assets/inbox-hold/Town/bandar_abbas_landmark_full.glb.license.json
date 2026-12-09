@@ -1,0 +1,1374 @@
+{
+  "schema": 1,
+  "author": "Kenney; Quaternius; Tiny Treats; Tim Steer / The Base Mesh; M3-org conversion; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://opengameart.org/content/lowpoly-medieval-buildings",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "floor_base.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/floor_base.glb",
+      "assetId": "72603219290318",
+      "originalUrl": "https://github.com/TinyTreats-Game-Assets/Tiny-Treats-Homely-House-1.0",
+      "author": "Tiny Treats",
+      "license": "CC0-1.0",
+      "sha256": "af0ff4b7b2f7f66695e7b3c381c44a3904a989bb5a8352fc4eba80f0a15b7219",
+      "gitBlobSha1": "f20fb6727eb545377aa44f844342c48eea246a0b",
+      "placements": [
+        {
+          "part": "entire paved courtyard and prayer hall foundation",
+          "translation": [
+            0,
+            0.8,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            3.6,
+            1.6,
+            4.75
+          ],
+          "sourceRotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -18,
+              0,
+              -19
+            ],
+            "max": [
+              18,
+              0.8,
+              19
+            ]
+          }
+        },
+        {
+          "part": "flat prayer hall roof",
+          "translation": [
+            -2,
+            12.8,
+            10.7
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.54,
+            2,
+            1.85
+          ],
+          "sourceRotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -14.7,
+              11.8,
+              3.299999999999999
+            ],
+            "max": [
+              10.7,
+              12.8,
+              18.1
+            ]
+          }
+        },
+        {
+          "part": "arcade roof deck -1",
+          "translation": [
+            -15.25,
+            9.55,
+            -7.2
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            0.47000000000000003,
+            1.5,
+            2.5
+          ],
+          "sourceRotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -17.6,
+              8.8,
+              -17.2
+            ],
+            "max": [
+              -12.9,
+              9.55,
+              2.8
+            ]
+          }
+        },
+        {
+          "part": "arcade roof deck 1",
+          "translation": [
+            15.25,
+            9.55,
+            -7.2
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            0.47000000000000003,
+            1.5,
+            2.5
+          ],
+          "sourceRotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "bounds": {
+            "min": [
+              12.9,
+              8.8,
+              -17.2
+            ],
+            "max": [
+              17.6,
+              9.55,
+              2.8
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "quaternius_large_square_tower.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/quaternius_large_square_tower.glb",
+      "assetId": "114158949691717",
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "sha256": "927700924cd8b93568d8586e866420ac996d660617e0f6d5bbea3f21fa386ba2",
+      "gitBlobSha1": "f5b8a9d4803dee63157f17570f556038670a38ad",
+      "placements": [
+        {
+          "part": "single square stone minaret",
+          "translation": [
+            14.613898053987514,
+            0.7220980355366606,
+            12.111469361179187
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            4.5814959273822415,
+            10.084396804188895,
+            4.595967084294772
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              11.649999999999999,
+              0.8,
+              8.95
+            ],
+            "max": [
+              17.55,
+              42.8,
+              15.25
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "observatory-dome-source.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/observatory-dome-source.glb",
+      "assetId": "95801711528954",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/dome/dome.glb",
+      "author": "Tim Steer / The Base Mesh; M3-org conversion",
+      "license": "CC0-1.0",
+      "sha256": "549f4d814e9de41896583bd62496a138845ed58dc4c31aa6f8b4d5c1a99792ec",
+      "gitBlobSha1": "a4be7364e5074f13b779950e5e854531a6650091",
+      "placements": [
+        {
+          "part": "central muted turquoise dome",
+          "translation": [
+            -2,
+            12.800000000000002,
+            10.7
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2560.000057220456,
+            2880.0000643730127,
+            2560.000057220456
+          ],
+          "sourceRotation": [
+            -0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -8.4,
+              12.8,
+              4.299999999999999
+            ],
+            "max": [
+              4.4,
+              20,
+              17.1
+            ]
+          }
+        },
+        {
+          "part": "small minaret dome crown",
+          "translation": [
+            14.6,
+            42.8,
+            12.1
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            900.0000201165665,
+            1120.0000250339494,
+            900.0000201165665
+          ],
+          "sourceRotation": [
+            -0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              12.35,
+              42.8,
+              9.85
+            ],
+            "max": [
+              16.85,
+              45.599999999999994,
+              14.35
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "kenney_grey_arch_01.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_grey_arch_01.glb",
+      "assetId": "138841586331957",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "7a47b0bf94b4245b4b20ce537afe4dc26523a1c2c1cbbd27a0de71788232db35",
+      "gitBlobSha1": "8f35962e411373342b8f95564904ae129809cc59",
+      "placements": [
+        {
+          "part": "prayer hall front bay 1",
+          "translation": [
+            1.999999999999969,
+            0.7999999999999998,
+            4.6
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.4,
+            4.999999891627921,
+            2.6666666666666563
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -6,
+              0.8,
+              3.4
+            ],
+            "max": [
+              2,
+              11.8,
+              4.6000000000000005
+            ]
+          }
+        },
+        {
+          "part": "open courtyard arcade -1 0",
+          "translation": [
+            -14.1,
+            0.7999999999999998,
+            -10.400000000000023
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.4,
+            3.636363557547579,
+            2.1333333333333253
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -14.1,
+              0.8,
+              -16.8
+            ],
+            "max": [
+              -12.9,
+              8.8,
+              -10.399999999999999
+            ]
+          }
+        },
+        {
+          "part": "open courtyard arcade -1 1",
+          "translation": [
+            -14.1,
+            0.7999999999999998,
+            -4.000000000000023
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.4,
+            3.636363557547579,
+            2.1333333333333253
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -14.1,
+              0.8,
+              -10.399999999999999
+            ],
+            "max": [
+              -12.9,
+              8.8,
+              -3.999999999999999
+            ]
+          }
+        },
+        {
+          "part": "open courtyard arcade -1 2",
+          "translation": [
+            -14.1,
+            0.7999999999999998,
+            2.399999999999977
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.4,
+            3.636363557547579,
+            2.1333333333333253
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -14.1,
+              0.8,
+              -3.999999999999999
+            ],
+            "max": [
+              -12.9,
+              8.8,
+              2.4000000000000012
+            ]
+          }
+        },
+        {
+          "part": "open courtyard arcade 1 0",
+          "translation": [
+            12.9,
+            0.7999999999999998,
+            -10.400000000000023
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.4,
+            3.636363557547579,
+            2.1333333333333253
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              12.9,
+              0.8,
+              -16.8
+            ],
+            "max": [
+              14.1,
+              8.8,
+              -10.399999999999999
+            ]
+          }
+        },
+        {
+          "part": "open courtyard arcade 1 1",
+          "translation": [
+            12.9,
+            0.7999999999999998,
+            -4.000000000000023
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.4,
+            3.636363557547579,
+            2.1333333333333253
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              12.9,
+              0.8,
+              -10.399999999999999
+            ],
+            "max": [
+              14.1,
+              8.8,
+              -3.999999999999999
+            ]
+          }
+        },
+        {
+          "part": "open courtyard arcade 1 2",
+          "translation": [
+            12.9,
+            0.7999999999999998,
+            2.399999999999977
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.4,
+            3.636363557547579,
+            2.1333333333333253
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              12.9,
+              0.8,
+              -3.999999999999999
+            ],
+            "max": [
+              14.1,
+              8.8,
+              2.4000000000000012
+            ]
+          }
+        },
+        {
+          "part": "central courtyard entrance",
+          "translation": [
+            3.5999999999999726,
+            0.7999999999999998,
+            -16.525000000000002
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.3,
+            3.636363557547579,
+            2.399999999999991
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -3.6,
+              0.8,
+              -17.675
+            ],
+            "max": [
+              3.6,
+              8.8,
+              -16.525000000000002
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "kenney_grey_wall_01.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_grey_wall_01.glb",
+      "assetId": "105429716294792",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "80f02dd08c88395cb8af2d28b5719c815cd8ae011e72bc136fe2c650ca824b2e",
+      "gitBlobSha1": "572f05119437287f370beaea56a0926484120d78",
+      "placements": [
+        {
+          "part": "prayer hall rear bay 0",
+          "translation": [
+            -6,
+            0.7999999999999998,
+            18
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.4,
+            4.999999891627921,
+            2.6666666666666665
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -14,
+              0.8,
+              16.799999999999997
+            ],
+            "max": [
+              -6,
+              11.8,
+              18
+            ]
+          }
+        },
+        {
+          "part": "prayer hall rear bay 1",
+          "translation": [
+            2,
+            0.7999999999999998,
+            18
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.4,
+            4.999999891627921,
+            2.6666666666666665
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -6,
+              0.8,
+              16.799999999999997
+            ],
+            "max": [
+              2,
+              11.8,
+              18
+            ]
+          }
+        },
+        {
+          "part": "prayer hall rear bay 2",
+          "translation": [
+            10,
+            0.7999999999999998,
+            18
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.4,
+            4.999999891627921,
+            2.6666666666666665
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              2,
+              0.8,
+              16.799999999999997
+            ],
+            "max": [
+              10,
+              11.8,
+              18
+            ]
+          }
+        },
+        {
+          "part": "outer courtyard arcade enclosure -1 0",
+          "translation": [
+            -17.5,
+            0.7999999999999998,
+            -10.399999999999999
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2,
+            3.636363557547579,
+            2.1333333333333333
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -17.5,
+              0.8,
+              -16.8
+            ],
+            "max": [
+              -16.5,
+              8.8,
+              -10.399999999999999
+            ]
+          }
+        },
+        {
+          "part": "outer courtyard arcade enclosure -1 1",
+          "translation": [
+            -17.5,
+            0.7999999999999998,
+            -3.999999999999999
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2,
+            3.636363557547579,
+            2.1333333333333333
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -17.5,
+              0.8,
+              -10.399999999999999
+            ],
+            "max": [
+              -16.5,
+              8.8,
+              -3.999999999999999
+            ]
+          }
+        },
+        {
+          "part": "outer courtyard arcade enclosure -1 2",
+          "translation": [
+            -17.5,
+            0.7999999999999998,
+            2.4000000000000012
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2,
+            3.636363557547579,
+            2.1333333333333333
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -17.5,
+              0.8,
+              -3.999999999999999
+            ],
+            "max": [
+              -16.5,
+              8.8,
+              2.4000000000000012
+            ]
+          }
+        },
+        {
+          "part": "outer courtyard arcade enclosure 1 0",
+          "translation": [
+            16.5,
+            0.7999999999999998,
+            -10.399999999999999
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2,
+            3.636363557547579,
+            2.1333333333333333
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              16.5,
+              0.8,
+              -16.8
+            ],
+            "max": [
+              17.5,
+              8.8,
+              -10.399999999999999
+            ]
+          }
+        },
+        {
+          "part": "outer courtyard arcade enclosure 1 1",
+          "translation": [
+            16.5,
+            0.7999999999999998,
+            -3.999999999999999
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2,
+            3.636363557547579,
+            2.1333333333333333
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              16.5,
+              0.8,
+              -10.399999999999999
+            ],
+            "max": [
+              17.5,
+              8.8,
+              -3.999999999999999
+            ]
+          }
+        },
+        {
+          "part": "outer courtyard arcade enclosure 1 2",
+          "translation": [
+            16.5,
+            0.7999999999999998,
+            2.4000000000000012
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2,
+            3.636363557547579,
+            2.1333333333333333
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              16.5,
+              0.8,
+              -3.999999999999999
+            ],
+            "max": [
+              17.5,
+              8.8,
+              2.4000000000000012
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "kenney_grey_window_round_long_01.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_grey_window_round_long_01.glb",
+      "assetId": "102140679615086",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "ef29ac19ebd604c52af9df400c8ac594d94e4dae4150c87c97c707676f5888cf",
+      "gitBlobSha1": "37d58e7e452c9718befab669dc83675ababf746f",
+      "placements": [
+        {
+          "part": "prayer hall front bay 0",
+          "translation": [
+            -6,
+            0.7999999999999998,
+            4.6
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.4,
+            4.999999891627921,
+            2.6666666666666665
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -14,
+              0.8,
+              3.4
+            ],
+            "max": [
+              -6,
+              11.8,
+              4.6000000000000005
+            ]
+          }
+        },
+        {
+          "part": "prayer hall front bay 2",
+          "translation": [
+            10,
+            0.7999999999999998,
+            4.6
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.4,
+            4.999999891627921,
+            2.6666666666666665
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              2,
+              0.8,
+              3.4
+            ],
+            "max": [
+              10,
+              11.8,
+              4.6000000000000005
+            ]
+          }
+        },
+        {
+          "part": "prayer hall side window -1 0",
+          "translation": [
+            -14.5,
+            0.7999999999999998,
+            10.7
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.4,
+            4.999999891627921,
+            2.1999999999999997
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -14.5,
+              0.8,
+              4.1000000000000005
+            ],
+            "max": [
+              -13.3,
+              11.8,
+              10.7
+            ]
+          }
+        },
+        {
+          "part": "prayer hall side window -1 1",
+          "translation": [
+            -14.5,
+            0.7999999999999998,
+            17.3
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.4,
+            4.999999891627921,
+            2.1999999999999997
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -14.5,
+              0.8,
+              10.7
+            ],
+            "max": [
+              -13.3,
+              11.8,
+              17.3
+            ]
+          }
+        },
+        {
+          "part": "prayer hall side window 1 0",
+          "translation": [
+            9.3,
+            0.7999999999999998,
+            10.7
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.4,
+            4.999999891627921,
+            2.1999999999999997
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              9.3,
+              0.8,
+              4.1000000000000005
+            ],
+            "max": [
+              10.5,
+              11.8,
+              10.7
+            ]
+          }
+        },
+        {
+          "part": "prayer hall side window 1 1",
+          "translation": [
+            9.3,
+            0.7999999999999998,
+            17.3
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.4,
+            4.999999891627921,
+            2.1999999999999997
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              9.3,
+              0.8,
+              10.7
+            ],
+            "max": [
+              10.5,
+              11.8,
+              17.3
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "kenney_grey_border_wall_01.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_grey_border_wall_01.glb",
+      "assetId": "74523717514165",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "cff6ef03d2694d30c3427da053134d909b034d35947a40cd827c5581c2b30863",
+      "gitBlobSha1": "4785f9ea6fe3a9c3266ffaf38fdc55be59ea63a0",
+      "placements": [
+        {
+          "part": "courtyard entrance flank -1",
+          "translation": [
+            -3.5999999999999996,
+            0.7999999999999998,
+            -16.55
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.2,
+            3.636363557547579,
+            4.3999999999999995
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -16.799999999999997,
+              0.8,
+              -17.650000000000002
+            ],
+            "max": [
+              -3.5999999999999996,
+              8.8,
+              -16.55
+            ]
+          }
+        },
+        {
+          "part": "courtyard entrance flank 1",
+          "translation": [
+            16.799999999999997,
+            0.7999999999999998,
+            -16.55
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.2,
+            3.636363557547579,
+            4.3999999999999995
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              3.5999999999999996,
+              0.8,
+              -17.650000000000002
+            ],
+            "max": [
+              16.799999999999997,
+              8.8,
+              -16.55
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "fountain-square.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/fountain-square.glb",
+      "assetId": "99028822061302",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "819164b532b27eb0d4a51aa596e3c3d86138a0046337104825e4d7dcafc53338",
+      "gitBlobSha1": "88a3adbeb7509baa0b81068d25ad305cb03de225",
+      "placements": [
+        {
+          "part": "original square courtyard ablution fountain",
+          "translation": [
+            0,
+            0.8000000000000002,
+            -7.2
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.4,
+            3.405096537391896,
+            2.4
+          ],
+          "sourceRotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -2.4,
+              0.8,
+              -9.6
+            ],
+            "max": [
+              2.4,
+              2.35,
+              -4.800000000000001
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "modification": "Representative mosque with one square minaret, rear prayer hall, central dome, open courtyard and side arcades, original square fountain including water mesh and source texture. Reuse approved source geometry and UVs; adjust material factors.",
+  "sha256": "eb5bbdc6235c4fc94836d5676154cb024d12c617ba9cb7311404f0e94ff76baa",
+  "sourceSha256": "eb5bbdc6235c4fc94836d5676154cb024d12c617ba9cb7311404f0e94ff76baa",
+  "bytes": 112800,
+  "sourceSizeBytes": 112800,
+  "triangles": 3526,
+  "sceneTriangles": 3526,
+  "portId": "bandar_abbas",
+  "modelRole": "landmark_full",
+  "stage": 4,
+  "sourceRevision": "4235fe73dafeb6d54d060be17fe611445fc3d825",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "INBOX_HOLD_PENDING_REQUIRED_SUBJECT_DETAILS",
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Bandar Abbas period-specific Persian Gulf architectural details, minaret crown profile and tile decoration",
+    "Courtyard entry and arcade joins, actual traversal and fountain water rendering",
+    "PBR maps, Studio visual inspection, collision, mobile performance, registration"
+  ],
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "staticBounds": {
+    "min": [
+      -18,
+      0,
+      -19
+    ],
+    "max": [
+      18,
+      45.599999999999994,
+      19
+    ]
+  },
+  "validation": {
+    "sourceRegistryRights": true,
+    "sourceSha256Computed": true,
+    "sourcePrimitiveIndices": true,
+    "glbHeaderAndBufferLengths": true,
+    "sceneTriangleBudget": true,
+    "courtyardFountainBounds": true,
+    "visualReview": "PENDING"
+  },
+  "sourceGitBlobSha1": "9c46deac48dc9cdae0a1aadd4dcc0920522b46e7"
+}
