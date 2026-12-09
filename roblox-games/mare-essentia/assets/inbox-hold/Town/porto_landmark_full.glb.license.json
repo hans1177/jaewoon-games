@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "author": "Kenney; Quaternius; Jaewoon Games (architectural adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_temple.glb",
+      "sha256": "9fa94afb17d8d05e75ef6a494792e8351939162f7ce7914bdb368af8a5e68aaf",
+      "gitBlobSha1": "9ce4fe1e64253022f9a68c2295eeb53f841be503",
+      "assetId": "107257577693683",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney; Quaternius; Jaewoon Games",
+      "license": "CC0-1.0",
+      "provenanceFile": "roblox-games/mare-essentia/assets/town/veracruz_bld_temple.glb.license.json"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_roof_point_red_01.glb",
+      "sha256": "4c6c541235cfbc6de6e9289b87392dabad8d6642b7d909c91ced0fc8e7f3dd87",
+      "gitBlobSha1": "1a39c72cf9de8b4171706f14b0a6dfc46e00f960",
+      "assetId": "125101959526203",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Porto stage-four cathedral representative candidate, not a historical replica: preserve registered stone church nave, eight side shutters, entry columns and steps; duplicate complete existing bell tower at opposite flank, heighten both 18 percent above slab; remove four parapets from active scene and add rear nave terracotta hipped roof behind towers. Cool pale stone tint. Ground-centered pivot. Original UVs and buffers preserved.",
+  "sha256": "7ffb0207ea0a1384df508e3da5a68a899562a2cd9687f09bf0823b3b3b55185a",
+  "sourceSha256": "7ffb0207ea0a1384df508e3da5a68a899562a2cd9687f09bf0823b3b3b55185a",
+  "sourceGitBlobSha1": "aeaf39437ffeacf772cca9bb375ad0beb54230dc",
+  "bytes": 852756,
+  "sourceSizeBytes": 852756,
+  "triangles": 6526,
+  "sceneTriangles": 6526,
+  "staticBounds": {
+    "min": [
+      -9.400000147721318,
+      0,
+      -14.075
+    ],
+    "max": [
+      9.400000147721318,
+      25.491000095367433,
+      14.075
+    ]
+  },
+  "portId": "porto",
+  "modelRole": "landmark_full",
+  "stage": 4,
+  "sourceRevision": "dace32b06c675b5a1b4a240f4e9757b2c7871dae",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "historicalReplicaClaim": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "nativeVisualQa": "UNVERIFIED",
+  "validation": "SOURCE_SHA256_REGISTRY_PERMISSION_GLB_BUFFER_ACCESSOR_INDEX_FINITE_POSITION_GROUND_PIVOT_TWIN_TOWER_NONOVERLAP_ROOF_SLAB_AABB_CONTACT_CHECKED",
+  "missingRequiredDetails": [
+    "Porto historical architectural fit, granite texture, azulejo, actual roof junctions, tower support and access, bell motion, inherited degenerate faces, PBR, native/mobile visual QA and registration."
+  ]
+}
