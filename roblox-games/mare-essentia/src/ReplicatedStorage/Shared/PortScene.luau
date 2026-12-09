@@ -5931,13 +5931,27 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								landUse = "garden"
 							end
 						end
-						if AssetIds[spec[1] .. "/" .. spec[2]] then
+						local gardenKey = info.portId .. "_bld_garden"
+						local nativeGarden = agricultural and quarter ~= "edge" and landUse ~= "fallow"
+							and not folder:GetAttribute("CityPortAppliedGarden")
+							and key == REGION[info.portId] and AssetIds["Town/" .. gardenKey]
+						if nativeGarden or AssetIds[spec[1] .. "/" .. spec[2]] then
 							local at = Vector3.new(x, 0, z0)
-							local model = importedModel(folder, spec[1], spec[2], at,
-								spec[3] * plotRng:NextNumber(0.91, 1.09), false)
+							local naturalScale = spec[3] * plotRng:NextNumber(0.91, 1.09)
+							local model = if nativeGarden then importedModel(folder, "Town", gardenKey, at, half, false) else nil
+							local gardenPlaced = model ~= nil
+							if not model and AssetIds[spec[1] .. "/" .. spec[2]] then
+								model = importedModel(folder, spec[1], spec[2], at, naturalScale, false)
+							end
 							if model then
 								rotateAround(model, at, plotRng:NextNumber(-math.pi, math.pi))
-								model.Name = "Undeveloped_" .. spec[2]
+								if gardenPlaced then
+									model.Name = "PortRegisteredGarden"
+									landUse = "garden"
+									folder:SetAttribute("CityPortAppliedGarden", gardenKey)
+								else
+									model.Name = "Undeveloped_" .. spec[2]
+								end
 								model:SetAttribute("BuildPlotId", plotId)
 								model:SetAttribute("BuildType", "house")
 								model:SetAttribute("BuildPhase", 0)
@@ -7796,6 +7810,19 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		end
 		-- [런던 조선항] 기존 등록 밧줄 소품을 원자재 필지에 놓고 전용 공장으로 위장하지 않는다.
 		if lay.freight and lay.shipyardBuilt then
+			local ropewalkKey = info.portId .. "_bld_ropewalk"
+			if lvl >= 3 and culture == REGION[info.portId] and AssetIds["Town/" .. ropewalkKey] then
+				-- 자재 필지 안쪽, 창고 반대편. 출입항 구역과 자재 통로는 그대로 둔다.
+				local bounds = PortBuildings.HarborPlotBounds.freight
+				local ropewalk = one("Town", ropewalkKey, 12, bounds.x - 9, 0, lay.freightZ + 12, true)
+				if ropewalk then
+					ropewalk.Name = "PortRopewalk"
+					ropewalk:SetAttribute("HarborPlot", "freight")
+					ropewalk:SetAttribute("BuildAuthority", "VISUAL_ONLY")
+					folder:SetAttribute("CityPortAppliedRopewalk", ropewalkKey)
+				end
+			end
+			-- 기존 밧줄 소품은 건물 연결과 별도로 보존한다.
 			local ropeSource = info.portId .. "-rope-twist-02-source"
 			local rope = if RunService:IsStudio() and AssetIds["Town/" .. ropeSource]
 				then one("Town", ropeSource, 3, -4, 0, lay.freightZ - 12) else nil
@@ -7935,23 +7962,24 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		end
 		info.refreshRegionalHarborWorkers(info.sim)
 		if lay.fort then
-			-- [런던 해안 망루] 실제 자산 번호가 등록된 경우만 승인된 해안 감시탑으로 대체한다.
-			local londonTower = info.portId == "london" and AssetIds["Town/london_bld_watchtower"] ~= nil
-			one(if londonTower then "Town" else "Naval",
-				if londonTower then "london_bld_watchtower" else "tower-watch", 12, 6, 0, lay.fortZ, true)
-			-- [런던 4단계 해안 방벽] 승인된 석벽+포대 실물에 대포가 포함되므로 중복 장식을 막는다.
-			local londonFortWall = if info.portId == "london" and lvl >= 4
-				and AssetIds["Town/london_bld_fort_wall"] then "london_bld_fort_wall" else nil
-			if londonFortWall then
-				local wall = one("Town", londonFortWall, 24, 14, 0, lay.fortZ, true)
-				if wall then
-					wall.Name = "LondonHarborFortWall"
-					wall:SetAttribute("HarborPlot", "defense")
-					wall:SetAttribute("BuildAuthority", "VISUAL_ONLY")
-				end
+			local sameCulture = culture == REGION[info.portId]
+			local watchtower = info.portId .. "_bld_watchtower"
+			local function placeWatchtower(z)
+				local model = if sameCulture and lvl >= 2 and AssetIds["Town/" .. watchtower]
+					then one("Town", watchtower, 12, 6, 0, z, true) else nil
+				return model or one("Naval", "tower-watch", 12, 6, 0, z, true)
+			end
+			placeWatchtower(lay.fortZ)
+			local wallKey = info.portId .. "_bld_fort_wall"
+			local wall = if sameCulture and lvl >= 4 and AssetIds["Town/" .. wallKey]
+				then one("Town", wallKey, 24, 14, 0, lay.fortZ, true) else nil
+			if wall then
+				wall.Name = if info.portId == "london" then "LondonHarborFortWall" else "PortHarborFortWall"
+				wall:SetAttribute("HarborPlot", "defense")
+				wall:SetAttribute("BuildAuthority", "VISUAL_ONLY")
 			end
 			if lvl >= 3 then
-				if not londonFortWall then
+				if not wall then
 					for _, offset in { -9, 9 } do
 						one("Naval", "cannon", 3.4, 14, 0, lay.fortZ + offset)
 					end
@@ -7959,9 +7987,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				one("Castle", "flag-banner-long", 9, 2, 0, lay.fortZ)
 			end
 			if lvl >= 5 then
-				one(if londonTower then "Town" else "Naval",
-					if londonTower then "london_bld_watchtower" else "tower-watch", 12, 6, 0,
-					lay.fortZ + (if lay.fortZ > 0 then 1 else -1) * (PortBuildings.HarborPlotBounds.defense.halfZ - 7), true)
+				placeWatchtower(lay.fortZ + (if lay.fortZ > 0 then 1 else -1) * (PortBuildings.HarborPlotBounds.defense.halfZ - 7))
 			end
 		end
 	end
@@ -9666,13 +9692,11 @@ function PortScene.build(info, onFacility)
 				or facilityKind == "diplomacy") then 4 else 3
 			local originalFacility = if facilityKind then info.portId .. "_" .. facilityKind .. "_"
 				.. tostring(if facilityTier >= 5 then 3 elseif facilityTier >= secondExterior then 2 else 1) else nil
-			if info.portId == "london" then
-				if f.tab == "codex" then
-					originalFacility = "london_bld_library"
-				elseif f.tab == "tech" and originalFacility == "london_scholar_3"
-					and not AssetIds["Town/" .. originalFacility] then
-					originalFacility = "london_scholar_2"
-				end
+			if f.tab == "codex" and (info.portId == "london" or facilityTier >= 4) then
+				originalFacility = info.portId .. "_bld_library"
+			elseif info.portId == "london" and f.tab == "tech" and originalFacility == "london_scholar_3"
+				and not AssetIds["Town/" .. originalFacility] then
+				originalFacility = "london_scholar_2"
 			end
 			if originalFacility then
 				folder:SetAttribute("CityPortExpectedFacility_" .. f.tab, originalFacility)
@@ -10103,14 +10127,26 @@ function PortScene.build(info, onFacility)
 			local yardLevel = info.development and tonumber(info.development.level) or sceneLevel
 			local yardTier = if yardLevel >= 5 then 3 elseif yardLevel >= 3 then 2 else 1
 			local yardAsset = info.portId .. "_yard_" .. yardTier
-			local yard = if AssetIds["Town/" .. yardAsset]
-				then importedModel(folder, "Town", yardAsset, shedAt, 18 + yardTier * 2, true) else nil
-			if yard then
-				yard.Name = if info.portId == "london" then "LondonShipyard" else "PortShipyard"
-				if info.portId == "london" then rotateAround(yard, shedAt, math.pi) end
-				shed = yard:FindFirstChildWhichIsA("BasePart", true)
-				folder:SetAttribute("CityPortAppliedFacility_yard", yardAsset)
-			else
+			folder:SetAttribute("CityPortExpectedFacility_yard", yardAsset)
+			-- Keep the highest usable same-port model that has already unlocked.
+			for exterior = yardTier, 1, -1 do
+				local key = info.portId .. "_yard_" .. exterior
+				if not AssetIds["Town/" .. key] then continue end
+				local yard = importedModel(folder, "Town", key, shedAt, 18 + exterior * 2, true)
+				if yard then
+					shed = yard:FindFirstChildWhichIsA("BasePart", true)
+					if not shed then
+						yard:Destroy()
+						continue
+					end
+					yard.Name = if info.portId == "london" then "LondonShipyard" else "PortShipyard"
+					if info.portId == "london" then rotateAround(yard, shedAt, math.pi) end
+					folder:SetAttribute("CityPortAppliedFacility_yard", key)
+					folder:SetAttribute("CityPortAppliedFacilityTier_yard", exterior)
+					break
+				end
+			end
+			if folder:GetAttribute("CityPortAppliedFacility_yard") ~= yardAsset then
 				folder:SetAttribute("CityPortMissingFacility_yard", yardAsset)
 			end
 		end
@@ -10187,13 +10223,14 @@ function PortScene.build(info, onFacility)
 		local originalCourt
 		-- 지시서의 전용 관저 슬롯은 등록과 모델 로드가 확인된 뒤에만 사용한다.
 		local courtAsset = info.portId .. "_palace"
-		if (info.portId == "busan" or info.portId == "london")
+		if (info.portId == "busan" or info.portId == "london" or palaceTier >= 5)
 			and culture == REGION[info.portId] and AssetIds["Town/" .. courtAsset] then
 			local at = Vector3.new(px, 0, 0)
 			originalCourt = importedModel(folder, "Town", courtAsset, at, 80, true)
 			if originalCourt then
 				if info.portId == "london" then courtStyle = "튜더 왕궁" end
-				originalCourt.Name = if info.portId == "busan" then "BusanMagistrateCourt" else "LondonTudorPalace"
+				originalCourt.Name = if info.portId == "busan" then "BusanMagistrateCourt"
+					elseif info.portId == "london" then "LondonTudorPalace" else "PortGovernorCourt"
 				rotateAround(originalCourt, at, -math.pi / 2)
 				local bounds, extent = originalCourt:GetBoundingBox()
 				local halfX = (math.abs(bounds.RightVector.X) * extent.X
