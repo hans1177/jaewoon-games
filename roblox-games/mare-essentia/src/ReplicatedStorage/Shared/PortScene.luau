@@ -1295,8 +1295,16 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 		then "london_house_mansion"
 		elseif scenePortId == "london" and residenceLevel >= 3 and seed % 7 == 3
 		then "london_house_merchant" else nil
+	-- Registered district-specific huts and row houses reuse existing housing plots.
+	-- Keep London's bespoke distribution; other ports use their own exact registered key.
+	local portResidence = if scenePortId and scenePortId ~= "london" and currentKey == REGION[scenePortId] then
+		(if residenceLevel == 1 and originalHouseTier == 1 and seed % 7 == 2 then scenePortId .. "_bld_hut"
+			elseif residenceLevel >= 2 and residenceLevel < 4 and originalHouseTier < 3
+				and (floors or 1) == 2 and seed % 5 == 1 then scenePortId .. "_bld_house_row" else nil)
+		else nil
 	local selectedHouse = if londonEstate and AssetIds["Town/" .. londonEstate] then londonEstate
 		elseif londonResidence and AssetIds["Town/" .. londonResidence] then londonResidence
+		elseif portResidence and AssetIds["Town/" .. portResidence] then portResidence
 		elseif originalHouse and AssetIds["Town/" .. originalHouse] then originalHouse else nil
 	-- 실시간 교체는 기존 선택 규칙의 승인 원본만 허용하며 미입고/동일 원본이면 현 주택을 유지한다.
 	if currentOriginal ~= nil and (not selectedHouse or selectedHouse == currentOriginal) then return nil end
@@ -1310,6 +1318,16 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 		end
 	end
 	if currentOriginal ~= nil then return nil end
+	if selectedHouse == portResidence and originalHouse and originalHouse ~= selectedHouse
+		and AssetIds["Town/" .. originalHouse] then
+		local fallback = importedModel(parent, "Town", originalHouse, pos,
+			math.max(w, d) * variation * HOUSE_SCALE, true)
+		if fallback then
+			fallback.Name = "HarborHouse"
+			fallback:SetAttribute("PortOriginalHouse", originalHouse)
+			return fallback:FindFirstChildWhichIsA("BasePart", true), originalHouseTier, originalHouse
+		end
+	end
 	-- [항구별 건축] 런던·루앙에만 등록된 16~18세기 유럽 완성형 주택을 사용. 다른 문화권에는 혼용하지 않는다.
 	if scenePortId == "london" or scenePortId == "rouen" then
 		local variants = if scenePortId == "london"
@@ -5913,13 +5931,27 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								landUse = "garden"
 							end
 						end
-						if AssetIds[spec[1] .. "/" .. spec[2]] then
+						local gardenKey = info.portId .. "_bld_garden"
+						local nativeGarden = agricultural and quarter ~= "edge" and landUse ~= "fallow"
+							and not folder:GetAttribute("CityPortAppliedGarden")
+							and key == REGION[info.portId] and AssetIds["Town/" .. gardenKey]
+						if nativeGarden or AssetIds[spec[1] .. "/" .. spec[2]] then
 							local at = Vector3.new(x, 0, z0)
-							local model = importedModel(folder, spec[1], spec[2], at,
-								spec[3] * plotRng:NextNumber(0.91, 1.09), false)
+							local naturalScale = spec[3] * plotRng:NextNumber(0.91, 1.09)
+							local model = if nativeGarden then importedModel(folder, "Town", gardenKey, at, half, false) else nil
+							local gardenPlaced = model ~= nil
+							if not model and AssetIds[spec[1] .. "/" .. spec[2]] then
+								model = importedModel(folder, spec[1], spec[2], at, naturalScale, false)
+							end
 							if model then
 								rotateAround(model, at, plotRng:NextNumber(-math.pi, math.pi))
-								model.Name = "Undeveloped_" .. spec[2]
+								if gardenPlaced then
+									model.Name = "PortRegisteredGarden"
+									landUse = "garden"
+									folder:SetAttribute("CityPortAppliedGarden", gardenKey)
+								else
+									model.Name = "Undeveloped_" .. spec[2]
+								end
 								model:SetAttribute("BuildPlotId", plotId)
 								model:SetAttribute("BuildType", "house")
 								model:SetAttribute("BuildPhase", 0)
