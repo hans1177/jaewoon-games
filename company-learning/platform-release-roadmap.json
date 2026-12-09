@@ -23299,6 +23299,37 @@
         "assets/shared/humanoid-traveler-actions.glb",
         "assets/shared/humanoid-traveler.glb"
       ],
+      "ownerOriginalProductionException": {
+        "authority": "OWNER_DIRECTIVE_2026-12-09",
+        "status": "PROPOSED_PENDING_EXISTING_POLICY_REVIEW_AND_EXECUTABLE_CONSUMER_SYNC",
+        "requestedScope": "ALL_ASSET_CATEGORIES_ALL_GAMES_AND_SHARED_LIBRARIES",
+        "requestedIndependentOriginalProductionAllowed": true,
+        "activationAllowed": false,
+        "sourceClass": "VERIFIED_PROJECT_ORIGINAL",
+        "externalAssetCc0RequirementsPreserved": true,
+        "practiceArtifactsRemainNonProduction": true,
+        "primitiveOrLowQualitySubstitutesForbidden": true,
+        "requiredEvidence": [
+          "EXACT_OWNER_AUTHORIZED_PRODUCTION_SCOPE",
+          "TRUTHFUL_CREATOR_AND_CREATION_PROVENANCE",
+          "ORIGINAL_AND_DERIVED_SHA256",
+          "RIGHTS_AND_NO_UNAUTHORIZED_EXTERNAL_MATERIAL",
+          "EXISTING_SECURITY_AND_CATEGORY_SPECIFIC_QA",
+          "EXISTING_NATIVE_IMPORT_PERMISSION_AND_RUNTIME_VISUAL_MOBILE_QA_BEFORE_PRODUCTION_BINDING"
+        ],
+        "freeProductionOnly": true,
+        "existingProductionAndRegistrationPipelineOnly": true,
+        "existingAssetIdsAndGameSaveBalancePreserved": true,
+        "lockedDevelopmentSequenceUnchanged": true,
+        "requiredBeforeActivation": [
+          "UPDATE_EXISTING_ASSET_ACQUISITION_AND_PRODUCTION_SELECTION",
+          "UPDATE_EXISTING_REGISTRATION_AND_UPLOAD_SOURCE_GATES",
+          "UPDATE_EXISTING_CONTRACT_TESTS_WITH_POSITIVE_AND_NEGATIVE_CASES",
+          "AUTHORIZED_CENTRAL_POLICY_REVIEW",
+          "EXACT_CANDIDATE_CI_PASS"
+        ],
+        "noPolicyOrRuntimeBypass": true
+      },
       "ownerOriginalMusicException": {
         "authority": "OWNER_DIRECTIVE_2026-11-12",
         "scope": "roblox-games/mare-essentia/audio/out/music_region_w_africa.ogg",

@@ -382,6 +382,9 @@ for kind in sorted(d for d in os.listdir(inbox) if os.path.isdir(os.path.join(in
                 elif not str(m.get("source", "")).startswith("http") and m.get("license") != "PROJECT_ORIGINAL_ART": why = "출처 URL 없음"
                 elif not m.get("author"): why = "제작자(author) 없음"
         h = sha(p)
+        # [독립 제작 원본] 기존 주민 예외와 별개로 중앙 승인 및 실제 검수 전에는 승격하지 않는다.
+        if not why and m.get("source") == "owner-directed-original-production":
+            why = "MODEL_PROJECT_ORIGINAL_TRUSTED_REVIEW_REQUIRED"
         # [오너 자체 외형] 복장·헤어·착용 장신구만 자체 원본 예외로 승격한다.
         if not why and m.get("source") == "owner-directed-original-resident-appearance":
             if (os.path.basename(os.path.normpath(root)) != "mare-essentia" or kind != "People"

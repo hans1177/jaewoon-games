@@ -6010,6 +6010,19 @@ export function buildVibeAssetProductionPlan({
   // 외부 오픈소스 알고리즘과 DCC 도구는 현재 그래픽 제작 단계의 검증 대상 입력이다.
   // 기존 중앙 승인 범위/상세 게임 설계/공용 에셋 원장 기반이며 실행·다운로드·게임 수정은 하지 않는다.
   const currentRoadmap=readJson(path.join(repoRoot,'company-learning','platform-release-roadmap.json'),null);
+  // [제5규칙] 중앙에서 정식 활성화된 자체 제작 범위만 기존 제작 단계에 전달한다.
+  const originalPolicy=currentRoadmap?.ownerCanonicalRules?.rule5?.ownerOriginalProductionException;
+  const originalProductionAllowed=originalPolicy?.status==='ACTIVE'
+    && originalPolicy.activationAllowed===true
+    && originalPolicy.requestedIndependentOriginalProductionAllowed===true
+    && originalPolicy.requestedScope==='ALL_ASSET_CATEGORIES_ALL_GAMES_AND_SHARED_LIBRARIES'
+    && originalPolicy.sourceClass==='VERIFIED_PROJECT_ORIGINAL'
+    && originalPolicy.externalAssetCc0RequirementsPreserved===true
+    && originalPolicy.practiceArtifactsRemainNonProduction===true
+    && originalPolicy.primitiveOrLowQualitySubstitutesForbidden===true
+    && originalPolicy.freeProductionOnly===true
+    && originalPolicy.existingProductionAndRegistrationPipelineOnly===true
+    && originalPolicy.noPolicyOrRuntimeBypass===true;
   const externalCustomization=planVibeExternalCustomization({
     request,gameId:currentGameId,target:resolvedTarget,
     requirements:flowAssetRequirements,
@@ -7000,7 +7013,9 @@ export function buildVibeAssetProductionPlan({
       scope:currentRoadmap.ownerCanonicalRules.rule5.replacementScope,
       platforms:freezeList(['WEB','ROBLOX','UNITY','FORTNITE_UEFN']),
       sourceHashAndModificationLineageRequired:currentRoadmap.ownerCanonicalRules.rule5.sourceHashAndModificationLineageRequired,
-      missingCC0Action:currentRoadmap.ownerCanonicalRules.rule5.missingCC0Action,
+      missingCC0Action:originalProductionAllowed?'PREPARE_VERIFIED_PROJECT_ORIGINAL_IN_EXISTING_GRAPHICS_STAGE':currentRoadmap.ownerCanonicalRules.rule5.missingCC0Action,
+      originalProductionAllowed,
+      originalProductionEvidence:originalProductionAllowed?freezeList(originalPolicy.requiredEvidence||[]):freezeList([]),
       existingPipelineOnly:true,sourceMasterImmutable:true,runtimeVerified:false
     }):null,
     webActionMotionReplacement:resolvedTarget==='web'&&clean(task.releaseState).toLowerCase()==='development-confirmed'
@@ -7617,7 +7632,9 @@ export function assetProductionGuidance(plan={}){
         }))
       })+'. F0 및 모든 기존 BUILD_UP에서 12개 자산 계열을 평가하되 게임에서 요구하지 않은 자산을 억지 생성하지 않는다. 추가 자산 ID와 막힘 상세는 기존 plan.familyAssetOptimization.familyTasks 전체에서 읽고 계획에 담긴 모든 요청 대상에 동일한 순서를 적용한다. 등록된 자산은 선택→실제 최적화→게임 소비처 소스 적용→기기별 FPS/메모리/로딩 실측과 동일 리비전 회귀 검증 순서로 기존 책임 모듈에서 실행한다. 블록된 자산은 기존 ASSET_DEVELOPMENT에서 출처·라이선스·원본 해시·플랫폼 권한과 리그 호환을 먼저 복구한다. 자산명·계획·추정 수치로 PASS 승격 금지. 실제 QA 실패 때 해당 게임의 마지막 검증 체크포인트 복구→원인 책임 소스 수정→재실행·재측정하되 F0~F9 순서, 기존 게임플레이/세이브/서버 권한을 보존한다. 기존 미승인 자산을 기본 Part·임시 모델로 대체하지 않고 새 파이프라인이나 큐를 만들지 않는다.':'',
 
-    plan.libraryCc0Replacement?.enabled===true?'[ALL PLATFORM LIBRARY CC0 REPLACEMENT] '+JSON.stringify(plan.libraryCc0Replacement)+'. 모든 플랫폼·게임의 모델·크리처·모션·장비·건물·환경·재질·VFX·UI·오디오는 등록 라이브러리의 검증된 CC0 원본과 계보가 연결된 게임별 파생으로 교체한다. 기존 실제 사용 바인딩부터 조사하고 실루엣·역할·리그·접점·스타일·성능에 맞는 원본을 선택한다. 공용 원본은 보존하고 엔진별 네이티브 파생을 기존 책임 함수에 직접 연결한다. 상업 이용 가능·회사 소유·플랫폼 기본 제공·CC0 이름표만으로 출처 검증을 대신하지 않는다. 부족한 자산은 기존 공급 요구로 연결하고 자체 제작 fallback으로 채우지 않는다. 실행 증거가 없는 교체는 GAP로 유지하고 같은 빌드의 모바일·전후 화면·모션·저장·판정 회귀를 통과한 뒤 기존 소비처 없는 구형 자산만 제거한다. 기존 플랫폼 보류·권한·F0~F9는 유지하며 보류 플랫폼 교체는 미완료로 추적한다. 엔진·소프트웨어 코드의 원래 라이선스를 CC0로 재표기하지 않는다.':'',
+    plan.libraryCc0Replacement?.enabled===true&&plan.libraryCc0Replacement.originalProductionAllowed===true
+      ?'[ALL PLATFORM VERIFIED ORIGINAL PRODUCTION] '+JSON.stringify(plan.libraryCc0Replacement)+'. 기존 승인 설계에 필요한 모든 종류의 자산을 기존 그래픽 제작 단계에서 무료로 독립 제작할 수 있다. 외부 원본의 CC0 권리 검사는 유지한다. 자체 원본은 실제 제작자·생성 방법·권리·원본 및 파생 해시를 정확히 기록하고 기존 등록·보안·종류별 품질·실제 플랫폼 권한·모바일 및 런타임 검증 전에는 생산 승인이나 게임 연결을 주장하지 않는다. 연습 산출물·삭제된 저품질 원본·기본 도형 대체는 금지한다. 기존 게임·저장·밸런스·비활성 게임 보호·F0~F9 순서와 기존 책임 파일을 보존한다.'
+      :plan.libraryCc0Replacement?.enabled===true?'[ALL PLATFORM LIBRARY CC0 REPLACEMENT] '+JSON.stringify(plan.libraryCc0Replacement)+'. 모든 플랫폼·게임의 모델·크리처·모션·장비·건물·환경·재질·VFX·UI·오디오는 등록 라이브러리의 검증된 CC0 원본과 계보가 연결된 게임별 파생으로 교체한다. 기존 실제 사용 바인딩부터 조사하고 실루엣·역할·리그·접점·스타일·성능에 맞는 원본을 선택한다. 공용 원본은 보존하고 엔진별 네이티브 파생을 기존 책임 함수에 직접 연결한다. 상업 이용 가능·회사 소유·플랫폼 기본 제공·CC0 이름표만으로 출처 검증을 대신하지 않는다. 부족한 자산은 기존 공급 요구로 연결하고 자체 제작 fallback으로 채우지 않는다. 실행 증거가 없는 교체는 GAP로 유지하고 같은 빌드의 모바일·전후 화면·모션·저장·판정 회귀를 통과한 뒤 기존 소비처 없는 구형 자산만 제거한다. 기존 플랫폼 보류·권한·F0~F9는 유지하며 보류 플랫폼 교체는 미완료로 추적한다. 엔진·소프트웨어 코드의 원래 라이선스를 CC0로 재표기하지 않는다.':'',
     (plan.assetSupplySummary?.directActorOriginalCandidateCount||0)>0
       ?'[CC0 ACTOR F0-F9 AUTOMATIC VISUAL SOURCING] '+JSON.stringify({
         candidates:plan.assetSupplySummary.nextActions.filter(row=>row.externalAcquisition?.sourceType==='ROBLOX_ACTOR_3D'),
@@ -7626,7 +7643,9 @@ export function assetProductionGuidance(plan={}){
       })+'. 기존 게임의 현재 보이는 캐릭터·NPC·몬스터·동물 외형은 비슷한 동급 CC0 원본을 우선 골라 기존 소스 작업자로 리그·모션·충돌·재질·스케일을 게임별 파생으로 맞춰 교체한다. 이름/종이 다르면 외형 후보일 뿐 게임 객체 정체성·능력치·행동을 바꾸지 않는다. FBX/GLB 원본 해시·라이선스·원본-파생 계보를 확인하고 로블록스 업로드·Universe 권한·실제 게임 바인딩·모바일 런타임 QA가 통과한 경우에만 교체 완료로 기록한다. 소스 후보 계획만으로 교체/배포 PASS를 기록하지 않는다.':'',
     plan.webActionMotionReplacement?.enabled===true?'[WEB CC0 ACTION MOTION OWNER DIRECTIVE] '+JSON.stringify(plan.webActionMotionReplacement)+'. 현재 개발 중 웹 게임의 기존 액션 모션은 출처·CC0 라이선스·SHA256이 검증된 모션 라이브러리 클립으로 교체한다. 현재 책임 파일과 승인된 행동 범위 안에서 기존 리그·정체성·게임 판정 시점을 보존하며 실제 클립과 상태를 연결한다. 호환 불가 종·리그는 정확한 GAP로 남기고 인간 모션을 강제 적용하지 않는다. 클립 LoopOnce/LoopRepeat, 연속 공격 재시작, 전환·피격·사망·모바일 입력을 같은 빌드에서 확인한다. 자체 제작 대체 모션이나 소스 마커만으로 교체 완료를 주장하지 않는다. 현재 책임 범위를 넘는 교체는 기존 BUILD_UP 다음 작업으로 연결한다.':'',
     '[PRACTICE ONLY / DELETE AFTER EXERCISE] 바이브 자체 제작물은 연습만 허용한다. 게임 사용·라이브러리 승격·재사용 금지. 연습 종료 후 기존 책임 작업에서 연습 파일·미리보기·원장 등록을 영구 삭제하고 삭제 경로 증거만 남긴다. 기존 게임 소비처가 있는 공유 파일은 안전한 CC0 교체 검증 전 삭제하지 않는다.',
-    '[CC0 ORIGINAL / ACTIVE GAME ONLY] 게임 에셋은 출처·라이선스·원본 해시가 확인된 CC0 원본을 이 게임에 맞게 수정해서 사용한다. 자체 제작 저품질 에셋은 단순 제외하지 말고 CC0 파생으로 실제 교체·실행 검증한 뒤 영구 삭제한다. 현재 승인된 개발 게임과 책임 파일만 처리하고 개발하지 않는 게임·보류 게임은 교체하지 않는다. 모든 라이브러리와 공유 파일의 바이브 자체 제작물은 품질과 관계없이 영구 제거 대상이다. 소비처를 확인해 실제 사용 연결을 검증된 CC0 파생 자산으로 교체한 뒤 원본 파일과 원장 등록을 삭제한다. 외부 CC0 원본과 게임 실행 로직은 보존한다. CC0 원본·수정 이력·삭제 경로·게임 연결 변경과 실제 런타임 증거 없이 완료를 주장하지 않는다. 자체 제작 fallback·옛 에셋 재생성·새 우회 파이프라인 금지. 게임 판정·저장·밸런스·기존 F0~F9 순서를 보존한다.',
+    plan.libraryCc0Replacement?.originalProductionAllowed===true
+      ?'[VERIFIED ORIGINAL / ACTIVE GAME ONLY] 중앙에서 정식 승인한 자체 원본 제작은 승인 설계의 모든 자산 계열에 허용한다. 외부 원본 CC0·권리·해시·계보, 자체 원본의 정직한 제작 증빙, 실제 등록 및 런타임·모바일 검증을 유지한다. 연습물·기본 도형·저품질 대체물은 게임에 연결하지 않는다. 현재 승인된 게임 책임 파일만 변경한다.'
+      :'[CC0 ORIGINAL / ACTIVE GAME ONLY] 게임 에셋은 출처·라이선스·원본 해시가 확인된 CC0 원본을 이 게임에 맞게 수정해서 사용한다. 자체 제작 저품질 에셋은 단순 제외하지 말고 CC0 파생으로 실제 교체·실행 검증한 뒤 영구 삭제한다. 현재 승인된 개발 게임과 책임 파일만 처리하고 개발하지 않는 게임·보류 게임은 교체하지 않는다. 모든 라이브러리와 공유 파일의 바이브 자체 제작물은 품질과 관계없이 영구 제거 대상이다. 소비처를 확인해 실제 사용 연결을 검증된 CC0 파생 자산으로 교체한 뒤 원본 파일과 원장 등록을 삭제한다. 외부 CC0 원본과 게임 실행 로직은 보존한다. CC0 원본·수정 이력·삭제 경로·게임 연결 변경과 실제 런타임 증거 없이 완료를 주장하지 않는다. 자체 제작 fallback·옛 에셋 재생성·새 우회 파이프라인 금지. 게임 판정·저장·밸런스·기존 F0~F9 순서를 보존한다.',
     plan.gameConceptStyle?'[GAME CONCEPT STYLE] '+JSON.stringify(plan.gameConceptStyle)+'. 공용 나무·몬스터·건물·재질은 원본을 보존하고 이 게임의 컨셉·세계·스타일에 맞는 네이티브 파생으로 선택·변형·조합한다. 재질 분류 수와 색·표면 변형 수는 유행 스타일 종류 수가 아니다. 색만 바꾸지 말고 승인된 실루엣·비율·재질 반응·표면 디테일·조명·모션·UI 표현을 적용한다. 다른 게임이나 오래된 공유 스타일로 덮지 않는다. 스타일 명세가 없으면 누락으로 남기고 일반 프리셋으로 최종 스타일 일치를 주장하지 않는다. 원본 해시·게임별 파생·설계 식별·같은 빌드의 중립 비교와 실게임 카메라 증거를 연결하며 판정·충돌·저장·서버 권한은 보존한다.': '',
     plan.externalCustomization?.contentComposition?.authorized
       ?'[ALL-GENRE EXISTING F0-F9 CONTENT COMPOSITION] '+

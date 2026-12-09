@@ -313,12 +313,68 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False):
         if len(data) < 20 or data[:8] != b"glTF\x02\x00\x00\x00" or int.from_bytes(data[8:12], "little") != len(data):
             raise ValueError("MODEL_PROOF_GLB_HEADER")
         with open(os.path.join(REPO, "company-learning", "platform-release-roadmap.json"), encoding="utf-8") as handle:
-            safety = json.load(handle)["livingMotionVisualQualityContract"]["assetAdaptation"]["contentSafety"]
+            policy = json.load(handle)
+            safety = policy["livingMotionVisualQualityContract"]["assetAdaptation"]["contentSafety"]
         blocked = {h for row in safety["blockedAssets"] for h in row.get("sha256", [])}
         blocked_paths = {p for row in safety["blockedAssets"] for p in row.get("sourcePaths", [])}
         blocked_ids = {str(v) for row in safety["blockedAssets"] for v in row.get("assetIds", [])}
         if digest in blocked:
             raise ValueError("MODEL_PROOF_BLOCKED")
+        # [독립 제작 원본] 중앙 제5규칙 개정안은 활성 승인 전까지 등록 권한이 아니다.
+        project_original = proof.get("source") == "owner-directed-original-production"
+        if project_original:
+            rule = policy.get("ownerCanonicalRules", {}).get("rule5", {}).get("ownerOriginalProductionException", {})
+            if (rule.get("status") != "ACTIVE" or rule.get("activationAllowed") is not True
+                    or rule.get("authority") != "OWNER_DIRECTIVE_2026-12-09"
+                    or rule.get("requestedScope") != "ALL_ASSET_CATEGORIES_ALL_GAMES_AND_SHARED_LIBRARIES"
+                    or rule.get("sourceClass") != "VERIFIED_PROJECT_ORIGINAL"
+                    or any(rule.get(key) is not True for key in (
+                        "requestedIndependentOriginalProductionAllowed", "externalAssetCc0RequirementsPreserved",
+                        "practiceArtifactsRemainNonProduction", "primitiveOrLowQualitySubstitutesForbidden",
+                        "freeProductionOnly", "existingProductionAndRegistrationPipelineOnly", "noPolicyOrRuntimeBypass"))):
+                raise ValueError("MODEL_ORIGINAL_EXCEPTION_REQUIRED")
+            if (kind not in MODEL_KINDS or not NAME.fullmatch(fn) or not fn.endswith(".glb")
+                    or proof.get("license") != "PROJECT_ORIGINAL_ART"
+                    or proof.get("projectOriginal") is not True or proof.get("derived") is not False
+                    or proof.get("ownerDirective") != "2026-12-09"
+                    or proof.get("targetAssetKey") != kind + "/" + fn[:-4]
+                    or proof.get("sourceSha256") != digest or proof.get("sourceGitBlobSha1") != blob_sha(data)
+                    or proof.get("bytes") != len(data) or len(data) > MAX_MODEL
+                    or proof.get("commercialUseAllowed") is not True or proof.get("freeProduction") is not True
+                    or proof.get("externalMaterialsUsed") is not False or proof.get("originalFiles")
+                    or proof.get("practiceOnly") is True or proof.get("practiceArtifact") is True
+                    or not all(isinstance(proof.get(key), str) and proof[key].strip() for key in ("tool", "date", "creationMethod"))):
+                raise ValueError("MODEL_PROJECT_ORIGINAL_PROVENANCE_REQUIRED")
+            # 전송 전에도 실제 GLB의 내장 버퍼·메시 배치·삼각면 증빙을 대조한다.
+            if len(data) < 28:
+                raise ValueError("MODEL_PROJECT_ORIGINAL_GLB_INVALID")
+            size, tag = struct.unpack_from("<II", data, 12)
+            end = 20 + size
+            if tag != 0x4e4f534a or size < 4 or end + 8 > len(data):
+                raise ValueError("MODEL_PROJECT_ORIGINAL_GLB_INVALID")
+            gltf = json.loads(data[20:end])
+            bin_size, bin_tag = struct.unpack_from("<II", data, end)
+            if (bin_tag != 0x004e4942 or end + 8 + bin_size != len(data)
+                    or len(gltf.get("buffers", [])) != 1 or "uri" in gltf["buffers"][0]
+                    or not 0 < gltf["buffers"][0]["byteLength"] <= bin_size
+                    or any("uri" in image or "bufferView" not in image for image in gltf.get("images", []))):
+                raise ValueError("MODEL_PROJECT_ORIGINAL_GLB_INVALID")
+            triangles = 0
+            for node in gltf["nodes"]:
+                if "mesh" not in node:
+                    continue
+                for primitive in gltf["meshes"][node["mesh"]]["primitives"]:
+                    count = gltf["accessors"][primitive["indices"]]["count"]
+                    if (primitive.get("mode", 4) != 4 or type(count) is not int or count <= 0
+                            or count % 3 or "POSITION" not in primitive["attributes"]):
+                        raise ValueError("MODEL_PROJECT_ORIGINAL_GLB_INVALID")
+                    triangles += count // 3
+            if type(proof.get("triangles")) is not int or triangles <= 0 or proof["triangles"] != triangles:
+                raise ValueError("MODEL_PROJECT_ORIGINAL_TRIANGLES_INVALID")
+            # 제작 증빙만으로 승인하지 않는다. 별도 실물 검수는 기존 보류 장부에 남긴다.
+            if transfer_only:
+                return proof, None
+            return proof, "MODEL_TRUSTED_REVIEW_REQUIRED"
         if proof.get("license") == "PROJECT_ORIGINAL_ART":
             if (kind != "People" or not re.fullmatch(r"(?:outfit_|hair_|acc_)[a-z0-9_]+\.glb", fn)
                     or proof.get("source") != "owner-directed-original-resident-appearance"
@@ -576,7 +632,7 @@ def export_produced_models(src, entries, registry):
             metadata = json.loads(raw)
             if metadata.get("refinementVersion") or metadata.get("registrationStatus") in ("HOLD_VISUAL_FIT_QA", "BLOCKED"):
                 continue
-            if "/inbox-hold/" in name and metadata.get("derived") is not True: continue
+            if "/inbox-hold/" in name and metadata.get("derived") is not True and metadata.get("source") != "owner-directed-original-production": continue
             # 기존 출처 검사 재사용. 시각 검수 대기는 전송만 허용하고 승인은 하지 않는다.
             checked, reason = check_model_proof(kind, fn, data, raw, transfer_only=True)
             if not checked or reason not in (None, "MODEL_TRUSTED_REVIEW_REQUIRED"):
@@ -705,8 +761,9 @@ def main():
                         if not reason and checked_proof != json.loads(raw_proof):
                             raw_proof = (json.dumps(checked_proof, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
                         if (not dry and reason == "MODEL_TRUSTED_REVIEW_REQUIRED" and checked_proof
-                                and kind in {"Town", "Naval", "Terrain", "Castle", "Interior"}
-                                and checked_proof.get("derived") is True
+                                and ((kind in {"Town", "Naval", "Terrain", "Castle", "Interior"}
+                                      and checked_proof.get("derived") is True)
+                                     or (kind in MODEL_KINDS and checked_proof.get("source") == "owner-directed-original-production"))
                                 and checked_proof.get("visualQualityApproved") is not True
                                 and checked_proof.get("historicalFitVerified") is not True
                                 and not checked_proof.get("reviewedSha256")
