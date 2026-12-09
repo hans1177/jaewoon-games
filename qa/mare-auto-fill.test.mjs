@@ -217,3 +217,34 @@ with tempfile.TemporaryDirectory() as root:
   const result = spawnSync('python3', ['-c', script], { encoding: 'utf8' });
   assert.equal(result.status, 0, result.error?.message || result.stderr);
 });
+
+
+test('문화권 공용 후보는 동일 역할과 상품만 묶고 전용 원본 및 역사 예외는 보존한다', () => {
+  const script = String.raw`
+import os, runpy, tempfile
+ns=runpy.run_path("tools/devloop/auto_placement_status.py")
+choose=ns["port_supply_targets"]
+with tempfile.TemporaryDirectory() as root:
+    cultures={"lisbon":"iberia","porto":"iberia","goa":"malabar","rhodes":"med","famagusta":"italy"}
+    def row(port, suffix):
+        return dict(scene="항구",group="Town",owner=port+" 이름",name=port+"_"+suffix)
+    assert choose(root,row("lisbon","house_1"),{},cultures)==["Town/iberia_house_1"]
+    assert choose(root,row("porto","house_1"),{},cultures)==["Town/iberia_house_1"]
+    assert choose(root,row("goa","house_1"),{},cultures)==["Town/malabar_house_1"]
+    assert choose(root,row("lisbon","stall_sugar"),{},cultures)==["Town/iberia_stall_sugar"]
+    assert choose(root,row("porto","workshop_sugar"),{},cultures)==["Town/iberia_workshop_sugar"]
+    assert choose(root,row("porto","stall_salt"),{},cultures)==["Town/iberia_stall_salt"]
+    assert choose(root,row("lisbon","landmark_full"),{},cultures)==["Town/lisbon_landmark_full"]
+    assert choose(root,row("rhodes","house_1"),{},cultures)==["Town/rhodes_house_1"]
+    assert choose(root,row("famagusta","house_1"),{},cultures)==["Town/famagusta_house_1"]
+    assert choose(root,row("porto","house_1"),{"Town/porto_house_1":{}},cultures)==["Town/porto_house_1"]
+    d=os.path.join(root,"assets","inbox-hold","Town")
+    os.makedirs(d)
+    open(os.path.join(d,"gobkit-free-lisbon_stall_sugar.glb"),"wb").close()
+    assert choose(root,row("lisbon","stall_sugar"),{},cultures)==["Town/lisbon_stall_sugar"]
+    assert ns["source_present"](root,"Town/lisbon_stall_sugar")
+    assert choose(root,row("porto","bld_well"),{"Town/iberia_bld_well":{}},cultures)==["Town/iberia_bld_well"]
+`;
+  const result = spawnSync('python3', ['-c', script], { encoding: 'utf8' });
+  assert.equal(result.status, 0, result.error?.message || result.stderr);
+});
