@@ -1,10 +1,10 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-09 10:17 UTC
+갱신: 2026-12-09 10:55 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
-| 2026-12-09T10:17Z | `/Vibe2Transfer/inbox/Town/canton_landmark_full.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-09T10:55Z | `/Vibe2Transfer/inbox/Town/canton_landmark_full.glb` | 후보 반입 | 경고 4: 떠 있는 작은 조각 410개; 겹친 점 많음 25947; 폴리곤 20804 > 예산 12000 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-09T09:30Z | `/Vibe2Transfer/inbox/Town/dublin_landmark_full.glb` | 모델 증빙·검수 대기 | MODEL_REQUIRED_SUBJECT_DETAILS_MISSING |
 | 2026-12-09T08:41Z | `/Vibe2Transfer/inbox/Town/edinburgh_landmark_full.glb` | 모델 증빙·검수 대기 | MODEL_REQUIRED_SUBJECT_DETAILS_MISSING |
 | 2026-12-09T08:18Z | `/Vibe2Transfer/inbox/Town/damietta_landmark_full.glb` | 모델 증빙·검수 대기 | MODEL_REQUIRED_SUBJECT_DETAILS_MISSING |

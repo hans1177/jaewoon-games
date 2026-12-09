@@ -9320,15 +9320,15 @@
     },
     "/Vibe2Transfer/inbox/Town/canton_landmark_full.glb": {
       "content_hash": "6e7a6ce3f02820138c4a8a688ec84c8f6a709bc46e018bd350ebde01aa64a710",
-      "at": "2026-12-09T10:17Z",
+      "at": "2026-12-09T10:55Z",
       "kind": "Town",
       "proof_hash": [
         "98117240ef073b3720a23865500820337f38d97baecf39a9043eb00a5db72a0b"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "canton_landmark_full.glb",
       "sha256": "2de2607afcb89fb5602d49706663e852915d9c86f98785bb5d8cf12e9c4e6e41",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 4: 떠 있는 작은 조각 410개; 겹친 점 많음 25947; 폴리곤 20804 > 예산 12000 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     }
   }
 }
