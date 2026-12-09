@@ -7917,23 +7917,24 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		end
 		info.refreshRegionalHarborWorkers(info.sim)
 		if lay.fort then
-			-- [런던 해안 망루] 실제 자산 번호가 등록된 경우만 승인된 해안 감시탑으로 대체한다.
-			local londonTower = info.portId == "london" and AssetIds["Town/london_bld_watchtower"] ~= nil
-			one(if londonTower then "Town" else "Naval",
-				if londonTower then "london_bld_watchtower" else "tower-watch", 12, 6, 0, lay.fortZ, true)
-			-- [런던 4단계 해안 방벽] 승인된 석벽+포대 실물에 대포가 포함되므로 중복 장식을 막는다.
-			local londonFortWall = if info.portId == "london" and lvl >= 4
-				and AssetIds["Town/london_bld_fort_wall"] then "london_bld_fort_wall" else nil
-			if londonFortWall then
-				local wall = one("Town", londonFortWall, 24, 14, 0, lay.fortZ, true)
-				if wall then
-					wall.Name = "LondonHarborFortWall"
-					wall:SetAttribute("HarborPlot", "defense")
-					wall:SetAttribute("BuildAuthority", "VISUAL_ONLY")
-				end
+			local sameCulture = culture == REGION[info.portId]
+			local watchtower = info.portId .. "_bld_watchtower"
+			local function placeWatchtower(z)
+				local model = if sameCulture and lvl >= 2 and AssetIds["Town/" .. watchtower]
+					then one("Town", watchtower, 12, 6, 0, z, true) else nil
+				return model or one("Naval", "tower-watch", 12, 6, 0, z, true)
+			end
+			placeWatchtower(lay.fortZ)
+			local wallKey = info.portId .. "_bld_fort_wall"
+			local wall = if sameCulture and lvl >= 4 and AssetIds["Town/" .. wallKey]
+				then one("Town", wallKey, 24, 14, 0, lay.fortZ, true) else nil
+			if wall then
+				wall.Name = if info.portId == "london" then "LondonHarborFortWall" else "PortHarborFortWall"
+				wall:SetAttribute("HarborPlot", "defense")
+				wall:SetAttribute("BuildAuthority", "VISUAL_ONLY")
 			end
 			if lvl >= 3 then
-				if not londonFortWall then
+				if not wall then
 					for _, offset in { -9, 9 } do
 						one("Naval", "cannon", 3.4, 14, 0, lay.fortZ + offset)
 					end
@@ -7941,9 +7942,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 				one("Castle", "flag-banner-long", 9, 2, 0, lay.fortZ)
 			end
 			if lvl >= 5 then
-				one(if londonTower then "Town" else "Naval",
-					if londonTower then "london_bld_watchtower" else "tower-watch", 12, 6, 0,
-					lay.fortZ + (if lay.fortZ > 0 then 1 else -1) * (PortBuildings.HarborPlotBounds.defense.halfZ - 7), true)
+				placeWatchtower(lay.fortZ + (if lay.fortZ > 0 then 1 else -1) * (PortBuildings.HarborPlotBounds.defense.halfZ - 7))
 			end
 		end
 	end
@@ -9648,13 +9647,11 @@ function PortScene.build(info, onFacility)
 				or facilityKind == "diplomacy") then 4 else 3
 			local originalFacility = if facilityKind then info.portId .. "_" .. facilityKind .. "_"
 				.. tostring(if facilityTier >= 5 then 3 elseif facilityTier >= secondExterior then 2 else 1) else nil
-			if info.portId == "london" then
-				if f.tab == "codex" then
-					originalFacility = "london_bld_library"
-				elseif f.tab == "tech" and originalFacility == "london_scholar_3"
-					and not AssetIds["Town/" .. originalFacility] then
-					originalFacility = "london_scholar_2"
-				end
+			if f.tab == "codex" and (info.portId == "london" or facilityTier >= 4) then
+				originalFacility = info.portId .. "_bld_library"
+			elseif info.portId == "london" and f.tab == "tech" and originalFacility == "london_scholar_3"
+				and not AssetIds["Town/" .. originalFacility] then
+				originalFacility = "london_scholar_2"
 			end
 			if originalFacility then
 				folder:SetAttribute("CityPortExpectedFacility_" .. f.tab, originalFacility)
@@ -10169,13 +10166,14 @@ function PortScene.build(info, onFacility)
 		local originalCourt
 		-- 지시서의 전용 관저 슬롯은 등록과 모델 로드가 확인된 뒤에만 사용한다.
 		local courtAsset = info.portId .. "_palace"
-		if (info.portId == "busan" or info.portId == "london")
+		if (info.portId == "busan" or info.portId == "london" or palaceTier >= 5)
 			and culture == REGION[info.portId] and AssetIds["Town/" .. courtAsset] then
 			local at = Vector3.new(px, 0, 0)
 			originalCourt = importedModel(folder, "Town", courtAsset, at, 80, true)
 			if originalCourt then
 				if info.portId == "london" then courtStyle = "튜더 왕궁" end
-				originalCourt.Name = if info.portId == "busan" then "BusanMagistrateCourt" else "LondonTudorPalace"
+				originalCourt.Name = if info.portId == "busan" then "BusanMagistrateCourt"
+					elseif info.portId == "london" then "LondonTudorPalace" else "PortGovernorCourt"
 				rotateAround(originalCourt, at, -math.pi / 2)
 				local bounds, extent = originalCourt:GetBoundingBox()
 				local halfX = (math.abs(bounds.RightVector.X) * extent.X
