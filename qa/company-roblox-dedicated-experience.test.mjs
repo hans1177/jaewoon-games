@@ -3051,8 +3051,11 @@ test('Mare European card art hides unverified ratios and styles without deleting
   assert.match(art,/not string\.match\(cardId, "\^eu_%d%d\$"\) or ApprovedEuropeanArt\[cardId\]/);
   assert.match(battle,/string\.match\(card\.id, "\^eu_%d%d\$"\) and not CardArt\[card\.id\]/);
   assert.match(battle,/if string\.match\(card\.id, "\^eu_%d%d\$"\) and not CardArt\[card\.id\] then\s*return nil/);
-  assert.match(client,/local imageId = if excludedEuropeanArt then nil else AssetIds\["CardArt\/" \.\. tostring\(card\.id\)\]/);
-  assert.match(client,/local artImage = if excludedEuropeanArt then "" elseif imageId/);
+  const reward = client.match(/function H\.rewardCardImage\(card\)([\s\S]*?)\nend/);
+  assert.ok(reward, 'shared reward image resolver required');
+  assert.match(reward[1], /local approved = require\(Shared:WaitForChild\("CardArt"\)\)\.Art\[cardId\][\s\S]*?if approved then return approved\.image end\s*(?:--[^\r\n]*\s*)?if string\.match\(cardId, "\^eu_%d%d\$"\) then return "" end[\s\S]*?if type\(card\.image\) == "string"/);
+  assert.doesNotMatch(reward[1], /AssetIds\["CardArt\//);
+  assert.match(client, /local artImage = H\.rewardCardImage\(card\)/);
   for (let n=1;n<=45;n++){
     const id='eu_'+String(n).padStart(2,'0');
     const key='CardArt/'+id;
@@ -4629,9 +4632,9 @@ test('Mare Blender preparation and preview are bounded without blocking image ap
   assert.ok(script.indexOf('if source_only_report:')<script.indexOf('audit, failures, audit_3d = trade_goods_practice()'));
   assert.ok(script.includes('animal_audit = read_json(source_report) if source_report else animal_source_practice()'));
   const setup=workflow.slice(blender,ledger);
-  assert.match(setup,/timeout-minutes: 5/);
+  assert.match(setup,/timeout-minutes: 10/);
   assert.ok(setup.includes('sudo timeout --kill-after=5s 45s apt-get'));
-  assert.ok(setup.includes('sudo timeout --kill-after=10s 150s apt-get'));
+  assert.ok(setup.includes('sudo timeout --kill-after=10s 420s apt-get'));
   assert.ok(setup.includes('timeout --kill-after=5s 30s env -i'));
   assert.ok(setup.includes('MARE_BLENDER_GLTF_PREFLIGHT=PASS'));
   assert.ok(workflow.includes("MARE_BLENDER_PREFLIGHT_OK: ${{ steps.blender_preview.outcome == 'success' }}"));
