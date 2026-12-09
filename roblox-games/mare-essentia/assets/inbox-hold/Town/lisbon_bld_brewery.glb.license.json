@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "author": "Kenney; Tiny Treats; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "havana_bld_warehouse.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/havana_bld_warehouse.glb",
+      "sha256": "b9a5bf8019ab7476bcebca57ba585bcfddf625e19028f9e03bed767ae2f85ea6",
+      "gitBlobSha1": "914b4a0984d6e8253ce6c4e0a1a3bafe7b0cc75b",
+      "assetId": "101424060362811",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney; Tiny Treats; Jaewoon Games (registered-source architectural adaptation)",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "barrel-open.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/cargo/barrel-open.glb",
+      "sha256": "15e8195b6edbca9a832f50a39d30db26608183e29c10fe9d0628a24612d2b0e9",
+      "gitBlobSha1": "10535836d704e0b42d3fdd8c42f980595225b733",
+      "assetId": "106472043362234",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "barrel.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/cargo/barrel.glb",
+      "sha256": "ee131f4802a977a1af2b2ec09503951b9be225168802baf92733ed0300096a64",
+      "gitBlobSha1": "936bb5a946f4ac4693ef3c833a15e134205851a6",
+      "assetId": "73550810133835",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    }
+  ],
+  "originalComponentProvenance": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_warehouse.glb",
+      "sha256": "17022f4d61023c4ab51b382a1faf2f6c844e577e7cfaf0368b8df3b56f293e28",
+      "gitBlobSha1": "920fd9a8490abff47821854f99baecc86c3bbdcd",
+      "assetId": "77014392495689",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney and Tiny Treats (original); Jaewoon Games (assembly)"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/roof-gable.glb",
+      "sha256": "fe0a9301d73ef81c5834376636822b1a0802a935c02e31e9751beb748177fd3a",
+      "gitBlobSha1": "9279512118b469e19a310cdd7f55e869235903a1",
+      "assetId": "92399449110327",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "modification": "Registered stone warehouse shell adapted into winery: removed hoist and cargo crates, retained shuttered wall and open entrance, added four scaled open fermentation vat models and four closed cask models in separated work rows, lower terracotta-tinted original gable roof. Original geometry, UV, textures preserved. No operational brewing machinery claimed.",
+  "sha256": "8aef5568211bf1370f348917d35ba53225865d5ebed8ff6c4eb9090f53b8a1bb",
+  "sourceSha256": "8aef5568211bf1370f348917d35ba53225865d5ebed8ff6c4eb9090f53b8a1bb",
+  "sourceGitBlobSha1": "624053a043108a9419f44dfd2742b94cb020a37d",
+  "bytes": 269456,
+  "sourceSizeBytes": 269456,
+  "triangles": 4564,
+  "sceneTriangles": 4564,
+  "staticBounds": {
+    "min": [
+      -4.675000101327896,
+      0,
+      -5.2007346749305725
+    ],
+    "max": [
+      4.675000101327896,
+      5.997989845275879,
+      5.2007346749305725
+    ]
+  },
+  "interiorVesselAabbSeparation": 0.27542035490274425,
+  "centralVesselAabbClearance": 3.951950028538704,
+  "portId": "lisbon",
+  "modelRole": "brewery",
+  "stage": 3,
+  "sourceRevision": "5569dfd84dccc016d7a1dd4faa9721fe22899880",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "nativeVisualQa": "UNVERIFIED",
+  "validation": "SOURCE_SHA256_REGISTERED_PERMISSION_GLB_INDEX_BUFFER_BOUNDS_GROUND_PIVOT_VESSEL_AABB_SEPARATION_INTERIOR_ENVELOPE_CHECKED",
+  "missingRequiredDetails": [
+    "Portuguese hip roof instead of gable, azulejo panels, iron grilles, historical vat shape and fittings, verified donor pack URL for cargo barrels, actual doorway access/collision and visual/mobile/PBR QA"
+  ]
+}
