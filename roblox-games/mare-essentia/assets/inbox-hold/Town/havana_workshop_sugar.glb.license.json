@@ -63,11 +63,11 @@
       "author": "Tim Steer / The Base Mesh; glTF conversion M3-org"
     }
   ],
-  "modification": "Incomplete sugar boiling house shell candidate: widened apron, removed front wall and parapets, open three-post processing bay, retained shutter and masonry meshes, taller existing chimney, added pitched roof. Original UV and textures retained. No generic replacement for the cane crusher or sugar boiling pan; no claim of exact historical fit. Added five original registered timber wall panels replacing solid walls, preserving shutter bay; staged three wooden cargo crates and two closed wooden barrels outside clear central loading path. No sugar content claim. Added five separate split firewood logs from registered CC0 original, stacked horizontally in the side fuel storage area away from the front loading path; preserved indexed geometry and adapted the wood material. Not a cane crusher or boiling pan; both remain missing. Owner specifically directed original manufacture of the missing cane press and boiling pan on 2026-12-08. Added custom indexed three vertical fluted rollers, axle bearings, mortised frame, drive lever, feed trough, thick-wall hollow copper pan and open masonry firebox. Existing original source geometry, texture and log placement preserved. This is a held source candidate, not a claim of external source or registration approval. Repositioned existing cane feed trough: 25% length scale, corrected downhill orientation toward the rollers, rear lower edge aligned to press bed top, rear side edges checked against roller bounds. All original binary geometry, materials, texture and provenance unchanged. Static clearance only; load bearing, historical correctness and operational motion remain unverified. Lowered five existing fuel logs vertically to first static contact with ground or lower logs using projected triangle overlap vertices and edge intersections, preserving all mesh binary data and other node transforms. Static vertical contact only, not dynamic stability, physical load support or visual approval.",
-  "sha256": "daecaae9448e6a97c43a6d48b71002489eb96a6e6591ad0118bb5467d8224463",
-  "sourceSha256": "daecaae9448e6a97c43a6d48b71002489eb96a6e6591ad0118bb5467d8224463",
-  "bytes": 504620,
-  "sourceSizeBytes": 504620,
+  "modification": "Incomplete sugar boiling house shell candidate: widened apron, removed front wall and parapets, open three-post processing bay, retained shutter and masonry meshes, taller existing chimney, added pitched roof. Original UV and textures retained. No generic replacement for the cane crusher or sugar boiling pan; no claim of exact historical fit. Added five original registered timber wall panels replacing solid walls, preserving shutter bay; staged three wooden cargo crates and two closed wooden barrels outside clear central loading path. No sugar content claim. Added five separate split firewood logs from registered CC0 original, stacked horizontally in the side fuel storage area away from the front loading path; preserved indexed geometry and adapted the wood material. Not a cane crusher or boiling pan; both remain missing. Owner specifically directed original manufacture of the missing cane press and boiling pan on 2026-12-08. Added custom indexed three vertical fluted rollers, axle bearings, mortised frame, drive lever, feed trough, thick-wall hollow copper pan and open masonry firebox. Existing original source geometry, texture and log placement preserved. This is a held source candidate, not a claim of external source or registration approval. Repositioned existing cane feed trough: 25% length scale, corrected downhill orientation toward the rollers, rear lower edge aligned to press bed top, rear side edges checked against roller bounds. All original binary geometry, materials, texture and provenance unchanged. Static clearance only; load bearing, historical correctness and operational motion remain unverified. Lowered five existing fuel logs vertically to first static contact with ground or lower logs using projected triangle overlap vertices and edge intersections, preserving all mesh binary data and other node transforms. Static vertical contact only, not dynamic stability, physical load support or visual approval. Added a four-second manual-drive source animation preview: reparented existing lever under the coaxial hub without changing its rest pose, and authored synchronized full-turn Y-axis quaternion curves for the hub and its directly aligned first roller. Existing mesh bytes, static scene triangle count, all other node transforms and fuel contacts preserved. Other two rollers, actual mechanical transmission, load, cane processing, Roblox import, visual review and runtime remain unverified; not a working mill claim.",
+  "sha256": "3429b474392ea9e26615837a601fd8da4464a0ec7c70422bf3970a744ae58627",
+  "sourceSha256": "3429b474392ea9e26615837a601fd8da4464a0ec7c70422bf3970a744ae58627",
+  "bytes": 505232,
+  "sourceSizeBytes": 505232,
   "triangles": 5404,
   "sceneTriangles": 5404,
   "portId": "havana",
@@ -76,18 +76,18 @@
   "historicalReplicaClaim": false,
   "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
   "nativeVisualQa": "UNVERIFIED",
-  "sourceRevision": "e194e101b5b243c8b56a24d84084004e20b50bc5",
+  "sourceRevision": "b977bc980c6e1c4215d0634c5dfff2fae5608016",
   "sourceUniverseId": "10775310508",
-  "validation": "GLB_HEADER_SOURCE_SHA256_INDEXED_TRIANGLE_PROJECTED_VERTICAL_CONTACT_FUEL_STACK_VERIFIED",
+  "validation": "GLB_HEADER_SOURCE_SHA256_ORIGINAL_MESH_BYTES_REST_TRANSFORMS_ANIMATION_ACCESSORS_QUATERNIONS_TRIANGLE_BUDGET_VERIFIED",
   "requiredSubjectDetailsMissing": true,
   "missingRequiredDetails": [
-    "Original cane press and copper pan candidate geometry present; verify regional historical construction, cane crop, hipped roof, UV/PBR finish, collision and Studio/mobile visual/runtime before registration. Original component policy/rights review required."
+    "Original cane press and copper pan candidate geometry present; manual drive hub and first roller source preview authored. Verify actual regional historical construction, full drive transmission and roller operation, cane crop, hipped roof, UV/PBR finish, collision and Studio/mobile visual/runtime before registration. Original component policy/rights review required."
   ],
   "historicalReference": "https://slaveryandremembrance.org/collections/object/index.cfm?id=OB0248&lang=spa",
   "visualQualityApproved": false,
   "historicalFitVerified": false,
-  "sourceGitBlobSha1": "9c3fa982eef50395472a9fbc1d3b93af8cde1e62",
-  "previousCandidateSha256": "515da9e30283b4e44b862d9bfbc513aa75075bc15c782566c6b5dacf102c2ade",
+  "sourceGitBlobSha1": "dd303f7ad7db124c0e84517fb936846edb98b982",
+  "previousCandidateSha256": "daecaae9448e6a97c43a6d48b71002489eb96a6e6591ad0118bb5467d8224463",
   "staticBounds": {
     "min": [
       -9.360000000000001,
