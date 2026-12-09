@@ -1084,3 +1084,22 @@ test('베라크루스 공사 원본은 등록 후 기존 공정 표시 경로에
   assert.ok(part.includes('Vector3.new(0, 0, zs * 13)'));
   assert.ok(part.includes('for stage = 1, 3 do'));
 });
+
+
+test('리스본 특산품 가판대는 검증된 원본 상판에 기존 상품 한 개만 이동한다', () => {
+  const block = scene.split('-- [항구별 장터] 전용 가판대 원본이 있으면 기존 공방 앞 한 슬롯만 교체한다.')[1].split('sign(folder, body, SPECIAL_NAME')[0];
+  assert.ok(block.includes('AssetIds["Town/" .. stallName]'));
+  for (const [good, counter] of [['sugar', 'walnutcountertop'], ['spice', 'longmerchandisecounter'], ['porcelain', 'frontlowporcelaindisplay']]) {
+    assert.ok(block.includes('stallName == "lisbon_stall_' + good + '" and good == "' + good + '" then "' + counter + '"'));
+  }
+  assert.ok(block.includes('mesh[1] == "Cargo" and mesh[2] == good'));
+  assert.ok(block.includes('== counterName'));
+  assert.ok(block.includes('if counter then counter = nil; break end'));
+  assert.ok(block.includes('counter.CFrame:PointToWorldSpace'));
+  assert.equal((block.match(/for j = -1, 1 do/g) || []).length, 1);
+  assert.ok(block.includes('if j == 1 and counter then'));
+  assert.ok(block.includes('if not display then'));
+  assert.ok(block.includes('display.Parent = stall'));
+  assert.ok(block.includes('display.Name = "CityPortOriginalStallProduct_" .. good'));
+  assert.ok(!block.includes('lisbon_stall_pepper'));
+});
