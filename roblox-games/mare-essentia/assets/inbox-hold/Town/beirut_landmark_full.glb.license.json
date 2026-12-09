@@ -1,0 +1,1658 @@
+{
+  "schema": 1,
+  "author": "Kenney; Quaternius; Tiny Treats; Tim Steer / The Base Mesh; M3-org conversion; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/dome/dome.glb",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "floor_base.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/floor_base.glb",
+      "assetId": "72603219290318",
+      "originalUrl": "https://github.com/TinyTreats-Game-Assets/Tiny-Treats-Homely-House-1.0",
+      "author": "Tiny Treats",
+      "license": "CC0-1.0",
+      "sha256": "af0ff4b7b2f7f66695e7b3c381c44a3904a989bb5a8352fc4eba80f0a15b7219",
+      "gitBlobSha1": "f20fb6727eb545377aa44f844342c48eea246a0b",
+      "placements": [
+        {
+          "part": "limestone courtyard plinth",
+          "translation": [
+            0,
+            0.65,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            3.8,
+            1.3,
+            4.625
+          ],
+          "sourceRotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -19,
+              0,
+              -18.5
+            ],
+            "max": [
+              19,
+              0.65,
+              18.5
+            ]
+          }
+        },
+        {
+          "part": "minaret pedestal -1",
+          "translation": [
+            -16.5,
+            1.7500000000000002,
+            9.9
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            0.44000000000000006,
+            2.2,
+            0.55
+          ],
+          "sourceRotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -18.7,
+              0.65,
+              7.7
+            ],
+            "max": [
+              -14.3,
+              1.75,
+              12.100000000000001
+            ]
+          }
+        },
+        {
+          "part": "minaret pedestal 1",
+          "translation": [
+            16.5,
+            1.7500000000000002,
+            9.9
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            0.44000000000000006,
+            2.2,
+            0.55
+          ],
+          "sourceRotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "bounds": {
+            "min": [
+              14.3,
+              0.65,
+              7.7
+            ],
+            "max": [
+              18.7,
+              1.75,
+              12.100000000000001
+            ]
+          }
+        },
+        {
+          "part": "prayer hall roof slab",
+          "translation": [
+            0,
+            14.65,
+            4.9
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.8600000000000003,
+            2,
+            3.05
+          ],
+          "sourceRotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -14.3,
+              13.65,
+              -7.299999999999999
+            ],
+            "max": [
+              14.3,
+              14.65,
+              17.1
+            ]
+          }
+        },
+        {
+          "part": "raised central dome support",
+          "translation": [
+            0,
+            16.45,
+            4.9
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2,
+            3.6,
+            2.5
+          ],
+          "sourceRotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -10,
+              14.65,
+              -5.1
+            ],
+            "max": [
+              10,
+              16.45,
+              14.9
+            ]
+          }
+        },
+        {
+          "part": "five bay covered portico roof",
+          "translation": [
+            0,
+            10,
+            -11
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.84,
+            1.5,
+            1.1
+          ],
+          "sourceRotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "bounds": {
+            "min": [
+              -14.2,
+              9.25,
+              -15.4
+            ],
+            "max": [
+              14.2,
+              10,
+              -6.6
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "observatory-dome-source.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/observatory-dome-source.glb",
+      "assetId": "95801711528954",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/dome/dome.glb",
+      "author": "Tim Steer / The Base Mesh; M3-org conversion",
+      "license": "CC0-1.0",
+      "sha256": "549f4d814e9de41896583bd62496a138845ed58dc4c31aa6f8b4d5c1a99792ec",
+      "gitBlobSha1": "a4be7364e5074f13b779950e5e854531a6650091",
+      "placements": [
+        {
+          "part": "central lead coloured dome",
+          "translation": [
+            0,
+            16.449999999999996,
+            4.9
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            4000.000089406962,
+            4160.000092983241,
+            4000.000089406962
+          ],
+          "sourceRotation": [
+            -0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -10,
+              16.45,
+              -5.1
+            ],
+            "max": [
+              10,
+              26.85,
+              14.9
+            ]
+          }
+        },
+        {
+          "part": "small portico dome 0",
+          "translation": [
+            -11.2,
+            10,
+            -11
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            1060.000023692845,
+            1160.000025928019,
+            1060.000023692845
+          ],
+          "sourceRotation": [
+            -0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -13.85,
+              10,
+              -13.65
+            ],
+            "max": [
+              -8.549999999999999,
+              12.9,
+              -8.35
+            ]
+          }
+        },
+        {
+          "part": "small portico dome 1",
+          "translation": [
+            -5.6,
+            10,
+            -11
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            1060.000023692845,
+            1160.000025928019,
+            1060.000023692845
+          ],
+          "sourceRotation": [
+            -0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -8.25,
+              10,
+              -13.65
+            ],
+            "max": [
+              -2.9499999999999997,
+              12.9,
+              -8.35
+            ]
+          }
+        },
+        {
+          "part": "small portico dome 2",
+          "translation": [
+            0,
+            10,
+            -11
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            1060.000023692845,
+            1160.000025928019,
+            1060.000023692845
+          ],
+          "sourceRotation": [
+            -0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -2.65,
+              10,
+              -13.65
+            ],
+            "max": [
+              2.65,
+              12.9,
+              -8.35
+            ]
+          }
+        },
+        {
+          "part": "small portico dome 3",
+          "translation": [
+            5.6,
+            10,
+            -11
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            1060.000023692845,
+            1160.000025928019,
+            1060.000023692845
+          ],
+          "sourceRotation": [
+            -0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              2.9499999999999997,
+              10,
+              -13.65
+            ],
+            "max": [
+              8.25,
+              12.9,
+              -8.35
+            ]
+          }
+        },
+        {
+          "part": "small portico dome 4",
+          "translation": [
+            11.2,
+            10,
+            -11
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            1060.000023692845,
+            1160.000025928019,
+            1060.000023692845
+          ],
+          "sourceRotation": [
+            -0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              8.549999999999999,
+              10,
+              -13.65
+            ],
+            "max": [
+              13.85,
+              12.9,
+              -8.35
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "quaternius_pointy_tower.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/quaternius_pointy_tower.glb",
+      "assetId": "104240272337514",
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "sha256": "ff1228e36fe2f437bb1cfc7d06728f46512615670f53c346e7fab74d07ba7873",
+      "gitBlobSha1": "5ae33ada5b55486736f30adf7d1af2d17c9ad8d9",
+      "placements": [
+        {
+          "part": "slender minaret -1",
+          "translation": [
+            -16.5,
+            1.575067839106648,
+            9.9
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.287644482897205,
+            8.931033515243536,
+            2.287644482897205
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -18.25,
+              1.75,
+              8.15
+            ],
+            "max": [
+              -14.75,
+              49.75,
+              11.65
+            ]
+          }
+        },
+        {
+          "part": "slender minaret 1",
+          "translation": [
+            16.5,
+            1.575067839106648,
+            9.9
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.287644482897205,
+            8.931033515243536,
+            2.287644482897205
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              14.75,
+              1.75,
+              8.15
+            ],
+            "max": [
+              18.25,
+              49.75,
+              11.65
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "kenney_grey_arch_01.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_grey_arch_01.glb",
+      "assetId": "138841586331957",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "7a47b0bf94b4245b4b20ce537afe4dc26523a1c2c1cbbd27a0de71788232db35",
+      "gitBlobSha1": "8f35962e411373342b8f95564904ae129809cc59",
+      "placements": [
+        {
+          "part": "five bay front portico arch 0",
+          "translation": [
+            -8.400000000000022,
+            0.6500000000000004,
+            -14.725000000000001
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.3,
+            3.909090824363647,
+            1.8666666666666594
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -14,
+              0.65,
+              -15.875
+            ],
+            "max": [
+              -8.399999999999999,
+              9.25,
+              -14.725000000000001
+            ]
+          }
+        },
+        {
+          "part": "five bay front portico arch 1",
+          "translation": [
+            -2.8000000000000216,
+            0.6500000000000004,
+            -14.725000000000001
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.3,
+            3.909090824363647,
+            1.8666666666666594
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -8.399999999999999,
+              0.65,
+              -15.875
+            ],
+            "max": [
+              -2.8,
+              9.25,
+              -14.725000000000001
+            ]
+          }
+        },
+        {
+          "part": "prayer hall front window or entrance 2",
+          "translation": [
+            2.799999999999978,
+            0.6500000000000004,
+            -6.125
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.3,
+            5.909090781014815,
+            1.8666666666666594
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -2.8,
+              0.65,
+              -7.275
+            ],
+            "max": [
+              2.8,
+              13.65,
+              -6.125
+            ]
+          }
+        },
+        {
+          "part": "five bay front portico arch 2",
+          "translation": [
+            2.799999999999978,
+            0.6500000000000004,
+            -14.725000000000001
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.3,
+            3.909090824363647,
+            1.8666666666666594
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -2.8,
+              0.65,
+              -15.875
+            ],
+            "max": [
+              2.8,
+              9.25,
+              -14.725000000000001
+            ]
+          }
+        },
+        {
+          "part": "five bay front portico arch 3",
+          "translation": [
+            8.399999999999977,
+            0.6500000000000004,
+            -14.725000000000001
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.3,
+            3.909090824363647,
+            1.8666666666666594
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              2.8,
+              0.65,
+              -15.875
+            ],
+            "max": [
+              8.399999999999999,
+              9.25,
+              -14.725000000000001
+            ]
+          }
+        },
+        {
+          "part": "five bay front portico arch 4",
+          "translation": [
+            13.999999999999977,
+            0.6500000000000004,
+            -14.725000000000001
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.3,
+            3.909090824363647,
+            1.8666666666666594
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              8.399999999999999,
+              0.65,
+              -15.875
+            ],
+            "max": [
+              14,
+              9.25,
+              -14.725000000000001
+            ]
+          }
+        },
+        {
+          "part": "portico side opening -1",
+          "translation": [
+            -14.024999999999999,
+            0.6500000000000004,
+            -6.750000000000033
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.3,
+            3.909090824363647,
+            2.8333333333333224
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -14.024999999999999,
+              0.65,
+              -15.25
+            ],
+            "max": [
+              -12.875,
+              9.25,
+              -6.75
+            ]
+          }
+        },
+        {
+          "part": "portico side opening 1",
+          "translation": [
+            12.875,
+            0.6500000000000004,
+            -6.750000000000033
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.3,
+            3.909090824363647,
+            2.8333333333333224
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              12.875,
+              0.65,
+              -15.25
+            ],
+            "max": [
+              14.024999999999999,
+              9.25,
+              -6.75
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "kenney_grey_window_round_long_01.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_grey_window_round_long_01.glb",
+      "assetId": "102140679615086",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "ef29ac19ebd604c52af9df400c8ac594d94e4dae4150c87c97c707676f5888cf",
+      "gitBlobSha1": "37d58e7e452c9718befab669dc83675ababf746f",
+      "placements": [
+        {
+          "part": "prayer hall front window or entrance 0",
+          "translation": [
+            -8.399999999999999,
+            0.6500000000000004,
+            -6.125
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.3,
+            5.909090781014815,
+            1.8666666666666665
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -14,
+              0.65,
+              -7.275
+            ],
+            "max": [
+              -8.399999999999999,
+              13.65,
+              -6.125
+            ]
+          }
+        },
+        {
+          "part": "prayer hall front window or entrance 1",
+          "translation": [
+            -2.8,
+            0.6500000000000004,
+            -6.125
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.3,
+            5.909090781014815,
+            1.8666666666666665
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -8.399999999999999,
+              0.65,
+              -7.275
+            ],
+            "max": [
+              -2.8,
+              13.65,
+              -6.125
+            ]
+          }
+        },
+        {
+          "part": "prayer hall front window or entrance 3",
+          "translation": [
+            8.399999999999999,
+            0.6500000000000004,
+            -6.125
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.3,
+            5.909090781014815,
+            1.8666666666666665
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              2.8,
+              0.65,
+              -7.275
+            ],
+            "max": [
+              8.399999999999999,
+              13.65,
+              -6.125
+            ]
+          }
+        },
+        {
+          "part": "prayer hall front window or entrance 4",
+          "translation": [
+            14,
+            0.6500000000000004,
+            -6.125
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            2.3,
+            5.909090781014815,
+            1.8666666666666665
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              8.399999999999999,
+              0.65,
+              -7.275
+            ],
+            "max": [
+              14,
+              13.65,
+              -6.125
+            ]
+          }
+        },
+        {
+          "part": "long side arched window -1 0",
+          "translation": [
+            -14.024999999999999,
+            0.6500000000000004,
+            -0.8999999999999999
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.3,
+            5.909090781014815,
+            1.9333333333333333
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -14.024999999999999,
+              0.65,
+              -6.699999999999999
+            ],
+            "max": [
+              -12.875,
+              13.65,
+              -0.8999999999999999
+            ]
+          }
+        },
+        {
+          "part": "long side arched window -1 1",
+          "translation": [
+            -14.024999999999999,
+            0.6500000000000004,
+            4.9
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.3,
+            5.909090781014815,
+            1.9333333333333333
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -14.024999999999999,
+              0.65,
+              -0.8999999999999999
+            ],
+            "max": [
+              -12.875,
+              13.65,
+              4.9
+            ]
+          }
+        },
+        {
+          "part": "long side arched window -1 2",
+          "translation": [
+            -14.024999999999999,
+            0.6500000000000004,
+            10.7
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.3,
+            5.909090781014815,
+            1.9333333333333333
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -14.024999999999999,
+              0.65,
+              4.9
+            ],
+            "max": [
+              -12.875,
+              13.65,
+              10.7
+            ]
+          }
+        },
+        {
+          "part": "long side arched window -1 3",
+          "translation": [
+            -14.024999999999999,
+            0.6500000000000004,
+            16.499999999999996
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.3,
+            5.909090781014815,
+            1.9333333333333333
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -14.024999999999999,
+              0.65,
+              10.699999999999998
+            ],
+            "max": [
+              -12.875,
+              13.65,
+              16.499999999999996
+            ]
+          }
+        },
+        {
+          "part": "long side arched window 1 0",
+          "translation": [
+            12.875,
+            0.6500000000000004,
+            -0.8999999999999999
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.3,
+            5.909090781014815,
+            1.9333333333333333
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              12.875,
+              0.65,
+              -6.699999999999999
+            ],
+            "max": [
+              14.024999999999999,
+              13.65,
+              -0.8999999999999999
+            ]
+          }
+        },
+        {
+          "part": "long side arched window 1 1",
+          "translation": [
+            12.875,
+            0.6500000000000004,
+            4.9
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.3,
+            5.909090781014815,
+            1.9333333333333333
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              12.875,
+              0.65,
+              -0.8999999999999999
+            ],
+            "max": [
+              14.024999999999999,
+              13.65,
+              4.9
+            ]
+          }
+        },
+        {
+          "part": "long side arched window 1 2",
+          "translation": [
+            12.875,
+            0.6500000000000004,
+            10.7
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.3,
+            5.909090781014815,
+            1.9333333333333333
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              12.875,
+              0.65,
+              4.9
+            ],
+            "max": [
+              14.024999999999999,
+              13.65,
+              10.7
+            ]
+          }
+        },
+        {
+          "part": "long side arched window 1 3",
+          "translation": [
+            12.875,
+            0.6500000000000004,
+            16.499999999999996
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.3,
+            5.909090781014815,
+            1.9333333333333333
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              12.875,
+              0.65,
+              10.699999999999998
+            ],
+            "max": [
+              14.024999999999999,
+              13.65,
+              16.499999999999996
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "quaternius_wall_bricks.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/quaternius_wall_bricks.glb",
+      "assetId": "87968906388569",
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "sha256": "d3839af65dcca6e457da620998cfc80ea0d5b3d690045f3d27cf60bcdda11d7b",
+      "gitBlobSha1": "03dc442cdc6a109611d1252265690a929af83efd",
+      "placements": [
+        {
+          "part": "rear limestone masonry 0",
+          "translation": [
+            -11.206414544723632,
+            0.5393853348327333,
+            16.407709039747495
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            3.6456648103808176,
+            8.390068779547196,
+            2.503518281609938
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -14,
+              0.65,
+              15.8
+            ],
+            "max": [
+              -8.399999999999999,
+              13.65,
+              17.2
+            ]
+          }
+        },
+        {
+          "part": "rear limestone masonry 1",
+          "translation": [
+            -5.6064145447236315,
+            0.5393853348327333,
+            16.407709039747495
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            3.6456648103808176,
+            8.390068779547196,
+            2.503518281609938
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -8.399999999999999,
+              0.65,
+              15.8
+            ],
+            "max": [
+              -2.8,
+              13.65,
+              17.2
+            ]
+          }
+        },
+        {
+          "part": "rear limestone masonry 2",
+          "translation": [
+            -0.006414544723632129,
+            0.5393853348327333,
+            16.407709039747495
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            3.6456648103808176,
+            8.390068779547196,
+            2.503518281609938
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -2.8,
+              0.65,
+              15.8
+            ],
+            "max": [
+              2.8,
+              13.65,
+              17.2
+            ]
+          }
+        },
+        {
+          "part": "rear limestone masonry 3",
+          "translation": [
+            5.593585455276368,
+            0.5393853348327333,
+            16.407709039747495
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            3.6456648103808176,
+            8.390068779547196,
+            2.503518281609938
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              2.8,
+              0.65,
+              15.8
+            ],
+            "max": [
+              8.399999999999999,
+              13.65,
+              17.2
+            ]
+          }
+        },
+        {
+          "part": "rear limestone masonry 4",
+          "translation": [
+            11.193585455276367,
+            0.5393853348327333,
+            16.407709039747495
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            3.6456648103808176,
+            8.390068779547196,
+            2.503518281609938
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              8.399999999999999,
+              0.65,
+              15.8
+            ],
+            "max": [
+              14,
+              13.65,
+              17.2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "kenney_grey_border_wall_01.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_grey_border_wall_01.glb",
+      "assetId": "74523717514165",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "cff6ef03d2694d30c3427da053134d909b034d35947a40cd827c5581c2b30863",
+      "gitBlobSha1": "4785f9ea6fe3a9c3266ffaf38fdc55be59ea63a0",
+      "placements": [
+        {
+          "part": "roof cornice -1",
+          "translation": [
+            -14.1,
+            13.65,
+            16.700000000000003
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            1.6,
+            0.5454545336321368,
+            7.866666666666667
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              -14.1,
+              13.65,
+              -6.9
+            ],
+            "max": [
+              -13.299999999999999,
+              14.85,
+              16.700000000000003
+            ]
+          }
+        },
+        {
+          "part": "roof cornice 1",
+          "translation": [
+            13.299999999999999,
+            13.65,
+            16.700000000000003
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            1.6,
+            0.5454545336321368,
+            7.866666666666667
+          ],
+          "sourceRotation": [
+            0.7071067811865476,
+            0,
+            0,
+            0.7071067811865476
+          ],
+          "bounds": {
+            "min": [
+              13.299999999999999,
+              13.65,
+              -6.9
+            ],
+            "max": [
+              14.1,
+              14.85,
+              16.700000000000003
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "modification": "Ottoman-style Beirut landmark structural candidate, pale limestone masonry, five-bay front portico with five small domes, central main dome, twin slender minarets. Reuse registered source geometry and UVs; adjust material factors. Not a historical replica.",
+  "sha256": "80d221fd3eea524d1528c5a9a3694d8e34def0ed49ecb35d5b574113b5438bf1",
+  "sourceSha256": "80d221fd3eea524d1528c5a9a3694d8e34def0ed49ecb35d5b574113b5438bf1",
+  "bytes": 83692,
+  "sourceSizeBytes": 83692,
+  "triangles": 6248,
+  "sceneTriangles": 6248,
+  "portId": "beirut",
+  "modelRole": "landmark_full",
+  "stage": 4,
+  "sourceRevision": "064e91d57c7cdac344dd14bf935171b0a9bf4f46",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "INBOX_HOLD_PENDING_REQUIRED_SUBJECT_DETAILS",
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Period-specific Beirut limestone detailing, minaret balconies and finials, historical review",
+    "Dome support shape, portico roof joins, window openings and actual traversal",
+    "PBR maps, Studio visuals, collision, mobile and registration"
+  ],
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "staticBounds": {
+    "min": [
+      -19,
+      0,
+      -18.5
+    ],
+    "max": [
+      19,
+      49.75,
+      18.5
+    ]
+  },
+  "validation": {
+    "sourceRegistryRights": true,
+    "sourceSha256Computed": true,
+    "sourceHashMatchesKnownSix": true,
+    "sourcePrimitiveIndices": true,
+    "glbHeaderAndBufferLengths": true,
+    "sceneTriangleBudget": true,
+    "visualReview": "PENDING"
+  },
+  "sourceGitBlobSha1": "04b6ef3565db0091b10121851f9db77ac2e549c4"
+}
