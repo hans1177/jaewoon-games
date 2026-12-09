@@ -1,9 +1,17 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-09 15:00 UTC
+갱신: 2026-12-09 15:29 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-09T15:29Z | `/Vibe2Transfer/inbox/Town/britain_bld_market_stalls.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-09T15:29Z | `/Vibe2Transfer/inbox/Town/britain_bld_mill.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-09T15:29Z | `/Vibe2Transfer/inbox/Town/britain_bld_well.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-09T15:29Z | `/Vibe2Transfer/inbox/Town/britain_house_1.glb` | 모델 증빙·검수 대기 | MODEL_REQUIRED_SUBJECT_DETAILS_MISSING |
+| 2026-12-09T15:29Z | `/Vibe2Transfer/inbox/Town/britain_house_3.glb` | 모델 증빙·검수 대기 | MODEL_REQUIRED_SUBJECT_DETAILS_MISSING |
+| 2026-12-09T15:29Z | `/Vibe2Transfer/inbox/Town/britain_plaza_center.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-09T15:29Z | `/Vibe2Transfer/inbox/Town/britain_street_lamp.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-09T15:29Z | `/Vibe2Transfer/inbox/Town/venice_landmark_full.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-09T15:00Z | `/Vibe2Transfer/inbox/Town/copenhagen_landmark_full.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-09T15:00Z | `/Vibe2Transfer/inbox/Town/gibraltar_landmark_full.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
 | 2026-12-09T15:00Z | `/Vibe2Transfer/inbox/Town/hoi_an_landmark_full.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
@@ -76,11 +84,3 @@
 | 2026-12-07T12:05Z | `/Vibe2Transfer/inbox/Town/veracruz_house_artisan.glb` | 후보 반입 | 경고 4: 떠 있는 작은 조각 12개; 뒤집힌 면 의심 152변; 겹친 점 많음 1728 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-07T12:05Z | `/Vibe2Transfer/inbox/Town/veracruz_house_3.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 141개; 뒤집힌 면 의심 160변; 겹친 점 많음 6174 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-07T11:45Z | `/Vibe2Transfer/inbox/Town/veracruz_house_worker.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 9개; 뒤집힌 면 의심 86변; 겹친 점 많음 1286 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-07T11:45Z | `/Vibe2Transfer/inbox/Town/veracruz_landmark_base.glb` | 후보 반입 | 경고 10: 떠 있는 작은 조각 311개; 뒤집힌 면 의심 468변; 겹친 점 많음 10792 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-07T11:27Z | `/Vibe2Transfer/inbox/Town/veracruz_house_2.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 95개; 뒤집힌 면 의심 104변; 겹친 점 많음 3894 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-07T11:11Z | `/Vibe2Transfer/inbox/Town/veracruz_harbor_3.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 91개; 뒤집힌 면 의심 571변; 겹친 점 많음 8111 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-07T11:11Z | `/Vibe2Transfer/inbox/Town/veracruz_house_1.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 51개; 뒤집힌 면 의심 48변; 겹친 점 많음 1790 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-07T10:54Z | `/Vibe2Transfer/inbox/Town/veracruz_harbor_1.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 36개; 뒤집힌 면 의심 60변; 겹친 점 많음 2093 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-07T10:54Z | `/Vibe2Transfer/inbox/Town/veracruz_harbor_2.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 41개; 뒤집힌 면 의심 359변; 겹친 점 많음 4843 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-07T10:36Z | `/Vibe2Transfer/inbox/Town/veracruz_diplomacy_3.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 122개; 뒤집힌 면 의심 739변; 겹친 점 많음 9700 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-07T10:16Z | `/Vibe2Transfer/inbox/Town/veracruz_diplomacy_2.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 94개; 뒤집힌 면 의심 940변; 겹친 점 많음 11292 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
