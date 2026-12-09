@@ -13441,7 +13441,7 @@ function PortScene.build(info, onFacility)
 		local dispersed, crowdedStops = 0, 0
 		local logisticsReady, logisticsBlocked, logisticsStations, logisticsCarts = 0, 0, 0, 0
 		local blockedAt = nil -- 막힌 주민 자리(길 막힘 지도)
-		-- [주민끼리 겹침 방지] 제자리 주민은 서로 2.4스터드 안에 서지 않는다(한 몸에 두 사람 겹침 방지).
+		-- [주민끼리 겹침 방지] 같은 높이의 정지 주민과 생활 목적지는 3.2스터드 간격을 확보한다.
 		local claimed, destinationClaims = {}, {}
 		-- 최초 검사와 부분 증원 모두에서 먼저 확정한 시장·여가 자리를 유지한다.
 		for _, existing in walkers do
@@ -13450,6 +13450,8 @@ function PortScene.build(info, onFacility)
 					if candidates then table.insert(claimed, existing.base.Position) end
 					table.insert(destinationClaims, existing.base.Position)
 				elseif candidates and existing.mode == "schedule" then
+					if existing.home then table.insert(destinationClaims, existing.home) end
+					if existing.morning then table.insert(destinationClaims, existing.morning) end
 					if existing.market then table.insert(destinationClaims, existing.market) end
 					if existing.evening then table.insert(destinationClaims, existing.evening) end
 					for _, point in existing.lifeActivitySpots or {} do table.insert(destinationClaims, point) end
@@ -13459,7 +13461,7 @@ function PortScene.build(info, onFacility)
 		local function crowded(pos)
 			for _, other in claimed do
 				local d = other - pos
-				if d.X * d.X + d.Z * d.Z < 2.4 * 2.4 then return true end
+				if math.abs(d.Y) < 2 and d.X * d.X + d.Z * d.Z < 3.2 * 3.2 then return true end
 			end
 			return false
 		end
@@ -13720,7 +13722,7 @@ function PortScene.build(info, onFacility)
 						end
 					end
 					-- 목적지 주변 4~6스터드의 실제 발판과 장애물을 검사한다.
-					local originalMarket, originalEvening = market, evening
+					local originalHome, originalMarket, originalEvening = home, market, evening
 					local function dispersedStop(at)
 						if not destinationCrowded(at) then return at end
 						for _, delta in { Vector3.new(4, 0, 0), Vector3.new(-4, 0, 0),
@@ -13737,15 +13739,19 @@ function PortScene.build(info, onFacility)
 						end
 						return at
 					end
+					home = dispersedStop(home)
+					if not worksite then morning = dispersedStop(morning) end
 					market, evening = dispersedStop(market), dispersedStop(evening)
 					-- 분산 후보의 전체 일과를 먼저 검사한다. 연결에 실패하면 원래 목적지로 복귀한다.
 					for attempt = 1, 2 do
 						if attempt == 2 then
-							if market == originalMarket and evening == originalEvening and not worksite then break end
-							market, evening = originalMarket, originalEvening
+							if home == originalHome and morning == originalMorning and market == originalMarket and evening == originalEvening and not worksite then break end
+							home, market, evening = originalHome, originalMarket, originalEvening
 							morning, worksite = originalMorning, nil
 						end
-						if not blocked(CFrame.new(home), 0, walker.model)
+						if not destinationCrowded(home) and not destinationCrowded(morning)
+							and not destinationCrowded(market) and not destinationCrowded(evening)
+							and not blocked(CFrame.new(home), 0, walker.model)
 							and not blocked(CFrame.new(morning), 0, walker.model)
 							and not blocked(CFrame.new(market), 0, walker.model)
 							and not blocked(CFrame.new(evening), 0, walker.model) then
@@ -13820,7 +13826,7 @@ function PortScene.build(info, onFacility)
 						end
 					end
 					if safe then break end
-					market, evening = originalMarket, originalEvening
+					home, market, evening = originalHome, originalMarket, originalEvening
 					morning = originalMorning
 					-- [짧은 하루 동선 · 2026-11-29 오너: "직업별 동선 다양하게"] 4곳을 다 돌 길이 막혔으면
 					-- 바로 서 버리지 말고 두 곳만 오가는 짧은 일과(일터↔시장, 집↔일터)로 줄여 계속 걷게 한다.
@@ -13832,7 +13838,8 @@ function PortScene.build(info, onFacility)
 						{ morning, toRoad(morning) }, { home, toRoad(home) }, { market, toRoad(market) } }
 					for _, pair in shortPlans do
 						local a, b = pair[1], pair[2]
-						if (b - a).Magnitude > 4 and not blocked(CFrame.new(a), 0, walker.model)
+						if (b - a).Magnitude > 4 and not destinationCrowded(a) and not destinationCrowded(b)
+							and not blocked(CFrame.new(a), 0, walker.model)
 							and not blocked(CFrame.new(b), 0, walker.model) then
 							local ok, plan = routeBetween(a, b)
 							if ok then
@@ -13848,7 +13855,7 @@ function PortScene.build(info, onFacility)
 					end
 					if safe then break end
 				elseif not blocked(candidate, if moving then walker.len else 0, walker.model)
-					and (moving or not crowded(candidate.Position)) then
+					and (moving or (not crowded(candidate.Position) and not destinationCrowded(candidate.Position))) then
 					safe = candidate
 					break
 				end
@@ -13866,7 +13873,8 @@ function PortScene.build(info, onFacility)
 				-- 이동 경로가 막혔으면 빈 정지 위치를 찾고, 그것도 없으면 시각 NPC만 숨긴다.
 				for _, offset in offsets do
 					local candidate = original + offset
-					if not blocked(candidate, 0, walker.model) and not crowded(candidate.Position) then
+					if not blocked(candidate, 0, walker.model) and not crowded(candidate.Position)
+						and not destinationCrowded(candidate.Position) then
 						safe = candidate
 						-- 제자리여도 직업 동작(망치질·쓸기·짐 나르기 자세 등)을 한다. 없으면 둘러보기.
 						local roster = walker.workKinds or walker.tradeKinds
@@ -13959,6 +13967,8 @@ function PortScene.build(info, onFacility)
 				end
 				if walker.mode == "schedule" then
 					if destinationCrowded(walker.market) or destinationCrowded(walker.evening) then crowdedStops += 1 end
+					if walker.home then table.insert(destinationClaims, walker.home) end
+					if walker.morning then table.insert(destinationClaims, walker.morning) end
 					table.insert(destinationClaims, walker.market)
 					table.insert(destinationClaims, walker.evening)
 				elseif walker.mode == "stay" then
