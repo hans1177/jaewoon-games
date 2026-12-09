@@ -6433,3 +6433,18 @@ test('항구 건축은 정식 지역 키만 연결하고 로드 실패 시 기�
  assert.match(scene, /local lighthouseAsset = info\.portId \.\. "_bld_lighthouse"/);
  assert.match(scene, /folder\.Destroying:Once\(function\(\) facilityAssetsConn:Disconnect\(\) end\)/);
 });
+
+
+test('정박의 임시 선체도 승인 V5 원본이 나중에 도착하면 복구 대상이다', () => {
+ const scene=read('ReplicatedStorage/Shared/PortScene.luau');
+ const lod=scene.split('local current = ship:GetAttribute("MareShipV5Model")')[1].split('if t >= nextWindStep')[0];
+ assert.match(lod, /if current ~= full and current ~= light then/);
+ assert.match(lod, /elseif fullReady then full elseif lightReady then light else nil/);
+ assert.match(lod, /AssetIds\["Naval\/" \.\. full\] and fullSource/);
+ assert.match(lod, /source ~= shipVisual.rejectedSource/);
+ assert.match(lod, /replacement:GetAttribute\("MareShipV5Model"\) == target/);
+ assert.match(lod, /replacement.Parent = folder[\s\S]*?old:Destroy\(\)/);
+ const ids=read('ReplicatedStorage/Shared/AssetIds.luau');
+ assert.match(ids, /\["Naval\/caravel-v5"\] = \d+/);
+ assert.match(ids, /\["Naval\/caravel-v5-mobile"\] = \d+/);
+});
