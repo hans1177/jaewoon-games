@@ -748,6 +748,31 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
         progress["sharedFacilityPortSlotsDeferred"] = shared_facility_deferred
         progress["sharedFacilitySourcePolicy"] = "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY"
 
+    # 현황판과 같은 실제 문화권 대체 규칙으로 필수 배치 슬롯의 원본 요청만 중복 제거한다.
+    from auto_placement_status import port_cultures, port_supply_targets, source_present
+    shared_slot_deferred = 0
+    placement_csv = os.path.join(docs, "auto_placement_needed.csv")
+    cultures = port_cultures(root)
+    if cultures and os.path.isfile(placement_csv):
+        with open(placement_csv, encoding="utf-8", newline="") as handle:
+            for row in csv.DictReader(handle):
+                if row["scene"] != "항구" or row["group"] != "Town" or row["required"] != "필수":
+                    continue
+                name = row["name"]
+                if name not in targets:
+                    continue
+                keys = port_supply_targets(root, row, registry, cultures)
+                if keys == ["Town/" + name]:
+                    continue
+                if outstanding.pop(name, None) is not None:
+                    shared_slot_deferred += 1
+                for key in keys:
+                    kind, asset = key.split("/", 1)
+                    if not registered(asset, kind) and not source_present(root, key):
+                        outstanding.setdefault(asset, kind)
+    if progress is not None:
+        progress["cultureSharedPlacementSlotsDeferred"] = shared_slot_deferred
+
     # 이미 존재하는 리그/동작은 중복 확보하지 않고, 미검사 원본은 검증 대기로 구분한다.
     motion_rows = []
     for name, sources in animal_motion.items():
