@@ -6636,3 +6636,17 @@ test('런던 5단계 오페라 외형은 기존 극장에서만 적용하고 등
  assert.match(block,/staged:Destroy\(\)\s+if body then break end/);
  assert.match(block,/body = body or put\("Terrain", "greek-amphitheater"/);
 });
+
+
+test('등록 세관은 4단계 현지 항만청 슬롯에만 적용하고 기존 방문 경로를 보존한다', () => {
+ const scene=read('ReplicatedStorage/Shared/PortScene.luau');
+ const ids=read('ReplicatedStorage/Shared/AssetIds.luau');
+ const block=scene.split('local customsAsset = ')[1].split('info.refreshFacilities(info.sim)')[0];
+ for(const port of ['london','veracruz']) assert.ok(ids.includes('["Town/'+port+'_bld_customs"]'));
+ assert.match(block,/f.tab == "route" and facilityTier >= 4 and culture == REGION\[info.portId\]/);
+ assert.match(block,/customsAsset and AssetIds\["Town\/" \.\. customsAsset\]/);
+ assert.match(block,/not customsTemplate or old.attemptedCustoms == customsTemplate/);
+ assert.match(block,/if x > 10 or z > 7 then customs:Destroy\(\); customs = nil end/);
+ assert.match(block,/local signature = customs or \(signatureAsset and importedModel/);
+ assert.match(block,/entryPrompt = prompt\(folder, Vector3.new\(f.pos.X, 3, doorZ\), f.name, "들어가기", f.tab, onFacility\)/);
+});
