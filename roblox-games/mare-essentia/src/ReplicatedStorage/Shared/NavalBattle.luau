@@ -236,7 +236,13 @@ local function placeShip(parent, asset, at, length, yaw, tint, assetGroup)
 	local v5ShipId = string.match(asset, "^(.-)%-v5%-mobile$") or string.match(asset, "^(.-)%-v5$") or refitShipId
 	if v5ShipId and not (tpl and tpl:IsA("Model")) then
 		if refitShipId then
-			tpl = group and group:FindFirstChild(v5ShipId .. (if Pose.visualTier() <= 2 and AssetIds["Naval/" .. v5ShipId .. "-v5-mobile"] then "-v5-mobile" else "-v5"))
+			local fullName, mobileName = v5ShipId .. "-v5", v5ShipId .. "-v5-mobile"
+			local preferMobile = Pose.visualTier() <= 2
+			local first, second = if preferMobile then mobileName else fullName, if preferMobile then fullName else mobileName
+			tpl = group and AssetIds["Naval/" .. first] and group:FindFirstChild(first)
+			if not (tpl and tpl:IsA("Model")) then
+				tpl = group and AssetIds["Naval/" .. second] and group:FindFirstChild(second)
+			end
 		elseif string.find(asset, "-mobile", 1, true) then
 			tpl = group and group:FindFirstChild(v5ShipId .. "-v5")
 		end
