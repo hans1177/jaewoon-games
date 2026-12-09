@@ -78,11 +78,11 @@
       ]
     }
   ],
-  "modification": "Adapt approved English house to common Britain slot; preserve existing component geometry, normals, source atlas and binary; restore only missing or collapsed face UVs, attach approved wood color/normal/roughness textures; fit footprint envelope and target height using separate vertical scale; ground center. Original front retained, visual orientation pending. Stone/roof materials and native visual/historical/registration checks pending.",
-  "sha256": "dafdc8ca96c566bb7ca0852e39d0ccaf9cf911972484c73c688fd55d973c7310",
-  "sourceSha256": "dafdc8ca96c566bb7ca0852e39d0ccaf9cf911972484c73c688fd55d973c7310",
-  "bytes": 1228208,
-  "sourceSizeBytes": 1228208,
+  "modification": "Adapt approved English house to common Britain slot; preserve existing component geometry, normals, source atlas and binary; restore only missing or collapsed face UVs, attach approved wood color/normal/roughness textures; fit footprint envelope and target height using separate vertical scale; ground center. Original front retained, visual orientation pending. Stone/roof materials and native visual/historical/registration checks pending. Stone and roof pass: procedural ashlar, clay slope, and lead finish with color/normal/roughness and projected UVs. Blender reimport validates unchanged world face signature rounded to 0.001 stud and same triangle count. No source geometry intentionally modified.",
+  "sha256": "a139168bafceb1c9068942aa21fb79d1872dabda0eda8f2dff915b10dee4f335",
+  "sourceSha256": "a139168bafceb1c9068942aa21fb79d1872dabda0eda8f2dff915b10dee4f335",
+  "bytes": 1692528,
+  "sourceSizeBytes": 1692528,
   "triangles": 3256,
   "sceneTriangles": 3256,
   "staticBounds": {
@@ -107,7 +107,7 @@
   "stage": 1,
   "sourceRevision": "a3ccd0ca45933d6a8c309959275f220c3b5f2414",
   "sourceUniverseId": "10775310508",
-  "sourceGitBlobSha1": "ed1fb1745bdce5313998012efa7cc5d52623be14",
+  "sourceGitBlobSha1": "8758a181d719bddceed492bdd5e2da16735002db",
   "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
   "requiredSubjectDetailsMissing": true,
   "visualQualityApproved": false,
@@ -119,7 +119,7 @@
   "productionVerified": false,
   "validation": "REGISTERED_SOURCE_PERMISSION_SHA256_GLB_HEADER_SOURCE_BINARY_TRIANGLE_COUNT_AND_APPROVED_MAP_HASH_CHECKED; COLLAPSED_UV_REPAIRED_WITH_VALID_UV_PRESERVATION",
   "missingRequiredDetails": [
-    "Stone/roof material coverage, proportion and front visual inspection, historical fit, collision, mobile QA, registration and runtime."
+    "Stone and roof material coverage improved; historical appearance, doorway direction relative to gameplay frontage and collision, Roblox mobile QA, registration and runtime remain unverified."
   ],
   "materialSourceFiles": [
     {
@@ -211,5 +211,23 @@
     "trianglesPreserved": true,
     "sourceColorFactorsPreserved": true,
     "review": "UNVERIFIED"
+  },
+  "firstHouseMaterialPass": {
+    "parentSha256": "dafdc8ca96c566bb7ca0852e39d0ccaf9cf911972484c73c688fd55d973c7310",
+    "stoneFaces": 2264,
+    "slopedRoofFaces": 64,
+    "flatRoofFaces": 4,
+    "triangles": 3256,
+    "dimensionsBlenderXYZ": [
+      9.1211,
+      10,
+      8
+    ],
+    "worldFaceSignatureDifferenceRounded001": 0,
+    "textureMethod": "Original procedural 256px color/normal/roughness maps",
+    "renderHashes": {
+      "side": "4b855ab2feec96c4685899a262c88f60e64b7cd76397b42d56846cba6583d945",
+      "entryAngle": "e71f34e9af9903c92682ca0bdf976dd9eac1f3c85d787cc70129ad806bd54b91"
+    }
   }
 }
