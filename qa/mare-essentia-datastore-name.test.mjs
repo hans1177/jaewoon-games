@@ -6650,3 +6650,28 @@ test('등록 세관은 4단계 현지 항만청 슬롯에만 적용하고 기존
  assert.match(block,/local signature = customs or \(signatureAsset and importedModel/);
  assert.match(block,/entryPrompt = prompt\(folder, Vector3.new\(f.pos.X, 3, doorZ\), f.name, "들어가기", f.tab, onFacility\)/);
 });
+
+
+test('상위 등록 주택이 없을 때 같은 항구의 사용 가능한 하위 모델을 보존한다', () => {
+ const scene=read('ReplicatedStorage/Shared/PortScene.luau');
+ const ids=read('ReplicatedStorage/Shared/AssetIds.luau');
+ const block=scene.split('local originalHouseSources =')[1].split('local londonResidence')[0];
+ for (const key of ['havana_house_1','kingston_house_1','nassau_house_1','amsterdam_house_2','amsterdam_house_3']) assert.ok(ids.includes('["Town/'+key+'"]'));
+ assert.match(block,/for tier = originalHouseTier, 1, -1 do/);
+ assert.match(block,/PortScene\.cultureSlot\(scenePortId \.\. "_house_" \.\. tostring\(tier\)\)/);
+ assert.match(block,/houseAsset and AssetIds\["Town\/" \.\. houseAsset\] and originalHouseSources:FindFirstChild\(houseAsset\)/);
+ assert.match(block,/template:IsA\("Model"\) and template:FindFirstChildWhichIsA\("BasePart", true\) then\s+originalHouse = houseAsset\s+break/);
+ assert.match(scene,/if currentOriginal ~= nil and \(not selectedHouse or selectedHouse == currentOriginal\) then return nil end/);
+});
+
+
+test('늦게 준비된 등록 주택은 현재 장면의 기존 안전 갱신으로 연결한다', () => {
+ const scene=read('ReplicatedStorage/Shared/PortScene.luau');
+ const block=scene.split('local homeRefresh = {')[1].split('-- 교차축과 진입로도')[0];
+ assert.match(block,/settledAtBuild = ReplicatedStorage:GetAttribute\("MareAssetsSettled"\) == true/);
+ assert.match(block,/homeRefresh.lastSim = nextSim/);
+ assert.match(block,/GetAttributeChangedSignal\("MareAssetsSettled"\):Connect\(refreshSettledHousing\)/);
+ assert.match(block,/folder.Parent and folder:GetAttribute\("PortSceneActive"\) == true then\s+info.refreshHousing\(homeRefresh.lastSim\)/);
+ assert.match(block,/folder.Destroying:Once\(function\(\) housingAssetsConn:Disconnect\(\) end\)\s+--[^\n]+\s+refreshSettledHousing\(\)/);
+ assert.match(block,/hx <= entry.measuredHalfX and hz <= entry.measuredHalfZ and decorFits/);
+});

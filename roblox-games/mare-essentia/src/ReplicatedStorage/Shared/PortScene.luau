@@ -1276,7 +1276,20 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 	local residenceLevel = visualLevel or houseTier
 	local originalHouseTier = if residenceLevel >= 4 and (floors or 1) >= 3 then 3
 		elseif residenceLevel >= 3 and (floors or 1) >= 2 then 2 else 1
-	local originalHouse = if scenePortId then PortScene.cultureSlot(scenePortId .. "_house_" .. tostring(originalHouseTier)) else nil
+	-- 상위 단계가 아직 없으면 같은 항구·문화권에 등록되고 모델이 도착한 하위 주택을 찾는다.
+	local originalHouse
+	local originalHouseSources = ReplicatedStorage:FindFirstChild("MareAssets")
+	originalHouseSources = originalHouseSources and originalHouseSources:FindFirstChild("Town")
+	if scenePortId and originalHouseSources then
+		for tier = originalHouseTier, 1, -1 do
+			local houseAsset = PortScene.cultureSlot(scenePortId .. "_house_" .. tostring(tier))
+			local template = houseAsset and AssetIds["Town/" .. houseAsset] and originalHouseSources:FindFirstChild(houseAsset)
+			if template and template:IsA("Model") and template:FindFirstChildWhichIsA("BasePart", true) then
+				originalHouse = houseAsset
+				break
+			end
+		end
+	end
 	-- [런던 주거 실물] 기존 1~3단계 정본을 우선하고, 아직 단계 전용본이 없을 때만
 	-- 실제로 등록된 노동자·장인 주택을 일부 필지에 적용한다. 미등록 파일은 표시하지 않는다.
 	-- [런던 연립 주택] 2단계의 일부 필지에만 승인된 실제 연립 주택을 쓰며 주거·저장 구조는 유지한다.
@@ -5458,7 +5471,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	local homeRejectSize, homePreLoose, homeRejectBody = 0, 0, 0
 	local houseSpots = {}
 	local homeRefresh = { rows = {}, order = {}, live = false, density = dens, visualLevel = lvl,
-		lastStock = info.sim and info.sim.buildings and info.sim.buildings.house or 0 }
+		lastStock = info.sim and info.sim.buildings and info.sim.buildings.house or 0,
+		lastSim = info.sim, settledAtBuild = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true }
 	local function fillRow(z, t, xStart, side, laneIndex, rowIndex)
 		local live = homeRefresh.live
 		local visualLevel = if live then homeRefresh.visualLevel else lvl
@@ -6107,6 +6121,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	-- 기존 골목과 초기 필지 후보를 재사용하여 건설량 증가 시 빈 필지만 채운다.
 	info.refreshHousing = function(nextSim)
 		if not nextSim or not nextSim.buildings or not info.sim or not info.sim.buildings then return end
+		homeRefresh.lastSim = nextSim
 		local simStage = math.clamp(math.floor(tonumber(nextSim.stage) or lvl), 1, 5)
 		local visualLevel = math.clamp(simStage + (if (tonumber(info.level) or lvl) > simStage then 1 else 0), 1, 5)
 		local target = ({ 40, 130, 430, 1600, 4000 })[visualLevel]
@@ -6227,6 +6242,30 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			folder:SetAttribute("CityHousingIncrementalAdded", (folder:GetAttribute("CityHousingIncrementalAdded") or 0) + homePlaced - before)
 			folder:SetAttribute("PortWeatherInput", nil)
 		end
+	end
+	-- 실제 모델이 늦게 도착하면 다음 경제 틱을 기다리지 않고 기존 안전 교체 경로를 사용한다.
+	if not homeRefresh.settledAtBuild then
+		local refreshHomes = info.refreshHousing
+		local housingRefreshBusy = false
+		info.refreshHousing = function(nextSim)
+			if housingRefreshBusy then return end
+			housingRefreshBusy = true
+			local ok, err = pcall(refreshHomes, nextSim)
+			housingRefreshBusy = false
+			if not ok then error(err) end
+		end
+		local function refreshSettledHousing()
+			if ReplicatedStorage:GetAttribute("MareAssetsSettled") ~= true then return end
+			task.defer(function()
+				if folder.Parent and folder:GetAttribute("PortSceneActive") == true then
+					info.refreshHousing(homeRefresh.lastSim)
+				end
+			end)
+		end
+		local housingAssetsConn = ReplicatedStorage:GetAttributeChangedSignal("MareAssetsSettled"):Connect(refreshSettledHousing)
+		folder.Destroying:Once(function() housingAssetsConn:Disconnect() end)
+		-- 장면 생성 중에 완료 신호가 먼저 도착했어도 현지 원본 연결을 놓치지 않는다.
+		refreshSettledHousing()
 	end
 	-- 교차축과 진입로도 지면 축소 이전에 생성해야 기존 도로 잘라내기·증축 복원에 포함된다.
 	for _, sx in streetsOuter do
