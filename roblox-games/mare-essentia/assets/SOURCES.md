@@ -3068,3 +3068,6 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `town/` | britain_plaza_center.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
 | `town/` | britain_bld_well.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
 | `town/` | britain_street_lamp.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/graveyard-kit |
+| `town/` | copenhagen_landmark_full.glb | Quaternius; Tim Steer / The Base Mesh; glTF conversion M3-org · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
+| `town/` | creole_bld_market_stalls.glb | Quaternius; Jaewoon Games · CC0-1.0 | https://quaternius.com/packs/medievalvillage.html |
+| `town/` | creole_street_lamp.glb | Kenney; Jaewoon Games · CC0-1.0 | https://kenney.nl/assets/graveyard-kit |
