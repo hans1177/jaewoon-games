@@ -100,7 +100,7 @@
 | 9 | **안 쓰는 자산 찾기** | `docs/assets/unused_assets.md` | **지우기 전 오너 확인** |
 | 10 | **채움 현황판** — 장면별 채움 % | `docs/assets/auto_fill_board.md` 위쪽 | 없음 |
 
-- 갱신: `python3 tools/devloop/auto_placement_status.py` (드롭박스 인입 단계에서도 실행).
+- 갱신: `python3 tools/devloop/auto_placement_status.py` (드롭박스 인입 단계에서도 실행). 항구별 슬롯 수와 고유 수급 키는 분리한다. 기존 `PortCultures` 및 `cultureSlot` 경로가 지원하는 동일 문화권의 주택·시설·같은 특산품 공방/가판대만 묶는다. 전용 경관, 시대별 문화권 전환 항구, 기존 등록·보류 원본을 보존하며 공용 후보는 가공·고증·검수 전 등록 완료로 판단하지 않는다.
 - 보정표 AUTO 구역은 도구가 다시 쓴다. 사람이 고칠 항목은 AUTO 구역 **밖**에 넣는다.
 
 ### 5-1. 부족 원본 자동 충원 — 로블록스 전용 (2026-12-03 오너 지시)
