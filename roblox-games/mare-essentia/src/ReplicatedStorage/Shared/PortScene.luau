@@ -8098,9 +8098,10 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		{ "boat-row-large", 8 }, { "boat-row-small", 6 },
 		{ "boat-fishing-small", 10 }, { "boat-sail-b", 13 }, { "boat-sail-a", 14 },
 	}
+	-- 중앙 부두 남쪽 접안 2곳과 확장 잔교 바깥 정박 구역. 내 배의 출항 방향(+X, z=16)은 비워 둔다.
 	local spots = {
-		{ 40, 60 }, { 70, 64 }, { 100, 78 }, { 52, -64 },
-		{ 86, -70 }, { 120, -92 }, { 130, 100 }, { 38, 34 },
+		{ 48, -20 }, { 70, 64 }, { 100, 78 }, { 52, -64 },
+		{ 86, -70 }, { 120, -92 }, { 130, 100 }, { 78, -20 },
 	}
 	local cargoSlots = {}
 	local previousSettled
@@ -12025,7 +12026,7 @@ function PortScene.build(info, onFacility)
 			if nextGrowth.hoists >= 2 then wanted[12] = { "Naval", "pulley", Vector3.new(74, 2, -3.5), 4.8 } end
 			if nextGrowth.tier >= 2 then wanted[13] = { "Naval", "buoy", Vector3.new(105, 0.8, -25), 2.5 } end
 			if nextGrowth.tier >= 3 then wanted[14] = { "Naval", "buoy-flag", Vector3.new(112, 0.8, 25), 2.5 } end
-			if nextGrowth.boats >= 6 then wanted[15] = { "Naval", "boat-sail-a", Vector3.new(112, 0.8, 48), 14 } end
+			if nextGrowth.boats >= 6 then wanted[15] = { "Naval", "boat-sail-a", Vector3.new(144, 0.8, 64), 14 } end
 			if nextGrowth.boats >= 8 then wanted[16] = { "Naval", "boat-fishing-small", Vector3.new(116, 0.8, -48), 10 } end
 			-- 접안 측면과 모서리, 조선항 경비탑을 기존 중앙 선착장 슬롯에 통합한다.
 			if nextGrowth.tier >= 2 then
