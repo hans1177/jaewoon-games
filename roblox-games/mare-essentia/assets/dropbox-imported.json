@@ -9379,24 +9379,28 @@
       "reason": "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
     },
     "/Vibe2Transfer/inbox/Town/iberia_house_2.glb": {
-      "content_hash": "03921666c6e1c98f0f3c7a3f5cfc75d88d109dd381c0203b41dd5d3f01c472fa",
-      "at": "2026-12-09T16:58Z",
+      "content_hash": "ee958cd1be3eff06ca89797c0f6fe98de14900fb9f3394a2c83b5d6dd119b624",
+      "at": "2026-12-09T17:26Z",
       "kind": "Town",
       "proof_hash": [
-        "b0f88ede25ce854f2aec2d842d7ecdb69bf33b3ac8c97380731ecae07c0c6a90"
+        "32338efe8dec2881630c33a1d9d88d66df26bd36c920c2e573a38190daaa4d95"
       ],
-      "status": "rejected",
-      "reason": "DROPBOX_HTTP_409"
+      "status": "pending_model_proof",
+      "file": "iberia_house_2.glb",
+      "sha256": "8b2fd5a29b148e3dd636808ba1f87ae9b64c10b43736dbfb0646b83989724f40",
+      "reason": "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
     },
     "/Vibe2Transfer/inbox/Town/iberia_house_3.glb": {
-      "content_hash": "361ec7715cf72a7e97955e156ccc7f0e958300852d4391c8b6ac325ed9839109",
-      "at": "2026-12-09T16:58Z",
+      "content_hash": "9b8f0aed469ce4b24263968b99cce5c7e3dbf9fac7a0cc609ab1c310908cef76",
+      "at": "2026-12-09T17:26Z",
       "kind": "Town",
       "proof_hash": [
-        "3c96552563a07094693065d3df27c3b0397779722d3f86be77b6c46aac29ed98"
+        "b9fe00b81a9c398815582cb1bdc60957ed72a112073bf2410f621b4dd059bdd6"
       ],
-      "status": "rejected",
-      "reason": "DROPBOX_HTTP_409"
+      "status": "pending_model_proof",
+      "file": "iberia_house_3.glb",
+      "sha256": "2472acf9c2434257b89c4652f20d47eceb29d45c4dfd617d9fcdf7dbbbca5012",
+      "reason": "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
     },
     "/Vibe2Transfer/inbox/Town/iberia_plaza_center.glb": {
       "content_hash": "12828a18e88cef421f4e8dacefcf71542c6b7207cb027729eede7cea3cfa3721",
@@ -9531,14 +9535,16 @@
       "reason": "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
     },
     "/Vibe2Transfer/inbox/Town/britain_house_3.glb": {
-      "content_hash": "104b82cc39d432da077b2bf5c14ad8928dc917091d95255da237f3157fdb631c",
-      "at": "2026-12-09T16:58Z",
+      "content_hash": "055ac90cb566d489bdce4b3f6f41c152319a6b644769ca73472b628560ac4caa",
+      "at": "2026-12-09T17:26Z",
       "kind": "Town",
       "proof_hash": [
-        "077fdeea9e9286cbd4280ea8c6ec5efe6039c1c26d27156f30166af891fa8cfb"
+        "32bda6df086bce3b7289a9400e365b859c40a27cc7a82755c53c8541daf54624"
       ],
-      "status": "rejected",
-      "reason": "DROPBOX_HTTP_409"
+      "status": "pending_model_proof",
+      "file": "britain_house_3.glb",
+      "sha256": "857c30196f9d95df4729de495fcc9f930cd8eb4a1dc88206425b425d00d618dc",
+      "reason": "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
     },
     "/Vibe2Transfer/inbox/Town/britain_plaza_center.glb": {
       "content_hash": "0be2122f7f81281158fb5c9945c977c1d29f296880c1773849533fd2a8de2b99",
@@ -9575,6 +9581,18 @@
       "file": "venice_landmark_full.glb",
       "sha256": "6b4a924e07fbddcb6c338bbed7bc9d559e6b5134328a7860010ed5821c231914",
       "reason": "경고 4: 떠 있는 작은 조각 206개; 겹친 점 많음 15934; 텍스처 Venetian_Brick_Base 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
+    },
+    "/Vibe2Transfer/inbox/Town/creole_house_1.glb": {
+      "content_hash": "bb2f899f10dc6a612d221b2572784db078999bea788cd30873a717955392505f",
+      "at": "2026-12-09T17:26Z",
+      "kind": "Town",
+      "proof_hash": [
+        "47b3037907fa49c89e280886796f4b93183e7083441f4ba0dd62aa2b0c165990"
+      ],
+      "status": "pending_model_proof",
+      "file": "creole_house_1.glb",
+      "sha256": "6cf242ac63d1273a7f1126ea2e277c612eaa487150738984ded6f9333f83ec8b",
+      "reason": "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
     }
   }
 }
