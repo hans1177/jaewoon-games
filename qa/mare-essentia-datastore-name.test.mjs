@@ -2077,7 +2077,7 @@ test('주민·동료 새 머리와 액세서리는 원본 11종이 검증되고 
   "선택된 최종 실물 헤어 ID로 슬롯을 정해야 한다");
  assert.ok(pose.includes('previous.Name ~= slotName then previous:Destroy()'),
   "교체 실물 헤어 장착 후 구형 메시를 정리해야 한다");
- assert.ok(pose.includes('local mounted = model:FindFirstChild("R15Asset_" .. wanted .. "_UpperTorso")'),
+ assert.ok(pose.includes('if wanted and residentWearableReady(model:FindFirstChild(wanted)) then'),
   "현재 시즌 겉옷 준비 전 기존 복식 제거 금지");
  assert.match(pose,/-- \[주민 기본복 유지\] 원본 peasant\/ranger 몸체 GLB는 팔 소매와 등·옆면까지 포함한다\./);
  assert.match(pose,/if accessory and AssetIds\["People\/" \.\. accessory\[1\]\] then/);
@@ -4013,9 +4013,9 @@ test('주민 복장 천·피혁·금속 재질과 계절 상의 교체는 원본
   assert.ok(!pose.includes('surface.Color = surface.Color:Lerp(dye, 0.26)'), '옷 전체 파스텔 일괄 염색 금지');
   assert.ok(pose.includes('if not trim:find("button", 1, true) and not trim:find("buckle", 1, true)'), '무텍스처 직물에서도 단추는 보호');
   assert.ok(pose.includes('for _, spec in specs do'), '현재 직업/계절 의상 기준으로 검사');
-  assert.ok(pose.includes('local mounted = model:FindFirstChild("R15Asset_" .. wanted .. "_UpperTorso")'), '현재 계절 상의끼리만 정리');
+  assert.ok(pose.includes('if wanted and residentWearableReady(model:FindFirstChild(wanted)) then'), '현재 계절 상의끼리만 정리');
   assert.ok(!pose.includes('local fittedUpperReady = false'), '단면 겉옷 장착 시 전신복 삭제 금지');
-  assert.ok(pose.includes('if visible then'), '현재 상의가 실제 보일 때만 이전 상의 정리');
+  assert.match(pose,/if wanted and residentWearableReady\(model:FindFirstChild\(wanted\)\) then[\s\S]*?residentOuterLayer\(key\) then\s+worn:Destroy\(\)/, '현재 상의가 실제 보일 때만 이전 상의 정리');
   assert.ok(pose.includes('weld.Part0, weld.Part1, weld.Parent = target, part, part'), 'R15 관절 유지');
 });
 
@@ -4042,11 +4042,16 @@ test('주민 계절 외투와 개별 비옷은 현재 착용 목록을 기준으
   assert.ok(from>=0 && to>from,'기존 상의 교체 책임 구간');
   const cleanup=pose.slice(from,to);
   assert.ok(cleanup.includes('for _, spec in specs do'),'날씨·겨울 선택이 끝난 현재 specs만 사용');
-  assert.ok(cleanup.includes('wanted = spec[1]'),'현재 필요 상의를 기준으로 판정');
+  assert.ok(cleanup.includes('wanted = "R15Asset_" .. spec[1] .. "_UpperTorso"'),'현재 필요 상의를 기준으로 판정');
   assert.ok(!cleanup.includes('if winterCoat then'),'항구 겨울 플래그로 개별 비옷을 제거하는 오류 방지');
-  assert.ok(cleanup.includes('part.Transparency < 0.95'),'숨겨진/투명 상의를 착용 성공으로 오판하지 않음');
-  assert.ok(cleanup.includes('part.LocalTransparencyModifier < 0.95'),'모바일 LOD 숨김 상의를 성공으로 오판하지 않음');
-  assert.ok(cleanup.includes('if visible then'),'실제 보이는 상의가 확인된 뒤만 옛 상의 제거');
+  const readiness=pose.slice(pose.indexOf('local function residentWearableReady'),pose.indexOf('local function residentOuterLayer'));
+  assert.match(readiness,/part.Transparency < 0.95 and part.LocalTransparencyModifier < 0.95/,'실제로 보이는 실물 확인');
+  assert.match(readiness,/if count > 12 then return false end/,'부착 한도를 넘은 복제 셸도 미준비');
+  assert.ok(cleanup.includes('if wanted and residentWearableReady(model:FindFirstChild(wanted)) then'),'실제 보이는 상의 확인 이후만 옛 상의 제거');
+  assert.match(cleanup,/worn.Name ~= wanted and key and residentOuterLayer\(key\)/,'문화권 겉옷과 공용조끼에 같은 정리 규칙 사용');
+  assert.ok(pose.includes('if regionalHeadwear and AssetIds["People/" .. regionalHeadwear] and residentWearableReady(loaded) then'));
+  assert.ok(pose.includes('if AssetIds["People/" .. variant] and residentWearableReady(loaded) then alt = variant end'));
+  assert.match(pose,/model:SetAttribute\("NpcVisibleHairMesh", if wornHair then string.match/);
   assert.ok(!cleanup.includes('male_peasant_body'),'원본 전신복 보존');
   assert.ok(pose.includes('model:GetAttribute("NpcWeatherLayer") == "outer_coat"'),'개별 날씨 외투 선택 보존');
   assert.ok(pose.includes('model.Parent:GetAttribute("PortWinterCoat") == true'),'항구 겨울 외투 선택 보존');
@@ -4083,7 +4088,7 @@ test('겉조끼·외투·경비복 추가 시 승인 전신복의 소매·등판
     '겉옷 장착으로 전신복 전체 파괴 금지');
   assert.match(pose,/-- \[주민 기본복 유지\] 원본 peasant\/ranger 몸체 GLB는 팔 소매와 등·옆면까지 포함한다\./);
   assert.match(pose,/-- \[복식 레이어\] 원본 전신복은 소매·등판·다리천을 담당한다\./);
-  assert.ok(pose.includes('local mounted = model:FindFirstChild("R15Asset_" .. wanted .. "_UpperTorso")'),
+  assert.ok(pose.includes('if wanted and residentWearableReady(model:FindFirstChild(wanted)) then'),
     '계절별 겉옷끼리만 중복 정리한다');
   assert.ok(pose.includes('hairOffsetY = crownY - ext.Y * 0.5 / target.Size.Y'), '헤어 실제 크기 수정 유지');
   assert.ok(pose.includes('NpcBeardFitVersion'), '수염 수정 유지');
@@ -4142,7 +4147,7 @@ test('R15 모발 장착은 길이 있는 헤어를 두상 높이에 억지로 �
   const accessoryCleanup=pose.slice(pose.indexOf('local selectedSlot = "R15Asset_"'),pose.indexOf('if npcOutfit and UserInputService.TouchEnabled and detailLimit == 3 then',pose.indexOf('local selectedSlot = "R15Asset_"')));
   assert.ok(accessoryCleanup.includes('mesh.Transparency < 0.95') && accessoryCleanup.includes('mesh.LocalTransparencyModifier < 0.95'));
   assert.ok(accessoryCleanup.indexOf('if selectedVisible then') < accessoryCleanup.indexOf('worn:Destroy()'));
-  assert.match(pose,/if detailAllowed then\s+local wanted = nil\s+for _, spec in specs do/);
+  assert.match(pose,/if npcOutfit then\s+local wanted = nil\s+for _, spec in specs do/);
   assert.match(pose,/if featherHat then\s+for _, mesh in featherHat:GetDescendants\(\) do\s+if mesh:IsA\("BasePart"\) and mesh.Transparency < 0.95 and mesh.LocalTransparencyModifier < 0.95 then\s+featherVisible = true/, '실물 모자의 가시성 확인 후 중첩을 정리');
   assert.ok(!pose.includes('local fittedUpperReady = false'), '기본복 삭제 조건 제거');
   assert.ok(pose.includes('(assetName == "outfit_boot" or assetName == "outfit_belt")'));
@@ -5965,7 +5970,7 @@ test('등록 문화권 복장 지연 도착은 이미 완성된 주민도 재착
   assert.ok(port.includes('includeCompleted or subject:GetAttribute("NpcAppearanceState") ~= "ready"'));
   assert.ok(port.includes('Pose.applyRegisteredMobOutfit(subject)'));
   assert.ok(port.includes('outfitConn:Disconnect()'));
-  assert.ok(pose.includes('AssetIds["People/" .. alt] and loaded and loaded:IsA("Model")'));
+  assert.ok(pose.includes('AssetIds["People/" .. alt] and residentWearableReady(loaded)'));
 });
 
 // [항해 모바일 회귀] 직접 조종/바람 고리/자동 전환의 책임 소스와 12종 화면 경계를 검사한다.
