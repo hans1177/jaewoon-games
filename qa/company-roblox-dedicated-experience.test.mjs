@@ -169,6 +169,42 @@ test('publishRobloxDedicatedPlace sends built place to exact dedicated target', 
 });
 
 
+test('dedicated publishing retries observed HTTP 400 and existing HTTP 409 server-busy responses only', async()=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'roblox-publish-busy-'));
+  try{
+    const place=path.join(dir,'place.rbxlx');
+    fs.writeFileSync(place,'<roblox></roblox>');
+    const message='Save failed. Server is busy and unable to process your upload request. Please try again in a couple minutes.';
+    const busy={code:'InvalidRequest',message};
+    for(const status of [400,409]){
+      const calls=[];
+      const result=await publishRobloxDedicatedPlace({
+        universeId:'12345',placeId:'67890',placeFile:place,apiKey:'key',retryDelaysMs:[0],
+        fetchImpl:async(url,init)=>{
+          calls.push({url,body:Buffer.from(init.body)});
+          return calls.length===1?new Response(JSON.stringify(busy),{status}):new Response(JSON.stringify({versionNumber:4}),{status:200});
+        },
+      });
+      assert.equal(result.versionNumber,4);
+      assert.equal(calls.length,2);
+      assert.equal(calls[0].url,calls[1].url);
+      assert.deepEqual(calls[0].body,calls[1].body);
+    }
+    let calls=0;
+    await assert.rejects(publishRobloxDedicatedPlace({
+      universeId:'12345',placeId:'67890',placeFile:place,apiKey:'key',retryDelaysMs:[0],
+      fetchImpl:async()=>{calls++;return new Response(JSON.stringify({code:'InvalidRequest',message:'Invalid place content'}),{status:400});},
+    }),/HTTP 400/);
+    assert.equal(calls,1);
+    calls=0;
+    await assert.rejects(publishRobloxDedicatedPlace({
+      universeId:'12345',placeId:'67890',placeFile:place,apiKey:'key',retryDelaysMs:[0],
+      fetchImpl:async()=>{calls++;return new Response(JSON.stringify(busy),{status:400});},
+    }),/HTTP 400/);
+    assert.equal(calls,2);
+  }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
+
 test('dedicated Roblox titles are preserved without requiring retired game projects',()=>{
   const expected={
     'cozy-island':'포근섬: 작은 왕국 키우기',
