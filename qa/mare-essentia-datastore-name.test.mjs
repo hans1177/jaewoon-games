@@ -6433,3 +6433,15 @@ test('항구 건축은 정식 지역 키만 연결하고 로드 실패 시 기�
  assert.match(scene, /local lighthouseAsset = info\.portId \.\. "_bld_lighthouse"/);
  assert.match(scene, /folder\.Destroying:Once\(function\(\) facilityAssetsConn:Disconnect\(\) end\)/);
 });
+
+
+test('아바나와 베라크루스의 등록 주거는 기존 주거 필지에서만 선택한다', () => {
+ const scene=read('ReplicatedStorage/Shared/PortScene.luau');
+ const ids=read('ReplicatedStorage/Shared/AssetIds.luau');
+ for(const key of ['havana_bld_house_row','veracruz_bld_hut','veracruz_bld_house_row']) assert.ok(ids.includes('["Town/'+key+'"]'));
+ assert.match(scene,/local portResidence = if scenePortId and scenePortId ~= "london" and currentKey == REGION\[scenePortId\]/);
+ assert.match(scene,/residenceLevel == 1 and originalHouseTier == 1 and seed % 7 == 2/);
+ assert.match(scene,/residenceLevel >= 2 and residenceLevel < 4 and originalHouseTier < 3/);
+ assert.match(scene,/elseif portResidence and AssetIds\["Town\/" \.\. portResidence\] then portResidence/);
+ assert.match(scene,/if currentOriginal ~= nil then return nil end\s+if selectedHouse == portResidence and originalHouse/);
+});
