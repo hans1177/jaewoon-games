@@ -1724,6 +1724,7 @@ return {
 	["Town/kenney_wood_window_square_01"] = 117197430436887,
 	["Town/kingston_house_1"] = 125043607140321,
 	["Town/lantern"] = 71488913039766,
+	["Town/lisbon_landmark_full"] = 107409575934918,
 	["Town/london-architrave-heritage-source"] = 76530103006644,
 	["Town/london-awning-01-source"] = 98060180659467,
 	["Town/london-awning-02-source"] = 139992176908287,
