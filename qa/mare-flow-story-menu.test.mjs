@@ -1227,6 +1227,9 @@ test('기존 선박 제작기는 강화 형상 후보만 분리 생성하고 승
  assert.match(surface,/if self\.refit:\s+asset_root=/);
  assert.ok(surface.includes("if source_dir and self.form!='reed':"));
  assert.ok(surface.includes("not (self.form=='reed' and role=='hull')"));
+ assert.ok(surface.includes("painted_hull=role=='hull' and mat in ('black','red','red2','vermillion','blue','blue2','teal','ghostdark')"));
+ assert.ok(surface.includes("'pine','pale','deck','decklight'"));
+ assert.ok(surface.includes("if surface=='wood':coords[:,0]*=maps['bc'].height/maps['bc'].width"));
  assert.ok(surface.includes("role=='sails'"));
  assert.ok(surface.includes('REFIT_WOOD_TEXTURE_SOURCE_DRIFT'));
  assert.ok(surface.includes('REFIT_EXTERNAL_MATERIAL_MAP_DRIFT'));
