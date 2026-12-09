@@ -393,18 +393,18 @@ test('학습 상태 저장소: main 등 허용되지 않은 브랜치는 거부�
   const g=(...a)=>spawnSync('git',['-c','user.name=t','-c','user.email=t@t',...a],{cwd:work,encoding:'utf8'});
   g('init','-q');fs.writeFileSync(path.join(work,'README'),'x');g('add','-A');g('commit','-q','-m','init');g('remote','add','origin',bare);
   fs.writeFileSync(path.join(work,'stats.json'),JSON.stringify({PROP:{'outline:soft':{n:2,gainSum:3,keep:1,improved:1,broken:0}}}));
-  fs.writeFileSync(path.join(work,'ledger.json'),JSON.stringify({ledger:[{id:'a',parentId:'p',parentSha256:'h',op:'bevel',arm:'bevel:soft',gain:1.5,novelty:0.1,verdict:'IMPROVED',glb:'big/file.glb',glbSha256:'g'}]}));
+  fs.writeFileSync(path.join(work,'ledger.json'),JSON.stringify({ledger:[{id:'a',parentId:'p',parentSha256:'h',family:'PROP',op:'bevel',arm:'bevel:soft',gain:1.5,keep:true,novelty:0.1,verdict:'IMPROVED',glb:'big/file.glb',glbSha256:'g'}]}));
   assert.equal(pull({stats:'pulled.json',cwd:work}).found,false);               // 아직 브랜치 없음
   const r=publish({stats:'stats.json',ledger:'ledger.json',cwd:work});
   assert.equal(r.published,true);
   const heads=spawnSync('git',['--git-dir',bare,'branch','--list'],{encoding:'utf8'}).stdout;
   assert.match(heads,/vibe-gym-data/);assert.doesNotMatch(heads,/main|master/);       // main에는 아무것도 안 올라갔다
   assert.equal(pull({stats:'pulled.json',cwd:work}).found,true);
-  assert.equal(JSON.parse(fs.readFileSync(path.join(work,'pulled.json'),'utf8')).PROP['outline:soft'].n,2);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(work,'pulled.json'),'utf8')).PROP['bevel:soft'].n,1);
   const files=spawnSync('git',['--git-dir',bare,'ls-tree','-r','--name-only','vibe-gym-data'],{encoding:'utf8'}).stdout.trim().split('\n');
   assert.deepEqual(files.sort(),['ledger-summary.jsonl','op-stats.json']);          // GLB·미리보기는 올리지 않는다
   assert.equal(JSON.parse(summarize([{id:'a',gain:1}]).trim()).registered,false);
-  assert.equal(publish({stats:'stats.json',ledger:'ledger.json',cwd:work}).published,true); // 장부는 계속 누적
+  assert.equal(publish({stats:'stats.json',ledger:'ledger.json',cwd:work}).published,false); // 같은 회차는 재누적 금지
   // 같은 출판기가 실제 연습 세션을 받으면 분야별 숫자만 데이터 브랜치에 보관한다.
   const practice=path.join(work,'build','practice'),gym=path.join(practice,'gym');
   fs.mkdirSync(gym,{recursive:true});
@@ -460,6 +460,10 @@ test('학습 상태 저장소: main 등 허용되지 않은 브랜치는 거부�
   assert.equal(record.productionPromotionAllowed,false);
   assert.equal(JSON.stringify(record).includes('big/file.glb'),false);
   assert.equal(record.sessions,1);
+  assert.equal(publish({stats:'stats.json',ledger:'build/practice/gym/ledger.json',cwd:work}).published,false);
+  const second=JSON.parse(fs.readFileSync(path.join(practice,'session.json'),'utf8'));
+  second.at='2026-11-11T00:01:00Z';
+  fs.writeFileSync(path.join(practice,'session.json'),JSON.stringify(second));
   assert.equal(publish({stats:'stats.json',ledger:'build/practice/gym/ledger.json',cwd:work}).published,true);
   const next=JSON.parse(spawnSync('git',['--git-dir',bare,'show','vibe-gym-data:practice-domains.json'],{encoding:'utf8'}).stdout);
   assert.equal(next.sessions,2);
@@ -473,6 +477,7 @@ test('학습 상태 저장소: main 등 허용되지 않은 브랜치는 거부�
   assert.equal(next.bake.history['bench-a'].sourceSha256,'a'.repeat(64));
   // 새 원본 SHA가 들어오면 이전 실패 횟수를 초기화한다.
   const third=JSON.parse(fs.readFileSync(path.join(practice,'session.json'),'utf8'));
+  third.at='2026-11-11T00:02:00Z';
   third.bake.attempts[0].sourceSha256='b'.repeat(64);
   third.iconStudy.sourceSha256='e'.repeat(64);
   third.iconStudy.legible=false;
@@ -506,7 +511,64 @@ test('학습 상태 저장소: main 등 허용되지 않은 브랜치는 거부�
   assert.equal(updated.rig.latest.dynamicClipCoverage,0.8);
   assert.deepEqual(updated.rig.latest.dynamicClipPresent,['IDLE','MOVE','ATTACK','HIT']);
   assert.equal(updated.rig.latest.nativeRuntimeVerified,false);
+  // 동일한 오래된 회차를 다시 보내도 최신 원격 성적과 분야 누계가 보존된다.
+  fs.writeFileSync(path.join(practice,'session.json'),JSON.stringify(second));
+  assert.equal(publish({stats:'stats.json',ledger:'build/practice/gym/ledger.json',cwd:work}).published,false);
+  const final=JSON.parse(spawnSync('git',['--git-dir',bare,'show','vibe-gym-data:op-stats.json'],{encoding:'utf8'}).stdout);
+  assert.equal(final.PROP['bevel:soft'].n,4);
+  assert.equal(final.PROP['bevel:soft'].gainSum,6);
   assert.equal(updated.rig.latest.gameApplied,false);
+});
+
+
+test('원격 동시 저장: 최신 성적과 회차별 UI/조명 결과를 보존하고 충돌 후 한 번만 적용한다', {skip:process.platform==='win32'},()=>{
+  const root=tmp(),bare=path.join(root,'remote.git'),work=path.join(root,'writer'),other=path.join(root,'other');
+  fs.mkdirSync(work);
+  const git=(cwd,...args)=>{
+    const r=spawnSync('git',['-c','user.name=t','-c','user.email=t@t',...args],{cwd,encoding:'utf8'});
+    assert.equal(r.status,0,r.stderr||r.stdout);return r.stdout;
+  };
+  git(root,'init','-q','--bare',bare);
+  git(work,'init','-q');
+  fs.writeFileSync(path.join(work,'README'),'test');
+  git(work,'add','README');git(work,'commit','-qm','init');git(work,'remote','add','origin',bare);
+  const batchEntry=(id,gain,at)=>({
+    entry:{sessionId:id,seed:1,ledger:[{family:'PROP',arm:'bevel:soft',gain,keep:true,verdict:'IMPROVED'}]},
+    session:{sessionId:id,seed:1,at,gym:{children:1},
+      ui:{trials:1,learningRows:[{surface:'INVENTORY',variant:'compact',gain:1,designScore:100,fontIssues:0,bindingIssues:0,touchSpacingIssues:0,staticPass:true,issues:[]}]},
+      light:{family:'PROP',best:gain,mean:gain,learningBest:[{score:gain,params:{strength:gain},roblox:{Brightness:gain}}]},
+      practiceDomains:{RIG:{trials:1,staticMeasured:1,unverifiedOrFailed:0}}}
+  });
+  const a=batchEntry('a'.repeat(32),2,'2026-11-11T00:00:00Z');
+  const b=batchEntry('b'.repeat(32),3,'2026-11-11T00:01:00Z');
+  const c=batchEntry('c'.repeat(32),4,'2026-11-11T00:02:00Z');
+  assert.equal(publish({stats:'stats.json',lights:'lights.json',batch:[a],cwd:work}).published,true);
+  // 다른 작업자가 최초 조회 이후 원격에 새 점수를 보관하도록 실제 git 충돌을 재현한다.
+  git(root,'clone','-q','-b','vibe-gym-data',bare,other);
+  const otherStats=path.join(other,'op-stats.json'),prior=JSON.parse(fs.readFileSync(otherStats,'utf8'));
+  prior.PROP['bevel:soft'].n+=5;prior.PROP['bevel:soft'].gainSum+=10;
+  fs.writeFileSync(otherStats,JSON.stringify(prior));git(other,'add','op-stats.json');git(other,'commit','-qm','concurrent result');
+  const hook=path.join(work,'.git','hooks','pre-push'),marker=path.join(root,'pushed');
+  fs.writeFileSync(hook,'#!/bin/sh\nif [ ! -f '+JSON.stringify(marker)+' ]; then\n  touch '+JSON.stringify(marker)+'\n  git -C '+JSON.stringify(other)+' push --quiet --no-verify origin HEAD:refs/heads/vibe-gym-data || exit 1\nfi\n',{mode:0o755});
+  // 로컬 파일의 낡은 누계는 병합 입력이 아니다. 같은 회차가 한 배치에 있어도 한 번만 반영한다.
+  fs.writeFileSync(path.join(work,'stats.json'),'{}');
+  const result=publish({stats:'stats.json',lights:'lights.json',batch:[b,b,c],cwd:work});
+  assert.equal(result.published,true);assert.equal(result.attempts,2);assert.equal(result.sessions,2);
+  const remoteFile=file=>JSON.parse(git(root,'--git-dir',bare,'show','vibe-gym-data:'+file));
+  const scores=remoteFile('op-stats.json');
+  assert.equal(scores.PROP['bevel:soft'].n,8);
+  assert.equal(scores.PROP['bevel:soft'].gainSum,19);
+  assert.equal(scores.UI['inventory_layout:compact'].n,3);
+  assert.equal(remoteFile('learned-lights.json').PROP.runs,3);
+  assert.equal(remoteFile('practice-domains.json').sessions,3);
+  assert.equal(remoteFile('practice-domains.json').cumulative.RIG.trials,3);
+  const lines=git(root,'--git-dir',bare,'show','vibe-gym-data:ledger-summary.jsonl').trim().split('\n').map(JSON.parse);
+  assert.equal(lines.filter(x=>x.kind==='PRACTICE_SESSION').length,3);
+  assert.equal(publish({stats:'stats.json',lights:'lights.json',batch:[b],cwd:work}).published,false);
+  assert.deepEqual(remoteFile('op-stats.json'),scores);
+  const head=git(root,'--git-dir',bare,'rev-parse','vibe-gym-data');
+  assert.throws(()=>publish({stats:'stats.json',batch:[c],cwd:work,remote:'missing-remote'}),/ls-remote/);
+  assert.equal(git(root,'--git-dir',bare,'rev-parse','vibe-gym-data'),head);
 });
 
 test('파이썬·Blender 찾기: 실행 가능한 파이썬을 찾고, 잘못된 Blender 경로는 없는 것으로 본다', () => {
