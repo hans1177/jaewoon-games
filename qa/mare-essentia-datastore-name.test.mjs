@@ -6458,3 +6458,43 @@ test('등록된 주요 항구 텃밭은 기존 비충돌 공터에만 배치한�
  assert.match(block,/if not model and AssetIds/);
  assert.match(block,/if gardenPlaced then[\s\S]*?CityPortAppliedGarden/);
 });
+
+
+test('등록된 베라크루스 건축물 네 종은 현지 슬롯과 발전 단계에서만 연결한다', () => {
+ const scene = read('ReplicatedStorage/Shared/PortScene.luau');
+ const ids = read('ReplicatedStorage/Shared/AssetIds.luau');
+ for(const key of ['bld_watchtower','bld_fort_wall','bld_library','palace']) assert.ok(ids.includes('["Town/veracruz_'+key+'"]'));
+ assert.match(scene,/f\.tab == "codex" and \(info\.portId == "london" or facilityTier >= 4\)/);
+ assert.match(scene,/local watchtower = info\.portId \.\. "_bld_watchtower"/);
+ assert.match(scene,/sameCulture and lvl >= 2 and AssetIds\["Town\/" \.\. watchtower\]/);
+ assert.match(scene,/sameCulture and lvl >= 4 and AssetIds\["Town\/" \.\. wallKey\]/);
+ assert.match(scene,/if not wall then\s+for _, offset/);
+ assert.match(scene,/or palaceTier >= 5\)\s+and culture == REGION\[info\.portId\]/);
+});
+
+
+test('런던·아바나·베라크루스의 등록 밧줄 공장은 기존 조선 자재 구역에만 연결한다', () => {
+ const scene = read('ReplicatedStorage/Shared/PortScene.luau');
+ const ids = read('ReplicatedStorage/Shared/AssetIds.luau');
+ for (const port of ['london','havana','veracruz']) assert.ok(ids.includes('["Town/'+port+'_bld_ropewalk"]'));
+ const block = scene.split('local ropewalkKey = info.portId')[1].split('local ropeSource')[0];
+ assert.match(block,/lvl >= 3 and culture == REGION\[info\.portId\] and AssetIds/);
+ assert.match(block,/one\("Town", ropewalkKey, 12, bounds\.x - 9, 0, lay\.freightZ \+ 12, true\)/);
+ assert.match(block,/if ropewalk then[\s\S]*?CityPortAppliedRopewalk/);
+ assert.match(scene,/if lay\.freight and lay\.shipyardBuilt then\s+local ropewalkKey/);
+});
+
+
+test('조선소는 1·3·5단계 외형을 넘지 않고 이전 등록 외형을 유지한다', () => {
+ const scene=read('ReplicatedStorage/Shared/PortScene.luau');
+ const ids=read('ReplicatedStorage/Shared/AssetIds.luau');
+ const block=scene.split('local yardLevel =')[1].split('sign(folder, shed, "조선소"')[0];
+ assert.match(block,/if yardLevel >= 5 then 3 elseif yardLevel >= 3 then 2 else 1/);
+ assert.match(block,/for exterior = yardTier, 1, -1 do/);
+ assert.match(block,/local key = info\.portId \.\. "_yard_" \.\. exterior/);
+ assert.match(block,/if not AssetIds\["Town\/" \.\. key\] then continue end/);
+ assert.match(block,/if not shed then\s+yard:Destroy\(\)\s+continue/);
+ assert.match(block,/CityPortAppliedFacilityTier_yard/);
+ assert.ok(ids.includes('["Town/amsterdam_yard_3"]'));
+ assert.ok(ids.includes('["Town/veracruz_yard_3"]'));
+});
