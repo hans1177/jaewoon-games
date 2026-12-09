@@ -1652,6 +1652,7 @@ return {
 	["Town/britain_bld_mill"] = 111403859202716,
 	["Town/britain_bld_well"] = 96657108117248,
 	["Town/britain_plaza_center"] = 81132503235537,
+	["Town/britain_street_lamp"] = 76936611239239,
 	["Town/busan_landmark_base"] = 93713407751480,
 	["Town/busan_landmark_full"] = 74666130065456,
 	["Town/busan_palace"] = 89779058720259,
