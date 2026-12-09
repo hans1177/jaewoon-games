@@ -484830,11 +484830,146 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_b37a8f836dbd334283a5bf80",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18001",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "c77fbefbc035d3de1a55b416d7e554dcf7e77ac5",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18001,
+        "baseBranch": "main",
+        "headBranch": "asset/mare-creole-shared-house-one-20261209",
+        "baseSha": "c77fbefbc035d3de1a55b416d7e554dcf7e77ac5",
+        "headSha": "70525b85f234a5b6b3cd0b2a7e8cf46d7d57ee16",
+        "mergeCommitSha": "6ab1dfe737150e1aeb30f14126bb6bd6ec58c13e",
+        "mergedAt": "2026-12-09T17:16:00Z",
+        "authorLogin": "hans1177",
+        "titleHash": "f52693c14030c83fa4b41fe8fb8ea323991252a624dbc9434061631c99e42610",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "asset/mare-creole-shared-house-one-20261209",
+        "candidateSha": "70525b85f234a5b6b3cd0b2a7e8cf46d7d57ee16"
+      },
+      "changeStats": {
+        "changedFileCount": 13,
+        "codingRelevantFileCount": 8,
+        "addedLineCount": 453,
+        "deletedLineCount": 423,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/People/outfit_korea_boot.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/People/outfit_korea_boot.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_house_3.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_house_3.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/creole_house_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/creole_house_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_house_2.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_house_2.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_house_3.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_house_3.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/People/outfit_korea_boot.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_house_3.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/creole_house_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_house_2.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_house_3.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18001",
+        "merge-commit:6ab1dfe737150e1aeb30f14126bb6bd6ec58c13e",
+        "base-main:c77fbefbc035d3de1a55b416d7e554dcf7e77ac5"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3688
+    "total": 3689
   }
 }
