@@ -9248,15 +9248,15 @@
     },
     "/Vibe2Transfer/inbox/Town/lisbon_landmark_full.glb": {
       "content_hash": "c34b66277133516f7f247029bb0ceb3d28712a13715ac4dfb5698431a905e285",
-      "at": "2026-12-09T06:17Z",
+      "at": "2026-12-09T06:36Z",
       "kind": "Town",
       "proof_hash": [
         "e033b826f9602d793cf91e1c3c1a3daea37e1566bf60a0f1042aa830e525d958"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "lisbon_landmark_full.glb",
       "sha256": "950f976595973b389b52f6594e69e88f803f75994b2de5367a23e8b17be1f8a5",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 5: 떠 있는 작은 조각 103개; 겹친 점 많음 26464; 폴리곤 23208 > 예산 12000 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     }
   }
 }

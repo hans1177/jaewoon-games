@@ -1,10 +1,10 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-09 06:17 UTC
+갱신: 2026-12-09 06:36 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
-| 2026-12-09T06:17Z | `/Vibe2Transfer/inbox/Town/lisbon_landmark_full.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-09T06:36Z | `/Vibe2Transfer/inbox/Town/lisbon_landmark_full.glb` | 후보 반입 | 경고 5: 떠 있는 작은 조각 103개; 겹친 점 많음 26464; 폴리곤 23208 > 예산 12000 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-09T05:59Z | `/Vibe2Transfer/inbox/Town/brunei_landmark_full.glb` | 모델 증빙·검수 대기 | MODEL_REQUIRED_SUBJECT_DETAILS_MISSING |
 | 2026-12-09T05:31Z | `/Vibe2Transfer/inbox/Town/benguela_landmark_full.glb` | 모델 증빙·검수 대기 | MODEL_REQUIRED_SUBJECT_DETAILS_MISSING |
 | 2026-12-09T03:44Z | `/Vibe2Transfer/inbox/Town/batavia_landmark_full.glb` | 모델 증빙·검수 대기 | MODEL_REQUIRED_SUBJECT_DETAILS_MISSING |
