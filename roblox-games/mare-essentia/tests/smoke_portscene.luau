@@ -200,6 +200,10 @@ if State.peopleChildAddedConnections == 0 then
 	fails += 1
 	print("회귀 실패: 항구 People.ChildAdded 에셋 갱신 이벤트 연결 없음")
 end
+if State.peopleDescendantAddedConnections == 0 then
+	fails += 1
+	print("회귀 실패: 항구 People.DescendantAdded 실제 복장 메시 갱신 이벤트 연결 없음")
+end
 if State.townDescendantAddedConnections == 0 then
 	fails += 1
 	print("회귀 실패: 항구 Town.DescendantAdded 에셋 갱신 이벤트 연결 없음")
