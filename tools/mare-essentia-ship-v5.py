@@ -1230,6 +1230,12 @@ class Builder:
      maps['bc']=Image.fromarray(np.clip(np.rint(rgb),0,255).astype(np.uint8))
     ao,rough,metal=maps['mr'].split()
     rough=Image.blend(rough,Image.new('L',rough.size,{'wood':214,'iron':190,'cloth':232}[kind]),.42)
+    # 텍스처 PBR은 별도 재질 계수가 아니라 실제 거칠기/금속 맵을 사용한다.
+    # 거친 경계와 과도한 반사광을 검출한 재가공 회차에만 두 채널을 직접 보정한다.
+    if self.repair_round and {'HARSH_EDGE_INCREASED','VIEW_QUALITY_LOSS','BRIGHT_AREA_INCREASED'} & self.repair_causes:
+     floor=min(250,{'wood':214,'iron':190,'cloth':232}[kind]+10*self.repair_round)
+     rough=rough.point(lambda p:max(p,floor))
+     if kind=='iron':metal=metal.point(lambda p:round(p*self.relief_strength))
     maps['mr']=Image.merge('RGB',(ao,rough,metal))
   for (role,mat),shapes in self.parts.items():
    offset=0;vv=[];ff=[]
