@@ -12402,7 +12402,31 @@ function PortScene.build(info, onFacility)
 				local at = Vector3.new(-232 - row * 31, 0, -111 + col * 74)
 				-- 건선거는 기존 부둣가 바깥에 놓고, 다른 기술은 서쪽 산업지구에서 발전시킨다.
 				if node.id == "dry_dock" then at = Vector3.new(72, 0, -137) end
-				local body = importedModel(folder, model[1], model[2], at, model[3], true)
+				local body
+				if node.id == "civic_hospitals" and culture == REGION[info.portId] and sceneLevel >= 3 then
+					-- 기존 의료 기술 필지에서 4단계 대병원을 우선하고, 없으면 3단계 의원을 유지한다.
+					for tier = math.min(sceneLevel, 4), 3, -1 do
+						local asset = info.portId .. (if tier == 4 then "_bld_hospital" else "_bld_infirmary")
+						if not AssetIds["Town/" .. asset] then continue end
+						local staged = Instance.new("Model")
+						staged.Name = "PortScene"
+						local candidate = importedModel(staged, "Town", asset, at, 20, true)
+						if candidate and candidate:FindFirstChildWhichIsA("BasePart", true) then
+							local cf, size = candidate:GetBoundingBox()
+							local width = math.abs(cf.RightVector.X) * size.X + math.abs(cf.UpVector.X) * size.Y + math.abs(cf.LookVector.X) * size.Z
+							local depth = math.abs(cf.RightVector.Z) * size.X + math.abs(cf.UpVector.Z) * size.Y + math.abs(cf.LookVector.Z) * size.Z
+							if math.abs(cf.Position.X - at.X) + width / 2 <= 12
+								and math.abs(cf.Position.Z - at.Z) + depth / 2 <= 12 then
+								candidate:SetAttribute("PortOriginalMedical", asset)
+								candidate.Parent = folder
+								body = candidate
+							end
+						end
+						staged:Destroy()
+						if body then break end
+					end
+				end
+				body = body or importedModel(folder, model[1], model[2], at, model[3], true)
 				if not body then
 					body = house(folder, at, 19, 15, if node.id == "international_banking" then 3 else 2, style, rng)
 				end
