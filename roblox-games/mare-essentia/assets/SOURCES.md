@@ -3060,3 +3060,7 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `town/` | lisbon_landmark_full.glb | Quaternius; Tim Steer / The Base Mesh; ambientCG; Jaewoon Games (architectural adaptation) · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
 | `town/` | canton_landmark_full.glb | Kenney; Quaternius; Polygonal Mind/ToxSam; ambientCG; Jaewoon Games (architectural adaptation) · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
 | `town/` | hamburg_landmark_full.glb | Quaternius; Jaewoon Games (architectural adaptation) · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
+| `town/` | gibraltar_landmark_full.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
+| `town/` | hoi_an_landmark_full.glb | Polygonal Mind / ToxSam; Kenney · CC0-1.0 | https://github.com/ToxSam/cc0-models-Polygonal-Mind/blob/main/projects/lunar-year/RoomRoof.glb |
+| `town/` | britain_bld_market_stalls.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/medievalvillage.html |
+| `town/` | venice_landmark_full.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
