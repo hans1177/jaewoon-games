@@ -7776,8 +7776,21 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			end
 			one("Town", "workbench-anvil", 3.4, 2, 0, lay.freightZ + 9)
 		end
-		-- [런던 조선항] 기존 등록 밧줄 소품을 원자재 필지에 놓고 전용 공장으로 위장하지 않는다.
+		-- [항만 건축] 단계 3부터 이미 등록된 현지 밧줄 공장을 기존 자재 구역에 연결한다.
 		if lay.freight and lay.shipyardBuilt then
+			local ropewalkKey = info.portId .. "_bld_ropewalk"
+			if lvl >= 3 and culture == REGION[info.portId] and AssetIds["Town/" .. ropewalkKey] then
+				-- 자재 필지 안쪽, 창고 반대편. 출입항 구역과 자재 통로는 그대로 둔다.
+				local bounds = PortBuildings.HarborPlotBounds.freight
+				local ropewalk = one("Town", ropewalkKey, 12, bounds.x - 9, 0, lay.freightZ + 12, true)
+				if ropewalk then
+					ropewalk.Name = "PortRopewalk"
+					ropewalk:SetAttribute("HarborPlot", "freight")
+					ropewalk:SetAttribute("BuildAuthority", "VISUAL_ONLY")
+					folder:SetAttribute("CityPortAppliedRopewalk", ropewalkKey)
+				end
+			end
+			-- 기존 밧줄 소품은 건물 연결과 별도로 보존한다.
 			local ropeSource = info.portId .. "-rope-twist-02-source"
 			local rope = if RunService:IsStudio() and AssetIds["Town/" .. ropeSource]
 				then one("Town", ropeSource, 3, -4, 0, lay.freightZ - 12) else nil
