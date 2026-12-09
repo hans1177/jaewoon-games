@@ -328222,7 +328222,7 @@
     },
     {
       "id": "sys-qa-source-sync-fa2439a916a73fe9e56c26c2",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "qa",
       "taskType": "source-regression-expansion",
@@ -328263,12 +328263,12 @@
       "sourceMutationBaseline": null,
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "maxRetries": null,
-      "reservationId": null,
-      "reservedAt": null,
+      "reservationId": "system-ai:48320246946:1",
+      "reservedAt": "2026-12-09T14:13:49.307Z",
       "candidateBranch": null,
       "pullRequestUrl": null,
       "lastOutcome": null,
-      "blocker": "stale-system-ai-reservation-reclaimed",
+      "blocker": null,
       "evidence": [
         "qa-auto-source-sync:v1",
         "qa-auto-source-base:2a19e569cb463fc5c18180833ab796f5b3aa035b",
@@ -328284,31 +328284,31 @@
         "system-ai-handoff-to-reservation:PENDING",
         "system-ai-exact-checkpoint-resume:YES",
         "retry-budget-consumed:NO",
-        "learning-penalty:NO"
+        "learning-penalty:NO",
+        "system-ai-impact-score:253",
+        "system-ai-blocked-task-count:2",
+        "system-ai-common-bottleneck:YES",
+        "system-ai-representative-canary:stale-system-ai-reservation-reclaimed",
+        "system-ai-handoff-to-reservation:system-ai:48320246946:1"
       ],
       "supervisorReviewRequired": true,
-      "impactScore": 152,
+      "impactScore": 253,
       "impactComponents": {
         "severity": 2,
         "verifiedQaPriority": 0,
-        "blockedTaskCount": 0,
-        "recurrenceCount": 0,
+        "blockedTaskCount": 2,
+        "recurrenceCount": 2,
         "dependencyCentrality": 0,
         "criticalPathDepth": 0,
         "transitiveBlockedTaskCount": 0,
-        "ageHours": 0,
+        "ageHours": 1.4,
         "repairRisk": 2
       },
       "createdAt": "2026-12-09T12:49:36.348Z",
-      "updatedAt": "2026-12-09T13:28:00.591Z"
+      "updatedAt": "2026-12-09T14:13:49.307Z"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "46899990295",
-      "head": "cec87971c8267dcaf3198beddef7d1d7e5cc5744",
-      "createdAt": "2026-12-02T14:12:49.000Z"
-    },
     {
       "runId": "46900244057",
       "head": "af507f0f0f699480fd2765f9864f1f78c6a49620",
