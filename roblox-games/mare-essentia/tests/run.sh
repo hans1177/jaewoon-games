@@ -271,6 +271,10 @@ with tempfile.TemporaryDirectory() as tmp:
     # 기존 런던 회귀에 전체 항구의 실제 입고 선별과 부분 성공을 추가한다.
     docs = root / "docs"
     (docs / "ports").mkdir(parents=True)
+    # Keep the synthetic registrar root aligned with the exact Town scope inputs.
+    (docs / "residents").mkdir()
+    (docs / "residents/OUTFIT_SPEC.md").write_text("| iberia | test culture |\n", encoding="utf-8")
+    (docs / "ports/CULTURE_SET.md").write_text("| `bld_well` | test Town slot |\n", encoding="utf-8")
     (docs / "port_asset_prompts.csv").write_text(
         "port_id,port,asset_id\namsterdam,Amsterdam,amsterdam_house_2\n", encoding="utf-8")
     (docs / "ports/amsterdam.md").write_text(
