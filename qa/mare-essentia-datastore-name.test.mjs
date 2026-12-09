@@ -2077,7 +2077,7 @@ test('주민·동료 새 머리와 액세서리는 원본 11종이 검증되고 
   "선택된 최종 실물 헤어 ID로 슬롯을 정해야 한다");
  assert.ok(pose.includes('previous.Name ~= slotName then previous:Destroy()'),
   "교체 실물 헤어 장착 후 구형 메시를 정리해야 한다");
- assert.ok(pose.includes('local mounted = model:FindFirstChild("R15Asset_" .. wanted .. "_UpperTorso")'),
+ assert.ok(pose.includes('if wanted and residentWearableReady(model:FindFirstChild(wanted)) then'),
   "현재 시즌 겉옷 준비 전 기존 복식 제거 금지");
  assert.match(pose,/-- \[주민 기본복 유지\] 원본 peasant\/ranger 몸체 GLB는 팔 소매와 등·옆면까지 포함한다\./);
  assert.match(pose,/if accessory and AssetIds\["People\/" \.\. accessory\[1\]\] then/);
@@ -4006,9 +4006,9 @@ test('주민 복장 천·피혁·금속 재질과 계절 상의 교체는 원본
   assert.ok(!pose.includes('surface.Color = surface.Color:Lerp(dye, 0.26)'), '옷 전체 파스텔 일괄 염색 금지');
   assert.ok(pose.includes('if not trim:find("button", 1, true) and not trim:find("buckle", 1, true)'), '무텍스처 직물에서도 단추는 보호');
   assert.ok(pose.includes('for _, spec in specs do'), '현재 직업/계절 의상 기준으로 검사');
-  assert.ok(pose.includes('local mounted = model:FindFirstChild("R15Asset_" .. wanted .. "_UpperTorso")'), '현재 계절 상의끼리만 정리');
+  assert.ok(pose.includes('if wanted and residentWearableReady(model:FindFirstChild(wanted)) then'), '현재 계절 상의끼리만 정리');
   assert.ok(!pose.includes('local fittedUpperReady = false'), '단면 겉옷 장착 시 전신복 삭제 금지');
-  assert.ok(pose.includes('if visible then'), '현재 상의가 실제 보일 때만 이전 상의 정리');
+  assert.match(pose,/if wanted and residentWearableReady\(model:FindFirstChild\(wanted\)\) then[\s\S]*?residentOuterLayer\(key\) then\s+worn:Destroy\(\)/, '현재 상의가 실제 보일 때만 이전 상의 정리');
   assert.ok(pose.includes('weld.Part0, weld.Part1, weld.Parent = target, part, part'), 'R15 관절 유지');
 });
 
@@ -4081,7 +4081,7 @@ test('겉조끼·외투·경비복 추가 시 승인 전신복의 소매·등판
     '겉옷 장착으로 전신복 전체 파괴 금지');
   assert.match(pose,/-- \[주민 기본복 유지\] 원본 peasant\/ranger 몸체 GLB는 팔 소매와 등·옆면까지 포함한다\./);
   assert.match(pose,/-- \[복식 레이어\] 원본 전신복은 소매·등판·다리천을 담당한다\./);
-  assert.ok(pose.includes('local mounted = model:FindFirstChild("R15Asset_" .. wanted .. "_UpperTorso")'),
+  assert.ok(pose.includes('if wanted and residentWearableReady(model:FindFirstChild(wanted)) then'),
     '계절별 겉옷끼리만 중복 정리한다');
   assert.ok(pose.includes('hairOffsetY = crownY - ext.Y * 0.5 / target.Size.Y'), '헤어 실제 크기 수정 유지');
   assert.ok(pose.includes('NpcBeardFitVersion'), '수염 수정 유지');
@@ -4140,7 +4140,7 @@ test('R15 모발 장착은 길이 있는 헤어를 두상 높이에 억지로 �
   const accessoryCleanup=pose.slice(pose.indexOf('local selectedSlot = "R15Asset_"'),pose.indexOf('if npcOutfit and UserInputService.TouchEnabled and detailLimit == 3 then',pose.indexOf('local selectedSlot = "R15Asset_"')));
   assert.ok(accessoryCleanup.includes('mesh.Transparency < 0.95') && accessoryCleanup.includes('mesh.LocalTransparencyModifier < 0.95'));
   assert.ok(accessoryCleanup.indexOf('if selectedVisible then') < accessoryCleanup.indexOf('worn:Destroy()'));
-  assert.match(pose,/if detailAllowed then\s+local wanted = nil\s+for _, spec in specs do/);
+  assert.match(pose,/if npcOutfit then\s+local wanted = nil\s+for _, spec in specs do/);
   assert.match(pose,/if featherHat then\s+for _, mesh in featherHat:GetDescendants\(\) do\s+if mesh:IsA\("BasePart"\) and mesh.Transparency < 0.95 and mesh.LocalTransparencyModifier < 0.95 then\s+featherVisible = true/, '실물 모자의 가시성 확인 후 중첩을 정리');
   assert.ok(!pose.includes('local fittedUpperReady = false'), '기본복 삭제 조건 제거');
   assert.ok(pose.includes('(assetName == "outfit_boot" or assetName == "outfit_belt")'));
