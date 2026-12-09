@@ -6420,3 +6420,15 @@ test('Mare harbor mooring slots clear quay and maximum side pier without changin
  assert.ok(scene.includes('local visibleBoats = if touch then math.min(nextGrowth.boats, 5) else nextGrowth.boats'));
  assert.ok(scene.includes('Vector3.new(50, 1.2, 16), info.shipRefit'));
 });
+
+
+test('궁정 NPC 머리표는 근접 범위에 두고 밀착 시 큰 손동작을 쉬게 한다', () => {
+ const scene = read('ReplicatedStorage/Shared/PortScene.luau');
+ const court = scene.split('figure.Name = "RoyalStaff_"')[1].split('local cavalryTitle')[0];
+ const cavalry = scene.split('local cavalryTitle')[1].split('RoyalLightCavalryMounted')[0];
+ assert.match(court, /StudsOffsetWorldSpace = Vector3\.new\(0, 0\.9, 0\)/);
+ assert.match(court, /label\.MaxDistance = 22/);
+ assert.match(cavalry, /tag\.MaxDistance = 22/);
+ assert.match(cavalry, /tag\.StudsOffsetWorldSpace = Vector3\.new\(0, 0\.9, 0\)/);
+ assert.match(scene, /w\.royalDuty and guestRoot and \(guestRoot\.Position - p0\)\.Magnitude < 4 then\s+kind = "idle"/);
+});
