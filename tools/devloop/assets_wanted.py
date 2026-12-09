@@ -3606,6 +3606,13 @@ def render_animal_review_candidates(report, out):
         ports = os.path.join(root, "docs", "ports")
         port_docs = sorted((f[:-3] for f in os.listdir(ports)
                             if re.fullmatch(r"[a-z0-9_]+\.md", f)), key=len, reverse=True)
+        # 공용 문화권도 기존 부족 자산과 동일한 두 정본에서 대상 키를 얻는다.
+        culture_brief = os.path.join(ports, "CULTURE_SET.md")
+        with open(os.path.join(root, "docs", "residents", "OUTFIT_SPEC.md"), encoding="utf-8") as handle:
+            cultures = set(re.findall(r"^\| ([a-z]+)(?:\([^|]*\))? \|", handle.read(), re.M))
+        with open(culture_brief, encoding="utf-8") as handle:
+            town_slots = set(re.findall(r"^\| \x60([a-z0-9_]+)\x60 \|", handle.read(), re.M))
+        culture_names = {culture + "_" + slot for culture in cultures for slot in town_slots}
         groups = {}
         for folder in ("inbox-hold", "inbox"):
             directory = os.path.join(root, "assets", folder, "Town")
@@ -3622,13 +3629,14 @@ def render_animal_review_candidates(report, out):
             if registry.get(key, {}).get("assetId"):
                 continue
             port = next((v for v in port_docs if name.startswith(v + "_")), None)
-            if not port:
+            common = name in culture_names
+            if not port and not common:
                 continue
-            brief_path = os.path.join(ports, port + ".md")
+            brief_path = culture_brief if common else os.path.join(ports, port + ".md")
             try:
                 with open(brief_path, "rb") as handle:
                     brief = handle.read()
-                if not re.search(r"(?m)^#### " + chr(96) + re.escape(name) + chr(96) + r"(?:\s|$)", brief.decode("utf-8")):
+                if not common and not re.search(r"(?m)^#### " + chr(96) + re.escape(name) + chr(96) + r"(?:\s|$)", brief.decode("utf-8")):
                     continue
                 source = sources[0]
                 proof_path = source + ".license.json"
