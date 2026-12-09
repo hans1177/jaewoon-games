@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/pirate-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "structure-roof.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/structure-roof.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "213a68c84d0944f84a2c99d86e3183c724297a6a8833d5c0f27ea407d131f556",
+      "gitBlobSha1": "b6d1906833a42886a50ad58db2161d85c2636cfe",
+      "registeredAssetId": "113188465930483"
+    },
+    {
+      "name": "structure-platform.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/structure-platform.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "4381d3cff14b471b6a9f661c2b47b104cd2ff9cdb29d437fa4e8c74a22e4db92",
+      "gitBlobSha1": "9162982b8a6c620fc284e0231fd550fb4f6ab4c6",
+      "registeredAssetId": "136627448281853"
+    },
+    {
+      "name": "boat-row-large.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/boat-row-large.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "c3a1ee47defb9a9dab70ff24de848c31eb188d1b3292a1451038e180516058b2",
+      "gitBlobSha1": "a3e8d81db7a3378e5925e3298179ea7144cfa147",
+      "registeredAssetId": "77794853469399"
+    },
+    {
+      "name": "detail-crate-ropes.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/detail-crate-ropes.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "8c30aaf6b2b87c88eaf6cc4128df8e6b053f9daa41fb3e25f2897ce3558161ec",
+      "gitBlobSha1": "81aaef04c00fa2ca8b9837662b7808025c57c600",
+      "registeredAssetId": "82443644108187"
+    },
+    {
+      "name": "crate.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/crate.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "a37f1f8dad79e65a6ffecdafdaade13b9fdeae0b156c683c89eacaeb83bae967",
+      "gitBlobSha1": "48057a430084478d135f2f71498a49353285135d",
+      "registeredAssetId": "92517354213611"
+    }
+  ],
+  "modification": "Open timber shed, existing platform tilted five degrees as a launch ramp candidate, original small rowboat hull with separate oar child omitted, two rope supply models and two cargo crates. UV and materials retained; source geometry unchanged except degenerate indices removed. Hull-ramp contact intended; not verified by collision or visual review.",
+  "sha256": "68b0e23368005809c7cbbeea4ab9e3a4ca852eead96488b1c100c0cc5a8323ad",
+  "sourceSha256": "68b0e23368005809c7cbbeea4ab9e3a4ca852eead96488b1c100c0cc5a8323ad",
+  "sourceGitBlobSha1": "8aa0a797b7e9f2b850beed5d725db450f08b2135",
+  "bytes": 142460,
+  "sourceSizeBytes": 142460,
+  "triangles": 1011,
+  "sceneTriangles": 1011,
+  "portId": "lisbon",
+  "modelRole": "yard_1",
+  "stage": 1,
+  "modelUnits": "studs",
+  "facing": "glTF -Z target; visual orientation unverified",
+  "sourceRevision": "2831864f45cbf743fc04b64711be0e02d16aa155",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Actual under-construction ship frames, timber stock, sailcloth workstation, localized Portuguese architecture and historical fit, ramp-to-water and hull contact, PBR, visual, collision and mobile runtime review"
+  ],
+  "historicalReplicaClaim": false,
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "staticBounds": {
+    "min": [
+      -10.123286199569701,
+      0,
+      -8.261962186666509
+    ],
+    "max": [
+      8.7,
+      12.240000343322754,
+      7.003047585487366
+    ]
+  },
+  "removedDegenerateSourceTriangles": 3,
+  "validation": "SOURCE_REGISTRY_GIT_BLOB_SHA256_CAPTURE_FINITE_REFERENCED_POSITIONS_INDEX_RANGE_NONDEGENERATE_TRIANGLES_STATIC_BOUNDS_AABB_NONOVERLAP_EXCEPT_INTENDED_HULL_RAMP"
+}
