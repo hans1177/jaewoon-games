@@ -6420,3 +6420,11 @@ test('Mare harbor mooring slots clear quay and maximum side pier without changin
  assert.ok(scene.includes('local visibleBoats = if touch then math.min(nextGrowth.boats, 5) else nextGrowth.boats'));
  assert.ok(scene.includes('Vector3.new(50, 1.2, 16), info.shipRefit'));
 });
+
+
+test('궁정 경기병은 동료 리그 옵션이 있어도 경비 복식을 선택하고 얼굴 구성 오류를 남긴다', () => {
+ const pose = read('ReplicatedStorage/Shared/Pose.luau');
+ assert.match(pose, /if outfit\.profession == "royal_light_cavalry" then[\s\S]*?look = "citizen_guard"\s+elseif outfit\.companion then/);
+ assert.match(pose, /model:SetAttribute\("NpcFaceSetup", if ok then "DECAL_CONFIGURED" else "DECAL_SETUP_FAILED"\)/);
+ assert.match(pose, /model:SetAttribute\("NpcFaceSetupError"/);
+});
