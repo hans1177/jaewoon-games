@@ -1712,6 +1712,9 @@ jobs:
               for name in re.findall(r'^#### `([a-z0-9_]+)`', document.read_text(encoding='utf-8'), re.M):
                   if re.fullmatch(re.escape(document.stem) + r'_(?:(?:trade|tavern|harbor|yard|scholar|battle|diplomacy|bank|guild)_[123]|palace|bld_[a-z0-9_]+|house_(?:worker|artisan|merchant|mansion|villa))', name):
                       port_names.add(name)
+          cultures = set(re.findall(r'^\| ([a-z]+)(?:\([^|]*\))? \|', (root/'docs/residents/OUTFIT_SPEC.md').read_text(encoding='utf-8'), re.M))
+          town_slots = set(re.findall(r'^\| \x60([a-z0-9_]+)\x60 \|', (root/'docs/ports/CULTURE_SET.md').read_text(encoding='utf-8'), re.M))
+          port_names.update(culture + '_' + slot for culture in cultures for slot in town_slots)
           if not port_names: raise SystemExit('MARE_PORT_SLOTS_EMPTY')
           verified_vegetation = pathlib.Path(os.environ['RUNNER_TEMP'])/'mare-vegetation-verified'
           pending_vegetation = pathlib.Path(os.environ['RUNNER_TEMP'])/'mare-vegetation-pending'

@@ -3085,22 +3085,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "df38def7b61efeb58e57f7b4c08a692fedadfa52d0f0824ba2a53919affb2a43",
+       "sha256": "8d08de7298d46542541118a9db39c71a71c111de457ed1fff0496aee70043cf1",
        "bytes": 235503
       },
       {
        "name": "rear.png",
-       "sha256": "2f3986cebc72ccf43949c6947038afc5d317f9dfea68e66056bc6fa271a10e76",
+       "sha256": "e3d73ee787071e408cdc47dd02c39b1ca693c6522a40a529e86ac4a1b6c3686e",
        "bytes": 244309
       },
       {
        "name": "side.png",
-       "sha256": "bf0d4447cc32091f483fe14471e87266347302f642f692913e2a4bcc4b1c4f32",
+       "sha256": "9cde6fb5141160a028f0411086e93e6a90c2aef971d5beba9e8ee9647f237823",
        "bytes": 238426
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "48287761838",
+     "runId": "48294804827",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3119,7 +3119,7 @@
     },
     "sourceVisualObservation": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "cd0cc4527621800cfc4f241f939e0585d669dba2",
+     "sourceRevision": "2a19e569cb463fc5c18180833ab796f5b3aa035b",
      "sourceMemberSha256": "72fed180b8a909ee24bc17751ac427a7de76e232a997f1cc8bd5ba1870d9b986",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3134,17 +3134,17 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "8d08de7298d46542541118a9db39c71a71c111de457ed1fff0496aee70043cf1",
+       "sha256": "147efa312949587601779e20e215186a3803a5a1309adaa27615b6aa939bb95b",
        "bytes": 235503
       },
       {
        "name": "rear.png",
-       "sha256": "e3d73ee787071e408cdc47dd02c39b1ca693c6522a40a529e86ac4a1b6c3686e",
+       "sha256": "af0f0bb1ce32daa99a6011303d39b9c38010601ecb594045bf44bc051bad0e9d",
        "bytes": 244309
       },
       {
        "name": "side.png",
-       "sha256": "9cde6fb5141160a028f0411086e93e6a90c2aef971d5beba9e8ee9647f237823",
+       "sha256": "8b1d7b636b8a6aac6fa6b0cc0db52ccea947ac466574d43fcfec9c96755d3f19",
        "bytes": 238426
       }
      ],
@@ -3156,7 +3156,7 @@
     },
     "sourceVisualLastAttempt": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "cd0cc4527621800cfc4f241f939e0585d669dba2",
+     "sourceRevision": "2a19e569cb463fc5c18180833ab796f5b3aa035b",
      "sourceMemberSha256": "72fed180b8a909ee24bc17751ac427a7de76e232a997f1cc8bd5ba1870d9b986",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3203,44 +3203,6 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "ef427c5eacf77c0cf0d440878d260f4d134666b0c0dfd07a59e60eec74ce6715",
-       "bytes": 241317
-      },
-      {
-       "name": "rear.png",
-       "sha256": "c7cd1d1df8c73964d7666c7465c81a74344a5a5d39b14362b780bc2c54a01f31",
-       "bytes": 240396
-      },
-      {
-       "name": "side.png",
-       "sha256": "c2cf1154968b5939e8cec0b64652edb06b2dfaa1a946fa63b9e29963e9f2b192",
-       "bytes": 240275
-      }
-     ],
-     "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "48287761838",
-     "historicalOnly": true,
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "nativeRuntimeVerified": false
-    },
-    "sourceVisualObservation": {
-     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "cd0cc4527621800cfc4f241f939e0585d669dba2",
-     "sourceMemberSha256": "15ca99527b87af6d3e13ddbe9b026b6ac0607f56ab14bf37d0e7ca36e69d1180",
-     "registrationApproved": false,
-     "visualQualityApproved": false,
-     "failureReason": "FREE_QUOTA_LIMIT"
-    },
-    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
-    "sourcePreview": {
-     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
-     "artifactDirectory": "15ca99527b87af6d-15ca99527b87af6d",
-     "sourceMemberSha256": "15ca99527b87af6d3e13ddbe9b026b6ac0607f56ab14bf37d0e7ca36e69d1180",
-     "triangles": 390,
-     "frames": [
-      {
-       "name": "front.png",
        "sha256": "10cb927ce8ddf893f5af9366c1f326ad7bd300102a03b8fddeb616161c134be6",
        "bytes": 241317
       },
@@ -3256,6 +3218,44 @@
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
+     "runId": "48294804827",
+     "historicalOnly": true,
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "nativeRuntimeVerified": false
+    },
+    "sourceVisualObservation": {
+     "state": "SOURCE_VISUAL_RETRY_REQUIRED",
+     "sourceRevision": "2a19e569cb463fc5c18180833ab796f5b3aa035b",
+     "sourceMemberSha256": "15ca99527b87af6d3e13ddbe9b026b6ac0607f56ab14bf37d0e7ca36e69d1180",
+     "registrationApproved": false,
+     "visualQualityApproved": false,
+     "failureReason": "FREE_QUOTA_LIMIT"
+    },
+    "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
+    "sourcePreview": {
+     "state": "RENDERED_AWAITING_VISUAL_REVIEW",
+     "artifactDirectory": "15ca99527b87af6d-15ca99527b87af6d",
+     "sourceMemberSha256": "15ca99527b87af6d3e13ddbe9b026b6ac0607f56ab14bf37d0e7ca36e69d1180",
+     "triangles": 390,
+     "frames": [
+      {
+       "name": "front.png",
+       "sha256": "70e7619636e0a2b6c5df7b6ab749112fd4cdd9c3e66a0e2d848f63449836967d",
+       "bytes": 241317
+      },
+      {
+       "name": "rear.png",
+       "sha256": "745d01ec6687642cf8f2782750d83e2af9275acc2587283308d8e2d94e58a760",
+       "bytes": 240396
+      },
+      {
+       "name": "side.png",
+       "sha256": "b67ce4fbfc404d709c059e5d5843e53f779a3e1dd061d97530219fa8b116582c",
+       "bytes": 240275
+      }
+     ],
+     "renderer": "BLENDER_WORKBENCH_TEXTURE",
      "ignoredReferenceImages": 0,
      "restoredTextureReferences": 0,
      "registrationApproved": false,
@@ -3263,7 +3263,7 @@
     },
     "sourceVisualLastAttempt": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "cd0cc4527621800cfc4f241f939e0585d669dba2",
+     "sourceRevision": "2a19e569cb463fc5c18180833ab796f5b3aa035b",
      "sourceMemberSha256": "15ca99527b87af6d3e13ddbe9b026b6ac0607f56ab14bf37d0e7ca36e69d1180",
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3451,22 +3451,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "13e2af492e6786fa1a5039faa6490566074d0435b6ef6d7ce3da696b0c3fd4a5",
-       "bytes": 245616
+       "sha256": "95b22f5bf7e3e1ef1500d89dea9394c7520cd18e9ea5be86c40da4eae34f0151",
+       "bytes": 245569
       },
       {
        "name": "rear.png",
-       "sha256": "5dfd7b73d2579a73e199892b76e0a09226f7f6da93c3bc5b3d7c5e3a814a56a3",
-       "bytes": 239317
+       "sha256": "4a80f42e7a6b310093079946d64972bbb47104445937b9807fbfc128e9853a92",
+       "bytes": 239321
       },
       {
        "name": "side.png",
-       "sha256": "46cde553b1ac94ecae74ae129b65ee225d623aca02f76fec50c19552124a9069",
-       "bytes": 239532
+       "sha256": "a3e41a6e0cf09745c503b6e9d277b2e2408a74454fa909b4bedee67c376076ac",
+       "bytes": 239464
       }
      ],
      "renderer": "BLENDER_WORKBENCH_TEXTURE",
-     "runId": "48276252074",
+     "runId": "48294804827",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3482,22 +3482,22 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "b0d0d91f0b5872764aabaaf4a795f436a9769ea2129e308a45c66b1d47ca9849",
-       "bytes": 259642
+       "sha256": "d78234cca04124b104c2ca52d29b1ca530e049f2e15dd4a39f9ec752da3a1389",
+       "bytes": 259582
       },
       {
        "name": "rear.png",
-       "sha256": "0cf367bbf1deb8206effe7263df91f44acad21cc3f0d189b0cd6115c4e2cf269",
-       "bytes": 250792
+       "sha256": "3ddbd017a9edc1cf694cb445805585a0d44fbed566326f9918339d512f44a587",
+       "bytes": 250733
       },
       {
        "name": "side.png",
-       "sha256": "d1be3dcc368930fb838b8a8cd5b987b92281ac4531f766c2e43c9ff16be0d3e8",
-       "bytes": 249441
+       "sha256": "4fe8c453fe8231fcb22a49feec1fa19b7a5d71ce88cf88fe4d3faf3183f662c1",
+       "bytes": 249364
       }
      ],
      "originalPreserved": true,
-     "runId": "48276252074",
+     "runId": "48294804827",
      "historicalOnly": true,
      "registrationApproved": false,
      "visualQualityApproved": false,
@@ -3524,31 +3524,17 @@
      "mobileGeometryWithinBudget": false
     },
     "lastQualityComparison": {
-     "state": "QUALITY_COMPARISON_REPAIR_REQUIRED",
-     "sourceRevision": "2be628f4c4e5604fb1e5c9adff8b205e3164cb42",
+     "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
+     "sourceRevision": "cd0cc4527621800cfc4f241f939e0585d669dba2",
      "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
      "candidateSha256": "5f3b059d8ba399ab9a37a15f5120e601d48225e32d914792d3d8ed995c8823d2",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "nativeRuntimeVerified": false,
-     "provider": "gemini:gemini-3.6-flash",
-     "sourceFrameSha256": [
-      "13e2af492e6786fa1a5039faa6490566074d0435b6ef6d7ce3da696b0c3fd4a5",
-      "5dfd7b73d2579a73e199892b76e0a09226f7f6da93c3bc5b3d7c5e3a814a56a3",
-      "46cde553b1ac94ecae74ae129b65ee225d623aca02f76fec50c19552124a9069"
-     ],
-     "candidateFrameSha256": [
-      "b0d0d91f0b5872764aabaaf4a795f436a9769ea2129e308a45c66b1d47ca9849",
-      "0cf367bbf1deb8206effe7263df91f44acad21cc3f0d189b0cd6115c4e2cf269",
-      "d1be3dcc368930fb838b8a8cd5b987b92281ac4531f766c2e43c9ff16be0d3e8"
-     ],
-     "responseSha256": "dba6ebcf4315e0370c04091555aa48ca2510dcf41e5b58237759d6af3af180dc",
-     "speciesPreserved": true,
-     "silhouettePreserved": false,
-     "materialsPreserved": false,
-     "visibleQualityImproved": false,
-     "contentSafe": true,
-     "uncertain": false
+     "failureReason": "FREE_QUOTA_LIMIT",
+     "httpStatuses": [
+      429
+     ]
     },
     "geometryQualityState": "SOURCE_GEOMETRY_REPAIR_REQUIRED",
     "sourcePreview": {
@@ -3559,17 +3545,17 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "95b22f5bf7e3e1ef1500d89dea9394c7520cd18e9ea5be86c40da4eae34f0151",
+       "sha256": "042cd54f14613eeda1edc0b578981410f5012b1fed8e1e84a74c7b09071f204b",
        "bytes": 245569
       },
       {
        "name": "rear.png",
-       "sha256": "4a80f42e7a6b310093079946d64972bbb47104445937b9807fbfc128e9853a92",
+       "sha256": "88651bb7596752c47c9464620f6c66f6068afa9d00360cb009513fa0d549c8e5",
        "bytes": 239321
       },
       {
        "name": "side.png",
-       "sha256": "a3e41a6e0cf09745c503b6e9d277b2e2408a74454fa909b4bedee67c376076ac",
+       "sha256": "ca9a8b3ab4d877cba2136acda177b863a428301f7f93ea655052ec73fd2cc311",
        "bytes": 239464
       }
      ],
@@ -3597,23 +3583,23 @@
      "frames": [
       {
        "name": "front.png",
-       "sha256": "d78234cca04124b104c2ca52d29b1ca530e049f2e15dd4a39f9ec752da3a1389",
+       "sha256": "261777c9dea35d4f065f7511d9220ad3574761d23ef6da871100ad7fb6baf293",
        "bytes": 259582
       },
       {
        "name": "rear.png",
-       "sha256": "3ddbd017a9edc1cf694cb445805585a0d44fbed566326f9918339d512f44a587",
+       "sha256": "2a900b605b2366445e7eb23ae4d108198607de7635c89444a625e64c7b9e2f90",
        "bytes": 250733
       },
       {
        "name": "side.png",
-       "sha256": "4fe8c453fe8231fcb22a49feec1fa19b7a5d71ce88cf88fe4d3faf3183f662c1",
+       "sha256": "f75568fffe6c54ffed565544371bfccc15dd3fe526981c56005b98f97d0a910d",
        "bytes": 249364
       }
      ],
      "comparison": {
       "state": "QUALITY_COMPARISON_RETRY_REQUIRED",
-      "sourceRevision": "cd0cc4527621800cfc4f241f939e0585d669dba2",
+      "sourceRevision": "2a19e569cb463fc5c18180833ab796f5b3aa035b",
       "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
       "candidateSha256": "5f3b059d8ba399ab9a37a15f5120e601d48225e32d914792d3d8ed995c8823d2",
       "registrationApproved": false,
@@ -3621,19 +3607,21 @@
       "nativeRuntimeVerified": false,
       "failureReason": "FREE_QUOTA_LIMIT",
       "httpStatuses": [
-       429
+       429,
+       503
       ]
      }
     },
     "sourceVisualLastAttempt": {
      "state": "SOURCE_VISUAL_RETRY_REQUIRED",
-     "sourceRevision": "cd0cc4527621800cfc4f241f939e0585d669dba2",
+     "sourceRevision": "2a19e569cb463fc5c18180833ab796f5b3aa035b",
      "sourceMemberSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
      "registrationApproved": false,
      "visualQualityApproved": false,
      "failureReason": "FREE_QUOTA_LIMIT",
      "httpStatuses": [
-      429
+      429,
+      503
      ]
     }
    },
@@ -37763,6 +37751,334 @@
     "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
    },
    {
+    "name": "iberia_bld_market_stalls",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/iberia_bld_market_stalls"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_bld_market_stalls.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": true,
+    "sourceProofSha256": "728fc5a509b36461af76c169175a8d58c739e8505b9d67925375cdc6cc286987",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
+    "portBriefSha256": "48a18a1a262a991161f0bfc21235c6c726989c3e846aeeaa40d43f26a5759fcc",
+    "modelMembers": [
+     {
+      "member": "iberia_bld_market_stalls.glb",
+      "format": "GLB",
+      "bytes": 93796,
+      "sha256": "074a7d9496b152cfd397464d1101c645c20e84eb835b8fe05998df15451b701c"
+     }
+    ],
+    "sourceSha256": "074a7d9496b152cfd397464d1101c645c20e84eb835b8fe05998df15451b701c",
+    "bytes": 93796,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 668,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "iberia_bld_mill",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/iberia_bld_mill"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_bld_mill.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": true,
+    "sourceProofSha256": "06062cf4437c3989827f85773f5962e69d9faba8dcac4fa25e38741a89c652b2",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
+    "portBriefSha256": "48a18a1a262a991161f0bfc21235c6c726989c3e846aeeaa40d43f26a5759fcc",
+    "modelMembers": [
+     {
+      "member": "iberia_bld_mill.glb",
+      "format": "GLB",
+      "bytes": 347448,
+      "sha256": "205ef71f228629bf09ae25d9066ebf50d22710b83204f962357378bfa164c89c"
+     }
+    ],
+    "sourceSha256": "205ef71f228629bf09ae25d9066ebf50d22710b83204f962357378bfa164c89c",
+    "bytes": 347448,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://poly.pizza/m/52yaPyaAAG",
+    "geometry": {
+     "triangles": 7903,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "iberia_bld_well",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/iberia_bld_well"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_bld_well.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": true,
+    "sourceProofSha256": "b3fbefb94a7deae07e5765aac90f5cc6d4b46814f8a089b2188e8c5a1c3eaabf",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
+    "portBriefSha256": "48a18a1a262a991161f0bfc21235c6c726989c3e846aeeaa40d43f26a5759fcc",
+    "modelMembers": [
+     {
+      "member": "iberia_bld_well.glb",
+      "format": "GLB",
+      "bytes": 144736,
+      "sha256": "1bdd8ec4d06025ff03708e2565519a30c3d4f5159b0854c8aa11bb28b6b699f5"
+     }
+    ],
+    "sourceSha256": "1bdd8ec4d06025ff03708e2565519a30c3d4f5159b0854c8aa11bb28b6b699f5",
+    "bytes": 144736,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://quaternius.com/packs/medievalvillage.html",
+    "geometry": {
+     "triangles": 2178,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "iberia_house_1",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/iberia_house_1"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_house_1.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": true,
+    "sourceProofSha256": "9c6c1aa4628fec3e9edbfdc272a8aa121f511d421b3f0bca4e3773894c454595",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
+    "portBriefSha256": "48a18a1a262a991161f0bfc21235c6c726989c3e846aeeaa40d43f26a5759fcc",
+    "modelMembers": [
+     {
+      "member": "iberia_house_1.glb",
+      "format": "GLB",
+      "bytes": 121568,
+      "sha256": "dd3763282fdc2d6ca711eb0c2de9919d9a58242b3cbf206a935cc92be6e38b91"
+     }
+    ],
+    "sourceSha256": "dd3763282fdc2d6ca711eb0c2de9919d9a58242b3cbf206a935cc92be6e38b91",
+    "bytes": 121568,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 858,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "iberia_house_2",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/iberia_house_2"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_house_2.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": true,
+    "sourceProofSha256": "45f4bcbab43cb99f12d4815f1ea42ed7a6100254fd773d718f82923b9712a1f0",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
+    "portBriefSha256": "48a18a1a262a991161f0bfc21235c6c726989c3e846aeeaa40d43f26a5759fcc",
+    "modelMembers": [
+     {
+      "member": "iberia_house_2.glb",
+      "format": "GLB",
+      "bytes": 125716,
+      "sha256": "a81513a7caf1750e5c310e667f5ca30d15ba2ffedfcea316afba8e1753366e17"
+     }
+    ],
+    "sourceSha256": "a81513a7caf1750e5c310e667f5ca30d15ba2ffedfcea316afba8e1753366e17",
+    "bytes": 125716,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 858,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "iberia_house_3",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/iberia_house_3"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_house_3.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": true,
+    "sourceProofSha256": "cf92342f5e4aad404ae9191b3b330a39454435efa0a1ec811c3cf8a7a1aaf58c",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
+    "portBriefSha256": "48a18a1a262a991161f0bfc21235c6c726989c3e846aeeaa40d43f26a5759fcc",
+    "modelMembers": [
+     {
+      "member": "iberia_house_3.glb",
+      "format": "GLB",
+      "bytes": 141744,
+      "sha256": "a41b11b254c9d1614296bf868ce76cbd7ed7ae5919213b52e104b282a9d6a508"
+     }
+    ],
+    "sourceSha256": "a41b11b254c9d1614296bf868ce76cbd7ed7ae5919213b52e104b282a9d6a508",
+    "bytes": 141744,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 1066,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "iberia_plaza_center",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/iberia_plaza_center"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_plaza_center.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": true,
+    "sourceProofSha256": "ba8703329a5ab743e74a3f8814b0e9e7084dd494ca0b07b32dec2b5145b107e9",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
+    "portBriefSha256": "48a18a1a262a991161f0bfc21235c6c726989c3e846aeeaa40d43f26a5759fcc",
+    "modelMembers": [
+     {
+      "member": "iberia_plaza_center.glb",
+      "format": "GLB",
+      "bytes": 120808,
+      "sha256": "3d5bc7640423dc4681ac81b46d83c633b294942dc8f8902d7088558babc1d933"
+     }
+    ],
+    "sourceSha256": "3d5bc7640423dc4681ac81b46d83c633b294942dc8f8902d7088558babc1d933",
+    "bytes": 120808,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://kenney.nl/assets/fantasy-town-kit",
+    "geometry": {
+     "triangles": 1138,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": true,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
+    "name": "iberia_street_lamp",
+    "sceneKind": "Town",
+    "targets": [
+     "Town/iberia_street_lamp"
+    ],
+    "source": "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_street_lamp.glb",
+    "directModel": true,
+    "derivedPortModel": true,
+    "requiredSubjectDetailsMissing": true,
+    "sourceProofSha256": "0a1eb3cb0f64dfcde93f9c6267df666115d4d393c3ab996e27baeba3e06339e4",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
+    "portBriefSha256": "48a18a1a262a991161f0bfc21235c6c726989c3e846aeeaa40d43f26a5759fcc",
+    "modelMembers": [
+     {
+      "member": "iberia_street_lamp.glb",
+      "format": "GLB",
+      "bytes": 43568,
+      "sha256": "4c989257f719324539e9eda4fe50f904ff3f950074fcb0992f1127c79f40e28d"
+     }
+    ],
+    "sourceSha256": "4c989257f719324539e9eda4fe50f904ff3f950074fcb0992f1127c79f40e28d",
+    "bytes": 43568,
+    "license": "CC0-1.0",
+    "sourceUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+    "geometry": {
+     "triangles": 328,
+     "jointCount": 0,
+     "animationCount": 0,
+     "mobileGeometryWithinBudget": false,
+     "speciesVerified": false,
+     "visualQualityApproved": false
+    },
+    "regionalAdaptationRequired": false,
+    "sourceProvenanceVerified": true,
+    "visualQualityApproved": false,
+    "registrationApproved": false,
+    "actualRobloxRuntimeVerified": false,
+    "state": "HELD_SCENE_SOURCE_VISUAL_REVIEW_PENDING",
+    "geometryQualityState": "SCENE_GEOMETRY_MEASURED"
+   },
+   {
     "name": "lisbon_bld_dock_shed",
     "sceneKind": "Town",
     "targets": [
@@ -38099,15 +38415,15 @@
    "knownSourceHashes": 1154
   },
   "sceneDatasetSources": {
-   "pacific_house_1": "NO_CC0_DATASET_MATCH",
-   "malabar_house_1": "NO_CC0_DATASET_MATCH",
-   "swahili_house_1": "NO_CC0_DATASET_MATCH"
+   "iberia_house_1": "NO_CC0_DATASET_MATCH",
+   "france_house_1": "NO_CC0_DATASET_MATCH",
+   "hanse_house_1": "NO_CC0_DATASET_MATCH"
   },
   "publisherExactNameCandidates": 0,
   "scenePublisherExactNameCandidates": 0,
   "scenePublisherRoleCandidates": 0,
   "lastPreviewRun": {
-   "runId": "48294804827",
+   "runId": "48296768100",
    "publisherSearchState": "PUBLISHER_CATALOG_CHECKED",
    "studioSourcePriority": {
     "runId": "48250022599",
@@ -38118,9 +38434,9 @@
     "nativeRuntimeVerified": false
    },
    "sceneDatasetSources": {
-    "pacific_house_1": "NO_CC0_DATASET_MATCH",
-    "malabar_house_1": "NO_CC0_DATASET_MATCH",
-    "swahili_house_1": "NO_CC0_DATASET_MATCH"
+    "iberia_house_1": "NO_CC0_DATASET_MATCH",
+    "france_house_1": "NO_CC0_DATASET_MATCH",
+    "hanse_house_1": "NO_CC0_DATASET_MATCH"
    },
    "publisherExactNameCandidates": 0,
    "scenePublisherExactNameCandidates": 0,

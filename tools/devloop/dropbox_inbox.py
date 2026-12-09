@@ -428,7 +428,8 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False):
                                        for folder in ("inbox-hold", "inbox")]
                     brief_path = row.get("portBriefPath", "")
                     brief_match = re.fullmatch(r"roblox-games/mare-essentia/docs/ports/([a-z0-9_]+)\.md", brief_path)
-                    if (local_source not in allowed_sources or not brief_match or not fn.startswith(brief_match[1] + "_")
+                    common_brief = brief_path == "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md"
+                    if (local_source not in allowed_sources or not (common_brief or (brief_match and fn.startswith(brief_match[1] + "_")))
                             or approval.get("reviewScope") != "SOURCE_REGISTRATION_ONLY"
                             or approval.get("method") != "VIBE_AGENT_VISUAL_REVIEW" or approval.get("reviewer") != "vibe"
                             or not str(approval.get("provider", "")).startswith("local:")
@@ -460,10 +461,18 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False):
                         local_raw = handle.read(MAX_PROOF + 1)
                     with open(brief, "rb") as handle:
                         brief_bytes = handle.read()
+                    if common_brief:
+                        roster = os.path.join(GAME, "docs", "residents", "OUTFIT_SPEC.md")
+                        with open(roster, encoding="utf-8") as handle:
+                            cultures = set(re.findall(r"^\| ([a-z]+)(?:\([^|]*\))? \|", handle.read(), re.M))
+                        slots = set(re.findall(r"^\| \x60([a-z0-9_]+)\x60 \|", brief_bytes.decode("utf-8"), re.M))
+                        brief_has_target = fn[:-4] in {culture + "_" + slot for culture in cultures for slot in slots}
+                    else:
+                        brief_has_target = bool(re.search(r"(?m)^#### " + chr(96) + re.escape(fn[:-4]) + chr(96) + r"(?:\s|$)", brief_bytes.decode("utf-8")))
                     if (local_bytes != data or len(local_raw) > MAX_PROOF or json.loads(local_raw) != proof
                             or hashlib.sha256(local_raw).hexdigest() != approval["sourceProofSha256"]
                             or hashlib.sha256(brief_bytes).hexdigest() != approval["portBriefSha256"]
-                            or not re.search(r"(?m)^#### " + chr(96) + re.escape(fn[:-4]) + chr(96) + r"(?:\s|$)", brief_bytes.decode("utf-8"))):
+                            or not brief_has_target):
                         raise ValueError("MODEL_TRUSTED_REVIEW_REQUIRED")
                     return dict(proof, sha256=digest, bytes=len(data), sourceSha256=digest, sourceSizeBytes=len(data),
                                 sourceGitBlobSha1=blob_sha(data), sourcePage=proof.get("sourcePage") or proof["source"],
