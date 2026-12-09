@@ -483108,11 +483108,136 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_35b2497c827b1bfb5e32a5f2",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17948",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "85bbdb147cc45434ebd4614fcab1e1dce4b18775",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17948,
+        "baseBranch": "main",
+        "headBranch": "work/mare-hoi-an-assembly-hall-20261209",
+        "baseSha": "85bbdb147cc45434ebd4614fcab1e1dce4b18775",
+        "headSha": "6c477b66bbecaf52246a0d22dd9d6b4015713756",
+        "mergeCommitSha": "db4b77cd16f1fc5e0e6ad080cc10e6acc20b2dac",
+        "mergedAt": "2026-12-09T14:51:02Z",
+        "authorLogin": "hans1177",
+        "titleHash": "7fa4412f273534b23b3bbb48650a3d2dcfbc3fd6bfa0da8a9f2d29bd38d26743",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "work/mare-hoi-an-assembly-hall-20261209",
+        "candidateSha": "6c477b66bbecaf52246a0d22dd9d6b4015713756"
+      },
+      "changeStats": {
+        "changedFileCount": 7,
+        "codingRelevantFileCount": 4,
+        "addedLineCount": 439,
+        "deletedLineCount": 338,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/copenhagen_landmark_full.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/copenhagen_landmark_full.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/gibraltar_landmark_full.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/gibraltar_landmark_full.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/hoi_an_landmark_full.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/hoi_an_landmark_full.glb.license.json"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/copenhagen_landmark_full.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/gibraltar_landmark_full.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/hoi_an_landmark_full.glb.license.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17948",
+        "merge-commit:db4b77cd16f1fc5e0e6ad080cc10e6acc20b2dac",
+        "base-main:85bbdb147cc45434ebd4614fcab1e1dce4b18775"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3675
+    "total": 3676
   }
 }
