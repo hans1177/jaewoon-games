@@ -744,6 +744,10 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
                 if asset in assets and outstanding.get(asset) == "Town":
                     outstanding.pop(asset)
                     shared_facility_deferred += 1
+    if progress is not None:
+        progress["sharedFacilityPortSlotsDeferred"] = shared_facility_deferred
+        progress["sharedFacilitySourcePolicy"] = "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY"
+
     # 현황판과 같은 실제 문화권 대체 규칙으로 필수 배치 슬롯의 원본 요청만 중복 제거한다.
     from auto_placement_status import port_cultures, port_supply_targets, source_present
     shared_slot_deferred = 0
@@ -768,8 +772,6 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
                         outstanding.setdefault(asset, kind)
     if progress is not None:
         progress["cultureSharedPlacementSlotsDeferred"] = shared_slot_deferred
-        progress["sharedFacilityPortSlotsDeferred"] = shared_facility_deferred
-        progress["sharedFacilitySourcePolicy"] = "SHARED_FACILITIES_MAJOR_PORT_MARKETS_ONLY"
 
     # 이미 존재하는 리그/동작은 중복 확보하지 않고, 미검사 원본은 검증 대기로 구분한다.
     motion_rows = []
