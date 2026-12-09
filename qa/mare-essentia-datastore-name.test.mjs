@@ -6727,5 +6727,12 @@ test('늦은 대표 건축물은 활성 동일 항구에서 안전한 장면 전
  assert.match(block,/GetAttributeChangedSignal\("MareAssetsSettled"\)/);
  assert.match(block,/workspace:GetPartBoundsInBox\(bounds, size, params\)/);
  assert.match(block,/model.Parent = folder\s+for _, previous in signatureNodes do\s+if previous.Parent == folder then previous:Destroy\(\) end/);
- assert.match(block,/folder.Destroying:Once\(function\(\) activeConn:Disconnect\(\); assetsConn:Disconnect\(\) end\)/);
+ assert.match(block,/town\.DescendantAdded:Connect\(function\(added\)/);
+ assert.match(block,/added\.Parent == town/);
+ assert.match(block,/added\.Name == expectedLandmark and added:IsA\("Model"\) then queueArrival\(\)/);
+ assert.match(block,/expected and added:IsDescendantOf\(expected\) then queueArrival\(\)/);
+ assert.match(block,/if queued then return end\s+queued = true\s+task\.defer/);
+ assert.match(block,/PortWeatherInput", nil\)\s+disconnect\(\)/);
+ assert.match(block,/folder.Destroying:Once\(disconnect\)/);
+ assert.match(block,/for _, connection in connections do connection:Disconnect\(\) end/);
 });
