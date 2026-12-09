@@ -4234,7 +4234,7 @@ do
 		dock.Position = if compact then UDim2.fromOffset(8, 6) else UDim2.new(1, -8, 0, 6)
 		dock.Size = UDim2.fromOffset(dockW, dockH)
 		-- [작은 폰] 선장 상태 카드와 조언은 두 줄 메뉴 아래에 배치한다.
-		card.Position = UDim2.fromOffset(8, if compact then dockH + 12 else 8)
+		card.Position = UDim2.fromOffset(8, if compact then dockH + 14 elseif game:GetService("UserInputService").TouchEnabled then 14 else 8)
 		card.Size = UDim2.fromOffset(262, 114)
 		H.hudCardScale.Scale = if hud.AbsoluteSize.Y < 500 then 0.76 else 0.82
 		local left = if width < 920 then 8 else 234
@@ -25704,7 +25704,7 @@ end
 			face.Position = UDim2.fromOffset(1, 1)
 		end
 		face.Name = "ChipFace"
-		-- [주인공 초상] 별도 회색 사각 배경 없이 원본 얼굴과 기존 금색 테두리만 표시한다.
+		-- Keep the captain portrait itself transparent; do not draw a second plate.
 		chip.BackgroundTransparency = 1
 		face.BackgroundTransparency = 1
 		face.BorderSizePixel = 0
@@ -26386,7 +26386,8 @@ end)()
 		button.Name = "CompanionPortrait" .. i
 		button.Size = UDim2.fromOffset(H.mobileUI.CompanionPortraitWidth, H.mobileUI.CompanionPortraitHeight)
 		button.Position = UDim2.fromOffset((i - 1) * (H.mobileUI.CompanionPortraitWidth + H.mobileUI.Gap), 0)
-		button.BackgroundColor3 = Color3.fromRGB(46, 34, 24)
+		button.BackgroundTransparency = 1
+		button.AutoButtonColor = false
 		button.BorderSizePixel = 0
 		button.ScaleType = Enum.ScaleType.Crop
 		button.Visible = false
@@ -26411,8 +26412,10 @@ end)()
 	end
 	local function positionCrew()
 		local card = H.hudCard
-		crewStrip.Position = UDim2.fromOffset(card.AbsolutePosition.X - hud.AbsolutePosition.X,
-			card.AbsolutePosition.Y - hud.AbsolutePosition.Y + card.AbsoluteSize.Y + H.mobileUI.Gap)
+		local scale = H.hudCardScale.Scale
+		-- Align with the visible captain image, just below the last status line.
+		crewStrip.Position = UDim2.fromOffset(card.AbsolutePosition.X - hud.AbsolutePosition.X + math.round(8 * scale),
+			card.AbsolutePosition.Y - hud.AbsolutePosition.Y + math.round(106 * scale) + H.mobileUI.Gap)
 		if root.Visible and not layout() then hide() end
 	end
 	H.hudCard:GetPropertyChangedSignal("AbsolutePosition"):Connect(positionCrew)
