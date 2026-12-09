@@ -100,6 +100,7 @@ def main():
           "| 장면 | 배치 슬롯 | 전용 등록·권한 | 공용 재사용 가능 | 등록 대기 | 권한·정보 확인 | 원본 필요 |",
           "|---|---:|---:|---:|---:|---:|---:|"]
     demand = {}
+    port_counts = {}
     for sc in scenes:
         sel = [r for r in rows if r["scene"] == sc and r["required"] == "필수"]
         direct = reuse = pending = permission = missing = 0
@@ -107,11 +108,25 @@ def main():
             key = f'{r["group"]}/{r["name"]}'
             targets, unresolved = supply[key]
             if not unresolved:
-                if targets == [key]: direct += 1
-                else: reuse += 1
-            elif any(state == "원본 필요" for _, state in unresolved): missing += 1
-            elif any(state == "권한·등록정보 확인" for _, state in unresolved): permission += 1
-            else: pending += 1
+                if targets == [key]:
+                    direct += 1
+                    state_index = 1
+                else:
+                    reuse += 1
+                    state_index = 2
+            elif any(state == "원본 필요" for _, state in unresolved):
+                missing += 1
+                state_index = 5
+            elif any(state == "권한·등록정보 확인" for _, state in unresolved):
+                permission += 1
+                state_index = 4
+            else:
+                pending += 1
+                state_index = 3
+            if sc == "항구":
+                counts = port_counts.setdefault(r["owner"], [0] * 6)
+                counts[0] += 1
+                counts[state_index] += 1
             for target, state in unresolved:
                 if target not in demand:
                     demand[target] = {"state": state, "rows": []}
@@ -134,6 +149,23 @@ def main():
                  purpose=r["purpose"] + f" · 필요 슬롯 {len(consumers)}개")
         ranked.append(r)
     ranked.sort(key=lambda r: (-priority(r), r["group"], r["name"]))
+    # 항구별 필수 슬롯 상태를 같은 집계에서 표시한다.
+    md += ["", "## 항구별 필수 자산", "",
+           "| 항구 | 배치 슬롯 | 전용 등록·권한 | 공용 재사용 가능 | 등록 대기 | 권한·정보 확인 | 원본 필요 |",
+           "|---|---:|---:|---:|---:|---:|---:|"]
+    for owner, counts in sorted(port_counts.items()):
+        md.append("| " + owner + " | " + " | ".join(map(str, counts)) + " |")
+
+    # 기존 우선 점수를 유지하되 항구별 후보를 묶고 동점이면 남은 원본이 적은 곳부터.
+    port_rank = {}
+    for r in ranked:
+        if r["scene"] == "항구":
+            port_rank.setdefault(r["owner"], priority(r))
+    ranked.sort(key=lambda r: (
+        -port_rank[r["owner"]] if r["scene"] == "항구" else -priority(r),
+        port_counts[r["owner"]][5] if r["scene"] == "항구" else 0,
+        r["owner"] if r["scene"] == "항구" else "",
+        -priority(r), r["group"], r["name"]))
     # 기존 장면별 처리 한도와 전체 10개 한도 유지.
     quota = {"항구": 4, "해전": 3, "백과 실물": 2, "지상 탐험": 1}
     todo = []
@@ -144,7 +176,7 @@ def main():
     for r in ranked:
         if len(todo) == 10: break
         if r not in todo: todo.append(r)
-    todo.sort(key=lambda r: -priority(r))
+    todo.sort(key=lambda r: (0 if r["scene"] == "항구" else 1, ranked.index(r)))
     md += ["", "## 오늘 만들 것 (상위 10개)", "",
            "드롭박스 `/Vibe2Transfer/inbox/<그룹>/<파일>` 로 이 이름 그대로 올리면 자동 등록·배치된다. 양식은 각 지시서(`docs/READ_FIRST.md` 3-2절).", "",
            "| 순위 | 파일 | 장면 | 어디/무엇 | 용도 |", "|---|---|---|---|---|"]
