@@ -235,6 +235,7 @@ with tempfile.TemporaryDirectory() as root:
     assert choose(root,row("porto","workshop_sugar"),{},cultures)==["Town/iberia_workshop_sugar"]
     assert choose(root,row("porto","stall_salt"),{},cultures)==["Town/iberia_stall_salt"]
     assert choose(root,row("lisbon","landmark_full"),{},cultures)==["Town/lisbon_landmark_full"]
+    assert choose(root,row("lisbon","bld_market_stalls"),{"Town/iberia_bld_market_stalls":{}},cultures)==["Town/lisbon_bld_market_stalls"]
     assert choose(root,row("rhodes","house_1"),{},cultures)==["Town/rhodes_house_1"]
     assert choose(root,row("famagusta","house_1"),{},cultures)==["Town/famagusta_house_1"]
     assert choose(root,row("porto","house_1"),{"Town/porto_house_1":{}},cultures)==["Town/porto_house_1"]
