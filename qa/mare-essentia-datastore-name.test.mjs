@@ -6382,6 +6382,18 @@ test('2단계 현지 곡물 창고는 지역 생산품이 아닌 실제 창고 �
  assert.match(census,/ground = importedModel\(siteParent, "Town", "floor_base"/);
 });
 
+test('카드 획득·묶음·보상 장부에 승인된 동일 원화를 표시한다', () => {
+ const client=read('StarterPlayer/Game.client.luau');
+ const helper=client.split('function H.rewardCardImage(card)')[1].split('function H.showCardGain')[0];
+ assert.match(helper,/require\(Shared:WaitForChild\("CardArt"\)\).Art\[cardId\]/);
+ assert.match(helper,/if approved then return approved.image end/);
+ assert.match(helper,/if string.match\(cardId, "\^eu_%d%d\$"\) then return "" end[\s\S]*if type\(card.image\)/);
+ assert.match(client,/local artImage = H.rewardCardImage\(card\)/);
+ assert.match(client,/local function cardImage\(card\)\s+return H.rewardCardImage\(card\)/);
+ assert.match(client,/if i == 2 then\s+artImage = H.rewardCardImage\(item\[2\]\)/);
+ assert.match(client,/art.Image = artImage\s+art.Parent = itemBox/);
+});
+
 test('Mare quay walkway and access ramps align with existing shore and safety boundary',()=>{
  const scene=read('ReplicatedStorage/Shared/PortScene.luau');
  const deck=scene.match(/local dock = part\(folder, Vector3\.new\(([\d.]+), ([\d.]+), ([\d.]+)\), CFrame\.new\(([\d.]+), ([\d.]+), 0\)/);
