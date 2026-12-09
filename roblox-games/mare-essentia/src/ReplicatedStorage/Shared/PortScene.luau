@@ -1240,7 +1240,7 @@ end
 
 -- [항구별 외형] 주택 생성 함수가 PortScene.build의 현재 항구 참조를 직접 읽도록 같은 로컬 스코프에서 선언한다.
 -- [항구 ID] 상단에 선언되어 수입 모델과 주택이 함께 참조한다.
-local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLevel, currentOriginal)
+local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLevel, currentOriginal, residenceSizeClass)
 	-- [광장 건축 금지] 향후 시설 추가에서도 중앙광장의 빈 보행 공간은 유지한다.
 	if parent.Name == "PortScene" then
 		local dx, dz = pos.X + 6, pos.Z
@@ -1302,9 +1302,18 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 			elseif residenceLevel >= 2 and residenceLevel < 4 and originalHouseTier < 3
 				and (floors or 1) == 2 and seed % 5 == 1 then scenePortId .. "_bld_house_row" else nil)
 		else nil
+	-- [베라크루스] 구획 등급이 확인된 주거 필지만 현지 등록 원본을 사용한다.
+	local veracruzResidence = if scenePortId == "veracruz" and currentKey == REGION[scenePortId] and residenceSizeClass then
+		(if residenceLevel >= 5 and residenceSizeClass == 5 and seed % 11 == 1 then "veracruz_house_villa"
+			elseif residenceLevel >= 4 and residenceSizeClass >= 4 and seed % 9 == 2 then "veracruz_house_mansion"
+			elseif residenceLevel >= 3 and residenceSizeClass >= 3 and (floors or 1) >= 2 and seed % 7 == 3 then "veracruz_house_merchant"
+			elseif residenceLevel >= 2 and residenceSizeClass >= 2 and (floors or 1) == 2 and seed % 3 == 0 then "veracruz_house_artisan"
+			elseif residenceSizeClass <= 2 and (floors or 1) == 1 and seed % 3 == 0 then "veracruz_house_worker" else nil)
+		else nil
 	local selectedHouse = if londonEstate and AssetIds["Town/" .. londonEstate] then londonEstate
 		elseif londonResidence and AssetIds["Town/" .. londonResidence] then londonResidence
 		elseif portResidence and AssetIds["Town/" .. portResidence] then portResidence
+		elseif veracruzResidence and AssetIds["Town/" .. veracruzResidence] then veracruzResidence
 		elseif originalHouse and AssetIds["Town/" .. originalHouse] then originalHouse else nil
 	-- 실시간 교체는 기존 선택 규칙의 승인 원본만 허용하며 미입고/동일 원본이면 현 주택을 유지한다.
 	if currentOriginal ~= nil and (not selectedHouse or selectedHouse == currentOriginal) then return nil end
@@ -1318,7 +1327,7 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 		end
 	end
 	if currentOriginal ~= nil then return nil end
-	if selectedHouse == portResidence and originalHouse and originalHouse ~= selectedHouse
+	if (selectedHouse == portResidence or selectedHouse == veracruzResidence) and originalHouse and originalHouse ~= selectedHouse
 		and AssetIds["Town/" .. originalHouse] then
 		local fallback = importedModel(parent, "Town", originalHouse, pos,
 			math.max(w, d) * variation * HOUSE_SCALE, true)
@@ -5537,7 +5546,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					-- Part 기준 개별 충돌 루프를 만들지 않아 모바일 프레임과 기존 자산 구성을 지킨다.
 					local staged = Instance.new("Model")
 					staged.Name = "PortScene"
-					local body, visualGrade, originalAsset = house(staged, pos, ww, dd, fl, style, rng, nil, visualLevel)
+					local body, visualGrade, originalAsset = house(staged, pos, ww, dd, fl, style, rng, nil, visualLevel, nil, sizeClass)
 					-- [골목별 입면] 양쪽 행은 서로 다른 골목을 바라보고 구시가지에는 작은 각도 변주를 준다.
 					-- 필지 시드만 사용하며 성장 단계가 바뀌어도 기존 집의 방향을 유지한다.
 					local facadeSpread = if villageLayout == "organic" then 8 elseif villageLayout == "terrace" then 4 else 0
@@ -6135,7 +6144,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						local staged = Instance.new("Model")
 						staged.Name = "PortScene"
 						local body, grade, asset = house(staged, entry.originalPos, entry.width, entry.depth,
-							entry.floors, style, seeded(entry.body:GetAttribute("BuildPlotId") .. ":grade"), nil, visualLevel, entry.originalAsset)
+							entry.floors, style, seeded(entry.body:GetAttribute("BuildPlotId") .. ":grade"), nil, visualLevel, entry.originalAsset, entry.sizeClass)
 						if body then
 							rotateAround(staged, entry.originalPos, entry.facadeYaw)
 							staged:PivotTo(CFrame.new(entry.shift) * staged:GetPivot())
@@ -8789,12 +8798,38 @@ local function placeLandmarks(folder, info, style, rng, onFacility, walkers, lan
 			local front = if z > 0 then -1 else 1
 			local tint = Color3.fromRGB(226, 218, 200)
 			local body
+			-- 기존 랜드마크 해금과 예약 필지 안에서 해당 항구의 등록된 완공 외형만 선택한다.
+			local landmarkExterior = if key == REGION[info.portId] then
+				(if lm.id == "theater" and lvl >= 4 then info.portId .. "_bld_theater"
+					elseif lm.id == "exchange" and lvl >= 5 then info.portId .. "_bld_exchange" else nil)
+				else nil
+			if landmarkExterior and AssetIds["Town/" .. landmarkExterior] then
+				local staged = Instance.new("Model")
+				staged.Name = "PortScene"
+				local model = importedModel(staged, "Town", landmarkExterior, Vector3.new(x, 0, z), 22, true)
+				if model and model:FindFirstChildWhichIsA("BasePart", true) then
+					rotateAround(model, Vector3.new(x, 0, z), face)
+					local box, dims = model:GetBoundingBox()
+					-- 실제 외곽을 확인하고 NPC/보행 공간을 위해 중심 좌우·앞뒤 12스터드만 쓴다.
+					local halfX = math.abs(box.RightVector.X) * dims.X + math.abs(box.UpVector.X) * dims.Y + math.abs(box.LookVector.X) * dims.Z
+					local halfZ = math.abs(box.RightVector.Z) * dims.X + math.abs(box.UpVector.Z) * dims.Y + math.abs(box.LookVector.Z) * dims.Z
+					if math.abs(box.Position.X - x) + halfX / 2 <= 12 and math.abs(box.Position.Z - z) + halfZ / 2 <= 12 then
+						model:SetAttribute("PortOriginalLandmark", landmarkExterior)
+						model.Parent = folder
+						body = model
+					end
+				end
+				staged:Destroy()
+			end
+			local hasPortExterior = body ~= nil
 			if lm.id == "theater" then
-				body = put("Terrain", "greek-amphitheater", 30, x, z, true, face)
+				body = body or put("Terrain", "greek-amphitheater", 30, x, z, true, face)
 			elseif lm.id == "exchange" then
-				body = house(folder, Vector3.new(x, 0, z), 26, 18, 3, style, rng, Color3.fromRGB(214, 206, 186))
-				for k = -2, 2 do put("Terrain", "column", 9, x + k * 5, z + front * 12, false) end
-				put("Castle", "flag-banner-long", 10, x + 14, z + front * 11, false)
+				if not body then
+					body = house(folder, Vector3.new(x, 0, z), 26, 18, 3, style, rng, Color3.fromRGB(214, 206, 186))
+					for k = -2, 2 do put("Terrain", "column", 9, x + k * 5, z + front * 12, false) end
+					put("Castle", "flag-banner-long", 10, x + 14, z + front * 11, false)
+				end
 			elseif lm.id == "museum" then
 				body = house(folder, Vector3.new(x, 0, z), 26, 18, 2, style, rng, tint)
 				for k = -1, 1, 2 do put("Terrain", "column", 9, x + k * 6, z + front * 12, false) end
@@ -8867,7 +8902,10 @@ local function placeLandmarks(folder, info, style, rng, onFacility, walkers, lan
 			elseif lm.id == "observatory" then
 				npc(8, front * 12, toward, "look", "stay", "Mage")
 			elseif lm.id == "theater" then
-				for k = -1, 1 do npc(k * 6, front * -4, face, "sit", "stay", "Rogue") end
+				for k = -1, 1 do
+					npc(k * 6, front * (if hasPortExterior then 16 else -4), face,
+						if hasPortExterior then "talk" else "sit", "stay", "Rogue")
+				end
 			elseif lm.id == "zoo" then
 				npc(0, front * 22, -math.pi / 2, "sweep", "path", "Barbarian", 16, "talk")
 				npc(6, front * 24, toward, "look", "stay", "Rogue")
