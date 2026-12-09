@@ -38,11 +38,11 @@
       "author": "Kenney; Jaewoon Games"
     }
   ],
-  "modification": "Shared Iberian two-storey artisan/merchant house candidate. Preserve original upper shutters, iron balcony, merchant canopy, display counter, yard and source texture atlas. Replace four parapets with approved red hip roof, retain ceiling slab, extend existing chimney, adjust cream and ochre wall tones, resize and ground-center to common slot. No per-port duplicate file. Subsequent material repair: add nondegenerate face-projected UVs to seven previously unmapped shared meshes; embed approved CC0 plaster and weathered wood color, OpenGL normal and roughness maps in three material slots. Preserve original atlas, geometry, transforms and existing color factors.",
-  "sha256": "28404ef2306444414c9ac85cfa4567c8f407a5852594ca181cd48446b0ccc3e2",
-  "sourceSha256": "28404ef2306444414c9ac85cfa4567c8f407a5852594ca181cd48446b0ccc3e2",
-  "bytes": 1149196,
-  "sourceSizeBytes": 1149196,
+  "modification": "Shared Iberian two-storey artisan/merchant house candidate. Preserve original upper shutters, iron balcony, merchant canopy, display counter, yard and source texture atlas. Replace four parapets with approved red hip roof, retain ceiling slab, extend existing chimney, adjust cream and ochre wall tones, resize and ground-center to common slot. No per-port duplicate file. Subsequent material repair: add nondegenerate face-projected UVs to seven previously unmapped shared meshes; embed approved CC0 plaster and weathered wood color, OpenGL normal and roughness maps in three material slots. Preserve original atlas, geometry, transforms and existing color factors. Subsequent yard earth refinement: add approved dry soil diffuse only to yard_earth, with dedicated face-proportional UV tiling; retain previous material maps and all geometry.",
+  "sha256": "103b677e51db3d790b50952431cff71afc54479682c2017b122dfd248308c904",
+  "sourceSha256": "103b677e51db3d790b50952431cff71afc54479682c2017b122dfd248308c904",
+  "bytes": 1489344,
+  "sourceSizeBytes": 1489344,
   "triangles": 3736,
   "sceneTriangles": 3736,
   "staticBounds": {
@@ -105,11 +105,11 @@
   "actualRobloxRuntimeVerified": false,
   "gameBindingApproved": false,
   "nativeVisualQa": "UNVERIFIED",
-  "validation": "REGISTERED_SOURCE_PERMISSIONS_SHA256_GLB_ACCESSOR_INDEX_BUFFER_BOUNDS_FINITE_VERTICES_GROUND_CENTER_ROOF_COVERAGE_CHIMNEY_HEIGHT_COMMON_DIMENSIONS_SHOP_RETENTION_PNG_HEADERS_CHECKED; APPROVED_SOURCE_MAP_SHA256_AND_NONDEGENERATE_ADDED_UV_AND_ORIGINAL_BINARY_PRESERVATION_CHECKED",
+  "validation": "REGISTERED_SOURCE_PERMISSIONS_SHA256_GLB_ACCESSOR_INDEX_BUFFER_BOUNDS_FINITE_VERTICES_GROUND_CENTER_ROOF_COVERAGE_CHIMNEY_HEIGHT_COMMON_DIMENSIONS_SHOP_RETENTION_PNG_HEADERS_CHECKED; APPROVED_SOURCE_MAP_SHA256_AND_NONDEGENERATE_ADDED_UV_AND_ORIGINAL_BINARY_PRESERVATION_CHECKED; APPROVED_YARD_SOIL_COLOR_SHA256_AND_PROPORTIONAL_UV_CHECKED",
   "missingRequiredDetails": [
-    "Full PBR for remaining stone, terracotta, earth, iron, roof and (where applicable) leaf materials; original atlas color quality, texture tiling/orientation, historical fit, roof junctions, collision/access, visual/native mobile QA and registration remain unverified."
+    "Full PBR for remaining stone, terracotta, earth (normal/roughness), iron, roof and applicable leaf materials; atlas color quality, texture tiling/orientation, historical fit, roof junctions, collision/access, visual/native mobile QA and registration remain unverified."
   ],
-  "sourceGitBlobSha1": "be751b0a3a0220dd1c5704262ce3cb1b3881a64d",
+  "sourceGitBlobSha1": "7c8445261368e008a822d274ed3e85291bdca56d",
   "parentCandidate": {
     "repositoryPath": "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_house_2.glb",
     "revision": "5542bfcf7137c6580aef952cd1bce1dae5d1eac9",
@@ -188,6 +188,18 @@
       "originalUrl": "https://polyhaven.com/a/weathered_brown_planks",
       "textureMap": "Roughness",
       "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/london-dry-mud-field-001-source",
+      "assetId": "84700570481873",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/london-dry-mud-field-001-source.jpg",
+      "sha256": "fa527aa4eb6151c7dab4f0a7b31722d0aa180f728af694594439d106e76f6c6d",
+      "gitBlobSha1": "b82222d0a2515d38d84a0a9955dff2c87cf0ffad",
+      "license": "CC0-1.0",
+      "author": "Rob Tuytel; Rico Cilliers",
+      "originalUrl": "https://polyhaven.com/a/dry_mud_field_001",
+      "textureMap": "Color",
+      "resolution": "1024x1024"
     }
   ],
   "materialRefinement": {
@@ -195,7 +207,8 @@
     "materialSlots": [
       5,
       7,
-      10
+      10,
+      8
     ],
     "uvRepair": [
       {
@@ -252,6 +265,28 @@
     "geometryAndNormalsPreserved": true,
     "trianglesPreserved": true,
     "sourceColorFactorsPreserved": true,
-    "review": "UNVERIFIED"
+    "review": "UNVERIFIED",
+    "yardEarthRefinement": {
+      "material": 8,
+      "mesh": "packed_earth",
+      "node": "yard_earth",
+      "sourceColorMap": "Materials/london-dry-mud-field-001-source",
+      "uvRepeatScale": [
+        3.4,
+        0.055,
+        4.8
+      ],
+      "vertices": 24,
+      "triangles": 12,
+      "collapsedUvTrianglesAfter": 0,
+      "normalAndRoughnessMaps": "MISSING",
+      "visualReview": "UNVERIFIED"
+    }
+  },
+  "previousMaterialCandidate": {
+    "repositoryPath": "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_house_2.glb",
+    "revision": "cf806d96f138cd6d761faeaecd5beee6b119e993",
+    "sha256": "28404ef2306444414c9ac85cfa4567c8f407a5852594ca181cd48446b0ccc3e2",
+    "gitBlobSha1": "be751b0a3a0220dd1c5704262ce3cb1b3881a64d"
   }
 }
