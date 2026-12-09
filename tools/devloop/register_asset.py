@@ -326,6 +326,12 @@ if scoped_port:
         for name in re.findall(r"^#### `([a-z0-9_]+)`", document.read_text(encoding="utf-8"), re.M):
             if re.fullmatch(re.escape(document.stem) + r"_(?:(?:trade|tavern|harbor|yard|scholar|battle|diplomacy|bank|guild)_[123]|palace|bld_[a-z0-9_]+|house_(?:worker|artisan|merchant|mansion|villa))", name):
                 port_names.add(name + ".glb")
+    with open(os.path.join(root, "docs", "residents", "OUTFIT_SPEC.md"), encoding="utf-8") as f:
+        cultures = set(re.findall(r"^\| ([a-z]+)(?:\([^|]*\))? \|", f.read(), re.M))
+    with open(os.path.join(root, "docs", "ports", "CULTURE_SET.md"), encoding="utf-8") as f:
+        town_slots = set(re.findall(r"^\| \x60([a-z0-9_]+)\x60 \|", f.read(), re.M))
+    common_names = {culture + "_" + slot + ".glb" for culture in cultures for slot in town_slots}
+    port_names.update(common_names)
     if not port_names:
         sys.exit("MARE_PORT_SLOTS_EMPTY")
 scoped_derived = scoped_london or scoped_busan or scoped_vegetation or scoped_port
@@ -418,6 +424,13 @@ for kind in sorted(d for d in os.listdir(inbox) if os.path.isdir(os.path.join(in
         if not why and scoped_derived:
             # [건축·식생 원본] 증빙·해시·GLB 실측을 대조하고 정확한 실패 단계를 기록한다.
             try:
+                if scoped_port and fn in common_names:
+                    receipt = m.get("sourceVisualContentReview", {})
+                    if (m.get("requiredSubjectDetailsMissing") is True or m.get("visualQualityApproved") is not True
+                            or m.get("historicalFitVerified") is not True or m.get("reviewedSha256") != h
+                            or receipt.get("registrationApproved") is not True or receipt.get("sourceSha256") != h
+                            or receipt.get("targetAssetKey") != "Town/" + fn[:-4]):
+                        raise ValueError("MODEL_TRUSTED_REVIEW_REQUIRED")
                 if not fn.endswith(".glb") or m.get("license") != "CC0-1.0":
                     raise ValueError("ASSET_GLB_CC0_REQUIRED")
                 if m.get("sha256") != h or m.get("bytes") != os.path.getsize(p):
