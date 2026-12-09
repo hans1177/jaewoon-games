@@ -4629,9 +4629,9 @@ test('Mare Blender preparation and preview are bounded without blocking image ap
   assert.ok(script.indexOf('if source_only_report:')<script.indexOf('audit, failures, audit_3d = trade_goods_practice()'));
   assert.ok(script.includes('animal_audit = read_json(source_report) if source_report else animal_source_practice()'));
   const setup=workflow.slice(blender,ledger);
-  assert.match(setup,/timeout-minutes: 5/);
+  assert.match(setup,/timeout-minutes: 10/);
   assert.ok(setup.includes('sudo timeout --kill-after=5s 45s apt-get'));
-  assert.ok(setup.includes('sudo timeout --kill-after=10s 150s apt-get'));
+  assert.ok(setup.includes('sudo timeout --kill-after=10s 420s apt-get'));
   assert.ok(setup.includes('timeout --kill-after=5s 30s env -i'));
   assert.ok(setup.includes('MARE_BLENDER_GLTF_PREFLIGHT=PASS'));
   assert.ok(workflow.includes("MARE_BLENDER_PREFLIGHT_OK: ${{ steps.blender_preview.outcome == 'success' }}"));
