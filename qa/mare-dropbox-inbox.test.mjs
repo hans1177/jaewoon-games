@@ -460,6 +460,25 @@ test('기존 드롭박스 인입기는 본판 제작물만 전송하고 원본�
   assert.ok(!py.includes('if (path[:-4] + ".license.json").lower() in remote: continue'));
 });
 
+test('문화권 공용 건축은 정본의 22개 문화권과 8개 슬롯만 자동 송신 대상으로 인식한다',()=>{
+  const start=py.indexOf('    slots = set()',py.indexOf('def export_produced_models('));
+  const end=py.indexOf('    pairs = {}',start);
+  assert.ok(start>=0 && end>start);
+  const code=[
+    'import os, csv, re',
+    'GAME = "roblox-games/mare-essentia"',
+    py.slice(start,end).split('\n').map(line=>line.slice(4)).join('\n'),
+    'assert len(cultures) == 22 and len(town_slots) == 8',
+    'assert all("iberia_" + slot in slots for slot in town_slots)',
+    'assert "iberia_landmark_full" not in {c+"_"+s for c in cultures for s in town_slots}',
+    'assert "unknown_house_1" not in slots',
+    'assert "london_house_1" in slots',
+  ].join('\n');
+  const result=spawnSync('python3',['-c',code],{encoding:'utf8'});
+  assert.equal(result.status,0,result.stderr || String(result.error || ''));
+  assert.ok(py.includes('if folder == "inbox-hold" and (kind != "Town" or fn[:-4] not in slots): continue'));
+});
+
 test('검수 대기 경관은 전송만 허용하며 기존 실제 등록 검수는 유지한다',()=>{
   const start=py.indexOf('if transfer_only and scenery:');
   const end=py.indexOf('if os.path.realpath(trusted)',start);
