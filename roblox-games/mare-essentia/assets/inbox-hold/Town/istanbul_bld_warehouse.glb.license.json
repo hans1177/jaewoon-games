@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "author": "Kenney; Tiny Treats; Jaewoon Games (registered-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "derivativesAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/havana_bld_warehouse.glb",
+      "sha256": "b9a5bf8019ab7476bcebca57ba585bcfddf625e19028f9e03bed767ae2f85ea6",
+      "gitBlobSha1": "914b4a0984d6e8253ce6c4e0a1a3bafe7b0cc75b",
+      "assetId": "101424060362811",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney and Tiny Treats; Jaewoon Games (assembly)"
+    }
+  ],
+  "modification": "Istanbul warehouse candidate adapted from registered Havana warehouse: existing separate cart doors, loading hoist, suspended crate, threshold and cargo preserved. Projecting timber beam and ten lattice members from original timber mesh, warm stone and terracotta tint. Original UV and texture buffers preserved. Source geometry zero-area faces removed. New components checked against cart door top and shutter bounds. Not a historical replica.",
+  "sha256": "fbd81058dba7701ec80eed222914757f501d2515e3327b291f954fba4b51b016",
+  "sourceSha256": "fbd81058dba7701ec80eed222914757f501d2515e3327b291f954fba4b51b016",
+  "sourceGitBlobSha1": "0de45ed0f83318e77a19c2e82f46985f0958be79",
+  "bytes": 196148,
+  "sourceSizeBytes": 196148,
+  "triangles": 2660,
+  "sceneTriangles": 2660,
+  "portId": "istanbul",
+  "modelRole": "warehouse",
+  "stage": 3,
+  "modelUnits": "studs",
+  "facing": "glTF -Z",
+  "sourceRevision": "a63beae23a869ab64f024e13760b5b8364abd82d",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Regional Ottoman stonework, projecting timber upper-floor and lattice authenticity, hoist working clearance, PBR finish and Studio/mobile visual/collision/runtime require review."
+  ],
+  "historicalReplicaClaim": false,
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "staticBounds": {
+    "min": [
+      -4.675000101327896,
+      0,
+      -6.785099977254868
+    ],
+    "max": [
+      4.675000101327896,
+      6.397487306594849,
+      4.0151649713516235
+    ]
+  },
+  "validation": "GLB_SOURCE_SHA256_INDEXED_GEOMETRY_LATTICE_DOOR_CLEARANCE_NO_ZERO_AREA_VERIFIED",
+  "removedDegenerateSourceTriangles": 6
+}
