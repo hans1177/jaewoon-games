@@ -5172,6 +5172,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					-- 곡물 창고는 생산 시설이 아니라 저장 시설이다. 등록된 현지 원본과 실제 창고 수량으로 판단한다.
 					local buildingRole = if c[7] then nil elseif c[1] == "warehouse" then (if visualLevel >= 3 then "warehouse" else "granary")
 						elseif c[1] == "workshop" and visualLevel >= 4 and n == 1 then "guild_row"
+						elseif c[1] == "market" and n == 1 then "bakery"
 						elseif c[1] == "school" and visualLevel >= 3 then "school"
 						elseif c[1] == "hall" and visualLevel >= 4 then "town_hall" else nil
 					local portBuilding = if buildingRole then PortScene.cultureSlot(info.portId .. "_bld_" .. buildingRole) else nil
@@ -5213,7 +5214,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						local requestedWorkshop = portWorkshop
 						local requestedBuilding = portBuilding
 						local ground
-						if buildingRole == "guild_row" and portBuilding then
+						local guardedExterior = buildingRole == "guild_row" or buildingRole == "bakery"
+						if guardedExterior and portBuilding then
 							local guild = importedModel(siteParent, "Town", portBuilding, at, 12, true)
 							if guild and guild:FindFirstChildWhichIsA("BasePart", true) then
 								-- 정본 입구는 -Z. 기존 프롬프트가 있는 쪽을 바라보게 하고 해당 축을 비운다.
@@ -5233,7 +5235,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								portBuilding = nil
 							end
 						end
-						if not ground and not (old and buildingRole == "guild_row" and requestedBuilding) then
+						if not ground and not (old and guardedExterior and requestedBuilding) then
 							ground = if portWorkshop then importedModel(siteParent, "Town", portWorkshop, at, 21, true, c[6])
 								elseif portBuilding then importedModel(siteParent, "Town", portBuilding, at, 21, true) else nil
 						end
