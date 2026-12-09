@@ -4437,7 +4437,8 @@ test('Mare V5 선박은 원본 재질 이름을 우선하고 기존 텍스처를
   const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
   const place=naval.slice(naval.indexOf('local function placeShip('),naval.indexOf('m.Parent = parent',naval.indexOf('local function placeShip(')));
   for(const name of ['SurfaceAppearance','MaterialVariant','TextureID','SpecialMesh','Decal','Texture']) assert.ok(place.includes(name),name);
-  assert.ok(place.includes('if not textured and d.Transparency < 0.95'));
+  assert.ok(place.includes('if not selectedRefit and not textured and d.Transparency < 0.95'));
+  assert.ok(place.includes('if selectedRefit then m:SetAttribute("MareShipRefitModel", asset) end'));
   assert.ok(place.includes('tpl.Name:match("^(.-)%-v5%-mobile$")'));
   assert.ok(place.includes('sourceName = d.Parent.Name:lower()'));
   for(const [key,material,rgb] of [
