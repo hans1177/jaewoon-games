@@ -1338,6 +1338,31 @@ local OUTFIT_PRIMARY_MATERIALS = {
 	outfit_stole = { Color3.new(0.78, 0.76, 0.70), Enum.Material.SmoothPlastic },
 }
 
+-- 등록 번호와 복제 셸만으로는 착용 준비가 끝난 것이 아니다.
+local function residentWearableReady(candidate)
+	if not candidate or not candidate:IsA("Model") then return false end
+	local count, visible = 0, false
+	for _, part in candidate:GetDescendants() do
+		if part:IsA("BasePart") then
+			count += 1
+			if count > 12 then return false end
+			if part.Transparency < 0.95 and part.LocalTransparencyModifier < 0.95 then visible = true end
+		end
+	end
+	return visible
+end
+
+local function residentOuterLayer(assetName)
+	-- 공용·문화권·성별 재단은 모두 한 상의 슬롯이다. 경비복/기본 전신복은 별도 유지한다.
+	for _, category in { "vest", "coat" } do
+		if assetName == "outfit_" .. category
+			or string.match(assetName, "^outfit_[%w]+_" .. category .. "$")
+			or string.match(assetName, "^outfit_[%w]+_" .. category .. "_male$")
+			or string.match(assetName, "^outfit_[%w]+_" .. category .. "_female$") then return true end
+	end
+	return false
+end
+
 -- 이미 생성된 R15 몹에 승인 실물 외형을 적용한다. People 지연 로드·거리 갱신을 같은 함수에서 처리한다.
 function Pose.applyRegisteredMobOutfit(model, throttled)
 	if not model or not model.Parent or model:GetAttribute("RigType") ~= "R15" then return false end
@@ -1422,7 +1447,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				if (slot == "vest" or slot == "coat") and (gender == "male" or gender == "female") then
 					local variant = alt .. "_" .. gender
 					local loaded = peopleNow and peopleNow:FindFirstChild(variant)
-					if AssetIds["People/" .. variant] and loaded and loaded:IsA("Model") then alt = variant end
+					if AssetIds["People/" .. variant] and residentWearableReady(loaded) then alt = variant end
 				end
 			elseif string.sub(name, 1, 5) == "hair_" and name ~= "hair_beard" and not NPC_BEARD_FIT[name] and (gender == "male" or gender == "female") then
 				alt = "hair_" .. culture .. "_" .. gender
@@ -1431,23 +1456,23 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				if suffix then
 					local variant = alt .. suffix
 					local loaded = peopleNow and peopleNow:FindFirstChild(variant)
-					if AssetIds["People/" .. variant] and loaded and loaded:IsA("Model") then alt = variant end
+					if AssetIds["People/" .. variant] and residentWearableReady(loaded) then alt = variant end
 				end
 				-- [기존 원본 재사용] 문화권 자체의 나이별/기본 모델이 준비되지 않았을 때만 공유한다.
 				-- 노년 색상과 어린이 두상 크기는 이미 정한 주민의 값을 그대로 쓴다.
 				local ownHair = peopleNow and peopleNow:FindFirstChild(alt)
-				if not (AssetIds["People/" .. alt] and ownHair and ownHair:IsA("Model")) then
+				if not (AssetIds["People/" .. alt] and residentWearableReady(ownHair)) then
 					local shared = NPC_SHARED_CULTURE_HAIR[culture]
 					local choice = shared and shared[gender]
 					local sharedModel = choice and peopleNow and peopleNow:FindFirstChild(choice[1])
-					if choice and AssetIds["People/" .. choice[1]] and sharedModel and sharedModel:IsA("Model") then
+					if choice and AssetIds["People/" .. choice[1]] and residentWearableReady(sharedModel) then
 						alt = choice[1]
 						sharedCultureHairStyle = choice[2]
 					end
 				end
 			end
 			local loaded = alt and peopleNow and peopleNow:FindFirstChild(alt)
-			if alt and AssetIds["People/" .. alt] and loaded and loaded:IsA("Model") then
+			if alt and AssetIds["People/" .. alt] and residentWearableReady(loaded) then
 				swapped = swapped or table.clone(specs)
 				local replacement = table.clone(item)
 				replacement[1] = alt
@@ -1517,7 +1542,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	local professionAccessory = accessoryAllowed and profession and NPC_PROFESSION_ACCESSORY[profession]
 	local professionModel = professionAccessory and peopleNow and peopleNow:FindFirstChild(professionAccessory[1])
 	local accessory = professionAccessory and AssetIds["People/" .. professionAccessory[1]]
-		and professionModel and professionModel:IsA("Model")
+		and residentWearableReady(professionModel)
 		and professionAccessory or (accessoryAllowed and NPC_REGISTERED_ACCESSORY[profile])
 	-- [기등록 액세서리 개성] 머리핀과 리본은 성별/직업을 보존하며 기존 실물 중 한 가지를 선택한다.
 	-- 신규 자산 번호 없이 개인 해시의 머리 변형만 사용해 같은 마을 주민의 반복을 줄인다.
@@ -1527,7 +1552,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		local alternate = if profile == "citizen_official_female" then NPC_REGISTERED_ACCESSORY.citizen_female
 			else NPC_REGISTERED_ACCESSORY.citizen_official_female
 		local loaded = alternate and peopleNow and peopleNow:FindFirstChild(alternate[1])
-		if alternate and AssetIds["People/" .. alternate[1]] and loaded and loaded:IsA("Model") then accessory = alternate end
+		if alternate and AssetIds["People/" .. alternate[1]] and residentWearableReady(loaded) then accessory = alternate end
 	end
 	-- [직업·신분·문화권 기반 무료 복식] 개인별 헤어 해시로 등록 완료된 실물 후보를 1개만 선택한다.
 	-- 모바일 원거리에서는 추가 후보를 포기하고 기존 복식을 보존한다. 번호 미발급 시 기존 장신구 유지.
@@ -1537,7 +1562,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		for offset = 0, #cc0Choices - 1 do
 			local selected = cc0Choices[((variant + offset - 1) % #cc0Choices) + 1]
 			local loaded = peopleNow and peopleNow:FindFirstChild(selected[1])
-			if AssetIds["People/" .. selected[1]] and loaded and loaded:IsA("Model") then
+			if AssetIds["People/" .. selected[1]] and residentWearableReady(loaded) then
 				accessory = selected
 				break
 			end
@@ -1582,7 +1607,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			elseif adultMale and year >= 1680 and (official or guard or merchant or sailor) then regionalHeadwear = "acc_europe_tricorn" end
 		end
 		local loaded = regionalHeadwear and peopleNow and peopleNow:FindFirstChild(regionalHeadwear)
-		if regionalHeadwear and AssetIds["People/" .. regionalHeadwear] and loaded and loaded:IsA("Model") then
+		if regionalHeadwear and AssetIds["People/" .. regionalHeadwear] and residentWearableReady(loaded) then
 			-- 초기 착용 비율은 기존 실물 모자 슬롯을 따른다. 실제 화면 적합성은 기존 Studio 검사로 확인한다.
 			accessory = { regionalHeadwear, "Head", 1.65, 1.35, 1.65, 0.35 }
 		else
@@ -2417,37 +2442,28 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			end
 		end
 		model:SetAttribute("NpcHairMeshReady", wornHair ~= nil)
+		model:SetAttribute("NpcVisibleHairMesh", if wornHair then string.match(wornHair.Name, "^R15Asset_(hair_[%w_]+)_Head$") else nil)
 	end
 	-- [복식 레이어] 원본 전신복은 소매·등판·다리천을 담당한다.
 	-- 겉조끼·외투·경비복이 추가되어도 전신복을 지우지 않는다. 계절 상의끼리만 중복 정리한다.
 
-	-- [계절·날씨 상의 정리] 항구 겨울 상태와 개별 주민의 비옷 요구가 달라도,
-	-- 현재 specs가 요청한 상의만 정답으로 본다. 숨겨진/미장착 상의는 성공으로 세지 않는다.
-	-- 원본 전신복·소매·장화는 보존하고 조끼/외투 중 이전 슬롯만 정리한다.
-	if detailAllowed then
+	-- [계절·날씨 상의 정리] 새 상의가 부착되어 보일 때만 같은 슬롯의 이전 상의를 정리한다.
+	-- 복제 지연, 실패, 원거리 숨김이면 기존 옷을 먼저 지우지 않는다.
+	if npcOutfit then
 		local wanted = nil
 		for _, spec in specs do
-			if spec[2] == "UpperTorso" and (spec[1] == "outfit_vest" or spec[1] == "outfit_coat") then
-				wanted = spec[1]
+			if spec[2] == "UpperTorso" and residentOuterLayer(spec[1]) then
+				wanted = "R15Asset_" .. spec[1] .. "_UpperTorso"
 				break
 			end
 		end
-		if wanted then
-			local mounted = model:FindFirstChild("R15Asset_" .. wanted .. "_UpperTorso")
-			local visible = false
-			if mounted then
-				for _, part in mounted:GetDescendants() do
-					if part:IsA("BasePart") and part.Transparency < 0.95
-						and part.LocalTransparencyModifier < 0.95 then
-						visible = true
-						break
-					end
+		if wanted and residentWearableReady(model:FindFirstChild(wanted)) then
+			for _, worn in model:GetChildren() do
+				local key = string.match(worn.Name, "^R15Asset_(outfit_[%w_]+)_UpperTorso$")
+				if worn:IsA("Model") and worn.Name ~= wanted and key and residentOuterLayer(key) then
+					worn:Destroy()
+					merged += 1
 				end
-			end
-			if visible then
-				local previous = if wanted == "outfit_coat" then "outfit_vest" else "outfit_coat"
-				local old = model:FindFirstChild("R15Asset_" .. previous .. "_UpperTorso")
-				if old then old:Destroy(); merged += 1 end
 			end
 		end
 	end
