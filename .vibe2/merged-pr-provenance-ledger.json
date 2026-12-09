@@ -483768,11 +483768,147 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_465a2d6eef7bc3be58a1773e",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17962",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "db4b77cd16f1fc5e0e6ad080cc10e6acc20b2dac",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17962,
+        "baseBranch": "main",
+        "headBranch": "work/mare-britain-roofed-well-20261209",
+        "baseSha": "db4b77cd16f1fc5e0e6ad080cc10e6acc20b2dac",
+        "headSha": "981351e332bbe5c34aeb2291f23f67b140df96cf",
+        "mergeCommitSha": "5aaed9d3c05361e7b336964e40603a32da9934f2",
+        "mergedAt": "2026-12-09T15:06:58Z",
+        "authorLogin": "hans1177",
+        "titleHash": "2d0f8fc5cef3b91a34d2960c432d280277a658623953866f203ce3399d85d0ec",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "work/mare-britain-roofed-well-20261209",
+        "candidateSha": "981351e332bbe5c34aeb2291f23f67b140df96cf"
+      },
+      "changeStats": {
+        "changedFileCount": 15,
+        "codingRelevantFileCount": 7,
+        "addedLineCount": 826,
+        "deletedLineCount": 29,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_bld_market_stalls.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_bld_market_stalls.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_bld_well.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_bld_well.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_plaza_center.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_plaza_center.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_street_lamp.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_street_lamp.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/venice_landmark_full.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/venice_landmark_full.glb.license.json",
+          "roblox-games/mare-essentia/docs/assets/auto_fill_board.md",
+          "roblox-games/mare-essentia/docs/assets/dropbox_inbox_report.md",
+          "roblox-games/mare-essentia/docs/auto_placement_needed.csv"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_bld_market_stalls.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_bld_well.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_plaza_center.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_street_lamp.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/venice_landmark_full.glb.license.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17962",
+        "merge-commit:5aaed9d3c05361e7b336964e40603a32da9934f2",
+        "base-main:db4b77cd16f1fc5e0e6ad080cc10e6acc20b2dac"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3680
+    "total": 3681
   }
 }
