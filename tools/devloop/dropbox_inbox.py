@@ -100,8 +100,10 @@ class Dropbox:
     def download(self, path, limit):
         return self._req("https://content.dropboxapi.com/2/files/download", {"Authorization": "Bearer " + self.token, "Dropbox-API-Arg": json.dumps({"path": path})}, None, limit)
 
-    def upload(self, path, data):
-        arg = {"path": path, "mode": "add", "autorename": False, "mute": True, "strict_conflict": True}
+    def upload(self, path, data, *, previous_rev=None):
+        # Dropbox performs a revision-conditional update; never overwrite a newer edit.
+        mode = {".tag": "update", "update": previous_rev} if previous_rev else "add"
+        arg = {"path": path, "mode": mode, "autorename": False, "mute": True, "strict_conflict": True}
         row = json.loads(self._req("https://content.dropboxapi.com/2/files/upload", {
             "Authorization": "Bearer " + self.token, "Content-Type": "application/octet-stream",
             "Dropbox-API-Arg": json.dumps(arg, ensure_ascii=True)}, data, 65536))
@@ -513,7 +515,27 @@ def dropbox_hash(data):
                                   for i in range(0, len(data), block))).hexdigest()
 
 
-def export_produced_models(src, entries, registry):
+def planned_export_pair(payloads, remote, previous, allow_replace):
+    # Return a plan only for brand-new pairs or a pair with known intake bytes.
+    # A completed half of a prior retry is recognizable by the exact target hash.
+    writes = []
+    for i, (path, data) in enumerate(payloads):
+        entry = remote.get(path.lower())
+        want = dropbox_hash(data)
+        if not entry:
+            writes.append((path, data, None))
+            continue
+        if entry.get("size") == len(data) and entry.get("content_hash") == want:
+            continue
+        hashes = previous.get("proof_hash") if i == 0 else [previous.get("content_hash")]
+        if (not allow_replace or not isinstance(hashes, list) or len(hashes) != 1 or
+                not hashes[0] or hashes[0] != entry.get("content_hash") or not entry.get("rev")):
+            return None
+        writes.append((path, data, entry["rev"]))
+    return writes
+
+
+def export_produced_models(src, entries, registry, previous_files=None):
     root = "roblox-games/mare-essentia/assets/"
     if subprocess.check_output(["git", "-C", REPO, "rev-parse", "HEAD"]).strip() != subprocess.check_output(
             ["git", "-C", REPO, "rev-parse", "origin/main"]).strip():
@@ -587,20 +609,26 @@ def export_produced_models(src, entries, registry):
             payloads = [(path + ".license.json", raw), (path, data)]
             def same(entry, payload):
                 return entry and entry.get("size") == len(payload) and entry.get("content_hash") == dropbox_hash(payload)
-            if any(p.lower() in remote and not same(remote[p.lower()], b) for p,b in payloads):
+            # Owner-approved replacement only for known, unregistered Town intake.
+            # Other kinds, untracked Dropbox edits, and any Roblox ID remain protected.
+            prev = (previous_files or {}).get(path, {})
+            replace = (kind == "Town" and fn[:-4] in slots and not row.get("assetId")
+                       and prev.get("kind") == "Town" and prev.get("status") == "pending_model_proof")
+            writes = planned_export_pair(payloads, remote, prev, replace)
+            if writes is None:
                 log("DROPBOX_EXPORT_REMOTE_CONFLICT", key)
                 continue
             if any(all(same(remote.get((ROOT_FOLDER + "/" + archive + p[len(ROOT_FOLDER):]).lower()), b)
                        for p,b in payloads) for archive in ("_done", "_rejected")):
                 continue
-            missing = [(p,b) for p,b in payloads if p.lower() not in remote]
-            if uploaded + len(missing) > 30: continue
-            # 증빙 먼저, 모델 나중. 중간 실패 시 다음 정기 회차에서 부족한 파일만 전송한다.
-            for p,b in missing:
-                receipt = src.upload(p,b)
+            if uploaded + len(writes) > 30: continue
+            # 증빙 먼저, 모델 나중. 중간 실패 시 다음 회차에 정확한 파일만 재시도.
+            for p,b,rev in writes:
+                receipt = src.upload(p,b,previous_rev=rev) if rev else src.upload(p,b)
                 remote[p.lower()] = receipt
                 uploaded += 1
-            if missing: log("DROPBOX_EXPORT_PAIR_CONFIRMED", key)
+            if writes: log("DROPBOX_EXPORT_PAIR_CONFIRMED", key)
+            if any(rev for _, _, rev in writes): log("DROPBOX_EXPORT_KNOWN_REVISION_REPLACED", key)
             # 본판 정식 대기열에 이미 있는 동일 원본은 다시 반입하지 않는다.
             if "/inbox/" in name:
                 approved, review_reason = check_model_proof(kind, fn, data, raw)
@@ -632,7 +660,7 @@ def main():
         with open(os.path.join(GAME, "assets-registered.json"), encoding="utf-8") as handle:
             registry = json.load(handle)["assets"]
         try:
-            mirrored = export_produced_models(src, entries, registry)
+            mirrored = export_produced_models(src, entries, registry, state["files"])
         except (OSError, RuntimeError, subprocess.SubprocessError) as err:
             log("DROPBOX_EXPORT_DEFERRED", type(err).__name__)
         entries = src.list()
