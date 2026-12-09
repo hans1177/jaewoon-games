@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "license": "CC0-1.0",
+  "author": "Quaternius",
+  "source": "https://quaternius.com/packs/medievalvillage.html",
+  "sourcePage": "https://quaternius.com/packs/medievalvillage.html",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "derived": true,
+  "assetType": "Model",
+  "targetAssetKey": "Town/britain_bld_mill",
+  "sourceRevision": "db4b77cd16f1fc5e0e6ad080cc10e6acc20b2dac",
+  "sourceModelingMethod": "Blender derivation preserving the registered Quaternius CC0 windmill building and sail geometry",
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/village-mill.glb",
+      "sha256": "bf61fae3dc7c54422bb49424d602dc31cb2121d86d556d5d3e00f175baa707c1",
+      "gitBlobSha1": "bf421e0d3493f6192971a90b25e91969f27c14de",
+      "assetId": "130327226496620",
+      "universeUsePermissionVerified": true,
+      "originalUrl": "https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/medieval_village_pack/Mill.glb",
+      "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "author": "Quaternius",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "New pale limewash, split slate, varied English rubble PBR and oak finish; separate centered rotor with parented off-white sailcloth panels, front stone access and flour sacks. Rotor rigid and unanimated; no Roblox mill operation claimed.",
+  "sourceSha256": "91916bf419accd12ad987091144f8a62bf9752d494b7a1336fe713f665576a6c",
+  "sha256": "91916bf419accd12ad987091144f8a62bf9752d494b7a1336fe713f665576a6c",
+  "sourceGitBlobSha1": "240a1ba4142513ecaaf12a3a25453ad11ced5a34",
+  "bytes": 1030016,
+  "sourceSizeBytes": 1030016,
+  "triangles": 10510,
+  "meshBatches": 48,
+  "modelUnits": "Roblox studs",
+  "facing": "glTF -Z",
+  "pivotBlender": [
+    0,
+    0,
+    0
+  ],
+  "productionVerified": true,
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "robloxPublishedVerified": false,
+  "registrationStatus": "PENDING_CANONICAL_VISUAL_REVIEW_AND_REGISTRATION",
+  "historicalReferences": [
+    "https://heritagerecords.nationaltrust.org.uk/HBSMR/MonRecord.aspx?uid=MNA155368"
+  ],
+  "historicalScope": "Generic British flour mill interpretation using timber, stone and cloth, not a reconstruction of Bembridge.",
+  "localEvidence": {
+    "canonicalAssetSlot": "roblox-games/mare-essentia/docs/ports/CULTURE_SET.md",
+    "dimensionsGltfXYZ": [
+      9.13734,
+      12.93216,
+      8.02176
+    ],
+    "roundTrip": "Blender reimport",
+    "renderMode": "Blender Workbench textured",
+    "rotorGroundClearancePartOnly": 3.868,
+    "sailclothPanels": 12,
+    "pbrMaps": [
+      "baseColor",
+      "normal",
+      "roughness"
+    ],
+    "renders": {
+      "front": "328d715195ec43ba77246ff3cab5b38ac81bc949690b31eb27474221759d89cd",
+      "oblique": "531cd8ca1441e0f84fa32e6c6bec35859f327d581b68e0c44e09408552a068ba",
+      "rear": "b4607fdd9cd37ab5f525127893fc8c3c3c1f515d133951131fd73196da8ee0fd"
+    }
+  }
+}
