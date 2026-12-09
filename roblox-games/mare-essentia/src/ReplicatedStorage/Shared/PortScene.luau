@@ -5170,6 +5170,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					if portWorkshop and not AssetIds["Town/" .. portWorkshop] then portWorkshop = nil end
 					-- 정확한 용도의 기존 승인 건축 원본만 선택한다. 미등록 지역은 기존 시설을 보존한다.
 					local buildingRole = if c[7] then nil elseif c[1] == "warehouse" then (if visualLevel >= 3 then "warehouse" elseif table.find(made, "grain") or table.find(made, "wheat") then "granary" else nil)
+						elseif c[1] == "workshop" and visualLevel >= 4 and n == 1 then "guild_row"
 						elseif c[1] == "school" and visualLevel >= 3 then "school"
 						elseif c[1] == "hall" and visualLevel >= 4 then "town_hall" else nil
 					local portBuilding = if buildingRole then PortScene.cultureSlot(info.portId .. "_bld_" .. buildingRole) else nil
@@ -5210,8 +5211,31 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						-- 런던 기존 연출 유지. 등록 또는 실제 복제 실패 시 기존 개방형 공방을 유지한다.
 						local requestedWorkshop = portWorkshop
 						local requestedBuilding = portBuilding
-						local ground = if portWorkshop then importedModel(siteParent, "Town", portWorkshop, at, 21, true, c[6])
-							elseif portBuilding then importedModel(siteParent, "Town", portBuilding, at, 21, true) else nil
+						local ground
+						if buildingRole == "guild_row" and portBuilding then
+							local guild = importedModel(siteParent, "Town", portBuilding, at, 12, true)
+							if guild and guild:FindFirstChildWhichIsA("BasePart", true) then
+								-- 정본 입구는 -Z. 기존 프롬프트가 있는 쪽을 바라보게 하고 해당 축을 비운다.
+								if face > 0 then rotateAround(guild, at, math.pi) end
+								local box, extent = guild:GetBoundingBox()
+								local width = math.abs(box.RightVector.X) * extent.X + math.abs(box.UpVector.X) * extent.Y + math.abs(box.LookVector.X) * extent.Z
+								local depth = math.abs(box.RightVector.Z) * extent.X + math.abs(box.UpVector.Z) * extent.Y + math.abs(box.LookVector.Z) * extent.Z
+								if math.abs(box.Position.X - x) + width / 2 <= 10
+									and (box.Position.Z - z) * face + depth / 2 <= 6
+									and math.abs(box.Position.Z - z) + depth / 2 <= 10 then
+									ground = guild
+									portWorkshop = nil
+								end
+							end
+							if not ground then
+								if guild then guild:Destroy() end
+								portBuilding = nil
+							end
+						end
+						if not ground and not (old and buildingRole == "guild_row" and requestedBuilding) then
+							ground = if portWorkshop then importedModel(siteParent, "Town", portWorkshop, at, 21, true, c[6])
+								elseif portBuilding then importedModel(siteParent, "Town", portBuilding, at, 21, true) else nil
+						end
 						if not ground and not (old and (requestedWorkshop or requestedBuilding)) then
 							portWorkshop, portBuilding = nil, nil
 							ground = importedModel(siteParent, "Town", "floor_base", at, 21, false, c[6])
