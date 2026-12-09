@@ -13441,6 +13441,19 @@ local GAIN_COLOR = {
 }
 local GAIN_RARITY = { Common = "흔함", Uncommon = "보통", Rare = "희귀", Epic = "영웅급", Legendary = "전설" }
 
+-- 카드 표시 전용: 승인된 동일 카드 원화를 획득·묶음·보상 영수증에서 공유한다.
+function H.rewardCardImage(card)
+	if type(card) ~= "table" then return "" end
+	local cardId = tostring(card.id or "")
+	local approved = require(Shared:WaitForChild("CardArt")).Art[cardId]
+	if approved then return approved.image end
+	-- 승인 대기 유럽 카드는 서버 이미지나 다른 화면의 원화로 우회하지 않는다.
+	if string.match(cardId, "^eu_%d%d$") then return "" end
+	if type(card.image) == "string" and card.image ~= "" then return card.image end
+	if type(card.stageArt) == "string" and AssetIds[card.stageArt] then return "rbxassetid://" .. tostring(AssetIds[card.stageArt]) end
+	return ""
+end
+
 function H.showCardGain(card, moreCount)
 	if not card then return end
 	-- [카드 획득 · 메인] 기존 카드/도감 원화만 표시한다. 보상과 저장값에는 관여하지 않는다.
@@ -13462,15 +13475,7 @@ function H.showCardGain(card, moreCount)
 	local revealWidth = math.floor(revealHeight * 0.7)
 	local center = UDim2.fromScale(0.5, 0.46)
 	local reducedMotion = game:GetService("GuiService").ReducedMotionEnabled
-	-- [획득 연출] 유럽 원화의 동일 품질 검수 제외 규칙을 전투·도감과 똑같이 적용한다.
-	local excludedEuropeanArt = type(card.id) == "string"
-		and string.match(card.id, "^eu_%d%d$") ~= nil
-		and not require(Shared:WaitForChild("CardArt")).Art[card.id]
-	local imageId = if excludedEuropeanArt then nil else AssetIds["CardArt/" .. tostring(card.id)]
-	local artImage = if excludedEuropeanArt then "" elseif imageId then "rbxassetid://" .. tostring(imageId)
-		elseif type(card.image) == "string" and card.image ~= "" then card.image
-		elseif type(card.stageArt) == "string" and AssetIds[card.stageArt] then "rbxassetid://" .. tostring(AssetIds[card.stageArt])
-		else ""
+	local artImage = H.rewardCardImage(card)
 
 	-- [지상전 시야] 실촬영 47062908906: 단일 카드/광륜이 목표와 캐릭터를 가렸다.
 	-- 전투에서는 상단 알림만 표시한다. 카드 지급·저장·대기열과 일반 화면 연출은 유지한다.
@@ -14559,11 +14564,7 @@ do
 
 	-- 카드 원화 이미지 찾기(습득 연출과 같은 규칙)
 	local function cardImage(card)
-		local id = AssetIds["CardArt/" .. tostring(card.id)]
-		if id then return "rbxassetid://" .. tostring(id) end
-		if type(card.image) == "string" and card.image ~= "" then return card.image end
-		if type(card.stageArt) == "string" and AssetIds[card.stageArt] then return "rbxassetid://" .. tostring(AssetIds[card.stageArt]) end
-		return ""
+		return H.rewardCardImage(card)
 	end
 	local function miniCard(parent, card, w)
 		local h = math.floor(w / 0.7)
@@ -16171,14 +16172,20 @@ do
 					itemBox.LayoutOrder = 8 + i
 					itemBox.Name = "QuestUnlock_" .. i
 					corner(itemBox, 8)
-					local artId = item[2].id and AssetIds["CardArt/" .. tostring(item[2].id)]
-					if artId then
+					local artImage
+					if i == 2 then
+						artImage = H.rewardCardImage(item[2])
+					else
+						local artId = item[2].id and AssetIds["CardArt/" .. tostring(item[2].id)]
+						artImage = if artId then "rbxassetid://" .. tostring(artId) else ""
+					end
+					if artImage ~= "" then
 						local art = Instance.new("ImageLabel")
 						art.BackgroundTransparency = 1
 						art.Position = UDim2.fromOffset(8, 6)
 						art.Size = UDim2.fromOffset(52, 76)
 						art.ScaleType = Enum.ScaleType.Fit
-						art.Image = "rbxassetid://" .. tostring(artId)
+						art.Image = artImage
 						art.Parent = itemBox
 					elseif H.hasIconArt("reward") then
 						local art = modelIcon(itemBox, "FacilityArt", "reward", COLORS.gold, 44)
