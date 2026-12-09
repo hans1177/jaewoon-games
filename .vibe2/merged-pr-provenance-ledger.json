@@ -485485,11 +485485,156 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_c17646c585fc8a395b6d7995",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18014",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "b20ef50351edc002a5f7c2a76a22bfdb0b51c3b6",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18014,
+        "baseBranch": "main",
+        "headBranch": "asset/mare-facility-portraits-seven-20261209",
+        "baseSha": "b20ef50351edc002a5f7c2a76a22bfdb0b51c3b6",
+        "headSha": "47cf04385031c3a97255cd9c155973bfe3135f54",
+        "mergeCommitSha": "9b7743c9bf48dc3831579777d91b322f5bec67c1",
+        "mergedAt": "2026-12-09T17:57:27Z",
+        "authorLogin": "hans1177",
+        "titleHash": "a0de6d7b095bc81c9fc1ef7678dc69c11d31ac4baaa4c32b3b5237d744eb1af5",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "asset/mare-facility-portraits-seven-20261209",
+        "candidateSha": "47cf04385031c3a97255cd9c155973bfe3135f54"
+      },
+      "changeStats": {
+        "changedFileCount": 20,
+        "codingRelevantFileCount": 11,
+        "addedLineCount": 716,
+        "deletedLineCount": 36,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/inbox/Portraits/npc_keeper_trade.png",
+          "roblox-games/mare-essentia/assets/inbox/Portraits/npc_keeper_trade.png.license.json",
+          "roblox-games/mare-essentia/assets/portraits/npc_keeper_battle.png",
+          "roblox-games/mare-essentia/assets/portraits/npc_keeper_battle.png.license.json",
+          "roblox-games/mare-essentia/assets/portraits/npc_keeper_captain.png",
+          "roblox-games/mare-essentia/assets/portraits/npc_keeper_captain.png.license.json",
+          "roblox-games/mare-essentia/assets/portraits/npc_keeper_diplomacy.png",
+          "roblox-games/mare-essentia/assets/portraits/npc_keeper_diplomacy.png.license.json",
+          "roblox-games/mare-essentia/assets/portraits/npc_keeper_harbor.png",
+          "roblox-games/mare-essentia/assets/portraits/npc_keeper_harbor.png.license.json",
+          "roblox-games/mare-essentia/assets/portraits/npc_keeper_scholar.png",
+          "roblox-games/mare-essentia/assets/portraits/npc_keeper_scholar.png.license.json",
+          "roblox-games/mare-essentia/assets/portraits/npc_keeper_tavern.png",
+          "roblox-games/mare-essentia/assets/portraits/npc_keeper_tavern.png.license.json",
+          "roblox-games/mare-essentia/assets/portraits/npc_keeper_trade.png",
+          "roblox-games/mare-essentia/assets/portraits/npc_keeper_trade.png.license.json",
+          "roblox-games/mare-essentia/assets/portraits/npc_keeper_yard.png",
+          "roblox-games/mare-essentia/assets/portraits/npc_keeper_yard.png.license.json"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/inbox/Portraits/npc_keeper_trade.png.license.json",
+          "roblox-games/mare-essentia/assets/portraits/npc_keeper_battle.png.license.json",
+          "roblox-games/mare-essentia/assets/portraits/npc_keeper_captain.png.license.json",
+          "roblox-games/mare-essentia/assets/portraits/npc_keeper_diplomacy.png.license.json",
+          "roblox-games/mare-essentia/assets/portraits/npc_keeper_harbor.png.license.json",
+          "roblox-games/mare-essentia/assets/portraits/npc_keeper_scholar.png.license.json",
+          "roblox-games/mare-essentia/assets/portraits/npc_keeper_tavern.png.license.json",
+          "roblox-games/mare-essentia/assets/portraits/npc_keeper_trade.png.license.json",
+          "roblox-games/mare-essentia/assets/portraits/npc_keeper_yard.png.license.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18014",
+        "merge-commit:9b7743c9bf48dc3831579777d91b322f5bec67c1",
+        "base-main:b20ef50351edc002a5f7c2a76a22bfdb0b51c3b6"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3693
+    "total": 3694
   }
 }
