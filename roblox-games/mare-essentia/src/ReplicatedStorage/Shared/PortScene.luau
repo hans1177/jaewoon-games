@@ -5136,7 +5136,10 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 			end
 		end
 		local maxSites = if game:GetService("UserInputService").TouchEnabled then 7 else 10
+		local civicSettledAtBuild = ReplicatedStorage:GetAttribute("MareAssetsSettled") == true
+		local latestCivicSim = info.sim
 		info.refreshCivicSites = function(nextSim)
+		latestCivicSim = nextSim
 		local stock = nextSim and nextSim.buildings
 		local live = folder:GetAttribute("PortSceneActive") == true
 		local simStage = math.clamp(math.floor(tonumber(nextSim and nextSim.stage) or lvl), 1, 5)
@@ -5434,6 +5437,28 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		end
 		end
 		info.refreshCivicSites(info.sim)
+		if not civicSettledAtBuild then
+			local refreshCivic = info.refreshCivicSites
+			local civicBusy = false
+			info.refreshCivicSites = function(nextSim)
+				if civicBusy then return end
+				civicBusy = true
+				local ok, err = pcall(refreshCivic, nextSim)
+				civicBusy = false
+				if not ok then error(err) end
+			end
+			local function refreshSettledCivic()
+				if ReplicatedStorage:GetAttribute("MareAssetsSettled") ~= true then return end
+				task.defer(function()
+					if folder.Parent and folder:GetAttribute("PortSceneActive") == true then
+						info.refreshCivicSites(latestCivicSim)
+					end
+				end)
+			end
+			local civicAssetsConn = ReplicatedStorage:GetAttributeChangedSignal("MareAssetsSettled"):Connect(refreshSettledCivic)
+			folder.Destroying:Once(function() civicAssetsConn:Disconnect() end)
+			refreshSettledCivic()
+		end
 	end
 	-- [시각 전용 주택 등급] 같은 지역도 작은 민가부터 큰 상가·저택까지 섞는다.
 	-- 상위 발전도에서도 작은 집이 남고, 승인된 기존 모델·필지 수·경제 값은 그대로 쓴다.
