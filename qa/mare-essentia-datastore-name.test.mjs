@@ -6445,3 +6445,18 @@ test('아바나와 베라크루스의 등록 주거는 기존 주거 필지에�
  assert.match(scene,/elseif portResidence and AssetIds\["Town\/" \.\. portResidence\] then portResidence/);
  assert.match(scene,/if currentOriginal ~= nil then return nil end\s+if selectedHouse == portResidence and originalHouse/);
 });
+
+
+test('조선소는 1·3·5단계 외형을 넘지 않고 이전 등록 외형을 유지한다', () => {
+ const scene=read('ReplicatedStorage/Shared/PortScene.luau');
+ const ids=read('ReplicatedStorage/Shared/AssetIds.luau');
+ const block=scene.split('local yardLevel =')[1].split('sign(folder, shed, "조선소"')[0];
+ assert.match(block,/if yardLevel >= 5 then 3 elseif yardLevel >= 3 then 2 else 1/);
+ assert.match(block,/for exterior = yardTier, 1, -1 do/);
+ assert.match(block,/local key = info\.portId \.\. "_yard_" \.\. exterior/);
+ assert.match(block,/if not AssetIds\["Town\/" \.\. key\] then continue end/);
+ assert.match(block,/if not shed then\s+yard:Destroy\(\)\s+continue/);
+ assert.match(block,/CityPortAppliedFacilityTier_yard/);
+ assert.ok(ids.includes('["Town/amsterdam_yard_3"]'));
+ assert.ok(ids.includes('["Town/veracruz_yard_3"]'));
+});
