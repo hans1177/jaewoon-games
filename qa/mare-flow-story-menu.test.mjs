@@ -1238,6 +1238,10 @@ test('기존 선박 제작기는 강화 형상 후보만 분리 생성하고 승
  assert.ok(surface.includes("{'wood':.34,'iron':.28,'cloth':.22}"));
  assert.ok(surface.includes("neutral=np.clip(248.+(luminance-luminance.mean())*contrast,232.,255.)"));
  assert.ok(surface.includes("baseColorFactor=PALETTE[mat],baseColorTexture=maps['bc']"));
+ assert.ok(surface.includes("if 'HARSH_EDGE_INCREASED' in self.repair_causes:strength*=self.relief_strength"));
+ assert.ok(surface.includes("if 'HARSH_EDGE_INCREASED' in self.repair_causes:contrast*=self.relief_strength"));
+ assert.ok(surface.includes("and self.form=='reed' and mat in ('reed','reed2','pale','wood','deck','decklight'):rgb*=1.-.045*self.repair_round"));
+ assert.ok(producer.includes("not (self.id=='geobukseon' and 'SILHOUETTE_CHANGED' in self.repair_causes)"));
  assert.doesNotMatch(surface,/tint\/max\(float\(tint\.max\(\)\)/);
  for (const strength of [.45,.65,.85,1]) for (const relief of [.52,.68,.84,1]) {
    for (const difference of [-255,-128,0,128,255]) {
