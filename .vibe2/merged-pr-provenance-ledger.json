@@ -485101,11 +485101,150 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_1faaf7ea3b903c7cbb424ad9",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18002",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "ba5dc016a97ee18821073612f664ffda3d7c09e2",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18002,
+        "baseBranch": "main",
+        "headBranch": "asset/mare-creole-street-lamp-20261209",
+        "baseSha": "ba5dc016a97ee18821073612f664ffda3d7c09e2",
+        "headSha": "93ade08dbd220679d22909e27fecc7fae8f22072",
+        "mergeCommitSha": "c3721f721a522b2bfeb2f2f89572ba7b6305acbc",
+        "mergedAt": "2026-12-09T17:23:14Z",
+        "authorLogin": "hans1177",
+        "titleHash": "4d4fc3420b805ccbb68f1acb3bf1f78a452397ebd9bec3d1441edea4b3d59612",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "asset/mare-creole-street-lamp-20261209",
+        "candidateSha": "93ade08dbd220679d22909e27fecc7fae8f22072"
+      },
+      "changeStats": {
+        "changedFileCount": 17,
+        "codingRelevantFileCount": 8,
+        "addedLineCount": 595,
+        "deletedLineCount": 413,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.auto.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/SOURCES.md",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/creole_bld_market_stalls.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/creole_bld_market_stalls.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/creole_house_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/creole_house_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/creole_street_lamp.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/creole_street_lamp.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/britain_bld_well.glb",
+          "roblox-games/mare-essentia/assets/town/britain_bld_well.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/britain_plaza_center.glb",
+          "roblox-games/mare-essentia/assets/town/britain_plaza_center.glb.license.json",
+          "roblox-games/mare-essentia/docs/assets/auto_fill_board.md",
+          "roblox-games/mare-essentia/docs/assets/dropbox_inbox_report.md",
+          "roblox-games/mare-essentia/docs/auto_placement_needed.csv"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.auto.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/creole_bld_market_stalls.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/creole_house_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/creole_street_lamp.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/britain_bld_well.glb.license.json",
+          "roblox-games/mare-essentia/assets/town/britain_plaza_center.glb.license.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18002",
+        "merge-commit:c3721f721a522b2bfeb2f2f89572ba7b6305acbc",
+        "base-main:ba5dc016a97ee18821073612f664ffda3d7c09e2"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3690
+    "total": 3691
   }
 }
