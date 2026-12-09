@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "author": "Kenney; Quaternius; registered construction asset authors; Jaewoon Games (architectural adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/castle-kit",
+  "sourcePage": "https://kenney.nl/assets/castle-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_landmark_full.glb",
+      "sha256": "81633641ac1e6acd6852f12203468ea7a494d7c9f991a863674b789fa46d03cf",
+      "gitBlobSha1": "fc0acc258720ddd8957252b0c691e10028a4a450",
+      "assetId": "112805309008850",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "author": "Registered CC0 authors; Jaewoon Games",
+      "license": "CC0-1.0",
+      "provenanceFile": "roblox-games/mare-essentia/assets/town/veracruz_landmark_full.glb.license.json"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_plate_pavement_01.glb",
+      "sha256": "cb721f0126180464552a532133826efe86477095eb88b1ef93bbf0f04c07b731",
+      "gitBlobSha1": "14777da785227f7187b5f50a4cd53fbccbc746d7",
+      "assetId": "112376136332346",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "Adapt registered fortress to the Cadiz brief's Moorish-era fortress option, not a historical replica: enlarge four existing square guard towers, remove eight decorative cannon scene instances for a medieval-inspired silhouette, preserve front/rear gates, side walls, stairs and bastions, add central stone walkway across courtyard from registered pavement, warm pale stone tint, ground-center pivot. Original binary geometry and UV buffers retained. Historical architecture and actual access unverified.",
+  "sha256": "181de72a7db46b7f33dd63e60389d287fa61bf4ddbf418ffda29b249742cad95",
+  "sourceSha256": "181de72a7db46b7f33dd63e60389d287fa61bf4ddbf418ffda29b249742cad95",
+  "sourceGitBlobSha1": "9359a2a4611aced1e534e3b7ff48c04e8fc88f5a",
+  "bytes": 321556,
+  "sourceSizeBytes": 321556,
+  "triangles": 10500,
+  "sceneTriangles": 10500,
+  "staticBounds": {
+    "min": [
+      -19.842820323027553,
+      0,
+      -20.143331363944366
+    ],
+    "max": [
+      19.842820323027553,
+      14.356734567091964,
+      20.143331363944366
+    ]
+  },
+  "portId": "cadiz",
+  "modelRole": "landmark_full",
+  "stage": 4,
+  "sourceRevision": "2ce8d4669de9ab2eabdf9deacd38176c7d1cf1f1",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "historicalReplicaClaim": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "nativeVisualQa": "UNVERIFIED",
+  "validation": "SOURCE_SHA256_REGISTRY_PERMISSION_GLB_BUFFER_ACCESSOR_INDEX_FINITE_POSITION_GROUND_PIVOT_TOWER_HEIGHT_COURTYARD_WALK_BOUNDS_SCENE_TRIANGLE_COUNT_CHECKED",
+  "missingRequiredDetails": [
+    "Moorish historical fit and regional stonework, doorway arch styling, tower-wall junctions and access, courtyard traversal and collision, full PBR, native/mobile visual QA and registration."
+  ]
+}
