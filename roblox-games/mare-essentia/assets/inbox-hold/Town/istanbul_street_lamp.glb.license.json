@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://opengameart.org/content/medieval-town-base-3d-assets",
+  "sourcePage": "https://opengameart.org/content/medieval-town-base-3d-assets",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_street_lamp.glb",
+      "sha256": "1ad1248f07297907392596958a78da23c70c46c860a794984a552caded6acf71",
+      "gitBlobSha1": "58b34926b31883c8abe32097eda13fc73ade637f",
+      "assetId": "90565046530511",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "kenney_lightpost_01.glb",
+      "localPath": "assets/town/kenney_lightpost_01.glb",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "e774d11b5cd2cc3e0852d8593684c6969003663c62ff505a6de710516d94c06c",
+      "gitBlobSha1": "3e46f32ad94d9272727c6ca24a2bb682b526a036",
+      "transformation": {
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_lightpost_01.glb"
+    },
+    {
+      "name": "lantern-candle.glb",
+      "localPath": "assets/terrain/lantern-candle.glb",
+      "originalUrl": "https://kenney.nl/assets/graveyard-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "d028d5d442dab77020d2714d2134b46c8d0773a984805ccb9c670eea5b0fb889",
+      "gitBlobSha1": "c05c1959722b029bdbf626600987ea3411bddcfe",
+      "transformation": {
+        "translation": [
+          0.26,
+          3.31,
+          -0.18
+        ],
+        "scale": [
+          0.85,
+          0.85,
+          0.85
+        ]
+      },
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/lantern-candle.glb"
+    }
+  ],
+  "modification": "Registered London lamp source transformed to ground-centered 11-stud stone post, separate brass upper housing, amber emissive glass, openwork brass cage with vertical ribs and bands, and finial. No actual engine light or historical replica claim.",
+  "sha256": "5b7a40d63c9cf4bd35e7c6a781ee21c6f4712c1c24c54f7a330b1de19d116976",
+  "sourceSha256": "5b7a40d63c9cf4bd35e7c6a781ee21c6f4712c1c24c54f7a330b1de19d116976",
+  "sourceGitBlobSha1": "7f2dadc5e697cbf9ecf4bb3fa5db5378feb9c4bd",
+  "bytes": 96196,
+  "sourceSizeBytes": 96196,
+  "triangles": 488,
+  "sceneTriangles": 488,
+  "portId": "istanbul",
+  "modelRole": "street_lamp",
+  "stage": 3,
+  "modelUnits": "studs",
+  "facing": "glTF -Z",
+  "sourceRevision": "958ce353e832acfd15cee700b24fcfab5b38eb17",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Openwork pattern historical fit, stone and brass PBR maps, actual night emission and engine light, native visual/collision and mobile review"
+  ],
+  "historicalReplicaClaim": false,
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "staticBounds": {
+    "min": [
+      -0.7250000000000837,
+      0,
+      -0.7250001948203418
+    ],
+    "max": [
+      0.725,
+      11.100000381469727,
+      0.7250013637425607
+    ]
+  },
+  "validation": "SOURCE_AND_PARENT_SHA256_GIT_BLOB_INDEX_BOUNDS_FINITE_GEOMETRY_STATIC_BOUNDS_VERIFIED",
+  "removedDegenerateSourceTriangles": 0
+}
