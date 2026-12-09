@@ -145,7 +145,7 @@ class Builder:
    ys=[-self.B*.145,-self.B*.14,-self.B*.12,-self.B*.08,self.B*.03,self.deck_y]
    widths=[.20,.36,.65,.82,1.0,1.0]
   stem_up=math.pow(abs(q),5)*self.B*.055
-  if self.refit and self.id in ('galleon','geobukseon','nile_papyrus') and level!=int(level):
+  if self.refit and level!=int(level):
    # 승인 횡단면 6개 기준점은 유지. 사이 구간만 단조 3차 보간으로 매끄럽게 연결.
    i=min(4,int(level));t=level-i
    d=widths[i+1]-widths[i]
@@ -154,13 +154,13 @@ class Builder:
    m0=2*a*d/(a+d) if a*d>0 else 0.
    m1=2*b*d/(b+d) if b*d>0 else 0.
    w=(2*t**3-3*t**2+1)*widths[i]+(t**3-2*t*t+t)*m0+(-2*t**3+3*t*t)*widths[i+1]+(t**3-t*t)*m1
-   # 거북선은 기존 평저 횡단면을 유지한다.
-   if self.refit and self.id=='geobukseon':w=widths[i]*(1-t)+widths[i+1]*t
+   # 평저 전선·갈대배의 선형은 곡면으로 둥글리지 않는다. 승인 절점 사이만 선형 세분한다.
+   if self.form in ('flat','turtle','war','reed'):w=widths[i]*(1-t)+widths[i+1]*t
    return (q*self.L*.48,ys[i]*(1-t)+ys[i+1]*t+stem_up,self.B*.5*self.width(q)*w)
   return (q*self.L*.48,ys[int(level)]+stem_up,self.B*.5*self.width(q)*widths[int(level)])
  def hull(self):
   N=36 if self.mobile else 56;Q=np.linspace(-1,1,N+1)
-  refined=bool(self.refit and self.id in ('galleon','geobukseon','nile_papyrus'))
+  refined=bool(self.refit)
   for row in range(5):
    v=[];f=[]
    if refined:
@@ -1248,11 +1248,13 @@ class Builder:
    if self.repair_round and {'HARSH_EDGE_INCREASED','VIEW_QUALITY_LOSS'} & self.repair_causes and metallic>0:
     metallic*=self.relief_strength;roughness=min(.95,roughness+.055*self.repair_round)
    # 판재 방향은 선체 길이축, 갑판은 수평면. 갈대·돛·금속·밧줄에는 목재 맵을 사용하지 않는다.
-   textured=bool(wood_maps) and mat in ('hull','hull2','darkwood','wood','deck','decklight') and role in ('hull','deck','fittings','railings') and not (self.form=='reed' and role=='hull')
+   # 도장된 외판도 원본 색을 유지하는 목재 표면이다. 검은 함포/장갑은 별도 금속 분기.
+   painted_hull=role=='hull' and mat in ('black','red','red2','vermillion','blue','blue2','teal','ghostdark')
+   textured=bool(wood_maps) and (painted_hull or mat in ('hull','hull2','darkwood','wood','pine','pale','deck','decklight')) and role in ('hull','deck','fittings','railings') and not (self.form=='reed' and role=='hull')
    maps=wood_maps if textured else {};sources=wood_sources if textured else {};surface='wood'
    if external_maps and ((role in ('armor','cannons') and mat in ('iron','black')) or (self.id=='geobukseon' and role=='deck' and mat=='olive')):
     maps=external_maps['Metal054B'];sources=external_sources['Metal054B'];surface='iron'
-   elif external_maps and role=='sails' and mat in ('sail','sail2','sailbright','ivory','cream','white'):
+   elif external_maps and role=='sails' and mat in ('sail','sail2','sailbright','sailshade','ivory','cream','white'):
     maps=external_maps['Fabric001'];sources=external_sources['Fabric001'];surface='cloth'
    if maps:
     # 승인 원본에는 UV가 없으므로 가공 후보에만 면 방향별 좌표를 생성.
@@ -1278,6 +1280,8 @@ class Builder:
       pos=mesh.vertices[unique]
       plane=(2,1) if axis==0 else (0,2) if axis==1 else (0,1)
       coords=pos[:,plane]/max(self.B*(.30 if surface=='iron' else .42),1e-6)
+      # 원본 판재의 종횡비를 유지하여 선체 길이축과 갑판의 결이 늘어나지 않도록 한다.
+      if surface=='wood':coords[:,0]*=maps['bc'].height/maps['bc'].width
       verts.append(pos);uv.append(coords);normals.append(original_normals[unique]);faces_uv.append(inv.reshape(-1,3)+offset);offset+=len(unique)
     mesh=trimesh.Trimesh(vertices=np.concatenate(verts),faces=np.concatenate(faces_uv),process=False,validate=False)
     mesh.vertex_normals=np.concatenate(normals)
