@@ -6421,6 +6421,22 @@ test('등록 의원과 병원은 기존 의료 기술 필지와 발전 단계에
  assert.match(block,/body = body or importedModel\(folder, model\[1\], model\[2\], at, model\[3\], true\)/);
 });
 
+test('등록 식물원은 5단계 기존 연구 필지와 안전한 외곽에서만 사용한다', () => {
+ const scene=read('ReplicatedStorage/Shared/PortScene.luau');
+ const models=read('ReplicatedStorage/Shared/AssetIds.luau');
+ const config=read('ReplicatedStorage/Shared/PortBuildings.luau');
+ const block=scene.split('local function placeLandmarks(')[1].split('function PortScene.build(')[0];
+ for(const port of ['london','veracruz']) assert.ok(models.includes('["Town/'+port+'_bld_botanic"]'));
+ assert.match(config,/id = "botanic".*minLevel = 4, since = 1600, tech = "crop_rotation"/);
+ assert.match(block,/at and lvl >= lm.minLevel and year >= \(lm.since or 0\) and \(not lm.tech or adopted\[lm.tech\]\)/);
+ assert.match(block,/landmarkExterior = if key == REGION\[info.portId\]/);
+ assert.match(block,/lm.id == "botanic" and lvl >= 5 then info.portId \.\. "_bld_botanic"/);
+ assert.match(block,/landmarkExterior and AssetIds\["Town\/" \.\. landmarkExterior\]/);
+ assert.match(block,/halfX \/ 2 <= 12 and math.abs\(box.Position.Z - z\) \+ halfZ \/ 2 <= 12 then/);
+ assert.match(block,/elseif lm.id == "botanic" then\s+if not body then\s+ring\(x, z, 15, 15, "fence"\)/);
+ assert.match(block,/front \* \(if hasPortExterior then 16 else 8\)/);
+});
+
 test('Mare harbor mooring slots clear quay and maximum side pier without changing boat growth',()=>{
  const scene=read('ReplicatedStorage/Shared/PortScene.luau');
  const boatSection=scene.match(/local boats = \{([\s\S]*?)\n\t\}\n\t-- 중앙 부두 남쪽[\s\S]*?local spots = \{([\s\S]*?)\n\t\}/);
