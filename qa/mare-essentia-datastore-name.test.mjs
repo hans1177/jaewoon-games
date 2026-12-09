@@ -6443,7 +6443,7 @@ test('아바나와 베라크루스의 등록 주거는 기존 주거 필지에�
  assert.match(scene,/residenceLevel == 1 and originalHouseTier == 1 and seed % 7 == 2/);
  assert.match(scene,/residenceLevel >= 2 and residenceLevel < 4 and originalHouseTier < 3/);
  assert.match(scene,/elseif portResidence and AssetIds\["Town\/" \.\. portResidence\] then portResidence/);
- assert.match(scene,/if currentOriginal ~= nil then return nil end\s+if selectedHouse == portResidence and originalHouse/);
+ assert.match(scene,/if currentOriginal ~= nil then return nil end\s+if \(selectedHouse == portResidence or selectedHouse == veracruzResidence\) and originalHouse/);
 });
 
 
@@ -6497,4 +6497,21 @@ test('조선소는 1·3·5단계 외형을 넘지 않고 이전 등록 외형을
  assert.match(block,/CityPortAppliedFacilityTier_yard/);
  assert.ok(ids.includes('["Town/amsterdam_yard_3"]'));
  assert.ok(ids.includes('["Town/veracruz_yard_3"]'));
+});
+
+
+test('베라크루스 등록 주거 5종은 현지의 발전도와 필지 등급에 따라 연결한다', () => {
+ const scene=read('ReplicatedStorage/Shared/PortScene.luau');
+ const ids=read('ReplicatedStorage/Shared/AssetIds.luau');
+ const selection=scene.split('local veracruzResidence = ')[1].split('local selectedHouse')[0];
+ assert.match(selection,/scenePortId == "veracruz" and currentKey == REGION\[scenePortId\] and residenceSizeClass/);
+ for (const [role,tier,lot] of [['artisan',2,'>= 2'],['merchant',3,'>= 3'],['mansion',4,'>= 4'],['villa',5,'== 5']]) {
+  assert.ok(ids.includes('["Town/veracruz_house_'+role+'"]'));
+  assert.ok(selection.split('\n').some(line=>line.includes('residenceLevel >= '+tier+' and residenceSizeClass '+lot) && line.includes('"veracruz_house_'+role+'"')));
+ }
+ assert.ok(ids.includes('["Town/veracruz_house_worker"]'));
+ assert.match(selection,/residenceSizeClass <= 2 and \(floors or 1\) == 1.*"veracruz_house_worker"/);
+ assert.match(scene,/elseif veracruzResidence and AssetIds\["Town\/" \.\. veracruzResidence\] then veracruzResidence/);
+ assert.match(scene,/house\(staged, pos, ww, dd, fl, style, rng, nil, visualLevel, nil, sizeClass\)/);
+ assert.match(scene,/nil, visualLevel, entry.originalAsset, entry.sizeClass\)/);
 });
