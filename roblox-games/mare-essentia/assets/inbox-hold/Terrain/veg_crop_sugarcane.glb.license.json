@@ -28,9 +28,9 @@
       "assetId": "110896895522971"
     }
   ],
-  "modification": "Sugarcane clump: approved stem mesh transformed into thick tall cane stalks, node bands from flattened source stem geometry, elongated leaf blades and upper leaf crowns. Visual correction: replace rounded foliage crowns with 30 narrow elongated arching source leaf meshes spread along individual cane stalks; retain cane nodes and stems.",
-  "sha256": "3df63f2b2d78124f6a3d9caa2d10a2e61f22fcfe427901e5d5bff93114cd0ed3",
-  "sourceSha256": "3df63f2b2d78124f6a3d9caa2d10a2e61f22fcfe427901e5d5bff93114cd0ed3",
+  "modification": "Sugarcane clump: approved stem mesh transformed into thick tall cane stalks, node bands from flattened source stem geometry, elongated leaf blades and upper leaf crowns. Visual correction: replace rounded foliage crowns with 30 narrow elongated arching source leaf meshes spread along individual cane stalks; retain cane nodes and stems. Fitted all 30 existing node bands to the actual horizontal cross-section of their respective five curved stalk meshes: center alignment, radial size to 110% of the measured section envelope, inverse-scale corrected normals. Preserved stem and leaf geometry, index topology, materials and source rights. Numeric fit only; botanical appearance, visual review and runtime are still unverified.",
+  "sha256": "23a896579f79f38e87390300ff773971d1d22c75699791e1425c5a67d85659ca",
+  "sourceSha256": "23a896579f79f38e87390300ff773971d1d22c75699791e1425c5a67d85659ca",
   "bytes": 98652,
   "triangles": 1510,
   "dimensionsMeters": [
@@ -44,5 +44,5 @@
   "productionVerified": false,
   "reviewState": "HOLD_VISUAL_AND_SPECIES_REVIEW",
   "targetAssetKey": "Terrain/veg_crop_sugarcane",
-  "previousCandidateSha256": "11cc0b723b7ae9aea68afb5d1b008f6df81b28b8fb5e4bc1d9eb04e74ef3b518"
+  "previousCandidateSha256": "3df63f2b2d78124f6a3d9caa2d10a2e61f22fcfe427901e5d5bff93114cd0ed3"
 }
