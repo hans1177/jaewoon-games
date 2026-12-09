@@ -18,20 +18,26 @@ export async function loop({interval=60,publishEvery=10,max=0,doPublish=true,rep
   fs.rmSync(stop,{force:true});
   if(doPublish){try{pull({stats,cwd:repoRoot});pull({stats:lights,file:'learned-lights.json',cwd:repoRoot})}catch(e){log('pull 실패(처음부터 시작):',String(e.message||e).slice(0,120))}}
   let n=0,fails=0;
+  const pending=[];
   while(!fs.existsSync(stop)&&(max===0||n<max)){
     const t0=Date.now();n++;
     try{
-      const {session:s}=session({repoRoot,seed:Math.floor(t0/1000),parents:2,variants:4,out:'build/practice',statsPath:stats,lightsPath:lights});
+      const {session:s,gym}=session({repoRoot,seed:Math.floor(t0/1000),parents:2,variants:4,out:'build/practice',statsPath:stats,lightsPath:lights});
+      if(doPublish)pending.push({session:s,entry:{seed:s.seed,sessionId:s.sessionId,ledger:gym.ledger}});
       log(`[${new Date().toISOString()}] #${n} gym=${JSON.stringify(s.gym.tally)} light=${s.light?.best??'-'} bake=${s.bake?(s.bake.pass?'PASS':'FAIL'):'-'}`);
     }catch(e){fails++;log(`#${n} 실패(계속함): ${String(e.message||e).slice(0,160)}`)}
-    if(doPublish&&n%publishEvery===0){
+    if(doPublish&&pending.length&&(n%publishEvery===0||fs.existsSync(stop)||(max>0&&n>=max))){
       try{
-        const led=path.join(repoRoot,'build/practice/gym/ledger.json');
-        if(fs.existsSync(led))publish({stats,ledger:'build/practice/gym/ledger.json',lights,cwd:repoRoot});
+        publish({stats,batch:pending,lights,cwd:repoRoot});
+        pending.length=0;
       }catch(e){log('publish 실패(계속함):',String(e.message||e).slice(0,160))}
     }
     const wait=Math.max(0,interval*1000-(Date.now()-t0));
     if(wait&&!fs.existsSync(stop)&&(max===0||n<max))await sleep(wait);
+  }
+  if(doPublish&&pending.length){
+    try{publish({stats,batch:pending,lights,cwd:repoRoot});pending.length=0}
+    catch(e){fails++;log('publish 최종 실패: 미저장 회차 '+pending.length+' / '+String(e.message||e).slice(0,160))}
   }
   return {rounds:n,fails};
 }
