@@ -8825,7 +8825,8 @@ local function placeLandmarks(folder, info, style, rng, onFacility, walkers, lan
 			-- 기존 랜드마크 해금과 예약 필지 안에서 해당 항구의 등록된 완공 외형만 선택한다.
 			local landmarkExterior = if key == REGION[info.portId] then
 				(if lm.id == "theater" and lvl >= 4 then info.portId .. "_bld_theater"
-					elseif lm.id == "exchange" and lvl >= 5 then info.portId .. "_bld_exchange" else nil)
+					elseif lm.id == "exchange" and lvl >= 5 then info.portId .. "_bld_exchange"
+					elseif lm.id == "academy" and lvl >= 5 then info.portId .. "_bld_university" else nil)
 				else nil
 			if landmarkExterior and AssetIds["Town/" .. landmarkExterior] then
 				local staged = Instance.new("Model")
@@ -8879,9 +8880,11 @@ local function placeLandmarks(folder, info, style, rng, onFacility, walkers, lan
 				end
 				put("Town", "bench_A", 3.6, x + 8, z + front * 8, false)
 			elseif lm.id == "academy" then
-				body = house(folder, Vector3.new(x, 0, z), 28, 20, 3, style, rng, Color3.fromRGB(196, 184, 170))
-				put("Town", if key == "japan" or key == "china" or key == "seasia" then "temple-stone" else "bell-tower", 20, x + 17, z, true)
-				for k = -1, 1, 2 do put("Terrain", "column", 9, x + k * 7, z + front * 13, false) end
+				if not body then
+					body = house(folder, Vector3.new(x, 0, z), 28, 20, 3, style, rng, Color3.fromRGB(196, 184, 170))
+					put("Town", if key == "japan" or key == "china" or key == "seasia" then "temple-stone" else "bell-tower", 20, x + 17, z, true)
+					for k = -1, 1, 2 do put("Terrain", "column", 9, x + k * 7, z + front * 13, false) end
+				end
 			elseif lm.id == "zoo" then
 				ring(x, z, 17, 17, "fence_straight")
 				local beasts = { "elephant", "llama", "horse", "donkey" }
