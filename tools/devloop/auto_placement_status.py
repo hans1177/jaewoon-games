@@ -60,6 +60,15 @@ def port_cultures(game):
     for culture, ports in re.findall(r"([a-z]+)\s*=\s*\{([^}]+)\}", overrides[1]):
         for port in re.findall(r'"([a-z0-9_]+)"', ports):
             result[port] = culture
+    # REGION에 없는 항구도 PortScene의 MED/north 기본 경로와 동일하게 분류한다.
+    med_match = re.search(r"local MED = \{([^}]+)\}", code)
+    if med_match:
+        med = set(re.findall(r"([a-z0-9_]+)\s*=\s*true", med_match[1]))
+        readme = os.path.join(game, "docs", "ports", "README.md")
+        if os.path.isfile(readme):
+            with open(readme, encoding="utf-8") as handle:
+                for port in re.findall(r"^\| \[[^\n]+?\]\(([a-z0-9_]+)\.md\)", handle.read(), re.M):
+                    result.setdefault(port, "med" if port in med else "north")
     return result
 
 
@@ -81,6 +90,9 @@ def port_supply_targets(game, row, registry, cultures):
     name = row["name"]
     suffix = name[len(port) + 1:] if name.startswith(port + "_") else ""
     culture = cultures.get(port)
+    # 주요 항구 시장은 기존 전용 모델 수급 정책을 유지한다.
+    if suffix == "bld_market_stalls" and port in MAJOR_PORTS:
+        return [key]
     # 두 시대의 양식이 다른 항구, 고유 경관, 미확인 문화권은 전용 대상을 보존.
     common = None
     if culture and port not in ("rhodes", "famagusta") and re.fullmatch(
