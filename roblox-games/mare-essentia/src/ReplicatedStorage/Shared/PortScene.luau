@@ -13875,15 +13875,27 @@ function PortScene.build(info, onFacility)
 			local camera = workspace.CurrentCamera
 			local current = ship:GetAttribute("MareShipV5Model")
 			local full, light = info.shipId .. "-v5", info.shipId .. "-v5-mobile"
-			if camera and (current == full or current == light) and AssetIds["Naval/" .. full] and AssetIds["Naval/" .. light]
-				and not (camera.CameraSubject and camera.CameraSubject:IsDescendantOf(ship)) then
+			if camera and not (camera.CameraSubject and camera.CameraSubject:IsDescendantOf(ship)) then
 				local distance = (camera.CFrame.Position - shipBase.Position).Magnitude
 				local tier = Pose.visualTier()
-				local target = if tier <= 2 or distance > 180 then light elseif tier >= 3 and distance < 140 then full else current
 				local library = ReplicatedStorage:FindFirstChild("MareAssets")
 				local naval = library and library:FindFirstChild("Naval")
-				local source = naval and naval:FindFirstChild(target)
-				if target ~= current and source and source:IsA("Model") then
+				local fullSource = naval and naval:FindFirstChild(full)
+				local lightSource = naval and naval:FindFirstChild(light)
+				local fullReady = AssetIds["Naval/" .. full] and fullSource and fullSource:IsA("Model")
+				local lightReady = AssetIds["Naval/" .. light] and lightSource and lightSource:IsA("Model")
+				-- A ship first built from the fallback must also recover when V5 finishes loading.
+				local target = current
+				if current ~= full and current ~= light then
+					target = if (tier <= 2 or distance > 180) and lightReady then light
+						elseif fullReady then full elseif lightReady then light else nil
+				elseif (tier <= 2 or distance > 180) and lightReady then
+					target = light
+				elseif tier >= 3 and distance < 140 and fullReady then
+					target = full
+				end
+				local source = if target == full then fullSource elseif target == light then lightSource else nil
+				if source and target ~= current and source ~= shipVisual.rejectedSource then
 					shipVisual.switching = true
 					-- 새 선체는 월드 밖에서 완성한다. 제작 실패·입출항 시 기존 선체만 남긴다.
 					local staging = Instance.new("Folder")
@@ -13911,6 +13923,10 @@ function PortScene.build(info, onFacility)
 						shipVisual.measure()
 						old:Destroy()
 						folder:SetAttribute("PortShipVisualVariant", target)
+					end
+					if not ok or not replacement or replacement:GetAttribute("MareShipV5Model") ~= target
+						or not replacement:FindFirstChildWhichIsA("BasePart", true) then
+						shipVisual.rejectedSource = source
 					end
 					staging:Destroy()
 					shipVisual.switching = false
