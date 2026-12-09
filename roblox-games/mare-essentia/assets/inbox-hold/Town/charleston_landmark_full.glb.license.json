@@ -1,0 +1,815 @@
+{
+  "schema": 1,
+  "author": "Kenney; Tiny Treats; Quaternius; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://opengameart.org/content/lowpoly-medieval-buildings",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "floor_base.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/floor_base.glb",
+      "assetId": "72603219290318",
+      "author": "Tiny Treats",
+      "license": "CC0-1.0",
+      "originalUrl": "https://github.com/TinyTreats-Game-Assets/Tiny-Treats-Homely-House-1.0",
+      "sha256": "af0ff4b7b2f7f66695e7b3c381c44a3904a989bb5a8352fc4eba80f0a15b7219",
+      "gitBlobSha1": "f20fb6727eb545377aa44f844342c48eea246a0b",
+      "placements": [
+        {
+          "part": "fort court foundation",
+          "translation": [
+            0,
+            0.65,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            4,
+            1.3,
+            5
+          ],
+          "bounds": {
+            "min": [
+              -20,
+              0,
+              -20
+            ],
+            "max": [
+              20,
+              0.65,
+              20
+            ]
+          }
+        },
+        {
+          "part": "gate parapet ledge",
+          "translation": [
+            0,
+            8.600000000000001,
+            -16
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            1.05,
+            1.1,
+            0.3625
+          ],
+          "bounds": {
+            "min": [
+              -5.25,
+              8.05,
+              -17.45
+            ],
+            "max": [
+              5.25,
+              8.600000000000001,
+              -14.55
+            ]
+          }
+        },
+        {
+          "part": "signal platform deck",
+          "translation": [
+            10,
+            28.3,
+            9
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            0.6,
+            1.2,
+            0.75
+          ],
+          "bounds": {
+            "min": [
+              7,
+              27.7,
+              6
+            ],
+            "max": [
+              13,
+              28.3,
+              12
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "quaternius_wall_bricks.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/quaternius_wall_bricks.glb",
+      "assetId": "87968906388569",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "sha256": "d3839af65dcca6e457da620998cfc80ea0d5b3d690045f3d27cf60bcdda11d7b",
+      "gitBlobSha1": "03dc442cdc6a109611d1252265690a929af83efd",
+      "placements": [
+        {
+          "part": "seaward curtain -9",
+          "translation": [
+            -9.01030908973441,
+            0.5870347290586324,
+            15.841786925281424
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            5.8591041595406,
+            4.775885305280713,
+            4.291745625617037
+          ],
+          "bounds": {
+            "min": [
+              -13.5,
+              0.65,
+              14.8
+            ],
+            "max": [
+              -4.500000000000001,
+              8.05,
+              17.2
+            ]
+          }
+        },
+        {
+          "part": "seaward curtain 0",
+          "translation": [
+            -0.01030908973440878,
+            0.5870347290586324,
+            15.841786925281424
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            5.8591041595406,
+            4.775885305280713,
+            4.291745625617037
+          ],
+          "bounds": {
+            "min": [
+              -4.5,
+              0.65,
+              14.8
+            ],
+            "max": [
+              4.5,
+              8.05,
+              17.2
+            ]
+          }
+        },
+        {
+          "part": "seaward curtain 9",
+          "translation": [
+            8.98969091026559,
+            0.5870347290586324,
+            15.841786925281424
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            5.8591041595406,
+            4.775885305280713,
+            4.291745625617037
+          ],
+          "bounds": {
+            "min": [
+              4.499999999999999,
+              0.65,
+              14.8
+            ],
+            "max": [
+              13.5,
+              8.05,
+              17.2
+            ]
+          }
+        },
+        {
+          "part": "west curtain -9",
+          "translation": [
+            -16.158213074718578,
+            0.5870347290586324,
+            -8.98969091026559
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            4.291745625617033,
+            4.775885305280713,
+            5.859104159540601
+          ],
+          "bounds": {
+            "min": [
+              -17.200000000000003,
+              0.65,
+              -13.5
+            ],
+            "max": [
+              -14.8,
+              8.05,
+              -4.499999999999999
+            ]
+          }
+        },
+        {
+          "part": "east curtain -9",
+          "translation": [
+            15.841786925281424,
+            0.5870347290586324,
+            -8.98969091026559
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            4.291745625617033,
+            4.775885305280713,
+            5.859104159540601
+          ],
+          "bounds": {
+            "min": [
+              14.8,
+              0.65,
+              -13.5
+            ],
+            "max": [
+              17.2,
+              8.05,
+              -4.499999999999999
+            ]
+          }
+        },
+        {
+          "part": "west curtain 0",
+          "translation": [
+            -16.158213074718578,
+            0.5870347290586324,
+            0.01030908973440878
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            4.291745625617033,
+            4.775885305280713,
+            5.859104159540601
+          ],
+          "bounds": {
+            "min": [
+              -17.200000000000003,
+              0.65,
+              -4.5
+            ],
+            "max": [
+              -14.8,
+              8.05,
+              4.5
+            ]
+          }
+        },
+        {
+          "part": "east curtain 0",
+          "translation": [
+            15.841786925281424,
+            0.5870347290586324,
+            0.01030908973440878
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            4.291745625617033,
+            4.775885305280713,
+            5.859104159540601
+          ],
+          "bounds": {
+            "min": [
+              14.8,
+              0.65,
+              -4.5
+            ],
+            "max": [
+              17.2,
+              8.05,
+              4.5
+            ]
+          }
+        },
+        {
+          "part": "west curtain 9",
+          "translation": [
+            -16.158213074718578,
+            0.5870347290586324,
+            9.01030908973441
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            4.291745625617033,
+            4.775885305280713,
+            5.859104159540601
+          ],
+          "bounds": {
+            "min": [
+              -17.200000000000003,
+              0.65,
+              4.500000000000001
+            ],
+            "max": [
+              -14.8,
+              8.05,
+              13.5
+            ]
+          }
+        },
+        {
+          "part": "east curtain 9",
+          "translation": [
+            15.841786925281424,
+            0.5870347290586324,
+            9.01030908973441
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            4.291745625617033,
+            4.775885305280713,
+            5.859104159540601
+          ],
+          "bounds": {
+            "min": [
+              14.8,
+              0.65,
+              4.500000000000001
+            ],
+            "max": [
+              17.2,
+              8.05,
+              13.5
+            ]
+          }
+        },
+        {
+          "part": "landward curtain -9.25",
+          "translation": [
+            -9.26030908973441,
+            0.5870347290586324,
+            -16.158213074718578
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            5.8591041595406,
+            4.775885305280713,
+            4.291745625617037
+          ],
+          "bounds": {
+            "min": [
+              -13.75,
+              0.65,
+              -17.200000000000003
+            ],
+            "max": [
+              -4.750000000000001,
+              8.05,
+              -14.8
+            ]
+          }
+        },
+        {
+          "part": "landward curtain 9.25",
+          "translation": [
+            9.23969091026559,
+            0.5870347290586324,
+            -16.158213074718578
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            5.8591041595406,
+            4.775885305280713,
+            4.291745625617037
+          ],
+          "bounds": {
+            "min": [
+              4.749999999999999,
+              0.65,
+              -17.200000000000003
+            ],
+            "max": [
+              13.75,
+              8.05,
+              -14.8
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "quaternius_wall_entrance_bricks.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/quaternius_wall_entrance_bricks.glb",
+      "assetId": "130336326154995",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "sha256": "0ce7b82bf50efa6dc324ba0ad1c3b076099973452cca7ecb6b0d685ced2c44bd",
+      "gitBlobSha1": "5e8216e3bd5ab6d1e508930db47367dd8d73545d",
+      "placements": [
+        {
+          "part": "arched land gate",
+          "translation": [
+            -0.009830437944574708,
+            0.6590646304005957,
+            -15.499614635926077
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            6.510120027264779,
+            4.77588531102196,
+            4.291745854338456
+          ],
+          "bounds": {
+            "min": [
+              -5,
+              0.65,
+              -17.2
+            ],
+            "max": [
+              5,
+              8.05,
+              -14.799999999999999
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "quaternius_sm_sq_tower_brick.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/quaternius_sm_sq_tower_brick.glb",
+      "assetId": "95935729907786",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "sha256": "996296df4626922b7c447e8726f130dcfe5ce6d03678309ca116a9639256f1dc",
+      "gitBlobSha1": "14c61553724fc586384ca26ae9c72f815115e792",
+      "placements": [
+        {
+          "part": "low corner bastion -16 -16",
+          "translation": [
+            -15.981907656205937,
+            0.619310616781848,
+            -15.987868279309367
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            8.44842283366233,
+            4.941929833029133,
+            7.93700274833742
+          ],
+          "bounds": {
+            "min": [
+              -19.5,
+              0.65,
+              -19.5
+            ],
+            "max": [
+              -12.5,
+              10.65,
+              -12.5
+            ]
+          }
+        },
+        {
+          "part": "low corner bastion -16 16",
+          "translation": [
+            -15.981907656205937,
+            0.619310616781848,
+            16.012131720690633
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            8.44842283366233,
+            4.941929833029133,
+            7.93700274833742
+          ],
+          "bounds": {
+            "min": [
+              -19.5,
+              0.65,
+              12.5
+            ],
+            "max": [
+              -12.5,
+              10.65,
+              19.5
+            ]
+          }
+        },
+        {
+          "part": "low corner bastion 16 -16",
+          "translation": [
+            16.018092343794063,
+            0.619310616781848,
+            -15.987868279309367
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            8.44842283366233,
+            4.941929833029133,
+            7.93700274833742
+          ],
+          "bounds": {
+            "min": [
+              12.5,
+              0.65,
+              -19.5
+            ],
+            "max": [
+              19.5,
+              10.65,
+              -12.5
+            ]
+          }
+        },
+        {
+          "part": "low corner bastion 16 16",
+          "translation": [
+            16.018092343794063,
+            0.619310616781848,
+            16.012131720690633
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            8.44842283366233,
+            4.941929833029133,
+            7.93700274833742
+          ],
+          "bounds": {
+            "min": [
+              12.5,
+              0.65,
+              12.5
+            ],
+            "max": [
+              19.5,
+              10.65,
+              19.5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "quaternius_lg_sq_tower_brick.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/quaternius_lg_sq_tower_brick.glb",
+      "assetId": "113039866052956",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "sha256": "f305df44069167d45d39a514b38f70d8e159efac970ad9799040ad9d718368b4",
+      "gitBlobSha1": "a3d0bc389d7635528e97bb5b5c817d879d1c8294",
+      "placements": [
+        {
+          "part": "separate signal tower",
+          "translation": [
+            10.019793474027349,
+            0.6308799840783643,
+            9.015292481572255
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            6.522807459114027,
+            6.7229310498269745,
+            6.1279561123930275
+          ],
+          "bounds": {
+            "min": [
+              5.8,
+              0.65,
+              4.8
+            ],
+            "max": [
+              14.2,
+              28.650000000000002,
+              13.2
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "flag-high-pennant.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/flag-high-pennant.glb",
+      "assetId": "94474000866529",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "sha256": "d78852abd5c754c8a737e524022e2bef2b46fbf013155da635862e6753d8ba88",
+      "gitBlobSha1": "d98728aa957ebed7744c1feb2a68832cf9900107",
+      "placements": [
+        {
+          "part": "signal pennant mast",
+          "translation": [
+            9.998195352862323,
+            28.3,
+            8.999999981322569
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "scale": [
+            2.4977941344408574,
+            2.5021941165779125,
+            2.5068423460840545
+          ],
+          "bounds": {
+            "min": [
+              9.5,
+              28.3,
+              8.5
+            ],
+            "max": [
+              13.9,
+              37.3,
+              9.5
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "stairs-stone.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/castle/stairs-stone.glb",
+      "assetId": "102781851492955",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "sha256": "ee53f363c725cc737a8621e4999285cbbd41785859d898fbe9f8152bfe349c92",
+      "gitBlobSha1": "5026a92897405d47e18dbe60f82fdf5cd26d27f4",
+      "placements": [
+        {
+          "part": "courtyard access stair",
+          "translation": [
+            -8,
+            0.65,
+            12
+          ],
+          "rotation": [
+            0,
+            0.7071067811865475,
+            0,
+            0.7071067811865476
+          ],
+          "scale": [
+            5.616605577364499,
+            10.96296373741459,
+            27.526881508722987
+          ],
+          "bounds": {
+            "min": [
+              -10.3,
+              0.65,
+              8.8
+            ],
+            "max": [
+              -5.7,
+              8.05,
+              15.2
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "modification": "Charleston stage four coastal stone fort: four low square bastions, masonry curtain walls, open courtyard, arched land gate, access stair, separate signal tower with high pennant. Adapted registered CC0 meshes, gray limestone material factors on untextured sources, source textures retained. Stylized game candidate not a measured historic reconstruction.",
+  "sha256": "95314f5c8bfcee668db6631abbc132714cf5190b1f853817b193a4d7d1aa04ee",
+  "sourceSha256": "95314f5c8bfcee668db6631abbc132714cf5190b1f853817b193a4d7d1aa04ee",
+  "sourceGitBlobSha1": "7fb7d0577a796c288d6c801177666a48e53a8ee8",
+  "bytes": 145188,
+  "sourceSizeBytes": 145188,
+  "triangles": 6566,
+  "sceneTriangles": 6566,
+  "portId": "charleston",
+  "modelRole": "landmark_full",
+  "stage": 4,
+  "sourceRevision": "f08c5b054373b30f74744db91ff0e8a544af31b9",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Colonial Charleston coastal fort period-specific bastion profile and masonry review",
+    "Signal mast support and pennant orientation, gate opening, stair access and structural joins/collision",
+    "Full PBR textures, Studio visual and mobile QA"
+  ],
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "staticBounds": {
+    "min": [
+      -20,
+      0,
+      -20
+    ],
+    "max": [
+      20,
+      37.3,
+      20
+    ]
+  },
+  "validation": "REGISTERED_SOURCE_RIGHTS_GIT_BLOB_SHA256_GLB_BUFFER_INDEX_FINITE_VERTEX_TRIANGLE_COUNT_GROUND_PIVOT_CHECKED"
+}
