@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games (architectural adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_hut.glb",
+      "sha256": "da8e135241188a0d80cf011370e2828f830c05499884fddba8a863159a5b069f",
+      "gitBlobSha1": "b007237f7bc5da6a5eacb08e0c679a0cd26ee2f7",
+      "assetId": "72519476097706",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney (original); Jaewoon Games (assembly and original detail geometry)",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_roof_point_red_01.glb",
+      "sha256": "4c6c541235cfbc6de6e9289b87392dabad8d6642b7d909c91ced0fc8e7f3dd87",
+      "gitBlobSha1": "1a39c72cf9de8b4171706f14b0a6dfc46e00f960",
+      "assetId": "125101959526203",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    }
+  ],
+  "originalComponentProvenance": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall.glb",
+      "sha256": "98e3495726b144404fedc84dda0b40218784752f73890b8680fdecebf6b9c876",
+      "gitBlobSha1": "77df0d5a1d105bcee2b5d5f742b287da1785e82a",
+      "assetId": "119102859443632",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall-door.glb",
+      "sha256": "5798bc660cacc637fa428429bd3f32cc80bca64fd07ae01fd76dd17c5651fbbb",
+      "gitBlobSha1": "1cc940cfa77bf38b56386ea5b17f3c58d0767b97",
+      "assetId": "75188170325302",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall-window-shutters.glb",
+      "sha256": "248064b8fdd73ad564b25b820c5f639702bda18adff00cd983e6fa7b728e886c",
+      "gitBlobSha1": "5d528f7a4902089974e84ef8bcd40ea5c53401f3",
+      "assetId": "113578382896433",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/chimney.glb",
+      "sha256": "78e3a8c04de8681c798fec834f869443bc6866b36b24a1e1266127775ac353c6",
+      "gitBlobSha1": "e991cdb305c91f138b970a295714fde5e79dada1",
+      "assetId": "86684420021270",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "modification": "Retain registered single-room hut, raised foundation, entry, shutters, chimney, fenced open yard, five path stones and bench. Replace four parapets with red hip roof above existing ceiling slab; extend chimney vertically above roof ridge; whitewashed and ochre tint. Original source meshes and UV retained. Ground-center pivot.",
+  "sha256": "5ede55dd17fed7447097b2163537642bafb025f7d3b6d9f76f6e6d612b3df4b2",
+  "sourceSha256": "5ede55dd17fed7447097b2163537642bafb025f7d3b6d9f76f6e6d612b3df4b2",
+  "bytes": 120900,
+  "sourceSizeBytes": 120900,
+  "triangles": 1596,
+  "sceneTriangles": 1596,
+  "staticBounds": {
+    "min": [
+      -1.7,
+      0,
+      -2.437500052952459
+    ],
+    "max": [
+      1.7,
+      2.37,
+      2.437500052952459
+    ]
+  },
+  "roofBounds": {
+    "min": [
+      -1.2300000375545697,
+      1.5200000087333256,
+      -0.4725003360321973
+    ],
+    "max": [
+      1.229999960755033,
+      2.1865621464346012,
+      2.437500052952459
+    ]
+  },
+  "chimneyBounds": {
+    "min": [
+      0.7311279460787774,
+      1.52,
+      1.5679999455276226
+    ],
+    "max": [
+      0.9112500101327896,
+      2.37,
+      1.8569999485674595
+    ]
+  },
+  "yardEntryGap": 1.0299999999999998,
+  "portId": "lisbon",
+  "modelRole": "hut",
+  "stage": 1,
+  "sourceRevision": "b73f9f1ad735e95fd2966877ed468498c2bb00a4",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "historicalReplicaClaim": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "nativeVisualQa": "UNVERIFIED",
+  "validation": "REGISTERED_SOURCE_PERMISSIONS_SHA256_GLB_ACCESSOR_INDEX_BUFFER_BOUNDS_FINITE_VERTICES_GROUND_CENTER_ROOF_COVERAGE_CHIMNEY_HEIGHT_YARD_ENTRY_GAP_CHECKED",
+  "missingRequiredDetails": [
+    "Azulejo, actual iron window grilles, full PBR maps, historical fit, physical roof and chimney junction, interior access/navigation/collision, native/mobile visual/performance QA and registration"
+  ],
+  "sourceGitBlobSha1": "eed7dd27392594fb70e465313ae8fe21b015d0fc"
+}
