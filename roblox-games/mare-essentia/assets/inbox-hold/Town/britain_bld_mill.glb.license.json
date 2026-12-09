@@ -1,0 +1,95 @@
+{
+  "license": "CC0-1.0",
+  "author": "Quaternius; Kenney",
+  "source": "https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/medieval_village_pack/House_4.glb",
+  "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "london_bld_mill.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_bld_mill.glb",
+      "originalUrl": "https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/medieval_village_pack/House_4.glb",
+      "author": "Quaternius; Kenney",
+      "license": "CC0-1.0",
+      "sha256": "b2fe6a881c49c6d11024de6bbe52f48690256d47f1c1c2590dc7ade0ba7adb71",
+      "gitBlobSha1": "f47a8d62f515052667139fc361bfed7ffa87ada0",
+      "registeredAssetId": "90935562064232"
+    },
+    {
+      "name": "village-house-4.glb",
+      "localPath": "assets/town/village-house-4.glb",
+      "originalUrl": "https://github.com/trebeljahr/quaternius-showcase/blob/main/public/glb/medieval_village_pack/House_4.glb",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "sha256": "e3f48621763c1314e1f4f2a98ed6c61b76dfa436cdde263d1014a0404c1ba935",
+      "gitBlobSha1": "74e71b5fd358ef9933e298b4ae6f89d86963505b",
+      "transformation": {
+        "translation": [
+          -1.3,
+          0,
+          0
+        ],
+        "scale": [
+          4.3,
+          4.3,
+          4.3
+        ]
+      },
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/village-house-4.glb"
+    },
+    {
+      "name": "watermill.glb",
+      "localPath": "assets/town/watermill.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "38dac94afcf84ea072603f558d96a843d45eea2f64321ad8f31c6a5cbff1b498",
+      "gitBlobSha1": "c9fc91ede1de266e2fae445b7bc9b56d87bb8ef0",
+      "transformation": {
+        "translation": [
+          2.85,
+          1.3,
+          0
+        ],
+        "scale": [
+          1.8,
+          1.8,
+          1.8
+        ]
+      },
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/watermill.glb"
+    },
+    {
+      "name": "mat_wood_planks_worn_bc.jpg",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wood_planks_worn_bc.jpg",
+      "originalUrl": "https://polyhaven.com/a/weathered_brown_planks",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "license": "CC0-1.0",
+      "sha256": "94833feda44e025a9139f7b5723ea84e4f0258d3b54939a79e1013c133085e29",
+      "gitBlobSha1": "7100e67bbb3b0a5290a3338b92386ced7d652457",
+      "registeredAssetId": "127447931729796"
+    }
+  ],
+  "modification": "승인 런던 물레방아 건물 가공. 건물 3024면 붕괴 UV 면별 투영 복원, 원본 삼각면별 위치 및 법선 보존. 목재 골조 승인 컬러 맵 적용, 기존 색상 계수 유지. 물레방아 600면 기존 컬러 아틀라스와 UV·탄젠트·형상 그대로 보존(상수 UV는 팔레트 좌표 가능성이 있어 변경 금지, 실제 화면 미검증). 바닥 중심 및 12×12×14 이내 균일 스케일로 원본 비율 보존. 석재·목재 끝단·지붕 및 동작 검수는 후속.",
+  "sha256": "477bf699a1bf9594b43bb33e7ecfc8e0367f6a2f22f6c6ff49e56cae27c7f060",
+  "bytes": 698656,
+  "triangles": 3624,
+  "uvRepaired": 3024,
+  "uvResidualBuilding": 0,
+  "wheelOriginalUvTrianglesPreserved": 600,
+  "dimensionsStuds": [
+    11.931759509085401,
+    6.483958855634711,
+    12
+  ],
+  "sourceRevision": "983fd65b8ed936d4d55518d7fb40b5f60dd582cf",
+  "sourceSha256": "b2fe6a881c49c6d11024de6bbe52f48690256d47f1c1c2590dc7ade0ba7adb71",
+  "sourceGitBlobSha1": "f47a8d62f515052667139fc361bfed7ffa87ada0",
+  "sourceSizeBytes": 269176,
+  "commercialUseAllowed": true,
+  "productionVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "registration": "PENDING_EXISTING_CANONICAL_REGISTER_AND_ASSET_WORKFLOW",
+  "validation": "SOURCE_HASHES_AND_BUILDING_FACE_UV_AREA_CHECKED__ORIGINAL_BINARY_AND_WHEEL_ATLAS_PRESERVED__STUDIO_VISUAL_COLLISION_MOTION_PENDING"
+}
