@@ -4493,12 +4493,17 @@ local function placeSignature(folder, info)
 	end
 	local function watchLandmark()
 		if not AssetIds["Town/" .. expectedLandmark] or folder:GetAttribute("CityPortAppliedLandmarkStage") == stageName then return end
+		local library = ReplicatedStorage:FindFirstChild("MareAssets")
+		local town = library and library:FindFirstChild("Town")
+		local connections = {}
+		local function disconnect()
+			for _, connection in connections do connection:Disconnect() end
+			table.clear(connections)
+		end
 		local busy = false
 		local function tryArrived()
 			if busy or not folder.Parent or folder:GetAttribute("PortSceneActive") ~= true then return end
 			if scenePortId ~= info.portId or folder:GetAttribute("CityPortAppliedLandmarkStage") == stageName then return end
-			local library = ReplicatedStorage:FindFirstChild("MareAssets")
-			local town = library and library:FindFirstChild("Town")
 			local template = town and town:FindFirstChild(expectedLandmark)
 			if not template or not template:IsA("Model") then return end
 			local player = Players.LocalPlayer
@@ -4542,15 +4547,36 @@ local function placeSignature(folder, info)
 					folder:SetAttribute("CityPortSceneryFailedCount", 0)
 					folder:SetAttribute("CityPortSceneryFailedKeys", nil)
 					folder:SetAttribute("PortWeatherInput", nil)
+					disconnect()
 				end
 			end
 			staged:Destroy()
 			busy = false
 		end
-		local activeConn = folder:GetAttributeChangedSignal("PortSceneActive"):Connect(function() task.defer(tryArrived) end)
-		local assetsConn = ReplicatedStorage:GetAttributeChangedSignal("MareAssetsSettled"):Connect(function() task.defer(tryArrived) end)
-		folder.Destroying:Once(function() activeConn:Disconnect(); assetsConn:Disconnect() end)
-		task.defer(tryArrived)
+		local queued = false
+		local function queueArrival()
+			if queued then return end
+			queued = true
+			task.defer(function()
+				queued = false
+				tryArrived()
+			end)
+		end
+		table.insert(connections, folder:GetAttributeChangedSignal("PortSceneActive"):Connect(queueArrival))
+		table.insert(connections, ReplicatedStorage:GetAttributeChangedSignal("MareAssetsSettled"):Connect(queueArrival))
+		-- 전체 로드 플래그와 실제 모델/메시 복제 순서는 다를 수 있다.
+		if town then
+			table.insert(connections, town.DescendantAdded:Connect(function(added)
+				if added.Parent == town then
+					if added.Name == expectedLandmark and added:IsA("Model") then queueArrival() end
+				elseif added:IsA("BasePart") then
+					local expected = town:FindFirstChild(expectedLandmark)
+					if expected and added:IsDescendantOf(expected) then queueArrival() end
+				end
+			end))
+		end
+		table.insert(connections, folder.Destroying:Once(disconnect))
+		queueArrival()
 	end
 	-- 완성본이 미입고면 해당 항구의 승인된 기초형을 유지한다. 다른 항구의 원본은 참조하지 않는다.
 	for _, candidateStage in { stageName, if stageName == "full" then "base" else nil } do
