@@ -482718,11 +482718,157 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_f9cdd72e75638259769135d5",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17933",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "b060e93d13b19b5e96b7807bf35f14d452695712",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17933,
+        "baseBranch": "main",
+        "headBranch": "asset/iberia-material-source-20261209",
+        "baseSha": "b060e93d13b19b5e96b7807bf35f14d452695712",
+        "headSha": "7a486f5c95881672eeb2e7df2f879bb1915bebe8",
+        "mergeCommitSha": "1741e445ccd7f59837844cb97931dbdc8dbd2f4b",
+        "mergedAt": "2026-12-09T13:41:01Z",
+        "authorLogin": "hans1177",
+        "titleHash": "a640b0d3afa75fafb957fdc3dd98a589402f7c861cf01c41236fb445d90ec2f6",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "asset/iberia-material-source-20261209",
+        "candidateSha": "7a486f5c95881672eeb2e7df2f879bb1915bebe8"
+      },
+      "changeStats": {
+        "changedFileCount": 21,
+        "codingRelevantFileCount": 11,
+        "addedLineCount": 572,
+        "deletedLineCount": 518,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_metal_rough_iron_bc.jpg",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_metal_rough_iron_bc.jpg.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_metal_rough_iron_m.jpg",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_metal_rough_iron_m.jpg.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_metal_rough_iron_n.jpg",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_metal_rough_iron_n.jpg.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_metal_rough_iron_r.jpg",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_metal_rough_iron_r.jpg.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_roof_terracotta_weathered_bc.jpg",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_roof_terracotta_weathered_bc.jpg.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_roof_terracotta_weathered_n.jpg",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_roof_terracotta_weathered_n.jpg.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_roof_terracotta_weathered_r.jpg",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_roof_terracotta_weathered_r.jpg.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_stone_wall_rustic_bc.jpg",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_stone_wall_rustic_bc.jpg.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_stone_wall_rustic_n.jpg",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_stone_wall_rustic_n.jpg.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_stone_wall_rustic_r.jpg",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_stone_wall_rustic_r.jpg.license.json"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_metal_rough_iron_bc.jpg.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_metal_rough_iron_m.jpg.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_metal_rough_iron_n.jpg.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_metal_rough_iron_r.jpg.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_roof_terracotta_weathered_bc.jpg.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_roof_terracotta_weathered_n.jpg.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_roof_terracotta_weathered_r.jpg.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_stone_wall_rustic_bc.jpg.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_stone_wall_rustic_n.jpg.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/mat_stone_wall_rustic_r.jpg.license.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17933",
+        "merge-commit:1741e445ccd7f59837844cb97931dbdc8dbd2f4b",
+        "base-main:b060e93d13b19b5e96b7807bf35f14d452695712"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3672
+    "total": 3673
   }
 }
