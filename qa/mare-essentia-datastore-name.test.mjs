@@ -6445,3 +6445,16 @@ test('아바나와 베라크루스의 등록 주거는 기존 주거 필지에�
  assert.match(scene,/elseif portResidence and AssetIds\["Town\/" \.\. portResidence\] then portResidence/);
  assert.match(scene,/if currentOriginal ~= nil then return nil end\s+if selectedHouse == portResidence and originalHouse/);
 });
+
+
+test('등록된 주요 항구 텃밭은 기존 비충돌 공터에만 배치한다', () => {
+ const scene=read('ReplicatedStorage/Shared/PortScene.luau');
+ const ids=read('ReplicatedStorage/Shared/AssetIds.luau');
+ for(const port of ['london','havana','veracruz']) assert.ok(ids.includes('["Town/'+port+'_bld_garden"]'));
+ const block=scene.split('local gardenKey = info.portId')[1].split('entry.vacantNodes = { model }')[0];
+ assert.match(block,/agricultural and quarter ~= "edge" and landUse ~= "fallow"/);
+ assert.match(block,/key == REGION\[info\.portId\] and AssetIds\["Town\/" \.\. gardenKey\]/);
+ assert.match(block,/importedModel\(folder, "Town", gardenKey, at, half, false\)/);
+ assert.match(block,/if not model and AssetIds/);
+ assert.match(block,/if gardenPlaced then[\s\S]*?CityPortAppliedGarden/);
+});
