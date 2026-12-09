@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://opengameart.org/content/medieval-town-base-3d-assets",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "kenney_grey_arch_01.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_grey_arch_01.glb",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "7a47b0bf94b4245b4b20ce537afe4dc26523a1c2c1cbbd27a0de71788232db35",
+      "gitBlobSha1": "8f35962e411373342b8f95564904ae129809cc59",
+      "registeredAssetId": "138841586331957"
+    },
+    {
+      "name": "kenney_grey_wall_01.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_grey_wall_01.glb",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "80f02dd08c88395cb8af2d28b5719c815cd8ae011e72bc136fe2c650ca824b2e",
+      "gitBlobSha1": "572f05119437287f370beaea56a0926484120d78",
+      "registeredAssetId": "105429716294792"
+    },
+    {
+      "name": "kenney_grey_window_round_sill_01.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_grey_window_round_sill_01.glb",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "bc6256b29eb166af20ea867aaf76254896f83b985e1c2af6ae248194769aaacf",
+      "gitBlobSha1": "a8acda85b8574fe2f10e1dd7edb34af4ca881f95",
+      "registeredAssetId": "83035386346446"
+    },
+    {
+      "name": "kenney_roof_point_red_01.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_roof_point_red_01.glb",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "4c6c541235cfbc6de6e9289b87392dabad8d6642b7d909c91ced0fc8e7f3dd87",
+      "gitBlobSha1": "1a39c72cf9de8b4171706f14b0a6dfc46e00f960",
+      "registeredAssetId": "125101959526203"
+    },
+    {
+      "name": "kenney_plate_pavement_01.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_plate_pavement_01.glb",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "cb721f0126180464552a532133826efe86477095eb88b1ef93bbf0f04c07b731",
+      "gitBlobSha1": "14777da785227f7187b5f50a4cd53fbccbc746d7",
+      "registeredAssetId": "112376136332346"
+    }
+  ],
+  "modification": "U-shaped palace exterior candidate with open river-facing courtyard, eleven roofed bays, raised central pavilion, arched courtyard frontage, rounded window upper floors and paved plaza; limestone and terracotta palette on approved architectural meshes. Intended wall/roof/floor joining retained. Not a historical replica or verified interior.",
+  "sha256": "d9c3d5b5cb17ba5ca32cb0f3f69bdd95f5b2864636af6ed2d5091ce159acefaf",
+  "sourceSha256": "d9c3d5b5cb17ba5ca32cb0f3f69bdd95f5b2864636af6ed2d5091ce159acefaf",
+  "sourceGitBlobSha1": "2f99b4eacf27caf1471985b738b2e334cea5122a",
+  "bytes": 45720,
+  "sourceSizeBytes": 45720,
+  "triangles": 4760,
+  "sceneTriangles": 4760,
+  "portId": "lisbon",
+  "modelRole": "palace",
+  "stage": 1,
+  "modelUnits": "studs",
+  "facing": "glTF -Z courtyard opening",
+  "sourceRevision": "59c776554c19994be42a8a28e165f364b48f8f65",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Manueline/Baroque ornament and historic palace fidelity, azulejo, riverfront stair/ceremonial detailing, royal interior, actual mesh joins/roof intersections, PBR maps, visual and mobile runtime review"
+  ],
+  "historicalReplicaClaim": false,
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "staticBounds": {
+    "min": [
+      -35.79599309464295,
+      0,
+      -29.07692583526174
+    ],
+    "max": [
+      35.79599309464295,
+      37.25479984283447,
+      29.07692583526174
+    ]
+  },
+  "removedDegenerateSourceTriangles": 2,
+  "validation": "SOURCE_REGISTRY_GIT_BLOB_SHA256_CAPTURE_FINITE_REFERENCED_POSITIONS_INDEX_RANGE_NONDEGENERATE_TRIANGLES_STATIC_BOUNDS_UNIQUE_NODES_OPEN_COURTYARD_GRID",
+  "sceneRoles": {
+    "arch": 11,
+    "wall": 13,
+    "window": 28,
+    "roof": 11,
+    "pavement": 37
+  }
+}
