@@ -68,12 +68,12 @@ export function runPracticeSession({repoRoot=process.cwd(),seed=1,parents=3,vari
   }catch{}
   session.assetCoverage=buildPracticeAssetCoverage(registry,repoRoot);
   let gym;
-  try{gym=runGymSession({repoRoot,parents,variants,seed,out:path.join(out,'gym'),statsPath});}
+  try{gym=runGymSession({repoRoot,parents,variants,seed,sessionId:session.sessionId,out:path.join(out,'gym'),statsPath});}
   catch(error){
     if(!String(error.message||error).includes('NO_ELIGIBLE_CC0_PARENT'))throw error;
     // 빈 자산은 임의 생성/우회하지 않고 UI 연습만 계속한다.
     const gymDir=path.join(outDir,'gym');fs.mkdirSync(gymDir,{recursive:true});
-    fs.writeFileSync(path.join(gymDir,'ledger.json'),JSON.stringify({seed,generated:0,ledger:[]})+'\n');
+    fs.writeFileSync(path.join(gymDir,'ledger.json'),JSON.stringify({seed,sessionId:session.sessionId,generated:0,ledger:[]})+'\n');
     gym={ledger:[],stats:{},outDir:gymDir};
     session.assetShortage='NO_ELIGIBLE_CC0_PARENT';
   }
