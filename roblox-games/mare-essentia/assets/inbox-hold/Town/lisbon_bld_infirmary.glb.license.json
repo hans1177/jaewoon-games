@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "veracruz_bld_infirmary.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_infirmary.glb",
+      "sha256": "ddce9f65cde541b382eb6b0b90172c13fc3ec24d1da2b8c3baf1a3c31b04aa14",
+      "gitBlobSha1": "1a137cd469c6a527a5e8a4fce90170b5d099b302",
+      "assetId": "79047998586519",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney (approved CC0 source); Jaewoon Games (derived architecture)",
+      "license": "CC0-1.0"
+    }
+  ],
+  "originalComponentProvenance": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_bld_infirmary.glb",
+      "sha256": "3c5271823b7c41e971a41bc10ee6dc6db647295d31997c275106db7f4aed92f7",
+      "gitBlobSha1": "c659748b085e042f111d67e29cdfa4c27a9e7f44",
+      "assetId": "92733855666750",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney",
+      "provenanceFile": "roblox-games/mare-essentia/assets/town/london_bld_infirmary.glb.license.json"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall.glb",
+      "sha256": "98e3495726b144404fedc84dda0b40218784752f73890b8680fdecebf6b9c876",
+      "gitBlobSha1": "77df0d5a1d105bcee2b5d5f742b287da1785e82a",
+      "assetId": "119102859443632",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "modification": "Retained four patient beds, side tables, covered arcade and twelve planting groups. Removed flat terrace parapets, added three connected pitched roof sections using existing approved original gable mesh embedded in the donor; warm roof tint, limewashed/ochre wall tint and muted bed covers. Increased garden row separation; preserved original mesh and texture buffers. Ground-centered pivot. No new primitive geometry.",
+  "sha256": "d6218aa276068088d882cc0fb55f1646b6c88eb814a01deb654a4bf15c649e21",
+  "sourceSha256": "d6218aa276068088d882cc0fb55f1646b6c88eb814a01deb654a4bf15c649e21",
+  "sourceGitBlobSha1": "aaa8b8ee7c39fc38ccfb04999016cb53521e3633",
+  "bytes": 250420,
+  "sourceSizeBytes": 250420,
+  "triangles": 10366,
+  "sceneTriangles": 10366,
+  "staticBounds": {
+    "min": [
+      -13.475000063831157,
+      0,
+      -15.915000000000001
+    ],
+    "max": [
+      13.475000063831157,
+      11.6711340045929,
+      15.915000000000001
+    ]
+  },
+  "gardenMinimumAabbSeparation": 1.0005560303796077,
+  "portId": "lisbon",
+  "modelRole": "infirmary",
+  "stage": 3,
+  "sourceRevision": "835cf44392190e7ad0e1078c54308ffaa24cdfb3",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "nativeVisualQa": "UNVERIFIED",
+  "validation": "SOURCE_SHA256_REGISTERED_PERMISSION_GLB_INDEX_BUFFER_BOUNDS_GROUND_PIVOT_GARDEN_PAIR_AABB_SEPARATION_ROOF_SEAM_BOUNDS_CHECKED",
+  "missingRequiredDetails": [
+    "Portuguese hip tile roof detail rather than current gable roof, azulejo panels, iron grilles, actual medicinal species, roof/wall physical contact and playable access, full PBR maps and regional/native/mobile visual review"
+  ]
+}
