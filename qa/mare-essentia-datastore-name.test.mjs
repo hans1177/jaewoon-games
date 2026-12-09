@@ -5428,7 +5428,16 @@ test('청동 원화와 프레임의 최초·재선택 상태를 같은 기준으
   assert.match(buttons,/bookMaterial\(b, if parent == H\.tabStrip or back then "leather" else "parchment", 148\)/);
   assert.match(buttons,/bevel\.Visible = not buttonArt/);
   // 2026-11-29 오너: 아이콘 원형 테두리·바탕 제거 → 선택은 색으로만
-  assert.match(source,/badgeStroke\.Transparency = 1\n\t\tdisc\.BackgroundTransparency = 1/);
+  const shortcut = source.split('function H.hudShortcut(')[1].split('hudTopGui = Instance.new')[0];
+  assert.doesNotMatch(shortcut, /CircularSelection|CircleBorder|PressGlow|IconBreathGlow/);
+  assert.match(shortcut, /IconHeartbeat/);
+  assert.match(shortcut, /SelectedFacility/);
+  const field = read('ReplicatedStorage/Shared/FieldScene.luau');
+  const retreat = field.split('retreat.Name = "FieldRetreat"')[1].split('local swingKind')[0];
+  assert.match(retreat, /retreat\.BackgroundTransparency = 1/);
+  assert.match(retreat, /art\.Name = "FieldButtonIcon"/);
+  assert.doesNotMatch(retreat, /addIcon\(retreat/);
+  assert.match(retreat, /finish\("retreat"\)/);
   assert.doesNotMatch(source,/for i = 1, 2 do\n\t\t\tlocal art = Instance\.new\("ImageLabel"\)\n\t\t\tart\.Name = if i == 1 then "MenuArtShadow"/);
   assert.match(source,/elseif art:GetAttribute\("FacilityArtKey"\) then Color3\.new\(1, 1, 1\)/);
 });
