@@ -3787,6 +3787,9 @@ test('Mare registered refit exact combination shared by shipyard, harbor, voyage
   assert.ok(battle.includes('opts.shipId, nil, opts.shipRefit)'));
   assert.ok(battle.includes('^([%w_]+)%-refit%-[%w_]+%-p[0-3]$'), 'steam_gun and underscore ship IDs preserve exact refit identity');
   assert.ok(battle.includes('if not selectedRefit and not textured and d.Transparency < 0.95'), 'registered refit keeps original untextured materials as well as PBR maps');
+  assert.ok(battle.includes('local first, second = if preferMobile then mobileName else fullName, if preferMobile then fullName else mobileName'));
+  assert.ok(battle.includes('tpl = group and AssetIds["Naval/" .. first] and group:FindFirstChild(first)'));
+  assert.ok(battle.includes('tpl = group and AssetIds["Naval/" .. second] and group:FindFirstChild(second)'));
   assert.ok(ui.includes('ShipsData.refitModelName(shipRefit.id, shipRefit.cannonId, shipRefit.plating, AssetIds)'));
   for(const code of [ships,port,battle,ui]) assert.ok(!code.includes('assets-refined-pending.json'),'unbound registration must never supply gameplay');
 });
