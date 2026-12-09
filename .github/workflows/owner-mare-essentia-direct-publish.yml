@@ -136,11 +136,30 @@ jobs:
             echo "::error::MARE_CANONICAL_TARGET_MISMATCH"
             exit 1
           fi
-          args=(--game-id "$GAME_ID" --game-name "$GAME_NAME" --place-file "/tmp/owner-mare/$GAME_ID.rbxlx" --source-revision "$SOURCE_REV" --output "/tmp/owner-mare/result.json")
-          if [[ -n "${EXISTING_UNIVERSE_ID:-}" && -n "${EXISTING_PLACE_ID:-}" ]]; then
-            args+=(--reuse-universe-id "$EXISTING_UNIVERSE_ID" --reuse-place-id "$EXISTING_PLACE_ID")
-          fi
-          node tools/company-roblox-dedicated-experience.mjs "${args[@]}"
+          # Read visibility without changing it. If Roblox does not confirm PRIVATE, keep the build but do not publish.
+          node --input-type=module - <<'NODE'
+          import fs from 'node:fs';
+          import { publishRobloxDedicatedPlace } from './tools/company-roblox-dedicated-experience.mjs';
+          const { EXISTING_UNIVERSE_ID: universeId, EXISTING_PLACE_ID: placeId, GAME_ID: gameId,
+            SOURCE_REV: sourceRevision, ROBLOX_OPEN_CLOUD_API_KEY: apiKey } = process.env;
+          const output = '/tmp/owner-mare/result.json';
+          const result = { universeId, placeId, gameId, sourceRevision, private: false, published: false, pass: false };
+          const save = () => fs.writeFileSync(output, JSON.stringify(result, null, 2));
+          save();
+          const response = await fetch('https://apis.roblox.com/cloud/v2/universes/' + universeId, {
+            method: 'GET', headers: { 'x-api-key': apiKey }, signal: AbortSignal.timeout(15000),
+          });
+          if (!response.ok) throw new Error('MARE_VISIBILITY_READ_FAILED_HTTP_' + response.status);
+          const universe = await response.json();
+          if (universe.path !== 'universes/' + universeId || universe.rootPlace !== 'places/' + placeId
+            || universe.visibility !== 'PRIVATE') throw new Error('MARE_PRIVATE_TARGET_NOT_VERIFIED');
+          result.private = true;
+          save();
+          const placeFile = '/tmp/owner-mare/' + gameId + '.rbxlx';
+          const published = await publishRobloxDedicatedPlace({ universeId, placeId, placeFile, apiKey });
+          Object.assign(result, { published: published.published, versionNumber: published.versionNumber, pass: published.published });
+          save();
+          NODE
 
       - name: Report published Roblox version
         shell: bash
