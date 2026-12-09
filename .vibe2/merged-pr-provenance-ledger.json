@@ -481184,11 +481184,145 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_0dceec82f71d67f5bafb5fb3",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17884",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "e735b949186911caa8cf10e331c0c458de6376f4",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17884,
+        "baseBranch": "main",
+        "headBranch": "work/mare-canton-thirteen-factories-stage4-20261209",
+        "baseSha": "e735b949186911caa8cf10e331c0c458de6376f4",
+        "headSha": "77c3ef67b2b73de04a330a44d2ae28c22efe2442",
+        "mergeCommitSha": "992de26f8e551123b182cdaa36ff6e32e427a3a8",
+        "mergedAt": "2026-12-09T10:03:09Z",
+        "authorLogin": "hans1177",
+        "titleHash": "113e37ea3b94725638d1d2329eb076e553d73009300cdd419124b67b6a084b0f",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "work/mare-canton-thirteen-factories-stage4-20261209",
+        "candidateSha": "77c3ef67b2b73de04a330a44d2ae28c22efe2442"
+      },
+      "changeStats": {
+        "changedFileCount": 13,
+        "codingRelevantFileCount": 7,
+        "addedLineCount": 3999,
+        "deletedLineCount": 105,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/canton_landmark_full.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/canton_landmark_full.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/damietta_landmark_full.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/damietta_landmark_full.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/dublin_landmark_full.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/dublin_landmark_full.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/edinburgh_landmark_full.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/edinburgh_landmark_full.glb.license.json",
+          "roblox-games/mare-essentia/docs/assets/auto_fill_board.md",
+          "roblox-games/mare-essentia/docs/assets/dropbox_inbox_report.md",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-houses-check.json"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/canton_landmark_full.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/damietta_landmark_full.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/dublin_landmark_full.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/edinburgh_landmark_full.glb.license.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-houses-check.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17884",
+        "merge-commit:992de26f8e551123b182cdaa36ff6e32e427a3a8",
+        "base-main:e735b949186911caa8cf10e331c0c458de6376f4"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3662
+    "total": 3663
   }
 }
