@@ -345,6 +345,32 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False):
                     or proof.get("practiceOnly") is True or proof.get("practiceArtifact") is True
                     or not all(isinstance(proof.get(key), str) and proof[key].strip() for key in ("tool", "date", "creationMethod"))):
                 raise ValueError("MODEL_PROJECT_ORIGINAL_PROVENANCE_REQUIRED")
+            # 전송 전에도 실제 GLB의 내장 버퍼·메시 배치·삼각면 증빙을 대조한다.
+            if len(data) < 28:
+                raise ValueError("MODEL_PROJECT_ORIGINAL_GLB_INVALID")
+            size, tag = struct.unpack_from("<II", data, 12)
+            end = 20 + size
+            if tag != 0x4e4f534a or size < 4 or end + 8 > len(data):
+                raise ValueError("MODEL_PROJECT_ORIGINAL_GLB_INVALID")
+            gltf = json.loads(data[20:end])
+            bin_size, bin_tag = struct.unpack_from("<II", data, end)
+            if (bin_tag != 0x004e4942 or end + 8 + bin_size != len(data)
+                    or len(gltf.get("buffers", [])) != 1 or "uri" in gltf["buffers"][0]
+                    or not 0 < gltf["buffers"][0]["byteLength"] <= bin_size
+                    or any("uri" in image or "bufferView" not in image for image in gltf.get("images", []))):
+                raise ValueError("MODEL_PROJECT_ORIGINAL_GLB_INVALID")
+            triangles = 0
+            for node in gltf["nodes"]:
+                if "mesh" not in node:
+                    continue
+                for primitive in gltf["meshes"][node["mesh"]]["primitives"]:
+                    count = gltf["accessors"][primitive["indices"]]["count"]
+                    if (primitive.get("mode", 4) != 4 or type(count) is not int or count <= 0
+                            or count % 3 or "POSITION" not in primitive["attributes"]):
+                        raise ValueError("MODEL_PROJECT_ORIGINAL_GLB_INVALID")
+                    triangles += count // 3
+            if type(proof.get("triangles")) is not int or triangles <= 0 or proof["triangles"] != triangles:
+                raise ValueError("MODEL_PROJECT_ORIGINAL_TRIANGLES_INVALID")
             # 제작 증빙만으로 승인하지 않는다. 별도 실물 검수는 기존 보류 장부에 남긴다.
             if transfer_only:
                 return proof, None
