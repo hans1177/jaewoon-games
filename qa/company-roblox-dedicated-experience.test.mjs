@@ -3766,6 +3766,29 @@ test('Mare V5 original 38 material colors and wood cloth metal visuals survive R
   assert.match(ui,/if kind == "Naval" then Color3\.fromRGB\(135, 140, 145\)/,'neutral ship lighting reveals materials');
 });
 
+// [개조 실물] 활성 장부의 정확한 조합만 선택하며 기존 미장착/원본 모델을 보호한다.
+test('Mare registered refit exact combination shared by shipyard, harbor, voyage and battle',()=>{
+  const root='roblox-games/mare-essentia/src/';
+  const ships=fs.readFileSync(root+'ReplicatedStorage/Shared/Ships.luau','utf8');
+  const port=fs.readFileSync(root+'ReplicatedStorage/Shared/PortScene.luau','utf8');
+  const battle=fs.readFileSync(root+'ReplicatedStorage/Shared/NavalBattle.luau','utf8');
+  const ui=fs.readFileSync(root+'StarterPlayer/Game.client.luau','utf8');
+  const select=ships.split('local function refitModelName(')[1].split('\nend')[0];
+  assert.ok(select.includes('CannonById[cannonId or "basic"]'));
+  assert.ok(select.includes('not Plating[level]'));
+  assert.ok(select.includes('shipId .. "-refit-" .. cannon.id .. "-p" .. tostring(level)'));
+  assert.ok(select.includes('if assetIds["Naval/" .. name] then name else nil'));
+  assert.ok(ships.includes('if model:GetAttribute("MareShipRefitModel") then return 0 end'));
+  assert.ok(port.includes('ShipDefs.refitModelName(shipId, refit.cannonId, refit.plating, AssetIds)'));
+  assert.ok(port.includes('if not upgraded and refitName and not exactVariant then'));
+  assert.ok(port.includes('latestName == refitName and pcall'));
+  assert.ok(port.includes('replacement:GetAttribute("MareShipV5Model") == target'));
+  assert.ok(battle.includes('ShipDefs.refitModelName(shipId, refit.cannonId, refit.plating, AssetIds)'));
+  assert.ok(battle.includes('opts.shipId, nil, opts.shipRefit)'));
+  assert.ok(ui.includes('ShipsData.refitModelName(shipRefit.id, shipRefit.cannonId, shipRefit.plating, AssetIds)'));
+  for(const code of [ships,port,battle,ui]) assert.ok(!code.includes('assets-refined-pending.json'),'unbound registration must never supply gameplay');
+});
+
 // [해상전투 버튼 원화] 승인된 투명 단독 PNG만 기존 Q/E/가속 조작에 연결한다.
 test('Mare naval battle uses approved HUD images by skill and no colored ship outlines without changing controls',()=>{
   const pathBase='roblox-games/mare-essentia/';
