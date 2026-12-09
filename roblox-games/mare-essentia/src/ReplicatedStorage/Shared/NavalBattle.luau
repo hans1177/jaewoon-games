@@ -232,7 +232,7 @@ local function placeShip(parent, asset, at, length, yaw, tint, assetGroup)
 	local group = lib and lib:FindFirstChild(assetGroup or "Naval")
 	local tpl = group and group:FindFirstChild(asset)
 	-- [등록된 36척 V5] 원본 로딩이 지연되면 이전 실제 선체를 사용하고, 흰 도형 임시배로 바꾸지 않는다.
-	local refitShipId = string.match(asset, "^([%w_]+)%-refit%-%w+%-p%d+$")
+	local refitShipId = string.match(asset, "^([%w_]+)%-refit%-[%w_]+%-p[0-3]$")
 	local v5ShipId = string.match(asset, "^(.-)%-v5%-mobile$") or string.match(asset, "^(.-)%-v5$") or refitShipId
 	if v5ShipId and not (tpl and tpl:IsA("Model")) then
 		if refitShipId then
@@ -335,7 +335,7 @@ local function placeShip(parent, asset, at, length, yaw, tint, assetGroup)
 				end
 				local low = math.min(d.Color.R, d.Color.G, d.Color.B)
 				local high = math.max(d.Color.R, d.Color.G, d.Color.B)
-				if not textured and d.Transparency < 0.95 and low >= 0.35 and high - low <= 0.10
+				if not selectedRefit and not textured and d.Transparency < 0.95 and low >= 0.35 and high - low <= 0.10
 					and (d.Material == Enum.Material.Plastic or d.Material == Enum.Material.SmoothPlastic) then
 					local role = d.Name:lower()
 					local sourceName = role
