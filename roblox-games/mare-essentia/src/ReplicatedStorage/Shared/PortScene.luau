@@ -1761,7 +1761,14 @@ local function buildShip(parent, shipId, at, refit, visualQuality, exactVariant)
 	local fullName, mobileName = shipId .. "-v5", shipId .. "-v5-mobile"
 	local hasMobile = (visualQuality or Pose.visualTier()) <= 2 and AssetIds["Naval/" .. mobileName] ~= nil
 	local preferredName = if hasMobile then mobileName elseif AssetIds["Naval/" .. fullName] then fullName else nil
+	local refitName = if refit then ShipDefs.refitModelName(shipId, refit.cannonId, refit.plating, AssetIds) else nil
+	local baseName = preferredName
+	preferredName = refitName or preferredName
 	local upgraded = if preferredName then importedModel(parent, "Naval", preferredName, bottom, V5_SHIP_LENGTH[shipId] or modelLength, false) else nil
+	if not upgraded and refitName and not exactVariant then
+		preferredName = baseName
+		upgraded = if preferredName then importedModel(parent, "Naval", preferredName, bottom, V5_SHIP_LENGTH[shipId] or modelLength, false) else nil
+	end
 	-- 실시간 전환에서는 기존 선체를 유지하고 목표 원본이 없으면 교체하지 않는다.
 	if exactVariant and not upgraded then return nil end
 	if not upgraded and hasMobile and AssetIds["Naval/" .. fullName] then
@@ -1789,6 +1796,7 @@ local function buildShip(parent, shipId, at, refit, visualQuality, exactVariant)
 		shipMesh.Name = "Ship"
 		if upgraded then
 			shipMesh:SetAttribute("MareShipV5Model", preferredName)
+			if refitName and preferredName == refitName then shipMesh:SetAttribute("MareShipRefitModel", refitName) end
 			if refit then
 				ShipDefs.applyRefitAppearance(shipMesh, shipId, refit.cannonId, refit.plating, Color3.fromRGB)
 				require(script.Parent.Flags).applySailDesign(shipMesh, shipId, refit.sailDesign, ShipDefs, AssetIds)
@@ -14233,11 +14241,13 @@ function PortScene.build(info, onFacility)
 			local camera = workspace.CurrentCamera
 			local current = ship:GetAttribute("MareShipV5Model")
 			local full, light = info.shipId .. "-v5", info.shipId .. "-v5-mobile"
-			if camera and (current == full or current == light) and AssetIds["Naval/" .. full] and AssetIds["Naval/" .. light]
+			local refitName = if info.shipRefit then ShipDefs.refitModelName(info.shipId, info.shipRefit.cannonId, info.shipRefit.plating, AssetIds) else nil
+			local currentRefit = ship:GetAttribute("MareShipRefitModel")
+			if camera and (current == full or current == light or currentRefit == current and currentRefit ~= nil) and AssetIds["Naval/" .. full] and AssetIds["Naval/" .. light]
 				and not (camera.CameraSubject and camera.CameraSubject:IsDescendantOf(ship)) then
 				local distance = (camera.CFrame.Position - shipBase.Position).Magnitude
 				local tier = Pose.visualTier()
-				local target = if tier <= 2 or distance > 180 then light elseif tier >= 3 and distance < 140 then full else current
+				local target = if refitName then refitName elseif tier <= 2 or distance > 180 then light elseif (tier >= 3 and distance < 140) or currentRefit then full else current
 				local library = ReplicatedStorage:FindFirstChild("MareAssets")
 				local naval = library and library:FindFirstChild("Naval")
 				local source = naval and naval:FindFirstChild(target)
@@ -14249,7 +14259,8 @@ function PortScene.build(info, onFacility)
 					local ok, replacement = pcall(buildShip, staging, info.shipId, Vector3.new(50, 1.2, 16), refit, if target == light then 2 else 4, true)
 					if ok and replacement and info.shipRefit and info.shipRefit ~= refit then
 						local latest = info.shipRefit
-						ok = pcall(function()
+						local latestName = ShipDefs.refitModelName(info.shipId, latest.cannonId, latest.plating, AssetIds)
+						ok = latestName == refitName and pcall(function()
 							ShipDefs.applyRefitAppearance(replacement, info.shipId, latest.cannonId, latest.plating, Color3.fromRGB)
 							require(script.Parent.Flags).applySailDesign(replacement, info.shipId, latest.sailDesign, ShipDefs, AssetIds)
 						end)
@@ -14360,7 +14371,7 @@ function PortScene.build(info, onFacility)
 	controls.refreshMarketVendors = info.refreshMarketVendors
 	-- 기존 항구 장면은 다시 만들지 않고 기함 복제본만 갱신한다.
 	function controls.refreshShipRefit(refit)
-		if refit then info.shipRefit = refit end
+		if refit then info.shipRefit = refit; shipVisual.nextAt = 0 end
 		if ship.Parent and ship:GetAttribute("MareShipV5Model") and refit then
 			ShipDefs.applyRefitAppearance(ship, info.shipId, refit.cannonId, refit.plating, Color3.fromRGB)
 			require(script.Parent.Flags).applySailDesign(ship, info.shipId, refit.sailDesign, ShipDefs, AssetIds)

@@ -311,10 +311,21 @@ local function refit(def: ShipDef, cannonId: string?, plating: number?): ShipDef
 	return out
 end
 
--- [개조 외형] 기존 승인 V5 메시의 분리된 금속·목재 슬롯에만 소재 차이를 준다.
--- 포신 형상과 장갑판 자체의 교체는 별도 승인 메시가 등록되기 전까지 하지 않는다.
+-- [개조 실물 선택] 활성 AssetIds의 정확한 함종·대포·보강 조합만 선택한다.
+-- 미장착 등록 장부는 읽지 않는다. 기존 런타임/모바일 검증 후 활성 등록된 모델만 대상.
+local function refitModelName(shipId: string, cannonId: string?, plating: number?, assetIds: any): string?
+	local cannon = CannonById[cannonId or "basic"]
+	local level = plating or 0
+	if not Ships[shipId] or not cannon or (level ~= 0 and not Plating[level]) then return nil end
+	local name = shipId .. "-refit-" .. cannon.id .. "-p" .. tostring(level)
+	return if assetIds["Naval/" .. name] then name else nil
+end
+
+-- [개조 외형] 승인 개조 실물이 없으면 기존 V5 금속·목재 색만 복구한다.
+-- 승인 실물의 PBR과 형상은 재도색하지 않는다.
 -- 순수 선박 데이터 모듈을 읽는 서버/테스트에서는 실행되지 않으며, 클라이언트 복제본에만 호출한다.
 local function applyRefitAppearance(model: any, shipId: string, cannonId: string?, plating: number?, rgb: (number, number, number) -> any): number
+	if model:GetAttribute("MareShipRefitModel") then return 0 end
 	local cannon = CannonById[cannonId or "basic"] or CannonById.basic
 	local level = if Plating[plating or 0] then (plating or 0) else 0
 	local key = shipId .. ":" .. cannon.id .. ":" .. tostring(level)
@@ -484,6 +495,7 @@ return {
 	CannonById = CannonById,
 	Plating = Plating,
 	refit = refit,
+	refitModelName = refitModelName,
 	applyRefitAppearance = applyRefitAppearance,
 	SailPatterns = SailPatterns, SailPatternOrder = SailPatternOrder, SailTargetOrder = SailTargetOrder, SailTargetNames = SailTargetNames, SailColors = SailColors, SailColorOrder = SailColorOrder, SailColorNames = SailColorNames, SailShips = SailShips,
 	sanitizeSailDesign = sanitizeSailDesign, sailDesignKey = sailDesignKey,
