@@ -6715,3 +6715,17 @@ test('대표 건물은 동일 항구 승인 단계만 사용하고 완성본 미
  assert.match(block,/candidateStage ~= stageName then folder:SetAttribute\("CityPortMissingLandmark", expectedLandmark\)/);
  assert.doesNotMatch(block,/cultureSlot/);
 });
+
+
+test('늦은 대표 건축물은 활성 동일 항구에서 안전한 장면 전용 경관만 교체한다', () => {
+ const source=read('ReplicatedStorage/Shared/PortScene.luau');
+ const block=source.split('local function watchLandmark()')[1].split('완성본이 미입고면')[0];
+ assert.match(block,/AssetIds\["Town\/" \.\. expectedLandmark\]/);
+ assert.match(block,/scenePortId ~= info.portId/);
+ assert.match(block,/town:FindFirstChild\(expectedLandmark\)/);
+ assert.match(block,/GetAttributeChangedSignal\("PortSceneActive"\)/);
+ assert.match(block,/GetAttributeChangedSignal\("MareAssetsSettled"\)/);
+ assert.match(block,/workspace:GetPartBoundsInBox\(bounds, size, params\)/);
+ assert.match(block,/model.Parent = folder\s+for _, previous in signatureNodes do\s+if previous.Parent == folder then previous:Destroy\(\) end/);
+ assert.match(block,/folder.Destroying:Once\(function\(\) activeConn:Disconnect\(\); assetsConn:Disconnect\(\) end\)/);
+});
