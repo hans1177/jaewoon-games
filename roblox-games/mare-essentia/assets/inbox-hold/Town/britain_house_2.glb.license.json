@@ -78,11 +78,11 @@
       ]
     }
   ],
-  "modification": "Adapt approved London two-storey English merchant house to Britain common slot. Retain merchant stall and chimney meshes, original transforms, color atlas and original binary. Rebuild missing UVs on six untextured house primitives with face-corner projection; embed three approved weathered wood maps into wood slots 2–4. Fit common 12-stud depth and 13.2-stud height; ground-center pivot; rotate original merchant stall toward -Z, pending visual confirmation. Preserve triangle order, positions and normals. Historical fit and all native visual/registration checks pending. Second pass: embed color/normal/roughness for ashlar, sloped clay tile and flat lead roof; rotate surface UVs onto roof slopes; preserve stone, stall and chimney triangle topology. Front and roof preview from the exact source. Stall is on glTF -Z frontage; native traversal and Vibe registration approval are separate.",
-  "sha256": "2e02f0126aab73005a04150bce7d6dfb5a54fe528a7226cb1b3fe73acabea1e3",
-  "sourceSha256": "2e02f0126aab73005a04150bce7d6dfb5a54fe528a7226cb1b3fe73acabea1e3",
-  "bytes": 1867792,
-  "sourceSizeBytes": 1867792,
+  "modification": "Adapt approved London two-storey English merchant house to Britain common slot. Retain merchant stall and chimney meshes, original transforms, color atlas and original binary. Rebuild missing UVs on six untextured house primitives with face-corner projection; embed three approved weathered wood maps into wood slots 2–4. Fit common 12-stud depth and 13.2-stud height; ground-center pivot; rotate original merchant stall toward -Z, pending visual confirmation. Preserve triangle order, positions and normals. Historical fit and all native visual/registration checks pending. Second pass: embed color/normal/roughness for ashlar, sloped clay tile and flat lead roof; rotate surface UVs onto roof slopes; preserve stone, stall and chimney triangle topology. Front and roof preview from the exact source. Stall is on glTF -Z frontage; native traversal and Vibe registration approval are separate. Frontage repair: shift only the existing merchant stall 3.6166 studs sideways within the original footprint so the door is no longer physically obscured by the stall in the source view. No mesh edits, collision changes, or Roblox gameplay claims.",
+  "sha256": "1467a9bca629603c7c6dd7b5cbf25fe15fa5f35f1fa2654606854bd459a35739",
+  "sourceSha256": "1467a9bca629603c7c6dd7b5cbf25fe15fa5f35f1fa2654606854bd459a35739",
+  "bytes": 1867796,
+  "sourceSizeBytes": 1867796,
   "triangles": 4970,
   "sceneTriangles": 4970,
   "staticBounds": {
@@ -119,7 +119,7 @@
   "productionVerified": false,
   "validation": "REGISTERED_SOURCE_PERMISSION_SHA256_AND_GLB_HEADER_CHECKED; SOURCE_BINARY_PRESERVED; FACE_CORNER_UV_AND_TRIANGLE_COUNT_CHECKED; APPROVED_WOOD_MAP_SHA256_CHECKED",
   "missingRequiredDetails": [
-    "Source art improved; assess final historical fit and especially playable entrance clearance behind the front merchant stall before clearing hold."
+    "Frontage confirmed clear of the stall in source view. Historical fit, actual doorway operation, Roblox avatar clearance and native collision remain unverified."
   ],
   "materialSourceFiles": [
     {
@@ -245,5 +245,27 @@
       "front": "7de9e32a544a69035992daf17b21c2327b9f6c88636e429f2159d1320717eb05",
       "roof": "5a26b1b4f8d78b3387bcb36e6908524f421679067be60dbe90a4264121d28d81"
     }
+  },
+  "frontageRepair": {
+    "parentSha256": "2e02f0126aab73005a04150bce7d6dfb5a54fe528a7226cb1b3fe73acabea1e3",
+    "sceneAxis": "glTF +X",
+    "stallShiftStuds": 3.6166,
+    "stallXBoundsBefore": [
+      -1.3487,
+      1.2507
+    ],
+    "stallXBoundsAfter": [
+      2.2678,
+      4.8672
+    ],
+    "frontCenterBand": [
+      -1.25,
+      1.25
+    ],
+    "stallOverlapsCenterBand": false,
+    "meshPayloadUnchanged": true,
+    "triangles": 4970,
+    "checkedWith": "Blender glTF reimport and orthographic frontage render",
+    "renderSha256": "26dd27b66ed3935f85143a76218d221a133a4295088adbe3c9faf1ce0d28652c"
   }
 }
