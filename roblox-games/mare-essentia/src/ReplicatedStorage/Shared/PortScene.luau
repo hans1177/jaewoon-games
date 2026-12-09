@@ -683,8 +683,8 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 			-- [원경 언덕] 무채색 기본 플라스틱만 자연 지형 재질로 복원하며 원본 텍스처는 유지한다.
 			if architecture and (importedWhite or importedGray or (distantHills and high - low <= 0.14
 				and (p.Material == Enum.Material.Plastic or p.Material == Enum.Material.SmoothPlastic)))
-				and p.Material ~= Enum.Material.Glass and p.Material ~= Enum.Material.Metal
-				and p.Material ~= Enum.Material.Neon and p.Transparency < 0.95 then
+				and (p.Material == Enum.Material.Plastic or p.Material == Enum.Material.SmoothPlastic)
+				and p.Transparency < 0.95 then
 				local sa = p:FindFirstChildOfClass("SurfaceAppearance")
 				local textured = preserveArchitectureTexture or (p:IsA("MeshPart") and p.TextureID ~= "")
 					or p.MaterialVariant ~= "" or surfaceHasMaps(sa)
@@ -698,12 +698,24 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 					local role = p.Name:lower()
 					local name = (asset .. " " .. p.Name):lower()
 					if architecture then
-						for _, key in { "glass", "windowpane", "glazing", "hinge", "iron", "metal", "latch",
+						for _, key in { "glass", "windowpane", "glazing", "window", "hinge", "iron", "metal", "latch",
 							"awning", "canvas", "cloth", "fabric", "rug", "flag", "banner", "roof", "tile", "gable", "shingle", "wood", "timber",
 							"beam", "door", "frame", "fence", "bench", "cart", "table", "bookcase", "crate", "floor", "stone", "column", "wall", "brick", "plaster",
 							"trunk", "bark", "branch", "stump", "log", "leaf", "leaves", "foliage", "grass", "moss", "rock", "cliff", "sand", "snow" } do
 							if role:find(key, 1, true) then name = role; break end
 						end
+					end
+					-- [복합 건축 원본 보호] 부위를 모르는 수입 메시를 외벽으로 간주하지 않는다.
+					-- 명시적 단일 부품 이름만 자산명으로 복원하고, 복합 주택/시설은 원본을 유지한다.
+					if kind == "Town" and name ~= role then
+						local component = asset:lower():gsub("^kenney_", ""):gsub("^quaternius_", "")
+						local prefix = component:match("^([%a]+)[_-]") or component
+						if not ({ roof = true, wall = true, window = true, door = true, floor = true,
+							beam = true, column = true, fence = true, bench = true, crate = true,
+							brick = true, stone = true, plaster = true, cobblestones = true })[prefix] then
+							continue
+						end
+						name = component
 					end
 					local material, paint = Enum.Material.Brick, wallColor
 					if sandy or mediterranean then material = Enum.Material.Plaster end
@@ -746,6 +758,9 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 						if tint and asset:find("roof", 1, true) and not asset:find("house", 1, true) then
 							paint = paint:Lerp(tint, 0.8)
 						end
+					elseif name:find("window", 1, true) then
+						-- 원본 창 부위가 유리로 명시되지 않았다면 투명 유리로 바꾸지 않는다.
+						material, paint = Enum.Material.Wood, C(67, 56, 45)
 					elseif name:find("wood", 1, true) or name:find("timber", 1, true)
 						or name:find("beam", 1, true) or name:find("door", 1, true)
 						or name:find("frame", 1, true) or name:find("floor", 1, true)
@@ -1131,14 +1146,17 @@ local function uniformMaterial(m, style, surface)
 				and low >= 0.78 and high - low <= 0.14 then
 				local role = p.Name:lower()
 				local selected = mat
-				if not surface then
-					if role:find("roof", 1, true) or role:find("tile", 1, true) then
-						selected = (architecture and architecture.roofMat) or Enum.Material.RoofShingles
-					elseif role:find("beam", 1, true) or role:find("timber", 1, true) or role:find("wood", 1, true) then
-						selected = (architecture and architecture.trimMat) or Enum.Material.WoodPlanks
-					elseif role:find("door", 1, true) or role:find("frame", 1, true) then
-						selected = (architecture and architecture.entryMat) or Enum.Material.WoodPlanks
-					end
+				-- [복합 건축] 실제 부위가 명확할 때만 복원한다. 미확인 부위를 벽돌로 통일하지 않는다.
+				if role:find("glass", 1, true) or role:find("window", 1, true) then
+					continue -- 창은 기존 importedModel의 부위별 복원에 맡긴다.
+				elseif role:find("roof", 1, true) or role:find("tile", 1, true) then
+					selected = (architecture and architecture.roofMat) or Enum.Material.RoofShingles
+				elseif role:find("beam", 1, true) or role:find("timber", 1, true) or role:find("wood", 1, true) then
+					selected = (architecture and architecture.trimMat) or Enum.Material.WoodPlanks
+				elseif role:find("door", 1, true) or role:find("frame", 1, true) then
+					selected = (architecture and architecture.entryMat) or Enum.Material.WoodPlanks
+				elseif not surface and not role:find("wall", 1, true) then
+					continue
 				end
 				p.Material = selected
 			end
