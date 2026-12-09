@@ -657,7 +657,7 @@ class Builder:
      else:shaft,blade_l,blade_t,blade_w=.0165,.0425,.0225,.13
     self.beam([x,y,z],[x-self.L*.018,y-self.B*.29,z+s*self.B*.49],self.B*shaft,'wood')
     endz=z+s*self.B*.49
-    if self.refit and self.id in ('geobukseon','panokseon','sekibune','kobaya'):
+    if self.refit and self.id in ('geobukseon','panokseon','sekibune','kobaya') and not (self.id=='geobukseon' and 'SILHOUETTE_CHANGED' in self.repair_causes):
      # 승인 노의 길이·폭·두께 범위 안에서 날 끝을 좁히고 가장자리를 낮춘다.
      center=np.array([x-self.L*.018,y-self.B*.29,endz+self.B*.025*s])
      half=np.array([self.L*blade_l,self.B*blade_t,self.B*blade_w])*.5
@@ -1212,12 +1212,14 @@ class Builder:
     normal=maps['n'].filter(ImageFilter.GaussianBlur(radius=1.0 if self.mobile else 1.6))
     strength=self.surface_strength*{'wood':.34,'iron':.28,'cloth':.22}[kind]*self.relief_strength
     if self.id=='geobukseon' and kind in ('wood','iron'):strength*=.65
+    if 'HARSH_EDGE_INCREASED' in self.repair_causes:strength*=self.relief_strength
     if self.repair_causes=={'LOW_MEAN_GAIN'}:strength=min(.40,strength*(1.+.08*self.repair_round))
     maps['n']=Image.blend(Image.new('RGB',normal.size,(128,128,255)),normal,strength)
     # 출처 색상으로 함종 팔레트를 덮지 않고 원본 색에 중립 명암만 곱한다.
     luminance=np.asarray(maps['bc'].convert('L').filter(ImageFilter.GaussianBlur(radius=.7)),dtype=float)
     contrast=(.12+.12*self.surface_strength)*self.relief_strength
     if self.id=='geobukseon' and kind in ('wood','iron'):contrast*=.85
+    if 'HARSH_EDGE_INCREASED' in self.repair_causes:contrast*=self.relief_strength
     if self.repair_causes=={'LOW_MEAN_GAIN'}:contrast=min(.30,contrast+.02*self.repair_round)
     neutral=np.clip(248.+(luminance-luminance.mean())*contrast,232.,255.)
     maps['bc']=Image.fromarray(np.rint(neutral).astype(np.uint8),'L').convert('RGB')
@@ -1247,6 +1249,9 @@ class Builder:
     elif mat=='olive' and (role=='armor' or (self.id=='geobukseon' and role=='deck')):metallic,roughness=.42+.12*self.surface_strength,.82-.08*self.surface_strength
    if self.repair_round and {'HARSH_EDGE_INCREASED','VIEW_QUALITY_LOSS'} & self.repair_causes and metallic>0:
     metallic*=self.relief_strength;roughness=min(.95,roughness+.055*self.repair_round)
+   if self.refit and 'BRIGHT_AREA_INCREASED' in self.repair_causes and self.form=='reed':
+    # 갈대/섬유 표면의 반사광을 줄이고 금속 재질로 대체하지 않는다.
+    if mat in ('reed','reed2','rope','rig','pale','wood','deck','decklight'):metallic,roughness=0.,.98
    # 판재 방향은 선체 길이축, 갑판은 수평면. 갈대·돛·금속·밧줄에는 목재 맵을 사용하지 않는다.
    # 도장된 외판도 원본 색을 유지하는 목재 표면이다. 검은 함포/장갑은 별도 금속 분기.
    painted_hull=role=='hull' and mat in ('black','red','red2','vermillion','blue','blue2','teal','ghostdark')
@@ -1302,6 +1307,7 @@ class Builder:
      if self.repair_round:
       if 'DARK_AREA_INCREASED' in self.repair_causes:rgb+=np.maximum(0.,112.-rgb)*(.09*self.repair_round)
       if 'BRIGHT_AREA_INCREASED' in self.repair_causes:rgb-=np.maximum(0.,rgb-175.)*(.12*self.repair_round)
+      if 'BRIGHT_AREA_INCREASED' in self.repair_causes and self.form=='reed' and mat in ('reed','reed2','pale','wood','deck','decklight'):rgb*=1.-.045*self.repair_round
       if 'COLOR_DRIFT' in self.repair_causes:rgb+=(np.asarray(color[:3],dtype=float)-rgb)*(.18*self.repair_round)
       if 'HARSH_EDGE_INCREASED' in self.repair_causes and mat in ('seam','rig','rope','sailshade'):rgb+=(np.asarray(PALETTE['wood' if mat!='sailshade' else 'sail'][:3],dtype=float)-rgb)*(.07*self.repair_round)
      color=[*np.clip(np.rint(rgb),0,255).astype(int).tolist(),color[3]]
