@@ -676,6 +676,28 @@ test('current all-platform CC0 policy reaches game workers on Web Roblox and Uni
  }
 });
 
+test('project original production planning follows only the activated central exception and retains runtime gates',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'original-production-handoff-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ fs.mkdirSync(path.join(root,'company-learning'),{recursive:true});
+ const policy=JSON.parse(JSON.stringify(central));
+ const original={status:'ACTIVE',activationAllowed:true,requestedIndependentOriginalProductionAllowed:true,
+  requestedScope:'ALL_ASSET_CATEGORIES_ALL_GAMES_AND_SHARED_LIBRARIES',sourceClass:'VERIFIED_PROJECT_ORIGINAL',
+  externalAssetCc0RequirementsPreserved:true,practiceArtifactsRemainNonProduction:true,primitiveOrLowQualitySubstitutesForbidden:true,
+  freeProductionOnly:true,existingProductionAndRegistrationPipelineOnly:true,noPolicyOrRuntimeBypass:true,
+  requiredEvidence:['ORIGINAL_AND_DERIVED_SHA256','EXISTING_SECURITY_AND_CATEGORY_SPECIFIC_QA']};
+ for(const [exception,expected] of [[{...original,status:'PROPOSED_PENDING_EXISTING_POLICY_REVIEW_AND_EXECUTABLE_CONSUMER_SYNC',activationAllowed:false},false],[original,true],[{...original,externalAssetCc0RequirementsPreserved:false},false],[{...original,practiceArtifactsRemainNonProduction:false},false]]){
+  policy.ownerCanonicalRules.rule5.ownerOriginalProductionException=exception;
+  fs.writeFileSync(path.join(root,'company-learning/platform-release-roadmap.json'),JSON.stringify(policy));
+  for(const target of ['web','roblox','unity']){
+   const plan=buildVibeAssetProductionPlan({repoRoot:root,target,manifest:{assets:[]},task:{gameId:'demo',releaseState:'release-confirmed',goal:'기존 그래픽 보강'}});
+   assert.equal(plan.libraryCc0Replacement.originalProductionAllowed,expected);
+   assert.equal(plan.libraryCc0Replacement.runtimeVerified,false);
+   assert.equal(assetProductionGuidance(plan).includes('[ALL PLATFORM VERIFIED ORIGINAL PRODUCTION]'),expected);
+   assert.equal(assetProductionGuidance(plan).includes('[ALL PLATFORM LIBRARY CC0 REPLACEMENT]'),!expected);
+  }
+ }
+});
+
 test('external native customization rejects non-CC0 game assets despite company runtime approval',()=>{
  const base={family:'CHARACTER',sourceHash:'a'.repeat(64),path:'assets/source.glb',verifiedCompanyReusable:true,
   downloaded:true,sourceUrl:'https://kenney.nl/assets/characters',licenseEvidenceUrl:'https://kenney.nl/assets/characters'};
