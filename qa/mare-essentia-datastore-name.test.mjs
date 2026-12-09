@@ -6701,3 +6701,17 @@ test('늦게 도착한 시장·창고·공방 등록 원본은 기존 공공건�
  assert.match(scope,/GetAttributeChangedSignal\("MareAssetsSettled"\):Connect\(refreshSettledCivic\)/);
  assert.match(scope,/folder.Destroying:Once\(function\(\) civicAssetsConn:Disconnect\(\) end\)\s+refreshSettledCivic\(\)/);
 });
+
+
+test('대표 건물은 동일 항구 승인 단계만 사용하고 완성본 미입고를 기록한다', () => {
+ const source=read('ReplicatedStorage/Shared/PortScene.luau');
+ const block=source.split('local expectedLandmark = ')[1].split('if not list and not european then return end')[0];
+ assert.match(source,/if sceneLevel < 2 then\s+folder:SetAttribute\("CityPortSceneryPlacedCount", 0\)\s+return/);
+ assert.match(block,/for _, candidateStage in \{ stageName, if stageName == "full" then "base" else nil \} do/);
+ assert.match(block,/local landmarkAsset = info.portId \.\. "_landmark_" \.\. candidateStage/);
+ assert.match(block,/if not AssetIds\["Town\/" \.\. landmarkAsset\] then continue end/);
+ assert.match(block,/landmark and landmark:FindFirstChildWhichIsA\("BasePart", true\)/);
+ assert.match(block,/CityPortAppliedLandmarkStage", candidateStage/);
+ assert.match(block,/candidateStage ~= stageName then folder:SetAttribute\("CityPortMissingLandmark", expectedLandmark\)/);
+ assert.doesNotMatch(block,/cultureSlot/);
+});

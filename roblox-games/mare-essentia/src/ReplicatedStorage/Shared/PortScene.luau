@@ -4483,22 +4483,27 @@ local function placeSignature(folder, info)
 		folder:SetAttribute("CityPortSceneryPlacedCount", 0)
 		return
 	end
-	if sceneLevel >= 2 then
-		local stageName = if sceneLevel >= 4 then "full" else "base"
-		local landmarkAsset = info.portId .. "_landmark_" .. stageName
-		if AssetIds["Town/" .. landmarkAsset] then
-			local landmark = importedModel(folder, "Town", landmarkAsset, signatureCenter,
-				if sceneLevel >= 4 then 40 else 28, true)
-			if landmark then
-				landmark.Name = "RegionalLandmarkOriginal"
-				landmark:SetAttribute("PortOriginalLandmark", landmarkAsset)
-				landmark:SetAttribute("BuildAuthority", "VISUAL_ONLY")
-				folder:SetAttribute("CityPortOriginalLandmarkPlaced", true)
-				return
-			end
+	local stageName = if sceneLevel >= 4 then "full" else "base"
+	local expectedLandmark = info.portId .. "_landmark_" .. stageName
+	-- 완성본이 미입고면 해당 항구의 승인된 기초형을 유지한다. 다른 항구의 원본은 참조하지 않는다.
+	for _, candidateStage in { stageName, if stageName == "full" then "base" else nil } do
+		local landmarkAsset = info.portId .. "_landmark_" .. candidateStage
+		if not AssetIds["Town/" .. landmarkAsset] then continue end
+		local landmark = importedModel(folder, "Town", landmarkAsset, signatureCenter,
+			if candidateStage == "full" then 40 else 28, true)
+		if landmark and landmark:FindFirstChildWhichIsA("BasePart", true) then
+			landmark.Name = "RegionalLandmarkOriginal"
+			landmark:SetAttribute("PortOriginalLandmark", landmarkAsset)
+			landmark:SetAttribute("BuildAuthority", "VISUAL_ONLY")
+			folder:SetAttribute("CityPortOriginalLandmarkPlaced", true)
+			folder:SetAttribute("CityPortAppliedLandmarkStage", candidateStage)
+			folder:SetAttribute("CityPortSceneryPlacedCount", 1)
+			if identity and candidateStage ~= stageName then folder:SetAttribute("CityPortMissingLandmark", expectedLandmark) end
+			return
 		end
-		if identity then folder:SetAttribute("CityPortMissingLandmark", landmarkAsset) end
+		if landmark then landmark:Destroy() end
 	end
+	if identity then folder:SetAttribute("CityPortMissingLandmark", expectedLandmark) end
 	if not list and not european then return end
 	-- 베네치아의 원경은 항구에서만 보강한다. 지상전이 참조하는 공용 목록은 그대로 둔다.
 	if info.portId == "venice" and list and sceneLevel >= 3 then
