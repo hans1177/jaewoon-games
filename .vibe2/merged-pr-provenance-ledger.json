@@ -483904,11 +483904,145 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_44a0b94217726a396e47a1f6",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17964",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "983fd65b8ed936d4d55518d7fb40b5f60dd582cf",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17964,
+        "baseBranch": "main",
+        "headBranch": "work/mare-britain-flour-mill-20261209",
+        "baseSha": "983fd65b8ed936d4d55518d7fb40b5f60dd582cf",
+        "headSha": "543a69d0627806b6568a8d1b6b56586faae872e1",
+        "mergeCommitSha": "89ea7b17b91287d8385673b5b94a27bbac3a524d",
+        "mergedAt": "2026-12-09T15:07:03Z",
+        "authorLogin": "hans1177",
+        "titleHash": "998dbf4935efbadf670aa1cc2c1b83e859ceae362eb4496325de75d48e9f4291",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "work/mare-britain-flour-mill-20261209",
+        "candidateSha": "543a69d0627806b6568a8d1b6b56586faae872e1"
+      },
+      "changeStats": {
+        "changedFileCount": 13,
+        "codingRelevantFileCount": 7,
+        "addedLineCount": 802,
+        "deletedLineCount": 23,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_bld_market_stalls.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_bld_market_stalls.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_bld_mill.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_bld_mill.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_bld_well.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_bld_well.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_plaza_center.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_plaza_center.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_street_lamp.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_street_lamp.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/venice_landmark_full.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/venice_landmark_full.glb.license.json"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_bld_market_stalls.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_bld_mill.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_bld_well.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_plaza_center.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/britain_street_lamp.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/venice_landmark_full.glb.license.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17964",
+        "merge-commit:89ea7b17b91287d8385673b5b94a27bbac3a524d",
+        "base-main:983fd65b8ed936d4d55518d7fb40b5f60dd582cf"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3681
+    "total": 3682
   }
 }
