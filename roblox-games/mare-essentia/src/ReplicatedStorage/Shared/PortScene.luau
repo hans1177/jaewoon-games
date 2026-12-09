@@ -14028,7 +14028,7 @@ function PortScene.build(info, onFacility)
 					end
 				end)
 			end
-			local outfitConn = people.ChildAdded:Connect(function(asset)
+			local function onWearableModel(asset)
 				if not asset:IsA("Model") or not AssetIds["People/" .. asset.Name] then return end
 				-- [기존 무료 장신구 지연 입고] cc0_ 모델도 이미 준비된 주민의 기존 착용 함수를 갱신한다.
 				local wearable = string.sub(asset.Name, 1, 5) == "hair_"
@@ -14037,6 +14037,14 @@ function PortScene.build(info, onFacility)
 				if not (wearable or string.find(asset.Name, "peasant", 1, true)
 					or string.find(asset.Name, "ranger", 1, true)) then return end
 				refreshOutfits(wearable)
+			end
+			local outfitConn = people.ChildAdded:Connect(onWearableModel)
+			-- 복장이 먼저 복제되고 실제 메시가 뒤에 도착하는 경우도 같은 배치로 다시 착용한다.
+			local outfitMeshConn = people.DescendantAdded:Connect(function(piece)
+				if not piece:IsA("BasePart") then return end
+				local asset = piece.Parent
+				while asset and asset.Parent ~= people do asset = asset.Parent end
+				if asset then onWearableModel(asset) end
 			end)
 			-- [직업용 장비] Cargo·Relics 원본이 늦게 도착해도 기존 주민에게 다시 장착한다.
 			local gearConns = {}
@@ -14057,6 +14065,7 @@ function PortScene.build(info, onFacility)
 				if outfitThread and coroutine.status(outfitThread) == "suspended" then task.cancel(outfitThread) end
 				outfitThread = nil
 				outfitConn:Disconnect()
+				outfitMeshConn:Disconnect()
 				readyConn:Disconnect()
 				for _, conn in gearConns do conn:Disconnect() end
 			end)
