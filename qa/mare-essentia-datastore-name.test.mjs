@@ -6352,3 +6352,18 @@ test('선박 검수는 검증된 개발 검사 조건 변경만 제외한다',{s
     }
   }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+// [복합 건축 원본 보호] 부위 미식별 원본에 벽돌을 강제하는 경로의 재발 방지.
+test('Mare compound building material recovery preserves ambiguous and explicit source surfaces',()=>{
+  const source=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau','utf8');
+  const importer=source.slice(source.indexOf('local function importedModel('),source.indexOf('-- 등불:'));
+  const recovery=importer.slice(importer.indexOf('-- [원경 언덕] 무채색 기본 플라스틱만'));
+  assert.match(recovery,/and \(p\.Material == Enum\.Material\.Plastic or p\.Material == Enum\.Material\.SmoothPlastic\)\s+and p\.Transparency < 0\.95 then/);
+  assert.ok(recovery.indexOf('if kind == "Town" and name ~= role then')>=0);
+  assert.ok(recovery.indexOf('if kind == "Town" and name ~= role then')<recovery.indexOf('local material, paint = Enum.Material.Brick, wallColor'));
+  assert.match(recovery,/\}\)\[prefix\] then\s+continue\s+end/);
+  assert.match(recovery,/elseif name:find\("window", 1, true\) then/);
+  const uniform=source.slice(source.indexOf('local function uniformMaterial('),source.indexOf('local vacancyRate'));
+  assert.match(uniform,/elseif not surface and not role:find\("wall", 1, true\) then\s+continue/);
+  assert.match(uniform,/if role:find\("glass", 1, true\) or role:find\("window", 1, true\) then\s+continue/);
+});
