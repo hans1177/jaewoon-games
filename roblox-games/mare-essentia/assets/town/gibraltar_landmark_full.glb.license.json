@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "license": "CC0-1.0",
+  "author": "Quaternius",
+  "source": "https://opengameart.org/content/lowpoly-medieval-buildings",
+  "sourcePage": "https://opengameart.org/content/lowpoly-medieval-buildings",
+  "commercialUseAllowed": true,
+  "redistributionAllowed": true,
+  "derived": true,
+  "assetType": "Model",
+  "targetAssetKey": "Town/gibraltar_landmark_full",
+  "gridStage": 4,
+  "sourceRevision": "0a40a19c885953260dd9249e75d32356238288de",
+  "sourceModelingMethod": "Blender mesh derivation from four registered CC0 donors",
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/quaternius_lg_sq_tower_brick.glb",
+      "sha256": "f305df44069167d45d39a514b38f70d8e159efac970ad9799040ad9d718368b4",
+      "gitBlobSha1": "a3d0bc389d7635528e97bb5b5c817d879d1c8294",
+      "assetId": "113039866052956",
+      "universeUsePermissionVerified": true,
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "author": "Quaternius",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/quaternius_wall_bricks.glb",
+      "sha256": "d3839af65dcca6e457da620998cfc80ea0d5b3d690045f3d27cf60bcdda11d7b",
+      "gitBlobSha1": "03dc442cdc6a109611d1252265690a929af83efd",
+      "assetId": "87968906388569",
+      "universeUsePermissionVerified": true,
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "author": "Quaternius",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/quaternius_wall_entrance_bricks.glb",
+      "sha256": "0ce7b82bf50efa6dc324ba0ad1c3b076099973452cca7ecb6b0d685ced2c44bd",
+      "gitBlobSha1": "5e8216e3bd5ab6d1e508930db47367dd8d73545d",
+      "assetId": "130336326154995",
+      "universeUsePermissionVerified": true,
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "author": "Quaternius",
+      "license": "CC0-1.0"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/quaternius_window_square.glb",
+      "sha256": "102b569d5d57823551f5c9fb92a9d2a2ad1f71518f2400f2441d6c14e5970839",
+      "gitBlobSha1": "82f223c907652456726082f7952f5adc75504e61",
+      "assetId": "79955552022470",
+      "universeUsePermissionVerified": true,
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "author": "Quaternius",
+      "license": "CC0-1.0"
+    }
+  ],
+  "modification": "A tapered square keep over stepped curtain walls and a walk-through lower arch. Re-sized and reworked geometry and UVs, new attached ashlar accents and slit stones, courtyard stairs, and embedded limestone base color, normal and roughness maps.",
+  "sourceSha256": "23f57140b0d6c6c35aff076bbeec3f56113fa1a1e5450f076caeb6ee9b8863d4",
+  "sha256": "23f57140b0d6c6c35aff076bbeec3f56113fa1a1e5450f076caeb6ee9b8863d4",
+  "sourceGitBlobSha1": "315d6101c8ef73280df5c1b0b92231b5cea35bff",
+  "bytes": 540668,
+  "sourceSizeBytes": 540668,
+  "triangles": 3972,
+  "meshBatches": 51,
+  "modelUnits": "Roblox studs",
+  "facing": "glTF -Z",
+  "pivotBlender": [
+    0,
+    0,
+    0
+  ],
+  "productionVerified": true,
+  "registrationApproved": false,
+  "visualQualityApproved": true,
+  "historicalFitVerified": true,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "robloxPublishedVerified": false,
+  "registrationStatus": "PENDING_CANONICAL_VISUAL_REVIEW_AND_REGISTRATION",
+  "historicalReferences": [
+    "https://www.gibraltar.gov.gi/heritage/moorish-castle"
+  ],
+  "historicalScope": "Game interpretation of Gibraltar's Moorish Castle, not a measured reconstruction.",
+  "localEvidence": {
+    "canonicalAssetSlot": "roblox-games/mare-essentia/docs/ports/gibraltar.md#L609-L613",
+    "dimensionsGltfXYZ": [
+      38.75,
+      26.94,
+      28.85
+    ],
+    "triangleLimit": 25000,
+    "roundTrip": "Blender reimport",
+    "renderMode": "Blender Workbench textured (not Roblox Studio)",
+    "passageRays": {
+      "sampled": 36,
+      "blocked": 0
+    },
+    "pbrMaps": [
+      "baseColor",
+      "normal",
+      "roughness"
+    ],
+    "renders": {
+      "street": "da5c5e36e50dac27699c79a8958bf00babf5f0bb7dc1f1a5c21f10ba14d437b4",
+      "oblique": "6d3b08f0d0c8fee1089aff0489a5025762cc6c8ede63573257cac0ba38f2cb9e",
+      "rear": "ce7955d3413a9d7327c34106141c89bb047e8e5a0518068277188eb9cfd42b96"
+    }
+  },
+  "reviewedSha256": "23f57140b0d6c6c35aff076bbeec3f56113fa1a1e5450f076caeb6ee9b8863d4",
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "derivedPortModel": true,
+    "targetAssetKey": "Town/gibraltar_landmark_full",
+    "sourceSha256": "23f57140b0d6c6c35aff076bbeec3f56113fa1a1e5450f076caeb6ee9b8863d4",
+    "sourceRevision": "f03b9ce7367cae16b147c13767335032f65f0c2c",
+    "sourceProofSha256": "b28b1c3ccb5fe2e8343b8a54f4b43167a471aaeb0d498ff9bf0434c98e07da76",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/gibraltar.md",
+    "portBriefSha256": "a8431f0272c647bf5c897f2c38d21176e2398bf0ca97379402e1b1a5a2007fc0",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "b208ca3066cb49276d644ca080a564bd540f5dfe77fe26b36f6438325f8b03d1",
+      "069d02fd20ff7a5927ca33cea7b6ad9b0870ac80dcc25085ee5baaaef4262791",
+      "d9490a594c15c2e47d2e024cf514f29e5095a262f6dff5db9d55271719c7a22a"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}
