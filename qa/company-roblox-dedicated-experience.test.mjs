@@ -719,6 +719,9 @@ test('Mare scheduled verified asset registration dispatches existing publisher o
   assert.doesNotMatch(publisher,/^  workflow_run:/m); // 등록 후 중복 게시 트리거 금지
   assert.match(publisher,/^  workflow_dispatch:/m);
   assert.match(publisher,/^  push:/m);
+  // 공용 게시기 변경도 최신 main의 기존 마레 게시 경로를 실행해야 한다.
+  const pushPaths=publisher.split(/^  push:/m)[1].split(/^  workflow_dispatch:/m)[0];
+  assert.match(pushPaths,/^      - 'tools\/company-roblox-dedicated-experience\.mjs'$/m);
   assert.equal(workflow.split('gh workflow run owner-mare-essentia-direct-publish.yml').length - 1, 1);
   assert.match(publisher,/cancel-in-progress: false/);
   assert.ok(workflow.includes("MARE_MODELS_ONLY: ${{ github.event_name == 'schedule' || inputs.scheduled_recovery == true }}"));
