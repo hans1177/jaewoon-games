@@ -3555,6 +3555,46 @@ do
 		check("old save skips intro", S.Intro.step(S.State.sanitize(old)) == "done")
 	end
 
+	-- 화가의 국가별 개별 원화: 등록된 것만 우선하고 기존 저장 토큰을 유지한다.
+	do
+		local images = {
+			["Portraits/hero_england"] = 101,
+			["Portraits/hero_england_alt1"] = 102,
+			["Portraits/hero_england_alt2"] = 103,
+			["Portraits/hero_france_alt1"] = 104,
+		}
+		local sp = D.Specialties
+		local legacy = { "cp:north_atlantic:0", "cp:north_atlantic:1", "cp:north_atlantic:2", "cp:north_atlantic:3" }
+		local function results()
+			return table.concat(sp.captainPortraitChoices(images, "england", legacy), ",")
+		end
+		check("painter prefers three registered portraits", results() == "hero:england,hero:england:alt1,hero:england:alt2")
+		images["Portraits/hero_england_alt2"] = nil
+		check("painter fills one missing slot from atlas", results() == "hero:england,hero:england:alt1,cp:north_atlantic:0")
+		images["Portraits/hero_england_alt1"] = images["Portraits/hero_england"]
+		check("painter never offers a duplicate image", results() == "hero:england,cp:north_atlantic:0,cp:north_atlantic:1")
+		images["Portraits/hero_england"] = nil
+		images["Portraits/hero_england_alt1"] = 0
+		check("painter falls back to three atlas portraits", results() == "cp:north_atlantic:0,cp:north_atlantic:1,cp:north_atlantic:2")
+		images["Portraits/hero_england_alt1"] = 102
+		local Painter = require("./Services/Intro")({ Ports = D.Ports, Specialties = sp, AssetIds = images }, {})
+		local s = newState("england")
+		s.intro = { name = true, companion = true, portrait = false }
+		local api = Painter.handlers
+		check("painter rejects cross-nation variant", not api.IntroPortrait(s, { portrait = "hero:france:alt1" }))
+		check("painter rejects unregistered variant", not api.IntroPortrait(s, { portrait = "hero:england:alt2" }))
+		check("painter rejects malformed variant", not api.IntroPortrait(s, { portrait = "hero:england:alt3" }))
+		check("invalid painter choices do not advance intro", Painter.step(s) == "portrait")
+		check("painter accepts registered variant", api.IntroPortrait(s, { portrait = "hero:england:alt1" }))
+		local rt = S.State.sanitize(S.State.serialize(s))
+		check("painter variant roundtrips without migration", rt.captain.portrait == "hero:england:alt1" and rt.intro.portrait)
+		for _, old in { "hero:england", "npc:london:3", "cp:north_atlantic:17" } do
+			local saved = newState("england")
+			saved.intro = { name = true, companion = true, portrait = false }
+			check("old portrait token accepted: " .. old, api.IntroPortrait(saved, { portrait = old }))
+		end
+	end
+
 	-- 발견 확률이 실제로 오르는지 (식물학자가 식물 카드 탐험에서 더 자주 발견)
 	local function hits(spec)
 		local n = 0

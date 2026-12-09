@@ -34,6 +34,7 @@ local D = {
 	CardBook = require(Shared:WaitForChild("CardBook")),
 	Bosses = require(Shared:WaitForChild("Bosses")),
 	Specialties = require(Shared:WaitForChild("Specialties")),
+	AssetIds = require(Shared:WaitForChild("AssetIds")),
 	CompanionTalk = require(Shared:WaitForChild("CompanionTalk")),
 	Narrative = require(Shared:WaitForChild("Narrative")),
 	Gear = require(Shared:WaitForChild("Gear")),
@@ -125,12 +126,14 @@ local function applyCaptainAppearance(player, character)
 	local chest, waist, head = character:FindFirstChild("UpperTorso"), character:FindFirstChild("LowerTorso"), character:FindFirstChild("Head")
 	if not human or human.RigType ~= Enum.HumanoidRigType.R15 or not chest or not waist or not head then return end
 	if old then old:Destroy() end
-	-- 기존 초상화 세 가지 형식 cp:시트:칸 / hero:국가 / npc:항구:칸.
+	-- 기존 시트·항구·국가 키와 신규 국가별 선택 초상의 문화권을 보존한다.
 	local sheet, index = portrait:match("^cp:([%w_]+):(%d+)$")
 	if not sheet then
-		local nation = portrait:match("^hero:([%w_]+)$")
+		local variantNation, variant = D.Specialties.parseCaptainVariant(portrait)
+		local nation = variantNation or portrait:match("^hero:([%w_]+)$")
 		if nation then
 			sheet = CAPTAIN_REGION[nation]
+			if variant then index = string.sub(variant, -1) end
 		else
 			local port = portrait:match("^npc:([%w_]+):%d$")
 			local where = port and D.Ports.Ports[port]

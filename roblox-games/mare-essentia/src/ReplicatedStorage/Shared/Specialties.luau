@@ -353,6 +353,40 @@ local PortraitSheets = {
 	faith_christian = 20, faith_buddhist = 20, faith_indian_ocean = 10,
 	africa = 20, americas = 20, atlantic = 20, indian = 20, pacific = 20,
 }
+-- 화가 초상 토큰과 실제 등록 자산 키를 서버·클라이언트가 함께 사용한다.
+local function parseCaptainVariant(value: string): (string?, string?)
+	return string.match(value, "^hero:([%w_]+):(alt[12])$")
+end
+
+local function registeredCaptainPortrait(assetIds: { [string]: number }, nation: string, variant: string?): number?
+	if variant ~= nil and variant ~= "alt1" and variant ~= "alt2" then return nil end
+	local asset = assetIds["Portraits/hero_" .. nation .. (if variant then "_" .. variant else "")]
+	-- 등록표에 실제 번호가 있는 원화만 선택지와 서버 저장 요청에 사용한다.
+	if type(asset) == "number" and asset > 0 and asset < math.huge and asset % 1 == 0 then return asset end
+	return nil
+end
+
+local function captainPortraitChoices(assetIds: { [string]: number }, nation: string, atlasFallback: { string }): { string }
+	local out: { string } = {}
+	local usedIds: { [number]: boolean } = {}
+	local function add(key: string, asset: number?)
+		if asset and not usedIds[asset] then
+			usedIds[asset] = true
+			table.insert(out, key)
+		end
+	end
+	local token = "hero:" .. nation
+	add(token, registeredCaptainPortrait(assetIds, nation))
+	add(token .. ":alt1", registeredCaptainPortrait(assetIds, nation, "alt1"))
+	add(token .. ":alt2", registeredCaptainPortrait(assetIds, nation, "alt2"))
+	-- 원화 등록 전에도 기존 동료와 겹치지 않게 배정한 시트 칸을 사용한다.
+	for _, fallback in atlasFallback do
+		if #out >= 3 then break end
+		if not table.find(out, fallback) then table.insert(out, fallback) end
+	end
+	return out
+end
+
 -- 해역(Regions)별로 어울리는 시트
 local RegionSheets = {
 	north_sea = "north_atlantic", atlantic_europe = "north_atlantic", mediterranean = "mediterranean",
@@ -457,6 +491,9 @@ return {
 	Powers = Powers, PowerName = PowerName, CountryPower = CountryPower, NationPower = NationPower, Wars = Wars, WarGoods = WarGoods,
 	Voyagers = Voyagers, VoyagerById = VoyagerById,
 	PortraitSheets = PortraitSheets,
+	parseCaptainVariant = parseCaptainVariant,
+	registeredCaptainPortrait = registeredCaptainPortrait,
+	captainPortraitChoices = captainPortraitChoices,
 	RegionSheets = RegionSheets,
 	Origins = Origins,
 	OriginById = OriginById,

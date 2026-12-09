@@ -25359,7 +25359,8 @@ end
 			end
 		end
 	end
-	-- value: "hero:국가" | "npc:항구:칸" → 이미지, 오프셋, 크기
+	local portraitData = require(Shared:WaitForChild("Specialties"))
+	-- 새 "hero:국가:alt1|alt2"와 기존 시트·국가·항구 토큰 → 이미지, 오프셋, 크기
 	function H.capPortraitAsset(value)
 		if type(value) ~= "string" then
 			return nil
@@ -25374,6 +25375,13 @@ end
 			-- 큰 시트는 로블록스가 1024 이하로 줄여 쓰므로 칸 좌표도 같은 비율로 줄인다
 			local k = sheetK("companions_" .. sheet)
 			return atlas, Vector2.new(c % 5 * 256 * k, math.floor(c / 5) * 336 * k), Vector2.new(256 * k, 336 * k)
+		end
+		local variantNation, variant = portraitData.parseCaptainVariant(value)
+		if variantNation and PortData.Nations[variantNation] then
+			local own = portraitData.registeredCaptainPortrait(AssetIds, variantNation, variant)
+			if own then return own, Vector2.zero, Vector2.zero end
+			-- 나중에 등록이 취소되어도 저장 토큰은 바꾸지 않고 같은 나라의 기본 초상을 쓴다.
+			return H.heroPortraitAsset(variantNation)
 		end
 		local nation = string.match(value, "^hero:([%w_]+)$")
 		if nation then
@@ -25395,7 +25403,7 @@ end
 		im.BackgroundColor3 = Color3.fromRGB(30, 42, 62)
 		im.BackgroundTransparency = if paper then 1 else 0
 		im.BorderSizePixel = 0
-		im.ScaleType = Enum.ScaleType.Crop
+		im.ScaleType = if size == Vector2.zero then Enum.ScaleType.Fit else Enum.ScaleType.Crop
 		im.Image = "rbxassetid://" .. tostring(atlas)
 		im.ImageRectOffset = off
 		im.ImageRectSize = size
@@ -25974,25 +25982,25 @@ end
 	end
 
 	local function nationPortraits()
-		local out = {}
 		local nid = nil
 		for id, n in PortData.Nations do
 			if n.name == view.player.nation then
 				nid = id
+				break
 			end
 		end
-		if nid and AssetIds["Portraits/hero_" .. nid] then
-			table.insert(out, "hero:" .. nid)
+		if nid then
+			local choices = portraitData.captainPortraitChoices(AssetIds, nid, H.captainChoices[nid] or {})
+			if #choices > 0 then return choices end
+			if H.heroPortraitAsset(nid) then return { "hero:" .. nid } end
 		end
-		for _, v in H.captainChoices[nid or ""] or {} do
-			table.insert(out, v)
+		-- 비어있는 버튼을 만들지 않는다. 구형 세션에서 나라를 찾지 못하면 표시할 수 있는 시트만 사용한다.
+		local out = {}
+		for id in PortData.Nations do
+			if H.heroPortraitAsset(id) then table.insert(out, "hero:" .. id) end
 		end
-		if #out == 0 then
-			for id in PortData.Nations do
-				table.insert(out, "hero:" .. id)
-			end
-			table.sort(out)
-		end
+		table.sort(out)
+		while #out > 3 do table.remove(out) end
 		return out
 	end
 
