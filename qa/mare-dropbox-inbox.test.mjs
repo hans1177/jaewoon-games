@@ -490,6 +490,28 @@ test('검수 대기 경관은 전송만 허용하며 기존 실제 등록 검수
 });
 
 
+test('공용 건축 등록 범위는 기존 두 정본과 승인 증빙만 따른다',async()=>{
+  const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  const registrar=fs.readFileSync('tools/devloop/register_asset.py','utf8');
+  const start=uploader.indexOf('const commonCultureRoster =');
+  const end=uploader.indexOf('if (!portAssetNames.size)',start);
+  assert.ok(start>=0&&end>start);
+  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+  const run=new AsyncFunction('ROOT','fs','portAssetNames',uploader.slice(start,end)+'return commonTownNames;');
+  const names=new Set(['london_house_1']);
+  const common=await run('roblox-games/mare-essentia',fs.promises,names);
+  assert.equal(common.size,176);
+  assert.equal([...common].filter(n=>n.startsWith('iberia_')).length,8);
+  assert.ok(!common.has('iberia_landmark_full')&&!common.has('unknown_house_1'));
+  assert.ok(names.has('london_house_1')&&names.has('iberia_bld_well'));
+  assert.ok(registrar.includes('port_names.update(common_names)'));
+  assert.ok(registrar.includes('receipt.get("targetAssetKey") != "Town/" + fn[:-4]'));
+  assert.ok(wf.includes("port_names.update(culture + '_' + slot for culture in cultures for slot in town_slots)"));
+  assert.ok(py.includes('or not brief_has_target'));
+  assert.ok(uploader.includes('commonTownNames.has(row.name)'));
+  assert.ok(uploader.includes('!briefHasTarget'));
+});
+
 test('직접 제작 항구 모델은 기존 장면 검수의 정확한 승인 증빙으로만 승격한다',()=>{
   const wanted=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
   const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
