@@ -447,13 +447,20 @@ local RESTRICTED_CARGO_ICON = {
 	wine = { "Cargo", "barrel", Color3.fromRGB(112, 45, 64) }, -- 와인: 자주색
 	rum = { "Cargo", "barrel", Color3.fromRGB(96, 56, 39) }, -- 럼주: 진갈색
 }
-for id in PortData.Goods do
-	local neutral = RESTRICTED_CARGO_ICON[id]
-	if neutral then
-		-- 기존 허가된 메시가 보이지 않으면 제한 품목 전용 이미지 대신 일반 교역 표시를 유지한다.
-		GOOD_ICON[id] = if AssetIds[neutral[1] .. "/" .. neutral[2]] then neutral else { "Menu", "trade" }
-	else
-		GOOD_ICON[id] = { "Goods", id }
+-- 브랜드와 가공품도 같은 표현 규칙을 상속한다. 별도의 상품 그림은 조회하지 않는다.
+do
+	local chains = require(Shared:WaitForChild("ProductionChains"))
+	local bases = {
+		p_beer = "beer", p_aged_beer = "beer", p_wine = "wine", p_vintage_wine = "wine",
+		p_sake = "sake", p_sugar_rum = "rum",
+	}
+	for id, base in bases do
+		RESTRICTED_CARGO_ICON[id] = RESTRICTED_CARGO_ICON[base]
+	end
+	for id, brand in chains.BrandById do
+		local recipe = chains.ById[brand.recipe]
+		local neutral = recipe and RESTRICTED_CARGO_ICON[chains.goodId(recipe)]
+		if neutral then RESTRICTED_CARGO_ICON[id] = neutral end
 	end
 end
 -- 승인된 그림이 없는 상품 중, 같은 물건의 3D 모델이 있는 것은 그것을 쓴다
@@ -479,34 +486,24 @@ for id, spec in {
 } do
 	GOOD_ICON[id] = spec
 end
--- 술 가공품도 원료 술과 같은 중립 나무통 표현 (표현 제한 규칙 유지)
-for pid, base in { p_beer = "beer", p_wine = "wine", p_sake = "sake", p_sugar_rum = "rum" } do
-	local neutral = RESTRICTED_CARGO_ICON[base]
-	if neutral and AssetIds[neutral[1] .. "/" .. neutral[2]] then
-		GOOD_ICON[pid] = neutral
+-- 거래 목록·상세·백과는 같은 그림 또는 같은 중립 메시를 선택한다.
+function H.tradeGoodVisual(id)
+	local neutral = RESTRICTED_CARGO_ICON[id]
+	if neutral then
+		return if AssetIds[neutral[1] .. "/" .. neutral[2]] then neutral else { "Menu", "trade" }
 	end
+	if AssetIds["Goods/" .. id] then return { "Goods", id } end
+	local cargo = GOOD_ICON[id]
+	if cargo and AssetIds[cargo[1] .. "/" .. cargo[2]] then return cargo end
+	return { "Menu", "trade" }
 end
--- [3D 교역품] 승인된 원본 Cargo 메시가 실제 상품과 일치할 때만 상세 아이콘에 재사용한다.
--- 교역품 목록과 상세 화면은 동일한 승인 3D 모델을 사용한다.
-for goodsId, cargoAsset in {
-	cheese = "cheese", cloth = "textiles-a", coffee = "cup-coffee", fish = "fish",
-	glass = "glass", iron = "iron-bars", olive_oil = "bottle-oil", pepper = "pepper-mill",
-	salt = "shaker-salt", tea = "cup-tea", timber = "wood-log-stack",
-	-- [교역품 3D 확대] 등록된 동일 품목 실물만 추가한다. 새 도형/임의 모델 없음.
-	maize = "corn", copper = "copper-bar", silver = "silver-bar", gems = "gems-sack",
-} do
-	if AssetIds["Cargo/" .. cargoAsset] and AssetIds["Goods/" .. goodsId] then
-		GOOD_ICON[goodsId] = { "Cargo", cargoAsset, nil, "Goods/" .. goodsId }
+
+-- 이미지 전용 흥정 UI에는 모델 대신 이미 등록된 중립 교역 문양을 쓴다.
+function H.tradeGoodArtId(id)
+	if not RESTRICTED_CARGO_ICON[id] then
+		return AssetIds["Goods/" .. id]
 	end
-end
--- [교역품 자동 3D 연결] 기존 등록기가 동일 상품 이름으로 만든 전용 Cargo 모델을 인식한다.
--- 체험 권한·원본 검증은 기존 업로더와 서버 AssetLoader가 담당한다. 미등록은 승인 원화 유지.
--- 제한 상품은 위 RESTRICTED_CARGO_ICON의 승인된 중립 화물 표현을 유지한다.
-for goodsId in PortData.Goods do
-	if not RESTRICTED_CARGO_ICON[goodsId]
-		and AssetIds["Cargo/" .. goodsId] and AssetIds["Goods/" .. goodsId] then
-		GOOD_ICON[goodsId] = { "Cargo", goodsId, nil, "Goods/" .. goodsId }
-	end
+	return nil
 end
 
 -- 줄 제목·부제 글자로 알맞은 아이콘을 고른다 (항구·퀘스트·도감 창)
@@ -9463,14 +9460,11 @@ local function openTradeHall()
                 mark.Parent = row
             end
 
-			local gi = GOOD_ICON[g.id]
-			-- [교역품 2D] 승인된 큰 원화 우선. 표현 제한 화물의 중립 외형은 바꾸지 않는다.
-			if AssetIds["Goods/" .. g.id] and not RESTRICTED_CARGO_ICON[g.id]
-				and not (gi and gi[1] == "Cargo" and gi[2] == "barrel") then gi = { "Goods", g.id } end
-			local listArtId = AssetIds["Goods/" .. g.id]
+			local gi = H.tradeGoodVisual(g.id)
+			local listArtId = H.tradeGoodArtId(g.id)
 			local listPx = 44
 			local icon
-			if listArtId and not RESTRICTED_CARGO_ICON[g.id] and not (gi and gi[1] == "Cargo" and gi[2] == "barrel") then
+			if listArtId then
 				-- [상품 사진] 원본 512px 승인 원화를 102px로 선명하게 표시한다.
 				icon = Instance.new("ImageLabel")
 				icon.Name = "TradeIndexArt"
@@ -9480,7 +9474,7 @@ local function openTradeHall()
 				icon.Size = UDim2.fromOffset(listPx, listPx)
 				icon.Parent = row
 			else
-				icon = if gi then modelIcon(row, gi[1], gi[2], gi[3], listPx, g.name, gi[4], nil, nil, true) else modelIcon(row, nil, nil, nil, listPx, g.name)
+				icon = modelIcon(row, gi[1], gi[2], gi[3], listPx, g.name, nil, nil, nil, true)
 			end
 			icon.Position = UDim2.fromOffset(8, 8)
 			local indicator, pct = H.marketPriceSignal(g)
@@ -9677,9 +9671,7 @@ local function openTradeHall()
 		local right = mkBox(detail, UDim2.fromOffset(0, toastReserve + scrollDeskH), UDim2.new(1, -6, 0, detailHeight), COLORS.paper)
 		bookMaterial(right, "parchment", 220)
 		if sel then
-			local gi = GOOD_ICON[sel.id]
-			if AssetIds["Goods/" .. sel.id] and not RESTRICTED_CARGO_ICON[sel.id]
-				and not (gi and gi[1] == "Cargo" and gi[2] == "barrel") then gi = { "Goods", sel.id } end
+			local gi = H.tradeGoodVisual(sel.id)
 			local detailIcon, diff = H.marketPriceSignal(sel)
 			local hn = mkLabel(right, sel.name, 22, INK, true)
 			hn.RichText = true
@@ -9697,7 +9689,7 @@ local function openTradeHall()
 			hnote.TextTruncate = Enum.TextTruncate.AtEnd
 			hnote.AutomaticSize = Enum.AutomaticSize.None
 			-- 식별용 견본을 누르면 기존 백과 상세를 연다. 거래 화면에 긴 백과를 반복하지 않는다.
-			local icon = if gi then modelIcon(right, gi[1], gi[2], gi[3], specimenPx, sel.name, gi[4]) else modelIcon(right, nil, nil, nil, specimenPx, sel.name)
+			local icon = modelIcon(right, gi[1], gi[2], gi[3], specimenPx, sel.name)
 			icon.Name = "TradeSelectedSpecimen"
 			icon.Position = UDim2.fromOffset(8, 6)
 			local artTap = Instance.new("TextButton")
@@ -17087,7 +17079,7 @@ do
 				local item = pend.items[round]
 				if displayedRound ~= round then
 					displayedRound = round
-					local imageId = AssetIds["Goods/" .. item.id]
+					local imageId = H.tradeGoodArtId(item.id) or AssetIds["Menu/trade"]
 					product.Image = if imageId then "rbxassetid://" .. tostring(imageId) else ""
 					fallback.Text = if imageId then "" else item.name
 					itemName.Text = string.format("%d/7 · %s", round, item.name)
@@ -17142,7 +17134,7 @@ do
 		result.Size = UDim2.new(1, 0, 0, 20)
 		result.AutomaticSize = Enum.AutomaticSize.None
 		result.TextXAlignment = Enum.TextXAlignment.Center
-		local productId = AssetIds["Goods/" .. goodId]
+		local productId = H.tradeGoodArtId(goodId) or AssetIds["Menu/trade"]
 		local function submit(lane, phase)
 			pendingRequests += 1
 			task.spawn(function()
@@ -18367,8 +18359,8 @@ if string.sub(codexField, 1, 2) == "r:" then
 					figureHead.Position = UDim2.fromOffset(12, 10)
 					figureHead.Size = UDim2.new(1, -24, 0, 25)
 					figureHead.AutomaticSize = Enum.AutomaticSize.None
-					local artId = AssetIds["Goods/" .. item.id]
-					if artId and not RESTRICTED_CARGO_ICON[item.id] then
+					local artId = H.tradeGoodArtId(item.id)
+					if artId then
 						local picture = Instance.new("ImageLabel")
 						picture.Name = "ScholarTradeArt"
 						picture.Image = "rbxassetid://" .. tostring(artId)
@@ -18378,10 +18370,11 @@ if string.sub(codexField, 1, 2) == "r:" then
 						picture.Size = UDim2.new(1, -24, 1, -116)
 						picture.Parent = left
 					else
-						local noArt = mkLabel(left, "등록된 대표 원화가 없어요", 17, INK_SOFT, false)
-						noArt.Position = UDim2.fromOffset(12, 90)
-						noArt.Size = UDim2.new(1, -24, 0, 70)
-						noArt.AutomaticSize = Enum.AutomaticSize.None
+						local visual = H.tradeGoodVisual(item.id)
+						local preview = modelIcon(left, visual[1], visual[2], visual[3], 120, item.name)
+						preview.Name = "ScholarTradeSpecimen"
+						preview.AnchorPoint = Vector2.new(0.5, 0)
+						preview.Position = UDim2.new(0.5, 0, 0, 44)
 					end
 					local caption = mkLabel(left, "분류  " .. (item.categoryName or "자원")
 						.. "\n연관 학문  " .. (item.discipline or "기타"), 16, INK_SOFT, true)
