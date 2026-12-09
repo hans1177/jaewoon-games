@@ -24,9 +24,39 @@ export function pickPracticeParents(repoRoot,seed,libraryDir=process.env.VIBE_CC
   return chooseDiverseParents(shuffled,count).map(p=>({id:p.id,family:p.family,file:abs(p)}));
 }
 
+// [UI 채점 누적] 로컬 채점과 원격 재병합에 동일한 기존 규칙을 사용한다.
+export function updateUiStats(scores,rows){
+  scores.UI??={};
+  for(const row of rows){
+    const key=row.surface.toLowerCase()+'_layout:'+row.variant;
+    const entry=scores.UI[key]??={n:0,keep:0,gainSum:0,improved:0,broken:0};
+    // 기존 n은 배치 검사 누계다. 디자인 실측이 시작된 회차만 별도 분모로 보관한다.
+    if(!Number.isSafeInteger(entry.designSamples)||entry.designSamples<0){
+      const prior=Number(entry.designScoreSum||0);
+      if(Number.isSafeInteger(prior)&&prior>=0&&prior<=entry.n*100&&prior%100===0){
+        // 이전 디자인 점수는 전부 100점인 확정 정적 회차다.
+        entry.designSamples=prior/100;
+      }else{
+        entry.designLegacyScoreSum=prior;
+        entry.designScoreSum=0;
+        entry.designSamples=0;
+      }
+    }
+    entry.n++;entry.gainSum+=row.gain;
+    entry.designSamples++;
+    entry.designScoreSum=(entry.designScoreSum||0)+row.designScore;
+    entry.fontIssues=(entry.fontIssues||0)+row.fontIssues;
+    entry.bindingIssues=(entry.bindingIssues||0)+row.bindingIssues;
+    entry.touchSpacingIssues=(entry.touchSpacingIssues||0)+row.touchSpacingIssues;
+    if(row.staticPass){entry.keep++;if(row.gain>0)entry.improved++;}
+    else{entry.broken++;entry.fail??={};const reason=row.issues[0]||'STATIC_LAYOUT_FAIL';entry.fail[reason]=(entry.fail[reason]||0)+1;}
+  }
+  return scores;
+}
+
 export function runPracticeSession({repoRoot=process.cwd(),seed=1,parents=3,variants=4,out='build/practice',statsPath=null,lightsPath=null,light=true,bake=true,lightCandidates=8,lightRounds=2,bakeHistoryPath='build/bake-history.json'}={}){
   const outDir=path.resolve(repoRoot,out);fs.mkdirSync(outDir,{recursive:true});
-  const session={seed,at:new Date().toISOString()};
+  const session={seed,at:new Date().toISOString(),sessionId:crypto.randomUUID()};
   // [전체 자산 분류] 중앙 자산 레지스트리는 읽기 전용, 출처 없는 항목은 부족 자산으로 분리한다.
   const registry=JSON.parse(fs.readFileSync(path.join(repoRoot,'company-asset-library.json'),'utf8'));
   // [연습 이력 선로드] 노멀맵·리그 모두 기존 숫자형 학습 브랜치의 같은 스냅샷을 사용한다.
@@ -64,35 +94,13 @@ export function runPracticeSession({repoRoot=process.cwd(),seed=1,parents=3,vari
     staticPasses:ui.staticPasses,staticFailures:ui.staticFailures,
     meanScore:ui.meanScore,measurement:ui.measurement,designVerified:false,
     bindingsRuntimeVerified:false,runtimeVerified:false,gameApplied:false,
-    buttonStaticChecks:ui.rows.length,iconRuntimeVerified:false,buttonsClicked:false};
+    buttonStaticChecks:ui.rows.length,iconRuntimeVerified:false,buttonsClicked:false,
+    learningRows:ui.rows.map(({surface,variant,gain,designScore,fontIssues,bindingIssues,touchSpacingIssues,staticPass,issues})=>
+      ({surface,variant,gain,designScore,fontIssues,bindingIssues,touchSpacingIssues,staticPass,issues:(issues||[]).slice(0,1)}))};
   if(statsPath){
     const statsFile=path.resolve(repoRoot,statsPath);
     const scores=fs.existsSync(statsFile)?JSON.parse(fs.readFileSync(statsFile,'utf8')):{};
-    scores.UI??={};
-    for(const row of ui.rows){
-      const key=row.surface.toLowerCase()+'_layout:'+row.variant;
-      const entry=scores.UI[key]??={n:0,keep:0,gainSum:0,improved:0,broken:0};
-      // 기존 n은 배치 검사 누계다. 디자인 실측이 시작된 회차만 별도 분모로 보관한다.
-      if(!Number.isSafeInteger(entry.designSamples)||entry.designSamples<0){
-        const prior=Number(entry.designScoreSum||0);
-        if(Number.isSafeInteger(prior)&&prior>=0&&prior<=entry.n*100&&prior%100===0){
-          // 이전 디자인 점수는 전부 100점인 확정 정적 회차다.
-          entry.designSamples=prior/100;
-        }else{
-          entry.designLegacyScoreSum=prior;
-          entry.designScoreSum=0;
-          entry.designSamples=0;
-        }
-      }
-      entry.n++;entry.gainSum+=row.gain;
-      entry.designSamples++;
-      entry.designScoreSum=(entry.designScoreSum||0)+row.designScore;
-      entry.fontIssues=(entry.fontIssues||0)+row.fontIssues;
-      entry.bindingIssues=(entry.bindingIssues||0)+row.bindingIssues;
-      entry.touchSpacingIssues=(entry.touchSpacingIssues||0)+row.touchSpacingIssues;
-      if(row.staticPass){entry.keep++;if(row.gain>0)entry.improved++;}
-      else{entry.broken++;entry.fail??={};const reason=row.issues[0]||'STATIC_LAYOUT_FAIL';entry.fail[reason]=(entry.fail[reason]||0)+1;}
-    }
+    updateUiStats(scores,session.ui.learningRows);
     fs.writeFileSync(statsFile,JSON.stringify(scores,null,1)+'\n');
   }
   const [lp,...bakeParents]=pickPracticeParents(repoRoot,seed,process.env.VIBE_CC0_LIBRARY_DIR||null,4);
@@ -102,7 +110,8 @@ export function runPracticeSession({repoRoot=process.cwd(),seed=1,parents=3,vari
       const res=runLightSearch({parent:lp.file,candidates:lightCandidates,rounds:lightRounds,seed,
         out:path.join(out,'light'),learned:cur[lp.family]?.top});
       session.light={parent:lp.id,family:lp.family,best:res.best[0].score,mean:res.mean,
-        roblox:res.best[0].roblox,replayed:res.replayed,baseline:res.baseline,gain:res.gain};
+        roblox:res.best[0].roblox,replayed:res.replayed,baseline:res.baseline,gain:res.gain,
+        learningBest:res.best.map(({score,params,roblox})=>({score,params,roblox}))};
       if(lightsPath){
         mergeLearned(cur,lp.family,res);
         fs.mkdirSync(path.dirname(path.resolve(lightsPath)),{recursive:true});fs.writeFileSync(lightsPath,JSON.stringify(cur,null,1)+'\n');
