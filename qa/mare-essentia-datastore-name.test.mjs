@@ -6531,3 +6531,19 @@ test('베라크루스 등록 주거 5종은 현지의 발전도와 필지 등급
  assert.match(scene,/house\(staged, pos, ww, dd, fl, style, rng, nil, visualLevel, nil, sizeClass\)/);
  assert.match(scene,/nil, visualLevel, entry.originalAsset, entry.sizeClass\)/);
 });
+
+
+test('항구 등록 공방 거리는 4단계 첫 공방 필지에 접근축을 보존해 연결한다', () => {
+ const scene=read('ReplicatedStorage/Shared/PortScene.luau');
+ const ids=read('ReplicatedStorage/Shared/AssetIds.luau');
+ const civic=scene.split('info.refreshCivicSites = function')[1].split('info.refreshCivicSites(info.sim)')[0];
+ for(const port of ['london','veracruz']) assert.ok(ids.includes('["Town/'+port+'_bld_guild_row"]'));
+ assert.match(civic,/visualLevel >= c\[3\] and count > 0/);
+ assert.match(civic,/c\[1\] == "workshop" and visualLevel >= 4 and n == 1 then "guild_row"/);
+ assert.match(civic,/PortScene\.cultureSlot\(info\.portId \.\. "_bld_" \.\. buildingRole\)/);
+ assert.match(civic,/portBuilding and not AssetIds\["Town\/" \.\. portBuilding\]/);
+ assert.match(civic,/\(box.Position.Z - z\) \* face \+ depth \/ 2 <= 6/);
+ assert.match(civic,/if not ground then\s+if guild then guild:Destroy\(\) end\s+portBuilding = nil/);
+ assert.match(civic,/not onStreet\(x, hx\)/);
+ assert.match(civic,/workspace:GetPartBoundsInBox/);
+});
