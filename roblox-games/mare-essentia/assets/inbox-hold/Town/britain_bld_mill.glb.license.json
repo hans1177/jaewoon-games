@@ -24,13 +24,13 @@
       "license": "CC0-1.0"
     }
   ],
-  "modification": "New pale limewash, split slate, varied English rubble PBR and oak finish; separate centered rotor with parented off-white sailcloth panels, front stone access and flour sacks. Rotor rigid and unanimated; no Roblox mill operation claimed.",
-  "sourceSha256": "91916bf419accd12ad987091144f8a62bf9752d494b7a1336fe713f665576a6c",
-  "sha256": "91916bf419accd12ad987091144f8a62bf9752d494b7a1336fe713f665576a6c",
-  "sourceGitBlobSha1": "240a1ba4142513ecaaf12a3a25453ad11ced5a34",
-  "bytes": 1030016,
-  "sourceSizeBytes": 1030016,
-  "triangles": 10510,
+  "modification": "New pale limewash, split slate, varied English rubble PBR and oak finish; separate centered rotor with parented off-white sailcloth panels, front stone access and flour sacks. Rotor rigid and unanimated; no Roblox mill operation claimed. Mobile budget pass: remove bevels only from 18 back/interior paving flagstones. Keep the six visible front-row edge bevels, tower, rotor, canvas panels, doors and loading stairs unchanged.",
+  "sourceSha256": "b7a9a18e6bfdd039484ce1fb5cb4ed0b7443096e4f157c55014138f8f02c9181",
+  "sha256": "b7a9a18e6bfdd039484ce1fb5cb4ed0b7443096e4f157c55014138f8f02c9181",
+  "sourceGitBlobSha1": "dafde6fda77abe203327c8ae44bb65eb90d347cd",
+  "bytes": 988728,
+  "sourceSizeBytes": 988728,
+  "triangles": 9934,
   "meshBatches": 48,
   "modelUnits": "Roblox studs",
   "facing": "glTF -Z",
@@ -68,9 +68,11 @@
       "roughness"
     ],
     "renders": {
-      "front": "328d715195ec43ba77246ff3cab5b38ac81bc949690b31eb27474221759d89cd",
-      "oblique": "531cd8ca1441e0f84fa32e6c6bec35859f327d581b68e0c44e09408552a068ba",
-      "rear": "b4607fdd9cd37ab5f525127893fc8c3c3c1f515d133951131fd73196da8ee0fd"
-    }
+      "front": "ea40ee21e96e5137308a4108a4aa1769b74b5a67779f75cfce753704a6cdad65",
+      "oblique": "3a9fa17586eb7a4b61a40873a3cd5f5451c221258842c5d1db20ca4908898f25",
+      "rear": "544f6659cfb1c4129ff8158933feb48f415e9fcb041c5f877621c6e7f5cc096e"
+    },
+    "previousSourceSha256": "91916bf419accd12ad987091144f8a62bf9752d494b7a1336fe713f665576a6c",
+    "previousTriangles": 10510
   }
 }
