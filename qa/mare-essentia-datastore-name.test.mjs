@@ -6420,3 +6420,16 @@ test('Mare harbor mooring slots clear quay and maximum side pier without changin
  assert.ok(scene.includes('local visibleBoats = if touch then math.min(nextGrowth.boats, 5) else nextGrowth.boats'));
  assert.ok(scene.includes('Vector3.new(50, 1.2, 16), info.shipRefit'));
 });
+
+
+test('항구 건축은 정식 지역 키만 연결하고 로드 실패 시 기존 외형을 보호한다', () => {
+ const scene = read('ReplicatedStorage/Shared/PortScene.luau');
+ assert.match(scene, /local originalFacility = if facilityKind then info\.portId/);
+ assert.match(scene, /culture ~= REGION\[info\.portId\]/);
+ assert.match(scene, /old\.attemptedTemplate == readyTemplate/);
+ assert.match(scene, /old\.attemptedTemplate = readyTemplate[\s\S]*?facilityParent:Destroy\(\)\s+continue/);
+ assert.match(scene, /local yardAsset = info\.portId \.\. "_yard_" \.\. yardTier/);
+ assert.match(scene, /local dockShedAsset = info\.portId \.\. "_bld_dock_shed"/);
+ assert.match(scene, /local lighthouseAsset = info\.portId \.\. "_bld_lighthouse"/);
+ assert.match(scene, /folder\.Destroying:Once\(function\(\) facilityAssetsConn:Disconnect\(\) end\)/);
+});

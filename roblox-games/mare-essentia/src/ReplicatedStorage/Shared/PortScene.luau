@@ -7790,22 +7790,20 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		-- 주류·담배·약물 시각 자산은 새로 사용하지 않는다.
 		if lay.freight then
 			-- [런던 실제 부두 창고·등대] 등록된 CC0 실물만 기존 원자재 필지·해안 경계에 설치한다.
-			local dockShedAsset = if info.portId == "london" and lvl >= 2
-				and AssetIds["Town/london_bld_dock_shed"] then "london_bld_dock_shed" else nil
-			if dockShedAsset then
+			local dockShedAsset = info.portId .. "_bld_dock_shed"
+			if lvl >= 2 and culture == REGION[info.portId] and AssetIds["Town/" .. dockShedAsset] then
 				local shed = one("Town", dockShedAsset, 15, -23, 0, lay.freightZ - 13, true)
 				if shed then
-					shed.Name = "LondonDockShed"
+					shed.Name = if info.portId == "london" then "LondonDockShed" else "PortDockShed"
 					shed:SetAttribute("HarborPlot", "freight")
 					shed:SetAttribute("BuildAuthority", "VISUAL_ONLY")
 				end
 			end
-			local lighthouseAsset = if info.portId == "london" and lvl >= 3
-				and AssetIds["Town/london_bld_lighthouse"] then "london_bld_lighthouse" else nil
-			if lighthouseAsset then
+			local lighthouseAsset = info.portId .. "_bld_lighthouse"
+			if lvl >= 3 and culture == REGION[info.portId] and AssetIds["Town/" .. lighthouseAsset] then
 				local tower = one("Town", lighthouseAsset, 20, 36, 0, lay.freightZ - 15, true)
 				if tower then
-					tower.Name = "LondonCoastalLighthouse"
+					tower.Name = if info.portId == "london" then "LondonCoastalLighthouse" else "PortCoastalLighthouse"
 					tower:SetAttribute("HarborPlot", "freight")
 					tower:SetAttribute("BuildAuthority", "VISUAL_ONLY")
 				end
@@ -9629,16 +9627,6 @@ function PortScene.build(info, onFacility)
 				facilityTier = math.min(facilityTier, 4)
 			end
 			local old = facilityEntries[f.tab]
-			if old and old.tier == facilityTier and (old.body.Parent or old.settled == settled) then
-				if old.body.Parent then old.body:SetAttribute("FacilityEconomicCount", count or 0) end
-				if old.signature and old.signature.Parent then old.signature:SetAttribute("FacilityEconomicCount", count or 0) end
-				currentFacilityGrowth[f.name] = facilityTier
-				continue
-			end
-			-- 기존 자산 생성 함수를 그대로 사용하고, 새 외형을 완성한 뒤 해당 시설만 교체한다.
-			-- 임시 보관 폴더는 장면에 연결하지 않는다. 최종 모델의 부모는 종전과 동일한 PortScene이다.
-			local facilityParent = Instance.new("Folder")
-			facilityParent.Name = "PortScene"
 			local upgrade = previousFacilityGrowth and previousFacilityGrowth[f.name]
 				and facilityTier > previousFacilityGrowth[f.name] and facilityUpgradeAnimations < facilityAnimationCap
 			local grow = 1.21 + 0.025 * (facilityTier - 1)
@@ -9658,7 +9646,7 @@ function PortScene.build(info, onFacility)
 				elseif f.tab == "battle" then "battle" elseif f.tab == "diplomacy" then "diplomacy" else nil
 			local secondExterior = if scriptedPort and (facilityKind == "bank" or facilityKind == "guild"
 				or facilityKind == "diplomacy") then 4 else 3
-			local originalFacility = if identity and facilityKind then info.portId .. "_" .. facilityKind .. "_"
+			local originalFacility = if facilityKind then info.portId .. "_" .. facilityKind .. "_"
 				.. tostring(if facilityTier >= 5 then 3 elseif facilityTier >= secondExterior then 2 else 1) else nil
 			if info.portId == "london" then
 				if f.tab == "codex" then
@@ -9679,6 +9667,20 @@ function PortScene.build(info, onFacility)
 					originalFacility = nil
 				end
 			end
+			-- Revisit only the exact registered slot when its template arrives after the fallback.
+			local townAssets = ReplicatedStorage:FindFirstChild("MareAssets")
+			townAssets = townAssets and townAssets:FindFirstChild("Town")
+			local readyTemplate = originalFacility and townAssets and townAssets:FindFirstChild(originalFacility)
+			if readyTemplate and not readyTemplate:IsA("Model") then readyTemplate = nil end
+			if old and old.tier == facilityTier and (old.body.Parent or old.settled == settled)
+				and (not readyTemplate or old.attemptedTemplate == readyTemplate) then
+				if old.body.Parent then old.body:SetAttribute("FacilityEconomicCount", count or 0) end
+				if old.signature and old.signature.Parent then old.signature:SetAttribute("FacilityEconomicCount", count or 0) end
+				currentFacilityGrowth[f.name] = facilityTier
+				continue
+			end
+			local facilityParent = Instance.new("Folder")
+			facilityParent.Name = "PortScene"
 			local signatureAsset = if localArchitecture then nil
 				elseif f.name == "학자의 서재" then "quaternius_large_square_tower"
 				elseif f.name == "도서관 (도감)" then "temple-stone"
@@ -9687,8 +9689,16 @@ function PortScene.build(info, onFacility)
 			local signature = signatureAsset and importedModel(facilityParent, "Town", signatureAsset, f.pos,
 				math.max(f.w, f.d) * grow * HOUSE_SCALE * (1 + math.max(0, facilityTier - 2) * 0.055),
 				true, if originalFacility then nil else tone)
-			if originalFacility and not signature then
+			if originalFacility and (not signature or not signature:FindFirstChildWhichIsA("BasePart", true)) then
 				folder:SetAttribute("CityPortMissingFacility_" .. f.tab, originalFacility)
+				if signature then signature:Destroy(); signature = nil end
+				if old and old.tier == facilityTier and old.body.Parent then
+					old.attemptedTemplate = readyTemplate
+					old.body:SetAttribute("FacilityEconomicCount", count or 0)
+					currentFacilityGrowth[f.name] = facilityTier
+					facilityParent:Destroy()
+					continue
+				end
 			end
 			if signature then
 				if originalFacility and info.portId == "london" and f.pos.Z < 0 then
@@ -9699,6 +9709,7 @@ function PortScene.build(info, onFacility)
 					elseif f.name == "학자의 서재" then "ScholarStudyTower" else "HarborLibraryHall"
 				signature:SetAttribute("FacilityIdentity", f.tab)
 				if originalFacility then
+					folder:SetAttribute("CityPortMissingFacility_" .. f.tab, nil)
 					signature:SetAttribute("PortOriginalFacility", originalFacility)
 					folder:SetAttribute("CityPortAppliedFacility_" .. f.tab, originalFacility)
 				end
@@ -9947,7 +9958,7 @@ function PortScene.build(info, onFacility)
 			else
 				keeper = villager(folder, Vector3.new(f.pos.X + 3, 0, doorZ), if f.pos.Z > 0 then 0 else math.pi, Color3.fromRGB(rng:NextInteger(60, 160), rng:NextInteger(50, 120), rng:NextInteger(40, 110)), rng, KEEPER_ROLE[f.name] or "Knight")
 			end
-			facilityEntries[f.tab] = { tier = facilityTier, settled = settled, body = body, signature = signature, nodes = nodes, prompt = entryPrompt, keeper = keeper }
+			facilityEntries[f.tab] = { tier = facilityTier, settled = settled, attemptedTemplate = readyTemplate, body = body, signature = signature, nodes = nodes, prompt = entryPrompt, keeper = keeper }
 			changed = true
 		end
 	end
@@ -9964,6 +9975,29 @@ function PortScene.build(info, onFacility)
 	folder:SetAttribute("FacilityUpgradeMode", "ECONOMY_VISUAL_ONLY")
 	end
 	info.refreshFacilities(info.sim)
+	-- Asset loader publishes one settled transition; reuse the safe facility refresh.
+	local facilityAssetsConn
+	local lastFacilitySim = info.sim
+	local refresh = info.refreshFacilities
+	local facilityRefreshBusy = false
+	info.refreshFacilities = function(nextSim)
+		lastFacilitySim = nextSim
+		if facilityRefreshBusy then return end
+		facilityRefreshBusy = true
+		local ok, err = pcall(refresh, nextSim)
+		facilityRefreshBusy = false
+		if not ok then error(err) end
+	end
+	facilityAssetsConn = ReplicatedStorage:GetAttributeChangedSignal("MareAssetsSettled"):Connect(function()
+		if ReplicatedStorage:GetAttribute("MareAssetsSettled") == true then
+			task.defer(function()
+				if folder.Parent and folder:GetAttribute("PortSceneActive") == true then
+					info.refreshFacilities(lastFacilitySim)
+				end
+			end)
+		end
+	end)
+	folder.Destroying:Once(function() facilityAssetsConn:Disconnect() end)
 	end
 
 	-- 조선소: 남쪽 물가의 경사 선대와 짓고 있는 배의 뼈대
@@ -10047,15 +10081,15 @@ function PortScene.build(info, onFacility)
 		part(folder, Vector3.new(22, 1, 1), CFrame.new(23, 1.6, -48), Color3.fromRGB(110, 76, 44), Enum.Material.Wood)
 		local shedAt = Vector3.new(-4, 0, -88)
 		local shed
-		if info.portId == "london" and culture == REGION.london then
+		if culture == REGION[info.portId] then
 			local yardLevel = info.development and tonumber(info.development.level) or sceneLevel
 			local yardTier = if yardLevel >= 5 then 3 elseif yardLevel >= 3 then 2 else 1
-			local yardAsset = "london_yard_" .. yardTier
+			local yardAsset = info.portId .. "_yard_" .. yardTier
 			local yard = if AssetIds["Town/" .. yardAsset]
 				then importedModel(folder, "Town", yardAsset, shedAt, 18 + yardTier * 2, true) else nil
 			if yard then
-				yard.Name = "LondonShipyard"
-				rotateAround(yard, shedAt, math.pi)
+				yard.Name = if info.portId == "london" then "LondonShipyard" else "PortShipyard"
+				if info.portId == "london" then rotateAround(yard, shedAt, math.pi) end
 				shed = yard:FindFirstChildWhichIsA("BasePart", true)
 				folder:SetAttribute("CityPortAppliedFacility_yard", yardAsset)
 			else
