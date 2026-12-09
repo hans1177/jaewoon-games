@@ -1047,7 +1047,7 @@ local function villager(parent, pos, facing, coat, rng, role, keepCoat, extra)
 	outfit = outfit or {}
 	outfit.year = year
 	outfit.culture = currentKey
-	outfit.portId = scenePortId -- 항구별 고증이 필요한 주민 머리쓰개에만 사용
+	outfit.portId = scenePortId -- 지역 장신구 및 재방문 시 주민 외형의 항구별 구분
 	outfit.profession = if extra and extra.profession then extra.profession else role
 	-- [남녀 외형] 기존 문화권 복장색·연도는 유지하고 남녀별 머리/체형/주민복을 지정한다.
 	local female = if extra and type(extra.female) == "boolean" then extra.female else rng:NextNumber() < 0.47
@@ -1056,7 +1056,6 @@ local function villager(parent, pos, facing, coat, rng, role, keepCoat, extra)
 		if female then
 			outfit.hair = outfit.hair or (if rng:NextNumber() < 0.52 then "bun" else "long")
 			if not outfit.companion then
-				outfit.skirt = outfit.skirt or coat
 				outfit.skirtLong = true
 			end
 		else
@@ -1073,12 +1072,15 @@ local function villager(parent, pos, facing, coat, rng, role, keepCoat, extra)
 	elseif outfit.hat == "tricorn" and year < 1680 then
 		outfit.hat = "wide"
 	end
-	if extra and extra.noHat then outfit.hat = nil end
+	if extra and extra.noHat == true then
+		outfit.hat = nil
+		outfit.suppressHeadwear = true
+	end
 	-- [1650년대 주민 외형] 이름 또는 항구·직업·고정 좌표를 해시해 재방문 시 같은 얼굴/복식을 유지한다.
 	-- 기존 배치 난수, 경제, 저장을 변경하지 않고 승인된 머리·의상만 선택한다.
 	if year >= 1500 and not outfit.companion then
 		local identity = if extra and type(extra.identity) == "string" then extra.identity
-			else ("%s:%s:%d:%d"):format(currentKey, outfit.profession or role, math.floor(pos.X * 4), math.floor(pos.Z * 4))
+			else ("%s:%s:%s:%d:%d"):format(currentKey, outfit.portId or "", outfit.profession or role, math.floor(pos.X * 4), math.floor(pos.Z * 4))
 		local hash = 17
 		for i = 1, #identity do hash = (hash * 33 + string.byte(identity, i)) % 2147483647 end
 		outfit.identity = identity
@@ -1110,6 +1112,9 @@ local function villager(parent, pos, facing, coat, rng, role, keepCoat, extra)
 			or currentKey == "britain" or currentKey == "france" or currentKey == "stone"
 		outfit.weatherLayer = if weather == "rain" or weather == "storm" or weather == "snow"
 			or (winter and coldRegion) then "outer_coat" else "normal"
+	end
+	if year >= 1500 and female and not outfit.companion and outfit.skirt == nil then
+		outfit.skirt = coat
 	end
 	local figure = Pose.createR15(parent, pos, facing, coat, rng, role,
 		if extra and type(extra.height) == "number" then extra.height else 5.8, outfit)
@@ -2459,7 +2464,8 @@ local function spawnJobs(folder, info, rng, lvl, walkers, key, houseSpots)
 		extra.hair = if female then (if extra.age == "child" then "long"
 			elseif rng:NextNumber() < 0.44 then "bun" else "long") else "short"
 		if female and extra.age ~= "child" then
-			extra.skirt = spec.skirt or (o.coats and o.coats[rng:NextInteger(1, #o.coats)]) or Color3.fromRGB(120, 90, 70)
+			if spec.skirt == nil and o.coats then rng:NextInteger(1, #o.coats) end -- 기존 배치 RNG 순서 보존
+			extra.skirt = spec.skirt
 			extra.skirtLong = true
 		end
 		if spec.hat ~= false then
