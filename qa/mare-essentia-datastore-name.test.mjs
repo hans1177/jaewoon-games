@@ -6663,3 +6663,15 @@ test('상위 등록 주택이 없을 때 같은 항구의 사용 가능한 하�
  assert.match(block,/template:IsA\("Model"\) and template:FindFirstChildWhichIsA\("BasePart", true\) then\s+originalHouse = houseAsset\s+break/);
  assert.match(scene,/if currentOriginal ~= nil and \(not selectedHouse or selectedHouse == currentOriginal\) then return nil end/);
 });
+
+
+test('늦게 준비된 등록 주택은 현재 장면의 기존 안전 갱신으로 연결한다', () => {
+ const scene=read('ReplicatedStorage/Shared/PortScene.luau');
+ const block=scene.split('local homeRefresh = {')[1].split('-- 교차축과 진입로도')[0];
+ assert.match(block,/settledAtBuild = ReplicatedStorage:GetAttribute\("MareAssetsSettled"\) == true/);
+ assert.match(block,/homeRefresh.lastSim = nextSim/);
+ assert.match(block,/GetAttributeChangedSignal\("MareAssetsSettled"\):Connect\(refreshSettledHousing\)/);
+ assert.match(block,/folder.Parent and folder:GetAttribute\("PortSceneActive"\) == true then\s+info.refreshHousing\(homeRefresh.lastSim\)/);
+ assert.match(block,/folder.Destroying:Once\(function\(\) housingAssetsConn:Disconnect\(\) end\)\s+--[^\n]+\s+refreshSettledHousing\(\)/);
+ assert.match(block,/hx <= entry.measuredHalfX and hz <= entry.measuredHalfZ and decorFits/);
+});
