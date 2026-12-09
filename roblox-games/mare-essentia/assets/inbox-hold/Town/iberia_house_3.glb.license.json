@@ -57,11 +57,11 @@
       "assetId": "116167422539048"
     }
   ],
-  "modification": "Shared Iberian three-storey affluent residence. Preserve two iron balconies, shutters, pilasters, cornices, entry portico, fenced yard and source texture atlas. Replace four parapets and two roof corner piers by approved red hip roof, retain ceiling slab, extend chimney. Add two clipped hedges (six source clumps) on either side of entry approach, resize and ground-center. No per-port duplicate file.",
-  "sha256": "a41b11b254c9d1614296bf868ce76cbd7ed7ae5919213b52e104b282a9d6a508",
-  "sourceSha256": "a41b11b254c9d1614296bf868ce76cbd7ed7ae5919213b52e104b282a9d6a508",
-  "bytes": 141744,
-  "sourceSizeBytes": 141744,
+  "modification": "Shared Iberian three-storey affluent residence. Preserve two iron balconies, shutters, pilasters, cornices, entry portico, fenced yard and source texture atlas. Replace four parapets and two roof corner piers by approved red hip roof, retain ceiling slab, extend chimney. Add two clipped hedges (six source clumps) on either side of entry approach, resize and ground-center. No per-port duplicate file. Subsequent material repair: add nondegenerate face-projected UVs to seven previously unmapped shared meshes; embed approved CC0 plaster and weathered wood color, OpenGL normal and roughness maps in three material slots. Preserve original atlas, geometry, transforms and existing color factors. Subsequent yard earth refinement: add approved dry soil diffuse only to yard_earth, with dedicated face-proportional UV tiling; retain previous material maps and all geometry.",
+  "sha256": "408f4e5960327f552a2bbd89b49b5f8207d07ce5f59890ad08dda008acf0ec05",
+  "sourceSha256": "408f4e5960327f552a2bbd89b49b5f8207d07ce5f59890ad08dda008acf0ec05",
+  "bytes": 1505372,
+  "sourceSizeBytes": 1505372,
   "triangles": 6548,
   "sceneTriangles": 6548,
   "staticBounds": {
@@ -114,7 +114,7 @@
   "cultureId": "iberia",
   "modelRole": "house_3",
   "stage": 3,
-  "sourceRevision": "d6ba5222ae47506af183982e3e46a882779f305d",
+  "sourceRevision": "5542bfcf7137c6580aef952cd1bce1dae5d1eac9",
   "sourceUniverseId": "10775310508",
   "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
   "requiredSubjectDetailsMissing": true,
@@ -124,9 +124,188 @@
   "actualRobloxRuntimeVerified": false,
   "gameBindingApproved": false,
   "nativeVisualQa": "UNVERIFIED",
-  "validation": "REGISTERED_SOURCE_PERMISSIONS_SHA256_GLB_ACCESSOR_INDEX_BUFFER_BOUNDS_FINITE_VERTICES_GROUND_CENTER_ROOF_COVERAGE_CHIMNEY_HEIGHT_COMMON_DIMENSIONS_BALCONY_RETENTION_GARDEN_PATH_NONOVERLAP_PNG_HEADERS_CHECKED",
+  "validation": "REGISTERED_SOURCE_PERMISSIONS_SHA256_GLB_ACCESSOR_INDEX_BUFFER_BOUNDS_FINITE_VERTICES_GROUND_CENTER_ROOF_COVERAGE_CHIMNEY_HEIGHT_COMMON_DIMENSIONS_BALCONY_RETENTION_GARDEN_PATH_NONOVERLAP_PNG_HEADERS_CHECKED; APPROVED_SOURCE_MAP_SHA256_AND_NONDEGENERATE_ADDED_UV_AND_ORIGINAL_BINARY_PRESERVATION_CHECKED; APPROVED_YARD_SOIL_COLOR_SHA256_AND_PROPORTIONAL_UV_CHECKED",
   "missingRequiredDetails": [
-    "Full PBR maps and actual texture color content, historical fit, real roof junction, interior access/collision, independent visual review, native/mobile performance and registration"
+    "Full PBR for remaining stone, terracotta, earth (normal/roughness), iron, roof and applicable leaf materials; atlas color quality, texture tiling/orientation, historical fit, roof junctions, collision/access, visual/native mobile QA and registration remain unverified."
   ],
-  "sourceGitBlobSha1": "0fba3d1f80297276d839daf89973005efeefd531"
+  "sourceGitBlobSha1": "b68eed8cc919114ddefd33ffa45b76bfd0bca7a5",
+  "parentCandidate": {
+    "repositoryPath": "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_house_3.glb",
+    "revision": "5542bfcf7137c6580aef952cd1bce1dae5d1eac9",
+    "sha256": "a41b11b254c9d1614296bf868ce76cbd7ed7ae5919213b52e104b282a9d6a508",
+    "gitBlobSha1": "0fba3d1f80297276d839daf89973005efeefd531"
+  },
+  "materialSourceFiles": [
+    {
+      "assetKey": "Materials/mat_wall_plaster_beige_bc",
+      "assetId": "94571177676406",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wall_plaster_beige_bc.jpg",
+      "sha256": "72104704d0b9bd3713c5f6238971252b63eccf6e61263059c674caa8f3d0fa6d",
+      "gitBlobSha1": "aab23688585ebf8afa7755741c3b13aabeadcbdf",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/beige_wall_001",
+      "textureMap": "Color",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_wall_plaster_beige_n",
+      "assetId": "85947366554414",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wall_plaster_beige_n.jpg",
+      "sha256": "cec747be50f91da0693986080b6f59ef868d53cb2ab7d577982165ece63ed75e",
+      "gitBlobSha1": "d73fc61302f85bbe5198b280239e19a0e583a95e",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/beige_wall_001",
+      "textureMap": "NormalGL",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_wall_plaster_beige_r",
+      "assetId": "114572812282210",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wall_plaster_beige_r.jpg",
+      "sha256": "fc8328f47f4d2d82d5311a75bcb5c8cd8979d171a0ee097ad9e44ca9c5a00d60",
+      "gitBlobSha1": "aec0cf52bfb8f538fcf332930b8299e00321bfd4",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/beige_wall_001",
+      "textureMap": "Roughness",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_wood_planks_worn_bc",
+      "assetId": "127447931729796",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wood_planks_worn_bc.jpg",
+      "sha256": "94833feda44e025a9139f7b5723ea84e4f0258d3b54939a79e1013c133085e29",
+      "gitBlobSha1": "7100e67bbb3b0a5290a3338b92386ced7d652457",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/weathered_brown_planks",
+      "textureMap": "Color",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_wood_planks_worn_n",
+      "assetId": "71440097098133",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wood_planks_worn_n.jpg",
+      "sha256": "8d38f02f121c0e58eaedc19cd668faea21381ae3ff4d5332cd90de75e6683393",
+      "gitBlobSha1": "02352fbd1ad1c6c205f11ba49e59e722656ab65d",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/weathered_brown_planks",
+      "textureMap": "NormalGL",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/mat_wood_planks_worn_r",
+      "assetId": "133118986308891",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/mat_wood_planks_worn_r.jpg",
+      "sha256": "b80c45969d8299ca5f21de969f0269138a5e3e78e51fc911af809683d99c5bc9",
+      "gitBlobSha1": "6e070f53a7dd8c233a10846feceba0e44370a224",
+      "license": "CC0-1.0",
+      "author": "Dimitrios Savva (photography); Rico Cilliers (processing)",
+      "originalUrl": "https://polyhaven.com/a/weathered_brown_planks",
+      "textureMap": "Roughness",
+      "resolution": "1024x1024"
+    },
+    {
+      "assetKey": "Materials/london-dry-mud-field-001-source",
+      "assetId": "84700570481873",
+      "repositoryPath": "roblox-games/mare-essentia/assets/materials/london-dry-mud-field-001-source.jpg",
+      "sha256": "fa527aa4eb6151c7dab4f0a7b31722d0aa180f728af694594439d106e76f6c6d",
+      "gitBlobSha1": "b82222d0a2515d38d84a0a9955dff2c87cf0ffad",
+      "license": "CC0-1.0",
+      "author": "Rob Tuytel; Rico Cilliers",
+      "originalUrl": "https://polyhaven.com/a/dry_mud_field_001",
+      "textureMap": "Color",
+      "resolution": "1024x1024"
+    }
+  ],
+  "materialRefinement": {
+    "version": 1,
+    "materialSlots": [
+      5,
+      7,
+      10,
+      8
+    ],
+    "uvRepair": [
+      {
+        "mesh": "coral_stone",
+        "material": 4,
+        "triangles": 12,
+        "vertices": 24,
+        "collapsedUvTrianglesAfter": 0
+      },
+      {
+        "mesh": "lime_plaster",
+        "material": 5,
+        "triangles": 12,
+        "vertices": 24,
+        "collapsedUvTrianglesAfter": 0
+      },
+      {
+        "mesh": "terracotta",
+        "material": 6,
+        "triangles": 12,
+        "vertices": 24,
+        "collapsedUvTrianglesAfter": 0
+      },
+      {
+        "mesh": "weathered_wood",
+        "material": 7,
+        "triangles": 12,
+        "vertices": 24,
+        "collapsedUvTrianglesAfter": 0
+      },
+      {
+        "mesh": "packed_earth",
+        "material": 8,
+        "triangles": 12,
+        "vertices": 24,
+        "collapsedUvTrianglesAfter": 0
+      },
+      {
+        "mesh": "iron_trim",
+        "material": 9,
+        "triangles": 12,
+        "vertices": 24,
+        "collapsedUvTrianglesAfter": 0
+      },
+      {
+        "mesh": "trim",
+        "material": 10,
+        "triangles": 12,
+        "vertices": 24,
+        "collapsedUvTrianglesAfter": 0
+      }
+    ],
+    "originalBufferPreserved": true,
+    "geometryAndNormalsPreserved": true,
+    "trianglesPreserved": true,
+    "sourceColorFactorsPreserved": true,
+    "review": "UNVERIFIED",
+    "yardEarthRefinement": {
+      "material": 8,
+      "mesh": "packed_earth",
+      "node": "yard_earth",
+      "sourceColorMap": "Materials/london-dry-mud-field-001-source",
+      "uvRepeatScale": [
+        3.4,
+        0.055,
+        4.8
+      ],
+      "vertices": 24,
+      "triangles": 12,
+      "collapsedUvTrianglesAfter": 0,
+      "normalAndRoughnessMaps": "MISSING",
+      "visualReview": "UNVERIFIED"
+    }
+  },
+  "previousMaterialCandidate": {
+    "repositoryPath": "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_house_3.glb",
+    "revision": "cf806d96f138cd6d761faeaecd5beee6b119e993",
+    "sha256": "22dea521099086640ef3d07dff0aecfdeb05c775c94d7bf4d373d26d2afc5d16",
+    "gitBlobSha1": "ba234424cd7c13e50fbee77c36d6e4a2e66f4e68"
+  }
 }
