@@ -1,10 +1,10 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-09 13:31 UTC
+갱신: 2026-12-09 13:52 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
-| 2026-12-09T13:31Z | `/Vibe2Transfer/inbox/Town/hamburg_landmark_full.glb` | 모델 증빙·검수 대기 | MODEL_TRUSTED_REVIEW_REQUIRED |
+| 2026-12-09T13:51Z | `/Vibe2Transfer/inbox/Town/hamburg_landmark_full.glb` | 후보 반입 | 경고 1: 겹친 점 많음 4276 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-09T11:12Z | `/Vibe2Transfer/inbox/Town/iberia_bld_market_stalls.glb` | 모델 증빙·검수 대기 | MODEL_REQUIRED_SUBJECT_DETAILS_MISSING |
 | 2026-12-09T11:12Z | `/Vibe2Transfer/inbox/Town/iberia_bld_mill.glb` | 모델 증빙·검수 대기 | MODEL_REQUIRED_SUBJECT_DETAILS_MISSING |
 | 2026-12-09T11:12Z | `/Vibe2Transfer/inbox/Town/iberia_bld_well.glb` | 모델 증빙·검수 대기 | MODEL_REQUIRED_SUBJECT_DETAILS_MISSING |

@@ -9428,15 +9428,15 @@
     },
     "/Vibe2Transfer/inbox/Town/hamburg_landmark_full.glb": {
       "content_hash": "9777132229cc7866405863fce31f4f8ae693f4224f04cbf4433e1f8a59767b56",
-      "at": "2026-12-09T13:31Z",
+      "at": "2026-12-09T13:51Z",
       "kind": "Town",
       "proof_hash": [
         "8dbeae8b04455a8cae0434d6e8f999bd3e49fbb2a0264384f3c81607ec5b7262"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "hamburg_landmark_full.glb",
       "sha256": "1e20ca21e121aa45437104348b8c75c43fa779d1853f0782fe7f30125d3eab7f",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 1: 겹친 점 많음 4276 (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     }
   }
 }

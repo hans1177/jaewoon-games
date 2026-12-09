@@ -3059,3 +3059,4 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `town/` | havana_bld_ropewalk.glb | Kenney; Tim Steer / The Base Mesh; M3-org; Jaewoon Games (registered-source adaptation) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
 | `town/` | lisbon_landmark_full.glb | Quaternius; Tim Steer / The Base Mesh; ambientCG; Jaewoon Games (architectural adaptation) · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
 | `town/` | canton_landmark_full.glb | Kenney; Quaternius; Polygonal Mind/ToxSam; ambientCG; Jaewoon Games (architectural adaptation) · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
+| `town/` | hamburg_landmark_full.glb | Quaternius; Jaewoon Games (architectural adaptation) · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
