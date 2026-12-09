@@ -6414,7 +6414,7 @@ test('런던·베라크루스 극장과 거래소는 기존 해금과 보호 외
  assert.match(scope,/key == REGION\[info.portId\]/);
  assert.match(scope,/lm.id == "theater" and lvl >= 4/);
  assert.match(scope,/lm.id == "exchange" and lvl >= 5/);
- assert.match(scope,/landmarkExterior and AssetIds\["Town\/" \.\. landmarkExterior\]/);
+ assert.match(scope,/not exterior or not AssetIds\["Town\/" \.\. exterior\]/);
  assert.match(scope,/halfX \/ 2 <= 12 and math.abs\(box.Position.Z - z\) \+ halfZ \/ 2 <= 12 then[\s\S]*?model.Parent = folder/);
  assert.match(scope,/body = body or put\("Terrain", "greek-amphitheater"/);
  assert.match(scope,/if not body then\s+body = house/);
@@ -6445,7 +6445,7 @@ test('등록 식물원은 5단계 기존 연구 필지와 안전한 외곽에서
  assert.match(block,/at and lvl >= lm.minLevel and year >= \(lm.since or 0\) and \(not lm.tech or adopted\[lm.tech\]\)/);
  assert.match(block,/landmarkExterior = if key == REGION\[info.portId\]/);
  assert.match(block,/lm.id == "botanic" and lvl >= 5 then info.portId \.\. "_bld_botanic"/);
- assert.match(block,/landmarkExterior and AssetIds\["Town\/" \.\. landmarkExterior\]/);
+ assert.match(block,/not exterior or not AssetIds\["Town\/" \.\. exterior\]/);
  assert.match(block,/halfX \/ 2 <= 12 and math.abs\(box.Position.Z - z\) \+ halfZ \/ 2 <= 12 then/);
  assert.match(block,/elseif lm.id == "botanic" then\s+if not body then\s+ring\(x, z, 15, 15, "fence"\)/);
  assert.match(block,/front \* \(if hasPortExterior then 16 else 8\)/);
@@ -6603,7 +6603,21 @@ test('등록 대학 외형은 5단계에서 기존 학술원 해금과 안전한
  assert.match(part,/at and lvl >= lm.minLevel and year >= \(lm.since or 0\) and \(not lm.tech or adopted\[lm.tech\]\)/);
  assert.match(part,/landmarkExterior = if key == REGION\[info.portId\]/);
  assert.match(part,/lm.id == "academy" and lvl >= 5 then info.portId \.\. "_bld_university"/);
- assert.match(part,/landmarkExterior and AssetIds\["Town\/" \.\. landmarkExterior\]/);
+ assert.match(part,/not exterior or not AssetIds\["Town\/" \.\. exterior\]/);
  assert.match(part,/halfX \/ 2 <= 12 and math.abs\(box.Position.Z - z\) \+ halfZ \/ 2 <= 12 then/);
  assert.match(part,/elseif lm.id == "academy" then\s+if not body then\s+body = house/);
+});
+
+
+test('런던 5단계 오페라 외형은 기존 극장에서만 적용하고 등록 극장으로 폴백한다', () => {
+ const scene=read('ReplicatedStorage/Shared/PortScene.luau');
+ const models=read('ReplicatedStorage/Shared/AssetIds.luau');
+ const block=scene.split('local function placeLandmarks(')[1].split('function PortScene.build(')[0];
+ assert.ok(models.includes('["Town/london_bld_opera"]'));
+ assert.match(block,/landmarkExterior == "london_bld_theater" and lvl >= 5 then "london_bld_opera"/);
+ assert.match(block,/for _, exterior in \{ operaExterior or landmarkExterior, if operaExterior then landmarkExterior else nil \} do/);
+ assert.match(block,/if not exterior or not AssetIds\["Town\/" \.\. exterior\] then continue end/);
+ assert.match(block,/model:SetAttribute\("PortOriginalLandmark", exterior\)/);
+ assert.match(block,/staged:Destroy\(\)\s+if body then break end/);
+ assert.match(block,/body = body or put\("Terrain", "greek-amphitheater"/);
 });
