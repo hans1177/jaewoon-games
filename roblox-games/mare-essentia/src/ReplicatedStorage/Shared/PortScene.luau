@@ -8825,7 +8825,8 @@ local function placeLandmarks(folder, info, style, rng, onFacility, walkers, lan
 			-- 기존 랜드마크 해금과 예약 필지 안에서 해당 항구의 등록된 완공 외형만 선택한다.
 			local landmarkExterior = if key == REGION[info.portId] then
 				(if lm.id == "theater" and lvl >= 4 then info.portId .. "_bld_theater"
-					elseif lm.id == "exchange" and lvl >= 5 then info.portId .. "_bld_exchange" else nil)
+					elseif lm.id == "exchange" and lvl >= 5 then info.portId .. "_bld_exchange"
+					elseif lm.id == "botanic" and lvl >= 5 then info.portId .. "_bld_botanic" else nil)
 				else nil
 			if landmarkExterior and AssetIds["Town/" .. landmarkExterior] then
 				local staged = Instance.new("Model")
@@ -8860,19 +8861,21 @@ local function placeLandmarks(folder, info, style, rng, onFacility, walkers, lan
 				put("Terrain", "statue-column", 12, x + 14, z + front * 12, true)
 				put("Terrain", "statue-head", 8, x - 14, z + front * 12, true)
 			elseif lm.id == "botanic" then
-				ring(x, z, 15, 15, "fence")
-				-- [식물원] 기존 식재 위치 9곳 안에서 승인된 메시 식생을 조합한다.
-				local plants = {
-					{ "Town", "tree_large", 9 }, { "Terrain", "tree-oak", 9 },
-					{ "Terrain", "Bush_Small", 3.6 }, { "Town", "tree-crooked", 9 },
-					{ "Terrain", "Grass_Small", 2.4 },
-				}
-				for k = 1, 9 do
-					local plant = plants[(k - 1) % #plants + 1]
-					put(plant[1], plant[2], plant[3], x - 11 + (k % 3) * 11, z - 11 + (k // 3) * 11, false)
+				if not body then
+					ring(x, z, 15, 15, "fence")
+					-- [식물원] 기존 식재 위치 9곳 안에서 승인된 메시 식생을 조합한다.
+					local plants = {
+						{ "Town", "tree_large", 9 }, { "Terrain", "tree-oak", 9 },
+						{ "Terrain", "Bush_Small", 3.6 }, { "Town", "tree-crooked", 9 },
+						{ "Terrain", "Grass_Small", 2.4 },
+					}
+					for k = 1, 9 do
+						local plant = plants[(k - 1) % #plants + 1]
+						put(plant[1], plant[2], plant[3], x - 11 + (k % 3) * 11, z - 11 + (k // 3) * 11, false)
+					end
+					put("Town", "fountain-round", 7, x, z, true)
+					body = put("Terrain", "crop-pumpkin", 3, x + 4, z + 4, false)
 				end
-				put("Town", "fountain-round", 7, x, z, true)
-				body = put("Terrain", "crop-pumpkin", 3, x + 4, z + 4, false)
 			elseif lm.id == "observatory" then
 				for k, part_ in { "tower-hexagon-base", "tower-hexagon-mid", "tower-hexagon-mid", "tower-hexagon-top" } do
 					body = importedModel(folder, "Castle", part_, Vector3.new(x, (k - 1) * 8, z), 10, true) or body
@@ -8937,7 +8940,8 @@ local function placeLandmarks(folder, info, style, rng, onFacility, walkers, lan
 				npc(10, front * 9, face, "hammer", "stay", "Barbarian")
 				npc(-10, front * 9, -math.pi / 2, "carry", "path", "Barbarian", 20, "stoop")
 			elseif lm.id == "botanic" then
-				npc(-8, front * 8, face, "stoop", "stay", "Rogue")
+				npc(-8, front * (if hasPortExterior then 16 else 8), face,
+					if hasPortExterior then "look" else "stoop", "stay", "Rogue")
 				npc(-18, front * 20, -math.pi / 2, nil, "path", "Rogue", 30, "look")
 			end
 			-- [랜드마크 지구] 기술·연도·발전도 해금 조건은 유지한 채, 건립된 시설 주위에
