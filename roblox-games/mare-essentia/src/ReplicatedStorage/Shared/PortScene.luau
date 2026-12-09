@@ -8798,12 +8798,38 @@ local function placeLandmarks(folder, info, style, rng, onFacility, walkers, lan
 			local front = if z > 0 then -1 else 1
 			local tint = Color3.fromRGB(226, 218, 200)
 			local body
+			-- 기존 랜드마크 해금과 예약 필지 안에서 해당 항구의 등록된 완공 외형만 선택한다.
+			local landmarkExterior = if key == REGION[info.portId] then
+				(if lm.id == "theater" and lvl >= 4 then info.portId .. "_bld_theater"
+					elseif lm.id == "exchange" and lvl >= 5 then info.portId .. "_bld_exchange" else nil)
+				else nil
+			if landmarkExterior and AssetIds["Town/" .. landmarkExterior] then
+				local staged = Instance.new("Model")
+				staged.Name = "PortScene"
+				local model = importedModel(staged, "Town", landmarkExterior, Vector3.new(x, 0, z), 22, true)
+				if model and model:FindFirstChildWhichIsA("BasePart", true) then
+					rotateAround(model, Vector3.new(x, 0, z), face)
+					local box, dims = model:GetBoundingBox()
+					-- 실제 외곽을 확인하고 NPC/보행 공간을 위해 중심 좌우·앞뒤 12스터드만 쓴다.
+					local halfX = math.abs(box.RightVector.X) * dims.X + math.abs(box.UpVector.X) * dims.Y + math.abs(box.LookVector.X) * dims.Z
+					local halfZ = math.abs(box.RightVector.Z) * dims.X + math.abs(box.UpVector.Z) * dims.Y + math.abs(box.LookVector.Z) * dims.Z
+					if math.abs(box.Position.X - x) + halfX / 2 <= 12 and math.abs(box.Position.Z - z) + halfZ / 2 <= 12 then
+						model:SetAttribute("PortOriginalLandmark", landmarkExterior)
+						model.Parent = folder
+						body = model
+					end
+				end
+				staged:Destroy()
+			end
+			local hasPortExterior = body ~= nil
 			if lm.id == "theater" then
-				body = put("Terrain", "greek-amphitheater", 30, x, z, true, face)
+				body = body or put("Terrain", "greek-amphitheater", 30, x, z, true, face)
 			elseif lm.id == "exchange" then
-				body = house(folder, Vector3.new(x, 0, z), 26, 18, 3, style, rng, Color3.fromRGB(214, 206, 186))
-				for k = -2, 2 do put("Terrain", "column", 9, x + k * 5, z + front * 12, false) end
-				put("Castle", "flag-banner-long", 10, x + 14, z + front * 11, false)
+				if not body then
+					body = house(folder, Vector3.new(x, 0, z), 26, 18, 3, style, rng, Color3.fromRGB(214, 206, 186))
+					for k = -2, 2 do put("Terrain", "column", 9, x + k * 5, z + front * 12, false) end
+					put("Castle", "flag-banner-long", 10, x + 14, z + front * 11, false)
+				end
 			elseif lm.id == "museum" then
 				body = house(folder, Vector3.new(x, 0, z), 26, 18, 2, style, rng, tint)
 				for k = -1, 1, 2 do put("Terrain", "column", 9, x + k * 6, z + front * 12, false) end
@@ -8876,7 +8902,10 @@ local function placeLandmarks(folder, info, style, rng, onFacility, walkers, lan
 			elseif lm.id == "observatory" then
 				npc(8, front * 12, toward, "look", "stay", "Mage")
 			elseif lm.id == "theater" then
-				for k = -1, 1 do npc(k * 6, front * -4, face, "sit", "stay", "Rogue") end
+				for k = -1, 1 do
+					npc(k * 6, front * (if hasPortExterior then 16 else -4), face,
+						if hasPortExterior then "talk" else "sit", "stay", "Rogue")
+				end
 			elseif lm.id == "zoo" then
 				npc(0, front * 22, -math.pi / 2, "sweep", "path", "Barbarian", 16, "talk")
 				npc(6, front * 24, toward, "look", "stay", "Rogue")
