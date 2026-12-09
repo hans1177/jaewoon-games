@@ -58,6 +58,33 @@
       "path": "runs/48222739871"
     },
     {
+      "runId": "48247778122",
+      "kind": "studio",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-weapons.json",
+      "portBatch": null,
+      "at": "2026-12-09T07:04:01.586Z",
+      "sourceRevision": "a4bf59f0b693065b18eeb4e367da5d60e3f8d4a6",
+      "captureArtifact": {
+        "name": "studio-frames-48247778122",
+        "retentionDays": 1,
+        "runId": "48247778122"
+      },
+      "result": "FAIL",
+      "frames": 0,
+      "changedFrames": 0,
+      "summary": {
+        "plannedSteps": 138,
+        "completedSteps": 5,
+        "plannedClicks": 0,
+        "successfulClicks": 0,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 27,
+        "capturedFrames": 0,
+        "abortedEarly": true
+      },
+      "path": "runs/48247778122"
+    },
+    {
       "runId": "48238320202",
       "kind": "deep",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
@@ -272,33 +299,6 @@
         "abortedEarly": false
       },
       "path": "runs/48145803274"
-    },
-    {
-      "runId": "48046160016",
-      "kind": "studio",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-poselab.json",
-      "portBatch": null,
-      "at": "2026-12-08T11:11:57.616Z",
-      "sourceRevision": "5f6a4a53d2e3a625b2509680ee978317ddc8e8d3",
-      "captureArtifact": {
-        "name": "studio-frames-48046160016",
-        "retentionDays": 1,
-        "runId": "48046160016"
-      },
-      "result": "PASS",
-      "frames": 2,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 6,
-        "completedSteps": 6,
-        "plannedClicks": 0,
-        "successfulClicks": 0,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 2,
-        "capturedFrames": 2,
-        "abortedEarly": false
-      },
-      "path": "runs/48046160016"
     }
   ]
 }
