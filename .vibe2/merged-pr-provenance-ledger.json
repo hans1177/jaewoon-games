@@ -482013,11 +482013,157 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_f8484aadf25f792de7850183",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-17903",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "cdcfd61a2d60d7b1bd9efe4dc9e4f137af11e69e",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 17903,
+        "baseBranch": "main",
+        "headBranch": "asset/iberia-mill-e735b94",
+        "baseSha": "cdcfd61a2d60d7b1bd9efe4dc9e4f137af11e69e",
+        "headSha": "a35abd5446febee0d9b0fd5e0559369cc91b424e",
+        "mergeCommitSha": "873437bd6cd85c7881fa908e15cb5de9b8680471",
+        "mergedAt": "2026-12-09T10:18:04Z",
+        "authorLogin": "hans1177",
+        "titleHash": "065f3127734406f82c67e1b4bac1c7ffdb18dbb124f25ad836ec33f9c65e6857",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "asset/iberia-mill-e735b94",
+        "candidateSha": "a35abd5446febee0d9b0fd5e0559369cc91b424e"
+      },
+      "changeStats": {
+        "changedFileCount": 21,
+        "codingRelevantFileCount": 11,
+        "addedLineCount": 3373,
+        "deletedLineCount": 506,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/canton_landmark_full.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/canton_landmark_full.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/dublin_landmark_full.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/dublin_landmark_full.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/edinburgh_landmark_full.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/edinburgh_landmark_full.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_bld_mill.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_bld_mill.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_house_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_house_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_house_3.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_house_3.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_plaza_center.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_plaza_center.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_street_lamp.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_street_lamp.glb.license.json",
+          "roblox-games/mare-essentia/docs/assets/auto_fill_board.md",
+          "roblox-games/mare-essentia/docs/assets/dropbox_inbox_report.md",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-houses-check.json"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/dropbox-imported.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/canton_landmark_full.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/dublin_landmark_full.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/edinburgh_landmark_full.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_bld_mill.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_house_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_house_3.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_plaza_center.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Town/iberia_street_lamp.glb.license.json",
+          "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-houses-check.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:17903",
+        "merge-commit:873437bd6cd85c7881fa908e15cb5de9b8680471",
+        "base-main:cdcfd61a2d60d7b1bd9efe4dc9e4f137af11e69e"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3667
+    "total": 3668
   }
 }
