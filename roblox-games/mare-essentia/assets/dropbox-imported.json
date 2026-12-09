@@ -9380,27 +9380,23 @@
     },
     "/Vibe2Transfer/inbox/Town/iberia_house_2.glb": {
       "content_hash": "03921666c6e1c98f0f3c7a3f5cfc75d88d109dd381c0203b41dd5d3f01c472fa",
-      "at": "2026-12-09T11:12Z",
+      "at": "2026-12-09T16:58Z",
       "kind": "Town",
       "proof_hash": [
         "b0f88ede25ce854f2aec2d842d7ecdb69bf33b3ac8c97380731ecae07c0c6a90"
       ],
-      "status": "pending_model_proof",
-      "file": "iberia_house_2.glb",
-      "sha256": "a81513a7caf1750e5c310e667f5ca30d15ba2ffedfcea316afba8e1753366e17",
-      "reason": "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
+      "status": "rejected",
+      "reason": "DROPBOX_HTTP_409"
     },
     "/Vibe2Transfer/inbox/Town/iberia_house_3.glb": {
       "content_hash": "361ec7715cf72a7e97955e156ccc7f0e958300852d4391c8b6ac325ed9839109",
-      "at": "2026-12-09T11:12Z",
+      "at": "2026-12-09T16:58Z",
       "kind": "Town",
       "proof_hash": [
         "3c96552563a07094693065d3df27c3b0397779722d3f86be77b6c46aac29ed98"
       ],
-      "status": "pending_model_proof",
-      "file": "iberia_house_3.glb",
-      "sha256": "a41b11b254c9d1614296bf868ce76cbd7ed7ae5919213b52e104b282a9d6a508",
-      "reason": "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
+      "status": "rejected",
+      "reason": "DROPBOX_HTTP_409"
     },
     "/Vibe2Transfer/inbox/Town/iberia_plaza_center.glb": {
       "content_hash": "12828a18e88cef421f4e8dacefcf71542c6b7207cb027729eede7cea3cfa3721",
@@ -9512,15 +9508,15 @@
     },
     "/Vibe2Transfer/inbox/Town/britain_bld_well.glb": {
       "content_hash": "725668ddd610394c54e9b8bee358de7a236131ad986e8af6cd2479b8f2750395",
-      "at": "2026-12-09T16:30Z",
+      "at": "2026-12-09T16:58Z",
       "kind": "Town",
       "proof_hash": [
         "a7859600ca60c453fe25a0705b773c62aac3ec9c85c2d0fc64d81659c27f7c09"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "britain_bld_well.glb",
       "sha256": "8c0ed95d580218138c2fe8a81f682293d9567bfd836616a6af60894e044a66ea",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 4: 떠 있는 작은 조각 2개; 겹친 점 많음 3816; 텍스처 Limestone_Roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Town/britain_house_1.glb": {
       "content_hash": "6941f117dfec9887247142a0b411ed8846069d1bb04bd821d17347574421bca7",
@@ -9536,27 +9532,25 @@
     },
     "/Vibe2Transfer/inbox/Town/britain_house_3.glb": {
       "content_hash": "104b82cc39d432da077b2bf5c14ad8928dc917091d95255da237f3157fdb631c",
-      "at": "2026-12-09T15:29Z",
+      "at": "2026-12-09T16:58Z",
       "kind": "Town",
       "proof_hash": [
         "077fdeea9e9286cbd4280ea8c6ec5efe6039c1c26d27156f30166af891fa8cfb"
       ],
-      "status": "pending_model_proof",
-      "file": "britain_house_3.glb",
-      "sha256": "db87f07352ca32a4c7bc11b9cd3eccd676ffea8416c596d612357afeba53b3c4",
-      "reason": "MODEL_REQUIRED_SUBJECT_DETAILS_MISSING"
+      "status": "rejected",
+      "reason": "DROPBOX_HTTP_409"
     },
     "/Vibe2Transfer/inbox/Town/britain_plaza_center.glb": {
       "content_hash": "0be2122f7f81281158fb5c9945c977c1d29f296880c1773849533fd2a8de2b99",
-      "at": "2026-12-09T15:29Z",
+      "at": "2026-12-09T16:58Z",
       "kind": "Town",
       "proof_hash": [
         "d402de62476b3f923400c859ed67ef56f43b0bfa42376b95ed8ceb5cd45bbabd"
       ],
-      "status": "pending_model_proof",
+      "status": "accepted",
       "file": "britain_plaza_center.glb",
       "sha256": "cb8fb8228afc3a1df366c9463337d15836cb3fb114c47511c1c33b8df0cd8196",
-      "reason": "MODEL_TRUSTED_REVIEW_REQUIRED"
+      "reason": "경고 3: 떠 있는 작은 조각 58개; 겹친 점 많음 3982; 텍스처 English_Stone_Roughness 색 수 적음(256색 금지 규칙 확인: 실제 색이 256개 이하 — 감색·디더링된 그림. 풀컬러 원본으로 교체) (python3 tools/devloop/glb_preview.py all 로 사진·검사표)"
     },
     "/Vibe2Transfer/inbox/Town/britain_street_lamp.glb": {
       "content_hash": "0fac8dd87506742591092b8f998a3d1e160b50d54573ac03512862e6ca2314b8",
