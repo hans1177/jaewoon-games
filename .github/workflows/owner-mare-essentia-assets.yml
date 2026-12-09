@@ -1553,6 +1553,9 @@ jobs:
                       continue
                   if proof.get("derived") is not True or proof.get("refinementVersion") or proof.get("registrationStatus") in ("HOLD_VISUAL_FIT_QA", "BLOCKED"):
                       continue
+                  # 실제 렌더 선택과 동일하게 필수 외형 누락 후보는 엔진 준비를 유발하지 않는다.
+                  if proof.get("requiredSubjectDetailsMissing") is True:
+                      continue
                   if approved.get(name, {}).get("registrationApproved") is True and approved[name].get("sourceSha256") == (proof.get("sourceSha256") or proof.get("sha256")):
                       continue
                   needed = True
