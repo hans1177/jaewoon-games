@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "veracruz_bld_hospital.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_hospital.glb",
+      "sha256": "306a7d4c975da88f1a96c3562d67b3e70829d0e13f6f2f09cc8e66158f22ff2d",
+      "gitBlobSha1": "4b0a4ba6810f2f2b328115520be8e52ce1a46e80",
+      "assetId": "93600128149383",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney (approved original chain); Jaewoon Games (architectural adaptation)",
+      "license": "CC0-1.0"
+    },
+    {
+      "name": "kenney_roof_point_red_01.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_roof_point_red_01.glb",
+      "sha256": "4c6c541235cfbc6de6e9289b87392dabad8d6642b7d909c91ced0fc8e7f3dd87",
+      "gitBlobSha1": "1a39c72cf9de8b4171706f14b0a6dfc46e00f960",
+      "assetId": "125101959526203",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0"
+    }
+  ],
+  "originalComponentProvenance": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_infirmary.glb",
+      "sha256": "ddce9f65cde541b382eb6b0b90172c13fc3ec24d1da2b8c3baf1a3c31b04aa14",
+      "gitBlobSha1": "1a137cd469c6a527a5e8a4fce90170b5d099b302",
+      "assetId": "79047998586519",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney (approved CC0 source); Jaewoon Games (derived architecture)",
+      "provenanceFile": "roblox-games/mare-essentia/assets/town/veracruz_bld_infirmary.glb.license.json"
+    }
+  ],
+  "modification": "Registered two-storey cloister hospital adapted using four red hip roofs above retained terrace decks; eight roof parapet elements removed. Open courtyard, twelve cloister arches, four beds, four herb beds, reception, pharmacy and stairs preserved. Warm limewash/ochre material tints and muted bedding, original geometry, UV and texture buffers retained. Ground-centered pivot.",
+  "sha256": "e93d210c6b9ba1330a1b860dabae688b6855ce1d5a1b145d04162fa56803bb99",
+  "sourceSha256": "e93d210c6b9ba1330a1b860dabae688b6855ce1d5a1b145d04162fa56803bb99",
+  "sourceGitBlobSha1": "fed74cd1db63b3634d297fc30209670dee169ad4",
+  "bytes": 255784,
+  "sourceSizeBytes": 255784,
+  "triangles": 7800,
+  "sceneTriangles": 7800,
+  "staticBounds": {
+    "min": [
+      -10.300000000574277,
+      0,
+      -10.300001509020152
+    ],
+    "max": [
+      10.300000000574277,
+      8.790001946813861,
+      10.300001509020152
+    ]
+  },
+  "courtyardRoofOpening": [
+    9.699999998851446,
+    9.699999020689143
+  ],
+  "portId": "lisbon",
+  "modelRole": "hospital",
+  "stage": 4,
+  "sourceRevision": "8cb8090fd30d919552938b69e6d7e9cb5e121161",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "nativeVisualQa": "UNVERIFIED",
+  "validation": "SOURCE_SHA256_REGISTERED_PERMISSION_GLB_INDEX_BUFFER_BOUNDS_GROUND_PIVOT_ROOF_AABB_NONOVERLAP_COURTYARD_OPENING_FEATURE_COUNTS_CHECKED",
+  "missingRequiredDetails": [
+    "Portuguese tile relief, azulejo panels, iron window grilles, roof junctions/physical contact, stair and clinical access, actual medicinal species, regional historical fit, full PBR and native/mobile visual QA"
+  ]
+}
