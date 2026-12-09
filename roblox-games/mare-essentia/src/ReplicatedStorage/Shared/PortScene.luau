@@ -8830,10 +8830,13 @@ local function placeLandmarks(folder, info, style, rng, onFacility, walkers, lan
 					elseif lm.id == "botanic" and lvl >= 5 then info.portId .. "_bld_botanic"
 					elseif lm.id == "academy" and lvl >= 5 then info.portId .. "_bld_university" else nil)
 				else nil
-			if landmarkExterior and AssetIds["Town/" .. landmarkExterior] then
+			-- 런던 5단계 극장은 오페라 원본을 먼저 시도하고, 사용할 수 없으면 직전 극장 외형을 보존한다.
+			local operaExterior = if landmarkExterior == "london_bld_theater" and lvl >= 5 then "london_bld_opera" else nil
+			for _, exterior in { operaExterior or landmarkExterior, if operaExterior then landmarkExterior else nil } do
+				if not exterior or not AssetIds["Town/" .. exterior] then continue end
 				local staged = Instance.new("Model")
 				staged.Name = "PortScene"
-				local model = importedModel(staged, "Town", landmarkExterior, Vector3.new(x, 0, z), 22, true)
+				local model = importedModel(staged, "Town", exterior, Vector3.new(x, 0, z), 22, true)
 				if model and model:FindFirstChildWhichIsA("BasePart", true) then
 					rotateAround(model, Vector3.new(x, 0, z), face)
 					local box, dims = model:GetBoundingBox()
@@ -8841,12 +8844,13 @@ local function placeLandmarks(folder, info, style, rng, onFacility, walkers, lan
 					local halfX = math.abs(box.RightVector.X) * dims.X + math.abs(box.UpVector.X) * dims.Y + math.abs(box.LookVector.X) * dims.Z
 					local halfZ = math.abs(box.RightVector.Z) * dims.X + math.abs(box.UpVector.Z) * dims.Y + math.abs(box.LookVector.Z) * dims.Z
 					if math.abs(box.Position.X - x) + halfX / 2 <= 12 and math.abs(box.Position.Z - z) + halfZ / 2 <= 12 then
-						model:SetAttribute("PortOriginalLandmark", landmarkExterior)
+						model:SetAttribute("PortOriginalLandmark", exterior)
 						model.Parent = folder
 						body = model
 					end
 				end
 				staged:Destroy()
+				if body then break end
 			end
 			local hasPortExterior = body ~= nil
 			if lm.id == "theater" then
