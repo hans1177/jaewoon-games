@@ -1,9 +1,10 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-09 03:44 UTC
+갱신: 2026-12-09 05:31 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-09T05:31Z | `/Vibe2Transfer/inbox/Town/benguela_landmark_full.glb` | 모델 증빙·검수 대기 | MODEL_REQUIRED_SUBJECT_DETAILS_MISSING |
 | 2026-12-09T03:44Z | `/Vibe2Transfer/inbox/Town/batavia_landmark_full.glb` | 모델 증빙·검수 대기 | MODEL_REQUIRED_SUBJECT_DETAILS_MISSING |
 | 2026-12-09T02:58Z | `/Vibe2Transfer/inbox/Town/lisbon_bld_dock_shed.glb` | 모델 증빙·검수 대기 | MODEL_REQUIRED_SUBJECT_DETAILS_MISSING |
 | 2026-12-09T02:21Z | `/Vibe2Transfer/inbox/Town/lisbon_stall_spice.glb` | 모델 증빙·검수 대기 | MODEL_REQUIRED_SUBJECT_DETAILS_MISSING |
@@ -83,4 +84,3 @@
 | 2026-12-07T04:54Z | `/Vibe2Transfer/inbox/Town/veracruz_bank_1.glb` | 후보 반입 | 경고 3: 떠 있는 작은 조각 31개; 뒤집힌 면 의심 418변; 겹친 점 많음 4452 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-07T04:54Z | `/Vibe2Transfer/inbox/Town/veracruz_bank_2.glb` | 후보 반입 | 경고 4: 떠 있는 작은 조각 61개; 뒤집힌 면 의심 434변; 겹친 점 많음 5969 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
 | 2026-12-07T04:36Z | `/Vibe2Transfer/inbox/Town/veracruz_yard_1.glb` | 후보 반입 | 경고 18: 떠 있는 작은 조각 168개; 뒤집힌 면 의심 755변; 겹친 점 많음 7465 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
-| 2026-12-07T04:36Z | `/Vibe2Transfer/inbox/Town/veracruz_yard_2.glb` | 후보 반입 | 경고 17: 떠 있는 작은 조각 206개; 뒤집힌 면 의심 1275변; 겹친 점 많음 9161 (python3 tools/devloop/glb_preview.py all 로 사진·검사표) |
