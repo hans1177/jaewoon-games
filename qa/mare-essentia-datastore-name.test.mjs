@@ -6451,6 +6451,21 @@ test('등록 식물원은 5단계 기존 연구 필지와 안전한 외곽에서
  assert.match(block,/front \* \(if hasPortExterior then 16 else 8\)/);
 });
 
+test('등록 빵집은 2단계부터 기존 첫 시장 필지의 보행축을 보호한다', () => {
+ const scene=read('ReplicatedStorage/Shared/PortScene.luau');
+ const ids=read('ReplicatedStorage/Shared/AssetIds.luau');
+ const block=scene.split('info.refreshCivicSites = function')[1].split('info.refreshCivicSites(info.sim)')[0];
+ for (const port of ['london','veracruz']) assert.ok(ids.includes('["Town/'+port+'_bld_bakery"]'));
+ assert.match(scene,/\{ "market", "시장 거리", 2,/);
+ assert.match(block,/visualLevel >= c\[3\] and count > 0/);
+ assert.match(block,/elseif c\[1\] == "market" and n == 1 then "bakery"/);
+ assert.match(block,/PortScene\.cultureSlot\(info\.portId \.\. "_bld_" \.\. buildingRole\)/);
+ assert.match(block,/if portBuilding and not AssetIds\["Town\/" \.\. portBuilding\] then portBuilding = nil end/);
+ assert.match(block,/guardedExterior = buildingRole == "guild_row" or buildingRole == "bakery"/);
+ assert.match(block,/\(box.Position.Z - z\) \* face \+ depth \/ 2 <= 6/);
+ assert.match(block,/not ground and not \(old and guardedExterior and requestedBuilding\)/);
+});
+
 test('Mare harbor mooring slots clear quay and maximum side pier without changing boat growth',()=>{
  const scene=read('ReplicatedStorage/Shared/PortScene.luau');
  const boatSection=scene.match(/local boats = \{([\s\S]*?)\n\t\}\n\t-- 중앙 부두 남쪽[\s\S]*?local spots = \{([\s\S]*?)\n\t\}/);
@@ -6620,4 +6635,18 @@ test('런던 5단계 오페라 외형은 기존 극장에서만 적용하고 등
  assert.match(block,/model:SetAttribute\("PortOriginalLandmark", exterior\)/);
  assert.match(block,/staged:Destroy\(\)\s+if body then break end/);
  assert.match(block,/body = body or put\("Terrain", "greek-amphitheater"/);
+});
+
+
+test('등록 세관은 4단계 현지 항만청 슬롯에만 적용하고 기존 방문 경로를 보존한다', () => {
+ const scene=read('ReplicatedStorage/Shared/PortScene.luau');
+ const ids=read('ReplicatedStorage/Shared/AssetIds.luau');
+ const block=scene.split('local customsAsset = ')[1].split('info.refreshFacilities(info.sim)')[0];
+ for(const port of ['london','veracruz']) assert.ok(ids.includes('["Town/'+port+'_bld_customs"]'));
+ assert.match(block,/f.tab == "route" and facilityTier >= 4 and culture == REGION\[info.portId\]/);
+ assert.match(block,/customsAsset and AssetIds\["Town\/" \.\. customsAsset\]/);
+ assert.match(block,/not customsTemplate or old.attemptedCustoms == customsTemplate/);
+ assert.match(block,/if x > 10 or z > 7 then customs:Destroy\(\); customs = nil end/);
+ assert.match(block,/local signature = customs or \(signatureAsset and importedModel/);
+ assert.match(block,/entryPrompt = prompt\(folder, Vector3.new\(f.pos.X, 3, doorZ\), f.name, "들어가기", f.tab, onFacility\)/);
 });

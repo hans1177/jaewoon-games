@@ -5172,6 +5172,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					-- 곡물 창고는 생산 시설이 아니라 저장 시설이다. 등록된 현지 원본과 실제 창고 수량으로 판단한다.
 					local buildingRole = if c[7] then nil elseif c[1] == "warehouse" then (if visualLevel >= 3 then "warehouse" else "granary")
 						elseif c[1] == "workshop" and visualLevel >= 4 and n == 1 then "guild_row"
+						elseif c[1] == "market" and n == 1 then "bakery"
 						elseif c[1] == "school" and visualLevel >= 3 then "school"
 						elseif c[1] == "hall" and visualLevel >= 4 then "town_hall" else nil
 					local portBuilding = if buildingRole then PortScene.cultureSlot(info.portId .. "_bld_" .. buildingRole) else nil
@@ -5213,7 +5214,8 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 						local requestedWorkshop = portWorkshop
 						local requestedBuilding = portBuilding
 						local ground
-						if buildingRole == "guild_row" and portBuilding then
+						local guardedExterior = buildingRole == "guild_row" or buildingRole == "bakery"
+						if guardedExterior and portBuilding then
 							local guild = importedModel(siteParent, "Town", portBuilding, at, 12, true)
 							if guild and guild:FindFirstChildWhichIsA("BasePart", true) then
 								-- 정본 입구는 -Z. 기존 프롬프트가 있는 쪽을 바라보게 하고 해당 축을 비운다.
@@ -5233,7 +5235,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								portBuilding = nil
 							end
 						end
-						if not ground and not (old and buildingRole == "guild_row" and requestedBuilding) then
+						if not ground and not (old and guardedExterior and requestedBuilding) then
 							ground = if portWorkshop then importedModel(siteParent, "Town", portWorkshop, at, 21, true, c[6])
 								elseif portBuilding then importedModel(siteParent, "Town", portBuilding, at, 21, true) else nil
 						end
@@ -9786,10 +9788,16 @@ function PortScene.build(info, onFacility)
 			-- Revisit only the exact registered slot when its template arrives after the fallback.
 			local townAssets = ReplicatedStorage:FindFirstChild("MareAssets")
 			townAssets = townAssets and townAssets:FindFirstChild("Town")
+			local customsAsset = if f.tab == "route" and facilityTier >= 4 and culture == REGION[info.portId]
+				then info.portId .. "_bld_customs" else nil
+			local customsTemplate = if customsAsset and AssetIds["Town/" .. customsAsset] and townAssets
+				then townAssets:FindFirstChild(customsAsset) else nil
+			if customsTemplate and not customsTemplate:IsA("Model") then customsTemplate = nil end
 			local readyTemplate = originalFacility and townAssets and townAssets:FindFirstChild(originalFacility)
 			if readyTemplate and not readyTemplate:IsA("Model") then readyTemplate = nil end
 			if old and old.tier == facilityTier and (old.body.Parent or old.settled == settled)
-				and (not readyTemplate or old.attemptedTemplate == readyTemplate) then
+				and (not readyTemplate or old.attemptedTemplate == readyTemplate)
+				and (not customsTemplate or old.attemptedCustoms == customsTemplate) then
 				if old.body.Parent then old.body:SetAttribute("FacilityEconomicCount", count or 0) end
 				if old.signature and old.signature.Parent then old.signature:SetAttribute("FacilityEconomicCount", count or 0) end
 				currentFacilityGrowth[f.name] = facilityTier
@@ -9802,14 +9810,32 @@ function PortScene.build(info, onFacility)
 				elseif f.name == "도서관 (도감)" then "temple-stone"
 				else nil
 			if originalFacility then signatureAsset = originalFacility end
-			local signature = signatureAsset and importedModel(facilityParent, "Town", signatureAsset, f.pos,
+			local customs
+			if customsTemplate then
+				customs = importedModel(facilityParent, "Town", customsAsset, f.pos, 12, true)
+				if customs and customs:FindFirstChildWhichIsA("BasePart", true) then
+					if f.pos.Z < 0 then rotateAround(customs, f.pos, math.pi) end
+					local cf, size = customs:GetBoundingBox()
+					local x = math.abs(cf.Position.X - f.pos.X) + (math.abs(cf.RightVector.X) * size.X
+						+ math.abs(cf.UpVector.X) * size.Y + math.abs(cf.LookVector.X) * size.Z) * 0.5
+					local z = math.abs(cf.Position.Z - f.pos.Z) + (math.abs(cf.RightVector.Z) * size.X
+						+ math.abs(cf.UpVector.Z) * size.Y + math.abs(cf.LookVector.Z) * size.Z) * 0.5
+					if x > 10 or z > 7 then customs:Destroy(); customs = nil end
+				elseif customs then
+					customs:Destroy()
+					customs = nil
+				end
+			end
+			if customs then originalFacility = customsAsset end
+			local signature = customs or (signatureAsset and importedModel(facilityParent, "Town", signatureAsset, f.pos,
 				math.max(f.w, f.d) * grow * HOUSE_SCALE * (1 + math.max(0, facilityTier - 2) * 0.055),
-				true, if originalFacility then nil else tone)
+				true, if originalFacility then nil else tone))
 			if originalFacility and (not signature or not signature:FindFirstChildWhichIsA("BasePart", true)) then
 				folder:SetAttribute("CityPortMissingFacility_" .. f.tab, originalFacility)
 				if signature then signature:Destroy(); signature = nil end
 				if old and old.tier == facilityTier and old.body.Parent then
 					old.attemptedTemplate = readyTemplate
+					old.attemptedCustoms = customsTemplate
 					old.body:SetAttribute("FacilityEconomicCount", count or 0)
 					currentFacilityGrowth[f.name] = facilityTier
 					facilityParent:Destroy()
@@ -9817,7 +9843,7 @@ function PortScene.build(info, onFacility)
 				end
 			end
 			if signature then
-				if originalFacility and info.portId == "london" and f.pos.Z < 0 then
+				if not customs and originalFacility and info.portId == "london" and f.pos.Z < 0 then
 					rotateAround(signature, f.pos, math.pi)
 				end
 				signature.Name = if originalFacility then
@@ -10074,7 +10100,8 @@ function PortScene.build(info, onFacility)
 			else
 				keeper = villager(folder, Vector3.new(f.pos.X + 3, 0, doorZ), if f.pos.Z > 0 then 0 else math.pi, Color3.fromRGB(rng:NextInteger(60, 160), rng:NextInteger(50, 120), rng:NextInteger(40, 110)), rng, KEEPER_ROLE[f.name] or "Knight")
 			end
-			facilityEntries[f.tab] = { tier = facilityTier, settled = settled, attemptedTemplate = readyTemplate, body = body, signature = signature, nodes = nodes, prompt = entryPrompt, keeper = keeper }
+			facilityEntries[f.tab] = { tier = facilityTier, settled = settled, attemptedTemplate = readyTemplate,
+				attemptedCustoms = customsTemplate, body = body, signature = signature, nodes = nodes, prompt = entryPrompt, keeper = keeper }
 			changed = true
 		end
 	end
