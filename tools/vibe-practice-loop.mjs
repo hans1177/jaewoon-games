@@ -23,7 +23,7 @@ export async function loop({interval=60,publishEvery=10,max=0,doPublish=true,rep
     const t0=Date.now();n++;
     try{
       const {session:s,gym}=session({repoRoot,seed:Math.floor(t0/1000),parents:2,variants:4,out:'build/practice',statsPath:stats,lightsPath:lights});
-      if(doPublish)pending.push({session:s,entry:{seed:s.seed,ledger:gym.ledger}});
+      if(doPublish)pending.push({session:s,entry:{seed:s.seed,sessionId:s.sessionId,ledger:gym.ledger}});
       log(`[${new Date().toISOString()}] #${n} gym=${JSON.stringify(s.gym.tally)} light=${s.light?.best??'-'} bake=${s.bake?(s.bake.pass?'PASS':'FAIL'):'-'}`);
     }catch(e){fails++;log(`#${n} 실패(계속함): ${String(e.message||e).slice(0,160)}`)}
     if(doPublish&&pending.length&&(n%publishEvery===0||fs.existsSync(stop)||(max>0&&n>=max))){
