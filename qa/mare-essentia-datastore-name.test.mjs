@@ -6391,6 +6391,22 @@ test('Mare quay walkway and access ramps align with existing shore and safety bo
  }
 });
 
+test('런던·베라크루스 극장과 거래소는 기존 해금과 보호 외곽 안에서만 연결한다', () => {
+ const scene=read('ReplicatedStorage/Shared/PortScene.luau');
+ const ids=read('ReplicatedStorage/Shared/AssetIds.luau');
+ const scope=scene.split('local function placeLandmarks(')[1].split('function PortScene.build(')[0];
+ for(const port of ['london','veracruz']) for(const role of ['theater','exchange']) assert.ok(ids.includes('["Town/'+port+'_bld_'+role+'"]'));
+ assert.match(scope,/at and lvl >= lm.minLevel and year >= \(lm.since or 0\) and \(not lm.tech or adopted\[lm.tech\]\)/);
+ assert.match(scope,/key == REGION\[info.portId\]/);
+ assert.match(scope,/lm.id == "theater" and lvl >= 4/);
+ assert.match(scope,/lm.id == "exchange" and lvl >= 5/);
+ assert.match(scope,/landmarkExterior and AssetIds\["Town\/" \.\. landmarkExterior\]/);
+ assert.match(scope,/halfX \/ 2 <= 12 and math.abs\(box.Position.Z - z\) \+ halfZ \/ 2 <= 12 then[\s\S]*?model.Parent = folder/);
+ assert.match(scope,/body = body or put\("Terrain", "greek-amphitheater"/);
+ assert.match(scope,/if not body then\s+body = house/);
+ assert.match(scope,/front \* \(if hasPortExterior then 16 else -4\)/);
+});
+
 test('Mare harbor mooring slots clear quay and maximum side pier without changing boat growth',()=>{
  const scene=read('ReplicatedStorage/Shared/PortScene.luau');
  const boatSection=scene.match(/local boats = \{([\s\S]*?)\n\t\}\n\t-- 중앙 부두 남쪽[\s\S]*?local spots = \{([\s\S]*?)\n\t\}/);
