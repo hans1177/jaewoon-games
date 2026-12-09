@@ -1608,6 +1608,7 @@ return {
 	["Town/busan_landmark_base"] = 93713407751480,
 	["Town/busan_landmark_full"] = 74666130065456,
 	["Town/busan_palace"] = 89779058720259,
+	["Town/canton_landmark_full"] = 75180489323067,
 	["Town/cart"] = 104181817802631,
 	["Town/cart-high"] = 131745631138792,
 	["Town/chimney"] = 86684420021270,
