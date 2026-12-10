@@ -150,6 +150,8 @@ local earlyScenery = { ["Terrain/Grass_Small"] = true, ["Terrain/Bush_Small"] = 
 local startupModels = {
 	["Naval/ship-large"] = true, ["Naval/ship-medium"] = true, ["Naval/boat-sail-a"] = true,
 	["Town/house"] = true, ["Town/house_chimney"] = true, ["Town/house_door"] = true,
+	-- [동아시아 항구] 등록된 기단·기와 본체를 서유럽 공용 집과 같은 초기 큐에서 준비한다.
+	["Town/eastasia-base"] = true, ["Town/eastasia-roof"] = true,
 	["Town/cobblestones"] = true, ["Town/bench_A"] = true, ["Town/bench_B"] = true,
 	["Naval/dock-side"] = true, ["Naval/dock-corner"] = true, ["Naval/structure-platform-dock-small"] = true,
 	["Cargo/box-open"] = true, ["Cargo/bag"] = true, ["Cargo/barrel"] = true,
@@ -284,11 +286,10 @@ if core and #queue > 0 then
 					prefix = string.match(prefix, "^(.+)[_-][^_-]+$")
 				end
 				item.portId = prefix
-				local regional = string.match(item.name, "^([a-z]+)_")
-				if not prefix and regional and cultures.STYLE[regional] then item.culture = regional end
+				if not prefix then item.culture = string.match(item.name, "^([a-z]+)_") end
 			elseif item.kind == "People" then
-				local regional = string.match(item.name, "^outfit_([a-z]+)_") or string.match(item.name, "^hair_([a-z]+)_") or string.match(item.name, "^acc_([a-z]+)_")
-				if regional and cultures.STYLE[regional] then item.culture = regional end
+				item.culture = string.match(item.name, "^outfit_([a-z]+)_")
+					or string.match(item.name, "^hair_([a-z]+)_") or string.match(item.name, "^acc_([a-z]+)_")
 			end
 		end
 		local function reorderPending()

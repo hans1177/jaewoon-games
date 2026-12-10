@@ -1436,6 +1436,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	-- [시대·문화권 보존] 기존 근세 서유럽만 상세 재단복을 착용한다.
 	local year = model:GetAttribute("AppearanceYear")
 	local culture = model:GetAttribute("AppearanceCulture")
+	local eastResident = npcOutfit and string.find(tostring(profile), "citizen_", 1, true) == 1
+		and (culture == "korea" or culture == "china" or culture == "japan")
 	local profession = npcOutfit and model:GetAttribute("AppearanceProfession")
 	local suppressHeadwear = npcOutfit and model:GetAttribute("NpcSuppressHeadwear") == true
 	-- 식민지 전체가 아니라 베라크루스의 네 공사 직군에만 기존 근세 작업복을 사용한다.
@@ -1538,6 +1540,20 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				if slot then cultureSlots[alt] = name else cultureHair = alt end
 			end
 		end
+		-- [동아시아 노동·선원] 기존 직업 프로필에는 지역 상의를 받을 슬롯 자체가 없었다.
+		-- 승인·로드된 해당 문화권 남녀 상의만 기존 겉옷 착용 루프에 추가한다.
+		if eastResident and (gender == "male" or gender == "female")
+			and (string.find(profile, "citizen_worker_", 1, true) == 1
+				or string.find(profile, "citizen_sailor_", 1, true) == 1) then
+			local common = "outfit_" .. culture .. "_vest"
+			local alt = common .. "_" .. gender
+			if not (AssetIds["People/" .. alt] and residentWearableReady(peopleNow and peopleNow:FindFirstChild(alt))) then alt = common end
+			if AssetIds["People/" .. alt] and residentWearableReady(peopleNow and peopleNow:FindFirstChild(alt)) then
+				swapped = swapped or table.clone(specs)
+				table.insert(swapped, 2, { alt, "UpperTorso", 1.18, 1.49, 1.22, -0.04 })
+				cultureSlots[alt] = "outfit_vest"
+			end
+		end
 		if swapped then specs = swapped end
 	end
 	local mobileEssentials = nil
@@ -1588,6 +1604,14 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			and mobileEssentials.outfit_vest then
 			mobileEssentials.outfit_coat = true
 			mobileEssentials.outfit_vest = nil
+		end
+		-- 지역 상의는 원거리에서도 핵심 실루엣으로 유지한다. 기존 3종 예산은 그대로 적용한다.
+		if eastResident and mobileEssentials then
+			for _, spec in specs do
+				if spec[2] == "UpperTorso" and cultureSlots[spec[1]] then
+					mobileEssentials[cultureSlots[spec[1]]] = true
+				end
+			end
 		end
 		if previous ~= detailLimit then model:SetAttribute("NpcOutfitDetailLimit", detailLimit) end
 	end
@@ -2737,6 +2761,18 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	model:SetAttribute("OutfitLodHiddenCount", lodHidden)
 	model:SetAttribute("OutfitMergedCount", merged)
 	model:SetAttribute("OutfitRequiredCount", #specs)
+	-- 머리·모자만 일치해도 지역 복식이 완성된 것처럼 기록하지 않는다.
+	-- 미등록/지연 상태의 기본복은 보존하고 기존 진단에서 지역 상의 부족을 드러낸다.
+	if eastResident and type(year) == "number" and year >= 1500 and year < 1800 then
+		local regionalTop = false
+		for _, spec in specs do
+			if spec[2] == "UpperTorso" and cultureSlots[spec[1]]
+				and residentWearableReady(model:FindFirstChild("R15Asset_" .. spec[1] .. "_UpperTorso")) then
+				regionalTop = true; break
+			end
+		end
+		if not regionalTop then table.insert(missing, "regional_upper_" .. culture .. ":pending") end
+	end
 	model:SetAttribute("OutfitMissing", if #missing > 0 then table.concat(missing, ",") else nil)
 	-- [착용 상태] 거리/시대 때문에 숨긴 부품은 제외하고 실제 표시해야 하는 부품만 판정한다.
 	-- 예전 ready 상태가 에셋 지연 로드를 가리는 일을 막고, 원거리 생략은 기존 LOD로 유지한다.
