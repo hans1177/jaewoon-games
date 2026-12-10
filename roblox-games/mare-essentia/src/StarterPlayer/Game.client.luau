@@ -10644,7 +10644,7 @@ function RENDERERS.route()
 		grid.Parent = bar
 		for i, spec in {{ "항로", "routes" }, { "해도", "chart" }, { "항해 기록", "journal" }} do
 			local button = mkButton(bar, spec[1], if page == spec[2] then COLORS.gold else COLORS.leather, UDim2.fromOffset(100, 48), function()
-				if spec[2] == "routes" then openTab("route") else openTab("map", spec[2]) end
+				if spec[2] == "routes" then openTab("route") elseif spec[2] == "chart" then H.openFullSailingChart() else openTab("map", spec[2]) end
 			end, true, page == spec[2])
 			button.LayoutOrder = i
 			button.TextSize = 16
@@ -22783,6 +22783,312 @@ function RENDERERS.diplomacy()
 	end
 end
 
+-- [항해 해도] 원화와 위치·항로 표시를 분리한 전체 화면 지도.
+function H.openFullSailingChart()
+	if not (view and view.player) then return end
+	local pg = player:FindFirstChildOfClass("PlayerGui")
+	if not pg or pg:FindFirstChild("SailingChartFull") then return end
+	local origin = view.player.portId
+	local ports = PortData.Ports
+	local world = AssetIds["CardArt/event_chart_world"]
+	if not world then return end
+	local groups = {
+		{ "전체", 0, 0, 1 },
+		{ "유럽", 48, 10, 5, { "north_sea", "west_europe", "mediterranean" } },
+		{ "아프리카", 2, 20, 3.7, { "west_africa", "indian_ocean" } },
+		{ "아시아", 28, 105, 3.2, { "indian_ocean", "southeast_asia", "east_asia" } },
+		{ "북아메리카", 30, -98, 3, { "caribbean" } },
+		{ "남아메리카", -18, -62, 3.4, { "south_america" } },
+		{ "오세아니아", -20, 150, 3.2, { "pacific" } },
+		{ "남극", -61, 0, 2 },
+	}
+	local regions = {}
+	for _, entry in H.CHART_REGIONS do regions[entry[1]] = entry end
+	local layer = overlayGui("SailingChartFull", 60)
+	layer.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+	local ink, paper = Color3.fromRGB(32, 38, 37), Color3.fromRGB(241, 225, 184)
+	local gold = Color3.fromRGB(255, 217, 126)
+	local root = mkBox(layer, UDim2.new(), UDim2.fromScale(1, 1), ink)
+	root.Active = true
+	local header = mkBox(root, UDim2.fromOffset(8, 4), UDim2.new(1, -16, 0, 48), ink)
+	local function chartButton(parent, caption, size, pos, fn, active)
+		local b = mkButton(parent, caption, if active then COLORS.gold else COLORS.leather, size, fn, true)
+		b.Position, b.TextSize, b.TextWrapped = pos, 15, false
+		return b
+	end
+	local function horizontal(parent, y)
+		local scroll = Instance.new("ScrollingFrame")
+		scroll.Position, scroll.Size = UDim2.fromOffset(8, y), UDim2.new(1, -16, 0, 48)
+		scroll.BackgroundTransparency, scroll.BorderSizePixel, scroll.ScrollBarThickness = 1, 0, 3
+		scroll.ScrollingDirection, scroll.AutomaticCanvasSize = Enum.ScrollingDirection.X, Enum.AutomaticSize.X
+		scroll.CanvasSize, scroll.Parent = UDim2.new(), parent
+		local flow = Instance.new("UIListLayout")
+		flow.FillDirection, flow.SortOrder, flow.Padding, flow.Parent = Enum.FillDirection.Horizontal, Enum.SortOrder.LayoutOrder, UDim.new(0, 5), scroll
+		return scroll
+	end
+	local groupRow, regionRow = horizontal(root, 54), horizontal(root, 104)
+	local viewport = mkBox(root, UDim2.fromOffset(8, 155), UDim2.new(1, -16, 1, -219), Color3.fromRGB(89, 99, 93))
+	viewport.Name, viewport.Active, viewport.ClipsDescendants = "SailingChartViewport", true, true
+	local canvas = mkBox(viewport, UDim2.new(), UDim2.new(), paper)
+	local art = Instance.new("ImageLabel")
+	art.Name, art.Size, art.BackgroundTransparency = "SailingChartArtwork", UDim2.fromScale(1, 1), 1
+	art.Image, art.ScaleType, art.Active, art.Parent = "rbxassetid://" .. tostring(world), Enum.ScaleType.Stretch, false, canvas
+	local lines = mkBox(viewport, UDim2.new(), UDim2.fromScale(1, 1), ink, 1)
+	lines.ZIndex = 2
+	local dots = mkBox(viewport, UDim2.new(), UDim2.fromScale(1, 1), ink, 1)
+	dots.ZIndex = 3
+	local foot = mkBox(root, UDim2.new(0, 8, 1, -60), UDim2.new(1, -16, 0, 54), ink)
+	local detail = mkLabel(foot, "", 19, paper, true)
+	detail.Size, detail.Position, detail.AutomaticSize = UDim2.new(1, -120, 1, 0), UDim2.fromOffset(4, 0), Enum.AutomaticSize.None
+	detail.TextYAlignment, detail.TextWrapped = Enum.TextYAlignment.Center, true
+	local selected, selectedGroup, selectedRegion = H.selectedMapPort, 1, nil
+	local zoom, shift = 1, Vector2.zero
+	local movedAt, redrawPending = -math.huge, false
+	local uiInput = game:GetService("UserInputService")
+	local function project(lat, lon)
+		return Vector2.new((31 + (lon + 180) * 1522 / 360) / 1587, (98 + (80.6 - lat) * 822 / 145.4) / 991)
+	end
+	local routes = {}
+	for _, route in view.routes or {} do routes[route.id] = route end
+	local starts = {}
+	for _, nation in PortData.Nations do if not nation.hidden then starts[nation.startPort] = true end end
+	local visited = view.visitedPorts or {}
+	local entries = {}
+	for id, pt in ports do
+		entries[#entries+1] = { id = id, port = pt, point = project(pt.lat, pt.lon), known = id == origin or visited[id] == true }
+	end
+	table.sort(entries, function(a, b) return a.id < b.id end)
+	local function baseSize()
+		local size = viewport.AbsoluteSize
+		local width = math.min(size.X, size.Y * 1587 / 991)
+		return Vector2.new(width, width * 991 / 1587)
+	end
+	local function coords()
+		local size, scaled = viewport.AbsoluteSize, baseSize() * zoom
+		shift = Vector2.new(math.clamp(shift.X, -math.max(0, scaled.X - size.X) / 2, math.max(0, scaled.X - size.X) / 2),
+			math.clamp(shift.Y, -math.max(0, scaled.Y - size.Y) / 2, math.max(0, scaled.Y - size.Y) / 2))
+		return (size - scaled) / 2 + shift, scaled
+	end
+	local function clear(parent)
+		for _, child in parent:GetChildren() do
+			if child:IsA("GuiObject") then child:Destroy() end
+		end
+	end
+	local function moveTo(lat, lon, scale)
+		zoom = scale
+		local p, size = project(lat, lon), baseSize() * zoom
+		shift = Vector2.new((0.5 - p.X) * size.X, (0.5 - p.Y) * size.Y)
+	end
+	local depart
+	local function updateDetail()
+		local r, pt = selected and routes[selected], selected and ports[selected]
+		local known = selected == origin or (selected and visited[selected] == true)
+		local name = if pt and known then pt.name elseif pt then "미발견 항구" else ""
+		detail.Text = if selected == origin and pt then pt.name .. " · 현재 위치"
+			elseif r and r.locked then name .. " · " .. tostring(r.locked)
+			elseif r then string.format("%s · %s km · %s일 · 보급 %s", name, r.distanceKm or "?", r.days or "?", r.supplies or "?")
+			elseif pt then name .. " · 이 항구에서 출항 가능한 항로 없음" else "대륙을 고르거나 해도에서 항구를 누르세요"
+		if depart then depart.Visible = r ~= nil and not r.locked and selected ~= origin end
+	end
+	local pathMemo = {}
+	local function pathTo(id)
+		if pathMemo[id] == nil then pathMemo[id] = SeaRoutes.path(origin, id, ports) or {} end
+		return pathMemo[id]
+	end
+	local function redraw()
+		local size = viewport.AbsoluteSize
+		if size.X < 2 or size.Y < 2 then return end
+		local offset, scaled = coords()
+		canvas.Position, canvas.Size = UDim2.fromOffset(offset.X, offset.Y), UDim2.fromOffset(scaled.X, scaled.Y)
+		clear(lines); clear(dots)
+		local function absolute(p) return offset + Vector2.new(p.X * scaled.X, p.Y * scaled.Y) end
+		local function visible(p, pad) return p.X >= -pad and p.X <= size.X + pad and p.Y >= -pad and p.Y <= size.Y + pad end
+		local function drawPath(id, picked)
+			local path = pathTo(id)
+			local step = math.max(1, math.ceil((#path - 1) / (if picked then 80 else 36)))
+			for i = 1, #path - 1, step do
+				local a, b = path[i], path[math.min(i + step, #path)]
+				if math.abs(a[2] - b[2]) <= 180 then
+					local p, q = absolute(project(a[1], a[2])), absolute(project(b[1], b[2]))
+					local delta, center = q - p, (p + q) * 0.5
+					if delta.Magnitude > 0 and (visible(p, 80) or visible(q, 80) or visible(center, 80)) then
+						local line = mkBox(lines, UDim2.fromOffset(center.X, center.Y), UDim2.fromOffset(delta.Magnitude + 1, if picked then 4 else 2), gold, if picked then 0 else 0.62)
+						line.AnchorPoint, line.Rotation, line.ZIndex = Vector2.new(0.5, 0.5), math.deg(math.atan2(delta.Y, delta.X)), 2
+					end
+				end
+			end
+		end
+		if zoom < 1.65 and ports[origin] then
+			local seen, keys = {}, {}
+			local here = H.regionOfPort(origin)
+			for id, r in routes do
+				if id ~= selected and ports[id] and starts[id] and not r.locked and visited[id] then keys[#keys+1] = id end
+			end
+			table.sort(keys)
+			local n = 0
+			for _, id in keys do
+				local region = H.regionOfPort(id) or "unknown"
+				if region ~= here and not seen[region] then
+					drawPath(id, false); seen[region] = true; n += 1
+					if n >= 4 then break end
+				end
+			end
+		end
+		if selected and selected ~= origin and routes[selected] and not routes[selected].locked then drawPath(selected, true) end
+		local ordered = {}
+		for _, entry in entries do
+			local id = entry.id
+			if id == origin or id == selected or zoom >= 1.9 or starts[id] then ordered[#ordered+1] = entry end
+		end
+		table.sort(ordered, function(a, b)
+			local function rank(e) return if e.id == selected then 0 elseif e.id == origin then 1 elseif e.known then 2 else 3 end
+			local ar, br = rank(a), rank(b)
+			return if ar == br then a.id < b.id else ar < br
+		end)
+		local occupied, labels = {}, {}
+		for _, e in ordered do
+			local p, id = absolute(e.point), e.id
+			if visible(p, 8) then
+				local chosen, own = selected == id, origin == id
+				local busy = false
+				for _, used in occupied do if (used - p).Magnitude < 42 then busy = true; break end end
+				if not busy or chosen or own then
+					occupied[#occupied+1] = p
+					local target = Instance.new("TextButton")
+					target.Name, target.AnchorPoint = "ChartPort_" .. id, Vector2.new(0.5, 0.5)
+					target.Position, target.Size = UDim2.fromOffset(p.X, p.Y), UDim2.fromOffset(44, 44)
+					target.BackgroundTransparency, target.Text, target.AutoButtonColor, target.ZIndex = 1, "", false, 4
+					target.Parent = dots
+					local marker = mkBox(target, UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(if chosen or own then 13 else 8, if chosen or own then 13 else 8), if chosen or own then gold elseif e.known then Color3.fromRGB(47, 99, 87) else Color3.fromRGB(177, 167, 142), if e.known or chosen then 0 else 0.45)
+					marker.AnchorPoint, marker.ZIndex = Vector2.new(0.5, 0.5), 5
+					corner(marker, 8)
+					if (own or chosen or zoom >= 3.4) and e.known then
+						local labelX = p.X + (if p.X > size.X - 105 then -106 else 10)
+						local labelPos = Vector2.new(labelX, p.Y - 12)
+						local collide = false
+						for _, used in labels do
+							if math.abs(used.X - labelPos.X) < 96 and math.abs(used.Y - labelPos.Y) < 22 then collide = true; break end
+						end
+						if not collide then
+						labels[#labels+1] = labelPos
+						local tag = mkLabel(target, e.port.name, 16, ink, true)
+						tag.AutomaticSize, tag.Size = Enum.AutomaticSize.None, UDim2.fromOffset(92, 19)
+						tag.Position, tag.BackgroundTransparency, tag.BackgroundColor3, tag.ZIndex = UDim2.fromOffset(if p.X > size.X - 105 then -84 else 31, 10), 0.12, paper, 6
+						tag.TextTruncate, tag.TextWrapped = Enum.TextTruncate.AtEnd, false
+						end
+					end
+					target.Activated:Connect(function()
+						if os.clock() - movedAt < 0.28 then return end
+						selected, H.selectedMapPort = id, id
+						if routes[id] then H.routeDetailId = id end
+						if zoom < 4 then moveTo(e.port.lat, e.port.lon, 4) end
+						updateDetail(); redraw()
+					end)
+				end
+				if #occupied >= 60 then break end
+			end
+		end
+	end
+	local function scheduleDraw()
+		if redrawPending then return end
+		redrawPending = true
+		task.defer(function() redrawPending = false; if layer.Parent then redraw() end end)
+	end
+	local function zoomAt(scale, at)
+		local size = viewport.AbsoluteSize
+		local old = zoom
+		zoom = math.clamp(scale, 1, 9)
+		shift = (shift - (at - size * 0.5)) * (zoom / old) + (at - size * 0.5)
+		scheduleDraw()
+	end
+	local function renderGroups()
+		clear(groupRow); clear(regionRow)
+		for i, group in groups do
+			local b = chartButton(groupRow, group[1], UDim2.fromOffset(102, 42), UDim2.new(), function()
+				selectedGroup, selectedRegion = i, nil
+				if i == 1 then zoom, shift = 1, Vector2.zero else moveTo(group[2], group[3], group[4]) end
+				renderGroups(); scheduleDraw()
+			end, i == selectedGroup)
+			b.LayoutOrder = i
+		end
+		local sub = groups[selectedGroup][5]
+		regionRow.Visible = sub ~= nil
+		viewport.Position = UDim2.fromOffset(8, if sub then 155 else 104)
+		viewport.Size = UDim2.new(1, -16, 1, if sub then -219 else -168)
+		for i, key in sub or {} do
+			local region = regions[key]
+			local b = chartButton(regionRow, region[2], UDim2.fromOffset(124, 42), UDim2.new(), function()
+				selectedRegion = key
+				moveTo(region[3], region[4], 6)
+				renderGroups(); scheduleDraw()
+			end, key == selectedRegion)
+			b.LayoutOrder = i
+		end
+	end
+	local actions = {
+		{ "전체 보기", function() selectedGroup, selectedRegion, zoom, shift = 1, nil, 1, Vector2.zero; renderGroups(); scheduleDraw() end },
+		{ "내 위치", function() local p = ports[origin]; if p then moveTo(p.lat, p.lon, 5); scheduleDraw() end end },
+		{ "−", function() zoomAt(zoom / 1.35, viewport.AbsoluteSize * 0.5) end },
+		{ "+", function() zoomAt(zoom * 1.35, viewport.AbsoluteSize * 0.5) end },
+		{ "닫기", function() layer:Destroy(); render() end },
+	}
+	for i, action in actions do
+		chartButton(header, action[1], UDim2.new(0.20, -5, 0, 44), UDim2.new((i - 1) * 0.20, 0, 0, 0), action[2], i == 1)
+	end
+	depart = chartButton(foot, "출항 확인", UDim2.fromOffset(105, 44), UDim2.new(1, -108, 0, 4), function()
+		if not selected or not view then return end
+		for _, r in view.routes or {} do
+			if r.id == selected and not r.locked then layer:Destroy(); confirmSail(r); return end
+		end
+	end, true)
+	local contacts, mouse, lastMouse = {}, false, nil
+	local function point(input) return Vector2.new(input.Position.X, input.Position.Y) end
+	local function inside(p)
+		local q, size = p - viewport.AbsolutePosition, viewport.AbsoluteSize
+		return q.X >= 0 and q.Y >= 0 and q.X <= size.X and q.Y <= size.Y
+	end
+	local function pair()
+		local a, b
+		for _, p in contacts do if not a then a = p else b = p; break end end
+		return a, b
+	end
+	local connections = {}
+	connections[#connections+1] = uiInput.InputBegan:Connect(function(input)
+		local p = point(input)
+		if not inside(p) then return end
+		if input.UserInputType == Enum.UserInputType.Touch then contacts[input] = p
+		elseif input.UserInputType == Enum.UserInputType.MouseButton1 then mouse, lastMouse = true, p end
+	end)
+	connections[#connections+1] = uiInput.InputChanged:Connect(function(input)
+		local p, kind = point(input), input.UserInputType
+		if kind == Enum.UserInputType.MouseWheel and inside(p) then
+			zoomAt(zoom * (if input.Position.Z > 0 then 1.20 else 1/1.20), p - viewport.AbsolutePosition)
+		elseif kind == Enum.UserInputType.Touch and contacts[input] then
+			local old = contacts[input]
+			local a, b = pair()
+			contacts[input] = p
+			local aa, bb = pair()
+			if a and b and aa and bb and (a - b).Magnitude > 8 then
+				shift += ((aa + bb) - (a + b)) * 0.5
+				movedAt = os.clock()
+				zoomAt(zoom * (aa - bb).Magnitude / (a - b).Magnitude, (aa + bb) * 0.5 - viewport.AbsolutePosition)
+			elseif (p - old).Magnitude >= 1 then
+				shift += p - old; movedAt = os.clock(); scheduleDraw()
+			end
+		elseif kind == Enum.UserInputType.MouseMovement and mouse and lastMouse and p ~= lastMouse then
+			shift += p - lastMouse; lastMouse = p; movedAt = os.clock(); scheduleDraw()
+		end
+	end)
+	connections[#connections+1] = uiInput.InputEnded:Connect(function(input)
+		contacts[input] = nil
+		if input.UserInputType == Enum.UserInputType.MouseButton1 then mouse, lastMouse = false, nil end
+	end)
+	connections[#connections+1] = uiInput.WindowFocusReleased:Connect(function() table.clear(contacts); mouse, lastMouse = false, nil end)
+	layer.Destroying:Connect(function() for _, link in connections do link:Disconnect() end end)
+	viewport:GetPropertyChangedSignal("AbsoluteSize"):Connect(scheduleDraw)
+	renderGroups(); updateDetail(); scheduleDraw()
+end
+
 function RENDERERS.map()
 	-- 상단 바로가기는 지도를, 항해 일지는 기록을 먼저 펼친다.
 	if H.mapPage ~= "chart" then
@@ -22810,6 +23116,7 @@ function RENDERERS.map()
 		if H.mapPage == "journal" then return end
 	end
 	add(function() return mkHeader(content, "항해 지도") end)
+	add(function() return mkButton(content, "전체 화면 해도", COLORS.gold, UDim2.new(1, -6, 0, 48), H.openFullSailingChart, true) end)
 	-- 한 번에 현재 보고 있는 지도 한 장만 화면에 붙인다.
 	local chartImage = H.selectedChart and AssetIds["CardArt/event_chart_" .. H.selectedChart]
 	add(function()
