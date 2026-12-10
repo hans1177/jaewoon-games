@@ -5671,9 +5671,15 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	local villageAccentCap = if touchHousing then 4 else 9
 	local villageCrownCap = if touchHousing then 2 else 5
 	local nightWindowLimit = if touchHousing then 5 else 11
-	-- 한 항구의 주택 후보 전부가 같은 5개 인접 위치를 사용해 재방문 배치를 재현한다.
+	-- 같은 필지에서 기존 5개 위치를 먼저 사용하고 실패할 때만 길 방향으로 추가 이동한다.
+	-- 모델 복제·주택 상한·필지 키는 그대로 두고 실제 외곽 및 예약 검사도 모든 후보에 적용한다.
 	local homeShifts = { Vector3.zero, Vector3.new(-2.4, 0, 0), Vector3.new(2.4, 0, 0),
 		Vector3.new(0, 0, -2.4), Vector3.new(0, 0, 2.4) }
+	local extraHomeShift = math.min(4.8, S * 0.18)
+	if extraHomeShift > 2.4 then
+		table.insert(homeShifts, Vector3.new(-extraHomeShift, 0, 0))
+		table.insert(homeShifts, Vector3.new(extraHomeShift, 0, 0))
+	end
 	-- 한 줄 채우기: z = 줄의 중심, t = 0(항구 쪽)~1(성벽 쪽)
 	-- [주거 구획] 항구·대로 측면·주거 행·칸 번호 조합으로 재진입 시 같은 필지 키를 쓴다.
 	local residentialDecorationPlaced = false
@@ -5920,7 +5926,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							local accessParams = OverlapParams.new()
 							accessParams.FilterType = Enum.RaycastFilterType.Include
 							accessParams.FilterDescendantsInstances = { folder }
-							for _, hit in workspace:GetPartBoundsInBox(accessCenter + Vector3.new(0, 2.5, 0),
+							for _, hit in workspace:GetPartBoundsInBox(CFrame.new(accessCenter + Vector3.new(0, 2.5, 0)),
 								Vector3.new(4, 4.5, accessHalfZ * 2), accessParams) do
 								local owner = hit:FindFirstAncestorOfClass("Model")
 								local actor = owner and (owner:FindFirstChildOfClass("Humanoid") or owner:FindFirstChildOfClass("AnimationController"))

@@ -2745,6 +2745,14 @@ test('항구별 주거 생성은 인접 빈자리 재시도와 실제 크기 결
   'homeModelRejected += 1','homePlotRejected += 1',
   'staged:Destroy()'
  ])assert.ok(port.includes(needle),'주거 생성 진단 조건 누락: '+needle);
+ // [필지 재시도] 기존 후보 뒤에만 추가하고 실측 도로·시설 검사는 유지한다.
+ assert.ok(port.includes('local extraHomeShift = math.min(4.8, S * 0.18)'));
+ assert.ok(port.includes('if extraHomeShift > 2.4 then'));
+ assert.ok(port.includes('table.insert(homeShifts, Vector3.new(-extraHomeShift, 0, 0))'));
+ assert.ok(port.includes('table.insert(homeShifts, Vector3.new(extraHomeShift, 0, 0))'));
+ assert.ok(fill.includes('workspace:GetPartBoundsInBox(CFrame.new(accessCenter + Vector3.new(0, 2.5, 0)),'));
+ assert.ok(fill.includes('elseif onStreet(at.X, measuredHalfX) then'));
+ assert.ok(fill.includes('elseif reserved(at.X, at.Z, actualHalfX, actualHalfZ,'));
  const idxPre=fill.indexOf('if canFitPlot then'),idxBuild=fill.indexOf('local staged = Instance.new("Model")');
  assert.ok(idxPre>=0&&idxBuild>idxPre,'사전 빈자리 검사가 주택 모델 복제보다 먼저 실행');
  const result=port.slice(port.indexOf('CityHousingPort", info.portId')-28);
