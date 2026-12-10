@@ -140,8 +140,12 @@
     },
     "mare-essentia:cards": {
       "lastAt": 1796899048125,
-      "pending": true,
-      "lastSha": "824cbc25bc34a2c1584734c469b662a12f54412e"
+      "pending": false,
+      "lastSha": "824cbc25bc34a2c1584734c469b662a12f54412e",
+      "runs": 1,
+      "ema": 0.65,
+      "failStreak": 1,
+      "lastResult": "FAILED"
     },
     "mare-essentia:poselab": {
       "lastAt": 1796800343417,
@@ -185,14 +189,14 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:weapons": {
-      "lastAt": 1796876204549,
+      "lastAt": 1796900129968,
       "pending": true,
-      "lastSha": "31407e1d8a8797d72a50f18d0fc37f88607521ad"
+      "lastSha": "51e545379aab7ed30887af70244a661141254809"
     }
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:48520492858:ef8a02353c6b9f651541447bed0a8e8e584467a7"
+    "mare-essentia": "studio:48526929502:824cbc25bc34a2c1584734c469b662a12f54412e"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -320,12 +324,12 @@
       "id": "card-ui-issues",
       "kind": "ui",
       "task": "cards",
-      "text": "카드 화면 글자 잘림/겹침: deck(1048x380): OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >] | deck(1048x380): OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >] | deck(1048x380): OFF[다음] ; OFF[Label] ; OFF[Label] ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]",
+      "text": "카드 화면 글자 잘림/겹침: deck(1048x392): CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >] | practice(1048x392): CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >] | tactics(1048x392): CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:card-ui-issues",
       "firstAt": 1795899298506,
-      "lastAt": 1796727892201,
-      "seen": 3
+      "lastAt": 1796900129967,
+      "seen": 4
     },
     "mare-essentia:directive-gap-intro-runtime-state-pass": {
       "id": "directive-gap-intro-runtime-state-pass",
@@ -473,7 +477,6 @@
     }
   },
   "history": [
-    "mare-essentia:regions",
     "mare-essentia:cards",
     "mare-essentia:weapons",
     "mare-essentia:poselab",
@@ -484,10 +487,11 @@
     "mare-essentia:holes",
     "mare-essentia:health",
     "mare-essentia:ships",
-    "mare-essentia:cards"
+    "mare-essentia:cards",
+    "mare-essentia:weapons"
   ],
-  "lastDispatchAt": 1796899048125,
-  "lastDecisionAt": 1796899048125,
+  "lastDispatchAt": 1796900129968,
+  "lastDecisionAt": 1796900129968,
   "syncRecoveries": {},
   "manualRequestId": 7579731910,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
