@@ -3801,6 +3801,16 @@ test('Studio Auto QA dispatches only Mare and cancels older Forest-only captures
   assert.ok(workflow.includes('select(.head_sha == $head or .status != "in_progress")'));
   assert.ok(workflow.includes('select(.head_sha == $head and .head_branch == "main" and .event == "workflow_dispatch")'));
   assert.ok(workflow.includes('STUDIO_STALE_QUEUED_CANCEL_REQUESTED='));
+  // 오래된 게임 소스만으로는 대기 순서를 잃지 않는다. 실행기 버전 확인 실패도 보존한다.
+  const replacement=workflow.slice(workflow.indexOf('current_capture_blob='),workflow.indexOf('done <<< "$stale_mare"'));
+  assert.ok(replacement.includes('STUDIO_QUEUE_RETAINED=$id:CAPTURE_VERSION_UNVERIFIED'));
+  assert.ok(replacement.includes('STUDIO_QUEUE_RETAINED=$id:SAME_CAPTURE_VERSION'));
+  assert.ok(replacement.includes('STUDIO_QUEUE_RETAINED=$id:MAIN_CHANGED'));
+  assert.ok(replacement.indexOf('[ "$current_capture_blob" = "$old_capture_blob" ]') < replacement.indexOf('gh run cancel'));
+  assert.ok(replacement.indexOf('[ "$current_head" != "$head" ]') < replacement.indexOf('gh run cancel'));
+  assert.ok(replacement.indexOf('case "$state" in') < replacement.indexOf('gh run cancel'));
+  assert.ok(workflow.includes('STUDIO_ACTIVE_RUN='));
+
   assert.ok(workflow.includes('contains(" · fantasy-survival ·")'));
   assert.ok(workflow.includes('gh run cancel'));
   assert.equal(workflow.split('gh workflow run devloop-studio.yml').length-1,1);
@@ -5014,6 +5024,13 @@ test('Studio motion export accepts only exact round-tripped binary data',()=>{
 // [공용 모션 실기] 기존 인증 Studio 작업에서만 변환을 실행하며 게임 검증과 섞지 않는다.
 test('Devloop Studio routes native motion conversion independently and retains exact binary evidence',()=>{
   const workflow=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
+  // 공용 모션 원본 변경만 자동 변환한다. 실행기 수정은 기존 게임 촬영 호출기가 검증한다.
+  const motionPush=workflow.slice(workflow.indexOf('  push:'),workflow.indexOf('  workflow_dispatch:'));
+  assert.ok(motionPush.includes("      - 'assets/roblox/common-motion-v1/catalog.json'"));
+  assert.ok(motionPush.includes("      - 'assets/roblox/common-motion-v1/RobloxCommonMotion.luau'"));
+  assert.ok(!motionPush.includes("      - '.github/workflows/devloop-studio.yml'"));
+  const autoqa=fs.readFileSync('.github/workflows/studio-autoqa.yml','utf8');
+  assert.ok(autoqa.slice(autoqa.indexOf('  push:'),autoqa.indexOf('  schedule:')).includes("      - '.github/workflows/devloop-studio.yml'"));
   assert.ok(workflow.includes('      motion_atom:'));
   assert.ok(workflow.includes("github.event_name == 'push' && 'WALK' || inputs.motion_atom"));
   assert.ok(workflow.includes("$env:GITHUB_REF -cne 'refs/heads/main'"));
