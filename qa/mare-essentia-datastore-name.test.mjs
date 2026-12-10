@@ -2745,6 +2745,14 @@ test('항구별 주거 생성은 인접 빈자리 재시도와 실제 크기 결
   'homeModelRejected += 1','homePlotRejected += 1',
   'staged:Destroy()'
  ])assert.ok(port.includes(needle),'주거 생성 진단 조건 누락: '+needle);
+ // [필지 재시도] 기존 후보 뒤에만 추가하고 실측 도로·시설 검사는 유지한다.
+ assert.ok(port.includes('local extraHomeShift = math.min(4.8, S * 0.18)'));
+ assert.ok(port.includes('if extraHomeShift > 2.4 then'));
+ assert.ok(port.includes('table.insert(homeShifts, Vector3.new(-extraHomeShift, 0, 0))'));
+ assert.ok(port.includes('table.insert(homeShifts, Vector3.new(extraHomeShift, 0, 0))'));
+ assert.ok(fill.includes('workspace:GetPartBoundsInBox(CFrame.new(accessCenter + Vector3.new(0, 2.5, 0)),'));
+ assert.ok(fill.includes('elseif onStreet(at.X, measuredHalfX) then'));
+ assert.ok(fill.includes('elseif reserved(at.X, at.Z, actualHalfX, actualHalfZ,'));
  const idxPre=fill.indexOf('if canFitPlot then'),idxBuild=fill.indexOf('local staged = Instance.new("Model")');
  assert.ok(idxPre>=0&&idxBuild>idxPre,'사전 빈자리 검사가 주택 모델 복제보다 먼저 실행');
  const result=port.slice(port.indexOf('CityHousingPort", info.portId')-28);
@@ -3084,6 +3092,18 @@ test('항구와 탐험의 흰 수입 건물은 문화권 지붕·석재·목재 
  assert.match(block,/Enum\.Material\.Slate, roofColor/);
  assert.match(block,/Enum\.Material\.WoodPlanks/);
  assert.match(block,/Enum\.Material\.Cobblestone/);
+ // [원본 PBR 보존] 색상지도 없는 명시적 벽/지붕만 기존 설치 함수에서 색을 복구한다.
+ const relief=block.slice(block.indexOf('elseif kind == "Town" and sa and p.MaterialVariant == ""'),block.indexOf('if not hasParts then'));
+ assert.ok(relief.includes('sa.ColorMap == "" and sa.MetalnessMap == ""'));
+ assert.ok(relief.includes('sa.NormalMap ~= "" or sa.RoughnessMap ~= ""'));
+ assert.ok(relief.includes('not (p:IsA("MeshPart") and p.TextureID ~= "")'));
+ assert.ok(relief.includes('child:IsA("SpecialMesh") and child.TextureId ~= ""'));
+ assert.ok(relief.includes('child:IsA("Decal") or child:IsA("Texture")'));
+ assert.ok(relief.includes('readable and reliefOnly and not coloredLayer and surfaceLow >= 0.35'));
+ assert.ok(relief.includes('surfaceHigh - surfaceLow <= 0.10 and (wall or roof)'));
+ assert.ok(relief.includes('local paint = if roof then roofColor else wallColor'));
+ assert.ok(relief.includes('p.Color = paint') && relief.includes('sa.Color = paint'));
+ assert.doesNotMatch(relief,/(?:sa\.(?:ColorMap|NormalMap|RoughnessMap|MetalnessMap)|p\.Material|p\.TextureID)\s*=(?!=)/);
  assert.match(block,/m:SetAttribute\("ArchitectureRestoredSurfaces", restoredSurfaces\)/);
  assert.match(block,/m:SetAttribute\("ArchitectureCulture", currentKey\)/);
  assert.match(port,/houseTier = sceneLevel/);
