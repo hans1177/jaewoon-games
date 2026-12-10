@@ -54,6 +54,7 @@ local D: { [string]: any } = {
 -- [교역 재미] 타입 검사기 한도 때문에 D 표 밖에서 붙인다.
 ;(D :: any).TradeFun = require("./Shared/TradeFun")
 ;(D :: any).ActionCombat = require("./Shared/ActionCombat")
+;(D :: any).AssetIds = table.clone(require("./Shared/AssetIds"))
 -- 서비스 등록 경계에서 이종 모듈 사전의 구조적 타입 확장을 제한한다. 기존 검사와 런타임 값은 유지한다.
 local Registry = (require("./Services/Registry") :: (any) -> any)(D)
 local S, handlers = Registry.S, Registry.handlers
@@ -3550,10 +3551,34 @@ do
 		local coins = it.coins
 		check("free companion", H.IntroCompanion(it, {}) and table.find(it.companions, "n_england") and it.coins == coins)
 		check("bad portrait", not H.IntroPortrait(it, { portrait = "npc:nowhere:3" }) and not H.IntroPortrait(it, { portrait = "x" }))
-		check("bad sheet portrait", not H.IntroPortrait(it, { portrait = "cp:nowhere:3" }) and not H.IntroPortrait(it, { portrait = "cp:oceania:20" }))
-		check("portrait ok", H.IntroPortrait(it, { portrait = "cp:north_atlantic:17" }) and S.Intro.step(it) == "done")
+		check("legacy sheet choice is rejected", not H.IntroPortrait(it, { portrait = "cp:north_atlantic:17" }))
+		local assets = D.AssetIds
+		local initialIds = {}
+		for j = 1, 6 do
+			local key = string.format("Portraits/hero_england_v2_%02d", j)
+			initialIds[j] = assets[key]
+			assets[key] = nil
+		end
+		check("unregistered portrait rejected", not H.IntroPortrait(it, { portrait = "hv2:england:01" }))
+		check("missing set does not block departure", H.IntroPortrait(it, { deferPortrait = true }) and S.Intro.step(it) == "done")
+		it = S.State.sanitize(S.State.serialize(it))
+		check("deferred choice roundtrip", it.intro.portraitDeferred == true and S.Intro.step(it) == "done")
+		for j = 1, 6 do
+			assets[string.format("Portraits/hero_england_v2_%02d", j)] = j
+		end
+		assets["Portraits/hero_england_v2_06"] = 1
+		check("duplicate portrait IDs do not unlock choice", S.Intro.step(it) == "done")
+		assets["Portraits/hero_england_v2_06"] = 6
+		check("registered set reopens painter", S.Intro.step(it) == "portrait")
+		check("cannot select another nation", not H.IntroPortrait(it, { portrait = "hv2:korea:01" }))
+		check("cannot select out-of-range portrait", not H.IntroPortrait(it, { portrait = "hv2:england:07" }))
+		check("portrait ok", H.IntroPortrait(it, { portrait = "hv2:england:01" }) and S.Intro.step(it) == "done")
+		check("finished choice cannot be replayed", not H.IntroPortrait(it, { portrait = "hv2:england:02" }))
 		local rt = S.State.sanitize(S.State.serialize(it))
-		check("intro roundtrip", rt.captain.name == "한스" and rt.captain.portrait == "cp:north_atlantic:17" and rt.intro.portrait)
+		check("intro roundtrip", rt.captain.name == "한스" and rt.captain.portrait == "hv2:england:01" and rt.intro.portrait and rt.intro.portraitDeferred == nil)
+		for j = 1, 6 do
+			assets[string.format("Portraits/hero_england_v2_%02d", j)] = initialIds[j]
+		end
 		local old = S.State.serialize(it)
 		old.intro = nil
 		check("old save skips intro", S.Intro.step(S.State.sanitize(old)) == "done")

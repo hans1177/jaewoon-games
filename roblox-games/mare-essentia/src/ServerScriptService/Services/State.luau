@@ -1025,7 +1025,7 @@ return function(D)
 		end
 		-- 예전 저장은 시작 안내를 이미 마친 것으로 본다
 		if type(saved.intro) == "table" then
-			s.intro = { name = saved.intro.name == true, companion = saved.intro.companion == true, portrait = saved.intro.portrait == true }
+			s.intro = { name = saved.intro.name == true, companion = saved.intro.companion == true, portrait = saved.intro.portrait == true, portraitDeferred = saved.intro.portraitDeferred == true or nil }
 		else
 			s.intro = { name = true, companion = true, portrait = true }
 		end
