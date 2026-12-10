@@ -313,6 +313,13 @@ return function(D, S)
 		return D.Quests.Story(quest, good and good.name, port and port.name)
 	end
 
+	-- 실제 완료 조건을 가진 기존 의뢰만 고정 보상으로 연결한다.
+	local STORY_REWARDS = {
+		q_field_americas_5 = { card = "nw_13", faction = "new_world" },
+		q_war_indian = { card = "sa_31", faction = "southeast_asia" },
+		intro_card_3 = { card = "eu_59", faction = "europe" },
+	}
+
 	local function payout(state: any, quest: any, label: string, msgs: {string})
 		state.quests.active[quest.id] = nil
 		state.quests.done[quest.id] = true
@@ -406,8 +413,15 @@ return function(D, S)
 			if newlyGranted then receipt.permit = { name = port and port.name or quest.rewardPermit } end
 			table.insert(msgs, string.format("📜 %s 길드 허가증을 받았다! 이제 특산품·명품을 살 수 있어요", port and port.name or quest.rewardPermit))
 		end
-		S.Cardbook.reward(state, "quest", msgs, nil, nil, quest.id)
-		local cardId = state.cardbook and state.cardbook.lastGranted
+		local story = STORY_REWARDS[quest.id]
+		local handled, cardId
+		if story and D.BoardingCards.factionOf(state.nationId) == story.faction then
+			handled, cardId = S.Cardbook.rewardStory(state, story.card, msgs)
+		end
+		if not handled then
+			S.Cardbook.reward(state, "quest", msgs, nil, nil, quest.id)
+			cardId = state.cardbook and state.cardbook.lastGranted
+		end
 		local card = cardId and D.CardBook.def(cardId)
 		if card then receipt.card = { id = cardId, name = card.name } end
 		-- 어려운 기술 퀘스트(연속 퀘스트·지식 이해)를 해내면 역사가 앞당겨진다

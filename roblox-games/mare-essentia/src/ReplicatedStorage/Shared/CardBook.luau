@@ -250,12 +250,12 @@ function CB.setDeck(book: any, ids: { string }): (boolean, string)
 end
 
 -- 실제로 쓸 덱: 저장한 덱이 아직 유효하면 그것, 아니면 문화권 기본 덱(자동)
-function CB.deckIds(book: any, factionId: string?): { string }
+function CB.deckIds(book: any, factionId: string?, preferStory: boolean?): { string }
 	if book and book.deck then
 		local ok = CB.validateDeck(book, book.deck)
 		if ok then return book.deck end
 	end
-	return CB.autoDeck(book)
+	return CB.autoDeck(book, preferStory)
 end
 
 -- 자동 덱: 가진 카드로 균형 잡힌 덱을 짠다 (모자라면 시작 카드)
@@ -292,33 +292,43 @@ local STARTER_DECKS = {
 		"af_17", "af_27", "af_31", "af_41",
 	},
 }
--- 유럽 스토리 추천: 카이사르 8장 + 오를레앙 4장은 소장분이 충분할 때의 목표다.
--- 스토리 슬롯이 모자라면 같은 카드 증정 없이 기존 유럽 기본 카드로 채운다.
-local EUROPE_STORY_CORE = { "eu_15", "eu_59", "eu_60", "eu_40", "eu_31", "eu_36" }
+-- 이야기 카드가 먼저, 나머지 슬롯은 기존 진영 카드로 채운다.
+local STORY_CORE = {
+	europe = { "eu_15", "eu_59", "eu_60", "eu_40", "eu_31", "eu_36" },
+	east_asia = { "ea_37", "ea_41", "ea_42", "ea_43", "ea_44", "ea_45" },
+	middle_east = { "me_41", "me_42", "me_43", "me_44", "me_45" },
+	new_world = { "nw_32", "nw_13", "nw_33" },
+	africa = { "af_32", "af_33", "af_34" },
+	southeast_asia = { "sa_37", "sa_38", "sa_39", "sa_34", "sa_35", "sa_36" },
+}
 
 function CB.storyDeck(book: any): { string }?
-	if book.faction ~= "europe" then return nil end
+	local core = STORY_CORE[book.faction]
+	local starter = STARTER_DECKS[book.faction]
+	if not core or not starter then return nil end
 	local ids, used = {}, {}
 	local limit = CB.provisionLimit(book.faction, book.leader)
-	local spent, specials = 0, 0
+	local spent, specials, heroes = 0, 0, 0
 	local function add(id: string): boolean
 		local d = def(id)
 		local n = used[id] or 0
 		if not d or n >= math.min(book.owned[id] or 0, d.maxCopies or CB.MAX_COPIES) then return false end
 		if CB.isSpecial(id) and specials >= CB.MAX_SPECIALS then return false end
+		if CB.isHero(id) and heroes >= CB.MAX_HEROES then return false end
 		local cost = BC.cost(d)
 		if spent + cost + (CB.MIN_DECK - #ids - 1) * 4 > limit then return false end
 		table.insert(ids, id)
 		used[id] = n + 1
 		spent += cost
 		if CB.isSpecial(id) then specials += 1 end
+		if CB.isHero(id) then heroes += 1 end
 		return true
 	end
-	for _, id in EUROPE_STORY_CORE do
+	for _, id in core do
 		if not add(id) then return nil end
 	end
-	for _, id in EUROPE_STORY_CORE do add(id) end
-	for _, id in STARTER_DECKS.europe do
+	for _, id in core do add(id) end
+	for _, id in starter do
 		if #ids == CB.MIN_DECK then break end
 		if not used[id] then add(id) end
 	end
@@ -326,8 +336,8 @@ function CB.storyDeck(book: any): { string }?
 	return nil
 end
 
-function CB.autoDeck(book: any): { string }
-	local story = CB.storyDeck(book)
+function CB.autoDeck(book: any, preferStory: boolean?): { string }
+	local story = if preferStory ~= false then CB.storyDeck(book) else nil
 	if story then return story end
 	local starter = STARTER_DECKS[book.faction]
 	if starter and CB.validateDeck(book, starter) then return table.clone(starter) end
