@@ -313,12 +313,8 @@ return function(D, S)
 		return D.Quests.Story(quest, good and good.name, port and port.name)
 	end
 
-	-- 실제 완료 조건을 가진 기존 의뢰만 고정 보상으로 연결한다.
-	local STORY_REWARDS = {
-		q_field_americas_5 = { card = "nw_13", faction = "new_world" },
-		q_war_indian = { card = "sa_31", faction = "southeast_asia" },
-		intro_card_3 = { card = "eu_59", faction = "europe" },
-	}
+	-- 실제 관련 행동이 확인되지 않는 의뢰는 무작위 전투 카드도 지급하지 않는다.
+	local STORY_NO_UNRELATED_CARD = { q_field_americas_5 = true, q_war_indian = true, intro_card_3 = true }
 
 	local function payout(state: any, quest: any, label: string, msgs: {string})
 		state.quests.active[quest.id] = nil
@@ -413,12 +409,8 @@ return function(D, S)
 			if newlyGranted then receipt.permit = { name = port and port.name or quest.rewardPermit } end
 			table.insert(msgs, string.format("📜 %s 길드 허가증을 받았다! 이제 특산품·명품을 살 수 있어요", port and port.name or quest.rewardPermit))
 		end
-		local story = STORY_REWARDS[quest.id]
-		local handled, cardId
-		if story and D.BoardingCards.factionOf(state.nationId) == story.faction then
-			handled, cardId = S.Cardbook.rewardStory(state, story.card, msgs)
-		end
-		if not handled then
+		local cardId
+		if not STORY_NO_UNRELATED_CARD[quest.id] then
 			S.Cardbook.reward(state, "quest", msgs, nil, nil, quest.id)
 			cardId = state.cardbook and state.cardbook.lastGranted
 		end
