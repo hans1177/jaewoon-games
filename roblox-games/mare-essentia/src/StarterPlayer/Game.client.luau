@@ -24346,6 +24346,7 @@ renderTitle = function()
 
 	-- ① 나라
 	local chooseNation = not H.titleOriginReady
+	local confirming = not chooseNation and (H.titleFirstConfirm or H.titleConfirmRestart)
 	local stepTitle = tLabel(titleScroll, if chooseNation then "① 출발할 나라" elseif H.titleFirstConfirm or H.titleConfirmRestart then "③ 출항 확인" else "② 집안 선택", 22, INK, true, nxt())
 	if not chooseNation then
 		local back = mkButton(titleScroll, if H.titleFirstConfirm or H.titleConfirmRestart then "‹ 집안 선택" else "‹ 출발할 나라",
@@ -24485,6 +24486,29 @@ renderTitle = function()
 	nationLayout:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitNation)
 	task.defer(fitNation)
 
+	local originIcons = {
+		farmer = {"ency_tab_sheet", 1, 256, 256}, noble = {"ui_menu_icons_4", 5, 192, 192},
+		merchant = {"ui_menu_icons_3", 1, 192, 192}, sailor = {"ui_reserve_icons", 0, 192, 184},
+		soldier = {"ui_menu_icons_4", 3, 192, 192}, scholar = {"ui_menu_icons_3", 4, 192, 192},
+		cook = {"ui_menu_icons_4", 9, 192, 192}, doctor = {"ency_tab_sheet", 8, 256, 256},
+		craftsman = {"ui_menu_icons_4", 1, 192, 192}, clergy = {"ui_reserve_icons", 9, 192, 184},
+	}
+	local function stampOrigin(parent, spec, size)
+		local id = spec and AssetIds["CardArt/" .. spec[1]]
+		if not id then return nil end
+		local icon = Instance.new("ImageLabel")
+		icon.Name = "OriginEmblem"
+		icon.Size = UDim2.fromOffset(size, size)
+		icon.BackgroundTransparency = 1
+		icon.Image = "rbxassetid://" .. tostring(id)
+		icon.ScaleType = Enum.ScaleType.Fit
+		icon.ImageRectOffset = Vector2.new(spec[2] % 4 * spec[3], math.floor(spec[2] / 4) * spec[4])
+		icon.ImageRectSize = Vector2.new(spec[3], spec[4])
+		icon.ZIndex = 14
+		icon.Active = false
+		icon.Parent = parent
+		return icon
+	end
 	-- ② 출신 성분: 기존 게임 원화로 구분하며 초상화는 화가 이벤트까지 쓰지 않는다.
 	local originHeading = tLabel(titleScroll, "② 집안 선택", 22, COLORS.muted, true, nxt())
 	originHeading.Name = "TitleOriginHeading"
@@ -24498,7 +24522,7 @@ renderTitle = function()
 		block.Size = UDim2.new(1, 0, 0, 0)
 		block.AutomaticSize = Enum.AutomaticSize.Y
 		block.LayoutOrder, block.ZIndex = nxt(), 12
-		block.Visible = not chooseNation
+		block.Visible = not chooseNation and not confirming
 		block.Parent = titleScroll
 		local panels = Instance.new("UIListLayout")
 		panels.SortOrder, panels.Padding = Enum.SortOrder.LayoutOrder, UDim.new(0, 10)
@@ -24516,29 +24540,6 @@ renderTitle = function()
 		ogl.CellPadding = UDim2.fromOffset(8, 8)
 		ogl.SortOrder = Enum.SortOrder.LayoutOrder
 		ogl.Parent = og
-		local icons = {
-			farmer = {"ency_tab_sheet", 1, 256, 256}, noble = {"ui_menu_icons_4", 5, 192, 192},
-			merchant = {"ui_menu_icons_3", 1, 192, 192}, sailor = {"ui_reserve_icons", 0, 192, 184},
-			soldier = {"ui_menu_icons_4", 3, 192, 192}, scholar = {"ui_menu_icons_3", 4, 192, 192},
-			cook = {"ui_menu_icons_4", 9, 192, 192}, doctor = {"ency_tab_sheet", 8, 256, 256},
-			craftsman = {"ui_menu_icons_4", 1, 192, 192}, clergy = {"ui_reserve_icons", 9, 192, 184},
-		}
-		local function stamp(parent, spec, size)
-			local id = spec and AssetIds["CardArt/" .. spec[1]]
-			if not id then return nil end
-			local icon = Instance.new("ImageLabel")
-			icon.Name = "OriginEmblem"
-			icon.Size = UDim2.fromOffset(size, size)
-			icon.BackgroundTransparency = 1
-			icon.Image = "rbxassetid://" .. tostring(id)
-			icon.ScaleType = Enum.ScaleType.Fit
-			icon.ImageRectOffset = Vector2.new(spec[2] % 4 * spec[3], math.floor(spec[2] / 4) * spec[4])
-			icon.ImageRectSize = Vector2.new(spec[3], spec[4])
-			icon.ZIndex = 14
-			icon.Active = false
-			icon.Parent = parent
-			return icon
-		end
 		for i, o in Sp.Origins do
 			local sel = H.chosenOrigin == o.id
 			local b = Instance.new("TextButton")
@@ -24552,7 +24553,7 @@ renderTitle = function()
 			border.Thickness = if sel then 2 else 1
 			border.Color = if sel then UI_BRASS_DARK else Color3.fromRGB(202, 178, 141)
 			border.Parent = b
-			local icon = stamp(b, icons[o.id], 42)
+			local icon = stampOrigin(b, originIcons[o.id], 42)
 			if icon then icon.Position = UDim2.fromOffset(7, 11) end
 			local left = if icon then 53 else 9
 			local name = mkLabel(b, o.name, 16, INK, true)
@@ -24595,7 +24596,7 @@ renderTitle = function()
 			flag.LayoutOrder, flag.ZIndex = 1, 13
 			for _, node in flag:GetDescendants() do if node:IsA("GuiObject") then node.ZIndex = 14 end end
 			info(cur.name .. " · " .. PortData.Ports[PortEras.startPortFor(cur, chosenYear)].name, 14, false, 2)
-			local mark = stamp(summary, icons[cur2.id], 48)
+			local mark = stampOrigin(summary, originIcons[cur2.id], 48)
 			if mark then mark.LayoutOrder = 3 end
 			info(cur2.name, 23, true, 4)
 			info(cur2.story, 15, false, 5)
@@ -24613,6 +24614,88 @@ renderTitle = function()
 		end
 		block:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 		task.defer(fit)
+	end
+
+	if confirming then
+		local Sp = require(Shared:WaitForChild("Specialties"))
+		local origin = Sp.OriginById[H.chosenOrigin or "merchant"]
+		local portId = PortEras.startPortFor(cur, chosenYear)
+		local portName = PortData.Ports[portId].name
+		tLabel(titleScroll, "출항할 준비가 됐나요?", 32, INK, true, nxt()).Font = Enum.Font.Antique
+		tLabel(titleScroll, "출항지와 집안을 마지막으로 확인하세요.", 18, INK_SOFT, false, nxt())
+		local row = Instance.new("Frame")
+		row.Name = "TitleDepartureLayout"
+		row.BackgroundTransparency, row.AutomaticSize = 1, Enum.AutomaticSize.Y
+		row.Size, row.LayoutOrder, row.ZIndex = UDim2.new(1, 0, 0, 0), nxt(), 12
+		row.Parent = titleScroll
+		local columns = Instance.new("UIListLayout")
+		columns.SortOrder, columns.Padding = Enum.SortOrder.LayoutOrder, UDim.new(0, 12)
+		columns.Parent = row
+		local function panel(name, color, index)
+			local frame = Instance.new("Frame")
+			frame.Name, frame.LayoutOrder, frame.ZIndex = name, index, 12
+			frame.BackgroundColor3, frame.BorderSizePixel = color, 0
+			frame.Size, frame.AutomaticSize = UDim2.new(1, 0, 0, 0), Enum.AutomaticSize.Y
+			frame.Parent = row
+			corner(frame, 8)
+			local pad = Instance.new("UIPadding")
+			pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 12), UDim.new(0, 12)
+			pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 14), UDim.new(0, 14)
+			pad.Parent = frame
+			local listLayout = Instance.new("UIListLayout")
+			listLayout.SortOrder, listLayout.Padding = Enum.SortOrder.LayoutOrder, UDim.new(0, 7)
+			listLayout.Parent = frame
+			return frame
+		end
+		local selection = panel("TitleDepartureSelection", Color3.fromRGB(250, 244, 231), 1)
+		local flag = require(Shared:WaitForChild("Flags")).build(selection, cur.id, 57, 36)
+		flag.LayoutOrder, flag.ZIndex = 1, 13
+		for _, node in flag:GetDescendants() do
+			if node:IsA("GuiObject") then node.ZIndex = 14 end
+		end
+		tLabel(selection, "출항지", 17, INK_EDGE, true, 2)
+		tLabel(selection, cur.name .. " · " .. portName, 27, INK, true, 3)
+		tLabel(selection, "집안", 17, INK_EDGE, true, 4)
+		if origin then
+			local emblem = stampOrigin(selection, originIcons[origin.id], 40)
+			if emblem then emblem.LayoutOrder = 5 end
+			tLabel(selection, origin.name, 24, INK, true, 6)
+			tLabel(selection, origin.perkText, 20, INK_SOFT, true, 7)
+		end
+		local context = panel("TitleDepartureContext", Color3.fromRGB(25, 37, 53), 2)
+		local ivory = Color3.fromRGB(255, 242, 216)
+		local seaAsset = AssetIds["CardArt/event_title_sea"] or AssetIds["CardArt/event_calm_seas"]
+		if seaAsset then
+			local panorama = Instance.new("ImageLabel")
+			panorama.Name, panorama.LayoutOrder, panorama.ZIndex = "DeparturePanorama", 1, 13
+			panorama.BackgroundTransparency = 1
+			panorama.Size = UDim2.new(1, 0, 0, 72)
+			panorama.ScaleType = Enum.ScaleType.Crop
+			panorama.Image = "rbxassetid://" .. tostring(seaAsset)
+			panorama.Parent = context
+			corner(panorama, 5)
+		end
+		local place = tLabel(context, string.format("%d년, %s", chosenYear, portName), 32, ivory, true, 2)
+		place.Font = Enum.Font.Antique
+		if cur.id == "portugal" and chosenYear == 1517 then
+			tLabel(context, "마누엘 1세 시대 · 테주강 하구", 20, ivory, true, 3)
+			tLabel(context, "인도양에서 온 후추와 향신료가 테주강 부두에 내렸어요. 마누엘 1세 때 리스본은 유럽의 해상 무역 거점으로 성장했어요.", 20, ivory, false, 4)
+			tLabel(context, "당시 교역로  ·  리스본  →  희망봉  →  인도양", 19, Color3.fromRGB(239, 204, 148), true, 5)
+		else
+			local narrative = require(Shared:WaitForChild("Narrative"))
+			local account = narrative.Prologues[cur.id]
+			tLabel(context, (account and account.title) or "첫 항해", 20, ivory, true, 3)
+			tLabel(context, "출항하면 " .. portName .. "에서 첫 이야기가 시작돼요.", 20, ivory, false, 4)
+		end
+		local function fitDeparture()
+			if not row.Parent then return end
+			local wide = row.AbsoluteSize.X >= 545
+			columns.FillDirection = if wide then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical
+			selection.Size = UDim2.new(if wide then 0.45 else 1, if wide then -6 else 0, 0, 0)
+			context.Size = UDim2.new(if wide then 0.55 else 1, if wide then -6 else 0, 0, 0)
+		end
+		row:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitDeparture)
+		task.defer(fitDeparture)
 	end
 
 	-- 같이 하기 (방 시계)
