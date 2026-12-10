@@ -947,7 +947,9 @@ def simulate(files,checks,expected,mode="ok"):
             assert fields=={"merge_method":"squash","sha":sha}
             calls.append("merge");return 0,{"merged":True,"sha":"c"*40}
         if path.endswith("/dispatches"):
-            calls.append(path.split("/")[-2]);return 0,{}
+            workflow=path.split("/")[-2]
+            assert fields==({"ref":"main","inputs":{"merged_pr_number":"1"}} if workflow=="company-roblox-source-drift-sync.yml" else {"ref":"main"}),fields
+            calls.append(workflow);return 0,{}
         raise AssertionError(path)
     m.gh=gh
     assert m.maintenance_ready(repo)==0
