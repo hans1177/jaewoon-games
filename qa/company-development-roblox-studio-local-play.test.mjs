@@ -5203,6 +5203,15 @@ test('Studio guards live main at launch and archives stale evidence without curr
   assert.ok(retry.includes("$env:GITHUB_RUN_ATTEMPT -ne '1'"));
   assert.ok(retry.includes("$env:STUDIO_PORT_BATCH -ne '0'"));
   assert.ok(retry.includes('STUDIO_SOURCE_RETRY=EXISTING_QUEUE'));
+  // [정확한 재요청 식별] 다른 촬영/구버전 대기열은 최신 동일 요청을 막지 않는다.
+  assert.ok(workflow.split('\n').find(line=>line.startsWith('run-name:')).includes("format(' · {0}', inputs.script)"));
+  assert.ok(retry.includes('--json databaseId,headSha,headBranch,event,displayTitle'));
+  assert.ok(retry.includes('$_.headSha -ceq $currentMain'));
+  assert.ok(retry.includes("$_.headBranch -ceq 'main'"));
+  assert.ok(retry.includes("$_.event -ceq 'workflow_dispatch'"));
+  assert.ok(retry.includes('$_.displayTitle -ceq $targetTitle'));
+  assert.ok(retry.includes('$rows.Count -ge 50'));
+  assert.ok(!retry.includes('Where-Object { [string]$_.databaseId -ne $env:GITHUB_RUN_ID }).Count'));
   assert.ok(retry.includes('STUDIO_SOURCE_RETRY=QUEUE_UNVERIFIED'));
   assert.ok(retry.includes('-f source_retry=true'));
   assert.ok(workflow.includes("if ($fresh -eq 'STALE') { Request-StudioLatestSource }"));
