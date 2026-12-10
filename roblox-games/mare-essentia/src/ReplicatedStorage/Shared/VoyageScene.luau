@@ -691,7 +691,7 @@ function VoyageScene.play(info)
 		local autoSw = Instance.new("TextButton")
 		autoSw.AnchorPoint = Vector2.new(1, 0)
 		autoSw.Name = "VoyageRingAuto"
-		autoSw.Position = UDim2.new(1, -12, 0, 80)
+		autoSw.Position = UDim2.new(1, -12, 0, if camera.ViewportSize.X < 520 then 104 else 80)
 		autoSw.Size = UDim2.fromOffset(130, MobileUI.TouchMin)
 		autoSw.TextWrapped = true
 		autoSw.Font = Enum.Font.GothamBold
