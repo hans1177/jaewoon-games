@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "author": "Pixor; Kenney; Jaewoon Games",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://pixor.art/library/files/fishing-net/pixor-library-fishing-net.glb",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "fishing-net.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/fishing-net.glb",
+      "originalUrl": "https://pixor.art/library/files/fishing-net/pixor-library-fishing-net.glb",
+      "author": "Pixor",
+      "license": "CC0-1.0",
+      "sha256": "38c920022d16d20ddc11f55e6a4d5a60048a42087e785b38d4e7cc5ad36426d2",
+      "gitBlobSha1": "dc7f83ff06e8dcc2e7f7e64834c7f3a339e30fc5",
+      "registeredAssetId": "78946185584199"
+    },
+    {
+      "name": "fish-large.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/cargo/fish-large.glb",
+      "originalUrl": "https://kenney.nl/assets/food-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "72fbad4e41022c179619141845ad62a7e5d6f44e7c3a3433930e0cccd410c123",
+      "gitBlobSha1": "f86c2c2756fae7e836d802a6d464dcbfde261528",
+      "registeredAssetId": "94985745220243"
+    },
+    {
+      "name": "crate.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/crate.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "a37f1f8dad79e65a6ffecdafdaade13b9fdeae0b156c683c89eacaeb83bae967",
+      "gitBlobSha1": "48057a430084478d135f2f71498a49353285135d",
+      "registeredAssetId": "92517354213611"
+    }
+  ],
+  "modification": "One original complete fishing net and one original net timber frame adapted as a separate fish drying rack, five vertically oriented fish meshes and two catch crates. Original materials/UV retained. Frame-to-fish attachment and historical fit require visual review.",
+  "sha256": "226ba25977f8b04ebc581b36c2ed81c96124738eb26fd90eb9e8b2e05da6166d",
+  "sourceSha256": "226ba25977f8b04ebc581b36c2ed81c96124738eb26fd90eb9e8b2e05da6166d",
+  "sourceGitBlobSha1": "b71813ca2a1a726d05c4bf9ae4c9cf0e35078124",
+  "bytes": 88148,
+  "sourceSizeBytes": 88148,
+  "triangles": 2129,
+  "sceneTriangles": 2129,
+  "portId": "lisbon",
+  "modelRole": "fish_rack",
+  "stage": 1,
+  "modelUnits": "studs",
+  "facing": "glTF -Z target",
+  "sourceRevision": "79cb4cc0e652ace8c4650fe39cf6e2898e5eefe4",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Fish hanging contact/cords and orientation, regional fish drying practice, PBR, visual, collision and mobile runtime review"
+  ],
+  "historicalReplicaClaim": false,
+  "historicalFitVerified": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "productionVerified": false,
+  "staticBounds": {
+    "min": [
+      -5.39999994635582,
+      0,
+      -1.865875020623207
+    ],
+    "max": [
+      5.39999994635582,
+      6.000000238418579,
+      1.865875020623207
+    ]
+  },
+  "removedDegenerateSourceTriangles": 0,
+  "validation": "SOURCE_REGISTRY_BLOB_SHA256_FINITE_REFERENCED_POSITIONS_INDEX_RANGE_NONDEGENERATE_TRIANGLES_BOUNDS_FISH_SPACING_AND_RACK_SEPARATION"
+}
