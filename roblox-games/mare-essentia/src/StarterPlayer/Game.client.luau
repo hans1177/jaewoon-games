@@ -14980,12 +14980,15 @@ do
 		end
 		local hasStarter = false
 		for _, q in active do if q.starterGiver then hasStarter = true; break end end
-		local starterOffer
+		local starterOffer, localStoryOffer
 		for _, q in (view.quests and view.quests.available) or {} do
+			if not localStoryOffer and q.portId == here and (q.exploreSite or q.chapter or q.strand == "main" or q.strand == "history") then
+				localStoryOffer = q
+			end
 			if q.starterGiver and (not starterOffer or core[q.id]) then starterOffer = q end
 			if starterOffer and core[starterOffer.id] then break end
 		end
-		if not questId and captain and not H.tutorialHidden and (captain.step ~= "done" or (not sailed and not starterOffer and not hasStarter)) then
+		if not questId and captain and not H.tutorialHidden and (captain.step ~= "done" or (not sailed and not starterOffer and not hasStarter and not localStoryOffer and #active == 0)) then
 			if captain.step == "name" then return { text = "상인 길드 서기에게 이름 올리기", why = "선장 등록을 해야 교역을 할 수 있어", tab = "trade" } end
 			if captain.step == "companion" then return { text = "주점에서 첫 동료 맞이하기", why = "혼자서는 배를 몰 수 없어", tab = "board" } end
 			if captain.step ~= "done" then return { text = "떠돌이 화가에게 초상 받기", why = "선장 증명서에 쓸 초상이 필요해", tab = "status" } end
@@ -14995,7 +14998,8 @@ do
 		-- [통합 길잡이] 완료 보상과 실제 정비 조건을 먼저 확인한다.
 		for _, q in active do
 			if (not questId or q.id == questId) and (q.progress or 0) >= (q.amount or math.huge) then
-				return { text = "의뢰 보상 받기 · " .. q.name, tab = "quest", quest = q, progress = "완료 조건 충족" }
+				local reward = if (q.rewardCoins or 0) > 0 then " · " .. tostring(q.rewardCoins) .. "코인" else ""
+				return { text = "의뢰 보상 받기 · " .. q.name, tab = "quest", quest = q, progress = "완료 조건 충족" .. reward }
 			end
 		end
 		local yard = view.shipyard or {}
@@ -15027,6 +15031,21 @@ do
 				end
 			end
 			pick = pick or active[1]
+			if not pick and localStoryOffer then
+				local quest = localStoryOffer
+				local why = quest.summary or ""
+				if (quest.rewardCoins or 0) > 0 then why ..= " · " .. tostring(quest.rewardCoins) .. "코인" end
+				-- 기존 일지의 지상/해상/자동 목표 분류와 주점 메뉴를 쓴다. 여기서 수락·완료시키지 않는다.
+				if quest.exploreSite then
+					return { text = "이 항구의 탐험 의뢰 · " .. quest.name, why = why, tab = "quest", page = "field" }
+				elseif quest.kind == "war_clear" or quest.kind == "win" then
+					return { text = "이 항구의 해상 의뢰 · " .. quest.name, why = why, tab = "quest", page = "sea" }
+				elseif quest.auto then
+					return { text = "이 항구의 이야기 · " .. quest.name, why = why, tab = "quest", page = "auto" }
+				else
+					return { text = "이 항구의 이야기 · " .. quest.name, why = why, tab = "board" }
+				end
+			end
 		end
 		-- [지식 순환 길잡이] 서버 판정과 실제 의뢰 대상만 사용한다.
 		local knowledgeStep
