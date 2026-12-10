@@ -26491,8 +26491,9 @@ end
 			grid.AutomaticSize = Enum.AutomaticSize.Y
 			grid.LayoutOrder = 3
 			local gl = Instance.new("UIGridLayout")
-			gl.CellSize = UDim2.fromOffset(84, 84)
+			gl.CellSize = UDim2.new(1 / 3, -6, 0, if viewport.Y < 450 then 94 else 134)
 			gl.CellPadding = UDim2.fromOffset(8, 8)
+			gl.FillDirectionMaxCells = 3
 			gl.SortOrder = Enum.SortOrder.LayoutOrder
 			gl.Parent = grid
 			local frames = {}
@@ -26504,14 +26505,17 @@ end
 				cell.BackgroundTransparency = 1
 				cell.BorderSizePixel = 0
 				local im = portraitImg(cell, v, 84, 84)
-				if im then im.BackgroundTransparency = 1 end
+				if im then
+					im.BackgroundTransparency = 1
+					im.Size = UDim2.fromScale(1, 1)
+				end
 				local st = im and im:FindFirstChildOfClass("UIStroke")
 				frames[v] = st
 				cell.Activated:Connect(function()
 					Sfx.play("sfx_click")
 					picked = v
 					for pv, pst in frames do
-						pst.Color = if pv == v then Color3.fromRGB(120, 230, 140) else Color3.fromRGB(214, 170, 82)
+						pst.Color = if pv == v then Color3.fromRGB(246, 211, 151) else Color3.fromRGB(158, 124, 80)
 						pst.Thickness = if pv == v then 4 else 2
 					end
 				end)
