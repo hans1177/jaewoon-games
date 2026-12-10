@@ -2419,19 +2419,17 @@ test('Mare selected family shows and equips its original historical weapon with 
   assert.match(view,/view\.captain\.origin = og and \{ id = og\.id/);
   assert.match(ui,/weapon = Weapons\.originWeapon\(view and view\.captain and view\.captain\.origin and view\.captain\.origin\.id,/);
   assert.match(field,/local wpn = Weapons\.get\(opts\.weapon or workspace:GetAttribute\("DevWeapon"\) or "sword"\)/);
-  assert.match(ui,/n3\.Name = "OriginStartingWeapon"/);
-  assert.match(ui,/local originWeapon = Weapons\.originWeapon\(o\.id, chosenYear\)/);
-  assert.match(ui,/ogl\.CellSize = UDim2\.new\(0\.5, -4, 0, 120\)/);
-  assert.match(ui,/first|intro|menu/i);
-  assert.match(ui,/titlePanel\.Size = UDim2\.new\(0\.58, 0, 1, -28\)/,'single-start-screen title selection stays within viewport');
-  assert.match(ui,/lim\.MaxSize = Vector2\.new\(720, 9999\)/);
+  const family=ui.split('summary.Name = "OriginSelectedSummary"')[1].split('if confirming then')[0];
+  assert.match(family,/local initial = Weapons\.originWeapon\(cur2\.id, chosenYear\)/);
+  assert.match(family,/info\("탐험 장비 · " \.\. initial\.name \.\. " \/ " \.\. Weapons\.originSidearm\(cur2\.id, chosenYear\)\.name/);
+  assert.match(family,/ogl\.CellSize = if \(wide and w >= 670\) or \(not wide and w >= 430\) then UDim2\.new\(0\.5, -4, 0, 76\) else UDim2\.new\(1, 0, 0, 76\)/);
   const primary=ui.split('local go = mkButton(footer,\n\t\tif not H.titleOriginReady')[1].split('-- 선택 항목을 바꿔')[0];
   assert.match(primary,/UDim2\.new\(1, -16, 0, 48\)/,'main start button retains a 48px touch height');
   assert.match(primary,/go\.TextSize = (?:2[0-9]|[3-9][0-9])/,'main start button stays legible');
   assert.match(primary,/go\.Name = "TitlePrimaryAction"\s*go\.Position = UDim2\.fromOffset\(8, 29\)/);
-  assert.match(primary,/H\.titleConfirmRestart = true[\s\S]*H\.startNewGame\(\)/);
-  assert.match(ui,/H\.titleSetupOpen = false -- 이어하기와 새 항해 준비를 같은 화면에서 펼친다/);
-  assert.match(ui,/elseif view then "⚓ 새 항해 출항" else "⚓ 출항하기"/);
+  assert.match(primary,/elseif H\.titleFirstConfirm then "출항하기" else "다음 · 출항 확인"/);
+  assert.match(primary,/if not H\.titleFirstConfirm and not H\.titleConfirmRestart then[\s\S]*renderTitle\(\)\s*return\s*end[\s\S]*H\.startNewGame\(\)/);
+  assert.match(ui,/titlePanel\.Size = if portrait then UDim2\.new\(0\.94, 0, 0\.70, 0\)\s*elseif quietCover then UDim2\.new\(0\.39, 0, 0\.80, 0\) else UDim2\.new\(0\.91, 0, 1, -28\)/);
   assert.match(ui,/footer\.Parent = titlePanel[\s\S]*titleScroll\.Size = UDim2\.new\(1, -8, 1, -100\)/);
 });
 
