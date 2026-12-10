@@ -96,7 +96,48 @@ class Builder:
   faces.extend(tuple((sections,sections+k,sections+k+1) for k in range(1,sections-1)))
   self.add(verts,faces,mat)
  def path(self,pts,r,mat,sections=6):
-  for a,b in zip(pts[:-1],pts[1:]):self.beam(a,b,r,mat,sections)
+  # 승인 원본은 기존 분절 출력 그대로 재현한다.
+  if not self.refit:
+   for a,b in zip(pts[:-1],pts[1:]):self.beam(a,b,r,mat,sections)
+   return
+  # 기존 밧줄·외판 띠·돛 봉합선을 한 개의 연속 단면 메시로 가공.
+  # 각 분절의 내부 마개 및 중복 단면이 만들던 검은 경계와 법선 단절을 제거한다.
+  points=[]
+  for p in pts:
+   p=np.asarray(p,dtype=float)
+   if not points or np.linalg.norm(p-points[-1])>=1e-5:points.append(p)
+  if len(points)<2:return
+  closed=len(points)>3 and np.linalg.norm(points[0]-points[-1])<1e-5
+  if closed:points.pop()
+  if len(points)==2:
+   self.beam(points[0],points[1],r,mat,sections);return
+  sections=min(sections,5) if self.mobile else sections
+  n=len(points);vertices=[];faces=[];u=None
+  for i,p in enumerate(points):
+   incoming=p-points[(i-1)%n] if closed or i else points[1]-p
+   outgoing=points[(i+1)%n]-p if closed or i<n-1 else incoming
+   incoming/=np.linalg.norm(incoming);outgoing/=np.linalg.norm(outgoing)
+   w=incoming+outgoing
+   w=outgoing if np.linalg.norm(w)<1e-8 else w/np.linalg.norm(w)
+   # 회전 최소화 프레임: 기존 중심선/반경을 보존하고 이웃 단면을 같은 정점으로 공유.
+   if u is not None:u=u-np.dot(u,w)*w
+   if u is None or np.linalg.norm(u)<1e-8:
+    u=np.cross(w,[0,0,1] if abs(w[2])<.9 else [0,1,0])
+   u/=np.linalg.norm(u);v=np.cross(w,u)
+   for k in range(sections):
+    ang=math.tau*k/sections
+    vertices.append(p+r*(math.cos(ang)*u+math.sin(ang)*v))
+  for i in range(n if closed else n-1):
+   a=i*sections;b=((i+1)%n)*sections
+   for k in range(sections):
+    j=(k+1)%sections
+    faces.extend(((a+k,a+j,b+k),(a+j,b+j,b+k)))
+  if not closed:
+   # 열린 경로는 양 끝만 닫는다. 고리형 경로는 끝점 중복 없이 폐곡면을 만든다.
+   last=(n-1)*sections
+   faces.extend((0,k+1,k) for k in range(1,sections-1))
+   faces.extend((last,last+k,last+k+1) for k in range(1,sections-1))
+  self.add(vertices,faces,mat)
  def sphere(self,p,scale,mat,subdiv=1):
   m=trimesh.creation.icosphere(subdivisions=0 if self.mobile else subdiv,radius=1);m.apply_scale(scale);m.apply_translation(p);self.shape(m,mat)
  def panel(self,corners,mat):
@@ -213,9 +254,10 @@ class Builder:
       a=np.array(self.hull_cross(float(q),lev));b=np.array(self.hull_cross(float(q),lev+1))
       c=np.array(self.hull_cross(float(q),lev+alpha)) if refined else a*(1-alpha)+b*alpha
       # 선체 곡률을 따른 가는 압착 판재 이음선. 물체 밖으로 살짝 밀어 낸다.
-      c[2]=(abs(c[2])+self.B*(.004 if self.refit else .007))*side
+      # 후보 이음선은 외판 내부에 절반 매입하여 떠 있는 판재선의 그림자를 없앤다.
+      c[2]=(abs(c[2])+self.B*(.0012 if self.refit else .007))*side
       line.append(c.tolist())
-     self.path(line,self.B*(.0030 if self.refit else .0038),'rope' if self.refit and self.form=='reed' else 'seam',5)
+     self.path(line,self.B*(.0028 if self.refit else .0038),'rope' if self.refit and self.form=='reed' else 'seam',5)
    # 갈대 결구는 금속 못 대신 기존 섬유 재질, 원양선은 조밀한 못 간격.
    fasteners=17 if not self.refit else (11 if self.form in ('reed','low','outrigger') else 21 if self.form in ('deep','tall','battleship') else 17)
    for q in np.linspace(-.79,.76,fasteners):
@@ -752,7 +794,7 @@ class Builder:
   NX,NY=(14,8) if self.mobile else (22,12);v=[];f=[]; L,B=self.L,self.B
   shrink=.18
   refined=bool(self.refit)
-  soft_seams=bool(self.refit and self.id in ('panokseon','sekibune','kobaya'))
+  soft_seams=bool(self.refit and self.id in ('galleon','panokseon','sekibune','kobaya'))
   for j in range(NY+1):
    vj=j/NY; yy=y_bottom+(y_top-y_bottom)*vj
    halfspan=span*.5*(1-shrink*(1-vj))
@@ -1447,7 +1489,7 @@ if __name__=='__main__':
     raise RuntimeError('REFIT_MOBILE_ROLE_DRIFT:'+e['id'])
    for p,s,info,parent,expected,variant in results:
     roles=sorted({r['role'] for r in info})
-    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'surfaceStrength':args.surface_strength,'repairRound':args.repair_round,'repairCauses':sorted(set(args.repair_cause)),'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, fleet-wide approved wood and role-specific candidate cloth/metal maps, tension-shaped square, triangular, gaff and batten-panel sails, longitudinal deck seams, rope lashings, lantern cages, reed bindings and stern gallery trim, turtle roof fitted tiles and sculpted existing bow ornaments, explicit vertex normals preserved across UV seams, double-sided panel duplicate removal and unit-vector verification, exposed armor rivets and reinforced culverin profile, six ship-specific stern and side ornament refinements, three lost-faction ship-specific bow and lantern fittings, candidate-only material-specific normal relief, map contrast and roughness, muted untextured metal reflection and sail/seam contrast, reduced refit protrusions preserving upgrade distinction, continuous outer hull longitudinal and section arc UV, shared curved hull boundary normals, restrained reed bindings','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
+    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'surfaceStrength':args.surface_strength,'repairRound':args.repair_round,'repairCauses':sorted(set(args.repair_cause)),'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, fleet-wide approved wood and role-specific candidate cloth/metal maps, tension-shaped square, triangular, gaff and batten-panel sails, longitudinal deck seams, rope lashings, lantern cages, reed bindings and stern gallery trim, turtle roof fitted tiles and sculpted existing bow ornaments, explicit vertex normals preserved across UV seams, double-sided panel duplicate removal and unit-vector verification, exposed armor rivets and reinforced culverin profile, six ship-specific stern and side ornament refinements, three lost-faction ship-specific bow and lantern fittings, candidate-only material-specific normal relief, map contrast and roughness, muted untextured metal reflection and sail/seam contrast, reduced refit protrusions preserving upgrade distinction, continuous outer hull longitudinal and section arc UV, shared curved hull boundary normals, restrained reed bindings, connected path cross sections without internal caps, embedded plank seams and softened galleon sail stitching','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
     p.with_suffix('.glb.license.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('MARE_REFIT_CANDIDATE',p,proof['sourceSha256'],flush=True)
   sys.exit(0)
