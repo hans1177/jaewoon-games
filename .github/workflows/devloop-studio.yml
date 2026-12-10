@@ -789,13 +789,25 @@ jobs:
           $studioNodeExitCode = 1
           $firstAttempt = Join-Path $env:RUNNER_TEMP 'mare-first-attempt'
           Remove-Item -Recurse -Force $firstAttempt -ErrorAction SilentlyContinue
-          # [메인] MCP 통신이 끊긴 경우에만 같은 빌드·같은 작업을 새 Studio 세션으로 한 번 재시도한다.
+          # [그래픽 복구] 현재 실행에서 새로 생성된 Studio 로그만 검사한다.
+          $graphicsScope = $env:CAP_GAME -ceq 'mare-essentia' -and -not $env:STUDIO_MOTION_ATOM
+          $graphicsLogRoot = Join-Path $env:LOCALAPPDATA 'Roblox\logs'
+          $graphicsSettings = Join-Path $env:LOCALAPPDATA 'Roblox\GlobalSettings_13.xml'
+          $graphicsBackup = $null
+          $graphicsCrash = $false
+          # [메인] 기존 2회 한도 안에서 통신 단절·확인된 그래픽 장치 손실만 동일 검증을 재시도한다.
           # 게임 코드 오류, 클릭 실패, 화면 불일치는 재시도하지 않고 기존 QA 실패로 남긴다.
           for ($studioAttempt = 1; $studioAttempt -le 2; $studioAttempt++) {
             Remove-Item -Recurse -Force $out -ErrorAction SilentlyContinue
             New-Item -ItemType Directory $out -Force | Out-Null
             'STUDIO_CAPTURE_ATTEMPTED=YES' | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
             Write-Host "STUDIO_MCP_CAPTURE_ATTEMPT=$studioAttempt"
+            $attemptStart = [DateTime]::UtcNow
+            $graphicsCrash = $false
+            $knownLogs = @()
+            if ($graphicsScope -and (Test-Path -LiteralPath $graphicsLogRoot -PathType Container)) {
+              $knownLogs = @(Get-ChildItem -LiteralPath $graphicsLogRoot -File -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
+            }
             try {
               Start-Process -FilePath $studio -ArgumentList @($env:MARE_PLACE) -PassThru | Out-Null
               if ($env:CAP_SCRIPT -ne '') {
@@ -810,6 +822,32 @@ jobs:
               Write-Warning ("STUDIO_MCP_CAPTURE_PROCESS_ERROR=" + $_.Exception.GetType().Name)
             } finally {
               Get-Process RobloxStudioBeta -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+              if ($null -ne $graphicsBackup) {
+                [IO.File]::WriteAllBytes($graphicsSettings, $graphicsBackup)
+                $graphicsBackup = $null
+                Write-Host 'STUDIO_GRAPHICS_SETTINGS_RESTORED=YES'
+              }
+            }
+            if ($graphicsScope -and (Test-Path -LiteralPath $graphicsLogRoot -PathType Container)) {
+              $freshLogs = @(Get-ChildItem -LiteralPath $graphicsLogRoot -File -ErrorAction SilentlyContinue |
+                Where-Object { $_.Name -match 'studio.*\.log$' -and $_.CreationTimeUtc -ge $attemptStart -and
+                  $knownLogs -notcontains $_.FullName -and -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) } |
+                Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 8)
+              foreach ($logFile in $freshLogs) {
+                if (Get-Content -LiteralPath $logFile.FullName -Tail 2000 -ErrorAction SilentlyContinue |
+                  Select-String -Pattern '0x887a000[567]|DXGI_ERROR_DEVICE_(HUNG|REMOVED|RESET)|Device encountered an error:\s*Device removed' -Quiet) {
+                  $graphicsCrash = $true
+                  break
+                }
+              }
+            }
+            if ($graphicsCrash) {
+              $studioNodeExitCode = 1
+              Write-Warning "STUDIO_GRAPHICS_DEVICE_LOST=ATTEMPT_$studioAttempt"
+              if (-not (Test-Path -LiteralPath $reportFile)) {
+                [ordered]@{log=@();errors=@('STUDIO_GRAPHICS_DEVICE_LOST');evidenceScope='WORKFLOW_FAILURE_DIAGNOSTIC_ONLY_NOT_STUDIO_PLAY'} |
+                  ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $reportFile -Encoding UTF8
+              }
             }
             Write-Host "NODE_EXIT=$studioNodeExitCode"
             Write-Host "STUDIO_SCRIPT_PROCESS_EXIT=$studioNodeExitCode"
@@ -821,13 +859,43 @@ jobs:
             $attemptErrors = @($attemptReport.errors | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) })
             $rpcStalled = $attemptErrors.Count -gt 0 -and
               @($attemptErrors | Where-Object { [string]$_ -notmatch 'MCP timeout: tools/call|MCP process exited code=|ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:Network action .*Target is not reachable' }).Count -eq 0
-            if (-not $rpcStalled) { break }
+            $graphicsRetry = $graphicsCrash -and ($attemptErrors.Count -eq 0 -or $rpcStalled -or
+              @($attemptErrors | Where-Object { [string]$_ -ne 'STUDIO_GRAPHICS_DEVICE_LOST' }).Count -eq 0)
+            if (-not $rpcStalled -and -not $graphicsRetry) { break }
             Move-Item -LiteralPath $out -Destination $firstAttempt
-            Write-Warning 'STUDIO_MCP_TRANSPORT_RETRY=FRESH_OFFICIAL_STUDIO_SESSION_ONCE'
+            if ($graphicsRetry) {
+              # [복구] 공식 GraphicsMode 토큰만 일시 변경한다(4=OpenGL). 품질·촬영·합격 기준은 변경하지 않는다.
+              if (Test-Path -LiteralPath $graphicsSettings -PathType Leaf) {
+                $settingsInfo = Get-Item -LiteralPath $graphicsSettings -Force
+                if (-not ($settingsInfo.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+                  $settingsText = [IO.File]::ReadAllText($graphicsSettings)
+                  if ([regex]::Matches($settingsText, '<token name="GraphicsMode">\s*([12])\s*</token>').Count -eq 1) {
+                    $graphicsBackup = [IO.File]::ReadAllBytes($graphicsSettings)
+                    try {
+                      $xml = [xml]$settingsText
+                      $mode = @($xml.SelectNodes('//token[@name="GraphicsMode"]'))
+                      if ($mode.Count -ne 1 -or $mode[0].InnerText.Trim() -notin @('1','2')) { throw 'STUDIO_GRAPHICS_MODE_UNVERIFIED' }
+                      $mode[0].InnerText = '4'
+                      $xml.Save($graphicsSettings)
+                      Write-Warning 'STUDIO_GRAPHICS_RETRY=OPENGL_SAME_SCENARIO_ONCE'
+                    } catch {
+                      [IO.File]::WriteAllBytes($graphicsSettings, $graphicsBackup)
+                      $graphicsBackup = $null
+                      Write-Warning 'STUDIO_GRAPHICS_RETRY=ORIGINAL_MODE_SETTINGS_UNAVAILABLE'
+                    }
+                  }
+                }
+              }
+              if ($null -eq $graphicsBackup) { Write-Warning 'STUDIO_GRAPHICS_RETRY=FRESH_ORIGINAL_MODE_ONCE' }
+            } else {
+              Write-Warning 'STUDIO_MCP_TRANSPORT_RETRY=FRESH_OFFICIAL_STUDIO_SESSION_ONCE'
+            }
             Start-Sleep -Seconds 8
           }
           if (Test-Path -LiteralPath $firstAttempt) {
-            Copy-Item -LiteralPath (Join-Path $firstAttempt 'report.json') -Destination (Join-Path $out 'first-attempt-report.json')
+            if (Test-Path -LiteralPath (Join-Path $firstAttempt 'report.json') -PathType Leaf) {
+              Copy-Item -LiteralPath (Join-Path $firstAttempt 'report.json') -Destination (Join-Path $out 'first-attempt-report.json')
+            }
             $lastShot = $attemptReport.abortDiagnostics.lastScreenshot
             if ($lastShot -match '^[a-zA-Z0-9_-]+$') {
               Get-ChildItem -LiteralPath $firstAttempt -Filter "$lastShot-*" -File | ForEach-Object {
@@ -945,6 +1013,10 @@ jobs:
             } elseif (@($report.errors | Where-Object { [string]$_ -match 'ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:Network action .*Target is not reachable' }).Count -gt 0) {
               $qaSignature = 'STUDIO_MCP_PLAYCLIENT_UNREACHABLE'
             }
+          }
+          if ($graphicsCrash) {
+            $qaStage = 'STUDIO_EXECUTION'
+            $qaSignature = 'STUDIO_GRAPHICS_DEVICE_LOST'
           }
           # [실증 분류] 버튼·실제 자산·게임 기능을 독립 판정하고 실패를 기존 복구 엔진에 전달한다.
           if (@($report.errors | Where-Object { [string]$_ -eq 'STUDIO_ASSET_AUDIT_FAILED' }).Count -gt 0) {
