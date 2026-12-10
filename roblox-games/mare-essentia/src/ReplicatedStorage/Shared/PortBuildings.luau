@@ -102,6 +102,20 @@ B.CityPlots = { plotScale = { 1.38, 1.46, 1.54, 1.62, 1.70 }, areaScale = { 1.0,
 B.RoyalCityPlots = { plotScale = { 1.12, 1.14, 1.16, 1.19, 1.22 }, districtScale = { 1.0, 1.04, 1.08, 1.12, 1.16 } }
 -- [농촌 필지 규격] 항구와 주거지 서쪽에 독립된 대형 농장·목장 구획을 둔다.
 -- 면적 확대는 화면과 향후 건축 필지 전용이다. 기존 실제 농업 생산·가축·저장·시설 수량은 변경하지 않는다.
+-- [발전도별 종합 필지표 · 2026-11-29 오너: "항구별 발전도에 따라 종합 필지가 정해져야"]
+-- 한 표에서 단계마다 마을 땅 크기·주택 줄 시작 위치를 정한다(docs/VILLAGE_LAYOUT_SPEC.md 3-1절).
+-- 집 수(PortIdentity.TIERS plots)·목장 수(zoneLayout pens)·요새(4단계)는 기존 규칙을 그대로 쓴다.
+-- landW: 해안(x=35)에서 안쪽으로 땅 폭, landD: 남북 깊이, rowStart: 주택 줄이 시작하는 x(광장 쪽).
+B.CityPlan = {
+	[1] = { landW = 230, landD = 420, rowStart = -45 },
+	[2] = { landW = 290, landD = 520, rowStart = -70 },
+	[3] = { landW = 360, landD = 640, rowStart = -110 },
+	[4] = { landW = 440, landD = 760, rowStart = -160 },
+	[5] = { landW = 510, landD = 884, rowStart = -210 },
+}
+function B.cityPlan(level)
+	return B.CityPlan[math.clamp(math.floor(tonumber(level) or 1), 1, 5)]
+end
 B.RuralPlots = {
 	centerX = -785, penSpacing = 280,
 	pastureHalfX = 130, pastureHalfZ = 104, pigHalfX = 88, pigHalfZ = 72,
@@ -110,6 +124,37 @@ B.RuralPlots = {
 	maxCropRowsTouch = 6, maxCropRowsDesktop = 9,
 	cropColumnsTouch = 7, cropColumnsDesktop = 10,
 }
+-- [농촌 생산품별 필지] 기존 항구 생산품으로만 경작 종류를 정한다.
+-- 가공품만으로 원료 재배를 추정하지 않는다. 정확한 메시 없는 작물은 미확보 상태로 남긴다.
+function B.ruralCrops(produces)
+	local present = {}
+	for _, good in produces or {} do present[good] = true end
+	local crops = {}
+	if present.rice then table.insert(crops, "rice") end
+	if present.maize then table.insert(crops, "maize") end
+	if present.grain or present.wheat then table.insert(crops, "grain") end
+	-- 생산품으로 명시된 재배 분야만 사용. 설탕/포도주/올리브유는 농촌 생산 분야이며
+	-- 실제 원료 메시가 검증되기 전에는 다른 작물을 대체 배치하지 않는다.
+	for _, good in { "tea", "coffee", "cocoa", "pepper", "cloves", "nutmeg", "cinnamon", "saffron",
+		"vanilla", "cotton", "indigo", "sugar", "dates", "raisins", "wine", "olive_oil", "palm_oil", "ginseng", "spice" } do
+		if present[good] then table.insert(crops, good) end
+	end
+	return crops
+end
+function B.ruralCropAsset(product, level)
+	if product == "rice" then return "veg_rice_mature" end
+	if product == "maize" then return "crops-cornstagec" end
+	if product == "grain" then return if level >= 3 then "crops-wheatstageb" else "crops-wheatstagea" end
+	-- 목표 폭(스터드)은 실제 제작 모델의 가로 길이와 재배 형태를 유지한다.
+	-- PortScene은 등록 번호가 있을 때만 복제한다. 입고 전에는 빈 필지로 유지.
+	if product == "tea" then return "veg_crop_tea", 8.3 end
+	if product == "pepper" then return "veg_crop_pepper", 3.5 end
+	if product == "sugar" then return "veg_crop_sugarcane", 5.6 end
+	if product == "cotton" then return "veg_crop_cotton", 5.3 end
+	if product == "wine" or product == "raisins" then return "veg_crop_grape", 7.6 end
+	return nil
+end
+
 -- [왕궁 실제 주민 표본] 기존 세계경제 거주자 수와 번영도로만 화면에 표시할 궁정 인원 결정.
 -- 단계별 목표는 최대치일 뿐 실제 세계 인구를 추가하지 않는다. 서버 화면과 클라이언트 장면이 동일 계산 사용.
 B.RoyalCourtTargets = { 2, 4, 6, 9, 12 }

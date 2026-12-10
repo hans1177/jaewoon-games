@@ -57,6 +57,7 @@ const deepEqual=[
  ' return true',
  'end'].join('\n');
 const files=[];
+const startedAt=process.hrtime.bigint();
 assert.equal(VIBE59_LUAU_CODING_SKILLS_109.length,109);
 for(const row of VIBE59_LUAU_CODING_SKILLS_109){
  const {spec,scenarios}=fixture(row);
@@ -73,11 +74,17 @@ for(const row of VIBE59_LUAU_CODING_SKILLS_109){
  }
  // Explicitly execute each emitted recipe against absent state, corrupt container and poison value.
  code+='local missing = {}\nassert(handler(missing) == false, "nil-state '+row.id+'")\n';
- code+='local badContainer = {}\nprofiles[badContainer] = {data=false}\nassert(handler(badContainer) == false, "bad-collection '+row.id+'")\n';
+ code+='assert(profiles[missing] == nil, "nil-state preserved '+row.id+'")\n';
+ code+='local badContainer = {}\nprofiles[badContainer] = {data=false,unrelated=17}\nassert(handler(badContainer) == false, "bad-collection '+row.id+'")\n';
+ code+='assert(deepEqual(profiles[badContainer], {data=false,unrelated=17}), "bad-collection preserved '+row.id+'")\n';
  code+='local poisoned = {}\nprofiles[poisoned] = '+luaValue(scenarios[0].initialState)+'\n';
  code+='profiles[poisoned].data.'+(spec.field)+' = '+(spec.field==='flag'?'\"invalid\"':'math.huge')+'\n';
+ code+='local poisonExpected = '+luaValue(scenarios[0].initialState)+'\n';
+ code+='poisonExpected.data.'+spec.field+' = '+(spec.field==='flag'?'"invalid"':'math.huge')+'\n';
  code+='assert(handler(poisoned) == false, "poison-field '+row.id+'")\n';
- files.push({name:'skill-'+row.id,code});
+ code+='assert(deepEqual(profiles[poisoned], poisonExpected), "poison-field preserved '+row.id+'")\n';
+ files.push({name:'skill-'+row.id,code,recipe:true,behaviorCases:scenarios.length+3,
+  denialCases:scenarios.filter(c=>!c.expectedApplied).length+3});
 }
 const spec={operation:'crafting-atomic-recipe',functionName:'craft',
  inputs:[{field:'wood',amount:2},{field:'ore',amount:3}],output:'sword',outputAmount:1,outputLimit:5};
@@ -100,16 +107,27 @@ files.push({name:'advanced-crafting',code:'local profiles={}\n'+deepEqual+'\n'+
  original.replace('-- VIBE59_QUALITY_SLOT',compiled.source)+'\n'+craftChecks.join('\n')+'\n'});
 assert.equal(files.length,110);
 const directory=fs.mkdtempSync(path.join(os.tmpdir(),'vibe59-real-luau-'));
+let executed=0,recipes=0,recipeBehaviorChecks=0,denialStateChecks=0;
+const failed=[];
 try{
  for(const item of files){
   const filename=path.join(directory,item.name+'.luau');
   fs.writeFileSync(filename,item.code,'utf8');
   const result=spawnSync(binary,[filename],{encoding:'utf8',timeout:15000});
-  assert.equal(result.error,undefined,item.name+': '+String(result.error));
-  assert.equal(result.status,0,item.name+': '+result.stdout+' '+result.stderr);
+  // [실측] 모든 시험을 실행하고 실제 통과 수를 집계한다. 실패가 있으면 기존 게이트를 실패시킨다.
+  if(result.error||result.status!==0){
+   failed.push({name:item.name,error:String(result.error||result.stderr||result.stdout||result.signal||result.status).slice(0,1000)});
+   continue;
+  }
+  executed++;
+  if(item.recipe){recipes++;recipeBehaviorChecks+=item.behaviorCases;denialStateChecks+=item.denialCases;}
  }
- console.log('VIBE59_LUAU_EXECUTION=PASS',JSON.stringify({
-  executed:files.length,recipes:109,recipeBehaviorChecks:545,
-  advancedCraftingCases:3,robloxStudioVerified:false
+ const pass=failed.length===0&&executed===files.length;
+ console.log('VIBE59_LUAU_EXECUTION='+ (pass?'PASS':'FAIL'),JSON.stringify({
+  attempted:files.length,executed,failed:failed.length,recipes,recipeBehaviorChecks,denialStateChecks,
+  advancedCraftingCases:failed.some(row=>row.name==='advanced-crafting')?0:3,
+  elapsedMs:Math.round(Number(process.hrtime.bigint()-startedAt)/1e6),
+  failureDetails:failed,robloxStudioVerified:false
  }));
+ assert.equal(pass,true,'VIBE59_REAL_EXECUTION_FAILED');
 }finally{fs.rmSync(directory,{recursive:true,force:true})}

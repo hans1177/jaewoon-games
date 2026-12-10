@@ -14,20 +14,39 @@ return function(D, S)
 		{ id = "convoy_raid", name = "적국 호송선단 습격", summary = "호위가 붙은 보급 선단을 덮쳐라 (4연전)", minLevel = 6, coins = 2200, fame = 25, xp = 700, cooldown = 8,
 			waves = { { lvOffset = -1, name = "선단 선두 호위함" }, { lvOffset = 0, name = "선단 후미 호위함" }, { lvOffset = 1, name = "무장 보급선" }, { lvOffset = 3, name = "선단 기함" } } },
 		{ id = "fleet_decisive", name = "함대 결전", summary = "적 주력 함대와의 결전. 5연전, 선체가 버텨야 해요", minLevel = 10, coins = 5200, fame = 60, xp = 1600, cooldown = 12,
-			waves = { { lvOffset = 0, name = "전위 함대" }, { lvOffset = 1, name = "좌익 함대" }, { lvOffset = 1, name = "우익 함대" }, { lvOffset = 2, name = "근위 전열함" }, { lvOffset = 4, name = "적 총사령선" } } },
+			waves = { { lvOffset = 0, name = "전위 함대" }, { lvOffset = 1, name = "좌익 함대" }, { lvOffset = 1, name = "우익 함대" }, { lvOffset = 2, name = "근위 전열함", shipId = "galleon" }, { lvOffset = 4, name = "적 총사령선" } } },
 		-- [해역별 함대전] 해당 해역의 항구에서만 받을 수 있다. 적 이름·파도 구성이 해역마다 다르다.
 		{ id = "war_europe", region = "europe", name = "지중해 해상 봉쇄전", summary = "지중해 항로를 막은 사략 함대를 차례로 격파하라", minLevel = 2, coins = 700, fame = 10, xp = 250, cooldown = 6,
-			waves = { { lvOffset = -1, name = "바르바리 사략선" }, { lvOffset = 0, name = "갈레아스 호위함" }, { lvOffset = 1, name = "지중해 사략 기함" } } },
+			waves = { { lvOffset = -1, name = "바르바리 사략선" }, { lvOffset = 0, name = "갈레아스 호위함", shipId = "galley" }, { lvOffset = 1, name = "지중해 사략 기함" } } },
 		{ id = "war_w_africa", region = "w_africa", name = "서아프리카 노예선단 차단", summary = "해안을 오가는 무장 선단을 막아서라", minLevel = 4, coins = 1300, fame = 16, xp = 450, cooldown = 7,
-			waves = { { lvOffset = 0, name = "해안 무장선" }, { lvOffset = 1, name = "카라벨 호위함" }, { lvOffset = 2, name = "선단 기함" } } },
+			waves = { { lvOffset = 0, name = "해안 무장선" }, { lvOffset = 1, name = "카라벨 호위함", shipId = "caravel" }, { lvOffset = 2, name = "선단 기함" } } },
 		{ id = "war_new_world", region = "new_world", name = "카리브 보물선단 습격", summary = "카리브해에서 은 보물선단을 호위하는 함대를 돌파하라 (4연전)", minLevel = 7, coins = 2600, fame = 28, xp = 800, cooldown = 8,
-			waves = { { lvOffset = -1, name = "카리브 해적선" }, { lvOffset = 0, name = "갈레온 호위함" }, { lvOffset = 1, name = "무장 보물선" }, { lvOffset = 3, name = "보물선단 기함" } } },
+			waves = { { lvOffset = -1, name = "카리브 해적선" }, { lvOffset = 0, name = "갈레온 호위함", shipId = "galleon" }, { lvOffset = 1, name = "무장 보물선", shipId = "carrack" }, { lvOffset = 3, name = "보물선단 기함" } } },
 		{ id = "war_indian", region = "indian", name = "인도양 향신료 항로 수호", summary = "인도양 향신료 항로를 노리는 적 함대를 격퇴하라 (4연전)", minLevel = 10, coins = 3800, fame = 40, xp = 1100, cooldown = 9,
-			waves = { { lvOffset = 0, name = "몬순 해적선" }, { lvOffset = 1, name = "무장 다우선" }, { lvOffset = 2, name = "요새 호위함" }, { lvOffset = 3, name = "항로 수비 기함" } } },
+			waves = { { lvOffset = 0, name = "몬순 해적선" }, { lvOffset = 1, name = "무장 다우선", shipId = "dhow" }, { lvOffset = 2, name = "요새 호위함" }, { lvOffset = 3, name = "항로 수비 기함" } } },
 		{ id = "war_far_east", region = "far_east", name = "동남아 해협 수비전", summary = "해협을 장악한 해적 연합과의 5연전", minLevel = 14, coins = 5600, fame = 60, xp = 1700, cooldown = 10,
-			waves = { { lvOffset = 0, name = "해협 해적선" }, { lvOffset = 1, name = "무장 정크선" }, { lvOffset = 1, name = "연합 호위함" }, { lvOffset = 2, name = "해적 연합 전열함" }, { lvOffset = 4, name = "해협 총두목선" } } },
+			waves = { { lvOffset = 0, name = "해협 해적선" }, { lvOffset = 1, name = "무장 정크선", shipId = "junk" }, { lvOffset = 1, name = "연합 호위함" }, { lvOffset = 2, name = "해적 연합 전열함", shipId = "galleon" }, { lvOffset = 4, name = "해협 총두목선" } } },
 		{ id = "war_pacific", region = "pacific", name = "태평양 원정 함대전", summary = "먼바다에서 적 원정 함대를 맞아 싸우는 5연전", minLevel = 18, coins = 8500, fame = 90, xp = 2600, cooldown = 12,
-			waves = { { lvOffset = 1, name = "원정 정찰함" }, { lvOffset = 2, name = "원정 호위함" }, { lvOffset = 2, name = "원정 보급 전열함" }, { lvOffset = 3, name = "원정 기함" }, { lvOffset = 5, name = "원정 총사령선" } } },
+			waves = { { lvOffset = 1, name = "원정 정찰함" }, { lvOffset = 2, name = "원정 호위함" }, { lvOffset = 2, name = "원정 보급 전열함", shipId = "fluyt" }, { lvOffset = 3, name = "원정 기함" }, { lvOffset = 5, name = "원정 총사령선" } } },
+		-- 보물선 회수: 기존 카리브 작전과 별개이며 마지막 보물선은 침몰시키지 않는다.
+		{ id = "treasure_convoy", portId = "havana", name = "아바나 보물선 나포", summary = "호위함 2척 돌파 → 마지막 보물선 접현·항복으로 은 보물 회수 (3연전)", minLevel = 7, coins = 2200, fame = 25, xp = 700, cooldown = 8,
+			waves = { { lvOffset = 0, name = "보물선단 정찰함", shipId = "caravel" }, { lvOffset = 1, name = "보물선단 호위 갈레온", shipId = "galleon" }, { lvOffset = 2, name = "은 보물선 · 나포 목표", shipId = "carrack", captureRequired = true } } },
+		-- [장 이야기 전용] 기존 지역 작전과 보상·파도 규칙은 그대로 보존한다.
+		{ id = "war_ch2", region = "europe", portId = "ragusa", questOnly = "ch2_3", name = "유리 항로 봉쇄전", summary = "라구사 앞바다의 원료선 봉쇄 해제", minLevel = 2, coins = 700, fame = 10, xp = 250, cooldown = 6,
+			waves = { { lvOffset = -1, name = "사략 초계선" }, { lvOffset = 0, name = "봉쇄 호위함" }, { lvOffset = 1, name = "사략 기함" } } },
+		{ id = "war_ch4", region = "far_east", portId = "nagasaki", questOnly = "ch4_3", name = "데지마 해협 수비전", summary = "나가사키 앞바다의 위조 선단 격퇴", minLevel = 14, coins = 5600, fame = 60, xp = 1700, cooldown = 10,
+			waves = { { lvOffset = 0, name = "위조 정찰선" }, { lvOffset = 1, name = "무장 정크선", shipId = "junk" }, { lvOffset = 1, name = "선단 호위함" }, { lvOffset = 2, name = "위조 전열함", shipId = "galleon" }, { lvOffset = 4, name = "위조 선단 기함" } } },
+		-- [제5~8장 · 2026-11-29] 신화·전설·미스터리·해전 이야기 전용 작전(세 줄 파도 연합)
+		{ id = "war_ch5", region = "europe", portId = "bergen", questOnly = "ch5_3", name = "말스트룀 소용돌이전", summary = "레비아탄 소문 뒤에 숨은 고래기름 밀수 선단 격파", minLevel = 5, coins = 1600, fame = 20, xp = 520, cooldown = 6,
+			waves = { { lvOffset = -1, name = "소용돌이 약탈선" }, { lvOffset = 0, name = "고래기름 밀수선", shipId = "fluyt" }, { lvOffset = 1, name = "밀수 호위함" }, { lvOffset = 2, name = "검은 등의 거함" } } },
+		{ id = "war_ch6", region = "w_africa", portId = "cape_town", questOnly = "ch6_3", name = "희망봉 안개전", summary = "붉은 돛을 단 유령선 사략 선단 격파", minLevel = 7, coins = 2400, fame = 26, xp = 760, cooldown = 7,
+			waves = { { lvOffset = 0, name = "안개 속 사략선" }, { lvOffset = 1, name = "등불 끈 호위함" }, { lvOffset = 1, name = "붉은 돛 습격선", shipId = "carrack" }, { lvOffset = 3, name = "붉은 돛의 유령선" } } },
+		{ id = "war_ch7", region = "new_world", portId = "havana", questOnly = "ch7_3", name = "가짜 등대 공략전", summary = "은 함대를 삼킨 가짜 등대 해적 선단 격파", minLevel = 9, coins = 3200, fame = 34, xp = 980, cooldown = 8,
+			waves = { { lvOffset = 0, name = "난파물 약탈선" }, { lvOffset = 1, name = "해초 바다 매복선" }, { lvOffset = 2, name = "등대 수비 갈레온", shipId = "galleon" }, { lvOffset = 3, name = "은을 실은 해적 기함" } } },
+		{ id = "war_ch8a", region = "europe", portId = "lisbon", questOnly = "ch8_2", name = "테주 강 하구 봉쇄 돌파", summary = "리스본 하구를 막은 세 줄 파도 연합 함대 돌파", minLevel = 10, coins = 4000, fame = 42, xp = 1200, cooldown = 8,
+			waves = { { lvOffset = 0, name = "봉쇄 초계선" }, { lvOffset = 1, name = "쇠사슬 수비선" }, { lvOffset = 2, name = "연합 호위 전열함", shipId = "galleon" }, { lvOffset = 3, name = "봉쇄 함대 기함" } } },
+		{ id = "war_ch8b", region = "europe", portId = "lisbon", questOnly = "ch8_3", name = "대양의 결전", summary = "세 줄 파도 연합 총기함과의 5연전", minLevel = 12, coins = 6000, fame = 70, xp = 1900, cooldown = 10,
+			waves = { { lvOffset = 1, name = "연합 전위 함대" }, { lvOffset = 1, name = "레비아탄 깃발 함대" }, { lvOffset = 2, name = "붉은 돛 함대" }, { lvOffset = 3, name = "은빛 갈레온 함대", shipId = "galleon" }, { lvOffset = 5, name = "세 줄 파도 총기함" } } },
 	}
 	local WAR_BY_ID = {}
 	for _, w in WARS do
@@ -64,22 +83,30 @@ return function(D, S)
 			end
 		end
 		local bonusHull = S.State.fleetHull(state)
+		-- 구매형 호위함은 기존 저장 수량만 사용하며, 소형 브리간틴의 포문을 선단과 같은 60% 비율로 환산한다.
+		-- 별도 선체/보상/저장 키는 만들지 않는다.
+		local escortCount = math.clamp(math.floor(state.escorts or 0), 0, 3)
+		local escortDef = D.Ships.Ships.brigantine
+		local escortCannons = if escortDef then math.floor(escortCount * escortDef.cannons * 0.6) else 0
 		local trait = def.trait or {}
 		local sup: any = S.Cardbook.navalSupport(state) -- 덱의 지식 카드가 자동으로 거드는 효과
+		local duty = S.Perk.navalDuty(state, true)
 		return {
 			name = if #state.fleet > 0 then string.format("우리 선단(%d척)", #state.fleet + 1) else "우리 배",
 			hull = state.ship.hull + bonusHull,
 			maxHull = def.hull + bonusHull,
 			crew = state.ship.crew,
 			maxCrew = def.crew,
-			cannons = def.cannons + S.State.fleetCannons(state),
-			speed = def.speed * (1 + (trait.sail or 0)) + sup.speed,
+			cannons = def.cannons + S.State.fleetCannons(state) + escortCannons,
+			escortCount = escortCount,
+			speed = (def.speed * (1 + (trait.sail or 0)) + sup.speed) * (1 + duty.speed),
 			steam = def.steam,
 			fuel = if def.steam then (state.cargo.coal or 0) else 0,
 			-- [지역별 전투 특화] 서버가 계산한 포격·백병전 결과가 유일한 기준.
-			cannonMult = 1 + S.State.techSum(state, "cannonMult") + S.Perk.cannonBonus(state) + S.Shipyard.cannonMult(state) + 0.02 * (battleLv - 1) + sup.cannonMult + (trait.cannon or 0),
-			meleeMult = 1 + 0.03 * (battleLv - 1) + sup.meleeMult + (trait.melee or 0),
-			pumpReduction = S.State.techSum(state, "pumpReduction") + sup.pump,
+			cannonMult = 1 + S.State.techSum(state, "cannonMult") + S.Perk.cannonBonus(state) + S.Shipyard.cannonMult(state) + 0.02 * (battleLv - 1) + sup.cannonMult + (trait.cannon or 0) + duty.cannon,
+			meleeMult = 1 + 0.03 * (battleLv - 1) + sup.meleeMult + (trait.melee or 0) + duty.melee,
+			pumpReduction = S.State.techSum(state, "pumpReduction") + sup.pump + duty.pump,
+			duty = duty,
 			cardSupport = sup,
 			skills = skills,
 			level = battleLv,
@@ -94,11 +121,11 @@ return function(D, S)
 		return math.max(1, base + bonus + math.floor(rng() * 3) - 1)
 	end
 
-	-- 해전 결과를 상태에 반영한다 (pb: 미리 계산해 둔 전투 결과)
-	local function settle(state, msgs, pb)
+	-- 일반 해전과 보스전은 같은 선단 피해 정산을 사용한다.
+	local function applyHullDamage(state, battleHull)
 		-- 선단의 보태진 선체는 기함이 아니라 선단 전체가 나눠 입는다: 받은 피해를 기함·선단 배에 나눈다
 		local bonus = S.State.fleetHull(state)
-		local damage = math.max(0, state.ship.hull + bonus - math.floor(pb.hull))
+		local damage = math.max(0, state.ship.hull + bonus - math.floor(battleHull))
 		local flagshipShare = if bonus > 0 then math.floor(damage * 0.6) else damage
 		state.ship.hull = math.max(1, state.ship.hull - flagshipShare)
 		local rest = damage - flagshipShare
@@ -107,13 +134,33 @@ return function(D, S)
 			f.hull = math.max(1, f.hull - take)
 			rest -= take
 		end
+	end
+
+	-- 해전 결과를 상태에 반영한다 (pb: 미리 계산해 둔 전투 결과)
+	local function settle(state, msgs, pb)
+		applyHullDamage(state, pb.hull)
 		state.ship.crew = math.max(1, math.floor(pb.crew))
 		local used = pb.startFuel - pb.fuel
 		if used > 0 then
 			S.State.removeCargo(state, "coal", math.min(used, state.cargo.coal or 0))
 		end
 		local reward = pb.reward
+		if pb.fort then table.insert(msgs, if pb.winner == "a" then "해안 요새 포대 파괴 완료!" else "해안 요새 파괴 실패") end
+		if pb.escort then
+			local survived = pb.escort.hull > 0 and pb.winner == "a"
+			state.lastBattle.escort.hull = pb.escort.hull
+			state.lastBattle.escort.status = if survived then "saved" else "failed"
+			table.insert(msgs, if survived then string.format("상선 호위 성공! 남은 상선 내구 %d/%d", pb.escort.hull, D.Combat.ESCORT_HULL) else "상선 호위 실패: 상선을 잃었거나 적을 격퇴하지 못했다")
+			if not survived and pb.winner == "a" then pb.winner, pb.reason = "draw", "stalemate" end
+			state.lastBattle.winner, state.lastBattle.reason = pb.winner, pb.reason
+		end
+		if pb.huntKind == "smuggler" then
+			local captured = pb.winner == "a" and (pb.reason == "boarded" or pb.reason == "surrender")
+			state.lastBattle.capture = if captured then "captured" else "failed"
+			table.insert(msgs, if captured then "밀수선 나포 성공! 기존 나포 전리품 보너스 적용" elseif pb.winner == "a" then "전투 승리, 그러나 밀수선 나포 실패: 접현 백병전이나 항복이 필요합니다" else "밀수선 나포 실패")
+		end
 		if pb.winner == "a" then
+			S.Perk.settleNavalDuty(state, pb, msgs)
 			local coins = if pb.reason == "boarded" or pb.reason == "surrender"
 				then math.floor(reward.coins * 1.5)
 				else reward.coins
@@ -132,7 +179,8 @@ return function(D, S)
 			return true
 		elseif pb.winner == "b" then
 			local lost = 0
-			if state.insured then
+			local protected = state.insured == true
+			if protected then
 				state.insured = false
 				table.insert(msgs, "보험이 손실을 막아 주었다 (보험 소멸)")
 			else
@@ -144,7 +192,7 @@ return function(D, S)
 			end
 			state.ship.hull = math.max(1, math.floor(S.State.shipDef(state).hull * 0.2))
 			state.stats.battlesLost += 1
-			table.insert(msgs, if lost > 0 or not state.insured then string.format("패배... 화물 절반과 %d코인을 잃고 간신히 도망쳤다", lost) else "패배... 하지만 보험 덕에 손실은 없었다")
+			table.insert(msgs, if not protected then string.format("패배... 화물 절반과 %d코인을 잃고 간신히 도망쳤다", lost) else "패배... 하지만 보험 덕에 손실은 없었다")
 			S.State.gainXp(state, "battle", math.floor(reward.xp / 4), msgs)
 			return false
 		end
@@ -153,15 +201,46 @@ return function(D, S)
 		return false
 	end
 
-	-- 사략선과의 해전. deferred면 결과를 바로 적용하지 않고 보류한다 (도망 가능).
+	-- [일반 해전 출격] 서버에서 정한 신규 함종만 허용한다. 기존 사략선과 의뢰 보상은 보존한다.
+	local HUNT_TYPES = {
+		pirate = { name = "해적 습격선", ship = "brigantine", speed = 8, cannon = 0.9, melee = 1.1, skills = { "grapeshot", "broadside", "cutlass_flurry", "pistol_volley" } },
+		smuggler = { name = "무장 밀수선", ship = "xebec", speed = 9, cannon = 0.85, melee = 1, skills = { "chain_shot", "broadside", "pistol_volley" } },
+		supply = { name = "적 무장 보급선", ship = "fluyt", speed = 5, cannon = 1, melee = 0.9, skills = { "repair", "broadside", "rally" } },
+		warship = { name = "적 해군 전열함", ship = "galleon", speed = 6, cannon = 1.15, melee = 0.9, skills = { "broadside", "chain_shot", "pistol_volley" } },
+		fort = { name = "해안 요새 포대", speed = 0, cannon = 1.2, melee = 1, skills = { "broadside", "grapeshot" } },
+		escort = { name = "상선 습격 해적", ship = "brigantine", speed = 8, cannon = 0.9, melee = 1.1, skills = { "grapeshot", "broadside", "cutlass_flurry", "pistol_volley" } },
+	}
+	local REGIONAL_HUNT_SHIPS = {
+		indian = { pirate = "dhow", smuggler = "pattamar", supply = "baghlah" },
+		far_east = { pirate = "prau", smuggler = "sekibune", supply = "junk" },
+		new_world = { pirate = "brigantine", smuggler = "privateer", supply = "carrack" },
+		pacific = { pirate = "prau", smuggler = "brigantine", supply = "manila_galleon" },
+	}
+	-- 기존 해전 판정과 정산 경로를 그대로 사용한다.
 	local function encounter(state, ctx, msgs, deferred, wave)
 		local enemyLv = math.max(1, enemyLevel(state, ctx.rng) + (if wave then wave.lvOffset or 0 else 0))
 		local enemy = D.Combat.pirate(enemyLv, ctx.rng)
-		if wave and wave.name then
+		local enemyShipId = wave and wave.shipId
+		local kind = wave and wave.huntKind
+		local profile = kind and HUNT_TYPES[kind]
+		if profile then
+			local port = D.Ports.Ports[state.portId]
+			local region = port and D.Regions.of(port)
+			local regional = region and REGIONAL_HUNT_SHIPS[region.id]
+			enemyShipId = (regional and regional[kind]) or profile.ship
+			enemy.name = profile.name .. " · " .. enemy.name
+			enemy.speed, enemy.cannonMult, enemy.meleeMult = profile.speed, profile.cannon, profile.melee
+			enemy.skills = table.clone(profile.skills)
+		elseif wave and wave.name then
 			enemy.name = wave.name
 		end
 		local me = playerFighter(state)
-		local result = D.Combat.run(me, enemy, ctx.rng)
+		if kind == "fort" then
+			enemy.name = profile.name
+			enemy.hull = math.floor(enemy.hull * 1.4)
+			enemy.maxHull = enemy.hull
+		end
+		local result = D.Combat.run(me, enemy, ctx.rng, kind == "fort")
 		-- 카드 대결: 시드와 두 배의 능력을 클라이언트에 알려 주고, 승패는 카드 대결 기록을 서버가 다시 돌려 정한다.
 		local card = {
 			seed = math.floor(ctx.rng() * 1000000) + 1,
@@ -175,19 +254,39 @@ return function(D, S)
 			winner = result.winner, reason = result.reason, reward = D.Combat.pirateReward(enemyLv),
 			fleeChance = math.clamp(0.5 + (me.speed - enemy.speed) * 0.08, 0.15, 0.9),
 			startHull = state.ship.hull, startCrew = state.ship.crew, medic = me.cardSupport.medic,
+			duty = me.duty,
 			job = if wave then wave.job else nil,
+			fort = kind == "fort",
+			escort = if kind == "escort" then { hull = D.Combat.escortHull(result.rounds * 10) } else nil,
+			huntKind = kind,
 		}
 		-- 해상전은 카드 대결 없이 원래 전투 판정을 따른다 (카드 대결은 주점의 지식 카드 배틀에서만 한다)
-		state.lastBattle = { log = result.log, winner = result.winner, reason = result.reason, enemy = enemy.name, canFlee = deferred == true, pending = deferred == true }
+		state.lastBattle = { log = result.log, winner = result.winner, reason = result.reason, enemy = enemy.name, enemyShipId = enemyShipId, enemyKind = kind, capture = if kind == "smuggler" then "pending" else nil, canFlee = deferred == true, pending = deferred == true }
+		if pb.escort then
+			state.lastBattle.escort = { hull = D.Combat.ESCORT_HULL, maxHull = D.Combat.ESCORT_HULL, shipId = "fluyt", status = "pending" }
+		end
 		if deferred then
 			-- 실시간 해전: 클라이언트가 두 배의 능력으로 직접 싸운다. 서버는 끝난 뒤 결과가 말이 되는지만 확인한다.
 			local keep = function(f)
-				return { name = f.name, hull = f.hull, maxHull = f.maxHull, crew = f.crew, maxCrew = f.maxCrew, cannons = f.cannons, speed = f.speed, cannonMult = f.cannonMult, meleeMult = f.meleeMult, pumpReduction = f.pumpReduction, level = f.level, steam = f.steam, fuel = f.fuel, skills = table.clone(f.skills) }
+				return { name = f.name, hull = f.hull, maxHull = f.maxHull, crew = f.crew, maxCrew = f.maxCrew, cannons = f.cannons, speed = f.speed, cannonMult = f.cannonMult, meleeMult = f.meleeMult, pumpReduction = f.pumpReduction, level = f.level, steam = f.steam, fuel = f.fuel, skills = table.clone(f.skills), duty = f.duty, escortCount = f.escortCount }
 			end
 			pb.sim = { me = keep(me), foe = keep(enemy), done = false }
 			state.lastBattle.sim = { me = pb.sim.me, foe = pb.sim.foe }
 		end
 		table.insert(msgs, if wave then string.format("적 '%s'(Lv.%d)와 교전!", enemy.name, enemyLv) else string.format("사략선 '%s'(Lv.%d)와 조우!", enemy.name, enemyLv))
+		if pb.fort then table.insert(msgs, "작전 목표: 해안 요새 포대를 포격으로 파괴하세요. 접현 백병전은 불가능합니다") end
+		if pb.escort then table.insert(msgs, "호위 목표: 상선이 침몰하기 전에 습격 해적을 격퇴하세요") end
+		if kind == "smuggler" then
+			table.insert(msgs, "나포 목표: 밀수선을 침몰시키지 말고 접현 백병전 또는 항복으로 제압하세요")
+		end
+		if wave and wave.captureRequired then
+			table.insert(msgs, "작전 목표: 은 보물선을 침몰시키지 말고 접현 백병전 또는 항복으로 나포하세요")
+		end
+		for _, info in me.duty.entries do
+			if info.field ~= "repair" and info.field ~= "medic" and info.field ~= "morale" and info.field ~= "supplies" then
+				table.insert(msgs, string.format("%s · 해전 패시브 %s", D.Specialties.CompanionById[info.id].name, info.name))
+			end
+		end
 		if #me.cardSupport.lines > 0 then
 			table.insert(msgs, "카드 지원: " .. table.concat(me.cardSupport.lines, " · "))
 		end
@@ -207,15 +306,23 @@ return function(D, S)
 		if not pb then
 			return false, "진행 중인 해전이 없어요"
 		end
+		if flee and (pb.bossId or not pb.fleeChance) then
+			return false, "이 전투에서는 도망칠 수 없어요"
+		end
+		-- [정산 표시] 지급 권한은 그대로 두고 정산 전후 실제 상태만 기록한다.
+		local report = { hullBefore = state.ship.hull, crewBefore = state.ship.crew, coinsBefore = state.coins, fameBefore = state.fame }
 		state.pendingBattle = nil
 		local msgs = {}
 		if flee then
 			if ctx.rng() < pb.fleeChance then
 				state.lastBattle.fled = true
+				if pb.escort then state.lastBattle.escort.status = "failed" end
+				if pb.huntKind == "smuggler" then state.lastBattle.capture = "failed" end
 				state.lastBattle.pending = false
 				state.war = nil
 				state.ship.hull = math.max(1, math.floor(state.ship.hull * 0.9))
 				table.insert(msgs, "도망 성공! 추격을 따돌렸다 (선체 약간 손상)")
+				state.lastBattle.settlement = { hullBefore = report.hullBefore, hullAfter = state.ship.hull, crewBefore = report.crewBefore, crewAfter = state.ship.crew, coinsDelta = state.coins - report.coinsBefore, fameDelta = state.fame - report.fameBefore, outcome = "fled" }
 				return true, table.concat(msgs, "\n")
 			end
 			table.insert(msgs, "도망 실패! 해적에게 따라잡혔다")
@@ -235,7 +342,14 @@ return function(D, S)
 			local war = state.war
 			local def = war and WAR_BY_ID[war.id]
 			if def then
-				if pb.winner == "a" then
+				local wave = def.waves[war.wave]
+				local captureRequired = wave and wave.captureRequired == true
+				local captured = pb.winner == "a" and (pb.reason == "boarded" or pb.reason == "surrender")
+				if pb.winner == "a" and captureRequired and not captured then
+					state.war = nil
+					table.insert(msgs, "작전 실패: 보물선 나포에 실패하여 은 보물을 회수하지 못했다. 작전 보상 없음")
+				elseif pb.winner == "a" then
+					if captureRequired then table.insert(msgs, "보물선 나포 성공! 은 보물 회수 완료") end
 					if war.wave < #def.waves then
 						war.wave += 1
 						war.next = true
@@ -257,10 +371,13 @@ return function(D, S)
 				end
 			end
 		end
+		state.lastBattle.settlement = { hullBefore = report.hullBefore, hullAfter = state.ship.hull, crewBefore = report.crewBefore, crewAfter = state.ship.crew, coinsDelta = state.coins - report.coinsBefore, fameDelta = state.fame - report.fameBefore, outcome = pb.winner, reason = pb.reason }
 		return true, table.concat(msgs, "\n")
 	end
 
-	function handlers.Hunt(state, _p, ctx)
+	function handlers.Hunt(state, p, ctx)
+		local kind = if type(p) == "table" then p.kind else nil
+		if kind ~= nil and (type(kind) ~= "string" or not HUNT_TYPES[kind]) then return false, "알 수 없는 출격 대상이에요" end
 		if state.pendingBattle then
 			resolve(state, ctx, false)
 		end
@@ -271,7 +388,7 @@ return function(D, S)
 		end
 		local msgs = {}
 		S.State.advanceDays(state, 1)
-		encounter(state, ctx, msgs, true)
+		encounter(state, ctx, msgs, true, if kind then { huntKind = kind } else nil)
 		return true, table.concat(msgs, "\n")
 	end
 
@@ -346,6 +463,9 @@ return function(D, S)
 		if def.questOnly and not state.quests.active[def.questOnly] then
 			return "이야기를 진행해야 열리는 작전이에요"
 		end
+		if def.portId and state.portId ~= def.portId then
+			return (if def.questOnly then "이야기 작전 출전 장소: " else "작전 출전 장소: ") .. D.Ports.Ports[def.portId].name
+		end
 		if def.region then
 			local port = D.Ports.Ports[state.portId]
 			local here = port and D.Regions.of(port)
@@ -407,11 +527,21 @@ return function(D, S)
 			if w.questOnly and not state.quests.active[w.questOnly] then
 				continue -- 이야기 전용 함대전은 해당 이야기 진행 중에만 보인다
 			end
-			table.insert(list, { id = w.id, name = w.name, summary = w.summary, waves = #w.waves, coins = w.coins, fame = w.fame, minLevel = w.minLevel, region = w.region, blocked = warBlock(state, w) })
+			-- [작전 시각화] 목표와 보상은 실제 전투 정본에서만 읽는다.
+			local stages = {}
+			for _, stage in w.waves do
+				table.insert(stages, { name = stage.name, captureRequired = stage.captureRequired == true })
+			end
+			local last = warCooldown[state] and warCooldown[state][w.id]
+			local cooldownRemaining = if last then math.max(0, w.cooldown - (state.day - last)) else 0
+			table.insert(list, { id = w.id, name = w.name, summary = w.summary, waves = #w.waves, coins = w.coins, fame = w.fame, xp = w.xp, stages = stages, cooldownRemaining = cooldownRemaining, minLevel = w.minLevel, region = w.region, blocked = warBlock(state, w) })
 		end
 		local war = state.war
 		local def = war and WAR_BY_ID[war.id]
-		return list, if def then { id = def.id, name = def.name, wave = war.wave, total = #def.waves, next = war.next == true } else nil
+		if not def then return list, nil end
+		-- wave는 진행 또는 다음 차수다. 실제 승리 완료 수는 항상 wave - 1.
+		local stage = def.waves[war.wave]
+		return list, { id = def.id, name = def.name, wave = war.wave, total = #def.waves, completed = math.clamp(war.wave - 1, 0, #def.waves), next = war.next == true, currentTarget = stage and stage.name, captureRequired = stage and stage.captureRequired == true or false }
 	end
 
 	-- 실시간 해전 결과: 클라이언트가 직접 싸운 결과를 보내오면 서버는 그 시간에 낼 수 있는 피해인지만 확인한다.
@@ -465,6 +595,7 @@ return function(D, S)
 		if winner ~= "a" and winner ~= "b" and winner ~= "draw" then
 			return reject("잘못된 보고")
 		end
+		if pb.fort and p.board ~= nil then return reject("요새는 포격으로만 파괴할 수 있어요") end
 		if p.board and type(p.board) == "table" and type(p.board.seed) == "number" then
 			-- 접현: 서버가 같은 시드로 백병전을 다시 돌려 승패와 선원 수를 정한다
 			local mc = num(p.board.meCrew, 1, me.maxCrew)
@@ -500,6 +631,11 @@ return function(D, S)
 		end
 		if winner == "a" and elapsed < 3 then
 			return reject("너무 빠른 승리예요")
+		end
+		if pb.escort then
+			pb.escort.hull = D.Combat.escortHull(elapsed)
+			state.lastBattle.escort.hull = pb.escort.hull
+			if pb.escort.hull <= 0 and winner == "a" then winner, reason = "draw", "stalemate" end
 		end
 		pb.hull = math.max(1, math.floor(meHull))
 		pb.crew = math.max(1, math.floor(meCrew + math.max(0, me.crew - meCrew) * (pb.medic or 0)))
@@ -543,5 +679,5 @@ return function(D, S)
 		return true, "자동스킬 우선순위를 저장했어요"
 	end
 
-	return { warView = warView, handlers = handlers, deckCache = deckCache, deckFaction = deckFaction, resolve = resolve, skillBlock = skillBlock, playerFighter = playerFighter, encounter = encounter, enemyLevel = enemyLevel }
+	return { warView = warView, handlers = handlers, deckCache = deckCache, deckFaction = deckFaction, resolve = resolve, skillBlock = skillBlock, playerFighter = playerFighter, applyHullDamage = applyHullDamage, encounter = encounter, enemyLevel = enemyLevel }
 end

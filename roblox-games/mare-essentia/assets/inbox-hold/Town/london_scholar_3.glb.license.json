@@ -1,0 +1,867 @@
+{
+  "license": "CC0-1.0",
+  "author": "Kenney; Quaternius; Tim Steer / The Base Mesh; M3-org",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "town/village-house-3.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/village-house-3.glb",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "sha256": "cfa287a38da4c661457c2bb16cb2af3d65158361d7d9490f7c743eaf86e24d58",
+      "gitBlobSha1": "8beb250ade5125a93f9ce2e3a3c6bb3abfe3efec"
+    },
+    {
+      "name": "town/london-english-bond-brick-source.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london-english-bond-brick-source.glb",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb",
+      "author": "Tim Steer / The Base Mesh; M3-org conversion",
+      "license": "CC0-1.0",
+      "sha256": "efb54932156cfa48ea83d4c0dcec81d76f1446120081cd74f2a23ea3295d8a66",
+      "gitBlobSha1": "f8add23c4b218d4af465652fa9d5927dd50fac4d"
+    },
+    {
+      "name": "town/observatory-dome-source.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/observatory-dome-source.glb",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/dome/dome.glb",
+      "author": "Tim Steer / The Base Mesh; M3-org conversion",
+      "license": "CC0-1.0",
+      "sha256": "549f4d814e9de41896583bd62496a138845ed58dc4c31aa6f8b4d5c1a99792ec",
+      "gitBlobSha1": "a4be7364e5074f13b779950e5e854531a6650091"
+    },
+    {
+      "name": "naval/flag-high.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/flag-high.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "5fb9d8e4f7dc42341a258e566fb9fbb9b7c2de2454c707a4e7301cfd1719f295",
+      "gitBlobSha1": "d27c2fc58d086ea82bb7834c31e66174184c7a2c"
+    },
+    {
+      "name": "terrain/veg_garden_hedge.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/veg_garden_hedge.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "751f43bfb4b86d153a18a7a83db95e613e63f7ed74c9c8c9235dbc381f0e816a",
+      "gitBlobSha1": "0db62934855dd611a071aebcb41bb9cfafe7f838"
+    }
+  ],
+  "modification": "Academy and separate eight-sided observatory drum composed from approved English bond brick source with original observatory dome. Drum material and roof interface pending visual review.",
+  "sourceRevision": "a38b0fabc53602591097f7944956b759f8062cba",
+  "facility": "scholar",
+  "exteriorLevel": 3,
+  "bounds": {
+    "min": [
+      -11.5,
+      0,
+      -8.55
+    ],
+    "max": [
+      10.238648367390148,
+      15.000000000000002,
+      7.5
+    ],
+    "size": [
+      21.738648367390148,
+      15.000000000000002,
+      16.05
+    ]
+  },
+  "instances": [
+    {
+      "source": "house3",
+      "name": "academy_research_hall",
+      "translation": [
+        -3.932803348141389,
+        -0.0017770713631353255,
+        -0.030663595220568312
+      ],
+      "scale": [
+        7.744191258182161,
+        7.180509875626079,
+        7.063586820029682
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_0_0",
+      "translation": [
+        9.333858212998946,
+        6.279588561581579e-8,
+        4.589970662772489
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": 67.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_0_1",
+      "translation": [
+        7.243165218730757,
+        6.279588561581579e-8,
+        5.657408718748188
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": 22.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_0_2",
+      "translation": [
+        5.010029337227511,
+        6.279588561581579e-8,
+        4.9338582129989454
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -22.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_0_3",
+      "translation": [
+        3.942591281251812,
+        6.279588561581579e-8,
+        2.843165218730757
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -67.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_0_4",
+      "translation": [
+        4.666141787001053,
+        6.279588561581579e-8,
+        0.6100293372275113
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -112.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_0_5",
+      "translation": [
+        6.756834781269241,
+        6.279588561581579e-8,
+        -0.4574087187481876
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -157.49999999999997
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_0_6",
+      "translation": [
+        8.98997066277249,
+        6.279588561581579e-8,
+        0.2661417870010547
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -202.50000000000003
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_0_7",
+      "translation": [
+        10.057408718748189,
+        6.279588561581579e-8,
+        2.3568347812692414
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -247.49999999999997
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_1_0",
+      "translation": [
+        9.333858212998946,
+        1.2500000627958856,
+        4.589970662772489
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": 67.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_1_1",
+      "translation": [
+        7.243165218730757,
+        1.2500000627958856,
+        5.657408718748188
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": 22.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_1_2",
+      "translation": [
+        5.010029337227511,
+        1.2500000627958856,
+        4.9338582129989454
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -22.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_1_3",
+      "translation": [
+        3.942591281251812,
+        1.2500000627958856,
+        2.843165218730757
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -67.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_1_4",
+      "translation": [
+        4.666141787001053,
+        1.2500000627958856,
+        0.6100293372275113
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -112.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_1_5",
+      "translation": [
+        6.756834781269241,
+        1.2500000627958856,
+        -0.4574087187481876
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -157.49999999999997
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_1_6",
+      "translation": [
+        8.98997066277249,
+        1.2500000627958856,
+        0.2661417870010547
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -202.50000000000003
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_1_7",
+      "translation": [
+        10.057408718748189,
+        1.2500000627958856,
+        2.3568347812692414
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -247.49999999999997
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_2_0",
+      "translation": [
+        9.333858212998946,
+        2.500000062795886,
+        4.589970662772489
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": 67.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_2_1",
+      "translation": [
+        7.243165218730757,
+        2.500000062795886,
+        5.657408718748188
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": 22.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_2_2",
+      "translation": [
+        5.010029337227511,
+        2.500000062795886,
+        4.9338582129989454
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -22.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_2_3",
+      "translation": [
+        3.942591281251812,
+        2.500000062795886,
+        2.843165218730757
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -67.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_2_4",
+      "translation": [
+        4.666141787001053,
+        2.500000062795886,
+        0.6100293372275113
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -112.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_2_5",
+      "translation": [
+        6.756834781269241,
+        2.500000062795886,
+        -0.4574087187481876
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -157.49999999999997
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_2_6",
+      "translation": [
+        8.98997066277249,
+        2.500000062795886,
+        0.2661417870010547
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -202.50000000000003
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_2_7",
+      "translation": [
+        10.057408718748189,
+        2.500000062795886,
+        2.3568347812692414
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -247.49999999999997
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_3_0",
+      "translation": [
+        9.333858212998946,
+        3.750000062795886,
+        4.589970662772489
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": 67.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_3_1",
+      "translation": [
+        7.243165218730757,
+        3.750000062795886,
+        5.657408718748188
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": 22.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_3_2",
+      "translation": [
+        5.010029337227511,
+        3.750000062795886,
+        4.9338582129989454
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -22.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_3_3",
+      "translation": [
+        3.942591281251812,
+        3.750000062795886,
+        2.843165218730757
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -67.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_3_4",
+      "translation": [
+        4.666141787001053,
+        3.750000062795886,
+        0.6100293372275113
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -112.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_3_5",
+      "translation": [
+        6.756834781269241,
+        3.750000062795886,
+        -0.4574087187481876
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -157.49999999999997
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_3_6",
+      "translation": [
+        8.98997066277249,
+        3.750000062795886,
+        0.2661417870010547
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -202.50000000000003
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_3_7",
+      "translation": [
+        10.057408718748189,
+        3.750000062795886,
+        2.3568347812692414
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -247.49999999999997
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_4_0",
+      "translation": [
+        9.333858212998946,
+        5.000000062795886,
+        4.589970662772489
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": 67.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_4_1",
+      "translation": [
+        7.243165218730757,
+        5.000000062795886,
+        5.657408718748188
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": 22.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_4_2",
+      "translation": [
+        5.010029337227511,
+        5.000000062795886,
+        4.9338582129989454
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -22.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_4_3",
+      "translation": [
+        3.942591281251812,
+        5.000000062795886,
+        2.843165218730757
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -67.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_4_4",
+      "translation": [
+        4.666141787001053,
+        5.000000062795886,
+        0.6100293372275113
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -112.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_4_5",
+      "translation": [
+        6.756834781269241,
+        5.000000062795886,
+        -0.4574087187481876
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -157.49999999999997
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_4_6",
+      "translation": [
+        8.98997066277249,
+        5.000000062795886,
+        0.2661417870010547
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -202.50000000000003
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_4_7",
+      "translation": [
+        10.057408718748189,
+        5.000000062795886,
+        2.3568347812692414
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -247.49999999999997
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_5_0",
+      "translation": [
+        9.333858212998946,
+        6.250000062795886,
+        4.589970662772489
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": 67.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_5_1",
+      "translation": [
+        7.243165218730757,
+        6.250000062795886,
+        5.657408718748188
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": 22.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_5_2",
+      "translation": [
+        5.010029337227511,
+        6.250000062795886,
+        4.9338582129989454
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -22.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_5_3",
+      "translation": [
+        3.942591281251812,
+        6.250000062795886,
+        2.843165218730757
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -67.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_5_4",
+      "translation": [
+        4.666141787001053,
+        6.250000062795886,
+        0.6100293372275113
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -112.5
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_5_5",
+      "translation": [
+        6.756834781269241,
+        6.250000062795886,
+        -0.4574087187481876
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -157.49999999999997
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_5_6",
+      "translation": [
+        8.98997066277249,
+        6.250000062795886,
+        0.2661417870010547
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -202.50000000000003
+    },
+    {
+      "source": "brick",
+      "name": "observatory_drum_5_7",
+      "translation": [
+        10.057408718748189,
+        6.250000062795886,
+        2.3568347812692414
+      ],
+      "scale": [
+        1.996611366743133,
+        2.1321539134786587,
+        2.093021752909208
+      ],
+      "yawDegrees": -247.49999999999997
+    },
+    {
+      "source": "dome",
+      "name": "astronomical_dome",
+      "translation": [
+        7,
+        7.500000423230296,
+        2.600000211615148
+      ],
+      "scale": [
+        12.599997327069108,
+        12.599997327069108,
+        12.599997327069108
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "flag",
+      "name": "academy_standard",
+      "translation": [
+        -5.782224251958107,
+        0,
+        -8.000000012428533
+      ],
+      "scale": [
+        1.6681294110519418,
+        1.6681294110519418,
+        1.6681294110519418
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "hedge",
+      "name": "academy_garden",
+      "translation": [
+        2.9289847486521476,
+        0,
+        -8
+      ],
+      "scale": [
+        3.6780790721621677,
+        3.4682633056335535,
+        1.6204592098607504
+      ],
+      "yawDegrees": 0
+    }
+  ],
+  "sha256": "74f383ecb456f894f9e9329261495ab097bcb4f95e89bf9c9acf0532484a2f87",
+  "bytes": 392640,
+  "triangles": 6220,
+  "sceneTriangles": 51340,
+  "validation": "GLB_HEADER_BUFFER_ACCESSOR_INDEX_SOURCE_SHA256_VERIFIED_VISUAL_RUNTIME_PENDING",
+  "productionVerified": false,
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "registration": "PENDING_EXISTING_CANONICAL_REVIEW"
+}

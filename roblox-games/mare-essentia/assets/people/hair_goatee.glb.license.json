@@ -1,0 +1,54 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "hans1177 (owner)",
+  "source": "dropbox:/Vibe2Transfer/inbox/People/hair_goatee.glb",
+  "sha256": "9c11b091354bcb7d9d55fc09bd5a6126062425e0c0c7aa8b281f55844d652174",
+  "note": "오너 드롭박스 자동 인입(dropbox_inbox.py) — 자동 검사 통과",
+  "dropboxOriginalProof": {
+    "license": "PROJECT_ORIGINAL_ART",
+    "source": "owner-directed-original-resident-appearance",
+    "author": "ChatGPT",
+    "tool": "Direct original sculpted cross-section mesh; reused existing project PBR material",
+    "date": "2026-12-01",
+    "ownerDirective": "2026-11-30",
+    "projectOriginal": true,
+    "sourceSha256": "9c11b091354bcb7d9d55fc09bd5a6126062425e0c0c7aa8b281f55844d652174",
+    "sourceGitBlobSha1": "cf99ca9085c639122eeb5ca3573ce481f8a44322",
+    "bytes": 548132,
+    "triangles": 3072,
+    "parentAsset": "hair_hanse_male.glb",
+    "parentSha256": "950086a8b3953053b169ffb42fae8835cb079d0848545404c5baffe75deee907",
+    "transformHistory": [
+      "new individually shaped facial hair geometry; original parent mesh untouched",
+      "exact reuse of parent base color, normal and metallic-roughness texture pixels"
+    ],
+    "reviewStatus": "HOLD_PENDING_VISUAL_AND_R15_QA",
+    "localChecks": {
+      "glbRoundTrip": "PASS",
+      "finiteVertices": "PASS",
+      "nondegenerateTriangles": "PASS",
+      "watertightAndWinding": "PASS",
+      "uvAnd1024ColorTexture": "PASS",
+      "normalAndRoughnessMetallicTextures": "PASS",
+      "originalMaterialPixelsIdentical": "PASS",
+      "fiberMeshNaming": "PASS",
+      "actualStudioR15Fit": "UNVERIFIED",
+      "historicalFit": "UNVERIFIED",
+      "visualQualityApproval": "UNVERIFIED",
+      "registeredBeardVisualOverlap": "UNVERIFIED"
+    },
+    "note": "Pointed chin-only goatee; no cheek or upper lip coverage.",
+    "bounds": [
+      [
+        -0.12885,
+        -0.522,
+        -0.53281
+      ],
+      [
+        0.1232,
+        -0.215,
+        -0.34576
+      ]
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "hans1177 (owner)",
+  "source": "dropbox:/Vibe2Transfer/inbox/People/outfit_nordic_vest_female.glb",
+  "sha256": "c308b19aecd410603069e01897879a5553db5a1835c95c6c21af80ef2cbef41c",
+  "note": "오너 드롭박스 자동 인입(dropbox_inbox.py) — 자동 검사 통과",
+  "dropboxOriginalProof": {
+    "license": "PROJECT_ORIGINAL_ART",
+    "source": "owner-directed-original-resident-appearance",
+    "author": "ChatGPT",
+    "tool": "Direct original garment mesh authoring with Python, NumPy, trimesh and Pillow",
+    "date": "2026-12-01",
+    "ownerDirective": "2026-11-30",
+    "projectOriginal": true,
+    "sourceSha256": "c308b19aecd410603069e01897879a5553db5a1835c95c6c21af80ef2cbef41c",
+    "sourceGitBlobSha1": "03843ca83d238764cea4cf3e81b4d42bd30a943b",
+    "bytes": 1668500,
+    "triangles": 2000,
+    "reviewStatus": "HOLD_PENDING_VISUAL_AND_R15_QA",
+    "localChecks": {
+      "glbRoundTrip": "PASS",
+      "finiteVertices": "PASS",
+      "nondegenerateTriangles": "PASS",
+      "uvAnd512ColorTexture": "PASS",
+      "normalAndRoughnessMetallicTextures": "PASS",
+      "actualStudioR15Fit": "UNVERIFIED",
+      "historicalFit": "UNVERIFIED",
+      "visualQualityApproval": "UNVERIFIED"
+    },
+    "note": "Original Nordic upper torso garment; shared platform model; lower skirt, sleeves, hair and footwear separate. Actual visual and fit review required."
+  }
+}

@@ -1032,3 +1032,21 @@ test('causal replay executes nested Node regression tests instead of skipping a 
   assert.throws(()=>runIncrementalQa({root,manifest,namespace:'web:replay-proof'}),
     /Command failed/);
 });
+
+test('incremental cache reuses identical evidence but invalidates on central policy changes',t=>{
+  const root=repo();t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const dir=path.join(root,'company-learning');
+  fs.mkdirSync(dir,{recursive:true});
+  const policy=path.join(dir,'platform-release-roadmap.json');
+  fs.writeFileSync(policy,'{"version":1}');
+  const opts={root,files:['a.js'],cacheFile:path.join(root,'.cache','qa.json'),namespace:'web:demo'};
+  const first=runIncrementalQa(opts);
+  assert.equal(runIncrementalQa(opts).cached,true);
+  fs.writeFileSync(policy,'{"version":2}');
+  const next=runIncrementalQa(opts);
+  assert.equal(next.cached,false);
+  assert.notEqual(first.contentHash,next.contentHash);
+  assert.equal(runIncrementalQa(opts).cached,true);
+  fs.writeFileSync(path.join(root,'b.json'),'{"ok":true}  \n');
+  assert.throws(()=>runIncrementalQa(opts),/git diff --check/);
+});

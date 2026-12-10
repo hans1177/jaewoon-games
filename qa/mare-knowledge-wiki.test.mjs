@@ -25,7 +25,7 @@ test('카드 상세는 위키 해설·접는 섹션·세로 7:10 원화 틀을 �
   const client = fs.readFileSync('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau', 'utf8');
   assert.match(client, /KnowledgeWiki"\)\)\.Wiki\[card\.id\]/);
   assert.match(client, /UDim2\.fromOffset\(math\.floor\(artH \* 0\.7\), artH\)/, '원화 틀 7:10');
-  assert.match(client, /\(if txt\.Visible then "▾ " else "▸ "\)/, '접는 섹션');
+  assert.match(client, /\(if txt\.Visible then "- " else "\+ "\)/, "접는 섹션");
   assert.match(client, /CC BY-SA 4\.0/);
 });
 

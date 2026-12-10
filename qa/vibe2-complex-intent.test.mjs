@@ -145,7 +145,7 @@ test('owner can request the existing state -> UI -> save function chain in Korea
  }
  for(const goal of [
   '함수 collect에서 mutate 호출 뒤 render 호출하고 알수없는 저장을 호출해',
-  'In function collect, after mutate call render then save then another',
+  'In function collect, after mutate call a then b then c then d then e then f then g then h then i',
   '함수 collect에서 mutate 호출 뒤 render 호출하고 process.exit 호출해'
  ])assert.ok(compile(goal).unresolved.length,goal);
  const unapproved=compileComplexOwnerIntent({order:{goal:'함수 collect에서 mutate 호출 뒤 render 호출하고 save를 호출해'}});
@@ -209,4 +209,24 @@ test('owner source instruction survives large exact build-up context without dro
   target:'web',sourceRoot:'web-games/rpg',responsibleFiles:['game.js']});
  assert.deepEqual(legacy.requirements.map(row=>row.effect),['commitState','render']);
  assert.equal(legacy.ownerDirectiveReference.originalText,(chain+'\n\n'+context).trim());
+});
+
+test('bounded complex after-call intent supports three to eight ordered effects in Korean and English',()=>{
+ const names=['prepare','validate','animate','render','audioCue','showHud','logOutcome','settle'];
+ for(const count of [3,8]){
+  const chosen=names.slice(0,count);
+  for(const goal of [
+   'In function collect, after mutate call '+chosen.join(' then '),
+   '함수 collect에서 mutate 호출 뒤 '+chosen.join(' 호출하고 ')+'를 호출해'
+  ]){
+   const intent=compile(goal);
+   assert.equal(intent.unresolved.length,0,goal);
+   assert.equal(intent.requirements.length,1);
+   assert.deepEqual(intent.requirements[0].callees,chosen);
+   assert.equal(intent.requirements[0].callee,chosen[0]);
+   assert.equal(intent.runtimeVerified,false);
+  }
+ }
+ assert.ok(compile('함수 collect에서 mutate 호출 뒤 '+[...names,'extra'].join(' 호출하고 ')+'를 호출해').unresolved.length);
+ assert.ok(compile('In function collect, after mutate call prepare then process.exit then render').unresolved.length);
 });

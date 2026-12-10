@@ -1,0 +1,38 @@
+{
+  "license": "CC0-1.0",
+  "author": "Quaternius; original well design (author name not present); Mare Essentia adaptation",
+  "source": "https://opengameart.org/content/lowpoly-medieval-buildings",
+  "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "commercialUseAllowed": true,
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/village-well.glb",
+      "originalUrl": "https://github.com/hans1177/jaewoon-games/blob/2f902c95632ad71600d79c2c5203e3f0ad324f06/roblox-games/mare-essentia/assets/town/village-well.glb",
+      "license": "CC0-1.0",
+      "sha256": "5c5012a7d7cd8465108d0d652423e0a901a64890b7f89a4f2aa5f8eb2c69f3e6",
+      "gitBlobSha1": "8182bbfc7303006a41ecb8c642f928a8375d12aa",
+      "bytes": 29324,
+      "registeredAssetId": "90663307763302"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/quaternius_pointy_tower.glb",
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "license": "CC0-1.0",
+      "sha256": "ff1228e36fe2f437bb1cfc7d06728f46512615670f53c346e7fab74d07ba7873",
+      "gitBlobSha1": "5ae33ada5b55486736f30adf7d1af2d17c9ad8d9",
+      "bytes": 31852,
+      "registeredAssetId": "104240272337514"
+    }
+  ],
+  "modification": "Reuse actual approved well stone ring topology (via verified adapted well) and extracted Quaternius tower roof geometry rounded to 0.0001 source units. Rescale ring to tapered clay wall, cut door sector and add lintel/jambs; reshape roof to wide conical thatch. Embed 512px RGB colour, normal and roughness maps. Historical and native visual review pending.",
+  "sha256": "ddd8a0b7f8599580ff99d32717b2a80f42315424842bd02fb0a6162e4444d2b4",
+  "sourceSha256": "ddd8a0b7f8599580ff99d32717b2a80f42315424842bd02fb0a6162e4444d2b4",
+  "sourceGitBlobSha1": "d1d91a86c83cadec168ab21a924cc616eb019725",
+  "bytes": 2225472,
+  "triangles": 144,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "productionVerified": false,
+  "registration": "PENDING_VISUAL_REVIEW_AND_EXISTING_REGISTRATION"
+}

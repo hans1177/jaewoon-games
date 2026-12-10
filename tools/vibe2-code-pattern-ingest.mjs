@@ -125,6 +125,23 @@ export function deriveVerifiedCodePatterns(sample={},sourcePath=''){
     &&/actionmenushade|modal.*backdrop|hud.*overlap|오버랩|겹침/i.test(text);
   if(studioRuleVerified)systems.push('STUDIO_MCP_MODAL_BACKDROP_INPUT_SEPARATION');
   const taskType=clean(sample.taskType);
+  const lab=sample.verification?.codeLaboratory,proof=lab?.proof;
+  // 실제 플레이 증거를 정식 학습 샘플에서 잃지 않도록 보존하되, 과거 요약 자료는 승격하지 않는다.
+  const runtimeStrategy=Boolean(lab&&proof&&trace&&replay.length&&
+    /^[a-f0-9]{40}$/i.test(sourceRevision)&&lab.sourceRevision===sourceRevision&&
+    lab.gameId===gameId&&lab.platform===engine.toUpperCase()&&['web','roblox'].includes(engine)&&
+    /^[A-Z][A-Z0-9_]{0,79}$/.test(clean(lab.domain))&&
+    /^[A-Za-z0-9._:-]{1,160}$/.test(clean(lab.evidenceId))&&
+    /^[A-Za-z0-9._:-]{1,160}$/.test(clean(lab.securityEvidenceId))&&
+    lab.outcome==='PASS'&&lab.gameSourceChanged===true&&lab.actualGamePlaytest===true&&
+    lab.saveAndBalancePreserved===true&&lab.playtestSourceRevision===sourceRevision&&
+    Number.isSafeInteger(lab.playtestRunId)&&lab.playtestRunId>0&&
+    Number.isInteger(lab.heldOutCases)&&lab.heldOutCases>=2&&lab.regressionCount===0&&
+    ['independentQa','regression','runtime','security'].every(key=>lab[key]==='PASS'&&proof[key]==='PASS')&&
+    proof.evidenceId===lab.evidenceId&&proof.sourceRevision===sourceRevision&&
+    proof.securityEvidenceId===lab.securityEvidenceId&&proof.playtestRunId===lab.playtestRunId&&
+    proof.actualPlatformRuntime===true&&proof.actualGamePlaytest===true&&proof.gameSourceChanged===true&&
+    lab.stale!==true&&lab.flaky!==true&&proof.stale!==true&&proof.flaky!==true);
   return systems.map(system=>({
     id:`pat_${hash([gameId,engine,taskType,system,sourceRevision].join('|'))}`,
     gameId,engine,taskType,system,
@@ -139,7 +156,17 @@ export function deriveVerifiedCodePatterns(sample={},sourcePath=''){
       ?{verifiedAlgorithmStrategy:{
         strategy:sample.verification.codeLaboratory.strategy,sourceRevision,
         sourceChanged:true,modelUsed:false,outcome:'PASS',
-        independentQa:'PASS',runtime:'PASS',regression:'PASS',security:'PASS'
+        independentQa:'PASS',runtime:'PASS',regression:'PASS',security:'PASS',
+        ...(runtimeStrategy?{evidenceId:lab.evidenceId,securityEvidenceId:lab.securityEvidenceId,
+          gameId,platform:lab.platform,domain:lab.domain,gameSourceChanged:lab.gameSourceChanged,
+          actualGamePlaytest:lab.actualGamePlaytest,saveAndBalancePreserved:lab.saveAndBalancePreserved,
+          playtestSourceRevision:lab.playtestSourceRevision,playtestRunId:lab.playtestRunId,
+          heldOutCases:lab.heldOutCases,regressionCount:lab.regressionCount,
+          proof:{evidenceId:proof.evidenceId,sourceRevision:proof.sourceRevision,
+            securityEvidenceId:proof.securityEvidenceId,playtestRunId:proof.playtestRunId,
+            independentQa:proof.independentQa,runtime:proof.runtime,regression:proof.regression,security:proof.security,
+            actualPlatformRuntime:proof.actualPlatformRuntime,actualGamePlaytest:proof.actualGamePlaytest,
+            gameSourceChanged:proof.gameSourceChanged}}:{})
       }}:{}),
     ...(system==='INPUT_EVENT_BINDING'&&engine==='web'&&verifiedActions.length?{executableRecipe:{
       kind:'BIND_EXISTING_BUTTON_ACTION',actions:verifiedActions,

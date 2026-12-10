@@ -158,7 +158,9 @@ function qualitySource(s){
   'if not attackerHumanoid or attackerHumanoid.Health <= 0 or not attackerRoot or not attackerRoot:IsA("BasePart") or not targetRoot or not targetRoot:IsA("BasePart") or not targetHumanoid or targetHumanoid.Health <= 0 then return false end',
   'if character == target or attackerHumanoid == targetHumanoid then return false end',
   'local delta = targetRoot.Position - attackerRoot.Position',
-  'if delta.Magnitude > '+nLiteral(s.range)+' then return false end',
+  'local distance = delta.Magnitude',
+  finiteGuard('distance',{nonnegative:true}),
+  'if distance > '+nLiteral(s.range)+' then return false end',
   'local rayParams = RaycastParams.new()',
   'rayParams.FilterType = Enum.RaycastFilterType.Exclude',
   'rayParams.FilterDescendantsInstances = {character}',
@@ -351,7 +353,9 @@ function qualitySource(s){
   'local targetRoot = target:FindFirstChild("HumanoidRootPart")',
   'local targetHumanoid = target:FindFirstChildOfClass("Humanoid")',
   'if not humanoid or humanoid.Health <= 0 or not targetHumanoid or targetHumanoid.Health <= 0 or not root or not root:IsA("BasePart") or not targetRoot or not targetRoot:IsA("BasePart") then return false end',
-  'if (targetRoot.Position - root.Position).Magnitude > '+nLiteral(s.range)+' then return false end',
+  'local distance = (targetRoot.Position - root.Position).Magnitude',
+  finiteGuard('distance',{nonnegative:true}),
+  'if distance > '+nLiteral(s.range)+' then return false end',
   'local now = workspace:GetServerTimeNow()',
   'if now - state.ai.lastMoveAt < '+nLiteral(s.interval)+' then return false end',
   'state.ai.lastMoveAt = now',
@@ -391,7 +395,7 @@ function qualityDecision(spec,facts){
   const allowed=facts.authorized===true&&facts.playerValid===true&&facts.targetValid===true
    &&facts.targetAlive===true&&facts.attackerAlive!==false
    &&facts.lineOfSight!==false&&facts.selfTarget!==true
-   &&distance<=spec.range&&now-last>=spec.cooldown;
+   &&distance>=0&&distance<=spec.range&&now-last>=spec.cooldown;
   return {applied:allowed,effects:{damageDealt:allowed?spec.damage:0,
     lastAttackAt:allowed?now:last}};
  }
@@ -462,7 +466,8 @@ function qualityDecision(spec,facts){
    last=expectedNumber(facts.lastMoveAt,'lastMoveAt'),
    distance=expectedNumber(facts.distance,'distance');
   const allowed=facts.npcValid===true&&facts.targetValid===true&&facts.npcAlive===true
-   &&distance<=spec.range&&now-last>=spec.interval;
+   &&facts.targetAlive!==false&&facts.selfTarget!==true
+   &&distance>=0&&distance<=spec.range&&now-last>=spec.interval;
   return {applied:allowed,effects:{lastMoveAt:allowed?now:last,moveIssued:allowed}};
  }
  throw Error('VIBE59_QUALITY_UNKNOWN_OPERATION');

@@ -216,6 +216,18 @@ test('world geometry reauthoring uses bounded original CC0 topology and prepared
   }finally{f.cleanup();}
 });
 
+test('CC0 mesh reconstruction keeps instance and shape key coordinates and records removed names safely',()=>{
+  const builder=fs.readFileSync(new URL('../assets/native-authoring/build-game-visual.py',import.meta.url),'utf8');
+  const section=builder.slice(builder.indexOf('def reconstruct_verified_source():'),builder.indexOf('if ARGS.source_model:\n    import_source_surface()'));
+  assert.ok(section.length>0);
+  assert.match(section,/if obj\.data\.users>1:\s+obj\.data=obj\.data\.copy\(\)/);
+  assert.match(section,/shape_coords\.append\(\(key\.name,\[point\.co\.copy\(\) for point in key\.data\]\)\)/);
+  assert.match(section,/for name,points in shape_coords:/);
+  assert.match(section,/vertex\.co=inv @ transform\(obj\.matrix_world @ point,factor\)/);
+  assert.match(section,/RECONSTRUCTION_SHAPE_KEY_TOPOLOGY_REQUIRES_REVIEW/);
+  assert.match(section,/source_name=obj\.name\s+ASSET_OBJECTS\.remove\(obj\)\s+bpy\.data\.objects\.remove\(obj,do_unlink=True\)\s+removed\.append\(\{'kind':kind,'sourceMesh':source_name\}\)/);
+});
+
 test('기존 블렌더 제작기 소스는 파이썬 파서가 실제로 읽을 수 있다',()=>{
   const source=new URL('../assets/native-authoring/build-game-visual.py',import.meta.url).pathname;
   const check=spawnSync('python3',['-c',
@@ -278,4 +290,26 @@ test('mare story/event audio uses verified CC0 parents and decodable game-specif
   // 사전 점검은 CC0 파생곡과 오너 오리지널 곡(서아프리카 북 음악)을 함께 센다.
   const ownerCount=manifest.tracks.filter(x=>x.source==='OWNER_ORIGINAL_COMPOSITION').length;
   assert.match(run.stdout,new RegExp('AUDIO_CC0_PREFLIGHT_OK '+(cc0Count+ownerCount)));
+});
+
+// 번호 발급만으로 사용권을 확정하지 않는다. 무료 한도 초과 시 다음 음원 발급을 중단한다.
+test('Roblox audio and model registration require exact grant evidence',()=>{
+ const mare=fs.readFileSync('tools/mare-audio-upload.mjs','utf8');
+ const forest=fs.readFileSync('tools/fantasy-opening-audio.mjs','utf8');
+ const model=fs.readFileSync('tools/baeksu-war-upload-meshes.mjs','utf8');
+ assert.ok(mare.includes('rec.granted!==true||rec.grantedUniverseId!==universeId'));
+ assert.ok(mare.includes('AUDIO_REGISTRATION_DEFERRED_FREE_LIMIT_OR_PERMISSION'));
+ assert.ok(mare.includes('ROBLOX_HTTP_(?:429|402|403)'));
+ assert.ok(forest.includes('String(receipt.universeId)!==universeId'));
+ assert.ok(model.includes('String(prior.universeId)===targetUniverse'));
+ for(const source of [forest,model]){
+  assert.ok(source.includes('grant.successAssetIds.some('));
+  assert.ok(source.includes("code==='AlreadyHasAccess'"));
+ }
+ const gate=forest.slice(forest.indexOf('  const granted=Array.isArray(grant.successAssetIds)'),forest.indexOf('  receipt.universeId=universeId;'));
+ const evaluate=new Function('grant','receipt',gate+'return true;');
+ assert.equal(evaluate({successAssetIds:[123]},{assetId:'123'}),true);
+ assert.equal(evaluate({errors:[{assetId:123,code:'AlreadyHasAccess'}]},{assetId:'123'}),true);
+ for(const grant of [{},{successAssetIds:[999]},{successAssetIds:[123],errors:[{assetId:123,code:'Denied'}]},{errors:[{assetId:999,code:'AlreadyHasAccess'}]}])assert.throws(()=>evaluate(grant,{assetId:'123'}),/OPENING_AUDIO_UNIVERSE_PERMISSION_REJECTED/);
+ for(const file of ['tools/mare-audio-upload.mjs','tools/fantasy-opening-audio.mjs','tools/baeksu-war-upload-meshes.mjs'])assert.equal(spawnSync(process.execPath,['--check',file],{encoding:'utf8'}).status,0);
 });

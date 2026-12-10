@@ -156,9 +156,11 @@ export function compileComplexOwnerIntent({order={},target='web',baseRevisionSha
     [,functionName,callback]=m;operation='guard-return';condition=parseIntentExpression(m[3]);
    }else if((m=new RegExp('^In (?:function )?('+name+')(?: callback ('+name+'))?,? return when (.+)$','i').exec(ownerText))){
     [,functionName,callback]=m;operation='guard-return';condition=parseIntentExpression(m[3]);
-   }else if((m=new RegExp('^함수 ('+name+')에서 ('+name+') 호출 뒤 ('+name+') 호출하고 ('+name+')(?:을|를)? 호출(?:해|해줘|하라|해주세요)?$').exec(ownerText))||
-     (m=new RegExp('^In (?:function )?('+name+'),? after ('+name+') call ('+name+') then ('+name+')$','i').exec(ownerText))){
-    [,functionName,after,callee]=m;callees=[m[3],m[4]];operation='existing-call';
+   // [복합 호출] 기존 순서·원본 심벌 검증 경로에서 2~8개 효과를 연결한다.
+   }else if((m=new RegExp('^함수 ('+name+')에서 ('+name+') 호출 뒤 ('+name+'(?: 호출하고 '+name+'){1,7})(?:을|를)? 호출(?:해|해줘|하라|해주세요)?$').exec(ownerText))||
+     (m=new RegExp('^In (?:function )?('+name+'),? after ('+name+') call ('+name+'(?: then '+name+'){1,7})$','i').exec(ownerText))){
+    functionName=m[1];after=m[2];callees=m[3].split(/ 호출하고 | then /i);
+    callee=callees[0];operation='existing-call';
    }else if((m=new RegExp('^함수 ('+name+')에서 ('+name+') 호출 뒤 ('+name+')(?:을|를) 호출(?:해|해줘|하라|해주세요)?$').exec(ownerText))||
      (m=new RegExp('^In (?:function )?('+name+'),? after ('+name+') call ('+name+')$','i').exec(ownerText))){
     [,functionName,after,callee]=m;operation='existing-call';

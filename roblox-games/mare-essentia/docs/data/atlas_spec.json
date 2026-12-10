@@ -1,0 +1,20 @@
+{
+ "_설명": "초상·아이콘 그림판(시트) 칸 정보표 (바이브 엔진 v5 · 2026-11-29). 칸 크기·열·행·축소 비율을 한 곳에 적어, 잘라 쓰는 위치가 어긋나면 qa/vibe-engine-v5 가 잡는다. 원본 칸 256×336, 올린 그림이 1024 폭으로 줄었으면 scale = 1024/원본폭.",
+ "sheets": {
+  "crew_nations": { "cols": 3, "rows": 3, "cell": [256, 336], "scale": 1 },
+  "crew_facilities": { "cols": 3, "rows": 3, "cell": [256, 336], "scale": 1 },
+  "companions_north_atlantic": { "cols": 5, "rows": 4, "cell": [256, 336], "scale": 0.7619 },
+  "companions_atlantic": { "cols": 5, "rows": 4, "cell": [256, 336], "scale": 0.7619 },
+  "companions_mediterranean": { "cols": 5, "rows": 4, "cell": [256, 336], "scale": 0.7619 },
+  "companions_west_africa": { "cols": 5, "rows": 4, "cell": [256, 336], "scale": 0.7619 },
+  "companions_africa": { "cols": 5, "rows": 4, "cell": [256, 336], "scale": 0.7619 },
+  "companions_east_africa_red_sea": { "cols": 5, "rows": 4, "cell": [256, 336], "scale": 0.7619 },
+  "companions_indian": { "cols": 5, "rows": 4, "cell": [256, 336], "scale": 0.7619 },
+  "companions_pacific": { "cols": 5, "rows": 4, "cell": [256, 336], "scale": 0.7619 },
+  "companions_oceania": { "cols": 5, "rows": 4, "cell": [256, 336], "scale": 0.7619 },
+  "companions_americas": { "cols": 5, "rows": 4, "cell": [256, 336], "scale": 0.7619 },
+  "companions_faith_christian": { "cols": 5, "rows": 4, "cell": [256, 336], "scale": 0.7619 },
+  "companions_faith_buddhist": { "cols": 5, "rows": 4, "cell": [256, 336], "scale": 0.7619 },
+  "companions_faith_indian_ocean": { "cols": 5, "rows": 4, "cell": [256, 336], "scale": 0.8 }
+ }
+}

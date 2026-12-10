@@ -907,6 +907,82 @@ function FM.actor(h, state: string, phase: number, dt: number, isBoss: boolean?,
 		bend("ShinL", -0.13 * land * weight, 0, 0)
 		bend("FootL", 0.16 * land * weight, 0, 0)
 		bend("FootR", -0.07 * land * weight, 0, 0)
+		-- [공격 실패 회복] 실제 실패한 공격만 기존 회복 시간 안에서 균형을 다시 잡는다.
+		-- 원래 약점·경직·공격권·이동과 별개인 관절 연출이며 마지막 프레임에서 0으로 수렴한다.
+		if h.model:GetAttribute("FieldAttackMissed") == true and role ~= "ally-melee" and role ~= "ally-ranged" then
+			local p = math.clamp(phase, 0, 1)
+			local overrun = (1 - p) ^ 2
+			local brace = math.sin(p * math.pi) * (1 - p)
+			local force = if role == "charger" then 1.0 elseif role == "boss" then 0.85
+				elseif role == "shield" then 0.65 elseif rangedGrip or role == "thrower" then 0.40 else 0.7
+			bend("Spine", -0.24 * overrun * force, 0, 0)
+			bend("Chest", -0.18 * overrun * force, 0.12 * fallSide * brace, 0.09 * fallSide * brace)
+			bend("Head", 0.15 * brace, -0.18 * fallSide * brace, 0)
+			bend("UpperArmR", 0.20 * overrun * force, 0, 0.10 * brace)
+			bend("ForearmR", -0.22 * brace * force, 0, 0)
+			bend("HandR", 0.17 * overrun * force, 0, 0)
+			bend("ThighR", 0.18 * brace * force, 0, 0.06 * brace)
+			bend("ShinR", -0.36 * brace * force, 0, 0)
+			bend("FootR", 0.21 * brace * force, 0, 0)
+			if role == "shield" then
+				bend("UpperArmL", 0.25 * overrun, 0, -0.12 * brace)
+				bend("ForearmL", -0.21 * brace, 0, 0)
+			elseif rangedGrip or role == "thrower" then
+				bend("Head", 0, 0.21 * fallSide * brace, 0)
+				bend("HandL", -0.12 * brace, 0, 0)
+			end
+		end
+	end
+	-- [두목 기술별 예고] 실제 시전 중인 기술에만 기존 관절 자세를 분리한다.
+	-- 기술의 피해·범위·시간 및 실제 무기/모델은 FieldScene 원본 그대로.
+	if isBoss and skill and (state == "ANTICIPATION" or state == "ATTACK") then
+		local p = math.clamp(phase, 0, 1)
+		local q = if state == "ANTICIPATION" then p * p else (1 - p) ^ 2
+		if skill == "wave" or skill == "rupture" then
+			bend("UpperArmR", -0.46 * q, 0, 0)
+			bend("UpperArmL", -0.36 * q, 0, -0.08 * q)
+			bend("Chest", -0.15 * q, 0, 0)
+			bend("ShinL", -0.22 * q, 0, 0)
+		elseif skill == "charge" or skill == "ambush" or skill == "snare" then
+			bend("Spine", -0.25 * q, 0, 0)
+			bend("ThighR", 0.26 * q, 0, 0)
+			bend("ShinR", -0.28 * q, 0, 0)
+			bend("FootR", 0.16 * q, 0, 0)
+		elseif skill == "volley" or skill == "crossfire" then
+			bend("UpperArmR", -0.22 * q, 0.26 * q, 0.30 * q)
+			bend("ForearmR", -0.30 * q, 0, 0)
+			bend("HandR", -0.19 * q, 0, 0)
+			bend("Head", 0, -0.16 * q, 0)
+		elseif skill == "guard" or skill == "rally" or skill == "roar" then
+			bend("UpperArmL", -0.40 * q, 0, -0.26 * q)
+			bend("ForearmL", -0.32 * q, 0, 0)
+			bend("Chest", 0.19 * q, 0, 0)
+			bend("Head", -0.12 * q, 0, 0)
+		elseif skill == "sweep" or skill == "frenzy" then
+			bend("Spine", 0, 0.35 * q, 0)
+			bend("Chest", 0, -0.28 * q, 0)
+			bend("UpperArmR", 0, 0.22 * q, 0.18 * q)
+			bend("FootL", 0, -0.15 * q, 0)
+		end
+	end
+	-- [양발 지형 관절] 발바닥 경사 및 양발 높이 차이를 기존 보행 위상에 맞게 보간한다.
+	-- 완전한 역기구학이나 위치 이동이 아니라 제한된 관절 보정이다.
+	if not h.r6 and h.footTargetL and h.footTargetR then
+		local alpha = 1 - math.exp(-9 * math.clamp(dt, 0, 0.15))
+		h.footSmoothL = (h.footSmoothL or Vector3.zero):Lerp(h.footTargetL, alpha)
+		h.footSmoothR = (h.footSmoothR or Vector3.zero):Lerp(h.footTargetR, alpha)
+		if state == "IDLE" or state == "RUN" or state == "ANTICIPATION" or state == "ATTACK" or state == "RECOVERY" or state == "BLOCK" then
+			local plant = if state == "RUN" then math.sin(phase * math.pi * 2) * (if retreat then -1 else 1) else 0
+			local left = 1 - math.max(0, -plant) * 0.85
+			local right = 1 - math.max(0, plant) * 0.85
+			local l, r = h.footSmoothL, h.footSmoothR
+			bend("ThighL", 0.14 * l.X * left, 0, 0)
+			bend("ShinL", -0.28 * l.X * left, 0, 0)
+			bend("FootL", (l.Y + 0.14 * l.X) * left, 0, l.Z * left)
+			bend("ThighR", 0.14 * r.X * right, 0, 0)
+			bend("ShinR", -0.28 * r.X * right, 0, 0)
+			bend("FootR", (r.Y + 0.14 * r.X) * right, 0, r.Z * right)
+		end
 	end
 	-- [지연 회전] 공격 중에는 정확한 방향을 방해하지 않으며 이동/대기만 목·허리가 따라간다.
 	if state == "IDLE" or state == "RUN" then

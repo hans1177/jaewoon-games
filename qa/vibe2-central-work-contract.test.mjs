@@ -317,6 +317,13 @@ test('verified learning memory is validated once per cohort and workers reuse on
   const worker=workflow.slice(workerStart,fanInStart);
   assert.match(reserve,/Prepare verified learning memory once for worker cohort/);
   assert.match(reserve,/git fetch --depth=1 --no-tags origin vibe2-learning-runtime --quiet/);
+  assert.match(reserve,/git fetch --refetch --depth=1 --no-tags origin vibe2-learning-runtime --quiet/);
+  assert.match(reserve,/VIBE2_LEARNING_MEMORY_FETCH_RETRY=REFETCH_SAME_BRANCH/);
+  assert.match(reserve,/FAILURE_STAGE=VERIFIED_LEARNING_MEMORY_FETCH/);
+  const fetchStart=reserve.indexOf('          if ! timeout --kill-after=10s 3m git fetch --depth=1 --no-tags origin vibe2-learning-runtime');
+  const fetchEnd=reserve.indexOf('          learning_sha=',fetchStart);
+  assert.ok(fetchStart>=0&&fetchEnd>fetchStart);
+  assert.match(reserve.slice(fetchStart,fetchEnd),/exit 1/);
   assert.match(reserve,/VIBE2_VERIFIED_LEARNING_MEMORY_VALIDATION=COHORT_ONCE/);
   assert.match(reserve,/Upload verified learning memory for worker cohort/);
   assert.match(worker,/Download cohort verified learning memory/);

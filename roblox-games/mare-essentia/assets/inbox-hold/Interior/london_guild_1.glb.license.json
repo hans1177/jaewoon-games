@@ -1,0 +1,458 @@
+{
+  "license": "CC0-1.0",
+  "author": "Kenney; Quaternius; Tim Steer / The Base Mesh; M3-org",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "naval/platform-planks.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/platform-planks.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "2022ab436a1fd0594ca0a59c2f4848bcb6b15d43b922e714ffe27a4064f8d539",
+      "gitBlobSha1": "e3b7d37635d9fd7bc898a4ed87cc668ef518190f"
+    },
+    {
+      "name": "town/wall-door.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall-door.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "5798bc660cacc637fa428429bd3f32cc80bca64fd07ae01fd76dd17c5651fbbb",
+      "gitBlobSha1": "1cc940cfa77bf38b56386ea5b17f3c58d0767b97"
+    },
+    {
+      "name": "town/wall.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "98e3495726b144404fedc84dda0b40218784752f73890b8680fdecebf6b9c876",
+      "gitBlobSha1": "77df0d5a1d105bcee2b5d5f742b287da1785e82a"
+    },
+    {
+      "name": "interior/tablecross.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/interior/tablecross.glb",
+      "originalUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "f0d83392aff5df82f6c9585cadff694643dbd30a4ff2b8bb01a00a7a161338a3",
+      "gitBlobSha1": "54b42407d0acd3c793f6e2553d4aec98944d3e6e"
+    },
+    {
+      "name": "interior/stoolbar.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/interior/stoolbar.glb",
+      "originalUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "a86167a9f92401a61fec7e509ad089ecc552d0f299743add3aeb919acb24e341",
+      "gitBlobSha1": "d068c012765129e8b634284ff53fd7770bb8bf4c"
+    },
+    {
+      "name": "people/cc0_book_1.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/people/cc0_book_1.glb",
+      "originalUrl": "https://www.patreon.com/quaternius/posts/ultimate-rpg-29434139",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "sha256": "9319ec9eb0530b2004e7151475db8238611e4b34b46f3e2d193f43fc5a6b1608",
+      "gitBlobSha1": "175d30d5d5a99e37586de42c4b6f649d8f549a99"
+    },
+    {
+      "name": "town/london-noticeboard-source.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london-noticeboard-source.glb",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/noticeboard/noticeboard.glb",
+      "author": "Tim Steer / The Base Mesh; M3-org conversion",
+      "license": "CC0-1.0",
+      "sha256": "e79f5a5031534af31842cd08dc22e276a46b1de188293d18942e5a5d840431be",
+      "gitBlobSha1": "4dbb6fd69c562e7a2cb53189ceb4ed4b4921cb56"
+    }
+  ],
+  "modification": "London merchant guild staged interior, contract and assembly desks, noticeboards, member ledger and contract archives, private council. Original mesh UV and materials retained. Guild crest, cargo samples, lighting, collision and visual review pending.",
+  "sourceRevision": "a38b0fabc53602591097f7944956b759f8062cba",
+  "facility": "guild",
+  "developmentLevel": 1,
+  "exteriorAsset": "Town/london_guild_1",
+  "roomMeters": {
+    "width": 6,
+    "depth": 6,
+    "height": 3.25
+  },
+  "entryMeters": {
+    "x": -1.5,
+    "z": -3
+  },
+  "instances": [
+    {
+      "source": "planks",
+      "name": "floor_-1.5_-1.5",
+      "translation": [
+        -1.5,
+        -0.107,
+        -1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_-1.5_-1.5",
+      "translation": [
+        -1.5,
+        3.25,
+        -1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_-1.5_1.5",
+      "translation": [
+        -1.5,
+        -0.107,
+        1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_-1.5_1.5",
+      "translation": [
+        -1.5,
+        3.25,
+        1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_1.5_-1.5",
+      "translation": [
+        1.5,
+        -0.107,
+        -1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_1.5_-1.5",
+      "translation": [
+        1.5,
+        3.25,
+        -1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_1.5_1.5",
+      "translation": [
+        1.5,
+        -0.107,
+        1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_1.5_1.5",
+      "translation": [
+        1.5,
+        3.25,
+        1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "door",
+      "name": "front_0",
+      "translation": [
+        -1.5,
+        0,
+        -1.65
+      ],
+      "scale": [
+        3,
+        3.25,
+        3
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "wall",
+      "name": "rear_0",
+      "translation": [
+        -1.5,
+        0,
+        1.65
+      ],
+      "scale": [
+        3,
+        3.25,
+        3
+      ],
+      "yawDegrees": -90
+    },
+    {
+      "source": "wall",
+      "name": "front_1",
+      "translation": [
+        1.5,
+        0,
+        -1.65
+      ],
+      "scale": [
+        3,
+        3.25,
+        3
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "wall",
+      "name": "rear_1",
+      "translation": [
+        1.5,
+        0,
+        1.65
+      ],
+      "scale": [
+        3,
+        3.25,
+        3
+      ],
+      "yawDegrees": -90
+    },
+    {
+      "source": "wall",
+      "name": "west_0",
+      "translation": [
+        -1.65,
+        0,
+        -1.4999999999999998
+      ],
+      "scale": [
+        3,
+        3.25,
+        3
+      ],
+      "yawDegrees": 180
+    },
+    {
+      "source": "wall",
+      "name": "east_0",
+      "translation": [
+        1.65,
+        0,
+        -1.5
+      ],
+      "scale": [
+        3,
+        3.25,
+        3
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "wall",
+      "name": "west_1",
+      "translation": [
+        -1.65,
+        0,
+        1.5000000000000002
+      ],
+      "scale": [
+        3,
+        3.25,
+        3
+      ],
+      "yawDegrees": 180
+    },
+    {
+      "source": "wall",
+      "name": "east_1",
+      "translation": [
+        1.65,
+        0,
+        1.5
+      ],
+      "scale": [
+        3,
+        3.25,
+        3
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "table",
+      "name": "contract_council",
+      "translation": [
+        -0.8999999999999999,
+        0,
+        1.65
+      ],
+      "scale": [
+        2.1123784475038128,
+        2.3603008994484993,
+        2.011742659928237
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "stool",
+      "name": "contract_council_seat_-1_-0.522",
+      "translation": [
+        -0.722,
+        0,
+        0.56
+      ],
+      "scale": [
+        1.5069318866787222,
+        1.0574712643678161,
+        1.7400550470764282
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "stool",
+      "name": "contract_council_seat_-1_0.522",
+      "translation": [
+        0.322,
+        0,
+        0.56
+      ],
+      "scale": [
+        1.5069318866787222,
+        1.0574712643678161,
+        1.7400550470764282
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "stool",
+      "name": "contract_council_seat_1_-0.522",
+      "translation": [
+        -0.722,
+        0,
+        2.24
+      ],
+      "scale": [
+        1.5069318866787222,
+        1.0574712643678161,
+        1.7400550470764282
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "stool",
+      "name": "contract_council_seat_1_0.522",
+      "translation": [
+        0.322,
+        0,
+        2.24
+      ],
+      "scale": [
+        1.5069318866787222,
+        1.0574712643678161,
+        1.7400550470764282
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "book",
+      "name": "contract_council_volume_-1",
+      "translation": [
+        -0.27,
+        0.8809107005405525,
+        1.1981311271029655
+      ],
+      "scale": [
+        0.1496315990849286,
+        0.1496315990849286,
+        0.1496315990849286
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "book",
+      "name": "contract_council_volume_1",
+      "translation": [
+        0.27,
+        0.8809107005405525,
+        1.1981311271029655
+      ],
+      "scale": [
+        0.1496315990849286,
+        0.1496315990849286,
+        0.1496315990849286
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "board",
+      "name": "contract_board",
+      "translation": [
+        -2.6160017341925506,
+        0.8999999989674824,
+        -1.5
+      ],
+      "scale": [
+        1.3890180698004326,
+        2.9586346597190576,
+        13.860648520512761
+      ],
+      "yawDegrees": 90
+    }
+  ],
+  "sha256": "93ed52522a06a79843f0606e4605cf377de738dd317dfe418db4faad9e29c7d3",
+  "bytes": 138384,
+  "triangles": 1534,
+  "sceneTriangles": 2874,
+  "validation": "GLB_HEADER_BUFFER_ACCESSOR_INDEX_SOURCE_SHA256_VERIFIED_VISUAL_RUNTIME_PENDING",
+  "productionVerified": false,
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "registration": "PENDING_EXISTING_CANONICAL_REVIEW"
+}

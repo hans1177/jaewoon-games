@@ -7,7 +7,7 @@ import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {analyzeVibeSurfaceDistribution,assetProductionGuidance,buildAllGameDynamicLibraryBindingPlan,buildAssetSupplyDecisionSummary,buildVibeAssetProductionPlan,discoverExistingRobloxGameAssets,discoverRuntimeVisualEvidence,inspectVibeSourceObj,inspectVibeSourceGlb,evaluateCrossPlatform3dMasterGlb,isCrossPlatform3dActorType,crossPlatform3dActorFamilyForType,synchronizeSourceBoundAssetConsumers,synchronizeCompanyCommonAssetRegistry} from '../tools/vibe2-asset-production-plan.mjs';
+import {analyzeVibeSurfaceDistribution,assetProductionGuidance,buildAllGameDynamicLibraryBindingPlan,buildAssetSupplyDecisionSummary,buildNativeAuthoringExecution,buildVibeAssetProductionPlan,discoverExistingRobloxGameAssets,discoverRuntimeVisualEvidence,inspectVibeSourceObj,inspectVibeSourceGlb,evaluateCrossPlatform3dMasterGlb,isCrossPlatform3dActorType,crossPlatform3dActorFamilyForType,synchronizeSourceBoundAssetConsumers,synchronizeCompanyCommonAssetRegistry} from '../tools/vibe2-asset-production-plan.mjs';
 import {observeAssetReferenceImages,observeAssetRuntimeCaptures,buildPrompt,deterministicRobloxBuildUpCandidate,buildInternalAssetSourceUsageContract,inspectRobloxNativeCandidateQuality,executeDeclaredNativeDccAuthoringVerification,evaluateNativeAssetAuthoringCandidate,collectNativeAssetRuntimePromotionCandidates,persistedGeneratedAssetBindings,buildInternalAssetApiIndex,attachSelectedInternalAssetApiContext} from '../tools/vibe2-source-worker.mjs';
 import {createVibeReferenceImageStudyRequest,createVibeMapDetailReconstruction} from '../assets/vibe-environment-director.js';
 import {findPresentationQualityTask,findRobloxStudioAssetBackfillTask,findWeatherPresentationTask,planVibe2AutonomousTasks} from '../tools/vibe2-auto-planner.mjs';
@@ -235,6 +235,25 @@ test('existing native DCC automatically derives only role-matched internal sourc
     assert.equal(omitted.args.includes('--sprite-atlas'),false,'per-game sprite output remains optional');
     assert.equal(omitted.outputs.some(output=>output.endsWith('/sprite-atlas.png')),false);
     assert.equal(derived.companyPromotionAllowed,false);
+    // 기존 정적 세계 메시 제작기가 지원하는 축과 모서리 가공을 계획기에서도 허용한다.
+    const worldRecipe={bodyPlan:'WORLD',morph:{width:1.12,depth:.9,height:1.05},detail:'EDGE_BEVEL'};
+    const worldPlan=recipe=>buildVibeAssetProductionPlan({repoRoot:root,target:'unity',
+      task:{...task,assetAuthoring:{reconstruction:recipe}},
+      manifest:{version:1,assets:[]},presetCatalog:{version:1,presets:[]}});
+    const world=worldPlan(worldRecipe).nativeAuthoringExecution.dcc.executionRecipes
+      .find(row=>row.sourceModel==='assets/shared/tree.obj');
+    assert.ok(world);
+    assert.equal(world.args[world.args.indexOf('--profile')+1],'environment');
+    assert.deepEqual(JSON.parse(world.args[world.args.indexOf('--reconstruct-json')+1]),
+      {...worldRecipe,add:[],remove:[]});
+    assert.equal(world.librarySourceSha256,sha);
+    assert.equal(world.companyPromotionAllowed,false);
+    assert.equal(world.runtimeVerificationRequired,true);
+    for(const morph of [{width:1.16},{depth:.84},{height:NaN},{head:1.1}]){
+      assert.throws(()=>worldPlan({...worldRecipe,morph}),/RECONSTRUCTION_MORPH_INVALID/);
+    }
+    assert.throws(()=>worldPlan({...worldRecipe,add:[{kind:'HORN',mode:'EXTRUDE'}]}),
+      /RECONSTRUCTION_WORLD_PART_SPEC_INVALID/);
     const reconstructionTask={...task,assetAuthoring:{reconstruction:{
       bodyPlan:'CREATURE',morph:{head:1.25,torso:1.15,arms:.9,legs:1.1,muscle:.5,monster:.45},
       add:[{kind:'HORN',mode:'EXTRUDE'},{kind:'TAIL',mode:'EXTRUDE'}],
@@ -1596,6 +1615,43 @@ test('master GLB rejects zero skin-weight data even when JOINTS and WEIGHTS acce
     assert.equal(result.pass,false);
     assert.ok(result.blockers.includes('MASTER_GLB_JOINT_WEIGHTS_REQUIRED'));
     assert.ok(result.inspection.issues.includes('GLB_SKIN_WEIGHT_DATA_INVALID'));
+  }finally{fs.rmSync(root,{recursive:true,force:true});}
+});
+
+test('downloaded exact actor GLB enters the existing rig-preserving production lane',()=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe-actor-source-'));
+  try{
+    const relative='assets/roblox/actors/sources/spider/spider.glb';
+    const file=path.join(root,relative);
+    fs.mkdirSync(path.dirname(file),{recursive:true});
+    fs.copyFileSync('assets/roblox/world-ghosts/native/spider/spider.glb',file);
+    const hash=createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+    const row={action:'ACQUIRE_ADAPT',reason:'CURRENT_GAME_MISSING_ROLE_CC0_SOURCE',family:'CREATURE',
+      requestedRole:'boss',automaticSourceSelectionAuthorized:true,roleEvidence:{matchedRoles:['boss']},
+      externalAcquisition:{sourceType:'ROBLOX_ACTOR_3D',sourceId:'actor-original-'+hash.slice(0,16),
+        localSourcePath:relative,sourceHash:hash,repositoryGitBlobSha:'a'.repeat(40),downloaded:true,
+        license:'CC0-1.0',sourceUrl:'https://example.org/source',licenseEvidenceUrl:'https://example.org/license'}};
+    const plan=(rows,target='roblox',type='boss',authoring)=>buildNativeAuthoringExecution({target,task:{gameId:'g',goal:'actor',...(authoring?{assetAuthoring:authoring}:{})},
+      decisions:[{type,required:true,directAuthoring:['blender-python-original-mesh-rig-and-glb']}],
+      repoRoot:root,assetSupplySummary:{gameId:'g',nextActions:rows}});
+    const recipes=plan([row,row]).dcc.executionRecipes;
+    assert.equal(recipes.length,1);
+    assert.equal(recipes[0].module,'auto');
+    assert.equal(recipes[0].family,'CREATURE');
+    assert.equal(recipes[0].role,'BOSS');
+    assert.equal(recipes[0].sourceModel,relative);
+    assert.equal(recipes[0].librarySourceSha256,hash);
+    assert.equal(recipes[0].args[recipes[0].args.indexOf('--profile')+1],'creature');
+    assert.equal(recipes[0].companyPromotionAllowed,false);
+    assert.equal(plan([row],'unity').dcc.executionRecipes.length,0);
+    assert.equal(plan([row],'roblox','pet').dcc.executionRecipes.length,0);
+    assert.equal(plan([row],'roblox','boss',{module:'object'}).dcc.executionRecipes.length,0);
+    assert.equal(plan([row],'roblox','boss',{modulesByType:{boss:'animation'}}).dcc.executionRecipes.length,0);
+    assert.equal(plan([row],'roblox','boss',{module:'auto'}).dcc.executionRecipes.length,1);
+    assert.equal(plan([{...row,similarCC0VisualProxy:true}]).dcc.executionRecipes.length,0);
+    assert.equal(plan([{...row,externalAcquisition:{...row.externalAcquisition,downloaded:false}}]).dcc.executionRecipes.length,0);
+    fs.writeFileSync(file,'not a GLB');
+    assert.equal(plan([row]).dcc.executionRecipes.length,0);
   }finally{fs.rmSync(root,{recursive:true,force:true});}
 });
 

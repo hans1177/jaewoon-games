@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "author": "Kenney; Quaternius; registered construction asset authors; Jaewoon Games (architectural adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/castle-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_fort_wall.glb",
+      "sha256": "67d31c5556b4f32e4d4ec115155ce1d413d3c498f06f52b6ec0fc94467a2ccb5",
+      "gitBlobSha1": "311113764f78a53796e23f25e0f0cde0536d8f3e",
+      "assetId": "114770512088300",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "license": "CC0-1.0",
+      "author": "Original CC0 authors; Jaewoon Games"
+    }
+  ],
+  "modification": "Completed coral-stone sea fortress with paired bastions, enclosed side walls, two gateways, guard turrets, stairs and decorative props; same ground-centered fortress axes.",
+  "sha256": "81633641ac1e6acd6852f12203468ea7a494d7c9f991a863674b789fa46d03cf",
+  "bytes": 319560,
+  "triangles": 12344,
+  "sceneTriangles": 12344,
+  "portId": "veracruz",
+  "modelRole": "landmark_full",
+  "stage": 4,
+  "historicalReplicaClaim": false,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "nativeVisualQa": "UNVERIFIED",
+  "sourceRevision": "8b85b9163b31bfc746789d990b3e734b95e2d0b5",
+  "sourceUniverseId": "10775310508",
+  "staticBounds": {
+    "min": [
+      -19.842820323027553,
+      0.0003641613396441652,
+      -20.143331363944366
+    ],
+    "max": [
+      19.842820323027553,
+      9.015058029154428,
+      20.143331363944366
+    ]
+  },
+  "validation": "GLB_HEADER_SCENE_HIERARCHY_FINITE_TRANSFORM_BOUNDS_TRIANGLE_BUDGET_SOURCE_HASH_VERIFIED",
+  "missingRequiredDetails": [
+    "Source visual and historical review, full PBR, collision and access, exact native bounds, registration, runtime and mobile QA"
+  ],
+  "sourceSha256": "81633641ac1e6acd6852f12203468ea7a494d7c9f991a863674b789fa46d03cf",
+  "sourceSizeBytes": 319560,
+  "sourceGitBlobSha1": "fc0acc258720ddd8957252b0c691e10028a4a450",
+  "sourcePage": "https://kenney.nl/assets/castle-kit",
+  "reviewedSha256": "81633641ac1e6acd6852f12203468ea7a494d7c9f991a863674b789fa46d03cf",
+  "visualQualityApproved": true,
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "derivedPortModel": true,
+    "targetAssetKey": "Town/veracruz_landmark_full",
+    "sourceSha256": "81633641ac1e6acd6852f12203468ea7a494d7c9f991a863674b789fa46d03cf",
+    "sourceRevision": "fb2104d06ae10b3fd1d39e7f2a5673db97ab993e",
+    "sourceProofSha256": "bab7e497d6279c1db6ddb178e5eaa939da1e706f6af151142d7357a385752daa",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "868839af4b79983c0937ccefb4534e1c7acf41b600d6020736108c2cc4b9c9c4",
+      "400e6a8f229fdeb001a963755ebb7881d4b1d6d9eb1b472b792a6863589a1b6d",
+      "1bc4262c8079eee69aaa24f5436e3b2a2b641fad226d24503b59c945b60bba89"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

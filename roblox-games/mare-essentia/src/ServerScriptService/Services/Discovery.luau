@@ -6,6 +6,7 @@ return function(D, S)
 	local handlers = {}
 	-- [탐험 숙련] 각 게임 상태별로 진행 중인 한 번의 탐험만 임시로 추적한다.
 	local fieldRuns = setmetatable({}, { __mode = "k" })
+	local nextFieldRunId = 0 -- 서버 세션 내부 식별자. 영구 저장이나 보상 권한으로 사용하지 않는다.
 
 	local RARITY_XP = { Common = 15, Uncommon = 25, Rare = 45, Epic = 80, Legendary = 150 }
 
@@ -94,7 +95,13 @@ return function(D, S)
 			if not state.discovered[cardId] then
 				pending += 1
 				local why = cardBlockReason(state, D.Cards.ById[cardId])
-				if not why then return nil end
+				if not why then
+					local need = D.Voyage.suppliesPerDay(S.State.totalCrew(state)) * site.days
+					if state.ship.supplies < need then
+						return string.format("보급품이 부족해요 (필요 %d, 보유 %d)", need, state.ship.supplies)
+					end
+					return nil
+				end
 				firstBlock = firstBlock or why
 			end
 		end
@@ -171,13 +178,55 @@ return function(D, S)
 		return nil
 	end
 
+	-- [현장 진행 저장] 한 개의 활성 탐험 기록만 기존 stats에 보관한다. 보상과 명중 판정은 기존 경로를 사용한다.
+	local function checkpointOf(state, site)
+		local cp = state.stats.fieldCheckpoint
+		if type(cp) ~= "table" or cp.version ~= 1 or cp.siteId ~= site.id or site.portId ~= state.portId
+			or type(cp.stage) ~= "number" or cp.stage ~= math.floor(cp.stage)
+			or cp.stage < 1 or cp.stage > math.clamp(site.days, 1, 3)
+			or type(cp.cardId) ~= "string" or not table.find(site.pool, cp.cardId)
+			or state.discovered[cp.cardId] or cardBlockReason(state, D.Cards.ById[cp.cardId]) then return nil end
+		return cp
+	end
+
 	-- [탐험 시작] 기존 서버 검증 조건과 동일한 탐험지만 숙련 기록을 시작한다.
 	function handlers.FieldPracticeBegin(state, p)
 		local site = type(p.siteId) == "string" and findSite(p.siteId)
 		if not site or site.portId ~= state.portId then return false, "잘못된 탐험지예요" end
 		local blocked = siteBlockReason(state, site)
 		if blocked then return false, blocked end
-		fieldRuns[state] = { siteId = site.id, started = os.clock() }
+		local cp = checkpointOf(state, site)
+		nextFieldRunId += 1
+		-- [서버 편성] 클라이언트가 보낸 위험도·적 수·최대 체력은 읽지 않는다.
+		local enemyCount, bossCount = D.ActionCombat.fieldEnemyCounts(site.minLevel)
+		local encounter = { enemyCount = enemyCount, bossCount = bossCount, bossMaxHp = D.ActionCombat.fieldEnemyMaxHp("boss") }
+		fieldRuns[state] = { id = nextFieldRunId, siteId = site.id, started = os.clock(), stage = if cp then cp.stage else 0, cardId = if cp then cp.cardId else nil, encounter = encounter }
+		-- 편성만 확정한다. 현장 위치·공격 판정은 아직 서버에 이관하지 않았다.
+		return true, "", nextFieldRunId, table.clone(encounter)
+	end
+
+	-- [구역 통과] 클라이언트 필드의 진행 기록이므로 서버는 실제 이동/전투를 직접 입증하지 못한다.
+	-- 순서·탐험 자격·카드 후보를 확인하고 동일 단계 재전송은 기록만 확인한다. 보상은 여기서 지급하지 않는다.
+	function handlers.FieldCheckpoint(state, p)
+		local run = fieldRuns[state]
+		local site = type(p.siteId) == "string" and findSite(p.siteId)
+		if not run or run.id ~= p.runId or run.committed or not site or run.siteId ~= site.id or site.portId ~= state.portId
+			or siteBlockReason(state, site) then return false, "탐험 기록을 확인할 수 없어요" end
+		local stage, cardId = p.stage, p.observedCardId
+		if type(stage) ~= "number" or stage ~= math.floor(stage) or stage < 1
+			or stage > math.clamp(site.days, 1, 3)
+			or type(cardId) ~= "string" or not table.find(site.pool, cardId)
+			or state.discovered[cardId] or cardBlockReason(state, D.Cards.ById[cardId]) then
+			return false, "유효하지 않은 탐험 단계예요"
+		end
+		if run.cardId and run.cardId ~= cardId then return false, "탐험 카드가 바뀌었어요" end
+		if stage == run.stage then
+			local cp = checkpointOf(state, site)
+			return cp ~= nil and cp.stage == stage and cp.cardId == cardId, ""
+		end
+		if stage ~= run.stage + 1 then return false, "앞 구역을 먼저 완료하세요" end
+		run.stage, run.cardId = stage, cardId
+		state.stats.fieldCheckpoint = { version = 1, siteId = site.id, stage = stage, cardId = cardId }
 		return true, ""
 	end
 
@@ -185,9 +234,10 @@ return function(D, S)
 	-- 유효 무기·정수·탐험 경과시간·중복 정산 상한을 강제하고 기존 피해/보상 판정엔 연결하지 않는다.
 	function handlers.FieldPracticeCommit(state, p)
 		local run = fieldRuns[state]
-		fieldRuns[state] = nil -- 중복 정산·재전송 차단
-		if not run or type(p.siteId) ~= "string" or p.siteId ~= run.siteId
-			or type(p.hits) ~= "table" then return false, "숙련 정산 요청이 올바르지 않아요" end
+		local site = type(p.siteId) == "string" and findSite(p.siteId)
+		-- 이전 장면의 지연 응답이나 다른 항구에서의 정산이 현재 탐험을 변경하지 못하게 한다.
+		if not run or run.id ~= p.runId or run.committed or not site or site.id ~= run.siteId
+			or site.portId ~= state.portId or type(p.hits) ~= "table" then return false, "숙련 정산 요청이 올바르지 않아요" end
 		local limit = math.min(120, math.floor(math.max(0, os.clock() - run.started) / 0.2) + 1)
 		local total, count = 0, 0
 		for id, earned in p.hits do
@@ -211,6 +261,7 @@ return function(D, S)
 			-- 기록 검증 실패가 기존 무기 숙련 정산까지 막지 않도록 기록만 무시한다.
 			record = nil
 		end
+		run.committed = true -- 현재 탐험에서 한 번만 정산. 최종 귀환까지 식별자는 유지한다.
 		for id, earned in p.hits do
 			state.weaponPractice[id] = math.min(10000, (state.weaponPractice[id] or 0) + earned)
 		end
@@ -220,7 +271,7 @@ return function(D, S)
 		return true, ""
 	end
 
-	function handlers.Explore(state, p, ctx)
+	function handlers.Explore(state: any, p, ctx)
 		local site = type(p.siteId) == "string" and findSite(p.siteId)
 		if not site then
 			return false, "잘못된 요청"
@@ -232,6 +283,21 @@ return function(D, S)
 		local blocked = siteBlockReason(state, site)
 		if blocked then return false, blocked end
 
+		local checkpoint = checkpointOf(state, site)
+		local run = fieldRuns[state]
+		-- 이미 현장에 입장했거나 저장된 구역이 있으면 이전 단순 탐험 요청으로 귀환 조건을 건너뛸 수 없다.
+		if p.fieldCheckpoint == true or checkpoint or (run and run.siteId == site.id) then
+			if p.fieldCheckpoint ~= true or not run or run.id ~= p.runId or run.siteId ~= site.id then
+				return false, "현재 탐험을 이어서 귀환해 주세요"
+			end
+		end
+		if p.fieldCheckpoint == true then
+			if not checkpoint or checkpoint.stage ~= math.clamp(site.days, 1, 3) then
+				return false, "마지막 구역까지 완료해야 귀환 보상을 받을 수 있어요"
+			end
+			p.observedCardId = checkpoint.cardId
+		end
+
 		local remaining = {}
 		for _, cardId in site.pool do
 			if not state.discovered[cardId] and not cardBlockReason(state, D.Cards.ById[cardId]) then
@@ -239,14 +305,17 @@ return function(D, S)
 			end
 		end
 
+		-- siteBlockReason에서 같은 보급 조건을 이미 검증했다. 기존 소비량은 유지한다.
 		local need = D.Voyage.suppliesPerDay(S.State.totalCrew(state)) * site.days
-		if state.ship.supplies < need then
-			return false, string.format("보급품이 부족해요 (필요 %d)", need)
-		end
 		state.ship.supplies -= need
 		S.State.advanceDays(state, site.days)
 		state.stats.explored += 1
+		if type(state.stats.fieldCheckpoint) == "table" and state.stats.fieldCheckpoint.siteId == site.id then state.stats.fieldCheckpoint = nil end
+		if fieldRuns[state] and fieldRuns[state].siteId == site.id then fieldRuns[state] = nil end
 
+		local coinsBefore, fameBefore = state.coins, state.fame
+		local beforeLevel, beforeXp = state.careers.adventure.level, state.careers.adventure.xp
+		local receipt: { [string]: any } = { career = "adventure" }
 		local msgs = { string.format("%s 탐험 (%d일)", site.name, site.days) }
 		if ctx.rng() < 0.45 then
 			S.Cardbook.reward(state, "explore", msgs, ctx.rng)
@@ -265,11 +334,23 @@ return function(D, S)
 		local field = D.Cards.ById[cardId].field
 		local chance = math.min(0.95, 0.55 + D.Careers.discoverBonus(lv) + S.Perk.discoverBonus(state, field))
 		if ctx.rng() < chance then
-			grantCard(state, cardId, msgs, { method = "explore", siteId = site.id })
+			if grantCard(state, cardId, msgs, { method = "explore", siteId = site.id }) then
+				receipt.discovery = { id = cardId, name = D.Cards.ById[cardId].name }
+			end
 		else
 			table.insert(msgs, "이번에는 아무것도 찾지 못했다")
 			S.State.gainXp(state, "adventure", 5, msgs)
 		end
+		local after = state.careers.adventure
+		local xp = after.xp - beforeXp
+		for level = beforeLevel, after.level - 1 do xp += D.Careers.xpForNext(level) end
+		receipt.coins, receipt.fame, receipt.xp = math.max(0, state.coins - coinsBefore), math.max(0, state.fame - fameBefore), math.max(0, xp)
+		receipt.beforeLevel, receipt.beforeXp = beforeLevel, beforeXp
+		receipt.afterLevel, receipt.afterXp = after.level, after.xp
+		receipt.beforeNextXp, receipt.afterNextXp = D.Careers.xpForNext(beforeLevel), D.Careers.xpForNext(after.level)
+		receipt.maxLevel = D.Careers.MAX_LEVEL
+		state._fieldReward = { id = site.id, name = site.name, field = true, grade = 1, rewardCareer = "adventure", receipt = receipt,
+			ending = if receipt.discovery then "현장 발견 기록을 등록했어." else "탐험을 마쳤지만 새로운 발견은 없었어." }
 		return true, table.concat(msgs, "\n")
 	end
 
@@ -325,5 +406,5 @@ return function(D, S)
 		return true, table.concat(msgs, "\n")
 	end
 
-	return { handlers = handlers, grantCard = grantCard, grantVisitCards = grantVisitCards, methodOf = methodOf, pathOf = pathOf, rarityGuide = rarityGuide, cardBlockReason = cardBlockReason, siteBlockReason = siteBlockReason }
+	return { handlers = handlers, grantCard = grantCard, grantVisitCards = grantVisitCards, methodOf = methodOf, pathOf = pathOf, rarityGuide = rarityGuide, cardBlockReason = cardBlockReason, siteBlockReason = siteBlockReason, checkpointOf = checkpointOf }
 end

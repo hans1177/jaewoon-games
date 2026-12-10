@@ -12,6 +12,10 @@ local function check(name: string, ok: boolean)
 	end
 end
 check("무기가 8종 이상", #W.List >= 8)
+check("숙련 외형 단계는 기존 4·8단 경계", W.masteryVisualGrade(nil) == 1 and W.masteryVisualGrade(1) == 1
+	and W.masteryVisualGrade(3) == 1 and W.masteryVisualGrade(4) == 2 and W.masteryVisualGrade(7) == 2
+	and W.masteryVisualGrade(8) == 3 and W.masteryVisualGrade(10) == 3)
+check("숙련 외형 범위 제한", W.masteryVisualGrade(-1) == 1 and W.masteryVisualGrade(99) == 3)
 local ids: { [string]: boolean } = {}
 local dup = false
 for _, w in W.List do

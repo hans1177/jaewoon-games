@@ -186,9 +186,18 @@
         visible++;
         // 기존 물체의 실제 텍스처 밝기를 활용한다. 새 도형/재질을 임의 생성하지 않는다.
         const originalLuma=original[i]*.2126+original[i+1]*.7152+original[i+2]*.0722;
-        const toneShift=(originalLuma-paletteLuma[best])*detailRetention;
+        // 명암을 먼저 보존하고 색역을 넘는 채도만 줄인다. 채널별 클리핑은
+        // 밝은 금속·어두운 나무 등의 원본 명암과 색상 균형을 손상시킨다.
+        const baseLuma=paletteLuma[best];
+        const targetLuma=baseLuma+(originalLuma-baseLuma)*detailRetention;
+        const lower=baseLuma-Math.min(...color);
+        const upper=Math.max(...color)-baseLuma;
+        const chromaScale=Math.max(0,Math.min(1,
+          lower>0?targetLuma/lower:1,
+          upper>0?(255-targetLuma)/upper:1));
         for(let channel=0;channel<3;channel++){
-          result[i+channel]=Math.max(0,Math.min(255,Math.round(color[channel]+toneShift)));
+          result[i+channel]=Math.max(0,Math.min(255,Math.round(
+            targetLuma+(color[channel]-baseLuma)*chromaScale)));
           if(result[i+channel]!==original[i+channel])changes++;
         }
       }

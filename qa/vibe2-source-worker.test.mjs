@@ -948,12 +948,12 @@ import { createVibeContinuousQueue } from '../assets/vibe-continuous-queue.js';
 import { robloxDeterministicPresentationEligible } from '../tools/vibe2-source-worker.mjs';
 import { focusedDevelopmentGenerationBudget } from '../tools/vibe2-source-worker.mjs';
 
-test('three Roblox completion games receive longer source budgets without extending held platforms or unrelated work',()=>{
+test('owner focused Roblox completion game receives longer source budgets without extending held platforms or unrelated work',()=>{
   const policy=JSON.parse(fs.readFileSync('company-learning/platform-release-roadmap.json','utf8'));
   const focus=policy.developmentLifecycleMachine.focusedDevelopmentCaretakers;
-  assert.equal(focus.targetFocusedGames,3);
-  assert.equal(focus.maxFocusedGames,3);
-  assert.equal(new Set(focus.ownerFocusedGameIds).size,3);
+  assert.equal(focus.targetFocusedGames,1);
+  assert.equal(focus.maxFocusedGames,1);
+  assert.deepEqual(focus.ownerFocusedGameIds,['mare-essentia']);
   for(const gameId of focus.ownerFocusedGameIds){
     const development=focusedDevelopmentGenerationBudget({policy,order:{gameId,target:'roblox',department:'development'}});
     const graphics=focusedDevelopmentGenerationBudget({policy,order:{gameId,target:'roblox',department:'graphics'}});
@@ -1232,24 +1232,31 @@ test('asset Web first request bounds planner history while preserving binding an
   const prompt=buildPrompt(work,context,['game.js']);
   assert.ok(Buffer.byteLength(prompt)>6600000);
   const requests=[];
-  const server=http.createServer((req,res)=>{
-    let body='';req.on('data',chunk=>body+=chunk);req.on('end',()=>{
-      requests.push(JSON.parse(body));res.writeHead(503);res.end('fixture ends before model execution');
-    });
+  const keys=['GEMINI_API_KEY','VIBE2_GAME_SOURCE_PROVIDER','VIBE2_GEMINI_MODEL','VIBE2_GEMINI_BACKUP_MODEL','GROQ_API_KEY','OPENROUTER_API_KEY','VIBE2_EXTERNAL_FREE_ROTATION','VIBE2_GROQ_FREE_PLAN_VERIFIED','VIBE2_V4_OFFLINE_ONLY','VIBE2_ROBLOX_NO_MODEL_ONLY','VIBE2_V4_NO_EXTERNAL_API'];
+  const previous=Object.fromEntries(keys.map(key=>[key,process.env[key]]));
+  t.after(()=>{for(const [key,value] of Object.entries(previous)){if(value===undefined)delete process.env[key];else process.env[key]=value;}});
+  for(const key of keys)delete process.env[key];
+  process.env.GEMINI_API_KEY='test-key-not-real';
+  process.env.VIBE2_GAME_SOURCE_PROVIDER='GEMINI_API';
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    assert.match(String(url),/^https:\/\/generativelanguage\.googleapis\.com\//);
+    requests.push(JSON.parse(options.body));
+    // 인증·결제 차단은 다른 무료 모델이나 유료 호출로 우회하지 않아야 한다.
+    return {ok:false,status:403};
   });
-  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(11434,'127.0.0.1',resolve);});
-  t.after(()=>new Promise(resolve=>server.close(resolve)));
   await assert.rejects(generateCandidateWithRecovery({
     prompt,model:'qwen3:4b-instruct',target:'web',allowFullRewrite:false,responsibleFiles:['game.js'],sourceRootRelative:'web-games/demo'
-  }),/Ollama HTTP 503/);
+  }),/GEMINI_AUTH_OR_BILLING_BLOCKED_NO_LOCAL_FALLBACK:403/);
   assert.equal(requests.length,1);
   const sent=requests[0];
-  assert.ok(Buffer.byteLength(sent.prompt)<64000);
-  assert.ok(sent.options.num_ctx<=40960);
+  const sentPrompt=sent.contents[0].parts[0].text;
+  assert.ok(Buffer.byteLength(sentPrompt)<64000);
+  assert.ok(Number.isFinite(sent.generationConfig.maxOutputTokens));
+  assert.ok(sent.generationConfig.maxOutputTokens>0&&sent.generationConfig.maxOutputTokens<=16384);
   for(const expected of [source,'ACTUAL_HERO','actual-hero@assets/hero.glb','createHero(options)','HERO_GRADE','fakeBinaryForbidden','clipped-hand','current-source-hash','hitTiming']){
-    assert.ok(sent.prompt.includes(expected),'missing implementation input: '+expected);
+    assert.ok(sentPrompt.includes(expected),'missing implementation input: '+expected);
   }
-  assert.equal(sent.format,'json');
+  assert.match(sentPrompt,/Return JSON only/i);
   assert.equal(work.assetProduction.flowAssetLoadout.selections.length,1);
 });
 
@@ -1263,12 +1270,18 @@ test.afterEach(() => {
   else process.env.VIBE2_EXECUTION_LANE = inheritedExecutionLane;
 });
 
-function tempRoot() {
+function tempRoot({preserveOwnerFocus=false}={}) {
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'vibe2-source-worker-'));
   const policyPath=path.join(root,'company-learning','platform-release-roadmap.json');
   fs.mkdirSync(path.dirname(policyPath),{recursive:true});
-  // 격리 테스트도 최신 main의 실제 정책 바이트를 사용하며 임시 변경은 원본에 반영되지 않는다.
-  fs.copyFileSync(new URL('../company-learning/platform-release-roadmap.json',import.meta.url),policyPath);
+  const canonical=fs.readFileSync(new URL('../company-learning/platform-release-roadmap.json',import.meta.url),'utf8');
+  // 가상 게임의 소스·저장·권한 검사는 현재 게임 선택과 분리한다. 실제 운영 정책과 나머지 제한은 보존한다.
+  if(preserveOwnerFocus)fs.writeFileSync(policyPath,canonical);
+  else {
+    const policy=JSON.parse(canonical);
+    policy.developmentLifecycleMachine.focusedDevelopmentCaretakers.enabled=false;
+    fs.writeFileSync(policyPath,JSON.stringify(policy));
+  }
   return root;
 }
 test('photo teacher reaches actual image-byte observation and keeps inferred geometry unverified',async t=>{
@@ -1361,15 +1374,23 @@ test('asset teacher survives initial compaction and retries at the model request
   const work={target:'roblox',assetProductionLane:true,goal:'refine existing visual sway '+('detail '.repeat(20000)),selectedTask:{goal:'기존 머리의 지연 동작을 다듬어라.\n눈과 몸의 색은 바꾸지 마라.\n고개가 멈춘 뒤 작은 잔동작을 유지하라.',focus:'목표는 기존 개체의 동작이다. 다른 개체를 추가하지 마라.'},assetProduction:{decisions:[{type:'creature'}],styleBible:{styleFamily:'COZY'}}};
   const prompt=buildPrompt(work,{files:[{path:'init.luau',editable:true,content:source}]},['init.luau']);
   const requests=[];
-  const server=http.createServer((req,res)=>{
-    let body='';req.on('data',chunk=>body+=chunk);req.on('end',()=>{
-      const request=JSON.parse(body);requests.push(request);
-      const response=requests.length===1?{edits:[{path:'outside.luau',find:'local sway = 0.025',replace:'local sway = 0.035'}]}:request.format?.required?.includes('replace')?{replace:'local sway = 0.035'}:{edits:[{path:'init.luau',find:'local sway = 0.025',replace:'local sway = 0.035'}]};
-      res.end(JSON.stringify({response:JSON.stringify(response),done:true})+'\n');
-    });
+  const keys=['GEMINI_API_KEY','VIBE2_GAME_SOURCE_PROVIDER','VIBE2_GEMINI_MODEL','VIBE2_GEMINI_BACKUP_MODEL','GROQ_API_KEY','OPENROUTER_API_KEY','VIBE2_EXTERNAL_FREE_ROTATION','VIBE2_GROQ_FREE_PLAN_VERIFIED','VIBE2_V4_OFFLINE_ONLY','VIBE2_ROBLOX_NO_MODEL_ONLY','VIBE2_V4_NO_EXTERNAL_API'];
+  const previous=Object.fromEntries(keys.map(key=>[key,process.env[key]]));
+  t.after(()=>{for(const [key,value] of Object.entries(previous)){if(value===undefined)delete process.env[key];else process.env[key]=value;}});
+  for(const key of keys)delete process.env[key];
+  process.env.GEMINI_API_KEY='test-key-not-real';
+  process.env.VIBE2_GAME_SOURCE_PROVIDER='GEMINI_API';
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    assert.match(String(url),/^https:\/\/generativelanguage\.googleapis\.com\//);
+    const prompt=JSON.parse(options.body).contents[0].parts[0].text;
+    requests.push({prompt});
+    const response=requests.length===1
+      ?{edits:[{path:'outside.luau',find:'local sway = 0.025',replace:'local sway = 0.035'}]}
+      :prompt.includes('Return exactly one JSON object with exactly one key named "replace".')
+        ?{replace:'local sway = 0.035'}
+        :{edits:[{path:'init.luau',find:'local sway = 0.025',replace:'local sway = 0.035'}]};
+    return {ok:true,json:async()=>({candidates:[{content:{parts:[{text:JSON.stringify(response)}]}}]})};
   });
-  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(11434,'127.0.0.1',resolve);});
-  t.after(()=>new Promise(resolve=>server.close(resolve)));
   await generateCandidateWithRecovery({prompt,target:'roblox',responsibleFiles:['init.luau'],sourceRoot:root,sourceRootRelative:'roblox-games/demo',allowFullRewrite:false});
   assert.equal(requests.length,2);
   for(const request of requests){
@@ -1641,22 +1662,26 @@ test('single motion work unit retry keeps full JSON and rejects partial depth be
   assert.equal(result.candidateValidation.runtimeVerified,false);
 });
 function write(file, content) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, content, 'utf8'); }
-test('single motion generation sends a required nonempty patch schema through the real Ollama HTTP transport',async t=>{
+test('single motion generation sends the required patch schema through the approved free provider request',async t=>{
   const f=singleMotionFixture(t),requests=[];
-  const server=http.createServer((req,res)=>{
-    let body='';req.on('data',chunk=>{body+=chunk;});req.on('end',()=>{
-      requests.push(JSON.parse(body));
-      res.writeHead(200,{'content-type':'application/x-ndjson'});
-      res.end(JSON.stringify({response:JSON.stringify(f.candidate),done:true})+'\n');
-    });
+  // 실제 인증·유료 호출 없이 기존 무료 공급자 요청 함수와 후보 검증을 함께 실행한다.
+  const keys=['GEMINI_API_KEY','VIBE2_GAME_SOURCE_PROVIDER','VIBE2_GEMINI_MODEL','VIBE2_GEMINI_BACKUP_MODEL','GROQ_API_KEY','OPENROUTER_API_KEY','VIBE2_EXTERNAL_FREE_ROTATION','VIBE2_GROQ_FREE_PLAN_VERIFIED','VIBE2_V4_OFFLINE_ONLY','VIBE2_ROBLOX_NO_MODEL_ONLY','VIBE2_V4_NO_EXTERNAL_API'];
+  const previous=Object.fromEntries(keys.map(key=>[key,process.env[key]]));
+  t.after(()=>{for(const [key,value] of Object.entries(previous)){if(value===undefined)delete process.env[key];else process.env[key]=value;}});
+  for(const key of keys)delete process.env[key];
+  process.env.GEMINI_API_KEY='test-key-not-real';
+  process.env.VIBE2_GAME_SOURCE_PROVIDER='GEMINI_API';
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    requests.push({url:String(url),body:JSON.parse(options.body)});
+    return {ok:true,json:async()=>({candidates:[{content:{parts:[{text:JSON.stringify(f.candidate)}]}}]})};
   });
-  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(11434,'127.0.0.1',resolve);});
-  t.after(()=>new Promise(resolve=>server.close(resolve)));
   const prompt=buildPrompt({...f.order,target:'web'},{files:[{path:'motion.js',content:f.unit.sourceWindow}]},f.responsibleFiles);
   const result=await generateCandidateWithRecovery({prompt,model:'test-local-model',target:'web',sourceRoot:f.sourceRoot,sourceRootRelative:'web-games/demo',responsibleFiles:f.responsibleFiles,allowFullRewrite:false,singleMotionWorkUnit:true,candidateValidator(candidate){const check=evaluateSingleMotionWorkUnit({...f,candidate});if(!check.pass)throw new Error(check.reason);return check;}});
   assert.equal(requests.length,1);
-  assert.deepEqual(requests[0].format,singleMotionResponseSchema());
-  assert.equal(requests[0].think,false);
+  assert.match(requests[0].url,/^https:\/\/generativelanguage\.googleapis\.com\//);
+  const sentPrompt=requests[0].body.contents[0].parts[0].text;
+  assert.ok(sentPrompt.includes('Required response schema: '+JSON.stringify(singleMotionResponseSchema())));
+  assert.equal(requests[0].body.generationConfig.responseMimeType,'application/json');
   assert.equal(result.generation.completionMode,'JSON_SINGLE_MOTION');
   assert.equal(result.candidateValidation.runtimeVerified,false);
 });
@@ -9215,7 +9240,10 @@ test('localized asset repair evidence and identity locks survive compact model r
     evidence:{artifactHash:'capture-current',artifactRef:'captures/grip.webm'},
     recipe:{previousParameters:{gripOffset:.05,hornCount:1,skinColor:[.2,.3,.4]},editableParameters:['gripOffset'],lockedParameters:['hornCount'],identityAnchors:['ONE_HORN']},
     closed:false};
-  work.assetProduction={detailReview:{status:'LOCAL_REPAIR_REQUIRED',subjects:[{recipeId:'dokkaebi',sourceHash:'source-current'}],repairs:[repair],protectedSemantics:['GAMEPLAY_EVENTS','CLIP_DURATION']},
+  // 재시도 발췌 한도 및 최종 참고 자료 압축 기준을 넘는 실제 국소 수리 계약.
+  const repairs=Array.from({length:40},(_,i)=>({...structuredClone(repair),findingId:'grip-'+i,region:'rightGrip-'+i}));
+  assert.ok(Buffer.byteLength(JSON.stringify(repairs),'utf8')>16000);
+  work.assetProduction={detailReview:{status:'LOCAL_REPAIR_REQUIRED',subjects:[{recipeId:'dokkaebi',sourceHash:'source-current'}],repairs,protectedSemantics:['GAMEPLAY_EVENTS','CLIP_DURATION']},
     motionContinuityAudit:{verdict:'FAIL',clipId:'swing',sourceHash:'source-current',violations:[{kind:'maxAttachmentOffset',region:'rightGrip',frameRange:[9,12],normalizedTimeRange:[.3,.4]}],runtimeVerified:false}};
   write(path.join(cwd,'.vibe2/work-order.json'),JSON.stringify(work));
   const server=http.createServer((req,res)=>{
@@ -9233,7 +9261,8 @@ test('localized asset repair evidence and identity locks survive compact model r
   const blocks=requests.map(request=>request.prompt.match(/\[ASSET DETAIL REPAIR BEGIN\]\n([^\n]+)\n[\s\S]*?\[ASSET DETAIL REPAIR END\]/));
   for(const [index,block] of blocks.entries()){
     assert.ok(block,'missing repair contract on attempt '+index);
-    assert.deepEqual(JSON.parse(block[1]).repairs,[repair]);
+    assert.deepEqual(JSON.parse(block[1]).repairs,repairs);
+    assert.deepEqual(JSON.parse(block[1]).protectedSemantics,['GAMEPLAY_EVENTS','CLIP_DURATION']);
     assert.deepEqual(JSON.parse(block[1]).motionAudit,work.assetProduction.motionContinuityAudit);
     assert.equal(block[0],blocks[0][0]);
     assert.match(block[0],/Re-measure and recapture/);
@@ -9582,6 +9611,8 @@ test('large JSON prompts compact at 36KB and retry-only observation blocks stay 
   assert.match(workerSource,/const RETRY_OBSERVATION_CHUNK_BYTES=1600;/);
   assert.match(workerSource,/retry\?boundedLargeExcerpt\(block,RETRY_OBSERVATION_CHUNK_BYTES\)\.content:block/);
   assert.match(workerSource,/VIBE2_RETRY_OBSERVATION_COMPACTED/);
+  assert.match(workerSource,/const retryBlock=\[[^\n]+?'ASSET DETAIL REPAIR'[^\n]+?\.includes\(label\)/);
+  assert.doesNotMatch(workerSource,/for\(const label of \['ASSET IMPLEMENTATION CONTRACT','IMAGE ASSET OBSERVATION','ASSET DETAIL REPAIR'/);
 });
 
 test('oversized initial compaction falls back to exact responsible files instead of growing the prompt',()=>{
@@ -9762,8 +9793,12 @@ test('Roblox focused context keeps complete boundary lines and separates the sol
 });
 
 test('owner direct source is protected even when a stale work order claims another game',async()=>{
-  const root=tempRoot();
+  const root=tempRoot({preserveOwnerFocus:true});
   try{
+    // 실제 최신 정책은 가상 게임의 실행을 차단해야 하며 격리 설정이 운영 권한을 열지 않는다.
+    assert.throws(()=>assertOwnerDevelopmentAvailable({cwd:root,order:{gameId:'demo',target:'roblox',source:{root:'roblox-games/demo'}}}),/OWNER_DIRECT_DEVELOPMENT_HELD:demo/);
+    assert.doesNotThrow(()=>assertOwnerDevelopmentAvailable({cwd:root,order:{gameId:'mare-essentia',target:'roblox',source:{root:'roblox-games/mare-essentia'}}}));
+    assert.equal(fs.existsSync(path.join(root,'.vibe2/candidates')),false);
     write(path.join(root,'company-learning/platform-release-roadmap.json'),JSON.stringify({ownerCanonicalRules:{ownerExclusiveDevelopment:{status:'ACTIVE',gameIds:['owner-game']}}}));
     write(path.join(root,'order.json'),JSON.stringify({run:true,workMode:'source-change-candidate',workerPolicy:{directMainWrite:false},target:'roblox',gameId:'other',source:{root:'roblox-games/owner-game'}}));
     await assert.rejects(runVibe2SourceWorker({cwd:root,workOrderFile:'order.json'}),/OWNER_DIRECT_DEVELOPMENT_HELD:owner-game/);
@@ -10302,7 +10337,8 @@ test('independent authoring key checks occur only at the actual optional model r
   assert.match(workflow,/VIBE2_ACTIVE_SOURCE_PROVIDER=VIBE_FIRST_OPTIONAL_GEMINI/);
   const worker=fs.readFileSync('tools/vibe2-source-worker.mjs','utf8');
   assert.ok(worker.indexOf('if(webInput){')<worker.indexOf('generated=await generateCandidateWithRecovery({prompt',worker.indexOf('if(webInput){')));
-  assert.match(worker,/if\(!key\)throw Object.assign\(new Error\('GEMINI_API_KEY_MISSING_NO_LOCAL_FALLBACK'/);
+  assert.match(worker,/if\(!key&&!eligible\.expertCandidates\.some\(row=>row\.available\)\)\s*throw Object.assign\(new Error\('GEMINI_API_KEY_MISSING_NO_LOCAL_FALLBACK'/);
+  assert.match(worker,/const eligible=selectVibe59FreeExperts\(/);
 });
 
 
@@ -11210,3 +11246,59 @@ test('Vibe5.9 captures validator exception subcodes safely',t=>{
     assert.equal(result.deterministicSelection.runtimeVerified,false);
   }
 });
+
+
+// [전체 플랫폼] 기존 source/test 예약 범위 안에서만 동일 후보에 두 파일을 요구한다.
+test('source and QA atomic pairing recognizes game-local regression tests without expanding scope',async()=>{
+  const {synchronizedQaPairScope}=await import('../tools/vibe2-source-worker.mjs');
+  for(const [target,source,regression] of [
+    ['roblox','src/Shared/Foo.luau','tests/foo.test.luau'],
+    ['web','game.js','tests/game.test.mjs'],
+    ['unity','Assets/Scripts/Game.cs','Assets/Tests/GameTests.cs'],
+    ['system','tools/engine.mjs','qa/engine.test.mjs']
+  ]){
+    const scope=synchronizedQaPairScope({target,responsibleFiles:[source,regression]});
+    assert.equal(scope.required,true);assert.deepEqual(scope.source,[source]);assert.deepEqual(scope.tests,[regression]);assert.equal(scope.scopeExpanded,false);
+    assert.equal(synchronizedQaPairScope({target,responsibleFiles:[source]}).required,false);
+    assert.equal(synchronizedQaPairScope({target,responsibleFiles:[source,regression],bootstrap:true}).required,false);
+  }
+});
+
+test('runtime model-call gate rejects billing and offline bypass, permits approved local fallback on free quota exhaustion',async t=>{
+  const keys=['GEMINI_API_KEY','GROQ_API_KEY','OPENROUTER_API_KEY','VIBE2_EXTERNAL_FREE_ROTATION',
+    'VIBE2_GROQ_FREE_PLAN_VERIFIED','VIBE2_GAME_SOURCE_PROVIDER','VIBE2_GEMINI_MODEL','VIBE2_GEMINI_BACKUP_MODEL',
+    'VIBE2_V4_OFFLINE_ONLY','VIBE2_ROBLOX_NO_MODEL_ONLY','VIBE2_V4_NO_EXTERNAL_API',
+    'VIBE2_LOCAL_AI_OWNER_APPROVED','VIBE2_LOCAL_MODEL_ID','VIBE2_LOCAL_OLLAMA_PORT','VIBE2_FREE_AI_COOLDOWN_FILE'];
+  const previous=Object.fromEntries(keys.map(key=>[key,process.env[key]]));
+  t.after(()=>{for(const [key,value] of Object.entries(previous)){if(value===undefined)delete process.env[key];else process.env[key]=value;}});
+  for(const key of keys)delete process.env[key];
+  Object.assign(process.env,{OPENROUTER_API_KEY:'fixture-not-real',VIBE2_EXTERNAL_FREE_ROTATION:'YES',
+    VIBE2_GAME_SOURCE_PROVIDER:'GEMINI_API',VIBE2_LOCAL_MODEL_ID:'qwen3:1.7b',VIBE2_LOCAL_AI_OWNER_APPROVED:'true'});
+  let calls=0,remote=0,status=403;
+  const server=http.createServer((req,res)=>{
+    let body='';req.on('data',chunk=>body+=chunk);req.on('end',()=>{
+      calls++;assert.equal(req.url,'/api/generate');assert.equal(JSON.parse(body).model,'qwen3:1.7b');
+      res.end(JSON.stringify({response:'{"edits":[]}',done:true}));
+    });
+  });
+  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
+  t.after(()=>new Promise(resolve=>server.close(resolve)));
+  process.env.VIBE2_LOCAL_OLLAMA_PORT=String(server.address().port);
+  t.mock.method(globalThis,'fetch',async url=>{
+    assert.match(String(url),/^https:\/\/openrouter\.ai\//);remote++;
+    return {ok:false,status};
+  });
+  await assert.rejects(requestLocalModel('fixture'),/OPENROUTER_AUTH_OR_BILLING_BLOCKED/);
+  assert.equal(calls,0);
+  process.env.VIBE2_V4_OFFLINE_ONLY='true';
+  await assert.rejects(requestLocalModel('fixture'),/VIBE59_OFFLINE_SOURCE_MODEL_CALL_FORBIDDEN/);
+  assert.equal(remote,1);delete process.env.VIBE2_V4_OFFLINE_ONLY;
+  status=429;
+  process.env.VIBE2_LOCAL_AI_OWNER_APPROVED='false';
+  await assert.rejects(requestLocalModel('fixture'),/GEMINI_FREE_TWO_MODEL_POOL_UNAVAILABLE_NO_LOCAL_FALLBACK/);
+  assert.equal(calls,0);
+  process.env.VIBE2_LOCAL_AI_OWNER_APPROVED='true';
+  assert.equal(await requestLocalModel('fixture'),'{"edits":[]}');
+  assert.equal(calls,1);assert.equal(remote,2);
+});
+

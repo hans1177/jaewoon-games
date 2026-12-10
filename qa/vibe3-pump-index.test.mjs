@@ -117,3 +117,32 @@ assert.match(ingestWorkflow,/git push --force-with-lease=/);
 assert(!ingestWorkflow.includes('gh pr create'));
 assert((localTrainingWorkflow.match(/ref:\s*vibe2-learning-runtime/g)||[]).length>=2);
 console.log('PASS Vibe3 Pump verified RAG including Web portable context without Roblox evidence transfer');
+
+ // [회귀] 작업 분류·게임 이름만 같은 무관한 성공 사례와 실패 경고를 추천하지 않는다.
+const scopedIndex=buildVibeVerifiedMemoryIndex({
+ trainingSamples:[
+  {...ordinary,sampleId:'unrelated-same-project',instruction:'ocean weather',output:'wind simulation'},
+  {...ordinary,sampleId:'relevant-cross-project',project:'game-b',instruction:'inventory transaction atomicity',output:'checked atomic transaction'},
+  {...ordinary,sampleId:'exact-responsible-path',instruction:'capacity bounds',output:'checked bounds',sourcePaths:['server/inventory.luau']}
+ ],
+ failures:[
+  {id:'irrelevant-warning',taskType:'bugfix',project:'game-a',failure:'wind drift'},
+  {id:'relevant-warning',taskType:'coding',project:'game-b',failure:'inventory transaction duplicate grant'}
+ ],
+ trajectories:[{...trajectory,trajectoryId:'trajectory-scoped',request:'ambient lighting',
+  metadata:{taskType:'bugfix',project:'game-a',sourcePaths:['server/inventory.luau']},
+  candidates:[{id:'path-warning',eligible:false,failure:'arbitrary failure'}]}]
+});
+const scoped=retrieveVibeVerifiedPatterns({index:scopedIndex,request:'inventory transaction',taskType:'bugfix',project:'game-a',sourcePaths:['server/inventory.luau'],topKSuccess:10,topKFailure:10});
+assert(scoped.successes.some(x=>x.entry.id==='relevant-cross-project'));
+assert(scoped.successes.some(x=>x.entry.id==='exact-responsible-path'));
+assert(!scoped.successes.some(x=>x.entry.id==='unrelated-same-project'));
+assert(scoped.failureWarnings.some(x=>x.entry.id==='relevant-warning'));
+assert(scoped.failureWarnings.some(x=>x.entry.id==='path-warning'));
+assert(!scoped.failureWarnings.some(x=>x.entry.id==='irrelevant-warning'));
+assert(scoped.failureWarnings.every(x=>x.entry.positiveTrainingAllowed===false));
+const unrelated=retrieveVibeVerifiedPatterns({index:scopedIndex,request:'volcano eruption',taskType:'bugfix',project:'game-a'});
+assert.equal(unrelated.successes.length,0);
+assert.equal(unrelated.failureWarnings.length,0);
+assert.equal(scoped.authority,'retrieval-context-only');
+console.log('PASS Vibe3 relevant learning retrieval and source-bound failure warning regression');

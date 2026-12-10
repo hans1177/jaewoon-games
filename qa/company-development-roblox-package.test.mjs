@@ -1003,7 +1003,8 @@ test('native registration stays behind current contract identity and exact publi
   assert.match(workflow,/--native-creature-repair="\$NATIVE_CREATURE_REPAIR"/);
   const release=fs.readFileSync('.github/workflows/company-development-roblox-release-promotion.yml','utf8');
   const start=release.indexOf("          if(sourceRoot==='roblox-games/fantasy-survival'&&gameCode.includes");
-  const end=release.indexOf('          const assetIds=[...new Set(selected)];',start);
+  // 공용/게임별 등록 장부 권한 검사는 별도 회귀에서 검증한다. 여기서는 기존 마력숲 모델 블록만 실행한다.
+  const end=release.indexOf('          const gameRegistryPath=',start);
   assert.ok(start>0&&end>start);
   const block=release.slice(start,end);
   const manifestBytes=fs.readFileSync('roblox-games/fantasy-survival/native-assets.json');

@@ -154,6 +154,29 @@ export function buildVerifiedTrainingSample({ evidence, patch, sourceRevision, i
   // [검증된 자가학습] 승인된 CI 증거에 실제 소스 변경·보안 스캔이 결속될 때만 전략을 보존한다.
   // 누락되거나 불일치하면 기존 학습 샘플은 유지하되 전략 증거는 기록하지 않는다.
   const laboratory=evidence.codeLaboratory;
+  const proof=laboratory?.proof;
+  const security=evidence.securityScan;
+  const platform=clean(evidence.sourcePath).startsWith('web-games/')?'WEB':
+    clean(evidence.sourcePath).startsWith('roblox-games/')?'ROBLOX':'';
+  const evidenceId=clean(laboratory?.evidenceId),securityEvidenceId=clean(laboratory?.securityEvidenceId);
+  const domain=upper(laboratory?.domain),gameId=clean(evidence.gameId);
+  // [실행 학습] 원본 실행 증거에 들어 있는 필드만 정규화한다. 정적 검사를 실제 플레이로 승격하지 않는다.
+  const completeLaboratory=Boolean(laboratory&&proof&&platform&&/^[a-f0-9]{40}$/i.test(revision)&&
+    clean(laboratory.gameId)===gameId&&gameId&&upper(laboratory.platform)===platform&&
+    /^[A-Z][A-Z0-9_]{0,79}$/.test(domain)&&
+    /^[A-Za-z0-9._:-]{1,160}$/.test(evidenceId)&&/^[A-Za-z0-9._:-]{1,160}$/.test(securityEvidenceId)&&
+    securityEvidenceId===clean(security?.evidenceId)&&
+    laboratory.outcome==='PASS'&&laboratory.gameSourceChanged===true&&laboratory.actualGamePlaytest===true&&
+    laboratory.saveAndBalancePreserved===true&&laboratory.playtestSourceRevision===revision&&
+    Number.isSafeInteger(laboratory.playtestRunId)&&laboratory.playtestRunId>0&&
+    Number.isInteger(laboratory.heldOutCases)&&laboratory.heldOutCases>=2&&laboratory.regressionCount===0&&
+    ['independentQa','regression','runtime','security'].every(key=>laboratory[key]==='PASS'&&proof[key]==='PASS')&&
+    proof.evidenceId===evidenceId&&proof.sourceRevision===revision&&proof.securityEvidenceId===securityEvidenceId&&
+    proof.playtestRunId===laboratory.playtestRunId&&proof.actualPlatformRuntime===true&&
+    proof.actualGamePlaytest===true&&proof.gameSourceChanged===true&&
+    proof.stale!==true&&proof.flaky!==true&&laboratory.stale!==true&&laboratory.flaky!==true&&
+    evidence.replayEvidence?.some(row=>row.sourceRevision===revision&&row.actualPlatformRuntime===true&&
+      row.independentQaPass===true&&row.expectedObservationMet===true&&row.gameplaySemanticsPreserved===true));
   const strategyProof=laboratory&&
     ['lean','balanced','deep'].includes(clean(laboratory.strategy))&&
     laboratory.sourceChanged===true&&laboratory.modelUsed===false&&
@@ -163,7 +186,17 @@ export function buildVerifiedTrainingSample({ evidence, patch, sourceRevision, i
     Array.isArray(evidence.changedFiles)&&evidence.changedFiles.length>0&&
     clean(evidence?.sourcePath)&&
     evidence.changedFiles.some(file=>clean(file).startsWith(clean(evidence.sourcePath).replace(/\/+$/,'')+'/'))
-    ?{strategy:clean(laboratory.strategy),sourceChanged:true,modelUsed:false}:null;
+    ?{strategy:clean(laboratory.strategy),sourceChanged:true,modelUsed:false,
+      ...(completeLaboratory?{evidenceId,securityEvidenceId,platform,gameId,domain,sourceRevision:revision,
+        outcome:laboratory.outcome,gameSourceChanged:laboratory.gameSourceChanged,
+        actualGamePlaytest:laboratory.actualGamePlaytest,saveAndBalancePreserved:laboratory.saveAndBalancePreserved,
+        playtestSourceRevision:laboratory.playtestSourceRevision,playtestRunId:laboratory.playtestRunId,
+        heldOutCases:laboratory.heldOutCases,regressionCount:laboratory.regressionCount,
+        independentQa:proof.independentQa,regression:proof.regression,runtime:proof.runtime,security:proof.security,
+        proof:{evidenceId,sourceRevision:revision,securityEvidenceId,playtestRunId:proof.playtestRunId,
+          independentQa:proof.independentQa,regression:proof.regression,runtime:proof.runtime,security:proof.security,
+          actualPlatformRuntime:proof.actualPlatformRuntime,actualGamePlaytest:proof.actualGamePlaytest,
+          gameSourceChanged:proof.gameSourceChanged}}:{})}:null;
   return {
     version: TRAINING_SAMPLE_VERSION, instruction, input: buildInput(evidence), output: buildOutput(evidence, verifiedPatch),
     taskType: resolvedTaskType, difficulty: inferDifficulty(evidence, resolvedTaskType), lifecycle: 'active', sourceKind: 'vibe2',

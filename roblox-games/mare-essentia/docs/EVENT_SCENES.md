@@ -1,7 +1,25 @@
 # 이벤트씬·사건 원화 지시서 (2026-11-28 오너 지시, 모두 필독)
 
+> **신규·재제작 원화 필수 프롬프트:** 여성 가슴골 노출 금지. 시대에 맞는 불투명 복식으로 가리고 나체·속옷 노출·선정적 자세 및 구도 없이 묘사한다. `ASSET_MANAGEMENT.md`의 신규 원화 제재 예방 기준을 따른다. 기존 원화의 추가 검사·교체 금지. 전투·검술·총격·해전·전쟁은 비잔혹한 역사 회화로 표현하며, 사실적인 혈흔·피 분출·신체 절단·장기 노출·고문·잔혹한 처형 묘사는 금지한다. 무기 충돌·불꽃·먼지·연기·폭발 등 비혈흔 연출로 역동성을 유지한다.
+
+> **인물 사실 묘사 공통 필수 규칙 (2026-11-28 오너 지시):** 인물이 등장할 때 미남·미녀로 획일화하거나 미화하지 않는다. 나이·직업·생활환경에 맞는 얼굴형, 체형, 피부 결, 주름, 비대칭, 머리와 손, 자연스러운 표정과 자세를 사실적으로 묘사한다. 현대 모델 같은 외모·보정 피부·과장된 미형·문화권 고정관념을 피하고 인물마다 개성을 살린다. 기존 역사 고증·회화 화풍·실존 인물 얼굴 제한을 지키며 인물이 없는 소재에는 사람을 억지로 추가하지 않는다.
+
 > 드롭박스 올리는 곳: `/Vibe2Transfer/inbox/CardArt/event_<id>.jpg` — 이름만 맞추면 자동 검사 → 등록 → 게임이 자동 연결(`H.eventArtFor`).
-> **256색 금지**(풀컬러 RGB, `ASSET_MANAGEMENT.md` 1절). 가로 16:9, 1920×1080 이상 권장, jpg.
+> **256색 금지**(풀컬러 RGB, `ASSET_MANAGEMENT.md` 1절). 가로 16:9, 최소 1920×1080, 고품질 JPG(아래 2026-12-04 전량 재제작 기준).
+
+## 2026-12-04 오너 지시 — 이벤트씬 원화 전량 재제작 (97장)
+
+**기존 원화가 고해상도라도 예외 없이 전부 새 원화로 다시 제작한다.** 기존 78장 교체 + 아직 미등록 19장 신규 제작 = 97장. 이전의 저화질만 선별 교체하는 방식은 종료한다. 카드배틀 세로 원화, 지식카드, 메뉴 배너, 3D 자산은 이번 범위 밖이다. 기존 자산은 새 원화의 등록과 실제 표시 확인 전까지 보존한다.
+
+- 제작 원본: 독립적인 가로 16:9 한 장, 최소 1920×1080, 권장 2560×1440 또는 3840×2160(기존 4096px 상한 준수), 24비트 RGB 풀컬러, 고품질 JPG 92 이상, 10MB 이하. 원본 PNG를 별도 보존할 수 있으나 기존 등록 파일명은 JPG 그대로 유지한다.
+- 384×384 그림 확대, 인덱스 색, 감색, 인위적인 선명도 보정만으로 재제작 처리, 여러 그림을 한 시트로 만든 뒤 자르기, 같은 그림 색상만 변경한 복제 금지. 기존 1920×1080 원화도 새 구도로 독립 제작한다.
+- 전체 화풍은 1500~1800년 항해 시대의 고급 역사 회화·유화풍. 사건별 지역·복식·배·건축·기후·시대의 개성을 살린다. 전경·중경·원경, 자연스러운 원근·빛·그림자·재질, 사건이 즉시 읽히는 중심 구도. 유적은 해당 시대/지역의 실제 형상, 해도는 해당 지역 지리와 시대 고증을 지킨다. 실존 인물 얼굴 모사·현대 물건·글자·로고·워터마크·UI·카드 테두리 금지.
+- 가로폰 전체 화면과 역사 사건 창의 잘림을 고려하여 주요 피사체는 중앙 안전 영역에, 아래 1/3은 자막 여백으로 둔다. 타이틀·해도는 해당 기능의 여백과 가독성을 우선한다. 재해는 차갑고 극적인 색감, 행운은 따뜻한 색감. 과도한 어둠·채도·뿌연 안개·흐림·번짐·같은 구도 반복 금지.
+- 로블록스 플랫폼의 실제 표시 크기·압축에 맞춰 원본을 보관하고, 축소된 런타임 이미지도 선명한지 확인한다. 원본 해상도만으로 실기 화질 합격 판정하지 않는다.
+- 우선순위: ① 384픽셀 등 저해상도 사건과 타이틀 ② 나머지 세계·역사 사건 및 미등록 전용 사건 ③ 불가사의·해도. 모든 97장이 완료 대상이며 순서만 다르다.
+- 기존 파일명 및 카드 키, `H.eventArtFor`, `WonderScenes.luau`, 기존 자동 인입·등록·배포 경로 유지. `/Vibe2Transfer/inbox/CardArt/event_<id>.jpg`에 실제 파일을 넣고 중복·규격·출처·해시를 확인한다. 기존 승인 원본과 ID는 검수된 새 자산으로 교체되기 전 삭제하지 않는다. 같은 키의 신규 ID·권한·게임 연결을 기존 장부에서 확인하고, 새 ID가 이전 원화로 표시되지 않는지 실촬영한다.
+- 각 파일별로 원화 실물, 픽셀 크기, 색상 형식, SHA-256, 기존 원본과 다른 신규 해시, 드롭박스 입고, 등록 ID·권한, 모바일 실제 화면 전후 사진을 확인한다. 제작·입고·등록·실기 검수·배포를 분리 기록하며 하나라도 증거 없으면 완료가 아니다. 새 파이프라인이나 유료 경로는 만들지 않는다.
+- 기준 장부: main `80ced10f382899ec0341f5d4e08cd78fd1245cc5`의 `assets-registered.json`. 기존 78개 등록 키 + 아래 19개 미등록 키의 합집합 97개. 아래 표의 상태는 지시 시점의 제작 대기이며 실제 파일 제작/입고/교체를 주장하지 않는다. 후속 작업은 최신 main과 대조하여 항목을 갱신하되 최초 전량 재제작 대상은 누락하지 않는다.
 
 ## 어디에 나오나
 
@@ -18,48 +36,116 @@
 - 1500~1800년 고증. 글자·로고·워터마크·UI 넣지 않기. 아래 1/3은 글자가 얹히니 너무 복잡하지 않게.
 - 재해는 어둡고 차가운 빛, 행운은 따뜻한 금빛(게임이 색을 살짝 덧씌움).
 
-## 아직 없는 세계 사건 원화 (33장) — 만들면 바로 자동 연결
+## 기존 요청 세계 사건 원화 33장 (14장 재제작 + 19장 신규)
 
-| 파일 | 종류 | 제목 | 장면 설명 |
-|---|---|---|---|
-| `CardArt/event_yellow_fever.jpg` | 재해 · 전염병 | 황열병 | 더운 바다의 항구마다 열병이 번져 선원들이 쓰러진다. |
-| `CardArt/event_smallpox.jpg` | 재해 · 전염병 | 천연두 | 마을마다 두창이 돌아 장터가 닫힌다. 접종 이야기가 오간다. |
-| `CardArt/event_scurvy.jpg` | 재해 · 전염병 | 긴 항해의 괴혈병 | 오래 바다에 머문 선원들이 잇몸이 붓고 쓰러진다. 신선한 과일이 금값이다. |
-| `CardArt/event_blockade.jpg` | 재해 · 전쟁 | 해상 봉쇄 | 교전국 함대가 항구를 막았다. 몰래 뚫는 배만 돈을 번다. |
-| `CardArt/event_embargo.jpg` | 재해 · 정치 | 통상 금지령 | 왕실이 외국 배의 입항을 막았다. 관세 장벽에 상인들이 한숨짓는다. |
-| `CardArt/event_uprising.jpg` | 재해 · 정치 | 민중 봉기 | 세금에 성난 사람들이 항구 관청을 점거했다. |
-| `CardArt/event_regime_change.jpg` | 재해 · 정치 | 왕위 교체 | 새 왕이 오르자 옛 특허장이 휴지가 되었다. 상인들은 새 줄을 찾는다. |
-| `CardArt/event_bank_crash.jpg` | 재해 · 경제 | 투기 거품 붕괴 | 한창 오르던 투기 열풍이 꺼지고 장부가 무너졌다. |
-| `CardArt/event_mutiny.jpg` | 재해 · 사고 | 선원 반란 | 월급이 밀려 선원들이 항구에서 등을 돌렸다. |
-| `CardArt/event_sunk_cargo.jpg` | 재해 · 사고 | 에서 침몰한 화물선 | 큰 화물선이 암초에 걸려 가라앉았다. 시장에 물건이 줄어든다. |
-| `CardArt/event_gold_rush.jpg` | 행운 · 발견 | 새 금광 | 산골짜기에서 사금이 발견되었다는 소문이 퍼졌다. |
-| `CardArt/event_silver_fleet.jpg` | 행운 · 교역 | 은 함대 도착 | 은을 가득 실은 배가 들어와 장터가 활기를 띤다. |
-| `CardArt/event_royal_patron.jpg` | 행운 · 후원 | 왕실 후원 | 왕실이 항구의 상인과 학자를 후원하겠다고 선언했다. |
-| `CardArt/event_peace_treaty.jpg` | 행운 · 정치 | 평화 조약 | 오랜 전쟁이 끝나 항로가 다시 열렸다. 쌓여 있던 물건이 한꺼번에 풀린다. |
-| `CardArt/event_scholars_arrive.jpg` | 행운 · 학문 | 학자들의 방문 | 이름난 학자들이 항구에 내려 강연을 연다. 도시가 지식에 들뜬다. |
-| `CardArt/event_fx_edo_fire.jpg` | 재해 · 실제 재해 | 에도 메이레키 대화재 | 사흘 동안 번진 불이 에도 성과 시가지 대부분을 태웠다. 재건에 쓸 목재가 날개 돋친 듯 팔린다. |
-| `CardArt/event_fx_port_royal.jpg` | 재해 · 실제 재해 | 포트로열 대지진 | 카리브 해적의 수도라 불리던 포트로열이 지진으로 바닷속에 가라앉았다. 킹스턴에 새 항구가 세워진다. |
-| `CardArt/event_fx_fuji.jpg` | 재해 · 실제 재해 | 후지산 호에이 분화 | 후지산이 폭발해 에도에 화산재가 눈처럼 내렸다. 논밭이 덮이고 쌀 값이 오른다. |
-| `CardArt/event_fx_marseille_plague.jpg` | 재해 · 실제 재해 | 마르세유 대역병 | 레반트에서 온 상선 한 척이 역병을 옮겼다. 항구가 봉쇄되고 지중해 교역이 흔들린다. |
-| `CardArt/event_fx_calcutta_cyclone.jpg` | 재해 · 실제 재해 | 캘커타 대형 사이클론 | 벵골 만을 덮친 폭풍이 갠지스 하구의 배 수십 척을 부쉈다. |
-| `CardArt/event_fx_irish_famine.jpg` | 재해 · 실제 재해 | 아일랜드의 혹한과 대기근 | 혹독한 겨울과 흉작이 이어져 아일랜드가 굶주린다. 곡식과 소금 절임이 귀하다. |
-| `CardArt/event_fx_bengal_famine.jpg` | 재해 · 실제 재해 | 벵골 대기근 | 몬순이 실패하고 세금이 겹쳐 벵골의 곡창지대가 굶주렸다. 쌀 값이 폭등한다. |
-| `CardArt/event_fx_great_hurricane.jpg` | 재해 · 실제 재해 | 1780년의 대허리케인 | 카리브 해를 휩쓸어 수만 명의 목숨을 앗아간 가장 치명적인 대서양 허리케인. 설탕 섬이 폐허가 되었다. |
-| `CardArt/event_fx_calabria_quake.jpg` | 재해 · 실제 재해 | 칼라브리아 대지진 | 시칠리아 해협을 따라 연이어 지진이 일어나 메시나와 해안 마을이 무너졌다. |
-| `CardArt/event_fx_mocha_boom.jpg` | 행운 · 실제 호재 | 모카 커피 붐 | 예멘 모카 항에 유럽 상선이 줄을 잇는다. 아라비아 커피가 한꺼번에 풀린다. |
-| `CardArt/event_fx_nystad.jpg` | 행운 · 실제 호재 | 니스타드 조약 | 대북방 전쟁이 끝나고 발트 해 항로가 열린다. 러시아의 목재와 모피가 쏟아져 나온다. |
-| `CardArt/event_fx_diamantina.jpg` | 행운 · 실제 호재 | 브라질 다이아몬드 발견 | 미나스 제라이스에서 다이아몬드가 발견되었다. 리우 항구에 보석 상인이 몰려든다. |
-| `CardArt/event_fx_huaynaputina.jpg` | 재해 · 실제 재해 | 와이나푸티나 화산 폭발 | 페루 남부에서 남미 역사상 가장 큰 화산이 터졌다. 재가 하늘을 덮어 이듬해 세계 곳곳의 날씨가 어긋났다. |
-| `CardArt/event_fx_venice_plague.jpg` | 재해 · 실제 재해 | 1630년 베네치아 역병 | 밀라노에서 번진 역병이 베네치아까지 닿아 도시 사람 셋 중 하나가 목숨을 잃었다. 도시는 구원을 빌며 살루테 성당을 세운다. |
-| `CardArt/event_fx_vesuvius.jpg` | 재해 · 실제 재해 | 1631년 베수비오 분화 | 오래 잠잠하던 베수비오 화산이 폭발해 나폴리 일대 마을이 용암과 화산재에 묻혔다. |
-| `CardArt/event_fx_chile_quake.jpg` | 재해 · 실제 재해 | 1647년 칠레 대지진 | 산티아고를 무너뜨린 대지진의 여파가 해안 항구까지 닿았다. 부두와 창고가 갈라졌다. |
-| `CardArt/event_fx_bank_amsterdam.jpg` | 행운 · 실제 호재 | 암스테르담 은행 설립 | 시 당국이 세운 은행이 각지의 어지러운 동전을 믿을 만한 예금으로 바꿔 준다. 상인들이 몰려든다. |
-| `CardArt/event_fx_madras_founded.jpg` | 행운 · 실제 호재 | 마드라스 요새 건설 | 영국 동인도회사가 코로만델 해안에 성조지 요새를 세운다. 면직물 공방과의 거래가 열린다. |
+| 파일 | 종류 | 제목 | 장면 설명 | 제작 상태 |
+|---|---|---|---|---|
+| `CardArt/event_yellow_fever.jpg` | 재해 · 전염병 | 황열병 | 더운 바다의 항구마다 열병이 번져 선원들이 쓰러진다. | 재제작 대기 |
+| `CardArt/event_smallpox.jpg` | 재해 · 전염병 | 천연두 | 마을마다 두창이 돌아 장터가 닫힌다. 접종 이야기가 오간다. | 재제작 대기 |
+| `CardArt/event_scurvy.jpg` | 재해 · 전염병 | 긴 항해의 괴혈병 | 오래 바다에 머문 선원들이 잇몸이 붓고 쓰러진다. 신선한 과일이 금값이다. | 재제작 대기 |
+| `CardArt/event_blockade.jpg` | 재해 · 전쟁 | 해상 봉쇄 | 교전국 함대가 항구를 막았다. 몰래 뚫는 배만 돈을 번다. | 재제작 대기 |
+| `CardArt/event_embargo.jpg` | 재해 · 정치 | 통상 금지령 | 왕실이 외국 배의 입항을 막았다. 관세 장벽에 상인들이 한숨짓는다. | 재제작 대기 |
+| `CardArt/event_uprising.jpg` | 재해 · 정치 | 민중 봉기 | 세금에 성난 사람들이 항구 관청을 점거했다. | 재제작 대기 |
+| `CardArt/event_regime_change.jpg` | 재해 · 정치 | 왕위 교체 | 새 왕이 오르자 옛 특허장이 휴지가 되었다. 상인들은 새 줄을 찾는다. | 재제작 대기 |
+| `CardArt/event_bank_crash.jpg` | 재해 · 경제 | 투기 거품 붕괴 | 한창 오르던 투기 열풍이 꺼지고 장부가 무너졌다. | 재제작 대기 |
+| `CardArt/event_mutiny.jpg` | 재해 · 사고 | 선원 반란 | 월급이 밀려 선원들이 항구에서 등을 돌렸다. | 재제작 대기 |
+| `CardArt/event_sunk_cargo.jpg` | 재해 · 사고 | 에서 침몰한 화물선 | 큰 화물선이 암초에 걸려 가라앉았다. 시장에 물건이 줄어든다. | 재제작 대기 |
+| `CardArt/event_gold_rush.jpg` | 행운 · 발견 | 새 금광 | 산골짜기에서 사금이 발견되었다는 소문이 퍼졌다. | 재제작 대기 |
+| `CardArt/event_silver_fleet.jpg` | 행운 · 교역 | 은 함대 도착 | 은을 가득 실은 배가 들어와 장터가 활기를 띤다. | 재제작 대기 |
+| `CardArt/event_royal_patron.jpg` | 행운 · 후원 | 왕실 후원 | 왕실이 항구의 상인과 학자를 후원하겠다고 선언했다. | 재제작 대기 |
+| `CardArt/event_peace_treaty.jpg` | 행운 · 정치 | 평화 조약 | 오랜 전쟁이 끝나 항로가 다시 열렸다. 쌓여 있던 물건이 한꺼번에 풀린다. | 재제작 대기 |
+| `CardArt/event_scholars_arrive.jpg` | 행운 · 학문 | 학자들의 방문 | 이름난 학자들이 항구에 내려 강연을 연다. 도시가 지식에 들뜬다. | 신규 제작 대기 |
+| `CardArt/event_fx_edo_fire.jpg` | 재해 · 실제 재해 | 에도 메이레키 대화재 | 사흘 동안 번진 불이 에도 성과 시가지 대부분을 태웠다. 재건에 쓸 목재가 날개 돋친 듯 팔린다. | 신규 제작 대기 |
+| `CardArt/event_fx_port_royal.jpg` | 재해 · 실제 재해 | 포트로열 대지진 | 카리브 해적의 수도라 불리던 포트로열이 지진으로 바닷속에 가라앉았다. 킹스턴에 새 항구가 세워진다. | 신규 제작 대기 |
+| `CardArt/event_fx_fuji.jpg` | 재해 · 실제 재해 | 후지산 호에이 분화 | 후지산이 폭발해 에도에 화산재가 눈처럼 내렸다. 논밭이 덮이고 쌀 값이 오른다. | 신규 제작 대기 |
+| `CardArt/event_fx_marseille_plague.jpg` | 재해 · 실제 재해 | 마르세유 대역병 | 레반트에서 온 상선 한 척이 역병을 옮겼다. 항구가 봉쇄되고 지중해 교역이 흔들린다. | 신규 제작 대기 |
+| `CardArt/event_fx_calcutta_cyclone.jpg` | 재해 · 실제 재해 | 캘커타 대형 사이클론 | 벵골 만을 덮친 폭풍이 갠지스 하구의 배 수십 척을 부쉈다. | 신규 제작 대기 |
+| `CardArt/event_fx_irish_famine.jpg` | 재해 · 실제 재해 | 아일랜드의 혹한과 대기근 | 혹독한 겨울과 흉작이 이어져 아일랜드가 굶주린다. 곡식과 소금 절임이 귀하다. | 신규 제작 대기 |
+| `CardArt/event_fx_bengal_famine.jpg` | 재해 · 실제 재해 | 벵골 대기근 | 몬순이 실패하고 세금이 겹쳐 벵골의 곡창지대가 굶주렸다. 쌀 값이 폭등한다. | 신규 제작 대기 |
+| `CardArt/event_fx_great_hurricane.jpg` | 재해 · 실제 재해 | 1780년의 대허리케인 | 카리브 해를 휩쓸어 수만 명의 목숨을 앗아간 가장 치명적인 대서양 허리케인. 설탕 섬이 폐허가 되었다. | 신규 제작 대기 |
+| `CardArt/event_fx_calabria_quake.jpg` | 재해 · 실제 재해 | 칼라브리아 대지진 | 시칠리아 해협을 따라 연이어 지진이 일어나 메시나와 해안 마을이 무너졌다. | 신규 제작 대기 |
+| `CardArt/event_fx_mocha_boom.jpg` | 행운 · 실제 호재 | 모카 커피 붐 | 예멘 모카 항에 유럽 상선이 줄을 잇는다. 아라비아 커피가 한꺼번에 풀린다. | 신규 제작 대기 |
+| `CardArt/event_fx_nystad.jpg` | 행운 · 실제 호재 | 니스타드 조약 | 대북방 전쟁이 끝나고 발트 해 항로가 열린다. 러시아의 목재와 모피가 쏟아져 나온다. | 신규 제작 대기 |
+| `CardArt/event_fx_diamantina.jpg` | 행운 · 실제 호재 | 브라질 다이아몬드 발견 | 미나스 제라이스에서 다이아몬드가 발견되었다. 리우 항구에 보석 상인이 몰려든다. | 신규 제작 대기 |
+| `CardArt/event_fx_huaynaputina.jpg` | 재해 · 실제 재해 | 와이나푸티나 화산 폭발 | 페루 남부에서 남미 역사상 가장 큰 화산이 터졌다. 재가 하늘을 덮어 이듬해 세계 곳곳의 날씨가 어긋났다. | 신규 제작 대기 |
+| `CardArt/event_fx_venice_plague.jpg` | 재해 · 실제 재해 | 1630년 베네치아 역병 | 밀라노에서 번진 역병이 베네치아까지 닿아 도시 사람 셋 중 하나가 목숨을 잃었다. 도시는 구원을 빌며 살루테 성당을 세운다. | 신규 제작 대기 |
+| `CardArt/event_fx_vesuvius.jpg` | 재해 · 실제 재해 | 1631년 베수비오 분화 | 오래 잠잠하던 베수비오 화산이 폭발해 나폴리 일대 마을이 용암과 화산재에 묻혔다. | 신규 제작 대기 |
+| `CardArt/event_fx_chile_quake.jpg` | 재해 · 실제 재해 | 1647년 칠레 대지진 | 산티아고를 무너뜨린 대지진의 여파가 해안 항구까지 닿았다. 부두와 창고가 갈라졌다. | 신규 제작 대기 |
+| `CardArt/event_fx_bank_amsterdam.jpg` | 행운 · 실제 호재 | 암스테르담 은행 설립 | 시 당국이 세운 은행이 각지의 어지러운 동전을 믿을 만한 예금으로 바꿔 준다. 상인들이 몰려든다. | 신규 제작 대기 |
+| `CardArt/event_fx_madras_founded.jpg` | 행운 · 실제 호재 | 마드라스 요새 건설 | 영국 동인도회사가 코로만델 해안에 성조지 요새를 세운다. 면직물 공방과의 거래가 열린다. | 신규 제작 대기 |
 
-## 이미 있는 세계 사건 원화 (24장)
+## 나머지 기존 등록 이벤트 원화 64장 — 전량 재제작
 
-`event_plague_wave`, `event_storm`, `event_hurricane`, `event_monsoon_fail`, `event_earthquake`, `event_tsunami`, `event_volcano`, `event_harbor_fire`, `event_hard_winter`, `event_famine`, `event_locusts`, `event_shipworm`, `event_drought`, `event_piracy`, `event_bumper_harvest`, `event_trade_boom`, `event_festival`, `event_calm_seas`, `event_new_route`, `event_treasure_wreck`, `event_fish_shoal`, `event_new_plant`, `event_canal_opened`, `event_royal_charter`
+| 파일 | 종류 | 제목 | 새 원화 구도 | 제작 상태 |
+|---|---|---|---|---|
+| `CardArt/event_angkor.jpg` | 불가사의 | 앙코르 와트 | 연꽃 연못과 사암 회랑, 중앙 탑과 새벽의 열대 안개 | 재제작 대기 |
+| `CardArt/event_chichen.jpg` | 불가사의 | 치첸이트사 | 석조 계단 피라미드와 넓은 광장, 유카탄 숲 | 재제작 대기 |
+| `CardArt/event_giza.jpg` | 불가사의 | 기자 피라미드 | 사막의 세 피라미드와 낮은 태양, 모래 바람의 깊이 | 재제작 대기 |
+| `CardArt/event_great_wall.jpg` | 불가사의 | 만리장성 | 산등성이를 따라 멀리 이어지는 성벽과 봉수대 | 재제작 대기 |
+| `CardArt/event_machu_picchu.jpg` | 불가사의 | 마추픽추 | 구름 낀 안데스 산맥과 계단식 석조 유적 | 재제작 대기 |
+| `CardArt/event_moai.jpg` | 불가사의 | 모아이 | 라파누이 해안의 석상과 풀밭, 먼 바다 | 재제작 대기 |
+| `CardArt/event_petra.jpg` | 불가사의 | 페트라 | 좁은 붉은 협곡 너머 암벽 건축의 정면 | 재제작 대기 |
+| `CardArt/event_stonehenge.jpg` | 불가사의 | 스톤헨지 | 넓은 평원의 거석 고리와 낮은 햇빛 | 재제작 대기 |
+| `CardArt/event_uluru.jpg` | 불가사의 | 울루루 | 넓은 붉은 평야와 거대한 사암 바위, 일몰 | 재제작 대기 |
+| `CardArt/event_zimbabwe.jpg` | 불가사의 | 그레이트 짐바브웨 | 건식 석조 성벽과 곡선형 외벽, 고원 풍경 | 재제작 대기 |
+| `CardArt/event_anglo_dutch_war.jpg` | 역사 사건 | 영국·네덜란드 전쟁 | 시대에 맞는 범선 함대와 거친 바다, 먼 포연 | 재제작 대기 |
+| `CardArt/event_boston_tea.jpg` | 역사 사건 | 보스턴 차 사건 | 밤의 부두와 범선, 바다로 옮겨지는 차 상자 | 재제작 대기 |
+| `CardArt/event_bumper_harvest.jpg` | 세계 사건 | 풍년 | 황금빛 곡식밭과 수확물 수레, 풍성한 창고 | 재제작 대기 |
+| `CardArt/event_calm_seas.jpg` | 세계 사건 | 잔잔한 바다 | 고요한 해면과 순풍을 기다리는 범선 | 재제작 대기 |
+| `CardArt/event_canal_opened.jpg` | 세계 사건 | 운하 개통 | 새 수로와 돌 제방, 지나가는 화물선 | 재제작 대기 |
+| `CardArt/event_canton_system.jpg` | 역사 사건 | 광저우 무역 체제 | 광저우 강변 상관과 교역선, 물품을 옮기는 상인 | 재제작 대기 |
+| `CardArt/event_cape_colony.jpg` | 역사 사건 | 케이프 식민지 | 테이블산 아래 범선 정박지와 초기 항구 시설 | 재제작 대기 |
+| `CardArt/event_cook_voyage.jpg` | 역사 사건 | 쿡의 항해 | 탐험 범선, 낯선 태평양 해안과 항해 측량 도구 | 재제작 대기 |
+| `CardArt/event_drought.jpg` | 세계 사건 | 가뭄 | 갈라진 흙과 마른 우물, 줄어든 하천 | 재제작 대기 |
+| `CardArt/event_earthquake.jpg` | 세계 사건 | 지진 | 갈라진 항구 바닥, 무너진 석조 건물과 먼지 | 재제작 대기 |
+| `CardArt/event_ellora_kailasa.jpg` | 불가사의 | 엘로라 카일라사 사원 | 암반을 파낸 사원과 깊은 절벽, 조각 기둥 | 재제작 대기 |
+| `CardArt/event_famine.jpg` | 세계 사건 | 기근 | 비어 있는 곡물창고, 한산한 장터와 부족한 식량 | 재제작 대기 |
+| `CardArt/event_festival.jpg` | 세계 사건 | 축제 | 시대·문화권에 맞는 항구 축제와 등불, 음악가 | 재제작 대기 |
+| `CardArt/event_fish_shoal.jpg` | 세계 사건 | 물고기 떼 | 물결 사이 어군과 그물을 올리는 어선 | 재제작 대기 |
+| `CardArt/event_franklin_kite.jpg` | 역사 사건 | 연과 전기 실험 | 폭풍 전의 들판, 연과 실험 도구의 긴장감 | 재제작 대기 |
+| `CardArt/event_great_fire.jpg` | 역사 사건 | 대화재 | 목조·석조 시가지 위로 퍼지는 불길과 피난선 | 재제작 대기 |
+| `CardArt/event_harbor_fire.jpg` | 세계 사건 | 항구 화재 | 불타는 창고와 부두, 화물을 옮기는 주민 | 재제작 대기 |
+| `CardArt/event_hard_winter.jpg` | 세계 사건 | 혹한 | 얼어붙은 부두와 눈 덮인 지붕, 찬 바람 | 재제작 대기 |
+| `CardArt/event_hurricane.jpg` | 세계 사건 | 허리케인 | 거센 비바람, 휘어진 야자수와 폭풍 속 범선 | 재제작 대기 |
+| `CardArt/event_industrial_start.jpg` | 역사 사건 | 산업화의 시작 | 초기 공장과 수차 또는 증기 설비, 운하 화물 | 재제작 대기 |
+| `CardArt/event_lisbon_quake.jpg` | 역사 사건 | 리스본 지진 | 리스본 항구의 무너진 석조 시가지와 먼지 낀 강변 | 재제작 대기 |
+| `CardArt/event_locusts.jpg` | 세계 사건 | 메뚜기 떼 | 넓은 경작지 위 메뚜기 떼와 피해 작물 | 재제작 대기 |
+| `CardArt/event_merchant_coromandel.jpg` | 교역 장면 | 코로만델 상인 | 면직물과 염색 직물, 인도 동해안 교역 부두 | 재제작 대기 |
+| `CardArt/event_merchant_hoi_an.jpg` | 교역 장면 | 호이안 상인 | 강변 상점, 목조 상선과 도자기·비단 | 재제작 대기 |
+| `CardArt/event_merchant_lamu.jpg` | 교역 장면 | 라무 상인 | 스와힐리 산호석 건축과 다우선, 교역품 | 재제작 대기 |
+| `CardArt/event_merchant_naha.jpg` | 교역 장면 | 나하 상인 | 류큐 항구와 교역선, 도자기와 직물 | 재제작 대기 |
+| `CardArt/event_monsoon_fail.jpg` | 세계 사건 | 몬순 실패 | 비 오지 않는 하늘, 마른 논과 기다리는 농민 | 재제작 대기 |
+| `CardArt/event_new_plant.jpg` | 세계 사건 | 새 작물 발견 | 항해자가 가져온 낯선 식물과 재배 표본 | 재제작 대기 |
+| `CardArt/event_new_route.jpg` | 세계 사건 | 새 항로 | 새로운 해안선으로 나아가는 범선과 해도 | 재제작 대기 |
+| `CardArt/event_piracy.jpg` | 세계 사건 | 해적 출몰 | 상선 뒤로 나타나는 위협적인 범선과 먼 바다 | 재제작 대기 |
+| `CardArt/event_plague_wave.jpg` | 세계 사건 | 역병 | 비어 있는 부두와 닫힌 상점, 약재와 격리 분위기 | 재제작 대기 |
+| `CardArt/event_principia.jpg` | 역사 사건 | 프린키피아 | 책과 천문·기하 도구가 놓인 시대에 맞는 연구실 | 재제작 대기 |
+| `CardArt/event_royal_charter.jpg` | 세계 사건 | 왕실 특허장 | 왕실 인장과 문서가 전달되는 상인 접견 장면 | 재제작 대기 |
+| `CardArt/event_shipworm.jpg` | 세계 사건 | 배좀벌레 피해 | 수리 중인 목조 선체와 구멍 난 판재, 조선공 | 재제작 대기 |
+| `CardArt/event_storm.jpg` | 세계 사건 | 폭풍 | 거대한 파도와 먹구름, 돛을 줄인 범선 | 재제작 대기 |
+| `CardArt/event_trade_boom.jpg` | 세계 사건 | 무역 호황 | 분주한 부두와 화물 더미, 여러 상선 | 재제작 대기 |
+| `CardArt/event_treasure_wreck.jpg` | 세계 사건 | 보물 난파선 | 얕은 바다의 난파선과 회수하는 화물, 빛줄기 | 재제작 대기 |
+| `CardArt/event_tsunami.jpg` | 세계 사건 | 쓰나미 | 해안으로 밀려오는 큰 물결과 대피하는 항구 | 재제작 대기 |
+| `CardArt/event_volcano.jpg` | 세계 사건 | 화산 폭발 | 멀리 솟은 화산재 기둥과 잿빛 항구 | 재제작 대기 |
+| `CardArt/event_zanzibar.jpg` | 역사·교역 장면 | 잔지바르 | 동아프리카 해안의 다우선, 산호석 건물과 향신료 | 재제작 대기 |
+| `CardArt/event_chart_caribbean.jpg` | 해도 | 카리브해 | 섬과 해안선, 시대풍 항해 해도와 항로 | 재제작 대기 |
+| `CardArt/event_chart_east_asia.jpg` | 해도 | 동아시아 | 중국·한반도·일본 연안과 항로 | 재제작 대기 |
+| `CardArt/event_chart_indian_ocean.jpg` | 해도 | 인도양 | 인도양 연안, 바람과 바닷길 | 재제작 대기 |
+| `CardArt/event_chart_mediterranean.jpg` | 해도 | 지중해 | 지중해 연안과 해협, 항구 위치 | 재제작 대기 |
+| `CardArt/event_chart_north_sea.jpg` | 해도 | 북해 | 북해와 주변 해안, 항구와 항로 | 재제작 대기 |
+| `CardArt/event_chart_pacific.jpg` | 해도 | 태평양 | 태평양 섬과 주요 항해 구역 | 재제작 대기 |
+| `CardArt/event_chart_southeast_asia.jpg` | 해도 | 동남아시아 | 말라카 해협과 섬·반도, 교역 항로 | 재제작 대기 |
+| `CardArt/event_chart_west_africa.jpg` | 해도 | 서아프리카 | 서아프리카 대서양 연안과 항구 | 재제작 대기 |
+| `CardArt/event_chart_west_europe.jpg` | 해도 | 서유럽 | 서유럽 대서양 연안과 주요 항로 | 재제작 대기 |
+| `CardArt/event_chart_world.jpg` | 해도 | 세계 해도 | 대륙과 바다의 시대풍 세계 해도, 균형 잡힌 항로 | 재제작 대기 |
+| `CardArt/event_title_parchment.jpg` | 타이틀 | 양피지 배경 | 세밀한 종이 섬유와 낡은 가장자리, 중앙 여백 | 재제작 대기 |
+| `CardArt/event_title_sea.jpg` | 타이틀 | 바다 배경 | 넓은 대양과 먼 수평선, 제목 여백 | 재제작 대기 |
+| `CardArt/event_title_ship.jpg` | 타이틀 | 범선 배경 | 위풍당당한 시대 범선과 바다, 제목 여백 | 재제작 대기 |
+| `CardArt/event_chart_south_america.jpg` | 해도 | 남아메리카 | 남아메리카 해안과 주요 해로 | 재제작 대기 |
 
-## 다시 만들 것(256색 옛 자산)
+기존 256색 이력의 `event_title_parchment`, `event_title_ship`도 위 64장에 포함된다. 별도 중복 집계하지 않는다. 타이틀은 현재 등록 JPG와 레거시 PNG를 구분하고 기존 등록 키를 유지한다.
 
-- `CardArt/event_title_parchment`, `CardArt/event_title_ship` — 풀컬러로 다시 저장해 같은 이름으로 올리기.
+## 사건·퀘스트 보상 화면 개선
+- 세계 사건과 퀘스트 결과는 각 기존 감지 함수의 단일 대기열에서 순서대로 표시한다. 같은 장면이 열려 있을 때 덮어쓰지 않는다.
+- 보상 장부는 서버 퀘스트 정의의 실제 코인·명성·경험치·허가증·지식카드만 표시한다. 추가 지급하지 않으며 지난 이야기에는 보상 장부를 표시하지 않는다. 기존 카드 획득씬은 유지한다.
+- 결과 화면은 스크롤과 확인 버튼, 대사 20~22px, 보상 20px, 사건 본문 21px. 기존 승인 원화 및 청동 아이콘 사용. 모션 줄이기 설정 존중.

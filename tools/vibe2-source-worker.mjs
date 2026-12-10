@@ -6886,6 +6886,8 @@ export function buildPrompt(order,context,responsibleFiles=[],{allowFullRewrite=
     '[SINGLE MOTION WORK UNIT BEGIN]',JSON.stringify(motionUnit),
     motionLesson?'[MOTION TEACHER PRACTICE BEGIN]\n'+JSON.stringify(motionLesson)+'\n[MOTION TEACHER PRACTICE END]':'',
     'One existing object, one existing motion only. Estimate sixty minutes of active modification depth; preparation, QA, waiting and reporting do not fill that estimate. Refine pose/staging, weight/balance, joint arcs/spacing, contact/constraints, overlap/settle, and loop/transition within this one exact sourceWindow. Preserve the original object/clip binding, lockedSource, clip duration and gameplay event times. Do not edit shared functions affecting other objects or clips. Do not switch targets, add motions, or stop at a renamed constant or one cosmetic edit. A complete function-level change may be one edits[] item. Return motionRepairReport: {objectId,clipId,depthEvidence:[{axis,before,after}]} with exactly these axes: '+SINGLE_MOTION_DEPTH_AXES.join(',')+'. Use status CHANGED with distinct exact changed executable source excerpts from the patch. For a sound axis predeclared in preservedAxes, use status PRESERVED with before and after equal to its exact locked excerpt; do not change a sound axis to pad the workload. At least one real refinement remains required. This report proves source scope only, never native animation quality or hours actually worked. Native same-condition before/after inspection remains required.',
+    // 무료 공급자에서도 기존 단일 모션 응답 명세를 모든 작업에 전달한다.
+    'Required response schema: '+JSON.stringify(singleMotionResponseSchema()),
     '[SINGLE MOTION WORK UNIT END]'
   ].join('\n'):'';
   // One exact motion does not need the whole-game rebuilding, marketing and asset universe prompt.
@@ -6908,7 +6910,6 @@ export function buildPrompt(order,context,responsibleFiles=[],{allowFullRewrite=
       '=== FILE '+motionUnit.sourcePath+' [EDITABLE EXACT SOURCE WINDOW] ===\n'+sourceWindow,
       'Preserve the current API and all behavior outside this window. Root authority, gameplay, saves, damage, hitboxes, hit timing and clip duration cannot change. Use only real bound joints. No newFiles or replaceFiles.',
       'SOURCE SAMPLING: the candidate must change an actually visible joint or its ancestor, retain time-varying visible motion, return identical poses when the same times are sampled in reverse order, and never mutate the input bones. Unused-joint edits and frozen poses fail. These source checks cannot prove world-space contact or native visual quality.',
-      'Required response schema: '+JSON.stringify(singleMotionResponseSchema()),
       'motionRepairReport.objectId='+JSON.stringify(motionUnit.objectId)+'; clipId='+JSON.stringify(motionUnit.clipId)+'. Report exact executable before/after excerpts for each axis, not prose. Each CHANGED pair must differ and be distinct; PRESERVED is allowed only for that axis in preservedAxes. Never report tests or runtime inspection as passed unless executed.'
     ].filter(Boolean).join('\n');
   }
@@ -7206,6 +7207,8 @@ clean(order.target).toLowerCase()==='system'?'For system target, edit only exact
 clean(order.target).toLowerCase()==='web'?'For web target, stay inside the existing web-games/<game> root.':'',
 sourceRootBootstrap&&clean(order.target).toLowerCase()==='unity'?'UNITY WEB BOOTSTRAP: the project configuration and WebBuild.cs scaffold are supplied by the system. You MUST edit BOTH Assets/Scripts/GameCore.cs and Assets/Scripts/RuntimeBootstrap.cs from the exact provided stub text. Implement real approved gameplay, state, save meaning, mobile input, and QA markers in those existing files. Do not create HTML/Canvas source and do not return newFiles or replaceFiles.':'',
 'Read-only impact context may explain dependencies but MUST NOT be edited unless it is also listed in Allowed edit paths.',
+'QA SYNCHRONIZATION FOR EVERY SOURCE CHANGE: derive affected checks from the original work order and before/after behavior. If a regression test path is already writable, update stale structural checks AND add an executable independent behavior regression for new or changed behavior in that same candidate. Preserve existing passing tests, save and security invariants, failure cases, thresholds, and test execution. Never copy actual implementation outputs into expected results just to pass. If no test path is reserved, report the exact needed test scope in tests[]; do not claim a test was created or verified.',
+synchronizedQaPairScope({responsibleFiles,target:order.target,allowFullRewrite,bootstrap:sourceRootBootstrap}).required?'QA ATOMIC PAIR: the candidate must edit at least one reserved source file and its reserved regression test. The test must reproduce the old fault or distinguish the old behavior from the approved new behavior. Do not use skip, todo, only, empty assertions or weaken unrelated checks.':'',
 allowFullRewrite?'':'This is an implementation candidate. You MUST produce at least one real source change. Never return empty edits/newFiles/replaceFiles. When responsible files are listed, use an edits[] entry on an exact allowed path; copy find text exactly from the FILE block and make replace materially different.',
 focusedWebRepair&&!allowFullRewrite&&!motionUnit?'FOCUSED WEB REPAIR STREAM CONTRACT: put the edits array first. Emit the smallest single complete edits[0] object before optional summary/tests. The worker may stop generation immediately after one complete exact edit is available, so that first edit must independently satisfy the Goal and preserve unrelated behavior.':'',
 allowFullRewrite?'The replacement must be self-contained enough to run from the existing game root and must finish before the VIBE2_FILE_END marker.':order?.presentationQuality?.graphicsReplacement?.required===true?'GRAPHICS REPLACEMENT RESULT REPORT REQUIRED: graphicsReplacementReport.actualCount must equal replacementEvidence.length exactly. Every replacementEvidence item must name one real replacement with surface, exact touched relative path, an exact runtime bindingKey/identifier, reuseMode, and a short sourceEvidence snippet copied verbatim from NEW changed source for that path. bindingKey must literally occur inside sourceEvidence. Duplicate evidence, comments/markers, untouched paths, or a self-reported count without grounded source evidence cannot pass.':'',
@@ -7896,9 +7899,22 @@ export function normalizeFocusedReplaceOnly(raw,spec={}){
   };
 }
 
+// [소스·검사 동시 생성] 이미 예약된 회귀검사만 같은 변경 후보에 포함한다.
+// 검사의 기대값을 소스에서 복사하거나 통과 기준을 완화하지 않는다.
+export function isReservedRegressionFile(file){
+  return /(?:^|\/)(?:qa|tests?|specs?|__tests__)\/.*\.(?:mjs|js|cjs|ts|tsx|lua|luau|cs|gd|py|cpp|cc)$/i.test(file)
+    ||/\.(?:test|spec)\.(?:mjs|js|cjs|ts|tsx|lua|luau|cs|gd|py|cpp|cc)$/i.test(file);
+}
+export function synchronizedQaPairScope({responsibleFiles=[],target='',allowFullRewrite=false,bootstrap=false}={}){
+  // Full seed/bootstrap has a separate fixed source-file contract.
+  const tests=unique(responsibleFiles).filter(isReservedRegressionFile);
+  const source=unique(responsibleFiles).filter(f=>!isReservedRegressionFile(f));
+  return {tests,source,required:!allowFullRewrite&&!bootstrap&&tests.length>0&&source.length>0,
+    target:clean(target),scopeExpanded:false};
+}
+
 export function systemAtomicPairCompletionSpec(prompt,{responsibleFiles=[],sourceRoot='',partialCandidate=null,multiFilePairRequired=false}={}){
-  const sourceFiles=unique(responsibleFiles).filter(file=>!/^qa\/.+\.test\.(?:mjs|js|cjs)$/i.test(file));
-  const testFiles=unique(responsibleFiles).filter(file=>/^qa\/.+\.test\.(?:mjs|js|cjs)$/i.test(file));
+  const {source:sourceFiles,tests:testFiles}=synchronizedQaPairScope({responsibleFiles});
   if(!partialCandidate||(!multiFilePairRequired&&(!sourceFiles.length||!testFiles.length)))return null;
   const touched=new Set(unique([
     ...(partialCandidate.edits||[]).map(row=>row.path),
@@ -7937,11 +7953,11 @@ export function buildSystemAtomicPairCompletionPrompt(prompt,{error=null,respons
     ?'Complete the missing Unity game-source file. Connect it to the preserved counterpart using the same state, method names and existing save contract. The final candidate must change BOTH required files and pass all original checks.'
     :completion.missingRole==='regression-test'
     ?'Complete only the missing causal regression-test side. The replacement must assert the repaired behavior so the base failure is reproduced and the repaired source passes.'
-    :'Complete only the missing responsible system-source side. The replacement must repair the structural cause covered by the preserved regression-test candidate.';
+    :'Complete only the missing responsible source side. The replacement must repair the structural cause covered by the preserved regression-test candidate.';
   return{
     ...completion,
     prompt:[
-      'You are the Vibe2 system atomic-pair completion worker. Return JSON only.',
+      'You are the Vibe2 source and QA atomic-pair completion worker. Return JSON only.',
       goal,
       buildUpDirectiveBlockFromPrompt(raw),
       reason?'Previous failure: '+reason:'',
@@ -8185,7 +8201,7 @@ export function buildGenerationRetryPrompt(prompt,{allowFullRewrite=false,error=
       ?'Return exactly one JSON object whose only top-level key is "edits", containing exactly one edit. The single replace block may be larger, but it MUST implement a coherent game-relevant Roblox visual domain plus style and mandatory native motion in coherent executable source at the exact visual owner anchor. Additional visual domains are allowed without an upper limit. Copy path/find exactly; no placeholders, markdown, or extra keys.'
       :'Return exactly one minimal JSON object whose only top-level key is "edits", containing exactly one edit. Copy edits[0].path exactly from Allowed edit paths and edits[0].find exactly from one provided editable source anchor. Write the actual replacement source in edits[0].replace. Never emit template tokens or placeholder path/find/replace values. Do not include summary, expectedEffect, tests, newFiles, replaceFiles, markdown, comments, or extra keys.')
     :(systemCausalTestRequired||systemSyntaxInvalid||systemAtomicPairRequired)
-      ?'Return one strict JSON object with an "edits" array containing at least two exact edits: one for the responsible non-QA system source and one for the responsible qa/*.test.js|mjs|cjs regression file. Both paths and find strings must be copied exactly from editable FILE blocks. The test edit must encode the causal regression so the base fails and the repaired candidate passes.'
+      ?'Return one strict JSON object with an "edits" array containing at least two exact edits: one for the responsible non-QA source and one for the reserved regression test file Both paths and find strings must be copied exactly from editable FILE blocks. The test edit must encode the causal regression so the base fails and the repaired candidate passes.'
       :'Return one strict JSON object only. Use double quotes for every key and string. Escape newlines and quotes inside replacement text. No markdown, comments, trailing commas, or JavaScript object syntax.');
   const correction=allowFullRewrite
     ? [
@@ -8298,7 +8314,7 @@ export function buildGenerationRetryPrompt(prompt,{allowFullRewrite=false,error=
       'Every edits[].path MUST be one exact path from Allowed edit paths.',
       'Every edits[].find MUST be copied character-for-character from one provided EDITABLE FILE block and occur exactly once.',
       multiFilePairRequired?'UNITY WEB BOOTSTRAP PAIR CONTRACT: return at least one exact edits[] entry for EACH Allowed edit path. GameCore.cs and RuntimeBootstrap.cs must both change in the same candidate. Do not use newFiles or replaceFiles.':'',
-      systemAtomicPairRequired?'SYSTEM ATOMIC PAIR CONTRACT: change both the responsible system source and causal regression test in one candidate.':'',
+      systemAtomicPairRequired?'SOURCE AND QA ATOMIC PAIR CONTRACT: change both the responsible source and causal regression test in one candidate.':'',
       ...boundedSections,
       'Return one strict JSON object only. Use double quotes for every key and string. No markdown, comments, placeholders, trailing commas, or extra prose.'
     ].filter(Boolean).join('\n\n');
@@ -8626,7 +8642,8 @@ export async function generateCandidateWithRecovery({prompt,model,responseFile='
     for(const label of ['ROBLOX BUILD UP OPTIMIZATION','PRODUCTION REQUEST CONTRACT','ASSET IMPLEMENTATION CONTRACT','APPLY USABLE ASSETS FIRST','PRECISION PRODUCTION CHAIN','IMAGE ASSET OBSERVATION','ASSET DETAIL REPAIR','RUNTIME VISUAL REVIEW','RUNTIME VISUAL REPAIR','SINGLE MOTION WORK UNIT','INTERNAL MOTION COACHING','ROBLOX SOURCE COACHING','INTERNAL ASSET TEACHER PRACTICE']){
       const block=prompt.match(new RegExp('\\['+label+' BEGIN\\][\\s\\S]*?\\['+label+' END\\]'))?.[0]||'';
       if(!block||attemptPrompt.includes(block))continue;
-      const retryBlock=['ROBLOX BUILD UP OPTIMIZATION','PRODUCTION REQUEST CONTRACT','ASSET IMPLEMENTATION CONTRACT','APPLY USABLE ASSETS FIRST','RUNTIME VISUAL REPAIR','PRECISION PRODUCTION CHAIN','SINGLE MOTION WORK UNIT','INTERNAL MOTION COACHING','ROBLOX SOURCE COACHING','INTERNAL ASSET TEACHER PRACTICE'].includes(label)?block:retry?boundedLargeExcerpt(block,RETRY_OBSERVATION_CHUNK_BYTES).content:block;
+      // 국소 자산 수리는 원본 해시·부위·편집 잠금이 필수 실행 계약이므로 재시도에도 전체 보존한다.
+      const retryBlock=['ROBLOX BUILD UP OPTIMIZATION','PRODUCTION REQUEST CONTRACT','ASSET IMPLEMENTATION CONTRACT','APPLY USABLE ASSETS FIRST','ASSET DETAIL REPAIR','RUNTIME VISUAL REPAIR','PRECISION PRODUCTION CHAIN','SINGLE MOTION WORK UNIT','INTERNAL MOTION COACHING','ROBLOX SOURCE COACHING','INTERNAL ASSET TEACHER PRACTICE'].includes(label)?block:retry?boundedLargeExcerpt(block,RETRY_OBSERVATION_CHUNK_BYTES).content:block;
       attemptPrompt+='\n'+retryBlock;
       if(retry&&retryBlock!==block)console.log(`VIBE2_RETRY_OBSERVATION_COMPACTED=${label}:${Buffer.byteLength(block,'utf8')}->${Buffer.byteLength(retryBlock,'utf8')}`);
     }
@@ -8639,7 +8656,7 @@ export async function generateCandidateWithRecovery({prompt,model,responseFile='
     // 원본 작업 주문·검증 계약은 보존하고 모델 참고 문맥만 명시적 발췌로 전달한다.
     // 수정 경로·정확 소스 앵커·검증된 학습·단일 모션 작업 계약은 이 대상에 포함하지 않는다.
     if(sourceCandidatePressureInitial){
-      for(const label of ['ASSET IMPLEMENTATION CONTRACT','IMAGE ASSET OBSERVATION','ASSET DETAIL REPAIR','RUNTIME VISUAL REVIEW']){
+      for(const label of ['ASSET IMPLEMENTATION CONTRACT','IMAGE ASSET OBSERVATION','RUNTIME VISUAL REVIEW']){
         const begin='['+label+' BEGIN]',end='['+label+' END]';
         let cursor=0;
         while(cursor<attemptPrompt.length){
@@ -8753,7 +8770,10 @@ export async function generateCandidateWithRecovery({prompt,model,responseFile='
       if(!allowFullRewrite){
         const fingerprint=rejectedSourcePatchFingerprint(candidate);
         const rejected=fingerprint?rejectedPatchHistory.get(fingerprint):null;
-        if(rejected?.error){
+        // 단일 모션은 동일 실행 코드라도 누락된 근거 보고를 보완하면 독립 검증할 수 있다.
+        // 다른 소스 오류와 일반 작업의 중복 차단은 그대로 유지한다.
+        const motionEvidenceRepair=singleMotionWorkUnit&&/^SINGLE_MOTION_(?:DEPTH_EVIDENCE_REQUIRED|UNGROUNDED_DEPTH|PRESERVATION_NOT_BOUND)/.test(clean(rejected?.error?.message));
+        if(rejected?.error&&!motionEvidenceRepair){
           console.log('VIBE2_REPEAT_REJECTED_PATCH_SKIP_QA='+attempt+':fingerprint='+fingerprint.slice(0,16));
           throw new Error(clean(rejected.error.message)||'REPEATED_REJECTED_SOURCE_PATCH');
         }
@@ -9054,22 +9074,38 @@ export async function requestLocalModel(prompt,{model=DEFAULT_MODEL,responseFile
   if(images.length)throw new Error('GEMINI_IMAGE_INPUT_ADAPTER_NOT_VERIFIED');
   const key=clean(process.env.GEMINI_API_KEY);
   // [무료 충원] 제미나이 키 부재 시에도 이미 승인된 무료 모델이 있으면 기존 요청기에 위임한다.
-  // 아무 무료 모델도 없을 때는 종전과 동일하게 실패하며 유료/로컬 경로는 열지 않는다.
+  // 무료 외부 모델 미설정은 실제 인증 거부와 구분하며, 승인된 로컬 실행만 허용한다.
   const eligible=selectVibe59FreeExperts({department:specialistDepartment||'DEVELOPMENT',
     taskText:specialistTask||String(prompt).slice(0,1600),
     responsibleFiles:specialistFiles,env:{...process.env,GEMINI_API_KEY:key},
     includeUnconfigured:true});
-  if(!key&&!eligible.expertCandidates.some(row=>row.available))
-    throw Object.assign(new Error('GEMINI_API_KEY_MISSING_NO_LOCAL_FALLBACK'),
-      {vibe2InfrastructureFailure:true});
-  const {text}=await requestGeminiFreePair({
-    apiKey:key,
-    contents:[{role:'user',parts:[{text:String(prompt)}]}],
-    maxOutputTokens:maxPredict,timeoutMs,temperature,preferredRole:'CODE_REPAIR',
-    specialistDepartment:specialistDepartment||'DEVELOPMENT',
-    specialistTask:specialistTask||String(prompt).slice(0,1600),
-    specialistFiles,verifiedOutcomes
-  });
+  let text;
+  try {
+    if(!key&&!eligible.expertCandidates.some(row=>row.available))
+      throw Object.assign(new Error('GEMINI_API_KEY_MISSING_NO_LOCAL_FALLBACK'),
+        {vibe2InfrastructureFailure:true,vibe2FreeCapacityExhausted:true});
+    ({text}=await requestGeminiFreePair({
+      apiKey:key,
+      contents:[{role:'user',parts:[{text:String(prompt)}]}],
+      maxOutputTokens:maxPredict,timeoutMs,temperature,preferredRole:'CODE_REPAIR',
+      // 단일 모션은 기존 엄격한 후보 검증에 맞는 JSON 응답만 요청한다.
+      responseMimeType:completionMode==='JSON_SINGLE_MOTION'?'application/json':null,
+      specialistDepartment:specialistDepartment||'DEVELOPMENT',
+      specialistTask:specialistTask||String(prompt).slice(0,1600),
+      specialistFiles,verifiedOutcomes
+    }));
+  } catch(error) {
+    // 무료 공급자 고갈 시에만 승인된 동일 장비 모델을 사용한다.
+    // 인증·결제·콘텐츠 정책·권한 차단은 로컬 모델로 우회하지 않는다.
+    const localModel=clean(process.env.VIBE2_LOCAL_MODEL_ID);
+    const ownerApproved=clean(process.env.VIBE2_LOCAL_AI_OWNER_APPROVED).toLowerCase()==='true';
+    if(!ownerApproved||!localModel||error?.vibe2FreeCapacityExhausted!==true||error?.vibe2InfrastructureFailure!==true)throw error;
+    text=await requestVibe4LoopbackModel({
+      prompt,model:localModel,port:process.env.VIBE2_LOCAL_OLLAMA_PORT||11434,
+      maxPredict,contextWindow,timeoutMs,temperature,ownerApproved
+    });
+    console.log('VIBE2_SOURCE_PROVIDER_ACTUAL=LOCAL_OLLAMA;REASON=FREE_CAPACITY_UNAVAILABLE');
+  }
   if(rejectSourceControlTokens&&completionMode==='JSON_REPLACE_ONLY'&&(/no_think|think|```/i).test(text))
     throw new Error('ROBLOX_SOURCE_STRUCTURAL_CONTINUITY:MODEL_CONTROL_TOKEN:STREAM_OUTPUT');
   return text;
@@ -9751,12 +9787,11 @@ export async function runVibe2SourceWorker({cwd=process.cwd(),workOrderFile='.vi
   if(robloxSourceCoaching.evidence.retrieved)console.log('VIBE2_ROBLOX_SOURCE_COACHING='+JSON.stringify(robloxSourceCoaching.evidence));
   const prompt=buildPrompt(order,context,responsibleFiles,{allowFullRewrite,exploration,sourceRootBootstrap:bootstrap,focusedWebRepair,verifiedExternalLearningContract,motionCoaching,robloxSourceCoaching});
   const editContract=exploration?.editContract||{};
-  const systemRegressionFiles=target==='system'?responsibleFiles.filter(file=>/^qa\/.+\.test\.(?:mjs|js|cjs)$/i.test(file)):[];
-  const systemSourceFiles=target==='system'?responsibleFiles.filter(file=>!/^qa\/.+\.test\.(?:mjs|js|cjs)$/i.test(file)):[];
-  const systemCausalPairRequired=target==='system'
-    &&systemRegressionFiles.length>0
-    &&systemSourceFiles.length>0
-    &&(order?.selectedTask?.completionCriteria||[]).some(value=>/BEFORE_AFTER|CAUSAL_PROOF|STRUCTURAL_CAUSE/i.test(clean(value)));
+  const qaPair=synchronizedQaPairScope({responsibleFiles,target,allowFullRewrite,bootstrap});
+  const systemRegressionFiles=qaPair.tests;
+  const systemSourceFiles=qaPair.source;
+  // 기존 쌍 완성·재시도 엔진을 게임 코드에도 재사용한다. 테스트 경로의 쓰기 권한은 확대하지 않는다.
+  const systemCausalPairRequired=qaPair.required;
   const robloxInternalAssetApplicationRequired=target==='roblox'&&order?.source?.internalAssetMotion!==true
     &&order?.assetProduction?.baseMaterialLoadout?.robloxSelectionHandoff?.handoffRequired===true
     &&order?.assetProduction?.baseMaterialLoadout?.robloxSelectionHandoff?.downstreamApplicationRequired===true;
@@ -9870,6 +9905,13 @@ export async function runVibe2SourceWorker({cwd=process.cwd(),workOrderFile='.vi
       const sourceTouched=systemSourceFiles.some(file=>touched.has(file));
       const testTouched=systemRegressionFiles.some(file=>touched.has(file));
       if(!sourceTouched||!testTouched)throw new Error('SYSTEM_CAUSAL_TEST_REQUIRED:SOURCE_AND_REGRESSION_TEST_MUST_CHANGE_TOGETHER');
+      // 새로 도입한 검사 제외 표시는 기존 실패를 숨길 수 있으므로 원본에서 없던 표시는 금지한다.
+      for(const edit of candidate.edits||[]){
+        if(!isReservedRegressionFile(edit.path))continue;
+        const disabled=/(?:\b(?:test|it|describe)\s*\.\s*(?:skip|todo|only)\s*\(|\bpytest\s*\.\s*mark\s*\.\s*(?:skip|xfail)\b|\[\s*(?:Ignore|Explicit)\b)/g;
+        if([...String(edit.replace).matchAll(disabled)].length>[...String(edit.find).matchAll(disabled)].length)
+          throw new Error('SYSTEM_CAUSAL_TEST_REQUIRED:REGRESSION_TEST_DISABLE_FORBIDDEN');
+      }
     }
     if(target==='roblox'&&!luauCompiler&&(process.env.VIBE2_LUAU_COMPILE_REQUIRED==='true'||order?.source?.internalAssetMotion===true))throw new Error('ROBLOX_LUAU_COMPILER_UNAVAILABLE:NOT_CONFIGURED');
     const sourceSyntax=target==='system'||(target==='roblox'&&luauCompiler)?validateCandidateSyntax({candidate,sourceRoot,target,luauCompiler,internalMotionUnit:order?.source?.internalAssetMotion?order.assetProduction.motionRepairWorkUnit:null}):{pass:null,scope:'NOT_EXECUTED',runtimeVerified:false};
@@ -10020,6 +10062,7 @@ export async function runVibe2SourceWorker({cwd=process.cwd(),workOrderFile='.vi
         vibe59FunctionRewrite:v59.sourceFunctionRewrite===true,
         vibe59FunctionOwner:v59.sourceFunction||null,
         vibe59OfflineAudit:v59.vibe59OfflineAudit||null,
+        vibe59AlgorithmLearning:v59.vibe59AlgorithmLearning||null,
         vibe59IndependentRuntimeVerified:false,
         mode:v59.vibe59CodeKind==='COMPOSED_OFFLINE_SOURCE'?'VIBE59_COMPLEX_DESIGN':v59.vibe59CodeKind==='ROBLOX_CRAFTING_TRANSACTION'?'VIBE59_ROBLOX_CRAFTING_TRANSACTION':v59.vibe59CodeKind==='ROBLOX_PATHFINDING'?'VIBE59_ROBLOX_PATHFINDING':v59.vibe59CodeKind==='ROBLOX_ADVANCED_GAMEPLAY'?'VIBE59_ROBLOX_ADVANCED_GAMEPLAY':v59.vibe59CodeKind==='ROBLOX_SKILL_109'?'VIBE59_ROBLOX_SKILL_109':v59.vibe59CodeKind==='ROBLOX_DOMAIN_OPERATION'?'VIBE59_ROBLOX_DOMAIN_OPERATION':v59.vibe59CodeKind==='ROBLOX_SERVER_ACTION'?'VIBE59_ROBLOX_SERVER_ACTION':v59.vibe59CodeKind==='STATE_MACHINE'?'VIBE59_STATE_MACHINE':'VIBE59_COMPOSED_LOGIC',maxPredict:0,timeoutMs:0,contextWindow:0,
         temperature:0,completionMode:'VIBE59_COMPOSED_LOGIC'}};
@@ -10087,8 +10130,9 @@ export async function runVibe2SourceWorker({cwd=process.cwd(),workOrderFile='.vi
   // [무모델] 인증된 외부 모델이 없더라도 위의 기존 결정론적 Web·진단·Roblox 수정은
   // 우선 검증한다. 실행 가능한 원본 변경이 없으면 AI 응답을 꾸며내지 않고 큐에 원인을 넘긴다.
   const noExternalModelAvailable=!specialistRoute.expertCandidates.some(row=>row.available);
+  const approvedLocalModelAvailable=clean(process.env.VIBE2_LOCAL_AI_OWNER_APPROVED).toLowerCase()==='true'&&Boolean(clean(process.env.VIBE2_LOCAL_MODEL_ID));
   if(!generated&&target==='roblox'
-    &&(clean(process.env.VIBE2_ROBLOX_NO_MODEL_ONLY).toLowerCase()==='true'||noExternalModelAvailable)
+    &&(clean(process.env.VIBE2_ROBLOX_NO_MODEL_ONLY).toLowerCase()==='true'||(noExternalModelAvailable&&!approvedLocalModelAvailable))
     &&!responseFile&&!(Array.isArray(responseFiles)&&responseFiles.some(Boolean))){
     const error=new Error('ROBLOX_NO_MODEL_SOURCE_REPAIR_UNAVAILABLE: verified responsible-source edit required; never fabricate or publish a model-free candidate');
     error.vibe2GenerationFailureClass='NO_MODEL_SOURCE_REPAIR_UNAVAILABLE';

@@ -424,7 +424,7 @@ test('24h planner pins its latest-main source across optimistic queue retries an
 });
 
 test('controller pins each isolated candidate to the reserve-time main contract and never writes main directly',()=>{
-  assert(workflow.includes('git fetch --depth=1 --no-tags origin main --quiet'));
+  assert(workflow.includes('fetch --depth=1 --no-tags --progress origin "$contract_ref"'));
   assert(workflow.includes('contract_sha="$(git rev-parse FETCH_HEAD)"'));
   assert(workflow.includes('contract_sha: ${{ steps.contract.outputs.sha }}'));
   assert(workflow.includes('ref: ${{ needs.reserve.outputs.contract_sha }}'));
@@ -473,25 +473,25 @@ test('candidate publication rebases transport onto latest main only when respons
   assert.equal(publication.remoteRefCleanupOnPushFailure,false);
 });
 
-test('reserve and worker no longer depend on downloaded local AI runtimes',()=>{
+test('reserve and worker do not require downloaded local AI runtimes',()=>{
   const reserveStart=workflow.indexOf('\n  reserve:');
   const workerStart=workflow.indexOf('\n  worker:',reserveStart);
   const fanInStart=workflow.indexOf('\n  fan_in:',workerStart);
   assert.ok(reserveStart>=0&&workerStart>reserveStart&&fanInStart>workerStart);
   const workerPart=workflow.slice(workerStart,fanInStart);
-  assert.doesNotMatch(workflow,/uses:\s*\.\/vibe2-contract\/\.github\/actions\/prepare-ollama/);
+  assert.doesNotMatch(workflow.slice(reserveStart,workerStart),/uses:.*prepare-ollama/);
   assert.doesNotMatch(workflow,/ollama pull|ollama serve|ollama\.com\/download/);
   assert.match(workerPart,/VIBE2_WORKER_PROVIDER=GEMINI_API/);
   assert.match(workerPart,/VIBE2_LOCAL_AI_ENABLED=NO/);
 });
-test('Vibe worker uses external Gemini without local model startup before obtaining game source lock',()=>{
+test('Vibe worker keeps local preparation optional and verifies source lock before mutation',()=>{
   const start=workflow.indexOf('  worker:');
   const end=workflow.indexOf('  fan_in:',start);
   const workerPart=workflow.slice(start,end);
   const sync=workerPart.indexOf('- name: Synchronize worker with Vibe before work');
   const constitution=workerPart.indexOf('- name: Enforce canonical constitution before source write');
   const order=workerPart.indexOf('- name: Build reserved task work order');
-  const external=workerPart.indexOf('- name: Declare external-only model routing (no local AI startup)');
+  const external=workerPart.indexOf('- name: Declare free provider routing and optional local capacity');
   const exploration=workerPart.indexOf('- name: Build task-local exploration handoff');
   const lock=workerPart.indexOf('- name: Acquire shared Work Lock before source write');
   const candidate=workerPart.indexOf('- name: Generate isolated candidate from pinned main contract');
@@ -509,7 +509,7 @@ test('Vibe worker uses external Gemini without local model startup before obtain
   assert.match(workerPart,/VIBE2_WORKER_PROVIDER=GEMINI_API/);
   assert.match(workerPart,/VIBE2_WORKER_MODEL_CACHE_REQUIRED=NO/);
   assert.doesNotMatch(workerPart,/VIBE2_WORKER_MODEL_CACHE_REQUIRED=YES/);
-  assert.doesNotMatch(workerPart,/uses:.*prepare-ollama/);
+  assert.match(workerPart,/id: worker_ollama\s+if:.*VIBE2_V4_OFFLINE_ONLY != 'true'.*visibility == 'public'\s+continue-on-error: true\s+uses:.*prepare-ollama/);
   assert.doesNotMatch(workerPart,/ollama\.com\/install\.sh/);
   assert.match(workerPart,/GEMINI_API_KEY: \$\{\{ vars\.VIBE2_GEMINI_FREE_TIER_VERIFIED == 'YES' && secrets\.GEMINI_API_KEY \|\| '' \}\}/);
   assert.match(workerPart,/VIBE2_GAME_SOURCE_PROVIDER=GEMINI_API/);
@@ -690,7 +690,7 @@ test('reserve preflight uses the pinned main contract and blocks broken GAME_PRI
   const end=workflow.indexOf('- name: Reserve conflict-free DAG batch');
   assert(start>=0 && end>start);
   const preflight=workflow.slice(start,end);
-  assert(preflight.includes('git fetch --depth=1 --no-tags origin main --quiet'));
+  assert(preflight.includes('fetch --depth=1 --no-tags --progress origin "$contract_ref"'));
   assert(preflight.includes('contract_sha="$(git rev-parse FETCH_HEAD)"'));
   assert(preflight.includes('GIT_LFS_SKIP_SMUDGE=1 git worktree add --detach /tmp/vibe2-main "$contract_sha"'));
   assert(preflight.includes('VIBE2_MAIN_CONTRACT_SNAPSHOT=PINNED_WORKTREE'));
@@ -766,7 +766,16 @@ test('neuron callbacks keep every ingress event and reconcile shared queue state
 
 test('reserve keeps retry budget and restores the expanded queue after durable publication',()=>{
   const reserve=workflow.slice(workflow.indexOf('\n  reserve:'),workflow.indexOf('\n  model_cache:'));
-  assert.match(reserve,/timeout-minutes: 15/);
+  assert.match(reserve,/timeout-minutes: 40/);
+  const snapshot=reserve.slice(reserve.indexOf('- name: Prepare latest main machine contract'),reserve.indexOf('- name: Compile central shared context once for worker cohort'));
+  assert(snapshot.includes('contract_ref="${requested_contract_sha:-main}"'));
+  assert(snapshot.includes('for fetch_attempt in 1 2; do'));
+  assert(snapshot.includes('timeout --kill-after=10s 14m git -c http.lowSpeedLimit=1 -c http.lowSpeedTime=90 fetch'));
+  assert(snapshot.includes('FAILURE_STAGE=RESERVE_CONTRACT_FETCH'));
+  assert(snapshot.includes('FAILURE_STAGE=RESERVE_CONTRACT_CHECKOUT'));
+  assert(snapshot.includes('test "$contract_sha" = "$requested_contract_sha"'));
+  assert(snapshot.indexOf('VIBE2_RESERVE_CONTRACT_FETCH_DONE')<snapshot.indexOf('VIBE2_RESERVE_CONTRACT_CHECKOUT_START'));
+  assert(snapshot.indexOf('VIBE2_RESERVE_CONTRACT_CHECKOUT_DONE')<snapshot.indexOf('VIBE2_MAIN_CONTRACT_SNAPSHOT=PINNED_WORKTREE'));
   const commit=reserve.indexOf('git -C "$control_root" commit -m "vibe2: repair state and reserve parallel DAG batch [skip ci]"');
   const push=reserve.indexOf('if git -C "$control_root" push origin HEAD:vibe2-unreal-core; then',commit);
   const persisted=reserve.indexOf('test "$state_persisted" = 1',push);
@@ -1178,11 +1187,21 @@ test('worker never mutates shared queue state and only emits an atomic completio
   assert(workerPart.includes('VIBE2_ATOMIC_NEURON_COMPLETION_DISPATCH=PASS'));
 });
 
-test('removed local Ollama action cannot be restored as a coding prerequisite',()=>{
-  assert.equal(fs.existsSync(new URL('../.github/actions/prepare-ollama/action.yml',import.meta.url)),false);
-  assert.doesNotMatch(workflow,/uses:\s*\.\/vibe2-contract\/\.github\/actions\/prepare-ollama/);
+test('restored local Ollama action stays optional and cannot become a coding prerequisite',()=>{
+  const action=fs.readFileSync(new URL('../.github/actions/prepare-ollama/action.yml',import.meta.url),'utf8');
+  assert.match(action,/OLLAMA_HOST=127\.0\.0\.1:11434 OLLAMA_NO_CLOUD=1/);
+  assert.match(workflow,/id: worker_ollama\s+if:.*deterministic_source != 'true'.*VIBE2_V4_OFFLINE_ONLY != 'true'.*visibility == 'public'\s+continue-on-error: true\s+uses:.*prepare-ollama/);
+  assert.match(workflow,/steps.worker_ollama.outcome == 'success'/);
   assert.match(workflow,/VIBE2_WORKER_PROVIDER=GEMINI_API/);
   assert.match(workflow,/VIBE2_WORKER_MODEL_CACHE_REQUIRED=NO/);
+  assert.match(action,/uses: actions\/cache\/restore@v4/);
+  assert.match(action,/name: Save pinned CPU runtime cache immediately[\s\S]*?uses: actions\/cache\/save@v4/);
+  assert.ok(action.indexOf('Save pinned CPU runtime cache immediately')<action.indexOf('Install slim CPU runtime and start local server'));
+  assert.ok(action.indexOf('Save requested Ollama model cache immediately')<action.indexOf('Preload requested local model'));
+  assert.match(action,/jaewoon-ollama-cpu-runtime-v2-\$\{\{ runner.os \}\}-\$\{\{ runner.arch \}\}-\$\{\{ inputs.version \}\}/);
+  assert.match(workflow,/OLLAMA_CACHE_HIT: \$\{\{ steps.worker_ollama.outputs.model-cache-hit \}\}/);
+  assert.match(workflow,/OLLAMA_BINARY_CACHE_HIT: \$\{\{ steps.worker_ollama.outputs.runtime-cache-hit \}\}/);
+  assert.match(workflow,/steps.worker_ollama_metrics.outputs.ready == 'true'/);
 });
 test('fan-in release requires exact candidate manifest identity',()=>{
   const branch='vibe2/candidate/demo/primary';

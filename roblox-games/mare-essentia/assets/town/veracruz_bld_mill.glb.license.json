@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "author": "Quaternius; Kenney (original); Jaewoon Games (assembly)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://poly.pizza/m/52yaPyaAAG",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/windmill.glb",
+      "sha256": "4b14db045b66ff39b97b9b5fc0a0c2a6444dc3b9b9fe414d5ac7cae5dac28f97",
+      "gitBlobSha1": "58f1d27c27e4405dab0dd9c486b8eeb622cf502a",
+      "assetId": "124744982400234",
+      "originalUrl": "https://poly.pizza/m/52yaPyaAAG",
+      "license": "CC0-1.0",
+      "author": "Quaternius"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/crate.glb",
+      "sha256": "a37f1f8dad79e65a6ffecdafdaade13b9fdeae0b156c683c89eacaeb83bae967",
+      "gitBlobSha1": "48057a430084478d135f2f71498a49353285135d",
+      "assetId": "92517354213611",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "modification": "New stage-two windmill grain-loading ensemble. Original windmill tower and separate sail mesh retained; two wooden cargo crates flank the entrance, maintaining a central approach. Ground-centered, original vertex colors/materials and crate RGB(A) atlas retained. No generated primitive geometry. Native visual quality, historical fit, PBR texture maps and sail animation unverified.",
+  "sha256": "2152a41db2d06137d8781172376a3939062b243a7d5f0e3cd988424d8f3026f9",
+  "bytes": 347192,
+  "triangles": 7979,
+  "portId": "veracruz",
+  "modelRole": "mill",
+  "historicalReplicaClaim": false,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "nativeVisualQa": "UNVERIFIED",
+  "sourceSha256": "2152a41db2d06137d8781172376a3939062b243a7d5f0e3cd988424d8f3026f9",
+  "sourceSizeBytes": 347192,
+  "sourceGitBlobSha1": "58895b8bdd93704fe2cae2c1318e136516d9d30a",
+  "sourcePage": "https://poly.pizza/m/52yaPyaAAG",
+  "reviewedSha256": "2152a41db2d06137d8781172376a3939062b243a7d5f0e3cd988424d8f3026f9",
+  "visualQualityApproved": true,
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "derivedPortModel": true,
+    "targetAssetKey": "Town/veracruz_bld_mill",
+    "sourceSha256": "2152a41db2d06137d8781172376a3939062b243a7d5f0e3cd988424d8f3026f9",
+    "sourceRevision": "05d99342421ae219bf141be19288c2c6fb218f9a",
+    "sourceProofSha256": "535e16e65b7805afe010a0f708fe1eb8f0980428e7ccb853ec594b285a27c4b7",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "d7a667f450fd37027ceb8578a704204bdeab31acab63ebf2b6e97ed50a251191",
+      "3839e99ee1f4812d0f35c96ba9391a9a49f53fd5bd5ea99e73c37c33cfead02a",
+      "be62bd3d73fd6901a6ff6caf9ef67f360a6b61f31a0dfd518c0501f4fe257e74"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

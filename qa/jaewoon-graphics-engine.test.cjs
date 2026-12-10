@@ -406,6 +406,23 @@ test('high-quality source raster preserves light/shadow details without generati
       style:{...options.style,detailRetention}}),/GRAPHICS_DETAIL_RETENTION_INVALID/);
 });
 
+test('saturated texture palettes preserve source luminance at both ends without clipping or alpha loss',()=>{
+  const source={license:'CC0',sha256:'f'.repeat(64)};
+  const pixels=new Uint8Array([220,220,220,255,15,15,15,128,100,100,100,0]);
+  const before=[...pixels];
+  const palette=[[255,0,0],[255,255,0]];
+  const options={width:3,height:1,pixels,source,style:{palette,pixelGrid:1,detailRetention:1}};
+  const result=Graphics.harmonizeSourceRaster(options);
+  const luminance=(offset)=>result.pixels[offset]*.2126+result.pixels[offset+1]*.7152+result.pixels[offset+2]*.0722;
+  assert.ok(Math.abs(luminance(0)-220)<=1);
+  assert.ok(Math.abs(luminance(4)-15)<=1);
+  assert.deepEqual([...result.pixels].filter((_,i)=>i%4===3),[255,128,0]);
+  assert.deepEqual([...pixels],before);
+  assert.deepEqual([...result.pixels.slice(8)],[0,0,0,0]);
+  assert.equal(result.productionVerified,false);
+  assert.equal(result.runtimeVerified,false);
+});
+
 test('model-free atlas composes only matching source-derived styles and rejects fake assets',()=>{
   const source={license:'CC0',sha256:'a'.repeat(64)};
   const base={width:1,height:1,source,style:{palette:[[0,0,0],[255,255,255]]}};

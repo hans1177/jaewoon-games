@@ -47,7 +47,22 @@ export function reviewSystemAiQaContract({
 }={}){
   const changed=uniq([...Object.keys(beforeByPath||{}),...Object.keys(afterByPath||{})]).map(posix);
   const qaFiles=changed.filter(file=>file.startsWith('qa/'));
+  const autoSource=evidenceHas(task,'qa-auto-source-sync:v1');
   const explicit=isExplicitQaEvolution(task);
+  // Automatic common QA work may add executable regressions, but never alter
+  // existing checks. Contract drift needs the existing independent approval.
+  if(autoSource){
+    const reject=reason=>({version:1,required:true,allowed:false,verifiedContractDrift:false,reason,evidence:['system-ai-qa-contract-review:BLOCKED']});
+    if(!centralPolicyValid(policy)||!securityPolicyValid(securityPolicy))return reject('QA_AUTO_CURRENT_POLICY_REQUIRED');
+    const assigned=uniq(task.responsibleFiles).map(posix);
+    if(assigned.length!==1||qaFiles.length!==1||qaFiles[0]!==assigned[0])return reject('QA_AUTO_ASSIGNMENT_SCOPE_INVALID');
+    const file=qaFiles[0],before=String(beforeByPath[file]||''),after=String(afterByPath[file]||'');
+    if(!after.startsWith(before))return reject('QA_AUTO_EXISTING_TESTS_MUST_REMAIN_EXACT');
+    const addition=after.slice(before.length),delta=strength(addition);
+    if(!delta.tests||!delta.asserts)return reject('QA_AUTO_NEW_ASSERTION_REQUIRED');
+    if(/\b(?:test|it|describe)\s*\.\s*(?:skip|todo|only)\s*\(|\b(?:skip|todo|only)\s*:\s*true\b|\bassert\s*\.\s*ok\s*\(\s*true\s*[,)]/.test(addition))return reject('QA_AUTO_DISABLED_OR_VACUOUS_TEST');
+    return {version:1,required:true,allowed:true,verifiedContractDrift:false,reason:'QA_AUTO_APPEND_ONLY_REGRESSION_REQUIRES_INDEPENDENT_EXECUTION',independentVerificationRequired:true,evidence:['system-ai-qa-contract-review:PASS','qa-gate-weakening:NO','independent-verification-required:YES']};
+  }
   if(!qaFiles.length)return{
     version:1,required:false,allowed:true,verifiedContractDrift:false,reason:'NO_QA_FILE_CHANGE',
     evidence:['system-ai-qa-contract-review:NOT_REQUIRED']

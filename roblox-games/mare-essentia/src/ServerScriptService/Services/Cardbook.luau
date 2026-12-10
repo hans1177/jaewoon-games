@@ -5,24 +5,6 @@ return function(D, S)
 	local handlers = {}
 	local C = { handlers = handlers }
 
-	-- 상태에 수집책이 없으면 만든다 (처음 쓸 때 문화권 기본 덱을 그대로 가진다)
-	function C.get(state)
-		if not state.cardbook then
-			state.cardbook = CB.new(D.BoardingCards.factionOf(state.nationId))
-		end
-		local book = state.cardbook
-		-- 도감에서 발견한 지식 카드는 곧 전투 카드다. 도감 강화 단계(2·3단계)가 전투 단계가 된다.
-		for id in state.discovered or {} do
-			local d = D.BoardingCards.Units[id] or D.BoardingCards.Specials[id]
-			if d and d.knowledge then
-				book.owned[id] = math.max(1, book.owned[id] or 0)
-				local lv = state.codexLevel and state.codexLevel[id] or 0
-				book.tier[id] = if lv >= 3 then 3 elseif lv >= 2 then 2 else nil
-			end
-		end
-		return book
-	end
-
 	-- [지식카드 보상] 일반 지식 카드는 전투 카드 획득과 함께 도감 등록한다.
 	-- 선행 학자 보고가 필요한 문헌·비교 연구는 전투 카드 보상만 유지하고
 	-- 기존 StudyKnowledgeCard에서 직접 연구한 경우에만 도감에 등록한다.
@@ -41,6 +23,29 @@ return function(D, S)
 				}
 			end
 		end
+	end
+
+	-- 상태에 수집책이 없으면 만든다 (처음 쓸 때 문화권 기본 덱을 그대로 가진다)
+	function C.get(state)
+		if not state.cardbook then
+			state.cardbook = CB.new(D.BoardingCards.factionOf(state.nationId))
+		end
+		local book = state.cardbook
+		-- 도감에서 발견한 지식 카드는 곧 전투 카드다. 도감 강화 단계(2·3단계)가 전투 단계가 된다.
+		for id in state.discovered or {} do
+			local d = D.BoardingCards.Units[id] or D.BoardingCards.Specials[id]
+			if d and d.knowledge then
+				book.owned[id] = math.max(1, book.owned[id] or 0)
+				local lv = state.codexLevel and state.codexLevel[id] or 0
+				book.tier[id] = if lv >= 3 then 3 elseif lv >= 2 then 2 else nil
+			end
+		end
+		-- 이전 저장의 미수령 전리품은 기존 자동 수령 우선순위(첫 후보)로 한 번만 정산한다.
+		if book.pick then
+			local ok = CB.choose(book, 1)
+			if ok then markDiscovered(state, book.lastGranted, "card") end
+		end
+		return book
 	end
 
 	-- 지금 쓰는 덱 (클라이언트와 서버가 같은 규칙으로 덱을 만들도록 id 목록과 단계를 돌려준다)
@@ -114,8 +119,7 @@ return function(D, S)
 		return text
 	end
 
-	-- 승리 보상: 카드 3장 중 1장 고르기 (이미 고르지 않은 보상이 있으면 그 보상은 무작위로 받는다)
-	-- 전투 승리 보상: 싸운 바다(현재 항구의 해역)의 지역 카드 한 장을 후보 맨 앞에 넣어 3장 중 고르게 한다.
+	-- 승리 보상: 기존 후보 생성 규칙은 유지하고 지역/두목 우선 후보 한 장을 서버에서 즉시 지급한다.
 	function C.offerRegional(state, source, msgs, portId)
 		local port = D.Ports.Ports[portId or state.portId]
 		local rid = port and D.Regions.of(port).id
@@ -126,11 +130,12 @@ return function(D, S)
 
 	function C.offer(state, source, msgs, rng, field, extra)
 		local book = C.get(state)
-		if book.pick then
-			CB.choose(book, 1)
-		end
 		CB.offer(book, source, rng or math.random, field, extra)
-		if msgs then table.insert(msgs, "지식 카드 3장 중 1장을 고를 수 있다") end
+		local ok, msg = CB.choose(book, 1)
+		if ok then
+			markDiscovered(state, book.lastGranted, "card")
+			if msgs then table.insert(msgs, msg) end
+		end
 	end
 
 	function handlers.CardPick(state, p)
@@ -195,6 +200,8 @@ return function(D, S)
 			book.duelDay, book.duelWins = day, 0
 		end
 		book.duelWins += 1
+		local intro = state.quests.active.intro_card_3
+		if intro and not foe then intro.delivered = 1 end
 		local msgs = {}
 		if book.duelWins <= DUEL_CARD_WINS then
 			C.reward(state, "explore", msgs)
@@ -204,7 +211,7 @@ return function(D, S)
 		return true, "카드 대결 승리! 오늘 카드 보상은 끝났어요 (+30코인)"
 	end
 
-	-- 보물상자: 코인 대신 카드 3장 중 1장
+	-- 보물상자: 기존 카드 보상 한 장을 즉시 지급한다.
 	function C.chest(state, msgs)
 		C.offer(state, "chest", msgs)
 	end

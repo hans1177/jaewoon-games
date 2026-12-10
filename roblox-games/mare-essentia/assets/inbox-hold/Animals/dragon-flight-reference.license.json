@@ -1,0 +1,30 @@
+{
+  "license": "CC0-1.0",
+  "author": "Quaternius",
+  "source": "https://quaternius.com/packs/ultimatemonsters.html",
+  "downloadUrl": "https://github.com/amurru/aerie/blob/de324b9c562140f9974d287803387f37b2cea851/assets/models/quaternius_dragon.glb",
+  "redistributionLicense": "https://github.com/amurru/aerie/blob/de324b9c562140f9974d287803387f37b2cea851/assets/models/CREDITS.md",
+  "sourceCommit": "de324b9c562140f9974d287803387f37b2cea851",
+  "gitBlobSha1": "65f06eb147e33a9e08e1ee8ab549d1fe34f6a569",
+  "commercialUseAllowed": true,
+  "derived": false,
+  "sourceOriginalByteEquivalenceVerified": false,
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "productionVerified": false,
+  "status": "SOURCE_CANDIDATE_HOLD",
+  "purpose": "기존 서양 용의 비행 모션 보완을 위한 비교용 후보",
+  "glbInspection": {
+    "bytes": 268896,
+    "joints": 27,
+    "animations": [
+      "Dragon_Attack",
+      "Dragon_Attack2",
+      "Dragon_Death",
+      "Dragon_Flying",
+      "Dragon_Hit"
+    ],
+    "generator": "FBX2glTF v0.9.7"
+  },
+  "note": "기존 서양 용 34관절과 다른 27관절 모델로 직접 모션 호환 미검증. 재배포처의 CC0 출처 및 바이너리 해시 확인. 공식 원본 동등성, 라이선스 원본, 관절 매핑, 실제 시각 검증 전 등록 금지. 동양 해룡으로 간주하지 않음."
+}

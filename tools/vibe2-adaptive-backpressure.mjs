@@ -296,9 +296,8 @@ export function decideAdaptiveBackpressure(controlInput = {}, telemetry = {}, { 
   });
 }
 
-// User-confirmed 20 hosted runners: production keeps eight potential slots outside
-// auxiliary work. GAME_PRIMARY keeps its central fixed logical target; GitHub
-// owns physical queueing. Queue reservations are not observed hosted runners.
+// [제작 배정] 게임 및 자산 제작의 논리 슬롯과 실제 호스팅 실행량을 구분한다.
+// GitHub가 물리 대기를 관리하며 보조 학습·복구의 기존 용량 제한은 유지한다.
 export function ownerFirstRunnerAllocation(queue={},{
   lane='game-primary',requestedMax=128,totalSlots=20,ownerReservedSlots=8,
   observedActiveHostedJobs=null,observedCurrentReserveHostedJob=null
@@ -306,6 +305,7 @@ export function ownerFirstRunnerAllocation(queue={},{
   lane=clean(lane).toLowerCase().replaceAll('_','-')||'game-primary';
   const requested=Math.max(1,Math.floor(num(requestedMax)||1));
   const fixedDevelopment=lane==='game-primary';
+  const fixedAssetDevelopment=lane==='asset-development';
   const tasks=Array.isArray(queue?.tasks)?queue.tasks:[];
   const ownerReady=tasks.some(t=>t?.ownerDirective===true&&clean(t.status).toLowerCase()==='queued'
     &&(clean(t.executionLane).toLowerCase().replaceAll('_','-')==='game-primary'
@@ -314,8 +314,8 @@ export function ownerFirstRunnerAllocation(queue={},{
   const reserved=clamp(Math.floor(num(ownerReservedSlots)||0),0,total-1);
   const automatedLanes=new Set(['game-primary','asset-development','learning-idle']);
   const automatic=automatedLanes.has(lane)&&!(lane==='game-primary'&&ownerReady);
-  // Shared queue contains running work from ALL Vibe lanes. Prevent independent
-  // auto game and asset batches from each claiming the same 12 physical slots.
+  // 공용 실행기 관측은 보조 작업의 물리 압력 판단에 사용한다.
+  // 제작 레인의 논리 예약 수와 물리 점유를 동일시하지 않는다.
   const otherLanesActive=tasks.filter(t=>{
     if(clean(t.status).toLowerCase()!=='running')return false;
     if(/candidate-awaiting|awaiting.*qa|slot-released|quota|external.*wait/i.test(clean(t.blocker)))return false;
@@ -328,11 +328,9 @@ export function ownerFirstRunnerAllocation(queue={},{
   const currentLaneActive=tasks.filter(t=>clean(t.status).toLowerCase()==='running'
     &&clean(t.executionLane).toLowerCase().replaceAll('_','-')===lane
     &&!/candidate-awaiting|awaiting.*qa|slot-released|quota|external.*wait/i.test(clean(t.blocker))).length;
-  // Only the exact observed hosted reserve job can hand off ONE slot to its
-  // dependent asset worker. The reserve exits before any dependent worker starts.
-  // All 20 physical slots and eight owner/QA/release reserved slots remain intact.
-  const reserveHandoffSlot=lane==='asset-development'&&knownObserved&&observed>0
-    &&clean(observedCurrentReserveHostedJob)==='1' ? 1 : 0;
+  // 자산 작업은 기존 63 논리 슬롯 안에서만 예약한다. 공용 실행기 빈자리나
+  // 예약 작업 종료를 실제 자산 실행기 확보로 간주하지 않는다.
+  const reserveHandoffSlot=0;
   const liveFree=observed===null?null:Math.max(0,(automatic?total-reserved:total)-observed+reserveHandoffSlot);
   // 실제 실행 관측이 있으면 논리 예약 수를 물리 점유로 중복 계산하지 않는다.
   const ceiling=Math.max(0,liveFree===null?laneCeiling:currentLaneActive+liveFree);
@@ -340,8 +338,8 @@ export function ownerFirstRunnerAllocation(queue={},{
     ownerReady,automatic,totalSlots:total,ownerReservedSlots:reserved,
     otherLanesActive,currentLaneActive,observedHostedJobs:observed,reserveHandoffSlot,
     observedScope:'CURRENT_REPOSITORY_ONLY',
-    admissionClosed:!fixedDevelopment&&(ceiling===0||liveFree===0),
-    concurrentCeiling:fixedDevelopment?requested:Math.min(requested,ceiling),
-    reason:fixedDevelopment?'FIXED_GAME_PRIMARY_TARGET_EXTERNAL_QUEUEING':automatic?'AUTOMATIC_KEEP_OWNER_RUNNER_HEADROOM':'OWNER_DIRECT_OR_NON_PRIMARY_PRIORITY'
+    admissionClosed:!(fixedDevelopment||fixedAssetDevelopment)&&(ceiling===0||liveFree===0),
+    concurrentCeiling:fixedDevelopment?requested:fixedAssetDevelopment?Math.min(requested,63):Math.min(requested,ceiling),
+    reason:fixedDevelopment?'FIXED_GAME_PRIMARY_TARGET_EXTERNAL_QUEUEING':fixedAssetDevelopment?'FIXED_ASSET_TARGET_EXTERNAL_QUEUEING':automatic?'AUTOMATIC_KEEP_OWNER_RUNNER_HEADROOM':'OWNER_DIRECT_OR_NON_PRIMARY_PRIORITY'
   });
 }

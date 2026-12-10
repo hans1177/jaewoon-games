@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { discoverExistingRobloxGames } from './company-development-queue-reconcile.mjs';
-import { ownerDevelopmentHeld, synchronizeOwnerDevelopmentHolds, webSourceRetiredInCatalog } from './vibe2-queue-control.mjs';
+import { ownerDevelopmentHeld, synchronizeOwnerDevelopmentHolds, webSourceRetiredInCatalog, recoverStaleRunningReservations } from './vibe2-queue-control.mjs';
 import {resolveActiveOwnerPolicy} from './company-policy-steward.mjs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -4794,6 +4794,11 @@ export function planVibe2AutonomousTasks({status={},catalog={},developmentQueue=
   let queue=createVibeContinuousQueue({...synchronizeQueueLifecycle(queueInput||{},catalog,historicalRegistry,repoRoot),maxConcurrentTasks:persistentQueueMax});
   queue=synchronizeOwnerDevelopmentHolds(queue,centralPresentationPolicy(repoRoot)||{});
   const catalogGames=catalogById(catalog);
+  // [자산 자동충원] 기존 예약 복구를 기획에서도 적용해 대기열 0건일 때의 영구 대기를 방지한다.
+  // 현재 생산 승인 게임의 자산 생성 실패만 재검토하며 실제 예약은 기존 실행기가 담당한다.
+  const assetSourceGameIds=[...catalogGames.values()].filter(game=>lifecycleAllowsDevelopment(game)
+    &&['release-confirmed','development-confirmed'].includes(stateFromCatalog(game))).map(game=>clean(game.id));
+  queue=recoverStaleRunningReservations(queue,{assetSourceGameIds}).queue;
   const exactWebRepairItems=(Array.isArray(developmentQueue?.items)?developmentQueue.items:[])
     .filter(item=>{
       const gameId=clean(item?.gameId),game=catalogGames.get(gameId);

@@ -795,7 +795,15 @@ export function applyVerifiedCodingStrategyOutcomes(stateInput={},queueInput={})
     if(seen.has(id))continue;
     const firstAttempt=lastEvidenceMarker(evidence,'coding-candidate-first-attempt:')==='YES';
     const attempts=Math.max(1,Number(lastEvidenceMarker(evidence,'coding-generation-attempts:'))||1);
-    const failureFingerprint=clean(lastEvidenceMarker(evidence,'coding-failure-fingerprint:'));
+    // [복구 경험 귀속] 정식 오류 식별자가 있으면 기존 지문 형식으로 동일 원인을 연결한다.
+    // 오래된 로그와 현재 원인이 충돌하면 전체 성공만 집계하고 특정 오류의 해결 경험으로는 승격하지 않는다.
+    const recordedFingerprint=clean(lastEvidenceMarker(evidence,'coding-failure-fingerprint:'));
+    const currentCodes=explicitFailureCodes([task.failureSignature],{allowBare:true});
+    const currentFingerprint=currentCodes.length&&target!=='unknown'
+      ?[target,...currentCodes].join('|'):'';
+    const failureFingerprint=currentFingerprint
+      ?(!recordedFingerprint||recordedFingerprint===currentFingerprint?currentFingerprint:'')
+      :recordedFingerprint;
     const contextMode=clean(lastEvidenceMarker(evidence,'coding-context-mode:'))||'UNKNOWN';
     const contextBytes=Math.max(0,Number(lastEvidenceMarker(evidence,'coding-context-bytes:'))||0);
     const row=memory.strategies[strategy]||{verifiedApplications:0,firstCandidatePasses:0,totalGenerationAttempts:0,verifiedFailures:0,games:{},targets:{},contextModes:{},failureFingerprints:{},state:'CANDIDATE',lastEvidence:null,lastFailureEvidence:null,lastUpdatedAt:null};
@@ -950,6 +958,19 @@ export function regressionHotspotRiskForTask({task={},stateInput={}}={}){
   // 작업의 실제 책임 파일과 겹치는 회귀 위험을 먼저 보여주되, 다른 위험도 삭제하지 않는다.
   // 담당 파일 입력이 배열이 아니어도 위험 분석이 중단되지 않도록 정규화한다.
   const responsible=new Set((Array.isArray(task.responsibleFiles)?task.responsibleFiles:[]).map(value=>lower(value).replace(/\\/g,'/')).filter(Boolean));
+  // [사전 예방] 명시된 책임 심볼·시스템과 동일 게임/플랫폼의 검증된 회귀만 예측에 사용한다.
+  const evidence=Array.isArray(task.evidence)?task.evidence.map(clean):[];
+  const symbols=new Set(decodeEvidenceArray(evidence,'coding-primary-targets:').map(value=>lower(value)).filter(Boolean));
+  const systems=new Set(decodeEvidenceArray(evidence,'coding-primary-systems:').map(value=>upper(value)).filter(Boolean));
+  const directMatches=entries.filter(row=>{
+    if(!gameId||gameId==='unknown'||!target||lower(row.target)!==target||!clean(row.lastFailureEvidence)||
+      row.risk.level==='LOW'||!row.verifiedRegressionFailures)return false;
+    const name=lower(row.name).replace(/\\/g,'/');
+    return responsible.has(name)||(row.kind==='SYMBOL'&&symbols.has(lower(row.name)))||
+      (row.kind==='SYSTEM'&&systems.has(upper(row.name)));
+  });
+  const predictedRiskLevel=directMatches.some(row=>row.risk.level==='HIGH')?'HIGH':
+    directMatches.length?'MEDIUM':'UNKNOWN';
   entries.sort((a,b)=>{
     const aMatch=responsible.has(lower(a.name).replace(/\\/g,'/'))?1:0;
     const bMatch=responsible.has(lower(b.name).replace(/\\/g,'/'))?1:0;
@@ -960,7 +981,9 @@ export function regressionHotspotRiskForTask({task={},stateInput={}}={}){
   // 실제 위험이 없는 항목이 상위 8개를 차지해 복구 지침을 흐리지 않도록 한다.
   const top=entries.filter(row=>row.risk.level!=='LOW').slice(0,8);
   const riskLevel=entries.some(row=>row.risk.level==='HIGH')?'HIGH':entries.some(row=>row.risk.level==='MEDIUM')?'MEDIUM':'LOW';
-  return{riskLevel,entries:top,requiresFocusedDependentQa:riskLevel!=='LOW',preferVerifiedStrategy:riskLevel!=='LOW',increaseCandidateDiversity:riskLevel==='HIGH',writableScopeExpansionAllowed:false,authorityExpanded:false};
+  return{riskLevel,entries:top,predictedRiskLevel,
+    predictedRiskEvidence:directMatches.map(row=>({kind:row.kind,name:row.name,level:row.risk.level,evidenceId:row.lastFailureEvidence})).slice(0,8),
+    predictionIsAdvisory:true,requiresFocusedDependentQa:riskLevel!=='LOW',preferVerifiedStrategy:riskLevel!=='LOW',increaseCandidateDiversity:riskLevel==='HIGH',writableScopeExpansionAllowed:false,authorityExpanded:false};
 }
 export function codingRiskGuidance({calibration={},hotspot={}}={}){
   const rows=[];
@@ -1627,6 +1650,7 @@ export function composeVerifiedCodingRecipes(recipes=[],{engine='',genre='',sour
   const rows=capabilityRows(recipes);
   const issues=[];
   const found=new Map();
+  if(!/^[a-f0-9]{40}$/i.test(capabilityClean(sourceRevision)))issues.push('EXACT_COMPOSITION_SOURCE_REVISION_REQUIRED');
   for(const r of rows){
     const id=capabilityClean(r?.id);
     if(!id||found.has(id)){issues.push('DUPLICATE_OR_MISSING_RECIPE_ID');continue;}
@@ -1636,6 +1660,7 @@ export function composeVerifiedCodingRecipes(recipes=[],{engine='',genre='',sour
       !capabilityClean(r.rollbackFingerprint)||
       !capabilityRows(r.permittedEditScope).length||
       !capabilityRows(r.preconditions).length||
+      capabilityRows(r.preconditions).some(value=>typeof value!=='string'||!capabilityClean(value))||
       !['CONNECT_EXISTING_ACTION','REPLACE_EXACT_SCOPE'].includes(r.declarativeTransformation?.kind)||
       r.rawPatch||r.arbitraryCode){
       issues.push('UNVERIFIED_OR_INCOMPATIBLE_RECIPE:'+id);continue;
@@ -1646,6 +1671,9 @@ export function composeVerifiedCodingRecipes(recipes=[],{engine='',genre='',sour
   // Use explicit DFS frames so deep verified dependency chains cannot overflow the JS call stack.
   // Each recipe and dependency is visited at most once; preserve post-order and scope conflict detection.
   const ordered=[],visited=new Set(),visiting=new Set(),scopes=new Set();
+  // [복합 조합] 상위 책임 범위와 하위 책임 범위의 중첩도 충돌이다.
+  // 접두사 집합으로 깊은 조합에서도 전체 범위의 쌍별 비교를 하지 않는다.
+  const ancestorScopes=new Set();
   for(const rootId of found.keys()){
     if(visited.has(rootId))continue;
     const stack=[{id:rootId,dependencies:capabilityRows(found.get(rootId).dependencies),next:0}];
@@ -1665,15 +1693,29 @@ export function composeVerifiedCodingRecipes(recipes=[],{engine='',genre='',sour
       stack.pop();
       visiting.delete(frame.id);
       visited.add(frame.id);
-      for(const scope of capabilityRows(found.get(frame.id).permittedEditScope)){
-        if(scopes.has(scope))issues.push('EDIT_SCOPE_CONFLICT:'+scope);
+      for(const rawScope of capabilityRows(found.get(frame.id).permittedEditScope)){
+        const scope=typeof rawScope==='string'?rawScope.trim().replace(/\\/g,'/').replace(/\/+/g,'/'):'';
+        const parts=scope.split('/');
+        if(!scope||parts.some(part=>!part||part==='.'||part==='..')||/[?*\x00-\x1f]/.test(scope)||/^[A-Za-z]:/.test(scope)){
+          issues.push('INVALID_EDIT_SCOPE:'+frame.id);continue;
+        }
+        if(scopes.has(scope)||ancestorScopes.has(scope))issues.push('EDIT_SCOPE_CONFLICT:'+scope);
+        let prefix='';
+        for(let i=0;i<parts.length-1;i++){
+          prefix=prefix?prefix+'/'+parts[i]:parts[i];
+          if(scopes.has(prefix))issues.push('EDIT_SCOPE_CONFLICT:'+prefix);
+          ancestorScopes.add(prefix);
+        }
         scopes.add(scope);
       }
       ordered.push(frame.id);
     }
   }
   return capabilityResult('C02',issues.length===0,issues,{
-    order:Object.freeze(issues.length?[]:ordered),manualExecutionRequired:true
+    order:Object.freeze(issues.length?[]:ordered),manualExecutionRequired:true,
+    // 개별 기술의 검증은 통합 시스템의 동작 검증을 대신하지 않는다.
+    compositionPlanOnly:true,combinedRuntimeVerified:false,automaticCodePromotion:false,
+    requiredCombinedVerification:Object.freeze(['FRESH_INDEPENDENT_QA','INTEGRATED_RUNTIME','INTERFACE_REGRESSION','SAVE_AND_BALANCE_PRESERVATION'])
   });
 }
 
@@ -1690,7 +1732,7 @@ export function chooseRegressionSafeVibeWinner(candidates=[],{sourceRevision='',
   }
   const eligible=rows.filter(c=>capabilityProof(c,sourceRevision)&&c.saveAndBalancePreserved===true&&
     c.sameTaskBudget===true&&c.benchmarkKey===benchmarkKey&&c.deviceClass===deviceClass&&
-    c.modelFingerprint===modelFingerprint&&capabilityClean(c.id)&&
+    c.modelFingerprint===modelFingerprint&&typeof c.id==='string'&&c.id===capabilityClean(c.id)&&c.id.length>0&&
     Number.isInteger(c.regressionCount)&&c.regressionCount>=0&&
     Number.isFinite(c.runtimeMs)&&c.runtimeMs>0&&
     Number.isFinite(c.peakMemoryMb)&&c.peakMemoryMb>0&&
@@ -1708,19 +1750,23 @@ export function chooseRegressionSafeVibeWinner(candidates=[],{sourceRevision='',
   const betterThan=(a,b)=>a.regressionCount-b.regressionCount||
     a.runtimeMs-b.runtimeMs||a.peakMemoryMb-b.peakMemoryMb||
     a.modelCalls-b.modelCalls||a.id.localeCompare(b.id);
-  let best=null;
+  let best=null,safeImprovementCount=0;
   if(baseline)for(const c of eligible){
     if(c.id===baselineId||c.regressionCount>baseline.regressionCount||
       c.runtimeMs>baseline.runtimeMs||c.peakMemoryMb>baseline.peakMemoryMb||
       c.modelCalls>baseline.modelCalls)continue;
     if(!(c.regressionCount<baseline.regressionCount||c.runtimeMs<baseline.runtimeMs||
       c.peakMemoryMb<baseline.peakMemoryMb||c.modelCalls<baseline.modelCalls))continue;
+    safeImprovementCount++;
     if(!best||betterThan(c,best)<0)best=c;
   }
+  const comparisonEvidenceComplete=issues.length===0;
   if(!best)issues.push('NO_REGRESSION_SAFE_MEASURED_IMPROVEMENT');
   const winner=issues.length?null:best;
   return capabilityResult('C06',issues.length===0,issues,{
     winnerId:winner?.id||null,baselineId:baseline?.id||null,eligibleCandidates:eligible.length,
+    comparisonEvidenceComplete,safeImprovementCount:comparisonEvidenceComplete?safeImprovementCount:null,
+    selectionDecision:winner?'PREFER_VERIFIED_CANDIDATE':comparisonEvidenceComplete?'RETAIN_BASELINE':'COLLECT_MATCHED_EVIDENCE',
     modelFingerprint:capabilityClean(modelFingerprint)||null,
     runtimeSpeedup:winner&&baseline?baseline.runtimeMs/winner.runtimeMs:null,
     memorySavedMb:winner&&baseline?baseline.peakMemoryMb-winner.peakMemoryMb:null,
@@ -1787,7 +1833,7 @@ export function verifyVibeCausalGameplayContract(contract={},trace={}){
 }
 
 export function buildVerifiedVibeCapabilityLedger(attempts=[]){
-  const domains=new Map(),seen=new Set();
+  const domains=new Map(),seen=new Set(),comparisons=new Map();
   for(const a of capabilityRows(attempts)){
     const evidenceId=capabilityClean(a?.evidenceId);
     if(!evidenceId||seen.has(evidenceId))continue;
@@ -1797,6 +1843,7 @@ export function buildVerifiedVibeCapabilityLedger(attempts=[]){
     if(!/^[a-f0-9]{40}$/i.test(capabilityClean(a.sourceRevision))||
       a.independentQaRecorded!==true||a.regressionRecorded!==true||
       !capabilityClean(a.benchmarkVersion))continue;
+    if(a.infrastructureFailure===true||a.proof?.stale===true||a.proof?.flaky===true)continue;
     if(result==='PASS'&&!capabilityProof(a))continue;
     // Invalid earlier rows must not reserve an evidence ID and suppress a later attested attempt.
     seen.add(evidenceId);
@@ -1807,15 +1854,60 @@ export function buildVerifiedVibeCapabilityLedger(attempts=[]){
     if(result==='PASS'&&a.modelCalls===0)row.modelFreePass++;
     if(a.regressionDetected===true)row.regressions++;
     domains.set(key,row);
+    // [성장 측정] 같은 과제·동일 검증 계약의 전후 증거만 비교한다. 단순 누적 성공률은 성장 증거가 아니다.
+    const proof=a.proof||{},role=upper(a.comparisonRole),pairId=clean(a.comparisonId);
+    const taskClass=clean(a.taskClass),taskFingerprint=clean(a.taskFingerprint),gameId=clean(a.gameId);
+    const contract=clean(a.comparisonContractDigest);
+    if(!pairId||!taskClass||!taskFingerprint||!gameId||!['BEFORE','AFTER'].includes(role)
+      ||!(/^[a-f0-9]{64}$/i.test(contract))||proof.evidenceId!==evidenceId
+      ||proof.sourceRevision!==a.sourceRevision||proof.outcome!==result
+      ||proof.comparisonId!==pairId||proof.comparisonRole!==role
+      ||proof.comparisonContractDigest!==contract||proof.actualPlatformRuntime!==true
+      ||!['PASS','FAIL'].includes(proof.independentQa)||!['PASS','FAIL'].includes(proof.regression)
+      ||!['PASS','FAIL'].includes(proof.runtime)
+      ||a.saveAndBalancePreserved!==true
+      ||!Number.isSafeInteger(a.generationAttempts)||a.generationAttempts<1
+      ||typeof a.firstCandidatePass!=='boolean'||(a.firstCandidatePass&&(result!=='PASS'||a.generationAttempts!==1))
+      ||typeof a.repeatedFailure!=='boolean')continue;
+    const pairKey=JSON.stringify([key,pairId,gameId,taskClass,taskFingerprint,contract]);
+    const pair=comparisons.get(pairKey)||{key,pairId,before:null,after:null,ambiguous:false};
+    const slot=role.toLowerCase();
+    if(pair[slot])pair.ambiguous=true;
+    else pair[slot]={evidenceId,sourceRevision:a.sourceRevision,pass:result==='PASS',
+      firstCandidatePass:a.firstCandidatePass,repeatedFailure:a.repeatedFailure,
+      generationAttempts:a.generationAttempts,regressionDetected:a.regressionDetected===true||proof.regression==='FAIL'};
+    comparisons.set(pairKey,pair);
   }
-  return Object.freeze([...domains.values()].map(row=>Object.freeze({
+  const growthByDomain=new Map();
+  for(const pair of comparisons.values()){
+    if(pair.ambiguous||!pair.before||!pair.after||pair.before.sourceRevision===pair.after.sourceRevision)continue;
+    const list=growthByDomain.get(pair.key)||[];
+    list.push(pair);growthByDomain.set(pair.key,list);
+  }
+  return Object.freeze([...domains.entries()].map(([key,row])=>{
+    const pairs=growthByDomain.get(key)||[];
+    const metrics=slot=>pairs.length?{
+      passRate:pairs.filter(p=>p[slot].pass).length/pairs.length,
+      firstCandidatePassRate:pairs.filter(p=>p[slot].firstCandidatePass).length/pairs.length,
+      repeatedFailureRate:pairs.filter(p=>p[slot].repeatedFailure).length/pairs.length,
+      regressionRate:pairs.filter(p=>p[slot].regressionDetected).length/pairs.length,
+      averageGenerationAttempts:pairs.reduce((n,p)=>n+p[slot].generationAttempts,0)/pairs.length
+    }:null;
+    const before=metrics('before'),after=metrics('after');
+    const delta=before?Object.fromEntries(Object.keys(before).map(name=>[name,after[name]-before[name]])):null;
+    const growth=Object.freeze({matchedPairs:pairs.length,before,after,delta,
+      status:pairs.length>=3?'MATCHED_OBSERVATIONS':pairs.length?'INSUFFICIENT_MATCHED_SAMPLES':'NO_MATCHED_EVIDENCE',
+      evidencePairs:Object.freeze(pairs.map(p=>({comparisonId:p.pairId,before:p.before.evidenceId,after:p.after.evidenceId}))
+        .sort((a,b)=>a.comparisonId.localeCompare(b.comparisonId)||a.before.localeCompare(b.before)).slice(0,128)),
+      learningImprovementProven:false,authorityExpanded:false});
+    return Object.freeze({
     ...row,attempts:row.pass+row.fail,
     verifiedPassRate:row.pass/(row.pass+row.fail),
     holdoutPassRate:row.holdoutTotal?row.holdoutPass/row.holdoutTotal:null,
     regressionRate:row.regressions/(row.pass+row.fail),
     modelFreeRate:row.modelFreePass/(row.pass+row.fail),
-    confidence:'EVIDENCE_ONLY'
-  })));
+    confidence:'EVIDENCE_ONLY',growth
+  });}));
 }
 
 export function assessVibeCodingCapabilities({recipes=[],attempts=[],failures=[],causalContract={},causalTrace={},candidates=[],transfers=[],holdouts=[],engine='',genre='',sourceRevision='',optimizationBenchmark=null}={}){
@@ -1826,29 +1918,57 @@ export function assessVibeCodingCapabilities({recipes=[],attempts=[],failures=[]
     &&capabilityRows(r.preconditions).length&&capabilityClean(r.rollbackFingerprint));
   const c01=capabilityResult('C01',valid.length>0,valid.length?[]:['NO_SOURCE_BOUND_VERIFIED_RECIPE'],
     {eligibleRecipeIds:Object.freeze(valid.map(r=>r.id)),automaticPromotion:false});
-  const c02=composeVerifiedCodingRecipes(valid,{engine,genre,sourceRevision});
+  const c02=composeVerifiedCodingRecipes(recipes,{engine,genre,sourceRevision});
   const ledger=buildVerifiedVibeCapabilityLedger(attempts);
   const c03=capabilityResult('C03',ledger.length>0,ledger.length?[]:['NO_ATTESTED_BENCHMARKS'],{ledger});
-  const verifiedFailures=capabilityRows(failures).filter(f=>capabilityClean(f.reproductionId)&&
-    capabilityClean(f.failureSignature)&&capabilityClean(f.preventiveTest)&&
-    f.reproduced===true&&f.regressionTestRed===true&&
-    f.regressionTestGreen===true&&capabilityProof(f,sourceRevision));
-  const c04=capabilityResult('C04',verifiedFailures.length>0,verifiedFailures.length?[]:['RED_GREEN_CAUSAL_FAILURE_REQUIRED'],
-    {preventions:Object.freeze(verifiedFailures.map(f=>({failureSignature:f.failureSignature,preventiveTest:f.preventiveTest})))});
+  // [인과 디버깅] 같은 게임·실패·검사에서 재현 실패와 수정 성공을 연결한다.
+  // 검증 완료 표시만으로 오류 원인이 해결됐다고 학습하지 않는다.
+  const verifiedFailures=[],seenRepairEvidence=new Set(),seenReproductions=new Set();
+  for(const f of capabilityRows(failures)){
+    const red=f?.beforeRepair,green=f?.afterRepair;
+    const game=capabilityClean(f?.gameId),signature=capabilityClean(f?.failureSignature);
+    const test=capabilityClean(f?.preventiveTest),reproduction=capabilityClean(f?.reproductionId);
+    const beforeId=capabilityClean(red?.evidenceId),afterId=capabilityClean(green?.evidenceId);
+    const beforeSha=capabilityClean(red?.sourceRevision),afterSha=capabilityClean(green?.sourceRevision);
+    const reproductionKey=[game,signature,reproduction].join('|');
+    if(!game||!signature||!test||!reproduction||seenReproductions.has(reproductionKey)||
+      !capabilityClean(f?.responsibleScope)||f.reproduced!==true||f.regressionTestRed!==true||
+      f.regressionTestGreen!==true||!capabilityProof(f,sourceRevision)||
+      !/^[a-f0-9]{40}$/i.test(beforeSha)||beforeSha===afterSha||afterSha!==capabilityClean(f.sourceRevision||f.proof?.sourceRevision||f.verification?.sourceRevision)||
+      !beforeId||!afterId||beforeId===afterId||seenRepairEvidence.has(beforeId)||seenRepairEvidence.has(afterId)||
+      red?.result!=='FAIL'||green?.result!=='PASS'||red?.independentQaRecorded!==true||
+      !capabilityProof(green,afterSha)||green?.protectedStatePreserved!==true||
+      [red,green].some(row=>row?.gameId!==game||row?.failureSignature!==signature||
+        row?.testId!==test||row?.reproductionId!==reproduction||row?.stale===true||row?.flaky===true))continue;
+    seenRepairEvidence.add(beforeId);seenRepairEvidence.add(afterId);seenReproductions.add(reproductionKey);
+    verifiedFailures.push(f);
+  }
+  const c04=capabilityResult('C04',verifiedFailures.length>0,verifiedFailures.length?[]:['RED_GREEN_CAUSAL_FAILURE_REQUIRED','MATCHED_REPRODUCTION_AND_INDEPENDENT_REPAIR_EVIDENCE_REQUIRED'],
+    {preventions:Object.freeze(verifiedFailures.map(f=>({failureSignature:f.failureSignature,preventiveTest:f.preventiveTest}))),automaticRepairAuthorized:false});
   const c05=verifyVibeCausalGameplayContract(causalContract,causalTrace);
-  const verifiedCandidates=capabilityRows(candidates).filter(c=>capabilityProof(c,sourceRevision)&&
-    c.saveAndBalancePreserved===true&&c.sameTaskBudget===true&&
-    Number.isFinite(c.regressionCount)&&c.regressionCount>=0&&Number.isFinite(c.runtimeMs)&&c.runtimeMs>=0);
-  verifiedCandidates.sort((a,b)=>a.regressionCount-b.regressionCount||a.runtimeMs-b.runtimeMs||capabilityClean(a.id).localeCompare(capabilityClean(b.id)));
-  const c06=optimizationBenchmark?
-    chooseRegressionSafeVibeWinner(candidates,{...optimizationBenchmark,sourceRevision}):
-    capabilityResult('C06',verifiedCandidates.length>=2,verifiedCandidates.length>=2?[]:['PAIRED_VERIFIED_CANDIDATES_REQUIRED'],{
-      winnerId:verifiedCandidates.length>=2?verifiedCandidates[0].id:null,comparisonOnly:true
-    });
-  const goodTransfers=capabilityRows(transfers).filter(t=>t.sourceGenre&&t.targetGenre&&t.sourceGenre!==t.targetGenre
-    &&capabilityProof(t.sourceProof)&&capabilityProof(t.targetProof)
-    &&t.preconditionsMatch===true&&t.protectedStatePreserved===true);
-  const c07=capabilityResult('C07',goodTransfers.length>0,goodTransfers.length?[]:['BOTH_GENRES_REQUIRE_QA'],{
+  // [최적 후보 선택] 고정 비교 조건이 없는 과거 방식으로는 승자를 확정하지 않는다.
+  // 모든 호출을 동일 기존 비교 함수에 연결해 저장·밸런스·회귀·비용 보호를 유지한다.
+  const c06=chooseRegressionSafeVibeWinner(candidates,{...(optimizationBenchmark||{}),sourceRevision});
+  // [교차 응용] 다른 게임의 독립 실행 증거만 인정한다. 원본 코드 복사나 과거 PASS 전이는 허용하지 않는다.
+  const goodTransfers=[],transferIds=new Set(),targetEvidenceIds=new Set();
+  for(const t of capabilityRows(transfers)){
+    const id=capabilityClean(t?.id),source=t?.sourceProof,target=t?.targetProof;
+    const sourceGame=capabilityClean(source?.gameId),targetGame=capabilityClean(target?.gameId);
+    const sourceGenre=capabilityEngine(t?.sourceGenre),targetGenre=capabilityEngine(t?.targetGenre);
+    const sourceEngine=capabilityEngine(source?.engine),targetEngine=capabilityEngine(target?.engine);
+    const sourceEvidence=capabilityClean(source?.evidenceId||source?.proof?.evidenceId||source?.verification?.evidenceId);
+    const targetEvidence=capabilityClean(target?.evidenceId||target?.proof?.evidenceId||target?.verification?.evidenceId);
+    if(!id||transferIds.has(id)||!sourceGame||!targetGame||sourceGame===targetGame||
+      !sourceGenre||!targetGenre||sourceGenre===targetGenre||
+      capabilityEngine(source?.genre)!==sourceGenre||capabilityEngine(target?.genre)!==targetGenre||
+      !['web','roblox','unity'].includes(sourceEngine)||!['web','roblox','unity'].includes(targetEngine)||
+      (sourceEngine!==targetEngine&&t.nativeAdaptationVerified!==true)||
+      !capabilityProof(source)||!capabilityProof(target,sourceRevision)||
+      !sourceEvidence||!targetEvidence||sourceEvidence===targetEvidence||targetEvidenceIds.has(targetEvidence)||
+      t.preconditionsMatch!==true||t.protectedStatePreserved!==true)continue;
+    transferIds.add(id);targetEvidenceIds.add(targetEvidence);goodTransfers.push(t);
+  }
+  const c07=capabilityResult('C07',goodTransfers.length>0,goodTransfers.length?[]:['BOTH_GENRES_REQUIRE_QA','DISTINCT_GAME_AND_FRESH_TARGET_EVIDENCE_REQUIRED'],{
     eligibleTransfers:Object.freeze(goodTransfers.map(t=>t.id))
   });
   const eligibleHoldouts=capabilityRows(holdouts).filter(h=>h.blind===true&&h.fixedTasks===true&&
@@ -1916,17 +2036,24 @@ export function applyVerifiedAlgorithmEvolution(stateInput={},queueInput={}){
     const shared={id,gameId:clean(row.gameId),platform,domain:upper(row.domain),
       searchStrategy:strategy,sourceRevision:revision,license:row.license||'OWN_WORK',
       proof:{...row.proof,evidenceId:id,sourceRevision:revision},
-      benchmarkKey:clean(row.benchmarkKey),regressionCount:row.regressionCount};
+      benchmarkKey:clean(row.benchmarkKey),regressionCount:row.regressionCount,
+      playtestRunId:row.playtestRunId};
     if(upper(row.result)==='PASS'&&row.regressionCount===0&&permittedAlgorithmAST(row.ast)){
       const concept={...shared,ast:row.ast,verified:true,
         playtestRunId:row.playtestRunId||null};
       memory.concepts=memory.concepts.filter(old=>old.id!==id&&!(old.gameId===concept.gameId
-        &&old.domain===concept.domain&&old.sourceRevision===concept.sourceRevision));
+        &&old.platform===concept.platform&&old.domain===concept.domain
+        &&old.sourceRevision===concept.sourceRevision&&old.searchStrategy===concept.searchStrategy
+        &&clean(old.benchmarkKey)===concept.benchmarkKey));
       memory.concepts.push(concept);added++;
     }else if(upper(row.result)==='FAIL'&&row.reproduced===true
+      &&row.infrastructureFailure!==true
+      &&!['INFRASTRUCTURE_CONTRACT_FAILURE','RUNNER_OR_INFRASTRUCTURE_FAILURE',
+        'RESERVATION_OR_LOCK_CONTENTION','EXTERNAL_SERVICE_OR_CREDENTIAL_FAILURE',
+        'CENTRAL_POLICY_OR_SHARED_CONTEXT_MISMATCH','SECURITY_OR_AUTHORITY_BOUNDARY'].includes(upper(row.failureClass))
       &&clean(row.counterexampleId)&&clean(row.failureSignature)){
       memory.failures.push({...shared,counterexampleId:clean(row.counterexampleId),
-        failureSignature:clean(row.failureSignature)});negative++;
+        failureSignature:clean(row.failureSignature),failureClass:upper(row.failureClass)});negative++;
     }else{rejected++;continue;}
     seen.add(id);
   }
@@ -1937,34 +2064,138 @@ export function applyVerifiedAlgorithmEvolution(stateInput={},queueInput={}){
   if(added||negative)state.updatedAt=new Date().toISOString();
   return {state,added,negative,rejected};
 }
-export function retrieveVerifiedAlgorithmConcepts({stateInput={},platform='',domain='',max=8}={}){
+export function retrieveVerifiedAlgorithmConcepts({stateInput={},platform='',domain='',gameId='',max=8,includeEvidence=false,parameterCount=null,benchmarkKey=''}={}){
   const memory=normalizeAlgorithmEvolutionMemory(stateInput?.algorithmEvolutionMemory);
-  const platformKey=upper(platform),domainKey=upper(domain);
-  if(!['WEB','ROBLOX'].includes(platformKey)||!domainKey)return [];
-  return memory.concepts.filter(row=>row.verified===true&&row.domain===domainKey
-    &&permittedAlgorithmAST(row.ast)&&capabilityProof(row,row.sourceRevision))
-    .sort((a,b)=>Number(b.platform===platformKey)-Number(a.platform===platformKey)
-      ||a.regressionCount-b.regressionCount||a.id.localeCompare(b.id))
-    .slice(0,Math.max(0,Math.min(8,max))).map(row=>({
-      verified:true,ast:row.ast,proof:row.proof,originPlatform:row.platform,
-      evidenceId:row.id,sourceRevision:row.sourceRevision,
-      requiresFreshHoldoutAndRuntimeQa:true,sourceWriteAuthorized:false
-    }));
+  const platformKey=upper(platform),domainKey=upper(domain),gameKey=clean(gameId);
+  const blocked=[];
+  const scoped=parameterCount!==null,benchmark=clean(benchmarkKey);
+  if(!['WEB','ROBLOX'].includes(platformKey)||!domainKey
+    ||(scoped&&(!Number.isInteger(parameterCount)||parameterCount<1||parameterCount>3)))
+    return includeEvidence?{concepts:[],blocked}:[];
+  // [실패 예방] 검증된 반례와 성공 기록의 게임·플랫폼·도메인·리비전·전략·벤치마크가
+  // 모두 일치할 때만 해당 개념의 재사용을 막는다. 새 후보 합성과 독립 QA는 계속한다.
+  const valid=row=>row&&clean(row.id)&&clean(row.gameId)&&['WEB','ROBLOX'].includes(row.platform)
+    &&row.domain===domainKey&&capabilityProof(row,row.sourceRevision)
+    &&row.proof?.sourceRevision===row.sourceRevision&&row.proof?.evidenceId===row.id
+    &&row.retrievalEligible!==false&&!row.quarantineReason&&row.infrastructureFailure!==true
+    &&ALGORITHM_LICENSES.has(row.license||'OWN_WORK');
+  const key=row=>JSON.stringify([row.gameId,row.platform,row.domain,row.sourceRevision,row.searchStrategy,row.benchmarkKey]);
+  const failures=new Map();
+  for(const row of memory.failures){
+    if(!valid(row)||!clean(row.benchmarkKey)||!clean(row.searchStrategy)
+      ||!clean(row.counterexampleId)||!clean(row.failureSignature)
+      ||!Number.isInteger(row.regressionCount)||row.regressionCount<0
+      ||['INFRASTRUCTURE_CONTRACT_FAILURE','RUNNER_OR_INFRASTRUCTURE_FAILURE',
+        'RESERVATION_OR_LOCK_CONTENTION','EXTERNAL_SERVICE_OR_CREDENTIAL_FAILURE',
+        'CENTRAL_POLICY_OR_SHARED_CONTEXT_MISMATCH','SECURITY_OR_AUTHORITY_BOUNDARY'].includes(upper(row.failureClass)))continue;
+    const k=key(row),ids=failures.get(k)||new Set();
+    ids.add(row.id);failures.set(k,ids);
+  }
+  const eligible=memory.concepts.filter(row=>{
+    if(!valid(row)||row.verified!==true||row.regressionCount!==0||!permittedAlgorithmAST(row.ast))return false;
+    // [교차 응용] 현재 함수가 제공하지 않는 인자에 의존하는 식은 가져오지 않는다.
+    // 검증된 순수 수치식만 후보 씨앗으로 전달하며 새 게임의 예제/숨은 입력 검사는 필수다.
+    if(scoped){
+      const pending=[row.ast];
+      while(pending.length){
+        const node=pending.pop();
+        if(node[0]==='param'&&node[1]>=parameterCount)return false;
+        if(node[0]!=='param'&&node[0]!=='const')pending.push(...node.slice(1));
+      }
+    }
+    const counterexamples=clean(row.benchmarkKey)?failures.get(key(row)):null;
+    if(counterexamples?.size){
+      blocked.push({knowledgeId:row.id,failureEvidenceIds:[...counterexamples].sort()});
+      return false;
+    }
+    return true;
+  }).sort((a,b)=>(scoped?Number(b.platform===platformKey)-Number(a.platform===platformKey):0)
+    ||Number(Boolean(benchmark)&&b.benchmarkKey===benchmark)-Number(Boolean(benchmark)&&a.benchmarkKey===benchmark)
+    ||Number(Boolean(gameKey)&&b.gameId===gameKey)-Number(Boolean(gameKey)&&a.gameId===gameKey)
+    ||Number(b.platform===platformKey)-Number(a.platform===platformKey)||a.id.localeCompare(b.id));
+  const seen=new Set(),seenAst=new Set();
+  const concepts=eligible.filter(row=>{
+    const astKey=JSON.stringify(row.ast);
+    if(seen.has(row.id)||(scoped&&seenAst.has(astKey)))return false;
+    seen.add(row.id);seenAst.add(astKey);return true;
+  }).slice(0,Math.max(0,Math.min(8,max))).map(row=>({
+    verified:true,ast:row.ast,proof:row.proof,originPlatform:row.platform,
+    evidenceId:row.id,sourceRevision:row.sourceRevision,
+    requiresFreshHoldoutAndRuntimeQa:true,sourceWriteAuthorized:false
+  }));
+  return includeEvidence?{concepts,blocked:blocked.sort((a,b)=>a.knowledgeId.localeCompare(b.knowledgeId))}:concepts;
 }
-export function preferVerifiedAlgorithmStrategy({stateInput={},platform='',domain=''}={}){
+export function preferVerifiedAlgorithmStrategy({stateInput={},platform='',domain='',benchmarkKey=''}={}){
   const memory=normalizeAlgorithmEvolutionMemory(stateInput?.algorithmEvolutionMemory);
-  const rows=[...memory.concepts.map(r=>({...r,passed:true})),
-    ...memory.failures.map(r=>({...r,passed:false}))].filter(r=>
-      r.platform===upper(platform)&&r.domain===upper(domain));
-  const scores=['BOUNDED_AST_EVOLUTION_CEGIS','BOUNDED_ENUMERATIVE_CEGIS'].map(strategy=>{
-    const samples=rows.filter(r=>r.searchStrategy===strategy);
+  const platformKey=upper(platform),domainKey=upper(domain),benchmark=clean(benchmarkKey);
+  const strategies=['BOUNDED_AST_EVOLUTION_CEGIS','BOUNDED_ENUMERATIVE_CEGIS'];
+  // [전략 자가학습] 정식 저장소의 기록도 검색 시 다시 검증한다.
+  // 같은 게임/리비전/전략의 반복 검사는 한 번만 계산하며 반례가 있으면 성공보다 우선한다.
+  const byRevision=new Map(),byId=new Map(),conflicts=new Set();
+  for(const [records,passed] of [[memory.concepts,true],[memory.failures,false]]){
+    for(const row of records){
+      const id=clean(row?.id),revision=clean(row?.sourceRevision);
+      if(!['WEB','ROBLOX'].includes(platformKey)||!domainKey
+        ||!row||!id||!clean(row.gameId)||row.platform!==platformKey||row.domain!==domainKey
+        ||(benchmark&&clean(row.benchmarkKey)!==benchmark)
+        ||!strategies.includes(row.searchStrategy)||!capabilityProof(row,revision)
+        ||row.proof?.sourceRevision!==revision||row.proof?.evidenceId!==id
+        ||row.retrievalEligible===false||row.quarantineReason||row.infrastructureFailure===true
+        ||!ALGORITHM_LICENSES.has(row.license||'OWN_WORK')
+        ||(!passed&&['INFRASTRUCTURE_CONTRACT_FAILURE','RUNNER_OR_INFRASTRUCTURE_FAILURE',
+          'RESERVATION_OR_LOCK_CONTENTION','EXTERNAL_SERVICE_OR_CREDENTIAL_FAILURE',
+          'CENTRAL_POLICY_OR_SHARED_CONTEXT_MISMATCH','SECURITY_OR_AUTHORITY_BOUNDARY'].includes(upper(row.failureClass)))
+        ||!Number.isInteger(row.regressionCount)||row.regressionCount<0
+        ||(passed?(row.verified!==true||row.regressionCount!==0||!permittedAlgorithmAST(row.ast)):
+          (!clean(row.counterexampleId)||!clean(row.failureSignature))))continue;
+      const key=JSON.stringify([row.gameId,revision,row.searchStrategy]);
+      const previous=byId.get(id);
+      if(previous&&(previous.key!==key||previous.passed!==passed)){conflicts.add(id);continue;}
+      if(!previous)byId.set(id,{key,passed,id,strategy:row.searchStrategy,
+        failureSignature:passed?'':clean(row.failureSignature)});
+    }
+  }
+  for(const row of byId.values()){
+    if(conflicts.has(row.id))continue;
+    const previous=byRevision.get(row.key);
+    if(!previous||(!row.passed&&previous.passed)
+      ||(row.passed===previous.passed&&row.id.localeCompare(previous.id)<0))
+      byRevision.set(row.key,row);
+  }
+  const rows=[...byRevision.values()];
+  const scores=strategies.map(strategy=>{
+    const samples=rows.filter(r=>r.strategy===strategy);
     const success=samples.filter(r=>r.passed).length;
-    return {strategy,samples:samples.length,success,
-      score:(success+1)/(samples.length+2)};
+    const failures=samples.length-success;
+    return {strategy,samples:samples.length,success,failures,
+      score:(success+1)/(samples.length+2),
+      evidenceIds:samples.map(r=>r.id).sort()};
   });
-  const eligible=scores.filter(row=>row.samples>=3).sort((a,b)=>b.score-a.score
-    ||a.strategy.localeCompare(b.strategy));
+  // 충분한 독립 변경 경험과 성공 우위가 없으면 기존 후보 탐색을 계속한다.
+  const eligible=scores.filter(row=>row.samples>=3&&row.success>row.failures)
+    .sort((a,b)=>b.score-a.score||b.samples-a.samples||a.strategy.localeCompare(b.strategy));
+  // [실패 경험 재사용] 같은 벤치마크의 독립 리비전에서 같은 실패가 반복될 때만
+  // 다른 탐색 계열을 먼저 시도하도록 권고한다. 성공 검증이나 기존 계열의 금지는 아니다.
+  const repeated=[];
+  if(benchmark)for(const strategy of strategies){
+    const grouped=new Map();
+    for(const row of rows.filter(r=>r.strategy===strategy&&!r.passed)){
+      const group=grouped.get(row.failureSignature)||[];
+      group.push(row.id);grouped.set(row.failureSignature,group);
+    }
+    for(const [signature,ids] of grouped)if(ids.length>=2)
+      repeated.push({strategy,signature,evidenceIds:ids.sort()});
+  }
+  repeated.sort((a,b)=>b.evidenceIds.length-a.evidenceIds.length||
+    a.strategy.localeCompare(b.strategy)||a.signature.localeCompare(b.signature));
+  const adverse=new Set(repeated.map(row=>row.strategy));
+  const alternate=adverse.size===1?strategies.find(strategy=>!adverse.has(strategy)):null;
+  // 기존의 검증된 성공 우위를 우선한다. 실패만으로 다른 계열이 검증됐다고 표시하지 않는다.
+  const advisoryStrategy=eligible.length?null:alternate||null;
   return {strategy:eligible[0]?.strategy||null,eligible:eligible.length>0,
+    evidenceIds:eligible[0]?.evidenceIds||[],
+    benchmarkKey:benchmark,advisoryStrategy,repeatedFailures:repeated,
+    selectionReason:eligible.length?'VERIFIED_SUCCESS_RANKING':advisoryStrategy?'REPEATED_BENCHMARK_FAILURE':'INSUFFICIENT_EVIDENCE',
     evidenceOnly:true,sourceWriteAuthorized:false,scores};
 }
 
@@ -1974,13 +2205,14 @@ export function planVibeAutonomousImprovement({stateInput={},capabilityEvidence=
   const state=createMasteryState(stateInput);
   const cap=Math.min(4,Math.max(1,Number.isInteger(maxProposals)?maxProposals:4));
   const suggestions=new Map();
-  const add=(id,priority,kind,domains,reason,fingerprint)=>{
+  const add=(id,priority,kind,domains,reason,fingerprint,measurement=null)=>{
     const safeId=clean(id).replace(/[^a-zA-Z0-9._-]/g,'-').slice(0,100);
     const validDomains=uniq(domains).filter(domain=>state.domains[domain]);
     if(!safeId||!validDomains.length||suggestions.has(safeId))return;
     suggestions.set(safeId,Object.freeze({
       id:safeId,priority,kind,domains:Object.freeze(validDomains),reason,
       sourceFailure:clean(fingerprint)||null,practiceOnly:true,
+      ...(measurement?{measurement:Object.freeze(measurement)}:{}),
       independentQaRequired:true,automaticSourceWrite:false,automaticPromotion:false,
       productionPreemptible:true,countsAsProductionPass:false
     }));
@@ -2003,13 +2235,24 @@ export function planVibeAutonomousImprovement({stateInput={},capabilityEvidence=
   if(Array.isArray(attempts)&&attempts.length){
     const ledger=buildVerifiedVibeCapabilityLedger(attempts);
     for(const row of ledger){
-      if(row.attempts<3||row.verifiedPassRate>=0.7&&row.regressionRate===0)continue;
+      // [취약 능력 훈련] 전후 짝이 충분하면 최신 비교 결과를 우선하고, 없으면 기존 관측 지표를 사용한다.
+      const matched=row.growth?.matchedPairs>=3&&row.growth?.after;
+      const samples=matched?row.growth.matchedPairs:row.attempts;
+      const passRate=matched?matched.passRate:row.verifiedPassRate;
+      const regressionRate=matched?matched.regressionRate:row.regressionRate;
+      const repeatRate=matched?matched.repeatedFailureRate:0;
+      const firstPass=matched?matched.firstCandidatePassRate:null;
+      if(samples<3||passRate>=0.7&&regressionRate===0&&repeatRate===0&&(firstPass===null||firstPass>=0.7))continue;
       const domain=upper(row.domain);
       if(!state.domains[domain])continue;
+      const focus=regressionRate>0?'REGRESSION':repeatRate>0?'REPEATED_FAILURE':
+        passRate<0.7?'TASK_SUCCESS':'FIRST_CANDIDATE_SUCCESS';
       add('capability-benchmark-'+hash([domain,row.genre,row.platform,row.benchmarkVersion].join('|')),
-        Math.min(90,35+Math.round((1-row.verifiedPassRate)*40)+Math.round(row.regressionRate*15)),
+        Math.min(90,35+Math.round((1-passRate)*40)+Math.round(regressionRate*15)+Math.round(repeatRate*10)),
         'HYPOTHESIS_FALSIFICATION_DRILL',[domain],
-        'MEASURED_UNDERPERFORMING_CAPABILITY',row.benchmarkVersion);
+        'MEASURED_UNDERPERFORMING_CAPABILITY',row.benchmarkVersion,
+        {platform:lower(row.platform),benchmarkVersion:row.benchmarkVersion,samples,focus,
+          basis:matched?'MATCHED_AFTER_OBSERVATIONS':'VERIFIED_CAPABILITY_LEDGER'});
     }
   }
   const failures=state.algorithmEvolutionMemory?.failures||[];
@@ -2042,15 +2285,20 @@ export function candidateTournamentPolicy({task={},masteryInput={}}={}){
   const repeated=Object.values(state.failureSignatures||{}).some(row=>Number(row.count)>=2&&(row.domains||[]).some(d=>inferDomains(goal,task.target).includes(d)));
   const highRisk=lower(task.priority)==='critical'||lower(task.estimatedRisk)==='high'||/FULL_WEB_GAME_REBUILD|release|migration|multiplayer|datastore/i.test(goal);
   const strategies=Object.values(state.codingStrategyMemory?.strategies||{}),promotionGap=strategies.some(row=>row.state==='VERIFIED')&&!strategies.some(row=>row.state==='PREFERRED')&&lower(task.type||'implementation')==='implementation';
-  const count=repeated||highRisk||promotionGap?3:1;
+  const prediction=regressionHotspotRiskForTask({task,stateInput:state});
+  const predictedHigh=prediction.predictedRiskLevel==='HIGH';
+  const count=repeated||highRisk||predictedHigh||promotionGap?3:1;
   // C01-C08 측정 결과는 기존 후보 비교 정책의 검증 정보이며 QA/권한 우회에 쓰지 않는다.
   const capabilities=task.capabilityEvidence?assessVibeCodingCapabilities(task.capabilityEvidence):null;
-  return {candidateCount:count,maxCandidates:5,reason:repeated?'repeated-verified-failure':highRisk?'high-risk':promotionGap?'strategy-promotion-evidence-gap':'normal',winnerRule:'VERIFIED_QA_PLUS_LOWEST_REGRESSION_RISK',gateBypass:false,
+  return {candidateCount:count,maxCandidates:5,reason:repeated?'repeated-verified-failure':highRisk?'high-risk':predictedHigh?'predicted-responsibility-regression':promotionGap?'strategy-promotion-evidence-gap':'normal',winnerRule:'VERIFIED_QA_PLUS_LOWEST_REGRESSION_RISK',gateBypass:false,
+    preventiveRisk:{level:prediction.predictedRiskLevel,evidence:prediction.predictedRiskEvidence,
+      focusedQaRecommended:prediction.predictedRiskLevel!=='UNKNOWN',predictionOnly:true,sourceWriteAuthorized:false},
     ...(capabilities?{capabilities}:{} )};
 }
 
 function phase4GeneralizationBenchmarkCases(experienceInput={},companyQueueInput={}){
-  const catalogGames=uniq((companyQueueInput?.items||[]).map(row=>clean(row?.gameId)).filter(Boolean)).sort();
+  const catalogRows=(companyQueueInput?.items||companyQueueInput?.projects||[])
+    .filter(row=>clean(get(row,'gameId','id')));
   const cases=[];
   const normalizedExperience=createVibeExperienceMemory(experienceInput);
   for(const record of normalizedExperience.records||[]){
@@ -2062,7 +2310,19 @@ function phase4GeneralizationBenchmarkCases(experienceInput={},companyQueueInput
       ...(record?.capabilityApplications||[]).map(row=>clean(row?.gameId)),
       ...(record?.capabilityBenchmarks||[]).map(row=>clean(row?.gameId))
     ].filter(Boolean));
-    const holdoutGameId=catalogGames.find(gameId=>!seenGames.has(gameId))||null;
+    // 명시된 플랫폼이 다른 게임은 제외한다. 같은 플랫폼의 새 장르를 우선하고,
+    // 레거시 플랫폼 미기재 항목은 기존 분석 전용 screen으로만 유지한다.
+    const targetEngine=lower(record.engine)||'web';
+    const sourceGenre=lower(projectGenre(catalogRows.find(row=>clean(get(row,'gameId','id'))===clean(record.gameId))||record));
+    const candidates=catalogRows.map(row=>{
+      const gameId=clean(get(row,'gameId','id'));
+      const platform=lower(get(row,'selectedPlatform','targetPlatform','INITIAL_TARGET_PLATFORM'));
+      const compatible=platform===targetEngine||(targetEngine==='web'&&webBaselinePassed(row));
+      const genre=lower(projectGenre(row));
+      return {gameId,compatible,unknown:!platform,differentGenre:Boolean(sourceGenre&&genre&&genre!==sourceGenre)};
+    }).filter(row=>!seenGames.has(row.gameId)&&(row.compatible||row.unknown))
+      .sort((a,b)=>Number(b.compatible)-Number(a.compatible)||Number(b.differentGenre)-Number(a.differentGenre)||a.gameId.localeCompare(b.gameId));
+    const holdoutGameId=candidates[0]?.gameId||null;
     const pairId=`phase4-pair-${hash([clean(record.id),holdoutGameId||'unassigned'].join('|'))}`;
     const unseenProblemFingerprint=holdoutGameId?`phase4-unseen-${hash([clean(record.id),holdoutGameId,'screen-v1'].join('|'))}`:null;
     cases.push({
@@ -2075,7 +2335,7 @@ function phase4GeneralizationBenchmarkCases(experienceInput={},companyQueueInput
       productionPreemptible:true,
       capabilityId:clean(record.id),
       sourceGameId:clean(record.gameId)||null,
-      targetEngine:lower(record.engine)||'web',
+      targetEngine,
       holdoutGameId,
       pairId,
       unseenProblemFingerprint,
@@ -2092,7 +2352,7 @@ function phase4GeneralizationBenchmarkCases(experienceInput={},companyQueueInput
   return cases;
 }
 
-export function buildBenchmarkLadder(masteryInput={},experienceInput={},companyQueueInput={}){
+export function buildBenchmarkLadder(masteryInput={},experienceInput={},companyQueueInput={},capabilityEvidence=null){
   const state=createMasteryState(masteryInput);
   const mapping={CODING:['CORE_LOOP','STATE_MACHINE'],BUGFIX:['DEBUGGING'],WEB_GAMEPLAY:['WEB_RUNTIME','MOBILE_INPUT'],ROBLOX_NATIVE:['ROBLOX_DATASTORE','ROBLOX_REMOTE_SECURITY','ROBLOX_REPLICATION','ROBLOX_MULTIPLAYER','ROBLOX_TOUCH_INPUT','ROBLOX_CHARACTER_STATE','ROBLOX_UI_STATE'],UNITY_NATIVE:['UNITY_RUNTIME','UNITY_PHYSICS','UNITY_NETCODE'],FORTNITE_UEFN_NATIVE:['UEFN_RUNTIME','UEFN_VERSE','UEFN_REPLICATION'],AI:['AI'],SAVE:['SAVE'],PERFORMANCE:['PERFORMANCE'],ASSET_PRODUCTION:['ASSET_PRODUCTION'],ASSET_ADAPTATION:['ASSET_ADAPTATION'],LIVING_MOTION:['LIVING_MOTION'],ANIMATION_FEEL:['ANIMATION_FEEL'],VFX:['VFX'],AUDIO_FEEL:['AUDIO_FEEL'],CAMERA_LANGUAGE:['CAMERA_LANGUAGE'],STORYTELLING:['STORYTELLING','NARRATIVE_STRUCTURE','MAIN_STORY_GENERATION'],QUEST_DESIGN:['QUEST_DESIGN','QUEST_GRAPH'],CHARACTER_ARC:['CHARACTER_ARC'],DIALOGUE:['DIALOGUE','CHARACTER_VOICE'],CONCEPT_DIRECTION:['CONCEPT_DIRECTION'],WORLD_GENERATION:['WORLD_GENERATION','LEVEL_DESIGN','ROUTE_DESIGN'],STREAMING_OPTIMIZATION:['STREAMING_OPTIMIZATION'],FORESHADOWING_PAYOFF:['FORESHADOWING_PAYOFF','TWIST_EVIDENCE_CHAIN'],CHARACTER_BEHAVIOR:['CHARACTER_BEHAVIOR','COMPANION_BEHAVIOR','NPC_BEHAVIOR','MONSTER_BEHAVIOR_PERSONALITY'],RELATIONSHIP_MEMORY:['CHARACTER_RELATIONSHIP_MEMORY','WORLD_NARRATIVE_BINDING']};
   const cases=[];
@@ -2103,7 +2363,9 @@ export function buildBenchmarkLadder(masteryInput={},experienceInput={},companyQ
     cases.push({id:`mastery-${lower(track)}-l${level}-g${difficultyGeneration}`,track,level,difficultyGeneration,state:'READY_FOR_VERIFIED_PRACTICE',countsAsTrainingSample:false,requiredVerification:['SYNTAX','RUNTIME_WHEN_APPLICABLE','INDEPENDENT_QA','REGRESSION'],promotionRule:'ONLY_VERIFIED_RESULT_MAY_ENTER_CANONICAL_DISTILLATION'});
   }
   const phase4GeneralizationCases=phase4GeneralizationBenchmarkCases(experienceInput,companyQueueInput);
-  return {version:1,kind:'vibe2-benchmark-ladder',cases:[...cases,...phase4GeneralizationCases],phase4GeneralizationCases:phase4GeneralizationCases.length,authority:'practice-and-measurement-only'};
+  return {version:1,kind:'vibe2-benchmark-ladder',cases:[...cases,...phase4GeneralizationCases],phase4GeneralizationCases:phase4GeneralizationCases.length,
+    ...(Array.isArray(capabilityEvidence?.attempts)?{capabilityLedger:buildVerifiedVibeCapabilityLedger(capabilityEvidence.attempts)}:{}),
+    authority:'practice-and-measurement-only'};
 }
 
 export function enrichQueueForCandidateTournaments(queueInput={},masteryInput={}){
@@ -2205,6 +2467,7 @@ function practiceInstructionForDrill(drill={}){
   if(kind==='WORLD_NARRATIVE_BINDING_DRILL')return'지역·랜드마크·환경·아이템·NPC·세력·보스·퀘스트 표현을 현재 월드/스토리 상태와 묶는다. 죽은 NPC 재등장, 파괴된 장소의 원상복귀, 아직 모르는 사실 대사 같은 모순을 검증한다.';
   if(kind==='UNITY_NATIVE_DRILL')return'Unity 네이티브 런타임, 물리, 입력, 씬 수명주기, 필요 시 Netcode 경계를 분석한다. Unity runtime QA 없는 결과는 검증된 네이티브 성공으로 취급하지 않는다.';
   if(kind==='FORTNITE_UEFN_NATIVE_DRILL')return'Fortnite UEFN의 Verse, device lifecycle, authoritative multiplayer state와 replication 경계를 분석한다. Verse/UEFN 실제 runtime QA 없는 결과는 검증된 네이티브 성공으로 취급하지 않는다.';
+  if(kind==='REPRO_DRILL'||kind==='COUNTEREXAMPLE_REPRODUCTION_DRILL')return'원본 소스 수정 없이 오류 발생 조건과 원인 가설을 분리한다. 동일 입력의 수정 전 실패를 재현하고 책임 함수와 최소 수정안을 특정한다. 같은 검사로 수정 후 성공을 검증하는 방법과 저장·밸런스·다른 시스템 회귀 방지 조건을 작성한다. 실제 독립 실행 증거 없이는 원인 해결 또는 자동 수정 성공으로 기록하지 않는다.';
   if(kind==='HYPOTHESIS_FALSIFICATION_DRILL')return'현재 가장 약한 검증 도메인에 대해 개선 가설 하나와 반증 조건 하나를 명시하고, 가설을 지지하는 증거보다 먼저 실패시킬 수 있는 테스트를 설계한다. 반증되면 실패 원인을 다음 학습 신호로 보존한다.';
   if(kind==='PREVIOUS_RESULT_COMPARISON_DRILL')return'동일 도메인의 이전 검증 결과와 현재 접근을 비교해 개선/퇴보/불확실을 분리하고, 차이를 설명할 수 있는 최소 인과 가설과 다음 검증을 만든다.';
   if(kind==='RELEARNING_REPLAY_DRILL')return'반복된 검증 실패를 그대로 암기하지 말고 원인 fingerprint를 재현한 뒤 다른 해결 전략으로 다시 풀고 이전 실패와 결과를 비교한다.';
@@ -2274,7 +2537,8 @@ export function buildIdlePracticeQueue(masteryInput={},benchmarkInput={},externa
   const adaptiveDrills=improvement.proposals.map(row=>({
     id:row.id,kind:row.kind,priority:'high',productionPreemptible:true,
     countsAsProductionPass:false,domains:[...row.domains],sourceFailure:row.sourceFailure,
-    optimizationReason:row.reason,improvementOnly:true,automaticPromotion:false
+    optimizationReason:row.reason,improvementOnly:true,automaticPromotion:false,
+    ...(row.measurement?{measurement:row.measurement}: {})
   }));
   const phase4Drills=(benchmarkInput?.cases||[])
     .filter(row=>row?.track==='CAPABILITY_GENERALIZATION'&&row?.state==='READY_FOR_UNSEEN_SCREEN'&&row?.screenOnly===true)
@@ -2324,6 +2588,23 @@ export function buildIdlePracticeQueue(masteryInput={},benchmarkInput={},externa
   const robloxDrills=robloxCurriculum.drills.map(row=>({id:'roblox-'+row.id,kind:'ROBLOX_CODE_REPAIR',robloxCodePractice:true,robloxPracticeDrill:row.id,level:row.level,sourceFailure:row.failure,domains:row.domains,priority:'high',productionPreemptible:true,countsAsProductionPass:false}));
   const platformDrills=(robloxCurriculum.platformDrills||[]).map(row=>({id:row.id,kind:'PLATFORM_CODE_REPAIR',codingPracticeDrill:row.id,platformProfile:row.platform,level:row.level,sourceFailure:row.failure,domains:row.domains,priority:'high',productionPreemptible:true,countsAsProductionPass:false}));
   const curriculumById=new Map([...robloxCurriculum.drills.map(row=>({...row,platform:'roblox'})),...(robloxCurriculum.platformDrills||[])].map(row=>[row.id,row]));
+  // [실행 훈련] 측정된 플랫폼과 능력에 맞는 기존 고장 코드 실습을 앞당긴다.
+  // 원래 과제 ID와 검증기를 유지해 중복 배정 및 실패 후 무한 반복을 막는다.
+  const targetedIds=new Set(),targetedDrills=[];
+  const curriculum=[...robloxDrills.map(row=>({...row,platformProfile:'roblox'})),...platformDrills];
+  for(const drill of adaptiveDrills){
+    const platform=drill.measurement?.platform;
+    if(!platform)continue;
+    const matching=curriculum.filter(card=>lower(card.platformProfile)===platform&&
+      card.domains.some(domain=>drill.domains.includes(domain)))
+      .sort((a,b)=>b.domains.filter(domain=>drill.domains.includes(domain)).length-
+        a.domains.filter(domain=>drill.domains.includes(domain)).length||a.id.localeCompare(b.id));
+    const card=matching[0];
+    if(!card||targetedIds.has(card.id))continue;
+    targetedIds.add(card.id);
+    targetedDrills.push({...card,improvementOnly:true,automaticPromotion:false,
+      optimizationReason:drill.optimizationReason,measurement:drill.measurement});
+  }
   const externalDrills=[];
   const seenExternal=new Set();
   for(const sample of externalRuntimeSamples||[]){
@@ -2357,12 +2638,13 @@ export function buildIdlePracticeQueue(masteryInput={},benchmarkInput={},externa
   }
   const drills=[
     ...externalDrills,
+    ...targetedDrills,
     ...repeatedFailureDrills,
     ...relearningDrills,
     ...adaptiveDrills,
     ...phase4Drills,
-    ...robloxDrills,
-    ...platformDrills,
+    ...robloxDrills.filter(row=>!targetedIds.has(row.id)),
+    ...platformDrills.filter(row=>!targetedIds.has(row.id)),
     ...libraryDrills,
     ...hypothesisDrills,
     ...gaps.map(([domain,row])=>({id:`gap-${lower(domain)}-l${row.level}`,kind:idleDrillKindForDomain(domain),priority:'low',productionPreemptible:true,countsAsProductionPass:false,domains:[domain]}))
@@ -2375,7 +2657,8 @@ export function buildIdlePracticeQueue(masteryInput={},benchmarkInput={},externa
     hypothesisGenerationLimit:null,falsificationGenerationLimit:null,
     previousResultComparisonRequired:true,
     externalGameplayPracticeDrills:externalDrills.length,
-    phase4GeneralizationDrills:phase4Drills.length,adaptiveImprovementDrills:adaptiveDrills.length,drills
+    phase4GeneralizationDrills:phase4Drills.length,adaptiveImprovementDrills:adaptiveDrills.length,
+    targetedCodingPracticeDrills:targetedDrills.length,drills
   };
 }
 
@@ -2485,6 +2768,7 @@ export function injectIdlePracticeTask(queueInput={},idlePracticeInput={}){
     codingPractice?'codingPracticeDrill='+clean(drill.codingPracticeDrill):'',
     clean(drill.sourceFailure)?`sourceFailure=${clean(drill.sourceFailure)}`:'',
     drill.improvementOnly===true?`verifiedLearningGap=${clean(drill.optimizationReason)}; no production promotion`:'',
+    drill.measurement?`measuredPracticeFocus=${clean(drill.measurement.focus)}; platform=${clean(drill.measurement.platform)}; samples=${drill.measurement.samples}`:'',
     drill.externalGameplayPractice?'APK 입력 관찰을 참고한 독립 엔진 실습이다. 동일 게임 행동·물리·모션·메뉴의 재현 성공은 별도 관찰 비교 전까지 미확인이다.':'',
     phase4?`phase4CapabilityId=${clean(drill.phase4CapabilityId)}`:'',
     phase4?`phase4BenchmarkCaseId=${clean(drill.phase4BenchmarkCaseId)}`:'',
@@ -3383,8 +3667,8 @@ export function refreshLearningMotor({stateInput={},experienceInput={},codePatte
     learningState.updatedAt=clean(stateInput?.updatedAt)||null;
     learningState.codingConstitution.lastBuiltAt=clean(stateInput?.codingConstitution?.lastBuiltAt)||null;
   }
-  const benchmark=buildBenchmarkLadder(learningState,cloudExperience.memory,companyQueueInput);
-  const idlePractice=buildIdlePracticeQueue(learningState,benchmark,externalRuntimeSamples,roadmapInput);
+  const benchmark=buildBenchmarkLadder(learningState,cloudExperience.memory,companyQueueInput,queueInput?.capabilityEvidence);
+  const idlePractice=buildIdlePracticeQueue(learningState,{...benchmark,capabilityEvidence:queueInput?.capabilityEvidence},externalRuntimeSamples,roadmapInput);
   const tournament=enrichQueueForCandidateTournaments(queueInput,learningState);
   const practice=injectIdlePracticeTask(tournament.queue,idlePractice);
   return {

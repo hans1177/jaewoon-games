@@ -1,0 +1,14 @@
+{
+ "_설명": "기능 지도(바이브 엔진 v6 기획). 기능마다 관련 파일 글롭·시험·촬영 스크립트. tools/devloop/feature_map.py 가 미확인 장부와 합쳐 한 장으로 만든다.",
+ "features": {
+  "주민 생활": { "files": ["**/ResidentLife.luau", "**/PortScene.luau"], "tests": ["resident_life.test.luau", "resident_sim.test.luau", "qa/mare-resident-life.test.mjs"], "scripts": ["mare-resident-life.json", "mare-resident-timelapse.json", "mare-pose-gallery.json"], "words": ["주민"] },
+  "동료 잡담": { "files": ["**/CompanionChatter.luau", "**/CompanionTalk.luau"], "tests": ["qa/mare-companion-chatter.test.mjs"], "scripts": ["mare-companion-chatter.json"], "words": ["동료 잡담", "잡담"] },
+  "이야기책·음성": { "files": ["**/StoryNovel.luau"], "tests": ["qa/mare-storybook.test.mjs"], "scripts": ["mare-storybook.json"], "words": ["저널", "이야기책", "소설"] },
+  "퀘스트 대화": { "files": ["**/StoryChapters.luau", "**/Quests.luau"], "tests": ["knowledge_battle.test.luau"], "scripts": ["mare-talk-check.json"], "words": ["퀘스트", "대화 연출"] },
+  "교역·흥정": { "files": ["**/Trade.luau", "**/Sfx.luau"], "tests": ["qa/mare-haggle-minigame.test.mjs", "qa/mare-merchant-greeting.test.mjs"], "scripts": ["mare-playbot.json"], "words": ["교역", "흥정", "인사"] },
+  "항해": { "files": ["**/VoyageScene.luau", "**/Rings.luau", "**/Sailing.luau"], "tests": [], "scripts": ["mare-playbot.json"], "words": ["항해"] },
+  "화면(HUD)": { "files": ["**/Game.client.luau"], "tests": ["qa/vibe-engine-v3.test.mjs"], "scripts": ["mare-nextstep-top.json"], "words": ["다음 할 일", "아이콘", "HUD"] },
+  "가축·고양이": { "files": ["**/PortScene.luau"], "tests": ["qa/mare-resident-routes-animals.test.mjs"], "scripts": ["mare-cat-diag.json", "mare-livestock-diag.json"], "words": ["가축", "고양이"] },
+  "저장": { "files": ["**/State.luau"], "tests": ["save_compat.test.luau"], "scripts": [], "words": ["저장"] }
+ }
+}
