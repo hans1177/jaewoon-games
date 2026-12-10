@@ -10075,6 +10075,10 @@ local function openTradeHall()
 			receipt.AutomaticSize = Enum.AutomaticSize.None
 			receipt.TextXAlignment = Enum.TextXAlignment.Center
 			local buy, sell
+			local bargain = view.haggle or {}
+			local tried = bargain.tried and bargain.tried[sel.id]
+			local dealHere = bargain.deal and bargain.deal.goodId == sel.id
+			local canAskSkill = bargain.auto and not sel.lock and not tried and not bargain.deal and not bargain.pending
 			local function refreshReceipt()
 				local pay = if sel.buyTotals and sel.buyTotals[qty] then sel.buyTotals[qty] else unitBuy * qty
 				local sellQty = math.min(qty, maxSell)
@@ -10088,8 +10092,8 @@ local function openTradeHall()
 				-- [거래 상태] 밝은 종이와 어두운 가죽에서 각각 읽히는 경고색을 사용한다.
 				receipt.TextColor3 = if qty > maxBuy and sellQty <= 0 then (if compactRowDesk then Color3.fromRGB(112, 33, 24) else Color3.fromRGB(255, 205, 163)) elseif compactRowDesk then INK else COLORS.text
 				if buy then
-					local canBuy = maxBuy >= qty
-					buy.Text = if canBuy then "구매 " .. tostring(qty) .. "개" elseif singleRowDesk or compactRowDesk then "구매 불가" else buyBlock
+					local canBuy = maxBuy >= qty or (canAskSkill and free >= qty and (sel.supply or 20) >= qty)
+					buy.Text = if canAskSkill then "구매 견적" elseif canBuy then "구매 " .. tostring(qty) .. "개" elseif singleRowDesk or compactRowDesk then "구매 불가" else buyBlock
 					buy.Interactable, buy.Active, buy.Selectable, buy.AutoButtonColor = canBuy, canBuy, canBuy, canBuy
 					buy.TextColor3 = if canBuy then INK else Color3.fromRGB(56, 51, 46)
 					buy.BackgroundColor3 = if canBuy then Color3.fromRGB(239, 202, 123) else Color3.fromRGB(174, 169, 159)
@@ -10118,7 +10122,13 @@ local function openTradeHall()
 			quantityButton(2, "+", function() setQuantity(qty + 1) end)
 			quantityButton(3, "10개", function() setQuantity(10) end)
 			quantityButton(4, "최대 구매", function() setQuantity(maxBuy) end, maxBuy > 0)
-			buy = mkButton(desk, "구매", COLORS.gold, if singleRowDesk or compactRowDesk then UDim2.fromOffset(rowActionW, rowButtonH) else UDim2.new(0.29, -8, 0, if shortScreen then 44 else 54), function() if maxBuy >= qty then call("Buy", { goodId = sel.id, amount = qty }) end end, true)
+			buy = mkButton(desk, "구매", COLORS.gold, if singleRowDesk or compactRowDesk then UDim2.fromOffset(rowActionW, rowButtonH) else UDim2.new(0.29, -8, 0, if shortScreen then 44 else 54), function()
+				if canAskSkill then call("Haggle", { goodId = sel.id })
+				elseif maxBuy >= qty then
+					local quoted = sel.buyTotals and sel.buyTotals[qty]
+					call("Buy", { goodId = sel.id, amount = qty, quotedTotal = quoted })
+				end
+			end, true)
 			buy.Position = if singleRowDesk or compactRowDesk then UDim2.new(1, -3 * (rowActionW + 4), 0, deskRowY) else UDim2.fromOffset(4, if shortScreen then 86 else 100)
 			buy.TextWrapped = true
 			buy.TextSize = if narrow then 15 else 17
@@ -10127,14 +10137,10 @@ local function openTradeHall()
 			sell.TextSize = if narrow then 15 else 17
 			sell.TextWrapped = true
 			refreshReceipt()
-			-- [자동 흥정] 수동 버튼 없이 상인 전문/승선 동료가 구매 순간 협상한다.
-			local bargain = view.haggle or {}
-			local tried = bargain.tried and bargain.tried[sel.id]
-			local status = if not bargain.auto then "자동 흥정: 관련 능력 없음 · 정가 거래"
-				elseif tried then "자동 흥정: 이번 항구·품목 협상 시도 완료"
-				else "자동 흥정 준비 · " .. tostring(bargain.source or "상인 능력") .. "\n첫 구매 때 4~8% 할인 자동 시도"
-			local dealHere = bargain.deal and bargain.deal.goodId == sel.id
-			if dealHere then status = string.format("흥정 성공 · 다음 구매 %d%% 할인 적용", bargain.deal.pct or 0) end
+			local status = if not bargain.auto then "교역 스킬 없음 · 미니게임은 가능"
+				elseif tried then "이 품목은 이미 흥정을 시도했어요"
+				else string.format("교역 스킬 발동 %d%% · 항구 교역 신용도 %d/150", bargain.chance or 0, bargain.credit or 0)
+			if dealHere then status = string.format("새 견적 · %d%% 할인 · 구매를 누르면 결제", bargain.deal.pct or 0) end
 			-- [특산품 잠금 이유] 무엇이 모자란지 + 여는 의뢰(주점)
 			if sel.lock then
 				status = "🔒 " .. tostring(sel.lock.text) .. (if sel.lock.quest then " · 여는 의뢰: 「" .. sel.lock.quest .. "」(주점)" else "")
