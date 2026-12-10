@@ -958,7 +958,8 @@ local function StoryFallback(q: Quest, goodName: string?, portName: string?): (s
 	local objective = q.summary
 	local prior = if q.after then ById[q.after] else nil
 	local links = FOLLOWUPS[q.id]
-	local bridge = if q.cause and q.cause ~= "앞 의뢰의 경험을 다음 항해에 활용한다." then q.cause
+	local cause = q.cause
+	local bridge = if cause and cause ~= "앞 의뢰의 경험을 다음 항해에 활용한다." then cause
 		elseif prior then "「" .. prior.name .. "」의 기록을 바탕으로 다음 일을 맡는다."
 		elseif q.afterAny and #q.afterAny > 0 then "앞선 갈래의 결과를 확인한 뒤 이 의뢰로 이어진다."
 		else ""
