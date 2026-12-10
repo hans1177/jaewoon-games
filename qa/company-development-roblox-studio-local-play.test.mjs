@@ -4431,9 +4431,10 @@ test('Mare official Studio QA records complete registered media, model loading a
   const startupBlock=model.match(/local startupModels = \{([\s\S]*?)\n\}/)?.[1];
   assert.ok(startupBlock);
   const startupKeys=[...startupBlock.matchAll(/\["([^"]+)"\] = true/g)].map(m=>m[1]);
-  // 기존 15종과 동아시아 기단·기와 2종을 정확히 보존한다.
+  // 기존 17종과 등록된 시작 함선 2종을 정확히 보존한다.
   assert.deepEqual([...startupKeys].sort(),[
     'Naval/ship-large','Naval/ship-medium','Naval/boat-sail-a',
+    'Naval/caravel-v5','Naval/caravel-v5-mobile',
     'Town/house','Town/house_chimney','Town/house_door','Town/eastasia-base','Town/eastasia-roof',
     'Town/cobblestones','Town/bench_A','Town/bench_B',
     'Naval/dock-side','Naval/dock-corner','Naval/structure-platform-dock-small',
@@ -5211,7 +5212,9 @@ test('Studio guards live main at launch and archives stale evidence without curr
   assert.ok(retry.includes("$_.event -ceq 'workflow_dispatch'"));
   assert.ok(retry.includes('$_.displayTitle -ceq $targetTitle'));
   assert.ok(retry.includes('$rows.Count -ge 50'));
+  assert.ok(retry.includes("if ($currentMain -cnotmatch '^[a-f0-9]{40}$')"));
   assert.ok(!retry.includes('Where-Object { [string]$_.databaseId -ne $env:GITHUB_RUN_ID }).Count'));
+  assert.equal(workflow.split('function Request-StudioLatestSource').length,2);
   assert.ok(retry.includes('STUDIO_SOURCE_RETRY=QUEUE_UNVERIFIED'));
   assert.ok(retry.includes('-f source_retry=true'));
   assert.ok(workflow.includes("if ($fresh -eq 'STALE') { Request-StudioLatestSource }"));
