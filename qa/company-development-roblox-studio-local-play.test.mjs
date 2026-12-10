@@ -5201,6 +5201,49 @@ test('Studio guards live main at launch and archives stale evidence without curr
   assert.ok(workflow.includes('if (!staleSource && !portBatch &&'));
 });
 
+// [최신 소스 비교] 실제 Git 경로 비교로 보관함/웹 현황표만 제외하고 등록·게임·정책 변경은 차단한다.
+test('Studio freshness excludes only non-runtime intake and dashboard paths',()=>{
+  const source=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
+  const compare=source.slice(source.indexOf('function Get-StudioSourceFreshness'),source.indexOf('function Request-StudioLatestSource'));
+  const exclusions=[...compare.matchAll(/':\(exclude\)[^']+'/g)].map(m=>m[0].slice(1,-1));
+  assert.deepEqual(exclusions,[
+    ':(exclude)roblox-games/mare-essentia/assets-wanted.json',
+    ':(exclude)roblox-games/mare-essentia/assets/inbox-hold/',
+    ':(exclude)vibe-ladder-status.json'
+  ]);
+  assert.ok(source.includes('!/roblox-games/mare-essentia/assets/inbox-hold/'));
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'studio-freshness-'));
+  const git=(...args)=>spawnSync('git',['-C',dir,...args],{encoding:'utf8'});
+  const requireGit=(...args)=>{const r=git(...args);assert.equal(r.status,0,r.stderr);};
+  try {
+    requireGit('init','-q');
+    requireGit('-c','user.name=QA','-c','user.email=qa@example.invalid','commit','--allow-empty','-qm','base');
+    for(const [file,expected] of [
+      ['roblox-games/mare-essentia/assets-wanted.json',0],
+      ['roblox-games/mare-essentia/assets/inbox-hold/Town/model.glb',0],
+      ['roblox-games/mare-essentia/assets/inbox-hold/Town/model.glb.license.json',0],
+      ['vibe-ladder-status.json',0],
+      ['roblox-games/mare-essentia/assets-registered.json',1],
+      ['roblox-games/mare-essentia/approved-assets.json',1],
+      ['roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau',1],
+      ['roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VisualLadderState.luau',1],
+      ['roblox-games/mare-essentia/assets/Town/model.glb',1],
+      ['roblox-games/mare-essentia/assets/inbox-hold-other/model.glb',1],
+      ['roblox-games/mare-essentia/default.project.json',1],
+      ['.github/workflows/devloop-studio.yml',1],
+      ['company-learning/platform-release-roadmap.json',1]
+    ]){
+      const target=path.join(dir,file);
+      fs.mkdirSync(path.dirname(target),{recursive:true});
+      fs.writeFileSync(target,'changed');
+      requireGit('add','--',file);
+      const result=git('diff','--quiet','HEAD','--','.',...exclusions);
+      assert.equal(result.status,expected,file+' '+result.stderr);
+      requireGit('reset','--hard','HEAD');
+    }
+  } finally {fs.rmSync(dir,{recursive:true,force:true});}
+});
+
 // [주민 관절 복구] 기존 자동 갱신 잠금 해제가 검증돼야 다음 모션을 검사한다.
 test('Studio recovers only verified resident motion probe boundaries',async()=>{
   const script=helper.slice(helper.indexOf('export async function runStudioScript('),helper.indexOf('export async function runOfficialStudioMcpPlay('));
