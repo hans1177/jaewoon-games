@@ -41,10 +41,24 @@ return function(D, S)
 	end
 
 	-- 초상화 표기: "cp:<시트>:<칸>" (동료·인물 시트), 예전 "hero:<국가>", "npc:<항구>:<0~9>"
-	local function validPortrait(p)
-		if type(p) ~= "string" then
-			return false
+	local function validPortrait(p, ownNation)
+		if type(p) ~= "string" then return false end
+		local assets = D.AssetIds or {}
+		local fullSet = D.Ports.Nations[ownNation] ~= nil
+		local seen = {}
+		if fullSet then
+			for index = 1, 6 do
+				local id = assets[string.format("Portraits/hero_%s_v2_%02d", ownNation, index)]
+				if type(id) ~= "number" or id <= 0 or seen[id] then fullSet = false; break end
+				seen[id] = true
+			end
 		end
+		local v2Nation, v2Index = string.match(p, "^hv2:([%w_]+):(0[1-6])$")
+		if v2Nation then
+			return fullSet and v2Nation == ownNation and assets["Portraits/hero_" .. v2Nation .. "_v2_" .. v2Index] ~= nil
+		end
+		-- 이 함수는 최초 선택에만 호출되므로 이미 저장한 초상은 그대로 유지한다.
+		if fullSet then return false end
 		local nation = string.match(p, "^hero:([%w_]+)$")
 		if nation then
 			return D.Ports.Nations[nation] ~= nil
@@ -107,7 +121,7 @@ return function(D, S)
 			return false, "이미 초상화를 받았어요"
 		end
 		local portrait = type(p) == "table" and p.portrait
-		if not validPortrait(portrait) then
+		if not validPortrait(portrait, state.nationId) then
 			return false, "알 수 없는 초상화예요"
 		end
 		state.captain.portrait = portrait

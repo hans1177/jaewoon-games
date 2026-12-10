@@ -14,6 +14,7 @@ local ServicesFolder = script.Parent:WaitForChild("Services")
 ReplicatedStorage:SetAttribute("MareCoreStartStage", "require-game-data")
 local D = {
 	Ports = require(Shared:WaitForChild("Ports")),
+	AssetIds = require(Shared:WaitForChild("AssetIds")),
 	PortEras = require(Shared:WaitForChild("PortEras")),
 	SeaCards = require(Shared:WaitForChild("SeaCards")),
 	Ships = require(Shared:WaitForChild("Ships")),
@@ -125,9 +126,12 @@ local function applyCaptainAppearance(player, character)
 	local chest, waist, head = character:FindFirstChild("UpperTorso"), character:FindFirstChild("LowerTorso"), character:FindFirstChild("Head")
 	if not human or human.RigType ~= Enum.HumanoidRigType.R15 or not chest or not waist or not head then return end
 	if old then old:Destroy() end
-	-- 기존 초상화 세 가지 형식 cp:시트:칸 / hero:국가 / npc:항구:칸.
+	-- 개별 초상 hv2:국가:번호와 기존 저장 형식은 모두 읽는다.
+	local v2Nation, v2Index = portrait:match("^hv2:([%w_]+):(0[1-6])$")
 	local sheet, index = portrait:match("^cp:([%w_]+):(%d+)$")
-	if not sheet then
+	if v2Nation then
+		sheet, index = CAPTAIN_REGION[v2Nation], v2Index
+	elseif not sheet then
 		local nation = portrait:match("^hero:([%w_]+)$")
 		if nation then
 			sheet = CAPTAIN_REGION[nation]
@@ -139,6 +143,10 @@ local function applyCaptainAppearance(player, character)
 	end
 	local rgb = CAPTAIN_CLOTH[sheet or ""] or CAPTAIN_CLOTH.atlantic
 	local coat = Color3.fromRGB(rgb[1], rgb[2], rgb[3])
+	local nationId = state.nationId
+	local silhouette = if nationId == "korea" or nationId == "china" or nationId == "japan" then "wrapped"
+		elseif nationId == "swahili" or nationId == "malabar" or nationId == "ottoman" then "layered"
+		else "tailored"
 	local variant = (tonumber(index) or 0) % 4
 	if variant == 1 then coat = coat:Lerp(Color3.fromRGB(36, 45, 62), 0.28)
 	elseif variant == 2 then coat = coat:Lerp(Color3.fromRGB(165, 101, 71), 0.27)
@@ -149,6 +157,7 @@ local function applyCaptainAppearance(player, character)
 	costume.Name = "CaptainOutfit"
 	costume:SetAttribute("PortraitId", portrait)
 	costume:SetAttribute("CultureSheet", sheet or "atlantic")
+	costume:SetAttribute("Silhouette", silhouette)
 	costume.Parent = character
 	local function piece(name, body, size, offset, color, material, shape)
 		local p = Instance.new("Part")
@@ -164,7 +173,18 @@ local function applyCaptainAppearance(player, character)
 	end
 	local w, h, d = chest.Size.X, chest.Size.Y, chest.Size.Z
 	piece("CaptainCoat", chest, Vector3.new(w * 0.90, h * 0.92, 0.10), CFrame.new(0, -h * 0.03, -d * 0.5 - 0.07), coat)
-	piece("CaptainVest", chest, Vector3.new(w * 0.36, h * 0.77, 0.11), CFrame.new(0, -h * 0.05, -d * 0.5 - 0.14), ivory)
+	if silhouette == "wrapped" then
+		for side = -1, 1, 2 do
+			piece("CaptainWrapCollar" .. side, chest, Vector3.new(w * 0.14, h * 0.59, 0.08),
+				CFrame.new(side * w * 0.12, h * 0.19, -d * 0.5 - 0.13) * CFrame.Angles(0, 0, side * 0.51), ivory)
+		end
+		piece("CaptainWaistTie", waist, Vector3.new(waist.Size.X * 0.80, 0.24, 0.08),
+			CFrame.new(0, waist.Size.Y * 0.22, -waist.Size.Z * 0.5 - 0.10), coat:Lerp(ivory, 0.25))
+	elseif silhouette == "layered" then
+		piece("CaptainShoulderDrape", chest, Vector3.new(w * 0.27, h * 1.08, 0.10),
+			CFrame.new(w * 0.13, 0, -d * 0.5 - 0.13) * CFrame.Angles(0, 0, -0.45), ivory)
+	else
+		piece("CaptainVest", chest, Vector3.new(w * 0.36, h * 0.77, 0.11), CFrame.new(0, -h * 0.05, -d * 0.5 - 0.14), ivory)
 	for side = -1, 1, 2 do
 		piece("CaptainLapel" .. side, chest, Vector3.new(w * 0.14, h * 0.75, 0.075),
 			CFrame.new(side * w * 0.27, h * 0.06, -d * 0.5 - 0.14) * CFrame.Angles(0, 0, side * -0.14), trim)
@@ -177,12 +197,15 @@ local function applyCaptainAppearance(player, character)
 		piece("CaptainButton" .. i, chest, Vector3.new(0.10, 0.10, 0.10),
 			CFrame.new(0, h * (0.18 - i * 0.25), -d * 0.5 - 0.23), trim, Enum.Material.Metal, Enum.PartType.Ball)
 	end
+	end
 	-- 1517년 시대 고증: 후대 삼각모 대신 지역별 천/선원모로 처리한다.
-	local eastern = sheet == "pacific" or sheet == "indian" or sheet == "faith_buddhist"
+	-- A selected portrait is not a new head mesh. Keep the native head and existing facial details.
+	if silhouette ~= "wrapped" then
 	piece("CaptainHatBand", head, Vector3.new(0.09, head.Size.X * 1.16, head.Size.Z * 1.16),
 		CFrame.new(0, head.Size.Y * 0.48, 0) * CFrame.Angles(0, 0, math.pi / 2), trim, Enum.Material.Fabric, Enum.PartType.Cylinder)
 	piece("CaptainHat", head, Vector3.new(head.Size.X * 1.08, head.Size.Y * 0.52, head.Size.Z * 1.08),
-		CFrame.new(0, head.Size.Y * 0.68, 0), if eastern then ivory else coat, Enum.Material.Fabric, Enum.PartType.Ball)
+		CFrame.new(0, head.Size.Y * 0.68, 0), if silhouette == "layered" then ivory else coat, Enum.Material.Fabric, Enum.PartType.Ball)
+	end
 	character:SetAttribute("CaptainPortraitLook", portrait)
 end
 
@@ -394,7 +417,7 @@ local function onInvoke(player, action, payload)
 	-- 시작 안내(Intro*)는 한 번만 되는 검증된 동작이라 제한에서 뺀다: 다른 요청과 겹쳐도 막히지 않게
 	if action ~= "State" and string.sub(action, 1, 5) ~= "Intro" then
 		if now - session.lastAction < RATE_LIMIT then
-			if action == "HaggleRhythmInput" or action == "HaggleCaptureInput" or action == "HaggleStairInput" then return { ok = false, message = "너무 빨라요" } end
+			if action == "HaggleRhythmInput" or action == "HaggleCaptureInput" or action == "HaggleStairInput" or action == "HaggleBoardInput" then return { ok = false, message = "너무 빨라요" } end
 			return reply(session.state, false, "너무 빨라요")
 		end
 		session.lastAction = now
@@ -475,6 +498,9 @@ local function onInvoke(player, action, payload)
 	if not ok then
 		warn("[Core] handler error:", action, success)
 		return reply(state, false, "오류가 발생했어요")
+	end
+	if action == "HaggleBoardInput" then
+		return { ok = success, message = message or "", board = fieldRunId }
 	end
 	if action == "HaggleStairInput" then
 		return { ok = success, message = message or "", stairs = fieldRunId }
