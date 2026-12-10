@@ -3455,11 +3455,92 @@ do
 				openTab("quest", nil, nil, "active")
 			end, true)
 			objectives.Position = UDim2.fromScale(0, 0)
-			local story = mkButton(strip, "이야기책", COLORS.brown, UDim2.new(0.5, -4, 1, 0), function()
+			local story = mkButton(strip, "내 이야기", COLORS.brown, UDim2.new(0.5, -4, 1, 0), function()
 				close()
 				if H.openStoryBook then H.openStoryBook() end
 			end, true)
 			story.Position = UDim2.new(0.5, 4, 0, 0)
+		end
+		local featured = H.nextStep and H.nextStep()
+		if featured then
+			local grid = Instance.new("Frame")
+			grid.Name = "JournalFeatured"
+			grid.LayoutOrder = nxt()
+			grid.Size = UDim2.new(1, -8, 0, 0)
+			grid.AutomaticSize = Enum.AutomaticSize.Y
+			grid.BackgroundTransparency = 1
+			grid.Parent = body
+			local columns = Instance.new("UIListLayout")
+			local cam = workspace.CurrentCamera
+			local wide = cam and cam.ViewportSize.X > cam.ViewportSize.Y and cam.ViewportSize.X >= 630
+			columns.FillDirection = if wide then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical
+			columns.SortOrder = Enum.SortOrder.LayoutOrder
+			columns.Padding = UDim.new(0, 8)
+			columns.Parent = grid
+			local function panel(isMain)
+				local p = Instance.new("Frame")
+				p.LayoutOrder = if isMain then 1 else 2
+				p.Size = UDim2.new(if wide then (if isMain then 0.60 else 0.40) else 1, if wide then -4 else 0, 0, 0)
+				p.AutomaticSize = Enum.AutomaticSize.Y
+				p.BackgroundColor3 = Color3.fromRGB(250, 246, 236)
+				p.BorderSizePixel = 0
+				p.Parent = grid
+				corner(p, 8)
+				local padding = Instance.new("UIPadding")
+				padding.PaddingTop, padding.PaddingBottom = UDim.new(0, 10), UDim.new(0, 10)
+				padding.PaddingLeft, padding.PaddingRight = UDim.new(0, 10), UDim.new(0, 10)
+				padding.Parent = p
+				local flow = Instance.new("UIListLayout")
+				flow.SortOrder, flow.Padding = Enum.SortOrder.LayoutOrder, UDim.new(0, 7)
+				flow.Parent = p
+				return p
+			end
+			local function heading(p, word, key, n)
+				local row = Instance.new("Frame")
+				row.Size, row.LayoutOrder = UDim2.new(1, 0, 0, 31), n
+				row.BackgroundTransparency = 1
+				row.Parent = p
+				local has = H.hasIconArt(key)
+				if has then
+					local mark = modelIcon(row, "FacilityArt", key, nil, 26, word)
+					mark.Position, mark.Active = UDim2.fromOffset(0, 2), false
+				end
+				local label = mkLabel(row, word, 16, COLORS.brown, true)
+				label.AutomaticSize = Enum.AutomaticSize.None
+				label.Position, label.Size = UDim2.fromOffset(if has then 32 else 0, 0), UDim2.new(1, if has then -32 else 0, 1, 0)
+			end
+			local q = featured.quest
+			local left, right = panel(true), panel(false)
+			heading(left, "지금 할 일", "nextstep", 1)
+			mkLabel(left, if q then q.name else featured.text, 23, COLORS.ink, true, 2)
+			if q then mkLabel(left, featured.text, 16, COLORS.ink, false, 3) end
+			local detail = table.concat({ featured.progress or "", featured.block or featured.why or "" }, "\n")
+			if detail:match("%S") then mkLabel(left, detail, 14, COLORS.muted, false, 4) end
+			local caption = if featured.tab == "explore" and featured.siteId then "탐험 위치 보기"
+				elseif featured.tab == "route" and featured.portId then "목적지 항로 보기" else "목표로 이동"
+			local go = mkButton(left, caption, COLORS.green, UDim2.new(1, 0, 0, 46),
+				function() close(); H.goAdvice(featured.tab, featured) end, true)
+			go.LayoutOrder = 5
+			if q then
+				local rewards = {}
+				if (q.rewardCoins or 0) > 0 then table.insert(rewards, tostring(q.rewardCoins) .. "코인") end
+				if (q.rewardFame or 0) > 0 then table.insert(rewards, "명성 +" .. tostring(q.rewardFame)) end
+				if (q.rewardXp or 0) > 0 then table.insert(rewards, "경험치 +" .. tostring(q.rewardXp)) end
+				if #rewards > 0 then
+					heading(right, "완료 보상", "reward", 1)
+					mkLabel(right, table.concat(rewards, " · "), 15, COLORS.ink, false, 2)
+				end
+				if H.hasStoryKnowledge(q) then
+					heading(right, "관련 지식", "codex", 3)
+					local link = mkButton(right, "칼리컷의 후추", COLORS.paper, UDim2.new(1, 0, 0, 44),
+						function() H.openStoryKnowledge(q, layer) end, true)
+					link.LayoutOrder = 4
+				end
+			end
+			heading(right, "지난 항해", "journal", 5)
+			local history = mkButton(right, "내 이야기 보기", COLORS.paper, UDim2.new(1, 0, 0, 44),
+				function() close(); H.openStoryBook() end, true)
+			history.LayoutOrder = 6
 		end
 		-- [첫 항해 목표] 기존 튜토리얼 단계와 실제 서버 진행 상태를 저널의 한 카드에서 확인한다.
 		head("첫 항해 목표")
@@ -3494,9 +3575,10 @@ do
 			end
 		end
 		-- [메뉴 조언 단일화] 비서의 긴급·진행 권고는 저널에서만 보여 준다.
-		head("지금 할 일")
+		head("추가 안내")
 		local todo = 0
-		local nextStep = H.nextStep and H.nextStep()
+		local nextStep = featured and featured.alternative
+		if featured and not nextStep then todo = 1 end
 		if nextStep then
 			local q = nextStep.quest
 			local ratio = if q and (q.amount or 0) > 0 then math.clamp((q.progress or 0) / q.amount, 0, 1) else nil
@@ -3764,7 +3846,7 @@ do
 		bs.Parent = book
 		local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
 		local narrow = vp.X < 720
-		local head = mkLabel(book, "지금까지의 이야기", 24, COLORS.ink, true)
+		local head = mkLabel(book, "내 이야기", 24, COLORS.ink, true)
 		head.Position = UDim2.fromOffset(18, 10)
 		head.Size = if narrow then UDim2.new(1, -140, 0, 40) else UDim2.fromOffset(330, 40)
 		head.AutomaticSize = Enum.AutomaticSize.None
@@ -19287,7 +19369,8 @@ do
 	-- found: 지금 보이는 목록, current: 펼친 카드, article, category, cx
 	function H.renderDex(found, current, article, category, cx, onPick)
 		local W = if content.AbsoluteSize.X > 0 then content.AbsoluteSize.X else 280
-		local wide = W >= 660
+		local cam = workspace.CurrentCamera
+		local wide = W >= 560 and (not cam or cam.ViewportSize.X > cam.ViewportSize.Y)
 		local narrowFooter = W < 460
 		local footerExtra = if narrowFooter then 50 else 0
 		local pageNo = H.encyclopediaPage or 1
@@ -19735,7 +19818,8 @@ function H.renderGoodsEncyclopedia(cx)
 			shell.Size = UDim2.new(1, -8, 0, 0)
 			shell.AutomaticSize = Enum.AutomaticSize.Y
 			shell.BackgroundTransparency = 1
-			local wide = not game:GetService("UserInputService").TouchEnabled and content.AbsoluteSize.X >= 680
+			local cam = workspace.CurrentCamera
+			local wide = content.AbsoluteSize.X >= 560 and (not cam or cam.ViewportSize.X > cam.ViewportSize.Y)
 			local layout = Instance.new("UIListLayout")
 			layout.FillDirection = if wide then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical
 			layout.Padding = UDim.new(0, 12)
@@ -20025,7 +20109,9 @@ function RENDERERS.encyclopedia()
 			local gold = Color3.fromRGB(202, 181, 151)
 			local ink = Color3.fromRGB(37, 48, 67)
 			local saved = H.encyclopediaBookmarkId and byId[H.encyclopediaBookmarkId]
-			local columns = if content.AbsoluteSize.X >= 310 then 2 else 1
+			local cam = workspace.CurrentCamera
+			local wide = cam and cam.ViewportSize.X > cam.ViewportSize.Y
+			local columns = if wide and content.AbsoluteSize.X >= 610 then 4 elseif content.AbsoluteSize.X >= 310 then 2 else 1
 			local fields = {
 				{ "Navigation", "항해", 6 }, { "Goods", "교역품", 13 },
 				{ "Shipbuilding", "선박", 14 }, { "Geography", "지리", 5 },
@@ -20087,7 +20173,7 @@ function RENDERERS.encyclopedia()
 				caption.BackgroundTransparency = 1
 				caption.Text, caption.TextColor3, caption.Font, caption.TextSize = name, ink, Enum.Font.GothamBold, 16
 				caption.TextXAlignment = Enum.TextXAlignment.Left
-				local left = if sheet then 52 else 11
+				local left = if sheet then (if columns == 4 then 40 else 52) else 11
 				caption.Position, caption.Size = UDim2.fromOffset(left, 0), UDim2.new(1, -left - 4, 1, 0)
 				caption.ZIndex = tab.ZIndex + 3
 				caption.Parent = tab
@@ -20100,7 +20186,8 @@ function RENDERERS.encyclopedia()
 					local icon = Instance.new("ImageLabel")
 					icon.Name = "EncyclopediaFieldMedallion"
 					icon.BackgroundTransparency = 1
-					icon.Position, icon.Size = UDim2.fromOffset(7, 8), UDim2.fromOffset(40, 40)
+					local iconSize = if columns == 4 then 28 else 40
+					icon.Position, icon.Size = UDim2.fromOffset(7, math.floor((56 - iconSize) / 2)), UDim2.fromOffset(iconSize, iconSize)
 					icon.Image = "rbxassetid://" .. tostring(sheet)
 					icon.ImageRectOffset = Vector2.new((cell % 4) * 256, math.floor(cell / 4) * 256)
 					icon.ImageRectSize = Vector2.new(256, 256)
