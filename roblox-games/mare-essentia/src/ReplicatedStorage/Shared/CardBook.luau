@@ -292,7 +292,43 @@ local STARTER_DECKS = {
 		"af_17", "af_27", "af_31", "af_41",
 	},
 }
+-- 유럽 스토리 추천: 카이사르 8장 + 오를레앙 4장은 소장분이 충분할 때의 목표다.
+-- 스토리 슬롯이 모자라면 같은 카드 증정 없이 기존 유럽 기본 카드로 채운다.
+local EUROPE_STORY_CORE = { "eu_15", "eu_59", "eu_60", "eu_40", "eu_31", "eu_36" }
+
+function CB.storyDeck(book: any): { string }?
+	if book.faction ~= "europe" then return nil end
+	local ids, used = {}, {}
+	local limit = CB.provisionLimit(book.faction, book.leader)
+	local spent, specials = 0, 0
+	local function add(id: string): boolean
+		local d = def(id)
+		local n = used[id] or 0
+		if not d or n >= math.min(book.owned[id] or 0, d.maxCopies or CB.MAX_COPIES) then return false end
+		if CB.isSpecial(id) and specials >= CB.MAX_SPECIALS then return false end
+		local cost = BC.cost(d)
+		if spent + cost + (CB.MIN_DECK - #ids - 1) * 4 > limit then return false end
+		table.insert(ids, id)
+		used[id] = n + 1
+		spent += cost
+		if CB.isSpecial(id) then specials += 1 end
+		return true
+	end
+	for _, id in EUROPE_STORY_CORE do
+		if not add(id) then return nil end
+	end
+	for _, id in EUROPE_STORY_CORE do add(id) end
+	for _, id in STARTER_DECKS.europe do
+		if #ids == CB.MIN_DECK then break end
+		if not used[id] then add(id) end
+	end
+	if #ids == CB.MIN_DECK and CB.validateDeck(book, ids) then return ids end
+	return nil
+end
+
 function CB.autoDeck(book: any): { string }
+	local story = CB.storyDeck(book)
+	if story then return story end
 	local starter = STARTER_DECKS[book.faction]
 	if starter and CB.validateDeck(book, starter) then return table.clone(starter) end
 	local ids = CB.recommend(book, "balance")
