@@ -5234,6 +5234,17 @@ test('Studio guards live main at launch and archives stale evidence without curr
   assert.ok(retry.includes('-f source_retry=true'));
   assert.ok(workflow.includes("if ($fresh -eq 'STALE') { Request-StudioLatestSource }"));
   assert.ok(workflow.includes("if ($env:STUDIO_MAIN_FRESHNESS -eq 'STALE') { Request-StudioLatestSource }"));
+  // [진단 전용] 이전 main 촬영 허용은 확인된 STALE 일반 마레 회차와 변경 없는 제어 코드에 한정한다.
+  const launchGate=workflow.slice(workflow.indexOf('$launchDiagnosticOnly = $false'),capture);
+  assert.ok(launchGate.includes("if ($fresh -eq 'STALE' -and $env:STUDIO_PORT_BATCH -eq '0' -and $env:CAP_GAME -ceq 'mare-essentia')"));
+  assert.ok(launchGate.includes('git -C main diff --quiet $sourceSha $currentMain -- company-learning/ .github/ tools/ AGENTS.md START_HERE.md'));
+  assert.ok(launchGate.indexOf('$controlDiffExit = $LASTEXITCODE') < launchGate.indexOf('if ($controlDiffExit -eq 0)'));
+  assert.ok(launchGate.indexOf('if ($controlDiffExit -eq 0)') < launchGate.indexOf('$launchDiagnosticOnly = $true'));
+  assert.ok(launchGate.includes("if (-not $launchDiagnosticOnly) {\n                if ($fresh -eq 'STALE') { Request-StudioLatestSource }\n                throw 'STUDIO_STALE_SOURCE_AT_LAUNCH'"));
+  const archiveGate=workflow.slice(workflow.indexOf("$env:STUDIO_MAIN_FRESHNESS = 'NOT_APPLICABLE'"),archive);
+  assert.ok(archiveGate.includes("} elseif ($launchDiagnosticOnly) {"));
+  assert.ok(archiveGate.indexOf('if ([string]$report.sourceRevision -cne $sourceSha)') < archiveGate.indexOf('} elseif ($launchDiagnosticOnly)'));
+  assert.ok(archiveGate.slice(archiveGate.indexOf('} elseif ($launchDiagnosticOnly)'),archiveGate.indexOf("} elseif ($env:STUDIO_PORT_BATCH")).includes("$env:STUDIO_MAIN_FRESHNESS = 'STALE'"));
   assert.ok(workflow.includes('let result = staleSource || qaStage'));
   assert.ok(workflow.includes('if (!portBatch && !staleSource)'));
   assert.ok(workflow.includes('latest: (portBatch || staleSource) ? (prior.latest || null) : record'));
@@ -5248,7 +5259,11 @@ test('Studio freshness excludes only non-runtime intake and dashboard paths',()=
   assert.deepEqual(exclusions,[
     ':(exclude)roblox-games/mare-essentia/assets-wanted.json',
     ':(exclude)roblox-games/mare-essentia/assets/inbox-hold/',
-    ':(exclude)vibe-ladder-status.json'
+    ':(exclude)vibe-ladder-status.json',
+    ':(exclude)tools/devloop/merge_train.py',
+    ':(exclude).github/workflows/company-roblox-source-drift-sync.yml',
+    ':(exclude)qa/company-roblox-source-drift-sync.test.mjs',
+    ':(exclude)qa/vibe-brain.test.mjs'
   ]);
   assert.ok(source.includes('!/roblox-games/mare-essentia/assets/inbox-hold/'));
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'studio-freshness-'));
@@ -5262,6 +5277,14 @@ test('Studio freshness excludes only non-runtime intake and dashboard paths',()=
       ['roblox-games/mare-essentia/assets/inbox-hold/Town/model.glb',0],
       ['roblox-games/mare-essentia/assets/inbox-hold/Town/model.glb.license.json',0],
       ['vibe-ladder-status.json',0],
+      ['tools/devloop/merge_train.py',0],
+      ['.github/workflows/company-roblox-source-drift-sync.yml',0],
+      ['qa/company-roblox-source-drift-sync.test.mjs',0],
+      ['qa/vibe-brain.test.mjs',0],
+      ['tools/company-development-roblox-studio-local-play.mjs',1],
+      ['roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json',1],
+      ['company-learning/security-immune-system.json',1],
+      ['tools/company-roblox-source-drift-sync.mjs',1],
       ['roblox-games/mare-essentia/assets-registered.json',1],
       ['roblox-games/mare-essentia/approved-assets.json',1],
       ['roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau',1],
