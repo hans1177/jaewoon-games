@@ -3801,6 +3801,16 @@ test('Studio Auto QA dispatches only Mare and cancels older Forest-only captures
   assert.ok(workflow.includes('select(.head_sha == $head or .status != "in_progress")'));
   assert.ok(workflow.includes('select(.head_sha == $head and .head_branch == "main" and .event == "workflow_dispatch")'));
   assert.ok(workflow.includes('STUDIO_STALE_QUEUED_CANCEL_REQUESTED='));
+  // 오래된 게임 소스만으로는 대기 순서를 잃지 않는다. 실행기 버전 확인 실패도 보존한다.
+  const replacement=workflow.slice(workflow.indexOf('current_capture_blob='),workflow.indexOf('done <<< "$stale_mare"'));
+  assert.ok(replacement.includes('STUDIO_QUEUE_RETAINED=$id:CAPTURE_VERSION_UNVERIFIED'));
+  assert.ok(replacement.includes('STUDIO_QUEUE_RETAINED=$id:SAME_CAPTURE_VERSION'));
+  assert.ok(replacement.includes('STUDIO_QUEUE_RETAINED=$id:MAIN_CHANGED'));
+  assert.ok(replacement.indexOf('[ "$current_capture_blob" = "$old_capture_blob" ]') < replacement.indexOf('gh run cancel'));
+  assert.ok(replacement.indexOf('[ "$current_head" != "$head" ]') < replacement.indexOf('gh run cancel'));
+  assert.ok(replacement.indexOf('case "$state" in') < replacement.indexOf('gh run cancel'));
+  assert.ok(workflow.includes('STUDIO_ACTIVE_RUN='));
+
   assert.ok(workflow.includes('contains(" · fantasy-survival ·")'));
   assert.ok(workflow.includes('gh run cancel'));
   assert.equal(workflow.split('gh workflow run devloop-studio.yml').length-1,1);
