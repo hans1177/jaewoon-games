@@ -343,7 +343,7 @@ class Builder:
     for k in (2,4,6):
      xx=tip*self.L*(.32+k*.02);yy=self.deck_y+self.B*(.06+.03*k*k)
      relief=self.relief_strength
-     self.path([[xx,yy+self.B*(.05+.002*relief)*math.cos(t),self.B*(.05+.002*relief)*math.sin(t)] for t in np.linspace(0,math.tau,9 if self.mobile else 13)],self.B*.006*relief,'rope',5)
+     self.path([[xx,yy+self.B*(.05+.001*relief)*math.cos(t),self.B*(.05+.001*relief)*math.sin(t)] for t in np.linspace(0,math.tau,9 if self.mobile else 13)],self.B*.004*relief,'rope',5)
  def railings(self):
   if self.form in ('reed','turtle'):return
   for side in (-1,1):
@@ -1286,9 +1286,44 @@ class Builder:
       coords[:,0]*=maps['bc'].height/maps['bc'].width
       verts.append(pos);uv.append(coords);normals.append(original_normals[offset:offset+len(pos)]);faces_uv.append(face+offset);offset+=len(pos)
     else:
+     # 외판은 면 방향에 따라 UV 축을 바꾸지 않는다. 기존 5개 외판 띠의
+     # 길이/횡단면 호길이 좌표를 공유해 선수와 선저의 텍스처 절단선을 없앤다.
+     skin_faces=0
+     if surface=='wood' and role=='hull':
+      rows=[i for i,m in enumerate(('darkwood','hull','hull2','hull','hull2')) if self.material(m)==mat]
+      slices=2 if self.mobile else 4
+      stride=2*(slices+1)
+      n=36 if self.mobile else 56
+      section=np.asarray([self.hull_cross(0.,float(lev))[1:] for lev in np.linspace(0.,5.,5*slices+1)])
+      arc=np.r_[0.,np.cumsum(np.linalg.norm(np.diff(section,axis=0),axis=1))]
+      scale=max(self.B*.42,1e-6)
+      for row,(pos,face) in zip(rows,shapes):
+       if len(pos)!=(n+1)*stride or len(face)!=4*n*slices:
+        raise RuntimeError('REFIT_HULL_SKIN_LAYOUT:'+self.id)
+       levels=np.tile(np.tile(np.linspace(row,row+1,slices+1),2),n+1)
+       sides=np.tile(np.repeat((-1.,1.),slices+1),n+1)
+       coords=np.column_stack((pos[:,0]*sides/scale,arc[np.rint(levels*slices).astype(int)]/scale))
+       coords[:,0]*=maps['bc'].height/maps['bc'].width
+       skin_normal=original_normals[offset:offset+len(pos)].copy()
+       if self.form not in ('flat','turtle','war','reed'):
+        # 동일 횡단면의 접선으로 외판 띠 양쪽 경계에서 동일 법선을 계산한다.
+        # 평저 전선의 실제 각진 선형은 기존 법선을 유지한다.
+        qs=np.repeat(np.linspace(-1.,1.,n+1),stride)
+        for i,(q,lev,side) in enumerate(zip(qs,levels,sides)):
+         q0,q1=max(-1.,q-.001),min(1.,q+.001)
+         l0,l1=max(0.,lev-.001),min(5.,lev+.001)
+         a=np.asarray(self.hull_cross(q1,lev))-self.hull_cross(q0,lev)
+         b=np.asarray(self.hull_cross(q,l1))-self.hull_cross(q,l0)
+         a[2]*=side;b[2]*=side
+         normal=np.cross(a,b)*side
+         norm=np.linalg.norm(normal)
+         if norm<=1e-12:raise RuntimeError('REFIT_HULL_SKIN_NORMAL:'+self.id)
+         skin_normal[i]=normal/norm
+       verts.append(pos);uv.append(coords);normals.append(skin_normal);faces_uv.append(face+offset)
+       offset+=len(pos);skin_faces+=len(face)
      axes=np.argmax(np.abs(mesh.face_normals),axis=1)
      for axis in range(3):
-      selected=mesh.faces[axes==axis]
+      selected=mesh.faces[(axes==axis)&(np.arange(len(mesh.faces))>=skin_faces)]
       if not len(selected):continue
       unique,inv=np.unique(selected.reshape(-1),return_inverse=True)
       pos=mesh.vertices[unique]
@@ -1310,6 +1345,10 @@ class Builder:
      if mat in ('sail','sail2','sailbright','ivory','cream','white','lightgold'):rgb*=.90+.05*self.surface_strength
      elif mat in ('seam','rig','rope','darkwood'):rgb+=(np.asarray(PALETTE['wood'][:3],dtype=float)-rgb)*(.10+.10*(1.-self.surface_strength))
      elif mat=='black' and role in ('armor','cannons'):rgb+=(np.asarray(PALETTE['iron'][:3],dtype=float)-rgb)*.28
+     # 갈대의 선명한 결속선은 유지하되 검은 줄과 밝은 섬유의 과도한 대비를 줄인다.
+     if self.form=='reed' and role in ('hull','ornament'):
+      if mat=='rope':rgb+=(np.asarray(PALETTE['reed'][:3],dtype=float)-rgb)*.18
+      elif mat in ('reed','reed2'):rgb*=.96
      if self.id=='sekibune' and mat in ('ivory','sail','sail2','sailbright','window'):rgb*=.97
      if self.id=='kobaya' and mat in ('ivory','sail','sail2','sailbright','window','pale','decklight'):rgb*=.94
      if self.id=='javanese_jong' and mat in ('rope','seam','darkwood'):rgb+=(np.asarray(PALETTE['wood'][:3],dtype=float)-rgb)*.08
@@ -1408,7 +1447,7 @@ if __name__=='__main__':
     raise RuntimeError('REFIT_MOBILE_ROLE_DRIFT:'+e['id'])
    for p,s,info,parent,expected,variant in results:
     roles=sorted({r['role'] for r in info})
-    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'surfaceStrength':args.surface_strength,'repairRound':args.repair_round,'repairCauses':sorted(set(args.repair_cause)),'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, fleet-wide approved wood and role-specific candidate cloth/metal maps, tension-shaped square, triangular, gaff and batten-panel sails, longitudinal deck seams, rope lashings, lantern cages, reed bindings and stern gallery trim, turtle roof fitted tiles and sculpted existing bow ornaments, explicit vertex normals preserved across UV seams, double-sided panel duplicate removal and unit-vector verification, exposed armor rivets and reinforced culverin profile, six ship-specific stern and side ornament refinements, three lost-faction ship-specific bow and lantern fittings, candidate-only material-specific normal relief, map contrast and roughness, muted untextured metal reflection and sail/seam contrast, reduced refit protrusions preserving upgrade distinction','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
+    proof={'shipBlueprintId':e['id'],'variant':variant,'cannon':args.cannon,'cannonGeometryApplied':args.cannon!='basic' and 'cannons' in roles,'plating':args.plating,'surfaceStrength':args.surface_strength,'repairRound':args.repair_round,'repairCauses':sorted(set(args.repair_cause)),'approvedReferenceSha256':expected,'referenceComparisonVerified':True,'parentAsset':parent.name,'parentSha256':expected,'derived':True,'source':'derived from exact hash-verified V5 generator and approved original','transform':'existing hull detail and reinforcement, cannon geometry, bow and stern fittings, hatch and hoist proportions, sail seams, existing steering proportions, mast and rigging, oar and stern window proportions, role-specific PBR, representative hull cross-section interpolation and fitted curved armor, fleet-wide approved wood and role-specific candidate cloth/metal maps, tension-shaped square, triangular, gaff and batten-panel sails, longitudinal deck seams, rope lashings, lantern cages, reed bindings and stern gallery trim, turtle roof fitted tiles and sculpted existing bow ornaments, explicit vertex normals preserved across UV seams, double-sided panel duplicate removal and unit-vector verification, exposed armor rivets and reinforced culverin profile, six ship-specific stern and side ornament refinements, three lost-faction ship-specific bow and lantern fittings, candidate-only material-specific normal relief, map contrast and roughness, muted untextured metal reflection and sail/seam contrast, reduced refit protrusions preserving upgrade distinction, continuous outer hull longitudinal and section arc UV, shared curved hull boundary normals, restrained reed bindings','sourceSha256':hashlib.sha256(p.read_bytes()).hexdigest(),'triangles':sum(len(g.faces) for g in s.geometry.values()),'materialSources':{k:v for row in info for k,v in row.get('textureSources',{}).items()},'license':'PROJECT_ORIGINAL_ART','meshRoles':roles,'visualQualityApproved':False,'actualRobloxRuntimeVerified':False,'robloxPublishedVerified':False,'assetProductionStatus':'SOURCE_CANDIDATE_NATIVE_QA_PENDING'}
     p.with_suffix('.glb.license.json').write_text(json.dumps(proof,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('MARE_REFIT_CANDIDATE',p,proof['sourceSha256'],flush=True)
   sys.exit(0)
