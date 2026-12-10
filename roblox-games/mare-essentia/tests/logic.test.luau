@@ -2664,6 +2664,7 @@ do
 	-- 흥정: 한 항구·물건당 한 번, 성공하면 다음 구매 한 번만 싸다
 	do
 		local hs = newState()
+		hs.specialty = "merchant"
 		hs.coins = 100000
 		local win = { rng = function() return 0 end, market = ctx.market }
 		local lose = { rng = function() return 0.999 end, market = ctx.market }
@@ -2676,29 +2677,32 @@ do
 		before = hs.coins
 		S.Trade.handlers.Buy(hs, { goodId = "wool", amount = 1 }, win)
 		local paid2 = before - hs.coins
-		check("haggle discount applies once", paid1 < paid2 and hs.haggle.deal == nil, paid1 .. "/" .. paid2)
-		check("haggle fail gives no deal", not S.Trade.handlers.Haggle(hs, { goodId = "silk" }, lose) and hs.haggle.deal == nil)
+		check("haggle discount applies once", paid1 < paid2 and hs.haggle and hs.haggle.deal == nil, paid1 .. "/" .. paid2)
+		check("haggle fail gives no deal", not S.Trade.handlers.Haggle(hs, { goodId = "silk" }, lose) and (not hs.haggle or hs.haggle.deal == nil))
 		check("haggle bad good rejected", not S.Trade.handlers.Haggle(hs, { goodId = "zzz" }, win))
-		-- [자동 흥정 회귀] 기존 확률·항구별 1회 원칙은 유지하고 구매에서만 자동 적용한다.
+		-- [교역 스킬] 견적에서만 발동하며 실제 구매는 확정한 견적을 따로 사용한다.
 		local merchant = newState("england")
 		merchant.specialty = "merchant"
 		merchant.coins = 100000
-		local okAuto, msgAuto = S.Trade.handlers.Buy(merchant, { goodId = "wool", amount = 1 }, win)
-		check("상인 전문 구매 즉시 자동 흥정", okAuto and merchant.haggle and merchant.haggle.tried.wool and string.find(msgAuto, "자동 흥정 성공", 1, true) ~= nil, msgAuto)
-		local okAgain, msgAgain = S.Trade.handlers.Buy(merchant, { goodId = "wool", amount = 1 }, win)
-		check("같은 항구·품목 자동 흥정은 한 번", okAgain and string.find(msgAgain, "자동 흥정 성공", 1, true) == nil, msgAgain)
-		local noFunds = newState("england")
-		noFunds.specialty = "merchant"
-		noFunds.coins = 0
-		local refused = S.Trade.handlers.Buy(noFunds, { goodId = "wool", amount = 1 }, lose)
-		check("거래 취소는 자동 흥정 기회 보존", not refused and not (noFunds.haggle and noFunds.haggle.tried and noFunds.haggle.tried.wool))
-		noFunds.coins = 100000
-		local retried, retryMsg = S.Trade.handlers.Buy(noFunds, { goodId = "wool", amount = 1 }, win)
-		check("결제 불가 이후 구매 성공시 흥정 정상 발동", retried and string.find(retryMsg, "자동 흥정 성공", 1, true) ~= nil, retryMsg)
+		local beforeHaggle = merchant.coins
+		local okAuto, msgAuto = S.Trade.handlers.Haggle(merchant, { goodId = "wool" }, win)
+		check("상인 견적 성공은 결제하지 않음", okAuto and merchant.coins == beforeHaggle and merchant.haggle and merchant.haggle.tried.wool and merchant.haggle.deal ~= nil, msgAuto)
+		local active = merchant.haggle and merchant.haggle.deal
+		local stale = S.Trade.handlers.Buy(merchant, { goodId = "wool", amount = 1, quotedTotal = 1 }, win)
+		check("틀린 견적은 결제나 할인 소모 없이 거절", not stale and merchant.coins == beforeHaggle and active ~= nil and merchant.haggle.deal == active)
+		local quote = S.View.build(merchant, ctx)
+		local total
+		for _, good in quote.goods do if good.id == "wool" then total = good.buyTotals and good.buyTotals[1]; break end end
+		local okBuy = total and S.Trade.handlers.Buy(merchant, { goodId = "wool", amount = 1, quotedTotal = total }, win)
+		check("확정 견적은 한 번만 실결제", okBuy and beforeHaggle - merchant.coins == total and merchant.haggle.deal == nil)
+		check("같은 항구·품목 견적은 한 번", not S.Trade.handlers.Haggle(merchant, { goodId = "wool" }, win))
 		local normal = newState("england")
 		normal.coins = 100000
-		local okPlain, msgPlain = S.Trade.handlers.Buy(normal, { goodId = "wool", amount = 1 }, win)
-		check("상인·동료 능력이 없으면 자동 흥정하지 않음", okPlain and not (normal.haggle and normal.haggle.tried and normal.haggle.tried.wool), msgPlain)
+		local okPlain, msgPlain = S.Trade.handlers.Haggle(normal, { goodId = "wool" }, win)
+		check("교역 스킬 없이 견적 발동 불가", not okPlain and not (normal.haggle and normal.haggle.tried and normal.haggle.tried.wool), msgPlain)
+		local ownCredit = normal.portTradeCredit and normal.portTradeCredit[normal.portId] or 0
+		local bought = S.Trade.handlers.Buy(normal, { goodId = "wool", amount = 1 }, win)
+		check("정식 구매로 해당 항구 신용도 누적", bought and normal.portTradeCredit and normal.portTradeCredit[normal.portId] == ownCredit + 1)
 		-- [교역 장부] 수량별 견적은 실제 구매 금액(세계경제·일괄 단가 상승)과 정확히 일치한다.
 		local quoteState = newState("england")
 		quoteState.coins = 100000
