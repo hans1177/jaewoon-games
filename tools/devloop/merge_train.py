@@ -422,7 +422,11 @@ def maintenance_ready(repo):
             workflows.append("company-roblox-source-drift-sync.yml")
         dispatch_failed = False
         for workflow in dict.fromkeys(workflows):
-            rc, _ = gh(f"repos/{repo}/actions/workflows/{workflow}/dispatches", "POST", {"ref": "main"})
+            payload = {"ref": "main"}
+            if workflow == "company-roblox-source-drift-sync.yml":
+                # Actions 병합 이벤트는 다시 발생하지 않는다. 실제 병합 PR 번호를 기존 동기화기에 전달한다.
+                payload["inputs"] = {"merged_pr_number": str(n)}
+            rc, _ = gh(f"repos/{repo}/actions/workflows/{workflow}/dispatches", "POST", payload)
             if rc:
                 dispatch_failed = True
                 print(f"MAINTENANCE_AUTO_MERGE_RECHECK_UNVERIFIED={n}:{workflow}")
