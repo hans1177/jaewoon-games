@@ -6818,3 +6818,30 @@ test('항구 해안 수목은 상세 등록 원본을 우선하며 구형 도형
  assert.match(coast,/importedModel\(folder, "Terrain", "tree-oak", second, 7, false\)/);
  assert.match(coast,/importedModel\(folder, "Naval", "palm-detailed-straight"/);
 });
+
+test('리스본 실화면 수목은 원본 질감을 보존하고 지면 검사는 별도 실제 카메라로 촬영한다',()=>{
+  const source=read('ReplicatedStorage/Shared/PortScene.luau');
+  const imported=source.slice(source.indexOf('local function importedModel('),source.indexOf('if not ok then',source.indexOf('local function importedModel(')));
+  assert.match(imported,/local legacyTree = kind == "Town" and SOLID_TREES\[asset\] ~= nil/);
+  assert.match(imported,/architecture = architecture and not authoredCrop and not legacyTree/);
+  const foliage=imported.split('if legacyTree and p.Transparency < 0.95 then')[1].split('elseif tint and not architecture')[0];
+  assert.match(foliage,/if not trunk then/);
+  assert.match(foliage,/surfaceMap.Color = Color3.new/);
+  assert.match(foliage,/special.VertexColor = Vector3.new/);
+  assert.match(foliage,/p.Color = SOLID_TREES\[asset\]/);
+  assert.doesNotMatch(foliage,/TextureID\s*=|TextureId\s*=|ColorMap\s*=|:Destroy\(/);
+  assert.doesNotMatch(imported,/trunk\.Shape = Enum\.PartType\.Cylinder/);
+  const rows=JSON.parse(readText('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-holes.json'));
+  const ready=studioStep(rows,'HOLES_ASSETS_NOT_SETTLED');
+  const build=studioStep(rows,'HOLES_PORT_BUILD_FAILED');
+  const overview=studioFrame(rows,'holes_lisbon_port');
+  const camera=studioStep(rows,'HOLES_CAMERA_NOT_DISTINCT');
+  const audit=studioStep(rows,'HOLES_GROUND_CAMERA_PASS');
+  const ground=studioFrame(rows,'holes_ground_scan');
+  const cleanup=studioStep(rows,'HOLES_CAMERA_RELEASED');
+  assert.match(ready.code,/MareAssetsSettled/);
+  assert.match(build.code,/assert\(ok,/);
+  assert.match(camera.code,/BindToRenderStep\('MareShot'/);
+  assert.match(audit.code,/cam.CFrame.LookVector.Y < -0.99/);
+  assert.deepEqual([ready,build,overview,camera,audit,ground,cleanup].map(x=>rows.indexOf(x)),[1,2,4,5,7,8,9]);
+});
