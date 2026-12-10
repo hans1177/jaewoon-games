@@ -28,3 +28,39 @@ test('vibe_check CI 흉내: 같은 임시 폴더·단계 출력·if 조건·PR �
   const v = rd('tools/devloop/vibe_check.py');
   for (const k of ['"GITHUB_OUTPUT": out_file', 'outputs.get(m.group(1)', '/pulls/local/files', '"RUNNER_TEMP": temp']) assert.ok(v.includes(k), k);
 });
+
+test('실제 화면 전후 비교는 유일한 촬영 번호와 화면 비율을 보존한다', () => {
+  assert.match(rep, /len\(before\.get\(key, \[\]\)\) != 1 or len\(after\.get\(key, \[\]\)\) != 1/);
+  assert.ok(rep.includes('old.width * new.height != new.width * old.height'));
+  assert.ok(rep.includes('ImageOps.pad(im, (480, 270)'));
+  assert.ok(rep.includes('전후 비교 미확인'));
+  assert.ok(rep.includes('"review_sheet", "timeline_"'));
+  assert.ok(rep.includes('return 1 if (bad or failed or reasons) else 0'));
+});
+test('주민 시간 경과는 실제 여섯 시각의 고유 사진만 표시하고 실시간 녹화와 구분한다', () => {
+  assert.ok(rep.includes('life_timelapse_(065|095|125|155|185|215)-0'));
+  assert.ok(rep.includes('len(timeline) == 6 and all(len(v) == 1 for v in timeline.values())'));
+  assert.ok(rep.includes('for key in sorted(timeline)'));
+  assert.ok(rep.includes('실시간 녹화·모션 검증 아님'));
+  assert.ok(rep.includes('os.remove(timeline_path)'));
+});
+
+test('공용 Studio 대기는 수동·후보·모션까지 보호하고 수요 장부만으로 새 촬영을 만들지 않는다', () => {
+  const workflow = rd('.github/workflows/studio-autoqa.yml');
+  const pushPaths = workflow.slice(workflow.indexOf('    paths:'), workflow.indexOf('  schedule:'));
+  assert.doesNotMatch(pushPaths, /- 'roblox-games\/mare-essentia\/assets-wanted\.json'/);
+  for (const path of ['assets-registered.json', 'approved-assets.json', 'assets/**', 'src/**', 'default.project.json']) {
+    assert.ok(pushPaths.includes("'roblox-games/mare-essentia/" + path + "'"), path);
+  }
+  const guard = workflow.slice(workflow.indexOf('# [공용 실행기 대기 보호]'), workflow.indexOf('# [배정 기회 보존]'));
+  for (const state of ['queued', 'pending', 'requested', 'waiting']) assert.ok(guard.includes('.status == "' + state + '"'), state);
+  assert.doesNotMatch(guard, /head_branch|display_title|head_sha ==/);
+  assert.match(guard, /if \[ -n "\$shared_waiting" \]; then[\s\S]*?STUDIO_SHARED_QUEUE_RETAINED[\s\S]*?exit 0/);
+  const final = workflow.slice(workflow.indexOf('# [최종 대기 확인]'), workflow.indexOf('# [단일 Studio 검사]'));
+  assert.match(final, /for state in queued pending requested waiting; do/);
+  assert.match(final, /gh api --paginate/);
+  assert.match(final, /\|\| exit 1/);
+  assert.match(final, /if \[ -n "\$shared_waiting" \]; then[\s\S]*?exit 0/);
+  assert.ok(workflow.indexOf('# [최종 대기 확인]') < workflow.lastIndexOf('gh workflow run devloop-studio.yml'));
+});
+

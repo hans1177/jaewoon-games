@@ -31,7 +31,7 @@ on:
       - 'roblox-games/mare-essentia/audio/**'
       - 'roblox-games/mare-essentia/approved-assets.json'
       - 'roblox-games/mare-essentia/assets-registered.json'
-      - 'roblox-games/mare-essentia/assets-wanted.json'
+      # 미등록 수요 장부는 실제 게임 빌드에 사용되지 않는다. 등록표·원본 변경은 위 경로에서 검증한다.
       - 'roblox-games/mare-essentia/assets-wanted.seed.json'
   # [정기 감시] 매 10분 실행기가 비어 있으면 최신 소스의 독립 검사 순환을 이어간다.
   # 기존 push·게시 완료·수동 실행은 그대로 유지한다.
@@ -87,18 +87,34 @@ jobs:
             if [[ "$id" =~ ^[0-9]+$ ]]; then gh run cancel "$id" --repo "$GITHUB_REPOSITORY" || true; fi
           done <<< "$stale"
           head=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq '.commit.sha')
-          # [대기열 복구] 최신 main이 자주 바뀌어도 10분 동안 기존 일반 검사에 배정 기회를 준다.
-          # 일반 main 검사만 대상으로 하며 후보 브랜치·공용 모션·실행 중 검사는 취소하지 않는다.
+          # [대기열 복구] 일반 게임 변경만으로 기존 촬영의 배정 순서를 잃지 않도록 한다.
+          # 10분 이상 대기했고 실제 캡처 실행기 원본이 변경된 경우에만 기존 요청을 교체한다.
+          # 후보 브랜치·공용 모션·실행 중 검사 및 원본 비교 불명은 취소하지 않는다.
           stale_mare=$(printf '%s' "$active_runs" | jq -r --arg head "$head" --arg game "$game" '
             .workflow_runs[] | select(.head_branch == "main" and .head_sha != $head and .event == "workflow_dispatch") |
             select(.status == "queued" or .status == "pending" or .status == "requested" or .status == "waiting") |
             ("Devloop Studio Capture · " + $game + " · " + .head_sha) as $prefix |
             (.display_title // "") as $title |
             select($title == $prefix or ($title | startswith($prefix + " · ") and (ltrimstr($prefix + " · ") | test("^roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-[a-z0-9-]+[.]json$")))) |
-            select((now - (.created_at | fromdateiso8601)) >= 600) | .id' | head -20)
+            select((now - (.created_at | fromdateiso8601)) >= 600) | [.id,.head_sha] | @tsv' | head -20)
           if [ -n "$stale_mare" ]; then
-            while IFS= read -r id; do
-              if [[ "$id" =~ ^[0-9]+$ ]]; then
+            current_capture_blob=$(gh api "repos/$GITHUB_REPOSITORY/contents/.github/workflows/devloop-studio.yml?ref=$head" --jq '.sha' 2>/dev/null || true)
+            while IFS=$'\t' read -r id old_head; do
+              if [[ "$id" =~ ^[0-9]+$ && "$old_head" =~ ^[a-f0-9]{40}$ ]]; then
+                old_capture_blob=$(gh api "repos/$GITHUB_REPOSITORY/contents/.github/workflows/devloop-studio.yml?ref=$old_head" --jq '.sha' 2>/dev/null || true)
+                if ! [[ "$current_capture_blob" =~ ^[a-f0-9]{40}$ && "$old_capture_blob" =~ ^[a-f0-9]{40}$ ]]; then
+                  echo "STUDIO_QUEUE_RETAINED=$id:CAPTURE_VERSION_UNVERIFIED"
+                  continue
+                fi
+                if [ "$current_capture_blob" = "$old_capture_blob" ]; then
+                  echo "STUDIO_QUEUE_RETAINED=$id:SAME_CAPTURE_VERSION"
+                  continue
+                fi
+                current_head=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq '.commit.sha')
+                if [ "$current_head" != "$head" ]; then
+                  echo "STUDIO_QUEUE_RETAINED=$id:MAIN_CHANGED"
+                  continue
+                fi
                 # 취소 직전 상태를 재확인하고 실제 요청 성공 여부를 구분한다.
                 state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" --jq '.status')
                 case "$state" in
@@ -114,6 +130,13 @@ jobs:
             active_runs=$(for state in queued pending requested waiting in_progress; do
               gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/devloop-studio.yml/runs?status=$state&per_page=100" --jq '.workflow_runs[]' || exit 1
             done | jq -s '{workflow_runs: unique_by(.id)}')
+          fi
+          # [공용 실행기 대기 보호] GitHub 동시성 그룹은 대기 작업을 새 호출로 교체할 수 있다.
+          # 일반 게임뿐 아니라 공용 모션·후보·수동 촬영의 배정 순서도 보존한다.
+          shared_waiting=$(printf '%s' "$active_runs" | jq -r '.workflow_runs[] | select(.status == "queued" or .status == "pending" or .status == "requested" or .status == "waiting") | "\(.id):\(.status):\(.head_sha)"')
+          if [ -n "$shared_waiting" ]; then
+            printf 'STUDIO_SHARED_QUEUE_RETAINED=%s\n' "$shared_waiting"
+            exit 0
           fi
           # [배정 기회 보존] 기존 일반 main 검사 대기 중에는 새 main 요청을 반복 생성하지 않는다.
           # 실행 중인 이전 소스는 기존 정확한 소스 검증과 재요청 규칙으로 처리한다.
@@ -174,6 +197,8 @@ jobs:
             done <<< "$prior_dispatches"
             echo "STUDIO_WATCHDOG_ROTATION_CURSOR=$head:$checked"
           elif [ "$pending" -ge 1 ]; then
+            echo "STUDIO_QUEUE_RETAINED_COUNT=$pending latest=$head"
+            printf '%s' "$active_runs" | jq -r --arg game "$game" '.workflow_runs[] | select((.display_title // "") | contains(" · " + $game + " ·")) | "STUDIO_ACTIVE_RUN=\(.id):\(.status):\(.head_sha)"'
             echo "studio already queued/running for $game on $head, skip duplicate"
             exit 0
           fi
@@ -294,6 +319,14 @@ jobs:
             fi
           else
             echo "STUDIO_RELEASE_REGRESSION=FULL"
+          fi
+          # [최종 대기 확인] 범위 선택 중 들어온 수동·후보 작업도 교체하지 않는다.
+          shared_waiting=$(for state in queued pending requested waiting; do
+            gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/devloop-studio.yml/runs?status=$state&per_page=100" --jq '.workflow_runs[] | "\(.id):\(.status):\(.head_sha)"' || exit 1
+          done)
+          if [ -n "$shared_waiting" ]; then
+            printf 'STUDIO_SHARED_QUEUE_RETAINED=%s\n' "$shared_waiting"
+            exit 0
           fi
           # [단일 Studio 검사] 각 실행 이벤트당 기존 공식 캡처 워크플로를 한 번만 호출한다.
           gh workflow run devloop-studio.yml --repo "$GITHUB_REPOSITORY" --ref main -f "game=$game" -f "script=$script"
