@@ -26236,6 +26236,7 @@ end
 		win.Name = "IntroWindow"
 		local narration = spec.speaker == "이야기"
 		local opening = spec.opening == true
+		local guildEntry = spec.guildEntry == true
 		-- [시작 프롤로그] 이야기·길드·동료·화가 장면 모두 화면 중앙을 기준으로 배치한다.
 		local viewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
 		local introBodySize = if viewport.X < 520 then 20 else 22
@@ -26243,8 +26244,8 @@ end
 		win.AnchorPoint = Vector2.new(0.5, 0.5)
 		win.Position = UDim2.fromScale(0.5, 0.5)
 		win.Size = UDim2.fromScale(0.88, 0.82)
-		win.BackgroundColor3 = if opening then Color3.fromRGB(21, 31, 43) else COLORS.cover
-		if opening then
+		win.BackgroundColor3 = if opening or guildEntry then Color3.fromRGB(21, 31, 43) else COLORS.cover
+		if opening or guildEntry then
 			local seaId = AssetIds["CardArt/event_title_sea"] or AssetIds["CardArt/event_calm_seas"]
 			if seaId then
 				local backdrop = Instance.new("ImageLabel")
@@ -26265,8 +26266,8 @@ end
 			end
 			win.ZIndex = 2
 			-- Let more of the sea read above the panel on landscape screens; preserve room for the CTA.
-			win.Position = UDim2.fromScale(0.5, if viewport.X > viewport.Y then 0.65 else 0.58)
-			win.Size = UDim2.fromScale(0.88, if viewport.X > viewport.Y then 0.60 else 0.67)
+			win.Position = UDim2.fromScale(0.5, if guildEntry then 0.57 elseif viewport.X > viewport.Y then 0.65 else 0.58)
+			win.Size = UDim2.fromScale(0.88, if guildEntry then 0.78 elseif viewport.X > viewport.Y then 0.60 else 0.67)
 		end
 		win.BorderSizePixel = 0
 		win.Parent = layer
@@ -26277,7 +26278,7 @@ end
 		wst.Thickness = 2.5
 		wst.Parent = win
 		local lim = Instance.new("UISizeConstraint")
-		lim.MaxSize = if opening then Vector2.new(1080, 520) else Vector2.new(700, 700)
+		lim.MaxSize = if opening or guildEntry then Vector2.new(1080, 570) else Vector2.new(700, 700)
 		lim.MinSize = Vector2.new(0, 0)
 		lim.Parent = win
 		-- 본문과 초상 목록만 스크롤한다. 확인 버튼은 짧은 화면에서도 고정한다.
@@ -26331,6 +26332,7 @@ end
 			id, offset, size = H.portraitFor({ key = "keeper:" .. spec.portraitRole }, true)
 		end
 		local face
+		local guildPortraitWide = guildEntry and viewport.X >= 570 and viewport.X > viewport.Y
 		if id then
 			face = Instance.new("ImageLabel")
 			face.Name = "SpeakerFace"
@@ -26343,7 +26345,15 @@ end
 			face.ImageRectSize = size or Vector2.zero
 			face.ScaleType = if face.ImageRectSize == Vector2.zero then Enum.ScaleType.Fit else Enum.ScaleType.Crop
 			face.Visible = false
-			face.Parent = speakerBar
+			face.Parent = if guildPortraitWide then win else speakerBar
+			if guildPortraitWide then
+				face.Position = UDim2.fromOffset(12, 12)
+				face.Size = UDim2.new(0.30, -6, 1, -24)
+				face.ZIndex = 3
+				local edge = Instance.new("UIStroke")
+				edge.ApplyStrokeMode, edge.Color = Enum.ApplyStrokeMode.Border, BRASS
+				edge.Parent = face
+			end
 			corner(face, 6)
 		end
 		local speakerName = mkLabel(speakerBar, spec.speaker, introTitleSize, Color3.fromRGB(249, 223, 169), true)
@@ -26371,7 +26381,17 @@ end
 		local function layoutSpeaker()
 			local loaded = face ~= nil and face.IsLoaded
 			if face then face.Visible = loaded end
-			local left = if narration then 8 elseif loaded then 82 else 12
+			local side = loaded and guildPortraitWide
+			if side then
+				scroll.Position = UDim2.new(0.30, 16, 0, 6)
+				scroll.Size = UDim2.new(0.70, -26, 1, -91)
+				local actionFooter = win:FindFirstChild("IntroActionFooter")
+				if actionFooter then
+					actionFooter.Position = UDim2.new(0.30, 22, 1, -8)
+					actionFooter.Size = UDim2.new(0.70, -34, 0, 74)
+				end
+			end
+			local left = if narration then 8 elseif loaded and not side then 82 else 12
 			speakerBar.Size = UDim2.new(1, 0, 0, if opening then (if openingMark then 96 else 77) elseif loaded then 86 else 66)
 			speakerName.Position = UDim2.fromOffset(left, 9)
 			speakerName.Size = UDim2.new(1, -left - 8, 0, 28)
@@ -26386,6 +26406,16 @@ end
 				speakerRole.Font = Enum.Font.Antique
 				speakerRole.TextSize = if viewport.X <= 650 then 24 else 33
 				speakerRole.TextColor3 = Color3.fromRGB(255, 239, 210)
+			end
+			if guildEntry then
+				speakerBar.BackgroundTransparency = 1
+				speakerRole.Position = UDim2.fromOffset(left, 3)
+				speakerRole.TextColor3 = Color3.fromRGB(229, 188, 120)
+				speakerName.Position = UDim2.fromOffset(left, 26)
+				speakerName.Size = UDim2.new(1, -left - 8, 0, 40)
+				speakerName.Font = Enum.Font.Antique
+				speakerName.TextSize = if viewport.X <= 650 then 26 else 35
+				speakerName.TextColor3 = Color3.fromRGB(255, 239, 210)
 			end
 			if narration then
 				speakerName.TextXAlignment = Enum.TextXAlignment.Center
@@ -26439,11 +26469,11 @@ end
 		if spec.input then
 			box = Instance.new("TextBox")
 			box.Size = UDim2.new(1, 0, 0, 48)
-			box.BackgroundColor3 = COLORS.coverRaised
+			box.BackgroundColor3 = if guildEntry then Color3.fromRGB(244, 232, 209) else COLORS.coverRaised
 			box.BorderSizePixel = 0
-			box.TextColor3 = COLORS.text
+			box.TextColor3 = if guildEntry then INK else COLORS.text
 			box.PlaceholderText = spec.input
-			box.PlaceholderColor3 = COLORS.muted
+			box.PlaceholderColor3 = if guildEntry then INK_SOFT else COLORS.muted
 			box.Text = ""
 			box.TextSize = 18
 			box.Font = Enum.Font.GothamBold
@@ -26508,6 +26538,7 @@ end
 		footer.BorderSizePixel = 0
 		footer.ZIndex = 3
 		footer.Parent = win
+		if guildEntry then layoutSpeaker() end
 		local note = mkLabel(footer, "", 17, Color3.fromRGB(240, 150, 120), false)
 		note.Position = UDim2.fromOffset(2, 0)
 		note.Size = UDim2.new(1, -4, 0, 30)
@@ -26855,7 +26886,7 @@ end
 		local c = view.captain
 		local role = if step == "name" then "상인 길드" elseif step == "companion" then "주점" else "떠돌이 화가"
 		if step == "name" then
-			openDlg({ speaker = "길드 서기", role = role, portraitRole = "trade", music = "music_market", sting = "sfx_bell", input = "이름을 적으세요 (12글자까지)", button = "장부에 올린다",
+			openDlg({ guildEntry = true, speaker = "길드 서기", role = role, portraitRole = "trade", music = "music_market", sting = "sfx_bell", input = "이름을 적으세요 (12글자까지)", button = "장부에 올린다",
 				text = "(배에서 내리는 당신에게 상인 길드의 서기가 다가온다) 처음 보는 얼굴이군요. 이 항구에서 거래하려면 거래 장부에 이름이 있어야 합니다. 값을 치르고 영수증을 받는 사람의 이름이니까요. 뭐라고 적을까요?" },
 				function(v)
 					-- [자기 창만 닫기] 서버 응답을 기다리는 사이 다음 단계 창이 열렸을 수 있다(Studio 44925289818:
