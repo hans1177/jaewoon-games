@@ -4271,7 +4271,13 @@ test('항구 NPC의 커프·장화·장신구는 관절에 맞고 원본 금속 
   assert.ok(shot[focus-1].code.includes('NPC_FACE_CAMERA_WRONG_SIDE'));
   assert.ok(shot[focus-1].code.includes('NPC_FACE_SHOT_OUTSIDE_VIEW'));
   assert.ok(shot[focus-1].code.includes('workspace:SetAttribute("ShotFov",46)'));
-  assert.ok(shot[focus-1].code.includes('BACKWARDS=0 DECAL='));
+  // [입체/평면 얼굴 진단] 뒤집힘 0건 및 유형별 실물 구조 증거를 모두 요구한다.
+  assert.ok(shot[focus-1].code.includes('BACKWARDS=0 NATIVE='));
+  assert.ok(shot[focus-1].code.includes(' CLASSIC='));
+  assert.ok(shot[focus-1].code.includes(' STRUCTURE='));
+  assert.ok(shot[focus-1].code.includes('assert(missing==0'));
+  assert.ok(shot[focus-1].code.includes('assert(#reversed==0'));
+  assert.ok(shot[focus-1].code.includes('VISUAL_REVIEW_REQUIRED'));
 });
 
 // [대항해시대 전장 지형 회귀] 신규 내부 CC0 원본·체험 권한과 실제 구릉/물결 연결을 기존 QA에서 확인한다.
@@ -6869,4 +6875,22 @@ test('리스본 실화면 수목은 원본 질감을 보존하고 지면 검사�
   assert.match(camera.code,/BindToRenderStep\('MareShot'/);
   assert.match(audit.code,/cam.CFrame.LookVector.Y < -0.99/);
   assert.deepEqual([ready,build,overview,camera,audit,ground,cleanup].map(x=>rows.indexOf(x)),[1,2,4,5,7,8,9]);
+});
+
+// [전체 주민 촬영] 기존 입체 얼굴과 고전 데칼 모두 실물 구조 및 정면 사진을 요구한다.
+test('전체 주민 얼굴 검사는 입체 머리를 데칼 누락으로 오판하지 않는다',()=>{
+  const steps=JSON.parse(readText('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json'));
+  const work=studioStep(steps,'MOTION_VILLAGER_GESTURES_PASS');
+  const all=studioStep(steps,'NPC_FACE_MISSING:');
+  for(const row of [work,all]){
+    assert.ok(row.code.includes('head.MeshId~=""'));
+    assert.ok(row.code.includes('head:FindFirstChildWhichIsA("FaceControls",true) and #front==0'));
+    assert.ok(row.code.includes('mode=="classic_decal" and #front==1 and front[1].Texture~=""'));
+    assert.ok(row.code.includes('head.LocalTransparencyModifier<0.95'));
+  }
+  assert.ok(all.code.includes('assert(missing==0'));
+  assert.ok(all.code.includes('assert(#reversed==0'));
+  assert.ok(all.code.includes('NPC_FACE_SHOT_OCCLUDED'));
+  assert.ok(all.code.includes('VISUAL_REVIEW_REQUIRED'));
+  assert.equal(steps[steps.indexOf(all)+1].name,'harbor_npc_face_front');
 });
