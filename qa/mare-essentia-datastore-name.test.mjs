@@ -6378,7 +6378,14 @@ test('마레 반입 및 장부 경량화는 정확한 파일 집합만 허용한
       [['roblox-games/mare-essentia/docs/VISUAL_REMAKE_BRIEF.md','roblox-games/mare-essentia/docs/assets/legacy_256color.txt'],'full'],
       [['roblox-games/mare-essentia/docs/VISUAL_REMAKE_BRIEF.md','roblox-games/mare-essentia/docs/VISUAL_REMAKE_BRIEF.md'],'full'],
       [['roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau'],'full'],
-      [['roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau'],'scene']
+      [['roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau'],'scene'],
+      [['roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json'],'scene'],
+      [['roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-holes.json'],'scene'],
+      [['roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','qa/mare-essentia-datastore-name.test.mjs'],'scene'],
+      [['roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-holes.json','roblox-games/mare-essentia/src/ServerScriptService/Services/SaveService.luau'],'full'],
+      [['roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-holes.json',runner],'full'],
+      [['qa/mare-essentia-datastore-name.test.mjs'],'full'],
+      [['roblox-games/mare-essentia/tools/devloop/studio-scripts/unknown.json'],'full']
     ]){
       fs.writeFileSync(file,files.length?files.join('\n')+'\n':'');
       const result=spawnSync('bash',[runner,'scope',file],{encoding:'utf8'});
