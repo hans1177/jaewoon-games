@@ -2,6 +2,14 @@
   "name": "MareEssentia",
   "tree": {
     "$className": "DataModel",
+    "Lighting": {
+      "$className": "Lighting",
+      "$properties": {
+        "Technology": "Voxel",
+        "LightingStyle": "Soft",
+        "PrioritizeLightingQuality": false
+      }
+    },
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",
       "Shared": {

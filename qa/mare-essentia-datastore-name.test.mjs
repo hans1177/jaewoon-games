@@ -6845,3 +6845,13 @@ test('리스본 실화면 수목은 원본 질감을 보존하고 지면 검사�
   assert.match(audit.code,/cam.CFrame.LookVector.Y < -0.99/);
   assert.deepEqual([ready,build,overview,camera,audit,ground,cleanup].map(x=>rows.indexOf(x)),[1,2,4,5,7,8,9]);
 });
+
+// [Studio 조명 전환 회귀] 빌드 시 구형 호환성 기본값으로 돌아가지 않도록 명시한다.
+test('마레 원본 플레이스는 복셀 호환값과 통합 조명을 명시한다',()=>{
+  const project=JSON.parse(readText('roblox-games/mare-essentia/default.project.json'));
+  const lighting=project.tree.Lighting;
+  assert.equal(lighting?.$className,'Lighting');
+  assert.equal(lighting?.$properties?.Technology,'Voxel');
+  assert.equal(lighting?.$properties?.LightingStyle,'Soft');
+  assert.equal(lighting?.$properties?.PrioritizeLightingQuality,false);
+});
