@@ -1,5 +1,5 @@
 {
- "sourceRevision": "498ddf0d4b31fde4eadb875cf3789a08d07e8ff8",
+ "sourceRevision": "ef8a02353c6b9f651541447bed0a8e8e584467a7",
  "log": [
   {
    "step": 1,
@@ -763,7 +763,7 @@
   {
    "step": 163,
    "ctx": "Client",
-   "out": "stream=false parts=44/44 ex=galleon_hull_darkwood:0:83.23200225830078, 18.653249740600586, 29.482744216918945:MeshPart;galleon_hull_hull:0:83.23200225830078, 15.147000312805176, 28.048315048217773:MeshPart;galleon_hull_hull2:0:83.23200225830078, 13.60425090789795, 28.048315048217773:MeshPart;galleon_hull_seam:0:83.51212310791016, 15.978890419006348, 28.645360946655273:MeshPart vp=524.5, 305.9907531738281, 119.2822265625 on=true parent=VoyageScene fog=614.8034057617188 brightness=1.33162522315979 atmo=0.4019767642021179 camdist=128.1597137451172\ntext"
+   "out": "stream=false parts=44/44 ex=galleon_hull_darkwood:0:83.23200225830078, 18.653249740600586, 29.482744216918945:MeshPart;galleon_hull_hull:0:83.23200225830078, 15.147000312805176, 28.048315048217773:MeshPart;galleon_hull_hull2:0:83.23200225830078, 13.60425090789795, 28.048315048217773:MeshPart;galleon_hull_seam:0:83.51212310791016, 15.978890419006348, 28.645360946655273:MeshPart vp=524.5042724609375, 305.7966003417969, 119.2822265625 on=true parent=VoyageScene fog=201.0154266357422 brightness=1.2142977714538574 atmo=0.5863524675369263 camdist=128.1299285888672\ntext"
   },
   {
    "step": 165,
@@ -1003,7 +1003,7 @@
   {
    "step": 235,
    "ctx": "Client",
-   "out": "FIELD_QA_ENTRY_AVAILABLE=12 LOCKED_LABELS=1 REAL_UI_ONLY=true PORT_TRANSITION port=london buildMs=7131 firstFrameMs=7132 inputReadyMs=168 maxStallMs=428 postBuildMs=0 spans=79ms@propOverlap>routeCheck;45ms@parentToWorkspace>parentToWorkspace;45ms@parentToWorkspace>parentToWorkspace stallAt=5062ms:duringBuild yieldGap=393ms@parentToWorkspace heap+3KB destroyed=42128\ntext"
+   "out": "FIELD_QA_ENTRY_AVAILABLE=12 LOCKED_LABELS=1 REAL_UI_ONLY=true PORT_TRANSITION port=london buildMs=10019 firstFrameMs=10020 inputReadyMs=168 maxStallMs=560 postBuildMs=0 spans=108ms@propOverlap>routeCheck;88ms@routeCheck>shadowPass;44ms@villager:Knight>villager:Barbarian stallAt=5778ms:duringBuild yieldGap=529ms@parentToWorkspace heap+5KB destroyed=42127\ntext"
   },
   {
    "step": 236,
@@ -1097,7 +1097,7 @@
   {
    "step": 255,
    "ctx": "Client",
-   "out": "FIELD_EXT_WORLD_PASS parts=1377 visible=1342 safety=PASS\ntext"
+   "out": "FIELD_EXT_WORLD_PASS parts=1378 visible=1342 safety=PASS\ntext"
   },
   {
    "step": 257,
@@ -1137,7 +1137,7 @@
   {
    "step": 267,
    "ctx": "Client",
-   "out": "FIELD_EXT_NONBLOCKING_NOTICE_PASS present=true\ntext"
+   "out": "FIELD_EXT_NONBLOCKING_NOTICE_PASS present=false\ntext"
   },
   {
    "step": 269,
@@ -1147,7 +1147,7 @@
   {
    "step": 270,
    "ctx": "Client",
-   "out": "FIELD_EXT_RENDER_OBSERVED frames=60 avgFps=6.5 maxGapMs=198.6 active=true notPerformancePass=true\ntext"
+   "out": "FIELD_EXT_RENDER_OBSERVED frames=60 avgFps=6.7 maxGapMs=187.8 active=true notPerformancePass=true\ntext"
   },
   {
    "step": 272,
@@ -5643,237 +5643,237 @@
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 28005
+   "elapsedMs": 28010
   },
   {
    "step": 1,
    "type": "capture",
-   "elapsedMs": 1843
+   "elapsedMs": 2145
   },
   {
    "step": 2,
    "type": "luau",
-   "elapsedMs": 298
+   "elapsedMs": 319
   },
   {
    "step": 3,
    "type": "luau",
-   "elapsedMs": 509
+   "elapsedMs": 314
   },
   {
    "step": 4,
    "type": "luau",
-   "elapsedMs": 288
+   "elapsedMs": 317
   },
   {
    "step": 5,
    "type": "wait",
-   "elapsedMs": 407
+   "elapsedMs": 415
   },
   {
    "step": 6,
    "type": "click_from_luau",
-   "elapsedMs": 1147
+   "elapsedMs": 1553
   },
   {
    "step": 7,
    "type": "wait",
-   "elapsedMs": 2012
+   "elapsedMs": 2015
   },
   {
    "step": 8,
    "type": "capture",
-   "elapsedMs": 1946
+   "elapsedMs": 1470
   },
   {
    "step": 9,
    "type": "luau",
-   "elapsedMs": 341
+   "elapsedMs": 329
   },
   {
    "step": 10,
    "type": "wait",
-   "elapsedMs": 402
+   "elapsedMs": 413
   },
   {
    "step": 11,
    "type": "click_from_luau",
-   "elapsedMs": 1162
+   "elapsedMs": 1387
   },
   {
    "step": 12,
    "type": "wait",
-   "elapsedMs": 2003
+   "elapsedMs": 2009
   },
   {
    "step": 13,
    "type": "capture",
-   "elapsedMs": 1574
+   "elapsedMs": 1349
   },
   {
    "step": 14,
    "type": "luau",
-   "elapsedMs": 349
+   "elapsedMs": 309
   },
   {
    "step": 15,
    "type": "wait",
-   "elapsedMs": 408
+   "elapsedMs": 400
   },
   {
    "step": 16,
    "type": "click_from_luau",
-   "elapsedMs": 1591
+   "elapsedMs": 1501
   },
   {
    "step": 17,
    "type": "wait",
-   "elapsedMs": 1703
+   "elapsedMs": 1713
   },
   {
    "step": 18,
    "type": "capture",
-   "elapsedMs": 2931
+   "elapsedMs": 2235
   },
   {
    "step": 19,
    "type": "wait",
-   "elapsedMs": 1808
+   "elapsedMs": 1814
   },
   {
    "step": 20,
    "type": "capture",
-   "elapsedMs": 4923
+   "elapsedMs": 4094
   },
   {
    "step": 21,
    "type": "wait",
-   "elapsedMs": 1801
+   "elapsedMs": 1816
   },
   {
    "step": 22,
    "type": "capture",
-   "elapsedMs": 4142
+   "elapsedMs": 4396
   },
   {
    "step": 23,
    "type": "wait",
-   "elapsedMs": 3704
+   "elapsedMs": 3703
   },
   {
    "step": 24,
    "type": "capture",
-   "elapsedMs": 2845
+   "elapsedMs": 1695
   },
   {
    "step": 25,
    "type": "luau",
-   "elapsedMs": 3303
+   "elapsedMs": 3038
   },
   {
    "step": 26,
    "type": "luau",
-   "elapsedMs": 449
+   "elapsedMs": 420
   },
   {
    "step": 27,
    "type": "wait",
-   "elapsedMs": 2514
+   "elapsedMs": 2507
   },
   {
    "step": 28,
    "type": "capture",
-   "elapsedMs": 1813
+   "elapsedMs": 1951
   },
   {
    "step": 29,
    "type": "luau",
-   "elapsedMs": 1986
+   "elapsedMs": 1539
   },
   {
    "step": 30,
    "type": "luau",
-   "elapsedMs": 410
+   "elapsedMs": 409
   },
   {
    "step": 31,
    "type": "luau",
-   "elapsedMs": 419
+   "elapsedMs": 401
   },
   {
    "step": 32,
    "type": "wait",
-   "elapsedMs": 2508
+   "elapsedMs": 2507
   },
   {
    "step": 33,
    "type": "luau",
-   "elapsedMs": 383
+   "elapsedMs": 650
   },
   {
    "step": 34,
    "type": "capture",
-   "elapsedMs": 1606
+   "elapsedMs": 1266
   },
   {
    "step": 35,
    "type": "luau",
-   "elapsedMs": 394
+   "elapsedMs": 411
   },
   {
    "step": 36,
    "type": "luau",
-   "elapsedMs": 400
+   "elapsedMs": 417
   },
   {
    "step": 37,
    "type": "wait",
-   "elapsedMs": 2510
+   "elapsedMs": 2512
   },
   {
    "step": 38,
    "type": "luau",
-   "elapsedMs": 290
+   "elapsedMs": 405
   },
   {
    "step": 39,
    "type": "luau",
-   "elapsedMs": 401
+   "elapsedMs": 415
   },
   {
    "step": 40,
    "type": "capture",
-   "elapsedMs": 1607
+   "elapsedMs": 1700
   },
   {
    "step": 41,
    "type": "luau",
-   "elapsedMs": 392
+   "elapsedMs": 450
   },
   {
    "step": 42,
    "type": "click_from_luau",
-   "elapsedMs": 1532
+   "elapsedMs": 2009
   },
   {
    "step": 43,
    "type": "wait",
-   "elapsedMs": 854
+   "elapsedMs": 859
   },
   {
    "step": 44,
    "type": "luau",
-   "elapsedMs": 397
+   "elapsedMs": 116
   },
   {
    "step": 45,
    "type": "capture",
-   "elapsedMs": 1555
+   "elapsedMs": 1803
   },
   {
    "step": 46,
    "type": "luau",
-   "elapsedMs": 389
+   "elapsedMs": 446
   },
   {
    "step": 47,
@@ -5883,212 +5883,212 @@
   {
    "step": 48,
    "type": "luau",
-   "elapsedMs": 351
+   "elapsedMs": 423
   },
   {
    "step": 49,
    "type": "capture",
-   "elapsedMs": 1184
+   "elapsedMs": 1820
   },
   {
    "step": 50,
    "type": "luau",
-   "elapsedMs": 376
+   "elapsedMs": 463
   },
   {
    "step": 51,
    "type": "click_from_luau",
-   "elapsedMs": 1468
+   "elapsedMs": 1908
   },
   {
    "step": 52,
    "type": "wait",
-   "elapsedMs": 857
+   "elapsedMs": 860
   },
   {
    "step": 53,
    "type": "luau",
-   "elapsedMs": 660
+   "elapsedMs": 564
   },
   {
    "step": 54,
    "type": "capture",
-   "elapsedMs": 1189
+   "elapsedMs": 1529
   },
   {
    "step": 55,
    "type": "luau",
-   "elapsedMs": 394
+   "elapsedMs": 489
   },
   {
    "step": 56,
    "type": "wait",
-   "elapsedMs": 2515
+   "elapsedMs": 2513
   },
   {
    "step": 57,
    "type": "luau",
-   "elapsedMs": 168
+   "elapsedMs": 322
   },
   {
    "step": 58,
    "type": "capture",
-   "elapsedMs": 1740
+   "elapsedMs": 1982
   },
   {
    "step": 59,
    "type": "luau",
-   "elapsedMs": 394
+   "elapsedMs": 466
   },
   {
    "step": 60,
    "type": "luau",
-   "elapsedMs": 383
+   "elapsedMs": 468
   },
   {
    "step": 61,
    "type": "wait",
-   "elapsedMs": 2504
+   "elapsedMs": 2508
   },
   {
    "step": 62,
    "type": "luau",
-   "elapsedMs": 180
+   "elapsedMs": 392
   },
   {
    "step": 63,
    "type": "capture",
-   "elapsedMs": 1564
+   "elapsedMs": 1849
   },
   {
    "step": 64,
    "type": "luau",
-   "elapsedMs": 460
+   "elapsedMs": 466
   },
   {
    "step": 65,
    "type": "luau",
-   "elapsedMs": 425
+   "elapsedMs": 454
   },
   {
    "step": 66,
    "type": "wait",
-   "elapsedMs": 2509
+   "elapsedMs": 2506
   },
   {
    "step": 67,
    "type": "luau",
-   "elapsedMs": 191
+   "elapsedMs": 579
   },
   {
    "step": 68,
    "type": "capture",
-   "elapsedMs": 1423
+   "elapsedMs": 1398
   },
   {
    "step": 69,
    "type": "luau",
-   "elapsedMs": 3848
+   "elapsedMs": 4068
   },
   {
    "step": 70,
    "type": "luau",
-   "elapsedMs": 194
+   "elapsedMs": 329
   },
   {
    "step": 71,
    "type": "wait",
-   "elapsedMs": 2506
+   "elapsedMs": 2504
   },
   {
    "step": 72,
    "type": "luau",
-   "elapsedMs": 95
+   "elapsedMs": 196
   },
   {
    "step": 73,
    "type": "capture",
-   "elapsedMs": 936
+   "elapsedMs": 1064
   },
   {
    "step": 74,
    "type": "luau",
-   "elapsedMs": 432
+   "elapsedMs": 652
   },
   {
    "step": 75,
    "type": "luau",
-   "elapsedMs": 188
+   "elapsedMs": 217
   },
   {
    "step": 76,
    "type": "wait",
-   "elapsedMs": 2504
+   "elapsedMs": 2508
   },
   {
    "step": 77,
    "type": "luau",
-   "elapsedMs": 208
+   "elapsedMs": 159
   },
   {
    "step": 78,
    "type": "capture",
-   "elapsedMs": 1017
+   "elapsedMs": 978
   },
   {
    "step": 79,
    "type": "luau",
-   "elapsedMs": 199
+   "elapsedMs": 206
   },
   {
    "step": 80,
    "type": "capture",
-   "elapsedMs": 1042
+   "elapsedMs": 1007
   },
   {
    "step": 81,
    "type": "luau",
-   "elapsedMs": 208
+   "elapsedMs": 211
   },
   {
    "step": 82,
    "type": "wait",
-   "elapsedMs": 607
+   "elapsedMs": 601
   },
   {
    "step": 83,
    "type": "capture",
-   "elapsedMs": 1040
+   "elapsedMs": 813
   },
   {
    "step": 84,
    "type": "luau",
-   "elapsedMs": 206
+   "elapsedMs": 201
   },
   {
    "step": 85,
    "type": "luau",
-   "elapsedMs": 213
+   "elapsedMs": 200
   },
   {
    "step": 86,
    "type": "wait",
-   "elapsedMs": 1115
+   "elapsedMs": 1102
   },
   {
    "step": 87,
    "type": "luau",
-   "elapsedMs": 341
+   "elapsedMs": 231
   },
   {
    "step": 88,
    "type": "capture",
-   "elapsedMs": 869
+   "elapsedMs": 857
   },
   {
    "step": 89,
    "type": "luau",
-   "elapsedMs": 209
+   "elapsedMs": 192
   },
   {
    "step": 90,
@@ -6098,217 +6098,217 @@
   {
    "step": 91,
    "type": "luau",
-   "elapsedMs": 222
+   "elapsedMs": 197
   },
   {
    "step": 92,
    "type": "luau",
-   "elapsedMs": 224
+   "elapsedMs": 189
   },
   {
    "step": 93,
    "type": "wait",
-   "elapsedMs": 2502
+   "elapsedMs": 2504
   },
   {
    "step": 94,
    "type": "luau",
-   "elapsedMs": 289
+   "elapsedMs": 286
   },
   {
    "step": 95,
    "type": "capture",
-   "elapsedMs": 931
+   "elapsedMs": 810
   },
   {
    "step": 96,
    "type": "luau",
-   "elapsedMs": 724
+   "elapsedMs": 1085
   },
   {
    "step": 97,
    "type": "click_from_luau",
-   "elapsedMs": 1414
+   "elapsedMs": 1120
   },
   {
    "step": 98,
    "type": "wait",
-   "elapsedMs": 863
+   "elapsedMs": 853
   },
   {
    "step": 99,
    "type": "luau",
-   "elapsedMs": 251
+   "elapsedMs": 224
   },
   {
    "step": 100,
    "type": "capture",
-   "elapsedMs": 943
+   "elapsedMs": 799
   },
   {
    "step": 101,
    "type": "luau",
-   "elapsedMs": 226
+   "elapsedMs": 198
   },
   {
    "step": 102,
    "type": "wait",
-   "elapsedMs": 2503
+   "elapsedMs": 2508
   },
   {
    "step": 103,
    "type": "luau",
-   "elapsedMs": 115
+   "elapsedMs": 179
   },
   {
    "step": 104,
    "type": "capture",
-   "elapsedMs": 1040
+   "elapsedMs": 836
   },
   {
    "step": 105,
    "type": "luau",
-   "elapsedMs": 227
+   "elapsedMs": 188
   },
   {
    "step": 106,
    "type": "luau",
-   "elapsedMs": 216
+   "elapsedMs": 198
   },
   {
    "step": 107,
    "type": "wait",
-   "elapsedMs": 2511
+   "elapsedMs": 2508
   },
   {
    "step": 108,
    "type": "luau",
-   "elapsedMs": 317
+   "elapsedMs": 298
   },
   {
    "step": 109,
    "type": "capture",
-   "elapsedMs": 831
+   "elapsedMs": 886
   },
   {
    "step": 110,
    "type": "luau",
-   "elapsedMs": 233
+   "elapsedMs": 192
   },
   {
    "step": 111,
    "type": "click_from_luau",
-   "elapsedMs": 1064
+   "elapsedMs": 960
   },
   {
    "step": 112,
    "type": "wait",
-   "elapsedMs": 851
+   "elapsedMs": 864
   },
   {
    "step": 113,
    "type": "luau",
-   "elapsedMs": 76
+   "elapsedMs": 163
   },
   {
    "step": 114,
    "type": "capture",
-   "elapsedMs": 858
+   "elapsedMs": 860
   },
   {
    "step": 115,
    "type": "luau",
-   "elapsedMs": 192
+   "elapsedMs": 193
   },
   {
    "step": 116,
    "type": "wait",
-   "elapsedMs": 2500
+   "elapsedMs": 2506
   },
   {
    "step": 117,
    "type": "luau",
-   "elapsedMs": 150
+   "elapsedMs": 210
   },
   {
    "step": 118,
    "type": "capture",
-   "elapsedMs": 964
+   "elapsedMs": 983
   },
   {
    "step": 119,
    "type": "luau",
-   "elapsedMs": 212
+   "elapsedMs": 211
   },
   {
    "step": 120,
    "type": "luau",
-   "elapsedMs": 214
+   "elapsedMs": 216
   },
   {
    "step": 121,
    "type": "wait",
-   "elapsedMs": 3015
+   "elapsedMs": 3005
   },
   {
    "step": 122,
    "type": "luau",
-   "elapsedMs": 78
+   "elapsedMs": 113
   },
   {
    "step": 123,
    "type": "luau",
-   "elapsedMs": 383
+   "elapsedMs": 399
   },
   {
    "step": 124,
    "type": "capture",
-   "elapsedMs": 824
+   "elapsedMs": 1049
   },
   {
    "step": 125,
    "type": "luau",
-   "elapsedMs": 77
+   "elapsedMs": 202
   },
   {
    "step": 126,
    "type": "wait",
-   "elapsedMs": 3015
+   "elapsedMs": 3013
   },
   {
    "step": 127,
    "type": "luau",
-   "elapsedMs": 85
+   "elapsedMs": 120
   },
   {
    "step": 128,
    "type": "click_from_luau",
-   "elapsedMs": 767
+   "elapsedMs": 699
   },
   {
    "step": 129,
    "type": "wait",
-   "elapsedMs": 900
+   "elapsedMs": 901
   },
   {
    "step": 130,
    "type": "luau",
-   "elapsedMs": 137
+   "elapsedMs": 83
   },
   {
    "step": 131,
    "type": "luau",
-   "elapsedMs": 80
+   "elapsedMs": 83
   },
   {
    "step": 132,
    "type": "capture",
-   "elapsedMs": 557
+   "elapsedMs": 542
   },
   {
    "step": 133,
    "type": "click_from_luau",
-   "elapsedMs": 625
+   "elapsedMs": 741
   },
   {
    "step": 134,
@@ -6318,472 +6318,472 @@
   {
    "step": 135,
    "type": "luau",
-   "elapsedMs": 186
+   "elapsedMs": 68
   },
   {
    "step": 136,
    "type": "capture",
-   "elapsedMs": 986
+   "elapsedMs": 636
   },
   {
    "step": 137,
    "type": "luau",
-   "elapsedMs": 698
+   "elapsedMs": 539
   },
   {
    "step": 138,
    "type": "wait",
-   "elapsedMs": 950
+   "elapsedMs": 954
   },
   {
    "step": 139,
    "type": "luau",
-   "elapsedMs": 182
+   "elapsedMs": 155
   },
   {
    "step": 140,
    "type": "luau",
-   "elapsedMs": 1020
+   "elapsedMs": 1019
   },
   {
    "step": 141,
    "type": "luau",
-   "elapsedMs": 2888
+   "elapsedMs": 2904
   },
   {
    "step": 142,
    "type": "wait",
-   "elapsedMs": 4000
+   "elapsedMs": 4006
   },
   {
    "step": 143,
    "type": "luau",
-   "elapsedMs": 108
+   "elapsedMs": 377
   },
   {
    "step": 144,
    "type": "wait",
-   "elapsedMs": 3005
+   "elapsedMs": 3009
   },
   {
    "step": 145,
    "type": "luau",
-   "elapsedMs": 728
+   "elapsedMs": 926
   },
   {
    "step": 146,
    "type": "capture",
-   "elapsedMs": 1070
+   "elapsedMs": 1185
   },
   {
    "step": 147,
    "type": "luau",
-   "elapsedMs": 878
+   "elapsedMs": 980
   },
   {
    "step": 148,
    "type": "luau",
-   "elapsedMs": 195
+   "elapsedMs": 230
   },
   {
    "step": 149,
    "type": "wait",
-   "elapsedMs": 6009
+   "elapsedMs": 6014
   },
   {
    "step": 150,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 199
   },
   {
    "step": 151,
    "type": "capture",
-   "elapsedMs": 729
+   "elapsedMs": 1251
   },
   {
    "step": 152,
    "type": "luau",
-   "elapsedMs": 191
+   "elapsedMs": 206
   },
   {
    "step": 153,
    "type": "wait",
-   "elapsedMs": 8001
+   "elapsedMs": 8012
   },
   {
    "step": 154,
    "type": "capture",
-   "elapsedMs": 1080
+   "elapsedMs": 1139
   },
   {
    "step": 155,
    "type": "click_from_luau",
-   "elapsedMs": 1078
+   "elapsedMs": 992
   },
   {
    "step": 156,
    "type": "wait",
-   "elapsedMs": 657
+   "elapsedMs": 656
   },
   {
    "step": 157,
    "type": "click_from_luau",
-   "elapsedMs": 1170
+   "elapsedMs": 911
   },
   {
    "step": 158,
    "type": "luau",
-   "elapsedMs": 565
+   "elapsedMs": 630
   },
   {
    "step": 159,
    "type": "wait",
-   "elapsedMs": 6006
+   "elapsedMs": 6015
   },
   {
    "step": 160,
    "type": "capture",
-   "elapsedMs": 860
+   "elapsedMs": 867
   },
   {
    "step": 161,
    "type": "wait",
-   "elapsedMs": 6003
+   "elapsedMs": 6004
   },
   {
    "step": 162,
    "type": "capture",
-   "elapsedMs": 730
+   "elapsedMs": 855
   },
   {
    "step": 163,
    "type": "luau",
-   "elapsedMs": 198
+   "elapsedMs": 197
   },
   {
    "step": 164,
    "type": "wait",
-   "elapsedMs": 4003
+   "elapsedMs": 4010
   },
   {
    "step": 165,
    "type": "capture",
-   "elapsedMs": 650
+   "elapsedMs": 826
   },
   {
    "step": 166,
    "type": "wait",
-   "elapsedMs": 6003
+   "elapsedMs": 6014
   },
   {
    "step": 167,
    "type": "capture",
-   "elapsedMs": 783
+   "elapsedMs": 720
   },
   {
    "step": 168,
    "type": "luau",
-   "elapsedMs": 191
+   "elapsedMs": 195
   },
   {
    "step": 169,
    "type": "luau",
-   "elapsedMs": 273
+   "elapsedMs": 425
   },
   {
    "step": 170,
    "type": "wait",
-   "elapsedMs": 7005
+   "elapsedMs": 7000
   },
   {
    "step": 171,
    "type": "capture",
-   "elapsedMs": 743
+   "elapsedMs": 769
   },
   {
    "step": 172,
    "type": "luau",
-   "elapsedMs": 200
+   "elapsedMs": 211
   },
   {
    "step": 173,
    "type": "wait",
-   "elapsedMs": 9005
+   "elapsedMs": 9009
   },
   {
    "step": 174,
    "type": "capture",
-   "elapsedMs": 681
+   "elapsedMs": 709
   },
   {
    "step": 175,
    "type": "luau",
-   "elapsedMs": 195
+   "elapsedMs": 227
   },
   {
    "step": 176,
    "type": "luau",
-   "elapsedMs": 200
+   "elapsedMs": 234
   },
   {
    "step": 177,
    "type": "luau",
-   "elapsedMs": 4361
+   "elapsedMs": 5411
   },
   {
    "step": 178,
    "type": "wait",
-   "elapsedMs": 8007
+   "elapsedMs": 8014
   },
   {
    "step": 179,
    "type": "luau",
-   "elapsedMs": 131
+   "elapsedMs": 208
   },
   {
    "step": 180,
    "type": "luau",
-   "elapsedMs": 201
+   "elapsedMs": 209
   },
   {
    "step": 181,
    "type": "luau",
-   "elapsedMs": 205
+   "elapsedMs": 212
   },
   {
    "step": 182,
    "type": "wait",
-   "elapsedMs": 454
+   "elapsedMs": 457
   },
   {
    "step": 183,
    "type": "capture",
-   "elapsedMs": 935
+   "elapsedMs": 1011
   },
   {
    "step": 184,
    "type": "wait",
-   "elapsedMs": 457
+   "elapsedMs": 451
   },
   {
    "step": 185,
    "type": "capture",
-   "elapsedMs": 944
+   "elapsedMs": 998
   },
   {
    "step": 186,
    "type": "wait",
-   "elapsedMs": 464
+   "elapsedMs": 453
   },
   {
    "step": 187,
    "type": "capture",
-   "elapsedMs": 965
+   "elapsedMs": 946
   },
   {
    "step": 188,
    "type": "wait",
-   "elapsedMs": 453
+   "elapsedMs": 459
   },
   {
    "step": 189,
    "type": "capture",
-   "elapsedMs": 810
+   "elapsedMs": 942
   },
   {
    "step": 190,
    "type": "wait",
-   "elapsedMs": 456
+   "elapsedMs": 452
   },
   {
    "step": 191,
    "type": "capture",
-   "elapsedMs": 983
+   "elapsedMs": 771
   },
   {
    "step": 192,
    "type": "wait",
-   "elapsedMs": 455
+   "elapsedMs": 453
   },
   {
    "step": 193,
    "type": "capture",
-   "elapsedMs": 1056
+   "elapsedMs": 900
   },
   {
    "step": 194,
    "type": "wait",
-   "elapsedMs": 456
+   "elapsedMs": 463
   },
   {
    "step": 195,
    "type": "capture",
-   "elapsedMs": 995
+   "elapsedMs": 781
   },
   {
    "step": 196,
    "type": "wait",
-   "elapsedMs": 459
+   "elapsedMs": 454
   },
   {
    "step": 197,
    "type": "capture",
-   "elapsedMs": 1006
+   "elapsedMs": 956
   },
   {
    "step": 198,
    "type": "luau",
-   "elapsedMs": 213
+   "elapsedMs": 200
   },
   {
    "step": 199,
    "type": "wait",
-   "elapsedMs": 552
+   "elapsedMs": 554
   },
   {
    "step": 200,
    "type": "capture",
-   "elapsedMs": 922
+   "elapsedMs": 774
   },
   {
    "step": 201,
    "type": "luau",
-   "elapsedMs": 219
+   "elapsedMs": 188
   },
   {
    "step": 202,
    "type": "wait",
-   "elapsedMs": 557
+   "elapsedMs": 561
   },
   {
    "step": 203,
    "type": "capture",
-   "elapsedMs": 949
+   "elapsedMs": 805
   },
   {
    "step": 204,
    "type": "luau",
-   "elapsedMs": 5369
+   "elapsedMs": 5051
   },
   {
    "step": 205,
    "type": "luau",
-   "elapsedMs": 189
+   "elapsedMs": 202
   },
   {
    "step": 206,
    "type": "wait",
-   "elapsedMs": 553
+   "elapsedMs": 562
   },
   {
    "step": 207,
    "type": "capture",
-   "elapsedMs": 909
+   "elapsedMs": 921
   },
   {
    "step": 208,
    "type": "luau",
-   "elapsedMs": 3449
+   "elapsedMs": 3141
   },
   {
    "step": 209,
    "type": "luau",
-   "elapsedMs": 199
+   "elapsedMs": 174
   },
   {
    "step": 210,
    "type": "wait",
-   "elapsedMs": 564
+   "elapsedMs": 552
   },
   {
    "step": 211,
    "type": "capture",
-   "elapsedMs": 855
+   "elapsedMs": 785
   },
   {
    "step": 212,
    "type": "luau",
-   "elapsedMs": 54
+   "elapsedMs": 196
   },
   {
    "step": 213,
    "type": "wait",
-   "elapsedMs": 556
+   "elapsedMs": 562
   },
   {
    "step": 214,
    "type": "capture",
-   "elapsedMs": 824
+   "elapsedMs": 814
   },
   {
    "step": 215,
    "type": "luau",
-   "elapsedMs": 197
+   "elapsedMs": 174
   },
   {
    "step": 216,
    "type": "wait",
-   "elapsedMs": 561
+   "elapsedMs": 565
   },
   {
    "step": 217,
    "type": "capture",
-   "elapsedMs": 847
+   "elapsedMs": 894
   },
   {
    "step": 218,
    "type": "luau",
-   "elapsedMs": 181
+   "elapsedMs": 190
   },
   {
    "step": 219,
    "type": "wait",
-   "elapsedMs": 557
+   "elapsedMs": 559
   },
   {
    "step": 220,
    "type": "capture",
-   "elapsedMs": 859
+   "elapsedMs": 811
   },
   {
    "step": 221,
    "type": "luau",
-   "elapsedMs": 195
+   "elapsedMs": 197
   },
   {
    "step": 222,
    "type": "wait",
-   "elapsedMs": 555
+   "elapsedMs": 551
   },
   {
    "step": 223,
    "type": "capture",
-   "elapsedMs": 851
+   "elapsedMs": 856
   },
   {
    "step": 224,
    "type": "luau",
-   "elapsedMs": 194
+   "elapsedMs": 245
   },
   {
    "step": 225,
    "type": "wait",
-   "elapsedMs": 556
+   "elapsedMs": 561
   },
   {
    "step": 226,
    "type": "capture",
-   "elapsedMs": 963
+   "elapsedMs": 898
   },
   {
    "step": 227,
    "type": "luau",
-   "elapsedMs": 198
+   "elapsedMs": 182
   },
   {
    "step": 228,
    "type": "wait",
-   "elapsedMs": 551
+   "elapsedMs": 561
   },
   {
    "step": 229,
@@ -6793,177 +6793,177 @@
   {
    "step": 230,
    "type": "luau",
-   "elapsedMs": 3929
+   "elapsedMs": 4159
   },
   {
    "step": 231,
    "type": "luau",
-   "elapsedMs": 918
+   "elapsedMs": 803
   },
   {
    "step": 232,
    "type": "capture",
-   "elapsedMs": 1037
+   "elapsedMs": 1086
   },
   {
    "step": 233,
    "type": "luau",
-   "elapsedMs": 16378
+   "elapsedMs": 17761
   },
   {
    "step": 234,
    "type": "wait",
-   "elapsedMs": 1811
+   "elapsedMs": 1812
   },
   {
    "step": 235,
    "type": "luau",
-   "elapsedMs": 944
+   "elapsedMs": 1111
   },
   {
    "step": 236,
    "type": "click_from_luau",
-   "elapsedMs": 2687
+   "elapsedMs": 2194
   },
   {
    "step": 237,
    "type": "wait",
-   "elapsedMs": 1511
+   "elapsedMs": 1501
   },
   {
    "step": 238,
    "type": "capture",
-   "elapsedMs": 1442
+   "elapsedMs": 1628
   },
   {
    "step": 239,
    "type": "luau",
-   "elapsedMs": 1096
+   "elapsedMs": 1622
   },
   {
    "step": 240,
    "type": "capture",
-   "elapsedMs": 1122
+   "elapsedMs": 1026
   },
   {
    "step": 241,
    "type": "luau",
-   "elapsedMs": 1890
+   "elapsedMs": 2292
   },
   {
    "step": 242,
    "type": "capture",
-   "elapsedMs": 1066
+   "elapsedMs": 1153
   },
   {
    "step": 243,
    "type": "wait",
-   "elapsedMs": 812
+   "elapsedMs": 809
   },
   {
    "step": 244,
    "type": "luau",
-   "elapsedMs": 496
+   "elapsedMs": 525
   },
   {
    "step": 245,
    "type": "luau",
-   "elapsedMs": 284
+   "elapsedMs": 408
   },
   {
    "step": 246,
    "type": "luau",
-   "elapsedMs": 373
+   "elapsedMs": 210
   },
   {
    "step": 247,
    "type": "luau",
-   "elapsedMs": 451
+   "elapsedMs": 457
   },
   {
    "step": 248,
    "type": "capture",
-   "elapsedMs": 1095
+   "elapsedMs": 1055
   },
   {
    "step": 249,
    "type": "luau",
-   "elapsedMs": 230
+   "elapsedMs": 221
   },
   {
    "step": 250,
    "type": "wait",
-   "elapsedMs": 361
+   "elapsedMs": 360
   },
   {
    "step": 251,
    "type": "capture",
-   "elapsedMs": 940
+   "elapsedMs": 934
   },
   {
    "step": 252,
    "type": "luau",
-   "elapsedMs": 208
+   "elapsedMs": 367
   },
   {
    "step": 253,
    "type": "wait",
-   "elapsedMs": 356
+   "elapsedMs": 355
   },
   {
    "step": 254,
    "type": "capture",
-   "elapsedMs": 934
+   "elapsedMs": 932
   },
   {
    "step": 255,
    "type": "luau",
-   "elapsedMs": 221
+   "elapsedMs": 220
   },
   {
    "step": 256,
    "type": "wait",
-   "elapsedMs": 502
+   "elapsedMs": 511
   },
   {
    "step": 257,
    "type": "capture",
-   "elapsedMs": 960
+   "elapsedMs": 936
   },
   {
    "step": 258,
    "type": "luau",
-   "elapsedMs": 207
+   "elapsedMs": 211
   },
   {
    "step": 259,
    "type": "wait",
-   "elapsedMs": 412
+   "elapsedMs": 414
   },
   {
    "step": 260,
    "type": "capture",
-   "elapsedMs": 1068
+   "elapsedMs": 1005
   },
   {
    "step": 261,
    "type": "luau",
-   "elapsedMs": 196
+   "elapsedMs": 205
   },
   {
    "step": 262,
    "type": "wait",
-   "elapsedMs": 461
+   "elapsedMs": 454
   },
   {
    "step": 263,
    "type": "capture",
-   "elapsedMs": 973
+   "elapsedMs": 960
   },
   {
    "step": 264,
    "type": "luau",
-   "elapsedMs": 195
+   "elapsedMs": 206
   },
   {
    "step": 265,
@@ -6973,102 +6973,102 @@
   {
    "step": 266,
    "type": "capture",
-   "elapsedMs": 834
+   "elapsedMs": 1003
   },
   {
    "step": 267,
    "type": "luau",
-   "elapsedMs": 197
+   "elapsedMs": 185
   },
   {
    "step": 268,
    "type": "wait",
-   "elapsedMs": 453
+   "elapsedMs": 460
   },
   {
    "step": 269,
    "type": "capture",
-   "elapsedMs": 982
+   "elapsedMs": 942
   },
   {
    "step": 270,
    "type": "luau",
-   "elapsedMs": 9305
+   "elapsedMs": 9062
   },
   {
    "step": 271,
    "type": "wait",
-   "elapsedMs": 360
+   "elapsedMs": 362
   },
   {
    "step": 272,
    "type": "capture",
-   "elapsedMs": 790
+   "elapsedMs": 1015
   },
   {
    "step": 273,
    "type": "luau",
-   "elapsedMs": 186
+   "elapsedMs": 190
   },
   {
    "step": 274,
    "type": "luau",
-   "elapsedMs": 200
+   "elapsedMs": 199
   },
   {
    "step": 275,
    "type": "luau",
-   "elapsedMs": 189
+   "elapsedMs": 200
   },
   {
    "step": 276,
    "type": "luau",
-   "elapsedMs": 190
+   "elapsedMs": 309
   },
   {
    "step": 277,
    "type": "luau",
-   "elapsedMs": 188
+   "elapsedMs": 189
   },
   {
    "step": 278,
    "type": "luau",
-   "elapsedMs": 192
+   "elapsedMs": 175
   },
   {
    "step": 279,
    "type": "luau",
-   "elapsedMs": 180
+   "elapsedMs": 197
   },
   {
    "step": 280,
    "type": "luau",
-   "elapsedMs": 187
+   "elapsedMs": 192
   },
   {
    "step": 281,
    "type": "luau",
-   "elapsedMs": 178
+   "elapsedMs": 188
   },
   {
    "step": 282,
    "type": "luau",
-   "elapsedMs": 186
+   "elapsedMs": 188
   },
   {
    "step": 283,
    "type": "luau",
-   "elapsedMs": 187
+   "elapsedMs": 195
   },
   {
    "step": 284,
    "type": "luau",
-   "elapsedMs": 186
+   "elapsedMs": 183
   },
   {
    "step": 285,
    "type": "luau",
-   "elapsedMs": 177
+   "elapsedMs": 174
   },
   {
    "step": 286,
@@ -7078,17 +7078,17 @@
   {
    "step": 287,
    "type": "luau",
-   "elapsedMs": 183
+   "elapsedMs": 180
   },
   {
    "step": 288,
    "type": "luau",
-   "elapsedMs": 189
+   "elapsedMs": 201
   },
   {
    "step": 289,
    "type": "luau",
-   "elapsedMs": 186
+   "elapsedMs": 183
   },
   {
    "step": 290,
@@ -7098,97 +7098,97 @@
   {
    "step": 291,
    "type": "luau",
-   "elapsedMs": 189
+   "elapsedMs": 217
   },
   {
    "step": 292,
    "type": "luau",
-   "elapsedMs": 200
+   "elapsedMs": 216
   },
   {
    "step": 293,
    "type": "luau",
-   "elapsedMs": 183
+   "elapsedMs": 452
   },
   {
    "step": 294,
    "type": "luau",
-   "elapsedMs": 184
+   "elapsedMs": 251
   },
   {
    "step": 295,
    "type": "luau",
-   "elapsedMs": 184
+   "elapsedMs": 222
   },
   {
    "step": 296,
    "type": "luau",
-   "elapsedMs": 328
+   "elapsedMs": 195
   },
   {
    "step": 297,
    "type": "luau",
-   "elapsedMs": 187
+   "elapsedMs": 184
   },
   {
    "step": 298,
    "type": "luau",
-   "elapsedMs": 180
+   "elapsedMs": 178
   },
   {
    "step": 299,
    "type": "luau",
-   "elapsedMs": 180
+   "elapsedMs": 176
   },
   {
    "step": 300,
    "type": "luau",
-   "elapsedMs": 184
+   "elapsedMs": 192
   },
   {
    "step": 301,
    "type": "luau",
-   "elapsedMs": 182
+   "elapsedMs": 184
   },
   {
    "step": 302,
    "type": "luau",
-   "elapsedMs": 186
+   "elapsedMs": 187
   },
   {
    "step": 303,
    "type": "luau",
-   "elapsedMs": 196
+   "elapsedMs": 179
   },
   {
    "step": 304,
    "type": "luau",
-   "elapsedMs": 210
+   "elapsedMs": 201
   },
   {
    "step": 305,
    "type": "luau",
-   "elapsedMs": 199
+   "elapsedMs": 183
   },
   {
    "step": 306,
    "type": "luau",
-   "elapsedMs": 188
+   "elapsedMs": 200
   },
   {
    "step": 307,
    "type": "luau",
-   "elapsedMs": 179
+   "elapsedMs": 168
   },
   {
    "step": 308,
    "type": "luau",
-   "elapsedMs": 184
+   "elapsedMs": 169
   },
   {
    "step": 309,
    "type": "luau",
-   "elapsedMs": 199
+   "elapsedMs": 179
   },
   {
    "step": 310,
@@ -7198,17 +7198,17 @@
   {
    "step": 311,
    "type": "luau",
-   "elapsedMs": 183
+   "elapsedMs": 186
   },
   {
    "step": 312,
    "type": "luau",
-   "elapsedMs": 184
+   "elapsedMs": 187
   },
   {
    "step": 313,
    "type": "luau",
-   "elapsedMs": 183
+   "elapsedMs": 180
   },
   {
    "step": 314,
@@ -7218,152 +7218,152 @@
   {
    "step": 315,
    "type": "luau",
-   "elapsedMs": 184
+   "elapsedMs": 183
   },
   {
    "step": 316,
    "type": "luau",
-   "elapsedMs": 191
+   "elapsedMs": 185
   },
   {
    "step": 317,
    "type": "luau",
-   "elapsedMs": 315
+   "elapsedMs": 182
   },
   {
    "step": 318,
    "type": "luau",
-   "elapsedMs": 188
+   "elapsedMs": 182
   },
   {
    "step": 319,
    "type": "luau",
-   "elapsedMs": 180
+   "elapsedMs": 181
   },
   {
    "step": 320,
    "type": "luau",
-   "elapsedMs": 187
+   "elapsedMs": 190
   },
   {
    "step": 321,
    "type": "luau",
-   "elapsedMs": 195
+   "elapsedMs": 173
   },
   {
    "step": 322,
    "type": "luau",
-   "elapsedMs": 193
+   "elapsedMs": 178
   },
   {
    "step": 323,
    "type": "luau",
-   "elapsedMs": 200
+   "elapsedMs": 180
   },
   {
    "step": 324,
    "type": "luau",
-   "elapsedMs": 201
+   "elapsedMs": 186
   },
   {
    "step": 325,
    "type": "luau",
-   "elapsedMs": 186
+   "elapsedMs": 182
   },
   {
    "step": 326,
    "type": "luau",
-   "elapsedMs": 197
+   "elapsedMs": 194
   },
   {
    "step": 327,
    "type": "luau",
-   "elapsedMs": 191
+   "elapsedMs": 200
   },
   {
    "step": 328,
    "type": "luau",
-   "elapsedMs": 192
+   "elapsedMs": 186
   },
   {
    "step": 329,
    "type": "luau",
-   "elapsedMs": 202
+   "elapsedMs": 171
   },
   {
    "step": 330,
    "type": "luau",
-   "elapsedMs": 187
+   "elapsedMs": 186
   },
   {
    "step": 331,
    "type": "luau",
-   "elapsedMs": 195
+   "elapsedMs": 177
   },
   {
    "step": 332,
    "type": "luau",
-   "elapsedMs": 220
+   "elapsedMs": 185
   },
   {
    "step": 333,
    "type": "luau",
-   "elapsedMs": 206
+   "elapsedMs": 192
   },
   {
    "step": 334,
    "type": "luau",
-   "elapsedMs": 185
+   "elapsedMs": 178
   },
   {
    "step": 335,
    "type": "luau",
-   "elapsedMs": 188
+   "elapsedMs": 183
   },
   {
    "step": 336,
    "type": "luau",
-   "elapsedMs": 200
+   "elapsedMs": 180
   },
   {
    "step": 337,
    "type": "luau",
-   "elapsedMs": 200
+   "elapsedMs": 191
   },
   {
    "step": 338,
    "type": "luau",
-   "elapsedMs": 201
+   "elapsedMs": 195
   },
   {
    "step": 339,
    "type": "luau",
-   "elapsedMs": 189
+   "elapsedMs": 182
   },
   {
    "step": 340,
    "type": "luau",
-   "elapsedMs": 193
+   "elapsedMs": 180
   },
   {
    "step": 341,
    "type": "luau",
-   "elapsedMs": 203
+   "elapsedMs": 195
   },
   {
    "step": 342,
    "type": "luau",
-   "elapsedMs": 214
+   "elapsedMs": 186
   },
   {
    "step": 343,
    "type": "luau",
-   "elapsedMs": 200
+   "elapsedMs": 201
   },
   {
    "step": 344,
    "type": "luau",
-   "elapsedMs": 200
+   "elapsedMs": 199
   },
   {
    "step": 345,
@@ -7383,47 +7383,47 @@
   {
    "step": 348,
    "type": "luau",
-   "elapsedMs": 200
+   "elapsedMs": 202
   },
   {
    "step": 349,
    "type": "luau",
-   "elapsedMs": 201
+   "elapsedMs": 212
   },
   {
    "step": 350,
    "type": "luau",
-   "elapsedMs": 199
+   "elapsedMs": 186
   },
   {
    "step": 351,
    "type": "luau",
-   "elapsedMs": 200
+   "elapsedMs": 203
   },
   {
    "step": 352,
    "type": "luau",
-   "elapsedMs": 200
+   "elapsedMs": 199
   },
   {
    "step": 353,
    "type": "luau",
-   "elapsedMs": 200
+   "elapsedMs": 199
   },
   {
    "step": 354,
    "type": "luau",
-   "elapsedMs": 200
+   "elapsedMs": 199
   },
   {
    "step": 355,
    "type": "luau",
-   "elapsedMs": 201
+   "elapsedMs": 200
   },
   {
    "step": 356,
    "type": "luau",
-   "elapsedMs": 199
+   "elapsedMs": 201
   },
   {
    "step": 357,
@@ -7433,12 +7433,12 @@
   {
    "step": 358,
    "type": "luau",
-   "elapsedMs": 200
+   "elapsedMs": 199
   },
   {
    "step": 359,
    "type": "luau",
-   "elapsedMs": 200
+   "elapsedMs": 217
   },
   {
    "step": 360,
@@ -7453,7 +7453,7 @@
   {
    "step": 362,
    "type": "luau",
-   "elapsedMs": 201
+   "elapsedMs": 184
   },
   {
    "step": 363,
@@ -7463,152 +7463,152 @@
   {
    "step": 364,
    "type": "luau",
-   "elapsedMs": 201
+   "elapsedMs": 200
   },
   {
    "step": 365,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 204
   },
   {
    "step": 366,
    "type": "luau",
-   "elapsedMs": 85
+   "elapsedMs": 184
   },
   {
    "step": 367,
    "type": "luau",
-   "elapsedMs": 81
+   "elapsedMs": 204
   },
   {
    "step": 368,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 192
   },
   {
    "step": 369,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 221
   },
   {
    "step": 370,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 208
   },
   {
    "step": 371,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 221
   },
   {
    "step": 372,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 199
   },
   {
    "step": 373,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 202
   },
   {
    "step": 374,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 215
   },
   {
    "step": 375,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 201
   },
   {
    "step": 376,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 200
   },
   {
    "step": 377,
    "type": "luau",
-   "elapsedMs": 192
+   "elapsedMs": 199
   },
   {
    "step": 378,
    "type": "luau",
-   "elapsedMs": 75
+   "elapsedMs": 200
   },
   {
    "step": 379,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 200
   },
   {
    "step": 380,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 200
   },
   {
    "step": 381,
    "type": "luau",
-   "elapsedMs": 100
+   "elapsedMs": 201
   },
   {
    "step": 382,
    "type": "luau",
-   "elapsedMs": 100
+   "elapsedMs": 199
   },
   {
    "step": 383,
    "type": "luau",
-   "elapsedMs": 100
+   "elapsedMs": 201
   },
   {
    "step": 384,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 199
   },
   {
    "step": 385,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 200
   },
   {
    "step": 386,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 200
   },
   {
    "step": 387,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 85
   },
   {
    "step": 388,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 82
   },
   {
    "step": 389,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 390,
    "type": "luau",
-   "elapsedMs": 192
+   "elapsedMs": 83
   },
   {
    "step": 391,
    "type": "luau",
-   "elapsedMs": 74
+   "elapsedMs": 85
   },
   {
    "step": 392,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 82
   },
   {
    "step": 393,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 84
   },
   {
    "step": 394,
@@ -7618,37 +7618,37 @@
   {
    "step": 395,
    "type": "luau",
-   "elapsedMs": 85
+   "elapsedMs": 83
   },
   {
    "step": 396,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 84
   },
   {
    "step": 397,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 84
   },
   {
    "step": 398,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 82
   },
   {
    "step": 399,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 195
   },
   {
    "step": 400,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 72
   },
   {
    "step": 401,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 402,
@@ -7658,17 +7658,17 @@
   {
    "step": 403,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 84
   },
   {
    "step": 404,
    "type": "luau",
-   "elapsedMs": 201
+   "elapsedMs": 83
   },
   {
    "step": 405,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 406,
@@ -7678,27 +7678,27 @@
   {
    "step": 407,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 84
   },
   {
    "step": 408,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 84
   },
   {
    "step": 409,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 410,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 84
   },
   {
    "step": 411,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 412,
@@ -7708,17 +7708,17 @@
   {
    "step": 413,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 200
   },
   {
    "step": 414,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 85
   },
   {
    "step": 415,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 82
   },
   {
    "step": 416,
@@ -7728,17 +7728,17 @@
   {
    "step": 417,
    "type": "luau",
-   "elapsedMs": 222
+   "elapsedMs": 83
   },
   {
    "step": 418,
    "type": "luau",
-   "elapsedMs": 78
+   "elapsedMs": 85
   },
   {
    "step": 419,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 82
   },
   {
    "step": 420,
@@ -7748,17 +7748,17 @@
   {
    "step": 421,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 84
   },
   {
    "step": 422,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 82
   },
   {
    "step": 423,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 101
   },
   {
    "step": 424,
@@ -7768,17 +7768,17 @@
   {
    "step": 425,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 426,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 207
   },
   {
    "step": 427,
    "type": "luau",
-   "elapsedMs": 99
+   "elapsedMs": 77
   },
   {
    "step": 428,
@@ -7788,22 +7788,22 @@
   {
    "step": 429,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 82
   },
   {
    "step": 430,
    "type": "luau",
-   "elapsedMs": 225
+   "elapsedMs": 84
   },
   {
    "step": 431,
    "type": "luau",
-   "elapsedMs": 75
+   "elapsedMs": 84
   },
   {
    "step": 432,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 82
   },
   {
    "step": 433,
@@ -7813,7 +7813,7 @@
   {
    "step": 434,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 84
   },
   {
    "step": 435,
@@ -7828,42 +7828,42 @@
   {
    "step": 437,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 82
   },
   {
    "step": 438,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 84
   },
   {
    "step": 439,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 85
   },
   {
    "step": 440,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 204
   },
   {
    "step": 441,
    "type": "luau",
-   "elapsedMs": 99
+   "elapsedMs": 79
   },
   {
    "step": 442,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 85
   },
   {
    "step": 443,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 82
   },
   {
    "step": 444,
    "type": "luau",
-   "elapsedMs": 215
+   "elapsedMs": 82
   },
   {
    "step": 445,
@@ -7883,12 +7883,12 @@
   {
    "step": 448,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 449,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 84
   },
   {
    "step": 450,
@@ -7898,7 +7898,7 @@
   {
    "step": 451,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 82
   },
   {
    "step": 452,
@@ -7908,37 +7908,37 @@
   {
    "step": 453,
    "type": "luau",
-   "elapsedMs": 85
+   "elapsedMs": 209
   },
   {
    "step": 454,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 93
   },
   {
    "step": 455,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 82
   },
   {
    "step": 456,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 84
   },
   {
    "step": 457,
    "type": "luau",
-   "elapsedMs": 209
+   "elapsedMs": 83
   },
   {
    "step": 458,
    "type": "luau",
-   "elapsedMs": 75
+   "elapsedMs": 95
   },
   {
    "step": 459,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 71
   },
   {
    "step": 460,
@@ -7953,72 +7953,72 @@
   {
    "step": 462,
    "type": "luau",
-   "elapsedMs": 92
+   "elapsedMs": 82
   },
   {
    "step": 463,
    "type": "luau",
-   "elapsedMs": 79
+   "elapsedMs": 86
   },
   {
    "step": 464,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 82
   },
   {
    "step": 465,
    "type": "luau",
-   "elapsedMs": 79
+   "elapsedMs": 83
   },
   {
    "step": 466,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 83
   },
   {
    "step": 467,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 217
   },
   {
    "step": 468,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 469,
    "type": "luau",
-   "elapsedMs": 74
+   "elapsedMs": 83
   },
   {
    "step": 470,
    "type": "luau",
-   "elapsedMs": 66
+   "elapsedMs": 100
   },
   {
    "step": 471,
    "type": "luau",
-   "elapsedMs": 245
+   "elapsedMs": 84
   },
   {
    "step": 472,
    "type": "luau",
-   "elapsedMs": 59
+   "elapsedMs": 99
   },
   {
    "step": 473,
    "type": "luau",
-   "elapsedMs": 60
+   "elapsedMs": 84
   },
   {
    "step": 474,
    "type": "luau",
-   "elapsedMs": 78
+   "elapsedMs": 84
   },
   {
    "step": 475,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 476,
@@ -8028,7 +8028,7 @@
   {
    "step": 477,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 101
   },
   {
    "step": 478,
@@ -8038,107 +8038,107 @@
   {
    "step": 479,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 480,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 189
   },
   {
    "step": 481,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 79
   },
   {
    "step": 482,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 82
   },
   {
    "step": 483,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 84
   },
   {
    "step": 484,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 82
   },
   {
    "step": 485,
    "type": "luau",
-   "elapsedMs": 1053
+   "elapsedMs": 84
   },
   {
    "step": 486,
    "type": "luau",
-   "elapsedMs": 80
+   "elapsedMs": 83
   },
   {
    "step": 487,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 84
   },
   {
    "step": 488,
    "type": "luau",
-   "elapsedMs": 85
+   "elapsedMs": 83
   },
   {
    "step": 489,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 84
   },
   {
    "step": 490,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 84
   },
   {
    "step": 491,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 82
   },
   {
    "step": 492,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 493,
    "type": "luau",
-   "elapsedMs": 100
+   "elapsedMs": 222
   },
   {
    "step": 494,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 79
   },
   {
    "step": 495,
    "type": "luau",
-   "elapsedMs": 85
+   "elapsedMs": 82
   },
   {
    "step": 496,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 85
   },
   {
    "step": 497,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 82
   },
   {
    "step": 498,
    "type": "luau",
-   "elapsedMs": 218
+   "elapsedMs": 84
   },
   {
    "step": 499,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 83
   },
   {
    "step": 500,
@@ -8158,7 +8158,7 @@
   {
    "step": 503,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 504,
@@ -8178,17 +8178,17 @@
   {
    "step": 507,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 983
   },
   {
    "step": 508,
    "type": "luau",
-   "elapsedMs": 101
+   "elapsedMs": 84
   },
   {
    "step": 509,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 84
   },
   {
    "step": 510,
@@ -8198,7 +8198,7 @@
   {
    "step": 511,
    "type": "luau",
-   "elapsedMs": 234
+   "elapsedMs": 83
   },
   {
    "step": 512,
@@ -8208,7 +8208,7 @@
   {
    "step": 513,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 84
   },
   {
    "step": 514,
@@ -8218,17 +8218,17 @@
   {
    "step": 515,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 84
   },
   {
    "step": 516,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 517,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 84
   },
   {
    "step": 518,
@@ -8238,7 +8238,7 @@
   {
    "step": 519,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 520,
@@ -8248,17 +8248,17 @@
   {
    "step": 521,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 217
   },
   {
    "step": 522,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 82
   },
   {
    "step": 523,
    "type": "luau",
-   "elapsedMs": 85
+   "elapsedMs": 83
   },
   {
    "step": 524,
@@ -8268,37 +8268,37 @@
   {
    "step": 525,
    "type": "luau",
-   "elapsedMs": 216
+   "elapsedMs": 84
   },
   {
    "step": 526,
    "type": "luau",
-   "elapsedMs": 87
+   "elapsedMs": 83
   },
   {
    "step": 527,
    "type": "luau",
-   "elapsedMs": 80
+   "elapsedMs": 84
   },
   {
    "step": 528,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 82
   },
   {
    "step": 529,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 85
   },
   {
    "step": 530,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 531,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 82
   },
   {
    "step": 532,
@@ -8308,17 +8308,17 @@
   {
    "step": 533,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 83
   },
   {
    "step": 534,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 217
   },
   {
    "step": 535,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 101
   },
   {
    "step": 536,
@@ -8328,67 +8328,67 @@
   {
    "step": 537,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 538,
    "type": "luau",
-   "elapsedMs": 240
+   "elapsedMs": 83
   },
   {
    "step": 539,
    "type": "luau",
-   "elapsedMs": 77
+   "elapsedMs": 83
   },
   {
    "step": 540,
    "type": "luau",
-   "elapsedMs": 536
+   "elapsedMs": 84
   },
   {
    "step": 541,
    "type": "luau",
-   "elapsedMs": 81
+   "elapsedMs": 84
   },
   {
    "step": 542,
    "type": "luau",
-   "elapsedMs": 516
+   "elapsedMs": 83
   },
   {
    "step": 543,
    "type": "luau",
-   "elapsedMs": 501
+   "elapsedMs": 82
   },
   {
    "step": 544,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 86
   },
   {
    "step": 545,
    "type": "luau",
-   "elapsedMs": 501
+   "elapsedMs": 82
   },
   {
    "step": 546,
    "type": "luau",
-   "elapsedMs": 508
+   "elapsedMs": 100
   },
   {
    "step": 547,
    "type": "luau",
-   "elapsedMs": 75
+   "elapsedMs": 213
   },
   {
    "step": 548,
    "type": "luau",
-   "elapsedMs": 518
+   "elapsedMs": 70
   },
   {
    "step": 549,
    "type": "luau",
-   "elapsedMs": 515
+   "elapsedMs": 83
   },
   {
    "step": 550,
@@ -8398,317 +8398,317 @@
   {
    "step": 551,
    "type": "luau",
-   "elapsedMs": 536
+   "elapsedMs": 83
   },
   {
    "step": 552,
    "type": "luau",
-   "elapsedMs": 492
+   "elapsedMs": 85
   },
   {
    "step": 553,
    "type": "luau",
-   "elapsedMs": 73
+   "elapsedMs": 82
   },
   {
    "step": 554,
    "type": "luau",
-   "elapsedMs": 605
+   "elapsedMs": 84
   },
   {
    "step": 555,
    "type": "luau",
-   "elapsedMs": 492
+   "elapsedMs": 83
   },
   {
    "step": 556,
    "type": "luau",
-   "elapsedMs": 71
+   "elapsedMs": 84
   },
   {
    "step": 557,
    "type": "luau",
-   "elapsedMs": 490
+   "elapsedMs": 82
   },
   {
    "step": 558,
    "type": "luau",
-   "elapsedMs": 76
+   "elapsedMs": 84
   },
   {
    "step": 559,
    "type": "luau",
-   "elapsedMs": 482
+   "elapsedMs": 84
   },
   {
    "step": 560,
    "type": "luau",
-   "elapsedMs": 488
+   "elapsedMs": 82
   },
   {
    "step": 561,
    "type": "luau",
-   "elapsedMs": 79
+   "elapsedMs": 221
   },
   {
    "step": 562,
    "type": "luau",
-   "elapsedMs": 550
+   "elapsedMs": 520
   },
   {
    "step": 563,
    "type": "luau",
-   "elapsedMs": 577
+   "elapsedMs": 78
   },
   {
    "step": 564,
    "type": "luau",
-   "elapsedMs": 73
+   "elapsedMs": 503
   },
   {
    "step": 565,
    "type": "luau",
-   "elapsedMs": 535
+   "elapsedMs": 78
   },
   {
    "step": 566,
    "type": "luau",
-   "elapsedMs": 529
+   "elapsedMs": 501
   },
   {
    "step": 567,
    "type": "luau",
-   "elapsedMs": 86
+   "elapsedMs": 512
   },
   {
    "step": 568,
    "type": "luau",
-   "elapsedMs": 521
+   "elapsedMs": 71
   },
   {
    "step": 569,
    "type": "luau",
-   "elapsedMs": 80
+   "elapsedMs": 502
   },
   {
    "step": 570,
    "type": "luau",
-   "elapsedMs": 533
+   "elapsedMs": 525
   },
   {
    "step": 571,
    "type": "luau",
-   "elapsedMs": 544
+   "elapsedMs": 73
   },
   {
    "step": 572,
    "type": "luau",
-   "elapsedMs": 72
+   "elapsedMs": 500
   },
   {
    "step": 573,
    "type": "luau",
-   "elapsedMs": 533
+   "elapsedMs": 83
   },
   {
    "step": 574,
    "type": "luau",
-   "elapsedMs": 528
+   "elapsedMs": 489
   },
   {
    "step": 575,
    "type": "luau",
-   "elapsedMs": 73
+   "elapsedMs": 518
   },
   {
    "step": 576,
    "type": "luau",
-   "elapsedMs": 520
+   "elapsedMs": 77
   },
   {
    "step": 577,
    "type": "luau",
-   "elapsedMs": 79
+   "elapsedMs": 650
   },
   {
    "step": 578,
    "type": "luau",
-   "elapsedMs": 519
+   "elapsedMs": 83
   },
   {
    "step": 579,
    "type": "luau",
-   "elapsedMs": 538
+   "elapsedMs": 493
   },
   {
    "step": 580,
    "type": "luau",
-   "elapsedMs": 77
+   "elapsedMs": 518
   },
   {
    "step": 581,
    "type": "luau",
-   "elapsedMs": 507
+   "elapsedMs": 72
   },
   {
    "step": 582,
    "type": "luau",
-   "elapsedMs": 76
+   "elapsedMs": 535
   },
   {
    "step": 583,
    "type": "luau",
-   "elapsedMs": 517
+   "elapsedMs": 82
   },
   {
    "step": 584,
    "type": "luau",
-   "elapsedMs": 518
+   "elapsedMs": 533
   },
   {
    "step": 585,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 589
   },
   {
    "step": 586,
    "type": "luau",
-   "elapsedMs": 516
+   "elapsedMs": 78
   },
   {
    "step": 587,
    "type": "luau",
-   "elapsedMs": 511
+   "elapsedMs": 533
   },
   {
    "step": 588,
    "type": "luau",
-   "elapsedMs": 73
+   "elapsedMs": 534
   },
   {
    "step": 589,
    "type": "luau",
-   "elapsedMs": 517
+   "elapsedMs": 83
   },
   {
    "step": 590,
    "type": "luau",
-   "elapsedMs": 517
+   "elapsedMs": 533
   },
   {
    "step": 591,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 535
   },
   {
    "step": 592,
    "type": "luau",
-   "elapsedMs": 499
+   "elapsedMs": 83
   },
   {
    "step": 593,
    "type": "luau",
-   "elapsedMs": 517
+   "elapsedMs": 532
   },
   {
    "step": 594,
    "type": "luau",
-   "elapsedMs": 85
+   "elapsedMs": 556
   },
   {
    "step": 595,
    "type": "luau",
-   "elapsedMs": 499
+   "elapsedMs": 95
   },
   {
    "step": 596,
    "type": "luau",
-   "elapsedMs": 499
+   "elapsedMs": 550
   },
   {
    "step": 597,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 549
   },
   {
    "step": 598,
    "type": "luau",
-   "elapsedMs": 483
+   "elapsedMs": 83
   },
   {
    "step": 599,
    "type": "luau",
-   "elapsedMs": 502
+   "elapsedMs": 534
   },
   {
    "step": 600,
    "type": "luau",
-   "elapsedMs": 81
+   "elapsedMs": 552
   },
   {
    "step": 601,
    "type": "luau",
-   "elapsedMs": 507
+   "elapsedMs": 83
   },
   {
    "step": 602,
    "type": "luau",
-   "elapsedMs": 77
+   "elapsedMs": 533
   },
   {
    "step": 603,
    "type": "luau",
-   "elapsedMs": 484
+   "elapsedMs": 82
   },
   {
    "step": 604,
    "type": "luau",
-   "elapsedMs": 516
+   "elapsedMs": 520
   },
   {
    "step": 605,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 526
   },
   {
    "step": 606,
    "type": "luau",
-   "elapsedMs": 477
+   "elapsedMs": 70
   },
   {
    "step": 607,
    "type": "luau",
-   "elapsedMs": 75
+   "elapsedMs": 547
   },
   {
    "step": 608,
    "type": "luau",
-   "elapsedMs": 499
+   "elapsedMs": 70
   },
   {
    "step": 609,
    "type": "luau",
-   "elapsedMs": 494
+   "elapsedMs": 518
   },
   {
    "step": 610,
    "type": "luau",
-   "elapsedMs": 71
+   "elapsedMs": 535
   },
   {
    "step": 611,
    "type": "luau",
-   "elapsedMs": 518
+   "elapsedMs": 80
   },
   {
    "step": 612,
    "type": "luau",
-   "elapsedMs": 492
+   "elapsedMs": 493
   },
   {
    "step": 613,
    "type": "luau",
-   "elapsedMs": 74
+   "elapsedMs": 75
   },
   {
    "step": 614,
@@ -8718,22 +8718,22 @@
   {
    "step": 615,
    "type": "luau",
-   "elapsedMs": 501
+   "elapsedMs": 544
   },
   {
    "step": 616,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 509
   },
   {
    "step": 617,
    "type": "luau",
-   "elapsedMs": 484
+   "elapsedMs": 80
   },
   {
    "step": 618,
    "type": "luau",
-   "elapsedMs": 482
+   "elapsedMs": 517
   },
   {
    "step": 619,
@@ -8743,667 +8743,667 @@
   {
    "step": 620,
    "type": "luau",
-   "elapsedMs": 500
+   "elapsedMs": 532
   },
   {
    "step": 621,
    "type": "luau",
-   "elapsedMs": 484
+   "elapsedMs": 528
   },
   {
    "step": 622,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 73
   },
   {
    "step": 623,
    "type": "luau",
-   "elapsedMs": 499
+   "elapsedMs": 534
   },
   {
    "step": 624,
    "type": "luau",
-   "elapsedMs": 483
+   "elapsedMs": 519
   },
   {
    "step": 625,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 81
   },
   {
    "step": 626,
    "type": "luau",
-   "elapsedMs": 495
+   "elapsedMs": 502
   },
   {
    "step": 627,
    "type": "luau",
-   "elapsedMs": 466
+   "elapsedMs": 514
   },
   {
    "step": 628,
    "type": "luau",
-   "elapsedMs": 75
+   "elapsedMs": 82
   },
   {
    "step": 629,
    "type": "luau",
-   "elapsedMs": 498
+   "elapsedMs": 530
   },
   {
    "step": 630,
    "type": "luau",
-   "elapsedMs": 465
+   "elapsedMs": 71
   },
   {
    "step": 631,
    "type": "luau",
-   "elapsedMs": 88
+   "elapsedMs": 518
   },
   {
    "step": 632,
    "type": "luau",
-   "elapsedMs": 462
+   "elapsedMs": 512
   },
   {
    "step": 633,
    "type": "luau",
-   "elapsedMs": 491
+   "elapsedMs": 69
   },
   {
    "step": 634,
    "type": "luau",
-   "elapsedMs": 76
+   "elapsedMs": 502
   },
   {
    "step": 635,
    "type": "luau",
-   "elapsedMs": 490
+   "elapsedMs": 506
   },
   {
    "step": 636,
    "type": "luau",
-   "elapsedMs": 479
+   "elapsedMs": 76
   },
   {
    "step": 637,
    "type": "luau",
-   "elapsedMs": 81
+   "elapsedMs": 500
   },
   {
    "step": 638,
    "type": "luau",
-   "elapsedMs": 484
+   "elapsedMs": 83
   },
   {
    "step": 639,
    "type": "luau",
-   "elapsedMs": 489
+   "elapsedMs": 483
   },
   {
    "step": 640,
    "type": "luau",
-   "elapsedMs": 93
+   "elapsedMs": 518
   },
   {
    "step": 641,
    "type": "luau",
-   "elapsedMs": 501
+   "elapsedMs": 99
   },
   {
    "step": 642,
    "type": "luau",
-   "elapsedMs": 511
+   "elapsedMs": 501
   },
   {
    "step": 643,
    "type": "luau",
-   "elapsedMs": 72
+   "elapsedMs": 549
   },
   {
    "step": 644,
    "type": "luau",
-   "elapsedMs": 500
+   "elapsedMs": 84
   },
   {
    "step": 645,
    "type": "luau",
-   "elapsedMs": 494
+   "elapsedMs": 522
   },
   {
    "step": 646,
    "type": "luau",
-   "elapsedMs": 73
+   "elapsedMs": 585
   },
   {
    "step": 647,
    "type": "luau",
-   "elapsedMs": 516
+   "elapsedMs": 76
   },
   {
    "step": 648,
    "type": "luau",
-   "elapsedMs": 517
+   "elapsedMs": 646
   },
   {
    "step": 649,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 685
   },
   {
    "step": 650,
    "type": "luau",
-   "elapsedMs": 489
+   "elapsedMs": 79
   },
   {
    "step": 651,
    "type": "luau",
-   "elapsedMs": 77
+   "elapsedMs": 660
   },
   {
    "step": 652,
    "type": "luau",
-   "elapsedMs": 501
+   "elapsedMs": 721
   },
   {
    "step": 653,
    "type": "luau",
-   "elapsedMs": 494
+   "elapsedMs": 598
   },
   {
    "step": 654,
    "type": "luau",
-   "elapsedMs": 73
+   "elapsedMs": 81
   },
   {
    "step": 655,
    "type": "luau",
-   "elapsedMs": 486
+   "elapsedMs": 580
   },
   {
    "step": 656,
    "type": "luau",
-   "elapsedMs": 80
+   "elapsedMs": 593
   },
   {
    "step": 657,
    "type": "luau",
-   "elapsedMs": 501
+   "elapsedMs": 110
   },
   {
    "step": 658,
    "type": "luau",
-   "elapsedMs": 516
+   "elapsedMs": 708
   },
   {
    "step": 659,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 559
   },
   {
    "step": 660,
    "type": "luau",
-   "elapsedMs": 516
+   "elapsedMs": 80
   },
   {
    "step": 661,
    "type": "luau",
-   "elapsedMs": 55
+   "elapsedMs": 483
   },
   {
    "step": 662,
    "type": "luau",
-   "elapsedMs": 578
+   "elapsedMs": 488
   },
   {
    "step": 663,
    "type": "luau",
-   "elapsedMs": 533
+   "elapsedMs": 97
   },
   {
    "step": 664,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 465
   },
   {
    "step": 665,
    "type": "luau",
-   "elapsedMs": 518
+   "elapsedMs": 472
   },
   {
    "step": 666,
    "type": "luau",
-   "elapsedMs": 523
+   "elapsedMs": 78
   },
   {
    "step": 667,
    "type": "luau",
-   "elapsedMs": 75
+   "elapsedMs": 467
   },
   {
    "step": 668,
    "type": "luau",
-   "elapsedMs": 519
+   "elapsedMs": 468
   },
   {
    "step": 669,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 82
   },
   {
    "step": 670,
    "type": "luau",
-   "elapsedMs": 484
+   "elapsedMs": 467
   },
   {
    "step": 671,
    "type": "luau",
-   "elapsedMs": 513
+   "elapsedMs": 511
   },
   {
    "step": 672,
    "type": "luau",
-   "elapsedMs": 69
+   "elapsedMs": 72
   },
   {
    "step": 673,
    "type": "luau",
-   "elapsedMs": 506
+   "elapsedMs": 466
   },
   {
    "step": 674,
    "type": "luau",
-   "elapsedMs": 76
+   "elapsedMs": 84
   },
   {
    "step": 675,
    "type": "luau",
-   "elapsedMs": 534
+   "elapsedMs": 437
   },
   {
    "step": 676,
    "type": "luau",
-   "elapsedMs": 500
+   "elapsedMs": 454
   },
   {
    "step": 677,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 75
   },
   {
    "step": 678,
    "type": "luau",
-   "elapsedMs": 517
+   "elapsedMs": 467
   },
   {
    "step": 679,
    "type": "luau",
-   "elapsedMs": 517
+   "elapsedMs": 85
   },
   {
    "step": 680,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 450
   },
   {
    "step": 681,
    "type": "luau",
-   "elapsedMs": 517
+   "elapsedMs": 454
   },
   {
    "step": 682,
    "type": "luau",
-   "elapsedMs": 532
+   "elapsedMs": 81
   },
   {
    "step": 683,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 447
   },
   {
    "step": 684,
    "type": "luau",
-   "elapsedMs": 534
+   "elapsedMs": 457
   },
   {
    "step": 685,
    "type": "luau",
-   "elapsedMs": 533
+   "elapsedMs": 76
   },
   {
    "step": 686,
    "type": "luau",
-   "elapsedMs": 100
+   "elapsedMs": 462
   },
   {
    "step": 687,
    "type": "luau",
-   "elapsedMs": 518
+   "elapsedMs": 457
   },
   {
    "step": 688,
    "type": "luau",
-   "elapsedMs": 528
+   "elapsedMs": 81
   },
   {
    "step": 689,
    "type": "luau",
-   "elapsedMs": 71
+   "elapsedMs": 483
   },
   {
    "step": 690,
    "type": "luau",
-   "elapsedMs": 517
+   "elapsedMs": 472
   },
   {
    "step": 691,
    "type": "luau",
-   "elapsedMs": 533
+   "elapsedMs": 79
   },
   {
    "step": 692,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 436
   },
   {
    "step": 693,
    "type": "luau",
-   "elapsedMs": 528
+   "elapsedMs": 86
   },
   {
    "step": 694,
    "type": "luau",
-   "elapsedMs": 72
+   "elapsedMs": 446
   },
   {
    "step": 695,
    "type": "luau",
-   "elapsedMs": 549
+   "elapsedMs": 454
   },
   {
    "step": 696,
    "type": "luau",
-   "elapsedMs": 543
+   "elapsedMs": 85
   },
   {
    "step": 697,
    "type": "luau",
-   "elapsedMs": 74
+   "elapsedMs": 443
   },
   {
    "step": 698,
    "type": "luau",
-   "elapsedMs": 550
+   "elapsedMs": 483
   },
   {
    "step": 699,
    "type": "luau",
-   "elapsedMs": 543
+   "elapsedMs": 84
   },
   {
    "step": 700,
    "type": "luau",
-   "elapsedMs": 74
+   "elapsedMs": 440
   },
   {
    "step": 701,
    "type": "luau",
-   "elapsedMs": 534
+   "elapsedMs": 507
   },
   {
    "step": 702,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 87
   },
   {
    "step": 703,
    "type": "luau",
-   "elapsedMs": 534
+   "elapsedMs": 617
   },
   {
    "step": 704,
    "type": "luau",
-   "elapsedMs": 544
+   "elapsedMs": 602
   },
   {
    "step": 705,
    "type": "luau",
-   "elapsedMs": 72
+   "elapsedMs": 81
   },
   {
    "step": 706,
    "type": "luau",
-   "elapsedMs": 524
+   "elapsedMs": 676
   },
   {
    "step": 707,
    "type": "luau",
-   "elapsedMs": 77
+   "elapsedMs": 769
   },
   {
    "step": 708,
    "type": "luau",
-   "elapsedMs": 570
+   "elapsedMs": 97
   },
   {
    "step": 709,
    "type": "luau",
-   "elapsedMs": 550
+   "elapsedMs": 702
   },
   {
    "step": 710,
    "type": "luau",
-   "elapsedMs": 81
+   "elapsedMs": 524
   },
   {
    "step": 711,
    "type": "luau",
-   "elapsedMs": 549
+   "elapsedMs": 81
   },
   {
    "step": 712,
    "type": "luau",
-   "elapsedMs": 554
+   "elapsedMs": 483
   },
   {
    "step": 713,
    "type": "luau",
-   "elapsedMs": 79
+   "elapsedMs": 476
   },
   {
    "step": 714,
    "type": "luau",
-   "elapsedMs": 579
+   "elapsedMs": 74
   },
   {
    "step": 715,
    "type": "luau",
-   "elapsedMs": 71
+   "elapsedMs": 468
   },
   {
    "step": 716,
    "type": "luau",
-   "elapsedMs": 671
+   "elapsedMs": 477
   },
   {
    "step": 717,
    "type": "luau",
-   "elapsedMs": 724
+   "elapsedMs": 72
   },
   {
    "step": 718,
    "type": "luau",
-   "elapsedMs": 76
+   "elapsedMs": 489
   },
   {
    "step": 719,
    "type": "luau",
-   "elapsedMs": 625
+   "elapsedMs": 78
   },
   {
    "step": 720,
    "type": "luau",
-   "elapsedMs": 595
+   "elapsedMs": 485
   },
   {
    "step": 721,
    "type": "luau",
-   "elapsedMs": 77
+   "elapsedMs": 469
   },
   {
    "step": 722,
    "type": "luau",
-   "elapsedMs": 583
+   "elapsedMs": 80
   },
   {
    "step": 723,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 482
   },
   {
    "step": 724,
    "type": "luau",
-   "elapsedMs": 583
+   "elapsedMs": 476
   },
   {
    "step": 725,
    "type": "luau",
-   "elapsedMs": 575
+   "elapsedMs": 74
   },
   {
    "step": 726,
    "type": "luau",
-   "elapsedMs": 75
+   "elapsedMs": 484
   },
   {
    "step": 727,
    "type": "luau",
-   "elapsedMs": 593
+   "elapsedMs": 491
   },
   {
    "step": 728,
    "type": "luau",
-   "elapsedMs": 552
+   "elapsedMs": 76
   },
   {
    "step": 729,
    "type": "luau",
-   "elapsedMs": 72
+   "elapsedMs": 472
   },
   {
    "step": 730,
    "type": "luau",
-   "elapsedMs": 574
+   "elapsedMs": 78
   },
   {
    "step": 731,
    "type": "luau",
-   "elapsedMs": 562
+   "elapsedMs": 483
   },
   {
    "step": 732,
    "type": "luau",
-   "elapsedMs": 81
+   "elapsedMs": 478
   },
   {
    "step": 733,
    "type": "luau",
-   "elapsedMs": 553
+   "elapsedMs": 88
   },
   {
    "step": 734,
    "type": "luau",
-   "elapsedMs": 81
+   "elapsedMs": 484
   },
   {
    "step": 735,
    "type": "luau",
-   "elapsedMs": 582
+   "elapsedMs": 484
   },
   {
    "step": 736,
    "type": "luau",
-   "elapsedMs": 555
+   "elapsedMs": 83
   },
   {
    "step": 737,
    "type": "luau",
-   "elapsedMs": 79
+   "elapsedMs": 483
   },
   {
    "step": 738,
    "type": "luau",
-   "elapsedMs": 550
+   "elapsedMs": 479
   },
   {
    "step": 739,
    "type": "luau",
-   "elapsedMs": 561
+   "elapsedMs": 88
   },
   {
    "step": 740,
    "type": "luau",
-   "elapsedMs": 72
+   "elapsedMs": 483
   },
   {
    "step": 741,
    "type": "luau",
-   "elapsedMs": 550
+   "elapsedMs": 489
   },
   {
    "step": 742,
    "type": "luau",
-   "elapsedMs": 552
+   "elapsedMs": 78
   },
   {
    "step": 743,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 483
   },
   {
    "step": 744,
    "type": "luau",
-   "elapsedMs": 580
+   "elapsedMs": 493
   },
   {
    "step": 745,
    "type": "luau",
-   "elapsedMs": 69
+   "elapsedMs": 73
   },
   {
    "step": 746,
    "type": "luau",
-   "elapsedMs": 551
+   "elapsedMs": 484
   },
   {
    "step": 747,
    "type": "luau",
-   "elapsedMs": 544
+   "elapsedMs": 494
   },
   {
    "step": 748,
    "type": "luau",
-   "elapsedMs": 72
+   "elapsedMs": 73
   },
   {
    "step": 749,
    "type": "luau",
-   "elapsedMs": 533
+   "elapsedMs": 482
   },
   {
    "step": 750,
    "type": "luau",
-   "elapsedMs": 542
+   "elapsedMs": 84
   },
   {
    "step": 751,
    "type": "luau",
-   "elapsedMs": 75
+   "elapsedMs": 487
   },
   {
    "step": 752,
    "type": "luau",
-   "elapsedMs": 523
+   "elapsedMs": 505
   },
   {
    "step": 753,
@@ -9413,82 +9413,82 @@
   {
    "step": 754,
    "type": "luau",
-   "elapsedMs": 518
+   "elapsedMs": 504
   },
   {
    "step": 755,
    "type": "luau",
-   "elapsedMs": 533
+   "elapsedMs": 78
   },
   {
    "step": 756,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 500
   },
   {
    "step": 757,
    "type": "luau",
-   "elapsedMs": 519
+   "elapsedMs": 510
   },
   {
    "step": 758,
    "type": "luau",
-   "elapsedMs": 81
+   "elapsedMs": 73
   },
   {
    "step": 759,
    "type": "luau",
-   "elapsedMs": 534
+   "elapsedMs": 506
   },
   {
    "step": 760,
    "type": "luau",
-   "elapsedMs": 535
+   "elapsedMs": 514
   },
   {
    "step": 761,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 80
   },
   {
    "step": 762,
    "type": "luau",
-   "elapsedMs": 533
+   "elapsedMs": 505
   },
   {
    "step": 763,
    "type": "luau",
-   "elapsedMs": 521
+   "elapsedMs": 78
   },
   {
    "step": 764,
    "type": "luau",
-   "elapsedMs": 79
+   "elapsedMs": 517
   },
   {
    "step": 765,
    "type": "luau",
-   "elapsedMs": 516
+   "elapsedMs": 533
   },
   {
    "step": 766,
    "type": "luau",
-   "elapsedMs": 527
+   "elapsedMs": 84
   },
   {
    "step": 767,
    "type": "luau",
-   "elapsedMs": 79
+   "elapsedMs": 517
   },
   {
    "step": 768,
    "type": "luau",
-   "elapsedMs": 513
+   "elapsedMs": 528
   },
   {
    "step": 769,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 89
   },
   {
    "step": 770,
@@ -9498,12 +9498,12 @@
   {
    "step": 771,
    "type": "luau",
-   "elapsedMs": 534
+   "elapsedMs": 546
   },
   {
    "step": 772,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 71
   },
   {
    "step": 773,
@@ -9513,357 +9513,357 @@
   {
    "step": 774,
    "type": "luau",
-   "elapsedMs": 512
+   "elapsedMs": 533
   },
   {
    "step": 775,
    "type": "luau",
-   "elapsedMs": 72
+   "elapsedMs": 68
   },
   {
    "step": 776,
    "type": "luau",
-   "elapsedMs": 523
+   "elapsedMs": 517
   },
   {
    "step": 777,
    "type": "luau",
-   "elapsedMs": 77
+   "elapsedMs": 535
   },
   {
    "step": 778,
    "type": "luau",
-   "elapsedMs": 500
+   "elapsedMs": 80
   },
   {
    "step": 779,
    "type": "luau",
-   "elapsedMs": 528
+   "elapsedMs": 508
   },
   {
    "step": 780,
    "type": "luau",
-   "elapsedMs": 73
+   "elapsedMs": 77
   },
   {
    "step": 781,
    "type": "luau",
-   "elapsedMs": 516
+   "elapsedMs": 534
   },
   {
    "step": 782,
    "type": "luau",
-   "elapsedMs": 507
+   "elapsedMs": 536
   },
   {
    "step": 783,
    "type": "luau",
-   "elapsedMs": 76
+   "elapsedMs": 546
   },
   {
    "step": 784,
    "type": "luau",
-   "elapsedMs": 504
+   "elapsedMs": 83
   },
   {
    "step": 785,
    "type": "luau",
-   "elapsedMs": 79
+   "elapsedMs": 533
   },
   {
    "step": 786,
    "type": "luau",
-   "elapsedMs": 500
+   "elapsedMs": 561
   },
   {
    "step": 787,
    "type": "luau",
-   "elapsedMs": 503
+   "elapsedMs": 73
   },
   {
    "step": 788,
    "type": "luau",
-   "elapsedMs": 80
+   "elapsedMs": 566
   },
   {
    "step": 789,
    "type": "luau",
-   "elapsedMs": 489
+   "elapsedMs": 84
   },
   {
    "step": 790,
    "type": "luau",
-   "elapsedMs": 78
+   "elapsedMs": 566
   },
   {
    "step": 791,
    "type": "luau",
-   "elapsedMs": 501
+   "elapsedMs": 568
   },
   {
    "step": 792,
    "type": "luau",
-   "elapsedMs": 484
+   "elapsedMs": 87
   },
   {
    "step": 793,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 550
   },
   {
    "step": 794,
    "type": "luau",
-   "elapsedMs": 473
+   "elapsedMs": 589
   },
   {
    "step": 795,
    "type": "luau",
-   "elapsedMs": 77
+   "elapsedMs": 90
   },
   {
    "step": 796,
    "type": "luau",
-   "elapsedMs": 500
+   "elapsedMs": 603
   },
   {
    "step": 797,
    "type": "luau",
-   "elapsedMs": 488
+   "elapsedMs": 582
   },
   {
    "step": 798,
    "type": "luau",
-   "elapsedMs": 79
+   "elapsedMs": 82
   },
   {
    "step": 799,
    "type": "luau",
-   "elapsedMs": 482
+   "elapsedMs": 566
   },
   {
    "step": 800,
    "type": "luau",
-   "elapsedMs": 508
+   "elapsedMs": 626
   },
   {
    "step": 801,
    "type": "luau",
-   "elapsedMs": 76
+   "elapsedMs": 74
   },
   {
    "step": 802,
    "type": "luau",
-   "elapsedMs": 490
+   "elapsedMs": 567
   },
   {
    "step": 803,
    "type": "luau",
-   "elapsedMs": 77
+   "elapsedMs": 558
   },
   {
    "step": 804,
    "type": "luau",
-   "elapsedMs": 500
+   "elapsedMs": 75
   },
   {
    "step": 805,
    "type": "luau",
-   "elapsedMs": 500
+   "elapsedMs": 553
   },
   {
    "step": 806,
    "type": "luau",
-   "elapsedMs": 517
+   "elapsedMs": 556
   },
   {
    "step": 807,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 74
   },
   {
    "step": 808,
    "type": "luau",
-   "elapsedMs": 483
+   "elapsedMs": 534
   },
   {
    "step": 809,
    "type": "luau",
-   "elapsedMs": 486
+   "elapsedMs": 83
   },
   {
    "step": 810,
    "type": "luau",
-   "elapsedMs": 81
+   "elapsedMs": 537
   },
   {
    "step": 811,
    "type": "luau",
-   "elapsedMs": 488
+   "elapsedMs": 538
   },
   {
    "step": 812,
    "type": "luau",
-   "elapsedMs": 81
+   "elapsedMs": 77
   },
   {
    "step": 813,
    "type": "luau",
-   "elapsedMs": 513
+   "elapsedMs": 565
   },
   {
    "step": 814,
    "type": "luau",
-   "elapsedMs": 498
+   "elapsedMs": 557
   },
   {
    "step": 815,
    "type": "luau",
-   "elapsedMs": 69
+   "elapsedMs": 76
   },
   {
    "step": 816,
    "type": "luau",
-   "elapsedMs": 483
+   "elapsedMs": 544
   },
   {
    "step": 817,
    "type": "luau",
-   "elapsedMs": 487
+   "elapsedMs": 73
   },
   {
    "step": 818,
    "type": "luau",
-   "elapsedMs": 81
+   "elapsedMs": 533
   },
   {
    "step": 819,
    "type": "luau",
-   "elapsedMs": 483
+   "elapsedMs": 537
   },
   {
    "step": 820,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 79
   },
   {
    "step": 821,
    "type": "luau",
-   "elapsedMs": 500
+   "elapsedMs": 550
   },
   {
    "step": 822,
    "type": "luau",
-   "elapsedMs": 476
+   "elapsedMs": 538
   },
   {
    "step": 823,
    "type": "luau",
-   "elapsedMs": 74
+   "elapsedMs": 79
   },
   {
    "step": 824,
    "type": "luau",
-   "elapsedMs": 501
+   "elapsedMs": 534
   },
   {
    "step": 825,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 533
   },
   {
    "step": 826,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 827,
    "type": "luau",
-   "elapsedMs": 88
+   "elapsedMs": 512
   },
   {
    "step": 828,
    "type": "luau",
-   "elapsedMs": 79
+   "elapsedMs": 72
   },
   {
    "step": 829,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 521
   },
   {
    "step": 830,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 543
   },
   {
    "step": 831,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 69
   },
   {
    "step": 832,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 509
   },
   {
    "step": 833,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 74
   },
   {
    "step": 834,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 517
   },
   {
    "step": 835,
    "type": "luau",
-   "elapsedMs": 87
+   "elapsedMs": 552
   },
   {
    "step": 836,
    "type": "luau",
-   "elapsedMs": 80
+   "elapsedMs": 81
   },
   {
    "step": 837,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 551
   },
   {
    "step": 838,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 519
   },
   {
    "step": 839,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 96
   },
   {
    "step": 840,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 518
   },
   {
    "step": 841,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 499
   },
   {
    "step": 842,
    "type": "luau",
-   "elapsedMs": 88
+   "elapsedMs": 84
   },
   {
    "step": 843,
    "type": "luau",
-   "elapsedMs": 78
+   "elapsedMs": 517
   },
   {
    "step": 844,
    "type": "luau",
-   "elapsedMs": 85
+   "elapsedMs": 83
   },
   {
    "step": 845,
@@ -9878,37 +9878,37 @@
   {
    "step": 847,
    "type": "luau",
-   "elapsedMs": 88
+   "elapsedMs": 84
   },
   {
    "step": 848,
    "type": "luau",
-   "elapsedMs": 78
+   "elapsedMs": 83
   },
   {
    "step": 849,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 850,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 84
   },
   {
    "step": 851,
    "type": "luau",
-   "elapsedMs": 89
+   "elapsedMs": 83
   },
   {
    "step": 852,
    "type": "luau",
-   "elapsedMs": 78
+   "elapsedMs": 83
   },
   {
    "step": 853,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 84
   },
   {
    "step": 854,
@@ -9918,17 +9918,17 @@
   {
    "step": 855,
    "type": "luau",
-   "elapsedMs": 73
+   "elapsedMs": 96
   },
   {
    "step": 856,
    "type": "luau",
-   "elapsedMs": 77
+   "elapsedMs": 71
   },
   {
    "step": 857,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 858,
@@ -9938,17 +9938,17 @@
   {
    "step": 859,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 83
   },
   {
    "step": 860,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 85
   },
   {
    "step": 861,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 82
   },
   {
    "step": 862,
@@ -9958,12 +9958,12 @@
   {
    "step": 863,
    "type": "luau",
-   "elapsedMs": 100
+   "elapsedMs": 85
   },
   {
    "step": 864,
    "type": "luau",
-   "elapsedMs": 99
+   "elapsedMs": 82
   },
   {
    "step": 865,
@@ -9973,17 +9973,17 @@
   {
    "step": 866,
    "type": "luau",
-   "elapsedMs": 95
+   "elapsedMs": 82
   },
   {
    "step": 867,
    "type": "luau",
-   "elapsedMs": 88
+   "elapsedMs": 84
   },
   {
    "step": 868,
    "type": "luau",
-   "elapsedMs": 100
+   "elapsedMs": 83
   },
   {
    "step": 869,
@@ -10003,52 +10003,52 @@
   {
    "step": 872,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 86
   },
   {
    "step": 873,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 82
   },
   {
    "step": 874,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 875,
    "type": "luau",
-   "elapsedMs": 85
+   "elapsedMs": 83
   },
   {
    "step": 876,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 83
   },
   {
    "step": 877,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 84
   },
   {
    "step": 878,
    "type": "luau",
-   "elapsedMs": 100
+   "elapsedMs": 83
   },
   {
    "step": 879,
    "type": "luau",
-   "elapsedMs": 100
+   "elapsedMs": 83
   },
   {
    "step": 880,
    "type": "luau",
-   "elapsedMs": 87
+   "elapsedMs": 84
   },
   {
    "step": 881,
    "type": "luau",
-   "elapsedMs": 80
+   "elapsedMs": 83
   },
   {
    "step": 882,
@@ -10058,22 +10058,22 @@
   {
    "step": 883,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 84
   },
   {
    "step": 884,
    "type": "luau",
-   "elapsedMs": 85
+   "elapsedMs": 83
   },
   {
    "step": 885,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 84
   },
   {
    "step": 886,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 84
   },
   {
    "step": 887,
@@ -10093,7 +10093,7 @@
   {
    "step": 890,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 82
   },
   {
    "step": 891,
@@ -10113,42 +10113,42 @@
   {
    "step": 894,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 84
   },
   {
    "step": 895,
    "type": "luau",
-   "elapsedMs": 96
+   "elapsedMs": 84
   },
   {
    "step": 896,
    "type": "luau",
-   "elapsedMs": 76
+   "elapsedMs": 66
   },
   {
    "step": 897,
    "type": "luau",
-   "elapsedMs": 77
+   "elapsedMs": 83
   },
   {
    "step": 898,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 899,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 81
   },
   {
    "step": 900,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 85
   },
   {
    "step": 901,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 82
   },
   {
    "step": 902,
@@ -10158,7 +10158,7 @@
   {
    "step": 903,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 85
   },
   {
    "step": 904,
@@ -10168,137 +10168,137 @@
   {
    "step": 905,
    "type": "luau",
-   "elapsedMs": 85
+   "elapsedMs": 84
   },
   {
    "step": 906,
    "type": "luau",
-   "elapsedMs": 101
+   "elapsedMs": 84
   },
   {
    "step": 907,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 99
   },
   {
    "step": 908,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 84
   },
   {
    "step": 909,
    "type": "luau",
-   "elapsedMs": 88
+   "elapsedMs": 85
   },
   {
    "step": 910,
    "type": "luau",
-   "elapsedMs": 79
+   "elapsedMs": 81
   },
   {
    "step": 911,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 100
   },
   {
    "step": 912,
    "type": "luau",
-   "elapsedMs": 99
+   "elapsedMs": 85
   },
   {
    "step": 913,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 82
   },
   {
    "step": 914,
    "type": "luau",
-   "elapsedMs": 89
+   "elapsedMs": 83
   },
   {
    "step": 915,
    "type": "luau",
-   "elapsedMs": 94
+   "elapsedMs": 84
   },
   {
    "step": 916,
    "type": "luau",
-   "elapsedMs": 85
+   "elapsedMs": 83
   },
   {
    "step": 917,
    "type": "luau",
-   "elapsedMs": 87
+   "elapsedMs": 84
   },
   {
    "step": 918,
    "type": "luau",
-   "elapsedMs": 78
+   "elapsedMs": 82
   },
   {
    "step": 919,
    "type": "luau",
-   "elapsedMs": 85
+   "elapsedMs": 84
   },
   {
    "step": 920,
    "type": "luau",
-   "elapsedMs": 86
+   "elapsedMs": 83
   },
   {
    "step": 921,
    "type": "luau",
-   "elapsedMs": 79
+   "elapsedMs": 84
   },
   {
    "step": 922,
    "type": "luau",
-   "elapsedMs": 100
+   "elapsedMs": 83
   },
   {
    "step": 923,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 924,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 85
   },
   {
    "step": 925,
    "type": "luau",
-   "elapsedMs": 99
+   "elapsedMs": 82
   },
   {
    "step": 926,
    "type": "luau",
-   "elapsedMs": 89
+   "elapsedMs": 99
   },
   {
    "step": 927,
    "type": "luau",
-   "elapsedMs": 78
+   "elapsedMs": 84
   },
   {
    "step": 928,
    "type": "luau",
-   "elapsedMs": 85
+   "elapsedMs": 84
   },
   {
    "step": 929,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 83
   },
   {
    "step": 930,
    "type": "luau",
-   "elapsedMs": 88
+   "elapsedMs": 83
   },
   {
    "step": 931,
    "type": "luau",
-   "elapsedMs": 79
+   "elapsedMs": 83
   },
   {
    "step": 932,
@@ -10308,52 +10308,52 @@
   {
    "step": 933,
    "type": "luau",
-   "elapsedMs": 90
+   "elapsedMs": 84
   },
   {
    "step": 934,
    "type": "luau",
-   "elapsedMs": 76
+   "elapsedMs": 83
   },
   {
    "step": 935,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 85
   },
   {
    "step": 936,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 937,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 82
   },
   {
    "step": 938,
    "type": "luau",
-   "elapsedMs": 87
+   "elapsedMs": 84
   },
   {
    "step": 939,
    "type": "luau",
-   "elapsedMs": 80
+   "elapsedMs": 83
   },
   {
    "step": 940,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 85
   },
   {
    "step": 941,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 98
   },
   {
    "step": 942,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 84
   },
   {
    "step": 943,
@@ -10363,22 +10363,22 @@
   {
    "step": 944,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 100
   },
   {
    "step": 945,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 84
   },
   {
    "step": 946,
    "type": "luau",
-   "elapsedMs": 92
+   "elapsedMs": 83
   },
   {
    "step": 947,
    "type": "luau",
-   "elapsedMs": 74
+   "elapsedMs": 83
   },
   {
    "step": 948,
@@ -10388,17 +10388,17 @@
   {
    "step": 949,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 950,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 84
   },
   {
    "step": 951,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 952,
@@ -10408,47 +10408,47 @@
   {
    "step": 953,
    "type": "luau",
-   "elapsedMs": 101
+   "elapsedMs": 83
   },
   {
    "step": 954,
    "type": "luau",
-   "elapsedMs": 85
+   "elapsedMs": 84
   },
   {
    "step": 955,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 100
   },
   {
    "step": 956,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 83
   },
   {
    "step": 957,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 85
   },
   {
    "step": 958,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 99
   },
   {
    "step": 959,
    "type": "luau",
-   "elapsedMs": 81
+   "elapsedMs": 82
   },
   {
    "step": 960,
    "type": "luau",
-   "elapsedMs": 96
+   "elapsedMs": 85
   },
   {
    "step": 961,
    "type": "luau",
-   "elapsedMs": 88
+   "elapsedMs": 98
   },
   {
    "step": 962,
@@ -10458,7 +10458,7 @@
   {
    "step": 963,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 84
   },
   {
    "step": 964,
@@ -10473,37 +10473,37 @@
   {
    "step": 966,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 967,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 83
   },
   {
    "step": 968,
    "type": "luau",
-   "elapsedMs": 86
+   "elapsedMs": 84
   },
   {
    "step": 969,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 84
   },
   {
    "step": 970,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 971,
    "type": "luau",
-   "elapsedMs": 81
+   "elapsedMs": 100
   },
   {
    "step": 972,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 101
   },
   {
    "step": 973,
@@ -10513,42 +10513,42 @@
   {
    "step": 974,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 82
   },
   {
    "step": 975,
    "type": "luau",
-   "elapsedMs": 98
+   "elapsedMs": 82
   },
   {
    "step": 976,
    "type": "luau",
-   "elapsedMs": 85
+   "elapsedMs": 84
   },
   {
    "step": 977,
    "type": "luau",
-   "elapsedMs": 99
+   "elapsedMs": 83
   },
   {
    "step": 978,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 84
   },
   {
    "step": 979,
    "type": "luau",
-   "elapsedMs": 87
+   "elapsedMs": 83
   },
   {
    "step": 980,
    "type": "luau",
-   "elapsedMs": 80
+   "elapsedMs": 84
   },
   {
    "step": 981,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 982,
@@ -10558,57 +10558,57 @@
   {
    "step": 983,
    "type": "luau",
-   "elapsedMs": 84
+   "elapsedMs": 83
   },
   {
    "step": 984,
    "type": "luau",
-   "elapsedMs": 115
+   "elapsedMs": 85
   },
   {
    "step": 985,
    "type": "luau",
-   "elapsedMs": 102
+   "elapsedMs": 82
   },
   {
    "step": 986,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 84
   },
   {
    "step": 987,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 99
   },
   {
    "step": 988,
    "type": "luau",
-   "elapsedMs": 91
+   "elapsedMs": 85
   },
   {
    "step": 989,
    "type": "luau",
-   "elapsedMs": 76
+   "elapsedMs": 82
   },
   {
    "step": 990,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 83
   },
   {
    "step": 991,
    "type": "luau",
-   "elapsedMs": 85
+   "elapsedMs": 84
   },
   {
    "step": 992,
    "type": "luau",
-   "elapsedMs": 82
+   "elapsedMs": 84
   },
   {
    "step": 993,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 98
   },
   {
    "step": 994,
@@ -10623,22 +10623,22 @@
   {
    "step": 996,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 102
   },
   {
    "step": 997,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 82
   },
   {
    "step": 998,
    "type": "luau",
-   "elapsedMs": 85
+   "elapsedMs": 83
   },
   {
    "step": 999,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 84
   },
   {
    "step": 1000,
@@ -10648,177 +10648,177 @@
   {
    "step": 1001,
    "type": "luau",
-   "elapsedMs": 99
+   "elapsedMs": 83
   },
   {
    "step": 1002,
    "type": "luau",
-   "elapsedMs": 102
+   "elapsedMs": 85
   },
   {
    "step": 1003,
    "type": "luau",
-   "elapsedMs": 83
+   "elapsedMs": 85
   },
   {
    "step": 1004,
    "type": "luau",
-   "elapsedMs": 106
+   "elapsedMs": 115
   },
   {
    "step": 1005,
    "type": "luau",
-   "elapsedMs": 188
+   "elapsedMs": 252
   },
   {
    "step": 1006,
    "type": "wait",
-   "elapsedMs": 214
+   "elapsedMs": 202
   },
   {
    "step": 1007,
    "type": "capture",
-   "elapsedMs": 545
+   "elapsedMs": 775
   },
   {
    "step": 1008,
    "type": "luau",
-   "elapsedMs": 163
+   "elapsedMs": 203
   },
   {
    "step": 1009,
    "type": "wait",
-   "elapsedMs": 208
+   "elapsedMs": 212
   },
   {
    "step": 1010,
    "type": "capture",
-   "elapsedMs": 495
+   "elapsedMs": 752
   },
   {
    "step": 1011,
    "type": "luau",
-   "elapsedMs": 164
+   "elapsedMs": 180
   },
   {
    "step": 1012,
    "type": "wait",
-   "elapsedMs": 212
+   "elapsedMs": 208
   },
   {
    "step": 1013,
    "type": "capture",
-   "elapsedMs": 547
+   "elapsedMs": 695
   },
   {
    "step": 1014,
    "type": "luau",
-   "elapsedMs": 178
+   "elapsedMs": 208
   },
   {
    "step": 1015,
    "type": "wait",
-   "elapsedMs": 203
+   "elapsedMs": 211
   },
   {
    "step": 1016,
    "type": "capture",
-   "elapsedMs": 590
+   "elapsedMs": 689
   },
   {
    "step": 1017,
    "type": "luau",
-   "elapsedMs": 652
+   "elapsedMs": 678
   },
   {
    "step": 1018,
    "type": "luau",
-   "elapsedMs": 217
+   "elapsedMs": 167
   },
   {
    "step": 1019,
    "type": "capture",
-   "elapsedMs": 590
+   "elapsedMs": 598
   },
   {
    "step": 1020,
    "type": "luau",
-   "elapsedMs": 711
+   "elapsedMs": 669
   },
   {
    "step": 1021,
    "type": "luau",
-   "elapsedMs": 166
+   "elapsedMs": 207
   },
   {
    "step": 1022,
    "type": "capture",
-   "elapsedMs": 572
+   "elapsedMs": 630
   },
   {
    "step": 1023,
    "type": "luau",
-   "elapsedMs": 716
+   "elapsedMs": 662
   },
   {
    "step": 1024,
    "type": "luau",
-   "elapsedMs": 212
+   "elapsedMs": 167
   },
   {
    "step": 1025,
    "type": "capture",
-   "elapsedMs": 590
+   "elapsedMs": 621
   },
   {
    "step": 1026,
    "type": "luau",
-   "elapsedMs": 681
+   "elapsedMs": 679
   },
   {
    "step": 1027,
    "type": "luau",
-   "elapsedMs": 184
+   "elapsedMs": 168
   },
   {
    "step": 1028,
    "type": "capture",
-   "elapsedMs": 521
+   "elapsedMs": 604
   },
   {
    "step": 1029,
    "type": "luau",
-   "elapsedMs": 659
+   "elapsedMs": 662
   },
   {
    "step": 1030,
    "type": "luau",
-   "elapsedMs": 155
+   "elapsedMs": 199
   },
   {
    "step": 1031,
    "type": "capture",
-   "elapsedMs": 533
+   "elapsedMs": 607
   },
   {
    "step": 1032,
    "type": "luau",
-   "elapsedMs": 99
+   "elapsedMs": 85
   },
   {
    "step": 1033,
    "type": "luau",
-   "elapsedMs": 194
+   "elapsedMs": 175
   },
   {
    "step": 1034,
    "type": "wait",
-   "elapsedMs": 201
+   "elapsedMs": 207
   },
   {
    "step": 1035,
    "type": "capture",
-   "elapsedMs": 527
+   "elapsedMs": 586
   },
   {
    "step": 1036,
@@ -10828,17 +10828,17 @@
   {
    "step": 1037,
    "type": "wait",
-   "elapsedMs": 211
+   "elapsedMs": 210
   },
   {
    "step": 1038,
    "type": "capture",
-   "elapsedMs": 553
+   "elapsedMs": 587
   },
   {
    "step": 1039,
    "type": "luau",
-   "elapsedMs": 161
+   "elapsedMs": 202
   },
   {
    "step": 1040,
@@ -10848,307 +10848,307 @@
   {
    "step": 1041,
    "type": "capture",
-   "elapsedMs": 600
+   "elapsedMs": 578
   },
   {
    "step": 1042,
    "type": "luau",
-   "elapsedMs": 178
+   "elapsedMs": 209
   },
   {
    "step": 1043,
    "type": "wait",
-   "elapsedMs": 203
+   "elapsedMs": 214
   },
   {
    "step": 1044,
    "type": "capture",
-   "elapsedMs": 587
+   "elapsedMs": 591
   },
   {
    "step": 1045,
    "type": "luau",
-   "elapsedMs": 681
+   "elapsedMs": 678
   },
   {
    "step": 1046,
    "type": "luau",
-   "elapsedMs": 211
+   "elapsedMs": 184
   },
   {
    "step": 1047,
    "type": "capture",
-   "elapsedMs": 610
+   "elapsedMs": 592
   },
   {
    "step": 1048,
    "type": "luau",
-   "elapsedMs": 711
+   "elapsedMs": 741
   },
   {
    "step": 1049,
    "type": "luau",
-   "elapsedMs": 197
+   "elapsedMs": 187
   },
   {
    "step": 1050,
    "type": "capture",
-   "elapsedMs": 634
+   "elapsedMs": 556
   },
   {
    "step": 1051,
    "type": "luau",
-   "elapsedMs": 657
+   "elapsedMs": 673
   },
   {
    "step": 1052,
    "type": "luau",
-   "elapsedMs": 160
+   "elapsedMs": 170
   },
   {
    "step": 1053,
    "type": "capture",
-   "elapsedMs": 550
+   "elapsedMs": 812
   },
   {
    "step": 1054,
    "type": "luau",
-   "elapsedMs": 964
+   "elapsedMs": 1048
   },
   {
    "step": 1055,
    "type": "luau",
-   "elapsedMs": 808
+   "elapsedMs": 541
   },
   {
    "step": 1056,
    "type": "capture",
-   "elapsedMs": 1001
+   "elapsedMs": 802
   },
   {
    "step": 1057,
    "type": "luau",
-   "elapsedMs": 1150
+   "elapsedMs": 1246
   },
   {
    "step": 1058,
    "type": "luau",
-   "elapsedMs": 487
+   "elapsedMs": 315
   },
   {
    "step": 1059,
    "type": "capture",
-   "elapsedMs": 1102
+   "elapsedMs": 571
   },
   {
    "step": 1060,
    "type": "luau",
-   "elapsedMs": 266
+   "elapsedMs": 101
   },
   {
    "step": 1061,
    "type": "luau",
-   "elapsedMs": 644
+   "elapsedMs": 132
   },
   {
    "step": 1062,
    "type": "wait",
-   "elapsedMs": 205
+   "elapsedMs": 204
   },
   {
    "step": 1063,
    "type": "capture",
-   "elapsedMs": 558
+   "elapsedMs": 464
   },
   {
    "step": 1064,
    "type": "luau",
-   "elapsedMs": 207
+   "elapsedMs": 198
   },
   {
    "step": 1065,
    "type": "wait",
-   "elapsedMs": 212
+   "elapsedMs": 210
   },
   {
    "step": 1066,
    "type": "capture",
-   "elapsedMs": 564
+   "elapsedMs": 424
   },
   {
    "step": 1067,
    "type": "luau",
-   "elapsedMs": 185
+   "elapsedMs": 168
   },
   {
    "step": 1068,
    "type": "wait",
-   "elapsedMs": 212
+   "elapsedMs": 214
   },
   {
    "step": 1069,
    "type": "capture",
-   "elapsedMs": 712
+   "elapsedMs": 522
   },
   {
    "step": 1070,
    "type": "luau",
-   "elapsedMs": 180
+   "elapsedMs": 197
   },
   {
    "step": 1071,
    "type": "wait",
-   "elapsedMs": 207
+   "elapsedMs": 212
   },
   {
    "step": 1072,
    "type": "capture",
-   "elapsedMs": 588
+   "elapsedMs": 552
   },
   {
    "step": 1073,
    "type": "luau",
-   "elapsedMs": 663
+   "elapsedMs": 681
   },
   {
    "step": 1074,
    "type": "luau",
-   "elapsedMs": 157
+   "elapsedMs": 166
   },
   {
    "step": 1075,
    "type": "capture",
-   "elapsedMs": 581
+   "elapsedMs": 537
   },
   {
    "step": 1076,
    "type": "luau",
-   "elapsedMs": 679
+   "elapsedMs": 680
   },
   {
    "step": 1077,
    "type": "luau",
-   "elapsedMs": 155
+   "elapsedMs": 200
   },
   {
    "step": 1078,
    "type": "capture",
-   "elapsedMs": 533
+   "elapsedMs": 469
   },
   {
    "step": 1079,
    "type": "luau",
-   "elapsedMs": 665
+   "elapsedMs": 682
   },
   {
    "step": 1080,
    "type": "luau",
-   "elapsedMs": 205
+   "elapsedMs": 166
   },
   {
    "step": 1081,
    "type": "capture",
-   "elapsedMs": 618
+   "elapsedMs": 520
   },
   {
    "step": 1082,
    "type": "luau",
-   "elapsedMs": 695
+   "elapsedMs": 680
   },
   {
    "step": 1083,
    "type": "luau",
-   "elapsedMs": 197
+   "elapsedMs": 200
   },
   {
    "step": 1084,
    "type": "capture",
-   "elapsedMs": 591
+   "elapsedMs": 533
   },
   {
    "step": 1085,
    "type": "luau",
-   "elapsedMs": 689
+   "elapsedMs": 683
   },
   {
    "step": 1086,
    "type": "luau",
-   "elapsedMs": 153
+   "elapsedMs": 184
   },
   {
    "step": 1087,
    "type": "capture",
-   "elapsedMs": 556
+   "elapsedMs": 522
   },
   {
    "step": 1088,
    "type": "luau",
-   "elapsedMs": 100
+   "elapsedMs": 86
   },
   {
    "step": 1089,
    "type": "luau",
-   "elapsedMs": 164
+   "elapsedMs": 192
   },
   {
    "step": 1090,
    "type": "wait",
-   "elapsedMs": 204
+   "elapsedMs": 203
   },
   {
    "step": 1091,
    "type": "capture",
-   "elapsedMs": 512
+   "elapsedMs": 484
   },
   {
    "step": 1092,
    "type": "luau",
-   "elapsedMs": 162
+   "elapsedMs": 179
   },
   {
    "step": 1093,
    "type": "wait",
-   "elapsedMs": 211
+   "elapsedMs": 208
   },
   {
    "step": 1094,
    "type": "capture",
-   "elapsedMs": 580
+   "elapsedMs": 495
   },
   {
    "step": 1095,
    "type": "luau",
-   "elapsedMs": 208
+   "elapsedMs": 163
   },
   {
    "step": 1096,
    "type": "wait",
-   "elapsedMs": 206
+   "elapsedMs": 208
   },
   {
    "step": 1097,
    "type": "capture",
-   "elapsedMs": 600
+   "elapsedMs": 495
   },
   {
    "step": 1098,
    "type": "luau",
-   "elapsedMs": 195
+   "elapsedMs": 164
   },
   {
    "step": 1099,
    "type": "wait",
-   "elapsedMs": 215
+   "elapsedMs": 207
   },
   {
    "step": 1100,
    "type": "capture",
-   "elapsedMs": 578
+   "elapsedMs": 515
   },
   {
    "step": 1101,
    "type": "luau",
-   "elapsedMs": 673
+   "elapsedMs": 679
   },
   {
    "step": 1102,
@@ -11158,22 +11158,22 @@
   {
    "step": 1103,
    "type": "capture",
-   "elapsedMs": 584
+   "elapsedMs": 520
   },
   {
    "step": 1104,
    "type": "luau",
-   "elapsedMs": 683
+   "elapsedMs": 679
   },
   {
    "step": 1105,
    "type": "luau",
-   "elapsedMs": 200
+   "elapsedMs": 199
   },
   {
    "step": 1106,
    "type": "capture",
-   "elapsedMs": 504
+   "elapsedMs": 505
   },
   {
    "step": 1107,
@@ -11183,412 +11183,412 @@
   {
    "step": 1108,
    "type": "luau",
-   "elapsedMs": 216
+   "elapsedMs": 218
   },
   {
    "step": 1109,
    "type": "capture",
-   "elapsedMs": 537
+   "elapsedMs": 521
   },
   {
    "step": 1110,
    "type": "luau",
-   "elapsedMs": 680
+   "elapsedMs": 696
   },
   {
    "step": 1111,
    "type": "luau",
-   "elapsedMs": 183
+   "elapsedMs": 182
   },
   {
    "step": 1112,
    "type": "capture",
-   "elapsedMs": 487
+   "elapsedMs": 522
   },
   {
    "step": 1113,
    "type": "luau",
-   "elapsedMs": 680
+   "elapsedMs": 679
   },
   {
    "step": 1114,
    "type": "luau",
-   "elapsedMs": 167
+   "elapsedMs": 198
   },
   {
    "step": 1115,
    "type": "capture",
-   "elapsedMs": 524
+   "elapsedMs": 506
   },
   {
    "step": 1116,
    "type": "luau",
-   "elapsedMs": 86
+   "elapsedMs": 96
   },
   {
    "step": 1117,
    "type": "luau",
-   "elapsedMs": 190
+   "elapsedMs": 215
   },
   {
    "step": 1118,
    "type": "wait",
-   "elapsedMs": 211
+   "elapsedMs": 206
   },
   {
    "step": 1119,
    "type": "capture",
-   "elapsedMs": 475
+   "elapsedMs": 517
   },
   {
    "step": 1120,
    "type": "luau",
-   "elapsedMs": 180
+   "elapsedMs": 211
   },
   {
    "step": 1121,
    "type": "wait",
-   "elapsedMs": 213
+   "elapsedMs": 209
   },
   {
    "step": 1122,
    "type": "capture",
-   "elapsedMs": 487
+   "elapsedMs": 507
   },
   {
    "step": 1123,
    "type": "luau",
-   "elapsedMs": 167
+   "elapsedMs": 217
   },
   {
    "step": 1124,
    "type": "wait",
-   "elapsedMs": 213
+   "elapsedMs": 204
   },
   {
    "step": 1125,
    "type": "capture",
-   "elapsedMs": 491
+   "elapsedMs": 534
   },
   {
    "step": 1126,
    "type": "luau",
-   "elapsedMs": 163
+   "elapsedMs": 195
   },
   {
    "step": 1127,
    "type": "wait",
-   "elapsedMs": 201
+   "elapsedMs": 211
   },
   {
    "step": 1128,
    "type": "capture",
-   "elapsedMs": 540
+   "elapsedMs": 561
   },
   {
    "step": 1129,
    "type": "luau",
-   "elapsedMs": 676
+   "elapsedMs": 679
   },
   {
    "step": 1130,
    "type": "luau",
-   "elapsedMs": 183
+   "elapsedMs": 216
   },
   {
    "step": 1131,
    "type": "capture",
-   "elapsedMs": 539
+   "elapsedMs": 591
   },
   {
    "step": 1132,
    "type": "luau",
-   "elapsedMs": 678
+   "elapsedMs": 676
   },
   {
    "step": 1133,
    "type": "luau",
-   "elapsedMs": 182
+   "elapsedMs": 201
   },
   {
    "step": 1134,
    "type": "capture",
-   "elapsedMs": 522
+   "elapsedMs": 555
   },
   {
    "step": 1135,
    "type": "luau",
-   "elapsedMs": 678
+   "elapsedMs": 677
   },
   {
    "step": 1136,
    "type": "luau",
-   "elapsedMs": 201
+   "elapsedMs": 167
   },
   {
    "step": 1137,
    "type": "capture",
-   "elapsedMs": 504
+   "elapsedMs": 555
   },
   {
    "step": 1138,
    "type": "luau",
-   "elapsedMs": 696
+   "elapsedMs": 678
   },
   {
    "step": 1139,
    "type": "luau",
-   "elapsedMs": 200
+   "elapsedMs": 168
   },
   {
    "step": 1140,
    "type": "capture",
-   "elapsedMs": 516
+   "elapsedMs": 558
   },
   {
    "step": 1141,
    "type": "luau",
-   "elapsedMs": 668
+   "elapsedMs": 674
   },
   {
    "step": 1142,
    "type": "luau",
-   "elapsedMs": 216
+   "elapsedMs": 167
   },
   {
    "step": 1143,
    "type": "capture",
-   "elapsedMs": 526
+   "elapsedMs": 572
   },
   {
    "step": 1144,
    "type": "luau",
-   "elapsedMs": 105
+   "elapsedMs": 112
   },
   {
    "step": 1145,
    "type": "luau",
-   "elapsedMs": 171
+   "elapsedMs": 200
   },
   {
    "step": 1146,
    "type": "wait",
-   "elapsedMs": 207
+   "elapsedMs": 203
   },
   {
    "step": 1147,
    "type": "capture",
-   "elapsedMs": 546
+   "elapsedMs": 569
   },
   {
    "step": 1148,
    "type": "luau",
-   "elapsedMs": 194
+   "elapsedMs": 161
   },
   {
    "step": 1149,
    "type": "wait",
-   "elapsedMs": 207
+   "elapsedMs": 214
   },
   {
    "step": 1150,
    "type": "capture",
-   "elapsedMs": 549
+   "elapsedMs": 576
   },
   {
    "step": 1151,
    "type": "luau",
-   "elapsedMs": 192
+   "elapsedMs": 208
   },
   {
    "step": 1152,
    "type": "wait",
-   "elapsedMs": 203
+   "elapsedMs": 206
   },
   {
    "step": 1153,
    "type": "capture",
-   "elapsedMs": 515
+   "elapsedMs": 601
   },
   {
    "step": 1154,
    "type": "luau",
-   "elapsedMs": 218
+   "elapsedMs": 194
   },
   {
    "step": 1155,
    "type": "wait",
-   "elapsedMs": 208
+   "elapsedMs": 201
   },
   {
    "step": 1156,
    "type": "capture",
-   "elapsedMs": 531
+   "elapsedMs": 738
   },
   {
    "step": 1157,
    "type": "luau",
-   "elapsedMs": 677
+   "elapsedMs": 698
   },
   {
    "step": 1158,
    "type": "luau",
-   "elapsedMs": 168
+   "elapsedMs": 201
   },
   {
    "step": 1159,
    "type": "capture",
-   "elapsedMs": 504
+   "elapsedMs": 624
   },
   {
    "step": 1160,
    "type": "luau",
-   "elapsedMs": 678
+   "elapsedMs": 672
   },
   {
    "step": 1161,
    "type": "luau",
-   "elapsedMs": 168
+   "elapsedMs": 182
   },
   {
    "step": 1162,
    "type": "capture",
-   "elapsedMs": 523
+   "elapsedMs": 589
   },
   {
    "step": 1163,
    "type": "luau",
-   "elapsedMs": 675
+   "elapsedMs": 678
   },
   {
    "step": 1164,
    "type": "luau",
-   "elapsedMs": 202
+   "elapsedMs": 200
   },
   {
    "step": 1165,
    "type": "capture",
-   "elapsedMs": 528
+   "elapsedMs": 572
   },
   {
    "step": 1166,
    "type": "luau",
-   "elapsedMs": 671
+   "elapsedMs": 678
   },
   {
    "step": 1167,
    "type": "luau",
-   "elapsedMs": 201
+   "elapsedMs": 216
   },
   {
    "step": 1168,
    "type": "capture",
-   "elapsedMs": 522
+   "elapsedMs": 556
   },
   {
    "step": 1169,
    "type": "luau",
-   "elapsedMs": 661
+   "elapsedMs": 679
   },
   {
    "step": 1170,
    "type": "luau",
-   "elapsedMs": 213
+   "elapsedMs": 167
   },
   {
    "step": 1171,
    "type": "capture",
-   "elapsedMs": 458
+   "elapsedMs": 554
   },
   {
    "step": 1172,
    "type": "luau",
-   "elapsedMs": 79
+   "elapsedMs": 77
   },
   {
    "step": 1173,
    "type": "luau",
-   "elapsedMs": 1400
+   "elapsedMs": 1285
   },
   {
    "step": 1174,
    "type": "capture",
-   "elapsedMs": 544
+   "elapsedMs": 553
   },
   {
    "step": 1175,
    "type": "luau",
-   "elapsedMs": 856
+   "elapsedMs": 847
   },
   {
    "step": 1176,
    "type": "capture",
-   "elapsedMs": 497
+   "elapsedMs": 502
   },
   {
    "step": 1177,
    "type": "luau",
-   "elapsedMs": 837
+   "elapsedMs": 831
   },
   {
    "step": 1178,
    "type": "capture",
-   "elapsedMs": 503
+   "elapsedMs": 521
   },
   {
    "step": 1179,
    "type": "luau",
-   "elapsedMs": 830
+   "elapsedMs": 812
   },
   {
    "step": 1180,
    "type": "capture",
-   "elapsedMs": 454
+   "elapsedMs": 469
   },
   {
    "step": 1181,
    "type": "luau",
-   "elapsedMs": 78
+   "elapsedMs": 80
   },
   {
    "step": 1182,
    "type": "luau",
-   "elapsedMs": 1301
+   "elapsedMs": 1267
   },
   {
    "step": 1183,
    "type": "capture",
-   "elapsedMs": 486
+   "elapsedMs": 540
   },
   {
    "step": 1184,
    "type": "luau",
-   "elapsedMs": 846
+   "elapsedMs": 860
   },
   {
    "step": 1185,
    "type": "capture",
-   "elapsedMs": 437
+   "elapsedMs": 455
   },
   {
    "step": 1186,
    "type": "luau",
-   "elapsedMs": 830
+   "elapsedMs": 813
   },
   {
    "step": 1187,
    "type": "capture",
-   "elapsedMs": 487
+   "elapsedMs": 485
   },
   {
    "step": 1188,
    "type": "luau",
-   "elapsedMs": 846
+   "elapsedMs": 847
   },
   {
    "step": 1189,
    "type": "capture",
-   "elapsedMs": 455
+   "elapsedMs": 454
   },
   {
    "step": 1190,
@@ -11598,7 +11598,7 @@
   {
    "step": 1191,
    "type": "luau",
-   "elapsedMs": 584
+   "elapsedMs": 567
   }
  ],
  "consoleCapture": {
@@ -11628,7 +11628,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 260896,
+      "bytes": 260956,
       "width": 0,
       "height": 0,
       "pass": true
@@ -11651,7 +11651,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 260987,
+      "bytes": 261091,
       "width": 0,
       "height": 0,
       "pass": true
@@ -11666,7 +11666,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 209231,
+      "bytes": 209221,
       "width": 0,
       "height": 0,
       "pass": true
@@ -11681,7 +11681,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 148544,
+      "bytes": 148634,
       "width": 0,
       "height": 0,
       "pass": true
@@ -11705,7 +11705,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 140277,
+      "bytes": 140262,
       "width": 0,
       "height": 0,
       "pass": true
@@ -11729,7 +11729,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 137814,
+      "bytes": 124651,
       "width": 0,
       "height": 0,
       "pass": true
@@ -11753,7 +11753,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 175648,
+      "bytes": 175122,
       "width": 0,
       "height": 0,
       "pass": true
@@ -11766,7 +11766,7 @@
     "sky": false,
     "departing": false,
     "atmosphere": true,
-    "brightness": 2.028719425201416,
+    "brightness": 2.027684211730957,
     "voyageScene": false,
     "voyageHud": false
    }
@@ -11777,7 +11777,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 174539,
+      "bytes": 175251,
       "width": 0,
       "height": 0,
       "pass": true
@@ -11790,7 +11790,7 @@
     "sky": false,
     "departing": false,
     "atmosphere": true,
-    "brightness": 2.0342319011688232,
+    "brightness": 2.0328290462493896,
     "voyageScene": false,
     "voyageHud": false
    }
@@ -11801,7 +11801,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 154216,
+      "bytes": 153313,
       "width": 0,
       "height": 0,
       "pass": true
@@ -11816,7 +11816,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 184593,
+      "bytes": 184532,
       "width": 0,
       "height": 0,
       "pass": true
@@ -11831,7 +11831,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 153116,
+      "bytes": 154153,
       "width": 0,
       "height": 0,
       "pass": true
@@ -11846,7 +11846,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 172928,
+      "bytes": 173385,
       "width": 0,
       "height": 0,
       "pass": true
@@ -11861,7 +11861,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 217357,
+      "bytes": 216301,
       "width": 0,
       "height": 0,
       "pass": true
@@ -11876,7 +11876,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 216193,
+      "bytes": 217359,
       "width": 0,
       "height": 0,
       "pass": true
@@ -11891,7 +11891,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 180634,
+      "bytes": 180531,
       "width": 0,
       "height": 0,
       "pass": true
@@ -11906,7 +11906,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 213333,
+      "bytes": 212525,
       "width": 0,
       "height": 0,
       "pass": true
@@ -11921,7 +11921,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 177885,
+      "bytes": 177096,
       "width": 0,
       "height": 0,
       "pass": true
@@ -11936,7 +11936,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 185419,
+      "bytes": 184224,
       "width": 0,
       "height": 0,
       "pass": true
@@ -11951,7 +11951,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 184816,
+      "bytes": 184390,
       "width": 0,
       "height": 0,
       "pass": true
@@ -11966,7 +11966,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 256493,
+      "bytes": 240696,
       "width": 0,
       "height": 0,
       "pass": true
@@ -11981,7 +11981,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 230988,
+      "bytes": 215894,
       "width": 0,
       "height": 0,
       "pass": true
@@ -11996,7 +11996,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 175185,
+      "bytes": 175359,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12011,7 +12011,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 177778,
+      "bytes": 177458,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12026,7 +12026,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 177565,
+      "bytes": 177350,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12041,7 +12041,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 173267,
+      "bytes": 174870,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12056,7 +12056,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 177417,
+      "bytes": 177341,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12071,7 +12071,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 178826,
+      "bytes": 177697,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12086,7 +12086,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 183317,
+      "bytes": 183111,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12101,7 +12101,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 195351,
+      "bytes": 196482,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12116,7 +12116,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 254390,
+      "bytes": 257447,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12131,7 +12131,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 358373,
+      "bytes": 358422,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12146,7 +12146,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 242898,
+      "bytes": 242804,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12161,7 +12161,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 247090,
+      "bytes": 246783,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12176,7 +12176,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 113075,
+      "bytes": 111756,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12190,7 +12190,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 105027,
+      "bytes": 108180,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12204,7 +12204,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 117782,
+      "bytes": 118563,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12218,7 +12218,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 111153,
+      "bytes": 109971,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12232,7 +12232,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 106834,
+      "bytes": 112281,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12246,7 +12246,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 100675,
+      "bytes": 97893,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12260,7 +12260,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 124160,
+      "bytes": 122824,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12274,7 +12274,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 123724,
+      "bytes": 122488,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12288,7 +12288,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 122960,
+      "bytes": 124428,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12302,7 +12302,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 122240,
+      "bytes": 123625,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12316,7 +12316,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 125727,
+      "bytes": 123765,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12330,7 +12330,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 123845,
+      "bytes": 124170,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12344,7 +12344,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 124289,
+      "bytes": 123634,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12358,7 +12358,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 124680,
+      "bytes": 122009,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12372,7 +12372,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 121086,
+      "bytes": 120994,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12386,7 +12386,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 124953,
+      "bytes": 121397,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12400,7 +12400,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 124840,
+      "bytes": 125235,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12414,7 +12414,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 122799,
+      "bytes": 123689,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12428,7 +12428,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 123603,
+      "bytes": 123809,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12442,7 +12442,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 123683,
+      "bytes": 123157,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12456,7 +12456,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 124418,
+      "bytes": 123906,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12470,7 +12470,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 121349,
+      "bytes": 122782,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12484,7 +12484,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 127218,
+      "bytes": 126930,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12498,7 +12498,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 122604,
+      "bytes": 121858,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12512,7 +12512,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 161561,
+      "bytes": 145985,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12526,7 +12526,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 227206,
+      "bytes": 231287,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12541,7 +12541,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 158614,
+      "bytes": 162664,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12556,7 +12556,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 161446,
+      "bytes": 165844,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12571,7 +12571,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 167404,
+      "bytes": 161575,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12586,7 +12586,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 163961,
+      "bytes": 166566,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12601,7 +12601,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 165639,
+      "bytes": 164358,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12616,7 +12616,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 163993,
+      "bytes": 161258,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12631,7 +12631,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 167106,
+      "bytes": 171800,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12646,7 +12646,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 165690,
+      "bytes": 161926,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12661,7 +12661,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 161773,
+      "bytes": 166949,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12676,7 +12676,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 166753,
+      "bytes": 162213,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12691,7 +12691,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 164399,
+      "bytes": 162193,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12706,7 +12706,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 134579,
+      "bytes": 145212,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12721,7 +12721,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 123610,
+      "bytes": 142515,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12736,7 +12736,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 134706,
+      "bytes": 147416,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12751,7 +12751,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 133425,
+      "bytes": 145214,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12766,7 +12766,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 143258,
+      "bytes": 155907,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12781,7 +12781,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 133013,
+      "bytes": 142596,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12796,7 +12796,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 126124,
+      "bytes": 135120,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12811,7 +12811,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 133187,
+      "bytes": 149086,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12826,7 +12826,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 133916,
+      "bytes": 148472,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12841,7 +12841,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 134374,
+      "bytes": 146504,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12856,7 +12856,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 125377,
+      "bytes": 143713,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12871,7 +12871,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 135796,
+      "bytes": 148244,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12886,7 +12886,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 131790,
+      "bytes": 142872,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12901,7 +12901,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 144527,
+      "bytes": 157400,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12916,7 +12916,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 131037,
+      "bytes": 143273,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12931,7 +12931,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 125844,
+      "bytes": 134986,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12946,7 +12946,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 126821,
+      "bytes": 126838,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12961,7 +12961,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 127251,
+      "bytes": 127395,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12976,7 +12976,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 126504,
+      "bytes": 126451,
       "width": 0,
       "height": 0,
       "pass": true
@@ -12991,7 +12991,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 117280,
+      "bytes": 116951,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13006,7 +13006,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 129323,
+      "bytes": 129117,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13021,7 +13021,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 126083,
+      "bytes": 124605,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13036,7 +13036,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 137125,
+      "bytes": 136886,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13051,7 +13051,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 123866,
+      "bytes": 123687,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13066,7 +13066,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 118784,
+      "bytes": 118732,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13081,7 +13081,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 125523,
+      "bytes": 125696,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13096,7 +13096,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 125929,
+      "bytes": 126323,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13111,7 +13111,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 125507,
+      "bytes": 125675,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13126,7 +13126,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 117125,
+      "bytes": 116911,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13141,7 +13141,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 128265,
+      "bytes": 128403,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13156,7 +13156,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 125476,
+      "bytes": 125132,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13171,7 +13171,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 135895,
+      "bytes": 135911,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13186,7 +13186,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 123875,
+      "bytes": 124058,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13201,7 +13201,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 118836,
+      "bytes": 118878,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13216,7 +13216,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 125780,
+      "bytes": 125544,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13231,7 +13231,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 126158,
+      "bytes": 125987,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13246,7 +13246,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 125853,
+      "bytes": 125692,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13261,7 +13261,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 116880,
+      "bytes": 117033,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13276,7 +13276,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 128489,
+      "bytes": 128453,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13291,7 +13291,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 128751,
+      "bytes": 128935,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13306,7 +13306,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 136198,
+      "bytes": 135986,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13321,7 +13321,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 124320,
+      "bytes": 124806,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13336,7 +13336,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 119224,
+      "bytes": 119188,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13351,7 +13351,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 125819,
+      "bytes": 125995,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13366,7 +13366,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 126100,
+      "bytes": 126410,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13381,7 +13381,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 126375,
+      "bytes": 127153,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13396,7 +13396,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 117722,
+      "bytes": 118086,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13411,7 +13411,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 128369,
+      "bytes": 128729,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13426,7 +13426,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 125349,
+      "bytes": 124598,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13441,7 +13441,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 137578,
+      "bytes": 137486,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13456,7 +13456,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 124951,
+      "bytes": 124936,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13471,7 +13471,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 118879,
+      "bytes": 118826,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13486,7 +13486,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 127425,
+      "bytes": 127187,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13501,7 +13501,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 128205,
+      "bytes": 127656,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13516,7 +13516,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 120767,
+      "bytes": 121635,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13531,7 +13531,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 89636,
+      "bytes": 90646,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13546,7 +13546,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 135062,
+      "bytes": 135147,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13561,7 +13561,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 65542,
+      "bytes": 65898,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13576,7 +13576,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 118577,
+      "bytes": 118472,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13591,7 +13591,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 89882,
+      "bytes": 89920,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13606,7 +13606,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 133880,
+      "bytes": 133584,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13621,7 +13621,7 @@
     "pass": true,
     "frames": [
      {
-      "bytes": 64491,
+      "bytes": 64728,
       "width": 0,
       "height": 0,
       "pass": true
@@ -13634,7 +13634,7 @@
  "abortDiagnostics": {
   "step": 1191,
   "type": "luau",
-  "elapsedMs": 417,
+  "elapsedMs": 400,
   "context": "Client",
   "lastScreenshot": "review_naval_manila_galleon-v5_top",
   "lastClick": "field_entry",
@@ -13742,7 +13742,7 @@
      }
     },
     "scanned": 25001,
-    "contentRefs": 5975,
+    "contentRefs": 5846,
     "complete": false
    },
    "Client": {
@@ -13821,25 +13821,13 @@
      }
     },
     "scanned": 25001,
-    "contentRefs": 6766,
+    "contentRefs": 6100,
     "complete": false
    }
   }
  },
  "assetDemandObservations": [
   "[QA] ASSET_SOURCE_DEMAND Terrain/field_london_fields",
-  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_bakery",
-  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_market_stalls",
-  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_school",
-  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_temple",
-  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_bld_warehouse",
-  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_house_1",
-  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_plaza_center",
-  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_stall_cheese",
-  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_stall_spice",
-  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_street_lamp",
-  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_workshop_cheese",
-  "[QA] ASSET_SOURCE_DEMAND Town/amsterdam_workshop_spice",
   "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_bakery",
   "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_market_stalls",
   "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_school",
@@ -13858,9 +13846,20 @@
   "[QA] ASSET_SOURCE_DEMAND Town/lisbon_stall_sugar",
   "[QA] ASSET_SOURCE_DEMAND Town/lisbon_street_lamp",
   "[QA] ASSET_SOURCE_DEMAND Town/lisbon_workshop_sugar",
-  "[QA] PORT_ASSET_IMPORT_OBSERVED port=amsterdam level=3 unique=136 sceneryExpected=4 sceneryFailed=0 missingLandmark=amsterdam_landmark_base",
+  "[QA] ASSET_SOURCE_DEMAND Town/venice_bld_bakery",
+  "[QA] ASSET_SOURCE_DEMAND Town/venice_bld_market_stalls",
+  "[QA] ASSET_SOURCE_DEMAND Town/venice_bld_school",
+  "[QA] ASSET_SOURCE_DEMAND Town/venice_bld_temple",
+  "[QA] ASSET_SOURCE_DEMAND Town/venice_bld_warehouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/venice_house_1",
+  "[QA] ASSET_SOURCE_DEMAND Town/venice_house_2",
+  "[QA] ASSET_SOURCE_DEMAND Town/venice_plaza_center",
+  "[QA] ASSET_SOURCE_DEMAND Town/venice_stall_glass",
+  "[QA] ASSET_SOURCE_DEMAND Town/venice_street_lamp",
+  "[QA] ASSET_SOURCE_DEMAND Town/venice_workshop_glass",
   "[QA] PORT_ASSET_IMPORT_OBSERVED port=istanbul level=3 unique=140 sceneryExpected=5 sceneryFailed=0 missingLandmark=istanbul_landmark_base",
-  "[QA] PORT_ASSET_IMPORT_OBSERVED port=london level=3 unique=139 sceneryExpected=nil sceneryFailed=nil missingLandmark=nil"
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=london level=3 unique=139 sceneryExpected=nil sceneryFailed=nil missingLandmark=nil",
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=venice level=3 unique=134 sceneryExpected=10 sceneryFailed=0 missingLandmark=venice_landmark_base"
  ],
  "visualEvidence": {
   "framesChecked": 132,
