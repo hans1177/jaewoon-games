@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "author": "Kenney and Frakassets (approved originals); Jaewoon Games (architectural adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_town_hall.glb",
+      "sha256": "2fe121e2466f3b209a052419b78210d1e75dd6930d1556df7415f7dff1aebe4e",
+      "gitBlobSha1": "c48a7a1cbefdab2a6c8112694c2b51297a574281",
+      "assetId": "139481039290157",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney; Frakassets; Jaewoon Games",
+      "license": "CC0-1.0",
+      "provenanceFile": "roblox-games/mare-essentia/assets/town/veracruz_bld_town_hall.glb.license.json"
+    }
+  ],
+  "modification": "Widen and deepen civic veranda, align seven existing railing sections with deck bounds, add two lower shuttered wall bays using existing window mesh, warm terrace and muted iron color. Preserve five arches, clock, bell, existing rooms and binary mesh/UV/textures.",
+  "sha256": "75694a32336f2dc2caa1b653c75dd743bbff5ca996a8222538bbbd046f15eb4f",
+  "sourceSha256": "75694a32336f2dc2caa1b653c75dd743bbff5ca996a8222538bbbd046f15eb4f",
+  "sourceGitBlobSha1": "46f3246f2bba4f4e7383ffc21e26072c9af7f037",
+  "bytes": 218692,
+  "sourceSizeBytes": 218692,
+  "triangles": 9006,
+  "sceneTriangles": 9006,
+  "portId": "havana",
+  "modelRole": "town_hall",
+  "stage": 4,
+  "sourceRevision": "be825405416a824b47b27e10d67376f078153408",
+  "sourceUniverseId": "10775310508",
+  "staticBounds": {
+    "min": [
+      -15.4,
+      -1.0728836064011205e-7,
+      -11.45
+    ],
+    "max": [
+      15.4,
+      21.468999999999998,
+      8.6
+    ]
+  },
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "validation": "GLB_HEADER_SOURCE_SHA256_ALL_ACTIVE_POSITION_INDEX_BOUNDS_TRIANGLE_COUNT_CHECKED",
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Verify veranda physical supports and access, clock and historical fit, PBR, native visual, collision and mobile performance; above historic reference triangle count."
+  ]
+}

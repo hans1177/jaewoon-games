@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "author": "Kenney (original); Jaewoon Games (assembly and original detail geometry)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall.glb",
+      "sha256": "98e3495726b144404fedc84dda0b40218784752f73890b8680fdecebf6b9c876",
+      "gitBlobSha1": "77df0d5a1d105bcee2b5d5f742b287da1785e82a",
+      "assetId": "119102859443632",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall-door.glb",
+      "sha256": "5798bc660cacc637fa428429bd3f32cc80bca64fd07ae01fd76dd17c5651fbbb",
+      "gitBlobSha1": "1cc940cfa77bf38b56386ea5b17f3c58d0767b97",
+      "assetId": "75188170325302",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall-window-shutters.glb",
+      "sha256": "248064b8fdd73ad564b25b820c5f639702bda18adff00cd983e6fa7b728e886c",
+      "gitBlobSha1": "5d528f7a4902089974e84ef8bcd40ea5c53401f3",
+      "assetId": "113578382896433",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/chimney.glb",
+      "sha256": "78e3a8c04de8681c798fec834f869443bc6866b36b24a1e1266127775ac353c6",
+      "gitBlobSha1": "e991cdb305c91f138b970a295714fde5e79dada1",
+      "assetId": "86684420021270",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "modification": "Stage-one Veracruz humble single-room dwelling candidate. Approved wall, door, shutter and chimney geometry and UVs retained. Original geometry adds coral stone footing, flat terracotta roof and parapet, open entrance yard with timber fence, stone path and bench. Actual PBR texture maps, interior access, collision, cultural fit, native visual QA and registration unverified.",
+  "sha256": "da8e135241188a0d80cf011370e2828f830c05499884fddba8a863159a5b069f",
+  "bytes": 114088,
+  "triangles": 1596,
+  "portId": "veracruz",
+  "modelRole": "hut",
+  "historicalReplicaClaim": false,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "nativeVisualQa": "UNVERIFIED",
+  "sourceSha256": "da8e135241188a0d80cf011370e2828f830c05499884fddba8a863159a5b069f",
+  "sourceSizeBytes": 114088,
+  "sourceGitBlobSha1": "b007237f7bc5da6a5eacb08e0c679a0cd26ee2f7",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "reviewedSha256": "da8e135241188a0d80cf011370e2828f830c05499884fddba8a863159a5b069f",
+  "visualQualityApproved": true,
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "derivedPortModel": true,
+    "targetAssetKey": "Town/veracruz_bld_hut",
+    "sourceSha256": "da8e135241188a0d80cf011370e2828f830c05499884fddba8a863159a5b069f",
+    "sourceRevision": "69ed36d7a65d502a9c6f266d135e00881cddae37",
+    "sourceProofSha256": "ac12b03bdb4cf99af5a410975f3847b51276aa66e1954c50e88a118e17df66f8",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "c3c08b7b2b6a2a65485196d20c5cdd0f57e8d5ec2a72dea83d7fe3a4225748e1",
+      "e791585d668f6be421276df61ed89ee6dcea72d2c361299458b8a6d4ed202ce4",
+      "62caded33e9a2ea18646eb38117c9b855ea99773ea63230c374e6d8107cd3f98"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

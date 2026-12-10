@@ -1,0 +1,50 @@
+[
+  {
+    "type": "wait",
+    "ms": 35000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "for _,g in game.Players.LocalPlayer.PlayerGui:GetChildren() do if g:IsA('ScreenGui') then g.Enabled=false end end local RS=game:GetService(\"ReplicatedStorage\") local VS=require(RS.Shared.VoyageScene) local PS=require(RS.Shared.PortScene) local SR=require(RS.Shared.SeaRoutes) local PD=require(RS.Shared.Ports) task.spawn(function() local ok,err=pcall(VS.play,{shipId=\"galleon\",steam=false,days=12,path=SR.path(\"lisbon\",\"london\",PD.Ports),fromName=\"Lisbon\",toName=\"London\",makeShip=PS.makeShip,place=PS.placeModel,escorts=2,weatherId=\"clear\",event={kind=\"none\"},rings=true,firstVisit=true}) workspace:SetAttribute(\"VoyageDone\",tostring(ok)..tostring(err)) end) return \"started\""
+  },
+  {
+    "type": "wait",
+    "ms": 9000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local f=assert(workspace:FindFirstChild('VoyageScene'),'MANUAL_VOYAGE_SCENE_MISSING') local hud=assert(game.Players.LocalPlayer.PlayerGui:FindFirstChild('VoyageHud'),'MANUAL_VOYAGE_HUD_MISSING') local badge=assert(hud:FindFirstChild('SailModeBadge',true),'MANUAL_MODE_BADGE_MISSING') assert(string.find(badge.Text,'직접 항해',1,true),'MANUAL_MODE_WRONG:'..badge.Text) assert(f:FindFirstChild('WindRing',true) or hud:FindFirstChild('WindRing',true),'MANUAL_CONTROL_VISUAL_MISSING') return 'MANUAL_MODE_VERIFIED:'..badge.Text"
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local hud=assert(game.Players.LocalPlayer.PlayerGui:FindFirstChild('VoyageHud'),'VOYAGE_HUD_MISSING') local vp=workspace.CurrentCamera.ViewportSize local checked={} local names={'SailModeBadge','VoyageRingTrack','VoyageRingLeft','VoyageRingRight','VoyageRingAuto'} for _,name in names do local o=assert(hud:FindFirstChild(name,true),'VOYAGE_UI_MISSING:'..name) local p,z=o.AbsolutePosition,o.AbsoluteSize assert(p.X>=-1 and p.Y>=-1 and p.X+z.X<=vp.X+1 and p.Y+z.Y<=vp.Y+1,'VOYAGE_UI_CLIPPED:'..name..':'..tostring(vp)) if o:IsA('GuiButton') or name=='VoyageRingTrack' then assert(z.X>=44 and z.Y>=44,'VOYAGE_TOUCH_TOO_SMALL:'..name) end table.insert(checked,name) end assert(string.find(hud.SailModeBadge.Text,'직접 항해',1,true),'VOYAGE_MODE_WRONG') return 'VOYAGE_HUD_BOUNDS_PASS:'..tostring(vp)..':'..table.concat(checked,',')"
+  },
+  {
+    "type": "capture",
+    "name": "manual_hud"
+  },
+  {
+    "type": "wait",
+    "ms": 2000
+  },
+  {
+    "type": "capture",
+    "name": "manual_route_detail"
+  },
+  {
+    "type": "wait",
+    "ms": 6000
+  },
+  {
+    "type": "luau",
+    "ctx": "Client",
+    "code": "local f=assert(workspace:FindFirstChild('VoyageScene'),'MANUAL_VOYAGE_SCENE_MISSING') local hud=assert(game.Players.LocalPlayer.PlayerGui:FindFirstChild('VoyageHud'),'MANUAL_VOYAGE_HUD_MISSING') local badge=assert(hud:FindFirstChild('SailModeBadge',true),'MANUAL_MODE_BADGE_MISSING') assert(string.find(badge.Text,'직접 항해',1,true),'MANUAL_MODE_WRONG:'..badge.Text) assert(f:FindFirstChild('WindRing',true) or hud:FindFirstChild('WindRing',true),'MANUAL_CONTROL_VISUAL_MISSING') return 'MANUAL_MODE_VERIFIED:'..badge.Text"
+  },
+  {
+    "type": "capture",
+    "name": "manual_hud2"
+  }
+]

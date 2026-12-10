@@ -1,0 +1,176 @@
+name: All Games Development Sync
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'game-catalog.json'
+      - 'web-games/**'
+      - 'roblox-games/**'
+      - 'unity-games/**'
+      - 'godot-games/**'
+      - 'uefn-games/**'
+      - 'assets/**'
+      - 'qa/**'
+      - 'tools/**'
+      - 'tools/game-development-qa-runner.mjs'
+      - 'qa/game-development-sync.test.mjs'
+      - 'qa/game-development-qa-runner.test.mjs'
+      - '.github/workflows/game-development-sync.yml'
+  pull_request:
+    paths:
+      - 'game-catalog.json'
+      - 'web-games/**'
+      - 'roblox-games/**'
+      - 'unity-games/**'
+      - 'godot-games/**'
+      - 'uefn-games/**'
+      - 'assets/**'
+      - 'qa/**'
+      - 'tools/**'
+      - 'tools/game-development-qa-runner.mjs'
+      - 'qa/game-development-sync.test.mjs'
+      - 'qa/game-development-qa-runner.test.mjs'
+      - '.github/workflows/game-development-sync.yml'
+  workflow_dispatch:
+    inputs:
+      game_id:
+        description: 'Optional exact game ID; empty checks all games'
+        type: string
+        required: false
+permissions:
+  contents: read
+concurrency:
+  # [메인 검사 보존] 서로 다른 main push는 읽기 전용 검사이며 취소하지 않는다.
+  group: game-development-sync-${{ github.event_name == 'push' && github.sha || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
+jobs:
+  discover-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify game-focused source and asset linking
+        run: |
+          node --check tools/game-development-sync.mjs
+          node --check tools/game-development-qa-runner.mjs
+          node --test qa/game-development-sync.test.mjs qa/game-development-qa-runner.test.mjs
+      - name: Generate all-game development connections
+        env:
+          GAME_ID: ${{ inputs.game_id || '' }}
+        run: |
+          set -euo pipefail
+          if [ -n "$GAME_ID" ]; then
+            node tools/game-development-sync.mjs --game-id="$GAME_ID" --strict --output=/tmp/game-development-connections.json
+          else
+            node tools/game-development-sync.mjs --output=/tmp/game-development-connections.json
+          fi
+      - name: Resolve changed game files
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BASE: ${{ github.event.before }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          : > /tmp/changed-game-files.txt
+          : > /tmp/game-qa-sync-refs.txt
+          if [ "$EVENT_NAME" = workflow_dispatch ]; then
+            echo 'GAME_QA_SCOPE=MANUAL_REQUEST'
+            exit 0
+          fi
+          base="$PR_BASE"
+          if [ -z "$base" ]; then base="$PUSH_BASE"; fi
+          if [ -z "$base" ] || [[ "$base" =~ ^0+$ ]]; then
+            base="$(git rev-parse HEAD^ 2>/dev/null || true)"
+          fi
+          if [ -n "$base" ]; then
+            # 변경 범위 비교는 커밋·트리로 수행하며, 필요한 blob만 Git이 지연 조회한다.
+            git cat-file -e "$base^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 --filter=blob:none origin "$base"
+            head=HEAD
+            if [ "$EVENT_NAME" = pull_request ]; then
+              # PR의 자동 생성 merge SHA는 다른 게임의 최근 main 변경을 섞을 수 있다.
+              # 실제 PR head만 비교해 변경한 게임의 QA를 정확히 실행한다.
+              if [ -z "$PR_HEAD" ]; then echo 'GAME_QA_PR_HEAD_REQUIRED' >&2; exit 1; fi
+              git cat-file -e "$PR_HEAD^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 --filter=blob:none origin "$PR_HEAD"
+              head="$PR_HEAD"
+              # [PR 실제 변경 범위] main이 앞으로 이동해도 타 게임을 포함하지 않는다.
+              # REST 비교 호출 대신 정확한 이벤트 커밋의 Git 조상 관계를 확인한다.
+              # 얕은 경계가 공통 조상 밖에 남으면 결과가 불완전하므로 한정된 깊이로 보강한다.
+              proven=false
+              shallow_file="$(git rev-parse --git-path shallow)"
+              for depth in 0 32 128 512; do
+                if [ "$depth" -ne 0 ]; then
+                  git fetch --no-tags --depth="$depth" --filter=blob:none origin "$base" "$head"
+                fi
+                common_base="$(git merge-base --all "$base" "$head" || true)"
+                if ! [[ "$common_base" =~ ^[a-f0-9]{40}$ ]]; then continue; fi
+                if [ -s "$shallow_file" ]; then
+                  git rev-list "$base" "$head" "^$common_base" > /tmp/game-qa-merge-base-frontier.txt
+                  if grep -Fxf "$shallow_file" /tmp/game-qa-merge-base-frontier.txt >/dev/null; then
+                    continue
+                  else
+                    grep_status=$?
+                    if [ "$grep_status" -ne 1 ]; then exit 1; fi
+                  fi
+                fi
+                proven=true
+                break
+              done
+              if [ "$proven" != true ]; then
+                echo 'GAME_QA_PR_MERGE_BASE_UNKNOWN' >&2
+                exit 1
+              fi
+              base="$common_base"
+              echo "GAME_QA_PR_MERGE_BASE=$base"
+            fi
+            git diff --name-only "$base" "$head" > /tmp/changed-game-files.txt
+            printf '%s\n%s\n' "$base" "$head" > /tmp/game-qa-sync-refs.txt
+          fi
+          echo "GAME_QA_CHANGED_FILES=$(wc -l < /tmp/changed-game-files.txt)"
+      - name: Run only game-relevant QA
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          GAME_ID: ${{ inputs.game_id || '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # [정규 게임 QA] Mare CC0 동물 원본이 필요한 경우에만 기존 LFS 객체 7종을 내려받는다.
+          # 소스/라이선스 SHA는 qa/company-roblox-dedicated-experience.test.mjs의 원래 계약 검사를 그대로 사용한다.
+          if [ "$GAME_ID" = "mare-essentia" ] || { [ -f /tmp/changed-game-files.txt ] && grep -q '^roblox-games/mare-essentia/' /tmp/changed-game-files.txt; }; then
+            git lfs pull --include='roblox-games/mare-essentia/assets/animals/*.fbx' --exclude=''
+          # [정본 확인] LFS 포인터가 아니라 실제 Quaternius 원본을 받은 경우에만 QA를 계속한다.
+          test "$(sha256sum roblox-games/mare-essentia/assets/animals/cow.fbx | cut -d' ' -f1)" = '0202789cad8c1debb8ae5b4a47d1a5d2e5f93a0875878bc0b05a80e42ae37e8d'
+          test "$(sha256sum roblox-games/mare-essentia/assets/animals/horse.fbx | cut -d' ' -f1)" = '6db270ddc7591e9a013f96eab445031381fa6d5d68d2feba567f964e0fe68d90'
+          test "$(sha256sum roblox-games/mare-essentia/assets/animals/chicken.fbx | cut -d' ' -f1)" = 'e5d51fa328f466fc74290c3fa51d769c9b254d771a4b066dd7947bae899a7794'
+          fi
+          if [ -n "$GAME_ID" ]; then
+            node tools/game-development-qa-runner.mjs --game-id="$GAME_ID" --run --output=/tmp/game-scoped-qa-report.json
+          elif [ "$EVENT_NAME" = workflow_dispatch ]; then
+            node tools/game-development-qa-runner.mjs --all --run --output=/tmp/game-scoped-qa-report.json
+          else
+            mapfile -t qa_sync_refs < /tmp/game-qa-sync-refs.txt
+            sync_args=()
+            if [ "${#qa_sync_refs[@]}" -eq 2 ]; then sync_args=("--sync-base=${qa_sync_refs[0]}" "--sync-head=${qa_sync_refs[1]}"); fi
+            # 실제 허용 플랫폼 게임 소스 수정은 기존 게임별 검사를 최소 하나 확보해야 한다.
+            # 도구/공용 자산만 변경한 작업은 기존 영향 범위 검사로 유지한다.
+            merge_ready_args=()
+            if [ "$EVENT_NAME" = pull_request ] && grep -Eq '^(web-games|roblox-games)/[^/]+/(src/|client/|server/|.*\.(luau|lua|js|mjs|html|css)$)' /tmp/changed-game-files.txt; then
+              merge_ready_args=(--require-merge-ready)
+            fi
+            node tools/game-development-qa-runner.mjs --changed-files=/tmp/changed-game-files.txt "${sync_args[@]}" "${merge_ready_args[@]}" --run --output=/tmp/game-scoped-qa-report.json
+          fi
+      - name: Keep source, asset and per-game QA reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: all-games-development-connections
+          path: |
+            /tmp/game-development-connections.json
+            /tmp/game-scoped-qa-report.json
+          if-no-files-found: warn
+          retention-days: 7

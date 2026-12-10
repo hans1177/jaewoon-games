@@ -1,0 +1,213 @@
+{
+  "license": "CC0-1.0",
+  "author": "Kenney",
+  "source": "https://kenney.nl/assets/pirate-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/rocks-a.glb",
+      "gitBlobSha1": "91923f9062623a257426cfaf0da98bf1592facc2",
+      "sha256": "16c9795bcd210c01a7959b8173d57e1e16190819e4ab5b19c4c839961c56e78c",
+      "license": "CC0-1.0",
+      "originalUrl": "https://github.com/Hidencod/tge-assets/blob/main/packs/pirate-kit/rocks-a.glb",
+      "source": "https://kenney.nl/assets/pirate-kit"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/rocks-b.glb",
+      "gitBlobSha1": "08868717d77aa6edffaa245b209e269640cbad4b",
+      "sha256": "dc1310223efcf5b98034a4cb36cf9905d694f8a9733e52bd5da40ed60ab95e14",
+      "license": "CC0-1.0",
+      "originalUrl": "https://github.com/Hidencod/tge-assets/blob/main/packs/pirate-kit/rocks-b.glb",
+      "source": "https://kenney.nl/assets/pirate-kit"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/castle/ground-hills.glb",
+      "gitBlobSha1": "9f068afc5065911194d866a1e0a5251c75a4e951",
+      "sha256": "55ef3205edae7d9aa865f703c786cc8273c0ffa937bf7b01228ba41c78492b25",
+      "license": "CC0-1.0",
+      "originalUrl": "https://github.com/Hidencod/tge-assets/blob/main/packs/castle-kit/ground-hills.glb",
+      "source": "https://kenney.nl/assets/castle-kit"
+    }
+  ],
+  "sourceRevision": "aadfdcbdcc5afdc509ede6033691863739a6824e",
+  "modification": "Merged approved rocky shore and hill meshes into separated high-relief island silhouettes; preserved original UV, texture bytes, normals and tangents with inverse-scale normal transform. No new primitive meshes.",
+  "transformHistory": [
+    {
+      "p": "naval/rocks-a.glb",
+      "layout": [
+        [
+          [
+            -49,
+            0,
+            5
+          ],
+          [
+            4,
+            3.4,
+            4
+          ],
+          0.6
+        ],
+        [
+          [
+            -19,
+            0,
+            -2
+          ],
+          [
+            6,
+            6.1,
+            6
+          ],
+          -0.3
+        ],
+        [
+          [
+            13,
+            0,
+            -1
+          ],
+          [
+            6,
+            5,
+            5.2
+          ],
+          0.8
+        ],
+        [
+          [
+            47,
+            0,
+            9
+          ],
+          [
+            3.5,
+            2.5,
+            3
+          ],
+          0.2
+        ]
+      ]
+    },
+    {
+      "p": "naval/rocks-b.glb",
+      "layout": [
+        [
+          [
+            -36,
+            0,
+            2
+          ],
+          [
+            7,
+            7.6,
+            6.5
+          ],
+          -0.5
+        ],
+        [
+          [
+            -6,
+            0,
+            2
+          ],
+          [
+            7,
+            9.5,
+            6.2
+          ],
+          0.2
+        ],
+        [
+          [
+            27,
+            0,
+            5
+          ],
+          [
+            5,
+            5.8,
+            4.3
+          ],
+          -0.9
+        ]
+      ]
+    },
+    {
+      "p": "castle/ground-hills.glb",
+      "layout": [
+        [
+          [
+            -33,
+            0,
+            3
+          ],
+          [
+            55,
+            42,
+            32
+          ],
+          0.18
+        ],
+        [
+          [
+            13,
+            0,
+            2
+          ],
+          [
+            49,
+            30,
+            29
+          ],
+          -0.24
+        ],
+        [
+          [
+            48,
+            0,
+            8
+          ],
+          [
+            15,
+            12,
+            13
+          ],
+          0.4
+        ]
+      ]
+    }
+  ],
+  "sha256": "de4c87f3cc7b9b3b3735cb9f4c99eb406b5b02a6c158d372b813adf072495325",
+  "bytes": 246828,
+  "triangles": 2304,
+  "vertexCount": 4404,
+  "textureSha256": [
+    "451e1d7a53b8e76f4b2ee58742e241509fee5f82cf2cee6e3f7aca86ba718abe",
+    "66fd49be148f32e88f6c8cace67120250d1943a7856601158ad0ff24651db0b0"
+  ],
+  "bounds": {
+    "min": [
+      -62.92017364501953,
+      0,
+      -17.90811538696289
+    ],
+    "max": [
+      57.439178466796875,
+      34.71748352050781,
+      23.664812088012695
+    ]
+  },
+  "candidateTargetIds": [
+    "Naval/sea_atlantic_islands_far"
+  ],
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "registration": "PENDING_SOURCE_AND_VISUAL_REVIEW",
+  "limitations": [
+    "Rocky island terrain study only; exact volcanic geology, terraced vineyards and white churches not verified or included.",
+    "Texture pixel color count not independently decoded.",
+    "Dropbox transfer and exact-hash trusted visual review pending."
+  ]
+}

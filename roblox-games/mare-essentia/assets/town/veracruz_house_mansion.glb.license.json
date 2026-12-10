@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games (architectural adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall.glb",
+      "sha256": "98e3495726b144404fedc84dda0b40218784752f73890b8680fdecebf6b9c876",
+      "gitBlobSha1": "77df0d5a1d105bcee2b5d5f742b287da1785e82a",
+      "assetId": "119102859443632",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall-door.glb",
+      "sha256": "5798bc660cacc637fa428429bd3f32cc80bca64fd07ae01fd76dd17c5651fbbb",
+      "gitBlobSha1": "1cc940cfa77bf38b56386ea5b17f3c58d0767b97",
+      "assetId": "75188170325302",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall-window-shutters.glb",
+      "sha256": "248064b8fdd73ad564b25b820c5f639702bda18adff00cd983e6fa7b728e886c",
+      "gitBlobSha1": "5d528f7a4902089974e84ef8bcd40ea5c53401f3",
+      "assetId": "113578382896433",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/balcony-wall-fence.glb",
+      "sha256": "0e0a25632937e21c5dbc22db967e824ecb38925d176e495cf25f2ae436c26089",
+      "gitBlobSha1": "e64b88eee8eb69023b77b7f2b7eca3083e84431b",
+      "assetId": "83230748928214",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/kenney_grey_arch_01.glb",
+      "sha256": "7a47b0bf94b4245b4b20ce537afe4dc26523a1c2c1cbbd27a0de71788232db35",
+      "gitBlobSha1": "8f35962e411373342b8f95564904ae129809cc59",
+      "assetId": "138841586331957",
+      "originalUrl": "https://opengameart.org/content/medieval-town-base-3d-assets",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/fountain-square.glb",
+      "sha256": "819164b532b27eb0d4a51aa596e3c3d86138a0046337104825e4d7dcafc53338",
+      "gitBlobSha1": "88a3adbeb7509baa0b81068d25ad305cb03de225",
+      "assetId": "99028822061302",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "modification": "Detached affluent residence with walled courtyard, arched garden gate, side galleries, upper balcony and central fountain. Source mesh and UV retained; independent wall, roof, trim material names authored. Runtime color mapping, interior access, full PBR, historical fit, native collision, visual review and registration unverified.",
+  "sha256": "20ddcf985e32b854d078905e26d9acb3b07d304189c32c540b0a2e2bedff2f6f",
+  "bytes": 165104,
+  "triangles": 2200,
+  "portId": "veracruz",
+  "modelRole": "house_mansion",
+  "stage": 4,
+  "colourSlots": [
+    "Tint_Wall",
+    "Tint_Roof",
+    "Tint_Trim"
+  ],
+  "historicalReplicaClaim": false,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "nativeVisualQa": "UNVERIFIED",
+  "sourceSha256": "20ddcf985e32b854d078905e26d9acb3b07d304189c32c540b0a2e2bedff2f6f",
+  "sourceSizeBytes": 165104,
+  "sourceGitBlobSha1": "9fa75b78aa0a9b3605a97154225ced27e83e0c94",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "reviewedSha256": "20ddcf985e32b854d078905e26d9acb3b07d304189c32c540b0a2e2bedff2f6f",
+  "visualQualityApproved": true,
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "derivedPortModel": true,
+    "targetAssetKey": "Town/veracruz_house_mansion",
+    "sourceSha256": "20ddcf985e32b854d078905e26d9acb3b07d304189c32c540b0a2e2bedff2f6f",
+    "sourceRevision": "1bfb82ce7855058a91e40c95646b1eeb92a96b8a",
+    "sourceProofSha256": "857559eb1c198fa234506bb1ab084a3ac85a3a9a5da34175f915fc9b00d3fec2",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "bbc90e891d8181d6ad232ffc41647d75f21b13c36e07c31290b9814410766905",
+      "1f181f867e2d493bb16da7558ddc4553e1c78c1984b3eae16658ac19d1822d34",
+      "cac486f4e12d0a6edd3a74cfe97d6a2b05db502f8c3f57153271e9a46f7a5493"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

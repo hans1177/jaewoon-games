@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "author": "Original CC0 authors; Jaewoon Games (approved-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/castle-kit",
+  "sourcePage": "https://kenney.nl/assets/castle-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_landmark_base.glb",
+      "sha256": "371a2c3159ff2bd3f977b49baccdeb9c12a5492a90804ee7997371ac2d3b4f84",
+      "gitBlobSha1": "1abf7e0a20afb167ee6359951e401efa5de9d883",
+      "assetId": "94678146382237",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "license": "CC0-1.0",
+      "author": "Original CC0 authors; Jaewoon Games"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_lighthouse.glb",
+      "sha256": "4d79049957f097b8bd4fe8d194e85e52063c5924c753f56fc716f5f344db3f6a",
+      "gitBlobSha1": "1759251efb8723217b71d5dff44d83aa62dd659a",
+      "assetId": "78543932144699",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "license": "CC0-1.0",
+      "author": "Original CC0 authors; Jaewoon Games"
+    }
+  ],
+  "modification": "Construction phase coastal stone fortress with matching unfinished signal tower foundation, lower shaft and first window course at the same lateral position and scale as Havana full candidate PR 17598. Preserved existing registered scaffold, ladder, crane, suspended masonry, wheelbarrow and foundation stones. Original mesh UV and textures retained. Static footprint and new tower overlap check passed. Target 30-stud height, exact historical identity, visual and runtime fit remain pending.",
+  "sha256": "c51236c9483b9fe2bb496c7afdc602c3ccf8a8debd1b8f7ed0bd843b85e1fb0e",
+  "sourceSha256": "c51236c9483b9fe2bb496c7afdc602c3ccf8a8debd1b8f7ed0bd843b85e1fb0e",
+  "sourceGitBlobSha1": "20f8b70fac3b46c4bf08df8479d885d87b95b1da",
+  "bytes": 751580,
+  "sourceSizeBytes": 751580,
+  "triangles": 10758,
+  "sceneTriangles": 10758,
+  "staticBounds": {
+    "min": [
+      -19.842820323027553,
+      0,
+      -20.143331363944366
+    ],
+    "max": [
+      19.842820323027553,
+      9.974251059401032,
+      20.143331363944366
+    ]
+  },
+  "portId": "havana",
+  "modelRole": "landmark_base",
+  "stage": 2,
+  "sourceRevision": "8387627e3db3d23725908e35301e1431b56a74f4",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "validation": "GLB_HEADER_FINITE_VERTEX_INDEX_HIERARCHY_BOUNDS_TRIANGLE_COUNT_SOURCE_HASH_CHECKED",
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Target height and runtime fit for both stages, historical Havana identity, PBR, construction activity and native collision/visual review"
+  ]
+}

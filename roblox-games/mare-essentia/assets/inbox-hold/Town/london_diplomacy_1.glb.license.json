@@ -1,0 +1,144 @@
+{
+  "license": "CC0-1.0",
+  "author": "Kenney; Quaternius; Tim Steer / The Base Mesh; M3-org",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "town/village-house-3.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/village-house-3.glb",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "sha256": "cfa287a38da4c661457c2bb16cb2af3d65158361d7d9490f7c743eaf86e24d58",
+      "gitBlobSha1": "8beb250ade5125a93f9ce2e3a3c6bb3abfe3efec"
+    },
+    {
+      "name": "naval/flag-high.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/flag-high.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "5fb9d8e4f7dc42341a258e566fb9fbb9b7c2de2454c707a4e7301cfd1719f295",
+      "gitBlobSha1": "d27c2fc58d086ea82bb7834c31e66174184c7a2c"
+    },
+    {
+      "name": "terrain/veg_garden_hedge.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/veg_garden_hedge.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "751f43bfb4b86d153a18a7a83db95e613e63f7ed74c9c8c9235dbc381f0e816a",
+      "gitBlobSha1": "0db62934855dd611a071aebcb41bb9cfafe7f838"
+    }
+  ],
+  "modification": "Stage-specific consul house, walled garden or embassy wings, using verified original building, flags and garden components. National insignia and native entrance fit pending.",
+  "sourceRevision": "a38b0fabc53602591097f7944956b759f8062cba",
+  "facility": "diplomacy",
+  "exteriorLevel": 1,
+  "bounds": {
+    "min": [
+      -7.714939550268741,
+      0,
+      -8.05
+    ],
+    "max": [
+      7.714939550268741,
+      14,
+      6.5
+    ],
+    "size": [
+      15.429879100537482,
+      14,
+      14.55
+    ]
+  },
+  "instances": [
+    {
+      "source": "house3",
+      "name": "consular_house",
+      "translation": [
+        0.05823709827746313,
+        -0.0016585999389263036,
+        0.9775133635049166
+      ],
+      "scale": [
+        6.711632423757872,
+        6.701809217251006,
+        5.179963668021767
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "flag",
+      "name": "consular_standard_-1",
+      "translation": [
+        -7.382224251958107,
+        0,
+        -5.300000012428533
+      ],
+      "scale": [
+        1.6681294110519418,
+        1.6681294110519418,
+        1.6681294110519418
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "hedge",
+      "name": "front_garden_-1",
+      "translation": [
+        -4.15917937612321,
+        0,
+        -7.5
+      ],
+      "scale": [
+        3.065065893468473,
+        3.121436975070198,
+        1.6204592098607504
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "flag",
+      "name": "consular_standard_1",
+      "translation": [
+        7.382224251958107,
+        0,
+        -5.299999987571467
+      ],
+      "scale": [
+        1.6681294110519418,
+        1.6681294110519418,
+        1.6681294110519418
+      ],
+      "yawDegrees": 180
+    },
+    {
+      "source": "hedge",
+      "name": "front_garden_1",
+      "translation": [
+        4.040820623876789,
+        0,
+        -7.5
+      ],
+      "scale": [
+        3.065065893468473,
+        3.121436975070198,
+        1.6204592098607504
+      ],
+      "yawDegrees": 0
+    }
+  ],
+  "sha256": "ff5588080d81e57a7918b067f7591bd2302b998174b0286e940052b6a4b0f0c9",
+  "bytes": 294544,
+  "triangles": 5020,
+  "sceneTriangles": 5372,
+  "validation": "GLB_HEADER_BUFFER_ACCESSOR_INDEX_SOURCE_SHA256_VERIFIED_VISUAL_RUNTIME_PENDING",
+  "productionVerified": false,
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "registration": "PENDING_EXISTING_CANONICAL_REVIEW"
+}

@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "author": "Original CC0 authors; Jaewoon Games (approved-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/castle-kit",
+  "sourcePage": "https://kenney.nl/assets/castle-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_landmark_full.glb",
+      "sha256": "81633641ac1e6acd6852f12203468ea7a494d7c9f991a863674b789fa46d03cf",
+      "gitBlobSha1": "fc0acc258720ddd8957252b0c691e10028a4a450",
+      "assetId": "112805309008850",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "license": "CC0-1.0",
+      "author": "Original CC0 authors; Jaewoon Games"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_lighthouse.glb",
+      "sha256": "4d79049957f097b8bd4fe8d194e85e52063c5924c753f56fc716f5f344db3f6a",
+      "gitBlobSha1": "1759251efb8723217b71d5dff44d83aa62dd659a",
+      "assetId": "78543932144699",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "license": "CC0-1.0",
+      "author": "Original CC0 authors; Jaewoon Games"
+    }
+  ],
+  "modification": "Combined approved coastal stone fortress with separate hexagonal signal tower and lantern chamber; initial placement rejected for overlap, narrowed and moved tower to side courtyard. Original mesh, UV and texture data retained. Static component overlap test passed. Actual 40x40x70 target sizing, matched construction stage, historical and runtime review remain pending.",
+  "sha256": "75ac43501fc33df2e69078999d435474d8c3045e39cb8c667981e6ac0aefc2f9",
+  "sourceSha256": "75ac43501fc33df2e69078999d435474d8c3045e39cb8c667981e6ac0aefc2f9",
+  "sourceGitBlobSha1": "f0b385cd255d6dfd0cdde256959df2dd4d6de79d",
+  "bytes": 441856,
+  "sourceSizeBytes": 441856,
+  "triangles": 14326,
+  "sceneTriangles": 14326,
+  "staticBounds": {
+    "min": [
+      -19.842820323027553,
+      0,
+      -20.143331363944366
+    ],
+    "max": [
+      19.842820323027553,
+      12.123749972879885,
+      20.143331363944366
+    ]
+  },
+  "portId": "havana",
+  "modelRole": "landmark_full",
+  "stage": 4,
+  "sourceRevision": "8387627e3db3d23725908e35301e1431b56a74f4",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "validation": "GLB_HEADER_FINITE_VERTEX_INDEX_HIERARCHY_BOUNDS_TRIANGLE_COUNT_SOURCE_HASH_CHECKED",
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Target height and runtime fit, matching construction stage, historical Havana identity, PBR, signal lighting, visual review and collision"
+  ]
+}

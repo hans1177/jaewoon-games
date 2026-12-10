@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "author": "Kenney; Jaewoon Games (approved-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_house_3.glb",
+      "sha256": "ae772748ab1c49cc0c7a405a89b5f0aef0d8aa769259907c80b7cfa8a8b4f6cc",
+      "gitBlobSha1": "71a5e9c802354ede94a7217b0144f11a0bb44bfc",
+      "assetId": "74925766238546",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Jaewoon Games"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/roof-gable.glb",
+      "sha256": "fe0a9301d73ef81c5834376636822b1a0802a935c02e31e9751beb748177fd3a",
+      "gitBlobSha1": "9279512118b469e19a310cdd7f55e869235903a1",
+      "assetId": "92399449110327",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "modification": "Stage-five three-storey merchant house: removed parapets and roof corner piers, installed approved textured pitched roof, deepened both existing verandas by 28% with matching deck, railing and bracket transforms, extended original chimney, retained shuttered windows and three storeys. Source binary mesh, UV and texture data preserved. Exact Caribbean hipped roof and timber facade not verified.",
+  "sha256": "32711b6a33f378ddc3167b3aa6617f98f7ada4334d3b7364ad7dc2bfa66c100d",
+  "sourceSha256": "32711b6a33f378ddc3167b3aa6617f98f7ada4334d3b7364ad7dc2bfa66c100d",
+  "sourceGitBlobSha1": "94379f98309eaed18e44260d28410b1baef99d66",
+  "bytes": 142780,
+  "sourceSizeBytes": 142780,
+  "triangles": 5948,
+  "sceneTriangles": 5948,
+  "staticBounds": {
+    "min": [
+      -8,
+      0,
+      -7.000000000000001
+    ],
+    "max": [
+      8,
+      24.911999999999995,
+      7.000000000000001
+    ]
+  },
+  "portId": "havana",
+  "modelRole": "house_3",
+  "stage": 5,
+  "colourSlots": [
+    "Tint_Wall",
+    "Tint_Roof",
+    "Tint_Trim"
+  ],
+  "sourceRevision": "d1ddc2a1c7cbe75f511cbc282f95216d95bce6cb",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "validation": "GLB_HEADER_FINITE_VERTEX_INDEX_HIERARCHY_BOUNDS_TRIANGLE_COUNT_SOURCE_HASH_CHECKED",
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Exact hipped roof, historic timber facade, roof and chimney clearance, veranda joints, PBR, collision, visual and mobile runtime review"
+  ]
+}

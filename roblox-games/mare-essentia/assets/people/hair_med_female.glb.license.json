@@ -1,0 +1,42 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "hans1177 (owner)",
+  "source": "dropbox:/Vibe2Transfer/inbox/People/hair_med_female.glb",
+  "sha256": "aed2d9c1be6f323279e5d05dee56b3aa6989b032f0c71baedf7ca9a95324a199",
+  "note": "오너 드롭박스 자동 인입(dropbox_inbox.py) — 자동 검사 통과",
+  "dropboxOriginalProof": {
+    "license": "PROJECT_ORIGINAL_ART",
+    "source": "owner-directed-original-resident-appearance",
+    "author": "ChatGPT",
+    "tool": "Original GLB direct material separation and neutral strand texture reauthoring; Python trimesh Pillow",
+    "date": "2026-12-01",
+    "ownerDirective": "2026-11-30",
+    "projectOriginal": true,
+    "sourceSha256": "aed2d9c1be6f323279e5d05dee56b3aa6989b032f0c71baedf7ca9a95324a199",
+    "sourceGitBlobSha1": "aa1e45545b2b02997a5252e285cdf8de074d652e",
+    "bytes": 2264828,
+    "triangles": 1904,
+    "reviewStatus": "HOLD_PENDING_VISUAL_AND_R15_QA",
+    "localChecks": {
+      "glbRoundTrip": "PASS",
+      "finiteVertices": "PASS",
+      "nondegenerateTriangles": "PASS",
+      "uvAnd1024ColorTexture": "PASS",
+      "normalAndRoughnessMetallicTextures": "PASS",
+      "actualStudioR15Fit": "UNVERIFIED",
+      "historicalFit": "UNVERIFIED",
+      "visualQualityApproval": "UNVERIFIED",
+      "geometryPreserved": "PASS",
+      "fiberTrimSeparation": "PASS",
+      "neutralHairColorMap": "PASS",
+      "uvPreserved": "PASS",
+      "originalNormalRoughnessPreserved": "PASS",
+      "originalTrimColorPreserved": "PASS"
+    },
+    "note": "Low coiled three-lock bun; scarf remains separate. Native fit and visual review pending.",
+    "parentSourceSha256": "abb7c17b45d634e50a3a5df7d25e52d5beb797ed2fb82889e4285f77d2e36654",
+    "parentSourceGitBlobSha1": "dd8cce6f6811d1c21f3904107b71602f226f8fb7",
+    "derived": true,
+    "modification": "Preserved geometry and UV; neutral bright hair-fiber base color; separate fixed-color trim; original normal and roughness maps retained"
+  }
+}

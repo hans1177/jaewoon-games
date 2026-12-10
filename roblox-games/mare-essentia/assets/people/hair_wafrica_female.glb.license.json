@@ -1,0 +1,42 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "hans1177 (owner)",
+  "source": "dropbox:/Vibe2Transfer/inbox/People/hair_wafrica_female.glb",
+  "sha256": "b3d0ea933dd45c54a17330c50c7dad30ec43369d3a64f8b2b255e89a1b115117",
+  "note": "오너 드롭박스 자동 인입(dropbox_inbox.py) — 자동 검사 통과",
+  "dropboxOriginalProof": {
+    "license": "PROJECT_ORIGINAL_ART",
+    "source": "owner-directed-original-resident-appearance",
+    "author": "ChatGPT",
+    "tool": "Original GLB direct material separation and neutral strand texture reauthoring; Python trimesh Pillow",
+    "date": "2026-12-01",
+    "ownerDirective": "2026-11-30",
+    "projectOriginal": true,
+    "sourceSha256": "b3d0ea933dd45c54a17330c50c7dad30ec43369d3a64f8b2b255e89a1b115117",
+    "sourceGitBlobSha1": "ae6ea54060f0ca5d804c5ed9ac97e730364e0aae",
+    "bytes": 3775376,
+    "triangles": 2780,
+    "reviewStatus": "HOLD_PENDING_VISUAL_AND_R15_QA",
+    "localChecks": {
+      "glbRoundTrip": "PASS",
+      "finiteVertices": "PASS",
+      "nondegenerateTriangles": "PASS",
+      "uvAnd1024ColorTexture": "PASS",
+      "normalAndRoughnessMetallicTextures": "PASS",
+      "actualStudioR15Fit": "UNVERIFIED",
+      "historicalFit": "UNVERIFIED",
+      "visualQualityApproval": "UNVERIFIED",
+      "geometryPreserved": "PASS",
+      "fiberTrimSeparation": "PASS",
+      "neutralHairColorMap": "PASS",
+      "uvPreserved": "PASS",
+      "originalNormalRoughnessPreserved": "PASS",
+      "originalTrimColorPreserved": "PASS"
+    },
+    "note": "Original eight swept scalp braids and three-strand crown coil; separate gele retained",
+    "parentSourceSha256": "71852940d54a2376541b0e8e3fda17e902db1a36d147921de34ad4a02ddd3f95",
+    "parentSourceGitBlobSha1": "e436caac00ecbf0861cb54c45febad77cbd634a2",
+    "derived": true,
+    "modification": "Preserved geometry and UV; neutral bright hair-fiber base color; separate fixed-color trim; original normal and roughness maps retained"
+  }
+}

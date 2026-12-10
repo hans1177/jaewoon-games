@@ -1,0 +1,34 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "hans1177 (owner)",
+  "source": "dropbox:/Vibe2Transfer/inbox/People/outfit_korea_vest_male.glb",
+  "sha256": "99885161429ae8040b6e49b1fb934ed68dce678bfa2c38faf317a92f7e04535d",
+  "note": "오너 드롭박스 자동 인입(dropbox_inbox.py) — 자동 검사 통과",
+  "dropboxOriginalProof": {
+    "license": "PROJECT_ORIGINAL_ART",
+    "source": "owner-directed-original-resident-appearance",
+    "author": "ChatGPT",
+    "tool": "ChatGPT direct GLB mesh editing; Python/NumPy/trimesh verification",
+    "date": "2026-12-01",
+    "ownerDirective": "2026-11-30",
+    "projectOriginal": true,
+    "sourceSha256": "99885161429ae8040b6e49b1fb934ed68dce678bfa2c38faf317a92f7e04535d",
+    "sourceGitBlobSha1": "fde48a6d190607fa18069a4794ccdfe2322586e9",
+    "bytes": 917752,
+    "triangles": 2126,
+    "reviewStatus": "HOLD_PENDING_VISUAL_AND_R15_QA",
+    "localChecks": {
+      "glbRoundTrip": "PASS",
+      "finiteVertices": "PASS",
+      "nondegenerateTriangles": "PASS",
+      "uvAnd512ColorTexture": "PASS",
+      "actualStudioR15Fit": "UNVERIFIED",
+      "historicalFit": "UNVERIFIED",
+      "visualQualityApproval": "UNVERIFIED",
+      "outwardFaceWinding": "PASS",
+      "preservedOriginalUVAndPBRTextures": "PASS"
+    },
+    "note": "Directly revised existing male Joseon cotton jeogori mesh: smoothed shoulder rings, corrected outward winding, fitted lapels and hem to real garment surface, extended nape collar ends, explicit vertex normals. Actual R15 fit and final appearance not approved.",
+    "previousSourceSha256": "fcb5a4e0fbe255ed08554980f4c8204abbb85a55a12977be91029d451a6ae2ec"
+  }
+}

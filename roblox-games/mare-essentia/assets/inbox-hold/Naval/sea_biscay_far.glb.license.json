@@ -1,0 +1,494 @@
+{
+  "license": "CC0-1.0",
+  "author": "Kenney; Quaternius",
+  "source": "https://kenney.nl/assets/nature-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/castle/ground-hills.glb",
+      "path": "roblox-games/mare-essentia/assets/castle/ground-hills.glb",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "source": "https://kenney.nl/assets/castle-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "55ef3205edae7d9aa865f703c786cc8273c0ffa937bf7b01228ba41c78492b25",
+      "gitBlobSha1": "9f068afc5065911194d866a1e0a5251c75a4e951",
+      "assetId": "75795823659535"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/cliff-large-rock.glb",
+      "path": "roblox-games/mare-essentia/assets/terrain/cliff-large-rock.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "9dceb47bc523b8eda9aa20d5b554885bc5a874f060716255470387b6f2485e73",
+      "gitBlobSha1": "0961d9bfdd7b952d152b8280f7d8d81b95828362",
+      "assetId": "115356360639954"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/cliff-blockslope-rock.glb",
+      "path": "roblox-games/mare-essentia/assets/terrain/cliff-blockslope-rock.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "b4b44e650b37624252ae93cc75cc9bda79881fbf286f34ce7ee41abb688cb21f",
+      "gitBlobSha1": "3536237912d55b87a3ccd009ad2aa7b6b4311b96",
+      "assetId": "136023999628686"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/rocks-b.glb",
+      "path": "roblox-games/mare-essentia/assets/naval/rocks-b.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "source": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "dc1310223efcf5b98034a4cb36cf9905d694f8a9733e52bd5da40ed60ab95e14",
+      "gitBlobSha1": "08868717d77aa6edffaa245b209e269640cbad4b",
+      "assetId": "134460992041970"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/tree-oak.glb",
+      "path": "roblox-games/mare-essentia/assets/terrain/tree-oak.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "d7fd8773674928c50c11b66d12c636d49bdcc15a8b1c7fbb98e6f63a3439a3f3",
+      "gitBlobSha1": "b136723ada4b5574b71f727120ab21fa579bf2fb",
+      "assetId": "133516372829432"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/village-house-3.glb",
+      "path": "roblox-games/mare-essentia/assets/town/village-house-3.glb",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "source": "https://quaternius.com/packs/medievalvillage.html",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "sha256": "cfa287a38da4c661457c2bb16cb2af3d65158361d7d9490f7c743eaf86e24d58",
+      "gitBlobSha1": "8beb250ade5125a93f9ce2e3a3c6bb3abfe3efec",
+      "assetId": "74413883847734"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/village-house-4.glb",
+      "path": "roblox-games/mare-essentia/assets/town/village-house-4.glb",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "source": "https://quaternius.com/packs/medievalvillage.html",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "sha256": "e3f48621763c1314e1f4f2a98ed6c61b76dfa436cdde263d1014a0404c1ba935",
+      "gitBlobSha1": "74e71b5fd358ef9933e298b4ae6f89d86963505b",
+      "assetId": "125271656667445"
+    }
+  ],
+  "modification": "Composition of existing approved coastal cliffs, layered hills, rocks, oak trees and small medieval village buildings. Preserved original buffers, UV, materials and scene node transforms; placement/scale/rotation only.",
+  "transforms": [
+    {
+      "source": "Castle/ground-hills",
+      "translation": [
+        -48,
+        0,
+        -8
+      ],
+      "scale": [
+        48,
+        26,
+        39
+      ],
+      "rotation": [
+        0,
+        0.059964006479444595,
+        0,
+        0.9982005399352042
+      ]
+    },
+    {
+      "source": "Castle/ground-hills",
+      "translation": [
+        -13,
+        0,
+        -12
+      ],
+      "scale": [
+        52,
+        36,
+        42
+      ],
+      "rotation": [
+        0,
+        -0.08987854919801104,
+        0,
+        0.9959527330119943
+      ]
+    },
+    {
+      "source": "Castle/ground-hills",
+      "translation": [
+        23,
+        0,
+        -13
+      ],
+      "scale": [
+        51,
+        40,
+        42
+      ],
+      "rotation": [
+        0,
+        0.15931820661424598,
+        0,
+        0.9872272833756269
+      ]
+    },
+    {
+      "source": "Castle/ground-hills",
+      "translation": [
+        53,
+        0,
+        -9
+      ],
+      "scale": [
+        35,
+        25,
+        32
+      ],
+      "rotation": [
+        0,
+        -0.0649542388347826,
+        0,
+        0.9978882436713011
+      ]
+    },
+    {
+      "source": "Terrain/cliff-large-rock",
+      "translation": [
+        -51,
+        0,
+        9
+      ],
+      "scale": [
+        21,
+        12,
+        22
+      ],
+      "rotation": [
+        0,
+        0.04997916927067833,
+        0,
+        0.9987502603949663
+      ]
+    },
+    {
+      "source": "Terrain/cliff-large-rock",
+      "translation": [
+        -38,
+        0,
+        12
+      ],
+      "scale": [
+        18,
+        9,
+        19
+      ],
+      "rotation": [
+        0,
+        -0.14943813247359922,
+        0,
+        0.9887710779360422
+      ]
+    },
+    {
+      "source": "Terrain/cliff-large-rock",
+      "translation": [
+        37,
+        0,
+        11
+      ],
+      "scale": [
+        19,
+        10,
+        23
+      ],
+      "rotation": [
+        0,
+        0.059964006479444595,
+        0,
+        0.9982005399352042
+      ]
+    },
+    {
+      "source": "Terrain/cliff-large-rock",
+      "translation": [
+        51,
+        0,
+        8
+      ],
+      "scale": [
+        19,
+        13,
+        24
+      ],
+      "rotation": [
+        0,
+        -0.11971220728891936,
+        0,
+        0.9928086358538663
+      ]
+    },
+    {
+      "source": "Terrain/cliff-blockslope-rock",
+      "translation": [
+        -26,
+        0,
+        8
+      ],
+      "scale": [
+        17,
+        6,
+        15
+      ],
+      "rotation": [
+        0,
+        0.15931820661424598,
+        0,
+        0.9872272833756269
+      ]
+    },
+    {
+      "source": "Terrain/cliff-blockslope-rock",
+      "translation": [
+        24,
+        0,
+        9
+      ],
+      "scale": [
+        19,
+        5,
+        15
+      ],
+      "rotation": [
+        0,
+        -0.15931820661424598,
+        0,
+        0.9872272833756269
+      ]
+    },
+    {
+      "source": "Naval/rocks-b",
+      "translation": [
+        -58,
+        0,
+        21
+      ],
+      "scale": [
+        1.6,
+        1.4,
+        1.6
+      ],
+      "rotation": [
+        0,
+        0.14943813247359922,
+        0,
+        0.9887710779360422
+      ]
+    },
+    {
+      "source": "Naval/rocks-b",
+      "translation": [
+        -32,
+        0,
+        20
+      ],
+      "scale": [
+        1.8,
+        1.1,
+        1.8
+      ],
+      "rotation": [
+        0,
+        0.27154693695611287,
+        0,
+        0.962425197628238
+      ]
+    },
+    {
+      "source": "Naval/rocks-b",
+      "translation": [
+        41,
+        0,
+        21
+      ],
+      "scale": [
+        1.7,
+        1.4,
+        1.7
+      ],
+      "rotation": [
+        0,
+        -0.14943813247359922,
+        0,
+        0.9887710779360422
+      ]
+    },
+    {
+      "source": "Naval/rocks-b",
+      "translation": [
+        60,
+        0,
+        17
+      ],
+      "scale": [
+        1.8,
+        1.5,
+        1.8
+      ],
+      "rotation": [
+        0,
+        0.22310636213174545,
+        0,
+        0.9747941070689433
+      ]
+    },
+    {
+      "source": "Terrain/tree-oak",
+      "translation": [
+        -34,
+        6,
+        -2
+      ],
+      "scale": [
+        3,
+        3,
+        3
+      ],
+      "rotation": [
+        0,
+        0.09983341664682815,
+        0,
+        0.9950041652780258
+      ]
+    },
+    {
+      "source": "Terrain/tree-oak",
+      "translation": [
+        -18,
+        5,
+        -6
+      ],
+      "scale": [
+        3.5,
+        3.5,
+        3.5
+      ],
+      "rotation": [
+        0,
+        0.34289780745545134,
+        0,
+        0.9393727128473789
+      ]
+    },
+    {
+      "source": "Terrain/tree-oak",
+      "translation": [
+        15,
+        6,
+        -9
+      ],
+      "scale": [
+        4,
+        4,
+        4
+      ],
+      "rotation": [
+        0,
+        0.29552020666133955,
+        0,
+        0.955336489125606
+      ]
+    },
+    {
+      "source": "Terrain/tree-oak",
+      "translation": [
+        29,
+        5,
+        -6
+      ],
+      "scale": [
+        3.2,
+        3.2,
+        3.2
+      ],
+      "rotation": [
+        0,
+        0.5226872289306592,
+        0,
+        0.8525245220595057
+      ]
+    },
+    {
+      "source": "Town/village-house-3",
+      "translation": [
+        -9,
+        2,
+        8
+      ],
+      "scale": [
+        2.2,
+        2.2,
+        2.2
+      ],
+      "rotation": [
+        0,
+        0.059964006479444595,
+        0,
+        0.9982005399352042
+      ]
+    },
+    {
+      "source": "Town/village-house-4",
+      "translation": [
+        0,
+        2,
+        10
+      ],
+      "scale": [
+        1.8,
+        1.8,
+        1.8
+      ],
+      "rotation": [
+        0,
+        -0.08489768280241602,
+        0,
+        0.9963896745022904
+      ]
+    },
+    {
+      "source": "Town/village-house-4",
+      "translation": [
+        9,
+        2,
+        7
+      ],
+      "scale": [
+        2,
+        2,
+        2
+      ],
+      "rotation": [
+        0,
+        0.12467473338522769,
+        0,
+        0.992197667229329
+      ]
+    }
+  ],
+  "sha256": "fad9a2c0478639043b1db88a9b0fe97ee8947efd5b8f3e5b7286897b4811cb21",
+  "bytes": 550964,
+  "triangles": 13432,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "status": "PENDING_SOURCE_AND_VISUAL_REVIEW",
+  "limitations": "Biscay headland and village candidate; actual Basque/Breton architecture, landmark, contact with terrain, color/Studio/mobile visual quality and performance not verified. Not registration approval."
+}

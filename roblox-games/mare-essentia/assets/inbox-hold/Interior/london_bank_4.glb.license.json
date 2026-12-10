@@ -1,0 +1,1301 @@
+{
+  "license": "CC0-1.0",
+  "author": "Kenney; Tim Steer / The Base Mesh; M3-org",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "naval/platform-planks.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/platform-planks.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "2022ab436a1fd0594ca0a59c2f4848bcb6b15d43b922e714ffe27a4064f8d539",
+      "gitBlobSha1": "e3b7d37635d9fd7bc898a4ed87cc668ef518190f"
+    },
+    {
+      "name": "town/wall.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "98e3495726b144404fedc84dda0b40218784752f73890b8680fdecebf6b9c876",
+      "gitBlobSha1": "77df0d5a1d105bcee2b5d5f742b287da1785e82a"
+    },
+    {
+      "name": "town/wall-door.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall-door.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "5798bc660cacc637fa428429bd3f32cc80bca64fd07ae01fd76dd17c5651fbbb",
+      "gitBlobSha1": "1cc940cfa77bf38b56386ea5b17f3c58d0767b97"
+    },
+    {
+      "name": "interior/tablecross.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/interior/tablecross.glb",
+      "originalUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "f0d83392aff5df82f6c9585cadff694643dbd30a4ff2b8bb01a00a7a161338a3",
+      "gitBlobSha1": "54b42407d0acd3c793f6e2553d4aec98944d3e6e"
+    },
+    {
+      "name": "interior/stoolbar.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/interior/stoolbar.glb",
+      "originalUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "a86167a9f92401a61fec7e509ad089ecc552d0f299743add3aeb919acb24e341",
+      "gitBlobSha1": "d068c012765129e8b634284ff53fd7770bb8bf4c"
+    },
+    {
+      "name": "town/london-scroll-01-source.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london-scroll-01-source.glb",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/scroll_01/scroll_01.glb",
+      "author": "Tim Steer / The Base Mesh; M3-org conversion",
+      "license": "CC0-1.0",
+      "sha256": "ebc42f16e475371d9942d396a0a29ec2c63816a7b73b9be704d6d3bcf5d1f432",
+      "gitBlobSha1": "65bc82b137466bab8472faab08003de30f9f4dda"
+    },
+    {
+      "name": "naval/chest.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/chest.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "5a1b86b70889618656d3ba01230566241eb3eb49eb79ace03bff02ca88e4da09",
+      "gitBlobSha1": "70d09c51690f878ee1959ff93623a53468b8af00"
+    },
+    {
+      "name": "town/pillar-stone.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/pillar-stone.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "2c8ff4f8f2e0e14162b8bc615c1812050ed7b311d50037310cb38e2c8febb2ee",
+      "gitBlobSha1": "20a3e9551686da074c2f37a895df7156c42630bc"
+    },
+    {
+      "name": "interior/lampwall.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/interior/lampwall.glb",
+      "originalUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "a9679ecd3be05731846f22ade97c37069598ca7a06dd9319f50230e63a1ea83c",
+      "gitBlobSha1": "cc2d160260a0b7ef08e611a22013043378209898"
+    }
+  ],
+  "modification": "London bank staged interior, exchange, deposit and credit counters, static original chests, enclosed vault room, stone columns. Original mesh UV and material preserved; chest animation omitted from derivative only. Coin scale, actual vault security, lighting, collision and visual review pending.",
+  "sourceRevision": "a38b0fabc53602591097f7944956b759f8062cba",
+  "facility": "bank",
+  "developmentLevel": 4,
+  "exteriorAsset": "Town/london_bank_2",
+  "roomMeters": {
+    "width": 12,
+    "depth": 12,
+    "height": 4
+  },
+  "entryMeters": {
+    "x": -1.5,
+    "z": -6
+  },
+  "instances": [
+    {
+      "source": "planks",
+      "name": "floor_-4.5_-4.5",
+      "translation": [
+        -4.5,
+        -0.107,
+        -4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_-4.5_-4.5",
+      "translation": [
+        -4.5,
+        4,
+        -4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_-4.5_-1.5",
+      "translation": [
+        -4.5,
+        -0.107,
+        -1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_-4.5_-1.5",
+      "translation": [
+        -4.5,
+        4,
+        -1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_-4.5_1.5",
+      "translation": [
+        -4.5,
+        -0.107,
+        1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_-4.5_1.5",
+      "translation": [
+        -4.5,
+        4,
+        1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_-4.5_4.5",
+      "translation": [
+        -4.5,
+        -0.107,
+        4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_-4.5_4.5",
+      "translation": [
+        -4.5,
+        4,
+        4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_-1.5_-4.5",
+      "translation": [
+        -1.5,
+        -0.107,
+        -4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_-1.5_-4.5",
+      "translation": [
+        -1.5,
+        4,
+        -4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_-1.5_-1.5",
+      "translation": [
+        -1.5,
+        -0.107,
+        -1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_-1.5_-1.5",
+      "translation": [
+        -1.5,
+        4,
+        -1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_-1.5_1.5",
+      "translation": [
+        -1.5,
+        -0.107,
+        1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_-1.5_1.5",
+      "translation": [
+        -1.5,
+        4,
+        1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_-1.5_4.5",
+      "translation": [
+        -1.5,
+        -0.107,
+        4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_-1.5_4.5",
+      "translation": [
+        -1.5,
+        4,
+        4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_1.5_-4.5",
+      "translation": [
+        1.5,
+        -0.107,
+        -4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_1.5_-4.5",
+      "translation": [
+        1.5,
+        4,
+        -4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_1.5_-1.5",
+      "translation": [
+        1.5,
+        -0.107,
+        -1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_1.5_-1.5",
+      "translation": [
+        1.5,
+        4,
+        -1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_1.5_1.5",
+      "translation": [
+        1.5,
+        -0.107,
+        1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_1.5_1.5",
+      "translation": [
+        1.5,
+        4,
+        1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_1.5_4.5",
+      "translation": [
+        1.5,
+        -0.107,
+        4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_1.5_4.5",
+      "translation": [
+        1.5,
+        4,
+        4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_4.5_-4.5",
+      "translation": [
+        4.5,
+        -0.107,
+        -4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_4.5_-4.5",
+      "translation": [
+        4.5,
+        4,
+        -4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_4.5_-1.5",
+      "translation": [
+        4.5,
+        -0.107,
+        -1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_4.5_-1.5",
+      "translation": [
+        4.5,
+        4,
+        -1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_4.5_1.5",
+      "translation": [
+        4.5,
+        -0.107,
+        1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_4.5_1.5",
+      "translation": [
+        4.5,
+        4,
+        1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_4.5_4.5",
+      "translation": [
+        4.5,
+        -0.107,
+        4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_4.5_4.5",
+      "translation": [
+        4.5,
+        4,
+        4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "wall",
+      "name": "front_0",
+      "translation": [
+        -4.5,
+        0,
+        -4.65
+      ],
+      "scale": [
+        3,
+        4,
+        3
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "wall",
+      "name": "rear_0",
+      "translation": [
+        -4.5,
+        0,
+        4.65
+      ],
+      "scale": [
+        3,
+        4,
+        3
+      ],
+      "yawDegrees": -90
+    },
+    {
+      "source": "door",
+      "name": "front_1",
+      "translation": [
+        -1.5,
+        0,
+        -4.65
+      ],
+      "scale": [
+        3,
+        4,
+        3
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "wall",
+      "name": "rear_1",
+      "translation": [
+        -1.5,
+        0,
+        4.65
+      ],
+      "scale": [
+        3,
+        4,
+        3
+      ],
+      "yawDegrees": -90
+    },
+    {
+      "source": "wall",
+      "name": "front_2",
+      "translation": [
+        1.5,
+        0,
+        -4.65
+      ],
+      "scale": [
+        3,
+        4,
+        3
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "wall",
+      "name": "rear_2",
+      "translation": [
+        1.5,
+        0,
+        4.65
+      ],
+      "scale": [
+        3,
+        4,
+        3
+      ],
+      "yawDegrees": -90
+    },
+    {
+      "source": "wall",
+      "name": "front_3",
+      "translation": [
+        4.5,
+        0,
+        -4.65
+      ],
+      "scale": [
+        3,
+        4,
+        3
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "wall",
+      "name": "rear_3",
+      "translation": [
+        4.5,
+        0,
+        4.65
+      ],
+      "scale": [
+        3,
+        4,
+        3
+      ],
+      "yawDegrees": -90
+    },
+    {
+      "source": "wall",
+      "name": "west_0",
+      "translation": [
+        -4.65,
+        0,
+        -4.5
+      ],
+      "scale": [
+        3,
+        4,
+        3
+      ],
+      "yawDegrees": 180
+    },
+    {
+      "source": "wall",
+      "name": "east_0",
+      "translation": [
+        4.65,
+        0,
+        -4.5
+      ],
+      "scale": [
+        3,
+        4,
+        3
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "wall",
+      "name": "west_1",
+      "translation": [
+        -4.65,
+        0,
+        -1.4999999999999998
+      ],
+      "scale": [
+        3,
+        4,
+        3
+      ],
+      "yawDegrees": 180
+    },
+    {
+      "source": "wall",
+      "name": "east_1",
+      "translation": [
+        4.65,
+        0,
+        -1.5
+      ],
+      "scale": [
+        3,
+        4,
+        3
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "wall",
+      "name": "west_2",
+      "translation": [
+        -4.65,
+        0,
+        1.5000000000000002
+      ],
+      "scale": [
+        3,
+        4,
+        3
+      ],
+      "yawDegrees": 180
+    },
+    {
+      "source": "wall",
+      "name": "east_2",
+      "translation": [
+        4.65,
+        0,
+        1.5
+      ],
+      "scale": [
+        3,
+        4,
+        3
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "wall",
+      "name": "west_3",
+      "translation": [
+        -4.65,
+        0,
+        4.5
+      ],
+      "scale": [
+        3,
+        4,
+        3
+      ],
+      "yawDegrees": 180
+    },
+    {
+      "source": "wall",
+      "name": "east_3",
+      "translation": [
+        4.65,
+        0,
+        4.5
+      ],
+      "scale": [
+        3,
+        4,
+        3
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "table",
+      "name": "exchange_counter",
+      "translation": [
+        3.675,
+        0,
+        0.375
+      ],
+      "scale": [
+        1.9363469102118283,
+        2.5905741579312798,
+        1.676452216606864
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "stool",
+      "name": "exchange_counter_clerk",
+      "translation": [
+        4.3,
+        0,
+        1.03
+      ],
+      "scale": [
+        1.5069318866787222,
+        1.0574712643678161,
+        1.7400550470764282
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "scroll",
+      "name": "exchange_counter_ledger",
+      "translation": [
+        4.749999994074538,
+        0.9588608091662949,
+        -0.0021884816669905122
+      ],
+      "scale": [
+        0.3976510322525376,
+        0.3976510322525376,
+        0.3976510322525376
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "table",
+      "name": "deposit_counter",
+      "translation": [
+        -5.325,
+        0,
+        0.375
+      ],
+      "scale": [
+        1.9363469102118283,
+        2.5905741579312798,
+        1.676452216606864
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "stool",
+      "name": "deposit_counter_clerk",
+      "translation": [
+        -4.7,
+        0,
+        1.03
+      ],
+      "scale": [
+        1.5069318866787222,
+        1.0574712643678161,
+        1.7400550470764282
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "scroll",
+      "name": "deposit_counter_ledger",
+      "translation": [
+        -4.250000005925462,
+        0.9588608091662949,
+        -0.0021884816669905122
+      ],
+      "scale": [
+        0.3976510322525376,
+        0.3976510322525376,
+        0.3976510322525376
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "wall",
+      "name": "vault_partition_-4.5",
+      "translation": [
+        -4.5,
+        0,
+        4.35
+      ],
+      "scale": [
+        3,
+        4,
+        3
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "door",
+      "name": "vault_partition_-1.5",
+      "translation": [
+        -1.5,
+        0,
+        4.35
+      ],
+      "scale": [
+        3,
+        4,
+        3
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "wall",
+      "name": "vault_partition_1.5",
+      "translation": [
+        1.5,
+        0,
+        4.35
+      ],
+      "scale": [
+        3,
+        4,
+        3
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "wall",
+      "name": "vault_partition_4.5",
+      "translation": [
+        4.5,
+        0,
+        4.35
+      ],
+      "scale": [
+        3,
+        4,
+        3
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "table",
+      "name": "loan_counter",
+      "translation": [
+        3.675,
+        0,
+        -3.825
+      ],
+      "scale": [
+        1.9363469102118283,
+        2.5905741579312798,
+        1.676452216606864
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "stool",
+      "name": "loan_counter_clerk",
+      "translation": [
+        4.3,
+        0,
+        -3.17
+      ],
+      "scale": [
+        1.5069318866787222,
+        1.0574712643678161,
+        1.7400550470764282
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "scroll",
+      "name": "loan_counter_ledger",
+      "translation": [
+        4.749999994074538,
+        0.9588608091662949,
+        -4.20218848166699
+      ],
+      "scale": [
+        0.3976510322525376,
+        0.3976510322525376,
+        0.3976510322525376
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "chest",
+      "name": "secure_chest_0",
+      "translation": [
+        -4.9999999975786915,
+        0,
+        5.150000002430935
+      ],
+      "scale": [
+        0.5098039272884735,
+        0.5098039272884735,
+        0.5098039272884735
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "chest",
+      "name": "secure_chest_1",
+      "translation": [
+        -3.749999997578692,
+        0,
+        5.150000002430935
+      ],
+      "scale": [
+        0.5098039272884735,
+        0.5098039272884735,
+        0.5098039272884735
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "chest",
+      "name": "secure_chest_2",
+      "translation": [
+        -2.499999997578692,
+        0,
+        5.150000002430935
+      ],
+      "scale": [
+        0.5098039272884735,
+        0.5098039272884735,
+        0.5098039272884735
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "chest",
+      "name": "secure_chest_3",
+      "translation": [
+        -1.2499999975786917,
+        0,
+        5.150000002430935
+      ],
+      "scale": [
+        0.5098039272884735,
+        0.5098039272884735,
+        0.5098039272884735
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "chest",
+      "name": "secure_chest_4",
+      "translation": [
+        2.4213081571973676e-9,
+        0,
+        5.150000002430935
+      ],
+      "scale": [
+        0.5098039272884735,
+        0.5098039272884735,
+        0.5098039272884735
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "table",
+      "name": "currency_counter",
+      "translation": [
+        -5.325,
+        0,
+        -3.825
+      ],
+      "scale": [
+        1.9363469102118283,
+        2.5905741579312798,
+        1.676452216606864
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "stool",
+      "name": "currency_counter_clerk",
+      "translation": [
+        -4.7,
+        0,
+        -3.17
+      ],
+      "scale": [
+        1.5069318866787222,
+        1.0574712643678161,
+        1.7400550470764282
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "scroll",
+      "name": "currency_counter_ledger",
+      "translation": [
+        -4.250000005925462,
+        0.9588608091662949,
+        -4.20218848166699
+      ],
+      "scale": [
+        0.3976510322525376,
+        0.3976510322525376,
+        0.3976510322525376
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "pillar",
+      "name": "stone_column_-1",
+      "translation": [
+        -3,
+        5.053379928594309e-15,
+        2.7500000097788866
+      ],
+      "scale": [
+        2.6250000586733235,
+        3.9999999999999947,
+        2.6249999364372356
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "pillar",
+      "name": "stone_column_1",
+      "translation": [
+        3,
+        5.053379928594309e-15,
+        2.7500000097788866
+      ],
+      "scale": [
+        2.6250000586733235,
+        3.9999999999999947,
+        2.6249999364372356
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "lamp",
+      "name": "west_lamp_-4.5",
+      "translation": [
+        -5.45,
+        2.1,
+        -4.5
+      ],
+      "scale": [
+        2.4,
+        2.4,
+        2.4
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "lamp",
+      "name": "east_lamp_-4.5",
+      "translation": [
+        5.45,
+        2.1,
+        -4.5
+      ],
+      "scale": [
+        2.4,
+        2.4,
+        2.4
+      ],
+      "yawDegrees": -90
+    },
+    {
+      "source": "lamp",
+      "name": "west_lamp_-1.5",
+      "translation": [
+        -5.45,
+        2.1,
+        -1.5
+      ],
+      "scale": [
+        2.4,
+        2.4,
+        2.4
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "lamp",
+      "name": "east_lamp_-1.5",
+      "translation": [
+        5.45,
+        2.1,
+        -1.5
+      ],
+      "scale": [
+        2.4,
+        2.4,
+        2.4
+      ],
+      "yawDegrees": -90
+    },
+    {
+      "source": "lamp",
+      "name": "west_lamp_1.5",
+      "translation": [
+        -5.45,
+        2.1,
+        1.5
+      ],
+      "scale": [
+        2.4,
+        2.4,
+        2.4
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "lamp",
+      "name": "east_lamp_1.5",
+      "translation": [
+        5.45,
+        2.1,
+        1.5
+      ],
+      "scale": [
+        2.4,
+        2.4,
+        2.4
+      ],
+      "yawDegrees": -90
+    },
+    {
+      "source": "lamp",
+      "name": "west_lamp_4.5",
+      "translation": [
+        -5.45,
+        2.1,
+        4.5
+      ],
+      "scale": [
+        2.4,
+        2.4,
+        2.4
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "lamp",
+      "name": "east_lamp_4.5",
+      "translation": [
+        5.45,
+        2.1,
+        4.5
+      ],
+      "scale": [
+        2.4,
+        2.4,
+        2.4
+      ],
+      "yawDegrees": -90
+    }
+  ],
+  "sha256": "8493bde1ff69aeadc55827ff0b524781922e6c14c35020a1704e075dca560b17",
+  "bytes": 193064,
+  "triangles": 1676,
+  "sceneTriangles": 7896,
+  "validation": "GLB_HEADER_BUFFER_ACCESSOR_INDEX_SOURCE_SHA256_VERIFIED_VISUAL_RUNTIME_PENDING",
+  "productionVerified": false,
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "registration": "PENDING_EXISTING_CANONICAL_REVIEW"
+}

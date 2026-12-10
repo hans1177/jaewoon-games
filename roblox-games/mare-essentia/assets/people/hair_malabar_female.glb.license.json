@@ -1,0 +1,42 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "hans1177 (owner)",
+  "source": "dropbox:/Vibe2Transfer/inbox/People/hair_malabar_female.glb",
+  "sha256": "b75b89d3f4eada6c0fa9b6ae2f7fcc7932337c4ddbe699385ad6723fdbd93634",
+  "note": "오너 드롭박스 자동 인입(dropbox_inbox.py) — 자동 검사 통과",
+  "dropboxOriginalProof": {
+    "license": "PROJECT_ORIGINAL_ART",
+    "source": "owner-directed-original-resident-appearance",
+    "author": "ChatGPT",
+    "tool": "Original GLB direct material separation and neutral strand texture reauthoring; Python trimesh Pillow",
+    "date": "2026-12-01",
+    "ownerDirective": "2026-11-30",
+    "projectOriginal": true,
+    "sourceSha256": "b75b89d3f4eada6c0fa9b6ae2f7fcc7932337c4ddbe699385ad6723fdbd93634",
+    "sourceGitBlobSha1": "bf509814b819de79d8d89909d42e49f7cfb3c5f3",
+    "bytes": 8673020,
+    "triangles": 2576,
+    "reviewStatus": "HOLD_PENDING_VISUAL_AND_R15_QA",
+    "localChecks": {
+      "glbRoundTrip": "PASS",
+      "finiteVertices": "PASS",
+      "nondegenerateTriangles": "PASS",
+      "uvAnd1024ColorTexture": "PASS",
+      "normalAndRoughnessMetallicTextures": "PASS",
+      "actualStudioR15Fit": "UNVERIFIED",
+      "historicalFit": "UNVERIFIED",
+      "visualQualityApproval": "UNVERIFIED",
+      "geometryPreserved": "PASS",
+      "fiberTrimSeparation": "PASS",
+      "neutralHairColorMap": "PASS",
+      "uvPreserved": "PASS",
+      "originalNormalRoughnessPreserved": "PASS",
+      "originalTrimColorPreserved": "PASS"
+    },
+    "note": "Low rear coiled knot and seven sculpted jasmine blossoms; native fit and visual review pending.",
+    "parentSourceSha256": "0c0d927e8da967e13b8a8ca2fd194b2ac2bc80e734861a622da70e36f9f12b5b",
+    "parentSourceGitBlobSha1": "30cde4f6c0982a73fbe2fb4d90bf425c69ba51f4",
+    "derived": true,
+    "modification": "Preserved geometry and UV; neutral bright hair-fiber base color; separate fixed-color trim; original normal and roughness maps retained"
+  }
+}

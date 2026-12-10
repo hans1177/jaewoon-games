@@ -1,0 +1,54 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "hans1177 (owner)",
+  "source": "dropbox:/Vibe2Transfer/inbox/People/hair_beard_curly.glb",
+  "sha256": "7555f5cf4b4e55bb9917c81fb985adaf08c9e2ab51e811b24d8023ef8a441595",
+  "note": "오너 드롭박스 자동 인입(dropbox_inbox.py) — 자동 검사 통과",
+  "dropboxOriginalProof": {
+    "license": "PROJECT_ORIGINAL_ART",
+    "source": "owner-directed-original-resident-appearance",
+    "author": "ChatGPT",
+    "tool": "Direct authored closed sculpted strand-relief geometry; reused project PBR material",
+    "date": "2026-12-02",
+    "ownerDirective": "2026-11-30",
+    "projectOriginal": true,
+    "sourceSha256": "7555f5cf4b4e55bb9917c81fb985adaf08c9e2ab51e811b24d8023ef8a441595",
+    "sourceGitBlobSha1": "7319e526842b871424aa809c4df6e8ce0067e6a3",
+    "bytes": 581924,
+    "triangles": 4608,
+    "parentAsset": "hair_hanse_male.glb",
+    "parentSha256": "950086a8b3953053b169ffb42fae8835cb079d0848545404c5baffe75deee907",
+    "transformHistory": [
+      "New independently shaped facial hair geometry; parent mesh unchanged",
+      "Exact reuse of parent base color, normal and metallic-roughness texture pixels"
+    ],
+    "reviewStatus": "HOLD_PENDING_VISUAL_AND_R15_QA",
+    "localChecks": {
+      "glbRoundTrip": "PASS",
+      "finiteVertices": "PASS",
+      "nondegenerateTriangles": "PASS",
+      "watertightAndWinding": "PASS",
+      "uvAnd1024ColorTexture": "PASS",
+      "normalAndRoughnessMetallicTextures": "PASS",
+      "originalMaterialPixelsIdentical": "PASS",
+      "fiberMeshNaming": "PASS",
+      "actualStudioR15Fit": "UNVERIFIED",
+      "historicalFit": "UNVERIFIED",
+      "visualQualityApproval": "UNVERIFIED",
+      "registeredBeardVisualOverlap": "UNVERIFIED"
+    },
+    "note": "Rounded full beard with broad cheek coverage and dense irregular curl relief; shared style for West Asian and Mediterranean characters.",
+    "bounds": [
+      [
+        -0.43212,
+        -0.69,
+        -0.58401
+      ],
+      [
+        0.44294,
+        -0.09,
+        -0.1189
+      ]
+    ]
+  }
+}

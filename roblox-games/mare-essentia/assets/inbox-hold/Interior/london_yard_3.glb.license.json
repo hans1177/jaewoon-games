@@ -1,0 +1,1304 @@
+{
+  "license": "CC0-1.0",
+  "author": "Kenney; Kay Lousberg; Tim Steer / The Base Mesh; M3-org",
+  "source": "https://kenney.nl/assets/pirate-kit",
+  "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "naval/platform-planks.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/platform-planks.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "2022ab436a1fd0594ca0a59c2f4848bcb6b15d43b922e714ffe27a4064f8d539",
+      "gitBlobSha1": "e3b7d37635d9fd7bc898a4ed87cc668ef518190f"
+    },
+    {
+      "name": "town/wall.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "98e3495726b144404fedc84dda0b40218784752f73890b8680fdecebf6b9c876",
+      "gitBlobSha1": "77df0d5a1d105bcee2b5d5f742b287da1785e82a"
+    },
+    {
+      "name": "town/wall-window-shutters.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall-window-shutters.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "248064b8fdd73ad564b25b820c5f639702bda18adff00cd983e6fa7b728e886c",
+      "gitBlobSha1": "5d528f7a4902089974e84ef8bcd40ea5c53401f3"
+    },
+    {
+      "name": "town/london-saw-horse-source.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london-saw-horse-source.glb",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/saw_horse/saw_horse.glb",
+      "author": "Tim Steer / The Base Mesh; M3-org conversion",
+      "license": "CC0-1.0",
+      "sha256": "6f1f5b63244038ef769c8582f5eef1544cc0bd204e18718fc1e532505d5d4e88",
+      "gitBlobSha1": "1328ce415b6b6ad9b572ac6f94e2028bd3593a79"
+    },
+    {
+      "name": "town/london-wooden-mallet-source.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london-wooden-mallet-source.glb",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/wooden_mallet/wooden_mallet.glb",
+      "author": "Tim Steer / The Base Mesh; M3-org conversion",
+      "license": "CC0-1.0",
+      "sha256": "87f3b3041d0a5213f7413a412e0b3a4d04bb194242772a2a68bd0524da3133b8",
+      "gitBlobSha1": "197f023b84c2f288abad0ad2dfe0d4943bb4ad99"
+    },
+    {
+      "name": "town/london-chisel-source.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london-chisel-source.glb",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/chisel/chisel.glb",
+      "author": "Tim Steer / The Base Mesh; M3-org conversion",
+      "license": "CC0-1.0",
+      "sha256": "37de652991b29c031b23a69c15732939d3ffa578ec6272094965ef886fa21d0c",
+      "gitBlobSha1": "7b79896e7a173981acab6968ef0c12cdd9e9cce9"
+    },
+    {
+      "name": "naval/crate.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/crate.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "a37f1f8dad79e65a6ffecdafdaade13b9fdeae0b156c683c89eacaeb83bae967",
+      "gitBlobSha1": "48057a430084478d135f2f71498a49353285135d"
+    },
+    {
+      "name": "relics/rope-bundle-a.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/relics/rope-bundle-a.glb",
+      "originalUrl": "https://kaylousberg.itch.io/rpg-tools-bits",
+      "author": "Kay Lousberg",
+      "license": "CC0-1.0",
+      "sha256": "02c2890f3d6a375c6131a25f8544167c24d44373a991b97c6265df54684537e2",
+      "gitBlobSha1": "fcf18ca3196b7a0785fdcda3d7932d2c6fca1f1f"
+    },
+    {
+      "name": "naval/boat-row-small.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/boat-row-small.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "c7f1521885d7a4a54092349de394770af77d1bfeba7456de23dcf4126091eafd",
+      "gitBlobSha1": "8164b08fda04179d638ebd1840daf33f4fb212f2"
+    },
+    {
+      "name": "naval/structure.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/structure.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "f1a389ae99f63fcbd966734c3455ea839a7437549fc1d5e4194b19b8633ad7d5",
+      "gitBlobSha1": "6bb9419c7fe12207f14dd67cd3e08d89b46a092c"
+    },
+    {
+      "name": "naval/pulley.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/pulley.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "56abaa244d3aad308f1593a0dc9db696cf0d51469ce7a50fecd3dee8a224bb66",
+      "gitBlobSha1": "202a693c4ecaf3fa32783d4e7c42bc7e23aac270"
+    }
+  ],
+  "modification": "런던 조선소 5단계 실제 작업장. 승인 원본 목재 벽·창·바닥·높은 천장·개방형 건조 통로·보트 수리 구획·목공 받침대·망치·끌·밧줄·자재 상자·상급단계 인양 골조와 도르래 배치. 원본 정점·인덱스·UV·재질 보존. 실제 미완성 선체 골조·돛천 설비·대포 원본 추가 및 광원/출입/충돌/시각 검수 미완료.",
+  "sourceRevision": "82ab6f1b03bb8252c256ab8c7526d784bf724678",
+  "facility": "yard",
+  "developmentLevel": 3,
+  "exteriorAsset": "Town/london_yard_2",
+  "roomMeters": {
+    "width": 15,
+    "depth": 12,
+    "height": 4.8
+  },
+  "entryMeters": {
+    "x": 0,
+    "z": -6
+  },
+  "instances": [
+    {
+      "source": "planks",
+      "name": "work_floor_0_0",
+      "translation": [
+        -6,
+        -0.107,
+        -4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "high_timber_ceiling_0_0",
+      "translation": [
+        -6,
+        4.8,
+        -4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "work_floor_0_1",
+      "translation": [
+        -6,
+        -0.107,
+        -1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "high_timber_ceiling_0_1",
+      "translation": [
+        -6,
+        4.8,
+        -1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "work_floor_0_2",
+      "translation": [
+        -6,
+        -0.107,
+        1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "high_timber_ceiling_0_2",
+      "translation": [
+        -6,
+        4.8,
+        1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "work_floor_0_3",
+      "translation": [
+        -6,
+        -0.107,
+        4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "high_timber_ceiling_0_3",
+      "translation": [
+        -6,
+        4.8,
+        4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "work_floor_1_0",
+      "translation": [
+        -3,
+        -0.107,
+        -4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "high_timber_ceiling_1_0",
+      "translation": [
+        -3,
+        4.8,
+        -4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "work_floor_1_1",
+      "translation": [
+        -3,
+        -0.107,
+        -1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "high_timber_ceiling_1_1",
+      "translation": [
+        -3,
+        4.8,
+        -1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "work_floor_1_2",
+      "translation": [
+        -3,
+        -0.107,
+        1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "high_timber_ceiling_1_2",
+      "translation": [
+        -3,
+        4.8,
+        1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "work_floor_1_3",
+      "translation": [
+        -3,
+        -0.107,
+        4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "high_timber_ceiling_1_3",
+      "translation": [
+        -3,
+        4.8,
+        4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "work_floor_2_0",
+      "translation": [
+        0,
+        -0.107,
+        -4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "high_timber_ceiling_2_0",
+      "translation": [
+        0,
+        4.8,
+        -4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "work_floor_2_1",
+      "translation": [
+        0,
+        -0.107,
+        -1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "high_timber_ceiling_2_1",
+      "translation": [
+        0,
+        4.8,
+        -1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "work_floor_2_2",
+      "translation": [
+        0,
+        -0.107,
+        1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "high_timber_ceiling_2_2",
+      "translation": [
+        0,
+        4.8,
+        1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "work_floor_2_3",
+      "translation": [
+        0,
+        -0.107,
+        4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "high_timber_ceiling_2_3",
+      "translation": [
+        0,
+        4.8,
+        4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "work_floor_3_0",
+      "translation": [
+        3,
+        -0.107,
+        -4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "high_timber_ceiling_3_0",
+      "translation": [
+        3,
+        4.8,
+        -4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "work_floor_3_1",
+      "translation": [
+        3,
+        -0.107,
+        -1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "high_timber_ceiling_3_1",
+      "translation": [
+        3,
+        4.8,
+        -1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "work_floor_3_2",
+      "translation": [
+        3,
+        -0.107,
+        1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "high_timber_ceiling_3_2",
+      "translation": [
+        3,
+        4.8,
+        1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "work_floor_3_3",
+      "translation": [
+        3,
+        -0.107,
+        4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "high_timber_ceiling_3_3",
+      "translation": [
+        3,
+        4.8,
+        4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "work_floor_4_0",
+      "translation": [
+        6,
+        -0.107,
+        -4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "high_timber_ceiling_4_0",
+      "translation": [
+        6,
+        4.8,
+        -4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "work_floor_4_1",
+      "translation": [
+        6,
+        -0.107,
+        -1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "high_timber_ceiling_4_1",
+      "translation": [
+        6,
+        4.8,
+        -1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "work_floor_4_2",
+      "translation": [
+        6,
+        -0.107,
+        1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "high_timber_ceiling_4_2",
+      "translation": [
+        6,
+        4.8,
+        1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "work_floor_4_3",
+      "translation": [
+        6,
+        -0.107,
+        4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "high_timber_ceiling_4_3",
+      "translation": [
+        6,
+        4.8,
+        4.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "wall",
+      "name": "front_wing_0",
+      "translation": [
+        -6,
+        0,
+        -4.65
+      ],
+      "scale": [
+        3,
+        4.8,
+        3
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "window",
+      "name": "rear_0",
+      "translation": [
+        -6,
+        0,
+        4.65
+      ],
+      "scale": [
+        3,
+        4.8,
+        3
+      ],
+      "yawDegrees": -90
+    },
+    {
+      "source": "wall",
+      "name": "front_wing_1",
+      "translation": [
+        -3,
+        0,
+        -4.65
+      ],
+      "scale": [
+        3,
+        4.8,
+        3
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "wall",
+      "name": "rear_1",
+      "translation": [
+        -3,
+        0,
+        4.65
+      ],
+      "scale": [
+        3,
+        4.8,
+        3
+      ],
+      "yawDegrees": -90
+    },
+    {
+      "source": "window",
+      "name": "rear_2",
+      "translation": [
+        -8.266365894244634e-17,
+        0,
+        4.65
+      ],
+      "scale": [
+        3,
+        4.8,
+        3
+      ],
+      "yawDegrees": -90
+    },
+    {
+      "source": "wall",
+      "name": "front_wing_3",
+      "translation": [
+        3,
+        0,
+        -4.65
+      ],
+      "scale": [
+        3,
+        4.8,
+        3
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "wall",
+      "name": "rear_3",
+      "translation": [
+        3,
+        0,
+        4.65
+      ],
+      "scale": [
+        3,
+        4.8,
+        3
+      ],
+      "yawDegrees": -90
+    },
+    {
+      "source": "wall",
+      "name": "front_wing_4",
+      "translation": [
+        6,
+        0,
+        -4.65
+      ],
+      "scale": [
+        3,
+        4.8,
+        3
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "window",
+      "name": "rear_4",
+      "translation": [
+        6,
+        0,
+        4.65
+      ],
+      "scale": [
+        3,
+        4.8,
+        3
+      ],
+      "yawDegrees": -90
+    },
+    {
+      "source": "window",
+      "name": "west_0",
+      "translation": [
+        -6.15,
+        0,
+        -4.5
+      ],
+      "scale": [
+        3,
+        4.8,
+        3
+      ],
+      "yawDegrees": 180
+    },
+    {
+      "source": "wall",
+      "name": "east_0",
+      "translation": [
+        6.15,
+        0,
+        -4.5
+      ],
+      "scale": [
+        3,
+        4.8,
+        3
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "wall",
+      "name": "west_1",
+      "translation": [
+        -6.15,
+        0,
+        -1.4999999999999998
+      ],
+      "scale": [
+        3,
+        4.8,
+        3
+      ],
+      "yawDegrees": 180
+    },
+    {
+      "source": "window",
+      "name": "east_1",
+      "translation": [
+        6.15,
+        0,
+        -1.5
+      ],
+      "scale": [
+        3,
+        4.8,
+        3
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "window",
+      "name": "west_2",
+      "translation": [
+        -6.15,
+        0,
+        1.5000000000000002
+      ],
+      "scale": [
+        3,
+        4.8,
+        3
+      ],
+      "yawDegrees": 180
+    },
+    {
+      "source": "wall",
+      "name": "east_2",
+      "translation": [
+        6.15,
+        0,
+        1.5
+      ],
+      "scale": [
+        3,
+        4.8,
+        3
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "wall",
+      "name": "west_3",
+      "translation": [
+        -6.15,
+        0,
+        4.5
+      ],
+      "scale": [
+        3,
+        4.8,
+        3
+      ],
+      "yawDegrees": 180
+    },
+    {
+      "source": "window",
+      "name": "east_3",
+      "translation": [
+        6.15,
+        0,
+        4.5
+      ],
+      "scale": [
+        3,
+        4.8,
+        3
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "saw",
+      "name": "timber_sawhorse_0",
+      "translation": [
+        -6.05,
+        -2.1860845022477233e-8,
+        -4
+      ],
+      "scale": [
+        1.35,
+        1.4670564755384974,
+        1.6304349642958402
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "mallet",
+      "name": "wooden_mallet_0",
+      "translation": [
+        -6.35,
+        0.94,
+        -4
+      ],
+      "scale": [
+        0.5997493416508479,
+        0.5997493416508479,
+        0.5997493416508479
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "chisel",
+      "name": "wood_chisel_0",
+      "translation": [
+        -5.75,
+        0.8500000050658534,
+        -4
+      ],
+      "scale": [
+        0.48009973571986303,
+        0.48009973571986303,
+        0.48009973571986303
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "saw",
+      "name": "timber_sawhorse_1",
+      "translation": [
+        -6.05,
+        -2.1860845022477233e-8,
+        -1.7000000000000002
+      ],
+      "scale": [
+        1.35,
+        1.4670564755384974,
+        1.6304349642958402
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "mallet",
+      "name": "wooden_mallet_1",
+      "translation": [
+        -6.35,
+        0.94,
+        -1.7000000000000002
+      ],
+      "scale": [
+        0.5997493416508479,
+        0.5997493416508479,
+        0.5997493416508479
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "chisel",
+      "name": "wood_chisel_1",
+      "translation": [
+        -5.75,
+        0.8500000050658534,
+        -1.7000000000000002
+      ],
+      "scale": [
+        0.48009973571986303,
+        0.48009973571986303,
+        0.48009973571986303
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "saw",
+      "name": "timber_sawhorse_2",
+      "translation": [
+        -6.05,
+        -2.1860845022477233e-8,
+        0.5999999999999996
+      ],
+      "scale": [
+        1.35,
+        1.4670564755384974,
+        1.6304349642958402
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "mallet",
+      "name": "wooden_mallet_2",
+      "translation": [
+        -6.35,
+        0.94,
+        0.5999999999999996
+      ],
+      "scale": [
+        0.5997493416508479,
+        0.5997493416508479,
+        0.5997493416508479
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "chisel",
+      "name": "wood_chisel_2",
+      "translation": [
+        -5.75,
+        0.8500000050658534,
+        0.5999999999999996
+      ],
+      "scale": [
+        0.48009973571986303,
+        0.48009973571986303,
+        0.48009973571986303
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "saw",
+      "name": "timber_sawhorse_3",
+      "translation": [
+        -6.05,
+        -2.1860845022477233e-8,
+        2.8999999999999995
+      ],
+      "scale": [
+        1.35,
+        1.4670564755384974,
+        1.6304349642958402
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "mallet",
+      "name": "wooden_mallet_3",
+      "translation": [
+        -6.35,
+        0.94,
+        2.8999999999999995
+      ],
+      "scale": [
+        0.5997493416508479,
+        0.5997493416508479,
+        0.5997493416508479
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "chisel",
+      "name": "wood_chisel_3",
+      "translation": [
+        -5.75,
+        0.8500000050658534,
+        2.8999999999999995
+      ],
+      "scale": [
+        0.48009973571986303,
+        0.48009973571986303,
+        0.48009973571986303
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "crate",
+      "name": "material_crate_0",
+      "translation": [
+        6.45,
+        0,
+        -4.8
+      ],
+      "scale": [
+        0.6493506797970876,
+        0.9090909316097836,
+        0.5347593520551718
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "crate",
+      "name": "material_crate_1",
+      "translation": [
+        6.45,
+        0,
+        -3.6999999999999997
+      ],
+      "scale": [
+        0.6493506797970876,
+        0.9090909316097836,
+        0.5347593520551718
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "crate",
+      "name": "material_crate_2",
+      "translation": [
+        6.45,
+        0,
+        -2.5999999999999996
+      ],
+      "scale": [
+        0.6493506797970876,
+        0.9090909316097836,
+        0.5347593520551718
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "rope",
+      "name": "rigging_rope_0",
+      "translation": [
+        6.447785180601427,
+        0.06878173139759969,
+        4.801283993279176
+      ],
+      "scale": [
+        0.5735044982536915,
+        0.5735044982536915,
+        0.5735044982536915
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "rope",
+      "name": "rigging_rope_1",
+      "translation": [
+        6.447785180601427,
+        0.06878173139759969,
+        3.6012839932791754
+      ],
+      "scale": [
+        0.5735044982536915,
+        0.5735044982536915,
+        0.5735044982536915
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "rope",
+      "name": "rigging_rope_2",
+      "translation": [
+        6.447785180601427,
+        0.06878173139759969,
+        2.4012839932791756
+      ],
+      "scale": [
+        0.5735044982536915,
+        0.5735044982536915,
+        0.5735044982536915
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "boat",
+      "name": "actual_rowboat_repair",
+      "translation": [
+        -2.503584352493501e-30,
+        0.02000000000000007,
+        4.088663530148601e-14
+      ],
+      "scale": [
+        1.01174195334179,
+        1.01174195334179,
+        1.01174195334179
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "frame",
+      "name": "timber_lifting_frame",
+      "translation": [
+        0,
+        0,
+        2.4
+      ],
+      "scale": [
+        2.2,
+        2.0227272288858407,
+        0.8
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "pulley",
+      "name": "suspended_pulley",
+      "translation": [
+        -1.2665987156323945e-8,
+        4.257499998891726,
+        2.6550000129826365
+      ],
+      "scale": [
+        0.8500000094994904,
+        0.8500000094994904,
+        0.8500000094994904
+      ],
+      "yawDegrees": 0
+    }
+  ],
+  "sha256": "98d8816d835bd9561a441059cf6a77bf42656f1659f1e0bab43eec331d812151",
+  "bytes": 296160,
+  "triangles": 3578,
+  "sceneTriangles": 14182,
+  "validation": "GLB_HEADER_BUFFER_ACCESSOR_INDEX_SOURCE_SHA256_VERIFIED_VISUAL_RUNTIME_PENDING",
+  "productionVerified": false,
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "registration": "PENDING_EXISTING_CANONICAL_REVIEW"
+}

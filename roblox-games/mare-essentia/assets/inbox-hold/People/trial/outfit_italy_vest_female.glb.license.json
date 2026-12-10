@@ -1,0 +1,223 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "source": "owner-directed-original-resident-appearance",
+  "author": "ChatGPT",
+  "tool": "Local original GLB structured garment grid reduction and material reauthoring",
+  "date": "2026-12-03",
+  "ownerDirective": "2026-11-30",
+  "projectOriginal": true,
+  "derived": true,
+  "parentSourceSha256": "41824c90db8a02b7970cc64dc830a21640647e7f0df0935de5e8dbe73047d301",
+  "parentSourceGitBlobSha1": "954e731e1a6cbd59e8dbd56e51e76dda71f72c37",
+  "sourceSha256": "f33b3fd2bc004d0fd4d0c69eb4417c7ef91ffb78c6ca60b5551ee6e15ff2bc9a",
+  "sourceGitBlobSha1": "34cc0d7edc7100959eb3d2c4176e4a9d8df3c9cb",
+  "bytes": 1726948,
+  "triangles": 8564,
+  "parentTriangles": 14640,
+  "geometryChanges": [
+    {
+      "mesh": "linen_-1",
+      "before": 1056,
+      "after": 310,
+      "maxSourceUnitDeviation": 0.017939092964648386,
+      "preservedBoundaryTriangles": 46
+    },
+    {
+      "mesh": "back_-1",
+      "before": 1056,
+      "after": 310,
+      "maxSourceUnitDeviation": 0.017939095400318485,
+      "preservedBoundaryTriangles": 46
+    },
+    {
+      "mesh": "cut_velvet_-1",
+      "before": 1056,
+      "after": 310,
+      "maxSourceUnitDeviation": 0.02291722890209606,
+      "preservedBoundaryTriangles": 46
+    },
+    {
+      "mesh": "embroidered_edge_-1",
+      "before": 1620,
+      "after": 820,
+      "maxSourceUnitDeviation": 0.007371929446203998,
+      "preservedBoundaryTriangles": 0
+    },
+    {
+      "mesh": "linen_1",
+      "before": 1056,
+      "after": 310,
+      "maxSourceUnitDeviation": 0.017939092964648386,
+      "preservedBoundaryTriangles": 46
+    },
+    {
+      "mesh": "back_1",
+      "before": 1056,
+      "after": 310,
+      "maxSourceUnitDeviation": 0.017939095400318485,
+      "preservedBoundaryTriangles": 46
+    },
+    {
+      "mesh": "cut_velvet_1",
+      "before": 1056,
+      "after": 310,
+      "maxSourceUnitDeviation": 0.02291722890209606,
+      "preservedBoundaryTriangles": 46
+    },
+    {
+      "mesh": "embroidered_edge_1",
+      "before": 1620,
+      "after": 820,
+      "maxSourceUnitDeviation": 0.007371929446203998,
+      "preservedBoundaryTriangles": 0
+    }
+  ],
+  "originalTextureBytesPreserved": false,
+  "originalSourcePreserved": true,
+  "attachmentNodesPreserved": true,
+  "materialChanges": [
+    {
+      "role": "linen",
+      "originalColors": 18,
+      "colors": 1142,
+      "meanColorDelta": 0.000743865966796875,
+      "maxColorDelta": 11,
+      "roughnessRange": 17,
+      "metallicPreserved": true,
+      "resolution": 512
+    },
+    {
+      "role": "wool",
+      "originalColors": 19,
+      "colors": 2061,
+      "meanColorDelta": 0.001178741455078125,
+      "maxColorDelta": 13,
+      "roughnessRange": 21,
+      "metallicPreserved": true,
+      "resolution": 512
+    },
+    {
+      "role": "braid",
+      "originalColors": 18,
+      "colors": 1408,
+      "meanColorDelta": 0.001800537109375,
+      "maxColorDelta": 13,
+      "roughnessRange": 19,
+      "metallicPreserved": true,
+      "resolution": 512
+    }
+  ],
+  "geometryAndUvPreservedDuringMaterialRepair": true,
+  "reviewStatus": "HOLD_PENDING_VISUAL_AND_R15_QA",
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "nativeVisualQa": "UNVERIFIED",
+  "r15FitQa": "UNVERIFIED",
+  "pbrColorMap": [
+    "98c4f52b089e49c2685922eeb9aec7296f318c6a2a8b88e7609665f6677a129b",
+    "a50a65f3409168d0422d37657aa43b039d77bd7c11169e6f421c0d3e7664b1c7",
+    "b638b9de872e404f7089206244336f67f8287d8e3eabc06456e95a0da599ddb2"
+  ],
+  "pbrNormalMap": [
+    "45c98bc51874f4294aa34b8354be12e3f6231685d3eab6003091c4481710963c",
+    "f5d4520f1179113532af01e852fc115de007fdce604caadfc17ff73c86d4d00f",
+    "ff3cf9518188c3c8f4955d11ebcd0a5c0ace9ba7cb5ccc7f58594bbe3976aca9"
+  ],
+  "pbrRoughnessMetallicMap": [
+    "28b150ed6f30b40d0b14aceb03ce29434f99708d2331440eeabd705b39260997",
+    "ca360480f104c1ad46f8df66f0d9b10a6aa8e833dfd6952e2e01ccecad4862ab",
+    "d7b81e906fb8552164d9126b71d4179395048998d2b10d48395875e38002477c"
+  ],
+  "producerSource": "owner-directed-original-resident-appearance",
+  "refinementVersion": 1,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/people/outfit_italy_vest_female.glb",
+      "assetKey": "People/outfit_italy_vest_female",
+      "license": "PROJECT_ORIGINAL_ART",
+      "sha256": "41824c90db8a02b7970cc64dc830a21640647e7f0df0935de5e8dbe73047d301",
+      "gitBlobSha1": "954e731e1a6cbd59e8dbd56e51e76dda71f72c37"
+    }
+  ],
+  "visualComparison": {
+    "sourceSha256": "41824c90db8a02b7970cc64dc830a21640647e7f0df0935de5e8dbe73047d301",
+    "candidateSha256": "f33b3fd2bc004d0fd4d0c69eb4417c7ef91ffb78c6ca60b5551ee6e15ff2bc9a",
+    "eligible": true,
+    "meanGain": 1.1607712699684918,
+    "worstGain": -0.0410460283449936,
+    "minSilhouetteIoU": 0.9918609463374258,
+    "status": "NUMERIC_CANDIDATE_ONLY",
+    "reviewEvidence": {
+      "scope": "LOCAL_SOURCE_RENDER_ONLY",
+      "sourceSha256": "41824c90db8a02b7970cc64dc830a21640647e7f0df0935de5e8dbe73047d301",
+      "candidateSha256": "f33b3fd2bc004d0fd4d0c69eb4417c7ef91ffb78c6ca60b5551ee6e15ff2bc9a",
+      "views": [
+        {
+          "view": "front",
+          "file": "compare_front.png",
+          "sha256": "6f84335dc26f53c5d90a58776c7fb0d783a4021a0fad8c4d56f579447ee3c73b"
+        },
+        {
+          "view": "side",
+          "file": "compare_side.png",
+          "sha256": "51c6650b7feb910ac6698d43709f54ce53970a83782987d604c37fe332022f20"
+        },
+        {
+          "view": "back",
+          "file": "compare_back.png",
+          "sha256": "f36fecfceb748a11e5e91ab7ea86c1a6ac6eebe5b3bc950c7173377db4d87a4a"
+        },
+        {
+          "view": "left",
+          "file": "compare_left.png",
+          "sha256": "af80d6e701e5bb96b8bd980e8d3ea9e21a266353322afe9efe6bdbe66b53b0b6"
+        },
+        {
+          "view": "frontLeft",
+          "file": "compare_frontLeft.png",
+          "sha256": "fc969ee4600cb559c804359f51324fbd1c64863fa4e3e0f349daf924f54d961a"
+        },
+        {
+          "view": "frontRight",
+          "file": "compare_frontRight.png",
+          "sha256": "d629b6ee81e3e2d1a9865865fb2118fc93772059783592cca633b3bf3a3132b1"
+        },
+        {
+          "view": "backLeft",
+          "file": "compare_backLeft.png",
+          "sha256": "343554bcef6566ff27dd88b2ce92a8c05476ae796124aea6ec0bbcfb104ccf56"
+        },
+        {
+          "view": "backRight",
+          "file": "compare_backRight.png",
+          "sha256": "0b6c3cb96ea05e674afec09472e6c7267aba425f5f5dbc289bab0393193411d6"
+        },
+        {
+          "view": "top",
+          "file": "compare_top.png",
+          "sha256": "3182407b97b648a6d948551b34dc332474dc093aea60b7dd019b8f5dcfaf14b3"
+        },
+        {
+          "view": "highFront",
+          "file": "compare_highFront.png",
+          "sha256": "1350028f72eaf3f84b736a2b948946465794715ab2bf7017ba0f13a4153275aa"
+        },
+        {
+          "view": "highBack",
+          "file": "compare_highBack.png",
+          "sha256": "da31385914cd2cb70e6df77af068c3a9e96f2895d529cc94c555e9ebc522b296"
+        },
+        {
+          "view": "lowFront",
+          "file": "compare_lowFront.png",
+          "sha256": "79f2018055a574c3193a45a322cd17ff0302af8d60f77fbc6149c6e0e8158ad0"
+        }
+      ],
+      "sheetSha256": "0c2f49f8c34c8d638dd8cb4a473c778560d713b67c95229b0b1960b0e7d1f0d0",
+      "visualQa": "UNVERIFIED",
+      "nativeVisualQa": "UNVERIFIED",
+      "folder": "outfit_italy_vest_female.glb.review"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "source": "owner-directed-original-resident-appearance",
+  "author": "ChatGPT",
+  "tool": "Direct sculpted cloth and woven shell mesh authoring with Python, NumPy, trimesh; original project PBR textures reused",
+  "date": "2026-12-02",
+  "ownerDirective": "2026-11-30",
+  "projectOriginal": true,
+  "sourceSha256": "0d95c421f76a1dd8e4593f6dc0fedae7c41f71f2dc79bcf16745837c42e03516",
+  "sourceGitBlobSha1": "661c1f6f80bd2b1143138ad4e6b8023b8007b33b",
+  "bytes": 5655412,
+  "triangles": 3104,
+  "pbrVersion": 5,
+  "pbrColorMap": [
+    "0ce5d3108de6426f75f014f548ca4b138697aa5872c4845091c134b795813c62",
+    "d6771a91e9f3378c37527fc8e21e0eb34bfa96fbbf2155a60cc589ec135dc316"
+  ],
+  "pbrNormalMap": [
+    "4cf8cab6ea7248cff9cf2bbbe4259145b2a2c2bca259c1177604f619b76a0404",
+    "eec0783c65cb82d89cbb76a032f40de2253d524899d05180b3a623a5e826c290"
+  ],
+  "pbrRoughnessMetallicMap": [
+    "30ce69f12164bcb9779a55732f905fd1a1b331dabc40d4a9372db99d3da23964",
+    "a53b3679fad0b88f6d35de5a9c774bcb6fb97c34957e61edcc1c87f5223174e3"
+  ],
+  "reusedMaterialSource": {
+    "asset": "acc_korea_gat",
+    "sha256": "d73f1449f101088d7904b4f08ca861bdf78f0988fcb565178d2ee51ddb6262b8"
+  },
+  "reviewStatus": "HOLD_PENDING_VISUAL_AND_R15_QA",
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "localChecks": {
+    "glbRoundTrip": "PASS",
+    "finiteVertices": "PASS",
+    "nondegenerateTriangles": "PASS",
+    "closedMeshesAndWinding": "PASS",
+    "embedded1024PBR": "PASS",
+    "exactProjectMaterialReuse": "PASS",
+    "triangleBudget": "PASS",
+    "historicalFit": "UNVERIFIED",
+    "actualStudioR15Fit": "UNVERIFIED",
+    "visualQualityApproval": "UNVERIFIED"
+  },
+  "note": "Ming-style winged official cap candidate; restricted to suitable official role and era, not all Chinese residents. Front -Z, Y up, head-center origin. Actual Studio review required. No external paid assets."
+}

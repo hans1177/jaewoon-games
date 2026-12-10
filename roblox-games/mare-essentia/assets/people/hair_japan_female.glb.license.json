@@ -1,0 +1,42 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "hans1177 (owner)",
+  "source": "dropbox:/Vibe2Transfer/inbox/People/hair_japan_female.glb",
+  "sha256": "b67c016770da66b3c385694d11672b2a2254e4c3a658447e61dac9d57c577b6d",
+  "note": "오너 드롭박스 자동 인입(dropbox_inbox.py) — 자동 검사 통과",
+  "dropboxOriginalProof": {
+    "license": "PROJECT_ORIGINAL_ART",
+    "source": "owner-directed-original-resident-appearance",
+    "author": "ChatGPT",
+    "tool": "Original GLB direct material separation and neutral strand texture reauthoring; Python trimesh Pillow",
+    "date": "2026-12-01",
+    "ownerDirective": "2026-11-30",
+    "projectOriginal": true,
+    "sourceSha256": "b67c016770da66b3c385694d11672b2a2254e4c3a658447e61dac9d57c577b6d",
+    "sourceGitBlobSha1": "71ce0324d497dbfb3a6644675a1f6df8d8e35530",
+    "bytes": 3563312,
+    "triangles": 1708,
+    "reviewStatus": "HOLD_PENDING_VISUAL_AND_R15_QA",
+    "localChecks": {
+      "glbRoundTrip": "PASS",
+      "finiteVertices": "PASS",
+      "nondegenerateTriangles": "PASS",
+      "uvAnd1024ColorTexture": "PASS",
+      "hairNormalAndRoughnessMetallicTextures": "PASS",
+      "actualStudioR15Fit": "UNVERIFIED",
+      "historicalFit": "UNVERIFIED",
+      "visualQualityApproval": "UNVERIFIED",
+      "geometryPreserved": "PASS",
+      "fiberTrimSeparation": "PASS",
+      "neutralHairColorMap": "PASS",
+      "uvPreserved": "PASS",
+      "originalNormalRoughnessPreserved": "PASS",
+      "originalTrimColorPreserved": "PASS"
+    },
+    "note": "Adult Shimada inspired folded loop and curved wooden comb. Head-centered front -Z; open hairline; existing slot scaling and face clearance pending.",
+    "parentSourceSha256": "edaae453c71ffb8fd35a66379f5783673bb298d1cdd9c8e40f98370b31482fdc",
+    "parentSourceGitBlobSha1": "1f99cea2490b8c54131200f66a506125732a2cc8",
+    "derived": true,
+    "modification": "Preserved geometry and UV; neutral bright hair-fiber base color; separate fixed-color trim; original normal and roughness maps retained"
+  }
+}

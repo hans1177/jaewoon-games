@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "author": "Kenney; Tiny Treats; Jaewoon Games (registered-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/pirate-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_bld_arsenal.glb",
+      "sha256": "9e8ab5a89edd1fbd04abe24e779a1bd2e87b23e25ef00d82fbda580e2d6ee186",
+      "gitBlobSha1": "c161ddc3fc038762b7f03f3745391533ea022797",
+      "assetId": "111598617813152",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_warehouse.glb",
+      "sha256": "17022f4d61023c4ab51b382a1faf2f6c844e577e7cfaf0368b8df3b56f293e28",
+      "gitBlobSha1": "920fd9a8490abff47821854f99baecc86c3bbdcd",
+      "assetId": "77014392495689",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Tiny Treats; Jaewoon Games"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_ropewalk.glb",
+      "sha256": "1e21d91f6081b05226bf9abfb84867d5ce29db2727ebf296d4ed49d318292736",
+      "gitBlobSha1": "e129dc45961bdbccf97bb64b33ae43cdeb14d90f",
+      "assetId": "134227104238876",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Jaewoon Games"
+    }
+  ],
+  "modification": "Two recessed repair basins, one original ship, both original cranes and lifting cargo, local flat-roof warehouse and ropework wing. Second vessel omitted to preserve triangle budget. Original mesh, UV, materials and textures preserved. Site fit, travel and visual validation pending.",
+  "sha256": "4e667f97d1a682a5a47d4c02c397fb0f406f5c750a518928366aa5db04e36f14",
+  "bytes": 728892,
+  "triangles": 9851,
+  "portId": "veracruz",
+  "modelRole": "yard_3",
+  "stage": 5,
+  "missingRequiredDetails": [
+    "Dedicated hull frame under construction",
+    "Sailcloth bench and cannon exhibit",
+    "Pictogram and night lighting",
+    "Exact inclined/covered slipway and dry dock access",
+    "PBR, runtime collision, visual and mobile QA"
+  ],
+  "historicalReplicaClaim": false,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "nativeVisualQa": "UNVERIFIED",
+  "sourceSha256": "4e667f97d1a682a5a47d4c02c397fb0f406f5c750a518928366aa5db04e36f14",
+  "sourceSizeBytes": 728892,
+  "sourceGitBlobSha1": "75abf8b8a468775b188b5de6b0fed2ecc81c79df",
+  "sourcePage": "https://kenney.nl/assets/pirate-kit",
+  "reviewedSha256": "4e667f97d1a682a5a47d4c02c397fb0f406f5c750a518928366aa5db04e36f14",
+  "visualQualityApproved": true,
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "derivedPortModel": true,
+    "targetAssetKey": "Town/veracruz_yard_3",
+    "sourceSha256": "4e667f97d1a682a5a47d4c02c397fb0f406f5c750a518928366aa5db04e36f14",
+    "sourceRevision": "959bc946d5ff276286f2116250a270b2e7e25e36",
+    "sourceProofSha256": "9f6672c919e29b6fe79bd0d003651f2ea8d0975b7d3ad795a0962ab3c557b994",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "6976b6e19540bf7ed1039cc615bae7be80e35dda67541d5df27aebe0eb9801a0",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "82fb54552df72f4e2289dcb43d442f2bd5a7af4fb3a2652cd6280f9ec30741fe",
+      "d288d527c2148b4e0e8f4de8079ee2a2a3341245c83c94c21c07033eebef2131",
+      "ac81a635699c6ee7676e96d56f2e0769d73fc2fbba7fef70106e14949aacc73c"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}

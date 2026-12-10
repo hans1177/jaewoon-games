@@ -1,0 +1,32 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "hans1177 (owner)",
+  "source": "dropbox:/Vibe2Transfer/inbox/People/outfit_japan_vest_female.glb",
+  "sha256": "5dd353700bb737259598cb58269a80f92092af621f1053bbdc93d96395b83ba9",
+  "note": "오너 드롭박스 자동 인입(dropbox_inbox.py) — 자동 검사 통과",
+  "dropboxOriginalProof": {
+    "license": "PROJECT_ORIGINAL_ART",
+    "source": "owner-directed-original-resident-appearance",
+    "author": "ChatGPT",
+    "tool": "ChatGPT direct garment mesh authoring (NumPy/trimesh)",
+    "date": "2026-12-01",
+    "ownerDirective": "2026-11-30",
+    "projectOriginal": true,
+    "sourceSha256": "5dd353700bb737259598cb58269a80f92092af621f1053bbdc93d96395b83ba9",
+    "sourceGitBlobSha1": "07116e2a8190fa80ace5150111fe622b2634ab6c",
+    "bytes": 1063344,
+    "triangles": 1296,
+    "reviewStatus": "HOLD_PENDING_VISUAL_AND_R15_QA",
+    "localChecks": {
+      "glbRoundTrip": "PASS",
+      "finiteVertices": "PASS",
+      "nondegenerateTriangles": "PASS",
+      "uvAnd512ColorTexture": "PASS",
+      "normalAndRoughnessMetallicTexturesPresent": "PASS",
+      "actualStudioR15Fit": "UNVERIFIED",
+      "historicalFit": "UNVERIFIED",
+      "visualQualityApproval": "UNVERIFIED"
+    },
+    "note": "Original Japanese early-modern kosode torso accessory, separately drafted female fit, crossed collar and broad obi. Upper torso slot only; lower garment, arms and runtime fit not validated. No external material or repository generator."
+  }
+}

@@ -1,0 +1,722 @@
+{
+  "license": "CC0-1.0",
+  "author": "Kenney; Quaternius; CreativeTrio",
+  "source": "https://kenney.nl/assets/nature-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/castle/ground-hills.glb",
+      "path": "roblox-games/mare-essentia/assets/castle/ground-hills.glb",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "source": "https://kenney.nl/assets/castle-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "55ef3205edae7d9aa865f703c786cc8273c0ffa937bf7b01228ba41c78492b25",
+      "gitBlobSha1": "9f068afc5065911194d866a1e0a5251c75a4e951",
+      "assetId": "75795823659535"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/rocks-a.glb",
+      "path": "roblox-games/mare-essentia/assets/naval/rocks-a.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "source": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "16c9795bcd210c01a7959b8173d57e1e16190819e4ab5b19c4c839961c56e78c",
+      "gitBlobSha1": "91923f9062623a257426cfaf0da98bf1592facc2",
+      "assetId": "106437346123183"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/rocks-b.glb",
+      "path": "roblox-games/mare-essentia/assets/naval/rocks-b.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "source": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "dc1310223efcf5b98034a4cb36cf9905d694f8a9733e52bd5da40ed60ab95e14",
+      "gitBlobSha1": "08868717d77aa6edffaa245b209e269640cbad4b",
+      "assetId": "134460992041970"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/tree-pinetalla-detailed.glb",
+      "path": "roblox-games/mare-essentia/assets/terrain/tree-pinetalla-detailed.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "a97a6c612791b9a02848036656cd67aa424097f59d148bccef9cca2e3e56eacb",
+      "gitBlobSha1": "04b215870fabdfb428636dad8514224ab64489bf",
+      "assetId": "82542864423262"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/tree-pinetallb-detailed.glb",
+      "path": "roblox-games/mare-essentia/assets/terrain/tree-pinetallb-detailed.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "e8706c31b09d16c2c8bd6e4152dafc19ba227e0df0344f991af831c4b3dc7e3d",
+      "gitBlobSha1": "31a663c2bc895b34564ee1bae8699d46cca93231",
+      "assetId": "73459750634732"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/quaternius_lg_sq_tower_brick.glb",
+      "path": "roblox-games/mare-essentia/assets/town/quaternius_lg_sq_tower_brick.glb",
+      "originalUrl": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "source": "https://opengameart.org/content/lowpoly-medieval-buildings",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "sha256": "f305df44069167d45d39a514b38f70d8e159efac970ad9799040ad9d718368b4",
+      "gitBlobSha1": "a3d0bc389d7635528e97bb5b5c817d879d1c8294",
+      "assetId": "113039866052956"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/church.glb",
+      "path": "roblox-games/mare-essentia/assets/town/church.glb",
+      "originalUrl": "https://poly.pizza/m/GHzPfvoyzX",
+      "source": "https://poly.pizza/m/GHzPfvoyzX",
+      "author": "CreativeTrio",
+      "license": "CC0-1.0",
+      "sha256": "071d28a278ed3014858f483759a468c21ef3885229e7289bac030ee2ff22e8b9",
+      "gitBlobSha1": "f976bc45c59fc42d9362e76f35b30efadc031cd1",
+      "assetId": "124875923486889"
+    }
+  ],
+  "modification": "Approved original mesh and material composition: northern pine shoreline, rocky skerries, two medieval towers and church. Original binary buffer geometry and materials retained; placement and scale via node transformations, no newly generated primitive geometry.",
+  "transforms": [
+    {
+      "source": "Castle/ground-hills",
+      "translation": [
+        -38,
+        0,
+        0
+      ],
+      "scale": [
+        42,
+        8,
+        18
+      ],
+      "rotation": [
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "source": "Castle/ground-hills",
+      "translation": [
+        -8,
+        0,
+        2
+      ],
+      "scale": [
+        36,
+        7,
+        21
+      ],
+      "rotation": [
+        0,
+        0.0649542388347826,
+        0,
+        0.9978882436713011
+      ]
+    },
+    {
+      "source": "Castle/ground-hills",
+      "translation": [
+        26,
+        0,
+        2
+      ],
+      "scale": [
+        43,
+        10,
+        21
+      ],
+      "rotation": [
+        0,
+        -0.059964006479444595,
+        0,
+        0.9982005399352042
+      ]
+    },
+    {
+      "source": "Castle/ground-hills",
+      "translation": [
+        49,
+        0,
+        -3
+      ],
+      "scale": [
+        26,
+        6,
+        16
+      ],
+      "rotation": [
+        0,
+        0.19866933079506122,
+        0,
+        0.9800665778412416
+      ]
+    },
+    {
+      "source": "Naval/rocks-a",
+      "translation": [
+        -47,
+        0,
+        12
+      ],
+      "scale": [
+        9,
+        4,
+        8
+      ],
+      "rotation": [
+        0,
+        0.19866933079506122,
+        0,
+        0.9800665778412416
+      ]
+    },
+    {
+      "source": "Naval/rocks-a",
+      "translation": [
+        -28,
+        0,
+        11
+      ],
+      "scale": [
+        6,
+        3,
+        7
+      ],
+      "rotation": [
+        0,
+        0.04997916927067833,
+        0,
+        0.9987502603949663
+      ]
+    },
+    {
+      "source": "Naval/rocks-a",
+      "translation": [
+        9,
+        0,
+        13
+      ],
+      "scale": [
+        8,
+        4,
+        6
+      ],
+      "rotation": [
+        0,
+        0.29552020666133955,
+        0,
+        0.955336489125606
+      ]
+    },
+    {
+      "source": "Naval/rocks-a",
+      "translation": [
+        43,
+        0,
+        12
+      ],
+      "scale": [
+        9,
+        3,
+        5
+      ],
+      "rotation": [
+        0,
+        -0.19866933079506122,
+        0,
+        0.9800665778412416
+      ]
+    },
+    {
+      "source": "Naval/rocks-a",
+      "translation": [
+        62,
+        0,
+        5
+      ],
+      "scale": [
+        7,
+        3,
+        5
+      ],
+      "rotation": [
+        0,
+        0.24740395925452294,
+        0,
+        0.9689124217106447
+      ]
+    },
+    {
+      "source": "Naval/rocks-b",
+      "translation": [
+        -59,
+        0,
+        5
+      ],
+      "scale": [
+        7,
+        4,
+        7
+      ],
+      "rotation": [
+        0,
+        0.3894183423086505,
+        0,
+        0.9210609940028851
+      ]
+    },
+    {
+      "source": "Naval/rocks-b",
+      "translation": [
+        -12,
+        0,
+        13
+      ],
+      "scale": [
+        5,
+        3,
+        5
+      ],
+      "rotation": [
+        0,
+        -0.19866933079506122,
+        0,
+        0.9800665778412416
+      ]
+    },
+    {
+      "source": "Naval/rocks-b",
+      "translation": [
+        20,
+        0,
+        10
+      ],
+      "scale": [
+        6,
+        3,
+        5
+      ],
+      "rotation": [
+        0,
+        0.19866933079506122,
+        0,
+        0.9800665778412416
+      ]
+    },
+    {
+      "source": "Naval/rocks-b",
+      "translation": [
+        52,
+        0,
+        9
+      ],
+      "scale": [
+        8,
+        4,
+        7
+      ],
+      "rotation": [
+        0,
+        0.3894183423086505,
+        0,
+        0.9210609940028851
+      ]
+    },
+    {
+      "source": "Terrain/tree-pinetalla-detailed",
+      "translation": [
+        -51,
+        1.2,
+        1
+      ],
+      "scale": [
+        4.1,
+        4.1,
+        4.1
+      ],
+      "rotation": [
+        0,
+        0.19866933079506122,
+        0,
+        0.9800665778412416
+      ]
+    },
+    {
+      "source": "Terrain/tree-pinetalla-detailed",
+      "translation": [
+        -44,
+        2.3,
+        -3
+      ],
+      "scale": [
+        5,
+        5,
+        5
+      ],
+      "rotation": [
+        0,
+        0.04997916927067833,
+        0,
+        0.9987502603949663
+      ]
+    },
+    {
+      "source": "Terrain/tree-pinetalla-detailed",
+      "translation": [
+        -36,
+        2,
+        2
+      ],
+      "scale": [
+        4.5,
+        4.5,
+        4.5
+      ],
+      "rotation": [
+        0,
+        0.29552020666133955,
+        0,
+        0.955336489125606
+      ]
+    },
+    {
+      "source": "Terrain/tree-pinetalla-detailed",
+      "translation": [
+        -24,
+        2.3,
+        -4
+      ],
+      "scale": [
+        4.7,
+        4.7,
+        4.7
+      ],
+      "rotation": [
+        0,
+        0.14943813247359922,
+        0,
+        0.9887710779360422
+      ]
+    },
+    {
+      "source": "Terrain/tree-pinetalla-detailed",
+      "translation": [
+        -14,
+        1.5,
+        3
+      ],
+      "scale": [
+        3.5,
+        3.5,
+        3.5
+      ],
+      "rotation": [
+        0,
+        0.6051864057360395,
+        0,
+        0.7960837985490559
+      ]
+    },
+    {
+      "source": "Terrain/tree-pinetalla-detailed",
+      "translation": [
+        26,
+        2.1,
+        -3
+      ],
+      "scale": [
+        4.5,
+        4.5,
+        4.5
+      ],
+      "rotation": [
+        0,
+        0.29552020666133955,
+        0,
+        0.955336489125606
+      ]
+    },
+    {
+      "source": "Terrain/tree-pinetalla-detailed",
+      "translation": [
+        39,
+        2.2,
+        -4
+      ],
+      "scale": [
+        5.2,
+        5.2,
+        5.2
+      ],
+      "rotation": [
+        0,
+        0.5646424733950354,
+        0,
+        0.8253356149096783
+      ]
+    },
+    {
+      "source": "Terrain/tree-pinetalla-detailed",
+      "translation": [
+        48,
+        1.5,
+        1
+      ],
+      "scale": [
+        4,
+        4,
+        4
+      ],
+      "rotation": [
+        0,
+        0.19866933079506122,
+        0,
+        0.9800665778412416
+      ]
+    },
+    {
+      "source": "Terrain/tree-pinetalla-detailed",
+      "translation": [
+        56,
+        1,
+        -3
+      ],
+      "scale": [
+        3.4,
+        3.4,
+        3.4
+      ],
+      "rotation": [
+        0,
+        0.14943813247359922,
+        0,
+        0.9887710779360422
+      ]
+    },
+    {
+      "source": "Terrain/tree-pinetallb-detailed",
+      "translation": [
+        -48,
+        1.6,
+        -5
+      ],
+      "scale": [
+        4.7,
+        4.7,
+        4.7
+      ],
+      "rotation": [
+        0,
+        0.14943813247359922,
+        0,
+        0.9887710779360422
+      ]
+    },
+    {
+      "source": "Terrain/tree-pinetallb-detailed",
+      "translation": [
+        -40,
+        2.5,
+        -1
+      ],
+      "scale": [
+        4,
+        4,
+        4
+      ],
+      "rotation": [
+        0,
+        0.5226872289306592,
+        0,
+        0.8525245220595057
+      ]
+    },
+    {
+      "source": "Terrain/tree-pinetallb-detailed",
+      "translation": [
+        -30,
+        1.6,
+        1
+      ],
+      "scale": [
+        3.6,
+        3.6,
+        3.6
+      ],
+      "rotation": [
+        0,
+        0.3894183423086505,
+        0,
+        0.9210609940028851
+      ]
+    },
+    {
+      "source": "Terrain/tree-pinetallb-detailed",
+      "translation": [
+        -20,
+        2.2,
+        -3
+      ],
+      "scale": [
+        4.1,
+        4.1,
+        4.1
+      ],
+      "rotation": [
+        0,
+        0.19866933079506122,
+        0,
+        0.9800665778412416
+      ]
+    },
+    {
+      "source": "Terrain/tree-pinetallb-detailed",
+      "translation": [
+        29,
+        2.5,
+        1
+      ],
+      "scale": [
+        4.1,
+        4.1,
+        4.1
+      ],
+      "rotation": [
+        0,
+        0.7512804051402927,
+        0,
+        0.6599831458849822
+      ]
+    },
+    {
+      "source": "Terrain/tree-pinetallb-detailed",
+      "translation": [
+        35,
+        2.3,
+        -2
+      ],
+      "scale": [
+        4.5,
+        4.5,
+        4.5
+      ],
+      "rotation": [
+        0,
+        0.04997916927067833,
+        0,
+        0.9987502603949663
+      ]
+    },
+    {
+      "source": "Terrain/tree-pinetallb-detailed",
+      "translation": [
+        44,
+        1.7,
+        -5
+      ],
+      "scale": [
+        4.5,
+        4.5,
+        4.5
+      ],
+      "rotation": [
+        0,
+        0.14943813247359922,
+        0,
+        0.9887710779360422
+      ]
+    },
+    {
+      "source": "Terrain/tree-pinetallb-detailed",
+      "translation": [
+        53,
+        1.1,
+        -1
+      ],
+      "scale": [
+        3.2,
+        3.2,
+        3.2
+      ],
+      "rotation": [
+        0,
+        0.43496553411123023,
+        0,
+        0.9004471023526769
+      ]
+    },
+    {
+      "source": "Town/quaternius_lg_sq_tower_brick",
+      "translation": [
+        -6,
+        1.5,
+        -1
+      ],
+      "scale": [
+        2.7,
+        2.7,
+        2.7
+      ],
+      "rotation": [
+        0,
+        0.09983341664682815,
+        0,
+        0.9950041652780258
+      ]
+    },
+    {
+      "source": "Town/quaternius_lg_sq_tower_brick",
+      "translation": [
+        12,
+        1.7,
+        -1
+      ],
+      "scale": [
+        2.3,
+        2.3,
+        2.3
+      ],
+      "rotation": [
+        0,
+        -0.09983341664682815,
+        0,
+        0.9950041652780258
+      ]
+    },
+    {
+      "source": "Town/church",
+      "translation": [
+        3,
+        1.8,
+        -4
+      ],
+      "scale": [
+        12,
+        12,
+        12
+      ],
+      "rotation": [
+        0,
+        0.059964006479444595,
+        0,
+        0.9982005399352042
+      ]
+    }
+  ],
+  "sha256": "b3fa0bb829faae447666c620b568123b4d44ab252256c8c6ae92ab95cce6e682",
+  "bytes": 378816,
+  "triangles": 9503,
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "status": "PENDING_SOURCE_AND_VISUAL_REVIEW",
+  "limitations": "Candidate only; actual Baltic copper spires/onion domes, region-specific port landmarks, full-color texture quality, Roblox import/Studio and mobile visual checks not verified."
+}

@@ -1,0 +1,222 @@
+{
+  "license": "CC0-1.0",
+  "author": "Kenney; Quaternius; Tim Steer / The Base Mesh; M3-org",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "town/village-house-2.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/village-house-2.glb",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "sha256": "39b9d7d4c85e170f64d066a3f762ab88689a614c270e95c52927908fb52fa36a",
+      "gitBlobSha1": "daaa54f0be323aa63a3d1b54843a2327130c3e8c"
+    },
+    {
+      "name": "naval/flag-high.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/flag-high.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "5fb9d8e4f7dc42341a258e566fb9fbb9b7c2de2454c707a4e7301cfd1719f295",
+      "gitBlobSha1": "d27c2fc58d086ea82bb7834c31e66174184c7a2c"
+    },
+    {
+      "name": "terrain/veg_garden_hedge.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/veg_garden_hedge.glb",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "751f43bfb4b86d153a18a7a83db95e613e63f7ed74c9c8c9235dbc381f0e816a",
+      "gitBlobSha1": "0db62934855dd611a071aebcb41bb9cfafe7f838"
+    },
+    {
+      "name": "terrain/village-fence.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/village-fence.glb",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "author": "Quaternius",
+      "license": "CC0-1.0",
+      "sha256": "39f1306790e50996916e77797c6a444df98bb5a6215f5af201819ed37eac835c",
+      "gitBlobSha1": "562e389e169379e55e8a8419646a98a4a2b5af0c"
+    },
+    {
+      "name": "town/london-english-bond-brick-source.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london-english-bond-brick-source.glb",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/english_bond_brick/english_bond_brick.glb",
+      "author": "Tim Steer / The Base Mesh; M3-org conversion",
+      "license": "CC0-1.0",
+      "sha256": "efb54932156cfa48ea83d4c0dcec81d76f1446120081cd74f2a23ea3295d8a66",
+      "gitBlobSha1": "f8add23c4b218d4af465652fa9d5927dd50fac4d"
+    }
+  ],
+  "modification": "Stage-specific consul house, walled garden or embassy wings, using verified original building, flags and garden components. National insignia and native entrance fit pending.",
+  "sourceRevision": "a38b0fabc53602591097f7944956b759f8062cba",
+  "facility": "diplomacy",
+  "exteriorLevel": 2,
+  "bounds": {
+    "min": [
+      -10.250000000000002,
+      0,
+      -9.25
+    ],
+    "max": [
+      10.250000000000002,
+      17,
+      9
+    ],
+    "size": [
+      20.500000000000004,
+      17,
+      18.25
+    ]
+  },
+  "instances": [
+    {
+      "source": "house2",
+      "name": "consulate_main_house",
+      "translation": [
+        0.05553154473886125,
+        0.008896735883889995,
+        4.26691097962204
+      ],
+      "scale": [
+        6.305850105749913,
+        5.230202072883029,
+        3.5087465091352583
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "flag",
+      "name": "consulate_standard_-1",
+      "translation": [
+        -7.612594960617792,
+        0,
+        -4.200000014499955
+      ],
+      "scale": [
+        1.9461509795605987,
+        1.9461509795605987,
+        1.9461509795605987
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "hedge",
+      "name": "garden_border_-1",
+      "translation": [
+        -8.2,
+        0,
+        -2.8934771229782217
+      ],
+      "scale": [
+        5.517118608243251,
+        3.8150896361969093,
+        1.4731447362370458
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "fence",
+      "name": "garden_enclosure_-1",
+      "translation": [
+        -10.002466306979128,
+        0.01646844935567029,
+        -0.1101296257840392
+      ],
+      "scale": [
+        20.227337559658512,
+        5.827848649057753,
+        19.314513577256783
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "brick",
+      "name": "front_wall_-1",
+      "translation": [
+        -9.407901500771121,
+        8.037873358824422e-8,
+        -8.869185957434775
+      ],
+      "scale": [
+        5.507893425498299,
+        2.7291570092526833,
+        2.3255797254546757
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "flag",
+      "name": "consulate_standard_1",
+      "translation": [
+        7.612594960617792,
+        0,
+        -4.199999985500045
+      ],
+      "scale": [
+        1.9461509795605987,
+        1.9461509795605987,
+        1.9461509795605987
+      ],
+      "yawDegrees": 180
+    },
+    {
+      "source": "hedge",
+      "name": "garden_border_1",
+      "translation": [
+        8.2,
+        0,
+        -2.8934771229782217
+      ],
+      "scale": [
+        5.517118608243251,
+        3.8150896361969093,
+        1.4731447362370458
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "fence",
+      "name": "garden_enclosure_1",
+      "translation": [
+        9.997533693020872,
+        0.01646844935567029,
+        -0.1101296257840392
+      ],
+      "scale": [
+        20.227337559658512,
+        5.827848649057753,
+        19.314513577256783
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "brick",
+      "name": "front_wall_1",
+      "translation": [
+        4.192098499228878,
+        8.037873358824422e-8,
+        -8.869185957434775
+      ],
+      "scale": [
+        5.507893425498299,
+        2.7291570092526833,
+        2.3255797254546757
+      ],
+      "yawDegrees": 0
+    }
+  ],
+  "sha256": "3a84d1b89b030b7b26992b82085b71e918a025cc67dc6404b33263977862ff1a",
+  "bytes": 627112,
+  "triangles": 8682,
+  "sceneTriangles": 10202,
+  "validation": "GLB_HEADER_BUFFER_ACCESSOR_INDEX_SOURCE_SHA256_VERIFIED_VISUAL_RUNTIME_PENDING",
+  "productionVerified": false,
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "registration": "PENDING_EXISTING_CANONICAL_REVIEW"
+}

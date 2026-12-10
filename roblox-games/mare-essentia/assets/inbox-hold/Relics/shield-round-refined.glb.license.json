@@ -1,0 +1,306 @@
+{
+  "license": "CC0-1.0",
+  "author": "Kenney",
+  "source": "https://kenney.nl/assets/mini-dungeon",
+  "commercialUseAllowed": true,
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/relics/shield-round.glb",
+      "assetKey": "Relics/shield-round",
+      "license": "CC0-1.0",
+      "sha256": "35a10a80b7478a66be8bc1847b6376e09064a2745e1acf53eb031ac5ce649400",
+      "gitBlobSha1": "b1eb147391c252f31a852220ca81d384075a8a91"
+    }
+  ],
+  "sourceSha256": "6d16899b221d3a7e13e652c483923b94536340b041618aa87aaf17667cab223e",
+  "sha256": "6d16899b221d3a7e13e652c483923b94536340b041618aa87aaf17667cab223e",
+  "bytes": 27992,
+  "triangles": 160,
+  "materialCount": 2,
+  "embeddedTextures": 1,
+  "materialPartition": {
+    "revision": 1,
+    "previousRevision": "ba092506b28a53946f48353145dd02317e79411c",
+    "groups": [
+      {
+        "name": "ShieldBody",
+        "triangles": 114
+      },
+      {
+        "name": "RimAndBoss",
+        "triangles": 46
+      }
+    ],
+    "allOriginalBufferBytesPreserved": true,
+    "triangleMultisetPreserved": true,
+    "visualVerified": false
+  },
+  "modification": "기존 방패 원본을 보존하고 좌표 기반 몸체/테두리·중앙 돌출부 재질 분리. 기존 텍스처·형상·삼각면 보존. 실제 시각 및 장착 검수 대기. 기존 원형 방패 안쪽 곡면의 볼륨 보정. 기존 원본 색상 텍스처 연결 유지, 재질 반사/거칠기 및 표면 법선·접선 보정. 실제 시각 검수 미완료. 12각도 탈락 증빙 기반 재질 수정: 측면·상단 과다 밝기 및 반사 완화. 원본 내장 텍스처·메시·UV·인덱스 그대로. 실제 새 비교 미검증.",
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "nativeRuntimeVerified": false,
+  "qualityRefinement": {
+    "parentBlob": "d5bb13072b82f5d0525d5127bd68fd915057d1ba",
+    "parentRevision": "7fb79d4a9c03bc77a1688c0c6692d2e42c2bb2cf",
+    "parentSha256": "e4acbf3e388e637d15e5457635d09d002caa3873b74add4d2bc4b8a827b4049c",
+    "changedVertices": 60,
+    "triangleCountUnchanged": true,
+    "nondegenerateTriangleWindingVerified": true,
+    "outerBoundsPreserved": true,
+    "embeddedImageBytesPreserved": true,
+    "uvAndIndexBytesPreserved": true,
+    "materialsBefore": [
+      {
+        "baseColorTexture": {
+          "index": 0,
+          "extensions": {
+            "KHR_texture_transform": {
+              "texCoord": 0
+            }
+          }
+        },
+        "metallicFactor": 0.03,
+        "roughnessFactor": 0.86
+      },
+      {
+        "baseColorTexture": {
+          "index": 0,
+          "extensions": {
+            "KHR_texture_transform": {
+              "texCoord": 0
+            }
+          }
+        },
+        "metallicFactor": 0.76,
+        "roughnessFactor": 0.39
+      }
+    ],
+    "materialsAfter": [
+      {
+        "baseColorTexture": {
+          "index": 0,
+          "extensions": {
+            "KHR_texture_transform": {
+              "texCoord": 0
+            }
+          }
+        },
+        "metallicFactor": 0.03,
+        "roughnessFactor": 0.9,
+        "baseColorFactor": [
+          0.92,
+          0.85,
+          0.76,
+          1
+        ]
+      },
+      {
+        "baseColorTexture": {
+          "index": 0,
+          "extensions": {
+            "KHR_texture_transform": {
+              "texCoord": 0
+            }
+          }
+        },
+        "metallicFactor": 0.83,
+        "roughnessFactor": 0.37,
+        "baseColorFactor": [
+          1,
+          0.95,
+          0.82,
+          1
+        ]
+      }
+    ],
+    "visualVerified": false
+  },
+  "registrationRepair": {
+    "sourceRun": 47483192962,
+    "previousRevision": "30db96fb5525aa685a33fc2348b6773891b65c85",
+    "previousBlob": "027c7e6569488ee068fb4ff796ada88b7a009348",
+    "previousSha256": "eb0cec076a33e9f3ec72e1c448a992091db86a69ac5ef19c5547ab99c5fc9f93",
+    "binaryChunkSha256": "31aa7a3f8d95310abe8c81ccba1cf9d3b1e98314c32cf1022ffdb0e146a91965",
+    "binaryChunkPreserved": true,
+    "materialsBefore": [
+      {
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0,
+            "extensions": {
+              "KHR_texture_transform": {
+                "texCoord": 0
+              }
+            }
+          },
+          "metallicFactor": 0.03,
+          "roughnessFactor": 0.9,
+          "baseColorFactor": [
+            0.92,
+            0.85,
+            0.76,
+            1
+          ]
+        },
+        "doubleSided": true,
+        "name": "ShieldBody"
+      },
+      {
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0,
+            "extensions": {
+              "KHR_texture_transform": {
+                "texCoord": 0
+              }
+            }
+          },
+          "metallicFactor": 0.83,
+          "roughnessFactor": 0.37,
+          "baseColorFactor": [
+            1,
+            0.95,
+            0.82,
+            1
+          ]
+        },
+        "doubleSided": true,
+        "name": "RimAndBoss"
+      }
+    ],
+    "materialsAfter": [
+      {
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0,
+            "extensions": {
+              "KHR_texture_transform": {
+                "texCoord": 0
+              }
+            }
+          },
+          "metallicFactor": 0.03,
+          "roughnessFactor": 0.95,
+          "baseColorFactor": [
+            0.92,
+            0.85,
+            0.76,
+            1
+          ]
+        },
+        "doubleSided": true,
+        "name": "ShieldBody"
+      },
+      {
+        "pbrMetallicRoughness": {
+          "baseColorTexture": {
+            "index": 0,
+            "extensions": {
+              "KHR_texture_transform": {
+                "texCoord": 0
+              }
+            }
+          },
+          "metallicFactor": 0.62,
+          "roughnessFactor": 0.66,
+          "baseColorFactor": [
+            0.91,
+            0.86,
+            0.77,
+            1
+          ]
+        },
+        "doubleSided": true,
+        "name": "RimAndBoss"
+      }
+    ],
+    "visualVerified": false,
+    "reason": "BRIGHT_AREA_INCREASED_SIDE_LEFT_TOP"
+  },
+  "parentSourceSha256": "35a10a80b7478a66be8bc1847b6376e09064a2745e1acf53eb031ac5ce649400",
+  "producerSource": "https://kenney.nl/assets/mini-dungeon",
+  "refinementVersion": 1,
+  "registrationStatus": "HOLD_VISUAL_FIT_QA",
+  "nativeVisualQa": "UNVERIFIED",
+  "visualComparison": {
+    "sourceSha256": "35a10a80b7478a66be8bc1847b6376e09064a2745e1acf53eb031ac5ce649400",
+    "candidateSha256": "6d16899b221d3a7e13e652c483923b94536340b041618aa87aaf17667cab223e",
+    "eligible": true,
+    "meanGain": 1.2122167353855982,
+    "worstGain": -2.06189291992613,
+    "minSilhouetteIoU": 1.0,
+    "status": "NUMERIC_CANDIDATE_ONLY",
+    "reviewEvidence": {
+      "scope": "LOCAL_SOURCE_RENDER_ONLY",
+      "sourceSha256": "35a10a80b7478a66be8bc1847b6376e09064a2745e1acf53eb031ac5ce649400",
+      "candidateSha256": "6d16899b221d3a7e13e652c483923b94536340b041618aa87aaf17667cab223e",
+      "views": [
+        {
+          "view": "front",
+          "file": "compare_front.png",
+          "sha256": "5af3f6677438698ac95a3603c6e1a27c97ed28f3250bfef1f8699fc60d365e17"
+        },
+        {
+          "view": "side",
+          "file": "compare_side.png",
+          "sha256": "f90548fb23b8eec35cf2c28df5352befd94fd9582c9f9f84867d8f0d04ab6669"
+        },
+        {
+          "view": "back",
+          "file": "compare_back.png",
+          "sha256": "cd0b5205220059ab018bcaa2a1c9803ac39a333a363f33210dab4a4e70be82c9"
+        },
+        {
+          "view": "left",
+          "file": "compare_left.png",
+          "sha256": "90de0eccbc614c4c077f088e77bd8adc79e82538abc2893711c5920f3bc7e1fe"
+        },
+        {
+          "view": "frontLeft",
+          "file": "compare_frontLeft.png",
+          "sha256": "21768e59dcb71a7b3a2d7adf5705836d585045a4e290f9992c353e1883841529"
+        },
+        {
+          "view": "frontRight",
+          "file": "compare_frontRight.png",
+          "sha256": "11cca31666bc035975aa59ae825f0aab04f33191ebebe9edea2ea24259c5fa74"
+        },
+        {
+          "view": "backLeft",
+          "file": "compare_backLeft.png",
+          "sha256": "fbc5a5ad4ce7305f68fb628d54fc266e66766b276149e3f2cb326d8afef24500"
+        },
+        {
+          "view": "backRight",
+          "file": "compare_backRight.png",
+          "sha256": "b928fa13f48a0c08598b24daa2f3749dbee69be5ce67832b28559c552da8ef78"
+        },
+        {
+          "view": "top",
+          "file": "compare_top.png",
+          "sha256": "07a82ad0bcb90272109f39a767372d9781faa8a279ba30fda583bc0f16c3edd3"
+        },
+        {
+          "view": "highFront",
+          "file": "compare_highFront.png",
+          "sha256": "bf20aa985e7db0aedaf52b041c15f28081f077a20b526ecb2cb44e06ef59f958"
+        },
+        {
+          "view": "highBack",
+          "file": "compare_highBack.png",
+          "sha256": "e77296c70754b62999efe526f3368de339db3d0d5ad2460af9e0b9fc5fd1cfdc"
+        },
+        {
+          "view": "lowFront",
+          "file": "compare_lowFront.png",
+          "sha256": "08e301bc08ac041bff9870d924ea3872b8d14a39b01b5ba0e6989c5be747cf97"
+        }
+      ],
+      "sheetSha256": "9b744e5f250392719b1d9ef01b741ff3c398b986a256c25e047144a249673d15",
+      "visualQa": "UNVERIFIED",
+      "nativeVisualQa": "UNVERIFIED",
+      "folder": "shield-round-refined.glb.review"
+    }
+  }
+}

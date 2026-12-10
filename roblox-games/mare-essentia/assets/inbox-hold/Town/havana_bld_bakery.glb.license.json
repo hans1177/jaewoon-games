@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "author": "Kenney; Frakassets (Pixor); Kay Lousberg; Jaewoon Games (approved-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourcePage": "https://kenney.nl/assets/fantasy-town-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_bakery.glb",
+      "sha256": "9e1afb2680c65ecee76a0fd1e56469aa08644304ff374e1ec3548f835f851c78",
+      "gitBlobSha1": "9d05254c090d6742f767a8b6f76a1bb40f608043",
+      "assetId": "115464870612766",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Frakassets (Pixor); Kay Lousberg"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london-rustic-wood-hand-basket-source.glb",
+      "sha256": "2840730b55f82fa913ebf3a98f3748d2cc52e23d0c77ecd7846b9ce61a6dc34f",
+      "gitBlobSha1": "3e61853aaf2adacb5ab5a634c3944ac1909136ca",
+      "assetId": "79621587283223",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/rustic_wood_hand_basket/rustic_wood_hand_basket.glb",
+      "author": "The Base Mesh (Tim Steer); M3-org glTF conversion",
+      "license": "CC0-1.0",
+      "provenanceFile": "roblox-games/mare-essentia/assets/town/london-rustic-wood-hand-basket-source.glb.license.json"
+    }
+  ],
+  "modification": "Restored three original gabled roof modules over front shop only, retained uncovered rear oven/flue work court. Original oven, bread racks, loaves, counter, shutters, UV/material and mesh binary retained; adjusted original hinged door and flour sack arrangement. Exact Caribbean hip roof, veranda and historical fit remain unverified. Added a registered CC0 rustic wooden carrying basket in the flour handling area; warm nonmetallic timber tint. Source indexed geometry, UV, node transforms and all previous binary data preserved. Nine floor support samples and conservative triangle bounding box clearance verified. Empty basket, not a claim of food contents.",
+  "sha256": "21a268f21fc8cf785273a80c7d354ad2105be806a97063ab0fe4d8bc6667d675",
+  "sourceSha256": "21a268f21fc8cf785273a80c7d354ad2105be806a97063ab0fe4d8bc6667d675",
+  "sourceGitBlobSha1": "1dbb8a2fd634ceb426708953076a63c34d4a0230",
+  "bytes": 352284,
+  "sourceSizeBytes": 352284,
+  "triangles": 6352,
+  "sceneTriangles": 6352,
+  "staticBounds": {
+    "min": [
+      -5.25,
+      0,
+      -3.6690631512533196
+    ],
+    "max": [
+      5.25,
+      5.675,
+      3.6690631512533196
+    ]
+  },
+  "portId": "havana",
+  "modelRole": "bakery",
+  "stage": 2,
+  "sourceRevision": "d3baa3a751ae1bb2649cbe940130fbbb49211940",
+  "sourceUniverseId": "10775310508",
+  "requiredSubjectDetailsMissing": true,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "validation": "GLB_HEADER_FINITE_VERTEX_INDEX_BOUNDS_TRIANGLE_COUNT_SOURCE_HASH_STATIC_FLOOR_CLEARANCE_CHECKED",
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "missingRequiredDetails": [
+    "Exact Caribbean hipped roof and veranda, period fit, chimney clearance, collision, PBR, visual and mobile runtime review"
+  ],
+  "previousCandidateSha256": "1037504efacdde3daf43f1320a72766feee2030243c48bb70cc29e793d37867d"
+}

@@ -1,0 +1,632 @@
+{
+  "license": "CC0-1.0",
+  "author": "Kenney; Tim Steer / The Base Mesh; M3-org",
+  "source": "https://kenney.nl/assets/fantasy-town-kit",
+  "sourceLicense": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "derived": true,
+  "originalFiles": [
+    {
+      "name": "naval/platform-planks.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/platform-planks.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "2022ab436a1fd0594ca0a59c2f4848bcb6b15d43b922e714ffe27a4064f8d539",
+      "gitBlobSha1": "e3b7d37635d9fd7bc898a4ed87cc668ef518190f"
+    },
+    {
+      "name": "town/wall.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "98e3495726b144404fedc84dda0b40218784752f73890b8680fdecebf6b9c876",
+      "gitBlobSha1": "77df0d5a1d105bcee2b5d5f742b287da1785e82a"
+    },
+    {
+      "name": "town/wall-door.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/wall-door.glb",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "5798bc660cacc637fa428429bd3f32cc80bca64fd07ae01fd76dd17c5651fbbb",
+      "gitBlobSha1": "1cc940cfa77bf38b56386ea5b17f3c58d0767b97"
+    },
+    {
+      "name": "interior/tablecross.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/interior/tablecross.glb",
+      "originalUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "f0d83392aff5df82f6c9585cadff694643dbd30a4ff2b8bb01a00a7a161338a3",
+      "gitBlobSha1": "54b42407d0acd3c793f6e2553d4aec98944d3e6e"
+    },
+    {
+      "name": "interior/stoolbar.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/interior/stoolbar.glb",
+      "originalUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "a86167a9f92401a61fec7e509ad089ecc552d0f299743add3aeb919acb24e341",
+      "gitBlobSha1": "d068c012765129e8b634284ff53fd7770bb8bf4c"
+    },
+    {
+      "name": "town/london-scroll-01-source.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london-scroll-01-source.glb",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/scroll_01/scroll_01.glb",
+      "author": "Tim Steer / The Base Mesh; M3-org conversion",
+      "license": "CC0-1.0",
+      "sha256": "ebc42f16e475371d9942d396a0a29ec2c63816a7b73b9be704d6d3bcf5d1f432",
+      "gitBlobSha1": "65bc82b137466bab8472faab08003de30f9f4dda"
+    },
+    {
+      "name": "naval/chest.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/naval/chest.glb",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "5a1b86b70889618656d3ba01230566241eb3eb49eb79ace03bff02ca88e4da09",
+      "gitBlobSha1": "70d09c51690f878ee1959ff93623a53468b8af00"
+    },
+    {
+      "name": "interior/lampwall.glb",
+      "repositoryPath": "roblox-games/mare-essentia/assets/interior/lampwall.glb",
+      "originalUrl": "https://kenney.nl/assets/furniture-kit",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "sha256": "a9679ecd3be05731846f22ade97c37069598ca7a06dd9319f50230e63a1ea83c",
+      "gitBlobSha1": "cc2d160260a0b7ef08e611a22013043378209898"
+    }
+  ],
+  "modification": "London bank staged interior, exchange, deposit and credit counters, static original chests, enclosed vault room, stone columns. Original mesh UV and material preserved; chest animation omitted from derivative only. Coin scale, actual vault security, lighting, collision and visual review pending.",
+  "sourceRevision": "a38b0fabc53602591097f7944956b759f8062cba",
+  "facility": "bank",
+  "developmentLevel": 2,
+  "exteriorAsset": "Town/london_bank_1",
+  "roomMeters": {
+    "width": 9,
+    "depth": 6,
+    "height": 3.5
+  },
+  "entryMeters": {
+    "x": 0,
+    "z": -3
+  },
+  "instances": [
+    {
+      "source": "planks",
+      "name": "floor_-3_-1.5",
+      "translation": [
+        -3,
+        -0.107,
+        -1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_-3_-1.5",
+      "translation": [
+        -3,
+        3.5,
+        -1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_-3_1.5",
+      "translation": [
+        -3,
+        -0.107,
+        1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_-3_1.5",
+      "translation": [
+        -3,
+        3.5,
+        1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_0_-1.5",
+      "translation": [
+        0,
+        -0.107,
+        -1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_0_-1.5",
+      "translation": [
+        0,
+        3.5,
+        -1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_0_1.5",
+      "translation": [
+        0,
+        -0.107,
+        1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_0_1.5",
+      "translation": [
+        0,
+        3.5,
+        1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_3_-1.5",
+      "translation": [
+        3,
+        -0.107,
+        -1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_3_-1.5",
+      "translation": [
+        3,
+        3.5,
+        -1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "floor_3_1.5",
+      "translation": [
+        3,
+        -0.107,
+        1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "planks",
+      "name": "ceiling_3_1.5",
+      "translation": [
+        3,
+        3.5,
+        1.5
+      ],
+      "scale": [
+        1.5840507645044446,
+        0.25,
+        1.1101360506259714
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "wall",
+      "name": "front_0",
+      "translation": [
+        -3,
+        0,
+        -1.65
+      ],
+      "scale": [
+        3,
+        3.5,
+        3
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "wall",
+      "name": "rear_0",
+      "translation": [
+        -3,
+        0,
+        1.65
+      ],
+      "scale": [
+        3,
+        3.5,
+        3
+      ],
+      "yawDegrees": -90
+    },
+    {
+      "source": "door",
+      "name": "front_1",
+      "translation": [
+        -8.266365894244634e-17,
+        0,
+        -1.65
+      ],
+      "scale": [
+        3,
+        3.5,
+        3
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "wall",
+      "name": "rear_1",
+      "translation": [
+        -8.266365894244634e-17,
+        0,
+        1.65
+      ],
+      "scale": [
+        3,
+        3.5,
+        3
+      ],
+      "yawDegrees": -90
+    },
+    {
+      "source": "wall",
+      "name": "front_2",
+      "translation": [
+        3,
+        0,
+        -1.65
+      ],
+      "scale": [
+        3,
+        3.5,
+        3
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "wall",
+      "name": "rear_2",
+      "translation": [
+        3,
+        0,
+        1.65
+      ],
+      "scale": [
+        3,
+        3.5,
+        3
+      ],
+      "yawDegrees": -90
+    },
+    {
+      "source": "wall",
+      "name": "west_0",
+      "translation": [
+        -3.15,
+        0,
+        -1.4999999999999998
+      ],
+      "scale": [
+        3,
+        3.5,
+        3
+      ],
+      "yawDegrees": 180
+    },
+    {
+      "source": "wall",
+      "name": "east_0",
+      "translation": [
+        3.15,
+        0,
+        -1.5
+      ],
+      "scale": [
+        3,
+        3.5,
+        3
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "wall",
+      "name": "west_1",
+      "translation": [
+        -3.15,
+        0,
+        1.5000000000000002
+      ],
+      "scale": [
+        3,
+        3.5,
+        3
+      ],
+      "yawDegrees": 180
+    },
+    {
+      "source": "wall",
+      "name": "east_1",
+      "translation": [
+        3.15,
+        0,
+        1.5
+      ],
+      "scale": [
+        3,
+        3.5,
+        3
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "table",
+      "name": "exchange_counter",
+      "translation": [
+        2.175,
+        0,
+        0.375
+      ],
+      "scale": [
+        1.9363469102118283,
+        2.5905741579312798,
+        1.676452216606864
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "stool",
+      "name": "exchange_counter_clerk",
+      "translation": [
+        2.8,
+        0,
+        1.03
+      ],
+      "scale": [
+        1.5069318866787222,
+        1.0574712643678161,
+        1.7400550470764282
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "scroll",
+      "name": "exchange_counter_ledger",
+      "translation": [
+        3.2499999940745377,
+        0.9588608091662949,
+        -0.0021884816669905122
+      ],
+      "scale": [
+        0.3976510322525376,
+        0.3976510322525376,
+        0.3976510322525376
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "table",
+      "name": "deposit_counter",
+      "translation": [
+        -3.825,
+        0,
+        0.375
+      ],
+      "scale": [
+        1.9363469102118283,
+        2.5905741579312798,
+        1.676452216606864
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "stool",
+      "name": "deposit_counter_clerk",
+      "translation": [
+        -3.2,
+        0,
+        1.03
+      ],
+      "scale": [
+        1.5069318866787222,
+        1.0574712643678161,
+        1.7400550470764282
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "scroll",
+      "name": "deposit_counter_ledger",
+      "translation": [
+        -2.7500000059254623,
+        0.9588608091662949,
+        -0.0021884816669905122
+      ],
+      "scale": [
+        0.3976510322525376,
+        0.3976510322525376,
+        0.3976510322525376
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "chest",
+      "name": "secure_chest_0",
+      "translation": [
+        -3.499999997578692,
+        0,
+        2.1500000024309345
+      ],
+      "scale": [
+        0.5098039272884735,
+        0.5098039272884735,
+        0.5098039272884735
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "chest",
+      "name": "secure_chest_1",
+      "translation": [
+        -2.249999997578692,
+        0,
+        2.1500000024309345
+      ],
+      "scale": [
+        0.5098039272884735,
+        0.5098039272884735,
+        0.5098039272884735
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "chest",
+      "name": "secure_chest_2",
+      "translation": [
+        -0.9999999975786918,
+        0,
+        2.1500000024309345
+      ],
+      "scale": [
+        0.5098039272884735,
+        0.5098039272884735,
+        0.5098039272884735
+      ],
+      "yawDegrees": 0
+    },
+    {
+      "source": "lamp",
+      "name": "west_lamp_-1.5",
+      "translation": [
+        -3.95,
+        2.1,
+        -1.5
+      ],
+      "scale": [
+        2.4,
+        2.4,
+        2.4
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "lamp",
+      "name": "east_lamp_-1.5",
+      "translation": [
+        3.95,
+        2.1,
+        -1.5
+      ],
+      "scale": [
+        2.4,
+        2.4,
+        2.4
+      ],
+      "yawDegrees": -90
+    },
+    {
+      "source": "lamp",
+      "name": "west_lamp_1.5",
+      "translation": [
+        -3.95,
+        2.1,
+        1.5
+      ],
+      "scale": [
+        2.4,
+        2.4,
+        2.4
+      ],
+      "yawDegrees": 90
+    },
+    {
+      "source": "lamp",
+      "name": "east_lamp_1.5",
+      "translation": [
+        3.95,
+        2.1,
+        1.5
+      ],
+      "scale": [
+        2.4,
+        2.4,
+        2.4
+      ],
+      "yawDegrees": -90
+    }
+  ],
+  "sha256": "c39012cba06bdca42a1d84b43f7fc62654e5c5247359edc0e73640b4451fb3d2",
+  "bytes": 161480,
+  "triangles": 1552,
+  "sceneTriangles": 3748,
+  "validation": "GLB_HEADER_BUFFER_ACCESSOR_INDEX_SOURCE_SHA256_VERIFIED_VISUAL_RUNTIME_PENDING",
+  "productionVerified": false,
+  "registrationApproved": false,
+  "visualQualityApproved": false,
+  "actualRobloxRuntimeVerified": false,
+  "registration": "PENDING_EXISTING_CANONICAL_REVIEW"
+}

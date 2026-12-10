@@ -1,0 +1,369 @@
+{
+ "games": {
+  "fantasy-survival": {
+   "floor": 9,
+   "categories": [
+    {
+     "id": "npc",
+     "label": "NPC 복장·체형·생활감",
+     "tier": 3,
+     "max": 5,
+     "name": "역할별 포인트 색·감정 레퍼토리 확장",
+     "next": {
+      "tier": 4,
+      "name": "승인된 복장 아이템(셔츠·바지·얼굴)",
+      "blocked": true,
+      "missing": [
+       "approved-npc-outfit-items"
+      ]
+     }
+    },
+    {
+     "id": "world",
+     "label": "배경 분위기·빛·공기",
+     "tier": 5,
+     "max": 6,
+     "name": "지역별 대기 프로필 강화",
+     "next": {
+      "tier": 6,
+      "name": "승인된 풀·꽃·바위 메시 밀도 증가",
+      "blocked": true,
+      "missing": [
+       "approved-ground-cover-meshes"
+      ]
+     }
+    },
+    {
+     "id": "mobs",
+     "label": "몹 외형·모션·이펙트",
+     "tier": 4,
+     "max": 5,
+     "name": "피격·사망·종별 공격 이펙트",
+     "next": {
+      "tier": 5,
+      "name": "승인된 몹 전용 이펙트 메시",
+      "blocked": true,
+      "missing": [
+       "approved-mob-vfx-meshes"
+      ]
+     }
+    }
+   ],
+   "gaps": [
+    {
+     "category": "npc",
+     "tier": 4,
+     "tierName": "승인된 복장 아이템(셔츠·바지·얼굴)",
+     "key": "approved-npc-outfit-items",
+     "candidates": [
+      "icon_armor.png",
+      "capePrefab",
+      "roblox-games/fantasy-survival/assets/worn-cape.obj",
+      "MagicForestCape.obj",
+      "unity-games/fantasy-survival/Assets/Resources/CompanyAssets/MagicForestCape.obj",
+      "clothBones",
+      "item_armor_black",
+      "item_armor_golden"
+     ]
+    },
+    {
+     "category": "world",
+     "tier": 6,
+     "tierName": "승인된 풀·꽃·바위 메시 밀도 증가",
+     "key": "approved-ground-cover-meshes",
+     "candidates": [
+      "mushroom",
+      "assets/roblox/actors/sources/quaternius-cute/FBX/Mushroom.fbx",
+      "villageStoneWall",
+      "assets/shared/party/pillar-stone.glb",
+      "rocks",
+      "Models/GLB format/rocks-low.glb",
+      "stones",
+      "Models/GLB format/stones.glb"
+     ]
+    },
+    {
+     "category": "mobs",
+     "tier": 5,
+     "tierName": "승인된 몹 전용 이펙트 메시",
+     "key": "approved-mob-vfx-meshes",
+     "candidates": [
+      "assets/external/simple-rpg/icons-vfx-npc/fantasy-rpg-icons.zip",
+      "assets/external/simple-rpg/icons-vfx-npc/game-icons.zip",
+      "assets/external/simple-rpg/icons-vfx-npc/ui-adventure.zip",
+      "assets/external/simple-rpg/icons-vfx-npc/ui-pack.zip",
+      "assets/external/simple-rpg/icons-vfx-npc/emotes.zip",
+      "interfaceVfx",
+      "slash",
+      "spark"
+     ]
+    }
+   ],
+   "perf": {
+    "sessions": 7,
+    "fpsAvg": 38.6,
+    "fpsMin": 31
+   },
+   "frames": {
+    "checked": 31,
+    "bad": 0
+   },
+   "aesthetic": null,
+   "thumbs": [
+    {
+     "floor": "floor-001-world-t4",
+     "files": [
+      "docs/devloop/ladder/fantasy-survival/floor-001-world-t4/g00_idle-0.jpg",
+      "docs/devloop/ladder/fantasy-survival/floor-001-world-t4/g05_runA-0.jpg",
+      "docs/devloop/ladder/fantasy-survival/floor-001-world-t4/g11_idle-0.jpg",
+      "docs/devloop/ladder/fantasy-survival/floor-001-world-t4/g16_runA-0.jpg"
+     ]
+    },
+    {
+     "floor": "floor-002-world-t5",
+     "files": [
+      "docs/devloop/ladder/fantasy-survival/floor-002-world-t5/g01_idle-0.jpg",
+      "docs/devloop/ladder/fantasy-survival/floor-002-world-t5/g09_idle-0.jpg",
+      "docs/devloop/ladder/fantasy-survival/floor-002-world-t5/g14_idle-0.jpg",
+      "docs/devloop/ladder/fantasy-survival/floor-002-world-t5/g21_idle-0.jpg"
+     ]
+    }
+   ],
+   "history": [
+    {
+     "floor": 2,
+     "category": "world",
+     "tier": 5,
+     "name": "지역별 대기 프로필 강화",
+     "why": "Studio 캡처 오류 없음, 화면 25장 정상",
+     "at": "2026-11-08"
+    },
+    {
+     "floor": 1,
+     "category": "world",
+     "tier": 4,
+     "name": "떠다니는 꽃가루·반딧불 입자",
+     "why": "Studio 캡처 오류 없음, 화면 44장 정상",
+     "at": "2026-11-08"
+    },
+    {
+     "floor": 0,
+     "category": "world",
+     "tier": 3,
+     "name": "블룸·색보정 강화",
+     "why": "초기 수동 설정(오너 요청, 촬영 검증 전)",
+     "at": "2026-11-08"
+    },
+    {
+     "floor": 0,
+     "category": "npc",
+     "tier": 3,
+     "name": "역할별 포인트 색·감정 레퍼토리 확장",
+     "why": "초기 수동 설정(오너 요청, 촬영 검증 전)",
+     "at": "2026-11-08"
+    }
+   ],
+   "updated": "2026-12-03"
+  },
+  "mare-essentia": {
+   "floor": 228,
+   "categories": [
+    {
+     "id": "npc",
+     "label": "NPC 체형·복장",
+     "tier": 2,
+     "max": 4,
+     "name": "개인별 체격·머리 크기 변주",
+     "next": {
+      "tier": 3,
+      "name": "승인된 복장 아이템(셔츠·바지·얼굴)",
+      "blocked": true,
+      "missing": [
+       "approved-npc-outfit-items"
+      ]
+     }
+    },
+    {
+     "id": "world",
+     "label": "항구·바다 공기 연출",
+     "tier": 3,
+     "max": 4,
+     "name": "노출·반사 보정",
+     "next": {
+      "tier": 4,
+      "name": "승인된 항구 소품 메시 밀도 증가",
+      "blocked": true,
+      "missing": [
+       "approved-port-prop-meshes"
+      ]
+     }
+    },
+    {
+     "id": "town",
+     "label": "마을 경제 분위기",
+     "tier": 2,
+     "max": 3,
+     "name": "호황·불황 색조(경제 시뮬 연동)",
+     "next": {
+      "tier": 3,
+      "name": "승인된 건물 메시 변형(발전 단계별)",
+      "blocked": true,
+      "missing": [
+       "approved-building-meshes"
+      ]
+     }
+    },
+    {
+     "id": "goods",
+     "label": "교역품 정보",
+     "tier": 2,
+     "max": 3,
+     "name": "품귀·풍부 표시(경제 시뮬 연동)",
+     "next": {
+      "tier": 3,
+      "name": "승인된 교역품 아이콘 이미지",
+      "blocked": true,
+      "missing": [
+       "approved-goods-icons"
+      ]
+     }
+    }
+   ],
+   "gaps": [
+    {
+     "category": "npc",
+     "tier": 3,
+     "tierName": "승인된 복장 아이템(셔츠·바지·얼굴)",
+     "key": "approved-npc-outfit-items",
+     "candidates": [
+      "Interior/coatrack",
+      "roblox-games/mare-essentia/assets/interior/coatrack.glb",
+      "Interior/coatrackstanding",
+      "roblox-games/mare-essentia/assets/interior/coatrackstanding.glb",
+      "Interior/tablecloth",
+      "roblox-games/mare-essentia/assets/interior/tablecloth.glb",
+      "Interior/tablecrosscloth",
+      "roblox-games/mare-essentia/assets/interior/tablecrosscloth.glb"
+     ]
+    },
+    {
+     "category": "world",
+     "tier": 4,
+     "tierName": "승인된 항구 소품 메시 밀도 증가",
+     "key": "approved-port-prop-meshes",
+     "candidates": [
+      "Naval/barrel",
+      "roblox-games/mare-essentia/assets/naval/barrel.glb",
+      "Naval/cargo-pile-a",
+      "roblox-games/mare-essentia/assets/naval/cargo-pile-a.glb",
+      "Naval/cargo-pile-b",
+      "roblox-games/mare-essentia/assets/naval/cargo-pile-b.glb",
+      "Naval/crate-bottles",
+      "roblox-games/mare-essentia/assets/naval/crate-bottles.glb"
+     ]
+    },
+    {
+     "category": "town",
+     "tier": 3,
+     "tierName": "승인된 건물 메시 변형(발전 단계별)",
+     "key": "approved-building-meshes",
+     "candidates": [
+      "Naval/tower-complete-large",
+      "roblox-games/mare-essentia/assets/naval/tower-complete-large.glb",
+      "Naval/tower-complete-small",
+      "roblox-games/mare-essentia/assets/naval/tower-complete-small.glb",
+      "Naval/tower-roof",
+      "roblox-games/mare-essentia/assets/naval/tower-roof.glb",
+      "Naval/tower-watch",
+      "roblox-games/mare-essentia/assets/naval/tower-watch.glb"
+     ]
+    },
+    {
+     "category": "goods",
+     "tier": 3,
+     "tierName": "승인된 교역품 아이콘 이미지",
+     "key": "approved-goods-icons",
+     "candidates": [
+      "roblox-games/mare-essentia/assets/icons/battle.png",
+      "roblox-games/mare-essentia/assets/icons/codex.png",
+      "roblox-games/mare-essentia/assets/icons/explore.png",
+      "roblox-games/mare-essentia/assets/icons/harbor.png",
+      "roblox-games/mare-essentia/assets/icons/map.png",
+      "roblox-games/mare-essentia/assets/icons/quest.png",
+      "roblox-games/mare-essentia/assets/icons/route.png",
+      "roblox-games/mare-essentia/assets/icons/status.png"
+     ]
+    }
+   ],
+   "perf": null,
+   "frames": {
+    "checked": 0,
+    "bad": 0
+   },
+   "aesthetic": null,
+   "thumbs": [
+    {
+     "floor": "floor-189-town-t2",
+     "files": [
+      "docs/devloop/ladder/mare-essentia/floor-189-town-t2/zoo_cat_0-0.jpg",
+      "docs/devloop/ladder/mare-essentia/floor-189-town-t2/zoo_cow_0-0.jpg",
+      "docs/devloop/ladder/mare-essentia/floor-189-town-t2/zoo_horse_0-0.jpg",
+      "docs/devloop/ladder/mare-essentia/floor-189-town-t2/zoo_sheep_0-0.jpg"
+     ]
+    },
+    {
+     "floor": "floor-190-goods-t2",
+     "files": [
+      "docs/devloop/ladder/mare-essentia/floor-190-goods-t2/zoo_cat_0-0.jpg",
+      "docs/devloop/ladder/mare-essentia/floor-190-goods-t2/zoo_cow_0-0.jpg",
+      "docs/devloop/ladder/mare-essentia/floor-190-goods-t2/zoo_horse_0-0.jpg",
+      "docs/devloop/ladder/mare-essentia/floor-190-goods-t2/zoo_sheep_0-0.jpg"
+     ]
+    }
+   ],
+   "history": [
+    {
+     "floor": 190,
+     "category": "goods",
+     "tier": 2,
+     "name": "품귀·풍부 표시(경제 시뮬 연동)",
+     "why": "Studio 캡처 오류 없음, 화면 24장 정상",
+     "at": "2026-11-15"
+    },
+    {
+     "floor": 189,
+     "category": "town",
+     "tier": 2,
+     "name": "호황·불황 색조(경제 시뮬 연동)",
+     "why": "Studio 캡처 오류 없음, 화면 24장 정상",
+     "at": "2026-11-15"
+    },
+    {
+     "floor": 3,
+     "category": "world",
+     "tier": 3,
+     "name": "노출·반사 보정",
+     "why": "Studio 캡처 오류 없음, 화면 27장 정상",
+     "at": "2026-11-09"
+    },
+    {
+     "floor": 2,
+     "category": "world",
+     "tier": 2,
+     "name": "떠다니는 물보라·꽃가루 입자",
+     "why": "Studio 캡처 오류 없음, 화면 19장 정상",
+     "at": "2026-11-09"
+    },
+    {
+     "floor": 1,
+     "category": "npc",
+     "tier": 2,
+     "name": "개인별 체격·머리 크기 변주",
+     "why": "Studio 캡처 오류 없음, 화면 2장 정상",
+     "at": "2026-11-08"
+    }
+   ],
+   "updated": "2026-12-03"
+  }
+ }
+}

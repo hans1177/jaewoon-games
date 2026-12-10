@@ -1,0 +1,32 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "hans1177 (owner)",
+  "source": "dropbox:/Vibe2Transfer/inbox/People/outfit_brick_vest_male.glb",
+  "sha256": "3a1270eddd707faf5e419e09db4ac1986132bedcbad6a2b38f8231d91f5d421b",
+  "note": "오너 드롭박스 자동 인입(dropbox_inbox.py) — 자동 검사 통과",
+  "dropboxOriginalProof": {
+    "license": "PROJECT_ORIGINAL_ART",
+    "source": "owner-directed-original-resident-appearance",
+    "author": "ChatGPT",
+    "tool": "Direct garment mesh authoring with Python, NumPy, trimesh and Pillow",
+    "date": "2026-12-01",
+    "ownerDirective": "2026-11-30",
+    "projectOriginal": true,
+    "sourceSha256": "3a1270eddd707faf5e419e09db4ac1986132bedcbad6a2b38f8231d91f5d421b",
+    "sourceGitBlobSha1": "52a7646b378e59535994d8fe54981503f97978d8",
+    "bytes": 1623316,
+    "triangles": 4168,
+    "reviewStatus": "HOLD_PENDING_VISUAL_AND_R15_QA",
+    "localChecks": {
+      "glbRoundTrip": "PASS",
+      "finiteVertices": "PASS",
+      "nondegenerateTriangles": "PASS",
+      "uvAnd512ColorTexture": "PASS",
+      "normalAndRoughnessMetallicTextures": "PASS",
+      "actualStudioR15Fit": "UNVERIFIED",
+      "historicalFit": "UNVERIFIED",
+      "visualQualityApproval": "UNVERIFIED"
+    },
+    "note": "Original Dutch/Flemish upper-torso garment. Lower garments, sleeves and headwear are separate slots. Actual R15 fit and visual QA pending."
+  }
+}

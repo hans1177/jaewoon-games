@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "author": "Kenney; Quaternius; Frakassets (Pixor); Jaewoon Games (approved-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/nature-kit",
+  "sourcePage": "https://kenney.nl/assets/nature-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_garden.glb",
+      "sha256": "e2e5569888ab9d116f175fbac5d0929e051f534d33b701491106cb66dfbf01cb",
+      "gitBlobSha1": "18f005aff4dd08b53ecf98dc7d4d7f8ffaf76db5",
+      "assetId": "137935569890284",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Quaternius; Frakassets (Pixor); Jaewoon Games"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/crops-cornstagec.glb",
+      "sha256": "deb8b4b74247fd8dc8834cf0a954c818c76c5da9564b244a6354ec4ab65da059",
+      "gitBlobSha1": "3cc31d597809d0ff3b5a6a24d27fb3c52d44c862",
+      "assetId": "117620270455621",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/crop-pumpkin.glb",
+      "sha256": "5b4878c5996033629419c26ac32153ce8ac06bbbdac98e4fa8a5cbab98f78077",
+      "gitBlobSha1": "a46474f05b2dc62f9c41573219c3db8f8f0aecb3",
+      "assetId": "109454070343111",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    }
+  ],
+  "modification": "Adapted approved garden scene: replaced ten carrot and ten turnip instances with ten maize and ten pumpkin instances; widened central access; adjusted fence spacing; restored the original registered scarecrow mesh components embedded in the approved garden source. No original binary mesh or material changes. Crop spacing, local historical fit and visual QA pending.",
+  "sha256": "55bf49c52e100ccb602607bed2df7bb830fbc75c8b815c18736be312b35d9a9e",
+  "sourceSha256": "55bf49c52e100ccb602607bed2df7bb830fbc75c8b815c18736be312b35d9a9e",
+  "sourceGitBlobSha1": "3f6d0fe630a34af7419479fcdfaa52f3f3adc764",
+  "bytes": 110148,
+  "sourceSizeBytes": 110148,
+  "triangles": 5390,
+  "sceneTriangles": 5390,
+  "staticBounds": {
+    "min": [
+      -4.148625266261563,
+      0,
+      -3.719853179001144
+    ],
+    "max": [
+      4.148625266261563,
+      1.9495475848019124,
+      3.719853179001144
+    ]
+  },
+  "portId": "havana",
+  "modelRole": "garden",
+  "stage": 1,
+  "sourceRevision": "70a8f076aaa63426333b939c5fbfb664255afe78",
+  "sourceUniverseId": "10775310508",
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "validation": "GLB_HEADER_FINITE_VERTEX_INDEX_BOUNDS_TRIANGLE_COUNT_SOURCE_HASH_CHECKED",
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "missingRequiredDetails": [
+    "Visual crop spacing, fence connections, Caribbean historical fit, PBR, collision and mobile runtime review"
+  ]
+}

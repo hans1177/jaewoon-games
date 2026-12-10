@@ -1,0 +1,42 @@
+{
+  "license": "PROJECT_ORIGINAL_ART",
+  "author": "hans1177 (owner)",
+  "source": "dropbox:/Vibe2Transfer/inbox/People/hair_ottoman_male.glb",
+  "sha256": "1dc25eb3fd6c7b8fdfc9585b45763b84374a0d934ed3fdbed608771158f19ae3",
+  "note": "오너 드롭박스 자동 인입(dropbox_inbox.py) — 자동 검사 통과",
+  "dropboxOriginalProof": {
+    "license": "PROJECT_ORIGINAL_ART",
+    "source": "owner-directed-original-resident-appearance",
+    "author": "ChatGPT",
+    "tool": "Original GLB direct material separation and neutral strand texture reauthoring; Python trimesh Pillow",
+    "date": "2026-12-01",
+    "ownerDirective": "2026-11-30",
+    "projectOriginal": true,
+    "sourceSha256": "1dc25eb3fd6c7b8fdfc9585b45763b84374a0d934ed3fdbed608771158f19ae3",
+    "sourceGitBlobSha1": "8d556a907633537d68ec31bcd2b3a385c370af11",
+    "bytes": 3171600,
+    "triangles": 1120,
+    "reviewStatus": "HOLD_PENDING_VISUAL_AND_R15_QA",
+    "localChecks": {
+      "glbRoundTrip": "PASS",
+      "finiteVertices": "PASS",
+      "nondegenerateTriangles": "PASS",
+      "uvAnd1024ColorTexture": "PASS",
+      "normalAndRoughnessMetallicTextures": "PASS",
+      "actualStudioR15Fit": "UNVERIFIED",
+      "historicalFit": "UNVERIFIED",
+      "visualQualityApproval": "UNVERIFIED",
+      "geometryPreserved": "PASS",
+      "fiberTrimSeparation": "PASS",
+      "neutralHairColorMap": "PASS",
+      "uvPreserved": "PASS",
+      "originalNormalRoughnessPreserved": "PASS",
+      "originalTrimColorPreserved": "PASS"
+    },
+    "note": "Close cropped dark hair beneath turban; beard and turban remain separate existing slots. Native fit and visual review pending.",
+    "parentSourceSha256": "754e1fd310675bcf35c0bbc38acb8629afd96177b96de0befd273176266e7401",
+    "parentSourceGitBlobSha1": "d93733c4e33f108f2d0c99b5ac09d1f9e0fba1f9",
+    "derived": true,
+    "modification": "Preserved geometry and UV; neutral bright hair-fiber base color; separate fixed-color trim; original normal and roughness maps retained"
+  }
+}

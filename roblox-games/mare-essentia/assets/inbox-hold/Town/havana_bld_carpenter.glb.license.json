@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "author": "Quaternius; Kenney; Jaewoon Games (approved-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://quaternius.com/packs/medievalvillage.html",
+  "sourcePage": "https://quaternius.com/packs/medievalvillage.html",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_bld_carpenter.glb",
+      "sha256": "48542397a1340b112055f8d9c872b815b1e4e35229a815d096b6601ff0e0d392",
+      "gitBlobSha1": "dc7482f016e783736d12ae72a7a52291dcafe960",
+      "assetId": "139844108327104",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "license": "CC0-1.0",
+      "author": "Quaternius; Jaewoon Games (assembly)"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/terrain/log-stack.glb",
+      "sha256": "90eaae4a01ba1f25c2f0c6d83087e4a7a8fac684f2452615245333968d118d68",
+      "gitBlobSha1": "997aa44a860b39598f19f21b2515671341dd4f99",
+      "assetId": "77390255213983",
+      "originalUrl": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london-saw-horse-source.glb",
+      "sha256": "6f1f5b63244038ef769c8582f5eef1544cc0bd204e18718fc1e532505d5d4e88",
+      "gitBlobSha1": "1328ce415b6b6ad9b572ac6f94e2028bd3593a79",
+      "assetId": "89359324537251",
+      "originalUrl": "https://raw.githubusercontent.com/M3-org/base-meshes/2b944200d24c8a7caf698257a3047619d3ab9268/models/saw_horse/saw_horse.glb",
+      "author": "Tim Steer / The Base Mesh; glTF conversion M3-org",
+      "license": "CC0-1.0",
+      "provenanceFile": "roblox-games/mare-essentia/assets/town/london-saw-horse-source.glb.license.json"
+    }
+  ],
+  "modification": "Reproportioned the existing sawmill and separated its covered side workspace; added two actual log stacks behind the shop, corrected derived wood metallic factor to zero, centered on the ground. Source mesh, UV and other material data preserved. Exact Caribbean architecture not verified. Sawhorse and local shutters remain missing. Added registered CC0 saw horse below the existing side canopy, with warm nonmetallic wood tint. Source node transforms, original indexed geometry and UV retained; aligned to ground and checked conservative triangle bounding box clearance.",
+  "sha256": "759f6bef2fd6ff1a0572ae4c9ccc0742d90dab52a7b33f458cfe29b88e327947",
+  "sourceSha256": "759f6bef2fd6ff1a0572ae4c9ccc0742d90dab52a7b33f458cfe29b88e327947",
+  "sourceGitBlobSha1": "f283f2f2162bf73314b4cbdeb8f099540a08ccc2",
+  "bytes": 381388,
+  "sourceSizeBytes": 381388,
+  "triangles": 5549,
+  "sceneTriangles": 5549,
+  "staticBounds": {
+    "min": [
+      -6.768809643015266,
+      0,
+      -4.810903137330464
+    ],
+    "max": [
+      6.768809643015266,
+      6.30341056653465,
+      4.810903137330464
+    ]
+  },
+  "portId": "havana",
+  "modelRole": "carpenter",
+  "stage": 2,
+  "sourceRevision": "88853664e62ac98d5c5f9a0251e8158f8cf2183c",
+  "sourceUniverseId": "10775310508",
+  "requiredSubjectDetailsMissing": true,
+  "missingRequiredDetails": [
+    "Caribbean hipped roof, local veranda/shutters, period fit; PBR, visual/collision and mobile runtime"
+  ],
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "validation": "GLB_HEADER_FINITE_VERTEX_INDEX_BOUNDS_TRIANGLE_COUNT_SOURCE_HASH_STATIC_CLEARANCE_CHECKED",
+  "visualQualityApproved": false,
+  "historicalFitVerified": false,
+  "actualRobloxRuntimeVerified": false,
+  "gameBindingApproved": false,
+  "previousCandidateSha256": "402fa4233b846fcead8b59b602f0894921fed5f7aec8d73a3bf33109f90fe048"
+}

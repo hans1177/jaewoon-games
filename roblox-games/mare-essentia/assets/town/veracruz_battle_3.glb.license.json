@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "author": "Kenney; Quaternius; Jaewoon Games (registered-source adaptation)",
+  "license": "CC0-1.0",
+  "commercialUseAllowed": true,
+  "assetType": "Model",
+  "source": "https://kenney.nl/assets/pirate-kit",
+  "derived": true,
+  "originalFiles": [
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_fort_wall.glb",
+      "sha256": "67d31c5556b4f32e4d4ec115155ce1d413d3c498f06f52b6ec0fc94467a2ccb5",
+      "gitBlobSha1": "311113764f78a53796e23f25e0f0cde0536d8f3e",
+      "assetId": "114770512088300",
+      "originalUrl": "https://kenney.nl/assets/castle-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Quaternius; Jaewoon Games"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/veracruz_bld_school.glb",
+      "sha256": "0cce6b090977e3c510076439edc45703490cdef7e517735a8f20e8377e6adcc0",
+      "gitBlobSha1": "bbbe751656db10dec57287e4c2ec2d4fcaccf887",
+      "assetId": "107525386782263",
+      "originalUrl": "https://kenney.nl/assets/fantasy-town-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney; Quaternius; Jaewoon Games"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_battle_1.glb",
+      "sha256": "bba7a08aec9cf6874e76c7ec9bde08ed7425a52e55173e3a77290e57f2720e87",
+      "gitBlobSha1": "07a0a6336dbefad007580b25f0c5cab2751ff4d8",
+      "assetId": "101150304665231",
+      "originalUrl": "https://kenney.nl/assets/pirate-kit",
+      "license": "CC0-1.0",
+      "author": "Kenney"
+    },
+    {
+      "repositoryPath": "roblox-games/mare-essentia/assets/town/london_scholar_1.glb",
+      "sha256": "cadbe5ff7a3269e76d8f2042a8541cccd13e6d4918f0ad311f0bd9ef47eaa369",
+      "gitBlobSha1": "48d48c83fb9d4786e324ba06e0bf27eeea64101c",
+      "assetId": "80241691845534",
+      "originalUrl": "https://quaternius.com/packs/medievalvillage.html",
+      "license": "CC0-1.0",
+      "author": "Quaternius; Kenney"
+    }
+  ],
+  "modification": "Existing colonial bastion and gateway with purely decorative period cannon meshes, rear command hall, flag and two briefing tables. Original meshes, UVs, materials and textures preserved. No gameplay or weapon implementation. Actual site fit and entry unverified.",
+  "sha256": "40815b3d41d0d4c0131f36ad3eaf90a843663289c11d7812c32e4ebe6e2c37cd",
+  "bytes": 1568160,
+  "triangles": 8704,
+  "portId": "veracruz",
+  "modelRole": "battle_3",
+  "stage": 5,
+  "missingRequiredDetails": [
+    "Weapon rack, training dummy, fleet model, dedicated map and card table",
+    "Pictogram and oil lantern/night lighting",
+    "Flag nationality, entry, stairs and site fit",
+    "Native collision, PBR, visual and mobile QA"
+  ],
+  "historicalReplicaClaim": false,
+  "registrationStatus": "DERIVED_PENDING_VISUAL_REVIEW",
+  "nativeVisualQa": "UNVERIFIED",
+  "sourceSha256": "40815b3d41d0d4c0131f36ad3eaf90a843663289c11d7812c32e4ebe6e2c37cd",
+  "sourceSizeBytes": 1568160,
+  "sourceGitBlobSha1": "9eb9bd81ddea74bd889695a05fc7e662acf85034",
+  "sourcePage": "https://kenney.nl/assets/pirate-kit",
+  "reviewedSha256": "40815b3d41d0d4c0131f36ad3eaf90a843663289c11d7812c32e4ebe6e2c37cd",
+  "visualQualityApproved": true,
+  "historicalFitVerified": true,
+  "sourceVisualContentReview": {
+    "reviewScope": "SOURCE_REGISTRATION_ONLY",
+    "method": "VIBE_AGENT_VISUAL_REVIEW",
+    "reviewer": "vibe",
+    "provider": "local:qwen3-vl:2b-instruct",
+    "derivedPortModel": true,
+    "targetAssetKey": "Town/veracruz_battle_3",
+    "sourceSha256": "40815b3d41d0d4c0131f36ad3eaf90a843663289c11d7812c32e4ebe6e2c37cd",
+    "sourceRevision": "d3bd55ce302a42055096b38b43d9902f772b8351",
+    "sourceProofSha256": "3ae1458174e319174e5161848930d6d9ba6bceaaf972be8b707e9c99aa5e35a4",
+    "portBriefPath": "roblox-games/mare-essentia/docs/ports/veracruz.md",
+    "portBriefSha256": "074a659ad8f86d0af47052b59f21974a5999245cc0622892dd89c1cecac6ec8b",
+    "subjectMatch": true,
+    "contentSafe": true,
+    "silhouetteClear": true,
+    "visualQuality": true,
+    "historicalFit": true,
+    "uncertain": false,
+    "frameSha256": [
+      "bc1a32bc28e7036dcfccf6269b3263722007279e167f78f3c8dc0ad121f496cf",
+      "2d649d6f1aa796dafda0f248d103169301cd8e5bc0fe7ef1868e467f1169bd4c",
+      "87d6b161d2828866eef64776047ef62e52b07b5d9a762e37c72dfe4051418c0a"
+    ],
+    "responseSha256": "bc9346626e2b695fccbceee09d4bf0c77b5815ff5be75d5ea8467c29898884eb",
+    "registrationApproved": true,
+    "nativeRuntimeVerified": false
+  }
+}
