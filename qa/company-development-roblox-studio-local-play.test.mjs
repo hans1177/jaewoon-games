@@ -3770,6 +3770,21 @@ test('Studio watchdog retries only the latest exact first infrastructure failure
   assert.ok(section.indexOf('current_head=')<section.indexOf('gh run rerun'));
 });
 
+test('Studio queue recognizes exact script-qualified ordinary captures without matching candidate or batch titles',()=>{
+  const source=fs.readFileSync('.github/workflows/studio-autoqa.yml','utf8');
+  const predicate=source.match(/\("Devloop Studio Capture · " \+ \$game \+ " · " \+ \.head_sha\) as \$prefix \|\s+\(\.display_title \/\/ ""\) as \$title \|\s+select\(\$title == \$prefix[^\n]+\)/);
+  assert.ok(predicate,'actual queue selector');
+  const sha='a'.repeat(40),prefix='Devloop Studio Capture · mare-essentia · '+sha;
+  const script='roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json';
+  const titles=[prefix,prefix+' · '+script,prefix+' · '+script.replace('qa-click','villagers'),prefix+' · candidate',prefix+' · 1',prefix+' · '+script+' · batch',prefix+' · '+script.replace('mare-qa-click','other'),prefix.replace(sha,'candidate')+' · '+script,'Devloop Studio Capture · common-motion · WALK'];
+  const result=spawnSync('jq',['-c','--arg','game','mare-essentia','[.[] | '+predicate[0]+' | .display_title]'],{input:JSON.stringify(titles.map(display_title=>({head_sha:sha,display_title}))),encoding:'utf8'});
+  if(result.error?.code==='ENOENT')return;
+  assert.equal(result.status,0,result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout),titles.slice(0,3));
+  assert.equal(source.split('as $prefix |').length-1,3);
+  assert.ok(source.includes('index($0,title " · ") == 1'));
+});
+
 test('Studio Auto QA dispatches only Mare and cancels older Forest-only captures',()=>{
   const workflow=fs.readFileSync('.github/workflows/studio-autoqa.yml','utf8');
   assert.ok(workflow.includes('name: Studio Auto QA'));
@@ -5233,7 +5248,11 @@ test('Studio freshness excludes only non-runtime intake and dashboard paths',()=
   assert.deepEqual(exclusions,[
     ':(exclude)roblox-games/mare-essentia/assets-wanted.json',
     ':(exclude)roblox-games/mare-essentia/assets/inbox-hold/',
-    ':(exclude)vibe-ladder-status.json'
+    ':(exclude)vibe-ladder-status.json',
+    ':(exclude)tools/devloop/merge_train.py',
+    ':(exclude).github/workflows/company-roblox-source-drift-sync.yml',
+    ':(exclude)qa/company-roblox-source-drift-sync.test.mjs',
+    ':(exclude)qa/vibe-brain.test.mjs'
   ]);
   assert.ok(source.includes('!/roblox-games/mare-essentia/assets/inbox-hold/'));
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'studio-freshness-'));
@@ -5247,6 +5266,14 @@ test('Studio freshness excludes only non-runtime intake and dashboard paths',()=
       ['roblox-games/mare-essentia/assets/inbox-hold/Town/model.glb',0],
       ['roblox-games/mare-essentia/assets/inbox-hold/Town/model.glb.license.json',0],
       ['vibe-ladder-status.json',0],
+      ['tools/devloop/merge_train.py',0],
+      ['.github/workflows/company-roblox-source-drift-sync.yml',0],
+      ['qa/company-roblox-source-drift-sync.test.mjs',0],
+      ['qa/vibe-brain.test.mjs',0],
+      ['tools/company-development-roblox-studio-local-play.mjs',1],
+      ['roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json',1],
+      ['company-learning/security-immune-system.json',1],
+      ['tools/company-roblox-source-drift-sync.mjs',1],
       ['roblox-games/mare-essentia/assets-registered.json',1],
       ['roblox-games/mare-essentia/approved-assets.json',1],
       ['roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau',1],

@@ -673,7 +673,8 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or $sourceSha -cnotmatch '^[a-f0-9]{40}$') { throw 'STUDIO_CHECKOUT_SHA_UNVERIFIED' }
           # [최신 메인] 후보·공용 모션의 고정 소스는 기존 검증을 유지하고 일반 게임 촬영만 최신 main과 대조한다.
           $checkMainFreshness = ([string]$env:STUDIO_CANDIDATE_REF) -eq '' -and -not $env:STUDIO_MOTION_ATOM
-          # [정본 비교] 등록 대기 목록·촬영 체크아웃에서 제외된 미등록 원본 보관함·웹 현황표만 비런타임으로 비교한다. 등록표·게임 소스·중앙정책은 계속 차단한다.
+          # [정본 비교] 등록 대기 목록·미등록 원본·웹 현황표 및 실제 촬영에 사용하지 않는 배포 호출/회귀 파일만 제외한다.
+          # 일반 촬영의 결과와 체크아웃 SHA는 유지한다. 등록표·게임 소스·중앙정책·촬영 명령·실행기 변경은 계속 차단한다.
           function Get-StudioSourceFreshness([string]$expected, [string]$current) {
             if ($expected -cnotmatch '^[a-f0-9]{40}$' -or $current -cnotmatch '^[a-f0-9]{40}$') { return 'UNVERIFIED' }
             if ($expected -ceq $current) { return 'CURRENT' }
@@ -687,7 +688,7 @@ jobs:
               $fetchExit = $LASTEXITCODE
             } finally { $ErrorActionPreference = $previousPreference }
             if ($fetchExit -ne 0) { return 'UNVERIFIED' }
-            & git -C main diff --quiet $expected $current -- . ':(exclude)roblox-games/mare-essentia/assets-wanted.json' ':(exclude)roblox-games/mare-essentia/assets/inbox-hold/' ':(exclude)vibe-ladder-status.json'
+            & git -C main diff --quiet $expected $current -- . ':(exclude)roblox-games/mare-essentia/assets-wanted.json' ':(exclude)roblox-games/mare-essentia/assets/inbox-hold/' ':(exclude)vibe-ladder-status.json' ':(exclude)tools/devloop/merge_train.py' ':(exclude).github/workflows/company-roblox-source-drift-sync.yml' ':(exclude)qa/company-roblox-source-drift-sync.test.mjs' ':(exclude)qa/vibe-brain.test.mjs'
             $diffExit = $LASTEXITCODE
             if ($diffExit -eq 0) { return 'CURRENT' }
             if ($diffExit -eq 1) { return 'STALE' }
