@@ -13444,6 +13444,7 @@ function H.rewardCardImage(card)
 	if approved then return approved.image end
 	-- 승인 대기 유럽 카드는 서버 이미지나 다른 화면의 원화로 우회하지 않는다.
 	if string.match(cardId, "^eu_%d%d$") then return "" end
+	if card.gainType == "combat" then return "" end
 	if type(card.image) == "string" and card.image ~= "" then return card.image end
 	if type(card.stageArt) == "string" and AssetIds[card.stageArt] then return "rbxassetid://" .. tostring(AssetIds[card.stageArt]) end
 	return ""
@@ -13471,6 +13472,9 @@ function H.showCardGain(card, moreCount)
 	local center = UDim2.fromScale(0.5, 0.46)
 	local reducedMotion = game:GetService("GuiService").ReducedMotionEnabled
 	local artImage = H.rewardCardImage(card)
+	local theme = require(Shared:WaitForChild("CardTheme"))
+	local combatRegion = if isCombat and type(card.id) == "string"
+		then require(Shared:WaitForChild("BoardingCards")).cardRegionPrefix(card.id) else nil
 
 	-- [지상전 시야] 실촬영 47062908906: 단일 카드/광륜이 목표와 캐릭터를 가렸다.
 	-- 전투에서는 상단 알림만 표시한다. 카드 지급·저장·대기열과 일반 화면 연출은 유지한다.
@@ -13613,6 +13617,16 @@ function H.showCardGain(card, moreCount)
 	art.ScaleType = Enum.ScaleType.Fit
 	art.ZIndex = 9
 	art.Parent = frame
+	local frameId = theme.frameId(AssetIds, combatRegion, card.rarity, card.isHero, card.isSpecial)
+	if frameId then
+		local frameArt = Instance.new("ImageLabel")
+		frameArt.Name = "CardGainFrameArtwork"
+		frameArt.Size = UDim2.fromScale(1, 1)
+		frameArt.BackgroundTransparency = 1
+		frameArt.Image = "rbxassetid://" .. tostring(frameId)
+		frameArt.ZIndex = 9
+		frameArt.Parent = frame
+	end
 	if artImage == "" then
 		local missing = Instance.new("TextLabel")
 		missing.Name = "ArtworkPending"
@@ -13681,7 +13695,7 @@ function H.showCardGain(card, moreCount)
 	sealGradient.Rotation = 35
 	sealGradient.Parent = seal
 	-- 기존 승인 뒷면 원화를 실제 양면 회전에 재사용한다(없으면 기존 봉인 문장 유지).
-	local backId = AssetIds["CardArt/battle_card_back"]
+	local backId = theme.backId(AssetIds, combatRegion)
 	local backArt: ImageLabel? = nil
 	if backId then
 		backArt = Instance.new("ImageLabel")

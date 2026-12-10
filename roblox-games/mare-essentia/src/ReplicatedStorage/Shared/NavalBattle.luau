@@ -11,7 +11,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local MOBILE_VFX = game:GetService("UserInputService").TouchEnabled
 local AssetIds = require(script.Parent:WaitForChild("AssetIds"))
 local MobileUI = require(script.Parent:WaitForChild("MobileUI"))
-local CardArt = require(script.Parent:WaitForChild("CardArt")).Art
+local CardArtModule = require(script.Parent:WaitForChild("CardArt"))
+local CardArt = CardArtModule.Art
 local Pose = require(script.Parent:WaitForChild("Pose"))
 local Sfx = require(script.Parent:WaitForChild("Sfx"))
 local CardTheme = require(script.Parent:WaitForChild("CardTheme"))
@@ -102,9 +103,6 @@ local CARD_DECK = {
 	sa = { ko = "남·동남아", en = "South & Southeast Asia", color = Color3.fromRGB(109, 180, 144) },
 	lo = { ko = "전설", en = "Legends", color = Color3.fromRGB(169, 139, 208) },
 }
-
--- [지역 카드 프레임] 원화 ID만 조회하고 카드 능력·저장 데이터는 그대로 유지.
-local REGION_FRAME = CardTheme.regionFrames
 
 -- 지도자 얼굴: 등록·업로드된 인물 초상만 연결한다 (없는 지도자는 이름 글자)
 local LEADER_FACE = { napoleon = "Portraits/person_napoleon", elizabeth = "Portraits/person_elizabeth1" }
@@ -2847,7 +2845,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		-- [카드배틀 모바일] 전투 계산은 그대로 두고 표시 구역만 화면 폭에 맞춘다.
 		local portraitCardRatio = 7 / 10 -- [카드배틀 카드] 세로 7:10 표준
 		local boardCardWidth = math.round(battleViewport.X * 0.065)
-		local handCardWidth = math.round(battleViewport.X * 0.08)
+		local handCardWidth = if opts.cardOnly then math.max(80, math.round(battleViewport.X * 0.092)) else math.round(battleViewport.X * 0.08)
 		local boardPowerTextSize = math.max(11, math.round(battleViewport.Y * 0.033))
 		local handPowerTextSize = math.max(12, math.round(battleViewport.Y * 0.040))
 		local compactCards = opts.cardOnly and (battleViewport.X < 720 or battleViewport.X < battleViewport.Y or battleViewport.Y < 480)
@@ -3083,8 +3081,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		panel.BorderSizePixel = 0
 		panel.Parent = g
 		frameEdge(panel, brass, 6)
-		local battleBack = opts.cardOnly and AssetIds["CardArt/ui_card_back_decks"]
-		local function sidePlate(y, color)
+		local function sidePlate(y, color, side)
+			local battleBack = opts.cardOnly and CardTheme.backId(AssetIds, m.faction and m.faction[side], true)
 			local plate = Instance.new("Frame")
 			plate.Position = if compactCards then UDim2.fromScale(0.04, if y < 0.5 then 0.012 else 0.508) else UDim2.fromScale(0.05, y)
 			plate.Size = if compactCards then UDim2.fromScale(0.92, 0.48) else UDim2.fromScale(0.9, 0.4)
@@ -3228,8 +3226,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 			return { who = who, total = total, gems = gems, plate = plate, leader = leader, deck = deckCount, deckSheets = pileSheets, score = score, passed = passMark }
 		end
-		local foePlate = sidePlate(0.02, if opts.cardOnly then CardTheme.rival else Color3.fromRGB(88, 58, 50))
-		local mePlate = sidePlate(0.58, if opts.cardOnly then CardTheme.allied else Color3.fromRGB(58, 74, 62))
+		local foePlate = sidePlate(0.02, if opts.cardOnly then CardTheme.rival else Color3.fromRGB(88, 58, 50), "foe")
+		local mePlate = sidePlate(0.58, if opts.cardOnly then CardTheme.allied else Color3.fromRGB(58, 74, 62), "me")
 		local weatherTag = label(panel, "", 13, Color3.fromRGB(192, 212, 239), true)
 		weatherTag.Position = UDim2.fromScale(0.04, 0.435)
 		weatherTag.Size = UDim2.fromScale(0.92, 0.13)
@@ -3297,10 +3295,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		-- [손패 받침대] 카드 아이콘·터치 확대 기능은 기존 ScrollingFrame에서 처리한다.
 		local handTray = Instance.new("Frame")
 		handTray.Name = "NavalCardHandTray"
-		handTray.Position = if compactCards then UDim2.fromScale(0.012, 0.705) else UDim2.fromScale(if opts.cardOnly then 0.02 else 0.015, if opts.cardOnly then 0.765 else 0.715)
-		handTray.Size = if compactCards then UDim2.fromScale(0.776, 0.285) else UDim2.fromScale(if opts.cardOnly then 0.76 else 0.75, if opts.cardOnly then 0.225 else 0.275)
+		handTray.Position = if compactCards then UDim2.fromScale(0.012, 0.697) else UDim2.fromScale(if opts.cardOnly then 0.02 else 0.015, if opts.cardOnly then 0.754 else 0.715)
+		handTray.Size = if compactCards then UDim2.fromScale(0.776, 0.293) else UDim2.fromScale(if opts.cardOnly then 0.76 else 0.75, if opts.cardOnly then 0.236 else 0.275)
 		handTray.BackgroundColor3 = if opts.cardOnly then CardTheme.leather else Color3.fromRGB(18, 39, 58)
-		handTray.BackgroundTransparency = if opts.cardOnly then 0.6 else 0.27
+		handTray.BackgroundTransparency = if opts.cardOnly then 0.35 else 0.27
 		handTray.BorderSizePixel = 0
 		handTray.Parent = g
 		local trayStroke = frameEdge(handTray, Color3.fromRGB(203, 157, 86), 8)
@@ -3314,8 +3312,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		trayGradient.Rotation = 90
 		trayGradient.Parent = handTray
 		local handFrame = Instance.new("ScrollingFrame")
-		handFrame.Position = if compactCards then UDim2.fromScale(0.018, 0.709) else UDim2.fromScale(if opts.cardOnly then 0.025 else 0.02, if opts.cardOnly then 0.769 else 0.72)
-		handFrame.Size = if compactCards then UDim2.fromScale(0.764, 0.279) else UDim2.fromScale(if opts.cardOnly then 0.75 else 0.74, if opts.cardOnly then 0.219 else 0.26)
+		handFrame.Position = if compactCards then UDim2.fromScale(0.018, 0.700) else UDim2.fromScale(if opts.cardOnly then 0.025 else 0.02, if opts.cardOnly then 0.757 else 0.72)
+		handFrame.Size = if compactCards then UDim2.fromScale(0.764, 0.286) else UDim2.fromScale(if opts.cardOnly then 0.75 else 0.74, if opts.cardOnly then 0.229 else 0.26)
 		handFrame.BackgroundTransparency = 1
 		handFrame.BorderSizePixel = 0
 		handFrame.ScrollingDirection = Enum.ScrollingDirection.X
@@ -3324,8 +3322,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		handFrame.ScrollBarThickness = 4
 		handFrame.ScrollBarImageColor3 = Color3.fromRGB(186, 141, 73)
 		local handPadding = Instance.new("UIPadding")
-		handPadding.PaddingTop = UDim.new(0, if compactCards then 3 else 10)
-		handPadding.PaddingBottom = UDim.new(0, if compactCards then 3 else 8)
+		handPadding.PaddingTop = UDim.new(0, if opts.cardOnly then 3 else 10)
+		handPadding.PaddingBottom = UDim.new(0, if opts.cardOnly then 3 else 8)
 		handPadding.PaddingLeft = UDim.new(0, 3)
 		handPadding.Parent = handFrame
 		handFrame.Parent = g
@@ -3894,7 +3892,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local artKey = cardArtworkKey(c)
 			painting.Image = if AssetIds[artKey] then "rbxassetid://" .. tostring(AssetIds[artKey]) else ""
 			painting.Parent = plate
-			local frameArtId = regionId and REGION_FRAME[regionId] and AssetIds[REGION_FRAME[regionId]]
+			local frameArtId = CardTheme.frameId(AssetIds, regionId, c.rarity, c.hero, c.special, c.category == "유물")
 			if opts.cardOnly and frameArtId then
 				local regionBorder = Instance.new("ImageLabel")
 				regionBorder.Name = "PlayedCardRegionFrame"
@@ -4604,7 +4602,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			focusImage.Size = UDim2.fromScale(0.92, 0.92)
 			local regionId = if leaderProfile then m.faction[card.leaderSide] elseif type(card.id) == "string" then BC.cardRegionPrefix(card.id) else nil
 			local regionDeck = if regionId then CARD_DECK[regionId] else nil
-			local regionFrameId = regionId and REGION_FRAME[regionId] and AssetIds[REGION_FRAME[regionId]]
+			local regionKey = regionId and CardTheme.regionFrames[regionId]
+			local regionFrameId = if opts.cardOnly then CardTheme.frameId(AssetIds, regionId, card.rarity, card.hero, card.special, card.category == "유물")
+				else regionKey and AssetIds[regionKey]
 			local focusFrameArtId = (leaderProfile and leaderFrameId) or regionFrameId
 			focusBorder.Image = if focusFrameArtId then "rbxassetid://" .. tostring(focusFrameArtId) else ""
 			focusBorder.Visible = focusFrameArtId ~= nil
@@ -5121,8 +5121,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				art.Name = "Artwork"
 				art.Archivable = false
 				art.Position = UDim2.fromOffset(3, 3)
-				art.Size = UDim2.new(1, -6, 0.69, -3)
-				art.BackgroundColor3 = Color3.fromRGB(88, 67, 46)
+				art.Size = UDim2.new(1, -6, if opts.cardOnly then 0.68 else 0.69, -3)
+				art.BackgroundColor3 = if opts.cardOnly then Color3.fromRGB(65, 52, 39) else Color3.fromRGB(88, 67, 46)
 				art.BorderSizePixel = 0
 				art.ClipsDescendants = true
 				art.Parent = b
@@ -5153,23 +5153,34 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				-- 정보부는 낡은 양피지 띠, 그림부는 움직이는 판화로 분리한다.
 				local parchmentBand = Instance.new("Frame")
 				parchmentBand.Name = "ParchmentCaption"
-				parchmentBand.Position = UDim2.fromScale(0.025, 0.69)
-				parchmentBand.Size = UDim2.fromScale(0.95, 0.29)
-				parchmentBand.BackgroundColor3 = if c.hero then Color3.fromRGB(243, 215, 153) else paper
+				parchmentBand.Position = UDim2.fromScale(0.025, if opts.cardOnly then 0.68 else 0.69)
+				parchmentBand.Size = UDim2.fromScale(0.95, if opts.cardOnly then 0.30 else 0.29)
+				parchmentBand.BackgroundColor3 = if c.hero then Color3.fromRGB(243, 215, 153)
+					elseif opts.cardOnly then Color3.fromRGB(248, 232, 194) else paper
+				if opts.cardOnly then parchmentBand.ZIndex = 4 end
 				parchmentBand.BorderSizePixel = 0
 				parchmentBand.Parent = b
 				frameEdge(parchmentBand, brass, 3)
 				local image = Instance.new("ImageLabel")
 				image.AnchorPoint = Vector2.new(0.5, 0.5)
 				image.Position = UDim2.fromScale(0.5, 0.5)
-				image.Size = UDim2.fromScale(0.92, 0.92)
+				image.Size = if opts.cardOnly then UDim2.fromScale(1, 1) else UDim2.fromScale(0.92, 0.92)
 				image.BackgroundTransparency = 1
 				image.ScaleType = Enum.ScaleType.Fit
+				if opts.cardOnly and not CardArtModule.LegacyFit[c.id] then image.ScaleType = Enum.ScaleType.Crop end
 				local artKey = cardArtworkKey(c)
-				image.Image = if AssetIds[artKey] then "rbxassetid://" .. tostring(AssetIds[artKey]) else ""
-				image.ImageColor3 = if type(c.id) == "string" and AssetIds["CardArt/" .. c.id] then Color3.new(1, 1, 1) else Color3.fromRGB(236, 214, 175)
+				local artId = artKey and AssetIds[artKey]
+				image.Image = if artId then "rbxassetid://" .. tostring(artId) else ""
+				image.ImageColor3 = if opts.cardOnly or (type(c.id) == "string" and AssetIds["CardArt/" .. c.id]) then Color3.new(1, 1, 1) else Color3.fromRGB(236, 214, 175)
 				image.Parent = art
-				local handFrameId = regionId and REGION_FRAME[regionId] and AssetIds[REGION_FRAME[regionId]]
+				if opts.cardOnly and not artId then
+					local pending = label(art, t("원화 준비 중", "Art pending"), 11, CardTheme.cream)
+					pending.Position = UDim2.fromScale(0.075, 0.36)
+					pending.Size = UDim2.fromScale(0.85, 0.32)
+					pending.TextWrapped = true
+					pending.ZIndex = 4
+				end
+				local handFrameId = CardTheme.frameId(AssetIds, regionId, c.rarity, c.hero, c.special, c.category == "유물")
 				if opts.cardOnly and handFrameId then
 					local handBorder = Instance.new("ImageLabel")
 					handBorder.Name = "HandCardRegionFrame"
@@ -5177,24 +5188,34 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					handBorder.BackgroundTransparency = 1
 					handBorder.Image = "rbxassetid://" .. tostring(handFrameId)
 					handBorder.ScaleType = Enum.ScaleType.Stretch
+					handBorder.ImageTransparency = 0.23
 					handBorder.ZIndex = 3
 					handBorder.Parent = b
 				end
 				if CARD_ART_MOTION then table.insert(cardMotions, animateCardArt(art, image, c)) end
 				local caption = label(b, cardName(c), 13, ink, true)
-				caption.Position = UDim2.fromScale(0.25, 0.7)
-				caption.Size = UDim2.fromScale(0.71, 0.27)
 				caption.TextScaled = true
 				caption.TextStrokeTransparency = 1
-				caption.Font = Enum.Font.Antique
-				if opts.cardOnly then
-					caption.TextWrapped = true
-					local nameSize = Instance.new("UITextSizeConstraint")
-					nameSize.MaxTextSize = 14
-					nameSize.Parent = caption
-				end
 				local iconKey = if c.special then "Menu/cc0_book" elseif c.ability == "spy" then "Menu/explore" else rowIcons[c.row]
-				emblem(b, iconKey, UDim2.fromScale(0.035, 0.83), UDim2.fromScale(0.20, 0.22))
+				if opts.cardOnly then
+					-- 손패 글줄을 병종 아이콘과 분리해 한글과 영어 이름에 띠 전체를 준다.
+					caption.Name = "HandCardTitle"
+					caption.Position = UDim2.fromScale(0.0625, 0.69)
+					caption.Size = UDim2.fromScale(0.875, 0.28)
+					caption.TextWrapped = true
+					caption.ZIndex = 5
+					local nameSize = Instance.new("UITextSizeConstraint")
+					nameSize.MinTextSize = 11
+					nameSize.MaxTextSize = 17
+					nameSize.Parent = caption
+					local rowBadge = emblem(art, iconKey, UDim2.fromScale(0.034, 0.81), UDim2.fromScale(0.30, 0.29))
+					rowBadge.ZIndex = 4
+				else
+					caption.Position = UDim2.fromScale(0.25, 0.7)
+					caption.Size = UDim2.fromScale(0.71, 0.27)
+					caption.Font = Enum.Font.Antique
+					emblem(b, iconKey, UDim2.fromScale(0.035, 0.83), UDim2.fromScale(0.20, 0.22))
+				end
 				local ability = if opts.cardOnly then BC.cardAbilitySymbol(c) else nil
 				if ability then
 					local mark = label(b, ability, 12, Color3.fromRGB(255, 239, 204), true)
@@ -7420,7 +7441,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 									reveal.BackgroundColor3 = Color3.fromRGB(24, 48, 72)
 									reveal.BorderSizePixel = 0
 									reveal.ScaleType = Enum.ScaleType.Fit
-									local back = AssetIds["CardArt/battle_card_back"]
+									local region = BC.cardRegionPrefix(rewardId)
+									local back = CardTheme.backId(AssetIds, region)
 									reveal.Image = if back then "rbxassetid://" .. tostring(back) else ""
 									reveal.Parent = result
 									local caption = label(result, if korean then "보상 카드 뒤집기" else "Reveal Reward Card", 14)
@@ -7430,9 +7452,24 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 									caption.TextScaled = true
 									caption.TextWrapped = true
 									reveal.Activated:Once(function()
-										local artId = AssetIds[cardArtworkKey(rewardCard)]
-										reveal.Image = if artId then "rbxassetid://" .. tostring(artId) else ""
-										caption.Text = if korean then rewardCard.name else rewardCard.nameEn or rewardCard.name
+										local approved = CardArt[rewardId]
+										local direct = approved and AssetIds["CardArt/" .. rewardId]
+										reveal.Image = if direct then "rbxassetid://" .. tostring(direct) else ""
+										if not direct then reveal.BackgroundColor3 = Color3.fromRGB(62, 47, 37) end
+										local frameId = CardTheme.frameId(AssetIds, region, rewardCard.rarity, rewardCard.hero,
+											rewardCard.special, rewardCard.category == "유물")
+										if frameId then
+											local rim = Instance.new("ImageLabel")
+											rim.Name = "CardRewardFrameArtwork"
+											rim.Size = UDim2.fromScale(1, 1)
+											rim.BackgroundTransparency = 1
+											rim.Image = "rbxassetid://" .. tostring(frameId)
+											rim.ScaleType = Enum.ScaleType.Fit
+											rim.ZIndex = reveal.ZIndex + 1
+											rim.Parent = reveal
+										end
+										local rewardName = if korean then rewardCard.name else rewardCard.nameEn or rewardCard.name
+										caption.Text = if direct then rewardName else rewardName .. (if korean then " · 원화 준비 중" else " · Artwork pending")
 										Sfx.play("sfx_card_deal", 0.6, 1, "sfx_book_turn")
 									end)
 								end

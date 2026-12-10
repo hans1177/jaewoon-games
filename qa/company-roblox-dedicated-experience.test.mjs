@@ -2213,7 +2213,14 @@ test('Mare resident gender garment variants require registered loaded models and
   assert.match(wearable,/if not candidate or not candidate:IsA\("Model"\) then return false end/);
   assert.match(wearable,/if count > 12 then return false end/);
   assert.match(wearable,/part\.Transparency < 0\.95 and part\.LocalTransparencyModifier < 0\.95 then visible = true/);
-  assert.match(wearable,/return visible/);
+  assert.match(wearable,/if not visible then return false end/);
+  assert.match(wearable,/local _, ext = candidate:GetBoundingBox\(\)/);
+  assert.match(wearable,/local scale = candidate:GetScale\(\)/);
+  for(const axis of ['X','Y','Z']){
+    assert.ok(wearable.includes('ext.'+axis+' >= 0.01'));
+    assert.ok(wearable.includes('ext.'+axis+' < math.huge'));
+  }
+  assert.match(wearable,/and scale > 0 and scale < math\.huge/);
   assert.ok(pose.includes('local common = string.gsub(assetName, "_female$", "")'));
   for(const slot of ['belt','cuff','boot'])assert.ok(pose.includes('local '+slot+' = npcOutfit and baseSlot == "outfit_'+slot+'"'));
   assert.ok(pose.includes('if AssetIds["People/" .. selected[1]] and residentWearableReady(loaded) then'));
@@ -2227,7 +2234,13 @@ test('Mare R15 faces use their native head front and stationary villagers greet 
   assert.match(pose,/if child ~= decal and child:IsA\("Decal"\) and child.Face == Enum.NormalId.Front then\s*child.Transparency = 1/);
   assert.match(pose,/decal\.Face = Enum\.NormalId\.Front/);
   assert.doesNotMatch(pose,/head\.CFrame:VectorToObjectSpace\(root\.CFrame\.LookVector\)/);
-  assert.match(pose,/pcall\(drawFace, headPart\)/);
+  assert.match(pose,/pcall\(drawFace, headPart, citizenCloth and headPart:FindFirstChildWhichIsA\("FaceControls", true\) ~= nil\)/);
+  const draw=pose.split('local function drawFace(head, nativeFace)')[1].split('\nend')[0];
+  const native=draw.split('if nativeFace then')[1].split('local decal = nil')[0];
+  assert.match(native,/if child:IsA\("Decal"\) and child\.Face == Enum\.NormalId\.Front then\s*child\.Transparency = 1/);
+  assert.match(native,/head:SetAttribute\("NpcFaceMode", "native_dynamic"\)\s*return/);
+  assert.doesNotMatch(native,/decal\.Texture\s*=/);
+  assert.match(draw,/decal\.Texture = "rbxasset:\/\/textures\/face\.png"/);
   assert.match(port,/local guestRoot = character and character:FindFirstChild\("HumanoidRootPart"\)/);
   assert.match(port,/elseif guestRoot then guestRoot\.Position elseif cam then cam\.CFrame\.Position else nil/);
   assert.match(port,/local nearGuest = flat\.Magnitude > 1 and flat\.Magnitude < 26/);
@@ -2986,16 +2999,16 @@ test('Mare standalone card duel board respects four rendered rows, zoom and appr
   assert.match(source,/boardShade.Parent = boardWash/);
   assert.match(source,/handTray.Name = "NavalCardHandTray"/);
     // 카드 전용 화면·일반 해전의 좌표를 둘 다 유지하는지 검사한다.
-  assert.match(source,/handFrame.Position = if compactCards then UDim2.fromScale\(0\.018, 0\.709\) else UDim2.fromScale\(if opts\.cardOnly then 0\.025 else 0\.02, if opts\.cardOnly then 0\.769 else 0\.72\)/);
+  assert.match(source,/handFrame.Position = if compactCards then UDim2.fromScale\(0\.018, 0\.700\) else UDim2.fromScale\(if opts\.cardOnly then 0\.025 else 0\.02, if opts\.cardOnly then 0\.757 else 0\.72\)/);
   assert.match(source,/boardFrame.Position = if opts\.cardOnly then UDim2.fromScale\(0\.14, 0\.085\) else UDim2.fromScale\(0\.2, 0\.14\)/);
   assert.match(source,/boardFrame.Size = if opts\.cardOnly then UDim2.fromScale\(0\.64, if compactCards then 0\.605 else 0\.665\) else UDim2.fromScale\(0\.78, 0\.56\)/);
-  assert.ok(0.085 + 0.665 < 0.769 && 0.14 + 0.64 <= 1,'approved board leaves the hand area separate');
-  assert.match(source,/handFrame.Size = if compactCards then UDim2.fromScale\(0\.764, 0\.279\)/);
+  assert.ok(0.085 + 0.665 < 0.757 && 0.14 + 0.64 <= 1,'approved board leaves the hand area separate');
+  assert.match(source,/handFrame.Size = if compactCards then UDim2.fromScale\(0\.764, 0\.286\)/);
   assert.match(source,/b.Position = UDim2.new\(0\.8, 0, 0\.99, -\(if lower then touchHeight else 2 \* touchHeight \+ 4\)\)/);
-  assert.ok(0.085 + 0.605 < 0.709 && 0.709 + 0.279 <= 1 && 0.018 + 0.764 < 0.8,'compact hand, board and action rail remain separated');
+  assert.ok(0.085 + 0.605 < 0.700 && 0.700 + 0.286 <= 1 && 0.018 + 0.764 < 0.8,'compact hand, board and action rail remain separated');
   for (const h of [320,360,402,475]) {
     const touchHeight=Math.max(44,Math.floor(h*0.128));
-    const handHeight=h*0.279-10;
+    const handHeight=h*0.286-10;
     assert.ok(handHeight*0.7>=44 && touchHeight>=44,'compact card and action touch targets remain usable');
     assert.ok(h*0.99-2*touchHeight-4>=0 && h*0.99<=h,'action buttons remain inside safe screen');
   }
@@ -3076,6 +3089,12 @@ test('Mare European card art hides unverified ratios and styles without deleting
   assert.ok(allowedBlock,'explicit European review gate required');
   const exposed = [...allowedBlock[1].matchAll(/^[ \t]*(eu_\d\d)[ \t]*=[ \t]*true,?[ \t]*(?:--[^\r\n]*)?$/gm)].map(m=>m[1]).sort();
   assert.deepEqual(exposed,permitted,'only portrait-verified European art may render');
+  const legacyBlock = art.match(/local ApprovedLegacyEuropeanArt: \{ \[string\]: number \} = \{([\s\S]*?)\n\}/);
+  assert.ok(legacyBlock, 'exact legacy asset allowlist');
+  const legacy = Object.fromEntries([...legacyBlock[1].matchAll(/(eu_\d\d) = (\d+),/g)].map(m=>[m[1],m[2]]));
+  assert.deepEqual(Object.keys(legacy).sort(), ['eu_02','eu_03','eu_24','eu_25','eu_26','eu_27','eu_34','eu_35','eu_45']);
+  assert.match(art,/ApprovedLegacyEuropeanArt\[cardId\] == assetId/);
+  assert.match(battle,/image.ScaleType = Enum.ScaleType.Fit\s+if opts.cardOnly and not CardArtModule.LegacyFit\[c.id\] then image.ScaleType = Enum.ScaleType.Crop end/);
   assert.match(art,/not string\.match\(cardId, "\^eu_%d%d\$"\) or ApprovedEuropeanArt\[cardId\]/);
   assert.match(battle,/string\.match\(card\.id, "\^eu_%d%d\$"\) and not CardArt\[card\.id\]/);
   assert.match(battle,/if string\.match\(card\.id, "\^eu_%d%d\$"\) and not CardArt\[card\.id\] then\s*return nil/);
@@ -3095,7 +3114,7 @@ test('Mare European card art hides unverified ratios and styles without deleting
       // [원화 교체 대기] 기존 등록 이미지와 신규 검수 원본 양쪽의 실제 해시·권한을 검증한다.
       // 등록 완료 전 신규 원화가 게임에 노출되는 것은 허용하지 않는다.
       const review=approved.modelOriginals?.[key];
-      assert.ok(!permitted.includes(id),key+' pending replacement must remain hidden');
+      assert.ok(!permitted.includes(id) && !legacy[id],key+' pending replacement must remain hidden');
       assert.equal(review?.replacesSha256,previous.sourceSha256,key+' previous source identity');
       assert.equal(String(review?.replacesAssetId),String(previous.assetId),key+' previous asset identity');
       assert.equal(previous.assetType,'Image');
@@ -3137,7 +3156,8 @@ test('Mare European card art hides unverified ratios and styles without deleting
       continue;
     }
     assert.equal(previous.sourceSha256,approved.approved[key],key+' approved and registered SHA unchanged');
-    if (!permitted.includes(id))continue;
+    if (!permitted.includes(id) && !legacy[id])continue;
+    if (legacy[id]) assert.equal(String(previous.assetId),legacy[id],key+' legacy exact registered asset');
     const review=approved.modelOriginals[key];
     assert.equal(review?.sourceSha256,approved.approved[key],key+' model original reviewed');
     assert.equal(previous.assetType,'Image',key+' registered image');
@@ -3163,7 +3183,8 @@ test('Mare European card art hides unverified ratios and styles without deleting
     // 원본 직접 등록 규격: 실제 7:10 원본을 임의 확대하지 않는다.
     const w=png.readUInt32BE(16), h=png.readUInt32BE(20);
     assert.ok(w>=768 && h>=768 && w<=4096 && h<=4096,key+' original dimensions');
-    assert.ok(Math.abs(w*10-h*7)<=h*0.05,key+' original portrait ratio');
+    if (legacy[id]) assert.deepEqual([w,h],id==='eu_02'?[1024,768]:[1024,1024],key+' legacy proportions preserved');
+    else assert.ok(Math.abs(w*10-h*7)<=h*0.05,key+' original portrait ratio');
     if(review.sourceFile.endsWith('-1400x2000.png')){
       assert.equal(w,1400,key+' named portrait width');
       assert.equal(h,2000,key+' named portrait height');
