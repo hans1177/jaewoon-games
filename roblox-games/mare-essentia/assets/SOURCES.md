@@ -3177,3 +3177,4 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `portraits/` | hero_new_spain_v2_01.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_new_spain_v2_01.png |
 | `portraits/` | hero_new_spain_v2_04.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_new_spain_v2_04.png |
 | `portraits/` | hero_new_spain_v2_03.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_new_spain_v2_03.png |
+| `portraits/` | npc_keeper_painter.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/npc_keeper_painter.png |
