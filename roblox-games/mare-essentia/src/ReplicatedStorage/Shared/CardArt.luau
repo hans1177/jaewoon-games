@@ -44,9 +44,22 @@ local ApprovedEuropeanArt: { [string]: boolean } = {
 	eu_33 = true,
 	eu_43 = true,
 }
+-- [승인된 기존 원화] 새 세로 원화 기준을 우회하지 않고, 검수된 9장의 기존 번호만 허용한다.
+local ApprovedLegacyEuropeanArt: { [string]: number } = {
+	eu_02 = 114011439419362,
+	eu_03 = 108123992109157,
+	eu_24 = 120884527313899,
+	eu_25 = 114076190690083,
+	eu_26 = 137445389080483,
+	eu_27 = 129708511722826,
+	eu_34 = 104662439275776,
+	eu_35 = 105436186135498,
+	eu_45 = 92661745127683,
+}
 for key, assetId in AssetIds do
 	local cardId = string.match(key, "^CardArt/(.+)$")
-	if cardId and not Art[cardId] and (not string.match(cardId, "^eu_%d%d$") or ApprovedEuropeanArt[cardId]) then
+	if cardId and not Art[cardId] and (not string.match(cardId, "^eu_%d%d$") or ApprovedEuropeanArt[cardId]
+		or ApprovedLegacyEuropeanArt[cardId] == assetId) then
 		local c = Credits[cardId]
 		-- [5대륙 카드 원화] 기존 원본 SVG에서 제작·승인된 이미지에 위키백과 출처를 잘못 붙이지 않는다.
 		local region, digits = string.match(cardId, "^(%a%a)_(%d%d)$")
@@ -65,4 +78,5 @@ end
 
 return {
 	Art = Art,
+	LegacyFit = ApprovedLegacyEuropeanArt,
 }

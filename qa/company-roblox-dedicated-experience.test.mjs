@@ -3076,6 +3076,12 @@ test('Mare European card art hides unverified ratios and styles without deleting
   assert.ok(allowedBlock,'explicit European review gate required');
   const exposed = [...allowedBlock[1].matchAll(/^[ \t]*(eu_\d\d)[ \t]*=[ \t]*true,?[ \t]*(?:--[^\r\n]*)?$/gm)].map(m=>m[1]).sort();
   assert.deepEqual(exposed,permitted,'only portrait-verified European art may render');
+  const legacyBlock = art.match(/local ApprovedLegacyEuropeanArt: \{ \[string\]: number \} = \{([\s\S]*?)\n\}/);
+  assert.ok(legacyBlock, 'exact legacy asset allowlist');
+  const legacy = Object.fromEntries([...legacyBlock[1].matchAll(/(eu_\d\d) = (\d+),/g)].map(m=>[m[1],m[2]]));
+  assert.deepEqual(Object.keys(legacy).sort(), ['eu_02','eu_03','eu_24','eu_25','eu_26','eu_27','eu_34','eu_35','eu_45']);
+  assert.match(art,/ApprovedLegacyEuropeanArt\[cardId\] == assetId/);
+  assert.match(battle,/image.ScaleType = Enum.ScaleType.Fit\s+if opts.cardOnly and not CardArtModule.LegacyFit\[c.id\] then image.ScaleType = Enum.ScaleType.Crop end/);
   assert.match(art,/not string\.match\(cardId, "\^eu_%d%d\$"\) or ApprovedEuropeanArt\[cardId\]/);
   assert.match(battle,/string\.match\(card\.id, "\^eu_%d%d\$"\) and not CardArt\[card\.id\]/);
   assert.match(battle,/if string\.match\(card\.id, "\^eu_%d%d\$"\) and not CardArt\[card\.id\] then\s*return nil/);
@@ -3095,7 +3101,7 @@ test('Mare European card art hides unverified ratios and styles without deleting
       // [원화 교체 대기] 기존 등록 이미지와 신규 검수 원본 양쪽의 실제 해시·권한을 검증한다.
       // 등록 완료 전 신규 원화가 게임에 노출되는 것은 허용하지 않는다.
       const review=approved.modelOriginals?.[key];
-      assert.ok(!permitted.includes(id),key+' pending replacement must remain hidden');
+      assert.ok(!permitted.includes(id) && !legacy[id],key+' pending replacement must remain hidden');
       assert.equal(review?.replacesSha256,previous.sourceSha256,key+' previous source identity');
       assert.equal(String(review?.replacesAssetId),String(previous.assetId),key+' previous asset identity');
       assert.equal(previous.assetType,'Image');
@@ -3137,7 +3143,8 @@ test('Mare European card art hides unverified ratios and styles without deleting
       continue;
     }
     assert.equal(previous.sourceSha256,approved.approved[key],key+' approved and registered SHA unchanged');
-    if (!permitted.includes(id))continue;
+    if (!permitted.includes(id) && !legacy[id])continue;
+    if (legacy[id]) assert.equal(String(previous.assetId),legacy[id],key+' legacy exact registered asset');
     const review=approved.modelOriginals[key];
     assert.equal(review?.sourceSha256,approved.approved[key],key+' model original reviewed');
     assert.equal(previous.assetType,'Image',key+' registered image');
@@ -3163,7 +3170,8 @@ test('Mare European card art hides unverified ratios and styles without deleting
     // 원본 직접 등록 규격: 실제 7:10 원본을 임의 확대하지 않는다.
     const w=png.readUInt32BE(16), h=png.readUInt32BE(20);
     assert.ok(w>=768 && h>=768 && w<=4096 && h<=4096,key+' original dimensions');
-    assert.ok(Math.abs(w*10-h*7)<=h*0.05,key+' original portrait ratio');
+    if (legacy[id]) assert.deepEqual([w,h],id==='eu_02'?[1024,768]:[1024,1024],key+' legacy proportions preserved');
+    else assert.ok(Math.abs(w*10-h*7)<=h*0.05,key+' original portrait ratio');
     if(review.sourceFile.endsWith('-1400x2000.png')){
       assert.equal(w,1400,key+' named portrait width');
       assert.equal(h,2000,key+' named portrait height');
