@@ -10198,7 +10198,7 @@ local function openTradeHall()
 			alert.AutomaticSize = Enum.AutomaticSize.None
 			alert.TextWrapped = true
 			-- [흥정 미니게임] 확정 5종 중 서버 무작위 출제. 구매·판매 사이 황동 버튼.
-			local hg = mkButton(desk, if sel.lock then "흥정 잠김" elseif dealHere then tostring(bargain.deal.pct or 0) .. "% 할인 적용" elseif tried then "흥정 완료" else "흥정하기\n4~12% 할인", COLORS.gold, if singleRowDesk or compactRowDesk then UDim2.fromOffset(rowActionW, rowButtonH) else UDim2.new(0.42, -8, 0, if shortScreen then 44 else 54), function() H.openHaggle(sel.id, sel.name) end, not sel.lock and not tried and not dealHere and H.openHaggle ~= nil)
+			local hg = mkButton(desk, if sel.lock then "흥정 잠김" elseif dealHere then tostring(bargain.deal.pct or 0) .. "% 할인 적용" elseif tried then "흥정 완료" else "흥정하기\n4~12% 할인", COLORS.gold, if singleRowDesk or compactRowDesk then UDim2.fromOffset(rowActionW, rowButtonH) else UDim2.new(0.42, -8, 0, if shortScreen then 44 else 54), function() H.openHaggle(sel.id, sel.name, qty) end, not sel.lock and not tried and not dealHere and H.openHaggle ~= nil)
 			hg.Name = "HaggleGameButton"
 			hg.Position = if singleRowDesk or compactRowDesk then UDim2.new(1, -2 * (rowActionW + 4), 0, deskRowY) else UDim2.new(0.29, 4, 0, if shortScreen then 86 else 100)
 			hg.TextSize = if singleRowDesk or compactRowDesk then 14 elseif narrow then 18 else 20
@@ -16899,7 +16899,7 @@ do
 	local PAPER = Color3.fromRGB(246, 234, 206)
 	local GOLD = Color3.fromRGB(214, 170, 82)
 
-	function H.openHaggle(goodId, goodName)
+	function H.openHaggle(goodId, goodName, orderQty)
 		local pg = player:FindFirstChildOfClass("PlayerGui")
 		if pg and pg:FindFirstChild("HaggleGame") then return end
 		if H.haggleOpening then return end
@@ -16980,45 +16980,109 @@ do
 			end
 		end)
 		local finished = false
+		local lastCombo, captured = 0, 0
+		local function priceOf(n)
+			for _, item in ((view and view.goods) or {}) do
+				if item.id == goodId then return item.buyTotals and item.buyTotals[n] end
+			end
+			return nil
+		end
+		local n = math.clamp(math.floor(tonumber(orderQty) or 1), 1, 20)
+		if type(priceOf(n)) ~= "number" then n = 1 end
+		local before = priceOf(n)
+		local function resultLabel(parent, value, size, pos, bounds, color)
+			local label = mkLabel(parent, value, size, color, true)
+			label.Position, label.Size = pos, bounds
+			label.AutomaticSize, label.TextXAlignment, label.TextYAlignment = Enum.AutomaticSize.None, Enum.TextXAlignment.Center, Enum.TextYAlignment.Center
+			return label
+		end
 		local function finish(payload)
 			if finished or not g.Parent then return end
 			finished = true
 			payload.goodId = goodId
 			local res = H.call("HagglePlay", payload)
 			if not g.Parent then return end
-			local ok = res and res.ok ~= false
 			local deal = view and view.haggle and view.haggle.deal
-			local pct = if deal and deal.goodId == goodId then tonumber(deal.pct) else nil
-			if ok then Sfx.play("sfx_card_coin", 0.5) end -- 실패 음향은 기존 H.call에서 재생
-			scroll.Visible = false
-			local banner = mkLabel(box, if not res then "결과 확인 불가" elseif ok then "흥정 성공!" else "정가대로…", 26, Color3.fromRGB(255, 239, 202), true)
-			banner.AnchorPoint = Vector2.new(0.5, 0.5)
-			banner.Position = UDim2.fromScale(0.5, 0.44)
-			banner.Size = UDim2.new(1, -32, 0, 58)
-			banner.AutomaticSize = Enum.AutomaticSize.None
-			banner.TextXAlignment = Enum.TextXAlignment.Center
-			banner.BackgroundColor3 = if ok then Color3.fromRGB(43, 82, 52) else Color3.fromRGB(101, 60, 45)
-			banner.BackgroundTransparency = 0
-			banner.ZIndex = 30
-			corner(banner, 8)
-			local detail = mkLabel(box, if ok and pct and pct > 0 then string.format("다음 구매 %d%% 할인", pct) elseif not res then "서버 응답을 확인하지 못했어." elseif ok then "다음 구매에 적용돼." else "추가 손해 없이 정가 구매", 17, INK, true)
-			detail.AnchorPoint = Vector2.new(0.5, 0.5)
-			detail.Position = UDim2.fromScale(0.5, 0.64)
-			detail.Size = UDim2.new(1, -32, 0, 44)
-			detail.AutomaticSize = Enum.AutomaticSize.None
-			detail.TextWrapped = true
-			detail.TextXAlignment = Enum.TextXAlignment.Center
-			detail.BackgroundColor3 = PAPER
-			detail.BackgroundTransparency = 0.08
-			detail.ZIndex = 30
-			corner(detail, 6)
+			local pct = if res and res.ok ~= false and deal and deal.goodId == goodId then tonumber(deal.pct) else nil
+			local won = pct ~= nil and pct > 0
+			local after = if won then priceOf(n) else nil
+			local settled = not (view and view.haggle and view.haggle.pending and view.haggle.pending.goodId == goodId)
+			local returned = res ~= nil and settled
+			local caption, sigil = "흥정 종료", nil
+			if pend.game == "rhythm" then
+				caption = string.format("마지막 박자 · 최고 %d연속", lastCombo)
+				if returned then Sfx.play("sfx_bell", 0.48) end
+			elseif pend.game == "capture" then
+				caption = string.format("화물 상자에 %d/7개", captured)
+			elseif pend.game == "timing" then
+				caption, sigil = "황동 인장으로 판정 확정", art("ui_haggle_coin_stamp")
+			elseif pend.game == "puzzle" then
+				caption = if won then "마지막 조각 · 그림 완성" else "그림 맞추기 종료"
+				local artId = H.tradeGoodArtId(goodId) or AssetIds["CardArt/ui_strip_trade"]
+				sigil = if won and artId then "rbxassetid://" .. tostring(artId) else nil
+			end
+
+			scroll.Visible, skip.Visible, timeRail.Visible = false, false, false
+			local shell = mkBox(box, UDim2.fromScale(0.5, 0.55), UDim2.new(0.96, 0, 0.82, 0), ground)
+			shell.Name, shell.AnchorPoint = "HaggleRewardLedger", Vector2.new(0.5, 0.5)
+			corner(shell, 12)
+			stroke(shell, if won then GOLD else tone, 2)
+			local cap = Instance.new("UISizeConstraint")
+			cap.MaxSize = Vector2.new(710, 408)
+			cap.Parent = shell
+			scene(shell, "ui_parchment", 0.87, tone)
+			local top = resultLabel(shell, caption, 18, UDim2.fromScale(0.06, 0.015), UDim2.fromScale(0.88, 0.15), light)
+			local bannerText = if won then string.format("%d%% 할인", pct) elseif returned then "정가 유지" else "결과 확인 불가"
+			local banner = resultLabel(shell, bannerText, 40, UDim2.fromScale(0.06, 0.17), UDim2.fromScale(0.88, 0.21), if won then Color3.fromRGB(255, 221, 142) else light)
+			banner.ZIndex, top.ZIndex = 4, 4
+			if sigil and returned then
+				local stamp = Instance.new("ImageLabel")
+				stamp.Name, stamp.Position, stamp.Size = "RewardSeal", UDim2.fromScale(0.80, 0.03), UDim2.fromScale(0.16, 0.30)
+				stamp.BackgroundTransparency, stamp.Image, stamp.ImageTransparency = 1, sigil, 0.22
+				stamp.ScaleType, stamp.ZIndex, stamp.Parent = Enum.ScaleType.Fit, 3, shell
+				if not reduced then
+					stamp.Rotation = -14
+					TS:Create(stamp, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Rotation = 0, ImageTransparency = 0 }):Play()
+				end
+			end
+			if pend.game == "capture" and captured > 0 then
+				local cargo = H.tradeGoodArtId(goodId) or AssetIds["Menu/trade"]
+				if cargo then
+					for j = 1, math.min(7, captured) do
+						local piece = Instance.new("ImageLabel")
+						piece.Name, piece.AnchorPoint = "CapturedCargo" .. j, Vector2.new(0.5, 0.5)
+						piece.Position, piece.Size = UDim2.fromScale(0.10 + ((j - 1) % 2) * 0.055, 0.27 - math.floor((j - 1) / 2) * 0.038), UDim2.fromScale(0.061, 0.13)
+						piece.BackgroundTransparency, piece.Image, piece.ScaleType = 1, "rbxassetid://" .. tostring(cargo), Enum.ScaleType.Fit
+						piece.ZIndex, piece.Parent = 3, shell
+					end
+				end
+			end
+			local canShowPrice = type(before) == "number" and type(after) == "number" and after <= before
+			local total = if canShowPrice then string.format("%d개  %s → %s", n, H.commas(before), H.commas(after)) elseif won then "교역창에서 할인 견적 확인" elseif returned then "추가 손해 없음" else "교역창에서 가격을 다시 확인해요"
+			local price = resultLabel(shell, total, 28, UDim2.fromScale(0.14, 0.39), UDim2.fromScale(0.75, 0.17), light)
+			price.ZIndex = 4
+			if canShowPrice then
+				local coinId = art("ui_haggle_coin_color")
+				if coinId then
+					local coin = Instance.new("ImageLabel")
+					coin.Name, coin.Position, coin.Size = "PriceCoin", UDim2.fromScale(0.10, 0.405), UDim2.fromScale(0.08, 0.13)
+					coin.BackgroundTransparency, coin.Image, coin.ScaleType = 1, coinId, Enum.ScaleType.Fit
+					coin.ZIndex, coin.Parent = 4, shell
+				end
+			end
+			local lineText = if won then "상인: 솜씨 좋군. 다음 구매는 그 값에 넘기지." elseif returned then "상인: 이번엔 장부에 적힌 값대로 받겠소." else ""
+			local line = resultLabel(shell, lineText, 19, UDim2.fromScale(0.08, 0.58), UDim2.fromScale(0.84, 0.14), light)
+			line.ZIndex = 4
+			local back = mkButton(shell, "교역으로 돌아가기", COLORS.gold, UDim2.new(0.84, 0, 0, 46), function()
+				g:Destroy()
+			end, true)
+			back.AnchorPoint, back.Position, back.ZIndex = Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -8), 6
+			if won then Sfx.play("sfx_card_coin", 0.58) end
 			if not reduced then
 				local scale = Instance.new("UIScale")
-				scale.Scale = 0.9
-				scale.Parent = banner
-				TS:Create(scale, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+				scale.Scale, scale.Parent = 0.92, shell
+				TS:Create(scale, TweenInfo.new(0.26, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 			end
-			task.delay(2.4, function() if g.Parent then g:Destroy() end end)
 		end
 
 		if pend.game == "timing" or pend.game == "puzzle" then
@@ -17474,6 +17538,7 @@ do
 						prediction.held = pressed
 						sentHeld = value
 						if serverState.caught > oldCaught then
+							captured = serverState.caught
 							Sfx.play("sfx_card_coin", 0.55, 1.16)
 						elseif serverState.missed > oldMissed then
 							Sfx.play("sfx_error", 0.35)
@@ -17598,7 +17663,7 @@ do
 					return
 				end
 				if grade == "perfect" or grade == "good" then
-					combo += 1; best = math.max(best, combo)
+					combo += 1; best = math.max(best, combo); lastCombo = best
 					score += if grade == "perfect" then 1 else 0.8
 					result.Text = if grade == "perfect" then "완벽!  " .. combo .. " 연속" else "성공!  " .. combo .. " 연속"
 					result.TextColor3 = if grade == "perfect" then Color3.fromRGB(255, 224, 144) else Color3.fromRGB(150, 242, 197)
