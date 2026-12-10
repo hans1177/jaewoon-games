@@ -19691,7 +19691,7 @@ function H.renderGoodsEncyclopedia(cx)
 		if item.id == H.encyGoodsItem then selected = item; break end
 	end
 	add(function()
-		return mkRow(content, if selected then selected.name else "교역품",
+		return mkRow(content, if selected then "지식백과" else "교역품",
 			if selected then selected.categoryName else "기존 교역품 원화 · 산지와 쓰임", {
 			{ text = if selected then "교역품 목록" else "분야 목차", color = COLORS.paper, onClick = function()
 				if selected then
@@ -19724,17 +19724,36 @@ function H.renderGoodsEncyclopedia(cx)
 				return pic
 			end)
 		end
-		if selected.origin then add(function() return mkLabel(content, "게임 내 산지 · " .. selected.origin, 16, muted, true) end) end
+		add(function() return mkLabel(content, "교역품 / " .. (selected.categoryName or "기타"), 14, Color3.fromRGB(153, 117, 71), true) end)
+		add(function() return mkLabel(content, selected.name, 28, ink, true) end)
+		if selected.id == "pepper" then
+			add(function() return mkLabel(content, "Piper nigrum", 16, muted, false) end)
+		end
+		if selected.origin then add(function() return mkLabel(content, "게임 내 산지 · " .. selected.origin, 15, muted, false) end) end
 		local exact
 		for _, card in cx.cards or {} do
 			if card.id == selected.cardId and card.found and card.name == selected.name then exact = card; break end
 		end
 		local article = exact and require(Shared:WaitForChild("KnowledgeCards")).Articles[exact.id]
 		if article then
-			for _, row in { { "무엇인가", article.details }, { "쓰임과 배경", article.context }, { "교역의 역사", article.history } } do
-				if row[2] and row[2] ~= "" then
-					add(function() return mkLabel(content, row[1], 18, ink, true) end)
-					add(function() return mkLabel(content, row[2], 16, ink, false) end)
+			if article.details and article.details ~= "" then
+				add(function() return mkLabel(content, article.details, 17, ink, false) end)
+			end
+			if article.context and article.context ~= "" then
+				add(function() return mkLabel(content, "쓰임과 배경", 18, ink, true) end)
+				add(function() return mkLabel(content, article.context, 16, ink, false) end)
+			end
+			if article.history and article.history ~= "" then
+				add(function()
+					local expanded = H.encyGoodsHistory == selected.id
+					return mkButton(content, if expanded then "교역의 역사 · 접기" else "교역의 역사 · 펼치기",
+						COLORS.paper, UDim2.new(1, -8, 0, 46), function()
+							H.encyGoodsHistory = if expanded then nil else selected.id
+							render()
+						end, true)
+				end)
+				if H.encyGoodsHistory == selected.id then
+					add(function() return mkLabel(content, article.history, 16, ink, false) end)
 				end
 			end
 		end
@@ -19814,6 +19833,7 @@ function H.renderGoodsEncyclopedia(cx)
 			row.Activated:Connect(function()
 				H.encyGoodsScroll = content.CanvasPosition.Y
 				H.encyGoodsItem = item.id
+				H.encyGoodsHistory = nil
 				content.CanvasPosition = Vector2.zero
 				render()
 			end)
