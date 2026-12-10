@@ -44,3 +44,23 @@ test('주민 시간 경과는 실제 여섯 시각의 고유 사진만 표시하
   assert.ok(rep.includes('실시간 녹화·모션 검증 아님'));
   assert.ok(rep.includes('os.remove(timeline_path)'));
 });
+
+test('공용 Studio 대기는 수동·후보·모션까지 보호하고 수요 장부만으로 새 촬영을 만들지 않는다', () => {
+  const workflow = rd('.github/workflows/studio-autoqa.yml');
+  const pushPaths = workflow.slice(workflow.indexOf('    paths:'), workflow.indexOf('  schedule:'));
+  assert.doesNotMatch(pushPaths, /- 'roblox-games\/mare-essentia\/assets-wanted\.json'/);
+  for (const path of ['assets-registered.json', 'approved-assets.json', 'assets/**', 'src/**', 'default.project.json']) {
+    assert.ok(pushPaths.includes("'roblox-games/mare-essentia/" + path + "'"), path);
+  }
+  const guard = workflow.slice(workflow.indexOf('# [공용 실행기 대기 보호]'), workflow.indexOf('# [배정 기회 보존]'));
+  for (const state of ['queued', 'pending', 'requested', 'waiting']) assert.ok(guard.includes('.status == "' + state + '"'), state);
+  assert.doesNotMatch(guard, /head_branch|display_title|head_sha ==/);
+  assert.match(guard, /if \[ -n "\$shared_waiting" \]; then[\s\S]*?STUDIO_SHARED_QUEUE_RETAINED[\s\S]*?exit 0/);
+  const final = workflow.slice(workflow.indexOf('# [최종 대기 확인]'), workflow.indexOf('# [단일 Studio 검사]'));
+  assert.match(final, /for state in queued pending requested waiting; do/);
+  assert.match(final, /gh api --paginate/);
+  assert.match(final, /\|\| exit 1/);
+  assert.match(final, /if \[ -n "\$shared_waiting" \]; then[\s\S]*?exit 0/);
+  assert.ok(workflow.indexOf('# [최종 대기 확인]') < workflow.lastIndexOf('gh workflow run devloop-studio.yml'));
+});
+
