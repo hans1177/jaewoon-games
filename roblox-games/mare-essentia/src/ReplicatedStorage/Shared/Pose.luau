@@ -136,11 +136,12 @@ end
 
 -- 주민 얼굴은 머리 메시의 원본 데칼을 사용한다.
 local function drawFace(head)
+	local residentFace = head:GetAttribute("MareResidentFaceLayer") == true
 	-- [얼굴 단일 레이어] 머리의 임의 데칼을 정면으로 돌리지 않는다.
 	local decal = nil
 	for _, child in head:GetChildren() do
 		if child:IsA("Decal") and child.Face == Enum.NormalId.Front then
-			if not decal or child.Name:lower() == "face" then
+			if (not residentFace or child.ClassName == "Decal") and (not decal or child.Name:lower() == "face") then
 				decal = child
 			end
 		end
@@ -156,6 +157,18 @@ local function drawFace(head)
 	decal.Texture = "rbxasset://textures/face.png"
 	decal.Color3 = Color3.new(1, 1, 1)
 	decal.Transparency = 0
+	if residentFace then
+		-- 기존 얼굴 하나를 최상위에 고정하고 표면과 같은 깊이의 잔여 투영을 방지한다.
+		decal.ZIndex = 5
+		for _, layer in head:GetChildren() do
+			if layer:IsA("Texture") and layer.Face == Enum.NormalId.Front then
+				layer.Transparency = 1
+			elseif layer:IsA("SurfaceAppearance") then
+				-- Only on the cloned resident head, never on a registered garment or the rig template.
+				layer:Destroy()
+			end
+		end
+	end
 	-- 정면 중복 데칼만 숨긴다. 옆면 장식은 보존하며 기본 머리 텍스처 처리는 생성 단계에서만 수행한다.
 	for _, child in head:GetChildren() do
 		if child ~= decal and child:IsA("Decal") and child.Face == Enum.NormalId.Front then
@@ -585,6 +598,7 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	end
 	local headPart = model:FindFirstChild("Head")
 	if headPart and headPart:IsA("BasePart") and not parent:IsA("WorldModel") then
+		if citizenCloth and not outfit.companion then headPart:SetAttribute("MareResidentFaceLayer", true) end
 		pcall(drawFace, headPart)
 	end
 	humanoid.AutoRotate = false
@@ -1334,6 +1348,13 @@ local OUTFIT_SOURCE_MATERIALS = {
 	{ Color3.new(0.83, 0.66, 0.34), Enum.Material.Metal, Color3.new(0.9212, 0.8323, 0.6180) },
 }
 -- [GLB 무채색 가져오기 보정] 인덱스를 잃어버린 메시만 역할별 원본 주재질 사용.
+-- 장착용 공용 농민 겉천만 문화권별로 분리한다. 실제 지역 모델은 원본 유지.
+local RESIDENT_SHARED_CLOTH_COLORS = {
+	china = Color3.fromRGB(56, 75, 105),
+	korea = Color3.fromRGB(126, 168, 149),
+	colonial = Color3.fromRGB(167, 101, 77),
+	nordic = Color3.fromRGB(132, 66, 68),
+}
 local OUTFIT_PRIMARY_MATERIALS = {
 	outfit_vest = { Color3.new(0.14, 0.21, 0.28), Enum.Material.SmoothPlastic },
 	outfit_coat = { Color3.new(0.14, 0.21, 0.28), Enum.Material.SmoothPlastic },
@@ -1976,6 +1997,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				if assetName == "acc_sailor_headband" or assetName == "acc_feather_hat"
 					or assetName == regionalHeadwear or assetName == "cc0_crown" or assetName == "cc0_crown_ornate" then
 					hairOffsetY = math.max(hairOffsetY, 0.30 + ext.Y * 0.5 / target.Size.Y)
+					if npcOutfit and assetName == "acc_sailor_headband" then
+						hairOffsetY = math.max(hairOffsetY, 0.38 + ext.Y * 0.5 / target.Size.Y)
+					end
 				elseif (assetName == "acc_pearl_hairpin" or assetName == "acc_ribbon_bow")
 					and hairOffsetZ - ext.Z * 0.5 / target.Size.Z < -0.35 then
 					-- 앞쪽으로 돌출되는 머리 장식만 얼굴 위로 올리고 뒤쪽 리본은 원래 위치를 유지한다.
@@ -2047,6 +2071,20 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery = false, false, false, false
 				part.Massless = true
 				local surface = part:FindFirstChildOfClass("SurfaceAppearance")
+				if npcOutfit and boneName == "UpperTorso" and string.find(profile, "citizen_", 1, true) == 1
+					and (assetName == "male_peasant_body" or assetName == "female_peasant_body") then
+					local dye = RESIDENT_SHARED_CLOTH_COLORS[culture]
+					local meshName = part.Name:lower()
+					if dye and not meshName:find("skin", 1, true) and not meshName:find("metal", 1, true)
+						and not meshName:find("leather", 1, true) and part.Material ~= Enum.Material.Metal
+						and part.Material ~= Enum.Material.Leather then
+						if surface and surfaceHasColorMap(surface) then
+							surface.Color = surface.Color:Lerp(dye:Lerp(Color3.new(1, 1, 1), 0.35), 0.65)
+						else
+							part.Color = part.Color:Lerp(dye, 0.48)
+						end
+					end
+				end
 				local textured = surfaceHasMaps(surface) or part.MaterialVariant ~= ""
 					or (part:IsA("MeshPart") and part.TextureID ~= "")
 				-- 원본 특수 메시·데칼·텍스처도 무텍스처 복원 대상에서 제외한다.
