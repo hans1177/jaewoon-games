@@ -103,9 +103,6 @@ local CARD_DECK = {
 	lo = { ko = "전설", en = "Legends", color = Color3.fromRGB(169, 139, 208) },
 }
 
--- [지역 카드 프레임] 원화 ID만 조회하고 카드 능력·저장 데이터는 그대로 유지.
-local REGION_FRAME = CardTheme.regionFrames
-
 -- 지도자 얼굴: 등록·업로드된 인물 초상만 연결한다 (없는 지도자는 이름 글자)
 local LEADER_FACE = { napoleon = "Portraits/person_napoleon", elizabeth = "Portraits/person_elizabeth1" }
 -- [오늘의 원화] 등록된 카드배틀 지도자 초상이 있으면 기존 초상보다 우선한다.
@@ -3083,8 +3080,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		panel.BorderSizePixel = 0
 		panel.Parent = g
 		frameEdge(panel, brass, 6)
-		local battleBack = opts.cardOnly and AssetIds["CardArt/ui_card_back_decks"]
-		local function sidePlate(y, color)
+		local function sidePlate(y, color, side)
+			local battleBack = opts.cardOnly and CardTheme.backId(AssetIds, m.faction and m.faction[side], true)
 			local plate = Instance.new("Frame")
 			plate.Position = if compactCards then UDim2.fromScale(0.04, if y < 0.5 then 0.012 else 0.508) else UDim2.fromScale(0.05, y)
 			plate.Size = if compactCards then UDim2.fromScale(0.92, 0.48) else UDim2.fromScale(0.9, 0.4)
@@ -3228,8 +3225,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 			return { who = who, total = total, gems = gems, plate = plate, leader = leader, deck = deckCount, deckSheets = pileSheets, score = score, passed = passMark }
 		end
-		local foePlate = sidePlate(0.02, if opts.cardOnly then CardTheme.rival else Color3.fromRGB(88, 58, 50))
-		local mePlate = sidePlate(0.58, if opts.cardOnly then CardTheme.allied else Color3.fromRGB(58, 74, 62))
+		local foePlate = sidePlate(0.02, if opts.cardOnly then CardTheme.rival else Color3.fromRGB(88, 58, 50), "foe")
+		local mePlate = sidePlate(0.58, if opts.cardOnly then CardTheme.allied else Color3.fromRGB(58, 74, 62), "me")
 		local weatherTag = label(panel, "", 13, Color3.fromRGB(192, 212, 239), true)
 		weatherTag.Position = UDim2.fromScale(0.04, 0.435)
 		weatherTag.Size = UDim2.fromScale(0.92, 0.13)
@@ -3894,7 +3891,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local artKey = cardArtworkKey(c)
 			painting.Image = if AssetIds[artKey] then "rbxassetid://" .. tostring(AssetIds[artKey]) else ""
 			painting.Parent = plate
-			local frameArtId = regionId and REGION_FRAME[regionId] and AssetIds[REGION_FRAME[regionId]]
+			local frameArtId = CardTheme.frameId(AssetIds, regionId, c.rarity, c.hero, c.special, c.category == "유물")
 			if opts.cardOnly and frameArtId then
 				local regionBorder = Instance.new("ImageLabel")
 				regionBorder.Name = "PlayedCardRegionFrame"
@@ -4604,7 +4601,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			focusImage.Size = UDim2.fromScale(0.92, 0.92)
 			local regionId = if leaderProfile then m.faction[card.leaderSide] elseif type(card.id) == "string" then BC.cardRegionPrefix(card.id) else nil
 			local regionDeck = if regionId then CARD_DECK[regionId] else nil
-			local regionFrameId = regionId and REGION_FRAME[regionId] and AssetIds[REGION_FRAME[regionId]]
+			local regionKey = regionId and CardTheme.regionFrames[regionId]
+			local regionFrameId = if opts.cardOnly then CardTheme.frameId(AssetIds, regionId, card.rarity, card.hero, card.special, card.category == "유물")
+				else regionKey and AssetIds[regionKey]
 			local focusFrameArtId = (leaderProfile and leaderFrameId) or regionFrameId
 			focusBorder.Image = if focusFrameArtId then "rbxassetid://" .. tostring(focusFrameArtId) else ""
 			focusBorder.Visible = focusFrameArtId ~= nil
@@ -5169,7 +5168,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				image.Image = if AssetIds[artKey] then "rbxassetid://" .. tostring(AssetIds[artKey]) else ""
 				image.ImageColor3 = if type(c.id) == "string" and AssetIds["CardArt/" .. c.id] then Color3.new(1, 1, 1) else Color3.fromRGB(236, 214, 175)
 				image.Parent = art
-				local handFrameId = regionId and REGION_FRAME[regionId] and AssetIds[REGION_FRAME[regionId]]
+				local handFrameId = CardTheme.frameId(AssetIds, regionId, c.rarity, c.hero, c.special, c.category == "유물")
 				if opts.cardOnly and handFrameId then
 					local handBorder = Instance.new("ImageLabel")
 					handBorder.Name = "HandCardRegionFrame"
@@ -7420,7 +7419,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 									reveal.BackgroundColor3 = Color3.fromRGB(24, 48, 72)
 									reveal.BorderSizePixel = 0
 									reveal.ScaleType = Enum.ScaleType.Fit
-									local back = AssetIds["CardArt/battle_card_back"]
+									local region = BC.cardRegionPrefix(rewardId)
+									local back = CardTheme.backId(AssetIds, region)
 									reveal.Image = if back then "rbxassetid://" .. tostring(back) else ""
 									reveal.Parent = result
 									local caption = label(result, if korean then "보상 카드 뒤집기" else "Reveal Reward Card", 14)
@@ -7430,9 +7430,24 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 									caption.TextScaled = true
 									caption.TextWrapped = true
 									reveal.Activated:Once(function()
-										local artId = AssetIds[cardArtworkKey(rewardCard)]
-										reveal.Image = if artId then "rbxassetid://" .. tostring(artId) else ""
-										caption.Text = if korean then rewardCard.name else rewardCard.nameEn or rewardCard.name
+										local approved = CardArt[rewardId]
+										local direct = approved and AssetIds["CardArt/" .. rewardId]
+										reveal.Image = if direct then "rbxassetid://" .. tostring(direct) else ""
+										if not direct then reveal.BackgroundColor3 = Color3.fromRGB(62, 47, 37) end
+										local frameId = CardTheme.frameId(AssetIds, region, rewardCard.rarity, rewardCard.hero,
+											rewardCard.special, rewardCard.category == "유물")
+										if frameId then
+											local rim = Instance.new("ImageLabel")
+											rim.Name = "CardRewardFrameArtwork"
+											rim.Size = UDim2.fromScale(1, 1)
+											rim.BackgroundTransparency = 1
+											rim.Image = "rbxassetid://" .. tostring(frameId)
+											rim.ScaleType = Enum.ScaleType.Fit
+											rim.ZIndex = reveal.ZIndex + 1
+											rim.Parent = reveal
+										end
+										local rewardName = if korean then rewardCard.name else rewardCard.nameEn or rewardCard.name
+										caption.Text = if direct then rewardName else rewardName .. (if korean then " · 원화 준비 중" else " · Artwork pending")
 										Sfx.play("sfx_card_deal", 0.6, 1, "sfx_book_turn")
 									end)
 								end
