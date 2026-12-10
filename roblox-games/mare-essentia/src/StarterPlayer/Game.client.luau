@@ -9454,6 +9454,43 @@ local function openTradeHall()
 		searchPad.PaddingRight = UDim.new(0, 12)
 		searchPad.Parent = search
 		H.hallFilter = H.hallFilter or "all"
+		-- Credit is readable before selecting or buying any commodity; no request is needed to open it.
+		do
+			local credit = view.haggle or {}
+			local button = mkButton(list, string.format("신용도 %d/150", credit.credit or 0), COLORS.paper,
+				UDim2.new(1, -8, 0, 42), function()
+					if root:FindFirstChild("TradeCreditPopup") then return end
+					local shade = mkBox(root, UDim2.new(), UDim2.fromScale(1, 1), Color3.fromRGB(19, 24, 33))
+					shade.Name, shade.ZIndex, shade.Active, shade.BackgroundTransparency = "TradeCreditPopup", 38, true, 0.30
+					local popup = mkBox(shade, UDim2.fromScale(0.5, 0.5), UDim2.new(0.94, 0, 0, 218), COLORS.paper)
+					popup.AnchorPoint, popup.ZIndex = Vector2.new(0.5, 0.5), 39
+					corner(popup, 8)
+					local cap = Instance.new("UISizeConstraint")
+					cap.MaxSize = Vector2.new(430, 218)
+					cap.Parent = popup
+					local title = mkLabel(popup, "항구 교역 신용도", 23, INK, true)
+					title.Position, title.Size, title.AutomaticSize, title.ZIndex = UDim2.fromOffset(13, 9), UDim2.new(1, -75, 0, 30), Enum.AutomaticSize.None, 40
+					local close = mkButton(popup, "닫기", COLORS.leather, UDim2.fromOffset(54, 39), function() shade:Destroy() end, true)
+					close.Position, close.ZIndex = UDim2.new(1, -62, 0, 6), 40
+					local portName = tostring(p.portName or "")
+					local creditPts = math.floor((credit.credit or 0) / 10)
+					local summary = string.format("%s · 신용도 %d/150 (+%d%%p)\n직접 투자 %s · +%d%%p\n%s", portName, credit.credit or 0, creditPts,
+						H.commas(credit.invested or 0), credit.investmentPoints or 0,
+						if credit.auto then string.format("교역 스킬 발동 확률 %d%%", credit.chance or 0) else "교역 스킬이 없어서 발동하지 않아요.")
+					local body = mkLabel(popup, summary .. "\n\n정식 거래 10개마다 +1%p (최대 +15%p)\n직접 투자 1,000마다 +2%p (최대 +10%p)\n수동 흥정 미니게임과는 별개예요.", 18, INK, false)
+					body.Position, body.Size, body.AutomaticSize, body.ZIndex = UDim2.fromOffset(13, 49), UDim2.new(1, -26, 1, -56), Enum.AutomaticSize.None, 40
+				end, true)
+			button.Name, button.LayoutOrder, button.TextSize = "TradeCreditButton", -4, 17
+			local atlas = H.reserveIconAtlas[3]
+			if atlas then
+				local icon = Instance.new("ImageLabel")
+				icon.Name, icon.Size, icon.Position = "TradeCreditLedger", UDim2.fromOffset(28, 28), UDim2.fromOffset(8, 7)
+				icon.Image = "rbxassetid://" .. tostring(atlas)
+				icon.ImageRectOffset, icon.ImageRectSize = Vector2.new(0, 192), Vector2.new(192, 192)
+				icon.BackgroundTransparency, icon.Active = 1, false
+				icon.ZIndex, icon.Parent = button.ZIndex + 1, button
+			end
+		end
 		local free0 = ship.cargoCapacity - ship.cargoUsed
 		-- [세계 백과] 기존 서버 자원·발견 지식만 읽는다. 미발견 내용은 노출하지 않는다.
 		local bookResource, bookCard = nil, nil
