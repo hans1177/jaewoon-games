@@ -2701,14 +2701,14 @@ end
 -- [왼쪽 정보] 날짜 · 코인 · 항구 · 내구도 · 화물을 일정 간격으로 표시한다.
 H.hudName = hudText(card, UDim2.fromOffset(70, 8), UDim2.new(1, -78, 0, 20), 16, Color3.fromRGB(47, 30, 20))
 H.hudCoin = hudText(card, UDim2.fromOffset(70, 28), UDim2.new(1, -78, 0, 20), 16, Color3.fromRGB(91, 49, 20))
-H.hudPort = hudText(card, UDim2.fromOffset(99, 35), UDim2.new(1, -104, 0, 20), 15, Color3.fromRGB(56, 40, 27))
+H.hudPort = hudText(card, UDim2.fromOffset(99, 25), UDim2.new(1, -104, 0, 20), 15, Color3.fromRGB(56, 40, 27))
 H.hudCoin.Visible = false
 local hullFill, hullText
 -- [HUD] 외부 렌더러가 쓰는 두 값만 남기고 장식 구성 변수는 여기서 해제한다.
 do
 local hullBack = Instance.new("Frame")
 hullBack.BackgroundColor3 = Color3.fromRGB(70, 52, 33)
-hullBack.Position = UDim2.fromOffset(70, 78)
+hullBack.Position = UDim2.fromOffset(70, 69)
 hullBack.Size = UDim2.fromOffset(150, 5)
 hullBack.BorderSizePixel = 0
 hullBack.Parent = card
@@ -2770,7 +2770,7 @@ hullText.ZIndex = 5
 hullText.Text = ""
 hullText.Visible = false
 hullText.Parent = hullBack
-H.hudShip = hudText(card, UDim2.fromOffset(70, 56), UDim2.new(1, -78, 0, 16), 14, Color3.fromRGB(54, 37, 25))
+H.hudShip = hudText(card, UDim2.fromOffset(70, 48), UDim2.new(1, -78, 0, 16), 14, Color3.fromRGB(54, 37, 25))
 -- 글자 그림자: 글자 바깥에 번지는 효과(UIStroke) 대신 같은 글자를 1픽셀 아래에 어둡게 깔아 또렷하게 읽히게 한다.
 function H.shadowOf(label: TextLabel)
 	local sh = label:Clone()
@@ -4364,7 +4364,7 @@ function H.statusMoneyCargo(p, ship, compact)
 end
 
 function H.updateHud(p, ship)
-	H.hudName.Text = tostring((view.captain and view.captain.name) or "선장")
+	H.hudName.Visible = false -- The portrait anchors this panel; do not repeat the captain name here.
 	local originName = view.captain and view.captain.origin and view.captain.origin.name
 	H.hudPort.Text = tostring(p.nation) .. (if originName then " · " .. originName else "")
 	if H.captainFlagName ~= p.nation then
@@ -4374,7 +4374,7 @@ function H.updateHud(p, ship)
 			if nation.name == p.nation then
 				local flag = require(Shared:WaitForChild("Flags")).build(H.hudCard, id, 23, 14)
 				flag.Name = "CaptainHudNationFlag"
-				flag.Position = UDim2.fromOffset(70, 38)
+				flag.Position = UDim2.fromOffset(70, 28)
 				flag.Active = false
 				H.captainHudFlag = flag
 				break
@@ -4564,7 +4564,7 @@ do
 		dock.Size = UDim2.fromOffset(dockW, dockH)
 		-- [작은 폰] 선장 상태 카드와 조언은 두 줄 메뉴 아래에 배치한다.
 		card.Position = UDim2.fromOffset(8, if compact then dockH + 12 else 8)
-		card.Size = UDim2.fromOffset(262, 114)
+		card.Size = UDim2.fromOffset(262, 94)
 		H.captainFundsBadge.Position = UDim2.new(1, -8, 0, dockH + 10)
 		H.hudCardScale.Scale = if hud.AbsoluteSize.Y < 500 then 0.76 else 0.82
 		local left = if width < 920 then 8 else 234
