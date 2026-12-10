@@ -127,7 +127,11 @@ test('Studio 완료와 System AI 완료로 10분 예약 누락을 복구하고 5
   assert.match(y, /if: env\.AUTOPILOT_SKIP != 'true'/);
   assert.match(fs.readFileSync('tools/vibe-autopilot.mjs', 'utf8'), /ledger\.lastDecisionAt = decisionAt/);
   const b = fs.readFileSync('.github/workflows/vibe-brain.yml', 'utf8');
-  assert.match(b, /workflows: \['Vibe Autopilot', 'Devloop Studio Capture'\]/);
+  // [완료 이벤트] 기존 분석 신호와 병합 열차의 완료 신호를 모두 보호한다.
+  const completed = b.match(/workflow_run:\s*\n\s*workflows: \[([^\n]+)\]\s*\n\s*types: \[completed\]/);
+  assert.ok(completed, '기존 완료 이벤트 목록');
+  const names = completed[1].split(',').map(s => s.trim().replace(/^'|'$/g, ''));
+  assert.deepEqual(names, ['Vibe Autopilot', 'Devloop Studio Capture', 'All Games Development Sync', 'Vibe QA', 'Vibe Integrated Regression', 'Devloop Gates (Mare Essentia)', 'Owner Roblox Dedicated Private Experiences', 'Company Security Immune System', 'Main Write Guard', 'Vibe Variation Practice']);
   const now = Date.now();
   let L = emptyLedger();
   L = markDispatched(L, { game: 'fantasy-survival', kind: 'health' }, now - 2 * 60000, 'a');
