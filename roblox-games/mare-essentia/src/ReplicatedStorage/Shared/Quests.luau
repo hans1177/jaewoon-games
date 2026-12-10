@@ -992,7 +992,8 @@ local function StoryFallback(q: Quest, goodName: string?, portName: string?): (s
 		end
 		if links and #links > 0 then ending ..= " 이어지는 의뢰는 조건에 맞을 때 일지에서 확인할 수 있다." end
 	end
-	return (if bridge ~= "" then bridge .. "\n" else "") .. hook, ending
+	local lead = if type(bridge) == "string" and bridge ~= "" then bridge .. "\n" else ""
+	return lead .. (hook or objective), ending or (title .. "의 완료를 기록했다.")
 end
 
 local function Story(q: Quest, goodName: string?, portName: string?): (string, string)
