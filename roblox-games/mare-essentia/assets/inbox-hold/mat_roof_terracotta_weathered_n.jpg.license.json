@@ -32,5 +32,17 @@
   "visualQualityApproved": false,
   "productionVerified": false,
   "gameBindingApproved": false,
-  "validation": "PINNED_MIRROR_CC0_MANIFEST_SHA256_SIZE_GIT_BLOB_JPEG_HEADER_CHECKED; DIRECT_PUBLISHER_BINARY_AND_VISUAL_REVIEW_PENDING"
+  "validation": "PINNED_MIRROR_CC0_MANIFEST_SHA256_SIZE_GIT_BLOB_JPEG_HEADER_CHECKED; DIRECT_PUBLISHER_BINARY_AND_VISUAL_REVIEW_PENDING; PRIOR_OFFICIAL_MD5_SIZE_MATCH_AND_IMAGE_INSPECTION_RECORDED; OFFICIAL_ASSET_PAGE_CC0_AUTHOR_PHYSICAL_WIDTH_RECHECKED",
+  "publisherMetadataEvidence": {
+    "assetPage": "https://polyhaven.com/a/roof_tiles",
+    "licensePage": "https://polyhaven.com/license",
+    "publishedWidthMeters": 2,
+    "recordedPublishedMd5": "4123966e766370bd7d4b107c97a2ed97",
+    "recordedMatchBytes": 883229,
+    "comparisonRecord": "https://github.com/hans1177/jaewoon-games/pull/17933#issuecomment-7552583894",
+    "visualInspectionRecord": "https://github.com/hans1177/jaewoon-games/pull/17933#issuecomment-7552785020",
+    "officialPageRecheckedOn": "2026-12-09",
+    "directPublisherBinaryVerified": false,
+    "robloxPermissionVerified": false
+  }
 }

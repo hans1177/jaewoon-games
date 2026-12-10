@@ -1988,6 +1988,16 @@ with tempfile.TemporaryDirectory() as root:
     assert status['nativeRuntimeVerified'] is False and status['visualQualityApproved'] is False
     assert status['ports'][0]['stages']['3']=={'planned':1,'registeredModelRights':0}
     assert status['ports'][1]['nextMissing']==[{'assetKey':'Town/b_house_1','tier':1},{'assetKey':'Town/b_plaza','tier':2}]
+    # 정식 폴더나 검수 보관 폴더의 정확한 원본도 중복 수급하지 않는다.
+    exact=Path(root)/'assets'/'inbox-hold'/'Town'/'b_plaza.glb'
+    exact.write_bytes(glb())
+    Path(str(exact)+'.license.json').write_text('{}',encoding='utf-8')
+    exact_status={}
+    exact_targets=scene_source_targets({},exact_status,{})
+    assert 'b_plaza' not in exact_targets and exact_status['heldUnverified']==2
+    assert exact_status['registeredModelRights']==0 and exact_status['visualQualityApproved'] is False
+    exact.unlink()
+    Path(str(exact)+'.license.json').unlink()
     assert outstanding['hair_test']=='People' and outstanding['example']=='Monsters'
     assert outstanding['outfit_korea_vest']=='People' and outstanding['outfit_desert_stole']=='People'
     assert outstanding['hair_korea_female_old']=='People' and outstanding['hair_desert_male_child']=='People'
@@ -2084,7 +2094,9 @@ with tempfile.TemporaryDirectory() as root:
     assert 'korea_house_1' not in outstanding and outstanding['desert_house_1']=='Town'
     assert outstanding['korea_bld_mill']=='Town' and outstanding['desert_plaza_center']=='Town'
     assert common['nativeRuntimeVerified'] is False and common['visualQualityApproved'] is False
-    assert {k:v for k,v in outstanding.items() if v in ('Town','Naval','Terrain') and not k.startswith(('korea_','desert_'))}=={'a_lamp':'Town','b_house_1':'Town','b_plaza':'Town','field_one':'Terrain','sea_test_near':'Naval','sea_test_mid':'Naval'}
+    # 이미 확보한 미검수 원본은 보류 집계에 남되 중복 수급 대상에서는 제외한다.
+    assert 'a_lamp' not in outstanding and status['heldUnverified']==1
+    assert {k:v for k,v in outstanding.items() if v in ('Town','Naval','Terrain') and not k.startswith(('korea_','desert_'))}=={'b_house_1':'Town','b_plaza':'Town','field_one':'Terrain','sea_test_near':'Naval','sea_test_mid':'Naval'}
     boss=battle_status['bossImplementation']
     assert boss['plannedBosses']==6 and len(boss['runtimeModelReferences'])==4
     assert boss['candidateKeysUnconfirmed']==1 and boss['combinationReviewRequired']==1
