@@ -258,8 +258,8 @@ local portPriorityConnection
 local core = script.Parent:FindFirstChild("Core")
 if core and #queue > 0 then
 	local shared = ReplicatedStorage:FindFirstChild("Shared")
-	local portOk, portData, regions = pcall(function()
-		return require(shared.Ports), require(shared.Regions)
+	local portOk, portData, regions, cultures = pcall(function()
+		return require(shared.Ports), require(shared.Regions), require(shared.PortCultures)
 	end)
 	if portOk then
 		local portTiers = {}
@@ -284,15 +284,22 @@ if core and #queue > 0 then
 					prefix = string.match(prefix, "^(.+)[_-][^_-]+$")
 				end
 				item.portId = prefix
+				local regional = string.match(item.name, "^([a-z]+)_")
+				if not prefix and regional and cultures.STYLE[regional] then item.culture = regional end
+			elseif item.kind == "People" then
+				local regional = string.match(item.name, "^outfit_([a-z]+)_") or string.match(item.name, "^hair_([a-z]+)_") or string.match(item.name, "^acc_([a-z]+)_")
+				if regional and cultures.STYLE[regional] then item.culture = regional end
 			end
 		end
 		local function reorderPending()
 			if cursor > #queue then return end
-			local activePorts, activeTiers = {}, {}
+			local activePorts, activeTiers, activeCultures = {}, {}, {}
 			for key, portId in core:GetAttributes() do
 				if string.sub(key, 1, 14) == "MareAssetPort_" and type(portId) == "string" and portTiers[portId] then
 					activePorts[portId] = true
 					activeTiers[portTiers[portId]] = true
+					local culture = cultures.REGION[portId]
+					if culture then activeCultures[culture] = true end
 				end
 			end
 			local active = next(activePorts) ~= nil
@@ -302,6 +309,7 @@ if core and #queue > 0 then
 				item.priority = if item.startup then 0
 					elseif not active then 1
 					elseif item.portId and activePorts[item.portId] then 1
+					elseif item.culture and activeCultures[item.culture] then 1
 					elseif seaModels[item.key] then 2
 					elseif item.portId and activeTiers[portTiers[item.portId]] then 3
 					elseif not item.portId then 4
