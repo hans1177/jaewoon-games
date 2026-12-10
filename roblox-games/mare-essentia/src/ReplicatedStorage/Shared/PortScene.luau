@@ -448,7 +448,7 @@ local ANIMAL_TINT = {
 	["dog-pug"] = Color3.fromRGB(196, 156, 104), cat = Color3.fromRGB(86, 80, 76), chicken = Color3.fromRGB(250, 246, 236),
 	elephant = Color3.fromRGB(128, 126, 130),
 }
--- 질감 팔레트가 청록색인 나무: 질감을 지우고 초록 단색으로 칠한 뒤 갈색 줄기를 덧댄다
+-- 청록색으로 보이는 기존 수목의 잎 색만 복원한다. 원본 메시·색상지도·줄기를 유지한다.
 local SOLID_TREES = {
 	tree = Color3.fromRGB(86, 142, 64), ["tree-high"] = Color3.fromRGB(62, 118, 66), ["tree-crooked"] = Color3.fromRGB(96, 146, 60),
 }
@@ -531,6 +531,7 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 		if dx * dx + dz * dz < CENTRAL_PLAZA_RADIUS * CENTRAL_PLAZA_RADIUS then return nil end
 	end
 	local authoredCrop = kind == "Terrain" and string.sub(asset, 1, 9) == "veg_crop_"
+	local legacyTree = kind == "Town" and SOLID_TREES[asset] ~= nil
 	tint = if authoredCrop then nil else tint or assetTint(kind, asset)
 	local library = ReplicatedStorage:FindFirstChild("MareAssets")
 	local group = library and library:FindFirstChild(kind)
@@ -553,7 +554,7 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 		or (kind == "Naval" and (asset:find("dock", 1, true) or asset:find("platform", 1, true)))
 		or kind == "Town" or kind == "Terrain" or kind == "Interior"
 	-- 작물의 흰 면화·열매·녹색 잎은 승인된 원본 재질을 유지한다.
-	architecture = architecture and not authoredCrop
+	architecture = architecture and not authoredCrop and not legacyTree
 	local east = currentKey == "japan" or currentKey == "china" or currentKey == "korea" or currentKey == "seasia"
 	local sandy = currentKey == "desert" or currentKey == "ottoman"
 		or currentKey == "swahili" or currentKey == "wafrica" or currentKey == "malabar"
@@ -599,7 +600,36 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 				end
 			end
 			-- 건축 표면은 아래 부위별 복원에서만 색을 변경한다. 원래 색이 있는 지붕·문틀은 보존한다.
-			if tint and not architecture and not preserveArchitectureTexture then
+			if legacyTree and p.Transparency < 0.95 then
+				-- [리스본 실화면] 기존 청록 팔레트를 원본 질감 위에서만 보정한다. 원본 갈색 줄기는 유지한다.
+				local role = p.Name:lower()
+				local trunk = role:find("trunk", 1, true) or role:find("bark", 1, true)
+					or role:find("branch", 1, true) or role:find("wood", 1, true) or role:find("stump", 1, true)
+				local leaf = role:find("leaf", 1, true) or role:find("leaves", 1, true)
+					or role:find("foliage", 1, true) or role:find("canopy", 1, true) or role:find("needle", 1, true)
+				local cyan = p.Color.G > p.Color.R + 0.12 and p.Color.B > p.Color.R + 0.12
+				local correction = C(255, 220, 96)
+				if not trunk then
+					if surfaceMap and surfaceHasMaps(surfaceMap) then
+						local original = surfaceMap.Color
+						surfaceMap.Color = Color3.new(original.R * correction.R, original.G * correction.G, original.B * correction.B)
+					elseif p:IsA("MeshPart") and p.TextureID ~= "" and p.MaterialVariant == "" then
+						local original = p.Color
+						p.Color = Color3.new(original.R * correction.R, original.G * correction.G, original.B * correction.B)
+						pcall(function() (p :: any).UsePartColor = true end)
+					elseif p.MaterialVariant == "" and not surfaceMap then
+						local special = p:FindFirstChildOfClass("SpecialMesh")
+						if special and special.TextureId ~= "" then
+							local original = special.VertexColor
+							special.VertexColor = Vector3.new(original.X * correction.R, original.Y * correction.G, original.Z * correction.B)
+						elseif (cyan or (leaf and high - low <= 0.14)) and not p:FindFirstChildOfClass("Texture") and not p:FindFirstChildOfClass("Decal") then
+							p.Color = SOLID_TREES[asset]
+							p.Material = Enum.Material.Grass
+							p.Reflectance = 0
+						end
+					end
+				end
+			elseif tint and not architecture and not preserveArchitectureTexture then
 				if kind == "Animals" then
 					-- [원본 동물 재질] 텍스처·PBR·품종 무늬는 손대지 않고 색이 유실된 단색 몸통만 복원한다.
 					local sa = p:FindFirstChildOfClass("SurfaceAppearance")
@@ -666,7 +696,7 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 					p.Color = tint
 					-- 질감이 있는 메시는 UsePartColor 를 켜야 Color 가 질감에 곱해진다(없는 속성이면 무시)
 					pcall(function() (p :: any).UsePartColor = true end)
-					local sc = SOLID_TREES[asset] or solidTint(asset)
+					local sc = solidTint(asset)
 					if sc and p:IsA("MeshPart") then
 						p.TextureID = ""
 						p.Color = sc
@@ -876,21 +906,6 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 		m:PivotTo(CFrame.new(bottomPosition - bottom) * m:GetPivot())
 		if kind == "People" then
 			Pose.relaxArms(m)
-		end
-		if SOLID_TREES[asset] then
-			local c2, sz = m:GetBoundingBox()
-			local w = math.max(sz.X, sz.Z) * 0.2
-			local h = sz.Y * 0.4
-			local trunk = Instance.new("Part")
-			trunk.Shape = Enum.PartType.Cylinder
-			trunk.Size = Vector3.new(h, w, w)
-			trunk.CFrame = CFrame.new(c2.Position.X, c2.Position.Y - sz.Y / 2 + h / 2, c2.Position.Z) * CFrame.Angles(0, 0, math.pi / 2)
-			trunk.Color = Color3.fromRGB(122, 86, 54)
-			trunk.Material = Enum.Material.Wood
-			trunk.Anchored = true
-			trunk.CanCollide = false
-			trunk.CanTouch = false
-			trunk.Parent = m
 		end
 	end)
 	if not ok then
@@ -12405,11 +12420,25 @@ function PortScene.build(info, onFacility)
 				importedModel(folder, "Naval", "palm-detailed-straight", Vector3.new(13, 0, z), 6.5, false)
 				importedModel(folder, "Naval", "palm-detailed-straight", Vector3.new(17, 0, z + 5), 6, false)
 			elseif info.portId == "busan" then
-				importedModel(folder, "Terrain", "tree-pinedefaulta", Vector3.new(13, 0, z), 8, false)
-				importedModel(folder, "Terrain", "tree-pinedefaultb", Vector3.new(17, 0, z + 5), 6, false)
+				-- 기존 해안 슬롯에는 등록된 상세 침엽수 원본을 우선 사용한다.
+				local first = Vector3.new(13, 0, z)
+				local second = Vector3.new(17, 0, z + 5)
+				if not (AssetIds["Terrain/tree-pinetalla-detailed"] and importedModel(folder, "Terrain", "tree-pinetalla-detailed", first, 8, false)) then
+					importedModel(folder, "Terrain", "tree-pinedefaulta", first, 8, false)
+				end
+				if not (AssetIds["Terrain/tree-pinetallb-detailed"] and importedModel(folder, "Terrain", "tree-pinetallb-detailed", second, 6, false)) then
+					importedModel(folder, "Terrain", "tree-pinedefaultb", second, 6, false)
+				end
 			else
-				importedModel(folder, "Terrain", "tree-oak", Vector3.new(13, 0, z), 7, false)
-				importedModel(folder, "Town", "tree", Vector3.new(17, 0, z + 5), 7, false)
+				-- 기존 활엽수 슬롯에 등록된 상세 원본을 사용한다. 원형 줄기를 덧대는 구형 Town/tree는 호출하지 않는다.
+				local first = Vector3.new(13, 0, z)
+				local second = Vector3.new(17, 0, z + 5)
+				if not (AssetIds["Terrain/tree-detailed"] and importedModel(folder, "Terrain", "tree-detailed", first, 7, false)) then
+					importedModel(folder, "Terrain", "tree-oak", first, 7, false)
+				end
+				if not (AssetIds["Terrain/tree-oak-dark"] and importedModel(folder, "Terrain", "tree-oak-dark", second, 7, false)) then
+					importedModel(folder, "Terrain", "tree-oak", second, 7, false)
+				end
 			end
 			importedModel(folder, "Naval", "grass-plant", Vector3.new(20, 0, z - 4), 2, false)
 		end
