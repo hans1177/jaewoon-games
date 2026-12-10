@@ -2701,14 +2701,15 @@ end
 -- [왼쪽 정보] 날짜 · 코인 · 항구 · 내구도 · 화물을 일정 간격으로 표시한다.
 H.hudName = hudText(card, UDim2.fromOffset(70, 8), UDim2.new(1, -78, 0, 20), 16, Color3.fromRGB(47, 30, 20))
 H.hudCoin = hudText(card, UDim2.fromOffset(70, 28), UDim2.new(1, -78, 0, 20), 16, Color3.fromRGB(91, 49, 20))
-H.hudPort = hudText(card, UDim2.fromOffset(70, 48), UDim2.new(1, -78, 0, 20), 15, Color3.fromRGB(56, 40, 27))
+H.hudPort = hudText(card, UDim2.fromOffset(99, 35), UDim2.new(1, -104, 0, 20), 15, Color3.fromRGB(56, 40, 27))
+H.hudCoin.Visible = false
 local hullFill, hullText
 -- [HUD] 외부 렌더러가 쓰는 두 값만 남기고 장식 구성 변수는 여기서 해제한다.
 do
 local hullBack = Instance.new("Frame")
 hullBack.BackgroundColor3 = Color3.fromRGB(70, 52, 33)
-hullBack.Position = UDim2.fromOffset(72, 70)
-hullBack.Size = UDim2.fromOffset(150, 14)
+hullBack.Position = UDim2.fromOffset(70, 78)
+hullBack.Size = UDim2.fromOffset(150, 5)
 hullBack.BorderSizePixel = 0
 hullBack.Parent = card
 corner(hullBack, 4)
@@ -2767,8 +2768,9 @@ hullText.TextStrokeColor3 = Color3.fromRGB(40, 6, 6)
 hullText.TextStrokeTransparency = 0.25
 hullText.ZIndex = 5
 hullText.Text = ""
+hullText.Visible = false
 hullText.Parent = hullBack
-H.hudShip = hudText(card, UDim2.fromOffset(70, 86), UDim2.new(1, -78, 0, 16), 14, Color3.fromRGB(54, 37, 25))
+H.hudShip = hudText(card, UDim2.fromOffset(70, 56), UDim2.new(1, -78, 0, 16), 14, Color3.fromRGB(54, 37, 25))
 -- 글자 그림자: 글자 바깥에 번지는 효과(UIStroke) 대신 같은 글자를 1픽셀 아래에 어둡게 깔아 또렷하게 읽히게 한다.
 function H.shadowOf(label: TextLabel)
 	local sh = label:Clone()
@@ -2835,7 +2837,11 @@ do -- [최상위 local 한도 자동 조절] 이 구간 밖에서 쓰지 않는 
 	coinCard.Position = UDim2.new(1, -8, 0, 8)
 	coinCard.Size = UDim2.fromOffset(120, 30)
 	coinCard.Parent = hud
-	coinCard.Visible = false -- 코인은 왼쪽 카드에 표시
+	coinCard.Visible = true
+	H.captainFundsBadge = coinCard
+	H.captainFundsText = hudText(coinCard, UDim2.fromOffset(2, 0), UDim2.new(1, -4, 1, 0), 15, Color3.fromRGB(255, 222, 151), Enum.TextXAlignment.Center)
+	H.captainFundsText.Font = Enum.Font.GothamBold
+	H.captainFundsText.TextTruncate = Enum.TextTruncate.AtEnd
 	corner(coinCard, 10)
 	hudStroke(coinCard, 2)
 end
@@ -4358,26 +4364,31 @@ function H.statusMoneyCargo(p, ship, compact)
 end
 
 function H.updateHud(p, ship)
-	local calendar = H.hudCalendar
-	local day = math.floor(p.day or 0)
-	local monthDay = day % 365 + 1
-	local month = 1
-	while monthDay > calendar.months[month] do
-		monthDay -= calendar.months[month]
-		month += 1
+	H.hudName.Text = tostring((view.captain and view.captain.name) or "선장")
+	local originName = view.captain and view.captain.origin and view.captain.origin.name
+	H.hudPort.Text = tostring(p.nation) .. (if originName then " · " .. originName else "")
+	if H.captainFlagName ~= p.nation then
+		H.captainFlagName = p.nation
+		if H.captainHudFlag then H.captainHudFlag:Destroy(); H.captainHudFlag = nil end
+		for id, nation in PortData.Nations do
+			if nation.name == p.nation then
+				local flag = require(Shared:WaitForChild("Flags")).build(H.hudCard, id, 23, 14)
+				flag.Name = "CaptainHudNationFlag"
+				flag.Position = UDim2.fromOffset(70, 38)
+				flag.Active = false
+				H.captainHudFlag = flag
+				break
+			end
+		end
 	end
-	local port = PortData.Ports[p.portId]
-	local season = calendar.seasons[calendar.voyage.season(day, port and port.lat or 0)]
-	H.hudName.Text = string.format("%d년 %d월 %d일 · %s", p.year, month, monthDay, season)
-	H.hudPort.Text = tostring(p.portName) .. " · " .. tostring(ship.name)
 	-- [첫 항해 목표 단일화] 항구 현판의 목표 중복 노출을 막고 저널에서만 진행도를 보여 준다.
 	hudBanner.Text = ""
 	H.goalBanner.Visible = false
 	hullFill.Size = UDim2.fromScale(math.clamp(ship.hull / math.max(1, ship.maxHull), 0, 1), 1)
 	hullText.Text = string.format("선체 %d/%d", math.floor(ship.hull), math.floor(ship.maxHull))
 	hullFill.BackgroundColor3 = if ship.hull / math.max(1, ship.maxHull) < 0.35 then Color3.fromRGB(255, 80, 40) else Color3.fromRGB(214, 40, 36)
-	H.hudShip.Text = string.format("화물 %d/%d · 명성 %d", ship.cargoUsed, ship.cargoCapacity, p.fame)
-	H.hudCoin.Text = tostring(p.coins) .. " 코인"
+	H.hudShip.Text = string.format("선체 %d/%d · 화물 %d/%d", math.floor(ship.hull), math.floor(ship.maxHull), ship.cargoUsed, ship.cargoCapacity)
+	H.captainFundsText.Text = H.commas(p.coins) .. " 코인"
 	H.menuStatusLabel.Text = string.format("자금 %s코인\n화물 %d/%d", H.commas(p.coins), ship.cargoUsed, ship.cargoCapacity)
 	local cargoRatio = math.clamp((ship.cargoUsed or 0) / math.max(1, ship.cargoCapacity or 0), 0, 1)
 	H.menuCargoFill.Size = UDim2.fromScale(cargoRatio, 1)
@@ -4554,6 +4565,7 @@ do
 		-- [작은 폰] 선장 상태 카드와 조언은 두 줄 메뉴 아래에 배치한다.
 		card.Position = UDim2.fromOffset(8, if compact then dockH + 12 else 8)
 		card.Size = UDim2.fromOffset(262, 114)
+		H.captainFundsBadge.Position = UDim2.new(1, -8, 0, dockH + 10)
 		H.hudCardScale.Scale = if hud.AbsoluteSize.Y < 500 then 0.76 else 0.82
 		local left = if width < 920 then 8 else 234
 		local right = if width < 920 then 8 else dockW + 16
@@ -26707,6 +26719,17 @@ end
 			face.Position = UDim2.fromOffset(1, 1)
 		end
 		face.Name = "ChipFace"
+		local hit = chip:FindFirstChild("CaptainDetails")
+		if not hit then
+			hit = Instance.new("TextButton")
+			hit.Name, hit.Text = "CaptainDetails", ""
+			hit.Size = UDim2.fromScale(1, 1)
+			hit.BackgroundTransparency, hit.AutoButtonColor, hit.ZIndex = 1, false, 7
+			hit.Parent = chip
+			hit.Activated:Connect(function()
+				if not H.openingPending and not H.titleMenuOpen and view and view.captain and view.captain.step == "done" then openTab("status") end
+			end)
+		end
 		-- [주인공 초상] 별도 회색 사각 배경 없이 원본 얼굴과 기존 금색 테두리만 표시한다.
 		chip.BackgroundTransparency = 1
 		face.BackgroundTransparency = 1
