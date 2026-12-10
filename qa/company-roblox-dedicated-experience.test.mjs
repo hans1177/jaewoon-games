@@ -3811,6 +3811,16 @@ test('Mare registered refit exact combination shared by shipyard, harbor, voyage
   assert.ok(port.includes('if not upgraded and refitName and not exactVariant then'));
   assert.ok(port.includes('latestName == refitName and pcall'));
   assert.ok(port.includes('replacement:GetAttribute("MareShipV5Model") == target'));
+  assert.ok(port.includes('if camera and (AssetIds["Naval/" .. full] or AssetIds["Naval/" .. light] or refitName)'));
+  assert.ok(port.includes('if not source and not current then'),'late exact V5 replaces initial old ship');
+  assert.ok(port.includes('if target == refitName then refit else nil'),'available base model can recover before exact refit arrives');
+  assert.ok(port.includes('not settled and ready and (specAsset[2] ~= "barrel"'),'harbor cargo recovers when exact template arrives');
+  assert.ok(port.includes('not settled and ready and (spec[1] ~= "Cargo"'),'quay cargo recovers before global settle');
+  const loader=fs.readFileSync(root+'ServerScriptService/AssetLoader.server.luau','utf8');
+  assert.ok(loader.includes('["Naval/caravel-v5"] = true, ["Naval/caravel-v5-mobile"] = true'));
+  assert.ok(loader.includes('MareLondonSourceColorsRestored') && loader.includes('MareLondonSourceColorsUnresolved'));
+  assert.ok(loader.includes('local entry = slots[name] and palette[name]'));
+  assert.ok(loader.includes('if entry and not mapped then'),'unknown parts and existing maps remain protected');
   assert.ok(battle.includes('ShipDefs.refitModelName(shipId, refit.cannonId, refit.plating, AssetIds)'));
   assert.ok(battle.includes('opts.shipId, nil, opts.shipRefit)'));
   assert.ok(battle.includes('^([%w_]+)%-refit%-[%w_]+%-p[0-3]$'), 'steam_gun and underscore ship IDs preserve exact refit identity');
