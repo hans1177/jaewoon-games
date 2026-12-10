@@ -24043,75 +24043,46 @@ titleGui.Enabled = false
 	H.portLoadingLabel.ZIndex = 20
 	H.portLoadingLabel.Visible = false
 	H.portLoadingLabel.Parent = root
-	-- 승인된 범선 원화는 이미 바다와 노을을 포함한 완성 장면이다.
-	-- 불투명 사각 이미지를 다른 바다 위에 덧대지 않는다.
-	local backdropId = AssetIds["CardArt/event_title_ship"] or AssetIds["CardArt/event_title_sea"]
-		or AssetIds["CardArt/event_calm_seas"]
-	local art = Instance.new("ImageLabel")
-	art.Name = "TitleSea"
-	art.AnchorPoint = Vector2.new(1, 1)
-	art.Position = UDim2.fromScale(1, 1)
-	art.BackgroundTransparency = 1
-	art.Image = if backdropId then "rbxassetid://" .. tostring(backdropId) else ""
-	art.ScaleType = Enum.ScaleType.Fit
-	art.Parent = root
-
-	local rays = mkBox(root, UDim2.fromScale(0.03, 0), UDim2.fromScale(0.72, 0.68), Color3.fromRGB(255, 226, 170), 0.62)
-	rays.ZIndex = 2
-	local rayFade = Instance.new("UIGradient")
-	rayFade.Rotation = 30
-	rayFade.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.38, 1),
-		NumberSequenceKeypoint.new(0.49, 0.48), NumberSequenceKeypoint.new(0.60, 1),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	rayFade.Parent = rays
-
-	local shade = mkBox(root, UDim2.fromScale(0, 0), UDim2.fromScale(1, 0.34), Color3.fromRGB(24, 19, 17), 0.16)
+	-- The existing sea painting is opaque; the existing square ship is a separate transparent layer.
+	local seaId = AssetIds["CardArt/event_title_sea"] or AssetIds["CardArt/event_calm_seas"]
+	local shipId = AssetIds["CardArt/event_title_ship"]
+	local sea = Instance.new("ImageLabel")
+	sea.Name = "TitleSea"
+	sea.Size = UDim2.fromScale(1, 1)
+	sea.BackgroundTransparency = 1
+	sea.Image = if seaId then "rbxassetid://" .. tostring(seaId) else ""
+	sea.ScaleType = Enum.ScaleType.Crop
+	sea.ZIndex = 1
+	sea.Parent = root
+	local shade = mkBox(root, UDim2.new(), UDim2.fromScale(1, 1), Color3.fromRGB(14, 24, 35))
 	shade.Name = "TitleHeadingScrim"
-	shade.ZIndex = 5
-	local shadeFade = Instance.new("UIGradient")
-	shadeFade.Rotation = 90
-	shadeFade.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.52, 0.20),
+	shade.ZIndex = 2
+	local fade = Instance.new("UIGradient")
+	fade.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.10),
+		NumberSequenceKeypoint.new(0.36, 0.28),
+		NumberSequenceKeypoint.new(0.68, 1),
 		NumberSequenceKeypoint.new(1, 1),
 	})
-	shadeFade.Parent = shade
-	local heading = mkLabel(root, "마레 에센시아", 46, Color3.fromRGB(255, 243, 214), true)
-	heading.Name = "MareTitleHeading"
-	heading.Font = Enum.Font.Antique
-	heading.AutomaticSize = Enum.AutomaticSize.None
-	heading.TextScaled = true
-	heading.TextWrapped = false
-	heading.TextStrokeColor3 = COLORS.ink
-	heading.TextStrokeTransparency = 0.26
-	heading.ZIndex = 6
-	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = 46
-	limit.Parent = heading
-	local subtitle = mkLabel(root, "학문의 바다", 19, Color3.fromRGB(251, 223, 167), true)
-	subtitle.Font = Enum.Font.Antique
-	subtitle.AutomaticSize = Enum.AutomaticSize.None
-	subtitle.TextStrokeColor3 = COLORS.ink
-	subtitle.TextStrokeTransparency = 0.35
-	subtitle.ZIndex = 6
-	local curtain = mkBox(root, UDim2.fromScale(0, 0), UDim2.fromScale(1, 1), Color3.fromRGB(36, 25, 19), 1)
-	curtain.ZIndex = 8
-
+	fade.Parent = shade
+	local ship = Instance.new("ImageLabel")
+	ship.Name = "TitleShip"
+	ship.AnchorPoint = Vector2.new(0.5, 0.5)
+	ship.BackgroundTransparency = 1
+	ship.Image = if shipId then "rbxassetid://" .. tostring(shipId) else ""
+	ship.ScaleType = Enum.ScaleType.Fit
+	ship.ZIndex = 3
+	ship.Parent = root
+	local rest = UDim2.fromScale(0.71, 0.53)
 	local function layout()
 		local width, height = root.AbsoluteSize.X, root.AbsoluteSize.Y
-		local portrait = width < height
-		-- 16:9 원화의 비율을 보존하며 오른쪽 범선에 맞춰 화면을 채운다.
-		local imageWidth = math.max(width, height * 16 / 9)
-		art.Size = UDim2.fromOffset(imageWidth, imageWidth * 9 / 16)
-		local compact = height < 540
-		heading.Position = if portrait then UDim2.new(0.07, 0, 0, 62)
-			else UDim2.new(0.60, 0, 0, if compact then 20 else 38)
-		heading.Size = if portrait then UDim2.new(0.86, 0, 0, 46) else UDim2.new(0.36, 0, 0, 50)
-		heading.TextXAlignment = Enum.TextXAlignment.Center
-		subtitle.Position = heading.Position + UDim2.fromOffset(0, heading.Size.Y.Offset + 2)
-		subtitle.Size = UDim2.new(heading.Size.X.Scale, 0, 0, 26)
-		subtitle.TextXAlignment = heading.TextXAlignment
+		if width <= 0 or height <= 0 then return end
+		local vertical = width < height
+		local size = if vertical then math.min(width * 0.88, height * 0.48) else math.min(width * 0.51, height * 0.88)
+		rest = if vertical then UDim2.fromScale(0.59, 0.24) else UDim2.fromScale(0.72, 0.53)
+		ship.Size = UDim2.fromOffset(size, size)
+		ship.Position = rest
+		fade.Rotation = if vertical then 270 else 0
 	end
 	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 	layout()
@@ -24134,14 +24105,23 @@ titleGui.Enabled = false
 			return
 		end
 		if touch then hideTouch(touch) end
+		local guiService = game:GetService("GuiService")
+		if guiService.ReducedMotionEnabled or not shipId then
+			ship.Position, ship.Rotation = rest, 0
+			return
+		end
 		local started = os.clock()
-		curtain.BackgroundTransparency = 0
 		connection = game:GetService("RunService").RenderStepped:Connect(function()
-			local now = os.clock()
-			local t = now - started
-			curtain.BackgroundTransparency = math.clamp(t / 1.1, 0, 1)
-			rayFade.Offset = Vector2.new(math.sin(t * 0.31) * 0.24, 0)
+			if guiService.ReducedMotionEnabled then
+				ship.Position, ship.Rotation = rest, 0
+				return
+			end
+			local phase = (os.clock() - started) * (2 * math.pi / 6)
+			local amplitude = math.min(7, root.AbsoluteSize.Y * 0.009)
+			ship.Position = rest + UDim2.fromOffset(0, math.sin(phase) * amplitude)
+			ship.Rotation = math.sin(phase - 0.6) * 1.15
 		end)
+
 	end)
 end)()
 -- 선택 패널: 목록과 설명만 스크롤하고 선택 요약과 다음 행동은 화면 아래에 고정한다.
@@ -24277,8 +24257,19 @@ renderTitle = function()
 		cur = list[1]
 	end
 
-	local head = tLabel(titleScroll, "항해자의 연대기", 28, INK, true, nxt())
-	head.TextXAlignment = Enum.TextXAlignment.Center
+	local setupOpen = not view or newGameMode or H.titleSetupOpen
+	local quietCover = view ~= nil and not setupOpen
+	titlePanel.BackgroundTransparency = if quietCover then 1 else 0
+	for _, d in titlePanel:GetChildren() do
+		if d:IsA("UIStroke") then d.Enabled = not quietCover
+		elseif d:IsA("GuiObject") and d ~= titleScroll then d.Visible = not quietCover end
+	end
+	local titleInk = if quietCover then Color3.fromRGB(255, 243, 214) else INK
+	local pale = if quietCover then Color3.fromRGB(234, 211, 177) else INK_SOFT
+	local head = tLabel(titleScroll, "마레 에센시아", 36, titleInk, true, nxt())
+	head.Font = Enum.Font.Antique
+	head.TextXAlignment = Enum.TextXAlignment.Left
+	tLabel(titleScroll, if view then "항구에서 시작해, 세계로." else "첫 항해 준비", 15, pale, false, nxt())
 	do
 		local rule = Instance.new("Frame")
 		rule.Size = UDim2.new(1, 0, 0, 2)
@@ -24294,19 +24285,18 @@ renderTitle = function()
 	end
 
 	-- [첫 화면 단일화] 저장된 항해와 새 항해 준비를 기존 표지의 같은 페이지에서 선택한다.
-	local setupOpen = not view or newGameMode or H.titleSetupOpen
 	if view then
 		local current = view.player
 		tLabel(titleScroll, string.format("기존 항해 · %s · %d년 · %s코인",
-			current.portName, current.year, H.commas(current.coins)), 16, INK_SOFT, false, nxt())
+			current.portName, current.year, H.commas(current.coins)), 16, pale, false, nxt())
 		local firstActions = Instance.new("Frame")
 		firstActions.Name = "TitleQuickActions"
 		firstActions.BackgroundTransparency = 1
-		firstActions.Size = UDim2.new(1, 0, 0, 58)
+		firstActions.Size = UDim2.new(1, 0, 0, if quietCover then 100 else 52)
 		firstActions.LayoutOrder = nxt()
 		firstActions.ZIndex = 12
 		firstActions.Parent = titleScroll
-		local resume = mkButton(firstActions, "▶ 이어하기", COLORS.gold, UDim2.new(0.55, -4, 1, 0), function()
+		local resume = mkButton(firstActions, "이어하기", COLORS.gold, if quietCover then UDim2.new(1, 0, 0, 46) else UDim2.new(0.55, -4, 1, 0), function()
 			H.titleMenuOpen = false
 			H.titleSetupOpen = false
 			H.titleConfirmRestart = false
@@ -24317,20 +24307,18 @@ renderTitle = function()
 		end, true)
 		resume.Position = UDim2.new(0, 0, 0, 0)
 		resume.ZIndex = 13
-		local prepare = mkButton(firstActions, if setupOpen then "설정 접기" else "＋ 새 항해", COLORS.blue, UDim2.new(0.45, -4, 1, 0), function()
+		local prepare = mkButton(firstActions, if setupOpen then "설정 접기" else "새 항해", COLORS.leather, if quietCover then UDim2.new(1, 0, 0, 46) else UDim2.new(0.45, -4, 1, 0), function()
 			H.titleSetupOpen = not setupOpen
 			newGameMode = H.titleSetupOpen
 			H.titleConfirmRestart = false
 			H.titleOriginReady = false
 			H.titlePendingScroll = 0
 			titleScroll.CanvasPosition = Vector2.zero
+			H.setTitleMode(true)
 			renderTitle()
 		end, true)
-		prepare.Position = UDim2.new(0.55, 4, 0, 0)
+		prepare.Position = if quietCover then UDim2.fromOffset(0, 52) else UDim2.new(0.55, 4, 0, 0)
 		prepare.ZIndex = 13
-		if not setupOpen then
-			tLabel(titleScroll, "새 항해를 준비해도 기존 기록은 출항 확인 전까지 유지돼.", 15, INK_SOFT, false, nxt())
-		end
 	end
 	local optionRow = Instance.new("Frame")
 	optionRow.Name = "TitleControls"
@@ -24653,8 +24641,10 @@ function H.setTitleMode(on)
 	local screen = if currentCamera then currentCamera.ViewportSize else Vector2.new(1280, 720)
 	local portrait = screen.Y > screen.X
 	titlePanel.AnchorPoint = if portrait then Vector2.new(0.5, 1) else Vector2.new(0, 0.5)
-	titlePanel.Position = if portrait then UDim2.new(0.5, 0, 1, -8) else UDim2.new(0, 14, 0.5, 0)
-	titlePanel.Size = if portrait then UDim2.new(0.94, 0, 0.70, 0) else UDim2.new(0.58, 0, 1, -28)
+	local quietCover = view ~= nil and not newGameMode and not H.titleSetupOpen
+	titlePanel.Position = if portrait then UDim2.new(0.5, 0, 1, -8) else UDim2.new(0.045, 0, 0.5, 0)
+	titlePanel.Size = if portrait then UDim2.new(0.94, 0, 0.70, 0)
+		elseif quietCover then UDim2.new(0.39, 0, 0.80, 0) else UDim2.new(0.53, 0, 1, -28)
 	if titleVisible then
 		main.Visible = false
 	elseif H.wasTitle then
