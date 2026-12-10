@@ -92,6 +92,7 @@ return {
 	["CardArt/ea_17"] = 133655553986554,
 	["CardArt/ea_17_24f"] = 91880226390744,
 	["CardArt/ea_34"] = 107221237087817,
+	["CardArt/ea_42"] = 93140913168053,
 	["CardArt/ea_43"] = 125285585149508,
 	["CardArt/ency_bg_book"] = 79077085920470,
 	["CardArt/ency_map_world"] = 79088859524892,
