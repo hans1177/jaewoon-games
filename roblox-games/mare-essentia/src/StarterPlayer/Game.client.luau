@@ -20113,7 +20113,7 @@ function RENDERERS.encyclopedia()
 			local wide = cam and cam.ViewportSize.X > cam.ViewportSize.Y
 			local columns = if wide and content.AbsoluteSize.X >= 610 then 4 elseif content.AbsoluteSize.X >= 310 then 2 else 1
 			local fields = {
-				{ "Navigation", "항해", 6 }, { "Goods", "교역품", 13 },
+				{ "Navigation", "항해", 6 }, { [1] = "Goods", [2] = "교역품", [3] = 13 },
 				{ "Shipbuilding", "선박", 14 }, { "Geography", "지리", 5 },
 				{ "Zoology", "동물", 0 }, { "Botany", "식물", 1 },
 				{ "Relic", "유물", 4 }, { "Site", "유적", 3 },
