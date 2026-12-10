@@ -1369,7 +1369,14 @@ local function residentWearableReady(candidate)
 			if part.Transparency < 0.95 and part.LocalTransparencyModifier < 0.95 then visible = true end
 		end
 	end
-	return visible
+	if not visible then return false end
+	-- 등록 자산의 빈 경계·비정상 배율은 선택 전에 제외한다. 기존 문화권/성별 공용 복식이
+	-- 살아 있는 경우 그대로 유지되고 불량 후보로 교체하지 않는다.
+	local _, ext = candidate:GetBoundingBox()
+	local scale = candidate:GetScale()
+	return ext.X >= 0.01 and ext.Y >= 0.01 and ext.Z >= 0.01
+		and ext.X < math.huge and ext.Y < math.huge and ext.Z < math.huge
+		and scale > 0 and scale < math.huge
 end
 
 -- Studio: 이 두 수입본의 뒤쪽 매듭/꼬리가 주민의 얼굴 정면으로 향했다.
