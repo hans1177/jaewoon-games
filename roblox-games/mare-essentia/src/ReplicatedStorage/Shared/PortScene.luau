@@ -448,7 +448,7 @@ local ANIMAL_TINT = {
 	["dog-pug"] = Color3.fromRGB(196, 156, 104), cat = Color3.fromRGB(86, 80, 76), chicken = Color3.fromRGB(250, 246, 236),
 	elephant = Color3.fromRGB(128, 126, 130),
 }
--- 질감 팔레트가 청록색인 나무: 질감을 지우고 초록 단색으로 칠한 뒤 갈색 줄기를 덧댄다
+-- 청록색으로 보이는 기존 수목의 잎 색만 복원한다. 원본 메시·색상지도·줄기를 유지한다.
 local SOLID_TREES = {
 	tree = Color3.fromRGB(86, 142, 64), ["tree-high"] = Color3.fromRGB(62, 118, 66), ["tree-crooked"] = Color3.fromRGB(96, 146, 60),
 }
@@ -531,6 +531,7 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 		if dx * dx + dz * dz < CENTRAL_PLAZA_RADIUS * CENTRAL_PLAZA_RADIUS then return nil end
 	end
 	local authoredCrop = kind == "Terrain" and string.sub(asset, 1, 9) == "veg_crop_"
+	local legacyTree = kind == "Town" and SOLID_TREES[asset] ~= nil
 	tint = if authoredCrop then nil else tint or assetTint(kind, asset)
 	local library = ReplicatedStorage:FindFirstChild("MareAssets")
 	local group = library and library:FindFirstChild(kind)
@@ -553,7 +554,7 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 		or (kind == "Naval" and (asset:find("dock", 1, true) or asset:find("platform", 1, true)))
 		or kind == "Town" or kind == "Terrain" or kind == "Interior"
 	-- 작물의 흰 면화·열매·녹색 잎은 승인된 원본 재질을 유지한다.
-	architecture = architecture and not authoredCrop
+	architecture = architecture and not authoredCrop and not legacyTree
 	local east = currentKey == "japan" or currentKey == "china" or currentKey == "korea" or currentKey == "seasia"
 	local sandy = currentKey == "desert" or currentKey == "ottoman"
 		or currentKey == "swahili" or currentKey == "wafrica" or currentKey == "malabar"
@@ -599,7 +600,36 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 				end
 			end
 			-- 건축 표면은 아래 부위별 복원에서만 색을 변경한다. 원래 색이 있는 지붕·문틀은 보존한다.
-			if tint and not architecture and not preserveArchitectureTexture then
+			if legacyTree and p.Transparency < 0.95 then
+				-- [리스본 실화면] 기존 청록 팔레트를 원본 질감 위에서만 보정한다. 원본 갈색 줄기는 유지한다.
+				local role = p.Name:lower()
+				local trunk = role:find("trunk", 1, true) or role:find("bark", 1, true)
+					or role:find("branch", 1, true) or role:find("wood", 1, true) or role:find("stump", 1, true)
+				local leaf = role:find("leaf", 1, true) or role:find("leaves", 1, true)
+					or role:find("foliage", 1, true) or role:find("canopy", 1, true) or role:find("needle", 1, true)
+				local cyan = p.Color.G > p.Color.R + 0.12 and p.Color.B > p.Color.R + 0.12
+				local correction = C(255, 220, 96)
+				if not trunk then
+					if surfaceMap and surfaceHasMaps(surfaceMap) then
+						local original = surfaceMap.Color
+						surfaceMap.Color = Color3.new(original.R * correction.R, original.G * correction.G, original.B * correction.B)
+					elseif p:IsA("MeshPart") and p.TextureID ~= "" and p.MaterialVariant == "" then
+						local original = p.Color
+						p.Color = Color3.new(original.R * correction.R, original.G * correction.G, original.B * correction.B)
+						pcall(function() (p :: any).UsePartColor = true end)
+					elseif p.MaterialVariant == "" and not surfaceMap then
+						local special = p:FindFirstChildOfClass("SpecialMesh")
+						if special and special.TextureId ~= "" then
+							local original = special.VertexColor
+							special.VertexColor = Vector3.new(original.X * correction.R, original.Y * correction.G, original.Z * correction.B)
+						elseif (cyan or (leaf and high - low <= 0.14)) and not p:FindFirstChildOfClass("Texture") and not p:FindFirstChildOfClass("Decal") then
+							p.Color = SOLID_TREES[asset]
+							p.Material = Enum.Material.Grass
+							p.Reflectance = 0
+						end
+					end
+				end
+			elseif tint and not architecture and not preserveArchitectureTexture then
 				if kind == "Animals" then
 					-- [원본 동물 재질] 텍스처·PBR·품종 무늬는 손대지 않고 색이 유실된 단색 몸통만 복원한다.
 					local sa = p:FindFirstChildOfClass("SurfaceAppearance")
@@ -666,7 +696,7 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 					p.Color = tint
 					-- 질감이 있는 메시는 UsePartColor 를 켜야 Color 가 질감에 곱해진다(없는 속성이면 무시)
 					pcall(function() (p :: any).UsePartColor = true end)
-					local sc = SOLID_TREES[asset] or solidTint(asset)
+					local sc = solidTint(asset)
 					if sc and p:IsA("MeshPart") then
 						p.TextureID = ""
 						p.Color = sc
@@ -795,6 +825,35 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 						if child:IsA("SpecialMesh") then child.VertexColor = Vector3.new(1, 1, 1) end
 					end
 					restoredSurfaces += 1
+				elseif kind == "Town" and sa and p.MaterialVariant == ""
+					and not (p:IsA("MeshPart") and p.TextureID ~= "") then
+					-- [건축 색상 복원] 원본 요철·거칠기 지도만 있는 무채색 벽/지붕은 색만 복구한다.
+					-- 색상지도·장식·원본 유색 표면·역할 불명 복합 메시는 기존 보호 조건을 유지한다.
+					local readable, reliefOnly = pcall(function()
+						return sa.ColorMap == "" and sa.MetalnessMap == ""
+							and (sa.NormalMap ~= "" or sa.RoughnessMap ~= "")
+					end)
+					local coloredLayer = false
+					for _, child in p:GetChildren() do
+						if (child:IsA("SpecialMesh") and child.TextureId ~= "")
+							or ((child:IsA("Decal") or child:IsA("Texture")) and child.Texture ~= "") then
+							coloredLayer = true
+							break
+						end
+					end
+					local surfaceColor = sa.Color
+					local surfaceLow = math.min(surfaceColor.R, surfaceColor.G, surfaceColor.B)
+					local surfaceHigh = math.max(surfaceColor.R, surfaceColor.G, surfaceColor.B)
+					local role = p.Name:lower():gsub("[%.%s_-]+%d+$", "")
+					local wall = role == "wall" or role == "plaster" or role == "brick"
+					local roof = role == "roof" or role == "roof_tile" or role == "shingle"
+					if readable and reliefOnly and not coloredLayer and surfaceLow >= 0.35
+						and surfaceHigh - surfaceLow <= 0.10 and (wall or roof) then
+						local paint = if roof then roofColor else wallColor
+						p.Color = paint
+						sa.Color = paint
+						restoredSurfaces += 1
+					end
 				end
 			end
 		end
@@ -820,7 +879,9 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 		local ratio = desiredSize * (if isPalm then 1.5 else 1) / axis
 		-- [실제 Studio 경고 복구] 원경의 비충돌 절벽·언덕은 수입 원본 단위가 커도/작아도 목표 폭으로 보정한다.
 		-- 181개 항구가 사용하는 기존 Terrain·Castle 원본만 대상으로 하고 일반 시설·배·충돌 모델의 제한은 그대로 둔다.
-		local distantBackdrop = not solid and desiredSize >= 80 and (kind == "Terrain" or kind == "Castle")
+		local distantBackdrop = not solid and (desiredSize >= 80 and (kind == "Terrain" or kind == "Castle")
+			or kind == "Terrain" and desiredSize >= 46 and (asset == "cliff-cornerlarge-stone" or asset == "cliff-large-stone"
+				or asset == "cliff-cornerinnerlarge-rock" or asset == "cliff-diagonal-rock"))
 		-- [원경 절벽 실루엣] 폭 기준 확대 시 세로로 긴 절벽 원본이 거대한 회색 벽처럼 보이는 현상 제한.
 		-- 승인 원본의 비율·재질·위치·개수는 유지하며 비충돌 원경 절벽만 균일 축소한다.
 		local cliffHeightLimit = if distantBackdrop and kind == "Terrain" and string.sub(asset, 1, 6) == "cliff-"
@@ -874,21 +935,6 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 		m:PivotTo(CFrame.new(bottomPosition - bottom) * m:GetPivot())
 		if kind == "People" then
 			Pose.relaxArms(m)
-		end
-		if SOLID_TREES[asset] then
-			local c2, sz = m:GetBoundingBox()
-			local w = math.max(sz.X, sz.Z) * 0.2
-			local h = sz.Y * 0.4
-			local trunk = Instance.new("Part")
-			trunk.Shape = Enum.PartType.Cylinder
-			trunk.Size = Vector3.new(h, w, w)
-			trunk.CFrame = CFrame.new(c2.Position.X, c2.Position.Y - sz.Y / 2 + h / 2, c2.Position.Z) * CFrame.Angles(0, 0, math.pi / 2)
-			trunk.Color = Color3.fromRGB(122, 86, 54)
-			trunk.Material = Enum.Material.Wood
-			trunk.Anchored = true
-			trunk.CanCollide = false
-			trunk.CanTouch = false
-			trunk.Parent = m
 		end
 	end)
 	if not ok then
@@ -5625,9 +5671,15 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	local villageAccentCap = if touchHousing then 4 else 9
 	local villageCrownCap = if touchHousing then 2 else 5
 	local nightWindowLimit = if touchHousing then 5 else 11
-	-- 한 항구의 주택 후보 전부가 같은 5개 인접 위치를 사용해 재방문 배치를 재현한다.
+	-- 같은 필지에서 기존 5개 위치를 먼저 사용하고 실패할 때만 길 방향으로 추가 이동한다.
+	-- 모델 복제·주택 상한·필지 키는 그대로 두고 실제 외곽 및 예약 검사도 모든 후보에 적용한다.
 	local homeShifts = { Vector3.zero, Vector3.new(-2.4, 0, 0), Vector3.new(2.4, 0, 0),
 		Vector3.new(0, 0, -2.4), Vector3.new(0, 0, 2.4) }
+	local extraHomeShift = math.min(4.8, S * 0.18)
+	if extraHomeShift > 2.4 then
+		table.insert(homeShifts, Vector3.new(-extraHomeShift, 0, 0))
+		table.insert(homeShifts, Vector3.new(extraHomeShift, 0, 0))
+	end
 	-- 한 줄 채우기: z = 줄의 중심, t = 0(항구 쪽)~1(성벽 쪽)
 	-- [주거 구획] 항구·대로 측면·주거 행·칸 번호 조합으로 재진입 시 같은 필지 키를 쓴다.
 	local residentialDecorationPlaced = false
@@ -5874,7 +5926,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							local accessParams = OverlapParams.new()
 							accessParams.FilterType = Enum.RaycastFilterType.Include
 							accessParams.FilterDescendantsInstances = { folder }
-							for _, hit in workspace:GetPartBoundsInBox(accessCenter + Vector3.new(0, 2.5, 0),
+							for _, hit in workspace:GetPartBoundsInBox(CFrame.new(accessCenter + Vector3.new(0, 2.5, 0)),
 								Vector3.new(4, 4.5, accessHalfZ * 2), accessParams) do
 								local owner = hit:FindFirstAncestorOfClass("Model")
 								local actor = owner and (owner:FindFirstChildOfClass("Humanoid") or owner:FindFirstChildOfClass("AnimationController"))
@@ -8460,7 +8512,12 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					changed = true
 				end
 			end
-			if old == nil or (old == false and settled and previousSettled == false) then
+			local specAsset = wanted[id][1]
+			local library = ReplicatedStorage:FindFirstChild("MareAssets")
+			local group = library and library:FindFirstChild(specAsset[1])
+			local ready = group and group:FindFirstChild(specAsset[2])
+			if old == nil or (old == false and (settled and previousSettled == false
+				or (not settled and ready and (specAsset[2] ~= "barrel" or not live or barrelCount < 6)))) then
 				local spec = wanted[id]
 				local c, at, size = spec[1], spec[2], spec[3]
 				local model
@@ -10888,8 +10945,8 @@ function PortScene.build(info, onFacility)
 					if head then
 						local label = Instance.new("BillboardGui")
 						label.Size = UDim2.fromOffset(92, 20)
-						label.StudsOffset = Vector3.new(0, 1.9, 0)
-						label.MaxDistance = 52
+						label.StudsOffsetWorldSpace = Vector3.new(0, 0.9, 0)
+						label.MaxDistance = 22
 						label.Adornee = head
 						label.Parent = head
 						local title = Instance.new("TextLabel")
@@ -10972,9 +11029,14 @@ function PortScene.build(info, onFacility)
 				rider:SetAttribute("CavalryMounted", horse ~= nil)
 				rider:SetAttribute("ShowcaseOnly", true)
 				local headPart = rider:FindFirstChild("Head")
-				if headPart then sign(folder, headPart, cavalryTitle, C(228, 213, 177), 4, true) end
+				if headPart then
+					local tag = sign(folder, headPart, cavalryTitle, C(228, 213, 177), 0.3, true)
+					tag.StudsOffset = Vector3.zero
+					tag.StudsOffsetWorldSpace = Vector3.new(0, 0.9, 0)
+					tag.MaxDistance = 22
+				end
 				table.insert(walkers, { model = rider, base = rider:GetPivot(), mode = if horse then "royal_rider" else "stay",
-					kind = if horse then "sit" else "salute", phase = i * 2.3 })
+					kind = if horse then "sit" else "salute", phase = i * 2.3, royalDuty = true })
 			end
 		end
 		folder:SetAttribute("RoyalLightCavalryVisible", cavalryVisible)
@@ -11708,6 +11770,10 @@ function PortScene.build(info, onFacility)
 						if workCycle >= 14.5 then kind = "stretch"
 						elseif workCycle >= 12.5 then kind = "inspect" end
 					end
+					-- 밀착한 손님 앞에서는 서 있는 궁정 주민의 큰 팔 동작을 중립 자세로 전환한다.
+					if w.royalDuty and guestRoot and (guestRoot.Position - p0).Magnitude < 4 then
+						kind = "idle"
+					end
 					-- 궁정·공방은 멀리 있을 때 인구·직업 속성은 유지하되 관절 업데이트만 생략.
 					if not motionEye or (motionEye - p0).Magnitude < motionRange then
 						local poseDue = fullMotion or (motionEye - p0).Magnitude <= nearMotionRange or now >= (w.nextPoseAt or 0) or w.lastPoseKind ~= kind
@@ -12389,11 +12455,25 @@ function PortScene.build(info, onFacility)
 				importedModel(folder, "Naval", "palm-detailed-straight", Vector3.new(13, 0, z), 6.5, false)
 				importedModel(folder, "Naval", "palm-detailed-straight", Vector3.new(17, 0, z + 5), 6, false)
 			elseif info.portId == "busan" then
-				importedModel(folder, "Terrain", "tree-pinedefaulta", Vector3.new(13, 0, z), 8, false)
-				importedModel(folder, "Terrain", "tree-pinedefaultb", Vector3.new(17, 0, z + 5), 6, false)
+				-- 기존 해안 슬롯에는 등록된 상세 침엽수 원본을 우선 사용한다.
+				local first = Vector3.new(13, 0, z)
+				local second = Vector3.new(17, 0, z + 5)
+				if not (AssetIds["Terrain/tree-pinetalla-detailed"] and importedModel(folder, "Terrain", "tree-pinetalla-detailed", first, 8, false)) then
+					importedModel(folder, "Terrain", "tree-pinedefaulta", first, 8, false)
+				end
+				if not (AssetIds["Terrain/tree-pinetallb-detailed"] and importedModel(folder, "Terrain", "tree-pinetallb-detailed", second, 6, false)) then
+					importedModel(folder, "Terrain", "tree-pinedefaultb", second, 6, false)
+				end
 			else
-				importedModel(folder, "Terrain", "tree-oak", Vector3.new(13, 0, z), 7, false)
-				importedModel(folder, "Town", "tree", Vector3.new(17, 0, z + 5), 7, false)
+				-- 기존 활엽수 슬롯에 등록된 상세 원본을 사용한다. 원형 줄기를 덧대는 구형 Town/tree는 호출하지 않는다.
+				local first = Vector3.new(13, 0, z)
+				local second = Vector3.new(17, 0, z + 5)
+				if not (AssetIds["Terrain/tree-detailed"] and importedModel(folder, "Terrain", "tree-detailed", first, 7, false)) then
+					importedModel(folder, "Terrain", "tree-oak", first, 7, false)
+				end
+				if not (AssetIds["Terrain/tree-oak-dark"] and importedModel(folder, "Terrain", "tree-oak-dark", second, 7, false)) then
+					importedModel(folder, "Terrain", "tree-oak", second, 7, false)
+				end
 			end
 			importedModel(folder, "Naval", "grass-plant", Vector3.new(20, 0, z - 4), 2, false)
 		end
@@ -12479,7 +12559,11 @@ function PortScene.build(info, onFacility)
 			for i = 1, 24 do
 				local spec = wanted[i]
 				local old = quayCargo[i]
-				if spec and (old == nil or (old == false and settled and quaySettled == false)) then
+				local library = ReplicatedStorage:FindFirstChild("MareAssets")
+				local group = spec and library and library:FindFirstChild(spec[1])
+				local ready = group and group:FindFirstChild(spec[2])
+				if spec and (old == nil or (old == false and (settled and quaySettled == false
+					or (not settled and ready and (spec[1] ~= "Cargo" or not live or barrelCount < 6))))) then
 					if towerOccupied(i) then deferred = true; continue end
 					local model
 					if spec[1] ~= "Cargo" or not live or barrelCount < 6 then
@@ -14284,20 +14368,40 @@ function PortScene.build(info, onFacility)
 			local full, light = info.shipId .. "-v5", info.shipId .. "-v5-mobile"
 			local refitName = if info.shipRefit then ShipDefs.refitModelName(info.shipId, info.shipRefit.cannonId, info.shipRefit.plating, AssetIds) else nil
 			local currentRefit = ship:GetAttribute("MareShipRefitModel")
-			if camera and (current == full or current == light or currentRefit == current and currentRefit ~= nil) and AssetIds["Naval/" .. full] and AssetIds["Naval/" .. light]
+			if camera and (AssetIds["Naval/" .. full] or AssetIds["Naval/" .. light] or refitName)
 				and not (camera.CameraSubject and camera.CameraSubject:IsDescendantOf(ship)) then
 				local distance = (camera.CFrame.Position - shipBase.Position).Magnitude
 				local tier = Pose.visualTier()
-				local target = if refitName then refitName elseif tier <= 2 or distance > 180 then light elseif (tier >= 3 and distance < 140) or currentRefit then full else current
 				local library = ReplicatedStorage:FindFirstChild("MareAssets")
 				local naval = library and library:FindFirstChild("Naval")
-				local source = naval and naval:FindFirstChild(target)
+				local preferLight = tier <= 2 or distance > 180
+				local target = if refitName then refitName
+					elseif preferLight then light elseif distance < 140 or currentRefit or not current then full else current
+				local source = target and naval and AssetIds["Naval/" .. target] and naval:FindFirstChild(target)
+				-- 구형 선체나 임시 외형으로 시작해도 등록된 동일 함종이 도착하면 교체한다.
+				if not source and not current then
+					local preferredBase = if preferLight then light else full
+					local alternateBase = if preferLight then full else light
+					for _, base in { preferredBase, alternateBase } do
+						local candidate = naval and AssetIds["Naval/" .. base] and naval:FindFirstChild(base)
+						if candidate and candidate:IsA("Model") then
+							target, source = base, candidate
+							break
+						end
+					end
+				end
 				if target ~= current and source and source:IsA("Model") then
 					shipVisual.switching = true
 					-- 새 선체는 월드 밖에서 완성한다. 제작 실패·입출항 시 기존 선체만 남긴다.
 					local staging = Instance.new("Folder")
 					local refit = info.shipRefit
-					local ok, replacement = pcall(buildShip, staging, info.shipId, Vector3.new(50, 1.2, 16), refit, if target == light then 2 else 4, true)
+					local ok, replacement = pcall(buildShip, staging, info.shipId, Vector3.new(50, 1.2, 16), if target == refitName then refit else nil, if target == light then 2 else 4, true)
+					if ok and replacement and refit and target ~= refitName then
+						ok = pcall(function()
+							ShipDefs.applyRefitAppearance(replacement, info.shipId, refit.cannonId, refit.plating, Color3.fromRGB)
+							require(script.Parent.Flags).applySailDesign(replacement, info.shipId, refit.sailDesign, ShipDefs, AssetIds)
+						end)
+					end
 					if ok and replacement and info.shipRefit and info.shipRefit ~= refit then
 						local latest = info.shipRefit
 						local latestName = ShipDefs.refitModelName(info.shipId, latest.cannonId, latest.plating, AssetIds)

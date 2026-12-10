@@ -914,7 +914,10 @@ test('Mare harbor animals preserve imported mesh scale and verify final bounds',
   assert.match(scene,/local isAnimal = kind == "Animals"/);
   assert.match(scene,/elseif isAnimal then math\.max\(ext\.X, ext\.Y, ext\.Z\)/);
   // 원경 예외는 비충돌 Terrain/Castle에 한정하며 일반 모델의 배율 제한을 보존한다.
-  assert.match(scene,/local distantBackdrop = not solid and desiredSize >= 80 and \(kind == "Terrain" or kind == "Castle"\)/);
+  assert.match(scene,/local distantBackdrop = not solid and \(desiredSize >= 80 and \(kind == "Terrain" or kind == "Castle"\)\s+or kind == "Terrain" and desiredSize >= 46 and \(asset == "cliff-cornerlarge-stone" or asset == "cliff-large-stone"\s+or asset == "cliff-cornerinnerlarge-rock" or asset == "cliff-diagonal-rock"\)\)/);
+  // 이스탄불·부산의 작은 원경도 기존 절벽 높이 상한 및 최종 크기 검증 경로를 사용한다.
+  assert.match(scene,/if highRelief and info\.portId == "istanbul" then 46 \+ \(i - 4\) \* 5\s+elseif highRelief and info\.portId == "busan" then 61 \+ \(i - 4\) \* 7/);
+  assert.match(scene,/local cliffHeightLimit = if distantBackdrop and kind == "Terrain" and string\.sub\(asset, 1, 6\) == "cliff-"/);
   assert.match(scene,/if not isAnimal and not distantBackdrop and \(ratio < 0\.01 or ratio > 100\) then\s*error\(/);
   assert.match(scene,/local scale = if isAnimal or distantBackdrop then m:GetScale\(\) \* ratio else ratio/);
   assert.match(scene,/if scale ~= scale or scale <= 0 or scale == math\.huge then error\(/);
@@ -1988,6 +1991,16 @@ with tempfile.TemporaryDirectory() as root:
     assert status['nativeRuntimeVerified'] is False and status['visualQualityApproved'] is False
     assert status['ports'][0]['stages']['3']=={'planned':1,'registeredModelRights':0}
     assert status['ports'][1]['nextMissing']==[{'assetKey':'Town/b_house_1','tier':1},{'assetKey':'Town/b_plaza','tier':2}]
+    # 정식 폴더나 검수 보관 폴더의 정확한 원본도 중복 수급하지 않는다.
+    exact=Path(root)/'assets'/'inbox-hold'/'Town'/'b_plaza.glb'
+    exact.write_bytes(glb())
+    Path(str(exact)+'.license.json').write_text('{}',encoding='utf-8')
+    exact_status={}
+    exact_targets=scene_source_targets({},exact_status,{})
+    assert 'b_plaza' not in exact_targets and exact_status['heldUnverified']==2
+    assert exact_status['registeredModelRights']==0 and exact_status['visualQualityApproved'] is False
+    exact.unlink()
+    Path(str(exact)+'.license.json').unlink()
     assert outstanding['hair_test']=='People' and outstanding['example']=='Monsters'
     assert outstanding['outfit_korea_vest']=='People' and outstanding['outfit_desert_stole']=='People'
     assert outstanding['hair_korea_female_old']=='People' and outstanding['hair_desert_male_child']=='People'
@@ -2084,7 +2097,9 @@ with tempfile.TemporaryDirectory() as root:
     assert 'korea_house_1' not in outstanding and outstanding['desert_house_1']=='Town'
     assert outstanding['korea_bld_mill']=='Town' and outstanding['desert_plaza_center']=='Town'
     assert common['nativeRuntimeVerified'] is False and common['visualQualityApproved'] is False
-    assert {k:v for k,v in outstanding.items() if v in ('Town','Naval','Terrain') and not k.startswith(('korea_','desert_'))}=={'a_lamp':'Town','b_house_1':'Town','b_plaza':'Town','field_one':'Terrain','sea_test_near':'Naval','sea_test_mid':'Naval'}
+    # 이미 확보한 미검수 원본은 보류 집계에 남되 중복 수급 대상에서는 제외한다.
+    assert 'a_lamp' not in outstanding and status['heldUnverified']==1
+    assert {k:v for k,v in outstanding.items() if v in ('Town','Naval','Terrain') and not k.startswith(('korea_','desert_'))}=={'b_house_1':'Town','b_plaza':'Town','field_one':'Terrain','sea_test_near':'Naval','sea_test_mid':'Naval'}
     boss=battle_status['bossImplementation']
     assert boss['plannedBosses']==6 and len(boss['runtimeModelReferences'])==4
     assert boss['candidateKeysUnconfirmed']==1 and boss['combinationReviewRequired']==1
@@ -3819,6 +3834,16 @@ test('Mare registered refit exact combination shared by shipyard, harbor, voyage
   assert.ok(port.includes('if not upgraded and refitName and not exactVariant then'));
   assert.ok(port.includes('latestName == refitName and pcall'));
   assert.ok(port.includes('replacement:GetAttribute("MareShipV5Model") == target'));
+  assert.ok(port.includes('if camera and (AssetIds["Naval/" .. full] or AssetIds["Naval/" .. light] or refitName)'));
+  assert.ok(port.includes('if not source and not current then'),'late exact V5 replaces initial old ship');
+  assert.ok(port.includes('if target == refitName then refit else nil'),'available base model can recover before exact refit arrives');
+  assert.ok(port.includes('not settled and ready and (specAsset[2] ~= "barrel"'),'harbor cargo recovers when exact template arrives');
+  assert.ok(port.includes('not settled and ready and (spec[1] ~= "Cargo"'),'quay cargo recovers before global settle');
+  const loader=fs.readFileSync(root+'ServerScriptService/AssetLoader.server.luau','utf8');
+  assert.ok(loader.includes('["Naval/caravel-v5"] = true, ["Naval/caravel-v5-mobile"] = true'));
+  assert.ok(loader.includes('MareLondonSourceColorsRestored') && loader.includes('MareLondonSourceColorsUnresolved'));
+  assert.ok(loader.includes('local entry = slots[name] and palette[name]'));
+  assert.ok(loader.includes('if entry and not mapped then'),'unknown parts and existing maps remain protected');
   assert.ok(battle.includes('ShipDefs.refitModelName(shipId, refit.cannonId, refit.plating, AssetIds)'));
   assert.ok(battle.includes('opts.shipId, nil, opts.shipRefit)'));
   assert.ok(battle.includes('^([%w_]+)%-refit%-[%w_]+%-p[0-3]$'), 'steam_gun and underscore ship IDs preserve exact refit identity');

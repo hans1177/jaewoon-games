@@ -13144,6 +13144,9 @@ function H.showCardDetail(card)
 	overlay.AutoButtonColor = false
 	overlay.ZIndex = 40
 	local layer = overlayGui("Overlay", 60)
+	-- 모바일 시스템 버튼과 안전 영역 안에서 책을 표시한다.
+	layer.IgnoreGuiInset = false
+	layer.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	overlay.Parent = layer
 	overlay.Destroying:Connect(function() task.defer(function() layer:Destroy() end) end)
 
@@ -13163,7 +13166,7 @@ function H.showCardDetail(card)
 
 	local body = Instance.new("ScrollingFrame")
 	body.Position = UDim2.fromOffset(8, 8)
-	body.Size = UDim2.new(1, -16, 1, -62)
+	body.Size = UDim2.new(1, -16, 1, -64)
 	body.BackgroundColor3 = paper
 	body.BorderSizePixel = 0
 	body.CanvasSize = UDim2.new()
@@ -13203,7 +13206,11 @@ function H.showCardDetail(card)
 	artRow.BackgroundTransparency = 1
 	local camera = workspace.CurrentCamera
 	local viewportHeight = if camera then camera.ViewportSize.Y else 600
-	local artH = math.clamp(math.floor(viewportHeight * 0.43), 140, 410)
+	local safeHeight = overlay.AbsoluteSize.Y
+	if safeHeight <= 0 then safeHeight = viewportHeight end
+	-- 짧은 가로 화면에서는 제목과 설명을 위한 공간을 확보한다.
+	local artH = if game:GetService("UserInputService").TouchEnabled then math.clamp(math.floor(safeHeight * 0.34), 90, 340)
+		else math.clamp(math.floor(viewportHeight * 0.43), 140, 410)
 	artRow.Size = UDim2.new(1, -8, 0, artH)
 	artRow.Parent = body
 	local art = Instance.new("Frame")
@@ -13571,7 +13578,7 @@ function H.showCardDetail(card)
 			child.ZIndex = 43
 		end
 	end
-	local close = mkButton(box, "책 덮기", COLORS.gold, UDim2.new(1, -16, 0, 42), function()
+	local close = mkButton(box, "책 덮기", COLORS.gold, UDim2.new(1, -16, 0, 44), function()
 		overlay:Destroy()
 	end, true)
 	close.AnchorPoint = Vector2.new(0.5, 1)

@@ -2745,6 +2745,14 @@ test('항구별 주거 생성은 인접 빈자리 재시도와 실제 크기 결
   'homeModelRejected += 1','homePlotRejected += 1',
   'staged:Destroy()'
  ])assert.ok(port.includes(needle),'주거 생성 진단 조건 누락: '+needle);
+ // [필지 재시도] 기존 후보 뒤에만 추가하고 실측 도로·시설 검사는 유지한다.
+ assert.ok(port.includes('local extraHomeShift = math.min(4.8, S * 0.18)'));
+ assert.ok(port.includes('if extraHomeShift > 2.4 then'));
+ assert.ok(port.includes('table.insert(homeShifts, Vector3.new(-extraHomeShift, 0, 0))'));
+ assert.ok(port.includes('table.insert(homeShifts, Vector3.new(extraHomeShift, 0, 0))'));
+ assert.ok(fill.includes('workspace:GetPartBoundsInBox(CFrame.new(accessCenter + Vector3.new(0, 2.5, 0)),'));
+ assert.ok(fill.includes('elseif onStreet(at.X, measuredHalfX) then'));
+ assert.ok(fill.includes('elseif reserved(at.X, at.Z, actualHalfX, actualHalfZ,'));
  const idxPre=fill.indexOf('if canFitPlot then'),idxBuild=fill.indexOf('local staged = Instance.new("Model")');
  assert.ok(idxPre>=0&&idxBuild>idxPre,'사전 빈자리 검사가 주택 모델 복제보다 먼저 실행');
  const result=port.slice(port.indexOf('CityHousingPort", info.portId')-28);
@@ -3084,6 +3092,18 @@ test('항구와 탐험의 흰 수입 건물은 문화권 지붕·석재·목재 
  assert.match(block,/Enum\.Material\.Slate, roofColor/);
  assert.match(block,/Enum\.Material\.WoodPlanks/);
  assert.match(block,/Enum\.Material\.Cobblestone/);
+ // [원본 PBR 보존] 색상지도 없는 명시적 벽/지붕만 기존 설치 함수에서 색을 복구한다.
+ const relief=block.slice(block.indexOf('elseif kind == "Town" and sa and p.MaterialVariant == ""'),block.indexOf('if not hasParts then'));
+ assert.ok(relief.includes('sa.ColorMap == "" and sa.MetalnessMap == ""'));
+ assert.ok(relief.includes('sa.NormalMap ~= "" or sa.RoughnessMap ~= ""'));
+ assert.ok(relief.includes('not (p:IsA("MeshPart") and p.TextureID ~= "")'));
+ assert.ok(relief.includes('child:IsA("SpecialMesh") and child.TextureId ~= ""'));
+ assert.ok(relief.includes('child:IsA("Decal") or child:IsA("Texture")'));
+ assert.ok(relief.includes('readable and reliefOnly and not coloredLayer and surfaceLow >= 0.35'));
+ assert.ok(relief.includes('surfaceHigh - surfaceLow <= 0.10 and (wall or roof)'));
+ assert.ok(relief.includes('local paint = if roof then roofColor else wallColor'));
+ assert.ok(relief.includes('p.Color = paint') && relief.includes('sa.Color = paint'));
+ assert.doesNotMatch(relief,/(?:sa\.(?:ColorMap|NormalMap|RoughnessMap|MetalnessMap)|p\.Material|p\.TextureID)\s*=(?!=)/);
  assert.match(block,/m:SetAttribute\("ArchitectureRestoredSurfaces", restoredSurfaces\)/);
  assert.match(block,/m:SetAttribute\("ArchitectureCulture", currentKey\)/);
  assert.match(port,/houseTier = sceneLevel/);
@@ -4291,7 +4311,16 @@ test('항구 원경 절벽과 언덕은 원본 배율로 목표 폭을 맞추고
   const end=source.indexOf('-- 등불:',begin);
   assert.ok(begin>0&&end>begin,'기존 항구 모델 설치 책임 함수만 직접 수정');
   const importer=source.slice(begin,end);
-  assert.match(importer,/local distantBackdrop = not solid and desiredSize >= 80 and \(kind == "Terrain" or kind == "Castle"\)/);
+  assert.match(importer,/local distantBackdrop = not solid and \(desiredSize >= 80 and \(kind == "Terrain" or kind == "Castle"\)\s+or kind == "Terrain" and desiredSize >= 46 and \(asset == "cliff-cornerlarge-stone" or asset == "cliff-large-stone"\s+or asset == "cliff-cornerinnerlarge-rock" or asset == "cliff-diagonal-rock"\)\)/);
+  assert.match(source,/if highRelief and info\.portId == "istanbul" then 46 \+ \(i - 4\) \* 5\s+elseif highRelief and info\.portId == "busan" then 61 \+ \(i - 4\) \* 7/);
+  const isBackdrop=(solid,size,kind,asset)=>!solid&&(size>=80&&(kind==='Terrain'||kind==='Castle')||kind==='Terrain'&&size>=46&&['cliff-cornerlarge-stone','cliff-large-stone','cliff-cornerinnerlarge-rock','cliff-diagonal-rock'].includes(asset));
+  assert.equal(isBackdrop(false,46,'Terrain','cliff-cornerlarge-stone'),true);
+  assert.equal(isBackdrop(false,61,'Terrain','cliff-large-stone'),true);
+  assert.equal(isBackdrop(true,61,'Terrain','cliff-large-stone'),false);
+  assert.equal(isBackdrop(false,45,'Terrain','cliff-large-stone'),false);
+  assert.equal(isBackdrop(false,61,'Terrain','cliff-steps-rock'),false);
+  assert.equal(isBackdrop(false,61,'Town','cliff-large-stone'),false);
+  assert.equal(isBackdrop(false,80,'Castle','ground-hills'),true);
   assert.match(importer,/not isAnimal and not distantBackdrop and \(ratio < 0\.01 or ratio > 100\)/);
   assert.match(importer,/if isAnimal or distantBackdrop then m:GetScale\(\) \* ratio else ratio/);
   assert.match(importer,/distantBackdrop and kind == "Terrain" and string\.sub\(asset, 1, 6\) == "cliff-"/);
@@ -6780,4 +6809,59 @@ test('늦은 대표 건축물은 활성 동일 항구에서 안전한 장면 전
  assert.match(block,/PortWeatherInput", nil\)\s+disconnect\(\)/);
  assert.match(block,/folder.Destroying:Once\(disconnect\)/);
  assert.match(block,/for _, connection in connections do connection:Disconnect\(\) end/);
+});
+
+
+test('궁정 NPC 머리표는 근접 범위에 두고 밀착 시 큰 손동작을 쉬게 한다', () => {
+ const scene = read('ReplicatedStorage/Shared/PortScene.luau');
+ const court = scene.split('figure.Name = "RoyalStaff_"')[1].split('local cavalryTitle')[0];
+ const cavalry = scene.split('local cavalryTitle')[1].split('RoyalLightCavalryMounted')[0];
+ assert.match(court, /StudsOffsetWorldSpace = Vector3\.new\(0, 0\.9, 0\)/);
+ assert.match(court, /label\.MaxDistance = 22/);
+ assert.match(cavalry, /tag\.MaxDistance = 22/);
+ assert.match(cavalry, /tag\.StudsOffsetWorldSpace = Vector3\.new\(0, 0\.9, 0\)/);
+ assert.match(cavalry, /mode = if horse then "royal_rider" else "stay",\s+kind = if horse then "sit" else "salute", phase = i \* 2\.3, royalDuty = true/);
+ assert.match(scene, /w\.royalDuty and guestRoot and \(guestRoot\.Position - p0\)\.Magnitude < 4 then\s+kind = "idle"/);
+});
+
+
+test('항구 해안 수목은 상세 등록 원본을 우선하며 구형 도형 줄기를 생성하지 않는다', () => {
+ const scene=read('ReplicatedStorage/Shared/PortScene.luau');
+ const coast=scene.split('-- 종려나무 (부두 앞 해안)')[1].split('-- [중앙 선착장]')[0];
+ for (const name of ['tree-pinetalla-detailed','tree-pinetallb-detailed','tree-detailed','tree-oak-dark']) {
+  assert.ok(coast.includes('AssetIds["Terrain/'+name+'"]'));
+  assert.ok(coast.includes('importedModel(folder, "Terrain", "'+name+'"'));
+ }
+ assert.doesNotMatch(coast,/importedModel\(folder, "Town", "tree"/);
+ assert.match(coast,/local first = Vector3\.new\(13, 0, z\)/);
+ assert.match(coast,/local second = Vector3\.new\(17, 0, z \+ 5\)/);
+ assert.match(coast,/importedModel\(folder, "Terrain", "tree-oak", second, 7, false\)/);
+ assert.match(coast,/importedModel\(folder, "Naval", "palm-detailed-straight"/);
+});
+
+test('리스본 실화면 수목은 원본 질감을 보존하고 지면 검사는 별도 실제 카메라로 촬영한다',()=>{
+  const source=read('ReplicatedStorage/Shared/PortScene.luau');
+  const imported=source.slice(source.indexOf('local function importedModel('),source.indexOf('if not ok then',source.indexOf('local function importedModel(')));
+  assert.match(imported,/local legacyTree = kind == "Town" and SOLID_TREES\[asset\] ~= nil/);
+  assert.match(imported,/architecture = architecture and not authoredCrop and not legacyTree/);
+  const foliage=imported.split('if legacyTree and p.Transparency < 0.95 then')[1].split('elseif tint and not architecture')[0];
+  assert.match(foliage,/if not trunk then/);
+  assert.match(foliage,/surfaceMap.Color = Color3.new/);
+  assert.match(foliage,/special.VertexColor = Vector3.new/);
+  assert.match(foliage,/p.Color = SOLID_TREES\[asset\]/);
+  assert.doesNotMatch(foliage,/TextureID\s*=|TextureId\s*=|ColorMap\s*=|:Destroy\(/);
+  assert.doesNotMatch(imported,/trunk\.Shape = Enum\.PartType\.Cylinder/);
+  const rows=JSON.parse(readText('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-holes.json'));
+  const ready=studioStep(rows,'HOLES_ASSETS_NOT_SETTLED');
+  const build=studioStep(rows,'HOLES_PORT_BUILD_FAILED');
+  const overview=studioFrame(rows,'holes_lisbon_port');
+  const camera=studioStep(rows,'HOLES_CAMERA_NOT_DISTINCT');
+  const audit=studioStep(rows,'HOLES_GROUND_CAMERA_PASS');
+  const ground=studioFrame(rows,'holes_ground_scan');
+  const cleanup=studioStep(rows,'HOLES_CAMERA_RELEASED');
+  assert.match(ready.code,/MareAssetsSettled/);
+  assert.match(build.code,/assert\(ok,/);
+  assert.match(camera.code,/BindToRenderStep\('MareShot'/);
+  assert.match(audit.code,/cam.CFrame.LookVector.Y < -0.99/);
+  assert.deepEqual([ready,build,overview,camera,audit,ground,cleanup].map(x=>rows.indexOf(x)),[1,2,4,5,7,8,9]);
 });

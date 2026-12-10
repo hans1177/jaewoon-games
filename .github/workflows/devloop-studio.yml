@@ -2,7 +2,7 @@
 # 기존 Studio MCP 도구(tools/company-development-roblox-studio-local-play.mjs, studio-script 모드)를 그대로 쓴다.
 # 사진은 1일 만료 Actions 결과물에만 보관한다. 기존 <game>-studio-frames 브랜치는 검사 보고서와 사진 해시만 유지한다.
 name: Devloop Studio Capture
-run-name: Devloop Studio Capture · ${{ (github.event_name == 'push' || inputs.motion_atom != '') && 'common-motion' || inputs.game || 'mare-essentia' }} · ${{ github.event_name == 'push' && 'WALK' || inputs.motion_atom || inputs.candidate_ref || github.sha }}
+run-name: Devloop Studio Capture · ${{ (github.event_name == 'push' || inputs.motion_atom != '') && 'common-motion' || inputs.game || 'mare-essentia' }} · ${{ github.event_name == 'push' && 'WALK' || inputs.motion_atom || inputs.candidate_ref || github.sha }}${{ github.event_name == 'workflow_dispatch' && inputs.motion_atom == '' && inputs.candidate_ref == '' && (inputs.port_batch == '0' || inputs.port_batch == '') && inputs.script != '' && format(' · {0}', inputs.script) || '' }}
 on:
   # 일반 게임 검사는 기존 자동 호출/수동 실행 유지. 공용 모션 원본 변경만 실물 변환을 독립 실행한다.
   push:
@@ -673,7 +673,7 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or $sourceSha -cnotmatch '^[a-f0-9]{40}$') { throw 'STUDIO_CHECKOUT_SHA_UNVERIFIED' }
           # [최신 메인] 후보·공용 모션의 고정 소스는 기존 검증을 유지하고 일반 게임 촬영만 최신 main과 대조한다.
           $checkMainFreshness = ([string]$env:STUDIO_CANDIDATE_REF) -eq '' -and -not $env:STUDIO_MOTION_ATOM
-          # [정본 비교] 등록 대기 목록만 런타임 비의존 파일로 확인됐다. 그 밖의 변경은 허용하지 않는다.
+          # [정본 비교] 등록 대기 목록·촬영 체크아웃에서 제외된 미등록 원본 보관함·웹 현황표만 비런타임으로 비교한다. 등록표·게임 소스·중앙정책은 계속 차단한다.
           function Get-StudioSourceFreshness([string]$expected, [string]$current) {
             if ($expected -cnotmatch '^[a-f0-9]{40}$' -or $current -cnotmatch '^[a-f0-9]{40}$') { return 'UNVERIFIED' }
             if ($expected -ceq $current) { return 'CURRENT' }
@@ -687,7 +687,7 @@ jobs:
               $fetchExit = $LASTEXITCODE
             } finally { $ErrorActionPreference = $previousPreference }
             if ($fetchExit -ne 0) { return 'UNVERIFIED' }
-            & git -C main diff --quiet $expected $current -- . ':(exclude)roblox-games/mare-essentia/assets-wanted.json'
+            & git -C main diff --quiet $expected $current -- . ':(exclude)roblox-games/mare-essentia/assets-wanted.json' ':(exclude)roblox-games/mare-essentia/assets/inbox-hold/' ':(exclude)vibe-ladder-status.json'
             $diffExit = $LASTEXITCODE
             if ($diffExit -eq 0) { return 'CURRENT' }
             if ($diffExit -eq 1) { return 'STALE' }
@@ -703,13 +703,20 @@ jobs:
             if ($env:CAP_GAME -cne 'mare-essentia' -or $env:CAP_SCRIPT -cnotmatch '^roblox-games/mare-essentia/tools/devloop/studio-scripts/[a-z0-9-]+\.json$') {
               Write-Host 'STUDIO_SOURCE_RETRY=SCRIPT_UNVERIFIED'; return
             }
+            # [정확한 중복만 제외] 다른 버전·공용 모션·후보·다른 촬영 스크립트는 같은 요청이 아니다.
+            if ($currentMain -cnotmatch '^[a-f0-9]{40}$') { Write-Host 'STUDIO_SOURCE_RETRY=QUEUE_UNVERIFIED'; return }
+            $targetTitle = "Devloop Studio Capture · $env:CAP_GAME · $currentMain · $env:CAP_SCRIPT"
             foreach ($state in @('queued','pending','waiting','requested','in_progress')) {
-              $runs = & gh run list --repo $env:GITHUB_REPOSITORY --workflow devloop-studio.yml --status $state --limit 50 --json databaseId
+              $runs = & gh run list --repo $env:GITHUB_REPOSITORY --workflow devloop-studio.yml --status $state --limit 50 --json databaseId,headSha,headBranch,event,displayTitle
               if ($LASTEXITCODE -ne 0) { Write-Host 'STUDIO_SOURCE_RETRY=QUEUE_UNVERIFIED'; return }
               try { $rows = @($runs | ConvertFrom-Json) } catch { Write-Host 'STUDIO_SOURCE_RETRY=QUEUE_UNVERIFIED'; return }
-              if (@($rows | Where-Object { [string]$_.databaseId -ne $env:GITHUB_RUN_ID }).Count -gt 0) {
+              if (@($rows | Where-Object {
+                [string]$_.databaseId -ne $env:GITHUB_RUN_ID -and $_.headSha -ceq $currentMain -and
+                $_.headBranch -ceq 'main' -and $_.event -ceq 'workflow_dispatch' -and $_.displayTitle -ceq $targetTitle
+              }).Count -gt 0) {
                 Write-Host 'STUDIO_SOURCE_RETRY=EXISTING_QUEUE'; return
               }
+              if ($rows.Count -ge 50) { Write-Host 'STUDIO_SOURCE_RETRY=QUEUE_UNVERIFIED'; return }
             }
             & gh workflow run devloop-studio.yml --repo $env:GITHUB_REPOSITORY --ref main -f "game=$env:CAP_GAME" -f "script=$env:CAP_SCRIPT" -f source_retry=true
             if ($LASTEXITCODE -eq 0) { Write-Host 'STUDIO_SOURCE_RETRY=REQUESTED' }
