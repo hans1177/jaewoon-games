@@ -16918,17 +16918,22 @@ do
 		box.Parent = g
 		corner(box, 16)
 		local lim = Instance.new("UISizeConstraint")
-		lim.MaxSize = Vector2.new(460, 460)
+		lim.MaxSize = Vector2.new(1120, 680)
 		lim.Parent = box
 		local st = Instance.new("UIStroke")
 		st.Color = GOLD
 		st.Thickness = 3
 		st.Parent = box
 		local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
-		local boxWidth, boxHeight = math.min(420, math.max(1, math.floor(vp.X * 0.90))), math.min(420, math.max(1, math.floor(vp.Y * 0.88)))
+		local boxWidth, boxHeight = math.min(1120, math.max(1, math.floor(vp.X * 0.94))), math.min(680, math.max(1, math.floor(vp.Y * 0.92)))
 		box.Size = UDim2.fromOffset(boxWidth, boxHeight)
 		local reduced = game:GetService("GuiService").ReducedMotionEnabled
-		local title = mkLabel(box, "흥정 · " .. tostring(goodName or ""), 18, INK, true)
+		local modeName = ({ rhythm = "교역 리듬", capture = "상품 포획", timing = "교역품 3칸 맞추기", puzzle = "교역품 그림 퍼즐" })[pend.game] or "흥정"
+		local tone = ({ rhythm = Color3.fromRGB(101, 58, 71), capture = Color3.fromRGB(32, 88, 86),
+			timing = Color3.fromRGB(130, 86, 38), puzzle = Color3.fromRGB(63, 76, 103) })[pend.game]
+		st.Color = tone or GOLD
+		if tone then box.BackgroundColor3 = PAPER:Lerp(tone, 0.20); box.ImageColor3 = Color3.new(1, 1, 1):Lerp(tone, 0.26) end
+		local title = mkLabel(box, modeName .. " · " .. tostring(goodName or ""), 21, INK, true)
 		title.Position = UDim2.fromOffset(14, 10)
 		title.Size = UDim2.new(1, -120, 0, 40)
 		title.TextTruncate = Enum.TextTruncate.AtEnd
@@ -16991,6 +16996,96 @@ do
 				TS:Create(scale, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 			end
 			task.delay(2.4, function() if g.Parent then g:Destroy() end end)
+		end
+
+		if pend.game == "timing" or pend.game == "puzzle" then
+			local board = mkBox(stage, UDim2.fromOffset(4, 0), UDim2.new(1, -8, 0, stageHeight - 4), tone or PAPER)
+			board.Name = "HaggleSkillBoard"
+			corner(board, 12)
+			local hint = mkLabel(board, if pend.game == "timing" then "목표 그림이 뜨는 순간 각 칸을 눌러요" else "그림 조각 두 개를 차례로 눌러 자리를 바꿔요", 20, Color3.fromRGB(255, 238, 209), true)
+			hint.Position = UDim2.fromOffset(16, 10)
+			hint.Size = UDim2.new(1, -32, 0, 46)
+			hint.AutomaticSize = Enum.AutomaticSize.None
+			local status = mkLabel(board, "", 20, Color3.fromRGB(255, 238, 209), true)
+			status.Position = UDim2.new(0, 16, 1, -37)
+			status.Size = UDim2.new(1, -32, 0, 30)
+			status.AutomaticSize = Enum.AutomaticSize.None
+			local source = AssetIds["Goods/" .. goodId]
+			local pieces = table.clone(pend.pieces or { 1, 2, 3, 4 })
+			local grades, sequence, selected, busyInput = {}, 0, nil, false
+			local cells, images = {}, {}
+			local function send(payload)
+				if busyInput or finished or not g.Parent then return end
+				busyInput = true
+				payload.goodId, payload.seq = goodId, sequence + 1
+				local ok, result = pcall(function() return remote:InvokeServer("HaggleBoardInput", payload) end)
+				busyInput = false
+				if not (g.Parent and ok and result and result.ok and result.board) then return end
+				sequence += 1
+				local data = result.board
+				if data.pieces then pieces = data.pieces end
+				if data.grades then grades = data.grades end
+				if data.solved then finish({}) end
+			end
+			local function updateImages()
+				for i, cell in cells do
+					local image = images[i]
+					if pend.game == "puzzle" then
+						local k = pieces[i] - 1
+						if image then
+							image.Size = UDim2.fromScale(2, 2)
+							image.Position = UDim2.fromScale(-(k % 2), -math.floor(k / 2))
+						else cell.Text = tostring(pieces[i]) end
+						cell.BackgroundColor3 = if selected == i then Color3.fromRGB(236, 201, 130) else PAPER
+					end
+				end
+			end
+			local count = if pend.game == "timing" then 3 else 4
+			for i = 1, count do
+				local timing = pend.game == "timing"
+				local cell = mkButton(board, "", COLORS.paper,
+					if timing then UDim2.new(1 / 3, -20, 0, 135) else UDim2.fromOffset(106, 106), function()
+					if timing then send({ slot = i }) else
+						if selected and selected ~= i then local from = selected; selected = nil; send({ from = from, to = i })
+						else selected = if selected == i then nil else i end
+						updateImages()
+					end
+				end, true)
+				cell.ClipsDescendants = true
+				cell.Position = if timing then UDim2.new((i - 1) / 3, 12, 0, 78)
+					else UDim2.new(0.5, (if i % 2 == 0 then 6 else -112), 0, (if i <= 2 then 58 else 176))
+				cells[i] = cell
+				if source then
+					local image = Instance.new("ImageLabel")
+					image.BackgroundTransparency, image.Active = 1, false
+					image.Image = "rbxassetid://" .. tostring(source)
+					image.ScaleType = if timing then Enum.ScaleType.Fit else Enum.ScaleType.Stretch
+					image.Size, image.Position = UDim2.fromScale(1, 1), UDim2.new()
+					image.Parent = cell
+					images[i] = image
+				end
+			end
+			updateImages()
+			task.spawn(function()
+				while g.Parent and not finished do
+					local elapsed = workspace:GetServerTimeNow() - pend.started
+					status.Text = string.format("남은 시간 %d초", math.max(0, math.ceil(pend.duration - elapsed)))
+					if pend.game == "timing" then
+						for i, cell in cells do
+							local delta = math.abs(elapsed - pend.marks[i])
+							if images[i] then images[i].Visible = grades[i] ~= nil or (elapsed >= pend.countdown and delta <= 0.51) end
+							cell.Text = if grades[i] ~= nil then (if grades[i] == 2 then "정확" elseif grades[i] == 1 then "성공" else "놓침")
+								elseif delta <= 0.51 then "지금!" else tostring(i) .. "번"
+							if images[i] and images[i].Visible then
+								images[i].Size, images[i].Position = UDim2.new(1, -14, 1, -42), UDim2.fromOffset(7, 31)
+							end
+						end
+					end
+					if elapsed >= pend.duration then finish({}); break end
+					task.wait(0.05)
+				end
+			end)
+			return
 		end
 
 		-- [교역 미니게임] 기존 흥정 창과 최종 정산을 공유한다.
