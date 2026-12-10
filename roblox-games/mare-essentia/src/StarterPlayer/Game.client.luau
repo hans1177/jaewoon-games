@@ -24312,6 +24312,7 @@ renderTitle = function()
 			newGameMode = H.titleSetupOpen
 			H.titleConfirmRestart = false
 			H.titleOriginReady = false
+			H.titleFirstConfirm = false
 			H.titlePendingScroll = 0
 			titleScroll.CanvasPosition = Vector2.zero
 			H.setTitleMode(true)
@@ -24344,7 +24345,20 @@ renderTitle = function()
 	end
 
 	-- ① 나라
-	tLabel(titleScroll, "① 출발할 나라를 선택해", 22, COLORS.muted, true, nxt())
+	local chooseNation = not H.titleOriginReady
+	local stepTitle = tLabel(titleScroll, if chooseNation then "① 출발할 나라" elseif H.titleFirstConfirm or H.titleConfirmRestart then "③ 출항 확인" else "② 집안 선택", 22, INK, true, nxt())
+	if not chooseNation then
+		local back = mkButton(titleScroll, if H.titleFirstConfirm or H.titleConfirmRestart then "‹ 집안 선택" else "‹ 출발할 나라",
+			COLORS.paper, UDim2.new(1, 0, 0, 44), function()
+				if H.titleFirstConfirm or H.titleConfirmRestart then
+					H.titleFirstConfirm, H.titleConfirmRestart = false, false
+				else H.titleOriginReady = false end
+				H.titlePendingScroll = 0
+				renderTitle()
+			end, true)
+		back.LayoutOrder = nxt()
+	end
+	stepTitle.Name = "TitleFirstVoyageStep"
 	local nationLayout = Instance.new("Frame")
 	nationLayout.Name = "TitleNationLayout"
 	nationLayout.Size = UDim2.new(1, 0, 0, 0)
@@ -24352,6 +24366,7 @@ renderTitle = function()
 	nationLayout.BackgroundTransparency = 1
 	nationLayout.LayoutOrder = nxt()
 	nationLayout.ZIndex = 12
+	nationLayout.Visible = chooseNation
 	nationLayout.Parent = titleScroll
 	local panels = Instance.new("UIListLayout")
 	panels.SortOrder = Enum.SortOrder.LayoutOrder
@@ -24470,70 +24485,84 @@ renderTitle = function()
 	nationLayout:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitNation)
 	task.defer(fitNation)
 
-	-- ② 출신 성분
-	local originHeading = tLabel(titleScroll, "② 집안 선택 · 탐험 기본 무기", 22, COLORS.muted, true, nxt())
+	-- ② 출신 성분: 기존 게임 원화로 구분하며 초상화는 화가 이벤트까지 쓰지 않는다.
+	local originHeading = tLabel(titleScroll, "② 집안 선택", 22, COLORS.muted, true, nxt())
 	originHeading.Name = "TitleOriginHeading"
+	originHeading.Visible = false
 	do
 		local Sp = require(Shared:WaitForChild("Specialties"))
 		H.chosenOrigin = H.chosenOrigin or "merchant"
+		local block = Instance.new("Frame")
+		block.Name = "TitleOriginLayout"
+		block.BackgroundTransparency = 1
+		block.Size = UDim2.new(1, 0, 0, 0)
+		block.AutomaticSize = Enum.AutomaticSize.Y
+		block.LayoutOrder, block.ZIndex = nxt(), 12
+		block.Visible = not chooseNation
+		block.Parent = titleScroll
+		local panels = Instance.new("UIListLayout")
+		panels.SortOrder, panels.Padding = Enum.SortOrder.LayoutOrder, UDim.new(0, 10)
+		panels.Parent = block
 		local og = Instance.new("Frame")
+		og.LayoutOrder = 1
 		og.BackgroundTransparency = 1
 		og.Size = UDim2.new(1, 0, 0, 0)
 		og.AutomaticSize = Enum.AutomaticSize.Y
-		og.LayoutOrder = nxt()
 		og.ZIndex = 12
+		og.Visible = not (H.titleFirstConfirm or H.titleConfirmRestart)
+		og.Parent = block
 		local ogl = Instance.new("UIGridLayout")
-		ogl.CellSize = UDim2.new(0.5, -4, 0, 120)
+		ogl.CellSize = UDim2.new(0.5, -4, 0, 76)
 		ogl.CellPadding = UDim2.fromOffset(8, 8)
 		ogl.SortOrder = Enum.SortOrder.LayoutOrder
 		ogl.Parent = og
+		local icons = {
+			farmer = {"ency_tab_sheet", 1, 256, 256}, noble = {"ui_menu_icons_4", 5, 192, 192},
+			merchant = {"ui_menu_icons_3", 1, 192, 192}, sailor = {"ui_reserve_icons", 0, 192, 184},
+			soldier = {"ui_menu_icons_4", 3, 192, 192}, scholar = {"ui_menu_icons_3", 4, 192, 192},
+			cook = {"ui_menu_icons_4", 9, 192, 192}, doctor = {"ency_tab_sheet", 8, 256, 256},
+			craftsman = {"ui_menu_icons_4", 1, 192, 192}, clergy = {"ui_reserve_icons", 9, 192, 184},
+		}
+		local function stamp(parent, spec, size)
+			local id = spec and AssetIds["CardArt/" .. spec[1]]
+			if not id then return nil end
+			local icon = Instance.new("ImageLabel")
+			icon.Name = "OriginEmblem"
+			icon.Size = UDim2.fromOffset(size, size)
+			icon.BackgroundTransparency = 1
+			icon.Image = "rbxassetid://" .. tostring(id)
+			icon.ScaleType = Enum.ScaleType.Fit
+			icon.ImageRectOffset = Vector2.new(spec[2] % 4 * spec[3], math.floor(spec[2] / 4) * spec[4])
+			icon.ImageRectSize = Vector2.new(spec[3], spec[4])
+			icon.ZIndex = 14
+			icon.Active = false
+			icon.Parent = parent
+			return icon
+		end
 		for i, o in Sp.Origins do
 			local sel = H.chosenOrigin == o.id
 			local b = Instance.new("TextButton")
-			b.LayoutOrder = i
-			b.Text = ""
-			b.AutoButtonColor = false
-			b.BorderSizePixel = 0
-			b.ZIndex = 13
-			b.BackgroundColor3 = if sel then Color3.fromRGB(226, 190, 128) else Color3.fromRGB(234, 214, 177)
-			corner(b, 10)
-			local bst = Instance.new("UIStroke")
-			bst.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-			bst.Thickness = if sel then 2.5 else 1
-			bst.Color = if sel then UI_BRASS_DARK else Color3.fromRGB(151, 114, 75)
-            bst.Parent = b
-            -- [집안 선택] 나라 선택과 같은 책갈피 사용.
-            if sel then
-                local mark = Instance.new("Frame")
-                mark.Name = "SelectedOriginBookmark"
-                mark.BackgroundColor3 = UI_BRASS_DARK
-                mark.BorderSizePixel = 0
-                mark.Position = UDim2.new(0, 5, 1, -5)
-                mark.Size = UDim2.new(1, -10, 0, 3)
-                mark.ZIndex = 15
-                mark.Parent = b
-            end
-			local n1 = mkLabel(b, o.name, 19, INK, true)
-			n1.Position = UDim2.fromOffset(8, 4)
-			n1.Size = UDim2.new(1, -12, 0, 24)
-			n1.AutomaticSize = Enum.AutomaticSize.None
-			n1.ZIndex = 14
-			local n2 = mkLabel(b, o.perkText, 16, INK_SOFT, false)
-			n2.Position = UDim2.fromOffset(8, 30)
-			n2.Size = UDim2.new(1, -12, 0, 50)
-			n2.AutomaticSize = Enum.AutomaticSize.None
-			n2.TextWrapped = true
-			n2.TextYAlignment = Enum.TextYAlignment.Top
-			n2.ZIndex = 14
-			local originWeapon = Weapons.originWeapon(o.id, chosenYear)
-			local n3 = mkLabel(b, "⚔ 주: " .. originWeapon.name .. " · 보조: " .. Weapons.originSidearm(o.id, chosenYear).name, 16, INK, true)
-			n3.Name = "OriginStartingWeapon"
-			n3.Position = UDim2.fromOffset(8, 83)
-			n3.Size = UDim2.new(1, -12, 0, 33)
-			n3.TextWrapped = true
-			n3.TextYAlignment = Enum.TextYAlignment.Top
-			n3.AutomaticSize = Enum.AutomaticSize.None
-			n3.ZIndex = 14
+			b.Name = "OriginChoice_" .. o.id
+			b.LayoutOrder, b.Text, b.ZIndex = i, "", 13
+			b.BackgroundColor3 = if sel then Color3.fromRGB(239, 222, 188) else Color3.fromRGB(250, 244, 231)
+			b.Parent = og
+			corner(b, 7)
+			local border = Instance.new("UIStroke")
+			border.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			border.Thickness = if sel then 2 else 1
+			border.Color = if sel then UI_BRASS_DARK else Color3.fromRGB(202, 178, 141)
+			border.Parent = b
+			local icon = stamp(b, icons[o.id], 42)
+			if icon then icon.Position = UDim2.fromOffset(7, 11) end
+			local left = if icon then 53 else 9
+			local name = mkLabel(b, o.name, 16, INK, true)
+			name.Position, name.Size = UDim2.fromOffset(left, 6), UDim2.new(1, -left - 6, 0, 21)
+			name.AutomaticSize, name.ZIndex = Enum.AutomaticSize.None, 14
+			name.TextTruncate = Enum.TextTruncate.AtEnd
+			local perk = mkLabel(b, o.perkText, 13, INK_SOFT, false)
+			perk.Position, perk.Size = UDim2.fromOffset(left, 30), UDim2.new(1, -left - 6, 0, 40)
+			perk.AutomaticSize, perk.TextWrapped, perk.ZIndex = Enum.AutomaticSize.None, true, 14
+			perk.TextYAlignment = Enum.TextYAlignment.Top
 			b.Activated:Connect(function()
 				Sfx.play("sfx_click")
 				H.chosenOrigin = o.id
@@ -24541,15 +24570,49 @@ renderTitle = function()
 				H.titleConfirmRestart = false
 				renderTitle()
 			end)
-			b.Parent = og
 		end
-		og.Parent = titleScroll
 		local cur2 = Sp.OriginById[H.chosenOrigin]
-		if cur2 then
-			tLabel(titleScroll, "선택: " .. cur2.name .. " · " .. cur2.story, 18, COLORS.muted, false, nxt())
-			local initialWeapon = Weapons.originWeapon(H.chosenOrigin, chosenYear)
-			tLabel(titleScroll, "탐험 2무기: " .. initialWeapon.name .. " ↔ " .. Weapons.originSidearm(H.chosenOrigin, chosenYear).name .. " · 전투 중 교체", 19, INK, true, nxt())
+		local summary = Instance.new("Frame")
+		summary.Name = "OriginSelectedSummary"
+		summary.LayoutOrder, summary.ZIndex = 2, 12
+		summary.Size = UDim2.new(1, 0, 0, 0)
+		summary.AutomaticSize = Enum.AutomaticSize.Y
+		summary.BackgroundColor3 = Color3.fromRGB(30, 43, 55)
+		summary.Parent = block
+		corner(summary, 7)
+		local padding = Instance.new("UIPadding")
+		padding.PaddingLeft, padding.PaddingRight = UDim.new(0, 12), UDim.new(0, 12)
+		padding.PaddingTop, padding.PaddingBottom = UDim.new(0, 12), UDim.new(0, 12)
+		padding.Parent = summary
+		local rows = Instance.new("UIListLayout")
+		rows.Padding, rows.SortOrder = UDim.new(0, 7), Enum.SortOrder.LayoutOrder
+		rows.Parent = summary
+		local function info(str, size, bold, order)
+			return tLabel(summary, str, size, Color3.fromRGB(246, 232, 208), bold, order)
 		end
+		if cur2 then
+			local flag = require(Shared:WaitForChild("Flags")).build(summary, cur.id, 54, 34)
+			flag.LayoutOrder, flag.ZIndex = 1, 13
+			for _, node in flag:GetDescendants() do if node:IsA("GuiObject") then node.ZIndex = 14 end end
+			info(cur.name .. " · " .. PortData.Ports[PortEras.startPortFor(cur, chosenYear)].name, 14, false, 2)
+			local mark = stamp(summary, icons[cur2.id], 48)
+			if mark then mark.LayoutOrder = 3 end
+			info(cur2.name, 23, true, 4)
+			info(cur2.story, 15, false, 5)
+			info(cur2.perkText, 17, true, 6)
+			local initial = Weapons.originWeapon(cur2.id, chosenYear)
+			info("탐험 장비 · " .. initial.name .. " / " .. Weapons.originSidearm(cur2.id, chosenYear).name, 14, false, 7)
+		end
+		local function fit()
+			local w = block.AbsoluteSize.X
+			local wide = w >= 610
+			panels.FillDirection = if wide then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical
+			og.Size = UDim2.new(if wide then 0.70 else 1, if wide then -5 else 0, 0, 0)
+			summary.Size = UDim2.new(if wide then 0.30 else 1, if wide then -5 else 0, 0, 0)
+			ogl.CellSize = if (wide and w >= 670) or (not wide and w >= 430) then UDim2.new(0.5, -4, 0, 76) else UDim2.new(1, 0, 0, 76)
+		end
+		block:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+		task.defer(fit)
 	end
 
 	-- 같이 하기 (방 시계)
@@ -24596,21 +24659,22 @@ renderTitle = function()
 	local go = mkButton(footer,
 		if not H.titleOriginReady then "다음 · 집안 선택"
 			elseif view and H.titleConfirmRestart then "기존 기록 교체 · 출항 확인"
-			elseif view then "⚓ 새 항해 출항" else "⚓ 출항하기",
+			elseif H.titleFirstConfirm then "출항하기" else "다음 · 출항 확인",
 		if view and H.titleConfirmRestart then COLORS.red else COLORS.gold,
 		UDim2.new(1, -16, 0, 48), function()
 			if not H.titleOriginReady then
-				local offset = originHeading.AbsolutePosition.Y - titleScroll.AbsolutePosition.Y + titleScroll.CanvasPosition.Y
-				H.titlePendingScroll = math.max(0, offset - 12)
+				H.titlePendingScroll = 0
 				H.titleOriginReady = true
 				renderTitle()
 				return
 			end
-			if view and not H.titleConfirmRestart then
-				H.titleConfirmRestart = true
+			if not H.titleFirstConfirm and not H.titleConfirmRestart then
+				if view then H.titleConfirmRestart = true else H.titleFirstConfirm = true end
+				H.titlePendingScroll = 0
 				renderTitle()
 				return
 			end
+			H.titleFirstConfirm = false
 			H.titleMenuOpen = false
 			H.titleSetupOpen = false
 			H.titleConfirmRestart = false
