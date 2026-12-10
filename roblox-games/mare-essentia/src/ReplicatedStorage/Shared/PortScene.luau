@@ -8460,7 +8460,12 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					changed = true
 				end
 			end
-			if old == nil or (old == false and settled and previousSettled == false) then
+			local specAsset = wanted[id][1]
+			local library = ReplicatedStorage:FindFirstChild("MareAssets")
+			local group = library and library:FindFirstChild(specAsset[1])
+			local ready = group and group:FindFirstChild(specAsset[2])
+			if old == nil or (old == false and (settled and previousSettled == false
+				or (not settled and ready and (specAsset[2] ~= "barrel" or not live or barrelCount < 6)))) then
 				local spec = wanted[id]
 				local c, at, size = spec[1], spec[2], spec[3]
 				local model
@@ -10888,8 +10893,8 @@ function PortScene.build(info, onFacility)
 					if head then
 						local label = Instance.new("BillboardGui")
 						label.Size = UDim2.fromOffset(92, 20)
-						label.StudsOffset = Vector3.new(0, 1.9, 0)
-						label.MaxDistance = 52
+						label.StudsOffsetWorldSpace = Vector3.new(0, 0.9, 0)
+						label.MaxDistance = 22
 						label.Adornee = head
 						label.Parent = head
 						local title = Instance.new("TextLabel")
@@ -10972,9 +10977,14 @@ function PortScene.build(info, onFacility)
 				rider:SetAttribute("CavalryMounted", horse ~= nil)
 				rider:SetAttribute("ShowcaseOnly", true)
 				local headPart = rider:FindFirstChild("Head")
-				if headPart then sign(folder, headPart, cavalryTitle, C(228, 213, 177), 4, true) end
+				if headPart then
+					local tag = sign(folder, headPart, cavalryTitle, C(228, 213, 177), 0.3, true)
+					tag.StudsOffset = Vector3.zero
+					tag.StudsOffsetWorldSpace = Vector3.new(0, 0.9, 0)
+					tag.MaxDistance = 22
+				end
 				table.insert(walkers, { model = rider, base = rider:GetPivot(), mode = if horse then "royal_rider" else "stay",
-					kind = if horse then "sit" else "salute", phase = i * 2.3 })
+					kind = if horse then "sit" else "salute", phase = i * 2.3, royalDuty = true })
 			end
 		end
 		folder:SetAttribute("RoyalLightCavalryVisible", cavalryVisible)
@@ -11707,6 +11717,10 @@ function PortScene.build(info, onFacility)
 						local workCycle = (now + w.phase * 1.7) % 17
 						if workCycle >= 14.5 then kind = "stretch"
 						elseif workCycle >= 12.5 then kind = "inspect" end
+					end
+					-- 밀착한 손님 앞에서는 서 있는 궁정 주민의 큰 팔 동작을 중립 자세로 전환한다.
+					if w.royalDuty and guestRoot and (guestRoot.Position - p0).Magnitude < 4 then
+						kind = "idle"
 					end
 					-- 궁정·공방은 멀리 있을 때 인구·직업 속성은 유지하되 관절 업데이트만 생략.
 					if not motionEye or (motionEye - p0).Magnitude < motionRange then
@@ -12479,7 +12493,11 @@ function PortScene.build(info, onFacility)
 			for i = 1, 24 do
 				local spec = wanted[i]
 				local old = quayCargo[i]
-				if spec and (old == nil or (old == false and settled and quaySettled == false)) then
+				local library = ReplicatedStorage:FindFirstChild("MareAssets")
+				local group = spec and library and library:FindFirstChild(spec[1])
+				local ready = group and group:FindFirstChild(spec[2])
+				if spec and (old == nil or (old == false and (settled and quaySettled == false
+					or (not settled and ready and (spec[1] ~= "Cargo" or not live or barrelCount < 6))))) then
 					if towerOccupied(i) then deferred = true; continue end
 					local model
 					if spec[1] ~= "Cargo" or not live or barrelCount < 6 then
@@ -14284,20 +14302,40 @@ function PortScene.build(info, onFacility)
 			local full, light = info.shipId .. "-v5", info.shipId .. "-v5-mobile"
 			local refitName = if info.shipRefit then ShipDefs.refitModelName(info.shipId, info.shipRefit.cannonId, info.shipRefit.plating, AssetIds) else nil
 			local currentRefit = ship:GetAttribute("MareShipRefitModel")
-			if camera and (current == full or current == light or currentRefit == current and currentRefit ~= nil) and AssetIds["Naval/" .. full] and AssetIds["Naval/" .. light]
+			if camera and (AssetIds["Naval/" .. full] or AssetIds["Naval/" .. light] or refitName)
 				and not (camera.CameraSubject and camera.CameraSubject:IsDescendantOf(ship)) then
 				local distance = (camera.CFrame.Position - shipBase.Position).Magnitude
 				local tier = Pose.visualTier()
-				local target = if refitName then refitName elseif tier <= 2 or distance > 180 then light elseif (tier >= 3 and distance < 140) or currentRefit then full else current
 				local library = ReplicatedStorage:FindFirstChild("MareAssets")
 				local naval = library and library:FindFirstChild("Naval")
-				local source = naval and naval:FindFirstChild(target)
+				local preferLight = tier <= 2 or distance > 180
+				local target = if refitName then refitName
+					elseif preferLight then light elseif distance < 140 or currentRefit or not current then full else current
+				local source = target and naval and AssetIds["Naval/" .. target] and naval:FindFirstChild(target)
+				-- 구형 선체나 임시 외형으로 시작해도 등록된 동일 함종이 도착하면 교체한다.
+				if not source and not current then
+					local preferredBase = if preferLight then light else full
+					local alternateBase = if preferLight then full else light
+					for _, base in { preferredBase, alternateBase } do
+						local candidate = naval and AssetIds["Naval/" .. base] and naval:FindFirstChild(base)
+						if candidate and candidate:IsA("Model") then
+							target, source = base, candidate
+							break
+						end
+					end
+				end
 				if target ~= current and source and source:IsA("Model") then
 					shipVisual.switching = true
 					-- 새 선체는 월드 밖에서 완성한다. 제작 실패·입출항 시 기존 선체만 남긴다.
 					local staging = Instance.new("Folder")
 					local refit = info.shipRefit
-					local ok, replacement = pcall(buildShip, staging, info.shipId, Vector3.new(50, 1.2, 16), refit, if target == light then 2 else 4, true)
+					local ok, replacement = pcall(buildShip, staging, info.shipId, Vector3.new(50, 1.2, 16), if target == refitName then refit else nil, if target == light then 2 else 4, true)
+					if ok and replacement and refit and target ~= refitName then
+						ok = pcall(function()
+							ShipDefs.applyRefitAppearance(replacement, info.shipId, refit.cannonId, refit.plating, Color3.fromRGB)
+							require(script.Parent.Flags).applySailDesign(replacement, info.shipId, refit.sailDesign, ShipDefs, AssetIds)
+						end)
+					end
 					if ok and replacement and info.shipRefit and info.shipRefit ~= refit then
 						local latest = info.shipRefit
 						local latestName = ShipDefs.refitModelName(info.shipId, latest.cannonId, latest.plating, AssetIds)
