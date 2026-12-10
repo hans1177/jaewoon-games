@@ -1340,9 +1340,33 @@ jobs:
               status: bytes.length >= 4096 && width >= 320 && height >= 180 ? 'PASS' : 'FAIL'};
           };
           const frameIntegrity = frames.map(imageDimensions);
-          const badFrames = frameIntegrity.filter(row => row.status !== 'PASS');
-
           const digest = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+          // [서로 다른 시설 실화면] 같은 해도 화면이 여러 메뉴 사진으로 저장되는 회귀를 차단한다.
+          const frameHashes = new Map(frameIntegrity.map(row => [row.name, digest(path.join(out, row.name))]));
+          const byHash = new Map();
+          for (const frame of frameIntegrity) {
+            if (frame.status !== 'PASS') continue;
+            const hash = frameHashes.get(frame.name);
+            if (!byHash.has(hash)) byHash.set(hash, []);
+            byHash.get(hash).push(frame);
+          }
+          const duplicateGroups = [];
+          for (const [sha256, group] of byHash) {
+            if (group.length < 2) continue;
+            const scenes = [...new Set(group.map(row => /^tab_(harbor|trade|route|map|yard|quest|explore|battle|codex|tech|status|crew|scholar|market|diplomacy|war|gwent)-\d+\.(?:jpe?g|png)$/i.exec(row.name)?.[1]?.toLowerCase()).filter(Boolean))];
+            const conflicting = deep && scenes.length >= 2;
+            duplicateGroups.push({sha256, names:group.map(row=>row.name), scenes, conflicting});
+            if (conflicting) {
+              // 실패 사진은 실제 오류 증거로 유지한다. 어느 메뉴인지 불명인 나머지 사진은 승인하지 않는다.
+              for (const row of group) {
+                if (/^failure_step_/.test(row.name)) continue;
+                row.status = 'FAIL';
+                row.reason = 'DUPLICATE_DISTINCT_SCENE';
+              }
+            }
+          }
+          const badFrames = frameIntegrity.filter(row => row.status !== 'PASS');
+          const duplicateSceneFrames = badFrames.filter(row => row.reason === 'DUPLICATE_DISTINCT_SCENE').length;
           const previousDir = previous && /^runs\/[0-9]+$/.test(previous.path || '')
             ? path.join(dst, previous.path) : dst;
           const previousChecksFile = path.join(previousDir, 'checks.json');
@@ -1351,7 +1375,7 @@ jobs:
           const previousHashes = new Map((previousChecks.screenshotComparison || []).map(row => [row.name, row.sha256]));
           const previousImages = new Map((previousChecks.screenshotFrameAudit?.images || []).map(row => [row.name, row]));
           const comparisons = frameIntegrity.map(frame => {
-            const name = frame.name, currentHash = digest(path.join(out, name));
+            const name = frame.name, currentHash = frameHashes.get(name);
             const baseline = previousHashes.get(name) || '';
             const priorImage = previousImages.get(name);
             const comparable = !name.startsWith('failure_step_') && baseline && priorImage?.status === 'PASS' && frame.status === 'PASS';
@@ -1370,7 +1394,7 @@ jobs:
             const failure = (report.stepFailures || []).find(row => row.step === n);
             const evidence = (failure?.screenshotFiles || []).filter(name => frameIntegrity.some(frame => frame.name === name && frame.status === 'PASS'));
             return {step: n, type: step.type, name: step.name || step.label || step.text || '',
-              status: !executed ? 'NOT_RUN' : failed || (step.type === 'capture' && !captures.length) ? 'FAIL' : skipped ? 'SKIPPED' : 'PASS',
+              status: !executed ? 'NOT_RUN' : failed || (step.type === 'capture' && (!captures.length || captures.some(name => frameIntegrity.find(frame => frame.name === name)?.status !== 'PASS'))) ? 'FAIL' : skipped ? 'SKIPPED' : 'PASS',
               screenshots: captures, ...(failure ? {failureScreenshots: evidence, failureScreenshotPhase: failure.screenshotPhase || null,
                 failureScreenshotError: failure.screenshotError || null} : {})};
           });
@@ -1456,11 +1480,12 @@ jobs:
           }
           const checks = {runId, kind, scriptIdentity, scriptPath, scriptSha256, portBatch: portBatch || null, sourceRevision: report.sourceRevision || '', result, captureArtifact,
             mainFreshness, mainShaAtArchive: process.env.STUDIO_MAIN_SHA_AT_ARCHIVE || null,
-            failureStage: qaStage || null, failureSignature: qaSignature || null,
+            failureStage: qaStage || (duplicateSceneFrames ? 'STUDIO_EXECUTION' : null), failureSignature: qaSignature || (duplicateSceneFrames ? 'STUDIO_SCREENSHOT_DUPLICATE_SCENE' : null),
             summary, errors, compositeErrors: report.compositeErrors || null, directiveCoverage, audits, steps: rows,
             screenshotComparison: comparisons.map(row => ({...row, url: link})),
             screenshotFrameAudit: {checked: frameIntegrity.length, invalid: badFrames.length,
-              images: frameIntegrity, meaning: 'Real JPEG/PNG headers, dimensions and byte lengths only; artistic quality requires visual review'},
+              uniqueImages: frameHashes.size ? new Set(frameHashes.values()).size : 0, duplicateSceneFrames, duplicateGroups,
+              images: frameIntegrity, meaning: 'JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review'},
             comparisonMeaning: 'Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified',
             previousRunId: previousChecks.runId || null};
           const folder = path.join(dst, 'runs', runId);
@@ -1532,9 +1557,10 @@ jobs:
             }
             $storedChecks = Get-Content -LiteralPath (Join-Path $out 'checks.json') -Encoding UTF8 -Raw | ConvertFrom-Json
             Write-Host ("STUDIO_SCREENSHOT_REAL_IMAGES=" + [string]$storedChecks.screenshotFrameAudit.checked + " INVALID=" + [string]$storedChecks.screenshotFrameAudit.invalid)
+            Write-Host ("STUDIO_SCREENSHOT_UNIQUE_IMAGES=" + [string]$storedChecks.screenshotFrameAudit.uniqueImages + " DUPLICATE_SCENE_FRAMES=" + [string]$storedChecks.screenshotFrameAudit.duplicateSceneFrames)
             if ([int]$storedChecks.screenshotFrameAudit.invalid -gt 0 -and -not $qaStage) {
               $qaStage = 'STUDIO_EXECUTION'
-              $qaSignature = 'STUDIO_SCREENSHOT_INVALID_IMAGE'
+              $qaSignature = if ([int]$storedChecks.screenshotFrameAudit.duplicateSceneFrames -gt 0) { 'STUDIO_SCREENSHOT_DUPLICATE_SCENE' } else { 'STUDIO_SCREENSHOT_INVALID_IMAGE' }
             }
             # [완료 확정] 실제 저장한 검사 증거가 PASS가 아니면 Actions 성공으로 덮지 않는다.
             if ([string]$storedChecks.result -ne 'PASS' -and -not $qaStage) {
