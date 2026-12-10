@@ -6717,7 +6717,7 @@ test('상위 등록 주택이 없을 때 같은 항구의 사용 가능한 하�
  assert.match(block,/template:IsA\("Model"\) and template:FindFirstChildWhichIsA\("BasePart", true\) then\s+originalHouse = houseAsset\s+break/);
  assert.match(scene,/local retryEastAsiaKit = currentOriginal == "" and style\.kit == "eastasia"/);
  assert.match(scene,/if currentOriginal ~= nil and \(not selectedHouse or selectedHouse == currentOriginal\) and not retryEastAsiaKit then return nil end/);
- assert.match(scene,/elseif retryEastAsiaKit then\s+return nil/);
+ assert.match(scene,/if not roof then\s+for _, component in kitParts do component:Destroy\(\) end\s+return nil/);
  assert.match(scene,/if body and roof then\s+body:SetAttribute\("PortEastAsiaKitComplete", true\)\s+return body, originalHouseTier, "eastasia-base"/);
 });
 
