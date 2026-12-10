@@ -1566,7 +1566,7 @@ test('항구 주민과 보존된 동료 남녀 4계열은 등록된 실제 3D �
   }
   assert.match(pose,/Pose\.applyRegisteredMobOutfit\(model\)/);
   assert.match(pose,/model:SetAttribute\("NpcAssetProfile"/);
-  assert.match(pose,/pcall\(drawFace, headPart\)/);
+  assert.match(pose,/pcall\(drawFace, headPart, citizenCloth and headPart:FindFirstChildWhichIsA\("FaceControls", true\) ~= nil\)/);
   assert.match(port,/extra\.female = female/);
   assert.doesNotMatch(port,/info\.companions|"Companion_"|SetAttribute\("CompanionId"/);
   assert.match(port,/people\.ChildAdded:Connect\(function\(asset\)/);
@@ -3143,7 +3143,7 @@ test('무료 CC0 건축 재질 3종 9맵은 원본 해시·승인·기존 Roblox
 
 
 // 주민의 원본 얼굴 데칼을 보존하고 덧붙인 가면을 금지한다.
-test('R15 주민 얼굴은 공식 Studio 흰 얼굴 회귀를 막도록 기본 데칼을 보존한다',()=>{
+test('R15 주민 얼굴은 고전 데칼과 입체 원본을 각각 보존하고 중복 표현을 막는다',()=>{
   const source=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau');
   const start=source.indexOf('local function drawFace(');
   const end=source.indexOf('local function addHat(',start);
@@ -3159,7 +3159,36 @@ test('R15 주민 얼굴은 공식 Studio 흰 얼굴 회귀를 막도록 기본 �
   assert.match(face,/child ~= decal and child:IsA\("Decal"\) and child.Face == Enum.NormalId.Front then\s+child.Transparency = 1/);
   assert.doesNotMatch(face,/head\.TextureID\s*=/);
   const generated=source.slice(source.indexOf("function Pose.createR15("),source.indexOf("local headPart = model:FindFirstChild"));
-  assert.match(generated,/if citizenCloth and not parent:IsA\("WorldModel"\) and descendant:IsA\("MeshPart"\) then\s+descendant.TextureID = ""\s+end\s+descendant.Color = skin/);
+  assert.match(generated,/if citizenCloth and not parent:IsA\("WorldModel"\) and descendant:IsA\("MeshPart"\)\s+and not descendant:FindFirstChildWhichIsA\("FaceControls", true\) then\s+descendant.TextureID = ""\s+end\s+descendant.Color = skin/);
+  // 기존 흰 얼굴 방지 기준은 평면 분기에 그대로 적용하고 입체 머리는 원본 맵과 단일 표현을 강제한다.
+  const dynamicStart=face.indexOf('if nativeFace then');
+  const classicStart=face.indexOf('local decal = nil');
+  assert.ok(dynamicStart>=0 && classicStart>dynamicStart);
+  const dynamic=face.slice(dynamicStart,classicStart);
+  const classic=face.slice(classicStart);
+  assert.match(dynamic,/child:IsA\("Decal"\) and child.Face == Enum.NormalId.Front then\s+child.Transparency = 1/);
+  assert.match(dynamic,/head:SetAttribute\("NpcFaceMode", "native_dynamic"\)\s+return\s+end/);
+  assert.doesNotMatch(dynamic,/Instance\.new|TextureID\s*=|\.Texture\s*=|:Destroy\(|SurfaceAppearance/);
+  assert.match(classic,/decal\.Texture\s*=\s*"rbxasset:\/\/textures\/face\.png"[\s\S]*?decal\.Transparency = 0\s+head:SetAttribute\("NpcFaceMode", "classic_decal"\)/);
+  assert.match(source,/pcall\(drawFace, headPart, citizenCloth and headPart:FindFirstChildWhichIsA\("FaceControls", true\) ~= nil\)/);
+  const captures=JSON.parse(readText('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-villagers.json'));
+  const photos=captures.filter(step=>step.type==='capture');
+  assert.equal(photos.length,96);
+  assert.equal(new Set(photos.map(step=>step.name)).size,96);
+  for(let id=1;id<=6;id++){
+    for(const suffix of ['0','1','2','back','decal_off','hair_only','head_only',...([30,60,120,150,210,240,270,300,330].map(yaw=>'yaw_'+yaw))]){
+      assert.ok(photos.some(step=>step.name==='vil_'+id+'_'+suffix),'주민 검수 사진 누락: '+id+'/'+suffix);
+    }
+  }
+  const faceChecks=captures.filter(step=>step.code?.includes('VILLAGER_FACE_FRONT_LAYER_COUNT:'));
+  assert.equal(faceChecks.length,6);
+  for(const step of faceChecks){
+    assert.match(step.code,/native and mode=="native_dynamic" and #front==0/);
+    assert.match(step.code,/not native and mode=="classic_decal" and #front==1/);
+    assert.match(step.code,/assert\(front\[1\].Texture~="","VILLAGER_FACE_TEXTURE_EMPTY"\)/);
+  }
+  assert.equal(captures.filter(step=>step.code?.includes('VILLAGER_CAPTURE_ANGLE_MISMATCH:')).length,96);
+  assert.equal(captures.filter(step=>step.code?.includes('VILLAGER_ISOLATION_RESTORE_FAILED')).length,12);
   assert.equal((generated.match(/descendant\.TextureID = ""/g)||[]).length,1);
   assert.match(source,/hairStyle == "short" and crownY - ext.Y \/ target.Size.Y < 0.20/);
   assert.match(source,/hairOffsetZ \+= math.clamp\(frontOverlap, 0, 0.18\)/);
