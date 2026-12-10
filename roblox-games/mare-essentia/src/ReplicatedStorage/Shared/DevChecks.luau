@@ -492,11 +492,18 @@ function C.stageShip(name: string, groupName: string?, view: string?)
 			end
 			return left, right, bottom, top
 		end
+		-- [수치 안정성] 최대 모서리가 정확히 경계에 걸릴 때 나눗셈/곱셈 반올림으로 교집합이 사라질 수 있다.
+		-- 이분 탐색의 상한은 실제 가능한 거리로 먼저 확인하고, 최종 거리도 작은 여유를 둔다.
+		local fitMargin = math.max(0.0001, size.Magnitude * 0.000001, distance * 0.000001)
+		distance += fitMargin
+		local boundLeft, boundRight, boundBottom, boundTop = frameBounds(distance)
+		assert(boundLeft <= boundRight and boundBottom <= boundTop, "REVIEW_FRAME_FIT_FAILED:" .. key .. ":upper")
 		for _ = 1, 24 do
 			local mid = (nearDistance + distance) * 0.5
 			local left, right, bottom, top = frameBounds(mid)
 			if left <= right and bottom <= top then distance = mid else nearDistance = mid end
 		end
+		distance += fitMargin
 		local left, right, bottom, top = frameBounds(distance)
 		assert(left <= right and bottom <= top, "REVIEW_FRAME_FIT_FAILED:" .. key)
 		local center = cf.Position + basis:VectorToWorldSpace(Vector3.new((left + right) * 0.5, (bottom + top) * 0.5, 0))
