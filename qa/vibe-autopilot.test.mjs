@@ -579,3 +579,27 @@ test('central registered asset review runs at the end of canonical full QA in on
   assert.ok(source.includes('REVIEW_REGISTERED_MODEL_MISSING'));
   assert.ok(!JSON.stringify(review).includes('APPROVED_SOURCE_VISUAL_FIT'));
 });
+
+test('36척 Studio 검사는 기기 유형 대신 실측 품질을 사용하고 일반·경량 모델을 모두 검증한다', () => {
+  const steps = JSON.parse(fs.readFileSync(GAMES['mare-essentia'].scripts.ships, 'utf8'));
+  const groups = steps.filter(s => s.code?.includes('SHIP_V5_RENDER_FALLBACK'));
+  const portScene = fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau', 'utf8');
+  assert.match(portScene, /\(visualQuality or Pose\.visualTier\(\)\) <= 2/);
+  assert.equal(steps.length, 24);
+  assert.equal(groups.length, 7);
+  assert.equal(steps.filter(s => s.type === 'capture').length, 7);
+  for (const {code} of groups) {
+    assert.match(code, /local tier=Pose\.visualTier\(\)/);
+    assert.match(code, /local expected=if tier<=2 then mobile else full/);
+    assert.doesNotMatch(code, /TouchEnabled/);
+    assert.match(code, /PS\.makeShip\(folder,bp\.id,pos\)/);
+    assert.match(code, /local otherTier=if tier<=2 then 3 else 2/);
+    assert.match(code, /PS\.makeShip\(folder,bp\.id,pos,nil,otherTier,true\)/);
+    assert.ok(code.includes('SHIP_EXACT_VARIANT_MISMATCH'));
+    assert.ok(code.includes('SHIP_EXACT_VARIANT_LENGTH'));
+    assert.ok(code.includes('other:Destroy()'));
+    assert.ok(code.includes('SHIP_MODEL_NOT_A_REAL_MESH'));
+    assert.ok(code.includes('SHIP_V5_RENDER_FALLBACK'));
+  }
+});
+
