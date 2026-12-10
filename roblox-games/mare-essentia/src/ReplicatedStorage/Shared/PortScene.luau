@@ -1288,7 +1288,7 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 	if scenePortId and originalHouseSources then
 		for tier = originalHouseTier, 1, -1 do
 			local slot = "_house_" .. tostring(tier)
-			local houseAsset = PortScene.cultureSlot(scenePortId .. slot)
+			local houseAsset = PortScene.cultureSlot(scenePortId .. "_house_" .. tostring(tier))
 			local template = houseAsset and AssetIds["Town/" .. houseAsset] and originalHouseSources:FindFirstChild(houseAsset)
 			-- 전용 등록번호가 있어도 모델이 아직 도착하지 않았으면 동일 문화권의 등록 실물을 먼저 사용한다.
 			if not (template and template:IsA("Model") and template:FindFirstChildWhichIsA("BasePart", true)) then
