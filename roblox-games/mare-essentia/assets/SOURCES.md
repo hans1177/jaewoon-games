@@ -3057,3 +3057,33 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `town/` | veracruz_construction_stages_3.glb | Registered construction asset authors; Jaewoon Games (registered-source adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
 | `town/` | veracruz_construction_stages_4.glb | Registered construction asset authors; Jaewoon Games (registered-source adaptation) · CC0-1.0 | https://kenney.nl/assets/fantasy-town-kit |
 | `town/` | havana_bld_ropewalk.glb | Kenney; Tim Steer / The Base Mesh; M3-org; Jaewoon Games (registered-source adaptation) · CC0-1.0 | https://kenney.nl/assets/pirate-kit |
+| `town/` | lisbon_landmark_full.glb | Quaternius; Tim Steer / The Base Mesh; ambientCG; Jaewoon Games (architectural adaptation) · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
+| `town/` | canton_landmark_full.glb | Kenney; Quaternius; Polygonal Mind/ToxSam; ambientCG; Jaewoon Games (architectural adaptation) · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
+| `town/` | hamburg_landmark_full.glb | Quaternius; Jaewoon Games (architectural adaptation) · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
+| `town/` | gibraltar_landmark_full.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
+| `town/` | hoi_an_landmark_full.glb | Polygonal Mind / ToxSam; Kenney · CC0-1.0 | https://github.com/ToxSam/cc0-models-Polygonal-Mind/blob/main/projects/lunar-year/RoomRoof.glb |
+| `town/` | britain_bld_market_stalls.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/medievalvillage.html |
+| `town/` | venice_landmark_full.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
+| `town/` | britain_bld_mill.glb | Quaternius · CC0-1.0 | https://quaternius.com/packs/medievalvillage.html |
+| `town/` | britain_plaza_center.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
+| `town/` | britain_bld_well.glb | Quaternius · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
+| `town/` | britain_street_lamp.glb | Kenney · CC0-1.0 | https://kenney.nl/assets/graveyard-kit |
+| `town/` | copenhagen_landmark_full.glb | Quaternius; Tim Steer / The Base Mesh; glTF conversion M3-org · CC0-1.0 | https://opengameart.org/content/lowpoly-medieval-buildings |
+| `town/` | creole_bld_market_stalls.glb | Quaternius; Jaewoon Games · CC0-1.0 | https://quaternius.com/packs/medievalvillage.html |
+| `town/` | creole_street_lamp.glb | Kenney; Jaewoon Games · CC0-1.0 | https://kenney.nl/assets/graveyard-kit |
+
+### 2026-12-10 교역품 원화 교체 (오너 지시)
+
+기존 CC-BY-3.0 아이콘의 출처와 해시는 위 이력에 보존. 아래 투명 원화는 새 주체 원본이며 등록된 번호는 새 게임 사용권 확인 전까지 유지.
+
+| 파일 | 출처 | 결과 SHA-256 |
+|---|---|---|
+| `goods/carpet.png` | PROJECT_ORIGINAL_ART, 오너 지시 ChatGPT 원화 | `4351fd773952cebe999b2968d39a6640d30d4df85987dc317248c5b34e6aad71` |
+| `goods/linen.png` | PROJECT_ORIGINAL_ART, 오너 지시 ChatGPT 원화 | `e06c40c0961e8d286612c6d45e24b30107565543e0ed432f744fa39cbf6ef4bf` |
+| `goods/tin.png` | PROJECT_ORIGINAL_ART, 오너 지시 ChatGPT 원화 | `0a8d8dba546bfdae77607da0a4acb39cb576c954dd67530430db3cf91c8e9ade` |
+| `portraits/` | hero_portugal_v2_01.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_portugal_v2_01.png |
+| `portraits/` | hero_portugal_v2_02.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_portugal_v2_02.png |
+| `portraits/` | hero_portugal_v2_06.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_portugal_v2_06.png |
+| `portraits/` | hero_portugal_v2_04.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_portugal_v2_04.png |
+| `portraits/` | hero_portugal_v2_03.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_portugal_v2_03.png |
+| `portraits/` | hero_portugal_v2_05.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_portugal_v2_05.png |

@@ -108,7 +108,7 @@ jobs:
           /tmp/rojo-bin/rojo build "roblox-games/$GAME_ID/default.project.json" -o "/tmp/owner-mare/$GAME_ID.rbxlx"
           test -s "/tmp/owner-mare/$GAME_ID.rbxlx"
 
-      - name: Publish to private Roblox Experience
+      - name: Publish to existing Roblox Experience
         env:
           EXISTING_UNIVERSE_ID: ${{ inputs.universe_id || '10775310508' }}
           EXISTING_PLACE_ID: ${{ inputs.place_id || '73607605986189' }}
@@ -136,11 +136,21 @@ jobs:
             echo "::error::MARE_CANONICAL_TARGET_MISMATCH"
             exit 1
           fi
-          args=(--game-id "$GAME_ID" --game-name "$GAME_NAME" --place-file "/tmp/owner-mare/$GAME_ID.rbxlx" --source-revision "$SOURCE_REV" --output "/tmp/owner-mare/result.json")
-          if [[ -n "${EXISTING_UNIVERSE_ID:-}" && -n "${EXISTING_PLACE_ID:-}" ]]; then
-            args+=(--reuse-universe-id "$EXISTING_UNIVERSE_ID" --reuse-place-id "$EXISTING_PLACE_ID")
-          fi
-          node tools/company-roblox-dedicated-experience.mjs "${args[@]}"
+          # The canonical IDs above guard the target; visibility remains owner-managed regardless of upload.
+          node --input-type=module - <<'NODE'
+          import fs from 'node:fs';
+          import { publishRobloxDedicatedPlace } from './tools/company-roblox-dedicated-experience.mjs';
+          const { EXISTING_UNIVERSE_ID: universeId, EXISTING_PLACE_ID: placeId, GAME_ID: gameId,
+            SOURCE_REV: sourceRevision, ROBLOX_OPEN_CLOUD_API_KEY: apiKey } = process.env;
+          const output = '/tmp/owner-mare/result.json';
+          const result = { universeId, placeId, gameId, sourceRevision, visibilityUnchanged: true, published: false, pass: false };
+          const save = () => fs.writeFileSync(output, JSON.stringify(result, null, 2));
+          save();
+          const placeFile = '/tmp/owner-mare/' + gameId + '.rbxlx';
+          const published = await publishRobloxDedicatedPlace({ universeId, placeId, placeFile, apiKey });
+          Object.assign(result, { published: published.published, versionNumber: published.versionNumber, pass: published.published });
+          save();
+          NODE
 
       - name: Report published Roblox version
         shell: bash

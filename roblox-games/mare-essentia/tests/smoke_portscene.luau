@@ -200,6 +200,14 @@ if State.peopleChildAddedConnections == 0 then
 	fails += 1
 	print("회귀 실패: 항구 People.ChildAdded 에셋 갱신 이벤트 연결 없음")
 end
+if State.peopleDescendantAddedConnections == 0 then
+	fails += 1
+	print("회귀 실패: 항구 People.DescendantAdded 실제 복장 메시 갱신 이벤트 연결 없음")
+end
+if State.townDescendantAddedConnections == 0 then
+	fails += 1
+	print("회귀 실패: 항구 Town.DescendantAdded 에셋 갱신 이벤트 연결 없음")
+end
 local used = 0 for _ in State.used do used += 1 end
 print(("스모크 빌드: 항구 %d곳 × 5단계 중 %d건 성공, 시대 전환 %d/4건, 에셋 %d종 요청, 실패 %d"):format(#ports, built, eraBuilt, used, fails))
 if fails > 0 then error("스모크 빌드 실패") end

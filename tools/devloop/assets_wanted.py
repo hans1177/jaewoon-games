@@ -171,24 +171,30 @@ def trade_goods_practice():
     }
     # [교역품 3D 실물 연습] 기존 게임 상품 전체를 기존 모델·권한·원본 GLB와 비교한다.
     # 외형이 같은 상품에만 직접 연결한다. 미완성은 후보/부족으로 두고 게시나 QA PASS로 승격하지 않는다.
-    client_file = os.path.join(root, "src", "StarterPlayer", "Game.client.luau")
-    with open(client_file, encoding="utf-8") as f:
-        client = f.read()
-    mapping_match = re.search(
-        r'for goodsId, cargoAsset in \{(.*?)\}\s*do\s*if AssetIds\["Cargo/"',
-        client, re.S)
-    if not mapping_match or 'for goodsId in PortData.Goods do' not in client:
+    # 실제 3D 항구 진열의 정본은 PortScene.GOOD_MESH이다. UI의 원화 우선 선택과 분리한다.
+    shared = os.path.join(root, "src", "ReplicatedStorage", "Shared")
+    with open(os.path.join(shared, "PortScene.luau"), encoding="utf-8") as f:
+        scene = f.read()
+    with open(os.path.join(shared, "AssetIds.luau"), encoding="utf-8") as f:
+        asset_ids = f.read()
+    mapping_match = re.search(r'local GOOD_MESH = \{(.*?)\n\}', scene, re.S)
+    if (not mapping_match or 'setmetatable(GOOD_MESH, { __index = function(_, good)' not in scene
+            or 'AssetIds["Cargo/" .. good]' not in scene or 'return { "Cargo", good }' not in scene
+            or 'local mesh = GOOD_MESH[good]' not in scene
+            or 'importedModel(siteParent, mesh[1], mesh[2]' not in scene):
         raise RuntimeError("TRADE_GOODS_3D_EXISTING_BINDING_MISSING")
-    source_mappings = dict(re.findall(r'\b([a-z][a-z0-9_]*)\s*=\s*"([a-z][a-z0-9_-]*)"',
-                                      mapping_match.group(1)))
-    if len(source_mappings) != len(re.findall(r'\b[a-z][a-z0-9_]*\s*=\s*"[a-z][a-z0-9_-]*"',
-                                             mapping_match.group(1))):
+    pairs = re.findall(r'\b([a-z][a-z0-9_]*)\s*=\s*\{\s*"Cargo",\s*"([a-z][a-z0-9_-]*)"',
+                       mapping_match.group(1))
+    source_mappings = dict(pairs)
+    if not pairs or len(source_mappings) != len(pairs):
         raise RuntimeError("TRADE_GOODS_3D_DUPLICATE_MAPPING")
+    bound_cargo = dict(re.findall(r'\["Cargo/([a-z][a-z0-9_-]*)"\]\s*=\s*([1-9][0-9]*)',
+                                  asset_ids))
     # [보호] 기존 승인된 원료 아이콘 및 제한 표현은 3D 모델 자동 교체에서 제외한다.
     visual_restricted = set(excluded) | {"wine", "rum"}
     three_d = []
     for good in sorted(game_goods):
-        model_name = good if "Cargo/" + good in registered else source_mappings.get(good)
+        model_name = source_mappings.get(good, good if good in bound_cargo else None)
         key = "Cargo/" + model_name if model_name else None
         asset = registered.get(key) if key else None
         good_image = registered.get("Goods/" + good)
@@ -206,6 +212,7 @@ def trade_goods_practice():
             glb_valid = (len(header) == 12 and header[:4] == b"glTF"
                          and struct.unpack("<I", header[4:8])[0] == 2)
         registry_valid = (bool(asset) and bool(re.fullmatch(r"[1-9][0-9]*", str(asset.get("assetId") or "")))
+                          and bound_cargo.get(model_name) == str(asset.get("assetId") or "")
                           and asset.get("assetType") == "Model"
                           and asset.get("license") in ("CC0-1.0", "PROJECT_ORIGINAL_ART")
                           and (asset.get("license") != "PROJECT_ORIGINAL_ART"
@@ -832,12 +839,13 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
             original = os.path.join(root, "assets", "people", asset + ".glb")
             inbox = os.path.join(root, "assets", "inbox", "People", asset + ".glb")
             held = os.path.join(root, "assets", "inbox-hold", "People", "gobkit-free-" + asset + ".glb")
+            exact_held = os.path.join(root, "assets", "inbox-hold", "People", asset + ".glb")
             dataset_held = os.path.join(root, "assets", "inbox-hold", "People", "objaverse-free-" + asset + ".glb")
             if registered(asset, "People"):
                 state = "REGISTERED_MODEL_RIGHTS"
             elif key in registry:
                 state = "REGISTRATION_OR_RIGHTS_REPAIR"
-            elif any(os.path.lexists(path) or os.path.lexists(path + ".license.json") for path in (original, inbox, held, dataset_held)):
+            elif any(os.path.lexists(path) or os.path.lexists(path + ".license.json") for path in (original, inbox, exact_held, held, dataset_held)):
                 state = "SOURCE_PRESENT_REVIEW_REQUIRED"
             else:
                 state = "MISSING_ORIGINAL"
@@ -1019,11 +1027,16 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
         for culture, assets in culture_assets.items():
             items = []
             for asset in assets:
-                candidate = os.path.join(root, "assets", "inbox-hold", "Town", "gobkit-free-" + asset + ".glb")
+                candidates = [os.path.join(root, "assets", folder, asset + ".glb")
+                              for folder in ("town", "inbox/Town", "inbox-hold/Town")]
+                candidates += [os.path.join(root, "assets", "inbox-hold", "Town", prefix + asset + ".glb")
+                               for prefix in ("gobkit-free-", "objaverse-free-")]
                 state = ("REGISTERED_MODEL_RIGHTS" if registered(asset, "Town") else
-                         "HELD_UNVERIFIED" if os.path.isfile(candidate) and os.path.isfile(candidate + ".license.json")
+                         "HELD_UNVERIFIED" if any(os.path.isfile(candidate) and os.path.isfile(candidate + ".license.json")
                          and not os.path.islink(candidate) and not os.path.islink(candidate + ".license.json")
-                         else "MISSING_ORIGINAL")
+                         for candidate in candidates) else "MISSING_ORIGINAL")
+                if state != "MISSING_ORIGINAL":
+                    outstanding.pop(asset, None)
                 item = {"assetKey": "Town/" + asset, "state": state}
                 base = common_reuse.get(asset)
                 if state == "MISSING_ORIGINAL" and base and registered(base, "Town"):
@@ -1090,8 +1103,10 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
                 dataset_path = os.path.join(root, "assets", "inbox-hold", "Town", "objaverse-free-" + asset + ".glb")
                 if any(os.path.isfile(p) and os.path.isfile(p + ".license.json")
                        and not os.path.islink(p) and not os.path.islink(p + ".license.json")
-                       for p in (path, dataset_path)):
+                       for p in (path, dataset_path, *(os.path.join(root, "assets", folder, asset + ".glb")
+                                  for folder in ("town", "inbox/Town", "inbox-hold/Town")))):
                     held += 1
+                    outstanding.pop(asset, None)
                 else:
                     missing_assets.append({"assetKey": "Town/" + asset, "tier": tier})
             planned = len(port_assets[port])
@@ -3606,6 +3621,13 @@ def render_animal_review_candidates(report, out):
         ports = os.path.join(root, "docs", "ports")
         port_docs = sorted((f[:-3] for f in os.listdir(ports)
                             if re.fullmatch(r"[a-z0-9_]+\.md", f)), key=len, reverse=True)
+        # 공용 문화권도 기존 부족 자산과 동일한 두 정본에서 대상 키를 얻는다.
+        culture_brief = os.path.join(ports, "CULTURE_SET.md")
+        with open(os.path.join(root, "docs", "residents", "OUTFIT_SPEC.md"), encoding="utf-8") as handle:
+            cultures = set(re.findall(r"^\| ([a-z]+)(?:\([^|]*\))? \|", handle.read(), re.M))
+        with open(culture_brief, encoding="utf-8") as handle:
+            town_slots = set(re.findall(r"^\| \x60([a-z0-9_]+)\x60 \|", handle.read(), re.M))
+        culture_names = {culture + "_" + slot for culture in cultures for slot in town_slots}
         groups = {}
         for folder in ("inbox-hold", "inbox"):
             directory = os.path.join(root, "assets", folder, "Town")
@@ -3622,13 +3644,14 @@ def render_animal_review_candidates(report, out):
             if registry.get(key, {}).get("assetId"):
                 continue
             port = next((v for v in port_docs if name.startswith(v + "_")), None)
-            if not port:
+            common = name in culture_names
+            if not port and not common:
                 continue
-            brief_path = os.path.join(ports, port + ".md")
+            brief_path = culture_brief if common else os.path.join(ports, port + ".md")
             try:
                 with open(brief_path, "rb") as handle:
                     brief = handle.read()
-                if not re.search(r"(?m)^#### " + chr(96) + re.escape(name) + chr(96) + r"(?:\s|$)", brief.decode("utf-8")):
+                if not common and not re.search(r"(?m)^#### " + chr(96) + re.escape(name) + chr(96) + r"(?:\s|$)", brief.decode("utf-8")):
                     continue
                 source = sources[0]
                 proof_path = source + ".license.json"

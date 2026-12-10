@@ -3770,6 +3770,21 @@ test('Studio watchdog retries only the latest exact first infrastructure failure
   assert.ok(section.indexOf('current_head=')<section.indexOf('gh run rerun'));
 });
 
+test('Studio queue recognizes exact script-qualified ordinary captures without matching candidate or batch titles',()=>{
+  const source=fs.readFileSync('.github/workflows/studio-autoqa.yml','utf8');
+  const predicate=source.match(/\("Devloop Studio Capture · " \+ \$game \+ " · " \+ \.head_sha\) as \$prefix \|\s+\(\.display_title \/\/ ""\) as \$title \|\s+select\(\$title == \$prefix[^\n]+\)/);
+  assert.ok(predicate,'actual queue selector');
+  const sha='a'.repeat(40),prefix='Devloop Studio Capture · mare-essentia · '+sha;
+  const script='roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json';
+  const titles=[prefix,prefix+' · '+script,prefix+' · '+script.replace('qa-click','villagers'),prefix+' · candidate',prefix+' · 1',prefix+' · '+script+' · batch',prefix+' · '+script.replace('mare-qa-click','other'),prefix.replace(sha,'candidate')+' · '+script,'Devloop Studio Capture · common-motion · WALK'];
+  const result=spawnSync('jq',['-c','--arg','game','mare-essentia','[.[] | '+predicate[0]+' | .display_title]'],{input:JSON.stringify(titles.map(display_title=>({head_sha:sha,display_title}))),encoding:'utf8'});
+  if(result.error?.code==='ENOENT')return;
+  assert.equal(result.status,0,result.stderr);
+  assert.deepEqual(JSON.parse(result.stdout),titles.slice(0,3));
+  assert.equal(source.split('as $prefix |').length-1,3);
+  assert.ok(source.includes('index($0,title " · ") == 1'));
+});
+
 test('Studio Auto QA dispatches only Mare and cancels older Forest-only captures',()=>{
   const workflow=fs.readFileSync('.github/workflows/studio-autoqa.yml','utf8');
   assert.ok(workflow.includes('name: Studio Auto QA'));
@@ -3782,7 +3797,20 @@ test('Studio Auto QA dispatches only Mare and cancels older Forest-only captures
   assert.ok(workflow.includes('workflows: ["Owner Mare Essentia Direct Publish"]'));
   assert.ok(workflow.includes("github.event.workflow_run.path == '.github/workflows/owner-mare-essentia-direct-publish.yml'"));
   assert.ok(workflow.includes('default: mare-essentia'));
-  assert.ok(workflow.includes('select(.head_sha == $head)'));
+  // 현재 버전 중복 요청 및 구버전 대기 작업 보호를 함께 검증한다.
+  assert.ok(workflow.includes('select(.head_sha == $head or .status != "in_progress")'));
+  assert.ok(workflow.includes('select(.head_sha == $head and .head_branch == "main" and .event == "workflow_dispatch")'));
+  assert.ok(workflow.includes('STUDIO_STALE_QUEUED_CANCEL_REQUESTED='));
+  // 오래된 게임 소스만으로는 대기 순서를 잃지 않는다. 실행기 버전 확인 실패도 보존한다.
+  const replacement=workflow.slice(workflow.indexOf('current_capture_blob='),workflow.indexOf('done <<< "$stale_mare"'));
+  assert.ok(replacement.includes('STUDIO_QUEUE_RETAINED=$id:CAPTURE_VERSION_UNVERIFIED'));
+  assert.ok(replacement.includes('STUDIO_QUEUE_RETAINED=$id:SAME_CAPTURE_VERSION'));
+  assert.ok(replacement.includes('STUDIO_QUEUE_RETAINED=$id:MAIN_CHANGED'));
+  assert.ok(replacement.indexOf('[ "$current_capture_blob" = "$old_capture_blob" ]') < replacement.indexOf('gh run cancel'));
+  assert.ok(replacement.indexOf('[ "$current_head" != "$head" ]') < replacement.indexOf('gh run cancel'));
+  assert.ok(replacement.indexOf('case "$state" in') < replacement.indexOf('gh run cancel'));
+  assert.ok(workflow.includes('STUDIO_ACTIVE_RUN='));
+
   assert.ok(workflow.includes('contains(" · fantasy-survival ·")'));
   assert.ok(workflow.includes('gh run cancel'));
   assert.equal(workflow.split('gh workflow run devloop-studio.yml').length-1,1);
@@ -4428,8 +4456,15 @@ test('Mare official Studio QA records complete registered media, model loading a
   const startupBlock=model.match(/local startupModels = \{([\s\S]*?)\n\}/)?.[1];
   assert.ok(startupBlock);
   const startupKeys=[...startupBlock.matchAll(/\["([^"]+)"\] = true/g)].map(m=>m[1]);
-  assert.equal(startupKeys.length,15);
-  assert.equal(new Set(startupKeys).size,15);
+  // 기존 17종과 등록된 시작 함선 2종을 정확히 보존한다.
+  assert.deepEqual([...startupKeys].sort(),[
+    'Naval/ship-large','Naval/ship-medium','Naval/boat-sail-a',
+    'Naval/caravel-v5','Naval/caravel-v5-mobile',
+    'Town/house','Town/house_chimney','Town/house_door','Town/eastasia-base','Town/eastasia-roof',
+    'Town/cobblestones','Town/bench_A','Town/bench_B',
+    'Naval/dock-side','Naval/dock-corner','Naval/structure-platform-dock-small',
+    'Cargo/box-open','Cargo/bag','Cargo/barrel'
+  ].sort());
   const assetSource=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau','utf8');
   for(const key of startupKeys) assert.ok(assetSource.includes('["'+key+'"]'),'missing registered startup model '+key);
   assert.match(model,/startup = startupModels\[key\] == true or earlyScenery\[key\] == true/);
@@ -4854,7 +4889,10 @@ test('Mare resident capture retains six distinct subjects and frames their actua
     assert.equal(new Set(indices).size,6);
     assert.equal(indices[5],n-1);
   }
-  assert.equal(steps.filter(step=>step.type==='capture').length,30);
+  // 기존 주민 6명 각각의 16개 실물·분리·각도 촬영을 모두 확인한다.
+  const suffixes=['0','1','decal_off','hair_only','head_only','2','back','yaw_30','yaw_60','yaw_120','yaw_150','yaw_210','yaw_240','yaw_270','yaw_300','yaw_330'];
+  assert.deepEqual(steps.filter(step=>step.type==='capture').map(step=>step.name),
+    Array.from({length:6},(_,i)=>suffixes.map(suffix=>'vil_'+(i+1)+'_'+suffix)).flat());
   assert.ok(steps.at(-1).code.includes('_G.VRoster=nil'));
 });
 
@@ -4910,7 +4948,7 @@ test('Mare central plaza is reserved as empty walking space and all original civ
   assert.match(port,/local CENTRAL_PLAZA_RADIUS = 26/);
   assert.match(port,/parent.Name == "PortScene" and kind ~= "People" and kind ~= "Animals"/);
   assert.match(port,/dx \* dx \+ dz \* dz < CENTRAL_PLAZA_RADIUS \* CENTRAL_PLAZA_RADIUS then return nil end/);
-  assert.match(port,/local function house\(parent, pos, w, d, floors, style, rng, wallColor, visualLevel, currentOriginal\)[\s\S]{0,350}dx \* dx \+ dz \* dz < CENTRAL_PLAZA_RADIUS \* CENTRAL_PLAZA_RADIUS then return nil end/);
+  assert.match(port,/local function house\(parent, pos, w, d, floors, style, rng, wallColor, visualLevel, currentOriginal, residenceSizeClass\)[\s\S]{0,350}dx \* dx \+ dz \* dz < CENTRAL_PLAZA_RADIUS \* CENTRAL_PLAZA_RADIUS then return nil end/);
   assert.match(port,/folder:SetAttribute\("CentralPlazaClearRadius", CENTRAL_PLAZA_RADIUS\)/);
   assert.match(port,/folder:SetAttribute\("CentralPlazaReserved", true\)/);
   for(const kept of ['part(folder, Vector3.new(36, 0.3, 36), CFrame.new(-6, 0.15, 0), roadColor(style), roadMat())','{ name = "교역소", tab = "trade"','{ name = "주점", tab = "board"','local extraStalls =']){
@@ -4986,6 +5024,13 @@ test('Studio motion export accepts only exact round-tripped binary data',()=>{
 // [공용 모션 실기] 기존 인증 Studio 작업에서만 변환을 실행하며 게임 검증과 섞지 않는다.
 test('Devloop Studio routes native motion conversion independently and retains exact binary evidence',()=>{
   const workflow=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
+  // 공용 모션 원본 변경만 자동 변환한다. 실행기 수정은 기존 게임 촬영 호출기가 검증한다.
+  const motionPush=workflow.slice(workflow.indexOf('  push:'),workflow.indexOf('  workflow_dispatch:'));
+  assert.ok(motionPush.includes("      - 'assets/roblox/common-motion-v1/catalog.json'"));
+  assert.ok(motionPush.includes("      - 'assets/roblox/common-motion-v1/RobloxCommonMotion.luau'"));
+  assert.ok(!motionPush.includes("      - '.github/workflows/devloop-studio.yml'"));
+  const autoqa=fs.readFileSync('.github/workflows/studio-autoqa.yml','utf8');
+  assert.ok(autoqa.slice(autoqa.indexOf('  push:'),autoqa.indexOf('  schedule:')).includes("      - '.github/workflows/devloop-studio.yml'"));
   assert.ok(workflow.includes('      motion_atom:'));
   assert.ok(workflow.includes("github.event_name == 'push' && 'WALK' || inputs.motion_atom"));
   assert.ok(workflow.includes("$env:GITHUB_REF -cne 'refs/heads/main'"));
@@ -5191,14 +5236,91 @@ test('Studio guards live main at launch and archives stale evidence without curr
   assert.ok(retry.includes("$env:GITHUB_RUN_ATTEMPT -ne '1'"));
   assert.ok(retry.includes("$env:STUDIO_PORT_BATCH -ne '0'"));
   assert.ok(retry.includes('STUDIO_SOURCE_RETRY=EXISTING_QUEUE'));
+  // [정확한 재요청 식별] 다른 촬영/구버전 대기열은 최신 동일 요청을 막지 않는다.
+  assert.ok(workflow.split('\n').find(line=>line.startsWith('run-name:')).includes("format(' · {0}', inputs.script)"));
+  assert.ok(retry.includes('--json databaseId,headSha,headBranch,event,displayTitle'));
+  assert.ok(retry.includes('$_.headSha -ceq $currentMain'));
+  assert.ok(retry.includes("$_.headBranch -ceq 'main'"));
+  assert.ok(retry.includes("$_.event -ceq 'workflow_dispatch'"));
+  assert.ok(retry.includes('$_.displayTitle -ceq $targetTitle'));
+  assert.ok(retry.includes('$rows.Count -ge 50'));
+  assert.ok(retry.includes("if ($currentMain -cnotmatch '^[a-f0-9]{40}$')"));
+  assert.ok(!retry.includes('Where-Object { [string]$_.databaseId -ne $env:GITHUB_RUN_ID }).Count'));
+  assert.equal(workflow.split('function Request-StudioLatestSource').length,2);
   assert.ok(retry.includes('STUDIO_SOURCE_RETRY=QUEUE_UNVERIFIED'));
   assert.ok(retry.includes('-f source_retry=true'));
   assert.ok(workflow.includes("if ($fresh -eq 'STALE') { Request-StudioLatestSource }"));
   assert.ok(workflow.includes("if ($env:STUDIO_MAIN_FRESHNESS -eq 'STALE') { Request-StudioLatestSource }"));
+  // [진단 전용] 이전 main 촬영 허용은 확인된 STALE 일반 마레 회차와 변경 없는 제어 코드에 한정한다.
+  const launchGate=workflow.slice(workflow.indexOf('$launchDiagnosticOnly = $false'),capture);
+  assert.ok(launchGate.includes("if ($fresh -eq 'STALE' -and $env:STUDIO_PORT_BATCH -eq '0' -and $env:CAP_GAME -ceq 'mare-essentia')"));
+  assert.ok(launchGate.includes('git -C main diff --quiet $sourceSha $currentMain -- company-learning/ .github/ tools/ AGENTS.md START_HERE.md'));
+  assert.ok(launchGate.indexOf('$controlDiffExit = $LASTEXITCODE') < launchGate.indexOf('if ($controlDiffExit -eq 0)'));
+  assert.ok(launchGate.indexOf('if ($controlDiffExit -eq 0)') < launchGate.indexOf('$launchDiagnosticOnly = $true'));
+  assert.ok(launchGate.includes("if (-not $launchDiagnosticOnly) {\n                if ($fresh -eq 'STALE') { Request-StudioLatestSource }\n                throw 'STUDIO_STALE_SOURCE_AT_LAUNCH'"));
+  const archiveGate=workflow.slice(workflow.indexOf("$env:STUDIO_MAIN_FRESHNESS = 'NOT_APPLICABLE'"),archive);
+  assert.ok(archiveGate.includes("} elseif ($launchDiagnosticOnly) {"));
+  assert.ok(archiveGate.indexOf('if ([string]$report.sourceRevision -cne $sourceSha)') < archiveGate.indexOf('} elseif ($launchDiagnosticOnly)'));
+  assert.ok(archiveGate.slice(archiveGate.indexOf('} elseif ($launchDiagnosticOnly)'),archiveGate.indexOf("} elseif ($env:STUDIO_PORT_BATCH")).includes("$env:STUDIO_MAIN_FRESHNESS = 'STALE'"));
   assert.ok(workflow.includes('let result = staleSource || qaStage'));
   assert.ok(workflow.includes('if (!portBatch && !staleSource)'));
   assert.ok(workflow.includes('latest: (portBatch || staleSource) ? (prior.latest || null) : record'));
   assert.ok(workflow.includes('if (!staleSource && !portBatch &&'));
+});
+
+// [최신 소스 비교] 실제 Git 경로 비교로 보관함/웹 현황표만 제외하고 등록·게임·정책 변경은 차단한다.
+test('Studio freshness excludes only non-runtime intake and dashboard paths',()=>{
+  const source=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
+  const compare=source.slice(source.indexOf('function Get-StudioSourceFreshness'),source.indexOf('function Request-StudioLatestSource'));
+  const exclusions=[...compare.matchAll(/':\(exclude\)[^']+'/g)].map(m=>m[0].slice(1,-1));
+  assert.deepEqual(exclusions,[
+    ':(exclude)roblox-games/mare-essentia/assets-wanted.json',
+    ':(exclude)roblox-games/mare-essentia/assets/inbox-hold/',
+    ':(exclude)vibe-ladder-status.json',
+    ':(exclude)tools/devloop/merge_train.py',
+    ':(exclude).github/workflows/company-roblox-source-drift-sync.yml',
+    ':(exclude)qa/company-roblox-source-drift-sync.test.mjs',
+    ':(exclude)qa/vibe-brain.test.mjs'
+  ]);
+  assert.ok(source.includes('!/roblox-games/mare-essentia/assets/inbox-hold/'));
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'studio-freshness-'));
+  const git=(...args)=>spawnSync('git',['-C',dir,...args],{encoding:'utf8'});
+  const requireGit=(...args)=>{const r=git(...args);assert.equal(r.status,0,r.stderr);};
+  try {
+    requireGit('init','-q');
+    requireGit('-c','user.name=QA','-c','user.email=qa@example.invalid','commit','--allow-empty','-qm','base');
+    for(const [file,expected] of [
+      ['roblox-games/mare-essentia/assets-wanted.json',0],
+      ['roblox-games/mare-essentia/assets/inbox-hold/Town/model.glb',0],
+      ['roblox-games/mare-essentia/assets/inbox-hold/Town/model.glb.license.json',0],
+      ['vibe-ladder-status.json',0],
+      ['tools/devloop/merge_train.py',0],
+      ['.github/workflows/company-roblox-source-drift-sync.yml',0],
+      ['qa/company-roblox-source-drift-sync.test.mjs',0],
+      ['qa/vibe-brain.test.mjs',0],
+      ['tools/company-development-roblox-studio-local-play.mjs',1],
+      ['roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json',1],
+      ['company-learning/security-immune-system.json',1],
+      ['tools/company-roblox-source-drift-sync.mjs',1],
+      ['roblox-games/mare-essentia/assets-registered.json',1],
+      ['roblox-games/mare-essentia/approved-assets.json',1],
+      ['roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau',1],
+      ['roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VisualLadderState.luau',1],
+      ['roblox-games/mare-essentia/assets/Town/model.glb',1],
+      ['roblox-games/mare-essentia/assets/inbox-hold-other/model.glb',1],
+      ['roblox-games/mare-essentia/default.project.json',1],
+      ['.github/workflows/devloop-studio.yml',1],
+      ['company-learning/platform-release-roadmap.json',1]
+    ]){
+      const target=path.join(dir,file);
+      fs.mkdirSync(path.dirname(target),{recursive:true});
+      fs.writeFileSync(target,'changed');
+      requireGit('add','--',file);
+      const result=git('diff','--quiet','HEAD','--','.',...exclusions);
+      assert.equal(result.status,expected,file+' '+result.stderr);
+      requireGit('reset','--hard','HEAD');
+    }
+  } finally {fs.rmSync(dir,{recursive:true,force:true});}
 });
 
 // [주민 관절 복구] 기존 자동 갱신 잠금 해제가 검증돼야 다음 모션을 검사한다.

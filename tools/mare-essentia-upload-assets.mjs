@@ -28,6 +28,12 @@ for (const file of await fs.readdir(ROOT + '/docs/ports')) {
     if (row[1].startsWith(port + '_') && /^(?:(?:trade|tavern|harbor|yard|scholar|battle|diplomacy|bank|guild)_[123]|palace|bld_[a-z0-9_]+|house_(?:worker|artisan|merchant|mansion|villa))$/.test(row[1].slice(port.length + 1))) portAssetNames.add(row[1]);
   }
 }
+const commonCultureRoster = ROOT + '/docs/residents/OUTFIT_SPEC.md';
+const commonCultureBrief = ROOT + '/docs/ports/CULTURE_SET.md';
+const commonCultures = new Set(Array.from((await fs.readFile(commonCultureRoster,'utf8')).matchAll(/^\| ([a-z]+)(?:\([^|]*\))? \|/gm), row=>row[1]));
+const commonTownSlots = new Set(Array.from((await fs.readFile(commonCultureBrief,'utf8')).matchAll(/^\| \x60([a-z0-9_]+)\x60 \|/gm), row=>row[1]));
+const commonTownNames = new Set([...commonCultures].flatMap(c=>[...commonTownSlots].map(s=>c+'_'+s)));
+for(const name of commonTownNames) portAssetNames.add(name);
 if (!portAssetNames.size) throw new Error('MARE_PORT_SLOTS_EMPTY');
 const JSON_OUT = ROOT + '/assets-registered.json';
 const refinedLedgerPath = ROOT + '/assets-refined-pending.json';
@@ -331,7 +337,8 @@ if (animalReviewArg) {
         if(derivedPort){
           const briefPath=row.portBriefPath;
           const match=typeof briefPath==='string'&&/^roblox-games\/mare-essentia\/docs\/ports\/([a-z0-9_]+)\.md$/.exec(briefPath);
-          if(!match||!row.name.startsWith(match[1]+'_')||await fs.realpath(briefPath)!==path.resolve(briefPath)||
+          const common=briefPath===commonCultureBrief&&commonTownNames.has(row.name);
+          if(!(common||(match&&row.name.startsWith(match[1]+'_')))||await fs.realpath(briefPath)!==path.resolve(briefPath)||
              crypto.createHash('sha256').update(proofBytes).digest('hex')!==row.sourceProofSha256||
              sceneProof.derived!==true||sceneProof.license!=='CC0-1.0'||
              (sceneProof.sourceSha256||sceneProof.sha256)!==row.sourceSha256)throw Error('DERIVED_PORT_REVIEW_SOURCE_INVALID');
@@ -347,10 +354,12 @@ if (animalReviewArg) {
           if(crypto.createHash('sha256').update(briefBytes).digest('hex')!==row.portBriefSha256)
             throw Error('DERIVED_PORT_REVIEW_BRIEF_CHANGED');
           const sections=briefBytes.toString('utf8').split(/\n(?=#{1,4} )/);
-          const target=sections.find(v=>v.startsWith('#### '+String.fromCharCode(96)+row.name+String.fromCharCode(96)));
+          const slot=row.name.slice(row.name.indexOf('_')+1);
+          const target=common?briefBytes.toString('utf8').split(/\r?\n/).find(line=>line.startsWith('| '+String.fromCharCode(96)+slot+String.fromCharCode(96)+' |')):
+            sections.find(v=>v.startsWith('#### '+String.fromCharCode(96)+row.name+String.fromCharCode(96)));
           const theme=sections.find(v=>v.startsWith('## 1. '));
           if(!target||!theme)throw Error('DERIVED_PORT_REVIEW_BRIEF_MISSING');
-          portBrief=theme.slice(0,1800)+'\n'+target.slice(0,3500);
+          portBrief=common?briefBytes.toString('utf8').slice(0,5500)+'\nExact target: '+row.name+'\n'+target:theme.slice(0,1800)+'\n'+target.slice(0,3500);
         }
         if(row.aiGenerated===true && !generatedWonderSourceMatches(sceneProof,row.sceneKind,row.name,row.sourceSha256))
           throw Error('SOURCE_VISUAL_EVIDENCE_INVALID');
@@ -2391,7 +2400,7 @@ if (!studioRegrantPath && !modelsOnly) for (const [id, review] of Object.entries
 // 2026-11-11 오너 승인으로 바이브가 직접 그린 평면 벡터 교역품(소스: assets/goods/src/)
 const VIBE_DRAWN_GOODS = ['pepper','silk','porcelain','coffee','timber','feathers','cloves','nutmeg','cinnamon','lacquer','camphor','ginseng','vanilla','cochineal','sealskin','guano','nitrate','ambergris','gum_arabic','beer_grain','sake_rice','brazilwood','cocoa','copper','ebony','gems','gold','jade','kauri','logwood','mahogany','maize','palm_oil','pearl_shell','sandalwood','sandalwood_hi','silver'].map(n => n + '.png');
 // [ChatGPT 2.5D 교역품 원화] 승인 해시를 가진 게임 전용 투명 이미지에만 적용. 기존 Image 업로드·권한 등록기를 그대로 사용한다.
-const CHATGPT_ORIGINAL_GOODS = ['amber','cloth','coal','cocoa','coffee','coral','dates','fish','fur','glass','gold','iron','ivory','olive','olive_oil','pearls','pepper','porcelain','saffron','salt','silk','spice','sugar','tea','timber','wool','b_amsterdam_aged_cheese','b_batavia_tea_cure','b_busan_ginseng_medicine','b_calicut_cloth_cotton','b_goa_spice_blend','b_london_cloth_wool','b_nagasaki_smelt_copper','b_seville_leather','b_venice_fine_glass','brazilwood','cheese','copper','cotton','ebony','gems','ginseng','indigo','jade','kauri','leather','logwood','mahogany','maize','marble','p_aged_cheese','p_amber_craft','p_cloth_cotton','p_cloth_wool','p_dye','p_fertilizer','p_fine_glass','p_fine_wood','p_fish_cure','p_fur_goods','p_ginseng_medicine','p_glass','p_gunpowder','p_ivory_carving','p_jewelry','p_leather','p_marble_carving','p_olive','p_perfume','p_resin','p_silver_coin','p_smelt_copper','p_smelt_iron','p_spice_blend','p_tea_cure','p_timber_plank','p_whale_oil','palm_oil','pearl_shell','rice','sandalwood','sandalwood_hi','silver'].map(n => n + '.png');
+const CHATGPT_ORIGINAL_GOODS = ['carpet','linen','tin','amber','cloth','coal','cocoa','coffee','coral','dates','fish','fur','glass','gold','iron','ivory','olive','olive_oil','pearls','pepper','porcelain','saffron','salt','silk','spice','sugar','tea','timber','wool','b_amsterdam_aged_cheese','b_batavia_tea_cure','b_busan_ginseng_medicine','b_calicut_cloth_cotton','b_goa_spice_blend','b_london_cloth_wool','b_nagasaki_smelt_copper','b_seville_leather','b_venice_fine_glass','brazilwood','cheese','copper','cotton','ebony','gems','ginseng','indigo','jade','kauri','leather','logwood','mahogany','maize','marble','p_aged_cheese','p_amber_craft','p_cloth_cotton','p_cloth_wool','p_dye','p_fertilizer','p_fine_glass','p_fine_wood','p_fish_cure','p_fur_goods','p_ginseng_medicine','p_glass','p_gunpowder','p_ivory_carving','p_jewelry','p_leather','p_marble_carving','p_olive','p_perfume','p_resin','p_silver_coin','p_smelt_copper','p_smelt_iron','p_spice_blend','p_tea_cure','p_timber_plank','p_whale_oil','palm_oil','pearl_shell','rice','sandalwood','sandalwood_hi','silver'].map(n => n + '.png');
 // [지식카드 51장] 이름 규칙 밖(ast_*, zoo_* 등)이라도 APPROVED_IMAGES에 해시 승인된 카드 jpg는 등록 대상에 포함한다.
 const approvedCardNames = new Set();
 // [사용자 제작 카드배틀 UI] 승인된 ui_ 원화만 기존 PNG 등록 경로를 이용한다.
@@ -2728,11 +2737,12 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
           const row=current.length===1?current[0]:null;
           const latest=row?.sourceVisualContentReview, observation=row?.sourceVisualObservation;
           const briefMatch=/^roblox-games\/mare-essentia\/docs\/ports\/([a-z0-9_]+)\.md$/.exec(row?.portBriefPath||'');
+          const commonBrief=row?.portBriefPath===ROOT+'/docs/ports/CULTURE_SET.md';
           const sha256=value=>crypto.createHash('sha256').update(value).digest('hex');
           const allowedSources=['inbox-hold','inbox'].map(folder=>path.join(ROOT,'assets',folder,'Town',sourceFileName));
           if(contentSafety.autonomousVibeReview?.enabled===true&&row?.sourceProvenanceVerified===true&&
              row.regionalAdaptationRequired===false&&allowedSources.includes(row.source)&&
-             briefMatch&&name.startsWith(briefMatch[1]+'_')&&
+             (commonBrief||(briefMatch&&name.startsWith(briefMatch[1]+'_')))&&
              !blockedHashes.has(digest)&&!blockedPaths.has(source)&&!blockedPaths.has(row.source)&&
              (!existing?.assetId||(!blockedIds.has(String(existing.assetId))&&existing.sourceSha256===digest))&&
              latest?.derivedPortModel===true&&latest.reviewScope==='SOURCE_REGISTRATION_ONLY'&&
@@ -2753,8 +2763,16 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
               if(!(await Promise.all(files.map(async file=>await fs.realpath(file)===path.resolve(file)))).every(Boolean))
                 throw Error('SOURCE_PATH');
               const [held,raw,brief]=await Promise.all([row.source,proofPath,row.portBriefPath].map(file=>fs.readFile(file)));
-              if(!held.equals(bytes)||sha256(raw)!==latest.sourceProofSha256||sha256(brief)!==latest.portBriefSha256||
-                 !brief.toString('utf8').split(/\r?\n/).some(line=>line==='#### '+String.fromCharCode(96)+name+String.fromCharCode(96)||line.startsWith('#### '+String.fromCharCode(96)+name+String.fromCharCode(96)+' ')))
+              let briefHasTarget=brief.toString('utf8').split(/\r?\n/).some(line=>line==='#### '+String.fromCharCode(96)+name+String.fromCharCode(96)||line.startsWith('#### '+String.fromCharCode(96)+name+String.fromCharCode(96)+' '));
+              if(commonBrief){
+                const rosterPath=ROOT+'/docs/residents/OUTFIT_SPEC.md';
+                const roster=await fs.readFile(rosterPath);
+                if(await fs.realpath(rosterPath)!==path.resolve(rosterPath)||!execFileSync('git',['show','HEAD:'+rosterPath],{maxBuffer:32*1024*1024}).equals(roster))throw Error('SOURCE_NOT_COMMITTED');
+                const cultures=Array.from(roster.toString('utf8').matchAll(/^\| ([a-z]+)(?:\([^|]*\))? \|/gm),m=>m[1]);
+                const slots=Array.from(brief.toString('utf8').matchAll(/^\| \x60([a-z0-9_]+)\x60 \|/gm),m=>m[1]);
+                briefHasTarget=cultures.some(c=>slots.some(s=>name===c+'_'+s));
+              }
+              if(!held.equals(bytes)||sha256(raw)!==latest.sourceProofSha256||sha256(brief)!==latest.portBriefSha256||!briefHasTarget)
                 throw Error('SOURCE_HASH_OR_BRIEF');
               // 검수 장부와 원본 파일은 작업 중 생성된 값이 아니라 HEAD에 보존된 실제 입력이어야 한다.
               for(const [file,data] of [[row.source,held],[proofPath,raw],[row.portBriefPath,brief]]){

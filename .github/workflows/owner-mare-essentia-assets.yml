@@ -1493,7 +1493,7 @@ jobs:
       # [동물 원본 시각 증거] 기존 무료 Blender 검사기를 같은 등록 흐름에서 사용한다.
       - name: Prepare free Blender source preview
         id: blender_preview
-        timeout-minutes: 5
+        timeout-minutes: 10
         if: ${{ always() && env.MARE_ANIMAL_PREVIEW == 'true' }}
         continue-on-error: true
         shell: bash
@@ -1503,7 +1503,7 @@ jobs:
           if ! command -v blender >/dev/null || ! dpkg-query -W -f='${db:Status-Status}' python3-numpy 2>/dev/null | grep -qx installed; then
             # 미러/패키지 잠금이 다른 자산의 등록을 장시간 막지 않도록 전체 시간을 제한한다.
             sudo timeout --kill-after=5s 45s apt-get -o DPkg::Lock::Timeout=15 -o Acquire::Retries=0 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 update
-            sudo timeout --kill-after=10s 150s apt-get -o DPkg::Lock::Timeout=15 -o Acquire::Retries=0 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 install -y --no-install-recommends blender python3-numpy libegl1 libgl1 libgl1-mesa-dri
+            sudo timeout --kill-after=10s 420s apt-get -o DPkg::Lock::Timeout=15 -o Acquire::Retries=0 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 install -y --no-install-recommends blender python3-numpy libegl1 libgl1 libgl1-mesa-dri
           fi
           timeout --kill-after=5s 15s blender --version | head -n 1
           # 외부 원본이 아닌 고정 삼각형으로 실제 가져오기와 격리 환경의 모듈 로딩을 검사한다.
@@ -1712,6 +1712,9 @@ jobs:
               for name in re.findall(r'^#### `([a-z0-9_]+)`', document.read_text(encoding='utf-8'), re.M):
                   if re.fullmatch(re.escape(document.stem) + r'_(?:(?:trade|tavern|harbor|yard|scholar|battle|diplomacy|bank|guild)_[123]|palace|bld_[a-z0-9_]+|house_(?:worker|artisan|merchant|mansion|villa))', name):
                       port_names.add(name)
+          cultures = set(re.findall(r'^\| ([a-z]+)(?:\([^|]*\))? \|', (root/'docs/residents/OUTFIT_SPEC.md').read_text(encoding='utf-8'), re.M))
+          town_slots = set(re.findall(r'^\| \x60([a-z0-9_]+)\x60 \|', (root/'docs/ports/CULTURE_SET.md').read_text(encoding='utf-8'), re.M))
+          port_names.update(culture + '_' + slot for culture in cultures for slot in town_slots)
           if not port_names: raise SystemExit('MARE_PORT_SLOTS_EMPTY')
           verified_vegetation = pathlib.Path(os.environ['RUNNER_TEMP'])/'mare-vegetation-verified'
           pending_vegetation = pathlib.Path(os.environ['RUNNER_TEMP'])/'mare-vegetation-pending'

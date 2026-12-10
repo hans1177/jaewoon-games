@@ -70,20 +70,6 @@
     "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
   },
   {
-    "id": "auto-slot-batavia_landmark_full",
-    "kind": "Town",
-    "purpose": "항구 자동 배치 · batavia 바타비아 · 대표 경관 완성형(4단계 이상) · 필요 슬롯 1개",
-    "status": "missing",
-    "candidates": [
-      "Quaternius (CC0)",
-      "Kenney (CC0)",
-      "Poly Pizza CC0 모델",
-      "오너 드롭박스 업로드"
-    ],
-    "inboxPath": "assets/inbox/Town/batavia_landmark_full.glb",
-    "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
-  },
-  {
     "id": "auto-slot-boston_landmark_full",
     "kind": "Town",
     "purpose": "항구 자동 배치 · boston 보스턴 · 대표 경관 완성형(4단계 이상) · 필요 슬롯 1개",
@@ -95,6 +81,20 @@
       "오너 드롭박스 업로드"
     ],
     "inboxPath": "assets/inbox/Town/boston_landmark_full.glb",
+    "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
+  },
+  {
+    "id": "auto-slot-calicut_landmark_full",
+    "kind": "Town",
+    "purpose": "항구 자동 배치 · calicut 캘리컷 · 대표 경관 완성형(4단계 이상) · 필요 슬롯 1개",
+    "status": "missing",
+    "candidates": [
+      "Quaternius (CC0)",
+      "Kenney (CC0)",
+      "Poly Pizza CC0 모델",
+      "오너 드롭박스 업로드"
+    ],
+    "inboxPath": "assets/inbox/Town/calicut_landmark_full.glb",
     "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
   },
   {
@@ -112,9 +112,9 @@
     "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
   },
   {
-    "id": "auto-slot-am_bald_eagle",
+    "id": "auto-slot-am_beaver",
     "kind": "Animals",
-    "purpose": "백과 실물 자동 배치 · am_bald_eagle 흰머리수리 · 탐험 발견물 전용 실물(bird) · 필요 슬롯 1개",
+    "purpose": "백과 실물 자동 배치 · am_beaver 비버 · 탐험 발견물 전용 실물(animal_small) · 필요 슬롯 1개",
     "status": "missing",
     "candidates": [
       "Quaternius (CC0)",
@@ -122,7 +122,7 @@
       "Poly Pizza CC0 모델",
       "오너 드롭박스 업로드"
     ],
-    "inboxPath": "assets/inbox/Animals/am_bald_eagle.glb",
+    "inboxPath": "assets/inbox/Animals/am_beaver.glb",
     "rule": "이름 그대로 등록하면 게임이 자동 배치. 다른 대상(종·건물)을 사칭하는 대체물 금지"
   },
   {

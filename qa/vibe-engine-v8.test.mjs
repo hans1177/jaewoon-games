@@ -412,8 +412,17 @@ test('선박 후보: 전 함종 좌우 외판과 선수·선미의 법선 방향
   '   if i<5: assert np.all(normal[:,2]*np.sign(tri[:,:,2].mean(1))>0),(e["id"],mobile,i)',
   '   else: assert np.all(normal[:,0]*(-1 if i==5 else 1)>0),(e["id"],mobile,i)',
   '   ov,of=original[i]',
-  '   if i>=5 or e["id"] not in ("galleon","geobukseon","nile_papyrus"):',
+  '   if i>=5:',
   '    assert np.array_equal(v,ov) and np.array_equal(np.sort(f,axis=1),np.sort(of,axis=1))',
+  '   else:',
+  '    slices=2 if mobile else 4; stride=2*(slices+1)',
+  '    endpoints=v.reshape(-1,stride,3)[:,[0,slices,slices+1,2*slices+1],:].reshape(-1,3)',
+  '    assert np.allclose(endpoints,ov,rtol=0,atol=1e-10),(e["id"],mobile,i)',
+  '    assert len(f)==len(of)*slices and np.isfinite(v).all()',
+  '    if b.form in ("flat","turtle","war","reed"):',
+  '     for side in (0,1):',
+  '      strip=v.reshape(-1,stride,3)[:,side*(slices+1):(side+1)*(slices+1),:]',
+  '      for step in range(slices+1): assert np.allclose(strip[:,step,:],strip[:,0,:]*(1-step/slices)+strip[:,-1,:]*(step/slices),rtol=0,atol=1e-10)',
   '  count+=1',
   'assert count==72; print("HULL_NORMAL_FIXTURES=72")'
  ].join('\n');

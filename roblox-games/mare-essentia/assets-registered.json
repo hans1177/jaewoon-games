@@ -2964,14 +2964,6 @@
       "assetType": "Image",
       "usePermissionGranted": true
     },
-    "Goods/carpet": {
-      "assetId": "72559762722001",
-      "source": "roblox-games/mare-essentia/assets/goods/carpet.png",
-      "license": "CC-BY-3.0",
-      "assetType": "Image",
-      "usePermissionGranted": true,
-      "sourceSha256": "9fe676f2d9113a747a5c9c25561a10dff96923ef42fdf28ba0a15ff6af38a568"
-    },
     "Goods/incense": {
       "assetId": "71469652089131",
       "source": "roblox-games/mare-essentia/assets/goods/incense.png",
@@ -2980,14 +2972,6 @@
       "usePermissionGranted": true,
       "sourceSha256": "bd73aa48af06b4a85430280235a520008a805148220dbae4913088057c7b6e29"
     },
-    "Goods/linen": {
-      "assetId": "71737977512016",
-      "source": "roblox-games/mare-essentia/assets/goods/linen.png",
-      "license": "CC-BY-3.0",
-      "assetType": "Image",
-      "usePermissionGranted": true,
-      "sourceSha256": "a369c463a02d46e604044eef661689d23d7a2cf8b15d8285e187513fe12936e5"
-    },
     "Goods/raisins": {
       "assetId": "80354630800808",
       "source": "roblox-games/mare-essentia/assets/goods/raisins.png",
@@ -2995,14 +2979,6 @@
       "assetType": "Image",
       "usePermissionGranted": true,
       "sourceSha256": "fb480707a0c56ab070c5312d32c0d6256da141af49ea552f5663271d9bd23faf"
-    },
-    "Goods/tin": {
-      "assetId": "138695286276724",
-      "source": "roblox-games/mare-essentia/assets/goods/tin.png",
-      "license": "CC-BY-3.0",
-      "assetType": "Image",
-      "usePermissionGranted": true,
-      "sourceSha256": "d899d264a0e1b98f6d4a565bc6e82244c8c93fef0c462ad4d23ae7459327b63d"
     },
     "Goods/whale_oil": {
       "assetId": "137654262521009",
@@ -15194,7 +15170,823 @@
       "assetType": "Model",
       "usePermissionGranted": true,
       "sourceSha256": "083408996464df9c4d7fe7df9e9794196d4614453ae99aeadb8894f5a1be9595"
+    },
+    "Town/lisbon_landmark_full": {
+      "assetId": "107409575934918",
+      "source": "roblox-games/mare-essentia/assets/town/lisbon_landmark_full.glb",
+      "license": "CC0-1.0",
+      "assetType": "Model",
+      "usePermissionGranted": true,
+      "sourceSha256": "950f976595973b389b52f6594e69e88f803f75994b2de5367a23e8b17be1f8a5"
+    },
+    "Town/canton_landmark_full": {
+      "assetId": "75180489323067",
+      "source": "roblox-games/mare-essentia/assets/town/canton_landmark_full.glb",
+      "license": "CC0-1.0",
+      "assetType": "Model",
+      "usePermissionGranted": true,
+      "sourceSha256": "2de2607afcb89fb5602d49706663e852915d9c86f98785bb5d8cf12e9c4e6e41"
+    },
+    "Town/hamburg_landmark_full": {
+      "assetId": "124876359019846",
+      "source": "roblox-games/mare-essentia/assets/town/hamburg_landmark_full.glb",
+      "license": "CC0-1.0",
+      "assetType": "Model",
+      "usePermissionGranted": true,
+      "sourceSha256": "1e20ca21e121aa45437104348b8c75c43fa779d1853f0782fe7f30125d3eab7f"
+    },
+    "Town/britain_bld_market_stalls": {
+      "assetId": "129941094625800",
+      "source": "roblox-games/mare-essentia/assets/town/britain_bld_market_stalls.glb",
+      "license": "CC0-1.0",
+      "assetType": "Model",
+      "usePermissionGranted": true,
+      "sourceSha256": "7a37e19f4170bf67bfc5e526622f78a7201f9e5d2733fba851fed4b36d7eeaa8"
+    },
+    "Town/gibraltar_landmark_full": {
+      "assetId": "138702657759429",
+      "source": "roblox-games/mare-essentia/assets/town/gibraltar_landmark_full.glb",
+      "license": "CC0-1.0",
+      "assetType": "Model",
+      "usePermissionGranted": true,
+      "sourceSha256": "23f57140b0d6c6c35aff076bbeec3f56113fa1a1e5450f076caeb6ee9b8863d4"
+    },
+    "Town/hoi_an_landmark_full": {
+      "assetId": "127135635758857",
+      "source": "roblox-games/mare-essentia/assets/town/hoi_an_landmark_full.glb",
+      "license": "CC0-1.0",
+      "assetType": "Model",
+      "usePermissionGranted": true,
+      "sourceSha256": "44aab585269fdd6e161d4517b36afff2f8df5eb989c39d7649f382f6b8f9271e"
+    },
+    "Town/venice_landmark_full": {
+      "assetId": "73016212532335",
+      "source": "roblox-games/mare-essentia/assets/town/venice_landmark_full.glb",
+      "license": "CC0-1.0",
+      "assetType": "Model",
+      "usePermissionGranted": true,
+      "sourceSha256": "6b4a924e07fbddcb6c338bbed7bc9d559e6b5134328a7860010ed5821c231914"
+    },
+    "Town/britain_bld_mill": {
+      "assetId": "111403859202716",
+      "source": "roblox-games/mare-essentia/assets/town/britain_bld_mill.glb",
+      "license": "CC0-1.0",
+      "assetType": "Model",
+      "usePermissionGranted": true,
+      "sourceSha256": "b7a9a18e6bfdd039484ce1fb5cb4ed0b7443096e4f157c55014138f8f02c9181"
+    },
+    "Town/britain_bld_well": {
+      "assetId": "96657108117248",
+      "source": "roblox-games/mare-essentia/assets/town/britain_bld_well.glb",
+      "license": "CC0-1.0",
+      "assetType": "Model",
+      "usePermissionGranted": true,
+      "sourceSha256": "8c0ed95d580218138c2fe8a81f682293d9567bfd836616a6af60894e044a66ea"
+    },
+    "Town/britain_plaza_center": {
+      "assetId": "81132503235537",
+      "source": "roblox-games/mare-essentia/assets/town/britain_plaza_center.glb",
+      "license": "CC0-1.0",
+      "assetType": "Model",
+      "usePermissionGranted": true,
+      "sourceSha256": "cb8fb8228afc3a1df366c9463337d15836cb3fb114c47511c1c33b8df0cd8196"
+    },
+    "Portraits/npc_keeper_battle": {
+      "assetId": "100025776422383",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_keeper_battle.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "a7048ea7a0581c23be35b2fe48239d3e8b6328203d0905dec6fb9fe84d7648f4"
+    },
+    "Portraits/npc_keeper_scholar": {
+      "assetId": "107876353779592",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_keeper_scholar.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "c0d7dfe050aa5fd0cb803fd13898d48392ba40b3f6607273c1dbdd67a9a43fd0"
+    },
+    "Portraits/npc_keeper_tavern": {
+      "assetId": "86149948711596",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_keeper_tavern.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "3070c3bb932ab1d536535ddf2be1311d0713f7b816a43763a35cb3a49660366e"
+    },
+    "Portraits/npc_keeper_trade": {
+      "assetId": "105788614826871",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_keeper_trade.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "55f72f75dd61f5e5fda2936ff5d7a1eaf5279746a014ae0cfe5125950a4b5fba"
+    },
+    "Portraits/npc_keeper_yard": {
+      "assetId": "119219783975158",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_keeper_yard.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "12df59b38f38edcb175bfff31797f73c386a7bad5799005ec8af304f0a61a15f"
+    },
+    "Portraits/npc_keeper_captain": {
+      "assetId": "131773029700448",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_keeper_captain.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "fd0a86e16820d08b0af4a3f61738dd6bd6e5dc01f9acdae548773c988428e656"
+    },
+    "Portraits/npc_keeper_diplomacy": {
+      "assetId": "126481196918954",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_keeper_diplomacy.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "26996b685b5d17b3da896783cdfcc19e5c8ce239f24167fa08575ad4b9a9c199"
+    },
+    "Portraits/npc_keeper_harbor": {
+      "assetId": "126354933880357",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_keeper_harbor.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "13d21ed66345a9128619a6f8a89b5273266cac3ea14364aa20408d9082b781d4"
+    },
+    "Portraits/comp_n_japan": {
+      "assetId": "80360552495809",
+      "source": "roblox-games/mare-essentia/assets/portraits/comp_n_japan.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "799f797e9c57d3fd1fcb4680ce187472b3dec775c1a76a83a8308c0380739d78"
+    },
+    "Portraits/comp_n_korea": {
+      "assetId": "116356476136670",
+      "source": "roblox-games/mare-essentia/assets/portraits/comp_n_korea.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "ae8a9184b28a107e4447fd52295d714df3ca6010aecdc074af2a282364a78484"
+    },
+    "Portraits/comp_n_new_spain": {
+      "assetId": "99280272356087",
+      "source": "roblox-games/mare-essentia/assets/portraits/comp_n_new_spain.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "c0437be27cc3ebd1fd94617a5284e95fe1e58bb1fea49b69f77634136e88b645"
+    },
+    "Portraits/comp_n_spain": {
+      "assetId": "80749089679643",
+      "source": "roblox-games/mare-essentia/assets/portraits/comp_n_spain.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "2d77010344bcadf0bdd22d22a520073d7fd20041ce14a24e5bb25ac46067bb2e"
+    },
+    "Portraits/hero_china": {
+      "assetId": "83874675740206",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_china.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "6c700bc77f411d616ac88414c112e96a57fe46db2d051471bf87584e53ac7d2e"
+    },
+    "Portraits/hero_china_alt1": {
+      "assetId": "72351114644423",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_china_alt1.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "e6eadbfa9808275c37016d1558b1c7b38527e5893b821c7cd5f18a13fdf658c3"
+    },
+    "Portraits/hero_china_alt2": {
+      "assetId": "138187565279149",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_china_alt2.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "1f86dfdecf7df4ade8a2bd336c70eff6aa321ae0fcdfcf5054742ba12f5193b9"
+    },
+    "Portraits/hero_denmark": {
+      "assetId": "104931532923883",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_denmark.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "fa87d8cd12649158687e8681809ab9d3483f21d164b22d29dd81f1e33ea1dead"
+    },
+    "Portraits/hero_england": {
+      "assetId": "137094821136989",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_england.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "ff5339ffdf6c0aae44901016cc093af6e0a144d7656a561c816179b11772f676"
+    },
+    "Portraits/hero_france": {
+      "assetId": "74438641207901",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_france.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "bbef67ea56d3c72d1c9149fa1ec2185630c66a30a2ca416b28849fdad02cda52"
+    },
+    "Portraits/hero_japan": {
+      "assetId": "138771960780953",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_japan.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "4e7b97ab10ef8e55b6102d38f297e121b3841be32a1a0f0d1c34631318c23667"
+    },
+    "Portraits/hero_japan_alt1": {
+      "assetId": "138853850989932",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_japan_alt1.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "9d66e5935815cf9c5519ffc5a928e43e67fe9daa8f40db0104942243fbb0c201"
+    },
+    "Portraits/hero_japan_alt2": {
+      "assetId": "96987909829407",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_japan_alt2.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "bef408b00b7f7b6929fea1cc8f015d5816fc06bf5d387c4b9fb01f14c0cd4a41"
+    },
+    "Portraits/hero_korea": {
+      "assetId": "109785900653524",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_korea.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "d45349647e4142f439be5ee49e2714081552a9ab766ca98929ba3e242587f5a7"
+    },
+    "Portraits/hero_malabar": {
+      "assetId": "122216748611727",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_malabar.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "8431832adf6ed507b7afdbbe17154dbb3b45e5c012b021fa120489ce71b398e4"
+    },
+    "Portraits/hero_malabar_alt1": {
+      "assetId": "93342011995253",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_malabar_alt1.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "5cc10dbc5d62e4440437b50db22c680375ffc823c1d5942a7a96c1581c1ea905"
+    },
+    "Portraits/hero_malabar_alt2": {
+      "assetId": "110088574657067",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_malabar_alt2.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "b8533bb043530f1f1a575a9125054571236453f6c129dcb99011456534f181c4"
+    },
+    "Portraits/hero_netherlands": {
+      "assetId": "76499706074512",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_netherlands.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "8d0b4c04061ec422418ed98b9edc84307289ebdaa24e0528bd2ab91beceb2932"
+    },
+    "Portraits/hero_new_spain": {
+      "assetId": "110133708315215",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_new_spain.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "8e55bcd49a258cc2fe1dbe63a0dabd5501d718913c3e8f4d5b01790756dd784e"
+    },
+    "Portraits/hero_new_spain_alt1": {
+      "assetId": "95000980221247",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_new_spain_alt1.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "b9403071b2387e9bb5a8db55e92663f85fef0f884107383eabdccfb3e45d11de"
+    },
+    "Portraits/hero_new_spain_alt2": {
+      "assetId": "71673624808384",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_new_spain_alt2.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "0fe75fc71f91e37f989313562e209615c04aefd1fbba8169fe2820cc726d9b8f"
+    },
+    "Portraits/hero_ottoman": {
+      "assetId": "103533716610948",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_ottoman.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "c5386d7144ff5ffb27d940828782b6a961d0ff521ffd737f28c70a27d1b2cbf7"
+    },
+    "Portraits/hero_ottoman_alt1": {
+      "assetId": "122770303693534",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_ottoman_alt1.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "88b4a4bef95782432e12d176d38b9ff5bc07fe854d27aef6139ecd9cb8f23e1c"
+    },
+    "Portraits/hero_ottoman_alt2": {
+      "assetId": "74283803531555",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_ottoman_alt2.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "cbc54ce9e621fce83607a7eba182358966bffd65e98f60257d357da4c846f1a6"
+    },
+    "Portraits/hero_portugal": {
+      "assetId": "100932615877540",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_portugal.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "4134d8bd8f04973bfd7792c1988bcd8d788d20b28fa268dc3a63f6c86c8a952d"
+    },
+    "Portraits/hero_portugal_alt1": {
+      "assetId": "124020928369873",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_portugal_alt1.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "fd1e876e99fb21f896d30d5a4ed0c00587ad11e1fad61c71df284620e986d0a5"
+    },
+    "Portraits/hero_portugal_alt2": {
+      "assetId": "128984987143357",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_portugal_alt2.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "6e87b9a96c59c78ccbc616695054de3893d44918013f2b6990d2eaf47f2de460"
+    },
+    "Portraits/hero_spain": {
+      "assetId": "81548134635124",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_spain.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "1f3f5fa3c27b3d76b5c416a76726b15bcccf09fab58d53442c1a7263763e918f"
+    },
+    "Portraits/hero_spain_alt1": {
+      "assetId": "122101173436009",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_spain_alt1.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "4cfe63f04ff2ae487ad98ed6fa275a18514bbc6875b5704055b44db45731c21b"
+    },
+    "Portraits/hero_spain_alt2": {
+      "assetId": "137399289354308",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_spain_alt2.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "77a2db768c5c7069b1c2e6e2ce8def5a2cb35b5144defbdff2061fff5e2f6178"
+    },
+    "Portraits/hero_swahili": {
+      "assetId": "136967031332897",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_swahili.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "d0a3911675f08d6b3acddcec3a239dc48e4793c38cbaa7ac45a2ddf1f6b4f1a6"
+    },
+    "Portraits/hero_swahili_alt1": {
+      "assetId": "126726586159355",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_swahili_alt1.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "97fa77c04c77fa183367d3da7fd3807b39cf826125766de7a1f7f4c2b12082b7"
+    },
+    "Portraits/hero_swahili_alt2": {
+      "assetId": "91195557524025",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_swahili_alt2.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "3b71f0d8dcb0a281d83841491f35e0500c46ea457bbb268519865e9030cc3dbd"
+    },
+    "Portraits/hero_sweden": {
+      "assetId": "114695109833344",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_sweden.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "176b6d0203a6c7033ac423fe474af12d7b91476ce30d455709ee5ed1c3b37563"
+    },
+    "Portraits/hero_venice": {
+      "assetId": "122449044127756",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_venice.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "c2a92f3c6006eac817a9c1e7d88b8a87af663c4850ad0c914de502fc9ad8c10e"
+    },
+    "Town/britain_street_lamp": {
+      "assetId": "76936611239239",
+      "source": "roblox-games/mare-essentia/assets/town/britain_street_lamp.glb",
+      "license": "CC0-1.0",
+      "assetType": "Model",
+      "usePermissionGranted": true,
+      "sourceSha256": "6623646aea54d5b9b9a385de5948a119aae1e095513c0d370d3b3219de58a37e"
+    },
+    "Town/copenhagen_landmark_full": {
+      "assetId": "75111780787547",
+      "source": "roblox-games/mare-essentia/assets/town/copenhagen_landmark_full.glb",
+      "license": "CC0-1.0",
+      "assetType": "Model",
+      "usePermissionGranted": true,
+      "sourceSha256": "173fb7e32c62aa2dca92d8e157ad1cd35a443820856d4c5e21f819f671903049"
+    },
+    "Town/creole_bld_market_stalls": {
+      "assetId": "114601972183857",
+      "source": "roblox-games/mare-essentia/assets/town/creole_bld_market_stalls.glb",
+      "license": "CC0-1.0",
+      "assetType": "Model",
+      "usePermissionGranted": true,
+      "sourceSha256": "dbe03250de7b11dfcc89e2722c0778500c992188cab77a60a3cdf055fc41e281"
+    },
+    "Town/creole_street_lamp": {
+      "assetId": "124667062120519",
+      "source": "roblox-games/mare-essentia/assets/town/creole_street_lamp.glb",
+      "license": "CC0-1.0",
+      "assetType": "Model",
+      "usePermissionGranted": true,
+      "sourceSha256": "cb5622b257d5377c151193fe86355de5ee1d5f40f909a30598ed0df0be265241"
+    },
+    "Portraits/comp_n_china": {
+      "assetId": "73266567273074",
+      "source": "roblox-games/mare-essentia/assets/portraits/comp_n_china.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "af539a3edbaeab04f2460d80dffae0bd36399f47da2b276362d87ae0de4886f5"
+    },
+    "Portraits/comp_n_malabar": {
+      "assetId": "82566540496056",
+      "source": "roblox-games/mare-essentia/assets/portraits/comp_n_malabar.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "ca974d36ec5c9237d5e6b8578d2fcb12b6228215dfe9b8b09ca354ace236cb2a"
+    },
+    "Portraits/comp_n_portugal": {
+      "assetId": "130669731044554",
+      "source": "roblox-games/mare-essentia/assets/portraits/comp_n_portugal.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "2d1bd34c2caa0d5def60cea9892d334bee7236786ac7c68df3f1e56eba373240"
+    },
+    "Portraits/comp_n_swahili": {
+      "assetId": "99578952804902",
+      "source": "roblox-games/mare-essentia/assets/portraits/comp_n_swahili.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "f0af8074ea1297a81b9a96b96358ae0c7a252716de321b319ab1a9555f8ca481"
+    },
+    "Portraits/hero_denmark_alt1": {
+      "assetId": "119335129124578",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_denmark_alt1.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "233cf1a272d54a754b86ba97df62cd84c303467daf96cd85a0081e5c368a73f1"
+    },
+    "Portraits/hero_denmark_alt2": {
+      "assetId": "84804403749760",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_denmark_alt2.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "cbb3ff07fc1247c559641096a97eccfc170220008e9c46c6ad146e521a1f8f4d"
+    },
+    "Portraits/hero_sweden_alt1": {
+      "assetId": "88109643803123",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_sweden_alt1.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "b92f28c7fee2295be76c55341533c32fe91a994cfdcd0a9acb26f4a21efdec28"
+    },
+    "Portraits/hero_sweden_alt2": {
+      "assetId": "108292792805048",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_sweden_alt2.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "41ad390ee259ddfa75e666bef93e43289783cd828a7fb8e98aa9c73d86680c3a"
+    },
+    "Portraits/hero_venice_alt1": {
+      "assetId": "104915657486698",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_venice_alt1.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "128290b3f59a26112b7e1bdc81efe40707175b8d604ce0522d818d8bc6549700"
+    },
+    "Portraits/hero_venice_alt2": {
+      "assetId": "133761943550779",
+      "source": "roblox-games/mare-essentia/assets/portraits/hero_venice_alt2.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "289ecfd2dad628b51ecee6c4abf60b59b778394e0107aa30f6669cbfbb14a721"
+    },
+    "Portraits/npc_scholar_hogarth": {
+      "assetId": "120835158038292",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_scholar_hogarth.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "24c9592406397f1a2b52411551850bff6fbd8623e4d0a5581f80d2c43e059ce4"
+    },
+    "Portraits/npc_scholar_vandevelde": {
+      "assetId": "106036220411032",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_scholar_vandevelde.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "36304e2f83f2166d48fb6a4c91958692d7edc090b886c8e56fa2485ef865defc"
+    },
+    "Portraits/npc_scholar_velazquez": {
+      "assetId": "72094812697991",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_scholar_velazquez.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "a91bffd0086365cce16cb307ac65c40f3067072ad5ef4341bfb68d9cca25bb4d"
+    },
+    "Portraits/npc_scholar_vermeer": {
+      "assetId": "128886753482106",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_scholar_vermeer.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "62be1584b20aeb03a14c6e6bc7017858aa74cbd66f3fe7f5aa5dccfc6dc5cc41"
+    },
+    "Goods/carpet": {
+      "assetId": "78688050080409",
+      "source": "roblox-games/mare-essentia/assets/goods/carpet.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "4351fd773952cebe999b2968d39a6640d30d4df85987dc317248c5b34e6aad71"
+    },
+    "Goods/linen": {
+      "assetId": "77717900512015",
+      "source": "roblox-games/mare-essentia/assets/goods/linen.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "e06c40c0961e8d286612c6d45e24b30107565543e0ed432f744fa39cbf6ef4bf"
+    },
+    "Goods/tin": {
+      "assetId": "125877314560973",
+      "source": "roblox-games/mare-essentia/assets/goods/tin.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "0a8d8dba546bfdae77607da0a4acb39cb576c954dd67530430db3cf91c8e9ade"
+    },
+    "Portraits/npc_merchant_mediterranean_01": {
+      "assetId": "126605642985308",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_merchant_mediterranean_01.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "3a96718ea03607396569fb8f58195e82f33f3a16fb8307afc2a028687a0db995"
+    },
+    "Portraits/npc_official_mediterranean_01": {
+      "assetId": "120086785515837",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_official_mediterranean_01.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "94eaa84b3132c9fc6d5dafb304c4a40a0559302565846848781828fcf4602b85"
+    },
+    "Portraits/npc_sailor_mediterranean_01": {
+      "assetId": "111692563291631",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_sailor_mediterranean_01.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "4413ba83ce4cd7436a52f10787001862da9e8b2db984003a4676b4486ab83141"
+    },
+    "Portraits/npc_scholar_buxtehude": {
+      "assetId": "131737212779283",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_scholar_buxtehude.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "40f5f16164f68fbb29f1b59ff0616ff374d094666ec81352029b772af70fb3ae"
+    },
+    "Portraits/npc_scholar_canaletto": {
+      "assetId": "117486386387313",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_scholar_canaletto.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "d943e5ef4f26877eebe6df823a62a3dca6f54e39cc8aeef55591b41b601c8691"
+    },
+    "Portraits/npc_scholar_chapman": {
+      "assetId": "79295303686494",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_scholar_chapman.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "60856f55a0449b31ab474157bd22df29c336a9b2c07c8f7807a429e7e7c22434"
+    },
+    "Portraits/npc_scholar_cronstedt": {
+      "assetId": "104292321436360",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_scholar_cronstedt.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "358cf0230f0f6883d2fb35b886ae1fd8544e458da6a1a0128a6d212a210d84dd"
+    },
+    "Portraits/npc_scholar_fahrenheit": {
+      "assetId": "100789209920145",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_scholar_fahrenheit.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "ca6ef1da65f09e64663ef88a62918adb8b2c46b35a1960f71db2d63f5867ea96"
+    },
+    "Portraits/npc_scholar_handel": {
+      "assetId": "108175723590892",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_scholar_handel.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "dd7601503059b9a2d68e1b70498a41513a50d977abdd31b4534bbbd6312804ed"
+    },
+    "Portraits/npc_scholar_harrison": {
+      "assetId": "120853112454985",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_scholar_harrison.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "9038148fd4495e58b4a1a0f7ec2b988af2610fbfd30e4b6365ea6692f6e00cd8"
+    },
+    "Portraits/npc_scholar_hooke": {
+      "assetId": "91482567552788",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_scholar_hooke.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "f5c39f64f40088af5b73a6969a25c7600f27b3062b08ab7c8465165d850b528d"
+    },
+    "Portraits/npc_scholar_jose_mocino": {
+      "assetId": "128462456899478",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_scholar_jose_mocino.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "d6bef03a06895f90bf1eb50f209bb7f5b5cc0d6893f4e81cfea6e56b932e4a83"
+    },
+    "Portraits/npc_scholar_jyesthadeva": {
+      "assetId": "117105763713541",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_scholar_jyesthadeva.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "fb56ccc07eb212a985628d147ff25ce2bb1455bfd0b832ede215bdf1ec760003"
+    },
+    "Portraits/npc_scholar_lind": {
+      "assetId": "82764458547767",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_scholar_lind.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "dce21faf15402f8790801dd643e2f91396221ddb32b976d9ae6b74454616587d"
+    },
+    "Portraits/npc_scholar_muyaka_bin_haji": {
+      "assetId": "103940815760321",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_scholar_muyaka_bin_haji.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "5dc02fe08ce3a88f22e88b6b1dab09b1ed92ad3dc97087e117113bb5fe4e8c4a"
+    },
+    "Portraits/npc_scholar_pontoppidan": {
+      "assetId": "127643489412018",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_scholar_pontoppidan.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "9fc1fec890c099a08e31bad1b34f3b723fa359cb5a13cd66a69be5b9fc652c7b"
+    },
+    "Portraits/npc_scholar_rubens": {
+      "assetId": "91055288729875",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_scholar_rubens.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "08354a6aa9ad1e2fa293be802403e78f4f9d5f53f899f947decfd20f5a46b669"
+    },
+    "Portraits/npc_scholar_steno": {
+      "assetId": "132464692354221",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_scholar_steno.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "f9233f28f2b145b1f81917f2d799816b29ed66b0e7cb79ab317b8ad17c0c5a2e"
+    },
+    "Portraits/npc_scholar_torricelli": {
+      "assetId": "123406258519431",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_scholar_torricelli.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "220b428a68ac1e422efaf646ed3ffad50764996267080103921256f15dba4ce1"
+    },
+    "Portraits/npc_scholar_vancampen": {
+      "assetId": "102449379901967",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_scholar_vancampen.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "1ea3ae0090f09fa8c5501839b8f1be961715b8be9004b0d7ae3e07e5837a5502"
+    },
+    "Portraits/npc_scholar_witsen": {
+      "assetId": "118129263206480",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_scholar_witsen.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "3bef00bec29121a94ef07ad2d3abc75540267f7e6a5807327c9150dd26776b13"
+    },
+    "Portraits/npc_scholar_worm": {
+      "assetId": "84957209599830",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_scholar_worm.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "4d3754fa98f21d96b8f2702c82768b736af2e42dcd02a67e86cba60809460b43"
+    },
+    "Portraits/npc_worker_mediterranean_01": {
+      "assetId": "87869687662619",
+      "source": "roblox-games/mare-essentia/assets/portraits/npc_worker_mediterranean_01.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "60b2b2ae4326702095ae77f07a8804cb2856f1b6263d219592c126da81b393d9"
+    },
+    "CardArt/af_01": {
+      "assetId": "131806677460077",
+      "source": "roblox-games/mare-essentia/assets/cardart/af_01.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "46817721f0c3af728c275231f48dfce32e4fa3a6efe6c1fa8820e3d6aca225fc"
+    },
+    "CardArt/af_02": {
+      "assetId": "80616520847657",
+      "source": "roblox-games/mare-essentia/assets/cardart/af_02.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "4b4a02c59380e7f49dbe2cd301681e096b821e2191a0aac9e592c6a090274358"
+    },
+    "CardArt/af_08": {
+      "assetId": "122903609250575",
+      "source": "roblox-games/mare-essentia/assets/cardart/af_08.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "d616e14ca437940a97b159d89cd92f3480f6b4f3709d2ea73cfde107854e9369"
+    },
+    "CardArt/af_10": {
+      "assetId": "71836275833423",
+      "source": "roblox-games/mare-essentia/assets/cardart/af_10.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "5cff37704b4cef961bd9b372691f3795b4fdfc6e1e3771579f20e89cf1be9e62"
+    },
+    "CardArt/ea_42": {
+      "assetId": "93140913168053",
+      "source": "roblox-games/mare-essentia/assets/cardart/ea_42.png",
+      "license": "PROJECT_ORIGINAL_ART",
+      "assetType": "Image",
+      "usePermissionGranted": true,
+      "sourceSha256": "84c9639af4f63d8d725b637ce944f579839aeb43347410081e7219e7c66f6657"
     }
   },
-  "updatedAt": "2026-12-08T13:54:32.137Z"
+  "updatedAt": "2026-12-10T06:05:23.085Z"
 }

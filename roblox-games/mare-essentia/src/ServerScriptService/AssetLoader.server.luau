@@ -149,7 +149,11 @@ local earlyScenery = { ["Terrain/Grass_Small"] = true, ["Terrain/Bush_Small"] = 
 -- 지역별 건물·선박·교역품은 기존 전체 큐에서 계속 로드하며 완료 후 항구를 갱신한다.
 local startupModels = {
 	["Naval/ship-large"] = true, ["Naval/ship-medium"] = true, ["Naval/boat-sail-a"] = true,
+	-- 기본 시작 함선의 실제 등록 모델을 첫 장면 로딩 대상에 포함한다.
+	["Naval/caravel-v5"] = true, ["Naval/caravel-v5-mobile"] = true,
 	["Town/house"] = true, ["Town/house_chimney"] = true, ["Town/house_door"] = true,
+	-- [동아시아 항구] 등록된 기단·기와 본체를 서유럽 공용 집과 같은 초기 큐에서 준비한다.
+	["Town/eastasia-base"] = true, ["Town/eastasia-roof"] = true,
 	["Town/cobblestones"] = true, ["Town/bench_A"] = true, ["Town/bench_B"] = true,
 	["Naval/dock-side"] = true, ["Naval/dock-corner"] = true, ["Naval/structure-platform-dock-small"] = true,
 	["Cargo/box-open"] = true, ["Cargo/bag"] = true, ["Cargo/barrel"] = true,
@@ -258,8 +262,8 @@ local portPriorityConnection
 local core = script.Parent:FindFirstChild("Core")
 if core and #queue > 0 then
 	local shared = ReplicatedStorage:FindFirstChild("Shared")
-	local portOk, portData, regions = pcall(function()
-		return require(shared.Ports), require(shared.Regions)
+	local portOk, portData, regions, cultures = pcall(function()
+		return require(shared.Ports), require(shared.Regions), require(shared.PortCultures)
 	end)
 	if portOk then
 		local portTiers = {}
@@ -284,15 +288,21 @@ if core and #queue > 0 then
 					prefix = string.match(prefix, "^(.+)[_-][^_-]+$")
 				end
 				item.portId = prefix
+				if not prefix then item.culture = string.match(item.name, "^([a-z]+)_") end
+			elseif item.kind == "People" then
+				item.culture = string.match(item.name, "^outfit_([a-z]+)_")
+					or string.match(item.name, "^hair_([a-z]+)_") or string.match(item.name, "^acc_([a-z]+)_")
 			end
 		end
 		local function reorderPending()
 			if cursor > #queue then return end
-			local activePorts, activeTiers = {}, {}
+			local activePorts, activeTiers, activeCultures = {}, {}, {}
 			for key, portId in core:GetAttributes() do
 				if string.sub(key, 1, 14) == "MareAssetPort_" and type(portId) == "string" and portTiers[portId] then
 					activePorts[portId] = true
 					activeTiers[portTiers[portId]] = true
+					local culture = cultures.REGION[portId]
+					if culture then activeCultures[culture] = true end
 				end
 			end
 			local active = next(activePorts) ~= nil
@@ -302,6 +312,7 @@ if core and #queue > 0 then
 				item.priority = if item.startup then 0
 					elseif not active then 1
 					elseif item.portId and activePorts[item.portId] then 1
+					elseif item.culture and activeCultures[item.culture] then 1
 					elseif seaModels[item.key] then 2
 					elseif item.portId and activeTiers[portTiers[item.portId]] then 3
 					elseif not item.portId then 4
@@ -472,6 +483,55 @@ for _ = 1, 12 do
 							end
 						end
 						print("[MareEssentia] village-well unavailable textures removed=" .. repaired)
+					end
+					-- [런던 원본 재질] 실제 GLB의 이름/색상 계수를 대조한 4개 원본만 복원한다.
+					-- 선형 RGB를 sRGB로 변환한 원본 색이며, 이름 모르는 복합 메시와 기존 맵은 보존한다.
+					local londonSlots = {
+						["Town/london_tavern_1"] = { wood = true, rooftiles_red = true, plaster = true, windows = true, wood_light = true, stone_dark = true, stone_light = true },
+						["Town/london_trade_1"] = { wood = true, wood_side = true, plaster = true, wood_light = true, windows = true, rooftiles = true, stone_light = true, stone_dark = true, stone = true, rooftiles_red = true, beige = true },
+						["Town/london_harbor_1"] = { stone_light = true, stone_dark = true, stone = true, wood = true, wood_side = true },
+						["Town/london_house_1"] = { stone_light = true, stone_dark = true, stone = true, wood = true, wood_side = true },
+					}
+					local slots = londonSlots[item.key]
+					if slots then
+						local palette = {
+							wood = { Color3.fromRGB(98, 66, 38), Enum.Material.Wood },
+							wood_side = { Color3.fromRGB(151, 131, 89), Enum.Material.WoodPlanks },
+							wood_light = { Color3.fromRGB(127, 86, 50), Enum.Material.Wood },
+							rooftiles_red = { Color3.fromRGB(96, 40, 29), Enum.Material.ClayRoofTiles },
+							rooftiles = { Color3.fromRGB(33, 88, 96), Enum.Material.RoofShingles },
+							plaster = { Color3.fromRGB(158, 154, 119), Enum.Material.Plaster },
+							beige = { Color3.fromRGB(158, 154, 119), Enum.Material.Plaster },
+							windows = { Color3.fromRGB(47, 47, 47), Enum.Material.Wood },
+							stone_dark = { Color3.fromRGB(99, 107, 118), Enum.Material.Slate },
+							stone_light = { Color3.fromRGB(117, 127, 132), Enum.Material.Slate },
+							stone = { Color3.fromRGB(79, 81, 87), Enum.Material.Slate },
+						}
+						local restored, unresolved = 0, 0
+						for _, piece in model:GetDescendants() do
+							if piece:IsA("MeshPart") and piece.Transparency < 0.95 then
+								local low = math.min(piece.Color.R, piece.Color.G, piece.Color.B)
+								local high = math.max(piece.Color.R, piece.Color.G, piece.Color.B)
+								if low >= 0.35 and high - low <= 0.10
+									and (piece.Material == Enum.Material.Plastic or piece.Material == Enum.Material.SmoothPlastic) then
+									local name = piece.Name:lower()
+									local entry = slots[name] and palette[name]
+									local mapped = piece.TextureID ~= "" or piece.MaterialVariant ~= "" or piece:FindFirstChildOfClass("SurfaceAppearance") ~= nil
+									for _, child in piece:GetChildren() do
+										if child:IsA("Decal") or child:IsA("Texture") then mapped = true end
+									end
+									if entry and not mapped then
+										piece.Color, piece.Material, piece.Reflectance = entry[1], entry[2], 0
+										restored += 1
+									else
+										unresolved += 1
+									end
+								end
+							end
+						end
+						model:SetAttribute("MareLondonSourceColorsRestored", restored)
+						model:SetAttribute("MareLondonSourceColorsUnresolved", unresolved)
+						if studioAudit then print("[MareEssentia] london original colors " .. item.key .. " restored=" .. restored .. " unresolved=" .. unresolved) end
 					end
 					-- [36척 선체 색상] 수입 모델을 라이브러리에 넣기 전 한 번만 색·질감을 복원한다.
 					-- 항구/해전/조선소는 기존 템플릿을 복제하므로 추가 처리 비용이 없다.

@@ -460,6 +460,25 @@ test('기존 드롭박스 인입기는 본판 제작물만 전송하고 원본�
   assert.ok(!py.includes('if (path[:-4] + ".license.json").lower() in remote: continue'));
 });
 
+test('문화권 공용 건축은 정본의 22개 문화권과 8개 슬롯만 자동 송신 대상으로 인식한다',()=>{
+  const start=py.indexOf('    slots = set()',py.indexOf('def export_produced_models('));
+  const end=py.indexOf('    pairs = {}',start);
+  assert.ok(start>=0 && end>start);
+  const code=[
+    'import os, csv, re',
+    'GAME = "roblox-games/mare-essentia"',
+    py.slice(start,end).split('\n').map(line=>line.slice(4)).join('\n'),
+    'assert len(cultures) == 22 and len(town_slots) == 8',
+    'assert all("iberia_" + slot in slots for slot in town_slots)',
+    'assert "iberia_landmark_full" not in {c+"_"+s for c in cultures for s in town_slots}',
+    'assert "unknown_house_1" not in slots',
+    'assert "london_house_1" in slots',
+  ].join('\n');
+  const result=spawnSync('python3',['-c',code],{encoding:'utf8'});
+  assert.equal(result.status,0,result.stderr || String(result.error || ''));
+  assert.ok(py.includes('if folder == "inbox-hold" and (kind != "Town" or fn[:-4] not in slots): continue'));
+});
+
 test('검수 대기 경관은 전송만 허용하며 기존 실제 등록 검수는 유지한다',()=>{
   const start=py.indexOf('if transfer_only and scenery:');
   const end=py.indexOf('if os.path.realpath(trusted)',start);
@@ -470,6 +489,50 @@ test('검수 대기 경관은 전송만 허용하며 기존 실제 등록 검수
   assert.ok(py.includes('reviewed.get("historicalFitVerified") is not True'));
 });
 
+
+test('공용 건축의 실제 보류 원본도 기존 장면 후보 장부의 대상이다',()=>{
+  const wanted=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
+  const begin=wanted.indexOf('        culture_brief =',wanted.indexOf('def render_animal_review_candidates('));
+  const end=wanted.indexOf('        groups = {}',begin);
+  assert.ok(begin>=0 && end>begin);
+  const code=[
+    'import os,re',
+    'root="roblox-games/mare-essentia"',
+    'ports=os.path.join(root,"docs","ports")',
+    wanted.slice(begin,end).split('\n').map(line=>line.slice(8)).join('\n'),
+    'assert len(culture_names)==176',
+    'assert len([name for name in culture_names if name.startswith("iberia_")])==8',
+    'assert "iberia_landmark_full" not in culture_names and "unknown_house_1" not in culture_names',
+  ].join('\n');
+  const result=spawnSync('python3',['-c',code],{encoding:'utf8'});
+  assert.equal(result.status,0,result.stderr);
+  assert.ok(wanted.includes('common = name in culture_names'));
+  assert.ok(wanted.includes('brief_path = culture_brief if common else'));
+  assert.ok(wanted.includes('"requiredSubjectDetailsMissing": proof.get("requiredSubjectDetailsMissing") is True'));
+  assert.ok(wanted.includes('not (row.get("derivedPortModel") is True and row.get("requiredSubjectDetailsMissing") is True)'));
+});
+
+test('공용 건축 등록 범위는 기존 두 정본과 승인 증빙만 따른다',async()=>{
+  const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
+  const registrar=fs.readFileSync('tools/devloop/register_asset.py','utf8');
+  const start=uploader.indexOf('const commonCultureRoster =');
+  const end=uploader.indexOf('if (!portAssetNames.size)',start);
+  assert.ok(start>=0&&end>start);
+  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+  const run=new AsyncFunction('ROOT','fs','portAssetNames',uploader.slice(start,end)+'return commonTownNames;');
+  const names=new Set(['london_house_1']);
+  const common=await run('roblox-games/mare-essentia',fs.promises,names);
+  assert.equal(common.size,176);
+  assert.equal([...common].filter(n=>n.startsWith('iberia_')).length,8);
+  assert.ok(!common.has('iberia_landmark_full')&&!common.has('unknown_house_1'));
+  assert.ok(names.has('london_house_1')&&names.has('iberia_bld_well'));
+  assert.ok(registrar.includes('port_names.update(common_names)'));
+  assert.ok(registrar.includes('receipt.get("targetAssetKey") != "Town/" + fn[:-4]'));
+  assert.ok(wf.includes("port_names.update(culture + '_' + slot for culture in cultures for slot in town_slots)"));
+  assert.ok(py.includes('or not brief_has_target'));
+  assert.ok(uploader.includes('commonTownNames.has(row.name)'));
+  assert.ok(uploader.includes('!briefHasTarget'));
+});
 
 test('직접 제작 항구 모델은 기존 장면 검수의 정확한 승인 증빙으로만 승격한다',()=>{
   const wanted=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');

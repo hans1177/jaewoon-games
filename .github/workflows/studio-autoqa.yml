@@ -87,16 +87,34 @@ jobs:
             if [[ "$id" =~ ^[0-9]+$ ]]; then gh run cancel "$id" --repo "$GITHUB_REPOSITORY" || true; fi
           done <<< "$stale"
           head=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq '.commit.sha')
-          # [대기열 복구] 최신 main이 자주 바뀌어도 10분 동안 기존 일반 검사에 배정 기회를 준다.
-          # 일반 main 검사만 대상으로 하며 후보 브랜치·공용 모션·실행 중 검사는 취소하지 않는다.
+          # [대기열 복구] 일반 게임 변경만으로 기존 촬영의 배정 순서를 잃지 않도록 한다.
+          # 10분 이상 대기했고 실제 캡처 실행기 원본이 변경된 경우에만 기존 요청을 교체한다.
+          # 후보 브랜치·공용 모션·실행 중 검사 및 원본 비교 불명은 취소하지 않는다.
           stale_mare=$(printf '%s' "$active_runs" | jq -r --arg head "$head" --arg game "$game" '
             .workflow_runs[] | select(.head_branch == "main" and .head_sha != $head and .event == "workflow_dispatch") |
             select(.status == "queued" or .status == "pending" or .status == "requested" or .status == "waiting") |
-            select((.display_title // "") == ("Devloop Studio Capture · " + $game + " · " + .head_sha)) |
-            select((now - (.created_at | fromdateiso8601)) >= 600) | .id' | head -20)
+            ("Devloop Studio Capture · " + $game + " · " + .head_sha) as $prefix |
+            (.display_title // "") as $title |
+            select($title == $prefix or ($title | startswith($prefix + " · ") and (ltrimstr($prefix + " · ") | test("^roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-[a-z0-9-]+[.]json$")))) |
+            select((now - (.created_at | fromdateiso8601)) >= 600) | [.id,.head_sha] | @tsv' | head -20)
           if [ -n "$stale_mare" ]; then
-            while IFS= read -r id; do
-              if [[ "$id" =~ ^[0-9]+$ ]]; then
+            current_capture_blob=$(gh api "repos/$GITHUB_REPOSITORY/contents/.github/workflows/devloop-studio.yml?ref=$head" --jq '.sha' 2>/dev/null || true)
+            while IFS=$'\t' read -r id old_head; do
+              if [[ "$id" =~ ^[0-9]+$ && "$old_head" =~ ^[a-f0-9]{40}$ ]]; then
+                old_capture_blob=$(gh api "repos/$GITHUB_REPOSITORY/contents/.github/workflows/devloop-studio.yml?ref=$old_head" --jq '.sha' 2>/dev/null || true)
+                if ! [[ "$current_capture_blob" =~ ^[a-f0-9]{40}$ && "$old_capture_blob" =~ ^[a-f0-9]{40}$ ]]; then
+                  echo "STUDIO_QUEUE_RETAINED=$id:CAPTURE_VERSION_UNVERIFIED"
+                  continue
+                fi
+                if [ "$current_capture_blob" = "$old_capture_blob" ]; then
+                  echo "STUDIO_QUEUE_RETAINED=$id:SAME_CAPTURE_VERSION"
+                  continue
+                fi
+                current_head=$(gh api "repos/$GITHUB_REPOSITORY/branches/main" --jq '.commit.sha')
+                if [ "$current_head" != "$head" ]; then
+                  echo "STUDIO_QUEUE_RETAINED=$id:MAIN_CHANGED"
+                  continue
+                fi
                 # 취소 직전 상태를 재확인하고 실제 요청 성공 여부를 구분한다.
                 state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" --jq '.status')
                 case "$state" in
@@ -117,7 +135,9 @@ jobs:
           # 실행 중인 이전 소스는 기존 정확한 소스 검증과 재요청 규칙으로 처리한다.
           pending=$(printf '%s' "$active_runs" | jq --arg head "$head" --arg game "$game" '[.workflow_runs[] |
             select(.head_branch == "main" and .event == "workflow_dispatch") |
-            select((.display_title // "") == ("Devloop Studio Capture · " + $game + " · " + .head_sha)) |
+            ("Devloop Studio Capture · " + $game + " · " + .head_sha) as $prefix |
+            (.display_title // "") as $title |
+            select($title == $prefix or ($title | startswith($prefix + " · ") and (ltrimstr($prefix + " · ") | test("^roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-[a-z0-9-]+[.]json$")))) |
             select(.head_sha == $head or .status != "in_progress")] | length')
           # [순환 중복 방지] 동일 게임 어느 버전이든 실행·대기 중이면 정기 검사는 추가 대기시키지 않는다.
           if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
@@ -133,7 +153,9 @@ jobs:
             retry_run=$(printf '%s' "$runs" | jq -r --arg head "$head" --arg game "$game" '
               [.workflow_runs[] |
                 select(.head_sha == $head and .head_branch == "main" and .event == "workflow_dispatch") |
-                select((.display_title // "") == ("Devloop Studio Capture · " + $game + " · " + $head))] |
+                ("Devloop Studio Capture · " + $game + " · " + $head) as $prefix |
+                (.display_title // "") as $title |
+                select($title == $prefix or ($title | startswith($prefix + " · ") and (ltrimstr($prefix + " · ") | test("^roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-[a-z0-9-]+[.]json$"))))] |
               sort_by(.id) | last // {} |
               select(.status == "completed" and .run_attempt == 1 and
                 (.conclusion == "timed_out" or .conclusion == "startup_failure")) | .id // empty')
@@ -151,7 +173,7 @@ jobs:
             # 성공·실패 모두 다음 독립 검사로 이동한다. 전체 페이지를 읽어 100건 이후에도 계속한다.
             checked=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/devloop-studio.yml/runs?head_sha=$head&per_page=100" \
               --jq '.workflow_runs[] | select(.status == "completed" and .head_branch == "main" and .event == "workflow_dispatch") | .display_title' |
-              awk -v title="Devloop Studio Capture · $game · $head" '$0 == title {n++} END {print n+0}')
+              awk -v title="Devloop Studio Capture · $game · $head" '$0 == title || (index($0,title " · ") == 1 && substr($0,length(title " · ")+1) ~ /^roblox-games\/mare-essentia\/tools\/devloop\/studio-scripts\/mare-[a-z0-9-]+[.]json$/) {n++} END {print n+0}')
             if ! [[ "$checked" =~ ^[0-9]+$ ]]; then echo 'STUDIO_WATCHDOG_HISTORY_INVALID'; exit 1; fi
             # [회차 연속성] main이 바뀌어도 직전 성공한 정기 요청의 다음 번호를 복원한다.
             # 실제 요청 성공 뒤 기록한 표시만 신뢰한다. 로그가 없으면 기존 정확한 소스 회차 수를 사용한다.
@@ -168,6 +190,8 @@ jobs:
             done <<< "$prior_dispatches"
             echo "STUDIO_WATCHDOG_ROTATION_CURSOR=$head:$checked"
           elif [ "$pending" -ge 1 ]; then
+            echo "STUDIO_QUEUE_RETAINED_COUNT=$pending latest=$head"
+            printf '%s' "$active_runs" | jq -r --arg game "$game" '.workflow_runs[] | select((.display_title // "") | contains(" · " + $game + " ·")) | "STUDIO_ACTIVE_RUN=\(.id):\(.status):\(.head_sha)"'
             echo "studio already queued/running for $game on $head, skip duplicate"
             exit 0
           fi

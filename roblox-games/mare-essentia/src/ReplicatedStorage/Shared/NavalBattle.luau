@@ -232,9 +232,18 @@ local function placeShip(parent, asset, at, length, yaw, tint, assetGroup)
 	local group = lib and lib:FindFirstChild(assetGroup or "Naval")
 	local tpl = group and group:FindFirstChild(asset)
 	-- [등록된 36척 V5] 원본 로딩이 지연되면 이전 실제 선체를 사용하고, 흰 도형 임시배로 바꾸지 않는다.
-	local v5ShipId = string.match(asset, "^(.-)%-v5%-mobile$") or string.match(asset, "^(.-)%-v5$")
+	local refitShipId = string.match(asset, "^([%w_]+)%-refit%-[%w_]+%-p[0-3]$")
+	local v5ShipId = string.match(asset, "^(.-)%-v5%-mobile$") or string.match(asset, "^(.-)%-v5$") or refitShipId
 	if v5ShipId and not (tpl and tpl:IsA("Model")) then
-		if string.find(asset, "-mobile", 1, true) then
+		if refitShipId then
+			local fullName, mobileName = v5ShipId .. "-v5", v5ShipId .. "-v5-mobile"
+			local preferMobile = Pose.visualTier() <= 2
+			local first, second = if preferMobile then mobileName else fullName, if preferMobile then fullName else mobileName
+			tpl = group and AssetIds["Naval/" .. first] and group:FindFirstChild(first)
+			if not (tpl and tpl:IsA("Model")) then
+				tpl = group and AssetIds["Naval/" .. second] and group:FindFirstChild(second)
+			end
+		elseif string.find(asset, "-mobile", 1, true) then
 			tpl = group and group:FindFirstChild(v5ShipId .. "-v5")
 		end
 		if not (tpl and tpl:IsA("Model")) then
@@ -274,7 +283,9 @@ local function placeShip(parent, asset, at, length, yaw, tint, assetGroup)
 	if tpl and tpl:IsA("Model") then
 		local m = tpl:Clone()
 		-- V5 제작기의 실제 부위_재질 이름과 원본 팔레트로만 유실된 재질을 복원한다.
-		local sourceShipId = tpl.Name:match("^(.-)%-v5%-mobile$") or tpl.Name:match("^(.-)%-v5$")
+		local selectedRefit = refitShipId and tpl.Name == asset and AssetIds["Naval/" .. asset]
+		if selectedRefit then m:SetAttribute("MareShipRefitModel", asset) end
+		local sourceShipId = tpl.Name:match("^(.-)%-v5%-mobile$") or tpl.Name:match("^(.-)%-v5$") or (if selectedRefit then refitShipId else nil)
 		local sourcePrefix = if sourceShipId then sourceShipId:lower() .. "_" else nil
 		local sourceMaterials = if sourcePrefix then {
 			iron = { Enum.Material.Metal, Color3.fromRGB(67, 76, 81) },
@@ -330,7 +341,7 @@ local function placeShip(parent, asset, at, length, yaw, tint, assetGroup)
 				end
 				local low = math.min(d.Color.R, d.Color.G, d.Color.B)
 				local high = math.max(d.Color.R, d.Color.G, d.Color.B)
-				if not textured and d.Transparency < 0.95 and low >= 0.35 and high - low <= 0.10
+				if not selectedRefit and not textured and d.Transparency < 0.95 and low >= 0.35 and high - low <= 0.10
 					and (d.Material == Enum.Material.Plastic or d.Material == Enum.Material.SmoothPlastic) then
 					local role = d.Name:lower()
 					local sourceName = role
@@ -1174,10 +1185,13 @@ function NavalBattle.play(opts)
 	end)
 	-- [36척 해전 실물] 선박 구매·저장 ID를 유지하면서 등록된 V5 모델만 우선 수입한다.
 	-- 터치 기기에서는 경량판을, 미등록 모델은 기존 원본을 그대로 사용한다.
-	local function newShip(asset, length, pos, theta, tint, shipId, assetGroup)
+	local function newShip(asset, length, pos, theta, tint, shipId, assetGroup, refit)
 		if shipId and AssetIds["Naval/" .. shipId .. "-v5"] then
 			local light = shipId .. "-v5-mobile"
 			asset = if Pose.visualTier() <= 2 and AssetIds["Naval/" .. light] then light else shipId .. "-v5"
+		end
+		if shipId and refit and not assetGroup then
+			asset = ShipDefs.refitModelName(shipId, refit.cannonId, refit.plating, AssetIds) or asset
 		end
 		local m = placeShip(folder, asset, ORIGIN + pos, length, 0, tint, assetGroup)
 		local base = m:GetPivot()
@@ -1222,7 +1236,7 @@ function NavalBattle.play(opts)
 	local myTop = (if shipDef then 12 + shipDef.speed * 1.2 else 19)
 		* (1 + (opts.sim and opts.sim.me.duty and opts.sim.me.duty.speed or 0))
 	local cannon = NC[SHIP_CANNON[opts.shipId or ""] or "demi"]
-	local me = newShip(PLAYER_SHIP[opts.shipId] or "ship-medium", myLen, Vector3.new(-80, 0, 50), 0, nil, opts.shipId)
+	local me = newShip(PLAYER_SHIP[opts.shipId] or "ship-medium", myLen, Vector3.new(-80, 0, 50), 0, nil, opts.shipId, nil, opts.shipRefit)
 	if opts.shipRefit and opts.shipId then
 		ShipDefs.applyRefitAppearance(me.model, opts.shipId, opts.shipRefit.cannonId, opts.shipRefit.plating, Color3.fromRGB)
 		require(script.Parent.Flags).applySailDesign(me.model, opts.shipId, opts.shipRefit.sailDesign, ShipDefs, AssetIds)
