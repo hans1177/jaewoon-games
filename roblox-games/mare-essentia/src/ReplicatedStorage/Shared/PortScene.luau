@@ -12405,11 +12405,25 @@ function PortScene.build(info, onFacility)
 				importedModel(folder, "Naval", "palm-detailed-straight", Vector3.new(13, 0, z), 6.5, false)
 				importedModel(folder, "Naval", "palm-detailed-straight", Vector3.new(17, 0, z + 5), 6, false)
 			elseif info.portId == "busan" then
-				importedModel(folder, "Terrain", "tree-pinedefaulta", Vector3.new(13, 0, z), 8, false)
-				importedModel(folder, "Terrain", "tree-pinedefaultb", Vector3.new(17, 0, z + 5), 6, false)
+				-- 기존 해안 슬롯에는 등록된 상세 침엽수 원본을 우선 사용한다.
+				local first = Vector3.new(13, 0, z)
+				local second = Vector3.new(17, 0, z + 5)
+				if not (AssetIds["Terrain/tree-pinetalla-detailed"] and importedModel(folder, "Terrain", "tree-pinetalla-detailed", first, 8, false)) then
+					importedModel(folder, "Terrain", "tree-pinedefaulta", first, 8, false)
+				end
+				if not (AssetIds["Terrain/tree-pinetallb-detailed"] and importedModel(folder, "Terrain", "tree-pinetallb-detailed", second, 6, false)) then
+					importedModel(folder, "Terrain", "tree-pinedefaultb", second, 6, false)
+				end
 			else
-				importedModel(folder, "Terrain", "tree-oak", Vector3.new(13, 0, z), 7, false)
-				importedModel(folder, "Town", "tree", Vector3.new(17, 0, z + 5), 7, false)
+				-- 기존 활엽수 슬롯에 등록된 상세 원본을 사용한다. 원형 줄기를 덧대는 구형 Town/tree는 호출하지 않는다.
+				local first = Vector3.new(13, 0, z)
+				local second = Vector3.new(17, 0, z + 5)
+				if not (AssetIds["Terrain/tree-detailed"] and importedModel(folder, "Terrain", "tree-detailed", first, 7, false)) then
+					importedModel(folder, "Terrain", "tree-oak", first, 7, false)
+				end
+				if not (AssetIds["Terrain/tree-oak-dark"] and importedModel(folder, "Terrain", "tree-oak-dark", second, 7, false)) then
+					importedModel(folder, "Terrain", "tree-oak", second, 7, false)
+				end
 			end
 			importedModel(folder, "Naval", "grass-plant", Vector3.new(20, 0, z - 4), 2, false)
 		end
