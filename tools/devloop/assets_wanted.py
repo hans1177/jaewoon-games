@@ -839,12 +839,13 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
             original = os.path.join(root, "assets", "people", asset + ".glb")
             inbox = os.path.join(root, "assets", "inbox", "People", asset + ".glb")
             held = os.path.join(root, "assets", "inbox-hold", "People", "gobkit-free-" + asset + ".glb")
+            exact_held = os.path.join(root, "assets", "inbox-hold", "People", asset + ".glb")
             dataset_held = os.path.join(root, "assets", "inbox-hold", "People", "objaverse-free-" + asset + ".glb")
             if registered(asset, "People"):
                 state = "REGISTERED_MODEL_RIGHTS"
             elif key in registry:
                 state = "REGISTRATION_OR_RIGHTS_REPAIR"
-            elif any(os.path.lexists(path) or os.path.lexists(path + ".license.json") for path in (original, inbox, held, dataset_held)):
+            elif any(os.path.lexists(path) or os.path.lexists(path + ".license.json") for path in (original, inbox, exact_held, held, dataset_held)):
                 state = "SOURCE_PRESENT_REVIEW_REQUIRED"
             else:
                 state = "MISSING_ORIGINAL"
@@ -1026,11 +1027,16 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
         for culture, assets in culture_assets.items():
             items = []
             for asset in assets:
-                candidate = os.path.join(root, "assets", "inbox-hold", "Town", "gobkit-free-" + asset + ".glb")
+                candidates = [os.path.join(root, "assets", folder, asset + ".glb")
+                              for folder in ("town", "inbox/Town", "inbox-hold/Town")]
+                candidates += [os.path.join(root, "assets", "inbox-hold", "Town", prefix + asset + ".glb")
+                               for prefix in ("gobkit-free-", "objaverse-free-")]
                 state = ("REGISTERED_MODEL_RIGHTS" if registered(asset, "Town") else
-                         "HELD_UNVERIFIED" if os.path.isfile(candidate) and os.path.isfile(candidate + ".license.json")
+                         "HELD_UNVERIFIED" if any(os.path.isfile(candidate) and os.path.isfile(candidate + ".license.json")
                          and not os.path.islink(candidate) and not os.path.islink(candidate + ".license.json")
-                         else "MISSING_ORIGINAL")
+                         for candidate in candidates) else "MISSING_ORIGINAL")
+                if state != "MISSING_ORIGINAL":
+                    outstanding.pop(asset, None)
                 item = {"assetKey": "Town/" + asset, "state": state}
                 base = common_reuse.get(asset)
                 if state == "MISSING_ORIGINAL" and base and registered(base, "Town"):
@@ -1097,8 +1103,10 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
                 dataset_path = os.path.join(root, "assets", "inbox-hold", "Town", "objaverse-free-" + asset + ".glb")
                 if any(os.path.isfile(p) and os.path.isfile(p + ".license.json")
                        and not os.path.islink(p) and not os.path.islink(p + ".license.json")
-                       for p in (path, dataset_path)):
+                       for p in (path, dataset_path, *(os.path.join(root, "assets", folder, asset + ".glb")
+                                  for folder in ("town", "inbox/Town", "inbox-hold/Town")))):
                     held += 1
+                    outstanding.pop(asset, None)
                 else:
                     missing_assets.append({"assetKey": "Town/" + asset, "tier": tier})
             planned = len(port_assets[port])

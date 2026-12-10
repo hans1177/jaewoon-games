@@ -152,6 +152,8 @@ local startupModels = {
 	-- 기본 시작 함선의 실제 등록 모델을 첫 장면 로딩 대상에 포함한다.
 	["Naval/caravel-v5"] = true, ["Naval/caravel-v5-mobile"] = true,
 	["Town/house"] = true, ["Town/house_chimney"] = true, ["Town/house_door"] = true,
+	-- [동아시아 항구] 등록된 기단·기와 본체를 서유럽 공용 집과 같은 초기 큐에서 준비한다.
+	["Town/eastasia-base"] = true, ["Town/eastasia-roof"] = true,
 	["Town/cobblestones"] = true, ["Town/bench_A"] = true, ["Town/bench_B"] = true,
 	["Naval/dock-side"] = true, ["Naval/dock-corner"] = true, ["Naval/structure-platform-dock-small"] = true,
 	["Cargo/box-open"] = true, ["Cargo/bag"] = true, ["Cargo/barrel"] = true,
@@ -260,8 +262,8 @@ local portPriorityConnection
 local core = script.Parent:FindFirstChild("Core")
 if core and #queue > 0 then
 	local shared = ReplicatedStorage:FindFirstChild("Shared")
-	local portOk, portData, regions = pcall(function()
-		return require(shared.Ports), require(shared.Regions)
+	local portOk, portData, regions, cultures = pcall(function()
+		return require(shared.Ports), require(shared.Regions), require(shared.PortCultures)
 	end)
 	if portOk then
 		local portTiers = {}
@@ -286,15 +288,21 @@ if core and #queue > 0 then
 					prefix = string.match(prefix, "^(.+)[_-][^_-]+$")
 				end
 				item.portId = prefix
+				if not prefix then item.culture = string.match(item.name, "^([a-z]+)_") end
+			elseif item.kind == "People" then
+				item.culture = string.match(item.name, "^outfit_([a-z]+)_")
+					or string.match(item.name, "^hair_([a-z]+)_") or string.match(item.name, "^acc_([a-z]+)_")
 			end
 		end
 		local function reorderPending()
 			if cursor > #queue then return end
-			local activePorts, activeTiers = {}, {}
+			local activePorts, activeTiers, activeCultures = {}, {}, {}
 			for key, portId in core:GetAttributes() do
 				if string.sub(key, 1, 14) == "MareAssetPort_" and type(portId) == "string" and portTiers[portId] then
 					activePorts[portId] = true
 					activeTiers[portTiers[portId]] = true
+					local culture = cultures.REGION[portId]
+					if culture then activeCultures[culture] = true end
 				end
 			end
 			local active = next(activePorts) ~= nil
@@ -304,6 +312,7 @@ if core and #queue > 0 then
 				item.priority = if item.startup then 0
 					elseif not active then 1
 					elseif item.portId and activePorts[item.portId] then 1
+					elseif item.culture and activeCultures[item.culture] then 1
 					elseif seaModels[item.key] then 2
 					elseif item.portId and activeTiers[portTiers[item.portId]] then 3
 					elseif not item.portId then 4

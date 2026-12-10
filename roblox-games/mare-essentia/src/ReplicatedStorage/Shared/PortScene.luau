@@ -554,7 +554,7 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 		or kind == "Town" or kind == "Terrain" or kind == "Interior"
 	-- 작물의 흰 면화·열매·녹색 잎은 승인된 원본 재질을 유지한다.
 	architecture = architecture and not authoredCrop
-	local east = currentKey == "japan" or currentKey == "china" or currentKey == "seasia"
+	local east = currentKey == "japan" or currentKey == "china" or currentKey == "korea" or currentKey == "seasia"
 	local sandy = currentKey == "desert" or currentKey == "ottoman"
 		or currentKey == "swahili" or currentKey == "wafrica" or currentKey == "malabar"
 	local mediterranean = currentKey == "iberia" or currentKey == "italy" or currentKey == "med"
@@ -1287,8 +1287,17 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 	originalHouseSources = originalHouseSources and originalHouseSources:FindFirstChild("Town")
 	if scenePortId and originalHouseSources then
 		for tier = originalHouseTier, 1, -1 do
+			local slot = "_house_" .. tostring(tier)
 			local houseAsset = PortScene.cultureSlot(scenePortId .. "_house_" .. tostring(tier))
 			local template = houseAsset and AssetIds["Town/" .. houseAsset] and originalHouseSources:FindFirstChild(houseAsset)
+			-- 전용 등록번호가 있어도 모델이 아직 도착하지 않았으면 동일 문화권의 등록 실물을 먼저 사용한다.
+			if not (template and template:IsA("Model") and template:FindFirstChildWhichIsA("BasePart", true)) then
+				local common = tostring(currentKey) .. slot
+				if AssetIds["Town/" .. common] then
+					houseAsset = common
+					template = originalHouseSources:FindFirstChild(common)
+				end
+			end
 			if template and template:IsA("Model") and template:FindFirstChildWhichIsA("BasePart", true) then
 				originalHouse = houseAsset
 				break
@@ -1334,7 +1343,9 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 		elseif veracruzResidence and AssetIds["Town/" .. veracruzResidence] then veracruzResidence
 		elseif originalHouse and AssetIds["Town/" .. originalHouse] then originalHouse else nil
 	-- 실시간 교체는 기존 선택 규칙의 승인 원본만 허용하며 미입고/동일 원본이면 현 주택을 유지한다.
-	if currentOriginal ~= nil and (not selectedHouse or selectedHouse == currentOriginal) then return nil end
+	-- 동아시아 공용 건축 부품이 늦게 도착한 경우도 기존 안전 교체 대상으로 삼는다.
+	local retryEastAsiaKit = currentOriginal == "" and style.kit == "eastasia"
+	if currentOriginal ~= nil and (not selectedHouse or selectedHouse == currentOriginal) and not retryEastAsiaKit then return nil end
 	if selectedHouse then
 		local houseModel = importedModel(parent, "Town", selectedHouse, pos,
 			math.max(w, d) * variation * HOUSE_SCALE, true)
@@ -1344,7 +1355,7 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 			return houseModel:FindFirstChildWhichIsA("BasePart", true), originalHouseTier, selectedHouse
 		end
 	end
-	if currentOriginal ~= nil then return nil end
+	if currentOriginal ~= nil and not retryEastAsiaKit then return nil end
 	if (selectedHouse == portResidence or selectedHouse == veracruzResidence) and originalHouse and originalHouse ~= selectedHouse
 		and AssetIds["Town/" .. originalHouse] then
 		local fallback = importedModel(parent, "Town", originalHouse, pos,
@@ -1374,9 +1385,14 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 	-- (Town/house_chimney, house_door 는 집 전체가 아니라 굴뚝·문 부품이라 집 본체로 쓰지 않는다)
 	-- 동아시아 건축 세트: 등록된 eastasia 몸체를 층수만큼 쌓고 처마 지붕을 얹어 일반 집과 실루엣이 다르다
 	if style.kit == "eastasia" then
+		-- 기단과 기와가 모두 준비된 경우에만 기존 동아시아 부재를 조립한다.
+		-- 지연 로딩을 서유럽 완성 주택으로 메우지 않는다.
+		if not originalHouseSources or not originalHouseSources:FindFirstChild("eastasia-base")
+			or not originalHouseSources:FindFirstChild("eastasia-roof") then return nil end
 		local size = math.max(w, d) * variation * HOUSE_SCALE
 		local base = importedModel(parent, "Town", "eastasia-base", pos, size, true, tintColor)
 		if base then
+			local kitParts = { base }
 			base.Name = "HarborHouse"
 			uniformMaterial(base, style)
 			local _, ext = base:GetBoundingBox()
@@ -1384,6 +1400,7 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 			for _ = 2, math.clamp(floors or 1, 1, 3) do
 				local upper = importedModel(parent, "Town", "eastasia-base", Vector3.new(pos.X, top, pos.Z), size * 0.94, true, tintColor)
 				if not upper then break end
+				table.insert(kitParts, upper)
 				upper.Name = "HarborHouse"
 				uniformMaterial(upper, style)
 				local _, e2 = upper:GetBoundingBox()
@@ -1394,10 +1411,12 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 			local roofColor = style.roofs[rng:NextInteger(1, #style.roofs)]
 			if scenePortId then roofColor = roofColor:Lerp(portRoof, 0.78) end
 			local roof = importedModel(parent, "Town", "eastasia-roof", Vector3.new(pos.X, top, pos.Z), size * roofSpan, false, roofColor)
-			if roof then
-				roof.Name = "HarborRoof"
-				uniformMaterial(roof, style, "roof")
+			if not roof then
+				for _, component in kitParts do component:Destroy() end
+				return nil
 			end
+			roof.Name = "HarborRoof"
+			uniformMaterial(roof, style, "roof")
 			-- [동아시아 발전 주택] 승인된 계단은 유지하고, 3단계부터 현관 주춧돌 실물 메시를 제한 배치한다.
 			-- 조선·중국·일본 각국 전용 기와 모델이 없는 상태에서 다른 문화권 궁전 외형을 섞지 않는다.
 			if architecture.eastAsiaEntry and not vacant and houseTier >= 2 and seed % 3 == 0 then
@@ -1423,8 +1442,14 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 					importedModel(parent, "Town", "fence_straight", pos + Vector3.new(k * 4, 0, if pos.Z > 0 then -size * 0.7 else size * 0.7), 4, false)
 				end
 			end
-			return base:FindFirstChildWhichIsA("BasePart", true)
+			local body = base:FindFirstChildWhichIsA("BasePart", true)
+			if body and roof then
+				body:SetAttribute("PortEastAsiaKitComplete", true)
+				return body, originalHouseTier, "eastasia-base"
+			end
+			return nil
 		end
+		return nil -- 동아시아 원본 로드 실패 시 서양식 집으로 넘어가지 않는다.
 	end
 	-- [대륙 실루엣] 평지붕 석조집/중정집/열대 고상식 주택은 기존 북유럽 박공지붕
 	-- 원본을 색만 바꿔 쓰지 않는다. 소수의 로컬 Part로 입면 자체를 다른 구조로 조립한다.
@@ -4718,7 +4743,7 @@ local function placeSignature(folder, info)
 		landmarkFloor:SetAttribute("BuildAuthority", "VISUAL_ONLY")
 	end
 	if sceneLevel >= 4 then
-		local east = currentKey == "japan" or currentKey == "china"
+		local east = currentKey == "japan" or currentKey == "china" or currentKey == "korea"
 		local humid = currentKey == "seasia" or currentKey == "pacific" or currentKey == "tropic" or currentKey == "malabar"
 		local islamic = currentKey == "ottoman" or currentKey == "desert" or currentKey == "swahili" or currentKey == "wafrica"
 		local mediterranean = currentKey == "iberia" or currentKey == "italy" or currentKey == "med" or currentKey == "creole"
@@ -5733,7 +5758,12 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					if laneIndex > 0 then facadeSpread *= 0.5 end
 					local facadeYaw = (if rowIndex == 2 then math.pi else 0)
 						+ math.rad(seeded(plotId .. ":facade-yaw"):NextNumber(-1, 1) * facadeSpread)
-					if not body then homeRejectBody += 1 end
+					if not body then
+						homeRejectBody += 1
+						if style.kit == "eastasia" and ReplicatedStorage:GetAttribute("MareAssetsSettled") ~= true then
+							entry.attempted = false; homeRefresh.pending = true
+						end
+					end
 					if body then
 						-- [구시가지 회백색 풍화·신시가지 회칠] PBR 및 원본 텍스처는 유지.
 						for _, surface in staged:GetDescendants() do
@@ -6339,7 +6369,9 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								or ((bounds.Position - entry.bounds.Position).Magnitude <= 0.25
 									and (dimensions - entry.dimensions).Magnitude <= 0.25)
 							if hx <= entry.measuredHalfX and hz <= entry.measuredHalfZ and decorFits then
-								for name, value in entry.body:GetAttributes() do body:SetAttribute(name, value) end
+								for name, value in entry.body:GetAttributes() do
+									if name ~= "PortEastAsiaKitComplete" then body:SetAttribute(name, value) end
+								end
 								body:SetAttribute("CityResidenceVisualTier", grade)
 								local newNodes = staged:GetChildren()
 								local structureCount = #newNodes
@@ -9978,7 +10010,10 @@ function PortScene.build(info, onFacility)
 			if customsTemplate and not customsTemplate:IsA("Model") then customsTemplate = nil end
 			local readyTemplate = originalFacility and townAssets and townAssets:FindFirstChild(originalFacility)
 			if readyTemplate and not readyTemplate:IsA("Model") then readyTemplate = nil end
+			-- 지역 건축 로딩 완료 시 서양식 임시 시설도 기존 완성 후 교체 경로로 재평가한다.
 			if old and old.tier == facilityTier and (old.body.Parent or old.settled == settled)
+				and not (style.kit == "eastasia" and settled and not old.settled and not old.signature
+					and not old.body:GetAttribute("PortEastAsiaKitComplete"))
 				and (not readyTemplate or old.attemptedTemplate == readyTemplate)
 				and (not customsTemplate or old.attemptedCustoms == customsTemplate) then
 				if old.body.Parent then old.body:SetAttribute("FacilityEconomicCount", count or 0) end
