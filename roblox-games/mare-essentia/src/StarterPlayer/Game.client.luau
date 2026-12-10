@@ -2097,7 +2097,6 @@ for key, assetId in AssetIds do
 		COMPANION_PORTRAIT[id] = { atlas = "comp_" .. id, offset = Vector2.zero, size = Vector2.zero }
 	end
 end
-end
 local PORTRAIT_GROUP = {
 	["교역소"] = "merchant", ["항만청"] = "harbor", ["조선소"] = "yard",
 	["주점"] = "tavern", ["학자의 서재"] = "scholar", ["외교"] = "harbor", -- 외교관: 관리 초상
