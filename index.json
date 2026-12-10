@@ -58,6 +58,33 @@
       "path": "runs/48450982939"
     },
     {
+      "runId": "48480420393",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-10T05:47:26.983Z",
+      "sourceRevision": "2d24aae13b1b5b0b07c806216195d2091e69f6f1",
+      "captureArtifact": {
+        "name": "studio-frames-48480420393",
+        "retentionDays": 1,
+        "runId": "48480420393"
+      },
+      "result": "FAIL",
+      "frames": 58,
+      "changedFrames": 57,
+      "summary": {
+        "plannedSteps": 1302,
+        "completedSteps": 232,
+        "plannedClicks": 12,
+        "successfulClicks": 11,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 57,
+        "abortedEarly": true
+      },
+      "path": "runs/48480420393"
+    },
+    {
       "runId": "48477966848",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-holes.json",
@@ -164,33 +191,6 @@
         "abortedEarly": false
       },
       "path": "runs/48298610082"
-    },
-    {
-      "runId": "48371274032",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-09T18:38:07.360Z",
-      "sourceRevision": "f58dff5ee559b9cad9c8095e6f5a0197810e3e17",
-      "captureArtifact": {
-        "name": "studio-frames-48371274032",
-        "retentionDays": 1,
-        "runId": "48371274032"
-      },
-      "result": "FAIL",
-      "frames": 184,
-      "changedFrames": 184,
-      "summary": {
-        "plannedSteps": 1302,
-        "completedSteps": 1302,
-        "plannedClicks": 12,
-        "successfulClicks": 12,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 184,
-        "abortedEarly": false
-      },
-      "path": "runs/48371274032"
     },
     {
       "runId": "48250022599",
