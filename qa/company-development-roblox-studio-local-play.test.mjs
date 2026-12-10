@@ -5014,6 +5014,13 @@ test('Studio motion export accepts only exact round-tripped binary data',()=>{
 // [공용 모션 실기] 기존 인증 Studio 작업에서만 변환을 실행하며 게임 검증과 섞지 않는다.
 test('Devloop Studio routes native motion conversion independently and retains exact binary evidence',()=>{
   const workflow=fs.readFileSync('.github/workflows/devloop-studio.yml','utf8');
+  // 공용 모션 원본 변경만 자동 변환한다. 실행기 수정은 기존 게임 촬영 호출기가 검증한다.
+  const motionPush=workflow.slice(workflow.indexOf('  push:'),workflow.indexOf('  workflow_dispatch:'));
+  assert.ok(motionPush.includes("      - 'assets/roblox/common-motion-v1/catalog.json'"));
+  assert.ok(motionPush.includes("      - 'assets/roblox/common-motion-v1/RobloxCommonMotion.luau'"));
+  assert.ok(!motionPush.includes("      - '.github/workflows/devloop-studio.yml'"));
+  const autoqa=fs.readFileSync('.github/workflows/studio-autoqa.yml','utf8');
+  assert.ok(autoqa.slice(autoqa.indexOf('  push:'),autoqa.indexOf('  schedule:')).includes("      - '.github/workflows/devloop-studio.yml'"));
   assert.ok(workflow.includes('      motion_atom:'));
   assert.ok(workflow.includes("github.event_name == 'push' && 'WALK' || inputs.motion_atom"));
   assert.ok(workflow.includes("$env:GITHUB_REF -cne 'refs/heads/main'"));
