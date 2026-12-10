@@ -6781,3 +6781,16 @@ test('늦은 대표 건축물은 활성 동일 항구에서 안전한 장면 전
  assert.match(block,/folder.Destroying:Once\(disconnect\)/);
  assert.match(block,/for _, connection in connections do connection:Disconnect\(\) end/);
 });
+
+
+test('궁정 NPC 머리표는 근접 범위에 두고 밀착 시 큰 손동작을 쉬게 한다', () => {
+ const scene = read('ReplicatedStorage/Shared/PortScene.luau');
+ const court = scene.split('figure.Name = "RoyalStaff_"')[1].split('local cavalryTitle')[0];
+ const cavalry = scene.split('local cavalryTitle')[1].split('RoyalLightCavalryMounted')[0];
+ assert.match(court, /StudsOffsetWorldSpace = Vector3\.new\(0, 0\.9, 0\)/);
+ assert.match(court, /label\.MaxDistance = 22/);
+ assert.match(cavalry, /tag\.MaxDistance = 22/);
+ assert.match(cavalry, /tag\.StudsOffsetWorldSpace = Vector3\.new\(0, 0\.9, 0\)/);
+ assert.match(cavalry, /mode = if horse then "royal_rider" else "stay",\s+kind = if horse then "sit" else "salute", phase = i \* 2\.3, royalDuty = true/);
+ assert.match(scene, /w\.royalDuty and guestRoot and \(guestRoot\.Position - p0\)\.Magnitude < 4 then\s+kind = "idle"/);
+});
