@@ -14,6 +14,7 @@ local ServicesFolder = script.Parent:WaitForChild("Services")
 ReplicatedStorage:SetAttribute("MareCoreStartStage", "require-game-data")
 local D = {
 	Ports = require(Shared:WaitForChild("Ports")),
+	AssetIds = require(Shared:WaitForChild("AssetIds")),
 	PortEras = require(Shared:WaitForChild("PortEras")),
 	SeaCards = require(Shared:WaitForChild("SeaCards")),
 	Ships = require(Shared:WaitForChild("Ships")),
@@ -125,9 +126,12 @@ local function applyCaptainAppearance(player, character)
 	local chest, waist, head = character:FindFirstChild("UpperTorso"), character:FindFirstChild("LowerTorso"), character:FindFirstChild("Head")
 	if not human or human.RigType ~= Enum.HumanoidRigType.R15 or not chest or not waist or not head then return end
 	if old then old:Destroy() end
-	-- 기존 초상화 세 가지 형식 cp:시트:칸 / hero:국가 / npc:항구:칸.
+	-- 개별 초상 hv2:국가:번호와 기존 저장 형식은 모두 읽는다.
+	local v2Nation, v2Index = portrait:match("^hv2:([%w_]+):(0[1-6])$")
 	local sheet, index = portrait:match("^cp:([%w_]+):(%d+)$")
-	if not sheet then
+	if v2Nation then
+		sheet, index = CAPTAIN_REGION[v2Nation], v2Index
+	elseif not sheet then
 		local nation = portrait:match("^hero:([%w_]+)$")
 		if nation then
 			sheet = CAPTAIN_REGION[nation]
