@@ -3207,9 +3207,7 @@ for i, d in H.DOCK do
 	b.Activated:Connect(function()
 		-- 기록 아이콘에서 발견·보유한 원화의 기존 백과 도판 목차를 직접 연다.
 		if d[1] == "codex" then
-			H.dexPlateIndex = true
-			H.dexReading = false
-			openTab("encyclopedia", nil, nil, "book", true)
+			openTab("encyclopedia", nil, nil, "knowledge-index", true)
 			return
 		end
 		-- HUD 대분류 재방문은 직전에 사용한 실제 하위 탭을 연다.
@@ -19752,6 +19750,121 @@ function RENDERERS.encyclopedia()
 		return tostring(a.name) < tostring(b.name)
 	end)
 	table.sort(groups, function(a, b) return a.name < b.name end)
+	if H.encyclopediaCover then
+		local function turn(field, query, target, index)
+			H.encyclopediaCover = false
+			H.encyclopediaCategoryId = field
+			H.encyclopediaSearchText = query
+			H.encyclopediaTargetId = target
+			H.encyclopediaIndexOpen = index
+			H.encyclopediaPage = nil
+			H.encyclopediaIndexPage = 1
+			H.dexPlateIndex = target == nil
+			H.dexReading = target ~= nil
+			content.CanvasPosition = Vector2.zero
+			Sfx.play("sfx_book_turn", 0.3)
+			render()
+		end
+		add(function()
+			local leather = Color3.fromRGB(58, 34, 25)
+			local parchment = Color3.fromRGB(246, 233, 204)
+			local gold = Color3.fromRGB(184, 142, 77)
+			local ink = Color3.fromRGB(48, 33, 24)
+			local saved = H.encyclopediaBookmarkId and byId[H.encyclopediaBookmarkId]
+			local columns = if content.AbsoluteSize.X >= 310 then 2 else 1
+			local fields = {
+				{ "Navigation", "항해", 6 }, { "Goods", "교역품", 13 },
+				{ "Shipbuilding", "선박", 14 }, { "Geography", "지리", 5 },
+				{ "Zoology", "동물", 0 }, { "Botany", "식물", 1 },
+				{ "Relic", "유물", 4 }, { "Site", "유적", 3 },
+			}
+			local visible = {}
+			for _, field in fields do if known[field[1]] then table.insert(visible, field) end end
+			local rows = math.ceil(#visible / columns)
+			local cover = mkBox(content, UDim2.new(), UDim2.new(1, -8, 0, 205 + rows * 66 + (if saved then 54 else 0)), leather)
+			cover.Name = "EncyclopediaCover"
+			corner(cover, 9)
+			local border = Instance.new("UIStroke")
+			border.Color = gold
+			border.Thickness = 2
+			border.Parent = cover
+			local head = mkLabel(cover, "세계 지식 목차", 23, parchment, true)
+			head.AutomaticSize = Enum.AutomaticSize.None
+			head.Position = UDim2.fromOffset(14, 10)
+			head.Size = UDim2.new(1, -28, 0, 34)
+			local count = mkLabel(cover, string.format("발견 %d / %d", knowledgeFound, knowledgeTotal), 13, parchment, false)
+			count.AutomaticSize = Enum.AutomaticSize.None
+			count.Position = UDim2.fromOffset(14, 49)
+			count.Size = UDim2.new(1, -28, 0, 20)
+			local paper = mkBox(cover, UDim2.fromOffset(8, 80), UDim2.new(1, -16, 1, -88), parchment)
+			corner(paper, 5)
+			local search = Instance.new("TextBox")
+			search.Name = "EncyclopediaCoverSearch"
+			search.Text = ""
+			search.PlaceholderText = "인물 · 장소 · 교역품 검색"
+			search.TextColor3, search.PlaceholderColor3 = ink, Color3.fromRGB(94, 72, 54)
+			search.TextSize, search.Font = 15, Enum.Font.Gotham
+			search.TextXAlignment = Enum.TextXAlignment.Left
+			search.ClearTextOnFocus = false
+			search.BackgroundColor3 = Color3.fromRGB(255, 246, 227)
+			search.BorderSizePixel = 0
+			search.Position, search.Size = UDim2.fromOffset(8, 8), UDim2.new(1, -90, 0, 46)
+			search.Parent = paper
+			corner(search, 4)
+			local inset = Instance.new("UIPadding")
+			inset.PaddingLeft = UDim.new(0, 8)
+			inset.Parent = search
+			local function submit()
+				local query = string.match(search.Text, "^%s*(.-)%s*$")
+				if query and query ~= "" then turn("all", query, nil, false) end
+			end
+			search.FocusLost:Connect(function(enter) if enter then submit() end end)
+			local go = mkButton(paper, "검색", COLORS.gold, UDim2.fromOffset(66, 46), submit, true)
+			go.Position = UDim2.new(1, -74, 0, 8)
+			local sheet = AssetIds["CardArt/ency_tab_sheet"]
+			for i, field in visible do
+				local id, name, cell = field[1], field[2], field[3]
+				local col, row = (i - 1) % columns, math.floor((i - 1) / columns)
+				local tab = mkButton(paper, name, COLORS.leather, UDim2.new(1 / columns, -12, 0, 56),
+					function() turn(id, "", nil, false) end, true)
+				tab.Name = "EncyclopediaCoverField_" .. id
+				tab.Position = UDim2.new(col / columns, 8, 0, 67 + row * 66)
+				local caption = Instance.new("TextLabel")
+				caption.BackgroundTransparency = 1
+				caption.Text, caption.TextColor3, caption.Font, caption.TextSize = name, parchment, Enum.Font.GothamBold, 16
+				caption.TextXAlignment = Enum.TextXAlignment.Left
+				local left = if sheet then 52 else 11
+				caption.Position, caption.Size = UDim2.fromOffset(left, 0), UDim2.new(1, -left - 4, 1, 0)
+				caption.ZIndex = tab.ZIndex + 3
+				caption.Parent = tab
+				for _, child in tab:GetChildren() do
+					if child:IsA("TextLabel") and child ~= caption then child.Visible = false end
+				end
+				tab.TextTransparency = 1
+				if sheet then
+					local icon = Instance.new("ImageLabel")
+					icon.Name = "EncyclopediaFieldMedallion"
+					icon.BackgroundTransparency = 1
+					icon.Position, icon.Size = UDim2.fromOffset(7, 8), UDim2.fromOffset(40, 40)
+					icon.Image = "rbxassetid://" .. tostring(sheet)
+					icon.ImageRectOffset = Vector2.new((cell % 4) * 256, math.floor(cell / 4) * 256)
+					icon.ImageRectSize = Vector2.new(256, 256)
+					icon.ZIndex = tab.ZIndex + 3
+					icon.Parent = tab
+				end
+			end
+			local allFields = mkButton(paper, "모든 분야 보기", COLORS.gold, UDim2.new(1, -16, 0, 46),
+				function() turn("all", "", nil, true) end, true)
+			allFields.Position = UDim2.fromOffset(8, 67 + rows * 66)
+			if saved then
+				local bookmark = mkButton(paper, "책갈피 · " .. saved.name, COLORS.leather, UDim2.new(1, -16, 0, 46),
+					function() turn("all", "", saved.id, false) end, true)
+				bookmark.Position = UDim2.fromOffset(8, 121 + rows * 66)
+			end
+			return cover
+		end)
+		return
+	end
 	local fieldId = H.encyclopediaCategoryId or "all"
 	if fieldId ~= "all" and not known[fieldId] then fieldId = "all"; H.encyclopediaCategoryId = fieldId end
 	local groupName = "전체"
@@ -25221,7 +25334,7 @@ openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
 	-- 기존 백과 바로가기 ID는 보존하고 같은 도감 탭의 책 본문으로 연결한다.
 	if tabId == "encyclopedia" then
 		tabId = "codex"
-		sectionPage = "book"
+		if sectionPage ~= "knowledge-index" then sectionPage = "book" end
 	elseif tabId == "recruit" then
 		tabId = "crew"
 		sectionPage = "recruit"
@@ -25282,10 +25395,12 @@ openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
 		H.crewPage = sectionPage
 		H.crewDetailId = nil
 		content.CanvasPosition = Vector2.zero
-	elseif tabId == "codex" and sectionPage == "book" then
+	elseif tabId == "codex" and (sectionPage == "book" or sectionPage == "knowledge-index") then
 		codexField = "book"
 		content.CanvasPosition = Vector2.zero
 	end
+	-- Only the knowledge HUD icon opens the cover; explicit article links keep their target.
+	H.encyclopediaCover = tabId == "codex" and sectionPage == "knowledge-index" and not H.galleryBookOpenRequested and not H.tradeBookOpenRequested
 	H.bankVisitPending = origin == "은행"
 	if origin == "상인 길드" then H.marketPage = "guild" end
 	-- [교역 장부→서재] 선택한 상품의 분류는 백과 상태 변수 선언 이후,
