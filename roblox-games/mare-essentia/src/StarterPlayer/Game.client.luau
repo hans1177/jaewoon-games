@@ -26235,6 +26235,7 @@ end
 		local win = Instance.new("Frame")
 		win.Name = "IntroWindow"
 		local narration = spec.speaker == "이야기"
+		local opening = spec.opening == true
 		-- [시작 프롤로그] 이야기·길드·동료·화가 장면 모두 화면 중앙을 기준으로 배치한다.
 		local viewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
 		local introBodySize = if viewport.X < 520 then 20 else 22
@@ -26242,7 +26243,31 @@ end
 		win.AnchorPoint = Vector2.new(0.5, 0.5)
 		win.Position = UDim2.fromScale(0.5, 0.5)
 		win.Size = UDim2.fromScale(0.88, 0.82)
-		win.BackgroundColor3 = COLORS.cover
+		win.BackgroundColor3 = if opening then Color3.fromRGB(21, 31, 43) else COLORS.cover
+		if opening then
+			local seaId = AssetIds["CardArt/event_title_sea"] or AssetIds["CardArt/event_calm_seas"]
+			if seaId then
+				local backdrop = Instance.new("ImageLabel")
+				backdrop.Name = "OpeningSeaBackdrop"
+				backdrop.Size = UDim2.fromScale(1, 1)
+				backdrop.BackgroundTransparency = 1
+				backdrop.ScaleType = Enum.ScaleType.Crop
+				backdrop.Image = "rbxassetid://" .. tostring(seaId)
+				backdrop.Active = false
+				backdrop.Parent = dim
+				local shading = Instance.new("Frame")
+				shading.Size = UDim2.fromScale(1, 1)
+				shading.BackgroundColor3 = Color3.fromRGB(13, 23, 36)
+				shading.BackgroundTransparency = 0.49
+				shading.BorderSizePixel = 0
+				shading.Active = false
+				shading.Parent = backdrop
+			end
+			win.ZIndex = 2
+			-- Let more of the sea read above the panel on landscape screens; preserve room for the CTA.
+			win.Position = UDim2.fromScale(0.5, if viewport.X > viewport.Y then 0.65 else 0.58)
+			win.Size = UDim2.fromScale(0.88, if viewport.X > viewport.Y then 0.60 else 0.67)
+		end
 		win.BorderSizePixel = 0
 		win.Parent = layer
 		corner(win, 16)
@@ -26252,7 +26277,7 @@ end
 		wst.Thickness = 2.5
 		wst.Parent = win
 		local lim = Instance.new("UISizeConstraint")
-		lim.MaxSize = Vector2.new(700, 700)
+		lim.MaxSize = if opening then Vector2.new(1080, 520) else Vector2.new(700, 700)
 		lim.MinSize = Vector2.new(0, 0)
 		lim.Parent = win
 		-- 본문과 초상 목록만 스크롤한다. 확인 버튼은 짧은 화면에서도 고정한다.
@@ -26327,15 +26352,41 @@ end
 		local speakerRole = mkLabel(speakerBar, spec.role or "항해 기록", 18, Color3.fromRGB(225, 198, 165), false)
 		speakerRole.Name = "IntroSpeakerRole"
 		speakerRole.AutomaticSize = Enum.AutomaticSize.None
+		local openingMark
+		if opening then
+			local bookArt = AssetIds["CardArt/ui_menu_icons_3"]
+			if bookArt then
+				openingMark = Instance.new("ImageLabel")
+				openingMark.Name = "OpeningStorybookMark"
+				openingMark.AnchorPoint = Vector2.new(0.5, 0)
+				openingMark.Position = UDim2.new(0.5, 0, 0, 0)
+				openingMark.Size = UDim2.fromOffset(27, 27)
+				openingMark.BackgroundTransparency = 1
+				openingMark.Image = "rbxassetid://" .. tostring(bookArt)
+				openingMark.ImageRectOffset = Vector2.new(0, 192)
+				openingMark.ImageRectSize = Vector2.new(192, 192)
+				openingMark.Parent = speakerBar
+			end
+		end
 		local function layoutSpeaker()
 			local loaded = face ~= nil and face.IsLoaded
 			if face then face.Visible = loaded end
 			local left = if narration then 8 elseif loaded then 82 else 12
-			speakerBar.Size = UDim2.new(1, 0, 0, if loaded then 86 else 66)
+			speakerBar.Size = UDim2.new(1, 0, 0, if opening then (if openingMark then 96 else 77) elseif loaded then 86 else 66)
 			speakerName.Position = UDim2.fromOffset(left, 9)
 			speakerName.Size = UDim2.new(1, -left - 8, 0, 28)
 			speakerRole.Position = UDim2.fromOffset(left, if loaded then 43 else 36)
 			speakerRole.Size = UDim2.new(1, -left - 8, 0, 23)
+			if opening then
+				local crestHeight = if openingMark then 23 else 0
+				speakerName.Position = UDim2.fromOffset(8, 2 + crestHeight)
+				speakerName.TextSize = 15
+				speakerRole.Position = UDim2.fromOffset(8, 28 + crestHeight)
+				speakerRole.Size = UDim2.new(1, -16, 0, 40)
+				speakerRole.Font = Enum.Font.Antique
+				speakerRole.TextSize = if viewport.X <= 650 then 24 else 33
+				speakerRole.TextColor3 = Color3.fromRGB(255, 239, 210)
+			end
 			if narration then
 				speakerName.TextXAlignment = Enum.TextXAlignment.Center
 				speakerRole.TextXAlignment = Enum.TextXAlignment.Center
@@ -26354,6 +26405,11 @@ end
 		end
 		local bodyLabel = mkLabel(scroll, spec.text, introBodySize, COLORS.text, false, 2)
 		bodyLabel.Name = "IntroBody"
+		if opening then
+			bodyLabel.TextXAlignment = Enum.TextXAlignment.Center
+			bodyLabel.TextColor3 = Color3.fromRGB(244, 231, 206)
+			bodyLabel.TextSize = if viewport.X <= 650 then 17 else 21
+		end
 		-- 글자가 한 자씩 나타나고, 몇 글자마다 작은 소리가 난다. 글을 누르면 한꺼번에 보인다.
 		do
 			local total = utf8.len(spec.text) or #spec.text
@@ -26448,7 +26504,7 @@ end
 		footer.AnchorPoint = Vector2.new(0, 1)
 		footer.Position = UDim2.new(0, 12, 1, -8)
 		footer.Size = UDim2.new(1, -24, 0, 74)
-		footer.BackgroundColor3 = COLORS.cover
+		footer.BackgroundColor3 = win.BackgroundColor3
 		footer.BorderSizePixel = 0
 		footer.ZIndex = 3
 		footer.Parent = win
@@ -26461,6 +26517,11 @@ end
 		go.Name = "IntroPrimaryAction"
 		go.Position = UDim2.fromOffset(0, 29)
 		go.TextSize = 20
+		if opening then
+			go.AnchorPoint = Vector2.new(0.5, 0)
+			go.Position = UDim2.new(0.5, 0, 0, 29)
+			go.Size = UDim2.new(if viewport.X <= 650 then 0.84 else 0.53, 0, 0, 45)
+		end
 		function submit()
 			local value = nil
 			if box then
@@ -26850,7 +26911,7 @@ end
 	function H.openingScene()
 		local pro = require(Shared:WaitForChild("Narrative")).Prologues[chosenNation]
 		local portName = view and view.player and PortData.Ports[view.player.portId] and PortData.Ports[view.player.portId].name or "항구"
-		openDlg({ speaker = "이야기", role = (pro and pro.title) or ("프롤로그 · " .. portName), music = "music_sea", sting = "sfx_horn",
+		openDlg({ opening = true, speaker = "이야기", role = (pro and pro.title) or ("프롤로그 · " .. portName), music = "music_sea", sting = "sfx_horn",
 			text = (pro and pro.text) or (portName .. " 부두에 새 선장이 첫발을 디딘다."), button = "항해를 시작한다" },
 			function()
 				closeDlg()
