@@ -10893,8 +10893,8 @@ function PortScene.build(info, onFacility)
 					if head then
 						local label = Instance.new("BillboardGui")
 						label.Size = UDim2.fromOffset(92, 20)
-						label.StudsOffset = Vector3.new(0, 1.9, 0)
-						label.MaxDistance = 52
+						label.StudsOffsetWorldSpace = Vector3.new(0, 0.9, 0)
+						label.MaxDistance = 22
 						label.Adornee = head
 						label.Parent = head
 						local title = Instance.new("TextLabel")
@@ -10977,9 +10977,14 @@ function PortScene.build(info, onFacility)
 				rider:SetAttribute("CavalryMounted", horse ~= nil)
 				rider:SetAttribute("ShowcaseOnly", true)
 				local headPart = rider:FindFirstChild("Head")
-				if headPart then sign(folder, headPart, cavalryTitle, C(228, 213, 177), 4, true) end
+				if headPart then
+					local tag = sign(folder, headPart, cavalryTitle, C(228, 213, 177), 0.3, true)
+					tag.StudsOffset = Vector3.zero
+					tag.StudsOffsetWorldSpace = Vector3.new(0, 0.9, 0)
+					tag.MaxDistance = 22
+				end
 				table.insert(walkers, { model = rider, base = rider:GetPivot(), mode = if horse then "royal_rider" else "stay",
-					kind = if horse then "sit" else "salute", phase = i * 2.3 })
+					kind = if horse then "sit" else "salute", phase = i * 2.3, royalDuty = true })
 			end
 		end
 		folder:SetAttribute("RoyalLightCavalryVisible", cavalryVisible)
@@ -11712,6 +11717,10 @@ function PortScene.build(info, onFacility)
 						local workCycle = (now + w.phase * 1.7) % 17
 						if workCycle >= 14.5 then kind = "stretch"
 						elseif workCycle >= 12.5 then kind = "inspect" end
+					end
+					-- 밀착한 손님 앞에서는 서 있는 궁정 주민의 큰 팔 동작을 중립 자세로 전환한다.
+					if w.royalDuty and guestRoot and (guestRoot.Position - p0).Magnitude < 4 then
+						kind = "idle"
 					end
 					-- 궁정·공방은 멀리 있을 때 인구·직업 속성은 유지하되 관절 업데이트만 생략.
 					if not motionEye or (motionEye - p0).Magnitude < motionRange then
