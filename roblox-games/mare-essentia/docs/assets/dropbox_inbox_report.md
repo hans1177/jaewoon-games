@@ -1,9 +1,21 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-10 12:30 UTC
+갱신: 2026-12-10 13:00 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-10T12:59Z | `/Vibe2Transfer/inbox/Portraits/hero_sweden_v2_06.png` | 후보 반입 |  |
+| 2026-12-10T12:59Z | `/Vibe2Transfer/inbox/Portraits/hero_sweden_v2_01.png` | 후보 반입 |  |
+| 2026-12-10T12:59Z | `/Vibe2Transfer/inbox/Portraits/hero_sweden_v2_05.png` | 후보 반입 |  |
+| 2026-12-10T12:59Z | `/Vibe2Transfer/inbox/Portraits/hero_sweden_v2_02.png` | 후보 반입 |  |
+| 2026-12-10T12:59Z | `/Vibe2Transfer/inbox/Portraits/hero_sweden_v2_03.png` | 후보 반입 |  |
+| 2026-12-10T12:59Z | `/Vibe2Transfer/inbox/Portraits/hero_sweden_v2_04.png` | 후보 반입 |  |
+| 2026-12-10T12:59Z | `/Vibe2Transfer/inbox/Portraits/hero_new_spain_v2_02.png` | 후보 반입 |  |
+| 2026-12-10T12:59Z | `/Vibe2Transfer/inbox/Portraits/hero_new_spain_v2_06.png` | 후보 반입 |  |
+| 2026-12-10T12:59Z | `/Vibe2Transfer/inbox/Portraits/hero_new_spain_v2_05.png` | 후보 반입 |  |
+| 2026-12-10T12:59Z | `/Vibe2Transfer/inbox/Portraits/hero_new_spain_v2_01.png` | 후보 반입 |  |
+| 2026-12-10T12:59Z | `/Vibe2Transfer/inbox/Portraits/hero_new_spain_v2_04.png` | 후보 반입 |  |
+| 2026-12-10T12:59Z | `/Vibe2Transfer/inbox/Portraits/hero_new_spain_v2_03.png` | 후보 반입 |  |
 | 2026-12-10T12:30Z | `/Vibe2Transfer/inbox/Portraits/hero_denmark_v2_06.png` | 후보 반입 |  |
 | 2026-12-10T12:30Z | `/Vibe2Transfer/inbox/Portraits/hero_denmark_v2_02.png` | 후보 반입 |  |
 | 2026-12-10T12:30Z | `/Vibe2Transfer/inbox/Portraits/hero_denmark_v2_03.png` | 후보 반입 |  |
@@ -72,15 +84,3 @@
 | 2026-12-10T11:47Z | `/Vibe2Transfer/inbox/Portraits/hero_england_v2_03.png` | 후보 반입 |  |
 | 2026-12-10T11:47Z | `/Vibe2Transfer/inbox/Portraits/hero_netherlands_v2_02.png` | 후보 반입 |  |
 | 2026-12-10T11:47Z | `/Vibe2Transfer/inbox/Portraits/hero_netherlands_v2_04.png` | 후보 반입 |  |
-| 2026-12-10T11:47Z | `/Vibe2Transfer/inbox/Portraits/hero_netherlands_v2_01.png` | 후보 반입 |  |
-| 2026-12-10T11:47Z | `/Vibe2Transfer/inbox/Portraits/hero_netherlands_v2_05.png` | 후보 반입 |  |
-| 2026-12-10T11:47Z | `/Vibe2Transfer/inbox/Portraits/hero_netherlands_v2_03.png` | 후보 반입 |  |
-| 2026-12-10T11:47Z | `/Vibe2Transfer/inbox/Portraits/hero_netherlands_v2_06.png` | 후보 반입 |  |
-| 2026-12-10T11:47Z | `/Vibe2Transfer/inbox/Town/lisbon_bld_house_row.glb` | 모델 증빙·검수 대기 | MODEL_REQUIRED_SUBJECT_DETAILS_MISSING |
-| 2026-12-10T07:13Z | `/Vibe2Transfer/inbox/Portraits/hero_korea_v2_06.png` | 후보 반입 |  |
-| 2026-12-10T07:13Z | `/Vibe2Transfer/inbox/Portraits/hero_korea_v2_03.png` | 후보 반입 |  |
-| 2026-12-10T07:13Z | `/Vibe2Transfer/inbox/Portraits/hero_korea_v2_01.png` | 후보 반입 |  |
-| 2026-12-10T07:13Z | `/Vibe2Transfer/inbox/Portraits/hero_korea_v2_05.png` | 후보 반입 |  |
-| 2026-12-10T07:13Z | `/Vibe2Transfer/inbox/Portraits/hero_korea_v2_02.png` | 후보 반입 |  |
-| 2026-12-10T07:13Z | `/Vibe2Transfer/inbox/Portraits/hero_korea_v2_04.png` | 후보 반입 |  |
-| 2026-12-10T04:17Z | `/Vibe2Transfer/inbox/Town/funchal_landmark_full.glb` | 모델 증빙·검수 대기 | MODEL_REQUIRED_SUBJECT_DETAILS_MISSING |
