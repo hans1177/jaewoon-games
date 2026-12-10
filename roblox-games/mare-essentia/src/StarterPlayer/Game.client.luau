@@ -26765,6 +26765,7 @@ end
 		frame.Parent = layer
 		corner(frame, 3)
 		local paperId = AssetIds["CardArt/event_title_parchment"]
+		local paperBacking
 		if paperId then
 			frame.BackgroundTransparency = 1
 			local sheet = Instance.new("ImageLabel")
@@ -26772,9 +26773,10 @@ end
 			sheet.Size = UDim2.fromScale(1, 1)
 			sheet.Image = "rbxassetid://" .. tostring(paperId)
 			sheet.Parent = frame
+			paperBacking = sheet
 		else
 			local grain = bookMaterial(frame, "parchment", 128)
-			if grain then grain.ImageTransparency = 0.19 end
+			if grain then grain.ImageTransparency = 0.19; paperBacking = grain end
 		end
 		TweenService:Create(frame, TweenInfo.new(0.7, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(pictureWidth, pictureHeight) }):Play()
 		task.wait(0.8)
@@ -26831,6 +26833,9 @@ end
 		while not confirmed and not closed and layer.Parent do task.wait(0.15) end
 		if closed or not layer.Parent then return end
 		skip.Visible = false
+		-- 종이는 붓질 중에만 필요하다. 이동을 시작할 때 배경 면과 재질부터 숨긴다.
+		frame.BackgroundTransparency = 1
+		if paperBacking then paperBacking.Visible = false end
 		-- 종이 초상이 작아져 선장실 초상 자리로 이동한다
 		cap.Text = "초상이 선장 칸에 올랐다"
 		Sfx.play("sfx_ship_cabin_door", 0.6)
@@ -26843,6 +26848,8 @@ end
 			target = UDim2.fromOffset(ap.X - base.X + asz.X / 2, ap.Y - base.Y + asz.Y / 2)
 			tsize = UDim2.fromOffset(asz.X, asz.Y)
 		end)
+		if big then big.Size = UDim2.fromScale(1, 1) end
+		canvas.Size = UDim2.fromScale(1, 1)
 		TweenService:Create(frame, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), {
 			Size = tsize, Position = target,
 		}):Play()
@@ -27408,7 +27415,7 @@ end)()
 		button.Name = "CompanionPortrait" .. i
 		button.Size = UDim2.fromOffset(H.mobileUI.CompanionPortraitWidth, H.mobileUI.CompanionPortraitHeight)
 		button.Position = UDim2.fromOffset((i - 1) * (H.mobileUI.CompanionPortraitWidth + H.mobileUI.Gap), 0)
-		button.BackgroundColor3 = Color3.fromRGB(46, 34, 24)
+		button.BackgroundTransparency = 1 -- Display the original portrait without a backing tile.
 		button.BorderSizePixel = 0
 		button.ScaleType = Enum.ScaleType.Crop
 		button.Visible = false
