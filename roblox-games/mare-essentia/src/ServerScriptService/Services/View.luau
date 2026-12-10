@@ -153,6 +153,8 @@ return function(D, S)
 			local merchant = state.specialty == "merchant" or state.subSpecialty == "merchant"
 			view.haggle = {
 				auto = intel >= 1 or merchant,
+				chance = if intel >= 1 or merchant then math.floor(S.Trade.harborCreditChance(state) * 100 + 0.5) else 0,
+				credit = (state.portTradeCredit and state.portTradeCredit[port.id]) or 0,
 				source = if merchant then "상인 전문" elseif intel >= 1 then "승선 동료 장사 감각" else "관련 능력 없음",
 				tried = if h and h.portId == port.id then h.tried or {} else {},
 				deal = h and h.portId == port.id and h.deal and { goodId = h.deal.goodId, pct = math.floor((1 - h.deal.mult) * 100 + 0.5) } or nil,
