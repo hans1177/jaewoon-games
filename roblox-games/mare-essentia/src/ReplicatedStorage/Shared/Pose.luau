@@ -600,7 +600,11 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 		pcall(addSkirt, model, outfit.skirt, outfit.skirtLong)
 	end
 	if outfit and outfit.hat then
-		pcall(addHat, model, outfit.hat, outfit.hatColor or jacket)
+		-- 동아시아 주민에게 직업 공통 서양 모자(챙모자·베레·삼각모 등)를 씌우지 않는다.
+		local eastAsia = not outfit.companion and (outfit.culture == "korea" or outfit.culture == "china" or outfit.culture == "japan")
+		if not eastAsia or outfit.hat == "kasa" then
+			pcall(addHat, model, outfit.hat, outfit.hatColor or jacket)
+		end
 	end
 	-- 어린이는 머리가 크고 키가 작다, 노인은 조금 작다
 	if outfit and outfit.age == "child" then
@@ -1488,6 +1492,8 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	end
 	-- [문화권 전용 실물 복식] 정확한 등록 ID와 로드된 모델만 사용한다.
 	-- 기존 서유럽 제한은 일반 복장에 유지하고, 승인된 지역 전용 모델만 별도로 허용한다.
+	local eastAsiaResident = npcOutfit and type(npcProfile) == "string" and string.find(npcProfile, "citizen_", 1, true) == 1
+		and (culture == "korea" or culture == "china" or culture == "japan")
 	local cultureSlots = {}
 	local cultureHair = nil
 	local sharedCultureHairStyle = nil
@@ -1539,6 +1545,23 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			end
 		end
 		if swapped then specs = swapped end
+		-- 하역꾼·선원처럼 기존 프로필에 지역 상의 슬롯이 없는 경우도 전용 상의를 우선 장착한다.
+		if eastAsiaResident then
+			local hasRegionalTorso = false
+			for _, item in specs do
+				if item[2] == "UpperTorso" and cultureSlots[item[1]] then hasRegionalTorso = true; break end
+			end
+			if not hasRegionalTorso then
+				local vest = "outfit_" .. culture .. "_vest"
+				local genderVest = if gender == "male" or gender == "female" then vest .. "_" .. gender else vest
+				if AssetIds["People/" .. genderVest] and residentWearableReady(peopleNow and peopleNow:FindFirstChild(genderVest)) then vest = genderVest end
+				if AssetIds["People/" .. vest] and residentWearableReady(peopleNow and peopleNow:FindFirstChild(vest)) then
+					specs = table.clone(specs)
+					table.insert(specs, 2, { vest, "UpperTorso", 1.18, 1.49, 1.22, -0.04 })
+					cultureSlots[vest] = "outfit_vest"
+				end
+			end
+		end
 	end
 	local mobileEssentials = nil
 	if UserInputService.TouchEnabled and (detailAllowed or next(cultureSlots) ~= nil) then
@@ -1584,6 +1607,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				mobileEssentials = { outfit_coat = true, outfit_boot = true, outfit_belt = true }
 			end
 		end
+		if mobileEssentials and eastAsiaResident then mobileEssentials.outfit_vest = true end
 		if mobileEssentials and coatReady and model:GetAttribute("NpcWeatherLayer") == "outer_coat"
 			and mobileEssentials.outfit_vest then
 			mobileEssentials.outfit_coat = true
@@ -1779,6 +1803,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	local visibleCount, lodHidden, merged = 0, 0, 0
 	local garmentVisible, accessoryVisible = 0, 0
 	local cultureVisible = false
+	local regionalTorsoVisible = false
 	local missing = {}
 	for _, spec in specs do
 		local assetName, boneName = spec[1], spec[2]
@@ -1909,6 +1934,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			attached += 1
 			visibleCount += 1
 			if cultureSlots[assetName] or assetName == cultureHair then cultureVisible = true end
+			if cultureSlots[assetName] and boneName == "UpperTorso" then regionalTorsoVisible = true end
 			if string.sub(assetName, 1, 7) == "outfit_" then garmentVisible += 1 end
 			if beardFit or string.sub(assetName, 1, 4) == "acc_"
 				or string.sub(assetName, 1, 4) == "cc0_" then accessoryVisible += 1 end
@@ -2473,6 +2499,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			attached += 1
 			visibleCount += 1
 			if cultureSlots[assetName] or assetName == cultureHair then cultureVisible = true end
+			if cultureSlots[assetName] and boneName == "UpperTorso" then regionalTorsoVisible = true end
 			if cultureSlots[assetName] then
 				local previous = model:FindFirstChild("R15Asset_" .. cultureSlots[assetName] .. "_" .. boneName)
 				if previous then previous:Destroy(); merged += 1 end
@@ -2513,7 +2540,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		end
 	end
 	if npcOutfit then
-		if cultureVisible then model:SetAttribute("NpcCultureOutfit", culture)
+		if cultureVisible and (not eastAsiaResident or regionalTorsoVisible) then model:SetAttribute("NpcCultureOutfit", culture)
 		else model:SetAttribute("NpcCultureOutfit", nil) end
 	end
 	-- [헤어 겹침/대머리 복구] 실물 등록 머리의 실제 표시 여부를 기준으로 보조 헤어를 정리한다.
@@ -2672,7 +2699,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				end
 			end
 		end
-		if regionalVisible then model:SetAttribute("NpcCultureOutfit", culture) end
+		if regionalVisible and (not eastAsiaResident or regionalTorsoVisible) then model:SetAttribute("NpcCultureOutfit", culture) end
 		local crownVisible = false
 		for _, name in { "R15Asset_cc0_crown_Head", "R15Asset_cc0_crown_ornate_Head" } do
 			local crown = model:FindFirstChild(name)
@@ -2737,6 +2764,10 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	model:SetAttribute("OutfitLodHiddenCount", lodHidden)
 	model:SetAttribute("OutfitMergedCount", merged)
 	model:SetAttribute("OutfitRequiredCount", #specs)
+	-- 머리나 모자만 지역형이어도 의복 자체가 서양식이면 준비 완료로 판정하지 않는다.
+	if eastAsiaResident and type(year) == "number" and year >= 1500 and year < 1800 and not regionalTorsoVisible then
+		table.insert(missing, culture .. ":regional_upper_torso_missing")
+	end
 	model:SetAttribute("OutfitMissing", if #missing > 0 then table.concat(missing, ",") else nil)
 	-- [착용 상태] 거리/시대 때문에 숨긴 부품은 제외하고 실제 표시해야 하는 부품만 판정한다.
 	-- 예전 ready 상태가 에셋 지연 로드를 가리는 일을 막고, 원거리 생략은 기존 LOD로 유지한다.

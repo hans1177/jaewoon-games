@@ -1334,7 +1334,9 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 		elseif veracruzResidence and AssetIds["Town/" .. veracruzResidence] then veracruzResidence
 		elseif originalHouse and AssetIds["Town/" .. originalHouse] then originalHouse else nil
 	-- 실시간 교체는 기존 선택 규칙의 승인 원본만 허용하며 미입고/동일 원본이면 현 주택을 유지한다.
-	if currentOriginal ~= nil and (not selectedHouse or selectedHouse == currentOriginal) then return nil end
+	-- 동아시아 공용 건축 부품이 늦게 도착한 경우도 기존 안전 교체 대상으로 삼는다.
+	local retryEastAsiaKit = currentOriginal == "" and style.kit == "eastasia"
+	if currentOriginal ~= nil and (not selectedHouse or selectedHouse == currentOriginal) and not retryEastAsiaKit then return nil end
 	if selectedHouse then
 		local houseModel = importedModel(parent, "Town", selectedHouse, pos,
 			math.max(w, d) * variation * HOUSE_SCALE, true)
@@ -1344,7 +1346,7 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 			return houseModel:FindFirstChildWhichIsA("BasePart", true), originalHouseTier, selectedHouse
 		end
 	end
-	if currentOriginal ~= nil then return nil end
+	if currentOriginal ~= nil and not retryEastAsiaKit then return nil end
 	if (selectedHouse == portResidence or selectedHouse == veracruzResidence) and originalHouse and originalHouse ~= selectedHouse
 		and AssetIds["Town/" .. originalHouse] then
 		local fallback = importedModel(parent, "Town", originalHouse, pos,
@@ -1397,6 +1399,8 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 			if roof then
 				roof.Name = "HarborRoof"
 				uniformMaterial(roof, style, "roof")
+			elseif retryEastAsiaKit then
+				return nil -- 준비되지 않은 조립본은 기존 주택을 교체하지 않는다.
 			end
 			-- [동아시아 발전 주택] 승인된 계단은 유지하고, 3단계부터 현관 주춧돌 실물 메시를 제한 배치한다.
 			-- 조선·중국·일본 각국 전용 기와 모델이 없는 상태에서 다른 문화권 궁전 외형을 섞지 않는다.
@@ -1423,8 +1427,14 @@ local function house(parent, pos, w, d, floors, style, rng, wallColor, visualLev
 					importedModel(parent, "Town", "fence_straight", pos + Vector3.new(k * 4, 0, if pos.Z > 0 then -size * 0.7 else size * 0.7), 4, false)
 				end
 			end
-			return base:FindFirstChildWhichIsA("BasePart", true)
+			local body = base:FindFirstChildWhichIsA("BasePart", true)
+			if body and roof then
+				body:SetAttribute("PortEastAsiaKitComplete", true)
+				return body, originalHouseTier, "eastasia-base"
+			end
+			return body
 		end
+		if retryEastAsiaKit then return nil end
 	end
 	-- [대륙 실루엣] 평지붕 석조집/중정집/열대 고상식 주택은 기존 북유럽 박공지붕
 	-- 원본을 색만 바꿔 쓰지 않는다. 소수의 로컬 Part로 입면 자체를 다른 구조로 조립한다.
@@ -6339,7 +6349,9 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 								or ((bounds.Position - entry.bounds.Position).Magnitude <= 0.25
 									and (dimensions - entry.dimensions).Magnitude <= 0.25)
 							if hx <= entry.measuredHalfX and hz <= entry.measuredHalfZ and decorFits then
-								for name, value in entry.body:GetAttributes() do body:SetAttribute(name, value) end
+								for name, value in entry.body:GetAttributes() do
+									if name ~= "PortEastAsiaKitComplete" then body:SetAttribute(name, value) end
+								end
 								body:SetAttribute("CityResidenceVisualTier", grade)
 								local newNodes = staged:GetChildren()
 								local structureCount = #newNodes
@@ -9973,7 +9985,10 @@ function PortScene.build(info, onFacility)
 			if customsTemplate and not customsTemplate:IsA("Model") then customsTemplate = nil end
 			local readyTemplate = originalFacility and townAssets and townAssets:FindFirstChild(originalFacility)
 			if readyTemplate and not readyTemplate:IsA("Model") then readyTemplate = nil end
+			-- 지역 건축 로딩 완료 시 서양식 임시 시설도 기존 완성 후 교체 경로로 재평가한다.
 			if old and old.tier == facilityTier and (old.body.Parent or old.settled == settled)
+				and not (style.kit == "eastasia" and settled and not old.settled and not old.signature
+					and not old.body:GetAttribute("PortEastAsiaKitComplete"))
 				and (not readyTemplate or old.attemptedTemplate == readyTemplate)
 				and (not customsTemplate or old.attemptedCustoms == customsTemplate) then
 				if old.body.Parent then old.body:SetAttribute("FacilityEconomicCount", count or 0) end
