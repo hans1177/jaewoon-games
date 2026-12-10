@@ -3782,7 +3782,10 @@ test('Studio Auto QA dispatches only Mare and cancels older Forest-only captures
   assert.ok(workflow.includes('workflows: ["Owner Mare Essentia Direct Publish"]'));
   assert.ok(workflow.includes("github.event.workflow_run.path == '.github/workflows/owner-mare-essentia-direct-publish.yml'"));
   assert.ok(workflow.includes('default: mare-essentia'));
-  assert.ok(workflow.includes('select(.head_sha == $head)'));
+  // 현재 버전 중복 요청 및 구버전 대기 작업 보호를 함께 검증한다.
+  assert.ok(workflow.includes('select(.head_sha == $head or .status != "in_progress")'));
+  assert.ok(workflow.includes('select(.head_sha == $head and .head_branch == "main" and .event == "workflow_dispatch")'));
+  assert.ok(workflow.includes('STUDIO_STALE_QUEUED_CANCEL_REQUESTED='));
   assert.ok(workflow.includes('contains(" · fantasy-survival ·")'));
   assert.ok(workflow.includes('gh run cancel'));
   assert.equal(workflow.split('gh workflow run devloop-studio.yml').length-1,1);
@@ -4428,8 +4431,14 @@ test('Mare official Studio QA records complete registered media, model loading a
   const startupBlock=model.match(/local startupModels = \{([\s\S]*?)\n\}/)?.[1];
   assert.ok(startupBlock);
   const startupKeys=[...startupBlock.matchAll(/\["([^"]+)"\] = true/g)].map(m=>m[1]);
-  assert.equal(startupKeys.length,15);
-  assert.equal(new Set(startupKeys).size,15);
+  // 기존 15종과 동아시아 기단·기와 2종을 정확히 보존한다.
+  assert.deepEqual([...startupKeys].sort(),[
+    'Naval/ship-large','Naval/ship-medium','Naval/boat-sail-a',
+    'Town/house','Town/house_chimney','Town/house_door','Town/eastasia-base','Town/eastasia-roof',
+    'Town/cobblestones','Town/bench_A','Town/bench_B',
+    'Naval/dock-side','Naval/dock-corner','Naval/structure-platform-dock-small',
+    'Cargo/box-open','Cargo/bag','Cargo/barrel'
+  ].sort());
   const assetSource=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau','utf8');
   for(const key of startupKeys) assert.ok(assetSource.includes('["'+key+'"]'),'missing registered startup model '+key);
   assert.match(model,/startup = startupModels\[key\] == true or earlyScenery\[key\] == true/);
@@ -4854,7 +4863,10 @@ test('Mare resident capture retains six distinct subjects and frames their actua
     assert.equal(new Set(indices).size,6);
     assert.equal(indices[5],n-1);
   }
-  assert.equal(steps.filter(step=>step.type==='capture').length,30);
+  // 기존 주민 6명 각각의 16개 실물·분리·각도 촬영을 모두 확인한다.
+  const suffixes=['0','1','decal_off','hair_only','head_only','2','back','yaw_30','yaw_60','yaw_120','yaw_150','yaw_210','yaw_240','yaw_270','yaw_300','yaw_330'];
+  assert.deepEqual(steps.filter(step=>step.type==='capture').map(step=>step.name),
+    Array.from({length:6},(_,i)=>suffixes.map(suffix=>'vil_'+(i+1)+'_'+suffix)).flat());
   assert.ok(steps.at(-1).code.includes('_G.VRoster=nil'));
 });
 
@@ -4910,7 +4922,7 @@ test('Mare central plaza is reserved as empty walking space and all original civ
   assert.match(port,/local CENTRAL_PLAZA_RADIUS = 26/);
   assert.match(port,/parent.Name == "PortScene" and kind ~= "People" and kind ~= "Animals"/);
   assert.match(port,/dx \* dx \+ dz \* dz < CENTRAL_PLAZA_RADIUS \* CENTRAL_PLAZA_RADIUS then return nil end/);
-  assert.match(port,/local function house\(parent, pos, w, d, floors, style, rng, wallColor, visualLevel, currentOriginal\)[\s\S]{0,350}dx \* dx \+ dz \* dz < CENTRAL_PLAZA_RADIUS \* CENTRAL_PLAZA_RADIUS then return nil end/);
+  assert.match(port,/local function house\(parent, pos, w, d, floors, style, rng, wallColor, visualLevel, currentOriginal, residenceSizeClass\)[\s\S]{0,350}dx \* dx \+ dz \* dz < CENTRAL_PLAZA_RADIUS \* CENTRAL_PLAZA_RADIUS then return nil end/);
   assert.match(port,/folder:SetAttribute\("CentralPlazaClearRadius", CENTRAL_PLAZA_RADIUS\)/);
   assert.match(port,/folder:SetAttribute\("CentralPlazaReserved", true\)/);
   for(const kept of ['part(folder, Vector3.new(36, 0.3, 36), CFrame.new(-6, 0.15, 0), roadColor(style), roadMat())','{ name = "교역소", tab = "trade"','{ name = "주점", tab = "board"','local extraStalls =']){
