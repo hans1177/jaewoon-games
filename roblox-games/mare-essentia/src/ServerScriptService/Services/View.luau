@@ -159,7 +159,7 @@ return function(D, S)
 				investmentPoints = 2 * math.min(5, math.floor(((state.harborPaid and state.harborPaid[port.id]) or 0) / 1000)),
 				source = if merchant then "상인 전문" elseif intel >= 1 then "승선 동료 장사 감각" else "관련 능력 없음",
 				tried = if h and h.portId == port.id then h.tried or {} else {},
-				deal = h and h.portId == port.id and h.deal and { goodId = h.deal.goodId, pct = math.floor((1 - h.deal.mult) * 100 + 0.5) } or nil,
+				deal = h and h.portId == port.id and h.deal and (not h.deal.expiresAt or (if ctx.now then ctx.now() else os.time()) <= h.deal.expiresAt) and { goodId = h.deal.goodId, pct = math.floor((1 - h.deal.mult) * 100 + 0.5) } or nil,
 				-- [교역 미니게임] 출제 자료만 공개하고 입력 판정과 할인은 서버에 둔다.
 				pending = (function()
 					local pend = h and h.portId == port.id and h.pending
@@ -282,7 +282,7 @@ return function(D, S)
 			local supplyK = S.Knowledge.supplyMult(state, port.id, g.id)
 			local sellK = S.Knowledge.goodsMult(state, g.id)
 			local h = state.haggle
-			local deal = if h and h.portId == port.id and h.deal and h.deal.goodId == g.id then h.deal.mult else 1
+			local deal = if h and h.portId == port.id and h.deal and h.deal.goodId == g.id and (not h.deal.expiresAt or (if ctx.now then ctx.now() else os.time()) <= h.deal.expiresAt) then h.deal.mult else 1
 			local bought, sold = 0, 0
 			local buyTotals, sellTotals = {}, {}
 			for q = 1, math.min(20, view.orderCap) do
