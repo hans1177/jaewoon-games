@@ -825,6 +825,35 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 						if child:IsA("SpecialMesh") then child.VertexColor = Vector3.new(1, 1, 1) end
 					end
 					restoredSurfaces += 1
+				elseif kind == "Town" and sa and p.MaterialVariant == ""
+					and not (p:IsA("MeshPart") and p.TextureID ~= "") then
+					-- [건축 색상 복원] 원본 요철·거칠기 지도만 있는 무채색 벽/지붕은 색만 복구한다.
+					-- 색상지도·장식·원본 유색 표면·역할 불명 복합 메시는 기존 보호 조건을 유지한다.
+					local readable, reliefOnly = pcall(function()
+						return sa.ColorMap == "" and sa.MetalnessMap == ""
+							and (sa.NormalMap ~= "" or sa.RoughnessMap ~= "")
+					end)
+					local coloredLayer = false
+					for _, child in p:GetChildren() do
+						if (child:IsA("SpecialMesh") and child.TextureId ~= "")
+							or ((child:IsA("Decal") or child:IsA("Texture")) and child.Texture ~= "") then
+							coloredLayer = true
+							break
+						end
+					end
+					local surfaceColor = sa.Color
+					local surfaceLow = math.min(surfaceColor.R, surfaceColor.G, surfaceColor.B)
+					local surfaceHigh = math.max(surfaceColor.R, surfaceColor.G, surfaceColor.B)
+					local role = p.Name:lower():gsub("[%.%s_-]+%d+$", "")
+					local wall = role == "wall" or role == "plaster" or role == "brick"
+					local roof = role == "roof" or role == "roof_tile" or role == "shingle"
+					if readable and reliefOnly and not coloredLayer and surfaceLow >= 0.35
+						and surfaceHigh - surfaceLow <= 0.10 and (wall or roof) then
+						local paint = if roof then roofColor else wallColor
+						p.Color = paint
+						sa.Color = paint
+						restoredSurfaces += 1
+					end
 				end
 			end
 		end
@@ -5642,9 +5671,15 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 	local villageAccentCap = if touchHousing then 4 else 9
 	local villageCrownCap = if touchHousing then 2 else 5
 	local nightWindowLimit = if touchHousing then 5 else 11
-	-- 한 항구의 주택 후보 전부가 같은 5개 인접 위치를 사용해 재방문 배치를 재현한다.
+	-- 같은 필지에서 기존 5개 위치를 먼저 사용하고 실패할 때만 길 방향으로 추가 이동한다.
+	-- 모델 복제·주택 상한·필지 키는 그대로 두고 실제 외곽 및 예약 검사도 모든 후보에 적용한다.
 	local homeShifts = { Vector3.zero, Vector3.new(-2.4, 0, 0), Vector3.new(2.4, 0, 0),
 		Vector3.new(0, 0, -2.4), Vector3.new(0, 0, 2.4) }
+	local extraHomeShift = math.min(4.8, S * 0.18)
+	if extraHomeShift > 2.4 then
+		table.insert(homeShifts, Vector3.new(-extraHomeShift, 0, 0))
+		table.insert(homeShifts, Vector3.new(extraHomeShift, 0, 0))
+	end
 	-- 한 줄 채우기: z = 줄의 중심, t = 0(항구 쪽)~1(성벽 쪽)
 	-- [주거 구획] 항구·대로 측면·주거 행·칸 번호 조합으로 재진입 시 같은 필지 키를 쓴다.
 	local residentialDecorationPlaced = false
@@ -5891,7 +5926,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 							local accessParams = OverlapParams.new()
 							accessParams.FilterType = Enum.RaycastFilterType.Include
 							accessParams.FilterDescendantsInstances = { folder }
-							for _, hit in workspace:GetPartBoundsInBox(accessCenter + Vector3.new(0, 2.5, 0),
+							for _, hit in workspace:GetPartBoundsInBox(CFrame.new(accessCenter + Vector3.new(0, 2.5, 0)),
 								Vector3.new(4, 4.5, accessHalfZ * 2), accessParams) do
 								local owner = hit:FindFirstAncestorOfClass("Model")
 								local actor = owner and (owner:FindFirstChildOfClass("Humanoid") or owner:FindFirstChildOfClass("AnimationController"))
