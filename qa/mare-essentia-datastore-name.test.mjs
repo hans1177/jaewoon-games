@@ -6572,7 +6572,7 @@ test('아바나와 베라크루스의 등록 주거는 기존 주거 필지에�
  assert.match(scene,/residenceLevel == 1 and originalHouseTier == 1 and seed % 7 == 2/);
  assert.match(scene,/residenceLevel >= 2 and residenceLevel < 4 and originalHouseTier < 3/);
  assert.match(scene,/elseif portResidence and AssetIds\["Town\/" \.\. portResidence\] then portResidence/);
- assert.match(scene,/if currentOriginal ~= nil then return nil end\s+if \(selectedHouse == portResidence or selectedHouse == veracruzResidence\) and originalHouse/);
+ assert.match(scene,/if currentOriginal ~= nil and not retryEastAsiaKit then return nil end\s+if \(selectedHouse == portResidence or selectedHouse == veracruzResidence\) and originalHouse/);
 });
 
 
@@ -6715,7 +6715,10 @@ test('상위 등록 주택이 없을 때 같은 항구의 사용 가능한 하�
  assert.match(block,/PortScene\.cultureSlot\(scenePortId \.\. "_house_" \.\. tostring\(tier\)\)/);
  assert.match(block,/houseAsset and AssetIds\["Town\/" \.\. houseAsset\] and originalHouseSources:FindFirstChild\(houseAsset\)/);
  assert.match(block,/template:IsA\("Model"\) and template:FindFirstChildWhichIsA\("BasePart", true\) then\s+originalHouse = houseAsset\s+break/);
- assert.match(scene,/if currentOriginal ~= nil and \(not selectedHouse or selectedHouse == currentOriginal\) then return nil end/);
+ assert.match(scene,/local retryEastAsiaKit = currentOriginal == "" and style\.kit == "eastasia"/);
+ assert.match(scene,/if currentOriginal ~= nil and \(not selectedHouse or selectedHouse == currentOriginal\) and not retryEastAsiaKit then return nil end/);
+ assert.match(scene,/elseif retryEastAsiaKit then\s+return nil/);
+ assert.match(scene,/if body and roof then\s+body:SetAttribute\("PortEastAsiaKitComplete", true\)\s+return body, originalHouseTier, "eastasia-base"/);
 });
 
 
