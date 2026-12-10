@@ -6803,3 +6803,18 @@ test('궁정 NPC 머리표는 근접 범위에 두고 밀착 시 큰 손동작�
  assert.match(cavalry, /mode = if horse then "royal_rider" else "stay",\s+kind = if horse then "sit" else "salute", phase = i \* 2\.3, royalDuty = true/);
  assert.match(scene, /w\.royalDuty and guestRoot and \(guestRoot\.Position - p0\)\.Magnitude < 4 then\s+kind = "idle"/);
 });
+
+
+test('항구 해안 수목은 상세 등록 원본을 우선하며 구형 도형 줄기를 생성하지 않는다', () => {
+ const scene=read('ReplicatedStorage/Shared/PortScene.luau');
+ const coast=scene.split('-- 종려나무 (부두 앞 해안)')[1].split('-- [중앙 선착장]')[0];
+ for (const name of ['tree-pinetalla-detailed','tree-pinetallb-detailed','tree-detailed','tree-oak-dark']) {
+  assert.ok(coast.includes('AssetIds["Terrain/'+name+'"]'));
+  assert.ok(coast.includes('importedModel(folder, "Terrain", "'+name+'"'));
+ }
+ assert.doesNotMatch(coast,/importedModel\(folder, "Town", "tree"/);
+ assert.match(coast,/local first = Vector3\.new\(13, 0, z\)/);
+ assert.match(coast,/local second = Vector3\.new\(17, 0, z \+ 5\)/);
+ assert.match(coast,/importedModel\(folder, "Terrain", "tree-oak", second, 7, false\)/);
+ assert.match(coast,/importedModel\(folder, "Naval", "palm-detailed-straight"/);
+});
