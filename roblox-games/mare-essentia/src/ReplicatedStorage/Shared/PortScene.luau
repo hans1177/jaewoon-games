@@ -825,6 +825,35 @@ local function importedModel(parent, kind, asset, bottomPosition, desiredSize, s
 						if child:IsA("SpecialMesh") then child.VertexColor = Vector3.new(1, 1, 1) end
 					end
 					restoredSurfaces += 1
+				elseif kind == "Town" and sa and p.MaterialVariant == ""
+					and not (p:IsA("MeshPart") and p.TextureID ~= "") then
+					-- [건축 색상 복원] 원본 요철·거칠기 지도만 있는 무채색 벽/지붕은 색만 복구한다.
+					-- 색상지도·장식·원본 유색 표면·역할 불명 복합 메시는 기존 보호 조건을 유지한다.
+					local readable, reliefOnly = pcall(function()
+						return sa.ColorMap == "" and sa.MetalnessMap == ""
+							and (sa.NormalMap ~= "" or sa.RoughnessMap ~= "")
+					end)
+					local coloredLayer = false
+					for _, child in p:GetChildren() do
+						if (child:IsA("SpecialMesh") and child.TextureId ~= "")
+							or ((child:IsA("Decal") or child:IsA("Texture")) and child.Texture ~= "") then
+							coloredLayer = true
+							break
+						end
+					end
+					local surfaceColor = sa.Color
+					local surfaceLow = math.min(surfaceColor.R, surfaceColor.G, surfaceColor.B)
+					local surfaceHigh = math.max(surfaceColor.R, surfaceColor.G, surfaceColor.B)
+					local role = p.Name:lower():gsub("[%.%s_-]+%d+$", "")
+					local wall = role == "wall" or role == "plaster" or role == "brick"
+					local roof = role == "roof" or role == "roof_tile" or role == "shingle"
+					if readable and reliefOnly and not coloredLayer and surfaceLow >= 0.35
+						and surfaceHigh - surfaceLow <= 0.10 and (wall or roof) then
+						local paint = if roof then roofColor else wallColor
+						p.Color = paint
+						sa.Color = paint
+						restoredSurfaces += 1
+					end
 				end
 			end
 		end
