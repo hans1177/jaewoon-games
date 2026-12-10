@@ -92,7 +92,9 @@ jobs:
           stale_mare=$(printf '%s' "$active_runs" | jq -r --arg head "$head" --arg game "$game" '
             .workflow_runs[] | select(.head_branch == "main" and .head_sha != $head and .event == "workflow_dispatch") |
             select(.status == "queued" or .status == "pending" or .status == "requested" or .status == "waiting") |
-            select((.display_title // "") == ("Devloop Studio Capture · " + $game + " · " + .head_sha)) |
+            ("Devloop Studio Capture · " + $game + " · " + .head_sha) as $prefix |
+            (.display_title // "") as $title |
+            select($title == $prefix or ($title | startswith($prefix + " · ") and (ltrimstr($prefix + " · ") | test("^roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-[a-z0-9-]+[.]json$")))) |
             select((now - (.created_at | fromdateiso8601)) >= 600) | .id' | head -20)
           if [ -n "$stale_mare" ]; then
             while IFS= read -r id; do
@@ -117,7 +119,9 @@ jobs:
           # 실행 중인 이전 소스는 기존 정확한 소스 검증과 재요청 규칙으로 처리한다.
           pending=$(printf '%s' "$active_runs" | jq --arg head "$head" --arg game "$game" '[.workflow_runs[] |
             select(.head_branch == "main" and .event == "workflow_dispatch") |
-            select((.display_title // "") == ("Devloop Studio Capture · " + $game + " · " + .head_sha)) |
+            ("Devloop Studio Capture · " + $game + " · " + .head_sha) as $prefix |
+            (.display_title // "") as $title |
+            select($title == $prefix or ($title | startswith($prefix + " · ") and (ltrimstr($prefix + " · ") | test("^roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-[a-z0-9-]+[.]json$")))) |
             select(.head_sha == $head or .status != "in_progress")] | length')
           # [순환 중복 방지] 동일 게임 어느 버전이든 실행·대기 중이면 정기 검사는 추가 대기시키지 않는다.
           if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
@@ -133,7 +137,9 @@ jobs:
             retry_run=$(printf '%s' "$runs" | jq -r --arg head "$head" --arg game "$game" '
               [.workflow_runs[] |
                 select(.head_sha == $head and .head_branch == "main" and .event == "workflow_dispatch") |
-                select((.display_title // "") == ("Devloop Studio Capture · " + $game + " · " + $head))] |
+                ("Devloop Studio Capture · " + $game + " · " + $head) as $prefix |
+                (.display_title // "") as $title |
+                select($title == $prefix or ($title | startswith($prefix + " · ") and (ltrimstr($prefix + " · ") | test("^roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-[a-z0-9-]+[.]json$"))))] |
               sort_by(.id) | last // {} |
               select(.status == "completed" and .run_attempt == 1 and
                 (.conclusion == "timed_out" or .conclusion == "startup_failure")) | .id // empty')
@@ -151,7 +157,7 @@ jobs:
             # 성공·실패 모두 다음 독립 검사로 이동한다. 전체 페이지를 읽어 100건 이후에도 계속한다.
             checked=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/devloop-studio.yml/runs?head_sha=$head&per_page=100" \
               --jq '.workflow_runs[] | select(.status == "completed" and .head_branch == "main" and .event == "workflow_dispatch") | .display_title' |
-              awk -v title="Devloop Studio Capture · $game · $head" '$0 == title {n++} END {print n+0}')
+              awk -v title="Devloop Studio Capture · $game · $head" '$0 == title || (index($0,title " · ") == 1 && substr($0,length(title " · ")+1) ~ /^roblox-games\/mare-essentia\/tools\/devloop\/studio-scripts\/mare-[a-z0-9-]+[.]json$/) {n++} END {print n+0}')
             if ! [[ "$checked" =~ ^[0-9]+$ ]]; then echo 'STUDIO_WATCHDOG_HISTORY_INVALID'; exit 1; fi
             # [회차 연속성] main이 바뀌어도 직전 성공한 정기 요청의 다음 번호를 복원한다.
             # 실제 요청 성공 뒤 기록한 표시만 신뢰한다. 로그가 없으면 기존 정확한 소스 회차 수를 사용한다.
