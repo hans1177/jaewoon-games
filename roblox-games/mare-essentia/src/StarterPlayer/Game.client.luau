@@ -19681,8 +19681,161 @@ do
 	end
 end
 
+function H.renderGoodsEncyclopedia(cx)
+	local paper = Color3.fromRGB(245, 241, 233)
+	local ink = Color3.fromRGB(37, 48, 67)
+	local muted = Color3.fromRGB(94, 84, 73)
+	local goods = cx.resources or {}
+	local selected
+	for _, item in goods do
+		if item.id == H.encyGoodsItem then selected = item; break end
+	end
+	add(function()
+		return mkRow(content, if selected then selected.name else "교역품",
+			if selected then selected.categoryName else "기존 교역품 원화 · 산지와 쓰임", {
+			{ text = if selected then "교역품 목록" else "분야 목차", color = COLORS.paper, onClick = function()
+				if selected then
+					H.encyGoodsItem = nil
+					render()
+					task.defer(function()
+						if H.encyGoodsOpen and not H.encyGoodsItem then content.CanvasPosition = Vector2.new(0, H.encyGoodsScroll or 0) end
+					end)
+				else
+					H.encyGoodsOpen = false
+					H.encyclopediaCover = true
+					content.CanvasPosition = Vector2.zero
+					render()
+				end
+			end },
+		}, 62)
+	end)
+	if selected then
+		local artId = H.tradeGoodArtId(selected.id)
+		if artId then
+			add(function()
+				local pic = Instance.new("ImageLabel")
+				pic.Name = "GoodsEncyclopediaArt"
+				pic.Size = UDim2.new(1, -8, 0, 238)
+				pic.ScaleType = Enum.ScaleType.Fit
+				pic.BackgroundColor3 = paper
+				pic.BorderSizePixel = 0
+				pic.Image = "rbxassetid://" .. tostring(artId)
+				corner(pic, 7)
+				return pic
+			end)
+		end
+		if selected.origin then add(function() return mkLabel(content, "게임 내 산지 · " .. selected.origin, 16, muted, true) end) end
+		local exact
+		for _, card in cx.cards or {} do
+			if card.id == selected.cardId and card.found and card.name == selected.name then exact = card; break end
+		end
+		local article = exact and require(Shared:WaitForChild("KnowledgeCards")).Articles[exact.id]
+		if article then
+			for _, row in { { "무엇인가", article.details }, { "쓰임과 배경", article.context }, { "교역의 역사", article.history } } do
+				if row[2] and row[2] ~= "" then
+					add(function() return mkLabel(content, row[1], 18, ink, true) end)
+					add(function() return mkLabel(content, row[2], 16, ink, false) end)
+				end
+			end
+		end
+		local wiki = exact and require(Shared:WaitForChild("StoryKnowledgeWiki"))[exact.id]
+		if wiki then
+			add(function() return mkLabel(content, "위키백과 발췌 · " .. wiki.excerpt, 15, ink, false) end)
+			add(function() return mkLabel(content, "한국어 위키백과 「" .. wiki.title .. "」 기여자 · 판 "
+				.. tostring(wiki.revision) .. " · CC BY-SA 4.0", 13, muted, false) end)
+		elseif not article then
+			add(function() return mkLabel(content, "이 교역품의 백과 해설은 아직 확인할 수 없어요.", 15, muted, false) end)
+		end
+		return
+	end
+	local filters = { { "all", "전체" }, { "spice", "향신료" }, { "textile", "직물" }, { "ore", "광물" } }
+	local cat = H.encyGoodsCat or "all"
+	local query = string.lower((H.encyGoodsQuery or ""):sub(1, 120))
+	add(function()
+		local panel = mkBox(content, UDim2.new(), UDim2.new(1, -8, 0, 107), paper)
+		local search = Instance.new("TextBox")
+		search.Name = "GoodsEncyclopediaSearch"
+		search.Position, search.Size = UDim2.fromOffset(6, 5), UDim2.new(1, -79, 0, 45)
+		search.BackgroundColor3, search.TextColor3, search.PlaceholderColor3 = Color3.fromRGB(253, 251, 246), ink, muted
+		search.Text, search.PlaceholderText = H.encyGoodsQuery or "", "교역품 안에서 검색"
+		search.ClearTextOnFocus, search.TextSize, search.Font = false, 15, Enum.Font.Gotham
+		search.Parent = panel
+		corner(search, 4)
+		local function submit()
+			H.encyGoodsQuery = (search.Text:match("^%s*(.-)%s*$") or ""):sub(1, 120)
+			H.encyGoodsPage = 1
+			render()
+		end
+		search.FocusLost:Connect(function(enter) if enter then submit() end end)
+		local go = mkButton(panel, "검색", COLORS.paper, UDim2.fromOffset(63, 45), submit, true)
+		go.Position = UDim2.new(1, -69, 0, 5)
+		for i, filter in filters do
+			local filterButton = mkButton(panel, filter[2], COLORS.paper, UDim2.new(0.25, -4, 0, 44), function()
+				H.encyGoodsCat, H.encyGoodsPage = filter[1], 1
+				render()
+			end, true, filter[1] == cat)
+			filterButton.Position = UDim2.new((i - 1) * 0.25, 2, 0, 56)
+		end
+		return panel
+	end)
+	local results = {}
+	for _, item in goods do
+		if (cat == "all" or item.category == cat)
+			and (query == "" or string.find(string.lower(item.name .. " " .. (item.origin or "")), query, 1, true)) then
+			table.insert(results, item)
+		end
+	end
+	local pageSize = 12
+	local pages = math.max(1, math.ceil(#results / pageSize))
+	local page = math.clamp(H.encyGoodsPage or 1, 1, pages)
+	for i = (page - 1) * pageSize + 1, math.min(page * pageSize, #results) do
+		local item = results[i]
+		add(function()
+			local row = Instance.new("TextButton")
+			row.Name = "GoodsEncyclopedia_" .. item.id
+			row.Size = UDim2.new(1, -8, 0, 80)
+			row.BackgroundColor3, row.BorderSizePixel, row.Text = paper, 0, ""
+			corner(row, 4)
+			local artId = H.tradeGoodArtId(item.id)
+			if artId then
+				local pic = Instance.new("ImageLabel")
+				pic.Size, pic.Position = UDim2.fromOffset(64, 64), UDim2.fromOffset(8, 8)
+				pic.ScaleType, pic.BackgroundTransparency = Enum.ScaleType.Fit, 1
+				pic.Image = "rbxassetid://" .. tostring(artId)
+				pic.Parent = row
+			end
+			local left = if artId then 82 else 12
+			for j, text in { item.name, (item.categoryName or "교역품") .. (if item.origin then " · " .. item.origin else "") } do
+				local label = mkLabel(row, text, if j == 1 then 18 else 14, if j == 1 then ink else muted, j == 1)
+				label.AutomaticSize = Enum.AutomaticSize.None
+				label.Position, label.Size = UDim2.fromOffset(left, 8 + (j - 1) * 32), UDim2.new(1, -left - 20, 0, 27)
+				label.Active = false
+			end
+			row.Activated:Connect(function()
+				H.encyGoodsScroll = content.CanvasPosition.Y
+				H.encyGoodsItem = item.id
+				content.CanvasPosition = Vector2.zero
+				render()
+			end)
+			return row
+		end)
+	end
+	if #results == 0 then add(function() return mkLabel(content, "해당 교역품이 없어요.", 15, muted, false) end) end
+	if pages > 1 then
+		add(function() return mkRow(content, string.format("%d / %d쪽", page, pages), "", {
+			{ text = "이전", color = COLORS.paper, enabled = page > 1, onClick = function()
+				H.encyGoodsPage = math.max(1, page - 1); content.CanvasPosition = Vector2.zero; render()
+			end },
+			{ text = "다음", color = COLORS.paper, enabled = page < pages, onClick = function()
+				H.encyGoodsPage = math.min(pages, page + 1); content.CanvasPosition = Vector2.zero; render()
+			end },
+		}, 47) end)
+	end
+end
+
 function RENDERERS.encyclopedia()
 	local cx = view.codex or {}
+	if H.encyGoodsOpen then H.renderGoodsEncyclopedia(cx); return end
 	-- [계정별 책갈피] 이전 접속의 서버 저장을 진실값으로 쓴다.
 	H.encyclopediaBookmarkId = cx.bookmarkId
 	local articles = require(Shared:WaitForChild("KnowledgeCards")).Articles
@@ -19753,6 +19906,13 @@ function RENDERERS.encyclopedia()
 	if H.encyclopediaCover then
 		local function turn(field, query, target, index)
 			H.encyclopediaCover = false
+			if field == "Goods" and not target then
+				H.encyGoodsOpen, H.encyGoodsItem, H.encyGoodsCat = true, nil, "all"
+				H.encyGoodsQuery, H.encyGoodsPage, H.encyGoodsScroll = query, 1, 0
+				content.CanvasPosition = Vector2.zero
+				render()
+				return
+			end
 			H.encyclopediaCategoryId = field
 			H.encyclopediaSearchText = query
 			H.encyclopediaTargetId = target
@@ -25402,6 +25562,7 @@ openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
 	end
 	-- Only the knowledge HUD icon opens the cover; explicit article links keep their target.
 	H.encyclopediaCover = tabId == "codex" and sectionPage == "knowledge-index" and not H.galleryBookOpenRequested and not H.tradeBookOpenRequested
+	H.encyGoodsOpen = false
 	H.bankVisitPending = origin == "은행"
 	if origin == "상인 길드" then H.marketPage = "guild" end
 	-- [교역 장부→서재] 선택한 상품의 분류는 백과 상태 변수 선언 이후,
