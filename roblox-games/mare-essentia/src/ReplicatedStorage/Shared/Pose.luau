@@ -600,7 +600,10 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 		pcall(addSkirt, model, outfit.skirt, outfit.skirtLong)
 	end
 	if outfit and outfit.hat then
-		pcall(addHat, model, outfit.hat, outfit.hatColor or jacket)
+		local eastAsia = not outfit.companion and (outfit.culture == "korea" or outfit.culture == "china" or outfit.culture == "japan")
+		if not eastAsia or outfit.hat == "kasa" then
+			pcall(addHat, model, outfit.hat, outfit.hatColor or jacket)
+		end
 	end
 	-- 어린이는 머리가 크고 키가 작다, 노인은 조금 작다
 	if outfit and outfit.age == "child" then
@@ -1542,9 +1545,13 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		end
 		-- [동아시아 노동·선원] 기존 직업 프로필에는 지역 상의를 받을 슬롯 자체가 없었다.
 		-- 승인·로드된 해당 문화권 남녀 상의만 기존 겉옷 착용 루프에 추가한다.
-		if eastResident and (gender == "male" or gender == "female")
-			and (string.find(profile, "citizen_worker_", 1, true) == 1
-				or string.find(profile, "citizen_sailor_", 1, true) == 1) then
+		local hasRegionalTorso = false
+		if eastResident then
+			for _, item in (swapped or specs) do
+				if item[2] == "UpperTorso" and cultureSlots[item[1]] then hasRegionalTorso = true; break end
+			end
+		end
+		if eastResident and not hasRegionalTorso and (gender == "male" or gender == "female") then
 			local common = "outfit_" .. culture .. "_vest"
 			local alt = common .. "_" .. gender
 			if not (AssetIds["People/" .. alt] and residentWearableReady(peopleNow and peopleNow:FindFirstChild(alt))) then alt = common end
@@ -2771,7 +2778,12 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				regionalTop = true; break
 			end
 		end
-		if not regionalTop then table.insert(missing, "regional_upper_" .. culture .. ":pending") end
+		if not regionalTop then
+			model:SetAttribute("NpcCultureOutfit", nil)
+			table.insert(missing, "regional_upper_" .. culture .. ":pending")
+		else
+			model:SetAttribute("NpcCultureOutfit", culture)
+		end
 	end
 	model:SetAttribute("OutfitMissing", if #missing > 0 then table.concat(missing, ",") else nil)
 	-- [착용 상태] 거리/시대 때문에 숨긴 부품은 제외하고 실제 표시해야 하는 부품만 판정한다.
