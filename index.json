@@ -58,6 +58,33 @@
       "path": "runs/48549881965"
     },
     {
+      "runId": "48556558353",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-10T13:36:49.445Z",
+      "sourceRevision": "6b7a7aa589313c1379fa329465f1e9594c48709c",
+      "captureArtifact": {
+        "name": "studio-frames-48556558353",
+        "retentionDays": 1,
+        "runId": "48556558353"
+      },
+      "result": "FAIL",
+      "frames": 23,
+      "changedFrames": 3,
+      "summary": {
+        "plannedSteps": 1302,
+        "completedSteps": 98,
+        "plannedClicks": 14,
+        "successfulClicks": 7,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 22,
+        "abortedEarly": true
+      },
+      "path": "runs/48556558353"
+    },
+    {
       "runId": "48530062853",
       "kind": "studio",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-weapons.json",
@@ -137,33 +164,6 @@
         "abortedEarly": true
       },
       "path": "runs/48538420991"
-    },
-    {
-      "runId": "48536467220",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-10T11:45:26.780Z",
-      "sourceRevision": "5d67d9e0e9820393d05121d77fb8d733265d8bd6",
-      "captureArtifact": {
-        "name": "studio-frames-48536467220",
-        "retentionDays": 1,
-        "runId": "48536467220"
-      },
-      "result": "FAIL",
-      "frames": 7,
-      "changedFrames": 5,
-      "summary": {
-        "plannedSteps": 1302,
-        "completedSteps": 27,
-        "plannedClicks": 14,
-        "successfulClicks": 5,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 7,
-        "abortedEarly": true
-      },
-      "path": "runs/48536467220"
     },
     {
       "runId": "48526929502",
