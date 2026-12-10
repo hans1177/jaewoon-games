@@ -192,7 +192,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:48412605150:cb00240ee2547de9f79fb81d65ea0bb01e73bbb0"
+    "mare-essentia": "studio:48450982939:c796e409cdc4725b36ee48c250928442c56041b9"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -287,12 +287,12 @@
       "id": "console-errors",
       "kind": "error",
       "task": "health",
-      "text": "콘솔 오류 2건. 첫 오류: Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limi",
+      "text": "콘솔 오류 1건. 첫 오류: Failed to upload TexturePack (Reason: PublishService AssetUpload failed. Info: single part asset create call failed HTTP StatusCode: 429, Message: { \"code\": \"RESOURCE_EXHAUSTED\", \"message\": \"Rate limi",
       "game": "mare-essentia",
       "fingerprint": "mare-essentia:console-errors",
       "firstAt": 1794456463187,
-      "lastAt": 1796854911804,
-      "seen": 5
+      "lastAt": 1796874953078,
+      "seen": 6
     },
     "mare-essentia:ui-missing": {
       "id": "ui-missing",
@@ -487,7 +487,7 @@
     "mare-essentia:cards"
   ],
   "lastDispatchAt": 1796866039043,
-  "lastDecisionAt": 1796866039043,
+  "lastDecisionAt": 1796874953078,
   "syncRecoveries": {},
   "manualRequestId": 7352790744,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
