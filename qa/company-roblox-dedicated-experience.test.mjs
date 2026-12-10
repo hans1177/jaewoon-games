@@ -741,26 +741,35 @@ test('Mare trade 69-item 3D practice stays source-bound and feeds existing Vibe 
   const client=fs.readFileSync(root+'/src/StarterPlayer/Game.client.luau','utf8');
   const seed=JSON.parse(fs.readFileSync(root+'/assets-wanted.seed.json','utf8'));
   assert.ok(seed.some(x=>x.id==='trade-goods-3d-models'));
-  assert.match(client,/for goodsId in PortData\.Goods do/);
-  assert.match(client,/AssetIds\["Cargo\/" \.\. goodsId\]/);
-  assert.match(client,/maize = "corn"/);
-  assert.match(client,/copper = "copper-bar"/);
-  assert.match(client,/silver = "silver-bar"/);
-  assert.match(client,/gems = "gems-sack"/);
+  const scene=fs.readFileSync(root+'/src/ReplicatedStorage/Shared/PortScene.luau','utf8');
+  const assetIds=fs.readFileSync(root+'/src/ReplicatedStorage/Shared/AssetIds.luau','utf8');
   assert.match(client,/local RESTRICTED_CARGO_ICON = \{/);
-  assert.match(client,/if not RESTRICTED_CARGO_ICON\[goodsId\]/);
+  assert.match(client,/function H\.tradeGoodVisual\(id\)/);
+  assert.match(client,/if not RESTRICTED_CARGO_ICON\[id\]/);
+  assert.match(scene,/setmetatable\(GOOD_MESH, \{ __index = function\(_, good\)/);
+  assert.match(scene,/AssetIds\["Cargo\/" \.\. good\]/);
+  assert.match(scene,/local mesh = GOOD_MESH\[good\]/);
+  assert.match(scene,/importedModel\(siteParent, mesh\[1\], mesh\[2\]/);
   const registered=JSON.parse(fs.readFileSync(root+'/assets-registered.json','utf8')).assets;
   const approved=JSON.parse(fs.readFileSync(root+'/assets/APPROVED_IMAGES.json','utf8')).approved;
-  const match=client.match(/for goodsId, cargoAsset in \{([\s\S]*?)\}\s*do\s*if AssetIds\["Cargo\//);
+  const match=scene.match(/local GOOD_MESH = \{([\s\S]*?)\n\}/);
   assert.ok(match);
-  const pairs=[...match[1].matchAll(/\b([a-z][a-z0-9_]*)\s*=\s*"([a-z][a-z0-9_-]*)"/g)];
-  assert.equal(pairs.length,15);
-  for(const [,good,cargo] of pairs){
-    assert.ok(ids.includes(good),good);
+  const pairs=[...match[1].matchAll(/\b([a-z][a-z0-9_]*)\s*=\s*\{\s*"Cargo",\s*"([a-z][a-z0-9_-]*)"/g)];
+  const mapping=new Map(pairs.map(([,good,cargo])=>[good,cargo]));
+  assert.equal(mapping.size,pairs.length);
+  assert.equal(mapping.get('maize'),'corn');
+  assert.equal(mapping.get('copper'),'copper-bar');
+  assert.equal(mapping.get('silver'),'silver-bar');
+  assert.equal(mapping.get('gems'),'gems-sack');
+  const bound=new Map([...assetIds.matchAll(/\["Cargo\/([a-z][a-z0-9_-]*)"\]\s*=\s*([1-9][0-9]*)/g)].map(([,name,id])=>[name,id]));
+  for(const good of ids.filter(id=>!['beer','sake','wine','rum','tobacco','opium'].includes(id))){
+    const cargo=mapping.get(good)??(bound.has(good)?good:null);
+    assert.ok(cargo,good);
     const model=registered['Cargo/'+cargo];
     assert.equal(model?.assetType,'Model',cargo);
-    assert.equal(model?.license,'CC0-1.0',cargo);
+    assert.ok(['CC0-1.0','PROJECT_ORIGINAL_ART'].includes(model?.license),cargo);
     assert.equal(model?.usePermissionGranted,true,cargo);
+    assert.equal(bound.get(cargo),String(model.assetId),cargo);
     assert.ok(approved['Goods/'+good],good);
   }
   const script=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
