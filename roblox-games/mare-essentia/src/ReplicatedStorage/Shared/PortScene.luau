@@ -8428,7 +8428,12 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					changed = true
 				end
 			end
-			if old == nil or (old == false and settled and previousSettled == false) then
+			local specAsset = wanted[id][1]
+			local library = ReplicatedStorage:FindFirstChild("MareAssets")
+			local group = library and library:FindFirstChild(specAsset[1])
+			local ready = group and group:FindFirstChild(specAsset[2])
+			if old == nil or (old == false and (settled and previousSettled == false
+				or (not settled and ready and (specAsset[2] ~= "barrel" or not live or barrelCount < 6)))) then
 				local spec = wanted[id]
 				local c, at, size = spec[1], spec[2], spec[3]
 				local model
@@ -12444,7 +12449,11 @@ function PortScene.build(info, onFacility)
 			for i = 1, 24 do
 				local spec = wanted[i]
 				local old = quayCargo[i]
-				if spec and (old == nil or (old == false and settled and quaySettled == false)) then
+				local library = ReplicatedStorage:FindFirstChild("MareAssets")
+				local group = spec and library and library:FindFirstChild(spec[1])
+				local ready = group and group:FindFirstChild(spec[2])
+				if spec and (old == nil or (old == false and (settled and quaySettled == false
+					or (not settled and ready and (spec[1] ~= "Cargo" or not live or barrelCount < 6))))) then
 					if towerOccupied(i) then deferred = true; continue end
 					local model
 					if spec[1] ~= "Cargo" or not live or barrelCount < 6 then
@@ -14249,20 +14258,33 @@ function PortScene.build(info, onFacility)
 			local full, light = info.shipId .. "-v5", info.shipId .. "-v5-mobile"
 			local refitName = if info.shipRefit then ShipDefs.refitModelName(info.shipId, info.shipRefit.cannonId, info.shipRefit.plating, AssetIds) else nil
 			local currentRefit = ship:GetAttribute("MareShipRefitModel")
-			if camera and (current == full or current == light or currentRefit == current and currentRefit ~= nil) and AssetIds["Naval/" .. full] and AssetIds["Naval/" .. light]
+			if camera and (AssetIds["Naval/" .. full] or AssetIds["Naval/" .. light] or refitName)
 				and not (camera.CameraSubject and camera.CameraSubject:IsDescendantOf(ship)) then
 				local distance = (camera.CFrame.Position - shipBase.Position).Magnitude
 				local tier = Pose.visualTier()
-				local target = if refitName then refitName elseif tier <= 2 or distance > 180 then light elseif (tier >= 3 and distance < 140) or currentRefit then full else current
 				local library = ReplicatedStorage:FindFirstChild("MareAssets")
 				local naval = library and library:FindFirstChild("Naval")
-				local source = naval and naval:FindFirstChild(target)
+				local preferLight = tier <= 2 or distance > 180
+				local target = if refitName then refitName
+					elseif preferLight then light elseif distance < 140 or currentRefit or not current then full else current
+				local source = target and naval and AssetIds["Naval/" .. target] and naval:FindFirstChild(target)
+				-- 구형 선체나 임시 외형으로 시작해도 등록된 동일 함종이 도착하면 교체한다.
+				if not source and not current then
+					target = if preferLight then full else light
+					source = naval and AssetIds["Naval/" .. target] and naval:FindFirstChild(target)
+				end
 				if target ~= current and source and source:IsA("Model") then
 					shipVisual.switching = true
 					-- 새 선체는 월드 밖에서 완성한다. 제작 실패·입출항 시 기존 선체만 남긴다.
 					local staging = Instance.new("Folder")
 					local refit = info.shipRefit
-					local ok, replacement = pcall(buildShip, staging, info.shipId, Vector3.new(50, 1.2, 16), refit, if target == light then 2 else 4, true)
+					local ok, replacement = pcall(buildShip, staging, info.shipId, Vector3.new(50, 1.2, 16), if target == refitName then refit else nil, if target == light then 2 else 4, true)
+					if ok and replacement and refit and target ~= refitName then
+						ok = pcall(function()
+							ShipDefs.applyRefitAppearance(replacement, info.shipId, refit.cannonId, refit.plating, Color3.fromRGB)
+							require(script.Parent.Flags).applySailDesign(replacement, info.shipId, refit.sailDesign, ShipDefs, AssetIds)
+						end)
+					end
 					if ok and replacement and info.shipRefit and info.shipRefit ~= refit then
 						local latest = info.shipRefit
 						local latestName = ShipDefs.refitModelName(info.shipId, latest.cannonId, latest.plating, AssetIds)
