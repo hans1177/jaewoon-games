@@ -3081,3 +3081,9 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `goods/carpet.png` | PROJECT_ORIGINAL_ART, 오너 지시 ChatGPT 원화 | `4351fd773952cebe999b2968d39a6640d30d4df85987dc317248c5b34e6aad71` |
 | `goods/linen.png` | PROJECT_ORIGINAL_ART, 오너 지시 ChatGPT 원화 | `e06c40c0961e8d286612c6d45e24b30107565543e0ed432f744fa39cbf6ef4bf` |
 | `goods/tin.png` | PROJECT_ORIGINAL_ART, 오너 지시 ChatGPT 원화 | `0a8d8dba546bfdae77607da0a4acb39cb576c954dd67530430db3cf91c8e9ade` |
+| `portraits/` | hero_portugal_v2_01.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_portugal_v2_01.png |
+| `portraits/` | hero_portugal_v2_02.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_portugal_v2_02.png |
+| `portraits/` | hero_portugal_v2_06.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_portugal_v2_06.png |
+| `portraits/` | hero_portugal_v2_04.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_portugal_v2_04.png |
+| `portraits/` | hero_portugal_v2_03.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_portugal_v2_03.png |
+| `portraits/` | hero_portugal_v2_05.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_portugal_v2_05.png |
