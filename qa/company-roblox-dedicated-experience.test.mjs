@@ -914,7 +914,10 @@ test('Mare harbor animals preserve imported mesh scale and verify final bounds',
   assert.match(scene,/local isAnimal = kind == "Animals"/);
   assert.match(scene,/elseif isAnimal then math\.max\(ext\.X, ext\.Y, ext\.Z\)/);
   // 원경 예외는 비충돌 Terrain/Castle에 한정하며 일반 모델의 배율 제한을 보존한다.
-  assert.match(scene,/local distantBackdrop = not solid and desiredSize >= 80 and \(kind == "Terrain" or kind == "Castle"\)/);
+  assert.match(scene,/local distantBackdrop = not solid and \(desiredSize >= 80 and \(kind == "Terrain" or kind == "Castle"\)\s+or kind == "Terrain" and desiredSize >= 46 and \(asset == "cliff-cornerlarge-stone" or asset == "cliff-large-stone"\s+or asset == "cliff-cornerinnerlarge-rock" or asset == "cliff-diagonal-rock"\)\)/);
+  // 이스탄불·부산의 작은 원경도 기존 절벽 높이 상한 및 최종 크기 검증 경로를 사용한다.
+  assert.match(scene,/if highRelief and info\.portId == "istanbul" then 46 \+ \(i - 4\) \* 5\s+elseif highRelief and info\.portId == "busan" then 61 \+ \(i - 4\) \* 7/);
+  assert.match(scene,/local cliffHeightLimit = if distantBackdrop and kind == "Terrain" and string\.sub\(asset, 1, 6\) == "cliff-"/);
   assert.match(scene,/if not isAnimal and not distantBackdrop and \(ratio < 0\.01 or ratio > 100\) then\s*error\(/);
   assert.match(scene,/local scale = if isAnimal or distantBackdrop then m:GetScale\(\) \* ratio else ratio/);
   assert.match(scene,/if scale ~= scale or scale <= 0 or scale == math\.huge then error\(/);
