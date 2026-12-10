@@ -145,6 +145,8 @@ return function(D: any, S: any)
 			mult = T.nextStockMult(mult, 1, true)
 		end
 		local h = state.haggle
+		if h and h.portId == state.portId and h.deal and h.deal.expiresAt
+			and (if ctx.now then ctx.now() else os.time()) > h.deal.expiresAt then h.deal = nil end
 		local effect = ""
 		local appliedDeal = h and h.portId == state.portId and h.deal and h.deal.goodId == goodId
 		if appliedDeal then
@@ -227,6 +229,9 @@ return function(D: any, S: any)
 		if embargoed(state) or lockOf(state, state.portId, goodId) then return false, "지금은 거래할 수 없어요" end
 		local h = haggleState(state)
 		if h.tried[goodId] then return false, "이미 흥정해 봤어요. 다음 항구에서 다시 해 봐요" end
+		local now = if ctx.now then ctx.now() else os.time()
+		if h.pending and now > (h.pending.started or 0) + (h.pending.duration or 0) + 5 then h.pending = nil end
+		if h.deal and h.deal.expiresAt and now > h.deal.expiresAt then h.deal = nil end
 		if h.pending or h.deal then return false, "진행 중인 흥정이나 받은 견적을 먼저 마무리해 주세요" end
 		h.tried[goodId] = true
 		h.pending = makeHagglePending(goodId, ctx)
@@ -342,7 +347,7 @@ return function(D: any, S: any)
 		pct = math.clamp(pct, 0, 12)
 		local name = D.Ports.Goods[pend.goodId].name
 		if pct > 0 then
-			h.deal = { goodId = pend.goodId, mult = 1 - pct / 100 }
+			h.deal = { goodId = pend.goodId, mult = 1 - pct / 100, expiresAt = (if ctx.now then ctx.now() else os.time()) + 120 }
 			local intro = state.quests.active.intro_haggle_1
 			if intro then intro.delivered = 1 end
 			return true, string.format("흥정 성공! %s 다음 구매가 %d%% 싸져요", name, pct)
@@ -362,6 +367,9 @@ return function(D: any, S: any)
 		if not merchant and intel < 1 then return false, "교역 스킬이 필요해요" end
 		local h = haggleState(state)
 		if h.tried[goodId] or (h.deal and h.deal.goodId == goodId) then return false, "이미 흥정해 봤어요" end
+		local now = if ctx.now then ctx.now() else os.time()
+		if h.pending and now > (h.pending.started or 0) + (h.pending.duration or 0) + 5 then h.pending = nil end
+		if h.deal and h.deal.expiresAt and now > h.deal.expiresAt then h.deal = nil end
 		if h.pending or h.deal then return false, "진행 중인 흥정이나 받은 견적을 먼저 마무리해 주세요" end
 		h.tried[goodId] = true
 		local chance = harborCreditChance(state)
@@ -373,7 +381,7 @@ return function(D: any, S: any)
 		local reason = if supply and supply.supply >= 12 then "창고에 재고가 넉넉하군요. 지금 들여갈 테니 값을 맞춰 주세요."
 			elseif ((state.portTradeCredit and state.portTradeCredit[state.portId]) or 0) > 0 then "이 항구에서 꾸준히 거래했으니, 이번 견적을 조금 맞춰 주시겠어요?"
 			else "지금 거래할 수 있으니 조건을 조금 맞춰 주시겠어요?"
-		h.deal = { goodId = goodId, mult = 1 - pct / 100 }
+		h.deal = { goodId = goodId, mult = 1 - pct / 100, expiresAt = now + 120 }
 		return true, (if merchant then "선장: " else "동료: ") .. reason
 			.. string.format("\n상인: 좋소. 이번 견적은 %d%% 낮춰 드리죠. · 결제 전", pct)
 	end
