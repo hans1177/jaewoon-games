@@ -1,9 +1,10 @@
 # 드롭박스 자동 인입 최근 결과
 
-갱신: 2026-12-10 13:56 UTC
+갱신: 2026-12-10 21:15 UTC
 
 | 시각 | 파일 | 결과 | 이유 |
 |---|---|---|---|
+| 2026-12-10T21:07Z | `/Vibe2Transfer/inbox/CardArt/af_28.png` | 동일 원본 보존 | 동일 승인 원본 보존 |
 | 2026-12-10T13:54Z | `/Vibe2Transfer/inbox/Portraits/comp_t_surgeon.png` | 후보 반입 |  |
 | 2026-12-10T13:54Z | `/Vibe2Transfer/inbox/Portraits/comp_t_mate.png` | 후보 반입 |  |
 | 2026-12-10T13:54Z | `/Vibe2Transfer/inbox/Portraits/comp_t_purser.png` | 후보 반입 |  |
@@ -83,4 +84,3 @@
 | 2026-12-10T11:47Z | `/Vibe2Transfer/inbox/Portraits/hero_portugal_v2_03.png` | 후보 반입 |  |
 | 2026-12-10T11:47Z | `/Vibe2Transfer/inbox/Portraits/hero_portugal_v2_05.png` | 후보 반입 |  |
 | 2026-12-10T11:47Z | `/Vibe2Transfer/inbox/Portraits/hero_swahili_v2_03.png` | 후보 반입 |  |
-| 2026-12-10T11:47Z | `/Vibe2Transfer/inbox/Portraits/hero_swahili_v2_01.png` | 후보 반입 |  |
