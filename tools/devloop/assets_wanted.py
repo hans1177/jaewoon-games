@@ -171,24 +171,30 @@ def trade_goods_practice():
     }
     # [교역품 3D 실물 연습] 기존 게임 상품 전체를 기존 모델·권한·원본 GLB와 비교한다.
     # 외형이 같은 상품에만 직접 연결한다. 미완성은 후보/부족으로 두고 게시나 QA PASS로 승격하지 않는다.
-    client_file = os.path.join(root, "src", "StarterPlayer", "Game.client.luau")
-    with open(client_file, encoding="utf-8") as f:
-        client = f.read()
-    mapping_match = re.search(
-        r'for goodsId, cargoAsset in \{(.*?)\}\s*do\s*if AssetIds\["Cargo/"',
-        client, re.S)
-    if not mapping_match or 'for goodsId in PortData.Goods do' not in client:
+    # 실제 3D 항구 진열의 정본은 PortScene.GOOD_MESH이다. UI의 원화 우선 선택과 분리한다.
+    shared = os.path.join(root, "src", "ReplicatedStorage", "Shared")
+    with open(os.path.join(shared, "PortScene.luau"), encoding="utf-8") as f:
+        scene = f.read()
+    with open(os.path.join(shared, "AssetIds.luau"), encoding="utf-8") as f:
+        asset_ids = f.read()
+    mapping_match = re.search(r'local GOOD_MESH = \{(.*?)\n\}', scene, re.S)
+    if (not mapping_match or 'setmetatable(GOOD_MESH, { __index = function(_, good)' not in scene
+            or 'AssetIds["Cargo/" .. good]' not in scene or 'return { "Cargo", good }' not in scene
+            or 'local mesh = GOOD_MESH[good]' not in scene
+            or 'importedModel(siteParent, mesh[1], mesh[2]' not in scene):
         raise RuntimeError("TRADE_GOODS_3D_EXISTING_BINDING_MISSING")
-    source_mappings = dict(re.findall(r'\b([a-z][a-z0-9_]*)\s*=\s*"([a-z][a-z0-9_-]*)"',
-                                      mapping_match.group(1)))
-    if len(source_mappings) != len(re.findall(r'\b[a-z][a-z0-9_]*\s*=\s*"[a-z][a-z0-9_-]*"',
-                                             mapping_match.group(1))):
+    pairs = re.findall(r'\b([a-z][a-z0-9_]*)\s*=\s*\{\s*"Cargo",\s*"([a-z][a-z0-9_-]*)"',
+                       mapping_match.group(1))
+    source_mappings = dict(pairs)
+    if not pairs or len(source_mappings) != len(pairs):
         raise RuntimeError("TRADE_GOODS_3D_DUPLICATE_MAPPING")
+    bound_cargo = dict(re.findall(r'\["Cargo/([a-z][a-z0-9_-]*)"\]\s*=\s*([1-9][0-9]*)',
+                                  asset_ids))
     # [보호] 기존 승인된 원료 아이콘 및 제한 표현은 3D 모델 자동 교체에서 제외한다.
     visual_restricted = set(excluded) | {"wine", "rum"}
     three_d = []
     for good in sorted(game_goods):
-        model_name = good if "Cargo/" + good in registered else source_mappings.get(good)
+        model_name = source_mappings.get(good, good if good in bound_cargo else None)
         key = "Cargo/" + model_name if model_name else None
         asset = registered.get(key) if key else None
         good_image = registered.get("Goods/" + good)
@@ -206,6 +212,7 @@ def trade_goods_practice():
             glb_valid = (len(header) == 12 and header[:4] == b"glTF"
                          and struct.unpack("<I", header[4:8])[0] == 2)
         registry_valid = (bool(asset) and bool(re.fullmatch(r"[1-9][0-9]*", str(asset.get("assetId") or "")))
+                          and bound_cargo.get(model_name) == str(asset.get("assetId") or "")
                           and asset.get("assetType") == "Model"
                           and asset.get("license") in ("CC0-1.0", "PROJECT_ORIGINAL_ART")
                           and (asset.get("license") != "PROJECT_ORIGINAL_ART"

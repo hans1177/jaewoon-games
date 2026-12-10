@@ -601,9 +601,11 @@ test('Mare facility tabs provide unique nonempty labels for every rendered group
 });
 
 // [비주얼] 교역품은 78/60px 목록과 상세 모두 실제 Cargo 메시로 표시한다. 일반 메뉴/그림만 2D로 유지한다.
-test('Mare trade cards use registered 3D Cargo viewports even at compact mobile sizes',()=>{
+test('Mare trade cards prefer approved original art and retain registered Cargo viewports at compact mobile sizes',()=>{
   const client=fs.readFileSync('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau','utf8');
   const assets=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/assets-registered.json','utf8')).assets;
+  const approved=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/assets/APPROVED_IMAGES.json','utf8')).approved;
+  const ids=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau','utf8');
   const specs={
     cheese:'cheese', cloth:'textiles-a', coffee:'cup-coffee', fish:'fish',
     glass:'glass', iron:'iron-bars', olive_oil:'bottle-oil', pepper:'pepper-mill',
@@ -613,10 +615,15 @@ test('Mare trade cards use registered 3D Cargo viewports even at compact mobile 
     assert.equal(assets['Goods/'+good]?.assetType,'Image',good);
     assert.equal(assets['Cargo/'+model]?.assetType,'Model',model);
     assert.equal(assets['Cargo/'+model]?.usePermissionGranted,true,model);
-    assert.ok(client.includes(good+' = "'+model+'"'),'3D inventory must use matching registered model '+good);
+    assert.ok(approved['Goods/'+good],good+' approved original');
+    assert.ok(ids.includes('["Goods/'+good+'"] = '+assets['Goods/'+good].assetId),good+' active original ID');
+    assert.ok(ids.includes('["Cargo/'+model+'"] = '+assets['Cargo/'+model].assetId),model+' active model ID');
   }
   assert.equal(assets['Cargo/glass-wine']?.assetType,'Model');
-  assert.match(client,/GOOD_ICON\[goodsId\] = \{ "Cargo", cargoAsset, nil, "Goods\/" \.\. goodsId \}/);
+  const visual=client.split('function H.tradeGoodVisual(id)')[1].split('\nend')[0];
+  assert.match(visual,/local neutral = RESTRICTED_CARGO_ICON\[id\][\s\S]*if neutral then[\s\S]*return if AssetIds\[neutral\[1\] \.\. "\/" \.\. neutral\[2\]\] then neutral else \{ "Menu", "trade" \}[\s\S]*if AssetIds\["Goods\/" \.\. id\] then return \{ "Goods", id \} end[\s\S]*local cargo = GOOD_ICON\[id\][\s\S]*if cargo and AssetIds\[cargo\[1\] \.\. "\/" \.\. cargo\[2\]\] then return cargo end/);
+  assert.match(client,/gold = \{ "Cargo", "gold-bar" \}/);
+  assert.match(client,/GOOD_ICON\[id\] = spec/);
   assert.match(client,/local RESTRICTED_CARGO_ICON = \{/);
   const neutralCargo=client.split('local RESTRICTED_CARGO_ICON = {')[1].split('\n}')[0];
   for(const good of ['beer','sake','wine','rum']){
@@ -628,16 +635,17 @@ test('Mare trade cards use registered 3D Cargo viewports even at compact mobile 
   assert.match(client,/local assetId = AssetIds\[kind \.\. "\/" \.\. asset\]/);
   assert.match(client,/local vf = Instance\.new\("ViewportFrame"\)/);
   assert.match(client,/local specimenPx = if compactTrade then 44 elseif shortScreen then 56 else 96/);
-  assert.match(client,/modelIcon\(right, gi\[1\], gi\[2\], gi\[3\], specimenPx, sel\.name, gi\[4\]\)/);
+  assert.match(client,/modelIcon\(right, gi\[1\], gi\[2\], gi\[3\], specimenPx, sel\.name\)/);
   // [현행 교역 UI] 44px 목록 아이콘과 상세 표본을 분리하며 원화가 없으면 기존 Cargo 3D를 사용한다.
   assert.match(client,/local listPx = 44/);
   assert.match(client,/icon\.Size = UDim2\.fromOffset\(listPx, listPx\)/);
   assert.match(client,/icon\.Name = "TradeIndexArt"/);
-  assert.match(client,/modelIcon\(row, gi\[1\], gi\[2\], gi\[3\], listPx, g\.name, gi\[4\], nil, nil, true\)/);
+  assert.match(client,/modelIcon\(row, gi\[1\], gi\[2\], gi\[3\], listPx, g\.name, nil, nil, nil, true\)/);
   // 목록의 지연 생성은 실제 등록 Cargo 모델 사용을 대체하지 않는다.
   assert.match(client,/local lazy = deferPreview and px < 144 and not shipRefit and \(kind == "Cargo" or kind == "Naval"\)/);
   // [현행 탭 교역] 제거된 별도 cardF 화면 대신 목록의 실제 상품 ID와 원화 바인딩을 확인한다.
-  assert.match(client,/local listArtId = AssetIds\["Goods\/" \.\. g\.id\]/);
+  assert.match(client,/local gi = H\.tradeGoodVisual\(g\.id\)\s*local listArtId = H\.tradeGoodArtId\(g\.id\)/);
+  assert.match(client,/function H\.tradeGoodArtId\(id\)\s*if not RESTRICTED_CARGO_ICON\[id\] then\s*return AssetIds\["Goods\/" \.\. id\]\s*end\s*return nil/);
   // 현행 디자인은 별도 음영 이미지 대신 종이 프레임 안에 승인 원화를 직접 표시한다.
   assert.match(client,/art\.Name = "OriginalArt"/);
   assert.match(client,/art\.Image = "rbxassetid:\/\/" \.\. tostring\(assetId\)/);
@@ -741,26 +749,35 @@ test('Mare trade 69-item 3D practice stays source-bound and feeds existing Vibe 
   const client=fs.readFileSync(root+'/src/StarterPlayer/Game.client.luau','utf8');
   const seed=JSON.parse(fs.readFileSync(root+'/assets-wanted.seed.json','utf8'));
   assert.ok(seed.some(x=>x.id==='trade-goods-3d-models'));
-  assert.match(client,/for goodsId in PortData\.Goods do/);
-  assert.match(client,/AssetIds\["Cargo\/" \.\. goodsId\]/);
-  assert.match(client,/maize = "corn"/);
-  assert.match(client,/copper = "copper-bar"/);
-  assert.match(client,/silver = "silver-bar"/);
-  assert.match(client,/gems = "gems-sack"/);
+  const scene=fs.readFileSync(root+'/src/ReplicatedStorage/Shared/PortScene.luau','utf8');
+  const assetIds=fs.readFileSync(root+'/src/ReplicatedStorage/Shared/AssetIds.luau','utf8');
   assert.match(client,/local RESTRICTED_CARGO_ICON = \{/);
-  assert.match(client,/if not RESTRICTED_CARGO_ICON\[goodsId\]/);
+  assert.match(client,/function H\.tradeGoodVisual\(id\)/);
+  assert.match(client,/if not RESTRICTED_CARGO_ICON\[id\]/);
+  assert.match(scene,/setmetatable\(GOOD_MESH, \{ __index = function\(_, good\)/);
+  assert.match(scene,/AssetIds\["Cargo\/" \.\. good\]/);
+  assert.match(scene,/local mesh = GOOD_MESH\[good\]/);
+  assert.match(scene,/importedModel\(siteParent, mesh\[1\], mesh\[2\]/);
   const registered=JSON.parse(fs.readFileSync(root+'/assets-registered.json','utf8')).assets;
   const approved=JSON.parse(fs.readFileSync(root+'/assets/APPROVED_IMAGES.json','utf8')).approved;
-  const match=client.match(/for goodsId, cargoAsset in \{([\s\S]*?)\}\s*do\s*if AssetIds\["Cargo\//);
+  const match=scene.match(/local GOOD_MESH = \{([\s\S]*?)\n\}/);
   assert.ok(match);
-  const pairs=[...match[1].matchAll(/\b([a-z][a-z0-9_]*)\s*=\s*"([a-z][a-z0-9_-]*)"/g)];
-  assert.equal(pairs.length,15);
-  for(const [,good,cargo] of pairs){
-    assert.ok(ids.includes(good),good);
+  const pairs=[...match[1].matchAll(/\b([a-z][a-z0-9_]*)\s*=\s*\{\s*"Cargo",\s*"([a-z][a-z0-9_-]*)"/g)];
+  const mapping=new Map(pairs.map(([,good,cargo])=>[good,cargo]));
+  assert.equal(mapping.size,pairs.length);
+  assert.equal(mapping.get('maize'),'corn');
+  assert.equal(mapping.get('copper'),'copper-bar');
+  assert.equal(mapping.get('silver'),'silver-bar');
+  assert.equal(mapping.get('gems'),'gems-sack');
+  const bound=new Map([...assetIds.matchAll(/\["Cargo\/([a-z][a-z0-9_-]*)"\]\s*=\s*([1-9][0-9]*)/g)].map(([,name,id])=>[name,id]));
+  for(const good of ids.filter(id=>!['beer','sake','wine','rum','tobacco','opium'].includes(id))){
+    const cargo=mapping.get(good)??(bound.has(good)?good:null);
+    assert.ok(cargo,good);
     const model=registered['Cargo/'+cargo];
     assert.equal(model?.assetType,'Model',cargo);
-    assert.equal(model?.license,'CC0-1.0',cargo);
+    assert.ok(['CC0-1.0','PROJECT_ORIGINAL_ART'].includes(model?.license),cargo);
     assert.equal(model?.usePermissionGranted,true,cargo);
+    assert.equal(bound.get(cargo),String(model.assetId),cargo);
     assert.ok(approved['Goods/'+good],good);
   }
   const script=fs.readFileSync('tools/devloop/assets_wanted.py','utf8');
@@ -832,8 +849,10 @@ test('Mare trade keeps four tinted barrels and removes retired goods',()=>{
     assert.equal(asset?.usePermissionGranted,true,name);
     assert.ok(asset.assetId,name);
   }
-  assert.match(client,/GOOD_ICON\[id\] = if AssetIds\[neutral\[1\] \.\. "\/" \.\. neutral\[2\]\] then neutral else \{ "Menu", "trade" \}/);
-  assert.match(client,/if not RESTRICTED_CARGO_ICON\[goodsId\]/);
+  assert.match(client,/return if AssetIds\[neutral\[1\] \.\. "\/" \.\. neutral\[2\]\] then neutral else \{ "Menu", "trade" \}/);
+  assert.match(client,/function H\.tradeGoodArtId\(id\)\s*if not RESTRICTED_CARGO_ICON\[id\] then\s*return AssetIds\["Goods\/" \.\. id\]\s*end\s*return nil/);
+  assert.match(client,/RESTRICTED_CARGO_ICON\[id\] = RESTRICTED_CARGO_ICON\[base\]/);
+  assert.match(client,/if neutral then RESTRICTED_CARGO_ICON\[id\] = neutral end/);
   assert.doesNotMatch(client,/SAFE_INGREDIENT_ICON/);
   assert.doesNotMatch(client,/\btobacco\b/);
   for(const file of ['Ports','Quests','KnowledgeCards','Sites','WorldEvents','HistoryEvents','People','PeopleTalk','Fields']){
@@ -2189,10 +2208,15 @@ test('Mare donkey rig candidate keeps original geometry and has real skinned joi
 test('Mare resident gender garment variants require registered loaded models and preserve common assets',()=>{
   const pose=fs.readFileSync('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau','utf8');
   assert.ok(pose.includes('local variant = alt .. "_" .. gender'));
-  assert.ok(pose.includes('if AssetIds["People/" .. variant] and loaded and loaded:IsA("Model") then alt = variant end'));
+  assert.ok(pose.includes('if AssetIds["People/" .. variant] and residentWearableReady(loaded) then alt = variant end'));
+  const wearable=pose.split('local function residentWearableReady(candidate)')[1].split('\nend')[0];
+  assert.match(wearable,/if not candidate or not candidate:IsA\("Model"\) then return false end/);
+  assert.match(wearable,/if count > 12 then return false end/);
+  assert.match(wearable,/part\.Transparency < 0\.95 and part\.LocalTransparencyModifier < 0\.95 then visible = true/);
+  assert.match(wearable,/return visible/);
   assert.ok(pose.includes('local common = string.gsub(assetName, "_female$", "")'));
   for(const slot of ['belt','cuff','boot'])assert.ok(pose.includes('local '+slot+' = npcOutfit and baseSlot == "outfit_'+slot+'"'));
-  assert.ok(pose.includes('if AssetIds["People/" .. selected[1]] and loaded and loaded:IsA("Model") then'));
+  assert.ok(pose.includes('if AssetIds["People/" .. selected[1]] and residentWearableReady(loaded) then'));
 });
 
 // [주민 정면] 얼굴 표면은 머리의 원본 데칼 면을 따라야 한다. 몸통 축으로 반대쪽에 덧그리지 않는다.
@@ -2378,10 +2402,14 @@ test('Mare selected family shows and equips its original historical weapon with 
   assert.match(ui,/first|intro|menu/i);
   assert.match(ui,/titlePanel\.Size = UDim2\.new\(0\.58, 0, 1, -28\)/,'single-start-screen title selection stays within viewport');
   assert.match(ui,/lim\.MaxSize = Vector2\.new\(720, 9999\)/);
-  assert.match(ui,/go\.TextSize = 22/,'main start button stays legible');
+  const primary=ui.split('local go = mkButton(footer,\n\t\tif not H.titleOriginReady')[1].split('-- 선택 항목을 바꿔')[0];
+  assert.match(primary,/UDim2\.new\(1, -16, 0, 48\)/,'main start button retains a 48px touch height');
+  assert.match(primary,/go\.TextSize = (?:2[0-9]|[3-9][0-9])/,'main start button stays legible');
+  assert.match(primary,/go\.Name = "TitlePrimaryAction"\s*go\.Position = UDim2\.fromOffset\(8, 29\)/);
+  assert.match(primary,/H\.titleConfirmRestart = true[\s\S]*H\.startNewGame\(\)/);
   assert.match(ui,/H\.titleSetupOpen = false -- 이어하기와 새 항해 준비를 같은 화면에서 펼친다/);
   assert.match(ui,/elseif view then "⚓ 새 항해 출항" else "⚓ 출항하기"/);
-  assert.match(ui,/go\.LayoutOrder = nxt\(\)/);
+  assert.match(ui,/footer\.Parent = titlePanel[\s\S]*titleScroll\.Size = UDim2\.new\(1, -8, 1, -100\)/);
 });
 
 test('Mare existing Quaternius outfit originals remain source-verifiable without claiming native animation QA',()=> {
