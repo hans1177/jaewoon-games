@@ -64,3 +64,24 @@ test('공용 Studio 대기는 수동·후보·모션까지 보호하고 수요 �
   assert.ok(workflow.indexOf('# [최종 대기 확인]') < workflow.lastIndexOf('gh workflow run devloop-studio.yml'));
 });
 
+
+// [실제 촬영 중복 회귀] 서로 다른 시설 사진이 같은 바이트면 실패하며 오류 원본은 보존한다.
+test('서로 다른 시설의 동일 화면은 촬영 성공이 아니다', () => {
+  const workflow = rd('.github/workflows/devloop-studio.yml');
+  const start = workflow.indexOf('const frameHashes = new Map(');
+  const end = workflow.indexOf('const previousDir =', start);
+  assert.ok(start >= 0 && end > start);
+  const source = workflow.slice(start,end);
+  const run = new Function('frameIntegrity','digest','path','out','deep',source+'\nreturn {frameIntegrity,duplicateGroups,duplicateSceneFrames};');
+  const names = ['tab_map-0.jpg','tab_yard-0.jpg','tab_battle-0.jpg','failure_step_53-0.jpg','ui_main_menu_icons-0.jpg','tab_trade-0.jpg'];
+  const rows = names.map(name=>({name,status:'PASS'}));
+  const result = run(rows, file=>file==='tab_trade-0.jpg'?'b':'a',{join:(_dir,name)=>name},'',true);
+  assert.equal(result.duplicateSceneFrames,4);
+  assert.equal(result.duplicateGroups[0].conflicting,true);
+  assert.deepEqual(result.frameIntegrity.map(row=>row.status),['FAIL','FAIL','FAIL','PASS','FAIL','PASS']);
+  const legitimate = run([{name:'tab_route-0.jpg',status:'PASS'},{name:'tab_route-1.jpg',status:'PASS'},{name:'failure_step_8-0.jpg',status:'PASS'}],()=> 'same',{join:(_dir,name)=>name},'',true);
+  assert.equal(legitimate.duplicateSceneFrames,0);
+  assert.equal(legitimate.duplicateGroups[0].conflicting,false);
+  assert.match(workflow,/captures\.some\(name => frameIntegrity\.find/);
+  assert.match(workflow,/STUDIO_SCREENSHOT_DUPLICATE_SCENE/);
+});
