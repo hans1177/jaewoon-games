@@ -1,0 +1,456 @@
+{
+ "sourceRevision": "824cbc25bc34a2c1584734c469b662a12f54412e",
+ "log": [
+  {
+   "step": 1,
+   "capture": "c00_start",
+   "files": 1
+  },
+  {
+   "step": 2,
+   "ctx": "Client",
+   "out": "QAAutoIntro on\ntext"
+  },
+  {
+   "step": 3,
+   "ctx": "Client",
+   "out": "INTRO_CENTER_QA_MONITOR_READY\ntext"
+  },
+  {
+   "step": 4,
+   "ctx": "Client",
+   "out": "MARE_TITLE_READY:TitleBackdrop:프랑스\ntext"
+  },
+  {
+   "step": 6,
+   "click": "title01",
+   "at": "596,92",
+   "out": "596,92 CLICK=프랑스\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 596,
+      "y": 92
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 8,
+   "capture": "t01",
+   "files": 1
+  },
+  {
+   "step": 9,
+   "ctx": "Client",
+   "out": "SCROLLED 설정\ntext"
+  },
+  {
+   "step": 11,
+   "click": "title02",
+   "at": "292,189",
+   "out": "292,189 CLICK=설정\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 292,
+      "y": 189
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 13,
+   "capture": "t02",
+   "files": 1
+  },
+  {
+   "step": 14,
+   "ctx": "Client",
+   "out": "SCROLLED 음악 켜짐\ntext"
+  },
+  {
+   "step": 16,
+   "click": "title03",
+   "at": "756,189",
+   "out": "756,189 CLICK=음악 켜짐\ntext",
+   "inputAction": {
+    "datamodel_type": "Client",
+    "actions": [
+     {
+      "action": "mouseButtonClick",
+      "mouse_button": "left",
+      "x": 756,
+      "y": 189
+     }
+    ]
+   },
+   "status": "DISPATCHED",
+   "mouseResponse": "Success text"
+  },
+  {
+   "step": 18,
+   "capture": "intro_center_early",
+   "files": 1
+  },
+  {
+   "step": 20,
+   "capture": "intro_center_next",
+   "files": 1
+  },
+  {
+   "step": 22,
+   "capture": "intro_center_late",
+   "files": 1
+  },
+  {
+   "step": 24,
+   "capture": "t03",
+   "files": 1
+  },
+  {
+   "step": 25,
+   "ctx": "Client",
+   "out": "INTRO_STUCK step=name reply=nil stale=nil trace=nil companions=0 name=true comp=true portrait=true\ntext"
+  }
+ ],
+ "errors": [
+  "step26:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:1: INTRO_STAGE_COUNT_MISSING 0  | text"
+ ],
+ "stepFailures": [
+  {
+   "step": 26,
+   "type": "luau",
+   "context": "Client",
+   "signature": "INTRO_STAGE_COUNT_MISSING",
+   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:1: INTRO_STAGE_COUNT_MISSING 0  | text",
+   "nextScreenshot": null,
+   "continuation": "ABORT_REQUIRED"
+  }
+ ],
+ "stepTimings": [
+  {
+   "step": 0,
+   "type": "wait",
+   "elapsedMs": 28005
+  },
+  {
+   "step": 1,
+   "type": "capture",
+   "elapsedMs": 1484
+  },
+  {
+   "step": 2,
+   "type": "luau",
+   "elapsedMs": 249
+  },
+  {
+   "step": 3,
+   "type": "luau",
+   "elapsedMs": 266
+  },
+  {
+   "step": 4,
+   "type": "luau",
+   "elapsedMs": 285
+  },
+  {
+   "step": 5,
+   "type": "wait",
+   "elapsedMs": 407
+  },
+  {
+   "step": 6,
+   "type": "click_from_luau",
+   "elapsedMs": 1109
+  },
+  {
+   "step": 7,
+   "type": "wait",
+   "elapsedMs": 2005
+  },
+  {
+   "step": 8,
+   "type": "capture",
+   "elapsedMs": 988
+  },
+  {
+   "step": 9,
+   "type": "luau",
+   "elapsedMs": 304
+  },
+  {
+   "step": 10,
+   "type": "wait",
+   "elapsedMs": 408
+  },
+  {
+   "step": 11,
+   "type": "click_from_luau",
+   "elapsedMs": 1194
+  },
+  {
+   "step": 12,
+   "type": "wait",
+   "elapsedMs": 2008
+  },
+  {
+   "step": 13,
+   "type": "capture",
+   "elapsedMs": 1316
+  },
+  {
+   "step": 14,
+   "type": "luau",
+   "elapsedMs": 293
+  },
+  {
+   "step": 15,
+   "type": "wait",
+   "elapsedMs": 403
+  },
+  {
+   "step": 16,
+   "type": "click_from_luau",
+   "elapsedMs": 1414
+  },
+  {
+   "step": 17,
+   "type": "wait",
+   "elapsedMs": 1701
+  },
+  {
+   "step": 18,
+   "type": "capture",
+   "elapsedMs": 1938
+  },
+  {
+   "step": 19,
+   "type": "wait",
+   "elapsedMs": 1812
+  },
+  {
+   "step": 20,
+   "type": "capture",
+   "elapsedMs": 1469
+  },
+  {
+   "step": 21,
+   "type": "wait",
+   "elapsedMs": 1804
+  },
+  {
+   "step": 22,
+   "type": "capture",
+   "elapsedMs": 1415
+  },
+  {
+   "step": 23,
+   "type": "wait",
+   "elapsedMs": 3709
+  },
+  {
+   "step": 24,
+   "type": "capture",
+   "elapsedMs": 1846
+  },
+  {
+   "step": 25,
+   "type": "luau",
+   "elapsedMs": 41070
+  },
+  {
+   "step": 26,
+   "type": "luau",
+   "elapsedMs": 1267
+  }
+ ],
+ "consoleCapture": {
+  "captured": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "errors": []
+ },
+ "summary": {
+  "plannedSteps": 1302,
+  "completedSteps": 27,
+  "plannedClicks": 12,
+  "successfulClicks": 3,
+  "skippedOptionalClicks": 0,
+  "plannedFrames": 184,
+  "capturedFrames": 7,
+  "abortedEarly": true
+ },
+ "visualSamples": [
+  {
+   "name": "c00_start",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 200371,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "scene": {
+    "camera": true,
+    "sky": false,
+    "departing": false,
+    "atmosphere": false,
+    "brightness": 1,
+    "voyageScene": false,
+    "voyageHud": false
+   }
+  },
+  {
+   "name": "t01",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 198325,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "프랑스"
+  },
+  {
+   "name": "t02",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 152207,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "설정"
+  },
+  {
+   "name": "intro_center_early",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 204392,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "음악 켜짐"
+  },
+  {
+   "name": "intro_center_next",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 204392,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "음악 켜짐"
+  },
+  {
+   "name": "intro_center_late",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 204392,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "음악 켜짐"
+  },
+  {
+   "name": "t03",
+   "frame": {
+    "pass": true,
+    "frames": [
+     {
+      "bytes": 204392,
+      "width": 0,
+      "height": 0,
+      "pass": true
+     }
+    ]
+   },
+   "interaction": "음악 켜짐"
+  }
+ ],
+ "abortDiagnostics": {
+  "step": 26,
+  "type": "luau",
+  "elapsedMs": 383,
+  "context": "Client",
+  "lastScreenshot": "t03",
+  "lastClick": "title03",
+  "probes": {
+   "Client": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_CLIENT\ntext"
+   },
+   "Server": {
+    "reachable": true,
+    "output": "STUDIO_CONTEXT_SERVER\ntext"
+   }
+  },
+  "transportUnavailable": false
+ },
+ "assetDemandObservations": [],
+ "visualEvidence": {
+  "framesChecked": 7,
+  "framesWithInvalidSize": 0,
+  "voyageSceneObserved": false,
+  "departureObserved": false,
+  "voyageDiagnostics": [],
+  "graphicalQuality": "REVIEW_CAPTURED_FRAMES"
+ },
+ "compositeErrors": {
+  "groups": [
+   {
+    "signature": "INTRO_STAGE_COUNT_MISSING",
+    "count": 1,
+    "steps": [
+     26
+    ],
+    "screenshots": [],
+    "screenshotFiles": [],
+    "recoveries": []
+   }
+  ],
+  "failedSteps": 1,
+  "continuedFailures": 0,
+  "remainingSteps": 1275,
+  "consoleErrors": [],
+  "otherErrors": []
+ }
+}
