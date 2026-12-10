@@ -331312,11 +331312,12 @@
     },
     {
       "id": "sys-qa-source-sync-39525214fce1bb40f8cf2652",
-      "status": "queued",
+      "status": "running",
       "priority": "normal",
       "department": "qa",
       "taskType": "source-regression-expansion",
       "gameId": null,
+      "jointDecisionRequired": false,
       "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
       "responsibleFiles": [
         "qa/vibe-brain.test.mjs"
@@ -331324,9 +331325,7 @@
       "contextFiles": [
         "tools/devloop/merge_train.py"
       ],
-      "verificationCommands": [
-        "node --test --test-reporter=tap qa/vibe-brain.test.mjs"
-      ],
+      "focusPatterns": {},
       "acceptanceCriteria": [
         "EXISTING_TESTS_UNCHANGED",
         "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
@@ -331334,30 +331333,59 @@
         "CURRENT_SOURCE_REVISION_REQUIRED",
         "PRIMARY_AI_SUPERVISION_REQUIRED"
       ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/vibe-brain.test.mjs"
+      ],
+      "dependencies": [],
+      "relatedTaskIds": [],
+      "blockedTaskIds": [],
+      "retries": 0,
+      "recurrenceCount": 0,
+      "failureStage": null,
+      "failureSignature": null,
+      "failureClass": null,
+      "handoffCount": 0,
+      "previousReservationId": null,
+      "blastRadius": "shared-qa:qa/vibe-brain.test.mjs",
+      "knownGoodRevision": null,
+      "repairRisk": 2,
+      "sourceMutationRequired": true,
+      "sourceMutationBaseline": null,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "maxRetries": null,
+      "reservationId": "system-ai:48491028908:1",
+      "reservedAt": "2026-12-10T06:59:00.000Z",
+      "candidateBranch": null,
+      "pullRequestUrl": null,
+      "lastOutcome": null,
+      "blocker": null,
       "evidence": [
         "qa-auto-source-sync:v1",
         "qa-auto-source-base:87fd28a87386082a1a8e1fdf3cc0b4278ba94f61",
         "qa-auto-source-head:7295dcb4153f2106cf3b10d04ba771e41889f49a",
-        "qa-auto-source-blob:7320eb37cc434741cf0ad67b05a71d01f73215ed:tools/devloop/merge_train.py"
+        "qa-auto-source-blob:7320eb37cc434741cf0ad67b05a71d01f73215ed:tools/devloop/merge_train.py",
+        "system-ai-impact-score:152",
+        "system-ai-blocked-task-count:0",
+        "system-ai-common-bottleneck:NO"
       ],
-      "sourceMutationRequired": true,
       "supervisorReviewRequired": true,
-      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
-      "repairRisk": 2,
-      "blastRadius": "shared-qa:qa/vibe-brain.test.mjs"
+      "impactScore": 152,
+      "impactComponents": {
+        "severity": 2,
+        "verifiedQaPriority": 0,
+        "blockedTaskCount": 0,
+        "recurrenceCount": 0,
+        "dependencyCentrality": 0,
+        "criticalPathDepth": 0,
+        "transitiveBlockedTaskCount": 0,
+        "ageHours": 0,
+        "repairRisk": 2
+      },
+      "createdAt": "2026-12-10T06:58:52.671Z",
+      "updatedAt": "2026-12-10T06:59:00.000Z"
     }
   ],
   "qaAssignmentReceipts": [
-    {
-      "runId": "47053860135",
-      "head": "553e2c08e3a1e44183e56dd0a82076c451ed6573",
-      "createdAt": "2026-12-03T06:56:09.000Z"
-    },
-    {
-      "runId": "47053903910",
-      "head": "03e51bef335ed3d03dd1726b79b41b28678fa2dc",
-      "createdAt": "2026-12-03T06:56:29.000Z"
-    },
     {
       "runId": "47061817198",
       "head": "db360632b68ae171d858be593ae47dd6e269c735",
