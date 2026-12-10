@@ -465,22 +465,43 @@ function C.stageShip(name: string, groupName: string?, view: string?)
 		local tanY = math.tan(math.rad(fov * 0.5))
 		local tanX = tanY * aspect
 		local basis = CFrame.lookAt(cf.Position + direction, cf.Position)
-		local corners = {}
-		local distance = 0.15
+		local corners, localCorners = {}, {}
+		local distance, nearDistance = 0.15, 0.15
 		for _, x in {-1, 1} do
 			for _, y in {-1, 1} do
 				for _, z in {-1, 1} do
 					local corner = cf:PointToWorldSpace(Vector3.new(size.X * x, size.Y * y, size.Z * z) * 0.5)
 					table.insert(corners, corner)
 					local v = basis:VectorToObjectSpace(corner - cf.Position)
+					table.insert(localCorners, v)
+					nearDistance = math.max(nearDistance, v.Z + 0.15)
 					distance = math.max(distance, v.Z + 0.15,
 						v.Z + math.abs(v.X) / (tanX * fill),
 						v.Z + math.abs(v.Y) / (tanY * fill))
 				end
 			end
 		end
+		-- 비스듬하거나 길쭉한 물체는 가까운 모서리만 화면을 차지할 수 있다.
+		-- 시점 방향은 유지하고 프러스텀 교집합으로 수평·수직 중심 및 최소 안전 거리를 찾는다.
+		local function frameBounds(d)
+			local left, right, bottom, top = -math.huge, math.huge, -math.huge, math.huge
+			for _, v in localCorners do
+				local halfX, halfY = (d - v.Z) * tanX * fill, (d - v.Z) * tanY * fill
+				left, right = math.max(left, v.X - halfX), math.min(right, v.X + halfX)
+				bottom, top = math.max(bottom, v.Y - halfY), math.min(top, v.Y + halfY)
+			end
+			return left, right, bottom, top
+		end
+		for _ = 1, 24 do
+			local mid = (nearDistance + distance) * 0.5
+			local left, right, bottom, top = frameBounds(mid)
+			if left <= right and bottom <= top then distance = mid else nearDistance = mid end
+		end
+		local left, right, bottom, top = frameBounds(distance)
+		assert(left <= right and bottom <= top, "REVIEW_FRAME_FIT_FAILED:" .. key)
+		local center = cf.Position + basis:VectorToWorldSpace(Vector3.new((left + right) * 0.5, (bottom + top) * 0.5, 0))
 		workspace:SetAttribute("ShotFov", fov)
-		local shot = CFrame.lookAt(cf.Position + direction * distance, cf.Position)
+		local shot = CFrame.lookAt(center + direction * distance, center)
 		workspace:SetAttribute("ShotCF", shot)
 		-- 같은 대상의 모든 방향에서 카메라 적용 및 렌더 정착을 확인한 뒤 캡처한다.
 		local run = game:GetService("RunService")
