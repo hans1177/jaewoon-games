@@ -3084,6 +3084,18 @@ test('항구와 탐험의 흰 수입 건물은 문화권 지붕·석재·목재 
  assert.match(block,/Enum\.Material\.Slate, roofColor/);
  assert.match(block,/Enum\.Material\.WoodPlanks/);
  assert.match(block,/Enum\.Material\.Cobblestone/);
+ // [원본 PBR 보존] 색상지도 없는 명시적 벽/지붕만 기존 설치 함수에서 색을 복구한다.
+ const relief=block.slice(block.indexOf('elseif kind == "Town" and sa and p.MaterialVariant == ""'),block.indexOf('if not hasParts then'));
+ assert.ok(relief.includes('sa.ColorMap == "" and sa.MetalnessMap == ""'));
+ assert.ok(relief.includes('sa.NormalMap ~= "" or sa.RoughnessMap ~= ""'));
+ assert.ok(relief.includes('not (p:IsA("MeshPart") and p.TextureID ~= "")'));
+ assert.ok(relief.includes('child:IsA("SpecialMesh") and child.TextureId ~= ""'));
+ assert.ok(relief.includes('child:IsA("Decal") or child:IsA("Texture")'));
+ assert.ok(relief.includes('readable and reliefOnly and not coloredLayer and surfaceLow >= 0.35'));
+ assert.ok(relief.includes('surfaceHigh - surfaceLow <= 0.10 and (wall or roof)'));
+ assert.ok(relief.includes('local paint = if roof then roofColor else wallColor'));
+ assert.ok(relief.includes('p.Color = paint') && relief.includes('sa.Color = paint'));
+ assert.doesNotMatch(relief,/(?:sa\.(?:ColorMap|NormalMap|RoughnessMap|MetalnessMap)|p\.Material|p\.TextureID)\s*=(?!=)/);
  assert.match(block,/m:SetAttribute\("ArchitectureRestoredSurfaces", restoredSurfaces\)/);
  assert.match(block,/m:SetAttribute\("ArchitectureCulture", currentKey\)/);
  assert.match(port,/houseTier = sceneLevel/);
