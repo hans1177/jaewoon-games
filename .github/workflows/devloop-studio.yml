@@ -673,7 +673,8 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or $sourceSha -cnotmatch '^[a-f0-9]{40}$') { throw 'STUDIO_CHECKOUT_SHA_UNVERIFIED' }
           # [최신 메인] 후보·공용 모션의 고정 소스는 기존 검증을 유지하고 일반 게임 촬영만 최신 main과 대조한다.
           $checkMainFreshness = ([string]$env:STUDIO_CANDIDATE_REF) -eq '' -and -not $env:STUDIO_MOTION_ATOM
-          # [정본 비교] 등록 대기 목록·촬영 체크아웃에서 제외된 미등록 원본 보관함·웹 현황표만 비런타임으로 비교한다. 등록표·게임 소스·중앙정책은 계속 차단한다.
+          # [정본 비교] 등록 대기 목록·미등록 원본·웹 현황표 및 실제 촬영에 사용하지 않는 배포 호출/회귀 파일만 제외한다.
+          # 일반 촬영의 결과와 체크아웃 SHA는 유지한다. 등록표·게임 소스·중앙정책·촬영 명령·실행기 변경은 계속 차단한다.
           function Get-StudioSourceFreshness([string]$expected, [string]$current) {
             if ($expected -cnotmatch '^[a-f0-9]{40}$' -or $current -cnotmatch '^[a-f0-9]{40}$') { return 'UNVERIFIED' }
             if ($expected -ceq $current) { return 'CURRENT' }
@@ -687,7 +688,7 @@ jobs:
               $fetchExit = $LASTEXITCODE
             } finally { $ErrorActionPreference = $previousPreference }
             if ($fetchExit -ne 0) { return 'UNVERIFIED' }
-            & git -C main diff --quiet $expected $current -- . ':(exclude)roblox-games/mare-essentia/assets-wanted.json' ':(exclude)roblox-games/mare-essentia/assets/inbox-hold/' ':(exclude)vibe-ladder-status.json'
+            & git -C main diff --quiet $expected $current -- . ':(exclude)roblox-games/mare-essentia/assets-wanted.json' ':(exclude)roblox-games/mare-essentia/assets/inbox-hold/' ':(exclude)vibe-ladder-status.json' ':(exclude)tools/devloop/merge_train.py' ':(exclude).github/workflows/company-roblox-source-drift-sync.yml' ':(exclude)qa/company-roblox-source-drift-sync.test.mjs' ':(exclude)qa/vibe-brain.test.mjs'
             $diffExit = $LASTEXITCODE
             if ($diffExit -eq 0) { return 'CURRENT' }
             if ($diffExit -eq 1) { return 'STALE' }
@@ -722,6 +723,9 @@ jobs:
             if ($LASTEXITCODE -eq 0) { Write-Host 'STUDIO_SOURCE_RETRY=REQUESTED' }
             else { Write-Host 'STUDIO_SOURCE_RETRY=DISPATCH_UNVERIFIED' }
           }
+          # [진단 촬영] 실제 빌드가 확인된 이전 main은 정책·실행기 변경이 없을 때만 진단용으로 끝까지 촬영한다.
+          # 최신 승인·자동수리·전수 촬영의 엄격한 소스 조건은 기존 보관 단계에서 그대로 유지한다.
+          $launchDiagnosticOnly = $false
           if ($checkMainFreshness) {
             $currentMain = ([string](& gh api "repos/$env:GITHUB_REPOSITORY/branches/main" --jq '.commit.sha')).Trim()
             if ($LASTEXITCODE -ne 0 -or $currentMain -cnotmatch '^[a-f0-9]{40}$') { throw 'STUDIO_MAIN_SHA_UNVERIFIED' }
@@ -731,10 +735,22 @@ jobs:
             if ($env:STUDIO_PORT_BATCH -ne '0' -and $sourceSha -cne $currentMain) { $fresh = 'STALE' }
             if ($fresh -ne 'CURRENT') {
               Write-Host "STUDIO_STALE_SOURCE_AT_LAUNCH=$sourceSha current=$currentMain freshness=$fresh"
-              if ($fresh -eq 'STALE') { Request-StudioLatestSource }
-              throw 'STUDIO_STALE_SOURCE_AT_LAUNCH'
+              if ($fresh -eq 'STALE' -and $env:STUDIO_PORT_BATCH -eq '0' -and $env:CAP_GAME -ceq 'mare-essentia') {
+                # 변경된 중앙정책·보안·실행 코드 또는 비교 실패는 이전 소스 실행을 허용하지 않는다.
+                & git -C main diff --quiet $sourceSha $currentMain -- company-learning/ .github/ tools/ AGENTS.md START_HERE.md
+                $controlDiffExit = $LASTEXITCODE
+                if ($controlDiffExit -eq 0) {
+                  $launchDiagnosticOnly = $true
+                  Write-Host "STUDIO_PINNED_DIAGNOSTIC_ONLY=$sourceSha current=$currentMain"
+                }
+              }
+              if (-not $launchDiagnosticOnly) {
+                if ($fresh -eq 'STALE') { Request-StudioLatestSource }
+                throw 'STUDIO_STALE_SOURCE_AT_LAUNCH'
+              }
+            } else {
+              Write-Host "STUDIO_MAIN_SOURCE_FRESH_AT_LAUNCH=$sourceSha current=$currentMain"
             }
-            Write-Host "STUDIO_MAIN_SOURCE_FRESH_AT_LAUNCH=$sourceSha current=$currentMain"
           }
           if (([string]$env:STUDIO_CANDIDATE_REF) -ne '') {
             $prJson = & gh pr view $env:STUDIO_CANDIDATE_REF --repo $env:GITHUB_REPOSITORY --json headRefName,headRefOid,baseRefName,baseRefOid,state,headRepositoryOwner
@@ -1223,6 +1239,9 @@ jobs:
               # 촬영 결과의 원본 SHA는 그대로 보존하고 확인된 등록 대기 목록 차이만 허용한다.
               if ([string]$report.sourceRevision -cne $sourceSha) {
                 $env:STUDIO_MAIN_FRESHNESS = 'UNVERIFIED'
+              } elseif ($launchDiagnosticOnly) {
+                # 시작부터 진단 전용이었던 회차는 이후 main이 되돌아가도 최신 승인으로 승격하지 않는다.
+                $env:STUDIO_MAIN_FRESHNESS = 'STALE'
               } elseif ($env:STUDIO_PORT_BATCH -ne '0' -and $currentMain -cne $sourceSha) {
                 $env:STUDIO_MAIN_FRESHNESS = 'STALE'
               } else {
