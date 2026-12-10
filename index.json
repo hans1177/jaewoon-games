@@ -58,6 +58,33 @@
       "path": "runs/48549881965"
     },
     {
+      "runId": "48645996469",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-10T21:21:37.763Z",
+      "sourceRevision": "190af61efb568e02cfd06ffc8b236437800c1c76",
+      "captureArtifact": {
+        "name": "studio-frames-48645996469",
+        "retentionDays": 1,
+        "runId": "48645996469"
+      },
+      "result": "FAIL",
+      "frames": 184,
+      "changedFrames": 4,
+      "summary": {
+        "plannedSteps": 1302,
+        "completedSteps": 1302,
+        "plannedClicks": 15,
+        "successfulClicks": 15,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 184,
+        "abortedEarly": false
+      },
+      "path": "runs/48645996469"
+    },
+    {
       "runId": "48560031224",
       "kind": "deep",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
@@ -110,33 +137,6 @@
         "abortedEarly": true
       },
       "path": "runs/48558217078"
-    },
-    {
-      "runId": "48556558353",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-10T13:36:49.445Z",
-      "sourceRevision": "6b7a7aa589313c1379fa329465f1e9594c48709c",
-      "captureArtifact": {
-        "name": "studio-frames-48556558353",
-        "retentionDays": 1,
-        "runId": "48556558353"
-      },
-      "result": "FAIL",
-      "frames": 23,
-      "changedFrames": 3,
-      "summary": {
-        "plannedSteps": 1302,
-        "completedSteps": 98,
-        "plannedClicks": 14,
-        "successfulClicks": 7,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 22,
-        "abortedEarly": true
-      },
-      "path": "runs/48556558353"
     },
     {
       "runId": "48530062853",
