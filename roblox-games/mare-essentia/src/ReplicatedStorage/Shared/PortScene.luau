@@ -14270,8 +14270,15 @@ function PortScene.build(info, onFacility)
 				local source = target and naval and AssetIds["Naval/" .. target] and naval:FindFirstChild(target)
 				-- 구형 선체나 임시 외형으로 시작해도 등록된 동일 함종이 도착하면 교체한다.
 				if not source and not current then
-					target = if preferLight then full else light
-					source = naval and AssetIds["Naval/" .. target] and naval:FindFirstChild(target)
+					local preferredBase = if preferLight then light else full
+					local alternateBase = if preferLight then full else light
+					for _, base in { preferredBase, alternateBase } do
+						local candidate = naval and AssetIds["Naval/" .. base] and naval:FindFirstChild(base)
+						if candidate and candidate:IsA("Model") then
+							target, source = base, candidate
+							break
+						end
+					end
 				end
 				if target ~= current and source and source:IsA("Model") then
 					shipVisual.switching = true
