@@ -3087,3 +3087,9 @@ Roblox 등록은 정식 `owner-mare-essentia-assets.yml`만 사용하며, 자산
 | `portraits/` | hero_portugal_v2_04.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_portugal_v2_04.png |
 | `portraits/` | hero_portugal_v2_03.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_portugal_v2_03.png |
 | `portraits/` | hero_portugal_v2_05.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_portugal_v2_05.png |
+| `portraits/` | hero_korea_v2_06.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_korea_v2_06.png |
+| `portraits/` | hero_korea_v2_03.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_korea_v2_03.png |
+| `portraits/` | hero_korea_v2_01.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_korea_v2_01.png |
+| `portraits/` | hero_korea_v2_05.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_korea_v2_05.png |
+| `portraits/` | hero_korea_v2_02.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_korea_v2_02.png |
+| `portraits/` | hero_korea_v2_04.png | hans1177 (owner) · PROJECT_ORIGINAL_ART | dropbox:/Vibe2Transfer/inbox/Portraits/hero_korea_v2_04.png |
