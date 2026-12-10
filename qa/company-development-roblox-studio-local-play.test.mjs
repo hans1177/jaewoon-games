@@ -5254,7 +5254,7 @@ test('Studio guards live main at launch and archives stale evidence without curr
   // [진단 전용] 이전 main 촬영 허용은 확인된 STALE 일반 마레 회차와 변경 없는 제어 코드에 한정한다.
   const launchGate=workflow.slice(workflow.indexOf('$launchDiagnosticOnly = $false'),capture);
   assert.ok(launchGate.includes("if ($fresh -eq 'STALE' -and $env:STUDIO_PORT_BATCH -eq '0' -and $env:CAP_GAME -ceq 'mare-essentia')"));
-  assert.ok(launchGate.includes('git -C main diff --quiet $sourceSha $currentMain -- company-learning/ .github/ tools/ AGENTS.md START_HERE.md'));
+  assert.ok(launchGate.includes("git -C main diff --quiet $sourceSha $currentMain -- company-learning/ .github/ tools/ AGENTS.md START_HERE.md ':(exclude).github/workflows/studio-autoqa.yml'"));
   assert.ok(launchGate.indexOf('$controlDiffExit = $LASTEXITCODE') < launchGate.indexOf('if ($controlDiffExit -eq 0)'));
   assert.ok(launchGate.indexOf('if ($controlDiffExit -eq 0)') < launchGate.indexOf('$launchDiagnosticOnly = $true'));
   assert.ok(launchGate.includes("if (-not $launchDiagnosticOnly) {\n                if ($fresh -eq 'STALE') { Request-StudioLatestSource }\n                throw 'STUDIO_STALE_SOURCE_AT_LAUNCH'"));
@@ -5280,7 +5280,10 @@ test('Studio freshness excludes only non-runtime intake and dashboard paths',()=
     ':(exclude)tools/devloop/merge_train.py',
     ':(exclude).github/workflows/company-roblox-source-drift-sync.yml',
     ':(exclude)qa/company-roblox-source-drift-sync.test.mjs',
-    ':(exclude)qa/vibe-brain.test.mjs'
+    ':(exclude)qa/vibe-brain.test.mjs',
+    ':(exclude).github/workflows/studio-autoqa.yml',
+    ':(exclude)qa/company-development-roblox-studio-local-play.test.mjs',
+    ':(exclude)qa/vibe-engine-v10.test.mjs'
   ]);
   assert.ok(source.includes('!/roblox-games/mare-essentia/assets/inbox-hold/'));
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'studio-freshness-'));
@@ -5298,6 +5301,11 @@ test('Studio freshness excludes only non-runtime intake and dashboard paths',()=
       ['.github/workflows/company-roblox-source-drift-sync.yml',0],
       ['qa/company-roblox-source-drift-sync.test.mjs',0],
       ['qa/vibe-brain.test.mjs',0],
+      ['.github/workflows/studio-autoqa.yml',0],
+      ['qa/company-development-roblox-studio-local-play.test.mjs',0],
+      ['qa/vibe-engine-v10.test.mjs',0],
+      ['tools/devloop/studio_report.py',1],
+      ['.github/workflows/studio-autoqa-other.yml',1],
       ['tools/company-development-roblox-studio-local-play.mjs',1],
       ['roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json',1],
       ['company-learning/security-immune-system.json',1],
