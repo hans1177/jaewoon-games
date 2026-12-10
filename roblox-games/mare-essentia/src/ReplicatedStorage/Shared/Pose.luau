@@ -1996,8 +1996,10 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				-- 실제 확대 후 경계 하단을 이마 위로 제한한다. 고정 중심 높이만으로는 큰 모자가 얼굴을 가린다.
 				if assetName == "acc_sailor_headband" or assetName == "acc_feather_hat"
 					or assetName == regionalHeadwear or assetName == "cc0_crown" or assetName == "cc0_crown_ornate" then
-					local forehead = if npcOutfit and assetName == "acc_sailor_headband" then 0.38 else 0.30
-					hairOffsetY = math.max(hairOffsetY, forehead + ext.Y * 0.5 / target.Size.Y)
+					hairOffsetY = math.max(hairOffsetY, 0.30 + ext.Y * 0.5 / target.Size.Y)
+					if npcOutfit and assetName == "acc_sailor_headband" then
+						hairOffsetY = math.max(hairOffsetY, 0.38 + ext.Y * 0.5 / target.Size.Y)
+					end
 				elseif (assetName == "acc_pearl_hairpin" or assetName == "acc_ribbon_bow")
 					and hairOffsetZ - ext.Z * 0.5 / target.Size.Z < -0.35 then
 					-- 앞쪽으로 돌출되는 머리 장식만 얼굴 위로 올리고 뒤쪽 리본은 원래 위치를 유지한다.
