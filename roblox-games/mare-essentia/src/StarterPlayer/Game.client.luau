@@ -23778,6 +23778,74 @@ H.closeX.Activated:Connect(function()
 	menuToggle.Visible = true
 end)
 
+-- [입항 후 항구] 기존 3D 장면과 조작을 유지하고 실제 열린 시설만 연결한다.
+do
+	function H.showDockWalkHud(portId)
+		local pg = player:FindFirstChildOfClass("PlayerGui")
+		local scene = workspace:FindFirstChild("PortScene")
+		if not pg or not scene or scene:GetAttribute("CityPortVisualIdentity") ~= portId then return end
+		if not (view and view.player and view.player.portId == portId and not newGameMode and not inField and not sailingNow) then return end
+		local old = pg:FindFirstChild("DockWalkHud")
+		if old then old:Destroy() end
+		local layer = overlayGui("DockWalkHud", 14)
+		layer.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+		local ribbon = mkBox(layer, UDim2.fromOffset(12, 96), UDim2.fromOffset(140, 35), COLORS.leather, 0.18)
+		ribbon.Name = "DockWalkPortName"
+		corner(ribbon, 5)
+		hudStroke(ribbon, 1)
+		local title = mkLabel(ribbon, view.player.portName, 20, Color3.fromRGB(255, 240, 211), true)
+		title.Size, title.AutomaticSize = UDim2.fromScale(1, 1), Enum.AutomaticSize.None
+		title.TextXAlignment, title.TextYAlignment = Enum.TextXAlignment.Center, Enum.TextYAlignment.Center
+		title.TextWrapped, title.TextTruncate = false, Enum.TextTruncate.AtEnd
+		local bar = mkBox(layer, UDim2.new(0.5, 0, 1, -12), UDim2.new(0.48, 0, 0, 60), COLORS.cover, 1)
+		bar.Name, bar.AnchorPoint = "DockWalkFacilities", Vector2.new(0.5, 1)
+		local limit = Instance.new("UISizeConstraint")
+		limit.MinSize, limit.MaxSize, limit.Parent = Vector2.new(144, 60), Vector2.new(300, 60), bar
+		local cells = Instance.new("UIListLayout")
+		cells.FillDirection, cells.HorizontalAlignment = Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center
+		cells.SortOrder, cells.Padding, cells.Parent = Enum.SortOrder.LayoutOrder, UDim.new(0, 4), bar
+		for _, spec in {
+			{ "trade", "교역소", "Menu", "trade" }, { "board", "주점", "Glyph", "board" }, { "route", "항만청", "Menu", "route" },
+		} do
+			local tab, label = spec[1], spec[2]
+			local function addIfReady()
+				if not layer.Parent or bar:FindFirstChild("DockFacility_" .. tab) then return end
+				if typeof(scene:GetAttribute("CityFacilityPosition_" .. tab)) ~= "Vector3" then return end
+				if tab == "route" and not table.find(view.facilities or {}, "harbormaster") then return end
+				local button = mkButton(bar, label, COLORS.leather, UDim2.new(1/3, -4, 0, 60), function()
+					if view and view.player and view.player.portId == portId and not sailingNow and not inField then openTab(tab, nil, label) end
+				end, true)
+				button.Name = "DockFacility_" .. tab
+				button.LayoutOrder = if tab == "trade" then 1 elseif tab == "board" then 2 else 3
+				button.TextSize, button.TextYAlignment = 13, Enum.TextYAlignment.Bottom
+				if AssetIds[spec[3] .. "/" .. spec[4]] then
+					local icon = Instance.new("ImageLabel")
+					icon.AnchorPoint, icon.Position, icon.Size = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 5), UDim2.fromOffset(28, 28)
+					icon.BackgroundTransparency, icon.Active = 1, false
+					icon.Image, icon.ScaleType = "rbxassetid://" .. tostring(AssetIds[spec[3] .. "/" .. spec[4]]), Enum.ScaleType.Fit
+					icon.ZIndex, icon.Parent = button.ZIndex + 1, button
+				end
+			end
+			addIfReady()
+			local conn = scene:GetAttributeChangedSignal("CityFacilityPosition_" .. tab):Connect(addIfReady)
+			layer.Destroying:Connect(function() conn:Disconnect() end)
+		end
+		local function update()
+			if not (view and view.player and view.player.portId == portId) or not scene.Parent then layer:Destroy(); return end
+			layer.Enabled = hud.Visible and not main.Visible and not sailingNow and not inField and not newGameMode
+				and not H.sceneBusy and not H.questScenesPlaying and not H.titleMenuOpen and not pg:FindFirstChild("TradeHallGui")
+				and not pg:FindFirstChild("SailingChartFull")
+		end
+		local elapsed = 0
+		local conn = game:GetService("RunService").Heartbeat:Connect(function(dt)
+			elapsed += dt
+			if elapsed >= 0.12 then elapsed = 0; update() end
+		end)
+		layer.Destroying:Connect(function() conn:Disconnect() end)
+		update()
+	end
+end
+
 -- 3D 항구 장면: 항구나 배가 바뀔 때만 다시 만든다
 syncScene = function()
 	if not PortScene then return end -- 메뉴·저장 상태는 3D 항구 준비와 무관하게 정상 응답한다.
@@ -23960,6 +24028,7 @@ syncScene = function()
 	task.spawn(function()
 	-- [항구 전환 체감 시간] 생성 시간만이 아니라 첫 화면 표시·실제 조작 가능 시점을 따로 잰다.
 	local transitionStart = os.clock()
+	local arrivalTab = currentTab
 	local timing = H.measurePortTransition(transitionStart, p.portId)
 	local ok, res = pcall(PortScene.build, {
 		portId = p.portId,
@@ -23992,7 +24061,15 @@ syncScene = function()
 		voyagers = view.diplo and view.diplo.voyagers,
 		arrive = arriveNext,
 		onArrived = function()
-			if view and view.player.portId == p.portId and syncScene then syncScene() end
+			if not (view and view.player.portId == p.portId) then return end
+			if not (newGameMode or inField or sailingNow or H.sceneBusy or H.questScenesPlaying or H.titleMenuOpen) then
+				-- 자동으로 열린 항로 창만 닫는다. 플레이어가 따로 연 탭은 건드리지 않는다.
+				if arrivalTab == "route" and currentTab == arrivalTab and not H.mapPage and not H.visitFacility then
+					main.Visible = false; menuToggle.Visible = true
+				end
+				H.showDockWalkHud(p.portId)
+			end
+			if syncScene then syncScene() end
 		end,
 	}, function(tab, facility)
 		-- [방문 단일화] 건물·HUD 이동은 동일한 탭 함수를 사용한다. 건물명만 UI에 전달한다.
