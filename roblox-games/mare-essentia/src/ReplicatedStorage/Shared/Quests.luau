@@ -133,7 +133,7 @@ local Quests: { Quest } = {
 	{ id = "q_war_europe", name = "지중해의 방패", summary = "지중해 해상 봉쇄전을 1번 완수", kind = "war_clear", regionId = "europe", amount = 1, rewardCoins = 1200, rewardFame = 20, rewardCareer = "battle", rewardXp = 300, story = "사략 함대가 항로를 막으면 상인들이 먼저 쓰러진다. 함대로 길을 열어 주면 항구가 숨을 쉰다." },
 	{ id = "q_war_w_africa", name = "대서양 항로 감시", summary = "서아프리카 노예선단 차단을 1번 완수", kind = "war_clear", regionId = "w_africa", amount = 1, after = "q_war_europe", rewardCoins = 2000, rewardFame = 30, rewardCareer = "battle", rewardXp = 500, story = "대서양 섬들을 잇는 항로는 길고 외롭다. 이곳을 지키는 함대가 있어야 먼바다로 나갈 수 있다." },
 	{ id = "q_war_new_world", name = "카리브의 파수꾼", summary = "카리브 보물선단 습격을 1번 완수", kind = "war_clear", regionId = "new_world", amount = 1, after = "q_war_w_africa", rewardCoins = 3500, rewardFame = 45, rewardCareer = "battle", rewardXp = 800, story = "은과 설탕이 오가는 카리브는 해적과 함대가 맞서는 바다다. 이기는 쪽이 항로를 얻는다." },
-	{ id = "q_war_indian", name = "몬순 항로의 수호자", summary = "인도양 향신료 항로 수호를 1번 완수", kind = "war_clear", regionId = "indian", amount = 1, after = "q_war_new_world", rewardCoins = 5000, rewardFame = 60, rewardCareer = "battle", rewardXp = 1100, story = "몬순을 타고 향신료 배가 오간다. 바람이 바뀌기 전에 항로를 지켜야 한다." },
+	{ id = "q_war_indian", name = "바람을 훔친 배", summary = "인도양 향신료 항로 수호를 1번 완수", kind = "war_clear", regionId = "indian", amount = 1, after = "q_war_new_world", rewardCoins = 5000, rewardFame = 60, rewardCareer = "battle", rewardXp = 1100, story = "후추를 실은 배가 늦자 길드는 선장을 의심한다. 창고 장부에는 출항 전 인수 기록이 있다. 캘리컷 후추밭 조사에서는 산지 기록만 확인할 수 있다. 실종선의 행방은 인도양 호송 작전을 마치고 돌아온 선단의 보고와 따로 대조하자." },
 	{ id = "q_war_far_east", name = "해협의 질서", summary = "동남아 해협 수비전을 1번 완수", kind = "war_clear", regionId = "far_east", amount = 1, after = "q_war_indian", rewardCoins = 7500, rewardFame = 85, rewardCareer = "battle", rewardXp = 1700, story = "좁은 해협을 쥔 쪽이 동서 교역을 쥔다. 해적 연합을 꺾으면 항로가 열린다." },
 	{ id = "q_war_pacific", name = "먼바다의 제독", summary = "태평양 원정 함대전을 1번 완수", kind = "war_clear", regionId = "pacific", amount = 1, after = "q_war_far_east", rewardCoins = 12000, rewardFame = 130, rewardCareer = "battle", rewardXp = 2600, story = "육지가 보이지 않는 바다에서 함대를 이끈다. 모든 해역의 함대전을 이긴 제독만 설 수 있는 자리다." },
 	{ id = "q_sea_wolf_3", name = "전설의 제독", summary = "해전에서 40번 승리", kind = "win", amount = 40, rewardCoins = 10000, rewardFame = 200, rewardCareer = "battle", rewardXp = 1000, rewardCardId = "nav_star_compass" },
@@ -884,9 +884,20 @@ HAND["intro_guild_1"] = { "교역소에서 가격과 빈 화물칸을 확인하�
 HAND["intro_guild_2"] = { "항로별 예상 이익을 비교하고 상품을 판매하게. 구매가와 관세를 함께 살펴보게.", "실제 교역 이익을 확인했다. 제독의 해상전 의뢰를 받고, 길드 계약과 은행 업무도 선택할 수 있다." }
 HAND["intro_yard_1"] = { "제독의 전투 보고를 받았다. 손상된 선체를 수리하고, 손상되지 않았다면 정비 상태를 확인하게.", "선체 상태를 확인했다. 다음 항해를 위해 보급품도 챙기게." }
 HAND["intro_yard_2"] = { "탐험을 떠나기 전에 식량과 물을 확보하게.", "보급 상태를 확인했다. 학자의 탐험 의뢰를 수행할 준비가 됐다." }
-HAND["intro_card_1"] = { "주점의 동료들이 항해 전에 카드 대결을 권한다. 근접·사격·포·특수 카드를 골라 덱을 저장하게.", "덱을 확인했다. 연습전으로 규칙을 익히자." }
-HAND["intro_card_2"] = { "세 판 중 두 판을 이기는 연습전에서 카드 배분을 익히게.", "연습전 승리가 확인됐다. 실전 상대가 기다린다." }
-HAND["intro_card_3"] = { "직접 편성한 덱으로 일반 카드 대결에 나서게.", "실제 대결 승리를 확인했다." }
+HAND["intro_card_1"] = { "카드판에도 항로가 있네. 첫 장이 길을 열고 마지막 장이 값을 치르지. 자네 이야기를 담은 덱을 짜서 저장해 보게.", "덱을 확인했네. 이제 승부에서 그 순서가 통하는지 보세." }
+HAND["intro_card_2"] = { "한 판을 다 이기려 들면 세 번째 판에 낼 게 없어. 연습전에서 어느 순간에 물러설지 골라 보게.", "패스도 수라는 걸 알겠지? 이제 정해진 연습 상대가 아닌 선원과 겨뤄 보게." }
+HAND["intro_card_3"] = { "상대는 자네가 고른 첫 장을 보고 다음 수를 읽을 걸세. 직접 짠 덱으로 일반 대결에서 한 번 이겨 보게.", "승리를 확인했네. 오늘 자네가 내린 선택도 배의 항해일지에 적어 두지." }
+HAND["q_field_americas_5"] = { "안내인: 안개가 내리면 길이 끊겼다는 이야기가 돌아요. 소문은 일지 한쪽에만 적고, 먼저 안데스 현장에서 길과 고개를 확인해 주세요.", "학자: 조사에서 확인한 건 산줄기와 길입니다. 길 위에서 어떻게 소식을 남겼는지는 키푸 이야기로 이어서 살펴보지요." }
+HAND["q_field_south_asia_2"] = { "후추밭 안내인: 캘리컷 부두에서는 유령선이 후추를 가져갔다고들 해요. 나는 선창에 서 있지도 않았으니 본 것만 말할게요. 밭에 올라가 덩굴과 수확 흔적부터 조사해 주세요.", "학자: 이 기록은 후추가 이곳에서 자란다는 현장 증거입니다. 실종선의 짐이 이 밭에서 나왔다는 뜻은 아니지요. 그 배는 항구 장부와 호송 보고를 따로 대조해야 해요." }
+HAND["q_war_indian"] = { "선장의 딸: 아버지가 늘 옳았다고는 못 해요. 그런데 장부엔 배가 떠나기도 전에 후추를 받은 사람이 있어요. 부두에선 유령선 소문까지 돌아요. 인도양 호송을 마치고, 선원들이 직접 본 일을 들려주세요.", "길드 서기: 호송 완료는 확인했소. 인수 날짜가 틀렸다는 이유만으로 선장에게 죄를 물을 순 없겠군. 오늘 확인한 항해 기록과 아직 풀리지 않은 장부 이야기는 나눠 적겠소." }
+HAND["q_willow_field"] = { "채집 안내인: 물가의 버드나무는 멀리서 보면 다 비슷해요. 잎과 껍질을 같이 기록해 주세요. 어느 나무인지 모르면 뒤의 연구도 틀어져요.", "채집 안내인: 표본이 맞는지 수도원 기록과 비교해 보죠. 오늘 적은 채집 장소가 그때 필요해요." }
+HAND["q_willow_notes"] = { "수도원 기록관: 강변에서 가져온 표본을 장부 옆에 놓으세요. 이름이 같은지보다 잎과 껍질이 기록과 맞는지 보겠습니다.", "수도원 기록관: 이제 어떤 표본을 보고 쓴 기록인지 알겠군요. 약방에는 관찰 결과를 넘깁시다. 오래 쓰였다는 말이 효능을 증명하진 않으니까요." }
+HAND["q_willow_medicine"] = { "약방 연구자: 수도원 기록은 재료가 무엇인지는 보여 줍니다. 쓰임까지 같은 증거로 볼 수는 없어요. 옛 기록과 관찰을 구분해 약방 장부에 남겨 주세요.", "약방 연구자: 문헌에 적힌 사용과 직접 확인한 내용을 따로 적어 두었습니다. 학자가 이 기록을 다시 검토할 수 있겠군요." }
+HAND["q_war_europe"] = { "제독: 상선이 닻을 올리지 못해 부두에 짐이 쌓였네. 지중해 봉쇄전에 참가하게. 끝나면 어떤 선단이 다시 떠날 수 있는지 보고부터 받겠네.", "제독: 지중해 작전 보고를 받았네. 이제 대서양으로 나갈 수는 있지만, 서아프리카 항로에는 붙잡힌 사람들이 탄 선단이 있다는 보고가 왔어." }
+HAND["q_war_w_africa"] = { "감시 선장: 지중해를 열었다고 바깥바다까지 안전해진 건 아니네. 서아프리카 작전에 참가해 사람을 실어 나르는 노예선단을 차단하게.", "감시 선장: 차단 완료를 기록했네. 일지에는 선박뿐 아니라 그 배가 사람을 강제로 옮기던 배였다는 사실도 남기게. 다음 보고는 카리브에서 왔어." }
+HAND["q_war_new_world"] = { "카리브 연락관: 서아프리카 작전 보고는 받았소. 이곳에서는 은을 실은 선단을 둘러싸고 충돌이 벌어졌소. 카리브 작전을 끝내고 실제 결과를 가져오시오.", "카리브 연락관: 작전 결과는 장부에 적었소. 상인들은 이제 인도양 배를 기다리지만, 그쪽은 함대보다 바람이 먼저 출항 시각을 정한다는군." }
+HAND["q_war_far_east"] = { "해협 연락관: 향신료 선단의 보고는 왔습니다. 하지만 이 좁은 해협을 지나야 다음 항로가 열립니다. 수비 작전에 합류해 통과할 수 있는지 직접 확인해 주세요.", "해협 연락관: 수비 작전이 끝났습니다. 여기까지는 육지가 길을 보여 줬지만, 다음 원정은 육지가 보이지 않는 태평양입니다." }
+HAND["q_war_pacific"] = { "원정 항해사: 이제 등대도 해안도 안 보이는 바다입니다. 앞 해역에서 모은 작전 기록을 들고 태평양 원정 함대전을 마쳐 주세요.", "원정 항해사: 여섯 해역의 작전 보고를 한 권에 묶었습니다. 항로를 열었다는 말만 남기지 말고, 어느 바다에서 무엇을 확인했는지도 함께 남겨 두지요." }
 HAND["intro_haggle_1"] = { "첫 화물을 산 선장이라면 다음 주문은 흥정으로 가격을 낮춰 보게.", "흥정 성공을 기록했다. 다음 교역에 활용하게." }
 HAND["intro_contract_1"] = { "교역 이익을 확인했다. 길드가 있는 항구에서 정식 계약을 받아 기한 안에 납품하게.", "정식 납품 기록을 확인했다." }
 HAND["intro_land_1"] = { "현장 탐험에서 위험한 적을 만나면 공격을 피하고 빈틈을 노려 연타를 이어 가게.", "실제 연타 기록을 확인했다." }
@@ -916,78 +927,6 @@ end
 
 -- 퀘스트 이야기: 단순한 모으기가 아니라 "누가, 왜, 무엇이 걸렸나"가 있는 사연으로 보여 준다.
 -- 직접 쓴 story 가 있으면 그것을 쓰고, 없으면 종류별 사연 틀에서 퀘스트 id 로 정해 고른다 (같은 퀘스트는 늘 같은 사연).
-local GIVERS = { "늙은 선주 마르타", "젊은 서기 피에트로", "과부 안나", "의사 하산", "수도원 서기 이그나티우스", "선술집 주인 보르", "견습 항해사 루카", "세관 관리 도메니코", "약종상 리라", "조선공 엘리아스" }
-local function pick(id: string, list: { string }): string
-	local h = 0
-	for i = 1, #id do
-		h += string.byte(id, i) * i
-	end
-	return list[h % #list + 1]
-end
-local function fill(t: string, v: { [string]: string }): string
-	return (string.gsub(t, "{(%w+)}", function(k)
-		return v[k] or ""
-	end))
-end
-
-local DELIVER = {
-	{ "{giver}의 창고는 비었고 빚쟁이는 {port} 부두에서 기다린다. {good} {n}개가 제때 닿아야 가게 문이 열려 있다.", "{good}이(가) {port}에 닿자 {giver}가 말없이 손을 잡았다. \"이제 한 계절은 더 버팁니다.\"" },
-	{ "{port}의 혼례 연회가 사흘 뒤다. {giver}는 {good} {n}개 없이는 체면을 잃는다고 한숨짓는다.", "연회는 성대했다. {giver}가 당신 몫의 자리를 맨 앞에 마련해 두었다." },
-	{ "겨울이 오기 전 {port}에 {good} {n}개가 닿아야 한다. {giver}는 이 한 번의 뱃길에 가문의 이름을 걸었다.", "{port}의 눈이 내리기 직전에 닿았다. {giver}는 \"당신이 우리를 살렸어요\"라고 적은 쪽지를 남겼다." },
-	{ "검은 깃발 상회의 칼레브가 {port}의 {good}을(를) 싹쓸이하려 한다. {giver}가 속삭인다. \"그자보다 먼저 {n}개를 대 주세요.\"", "칼레브의 창고는 헛걸음이었다. 부두에서 마주친 그는 모자 끝만 슬쩍 올리며 말했다. \"다음엔 안 집니다, 선장.\"" },
-	{ "{port} 부두에 소문이 돈다. 칼레브의 상회가 {giver}의 거래처를 하나씩 빼앗고 있다고. {good} {n}개가 반격의 첫 수다.", "{giver}의 거래처가 돌아왔다. 칼레브가 보낸 사람이 멀리서 이 광경을 지켜보다 사라졌다." },
-	{ "경쟁 상인이 {port}의 {good} 시세를 노리고 있다. {giver}는 한발 앞서 {n}개를 풀어 값을 지키고 싶어 한다.", "시세는 당신 덕에 지켜졌다. 경쟁 상인은 부두에서 이를 갈았고, {giver}는 웃었다." },
-}
-local STORY_KIND: { [string]: { { string } } } = {
-	discover = {
-		{ "연구자들은 증거를 기다린다. 당신이 바다에서 건진 것 하나가 오래된 논쟁의 한쪽 편을 들어 줄지도 모른다.", "당신이 가져온 기록은 학회 탁자 위에서 오래 돌려 읽혔다. 누군가 조용히 \"믿어도 되겠군\"이라고 말했다." },
-		{ "낡은 항해 일지 한 귀퉁이에 \"그곳에서 본 것을 아무도 믿지 않았다\"고 적혀 있다. 확인할 사람은 당신뿐이다.", "당신의 발견으로 그 일지의 마지막 문장이 거짓이 아니었음이 밝혀졌다." },
-	},
-	field = {
-		{ "한 학자가 평생의 분야를 채워 줄 마지막 조각들을 찾고 있다. 항구마다 흩어진 표본이 당신의 손을 기다린다.", "표본 상자가 닫히던 날, 늙은 학자는 오래 말이 없다가 \"이제 눈을 감아도 되겠네\"라며 웃었다." },
-		{ "도감의 빈칸은 누군가의 못다 한 꿈이다. 그 빈칸을 하나씩 채울 때마다 이름 없던 항해가 기록이 된다.", "도감의 마지막 칸이 채워졌다. 첫 장에는 당신의 이름이 작게 적혔다." },
-	},
-	visit = {
-		{ "지도 위의 빈 항구들이 당신을 부른다. 낯선 부두마다 새 얼굴과 새 소문이 기다린다.", "마지막 항구의 등대가 켜지던 밤, 당신은 처음 지도를 펼치던 날의 자신을 떠올렸다." },
-		{ "한 늙은 선원이 말한다. \"배는 항구에서 늙고, 사람은 길에서 자란다네.\" 그의 지도에는 아직 못 가 본 곳이 남아 있다.", "당신이 다 돌아본 항구들은 이제 늙은 선원의 지도에 붉은 점으로 이어졌다." },
-	},
-	win = {
-		{ "해적 깃발이 항로를 막고 있다. 상인들은 보험료를 올렸고 선원들은 밤마다 불안해한다.", "항로가 다시 열렸다. 부두 사람들이 당신 배가 들어올 때 모자를 벗었다." },
-		{ "약탈당한 배의 생존자가 당신의 손을 붙잡고 말한다. \"그놈들이 아직도 바다에 있어요.\"", "마지막 적함이 가라앉았다. 어딘가에서 생존자가 오래 숨을 내쉬었을 것이다." },
-	},
-	research = {
-		{ "공방의 불빛은 밤새 꺼지지 않는다. 기술자들은 당신의 연구비가 도착하기만을 기다린다.", "시운전의 증기가 올랐다. 기술자들이 서로 얼싸안았고 한 사람은 울었다." },
-	},
-	understand = {
-		{ "책 속의 한 줄을 이해하는 데 한 세기가 걸리기도 한다. 당신은 그 줄 뒤에 숨은 사람의 고집을 따라가야 한다.", "이해가 닿는 순간 한 줄의 문장이 눈앞의 세계를 바꿔 놓았다." },
-	},
-	people = {
-		{ "항구마다 이름 없는 장인과 학자가 있다. 누군가 기억하지 않으면 그들은 사라진다. 당신이 그 기록자가 된다.", "당신의 장부에 이름이 적힌 사람들은 오래 기억될 것이다." },
-	},
-	history = {
-		{ "역사는 항구에서 먼저 소문으로 온다. 당신은 그 현장에 있어야 한다.", "훗날 사람들이 책에서 읽을 사건을 당신은 눈으로 보았다." },
-	},
-	default = {
-		{ "작은 일처럼 보이지만 누군가의 하루가 여기에 걸려 있다.", "일이 끝나자 부두에 작은 박수가 일었다." },
-	},
-}
-local KIND_ALIAS = { field = "field", discover = "discover", understand_card = "understand", people_talk = "people" }
-
--- 연속 퀘스트(after 로 이어진 줄)는 장(章)의 위치에 따라 이야기가 쌓인다: 도입 → 고비 → 결말
-local CHAIN: { [string]: { { string } } } = {
-	first = {
-		{ "이야기의 시작이다. 이 일이 어디로 이어질지는 아직 아무도 모른다. 다만 한 번 발을 들이면 되돌리기 어렵다는 예감이 든다.", "첫 장이 끝났다. 탁자 위에 다음 장을 암시하는 봉인된 편지가 놓여 있었다." },
-		{ "처음엔 사소한 부탁이었다. 그러나 부탁한 사람의 눈빛에는 사소하지 않은 무언가가 있었다.", "일은 끝났지만 의문이 남았다. 그 사람은 왜 그렇게 서둘렀을까." },
-	},
-	mid = {
-		{ "일은 예상보다 커졌다. 돌아설 수도 있지만, 여기까지 온 이상 끝을 보고 싶어진다.", "고비를 하나 넘겼다. 그러나 누군가가 이 모든 것을 지켜보고 있다는 낌새가 짙어졌다." },
-		{ "앞선 일의 여파가 돌아왔다. 처음의 약속이 이제 더 무거운 책임이 되었다.", "한 매듭이 풀리자 더 큰 매듭이 드러났다. 이야기는 이제 당신 손을 떠나 흐르기 시작했다." },
-	},
-	last = {
-		{ "긴 이야기의 끝자락이다. 지금까지 쌓은 모든 것이 이 마지막 일에서 시험대에 오른다.", "모든 것이 맞물렸다. 시작할 때는 몰랐던 이 일의 의미가 이제야 선명해졌다. 이야기는 당신의 이름으로 닫혔다." },
-		{ "마지막 장이 열렸다. 처음 이 일을 맡을 때의 그 망설임이 지금은 아득하게 느껴진다.", "끝이 왔다. 되돌아보면 모든 길이 이곳으로 이어져 있었다." },
-	},
-}
 -- 후속 관계는 기존 after/afterAny 데이터에서 생성한다. 분기와 합류를 모두 보존한다.
 local NEXT_OF: { [string]: string } = {}
 local FOLLOWUPS: { [string]: { string } } = {}
@@ -1013,51 +952,71 @@ for _, chapter in Chapters.Chapters do
 end
 
 local StoryCardName: { [string]: string } = {}
+-- 문구만 만드는 공통 경로. 이름 없는 편지·구조·승리·보상을 새로 꾸며내지 않는다.
+local function StoryFallback(q: Quest, goodName: string?, portName: string?): (string, string)
+	local title = "「" .. q.name .. "」"
+	local objective = q.summary
+	local prior = if q.after then ById[q.after] else nil
+	local links = FOLLOWUPS[q.id]
+	local cause = q.cause
+	local bridge = if cause and cause ~= "앞 의뢰의 경험을 다음 항해에 활용한다." then cause
+		elseif prior then "「" .. prior.name .. "」의 기록을 바탕으로 다음 일을 맡는다."
+		elseif q.afterAny and #q.afterAny > 0 then "앞선 갈래의 결과를 확인한 뒤 이 의뢰로 이어진다."
+		else ""
+	local actor = q.speaker or q.guide
+	local hook = q.story or q.problem or q.line
+	local ending = q.result
+	if not hook then
+		if q.kind == "deliver" and goodName and portName then
+			hook = (actor or "길드 서기") .. ": " .. portName .. " 장부에 " .. goodName .. " " .. tostring(q.amount) .. "개가 비어 있소. 납품을 끝내면 실제로 받은 수량을 적겠소."
+		elseif q.exploreSite or q.kind == "discover_card" or q.kind == "field" or q.kind == "discover" then
+			hook = (actor or "학자") .. ": 소문과 관찰은 다릅니다. 이번 기록은 이 목표부터 확인해 주세요. " .. objective
+		elseif q.kind == "war_clear" or q.kind == "win" then
+			hook = (actor or "함대 연락관") .. ": 출항 전 약속만으로는 결과를 적을 수 없소. 작전 기록에 남길 목표는 이거요. " .. objective
+		elseif q.kind == "duel_leader" then
+			hook = (actor or "카드 교관") .. ": 말보다 판으로 보여 주게. 이번 승부에서 확인할 목표는 이거야. " .. objective
+		elseif q.kind == "choice" then
+			hook = (actor or "일지") .. ": 어떤 결론을 기록할지 선택한다. " .. objective
+		else
+			hook = (if actor then actor .. ": " else "") .. title .. " — " .. objective
+		end
+	end
+	if not ending then
+		local actorLabel = if actor then actor .. ": " else ""
+		ending = actorLabel .. title .. "의 완료를 기록했다."
+		if q.kind == "deliver" and goodName then ending = actorLabel .. goodName .. " 납품을 장부에 반영했다."
+		elseif q.exploreSite or q.kind == "discover_card" or q.kind == "field" or q.kind == "discover" then
+			ending = actorLabel .. title .. "에서 확인한 내용을 일지에 옮겼다. 확인하지 못한 이야기는 사실로 적지 않는다."
+		elseif q.kind == "war_clear" or q.kind == "win" then ending = actorLabel .. title .. "의 작전 결과를 장부에 남겼다."
+		elseif q.kind == "duel_leader" then ending = actorLabel .. title .. "의 대결 승리를 기록했다."
+		end
+		if links and #links > 0 then ending ..= " 이어지는 의뢰는 조건에 맞을 때 일지에서 확인할 수 있다." end
+	end
+	local lead = if type(bridge) == "string" and bridge ~= "" then bridge .. "\n" else ""
+	return lead .. (hook or objective), ending or (title .. "의 완료를 기록했다.")
+end
+
 local function Story(q: Quest, goodName: string?, portName: string?): (string, string)
 	local related = StoryCardName[q.id]
 	local cardLine = if related then "\n관련 백과: " .. related .. " (참고 기록)." else ""
-	-- 허가증은 일반 납품 결말이 아니라 실제 특산품 거래 해금 결과를 보여 준다.
+	local hand = HAND[q.id]
+	local hook, ending = StoryFallback(q, goodName, portName)
+	if hand then
+		if hand[1] ~= "" then hook = hand[1] end
+		if hand[2] ~= "" then ending = hand[2] end
+	end
 	if q.rewardPermit then
-		local hand = HAND[q.id]
-		local hook = if hand and hand[1] ~= "" then hand[1] else (q.story or q.summary)
-		local ending = if hand and hand[2] ~= "" then hand[2] .. "\n길드 허가증을 획득했다." else (q.result or "길드 허가증을 획득했다.")
-		return hook .. cardLine, ending
+		if not string.find(ending, "허가증", 1, true) then ending ..= "\n길드 허가증을 획득했다." end
 	end
-	local vars = { giver = pick(q.id, GIVERS), good = goodName or "물건", port = portName or "그 항구", n = tostring(q.amount) }
-	local set: { { string } } = STORY_KIND.default
-	if q.kind == "deliver" then
-		set = DELIVER
-	else
-		local found = STORY_KIND[KIND_ALIAS[q.kind] or q.kind]
-		if found then
-			set = found
-		end
-	end
-	local h = 0
-	for i = 1, #q.id do
-		h += string.byte(q.id, i) * 3
-	end
-	local t = set[h % #set + 1]
-	if q.after or NEXT_OF[q.id] then
-		-- 장 번호와 위치 (앞으로 거슬러 센다)
+	if q.after and not q.chapter and not q.rewardPermit then
 		local depth, cur = 1, q
 		while cur.after and ById[cur.after] and depth < 20 do
 			cur = ById[cur.after]
 			depth += 1
 		end
-		local role = if not q.after then "first" elseif NEXT_OF[q.id] then "mid" else "last"
-		local list = CHAIN[role]
-		local c = list[h % #list + 1]
-		local base = q.story or fill(t[1], vars)
-		local tag = if q.chapter then "" else string.format("제%d단계. ", depth)
-		if HAND[q.id] then
-			return tag .. (if HAND[q.id][1] ~= "" then HAND[q.id][1] else base) .. cardLine, HAND[q.id][2]
-		end
-		return tag .. base .. cardLine, fill(c[2], vars)
+		hook = string.format("제%d단계. ", depth) .. hook
 	end
-	local hand = HAND[q.id]
-	local hook = (if hand and hand[1] ~= "" then hand[1] else nil) or q.story or fill(t[1], vars)
-	return hook .. cardLine, (if hand then hand[2] else fill(t[2], vars))
+	return hook .. cardLine, ending
 end
 
 -- [전체 의뢰·지식카드 연계] 기존 발견·보상·상품·지역·학문 데이터를 우선 사용한다.

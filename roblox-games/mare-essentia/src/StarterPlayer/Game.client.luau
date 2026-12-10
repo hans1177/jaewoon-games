@@ -2701,14 +2701,15 @@ end
 -- [왼쪽 정보] 날짜 · 코인 · 항구 · 내구도 · 화물을 일정 간격으로 표시한다.
 H.hudName = hudText(card, UDim2.fromOffset(70, 8), UDim2.new(1, -78, 0, 20), 16, Color3.fromRGB(47, 30, 20))
 H.hudCoin = hudText(card, UDim2.fromOffset(70, 28), UDim2.new(1, -78, 0, 20), 16, Color3.fromRGB(91, 49, 20))
-H.hudPort = hudText(card, UDim2.fromOffset(70, 48), UDim2.new(1, -78, 0, 20), 15, Color3.fromRGB(56, 40, 27))
+H.hudPort = hudText(card, UDim2.fromOffset(99, 25), UDim2.new(1, -104, 0, 20), 15, Color3.fromRGB(56, 40, 27))
+H.hudCoin.Visible = false
 local hullFill, hullText
 -- [HUD] 외부 렌더러가 쓰는 두 값만 남기고 장식 구성 변수는 여기서 해제한다.
 do
 local hullBack = Instance.new("Frame")
 hullBack.BackgroundColor3 = Color3.fromRGB(70, 52, 33)
-hullBack.Position = UDim2.fromOffset(72, 70)
-hullBack.Size = UDim2.fromOffset(150, 14)
+hullBack.Position = UDim2.fromOffset(70, 69)
+hullBack.Size = UDim2.fromOffset(150, 5)
 hullBack.BorderSizePixel = 0
 hullBack.Parent = card
 corner(hullBack, 4)
@@ -2767,8 +2768,9 @@ hullText.TextStrokeColor3 = Color3.fromRGB(40, 6, 6)
 hullText.TextStrokeTransparency = 0.25
 hullText.ZIndex = 5
 hullText.Text = ""
+hullText.Visible = false
 hullText.Parent = hullBack
-H.hudShip = hudText(card, UDim2.fromOffset(70, 86), UDim2.new(1, -78, 0, 16), 14, Color3.fromRGB(54, 37, 25))
+H.hudShip = hudText(card, UDim2.fromOffset(70, 48), UDim2.new(1, -78, 0, 16), 14, Color3.fromRGB(54, 37, 25))
 -- 글자 그림자: 글자 바깥에 번지는 효과(UIStroke) 대신 같은 글자를 1픽셀 아래에 어둡게 깔아 또렷하게 읽히게 한다.
 function H.shadowOf(label: TextLabel)
 	local sh = label:Clone()
@@ -2835,7 +2837,11 @@ do -- [최상위 local 한도 자동 조절] 이 구간 밖에서 쓰지 않는 
 	coinCard.Position = UDim2.new(1, -8, 0, 8)
 	coinCard.Size = UDim2.fromOffset(120, 30)
 	coinCard.Parent = hud
-	coinCard.Visible = false -- 코인은 왼쪽 카드에 표시
+	coinCard.Visible = true
+	H.captainFundsBadge = coinCard
+	H.captainFundsText = hudText(coinCard, UDim2.fromOffset(2, 0), UDim2.new(1, -4, 1, 0), 15, Color3.fromRGB(255, 222, 151), Enum.TextXAlignment.Center)
+	H.captainFundsText.Font = Enum.Font.GothamBold
+	H.captainFundsText.TextTruncate = Enum.TextTruncate.AtEnd
 	corner(coinCard, 10)
 	hudStroke(coinCard, 2)
 end
@@ -3207,9 +3213,7 @@ for i, d in H.DOCK do
 	b.Activated:Connect(function()
 		-- 기록 아이콘에서 발견·보유한 원화의 기존 백과 도판 목차를 직접 연다.
 		if d[1] == "codex" then
-			H.dexPlateIndex = true
-			H.dexReading = false
-			openTab("encyclopedia", nil, nil, "book", true)
+			openTab("encyclopedia", nil, nil, "knowledge-index", true)
 			return
 		end
 		-- HUD 대분류 재방문은 직전에 사용한 실제 하위 탭을 연다.
@@ -3272,6 +3276,92 @@ do
 		fill.Parent = back
 		return back
 	end
+	-- Explicit story links are keyed by the real quest id, not by a guessed category.
+	function H.hasStoryKnowledge(quest)
+		return quest and quest.id == "q_field_south_asia_2"
+	end
+
+	function H.openStoryKnowledge(quest, parentLayer)
+		if not H.hasStoryKnowledge(quest) then return end
+		local pg = player:WaitForChild("PlayerGui")
+		local old = pg:FindFirstChild("StoryKnowledge")
+		if old then old:Destroy() end
+		local layer = overlayGui("StoryKnowledge", 61)
+		layer.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+		local restore = parentLayer and parentLayer.Enabled
+		if restore then parentLayer.Enabled = false end
+		layer.Destroying:Connect(function()
+			if restore and parentLayer.Parent then parentLayer.Enabled = true end
+		end)
+		local backdrop = Instance.new("Frame")
+		backdrop.Size = UDim2.fromScale(1, 1)
+		backdrop.BackgroundColor3 = Color3.fromRGB(16, 25, 38)
+		backdrop.BackgroundTransparency = 0.22
+		backdrop.Active = true
+		backdrop.Parent = layer
+		local box = Instance.new("Frame")
+		box.AnchorPoint = Vector2.new(0.5, 0.5)
+		box.Position = UDim2.fromScale(0.5, 0.5)
+		box.Size = UDim2.fromScale(0.92, 0.88)
+		box.BackgroundColor3 = COLORS.paper
+		box.Parent = backdrop
+		corner(box, 10)
+		local cap = Instance.new("UISizeConstraint")
+		cap.MaxSize = Vector2.new(650, 760)
+		cap.Parent = box
+		local scroll = Instance.new("ScrollingFrame")
+		scroll.Position = UDim2.fromOffset(12, 12)
+		scroll.Size = UDim2.new(1, -24, 1, -70)
+		scroll.BackgroundTransparency = 1
+		scroll.BorderSizePixel = 0
+		scroll.ScrollBarThickness = 4
+		scroll.CanvasSize = UDim2.new()
+		scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		scroll.Parent = box
+		local layout = Instance.new("UIListLayout")
+		layout.SortOrder = Enum.SortOrder.LayoutOrder
+		layout.Padding = UDim.new(0, 8)
+		layout.Parent = scroll
+		local artId = AssetIds["Goods/pepper"]
+		if artId then
+			local pic = Instance.new("ImageLabel")
+			pic.Name = "StoryKnowledgeArt"
+			pic.LayoutOrder = 1
+			pic.Size = UDim2.new(1, -8, 0, math.clamp(math.floor((workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize.Y or 600) * 0.38), 132, 360))
+			pic.BackgroundColor3 = Color3.fromRGB(41, 39, 35)
+			pic.ScaleType = Enum.ScaleType.Fit
+			pic.Image = "rbxassetid://" .. tostring(artId)
+			pic.Parent = scroll
+			corner(pic, 8)
+			local caption = mkLabel(scroll, "게임 교역품 원화", 13, COLORS.brown, false, 2)
+			caption.Name = "StoryKnowledgeArtCredit"
+		end
+		mkLabel(scroll, "칼리컷의 후추", 25, COLORS.ink, true, 3)
+		mkLabel(scroll, "교역품 · 인도양", 14, COLORS.brown, true, 4)
+		local Research = require(Shared:WaitForChild("KnowledgeCards"))
+		local article = Research.Articles.good_pepper
+		mkLabel(scroll, "역사와 배경", 19, COLORS.ink, true, 5)
+		if article then
+			for i, row in { { "무엇인가", article.details }, { "교역에서의 쓰임", article.context }, { "역사", article.history } } do
+				if row[2] then
+					local txt = mkLabel(scroll, row[1] .. " · " .. row[2], 16, COLORS.ink, false, 5 + i)
+					txt.LineHeight = 1.3
+				end
+			end
+		end
+		local source = require(Shared:WaitForChild("StoryKnowledgeWiki")).good_pepper
+		if source then
+			mkLabel(scroll, "위키백과 발췌 · 「" .. source.title .. "」", 14, COLORS.brown, true, 9)
+			mkLabel(scroll, source.excerpt, 16, COLORS.ink, false, 10)
+			mkLabel(scroll, "한국어 위키백과 기여자 · 판 " .. tostring(source.revision)
+				.. " · CC BY-SA 4.0 · 원문 중 한 문장 발췌", 13, COLORS.brown, false, 11)
+		end
+		mkLabel(scroll, "게임에서", 19, COLORS.ink, true, 12)
+		mkLabel(scroll, quest.summary, 16, COLORS.ink, false, 13)
+		local back = mkButton(box, "읽던 곳으로 돌아가기", COLORS.brown, UDim2.new(1, -24, 0, 46), function() layer:Destroy() end, true)
+		back.Position = UDim2.new(0, 12, 1, -54)
+	end
+
 	function H.openJournal()
 		if open then
 			open:Destroy()
@@ -3307,7 +3397,7 @@ do
 		ws.Color = COLORS.brown
 		ws.Thickness = 3
 		ws.Parent = win
-		local title = mkLabel(win, "저널", 26, COLORS.ink, true)
+		local title = mkLabel(win, "내 저널", 26, COLORS.ink, true)
 		title.AutomaticSize = Enum.AutomaticSize.None
 		title.Position = UDim2.fromOffset(16, 8)
 		title.Size = UDim2.new(1, -120, 0, 36)
@@ -3359,6 +3449,105 @@ do
 			card.Parent = body
 			return card
 		end
+		-- 퀘스트 확인과 소설 읽기를 스크롤 첫 화면에서 바로 고른다.
+		do
+			local strip = Instance.new("Frame")
+			strip.LayoutOrder = nxt()
+			strip.Size = UDim2.new(1, -8, 0, 48)
+			strip.BackgroundTransparency = 1
+			strip.Parent = body
+			local objectives = mkButton(strip, "진행 의뢰", COLORS.green, UDim2.new(0.5, -4, 1, 0), function()
+				close()
+				openTab("quest", nil, nil, "active")
+			end, true)
+			objectives.Position = UDim2.fromScale(0, 0)
+			local story = mkButton(strip, "내 이야기", COLORS.brown, UDim2.new(0.5, -4, 1, 0), function()
+				close()
+				if H.openStoryBook then H.openStoryBook() end
+			end, true)
+			story.Position = UDim2.new(0.5, 4, 0, 0)
+		end
+		local featured = H.nextStep and H.nextStep()
+		if featured then
+			local grid = Instance.new("Frame")
+			grid.Name = "JournalFeatured"
+			grid.LayoutOrder = nxt()
+			grid.Size = UDim2.new(1, -8, 0, 0)
+			grid.AutomaticSize = Enum.AutomaticSize.Y
+			grid.BackgroundTransparency = 1
+			grid.Parent = body
+			local columns = Instance.new("UIListLayout")
+			local cam = workspace.CurrentCamera
+			local wide = cam and cam.ViewportSize.X > cam.ViewportSize.Y and cam.ViewportSize.X >= 630
+			columns.FillDirection = if wide then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical
+			columns.SortOrder = Enum.SortOrder.LayoutOrder
+			columns.Padding = UDim.new(0, 8)
+			columns.Parent = grid
+			local function panel(isMain)
+				local p = Instance.new("Frame")
+				p.LayoutOrder = if isMain then 1 else 2
+				p.Size = UDim2.new(if wide then (if isMain then 0.60 else 0.40) else 1, if wide then -4 else 0, 0, 0)
+				p.AutomaticSize = Enum.AutomaticSize.Y
+				p.BackgroundColor3 = Color3.fromRGB(250, 246, 236)
+				p.BorderSizePixel = 0
+				p.Parent = grid
+				corner(p, 8)
+				local padding = Instance.new("UIPadding")
+				padding.PaddingTop, padding.PaddingBottom = UDim.new(0, 10), UDim.new(0, 10)
+				padding.PaddingLeft, padding.PaddingRight = UDim.new(0, 10), UDim.new(0, 10)
+				padding.Parent = p
+				local flow = Instance.new("UIListLayout")
+				flow.SortOrder, flow.Padding = Enum.SortOrder.LayoutOrder, UDim.new(0, 7)
+				flow.Parent = p
+				return p
+			end
+			local function heading(p, word, key, n)
+				local row = Instance.new("Frame")
+				row.Size, row.LayoutOrder = UDim2.new(1, 0, 0, 31), n
+				row.BackgroundTransparency = 1
+				row.Parent = p
+				local has = H.hasIconArt(key)
+				if has then
+					local mark = modelIcon(row, "FacilityArt", key, nil, 26, word)
+					mark.Position, mark.Active = UDim2.fromOffset(0, 2), false
+				end
+				local label = mkLabel(row, word, 16, COLORS.brown, true)
+				label.AutomaticSize = Enum.AutomaticSize.None
+				label.Position, label.Size = UDim2.fromOffset(if has then 32 else 0, 0), UDim2.new(1, if has then -32 else 0, 1, 0)
+			end
+			local q = featured.quest
+			local left, right = panel(true), panel(false)
+			heading(left, "지금 할 일", "nextstep", 1)
+			mkLabel(left, if q then q.name else featured.text, 23, COLORS.ink, true, 2)
+			if q then mkLabel(left, featured.text, 16, COLORS.ink, false, 3) end
+			local detail = table.concat({ featured.progress or "", featured.block or featured.why or "" }, "\n")
+			if detail:match("%S") then mkLabel(left, detail, 14, COLORS.muted, false, 4) end
+			local caption = if featured.tab == "explore" and featured.siteId then "탐험 위치 보기"
+				elseif featured.tab == "route" and featured.portId then "목적지 항로 보기" else "목표로 이동"
+			local go = mkButton(left, caption, COLORS.green, UDim2.new(1, 0, 0, 46),
+				function() close(); H.goAdvice(featured.tab, featured) end, true)
+			go.LayoutOrder = 5
+			if q then
+				local rewards = {}
+				if (q.rewardCoins or 0) > 0 then table.insert(rewards, tostring(q.rewardCoins) .. "코인") end
+				if (q.rewardFame or 0) > 0 then table.insert(rewards, "명성 +" .. tostring(q.rewardFame)) end
+				if (q.rewardXp or 0) > 0 then table.insert(rewards, "경험치 +" .. tostring(q.rewardXp)) end
+				if #rewards > 0 then
+					heading(right, "완료 보상", "reward", 1)
+					mkLabel(right, table.concat(rewards, " · "), 15, COLORS.ink, false, 2)
+				end
+				if H.hasStoryKnowledge(q) then
+					heading(right, "관련 지식", "codex", 3)
+					local link = mkButton(right, "칼리컷의 후추", COLORS.paper, UDim2.new(1, 0, 0, 44),
+						function() H.openStoryKnowledge(q, layer) end, true)
+					link.LayoutOrder = 4
+				end
+			end
+			heading(right, "지난 항해", "journal", 5)
+			local history = mkButton(right, "내 이야기 보기", COLORS.paper, UDim2.new(1, 0, 0, 44),
+				function() close(); H.openStoryBook() end, true)
+			history.LayoutOrder = 6
+		end
 		-- [첫 항해 목표] 기존 튜토리얼 단계와 실제 서버 진행 상태를 저널의 한 카드에서 확인한다.
 		head("첫 항해 목표")
 		do
@@ -3392,9 +3581,10 @@ do
 			end
 		end
 		-- [메뉴 조언 단일화] 비서의 긴급·진행 권고는 저널에서만 보여 준다.
-		head("지금 할 일")
+		head("추가 안내")
 		local todo = 0
-		local nextStep = H.nextStep and H.nextStep()
+		local nextStep = featured and featured.alternative
+		if featured and not nextStep then todo = 1 end
 		if nextStep then
 			local q = nextStep.quest
 			local ratio = if q and (q.amount or 0) > 0 then math.clamp((q.progress or 0) / q.amount, 0, 1) else nil
@@ -3481,13 +3671,30 @@ do
 			goal("할 일이 없어요", "항구를 둘러보고 새 의뢰를 찾아보세요.", nil)
 		end
 		-- 2) 진행 목표
-		head("진행 목표")
+		head("진행 중인 의뢰 · 보상")
 		local q = view.tavernQ and view.tavernQ.active
 		if q then
 			goal("[주점 의뢰] " .. tostring(q.name), string.format("기한 %d일 남음", q.left or 0), nil)
 		end
 		for _, a in view.quests.active do
-			goal(a.name, string.format("%d / %d · 보상 %d코인", math.min(a.progress, a.amount), a.amount, a.rewardCoins), a.progress / math.max(1, a.amount), COLORS.blue)
+			local amount, progress = a.amount or 0, a.progress or 0
+			local reward = {}
+			if (a.rewardCoins or 0) > 0 then table.insert(reward, tostring(a.rewardCoins) .. "코인") end
+			if (a.rewardFame or 0) > 0 then table.insert(reward, "명성 " .. tostring(a.rewardFame)) end
+			local detail = tostring(a.summary or "") .. "\n진행 " .. tostring(math.min(progress, amount)) .. "/" .. tostring(amount)
+			if #reward > 0 then detail ..= "\n확정 보상 · " .. table.concat(reward, " · ") end
+			local card = goal(a.name, detail, if amount > 0 then progress / amount else nil, COLORS.blue)
+			local step = H.nextStep and H.nextStep(a.id)
+			if H.hasStoryKnowledge(a) then
+				local knowledge = mkButton(card, "관련 지식 · 칼리컷의 후추", COLORS.brown, UDim2.new(1, 0, 0, 46),
+					function() H.openStoryKnowledge(a, layer) end, true)
+				knowledge.LayoutOrder = 5
+			end
+			if step then
+				local action = mkButton(card, if progress >= amount and amount > 0 then "수령 화면 보기" else "이 의뢰 이어가기",
+					COLORS.green, UDim2.new(1, 0, 0, 46), function() close(); H.goAdvice(step.tab, step) end, true)
+				action.LayoutOrder = 4
+			end
 		end
 		local shown = 0
 		for _, a in view.quests.available do
@@ -3505,14 +3712,6 @@ do
 		end
 		-- [교역소 프롤로그 이동] 서버의 원문을 변경하지 않고 저널 이야기 기록에 보존한다.
 		head("이야기 기록")
-		-- [소설처럼 읽기 · 2026-11-29 오너: "저널에서 퀘스트 줄거리를 소설처럼"] 끝낸 의뢰를 장별 이야기로 이어 읽는다.
-		do
-			local readBtn = mkButton(body, "📖 지금까지의 이야기 · 소설처럼 읽기", COLORS.brown, UDim2.new(1, -8, 0, 52), function()
-				close()
-				if H.openStoryBook then H.openStoryBook() end
-			end, true)
-			readBtn.LayoutOrder = nxt()
-		end
 		if view.prologue then
 			goal("프롤로그 · " .. tostring(view.prologue.title or "첫 항해"), tostring(view.prologue.text or ""), nil)
 		end
@@ -3653,7 +3852,7 @@ do
 		bs.Parent = book
 		local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
 		local narrow = vp.X < 720
-		local head = mkLabel(book, "지금까지의 이야기", 24, COLORS.ink, true)
+		local head = mkLabel(book, "내 이야기", 24, COLORS.ink, true)
 		head.Position = UDim2.fromOffset(18, 10)
 		head.Size = if narrow then UDim2.new(1, -140, 0, 40) else UDim2.fromOffset(330, 40)
 		head.AutomaticSize = Enum.AutomaticSize.None
@@ -3707,8 +3906,8 @@ do
 		text.TextXAlignment = Enum.TextXAlignment.Left
 		text.TextYAlignment = Enum.TextYAlignment.Top
 		text.Font = Enum.Font.Gotham
-		text.TextSize = if narrow then 16 else 18
-		text.LineHeight = 1.35
+		text.TextSize = if narrow then 17 else 18
+		text.LineHeight = 1.45
 		text.TextColor3 = Color3.fromRGB(46, 34, 22)
 		text.Size = UDim2.new(1, 0, 0, 0)
 		text.AutomaticSize = Enum.AutomaticSize.Y
@@ -3716,6 +3915,11 @@ do
 		local current = 1
 		local tocButtons = {}
 		local prev, nextB
+		local chapterKnowledge = nil
+		local knowledge = mkButton(book, "관련 지식 · 칼리컷의 후추", COLORS.brown,
+			if narrow then UDim2.new(1, -28, 0, 44) else UDim2.new(1, -270, 0, 44), nil, true)
+		knowledge.Position = page.Position
+		knowledge.Visible = false
 		-- [자동 읽기] 글자가 한 자씩 써지고, 쓰이는 곳을 따라 책장이 내려가며, 장이 끝나면 다음 장으로 넘어간다
 		local auto = { on = false, speed = 2, token = 0 }
 		local autoBtn, speedBtn
@@ -3728,10 +3932,23 @@ do
 			if autoBtn then autoBtn.Text = "▶ 자동 읽기" end
 			g:SetAttribute("AutoRead", false)
 		end
+		knowledge.Activated:Connect(function()
+			if not chapterKnowledge then return end
+			if auto.on then stopAuto() end
+			H.openStoryKnowledge(chapterKnowledge, g)
+		end)
 		local startAuto
 		local function showChapter(i)
 			current = math.clamp(i, 1, #groups)
 			text.Text = chapterText(groups[current])
+			chapterKnowledge = nil
+			for _, q in groups[current].items do
+				if H.hasStoryKnowledge(q) then chapterKnowledge = q; break end
+			end
+			knowledge.Visible = chapterKnowledge ~= nil
+			local extra = if knowledge.Visible then 50 else 0
+			page.Position = if narrow then UDim2.fromOffset(14, 116 + extra) else UDim2.fromOffset(256, 58 + extra)
+			page.Size = if narrow then UDim2.new(1, -28, 1, -176 - extra) else UDim2.new(1, -270, 1, -124 - extra)
 			page.CanvasPosition = Vector2.zero
 			if auto.on then startAuto() else text.MaxVisibleGraphemes = -1 end
 			for k, b in tocButtons do
@@ -4147,26 +4364,31 @@ function H.statusMoneyCargo(p, ship, compact)
 end
 
 function H.updateHud(p, ship)
-	local calendar = H.hudCalendar
-	local day = math.floor(p.day or 0)
-	local monthDay = day % 365 + 1
-	local month = 1
-	while monthDay > calendar.months[month] do
-		monthDay -= calendar.months[month]
-		month += 1
+	H.hudName.Visible = false -- The portrait anchors this panel; do not repeat the captain name here.
+	local originName = view.captain and view.captain.origin and view.captain.origin.name
+	H.hudPort.Text = tostring(p.nation) .. (if originName then " · " .. originName else "")
+	if H.captainFlagName ~= p.nation then
+		H.captainFlagName = p.nation
+		if H.captainHudFlag then H.captainHudFlag:Destroy(); H.captainHudFlag = nil end
+		for id, nation in PortData.Nations do
+			if nation.name == p.nation then
+				local flag = require(Shared:WaitForChild("Flags")).build(H.hudCard, id, 23, 14)
+				flag.Name = "CaptainHudNationFlag"
+				flag.Position = UDim2.fromOffset(70, 28)
+				flag.Active = false
+				H.captainHudFlag = flag
+				break
+			end
+		end
 	end
-	local port = PortData.Ports[p.portId]
-	local season = calendar.seasons[calendar.voyage.season(day, port and port.lat or 0)]
-	H.hudName.Text = string.format("%d년 %d월 %d일 · %s", p.year, month, monthDay, season)
-	H.hudPort.Text = tostring(p.portName) .. " · " .. tostring(ship.name)
 	-- [첫 항해 목표 단일화] 항구 현판의 목표 중복 노출을 막고 저널에서만 진행도를 보여 준다.
 	hudBanner.Text = ""
 	H.goalBanner.Visible = false
 	hullFill.Size = UDim2.fromScale(math.clamp(ship.hull / math.max(1, ship.maxHull), 0, 1), 1)
 	hullText.Text = string.format("선체 %d/%d", math.floor(ship.hull), math.floor(ship.maxHull))
 	hullFill.BackgroundColor3 = if ship.hull / math.max(1, ship.maxHull) < 0.35 then Color3.fromRGB(255, 80, 40) else Color3.fromRGB(214, 40, 36)
-	H.hudShip.Text = string.format("화물 %d/%d · 명성 %d", ship.cargoUsed, ship.cargoCapacity, p.fame)
-	H.hudCoin.Text = tostring(p.coins) .. " 코인"
+	H.hudShip.Text = string.format("선체 %d/%d · 화물 %d/%d", math.floor(ship.hull), math.floor(ship.maxHull), ship.cargoUsed, ship.cargoCapacity)
+	H.captainFundsText.Text = H.commas(p.coins) .. " 코인"
 	H.menuStatusLabel.Text = string.format("자금 %s코인\n화물 %d/%d", H.commas(p.coins), ship.cargoUsed, ship.cargoCapacity)
 	local cargoRatio = math.clamp((ship.cargoUsed or 0) / math.max(1, ship.cargoCapacity or 0), 0, 1)
 	H.menuCargoFill.Size = UDim2.fromScale(cargoRatio, 1)
@@ -4342,7 +4564,8 @@ do
 		dock.Size = UDim2.fromOffset(dockW, dockH)
 		-- [작은 폰] 선장 상태 카드와 조언은 두 줄 메뉴 아래에 배치한다.
 		card.Position = UDim2.fromOffset(8, if compact then dockH + 12 else 8)
-		card.Size = UDim2.fromOffset(262, 114)
+		card.Size = UDim2.fromOffset(262, 94)
+		H.captainFundsBadge.Position = UDim2.new(1, -8, 0, dockH + 10)
 		H.hudCardScale.Scale = if hud.AbsoluteSize.Y < 500 then 0.76 else 0.82
 		local left = if width < 920 then 8 else 234
 		local right = if width < 920 then 8 else dockW + 16
@@ -9231,6 +9454,52 @@ local function openTradeHall()
 		searchPad.PaddingRight = UDim.new(0, 12)
 		searchPad.Parent = search
 		H.hallFilter = H.hallFilter or "all"
+		-- Credit is readable before selecting or buying any commodity; no request is needed to open it.
+		do
+			local credit = view.haggle or {}
+			local creditRow = mkBox(list, UDim2.new(), UDim2.new(1, -8, 0, 48), COLORS.paper)
+			creditRow.Name, creditRow.LayoutOrder = "TradeCreditRow", -4
+			corner(creditRow, 6)
+			local value = mkLabel(creditRow, string.format("항구 신용도  %d/150", credit.credit or 0), 20, INK, true)
+			value.Position, value.Size = UDim2.fromOffset(10, 0), UDim2.new(1, -64, 1, 0)
+			value.AutomaticSize, value.TextYAlignment = Enum.AutomaticSize.None, Enum.TextYAlignment.Center
+			value.TextWrapped, value.TextTruncate = false, Enum.TextTruncate.AtEnd
+			local button = mkButton(creditRow, "?", COLORS.gold,
+				UDim2.fromOffset(48, 48), function()
+					if root:FindFirstChild("TradeCreditPopup") then return end
+					local shade = mkBox(root, UDim2.new(), UDim2.fromScale(1, 1), Color3.fromRGB(19, 24, 33))
+					shade.Name, shade.ZIndex, shade.Active, shade.BackgroundTransparency = "TradeCreditPopup", 38, true, 0.30
+					local popup = mkBox(shade, UDim2.fromScale(0.5, 0.5), UDim2.new(0.94, 0, 0, 218), COLORS.paper)
+					popup.AnchorPoint, popup.ZIndex = Vector2.new(0.5, 0.5), 39
+					corner(popup, 8)
+					local cap = Instance.new("UISizeConstraint")
+					cap.MaxSize = Vector2.new(430, 218)
+					cap.Parent = popup
+					local title = mkLabel(popup, "항구 교역 신용도", 23, INK, true)
+					title.Position, title.Size, title.AutomaticSize, title.ZIndex = UDim2.fromOffset(13, 9), UDim2.new(1, -75, 0, 30), Enum.AutomaticSize.None, 40
+					local close = mkButton(popup, "닫기", COLORS.leather, UDim2.fromOffset(54, 39), function() shade:Destroy() end, true)
+					close.Position, close.ZIndex = UDim2.new(1, -62, 0, 6), 40
+					local portName = tostring(p.portName or "")
+					local creditPts = math.floor((credit.credit or 0) / 10)
+					local summary = string.format("%s · 신용도 %d/150 (+%d%%p)\n직접 투자 %s · +%d%%p\n%s", portName, credit.credit or 0, creditPts,
+						H.commas(credit.invested or 0), credit.investmentPoints or 0,
+						if credit.auto then string.format("교역 스킬 발동 확률 %d%%", credit.chance or 0) else "교역 스킬이 없어서 발동하지 않아요.")
+					local body = mkLabel(popup, summary .. "\n\n정식 거래 10개마다 +1%p (최대 +15%p)\n직접 투자 1,000마다 +2%p (최대 +10%p)\n수동 흥정 미니게임과는 별개예요.", 18, INK, false)
+					body.Position, body.Size, body.AutomaticSize, body.ZIndex = UDim2.fromOffset(13, 49), UDim2.new(1, -26, 1, -56), Enum.AutomaticSize.None, 40
+				end, true)
+			button.Name, button.Position, button.TextSize = "TradeCreditButton", UDim2.new(1, -48, 0, 0), 23
+			button:SetAttribute("HelpLabel", "항구 교역 신용도 설명")
+			local atlas = H.reserveIconAtlas[3]
+			if atlas then
+				local icon = Instance.new("ImageLabel")
+				icon.Name, icon.Size, icon.Position = "TradeCreditLedger", UDim2.fromOffset(28, 28), UDim2.fromOffset(10, 10)
+				icon.Image = "rbxassetid://" .. tostring(atlas)
+				icon.ImageRectOffset, icon.ImageRectSize = Vector2.new(0, 192), Vector2.new(192, 192)
+				icon.BackgroundTransparency, icon.Active = 1, false
+				icon.ZIndex, icon.Parent = button.ZIndex + 1, button
+				button.Text = ""
+			end
+		end
 		local free0 = ship.cargoCapacity - ship.cargoUsed
 		-- [세계 백과] 기존 서버 자원·발견 지식만 읽는다. 미발견 내용은 노출하지 않는다.
 		local bookResource, bookCard = nil, nil
@@ -9650,7 +9919,7 @@ local function openTradeHall()
 		detail.BorderSizePixel = 0
 		detail.ScrollBarThickness = 4
 		-- 실제 가로 촬영 47054033417: 상세 숫자가 하단 고정 거래판 아래로 잘렸다.
-		local specimenPx = if compactTrade then 44 elseif shortScreen then 56 else 96
+		local specimenPx = if compactTrade then 48 elseif shortScreen then 64 else 110
 		local infoTop = specimenPx + (if compactTrade then 8 else 14)
 		local detailHeight = infoTop + 584
 		local toastReserve = if scrollToast then 44 else 0
@@ -9731,18 +10000,35 @@ local function openTradeHall()
 				UDim2.new(1, -20, 0, 62), Color3.fromRGB(61, 48, 34))
 			prices.Name = "TradeDecisionPrices"
 			corner(prices, 7)
-			local buyPrice = mkLabel(prices, "매입가\n" .. H.commas(unitBuy) .. "코인",
+			local buyPrice = mkLabel(prices, "매입가\n" .. H.commas(unitBuy) .. (H.reserveIconAtlas[4] and "" or "코인"),
 				17, Color3.fromRGB(255, 226, 135), true)
-			buyPrice.Position = UDim2.fromOffset(8, 5)
-			buyPrice.Size = UDim2.new(0.5, -10, 0, 40)
+			buyPrice.Position = UDim2.fromOffset(if H.reserveIconAtlas[4] then 28 else 8, 5)
+			buyPrice.Size = UDim2.new(0.5, -30, 0, 40)
 			buyPrice.AutomaticSize = Enum.AutomaticSize.None
 			buyPrice.TextWrapped = true
-			local sellPrice = mkLabel(prices, "판매가\n" .. H.commas(sel.sell) .. "코인",
+			local sellPrice = mkLabel(prices, "판매가\n" .. H.commas(sel.sell) .. (H.reserveIconAtlas[4] and "" or "코인"),
 				17, Color3.fromRGB(246, 217, 161), true)
-			sellPrice.Position = UDim2.new(0.5, 4, 0, 5)
-			sellPrice.Size = UDim2.new(0.5, -12, 0, 40)
+			sellPrice.Position = UDim2.new(0.5, if H.reserveIconAtlas[4] then 24 else 4, 0, 5)
+			sellPrice.Size = UDim2.new(0.5, -30, 0, 40)
 			sellPrice.AutomaticSize = Enum.AutomaticSize.None
 			sellPrice.TextWrapped = true
+			-- Reuse the same approved bronze sprite sheet as the reviewed trade mock.
+			local function tradeStamp(parent, name, cell, at, side)
+				local atlas = H.reserveIconAtlas[4]
+				if not atlas then return end
+				local icon = Instance.new("ImageLabel")
+				icon.Name, icon.Size, icon.Position = name, UDim2.fromOffset(side, side), at
+				icon.Image = "rbxassetid://" .. tostring(atlas)
+				icon.ImageRectOffset = Vector2.new(cell % 4 * 192, math.floor(cell / 4) * 192)
+				icon.ImageRectSize = Vector2.new(192, 192)
+				icon.BackgroundTransparency, icon.Active, icon.ScaleType = 1, false, Enum.ScaleType.Fit
+				icon.ZIndex = parent.ZIndex + 1
+				icon.Parent = parent
+			end
+			tradeStamp(prices, "BuyPriceDirection", 7, UDim2.fromOffset(7, 5), 17)
+			tradeStamp(prices, "SellPriceDirection", 6, UDim2.new(0.5, 4, 0, 5), 17)
+			tradeStamp(prices, "BuyPriceCoin", 12, UDim2.fromOffset(7, 26), 16)
+			tradeStamp(prices, "SellPriceCoin", 12, UDim2.new(0.5, 4, 0, 26), 16)
 			-- [매입·판매 비교] 동일 기준의 막대 길이로 실제 서버 단가를 비교한다.
 			local priceMax = math.max(1, unitBuy, sel.sell)
 			for index, value in { unitBuy, sel.sell } do
@@ -9835,6 +10121,10 @@ local function openTradeHall()
 			receipt.AutomaticSize = Enum.AutomaticSize.None
 			receipt.TextXAlignment = Enum.TextXAlignment.Center
 			local buy, sell
+			local bargain = view.haggle or {}
+			local tried = bargain.tried and bargain.tried[sel.id]
+			local dealHere = bargain.deal and bargain.deal.goodId == sel.id
+			local canAskSkill = bargain.auto and not sel.lock and not tried and not bargain.deal and not bargain.pending
 			local function refreshReceipt()
 				local pay = if sel.buyTotals and sel.buyTotals[qty] then sel.buyTotals[qty] else unitBuy * qty
 				local sellQty = math.min(qty, maxSell)
@@ -9848,8 +10138,8 @@ local function openTradeHall()
 				-- [거래 상태] 밝은 종이와 어두운 가죽에서 각각 읽히는 경고색을 사용한다.
 				receipt.TextColor3 = if qty > maxBuy and sellQty <= 0 then (if compactRowDesk then Color3.fromRGB(112, 33, 24) else Color3.fromRGB(255, 205, 163)) elseif compactRowDesk then INK else COLORS.text
 				if buy then
-					local canBuy = maxBuy >= qty
-					buy.Text = if canBuy then "구매 " .. tostring(qty) .. "개" elseif singleRowDesk or compactRowDesk then "구매 불가" else buyBlock
+					local canBuy = maxBuy >= qty or (canAskSkill and free >= qty and (sel.supply or 20) >= qty)
+					buy.Text = if canAskSkill then "구매 견적" elseif canBuy then "구매 " .. tostring(qty) .. "개" elseif singleRowDesk or compactRowDesk then "구매 불가" else buyBlock
 					buy.Interactable, buy.Active, buy.Selectable, buy.AutoButtonColor = canBuy, canBuy, canBuy, canBuy
 					buy.TextColor3 = if canBuy then INK else Color3.fromRGB(56, 51, 46)
 					buy.BackgroundColor3 = if canBuy then Color3.fromRGB(239, 202, 123) else Color3.fromRGB(174, 169, 159)
@@ -9878,7 +10168,13 @@ local function openTradeHall()
 			quantityButton(2, "+", function() setQuantity(qty + 1) end)
 			quantityButton(3, "10개", function() setQuantity(10) end)
 			quantityButton(4, "최대 구매", function() setQuantity(maxBuy) end, maxBuy > 0)
-			buy = mkButton(desk, "구매", COLORS.gold, if singleRowDesk or compactRowDesk then UDim2.fromOffset(rowActionW, rowButtonH) else UDim2.new(0.29, -8, 0, if shortScreen then 44 else 54), function() if maxBuy >= qty then call("Buy", { goodId = sel.id, amount = qty }) end end, true)
+			buy = mkButton(desk, "구매", COLORS.gold, if singleRowDesk or compactRowDesk then UDim2.fromOffset(rowActionW, rowButtonH) else UDim2.new(0.29, -8, 0, if shortScreen then 44 else 54), function()
+				if canAskSkill then call("Haggle", { goodId = sel.id })
+				elseif maxBuy >= qty then
+					local quoted = sel.buyTotals and sel.buyTotals[qty]
+					call("Buy", { goodId = sel.id, amount = qty, quotedTotal = quoted })
+				end
+			end, true)
 			buy.Position = if singleRowDesk or compactRowDesk then UDim2.new(1, -3 * (rowActionW + 4), 0, deskRowY) else UDim2.fromOffset(4, if shortScreen then 86 else 100)
 			buy.TextWrapped = true
 			buy.TextSize = if narrow then 15 else 17
@@ -9887,14 +10183,10 @@ local function openTradeHall()
 			sell.TextSize = if narrow then 15 else 17
 			sell.TextWrapped = true
 			refreshReceipt()
-			-- [자동 흥정] 수동 버튼 없이 상인 전문/승선 동료가 구매 순간 협상한다.
-			local bargain = view.haggle or {}
-			local tried = bargain.tried and bargain.tried[sel.id]
-			local status = if not bargain.auto then "자동 흥정: 관련 능력 없음 · 정가 거래"
-				elseif tried then "자동 흥정: 이번 항구·품목 협상 시도 완료"
-				else "자동 흥정 준비 · " .. tostring(bargain.source or "상인 능력") .. "\n첫 구매 때 4~8% 할인 자동 시도"
-			local dealHere = bargain.deal and bargain.deal.goodId == sel.id
-			if dealHere then status = string.format("흥정 성공 · 다음 구매 %d%% 할인 적용", bargain.deal.pct or 0) end
+			local status = if not bargain.auto then "교역 스킬 없음 · 미니게임은 가능"
+				elseif tried then "이 품목은 이미 흥정을 시도했어요"
+				else string.format("교역 스킬 발동 %d%%", bargain.chance or 0)
+			if dealHere then status = string.format("새 견적 · %d%% 할인 · 구매를 누르면 결제", bargain.deal.pct or 0) end
 			-- [특산품 잠금 이유] 무엇이 모자란지 + 여는 의뢰(주점)
 			if sel.lock then
 				status = "🔒 " .. tostring(sel.lock.text) .. (if sel.lock.quest then " · 여는 의뢰: 「" .. sel.lock.quest .. "」(주점)" else "")
@@ -9906,7 +10198,7 @@ local function openTradeHall()
 			alert.AutomaticSize = Enum.AutomaticSize.None
 			alert.TextWrapped = true
 			-- [흥정 미니게임] 확정 5종 중 서버 무작위 출제. 구매·판매 사이 황동 버튼.
-			local hg = mkButton(desk, if sel.lock then "흥정 잠김" elseif dealHere then tostring(bargain.deal.pct or 0) .. "% 할인 적용" elseif tried then "흥정 완료" else "흥정하기\n4~12% 할인", COLORS.gold, if singleRowDesk or compactRowDesk then UDim2.fromOffset(rowActionW, rowButtonH) else UDim2.new(0.42, -8, 0, if shortScreen then 44 else 54), function() H.openHaggle(sel.id, sel.name) end, not sel.lock and not tried and not dealHere and H.openHaggle ~= nil)
+			local hg = mkButton(desk, if sel.lock then "흥정 잠김" elseif dealHere then tostring(bargain.deal.pct or 0) .. "% 할인 적용" elseif tried then "흥정 완료" else "흥정하기\n4~12% 할인", COLORS.gold, if singleRowDesk or compactRowDesk then UDim2.fromOffset(rowActionW, rowButtonH) else UDim2.new(0.42, -8, 0, if shortScreen then 44 else 54), function() H.openHaggle(sel.id, sel.name, qty) end, not sel.lock and not tried and not dealHere and H.openHaggle ~= nil)
 			hg.Name = "HaggleGameButton"
 			hg.Position = if singleRowDesk or compactRowDesk then UDim2.new(1, -2 * (rowActionW + 4), 0, deskRowY) else UDim2.new(0.29, 4, 0, if shortScreen then 86 else 100)
 			hg.TextSize = if singleRowDesk or compactRowDesk then 14 elseif narrow then 18 else 20
@@ -10352,7 +10644,7 @@ function RENDERERS.route()
 		grid.Parent = bar
 		for i, spec in {{ "항로", "routes" }, { "해도", "chart" }, { "항해 기록", "journal" }} do
 			local button = mkButton(bar, spec[1], if page == spec[2] then COLORS.gold else COLORS.leather, UDim2.fromOffset(100, 48), function()
-				if spec[2] == "routes" then openTab("route") else openTab("map", spec[2]) end
+				if spec[2] == "routes" then openTab("route") elseif spec[2] == "chart" then H.openFullSailingChart() else openTab("map", spec[2]) end
 			end, true, page == spec[2])
 			button.LayoutOrder = i
 			button.TextSize = 16
@@ -14987,12 +15279,15 @@ do
 		end
 		local hasStarter = false
 		for _, q in active do if q.starterGiver then hasStarter = true; break end end
-		local starterOffer
+		local starterOffer, localStoryOffer
 		for _, q in (view.quests and view.quests.available) or {} do
+			if not localStoryOffer and q.portId == here and (q.exploreSite or q.chapter or q.strand == "main" or q.strand == "history") then
+				localStoryOffer = q
+			end
 			if q.starterGiver and (not starterOffer or core[q.id]) then starterOffer = q end
-			if starterOffer and core[starterOffer.id] then break end
+			if starterOffer and core[starterOffer.id] and localStoryOffer then break end
 		end
-		if not questId and captain and not H.tutorialHidden and (captain.step ~= "done" or (not sailed and not starterOffer and not hasStarter)) then
+		if not questId and captain and not H.tutorialHidden and (captain.step ~= "done" or (not sailed and not starterOffer and not hasStarter and not localStoryOffer and #active == 0)) then
 			if captain.step == "name" then return { text = "상인 길드 서기에게 이름 올리기", why = "선장 등록을 해야 교역을 할 수 있어", tab = "trade" } end
 			if captain.step == "companion" then return { text = "주점에서 첫 동료 맞이하기", why = "혼자서는 배를 몰 수 없어", tab = "board" } end
 			if captain.step ~= "done" then return { text = "떠돌이 화가에게 초상 받기", why = "선장 증명서에 쓸 초상이 필요해", tab = "status" } end
@@ -15002,7 +15297,8 @@ do
 		-- [통합 길잡이] 완료 보상과 실제 정비 조건을 먼저 확인한다.
 		for _, q in active do
 			if (not questId or q.id == questId) and (q.progress or 0) >= (q.amount or math.huge) then
-				return { text = "의뢰 보상 받기 · " .. q.name, tab = "quest", quest = q, progress = "완료 조건 충족" }
+				local reward = if (q.rewardCoins or 0) > 0 then " · " .. tostring(q.rewardCoins) .. "코인" else ""
+				return { text = "의뢰 보상 받기 · " .. q.name, tab = "quest", quest = q, progress = "완료 조건 충족" .. reward }
 			end
 		end
 		local yard = view.shipyard or {}
@@ -15034,6 +15330,21 @@ do
 				end
 			end
 			pick = pick or active[1]
+			if not pick and localStoryOffer then
+				local quest = localStoryOffer
+				local why = quest.summary or ""
+				if (quest.rewardCoins or 0) > 0 then why ..= " · " .. tostring(quest.rewardCoins) .. "코인" end
+				-- 기존 일지의 지상/해상/자동 목표 분류와 주점 메뉴를 쓴다. 여기서 수락·완료시키지 않는다.
+				if quest.exploreSite then
+					return { text = "이 항구의 탐험 의뢰 · " .. quest.name, why = why, tab = "quest", page = "field" }
+				elseif quest.kind == "war_clear" or quest.kind == "win" then
+					return { text = "이 항구의 해상 의뢰 · " .. quest.name, why = why, tab = "quest", page = "sea" }
+				elseif quest.auto then
+					return { text = "이 항구의 이야기 · " .. quest.name, why = why, tab = "quest", page = "auto" }
+				else
+					return { text = "이 항구의 이야기 · " .. quest.name, why = why, tab = "board" }
+				end
+			end
 		end
 		-- [지식 순환 길잡이] 서버 판정과 실제 의뢰 대상만 사용한다.
 		local knowledgeStep
@@ -16580,7 +16891,7 @@ do
 	end
 end
 
--- [흥정 미니게임 · 오너 확정 3종] 리듬·상품 포획·무한계단. 서버 판정.
+-- [흥정 미니게임] 리듬·상품 포획·세 칸·그림 퍼즐. 서버 판정.
 do
 	local TS = game:GetService("TweenService")
 	local function art(key) local id = AssetIds["CardArt/" .. key]; return if id then "rbxassetid://" .. tostring(id) else nil end
@@ -16588,7 +16899,7 @@ do
 	local PAPER = Color3.fromRGB(246, 234, 206)
 	local GOLD = Color3.fromRGB(214, 170, 82)
 
-	function H.openHaggle(goodId, goodName)
+	function H.openHaggle(goodId, goodName, orderQty)
 		local pg = player:FindFirstChildOfClass("PlayerGui")
 		if pg and pg:FindFirstChild("HaggleGame") then return end
 		if H.haggleOpening then return end
@@ -16598,105 +16909,292 @@ do
 		local pend = view and view.haggle and view.haggle.pending
 		if not (r and r.ok ~= false) or not pend or pend.goodId ~= goodId then return end
 		local g = overlayGui("HaggleGame", 80)
-		local dim = Instance.new("Frame")
-		dim.Size = UDim2.fromScale(1, 1)
-		dim.BackgroundColor3 = Color3.new(0, 0, 0)
-		dim.BackgroundTransparency = 0.45
-		dim.BorderSizePixel = 0
-		dim.Parent = g
+		g.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+		local dim = mkBox(g, UDim2.new(), UDim2.fromScale(1, 1), Color3.new(0, 0, 0), 0.22)
+		dim.Active = true
+		local mode = ({
+			rhythm = { "교역 리듬", "상품이 판정선에 닿을 때 터치", Color3.fromRGB(155, 100, 179), Color3.fromRGB(28, 20, 41), "ui_strip_trade" },
+			capture = { "상품 포획", "길게 눌러 포획 영역을 상품에 맞추기", Color3.fromRGB(102, 209, 172), Color3.fromRGB(14, 38, 38), "ui_strip_trade" },
+			timing = { "교역품 3칸 맞추기", "칸이 빛나는 순간 터치", Color3.fromRGB(239, 179, 87), Color3.fromRGB(54, 32, 17), "ui_haggle_bg" },
+			puzzle = { "교역품 그림 퍼즐", "조각 두 개를 눌러 맞바꾸기", Color3.fromRGB(134, 183, 234), Color3.fromRGB(19, 29, 47), "ui_parchment" },
+		})[pend.game] or { "흥정", "", GOLD, Color3.fromRGB(47, 32, 21), "ui_haggle_bg" }
+		local modeName, instruction, tone, ground, backArt = table.unpack(mode)
+		local light = Color3.fromRGB(255, 240, 211)
 		local box = Instance.new("ImageLabel")
 		box.Name = "HaggleBox"
-		box.AnchorPoint = Vector2.new(0.5, 0.5)
-		box.Position = UDim2.fromScale(0.5, 0.5)
-		box.Size = UDim2.fromOffset(460, 460)
-		box.BackgroundColor3 = PAPER
-		box.Image = art("ui_haggle_bg") or ""
-		box.ScaleType = Enum.ScaleType.Crop
-		box.BorderSizePixel = 0
+		box.AnchorPoint, box.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5)
+		box.Size = UDim2.new(1, -12, 1, -12)
+		box.BackgroundColor3, box.ImageColor3 = ground, tone
+		box.Image, box.ImageTransparency = art(backArt) or "", 0.76
+		box.ScaleType, box.BorderSizePixel, box.ClipsDescendants = Enum.ScaleType.Crop, 0, true
 		box.Parent = g
-		corner(box, 16)
+		corner(box, 12)
 		local lim = Instance.new("UISizeConstraint")
-		lim.MaxSize = Vector2.new(460, 460)
+		lim.MaxSize = Vector2.new(1560, 920)
 		lim.Parent = box
-		local st = Instance.new("UIStroke")
-		st.Color = GOLD
-		st.Thickness = 3
-		st.Parent = box
-		local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
-		local boxWidth, boxHeight = math.min(420, math.max(1, math.floor(vp.X * 0.90))), math.min(420, math.max(1, math.floor(vp.Y * 0.88)))
-		box.Size = UDim2.fromOffset(boxWidth, boxHeight)
+		local function stroke(frame, color, thickness, transparency)
+			local st = Instance.new("UIStroke")
+			st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			st.Color, st.Thickness, st.Transparency = color, thickness, transparency or 0
+			st.Parent = frame
+			return st
+		end
+		stroke(box, tone, 2)
+		local function scene(frame, key, fade, color)
+			local imageId = art(key)
+			if not imageId then return end
+			local img = Instance.new("ImageLabel")
+			img.Name, img.Size, img.BackgroundTransparency = "ArenaArt", UDim2.fromScale(1, 1), 1
+			img.Image, img.ImageTransparency, img.ImageColor3 = imageId, fade, color
+			img.ScaleType, img.Active = Enum.ScaleType.Crop, false
+			img.Parent = frame
+			corner(img, 8)
+		end
 		local reduced = game:GetService("GuiService").ReducedMotionEnabled
-		local title = mkLabel(box, "흥정 · " .. tostring(goodName or ""), 18, INK, true)
-		title.Position = UDim2.fromOffset(14, 10)
-		title.Size = UDim2.new(1, -120, 0, 40)
-		title.TextTruncate = Enum.TextTruncate.AtEnd
-		title.AutomaticSize = Enum.AutomaticSize.None
-		local skip = mkButton(box, "그냥 사기", COLORS.grey, UDim2.fromOffset(96, 44), function() g:Destroy() end, true)
-		skip.Position = UDim2.new(1, -106, 0, 8)
+		local title = mkLabel(box, modeName, 28, light, true)
+		title.Position, title.Size = UDim2.fromOffset(16, 7), UDim2.new(1, -130, 0, 27)
+		title.TextWrapped, title.TextTruncate, title.AutomaticSize = false, Enum.TextTruncate.AtEnd, Enum.AutomaticSize.None
+		local detailLine = mkLabel(box, tostring(goodName or "") .. "  ·  " .. instruction, 16, light, false)
+		detailLine.Position, detailLine.Size = UDim2.fromOffset(17, 35), UDim2.new(1, -128, 0, 20)
+		detailLine.TextWrapped, detailLine.TextTruncate, detailLine.AutomaticSize = false, Enum.TextTruncate.AtEnd, Enum.AutomaticSize.None
+		local skip = mkButton(box, "흥정 나가기", COLORS.leather, UDim2.fromOffset(100, 46), function() g:Destroy() end, true)
+		skip.Position = UDim2.new(1, -108, 0, 8)
+		local timeRail = mkBox(box, UDim2.fromOffset(8, 60), UDim2.new(1, -16, 0, 4), ground:Lerp(tone, 0.35))
+		local timeFill = mkBox(timeRail, UDim2.new(), UDim2.fromScale(1, 1), tone)
+		corner(timeRail, 2); corner(timeFill, 2)
 		local scroll = Instance.new("ScrollingFrame")
 		scroll.Name = "StageScroll"
-		scroll.Position = UDim2.fromOffset(12, 56)
-		scroll.Size = UDim2.new(1, -24, 1, -68)
-		scroll.BackgroundTransparency = 1
-		scroll.BorderSizePixel = 0
-		scroll.ScrollBarThickness = 4
-		scroll.ScrollingDirection = Enum.ScrollingDirection.Y
+		scroll.Position = UDim2.fromOffset(10, 69)
+		scroll.Size = UDim2.new(1, -20, 1, -77)
+		scroll.BackgroundTransparency, scroll.BorderSizePixel, scroll.ScrollBarThickness = 1, 0, 0
+		scroll.ScrollingEnabled = false
 		scroll.Parent = box
-		local stageHeight = math.max(336, boxHeight - 68)
-		scroll.CanvasSize = UDim2.fromOffset(0, stageHeight)
-		local stage = Instance.new("Frame")
+		local stage = mkBox(scroll, UDim2.new(), UDim2.fromScale(1, 1), ground, 1)
 		stage.Name = "Stage"
-		stage.Size = UDim2.new(1, -6, 0, stageHeight)
-		stage.BackgroundTransparency = 1
-		stage.Parent = scroll
+		scroll.CanvasSize = UDim2.new()
+		task.spawn(function()
+			while g.Parent do
+				local left = 1 - (workspace:GetServerTimeNow() - pend.started) / math.max(1, pend.duration)
+				timeFill.Size = UDim2.fromScale(math.clamp(left, 0, 1), 1)
+				task.wait(0.06)
+			end
+		end)
 		local finished = false
+		local lastCombo, captured = 0, 0
+		local function priceOf(n)
+			for _, item in ((view and view.goods) or {}) do
+				if item.id == goodId then return item.buyTotals and item.buyTotals[n] end
+			end
+			return nil
+		end
+		local n = math.clamp(math.floor(tonumber(orderQty) or 1), 1, 20)
+		if type(priceOf(n)) ~= "number" then n = 1 end
+		local before = priceOf(n)
+		local function resultLabel(parent, value, size, pos, bounds, color)
+			local label = mkLabel(parent, value, size, color, true)
+			label.Position, label.Size = pos, bounds
+			label.AutomaticSize, label.TextXAlignment, label.TextYAlignment = Enum.AutomaticSize.None, Enum.TextXAlignment.Center, Enum.TextYAlignment.Center
+			return label
+		end
 		local function finish(payload)
 			if finished or not g.Parent then return end
 			finished = true
 			payload.goodId = goodId
 			local res = H.call("HagglePlay", payload)
 			if not g.Parent then return end
-			local ok = res and res.ok ~= false
 			local deal = view and view.haggle and view.haggle.deal
-			local pct = if deal and deal.goodId == goodId then tonumber(deal.pct) else nil
-			if ok then Sfx.play("sfx_card_coin", 0.5) end -- 실패 음향은 기존 H.call에서 재생
-			scroll.Visible = false
-			local banner = mkLabel(box, if not res then "결과 확인 불가" elseif ok then "흥정 성공!" else "정가대로…", 26, Color3.fromRGB(255, 239, 202), true)
-			banner.AnchorPoint = Vector2.new(0.5, 0.5)
-			banner.Position = UDim2.fromScale(0.5, 0.44)
-			banner.Size = UDim2.new(1, -32, 0, 58)
-			banner.AutomaticSize = Enum.AutomaticSize.None
-			banner.TextXAlignment = Enum.TextXAlignment.Center
-			banner.BackgroundColor3 = if ok then Color3.fromRGB(43, 82, 52) else Color3.fromRGB(101, 60, 45)
-			banner.BackgroundTransparency = 0
-			banner.ZIndex = 30
-			corner(banner, 8)
-			local detail = mkLabel(box, if ok and pct and pct > 0 then string.format("다음 구매 %d%% 할인", pct) elseif not res then "서버 응답을 확인하지 못했어." elseif ok then "다음 구매에 적용돼." else "추가 손해 없이 정가 구매", 17, INK, true)
-			detail.AnchorPoint = Vector2.new(0.5, 0.5)
-			detail.Position = UDim2.fromScale(0.5, 0.64)
-			detail.Size = UDim2.new(1, -32, 0, 44)
-			detail.AutomaticSize = Enum.AutomaticSize.None
-			detail.TextWrapped = true
-			detail.TextXAlignment = Enum.TextXAlignment.Center
-			detail.BackgroundColor3 = PAPER
-			detail.BackgroundTransparency = 0.08
-			detail.ZIndex = 30
-			corner(detail, 6)
+			local pct = if res and res.ok ~= false and deal and deal.goodId == goodId then tonumber(deal.pct) else nil
+			local won = pct ~= nil and pct > 0
+			local after = if won then priceOf(n) else nil
+			local settled = not (view and view.haggle and view.haggle.pending and view.haggle.pending.goodId == goodId)
+			local returned = res ~= nil and settled
+			local caption, sigil = "흥정 종료", nil
+			if pend.game == "rhythm" then
+				caption = string.format("마지막 박자 · 최고 %d연속", lastCombo)
+				if returned then Sfx.play("sfx_bell", 0.48) end
+			elseif pend.game == "capture" then
+				caption = string.format("화물 상자에 %d/7개", captured)
+			elseif pend.game == "timing" then
+				caption, sigil = "황동 인장으로 판정 확정", art("ui_haggle_coin_stamp")
+			elseif pend.game == "puzzle" then
+				caption = if won then "마지막 조각 · 그림 완성" else "그림 맞추기 종료"
+				local artId = H.tradeGoodArtId(goodId) or AssetIds["CardArt/ui_strip_trade"]
+				sigil = if won and artId then "rbxassetid://" .. tostring(artId) else nil
+			end
+
+			scroll.Visible, skip.Visible, timeRail.Visible = false, false, false
+			local shell = mkBox(box, UDim2.fromScale(0.5, 0.55), UDim2.new(0.96, 0, 0.82, 0), ground)
+			shell.Name, shell.AnchorPoint = "HaggleRewardLedger", Vector2.new(0.5, 0.5)
+			corner(shell, 12)
+			stroke(shell, if won then GOLD else tone, 2)
+			local cap = Instance.new("UISizeConstraint")
+			cap.MaxSize = Vector2.new(710, 408)
+			cap.Parent = shell
+			scene(shell, "ui_parchment", 0.87, tone)
+			local top = resultLabel(shell, caption, 18, UDim2.fromScale(0.06, 0.015), UDim2.fromScale(0.88, 0.15), light)
+			local bannerText = if won then string.format("%d%% 할인", pct) elseif returned then "정가 유지" else "결과 확인 불가"
+			local banner = resultLabel(shell, bannerText, 40, UDim2.fromScale(0.06, 0.17), UDim2.fromScale(0.88, 0.21), if won then Color3.fromRGB(255, 221, 142) else light)
+			banner.ZIndex, top.ZIndex = 4, 4
+			if sigil and returned then
+				local stamp = Instance.new("ImageLabel")
+				stamp.Name, stamp.Position, stamp.Size = "RewardSeal", UDim2.fromScale(0.80, 0.03), UDim2.fromScale(0.16, 0.30)
+				stamp.BackgroundTransparency, stamp.Image, stamp.ImageTransparency = 1, sigil, 0.22
+				stamp.ScaleType, stamp.ZIndex, stamp.Parent = Enum.ScaleType.Fit, 3, shell
+				if not reduced then
+					stamp.Rotation = -14
+					TS:Create(stamp, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Rotation = 0, ImageTransparency = 0 }):Play()
+				end
+			end
+			if pend.game == "capture" and captured > 0 then
+				local cargo = H.tradeGoodArtId(goodId) or AssetIds["Menu/trade"]
+				if cargo then
+					for j = 1, math.min(7, captured) do
+						local piece = Instance.new("ImageLabel")
+						piece.Name, piece.AnchorPoint = "CapturedCargo" .. j, Vector2.new(0.5, 0.5)
+						piece.Position, piece.Size = UDim2.fromScale(0.10 + ((j - 1) % 2) * 0.055, 0.27 - math.floor((j - 1) / 2) * 0.038), UDim2.fromScale(0.061, 0.13)
+						piece.BackgroundTransparency, piece.Image, piece.ScaleType = 1, "rbxassetid://" .. tostring(cargo), Enum.ScaleType.Fit
+						piece.ZIndex, piece.Parent = 3, shell
+					end
+				end
+			end
+			local canShowPrice = type(before) == "number" and type(after) == "number" and after <= before
+			local total = if canShowPrice then string.format("%d개  %s → %s", n, H.commas(before), H.commas(after)) elseif won then "교역창에서 할인 견적 확인" elseif returned then "추가 손해 없음" else "교역창에서 가격을 다시 확인해요"
+			local price = resultLabel(shell, total, 28, UDim2.fromScale(0.14, 0.39), UDim2.fromScale(0.75, 0.17), light)
+			price.ZIndex = 4
+			if canShowPrice then
+				local coinId = art("ui_haggle_coin_color")
+				if coinId then
+					local coin = Instance.new("ImageLabel")
+					coin.Name, coin.Position, coin.Size = "PriceCoin", UDim2.fromScale(0.10, 0.405), UDim2.fromScale(0.08, 0.13)
+					coin.BackgroundTransparency, coin.Image, coin.ScaleType = 1, coinId, Enum.ScaleType.Fit
+					coin.ZIndex, coin.Parent = 4, shell
+				end
+			end
+			local lineText = if won then "상인: 솜씨 좋군. 다음 구매는 그 값에 넘기지." elseif returned then "상인: 이번엔 장부에 적힌 값대로 받겠소." else ""
+			local line = resultLabel(shell, lineText, 19, UDim2.fromScale(0.08, 0.58), UDim2.fromScale(0.84, 0.14), light)
+			line.ZIndex = 4
+			local back = mkButton(shell, "교역으로 돌아가기", COLORS.gold, UDim2.new(0.84, 0, 0, 46), function()
+				g:Destroy()
+			end, true)
+			back.AnchorPoint, back.Position, back.ZIndex = Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -8), 6
+			if won then Sfx.play("sfx_card_coin", 0.58) end
 			if not reduced then
 				local scale = Instance.new("UIScale")
-				scale.Scale = 0.9
-				scale.Parent = banner
-				TS:Create(scale, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+				scale.Scale, scale.Parent = 0.92, shell
+				TS:Create(scale, TweenInfo.new(0.26, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 			end
-			task.delay(2.4, function() if g.Parent then g:Destroy() end end)
+		end
+
+		if pend.game == "timing" or pend.game == "puzzle" then
+			local board = mkBox(stage, UDim2.new(), UDim2.fromScale(1, 1), ground)
+			board.Name = "HaggleSkillBoard"
+			corner(board, 8)
+			stroke(board, tone, 1, 0.45)
+			scene(board, backArt, 0.81, tone)
+			local status = mkLabel(board, "", 24, light, true)
+			status.Position, status.Size = UDim2.new(0, 10, 1, -32), UDim2.new(1, -20, 0, 30)
+			status.AutomaticSize, status.TextXAlignment = Enum.AutomaticSize.None, Enum.TextXAlignment.Center
+			local source = H.tradeGoodArtId(goodId) or (if pend.game == "puzzle" then AssetIds["CardArt/ui_strip_trade"] else nil)
+			local timing = pend.game == "timing"
+			local playfield = mkBox(board, UDim2.new(0, 10, 0, 8), UDim2.new(1, -20, 1, -46), ground, 1)
+			if not timing then
+				playfield.AnchorPoint, playfield.Position = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 8)
+				playfield.Size = UDim2.new(0.68, 0, 1, -46)
+				local aspect = Instance.new("UIAspectRatioConstraint")
+				aspect.AspectRatio, aspect.AspectType, aspect.DominantAxis = 1, Enum.AspectType.FitWithinMaxSize, Enum.DominantAxis.Height
+				aspect.Parent = playfield
+				if source then
+					local ref = Instance.new("ImageLabel")
+					ref.Name, ref.AnchorPoint, ref.Position = "PuzzleReference", Vector2.new(0, 0.5), UDim2.fromScale(0.83, 0.50)
+					ref.Size, ref.Image, ref.BackgroundTransparency = UDim2.fromScale(0.15, 0.36), "rbxassetid://" .. tostring(source), 1
+					ref.ScaleType, ref.Parent = Enum.ScaleType.Fit, board
+				end
+			end
+			local pieces = table.clone(pend.pieces or { 1, 2, 3, 4 })
+			local grades, sequence, selected, busyInput = {}, 0, nil, false
+			local cells, images = {}, {}
+			local function send(payload)
+				if busyInput or finished or not g.Parent then return end
+				busyInput = true
+				payload.goodId, payload.seq = goodId, sequence + 1
+				local ok, result = pcall(function() return remote:InvokeServer("HaggleBoardInput", payload) end)
+				busyInput = false
+				if not (g.Parent and ok and result and result.ok and result.board) then return end
+				sequence += 1
+				local data = result.board
+				if data.pieces then pieces = data.pieces end
+				if data.grades then grades = data.grades end
+				if data.solved then finish({}) end
+			end
+			local function updateImages()
+				for i, cell in cells do
+					local image = images[i]
+					if pend.game == "puzzle" then
+						local k = pieces[i] - 1
+						if image then
+							image.Size = UDim2.fromScale(2, 2)
+							image.Position = UDim2.fromScale(-(k % 2), -math.floor(k / 2))
+						else cell.Text = tostring(pieces[i]) end
+						cell.BackgroundColor3 = if selected == i then tone else ground:Lerp(tone, 0.23)
+						local edge = cell:FindFirstChild("SelectionEdge")
+						if edge and edge:IsA("UIStroke") then edge.Transparency = if selected == i then 0 else 0.55; edge.Thickness = if selected == i then 4 else 1 end
+					end
+				end
+			end
+			local count = if pend.game == "timing" then 3 else 4
+			for i = 1, count do
+				local cell = mkButton(playfield, "", COLORS.paper,
+					if timing then UDim2.new(1 / 3, -8, 1, 0) else UDim2.new(0.5, -5, 0.5, -5), function()
+					if timing then send({ slot = i }) else
+						if selected and selected ~= i then local from = selected; selected = nil; send({ from = from, to = i })
+						else selected = if selected == i then nil else i end
+						updateImages()
+					end
+				end, true)
+				cell.ClipsDescendants = true
+				cell.Position = if timing then UDim2.new((i - 1) / 3, 4, 0, 0)
+					else UDim2.new(((i - 1) % 2) * 0.5, 2, math.floor((i - 1) / 2) * 0.5, 2)
+				cell.TextColor3, cell.TextSize = light, 24
+				cell.TextYAlignment = if timing then Enum.TextYAlignment.Bottom else Enum.TextYAlignment.Center
+				cell.BackgroundColor3 = ground:Lerp(tone, 0.16)
+				stroke(cell, tone, 1, 0.55).Name = "SelectionEdge"
+				cells[i] = cell
+				if source then
+					local image = Instance.new("ImageLabel")
+					image.BackgroundTransparency, image.Active = 1, false
+					image.Image = "rbxassetid://" .. tostring(source)
+					image.ScaleType = if timing then Enum.ScaleType.Fit else Enum.ScaleType.Stretch
+					image.Size, image.Position = UDim2.fromScale(1, 1), UDim2.new()
+					image.Parent = cell
+					images[i] = image
+				end
+			end
+			updateImages()
+			task.spawn(function()
+				while g.Parent and not finished do
+					local elapsed = workspace:GetServerTimeNow() - pend.started
+					status.Text = (if timing then "판정  " .. tostring(#grades) .. "/3" else "그림 복원") .. string.format("   ·   %d초", math.max(0, math.ceil(pend.duration - elapsed)))
+					if pend.game == "timing" then
+						for i, cell in cells do
+							local delta = math.abs(elapsed - pend.marks[i])
+							if images[i] then images[i].Visible = grades[i] ~= nil or (elapsed >= pend.countdown and delta <= 0.51) end
+							cell.Text = if grades[i] ~= nil then (if grades[i] == 2 then "정확" elseif grades[i] == 1 then "성공" else "놓침")
+								elseif elapsed >= pend.countdown and delta <= 0.51 then "지금!" else tostring(i) .. "번"
+							local active = grades[i] == nil and elapsed >= pend.countdown and delta <= 0.51
+							cell.BackgroundColor3 = if active then ground:Lerp(tone, 0.66) elseif grades[i] ~= nil and grades[i] > 0 then Color3.fromRGB(45, 91, 68) else ground:Lerp(tone, 0.16)
+							if images[i] and images[i].Visible then
+								images[i].Size, images[i].Position = UDim2.new(1, -18, 1, -37), UDim2.fromOffset(9, 5)
+							end
+						end
+					end
+					if elapsed >= pend.duration then finish({}); break end
+					task.wait(0.05)
+				end
+			end)
+			return
 		end
 
 		-- [교역 미니게임] 기존 흥정 창과 최종 정산을 공유한다.
-		stageHeight = math.max(1, boxHeight - 68)
-		stage.Size = UDim2.new(1, 0, 0, stageHeight)
-		scroll.CanvasSize = UDim2.fromOffset(0, stageHeight)
-		scroll.ScrollingEnabled = false
-		scroll.ScrollBarThickness = 0
 
 		if pend.game == "stairs" and type(pend.route) == "table" then
 			local mathTrade = require(Shared:WaitForChild("TradeMath"))
@@ -16709,7 +17207,8 @@ do
 			arena.Name = "StairArena"
 			arena.Position = UDim2.fromOffset(0, 28)
 			arena.Size = UDim2.new(1, 0, 1, -111)
-			arena.BackgroundColor3 = Color3.fromRGB(40, 33, 26)
+			arena.BackgroundColor3 = ground
+			arena.ClipsDescendants = true
 			arena.Ambient = Color3.fromRGB(170, 160, 145)
 			arena.LightColor = Color3.fromRGB(255, 238, 210)
 			arena.LightDirection = Vector3.new(-0.8, -1.6, -0.55).Unit
@@ -16935,7 +17434,7 @@ do
 			local pressed, sentHeld, inFlight = false, false, false
 			local lastSend, nextPoll = -math.huge, 0
 			local activeInput = nil
-			local stats = mkLabel(stage, "상품 포획 · 준비", 17, INK, true)
+			local stats = mkLabel(stage, "상품 포획 · 준비", 23, light, true)
 			stats.Size = UDim2.new(1, 0, 0, 25)
 			stats.AutomaticSize = Enum.AutomaticSize.None
 			stats.TextXAlignment = Enum.TextXAlignment.Center
@@ -16947,11 +17446,13 @@ do
 			arena.BorderSizePixel = 0
 			arena.Parent = stage
 			corner(arena, 8)
+			stroke(arena, tone, 1, 0.45)
+			scene(arena, "ui_strip_trade", 0.65, tone)
 			local lane = Instance.new("Frame")
 			lane.Name = "CaptureTrack"
 			lane.Position = UDim2.new(0, 10, 0, 8)
 			lane.Size = UDim2.new(0.48, -14, 1, -16)
-			lane.BackgroundColor3 = Color3.fromRGB(77, 61, 44)
+			lane.BackgroundColor3 = ground:Lerp(tone, 0.19)
 			lane.BorderSizePixel = 0
 			lane.ClipsDescendants = true
 			lane.Parent = arena
@@ -16974,7 +17475,7 @@ do
 			product.Name = "CaptureProduct"
 			product.AnchorPoint = Vector2.new(0.5, 0.5)
 			product.Position = UDim2.fromScale(0.5, 0.5)
-			product.Size = UDim2.fromOffset(42, 42)
+			product.Size = UDim2.fromOffset(58, 58)
 			product.BackgroundTransparency = 1
 			product.ScaleType = Enum.ScaleType.Fit
 			product.ZIndex = 4
@@ -17011,10 +17512,10 @@ do
 			cue.AutomaticSize = Enum.AutomaticSize.None
 			cue.TextWrapped = true
 			cue.TextXAlignment = Enum.TextXAlignment.Center
-			local button = mkButton(stage, "누르고 있으면 상승", COLORS.green, UDim2.new(1, 0, 0, 44), function() end, true)
+			local button = mkButton(stage, "누르고 있으면 상승", COLORS.green, UDim2.new(1, 0, 0, 48), function() end, true)
 			button.Name = "CaptureHold"
 			button.Position = UDim2.new(0, 0, 1, -70)
-			local tip = mkLabel(stage, "3개 4% · 5개 8% · 7개 모두 12%", 14, INK, true)
+			local tip = mkLabel(stage, "3개 4% · 5개 8% · 7개 모두 12%", 17, light, true)
 			tip.Position = UDim2.new(0, 0, 1, -22)
 			tip.Size = UDim2.new(1, 0, 0, 22)
 			tip.AutomaticSize = Enum.AutomaticSize.None
@@ -17037,6 +17538,7 @@ do
 						prediction.held = pressed
 						sentHeld = value
 						if serverState.caught > oldCaught then
+							captured = serverState.caught
 							Sfx.play("sfx_card_coin", 0.55, 1.16)
 						elseif serverState.missed > oldMissed then
 							Sfx.play("sfx_error", 0.35)
@@ -17117,7 +17619,7 @@ do
 
 		-- [교역 리듬] 기존 상품 원화·효과음 재사용. 화면은 서버 시계에 맞춰 표시한다.
 		if pend.game ~= "rhythm" or type(pend.notes) ~= "table" then g:Destroy(); return end
-		local stats = mkLabel(stage, "준비 · 3초", 17, INK, true)
+		local stats = mkLabel(stage, "준비 · 3초", 23, light, true)
 		stats.Size = UDim2.new(1, 0, 0, 25)
 		stats.AutomaticSize = Enum.AutomaticSize.None
 		stats.TextXAlignment = Enum.TextXAlignment.Center
@@ -17125,18 +17627,20 @@ do
 		board.Name = "RhythmBoard"
 		board.Position = UDim2.fromOffset(0, 28)
 		board.Size = UDim2.new(1, 0, 1, -94)
-		board.BackgroundColor3 = Color3.fromRGB(37, 31, 25)
+		board.BackgroundColor3 = ground
 		board.BackgroundTransparency = 0.08
 		board.BorderSizePixel = 0
 		board.ClipsDescendants = true
 		board.Parent = stage
 		corner(board, 8)
-		local colors = { Color3.fromRGB(221, 155, 80), Color3.fromRGB(112, 185, 171), Color3.fromRGB(165, 151, 211) }
+		stroke(board, tone, 1, 0.45)
+		scene(board, "ui_strip_trade", 0.72, tone)
+		local colors = { Color3.fromRGB(239, 166, 91), Color3.fromRGB(127, 217, 194), Color3.fromRGB(202, 163, 246) }
 		local lanes, buttons, status, held, activeInputs = {}, {}, {}, {}, {}
 		local visuals, judgments, seenBeat = {}, {}, {}
 		local combo, best, score, wrong, pendingRequests = 0, 0, 0, 0, 0
 		local noteCount = #pend.notes
-		local result = mkLabel(stage, "상품이 선에 닿으면 눌러!", 14, INK, true)
+		local result = mkLabel(stage, "상품이 선에 닿으면 눌러!", 17, light, true)
 		result.Position = UDim2.new(0, 0, 1, -20)
 		result.Size = UDim2.new(1, 0, 0, 20)
 		result.AutomaticSize = Enum.AutomaticSize.None
@@ -17159,10 +17663,10 @@ do
 					return
 				end
 				if grade == "perfect" or grade == "good" then
-					combo += 1; best = math.max(best, combo)
+					combo += 1; best = math.max(best, combo); lastCombo = best
 					score += if grade == "perfect" then 1 else 0.8
 					result.Text = if grade == "perfect" then "완벽!  " .. combo .. " 연속" else "성공!  " .. combo .. " 연속"
-					result.TextColor3 = if grade == "perfect" then Color3.fromRGB(128, 90, 18) else Color3.fromRGB(40, 104, 66)
+					result.TextColor3 = if grade == "perfect" then Color3.fromRGB(255, 224, 144) else Color3.fromRGB(150, 242, 197)
 					Sfx.play(if grade == "perfect" then "sfx_card_coin" else "sfx_click", 0.45, if grade == "perfect" then 1.15 else 1)
 					if not reduced then
 						local btn = buttons[lane]
@@ -17172,7 +17676,7 @@ do
 				else
 					if not index then wrong += 1 end
 					combo = 0; result.Text = "실패 · 다시 박자를 맞춰!"
-					result.TextColor3 = Color3.fromRGB(155, 55, 45)
+					result.TextColor3 = Color3.fromRGB(255, 151, 134)
 					Sfx.play("sfx_error", 0.25)
 				end
 			end)
@@ -17202,12 +17706,13 @@ do
 			local line = Instance.new("Frame")
 			line.Name = "HitLine"
 			line.Position = UDim2.new(0, 0, 0.83, 0)
-			line.Size = UDim2.new(1, 0, 0, 3)
+			line.Size = UDim2.new(1, 0, 0, 5)
 			line.BackgroundColor3 = colors[lane]
 			line.BorderSizePixel = 0
 			line.ZIndex = 5
 			line.Parent = rail
-			local btn = mkButton(stage, ({ "왼쪽", "가운데", "오른쪽" })[lane], colors[lane], UDim2.new(1 / 3, -4, 0, 44), function() end, true)
+			local btn = mkButton(stage, ({ "왼쪽", "가운데", "오른쪽" })[lane], colors[lane], UDim2.new(1 / 3, -4, 0, 48), function() end, true)
+			btn.BackgroundColor3, btn.TextColor3 = colors[lane], ground
 			btn.Name = "RhythmPad" .. lane
 			btn.Position = UDim2.new((lane - 1) / 3, 2, 1, -64)
 			btn.TextSize = 15
@@ -17278,7 +17783,7 @@ do
 				end
 			end
 			if t >= 33 and t < 43 then
-				stats.TextColor3 = Color3.fromRGB(154, 71, 29)
+				stats.TextColor3 = Color3.fromRGB(255, 196, 132)
 			end
 			if t >= pend.duration + 0.35 and (pendingRequests == 0 or t >= pend.duration + 1.5) then
 				frameConn:Disconnect()
@@ -19146,7 +19651,8 @@ do
 	-- found: 지금 보이는 목록, current: 펼친 카드, article, category, cx
 	function H.renderDex(found, current, article, category, cx, onPick)
 		local W = if content.AbsoluteSize.X > 0 then content.AbsoluteSize.X else 280
-		local wide = W >= 660
+		local cam = workspace.CurrentCamera
+		local wide = W >= 560 and (not cam or cam.ViewportSize.X > cam.ViewportSize.Y)
 		local narrowFooter = W < 460
 		local footerExtra = if narrowFooter then 50 else 0
 		local pageNo = H.encyclopediaPage or 1
@@ -19246,7 +19752,7 @@ do
 				end
 			end
 			if hero.Image == "" then
-				local missing = mkLabel(hero, "도판 미등록", 16, SOFTT, false)
+				local missing = mkLabel(hero, "이미지 준비 중", 16, SOFTT, false)
 				missing.Size = UDim2.fromScale(1, 1)
 				missing.AutomaticSize = Enum.AutomaticSize.None
 				missing.TextXAlignment = Enum.TextXAlignment.Center
@@ -19338,7 +19844,12 @@ do
 				elseif current.evidenceId == "unreviewed" then
 					para("개별 자료 검증 대기", 14, SOFTT, true)
 				end
-				if not article then para("상세 해설 원고 준비 중", 14, SOFTT, false) end
+				if article and article.catalogOnly then
+					local notes = {}
+					for _, fact in article.facts do table.insert(notes, fact[1] .. " · " .. fact[2]) end
+					if #notes > 0 then section("기록 정보", table.concat(notes, "\n")) end
+					para("기존 발견 기록 · 상세 해설 준비 중", 14, SOFTT, false)
+				elseif not article then para("상세 해설 원고 준비 중", 14, SOFTT, false) end
 				-- [부록] 긴 원고는 그대로 읽고 지도·연표·관련 도판은 필요할 때만 생성한다.
 				local appendix = Instance.new("TextButton")
 				appendix.Name = "EncyclopediaAppendix"
@@ -19451,6 +19962,12 @@ do
 					original.ScaleType = Enum.ScaleType.Fit
 					original.Active = false
 					original.Parent = b
+					if original.Image == "" then
+						local missing = mkLabel(original, "이미지 준비 중", 12, SOFTT, false)
+						missing.Size = UDim2.fromScale(1, 1)
+						missing.AutomaticSize = Enum.AutomaticSize.None
+						missing.TextXAlignment = Enum.TextXAlignment.Center
+					end
 					if card.id == current.id then
 						local edge = Instance.new("UIStroke")
 						edge.Name = "SelectedPlateGold"
@@ -19540,8 +20057,245 @@ do
 	end
 end
 
+function H.renderGoodsEncyclopedia(cx)
+	local paper = Color3.fromRGB(245, 241, 233)
+	local ink = Color3.fromRGB(37, 48, 67)
+	local muted = Color3.fromRGB(94, 84, 73)
+	local goods = cx.resources or {}
+	local selected
+	for _, item in goods do
+		if item.id == H.encyGoodsItem then selected = item; break end
+	end
+	add(function()
+		return mkRow(content, if selected then "지식백과" else "교역품",
+			if selected then selected.categoryName else "기존 교역품 원화 · 산지와 쓰임", {
+			{ text = if selected then "교역품 목록" else "분야 목차", color = COLORS.paper, onClick = function()
+				if selected then
+					H.encyGoodsItem = nil
+					render()
+					task.defer(function()
+						if H.encyGoodsOpen and not H.encyGoodsItem then content.CanvasPosition = Vector2.new(0, H.encyGoodsScroll or 0) end
+					end)
+				else
+					H.encyGoodsOpen = false
+					H.encyclopediaCover = true
+					content.CanvasPosition = Vector2.zero
+					render()
+				end
+			end },
+		}, 62)
+	end)
+	if selected then
+		local exact
+		for _, card in cx.cards or {} do
+			if card.id == selected.cardId and card.found and card.name == selected.name then exact = card; break end
+		end
+		local original = exact and require(Shared:WaitForChild("KnowledgeCards")).Articles[exact.id]
+		-- Curated articles key by resource, not related plant/card matches.
+		local research = require(Shared:WaitForChild("GoodsEncyclopediaArticles"))[selected.id]
+		local article = research or original
+		local wiki = selected.id == "pepper" and require(Shared:WaitForChild("StoryKnowledgeWiki")).good_pepper
+		add(function()
+			local shell = Instance.new("Frame")
+			shell.Size = UDim2.new(1, -8, 0, 0)
+			shell.AutomaticSize = Enum.AutomaticSize.Y
+			shell.BackgroundTransparency = 1
+			local cam = workspace.CurrentCamera
+			local wide = content.AbsoluteSize.X >= 560 and (not cam or cam.ViewportSize.X > cam.ViewportSize.Y)
+			local layout = Instance.new("UIListLayout")
+			layout.FillDirection = if wide then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical
+			layout.Padding = UDim.new(0, 12)
+			layout.SortOrder = Enum.SortOrder.LayoutOrder
+			layout.Parent = shell
+			local art = Instance.new("Frame")
+			art.LayoutOrder = 1
+			art.Size = UDim2.new(if wide then 0.39 else 1, if wide then -6 else 0, 0, if wide then 300 else 230)
+			art.BackgroundColor3, art.BorderSizePixel = paper, 0
+			corner(art, 7)
+			art.Parent = shell
+			local artId = H.tradeGoodArtId(selected.id)
+			local pending = mkLabel(art, "이미지 준비 중", 15, muted, false)
+			pending.AutomaticSize = Enum.AutomaticSize.None
+			pending.TextXAlignment = Enum.TextXAlignment.Center
+			pending.Size = UDim2.fromScale(1, 1)
+			if artId then
+				local pic = Instance.new("ImageLabel")
+				pic.Name = "GoodsEncyclopediaArt"
+				pic.Position, pic.Size = UDim2.fromOffset(10, 10), UDim2.new(1, -20, 1, -20)
+				pic.ScaleType, pic.BackgroundTransparency = Enum.ScaleType.Fit, 1
+				pic.Parent = art
+				pic:GetPropertyChangedSignal("IsLoaded"):Connect(function() pending.Visible = not pic.IsLoaded end)
+				pic.Image = "rbxassetid://" .. tostring(artId)
+				pending.Visible = not pic.IsLoaded
+			end
+			local page = Instance.new("Frame")
+			page.LayoutOrder = 2
+			page.Size = UDim2.new(if wide then 0.61 else 1, if wide then -6 else 0, 0, 0)
+			page.AutomaticSize = Enum.AutomaticSize.Y
+			page.BackgroundTransparency = 1
+			page.Parent = shell
+			local flow = Instance.new("UIListLayout")
+			flow.Padding = UDim.new(0, 8)
+			flow.SortOrder = Enum.SortOrder.LayoutOrder
+			flow.Parent = page
+			local order = 0
+			local function line(text, size, color, bold)
+				order += 1
+				local label = mkLabel(page, text, size, color, bold, order)
+				label.LineHeight = 1.25
+				return label
+			end
+			line("교역품 / " .. (selected.categoryName or "기타"), 14, Color3.fromRGB(153, 117, 71), true)
+			line(selected.name, 28, ink, true)
+			if research and research.latin then line(research.latin, 16, muted, false) end
+			if article and article.details then line(article.details, 17, ink, false) end
+			if research and research.origin then
+				line("실제 산지", 18, ink, true)
+				line(research.origin, 16, ink, false)
+			end
+			if article and article.context then
+				line("쓰임과 배경", 18, ink, true)
+				line(article.context, 16, ink, false)
+			end
+			if article and article.history then
+				order += 1
+				local button = mkButton(page, "교역의 역사 · 펼치기", COLORS.paper, UDim2.new(1, -8, 0, 46), nil, true)
+				button.LayoutOrder = order
+				local history = line(article.history, 16, ink, false)
+				local function sync()
+					history.Visible = H.encyGoodsHistory == selected.id
+					button.Text = if history.Visible then "교역의 역사 · 접기" else "교역의 역사 · 펼치기"
+				end
+				sync()
+				button.Activated:Connect(function()
+					H.encyGoodsHistory = if history.Visible then nil else selected.id
+					sync()
+				end)
+			end
+			if selected.origin then line("게임 내 산지 · " .. selected.origin, 15, muted, true) end
+			if research and research.source then line("해설 참고 · " .. research.source, 13, muted, false) end
+			if wiki then
+				line("위키백과 발췌 · " .. wiki.excerpt, 15, ink, false)
+				line("한국어 위키백과 「" .. wiki.title .. "」 기여자 · 판 " .. tostring(wiki.revision) .. " · CC BY-SA 4.0", 13, muted, false)
+			elseif not article then
+				line("이 교역품의 백과 해설은 준비 중이에요.", 15, muted, false)
+			end
+			return shell
+		end)
+		return
+	end
+	local filters = { { "all", "전체" }, { "spice", "향신료" }, { "textile", "직물" }, { "ore", "광물" } }
+	local cat = H.encyGoodsCat or "all"
+	local query = string.lower((H.encyGoodsQuery or ""):sub(1, 120))
+	add(function()
+		local panel = mkBox(content, UDim2.new(), UDim2.new(1, -8, 0, 107), paper)
+		local search = Instance.new("TextBox")
+		search.Name = "GoodsEncyclopediaSearch"
+		search.Position, search.Size = UDim2.fromOffset(6, 5), UDim2.new(1, -79, 0, 45)
+		search.BackgroundColor3, search.TextColor3, search.PlaceholderColor3 = Color3.fromRGB(253, 251, 246), ink, muted
+		search.Text, search.PlaceholderText = H.encyGoodsQuery or "", "교역품 안에서 검색"
+		search.ClearTextOnFocus, search.TextSize, search.Font = false, 15, Enum.Font.Gotham
+		search.Parent = panel
+		corner(search, 4)
+		local function submit()
+			H.encyGoodsQuery = (search.Text:match("^%s*(.-)%s*$") or ""):sub(1, 120)
+			H.encyGoodsPage = 1
+			render()
+		end
+		search.FocusLost:Connect(function(enter) if enter then submit() end end)
+		local go = mkButton(panel, "검색", COLORS.paper, UDim2.fromOffset(63, 45), submit, true)
+		go.Position = UDim2.new(1, -69, 0, 5)
+		for i, filter in filters do
+			local filterButton = mkButton(panel, filter[2], COLORS.paper, UDim2.new(0.25, -4, 0, 44), function()
+				H.encyGoodsCat, H.encyGoodsPage = filter[1], 1
+				render()
+			end, true, filter[1] == cat)
+			filterButton.Position = UDim2.new((i - 1) * 0.25, 2, 0, 56)
+		end
+		return panel
+	end)
+	local results = {}
+	for _, item in goods do
+		if (cat == "all" or item.category == cat)
+			and (query == "" or string.find(string.lower(item.name .. " " .. (item.origin or "")), query, 1, true)) then
+			table.insert(results, item)
+		end
+	end
+	local pageSize = 12
+	local pages = math.max(1, math.ceil(#results / pageSize))
+	local page = math.clamp(H.encyGoodsPage or 1, 1, pages)
+	for i = (page - 1) * pageSize + 1, math.min(page * pageSize, #results) do
+		local item = results[i]
+		add(function()
+			local row = Instance.new("TextButton")
+			row.Name = "GoodsEncyclopedia_" .. item.id
+			row.Size = UDim2.new(1, -8, 0, 80)
+			row.BackgroundColor3, row.BorderSizePixel, row.Text = paper, 0, ""
+			corner(row, 4)
+			local artId = H.tradeGoodArtId(item.id)
+			if artId then
+				local pic = Instance.new("ImageLabel")
+				pic.Size, pic.Position = UDim2.fromOffset(64, 64), UDim2.fromOffset(8, 8)
+				pic.ScaleType, pic.BackgroundTransparency = Enum.ScaleType.Fit, 1
+				pic.Image = "rbxassetid://" .. tostring(artId)
+				pic.Parent = row
+			else
+				local missing = mkLabel(row, "이미지\n준비 중", 11, muted, false)
+				missing.AutomaticSize = Enum.AutomaticSize.None
+				missing.Size, missing.Position = UDim2.fromOffset(68, 60), UDim2.fromOffset(6, 10)
+				missing.TextXAlignment, missing.Active = Enum.TextXAlignment.Center, false
+			end
+			local left = 82
+			for j, text in { item.name, (item.categoryName or "교역품") .. (if item.origin then " · " .. item.origin else "") } do
+				local label = mkLabel(row, text, if j == 1 then 18 else 14, if j == 1 then ink else muted, j == 1)
+				label.AutomaticSize = Enum.AutomaticSize.None
+				label.Position, label.Size = UDim2.fromOffset(left, 8 + (j - 1) * 32), UDim2.new(1, -left - 20, 0, 27)
+				label.Active = false
+			end
+			row.Activated:Connect(function()
+				H.encyGoodsScroll = content.CanvasPosition.Y
+				H.encyGoodsItem = item.id
+				H.encyGoodsHistory = nil
+				content.CanvasPosition = Vector2.zero
+				render()
+			end)
+			return row
+		end)
+	end
+	if #results == 0 then add(function() return mkLabel(content, "해당 교역품이 없어요.", 15, muted, false) end) end
+	if pages > 1 then
+		add(function() return mkRow(content, string.format("%d / %d쪽", page, pages), "", {
+			{ text = "이전", color = COLORS.paper, enabled = page > 1, onClick = function()
+				H.encyGoodsPage = math.max(1, page - 1); content.CanvasPosition = Vector2.zero; render()
+			end },
+			{ text = "다음", color = COLORS.paper, enabled = page < pages, onClick = function()
+				H.encyGoodsPage = math.min(pages, page + 1); content.CanvasPosition = Vector2.zero; render()
+			end },
+		}, 47) end)
+	end
+end
+
+function H.encyclopediaRecord(card, article)
+	if article or card.combatArt then return article end
+	-- Existing descriptions stay visible without inventing history or guessing a Wikipedia page.
+	local summary = card.description
+	if type(summary) ~= "string" or summary == "" then return nil end
+	local facts = {}
+	local function fact(label, value)
+		if type(value) == "string" and value ~= "" then table.insert(facts, { label, value }) end
+	end
+	fact("분류", card.kindName)
+	fact("관련 학문", card.discipline)
+	fact("지역", card.region)
+	fact("시대", card.era)
+	fact("근거", card.evidence)
+	fact("발견 경로", card.source)
+	return { summary = summary, facts = facts, catalogOnly = true }
+end
+
 function RENDERERS.encyclopedia()
 	local cx = view.codex or {}
+	if H.encyGoodsOpen then H.renderGoodsEncyclopedia(cx); return end
 	-- [계정별 책갈피] 이전 접속의 서버 저장을 진실값으로 쓴다.
 	H.encyclopediaBookmarkId = cx.bookmarkId
 	local articles = require(Shared:WaitForChild("KnowledgeCards")).Articles
@@ -19609,6 +20363,132 @@ function RENDERERS.encyclopedia()
 		return tostring(a.name) < tostring(b.name)
 	end)
 	table.sort(groups, function(a, b) return a.name < b.name end)
+	if H.encyclopediaCover then
+		local function turn(field, query, target, index)
+			H.encyclopediaCover = false
+			if field == "Goods" and not target then
+				H.encyGoodsOpen, H.encyGoodsItem, H.encyGoodsCat = true, nil, "all"
+				H.encyGoodsQuery, H.encyGoodsPage, H.encyGoodsScroll = query, 1, 0
+				content.CanvasPosition = Vector2.zero
+				render()
+				return
+			end
+			H.encyclopediaCategoryId = field
+			H.encyclopediaSearchText = query
+			H.encyclopediaTargetId = target
+			H.encyclopediaIndexOpen = index
+			H.encyclopediaPage = nil
+			H.encyclopediaIndexPage = 1
+			H.dexPlateIndex = target == nil
+			H.dexReading = target ~= nil
+			content.CanvasPosition = Vector2.zero
+			Sfx.play("sfx_book_turn", 0.3)
+			render()
+		end
+		add(function()
+			local paperColor = Color3.fromRGB(245, 241, 233)
+			local parchment = Color3.fromRGB(249, 246, 239)
+			local gold = Color3.fromRGB(202, 181, 151)
+			local ink = Color3.fromRGB(37, 48, 67)
+			local saved = H.encyclopediaBookmarkId and byId[H.encyclopediaBookmarkId]
+			local cam = workspace.CurrentCamera
+			local wide = cam and cam.ViewportSize.X > cam.ViewportSize.Y
+			local columns = if wide and content.AbsoluteSize.X >= 610 then 4 elseif content.AbsoluteSize.X >= 310 then 2 else 1
+			local fields = {
+				{ "Navigation", "항해", 6 }, { [1] = "Goods", [2] = "교역품", [3] = 13 },
+				{ "Shipbuilding", "선박", 14 }, { "Geography", "지리", 5 },
+				{ "Zoology", "동물", 0 }, { "Botany", "식물", 1 },
+				{ "Relic", "유물", 4 }, { "Site", "유적", 3 },
+			}
+			local visible = {}
+			for _, field in fields do if known[field[1]] then table.insert(visible, field) end end
+			local rows = math.ceil(#visible / columns)
+			local cover = mkBox(content, UDim2.new(), UDim2.new(1, -8, 0, 205 + rows * 66 + (if saved then 54 else 0)), paperColor)
+			cover.Name = "EncyclopediaCover"
+			corner(cover, 9)
+			local border = Instance.new("UIStroke")
+			border.Color = gold
+			border.Thickness = 2
+			border.Parent = cover
+			local head = mkLabel(cover, "세계 지식 목차", 23, ink, true)
+			head.AutomaticSize = Enum.AutomaticSize.None
+			head.Position = UDim2.fromOffset(14, 10)
+			head.Size = UDim2.new(1, -28, 0, 34)
+			local count = mkLabel(cover, string.format("발견 %d / %d", knowledgeFound, knowledgeTotal), 13, ink, false)
+			count.AutomaticSize = Enum.AutomaticSize.None
+			count.Position = UDim2.fromOffset(14, 49)
+			count.Size = UDim2.new(1, -28, 0, 20)
+			local paper = mkBox(cover, UDim2.fromOffset(8, 80), UDim2.new(1, -16, 1, -88), parchment)
+			corner(paper, 5)
+			local search = Instance.new("TextBox")
+			search.Name = "EncyclopediaCoverSearch"
+			search.Text = ""
+			search.PlaceholderText = "인물 · 장소 · 교역품 검색"
+			search.TextColor3, search.PlaceholderColor3 = ink, Color3.fromRGB(94, 72, 54)
+			search.TextSize, search.Font = 15, Enum.Font.Gotham
+			search.TextXAlignment = Enum.TextXAlignment.Left
+			search.ClearTextOnFocus = false
+			search.BackgroundColor3 = Color3.fromRGB(253, 251, 246)
+			search.BorderSizePixel = 0
+			search.Position, search.Size = UDim2.fromOffset(8, 8), UDim2.new(1, -90, 0, 46)
+			search.Parent = paper
+			corner(search, 4)
+			local inset = Instance.new("UIPadding")
+			inset.PaddingLeft = UDim.new(0, 8)
+			inset.Parent = search
+			local function submit()
+				local query = string.match(search.Text, "^%s*(.-)%s*$")
+				if query and query ~= "" then turn("all", query, nil, false) end
+			end
+			search.FocusLost:Connect(function(enter) if enter then submit() end end)
+			local go = mkButton(paper, "검색", COLORS.gold, UDim2.fromOffset(66, 46), submit, true)
+			go.Position = UDim2.new(1, -74, 0, 8)
+			local sheet = AssetIds["CardArt/ency_tab_sheet"]
+			for i, field in visible do
+				local id, name, cell = field[1], field[2], field[3]
+				local col, row = (i - 1) % columns, math.floor((i - 1) / columns)
+				local tab = mkButton(paper, name, COLORS.paper, UDim2.new(1 / columns, -12, 0, 56),
+					function() turn(id, "", nil, false) end, true)
+				tab.Name = "EncyclopediaCoverField_" .. id
+				tab.Position = UDim2.new(col / columns, 8, 0, 67 + row * 66)
+				local caption = Instance.new("TextLabel")
+				caption.BackgroundTransparency = 1
+				caption.Text, caption.TextColor3, caption.Font, caption.TextSize = name, ink, Enum.Font.GothamBold, 16
+				caption.TextXAlignment = Enum.TextXAlignment.Left
+				local left = if sheet then (if columns == 4 then 40 else 52) else 11
+				caption.Position, caption.Size = UDim2.fromOffset(left, 0), UDim2.new(1, -left - 4, 1, 0)
+				caption.ZIndex = tab.ZIndex + 3
+				caption.Parent = tab
+				for _, child in tab:GetChildren() do
+					if (child:IsA("TextLabel") and child ~= caption) or child:IsA("UIGradient") or child:IsA("UIStroke") then child:Destroy() end
+				end
+				tab.TextTransparency = 1
+				tab.BackgroundColor3 = Color3.fromRGB(245, 241, 233)
+				if sheet then
+					local icon = Instance.new("ImageLabel")
+					icon.Name = "EncyclopediaFieldMedallion"
+					icon.BackgroundTransparency = 1
+					local iconSize = if columns == 4 then 28 else 40
+					icon.Position, icon.Size = UDim2.fromOffset(7, math.floor((56 - iconSize) / 2)), UDim2.fromOffset(iconSize, iconSize)
+					icon.Image = "rbxassetid://" .. tostring(sheet)
+					icon.ImageRectOffset = Vector2.new((cell % 4) * 256, math.floor(cell / 4) * 256)
+					icon.ImageRectSize = Vector2.new(256, 256)
+					icon.ZIndex = tab.ZIndex + 3
+					icon.Parent = tab
+				end
+			end
+			local allFields = mkButton(paper, "모든 분야 보기", COLORS.paper, UDim2.new(1, -16, 0, 46),
+				function() turn("all", "", nil, true) end, true)
+			allFields.Position = UDim2.fromOffset(8, 67 + rows * 66)
+			if saved then
+				local bookmark = mkButton(paper, "책갈피 · " .. saved.name, COLORS.paper, UDim2.new(1, -16, 0, 46),
+					function() turn("all", "", saved.id, false) end, true)
+				bookmark.Position = UDim2.fromOffset(8, 121 + rows * 66)
+			end
+			return cover
+		end)
+		return
+	end
 	local fieldId = H.encyclopediaCategoryId or "all"
 	if fieldId ~= "all" and not known[fieldId] then fieldId = "all"; H.encyclopediaCategoryId = fieldId end
 	local groupName = "전체"
@@ -19913,7 +20793,7 @@ function RENDERERS.encyclopedia()
 		detail = "해전 카드에서 수집한 물건·배·유물의 원화를 정리한 도판이야. 실제 역사 지식과 게임 카드 설정을 구분해 읽어 줘.",
 		tip = "내 카드 수집책에서 보유 중인 원화만 여기에 나타나.",
 	} else findField(current.field) or { name = tostring(current.field or "세계 지식"), color = { 122, 89, 48 } }
-	local article = articles[current.id]
+	local article = H.encyclopediaRecord(current, articles[current.id])
 	if H.dexClean ~= false then
 		local saved = H.encyclopediaBookmarkId and byId[H.encyclopediaBookmarkId]
 		if saved and saved.id ~= current.id then
@@ -20041,7 +20921,7 @@ function RENDERERS.encyclopedia()
 			if H.encySize then H.encySize(sheet, order, article); order += 1 end
 		end
 		line("Ⅰ. 개요", 19, true)
-		line(if article and article.summary then current.description .. "\n\n" .. article.summary else (current.description or "등록된 개요가 없어."), 17, false)
+		line(if article and article.catalogOnly then article.summary elseif article and article.summary then current.description .. "\n\n" .. article.summary else (current.description or "등록된 개요가 없어."), 17, false)
 		if article and article.looks and article.looks ~= "" then
 			line("생김새·구조", 19, true)
 			line(article.looks, 17, false)
@@ -21903,6 +22783,312 @@ function RENDERERS.diplomacy()
 	end
 end
 
+-- [항해 해도] 원화와 위치·항로 표시를 분리한 전체 화면 지도.
+function H.openFullSailingChart()
+	if not (view and view.player) then return end
+	local pg = player:FindFirstChildOfClass("PlayerGui")
+	if not pg or pg:FindFirstChild("SailingChartFull") then return end
+	local origin = view.player.portId
+	local ports = PortData.Ports
+	local world = AssetIds["CardArt/event_chart_world"]
+	if not world then return end
+	local groups = {
+		{ "전체", 0, 0, 1 },
+		{ "유럽", 48, 10, 5, { "north_sea", "west_europe", "mediterranean" } },
+		{ "아프리카", 2, 20, 3.7, { "west_africa", "indian_ocean" } },
+		{ "아시아", 28, 105, 3.2, { "indian_ocean", "southeast_asia", "east_asia" } },
+		{ "북아메리카", 30, -98, 3, { "caribbean" } },
+		{ "남아메리카", -18, -62, 3.4, { "south_america" } },
+		{ "오세아니아", -20, 150, 3.2, { "pacific" } },
+		{ "남극", -61, 0, 2 },
+	}
+	local regions = {}
+	for _, entry in H.CHART_REGIONS do regions[entry[1]] = entry end
+	local layer = overlayGui("SailingChartFull", 60)
+	layer.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+	local ink, paper = Color3.fromRGB(32, 38, 37), Color3.fromRGB(241, 225, 184)
+	local gold = Color3.fromRGB(255, 217, 126)
+	local root = mkBox(layer, UDim2.new(), UDim2.fromScale(1, 1), ink)
+	root.Active = true
+	local header = mkBox(root, UDim2.fromOffset(8, 4), UDim2.new(1, -16, 0, 48), ink)
+	local function chartButton(parent, caption, size, pos, fn, active)
+		local b = mkButton(parent, caption, if active then COLORS.gold else COLORS.leather, size, fn, true)
+		b.Position, b.TextSize, b.TextWrapped = pos, 15, false
+		return b
+	end
+	local function horizontal(parent, y)
+		local scroll = Instance.new("ScrollingFrame")
+		scroll.Position, scroll.Size = UDim2.fromOffset(8, y), UDim2.new(1, -16, 0, 48)
+		scroll.BackgroundTransparency, scroll.BorderSizePixel, scroll.ScrollBarThickness = 1, 0, 3
+		scroll.ScrollingDirection, scroll.AutomaticCanvasSize = Enum.ScrollingDirection.X, Enum.AutomaticSize.X
+		scroll.CanvasSize, scroll.Parent = UDim2.new(), parent
+		local flow = Instance.new("UIListLayout")
+		flow.FillDirection, flow.SortOrder, flow.Padding, flow.Parent = Enum.FillDirection.Horizontal, Enum.SortOrder.LayoutOrder, UDim.new(0, 5), scroll
+		return scroll
+	end
+	local groupRow, regionRow = horizontal(root, 54), horizontal(root, 104)
+	local viewport = mkBox(root, UDim2.fromOffset(8, 155), UDim2.new(1, -16, 1, -219), Color3.fromRGB(89, 99, 93))
+	viewport.Name, viewport.Active, viewport.ClipsDescendants = "SailingChartViewport", true, true
+	local canvas = mkBox(viewport, UDim2.new(), UDim2.new(), paper)
+	local art = Instance.new("ImageLabel")
+	art.Name, art.Size, art.BackgroundTransparency = "SailingChartArtwork", UDim2.fromScale(1, 1), 1
+	art.Image, art.ScaleType, art.Active, art.Parent = "rbxassetid://" .. tostring(world), Enum.ScaleType.Stretch, false, canvas
+	local lines = mkBox(viewport, UDim2.new(), UDim2.fromScale(1, 1), ink, 1)
+	lines.ZIndex = 2
+	local dots = mkBox(viewport, UDim2.new(), UDim2.fromScale(1, 1), ink, 1)
+	dots.ZIndex = 3
+	local foot = mkBox(root, UDim2.new(0, 8, 1, -60), UDim2.new(1, -16, 0, 54), ink)
+	local detail = mkLabel(foot, "", 19, paper, true)
+	detail.Size, detail.Position, detail.AutomaticSize = UDim2.new(1, -120, 1, 0), UDim2.fromOffset(4, 0), Enum.AutomaticSize.None
+	detail.TextYAlignment, detail.TextWrapped = Enum.TextYAlignment.Center, true
+	local selected, selectedGroup, selectedRegion = H.selectedMapPort, 1, nil
+	local zoom, shift = 1, Vector2.zero
+	local movedAt, redrawPending = -math.huge, false
+	local uiInput = game:GetService("UserInputService")
+	local function project(lat, lon)
+		return Vector2.new((31 + (lon + 180) * 1522 / 360) / 1587, (98 + (80.6 - lat) * 822 / 145.4) / 991)
+	end
+	local routes = {}
+	for _, route in view.routes or {} do routes[route.id] = route end
+	local starts = {}
+	for _, nation in PortData.Nations do if not nation.hidden then starts[nation.startPort] = true end end
+	local visited = view.visitedPorts or {}
+	local entries = {}
+	for id, pt in ports do
+		entries[#entries+1] = { id = id, port = pt, point = project(pt.lat, pt.lon), known = id == origin or visited[id] == true }
+	end
+	table.sort(entries, function(a, b) return a.id < b.id end)
+	local function baseSize()
+		local size = viewport.AbsoluteSize
+		local width = math.min(size.X, size.Y * 1587 / 991)
+		return Vector2.new(width, width * 991 / 1587)
+	end
+	local function coords()
+		local size, scaled = viewport.AbsoluteSize, baseSize() * zoom
+		shift = Vector2.new(math.clamp(shift.X, -math.max(0, scaled.X - size.X) / 2, math.max(0, scaled.X - size.X) / 2),
+			math.clamp(shift.Y, -math.max(0, scaled.Y - size.Y) / 2, math.max(0, scaled.Y - size.Y) / 2))
+		return (size - scaled) / 2 + shift, scaled
+	end
+	local function clear(parent)
+		for _, child in parent:GetChildren() do
+			if child:IsA("GuiObject") then child:Destroy() end
+		end
+	end
+	local function moveTo(lat, lon, scale)
+		zoom = scale
+		local p, size = project(lat, lon), baseSize() * zoom
+		shift = Vector2.new((0.5 - p.X) * size.X, (0.5 - p.Y) * size.Y)
+	end
+	local depart
+	local function updateDetail()
+		local r, pt = selected and routes[selected], selected and ports[selected]
+		local known = selected == origin or (selected and visited[selected] == true)
+		local name = if pt and known then pt.name elseif pt then "미발견 항구" else ""
+		detail.Text = if selected == origin and pt then pt.name .. " · 현재 위치"
+			elseif r and r.locked then name .. " · " .. tostring(r.locked)
+			elseif r then string.format("%s · %s km · %s일 · 보급 %s", name, r.distanceKm or "?", r.days or "?", r.supplies or "?")
+			elseif pt then name .. " · 이 항구에서 출항 가능한 항로 없음" else "대륙을 고르거나 해도에서 항구를 누르세요"
+		if depart then depart.Visible = r ~= nil and not r.locked and selected ~= origin end
+	end
+	local pathMemo = {}
+	local function pathTo(id)
+		if pathMemo[id] == nil then pathMemo[id] = SeaRoutes.path(origin, id, ports) or {} end
+		return pathMemo[id]
+	end
+	local function redraw()
+		local size = viewport.AbsoluteSize
+		if size.X < 2 or size.Y < 2 then return end
+		local offset, scaled = coords()
+		canvas.Position, canvas.Size = UDim2.fromOffset(offset.X, offset.Y), UDim2.fromOffset(scaled.X, scaled.Y)
+		clear(lines); clear(dots)
+		local function absolute(p) return offset + Vector2.new(p.X * scaled.X, p.Y * scaled.Y) end
+		local function visible(p, pad) return p.X >= -pad and p.X <= size.X + pad and p.Y >= -pad and p.Y <= size.Y + pad end
+		local function drawPath(id, picked)
+			local path = pathTo(id)
+			local step = math.max(1, math.ceil((#path - 1) / (if picked then 80 else 36)))
+			for i = 1, #path - 1, step do
+				local a, b = path[i], path[math.min(i + step, #path)]
+				if math.abs(a[2] - b[2]) <= 180 then
+					local p, q = absolute(project(a[1], a[2])), absolute(project(b[1], b[2]))
+					local delta, center = q - p, (p + q) * 0.5
+					if delta.Magnitude > 0 and (visible(p, 80) or visible(q, 80) or visible(center, 80)) then
+						local line = mkBox(lines, UDim2.fromOffset(center.X, center.Y), UDim2.fromOffset(delta.Magnitude + 1, if picked then 4 else 2), gold, if picked then 0 else 0.62)
+						line.AnchorPoint, line.Rotation, line.ZIndex = Vector2.new(0.5, 0.5), math.deg(math.atan2(delta.Y, delta.X)), 2
+					end
+				end
+			end
+		end
+		if zoom < 1.65 and ports[origin] then
+			local seen, keys = {}, {}
+			local here = H.regionOfPort(origin)
+			for id, r in routes do
+				if id ~= selected and ports[id] and starts[id] and not r.locked and visited[id] then keys[#keys+1] = id end
+			end
+			table.sort(keys)
+			local n = 0
+			for _, id in keys do
+				local region = H.regionOfPort(id) or "unknown"
+				if region ~= here and not seen[region] then
+					drawPath(id, false); seen[region] = true; n += 1
+					if n >= 4 then break end
+				end
+			end
+		end
+		if selected and selected ~= origin and routes[selected] and not routes[selected].locked then drawPath(selected, true) end
+		local ordered = {}
+		for _, entry in entries do
+			local id = entry.id
+			if id == origin or id == selected or zoom >= 1.9 or starts[id] then ordered[#ordered+1] = entry end
+		end
+		table.sort(ordered, function(a, b)
+			local function rank(e) return if e.id == selected then 0 elseif e.id == origin then 1 elseif e.known then 2 else 3 end
+			local ar, br = rank(a), rank(b)
+			return if ar == br then a.id < b.id else ar < br
+		end)
+		local occupied, labels = {}, {}
+		for _, e in ordered do
+			local p, id = absolute(e.point), e.id
+			if visible(p, 8) then
+				local chosen, own = selected == id, origin == id
+				local busy = false
+				for _, used in occupied do if (used - p).Magnitude < 42 then busy = true; break end end
+				if not busy or chosen or own then
+					occupied[#occupied+1] = p
+					local target = Instance.new("TextButton")
+					target.Name, target.AnchorPoint = "ChartPort_" .. id, Vector2.new(0.5, 0.5)
+					target.Position, target.Size = UDim2.fromOffset(p.X, p.Y), UDim2.fromOffset(44, 44)
+					target.BackgroundTransparency, target.Text, target.AutoButtonColor, target.ZIndex = 1, "", false, 4
+					target.Parent = dots
+					local marker = mkBox(target, UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(if chosen or own then 13 else 8, if chosen or own then 13 else 8), if chosen or own then gold elseif e.known then Color3.fromRGB(47, 99, 87) else Color3.fromRGB(177, 167, 142), if e.known or chosen then 0 else 0.45)
+					marker.AnchorPoint, marker.ZIndex = Vector2.new(0.5, 0.5), 5
+					corner(marker, 8)
+					if (own or chosen or zoom >= 3.4) and e.known then
+						local labelX = p.X + (if p.X > size.X - 105 then -106 else 10)
+						local labelPos = Vector2.new(labelX, p.Y - 12)
+						local collide = false
+						for _, used in labels do
+							if math.abs(used.X - labelPos.X) < 96 and math.abs(used.Y - labelPos.Y) < 22 then collide = true; break end
+						end
+						if not collide then
+						labels[#labels+1] = labelPos
+						local tag = mkLabel(target, e.port.name, 16, ink, true)
+						tag.AutomaticSize, tag.Size = Enum.AutomaticSize.None, UDim2.fromOffset(92, 19)
+						tag.Position, tag.BackgroundTransparency, tag.BackgroundColor3, tag.ZIndex = UDim2.fromOffset(if p.X > size.X - 105 then -84 else 31, 10), 0.12, paper, 6
+						tag.TextTruncate, tag.TextWrapped = Enum.TextTruncate.AtEnd, false
+						end
+					end
+					target.Activated:Connect(function()
+						if os.clock() - movedAt < 0.28 then return end
+						selected, H.selectedMapPort = id, id
+						if routes[id] then H.routeDetailId = id end
+						if zoom < 4 then moveTo(e.port.lat, e.port.lon, 4) end
+						updateDetail(); redraw()
+					end)
+				end
+				if #occupied >= 60 then break end
+			end
+		end
+	end
+	local function scheduleDraw()
+		if redrawPending then return end
+		redrawPending = true
+		task.defer(function() redrawPending = false; if layer.Parent then redraw() end end)
+	end
+	local function zoomAt(scale, at)
+		local size = viewport.AbsoluteSize
+		local old = zoom
+		zoom = math.clamp(scale, 1, 9)
+		shift = (shift - (at - size * 0.5)) * (zoom / old) + (at - size * 0.5)
+		scheduleDraw()
+	end
+	local function renderGroups()
+		clear(groupRow); clear(regionRow)
+		for i, group in groups do
+			local b = chartButton(groupRow, group[1], UDim2.fromOffset(102, 42), UDim2.new(), function()
+				selectedGroup, selectedRegion = i, nil
+				if i == 1 then zoom, shift = 1, Vector2.zero else moveTo(group[2], group[3], group[4]) end
+				renderGroups(); scheduleDraw()
+			end, i == selectedGroup)
+			b.LayoutOrder = i
+		end
+		local sub = groups[selectedGroup][5]
+		regionRow.Visible = sub ~= nil
+		viewport.Position = UDim2.fromOffset(8, if sub then 155 else 104)
+		viewport.Size = UDim2.new(1, -16, 1, if sub then -219 else -168)
+		for i, key in sub or {} do
+			local region = regions[key]
+			local b = chartButton(regionRow, region[2], UDim2.fromOffset(124, 42), UDim2.new(), function()
+				selectedRegion = key
+				moveTo(region[3], region[4], 6)
+				renderGroups(); scheduleDraw()
+			end, key == selectedRegion)
+			b.LayoutOrder = i
+		end
+	end
+	local actions = {
+		{ "전체 보기", function() selectedGroup, selectedRegion, zoom, shift = 1, nil, 1, Vector2.zero; renderGroups(); scheduleDraw() end },
+		{ "내 위치", function() local p = ports[origin]; if p then moveTo(p.lat, p.lon, 5); scheduleDraw() end end },
+		{ "−", function() zoomAt(zoom / 1.35, viewport.AbsoluteSize * 0.5) end },
+		{ "+", function() zoomAt(zoom * 1.35, viewport.AbsoluteSize * 0.5) end },
+		{ "닫기", function() layer:Destroy(); render() end },
+	}
+	for i, action in actions do
+		chartButton(header, action[1], UDim2.new(0.20, -5, 0, 44), UDim2.new((i - 1) * 0.20, 0, 0, 0), action[2], i == 1)
+	end
+	depart = chartButton(foot, "출항 확인", UDim2.fromOffset(105, 44), UDim2.new(1, -108, 0, 4), function()
+		if not selected or not view then return end
+		for _, r in view.routes or {} do
+			if r.id == selected and not r.locked then layer:Destroy(); confirmSail(r); return end
+		end
+	end, true)
+	local contacts, mouse, lastMouse = {}, false, nil
+	local function point(input) return Vector2.new(input.Position.X, input.Position.Y) end
+	local function inside(p)
+		local q, size = p - viewport.AbsolutePosition, viewport.AbsoluteSize
+		return q.X >= 0 and q.Y >= 0 and q.X <= size.X and q.Y <= size.Y
+	end
+	local function pair()
+		local a, b
+		for _, p in contacts do if not a then a = p else b = p; break end end
+		return a, b
+	end
+	local connections = {}
+	connections[#connections+1] = uiInput.InputBegan:Connect(function(input)
+		local p = point(input)
+		if not inside(p) then return end
+		if input.UserInputType == Enum.UserInputType.Touch then contacts[input] = p
+		elseif input.UserInputType == Enum.UserInputType.MouseButton1 then mouse, lastMouse = true, p end
+	end)
+	connections[#connections+1] = uiInput.InputChanged:Connect(function(input)
+		local p, kind = point(input), input.UserInputType
+		if kind == Enum.UserInputType.MouseWheel and inside(p) then
+			zoomAt(zoom * (if input.Position.Z > 0 then 1.20 else 1/1.20), p - viewport.AbsolutePosition)
+		elseif kind == Enum.UserInputType.Touch and contacts[input] then
+			local old = contacts[input]
+			local a, b = pair()
+			contacts[input] = p
+			local aa, bb = pair()
+			if a and b and aa and bb and (a - b).Magnitude > 8 then
+				shift += ((aa + bb) - (a + b)) * 0.5
+				movedAt = os.clock()
+				zoomAt(zoom * (aa - bb).Magnitude / (a - b).Magnitude, (aa + bb) * 0.5 - viewport.AbsolutePosition)
+			elseif (p - old).Magnitude >= 1 then
+				shift += p - old; movedAt = os.clock(); scheduleDraw()
+			end
+		elseif kind == Enum.UserInputType.MouseMovement and mouse and lastMouse and p ~= lastMouse then
+			shift += p - lastMouse; lastMouse = p; movedAt = os.clock(); scheduleDraw()
+		end
+	end)
+	connections[#connections+1] = uiInput.InputEnded:Connect(function(input)
+		contacts[input] = nil
+		if input.UserInputType == Enum.UserInputType.MouseButton1 then mouse, lastMouse = false, nil end
+	end)
+	connections[#connections+1] = uiInput.WindowFocusReleased:Connect(function() table.clear(contacts); mouse, lastMouse = false, nil end)
+	layer.Destroying:Connect(function() for _, link in connections do link:Disconnect() end end)
+	viewport:GetPropertyChangedSignal("AbsoluteSize"):Connect(scheduleDraw)
+	renderGroups(); updateDetail(); scheduleDraw()
+end
+
 function RENDERERS.map()
 	-- 상단 바로가기는 지도를, 항해 일지는 기록을 먼저 펼친다.
 	if H.mapPage ~= "chart" then
@@ -21930,6 +23116,7 @@ function RENDERERS.map()
 		if H.mapPage == "journal" then return end
 	end
 	add(function() return mkHeader(content, "항해 지도") end)
+	add(function() return mkButton(content, "전체 화면 해도", COLORS.gold, UDim2.new(1, -6, 0, 48), H.openFullSailingChart, true) end)
 	-- 한 번에 현재 보고 있는 지도 한 장만 화면에 붙인다.
 	local chartImage = H.selectedChart and AssetIds["CardArt/event_chart_" .. H.selectedChart]
 	add(function()
@@ -22591,6 +23778,74 @@ H.closeX.Activated:Connect(function()
 	menuToggle.Visible = true
 end)
 
+-- [입항 후 항구] 기존 3D 장면과 조작을 유지하고 실제 열린 시설만 연결한다.
+do
+	function H.showDockWalkHud(portId)
+		local pg = player:FindFirstChildOfClass("PlayerGui")
+		local scene = workspace:FindFirstChild("PortScene")
+		if not pg or not scene or scene:GetAttribute("CityPortVisualIdentity") ~= portId then return end
+		if not (view and view.player and view.player.portId == portId and not newGameMode and not inField and not sailingNow) then return end
+		local old = pg:FindFirstChild("DockWalkHud")
+		if old then old:Destroy() end
+		local layer = overlayGui("DockWalkHud", 14)
+		layer.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+		local ribbon = mkBox(layer, UDim2.fromOffset(12, 96), UDim2.fromOffset(140, 35), COLORS.leather, 0.18)
+		ribbon.Name = "DockWalkPortName"
+		corner(ribbon, 5)
+		hudStroke(ribbon, 1)
+		local title = mkLabel(ribbon, view.player.portName, 20, Color3.fromRGB(255, 240, 211), true)
+		title.Size, title.AutomaticSize = UDim2.fromScale(1, 1), Enum.AutomaticSize.None
+		title.TextXAlignment, title.TextYAlignment = Enum.TextXAlignment.Center, Enum.TextYAlignment.Center
+		title.TextWrapped, title.TextTruncate = false, Enum.TextTruncate.AtEnd
+		local bar = mkBox(layer, UDim2.new(0.5, 0, 1, -12), UDim2.new(0.48, 0, 0, 60), COLORS.cover, 1)
+		bar.Name, bar.AnchorPoint = "DockWalkFacilities", Vector2.new(0.5, 1)
+		local limit = Instance.new("UISizeConstraint")
+		limit.MinSize, limit.MaxSize, limit.Parent = Vector2.new(144, 60), Vector2.new(300, 60), bar
+		local cells = Instance.new("UIListLayout")
+		cells.FillDirection, cells.HorizontalAlignment = Enum.FillDirection.Horizontal, Enum.HorizontalAlignment.Center
+		cells.SortOrder, cells.Padding, cells.Parent = Enum.SortOrder.LayoutOrder, UDim.new(0, 4), bar
+		for _, spec in {
+			{ "trade", "교역소", "Menu", "trade" }, { "board", "주점", "Glyph", "board" }, { "route", "항만청", "Menu", "route" },
+		} do
+			local tab, label = spec[1], spec[2]
+			local function addIfReady()
+				if not layer.Parent or bar:FindFirstChild("DockFacility_" .. tab) then return end
+				if typeof(scene:GetAttribute("CityFacilityPosition_" .. tab)) ~= "Vector3" then return end
+				if tab == "route" and not table.find(view.facilities or {}, "harbormaster") then return end
+				local button = mkButton(bar, label, COLORS.leather, UDim2.new(1/3, -4, 0, 60), function()
+					if view and view.player and view.player.portId == portId and not sailingNow and not inField then openTab(tab, nil, label) end
+				end, true)
+				button.Name = "DockFacility_" .. tab
+				button.LayoutOrder = if tab == "trade" then 1 elseif tab == "board" then 2 else 3
+				button.TextSize, button.TextYAlignment = 13, Enum.TextYAlignment.Bottom
+				if AssetIds[spec[3] .. "/" .. spec[4]] then
+					local icon = Instance.new("ImageLabel")
+					icon.AnchorPoint, icon.Position, icon.Size = Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 5), UDim2.fromOffset(28, 28)
+					icon.BackgroundTransparency, icon.Active = 1, false
+					icon.Image, icon.ScaleType = "rbxassetid://" .. tostring(AssetIds[spec[3] .. "/" .. spec[4]]), Enum.ScaleType.Fit
+					icon.ZIndex, icon.Parent = button.ZIndex + 1, button
+				end
+			end
+			addIfReady()
+			local conn = scene:GetAttributeChangedSignal("CityFacilityPosition_" .. tab):Connect(addIfReady)
+			layer.Destroying:Connect(function() conn:Disconnect() end)
+		end
+		local function update()
+			if not (view and view.player and view.player.portId == portId) or not scene.Parent then layer:Destroy(); return end
+			layer.Enabled = hud.Visible and not main.Visible and not sailingNow and not inField and not newGameMode
+				and not H.sceneBusy and not H.questScenesPlaying and not H.titleMenuOpen and not pg:FindFirstChild("TradeHallGui")
+				and not pg:FindFirstChild("SailingChartFull")
+		end
+		local elapsed = 0
+		local conn = game:GetService("RunService").Heartbeat:Connect(function(dt)
+			elapsed += dt
+			if elapsed >= 0.12 then elapsed = 0; update() end
+		end)
+		layer.Destroying:Connect(function() conn:Disconnect() end)
+		update()
+	end
+end
+
 -- 3D 항구 장면: 항구나 배가 바뀔 때만 다시 만든다
 syncScene = function()
 	if not PortScene then return end -- 메뉴·저장 상태는 3D 항구 준비와 무관하게 정상 응답한다.
@@ -22773,6 +24028,7 @@ syncScene = function()
 	task.spawn(function()
 	-- [항구 전환 체감 시간] 생성 시간만이 아니라 첫 화면 표시·실제 조작 가능 시점을 따로 잰다.
 	local transitionStart = os.clock()
+	local arrivalTab = currentTab
 	local timing = H.measurePortTransition(transitionStart, p.portId)
 	local ok, res = pcall(PortScene.build, {
 		portId = p.portId,
@@ -22805,7 +24061,15 @@ syncScene = function()
 		voyagers = view.diplo and view.diplo.voyagers,
 		arrive = arriveNext,
 		onArrived = function()
-			if view and view.player.portId == p.portId and syncScene then syncScene() end
+			if not (view and view.player.portId == p.portId) then return end
+			if not (newGameMode or inField or sailingNow or H.sceneBusy or H.questScenesPlaying or H.titleMenuOpen) then
+				-- 자동으로 열린 항로 창만 닫는다. 플레이어가 따로 연 탭은 건드리지 않는다.
+				if arrivalTab == "route" and currentTab == arrivalTab and not H.mapPage and not H.visitFacility then
+					main.Visible = false; menuToggle.Visible = true
+				end
+				H.showDockWalkHud(p.portId)
+			end
+			if syncScene then syncScene() end
 		end,
 	}, function(tab, facility)
 		-- [방문 단일화] 건물·HUD 이동은 동일한 탭 함수를 사용한다. 건물명만 UI에 전달한다.
@@ -23445,75 +24709,46 @@ titleGui.Enabled = false
 	H.portLoadingLabel.ZIndex = 20
 	H.portLoadingLabel.Visible = false
 	H.portLoadingLabel.Parent = root
-	-- 승인된 범선 원화는 이미 바다와 노을을 포함한 완성 장면이다.
-	-- 불투명 사각 이미지를 다른 바다 위에 덧대지 않는다.
-	local backdropId = AssetIds["CardArt/event_title_ship"] or AssetIds["CardArt/event_title_sea"]
-		or AssetIds["CardArt/event_calm_seas"]
-	local art = Instance.new("ImageLabel")
-	art.Name = "TitleSea"
-	art.AnchorPoint = Vector2.new(1, 1)
-	art.Position = UDim2.fromScale(1, 1)
-	art.BackgroundTransparency = 1
-	art.Image = if backdropId then "rbxassetid://" .. tostring(backdropId) else ""
-	art.ScaleType = Enum.ScaleType.Fit
-	art.Parent = root
-
-	local rays = mkBox(root, UDim2.fromScale(0.03, 0), UDim2.fromScale(0.72, 0.68), Color3.fromRGB(255, 226, 170), 0.62)
-	rays.ZIndex = 2
-	local rayFade = Instance.new("UIGradient")
-	rayFade.Rotation = 30
-	rayFade.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.38, 1),
-		NumberSequenceKeypoint.new(0.49, 0.48), NumberSequenceKeypoint.new(0.60, 1),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	rayFade.Parent = rays
-
-	local shade = mkBox(root, UDim2.fromScale(0, 0), UDim2.fromScale(1, 0.34), Color3.fromRGB(24, 19, 17), 0.16)
+	-- The existing sea painting is opaque; the existing square ship is a separate transparent layer.
+	local seaId = AssetIds["CardArt/event_title_sea"] or AssetIds["CardArt/event_calm_seas"]
+	local shipId = AssetIds["CardArt/event_title_ship"]
+	local sea = Instance.new("ImageLabel")
+	sea.Name = "TitleSea"
+	sea.Size = UDim2.fromScale(1, 1)
+	sea.BackgroundTransparency = 1
+	sea.Image = if seaId then "rbxassetid://" .. tostring(seaId) else ""
+	sea.ScaleType = Enum.ScaleType.Crop
+	sea.ZIndex = 1
+	sea.Parent = root
+	local shade = mkBox(root, UDim2.new(), UDim2.fromScale(1, 1), Color3.fromRGB(14, 24, 35))
 	shade.Name = "TitleHeadingScrim"
-	shade.ZIndex = 5
-	local shadeFade = Instance.new("UIGradient")
-	shadeFade.Rotation = 90
-	shadeFade.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.52, 0.20),
+	shade.ZIndex = 2
+	local fade = Instance.new("UIGradient")
+	fade.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.10),
+		NumberSequenceKeypoint.new(0.36, 0.28),
+		NumberSequenceKeypoint.new(0.68, 1),
 		NumberSequenceKeypoint.new(1, 1),
 	})
-	shadeFade.Parent = shade
-	local heading = mkLabel(root, "마레 에센시아", 46, Color3.fromRGB(255, 243, 214), true)
-	heading.Name = "MareTitleHeading"
-	heading.Font = Enum.Font.Antique
-	heading.AutomaticSize = Enum.AutomaticSize.None
-	heading.TextScaled = true
-	heading.TextWrapped = false
-	heading.TextStrokeColor3 = COLORS.ink
-	heading.TextStrokeTransparency = 0.26
-	heading.ZIndex = 6
-	local limit = Instance.new("UITextSizeConstraint")
-	limit.MaxTextSize = 46
-	limit.Parent = heading
-	local subtitle = mkLabel(root, "학문의 바다", 19, Color3.fromRGB(251, 223, 167), true)
-	subtitle.Font = Enum.Font.Antique
-	subtitle.AutomaticSize = Enum.AutomaticSize.None
-	subtitle.TextStrokeColor3 = COLORS.ink
-	subtitle.TextStrokeTransparency = 0.35
-	subtitle.ZIndex = 6
-	local curtain = mkBox(root, UDim2.fromScale(0, 0), UDim2.fromScale(1, 1), Color3.fromRGB(36, 25, 19), 1)
-	curtain.ZIndex = 8
-
+	fade.Parent = shade
+	local ship = Instance.new("ImageLabel")
+	ship.Name = "TitleShip"
+	ship.AnchorPoint = Vector2.new(0.5, 0.5)
+	ship.BackgroundTransparency = 1
+	ship.Image = if shipId then "rbxassetid://" .. tostring(shipId) else ""
+	ship.ScaleType = Enum.ScaleType.Fit
+	ship.ZIndex = 3
+	ship.Parent = root
+	local rest = UDim2.fromScale(0.71, 0.53)
 	local function layout()
 		local width, height = root.AbsoluteSize.X, root.AbsoluteSize.Y
-		local portrait = width < height
-		-- 16:9 원화의 비율을 보존하며 오른쪽 범선에 맞춰 화면을 채운다.
-		local imageWidth = math.max(width, height * 16 / 9)
-		art.Size = UDim2.fromOffset(imageWidth, imageWidth * 9 / 16)
-		local compact = height < 540
-		heading.Position = if portrait then UDim2.new(0.07, 0, 0, 62)
-			else UDim2.new(0.60, 0, 0, if compact then 20 else 38)
-		heading.Size = if portrait then UDim2.new(0.86, 0, 0, 46) else UDim2.new(0.36, 0, 0, 50)
-		heading.TextXAlignment = Enum.TextXAlignment.Center
-		subtitle.Position = heading.Position + UDim2.fromOffset(0, heading.Size.Y.Offset + 2)
-		subtitle.Size = UDim2.new(heading.Size.X.Scale, 0, 0, 26)
-		subtitle.TextXAlignment = heading.TextXAlignment
+		if width <= 0 or height <= 0 then return end
+		local vertical = width < height
+		local size = if vertical then math.min(width * 0.88, height * 0.48) else math.min(width * 0.51, height * 0.88)
+		rest = if vertical then UDim2.fromScale(0.59, 0.24) else UDim2.fromScale(0.72, 0.53)
+		ship.Size = UDim2.fromOffset(size, size)
+		ship.Position = rest
+		fade.Rotation = if vertical then 270 else 0
 	end
 	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 	layout()
@@ -23536,14 +24771,23 @@ titleGui.Enabled = false
 			return
 		end
 		if touch then hideTouch(touch) end
+		local guiService = game:GetService("GuiService")
+		if guiService.ReducedMotionEnabled or not shipId then
+			ship.Position, ship.Rotation = rest, 0
+			return
+		end
 		local started = os.clock()
-		curtain.BackgroundTransparency = 0
 		connection = game:GetService("RunService").RenderStepped:Connect(function()
-			local now = os.clock()
-			local t = now - started
-			curtain.BackgroundTransparency = math.clamp(t / 1.1, 0, 1)
-			rayFade.Offset = Vector2.new(math.sin(t * 0.31) * 0.24, 0)
+			if guiService.ReducedMotionEnabled then
+				ship.Position, ship.Rotation = rest, 0
+				return
+			end
+			local phase = (os.clock() - started) * (2 * math.pi / 6)
+			local amplitude = math.min(7, root.AbsoluteSize.Y * 0.009)
+			ship.Position = rest + UDim2.fromOffset(0, math.sin(phase) * amplitude)
+			ship.Rotation = math.sin(phase - 0.6) * 1.15
 		end)
+
 	end)
 end)()
 -- 선택 패널: 목록과 설명만 스크롤하고 선택 요약과 다음 행동은 화면 아래에 고정한다.
@@ -23555,7 +24799,7 @@ titlePanel.Position = UDim2.new(0, 14, 0.5, 0)
 titlePanel.Size = UDim2.new(0.58, 0, 1, -28)
 do
 	local lim = Instance.new("UISizeConstraint")
-	lim.MaxSize = Vector2.new(720, 9999)
+	lim.MaxSize = Vector2.new(1400, 9999)
 	lim.Parent = titlePanel
 end
 titlePanel.BackgroundColor3 = COLORS.paper
@@ -23679,8 +24923,19 @@ renderTitle = function()
 		cur = list[1]
 	end
 
-	local head = tLabel(titleScroll, "항해자의 연대기", 28, INK, true, nxt())
-	head.TextXAlignment = Enum.TextXAlignment.Center
+	local setupOpen = not view or newGameMode or H.titleSetupOpen
+	local quietCover = view ~= nil and not setupOpen
+	titlePanel.BackgroundTransparency = if quietCover then 1 else 0
+	for _, d in titlePanel:GetChildren() do
+		if d:IsA("UIStroke") then d.Enabled = not quietCover
+		elseif d:IsA("GuiObject") and d ~= titleScroll then d.Visible = not quietCover end
+	end
+	local titleInk = if quietCover then Color3.fromRGB(255, 243, 214) else INK
+	local pale = if quietCover then Color3.fromRGB(234, 211, 177) else INK_SOFT
+	local head = tLabel(titleScroll, "마레 에센시아", 36, titleInk, true, nxt())
+	head.Font = Enum.Font.Antique
+	head.TextXAlignment = Enum.TextXAlignment.Left
+	tLabel(titleScroll, if view then "항구에서 시작해, 세계로." else "첫 항해 준비", 15, pale, false, nxt())
 	do
 		local rule = Instance.new("Frame")
 		rule.Size = UDim2.new(1, 0, 0, 2)
@@ -23696,19 +24951,18 @@ renderTitle = function()
 	end
 
 	-- [첫 화면 단일화] 저장된 항해와 새 항해 준비를 기존 표지의 같은 페이지에서 선택한다.
-	local setupOpen = not view or newGameMode or H.titleSetupOpen
 	if view then
 		local current = view.player
 		tLabel(titleScroll, string.format("기존 항해 · %s · %d년 · %s코인",
-			current.portName, current.year, H.commas(current.coins)), 16, INK_SOFT, false, nxt())
+			current.portName, current.year, H.commas(current.coins)), 16, pale, false, nxt())
 		local firstActions = Instance.new("Frame")
 		firstActions.Name = "TitleQuickActions"
 		firstActions.BackgroundTransparency = 1
-		firstActions.Size = UDim2.new(1, 0, 0, 58)
+		firstActions.Size = UDim2.new(1, 0, 0, if quietCover then 100 else 52)
 		firstActions.LayoutOrder = nxt()
 		firstActions.ZIndex = 12
 		firstActions.Parent = titleScroll
-		local resume = mkButton(firstActions, "▶ 이어하기", COLORS.gold, UDim2.new(0.55, -4, 1, 0), function()
+		local resume = mkButton(firstActions, "이어하기", COLORS.gold, if quietCover then UDim2.new(1, 0, 0, 46) else UDim2.new(0.55, -4, 1, 0), function()
 			H.titleMenuOpen = false
 			H.titleSetupOpen = false
 			H.titleConfirmRestart = false
@@ -23719,20 +24973,19 @@ renderTitle = function()
 		end, true)
 		resume.Position = UDim2.new(0, 0, 0, 0)
 		resume.ZIndex = 13
-		local prepare = mkButton(firstActions, if setupOpen then "설정 접기" else "＋ 새 항해", COLORS.blue, UDim2.new(0.45, -4, 1, 0), function()
+		local prepare = mkButton(firstActions, if setupOpen then "설정 접기" else "새 항해", COLORS.leather, if quietCover then UDim2.new(1, 0, 0, 46) else UDim2.new(0.45, -4, 1, 0), function()
 			H.titleSetupOpen = not setupOpen
 			newGameMode = H.titleSetupOpen
 			H.titleConfirmRestart = false
 			H.titleOriginReady = false
+			H.titleFirstConfirm = false
 			H.titlePendingScroll = 0
 			titleScroll.CanvasPosition = Vector2.zero
+			H.setTitleMode(true)
 			renderTitle()
 		end, true)
-		prepare.Position = UDim2.new(0.55, 4, 0, 0)
+		prepare.Position = if quietCover then UDim2.fromOffset(0, 52) else UDim2.new(0.55, 4, 0, 0)
 		prepare.ZIndex = 13
-		if not setupOpen then
-			tLabel(titleScroll, "새 항해를 준비해도 기존 기록은 출항 확인 전까지 유지돼.", 15, INK_SOFT, false, nxt())
-		end
 	end
 	local optionRow = Instance.new("Frame")
 	optionRow.Name = "TitleControls"
@@ -23758,21 +25011,48 @@ renderTitle = function()
 	end
 
 	-- ① 나라
-	tLabel(titleScroll, "① 출발할 나라를 선택해", 22, COLORS.muted, true, nxt())
+	local chooseNation = not H.titleOriginReady
+	local confirming = not chooseNation and (H.titleFirstConfirm or H.titleConfirmRestart)
+	local stepTitle = tLabel(titleScroll, if chooseNation then "① 출발할 나라" elseif H.titleFirstConfirm or H.titleConfirmRestart then "③ 출항 확인" else "② 집안 선택", 22, INK, true, nxt())
+	if not chooseNation then
+		local back = mkButton(titleScroll, if H.titleFirstConfirm or H.titleConfirmRestart then "‹ 집안 선택" else "‹ 출발할 나라",
+			COLORS.paper, UDim2.new(1, 0, 0, 44), function()
+				if H.titleFirstConfirm or H.titleConfirmRestart then
+					H.titleFirstConfirm, H.titleConfirmRestart = false, false
+				else H.titleOriginReady = false end
+				H.titlePendingScroll = 0
+				renderTitle()
+			end, true)
+		back.LayoutOrder = nxt()
+	end
+	stepTitle.Name = "TitleFirstVoyageStep"
+	local nationLayout = Instance.new("Frame")
+	nationLayout.Name = "TitleNationLayout"
+	nationLayout.Size = UDim2.new(1, 0, 0, 0)
+	nationLayout.AutomaticSize = Enum.AutomaticSize.Y
+	nationLayout.BackgroundTransparency = 1
+	nationLayout.LayoutOrder = nxt()
+	nationLayout.ZIndex = 12
+	nationLayout.Visible = chooseNation
+	nationLayout.Parent = titleScroll
+	local panels = Instance.new("UIListLayout")
+	panels.SortOrder = Enum.SortOrder.LayoutOrder
+	panels.Padding = UDim.new(0, 12)
+	panels.Parent = nationLayout
 	local grid = Instance.new("Frame")
 	grid.BackgroundTransparency = 1
 	grid.Size = UDim2.new(1, 0, 0, 0)
 	grid.AutomaticSize = Enum.AutomaticSize.Y
-	grid.LayoutOrder = nxt()
+	grid.LayoutOrder = 1
 	grid.ZIndex = 12
 	grid.Name = "TitleNationGrid"
-	grid.Parent = titleScroll
+	grid.Parent = nationLayout
 	local gl = Instance.new("UIGridLayout")
 	local function sizeCountryGrid()
 		local width = grid.AbsoluteSize.X
-		local columns = if width >= 510 then 3 elseif width >= 310 then 2 else 1
+		local columns = if width >= 453 then 3 elseif width >= 300 then 2 else 1
 		gl.FillDirectionMaxCells = columns
-		gl.CellSize = UDim2.new(1 / columns, -6, 0, 70)
+		gl.CellSize = UDim2.new(1 / columns, -6, 0, 60)
 	end
 	grid:GetPropertyChangedSignal("AbsoluteSize"):Connect(sizeCountryGrid)
 	sizeCountryGrid()
@@ -23815,12 +25095,12 @@ renderTitle = function()
 			end
 		end
 		local nm = mkLabel(card, n.name, 19, INK, true)
-		nm.Position = UDim2.fromOffset(48, 6)
+		nm.Position = UDim2.fromOffset(48, 5)
 		nm.Size = UDim2.new(1, -52, 0, 26)
 		nm.AutomaticSize = Enum.AutomaticSize.None
 		nm.ZIndex = 14
 		local sub = mkLabel(card, "⚓ " .. PortData.Ports[PortEras.startPortFor(n, 1517)].name, 15, INK_SOFT, false)
-		sub.Position = UDim2.fromOffset(48, 36)
+		sub.Position = UDim2.fromOffset(48, 31)
 		sub.Size = UDim2.new(1, -52, 0, 20)
 		sub.AutomaticSize = Enum.AutomaticSize.None
 		sub.ZIndex = 14
@@ -23836,113 +25116,120 @@ renderTitle = function()
 		card.Parent = grid
 	end
 
-	-- 선택한 나라의 주인공 소개
+	-- No portraits before the painter event. Summary reads the actual selected nation.
 	local box = Instance.new("Frame")
+	box.Name = "TitleSelectedNationSummary"
+	box.LayoutOrder = 2
 	box.Size = UDim2.new(1, 0, 0, 0)
 	box.AutomaticSize = Enum.AutomaticSize.Y
-	box.BackgroundColor3 = Color3.fromRGB(236, 215, 177)
+	box.BackgroundColor3 = Color3.fromRGB(247, 237, 216)
 	box.BorderSizePixel = 0
-	box.LayoutOrder = nxt()
 	box.ZIndex = 12
-	corner(box, 10)
-	bookMaterial(box, "parchment", 170)
-	do
-		local st = Instance.new("UIStroke")
-		st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		st.Color = GOLD
-		st.Transparency = 0.55
-		st.Parent = box
-		local pad = Instance.new("UIPadding")
-		pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 8), UDim.new(0, 8)
-		pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 8), UDim.new(0, 10)
-		pad.Parent = box
-		local hl = Instance.new("UIListLayout")
-		hl.FillDirection = Enum.FillDirection.Horizontal
-		hl.Padding = UDim.new(0, 10)
-		hl.Parent = box
+	box.Parent = nationLayout
+	corner(box, 7)
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 12), UDim.new(0, 12)
+	pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 12), UDim.new(0, 12)
+	pad.Parent = box
+	local flow = Instance.new("UIListLayout")
+	flow.SortOrder = Enum.SortOrder.LayoutOrder
+	flow.Padding = UDim.new(0, 7)
+	flow.Parent = box
+	local flag = require(Shared:WaitForChild("Flags")).build(box, cur.id, 78, 48)
+	flag.LayoutOrder = 1
+	flag.ZIndex = 13
+	for _, node in flag:GetDescendants() do if node:IsA("GuiObject") then node.ZIndex = 14 end end
+	tLabel(box, cur.name, 21, INK, true, 2)
+	local port = PortData.Ports[PortEras.startPortFor(cur, chosenYear)]
+	tLabel(box, "첫 출항지 · " .. port.name, 17, INK, true, 3)
+	tLabel(box, cur.summary, 16, INK_SOFT, false, 4)
+	local function fitNation()
+		local wide = nationLayout.AbsoluteSize.X >= 580
+		panels.FillDirection = if wide then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical
+		grid.Size = UDim2.new(if wide then 0.70 else 1, if wide then -6 else 0, 0, 0)
+		box.Size = UDim2.new(if wide then 0.30 else 1, if wide then -6 else 0, 0, 0)
 	end
-	local hp = heroPortrait(box, cur.id, 78, 98)
-	hp.ZIndex = 13
-	box.Parent = titleScroll
-	local info = Instance.new("Frame")
-	info.BackgroundTransparency = 1
-	info.Size = UDim2.new(1, -92, 0, 0)
-	info.AutomaticSize = Enum.AutomaticSize.Y
-	info.ZIndex = 13
-	info.Parent = box
-	do
-		local ll = Instance.new("UIListLayout")
-		ll.Padding = UDim.new(0, 3)
-		ll.Parent = info
-	end
-	tLabel(info, cur.name, 22, GOLD, true)
-	tLabel(info, "출발 항구  " .. PortData.Ports[PortEras.startPortFor(cur, 1517)].name, 17, COLORS.text, true)
-	tLabel(info, cur.summary, 16, COLORS.muted, false)
+	nationLayout:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitNation)
+	task.defer(fitNation)
 
-	-- ② 출신 성분
-	local originHeading = tLabel(titleScroll, "② 집안 선택 · 탐험 기본 무기", 22, COLORS.muted, true, nxt())
+	local originIcons = {
+		farmer = {"ency_tab_sheet", 1, 256, 256}, noble = {"ui_menu_icons_4", 5, 192, 192},
+		merchant = {"ui_menu_icons_3", 1, 192, 192}, sailor = {"ui_reserve_icons", 0, 192, 184},
+		soldier = {"ui_menu_icons_4", 3, 192, 192}, scholar = {"ui_menu_icons_3", 4, 192, 192},
+		cook = {"ui_menu_icons_4", 9, 192, 192}, doctor = {"ency_tab_sheet", 8, 256, 256},
+		craftsman = {"ui_menu_icons_4", 1, 192, 192}, clergy = {"ui_reserve_icons", 9, 192, 184},
+	}
+	local function stampOrigin(parent, spec, size)
+		local id = spec and AssetIds["CardArt/" .. spec[1]]
+		if not id then return nil end
+		local icon = Instance.new("ImageLabel")
+		icon.Name = "OriginEmblem"
+		icon.Size = UDim2.fromOffset(size, size)
+		icon.BackgroundTransparency = 1
+		icon.Image = "rbxassetid://" .. tostring(id)
+		icon.ScaleType = Enum.ScaleType.Fit
+		icon.ImageRectOffset = Vector2.new(spec[2] % 4 * spec[3], math.floor(spec[2] / 4) * spec[4])
+		icon.ImageRectSize = Vector2.new(spec[3], spec[4])
+		icon.ZIndex = 14
+		icon.Active = false
+		icon.Parent = parent
+		return icon
+	end
+	-- ② 출신 성분: 기존 게임 원화로 구분하며 초상화는 화가 이벤트까지 쓰지 않는다.
+	local originHeading = tLabel(titleScroll, "② 집안 선택", 22, COLORS.muted, true, nxt())
 	originHeading.Name = "TitleOriginHeading"
+	originHeading.Visible = false
 	do
 		local Sp = require(Shared:WaitForChild("Specialties"))
 		H.chosenOrigin = H.chosenOrigin or "merchant"
+		local block = Instance.new("Frame")
+		block.Name = "TitleOriginLayout"
+		block.BackgroundTransparency = 1
+		block.Size = UDim2.new(1, 0, 0, 0)
+		block.AutomaticSize = Enum.AutomaticSize.Y
+		block.LayoutOrder, block.ZIndex = nxt(), 12
+		block.Visible = not chooseNation and not confirming
+		block.Parent = titleScroll
+		local panels = Instance.new("UIListLayout")
+		panels.SortOrder, panels.Padding = Enum.SortOrder.LayoutOrder, UDim.new(0, 10)
+		panels.Parent = block
 		local og = Instance.new("Frame")
+		og.LayoutOrder = 1
 		og.BackgroundTransparency = 1
 		og.Size = UDim2.new(1, 0, 0, 0)
 		og.AutomaticSize = Enum.AutomaticSize.Y
-		og.LayoutOrder = nxt()
 		og.ZIndex = 12
+		og.Visible = not (H.titleFirstConfirm or H.titleConfirmRestart)
+		og.Parent = block
 		local ogl = Instance.new("UIGridLayout")
-		ogl.CellSize = UDim2.new(0.5, -4, 0, 120)
+		ogl.CellSize = UDim2.new(0.5, -4, 0, 76)
 		ogl.CellPadding = UDim2.fromOffset(8, 8)
 		ogl.SortOrder = Enum.SortOrder.LayoutOrder
 		ogl.Parent = og
 		for i, o in Sp.Origins do
 			local sel = H.chosenOrigin == o.id
 			local b = Instance.new("TextButton")
-			b.LayoutOrder = i
-			b.Text = ""
-			b.AutoButtonColor = false
-			b.BorderSizePixel = 0
-			b.ZIndex = 13
-			b.BackgroundColor3 = if sel then Color3.fromRGB(226, 190, 128) else Color3.fromRGB(234, 214, 177)
-			corner(b, 10)
-			local bst = Instance.new("UIStroke")
-			bst.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-			bst.Thickness = if sel then 2.5 else 1
-			bst.Color = if sel then UI_BRASS_DARK else Color3.fromRGB(151, 114, 75)
-            bst.Parent = b
-            -- [집안 선택] 나라 선택과 같은 책갈피 사용.
-            if sel then
-                local mark = Instance.new("Frame")
-                mark.Name = "SelectedOriginBookmark"
-                mark.BackgroundColor3 = UI_BRASS_DARK
-                mark.BorderSizePixel = 0
-                mark.Position = UDim2.new(0, 5, 1, -5)
-                mark.Size = UDim2.new(1, -10, 0, 3)
-                mark.ZIndex = 15
-                mark.Parent = b
-            end
-			local n1 = mkLabel(b, o.name, 19, INK, true)
-			n1.Position = UDim2.fromOffset(8, 4)
-			n1.Size = UDim2.new(1, -12, 0, 24)
-			n1.AutomaticSize = Enum.AutomaticSize.None
-			n1.ZIndex = 14
-			local n2 = mkLabel(b, o.perkText, 16, INK_SOFT, false)
-			n2.Position = UDim2.fromOffset(8, 30)
-			n2.Size = UDim2.new(1, -12, 0, 50)
-			n2.AutomaticSize = Enum.AutomaticSize.None
-			n2.TextWrapped = true
-			n2.TextYAlignment = Enum.TextYAlignment.Top
-			n2.ZIndex = 14
-			local originWeapon = Weapons.originWeapon(o.id, chosenYear)
-			local n3 = mkLabel(b, "⚔ 주: " .. originWeapon.name .. " · 보조: " .. Weapons.originSidearm(o.id, chosenYear).name, 16, INK, true)
-			n3.Name = "OriginStartingWeapon"
-			n3.Position = UDim2.fromOffset(8, 83)
-			n3.Size = UDim2.new(1, -12, 0, 33)
-			n3.TextWrapped = true
-			n3.TextYAlignment = Enum.TextYAlignment.Top
-			n3.AutomaticSize = Enum.AutomaticSize.None
-			n3.ZIndex = 14
+			b.Name = "OriginChoice_" .. o.id
+			b.LayoutOrder, b.Text, b.ZIndex = i, "", 13
+			b.BackgroundColor3 = if sel then Color3.fromRGB(239, 222, 188) else Color3.fromRGB(250, 244, 231)
+			b.Parent = og
+			corner(b, 7)
+			local border = Instance.new("UIStroke")
+			border.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			border.Thickness = if sel then 2 else 1
+			border.Color = if sel then UI_BRASS_DARK else Color3.fromRGB(202, 178, 141)
+			border.Parent = b
+			local icon = stampOrigin(b, originIcons[o.id], 42)
+			if icon then icon.Position = UDim2.fromOffset(7, 11) end
+			local left = if icon then 53 else 9
+			local name = mkLabel(b, o.name, 16, INK, true)
+			name.Position, name.Size = UDim2.fromOffset(left, 6), UDim2.new(1, -left - 6, 0, 21)
+			name.AutomaticSize, name.ZIndex = Enum.AutomaticSize.None, 14
+			name.TextTruncate = Enum.TextTruncate.AtEnd
+			local perk = mkLabel(b, o.perkText, 13, INK_SOFT, false)
+			perk.Position, perk.Size = UDim2.fromOffset(left, 30), UDim2.new(1, -left - 6, 0, 40)
+			perk.AutomaticSize, perk.TextWrapped, perk.ZIndex = Enum.AutomaticSize.None, true, 14
+			perk.TextYAlignment = Enum.TextYAlignment.Top
 			b.Activated:Connect(function()
 				Sfx.play("sfx_click")
 				H.chosenOrigin = o.id
@@ -23950,15 +25237,131 @@ renderTitle = function()
 				H.titleConfirmRestart = false
 				renderTitle()
 			end)
-			b.Parent = og
 		end
-		og.Parent = titleScroll
 		local cur2 = Sp.OriginById[H.chosenOrigin]
-		if cur2 then
-			tLabel(titleScroll, "선택: " .. cur2.name .. " · " .. cur2.story, 18, COLORS.muted, false, nxt())
-			local initialWeapon = Weapons.originWeapon(H.chosenOrigin, chosenYear)
-			tLabel(titleScroll, "탐험 2무기: " .. initialWeapon.name .. " ↔ " .. Weapons.originSidearm(H.chosenOrigin, chosenYear).name .. " · 전투 중 교체", 19, INK, true, nxt())
+		local summary = Instance.new("Frame")
+		summary.Name = "OriginSelectedSummary"
+		summary.LayoutOrder, summary.ZIndex = 2, 12
+		summary.Size = UDim2.new(1, 0, 0, 0)
+		summary.AutomaticSize = Enum.AutomaticSize.Y
+		summary.BackgroundColor3 = Color3.fromRGB(30, 43, 55)
+		summary.Parent = block
+		corner(summary, 7)
+		local padding = Instance.new("UIPadding")
+		padding.PaddingLeft, padding.PaddingRight = UDim.new(0, 12), UDim.new(0, 12)
+		padding.PaddingTop, padding.PaddingBottom = UDim.new(0, 12), UDim.new(0, 12)
+		padding.Parent = summary
+		local rows = Instance.new("UIListLayout")
+		rows.Padding, rows.SortOrder = UDim.new(0, 7), Enum.SortOrder.LayoutOrder
+		rows.Parent = summary
+		local function info(str, size, bold, order)
+			return tLabel(summary, str, size, Color3.fromRGB(246, 232, 208), bold, order)
 		end
+		if cur2 then
+			local flag = require(Shared:WaitForChild("Flags")).build(summary, cur.id, 54, 34)
+			flag.LayoutOrder, flag.ZIndex = 1, 13
+			for _, node in flag:GetDescendants() do if node:IsA("GuiObject") then node.ZIndex = 14 end end
+			info(cur.name .. " · " .. PortData.Ports[PortEras.startPortFor(cur, chosenYear)].name, 14, false, 2)
+			local mark = stampOrigin(summary, originIcons[cur2.id], 48)
+			if mark then mark.LayoutOrder = 3 end
+			info(cur2.name, 23, true, 4)
+			info(cur2.story, 15, false, 5)
+			info(cur2.perkText, 17, true, 6)
+			local initial = Weapons.originWeapon(cur2.id, chosenYear)
+			info("탐험 장비 · " .. initial.name .. " / " .. Weapons.originSidearm(cur2.id, chosenYear).name, 14, false, 7)
+		end
+		local function fit()
+			local w = block.AbsoluteSize.X
+			local wide = w >= 610
+			panels.FillDirection = if wide then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical
+			og.Size = UDim2.new(if wide then 0.70 else 1, if wide then -5 else 0, 0, 0)
+			summary.Size = UDim2.new(if wide then 0.30 else 1, if wide then -5 else 0, 0, 0)
+			ogl.CellSize = if (wide and w >= 670) or (not wide and w >= 430) then UDim2.new(0.5, -4, 0, 76) else UDim2.new(1, 0, 0, 76)
+		end
+		block:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+		task.defer(fit)
+	end
+
+	if confirming then
+		local Sp = require(Shared:WaitForChild("Specialties"))
+		local origin = Sp.OriginById[H.chosenOrigin or "merchant"]
+		local portId = PortEras.startPortFor(cur, chosenYear)
+		local portName = PortData.Ports[portId].name
+		tLabel(titleScroll, "출항할 준비가 됐나요?", 32, INK, true, nxt()).Font = Enum.Font.Antique
+		tLabel(titleScroll, "출항지와 집안을 마지막으로 확인하세요.", 18, INK_SOFT, false, nxt())
+		local row = Instance.new("Frame")
+		row.Name = "TitleDepartureLayout"
+		row.BackgroundTransparency, row.AutomaticSize = 1, Enum.AutomaticSize.Y
+		row.Size, row.LayoutOrder, row.ZIndex = UDim2.new(1, 0, 0, 0), nxt(), 12
+		row.Parent = titleScroll
+		local columns = Instance.new("UIListLayout")
+		columns.SortOrder, columns.Padding = Enum.SortOrder.LayoutOrder, UDim.new(0, 12)
+		columns.Parent = row
+		local function panel(name, color, index)
+			local frame = Instance.new("Frame")
+			frame.Name, frame.LayoutOrder, frame.ZIndex = name, index, 12
+			frame.BackgroundColor3, frame.BorderSizePixel = color, 0
+			frame.Size, frame.AutomaticSize = UDim2.new(1, 0, 0, 0), Enum.AutomaticSize.Y
+			frame.Parent = row
+			corner(frame, 8)
+			local pad = Instance.new("UIPadding")
+			pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 12), UDim.new(0, 12)
+			pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 14), UDim.new(0, 14)
+			pad.Parent = frame
+			local listLayout = Instance.new("UIListLayout")
+			listLayout.SortOrder, listLayout.Padding = Enum.SortOrder.LayoutOrder, UDim.new(0, 7)
+			listLayout.Parent = frame
+			return frame
+		end
+		local selection = panel("TitleDepartureSelection", Color3.fromRGB(250, 244, 231), 1)
+		local flag = require(Shared:WaitForChild("Flags")).build(selection, cur.id, 57, 36)
+		flag.LayoutOrder, flag.ZIndex = 1, 13
+		for _, node in flag:GetDescendants() do
+			if node:IsA("GuiObject") then node.ZIndex = 14 end
+		end
+		tLabel(selection, "출항지", 17, INK_EDGE, true, 2)
+		tLabel(selection, cur.name .. " · " .. portName, 27, INK, true, 3)
+		tLabel(selection, "집안", 17, INK_EDGE, true, 4)
+		if origin then
+			local emblem = stampOrigin(selection, originIcons[origin.id], 40)
+			if emblem then emblem.LayoutOrder = 5 end
+			tLabel(selection, origin.name, 24, INK, true, 6)
+			tLabel(selection, origin.perkText, 20, INK_SOFT, true, 7)
+		end
+		local context = panel("TitleDepartureContext", Color3.fromRGB(25, 37, 53), 2)
+		local ivory = Color3.fromRGB(255, 242, 216)
+		local seaAsset = AssetIds["CardArt/event_title_sea"] or AssetIds["CardArt/event_calm_seas"]
+		if seaAsset then
+			local panorama = Instance.new("ImageLabel")
+			panorama.Name, panorama.LayoutOrder, panorama.ZIndex = "DeparturePanorama", 1, 13
+			panorama.BackgroundTransparency = 1
+			panorama.Size = UDim2.new(1, 0, 0, 72)
+			panorama.ScaleType = Enum.ScaleType.Crop
+			panorama.Image = "rbxassetid://" .. tostring(seaAsset)
+			panorama.Parent = context
+			corner(panorama, 5)
+		end
+		local place = tLabel(context, string.format("%d년, %s", chosenYear, portName), 32, ivory, true, 2)
+		place.Font = Enum.Font.Antique
+		if cur.id == "portugal" and chosenYear == 1517 then
+			tLabel(context, "마누엘 1세 시대 · 테주강 하구", 20, ivory, true, 3)
+			tLabel(context, "인도양에서 온 후추와 향신료가 테주강 부두에 내렸어요. 마누엘 1세 때 리스본은 유럽의 해상 무역 거점으로 성장했어요.", 20, ivory, false, 4)
+			tLabel(context, "당시 교역로  ·  리스본  →  희망봉  →  인도양", 19, Color3.fromRGB(239, 204, 148), true, 5)
+		else
+			local narrative = require(Shared:WaitForChild("Narrative"))
+			local account = narrative.Prologues[cur.id]
+			tLabel(context, (account and account.title) or "첫 항해", 20, ivory, true, 3)
+			tLabel(context, "출항하면 " .. portName .. "에서 첫 이야기가 시작돼요.", 20, ivory, false, 4)
+		end
+		local function fitDeparture()
+			if not row.Parent then return end
+			local wide = row.AbsoluteSize.X >= 545
+			columns.FillDirection = if wide then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical
+			selection.Size = UDim2.new(if wide then 0.45 else 1, if wide then -6 else 0, 0, 0)
+			context.Size = UDim2.new(if wide then 0.55 else 1, if wide then -6 else 0, 0, 0)
+		end
+		row:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitDeparture)
+		task.defer(fitDeparture)
 	end
 
 	-- 같이 하기 (방 시계)
@@ -24005,21 +25408,22 @@ renderTitle = function()
 	local go = mkButton(footer,
 		if not H.titleOriginReady then "다음 · 집안 선택"
 			elseif view and H.titleConfirmRestart then "기존 기록 교체 · 출항 확인"
-			elseif view then "⚓ 새 항해 출항" else "⚓ 출항하기",
+			elseif H.titleFirstConfirm then "출항하기" else "다음 · 출항 확인",
 		if view and H.titleConfirmRestart then COLORS.red else COLORS.gold,
 		UDim2.new(1, -16, 0, 48), function()
 			if not H.titleOriginReady then
-				local offset = originHeading.AbsolutePosition.Y - titleScroll.AbsolutePosition.Y + titleScroll.CanvasPosition.Y
-				H.titlePendingScroll = math.max(0, offset - 12)
+				H.titlePendingScroll = 0
 				H.titleOriginReady = true
 				renderTitle()
 				return
 			end
-			if view and not H.titleConfirmRestart then
-				H.titleConfirmRestart = true
+			if not H.titleFirstConfirm and not H.titleConfirmRestart then
+				if view then H.titleConfirmRestart = true else H.titleFirstConfirm = true end
+				H.titlePendingScroll = 0
 				renderTitle()
 				return
 			end
+			H.titleFirstConfirm = false
 			H.titleMenuOpen = false
 			H.titleSetupOpen = false
 			H.titleConfirmRestart = false
@@ -24055,8 +25459,10 @@ function H.setTitleMode(on)
 	local screen = if currentCamera then currentCamera.ViewportSize else Vector2.new(1280, 720)
 	local portrait = screen.Y > screen.X
 	titlePanel.AnchorPoint = if portrait then Vector2.new(0.5, 1) else Vector2.new(0, 0.5)
-	titlePanel.Position = if portrait then UDim2.new(0.5, 0, 1, -8) else UDim2.new(0, 14, 0.5, 0)
-	titlePanel.Size = if portrait then UDim2.new(0.94, 0, 0.70, 0) else UDim2.new(0.58, 0, 1, -28)
+	local quietCover = view ~= nil and not newGameMode and not H.titleSetupOpen
+	titlePanel.Position = if portrait then UDim2.new(0.5, 0, 1, -8) else UDim2.new(0.045, 0, 0.5, 0)
+	titlePanel.Size = if portrait then UDim2.new(0.94, 0, 0.70, 0)
+		elseif quietCover then UDim2.new(0.39, 0, 0.80, 0) else UDim2.new(0.91, 0, 1, -28)
 	if titleVisible then
 		main.Visible = false
 	elseif H.wasTitle then
@@ -24259,6 +25665,20 @@ do
 end
 
 function render()
+	-- Only phone encyclopedia pages use the full safe main panel. Other tabs restore book dimensions.
+	do
+		local cam = workspace.CurrentCamera
+		local full = view ~= nil and not newGameMode and currentTab == "codex" and codexField == "book"
+			and game:GetService("UserInputService").TouchEnabled and cam ~= nil
+			and math.min(cam.ViewportSize.X, cam.ViewportSize.Y) <= 600
+		local target = if full then UDim2.fromScale(1, 1) else UDim2.fromScale(0.96, 0.94)
+		local limit = main:FindFirstChildOfClass("UISizeConstraint")
+		if limit then
+			local max = if full then Vector2.new(10000, 10000) else Vector2.new(1120, 740)
+			if limit.MaxSize ~= max then limit.MaxSize = max end
+		end
+		if main.Size ~= target then main.Size = target end
+	end
 	-- [시설 메뉴 스크롤] 서버 응답으로 같은 탭을 다시 그릴 때 읽던 위치를 유지한다.
 	-- 탭을 바꾸거나 새 게임을 열면 기존처럼 첫 줄부터 시작한다.
 	local retainScroll = view ~= nil and not newGameMode and not H.bankVisitPending
@@ -25078,7 +26498,7 @@ openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
 	-- 기존 백과 바로가기 ID는 보존하고 같은 도감 탭의 책 본문으로 연결한다.
 	if tabId == "encyclopedia" then
 		tabId = "codex"
-		sectionPage = "book"
+		if sectionPage ~= "knowledge-index" then sectionPage = "book" end
 	elseif tabId == "recruit" then
 		tabId = "crew"
 		sectionPage = "recruit"
@@ -25139,10 +26559,13 @@ openTab = function(tabId, mapPage, facility, sectionPage, focusTop)
 		H.crewPage = sectionPage
 		H.crewDetailId = nil
 		content.CanvasPosition = Vector2.zero
-	elseif tabId == "codex" and sectionPage == "book" then
+	elseif tabId == "codex" and (sectionPage == "book" or sectionPage == "knowledge-index") then
 		codexField = "book"
 		content.CanvasPosition = Vector2.zero
 	end
+	-- Only the knowledge HUD icon opens the cover; explicit article links keep their target.
+	H.encyclopediaCover = tabId == "codex" and sectionPage == "knowledge-index" and not H.galleryBookOpenRequested and not H.tradeBookOpenRequested
+	H.encyGoodsOpen = false
 	H.bankVisitPending = origin == "은행"
 	if origin == "상인 길드" then H.marketPage = "guild" end
 	-- [교역 장부→서재] 선택한 상품의 분류는 백과 상태 변수 선언 이후,
@@ -25399,6 +26822,12 @@ end
 			local k = sheetK("companions_" .. sheet)
 			return atlas, Vector2.new(c % 5 * 256 * k, math.floor(c / 5) * 336 * k), Vector2.new(256 * k, 336 * k)
 		end
+		local v2Nation, v2Index = string.match(value, "^hv2:([%w_]+):(0[1-6])$")
+		if v2Nation then
+			local id = AssetIds["Portraits/hero_" .. v2Nation .. "_v2_" .. v2Index]
+			if id then return id, Vector2.zero, Vector2.zero end
+			return H.heroPortraitAsset(v2Nation)
+		end
 		local nation = string.match(value, "^hero:([%w_]+)$")
 		if nation then
 			return H.heroPortraitAsset(nation)
@@ -25478,6 +26907,8 @@ end
 		local win = Instance.new("Frame")
 		win.Name = "IntroWindow"
 		local narration = spec.speaker == "이야기"
+		local opening = spec.opening == true
+		local guildEntry = spec.guildEntry == true
 		-- [시작 프롤로그] 이야기·길드·동료·화가 장면 모두 화면 중앙을 기준으로 배치한다.
 		local viewport = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280, 720)
 		local introBodySize = if viewport.X < 520 then 20 else 22
@@ -25485,7 +26916,31 @@ end
 		win.AnchorPoint = Vector2.new(0.5, 0.5)
 		win.Position = UDim2.fromScale(0.5, 0.5)
 		win.Size = UDim2.fromScale(0.88, 0.82)
-		win.BackgroundColor3 = COLORS.cover
+		win.BackgroundColor3 = if opening or guildEntry then Color3.fromRGB(21, 31, 43) else COLORS.cover
+		if opening or guildEntry then
+			local seaId = AssetIds["CardArt/event_title_sea"] or AssetIds["CardArt/event_calm_seas"]
+			if seaId then
+				local backdrop = Instance.new("ImageLabel")
+				backdrop.Name = "OpeningSeaBackdrop"
+				backdrop.Size = UDim2.fromScale(1, 1)
+				backdrop.BackgroundTransparency = 1
+				backdrop.ScaleType = Enum.ScaleType.Crop
+				backdrop.Image = "rbxassetid://" .. tostring(seaId)
+				backdrop.Active = false
+				backdrop.Parent = dim
+				local shading = Instance.new("Frame")
+				shading.Size = UDim2.fromScale(1, 1)
+				shading.BackgroundColor3 = Color3.fromRGB(13, 23, 36)
+				shading.BackgroundTransparency = 0.49
+				shading.BorderSizePixel = 0
+				shading.Active = false
+				shading.Parent = backdrop
+			end
+			win.ZIndex = 2
+			-- Let more of the sea read above the panel on landscape screens; preserve room for the CTA.
+			win.Position = UDim2.fromScale(0.5, if guildEntry then 0.57 elseif viewport.X > viewport.Y then 0.65 else 0.58)
+			win.Size = UDim2.fromScale(0.88, if guildEntry then 0.78 elseif viewport.X > viewport.Y then 0.60 else 0.67)
+		end
 		win.BorderSizePixel = 0
 		win.Parent = layer
 		corner(win, 16)
@@ -25495,7 +26950,7 @@ end
 		wst.Thickness = 2.5
 		wst.Parent = win
 		local lim = Instance.new("UISizeConstraint")
-		lim.MaxSize = Vector2.new(700, 700)
+		lim.MaxSize = if opening or guildEntry then Vector2.new(1080, 570) else Vector2.new(700, 700)
 		lim.MinSize = Vector2.new(0, 0)
 		lim.Parent = win
 		-- 본문과 초상 목록만 스크롤한다. 확인 버튼은 짧은 화면에서도 고정한다.
@@ -25549,6 +27004,7 @@ end
 			id, offset, size = H.portraitFor({ key = "keeper:" .. spec.portraitRole }, true)
 		end
 		local face
+		local guildPortraitWide = guildEntry and viewport.X >= 570 and viewport.X > viewport.Y
 		if id then
 			face = Instance.new("ImageLabel")
 			face.Name = "SpeakerFace"
@@ -25561,7 +27017,15 @@ end
 			face.ImageRectSize = size or Vector2.zero
 			face.ScaleType = if face.ImageRectSize == Vector2.zero then Enum.ScaleType.Fit else Enum.ScaleType.Crop
 			face.Visible = false
-			face.Parent = speakerBar
+			face.Parent = if guildPortraitWide then win else speakerBar
+			if guildPortraitWide then
+				face.Position = UDim2.fromOffset(12, 12)
+				face.Size = UDim2.new(0.30, -6, 1, -24)
+				face.ZIndex = 3
+				local edge = Instance.new("UIStroke")
+				edge.ApplyStrokeMode, edge.Color = Enum.ApplyStrokeMode.Border, BRASS
+				edge.Parent = face
+			end
 			corner(face, 6)
 		end
 		local speakerName = mkLabel(speakerBar, spec.speaker, introTitleSize, Color3.fromRGB(249, 223, 169), true)
@@ -25570,15 +27034,61 @@ end
 		local speakerRole = mkLabel(speakerBar, spec.role or "항해 기록", 18, Color3.fromRGB(225, 198, 165), false)
 		speakerRole.Name = "IntroSpeakerRole"
 		speakerRole.AutomaticSize = Enum.AutomaticSize.None
+		local openingMark
+		if opening then
+			local bookArt = AssetIds["CardArt/ui_menu_icons_3"]
+			if bookArt then
+				openingMark = Instance.new("ImageLabel")
+				openingMark.Name = "OpeningStorybookMark"
+				openingMark.AnchorPoint = Vector2.new(0.5, 0)
+				openingMark.Position = UDim2.new(0.5, 0, 0, 0)
+				openingMark.Size = UDim2.fromOffset(27, 27)
+				openingMark.BackgroundTransparency = 1
+				openingMark.Image = "rbxassetid://" .. tostring(bookArt)
+				openingMark.ImageRectOffset = Vector2.new(0, 192)
+				openingMark.ImageRectSize = Vector2.new(192, 192)
+				openingMark.Parent = speakerBar
+			end
+		end
 		local function layoutSpeaker()
 			local loaded = face ~= nil and face.IsLoaded
 			if face then face.Visible = loaded end
-			local left = if narration then 8 elseif loaded then 82 else 12
-			speakerBar.Size = UDim2.new(1, 0, 0, if loaded then 86 else 66)
+			local side = loaded and guildPortraitWide
+			if side then
+				scroll.Position = UDim2.new(0.30, 16, 0, 6)
+				scroll.Size = UDim2.new(0.70, -26, 1, -91)
+				local actionFooter = win:FindFirstChild("IntroActionFooter")
+				if actionFooter then
+					actionFooter.Position = UDim2.new(0.30, 22, 1, -8)
+					actionFooter.Size = UDim2.new(0.70, -34, 0, 74)
+				end
+			end
+			local left = if narration then 8 elseif loaded and not side then 82 else 12
+			speakerBar.Size = UDim2.new(1, 0, 0, if opening then (if openingMark then 96 else 77) elseif loaded then 86 else 66)
 			speakerName.Position = UDim2.fromOffset(left, 9)
 			speakerName.Size = UDim2.new(1, -left - 8, 0, 28)
 			speakerRole.Position = UDim2.fromOffset(left, if loaded then 43 else 36)
 			speakerRole.Size = UDim2.new(1, -left - 8, 0, 23)
+			if opening then
+				local crestHeight = if openingMark then 23 else 0
+				speakerName.Position = UDim2.fromOffset(8, 2 + crestHeight)
+				speakerName.TextSize = 15
+				speakerRole.Position = UDim2.fromOffset(8, 28 + crestHeight)
+				speakerRole.Size = UDim2.new(1, -16, 0, 40)
+				speakerRole.Font = Enum.Font.Antique
+				speakerRole.TextSize = if viewport.X <= 650 then 24 else 33
+				speakerRole.TextColor3 = Color3.fromRGB(255, 239, 210)
+			end
+			if guildEntry then
+				speakerBar.BackgroundTransparency = 1
+				speakerRole.Position = UDim2.fromOffset(left, 3)
+				speakerRole.TextColor3 = Color3.fromRGB(229, 188, 120)
+				speakerName.Position = UDim2.fromOffset(left, 26)
+				speakerName.Size = UDim2.new(1, -left - 8, 0, 40)
+				speakerName.Font = Enum.Font.Antique
+				speakerName.TextSize = if viewport.X <= 650 then 26 else 35
+				speakerName.TextColor3 = Color3.fromRGB(255, 239, 210)
+			end
 			if narration then
 				speakerName.TextXAlignment = Enum.TextXAlignment.Center
 				speakerRole.TextXAlignment = Enum.TextXAlignment.Center
@@ -25597,6 +27107,11 @@ end
 		end
 		local bodyLabel = mkLabel(scroll, spec.text, introBodySize, COLORS.text, false, 2)
 		bodyLabel.Name = "IntroBody"
+		if opening then
+			bodyLabel.TextXAlignment = Enum.TextXAlignment.Center
+			bodyLabel.TextColor3 = Color3.fromRGB(244, 231, 206)
+			bodyLabel.TextSize = if viewport.X <= 650 then 17 else 21
+		end
 		-- 글자가 한 자씩 나타나고, 몇 글자마다 작은 소리가 난다. 글을 누르면 한꺼번에 보인다.
 		do
 			local total = utf8.len(spec.text) or #spec.text
@@ -25626,11 +27141,11 @@ end
 		if spec.input then
 			box = Instance.new("TextBox")
 			box.Size = UDim2.new(1, 0, 0, 48)
-			box.BackgroundColor3 = COLORS.coverRaised
+			box.BackgroundColor3 = if guildEntry then Color3.fromRGB(244, 232, 209) else COLORS.coverRaised
 			box.BorderSizePixel = 0
-			box.TextColor3 = COLORS.text
+			box.TextColor3 = if guildEntry then INK else COLORS.text
 			box.PlaceholderText = spec.input
-			box.PlaceholderColor3 = COLORS.muted
+			box.PlaceholderColor3 = if guildEntry then INK_SOFT else COLORS.muted
 			box.Text = ""
 			box.TextSize = 18
 			box.Font = Enum.Font.GothamBold
@@ -25648,8 +27163,9 @@ end
 			grid.AutomaticSize = Enum.AutomaticSize.Y
 			grid.LayoutOrder = 3
 			local gl = Instance.new("UIGridLayout")
-			gl.CellSize = UDim2.fromOffset(84, 84)
+			gl.CellSize = UDim2.new(1 / 3, -6, 0, if viewport.Y < 450 then 94 else 134)
 			gl.CellPadding = UDim2.fromOffset(8, 8)
+			gl.FillDirectionMaxCells = 3
 			gl.SortOrder = Enum.SortOrder.LayoutOrder
 			gl.Parent = grid
 			local frames = {}
@@ -25661,14 +27177,17 @@ end
 				cell.BackgroundTransparency = 1
 				cell.BorderSizePixel = 0
 				local im = portraitImg(cell, v, 84, 84)
-				if im then im.BackgroundTransparency = 1 end
+				if im then
+					im.BackgroundTransparency = 1
+					im.Size = UDim2.fromScale(1, 1)
+				end
 				local st = im and im:FindFirstChildOfClass("UIStroke")
 				frames[v] = st
 				cell.Activated:Connect(function()
 					Sfx.play("sfx_click")
 					picked = v
 					for pv, pst in frames do
-						pst.Color = if pv == v then Color3.fromRGB(120, 230, 140) else Color3.fromRGB(214, 170, 82)
+						pst.Color = if pv == v then Color3.fromRGB(246, 211, 151) else Color3.fromRGB(158, 124, 80)
 						pst.Thickness = if pv == v then 4 else 2
 					end
 				end)
@@ -25691,10 +27210,11 @@ end
 		footer.AnchorPoint = Vector2.new(0, 1)
 		footer.Position = UDim2.new(0, 12, 1, -8)
 		footer.Size = UDim2.new(1, -24, 0, 74)
-		footer.BackgroundColor3 = COLORS.cover
+		footer.BackgroundColor3 = win.BackgroundColor3
 		footer.BorderSizePixel = 0
 		footer.ZIndex = 3
 		footer.Parent = win
+		if guildEntry then layoutSpeaker() end
 		local note = mkLabel(footer, "", 17, Color3.fromRGB(240, 150, 120), false)
 		note.Position = UDim2.fromOffset(2, 0)
 		note.Size = UDim2.new(1, -4, 0, 30)
@@ -25704,6 +27224,11 @@ end
 		go.Name = "IntroPrimaryAction"
 		go.Position = UDim2.fromOffset(0, 29)
 		go.TextSize = 20
+		if opening then
+			go.AnchorPoint = Vector2.new(0.5, 0)
+			go.Position = UDim2.new(0.5, 0, 0, 29)
+			go.Size = UDim2.new(if viewport.X <= 650 then 0.84 else 0.53, 0, 0, 45)
+		end
 		function submit()
 			local value = nil
 			if box then
@@ -25847,6 +27372,17 @@ end
 			face.Position = UDim2.fromOffset(1, 1)
 		end
 		face.Name = "ChipFace"
+		local hit = chip:FindFirstChild("CaptainDetails")
+		if not hit then
+			hit = Instance.new("TextButton")
+			hit.Name, hit.Text = "CaptainDetails", ""
+			hit.Size = UDim2.fromScale(1, 1)
+			hit.BackgroundTransparency, hit.AutoButtonColor, hit.ZIndex = 1, false, 7
+			hit.Parent = chip
+			hit.Activated:Connect(function()
+				if not H.openingPending and not H.titleMenuOpen and view and view.captain and view.captain.step == "done" then openTab("status") end
+			end)
+		end
 		-- [주인공 초상] 별도 회색 사각 배경 없이 원본 얼굴과 기존 금색 테두리만 표시한다.
 		chip.BackgroundTransparency = 1
 		face.BackgroundTransparency = 1
@@ -25905,6 +27441,7 @@ end
 		frame.Parent = layer
 		corner(frame, 3)
 		local paperId = AssetIds["CardArt/event_title_parchment"]
+		local paperBacking
 		if paperId then
 			frame.BackgroundTransparency = 1
 			local sheet = Instance.new("ImageLabel")
@@ -25912,9 +27449,10 @@ end
 			sheet.Size = UDim2.fromScale(1, 1)
 			sheet.Image = "rbxassetid://" .. tostring(paperId)
 			sheet.Parent = frame
+			paperBacking = sheet
 		else
 			local grain = bookMaterial(frame, "parchment", 128)
-			if grain then grain.ImageTransparency = 0.19 end
+			if grain then grain.ImageTransparency = 0.19; paperBacking = grain end
 		end
 		TweenService:Create(frame, TweenInfo.new(0.7, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(pictureWidth, pictureHeight) }):Play()
 		task.wait(0.8)
@@ -25971,6 +27509,9 @@ end
 		while not confirmed and not closed and layer.Parent do task.wait(0.15) end
 		if closed or not layer.Parent then return end
 		skip.Visible = false
+		-- 종이는 붓질 중에만 필요하다. 이동을 시작할 때 배경 면과 재질부터 숨긴다.
+		frame.BackgroundTransparency = 1
+		if paperBacking then paperBacking.Visible = false end
 		-- 종이 초상이 작아져 선장실 초상 자리로 이동한다
 		cap.Text = "초상이 선장 칸에 올랐다"
 		Sfx.play("sfx_ship_cabin_door", 0.6)
@@ -25983,6 +27524,8 @@ end
 			target = UDim2.fromOffset(ap.X - base.X + asz.X / 2, ap.Y - base.Y + asz.Y / 2)
 			tsize = UDim2.fromOffset(asz.X, asz.Y)
 		end)
+		if big then big.Size = UDim2.fromScale(1, 1) end
+		canvas.Size = UDim2.fromScale(1, 1)
 		TweenService:Create(frame, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), {
 			Size = tsize, Position = target,
 		}):Play()
@@ -26010,6 +27553,17 @@ end
 				nid = id
 			end
 		end
+		if nid then
+			local choices, distinct = {}, {}
+			for index = 1, 6 do
+				local key = string.format("%02d", index)
+				local artId = AssetIds["Portraits/hero_" .. nid .. "_v2_" .. key]
+				if type(artId) ~= "number" or artId <= 0 or distinct[artId] then break end
+				distinct[artId] = true
+				choices[#choices + 1] = "hv2:" .. nid .. ":" .. key
+			end
+			if #choices == 6 then return choices end
+		end
 		if nid and AssetIds["Portraits/hero_" .. nid] then
 			table.insert(out, "hero:" .. nid)
 		end
@@ -26025,6 +27579,25 @@ end
 		return out
 	end
 
+	-- 실제 첫 동료 ID별로 동기를 묘사한다. 지역 동료의 별도 의뢰는 도입에서 수락·해금하지 않는다.
+	local firstMateScenes = {
+		n_england = "(윌이 낡은 해류 관측표 두 장을 나란히 편다.)\n\n같은 바다인데 두 선장의 기록이 정반대예요. 엘리너 선생님은 어느 쪽이 맞는지 알려면 직접 가 보라고 했어요. 배에 태워 주시면 항구마다 관측하겠습니다. 이번에는 짐작이 아니라 날짜와 숫자를 남기고 싶어요.",
+		n_netherlands = "(피터가 장부 여백에 방금 들은 부두 운임을 적는다.)\n\n같은 화물인데 대형 상사만 운임이 싸요. 우리 같은 작은 배가 남긴 손해는 장부 밖으로 밀려나고요. 당신 배라면 매입값부터 운임까지 빠짐없이 적겠습니다. 남의 장부가 아니라 우리 숫자로 다음 항해를 결정해 봐요.",
+		n_france = "(로랑이 오래된 영지 열쇠를 탁자 위에 놓는다.)\n\n주인이 떠난 뒤에도 문을 잠그고 열쇠를 지켰습니다. 그런데 돌아올 사람이 없다는 걸 이제는 압니다. 항해 중에 아픈 선원이 나오면 제가 돌보겠습니다. 이번엔 빈집 대신 살아서 돌아올 사람들을 지키고 싶습니다.",
+		n_denmark = "(닐스가 외레순 해협에서 쓰던 항해 수첩을 펼친다.)\n\n해협 근무 때 포성에 놀란 배가 조류를 거슬러 돌다가 좌초했소. 그날부터 포문보다 물길을 먼저 살폈지. 나를 태워 주면 포술을 맡겠소. 다만 좁은 물길에선 배가 돌아 나갈 길부터 같이 봅시다.",
+		n_sweden = "(에리크가 버려진 배에서 떼어 온 젖은 나무 조각을 살핀다.)\n\n조선소에선 누가 배를 만들었는지는 알아도, 어디가 먼저 망가졌는지는 듣기 어려워요. 멀리 나갔다 돌아온 배를 직접 보고 싶습니다. 태워 주시면 항구마다 우리 배를 살피고, 다음에 지을 배에 그 기록을 남길게요.",
+		n_venice = "(마르코가 석호의 얕은 물길을 탁자에 손가락으로 그린다.)\n\n이 선은 아버지가 가르쳐 준 길이오. 그런데 겨울을 한 번 보내고 나면 모래톱이 옮겨져 옛길을 믿을 수 없지. 바깥바다에선 무엇을 보고 길을 잡는지 배우고 싶소. 대신 석호를 벗어날 때는 내가 먼저 키를 잡겠소.",
+		n_portugal = "(페드루가 항해학교에서 쓰던 일지를 펼친다. 마지막 항로는 아프리카 서안에서 끊겨 있다.)\n\n선배들 이름 옆에 ‘미귀환’이라고만 적혀 있어. 그들이 어디까지 갔는지 아무도 모르지. 네가 그다음 쪽을 쓰러 간다면, 키는 내가 잡을게. 이번엔 돌아와서 우리가 본 걸 직접 적자.",
+		n_ottoman = "(카심이 오래된 화물 영수증 옆에 새 영수증을 놓는다.)\n\n예전에는 이스탄불까지 같은 상인의 이름이 따라왔소. 이젠 중간 항구마다 인장이 바뀌고, 물건을 댄 사람의 이름만 빠지더군. 나를 태워 주시오. 후추 한 자루라도 어디서 왔는지 끝까지 확인하고 싶소.",
+		n_swahili = "(주마가 탁자에 몸바사로 돌아가는 두 항로를 그린다.)\n\n할머니는 별로 돌아오는 길을 찾았어요. 전 바람이 바뀌는 날을 남들보다 늦게 알아차리고요. 함께 가면 항구마다 바람을 적어 두고 싶어요. 다음에 다우선을 타는 아이가 우리처럼 돌아올 때를 놓치지 않게요.",
+		n_malabar = "(쿠티가 빈 후추 자루의 매듭을 풀어 탁자에 놓는다.)\n\n마을에선 이 자루 하나로 겨울 식량을 살 수 있어야 하오. 그런데 바다 건너 시세는 아무도 알려 주지 않소. 나도 배에 타겠소. 우리가 기른 후추를 누가 얼마에 사 가는지, 내 눈으로 보고 돌아가야겠소.",
+		n_japan = "(겐지가 주점 문 옆에 검을 세우고 물에 젖은 식물 한 줄기를 꺼낸다.)\n\n육지에서는 어디서 왔고 누구를 섬겼는지부터 묻더군. 배에선 내가 무슨 일을 할 수 있는지 물었으면 좋겠소. 갑판 일은 무엇이든 배우겠소. 낯선 땅의 나무 이름 하나라도 배워 돌아오면, 남길 이야기가 생기겠지.",
+		n_china = "(린이 돛 천 조각을 펴고 서로 다른 수선 자국을 짚는다.)\n\n거친 바다를 만나면 항구마다 다른 방법으로 돛을 꿰매지. 배를 잃고 나니 내가 알던 방법도 하나뿐이었구려. 태워 주시오. 돛은 내가 맡고, 다음 항구에서는 그곳 선원들이 어떻게 꿰매는지 물어보겠소.",
+		n_spain = "(알론소가 은가루가 남은 작업 장갑을 내려놓는다.)\n\n광산을 떠나 포를 배웠지만 은이 배에 실린 다음엔 누구 몫이 되는지 한 번도 못 봤소. 새 항로를 따라가며 거래 장부를 보고 싶소. 내게 자리를 내 주면 갑판 일을 하겠소. 장부에서 광부 몫이 사라지는 곳만은 그냥 지나치지 맙시다.",
+		n_korea = "(박 도현이 남해의 물살과 암초를 종이 위에 그린다.)\n\n남해에서는 돌아오는 물때까지 계산하고 나섰습니다. 제가 익힌 물길은 지도 끝에서 끊기지만, 그 밖에도 배는 다니더군요. 자리를 주시면 배의 짜임과 낯선 물길을 기록하겠습니다. 고향 수군 후배들에게 빈 종이로 돌아가고 싶진 않습니다.",
+		n_new_spain = "(마테오가 광산 품삯을 적은 접힌 종이를 펼친다.)\n\n은은 배를 타고 떠났는데 우리 마을 품삯은 석 달째 장부에만 있소. 배를 타면 그 은이 어디로 가는지 확인할 수 있겠지. 화물은 내가 나르겠소. 대신 은 자루 옆에 그걸 캐낸 사람들 이름도 적어 주시오.",
+	}
+
 	local runStepBody
 	local function runStep(step)
 		runStepBody(step)
@@ -26037,7 +27610,7 @@ end
 		local c = view.captain
 		local role = if step == "name" then "상인 길드" elseif step == "companion" then "주점" else "떠돌이 화가"
 		if step == "name" then
-			openDlg({ speaker = "길드 서기", role = role, portraitRole = "trade", music = "music_market", sting = "sfx_bell", input = "이름을 적으세요 (12글자까지)", button = "장부에 올린다",
+			openDlg({ guildEntry = true, speaker = "길드 서기", role = role, portraitRole = "trade", music = "music_market", sting = "sfx_bell", input = "이름을 적으세요 (12글자까지)", button = "장부에 올린다",
 				text = "(배에서 내리는 당신에게 상인 길드의 서기가 다가온다) 처음 보는 얼굴이군요. 이 항구에서 거래하려면 거래 장부에 이름이 있어야 합니다. 값을 치르고 영수증을 받는 사람의 이름이니까요. 뭐라고 적을까요?" },
 				function(v)
 					-- [자기 창만 닫기] 서버 응답을 기다리는 사이 다음 단계 창이 열렸을 수 있다(Studio 44925289818:
@@ -26057,7 +27630,7 @@ end
 				return
 			end
 			openDlg({ speaker = who.name, role = who.role, music = "music_story_tavern", sting = "sfx_story_tavern", button = "함께 가자", companionId = who.id,
-				text = string.format("(주점 구석에서 다가온다) 당신이 새로 온 선장이군요. 소문을 들었어요. 대가는 필요 없습니다. 같은 고향 사람끼리, 항해에 보탬이 되고 싶어요. 저를 태워 주시겠어요? (%s)", who.role) },
+				text = firstMateScenes[who.id] or ("(동료가 자리를 당겨 앉는다.) 항구 밖에서 배를 구하고 있어요. 제가 맡을 수 있는 일은 " .. who.role .. "입니다. 다음 포구까지 함께 가도 될까요?") },
 				function()
 					local mine = dlg
 					local r = call("IntroCompanion", {})
@@ -26093,7 +27666,7 @@ end
 	function H.openingScene()
 		local pro = require(Shared:WaitForChild("Narrative")).Prologues[chosenNation]
 		local portName = view and view.player and PortData.Ports[view.player.portId] and PortData.Ports[view.player.portId].name or "항구"
-		openDlg({ speaker = "이야기", role = (pro and pro.title) or ("프롤로그 · " .. portName), music = "music_sea", sting = "sfx_horn",
+		openDlg({ opening = true, speaker = "이야기", role = (pro and pro.title) or ("프롤로그 · " .. portName), music = "music_sea", sting = "sfx_horn",
 			text = (pro and pro.text) or (portName .. " 부두에 새 선장이 첫발을 디딘다."), button = "항해를 시작한다" },
 			function()
 				closeDlg()
@@ -26529,7 +28102,7 @@ end)()
 		button.Name = "CompanionPortrait" .. i
 		button.Size = UDim2.fromOffset(H.mobileUI.CompanionPortraitWidth, H.mobileUI.CompanionPortraitHeight)
 		button.Position = UDim2.fromOffset((i - 1) * (H.mobileUI.CompanionPortraitWidth + H.mobileUI.Gap), 0)
-		button.BackgroundColor3 = Color3.fromRGB(46, 34, 24)
+		button.BackgroundTransparency = 1 -- Display the original portrait without a backing tile.
 		button.BorderSizePixel = 0
 		button.ScaleType = Enum.ScaleType.Crop
 		button.Visible = false
