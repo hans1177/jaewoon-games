@@ -2089,97 +2089,11 @@ local FACILITY_TILE = {
 	merchant = Vector2.new(256, 336), harbor = Vector2.new(512, 336),
 	yard = Vector2.new(0, 672), tavern = Vector2.new(256, 672), scholar = Vector2.new(512, 672),
 }
+-- 기존 공용 시트를 동료에게 재사용하지 않는다. 개별 ID가 없으면 호출부에서 모델 또는 이름을 표시한다.
 local COMPANION_PORTRAIT = {}
-for atlas, ids in {
-	crew_facilities = { "t_navigator", "t_gunner", "t_purser", "t_surgeon" },
-	crew_nations = { "n_england", "n_netherlands", "n_france", "n_portugal", "n_ottoman", "n_swahili", "n_malabar", "n_japan", "n_new_spain" },
-} do
-	if AssetIds["Portraits/" .. atlas] then
-		for index, id in ids do
-			local cell = index - 1
-			COMPANION_PORTRAIT[id] = { atlas = atlas, offset = Vector2.new(cell % 3 * 256, math.floor(cell / 3) * 336) }
-		end
-	end
-end
--- 동료 초상: 새 시트(5열)의 칸을 배정한다. 아랫줄(15~19)은 여성, 윗줄은 남성 인물 위주.
-for id, spec in {
-	t_helmsman = { "mediterranean", 4 }, t_mate = { "mediterranean", 16 }, t_boatswain = { "west_africa", 2 }, t_master_gunner = { "north_atlantic", 17 },
-	h_england = { "north_atlantic", 15 }, h_netherlands = { "north_atlantic", 1 }, h_france = { "north_atlantic", 16 },
-	h_ottoman = { "mediterranean", 19 }, h_swahili = { "east_africa_red_sea", 5 }, h_malabar = { "indian", 1 },
-	h_japan = { "pacific", 15 }, h_new_spain = { "americas", 3 }, h_portugal = { "mediterranean", 15 },
-	t_priest = { "faith_christian", 0 }, t_nun = { "faith_christian", 16 }, t_monk = { "faith_buddhist", 3 }, t_bhikkhuni = { "faith_buddhist", 17 },
-	t_scribe = { "faith_indian_ocean", 3 }, t_pilgrim = { "faith_indian_ocean", 4 },
-} do
-	if AssetIds["Portraits/companions_" .. spec[1]] then
-		COMPANION_PORTRAIT[id] = { atlas = "companions_" .. spec[1], offset = Vector2.new(spec[2] % 5 * 256, math.floor(spec[2] / 5) * 336) }
-	end
-end
--- 초상 배정표: 한 칸은 한 사람만 쓴다. 이미 동료가 쓰는 칸은 H.portraitUsed 에 적어 두고,
--- 국가 고향 동료(n_*)와 주인공 후보는 그 나라 시트의 빈 칸에서 겹치지 않게 고른다.
--- 나라마다 먼저 쓰는 시트(어울리는 지역 순서). 칸이 모자라면 다른 시트의 빈 칸으로 넘어간다.
-do
-local PortraitSheetsN = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Specialties")).PortraitSheets
-H.NATION_SHEET = {
-	england = { "north_atlantic", "atlantic" }, netherlands = { "north_atlantic", "atlantic" }, denmark = { "north_atlantic" }, sweden = { "north_atlantic" },
-	france = { "atlantic", "north_atlantic" }, spain = { "atlantic", "mediterranean" }, portugal = { "atlantic", "africa" }, new_spain = { "americas" },
-	venice = { "mediterranean" }, ottoman = { "mediterranean", "east_africa_red_sea" }, swahili = { "east_africa_red_sea", "africa" }, malabar = { "indian" },
-	china = { "pacific", "oceania" }, japan = { "pacific", "oceania" }, korea = { "pacific", "oceania" },
-}
-local SHEET_FALLBACK = { "west_africa", "africa", "oceania", "indian", "americas", "pacific", "mediterranean", "atlantic", "east_africa_red_sea", "north_atlantic" }
-H.portraitUsed = {}
-for _, spec in {
-	{ "mediterranean", 4 }, { "mediterranean", 16 }, { "west_africa", 2 }, { "north_atlantic", 17 },
-	{ "north_atlantic", 15 }, { "north_atlantic", 1 }, { "north_atlantic", 16 }, { "mediterranean", 19 }, { "east_africa_red_sea", 5 },
-	{ "indian", 1 }, { "pacific", 15 }, { "americas", 3 }, { "mediterranean", 15 },
-	{ "faith_christian", 0 }, { "faith_christian", 16 }, { "faith_buddhist", 3 }, { "faith_buddhist", 17 }, { "faith_indian_ocean", 3 }, { "faith_indian_ocean", 4 },
-} do
-	H.portraitUsed[spec[1] .. ":" .. spec[2]] = true
-end
--- 나라의 시트 목록(+ 예비 시트)에서 아직 아무도 안 쓴 칸 하나를 집는다. 집은 칸은 바로 사용 처리된다.
-function H.freeCell(nid, from, to)
-	local lists = { H.NATION_SHEET[nid] or {}, SHEET_FALLBACK }
-	for _, list in lists do
-		for _, sheet in list do
-			if AssetIds["Portraits/companions_" .. sheet] and PortraitSheetsN[sheet] then
-				for c = from, math.min(to, PortraitSheetsN[sheet] - 1) do
-					local key = sheet .. ":" .. c
-					if not H.portraitUsed[key] then
-						H.portraitUsed[key] = true
-						return sheet, c
-					end
-				end
-			end
-		end
-	end
-	return nil, nil
-end
-local NATION_LIST = { "england", "netherlands", "france", "spain", "portugal", "denmark", "sweden", "venice", "ottoman", "swahili", "malabar", "china", "japan", "korea", "new_spain" }
-for _, nid in NATION_LIST do
-	local sheet, cell = H.freeCell(nid, 0, 14)
-	if sheet then
-		COMPANION_PORTRAIT["n_" .. nid] = { atlas = "companions_" .. sheet, offset = Vector2.new(cell % 5 * 256, math.floor(cell / 5) * 336) }
-	end
-end
--- 주인공 후보 6칸: 남성풍 윗줄 4칸 + 여성풍 아랫줄 2칸 (동료가 쓰는 칸은 빼고, 한 번 고른 칸은 다른 국가 후보와도 겹치지 않는다)
-H.captainChoices = {}
-for _, nid in NATION_LIST do
-	local out = {}
-	for i = 1, 6 do
-		local sheet, c
-		if i <= 4 then
-			sheet, c = H.freeCell(nid, 0, 14)
-		else
-			sheet, c = H.freeCell(nid, 15, 19)
-		end
-		if not sheet and i > 4 then sheet, c = H.freeCell(nid, 0, 14) end
-		if sheet then table.insert(out, "cp:" .. sheet .. ":" .. c) end
-	end
-	H.captainChoices[nid] = out
-end
--- [개별 동료 초상] 등록된 원본만 기존 배정표에 연결한다.
-for key in AssetIds do
+for key, assetId in AssetIds do
 	local id = string.match(key, "^Portraits/comp_([%w_]+)$")
-	if id then
+	if id and type(assetId) == "number" and assetId > 0 then
 		COMPANION_PORTRAIT[id] = { atlas = "comp_" .. id, offset = Vector2.zero, size = Vector2.zero }
 	end
 end
@@ -2188,53 +2102,28 @@ local PORTRAIT_GROUP = {
 	["교역소"] = "merchant", ["항만청"] = "harbor", ["조선소"] = "yard",
 	["주점"] = "tavern", ["학자의 서재"] = "scholar", ["외교"] = "harbor", -- 외교관: 관리 초상
 }
--- 국가별 주인공 9명은 3x3 시트의 서로 다른 실제 인물 사진/원화를 사용한다.
--- 이 시트를 기존 초상화 컴포넌트에서 공유하므로 새 UI 구조는 필요 없다.
--- [초상] 메서드 외부에서는 쓰지 않는 데이터의 지역변수 수명 제한.
-do
-local HERO_ATLAS = AssetIds["Portraits/heroes"]
-local HERO_SIZE = Vector2.new(256, 336)
--- 제작 원화와 직업·문화권이 맞는 주인공부터 새 초상화로 교체한다.
--- 외형이 안 맞는 국가 주인공은 기존에 등록된 고유 초상화를 보존한다.
-local HERO_PERIOD_ATLAS = AssetIds["Portraits/heroes_period"]
-local HERO_NEW_ATLAS = HERO_PERIOD_ATLAS -- 흑백 스케치 시트(heroes_new)는 쓰지 않는다
-local HERO_NEW_SIZE = Vector2.new(256, 336)
-local HERO_NEW_TILE = {
-	england = Vector2.new(0, 0), -- 엘리너: 해류 관측 학자
-	netherlands = Vector2.new(256, 336), -- 얀: 젊은 상사 설립자
-	france = Vector2.new(256, 672), -- 마리온: 몰락 귀족 가문
-	swahili = Vector2.new(0, 672), -- 아민: 잔지바르 선장
-	new_spain = Vector2.new(512, 672), -- 디에고: 광산 마을 출신
-}
-local HERO_TILE = {
-	england = Vector2.new(0, 0), -- 엘리너 렌
-	netherlands = Vector2.new(256, 0), -- 얀 데 흐로트
-	france = Vector2.new(512, 0), -- 마리온 델라크루아
-	ottoman = Vector2.new(0, 336), -- 레일라 하미디
-	swahili = Vector2.new(256, 336), -- 아민 살림
-	malabar = Vector2.new(512, 336), -- 라마 나이르
-	japan = Vector2.new(0, 672), -- 사쿠라이 하루카
-	new_spain = Vector2.new(256, 672), -- 디에고 모랄레스
-	portugal = Vector2.new(512, 672), -- 이네스 카브랄
-}
--- 연도와 항구에 맞는 승인·등록 초상을 고른다.
-function H.heroPortraitAsset(nationId)
-	local own = nationId and AssetIds["Portraits/hero_" .. nationId]
-	if own then return own, Vector2.zero, Vector2.zero end
-	local year = if view and view.player and not newGameMode then view.player.year else chosenYear
-	local atlas = if year and year >= 1700 then AssetIds["Portraits/heroes_color"]
-		elseif year and year < 1600 then AssetIds["Portraits/heroes_1517"] else nil
-	local tile = HERO_TILE[nationId]
-	if atlas and tile then
-		return atlas, tile, HERO_SIZE
+-- 화가가 공개한 개별 원화만 쓴다. 같은 국가의 서로 다른 6장이 있어야 선택을 연다.
+function H.captainPortraitChoices(nationId)
+	if not nationId or not PortData.Nations[nationId] then return {} end
+	local choices, distinct = {}, {}
+	for index = 1, 6 do
+		local key = string.format("%02d", index)
+		local id = AssetIds["Portraits/hero_" .. nationId .. "_v2_" .. key]
+		if type(id) ~= "number" or id <= 0 or distinct[id] then return {} end
+		distinct[id] = true
+		choices[index] = "hv2:" .. nationId .. ":" .. key
 	end
-	local oldTile = if HERO_NEW_ATLAS then (if HERO_PERIOD_ATLAS then HERO_TILE else HERO_NEW_TILE)[nationId] else nil
-	if oldTile then
-		return HERO_NEW_ATLAS, oldTile, HERO_NEW_SIZE
-	end
-	-- 색 있는 시트에 없는 나라는 흑백 시트(heroes)로 대신하지 않고 비워 둔다(호출하는 쪽이 모델·다른 초상을 쓴다).
-	return nil, nil, nil
+	return choices
 end
+
+function H.heroPortraitAsset(nationId)
+	local captain = view and view.captain
+	local value = captain and captain.portrait
+	if newGameMode or type(value) ~= "string" then return nil end
+	for _, choice in H.captainPortraitChoices(nationId) do
+		if choice == value and H.capPortraitAsset then return H.capPortraitAsset(value) end
+	end
+	return nil
 end
 
 do
@@ -6862,7 +6751,7 @@ function playStory(ev)
 	-- 동료 사연이면 그 동료의 그린 초상을 쓴다
 	local cid = ev.id and string.match(ev.id, "^(h_[%w_]+)_%d+$")
 	local cport = cid and COMPANION_PORTRAIT[cid]
-	if not cport and ev.regionalPortrait then -- 주점 소문 등: 그 항구 지역 사람 얼굴
+	if not cport and not cid and ev.regionalPortrait then -- 주점 소문 등: 그 항구 지역 사람 얼굴
 		cport = ev.regionalPortrait
 	end
 	if not narration and cport then
@@ -6886,6 +6775,7 @@ function playStory(ev)
 	-- 흑백 스케치 시트(npcs_new·characters·merchant)는 쓰지 않는다. 색이 있는 시설 초상만 쓰고, 없으면 아래 3D 인물 모델로 대신한다.
 	-- 지역(인종·문화권)에 맞는 현재 항구 사람 얼굴을 먼저 쓰고, 없을 때만 공용 시설 초상을 쓴다.
 	local regId, regOffset, regSize
+	if cid and not cport then tile = nil end
 	if tile and not cport then
 		local curPort = ev.portId or (view and view.player and view.player.portId)
 		regId, regOffset, regSize = H.facilityPortraitAsset(curPort, tile)
@@ -17820,17 +17710,9 @@ do
 		local key = tostring(talk.key or "")
 		local kind, id = string.match(key, "^(%a+):(.+)$")
 		if kind == "comp" then
-			local own = AssetIds["Portraits/comp_" .. id]
-			if own then return own end
-			local spec = COMPANION_PORTRAIT[id]
-			if spec and AssetIds["Portraits/" .. spec.atlas] then
-				local k = sheetK(spec.atlas)
-				return AssetIds["Portraits/" .. spec.atlas], spec.offset * k, (spec.size or Vector2.new(256, 336)) * k
-			end
-			if string.sub(id, 1, 2) == "h_" then
-				local hid, hoff, hsize = H.heroPortraitAsset(string.sub(id, 3))
-				if hid then return hid, hoff, hsize end
-			end
+			local own = COMPANION_PORTRAIT[id]
+			if own then return AssetIds["Portraits/" .. own.atlas] end
+			return nil
 		elseif kind == "keeper" then
 			local own = AssetIds["Portraits/npc_keeper_" .. id]
 			if own then return own end
@@ -17842,10 +17724,7 @@ do
 				return FACILITY_ATLAS, FACILITY_TILE[role] * k, Vector2.new(256, 336) * k
 			end
 		elseif kind == "hero" then
-			local own = AssetIds["Portraits/hero_" .. id]
-			if own then return own end
-			local hid, hoff, hsize = H.heroPortraitAsset(id)
-			if hid then return hid, hoff, hsize end
+			return H.heroPortraitAsset(id)
 		end
 		-- 정확한 화자 초상이 없을 때 상세 화면은 이름만 표시한다.
 		if exact then return nil end
@@ -26806,36 +26685,13 @@ end
 			end
 		end
 	end
-	-- value: "hero:국가" | "npc:항구:칸" → 이미지, 오프셋, 크기
+	-- 기존 저장 키는 보존하지만 예전 초상 이미지는 표시하지 않는다.
 	function H.capPortraitAsset(value)
-		if type(value) ~= "string" then
-			return nil
-		end
-		local sheet, idx = string.match(value, "^cp:([%w_]+):(%d+)$")
-		if sheet then
-			local atlas = AssetIds["Portraits/companions_" .. sheet]
-			local c = tonumber(idx)
-			if not atlas or not c then
-				return nil
-			end
-			-- 큰 시트는 로블록스가 1024 이하로 줄여 쓰므로 칸 좌표도 같은 비율로 줄인다
-			local k = sheetK("companions_" .. sheet)
-			return atlas, Vector2.new(c % 5 * 256 * k, math.floor(c / 5) * 336 * k), Vector2.new(256 * k, 336 * k)
-		end
-		local v2Nation, v2Index = string.match(value, "^hv2:([%w_]+):(0[1-6])$")
-		if v2Nation then
-			local id = AssetIds["Portraits/hero_" .. v2Nation .. "_v2_" .. v2Index]
-			if id then return id, Vector2.zero, Vector2.zero end
-			return H.heroPortraitAsset(v2Nation)
-		end
-		local nation = string.match(value, "^hero:([%w_]+)$")
-		if nation then
-			return H.heroPortraitAsset(nation)
-		end
-		local port, cell = string.match(value, "^npc:([%w_]+):(%d)$")
-		if port then
-			return H.npcCellAsset(port, tonumber(cell))
-		end
+		if type(value) ~= "string" then return nil end
+		local nation, index = string.match(value, "^hv2:([%w_]+):(0[1-6])$")
+		if not nation then return nil end
+		local id = AssetIds["Portraits/hero_" .. nation .. "_v2_" .. index]
+		if type(id) == "number" and id > 0 then return id, Vector2.zero, Vector2.zero end
 		return nil
 	end
 	local function portraitImg(parent, value, w, h, paper)
@@ -27546,37 +27402,10 @@ end
 	end
 
 	local function nationPortraits()
-		local out = {}
-		local nid = nil
 		for id, n in PortData.Nations do
-			if n.name == view.player.nation then
-				nid = id
-			end
+			if n.name == view.player.nation then return H.captainPortraitChoices(id) end
 		end
-		if nid then
-			local choices, distinct = {}, {}
-			for index = 1, 6 do
-				local key = string.format("%02d", index)
-				local artId = AssetIds["Portraits/hero_" .. nid .. "_v2_" .. key]
-				if type(artId) ~= "number" or artId <= 0 or distinct[artId] then break end
-				distinct[artId] = true
-				choices[#choices + 1] = "hv2:" .. nid .. ":" .. key
-			end
-			if #choices == 6 then return choices end
-		end
-		if nid and AssetIds["Portraits/hero_" .. nid] then
-			table.insert(out, "hero:" .. nid)
-		end
-		for _, v in H.captainChoices[nid or ""] or {} do
-			table.insert(out, v)
-		end
-		if #out == 0 then
-			for id in PortData.Nations do
-				table.insert(out, "hero:" .. id)
-			end
-			table.sort(out)
-		end
-		return out
+		return {}
 	end
 
 	-- 실제 첫 동료 ID별로 동기를 묘사한다. 지역 동료의 별도 의뢰는 도입에서 수락·해금하지 않는다.
@@ -27645,7 +27474,19 @@ end
 					return r and r.ok, r and r.message
 				end)
 		else
-			openDlg({ speaker = "떠돌이 화가", role = role, portraitRole = "scholar", music = "music_story_harbor", sting = "sfx_story_library", portraits = nationPortraits(), button = "이 얼굴로 그려 주세요",
+			local choices = nationPortraits()
+			if #choices == 0 then
+				openDlg({ speaker = "떠돌이 화가", role = role, music = "music_story_harbor",
+					text = "새 초상화는 아직 준비 중이에요. 지금은 항해를 계속하셔도 됩니다.",
+					button = "초상화 없이 계속" }, function()
+					local mine = dlg
+					local r = call("IntroPortrait", { deferPortrait = true })
+					if r and r.ok and dlg == mine then closeDlg() end
+					return r and r.ok, r and r.message
+				end)
+				return
+			end
+			openDlg({ speaker = "떠돌이 화가", role = role, music = "music_story_harbor", sting = "sfx_story_library", portraits = choices, button = "이 얼굴로 그려 주세요",
 				text = string.format("%s 선장님이시죠? 저는 항구를 떠돌며 항해자 화첩을 만들고 있어요. 바다로 나간 사람들의 얼굴을 남기면, 훗날 그들의 이야기가 사라지지 않거든요. 대가는 받지 않을게요. 어떤 모습으로 그려 드릴까요?", c.name or "선장") },
 				function(v)
 					local name = c.name or "선장"
