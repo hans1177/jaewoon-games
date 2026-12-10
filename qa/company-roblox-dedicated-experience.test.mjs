@@ -2213,7 +2213,10 @@ test('Mare resident gender garment variants require registered loaded models and
   assert.match(wearable,/if not candidate or not candidate:IsA\("Model"\) then return false end/);
   assert.match(wearable,/if count > 12 then return false end/);
   assert.match(wearable,/part\.Transparency < 0\.95 and part\.LocalTransparencyModifier < 0\.95 then visible = true/);
-  assert.match(wearable,/return visible/);
+  // [주민 착용] 기존 가시성 조건과 신규 경계·배율 조건을 모두 유지한다.
+  assert.match(wearable,/if not visible then return false end/);
+  assert.match(wearable,/local _, ext = candidate:GetBoundingBox\(\)\s*local scale = candidate:GetScale\(\)/);
+  assert.match(wearable,/return ext\.X >= 0\.01 and ext\.Y >= 0\.01 and ext\.Z >= 0\.01\s*and ext\.X < math\.huge and ext\.Y < math\.huge and ext\.Z < math\.huge\s*and scale > 0 and scale < math\.huge/);
   assert.ok(pose.includes('local common = string.gsub(assetName, "_female$", "")'));
   for(const slot of ['belt','cuff','boot'])assert.ok(pose.includes('local '+slot+' = npcOutfit and baseSlot == "outfit_'+slot+'"'));
   assert.ok(pose.includes('if AssetIds["People/" .. selected[1]] and residentWearableReady(loaded) then'));
@@ -2227,7 +2230,12 @@ test('Mare R15 faces use their native head front and stationary villagers greet 
   assert.match(pose,/if child ~= decal and child:IsA\("Decal"\) and child.Face == Enum.NormalId.Front then\s*child.Transparency = 1/);
   assert.match(pose,/decal\.Face = Enum\.NormalId\.Front/);
   assert.doesNotMatch(pose,/head\.CFrame:VectorToObjectSpace\(root\.CFrame\.LookVector\)/);
-  assert.match(pose,/pcall\(drawFace, headPart\)/);
+  // [입체 얼굴] 주민의 FaceControls가 있는 경우 원본 메시를 보존하고 평면 데칼을 추가하지 않는다.
+  assert.match(pose,/pcall\(drawFace, headPart, citizenCloth and headPart:FindFirstChildWhichIsA\("FaceControls", true\) ~= nil\)/);
+  const face = pose.split('local function drawFace(head, nativeFace)')[1];
+  assert.ok(face,'native and classic face selection required');
+  assert.match(face,/if nativeFace then\s*for _, child in head:GetChildren\(\) do\s*if child:IsA\("Decal"\) and child\.Face == Enum\.NormalId\.Front then\s*child\.Transparency = 1\s*end\s*end\s*head:SetAttribute\("NpcFaceMode", "native_dynamic"\)\s*return\s*end/);
+  assert.match(face,/decal\.Texture = "rbxasset:\/\/textures\/face\.png"[\s\S]*?head:SetAttribute\("NpcFaceMode", "classic_decal"\)/);
   assert.match(port,/local guestRoot = character and character:FindFirstChild\("HumanoidRootPart"\)/);
   assert.match(port,/elseif guestRoot then guestRoot\.Position elseif cam then cam\.CFrame\.Position else nil/);
   assert.match(port,/local nearGuest = flat\.Magnitude > 1 and flat\.Magnitude < 26/);
