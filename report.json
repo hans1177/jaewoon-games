@@ -3,276 +3,212 @@
  "log": [
   {
    "step": 1,
-   "capture": "c00_start",
-   "files": 1
-  },
-  {
-   "step": 2,
    "ctx": "Client",
-   "out": "QAAutoIntro on\ntext"
+   "out": "NEWGAME ok=true\ntext"
   },
   {
    "step": 3,
    "ctx": "Client",
-   "out": "INTRO_CENTER_QA_MONITOR_READY\ntext"
+   "out": "DEV Deck\ntext"
   },
   {
-   "step": 4,
-   "ctx": "Client",
-   "out": "MARE_TITLE_READY:TitleBackdrop:프랑스\ntext"
+   "step": 5,
+   "capture": "k0_deck",
+   "files": 1
   },
   {
    "step": 6,
-   "click": "title01",
-   "at": "596,92",
-   "out": "596,92 CLICK=프랑스\ntext",
-   "inputAction": {
-    "datamodel_type": "Client",
-    "actions": [
-     {
-      "action": "mouseButtonClick",
-      "mouse_button": "left",
-      "x": 596,
-      "y": 92
-     }
-    ]
-   },
-   "status": "DISPATCHED",
-   "mouseResponse": "Success text"
+   "ctx": "Client",
+   "out": "CHK deck view=1048x392 texts=152 issues=2 ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
   },
   {
-   "step": 8,
-   "capture": "t01",
-   "files": 1
+   "step": 7,
+   "ctx": "Client",
+   "out": "DEV Practice\ntext"
   },
   {
    "step": 9,
+   "capture": "k1_practice",
+   "files": 1
+  },
+  {
+   "step": 10,
    "ctx": "Client",
-   "out": "SCROLLED 설정\ntext"
+   "out": "CHK practice view=1048x392 texts=152 issues=2 ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
   },
   {
    "step": 11,
-   "click": "title02",
-   "at": "292,189",
-   "out": "292,189 CLICK=설정\ntext",
-   "inputAction": {
-    "datamodel_type": "Client",
-    "actions": [
-     {
-      "action": "mouseButtonClick",
-      "mouse_button": "left",
-      "x": 292,
-      "y": 189
-     }
-    ]
-   },
-   "status": "DISPATCHED",
-   "mouseResponse": "Success text"
+   "ctx": "Client",
+   "out": "DEVRESULT Practice false Players.Anyanguy1980.PlayerScripts.Client.Game:28296: attempt to index nil with 'practice'\ntext"
+  },
+  {
+   "step": 12,
+   "ctx": "Client",
+   "out": "ERR Client count=0\ntext"
   },
   {
    "step": 13,
-   "capture": "t02",
-   "files": 1
+   "ctx": "Server",
+   "out": "TAC_START ok=false\ntext"
   },
   {
    "step": 14,
    "ctx": "Client",
-   "out": "SCROLLED 음악 켜짐\ntext"
+   "out": "x\ntext"
   },
   {
    "step": 16,
-   "click": "title03",
-   "at": "756,189",
-   "out": "756,189 CLICK=음악 켜짐\ntext",
-   "inputAction": {
-    "datamodel_type": "Client",
-    "actions": [
-     {
-      "action": "mouseButtonClick",
-      "mouse_button": "left",
-      "x": 756,
-      "y": 189
-     }
-    ]
-   },
-   "status": "DISPATCHED",
-   "mouseResponse": "Success text"
+   "ctx": "Client",
+   "out": "DEV Tactics\ntext"
   },
   {
    "step": 18,
-   "capture": "intro_center_early",
+   "capture": "k2_tactics_hand",
    "files": 1
+  },
+  {
+   "step": 19,
+   "ctx": "Client",
+   "out": "CHK tactics view=1048x392 texts=152 issues=2 ; CUT[Label] box=24x20 text=36x15 ; OFF[눌러서 다음 >]\ntext"
   },
   {
    "step": 20,
-   "capture": "intro_center_next",
-   "files": 1
+   "ctx": "Client",
+   "out": "HAND none\ntext"
   },
   {
    "step": 22,
-   "capture": "intro_center_late",
-   "files": 1
-  },
-  {
-   "step": 24,
-   "capture": "t03",
-   "files": 1
-  },
-  {
-   "step": 25,
    "ctx": "Client",
-   "out": "INTRO_STUCK step=name reply=nil stale=nil trace=nil companions=0 name=true comp=true portrait=true\ntext"
-  }
- ],
- "errors": [
-  "step26:ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:1: INTRO_STAGE_COUNT_MISSING 0  | text"
- ],
- "stepFailures": [
+   "out": "ERR Client count=0\ntext"
+  },
   {
-   "step": 26,
-   "type": "luau",
-   "context": "Client",
-   "signature": "INTRO_STAGE_COUNT_MISSING",
-   "detail": "ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Tools.ExecuteLuauTool:101: sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Util.CommandExecution:54: AssistantCommand:1: INTRO_STAGE_COUNT_MISSING 0  | text",
-   "nextScreenshot": null,
-   "continuation": "ABORT_REQUIRED"
+   "step": 23,
+   "ctx": "Server",
+   "out": "ERR Server count=0\ntext"
   }
  ],
+ "errors": [],
+ "stepFailures": [],
  "stepTimings": [
   {
    "step": 0,
    "type": "wait",
-   "elapsedMs": 28005
+   "elapsedMs": 35012
   },
   {
    "step": 1,
-   "type": "capture",
-   "elapsedMs": 1484
+   "type": "luau",
+   "elapsedMs": 3288
   },
   {
    "step": 2,
-   "type": "luau",
-   "elapsedMs": 249
+   "type": "wait",
+   "elapsedMs": 4003
   },
   {
    "step": 3,
    "type": "luau",
-   "elapsedMs": 266
+   "elapsedMs": 435
   },
   {
    "step": 4,
-   "type": "luau",
-   "elapsedMs": 285
+   "type": "wait",
+   "elapsedMs": 3002
   },
   {
    "step": 5,
-   "type": "wait",
-   "elapsedMs": 407
+   "type": "capture",
+   "elapsedMs": 3078
   },
   {
    "step": 6,
-   "type": "click_from_luau",
-   "elapsedMs": 1109
+   "type": "luau",
+   "elapsedMs": 779
   },
   {
    "step": 7,
-   "type": "wait",
-   "elapsedMs": 2005
+   "type": "luau",
+   "elapsedMs": 934
   },
   {
    "step": 8,
-   "type": "capture",
-   "elapsedMs": 988
+   "type": "wait",
+   "elapsedMs": 9013
   },
   {
    "step": 9,
-   "type": "luau",
-   "elapsedMs": 304
+   "type": "capture",
+   "elapsedMs": 1720
   },
   {
    "step": 10,
-   "type": "wait",
-   "elapsedMs": 408
+   "type": "luau",
+   "elapsedMs": 58
   },
   {
    "step": 11,
-   "type": "click_from_luau",
-   "elapsedMs": 1194
+   "type": "luau",
+   "elapsedMs": 350
   },
   {
    "step": 12,
-   "type": "wait",
-   "elapsedMs": 2008
+   "type": "luau",
+   "elapsedMs": 345
   },
   {
    "step": 13,
-   "type": "capture",
-   "elapsedMs": 1316
+   "type": "luau",
+   "elapsedMs": 876
   },
   {
    "step": 14,
    "type": "luau",
-   "elapsedMs": 293
+   "elapsedMs": 1459
   },
   {
    "step": 15,
    "type": "wait",
-   "elapsedMs": 403
+   "elapsedMs": 3506
   },
   {
    "step": 16,
-   "type": "click_from_luau",
-   "elapsedMs": 1414
+   "type": "luau",
+   "elapsedMs": 221
   },
   {
    "step": 17,
    "type": "wait",
-   "elapsedMs": 1701
+   "elapsedMs": 3512
   },
   {
    "step": 18,
    "type": "capture",
-   "elapsedMs": 1938
+   "elapsedMs": 1764
   },
   {
    "step": 19,
-   "type": "wait",
-   "elapsedMs": 1812
+   "type": "luau",
+   "elapsedMs": 331
   },
   {
    "step": 20,
-   "type": "capture",
-   "elapsedMs": 1469
+   "type": "luau",
+   "elapsedMs": 1412
   },
   {
    "step": 21,
    "type": "wait",
-   "elapsedMs": 1804
+   "elapsedMs": 1503
   },
   {
    "step": 22,
-   "type": "capture",
-   "elapsedMs": 1415
+   "type": "luau",
+   "elapsedMs": 296
   },
   {
    "step": 23,
-   "type": "wait",
-   "elapsedMs": 3709
-  },
-  {
-   "step": 24,
-   "type": "capture",
-   "elapsedMs": 1846
-  },
-  {
-   "step": 25,
    "type": "luau",
-   "elapsedMs": 41070
-  },
-  {
-   "step": 26,
-   "type": "luau",
-   "elapsedMs": 1267
+   "elapsedMs": 284
   }
  ],
  "consoleCapture": {
@@ -282,174 +218,34 @@
   "errors": []
  },
  "summary": {
-  "plannedSteps": 1302,
-  "completedSteps": 27,
-  "plannedClicks": 12,
-  "successfulClicks": 3,
+  "plannedSteps": 24,
+  "completedSteps": 24,
+  "plannedClicks": 0,
+  "successfulClicks": 0,
   "skippedOptionalClicks": 0,
-  "plannedFrames": 184,
-  "capturedFrames": 7,
-  "abortedEarly": true
+  "plannedFrames": 3,
+  "capturedFrames": 3,
+  "abortedEarly": false
  },
- "visualSamples": [
-  {
-   "name": "c00_start",
-   "frame": {
-    "pass": true,
-    "frames": [
-     {
-      "bytes": 200371,
-      "width": 0,
-      "height": 0,
-      "pass": true
-     }
-    ]
-   },
-   "scene": {
-    "camera": true,
-    "sky": false,
-    "departing": false,
-    "atmosphere": false,
-    "brightness": 1,
-    "voyageScene": false,
-    "voyageHud": false
-   }
-  },
-  {
-   "name": "t01",
-   "frame": {
-    "pass": true,
-    "frames": [
-     {
-      "bytes": 198325,
-      "width": 0,
-      "height": 0,
-      "pass": true
-     }
-    ]
-   },
-   "interaction": "프랑스"
-  },
-  {
-   "name": "t02",
-   "frame": {
-    "pass": true,
-    "frames": [
-     {
-      "bytes": 152207,
-      "width": 0,
-      "height": 0,
-      "pass": true
-     }
-    ]
-   },
-   "interaction": "설정"
-  },
-  {
-   "name": "intro_center_early",
-   "frame": {
-    "pass": true,
-    "frames": [
-     {
-      "bytes": 204392,
-      "width": 0,
-      "height": 0,
-      "pass": true
-     }
-    ]
-   },
-   "interaction": "음악 켜짐"
-  },
-  {
-   "name": "intro_center_next",
-   "frame": {
-    "pass": true,
-    "frames": [
-     {
-      "bytes": 204392,
-      "width": 0,
-      "height": 0,
-      "pass": true
-     }
-    ]
-   },
-   "interaction": "음악 켜짐"
-  },
-  {
-   "name": "intro_center_late",
-   "frame": {
-    "pass": true,
-    "frames": [
-     {
-      "bytes": 204392,
-      "width": 0,
-      "height": 0,
-      "pass": true
-     }
-    ]
-   },
-   "interaction": "음악 켜짐"
-  },
-  {
-   "name": "t03",
-   "frame": {
-    "pass": true,
-    "frames": [
-     {
-      "bytes": 204392,
-      "width": 0,
-      "height": 0,
-      "pass": true
-     }
-    ]
-   },
-   "interaction": "음악 켜짐"
-  }
+ "assetDemandObservations": [
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_bakery",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_market_stalls",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_school",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_temple",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_bld_warehouse",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_house_1",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_house_2",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_plaza_center",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_stall_silk",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_street_lamp",
+  "[QA] ASSET_SOURCE_DEMAND Town/istanbul_workshop_silk",
+  "[QA] PORT_ASSET_IMPORT_OBSERVED port=istanbul level=3 unique=139 sceneryExpected=5 sceneryFailed=0 missingLandmark=istanbul_landmark_base"
  ],
- "abortDiagnostics": {
-  "step": 26,
-  "type": "luau",
-  "elapsedMs": 383,
-  "context": "Client",
-  "lastScreenshot": "t03",
-  "lastClick": "title03",
-  "probes": {
-   "Client": {
-    "reachable": true,
-    "output": "STUDIO_CONTEXT_CLIENT\ntext"
-   },
-   "Server": {
-    "reachable": true,
-    "output": "STUDIO_CONTEXT_SERVER\ntext"
-   }
-  },
-  "transportUnavailable": false
- },
- "assetDemandObservations": [],
- "visualEvidence": {
-  "framesChecked": 7,
-  "framesWithInvalidSize": 0,
-  "voyageSceneObserved": false,
-  "departureObserved": false,
-  "voyageDiagnostics": [],
-  "graphicalQuality": "REVIEW_CAPTURED_FRAMES"
- },
  "compositeErrors": {
-  "groups": [
-   {
-    "signature": "INTRO_STAGE_COUNT_MISSING",
-    "count": 1,
-    "steps": [
-     26
-    ],
-    "screenshots": [],
-    "screenshotFiles": [],
-    "recoveries": []
-   }
-  ],
-  "failedSteps": 1,
+  "groups": [],
+  "failedSteps": 0,
   "continuedFailures": 0,
-  "remainingSteps": 1275,
+  "remainingSteps": 0,
   "consoleErrors": [],
   "otherErrors": []
  }
