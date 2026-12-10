@@ -20,7 +20,10 @@ if [[ -n "$scope_file" && -s "$scope_file" ]]; then
     case "$changed" in
       roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Pose.luau|roblox-games/mare-essentia/src/ReplicatedStorage/Shared/PortScene.luau|roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau|roblox-games/mare-essentia/src/ReplicatedStorage/Shared/NavalBattle.luau|roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau)
         scene_changed=1;;
-      qa/mare-essentia-datastore-name.test.mjs|qa/mare-flow-story-menu.test.mjs|qa/company-roblox-dedicated-experience.test.mjs|roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json) ;;
+      # 기존 촬영 명령만 수정된 경우에도 장면 검사 경로에서 구문 및 관련 회귀를 실행한다.
+      roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json|roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-holes.json)
+        scene_changed=1;;
+      qa/mare-essentia-datastore-name.test.mjs|qa/mare-flow-story-menu.test.mjs|qa/company-roblox-dedicated-experience.test.mjs) ;;
       *) scope_safe=0; break;;
     esac
   done < "$scope_file"
