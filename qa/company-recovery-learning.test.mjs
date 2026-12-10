@@ -1293,7 +1293,7 @@ test('Studio QA failure uses exact source evidence and canonical source intake b
   assert.equal(timeout.queue.tasks[0].failureSignature,'STUDIO_MCP_TOOL_TIMEOUT');
   assert.deepEqual(timeout.queue.tasks[0].responsibleFiles,['.github/workflows/devloop-studio.yml']);
   // [실제 Studio 0장 캡처] 검사 실패 원인을 일반 워크플로 오류로 잃어버리지 않는다.
-  for(const failureSignature of ['STUDIO_SCREENSHOTS_INCOMPLETE','STUDIO_SCREENSHOT_INVALID_IMAGE']){
+  for(const failureSignature of ['STUDIO_SCREENSHOTS_INCOMPLETE','STUDIO_SCREENSHOT_INVALID_IMAGE','STUDIO_GRAPHICS_DEVICE_LOST']){
     const missingFrames=escalateDeploymentFailure({event:{workflow_run:run},catalogInput:{games:[]},
       jobsInput:{...jobs,studioMarkers:['STUDIO_QA_GAME_ID=mare-essentia',
         'STUDIO_QA_FAILURE_STAGE=STUDIO_EXECUTION',
@@ -1332,6 +1332,12 @@ test('Studio QA evidence feeds the existing recovery queue and preserves reports
   assert.match(studio,/\.Extension -in @\('\.log','\.txt'\)/);
   assert.doesNotMatch(studio,/Remove-Item .*Roblox\\Versions|Remove-Item .*SavedPlaces/);
   assert.match(studio,/STUDIO_MCP_TRANSPORT_RETRY=FRESH_OFFICIAL_STUDIO_SESSION_ONCE/);
+  assert.match(studio,/STUDIO_GRAPHICS_RETRY=OPENGL_SAME_SCENARIO_ONCE/);
+  assert.match(studio,/CreationTimeUtc -ge \$attemptStart/);
+  assert.match(studio,/\$knownLogs -notcontains \$_\.FullName/);
+  assert.match(studio,/STUDIO_GRAPHICS_SETTINGS_RESTORED=YES/);
+  assert.match(studio,/\$qaSignature = 'STUDIO_GRAPHICS_DEVICE_LOST'/);
+  assert.match(studio,/if \(-not \$rpcStalled -and -not \$graphicsRetry\) \{ break \}/);
   assert.match(studio,/for \(\$studioAttempt = 1; \$studioAttempt -le 2; \$studioAttempt\+\+\)/);
   assert.match(studio,/if \(\$studioAttempt -ge 2\) \{ break \}/);
   assert.match(studio,/\$rpcStalled = \$attemptErrors.Count -gt 0 -and/);
