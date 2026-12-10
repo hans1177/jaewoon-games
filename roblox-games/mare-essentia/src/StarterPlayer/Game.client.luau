@@ -19766,10 +19766,10 @@ function RENDERERS.encyclopedia()
 			render()
 		end
 		add(function()
-			local leather = Color3.fromRGB(58, 34, 25)
-			local parchment = Color3.fromRGB(246, 233, 204)
-			local gold = Color3.fromRGB(184, 142, 77)
-			local ink = Color3.fromRGB(48, 33, 24)
+			local paperColor = Color3.fromRGB(245, 241, 233)
+			local parchment = Color3.fromRGB(249, 246, 239)
+			local gold = Color3.fromRGB(202, 181, 151)
+			local ink = Color3.fromRGB(37, 48, 67)
 			local saved = H.encyclopediaBookmarkId and byId[H.encyclopediaBookmarkId]
 			local columns = if content.AbsoluteSize.X >= 310 then 2 else 1
 			local fields = {
@@ -19781,18 +19781,18 @@ function RENDERERS.encyclopedia()
 			local visible = {}
 			for _, field in fields do if known[field[1]] then table.insert(visible, field) end end
 			local rows = math.ceil(#visible / columns)
-			local cover = mkBox(content, UDim2.new(), UDim2.new(1, -8, 0, 205 + rows * 66 + (if saved then 54 else 0)), leather)
+			local cover = mkBox(content, UDim2.new(), UDim2.new(1, -8, 0, 205 + rows * 66 + (if saved then 54 else 0)), paperColor)
 			cover.Name = "EncyclopediaCover"
 			corner(cover, 9)
 			local border = Instance.new("UIStroke")
 			border.Color = gold
 			border.Thickness = 2
 			border.Parent = cover
-			local head = mkLabel(cover, "세계 지식 목차", 23, parchment, true)
+			local head = mkLabel(cover, "세계 지식 목차", 23, ink, true)
 			head.AutomaticSize = Enum.AutomaticSize.None
 			head.Position = UDim2.fromOffset(14, 10)
 			head.Size = UDim2.new(1, -28, 0, 34)
-			local count = mkLabel(cover, string.format("발견 %d / %d", knowledgeFound, knowledgeTotal), 13, parchment, false)
+			local count = mkLabel(cover, string.format("발견 %d / %d", knowledgeFound, knowledgeTotal), 13, ink, false)
 			count.AutomaticSize = Enum.AutomaticSize.None
 			count.Position = UDim2.fromOffset(14, 49)
 			count.Size = UDim2.new(1, -28, 0, 20)
@@ -19806,7 +19806,7 @@ function RENDERERS.encyclopedia()
 			search.TextSize, search.Font = 15, Enum.Font.Gotham
 			search.TextXAlignment = Enum.TextXAlignment.Left
 			search.ClearTextOnFocus = false
-			search.BackgroundColor3 = Color3.fromRGB(255, 246, 227)
+			search.BackgroundColor3 = Color3.fromRGB(253, 251, 246)
 			search.BorderSizePixel = 0
 			search.Position, search.Size = UDim2.fromOffset(8, 8), UDim2.new(1, -90, 0, 46)
 			search.Parent = paper
@@ -19825,22 +19825,23 @@ function RENDERERS.encyclopedia()
 			for i, field in visible do
 				local id, name, cell = field[1], field[2], field[3]
 				local col, row = (i - 1) % columns, math.floor((i - 1) / columns)
-				local tab = mkButton(paper, name, COLORS.leather, UDim2.new(1 / columns, -12, 0, 56),
+				local tab = mkButton(paper, name, COLORS.paper, UDim2.new(1 / columns, -12, 0, 56),
 					function() turn(id, "", nil, false) end, true)
 				tab.Name = "EncyclopediaCoverField_" .. id
 				tab.Position = UDim2.new(col / columns, 8, 0, 67 + row * 66)
 				local caption = Instance.new("TextLabel")
 				caption.BackgroundTransparency = 1
-				caption.Text, caption.TextColor3, caption.Font, caption.TextSize = name, parchment, Enum.Font.GothamBold, 16
+				caption.Text, caption.TextColor3, caption.Font, caption.TextSize = name, ink, Enum.Font.GothamBold, 16
 				caption.TextXAlignment = Enum.TextXAlignment.Left
 				local left = if sheet then 52 else 11
 				caption.Position, caption.Size = UDim2.fromOffset(left, 0), UDim2.new(1, -left - 4, 1, 0)
 				caption.ZIndex = tab.ZIndex + 3
 				caption.Parent = tab
 				for _, child in tab:GetChildren() do
-					if child:IsA("TextLabel") and child ~= caption then child.Visible = false end
+					if (child:IsA("TextLabel") and child ~= caption) or child:IsA("UIGradient") or child:IsA("UIStroke") then child:Destroy() end
 				end
 				tab.TextTransparency = 1
+				tab.BackgroundColor3 = Color3.fromRGB(245, 241, 233)
 				if sheet then
 					local icon = Instance.new("ImageLabel")
 					icon.Name = "EncyclopediaFieldMedallion"
@@ -19853,11 +19854,11 @@ function RENDERERS.encyclopedia()
 					icon.Parent = tab
 				end
 			end
-			local allFields = mkButton(paper, "모든 분야 보기", COLORS.gold, UDim2.new(1, -16, 0, 46),
+			local allFields = mkButton(paper, "모든 분야 보기", COLORS.paper, UDim2.new(1, -16, 0, 46),
 				function() turn("all", "", nil, true) end, true)
 			allFields.Position = UDim2.fromOffset(8, 67 + rows * 66)
 			if saved then
-				local bookmark = mkButton(paper, "책갈피 · " .. saved.name, COLORS.leather, UDim2.new(1, -16, 0, 46),
+				local bookmark = mkButton(paper, "책갈피 · " .. saved.name, COLORS.paper, UDim2.new(1, -16, 0, 46),
 					function() turn("all", "", saved.id, false) end, true)
 				bookmark.Position = UDim2.fromOffset(8, 121 + rows * 66)
 			end
