@@ -602,7 +602,7 @@
     "CardArt/af_25": "8c11571e1d9d28c2dcc6f38fb75dbe8f308afb288666696df224000a1e6dd7ac",
     "CardArt/af_26": "ec090f42836097009eaa72bb978fd1e4bdba9aceac0a2f062095007b05da8a5f",
     "CardArt/af_27": "27fe395a92b21dd3c214dfe960055baa0d96b1396e06290a3397086fc3a3e3db",
-    "CardArt/af_28": "0f3503160050f2b0471011b44e09b623512bea841a98933a6db86f8dc84721db",
+    "CardArt/af_28": "8e7cdbcf525e34095ab07b9d8c5b865532152d720b8a9d8148a57c401169656e",
     "CardArt/af_29": "66badf1b1fb1268fcac533d98d0feba8bb97228206a1a1231435d94603614825",
     "CardArt/af_30": "8f724cca57108f3a0117c6a5154fa370010abae2359674cf83056c8d0f63a7cc",
     "CardArt/eu_18": "52a6f4ecf35177c45f8755633e6aed9a0bfa528ecf22d68bbe2e238a1a790add",
@@ -1808,33 +1808,27 @@
       "noPartsOrSprites": true,
       "robloxSafety": true,
       "commercialRights": true
+    },
+    "CardArt/af_28": {
+      "sourceType": "IMAGE_GENERATION_MODEL",
+      "sourceFile": "assets/cardart/src/af_28-original.png",
+      "sourceSha256": "8e7cdbcf525e34095ab07b9d8c5b865532152d720b8a9d8148a57c401169656e",
+      "reviewer": "VIBE_AGENT_VISUAL_REVIEW",
+      "reviewedAt": "2026-11-28",
+      "license": "PROJECT_ORIGINAL_ART",
+      "subjectMatch": true,
+      "historicalContext": true,
+      "houseStyle": true,
+      "singleFinishedScene": true,
+      "noPartsOrSprites": true,
+      "robloxSafety": true,
+      "commercialRights": true,
+      "replacesSha256": "0f3503160050f2b0471011b44e09b623512bea841a98933a6db86f8dc84721db",
+      "replacesAssetId": "88567599792973"
     }
   },
   "_모델원화": "원화는 이미지 생성 모델로 제작한다. 바이브가 원본 한 장을 시각 검수한 뒤 modelOriginals[CardArt/카드번호]에 원본 경로·원본 SHA256·검수 날짜·검수 항목을 기록한다. PNG 파일과 approved 해시가 모두 일치할 때만 기존 업로더가 등록한다. SVG·파츠·모션 시트·미검수 원화 금지.",
   "dropboxPending": {
-    "CardArt/af_28": {
-      "bytes": 3101682,
-      "width": 1049,
-      "height": 1499,
-      "review": {
-        "sourceType": "IMAGE_GENERATION_MODEL",
-        "sourceFile": "assets/cardart/src/af_28-original.png",
-        "sourceSha256": "8e7cdbcf525e34095ab07b9d8c5b865532152d720b8a9d8148a57c401169656e",
-        "reviewer": "VIBE_AGENT_VISUAL_REVIEW",
-        "reviewedAt": "2026-11-28",
-        "license": "PROJECT_ORIGINAL_ART",
-        "subjectMatch": true,
-        "historicalContext": true,
-        "houseStyle": true,
-        "singleFinishedScene": true,
-        "noPartsOrSprites": true,
-        "robloxSafety": true,
-        "commercialRights": true,
-        "replacesSha256": "0f3503160050f2b0471011b44e09b623512bea841a98933a6db86f8dc84721db",
-        "replacesAssetId": "88567599792973"
-      },
-      "dropboxPath": "/Vibe2Transfer/inbox/CardArt/af_28.png"
-    },
     "CardArt/ea_37": {
       "dropboxPath": "/Vibe2Transfer/inbox/CardArt/ea_37.png",
       "bytes": 2762185,
