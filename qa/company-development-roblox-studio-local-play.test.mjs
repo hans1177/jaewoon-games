@@ -5233,7 +5233,11 @@ test('Studio freshness excludes only non-runtime intake and dashboard paths',()=
   assert.deepEqual(exclusions,[
     ':(exclude)roblox-games/mare-essentia/assets-wanted.json',
     ':(exclude)roblox-games/mare-essentia/assets/inbox-hold/',
-    ':(exclude)vibe-ladder-status.json'
+    ':(exclude)vibe-ladder-status.json',
+    ':(exclude)tools/devloop/merge_train.py',
+    ':(exclude).github/workflows/company-roblox-source-drift-sync.yml',
+    ':(exclude)qa/company-roblox-source-drift-sync.test.mjs',
+    ':(exclude)qa/vibe-brain.test.mjs'
   ]);
   assert.ok(source.includes('!/roblox-games/mare-essentia/assets/inbox-hold/'));
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'studio-freshness-'));
@@ -5247,6 +5251,14 @@ test('Studio freshness excludes only non-runtime intake and dashboard paths',()=
       ['roblox-games/mare-essentia/assets/inbox-hold/Town/model.glb',0],
       ['roblox-games/mare-essentia/assets/inbox-hold/Town/model.glb.license.json',0],
       ['vibe-ladder-status.json',0],
+      ['tools/devloop/merge_train.py',0],
+      ['.github/workflows/company-roblox-source-drift-sync.yml',0],
+      ['qa/company-roblox-source-drift-sync.test.mjs',0],
+      ['qa/vibe-brain.test.mjs',0],
+      ['tools/company-development-roblox-studio-local-play.mjs',1],
+      ['roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json',1],
+      ['company-learning/security-immune-system.json',1],
+      ['tools/company-roblox-source-drift-sync.mjs',1],
       ['roblox-games/mare-essentia/assets-registered.json',1],
       ['roblox-games/mare-essentia/approved-assets.json',1],
       ['roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau',1],
