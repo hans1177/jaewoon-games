@@ -4291,7 +4291,16 @@ test('항구 원경 절벽과 언덕은 원본 배율로 목표 폭을 맞추고
   const end=source.indexOf('-- 등불:',begin);
   assert.ok(begin>0&&end>begin,'기존 항구 모델 설치 책임 함수만 직접 수정');
   const importer=source.slice(begin,end);
-  assert.match(importer,/local distantBackdrop = not solid and desiredSize >= 80 and \(kind == "Terrain" or kind == "Castle"\)/);
+  assert.match(importer,/local distantBackdrop = not solid and \(desiredSize >= 80 and \(kind == "Terrain" or kind == "Castle"\)\s+or kind == "Terrain" and desiredSize >= 46 and \(asset == "cliff-cornerlarge-stone" or asset == "cliff-large-stone"\s+or asset == "cliff-cornerinnerlarge-rock" or asset == "cliff-diagonal-rock"\)\)/);
+  assert.match(source,/if highRelief and info\.portId == "istanbul" then 46 \+ \(i - 4\) \* 5\s+elseif highRelief and info\.portId == "busan" then 61 \+ \(i - 4\) \* 7/);
+  const isBackdrop=(solid,size,kind,asset)=>!solid&&(size>=80&&(kind==='Terrain'||kind==='Castle')||kind==='Terrain'&&size>=46&&['cliff-cornerlarge-stone','cliff-large-stone','cliff-cornerinnerlarge-rock','cliff-diagonal-rock'].includes(asset));
+  assert.equal(isBackdrop(false,46,'Terrain','cliff-cornerlarge-stone'),true);
+  assert.equal(isBackdrop(false,61,'Terrain','cliff-large-stone'),true);
+  assert.equal(isBackdrop(true,61,'Terrain','cliff-large-stone'),false);
+  assert.equal(isBackdrop(false,45,'Terrain','cliff-large-stone'),false);
+  assert.equal(isBackdrop(false,61,'Terrain','cliff-steps-rock'),false);
+  assert.equal(isBackdrop(false,61,'Town','cliff-large-stone'),false);
+  assert.equal(isBackdrop(false,80,'Castle','ground-hills'),true);
   assert.match(importer,/not isAnimal and not distantBackdrop and \(ratio < 0\.01 or ratio > 100\)/);
   assert.match(importer,/if isAnimal or distantBackdrop then m:GetScale\(\) \* ratio else ratio/);
   assert.match(importer,/distantBackdrop and kind == "Terrain" and string\.sub\(asset, 1, 6\) == "cliff-"/);
