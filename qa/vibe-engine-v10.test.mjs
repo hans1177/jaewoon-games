@@ -85,3 +85,20 @@ test('서로 다른 시설의 동일 화면은 촬영 성공이 아니다', () =
   assert.match(workflow,/captures\.some\(name => frameIntegrity\.find/);
   assert.match(workflow,/STUDIO_SCREENSHOT_DUPLICATE_SCENE/);
 });
+
+// [촬영 원본 보존] GitHub 응답이 비거나 실패해도 보관 단계가 예외로 중단되지 않는다.
+test('메인 조회 실패는 촬영 원본을 보존하며 최신 승인만 차단한다', () => {
+  const workflow = rd('.github/workflows/devloop-studio.yml');
+  const lookup = workflow.split('    $mainResponse = & gh api "repos/$env:GITHUB_REPOSITORY/branches/main"');
+  assert.equal(lookup.length, 3);
+  for (const block of lookup.slice(1)) {
+    assert.ok(block.indexOf('$mainLookupExit = $LASTEXITCODE') < block.indexOf('$null -ne $mainResponse'));
+    assert.ok(block.indexOf('$null -ne $mainResponse') < block.indexOf('([string]$mainResponse).Trim()'));
+    assert.ok(block.includes('if ($mainLookupExit -ne 0 -or $currentMain -cnotmatch'));
+  }
+  const archive = workflow.slice(workflow.indexOf("# [촬영 소스 증거]"));
+  assert.ok(archive.includes("$env:STUDIO_MAIN_FRESHNESS = 'UNVERIFIED'"));
+  assert.ok(archive.includes("$qaSignature = 'STUDIO_SOURCE_REVISION_' + $env:STUDIO_MAIN_FRESHNESS"));
+  assert.ok(archive.indexOf("STUDIO_MAIN_FRESHNESS=") < archive.indexOf("fs.writeFileSync(path.join(out, 'checks.json')"));
+  assert.ok(lookup[1].includes("throw 'STUDIO_MAIN_SHA_UNVERIFIED'"));
+});
