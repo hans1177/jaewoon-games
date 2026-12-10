@@ -13443,7 +13443,8 @@ function H.rewardCardImage(card)
 	local approved = require(Shared:WaitForChild("CardArt")).Art[cardId]
 	if approved then return approved.image end
 	-- 승인 대기 유럽 카드는 서버 이미지나 다른 화면의 원화로 우회하지 않는다.
-	if card.gainType == "combat" or string.match(cardId, "^eu_%d%d$") then return "" end
+	if string.match(cardId, "^eu_%d%d$") then return "" end
+	if card.gainType == "combat" then return "" end
 	if type(card.image) == "string" and card.image ~= "" then return card.image end
 	if type(card.stageArt) == "string" and AssetIds[card.stageArt] then return "rbxassetid://" .. tostring(AssetIds[card.stageArt]) end
 	return ""
