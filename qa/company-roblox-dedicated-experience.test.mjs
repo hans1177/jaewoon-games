@@ -2986,16 +2986,16 @@ test('Mare standalone card duel board respects four rendered rows, zoom and appr
   assert.match(source,/boardShade.Parent = boardWash/);
   assert.match(source,/handTray.Name = "NavalCardHandTray"/);
     // 카드 전용 화면·일반 해전의 좌표를 둘 다 유지하는지 검사한다.
-  assert.match(source,/handFrame.Position = if compactCards then UDim2.fromScale\(0\.018, 0\.709\) else UDim2.fromScale\(if opts\.cardOnly then 0\.025 else 0\.02, if opts\.cardOnly then 0\.769 else 0\.72\)/);
+  assert.match(source,/handFrame.Position = if compactCards then UDim2.fromScale\(0\.018, 0\.700\) else UDim2.fromScale\(if opts\.cardOnly then 0\.025 else 0\.02, if opts\.cardOnly then 0\.757 else 0\.72\)/);
   assert.match(source,/boardFrame.Position = if opts\.cardOnly then UDim2.fromScale\(0\.14, 0\.085\) else UDim2.fromScale\(0\.2, 0\.14\)/);
   assert.match(source,/boardFrame.Size = if opts\.cardOnly then UDim2.fromScale\(0\.64, if compactCards then 0\.605 else 0\.665\) else UDim2.fromScale\(0\.78, 0\.56\)/);
-  assert.ok(0.085 + 0.665 < 0.769 && 0.14 + 0.64 <= 1,'approved board leaves the hand area separate');
-  assert.match(source,/handFrame.Size = if compactCards then UDim2.fromScale\(0\.764, 0\.279\)/);
+  assert.ok(0.085 + 0.665 < 0.757 && 0.14 + 0.64 <= 1,'approved board leaves the hand area separate');
+  assert.match(source,/handFrame.Size = if compactCards then UDim2.fromScale\(0\.764, 0\.286\)/);
   assert.match(source,/b.Position = UDim2.new\(0\.8, 0, 0\.99, -\(if lower then touchHeight else 2 \* touchHeight \+ 4\)\)/);
-  assert.ok(0.085 + 0.605 < 0.709 && 0.709 + 0.279 <= 1 && 0.018 + 0.764 < 0.8,'compact hand, board and action rail remain separated');
+  assert.ok(0.085 + 0.605 < 0.700 && 0.700 + 0.286 <= 1 && 0.018 + 0.764 < 0.8,'compact hand, board and action rail remain separated');
   for (const h of [320,360,402,475]) {
     const touchHeight=Math.max(44,Math.floor(h*0.128));
-    const handHeight=h*0.279-10;
+    const handHeight=h*0.286-10;
     assert.ok(handHeight*0.7>=44 && touchHeight>=44,'compact card and action touch targets remain usable');
     assert.ok(h*0.99-2*touchHeight-4>=0 && h*0.99<=h,'action buttons remain inside safe screen');
   }
