@@ -3307,7 +3307,7 @@ do
 		ws.Color = COLORS.brown
 		ws.Thickness = 3
 		ws.Parent = win
-		local title = mkLabel(win, "저널", 26, COLORS.ink, true)
+		local title = mkLabel(win, "내 저널", 26, COLORS.ink, true)
 		title.AutomaticSize = Enum.AutomaticSize.None
 		title.Position = UDim2.fromOffset(16, 8)
 		title.Size = UDim2.new(1, -120, 0, 36)
@@ -3358,6 +3358,24 @@ do
 			if ratio then bar(card, ratio, color or COLORS.green).LayoutOrder = 3 end
 			card.Parent = body
 			return card
+		end
+		-- 퀘스트 확인과 소설 읽기를 스크롤 첫 화면에서 바로 고른다.
+		do
+			local strip = Instance.new("Frame")
+			strip.LayoutOrder = nxt()
+			strip.Size = UDim2.new(1, -8, 0, 48)
+			strip.BackgroundTransparency = 1
+			strip.Parent = body
+			local objectives = mkButton(strip, "진행 의뢰", COLORS.green, UDim2.new(0.5, -4, 1, 0), function()
+				close()
+				openTab("quest", nil, nil, "active")
+			end, true)
+			objectives.Position = UDim2.fromScale(0, 0)
+			local story = mkButton(strip, "이야기책", COLORS.brown, UDim2.new(0.5, -4, 1, 0), function()
+				close()
+				if H.openStoryBook then H.openStoryBook() end
+			end, true)
+			story.Position = UDim2.new(0.5, 4, 0, 0)
 		end
 		-- [첫 항해 목표] 기존 튜토리얼 단계와 실제 서버 진행 상태를 저널의 한 카드에서 확인한다.
 		head("첫 항해 목표")
@@ -3481,13 +3499,25 @@ do
 			goal("할 일이 없어요", "항구를 둘러보고 새 의뢰를 찾아보세요.", nil)
 		end
 		-- 2) 진행 목표
-		head("진행 목표")
+		head("진행 중인 의뢰 · 보상")
 		local q = view.tavernQ and view.tavernQ.active
 		if q then
 			goal("[주점 의뢰] " .. tostring(q.name), string.format("기한 %d일 남음", q.left or 0), nil)
 		end
 		for _, a in view.quests.active do
-			goal(a.name, string.format("%d / %d · 보상 %d코인", math.min(a.progress, a.amount), a.amount, a.rewardCoins), a.progress / math.max(1, a.amount), COLORS.blue)
+			local amount, progress = a.amount or 0, a.progress or 0
+			local reward = {}
+			if (a.rewardCoins or 0) > 0 then table.insert(reward, tostring(a.rewardCoins) .. "코인") end
+			if (a.rewardFame or 0) > 0 then table.insert(reward, "명성 " .. tostring(a.rewardFame)) end
+			local detail = tostring(a.summary or "") .. "\n진행 " .. tostring(math.min(progress, amount)) .. "/" .. tostring(amount)
+			if #reward > 0 then detail ..= "\n확정 보상 · " .. table.concat(reward, " · ") end
+			local card = goal(a.name, detail, if amount > 0 then progress / amount else nil, COLORS.blue)
+			local step = H.nextStep and H.nextStep(a.id)
+			if step then
+				local action = mkButton(card, if progress >= amount and amount > 0 then "수령 화면 보기" else "이 의뢰 이어가기",
+					COLORS.green, UDim2.new(1, 0, 0, 46), function() close(); H.goAdvice(step.tab, step) end, true)
+				action.LayoutOrder = 4
+			end
 		end
 		local shown = 0
 		for _, a in view.quests.available do
@@ -3505,14 +3535,6 @@ do
 		end
 		-- [교역소 프롤로그 이동] 서버의 원문을 변경하지 않고 저널 이야기 기록에 보존한다.
 		head("이야기 기록")
-		-- [소설처럼 읽기 · 2026-11-29 오너: "저널에서 퀘스트 줄거리를 소설처럼"] 끝낸 의뢰를 장별 이야기로 이어 읽는다.
-		do
-			local readBtn = mkButton(body, "📖 지금까지의 이야기 · 소설처럼 읽기", COLORS.brown, UDim2.new(1, -8, 0, 52), function()
-				close()
-				if H.openStoryBook then H.openStoryBook() end
-			end, true)
-			readBtn.LayoutOrder = nxt()
-		end
 		if view.prologue then
 			goal("프롤로그 · " .. tostring(view.prologue.title or "첫 항해"), tostring(view.prologue.text or ""), nil)
 		end
@@ -3707,8 +3729,8 @@ do
 		text.TextXAlignment = Enum.TextXAlignment.Left
 		text.TextYAlignment = Enum.TextYAlignment.Top
 		text.Font = Enum.Font.Gotham
-		text.TextSize = if narrow then 16 else 18
-		text.LineHeight = 1.35
+		text.TextSize = if narrow then 17 else 18
+		text.LineHeight = 1.45
 		text.TextColor3 = Color3.fromRGB(46, 34, 22)
 		text.Size = UDim2.new(1, 0, 0, 0)
 		text.AutomaticSize = Enum.AutomaticSize.Y
