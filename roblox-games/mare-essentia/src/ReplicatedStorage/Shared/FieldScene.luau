@@ -5241,6 +5241,21 @@ function FieldScene.start(opts)
 		precipAnchor.Transparency = 1
 		precipAnchor.CastShadow = false
 		precipAnchor.CanCollide, precipAnchor.CanTouch, precipAnchor.CanQuery = false, false, false
+		-- 야간 캐릭터 보조광: 기존 필드 앵커에만 붙이고 낮에는 끈다.
+		do
+			local mount = Instance.new("Attachment")
+			mount.Name = "FieldActorNightFillMount"
+			mount.Parent = precipAnchor
+			local fill = Instance.new("SpotLight")
+			fill.Name = "FieldActorNightFill"
+			fill.Face = Enum.NormalId.Front
+			fill.Angle = 108
+			fill.Range = if visualMobile then 34 else 46
+			fill.Color = Color3.fromRGB(218, 227, 244)
+			fill.Brightness, fill.Enabled, fill.Shadows = 0, false, false
+			fill.Parent = mount
+			lightSave.ActorNightFill = fill
+		end
 		local precip = Instance.new("ParticleEmitter")
 		precip.Name = "FieldPrecipitation"
 		precip.Texture = if snowy then "rbxasset://textures/particles/smoke_main.dds" else "rbxasset://textures/particles/sparkles_main.dds"
@@ -5365,6 +5380,9 @@ function FieldScene.start(opts)
 			-- [야간 식별] 실제 런던 근교 22시 촬영에서 인물의 몸체가 검게 뭉쳤다.
 			-- 기존 태양·날씨 흐름은 유지하고 낮으로 갈수록 보조광을 부드럽게 제거한다.
 			local nightFill = 1 - math.clamp(sun / 0.35, 0, 1)
+			if lightSave.ActorNightFill then
+				lightSave.ActorNightFill.Brightness = nightFill * (if weather == "소나기" then 0.90 else 1.08)
+			end
 			lighting.Brightness = (0.52 + 1.58 * sun + 0.28 * nightFill) * (if weather == "소나기" then 0.78 else 1)
 			lighting.FogEnd = math.max(105, biome.fogEnd * damp)
 			lighting.FogStart = math.min(120, lighting.FogEnd * 0.35)
@@ -7625,6 +7643,22 @@ function FieldScene.start(opts)
 		if cam and os.clock() < shakeUntil then
 			local k = (shakeUntil - os.clock()) / 0.25 * shakeAmp
 			cam.CFrame = cam.CFrame * CFrame.new(math.sin(os.clock() * 70) * 0.25 * k, math.sin(os.clock() * 83) * 0.25 * k, 0)
+		end
+		local fill = lightSave.ActorNightFill
+		if fill and fill.Parent then
+			local root = if cam and fill.Brightness > 0.01 and player.Character
+				then player.Character:FindFirstChild("HumanoidRootPart") else nil
+			if root and root:IsA("BasePart") then
+				local flat = cam.CFrame.ZVector * Vector3.new(1, 0, 1)
+				local back = if flat.Magnitude > 0.01 then flat.Unit else Vector3.zAxis
+				local side = Vector3.new(back.Z, 0, -back.X)
+				local center = root.Position + Vector3.new(0, 1.2, 0)
+				local origin = center + back * 9 + side * 2.5
+				fill.Parent.WorldCFrame = CFrame.lookAt(origin, center + Vector3.new(0, 0.35, 0))
+				fill.Enabled = true
+			else
+				fill.Enabled = false
+			end
 		end
 	end))
 
