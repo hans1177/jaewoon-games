@@ -12933,6 +12933,9 @@ function H.showCardDetail(card)
 	overlay.AutoButtonColor = false
 	overlay.ZIndex = 40
 	local layer = overlayGui("Overlay", 60)
+	-- Keep the detail card below Roblox controls and inside device safe areas.
+	layer.IgnoreGuiInset = false
+	layer.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 	overlay.Parent = layer
 	overlay.Destroying:Connect(function() task.defer(function() layer:Destroy() end) end)
 
@@ -12992,7 +12995,11 @@ function H.showCardDetail(card)
 	artRow.BackgroundTransparency = 1
 	local camera = workspace.CurrentCamera
 	local viewportHeight = if camera then camera.ViewportSize.Y else 600
-	local artH = math.clamp(math.floor(viewportHeight * 0.43), 140, 410)
+	local safeHeight = overlay.AbsoluteSize.Y
+	if safeHeight <= 0 then safeHeight = viewportHeight end
+	-- On compact landscape screens, leave space for the title, facts and fixed close button.
+	local artH = if game:GetService("UserInputService").TouchEnabled then math.clamp(math.floor(safeHeight * 0.34), 90, 340)
+		else math.clamp(math.floor(viewportHeight * 0.43), 140, 410)
 	artRow.Size = UDim2.new(1, -8, 0, artH)
 	artRow.Parent = body
 	local art = Instance.new("Frame")
