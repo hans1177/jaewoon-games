@@ -452,6 +452,36 @@ test('선박 후보: 전 함종 좌우 외판과 선수·선미의 법선 방향
  assert.match(r.stdout,/HULL_NORMAL_FIXTURES=72/);
 });
 
+test('선박 후보: 연속 밧줄 및 판재선은 내부 마개 없이 연결하고 승인 원본 경로는 유지', {skip: !hasNumpy}, () => {
+ const script=[
+  'import ast,math; from collections import Counter; from pathlib import Path; import numpy as np',
+  'tree=ast.parse(Path("tools/mare-essentia-ship-v5.py").read_text(encoding="utf-8"))',
+  'cls=next(n for n in tree.body if isinstance(n,ast.ClassDef) and n.name=="Builder")',
+  'cls.body=[n for n in cls.body if isinstance(n,ast.FunctionDef) and n.name=="path"]',
+  'ns={"np":np,"math":math}; exec(compile(ast.Module(body=[cls],type_ignores=[]),"path","exec"),ns)',
+  'for mobile in (False,True):',
+  ' for closed in (False,True):',
+  '  pts=np.array([[0.,0.,0.],[1.,0.,0.],[1.4,.7,.2],[.5,1.,.4],[0.,.5,0.]])',
+  '  if closed: pts=np.vstack((pts,pts[0]))',
+  '  b=ns["Builder"](); b.mobile=mobile; b.refit=None; old=[]; b.beam=lambda *args:old.append(args)',
+  '  b.path(pts,.05,"rope",8); assert len(old)==len(pts)-1',
+  '  b.refit=("basic",0); new=[]; b.add=lambda v,f,m:new.append((np.array(v),np.array(f),m))',
+  '  b.path(pts,.05,"rope",8); assert len(new)==1 and len(old)==len(pts)-1',
+  '  v,f,m=new[0]; n=len(pts)-int(closed); k=5 if mobile else 8',
+  '  assert m=="rope" and len(v)==n*k and len(f)==2*k*(n if closed else n-1)+(0 if closed else 2*(k-2))',
+  '  rings=v.reshape(n,k,3); center=pts[:n]',
+  '  assert np.allclose(rings.mean(axis=1),center) and np.allclose(np.linalg.norm(rings-center[:,None,:],axis=2),.05)',
+  '  tri=v[f]; assert np.all(np.linalg.norm(np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]),axis=1)>1e-8)',
+  '  directed=Counter((int(a),int(c)) for face in f for a,c in zip(face,np.roll(face,-1)))',
+  '  assert all(count==1 and directed[(c,a)]==1 for (a,c),count in directed.items())',
+  '  b.path(np.vstack((pts[:2],pts[1:])),.05,"rope",8); assert np.array_equal(new[1][0],v) and np.array_equal(new[1][1],f)',
+  'print("CONTINUOUS_PATH_FIXTURES=4")'
+ ].join('\n');
+ const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:10000});
+ assert.equal(r.status,0,r.stderr+r.stdout);
+ assert.match(r.stdout,/CONTINUOUS_PATH_FIXTURES=4/);
+});
+
 test('자체 헤어 6개 모발 색상·비금속 재질과 장식 7곳 보완 및 원본 보존', {skip: !hasNumpy || spawnSync('python3',['-c','import PIL']).status !== 0}, () => {
  const game='roblox-games/mare-essentia';
  const names=['hair_china_female','hair_china_male','hair_korea_female','hair_colonial_female','hair_nordic_female','hair_nordic_male'];
