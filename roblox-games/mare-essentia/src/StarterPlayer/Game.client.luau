@@ -19387,7 +19387,7 @@ do
 				end
 			end
 			if hero.Image == "" then
-				local missing = mkLabel(hero, "도판 미등록", 16, SOFTT, false)
+				local missing = mkLabel(hero, "이미지 준비 중", 16, SOFTT, false)
 				missing.Size = UDim2.fromScale(1, 1)
 				missing.AutomaticSize = Enum.AutomaticSize.None
 				missing.TextXAlignment = Enum.TextXAlignment.Center
@@ -19479,7 +19479,12 @@ do
 				elseif current.evidenceId == "unreviewed" then
 					para("개별 자료 검증 대기", 14, SOFTT, true)
 				end
-				if not article then para("상세 해설 원고 준비 중", 14, SOFTT, false) end
+				if article and article.catalogOnly then
+					local notes = {}
+					for _, fact in article.facts do table.insert(notes, fact[1] .. " · " .. fact[2]) end
+					if #notes > 0 then section("기록 정보", table.concat(notes, "\n")) end
+					para("기존 발견 기록 · 상세 해설 준비 중", 14, SOFTT, false)
+				elseif not article then para("상세 해설 원고 준비 중", 14, SOFTT, false) end
 				-- [부록] 긴 원고는 그대로 읽고 지도·연표·관련 도판은 필요할 때만 생성한다.
 				local appendix = Instance.new("TextButton")
 				appendix.Name = "EncyclopediaAppendix"
@@ -19592,6 +19597,12 @@ do
 					original.ScaleType = Enum.ScaleType.Fit
 					original.Active = false
 					original.Parent = b
+					if original.Image == "" then
+						local missing = mkLabel(original, "이미지 준비 중", 12, SOFTT, false)
+						missing.Size = UDim2.fromScale(1, 1)
+						missing.AutomaticSize = Enum.AutomaticSize.None
+						missing.TextXAlignment = Enum.TextXAlignment.Center
+					end
 					if card.id == current.id then
 						local edge = Instance.new("UIStroke")
 						edge.Name = "SelectedPlateGold"
@@ -19896,6 +19907,24 @@ function H.renderGoodsEncyclopedia(cx)
 			end },
 		}, 47) end)
 	end
+end
+
+function H.encyclopediaRecord(card, article)
+	if article or card.combatArt then return article end
+	-- Existing descriptions stay visible without inventing history or guessing a Wikipedia page.
+	local summary = card.description
+	if type(summary) ~= "string" or summary == "" then return nil end
+	local facts = {}
+	local function fact(label, value)
+		if type(value) == "string" and value ~= "" then table.insert(facts, { label, value }) end
+	end
+	fact("분류", card.kindName)
+	fact("관련 학문", card.discipline)
+	fact("지역", card.region)
+	fact("시대", card.era)
+	fact("근거", card.evidence)
+	fact("발견 경로", card.source)
+	return { summary = summary, facts = facts, catalogOnly = true }
 end
 
 function RENDERERS.encyclopedia()
@@ -20395,7 +20424,7 @@ function RENDERERS.encyclopedia()
 		detail = "해전 카드에서 수집한 물건·배·유물의 원화를 정리한 도판이야. 실제 역사 지식과 게임 카드 설정을 구분해 읽어 줘.",
 		tip = "내 카드 수집책에서 보유 중인 원화만 여기에 나타나.",
 	} else findField(current.field) or { name = tostring(current.field or "세계 지식"), color = { 122, 89, 48 } }
-	local article = articles[current.id]
+	local article = H.encyclopediaRecord(current, articles[current.id])
 	if H.dexClean ~= false then
 		local saved = H.encyclopediaBookmarkId and byId[H.encyclopediaBookmarkId]
 		if saved and saved.id ~= current.id then
@@ -20523,7 +20552,7 @@ function RENDERERS.encyclopedia()
 			if H.encySize then H.encySize(sheet, order, article); order += 1 end
 		end
 		line("Ⅰ. 개요", 19, true)
-		line(if article and article.summary then current.description .. "\n\n" .. article.summary else (current.description or "등록된 개요가 없어."), 17, false)
+		line(if article and article.catalogOnly then article.summary elseif article and article.summary then current.description .. "\n\n" .. article.summary else (current.description or "등록된 개요가 없어."), 17, false)
 		if article and article.looks and article.looks ~= "" then
 			line("생김새·구조", 19, true)
 			line(article.looks, 17, false)
