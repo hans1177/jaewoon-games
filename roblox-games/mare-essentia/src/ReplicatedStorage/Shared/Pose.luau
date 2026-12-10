@@ -137,6 +137,15 @@ end
 -- 주민 얼굴은 머리 메시의 원본 데칼을 사용한다.
 local function drawFace(head, nativeFace)
 	local residentFace = head:GetAttribute("MareResidentFaceLayer") == true
+	-- [실제 얼굴 가시성] 주민 복제 머리만 복원하며 카메라 미리보기와 전투 리그는 건드리지 않는다.
+	if residentFace then
+		if head:IsA("MeshPart") and head.MeshId == "" then error("RESIDENT_HEAD_MESH_EMPTY") end
+		head.Transparency = 0
+		head.LocalTransparencyModifier = 0
+	end
+	if nativeFace and not (head:IsA("MeshPart") and head.MeshId ~= "") then
+		error("RESIDENT_NATIVE_FACE_MESH_INVALID")
+	end
 	-- 입체 얼굴은 플랫폼 원본 메시와 맵을 유지한다. 고전 평면 데칼을 덧씌우지 않는다.
 	if nativeFace then
 		for _, child in head:GetChildren() do
@@ -614,7 +623,11 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	local headPart = model:FindFirstChild("Head")
 	if headPart and headPart:IsA("BasePart") and not parent:IsA("WorldModel") then
 		if citizenCloth and not outfit.companion then headPart:SetAttribute("MareResidentFaceLayer", true) end
-		pcall(drawFace, headPart, citizenCloth and headPart:FindFirstChildWhichIsA("FaceControls", true) ~= nil)
+		local faceOk = pcall(drawFace, headPart, citizenCloth and headPart:FindFirstChildWhichIsA("FaceControls", true) ~= nil)
+		if not faceOk then
+			-- 실패한 얼굴을 정상 표현으로 기록하지 않는다. 기존 모델·관절·저장은 보존한다.
+			headPart:SetAttribute("NpcFaceMode", "face_repair_required")
+		end
 	end
 	humanoid.AutoRotate = false
 	humanoid.WalkSpeed = 0
