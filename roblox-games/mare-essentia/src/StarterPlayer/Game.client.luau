@@ -14986,7 +14986,7 @@ do
 				localStoryOffer = q
 			end
 			if q.starterGiver and (not starterOffer or core[q.id]) then starterOffer = q end
-			if starterOffer and core[starterOffer.id] then break end
+			if starterOffer and core[starterOffer.id] and localStoryOffer then break end
 		end
 		if not questId and captain and not H.tutorialHidden and (captain.step ~= "done" or (not sailed and not starterOffer and not hasStarter and not localStoryOffer and #active == 0)) then
 			if captain.step == "name" then return { text = "상인 길드 서기에게 이름 올리기", why = "선장 등록을 해야 교역을 할 수 있어", tab = "trade" } end
