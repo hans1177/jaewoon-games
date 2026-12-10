@@ -3181,6 +3181,11 @@ test('R15 주민 얼굴은 고전 데칼과 입체 원본을 각각 보존하고
   const generated=source.slice(source.indexOf("function Pose.createR15("),source.indexOf("local headPart = model:FindFirstChild"));
   assert.match(generated,/if citizenCloth and not parent:IsA\("WorldModel"\) and descendant:IsA\("MeshPart"\)\s+and not descendant:FindFirstChildWhichIsA\("FaceControls", true\) then\s+descendant.TextureID = ""\s+end\s+descendant.Color = skin/);
   // 기존 흰 얼굴 방지 기준은 평면 분기에 그대로 적용하고 입체 머리는 원본 맵과 단일 표현을 강제한다.
+  // 실제 주민 머리의 표시 상태와 입체 메시 유효성을 먼저 확인한다.
+  assert.match(face,/if residentFace then\s+if head:IsA\("MeshPart"\) and head.MeshId == "" then error\("RESIDENT_HEAD_MESH_EMPTY"\) end\s+head.Transparency = 0\s+head.LocalTransparencyModifier = 0\s+end/);
+  assert.match(face,/if nativeFace and not \(head:IsA\("MeshPart"\) and head.MeshId ~= ""\) then\s+error\("RESIDENT_NATIVE_FACE_MESH_INVALID"\)\s+end/);
+  assert.ok(face.indexOf('RESIDENT_NATIVE_FACE_MESH_INVALID') < face.indexOf('if nativeFace then'));
+  assert.match(source,/local faceOk = pcall\(drawFace,[^\n]+\)\s+if not faceOk then[\s\S]*?headPart:SetAttribute\("NpcFaceMode", "face_repair_required"\)/);
   const dynamicStart=face.indexOf('if nativeFace then');
   const classicStart=face.indexOf('local decal = nil');
   assert.ok(dynamicStart>=0 && classicStart>dynamicStart);
