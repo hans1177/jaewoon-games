@@ -313,6 +313,9 @@ return function(D, S)
 		return D.Quests.Story(quest, good and good.name, port and port.name)
 	end
 
+	-- 실제 관련 행동이 확인되지 않는 의뢰는 무작위 전투 카드도 지급하지 않는다.
+	local STORY_NO_UNRELATED_CARD = { q_field_americas_5 = true, q_war_indian = true, intro_card_3 = true }
+
 	local function payout(state: any, quest: any, label: string, msgs: {string})
 		state.quests.active[quest.id] = nil
 		state.quests.done[quest.id] = true
@@ -406,8 +409,11 @@ return function(D, S)
 			if newlyGranted then receipt.permit = { name = port and port.name or quest.rewardPermit } end
 			table.insert(msgs, string.format("📜 %s 길드 허가증을 받았다! 이제 특산품·명품을 살 수 있어요", port and port.name or quest.rewardPermit))
 		end
-		S.Cardbook.reward(state, "quest", msgs, nil, nil, quest.id)
-		local cardId = state.cardbook and state.cardbook.lastGranted
+		local cardId
+		if not STORY_NO_UNRELATED_CARD[quest.id] then
+			S.Cardbook.reward(state, "quest", msgs, nil, nil, quest.id)
+			cardId = state.cardbook and state.cardbook.lastGranted
+		end
 		local card = cardId and D.CardBook.def(cardId)
 		if card then receipt.card = { id = cardId, name = card.name } end
 		-- 어려운 기술 퀘스트(연속 퀘스트·지식 이해)를 해내면 역사가 앞당겨진다

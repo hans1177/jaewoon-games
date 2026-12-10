@@ -165,7 +165,7 @@ test('서재 백과 책 판면·모바일 넘기기·시설 내 교역 평균가
   assert.match(source,/if currentTab == "trade" then\s*if not mainInner:FindFirstChild\("FacilityDetail"\) then H\.tradeHall\(\) end/);
   assert.match(source,/elseif currentTab == "yard" then\s*if not mainInner:FindFirstChild\("FacilityDetail"\) then H\.yardHall\(\) end/);
   assert.doesNotMatch(source,/overlayGui\("TradeHallGui"/);
-  assert.match(source,/call\("Buy", \{ goodId = sel\.id, amount = qty \}\)/);
+  assert.match(source,/call\("Buy", \{ goodId = sel\.id, amount = qty, quotedTotal = quoted \}\)/);
   assert.match(source,/call\("Sell", \{ goodId = sel\.id, amount = math\.min\(qty, maxSell\) \}\)/);
   assert.match(source,/root:GetPropertyChangedSignal\("AbsoluteSize"\)/);
   assert.match(source,/chart\.Name = "ShipComparisonBars"/);
@@ -5881,13 +5881,16 @@ test("미래 탐험 구역의 일반 발견물과 조명은 서버 접수 전 �
  assert.match(field,/point:GetAttribute\("FieldRouteStep"\) == found \+ 1 then/);
 });
 
- test('흥정은 확정 3종만 서버 출제하고 리듬·상품 포획·무한계단을 서버가 판정한다',()=>{
+ test('흥정 신규 출제 4종과 서버 판정을 확인하고 무한계단은 신규 출제에서 제외한다',()=>{
  const trade=readText('roblox-games/mare-essentia/src/ServerScriptService/Services/Trade.luau');
  const view=readText('roblox-games/mare-essentia/src/ServerScriptService/Services/View.luau');
  const client=readText('roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau');
  const physics=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/TradeMath.luau');
  const game=trade.slice(trade.indexOf('local HAGGLE_GAMES'),trade.indexOf('-- 흥정: 물건마다'));
- assert.ok(game.includes('{ "rhythm", "capture", "stairs" }'));
+ assert.ok(game.includes('{ "rhythm", "capture", "timing", "puzzle" }'));
+ assert.doesNotMatch(game.split('local function haggleState')[0],/"stairs"/);
+ assert.match(game,/pend\.pieces\[from\], pend\.pieces\[to\] = pend\.pieces\[to\], pend\.pieces\[from\]/);
+ assert.match(game,/math\.abs\(elapsed - pend\.marks\[slot\]\)/);
  assert.ok(!game.includes('p.game'));
  assert.ok(!game.includes('pend.game == "face"'));
  assert.ok(game.includes('h.tried[goodId] = true'));
@@ -5904,10 +5907,10 @@ test("미래 탐험 구역의 일반 발견물과 조명은 서버 접수 전 �
  assert.ok(physics.includes('s.dir ~= route[s.step + 1]'));
  const core=readText('roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau');
  assert.ok(core.includes('now = function() return workspace:GetServerTimeNow() end'));
- for(const kind of ['rhythm','capture','stairs']) assert.ok(client.includes('pend.game '+(kind==='rhythm'?'~=':'==')+' "'+kind+'"'));
+ for(const kind of ['rhythm','capture','timing','puzzle']) assert.ok(client.includes('pend.game '+(kind==='rhythm'?'~=':'==')+' "'+kind+'"'));
  for(const kind of ['balance','cargo','memory','coin','quiz']) assert.ok(!client.includes('pend.game == "'+kind+'"'));
  const pending=view.split('pending = (function()')[1].split('end)(),')[0];
- for(const token of ['notes = pend.notes','items = pend.items','route = pend.route']) assert.ok(pending.includes(token));
+ for(const token of ['notes = pend.notes','items = pend.items','route = pend.route','marks = pend.marks','pieces = pend.pieces']) assert.ok(pending.includes(token));
  assert.doesNotMatch(pending,/judged =|held =|capture = pend\.capture|stairs = pend\.stairs/);
 });
 
@@ -6045,13 +6048,13 @@ test('등록 문화권 복장 지연 도착은 이미 완성된 주민도 재착
 // [항해 모바일 회귀] 직접 조종/바람 고리/자동 전환의 책임 소스와 12종 화면 경계를 검사한다.
 test('항해 조작과 안내는 작은 화면에서도 잘리지 않고 기존 입력 및 자동 전환을 유지한다',()=>{
   const v=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau');
-  for(const key of ['track.Size = UDim2.new(1, -128, 0, MobileUI.TouchMin)','limit.MaxSize = Vector2.new(320, MobileUI.TouchMin)','b.Size = UDim2.fromOffset(48, MobileUI.TouchMin)','local MAP = if camera.ViewportSize.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal','autoBtn.Size = UDim2.fromOffset(100, MobileUI.TouchMin)','autoSw.Size = UDim2.fromOffset(130, MobileUI.TouchMin)','autoRing = not autoRing','autoOn = not autoOn','stickX, stickY = v.X, -v.Y','dragTarget = math.clamp','if modeBadge then modeBadge.Text = "⚓ 자동 항해 중" end']) assert.ok(v.includes(key),key);
+  for(const key of ['track.Size = UDim2.new(1, -172, 0, math.max(48, MobileUI.TouchMin))','limit.MaxSize = Vector2.new(430, math.max(48, MobileUI.TouchMin))','b.Size = UDim2.fromOffset(62, math.max(48, MobileUI.TouchMin))','local MAP = if camera.ViewportSize.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal','autoBtn.Size = UDim2.fromOffset(100, MobileUI.TouchMin)','autoSw.Size = UDim2.fromOffset(130, MobileUI.TouchMin)','autoRing = not autoRing','autoOn = not autoOn','stickX, stickY = v.X, -v.Y','dragTarget = math.clamp','if modeBadge then modeBadge.Text = "자동 항해" end']) assert.ok(v.includes(key),key);
   const box=(x,y,w,h)=>({x,y,w,h});
   const overlap=(a,b)=>a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;
   for(const [w,h] of [[320,540],[320,640],[360,780],[384,832],[428,926],[600,280],[640,320],[680,380],[720,320],[720,384],[832,384],[960,440]]){
-    const tw=Math.min(320,w-128), small=h<mobile.ShortHeight, narrow=w<520, map=small?mobile.MapSmall:mobile.MapNormal;
-    const track=box((w-tw)/2,h-100,tw,mobile.TouchMin), left=box(10,h-100,48,mobile.TouchMin), right=box(w-58,h-100,48,mobile.TouchMin);
-    const toggle=box(w-140,small?76:160,130,mobile.TouchMin), mode=box((w-160)/2,74,160,22);
+    const tw=Math.min(430,w-172), th=Math.max(48,mobile.TouchMin), small=h<mobile.ShortHeight, narrow=w<520, map=small?mobile.MapSmall:mobile.MapNormal;
+    const track=box((w-tw)/2,h-34-th,tw,th), left=box(11,h-34-th,62,th), right=box(w-73,h-34-th,62,th);
+    const toggle=box(w-142,narrow?104:80,130,mobile.TouchMin), mode=box((w-160)/2,78,160,22);
     const stick=box(18,h-48-map,map,map), mini=box(w-10-map,narrow?208:100,map,map), helmToggle=box(w-134,h-92,100,mobile.TouchMin), trim=box(w-22,h-92,10,44);
     const info=box(10,narrow?208:100,148,48);
     for(const rect of [track,left,right,toggle,mode,stick,mini,helmToggle,trim,info]) assert.ok(rect.x>=0&&rect.y>=0&&rect.x+rect.w<=w&&rect.y+rect.h<=h,`${w}x${h} bounds ${JSON.stringify(rect)}`);

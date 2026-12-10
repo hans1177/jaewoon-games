@@ -35,7 +35,7 @@
 - 개별 그림 시각검수·원본 해시·기존 승인표 검증 후 기존 등록기로만 승격한다. 화풍 또는 내용이 다른 시안은 승인·업로드하지 않는다.
 - **원화 그대로 등록(2026-11-23 오너 지시):** 대륙 전투카드 신규·교체 이미지는 실제 제작한 8비트 RGB/RGBA 풀컬러 PNG의 바이트를 그대로 `assets/cardart/src/<카드ID>-original.png`에 저장한다. P 모드·256색 양자화본, 해당 파일의 RGB 재변환본, 인위적 업스케일본은 원본으로 인정하지 않는다. 권장 1400×2000이지만 실제 7:10 원본이 조금 작으면 임의 확대하지 않고 검수/권한 관문에서 판단한다.
 - **기존 등록 교체:** 실제 교체 원본 SHA-256을 `APPROVED_IMAGES.json`의 승인 해시 및 `modelOriginals`에 적고, 기존 번호와 이전 해시를 `replacesAssetId`·`replacesSha256`에 증빙한다. 기존 `owner-mare-essentia-assets.yml`과 `mare-essentia-upload-assets.mjs`만 이용한다. 신규 Roblox 자산번호·Universe 권한·게임 연결 검증 전에는 기존 카드 ID·자산번호·파일을 제거하지 않는다. 등록 실패/심사 대기는 완료로 표시하지 않는다.
-- 대륙 카드 244장: `docs/continent_card_art_prompts.csv` (card_id, name, category, 현재 그림, 게임 안 움직임, prompt). 현재 그림이 "없음"인 카드부터 만든다.
+- 대륙 카드 244장: `docs/continent_card_art_prompts.csv` (card_id, name, category, 현재 그림, 게임 안 움직임, prompt). 원화가 비어 있어도 먼저 [스토리 덱 지시서](./card_battle/README.md)에서 이야기 묶음과 카드 역할을 확정한다. 기존 등록 원화 우선, 부족한 장면만 제작한다. 정물형 그림으로 빈칸을 일괄 채우지 않는다.
 - 지도자 21명: `docs/leader_art_prompts.csv` (세로 7:10 전신, 역동적인 자세).
 - 다시 만들기: `python3 tools/gen_continent_card_prompts.py`
 - 그림은 **개별 컬러 세로 7:10 단일 완성 원화 한 장**으로 만든다. 대륙 전투카드는 사진·도감풍 정지 자세보다 돌진·질주·포말·흙먼지 등 **장면 속 동세가 살아 있는 역동적인 회화**를 우선한다. 게임 내 움직임(안개·빛·3D 소품)은 기존 엔진에 맡기며 임의로 바꾸지 않는다.

@@ -103,6 +103,20 @@ return function(D: any, S: any)
 			text = string.format("특산품 · 우호도 %d/%d 또는 투자 %d단계 또는 길드 허가증", rep, SPECIAL_REP, SPECIAL_LEVEL) }
 	end
 
+	local function harborCreditChance(state)
+		local intel = math.clamp(S.Harbor.intel(state), 0, 5)
+		local amount = (state.portTradeCredit and state.portTradeCredit[state.portId]) or 0
+		local invested = (state.harborPaid and state.harborPaid[state.portId]) or 0
+		local creditBonus = math.floor(math.min(amount, 150) / 10) / 100
+		local investmentBonus = 0.02 * math.min(5, math.floor(invested / 1000))
+		return math.min(0.75, 0.25 + 0.05 * intel + creditBonus + investmentBonus)
+	end
+
+	local function recordPortTrade(state, amount)
+		state.portTradeCredit = state.portTradeCredit or {}
+		state.portTradeCredit[state.portId] = math.min(150, (state.portTradeCredit[state.portId] or 0) + amount)
+	end
+
 	function handlers.Buy(state, p, ctx)
 		local goodId, amount = p.goodId, parseAmount(p.amount, state)
 		if type(goodId) ~= "string" or not D.Ports.Goods[goodId] or not amount then
@@ -130,46 +144,20 @@ return function(D: any, S: any)
 			total += T.getPrice(state.portId, goodId, mult, ev * S.Knowledge.supplyMult(state, state.portId, goodId))
 			mult = T.nextStockMult(mult, 1, true)
 		end
-		-- [자동 흥정] 기존 동료 장사 감각·상인 전문을 갖추면 구매 순간 자동 시도.
-		-- 항구/상품별 1회, 원래 성공확률과 할인율을 그대로 유지한다.
 		local h = state.haggle
-		local intel = S.Harbor.intel(state)
-		local skilled = intel >= 1 or state.specialty == "merchant" or state.subSpecialty == "merchant"
-		if total > state.coins and (not skilled or math.floor(total * 0.92) > state.coins)
-			and not (h and h.portId == state.portId and h.deal and h.deal.goodId == goodId) then
-			return false, "코인이 부족해요"
-		end
+		if h and h.portId == state.portId and h.deal and h.deal.expiresAt
+			and (if ctx.now then ctx.now() else os.time()) > h.deal.expiresAt then h.deal = nil end
 		local effect = ""
-		local appliedDeal = false
-		local autoAttempt = false
-		if h and h.portId == state.portId and h.deal and h.deal.goodId == goodId then
+		local appliedDeal = h and h.portId == state.portId and h.deal and h.deal.goodId == goodId
+		if appliedDeal then
+			local before = total
 			total = math.max(1, math.floor(total * h.deal.mult))
-			appliedDeal = true
-		elseif skilled and not (h and h.portId == state.portId and h.tried and h.tried[goodId]) then
-			-- [구매 확정 전] 잔액 부족으로 거래가 취소되면 흥정 기회를 소비하지 않는다.
-			autoAttempt = true
-			local port = D.Ports.Ports[state.portId]
-				local chance = math.clamp(0.35 + 0.1 * intel + (state.rep[port.country] or 0) / 100 * 0.2, 0.2, 0.9)
-				if ctx.rng() < chance then
-					local discount = 0.04 + ctx.rng() * 0.04
-					local before = total
-					total = math.max(1, math.floor(total * (1 - discount)))
-					effect = string.format(" · 자동 흥정 성공! %d코인 절약", before - total)
-			else
-				effect = " · 자동 흥정 실패 (정가)"
-			end
+			effect = string.format(" · 흥정 가격 %d코인 절약", before - total)
 		end
-		if total > state.coins then
-			return false, "코인이 부족해요" .. effect
+		if type(p.quotedTotal) == "number" and total ~= p.quotedTotal then
+			return false, "시세가 바뀌었어요. 새 견적을 확인한 뒤 다시 눌러 주세요."
 		end
-		if autoAttempt then
-			if not h or h.portId ~= state.portId then
-				h = { portId = state.portId, tried = {} }
-				state.haggle = h
-			end
-			h.tried = h.tried or {}
-			h.tried[goodId] = true
-		end
+		if total > state.coins then return false, "코인이 부족해요" end
 		if appliedDeal then h.deal = nil end
 		state.coins -= total
 		local owned = state.cargo[goodId] or 0
@@ -180,12 +168,13 @@ return function(D: any, S: any)
 		if lim then S.Econ.take(state, state.portId, goodId, amount) end
 		state.harborTrade = state.harborTrade or {}
 		state.harborTrade[state.portId] = (state.harborTrade[state.portId] or 0) + amount
+		recordPortTrade(state, amount)
 		noteBook(state, ctx, goodId)
 		return true, string.format("%s %d개 구매 (-%d)%s", D.Ports.Goods[goodId].name, amount, total, effect)
 	end
 
 	-- [교역 미니게임] 기존 흥정 기회·거래 정산 유지. 리듬·상품 포획·무한계단을 서버에서 출제.
-	local HAGGLE_GAMES = { "rhythm", "capture", "stairs" }
+	local HAGGLE_GAMES = { "rhythm", "capture", "timing", "puzzle" }
 	local function haggleState(state)
 		local h = state.haggle
 		if not h or h.portId ~= state.portId then
@@ -198,14 +187,18 @@ return function(D: any, S: any)
 	local function makeHagglePending(goodId, ctx)
 		local started = if ctx.now then ctx.now() else os.time()
 		local game = HAGGLE_GAMES[math.clamp(math.floor(ctx.rng() * #HAGGLE_GAMES) + 1, 1, #HAGGLE_GAMES)]
-		if game == "stairs" then
-			local route, dir = {}, 1
-			while #route < 320 do
-				local count = math.clamp(math.floor(ctx.rng() * 5) + 2, 2, 6)
-				for _ = 1, count do table.insert(route, dir) end
-				dir = -dir
+		if game == "timing" then
+			return { goodId = goodId, game = game, started = started, duration = 15, countdown = 2,
+				marks = { 4.5, 8.5, 12.5 }, grades = {}, sequence = 0 }
+		elseif game == "puzzle" then
+			local pieces = { 1, 2, 3, 4 }
+			for i = 4, 2, -1 do
+				local j = math.clamp(math.floor(ctx.rng() * i) + 1, 1, i)
+				pieces[i], pieces[j] = pieces[j], pieces[i]
 			end
-			return { goodId = goodId, game = game, started = started, duration = 48, countdown = 3, route = route, stairs = T.stairNew() }
+			if pieces[1] == 1 and pieces[2] == 2 and pieces[3] == 3 and pieces[4] == 4 then pieces[1], pieces[4] = pieces[4], pieces[1] end
+			return { goodId = goodId, game = game, started = started, duration = 28, countdown = 0,
+				pieces = pieces, moves = 0, sequence = 0 }
 		end
 		if game == "capture" then
 			local pool = {}
@@ -249,7 +242,10 @@ return function(D: any, S: any)
 		if embargoed(state) or lockOf(state, state.portId, goodId) then return false, "지금은 거래할 수 없어요" end
 		local h = haggleState(state)
 		if h.tried[goodId] then return false, "이미 흥정해 봤어요. 다음 항구에서 다시 해 봐요" end
-		if h.deal and h.deal.goodId == goodId then return false, "이미 흥정한 값이 있어요. 먼저 사세요" end
+		local now = if ctx.now then ctx.now() else os.time()
+		if h.pending and now > (h.pending.started or 0) + (h.pending.duration or 0) + 5 then h.pending = nil end
+		if h.deal and h.deal.expiresAt and now > h.deal.expiresAt then h.deal = nil end
+		if h.pending or h.deal then return false, "진행 중인 흥정이나 받은 견적을 먼저 마무리해 주세요" end
 		h.tried[goodId] = true
 		h.pending = makeHagglePending(goodId, ctx)
 		return true, "흥정을 시작해요"
@@ -333,6 +329,38 @@ return function(D: any, S: any)
 		return accepted or pend.stairs.done, if accepted then "" else "입력 대기", table.clone(pend.stairs)
 	end
 
+	function handlers.HaggleBoardInput(state, p, ctx)
+		local h = state.haggle
+		local pend = h and h.portId == state.portId and h.pending
+		if not pend or pend.goodId ~= p.goodId or (pend.game ~= "timing" and pend.game ~= "puzzle") then
+			return false, "진행 중인 게임이 없어요"
+		end
+		local elapsed = (if ctx.now then ctx.now() else os.time()) - pend.started
+		if elapsed < pend.countdown or elapsed > pend.duration or pend.solvedAt then return false, "입력 시간이 아니에요" end
+		local seq = p.seq
+		if type(seq) ~= "number" or seq ~= pend.sequence + 1 then return false, "이미 처리된 조작이에요" end
+		if pend.game == "timing" then
+			local slot = p.slot
+			if type(slot) ~= "number" or slot % 1 ~= 0 or not pend.marks[slot] or pend.grades[slot] ~= nil then
+				return false, "이미 멈춘 칸이에요"
+			end
+			local miss = math.abs(elapsed - pend.marks[slot])
+			if miss > 1.6 then return false, "이 칸의 차례가 아니에요" end
+			pend.grades[slot] = if miss <= 0.23 then 2 elseif miss <= 0.51 then 1 else 0
+		else
+			local from, to = p.from, p.to
+			if type(from) ~= "number" or type(to) ~= "number" or from % 1 ~= 0 or to % 1 ~= 0
+				or from == to or pend.moves >= 12 or not pend.pieces[from] or not pend.pieces[to] then
+				return false, "바꿀 두 조각을 골라 주세요"
+			end
+			pend.pieces[from], pend.pieces[to] = pend.pieces[to], pend.pieces[from]
+			pend.moves += 1
+			if pend.pieces[1] == 1 and pend.pieces[2] == 2 and pend.pieces[3] == 3 and pend.pieces[4] == 4 then pend.solvedAt = elapsed end
+		end
+		pend.sequence = seq
+		return true, "", { pieces = pend.pieces and table.clone(pend.pieces), moves = pend.moves, grades = pend.grades and table.clone(pend.grades), solved = pend.solvedAt ~= nil }
+	end
+
 	function handlers.HagglePlay(state, p, ctx)
 		local h = state.haggle
 		local pend = h and h.portId == state.portId and h.pending
@@ -341,7 +369,16 @@ return function(D: any, S: any)
 		h.tried[pend.goodId] = true
 		local elapsed = if pend.started then math.max(0, (if ctx.now then ctx.now() else os.time()) - pend.started) else math.huge
 		local pct = 0
-		if pend.game == "rhythm" and elapsed >= pend.duration and elapsed <= pend.duration + 5 then
+		if pend.game == "timing" and elapsed >= pend.duration and elapsed <= pend.duration + 5 then
+			local hits, perfect = 0, 0
+			for _, grade in pend.grades do
+				if grade > 0 then hits += 1 end
+				if grade == 2 then perfect += 1 end
+			end
+			pct = if perfect == 3 then 12 elseif hits == 3 then 8 elseif hits == 2 then 4 else 0
+		elseif pend.game == "puzzle" and pend.solvedAt and elapsed <= pend.duration + 5 then
+			pct = if pend.moves <= 3 and pend.solvedAt <= 12 then 12 elseif pend.moves <= 6 then 8 else 4
+		elseif pend.game == "rhythm" and elapsed >= pend.duration and elapsed <= pend.duration + 5 then
 			local score, combo, best = 0, 0, 0
 			for i = 1, #pend.notes do
 				local grade = pend.judged[i] or 0
@@ -364,7 +401,7 @@ return function(D: any, S: any)
 		pct = math.clamp(pct, 0, 12)
 		local name = D.Ports.Goods[pend.goodId].name
 		if pct > 0 then
-			h.deal = { goodId = pend.goodId, mult = 1 - pct / 100 }
+			h.deal = { goodId = pend.goodId, mult = 1 - pct / 100, expiresAt = (if ctx.now then ctx.now() else os.time()) + 120 }
 			local intro = state.quests.active.intro_haggle_1
 			if intro then intro.delivered = 1 end
 			return true, string.format("흥정 성공! %s 다음 구매가 %d%% 싸져요", name, pct)
@@ -377,27 +414,30 @@ return function(D: any, S: any)
 	-- 동료의 장사 감각(intel)과 그 나라 우호도가 높을수록 잘 통한다.
 	function handlers.Haggle(state, p, ctx)
 		local goodId = p.goodId
-		if type(goodId) ~= "string" or not D.Ports.Goods[goodId] then
-			return false, "잘못된 요청"
-		end
-		local h = state.haggle
-		if not h or h.portId ~= state.portId then
-			h = { portId = state.portId, tried = {} }
-			state.haggle = h
-		end
-		if h.tried[goodId] then
-			return false, "이미 흥정해 봤어요. 다음에 들러 보세요"
-		end
-		h.tried[goodId] = true
-		local port = D.Ports.Ports[state.portId]
+		if type(goodId) ~= "string" or not D.Ports.Goods[goodId] then return false, "잘못된 요청" end
+		if embargoed(state) or lockOf(state, state.portId, goodId) then return false, "지금은 거래할 수 없어요" end
 		local intel = S.Harbor.intel(state)
-		local chance = math.clamp(0.35 + 0.1 * intel + (state.rep[port.country] or 0) / 100 * 0.2, 0.2, 0.9)
-		if ctx.rng() < chance then
-			local mult = 1 - (0.04 + ctx.rng() * 0.04)
-			h.deal = { goodId = goodId, mult = mult }
-			return true, string.format("흥정 성공! %s 다음 구매가 %d%% 싸져요", D.Ports.Goods[goodId].name, math.floor((1 - mult) * 100 + 0.5))
+		local merchant = state.specialty == "merchant" or state.subSpecialty == "merchant"
+		if not merchant and intel < 1 then return false, "교역 스킬이 필요해요" end
+		local h = haggleState(state)
+		if h.tried[goodId] or (h.deal and h.deal.goodId == goodId) then return false, "이미 흥정해 봤어요" end
+		local now = if ctx.now then ctx.now() else os.time()
+		if h.pending and now > (h.pending.started or 0) + (h.pending.duration or 0) + 5 then h.pending = nil end
+		if h.deal and h.deal.expiresAt and now > h.deal.expiresAt then h.deal = nil end
+		if h.pending or h.deal then return false, "진행 중인 흥정이나 받은 견적을 먼저 마무리해 주세요" end
+		h.tried[goodId] = true
+		local chance = harborCreditChance(state)
+		if ctx.rng() >= chance then
+			return false, "상인: 오늘은 장부에 적힌 값대로 받겠소. · 할인 없이 기존 견적 유지"
 		end
-		return false, "상인이 고개를 젓네요. 정가대로 사야 해요"
+		local pct = 4 + math.clamp(math.floor(ctx.rng() * 5), 0, 4)
+		local supply = limits(state, goodId)
+		local reason = if supply and supply.supply >= 12 then "창고에 재고가 넉넉하군요. 지금 들여갈 테니 값을 맞춰 주세요."
+			elseif ((state.portTradeCredit and state.portTradeCredit[state.portId]) or 0) > 0 then "이 항구에서 꾸준히 거래했으니, 이번 견적을 조금 맞춰 주시겠어요?"
+			else "지금 거래할 수 있으니 조건을 조금 맞춰 주시겠어요?"
+		h.deal = { goodId = goodId, mult = 1 - pct / 100, expiresAt = now + 120 }
+		return true, (if merchant then "선장: " else "동료: ") .. reason
+			.. string.format("\n상인: 좋소. 이번 견적은 %d%% 낮춰 드리죠. · 결제 전", pct)
 	end
 
 	function handlers.Sell(state, p, ctx)
@@ -455,6 +495,7 @@ return function(D: any, S: any)
 		end
 		state.harborTrade = state.harborTrade or {}
 		state.harborTrade[state.portId] = (state.harborTrade[state.portId] or 0) + (tonumber(amount) or 0)
+		recordPortTrade(state, amount)
 		noteBook(state, ctx, goodId)
 		if profit > 0 then
 			S.State.gainXp(state, "trade", math.floor(profit / 8) + 1, msgs)
@@ -517,5 +558,6 @@ return function(D: any, S: any)
 		return true, string.format("%s %d개를 몰래 팔았다 (+%d, 관세 없음)", D.Ports.Goods[goodId].name, amount, revenue)
 	end
 
-	return { handlers = handlers, sellRateFor = sellRateFor, repBonus = repBonus, tariffRate = tariffRate, lockOf = lockOf }
+	return { handlers = handlers,
+		harborCreditChance = harborCreditChance, sellRateFor = sellRateFor, repBonus = repBonus, tariffRate = tariffRate, lockOf = lockOf }
 end

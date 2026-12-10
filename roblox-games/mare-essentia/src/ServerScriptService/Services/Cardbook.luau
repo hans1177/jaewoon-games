@@ -119,6 +119,21 @@ return function(D, S)
 		return text
 	end
 
+	-- 서버가 확인한 퀘스트 완료 경로에서만 호출. 소장 카드는 복제하지 않는다.
+	function C.rewardStory(state, id, msgs)
+		local card = D.BoardingCards.Units[id] or D.BoardingCards.Specials[id]
+		if not card then return false end
+		local book = C.get(state)
+		if (book.owned[id] or 0) > 0 then
+			table.insert(msgs, "이야기 기록: " .. card.name)
+			return true, nil
+		end
+		if not CB.grant(book, id, 1) then return false end
+		book.lastGranted = id
+		table.insert(msgs, "이야기 카드 획득: " .. card.name)
+		return true, id
+	end
+
 	-- 승리 보상: 기존 후보 생성 규칙은 유지하고 지역/두목 우선 후보 한 장을 서버에서 즉시 지급한다.
 	function C.offerRegional(state, source, msgs, portId)
 		local port = D.Ports.Ports[portId or state.portId]
@@ -151,7 +166,7 @@ return function(D, S)
 	local PRACTICE_SEED = 51 -- 기본 덱으로 이길 수 있는 것을 확인한 시드
 	function C.practiceBook(state)
 		local faction = D.BoardingCards.factionOf(state.nationId)
-		return { ids = CB.deckIds(CB.new(faction), faction), tier = {}, bonus = {}, faction = faction, practice = true }
+		return { ids = CB.deckIds(CB.new(faction), faction, false), tier = {}, bonus = {}, faction = faction, practice = true }
 	end
 
 	function handlers.CardPractice(state, p)
@@ -291,7 +306,7 @@ return function(D, S)
 
 	function handlers.CardAutoDeck(state)
 		C.get(state).deck = nil
-		return true, "자동 덱으로 되돌렸다 (가진 카드로 균형 있게 짜요)"
+		return true, "자동 덱으로 되돌렸다 (가진 카드로 이야기 조합을 먼저 맞춰요)"
 	end
 
 	return C
