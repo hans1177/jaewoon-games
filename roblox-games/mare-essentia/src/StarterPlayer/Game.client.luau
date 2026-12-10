@@ -26438,6 +26438,12 @@ end
 			local k = sheetK("companions_" .. sheet)
 			return atlas, Vector2.new(c % 5 * 256 * k, math.floor(c / 5) * 336 * k), Vector2.new(256 * k, 336 * k)
 		end
+		local v2Nation, v2Index = string.match(value, "^hv2:([%w_]+):(0[1-6])$")
+		if v2Nation then
+			local id = AssetIds["Portraits/hero_" .. v2Nation .. "_v2_" .. v2Index]
+			if id then return id, Vector2.zero, Vector2.zero end
+			return H.heroPortraitAsset(v2Nation)
+		end
 		local nation = string.match(value, "^hero:([%w_]+)$")
 		if nation then
 			return H.heroPortraitAsset(nation)
@@ -27162,6 +27168,17 @@ end
 			if n.name == view.player.nation then
 				nid = id
 			end
+		end
+		if nid then
+			local choices, distinct = {}, {}
+			for index = 1, 6 do
+				local key = string.format("%02d", index)
+				local artId = AssetIds["Portraits/hero_" .. nid .. "_v2_" .. key]
+				if type(artId) ~= "number" or artId <= 0 or distinct[artId] then break end
+				distinct[artId] = true
+				choices[#choices + 1] = "hv2:" .. nid .. ":" .. key
+			end
+			if #choices == 6 then return choices end
 		end
 		if nid and AssetIds["Portraits/hero_" .. nid] then
 			table.insert(out, "hero:" .. nid)
