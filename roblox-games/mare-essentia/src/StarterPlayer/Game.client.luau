@@ -9873,7 +9873,7 @@ local function openTradeHall()
 		detail.BorderSizePixel = 0
 		detail.ScrollBarThickness = 4
 		-- 실제 가로 촬영 47054033417: 상세 숫자가 하단 고정 거래판 아래로 잘렸다.
-		local specimenPx = if compactTrade then 44 elseif shortScreen then 56 else 96
+		local specimenPx = if compactTrade then 48 elseif shortScreen then 64 else 110
 		local infoTop = specimenPx + (if compactTrade then 8 else 14)
 		local detailHeight = infoTop + 584
 		local toastReserve = if scrollToast then 44 else 0
@@ -9954,18 +9954,35 @@ local function openTradeHall()
 				UDim2.new(1, -20, 0, 62), Color3.fromRGB(61, 48, 34))
 			prices.Name = "TradeDecisionPrices"
 			corner(prices, 7)
-			local buyPrice = mkLabel(prices, "매입가\n" .. H.commas(unitBuy) .. "코인",
+			local buyPrice = mkLabel(prices, "매입가\n" .. H.commas(unitBuy) .. (H.reserveIconAtlas[4] and "" or "코인"),
 				17, Color3.fromRGB(255, 226, 135), true)
-			buyPrice.Position = UDim2.fromOffset(8, 5)
-			buyPrice.Size = UDim2.new(0.5, -10, 0, 40)
+			buyPrice.Position = UDim2.fromOffset(if H.reserveIconAtlas[4] then 28 else 8, 5)
+			buyPrice.Size = UDim2.new(0.5, -30, 0, 40)
 			buyPrice.AutomaticSize = Enum.AutomaticSize.None
 			buyPrice.TextWrapped = true
-			local sellPrice = mkLabel(prices, "판매가\n" .. H.commas(sel.sell) .. "코인",
+			local sellPrice = mkLabel(prices, "판매가\n" .. H.commas(sel.sell) .. (H.reserveIconAtlas[4] and "" or "코인"),
 				17, Color3.fromRGB(246, 217, 161), true)
-			sellPrice.Position = UDim2.new(0.5, 4, 0, 5)
-			sellPrice.Size = UDim2.new(0.5, -12, 0, 40)
+			sellPrice.Position = UDim2.new(0.5, if H.reserveIconAtlas[4] then 24 else 4, 0, 5)
+			sellPrice.Size = UDim2.new(0.5, -30, 0, 40)
 			sellPrice.AutomaticSize = Enum.AutomaticSize.None
 			sellPrice.TextWrapped = true
+			-- Reuse the same approved bronze sprite sheet as the reviewed trade mock.
+			local function tradeStamp(parent, name, cell, at, side)
+				local atlas = H.reserveIconAtlas[4]
+				if not atlas then return end
+				local icon = Instance.new("ImageLabel")
+				icon.Name, icon.Size, icon.Position = name, UDim2.fromOffset(side, side), at
+				icon.Image = "rbxassetid://" .. tostring(atlas)
+				icon.ImageRectOffset = Vector2.new(cell % 4 * 192, math.floor(cell / 4) * 192)
+				icon.ImageRectSize = Vector2.new(192, 192)
+				icon.BackgroundTransparency, icon.Active, icon.ScaleType = 1, false, Enum.ScaleType.Fit
+				icon.ZIndex = parent.ZIndex + 1
+				icon.Parent = parent
+			end
+			tradeStamp(prices, "BuyPriceDirection", 7, UDim2.fromOffset(7, 5), 17)
+			tradeStamp(prices, "SellPriceDirection", 6, UDim2.new(0.5, 4, 0, 5), 17)
+			tradeStamp(prices, "BuyPriceCoin", 12, UDim2.fromOffset(7, 26), 16)
+			tradeStamp(prices, "SellPriceCoin", 12, UDim2.new(0.5, 4, 0, 26), 16)
 			-- [매입·판매 비교] 동일 기준의 막대 길이로 실제 서버 단가를 비교한다.
 			local priceMax = math.max(1, unitBuy, sel.sell)
 			for index, value in { unitBuy, sel.sell } do
