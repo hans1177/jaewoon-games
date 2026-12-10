@@ -342,7 +342,8 @@ class Builder:
     # 기존 갈대 선수/선미 결속부에 섬유 감김만 추가한다. 금속/목재 대용 재질 없음.
     for k in (2,4,6):
      xx=tip*self.L*(.32+k*.02);yy=self.deck_y+self.B*(.06+.03*k*k)
-     self.path([[xx,yy+self.B*.052*math.cos(t),self.B*.052*math.sin(t)] for t in np.linspace(0,math.tau,9 if self.mobile else 13)],self.B*.006,'rope',5)
+     relief=self.relief_strength
+     self.path([[xx,yy+self.B*(.05+.002*relief)*math.cos(t),self.B*(.05+.002*relief)*math.sin(t)] for t in np.linspace(0,math.tau,9 if self.mobile else 13)],self.B*.006*relief,'rope',5)
  def railings(self):
   if self.form in ('reed','turtle'):return
   for side in (-1,1):
@@ -436,7 +437,9 @@ class Builder:
       # 역사적 철갑 여부를 새롭게 단정하지 않는다.
       outline=[(-.48,-.5),(.48,-.5),(.5,0),(.38,.5),(-.38,.5),(-.5,0)]
       tile=[]
-      for inset,lift in ((1.,.067), (1.,.073), (.86,.080)):
+      # 외형 경계 탈락 시 기존 등판의 높이와 비늘 수는 유지하고 이음부 돌출만 낮춘다.
+      relief=self.relief_strength
+      for inset,lift in ((1.,.067), (1.,.067+.006*relief), (.86,.067+.013*relief)):
        for u,w in outline:
         px=xx+inset*u*L*.038;pz=zz+inset*w*B*.064
         py=dy+B*lift+B*.27*(1-(pz/(.49*B))**2)**.70
@@ -1316,6 +1319,8 @@ class Builder:
       if 'BRIGHT_AREA_INCREASED' in self.repair_causes and self.form=='reed' and mat in ('reed','reed2','pale','wood','deck','decklight'):rgb*=1.-.045*self.repair_round
       if 'COLOR_DRIFT' in self.repair_causes:rgb+=(np.asarray(color[:3],dtype=float)-rgb)*(.18*self.repair_round)
       if 'HARSH_EDGE_INCREASED' in self.repair_causes and mat in ('seam','rig','rope','sailshade'):rgb+=(np.asarray(PALETTE['wood' if mat!='sailshade' else 'sail'][:3],dtype=float)-rgb)*(.07*self.repair_round)
+      if 'HARSH_EDGE_INCREASED' in self.repair_causes and self.form=='reed' and mat=='rope' and role in ('hull','ornament'):
+       rgb+=(np.asarray(PALETTE['reed'][:3],dtype=float)-rgb)*(.14*self.repair_round)
      color=[*np.clip(np.rint(rgb),0,255).astype(int).tolist(),color[3]]
     mesh.visual=trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(name=mat,baseColorFactor=color,metallicFactor=metallic,roughnessFactor=roughness,doubleSided=True))
    scene.add_geometry(mesh,geom_name=self.id+'_'+role+'_'+mat,node_name=self.id+'_'+role+'_'+mat)
