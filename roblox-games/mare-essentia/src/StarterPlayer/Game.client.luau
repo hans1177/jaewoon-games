@@ -19710,61 +19710,101 @@ function H.renderGoodsEncyclopedia(cx)
 		}, 62)
 	end)
 	if selected then
-		local artId = H.tradeGoodArtId(selected.id)
-		if artId then
-			add(function()
-				local pic = Instance.new("ImageLabel")
-				pic.Name = "GoodsEncyclopediaArt"
-				pic.Size = UDim2.new(1, -8, 0, 238)
-				pic.ScaleType = Enum.ScaleType.Fit
-				pic.BackgroundColor3 = paper
-				pic.BorderSizePixel = 0
-				pic.Image = "rbxassetid://" .. tostring(artId)
-				corner(pic, 7)
-				return pic
-			end)
-		end
-		add(function() return mkLabel(content, "교역품 / " .. (selected.categoryName or "기타"), 14, Color3.fromRGB(153, 117, 71), true) end)
-		add(function() return mkLabel(content, selected.name, 28, ink, true) end)
-		if selected.id == "pepper" then
-			add(function() return mkLabel(content, "Piper nigrum", 16, muted, false) end)
-		end
-		if selected.origin then add(function() return mkLabel(content, "게임 내 산지 · " .. selected.origin, 15, muted, false) end) end
 		local exact
 		for _, card in cx.cards or {} do
 			if card.id == selected.cardId and card.found and card.name == selected.name then exact = card; break end
 		end
-		local article = exact and require(Shared:WaitForChild("KnowledgeCards")).Articles[exact.id]
-		if article then
-			if article.details and article.details ~= "" then
-				add(function() return mkLabel(content, article.details, 17, ink, false) end)
+		local original = exact and require(Shared:WaitForChild("KnowledgeCards")).Articles[exact.id]
+		-- Curated articles key by resource, not related plant/card matches.
+		local research = require(Shared:WaitForChild("GoodsEncyclopediaArticles"))[selected.id]
+		local article = research or original
+		local wiki = selected.id == "pepper" and require(Shared:WaitForChild("StoryKnowledgeWiki")).good_pepper
+		add(function()
+			local shell = Instance.new("Frame")
+			shell.Size = UDim2.new(1, -8, 0, 0)
+			shell.AutomaticSize = Enum.AutomaticSize.Y
+			shell.BackgroundTransparency = 1
+			local wide = not game:GetService("UserInputService").TouchEnabled and content.AbsoluteSize.X >= 680
+			local layout = Instance.new("UIListLayout")
+			layout.FillDirection = if wide then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical
+			layout.Padding = UDim.new(0, 12)
+			layout.SortOrder = Enum.SortOrder.LayoutOrder
+			layout.Parent = shell
+			local art = Instance.new("Frame")
+			art.LayoutOrder = 1
+			art.Size = UDim2.new(if wide then 0.39 else 1, if wide then -6 else 0, 0, if wide then 300 else 230)
+			art.BackgroundColor3, art.BorderSizePixel = paper, 0
+			corner(art, 7)
+			art.Parent = shell
+			local artId = H.tradeGoodArtId(selected.id)
+			local pending = mkLabel(art, "이미지 준비 중", 15, muted, false)
+			pending.AutomaticSize = Enum.AutomaticSize.None
+			pending.TextXAlignment = Enum.TextXAlignment.Center
+			pending.Size = UDim2.fromScale(1, 1)
+			if artId then
+				local pic = Instance.new("ImageLabel")
+				pic.Name = "GoodsEncyclopediaArt"
+				pic.Position, pic.Size = UDim2.fromOffset(10, 10), UDim2.new(1, -20, 1, -20)
+				pic.ScaleType, pic.BackgroundTransparency = Enum.ScaleType.Fit, 1
+				pic.Parent = art
+				pic:GetPropertyChangedSignal("IsLoaded"):Connect(function() pending.Visible = not pic.IsLoaded end)
+				pic.Image = "rbxassetid://" .. tostring(artId)
+				pending.Visible = not pic.IsLoaded
 			end
-			if article.context and article.context ~= "" then
-				add(function() return mkLabel(content, "쓰임과 배경", 18, ink, true) end)
-				add(function() return mkLabel(content, article.context, 16, ink, false) end)
+			local page = Instance.new("Frame")
+			page.LayoutOrder = 2
+			page.Size = UDim2.new(if wide then 0.61 else 1, if wide then -6 else 0, 0, 0)
+			page.AutomaticSize = Enum.AutomaticSize.Y
+			page.BackgroundTransparency = 1
+			page.Parent = shell
+			local flow = Instance.new("UIListLayout")
+			flow.Padding = UDim.new(0, 8)
+			flow.SortOrder = Enum.SortOrder.LayoutOrder
+			flow.Parent = page
+			local order = 0
+			local function line(text, size, color, bold)
+				order += 1
+				local label = mkLabel(page, text, size, color, bold, order)
+				label.LineHeight = 1.25
+				return label
 			end
-			if article.history and article.history ~= "" then
-				add(function()
-					local expanded = H.encyGoodsHistory == selected.id
-					return mkButton(content, if expanded then "교역의 역사 · 접기" else "교역의 역사 · 펼치기",
-						COLORS.paper, UDim2.new(1, -8, 0, 46), function()
-							H.encyGoodsHistory = if expanded then nil else selected.id
-							render()
-						end, true)
-				end)
-				if H.encyGoodsHistory == selected.id then
-					add(function() return mkLabel(content, article.history, 16, ink, false) end)
+			line("교역품 / " .. (selected.categoryName or "기타"), 14, Color3.fromRGB(153, 117, 71), true)
+			line(selected.name, 28, ink, true)
+			if research and research.latin then line(research.latin, 16, muted, false) end
+			if article and article.details then line(article.details, 17, ink, false) end
+			if research and research.origin then
+				line("실제 산지", 18, ink, true)
+				line(research.origin, 16, ink, false)
+			end
+			if article and article.context then
+				line("쓰임과 배경", 18, ink, true)
+				line(article.context, 16, ink, false)
+			end
+			if article and article.history then
+				order += 1
+				local button = mkButton(page, "교역의 역사 · 펼치기", COLORS.paper, UDim2.new(1, -8, 0, 46), nil, true)
+				button.LayoutOrder = order
+				local history = line(article.history, 16, ink, false)
+				local function sync()
+					history.Visible = H.encyGoodsHistory == selected.id
+					button.Text = if history.Visible then "교역의 역사 · 접기" else "교역의 역사 · 펼치기"
 				end
+				sync()
+				button.Activated:Connect(function()
+					H.encyGoodsHistory = if history.Visible then nil else selected.id
+					sync()
+				end)
 			end
-		end
-		local wiki = exact and require(Shared:WaitForChild("StoryKnowledgeWiki"))[exact.id]
-		if wiki then
-			add(function() return mkLabel(content, "위키백과 발췌 · " .. wiki.excerpt, 15, ink, false) end)
-			add(function() return mkLabel(content, "한국어 위키백과 「" .. wiki.title .. "」 기여자 · 판 "
-				.. tostring(wiki.revision) .. " · CC BY-SA 4.0", 13, muted, false) end)
-		elseif not article then
-			add(function() return mkLabel(content, "이 교역품의 백과 해설은 아직 확인할 수 없어요.", 15, muted, false) end)
-		end
+			if selected.origin then line("게임 내 산지 · " .. selected.origin, 15, muted, true) end
+			if research and research.source then line("해설 참고 · " .. research.source, 13, muted, false) end
+			if wiki then
+				line("위키백과 발췌 · " .. wiki.excerpt, 15, ink, false)
+				line("한국어 위키백과 「" .. wiki.title .. "」 기여자 · 판 " .. tostring(wiki.revision) .. " · CC BY-SA 4.0", 13, muted, false)
+			elseif not article then
+				line("이 교역품의 백과 해설은 준비 중이에요.", 15, muted, false)
+			end
+			return shell
+		end)
 		return
 	end
 	local filters = { { "all", "전체" }, { "spice", "향신료" }, { "textile", "직물" }, { "ore", "광물" } }
@@ -19822,8 +19862,13 @@ function H.renderGoodsEncyclopedia(cx)
 				pic.ScaleType, pic.BackgroundTransparency = Enum.ScaleType.Fit, 1
 				pic.Image = "rbxassetid://" .. tostring(artId)
 				pic.Parent = row
+			else
+				local missing = mkLabel(row, "이미지\n준비 중", 11, muted, false)
+				missing.AutomaticSize = Enum.AutomaticSize.None
+				missing.Size, missing.Position = UDim2.fromOffset(68, 60), UDim2.fromOffset(6, 10)
+				missing.TextXAlignment, missing.Active = Enum.TextXAlignment.Center, false
 			end
-			local left = if artId then 82 else 12
+			local left = 82
 			for j, text in { item.name, (item.categoryName or "교역품") .. (if item.origin then " · " .. item.origin else "") } do
 				local label = mkLabel(row, text, if j == 1 then 18 else 14, if j == 1 then ink else muted, j == 1)
 				label.AutomaticSize = Enum.AutomaticSize.None
@@ -24696,6 +24741,20 @@ do
 end
 
 function render()
+	-- Only phone encyclopedia pages use the full safe main panel. Other tabs restore book dimensions.
+	do
+		local cam = workspace.CurrentCamera
+		local full = view ~= nil and not newGameMode and currentTab == "codex" and codexField == "book"
+			and game:GetService("UserInputService").TouchEnabled and cam ~= nil
+			and math.min(cam.ViewportSize.X, cam.ViewportSize.Y) <= 600
+		local target = if full then UDim2.fromScale(1, 1) else UDim2.fromScale(0.96, 0.94)
+		local limit = main:FindFirstChildOfClass("UISizeConstraint")
+		if limit then
+			local max = if full then Vector2.new(10000, 10000) else Vector2.new(1120, 740)
+			if limit.MaxSize ~= max then limit.MaxSize = max end
+		end
+		if main.Size ~= target then main.Size = target end
+	end
 	-- [시설 메뉴 스크롤] 서버 응답으로 같은 탭을 다시 그릴 때 읽던 위치를 유지한다.
 	-- 탭을 바꾸거나 새 게임을 열면 기존처럼 첫 줄부터 시작한다.
 	local retainScroll = view ~= nil and not newGameMode and not H.bankVisitPending
