@@ -3272,6 +3272,92 @@ do
 		fill.Parent = back
 		return back
 	end
+	-- Explicit story links are keyed by the real quest id, not by a guessed category.
+	function H.hasStoryKnowledge(quest)
+		return quest and quest.id == "q_field_south_asia_2"
+	end
+
+	function H.openStoryKnowledge(quest, parentLayer)
+		if not H.hasStoryKnowledge(quest) then return end
+		local pg = player:WaitForChild("PlayerGui")
+		local old = pg:FindFirstChild("StoryKnowledge")
+		if old then old:Destroy() end
+		local layer = overlayGui("StoryKnowledge", 61)
+		layer.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+		local restore = parentLayer and parentLayer.Enabled
+		if restore then parentLayer.Enabled = false end
+		layer.Destroying:Connect(function()
+			if restore and parentLayer.Parent then parentLayer.Enabled = true end
+		end)
+		local backdrop = Instance.new("Frame")
+		backdrop.Size = UDim2.fromScale(1, 1)
+		backdrop.BackgroundColor3 = Color3.fromRGB(16, 25, 38)
+		backdrop.BackgroundTransparency = 0.22
+		backdrop.Active = true
+		backdrop.Parent = layer
+		local box = Instance.new("Frame")
+		box.AnchorPoint = Vector2.new(0.5, 0.5)
+		box.Position = UDim2.fromScale(0.5, 0.5)
+		box.Size = UDim2.fromScale(0.92, 0.88)
+		box.BackgroundColor3 = COLORS.paper
+		box.Parent = backdrop
+		corner(box, 10)
+		local cap = Instance.new("UISizeConstraint")
+		cap.MaxSize = Vector2.new(650, 760)
+		cap.Parent = box
+		local scroll = Instance.new("ScrollingFrame")
+		scroll.Position = UDim2.fromOffset(12, 12)
+		scroll.Size = UDim2.new(1, -24, 1, -70)
+		scroll.BackgroundTransparency = 1
+		scroll.BorderSizePixel = 0
+		scroll.ScrollBarThickness = 4
+		scroll.CanvasSize = UDim2.new()
+		scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		scroll.Parent = box
+		local layout = Instance.new("UIListLayout")
+		layout.SortOrder = Enum.SortOrder.LayoutOrder
+		layout.Padding = UDim.new(0, 8)
+		layout.Parent = scroll
+		local artId = AssetIds["Goods/pepper"]
+		if artId then
+			local pic = Instance.new("ImageLabel")
+			pic.Name = "StoryKnowledgeArt"
+			pic.LayoutOrder = 1
+			pic.Size = UDim2.new(1, -8, 0, math.clamp(math.floor((workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize.Y or 600) * 0.38), 132, 360))
+			pic.BackgroundColor3 = Color3.fromRGB(41, 39, 35)
+			pic.ScaleType = Enum.ScaleType.Fit
+			pic.Image = "rbxassetid://" .. tostring(artId)
+			pic.Parent = scroll
+			corner(pic, 8)
+			local caption = mkLabel(scroll, "게임 교역품 원화", 13, COLORS.brown, false, 2)
+			caption.Name = "StoryKnowledgeArtCredit"
+		end
+		mkLabel(scroll, "칼리컷의 후추", 25, COLORS.ink, true, 3)
+		mkLabel(scroll, "교역품 · 인도양", 14, COLORS.brown, true, 4)
+		local Research = require(Shared:WaitForChild("KnowledgeCards"))
+		local article = Research.Articles.good_pepper
+		mkLabel(scroll, "역사와 배경", 19, COLORS.ink, true, 5)
+		if article then
+			for i, row in { { "무엇인가", article.details }, { "교역에서의 쓰임", article.context }, { "역사", article.history } } do
+				if row[2] then
+					local txt = mkLabel(scroll, row[1] .. " · " .. row[2], 16, COLORS.ink, false, 5 + i)
+					txt.LineHeight = 1.3
+				end
+			end
+		end
+		local source = require(Shared:WaitForChild("StoryKnowledgeWiki")).good_pepper
+		if source then
+			mkLabel(scroll, "위키백과 발췌 · 「" .. source.title .. "」", 14, COLORS.brown, true, 9)
+			mkLabel(scroll, source.excerpt, 16, COLORS.ink, false, 10)
+			mkLabel(scroll, "한국어 위키백과 기여자 · 판 " .. tostring(source.revision)
+				.. " · CC BY-SA 4.0 · 원문 중 한 문장 발췌", 13, COLORS.brown, false, 11)
+		end
+		mkLabel(scroll, "게임에서", 19, COLORS.ink, true, 12)
+		mkLabel(scroll, quest.summary, 16, COLORS.ink, false, 13)
+		local back = mkButton(box, "읽던 곳으로 돌아가기", COLORS.brown, UDim2.new(1, -24, 0, 46), function() layer:Destroy() end, true)
+		back.Position = UDim2.new(0, 12, 1, -54)
+	end
+
 	function H.openJournal()
 		if open then
 			open:Destroy()
@@ -3513,6 +3599,11 @@ do
 			if #reward > 0 then detail ..= "\n확정 보상 · " .. table.concat(reward, " · ") end
 			local card = goal(a.name, detail, if amount > 0 then progress / amount else nil, COLORS.blue)
 			local step = H.nextStep and H.nextStep(a.id)
+			if H.hasStoryKnowledge(a) then
+				local knowledge = mkButton(card, "관련 지식 · 칼리컷의 후추", COLORS.brown, UDim2.new(1, 0, 0, 46),
+					function() H.openStoryKnowledge(a, layer) end, true)
+				knowledge.LayoutOrder = 5
+			end
 			if step then
 				local action = mkButton(card, if progress >= amount and amount > 0 then "수령 화면 보기" else "이 의뢰 이어가기",
 					COLORS.green, UDim2.new(1, 0, 0, 46), function() close(); H.goAdvice(step.tab, step) end, true)
@@ -3738,6 +3829,11 @@ do
 		local current = 1
 		local tocButtons = {}
 		local prev, nextB
+		local chapterKnowledge = nil
+		local knowledge = mkButton(book, "관련 지식 · 칼리컷의 후추", COLORS.brown,
+			if narrow then UDim2.new(1, -28, 0, 44) else UDim2.new(1, -270, 0, 44), nil, true)
+		knowledge.Position = page.Position
+		knowledge.Visible = false
 		-- [자동 읽기] 글자가 한 자씩 써지고, 쓰이는 곳을 따라 책장이 내려가며, 장이 끝나면 다음 장으로 넘어간다
 		local auto = { on = false, speed = 2, token = 0 }
 		local autoBtn, speedBtn
@@ -3750,10 +3846,23 @@ do
 			if autoBtn then autoBtn.Text = "▶ 자동 읽기" end
 			g:SetAttribute("AutoRead", false)
 		end
+		knowledge.Activated:Connect(function()
+			if not chapterKnowledge then return end
+			if auto.on then stopAuto() end
+			H.openStoryKnowledge(chapterKnowledge, g)
+		end)
 		local startAuto
 		local function showChapter(i)
 			current = math.clamp(i, 1, #groups)
 			text.Text = chapterText(groups[current])
+			chapterKnowledge = nil
+			for _, q in groups[current].items do
+				if H.hasStoryKnowledge(q) then chapterKnowledge = q; break end
+			end
+			knowledge.Visible = chapterKnowledge ~= nil
+			local extra = if knowledge.Visible then 50 else 0
+			page.Position = if narrow then UDim2.fromOffset(14, 116 + extra) else UDim2.fromOffset(256, 58 + extra)
+			page.Size = if narrow then UDim2.new(1, -28, 1, -176 - extra) else UDim2.new(1, -270, 1, -124 - extra)
 			page.CanvasPosition = Vector2.zero
 			if auto.on then startAuto() else text.MaxVisibleGraphemes = -1 end
 			for k, b in tocButtons do
