@@ -24133,7 +24133,7 @@ titlePanel.Position = UDim2.new(0, 14, 0.5, 0)
 titlePanel.Size = UDim2.new(0.58, 0, 1, -28)
 do
 	local lim = Instance.new("UISizeConstraint")
-	lim.MaxSize = Vector2.new(720, 9999)
+	lim.MaxSize = Vector2.new(1400, 9999)
 	lim.Parent = titlePanel
 end
 titlePanel.BackgroundColor3 = COLORS.paper
@@ -24345,20 +24345,32 @@ renderTitle = function()
 
 	-- ① 나라
 	tLabel(titleScroll, "① 출발할 나라를 선택해", 22, COLORS.muted, true, nxt())
+	local nationLayout = Instance.new("Frame")
+	nationLayout.Name = "TitleNationLayout"
+	nationLayout.Size = UDim2.new(1, 0, 0, 0)
+	nationLayout.AutomaticSize = Enum.AutomaticSize.Y
+	nationLayout.BackgroundTransparency = 1
+	nationLayout.LayoutOrder = nxt()
+	nationLayout.ZIndex = 12
+	nationLayout.Parent = titleScroll
+	local panels = Instance.new("UIListLayout")
+	panels.SortOrder = Enum.SortOrder.LayoutOrder
+	panels.Padding = UDim.new(0, 12)
+	panels.Parent = nationLayout
 	local grid = Instance.new("Frame")
 	grid.BackgroundTransparency = 1
 	grid.Size = UDim2.new(1, 0, 0, 0)
 	grid.AutomaticSize = Enum.AutomaticSize.Y
-	grid.LayoutOrder = nxt()
+	grid.LayoutOrder = 1
 	grid.ZIndex = 12
 	grid.Name = "TitleNationGrid"
-	grid.Parent = titleScroll
+	grid.Parent = nationLayout
 	local gl = Instance.new("UIGridLayout")
 	local function sizeCountryGrid()
 		local width = grid.AbsoluteSize.X
-		local columns = if width >= 510 then 3 elseif width >= 310 then 2 else 1
+		local columns = if width >= 453 then 3 elseif width >= 300 then 2 else 1
 		gl.FillDirectionMaxCells = columns
-		gl.CellSize = UDim2.new(1 / columns, -6, 0, 70)
+		gl.CellSize = UDim2.new(1 / columns, -6, 0, 60)
 	end
 	grid:GetPropertyChangedSignal("AbsoluteSize"):Connect(sizeCountryGrid)
 	sizeCountryGrid()
@@ -24401,12 +24413,12 @@ renderTitle = function()
 			end
 		end
 		local nm = mkLabel(card, n.name, 19, INK, true)
-		nm.Position = UDim2.fromOffset(48, 6)
+		nm.Position = UDim2.fromOffset(48, 5)
 		nm.Size = UDim2.new(1, -52, 0, 26)
 		nm.AutomaticSize = Enum.AutomaticSize.None
 		nm.ZIndex = 14
 		local sub = mkLabel(card, "⚓ " .. PortData.Ports[PortEras.startPortFor(n, 1517)].name, 15, INK_SOFT, false)
-		sub.Position = UDim2.fromOffset(48, 36)
+		sub.Position = UDim2.fromOffset(48, 31)
 		sub.Size = UDim2.new(1, -52, 0, 20)
 		sub.AutomaticSize = Enum.AutomaticSize.None
 		sub.ZIndex = 14
@@ -24422,48 +24434,41 @@ renderTitle = function()
 		card.Parent = grid
 	end
 
-	-- 선택한 나라의 주인공 소개
+	-- No portraits before the painter event. Summary reads the actual selected nation.
 	local box = Instance.new("Frame")
+	box.Name = "TitleSelectedNationSummary"
+	box.LayoutOrder = 2
 	box.Size = UDim2.new(1, 0, 0, 0)
 	box.AutomaticSize = Enum.AutomaticSize.Y
-	box.BackgroundColor3 = Color3.fromRGB(236, 215, 177)
+	box.BackgroundColor3 = Color3.fromRGB(247, 237, 216)
 	box.BorderSizePixel = 0
-	box.LayoutOrder = nxt()
 	box.ZIndex = 12
-	corner(box, 10)
-	bookMaterial(box, "parchment", 170)
-	do
-		local st = Instance.new("UIStroke")
-		st.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-		st.Color = GOLD
-		st.Transparency = 0.55
-		st.Parent = box
-		local pad = Instance.new("UIPadding")
-		pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 8), UDim.new(0, 8)
-		pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 8), UDim.new(0, 10)
-		pad.Parent = box
-		local hl = Instance.new("UIListLayout")
-		hl.FillDirection = Enum.FillDirection.Horizontal
-		hl.Padding = UDim.new(0, 10)
-		hl.Parent = box
+	box.Parent = nationLayout
+	corner(box, 7)
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 12), UDim.new(0, 12)
+	pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 12), UDim.new(0, 12)
+	pad.Parent = box
+	local flow = Instance.new("UIListLayout")
+	flow.SortOrder = Enum.SortOrder.LayoutOrder
+	flow.Padding = UDim.new(0, 7)
+	flow.Parent = box
+	local flag = require(Shared:WaitForChild("Flags")).build(box, cur.id, 78, 48)
+	flag.LayoutOrder = 1
+	flag.ZIndex = 13
+	for _, node in flag:GetDescendants() do if node:IsA("GuiObject") then node.ZIndex = 14 end end
+	tLabel(box, cur.name, 21, INK, true, 2)
+	local port = PortData.Ports[PortEras.startPortFor(cur, chosenYear)]
+	tLabel(box, "첫 출항지 · " .. port.name, 17, INK, true, 3)
+	tLabel(box, cur.summary, 16, INK_SOFT, false, 4)
+	local function fitNation()
+		local wide = nationLayout.AbsoluteSize.X >= 580
+		panels.FillDirection = if wide then Enum.FillDirection.Horizontal else Enum.FillDirection.Vertical
+		grid.Size = UDim2.new(if wide then 0.70 else 1, if wide then -6 else 0, 0, 0)
+		box.Size = UDim2.new(if wide then 0.30 else 1, if wide then -6 else 0, 0, 0)
 	end
-	local hp = heroPortrait(box, cur.id, 78, 98)
-	hp.ZIndex = 13
-	box.Parent = titleScroll
-	local info = Instance.new("Frame")
-	info.BackgroundTransparency = 1
-	info.Size = UDim2.new(1, -92, 0, 0)
-	info.AutomaticSize = Enum.AutomaticSize.Y
-	info.ZIndex = 13
-	info.Parent = box
-	do
-		local ll = Instance.new("UIListLayout")
-		ll.Padding = UDim.new(0, 3)
-		ll.Parent = info
-	end
-	tLabel(info, cur.name, 22, GOLD, true)
-	tLabel(info, "출발 항구  " .. PortData.Ports[PortEras.startPortFor(cur, 1517)].name, 17, COLORS.text, true)
-	tLabel(info, cur.summary, 16, COLORS.muted, false)
+	nationLayout:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitNation)
+	task.defer(fitNation)
 
 	-- ② 출신 성분
 	local originHeading = tLabel(titleScroll, "② 집안 선택 · 탐험 기본 무기", 22, COLORS.muted, true, nxt())
@@ -24644,7 +24649,7 @@ function H.setTitleMode(on)
 	local quietCover = view ~= nil and not newGameMode and not H.titleSetupOpen
 	titlePanel.Position = if portrait then UDim2.new(0.5, 0, 1, -8) else UDim2.new(0.045, 0, 0.5, 0)
 	titlePanel.Size = if portrait then UDim2.new(0.94, 0, 0.70, 0)
-		elseif quietCover then UDim2.new(0.39, 0, 0.80, 0) else UDim2.new(0.53, 0, 1, -28)
+		elseif quietCover then UDim2.new(0.39, 0, 0.80, 0) else UDim2.new(0.91, 0, 1, -28)
 	if titleVisible then
 		main.Visible = false
 	elseif H.wasTitle then
