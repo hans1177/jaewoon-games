@@ -4246,7 +4246,13 @@ test('항구 NPC의 커프·장화·장신구는 관절에 맞고 원본 금속 
   assert.ok(shot[focus-1].code.includes('NPC_FACE_CAMERA_WRONG_SIDE'));
   assert.ok(shot[focus-1].code.includes('NPC_FACE_SHOT_OUTSIDE_VIEW'));
   assert.ok(shot[focus-1].code.includes('workspace:SetAttribute("ShotFov",46)'));
-  assert.ok(shot[focus-1].code.includes('BACKWARDS=0 DECAL='));
+  // [입체/평면 얼굴 진단] 뒤집힘 0건 및 유형별 실물 구조 증거를 모두 요구한다.
+  assert.ok(shot[focus-1].code.includes('BACKWARDS=0 NATIVE='));
+  assert.ok(shot[focus-1].code.includes(' CLASSIC='));
+  assert.ok(shot[focus-1].code.includes(' STRUCTURE='));
+  assert.ok(shot[focus-1].code.includes('assert(missing==0'));
+  assert.ok(shot[focus-1].code.includes('assert(#reversed==0'));
+  assert.ok(shot[focus-1].code.includes('VISUAL_REVIEW_REQUIRED'));
 });
 
 // [대항해시대 전장 지형 회귀] 신규 내부 CC0 원본·체험 권한과 실제 구릉/물결 연결을 기존 QA에서 확인한다.
