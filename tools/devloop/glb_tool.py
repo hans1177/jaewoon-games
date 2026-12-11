@@ -1697,10 +1697,13 @@ def rig(src, out, game, skeleton):
             source=retarget.get("source")
             source_clip=retarget.get("clip")
             mapping=retarget.get("mapping")
+            automatic=retarget.get("autoMap",mapping is None)
+            if type(automatic) is not bool or (automatic and mapping is not None):
+                raise ValueError("자동 대응과 수동 대응표 동시 지정 금지")
             speed=float(retarget.get("speed",1.))
             if (not isinstance(source,str) or not source or not isinstance(source_clip,str)
-                    or not isinstance(mapping,dict) or not 1<=len(mapping)<=49
-                    or set(mapping)-set(names) or "Root" in mapping
+                    or (not automatic and (not isinstance(mapping,dict) or not 1<=len(mapping)<=49
+                        or set(mapping)-set(names) or "Root" in mapping))
                     or not math.isfinite(speed) or not .5<=speed<=2):
                 raise ValueError("재사용 원본·대응 관절·속도 범위 오류")
             source_path=Path(source)
@@ -1726,6 +1729,125 @@ def rig(src, out, game, skeleton):
             if len(matching)!=1:
                 raise ValueError("원본 동작 이름 누락 또는 중복")
             da=matching[0]
+            automatic_evidence=None
+            if automatic:
+                # 이름에 의존하지 않는 보수적 자동 대응: 동일한 관절 트리의
+                # 하위 구조, 실제 뼈 방향, 상대 길이를 함께 비교한다.
+                if len(joint_ids)!=len(names) or len(set(joint_ids))!=len(joint_ids):
+                    raise ValueError("자동 대응은 같은 관절 수의 뼈대만 지원")
+                joint_set=set(joint_ids)
+                source_parent={}
+                for i,node in enumerate(donor_nodes):
+                    for child in node.get("children",[]):
+                        if child in joint_set:
+                            if child in source_parent:
+                                raise ValueError("원본 관절 부모 중복")
+                            source_parent[child]=i
+                roots=[i for i in joint_ids if source_parent.get(i) not in joint_set]
+                if len(roots)!=1:
+                    raise ValueError("자동 대응 원본 루트 불명확")
+                root=roots[0]
+                # 비관절 상위 변환은 좌표계 모호성을 피하기 위해 제외.
+                if root in source_parent:
+                    raise ValueError("자동 대응은 독립 원본 관절 루트 필요")
+                sc_children={i:[] for i in joint_ids}
+                for i in joint_ids:
+                    if i!=root:
+                        sc_children[source_parent[i]].append(i)
+                tc_children={i:[] for i in range(len(names))}
+                for i in range(1,len(names)):
+                    tc_children[parents[i]].append(i)
+                def mulq(a,b):
+                    return np.r_[a[3]*b[:3]+b[3]*a[:3]+np.cross(a[:3],b[:3]),a[3]*b[3]-a[:3]@b[:3]]
+                sworld={}
+                squats={}
+                sig_s={}
+                visiting=set()
+                def walk_source(i,parent_q,parent_pos):
+                    if i in visiting or i in sworld:
+                        raise ValueError("원본 관절 순환 또는 중복")
+                    visiting.add(i)
+                    node=donor_nodes[i]
+                    q=np.asarray(node.get("rotation",[0.,0.,0.,1.]),float)
+                    t=np.asarray(node.get("translation",[0.,0.,0.]),float)
+                    if ("matrix" in node or node.get("extensions") or q.shape!=(4,) or t.shape!=(3,)
+                            or not np.isfinite(q).all() or not np.isfinite(t).all()
+                            or abs(np.linalg.norm(q)-1)>.001 or not np.allclose(node.get("scale",[1,1,1]),[1,1,1])):
+                        raise ValueError("자동 대응 원본 기본 변환 오류")
+                    squats[i]=mulq(parent_q,q/np.linalg.norm(q))
+                    sworld[i]=parent_pos+quat_mat(parent_q)@t
+                    sig_s[i]=tuple(sorted(walk_source(c,squats[i],sworld[i]) for c in sc_children[i]))
+                    visiting.remove(i)
+                    return sig_s[i]
+                sig_t={}
+                def walk_target(i):
+                    sig_t[i]=tuple(sorted(walk_target(c) for c in tc_children[i]))
+                    return sig_t[i]
+                if walk_source(root,np.array([0.,0.,0.,1.]),np.zeros(3))!=walk_target(0) or len(sworld)!=len(names):
+                    raise ValueError("자동 대응 관절 트리 구조 불일치")
+                slens=[np.linalg.norm(sworld[i]-sworld[source_parent[i]]) for i in joint_ids if i!=root]
+                tlens=[np.linalg.norm(points[i]-points[parents[i]]) for i in range(1,len(names))]
+                if min(slens+tlens)<1e-8:
+                    raise ValueError("자동 대응 길이 없는 뼈")
+                scale_s=float(sum(slens)); scale_t=float(sum(tlens))
+                pairs={0:root}
+                evidence=[]
+                pending=[0]
+                while pending:
+                    ti=pending.pop(0); si=pairs[ti]
+                    remaining=set(sc_children[si])
+                    for child in tc_children[ti]:
+                        tv=points[child]-points[ti]
+                        tl=float(np.linalg.norm(tv))
+                        candidates=[]
+                        for sj in remaining:
+                            if sig_s[sj]!=sig_t[child]:
+                                continue
+                            sv=sworld[sj]-sworld[si]
+                            sl=float(np.linalg.norm(sv))
+                            cosine=float(np.clip((sv/sl)@(tv/tl),-1,1))
+                            ratio=(sl/scale_s)/(tl/scale_t)
+                            if cosine<.3 or not .2<=ratio<=5:
+                                continue
+                            score=cosine-.18*abs(math.log(ratio))
+                            candidates.append((score,sj,cosine,ratio))
+                        candidates.sort(reverse=True)
+                        if not candidates or (len(candidates)>1 and candidates[0][0]-candidates[1][0]<.12):
+                            raise ValueError("자동 대응 불명확한 분기: 명시 관절 대응 필요")
+                        score,sj,cosine,ratio=candidates[0]
+                        pairs[child]=sj
+                        remaining.remove(sj)
+                        pending.append(child)
+                        evidence.append({"target":names[child],"source":donor_nodes[sj]["name"],
+                                         "directionCosine":cosine,"relativeLengthRatio":ratio,
+                                         "margin":None if len(candidates)==1 else score-candidates[1][0]})
+                animated={ch.get("target",{}).get("node") for ch in da.get("channels",[])
+                          if ch.get("target",{}).get("path")=="rotation"}
+                mapping={}
+                for ti,si in pairs.items():
+                    if ti==0 or si not in animated:
+                        continue
+                    # 기존 기본 회전의 로컬 축을 모델 좌표로 옮긴 뒤
+                    # 대응하는 뼈 방향을 최소 회전으로 맞춘다.
+                    if len(tc_children[ti])==1:
+                        tc=tc_children[ti][0]; sj=pairs[tc]
+                        u=sworld[sj]-sworld[si]; v=points[tc]-points[ti]
+                    else:
+                        u=sworld[si]-sworld[source_parent[si]]
+                        v=points[ti]-points[parents[ti]]
+                    u=u/np.linalg.norm(u); v=v/np.linalg.norm(v)
+                    d=float(np.clip(u@v,-1,1))
+                    if d<-.95:
+                        raise ValueError("자동 대응 회전축 반전: 명시 기준축 필요")
+                    align=np.r_[np.cross(u,v),1+d]
+                    align/=np.linalg.norm(align)
+                    basis=mulq(align,squats[si])
+                    mapping[names[ti]]={"joint":donor_nodes[si]["name"],"basis":(basis/np.linalg.norm(basis)).tolist()}
+                if not mapping:
+                    raise ValueError("자동 대응에 재사용 가능한 비루트 회전 없음")
+                automatic_evidence={"method":"TREE_DIRECTION_LENGTH_MATCH",
+                                    "matchedJoints":len(pairs),"rotationChannels":len(mapping),
+                                    "pairs":evidence,"semanticRecognition":False}
             used=set()
             end=0.
             for target,entry in mapping.items():
@@ -1773,7 +1895,7 @@ def rig(src, out, game, skeleton):
             duration=end/speed
             motion_originals[donor_original["sha256"]]=donor_original
             transfer_info={"source":donor_original,"clip":source_clip,"speed":speed,
-                           "mapping":mapping,"method":"LOCAL_REST_DELTA_ROTATION",
+                           "mapping":mapping,"automaticMapping":automatic_evidence,"method":"LOCAL_REST_DELTA_ROTATION",
                            "translationCopied":False,"scaleCopied":False}
         if sequence is not None:
             if (not isinstance(sequence, list) or not 2 <= len(sequence) <= 8
