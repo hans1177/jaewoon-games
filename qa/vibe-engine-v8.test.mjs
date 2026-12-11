@@ -1004,3 +1004,38 @@ with tempfile.TemporaryDirectory() as d:
   const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
   assert.equal(r.status,0,r.stderr+r.stdout);
 });
+
+
+test('공용 보조 모션: 감쇠 스프링·관성 지연·반복 자세 연속성', {skip: !hasNumpy}, () => {
+  const script = `import sys,tempfile,pathlib,json,struct,hashlib
+sys.path.insert(0,"tools/devloop")
+import glb_tool as g
+import numpy as n
+from unittest.mock import patch
+j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}]}
+raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4)
+b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)
+p=n.array([[0,0,0],[1,0,0],[2,0,0],[1,.2,0],[2,.2,0],[0,.2,0]],float)
+b.j["meshes"][0]["primitives"]=[{"attributes":{"POSITION":b.add_accessor(p,5126,"VEC3",34962,True)},"indices":b.add_accessor(n.array([0,1,3,0,3,5,1,2,4,1,4,3]),5123,"SCALAR",34963)}]
+spec={"joints":[{"name":"Root","parent":None,"position":[0,0,0]},{"name":"Mid","parent":"Root","position":[1,0,0]},{"name":"End","parent":"Mid","position":[2,0,0]}],"motions":[{"name":"Spring","duration":1,"loop":True,"tracks":{"Mid":{"axis":[0,0,1],"keys":[[0,0],[.5,60],[1,0]]}},"secondaryMotion":[{"driver":"Mid","joint":"End","axis":[0,0,1],"frequency":1.5,"damping":.7,"gain":.8,"limitDegrees":35}]}]}
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d); src=root/"src.glb"; out=root/"assets/inbox-hold/spring.glb"
+ raw=b.to_bytes(); src.write_bytes(raw)
+ with patch.object(g,"approved_original",return_value=(raw,{"sha256":hashlib.sha256(raw).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+  r=g.rig(src,out,root,spec)
+  qa=r["rigAuthoring"]["motions"][0]["secondaryMotion"][0]
+  assert 0<qa["peakDegrees"]<=35.00001 and qa["meanLagDegrees"]>1
+  q=g.Glb.load(out); anim=q.j["animations"][0]; joints=q.j["skins"][0]["joints"]
+  ch=next(c for c in anim["channels"] if c["target"]["node"]==joints[2])
+  vals=q.accessor(anim["samplers"][ch["sampler"]]["output"])
+  assert n.allclose(vals[0],vals[-1]) and n.allclose(n.linalg.norm(vals,axis=1),1)
+  assert n.ptp(vals[:,2])>.05 and src.read_bytes()==raw
+  assert all(c["target"]["node"]!=joints[0] for c in anim["channels"])
+  spec["motions"][0]["secondaryMotion"][0]["frequency"]=100
+  try: g.rig(src,out.with_name("bad.glb"),root,spec); assert False
+  except ValueError: pass
+  assert not out.with_name("bad.glb").exists()
+`;
+  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
