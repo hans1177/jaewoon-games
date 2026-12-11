@@ -19779,9 +19779,10 @@ do
 					.. (if first.event then "\n관련 사건: " .. tostring(first.event) else ""))
 			end
 			if wikiEntry then
-				section("위키백과 발췌 (영어)", wikiEntry.excerpt)
-				para("영어 위키백과 「" .. wikiEntry.title .. "」 기여자 · CC BY-SA 4.0", 13, SOFTT, false)
-				para("https://en.wikipedia.org/wiki/Special:PermanentLink/" .. tostring(wikiEntry.revision), 13, SOFTT, false)
+				local korean = wikiEntry.language == "ko"
+				section(if korean then "위키백과 발췌" else "위키백과 발췌 (영어)", wikiEntry.excerpt)
+				para((if korean then "한국어" else "영어") .. " 위키백과 「" .. wikiEntry.title .. "」 기여자 · CC BY-SA 4.0", 13, SOFTT, false)
+				para((if korean then "https://ko.wikipedia.org" else "https://en.wikipedia.org") .. "/wiki/Special:PermanentLink/" .. tostring(wikiEntry.revision), 13, SOFTT, false)
 			end
 			if article and type(article.sources) == "table" and #article.sources > 0 then
 				para("참고: " .. table.concat(article.sources, " · "), 13, SOFTT, false)

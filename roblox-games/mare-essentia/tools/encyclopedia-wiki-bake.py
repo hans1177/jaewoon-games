@@ -9,11 +9,56 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[1]
 SHARED = ROOT / "src/ReplicatedStorage/Shared"
 OUTPUT = SHARED / "EncyclopediaWikipediaGenerated.luau"
-API = "https://en.wikipedia.org/w/api.php"
+
 
 def literal(value):
     # Luau recognizes UTF-8 directly. Disallow control characters before encoding.
     return json.dumps(value, ensure_ascii=False)
+
+def valid_title(title):
+    return isinstance(title, str) and 0 < len(title) <= 160 and not re.search(r"[\x00-\x1f|#<>]", title)
+
+def query(titles, language):
+    result = {}
+    for start in range(0, len(titles), 20):
+        batch = set(titles[start:start + 20])
+        params = {"action": "query", "format": "json", "formatversion": 2,
+                  "prop": "extracts|info|pageprops", "exintro": 1, "explaintext": 1,
+                  "exlimit": 20, "exchars": 220, "titles": "|".join(sorted(batch))}
+        if language == "en":
+            params.update(prop=params["prop"] + "|langlinks", lllang="ko", lllimit=20)
+        req = Request(f"https://{language}.wikipedia.org/w/api.php?" + urlencode(params),
+                      headers={"User-Agent": "MareEssentiaEncyclopedia/1.0 (https://github.com/hans1177/jaewoon-games)"})
+        try:
+            with urlopen(req, timeout=2) as response:
+                payload = response.read(256 * 1024 + 1)
+            if len(payload) > 256 * 1024:
+                continue
+            pages = json.loads(payload).get("query", {}).get("pages", [])
+        except (OSError, ValueError, AttributeError):
+            break
+        for page in pages:
+            if not isinstance(page, dict):
+                continue
+            title, rev = page.get("title"), page.get("lastrevid")
+            if (not valid_title(title) or title not in batch or page.get("ns") != 0
+                    or page.get("pagelanguage") != language or page.get("missing") or page.get("redirect")
+                    or "disambiguation" in (page.get("pageprops") or {})
+                    or type(rev) is not int or rev < 1):
+                continue
+            result[title] = page
+    return result
+
+def excerpt_of(page, language):
+    if not page or not isinstance(page.get("extract"), str):
+        return None
+    words = re.findall(r"\S+", re.sub(r"[\x00-\x1f<>]", " ", page["extract"]))
+    if len(words) < 6:
+        return None
+    excerpt = " ".join(words[:22]).rstrip("…")
+    if len(words) > 22 or not excerpt.endswith((".", "!", "?")):
+        excerpt += "…"
+    return page["title"], language, page["lastrevid"], excerpt
 
 def main():
     source = (SHARED / "KnowledgeCards.luau").read_text(encoding="utf-8")
@@ -40,43 +85,28 @@ def main():
             mapping.setdefault(key, unquote(title).replace("_", " "))
     titles = sorted(set(mapping.values()))
     cache = {}
-    for start in range(0, len(titles), 20):
-        params = urlencode({"action": "query", "format": "json", "formatversion": 2,
-                            "prop": "extracts|info|pageprops", "exintro": 1, "explaintext": 1,
-                            "exlimit": 20, "exchars": 220, "titles": "|".join(titles[start:start+20])})
-        req = Request(API + "?" + params, headers={
-            "User-Agent": "MareEssentiaEncyclopedia/1.0 (https://github.com/hans1177/jaewoon-games)"})
-        try:
-            with urlopen(req, timeout=4) as response:
-                payload = response.read(256 * 1024 + 1)
-                if len(payload) > 256 * 1024:
-                    break
-                data = json.loads(payload)
-            pages = data.get("query", {}).get("pages", [])
-        except (OSError, ValueError, AttributeError):
-            # The build can continue with the shipped in-game articles.
-            break
-        for page in pages:
-            title, rev = page.get("title"), page.get("lastrevid")
-            if (title not in titles or page.get("ns") != 0 or page.get("pagelanguage") != "en"
-                    or "disambiguation" in page.get("pageprops", {}) or type(rev) is not int or rev < 1):
-                continue
-            if not isinstance(page.get("extract"), str):
-                continue
-            words = re.findall(r"\S+", re.sub(r"[\x00-\x1f<>]", " ", page.get("extract", "")))
-            if len(words) >= 6:
-                excerpt = " ".join(words[:22]).rstrip("…")
-                if len(words) > 22 or not excerpt.endswith((".", "!", "?")):
-                    excerpt += "…"
-                cache[title] = (rev, excerpt)
+    by_english = query(titles, "en")
+    korean_titles = {}
+    for title, page in by_english.items():
+        links = [link.get("title") for link in page.get("langlinks", [])
+                 if isinstance(link, dict) and link.get("lang") == "ko"
+                 and valid_title(link.get("title"))]
+        if len(links) == 1:
+            korean_titles[title] = links[0]
+    by_korean = query(sorted(set(korean_titles.values())), "ko")
+    for title, english in by_english.items():
+        korean = by_korean.get(korean_titles.get(title))
+        entry = excerpt_of(korean, "ko") or excerpt_of(english, "en")
+        if entry:
+            cache[title] = entry
     if not cache:
         print("Wikipedia unavailable or no exact matches; retain the bundled encyclopedia.")
         return
-    out = ["--!strict", "-- Generated at build time from mapped English Wikipedia articles (CC BY-SA 4.0).", "return {"]
+    out = ["--!strict", "-- Generated from linked Wikipedia articles (CC BY-SA 4.0).", "return {"]
     for card, title in sorted(mapping.items()):
         if title in cache:
-            rev, excerpt = cache[title]
-            out.append(f"\t{card} = {{ title = {literal(title)}, revision = {rev}, excerpt = {literal(excerpt)} }},")
+            page_title, language, rev, excerpt = cache[title]
+            out.append(f"\t{card} = {{ title = {literal(page_title)}, language = {literal(language)}, revision = {rev}, excerpt = {literal(excerpt)} }},")
     out.append("}")
     tmp = OUTPUT.with_suffix(".tmp")
     tmp.write_text("\n".join(out) + "\n", encoding="utf-8")
