@@ -1261,8 +1261,9 @@ def rig(src, out, game, skeleton):
     if not isinstance(skeleton, dict):
         raise ValueError("리그 설정 형식 오류")
     auto_chain=skeleton.get("autoChain")
-    if auto_chain is not None and "joints" in skeleton:
-        raise ValueError("명시 관절과 자동 사슬 중 하나만 선택")
+    auto_branches=skeleton.get("autoBranches")
+    if sum((auto_chain is not None,auto_branches is not None,"joints" in skeleton))!=1:
+        raise ValueError("명시 관절·자동 사슬·자동 분기 중 하나만 선택")
     sc = Scene(g)
     world = sc.world()
     nodes = j.get("nodes", [])
@@ -1388,6 +1389,93 @@ def rig(src, out, game, skeleton):
               for i,name in enumerate(labels)]
         auto_info={"method":"AREA_WEIGHTED_PCA_SECTION_CENTER","axis":axis.tolist(),
                    "axisVarianceRatio":ratio,"sections":sections,"jointNames":labels}
+    elif auto_branches is not None:
+        # 공용 분기 리그: 지정한 루트에서 실제 표면 연결을 따라 거리장을
+        # 전파하고, 동일 거리대의 연결 성분을 계층 관절로 축약한다.
+        # 사지 개수/종족/좌우 의미를 임의 추측하지 않는다.
+        import heapq
+        if not isinstance(auto_branches,dict):
+            raise ValueError("자동 분기 설정 형식 오류")
+        root_hint=np.asarray(auto_branches.get("rootRelativePosition"),float)
+        levels=auto_branches.get("levels",8)
+        if (root_hint.shape!=(3,) or not np.isfinite(root_hint).all() or np.any(root_hint<0)
+                or np.any(root_hint>1) or type(levels) is not int or not 3<=levels<=16
+                or extent<=1e-9 or len(all_pos)>40000):
+            raise ValueError("자동 분기 루트·거리 단계 범위 오류")
+        verts, faces0, _=mesh_world_geometry(g,sc)
+        if not len(faces0) or len(faces0)>40000:
+            raise ValueError("자동 분기 메시 예산 초과")
+        vertices,weld=np.unique(verts,axis=0,return_inverse=True)
+        tri=weld.reshape(-1)[faces0]
+        edges=np.unique(np.sort(np.concatenate((tri[:,[0,1]],tri[:,[1,2]],tri[:,[2,0]])),axis=1),axis=0)
+        graph=[[] for _ in vertices]
+        max_edge=0.
+        for u,v in edges:
+            if u==v:
+                raise ValueError("자동 분기 원본에 축퇴 변 존재")
+            cost=float(np.linalg.norm(vertices[u]-vertices[v]))
+            max_edge=max(max_edge,cost)
+            graph[u].append((int(v),cost))
+            graph[v].append((int(u),cost))
+        root_pos=lo+root_hint*(hi-lo)
+        seed=int(np.argmin(np.linalg.norm(vertices-root_pos,axis=1)))
+        distance=np.full(len(vertices),np.inf)
+        distance[seed]=0.
+        queue=[(0.,seed)]
+        while queue:
+            d,u=heapq.heappop(queue)
+            if d>distance[u]:
+                continue
+            for v,cost in graph[u]:
+                nd=d+cost
+                if nd<distance[v]:
+                    distance[v]=nd
+                    heapq.heappush(queue,(nd,v))
+        if not np.isfinite(distance).all():
+            raise ValueError("자동 분기는 단일 연결 메시만 지원")
+        far=float(distance.max())
+        width=max(far/levels,max_edge*1.05)
+        if far/width<2:
+            raise ValueError("자동 분기 표면 표본 부족: 정밀한 메시 필요")
+        bands=np.floor(distance/width).astype(int)
+        labels=np.full(len(vertices),-1,dtype=np.int64)
+        components=[]
+        for band in range(int(bands.max())+1):
+            for u in np.flatnonzero(bands==band):
+                if labels[u]>=0:
+                    continue
+                cid=len(components)
+                stack=[int(u)]
+                labels[u]=cid
+                members=[]
+                while stack:
+                    v=stack.pop()
+                    members.append(v)
+                    for w,_ in graph[v]:
+                        if bands[w]==band and labels[w]<0:
+                            labels[w]=cid
+                            stack.append(w)
+                parents0={int(labels[w]) for v in members for w,_ in graph[v] if bands[w]<band}
+                if (cid==0 and parents0) or (cid>0 and (len(parents0)!=1 or min(parents0)<0)):
+                    raise ValueError("자동 분기 병합·순환·불명확한 부모: 명시 관절 필요")
+                parent=-1 if cid==0 else next(iter(parents0))
+                components.append({"band":band,"members":members,"parent":parent,
+                                   "position":vertices[members].mean(0).tolist()})
+                if len(components)>50:
+                    raise ValueError("자동 분기 최대 관절 수 초과")
+        child_counts=np.zeros(len(components),dtype=int)
+        for c in components:
+            if c["parent"]>=0:
+                child_counts[c["parent"]]+=1
+        if len(components)<3 or not np.any(child_counts>1):
+            raise ValueError("분기 없는 표면은 자동 사슬 또는 명시 관절 사용")
+        labels0=["Root"]+[f"Branch{i:02d}" for i in range(1,len(components))]
+        rows=[{"name":labels0[i],"parent":None if c["parent"]<0 else labels0[c["parent"]],
+               "position":c["position"]} for i,c in enumerate(components)]
+        auto_info={"method":"GEODESIC_BAND_COMPONENT_TREE","rootSeed":seed,
+                   "bandWidth":width,"jointNames":labels0,"branchJoints":int((child_counts>1).sum()),
+                   "sections":[{"band":c["band"],"samples":len(c["members"]),"parent":c["parent"]}
+                               for c in components]}
     else:
         rows=skeleton.get("joints")
     if not isinstance(rows, list) or not 2 <= len(rows) <= 50:
@@ -1464,7 +1552,7 @@ def rig(src, out, game, skeleton):
                    "skeleton": joint_start, "inverseBindMatrices": ib}]
     # 선택형 표면 거리 리깅: 실제 삼각형 연결을 따라 관절 영향이 전달된다.
     # 떨어진 부품이 공간상 가까워도 연결되지 않은 면으로 영향이 새지 않는다.
-    weight_mode = skeleton.get("weightMode", "distance")
+    weight_mode = skeleton.get("weightMode", "surface" if auto_branches is not None else "distance")
     if weight_mode not in ("distance", "surface"):
         raise ValueError("지원하지 않는 스킨 가중치 방식")
     surface_distances = None
@@ -1872,7 +1960,8 @@ def rig(src, out, game, skeleton):
                              "influencedVertices": influences.tolist(), "multiWeightedVertices": multi,
                              "animationCount": len(motion_evidence), "motions": motion_evidence, "fittedLandmarks": fitted,
                              "method": "SURFACE_GEODESIC_LANDMARKS" if weight_mode=="surface" else "DISTANCE_WEIGHTED_EXPLICIT_OR_RELATIVE_LANDMARKS",
-                             "surfaceBinding":surface_info,"automaticChain":auto_info},
+                             "surfaceBinding":surface_info,"automaticChain":auto_info if auto_chain is not None else None,
+                             "automaticBranches":auto_info if auto_branches is not None else None},
             "registrationStatus": "HOLD_VISUAL_FIT_QA", "nativeVisualQa": "UNVERIFIED",
             "motionQa": "UNVERIFIED", "productionVerified": False}
     out.parent.mkdir(parents=True, exist_ok=True)
