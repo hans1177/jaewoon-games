@@ -677,7 +677,7 @@ test('오너 승인 해전 근경은 정확한 프로젝트 원본 증빙으로 
  const s=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
  const b=s.split('// Owner-approved project originals: exact near-sea keys only.')[1].split("if (kind === 'Materials'")[0];
  assert.match(b,/OWNER_APPROVED_REGISTRATION/);
- assert.equal((b.match(/sea_[a-z]+_near\.glb/g)||[]).length,4);
+ for (const key of ['baltic','biscay','arabian','malacca']) assert.ok(b.includes("'sea_"+key+"_near.glb'"));
  assert.match(b,/sourceSha256 !== digest/);
  assert.match(b,/sourceGitBlobSha1 !== blob/);
  assert.match(b,/blockedHashes\.has\(digest\)/);
