@@ -971,3 +971,36 @@ with tempfile.TemporaryDirectory() as d:
   const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
   assert.equal(r.status,0,r.stderr+r.stdout);
 });
+
+
+test('공용 모션 충돌 보정: 지정 구체 간격 유지와 실제 메시 중심 변화', {skip: !hasNumpy}, () => {
+  const script = `import sys,tempfile,pathlib,json,struct,hashlib
+sys.path.insert(0,"tools/devloop")
+import glb_tool as g
+import numpy as n
+from unittest.mock import patch
+j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}]}
+raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4)
+b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)
+pos=n.array([[0,0,0],[1,0,0],[2,0,0],[1,.2,0],[2,.2,0],[0,.2,0]],float)
+tri=n.array([0,1,3,0,3,5,1,2,4,1,4,3])
+b.j["meshes"][0]["primitives"]=[{"attributes":{"POSITION":b.add_accessor(pos,5126,"VEC3",34962,True)},"indices":b.add_accessor(tri,5123,"SCALAR",34963)}]
+spec={"joints":[{"name":"Root","parent":None,"position":[0,0,0]},{"name":"Mid","parent":"Root","position":[1,0,0]},{"name":"End","parent":"Mid","position":[2,0,0]}],"motions":[{"name":"Fold","duration":1,"loop":True,"tracks":{"Mid":{"axis":[0,0,1],"keys":[[0,0],[.5,165],[1,0]],"limitDegrees":170}},"collisionPairs":[{"joints":["Root","End"],"radii":[.16,.16]}]}]}
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d); src=root/"src.glb"; out=root/"assets/inbox-hold/fold.glb"
+ raw=b.to_bytes(); src.write_bytes(raw)
+ with patch.object(g,"approved_original",return_value=(raw,{"sha256":hashlib.sha256(raw).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+  r=g.rig(src,out,root,spec)
+  qa=r["rigAuthoring"]["motions"][0]; collision=qa["collisionCorrection"]
+  assert collision["correctedFrames"]>0 and collision["maxDepthBefore"]>.1
+  assert collision["maxDepthAfter"]<1e-5 and collision["runtimeVerified"] is False
+  assert qa["surfaceCenter"]["maxDisplacement"]>0 and qa["surfaceCenter"]["physicalMassVerified"] is False
+  q=g.Glb.load(out); sc=g.Scene(q); anim=q.j["animations"][0]; joints=q.j["skins"][0]["joints"]
+  for t in n.linspace(0,1,61):
+   pose=sc.world(sc.sample(anim,float(t)))
+   assert n.linalg.norm(pose[joints[0]][:3,3]-pose[joints[2]][:3,3])>=.32*n.linalg.norm(n.ptp(pos,axis=0))-1e-5
+  assert src.read_bytes()==raw and r["productionVerified"] is False
+`;
+  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
