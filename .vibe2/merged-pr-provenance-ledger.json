@@ -502292,11 +502292,165 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_b1170c3562eec5662b603e89",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18356",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "5dae2425319e13bd207bf7308f579c546c812ca9",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18356,
+        "baseBranch": "main",
+        "headBranch": "owner-monster-original-registration-20261211",
+        "baseSha": "5dae2425319e13bd207bf7308f579c546c812ca9",
+        "headSha": "4e40bd1d0301f7f387a1d9578c54588edd1b0c6e",
+        "mergeCommitSha": "480bcefdcc45372ecd2e93f7621354dfb2ae9af8",
+        "mergedAt": "2026-12-11T11:28:45Z",
+        "authorLogin": "hans1177",
+        "titleHash": "00f3bb66d3dd07d12a26d622a5bbeef77dad42a7d0e1601f1f5f767e5df275a9",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "owner-monster-original-registration-20261211",
+        "candidateSha": "4e40bd1d0301f7f387a1d9578c54588edd1b0c6e"
+      },
+      "changeStats": {
+        "changedFileCount": 25,
+        "codingRelevantFileCount": 15,
+        "addedLineCount": 704,
+        "deletedLineCount": 130,
+        "changedFiles": [
+          ".github/workflows/mare-existing-video-review.yml",
+          "AGENTS.md",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Monsters/boss_h44.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Monsters/boss_h44.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/boss_g27.glb",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/boss_g27.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/boss_g32.glb",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/boss_g32.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/giant_chief.glb",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/giant_chief.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/jungle_beast.glb",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/jungle_beast.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/ruin_guardian.glb",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/ruin_guardian.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/siren.glb",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/siren.glb.license.json",
+          "roblox-games/mare-essentia/docs/ASSET_MANAGEMENT.md",
+          "roblox-games/mare-essentia/docs/RULES.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tools/build_h44_sea_dragon.py",
+          "tools/devloop/dropbox_inbox.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/mare-existing-video-review.yml",
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Monsters/boss_h44.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/boss_g27.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/boss_g32.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/giant_chief.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/jungle_beast.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/ruin_guardian.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox/Monsters/siren.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tools/build_h44_sea_dragon.py",
+          "tools/devloop/dropbox_inbox.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18356",
+        "merge-commit:480bcefdcc45372ecd2e93f7621354dfb2ae9af8",
+        "base-main:5dae2425319e13bd207bf7308f579c546c812ca9"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3803
+    "total": 3804
   }
 }
