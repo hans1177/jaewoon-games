@@ -8042,8 +8042,8 @@ function FieldScene.start(opts)
 	local comboLabel = label(gui, "", 54, Color3.fromRGB(255, 226, 120))
 	comboLabel.Name = "FieldHitStreak"
 	comboLabel.AnchorPoint = Vector2.new(0.5, 0.5)
-	comboLabel.Position = UDim2.fromScale(0.5, 0.27)
-	comboLabel.Size = UDim2.new(0.94, 0, 0, 112)
+	comboLabel.Position = UDim2.new(0.5, 0, 1, -90)
+	comboLabel.Size = UDim2.new(0.48, 0, 0, 42)
 	comboLabel.TextTransparency = 1
 	-- [연타 전용 글꼴] 검증된 Roblox 기본 Bangers 폰트 + 먹색 외곽선. 외부 유료 폰트·이미지 없음.
 	comboLabel.Font = Enum.Font.Bangers
@@ -8057,8 +8057,8 @@ function FieldScene.start(opts)
 	local comboInfo = label(gui, "", if visualMobile then 12 else 15, Color3.fromRGB(202, 235, 255))
 	comboInfo.Name = "FieldStreakRecord"
 	comboInfo.AnchorPoint = Vector2.new(0.5, 0.5)
-	comboInfo.Position = if visualMobile and not compactTouch then UDim2.new(0.5, math.min(0, workspace.CurrentCamera.ViewportSize.X * 0.5 - 330), 1, -54) else UDim2.fromScale(0.5, 0.44)
-	comboInfo.Size = if visualMobile and not compactTouch then UDim2.fromOffset(math.min(220, workspace.CurrentCamera.ViewportSize.X - 320), 24) else UDim2.new(0.92, 0, 0, 30)
+	comboInfo.Position = if visualMobile and not compactTouch then UDim2.new(0.5, math.min(0, workspace.CurrentCamera.ViewportSize.X * 0.5 - 330), 1, -54) else UDim2.new(0.5, 0, 1, -54)
+	comboInfo.Size = if visualMobile and not compactTouch then UDim2.fromOffset(math.min(220, workspace.CurrentCamera.ViewportSize.X - 320), 24) else UDim2.new(0.48, 0, 0, 24)
 	comboInfo.TextStrokeColor3 = Color3.fromRGB(15, 22, 30)
 	comboInfo.TextStrokeTransparency = 0.06
 	comboInfo.Font = Enum.Font.GothamBlack
@@ -8067,8 +8067,8 @@ function FieldScene.start(opts)
 	local comboGauge = Instance.new("Frame")
 	comboGauge.Name = "FieldStreakTimer"
 	comboGauge.AnchorPoint = Vector2.new(0.5, 0.5)
-	comboGauge.Position = if visualMobile and not compactTouch then UDim2.new(0.5, math.min(0, workspace.CurrentCamera.ViewportSize.X * 0.5 - 330), 1, -38) else UDim2.fromScale(0.5, 0.492)
-	comboGauge.Size = if visualMobile and not compactTouch then UDim2.fromOffset(110, 6) else UDim2.new(0.46, 0, 0, 9)
+	comboGauge.Position = if visualMobile and not compactTouch then UDim2.new(0.5, math.min(0, workspace.CurrentCamera.ViewportSize.X * 0.5 - 330), 1, -38) else UDim2.new(0.5, 0, 1, -38)
+	comboGauge.Size = if visualMobile and not compactTouch then UDim2.fromOffset(110, 6) else UDim2.fromOffset(110, 6)
 	comboGauge.BackgroundColor3 = Color3.fromRGB(23, 32, 45)
 	comboGauge.BackgroundTransparency = 0.2
 	comboGauge.BorderSizePixel = 0
@@ -8093,17 +8093,17 @@ function FieldScene.start(opts)
 		if comboTween then comboTween:Cancel() end
 		if comboPopTween then comboPopTween:Cancel() end
 		-- [타격 연출] 숫자/획수가 클 때 스크린을 가리지 않도록 긴 문장만 축소한다.
-		local targetSize = if #text > 48 then (if visualMobile then 22 else 30)
-			elseif milestone then (if visualMobile then 40 else 52)
-			else (if visualMobile then 32 else 44)
+		local targetSize = if #text > 48 then (if visualMobile then 13 else 18)
+			elseif milestone then (if visualMobile then 25 else 32)
+			else (if visualMobile then 22 else 28)
 		comboLabel.Text = text
 		comboLabel.TextSize = targetSize
 		comboLabel.TextColor3 = accent or (if milestone then Color3.fromRGB(255, 226, 112) else Color3.fromRGB(232, 249, 255))
 		comboLabel.TextTransparency = 0
 		comboLabel.TextStrokeTransparency = 0.15
 		comboLabel.Rotation = 0
-		comboLabel.Position = UDim2.fromScale(0.5, if milestone then 0.245 else 0.27)
-		comboPopScale.Scale = if milestone then 1.20 else 1.13
+		comboLabel.Position = UDim2.new(comboInfo.Position.X.Scale, comboInfo.Position.X.Offset, 1, if milestone then -92 else -88)
+		comboPopScale.Scale = if milestone then 1.12 else 1.06
 		comboPopTween = TweenService:Create(comboPopScale, TweenInfo.new(0.13, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
 			Scale = 1,
 		})
@@ -8111,7 +8111,7 @@ function FieldScene.start(opts)
 		task.delay(if milestone then 0.75 else 0.43, function()
 			if finished or comboToken ~= token or not comboLabel.Parent then return end
 			comboTween = TweenService:Create(comboLabel, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-				TextTransparency = 1, TextStrokeTransparency = 1, Position = UDim2.fromScale(0.5, 0.20),
+				TextTransparency = 1, TextStrokeTransparency = 1, Position = UDim2.new(comboInfo.Position.X.Scale, comboInfo.Position.X.Offset, 1, -102),
 			})
 			comboTween:Play()
 		end)
@@ -11656,6 +11656,21 @@ function FieldScene.start(opts)
 						local distance = (enemy.root.Position - hrp.Position).Magnitude
 						if active and distance < nearest then target, nearest = enemy, distance end
 					end
+				end
+				-- 기본 시야에서만 대형 두목에 접근할 때 최소 줌을 확보한다. 근접/원거리 수동 설정은 유지한다.
+				if cameraIndex == 2 then
+					if target and hud.cameraTarget ~= target then
+						hud.cameraTarget = target
+						hud.cameraHeight = target.model:GetExtentsSize().Y
+					elseif not target then
+						hud.cameraTarget, hud.cameraHeight = nil, nil
+					end
+					local closeBoss = target and (hud.cameraHeight or 0) > 12 and nearest < (if hud.cameraAssist then 40 else 30)
+					hud.cameraAssist = closeBoss == true
+					local minimum = if closeBoss then math.clamp((hud.cameraHeight or 0) * 0.85, cameraModes[2].min, 22) else cameraModes[2].min
+					if player.CameraMinZoomDistance ~= minimum then player.CameraMinZoomDistance = minimum end
+				else
+					hud.cameraAssist = false
 				end
 				if target then
 					local hp = math.clamp(target.ac.hp, 0, target.maxHp)
