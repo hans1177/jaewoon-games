@@ -504125,11 +504125,159 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_2a77ef6be6f7c52e521c9ced",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18384",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "13e2952abf58e31450949a550585531eb047737a",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18384,
+        "baseBranch": "main",
+        "headBranch": "dot/mare-encyclopedia-craft-industry",
+        "baseSha": "13e2952abf58e31450949a550585531eb047737a",
+        "headSha": "87c266dc5125027139f425b7563b495cb984edf8",
+        "mergeCommitSha": "6e013bc41d2ebbcbe3a31d3dd81c85926b280aa4",
+        "mergedAt": "2026-12-11T13:17:09Z",
+        "authorLogin": "hans1177",
+        "titleHash": "047e47a392dde140747025397e3dc3e7f1b727d2a15b3851ef7de5125d10c2db",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/mare-encyclopedia-craft-industry",
+        "candidateSha": "87c266dc5125027139f425b7563b495cb984edf8"
+      },
+      "changeStats": {
+        "changedFileCount": 21,
+        "codingRelevantFileCount": 13,
+        "addedLineCount": 323,
+        "deletedLineCount": 95,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/cardart/clothing_wool_cloak.jpg",
+          "roblox-games/mare-essentia/assets/cardart/clothing_wool_cloak.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/finance_marine_insurance.jpg",
+          "roblox-games/mare-essentia/assets/cardart/finance_marine_insurance.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/industry_print_workshop.jpg",
+          "roblox-games/mare-essentia/assets/cardart/industry_print_workshop.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/industry_watermill.jpg",
+          "roblox-games/mare-essentia/assets/cardart/industry_watermill.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/nation_venice.jpg",
+          "roblox-games/mare-essentia/assets/cardart/nation_venice.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/nav_chronometer.jpg",
+          "roblox-games/mare-essentia/assets/cardart/nav_chronometer.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/nav_mercator.jpg",
+          "roblox-games/mare-essentia/assets/cardart/nav_mercator.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/org_hanseatic_league.jpg",
+          "roblox-games/mare-essentia/assets/cardart/org_hanseatic_league.jpg.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/cardart/clothing_wool_cloak.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/finance_marine_insurance.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/industry_print_workshop.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/industry_watermill.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/nation_venice.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/nav_chronometer.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/nav_mercator.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/org_hanseatic_league.jpg.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18384",
+        "merge-commit:6e013bc41d2ebbcbe3a31d3dd81c85926b280aa4",
+        "base-main:13e2952abf58e31450949a550585531eb047737a"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3816
+    "total": 3817
   }
 }
