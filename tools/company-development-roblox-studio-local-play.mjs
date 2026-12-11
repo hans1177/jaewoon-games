@@ -2904,8 +2904,14 @@ async function startStudioQaVideo(client,studioId,outDir){
     console.warn('STUDIO_VIDEO_CAPTURE_BACKEND=STUDIO_WINDOW_ONLY');
     return session;
   };
-  // Recording-only already pins the newly launched Roblox Studio process. Never start two recording backends.
-  if(/^[a-f0-9]{40}$/.test(clean(process.env.STUDIO_VIDEO_ONLY_SOURCE)))return startWindow();
+  // The approved Mare recording job already pins the newly launched Studio process.
+  // Try the installed Windows encoder first when the runner supplies that identity, independent of the fast-build cache.
+  const env=process.env;
+  const pinnedWindow=/^\d{1,9}$/.test(clean(env.MARE_QA_STUDIO_PID))&&
+    path.win32.basename(clean(env.MARE_QA_STUDIO_EXE)).toLowerCase()==='robloxstudiobeta.exe'&&
+    env.GITHUB_REPOSITORY==='hans1177/jaewoon-games'&&env.GITHUB_REF==='refs/heads/main'&&
+    env.CAP_GAME==='mare-essentia'&&!env.STUDIO_CANDIDATE_REF&&!env.STUDIO_MOTION_ATOM;
+  if(pinnedWindow||/^[a-f0-9]{40}$/.test(clean(env.STUDIO_VIDEO_ONLY_SOURCE)))return startWindow();
   let result;
   try{result=await client.call('video_capture',studioQaVideoArgs(client,studioId,true));}
   catch(error){
