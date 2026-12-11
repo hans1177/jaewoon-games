@@ -1290,6 +1290,33 @@ with tempfile.TemporaryDirectory() as d:
   attached=g.rig(src,out.with_name("attached-donor.glb"),root,spec)
   assert attached["rigAuthoring"]["motions"][0]["retarget"]["mapping"]["NewJoint"]["joint"]=="OldJoint"
   del donor.j["nodes"][0]["children"]
+  # 다른 분기 구조: 원본 회전 전체를 보존하고 대상의 추가 가지는 기본 로컬 자세 유지.
+  spec["motions"][0]["retarget"]["adaptBranches"]=True
+  extra={"joints":spec["joints"]+[{"name":"Extra","parent":"Root","position":[0,.12,0]}],"motions":spec["motions"]}
+  ex=g.rig(src,out.with_name("extra-branch.glb"),root,extra)
+  exa=ex["rigAuthoring"]["motions"][0]["retarget"]["automaticMapping"]
+  assert exa["method"]=="ACTIVE_BRANCH_ADAPTATION"
+  assert exa["unmappedTargetJoints"]==["Extra"] and exa["sourceAnimatedRotationCoverage"]==1
+  exg=g.Glb.load(out.with_name("extra-branch.glb")); exids=exg.j["skins"][0]["joints"]
+  assert all(ch["target"]["node"]!=exids[3] for ch in exg.j["animations"][0]["channels"])
+  # 원본의 미동작 추가 가지는 생략 가능하지만 그 가지의 동작은 생략 금지.
+  donor.j["nodes"][1]["children"].append(4)
+  donor.j["nodes"].append({"name":"StaticSide","translation":[0,1,0]})
+  donor.j["skins"][0]["joints"].append(4)
+  ds.write_bytes(donor.to_bytes())
+  subset=g.rig(src,out.with_name("static-branch.glb"),root,spec)
+  sub=subset["rigAuthoring"]["motions"][0]["retarget"]["automaticMapping"]
+  assert sub["unmappedSourceJoints"]==["StaticSide"] and sub["sourceAnimatedRotationCoverage"]==1
+  donor.j["animations"][0]["channels"].append({"sampler":0,"target":{"node":4,"path":"rotation"}})
+  ds.write_bytes(donor.to_bytes())
+  try: g.rig(src,out.with_name("lost-active.glb"),root,spec); assert False
+  except ValueError: pass
+  assert not out.with_name("lost-active.glb").exists()
+  donor.j["animations"][0]["channels"].pop()
+  donor.j["skins"][0]["joints"].pop()
+  donor.j["nodes"][1]["children"].pop()
+  donor.j["nodes"].pop()
+  del spec["motions"][0]["retarget"]["adaptBranches"]
   # 같은 수의 관절이라도 계층이 다르면 임의 대응 금지.
   donor.j["nodes"][1]["children"]=[2,3]
   del donor.j["nodes"][2]["children"]
