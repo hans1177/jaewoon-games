@@ -14838,6 +14838,10 @@ do
 		g:SetAttribute("NonBlockingCardNotice", true)
 		local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(800, 600)
 		local w = math.floor(math.clamp(vp.X / (#batch + 2.2), 70, 130))
+		-- 짧은 가로 화면에서도 제목 아래에 카드 전체를 배치한다.
+		if not inField then
+			w = math.max(24, math.floor(math.min(w, vp.Y * 0.37, (vp.X - 24) / (1.45 + (#batch - 1) * 0.82))))
+		end
 		-- 실제 필드 촬영 47054033417: 카드 부채꼴의 회전 모서리가 전투 중앙까지 내려왔다.
 		-- 전투 중에만 화면 상단 여백으로 제한하고 기존 7:10 비율·획득 순서·수납을 유지한다.
 		if inField then w = math.floor(math.min(w, vp.Y * 0.125, (vp.X - 16) / (1.25 + (#batch - 1) * 0.82))) end
@@ -14866,7 +14870,7 @@ do
 			f.Position = UDim2.fromScale(0.5, if inField then -0.2 else 1.2)
 			f.Rotation = 0
 			TS:Create(f, TweenInfo.new(0.42 + i * 0.06, if inField then Enum.EasingStyle.Quad else Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-				Position = UDim2.new(0.5, t * w * 0.82, if inField then 0.22 else 0.52, if inField then 0 else math.abs(t) * w * 0.12),
+				Position = UDim2.new(0.5, t * w * 0.82, if inField then 0.22 else 0.60, if inField then 0 else math.abs(t) * w * 0.10),
 				Rotation = t * (if inField then 5 else 9),
 			}):Play()
 			task.delay(0.7 + i * 0.22, function()
@@ -18148,6 +18152,7 @@ function H.checkNewCards()
 			while player.Parent and H.startRewardsWaitingForHarbor(pg) do task.wait(0.2) end
 			-- [연결 수정 · 2026-11-28] 지상 탐험 중 발견한 카드도 바로 보여 준다(예전엔 탐험이 끝날 때까지 밀렸다).
 			while player.Parent and (newGameMode or sceneHold or H.sceneBusy
+				or pg:FindFirstChild("IntroDialog") or pg:FindFirstChild("PortraitReveal")
 				or H.questScenesPlaying or pg:FindFirstChild("StoryScene", true)
 				or pg:FindFirstChild("WonderScene", true) or pg:FindFirstChild("HistoryEvent", true)
 				or pg:FindFirstChild("QuestResult") or pg:FindFirstChild("QuestTalk") or pg:FindFirstChild("WorldEventScene")) do
