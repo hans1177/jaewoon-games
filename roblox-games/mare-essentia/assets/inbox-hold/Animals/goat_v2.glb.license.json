@@ -1,0 +1,39 @@
+{
+  "license": "CC0-1.0",
+  "author": "Gobkit / Alsomind Tech Co., Ltd.",
+  "source": "https://gobkit.com/freebies/animalB/Goat.glb",
+  "sourcePage": "https://gobkit.com/api/free",
+  "commercialUseAllowed": true,
+  "derived": true,
+  "originalFiles": [
+    {
+      "path": "roblox-games/mare-essentia/assets/inbox-hold/Animals/gobkit-free-goat.glb",
+      "gitBlobSha1": "2410125d46b53fb533b1a3fa96b8182f42ad589c",
+      "sha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0"
+    }
+  ],
+  "sourceGitBlobSha1": "2410125d46b53fb533b1a3fa96b8182f42ad589c",
+  "sourceDerivedSha256": "51f7399bb76ea5175ac4d7c136c50b74f86250664c1f6b1acff48e5322f09ea0",
+  "sourceSha256": "8bf7b444b6fdad18641845846a62d5d77fcd64f95d08e8f7e843eae7f9d8f0c4",
+  "derivedGitBlobSha1": "3aba139030f4179de586cc7a1c84671b423e798e",
+  "bytes": 279596,
+  "triangles": 1584,
+  "originalTriangles": 396,
+  "skinCount": 1,
+  "boneCount": 16,
+  "animations": [
+    "idle",
+    "attack",
+    "dead",
+    "walk"
+  ],
+  "modification": "One curved midpoint subdivision of each source triangle, shared-edge position continuity, angle-limited normal smoothing, normalized interpolated skin weights, preserved original vertices/UV texture and skeleton/animation data, matte material. Not new anatomical sculpt; original texture resolution and visual quality still require review.",
+  "candidateTargetIds": [
+    "farm:goat"
+  ],
+  "speciesVerified": false,
+  "visualQualityApproved": false,
+  "registrationApproved": false,
+  "runtimeVerified": false,
+  "registration": "PENDING_SOURCE_AND_VISUAL_REVIEW"
+}
