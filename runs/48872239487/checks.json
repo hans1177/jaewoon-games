@@ -1,46 +1,42 @@
 {
-  "runId": "48713517203",
+  "runId": "48872239487",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-facilities.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-facilities.json",
-  "scriptSha256": "9af25e3db28c5de95a022422826b922c5196749f3195fda7e9b88ac8a4d1cef0",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-holes.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-holes.json",
+  "scriptSha256": "f17a8e43f2a50f056ac7fa02a36c6c26d7fcf7b907af27e399d3d1e4cfc46d2f",
   "portBatch": null,
-  "sourceRevision": "2d352659be681636a40ae3d642513ce767d3004d",
-  "result": "FAIL",
+  "sourceRevision": "aff7c5d9da4de01d0edc1a878b2612c1b78155d0",
+  "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-48713517203",
+    "name": "studio-frames-48872239487",
     "retentionDays": 1,
-    "runId": "48713517203"
+    "runId": "48872239487"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "28113ea3cc1551ede669a5ed922701d079a0f547",
-  "failureStage": "STUDIO_EXECUTION",
-  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
+  "mainShaAtArchive": "b78da308dfd76a66526a05ef98b3091131512087",
+  "failureStage": null,
+  "failureSignature": null,
   "summary": {
-    "plannedSteps": 42,
-    "completedSteps": 0,
+    "plannedSteps": 10,
+    "completedSteps": 10,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 6,
-    "capturedFrames": 0,
+    "plannedFrames": 2,
+    "capturedFrames": 2,
     "abortedEarly": false
   },
-  "errors": [
-    "ROBLOX_STUDIO_MCP_TOOL_ERROR:video_capture:Unable to start MCP video recording: NoSpaceOnDevice | text"
-  ],
+  "errors": [],
   "compositeErrors": {
     "groups": [],
     "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 42,
+    "remainingSteps": 0,
     "consoleErrors": [],
-    "otherErrors": [
-      "ROBLOX_STUDIO_MCP_TOOL_ERROR:video_capture:Unable to start MCP video recording: NoSpaceOnDevice | text"
-    ]
+    "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "2d352659be681636a40ae3d642513ce767d3004d",
+    "sourceRevision": "aff7c5d9da4de01d0edc1a878b2612c1b78155d0",
     "exactScript": false,
     "mapBlob": "21f725ef2af1f0a4aa7a8a3e37358e612227a915",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -394,305 +390,123 @@
       "step": 0,
       "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 1,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 2,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 4,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "type": "capture",
+      "name": "holes_lisbon_port",
+      "status": "PASS",
+      "screenshots": [
+        "holes_lisbon_port-0.jpg"
+      ]
     },
     {
       "step": 5,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 6,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "wait",
+      "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     },
     {
       "step": 8,
       "type": "capture",
-      "name": "f_trade",
-      "status": "NOT_RUN",
-      "screenshots": []
+      "name": "holes_ground_scan",
+      "status": "PASS",
+      "screenshots": [
+        "holes_ground_scan-0.jpg"
+      ]
     },
     {
       "step": 9,
       "type": "luau",
       "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 10,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 11,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 12,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 13,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 14,
-      "type": "capture",
-      "name": "f_route",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 15,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 16,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 17,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 18,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 19,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 20,
-      "type": "capture",
-      "name": "f_yard",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 21,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 23,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 24,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 25,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 26,
-      "type": "capture",
-      "name": "f_quest",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 27,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 28,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 29,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 30,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 31,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 32,
-      "type": "capture",
-      "name": "f_codex",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 33,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 34,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 35,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 36,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 37,
-      "type": "wait",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 38,
-      "type": "capture",
-      "name": "f_status",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 39,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 40,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
-      "screenshots": []
-    },
-    {
-      "step": 41,
-      "type": "luau",
-      "name": "",
-      "status": "NOT_RUN",
+      "status": "PASS",
       "screenshots": []
     }
   ],
-  "screenshotComparison": [],
+  "screenshotComparison": [
+    {
+      "name": "holes_ground_scan-0.jpg",
+      "sha256": "9747da1095ac730413ec045c11baba5092cd10f2d09824260ca2b0bd1ec94866",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48872239487"
+    },
+    {
+      "name": "holes_lisbon_port-0.jpg",
+      "sha256": "23423d1dffb899e5ee8980803cf267019ee916a81a1d6ce66c776c1ab8713a2c",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48872239487"
+    }
+  ],
   "screenshotFrameAudit": {
-    "checked": 0,
+    "checked": 2,
     "invalid": 0,
-    "uniqueImages": 0,
+    "uniqueImages": 2,
     "duplicateSceneFrames": 0,
     "duplicateGroups": [],
-    "images": [],
+    "images": [
+      {
+        "name": "holes_ground_scan-0.jpg",
+        "bytes": 161753,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "holes_lisbon_port-0.jpg",
+        "bytes": 261867,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      }
+    ],
     "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
