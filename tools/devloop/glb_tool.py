@@ -2035,6 +2035,11 @@ def rig(src, out, game, skeleton):
         name = clip.get("name")
         sequence = clip.get("sequence")
         retarget = clip.get("retarget")
+        gait=clip.get("gait")
+        if gait is not None and (not isinstance(gait,dict) or retarget is not None or sequence is not None
+                or clip.get("tracks") or clip.get("generators") or clip.get("contacts")
+                or clip.get("autoGroundContact") or clip.get("collisionPairs") or clip.get("loop") is not True):
+            raise ValueError("자동 보행은 독립 반복 모션으로 제작")
         transferred = []
         transfer_info = None
         segments = []
@@ -2477,7 +2482,7 @@ def rig(src, out, game, skeleton):
                                  "sourceDuration": source["duration"]})
         if (not isinstance(name, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", name)
                 or name in clip_names or not math.isfinite(duration) or not .25 <= duration <= 15
-                or not isinstance(tracks, dict) or (not tracks and not generated and not segments and not transferred) or "Root" in tracks or set(tracks) - set(names)):
+                or not isinstance(tracks, dict) or (not tracks and not generated and not segments and not transferred and gait is None) or "Root" in tracks or set(tracks) - set(names)):
             raise ValueError("모션 이름·시간·관절 범위 오류")
         clip_names.add(name)
         times = np.linspace(0, duration, math.ceil(duration * 30) + 1)
@@ -2885,7 +2890,7 @@ def rig(src, out, game, skeleton):
                                 "maxBakeError":max_error,"loopClosureError":closure,
                                 "maxLengthError":float(np.max(np.abs(np.linalg.norm(np.diff(samples,axis=1),axis=2)-lengths))),
                                 "runtimeVerified":False})
-        if not moving:
+        if not moving and gait is None:
             raise ValueError("실제 스킨 관절 움직임 없는 모션")
         # 선택형 접촉 역운동학: 사용자 지정 2관절 사슬의 목표 위치에 대한
         # 반복 좌표 하강. 루트 이동/게임 물리 권한을 건드리지 않는다.
@@ -2896,6 +2901,89 @@ def rig(src, out, game, skeleton):
             raise ValueError("접촉 목표 최대 4개, 자동 접지는 재사용 모션 단독 지원")
         contacts=list(contacts)
         ground_evidence=None
+        gait_evidence=None
+        if gait is not None:
+            forward=np.asarray(gait.get("forward",[0,0,1]),float)
+            stride=float(gait.get("strideRatio",.15))
+            lift=float(gait.get("liftRatio",.10))
+            duty=float(gait.get("stanceRatio",.65))
+            pattern=gait.get("pattern","auto")
+            if (forward.shape!=(3,) or not np.isfinite(forward).all() or abs(forward[1])>1e-8
+                    or np.linalg.norm(forward)<1e-8 or not .05<=stride<=.35 or not .03<=lift<=.20
+                    or not .5<=duty<=.8 or pattern not in ("auto","walk","trot","alternating")):
+                raise ValueError("보행 방향·걸음 길이·높이·위상 설정 오류")
+            forward=forward/np.linalg.norm(forward)
+            lateral=np.cross([0.,1.,0.],forward)
+            legs=[]
+            for tip in range(1,len(names)):
+                if tip in parents or points[tip,1]>lo[1]+.20*(hi[1]-lo[1]):
+                    continue
+                lower=parents[tip]
+                upper=parents[lower] if lower>0 else -1
+                if upper<=0 or points[upper,1]-points[tip,1]<extent*.10:
+                    continue
+                if any(parents.count(i)!=1 for i in (upper,lower)):
+                    continue
+                legs.append((upper,lower,tip))
+            if len(legs) not in (2,4,6,8) or len({i for chain in legs for i in chain})!=3*len(legs):
+                raise ValueError("자동 보행은 2·4·6·8개의 독립 하향 2단 사슬 필요")
+            sides=[[],[]]
+            for chain in legs:
+                side=float((points[chain[-1]]-points[0])@lateral)
+                if abs(side)<extent*.025:
+                    raise ValueError("자동 보행 좌우 사지 구분 불명확")
+                sides[int(side>0)].append(chain)
+            if len(sides[0])!=len(sides[1]):
+                raise ValueError("자동 보행 좌우 사지 수 불일치")
+            for side in sides:
+                side.sort(key=lambda chain:float(points[chain[-1]]@forward),reverse=True)
+            if pattern=="auto":
+                pattern="trot" if len(legs)==4 else "alternating"
+            if pattern=="trot" and len(legs)!=4:
+                raise ValueError("대각선 보행은 4족만 지원")
+            details=[]
+            for side_id,side in enumerate(sides):
+                for rank,(upper,lower,tip) in enumerate(side):
+                    phase_offset=((rank+side_id)%2)*.5
+                    if pattern=="walk":
+                        phase_offset=(rank/len(legs)+side_id*.5)%1.
+                    lengths=[float(np.linalg.norm(points[lower]-points[upper])),
+                             float(np.linalg.norm(points[tip]-points[lower]))]
+                    reach=sum(lengths)
+                    base=points[tip].copy()
+                    # 양쪽 수평 끝점 모두 실제 뼈 길이 안에 들어오는 보폭만 채택.
+                    half=reach*stride*.5
+                    for _ in range(12):
+                        if all(abs(lengths[0]-lengths[1])+reach*.005<=np.linalg.norm(base+forward*half*s-points[upper])<=reach*.999 for s in (-1,1)):
+                            break
+                        half*=.75
+                    else:
+                        raise ValueError("보행 사슬 기본 자세에 도달 여유 없음")
+                    if half<reach*.01:
+                        raise ValueError("보행 사슬 유효 보폭 부족")
+                    goals=[]
+                    for t in times:
+                        phase=(float(t/duration)+phase_offset)%1.
+                        if phase<duty:
+                            x=half*(1.-2.*phase/duty)
+                            y=0.
+                        else:
+                            u=(phase-duty)/(1.-duty)
+                            x=half*(-1.+2.*u*u*(3.-2.*u))
+                            y=reach*lift*math.sin(math.pi*u)**2
+                        goal=base+forward*x+[0.,y,0.]
+                        dist=float(np.linalg.norm(goal-points[upper]))
+                        if not abs(lengths[0]-lengths[1])+reach*.005<=dist<=reach*.999:
+                            raise ValueError("보행 목표가 사슬 도달 범위 초과")
+                        goals.append(goal)
+                    goals[-1]=goals[0].copy()
+                    chain=[names[i] for i in (upper,lower,tip)]
+                    contacts.append({"chain":chain,"target":base.tolist(),"window":[0,1],"limitDegrees":120,
+                                     "_gaitGoals":goals})
+                    details.append({"chain":chain,"phase":phase_offset,"stride":2*half,"lift":reach*lift})
+            gait_evidence={"method":"PHASED_TERMINAL_GAIT_IK","legCount":len(legs),"pattern":pattern,
+                           "forward":forward.tolist(),"stanceRatio":duty,"legs":details,
+                           "inPlace":True,"groundCollisionVerified":False}
         if auto_ground:
             # 대상 골격의 낮은 말단·하향 사슬 및 실제 재사용 자세를 분석.
             # 관절 끝점의 정지 후보만 고정하며 발바닥 메시 접촉은 단정하지 않는다.
@@ -2955,6 +3043,7 @@ def rig(src, out, game, skeleton):
         for contact in contacts:
             if not isinstance(contact,dict):
                 raise ValueError("접촉 설정 형식 오류")
+            goals=contact.get("_gaitGoals") if gait is not None else None
             preserve=contact.get("preserveMotion",False)
             if type(preserve) is not bool or (preserve and retarget is None):
                 raise ValueError("기존 회전 합성 접촉은 재사용 모션만 지원")
@@ -2988,15 +3077,15 @@ def rig(src, out, game, skeleton):
                 # 창 가장자리에서 0으로 부드럽게 혼합한다.
                 ramp=min(.08,float(window[1]-window[0])*.25)
                 fade = min(1., (phase-window[0])/ramp, (window[1]-phase)/ramp)
-                fade = fade*fade*(3-2*fade)
+                fade = 1. if goals is not None else fade*fade*(3-2*fade)
                 if fade <= 0:
                     continue
                 pose={node:dict(props) for node,props in base_poses[frame].items()}
                 W = scene.world(pose)
                 start_tip = W[joint_start+tip][:3,3]
-                goal = start_tip + (target-start_tip)*fade
+                goal = np.asarray(goals[frame]) if goals is not None else start_tip + (target-start_tip)*fade
                 old = float(np.linalg.norm(start_tip-goal))
-                for _ in range(10):
+                for _ in range(20 if goals is not None else 10):
                     for joint in (lower, upper):
                         node = joint_start+joint
                         W = scene.world(pose)
@@ -3048,11 +3137,18 @@ def rig(src, out, game, skeleton):
                     after_err.append(error)
             if not active_count or sum(after_err)>sum(before_err)+1e-8:
                 raise ValueError("접촉 보정 증빙 부족")
+            if goals is not None:
+                if max(after_err)>extent*.035 or sum(after_err)>sum(before_err)*.45+1e-8:
+                    raise ValueError("보행 목표 추적 오차 초과")
+                for vals in frames:
+                    vals[-1]=vals[0]
             for k,joint in enumerate((upper,lower)):
                 vals=frames[k]
                 for f in range(1,len(vals)):
                     if vals[f-1]@vals[f]<0:
                         vals[f]*=-1
+                if goals is not None and np.min(np.abs(vals@vals[0]))<.999999 and influences[joint]:
+                    moving+=1
                 oi=g.add_accessor(vals,5126,"VEC4")
                 si=len(anim["samplers"])
                 anim["samplers"].append({"input":time_id,"output":oi,"interpolation":"LINEAR"})
@@ -3065,6 +3161,8 @@ def rig(src, out, game, skeleton):
                                      "preservedBaseMotion":preserve,"automaticGround":bool(contact.get("automaticGround",False)),
                                      "meanErrorBefore":float(np.mean(before_err)),
                                      "meanErrorAfter":float(np.mean(after_err)),"runtimeVerified":False})
+        if not moving:
+            raise ValueError("실제 스킨 관절 움직임 없는 보행")
         # 명시된 비인접 관절 충돌 구체 사이의 침투를 제작 단계에서 보정.
         # 구체 반경은 원본 외형 대각선 대비 비율이다. 전체 메시 충돌이나 게임 물리는 아니다.
         collisions=clip.get("collisionPairs",[])
@@ -3211,7 +3309,7 @@ def rig(src, out, game, skeleton):
                                 "sequence": segments, "generatedTracks": generated,"retarget":transfer_info,"secondaryMotion":secondary_info,"strandPhysics":strand_info,
                                 "maxVertexDisplacement": max_move, "maxEdgeStretchRatio": max_stretch,
                                 "groundPenetration": max(0., float(lo[1]) - min_y), "contactCorrection": contact_evidence,
-                                "automaticGroundContact":ground_evidence,
+                                "automaticGroundContact":ground_evidence,"proceduralGait":gait_evidence,
                                 "collisionCorrection":collision_info,"surfaceCenter":{"rest":rest_center.tolist(),
                                     "maxDisplacement":max_center_shift,"maxSupportBoundsOffset":max_support_offset,
                                     "groundContactSamples":supported_samples,"physicalMassVerified":False},
