@@ -87,6 +87,45 @@ local function yawOf(dir)
 	return math.atan2(-dir.Z, dir.X)
 end
 
+-- 항해 사건 소품과 수생 관절의 프레임 갱신. 긴 play 함수의 레지스터를 분리한다.
+local function updateEventProps(props, pos, fwd, right, yaw, k, total, t, ek, active, near, eventCenter)
+	for _, pr in props do
+		if pr.always then
+			-- [해역 배경] 항해 내내 앞에서 다가와 옆으로 지나가고, 지나가면 다시 앞에서 나타난다.
+			local front = ((pr.loop - k * total * 0.35) % 1700) - 520
+			local p = pos + fwd * front + right * pr.side
+			pr.m:PivotTo(CFrame.new(p.X, pr.y, p.Z) * CFrame.Angles(0, yaw + pr.yaw, 0))
+			continue
+		end
+		local target = pr.follow or pr
+		local front = (eventCenter - k) * total * target.along
+		local p = pos + fwd * front + right * target.side
+		-- 고래 부상·잠수와 분수의 시간을 동일 사건 진행률로 맞춘다.
+		local surface = if active then math.sin(ek * math.pi) ^ 0.7 else 0
+		if pr.spray then
+			local enabled = active and (not pr.whaleSpray or (ek > 0.34 and ek < 0.62))
+			if pr.spray.Enabled ~= enabled then pr.spray.Enabled = enabled end
+		end
+		if near then
+			local y = pr.y + math.sin(t * 1.4 + target.side) * 0.3
+			local pitch = 0
+			if pr.swimDepth then
+				y -= pr.swimDepth * (1 - surface)
+				pitch = if active then math.cos(ek * math.pi) * 0.12 else 0
+				-- 고래는 수평 좌우 흔들림 대신 꼬리의 상하 진행파로 추진한다.
+				-- 부상/잠수 양끝에서 기준 자세로 이어지고 원본 메시·텍스처는 그대로 둔다.
+				for _, joint in pr.swimJoints or {} do
+					local angle = math.sin(t * 2.6 - joint.phase) * joint.amplitude * surface
+					joint.bone.Transform = joint.rest * CFrame.fromAxisAngle(joint.axis, angle)
+				end
+			end
+			pr.m:PivotTo(CFrame.new(p.X, y, p.Z) * CFrame.Angles(0, yaw + pr.yaw, 0) * CFrame.fromAxisAngle(pr.swimPitchAxis or Vector3.xAxis, pitch))
+		else
+			pr.m:PivotTo(CFrame.new(p.X, -500, p.Z))
+		end
+	end
+end
+
 -- 해역별 날씨 표현. 확률은 연출용이며 항해 예보·사건 판정은 서버에서 정한다.
 local SEA_WEATHER = {
 	clear = { name = "맑음", fog = Color3.fromRGB(176, 205, 232), sea = Color3.fromRGB(28, 88, 140), visibility = 2600, rock = 0 },
@@ -1235,7 +1274,38 @@ function VoyageScene.play(info)
 		local g = info.place and info.place(folder, "Animals", "discovery_seagull", ORIGIN, 3.8)
 		if g then
 			local base = g:GetPivot()
-			table.insert(gulls, { model = g, rot = CFrame.new(-base.Position) * base, radius = radius, height = height, speed = speed, phase = i * 1.3 })
+			local bird = { model = g, rot = CFrame.new(-base.Position) * base, radius = radius, height = height, speed = speed, phase = i * 1.3, wings = {} }
+			-- 등록 원본의 머리·꼬리·날개 스킨 관절만 사용한다.
+			local bones, head, tail = {}, nil, nil
+			for _, bone in g:GetDescendants() do
+				if bone:IsA("Bone") then
+					table.insert(bones, bone)
+					local name = bone.Name:lower()
+					if name == "head" then head = bone end
+					if name == "tail_tip" then tail = bone end
+				end
+			end
+			if head and tail then
+				local forward = (head.WorldPosition - tail.WorldPosition) * Vector3.new(1, 0, 1)
+				if forward.Magnitude > 0.01 then
+					forward = forward.Unit
+					bird.heading = math.atan2(forward.X, -forward.Z)
+					for _, bone in bones do
+						local index, side = bone.Name:lower():match("^wing_(%d+)_([lr])$")
+						local segment = tonumber(index)
+						if segment == 1 or segment == 2 then
+							table.insert(bird.wings, {
+								bone = bone, rest = bone.Transform,
+								axis = bone.TransformedWorldCFrame:VectorToObjectSpace(forward),
+								amplitude = (if segment == 1 then 0.42 else 0.17) * (if side == "l" then 1 else -1),
+								lag = (segment - 1) * 0.28,
+							})
+						end
+					end
+				end
+			end
+			g:SetAttribute("VoyageGullWingJointCount", #bird.wings)
+			table.insert(gulls, bird)
 		end
 	end
 
@@ -1519,6 +1589,45 @@ function VoyageScene.play(info)
 			local _, size = whale.m:GetBoundingBox()
 			whale.y += waterline - size.Y * 0.65
 			whale.swimDepth = size.Y * 1.25
+			-- 등록된 고래 원본의 실제 스킨 관절을 한 번만 찾아 수영에 사용한다.
+			whale.swimJoints = {}
+			local bones = {}
+			local headBone, tailBone
+			for _, joint in whale.m:GetDescendants() do
+				if joint:IsA("Bone") then
+					table.insert(bones, joint)
+					local name = string.lower(joint.Name)
+					if name == "head" then headBone = joint end
+					if name == "tail_8" then tailBone = joint end
+				end
+			end
+			-- 수입 모델마다 축이 다르므로 실제 머리-꼬리 방향에서 상하 굽힘 축을 구한다.
+			local forward = if headBone and tailBone then (headBone.WorldPosition - tailBone.WorldPosition) * Vector3.new(1, 0, 1) else Vector3.zero
+			local validRig = forward.Magnitude > 0.01
+			local right = if validRig then forward.Unit:Cross(Vector3.yAxis).Unit else Vector3.xAxis
+			if validRig then
+				whale.swimPitchAxis = whale.m:GetPivot():VectorToObjectSpace(right)
+			end
+			for _, joint in bones do
+				if validRig then
+					local name = string.lower(joint.Name)
+					local tail = tonumber(string.match(name, "^tail_(%d+)$"))
+					local fin, side = string.match(name, "^front_fin_(%d+)_([lr])$")
+					local segment = tonumber(fin)
+					local amplitude, phase, axis
+					if tail and tail >= 1 and tail <= 8 then
+						amplitude, phase, axis = 0.020 + tail * 0.005, tail * 0.34, right
+					elseif name == "neck" then
+						amplitude, phase, axis = 0.025, -0.6, right
+					elseif segment and segment <= 2 then
+						amplitude, phase, axis = 0.055 * (if side == "l" then 1 else -1), segment * 0.25, forward.Unit
+					end
+					if axis then
+						table.insert(whale.swimJoints, { bone = joint, rest = joint.Transform, amplitude = amplitude, phase = phase, axis = joint.TransformedWorldCFrame:VectorToObjectSpace(axis) })
+					end
+				end
+			end
+			whale.m:SetAttribute("VoyageWhaleSwimJointCount", #whale.swimJoints)
 		end
 		local plume = addSpray(40, 0.5, 34, 60, 7)
 		local mist = addSpray(43, 0.5, 26, 30, 5)
@@ -2230,8 +2339,19 @@ function VoyageScene.play(info)
 				local a = t * g.speed + g.phase
 				local gp = pos + Vector3.new(math.cos(a) * g.radius, g.height + math.sin(t + g.phase) * 2, math.sin(a) * g.radius)
 				local cf = CFrame.lookAt(gp, gp + Vector3.new(-math.sin(a), 0, math.cos(a)))
-				-- 원본 메시를 분해하지 않고 선회와 완만한 활공만 표현한다.
-				g.model:PivotTo(cf * CFrame.Angles(0, math.pi / 2, -0.16 + math.sin(t * 1.4 + g.phase) * 0.09) * g.rot)
+				local bank = -0.16 + math.sin(t * 1.4 + g.phase) * 0.09
+				if g.heading then
+					-- 실제 진행 방향에 몸을 맞추고 날갯짓과 활공을 부드럽게 이어준다.
+					g.model:PivotTo(cf * CFrame.Angles(0, 0, bank) * CFrame.Angles(0, g.heading, 0) * g.rot)
+					local cycle = (t + g.phase) % 5.4
+					local flap = if cycle < 2.1 then math.sin(cycle / 2.1 * math.pi) ^ 2 else 0
+					for _, wing in g.wings do
+						local angle = math.sin(cycle * 9.0 - wing.lag) * wing.amplitude * flap
+						wing.bone.Transform = wing.rest * CFrame.fromAxisAngle(wing.axis, angle)
+					end
+				else
+					g.model:PivotTo(cf * CFrame.Angles(0, math.pi / 2, bank) * g.rot)
+				end
 			end
 		end
 
@@ -2366,35 +2486,7 @@ function VoyageScene.play(info)
 		do
 			local fwd = Vector3.new(math.cos(yaw), 0, -math.sin(yaw))
 			local near = ek > -0.25 and ek < 1.25
-			for _, pr in props do
-				if pr.always then
-					-- [해역 배경] 항해 내내 앞에서 다가와 옆으로 지나가고, 지나가면 다시 앞에서 나타난다.
-					local front = ((pr.loop - k * total * 0.35) % 1700) - 520
-					local p = pos + fwd * front + right * pr.side
-					pr.m:PivotTo(CFrame.new(p.X, pr.y, p.Z) * CFrame.Angles(0, yaw + pr.yaw, 0))
-					continue
-				end
-				local target = pr.follow or pr
-				local front = (EVENT_AT + EVENT_LEN / 2 - k) * total * target.along
-				local p = pos + fwd * front + right * target.side
-				-- 고래 부상·잠수와 분수의 시간을 동일 사건 진행률로 맞춘다.
-				local surface = if active then math.sin(ek * math.pi) ^ 0.7 else 0
-				if pr.spray then
-					local enabled = active and (not pr.whaleSpray or (ek > 0.34 and ek < 0.62))
-					if pr.spray.Enabled ~= enabled then pr.spray.Enabled = enabled end
-				end
-				if near then
-					local y = pr.y + math.sin(t * 1.4 + target.side) * 0.3
-					local pitch = 0
-					if pr.swimDepth then
-						y -= pr.swimDepth * (1 - surface)
-						pitch = if active then math.cos(ek * math.pi) * 0.12 else 0
-					end
-					pr.m:PivotTo(CFrame.new(p.X, y, p.Z) * CFrame.Angles(0, yaw + pr.yaw, 0) * CFrame.Angles(pitch, 0, 0))
-				else
-					pr.m:PivotTo(CFrame.new(p.X, -500, p.Z))
-				end
-			end
+			updateEventProps(props, pos, fwd, right, yaw, k, total, t, ek, active, near, EVENT_AT + EVENT_LEN / 2)
 			for _, f in fish do
 				local u = (t * 0.9 + f.phase) % 3 -- 3초 주기로 한 번 뛴다
 				local jump = if u < 1 and active then math.sin(u * math.pi) else -1
