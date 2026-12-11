@@ -1031,6 +1031,31 @@ with tempfile.TemporaryDirectory() as d:
    assert n.array_equal(jg.accessor(jp["indices"]).astype(int),faces_split.reshape(-1))
    assert n.allclose(jg.accessor(jp["attributes"]["WEIGHTS_0"]).sum(1),1)
    assert split_src.read_bytes()==split_raw and joined["productionVerified"] is False
+  # 두 고유 메시 노드의 같은 좌표계 표면을 하나의 스킨으로 연결.
+  multi=g.Glb(raw)
+  multi.j["nodes"]=[{"mesh":0},{"mesh":1}]
+  multi.j["scenes"][0]["nodes"]=[0,1]
+  multi.j["meshes"]=[]
+  tf=n.asarray(tris)
+  upper=n.min(pos[tf,1],axis=1)>=2
+  for mask in (~upper,upper):
+   indices=tf[mask].reshape(-1)
+   used,remap=n.unique(indices,return_inverse=True)
+   multi.j["meshes"].append({"primitives":[{"attributes":{"POSITION":multi.add_accessor(pos[used],5126,"VEC3",34962,True)},"indices":multi.add_accessor(remap,5123,"SCALAR",34963)}]})
+  multi_raw=multi.to_bytes()
+  multi_src=root/"multi.glb"; multi_src.write_bytes(multi_raw)
+  with patch.object(g,"approved_original",return_value=(multi_raw,{"sha256":hashlib.sha256(multi_raw).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+   m=g.rig(multi_src,out.with_name("multi.glb"),root,{"autoBranches":{"levels":6}})
+   mg=g.Glb.load(out.with_name("multi.glb"))
+   assert len(mg.j["meshes"])==2 and len(mg.j["skins"])==1
+   assert mg.j["nodes"][0]["skin"]==mg.j["nodes"][1]["skin"]==0
+   assert mg.j["skins"][0]["skeleton"] in mg.j["scenes"][0]["nodes"]
+   assert m["rigAuthoring"]["meshBinding"]["meshNodes"]==[0,1]
+   for old_mesh,new_mesh in zip(multi.j["meshes"],mg.j["meshes"]):
+    oa=old_mesh["primitives"][0]["attributes"]; na=new_mesh["primitives"][0]["attributes"]
+    assert oa["POSITION"]==na["POSITION"]
+    assert n.allclose(mg.accessor(na["WEIGHTS_0"]).sum(1),1)
+   assert mg.bin.startswith(multi.bin) and multi_src.read_bytes()==multi_raw and m["productionVerified"] is False
   spec["autoBranches"]["rootRelativePosition"]=[2,0,0]
   try: g.rig(src,out.with_name("bad.glb"),root,spec); assert False
   except ValueError: pass
@@ -1235,6 +1260,12 @@ with tempfile.TemporaryDirectory() as d:
    assert n.allclose(n.abs(ev[node]["rotation"]),[0,0,math.sin(math.radians(15)),math.cos(math.radians(15))],atol=1e-5)
   assert len(eg.j["animations"][0]["channels"])==2 and all(c["target"]["node"]!=ei[0] for c in eg.j["animations"][0]["channels"])
   assert er["productionVerified"] is False and src.read_bytes()==original
+  # 기존 제작 엔진처럼 단위 변환 메시 노드 아래 골격이 있는 원본도 자동 재사용.
+  donor.j["nodes"][0]["children"]=[1]
+  ds.write_bytes(donor.to_bytes())
+  attached=g.rig(src,out.with_name("attached-donor.glb"),root,spec)
+  assert attached["rigAuthoring"]["motions"][0]["retarget"]["mapping"]["NewJoint"]["joint"]=="OldJoint"
+  del donor.j["nodes"][0]["children"]
   # 같은 수의 관절이라도 계층이 다르면 임의 대응 금지.
   donor.j["nodes"][1]["children"]=[2,3]
   del donor.j["nodes"][2]["children"]
