@@ -1031,6 +1031,21 @@ with tempfile.TemporaryDirectory() as d:
   assert n.allclose(vals[0],vals[-1]) and n.allclose(n.linalg.norm(vals,axis=1),1)
   assert n.ptp(vals[:,2])>.05 and src.read_bytes()==raw
   assert all(c["target"]["node"]!=joints[0] for c in anim["channels"])
+  secondary=spec["motions"][0]["secondaryMotion"][0]
+  secondary.update({"gravityStrength":.45,"inertiaStrength":.2,"restDirection":[0,1,0]})
+  physics=out.with_name("physics.glb")
+  pr=g.rig(src,physics,root,spec)
+  ev=pr["rigAuthoring"]["motions"][0]["secondaryMotion"][0]
+  assert ev["peakGravityBiasDegrees"]>1 and ev["peakInertiaBiasDegrees"]>1
+  pg=g.Glb.load(physics); pa=pg.j["animations"][0]; pc=next(c for c in pa["channels"] if c["target"]["node"]==joints[2])
+  pv=pg.accessor(pa["samplers"][pc["sampler"]]["output"])
+  assert n.allclose(pv[0],pv[-1]) and n.allclose(n.linalg.norm(pv,axis=1),1) and not n.allclose(vals,pv)
+  assert ev["peakDegrees"]<=35.00001
+  secondary["gravityStrength"]=3
+  try: g.rig(src,out.with_name("bad-gravity.glb"),root,spec); assert False
+  except ValueError: pass
+  assert not out.with_name("bad-gravity.glb").exists()
+  secondary["gravityStrength"]=.45
   spec["motions"][0]["secondaryMotion"][0]["frequency"]=100
   try: g.rig(src,out.with_name("bad.glb"),root,spec); assert False
   except ValueError: pass
