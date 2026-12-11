@@ -76,17 +76,30 @@ function PlacementOverrides.avoidOverlap(m)
 	end
 end
 
--- [지역색] 문화권 공통 대체 모델을 항구마다 조금 다르게(질감 없는 면만 12% 물들임). 질감·SurfaceAppearance 는 그대로.
+-- [지역색] 지정된 항구의 벽·지붕 팔레트만 사용한다. 원본 재질·색상·부위 구분은 보존한다.
 function PlacementOverrides.regionTint(m, portId: string)
-	local h = 0
-	for i = 1, #portId do h = (h * 31 + string.byte(portId, i)) % 360 end
-	local tone = Color3.fromHSV(h / 360, 0.25, 0.85)
+	local identity = require(script.Parent.PortIdentity).get(portId)
+	if not identity then return end
+	local facade, tiles = identity.facade, identity.roofTint
+	local wallTone = Color3.fromRGB(facade[1], facade[2], facade[3])
+	local roofTone = Color3.fromRGB(tiles[1], tiles[2], tiles[3])
 	for _, d in m:GetDescendants() do
 		if d:IsA("BasePart") and d.Transparency < 0.95
 			and not d:FindFirstChildOfClass("SurfaceAppearance") and d.MaterialVariant == ""
 			and not (d:IsA("MeshPart") and d.TextureID ~= "")
-			and d.Material ~= Enum.Material.Glass and d.Material ~= Enum.Material.Metal
-			and d.Material ~= Enum.Material.Neon then
+			and (d.Material == Enum.Material.Plastic or d.Material == Enum.Material.SmoothPlastic) then
+			local role = d.Name:lower()
+			local low = math.min(d.Color.R, d.Color.G, d.Color.B)
+			local high = math.max(d.Color.R, d.Color.G, d.Color.B)
+			-- 이미 복원된 재질과 원래 색이 있는 표면은 다시 물들이지 않는다.
+			if low < 0.35 or high - low > 0.10 then continue end
+			local tone
+			if role:find("roof", 1, true) or role:find("tile", 1, true) or role:find("shingle", 1, true) then
+				tone = roofTone
+			elseif role:find("wall", 1, true) or role:find("plaster", 1, true) or role:find("facade", 1, true) then
+				tone = wallTone
+			end
+			if not tone then continue end
 			-- 원본 특수 메시·데칼·텍스처도 지역색을 덮지 않는다.
 			local textured = false
 			for _, child in d:GetChildren() do
