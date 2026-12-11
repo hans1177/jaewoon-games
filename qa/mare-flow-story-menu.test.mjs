@@ -2759,3 +2759,18 @@ test('실측 공통 품질 단계는 기존 Pose 수집기를 공유하고 조�
  assert.ok(naval.includes('math.min(math.ceil((e.n or 8) * Pose.visualScale()), 26)'));
  assert.ok(read('FieldScene').includes('local visualMobile = game:GetService("UserInputService").TouchEnabled'));
 });
+
+test('화가 초상은 세로 프레임에 얼굴 전체를 넣고 상단 Roblox UI를 피한다', () => {
+  const start = game.indexOf('local function openDlg(spec, onDone)');
+  const end = game.indexOf('local footer = Instance.new("Frame")', start);
+  assert.ok(start >= 0 && end > start);
+  const dlg = game.slice(start, end);
+  assert.ok(dlg.includes('if spec.portraits then Enum.ScreenInsets.CoreUISafeInsets'));
+  assert.ok(!dlg.includes('bar.BackgroundColor3 = Color3.new(0, 0, 0)'));
+  const grid = dlg.slice(dlg.indexOf('grid.Name = "IntroPortraitChoices"'));
+  assert.ok(grid.includes('im.Name = "PainterPortraitPreview"'));
+  assert.ok(grid.includes('im.ScaleType = Enum.ScaleType.Fit'));
+  assert.ok(grid.includes('aspect.AspectRatio = 3 / 4'));
+  assert.ok(grid.includes('aspect.AspectType = Enum.AspectType.FitWithinMaxSize'));
+  assert.ok(grid.includes('cell.Activated:Connect'));
+});
