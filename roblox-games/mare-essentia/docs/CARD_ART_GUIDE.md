@@ -20,7 +20,7 @@
 
 ## 작업 순서
 1. 카드별로 이미지를 골라 폴더에 모으고 `목록.csv`(card_id,file,credit,license)를 만든다.
-2. `python3 tools/prepare_card_art.py 원본폴더 목록.csv 출력폴더` — 4:3(512×384)으로 자르고 색감을 통일(채도 낮춤, 따뜻한 색조, 비네팅)한다.
+2. 신규 백과 원화는 카드당 1장, 세로 7:10(1400×2000 px) 투명 RGBA PNG로 만든다. 대상 바깥은 실제 알파로 투명하게 두고, 종이 배경·테두리·글자는 넣지 않는다. 기존 등록 JPG는 유지한다.
 3. Creator Hub → Assets에서 출력 PNG를 올리고 에셋 ID를 받는다. (또는 API 키를 주면 일괄 업로드를 자동화할 수 있다.)
 4. `CardArt.snippet.luau`의 `rbxassetid://0`을 실제 ID로 바꿔 `src/ReplicatedStorage/Shared/CardArt.luau`에 붙인다.
 5. Studio에서 도감 → 분야 → 카드 상세에서 그림과 출처가 나오는지 확인한다.
