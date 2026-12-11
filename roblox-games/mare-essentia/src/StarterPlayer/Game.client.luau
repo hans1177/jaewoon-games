@@ -20276,14 +20276,51 @@ function RENDERERS.encyclopedia()
 			local cam = workspace.CurrentCamera
 			local wide = cam and cam.ViewportSize.X > cam.ViewportSize.Y
 			local columns = if wide and content.AbsoluteSize.X >= 610 then 4 elseif content.AbsoluteSize.X >= 310 then 2 else 1
-			local fields = {
-				{ "Navigation", "항해", 6 }, { [1] = "Goods", [2] = "교역품", [3] = 13 },
-				{ "Shipbuilding", "선박", 14 }, { "Geography", "지리", 5 },
-				{ "Zoology", "동물", 0 }, { "Botany", "식물", 1 },
-				{ "Relic", "유물", 4 }, { "Site", "유적", 3 },
+			-- Subject shelves are presentation-only; discovery, research fields and saved IDs stay intact.
+			local shelves = {
+				{ "nature", "자연과 지리", 5, { "Geography", "Weather", "Mineral", "Botany", "Zoology" } },
+				{ "science", "과학과 의학", 9, { "Astronomy", "Physics", "Chemistry", "Medicine" } },
+				{ "sailing", "항해와 선박", 6, { "Navigation", "Shipbuilding" } },
+				{ "heritage", "역사와 유산", 3, { "Site", "Relic", "Architecture" } },
+				{ "society", "사회와 사상", 11, { "Culture", "Language", "Philosophy", "Law", "Politics", "Religion" } },
+				{ "art", "예술과 이야기", 10, { "Art", "Myth", "Mystery", "Lost" } },
+				{ "trade", "교역품", 13, { "Goods" } },
+				{ "gallery", "전투 원화", 4, { "ArtGallery" } },
 			}
-			local visible = {}
-			for _, field in fields do if known[field[1]] then table.insert(visible, field) end end
+			local cells = { Zoology = 0, Botany = 1, Mineral = 2, Site = 3, Architecture = 3,
+				Relic = 4, Geography = 5, Navigation = 6, Weather = 7, Medicine = 8, Chemistry = 8,
+				Astronomy = 9, Physics = 9, Art = 10, Culture = 10, ArtGallery = 10, Language = 11,
+				Philosophy = 11, Religion = 12, Mystery = 12, Myth = 12, Goods = 13,
+				Law = 13, Politics = 13, Shipbuilding = 14, Lost = 15 }
+			local names = {}
+			for _, group in groups do names[group.id] = group.name end
+			local assigned, visible = {}, {}
+			local activeShelf = H.encyCoverShelf
+			local activeName
+			for _, shelf in shelves do
+				local available = {}
+				for _, key in shelf[4] do
+					assigned[key] = true
+					if known[key] then table.insert(available, key) end
+				end
+				if activeShelf == shelf[1] then
+					activeName = shelf[2]
+					for _, key in available do table.insert(visible, { key, names[key] or key, cells[key] or 15 }) end
+				elseif not activeShelf and #available > 0 then
+					local direct = if shelf[1] == "trade" or shelf[1] == "gallery" then available[1] else nil
+					table.insert(visible, { direct or shelf[1], shelf[2], shelf[3], not direct })
+				end
+			end
+			local extra = {}
+			for _, group in groups do
+				if group.id ~= "all" and not assigned[group.id] then table.insert(extra, group) end
+			end
+			if activeShelf == "extra" then
+				activeName = "새 분야"
+				for _, group in extra do table.insert(visible, { group.id, group.name, cells[group.id] or 15 }) end
+			elseif not activeShelf and #extra > 0 then
+				table.insert(visible, { "extra", "새 분야", 15, true })
+			end
 			local rows = math.ceil(#visible / columns)
 			local cover = mkBox(content, UDim2.new(), UDim2.new(1, -8, 0, 205 + rows * 66 + (if saved then 54 else 0)), paperColor)
 			cover.Name = "EncyclopediaCover"
@@ -20292,7 +20329,7 @@ function RENDERERS.encyclopedia()
 			border.Color = gold
 			border.Thickness = 2
 			border.Parent = cover
-			local head = mkLabel(cover, "세계 지식 목차", 23, ink, true)
+			local head = mkLabel(cover, if activeName then "세계 지식 · " .. activeName else "세계 지식 목차", 23, ink, true)
 			head.AutomaticSize = Enum.AutomaticSize.None
 			head.Position = UDim2.fromOffset(14, 10)
 			head.Size = UDim2.new(1, -28, 0, 34)
@@ -20330,7 +20367,10 @@ function RENDERERS.encyclopedia()
 				local id, name, cell = field[1], field[2], field[3]
 				local col, row = (i - 1) % columns, math.floor((i - 1) / columns)
 				local tab = mkButton(paper, name, COLORS.paper, UDim2.new(1 / columns, -12, 0, 56),
-					function() turn(id, "", nil, false) end, true)
+					function()
+						if field[4] then H.encyCoverShelf = id; render()
+						else H.encyCoverShelf = nil; turn(id, "", nil, false) end
+					end, true)
 				tab.Name = "EncyclopediaCoverField_" .. id
 				tab.Position = UDim2.new(col / columns, 8, 0, 67 + row * 66)
 				local caption = Instance.new("TextLabel")
@@ -20359,8 +20399,10 @@ function RENDERERS.encyclopedia()
 					icon.Parent = tab
 				end
 			end
-			local allFields = mkButton(paper, "모든 분야 보기", COLORS.paper, UDim2.new(1, -16, 0, 46),
-				function() turn("all", "", nil, true) end, true)
+			local allFields = mkButton(paper, if activeShelf then "대분류로 돌아가기" else "모든 분야 보기", COLORS.paper, UDim2.new(1, -16, 0, 46),
+				function()
+					if activeShelf then H.encyCoverShelf = nil; render() else turn("all", "", nil, true) end
+				end, true)
 			allFields.Position = UDim2.fromOffset(8, 67 + rows * 66)
 			if saved then
 				local bookmark = mkButton(paper, "책갈피 · " .. saved.name, COLORS.paper, UDim2.new(1, -16, 0, 46),
