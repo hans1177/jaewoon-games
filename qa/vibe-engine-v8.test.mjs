@@ -739,3 +739,39 @@ with tempfile.TemporaryDirectory() as d:
   const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
   assert.equal(r.status,0,r.stderr+r.stdout);
 });
+
+
+test('공용 국소 조형: 연속 변형·법선·UV·원본 보존 및 과도한 변형 거부', {skip: !hasNumpy}, () => {
+  const script = `import sys,tempfile,pathlib,json,struct,hashlib
+sys.path.insert(0,"tools/devloop")
+import glb_tool as g
+import numpy as n
+from unittest.mock import patch
+j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}]}
+raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4)
+b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)
+p=n.array([[x/4,y/4,0.] for y in range(5) for x in range(5)])
+normal=n.tile([0.,0.,1.],(len(p),1)); uv=p[:,:2]
+tri=n.array([[k,k+1,k+5] if z==0 else [k+1,k+6,k+5] for y in range(4) for x in range(4) for k in [y*5+x] for z in (0,1)])
+attrs={"POSITION":b.add_accessor(p,5126,"VEC3",34962,True),"NORMAL":b.add_accessor(normal,5126,"VEC3",34962),"TEXCOORD_0":b.add_accessor(uv,5126,"VEC2",34962)}
+b.j["meshes"][0]["primitives"]=[{"attributes":attrs,"indices":b.add_accessor(tri.reshape(-1),5123,"SCALAR",34963)}]
+controls=[{"center":[.5,.5,.5],"delta":[0,0,.035],"radius":.3}]
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d); src=root/"src.glb"; out=root/"assets/inbox-hold/sculpt.glb"
+ raw=b.to_bytes(); src.write_bytes(raw)
+ with patch.object(g,"approved_original",return_value=(raw,{"sha256":hashlib.sha256(raw).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+  r=g.refine(src,out,root,{},sculpt=controls)
+  q=g.Glb.load(out); at=q.j["meshes"][0]["primitives"][0]["attributes"]
+  v=q.accessor(at["POSITION"]); nm=q.accessor(at["NORMAL"])
+  assert v[12,2]>.04 and n.array_equal(v[[0,4,20,24]],p[[0,4,20,24]])
+  assert n.allclose(n.linalg.norm(nm,axis=1),1) and not n.allclose(nm,normal)
+  assert at["TEXCOORD_0"]==attrs["TEXCOORD_0"] and q.bin.startswith(b.bin)
+  assert r["shapeRefinement"][0]["minFaceDirectionCosine"]>.65 and r["nativeVisualQa"]=="UNVERIFIED"
+  assert src.read_bytes()==raw
+  try: g.refine(src,out.with_name("bad.glb"),root,{},sculpt=[{"center":[.5,.5,.5],"delta":[0,0,.2],"radius":.3}]); assert False
+  except ValueError: pass
+  assert not out.with_name("bad.glb").exists()
+`;
+  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
