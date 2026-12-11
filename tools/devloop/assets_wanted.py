@@ -1451,8 +1451,11 @@ def collect_resident_objaverse(report, scene_targets, blocked_paths, blocked_has
             building_targets.append((name, query, r"^(?!.*\b(?:modern|futuristic|fantasy|sci.fi|ai.generated|furniture|miniature|toy|interior only)\b).*?(?:"+terms+")"))
             break
     if building_targets and not os.path.islink(town_directory):
-        index_start = (slot * 3) % len(building_targets)
-        targets = tuple((building_targets + building_targets)[index_start:index_start+min(3,len(building_targets))])
+        east_asia = [row for row in building_targets if row[0].startswith(("korea_house_", "japan_house_", "china_house_"))]
+        # 동아시아 부족 주택을 우선하되 매 세 번째 회차에는 다른 문화권도 기존대로 순환한다.
+        preferred = east_asia if east_asia and slot % 3 != 0 else building_targets
+        index_start = (slot * 3) % len(preferred)
+        targets = tuple((preferred + preferred)[index_start:index_start+min(3,len(preferred))])
         print("MARE_BUILDING_DATASET_PRIORITY", ",".join(row[0] for row in targets))
     if report.get("buildingSourceFocus"):
         targets = tuple(row for row in targets if scene_targets.get(row[0]) == "Town")
@@ -1807,6 +1810,8 @@ def verify_3dassets_source(data, proof, source_row):
         "3dassets-prickly-pear": ("37097", "greek-island-village-and-harbour-prickly-pear-20255a64", 122584, 1200,
                                   ["Town/veracruz_workshop_cochineal"]),
         "3dassets-sugar-cone": ("21770", "survival-food-and-preservation-sugar-cone-ad4d829a", 10000, 172, ["Town/havana_stall_sugar"]),
+        "3dassets-japan-townhouse": ("26200", "feudal-japan-castle-town-townhouse-middle-b213b4f9", 126320, 2540, ["Town/japan_house_1"]),
+        "3dassets-japan-merchant-house": ("26201", "feudal-japan-castle-town-merchant-house-5d4e985a", 178536, 3628, ["Town/japan_house_2"]),
     }
     source_id = proof.get("sourceId")
     if source_id not in allowed:
@@ -1958,6 +1963,12 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
                     continue
             if chosen:
                 detail_targets[source_id] = sorted(chosen)
+    # 오너 동아시아 건축 우선: 실제 미등록 공용 주택에 대응하는 공식 원본만 보류 입고한다.
+    if any(arg.startswith("--source-only-report=") for arg in sys.argv):
+        for source_id, target in (("3dassets-japan-townhouse", "japan_house_1"),
+                                  ("3dassets-japan-merchant-house", "japan_house_2")):
+            if scene_targets.get(target) == "Town" and not registry.get("Town/" + target, {}).get("assetId"):
+                detail_targets[source_id] = ["Town/" + target]
     if not (targets or china_targets or lantern_targets or africa_targets or desert_targets or fortress_targets or europe_targets or nordic_targets or temple_targets or harbour_targets or detail_targets):
         return
     sources = report.setdefault("officialSceneSources", {})
@@ -2030,6 +2041,8 @@ def collect_official_scene_sources(report, scene_targets, blocked_paths, blocked
         except (OSError, ValueError, KeyError, TypeError):
             catalog = []
         for source_id, asset_id, slug, size, triangles in (
+            ("3dassets-japan-townhouse", "26200", "feudal-japan-castle-town-townhouse-middle-b213b4f9", 126320, 2540),
+            ("3dassets-japan-merchant-house", "26201", "feudal-japan-castle-town-merchant-house-5d4e985a", 178536, 3628),
             ("3dassets-balance-scale", "20814", "trading-post-and-barter-market-balance-scale-d04e210b", 67508, 1372),
             ("3dassets-prickly-pear", "37097", "greek-island-village-and-harbour-prickly-pear-20255a64", 122584, 1200),
             ("3dassets-sugar-cone", "21770", "survival-food-and-preservation-sugar-cone-ad4d829a", 10000, 172),
