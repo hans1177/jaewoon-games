@@ -1,29 +1,29 @@
 {
-  "runId": "48448511104",
+  "runId": "48814241257",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-cards.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-cards.json",
-  "scriptSha256": "b1b6c23c936d16f1fb3a593572d34772cb6accbd7e6b9670cef2ca0385bb0b7d",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json",
+  "scriptSha256": "82607ec44c19bafb7e5afa95da7deee159bfa82a00ca294e070a33e49ffb0f3d",
   "portBatch": null,
-  "sourceRevision": "88a2ccb1ffb36bb46fdae8ab2f2813ddb593b4fa",
+  "sourceRevision": "e02b1cb31c743fc5d464beaa27f7455510660b0b",
   "result": "PASS",
   "captureArtifact": {
-    "name": "studio-frames-48448511104",
+    "name": "studio-frames-48814241257",
     "retentionDays": 1,
-    "runId": "48448511104"
+    "runId": "48814241257"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "88a2ccb1ffb36bb46fdae8ab2f2813ddb593b4fa",
+  "mainShaAtArchive": "e02b1cb31c743fc5d464beaa27f7455510660b0b",
   "failureStage": null,
   "failureSignature": null,
   "summary": {
-    "plannedSteps": 24,
-    "completedSteps": 24,
-    "plannedClicks": 0,
-    "successfulClicks": 0,
+    "plannedSteps": 17,
+    "completedSteps": 17,
+    "plannedClicks": 1,
+    "successfulClicks": 1,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 3,
-    "capturedFrames": 3,
+    "plannedFrames": 4,
+    "capturedFrames": 4,
     "abortedEarly": false
   },
   "errors": [],
@@ -36,7 +36,7 @@
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "88a2ccb1ffb36bb46fdae8ab2f2813ddb593b4fa",
+    "sourceRevision": "e02b1cb31c743fc5d464beaa27f7455510660b0b",
     "exactScript": false,
     "mapBlob": "21f725ef2af1f0a4aa7a8a3e37358e612227a915",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -402,70 +402,72 @@
     },
     {
       "step": 2,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 4,
-      "type": "wait",
+      "type": "capture",
+      "name": "f0_environment",
+      "status": "PASS",
+      "screenshots": [
+        "f0_environment-0.jpg"
+      ]
+    },
+    {
+      "step": 5,
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
-      "step": 5,
-      "type": "capture",
-      "name": "k0_deck",
-      "status": "PASS",
-      "screenshots": [
-        "k0_deck-0.jpg"
-      ]
-    },
-    {
       "step": 6,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 7,
-      "type": "luau",
-      "name": "",
+      "type": "capture",
+      "name": "f1_start",
       "status": "PASS",
-      "screenshots": []
+      "screenshots": [
+        "f1_start-0.jpg"
+      ]
     },
     {
       "step": 8,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 9,
-      "type": "capture",
-      "name": "k1_practice",
-      "status": "PASS",
-      "screenshots": [
-        "k1_practice-0.jpg"
-      ]
-    },
-    {
-      "step": 10,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
+    },
+    {
+      "step": 10,
+      "type": "capture",
+      "name": "f2_later",
+      "status": "PASS",
+      "screenshots": [
+        "f2_later-0.jpg"
+      ]
     },
     {
       "step": 11,
@@ -483,168 +485,119 @@
     },
     {
       "step": 13,
-      "type": "luau",
-      "name": "",
+      "type": "click_from_luau",
+      "name": "field_ultimate",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 14,
-      "type": "luau",
+      "type": "wait",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 15,
-      "type": "wait",
+      "type": "luau",
       "name": "",
       "status": "PASS",
       "screenshots": []
     },
     {
       "step": 16,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 17,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 18,
       "type": "capture",
-      "name": "k2_tactics_hand",
+      "name": "f3_single_support",
       "status": "PASS",
       "screenshots": [
-        "k2_tactics_hand-0.jpg"
+        "f3_single_support-0.jpg"
       ]
-    },
-    {
-      "step": 19,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 20,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 21,
-      "type": "wait",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 22,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
-    },
-    {
-      "step": 23,
-      "type": "luau",
-      "name": "",
-      "status": "PASS",
-      "screenshots": []
     }
   ],
   "screenshotComparison": [
     {
-      "name": "k0_deck-0.jpg",
-      "sha256": "0884c36496f6097d4b358c1f4ee118c88072fbb7e4dcf629b5dee8aca94c3579",
-      "comparison": "DIMENSIONS_CHANGED",
+      "name": "f0_environment-0.jpg",
+      "sha256": "8b2fd5e6fd0cddfd3632bbd73fd31faf2a79f2630a3c63b7e65fa24c453cfb51",
+      "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 490,
-      "baseline": {
-        "runId": "48192318966",
-        "name": "k0_deck-0.jpg",
-        "sha256": "0df82a2b0ee56cd4e8d985cd7bd61c2a71423afdf1ab9f29373f5757ea671664",
-        "width": 1311,
-        "height": 475,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48192318966"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48448511104"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48814241257"
     },
     {
-      "name": "k1_practice-0.jpg",
-      "sha256": "e34e593b11c8f59e9e73cc26790bd27a10f293efdbd355ca95125615deefe69c",
-      "comparison": "DIMENSIONS_CHANGED",
+      "name": "f1_start-0.jpg",
+      "sha256": "89a93aa2f2d709a9c04b12aed03a79bed98ba10230e0fd9ad3c9e8c719e8528e",
+      "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 490,
-      "baseline": {
-        "runId": "48192318966",
-        "name": "k1_practice-0.jpg",
-        "sha256": "ab686b37fb99e37f2ae84b7414b4bfae3211f1e8177e8a7868e411d5e3b11f3b",
-        "width": 1311,
-        "height": 475,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48192318966"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48448511104"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48814241257"
     },
     {
-      "name": "k2_tactics_hand-0.jpg",
-      "sha256": "31d80591cc9abe97a587fdd500e0d6caa422955a921fde84cb9d63c1ab79b586",
-      "comparison": "DIMENSIONS_CHANGED",
+      "name": "f2_later-0.jpg",
+      "sha256": "645c8b4b097a20c0627a582178c02dc777a79ba91259c4507672b9c06329fb21",
+      "comparison": "NO_BASELINE",
       "width": 1311,
       "height": 490,
-      "baseline": {
-        "runId": "48192318966",
-        "name": "k2_tactics_hand-0.jpg",
-        "sha256": "c398c23fc5798f3e9b8b572c7ae7a64f304d6d2db39067702189d8fc63be165d",
-        "width": 1311,
-        "height": 475,
-        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48192318966"
-      },
+      "baseline": null,
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48448511104"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48814241257"
+    },
+    {
+      "name": "f3_single_support-0.jpg",
+      "sha256": "f495982eb03b298087788079b63617377dfa1e398d4af10ff3e1526037d14e91",
+      "comparison": "NO_BASELINE",
+      "width": 1311,
+      "height": 490,
+      "baseline": null,
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48814241257"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 3,
+    "checked": 4,
     "invalid": 0,
+    "uniqueImages": 4,
+    "duplicateSceneFrames": 0,
+    "duplicateGroups": [],
     "images": [
       {
-        "name": "k0_deck-0.jpg",
-        "bytes": 260943,
+        "name": "f0_environment-0.jpg",
+        "bytes": 201445,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
-        "name": "k1_practice-0.jpg",
-        "bytes": 260960,
+        "name": "f1_start-0.jpg",
+        "bytes": 189402,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
-        "name": "k2_tactics_hand-0.jpg",
-        "bytes": 260925,
+        "name": "f2_later-0.jpg",
+        "bytes": 199189,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "f3_single_support-0.jpg",
+        "bytes": 193816,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       }
     ],
-    "meaning": "Real JPEG/PNG headers, dimensions and byte lengths only; artistic quality requires visual review"
+    "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": "48192318966"
+  "previousRunId": null
 }
