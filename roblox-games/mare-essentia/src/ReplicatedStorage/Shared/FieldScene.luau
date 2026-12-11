@@ -322,47 +322,48 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 		-- 몸통의 수평 전방을 기준으로 활의 긴 축을 수직, 석궁의 총몸을 전방으로 맞춘다.
 		local bowHold = weapon.family == "bow" and not item.shield and not item.throwable
 		local crossbowHold = weapon.motion == "CROSSBOW" and not item.shield and not item.throwable
-		-- Existing meshes can expose the grip directly. For the two legacy blades without
-		-- that socket, use only an unambiguous named grip and the actual blade mesh.
+		-- Presentation only. Exact IDs pin source orientation so a future replacement
+		-- falls back to its own grip marker or the existing placement.
+		local visualGripProfiles = {
+			[94183321788602] = {"Y", -0.39, 0}, -- sword
+			[72682351156120] = {"Y", -0.42, 0}, -- cutlass
+			[131409452631533] = {"Y", -0.34, 0}, -- dagger
+			[98119058401242] = {"Y", -0.33, 0}, -- axe
+			[125409232375994] = {"Y", -0.31, 0}, -- double axe
+			[114910370681170] = {"Y", -0.36, 0}, -- hammer
+			[83690982555479] = {"X", -0.36, 0}, -- mace
+			[105667855022451] = {"Y", -0.11, 0}, -- spear
+			[112122395777633] = {"Y", 0, 0}, -- bow
+			[91262394695157] = {"Z", 0.24, -0.17}, -- crossbow
+			[135534350055137] = {"Y", -0.25, -0.20}, -- musket
+			[101278683482636] = {"X", -0.32, -0.17}, -- pistol
+			[74536816061710] = {"X", -0.35, -0.31}, -- sea pistol
+			[107536521206468] = {"Y", -0.12, 0}, -- fantasy bomb prop
+		}
 		local gripMarker = held:FindFirstChild("WeaponGrip", true) or held:FindFirstChild("GripAttachment", true)
-		local legacyBlade = modelName == "weapon-sword" or modelName == "weapon-cutlass"
-		local gripPart, bladePart
-		if legacyBlade then
-			for _, part in held:GetDescendants() do
-				if part:IsA("MeshPart") then
-					local partName = string.lower(part.Name)
-					if not gripPart and (partName == "grip" or partName == "handle") then gripPart = part end
-					if not bladePart and (partName == "blade" or partName == "sword_blade" or partName == "cutlass_blade") then bladePart = part end
-				end
-			end
-		end
 		local preciseGrip = false
-		if legacyBlade and not item.shield and not item.throwable then
-			local socket = hand:FindFirstChild("RightGripAttachment")
-			local handGrip = if socket and socket:IsA("Attachment") then socket.WorldCFrame else hand.CFrame
-			if gripMarker and gripMarker:IsA("Attachment") then
-				held:PivotTo(handGrip * gripMarker.WorldCFrame:ToObjectSpace(held:GetPivot()))
+		local socket = hand:FindFirstChild(if hand == leftHand then "LeftGripAttachment" else "RightGripAttachment")
+		local handGrip = if socket and socket:IsA("Attachment") then socket.WorldCFrame else hand.CFrame
+		if not item.shield and gripMarker and gripMarker:IsA("Attachment") then
+			held:PivotTo(handGrip * gripMarker.WorldCFrame:ToObjectSpace(held:GetPivot()))
+			preciseGrip = true
+		elseif not item.shield and not bowHold and not crossbowHold then
+			local profile = visualGripProfiles[registeredId]
+			if profile then
+				local axis = profile[1]
+				local along, y = profile[2], profile[3]
+				local localGrip = if axis == "X" then Vector3.new(ext.X * along, ext.Y * y, 0)
+					elseif axis == "Z" then Vector3.new(0, ext.Y * y, ext.Z * along)
+					else Vector3.new(0, ext.Y * along, 0)
+				local sourceAxis = if axis == "X" then bb.RightVector elseif axis == "Z" then bb.LookVector else bb.UpVector
+				local forward = hand.CFrame.LookVector
+				local turn = if item.throwable then CFrame.identity else CFrame.fromRotationBetweenVectors(sourceAxis, forward)
+				local gripPosition = bb:PointToWorldSpace(localGrip)
+				held:PivotTo(CFrame.new(handGrip.Position) * turn * CFrame.new(-gripPosition) * held:GetPivot())
 				preciseGrip = true
-			elseif gripPart and bladePart then
-				local direction = bladePart.Position - gripPart.Position
-				if direction.Magnitude > 0.05 then
-					local turn = CFrame.fromRotationBetweenVectors(direction.Unit, hand.CFrame.LookVector)
-					held:PivotTo(CFrame.new(handGrip.Position) * turn * CFrame.new(-gripPart.Position) * held:GetPivot())
-					preciseGrip = true
-				end
-			elseif registeredId == 94183321788602 or registeredId == 72682351156120 then
-				-- The two known published GLBs are single meshes with their long axis at +Y.
-				-- Preserve the source orientation; choose the palm location along the visual mesh.
-				local along = if registeredId == 94183321788602 then -0.39 else -0.42
-				local gripPosition = bb:PointToWorldSpace(Vector3.new(0, ext.Y * along, 0))
-				if ext.Y >= math.max(ext.X, ext.Z) then
-					local turn = CFrame.fromRotationBetweenVectors(bb.UpVector, hand.CFrame.LookVector)
-					held:PivotTo(CFrame.new(handGrip.Position) * turn * CFrame.new(-gripPosition) * held:GetPivot())
-					preciseGrip = true
-				end
 			end
 		end
-		held:SetAttribute("WeaponGripVisual", if preciseGrip then "mesh_grip" else "existing_alignment")
+		held:SetAttribute("WeaponGripVisual", if preciseGrip then "mesh_grip" elseif bowHold or crossbowHold then "bow_pose" else "existing_alignment")
 		if preciseGrip then
 			-- The published mesh is already aligned at the palm.
 		elseif bowHold or crossbowHold then
@@ -384,10 +385,17 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 			if facingPlane.Magnitude > 0.1 then
 				rotation = CFrame.fromRotationBetweenVectors(facingPlane.Unit, wanted) * rotation
 			end
-			local placedAt = hand.Position + forward * (if bowHold then 0.30 else math.max(ext.X, ext.Y, ext.Z) * 0.25)
-				+ Vector3.new(0, if bowHold then 0.02 else 0.16, 0)
-			local alignedBB = CFrame.new(placedAt) * rotation * bb.Rotation
-			held:PivotTo(alignedBB * bb:ToObjectSpace(held:GetPivot()))
+			local profile = visualGripProfiles[registeredId]
+			if profile then
+				local gripPoint = if bowHold then bb.Position
+					else bb:PointToWorldSpace(Vector3.new(0, ext.Y * profile[3], ext.Z * profile[2]))
+				held:PivotTo(CFrame.new(handGrip.Position) * rotation * CFrame.new(-gripPoint) * held:GetPivot())
+			else
+				local placedAt = hand.Position + forward * (if bowHold then 0.30 else math.max(ext.X, ext.Y, ext.Z) * 0.25)
+					+ Vector3.new(0, if bowHold then 0.02 else 0.16, 0)
+				local alignedBB = CFrame.new(placedAt) * rotation * bb.Rotation
+				held:PivotTo(alignedBB * bb:ToObjectSpace(held:GetPivot()))
+			end
 		else
 			-- 검·도끼·방패·총기의 승인 모델 장착 축과 기존 손맛은 그대로 유지한다.
 			local ax = if item.shield then (if ext.X <= ext.Y and ext.X <= ext.Z then bb.RightVector
