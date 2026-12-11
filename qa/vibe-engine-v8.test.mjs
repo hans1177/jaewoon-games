@@ -1529,6 +1529,39 @@ with tempfile.TemporaryDirectory() as d:
  assert all(abs(peak[ids[i]]["rotation"][3])<.9999 for i in (1,2))
  assert all(abs(v["rotation"][3])>.99999 for v in sc.sample(anim,1.5).values())
  assert src.read_bytes()==source and not result["productionVerified"]
+ for mode in ("wuxia","airStrike","spinStrike","knockdownGetup"):
+  clip={"name":"AdvancedAction","duration":1.5,"loop":False,"combat":{"mode":mode,"profile":"sword"}}
+  spec={"joints":torso,"motions":[clip]}
+  out=root/"assets/inbox-hold"/(mode+".glb")
+  with patch.object(g,"approved_original",return_value=(source,{"sha256":hashlib.sha256(source).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+   result=g.rig(src,out,root,spec)
+  e=result["rigAuthoring"]["motions"][0];combat=e["proceduralCombat"]
+  assert combat["mode"]==mode and combat["bodyMotion"]["joints"]==["Waist","Chest"]
+  assert not combat["damageAuthority"] and not combat["runtimeVerified"] and not combat["rootMotionGenerated"]
+  assert not combat["physicalFallVerified"] and not combat["fullBodySpinGenerated"]
+  assert all(row["terminalPathLength"]>0 for row in combat["chains"])
+  assert all(row["meanErrorAfter"]<row["meanErrorBefore"]*.45+1e-8 for row in e["contactCorrection"])
+  q=g.Glb.load(out);sc=g.Scene(q);anim=q.j["animations"][0];ids=q.j["skins"][0]["joints"]
+  assert all(ch["target"]["node"]!=ids[0] and ch["target"]["path"]=="rotation" for ch in anim["channels"])
+  assert all(abs(v["rotation"][3])>.99999 for v in sc.sample(anim,1.5).values())
+  if mode=="wuxia":
+   assert combat["hits"]==3 and len(combat["poseEvents"])==3
+   assert combat["poseEvents"][0]["chain"]!=combat["poseEvents"][1]["chain"]
+   middle=sc.sample(anim,.5)
+   assert any(abs(middle[node]["rotation"][3])<.999 for node in middle)
+  elif mode=="airStrike":
+   assert e["proceduralGait"]["mode"]=="jump" and e["proceduralGait"]["aerialPhaseFraction"]>0
+   assert all(abs(row["phase"]-.62)<1e-6 for row in combat["poseEvents"])
+  elif mode=="spinStrike":
+   assert combat["bodyMotion"]["yawLimitDegrees"]==80
+   pose=sc.sample(anim,.87)
+   assert abs(pose[ids[2]]["rotation"][3])<.95
+  else:
+   assert e["proceduralGait"]["mode"]=="knockdownGetup"
+   assert {row["kind"] for row in combat["poseEvents"]}=={"BRACE_POSE","RECOVERY_POSE"}
+   assert combat["bodyMotion"]["pitchLimitDegrees"]==78
+  assert src.read_bytes()==source and not result["productionVerified"]
+ spec={"joints":joints,"motions":[{"name":"BodyCounter","duration":1.5,"loop":False,"combat":{"mode":"counter","profile":"heavy","bodyMotion":True},"gait":{"mode":"dodge"}}]}
  spec["joints"]=joints
  with patch.object(g,"approved_original",return_value=(source,{"sha256":hashlib.sha256(source).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
   try:g.rig(src,target.with_name("bad-body.glb"),root,spec);assert False
