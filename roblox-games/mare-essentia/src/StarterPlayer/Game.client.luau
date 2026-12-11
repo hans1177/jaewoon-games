@@ -24643,18 +24643,32 @@ titleGui.Enabled = false
 	H.portLoadingLabel = Instance.new("TextLabel")
 	H.portLoadingLabel.Name = "PortLoadingMessage"
 	H.portLoadingLabel.AnchorPoint = Vector2.new(0.5, 0.5)
-	H.portLoadingLabel.Position = UDim2.fromScale(0.5, 0.55)
-	H.portLoadingLabel.Size = UDim2.new(0.84, 0, 0, 58)
+	H.portLoadingLabel.Position = UDim2.new(0.5, 0, 1, -40)
+	H.portLoadingLabel.Size = UDim2.new(0.68, 0, 0, 34)
 	H.portLoadingLabel.BackgroundColor3 = Color3.fromRGB(42, 32, 25)
 	H.portLoadingLabel.BackgroundTransparency = 0.16
 	H.portLoadingLabel.Text = "항구를 준비하는 중..."
 	H.portLoadingLabel.TextColor3 = Color3.fromRGB(247, 220, 172)
-	H.portLoadingLabel.TextScaled = true
+	H.portLoadingLabel.TextScaled = false
+	H.portLoadingLabel.TextSize = 19
 	H.portLoadingLabel.TextWrapped = true
 	H.portLoadingLabel.Font = Enum.Font.Antique
 	H.portLoadingLabel.ZIndex = 20
 	H.portLoadingLabel.Visible = false
+	corner(H.portLoadingLabel, 7)
 	H.portLoadingLabel.Parent = root
+	local function showPortLoading()
+		H.portLoadingLabel.Visible = H.portLoadingWanted == true
+			and not player:WaitForChild("PlayerGui"):FindFirstChild("IntroDialog")
+			and not player:WaitForChild("PlayerGui"):FindFirstChild("PortraitReveal")
+	end
+	local overlayParent = player:WaitForChild("PlayerGui")
+	for _, signal in { overlayParent.ChildAdded, overlayParent.ChildRemoved } do
+		signal:Connect(function(child)
+			if child.Name == "IntroDialog" or child.Name == "PortraitReveal" then task.defer(showPortLoading) end
+		end)
+	end
+	H.showPortLoading = showPortLoading
 	-- 바다 원화 한 장을 사용한다. 별도 JPG는 불투명 사각형으로 겹친다.
 	local seaId = AssetIds["CardArt/event_title_sea"] or AssetIds["CardArt/event_calm_seas"]
 	local sea = Instance.new("ImageLabel")
@@ -25365,7 +25379,8 @@ function H.setTitleMode(on)
 	-- [항구 시작] 표지·메뉴·항구 준비 중 하나를 노출해 로딩 중 공중 캐릭터가 보이지 않게 한다.
 	titleGui.Enabled = on or H.titleMenuOpen or waitingPort
 	titlePanel.Visible = titleVisible
-	if H.portLoadingLabel then H.portLoadingLabel.Visible = waitingPort and not H.titleMenuOpen end
+	H.portLoadingWanted = waitingPort and not H.titleMenuOpen
+	if H.showPortLoading then H.showPortLoading() end
 	local currentCamera = workspace.CurrentCamera
 	local screen = if currentCamera then currentCamera.ViewportSize else Vector2.new(1280, 720)
 	local portrait = screen.Y > screen.X
