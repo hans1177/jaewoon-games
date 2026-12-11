@@ -204,9 +204,9 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 				-- [무기 실사 재질] 이미 등록된 GLB의 표면외형/PBR·텍스처 맵은 최우선으로 보존한다.
 				-- 지도 없는 메시의 손잡이·총열·검날·시위·방패 테두리만 재질과 빛 반사량으로 구별한다.
 				-- 부품을 새로 추가하거나 게임 속성·무기 밸런스를 변경하지 않는다.
-				local preservedPbr = bp:FindFirstChildOfClass("SurfaceAppearance") ~= nil
+				local preservedPbr = tpl == concept or bp:FindFirstChildOfClass("SurfaceAppearance") ~= nil
 				local preservedTexture = bp:IsA("MeshPart") and bp.TextureID ~= ""
-				if tpl ~= concept and not preservedPbr and not preservedTexture then
+				if not preservedPbr and not preservedTexture then
 					local name = string.lower(bp.Name)
 					local handle = name:find("handle", 1, true) or name:find("grip", 1, true)
 						or name:find("hilt", 1, true) or name:find("shaft", 1, true)
