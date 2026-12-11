@@ -1702,7 +1702,7 @@ function VoyageScene.play(info)
 		folder.Destroying:Connect(function() if beacon then beacon:Destroy() end end)
 		local bb = Instance.new("BillboardGui")
 		bb.Name = "BeaconBillboard"
-		bb.Size = UDim2.fromOffset(160, 260)
+		bb.Size = UDim2.fromOffset(160, 162)
 		bb.StudsOffsetWorldSpace = Vector3.new(0, 60, 0)
 		bb.AlwaysOnTop = true
 		bb.LightInfluence = 0
@@ -1712,9 +1712,9 @@ function VoyageScene.play(info)
 		local pillar = Instance.new("ImageLabel")
 		pillar.AnchorPoint = Vector2.new(0.5, 0)
 		pillar.Position = UDim2.new(0.5, 0, 0, 40)
-		pillar.Size = UDim2.new(0, 34, 1, -40)
+		pillar.Size = UDim2.new(0, 16, 1, -40)
 		pillar.BackgroundColor3 = Color3.fromRGB(255, 214, 110)
-		pillar.BackgroundTransparency = 0.35
+		pillar.BackgroundTransparency = 0.62
 		pillar.BorderSizePixel = 0
 		local okIdsB, IdsB = pcall(function() return require(script.Parent:WaitForChild("AssetIds", 3)) end)
 		local beam = okIdsB and IdsB["CardArt/ui_quest_beacon"]
@@ -1722,7 +1722,7 @@ function VoyageScene.play(info)
 		pillar.Parent = bb
 		local pg = Instance.new("UIGradient")
 		pg.Rotation = 90
-		pg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.85), NumberSequenceKeypoint.new(0.6, 0.2), NumberSequenceKeypoint.new(1, 0) })
+		pg.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.85), NumberSequenceKeypoint.new(0.6, 0.62), NumberSequenceKeypoint.new(1, 0.28) })
 		pg.Parent = pillar
 		beaconLabel = Instance.new("TextLabel")
 		beaconLabel.Size = UDim2.new(1, 0, 0, 40)
