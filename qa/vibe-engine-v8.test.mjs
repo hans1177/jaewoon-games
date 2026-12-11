@@ -1403,6 +1403,29 @@ with tempfile.TemporaryDirectory() as d:
   start=scene.sample(anim,0); finish=scene.sample(anim,.8)
   assert all(abs(n.dot(start[node]["rotation"],finish[node]["rotation"]))>.99999 for node in start)
   assert e["maxVertexDisplacement"]>0 and not result["productionVerified"] and src.read_bytes()==source
+  if count in (2,4):
+   for mode in ("run","sprint","turn"):
+    options={"mode":mode}
+    if mode=="turn":options["turnDegrees"]=25
+    spec["motions"][0]["gait"]=options
+    target=out.with_name(mode+str(count)+".glb")
+    with patch.object(g,"approved_original",return_value=(source,{"sha256":hashlib.sha256(source).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+     mr=g.rig(src,target,root,spec)
+    me=mr["rigAuthoring"]["motions"][0]
+    mg=me["proceduralGait"]
+    assert mg["mode"]==mode and mg["legCount"]==count and mg["inPlace"]
+    if mode=="turn":
+     assert mg["requestedTurnDegrees"]==25 and all(0<row["turnArcDegrees"]<=25.00001 for row in mg["legs"])
+     assert mg["minStanceLegs"]>0
+    else:
+     assert mg["aerialPhaseFraction"]>0 and mg["stanceRatio"]<.5
+     if mode=="sprint" and count==4:assert mg["pattern"]=="bound"
+    assert all(row["meanErrorAfter"]<row["meanErrorBefore"]*.45+1e-8 for row in me["contactCorrection"])
+    model=g.Glb.load(target); sc0=g.Scene(model); anim0=model.j["animations"][0]; ids0=model.j["skins"][0]["joints"]
+    assert len(anim0["channels"])==count*2 and all(ch["target"]["node"]!=ids0[0] for ch in anim0["channels"])
+    a0=sc0.sample(anim0,0); a1=sc0.sample(anim0,.8)
+    assert all(abs(n.dot(a0[node]["rotation"],a1[node]["rotation"]))>.99999 for node in a0)
+    assert src.read_bytes()==source and not mr["productionVerified"]
 `;
   const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
   assert.equal(r.status,0,r.stderr+r.stdout);
