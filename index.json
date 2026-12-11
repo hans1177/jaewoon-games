@@ -58,6 +58,33 @@
       "path": "runs/48741289001"
     },
     {
+      "runId": "48757702581",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-11T10:09:17.596Z",
+      "sourceRevision": "5d5b121c588f971f7feee56b0527fa15232ec98d",
+      "captureArtifact": {
+        "name": "studio-frames-48757702581",
+        "retentionDays": 1,
+        "runId": "48757702581"
+      },
+      "result": "FAIL",
+      "frames": 184,
+      "changedFrames": 170,
+      "summary": {
+        "plannedSteps": 1302,
+        "completedSteps": 1302,
+        "plannedClicks": 15,
+        "successfulClicks": 15,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 184,
+        "abortedEarly": false
+      },
+      "path": "runs/48757702581"
+    },
+    {
       "runId": "48753990867",
       "kind": "deep",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
@@ -110,33 +137,6 @@
         "abortedEarly": false
       },
       "path": "runs/48747670085"
-    },
-    {
-      "runId": "48729267121",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-11T06:56:31.608Z",
-      "sourceRevision": "2978d49022ecdd1bc49fa522802e37fee2f6224c",
-      "captureArtifact": {
-        "name": "studio-frames-48729267121",
-        "retentionDays": 1,
-        "runId": "48729267121"
-      },
-      "result": "FAIL",
-      "frames": 184,
-      "changedFrames": 0,
-      "summary": {
-        "plannedSteps": 1302,
-        "completedSteps": 1302,
-        "plannedClicks": 15,
-        "successfulClicks": 15,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 184,
-        "abortedEarly": false
-      },
-      "path": "runs/48729267121"
     },
     {
       "runId": "48713517203",
