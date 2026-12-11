@@ -87,6 +87,45 @@ local function yawOf(dir)
 	return math.atan2(-dir.Z, dir.X)
 end
 
+-- 항해 사건 소품과 수생 관절의 프레임 갱신. 긴 play 함수의 레지스터를 분리한다.
+local function updateEventProps(props, pos, fwd, right, yaw, k, total, t, ek, active, near, eventCenter)
+	for _, pr in props do
+		if pr.always then
+			-- [해역 배경] 항해 내내 앞에서 다가와 옆으로 지나가고, 지나가면 다시 앞에서 나타난다.
+			local front = ((pr.loop - k * total * 0.35) % 1700) - 520
+			local p = pos + fwd * front + right * pr.side
+			pr.m:PivotTo(CFrame.new(p.X, pr.y, p.Z) * CFrame.Angles(0, yaw + pr.yaw, 0))
+			continue
+		end
+		local target = pr.follow or pr
+		local front = (eventCenter - k) * total * target.along
+		local p = pos + fwd * front + right * target.side
+		-- 고래 부상·잠수와 분수의 시간을 동일 사건 진행률로 맞춘다.
+		local surface = if active then math.sin(ek * math.pi) ^ 0.7 else 0
+		if pr.spray then
+			local enabled = active and (not pr.whaleSpray or (ek > 0.34 and ek < 0.62))
+			if pr.spray.Enabled ~= enabled then pr.spray.Enabled = enabled end
+		end
+		if near then
+			local y = pr.y + math.sin(t * 1.4 + target.side) * 0.3
+			local pitch = 0
+			if pr.swimDepth then
+				y -= pr.swimDepth * (1 - surface)
+				pitch = if active then math.cos(ek * math.pi) * 0.12 else 0
+				-- 고래는 수평 좌우 흔들림 대신 꼬리의 상하 진행파로 추진한다.
+				-- 부상/잠수 양끝에서 기준 자세로 이어지고 원본 메시·텍스처는 그대로 둔다.
+				for _, joint in pr.swimJoints or {} do
+					local angle = math.sin(t * 2.6 - joint.phase) * joint.amplitude * surface
+					joint.bone.Transform = joint.rest * CFrame.fromAxisAngle(joint.axis, angle)
+				end
+			end
+			pr.m:PivotTo(CFrame.new(p.X, y, p.Z) * CFrame.Angles(0, yaw + pr.yaw, 0) * CFrame.fromAxisAngle(pr.swimPitchAxis or Vector3.xAxis, pitch))
+		else
+			pr.m:PivotTo(CFrame.new(p.X, -500, p.Z))
+		end
+	end
+end
+
 -- 해역별 날씨 표현. 확률은 연출용이며 항해 예보·사건 판정은 서버에서 정한다.
 local SEA_WEATHER = {
 	clear = { name = "맑음", fog = Color3.fromRGB(176, 205, 232), sea = Color3.fromRGB(28, 88, 140), visibility = 2600, rock = 0 },
@@ -2447,41 +2486,7 @@ function VoyageScene.play(info)
 		do
 			local fwd = Vector3.new(math.cos(yaw), 0, -math.sin(yaw))
 			local near = ek > -0.25 and ek < 1.25
-			for _, pr in props do
-				if pr.always then
-					-- [해역 배경] 항해 내내 앞에서 다가와 옆으로 지나가고, 지나가면 다시 앞에서 나타난다.
-					local front = ((pr.loop - k * total * 0.35) % 1700) - 520
-					local p = pos + fwd * front + right * pr.side
-					pr.m:PivotTo(CFrame.new(p.X, pr.y, p.Z) * CFrame.Angles(0, yaw + pr.yaw, 0))
-					continue
-				end
-				local target = pr.follow or pr
-				local front = (EVENT_AT + EVENT_LEN / 2 - k) * total * target.along
-				local p = pos + fwd * front + right * target.side
-				-- 고래 부상·잠수와 분수의 시간을 동일 사건 진행률로 맞춘다.
-				local surface = if active then math.sin(ek * math.pi) ^ 0.7 else 0
-				if pr.spray then
-					local enabled = active and (not pr.whaleSpray or (ek > 0.34 and ek < 0.62))
-					if pr.spray.Enabled ~= enabled then pr.spray.Enabled = enabled end
-				end
-				if near then
-					local y = pr.y + math.sin(t * 1.4 + target.side) * 0.3
-					local pitch = 0
-					if pr.swimDepth then
-						y -= pr.swimDepth * (1 - surface)
-						pitch = if active then math.cos(ek * math.pi) * 0.12 else 0
-						-- 고래는 수평 좌우 흔들림 대신 꼬리의 상하 진행파로 추진한다.
-						-- 부상/잠수 양끝에서 기준 자세로 이어지고 원본 메시·텍스처는 그대로 둔다.
-						for _, joint in pr.swimJoints or {} do
-							local angle = math.sin(t * 2.6 - joint.phase) * joint.amplitude * surface
-							joint.bone.Transform = joint.rest * CFrame.fromAxisAngle(joint.axis, angle)
-						end
-					end
-					pr.m:PivotTo(CFrame.new(p.X, y, p.Z) * CFrame.Angles(0, yaw + pr.yaw, 0) * CFrame.fromAxisAngle(pr.swimPitchAxis or Vector3.xAxis, pitch))
-				else
-					pr.m:PivotTo(CFrame.new(p.X, -500, p.Z))
-				end
-			end
+			updateEventProps(props, pos, fwd, right, yaw, k, total, t, ek, active, near, EVENT_AT + EVENT_LEN / 2)
 			for _, f in fish do
 				local u = (t * 0.9 + f.phase) % 3 -- 3초 주기로 한 번 뛴다
 				local jump = if u < 1 and active then math.sin(u * math.pi) else -1
