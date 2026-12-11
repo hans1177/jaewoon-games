@@ -4,7 +4,7 @@ bpy.ops.import_scene.gltf(filepath='/tmp/gumiho-animated.glb')
 rigs=[x for x in bpy.context.scene.objects if x.type=='ARMATURE']
 assert len(rigs)==1 and len(rigs[0].data.bones)==42
 rig=rigs[0]; clips={tr.name:tr for tr in rig.animation_data.nla_tracks}
-assert set(clips)=={'Idle','Run','Lunge','HitReact','Collapse'},clips
+assert set(clips)=={'Idle','Run','Lunge','HitReact','Collapse','TailSweep','MoonLeap','TailFlurry'},clips
 for name,tr in clips.items():
  for t in clips.values():t.mute=t!=tr
  f0,f1=tr.strips[0].frame_start,tr.strips[0].frame_end
