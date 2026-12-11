@@ -28,6 +28,13 @@ if [[ -n "$scope_file" && -s "$scope_file" ]]; then
     esac
   done < "$scope_file"
   if (( scope_safe && scene_changed )); then qa_scope=scene; fi
+  # 백과 출처와 수집기만 바뀐 경우.
+  wiki_source=roblox-games/mare-essentia/tools/encyclopedia-wiki-sources.json
+  wiki_script=roblox-games/mare-essentia/tools/encyclopedia-wiki-bake.py
+  wiki_changes="$(LC_ALL=C sort "$scope_file")"
+  if [[ "$wiki_changes" == "$wiki_script"$'\n'"$wiki_source" || "$wiki_changes" == "$wiki_source" || "$wiki_changes" == "$wiki_script" ]]; then
+    qa_scope=encyclopedia_content
+  fi
   # 순수 원화 제작 문서만 바뀌면 게임 실행과 무관하다. 혼합/미확인 변경은 전체 검사.
   docs_only=1
   while IFS= read -r changed || [[ -n "$changed" ]]; do
@@ -90,6 +97,36 @@ if [[ "$qa_scope" == art_docs && "${1:-}" == "" ]]; then
   git -C "$ROOT" diff --check HEAD^1 HEAD --
   echo "MARE_DEVELOPMENT_QA_SCOPE=art_docs"
   echo "MARE_QA_DEFERRED=UNCHANGED_GAME_CODE_AND_ASSETS"
+  exit 0
+fi
+
+if [[ "$qa_scope" == encyclopedia_content && "${1:-}" == "" ]]; then
+  git -C "$ROOT" diff --check HEAD^1 HEAD --
+  python3 - "$ROOT" <<'PY'
+import ast, json, pathlib, re, subprocess, sys
+root = pathlib.Path(sys.argv[1])
+script = root / "tools/encyclopedia-wiki-bake.py"
+ast.parse(script.read_text(encoding="utf-8"))
+def unique(pairs):
+    result = {}
+    for key, title in pairs:
+        if key in result or not re.fullmatch(r"[a-z][a-z0-9_]*", key):
+            raise ValueError("invalid or duplicate encyclopedia card ID: " + key)
+        if not isinstance(title, str) or not title.strip() or len(title) > 160 or re.search(r"[\x00-\x1f|#<>]", title):
+            raise ValueError("invalid encyclopedia title: " + key)
+        result[key] = title
+    return result
+mapping = json.loads((root / "tools/encyclopedia-wiki-sources.json").read_text(encoding="utf-8"), object_pairs_hook=unique)
+catalog = json.loads(subprocess.check_output([sys.executable, str(script), "--catalog-report"], encoding="utf-8"))
+knowledge = (root / "src/ReplicatedStorage/Shared/KnowledgeCards.luau").read_text(encoding="utf-8")
+known = set(re.findall(r'^\s*\{\s*"([a-z][a-z0-9_]*)",\s*"[^"]+",\s*"[A-Za-z]+"', knowledge.split("\nlocal Articles:", 1)[0], re.M))
+fiction = {card["id"] for card in catalog["game_fiction"]}
+invalid = mapping.keys() - known | mapping.keys() & fiction
+if invalid or not catalog["total"]:
+    raise ValueError("invalid encyclopedia source keys: " + ", ".join(sorted(invalid)))
+print("MARE_ENCYCLOPEDIA_SOURCE_CONTRACT=PASS")
+PY
+  echo "MARE_DEVELOPMENT_QA_SCOPE=encyclopedia_content"
   exit 0
 fi
 
