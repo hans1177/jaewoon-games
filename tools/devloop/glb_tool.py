@@ -2904,13 +2904,23 @@ def rig(src, out, game, skeleton):
         gait_evidence=None
         if gait is not None:
             forward=np.asarray(gait.get("forward",[0,0,1]),float)
-            stride=float(gait.get("strideRatio",.15))
-            lift=float(gait.get("liftRatio",.10))
-            duty=float(gait.get("stanceRatio",.65))
+            mode=gait.get("mode","walk")
+            profiles={"walk":(.15,.10,.65),"run":(.23,.14,.43),"sprint":(.30,.18,.34),
+                      "turn":(.12,.09,.68)}
+            if mode not in profiles:
+                raise ValueError("보행 모드 오류")
+            defaults=profiles[mode]
+            stride=float(gait.get("strideRatio",defaults[0]))
+            lift=float(gait.get("liftRatio",defaults[1]))
+            duty=float(gait.get("stanceRatio",defaults[2]))
+            turn=float(gait.get("turnDegrees",0.))
             pattern=gait.get("pattern","auto")
             if (forward.shape!=(3,) or not np.isfinite(forward).all() or abs(forward[1])>1e-8
                     or np.linalg.norm(forward)<1e-8 or not .05<=stride<=.35 or not .03<=lift<=.20
-                    or not .5<=duty<=.8 or pattern not in ("auto","walk","trot","alternating")):
+                    or not (.28 if mode in ("run","sprint") else .5)<=duty<=.8
+                    or not math.isfinite(turn) or abs(turn)>60
+                    or (mode=="turn" and abs(turn)<5) or (mode!="turn" and turn!=0.)
+                    or pattern not in ("auto","walk","trot","alternating","bound")):
                 raise ValueError("보행 방향·걸음 길이·높이·위상 설정 오류")
             forward=forward/np.linalg.norm(forward)
             lateral=np.cross([0.,1.,0.],forward)
@@ -2938,51 +2948,70 @@ def rig(src, out, game, skeleton):
             for side in sides:
                 side.sort(key=lambda chain:float(points[chain[-1]]@forward),reverse=True)
             if pattern=="auto":
-                pattern="trot" if len(legs)==4 else "alternating"
-            if pattern=="trot" and len(legs)!=4:
-                raise ValueError("대각선 보행은 4족만 지원")
+                pattern=("bound" if mode=="sprint" else "trot") if len(legs)==4 else "alternating"
+            if pattern in ("trot","bound") and len(legs)!=4:
+                raise ValueError("대각선·앞뒤 묶음 보행은 4족만 지원")
             details=[]
             for side_id,side in enumerate(sides):
                 for rank,(upper,lower,tip) in enumerate(side):
                     phase_offset=((rank+side_id)%2)*.5
                     if pattern=="walk":
                         phase_offset=(rank/len(legs)+side_id*.5)%1.
+                    elif pattern=="bound":
+                        phase_offset=rank*.5
                     lengths=[float(np.linalg.norm(points[lower]-points[upper])),
                              float(np.linalg.norm(points[tip]-points[lower]))]
                     reach=sum(lengths)
                     base=points[tip].copy()
-                    # 양쪽 수평 끝점 모두 실제 뼈 길이 안에 들어오는 보폭만 채택.
+                    # 전환 보행은 루트의 수평 중심 둘레에서 발마다 다른 원호를 사용한다.
+                    # 실제 게임 방향이나 루트 이동은 바꾸지 않는다.
+                    center=points[0].copy();center[1]=base[1]
+                    radial=base-center
                     half=reach*stride*.5
+                    half_angle=math.radians(turn)*.5
                     for _ in range(12):
-                        if all(abs(lengths[0]-lengths[1])+reach*.005<=np.linalg.norm(base+forward*half*s-points[upper])<=reach*.999 for s in (-1,1)):
+                        goals=[]
+                        for t in times:
+                            phase=(float(t/duration)+phase_offset)%1.
+                            if phase<duty:
+                                progress=1.-2.*phase/duty
+                                y=0.
+                            else:
+                                u=(phase-duty)/(1.-duty)
+                                progress=-1.+2.*u*u*(3.-2.*u)
+                                y=reach*lift*math.sin(math.pi*u)**2
+                            if mode=="turn":
+                                angle=half_angle*progress
+                                cs,sn=math.cos(angle),math.sin(angle)
+                                offset=np.array([radial[0]*cs+radial[2]*sn,0.,radial[2]*cs-radial[0]*sn])
+                                goal=center+offset+[0.,y,0.]
+                            else:
+                                goal=base+forward*half*progress+[0.,y,0.]
+                            dist=float(np.linalg.norm(goal-points[upper]))
+                            if not abs(lengths[0]-lengths[1])+reach*.005<=dist<=reach*.999:
+                                break
+                            goals.append(goal)
+                        if len(goals)==len(times):
                             break
                         half*=.75
+                        half_angle*=.75
                     else:
                         raise ValueError("보행 사슬 기본 자세에 도달 여유 없음")
-                    if half<reach*.01:
+                    if (mode=="turn" and abs(half_angle)<math.radians(1.)) or (mode!="turn" and half<reach*.01):
                         raise ValueError("보행 사슬 유효 보폭 부족")
-                    goals=[]
-                    for t in times:
-                        phase=(float(t/duration)+phase_offset)%1.
-                        if phase<duty:
-                            x=half*(1.-2.*phase/duty)
-                            y=0.
-                        else:
-                            u=(phase-duty)/(1.-duty)
-                            x=half*(-1.+2.*u*u*(3.-2.*u))
-                            y=reach*lift*math.sin(math.pi*u)**2
-                        goal=base+forward*x+[0.,y,0.]
-                        dist=float(np.linalg.norm(goal-points[upper]))
-                        if not abs(lengths[0]-lengths[1])+reach*.005<=dist<=reach*.999:
-                            raise ValueError("보행 목표가 사슬 도달 범위 초과")
-                        goals.append(goal)
                     goals[-1]=goals[0].copy()
                     chain=[names[i] for i in (upper,lower,tip)]
                     contacts.append({"chain":chain,"target":base.tolist(),"window":[0,1],"limitDegrees":120,
                                      "_gaitGoals":goals})
-                    details.append({"chain":chain,"phase":phase_offset,"stride":2*half,"lift":reach*lift})
+                    details.append({"chain":chain,"phase":phase_offset,
+                                    "stride":2*abs(half_angle)*float(np.linalg.norm(radial)) if mode=="turn" else 2*half,
+                                    "turnArcDegrees":math.degrees(2*half_angle) if mode=="turn" else 0.,
+                                    "lift":reach*lift})
+            stance_counts=[sum(((float(t/duration)+row["phase"])%1.)<duty for row in details) for t in times[:-1]]
             gait_evidence={"method":"PHASED_TERMINAL_GAIT_IK","legCount":len(legs),"pattern":pattern,
-                           "forward":forward.tolist(),"stanceRatio":duty,"legs":details,
+                           "mode":mode,"requestedTurnDegrees":turn,"forward":forward.tolist(),"stanceRatio":duty,"legs":details,
+                           "minStanceLegs":min(stance_counts),"maxStanceLegs":max(stance_counts),
+                           "aerialPhaseFraction":sum(n==0 for n in stance_counts)/len(stance_counts),
                            "inPlace":True,"groundCollisionVerified":False}
         if auto_ground:
             # 대상 골격의 낮은 말단·하향 사슬 및 실제 재사용 자세를 분석.
@@ -3085,7 +3114,37 @@ def rig(src, out, game, skeleton):
                 start_tip = W[joint_start+tip][:3,3]
                 goal = np.asarray(goals[frame]) if goals is not None else start_tip + (target-start_tip)*fade
                 old = float(np.linalg.norm(start_tip-goal))
-                for _ in range(20 if goals is not None else 10):
+                if goals is not None:
+                    # 독립 2단 사슬은 길이 제약을 해석적으로 풀고 기본 무릎 굽힘면을 보존한다.
+                    origin=W[joint_start+upper][:3,3]
+                    knee=W[joint_start+lower][:3,3]
+                    end0=W[joint_start+tip][:3,3]
+                    l1=float(np.linalg.norm(knee-origin)); l2=float(np.linalg.norm(end0-knee))
+                    axis=(goal-origin); distance=float(np.linalg.norm(axis)); axis/=distance
+                    bend=knee-origin-axis*float((knee-origin)@axis)
+                    if np.linalg.norm(bend)<1e-8:
+                        bend=np.eye(3)[int(np.argmin(np.abs(axis)))]
+                        bend-=axis*float(bend@axis)
+                    bend/=np.linalg.norm(bend)
+                    along=(l1*l1-l2*l2+distance*distance)/(2*distance)
+                    knee_goal=origin+along*axis+math.sqrt(max(0.,l1*l1-along*along))*bend
+                    for joint,child,desired in ((upper,lower,knee_goal),(lower,tip,goal)):
+                        W=scene.world(pose)
+                        node=joint_start+joint
+                        parent_world=W[joint_start+parents[joint]][:3,:3]
+                        u=parent_world.T@(W[joint_start+child][:3,3]-W[node][:3,3])
+                        v=parent_world.T@(desired-W[node][:3,3])
+                        u/=np.linalg.norm(u);v/=np.linalg.norm(v)
+                        dot=float(np.clip(u@v,-1,1))
+                        q=np.r_[np.cross(u,v),1.+dot]
+                        if np.linalg.norm(q)<1e-8:
+                            axis0=np.cross(u,np.eye(3)[int(np.argmin(np.abs(u)))])
+                            q=np.r_[axis0/np.linalg.norm(axis0),0.]
+                        q/=np.linalg.norm(q)
+                        if 2*math.acos(float(np.clip(abs(q[3]),0,1)))>math.radians(limit):
+                            raise ValueError("보행 관절 회전 제한 초과")
+                        pose.setdefault(node,{})["rotation"]=q.tolist()
+                for _ in range(0 if goals is not None else 10):
                     for joint in (lower, upper):
                         node = joint_start+joint
                         W = scene.world(pose)
