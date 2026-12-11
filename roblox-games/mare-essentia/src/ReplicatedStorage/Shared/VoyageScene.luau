@@ -1206,9 +1206,9 @@ function VoyageScene.play(info)
 		local centerOffset = boundsCF.Position - ship:GetPivot().Position
 		local radius = centerOffset.Magnitude + boundsSize.Magnitude * 0.5
 		-- 선박 전체가 화면에 들어오도록 경계 중심에 가까운 시점을 사용한다.
-		-- 70도 세로 화각에서 흔들림·뱅크 여유를 포함한 보수적 거리.
+		-- 70도 세로 화각에서 선체가 작게 보이지 않도록 하되 흔들림·뱅크 여유를 유지한다.
 		local nextFit = {
-			back = math.max(36, radius * 2.15 + 6),
+			back = math.max(36, radius * 2.0 + 6),
 			height = math.max(13, baseY + boundsSize.Y * 0.75 + 8, baseY + radius * 0.6 + 10),
 			ahead = math.max(4, radius * 0.18),
 			focusY = baseY + centerOffset.Y,
