@@ -496535,11 +496535,161 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_57ad2bede4bd9a32bf3ff6ef",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18258",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "8f6c0be06b06d7a531ee175cd8e3ab6f54caacce",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18258,
+        "baseBranch": "main",
+        "headBranch": "vibe/mare-field-forth-backdrop",
+        "baseSha": "8f6c0be06b06d7a531ee175cd8e3ab6f54caacce",
+        "headSha": "11bcdd56e6ce4a7587db12144dc33c7433e191c5",
+        "mergeCommitSha": "ea0a5bc8b3b32da161c46c7e1bdf48ddcb773e36",
+        "mergedAt": "2026-12-11T05:09:59Z",
+        "authorLogin": "hans1177",
+        "titleHash": "8dcccae26637ba1b2e57812b20aea7fc6ae998912c2b91330503c6af87c29db2",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "vibe/mare-field-forth-backdrop",
+        "candidateSha": "11bcdd56e6ce4a7587db12144dc33c7433e191c5"
+      },
+      "changeStats": {
+        "changedFileCount": 23,
+        "codingRelevantFileCount": 13,
+        "addedLineCount": 376,
+        "deletedLineCount": 509,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_north_atlantic_america_near.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_north_atlantic_america_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_north_pacific_near.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_north_pacific_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_pacific_south_america_near.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_pacific_south_america_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_south_pacific_near.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_south_pacific_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_spice_islands_near.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_spice_islands_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_swahili_near.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_swahili_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_edinburgh_coast.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_edinburgh_coast.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_arabian_near.glb",
+          "roblox-games/mare-essentia/assets/naval/sea_arabian_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_malacca_near.glb",
+          "roblox-games/mare-essentia/assets/naval/sea_malacca_near.glb.license.json",
+          "roblox-games/mare-essentia/docs/battle_backdrops/naval/WORK_MID_FAR_BRIEF.md",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/tests/run.sh"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_north_atlantic_america_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_north_pacific_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_pacific_south_america_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_south_pacific_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_spice_islands_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_swahili_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_edinburgh_coast.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_arabian_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_malacca_near.glb.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/tests/run.sh"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18258",
+        "merge-commit:ea0a5bc8b3b32da161c46c7e1bdf48ddcb773e36",
+        "base-main:8f6c0be06b06d7a531ee175cd8e3ab6f54caacce"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3761
+    "total": 3762
   }
 }
