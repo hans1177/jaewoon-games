@@ -7609,14 +7609,24 @@ function FieldScene.start(opts)
 			bb:Destroy()
 		end)
 	end
+	-- [녹화 08:00~12:30] 타격 때 적의 실제 재질/복장이 빨간 단색으로 덮이지 않게 한다.
 	local function flashHit(model: Model)
-		local h = Instance.new("Highlight")
-		h.FillColor = Color3.fromRGB(255, 70, 60)
-		h.FillTransparency = 0.35
-		h.OutlineTransparency = 1
-		h.Parent = model
-		task.delay(0.15, function()
-			h:Destroy()
+		local h = model:FindFirstChild("FieldHitFlash")
+		if not h then
+			h = Instance.new("Highlight")
+			h.Name = "FieldHitFlash"
+			h.DepthMode = Enum.HighlightDepthMode.Occluded
+			h.FillColor = Color3.fromRGB(242, 125, 91)
+			h.OutlineColor = Color3.fromRGB(255, 180, 126)
+			h.FillTransparency = 0.88
+			h.OutlineTransparency = 0.38
+			h.Parent = model
+		end
+		-- 연타 중 같은 모델에 하이라이트가 겹쳐 색이 불투명해지는 현상을 방지한다.
+		local untilAt = os.clock() + 0.12
+		h:SetAttribute("FieldHitFlashUntil", untilAt)
+		task.delay(0.12, function()
+			if h.Parent and h:GetAttribute("FieldHitFlashUntil") == untilAt then h:Destroy() end
 		end)
 	end
 
@@ -7631,12 +7641,12 @@ function FieldScene.start(opts)
 	hurtFlash.Parent = gui
 	local hurtStroke = Instance.new("UIStroke")
 	hurtStroke.Color = Color3.fromRGB(220, 40, 40)
-	hurtStroke.Thickness = 26
+	hurtStroke.Thickness = 10
 	hurtStroke.Transparency = 1
 	hurtStroke.Parent = hurtFlash
 	local shakeUntil, shakeAmp = 0, 0
 	local function hurtReact(power: number)
-		hurtStroke.Transparency = 0.35
+		hurtStroke.Transparency = 0.62
 		-- [피격음] 낮은 울림을 줄이고 짧고 또렷한 피격음으로 조정한다.
 		sfx("sfx_hit", 0.48, 1.25 + math.random() * 0.12)
 		shakeUntil, shakeAmp = os.clock() + 0.25, power
@@ -7644,7 +7654,7 @@ function FieldScene.start(opts)
 	table.insert(conns, RunService.RenderStepped:Connect(function(dt)
 		-- 붉은 테두리는 서서히 사라지고, 체력이 낮으면 계속 은은하게 깜빡인다
 		local low = pl.hp / pl.maxHp < 0.3
-		local target = if low then 0.78 + 0.1 * math.sin(os.clock() * 5) else 1
+		local target = if low then 0.86 + 0.06 * math.sin(os.clock() * 4) else 1
 		hurtStroke.Transparency += (target - hurtStroke.Transparency) * math.min(1, dt * 4)
 		local cam = workspace.CurrentCamera
 		if cam and os.clock() < shakeUntil then
@@ -7804,20 +7814,23 @@ function FieldScene.start(opts)
 		local ring = Instance.new("Part")
 		ring.Shape = Enum.PartType.Cylinder
 		ring.Anchored, ring.CanCollide, ring.CanQuery, ring.CanTouch = true, false, false, false
+		-- [녹화 09:45/11:05] 원의 판정 범위는 그대로, 지면과 인물을 가리지 않는 얇은 경고만 표시한다.
+		ring.Name = "FieldAttackRadius"
 		ring.Material = Enum.Material.Neon
-		ring.Color = Color3.fromRGB(255, 60, 50)
-		ring.Transparency = 0.7
-		ring.Size = Vector3.new(0.25, radius * 2, radius * 2)
+		ring.Color = Color3.fromRGB(235, 89, 53)
+		ring.Transparency = 0.88
+		ring.CastShadow = false
+		ring.Size = Vector3.new(0.08, radius * 2, radius * 2)
 		ring.CFrame = CFrame.new(center.X, center.Y + 0.2, center.Z) * CFrame.Angles(0, 0, math.pi / 2)
-		ring.Parent = workspace
+		ring.Parent = folder
 		task.spawn(function()
 			local t0 = os.clock()
 			while ring.Parent and os.clock() - t0 < dur do
-				local k = (os.clock() - t0) / dur
-				ring.Transparency = 0.75 - 0.4 * k
-				task.wait()
+				local k = math.clamp((os.clock() - t0) / math.max(dur, 0.01), 0, 1)
+				ring.Transparency = 0.88 - 0.20 * k
+				task.wait(0.05)
 			end
-			ring:Destroy()
+			if ring.Parent then ring:Destroy() end
 		end)
 	end
 
@@ -7889,8 +7902,9 @@ function FieldScene.start(opts)
 		-- 모바일은 무기 궤적·타격음만 표시해 안전 영역 경계의 직사각형 섬광을 없앤다.
 		if visualMobile or game:GetService("GuiService").ReducedMotionEnabled then return end
 		flashFrame.BackgroundColor3 = color
-		flashFrame.BackgroundTransparency = alpha
-		TweenService:Create(flashFrame, TweenInfo.new(0.25), { BackgroundTransparency = 1 }):Play()
+		-- 데스크톱에서도 강한 전면 단색 번쩍임으로 전투 장면을 가리지 않는다.
+		flashFrame.BackgroundTransparency = math.max(alpha, 0.86)
+		TweenService:Create(flashFrame, TweenInfo.new(0.18), { BackgroundTransparency = 1 }):Play()
 	end
 
 	-- ===== 마력숲식 스킬 연출: 팔다리·칼 궤적(AttachShortTrail), 몸에 오라(Highlight), 공용 파동(CommonVFX.Create) =====
@@ -11823,12 +11837,14 @@ function FieldScene.start(opts)
 						end)
 					end
 				end
-				-- 공격 예고: 머리 위 붉은 느낌표 + 몸이 붉게
+				-- 공격 예고: 머리 위 표식 + 외곽선으로 원래 몬스터 외형을 유지.
 				if not e.warn then
 					local h = Instance.new("Highlight")
+					h.DepthMode = Enum.HighlightDepthMode.Occluded
 					h.FillColor = if e.telegraphStatus == "poison" then Color3.fromRGB(70, 198, 94)
 						elseif e.telegraphStatus == "slow" then Color3.fromRGB(85, 160, 245) else Color3.fromRGB(255, 40, 40)
-					h.FillTransparency = 0.55
+					h.FillTransparency = 0.90
+					h.OutlineTransparency = 0.22
 					h.OutlineColor = if e.telegraphStatus == "poison" then Color3.fromRGB(175, 255, 147)
 						elseif e.telegraphStatus == "slow" then Color3.fromRGB(160, 222, 255) else Color3.fromRGB(255, 80, 60)
 					h.Parent = e.model
