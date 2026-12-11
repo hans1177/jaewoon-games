@@ -650,9 +650,7 @@ for name in "${cases[@]}"; do
 done
 for pid in "${pids[@]}"; do wait "$pid" || infra_failed=1; done
 
-# 한 번에 하나만 재검사해 과부하를 줄인다. 전체 추가 실행은 최대 20분 예산으로 제한한다.
-# 예산이 부족하거나 기록이 없으면 실패 상태를 유지하며 통과로 간주하지 않는다.
-retry_started=$SECONDS
+# 같은 변경본의 각 논리 검사는 한 번만 실행한다. 시간 초과도 실패로 남긴다.
 final_failed=$infra_failed
 for name in "${cases[@]}"; do
   first="$LOG_DIR/$name.first.status"
@@ -668,31 +666,12 @@ for name in "${cases[@]}"; do
     continue
   fi
   if (( status == 0 )); then continue; fi
-  # 실제 실패·입출력 오류는 그대로 차단하고 시간 초과만 재실행한다.
-  if (( status != 124 )) || [[ ! -f "$LOG_DIR/$name.first.log" ]] ||
-     grep -Eq 'FAIL:|[Aa]ssertion failed|stacktrace:' "$LOG_DIR/$name.first.log"; then
-    echo "MARE_CASE_UNRESOLVED=$name FIRST=$status NO_RETRY" >&2
-    final_failed=1
-    continue
-  fi
-  touch "$LOG_DIR/had-retry"
-  if (( SECONDS - retry_started > 600 )); then
-    echo "MARE_RETRY_BUDGET_EXHAUSTED=$name" >&2
-    final_failed=1
-    continue
-  fi
-  echo "MARE_RETRY_FAILED_CASE=$name ORIGINAL_EXIT=$status"
-  if ! run_logic_case "$name" retry; then final_failed=1; continue; fi
-  retry="$LOG_DIR/$name.retry.status"
-  cat "$retry" >> "$LOG_DIR/summary.tsv"
-  IFS=$'\t' read -r retry_name retry_attempt retry_status retry_elapsed < "$retry"
-  if [[ "$retry_name" == "$name" && "$retry_attempt" == retry && "$retry_status" == 0 && "$status" == 124 ]] &&
-      ! grep -Eq 'FAIL:|[Aa]ssertion failed|stacktrace:' "$LOG_DIR/$name.first.log"; then
-    echo "MARE_TIMEOUT_RECOVERED=$name"
+  if (( status == 124 )); then
+    echo "MARE_CASE_TIMEOUT=$name NO_AUTOMATIC_RETRY" >&2
   else
-    echo "MARE_CASE_UNRESOLVED=$name FIRST=$status RETRY=$retry_status" >&2
-    final_failed=1
+    echo "MARE_CASE_UNRESOLVED=$name FIRST=$status NO_RETRY" >&2
   fi
+  final_failed=1
 done
 echo "MARE_LOGIC_PARALLEL_SECONDS=$((SECONDS - logic_started)) CASES=${#cases[@]} FINAL_EXIT=$final_failed"
 if (( final_failed != 0 )); then exit 1; fi
