@@ -329,7 +329,8 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False):
                 "ruin_guardian.glb": "2179078b4e3e22da78872ab58e1ffc192ec3a1ba1a93c80a156bfb001b17daf2",
                 "siren.glb": "817dd8b709c6fafb51ca64c2e28af3b9c443170788d67513bf38730975f04b04",
                 "boss_g42.glb": "5588a1477faeb2351a7713334af6ca64ddb5b95b10e9eb3dad98f3d418c5ebef",
-                "boss_h30.glb": "aba45b6b094e18cd1c8c0287d9a5ac725b994feafac399220e57c77ac0e23662"
+                "boss_h30.glb": "aba45b6b094e18cd1c8c0287d9a5ac725b994feafac399220e57c77ac0e23662",
+                "boss_h34.glb": "0f84853abb2120e7801aa6eea52be626ab58cb3e1ce3dbad4c670956145308a4"
             }
             if (kind != "Monsters" or allowed.get(fn) != digest
                     or proof.get("license") != "PROJECT_ORIGINAL_ART"
