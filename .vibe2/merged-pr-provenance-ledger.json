@@ -501915,11 +501915,143 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_df83b56bf21fbcffe2cc6fa9",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18345",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "d1275e194078c4bcc95d3a22acd8823b74f19cb3",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18345,
+        "baseBranch": "main",
+        "headBranch": "vibe/original-h44-sea-dragon",
+        "baseSha": "d1275e194078c4bcc95d3a22acd8823b74f19cb3",
+        "headSha": "2a47f3ee1add6537b8279a4e3232998977083e87",
+        "mergeCommitSha": "1effbef61ba82d10a9f1d2cdf83ca70869732bf3",
+        "mergedAt": "2026-12-11T11:15:27Z",
+        "authorLogin": "hans1177",
+        "titleHash": "3dc5c72a31b92f1aaac96df867f64d25778c39b0f26ae856a095e565b09baebc",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "vibe/original-h44-sea-dragon",
+        "candidateSha": "2a47f3ee1add6537b8279a4e3232998977083e87"
+      },
+      "changeStats": {
+        "changedFileCount": 11,
+        "codingRelevantFileCount": 7,
+        "addedLineCount": 246,
+        "deletedLineCount": 93,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Monsters/boss_h44.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Monsters/boss_h44.glb.license.json",
+          "roblox-games/mare-essentia/assets/monsters/boss_g47.glb",
+          "roblox-games/mare-essentia/assets/monsters/boss_g47.glb.license.json",
+          "roblox-games/mare-essentia/assets/monsters/boss_g48.glb",
+          "roblox-games/mare-essentia/assets/monsters/boss_g48.glb.license.json",
+          "roblox-games/mare-essentia/assets/monsters/umibozu_apparition.glb",
+          "roblox-games/mare-essentia/assets/monsters/umibozu_apparition.glb.license.json",
+          "roblox-games/mare-essentia/tools/build_h44_sea_dragon.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Monsters/boss_h44.glb.license.json",
+          "roblox-games/mare-essentia/assets/monsters/boss_g47.glb.license.json",
+          "roblox-games/mare-essentia/assets/monsters/boss_g48.glb.license.json",
+          "roblox-games/mare-essentia/assets/monsters/umibozu_apparition.glb.license.json",
+          "roblox-games/mare-essentia/tools/build_h44_sea_dragon.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18345",
+        "merge-commit:1effbef61ba82d10a9f1d2cdf83ca70869732bf3",
+        "base-main:d1275e194078c4bcc95d3a22acd8823b74f19cb3"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3800
+    "total": 3801
   }
 }
