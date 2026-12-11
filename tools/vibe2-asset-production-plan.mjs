@@ -4153,6 +4153,7 @@ function matchedForType(selector={},type='',manifest={},target='',repoRoot=proce
       masterGlbStaticQaPass:masterGlbQa.required?masterGlbQa.pass:null,
       masterGlbQaAuthority:masterGlbQa.required?'tools/vibe2-asset-production-plan.mjs#evaluateCrossPlatform3dMasterGlb':null,
       masterGlbBlockers:freezeList(masterGlbQa.blockers||[]),
+      masterGlbMissingMotions:freezeList(unique([...(masterGlbQa.missingRoleMotionClips||[]),...(masterGlbQa.missingCreatureRoleMotionClips||[])])),
       sourceObjQa:sourceObjQa?freeze({status:sourceObjQa.status,path:sourceObjQa.path,fileSha256:sourceObjQa.fileSha256||null,
         vertexCount:sourceObjQa.vertexCount||0,triangleCount:sourceObjQa.triangleCount||0,
         nondegenerateTriangleCount:sourceObjQa.nondegenerateTriangleCount||0,
@@ -4747,6 +4748,11 @@ function assetApplyFirstCandidate(asset={},target='',binding={}){
     +(asset.retargetable===true?5:0);
   const qualityDNA=qualityDnaForType(requestedType);
   const qualityAxes=qualityDNA.axes;
+  const missingMotions=masterGlbRequired?unique(asset.masterGlbMissingMotions||[]):[];
+  const motionOnlyBlockers=new Set(['MASTER_GLB_ROLE_MOTION_REQUIRED','MASTER_GLB_CREATURE_ROLE_MOTION_REQUIRED']);
+  const blockers=asset.masterGlbBlockers||[];
+  const repairExistingMotionOnly=masterGlbRequired&&!masterGlbReady&&Boolean(asset.masterGlbHash)&&
+    missingMotions.length>0&&blockers.length>0&&blockers.every(reason=>motionOnlyBlockers.has(reason));
   const donorCapabilities=freezeList(unique([
     asset.sourceHash?'GEOMETRY_OR_SOURCE_DONOR':'',
     asset.rigType?'RIG_DONOR':'',
@@ -4780,6 +4786,8 @@ function assetApplyFirstCandidate(asset={},target='',binding={}){
     masterGlbStaticQaPass:masterGlbRequired?asset.masterGlbStaticQaPass===true:null,
     masterGlbQaAuthority:masterGlbRequired?clean(asset.masterGlbQaAuthority)||null:null,
     masterGlbBlockers:freezeList(asset.masterGlbBlockers||[]),
+    masterGlbMissingMotions:freezeList(missingMotions),
+    sourceRepairOrder:repairExistingMotionOnly?freeze({kind:'ADD_MISSING_CLIPS',sourceSha256:asset.masterGlbHash,preserve:freezeList(['MESH','MATERIALS','RIG','EXISTING_CLIPS']),clips:freezeList(missingMotions),runtimeVerified:false}):null,
     masterGlb:asset.masterGlb||null,
     masterGlbHash:asset.masterGlbHash||null,
     crossPlatformMasterSource:asset.crossPlatformMasterSource===true,
@@ -4806,7 +4814,7 @@ function assetApplyFirstCandidate(asset={},target='',binding={}){
       'BUILD_PLATFORM_NATIVE_LOD_AND_PRESENTATION_VARIANT',
       'FULL_REAUTHOR_ONLY_WHEN_CORE_FORM_OR_STRUCTURE_CANNOT_BE_SAVED'
     ]),
-    derivedRepairAxes:freezeList(qualityAxes),
+    derivedRepairAxes:freezeList(repairExistingMotionOnly?['REAUTHOR_MOTION_OR_SECONDARY_MOTION_IF_NEEDED']:qualityAxes),
     fullReauthorTrigger:'CORE_IDENTITY_OR_STRUCTURAL_QUALITY_STILL_BLOCKED_AFTER_TARGETED_DERIVATION',
     randomDetailInflationForbidden:true,
     sourceAssetMayRemainAsPartialDonorAfterReplacement:true,
