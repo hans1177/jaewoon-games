@@ -15009,6 +15009,25 @@ do
 		title.Text = tostring(a.title or "")
 		title.ZIndex = 5
 		title.Parent = root
+		-- 인물 ID가 명시된 사건만 해당 인물 초상을 보여 준다. 재난·풍작은 사건 원화만 유지한다.
+		if type(a.speaker) == "table" and type(a.speaker.key) == "string" and H.portraitFor then
+			local id, offset, size = H.portraitFor(a.speaker, true)
+			if id then
+				local speaker = Instance.new("ImageLabel")
+				speaker.Name = "WorldEventSpeakerPortrait"
+				speaker.AnchorPoint = Vector2.new(0.5, 0)
+				speaker.Position = UDim2.fromScale(0.5, 0.025)
+				local height = math.floor(math.min(107, vp.Y * (if short then 0.14 else 0.25)))
+				speaker.Size = UDim2.fromOffset(math.floor(height * 0.72), height)
+				speaker.BackgroundTransparency = 1
+				speaker.Image = "rbxassetid://" .. tostring(id)
+				speaker.ImageRectOffset = offset or Vector2.zero
+				speaker.ImageRectSize = size or Vector2.zero
+				speaker.ScaleType = if size then Enum.ScaleType.Crop else Enum.ScaleType.Fit
+				speaker.ZIndex = 5
+				speaker.Parent = root
+			end
+		end
 		local bodyScroll = Instance.new("ScrollingFrame")
 		bodyScroll.Name = "WorldEventTextScroll"
 		bodyScroll.AnchorPoint = Vector2.new(0.5, 0)
@@ -17899,7 +17918,18 @@ do
 			-- 초상: 해설일 땐 흐리게, 말할 땐 또렷하게 + 바뀌면 살짝 튀어나옴
 			local captainLine = ln.captain == true
 			local target = if captainLine then me else face
-			local img, off, size = H.portraitFor(ln.talk)
+			local img, off, size
+			if not narration then
+				img, off, size = H.portraitFor(ln.talk, true)
+				if not img and not captainLine and ln.talk and (ln.talk.key == nil or ln.talk.key == "") and view and view.companions then
+					for _, member in view.companions.list or {} do
+						if member.name == ln.speaker then
+							img, off, size = H.portraitFor({ key = "comp:" .. tostring(member.id) }, true)
+							break
+						end
+					end
+				end
+			end
 			if img then
 				target.Image = "rbxassetid://" .. tostring(img)
 				target.ImageRectOffset = off or Vector2.zero
