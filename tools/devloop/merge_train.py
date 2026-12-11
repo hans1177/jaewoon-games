@@ -331,6 +331,31 @@ def maintenance_ready(repo):
                 continue
             if path not in latest or run["id"] > latest[path]["id"]:
                 latest[path] = run
+        # 같은 head·같은 전체 소스 트리의 성공 증빙만 재사용한다.
+        # 최신 검사 실패/진행, 다른 트리, 불명확한 증빙은 기존 재검사 경로를 유지한다.
+        if (not required.issubset(latest) and required.issubset(prior)
+                and all(r.get("status") == "completed" and r.get("conclusion") in ("success", "skipped")
+                        for r in prior.values())
+                and all(prior[p].get("conclusion") == "success" for p in required)
+                and all(r.get("status") == "completed" and r.get("conclusion") in ("success", "skipped")
+                        for r in latest.values())):
+            tested_bases = [{(p.get("base") or {}).get("sha")
+                             for p in r.get("pull_requests", [])
+                             if p.get("number") == n and (p.get("head") or {}).get("sha") == sha}
+                            for r in prior.values()]
+            if tested_bases and all(len(b) == 1 and b == tested_bases[0] for b in tested_bases):
+                tested_base = next(iter(tested_bases[0]))
+                if isinstance(tested_base, str) and re.fullmatch(r"[a-f0-9]{40}", tested_base) and tested_base != base_sha:
+                    old_rc, old = gh(f"repos/{repo}/git/commits/{tested_base}")
+                    new_rc, new = gh(f"repos/{repo}/git/commits/{base_sha}")
+                    old_tree = (old.get("tree") or {}).get("sha", "")
+                    new_tree = (new.get("tree") or {}).get("sha", "")
+                    if (not old_rc and not new_rc and old.get("sha") == tested_base and new.get("sha") == base_sha
+                            and isinstance(old_tree, str) and re.fullmatch(r"[a-f0-9]{40}", old_tree)
+                            and old_tree == new_tree):
+                        latest = prior.copy()
+                        print(f"MAINTENANCE_AUTO_MERGE_EVIDENCE_REUSED={n}:{tested_base}:{base_sha}:"
+                              + ",".join(str(r["id"]) for r in latest.values()))
         if (not required.issubset(latest) or any(latest[p].get("status") != "completed"
                 or latest[p].get("conclusion") != "success" for p in required)
                 or any(r.get("status") != "completed" or r.get("conclusion") not in ("success", "skipped")

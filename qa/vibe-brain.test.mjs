@@ -872,6 +872,44 @@ for mode in ("ok","noqa","unrelated","missing","failure","pending","visual","vis
   execFileSync('python3',['-c',code],{stdio:'pipe'});
 });
 
+test('자동병합: 동일 head·동일 전체 트리의 성공 증빙만 재사용', () => {
+  const code = String.raw`
+import importlib.util, os
+spec=importlib.util.spec_from_file_location("merge_train","tools/devloop/merge_train.py")
+m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+repo="hans1177/jaewoon-games";sha="a"*40;base="b"*40;old="c"*40
+os.environ.pop("MAINTENANCE_EVENT_HEAD",None)
+os.environ.pop("MAINTENANCE_VALIDATED_MAIN",None)
+os.environ["MARE_MAINTENANCE_REFRESH_TOKEN"]=""
+paths=["vibe-qa.yml","vibe-regression.yml","game-development-sync.yml","company-security-immune.yml","main-write-guard.yml"]
+def simulate(mode):
+    calls=[]
+    pr={"state":"open","draft":False,"mergeable_state":"clean","user":{"login":"hans1177"},"head":{"sha":sha,"repo":{"full_name":repo}},"base":{"sha":base,"ref":"main","repo":{"full_name":repo}},"changed_files":2}
+    def gh(path,method="GET",fields=None,*,token=None):
+        if path.startswith("search/issues?"):return 0,{"items":[{"number":1}]}
+        if path.endswith("/pulls/1"):return 0,pr
+        if path.endswith("/files?per_page=100"):return 0,[{"filename":p,"status":"modified"} for p in ["tools/devloop/merge_train.py","qa/vibe-brain.test.mjs"]]
+        if "/actions/runs?" in path:
+            rows=[{"id":i,"path":".github/workflows/"+p,"event":"pull_request","head_sha":sha,"head_repository":{"full_name":repo},"pull_requests":[{"number":1,"head":{"sha":sha},"base":{"sha":old}}],"status":"completed","conclusion":"success"} for i,p in enumerate(paths,1)]
+            if mode in ("pending","failure","skipped","mixed"):
+                rows.append(dict(rows[0],id=100,pull_requests=[{"number":1,"head":{"sha":sha},"base":{"sha":base}}],status="in_progress" if mode=="pending" else "completed",conclusion="failure" if mode=="failure" else "skipped" if mode=="skipped" else "success"))
+            return 0,{"workflow_runs":rows}
+        if "/git/commits/" in path:
+            ref=path.rsplit("/",1)[-1];calls.append("tree")
+            return 0,{"sha":ref,"tree":{"sha":"d"*40 if mode!="different" or ref==old else "e"*40}}
+        if path.endswith("/git/ref/heads/main"):return 0,{"object":{"sha":base}}
+        if "/compare/" in path:return 0,{"behind_by":1}
+        if path.endswith("/merge"):calls.append("merge");return 0,{"merged":True,"sha":"f"*40}
+        if path.endswith("/dispatches"):calls.append("dispatch");return 0,{}
+        raise AssertionError(path)
+    m.gh=gh
+    assert m.maintenance_ready(repo)==0
+    assert calls==(["tree","tree","merge","dispatch"] if mode=="same" else ["tree","tree"] if mode=="different" else []),(mode,calls)
+for mode in ("same","different","pending","failure","skipped","mixed"):simulate(mode)
+`;
+  execFileSync('python3',['-c',code],{stdio:'pipe'});
+});
+
 test('마레 경량화와 주민 등록의 정확한 파일 조합만 기존 자동 병합 대상', () => {
   const code = String.raw`
 import importlib.util, os
