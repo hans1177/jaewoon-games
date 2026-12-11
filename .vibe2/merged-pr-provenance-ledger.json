@@ -497714,11 +497714,173 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_95654c21ab736c166a632a4e",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18265",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "ea0a5bc8b3b32da161c46c7e1bdf48ddcb773e36",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18265,
+        "baseBranch": "main",
+        "headBranch": "vibe/mare-encyclopedia-future-card-link",
+        "baseSha": "ea0a5bc8b3b32da161c46c7e1bdf48ddcb773e36",
+        "headSha": "8615eb8bd1f19cb83e57dbdc6b0774e89062bd77",
+        "mergeCommitSha": "35153b76169c06349b90bac1f6f9d6ae7fa4f1d9",
+        "mergedAt": "2026-12-11T05:35:39Z",
+        "authorLogin": "hans1177",
+        "titleHash": "45f567c34c60edb6e4a635a7999290ba9efd88e5fa2f8e9d352f3fbde7d86eb6",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "vibe/mare-encyclopedia-future-card-link",
+        "candidateSha": "8615eb8bd1f19cb83e57dbdc6b0774e89062bd77"
+      },
+      "changeStats": {
+        "changedFileCount": 30,
+        "codingRelevantFileCount": 18,
+        "addedLineCount": 385,
+        "deletedLineCount": 92,
+        "changedFiles": [
+          ".github/workflows/devloop-studio.yml",
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_amsterdam_fog_zone_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_amsterdam_fog_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_calicut_pepper_zone_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_calicut_pepper_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_nagasaki_dejima_zone_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_nagasaki_dejima_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_venice_murano_zone_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_venice_murano_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_gulf_mexico_near.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_gulf_mexico_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_med_east_near.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_med_east_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_red_sea_near.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_red_sea_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_south_china_near.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_south_china_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_amsterdam_fog.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_amsterdam_fog.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_calicut_pepper.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_calicut_pepper.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_nagasaki_dejima.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_nagasaki_dejima.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_venice_murano.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_venice_murano.glb.license.json",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tools/encyclopedia-wiki-bake.py",
+          "tools/company-development-roblox-studio-local-play.mjs"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/devloop-studio.yml",
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_amsterdam_fog_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_calicut_pepper_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_nagasaki_dejima_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_venice_murano_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_gulf_mexico_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_med_east_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_red_sea_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_south_china_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_amsterdam_fog.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_calicut_pepper.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_nagasaki_dejima.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_venice_murano.glb.license.json",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tools/encyclopedia-wiki-bake.py",
+          "tools/company-development-roblox-studio-local-play.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18265",
+        "merge-commit:35153b76169c06349b90bac1f6f9d6ae7fa4f1d9",
+        "base-main:ea0a5bc8b3b32da161c46c7e1bdf48ddcb773e36"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3768
+    "total": 3769
   }
 }
