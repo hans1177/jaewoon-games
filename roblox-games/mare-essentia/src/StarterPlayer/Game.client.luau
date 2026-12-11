@@ -2540,7 +2540,7 @@ menuToggle.Size = UDim2.fromOffset(0, 0) -- 옛 "메뉴" 버튼은 HUD가 대신
 menuToggle.BackgroundTransparency = 1
 menuToggle.Text = ""
 
--- 대항해시대 온라인풍 HUD: 좌상단 선장 카드, 우상단 소지금, 하단 메뉴 독 -----------------
+-- 대항해시대 온라인풍 HUD: 좌상단 선장 카드 및 소지금, 메뉴 독 -----------------
 local NAVY = COLORS.cover
 local NAVY2 = COLORS.coverRaised
 local BRASS = Color3.fromRGB(214, 170, 82)
@@ -2588,9 +2588,9 @@ end
 
 -- [왼쪽 정보] 날짜 · 코인 · 항구 · 내구도 · 화물을 일정 간격으로 표시한다.
 H.hudName = hudText(card, UDim2.fromOffset(70, 8), UDim2.new(1, -78, 0, 20), 16, Color3.fromRGB(47, 30, 20))
-H.hudCoin = hudText(card, UDim2.fromOffset(70, 28), UDim2.new(1, -78, 0, 20), 16, Color3.fromRGB(91, 49, 20))
+H.hudCoin = hudText(card, UDim2.fromOffset(70, 77), UDim2.new(1, -78, 0, 20), 16, Color3.fromRGB(91, 49, 20))
 H.hudPort = hudText(card, UDim2.fromOffset(99, 25), UDim2.new(1, -104, 0, 20), 15, Color3.fromRGB(56, 40, 27))
-H.hudCoin.Visible = false
+H.hudCoin.Name = "CaptainHudCoins"
 local hullFill, hullText
 -- [HUD] 외부 렌더러가 쓰는 두 값만 남기고 장식 구성 변수는 여기서 해제한다.
 do
@@ -2713,26 +2713,6 @@ hudBanner = hudText(banner, UDim2.new(), UDim2.fromScale(1, 1), 20, Color3.fromR
 hudBanner.TextSize = 17
 hudBanner.TextWrapped = true
 hudBanner.Font = Enum.Font.GothamBold
-end
-
--- [코인 카드] 카드 생성 직후 임시 변수 해제.
-do
-do -- [최상위 local 한도 자동 조절] 이 구간 밖에서 쓰지 않는 변수
-	local coinCard = Instance.new("Frame")
-	coinCard.BackgroundColor3 = NAVY
-	coinCard.BackgroundTransparency = 0.08
-	coinCard.AnchorPoint = Vector2.new(1, 0)
-	coinCard.Position = UDim2.new(1, -8, 0, 8)
-	coinCard.Size = UDim2.fromOffset(120, 30)
-	coinCard.Parent = hud
-	coinCard.Visible = true
-	H.captainFundsBadge = coinCard
-	H.captainFundsText = hudText(coinCard, UDim2.fromOffset(2, 0), UDim2.new(1, -4, 1, 0), 15, Color3.fromRGB(255, 222, 151), Enum.TextXAlignment.Center)
-	H.captainFundsText.Font = Enum.Font.GothamBold
-	H.captainFundsText.TextTruncate = Enum.TextTruncate.AtEnd
-	corner(coinCard, 10)
-	hudStroke(coinCard, 2)
-end
 end
 
 -- [항해 도구] 선 조각 임시 아이콘 대신 기존 등록된 원화와 황동 테두리를 쓴다.
@@ -4276,7 +4256,7 @@ function H.updateHud(p, ship)
 	hullText.Text = string.format("선체 %d/%d", math.floor(ship.hull), math.floor(ship.maxHull))
 	hullFill.BackgroundColor3 = if ship.hull / math.max(1, ship.maxHull) < 0.35 then Color3.fromRGB(255, 80, 40) else Color3.fromRGB(214, 40, 36)
 	H.hudShip.Text = string.format("선체 %d/%d · 화물 %d/%d", math.floor(ship.hull), math.floor(ship.maxHull), ship.cargoUsed, ship.cargoCapacity)
-	H.captainFundsText.Text = H.commas(p.coins) .. " 코인"
+	H.hudCoin.Text = H.commas(p.coins) .. " 코인"
 	H.menuStatusLabel.Text = string.format("자금 %s코인\n화물 %d/%d", H.commas(p.coins), ship.cargoUsed, ship.cargoCapacity)
 	local cargoRatio = math.clamp((ship.cargoUsed or 0) / math.max(1, ship.cargoCapacity or 0), 0, 1)
 	H.menuCargoFill.Size = UDim2.fromScale(cargoRatio, 1)
@@ -4452,8 +4432,7 @@ do
 		dock.Size = UDim2.fromOffset(dockW, dockH)
 		-- [작은 폰] 선장 상태 카드와 조언은 두 줄 메뉴 아래에 배치한다.
 		card.Position = UDim2.fromOffset(8, if compact then dockH + 12 else 8)
-		card.Size = UDim2.fromOffset(262, 94)
-		H.captainFundsBadge.Position = UDim2.new(1, -8, 0, dockH + 10)
+		card.Size = UDim2.fromOffset(262, 101)
 		H.hudCardScale.Scale = if hud.AbsoluteSize.Y < 500 then 0.76 else 0.82
 		local left = if width < 920 then 8 else 234
 		local right = if width < 920 then 8 else dockW + 16
@@ -14794,6 +14773,21 @@ do
 		back.ZIndex = 14
 		back.Parent = f
 		corner(back, 8)
+		local backId = AssetIds["CardArt/battle_card_back"]
+		if type(backId) == "number" and backId > 0 then
+			local art = Instance.new("ImageLabel")
+			art.Name = "MiniCardBackArt"
+			art.Size = UDim2.fromScale(1, 1)
+			art.BackgroundTransparency = 1
+			art.Image = "rbxassetid://" .. tostring(backId)
+			art.ScaleType = Enum.ScaleType.Stretch
+			art.ZIndex = back.ZIndex + 1
+			art.Parent = back
+			corner(art, 8)
+			local function syncBack() back.TextTransparency = if art.IsLoaded then 1 else 0 end
+			art:GetPropertyChangedSignal("IsLoaded"):Connect(syncBack)
+			syncBack()
+		end
 		return f, back
 	end
 
@@ -24587,9 +24581,8 @@ titleGui.Enabled = false
 	H.portLoadingLabel.ZIndex = 20
 	H.portLoadingLabel.Visible = false
 	H.portLoadingLabel.Parent = root
-	-- The existing sea painting is opaque; the existing square ship is a separate transparent layer.
+	-- 바다 원화 한 장을 사용한다. 별도 JPG는 불투명 사각형으로 겹친다.
 	local seaId = AssetIds["CardArt/event_title_sea"] or AssetIds["CardArt/event_calm_seas"]
-	local shipId = AssetIds["CardArt/event_title_ship"]
 	local sea = Instance.new("ImageLabel")
 	sea.Name = "TitleSea"
 	sea.Size = UDim2.fromScale(1, 1)
@@ -24609,29 +24602,13 @@ titleGui.Enabled = false
 		NumberSequenceKeypoint.new(1, 1),
 	})
 	fade.Parent = shade
-	local ship = Instance.new("ImageLabel")
-	ship.Name = "TitleShip"
-	ship.AnchorPoint = Vector2.new(0.5, 0.5)
-	ship.BackgroundTransparency = 1
-	ship.Image = if shipId then "rbxassetid://" .. tostring(shipId) else ""
-	ship.ScaleType = Enum.ScaleType.Fit
-	ship.ZIndex = 3
-	ship.Parent = root
-	local rest = UDim2.fromScale(0.71, 0.53)
 	local function layout()
-		local width, height = root.AbsoluteSize.X, root.AbsoluteSize.Y
-		if width <= 0 or height <= 0 then return end
-		local vertical = width < height
-		local size = if vertical then math.min(width * 0.88, height * 0.48) else math.min(width * 0.51, height * 0.88)
-		rest = if vertical then UDim2.fromScale(0.59, 0.24) else UDim2.fromScale(0.72, 0.53)
-		ship.Size = UDim2.fromOffset(size, size)
-		ship.Position = rest
-		fade.Rotation = if vertical then 270 else 0
+		fade.Rotation = if root.AbsoluteSize.X < root.AbsoluteSize.Y then 270 else 0
 	end
 	root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout)
 	layout()
 
-	local connection, previousTouch
+	local previousTouch
 	local playerGui = player:WaitForChild("PlayerGui")
 	local function hideTouch(guiObject)
 		if guiObject.Name == "TouchGui" and guiObject:IsA("ScreenGui") and titleGui.Enabled then
@@ -24641,7 +24618,6 @@ titleGui.Enabled = false
 	end
 	playerGui.ChildAdded:Connect(hideTouch)
 	titleGui:GetPropertyChangedSignal("Enabled"):Connect(function()
-		if connection then connection:Disconnect(); connection = nil end
 		local touch = playerGui:FindFirstChild("TouchGui")
 		if not titleGui.Enabled then
 			if touch and previousTouch ~= nil then touch.Enabled = previousTouch end
@@ -24649,23 +24625,6 @@ titleGui.Enabled = false
 			return
 		end
 		if touch then hideTouch(touch) end
-		local guiService = game:GetService("GuiService")
-		if guiService.ReducedMotionEnabled or not shipId then
-			ship.Position, ship.Rotation = rest, 0
-			return
-		end
-		local started = os.clock()
-		connection = game:GetService("RunService").RenderStepped:Connect(function()
-			if guiService.ReducedMotionEnabled then
-				ship.Position, ship.Rotation = rest, 0
-				return
-			end
-			local phase = (os.clock() - started) * (2 * math.pi / 6)
-			local amplitude = math.min(7, root.AbsoluteSize.Y * 0.009)
-			ship.Position = rest + UDim2.fromOffset(0, math.sin(phase) * amplitude)
-			ship.Rotation = math.sin(phase - 0.6) * 1.15
-		end)
-
 	end)
 end)()
 -- 선택 패널: 목록과 설명만 스크롤하고 선택 요약과 다음 행동은 화면 아래에 고정한다.

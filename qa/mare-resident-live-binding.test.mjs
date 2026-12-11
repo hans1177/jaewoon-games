@@ -38,3 +38,24 @@ test('three adult port roles use two genuinely registered belt assets without re
   assert.match(pose, /not accessoryAllowed and not accessory and detailLimit > 3[\s\S]{0,260}GetAttribute\("Age"\) ~= "child"/);
   assert.match(pose, /portBelt and AssetIds\["People\/" \.\. portBelt\[1\]\] and residentWearableReady\(loaded\)/);
 });
+
+// [지역 원본 대기] 실제 승인된 자산만 장착하고 서양 전투 복식이 주민 기본복으로 노출되지 않게 한다.
+test('east Asian resident fallback preserves cloth and excludes western armor and court hairstyles', () => {
+  assert.match(pose, /local eastCitizen = citizenCloth and not outfit\.companion/);
+  assert.match(pose, /local gloved = not eastCitizen and/);
+  assert.match(pose, /if eastCitizen then\s+descendant\.Color = jacket\s+descendant\.Material = Enum\.Material\.Fabric/);
+  const regional = pose.slice(pose.indexOf('-- [지역 복장 대기]'), pose.indexOf('local coatReady ='));
+  assert.match(regional, /male_ranger_acc_pauldron[\s\S]+table\.remove\(specs, i\)/);
+  assert.match(regional, /AssetIds\["People\/" \.\. plain\] and residentWearableReady/);
+  const selection = pose.slice(pose.indexOf('-- 지역 원본을 기다리는 동안'), pose.indexOf('-- [실물 등록/로드 전수]'));
+  assert.ok(selection.includes('hair_low_bun') && selection.includes('hair_simpleparted'));
+  assert.doesNotMatch(selection, /hair_court_curls|hair_braided_crown/);
+});
+test('east Asian regional hair, top and required headwear remain pending until visibly mounted', () => {
+  const block = pose.slice(pose.indexOf('-- 머리·모자만 일치해도'), pose.indexOf('local activeRequired ='));
+  assert.match(block, /not cultureHair or not residentWearableReady/);
+  assert.match(block, /regional_hair_/);
+  assert.match(block, /regionalHeadwearExpected and not residentWearableReady/);
+  assert.match(block, /regional_upper_/);
+  assert.match(pose, /local fullyMounted = attached == activeRequired and #missing == 0/);
+});

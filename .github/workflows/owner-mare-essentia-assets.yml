@@ -257,7 +257,7 @@ jobs:
               require(0<len(names)==len(set(names)) and set(names).issubset(allowed),'RELIC_KEYS')
               require(all(digest(hold/(row['name'].removesuffix('-refined')+'.glb'))==row['sha256'] for row in entries),'RELIC_CURRENT_CANDIDATE_CHANGED')
           else:
-              require(0<len(names)==len(set(names)) and set(names).issubset({"hair_china_female", "hair_china_male", "hair_korea_female", "hair_colonial_female", "hair_nordic_female", "hair_nordic_male", "outfit_italy_vest_male", "outfit_italy_vest_female"}) and {'People/'+n for n in names}.issubset(set(rule['allowedAssetKeys'])),'KEYS')
+              require(0<len(names)==len(set(names)) and all(re.fullmatch(r'(?:outfit|hair|acc)_[a-z0-9_]+',n) for n in names) and {'People/'+n for n in names}.issubset(set(rule['allowedAssetKeys'])),'KEYS')
           dest=hold if relic else hold/'trial'
           pending=[]
           for row in entries:
@@ -1262,14 +1262,15 @@ jobs:
           resident_rule=policy['assetProductionParallelContract']['companyGraphicsLibrary24h']['promotionRules']['refinedModelPrivateRegistration'].get('residentOriginalTrial',{})
           resident_files=[]
           if resident_rule.get('authorized') is True and resident_rule.get('gameId')==root.name:
-              resident_files=[p for name in ("hair_china_female", "hair_china_male", "hair_korea_female", "hair_colonial_female", "hair_nordic_female", "hair_nordic_male", "outfit_italy_vest_male", "outfit_italy_vest_female") for p in resident_hold.rglob(name+'.glb')
-                  if 'People/'+p.stem in resident_rule.get('allowedAssetKeys',[])]
+              approved_names=sorted({k.split('/',1)[1] for k in resident_rule.get('allowedAssetKeys',[])
+                  if isinstance(k,str) and re.fullmatch(r'People/(?:outfit|hair|acc)_[a-z0-9_]+',k)})
+              resident_files=[p for name in approved_names for p in resident_hold.rglob(name+'.glb')]
           relic_hold=root/'assets/inbox-hold/Relics'
           relic_files=[p for p in relic_hold.glob('*-refined.glb') if re.fullmatch(r'(?:weapon-sword|weapon-spear|weapon-cutlass|weapon-doubleaxe|weapon-dagger|weapon-axe|weapon-bow|weapon-hammer|weapon-mace|weapon-crossbow|shield-round|shield-rectangle)-refined\.glb',p.name)]
           for p in sorted(hold.glob('*-mobile.glb'))+sorted(resident_files)+sorted(relic_files):
               resident=p in resident_files
               relic=p in relic_files
-              match=re.fullmatch(r'(hair_china_female|hair_china_male|hair_korea_female|hair_colonial_female|hair_nordic_female|hair_nordic_male|outfit_italy_vest_male|outfit_italy_vest_female)\.glb' if resident else r'((?:weapon-sword|weapon-spear|weapon-cutlass|weapon-doubleaxe|weapon-dagger|weapon-axe|weapon-bow|weapon-hammer|weapon-mace|weapon-crossbow|shield-round|shield-rectangle)-refined)\.glb' if relic else r'([a-z0-9_]+-refit-(?:basic-p0|culverin-p3))-mobile\.glb',p.name)
+              match=re.fullmatch(r'((?:outfit|hair|acc)_[a-z0-9_]+)\.glb' if resident else r'((?:weapon-sword|weapon-spear|weapon-cutlass|weapon-doubleaxe|weapon-dagger|weapon-axe|weapon-bow|weapon-hammer|weapon-mace|weapon-crossbow|shield-round|shield-rectangle)-refined)\.glb' if relic else r'([a-z0-9_]+-refit-(?:basic-p0|culverin-p3))-mobile\.glb',p.name)
               if not match or p.is_symlink() or not p.is_file():
                   continue
               key=('People/' if resident else 'Relics/' if relic else 'Naval/')+match[1]
