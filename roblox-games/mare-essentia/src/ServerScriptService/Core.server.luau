@@ -116,17 +116,62 @@ local CAPTAIN_WEARABLE_NATIONS = {
 	spain = true, portugal = true, ottoman = true, swahili = true, malabar = true, japan = true,
 	china = true, korea = true, new_spain = true,
 }
-local function fitCompleteCaptainGarment(character, human, nationId, portrait)
-	if not CAPTAIN_WEARABLE_NATIONS[nationId] then return nil end
-	local key = "outfit_captain_" .. nationId
+local CAPTAIN_SEPARATE_SLOTS = {
+	{ suffix = "hat", name = "CaptainHat", attachments = { HatAttachment = true, HairAttachment = true } },
+	{ suffix = "accessory", name = "CaptainAccessory", attachments = { NeckAttachment = true, BodyFrontAttachment = true, WaistFrontAttachment = true, WaistCenterAttachment = true, LeftCollarAttachment = true, RightCollarAttachment = true } },
+	{ suffix = "shoe_left", name = "CaptainLeftShoe", attachments = { LeftFootAttachment = true }, shoe = true },
+	{ suffix = "shoe_right", name = "CaptainRightShoe", attachments = { RightFootAttachment = true }, shoe = true },
+}
+local function findCaptainWearable(key)
 	local registered = D.AssetIds["People/" .. key]
 	local library = ReplicatedStorage:FindFirstChild("MareAssets")
 	local people = library and library:FindFirstChild("People")
 	local source = registered and people and people:FindFirstChild(key)
-	if not source then return nil end
-	local wearable = source:FindFirstChildWhichIsA("Accessory", true)
+	local wearable = source and (if source:IsA("Accessory") then source else source:FindFirstChildWhichIsA("Accessory", true))
 	local handle = wearable and wearable:FindFirstChild("Handle")
-	if not handle or not handle:IsA("MeshPart") or not handle:FindFirstChildWhichIsA("WrapLayer") then return nil end
+	if not handle or not handle:IsA("MeshPart") then return nil end
+	return wearable, handle, registered
+end
+
+local function applyCaptainSeparateSlots(character, human, nationId)
+	for _, slot in CAPTAIN_SEPARATE_SLOTS do
+		local old = character:FindFirstChild(slot.name)
+		if old and old:GetAttribute("MareCaptainSlot") ~= true then continue end
+		local key = "captain_" .. (nationId or "none") .. "_" .. slot.suffix
+		local template, handle, registered
+		if CAPTAIN_WEARABLE_NATIONS[nationId] then
+			template, handle, registered = findCaptainWearable(key)
+		end
+		if old and (not template or old:GetAttribute("CaptainSlotKey") ~= key or old:GetAttribute("RegisteredAssetId") ~= registered) then
+			old:Destroy()
+			old = nil
+		end
+		if old or not template then continue end
+		local valid = false
+		for _, child in handle:GetChildren() do
+			if child:IsA("Attachment") and slot.attachments[child.Name] then valid = true; break end
+		end
+		-- Layered shoes have a validated Roblox footwear type even on rigs without a rigid foot attachment.
+		if slot.shoe and handle:FindFirstChildWhichIsA("WrapLayer") then
+			local shoeType = if slot.suffix == "shoe_left" then Enum.AccessoryType.LeftShoe else Enum.AccessoryType.RightShoe
+			valid = template.AccessoryType == shoeType
+		end
+		if not valid then continue end
+		local copy = template:Clone()
+		copy.Name = slot.name
+		copy:SetAttribute("MareCaptainSlot", true)
+		copy:SetAttribute("CaptainSlotKey", key)
+		copy:SetAttribute("RegisteredAssetId", registered)
+		local added = pcall(human.AddAccessory, human, copy)
+		if not added or copy.Parent ~= character then copy:Destroy() end
+	end
+end
+
+local function fitCompleteCaptainGarment(character, human, nationId, portrait)
+	if not CAPTAIN_WEARABLE_NATIONS[nationId] then return nil end
+	local key = "outfit_captain_" .. nationId
+	local wearable, handle, registered = findCaptainWearable(key)
+	if not wearable or not handle:FindFirstChildWhichIsA("WrapLayer") then return nil end
 	local copy = wearable:Clone()
 	copy.Name = "CaptainOutfit"
 	copy:SetAttribute("PortraitId", portrait)
@@ -145,12 +190,17 @@ local function applyCaptainAppearance(player, character)
 	local old = character:FindFirstChild("CaptainOutfit")
 	if type(portrait) ~= "string" or portrait == "" then
 		if old then old:Destroy() end
+		for _, slot in CAPTAIN_SEPARATE_SLOTS do
+			local piece = character:FindFirstChild(slot.name)
+			if piece and piece:GetAttribute("MareCaptainSlot") == true then piece:Destroy() end
+		end
 		character:SetAttribute("CaptainPortraitLook", nil)
 		return
 	end
 	local human = character:FindFirstChildOfClass("Humanoid")
 	local chest, waist, head = character:FindFirstChild("UpperTorso"), character:FindFirstChild("LowerTorso"), character:FindFirstChild("Head")
 	if not human or human.RigType ~= Enum.HumanoidRigType.R15 or not chest or not waist or not head then return end
+	applyCaptainSeparateSlots(character, human, state.nationId)
 	if old and old:GetAttribute("PortraitId") == portrait and old:GetAttribute("CaptainWholeGarment") then return end
 	local completeGarment = fitCompleteCaptainGarment(character, human, state.nationId, portrait)
 	if completeGarment then
@@ -233,14 +283,6 @@ local function applyCaptainAppearance(player, character)
 		piece("CaptainButton" .. i, chest, Vector3.new(0.10, 0.10, 0.10),
 			CFrame.new(0, h * (0.18 - i * 0.25), -d * 0.5 - 0.23), trim, Enum.Material.Metal, Enum.PartType.Ball)
 	end
-	end
-	-- 1517년 시대 고증: 후대 삼각모 대신 지역별 천/선원모로 처리한다.
-	-- A selected portrait is not a new head mesh. Keep the native head and existing facial details.
-	if silhouette ~= "wrapped" then
-	piece("CaptainHatBand", head, Vector3.new(0.09, head.Size.X * 1.16, head.Size.Z * 1.16),
-		CFrame.new(0, head.Size.Y * 0.48, 0) * CFrame.Angles(0, 0, math.pi / 2), trim, Enum.Material.Fabric, Enum.PartType.Cylinder)
-	piece("CaptainHat", head, Vector3.new(head.Size.X * 1.08, head.Size.Y * 0.52, head.Size.Z * 1.08),
-		CFrame.new(0, head.Size.Y * 0.68, 0), if silhouette == "layered" then ivory else coat, Enum.Material.Fabric, Enum.PartType.Ball)
 	end
 	character:SetAttribute("CaptainPortraitLook", portrait)
 end
