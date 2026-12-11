@@ -10332,6 +10332,7 @@ function PortScene.build(info, onFacility)
 				end
 				-- [항구 시설별 실물 윤곽] 첫 발전 단계부터 서로 다른 건축물로 인식되게 한다.
 				-- 같은 저장·시설탭·출입 좌표를 그대로 두며 등록된 CC0 실물 모델만 재사용한다.
+				-- 동아시아 시설에는 서양식 탑·아치·열주·굴뚝을 덧붙이지 않는다. 전용 원본이 없으면 기존 본체를 보존한다.
 				if f.name == "교역소" then
 					importedModel(facilityParent, "Town", "stall-green", at(-9, 2.5), 7, false)
 					importedModel(facilityParent, "Town", "cart", at(10, 2), 4.5, false)
@@ -10346,7 +10347,9 @@ function PortScene.build(info, onFacility)
 						and importedModel(facilityParent, "Town", awningSource, at(0, 3), 10.5, false)) then
 						importedModel(facilityParent, "Town", "overhang", at(0, 3), 10.5, false, style.roofs[1])
 					end
-					importedModel(facilityParent, "Town", "chimney", f.pos + Vector3.new(-3.6, visualFloors * 6.8 * grow, 0), 4.8, false)
+					if style.kit ~= "eastasia" then
+						importedModel(facilityParent, "Town", "chimney", f.pos + Vector3.new(-3.6, visualFloors * 6.8 * grow, 0), 4.8, false)
+					end
 					importedModel(facilityParent, "Cargo", "barrel", at(-8, 1), 2.7, false)
 					importedModel(facilityParent, "Town", "bench_A", at(8, 2), 4.2, false)
 					if lv >= 2 then lantern(facilityParent, at(-5, 0), 3) end
@@ -10361,38 +10364,46 @@ function PortScene.build(info, onFacility)
 					if lv >= 5 then importedModel(facilityParent, "Cargo", "pot-stew", at(9, 0), 2.2, false) end
 				elseif f.name == "항만청" then
 					-- 항만 관제탑과 신호 깃발로 교역소·은행과 구분한다.
-					importedModel(facilityParent, "Town", "quaternius_watch_tower_wroof", f.pos + Vector3.new(10, 0, 1.5), 10, false, tone)
+					if style.kit ~= "eastasia" then
+						importedModel(facilityParent, "Town", "quaternius_watch_tower_wroof", f.pos + Vector3.new(10, 0, 1.5), 10, false, tone)
+					end
 					importedModel(facilityParent, "Naval", "flag-high", at(-7, 2), 8, false)
 					if lv >= 3 then importedModel(facilityParent, "Castle", "flag-banner-long", at(-8, 0), 9, false) end
-					if lv >= 4 then
+					if lv >= 4 and style.kit ~= "eastasia" then
 						for k, part_ in { "tower-hexagon-base", "tower-hexagon-mid", "tower-hexagon-top" } do
 							importedModel(facilityParent, "Castle", part_, Vector3.new(fx + 11, (k - 1) * 6, f.pos.Z), 7, true)
 						end
 					end
 				elseif f.name == "은행" then
 					-- 대리석 현관과 출납 금고 상징: 주점과 달리 정면 좌우가 대칭인 금융 건축.
-					for _, dx in { -5.4, 5.4 } do
-						importedModel(facilityParent, "Terrain", "column", at(dx, 1.1), 9, false, Color3.fromRGB(205, 199, 184))
+					if style.kit ~= "eastasia" then
+						for _, dx in { -5.4, 5.4 } do
+							importedModel(facilityParent, "Terrain", "column", at(dx, 1.1), 9, false, Color3.fromRGB(205, 199, 184))
+						end
+						importedModel(facilityParent, "Town", "kenney_grey_arch_01", at(0, 1.8), 7.5, false)
 					end
-					importedModel(facilityParent, "Town", "kenney_grey_arch_01", at(0, 1.8), 7.5, false)
 				elseif f.name == "상인 길드" then
 					-- 간판만 다른 주택이 아니라 긴 출입 회랑을 둔 상인 회관.
-					importedModel(facilityParent, "Town", "kenney_wood_arch_01", at(0, 2.3), 8, false)
-					importedModel(facilityParent, "Town", "quaternius_wall_entrance_bricks", at(-9, 2.6), 8, false, tone)
+					if style.kit ~= "eastasia" then
+						importedModel(facilityParent, "Town", "kenney_wood_arch_01", at(0, 2.3), 8, false)
+						importedModel(facilityParent, "Town", "quaternius_wall_entrance_bricks", at(-9, 2.6), 8, false, tone)
+					end
 					importedModel(facilityParent, "Town", "stall-green", at(9.5, 3), 5.6, false)
 					if lv >= 3 then importedModel(facilityParent, "Castle", "flag-banner-long", at(-8, 0), 9, false) end
-					if lv >= 4 then for _, dx in { -4, 4 } do importedModel(facilityParent, "Terrain", "column", at(dx, 1.5), 6, false) end end
+					if lv >= 4 and style.kit ~= "eastasia" then for _, dx in { -4, 4 } do importedModel(facilityParent, "Terrain", "column", at(dx, 1.5), 6, false) end end
 				elseif f.name == "학자의 서재" then
 					-- 학자의 관측탑/서재 출입구에 책과 천문 기구를 배치한다.
 					importedModel(facilityParent, "Interior", "bookcaseclosed", at(-7, 1.5), 4.5, false)
 					importedModel(facilityParent, "Relics", "journal-open", at(7, 1.5), 2.2, false)
 					importedModel(facilityParent, "Relics", "magnifying-glass", at(9, 2.7), 2.4, false)
 					if lv >= 2 then lantern(facilityParent, at(-5, 0), 3) end
-					if lv >= 4 then importedModel(facilityParent, "Town", "quaternius_small_square_tower", f.pos + Vector3.new(11, 0, -2), 8, false, tone) end
+					if lv >= 4 and style.kit ~= "eastasia" then importedModel(facilityParent, "Town", "quaternius_small_square_tower", f.pos + Vector3.new(11, 0, -2), 8, false, tone) end
 				elseif f.name == "도서관 (도감)" then
 					-- 학문탑과는 반대로 넓고 낮은 열주 서고, 책이 가득한 현관으로 구분한다.
-					for _, dx in { -6, 6 } do
-						importedModel(facilityParent, "Terrain", "column", at(dx, 1.4), 7.5, false, tone)
+					if style.kit ~= "eastasia" then
+						for _, dx in { -6, 6 } do
+							importedModel(facilityParent, "Terrain", "column", at(dx, 1.4), 7.5, false, tone)
+						end
 					end
 					importedModel(facilityParent, "Interior", "bookcaseopenlow", at(-9, 1.8), 4.3, false)
 					importedModel(facilityParent, "Interior", "bookcaseclosed", at(9, 1.8), 4.3, false)
@@ -10401,12 +10412,12 @@ function PortScene.build(info, onFacility)
 						importedModel(facilityParent, "Town", "kenney_grey_window_round_01",
 							f.pos + Vector3.new(-5, visualFloors * 2.5, -1), 5, false)
 					end
-					if lv >= 5 then importedModel(facilityParent, "Terrain", "statue-column", at(12, 2.5), 9, false) end
+					if lv >= 5 and style.kit ~= "eastasia" then importedModel(facilityParent, "Terrain", "statue-column", at(12, 2.5), 9, false) end
 				end
 			end
 			-- 은행은 항구 발전도에 따라 커진다: 3단계 기둥, 4단계 깃발, 5단계 금괴 더미
 			if f.key == "bank" then
-				if facilityTier >= 3 then
+				if facilityTier >= 3 and style.kit ~= "eastasia" then
 					for _, dx in { -5, 0, 5 } do
 						importedModel(facilityParent, "Terrain", "column", Vector3.new(f.pos.X + dx, 0, doorZ + (if f.pos.Z > 0 then -1.5 else 1.5)), 6, false)
 					end
