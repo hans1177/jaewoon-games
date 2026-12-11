@@ -5368,14 +5368,19 @@ test('Mare naval fleet wake shares weather and alternation without changing part
 test('Mare card guidance and temporary advice share a reserved non-overlapping slot',()=>{
   const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
   const cards=naval.slice(naval.indexOf('local function startBoarding('),naval.indexOf('-- 적 포탄 낙하 경고'));
-  for(const token of ['local guidanceSize = UDim2.new(0.96, if opts.cardOnly then (if compactCards then -100 else -116) else 0, 0.05, 0)','info.Size = guidanceSize','adviceTag.Position = info.Position','adviceTag.Size = guidanceSize','adviceTag.BackgroundTransparency = 0','adviceTag.Visible = false','seconds or 7','adviceToken == mine and adviceTag.Parent and info.Parent']) assert.ok(cards.includes(token),token);
+  for(const token of ['local cardLayout = { top = 84,','titleBar.Position = if opts.cardOnly then UDim2.new(0.02, 0, 0, 4)','titleBar.Size = if opts.cardOnly then UDim2.new(0.96, 0, 0, 44)','local guidanceSize = if opts.cardOnly then UDim2.new(0.96, 0, 0, 30)','info.Position = if opts.cardOnly then UDim2.new(0.02, 0, 0, 50)','info.Size = guidanceSize','adviceTag.Position = info.Position','adviceTag.Size = guidanceSize','adviceTag.BackgroundTransparency = 0','adviceTag.Visible = false','seconds or 7','adviceToken == mine and adviceTag.Parent and info.Parent','menuBtn.Position = UDim2.new(0.98, if compactCards then -96 else -112, 0, 4)','UDim2.fromOffset(cardLayout.left + 12, cardLayout.top)','UDim2.new(0.14, 0, 0, cardLayout.top)','UDim2.fromOffset(6, cardLayout.top)','UDim2.new(0.012, 0, 0, cardLayout.top)']) assert.ok(cards.includes(token),token);
   assert.match(cards,/adviceTag\.Text = text\s+info\.Visible = false\s+adviceTag\.Visible = true/);
   assert.match(cards,/adviceTag\.Visible = false\s+info\.Visible = true/);
-  for(const [width,button] of [[320,96],[360,96],[667,96],[720,112],[1280,112]]) {
-    const right=width*0.98-(button+4);
+  for(const [width,height] of [[320,568],[360,640],[667,375],[720,480],[1280,720]]) {
+    const compact=width<720||width<height||height<480;
+    const button=compact?96:112;
     const menuLeft=width*0.98-button;
-    assert.ok(right<menuLeft && right>width*0.02);
+    const summaryRight=compact?width*0.02+width*0.96-100:width*0.5+width*0.96*0.325;
+    assert.ok(summaryRight<menuLeft && menuLeft>width*0.02);
+    assert.ok(4+44<50 && 50+30<84);
+    assert.ok(height*(compact?0.695:0.725)>84);
   }
+  assert.match(cards,/closeCardCodex\(\)\s+dropHint\(c\)\s+ghost = b:Clone\(\)/);
 });
 
 
