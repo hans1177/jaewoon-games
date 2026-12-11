@@ -2607,6 +2607,7 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
     const name = compressedGlb ? path.basename(f, '.glb.gz') : path.basename(f, ext);
     const sourceFileName = compressedGlb ? f.slice(0, -3) : f;
     const ownerApprovedMonsterHashes = {
+      "boss_g18.glb": "a113bd88e7a543a1314d938ca56b66ab31377f46e5c4d6efd7ca7c387c2a6269",
       "boss_g27.glb": "639cda4c335e14d6fc73e6b666f3678edd626fc1227c26ec21cb0c4ae591801a",
       "boss_g32.glb": "1c5f852ba6126b6bec99e417a1175c0f38740a4c5bf8cd7c2cca1efb2e540cf6",
       "giant_chief.glb": "ccd0d126a2d320ea45533893adb6e3018195a4bb94021f0215c07db5d0fdbafd",

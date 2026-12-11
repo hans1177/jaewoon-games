@@ -184,5 +184,6 @@
 - 오너가 직접 등록을 요청한 발트해·비스케이만·아라비아해·말라카 근경 4종에 한해 `PROJECT_ORIGINAL_ART`를 유지하고, 기존 무료 등록기를 사용한다. 증빙·해시·차단 목록·GLB·공식 Roblox 권한 검사는 유지한다. Studio 시각 확인은 등록과 별개이며, 실제 화면 확인이나 공개 설정 변경으로 간주하지 않는다.
 
 ### 몬스터 자체 원본 직접 등록 (2026-12-11 오너 지시)
+- 2026-12-11 추가 직접 제작·등록 대상: `Monsters/boss_g18.glb` (미노타우로스, G18 보스 지시서). 오너 승인 원본 고정 해시와 기존 무료 등록 경로 적용.
 - **2026-12-11 오너 명시 등록 승인 — Mare Essentia 직접 제작 몬스터 6종:** `Monsters/boss_g27.glb`, `boss_g32.glb`, `giant_chief.glb`, `jungle_beast.glb`, `ruin_guardian.glb`, `siren.glb`의 승인된 실제 원본 해시에 한해 `PROJECT_ORIGINAL_ART` 및 기존 무료 입고·등록 경로를 사용한다. 제작·등록 승인과 Studio 시각·실제 게임 검증은 구분한다. 자체 제작이라는 이유로 다시 승인 대기로 돌리지 않는다. 기존 해시·차단 목록·GLB·사용권한 검사를 유지하며 다른 자산으로 예외를 확대하지 않는다.
 - 출처 `owner-directed-original-monster`, `ownerDirective: 2026-12-11-monster-registration`, 실제 원본 SHA-256·Git blob SHA-1·바이트 수·삼각형 수·뼈대 수·등록 승인 증빙을 기록한다. 미실시한 Studio 검증을 통과로 기록하지 않는다.
