@@ -1690,14 +1690,11 @@ function DeckBuilder.build(parent, ctx)
 			leaderFullName.Text = leaderName.Text
 			leaderFullText.Text = leaderText.Text
 			-- 등록된 지도자 전신 원화를 절단하지 않고 일반 카드의 70% 그림 영역에 표시한다.
-			local artKey = "CardArt/leader_" .. curLeader
-			local artId = ctx.AssetIds[artKey]
-			if not artId and curLeader == "napoleon" then artId = ctx.AssetIds["Portraits/person_napoleon"] end
-			if not artId and curLeader == "elizabeth" then artId = ctx.AssetIds["Portraits/person_elizabeth1"] end
+			local artId = ctx.leaderArtKey and ctx.AssetIds[ctx.leaderArtKey(curLeader)] or ctx.AssetIds["CardArt/leader_" .. curLeader]
 			local leaderImageId = if artId then "rbxassetid://" .. tostring(artId) else ""
 			leaderImage.Image = leaderImageId
 			leaderFullImage.Image = leaderImageId
-			local coverId = artId or ctx.AssetIds["CardArt/battle_card_back"]
+			local coverId = artId or ctx.AssetIds["CardArt/ui_card_back_decks"] or ctx.AssetIds["CardArt/battle_card_back"]
 			deckCover.Image = if coverId then "rbxassetid://" .. tostring(coverId) else ""
 			local label = string.format("%s · %d장 · 기초 %d점", cd and cd.name or "지도자", #saved, cur.savedPower.melee + cur.savedPower.ranged)
 			coverCard.Active = #fac.leaders > 1

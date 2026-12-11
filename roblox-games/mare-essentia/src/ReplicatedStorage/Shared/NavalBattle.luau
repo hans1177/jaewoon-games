@@ -116,6 +116,14 @@ local NEW_LEADER_ART = {
 	rajaraja = "CardArt/leader_rajaraja", mansa = "CardArt/leader_mansa",
 }
 
+function NavalBattle.leaderArtworkKey(id)
+	if type(id) ~= "string" then return nil end
+	local key = NEW_LEADER_ART[id] or ("CardArt/leader_" .. id)
+	if AssetIds[key] then return key end
+	local fallback = LEADER_FACE[id]
+	return if fallback and AssetIds[fallback] then fallback else nil
+end
+
 local PLAYER_SHIP = {
 	caravel = "ship-small", fluyt = "ship-medium",
 	frigate = if AssetIds["Naval/frigate"] then "frigate" else "ship-large",
@@ -3066,6 +3074,25 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		roundResult.Visible = false
 		roundResult.Parent = g
 		local roundResultTick = 0
+		local roundRevealUntil = 0
+		local passArmedAt = -math.huge
+		local reducedCardMotion = opts.cardOnly and game:GetService("GuiService").ReducedMotionEnabled
+		local roundBanner = label(g, "", 20, Color3.fromRGB(255, 236, 195), true)
+		roundBanner.Name = "CardRoundVerdict"
+		roundBanner.AnchorPoint = Vector2.new(0.5, 0.5)
+		roundBanner.Position = UDim2.fromScale(0.48, 0.44)
+		roundBanner.Size = UDim2.fromScale(0.62, 0.19)
+		roundBanner.BackgroundColor3 = Color3.fromRGB(16, 31, 43)
+		roundBanner.BackgroundTransparency = 0.06
+		roundBanner.BorderSizePixel = 0
+		roundBanner.TextScaled = true
+		roundBanner.TextWrapped = true
+		roundBanner.ZIndex = 28
+		roundBanner.Visible = false
+		local bannerSize = Instance.new("UITextSizeConstraint")
+		bannerSize.MaxTextSize = 22
+		bannerSize.Parent = roundBanner
+		frameEdge(roundBanner, brass, 7)
 
 		local boardFrame = Instance.new("Frame")
 		boardFrame.Position = if opts.cardOnly then UDim2.fromScale(0.14, 0.085) else UDim2.fromScale(0.2, 0.14)
@@ -3080,7 +3107,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		panel.BorderSizePixel = 0
 		panel.Parent = g
 		frameEdge(panel, brass, 6)
-		local battleBack = opts.cardOnly and AssetIds["CardArt/ui_card_back_decks"]
+		local battleBack = opts.cardOnly and (AssetIds["CardArt/ui_card_back_decks"] or AssetIds["CardArt/battle_card_back"])
 		local function sidePlate(y, color)
 			local plate = Instance.new("Frame")
 			plate.Position = if compactCards then UDim2.fromScale(0.04, if y < 0.5 then 0.012 else 0.508) else UDim2.fromScale(0.05, y)
@@ -3614,7 +3641,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local volley = {}
 			local source = card and boardCards[card]
 			local sourceCenter = cardCenter(source)
-			if sourceCenter then
+			if sourceCenter and not reducedCardMotion then
+				effectAt(sourceCenter, source.AbsoluteSize, t("배치", "Deployed"), brass, 0, "guard")
 				local scale = Instance.new("UIScale")
 				scale.Scale = 0.9
 				scale.Parent = source
@@ -3694,6 +3722,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local cardLineTurn = 0
 		local function afterAction(ok, msg, res, card, side)
 			cardLineTurn += 1
+			passArmedAt = -math.huge
 			if ok and card and not card.special then lastPlayed[side] = card end
 			if ok and card and onPlay then onPlay(side, card) end
 			if not ok then
@@ -3725,17 +3754,25 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				if opts.cardOnly then
 					local resultName = if res.winner == "me" then "ui_result_win" elseif res.winner == "foe" then "ui_result_loss" else "ui_result_draw"
 					local resultArtId = AssetIds["CardArt/" .. resultName]
-					if resultArtId then
-						roundResultTick += 1
-						local currentResult = roundResultTick
-						roundResult.Image = "rbxassetid://" .. tostring(resultArtId)
-						roundResult.Visible = true
-						cardTimers[task.delay(1.6, function()
-							cardTimers[coroutine.running()] = nil
-							if finished or not g.Parent then return end
-							if currentResult == roundResultTick and roundResult.Parent then roundResult.Visible = false end
-						end)] = true
-					end
+					roundResultTick += 1
+					local currentResult = roundResultTick
+					roundRevealUntil = os.clock() + 1.6
+					local verdict = if res.winner == "me" then t("라운드 승리", "Round won") elseif res.winner == "foe" then t("라운드 패배", "Round lost") else t("라운드 무승부", "Round drawn")
+					roundBanner.Text = string.format("%s  ·  %d : %d", verdict, res.me, res.foe)
+					roundBanner.Visible = true
+					roundResult.Image = if resultArtId then "rbxassetid://" .. tostring(resultArtId) else ""
+					roundResult.Visible = resultArtId ~= nil
+					cardTimers[task.delay(1.6, function()
+						cardTimers[coroutine.running()] = nil
+						if finished or not g.Parent then return end
+						if currentResult ~= roundResultTick then return end
+						roundResult.Visible, roundBanner.Visible = false, false
+						roundRevealUntil = 0
+						if not m.over then
+							info.Text = t("다음 라운드 · 손패 보충", "Next round · cards drawn")
+							render()
+						end
+					end)] = true
 				end
 				info.Text = if english then string.format("Round %d — You %d : Pirates %d %s", res.round, res.me, res.foe,
 					if res.winner == "me" then "(Victory!)" elseif res.winner == "foe" then "(Defeat)" else "(Draw)")
@@ -3765,9 +3802,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				end)] = true
 			end
 		end
-		local passArmedAt = 0
 		local passBtn = mkSide(t(if opts.cardOnly then "패스" else "멈추기", "Pass"), 0.765, Color3.fromRGB(97, 55, 42), if opts.cardOnly and AssetIds["CardArt/ui_icon_hourglass"] then "CardArt/ui_icon_hourglass" else "Menu/cc0_shield", function()
 			if not playing and not auto and not finished and m.turn == "me" and not m.over then
+				if os.clock() < roundRevealUntil then return end
 				-- [패스 오조작 방지] 카드전은 2.5초 안에 한 번 더 눌러야 이번 라운드를 넘긴다.
 				if opts.cardOnly and os.clock() - passArmedAt > 2.5 then
 					passArmedAt = os.clock()
@@ -3793,7 +3830,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 		end)
 		local leaderPortrait, foePortrait
-		local leaderFrameId = AssetIds["Menu/ui_frame_leader"]
+		local leaderFrameId = AssetIds["CardArt/ui_ops_leader_frame"] or AssetIds["CardArt/ui_frame_hero"]
 		if opts.cardOnly then
 			local foeBtn, foeIcon = mkSide(t("상대 지도자", "Opponent Leader"), 0.83, Color3.fromRGB(89, 67, 46), "Menu/cc0_helmet", function()
 				if not finished and showLeaderCard then showLeaderCard("foe") end
@@ -3809,10 +3846,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				icon.Position = UDim2.fromScale(0.05, 0.5)
 				icon.Size = UDim2.fromScale(0.90, 0.96)
 				local leaderId = m.leader[side]
-				local portraitKey = NEW_LEADER_ART[leaderId]
-				local fallbackKey = LEADER_FACE[leaderId]
-				local portraitId = (portraitKey and AssetIds[portraitKey]) or AssetIds["CardArt/leader_" .. leaderId]
-					or (fallbackKey and AssetIds[fallbackKey])
+				local portraitId = AssetIds[NavalBattle.leaderArtworkKey(leaderId)]
 				if portraitId then
 					icon.Image = "rbxassetid://" .. tostring(portraitId)
 					icon.ScaleType = Enum.ScaleType.Fit
@@ -3833,6 +3867,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		local mullBtn
 		mullBtn = mkSide(t("손패 교체", "Swap Card"), 0.70, Color3.fromRGB(70, 58, 38), "Menu/cc0_glove", function()
 			if playing or auto or finished or m.turn ~= "me" or m.over then return end
+			if os.clock() < roundRevealUntil then return end
 			local idx = selected and selected.Parent and selected:GetAttribute("HandIdx")
 			if not idx then
 				info.Text = t("바꿀 카드를 먼저 눌러 고르세요", "Tap a card to swap first")
@@ -4591,10 +4626,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			TweenService:Create(focusShade, TweenInfo.new(0.2), { BackgroundTransparency = if opts.cardOnly then 0.48 else 0.3 }):Play()
 			focusTween = TweenService:Create(focusScale, TweenInfo.new(0.26, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Scale = 1 })
 			focusTween:Play()
-			local artKey = if leaderProfile then (NEW_LEADER_ART[card.leaderId] and AssetIds[NEW_LEADER_ART[card.leaderId]] and NEW_LEADER_ART[card.leaderId]) or (AssetIds["CardArt/leader_" .. card.leaderId] and "CardArt/leader_" .. card.leaderId) or LEADER_FACE[card.leaderId] else cardArtworkKey(card)
-			if opts.cardOnly and not leaderProfile then
-				artKey = if CardArt[card.id] then "CardArt/" .. card.id else nil
-			end
+			local artKey = if leaderProfile then NavalBattle.leaderArtworkKey(card.leaderId) else cardArtworkKey(card)
 			focusImage.Image = if artKey and AssetIds[artKey] then "rbxassetid://" .. tostring(AssetIds[artKey]) else ""
 			focusImage.ImageColor3 = if leaderProfile or (type(card.id) == "string" and AssetIds["CardArt/" .. card.id]) then Color3.new(1, 1, 1) else Color3.fromRGB(239, 214, 174)
 			-- [등록 원화] 전투판·손패·확대창에서 정사각형과 7:10 원화를 전부 보이고 자르지 않는다.
@@ -4767,7 +4799,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		end)
 		focusUse.Activated:Connect(function()
 			if leaderPreviewId then
-				if playing or auto or finished or m.over or m.turn ~= "me" or m.leaderUsed.me or leaderPreviewId ~= m.leader.me then return end
+				if playing or auto or finished or m.over or m.turn ~= "me" or m.leaderUsed.me or leaderPreviewId ~= m.leader.me or os.clock() < roundRevealUntil then return end
 				Sfx.play("sfx_card_spell", 0.7, 1, "sfx_horn")
 				afterAction(mine(BC.useLeader(m, "me")))
 			elseif selectedPlay then
@@ -4899,7 +4931,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					end)] = true
 				end
 				displayedScore, displayedRound = score, m.round
-				battleTurn.Text = if m.over then t("종료", "Over") elseif m.turn == "me" then t("내 차례", "Your turn") else t("상대 차례", "Enemy turn")
+				battleTurn.Text = if os.clock() < roundRevealUntil then t("라운드 정산", "Round scoring") elseif m.over then t("종료", "Over") elseif m.turn == "me" then t("내 차례", "Your turn") else t("상대 차례", "Enemy turn")
 				battleTurn.TextColor3 = if m.over then ink elseif m.turn == "me" then Color3.fromRGB(36, 84, 59) else Color3.fromRGB(121, 54, 42)
 			end
 			for _, pair in { { mePlate, "me", myScore, foeScore }, { foePlate, "foe", foeScore, myScore } } do
@@ -5249,7 +5281,12 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local edge = frameEdge(b, if c.hero then Color3.fromRGB(243, 206, 118) else brass, 6)
 
 				local function playChosenCard()
-					if playing or auto or finished or m.turn ~= "me" or m.over or selected ~= b or not b.Parent then return end
+					if playing or auto or finished or m.turn ~= "me" or m.over or selected ~= b or not b.Parent or os.clock() < roundRevealUntil then return end
+					if reducedCardMotion then
+						showCardCodex(nil)
+						afterAction(mine(BC.play(m, "me", i)))
+						return
+					end
 					playing = true
 					showCardCodex(nil)
 					local side = if c.ability == "spy" or c.ability == "defect" or c.ability == "feigned" then "foe" else "me"
@@ -5291,6 +5328,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				end
 				-- [카드 터치] 사용할 수 없는 상태는 이유를 보여 준다. 판정은 기존 BC.play만 사용한다.
 				local function blockedReason()
+					if os.clock() < roundRevealUntil then return t("라운드 정산 중", "Round scoring") end
 					if finished or m.over then return t("대전이 끝났습니다", "The duel is over") end
 					if m.turn ~= "me" then return t("상대 차례입니다 · 잠시 기다리세요", "Opponent's turn · please wait") end
 					if auto then return t("자동 진행 중에는 카드를 낼 수 없습니다", "Auto play is on") end
@@ -5418,7 +5456,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 			passBtn.BackgroundTransparency = if m.turn == "me" then 0 else 0.5
 			if opts.cardOnly then
-				passBtn.Interactable = m.turn == "me" and not m.over and not m.passed.me and not auto
+				passBtn.Interactable = m.turn == "me" and not m.over and not m.passed.me and not auto and os.clock() >= roundRevealUntil
 			end
 			do
 				local left = if (m.played.me or 0) == 0 then (m.mulligan and m.mulligan.me or 0) else 0
@@ -5460,12 +5498,12 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			-- 연습전은 시간제한 없음. 그 밖의 대결은 한 판 10분을 넘기면 "물러남"으로 끝낸다.
 			local deadline = if opts.enemyName == "연습전" then math.huge else os.clock() + 600
 			while not m.over and not finished and g.Parent and guard < 400 and os.clock() < deadline do
-				if playing then
+				if playing or os.clock() < roundRevealUntil then
 					task.wait(0.1)
 				elseif m.turn == "foe" then
 					task.wait(0.9)
 					if finished or not g.Parent then break end
-					if playing or m.turn ~= "foe" or m.over then continue end
+					if playing or m.turn ~= "foe" or m.over or os.clock() < roundRevealUntil then continue end
 					local ok, msg, res, _, playedCard = BC.ai(m, "foe")
 					guard += 1
 					if ok then
@@ -5474,7 +5512,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				elseif auto then
 					task.wait(0.5)
 					if finished or not g.Parent then break end
-					if not auto or playing or m.turn ~= "me" or m.over then continue end
+					if not auto or playing or m.turn ~= "me" or m.over or os.clock() < roundRevealUntil then continue end
 					local ok, msg, res, act, playedCard = BC.ai(m, "me")
 					guard += 1
 					if ok then
@@ -7451,10 +7489,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 								for i, side in { "me", "foe" } do
 									local x = if i == 1 then 0.33 else 0.67
 									local leader = m.leader[side]
-									local artKey = NEW_LEADER_ART[leader]
-									local fallback = LEADER_FACE[leader]
-									local artId = (artKey and AssetIds[artKey]) or AssetIds["CardArt/leader_" .. leader]
-										or (fallback and AssetIds[fallback])
+									local artId = AssetIds[NavalBattle.leaderArtworkKey(leader)]
 									local portrait = Instance.new("ImageLabel")
 									portrait.AnchorPoint = Vector2.new(0.5, 0)
 									portrait.Position = UDim2.fromScale(x, 0.24)
@@ -7482,7 +7517,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 									reveal.BackgroundColor3 = Color3.fromRGB(24, 48, 72)
 									reveal.BorderSizePixel = 0
 									reveal.ScaleType = Enum.ScaleType.Fit
-									local back = AssetIds["CardArt/battle_card_back"]
+									local back = AssetIds["CardArt/ui_card_back_decks"] or AssetIds["CardArt/battle_card_back"]
 									reveal.Image = if back then "rbxassetid://" .. tostring(back) else ""
 									reveal.Parent = result
 									local caption = label(result, if korean then "보상 카드 뒤집기" else "Reveal Reward Card", 14)

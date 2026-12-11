@@ -4030,6 +4030,7 @@ do
 			initialTab = initialTab,
 			CB = CBk, BC = BC, AssetIds = AssetIds, artKey = NavalBattle.cardArtworkKey,
 			catalog = catalog, galleryCtx = galleryCtx,
+			leaderArtKey = NavalBattle.leaderArtworkKey,
 			getBook = bookOf, getView = bookOf, getWant = function() return want end,
 			onWant = onWant, act = act, startPractice = startPractice, startDuel = startDuel,
 			onReplace = function(ids)
