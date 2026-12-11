@@ -1033,9 +1033,24 @@ function VoyageScene.play(info)
 	-- 조명 저장 후 바다 분위기로 바꾼다
 	local saved = {
 		clock = Lighting.ClockTime, fogEnd = Lighting.FogEnd, fogStart = Lighting.FogStart, fogColor = Lighting.FogColor,
-		ambient = Lighting.Ambient, shadowSoftness = Lighting.ShadowSoftness,
+		ambient = Lighting.Ambient, outdoorAmbient = Lighting.OutdoorAmbient,
+		brightness = Lighting.Brightness, exposure = Lighting.ExposureCompensation, shadowSoftness = Lighting.ShadowSoftness,
 		camType = camera.CameraType, camFov = camera.FieldOfView,
+		portEffects = {},
 	}
+	-- [항해 조명 소유권] 항구의 밤 색보정·블룸·경제 분위기가 항해 위에 중첩되지 않게 한다.
+	workspace:SetAttribute("VoyageActive", true)
+	for _, name in {"MareGrade", "MareBloom", "MareRays", "TownMood"} do
+		local effect = Lighting:FindFirstChild(name)
+		if effect and effect:IsA("PostEffect") then
+			saved.portEffects[effect] = effect.Enabled
+			effect.Enabled = false
+		end
+	end
+	Lighting.Ambient = Color3.fromRGB(116, 124, 140)
+	Lighting.OutdoorAmbient = Color3.fromRGB(150, 163, 180)
+	Lighting.Brightness = 1.8
+	Lighting.ExposureCompensation = 0
 	-- [수평선 대기원근] 항구의 기존 Atmosphere가 남아 있으면 이를 재사용해 다중 대기 충돌을 막는다.
 	-- 항해 후 기존 밀도·색·해무·그림자 계조를 정확히 돌려준다.
 	local originalAtmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
@@ -1153,11 +1168,15 @@ function VoyageScene.play(info)
 	-- 카메라가 돛·밧줄 안으로 들어갔다. 부품이 더 붙으면 경계를 다시 재고, 줄어들지는 않게 한다.
 	local function fitCamera()
 		local boundsCF, boundsSize = ship:GetBoundingBox()
-		local radius = (boundsCF.Position - ship:GetPivot().Position).Magnitude + boundsSize.Magnitude * 0.5
+		local centerOffset = boundsCF.Position - ship:GetPivot().Position
+		local radius = centerOffset.Magnitude + boundsSize.Magnitude * 0.5
+		-- 선박 전체가 화면에 들어오도록 경계 중심에 가까운 시점을 사용한다.
+		-- 70도 세로 화각에서 흔들림·뱅크 여유를 포함한 보수적 거리.
 		local nextFit = {
-			back = math.max(36, radius + 14),
+			back = math.max(36, radius * 2.15 + 6),
 			height = math.max(13, baseY + boundsSize.Y * 0.75 + 8, baseY + radius * 0.6 + 10),
-			ahead = math.max(46, radius * 2.5),
+			ahead = math.max(4, radius * 0.18),
+			focusY = baseY + centerOffset.Y,
 		}
 		if cameraFit then
 			nextFit.back = math.max(nextFit.back, cameraFit.back)
@@ -1657,8 +1676,7 @@ function VoyageScene.play(info)
 		end
 	end
 
-	-- 카메라
-	workspace:SetAttribute("VoyageActive", true)
+	-- 카메라 (항해 조명 소유권은 장면 구성 시작 때 확보)
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.FieldOfView = 66
 
@@ -2267,6 +2285,12 @@ function VoyageScene.play(info)
 			skyClouds.Cover = math.clamp(0.24 + weatherLevel * (if weather.thunder then 0.53 else 0.35), 0.15, 0.79)
 			skyClouds.Density = 0.34 + weatherLevel * 0.34
 			skyClouds.Color = Color3.fromRGB(227, 237, 247):Lerp(weather.fog, weatherLevel * 0.78)
+			-- 실제 항해 시각을 유지하면서 황혼에도 선체·돛·목재 재질을 구분할 수 있게 한다.
+			local sun = math.clamp(math.sin((Lighting.ClockTime - 6) * math.pi / 12), 0, 1)
+			Lighting.Ambient = Color3.fromRGB(109, 119, 143):Lerp(Color3.fromRGB(126, 132, 143), sun)
+			Lighting.OutdoorAmbient = Color3.fromRGB(132, 147, 174):Lerp(Color3.fromRGB(165, 173, 183), sun)
+			Lighting.Brightness = 1.05 + 0.95 * sun - 0.30 * weatherLevel
+			Lighting.ExposureCompensation = 0.38 * (1 - sun) + 0.12 * weatherLevel
 		end
 		sea.Color = season.sea:Lerp(weather.sea, weatherLevel)
 		rays.Intensity = season.rays * (1 - weatherLevel * 0.82)
@@ -2421,10 +2445,13 @@ function VoyageScene.play(info)
 		-- 수동 항해의 좌우 중심축·고리 판정·기존 흔들림을 유지한다.
 		do
 			local heading = CFrame.new(pos) * CFrame.Angles(0, yaw, 0)
-			local back = heading * CFrame.new(-cameraFit.back, cameraFit.height, 0)
+			-- 세로 화면은 좁은 가로 화각을 보상한다. 화면 회전에도 별도 경계 재계산 없이 대응.
+			local aspect = math.max(0.25, camera.ViewportSize.X / math.max(1, camera.ViewportSize.Y))
+			local back = heading * CFrame.new(-cameraFit.back / math.min(1, aspect), cameraFit.height, 0)
 			shakeAmp *= math.max(0, 1 - dt * 4)
 			local shakeOff = Vector3.new(math.sin(t * 53) * shakeAmp, math.sin(t * 67) * shakeAmp, 0)
-			local target = heading * CFrame.new(cameraFit.ahead, 6 + math.sin(t * 1.3 + 0.6) * 0.3, 0)
+			-- 수평 진행축을 유지하면서 선체 중심을 바라봐 하단 잘림을 줄인다.
+			local target = heading * CFrame.new(cameraFit.ahead, cameraFit.focusY + math.sin(t * 1.3 + 0.6) * 0.3, 0)
 			camera.CFrame = CFrame.lookAt(back.Position + shakeOff + Vector3.new(0, math.sin(t * 1.3) * 0.5, 0), target.Position)
 			camera.CFrame = camera.CFrame * CFrame.Angles(0, 0, bankRoll * 0.55)
 		end
@@ -2481,15 +2508,18 @@ function VoyageScene.play(info)
 		end
 	end
 	-- 정리
-	workspace:SetAttribute("VoyageActive", nil)
 	camera.CameraType = saved.camType
 	camera.FieldOfView = saved.camFov
 	Lighting.ClockTime = saved.clock
 	Lighting.FogEnd = saved.fogEnd
 	Lighting.FogStart = saved.fogStart
 	Lighting.FogColor = saved.fogColor
-	Lighting.Ambient = saved.ambient
+	Lighting.Ambient, Lighting.OutdoorAmbient = saved.ambient, saved.outdoorAmbient
+	Lighting.Brightness, Lighting.ExposureCompensation = saved.brightness, saved.exposure
 	Lighting.ShadowSoftness = saved.shadowSoftness
+	for effect, enabled in saved.portEffects do
+		if effect.Parent == Lighting then effect.Enabled = enabled end
+	end
 	if savedAtmosphere and atmosphere.Parent then
 		atmosphere.Color, atmosphere.Decay = savedAtmosphere.color, savedAtmosphere.decay
 		atmosphere.Density, atmosphere.Offset = savedAtmosphere.density, savedAtmosphere.offset
@@ -2501,6 +2531,7 @@ function VoyageScene.play(info)
 	grade:Destroy()
 	bloom:Destroy()
 	rays:Destroy()
+	workspace:SetAttribute("VoyageActive", nil)
 	-- 깔았던 물을 걷어 낸다
 	for _, cf in filledChunks do
 		pcall(function()
