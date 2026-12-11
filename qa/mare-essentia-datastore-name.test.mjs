@@ -5368,14 +5368,30 @@ test('Mare naval fleet wake shares weather and alternation without changing part
 test('Mare card guidance and temporary advice share a reserved non-overlapping slot',()=>{
   const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
   const cards=naval.slice(naval.indexOf('local function startBoarding('),naval.indexOf('-- 적 포탄 낙하 경고'));
-  for(const token of ['local guidanceSize = UDim2.new(0.96, if opts.cardOnly then (if compactCards then -100 else -116) else 0, 0.05, 0)','info.Size = guidanceSize','adviceTag.Position = info.Position','adviceTag.Size = guidanceSize','adviceTag.BackgroundTransparency = 0','adviceTag.Visible = false','seconds or 7','adviceToken == mine and adviceTag.Parent and info.Parent']) assert.ok(cards.includes(token),token);
+  for(const token of ['local cardLayout = { top = if shortCardLandscape then 52 else 84,','titleBar.Position = if opts.cardOnly then UDim2.new(0.02, 0, 0, 4)','titleBar.Size = if opts.cardOnly then UDim2.new(0.96, 0, 0, 44)','local guidanceSize = if shortCardLandscape then UDim2.new(0.58, -102, 0, 40)','info.Position = if shortCardLandscape then UDim2.new(0.40, 0, 0, 6)','info.Size = guidanceSize','adviceTag.Position = info.Position','adviceTag.Size = guidanceSize','adviceTag.BackgroundTransparency = 0','adviceTag.Visible = false','seconds or 7','adviceToken == mine and adviceTag.Parent and info.Parent','menuBtn.Position = UDim2.new(0.98, if compactCards then -96 else -112, 0, 4)','UDim2.fromOffset(cardLayout.left + 12, cardLayout.top)','UDim2.new(0.14, 0, 0, cardLayout.top)','UDim2.fromOffset(6, cardLayout.top)','UDim2.new(0.012, 0, 0, cardLayout.top)','if shortCardLandscape then { 0, 0.245, 0.51, 0.755 }','if shortCardLandscape then 0.238 else 0.205','if shortCardLandscape then 44 else math.max(44','control.Size = if shortCardLandscape then UDim2.fromOffset(44, 44)']) assert.ok(cards.includes(token),token);
   assert.match(cards,/adviceTag\.Text = text\s+info\.Visible = false\s+adviceTag\.Visible = true/);
   assert.match(cards,/adviceTag\.Visible = false\s+info\.Visible = true/);
-  for(const [width,button] of [[320,96],[360,96],[667,96],[720,112],[1280,112]]) {
-    const right=width*0.98-(button+4);
+  for(const [width,height] of [[568,320],[640,360],[667,375],[720,400],[844,390],[960,540],[1280,720],[360,640]]) {
+    const short=width>height&&height<540;
+    const compact=short||width<720||width<height||height<480;
+    const button=compact?96:112;
     const menuLeft=width*0.98-button;
-    assert.ok(right<menuLeft && right>width*0.02);
+    const summaryRight=short?width*0.02+width*0.96*0.38:compact?width*0.02+width*0.96-100:width*0.5+width*0.96*0.325;
+    assert.ok(summaryRight<menuLeft && menuLeft>width*0.02);
+    const top=short?52:84;
+    if(short){
+      assert.ok(summaryRight<width*0.40);
+      assert.ok(width*0.40+width*0.58-102<menuLeft);
+      assert.ok(6+40<top);
+      const boardHeight=height*0.695-top;
+      assert.ok(boardHeight*0.238>=39);
+      assert.ok(0.755+0.238<1);
+      assert.ok(height*0.705>height*0.695);
+      assert.ok(height*0.99-88-4>=height*0.695);
+    }else assert.ok(4+44<50 && 50+30<top);
+    assert.ok(height*(compact?0.695:0.725)>top);
   }
+  assert.match(cards,/closeCardCodex\(\)\s+dropHint\(c\)\s+ghost = b:Clone\(\)/);
 });
 
 
