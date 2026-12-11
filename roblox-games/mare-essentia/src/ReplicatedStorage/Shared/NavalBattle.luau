@@ -1633,10 +1633,10 @@ function NavalBattle.play(opts)
 	do
 		local function layoutAdvice()
 			local width = if gui.AbsoluteSize.X > 0 then gui.AbsoluteSize.X else battleViewport.X
-			if thumbLandscape then
-				-- 조타와 우측 기술 사이에서 장전·거리 표시를 가리지 않는다.
-				adviceLine.Position = UDim2.new(0.5, 0, 1, if battleViewport.Y < 420 then -100 else -136)
-				adviceLine.Size = UDim2.fromOffset(math.min(304, math.max(120, width - 368)), MobileUI.CompanionPortraitHeight)
+			if width >= 520 and width > battleViewport.Y then
+				-- 녹화 04:15: 선체 위를 가리던 대사를 하단 정보 띠로 이동한다(가로 모바일/PC 공통).
+				adviceLine.Position = UDim2.new(0.5, 0, 1, -44)
+				adviceLine.Size = UDim2.fromOffset(math.min(320, math.max(120, width - 440)), 36)
 			else
 				adviceLine.Position = UDim2.fromScale(0.5, 0.62)
 				adviceLine.Size = UDim2.fromOffset(math.min(304, math.floor(width * 0.47)), MobileUI.CompanionPortraitHeight)
@@ -1662,8 +1662,8 @@ function NavalBattle.play(opts)
 		local portrait = Instance.new("ImageLabel")
 		portrait.Name = "DutyPortrait"
 		portrait.BackgroundTransparency = 1
-		portrait.Size = UDim2.fromOffset(MobileUI.CompanionPortraitWidth, MobileUI.CompanionPortraitHeight)
-		portrait.Position = UDim2.fromOffset(-MobileUI.CompanionPortraitWidth - MobileUI.Gap, 0)
+		portrait.Size = UDim2.fromOffset(32, 36)
+		portrait.Position = UDim2.fromOffset(-36, 0)
 		portrait.ScaleType = Enum.ScaleType.Crop
 		portrait.ZIndex = 26
 		portrait.Visible = false
@@ -2098,7 +2098,9 @@ function NavalBattle.play(opts)
 		end
 		local assetId = iconKey and AssetIds[iconKey]
 		if assetId then
-			b.BackgroundTransparency = 1
+			-- 승인 원화가 바다색에 묻히지 않도록 버튼 전체를 어두운 청동 받침으로 구성한다.
+			b.BackgroundColor3 = Color3.fromRGB(38, 30, 24)
+			b.BackgroundTransparency = 0.12
 			b.TextTransparency = 1
 			b.ClipsDescendants = true
 			b.AutoButtonColor = false
@@ -2106,8 +2108,8 @@ function NavalBattle.play(opts)
 			local art = Instance.new("ImageLabel")
 			art.Name = "NavalButtonArtwork"
 			art.AnchorPoint = Vector2.new(0.5, 0.5)
-			art.Position = UDim2.new(0.5, 0, 0.5, -7)
-			art.Size = UDim2.new(1, -16, 1, -16)
+			art.Position = UDim2.new(0.5, 0, 0.5, -8)
+			art.Size = UDim2.new(1, -6, 1, -20)
 			art.BackgroundTransparency = 1
 			art.Image = "rbxassetid://" .. tostring(assetId)
 			art.ScaleType = Enum.ScaleType.Fit
@@ -2118,23 +2120,37 @@ function NavalBattle.play(opts)
 			caption.Name = "NavalButtonCaption"
 			caption.AnchorPoint = Vector2.new(0.5, 1)
 			caption.Position = UDim2.new(0.5, 0, 1, -4)
-			caption.Size = UDim2.new(1, -8, 0, 15)
+			caption.Size = UDim2.new(1, -6, 0, 18)
 			caption.BackgroundColor3 = Color3.fromRGB(32, 26, 22)
 			caption.BackgroundTransparency = 0.12
 			caption.BorderSizePixel = 0
 			caption.Text = text
 			caption.Font = Enum.Font.GothamBold
-			caption.TextSize = if size.X.Offset >= 68 then 12 else 11
+			caption.TextSize = if size.X.Offset >= 68 then 13 else 12
 			caption.TextColor3 = Color3.fromRGB(255, 242, 211)
 			caption.TextStrokeColor3 = Color3.fromRGB(14, 26, 44)
 			caption.TextStrokeTransparency = 1
-			caption.TextTruncate = Enum.TextTruncate.AtEnd
+			caption.TextWrapped = true
+			caption.TextScaled = true
+			local captionLimit = Instance.new("UITextSizeConstraint")
+			captionLimit.MinTextSize = 11
+			captionLimit.MaxTextSize = 13
+			captionLimit.Parent = caption
 			caption.ZIndex = b.ZIndex + 4
 			caption.Active = false
 			caption.Parent = b
 			local captionCorner = Instance.new("UICorner")
 			captionCorner.CornerRadius = UDim.new(0, 5)
 			captionCorner.Parent = caption
+			-- 로딩 지연·원화 실패 시에도 기술 이름이 보이고 같은 버튼으로 조작된다.
+			local function layoutArtwork()
+				local loaded = art.IsLoaded
+				art.Visible = loaded
+				caption.Position = if loaded then UDim2.new(0.5, 0, 1, -4) else UDim2.new(0.5, 0, 0.78, 0)
+				caption.Size = if loaded then UDim2.new(1, -6, 0, 18) else UDim2.new(1, -12, 0.56, 0)
+			end
+			layoutArtwork()
+			art:GetPropertyChangedSignal("IsLoaded"):Connect(layoutArtwork)
 		end
 		-- [해상 기술 쿨타임] 숫자 대신 원형 아이콘 위 음영으로만 남은 비율을 표현한다.
 		local cooling = Instance.new("Frame")
@@ -2407,7 +2423,7 @@ function NavalBattle.play(opts)
 		b.TextSize = 14
 		b.TextWrapped = true
 		b:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(1, 0)
-		b.BackgroundColor3 = sk.col
+		b.BackgroundColor3 = if b:FindFirstChild("NavalButtonArtwork") then Color3.fromRGB(38, 30, 24) else sk.col
 		b.Visible = not opts.cardOnly
 		b.Name = "NavalSkill_" .. sk.id -- [검증용 이름] 실제 클릭 검사가 기술 버튼을 찾는다(동작 불변).
 		b.Activated:Connect(function()
@@ -2457,7 +2473,7 @@ function NavalBattle.play(opts)
 	-- 적선까지 거리 표시
 	local distLabel = label(gui, "", 15, Color3.fromRGB(255, 255, 255))
 	distLabel.AnchorPoint = Vector2.new(0.5, 1)
-	distLabel.Position = UDim2.new(0.5, 0, 1, if thumbLandscape then -28 else -36)
+	distLabel.Position = UDim2.new(0.5, 0, 1, if battleViewport.X >= 520 and battleViewport.X > battleViewport.Y then -48 else -36)
 	distLabel.Size = UDim2.fromOffset(math.min(340, math.max(180, battleViewport.X - (if MOBILE_VFX and battleViewport.Y < MobileUI.ShortHeight then 480 else 440))), 22)
 	distLabel.Visible = not opts.cardOnly and battleViewport.X >= 720 -- [모바일] 전술판에 거리·장전 상태 통합
 	-- 적선이 화면 밖이면 가장자리에 방향 화살표
@@ -8116,11 +8132,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 			-- [한글 선명도] 초 숫자·그림자 제거. 아이콘은 어두운 상태에서 점점 원래 색으로 복귀한다.
 			if b.Text ~= sk.text then b.Text = sk.text end
-			local buttonColor = sk.col:Lerp(Color3.fromRGB(49, 59, 75), ratio)
+			local buttonColor = if art then Color3.fromRGB(38, 30, 24) else sk.col:Lerp(Color3.fromRGB(49, 59, 75), ratio)
 			if b.BackgroundColor3 ~= buttonColor then b.BackgroundColor3 = buttonColor end
 			if art and art:IsA("ImageLabel") then
 				local transparency = if ready then 0 else ratio * 0.28
 				if art.ImageTransparency ~= transparency then art.ImageTransparency = transparency end
+				local imageColor = Color3.new(1, 1, 1):Lerp(Color3.fromRGB(120, 120, 120), ratio)
+				if art.ImageColor3 ~= imageColor then art.ImageColor3 = imageColor end
 				local caption = b:FindFirstChild("NavalButtonCaption")
 				if caption and caption:IsA("TextLabel") then
 					if caption.Text ~= sk.text then caption.Text = sk.text end
