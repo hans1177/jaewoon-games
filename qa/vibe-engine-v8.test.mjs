@@ -1134,6 +1134,27 @@ with tempfile.TemporaryDirectory() as d:
   assert abs(sc.duration(anim)-.5)<1e-6 and len(r["originalFiles"])==2
   assert r["rigAuthoring"]["motions"][0]["retarget"]["translationCopied"] is False
   assert src.read_bytes()==original and ds.read_bytes()==donor_bytes and r["productionVerified"] is False
+  # 원본 이름이 달라도 같은 관절 트리에서 자동 대응.
+  donor.j["nodes"][2]["children"]=[3]
+  donor.j["nodes"].append({"name":"OldTip","translation":[math.cos(math.radians(30)),-math.sin(math.radians(30)),0.]})
+  donor.j["skins"][0]["joints"].append(3)
+  ds.write_bytes(donor.to_bytes())
+  del spec["motions"][0]["retarget"]["mapping"]
+  automatic=out.with_name("auto-reuse.glb")
+  ar=g.rig(src,automatic,root,spec)
+  auto=ar["rigAuthoring"]["motions"][0]["retarget"]
+  assert auto["automaticMapping"]["matchedJoints"]==3
+  assert auto["mapping"]["NewJoint"]["joint"]=="OldJoint"
+  ag=g.Glb.load(automatic); ac=g.Scene(ag)
+  peak=ac.sample(ag.j["animations"][0],.25)[ids[1]]["rotation"]
+  assert n.allclose(n.abs(peak),[0,0,.5,math.sqrt(.75)],atol=1e-5)
+  # 같은 수의 관절이라도 계층이 다르면 임의 대응 금지.
+  donor.j["nodes"][1]["children"]=[2,3]
+  del donor.j["nodes"][2]["children"]
+  ds.write_bytes(donor.to_bytes())
+  try: g.rig(src,out.with_name("bad-tree.glb"),root,spec); assert False
+  except ValueError: pass
+  assert not out.with_name("bad-tree.glb").exists()
   spec["motions"][0]["retarget"]["mapping"]={"Root":"OldJoint"}
   try: g.rig(src,out.with_name("bad.glb"),root,spec); assert False
   except ValueError: pass
