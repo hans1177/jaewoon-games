@@ -813,7 +813,21 @@ export function evaluateCrossPlatform3dMasterGlb({repoRoot=process.cwd(),source=
     return hold||Number(inv.animations[index]?.articulatedMovingJointCount||0)>0;
   }));
   const missingRoleMotionClips=requiredRoleMotionClips.filter(clip=>!animationMatchesClip(clip));
-  const missingCreatureRoleMotionClips=requiredCreatureMotionClips.filter(clip=>!animationMatchesClip(clip));
+  // Creature clips use whole tokens, not substrings (e.g. WHITE is not HIT).
+  // Keep signatures and basic attacks separate so one heavy clip cannot fill both roles.
+  const creatureNameHasToken=(name,token)=>('_'+name+'_').includes('_'+token+'_');
+  const creatureSpecialTokens=['HEAVY_ATTACK','ATTACK_HEAVY','SPECIAL_ATTACK','ATTACK_SPECIAL','SPECIAL','SKILL','CAST','ABILITY','POUNCE','WEB_CAST','BREATH','SLAM','SPIT','GRAPPLE','INK_BURST','INKBURST'];
+  const creatureMatchesClip=clip=>(inv.animations||[]).some(row=>{
+    if(row.valid!==true)return false;
+    const name=clean(row.name).toUpperCase().replace(/[^A-Z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+    const has=token=>creatureNameHasToken(name,token);
+    const special=creatureSpecialTokens.some(has);
+    if(clip!=='IDLE'&&Number(row.articulatedMovingJointCount||0)<=0)return false;
+    if(clip==='SPECIAL_ATTACK')return special;
+    if(clip==='ATTACK'&&special)return false;
+    return clipAliases(clip).some(has)||(clip==='LOCOMOTION'&&has('GALLOP'));
+  });
+  const missingCreatureRoleMotionClips=requiredCreatureMotionClips.filter(clip=>!creatureMatchesClip(clip));
   const socketMatchers={
     HAND:[/(?:^|_)(?:RIGHT_)?HAND(?:_|$)/i,/(?:GRIP|WRIST)/i],BACK:[/(?:BACK|SPINE|CHEST)/i],HIP:[/(?:HIP|PELVIS|WAIST)/i],
     SHIELD:[/(?:SHIELD|OFFHAND|LEFT_HAND|HAND_L)/i],TOOL:[/(?:TOOL|WEAPON|GRIP|RIGHT_HAND|HAND_R)/i]
