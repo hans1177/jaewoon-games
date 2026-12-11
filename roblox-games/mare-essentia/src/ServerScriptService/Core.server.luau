@@ -110,6 +110,24 @@ local CAPTAIN_REGION = {
 	swahili = "east_africa_red_sea", malabar = "indian", china = "pacific", japan = "pacific", korea = "pacific",
 	new_spain = "americas",
 }
+-- Separate nation silhouettes/palettes. The fallback is never a claim that a missing mesh exists.
+local CAPTAIN_WARDROBES = {
+	england = { "britain", { 29, 49, 78 }, "hair_sailor_ponytail", "acc_europe_tricorn", true },
+	netherlands = { "brick", { 48, 47, 52 }, "hair_simpleparted", "acc_europe_bonnet", true },
+	france = { "france", { 53, 79, 109 }, "hair_court_curls", "acc_europe_tricorn", true },
+	denmark = { "nordic", { 50, 67, 62 }, "hair_low_bun", "acc_nordic_furhat", true },
+	sweden = { "nordic", { 61, 77, 88 }, "hair_sailor_ponytail", "acc_nordic_furhat", true },
+	venice = { "italy", { 71, 47, 89 }, "hair_braided_crown", nil, true },
+	spain = { "iberia", { 104, 40, 46 }, "hair_shoulder_waves", nil, true },
+	portugal = { "iberia", { 33, 84, 85 }, "hair_side_braid", nil, true },
+	ottoman = { "ottoman", { 27, 101, 96 }, "hair_low_bun", "acc_ottoman_turban" },
+	swahili = { "swahili", { 221, 211, 184 }, "hair_buzzed", "acc_swahili_kofia" },
+	malabar = { "malabar", { 231, 216, 176 }, "hair_low_bun", nil },
+	japan = { "japan", { 33, 59, 94 }, "hair_low_bun", nil },
+	china = { "china", { 57, 91, 112 }, "hair_buns", nil },
+	korea = { "korea", { 114, 146, 155 }, "hair_low_bun", nil },
+	new_spain = { "colonial", { 123, 81, 52 }, "hair_shoulder_waves", nil },
+}
 local function applyCaptainAppearance(player, character)
 	local session = sessions[player]
 	local state = session and session.state
@@ -121,16 +139,21 @@ local function applyCaptainAppearance(player, character)
 		character:SetAttribute("CaptainPortraitLook", nil)
 		return
 	end
-	local plannedNation = state.nationId
-	local plannedYear = tonumber(state.startYear or state.year) or 1517
+	local wardrobe = CAPTAIN_WARDROBES[state.nationId]
+	local year = tonumber(state.startYear or state.year) or 1517
 	local shelf = ReplicatedStorage:FindFirstChild("MareAssets")
 	local people = shelf and shelf:FindFirstChild("People")
-	local clothReady = people and people:FindFirstChild("outfit_coat")
-	local trimHat = people and people:FindFirstChild("acc_europe_tricorn")
-	local isNavyPilot = (plannedNation == "england" or plannedNation == "france")
-		and plannedYear >= 1680 and plannedYear < 1800
-	local lookMode = if isNavyPilot and clothReady then (if trimHat then "RegisteredCoatAndTricorn" else "RegisteredCoat") else "Original"
-	if isNavyPilot and clothReady and ReplicatedStorage:GetAttribute("MareAssetsSettled") then lookMode ..= "Settled" end
+	local function available(key)
+		return key and people and D.AssetIds["People/" .. key] and people:FindFirstChild(key)
+	end
+	local regional = wardrobe and ("outfit_" .. wardrobe[1] .. "_coat")
+	local coatKey = if available(regional) then regional elseif wardrobe and wardrobe[5] then "outfit_coat" else nil
+	local hatKey = wardrobe and wardrobe[4]
+	if hatKey == "acc_europe_tricorn" and year < 1680 then hatKey = nil end
+	local lookMode = table.concat({
+		tostring(state.nationId), tostring(available(coatKey) ~= nil), tostring(available(hatKey) ~= nil),
+		tostring(ReplicatedStorage:GetAttribute("MareAssetsSettled") == true),
+	}, ":")
 	if old and old:GetAttribute("PortraitId") == portrait and old:GetAttribute("LookMode") == lookMode then return end
 	local human = character:FindFirstChildOfClass("Humanoid")
 	local chest, waist, head = character:FindFirstChild("UpperTorso"), character:FindFirstChild("LowerTorso"), character:FindFirstChild("Head")
@@ -151,7 +174,7 @@ local function applyCaptainAppearance(player, character)
 			sheet = where and CAPTAIN_REGION[where.country]
 		end
 	end
-	local rgb = CAPTAIN_CLOTH[sheet or ""] or CAPTAIN_CLOTH.atlantic
+	local rgb = (wardrobe and wardrobe[2]) or CAPTAIN_CLOTH[sheet or ""] or CAPTAIN_CLOTH.atlantic
 	local coat = Color3.fromRGB(rgb[1], rgb[2], rgb[3])
 	local nationId = state.nationId
 	local silhouette = if nationId == "korea" or nationId == "china" or nationId == "japan" then "wrapped"
@@ -209,6 +232,11 @@ local function applyCaptainAppearance(player, character)
 		local desired = target.CFrame * adjust
 		skin:PivotTo(desired * delta)
 		skin.Name = "CaptainRegistered_" .. name .. "_" .. target.Name
+		if name == "outfit_coat" then
+			for _, part in parts do
+				if not part:FindFirstChildOfClass("SurfaceAppearance") then part.Color = coat end
+			end
+		end
 		for _, part in parts do
 			part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery = false, false, false, false
 			part.Massless = true
@@ -220,10 +248,17 @@ local function applyCaptainAppearance(player, character)
 		return true
 	end
 	local w, h, d = chest.Size.X, chest.Size.Y, chest.Size.Z
-	local realCoat = isNavyPilot and fitRegistered("outfit_coat", chest, Vector3.new(1.19, 1.44, 1.20), CFrame.new(0, -0.12, 0))
+	local realCoat = coatKey and fitRegistered(coatKey, chest, Vector3.new(1.19, 1.44, 1.20), CFrame.new(0, -0.12, 0))
 	costume:SetAttribute("RegisteredCoatWorn", realCoat == true)
-	local hasTricorn = isNavyPilot and fitRegistered("acc_europe_tricorn", head, Vector3.new(1.65, 0.68, 1.65), CFrame.new(0, head.Size.Y * 0.58, 0))
+	local hasTricorn = hatKey and fitRegistered(hatKey, head, Vector3.new(1.65, 0.68, 1.65), CFrame.new(0, head.Size.Y * 0.58, 0))
 	costume:SetAttribute("RegisteredTricornWorn", hasTricorn == true)
+	local wearingHair = false
+	for _, child in character:GetChildren() do
+		if child:IsA("Accessory") and child.AccessoryType == Enum.AccessoryType.Hair then wearingHair = true; break end
+	end
+	if wardrobe and not wearingHair and not hasTricorn then
+		fitRegistered(wardrobe[3], head, Vector3.new(1.16, 1.02, 1.15), CFrame.new(0, head.Size.Y * 0.21, 0))
+	end
 	if realCoat then
 		fitRegistered("outfit_belt", waist, Vector3.new(1.10, 0.38, 1.10), CFrame.new(0, 0.12, 0))
 		for _, side in { "Left", "Right" } do
