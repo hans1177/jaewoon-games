@@ -1382,7 +1382,7 @@ function VoyageScene.play(info)
 		table.insert(props, rec)
 		return rec
 	end
-	-- 물보라·물기둥: 돌고래 떼와 고래 장면. 모델 없이 입자만 쓴다.
+	-- 물보라·물기둥: 등록 고래 모델 및 돌고래 사건의 수면 효과.
 	local function addSpray(side, along, speed, rate, size)
 		local part = Instance.new("Part")
 		part.Name = "Spray"
@@ -1394,7 +1394,7 @@ function VoyageScene.play(info)
 		part.Size = Vector3.new(1, 1, 1)
 		part.Parent = folder
 		local e = Instance.new("ParticleEmitter")
-		e.Rate = rate
+		e.Rate = 0
 		e.Lifetime = NumberRange.new(0.9, 1.5)
 		e.Speed = NumberRange.new(speed * 0.8, speed * 1.2)
 		e.SpreadAngle = Vector2.new(14, 14)
@@ -1406,7 +1406,7 @@ function VoyageScene.play(info)
 		e.LightEmission = 0.3
 		e.Texture = "rbxasset://textures/particles/smoke_main.dds"
 		e.Parent = part
-		local rec = { m = part, side = side, along = along, yaw = 0, y = 0.5 }
+		local rec = { m = part, side = side, along = along, yaw = 0, y = 0.5, spray = e, sprayRate = rate }
 		table.insert(props, rec)
 		return rec
 	end
@@ -1516,10 +1516,12 @@ function VoyageScene.play(info)
 		local whale = addProp("Animals", "discovery_whale", 24, 40, 0.5, math.pi / 2, 0)
 		if whale then
 			local _, size = whale.m:GetBoundingBox()
-			whale.y -= size.Y * 0.65 -- 수면 위로 등 일부만 노출한다.
+			whale.y -= size.Y * 0.65 -- 부상 정점에서 등 일부만 노출한다.
+			whale.swimDepth = size.Y + 1
 		end
-		addSpray(40, 0.5, 34, 60, 7)
-		addSpray(43, 0.5, 26, 30, 5)
+		local plume = addSpray(40, 0.5, 34, 60, 7)
+		local mist = addSpray(43, 0.5, 26, 30, 5)
+		plume.whaleSpray, mist.whaleSpray = true, true
 	elseif ev.kind == "merchant" then
 		addProp("Naval", "ship-medium", 16, -70, 0.55, math.pi)
 		addProp("Naval", "boat-sail-a", 9, -110, 0.4, math.pi)
@@ -2374,12 +2376,20 @@ function VoyageScene.play(info)
 				local target = pr.follow or pr
 				local front = (EVENT_AT + EVENT_LEN / 2 - k) * total * target.along
 				local p = pos + fwd * front + right * target.side
+				if pr.spray then
+					-- 고래는 부상 정점에서만 분기, 돌고래는 사건 중에만 물보라를 낸다.
+					local strength = if not active then 0 elseif pr.whaleSpray then math.clamp((intensity - 0.82) / 0.18, 0, 1) else intensity
+					local rate = math.floor(pr.sprayRate * strength * visualScale + 0.5)
+					if pr.spray.Rate ~= rate then pr.spray.Rate = rate end
+				end
 				if near then
 					local y = pr.y + math.sin(t * 1.4 + target.side) * 0.3
-					if pr.follow then
-						y = pr.y + math.sin(t * 1.4 + target.side) * 0.3
+					local pitch = 0
+					if pr.swimDepth then
+						y = pr.y - pr.swimDepth * (1 - intensity)
+						pitch = if active then math.cos(ek * math.pi) * 0.12 else 0
 					end
-					pr.m:PivotTo(CFrame.new(p.X, y, p.Z) * CFrame.Angles(0, yaw + pr.yaw, 0))
+					pr.m:PivotTo(CFrame.new(p.X, y, p.Z) * CFrame.Angles(0, yaw + pr.yaw, 0) * CFrame.Angles(0, 0, pitch))
 				else
 					pr.m:PivotTo(CFrame.new(p.X, -500, p.Z))
 				end
