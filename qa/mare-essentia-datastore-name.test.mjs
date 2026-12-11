@@ -5319,7 +5319,7 @@ test('Mare naval boarding transition and async crew creation respect scene lifet
   for(const token of ['folder.Destroying:Connect(function()','table.clear(crews.me)','table.clear(crews.foe)','table.clear(crewMode)','if finished or not folder.Parent or not sh.model.Parent then return end','for i = 1, (if MOBILE_VFX then 2 else 4) do','if ok and rig then rig:Destroy() end','Pose.createR15, folder, Vector3.zero, 0, coat, Random.new(seed), role, 5','table.insert(crews[side], { rig = rig, off = pivot:ToObjectSpace(CFrame.new(world)), idx = i })']) assert.ok(crew.includes(token),token);
   const create=crew.indexOf('local ok, rig = pcall(Pose.createR15');
   assert.ok(crew.indexOf('if finished or not folder.Parent then',create)>create);
-  const board=naval.slice(naval.indexOf('local boardingTimer = task.delay(1.0, function()'),naval.indexOf('conns[boardingTimer] = boardingTimer'));
+  const board=naval.slice(naval.indexOf('local boardingTimer = task.delay(if opts.cardOnly then 0 else 1.0, function()'),naval.indexOf('conns[boardingTimer] = boardingTimer'));
   for(const token of ['conns[coroutine.running()] = nil','if finished or not gui.Parent or not folder.Parent then return end','startBoarding(opts.card, function(m, acts)','pcall(opts.onCards, acts)','rewardCard and w == "a"','cardBusy, cardDone = false, true','crewAct(side, card)']) assert.ok(board.includes(token),token);
   assert.ok(naval.includes('conns[boardingTimer] = boardingTimer'));
   assert.ok(board.indexOf('conns[coroutine.running()] = nil')<board.indexOf('startBoarding(opts.card'));
@@ -5329,7 +5329,7 @@ test('Mare card AI loop respects the scene and current turn after waiting',()=>{
   const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
   const cards=naval.slice(naval.indexOf('local function startBoarding('),naval.indexOf('-- 적 포탄 낙하 경고'));
   const loop=cards.slice(cards.indexOf('cardAiThread = task.spawn(function()'));
-  for(const token of ['task.wait(1.0)','guard < 400 and os.clock() < deadline','if opts.enemyName == "연습전" then math.huge else os.clock() + 600','task.wait(0.9)','task.wait(0.5)','task.wait(0.1)','if playing or m.turn ~= "foe" or m.over then continue end','if not auto or playing or m.turn ~= "me" or m.over then continue end','BC.ai(m, "foe")','BC.ai(m, "me")','mine(ok, msg, res, act, playedCard)','flair += m.wins.me * 40','task.wait(1.8)','onEnd(m, actions)']) assert.ok(loop.includes(token),token);
+  for(const token of ['task.wait(1.0)','guard < 400 and os.clock() < deadline','if opts.enemyName == "연습전" then math.huge else os.clock() + 600','task.wait(0.9)','task.wait(0.5)','task.wait(0.1)','if playing or m.turn ~= "foe" or m.over or os.clock() < roundRevealUntil then continue end','if not auto or playing or m.turn ~= "me" or m.over or os.clock() < roundRevealUntil then continue end','BC.ai(m, "foe")','BC.ai(m, "me")','mine(ok, msg, res, act, playedCard)','flair += m.wins.me * 40','task.wait(1.8)','onEnd(m, actions)']) assert.ok(loop.includes(token),token);
   assert.ok(loop.includes('while not m.over and not finished and g.Parent'));
   assert.ok(cards.includes('cardAiThread ~= coroutine.running() and coroutine.status(cardAiThread) ~= "dead"'));
   assert.ok(cards.includes('task.cancel(cardAiThread)'));
@@ -5361,7 +5361,8 @@ test('Mare card highlight and deferred effects release their scene resources',()
   const naval=read('ReplicatedStorage/Shared/NavalBattle.luau');
   const hint=naval.slice(naval.indexOf('local dropGlow'),naval.indexOf('local boardCards, previousBoard'));
   for(const token of ['dropGlow.tween:Cancel()','dropGlow.tween:Destroy()','dropGlow.stroke:Destroy()','g.Destroying:Connect(clearDropHint)','TweenInfo.new(0.55, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)','dropGlow = { stroke = st, tween = tween }','tween:Play()']) assert.ok(hint.includes(token),token);
-  const action=naval.slice(naval.indexOf('local function afterAction('),naval.indexOf('local passArmedAt'));
+  const actionStart=naval.indexOf('local function afterAction(');
+  const action=naval.slice(actionStart,naval.indexOf('local passBtn = mkSide',actionStart));
   for(const token of ['cardTimers[task.defer(function()','cardTimers[coroutine.running()] = nil','if not finished and g.Parent and rendered == previousBoard then playBoardEffects(before, order, card, leader) end','render()']) assert.ok(action.includes(token),token);
   assert.equal(naval.split('if focusTween then focusTween:Cancel(); focusTween:Destroy(); focusTween = nil end').length-1,2);
   assert.ok(naval.includes('TweenInfo.new(0.26, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)'));
@@ -6074,7 +6075,7 @@ test('야간 해전 노출 원복과 구매 호위함의 실제 지원 포격 �
   for(const token of ['savedLighting.indoorAmbient, savedLighting.exposure','NavalShipRole','NavalNightDeckLight','NavalPurchasedEscort','NavalAlliedHits','base *= 1 - allyGuns / math.max(1, opts.sim.me.cannons)','and not RT then']) assert.ok(naval.includes(token),token);
   assert.doesNotMatch(naval,/NavalNightIdentification|nightOutline/);
   assert.match(naval,/sh\.nightLamp\.Enabled = folder:GetAttribute\("NavalTimePhase"\) == "night" and not sink/);
-  const nightLights=naval.slice(naval.indexOf('-- [야간 조명]'),naval.indexOf('-- 주점 카드 대결 무대'));
+  const nightLights=naval.slice(naval.indexOf('-- [야간 조명]'),naval.indexOf('local cam = workspace.CurrentCamera',naval.indexOf('-- [야간 조명]')));
   assert.equal(nightLights.split('Instance.new("PointLight")').length-1,1);
   assert.match(nightLights,/if sh == me or sh == foe then/);
   assert.match(nightLights,/size\.Y \* 0\.32/);
