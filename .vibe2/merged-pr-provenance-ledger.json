@@ -497876,11 +497876,155 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_4280aa06eb34bfa09eb67b28",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18269",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "c4d7c599596b906036c372ffc0c7846a7c67d59a",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18269,
+        "baseBranch": "main",
+        "headBranch": "vibe/mare-field-cape-lookout",
+        "baseSha": "c4d7c599596b906036c372ffc0c7846a7c67d59a",
+        "headSha": "d24fb32833da28f19a858251de3122e7690b1cf5",
+        "mergeCommitSha": "b817d13253b134837fd688af449d69fe5f97ad58",
+        "mergedAt": "2026-12-11T05:35:42Z",
+        "authorLogin": "hans1177",
+        "titleHash": "d25751193fd4097d0fb3dfe9155df0bcf34faa7eb8476a23c3fd5facf87503c1",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "vibe/mare-field-cape-lookout",
+        "candidateSha": "d24fb32833da28f19a858251de3122e7690b1cf5"
+      },
+      "changeStats": {
+        "changedFileCount": 18,
+        "codingRelevantFileCount": 12,
+        "addedLineCount": 251,
+        "deletedLineCount": 78,
+        "changedFiles": [
+          ".github/workflows/devloop-studio.yml",
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_amsterdam_fog_zone_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_amsterdam_fog_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_cape_good_hope_zone_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_cape_good_hope_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_venice_murano_zone_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_venice_murano_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_amsterdam_fog.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_amsterdam_fog.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_cape_good_hope.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_cape_good_hope.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_venice_murano.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_venice_murano.glb.license.json",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tools/encyclopedia-wiki-bake.py",
+          "tools/company-development-roblox-studio-local-play.mjs"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/devloop-studio.yml",
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_amsterdam_fog_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_cape_good_hope_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_venice_murano_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_amsterdam_fog.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_cape_good_hope.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_venice_murano.glb.license.json",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tools/encyclopedia-wiki-bake.py",
+          "tools/company-development-roblox-studio-local-play.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18269",
+        "merge-commit:b817d13253b134837fd688af449d69fe5f97ad58",
+        "base-main:c4d7c599596b906036c372ffc0c7846a7c67d59a"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3769
+    "total": 3770
   }
 }
