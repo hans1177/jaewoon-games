@@ -1268,15 +1268,25 @@ def rig(src, out, game, skeleton):
     world = sc.world()
     nodes = j.get("nodes", [])
     mesh_nodes = [i for i, n in enumerate(nodes) if "mesh" in n]
-    if (len(mesh_nodes) != 1 or len(j.get("meshes", [])) != 1
+    # 공통 좌표계에 정규화된 여러 메시를 하나의 골격과 스킨으로 묶는다.
+    # 인스턴스 공유 메시/다른 좌표계는 가중치 덮어쓰기 방지를 위해 제외한다.
+    mesh_ids=[nodes[i]["mesh"] for i in mesh_nodes]
+    if (not 1<=len(mesh_nodes)<=12 or len(set(mesh_ids))!=len(mesh_ids)
+            or set(mesh_ids)!=set(range(len(j.get("meshes",[]))))
             or any("skin" in n or n.get("extensions") for n in nodes)):
-        raise ValueError("단일 메시 노드만 자동 바인딩 지원")
-    ni = mesh_nodes[0]
-    if ni not in world or not np.allclose(world[ni], np.eye(4), rtol=0, atol=1e-7):
-        raise ValueError("원본 메시 좌표 정규화 필요")
-    prims = j["meshes"][nodes[ni]["mesh"]]["primitives"]
-    if not prims:
-        raise ValueError("빈 메시")
+        raise ValueError("다중 메시 노드 범위·인스턴스·기존 스킨 보호")
+    ni=mesh_nodes[0]
+    if any(i not in world or not np.allclose(world[i],np.eye(4),rtol=0,atol=1e-7) for i in mesh_nodes):
+        raise ValueError("모든 원본 메시 공통 좌표 정규화 필요")
+    # 다른 장면의 노드를 건드리지 않고 현재 장면에 있는 고유 메시만 처리.
+    if len(mesh_nodes)>1 and len(j.get("scenes",[]))>1:
+        raise ValueError("다중 장면의 통합 스킨은 명시 제작 필요")
+    prims=[]
+    for i in mesh_nodes:
+        part=j["meshes"][nodes[i]["mesh"]].get("primitives",[])
+        if not part:
+            raise ValueError("빈 메시")
+        prims.extend(part)
     positions = []
     for p in prims:
         attrs = p.get("attributes", {})
@@ -1877,8 +1887,16 @@ def rig(src, out, game, skeleton):
         if children:
             node["children"] = children
         nodes.append(node)
-    nodes[ni].setdefault("children", []).append(joint_start)
-    nodes[ni]["skin"] = 0
+    if len(mesh_nodes)==1:
+        nodes[ni].setdefault("children", []).append(joint_start)
+    else:
+        # 공용 뼈대를 장면 루트로 배치해 각 메시 노드와 분리한다.
+        # 기존 메시/부모 계층과 원본 접근자는 변경하지 않는다.
+        if j.get("scenes"):
+            j["scenes"][j.get("scene",0)].setdefault("nodes",[]).append(joint_start)
+        # 장면이 없는 입력에서는 Scene이 부모 없는 골격 루트를 자동 포함한다.
+    for i in mesh_nodes:
+        nodes[i]["skin"]=0
     inverse = np.tile(np.eye(4), (len(names), 1, 1))
     inverse[:, :3, 3] = -points
     ib = g.add_accessor(inverse.transpose(0, 2, 1).reshape(-1, 16), 5126, "MAT4")
@@ -2090,9 +2108,22 @@ def rig(src, out, game, skeleton):
                 if len(roots)!=1:
                     raise ValueError("자동 대응 원본 루트 불명확")
                 root=roots[0]
-                # 비관절 상위 변환은 좌표계 모호성을 피하기 위해 제외.
-                if root in source_parent:
-                    raise ValueError("자동 대응은 독립 원본 관절 루트 필요")
+                # 기존 엔진이 제작한 단일 메시 리그도 자동 재사용한다.
+                # 비관절 상위 노드는 단위 변환이고 애니메이션되지 않을 때만 허용.
+                ancestor=root
+                ancestor_seen=set()
+                animated_nodes={ch.get("target",{}).get("node") for ch in da.get("channels",[])}
+                while True:
+                    owner=[i for i,node in enumerate(donor_nodes) if ancestor in node.get("children",[])]
+                    if not owner:
+                        break
+                    if len(owner)!=1 or owner[0] in ancestor_seen or owner[0] in joint_set:
+                        raise ValueError("자동 대응 원본 상위 계층 모호")
+                    ancestor=owner[0]
+                    ancestor_seen.add(ancestor)
+                    if (ancestor in animated_nodes or donor_nodes[ancestor].get("extensions")
+                            or not np.allclose(node_local(donor_nodes[ancestor]),np.eye(4),rtol=0,atol=1e-7)):
+                        raise ValueError("자동 대응 원본 상위 변환 정규화 필요")
                 sc_children={i:[] for i in joint_ids}
                 for i in joint_ids:
                     if i!=root:
@@ -3038,6 +3069,9 @@ def rig(src, out, game, skeleton):
             "sourceSizeBytes": len(data), "triangles": len(af), "modification": "Original mesh retained; bounded skeletal landmarks, normalized multi-joint skin weights and optional authored motion",
             "rigAuthoring": {"joints": names, "parents": parents, "meshLocalPositions": points.tolist(),
                              "influencedVertices": influences.tolist(), "multiWeightedVertices": multi,
+                             "meshBinding":{"meshNodes":mesh_nodes,"meshCount":len(mesh_nodes),
+                                            "sharedSkin":0,"coordinateSystem":"COMMON_NORMALIZED",
+                                            "originalMeshHierarchyRetained":True},
                              "animationCount": len(motion_evidence), "motions": motion_evidence, "fittedLandmarks": fitted,
                              "method": "SURFACE_GEODESIC_LANDMARKS" if weight_mode=="surface" else "DISTANCE_WEIGHTED_EXPLICIT_OR_RELATIVE_LANDMARKS",
                              "surfaceBinding":surface_info,"automaticChain":auto_info if auto_chain is not None else None,
