@@ -2867,12 +2867,13 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 		-- [카드배틀 모바일] 전투 계산은 그대로 두고 표시 구역만 화면 폭에 맞춘다.
 		local portraitCardRatio = 7 / 10 -- [카드배틀 카드] 세로 7:10 표준
 		local boardCardWidth = math.clamp(math.round(battleViewport.X * 0.065), 44, 104)
-		local handCardWidth = math.clamp(math.round(battleViewport.X * 0.095), if opts.cardOnly and battleViewport.X < battleViewport.Y then 96 else 68, 132)
+		local handCardWidth = math.clamp(math.round(battleViewport.Y * 0.19), 68, 132)
 		local boardPowerTextSize = math.max(11, math.round(battleViewport.Y * 0.033))
 		local handPowerTextSize = math.max(12, math.round(battleViewport.Y * 0.040))
-		local compactCards = opts.cardOnly and (battleViewport.X < 720 or battleViewport.X < battleViewport.Y or battleViewport.Y < 480)
-		-- 상단 44px 메뉴 + 30px 안내창을 전장과 분리하고 좁은 화면의 정보 열 최소 폭을 확보한다.
-		local cardLayout = { top = 84, left = math.clamp(math.floor(battleViewport.X * 0.12), 76, 108), right = math.clamp(math.floor(battleViewport.X * 0.20), 76, 152) }
+		local shortCardLandscape = opts.cardOnly and battleViewport.X > battleViewport.Y and (MOBILE_VFX or battleViewport.Y < 540)
+		local compactCards = opts.cardOnly and (shortCardLandscape or battleViewport.X < 720 or battleViewport.X < battleViewport.Y or battleViewport.Y < 480)
+		-- 모바일 가로 화면: 한 줄 상단 상태창, 넓은 4열 전장, 하단 손패와 우측 조작 영역.
+		local cardLayout = { top = if shortCardLandscape then 52 else 84, left = math.clamp(math.floor(battleViewport.X * 0.12), if shortCardLandscape then 96 else 76, 108), right = math.clamp(math.floor(battleViewport.X * 0.16), 88, 140) }
 		-- [카드 대전 실조작] 기존 종료 버튼을 카드판 최상위에 표시한다. 전투 판정과 종료 콜백은 그대로 사용한다.
 		if opts.cardOnly then
 			skip.Parent = g
@@ -3046,8 +3047,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local summary = Instance.new("Frame")
 			summary.Name = "BattleSummary"
 			summary.AnchorPoint = if compactCards then Vector2.zero else Vector2.new(0.5, 0)
-			summary.Position = UDim2.fromScale(if compactCards then 0.08 else 0.5, 0)
-			summary.Size = if compactCards then UDim2.new(0.92, -100, 1, 0) else UDim2.fromScale(0.65, 1)
+			summary.Position = UDim2.fromScale(if shortCardLandscape then 0.07 elseif compactCards then 0.08 else 0.5, 0)
+			summary.Size = if shortCardLandscape then UDim2.fromScale(0.31, 1) elseif compactCards then UDim2.new(0.92, -100, 1, 0) else UDim2.fromScale(0.65, 1)
 			summary.BackgroundTransparency = 1
 			summary.Parent = titleBar
 			for i, spec in { {"BattleRound", 0.25, 14}, {"BattleScore", 0.46, 24}, {"BattleTurn", 0.29, 14} } do
@@ -3064,13 +3065,17 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 		end
 		-- [카드 안내] 메뉴 버튼 너비와 여백을 확보해 작은 화면에서도 안내 영역을 침범하지 않는다.
-		local guidanceSize = if opts.cardOnly then UDim2.new(0.96, 0, 0, 30) else UDim2.new(0.96, 0, 0.05, 0)
+		local guidanceSize = if shortCardLandscape then UDim2.new(0.58, -102, 0, 40) elseif opts.cardOnly then UDim2.new(0.96, 0, 0, 30) else UDim2.new(0.96, 0, 0.05, 0)
 		local info = label(g, "", 15, Color3.fromRGB(250, 236, 200))
 		info.Name = "CardBattleGuidance"
-		info.Position = if opts.cardOnly then UDim2.new(0.02, 0, 0, 50) else UDim2.fromScale(0.02, 0.08)
+		info.Position = if shortCardLandscape then UDim2.new(0.40, 0, 0, 6) elseif opts.cardOnly then UDim2.new(0.02, 0, 0, 50) else UDim2.fromScale(0.02, 0.08)
 		info.Size = guidanceSize
 		info.TextXAlignment = Enum.TextXAlignment.Left
 		info.TextTruncate = Enum.TextTruncate.AtEnd
+		if shortCardLandscape then
+			info.TextSize = 12
+			info.TextWrapped = true
+		end
 		info.BackgroundTransparency = 0.45
 		info.BackgroundColor3 = Color3.fromRGB(46, 40, 34)
 		local infoCorner = Instance.new("UICorner")
@@ -3203,7 +3208,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local centerY = if y < 0.5 then 0.225 else 0.60
 				if compactCards then
 					local h = math.max(1, if g.AbsoluteSize.Y > 0 then g.AbsoluteSize.Y else battleViewport.Y)
-					local touchHeight = math.max(44, math.floor(h * 0.128))
+					local touchHeight = if shortCardLandscape then 44 else math.max(44, math.floor(h * 0.128))
 					local actionTop = math.floor(h * 0.99) - 2 * touchHeight - 4
 					local menuBottom = cardLayout.top
 					pileHeight = math.min(0.16, math.max(0, (actionTop - menuBottom - 12) / (2 * h)))
@@ -3229,11 +3234,11 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local scoreRatio = Instance.new("UIAspectRatioConstraint")
 				scoreRatio.Parent = score
 				frameEdge(score, Color3.fromRGB(255, 226, 150), 99)
-				gems.Position = UDim2.fromScale(0.04, 0.56)
-				gems.Size = UDim2.fromScale(0.92, 0.14)
+				gems.Position = UDim2.fromScale(0.04, if shortCardLandscape then 0.79 else 0.56)
+				gems.Size = UDim2.fromScale(if shortCardLandscape then 0.44 else 0.92, if shortCardLandscape then 0.18 else 0.14)
 				total.AnchorPoint = Vector2.new(0, 0)
-				total.Position = UDim2.fromScale(0.44, 0.76)
-				total.Size = UDim2.fromScale(0.52, 0.2)
+				total.Position = UDim2.fromScale(0.48, 0.76)
+				total.Size = UDim2.fromScale(0.48, 0.2)
 				total.BackgroundTransparency = 0.35
 				passMark = label(plate, t("패스", "Passed"), 18, Color3.fromRGB(255, 236, 196), true)
 				passMark.Name = "SidePassed"
@@ -3365,7 +3370,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				-- [작은 화면 터치] 버튼 줄(높이 약 23px)을 없애고 손패 오른쪽 세로 칸에 둔다.
 				-- 패스는 위, 손패 교체는 아래로 분리해 높이 약 44px 이상을 확보하고 전장·손패에 공간을 돌려준다.
 				local lower = y == 0.70 or y == 0.895
-				local touchHeight = math.max(44, math.floor((if g.AbsoluteSize.Y > 0 then g.AbsoluteSize.Y else battleViewport.Y) * 0.128))
+				local touchHeight = if shortCardLandscape then 44 else math.max(44, math.floor((if g.AbsoluteSize.Y > 0 then g.AbsoluteSize.Y else battleViewport.Y) * 0.128))
 				-- [실제 촬영 복구] 카메라 높이가 아닌 ScreenGui 하단 기준: 상단 시스템 영역만큼 밀려 잘리지 않는다.
 				b.Position = UDim2.new(1, -(cardLayout.right + 6), 0.99, -(if lower then touchHeight else 2 * touchHeight + 4))
 				b.Size = UDim2.fromOffset(cardLayout.right, touchHeight)
@@ -3829,8 +3834,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local side, control, icon, scorePlate = table.unpack(entry)
 				control.Name = if side == "me" then "PlayerLeader" else "OpponentLeader"
 				control.AnchorPoint = Vector2.new(0, 0.5)
-				control.Position = UDim2.fromScale(0.035, if compactCards then 0.36 else 0.52)
-				control.Size = UDim2.fromScale(if compactCards then 0.46 else 0.34, if compactCards then 0.36 else 0.65)
+				control.Position = UDim2.fromScale(0.035, if shortCardLandscape then 0.43 elseif compactCards then 0.36 else 0.52)
+				control.Size = if shortCardLandscape then UDim2.fromOffset(44, 44) else UDim2.fromScale(if compactCards then 0.46 else 0.34, if compactCards then 0.36 else 0.65)
 				control.Parent = scorePlate
 				control.Caption.Visible = false
 				icon.Position = UDim2.fromScale(0.05, 0.5)
@@ -4589,7 +4594,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			focusUse.Text = if leaderProfile then t("지도자 능력 사용", "Use Leader Ability") else t("카드 사용", "Play Card")
 			-- [크기] 카드 대전 확대창은 새 세로 7:10 틀을 그대로 사용한다.
 			local screenSize = bg.AbsoluteSize
-			local ratio = if opts.cardOnly then (if screenSize.X < screenSize.Y then 0.68 else 1.68) else 0.69
+			local ratio = if opts.cardOnly then (if screenSize.X < screenSize.Y then 0.68 else 1.92) else 0.69
 			local height = math.floor(math.max(210, math.min(screenSize.Y * 0.86, screenSize.X * 0.9 / ratio, 620)))
 			if opts.cardOnly then
 				height = math.floor(math.max(1, math.min(screenSize.Y * 0.94, screenSize.X * 0.94 / ratio, 620, 870 / ratio)))
@@ -4997,9 +5002,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local rf = Instance.new("Frame")
 				if opts.cardOnly then
 					-- 전열 사이에는 양쪽 진영을 구분하는 중앙 통로를 둔다.
-					local laneTop = ({ 0, 0.208, 0.565, 0.776 })[k]
+					local laneTop = (if shortCardLandscape then { 0, 0.245, 0.51, 0.755 } else { 0, 0.208, 0.565, 0.776 })[k]
 					rf.Position = UDim2.fromScale(0, laneTop)
-					rf.Size = UDim2.fromScale(1, 0.205)
+					rf.Size = UDim2.fromScale(1, if shortCardLandscape then 0.238 else 0.205)
 				else
 					rf.Position = UDim2.fromScale(0, (k - 1) / 4)
 					rf.Size = UDim2.fromScale(1, 1 / 4 - 0.016)
