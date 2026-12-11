@@ -1153,11 +1153,15 @@ function VoyageScene.play(info)
 	-- 카메라가 돛·밧줄 안으로 들어갔다. 부품이 더 붙으면 경계를 다시 재고, 줄어들지는 않게 한다.
 	local function fitCamera()
 		local boundsCF, boundsSize = ship:GetBoundingBox()
-		local radius = (boundsCF.Position - ship:GetPivot().Position).Magnitude + boundsSize.Magnitude * 0.5
+		local centerOffset = boundsCF.Position - ship:GetPivot().Position
+		local radius = centerOffset.Magnitude + boundsSize.Magnitude * 0.5
+		-- 선박 전체가 화면에 들어오도록 경계 중심에 가까운 시점을 사용한다.
+		-- 70도 세로 화각에서 흔들림·뱅크 여유를 포함한 보수적 거리.
 		local nextFit = {
-			back = math.max(36, radius + 14),
+			back = math.max(36, radius * 2.15 + 6),
 			height = math.max(13, baseY + boundsSize.Y * 0.75 + 8, baseY + radius * 0.6 + 10),
-			ahead = math.max(46, radius * 2.5),
+			ahead = math.max(4, radius * 0.18),
+			focusY = baseY + centerOffset.Y,
 		}
 		if cameraFit then
 			nextFit.back = math.max(nextFit.back, cameraFit.back)
@@ -2424,7 +2428,8 @@ function VoyageScene.play(info)
 			local back = heading * CFrame.new(-cameraFit.back, cameraFit.height, 0)
 			shakeAmp *= math.max(0, 1 - dt * 4)
 			local shakeOff = Vector3.new(math.sin(t * 53) * shakeAmp, math.sin(t * 67) * shakeAmp, 0)
-			local target = heading * CFrame.new(cameraFit.ahead, 6 + math.sin(t * 1.3 + 0.6) * 0.3, 0)
+			-- 수평 진행축을 유지하면서 선체 중심을 바라봐 하단 잘림을 줄인다.
+			local target = heading * CFrame.new(cameraFit.ahead, cameraFit.focusY + math.sin(t * 1.3 + 0.6) * 0.3, 0)
 			camera.CFrame = CFrame.lookAt(back.Position + shakeOff + Vector3.new(0, math.sin(t * 1.3) * 0.5, 0), target.Position)
 			camera.CFrame = camera.CFrame * CFrame.Angles(0, 0, bankRoll * 0.55)
 		end
