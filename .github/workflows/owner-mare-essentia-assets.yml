@@ -1243,9 +1243,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node tools/company-shared-context.mjs
-          git fetch --no-tags --depth=1 origin '+refs/heads/company-runtime:refs/remotes/origin/company-runtime'
-          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 pillow==12.3.0 trimesh==4.11.1 scipy==1.16.3
           python3 - <<'PY'
           import json, os, pathlib, re, subprocess
           root=pathlib.Path('roblox-games/mare-essentia')
@@ -1284,6 +1281,7 @@ jobs:
               if previous is not None and not resume:
                   continue
               candidates.append((not resume,p,resume))
+          prepared=False
           for _,p,resume in sorted(candidates):
               # 로컬에서 생성되거나 수정된 미승인 증빙으로는 발급하지 않는다.
               tracked=[p,pathlib.Path(str(p)+'.license.json'),pathlib.Path(str(p)+'.quality.json')]
@@ -1295,6 +1293,11 @@ jobs:
                   continue
               if subprocess.check_output(['git','status','--porcelain','--',*[str(v) for v in tracked]],text=True).strip():
                   continue
+              if not prepared:
+                  subprocess.run(['node','tools/company-shared-context.mjs'],check=True)
+                  subprocess.run(['git','fetch','--no-tags','--depth=1','origin','+refs/heads/company-runtime:refs/remotes/origin/company-runtime'],check=True)
+                  subprocess.run(['python3','-m','pip','install','--disable-pip-version-check','--quiet','numpy==2.3.5','pillow==12.3.0','trimesh==4.11.1','scipy==1.16.3'],check=True)
+                  prepared=True
               args=['--target',universe,place]+(['--resume'] if resume else [])
               check=subprocess.run(['python3','tools/devloop/register_asset.py',str(root),'--refined-private-check',str(p),*args],capture_output=True,text=True,timeout=180)
               if check.returncode or 'MODEL_REFINEMENT_PRIVATE_PREFLIGHT=PASS' not in check.stdout:
