@@ -2444,14 +2444,17 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					local fallback = OUTFIT_PRIMARY_MATERIALS[assetName]
 					-- [재질 원본 존중] 일치도가 높은 원본 재단 색상만 정확하게 대응시킨다.
 					-- 애매한 수입 모델까지 대표색 하나로 덮지 않아 소매·안감·단추를 보존한다.
-					if bestError < 0.0064 then
-						part.Material = bestMaterial
-					elseif fallback and (defaultImportGray or (color.R > 0.80 and color.G > 0.80 and color.B > 0.80
-						and math.max(color.R, color.G, color.B) - math.min(color.R, color.G, color.B) < 0.09)) then
-						-- [수입기 무채색 복구] 미지의 회백색 기본 재질만 승인 GLB 주색으로 되돌린다.
-						-- 실제 색차가 큰 원본 소매·안감·단추 및 PBR 텍스처는 보호한다.
-						part.Material = fallback[2]
-						part.Color = fallback[1]
+					-- 이미 지정된 천·가죽·금속 등은 색상 유사도만으로 재분류하지 않는다.
+					if part.Material == Enum.Material.Plastic or part.Material == Enum.Material.SmoothPlastic then
+						if bestError < 0.0064 then
+							part.Material = bestMaterial
+						elseif fallback and (defaultImportGray or (color.R > 0.80 and color.G > 0.80 and color.B > 0.80
+							and math.max(color.R, color.G, color.B) - math.min(color.R, color.G, color.B) < 0.09)) then
+							-- [수입기 무채색 복구] 미지의 회백색 기본 재질만 승인 GLB 주색으로 되돌린다.
+							-- 실제 색차가 큰 원본 소매·안감·단추 및 PBR 텍스처는 보호한다.
+							part.Material = fallback[2]
+							part.Color = fallback[1]
+						end
 					end
 					-- [무텍스처 직물 복원] 원본 GLB의 천 계열만 Fabric으로, 금속·피혁은 구분해 남긴다.
 					-- 아머의 천 안감과 단추를 뒤섞지 않고 기존 모델을 그대로 사용한다.
