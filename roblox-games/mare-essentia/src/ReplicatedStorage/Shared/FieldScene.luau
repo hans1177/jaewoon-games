@@ -186,6 +186,8 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 			continue
 		end
 		local held = tpl:Clone()
+		held:SetAttribute("RegisteredWeaponAssetId", registeredId)
+		held:SetAttribute("RegisteredWeaponKey", modelName)
 		held.Name = if item.shield then "FieldShield" elseif weapon.id == "sword" then "FieldSword" else "FieldWeapon"
 		local count = 0
 		for _, bp in held:GetDescendants() do
@@ -320,7 +322,51 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 		-- 몸통의 수평 전방을 기준으로 활의 긴 축을 수직, 석궁의 총몸을 전방으로 맞춘다.
 		local bowHold = weapon.family == "bow" and not item.shield and not item.throwable
 		local crossbowHold = weapon.motion == "CROSSBOW" and not item.shield and not item.throwable
-		if bowHold or crossbowHold then
+		-- Presentation only. Exact IDs pin source orientation so a future replacement
+		-- falls back to its own grip marker or the existing placement.
+		local visualGripProfiles = {
+			[94183321788602] = {"Y", -0.39, 0}, -- sword
+			[72682351156120] = {"Y", -0.42, 0}, -- cutlass
+			[131409452631533] = {"Y", -0.34, 0}, -- dagger
+			[98119058401242] = {"Y", -0.33, 0}, -- axe
+			[125409232375994] = {"Y", -0.31, 0}, -- double axe
+			[114910370681170] = {"Y", -0.36, 0}, -- hammer
+			[83690982555479] = {"X", -0.36, 0}, -- mace
+			[105667855022451] = {"Y", -0.11, 0}, -- spear
+			[112122395777633] = {"Y", 0, 0}, -- bow
+			[91262394695157] = {"Z", 0.24, -0.17}, -- crossbow
+			[135534350055137] = {"Y", -0.25, -0.20}, -- musket
+			[101278683482636] = {"X", -0.32, -0.17}, -- pistol
+			[74536816061710] = {"X", -0.35, -0.31}, -- sea pistol
+			[107536521206468] = {"Y", -0.12, 0}, -- fantasy bomb prop
+		}
+		local gripMarker = held:FindFirstChild("WeaponGrip", true) or held:FindFirstChild("GripAttachment", true)
+		local preciseGrip = false
+		local socket = hand:FindFirstChild(if hand == leftHand then "LeftGripAttachment" else "RightGripAttachment")
+		local handGrip = if socket and socket:IsA("Attachment") then socket.WorldCFrame else hand.CFrame
+		if not item.shield and gripMarker and gripMarker:IsA("Attachment") then
+			held:PivotTo(handGrip * gripMarker.WorldCFrame:ToObjectSpace(held:GetPivot()))
+			preciseGrip = true
+		elseif not item.shield and not bowHold and not crossbowHold then
+			local profile = visualGripProfiles[registeredId]
+			if profile then
+				local axis = profile[1]
+				local along, y = profile[2], profile[3]
+				local localGrip = if axis == "X" then Vector3.new(ext.X * along, ext.Y * y, 0)
+					elseif axis == "Z" then Vector3.new(0, ext.Y * y, ext.Z * along)
+					else Vector3.new(0, ext.Y * along, 0)
+				local sourceAxis = if axis == "X" then bb.RightVector elseif axis == "Z" then bb.LookVector else bb.UpVector
+				local forward = hand.CFrame.LookVector
+				local turn = if item.throwable then CFrame.identity else CFrame.fromRotationBetweenVectors(sourceAxis, forward)
+				local gripPosition = bb:PointToWorldSpace(localGrip)
+				held:PivotTo(CFrame.new(handGrip.Position) * turn * CFrame.new(-gripPosition) * held:GetPivot())
+				preciseGrip = true
+			end
+		end
+		held:SetAttribute("WeaponGripVisual", if preciseGrip then "mesh_grip" elseif bowHold or crossbowHold then "bow_pose" else "existing_alignment")
+		if preciseGrip then
+			-- The published mesh is already aligned at the palm.
+		elseif bowHold or crossbowHold then
 			local forward = character:GetPivot().LookVector
 			forward = Vector3.new(forward.X, 0, forward.Z)
 			forward = if forward.Magnitude > 0.1 then forward.Unit else Vector3.new(0, 0, -1)
@@ -339,10 +385,17 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 			if facingPlane.Magnitude > 0.1 then
 				rotation = CFrame.fromRotationBetweenVectors(facingPlane.Unit, wanted) * rotation
 			end
-			local placedAt = hand.Position + forward * (if bowHold then 0.30 else math.max(ext.X, ext.Y, ext.Z) * 0.25)
-				+ Vector3.new(0, if bowHold then 0.02 else 0.16, 0)
-			local alignedBB = CFrame.new(placedAt) * rotation * bb.Rotation
-			held:PivotTo(alignedBB * bb:ToObjectSpace(held:GetPivot()))
+			local profile = visualGripProfiles[registeredId]
+			if profile then
+				local gripPoint = if bowHold then bb.Position
+					else bb:PointToWorldSpace(Vector3.new(0, ext.Y * profile[3], ext.Z * profile[2]))
+				held:PivotTo(CFrame.new(handGrip.Position) * rotation * CFrame.new(-gripPoint) * held:GetPivot())
+			else
+				local placedAt = hand.Position + forward * (if bowHold then 0.30 else math.max(ext.X, ext.Y, ext.Z) * 0.25)
+					+ Vector3.new(0, if bowHold then 0.02 else 0.16, 0)
+				local alignedBB = CFrame.new(placedAt) * rotation * bb.Rotation
+				held:PivotTo(alignedBB * bb:ToObjectSpace(held:GetPivot()))
+			end
 		else
 			-- 검·도끼·방패·총기의 승인 모델 장착 축과 기존 손맛은 그대로 유지한다.
 			local ax = if item.shield then (if ext.X <= ext.Y and ext.X <= ext.Z then bb.RightVector
@@ -3694,7 +3747,7 @@ function FieldScene.start(opts)
 		and (workspace.CurrentCamera.ViewportSize.X < 520
 			or workspace.CurrentCamera.ViewportSize.X <= workspace.CurrentCamera.ViewportSize.Y)
 	-- [모바일/PC] 카메라 거리 3단계. 각 모드 안에서는 핀치·마우스 휠로 자유롭게 확대한다.
-	local cameraBtn = btn(gui, "시야: 기본", Color3.fromRGB(56, 78, 96), UDim2.fromOffset(88, 44),
+	local cameraBtn = btn(gui, "시야: 기본", Color3.fromRGB(25, 43, 56), UDim2.fromOffset(88, 44),
 		UDim2.new(1, -12, 0, 12), Vector2.new(1, 0))
 	cameraBtn.Name = "FieldCameraMode"
 	cameraBtn.TextSize = 12
@@ -3721,11 +3774,17 @@ function FieldScene.start(opts)
 	local titleCorner = Instance.new("UICorner")
 	titleCorner.CornerRadius = UDim.new(0, 6)
 	titleCorner.Parent = title
-	title.AnchorPoint = if compactTouch then Vector2.zero else Vector2.new(0.5, 0)
-	title.Position = if compactTouch then UDim2.fromOffset(109, 12) else UDim2.new(0.5, 0, 0, 18)
+	title.AnchorPoint = if visualMobile then Vector2.zero else Vector2.new(0.5, 0)
+	title.Position = if visualMobile then UDim2.fromOffset(109, if compactTouch then 12 else 7) else UDim2.new(0.5, 0, 0, 18)
 	title.Size = UDim2.fromOffset(if compactTouch then math.min(112, math.max(72, workspace.CurrentCamera.ViewportSize.X - 232)) else 320, if compactTouch then 40 else 24) -- [좁은 세로] 시야 버튼과 제목 분리
-	title.TextWrapped = compactTouch
-	if compactTouch then title.TextSize = 11 end
+	-- 가로 화면 상단: 철수와 시야·미니맵 사이만 제목에 사용한다.
+	if visualMobile and not compactTouch then
+		local viewport = workspace.CurrentCamera.ViewportSize
+		local mapReserve = if viewport.Y < 380 then 108 + (if viewport.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal) else 108
+		title.Size = UDim2.fromOffset(math.min(380, math.max(100, viewport.X - 109 - mapReserve - 8)), 32)
+	end
+	title.TextWrapped = visualMobile
+	if compactTouch then title.TextSize = 11 elseif visualMobile then title.TextSize = 13 end
 
 	local hpBack = Instance.new("Frame")
 	hpBack.AnchorPoint = Vector2.new(0.5, 0)
@@ -3758,7 +3817,7 @@ function FieldScene.start(opts)
 	local heroPanel = Instance.new("Frame")
 	heroPanel.Name = "FieldHeroStatus"
 	heroPanel.Size = UDim2.fromOffset(202, 82)
-	heroPanel.Position = UDim2.fromOffset(MobileUI.BattleEdge, 74)
+	heroPanel.Position = UDim2.fromOffset(MobileUI.BattleEdge, if visualMobile and not compactTouch then 61 else 74)
 	heroPanel.BackgroundColor3 = Color3.fromRGB(23, 32, 47)
 	heroPanel.BackgroundTransparency = 0.12
 	heroPanel.BorderSizePixel = 0
@@ -3894,9 +3953,9 @@ function FieldScene.start(opts)
 	-- [상호작용 안내] 평소 전투 HUD 배치는 유지하고 긴 유적 조사 기록만 별도 영역에 펼친다.
 	local note = label(gui, "", 14, Color3.fromRGB(255, 220, 160))
 	note.Name = "FieldInteractionNote"
-	note.AnchorPoint = if compactTouch then Vector2.zero else Vector2.new(0.5, 0)
-	note.Position = if compactTouch then UDim2.fromOffset(12, 260) else UDim2.new(0.5, 0, 0, 46)
-	note.Size = UDim2.fromOffset(if compactTouch then 206 else 320, 22)
+	note.AnchorPoint = if visualMobile then Vector2.zero else Vector2.new(0.5, 0)
+	note.Position = if compactTouch then UDim2.fromOffset(12, 260) elseif visualMobile then UDim2.fromOffset(109, 46) else UDim2.new(0.5, 0, 0, 46)
+	note.Size = UDim2.fromOffset(if compactTouch then 206 elseif visualMobile then title.Size.X.Offset else 320, 22)
 	note.BackgroundColor3 = Color3.fromRGB(19, 29, 40)
 	note.TextStrokeTransparency = 0.16
 	note.ZIndex = 9
@@ -3930,16 +3989,16 @@ function FieldScene.start(opts)
 		local weatherHud = if visualMobile and not compactTouch then gui:FindFirstChild("FieldWeatherClock") else nil
 		if questHud then questHud.Visible = not expanded end
 		if weatherHud then weatherHud.Visible = not expanded end
-		note.AnchorPoint = if compactTouch or (expanded and visualMobile) then Vector2.zero else Vector2.new(0.5, 0)
+		note.AnchorPoint = if visualMobile then Vector2.zero else Vector2.new(0.5, 0)
 		note.Position = if expanded then
 			(if compactTouch then UDim2.fromOffset(12, 398)
 				elseif narrowLandscape then UDim2.fromOffset(226, screen.Y - 108)
 				elseif visualMobile then UDim2.fromOffset(226, 210)
 				else UDim2.new(0.5, 0, 0, 190))
-			elseif compactTouch then UDim2.fromOffset(12, 260) else UDim2.new(0.5, 0, 0, 46)
+			elseif compactTouch then UDim2.fromOffset(12, 260) elseif visualMobile then UDim2.fromOffset(109, 46) else UDim2.new(0.5, 0, 0, 46)
 		note.Size = if expanded then UDim2.fromOffset(if compactTouch then 206 elseif narrowLandscape then math.min(244, screen.X - 404) elseif visualMobile then 244 else 256, 64)
-			else UDim2.fromOffset(if compactTouch then 206 else 320, 22)
-		note.TextWrapped = expanded
+			else UDim2.fromOffset(if compactTouch then 206 elseif visualMobile then title.Size.X.Offset else 320, 22)
+		note.TextWrapped = expanded or visualMobile
 		note.TextYAlignment = Enum.TextYAlignment.Center
 		note.TextSize = if expanded and narrowLandscape then 12 else 14
 		note.BackgroundTransparency = if expanded then 0.2 else 1
@@ -4090,34 +4149,85 @@ function FieldScene.start(opts)
 		limit.MaxSize = Vector2.new(480, 254)
 	end
 	completePopup.BackgroundColor3 = Color3.fromRGB(27, 39, 55)
-	completePopup.BackgroundTransparency = 0.05
+	completePopup.BackgroundTransparency = 0
+	completePopup.Active = true
 	completePopup.BorderSizePixel = 0
 	completePopup.ZIndex = 22
 	completePopup.Visible = false
 	completePopup.Parent = gui
 	do -- [Luau 지역변수 한도] 탐험 완료창 장식 지역화
 		local popupCorner = Instance.new("UICorner")
-		popupCorner.CornerRadius = UDim.new(0, 15)
+		popupCorner.CornerRadius = UDim.new(0, 8)
 		popupCorner.Parent = completePopup
 		local popupStroke = Instance.new("UIStroke")
 		popupStroke.Color = Color3.fromRGB(239, 202, 115)
 		popupStroke.Thickness = 2.2
 		popupStroke.Parent = completePopup
+		local rewardArt = AssetIds["CardArt/ui_frame_card"] -- original harbor reward art
+		if rewardArt then
+			local panelArt = Instance.new("ImageLabel")
+			panelArt.Name = "FieldExistingRewardFrame"
+			panelArt.BackgroundTransparency = 1
+			panelArt.Image = "rbxassetid://" .. tostring(rewardArt)
+			panelArt.ScaleType = Enum.ScaleType.Slice
+			panelArt.SliceCenter = Rect.new(62, 62, 194, 194)
+			panelArt.SliceScale = 0.52
+			panelArt.Size = UDim2.fromScale(1, 1)
+			panelArt.ZIndex = 23
+			panelArt.Parent = completePopup
+		end
+		local shield = Instance.new("TextButton")
+		shield.Name = "FieldCompletionBackdrop"
+		shield.Text = ""
+		shield.AutoButtonColor = false
+		shield.Modal = true
+		shield.BackgroundColor3 = Color3.fromRGB(8, 12, 20)
+		shield.BackgroundTransparency = 0.40
+		shield.BorderSizePixel = 0
+		shield.Size = UDim2.fromScale(1, 1)
+		shield.ZIndex = 21
+		shield.Visible = false
+		shield.Parent = gui
+		local previous: { [GuiObject]: boolean } = {}
+		completePopup:GetPropertyChangedSignal("Visible"):Connect(function()
+			shield.Visible = completePopup.Visible
+			if completePopup.Visible then
+				for _, child in gui:GetChildren() do
+					if child ~= shield and child ~= completePopup and child:IsA("GuiObject") and child.Visible then
+						previous[child] = true
+						child.Visible = false
+					end
+				end
+			else
+				for child in previous do if child.Parent == gui then child.Visible = true end end
+				table.clear(previous)
+			end
+		end)
 	end
 	local popupTitle = label(completePopup, "탐험 조사 완료!", 24, Color3.fromRGB(255, 231, 157))
 	popupTitle.Name = "FieldCompletionTitle"
 	popupTitle.Size = UDim2.new(1, -24, 0, 34)
 	popupTitle.Position = UDim2.fromOffset(12, 18)
 	popupTitle.ZIndex = 24
+	if AssetIds["CardArt/ui_frame_card"] then
+		popupTitle.TextColor3 = Color3.fromRGB(72, 43, 21)
+		popupTitle.TextStrokeTransparency = 1
+	end
 	local popupSummary = label(completePopup, "현장 기록 수집 완료 · 보상은 귀환 후 확정", 19, Color3.fromRGB(222, 235, 246))
 	popupSummary.Size = UDim2.new(1, -20, 0, 90)
 	popupSummary.Position = UDim2.fromOffset(10, 60)
 	popupSummary.TextWrapped = true
 	popupSummary.ZIndex = 24
+	if AssetIds["CardArt/ui_frame_card"] then
+		popupSummary.TextColor3 = Color3.fromRGB(67, 45, 31)
+		popupSummary.TextStrokeTransparency = 1
+	end
 	local completeBtn = btn(completePopup, "항구로 귀환", Color3.fromRGB(146, 115, 52), UDim2.fromOffset(172, 45),
 		UDim2.new(0.5, 0, 1, -10), Vector2.new(0.5, 1))
 	completeBtn.Name = "FieldComplete"
 	completeBtn.ZIndex = 25
+	completeBtn.TextYAlignment = Enum.TextYAlignment.Center
+	completeBtn.TextStrokeTransparency = 1
 	completeBtn.Visible = false
 	completeBtn.TextSize = 22
 	local completeReopen = btn(gui, "조사 완료", Color3.fromRGB(137, 111, 59), UDim2.fromOffset(if compactTouch then 90 else 98, 38), -- [좁은 세로] 영웅 상태창과 이격
@@ -4132,6 +4242,8 @@ function FieldScene.start(opts)
 		UDim2.new(0.5, 0, 0, 150), Vector2.new(0.5, 0))
 	continueBtn.Name = "FieldContinue"
 	continueBtn.ZIndex = 25
+	continueBtn.TextYAlignment = Enum.TextYAlignment.Center
+	continueBtn.TextStrokeTransparency = 1
 	continueBtn.TextSize = 18
 	continueBtn.Activated:Connect(function() completePopup.Visible = false end)
 	local function showCompletion()
@@ -4188,6 +4300,8 @@ function FieldScene.start(opts)
 				route.Name = "FieldLinkedMap_" .. link.id
 				route:SetAttribute("FieldLinkedSiteId", link.id)
 				route.ZIndex = 25
+				route.TextYAlignment = Enum.TextYAlignment.Center
+				route.TextStrokeTransparency = 1
 				route.TextSize = 17
 				route.TextWrapped = true
 				route.Activated:Connect(function()
@@ -4226,6 +4340,10 @@ function FieldScene.start(opts)
 	-- [퀘스트 HUD] 주인공과 동료의 왼쪽 상태열을 비워 둔다.
 	questHint.Position = if compactTouch then UDim2.fromOffset(12, 286) else UDim2.fromOffset(226, 210)
 	questHint.Size = UDim2.fromOffset(if compactTouch then 206 elseif visualMobile then 212 else 230, 42)
+	if visualMobile and not compactTouch and workspace.CurrentCamera.ViewportSize.Y >= 380 then
+		questHint.Position = UDim2.fromOffset(12, 190)
+		questHint.Size = UDim2.fromOffset(160, 38)
+	end
 	questHint.TextWrapped = true
 	questHint.TextXAlignment = Enum.TextXAlignment.Left
 	if targetCard then
@@ -5251,6 +5369,11 @@ function FieldScene.start(opts)
 		-- [기후 HUD] 퀘스트 바로 아래에 배치한다.
 		timeLabel.Position = if compactTouch then UDim2.fromOffset(12, 332) else UDim2.fromOffset(226, 256)
 		timeLabel.Size = UDim2.fromOffset(if compactTouch then 206 elseif visualMobile then 252 else 300, 26)
+		if visualMobile and not compactTouch and workspace.CurrentCamera.ViewportSize.Y >= 380 then
+			timeLabel.Position = UDim2.fromOffset(12, 230)
+			timeLabel.Size = UDim2.fromOffset(160, 28)
+			timeLabel.TextWrapped = true
+		end
 		timeLabel.TextSize = 12
 		timeLabel.TextXAlignment = Enum.TextXAlignment.Left
 		-- 투명 발사대는 눈·빗방울의 발원점일 뿐, 동물·장식용 기본 파츠를 생성하지 않는다.
@@ -5400,19 +5523,21 @@ function FieldScene.start(opts)
 			-- 기존 태양·날씨 흐름은 유지하고 낮으로 갈수록 보조광을 부드럽게 제거한다.
 			local nightFill = 1 - math.clamp(sun / 0.35, 0, 1)
 			if lightSave.ActorNightFill then
-				lightSave.ActorNightFill.Brightness = nightFill * (if weather == "소나기" then 0.90 else 1.08)
+				lightSave.ActorNightFill.Brightness = nightFill * (if weather == "소나기" then 1.05 elseif snowy then 1.32 else 1.20)
 			end
 			-- 초기 조명과 같은 설원 광량을 유지하고 야간 인물 보조광은 건드리지 않는다.
-			lighting.Brightness = (0.52 + (if biome.mat == Enum.Material.Snow then 1.28 else 1.58) * sun + 0.28 * nightFill) * (if weather == "소나기" then 0.78 else 1)
+			lighting.Brightness = (0.52 + (if biome.mat == Enum.Material.Snow then 1.28 else 1.58) * sun + (if snowy then 0.42 else 0.32) * nightFill) * (if weather == "소나기" then 0.78 else 1)
 			lighting.FogEnd = math.max(105, biome.fogEnd * damp)
 			lighting.FogStart = math.min(120, lighting.FogEnd * 0.35)
 			if lightSave.FieldClouds and lightSave.FieldClouds.Parent then
 				local cover = if weather == "소나기" then 0.84 elseif weather == "비" or weather == "눈" then 0.72
 					elseif weather == "흐림" then 0.60 elseif weather == "옅은 안개" then 0.44
 					elseif arid then 0.10 elseif tropical then 0.32 elseif northern then 0.28 else 0.18
-				lightSave.FieldClouds.Cover = cover
-				lightSave.FieldClouds.Density = if weather == "소나기" then 0.78 elseif weather == "비" or weather == "눈" then 0.62 else 0.36
-				lightSave.FieldClouds.Color = biome.fog:Lerp(Color3.fromRGB(235, 241, 248), if sun < 0.3 then 0.35 else 0.76)
+				-- 녹화 06:15~09:15: 밤의 짙은 구름이 검은 얼룩으로 지평선을 덮지 않도록 완만하게 보정한다.
+				local cloudDensity = if weather == "소나기" then 0.78 elseif weather == "비" or weather == "눈" then 0.62 else 0.36
+				lightSave.FieldClouds.Cover = cover * (1 - nightFill * (if weather == "소나기" then 0.08 else 0.18))
+				lightSave.FieldClouds.Density = cloudDensity * (1 - nightFill * (if weather == "소나기" then 0.18 else 0.38))
+				lightSave.FieldClouds.Color = biome.fog:Lerp(Color3.fromRGB(235, 241, 248), 0.76 - nightFill * 0.14)
 			end
 			lighting.FogColor = biome.fog:Lerp(Color3.fromRGB(60, 78, 111), (1 - sun) * 0.55)
 			-- [기존 날씨 틱 통합] 새 갱신 루프 없이 새벽·밤·비·해무의 대기 밀도만 조정한다.
@@ -5430,15 +5555,15 @@ function FieldScene.start(opts)
 					else (0.3 + 0.35 * Pose.visualScale())
 			end
 			lighting.Ambient = biome.fog:Lerp(Color3.fromRGB(83, 103, 132), if sun < 0.5 then 0.77 elseif biome.mat == Enum.Material.Snow then 0.71 else 0.54)
-				:Lerp(Color3.fromRGB(145, 151, 166), nightFill * 0.55)
+				:Lerp(Color3.fromRGB(155, 160, 172), nightFill * (if snowy then 0.72 else 0.60))
 			lighting.OutdoorAmbient = biome.fog:Lerp(Color3.fromRGB(112, 127, 151), if sun < 0.5 then 0.69 elseif biome.mat == Enum.Material.Snow then 0.65 else 0.45)
-				:Lerp(Color3.fromRGB(162, 171, 190), nightFill * 0.48)
+				:Lerp(Color3.fromRGB(170, 178, 194), nightFill * (if snowy then 0.66 else 0.54))
 			if weather == "소나기" and now >= flashNext then
 				flashUntil = now + 0.18
 				flashNext = now + climateRng:NextNumber(14, 28)
 			end
 			lighting.ColorShift_Top = if now < flashUntil then Color3.fromRGB(215, 230, 255)
-				elseif sun < 0.20 then Color3.fromRGB(131, 145, 180)
+				elseif sun < 0.20 then Color3.fromRGB(158, 169, 195)
 				elseif phase == "새벽" or phase == "황혼" then Color3.fromRGB(255, 182, 131)
 				else lightSave.ColorShiftTop
 			precip.Rate = if weather == "눈" then (31 * Pose.visualScale())
@@ -6162,7 +6287,7 @@ function FieldScene.start(opts)
 	local retreat = btn(gui, "철수", Color3.fromRGB(54, 75, 86), UDim2.fromOffset(88, 42), UDim2.new(0, 12, 0, 12), Vector2.new(0, 0))
 	retreat.Name = "FieldRetreat"
 	retreat.TextSize = 14
-	addIcon(retreat, "Menu/chart_departure")
+	retreat.TextYAlignment = Enum.TextYAlignment.Center -- keep retreat available without the oversized arrow
 	retreat.Activated:Connect(function()
 		finish("retreat")
 	end)
@@ -10930,6 +11055,7 @@ function FieldScene.start(opts)
 	local function bindPress(b: GuiButton, fn: () -> ())
 		local lastAction = -100
 		local function go()
+			if completePopup.Visible then return end
 			local now = os.clock()
 			if now - lastAction < 0.08 then return end
 			lastAction = now
@@ -11000,7 +11126,7 @@ function FieldScene.start(opts)
 			UDim2.fromOffset(if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60,
 				if compactTouch then MobileUI.AuxCompact elseif visualMobile then MobileUI.AuxNormal else 60),
 			if compactTouch then UDim2.new(1, -68, 1, -315)
-				elseif visualMobile then UDim2.new(1, attackBtn.Position.X.Offset - 78, 1, attackBtn.Position.Y.Offset - 78)
+				elseif visualMobile then UDim2.new(1, attackBtn.Position.X.Offset - 150, 1, attackBtn.Position.Y.Offset - 25)
 				else UDim2.new(1, if workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize.Y < 440
 					then -175 else attackBtn.Position.X.Offset - 12, 1, attackBtn.Position.Y.Offset - 182),
 			Vector2.new(0.5, 0.5))
@@ -11150,7 +11276,7 @@ function FieldScene.start(opts)
 			UDim2.fromOffset(if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70,
 				if compactTouch then MobileUI.DodgeCompact elseif visualMobile then MobileUI.DodgeNormal else 70),
 			if compactTouch then UDim2.new(1, -62, 1, -202)
-				elseif visualMobile then UDim2.new(1, attackBtn.Position.X.Offset - 108, 1, attackBtn.Position.Y.Offset - 8)
+				elseif visualMobile then UDim2.new(1, attackBtn.Position.X.Offset - 85, 1, attackBtn.Position.Y.Offset - 76)
 				else UDim2.new(1, attackBtn.Position.X.Offset - 146, 1, attackBtn.Position.Y.Offset - 66),
 			Vector2.new(0.5, 0.5))
 		b.Name = "FieldDodge"
@@ -12680,7 +12806,7 @@ function FieldScene.start(opts)
 		local ultimate = btn(gui, "필살기 0%", Color3.fromRGB(99, 69, 119),
 			UDim2.fromOffset(if visualMobile and not compactTouch then MobileUI.AuxNormal else 76, if visualMobile and not compactTouch then MobileUI.AuxNormal else 44),
 			if compactTouch then UDim2.new(0, 12, 1, -226)
-			elseif visualMobile then UDim2.new(1, attackBtn.Position.X.Offset, 1, attackBtn.Position.Y.Offset - 108)
+			elseif visualMobile then UDim2.new(1, math.min(-38, attackBtn.Position.X.Offset + 20), 1, attackBtn.Position.Y.Offset - 98)
 			else UDim2.new(1, -12, 0, 62),
 			if compactTouch then Vector2.zero elseif visualMobile then Vector2.new(0.5, 0.5) else Vector2.new(1, 0))
 		ultimate.Name = "FieldUltimate"
@@ -12741,7 +12867,7 @@ function FieldScene.start(opts)
 					local row = count - 1
 					local function layout()
 						local top = heroPanel.Position.Y.Offset + heroPanel.AbsoluteSize.Y + MobileUI.Gap
-						local x = heroPanel.Position.X.Offset
+						local x = heroPanel.Position.X.Offset + (if visualMobile then 5 else 0)
 						status.Position = if visualMobile
 							then UDim2.fromOffset(x + row * (MobileUI.CompanionPortraitWidth + MobileUI.Gap), top)
 							else UDim2.fromOffset(x, top + row * MobileUI.CompanionRow)
