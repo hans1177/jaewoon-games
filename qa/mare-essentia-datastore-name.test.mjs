@@ -6493,7 +6493,11 @@ test('카드 획득·묶음·보상 장부에 승인된 동일 원화를 표시�
  const helper=client.split('function H.rewardCardImage(card)')[1].split('function H.showCardGain')[0];
  assert.match(helper,/require\(Shared:WaitForChild\("CardArt"\)\).Art\[cardId\]/);
  assert.match(helper,/if approved then return approved.image end/);
- assert.match(helper,/if string.match\(cardId, "\^eu_%d%d\$"\) then return "" end[\s\S]*if type\(card.image\)/);
+ assert.match(helper,/if string.match\(cardId, "\^eu_%d%d\$"\) then return "" end[\s\S]*AssetIds\["CardArt\/" \.\. cardId\][\s\S]*if card\.gainType ~= "combat" and type\(card.image\)/);
+ assert.doesNotMatch(helper,/AssetIds\[card\.stageArt\]/);
+ assert.match(helper,/CardTheme"\)\)\.regionFrames/);
+ assert.match(client,/H\.applyRewardCardFrame\(frame, card, 9\)/);
+ assert.match(client,/H\.applyRewardCardFrame\(f, card, 13\)/);
  assert.match(client,/local artImage = H.rewardCardImage\(card\)/);
  assert.match(client,/local function cardImage\(card\)\s+return H.rewardCardImage\(card\)/);
  assert.match(client,/if i == 2 then\s+artImage = H.rewardCardImage\(item\[2\]\)/);
