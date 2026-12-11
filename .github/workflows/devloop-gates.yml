@@ -182,7 +182,7 @@ jobs:
                   if source.count(marker) != 1:
                       raise ValueError('ambiguous QA step')
                   left, right = source.split(marker)
-                  condition = re.match(r"        if: steps\.qa_scope\.outputs\.mode != '(?:scene|art_docs|map_ui|asset_metadata)'(?: && steps\.qa_scope\.outputs\.mode != '(?:scene|art_docs|map_ui|asset_metadata)')*\n", right)
+                  condition = re.match(r"        if: steps\.qa_scope\.outputs\.mode != '(?:scene|art_docs|map_ui|asset_metadata|rig_only)'(?: && steps\.qa_scope\.outputs\.mode != '(?:scene|art_docs|map_ui|asset_metadata|rig_only)')*\n", right)
                   if condition:
                       right = right[condition.end():]
                   # The exact card-only port shortcut is a test-scope guard, not a ship task change.
@@ -541,7 +541,7 @@ jobs:
       # [무기·방패] 기존 비교 렌더러로 실물 후보와 원본을 촬영한다. 등록·활성 교체는 하지 않는다.
       - name: Compare existing relic and London palace candidates
         id: relic_visual
-        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.relic_review == true)
+        if: (github.event_name == 'pull_request' && steps.qa_scope.outputs.mode != 'rig_only') || (github.event_name == 'workflow_dispatch' && inputs.relic_review == true)
         shell: bash
         run: |
           set -euo pipefail
@@ -724,7 +724,7 @@ jobs:
       # 기존 제작 실물에서 사진 증빙만 생성. 등록·활성 게임 연결·시각 승인 금지.
       - name: Resolve exact refit review artifact
         id: review_source
-        if: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.ship_change.outputs.qa_only != 'true') || github.event_name == 'workflow_dispatch' }}
+        if: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.ship_change.outputs.qa_only != 'true' && steps.qa_scope.outputs.mode != 'rig_only') || github.event_name == 'workflow_dispatch' }}
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_RUN: ${{ inputs.refit_review_run }}
