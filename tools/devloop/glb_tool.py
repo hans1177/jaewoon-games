@@ -2081,8 +2081,10 @@ def rig(src, out, game, skeleton):
             source_clip=retarget.get("clip")
             mapping=retarget.get("mapping")
             automatic=retarget.get("autoMap",mapping is None)
-            if type(automatic) is not bool or (automatic and mapping is not None):
-                raise ValueError("자동 대응과 수동 대응표 동시 지정 금지")
+            adapt_branches=retarget.get("adaptBranches",False)
+            if (type(automatic) is not bool or type(adapt_branches) is not bool
+                    or (automatic and mapping is not None) or (adapt_branches and not automatic)):
+                raise ValueError("자동 대응·분기 적응과 수동 대응표 동시 지정 금지")
             speed=float(retarget.get("speed",1.))
             if (not isinstance(source,str) or not source or not isinstance(source_clip,str)
                     or (not automatic and (not isinstance(mapping,dict) or not 1<=len(mapping)<=49
@@ -2261,10 +2263,23 @@ def rig(src, out, game, skeleton):
                         return result
                     def branch_signature(i, children):
                         return tuple(sorted(branch_signature(ch[-1],children) for ch in chains(i,children)))
-                    if branch_signature(root,sc_children)!=branch_signature(0,tc_children):
+                    different_branches=branch_signature(root,sc_children)!=branch_signature(0,tc_children)
+                    if different_branches and not adapt_branches:
                         raise ValueError("자동 대응 분기 구조 불일치")
                     animated={ch.get("target",{}).get("node") for ch in da.get("channels",[])
                               if ch.get("target",{}).get("path")=="rotation"}
+                    # 분기 적응은 원본의 모든 비루트 회전 채널 보존이 조건.
+                    # 원본의 정적인 말단 및 대상의 여분 사지는 강제로 대응하지 않는다.
+                    required=set(animated & joint_set)-{root}
+                    for sj in list(required):
+                        cursor=sj
+                        while cursor!=root:
+                            required.add(cursor)
+                            cursor=source_parent[cursor]
+                    matched_source=set()
+                    matched_target=set()
+                    span_s=max(float(np.linalg.norm(sworld[i]-sworld[root])) for i in joint_ids)
+                    span_t=max(float(np.linalg.norm(points[i]-points[0])) for i in range(len(names)))
                     mapping={}
                     evidence=[]
                     covered=set()
@@ -2277,26 +2292,67 @@ def rig(src, out, game, skeleton):
                         ti,si=pending.pop(0)
                         target_chains=chains(ti,tc_children)
                         remaining=chains(si,sc_children)
-                        for tc in target_chains:
-                            tv=points[tc[-1]]-points[ti]
-                            tl=float(np.linalg.norm(tv))
-                            candidates=[]
-                            for sc0 in remaining:
-                                if branch_signature(tc[-1],tc_children)!=branch_signature(sc0[-1],sc_children):
+                        chain_pairs=[]
+                        if different_branches:
+                            # 원본 활성 사슬을 기준으로 대응 후보를 만든 뒤 상호 유일성을 확인.
+                            # 여분 사지 때문에 전체 뼈 길이 합이 달라져도 비교가 흔들리지 않도록
+                            # 루트에서 가장 먼 관절 거리로 비율을 정규화한다.
+                            candidates_by_source={}
+                            candidates_by_target={}
+                            for sx,sc0 in enumerate(remaining):
+                                if not any(j in required for j in sc0):
                                     continue
                                 sv=sworld[sc0[-1]]-sworld[si]
                                 sl=float(np.linalg.norm(sv))
-                                if min(tl,sl)<1e-8:
+                                for tx,tc in enumerate(target_chains):
+                                    tv=points[tc[-1]]-points[ti]
+                                    tl=float(np.linalg.norm(tv))
+                                    if min(tl,sl,span_s,span_t)<1e-8:
+                                        continue
+                                    cosine=float(np.clip(tv@sv/(tl*sl),-1,1))
+                                    ratio=(sl/span_s)/(tl/span_t)
+                                    needed_children=sum(any(j in required for j in branch) for branch in chains(sc0[-1],sc_children))
+                                    if needed_children>len(tc_children[tc[-1]]) or cosine<.80 or not .40<=ratio<=2.5:
+                                        continue
+                                    score=cosine-.22*abs(math.log(ratio))
+                                    candidates_by_source.setdefault(sx,[]).append((score,tx,cosine,ratio))
+                                    candidates_by_target.setdefault(tx,[]).append((score,sx))
+                            for sx,sc0 in enumerate(remaining):
+                                if not any(j in required for j in sc0):
                                     continue
-                                cosine=float(np.clip(tv@sv/(tl*sl),-1,1))
-                                ratio=(sl/scale_s)/(tl/scale_t)
-                                if cosine>=.3 and .2<=ratio<=5:
-                                    candidates.append((cosine-.18*abs(math.log(ratio)),sc0,cosine,ratio))
-                            candidates.sort(key=lambda row:row[0],reverse=True)
-                            if not candidates or (len(candidates)>1 and candidates[0][0]-candidates[1][0]<.12):
-                                raise ValueError("자동 대응 사슬 분기 불명확")
-                            score,sc0,cosine,ratio=candidates[0]
-                            remaining.remove(sc0)
+                                options=sorted(candidates_by_source.get(sx,[]),reverse=True)
+                                if not options or (len(options)>1 and options[0][0]-options[1][0]<.15):
+                                    raise ValueError("분기 적응 활성 사슬 대응 불명확")
+                                score,tx,cosine,ratio=options[0]
+                                reverse=sorted(candidates_by_target[tx],reverse=True)
+                                if reverse[0][1]!=sx or (len(reverse)>1 and reverse[0][0]-reverse[1][0]<.15):
+                                    raise ValueError("분기 적응 상호 유일 대응 실패")
+                                chain_pairs.append((target_chains[tx],sc0,cosine,ratio))
+                        else:
+                            for tc in target_chains:
+                                tv=points[tc[-1]]-points[ti]
+                                tl=float(np.linalg.norm(tv))
+                                candidates=[]
+                                for sc0 in remaining:
+                                    if branch_signature(tc[-1],tc_children)!=branch_signature(sc0[-1],sc_children):
+                                        continue
+                                    sv=sworld[sc0[-1]]-sworld[si]
+                                    sl=float(np.linalg.norm(sv))
+                                    if min(tl,sl)<1e-8:
+                                        continue
+                                    cosine=float(np.clip(tv@sv/(tl*sl),-1,1))
+                                    ratio=(sl/scale_s)/(tl/scale_t)
+                                    if cosine>=.3 and .2<=ratio<=5:
+                                        candidates.append((cosine-.18*abs(math.log(ratio)),sc0,cosine,ratio))
+                                candidates.sort(key=lambda row:row[0],reverse=True)
+                                if not candidates or (len(candidates)>1 and candidates[0][0]-candidates[1][0]<.12):
+                                    raise ValueError("자동 대응 사슬 분기 불명확")
+                                score,sc0,cosine,ratio=candidates[0]
+                                remaining.remove(sc0)
+                                chain_pairs.append((tc,sc0,cosine,ratio))
+                        for tc,sc0,cosine,ratio in chain_pairs:
+                            matched_source.update(sc0)
+                            matched_target.update(tc)
                             pending.append((tc[-1],sc0[-1]))
                             sb=intervals(si,sc0,sworld)
                             tb=intervals(ti,tc,points)
@@ -2313,7 +2369,7 @@ def rig(src, out, game, skeleton):
                                     v=points[tj]-points[parents[tj]]
                                     u=u/np.linalg.norm(u); v=v/np.linalg.norm(v)
                                     d=float(np.clip(u@v,-1,1))
-                                    if d<.3:
+                                    if d<(.65 if different_branches else .3):
                                         raise ValueError("자동 대응 사슬 회전축 불일치")
                                     align=np.r_[np.cross(u,v),1+d]
                                     align/=np.linalg.norm(align)
@@ -2330,11 +2386,14 @@ def rig(src, out, game, skeleton):
                                              "directionCosine":cosine,"relativeLengthRatio":ratio})
                     if not mapping or covered!=(animated & joint_set)-{root}:
                         raise ValueError("자동 대응 회전 채널 연결 누락")
-                    automatic_evidence={"method":"BRANCH_CHAIN_ARCLENGTH_MATCH",
+                    automatic_evidence={"method":"ACTIVE_BRANCH_ADAPTATION" if different_branches else "BRANCH_CHAIN_ARCLENGTH_MATCH",
                                         "matchedJoints":1+sum(len(e["targetChain"]) for e in evidence),
                                         "rotationChannels":len(mapping),"pairs":evidence,
                                         "sourceJoints":len(joint_ids),"targetJoints":len(names),
-                                        "semanticRecognition":False}
+                                        "unmappedSourceJoints":[donor_nodes[i]["name"] for i in joint_ids if i!=root and i not in matched_source],
+                                        "unmappedTargetJoints":[names[i] for i in range(1,len(names)) if i not in matched_target],
+                                        "sourceAnimatedRotationCoverage":len(covered),
+                                        "unmappedTargetLocalPose":"REST","semanticRecognition":False}
             used=set()
             end=0.
             entries=[]
