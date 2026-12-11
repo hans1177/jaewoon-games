@@ -1398,7 +1398,10 @@ function NavalBattle.play(opts)
 	gui.Name = "BattleGui"
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = if opts.cardOnly then 56 else 30
-	if opts.cardOnly then gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets end
+	if opts.cardOnly then
+		gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
+		gui.Enabled = false -- 전용 카드판이 준비되는 동안 해전 HUD를 한 프레임도 그리지 않는다.
+	end
 	gui.Parent = player:WaitForChild("PlayerGui")
 	if opts.cardOnly then
 		local backdrop = Instance.new("ScreenGui")
@@ -1773,7 +1776,7 @@ function NavalBattle.play(opts)
 	-- [실전 사거리 나침반] 기존 사거리 원주 조각 재사용: 좌·우 선측포 영역, 회전 탐색광, 장전·포격·명중 펄스.
 	-- 판정값은 원래 cannon.range와 각도 그대로 사용하며 장식용 기본 파츠를 추가하지 않는다.
 	local rangeRing = { segments = {}, radials = {}, angles = {}, volleyUntil = 0, impactUntil = 0, hitUntil = 0, fade = 1 }
-	do
+	if not opts.cardOnly then
 		local count = if MOBILE_VFX then 28 else 40 -- [깨끗한 탐지 원] 모바일 포각 윤곽을 다듬되 고정 파츠만 재사용
 		local segmentLength = 2 * math.pi * cannon.range / count * 0.86
 		for i = 1, count do
@@ -1813,7 +1816,7 @@ function NavalBattle.play(opts)
 		end
 	end
 	local trajDots = {}
-	for i = 1, 14 do
+	for i = 1, (if opts.cardOnly then 0 else 14) do
 		local d = part(folder, Vector3.new(0.8, 0.8, 0.8), CFrame.new(ORIGIN), Color3.fromRGB(255, 255, 255), Enum.Material.Neon, Enum.PartType.Ball)
 		d.Transparency = 1
 		trajDots[i] = d
@@ -5494,8 +5497,10 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			end
 			task.wait(1.8)
 			if finished or not g.Parent then return end
-			TweenService:Create(bg, TweenInfo.new(0.5), { BackgroundTransparency = 1 }):Play()
-			task.wait(0.5)
+			if not opts.cardOnly then
+				TweenService:Create(bg, TweenInfo.new(0.5), { BackgroundTransparency = 1 }):Play()
+				task.wait(0.5)
+			end
 			if finished or not g.Parent then return end
 			cardAiThread = nil
 			g:Destroy()
@@ -7420,6 +7425,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 								result.BorderSizePixel = 0
 								result.Active = true
 								result.Parent = gui
+								gui.Enabled = true
 								local sea = Instance.new("ImageLabel")
 								sea.BackgroundTransparency = 1
 								sea.Size = UDim2.fromScale(1, 1)
