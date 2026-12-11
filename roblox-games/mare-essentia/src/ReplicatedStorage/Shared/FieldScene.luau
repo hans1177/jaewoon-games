@@ -7589,14 +7589,13 @@ function FieldScene.start(opts)
 			end)
 		end
 	end
-	local function popDamage(model: Model, dmg: number, crit: boolean)
+	local function popDamage(model: Model, dmg: number, crit: boolean, healing: boolean?)
 		local root = model:FindFirstChild("HumanoidRootPart")
-		if not root then
-			return
-		end
+		if not root or dmg <= 0 then return end
 		local bb = Instance.new("BillboardGui")
-		bb.Size = UDim2.fromOffset(90, 40)
+		bb.Size = UDim2.fromOffset(if visualMobile then 62 else 76, if visualMobile then 26 else 32)
 		bb.StudsOffset = Vector3.new(0, 5, 0)
+		bb.MaxDistance = if visualMobile then 60 else 85
 		bb.AlwaysOnTop = true
 		bb.Adornee = root
 		local l = Instance.new("TextLabel")
@@ -7604,20 +7603,20 @@ function FieldScene.start(opts)
 		l.Size = UDim2.fromScale(1, 1)
 		l.Font = Enum.Font.GothamBlack
 		l.TextScaled = true
-		l.Text = tostring(dmg)
-		l.TextColor3 = if crit then Color3.fromRGB(255, 200, 70) else Color3.fromRGB(255, 255, 255)
-		l.TextStrokeTransparency = 0.2
+		l.Text = if healing then "+" .. tostring(dmg) else tostring(dmg)
+		l.TextColor3 = if healing then Color3.fromRGB(132, 222, 163)
+			elseif crit then Color3.fromRGB(255, 200, 70) else Color3.fromRGB(255, 255, 255)
+		l.TextStrokeTransparency = 0.3
 		l.Parent = bb
 		bb.Parent = gui
-		task.spawn(function()
-			for i = 1, 16 do
-				bb.StudsOffset = Vector3.new(0, 5 + i * 0.18, 0)
-				l.TextTransparency = i / 16
-				l.TextStrokeTransparency = 0.2 + 0.8 * i / 16
-				task.wait(0.03)
+		-- 프레임별 대기 루프 대신 엔진 보간을 사용하고 짧게 회수한다.
+		TweenService:Create(bb, TweenInfo.new(0.42), {StudsOffset = Vector3.new(0, 6.4, 0)}):Play()
+		task.delay(0.16, function()
+			if bb.Parent then
+				TweenService:Create(l, TweenInfo.new(0.26), {TextTransparency = 1, TextStrokeTransparency = 1}):Play()
 			end
-			bb:Destroy()
 		end)
+		task.delay(0.43, function() if bb.Parent then bb:Destroy() end end)
 	end
 	-- [녹화 08:00~12:30] 타격 때 적의 실제 재질/복장이 빨간 단색으로 덮이지 않게 한다.
 	local function flashHit(model: Model)
@@ -7667,8 +7666,9 @@ function FieldScene.start(opts)
 		local target = if low then 0.86 + 0.06 * math.sin(os.clock() * 4) else 1
 		hurtStroke.Transparency += (target - hurtStroke.Transparency) * math.min(1, dt * 4)
 		local cam = workspace.CurrentCamera
-		if cam and os.clock() < shakeUntil then
-			local k = (shakeUntil - os.clock()) / 0.25 * shakeAmp
+		if cam and os.clock() < shakeUntil and not game:GetService("GuiService").ReducedMotionEnabled then
+			local k = math.clamp((shakeUntil - os.clock()) / 0.25, 0, 1)
+				* math.min(shakeAmp, if visualMobile then 0.55 else 1.1)
 			cam.CFrame = cam.CFrame * CFrame.new(math.sin(os.clock() * 70) * 0.25 * k, math.sin(os.clock() * 83) * 0.25 * k, 0)
 		end
 		local fill = lightSave.ActorNightFill
@@ -7908,13 +7908,20 @@ function FieldScene.start(opts)
 	flashFrame.Active = false
 	flashFrame.ZIndex = 0
 	flashFrame.Parent = gui
+	do
+		local edge = Instance.new("UIStroke")
+		edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		edge.Thickness = 3
+		edge.Transparency = 1
+		edge.Parent = flashFrame
+	end
 	local function screenFlash(color: Color3, alpha: number)
-		-- 모바일은 무기 궤적·타격음만 표시해 안전 영역 경계의 직사각형 섬광을 없앤다.
+		-- 화면 전체 단색 섬광 대신 PC 화면 경계만 짧게 표시한다.
 		if visualMobile or game:GetService("GuiService").ReducedMotionEnabled then return end
-		flashFrame.BackgroundColor3 = color
-		-- 데스크톱에서도 강한 전면 단색 번쩍임으로 전투 장면을 가리지 않는다.
-		flashFrame.BackgroundTransparency = math.max(alpha, 0.86)
-		TweenService:Create(flashFrame, TweenInfo.new(0.18), { BackgroundTransparency = 1 }):Play()
+		local edge = flashFrame:FindFirstChildOfClass("UIStroke")
+		edge.Color = color
+		edge.Transparency = math.max(alpha, 0.65)
+		TweenService:Create(edge, TweenInfo.new(0.18), { Transparency = 1 }):Play()
 	end
 
 	-- ===== 마력숲식 스킬 연출: 팔다리·칼 궤적(AttachShortTrail), 몸에 오라(Highlight), 공용 파동(CommonVFX.Create) =====
@@ -9066,7 +9073,7 @@ function FieldScene.start(opts)
 				local heal = if e.boss then 30 else 12
 				local previousHp = pl.hp
 				pl.hp = math.min(pl.maxHp, pl.hp + heal)
-				popDamage(e.model, pl.hp - previousHp, false)
+				if player.Character then popDamage(player.Character, pl.hp - previousHp, false, true) end
 				burst(e.root.Position + Vector3.new(0, 2, 0), 10, false)
 				refresh()
 			end
