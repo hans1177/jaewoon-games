@@ -121,12 +121,27 @@ jobs:
                   queued|pending|requested|waiting)
                     if gh run cancel "$id" --repo "$GITHUB_REPOSITORY"; then
                       echo "STUDIO_STALE_QUEUED_CANCEL_REQUESTED=$id"
+                      cancelled_stale="${cancelled_stale:-} $id"
                     else
                       echo "STUDIO_STALE_QUEUED_CANCEL_FAILED=$id"
                     fi ;;
                 esac
               fi
             done <<< "$stale_mare"
+            # Cancellation is asynchronous. Re-read only the stale IDs we actually cancelled.
+            if [ -n "${cancelled_stale:-}" ]; then
+              for attempt in 1 2 3 4 5 6; do
+                settled=true
+                for cancelled_id in $cancelled_stale; do
+                  if ! state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$cancelled_id" --jq '.status') || [ "$state" != completed ]; then
+                    settled=false
+                    break
+                  fi
+                done
+                if [ "$settled" = true ]; then break; fi
+                sleep 4
+              done
+            fi
             active_runs=$(for state in queued pending requested waiting in_progress; do
               gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/devloop-studio.yml/runs?status=$state&per_page=100" --jq '.workflow_runs[]' || exit 1
             done | jq -s '{workflow_runs: unique_by(.id)}')
