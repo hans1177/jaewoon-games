@@ -10798,12 +10798,16 @@ function FieldScene.start(opts)
 				end)
 			end
 			sfx(if theme == "coast" or theme == "swamp" then "sfx_waves" elseif theme == "desert" then "sfx_wind" else "sfx_naval_cannon", 0.7, 1.2)
-			shakeUntil, shakeAmp = os.clock() + 0.3, 1.2
 			local _, h3 = char3()
 			if h3 and ((h3.Position - at) * Vector3.new(1, 0, 1)).Magnitude < 9 then
+				-- [환경 피격] 회피 성공 또는 범위 밖에서는 카메라 충격과 감속을 적용하지 않는다.
+				local hpBefore = pl.hp
 				hurtPlayerBy(10)
-				if not AC.isInvulnerable(pl, os.clock()) and (theme == "glacier" or theme == "swamp" or theme == "jungle") then
-					eliteSlowUntil = math.max(eliteSlowUntil, os.clock() + 2)
+				if pl.hp < hpBefore then
+					shakeUntil, shakeAmp = os.clock() + 0.3, 1.2
+					if not AC.isInvulnerable(pl, os.clock()) and (theme == "glacier" or theme == "swamp" or theme == "jungle") then
+						eliteSlowUntil = math.max(eliteSlowUntil, os.clock() + 2)
+					end
 				end
 			end
 			for _, e in table.clone(enemies) do
@@ -10817,6 +10821,10 @@ function FieldScene.start(opts)
 		task.wait(14)
 		local k = 0
 		while not finished do
+			if workspace:GetAttribute("FieldCombatReady") ~= true then
+				task.wait(0.5)
+				continue
+			end
 			k += 1
 			local theme = folder:GetAttribute("FieldQuestTerrainTheme")
 			if k % 2 == 1 and (theme == "highland" or theme == "mine" or theme == "ruins" or theme == "glacier" or theme == "volcanic") then
