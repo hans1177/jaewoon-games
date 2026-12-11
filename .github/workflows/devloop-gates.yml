@@ -618,7 +618,7 @@ jobs:
           retention-days: 7
           if-no-files-found: error
       - name: Install Luau
-        if: steps.qa_scope.outputs.mode != 'art_docs' && steps.qa_scope.outputs.mode != 'card_original'
+        if: steps.qa_scope.outputs.mode != 'art_docs'
         run: |
           curl -fsSL --retry 3 -o /tmp/luau.zip https://github.com/luau-lang/luau/releases/download/0.739/luau-ubuntu.zip
           mkdir -p /tmp/luau && unzip -q /tmp/luau.zip -d /tmp/luau && chmod +x /tmp/luau/*
