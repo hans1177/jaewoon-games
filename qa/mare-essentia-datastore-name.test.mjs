@@ -424,7 +424,7 @@ test('2·3연타 막타는 무기별 시각 연출만 재생하고 실제 타격
   assert.match(field,/elseif wpn\.ranged then[\s\S]*?pulseAt\("SHAPE_BURST", hrp\.CFrame/);
   assert.match(field,/elseif family == "bow" then[\s\S]*?Color3\.fromRGB\(165, 231, 165\)/);
   assert.match(field,/-- 추가 공격은 R15 무기 자세와 이펙트뿐이다/);
-  assert.match(client,/call\("Explore", \{ siteId = s\.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId \}\)/);
+  assert.match(client,/call\("Explore", \{ siteId = s\.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId \}, if linkedSiteId then nil else s\.name\)/);
   assert.match(discovery,/checkpoint\.stage ~= math\.clamp\(site\.days, 1, 3\)/);
   assert.match(discovery,/state\.stats\.fieldCheckpoint = nil/);
   assert.match(field,/local recorded = not opts\.onCheckpoint or opts\.onCheckpoint\(i, recordCard\)/);
