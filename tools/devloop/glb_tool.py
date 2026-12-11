@@ -1932,6 +1932,134 @@ def rig(src, out, game, skeleton):
                                    "peakGravityBiasDegrees":float(np.rad2deg(np.max(np.abs(gravity_bias)))),
                                    "peakInertiaBiasDegrees":float(np.rad2deg(np.max(np.abs(inertia_bias)))),
                                    "method":"DAMPED_ANGULAR_SPRING","runtimeVerified":False})
+        # 천자락·헤어·끈 등에 재사용하는 위치 기반 관절 사슬 물리.
+        # 실제 정점 천 솔버가 아니라 길이 제약을 가진 3차원 입자 사슬을
+        # 기존 관절 회전 키로 굽는 제작 기능이다.
+        strands=clip.get("strandPhysics",[])
+        if not isinstance(strands,list) or len(strands)>4:
+            raise ValueError("물리 사슬 최대 4개")
+        strand_info=[]
+        reserved=set()
+        for strand in strands:
+            chain=strand.get("chain")
+            gravity=np.asarray(strand.get("gravity",[0.,-1.,0.]),float)
+            wind=np.asarray(strand.get("wind",[0.,0.,0.]),float)
+            damping=float(strand.get("damping",.12))
+            stiffness=float(strand.get("stiffness",.35))
+            limit=float(strand.get("limitDegrees",60))
+            if (not isinstance(chain,list) or not 3<=len(chain)<=12 or len(set(chain))!=len(chain)
+                    or any(n not in names for n in chain) or gravity.shape!=(3,) or wind.shape!=(3,)
+                    or not np.isfinite(gravity).all() or not np.isfinite(wind).all()
+                    or np.linalg.norm(gravity)>4 or np.linalg.norm(wind)>4
+                    or not all(math.isfinite(x) for x in (damping,stiffness,limit))
+                    or not .02<=damping<=.5 or not .05<=stiffness<=.95 or not 5<=limit<=90):
+                raise ValueError("물리 사슬·외력·감쇠 범위 오류")
+            ci=[names.index(n) for n in chain]
+            if any(parents[b]!=a for a,b in zip(ci,ci[1:])) or ci[0]==0:
+                raise ValueError("물리 사슬은 루트 이외의 직계 관절 연결만 지원")
+            cn=[joint_start+i for i in ci]
+            if set(cn)&reserved or set(cn)&occupied:
+                raise ValueError("물리 사슬과 기존 동작 채널 중복")
+            reserved.update(cn)
+            scene=Scene(g)
+            ref=np.asarray([points[i] for i in ci],float)
+            offsets=np.diff(ref,axis=0)
+            lengths=np.linalg.norm(offsets,axis=1)
+            if np.any(lengths<=extent*1e-6):
+                raise ValueError("물리 사슬 길이 오류")
+            baseposes=[scene.sample(anim,float(t)) for t in times]
+            worlds=[scene.world(p) for p in baseposes]
+            anchors=np.asarray([w[cn[0]][:3,3] for w in worlds])
+            rest_rot=np.asarray([w[cn[0]][:3,:3] for w in worlds])
+            targets=np.asarray([anchors[i]+(ref-ref[0])@rest_rot[i].T for i in range(len(times))])
+            particles=targets[0].copy()
+            previous=particles.copy()
+            force=extent*(gravity+wind)
+            looping=clip.get("loop") is True
+            def step_strand(i):
+                nonlocal particles,previous
+                dt=float(times[i]-times[i-1])
+                steps=max(1,math.ceil(dt*120))
+                h=dt/steps
+                for k0 in range(steps):
+                    blend=(k0+1)/steps
+                    goal=targets[i-1]*(1-blend)+targets[i]*blend
+                    old=particles.copy()
+                    particles[1:]+=(particles[1:]-previous[1:])*(1-damping)+force*h*h
+                    particles[1:]+=(goal[1:]-particles[1:])*stiffness*h*6
+                    previous=old
+                    particles[0]=goal[0]
+                    # 순차 투영: 고정 시작점, 길이 유지, 끝 관절까지 전파.
+                    for j0,length in enumerate(lengths):
+                        delta=particles[j0+1]-particles[j0]
+                        norm=float(np.linalg.norm(delta))
+                        if norm<extent*1e-9:
+                            delta=goal[j0+1]-goal[j0]
+                            norm=float(np.linalg.norm(delta))
+                        particles[j0+1]=particles[j0]+delta*(length/norm)
+            if looping:
+                for _ in range(16):
+                    old=particles.copy()
+                    for i in range(1,len(times)):
+                        step_strand(i)
+                    if np.max(np.linalg.norm(particles-old,axis=1))<extent*1e-5:
+                        break
+            samples=[particles.copy()]
+            for i in range(1,len(times)):
+                step_strand(i)
+                samples.append(particles.copy())
+            samples=np.asarray(samples)
+            if not np.isfinite(samples).all():
+                raise ValueError("물리 사슬 적분 실패")
+            closure=float(np.max(np.linalg.norm(samples[-1]-samples[0],axis=1)))
+            if looping and closure>extent*.02:
+                raise ValueError("물리 사슬 반복 수렴 부족")
+            if looping:
+                samples[-1]=samples[0]
+            keys=[[] for _ in cn[:-1]]
+            max_error=0.
+            max_rotation=0.
+            for i,(base,sample) in enumerate(zip(baseposes,samples)):
+                pose={node:dict(prop) for node,prop in base.items()}
+                for k0,node in enumerate(cn[:-1]):
+                    w=scene.world(pose)
+                    parent=joint_start+parents[ci[k0]]
+                    origin=w[node][:3,3]
+                    target=sample[k0+1]-origin
+                    local=w[parent][:3,:3].T@target
+                    norm=np.linalg.norm(local)
+                    u=offsets[k0]/lengths[k0]
+                    v=local/norm if norm>extent*1e-9 else u
+                    cross=np.cross(u,v)
+                    angle=math.acos(float(np.clip(u@v,-1,1)))
+                    nrm=np.linalg.norm(cross)
+                    if nrm<1e-8:
+                        cross=np.cross(u,np.eye(3)[int(np.argmin(np.abs(u)))])
+                        nrm=np.linalg.norm(cross)
+                    angle=min(angle,math.radians(limit))
+                    q=np.r_[cross/nrm*math.sin(angle/2),math.cos(angle/2)]
+                    if keys[k0] and keys[k0][-1]@q<0:
+                        q=-q
+                    keys[k0].append(q)
+                    pose[node]={"rotation":q}
+                    max_rotation=max(max_rotation,angle)
+                w=scene.world(pose)
+                max_error=max(max_error,float(np.max([np.linalg.norm(w[n][:3,3]-p) for n,p in zip(cn,sample)])))
+            for node,values in zip(cn[:-1],keys):
+                vals=np.asarray(values)
+                if looping:
+                    vals[-1]=vals[0] if vals[-2]@vals[0]>=0 else -vals[0]
+                si=len(anim["samplers"])
+                anim["samplers"].append({"input":time_id,"output":g.add_accessor(vals,5126,"VEC4"),"interpolation":"LINEAR"})
+                anim["channels"].append({"sampler":si,"target":{"node":node,"path":"rotation"}})
+                occupied.add(node)
+                if np.min(np.abs(vals@vals[0]))<.999999 and influences[node-joint_start]:
+                    moving+=1
+            strand_info.append({"chain":chain,"method":"POSITION_CONSTRAINED_STRAND",
+                                "maxRotationDegrees":math.degrees(max_rotation),
+                                "maxBakeError":max_error,"loopClosureError":closure,
+                                "maxLengthError":float(np.max(np.abs(np.linalg.norm(np.diff(samples,axis=1),axis=2)-lengths))),
+                                "runtimeVerified":False})
         if not moving:
             raise ValueError("실제 스킨 관절 움직임 없는 모션")
         # 선택형 접촉 역운동학: 사용자 지정 2관절 사슬의 목표 위치에 대한
@@ -2176,7 +2304,7 @@ def rig(src, out, game, skeleton):
             raise ValueError("모션에 실제 메시 변형 없음")
         authored[name] = {"duration": duration, "animation": anim}
         motion_evidence.append({"name": name, "duration": duration, "movingWeightedJoints": moving,
-                                "sequence": segments, "generatedTracks": generated,"secondaryMotion":secondary_info,
+                                "sequence": segments, "generatedTracks": generated,"secondaryMotion":secondary_info,"strandPhysics":strand_info,
                                 "maxVertexDisplacement": max_move, "maxEdgeStretchRatio": max_stretch,
                                 "groundPenetration": max(0., float(lo[1]) - min_y), "contactCorrection": contact_evidence,
                                 "collisionCorrection":collision_info,"surfaceCenter":{"rest":rest_center.tolist(),
