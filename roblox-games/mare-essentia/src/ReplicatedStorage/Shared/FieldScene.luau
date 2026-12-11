@@ -156,7 +156,7 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 	character:SetAttribute("EquippedShieldModel", shieldModel or "")
 	character:SetAttribute("EquippedThrownAsset", thrownAsset or "")
 	character:SetAttribute("WeaponVisualSource", "unarmed")
-	if weapon.family == "fist" and not shieldModel and not thrownAsset then return end
+	if weapon.family == "fist" and not weapon.model and not shieldModel and not thrownAsset then return end
 	local rightHand = character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm")
 	local leftHand = character:FindFirstChild("LeftHand") or character:FindFirstChild("Left Arm")
 	local lib = ReplicatedStorage:FindFirstChild("MareAssets")
@@ -167,7 +167,7 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 		table.insert(items, { modelName = if thrownAsset == "stone" then "rock-small" elseif thrownAsset == "bomb" then "weapon-bomb" else "pot",
 			kind = if thrownAsset == "stone" then "Town" else "Relics", hand = rightHand, shield = false, throwable = true })
 	end
-	if weapon.family ~= "fist" and not (thrownAsset == "bomb" and weapon.family == "explosive") then
+	if (weapon.family ~= "fist" or weapon.model) and not (thrownAsset == "bomb" and weapon.family == "explosive") then
 		table.insert(items, { modelName = weapon.model, hand = if weapon.family == "bow" then leftHand else rightHand, shield = false })
 	end
 	if shieldModel then
@@ -181,6 +181,12 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 		local assetGroup = if assetKind == "Relics" then group else (lib and lib:FindFirstChild(assetKind))
 		local registeredId = modelName and AssetIds[assetKind .. "/" .. modelName]
 		local tpl = registeredId and assetGroup and assetGroup:FindFirstChild(modelName)
+		local conceptName = assetKind == "Relics" and not item.shield and modelName and modelName .. "-concept"
+		local conceptId = conceptName and AssetIds["Relics/" .. conceptName]
+		local concept = conceptId and assetGroup and assetGroup:FindFirstChild(conceptName)
+		if concept and concept:IsA("Model") and concept:FindFirstChildWhichIsA("BasePart", true) then
+			registeredId, tpl = conceptId, concept
+		end
 		if not (hand and hand:IsA("BasePart") and tpl and tpl:IsA("Model")) then
 			complete = false
 			continue
@@ -200,7 +206,7 @@ function FieldScene.equipFieldWeapon(character, weapon, shieldModel, thrownAsset
 				-- 부품을 새로 추가하거나 게임 속성·무기 밸런스를 변경하지 않는다.
 				local preservedPbr = bp:FindFirstChildOfClass("SurfaceAppearance") ~= nil
 				local preservedTexture = bp:IsA("MeshPart") and bp.TextureID ~= ""
-				if not preservedPbr and not preservedTexture then
+				if tpl ~= concept and not preservedPbr and not preservedTexture then
 					local name = string.lower(bp.Name)
 					local handle = name:find("handle", 1, true) or name:find("grip", 1, true)
 						or name:find("hilt", 1, true) or name:find("shaft", 1, true)
@@ -9256,7 +9262,7 @@ function FieldScene.start(opts)
 						local shieldName = character:GetAttribute("EquippedShieldModel")
 						if type(id) == "string" then
 							local weapon = Weapons.get(id)
-							if weapon.model == asset.Name or shieldName == asset.Name then
+							if weapon.model == asset.Name or (weapon.model and weapon.model .. "-concept" == asset.Name) or shieldName == asset.Name then
 								FieldScene.equipFieldWeapon(character, weapon, if shieldName ~= "" then shieldName else nil, nil, pl.masteryRank)
 							end
 						end
@@ -9268,7 +9274,7 @@ function FieldScene.start(opts)
 							local thrownName = characterModel:GetAttribute("EquippedThrownAsset")
 							if type(id) == "string" then
 								local weapon = Weapons.get(id)
-								if weapon.model == asset.Name or shieldName == asset.Name
+								if weapon.model == asset.Name or (weapon.model and weapon.model .. "-concept" == asset.Name) or shieldName == asset.Name
 									or (asset.Name == "pot" and thrownName == "jar") or (asset.Name == "weapon-bomb" and thrownName == "bomb") then
 									FieldScene.equipFieldWeapon(characterModel, weapon, if shieldName ~= "" then shieldName else nil,
 										if thrownName ~= "" then thrownName else nil)
