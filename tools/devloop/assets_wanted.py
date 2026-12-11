@@ -739,8 +739,11 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
                 and row.get("usePermissionGranted") is True)
     outstanding = {asset: kind for asset, kind in targets.items() if not registered(asset, kind)}
     # 등록 영수증, 정적 ID 매핑, 입고 원본을 분리한다. 정적 매핑은 게임 실측 증거가 아니다.
-    with open(os.path.join(shared, "AssetIds.luau"), encoding="utf-8") as handle:
-        exact_ids = dict(re.findall(r'\["([^"]+)"\]\s*=\s*([1-9][0-9]*)\s*,', handle.read()))
+    exact_ids = {}
+    ids_file = os.path.join(shared, "AssetIds.luau")
+    if os.path.isfile(ids_file):
+        with open(ids_file, encoding="utf-8") as handle:
+            exact_ids = dict(re.findall(r'\["([^"]+)"\]\s*=\s*([1-9][0-9]*)\s*,', handle.read()))
     ledger_path = os.path.join(root, "assets", "dropbox-imported.json")
     inbox_doc = read_json(ledger_path) if os.path.isfile(ledger_path) else {}
     inbox_rows = inbox_doc.get("files", {}) if isinstance(inbox_doc, dict) else {}
