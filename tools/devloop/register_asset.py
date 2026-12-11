@@ -133,8 +133,8 @@ def check_refined_private(game, candidate, target=None, resume=False):
         if (resident_rule.get("authorized") is not True
                 or resident_rule.get("registrationPurpose") != "UNBOUND_PLATFORM_VALIDATION_ONLY"
                 or resident_rule.get("gameId") != "mare-essentia"
-                or original["assetKey"] not in resident_rule.get("allowedAssetKeys", [])
-                or original["assetKey"] not in ("People/hair_china_female", "People/hair_china_male", "People/hair_korea_female", "People/hair_colonial_female", "People/hair_nordic_female", "People/hair_nordic_male", "People/outfit_italy_vest_male", "People/outfit_italy_vest_female")):
+                or re.fullmatch(r"People/(?:outfit|hair|acc)_[a-z0-9_]+", original["assetKey"]) is None
+                or original["assetKey"] not in resident_rule.get("allowedAssetKeys", [])):
             raise ValueError("RESIDENT_PRIVATE_POLICY_NOT_AUTHORIZED")
         if (game.name != "mare-essentia" or hold / "People" not in p.parents
                 or p.stem != original["assetKey"].split("/", 1)[1]
