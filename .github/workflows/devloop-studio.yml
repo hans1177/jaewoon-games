@@ -2080,6 +2080,7 @@ jobs:
           $video | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $out 'video.json') -Encoding UTF8
           'ready=YES' | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
       - name: Save latest Studio QA video to N drive
+        id: save_video_n
         if: ${{ !cancelled() && steps.studio_video.outputs.ready == 'YES' }}
         shell: powershell -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command ". '{0}'"
         run: |
@@ -2108,6 +2109,31 @@ jobs:
           $duration = [double]$video.durationSeconds
           if (-not [double]::IsNaN($duration) -and -not [double]::IsInfinity($duration) -and
               $duration -gt 0 -and $duration -le 3600 -and $video.sha256 -cmatch '^[a-f0-9]{64}
+
+      - name: Stage verified Studio window MP4
+        id: review_video
+        if: ${{ !cancelled() && steps.save_video_n.outcome == 'success' }}
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $meta = Get-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'mare-frames\video.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+          if ($meta.backend -cne 'studio-window-only' -or $meta.gameId -cne 'mare-essentia' -or
+              [string]$meta.runId -cne $env:GITHUB_RUN_ID -or $meta.sha256 -cnotmatch '^[a-f0-9]{64}$') { return }
+          $root = Join-Path (Join-Path (Join-Path 'N:\' (-join ([char]0xAC1C,[char]0xC778))) 'Jaewoon3D') 'mare-essentia-qa'
+          $video = Get-Item -LiteralPath (Join-Path $root 'studio-review.mp4') -Force
+          if ($video.PSIsContainer -or ($video.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $video.Length -ne [long]$meta.bytes) { throw 'STUDIO_GITHUB_REVIEW_INVALID_FILE' }
+          if ((Get-FileHash -LiteralPath $video.FullName -Algorithm SHA256).Hash.ToLowerInvariant() -cne $meta.sha256) { throw 'STUDIO_GITHUB_REVIEW_HASH_MISMATCH' }
+          "path=$($video.FullName)" | Out-File -LiteralPath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Upload verified Studio MP4 for review
+        if: ${{ !cancelled() && steps.review_video.outputs.path != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: mare-studio-video-${{ github.run_id }}
+          path: ${{ steps.review_video.outputs.path }}
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
 
       - name: Clean local Studio screenshots after upload
         if: ${{ !cancelled() && (steps.studio_photo_artifact.outcome == 'success' || steps.studio_motion_artifact.outcome == 'success') }}
