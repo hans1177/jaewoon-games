@@ -1,0 +1,52 @@
+{
+  "license": "CC0-1.0",
+  "author": "cdgramos",
+  "source": "https://opengameart.org/content/tiger",
+  "derived": true,
+  "originalFiles": [
+    {
+      "path": "roblox-games/mare-essentia/assets/inbox-hold/Animals/cdgramos-tiger.blend",
+      "sha256": "f0c9376b829557b420e5ba7be455cfe6e0c2bae64739cae05a39af833685a175",
+      "gitBlobSha1": "da42cefa8ef0bba8f0fc51d5b6478f023403658c"
+    }
+  ],
+  "modification": "Reused creator's mirrored mesh and retained original deform weights and bones with standardized names. Added root/ears, 512px RGB stripe atlas, 15 animation clips including forward pounce and grounded side fall. No external image references used.",
+  "triangles": 686,
+  "rigBones": 38,
+  "animationCount": 15,
+  "sourceSha256": "1e9c0dbf5c3fcaf79d5f8e8fb57c35b3a883e041e5c82c4a910c62752d9a1f86",
+  "sourceGitBlobSha1": "162a0799e757e546f40c0532fdffe4faf58a90ec",
+  "bytes": 863004,
+  "markers": {
+    "Walk": {
+      "Step": 0.8999999999999999
+    },
+    "Run": {
+      "Step": 0.5475
+    },
+    "Gallop": {
+      "Step": 0.5025000000000001
+    },
+    "Threat": {
+      "Roar": 0.37
+    },
+    "Attack": {
+      "Hit": 0.62
+    },
+    "Attack_Heavy": {
+      "Hit": 0.97
+    },
+    "Enrage": {
+      "Roar": 0.74
+    },
+    "Pounce": {
+      "Hit": 0.82
+    }
+  },
+  "originalCreatorPageVerified": false,
+  "visualQualityApproved": false,
+  "registrationApproved": false,
+  "productionVerified": false,
+  "registration": "PENDING_CREATOR_PAGE_AND_STUDIO",
+  "notes": "CC0 evidence in pinned archive catalog; direct creator tier pending. Blender GLB roundtrip and three representative poses checked. Walk foot-lock, Studio clip markers and published IDs not verified."
+}
