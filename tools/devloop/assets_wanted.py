@@ -738,6 +738,50 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
         return (row.get("assetType") == "Model" and re.fullmatch(r"[1-9][0-9]*", asset_id) is not None
                 and row.get("usePermissionGranted") is True)
     outstanding = {asset: kind for asset, kind in targets.items() if not registered(asset, kind)}
+    # 등록 영수증, 정적 ID 매핑, 입고 원본을 분리한다. 정적 매핑은 게임 실측 증거가 아니다.
+    with open(os.path.join(shared, "AssetIds.luau"), encoding="utf-8") as handle:
+        exact_ids = dict(re.findall(r'\["([^"]+)"\]\s*=\s*([1-9][0-9]*)\s*,', handle.read()))
+    ledger_path = os.path.join(root, "assets", "dropbox-imported.json")
+    inbox_doc = read_json(ledger_path) if os.path.isfile(ledger_path) else {}
+    inbox_rows = inbox_doc.get("files", {}) if isinstance(inbox_doc, dict) else {}
+    if not isinstance(inbox_rows, dict):
+        inbox_rows = {}
+    def model_intake(asset, kind):
+        entry = inbox_rows.get(f"/Vibe2Transfer/inbox/{kind}/{asset}.glb", {})
+        if (isinstance(entry, dict) and entry.get("status") in ("pending_model_proof", "accepted", "pending_batch_conflict", "recheck")
+                and re.fullmatch(r"[a-f0-9]{64}", str(entry.get("sha256", "")))):
+            return entry
+        return {}
+    def exact_model_file(asset, kind):
+        for folder in (kind.lower(), f"inbox/{kind}", f"inbox-hold/{kind}"):
+            path = os.path.join(root, "assets", folder, asset + ".glb")
+            if os.path.isfile(path) and not os.path.islink(path):
+                return True
+        return False
+    for asset, kind in list(outstanding.items()):
+        if kind not in ("Town", "Naval", "Terrain"):
+            continue
+        entry = registry.get(kind + "/" + asset, {})
+        if (exact_model_file(asset, kind) or model_intake(asset, kind)
+                or re.fullmatch(r"[1-9][0-9]*", str(entry.get("assetId", "")))):
+            outstanding.pop(asset)
+    def model_connection(asset, kind):
+        key = kind + "/" + asset
+        receipt = registry.get(key, {})
+        rid = str(receipt.get("assetId", ""))
+        entry = model_intake(asset, kind)
+        if registered(asset, kind):
+            state = "ID_MAPPED_RUNTIME_UNVERIFIED" if exact_ids.get(key) == rid else "REGISTERED_MAPPING_MISSING_OR_MISMATCH"
+        elif re.fullmatch(r"[1-9][0-9]*", rid):
+            state = "REGISTRATION_OR_RIGHTS_PENDING"
+        elif entry or exact_model_file(asset, kind):
+            state = "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING"
+        else:
+            state = "EXACT_SOURCE_NOT_FOUND"
+        result = {"assetKey": key, "connectionState": state, "nativeRuntimeVerified": False}
+        if entry.get("reason"):
+            result["intakeReason"] = entry["reason"]
+        return result
     # 공용 시설은 항구별 슬롯 수가 신규 원본 수가 아니다. 주요 도시 시장만 전용 원본도 확보한다.
     from auto_placement_status import MAJOR_PORTS
     shared_facility_slots = ("bld_well", "bld_market_stalls", "bld_mill")
@@ -1092,8 +1136,10 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
             stages["unspecified"] = {"planned": 0, "registeredModelRights": 0}
             held = 0
             missing_assets = []
+            asset_connections = []
             for asset, tier in sorted(port_assets[port].items(), key=lambda pair: (pair[1] or 6, pair[0])):
                 bucket = stages[str(tier) if tier else "unspecified"]
+                asset_connections.append({**model_connection(asset, "Town"), "tier": tier})
                 bucket["planned"] += 1
                 if registered(asset, "Town"):
                     bucket["registeredModelRights"] += 1
@@ -1101,7 +1147,7 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
                 path = os.path.join(root, "assets", "inbox-hold", "Town", "gobkit-free-" + asset + ".glb")
                 # 존재만으로 라이선스나 승인 성공을 표시하지 않는다.
                 dataset_path = os.path.join(root, "assets", "inbox-hold", "Town", "objaverse-free-" + asset + ".glb")
-                if any(os.path.isfile(p) and os.path.isfile(p + ".license.json")
+                if model_intake(asset, "Town") or any(os.path.isfile(p) and os.path.isfile(p + ".license.json")
                        and not os.path.islink(p) and not os.path.islink(p + ".license.json")
                        for p in (path, dataset_path, *(os.path.join(root, "assets", folder, asset + ".glb")
                                   for folder in ("town", "inbox/Town", "inbox-hold/Town")))):
@@ -1113,7 +1159,7 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
             rights = sum(v["registeredModelRights"] for v in stages.values())
             rows.append({"portId": port, "planned": planned, "registeredModelRights": rights,
                          "heldUnverified": held, "missingOriginal": len(missing_assets),
-                         "stages": stages, "nextMissing": missing_assets[:3]})
+                         "stages": stages, "nextMissing": missing_assets[:3], "assetConnections": asset_connections})
         progress.update({"state": "BRIEF_SOURCE_COVERAGE_ONLY",
                          "portCount": len(rows),
                          "planned": sum(row["planned"] for row in rows),
@@ -1129,12 +1175,14 @@ def scene_source_targets(registry, progress=None, battle_progress=None):
             path = os.path.join(root, "assets", "inbox-hold", kind, "gobkit-free-" + asset + ".glb")
             if registered(asset, kind):
                 state = "REGISTERED_MODEL_RIGHTS"
-            elif (os.path.isfile(path) and os.path.isfile(path + ".license.json")
-                  and not os.path.islink(path) and not os.path.islink(path + ".license.json")):
+            elif (model_intake(asset, kind) or exact_model_file(asset, kind)
+                  or re.fullmatch(r"[1-9][0-9]*", str(registry.get(kind + "/" + asset, {}).get("assetId", "")))
+                  or (os.path.isfile(path) and os.path.isfile(path + ".license.json")
+                      and not os.path.islink(path) and not os.path.islink(path + ".license.json"))):
                 state = "HELD_UNVERIFIED"
             else:
                 state = "MISSING_ORIGINAL"
-            return {"assetKey": kind + "/" + asset, "state": state}
+            return {**model_connection(asset, kind), "state": state}
         # [보스 제작 상태] 후보와 확정 런타임 참조를 분리해 실제 부족분만 확보한다.
         boss_brief = os.path.join(docs, "BOSS_BRIEF.md")
         boss_rows = []
