@@ -43,18 +43,19 @@ test('퀘스트 대화 연출: 말하는 사람·초상·사연 대화·결과 �
   for (const f of ['portraitFor', 'storyTalk', 'questTalkLines', 'checkQuestTalks']) assert.match(game, new RegExp(`function H\\.${f}\\(`));
   assert.match(game, /if H\.checkQuestTalks then H\.checkQuestTalks\(\) end/);
   assert.match(game, /face\.Name = "ResultSpeaker"/);
-  assert.match(game, /AssetIds\["Portraits\/comp_" \.\. id\]/);
+  assert.ok(game.includes('string.match(key, "^Portraits/comp_([%w_]+)$")'));
 });
 
 test('등록 개별 초상은 기존 동료·주인공·담당자 경로에서 원본 전체를 표시한다', () => {
   assert.match(game, /COMPANION_PORTRAIT\[id\] = \{ atlas = "comp_" \.\. id, offset = Vector2.zero, size = Vector2.zero \}/);
-  assert.match(game, /local own = nationId and AssetIds\["Portraits\/hero_" \.\. nationId\]/);
-  assert.match(game, /if own then return own, Vector2.zero, Vector2.zero end/);
+  assert.match(game, /AssetIds\["Portraits\/hero_" \.\. nationId \.\. "_v2_" \.\. key\]/);
+  assert.match(game, /if choice == value and H\.capPortraitAsset then return H\.capPortraitAsset\(value\) end/);
   assert.match(game, /local keeperKey = if role == "merchant" then "trade" else role/);
   assert.match(game, /local useAtlas = portraitOffset ~= nil and string.sub\(asset, 1, 5\) ~= "comp_"/);
   assert.match(game, /\(image.size or Vector2.new\(256, 336\)\) \* scale/);
   assert.match(game, /H\.portraitFor\(\{ key = "comp:" \.\. companionId \}, true\)/);
-  assert.match(game, /if nid and AssetIds\["Portraits\/hero_" \.\. nid\] then\s*table.insert\(out, "hero:" \.\. nid\)/);
+  assert.match(game, /if n\.name == view\.player\.nation then return H\.captainPortraitChoices\(id\) end/);
+  assert.ok(game.includes('choices[index] = "hv2:" .. nationId .. ":" .. key'));
   assert.match(game, /if exact then return nil end/);
   assert.match(game, /return H.portraitFor\(\{ key = "keeper:tavern" \}, true\)/);
   assert.match(game, /face.ScaleType = if face.ImageRectSize == Vector2.zero then Enum.ScaleType.Fit/);
@@ -150,7 +151,8 @@ test('opening action controls sit above content overflow without weakening save 
   assert.match(title, /footer\.Parent = titlePanel/);
   assert.match(title, /selectedSummary\.Name = "TitleSelectedNation"/);
   assert.match(title, /local go = mkButton\(footer,/);
-  assert.match(title, /if view and not H\.titleConfirmRestart then/);
+  assert.match(title, /if not H\.titleFirstConfirm and not H\.titleConfirmRestart then\s*if view then H\.titleConfirmRestart = true else H\.titleFirstConfirm = true end\s*H\.titlePendingScroll = 0\s*renderTitle\(\)\s*return/);
+  assert.ok(title.indexOf('H.titleConfirmRestart = true') < title.indexOf('H.startNewGame()'));
   assert.match(intro, /scroll\.Parent = win/);
   assert.match(intro, /local go = mkButton\(footer,/);
   assert.match(intro, /face\.BackgroundTransparency = 1/);
