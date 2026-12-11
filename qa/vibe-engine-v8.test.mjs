@@ -702,3 +702,40 @@ with tempfile.TemporaryDirectory() as d:
   const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
   assert.equal(r.status,0,r.stderr+r.stdout);
 });
+
+
+test('공용 외형 단면 맞춤 및 접촉 IK: 실제 관절 위치·목표 오차 감소·루트 보호', {skip: !hasNumpy}, () => {
+  const script = `import sys,tempfile,pathlib,json,struct,hashlib
+sys.path.insert(0,"tools/devloop")
+import glb_tool as g
+import numpy as n
+from unittest.mock import patch
+j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"buffers":[{"byteLength":0}]}
+raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4)
+b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)
+p=n.array([[0,0,0],[1,0,0],[.5,.1,-.1],[.5,.1,.1],[.5,.3,.1],[.5,.3,-.1]],float)
+tri=n.array([[end,2+i,2+(i+1)%4] for end in (0,1) for i in range(4)])
+b.j["meshes"][0]["primitives"]=[{"attributes":{"POSITION":b.add_accessor(p,5126,"VEC3",34962,True)},"indices":b.add_accessor(tri.reshape(-1),5123,"SCALAR",34963)}]
+spec={"joints":[{"name":"Root","parent":None,"position":[0,0,0]},{"name":"Upper","parent":"Root","position":[.2,.1,0]},{"name":"Lower","parent":"Upper","relativePosition":[.5,.3,.5],"fit":{"axis":"X","band":.08,"radius":.3}},{"name":"Tip","parent":"Lower","position":[.8,.1,0]}],"motions":[{"name":"Contact","duration":1,"tracks":{"Tip":{"axis":[0,0,1],"keys":[[0,0],[.5,30],[1,0]]}},"contacts":[{"chain":["Upper","Lower","Tip"],"target":[.55,.32,0],"window":[0,1],"limitDegrees":100}]}]}
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d); src=root/"src.glb"; out=root/"assets/inbox-hold/rig.glb"
+ raw=b.to_bytes(); src.write_bytes(raw)
+ with patch.object(g,"approved_original",return_value=(raw,{"sha256":hashlib.sha256(raw).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+  r=g.rig(src,out,root,spec)
+  fit=r["rigAuthoring"]["fittedLandmarks"][0]
+  assert fit["samples"]==4 and fit["offset"]>.05,fit
+  assert n.allclose(r["rigAuthoring"]["meshLocalPositions"][2],[.5,.2,0])
+  e=r["rigAuthoring"]["motions"][0]["contactCorrection"][0]
+  assert e["meanErrorAfter"]<e["meanErrorBefore"]*.75,e
+  q=g.Glb.load(out); sc=g.Scene(q); anim=q.j["animations"][0]; nodes=q.j["skins"][0]["joints"]
+  pose=sc.world(sc.sample(anim,.5)); assert n.linalg.norm(pose[nodes[-1]][:3,3]-[.55,.32,0])<.08
+  assert all(c["target"]["node"]!=nodes[0] and c["target"]["path"]=="rotation" for c in anim["channels"])
+  assert src.read_bytes()==raw and r["productionVerified"] is False
+  spec["motions"][0]["contacts"][0]["chain"]=["Root","Lower","Tip"]
+  try: g.rig(src,out.with_name("bad.glb"),root,spec); assert False
+  except ValueError: pass
+  assert not out.with_name("bad.glb").exists()
+`;
+  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
