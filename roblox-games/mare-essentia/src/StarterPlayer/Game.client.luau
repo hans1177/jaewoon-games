@@ -17703,6 +17703,8 @@ do
 		local key = tostring(talk.key or "")
 		local kind, id = string.match(key, "^(%a+):(.+)$")
 		if kind == "comp" then
+			local registered = AssetIds["Portraits/comp_" .. id]
+			if registered then return registered end
 			local own = COMPANION_PORTRAIT[id]
 			if own then return AssetIds["Portraits/" .. own.atlas] end
 			return nil
@@ -26887,10 +26889,13 @@ end
 			end
 		end
 		local id, offset, size
-		if not narration and companionId then
+		if not narration and spec.portraitAsset then
+			id = AssetIds[spec.portraitAsset]
+		end
+		if not id and not narration and companionId then
 			-- 카심 등 기존 동료는 개별 ID 또는 자신에게 배정된 승인 시트만 쓴다.
 			id, offset, size = H.portraitFor({ key = "comp:" .. companionId }, true)
-		elseif not narration and spec.portraitRole then
+		elseif not id and not narration and spec.portraitRole then
 			id, offset, size = H.portraitFor({ key = "keeper:" .. spec.portraitRole }, true)
 		end
 		local face
@@ -26985,15 +26990,9 @@ end
 			end
 		end
 		layoutSpeaker()
-		if face and not face.IsLoaded then
-			-- 로드 중에도 UI 조작을 막지 않고, 짧게 대기한 뒤 성공한 그림만 표시한다.
-			task.spawn(function()
-				local deadline = os.clock() + 8
-				while face.Parent and not face.IsLoaded and os.clock() < deadline do
-					task.wait(0.1)
-				end
-				if face.Parent and face.IsLoaded then layoutSpeaker() end
-			end)
+		if face then
+			-- 늦게 도착한 이미지도 창이 열려 있는 동안 표시한다.
+			face:GetPropertyChangedSignal("IsLoaded"):Connect(layoutSpeaker)
 		end
 		local bodyLabel = mkLabel(scroll, spec.text, introBodySize, COLORS.text, false, 2)
 		bodyLabel.Name = "IntroBody"
@@ -27482,7 +27481,7 @@ end
 		local c = view.captain
 		local role = if step == "name" then "상인 길드" elseif step == "companion" then "주점" else "떠돌이 화가"
 		if step == "name" then
-			openDlg({ guildEntry = true, speaker = "길드 서기", role = role, portraitRole = "trade", music = "music_market", sting = "sfx_bell", input = "이름을 적으세요 (12글자까지)", button = "장부에 올린다",
+			openDlg({ guildEntry = true, speaker = "길드 서기", role = role, portraitAsset = "Portraits/npc_keeper_trade", portraitRole = "trade", music = "music_market", sting = "sfx_bell", input = "이름을 적으세요 (12글자까지)", button = "장부에 올린다",
 				text = "(배에서 내리는 당신에게 상인 길드의 서기가 다가온다) 처음 보는 얼굴이군요. 이 항구에서 거래하려면 거래 장부에 이름이 있어야 합니다. 값을 치르고 영수증을 받는 사람의 이름이니까요. 뭐라고 적을까요?" },
 				function(v)
 					-- [자기 창만 닫기] 서버 응답을 기다리는 사이 다음 단계 창이 열렸을 수 있다(Studio 44925289818:
@@ -27519,7 +27518,7 @@ end
 		else
 			local choices = nationPortraits()
 			if #choices == 0 then
-				openDlg({ speaker = "떠돌이 화가", role = role, music = "music_story_harbor",
+				openDlg({ speaker = "떠돌이 화가", role = role, portraitAsset = "Portraits/npc_intro_painter", music = "music_story_harbor",
 					text = "새 초상화는 아직 준비 중이에요. 지금은 항해를 계속하셔도 됩니다.",
 					button = "초상화 없이 계속" }, function()
 					local mine = dlg
@@ -27529,7 +27528,7 @@ end
 				end)
 				return
 			end
-			openDlg({ speaker = "떠돌이 화가", role = role, music = "music_story_harbor", sting = "sfx_story_library", portraits = choices, button = "이 얼굴로 그려 주세요",
+			openDlg({ speaker = "떠돌이 화가", role = role, portraitAsset = "Portraits/npc_intro_painter", music = "music_story_harbor", sting = "sfx_story_library", portraits = choices, button = "이 얼굴로 그려 주세요",
 				text = string.format("%s 선장님이시죠? 저는 항구를 떠돌며 항해자 화첩을 만들고 있어요. 바다로 나간 사람들의 얼굴을 남기면, 훗날 그들의 이야기가 사라지지 않거든요. 대가는 받지 않을게요. 어떤 모습으로 그려 드릴까요?", c.name or "선장") },
 				function(v)
 					local name = c.name or "선장"
