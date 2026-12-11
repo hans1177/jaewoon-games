@@ -54,11 +54,11 @@ const R = Math.max(s.x, s.y, s.z) * 0.5 || 1;
 const grid = new THREE.GridHelper(Math.ceil(R * 4 / 0.28) * 0.28, Math.ceil(R * 4 / 0.28), 0x8a7f70, 0xb8b0a4);
 grid.position.set(c.x, box.min.y, c.z); scene.add(grid); grid.visible = !${quality};
 const mixer = new THREE.AnimationMixer(root);
-function shot(dir, dist) {
+function shot(dir, dist, center=c) {
   const d = new THREE.Vector3(...dir).normalize();
-  cam.position.copy(c).addScaledVector(d, dist || R * (${quality} ? 5.8 : 3.2));
+  cam.position.copy(center).addScaledVector(d, dist || R * (${quality} ? 5.8 : 3.2));
   cam.up.set(0, 1, 0); if (Math.abs(d.y) > 0.99) cam.up.set(0, 0, -1);
-  cam.lookAt(c); renderer.render(scene, cam); return canvas.toDataURL('image/png');
+  cam.lookAt(center); renderer.render(scene, cam); return canvas.toDataURL('image/png');
 }
 const DIRS = { front: [0, 0.25, 1], side: [1, 0.25, 0], back: [0, 0.25, -1], top: [0, 1, 0.001], three: [1, 0.6, 1], left: [-1, 0.25, 0], frontLeft: [-1, 0.25, 1], frontRight: [1, 0.25, 1], backLeft: [-1, 0.25, -1], backRight: [1, 0.25, -1], highFront: [0, 1, 1], highBack: [0, 1, -1], lowFront: [0, -0.25, 1] };
 window.MARE = {
@@ -66,9 +66,29 @@ window.MARE = {
   views: (list) => list.map(v => [v, shot(DIRS[v] || DIRS.three)]),
   anim: (name, n) => {
     const clip = gltf.animations.find(a => a.name === name); if (!clip) return [];
-    mixer.stopAllAction(); const act = mixer.clipAction(clip); act.play();
+    mixer.stopAllAction();
+    const act = mixer.clipAction(clip).reset().setLoop(THREE.LoopOnce, 1);
+    act.clampWhenFinished = true; act.play();
+    const count = Math.max(2, Math.min(60, n));
+    const bounds = new THREE.Box3();
+    const poseAt = t => {
+      act.paused = false; act.enabled = true;
+      mixer.setTime(t); root.updateMatrixWorld(true);
+    };
+    for (let i = 0; i < count; i++) {
+      poseAt(clip.duration * i / (count - 1));
+      bounds.union(new THREE.Box3().setFromObject(root, true));
+    }
+    const center = bounds.getCenter(new THREE.Vector3());
+    const radius = bounds.getSize(new THREE.Vector3()).length() * .5;
+    const distance = Math.max(R * 3.2, radius / Math.sin(THREE.MathUtils.degToRad(cam.fov / 2)) * 1.12);
     const out = [];
-    for (let i = 0; i < n; i++) { mixer.setTime(clip.duration * i / n); out.push(shot([1, 0.35, 1.2])); }
+    act.reset().play();
+    for (let i = 0; i < count; i++) {
+      poseAt(clip.duration * i / (count - 1));
+      out.push(shot([1, 0.35, 1.2], distance, center));
+    }
+    act.stop(); mixer.update(0);
     return out;
   },
   far: () => {
