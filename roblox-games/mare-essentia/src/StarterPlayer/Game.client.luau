@@ -13731,16 +13731,30 @@ function H.showCardGain(card, moreCount)
 	spotlightName.Size = UDim2.new(0.88, 0, 0, 38)
 	spotlightName.BackgroundTransparency = 1
 	spotlightName.Font = Enum.Font.GothamBold
-	-- [발견의 의미] 카드 안에는 이름이 이미 있다. 바깥에는 정규 백과의 발견 경로를 표시한다.
-	-- 획득 순간의 실제 퀘스트/항구를 추정하지 않고 서버가 제공한 기존 경로 설명만 사용한다.
-	local discoverySource = if not isCombat and type(card.source) == "string" and card.source ~= "" then card.source else nil
-	spotlightName.TextSize = if discoverySource then 15 elseif rarityLevel >= 2 then 25 else 22
+	-- [발견의 의미] 기존 서버의 개인 최초 발견 기록을 우선 사용한다.
+	-- 일반 백과의 획득 경로와 실제 개인 기록을 구분하고 기록이 없는 항구/퀘스트는 추정하지 않는다.
+	local discoveryText = nil
+	if not isCombat then
+		local first = card.provenance
+		if type(first) == "table" then
+			local place = first.port
+			local reason = first.quest or first.site or first.event or first.person or first.method
+			local notes = {}
+			if type(place) == "string" and place ~= "" then table.insert(notes, place) end
+			if type(reason) == "string" and reason ~= "" then table.insert(notes, reason) end
+			if #notes > 0 then discoveryText = "최초 발견 · " .. table.concat(notes, " · ") end
+		end
+		if not discoveryText and type(card.source) == "string" and card.source ~= "" then
+			discoveryText = "발견 경로 · " .. card.source
+		end
+	end
+	spotlightName.TextSize = if discoveryText then 15 elseif rarityLevel >= 2 then 25 else 22
 	spotlightName.TextColor3 = gold
 	spotlightName.TextStrokeColor3 = Color3.fromRGB(33, 25, 18)
 	spotlightName.TextStrokeTransparency = 0.74
 	spotlightName.TextWrapped = true
 	spotlightName.TextTruncate = Enum.TextTruncate.AtEnd
-	spotlightName.Text = if discoverySource then "발견 경로 · " .. discoverySource else tostring(card.name or "새 카드")
+	spotlightName.Text = discoveryText or tostring(card.name or "새 카드")
 	spotlightName.TextTransparency = 1
 	spotlightName.ZIndex = 12
 	spotlightName.Parent = g
