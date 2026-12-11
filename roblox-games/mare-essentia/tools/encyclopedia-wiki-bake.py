@@ -3,6 +3,7 @@
 import argparse
 import json
 import re
+from time import monotonic
 from pathlib import Path
 from urllib.parse import urlencode, unquote
 from urllib.request import Request, urlopen
@@ -19,9 +20,11 @@ def literal(value):
 def valid_title(title):
     return isinstance(title, str) and 0 < len(title) <= 160 and not re.search(r"[\x00-\x1f|#<>]", title)
 
-def query(titles, language, *, categories=False):
+def query(titles, language, *, categories=False, deadline=None):
     result = {}
     for start in range(0, len(titles), 20):
+        if deadline is not None and monotonic() >= deadline:
+            break
         batch = set(titles[start:start + 20])
         params = {"action": "query", "format": "json", "formatversion": 2,
                   "prop": "extracts|info|pageprops", "exintro": 1, "explaintext": 1,
@@ -104,13 +107,12 @@ def exact_korean_candidates(catalog, entries, entities, mapping, excluded):
         if key not in entries and key not in entities and key not in mapping and key not in excluded:
             if card["field"] in CATEGORY_TERMS and valid_title(card["name"]):
                 eligible.setdefault(card["name"], []).append(card)
-    # Bound build traffic; expand via reviewed mappings without swapping previously covered cards.
-    titles = sorted(name for name, cards in eligible.items() if len(cards) == 1)
+    # Do not permanently exclude cards past an alphabetical cutoff. Preserve the build budget.
+    titles = [name for name, cards in eligible.items() if len(cards) == 1]
     if not titles:
         return {}
-    selected = titles[:40]
     found = {}
-    for title, page in query(selected, "ko", categories=True).items():
+    for title, page in query(titles, "ko", categories=True, deadline=monotonic() + 7).items():
         card = eligible[title][0]
         if not re.fullmatch(r"Q[1-9][0-9]*", (page.get("pageprops") or {}).get("wikibase_item", "")):
             continue
@@ -138,7 +140,8 @@ def main():
         if match:
             key, name, field = match.groups()
             catalog[key] = {"id": key, "name": name, "field": field}
-            if re.search(r'\bevidence\s*=\s*"fiction"', row):
+            if (key.startswith("lost_astheria") or "(가상)" in name
+                    or re.search(r'\bevidence\s*=\s*"fiction"', row)):
                 excluded.add(key)
                 continue
             accepted.add(key)
