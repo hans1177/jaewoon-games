@@ -505826,11 +505826,138 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_679c1254c6e6a5305adf8c1e",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18415",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "da822a58e7419f9bc2c6af82682450da73606563",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18415,
+        "baseBranch": "main",
+        "headBranch": "mare-ency-art-ice-lagoon-tide-20261211",
+        "baseSha": "da822a58e7419f9bc2c6af82682450da73606563",
+        "headSha": "cdade005a2544a1bd186285b60ae31154519d2d9",
+        "mergeCommitSha": "ce6765ff0c20d5b227c5d2ce569f48ca2ba3c83d",
+        "mergedAt": "2026-12-11T14:02:22Z",
+        "authorLogin": "hans1177",
+        "titleHash": "068a1d77877dd54ce52c2cf605583b79d165a9b1a4fd1c6b5af6fc1971028912",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare-ency-art-ice-lagoon-tide-20261211",
+        "candidateSha": "cdade005a2544a1bd186285b60ae31154519d2d9"
+      },
+      "changeStats": {
+        "changedFileCount": 8,
+        "codingRelevantFileCount": 5,
+        "addedLineCount": 537,
+        "deletedLineCount": 23,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_lagoon.jpg",
+          "roblox-games/mare-essentia/assets/cardart/geo_lagoon.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_pack_ice.jpg",
+          "roblox-games/mare-essentia/assets/cardart/geo_pack_ice.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_tide_race.jpg",
+          "roblox-games/mare-essentia/assets/cardart/geo_tide_race.jpg.license.json"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_lagoon.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_pack_ice.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_tide_race.jpg.license.json"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18415",
+        "merge-commit:ce6765ff0c20d5b227c5d2ce569f48ca2ba3c83d",
+        "base-main:da822a58e7419f9bc2c6af82682450da73606563"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3828
+    "total": 3829
   }
 }
