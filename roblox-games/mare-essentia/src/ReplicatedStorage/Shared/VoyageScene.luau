@@ -1235,7 +1235,38 @@ function VoyageScene.play(info)
 		local g = info.place and info.place(folder, "Animals", "discovery_seagull", ORIGIN, 3.8)
 		if g then
 			local base = g:GetPivot()
-			table.insert(gulls, { model = g, rot = CFrame.new(-base.Position) * base, radius = radius, height = height, speed = speed, phase = i * 1.3 })
+			local bird = { model = g, rot = CFrame.new(-base.Position) * base, radius = radius, height = height, speed = speed, phase = i * 1.3, wings = {} }
+			-- 등록 원본의 머리·꼬리·날개 스킨 관절만 사용한다.
+			local bones, head, tail = {}, nil, nil
+			for _, bone in g:GetDescendants() do
+				if bone:IsA("Bone") then
+					table.insert(bones, bone)
+					local name = bone.Name:lower()
+					if name == "head" then head = bone end
+					if name == "tail_tip" then tail = bone end
+				end
+			end
+			if head and tail then
+				local forward = (head.WorldPosition - tail.WorldPosition) * Vector3.new(1, 0, 1)
+				if forward.Magnitude > 0.01 then
+					forward = forward.Unit
+					bird.heading = math.atan2(forward.X, -forward.Z)
+					for _, bone in bones do
+						local index, side = bone.Name:lower():match("^wing_(%d+)_([lr])$")
+						local segment = tonumber(index)
+						if segment == 1 or segment == 2 then
+							table.insert(bird.wings, {
+								bone = bone, rest = bone.Transform,
+								axis = bone.TransformedWorldCFrame:VectorToObjectSpace(forward),
+								amplitude = (if segment == 1 then 0.42 else 0.17) * (if side == "l" then 1 else -1),
+								lag = (segment - 1) * 0.28,
+							})
+						end
+					end
+				end
+			end
+			g:SetAttribute("VoyageGullWingJointCount", #bird.wings)
+			table.insert(gulls, bird)
 		end
 	end
 
@@ -2269,8 +2300,19 @@ function VoyageScene.play(info)
 				local a = t * g.speed + g.phase
 				local gp = pos + Vector3.new(math.cos(a) * g.radius, g.height + math.sin(t + g.phase) * 2, math.sin(a) * g.radius)
 				local cf = CFrame.lookAt(gp, gp + Vector3.new(-math.sin(a), 0, math.cos(a)))
-				-- 원본 메시를 분해하지 않고 선회와 완만한 활공만 표현한다.
-				g.model:PivotTo(cf * CFrame.Angles(0, math.pi / 2, -0.16 + math.sin(t * 1.4 + g.phase) * 0.09) * g.rot)
+				local bank = -0.16 + math.sin(t * 1.4 + g.phase) * 0.09
+				if g.heading then
+					-- 실제 진행 방향에 몸을 맞추고 날갯짓과 활공을 부드럽게 이어준다.
+					g.model:PivotTo(cf * CFrame.Angles(0, 0, bank) * CFrame.Angles(0, g.heading, 0) * g.rot)
+					local cycle = (t + g.phase) % 5.4
+					local flap = if cycle < 2.1 then math.sin(cycle / 2.1 * math.pi) ^ 2 else 0
+					for _, wing in g.wings do
+						local angle = math.sin(cycle * 9.0 - wing.lag) * wing.amplitude * flap
+						wing.bone.Transform = wing.rest * CFrame.fromAxisAngle(wing.axis, angle)
+					end
+				else
+					g.model:PivotTo(cf * CFrame.Angles(0, math.pi / 2, bank) * g.rot)
+				end
 			end
 		end
 
