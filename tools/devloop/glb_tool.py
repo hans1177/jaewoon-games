@@ -1647,9 +1647,13 @@ def rig(src, out, game, skeleton):
         raise ValueError("모션 변형 검사 작업량 초과: 원본 경량화 필요")
     motion_evidence, clip_names = [], set()
     authored = {}
+    motion_originals = {}
     for clip in specs:
         name = clip.get("name")
         sequence = clip.get("sequence")
+        retarget = clip.get("retarget")
+        transferred = []
+        transfer_info = None
         segments = []
         duration = float(clip.get("duration", 0))
         tracks = clip.get("tracks", {})
@@ -1684,6 +1688,93 @@ def rig(src, out, game, skeleton):
                 local_amp = amplitude * (1-taper*i/max(1,len(chain)-1))
                 generated[joint] = {"axis":axis.tolist(),"mode":mode,"amplitude":local_amp,"bias":bias,
                                     "phase":phase+i*step,"cycles":cycles,"limitDegrees":limit}
+        if retarget is not None:
+            # 기존 승인 GLB의 관절 회전만 가져온다. 원본 메시/루트 이동/
+            # 게임 이동 권한을 복사하지 않고 명시 대응표로 새 관절에 적용한다.
+            if (not isinstance(retarget,dict) or tracks or generated or sequence is not None
+                    or "duration" in clip):
+                raise ValueError("모션 재사용은 원본·대응 관절·속도만 지정")
+            source=retarget.get("source")
+            source_clip=retarget.get("clip")
+            mapping=retarget.get("mapping")
+            speed=float(retarget.get("speed",1.))
+            if (not isinstance(source,str) or not source or not isinstance(source_clip,str)
+                    or not isinstance(mapping,dict) or not 1<=len(mapping)<=49
+                    or set(mapping)-set(names) or "Root" in mapping
+                    or not math.isfinite(speed) or not .5<=speed<=2):
+                raise ValueError("재사용 원본·대응 관절·속도 범위 오류")
+            source_path=Path(source)
+            if not source_path.is_absolute():
+                source_path=Path(__file__).resolve().parents[2]/source_path
+            donor_raw,donor_original,donor_proof=approved_original(source_path,game)
+            donor=Glb(donor_raw)
+            dj=donor.j
+            if (len(donor_raw)<20 or struct.unpack_from("<II",donor_raw,4)!=(2,len(donor_raw))
+                    or len(dj.get("buffers",[]))!=1 or dj["buffers"][0].get("uri")
+                    or dj.get("extensionsUsed") or dj.get("extensionsRequired") or dj.get("extensions")
+                    or len(dj.get("skins",[]))!=1 or len(dj.get("nodes",[]))>512):
+                raise ValueError("내장 단일 스킨 원본만 모션 재사용 지원")
+            donor_nodes=dj.get("nodes",[])
+            joint_ids=dj["skins"][0]["joints"]
+            by_name={}
+            for ji in joint_ids:
+                label=donor_nodes[ji].get("name")
+                if not isinstance(label,str) or label in by_name:
+                    raise ValueError("원본 관절 이름 중복 또는 누락")
+                by_name[label]=ji
+            matching=[a0 for a0 in dj.get("animations",[]) if a0.get("name")==source_clip]
+            if len(matching)!=1:
+                raise ValueError("원본 동작 이름 누락 또는 중복")
+            da=matching[0]
+            used=set()
+            end=0.
+            for target,entry in mapping.items():
+                if isinstance(entry,str):
+                    entry={"joint":entry}
+                if not isinstance(entry,dict):
+                    raise ValueError("모션 재사용 관절 대응 형식 오류")
+                source_joint=entry.get("joint")
+                basis_q=np.asarray(entry.get("basis",[0.,0.,0.,1.]),float)
+                limit=float(entry.get("limitDegrees",170))
+                if (source_joint not in by_name or source_joint in used
+                        or basis_q.shape!=(4,) or not np.isfinite(basis_q).all()
+                        or abs(np.linalg.norm(basis_q)-1)>.001
+                        or not math.isfinite(limit) or not 0<limit<=170):
+                    raise ValueError("원본 관절·기준 회전·제한 오류")
+                used.add(source_joint)
+                ji=by_name[source_joint]
+                dn=donor_nodes[ji]
+                if "matrix" in dn or dn.get("extensions") or not np.allclose(dn.get("scale",[1,1,1]),[1,1,1]):
+                    raise ValueError("원본 관절 행렬/비정규 스케일은 수동 변환 필요")
+                rest_q=np.asarray(dn.get("rotation",[0.,0.,0.,1.]),float)
+                if rest_q.shape!=(4,) or not np.isfinite(rest_q).all() or abs(np.linalg.norm(rest_q)-1)>.001:
+                    raise ValueError("원본 기본 회전 오류")
+                channels=[ch for ch in da.get("channels",[]) if ch.get("target",{}).get("node")==ji
+                          and ch.get("target",{}).get("path")=="rotation"]
+                if len(channels)!=1:
+                    raise ValueError("대응 원본 관절 회전 채널 누락 또는 중복")
+                sampler=da["samplers"][channels[0]["sampler"]]
+                interpolation=sampler.get("interpolation","LINEAR")
+                if interpolation not in ("LINEAR","STEP"):
+                    raise ValueError("원본 삼차 보간 회전은 수동 변환 필요")
+                for ai in (sampler["input"],sampler["output"]):
+                    acc=dj["accessors"][ai]
+                    if acc.get("componentType")!=5126 or acc.get("sparse") or acc.get("extensions") or acc["count"]>18000:
+                        raise ValueError("원본 회전 접근자 형식 또는 작업량 초과")
+                t0=donor.accessor(sampler["input"]).reshape(-1)
+                q0=donor.accessor(sampler["output"])
+                if (len(t0)<2 or q0.shape!=(len(t0),4) or not np.isfinite(t0).all()
+                        or not np.isfinite(q0).all() or t0[0]<0 or t0[-1]>30
+                        or np.any(np.diff(t0)<=0) or np.max(np.abs(np.linalg.norm(q0,axis=1)-1))>.001):
+                    raise ValueError("원본 회전 키프레임 오류")
+                end=max(end,float(t0[-1]))
+                transferred.append((target,t0,q0,rest_q/np.linalg.norm(rest_q),
+                                    basis_q/np.linalg.norm(basis_q),limit,interpolation))
+            duration=end/speed
+            motion_originals[donor_original["sha256"]]=donor_original
+            transfer_info={"source":donor_original,"clip":source_clip,"speed":speed,
+                           "mapping":mapping,"method":"LOCAL_REST_DELTA_ROTATION",
+                           "translationCopied":False,"scaleCopied":False}
         if sequence is not None:
             if (not isinstance(sequence, list) or not 2 <= len(sequence) <= 8
                     or tracks or generated or clip.get("contacts") or "duration" in clip):
@@ -1707,7 +1798,7 @@ def rig(src, out, game, skeleton):
                                  "sourceDuration": source["duration"]})
         if (not isinstance(name, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", name)
                 or name in clip_names or not math.isfinite(duration) or not .25 <= duration <= 15
-                or not isinstance(tracks, dict) or (not tracks and not generated and not segments) or "Root" in tracks or set(tracks) - set(names)):
+                or not isinstance(tracks, dict) or (not tracks and not generated and not segments and not transferred) or "Root" in tracks or set(tracks) - set(names)):
             raise ValueError("모션 이름·시간·관절 범위 오류")
         clip_names.add(name)
         times = np.linspace(0, duration, math.ceil(duration * 30) + 1)
@@ -1804,6 +1895,41 @@ def rig(src, out, game, skeleton):
                 si=len(anim["samplers"])
                 anim["samplers"].append({"input":time_id,"output":oi,"interpolation":"LINEAR"})
                 anim["channels"].append({"sampler":si,"target":{"node":node,"path":"rotation"}})
+        for target,t0,q0,rest_q,basis_q,limit,interpolation in transferred:
+            # 원본 기본 자세의 회전을 제거한 후 지정 기준축으로 변환.
+            # 사원수 합성은 원본과 대상 관절의 로컬 회전 차이만 전달한다.
+            inv_rest=np.r_[-rest_q[:3],rest_q[3]]
+            inv_basis=np.r_[-basis_q[:3],basis_q[3]]
+            def compose(a0,b0):
+                return np.r_[a0[3]*b0[:3]+b0[3]*a0[:3]+np.cross(a0[:3],b0[:3]),
+                             a0[3]*b0[3]-a0[:3]@b0[:3]]
+            values=[]
+            for tt in times:
+                ts=float(np.clip(tt*transfer_info["speed"],t0[0],t0[-1]))
+                k=int(np.clip(np.searchsorted(t0,ts,side="right")-1,0,len(t0)-2))
+                f=(ts-t0[k])/(t0[k+1]-t0[k])
+                if interpolation=="STEP":
+                    q=q0[-1] if ts>=t0[-1] else q0[k]
+                else:
+                    q=slerp(q0[k]/np.linalg.norm(q0[k]),q0[k+1]/np.linalg.norm(q0[k+1]),float(f))
+                q=compose(compose(basis_q,compose(inv_rest,q)),inv_basis)
+                q/=np.linalg.norm(q)
+                if q[3]<0:
+                    q=-q
+                angle=2*math.acos(float(np.clip(q[3],-1,1)))
+                if angle>math.radians(limit):
+                    q=slerp([0.,0.,0.,1.],q,math.radians(limit)/angle)
+                if values and values[-1]@q<0:
+                    q=-q
+                values.append(q)
+            vals=np.asarray(values)
+            if clip.get("loop") is True and abs(float(vals[0]@vals[-1]))<.99999:
+                raise ValueError("재사용 반복 동작 시작·끝 자세 불일치")
+            if np.min(np.abs(vals@vals[0]))<.999999 and influences[names.index(target)]:
+                moving+=1
+            si=len(anim["samplers"])
+            anim["samplers"].append({"input":time_id,"output":g.add_accessor(vals,5126,"VEC4"),"interpolation":"LINEAR"})
+            anim["channels"].append({"sampler":si,"target":{"node":joint_start+names.index(target),"path":"rotation"}})
         # 보조 관절의 관성·탄성: 이미 제작된 구동 관절 회전으로부터
         # 감쇠 진동 방정식을 시간 적분해 실제 GLB 회전 키를 만든다.
         secondary=clip.get("secondaryMotion",[])
@@ -2304,7 +2430,7 @@ def rig(src, out, game, skeleton):
             raise ValueError("모션에 실제 메시 변형 없음")
         authored[name] = {"duration": duration, "animation": anim}
         motion_evidence.append({"name": name, "duration": duration, "movingWeightedJoints": moving,
-                                "sequence": segments, "generatedTracks": generated,"secondaryMotion":secondary_info,"strandPhysics":strand_info,
+                                "sequence": segments, "generatedTracks": generated,"retarget":transfer_info,"secondaryMotion":secondary_info,"strandPhysics":strand_info,
                                 "maxVertexDisplacement": max_move, "maxEdgeStretchRatio": max_stretch,
                                 "groundPenetration": max(0., float(lo[1]) - min_y), "contactCorrection": contact_evidence,
                                 "collisionCorrection":collision_info,"surfaceCenter":{"rest":rest_center.tolist(),
@@ -2323,7 +2449,7 @@ def rig(src, out, game, skeleton):
            for i in range(len(names))):
         raise ValueError("기본 자세 역바인딩 오류")
     meta = {"license": "CC0-1.0", "author": proof["author"], "source": proof["source"],
-            "derived": True, "originalFiles": [original], "sourceSha256": hashlib.sha256(data).hexdigest(),
+            "derived": True, "originalFiles": [original]+[v for k,v in motion_originals.items() if k!=original["sha256"]], "sourceSha256": hashlib.sha256(data).hexdigest(),
             "sourceSizeBytes": len(data), "triangles": len(af), "modification": "Original mesh retained; bounded skeletal landmarks, normalized multi-joint skin weights and optional authored motion",
             "rigAuthoring": {"joints": names, "parents": parents, "meshLocalPositions": points.tolist(),
                              "influencedVertices": influences.tolist(), "multiWeightedVertices": multi,
