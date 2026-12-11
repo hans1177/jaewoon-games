@@ -498332,11 +498332,158 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_982f7034a00aecfd721c9753",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18267",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "701f2f7a6f70ff1818b5baf098f818d3d7f883e7",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18267,
+        "baseBranch": "main",
+        "headBranch": "vibe/mare-five-ready-naval-originals-register",
+        "baseSha": "701f2f7a6f70ff1818b5baf098f818d3d7f883e7",
+        "headSha": "6cc1f4dd581fa7f602f4032ff1c4e561a6e5438d",
+        "mergeCommitSha": "04a3028fda607843e820a75d43524aaaaff71a5d",
+        "mergedAt": "2026-12-11T05:46:25Z",
+        "authorLogin": "hans1177",
+        "titleHash": "20a58cc832df6f0bf29bc461d20a76c86332ab274ab5f55c0de71981307026ee",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "vibe/mare-five-ready-naval-originals-register",
+        "candidateSha": "6cc1f4dd581fa7f602f4032ff1c4e561a6e5438d"
+      },
+      "changeStats": {
+        "changedFileCount": 21,
+        "codingRelevantFileCount": 12,
+        "addedLineCount": 211,
+        "deletedLineCount": 15,
+        "changedFiles": [
+          "qa/mare-dropbox-inbox.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_auto_mystery_mys_bermuda_zone_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_auto_mystery_mys_bermuda_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_auto_myth_bergen_high_zone_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_auto_myth_bergen_high_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_mystery_mys_bermuda.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_mystery_mys_bermuda.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_myth_bergen_high.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_myth_bergen_high.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_caribbean_near.glb",
+          "roblox-games/mare-essentia/assets/naval/sea_caribbean_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_japan_sea_near.glb",
+          "roblox-games/mare-essentia/assets/naval/sea_japan_sea_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_malabar_near.glb",
+          "roblox-games/mare-essentia/assets/naval/sea_malabar_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_north_atlantic_america_near.glb",
+          "roblox-games/mare-essentia/assets/naval/sea_north_atlantic_america_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_pacific_south_america_near.glb",
+          "roblox-games/mare-essentia/assets/naval/sea_pacific_south_america_near.glb.license.json",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          "qa/mare-dropbox-inbox.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_auto_mystery_mys_bermuda_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_auto_myth_bergen_high_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_mystery_mys_bermuda.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_myth_bergen_high.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_caribbean_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_japan_sea_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_malabar_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_north_atlantic_america_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_pacific_south_america_near.glb.license.json",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18267",
+        "merge-commit:04a3028fda607843e820a75d43524aaaaff71a5d",
+        "base-main:701f2f7a6f70ff1818b5baf098f818d3d7f883e7"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3772
+    "total": 3773
   }
 }
