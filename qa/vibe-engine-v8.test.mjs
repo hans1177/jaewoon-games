@@ -808,3 +808,42 @@ with tempfile.TemporaryDirectory() as d:
   const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
   assert.equal(r.status,0,r.stderr+r.stdout);
 });
+
+
+test('공용 재질 확장: 기존 텍스처 불변, 비어 있는 노멀만 추가', {skip: !hasNumpy || spawnSync('python3',['-c','import PIL']).status!==0}, () => {
+  const script = `import sys,tempfile,pathlib,json,struct,hashlib,io
+sys.path.insert(0,"tools/devloop")
+import glb_tool as g
+import numpy as n
+from PIL import Image
+from unittest.mock import patch
+for role in ("ceramic","bone","bark","sand","ice"):
+ maps,m=g.surface_maps(role,256,.7,42)
+ assert len(maps)==3 and .001<=m["normalDetail"]<=.18 and .005<=m["baseContrast"]<=.14,(role,m)
+ assert all(Image.open(io.BytesIO(x)).size==(256,256) for x in maps)
+j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0}],"meshes":[{"primitives":[]}],"materials":[{"pbrMetallicRoughness":{"baseColorFactor":[.7,.5,.3,1],"metallicFactor":.15,"roughnessFactor":.8,"baseColorTexture":{"index":0}}}],"buffers":[{"byteLength":0}]}
+raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4)
+b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)
+pos=n.array([[0,0,0],[1,0,0],[0,1,0]],float)
+attrs={"POSITION":b.add_accessor(pos,5126,"VEC3",34962,True),"NORMAL":b.add_accessor(n.tile([0.,0.,1.],(3,1)),5126,"VEC3",34962),"TEXCOORD_0":b.add_accessor(pos[:,:2],5126,"VEC2",34962)}
+b.j["meshes"][0]["primitives"]=[{"attributes":attrs,"indices":b.add_accessor(n.array([0,1,2]),5123,"SCALAR",34963),"material":0}]
+png=io.BytesIO(); Image.new("RGB",(16,16),(120,80,30)).save(png,"PNG")
+b.j["images"]=[{"bufferView":b.add_view(png.getvalue()),"mimeType":"image/png"}]
+b.j["textures"]=[{"source":0}]
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d); src=root/"src.glb"; out=root/"assets/inbox-hold/material.glb"
+ raw=b.to_bytes(); src.write_bytes(raw)
+ with patch.object(g,"approved_original",return_value=(raw,{"sha256":hashlib.sha256(raw).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+  try: g.refine(src,out,root,{0:"bark"}); assert False
+  except ValueError: pass
+  r=g.refine(src,out,root,{0:"bark"},preserve_textures=True)
+ q=g.Glb.load(out)
+ assert q.j["materials"][0]["pbrMetallicRoughness"]==b.j["materials"][0]["pbrMetallicRoughness"]
+ assert len(q.j["images"])==2 and q.j["images"][0]==b.j["images"][0]
+ assert q.view_bytes(q.j["images"][0]["bufferView"])==png.getvalue()
+ assert q.j["materials"][0]["normalTexture"]["index"]==1 and r["materials"][0]["maps"]==1
+ assert q.bin.startswith(b.bin) and src.read_bytes()==raw and r["nativeVisualQa"]=="UNVERIFIED"
+`;
+  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
