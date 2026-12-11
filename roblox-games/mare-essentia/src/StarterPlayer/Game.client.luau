@@ -19725,8 +19725,8 @@ do
 					local notes = {}
 					for _, fact in article.facts do table.insert(notes, fact[1] .. " · " .. fact[2]) end
 					if #notes > 0 then section("기록 정보", table.concat(notes, "\n")) end
-					if not wikiEntry then para("기존 발견 기록 · 상세 해설 준비 중", 14, SOFTT, false) end
-				elseif not article and not wikiEntry then para("상세 해설 원고 준비 중", 14, SOFTT, false) end
+						if not wikiEntry then para("자료: 게임 내 지식 기록", 14, SOFTT, false) end
+				end
 				-- [부록] 긴 원고는 그대로 읽고 지도·연표·관련 도판은 필요할 때만 생성한다.
 				local appendix = Instance.new("TextButton")
 				appendix.Name = "EncyclopediaAppendix"
@@ -20162,7 +20162,10 @@ function H.encyclopediaRecord(card, article)
 	if article or card.combatArt then return article end
 	-- Existing descriptions stay visible without inventing history or guessing a Wikipedia page.
 	local summary = card.description
-	if type(summary) ~= "string" or summary == "" then return nil end
+	if type(summary) ~= "string" or not string.match(summary, "%S") then
+		local title = if type(card.name) == "string" and string.match(card.name, "%S") then card.name else tostring(card.id)
+		summary = title .. " · 게임 내 지식 기록"
+	end
 	local facts = {}
 	local function fact(label, value)
 		if type(value) == "string" and value ~= "" then table.insert(facts, { label, value }) end
@@ -20182,6 +20185,8 @@ function RENDERERS.encyclopedia()
 	-- [계정별 책갈피] 이전 접속의 서버 저장을 진실값으로 쓴다.
 	H.encyclopediaBookmarkId = cx.bookmarkId
 	local articles = require(Shared:WaitForChild("KnowledgeCards")).Articles
+	local wikiModule = Shared:FindFirstChild("EncyclopediaWikipediaGenerated")
+	local wikiById = if wikiModule then require(wikiModule) else {}
 	local all, groups, known, byId = {}, { { id = "all", name = "전체" } }, {}, {}
 	local fieldCounts, fieldTotals, explained, pictured = {}, {}, 0, 0
 	local collectedOriginals = 0
@@ -20454,6 +20459,11 @@ function RENDERERS.encyclopedia()
 						table.insert(words, tostring(fact[2] or ""))
 					end
 				end
+			end
+			local wiki = wikiById[card.id]
+			if not card.combatArt and card.evidenceId ~= "fiction" and wiki then
+				table.insert(words, wiki.title or "")
+				table.insert(words, wiki.excerpt or "")
 			end
 			for _, tag in (card.tags or {}) do table.insert(words, tostring(tag)) end
 			for _, alias in (card.aliases or {}) do table.insert(words, tostring(alias)) end
