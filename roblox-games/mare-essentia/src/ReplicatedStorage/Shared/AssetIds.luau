@@ -1102,6 +1102,8 @@ return {
 	["Naval/sambuk-custom"] = 117047314794044,
 	["Naval/sambuk-v5"] = 86135386082691,
 	["Naval/sambuk-v5-mobile"] = 97141011961667,
+	["Naval/sea_baltic_near"] = 71788263440642,
+	["Naval/sea_biscay_near"] = 74313030312251,
 	["Naval/sekibune-custom"] = 91453811460330,
 	["Naval/sekibune-v5"] = 84083867717795,
 	["Naval/sekibune-v5-mobile"] = 97720156753449,
