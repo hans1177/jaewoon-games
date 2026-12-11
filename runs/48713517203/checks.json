@@ -1,42 +1,46 @@
 {
-  "runId": "48250022599",
+  "runId": "48713517203",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-poselab.json",
-  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-poselab.json",
-  "scriptSha256": "97e053bde306ed634482d1dd89c3f51dca13522546e00e44a28d276b4115b868",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-facilities.json",
+  "scriptPath": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-facilities.json",
+  "scriptSha256": "9af25e3db28c5de95a022422826b922c5196749f3195fda7e9b88ac8a4d1cef0",
   "portBatch": null,
-  "sourceRevision": "0a33a30d2df9fbe9fec1a0cdf69917b844386f3c",
-  "result": "PASS",
+  "sourceRevision": "2d352659be681636a40ae3d642513ce767d3004d",
+  "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-48250022599",
+    "name": "studio-frames-48713517203",
     "retentionDays": 1,
-    "runId": "48250022599"
+    "runId": "48713517203"
   },
   "mainFreshness": "CURRENT",
-  "mainShaAtArchive": "163993c94da09508c7e7da8c43b6aaec43b60a73",
-  "failureStage": null,
-  "failureSignature": null,
+  "mainShaAtArchive": "28113ea3cc1551ede669a5ed922701d079a0f547",
+  "failureStage": "STUDIO_EXECUTION",
+  "failureSignature": "STUDIO_SCRIPT_REPORTED_ERRORS",
   "summary": {
-    "plannedSteps": 6,
-    "completedSteps": 6,
+    "plannedSteps": 42,
+    "completedSteps": 0,
     "plannedClicks": 0,
     "successfulClicks": 0,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 2,
-    "capturedFrames": 2,
+    "plannedFrames": 6,
+    "capturedFrames": 0,
     "abortedEarly": false
   },
-  "errors": [],
+  "errors": [
+    "ROBLOX_STUDIO_MCP_TOOL_ERROR:video_capture:Unable to start MCP video recording: NoSpaceOnDevice | text"
+  ],
   "compositeErrors": {
     "groups": [],
     "failedSteps": 0,
     "continuedFailures": 0,
-    "remainingSteps": 0,
+    "remainingSteps": 42,
     "consoleErrors": [],
-    "otherErrors": []
+    "otherErrors": [
+      "ROBLOX_STUDIO_MCP_TOOL_ERROR:video_capture:Unable to start MCP video recording: NoSpaceOnDevice | text"
+    ]
   },
   "directiveCoverage": {
-    "sourceRevision": "0a33a30d2df9fbe9fec1a0cdf69917b844386f3c",
+    "sourceRevision": "2d352659be681636a40ae3d642513ce767d3004d",
     "exactScript": false,
     "mapBlob": "21f725ef2af1f0a4aa7a8a3e37358e612227a915",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -390,93 +394,306 @@
       "step": 0,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 1,
       "type": "luau",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 2,
       "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 3,
-      "type": "capture",
-      "name": "poselab_stage",
-      "status": "PASS",
-      "screenshots": [
-        "poselab_stage-0.jpg"
-      ]
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
       "step": 4,
-      "type": "luau",
+      "type": "wait",
       "name": "",
-      "status": "PASS",
+      "status": "NOT_RUN",
       "screenshots": []
     },
     {
       "step": 5,
-      "type": "capture",
-      "name": "poselab_probe",
-      "status": "PASS",
-      "screenshots": [
-        "poselab_probe-0.jpg"
-      ]
-    }
-  ],
-  "screenshotComparison": [
-    {
-      "name": "poselab_probe-0.jpg",
-      "sha256": "852f975ce260e3da6cb047761bceaead67bc57319d66045d94db23b729c2acca",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 475,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48250022599"
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
     },
     {
-      "name": "poselab_stage-0.jpg",
-      "sha256": "ec52b7184321040153c88e8cc8c57ae25777d8263aff3f85c6b4c387035c1817",
-      "comparison": "NO_BASELINE",
-      "width": 1311,
-      "height": 475,
-      "baseline": null,
-      "visualQuality": "UNVERIFIED",
-      "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48250022599"
+      "step": 6,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 7,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 8,
+      "type": "capture",
+      "name": "f_trade",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 9,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 10,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 11,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 12,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 13,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 14,
+      "type": "capture",
+      "name": "f_route",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 15,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 16,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 17,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 18,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 19,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 20,
+      "type": "capture",
+      "name": "f_yard",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 21,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 22,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 23,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 24,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 25,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 26,
+      "type": "capture",
+      "name": "f_quest",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 27,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 28,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 29,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 30,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 31,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 32,
+      "type": "capture",
+      "name": "f_codex",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 33,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 34,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 35,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 36,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 37,
+      "type": "wait",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 38,
+      "type": "capture",
+      "name": "f_status",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 39,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 40,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
+    },
+    {
+      "step": 41,
+      "type": "luau",
+      "name": "",
+      "status": "NOT_RUN",
+      "screenshots": []
     }
   ],
+  "screenshotComparison": [],
   "screenshotFrameAudit": {
-    "checked": 2,
+    "checked": 0,
     "invalid": 0,
-    "images": [
-      {
-        "name": "poselab_probe-0.jpg",
-        "bytes": 67665,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      },
-      {
-        "name": "poselab_stage-0.jpg",
-        "bytes": 66609,
-        "width": 1311,
-        "height": 475,
-        "status": "PASS"
-      }
-    ],
-    "meaning": "Real JPEG/PNG headers, dimensions and byte lengths only; artistic quality requires visual review"
+    "uniqueImages": 0,
+    "duplicateSceneFrames": 0,
+    "duplicateGroups": [],
+    "images": [],
+    "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
   "previousRunId": null
