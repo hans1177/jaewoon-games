@@ -58,6 +58,33 @@
       "path": "runs/48841490469"
     },
     {
+      "runId": "48842789529",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-11T18:05:57.831Z",
+      "sourceRevision": "0830d7e1978fde05fef4a16ea3c889ed727d098c",
+      "captureArtifact": {
+        "name": "studio-frames-48842789529",
+        "retentionDays": 1,
+        "runId": "48842789529"
+      },
+      "result": "FAIL",
+      "frames": 16,
+      "changedFrames": 11,
+      "summary": {
+        "plannedSteps": 1302,
+        "completedSteps": 70,
+        "plannedClicks": 15,
+        "successfulClicks": 8,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 16,
+        "abortedEarly": true
+      },
+      "path": "runs/48842789529"
+    },
+    {
       "runId": "48840715984",
       "kind": "deep",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
@@ -110,33 +137,6 @@
         "abortedEarly": true
       },
       "path": "runs/48839067949"
-    },
-    {
-      "runId": "48833707310",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-11T17:16:55.421Z",
-      "sourceRevision": "cced4e1056f1fdcdd7bec50967e1ba9136804ef2",
-      "captureArtifact": {
-        "name": "studio-frames-48833707310",
-        "retentionDays": 1,
-        "runId": "48833707310"
-      },
-      "result": "FAIL",
-      "frames": 16,
-      "changedFrames": 12,
-      "summary": {
-        "plannedSteps": 1302,
-        "completedSteps": 70,
-        "plannedClicks": 15,
-        "successfulClicks": 8,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 16,
-        "abortedEarly": true
-      },
-      "path": "runs/48833707310"
     },
     {
       "runId": "48826048115",
