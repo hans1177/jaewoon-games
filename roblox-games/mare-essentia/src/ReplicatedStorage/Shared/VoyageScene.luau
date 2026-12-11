@@ -1263,7 +1263,6 @@ function VoyageScene.play(info)
 	end
 	local enemy = nil
 	local enemyY = 1.2
-	local barrel = nil
 	if ev.kind == "pirates" then
 		enemy = info.makeShip(folder, "frigate", ORIGIN + Vector3.new(0, 1.2, 0))
 		enemy.Name = "PirateShip"
@@ -1276,8 +1275,7 @@ function VoyageScene.play(info)
 		end
 		enemyY = restY(enemy)
 		enemy:PivotTo(enemy:GetPivot() + Vector3.new(0, -500, 0)) -- 아직 숨김
-	elseif ev.kind == "drift" then
-		barrel = part(folder, Vector3.new(3, 2.6, 3), CFrame.new(ORIGIN), Color3.fromRGB(120, 76, 44), Enum.Material.Wood, Enum.PartType.Cylinder)
+
 	end
 	local enemyBase = enemy and enemy:GetPivot()
 	local enemyRot = enemyBase and (CFrame.new(-enemyBase.Position) * enemyBase)
@@ -1514,7 +1512,16 @@ function VoyageScene.play(info)
 		end
 		folder:SetAttribute("VoyageAutoSlotCount", placed)
 	end
-	if ev.kind == "dolphins" then
+	if ev.kind == "drift" or ev.kind == "wreck" then
+		-- 등록된 실제 통과 난파선만 수면에 부분 잠김으로 배치한다.
+		local isWreck = ev.kind == "wreck"
+		local rec = addProp("Naval", if isWreck then "ship-wreck" else "barrel",
+			if isWreck then 18 else 3, if isWreck then 36 else 14, 0.5, math.pi / 2, 0)
+		if rec then
+			local _, size = rec.m:GetBoundingBox()
+			rec.y -= size.Y * (if isWreck then 0.55 else 0.40)
+		end
+	elseif ev.kind == "dolphins" then
 		addSpray(18, 0.46, 16, 40, 3)
 		addSpray(-22, 0.5, 18, 40, 3)
 		addSpray(30, 0.54, 15, 40, 3)
@@ -2350,12 +2357,6 @@ function VoyageScene.play(info)
 					enemy:PivotTo(CFrame.new(pos.X, -500, pos.Z) * enemyRot)
 				end
 			end
-		end
-		if barrel then
-			-- 표류물: 진행 방향 앞에서 다가왔다 뒤로 지나간다
-			local front = (EVENT_AT + EVENT_LEN / 2 - k) * total * 0.5
-			local bp = pos + Vector3.new(math.cos(yaw), 0, -math.sin(yaw)) * front + right * 14
-			barrel.CFrame = CFrame.new(bp.X, 0.3 + math.sin(t * 2) * 0.25, bp.Z) * CFrame.Angles(t * 0.4, t * 0.2, math.pi / 2)
 		end
 		for _, tr in traffic do
 			-- 제 갈 길로 천천히 항해한다. 멀어지면 방향을 틀어 항로 근처로 돌아온다.
