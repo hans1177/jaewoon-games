@@ -608,3 +608,42 @@ test('reviewed resident artifact intake uses existing candidate and registrar wi
     for(const k of ['sha256','qualitySha256','licenseSha256','sheetSha256'])assert.match(row[k],/^[a-f0-9]{64}$/);
   }
 });
+
+
+test('승인 원본 리그 UV 보완: 이음 정점 관절·정수 가중치·동작·삼각형 보존', {skip: !hasNumpy || spawnSync('python3',['-c','import PIL']).status!==0}, () => {
+  const script = `import sys, tempfile, pathlib, json, struct, hashlib
+sys.path.insert(0,"tools/devloop")
+import glb_tool as g
+import numpy as n
+from unittest.mock import patch
+j={"asset":{"version":"2.0"},"scenes":[{"nodes":[0,1]}],"nodes":[{"mesh":0,"skin":0},{"name":"Root","children":[2]},{"name":"Body1","translation":[0,1,0]}],"meshes":[{"primitives":[]}],"skins":[{"joints":[1,2]}],"materials":[{"pbrMetallicRoughness":{"baseColorFactor":[.4,.5,.6,1]}}],"buffers":[{"byteLength":0}]}
+raw=json.dumps(j).encode(); raw+=b" "*((-len(raw))%4)
+b=g.Glb(b"glTF"+struct.pack("<II",2,20+len(raw))+struct.pack("<II",len(raw),0x4e4f534a)+raw)
+p=n.array([[0,0,0],[1,0,0],[0,1,0],[0,0,1]],float)
+a={"POSITION":b.add_accessor(p,5126,"VEC3",34962,True),"NORMAL":b.add_accessor(n.tile([0.,0.,1.],(4,1)),5126,"VEC3",34962),"JOINTS_0":b.add_accessor(n.tile([0,1,0,0],(4,1)),5121,"VEC4",34962),"WEIGHTS_0":b.add_accessor(n.array([[255,0,0,0],[128,127,0,0],[64,191,0,0],[0,255,0,0]]),5121,"VEC4",34962)}
+b.j["accessors"][a["WEIGHTS_0"]]["normalized"]=True
+idx=n.array([0,1,2,0,2,3])
+b.j["meshes"][0]["primitives"]=[{"attributes":a,"indices":b.add_accessor(idx,5123,"SCALAR",34963),"material":0}]
+times=b.add_accessor(n.array([0.,1.]),5126,"SCALAR",minmax=True)
+vals=b.add_accessor(n.array([[0.,1.,0.],[0.,1.2,0.]]),5126,"VEC3")
+b.j["animations"]=[{"name":"Idle","samplers":[{"input":times,"output":vals}],"channels":[{"sampler":0,"target":{"node":2,"path":"translation"}}]}]
+with tempfile.TemporaryDirectory() as d:
+ root=pathlib.Path(d); src=root/"src.glb"; out=root/"assets/inbox-hold/Monsters/out.glb"
+ raw=b.to_bytes(); src.write_bytes(raw)
+ proof={"author":"synthetic test only","source":"https://example.invalid/test"}
+ original={"sha256":hashlib.sha256(raw).hexdigest()}
+ with patch.object(g,"approved_original",return_value=(raw,original,proof)):
+  result=g.refine(src,out,root,{0:"scale"},size=128)
+ assert src.read_bytes()==raw and result["skinUvPreservedPrimitives"]==1 and result["nativeVisualQa"]=="UNVERIFIED",result
+ q=g.Glb.load(out); pr=q.j["meshes"][0]["primitives"][0]; a2=pr["attributes"]; ix=q.accessor(pr["indices"]).astype(int)
+ assert "TEXCOORD_0" in a2 and len(q.accessor(a2["POSITION"]))>len(p)
+ for k in a:
+  assert n.array_equal(q.accessor(a2[k])[ix],b.accessor(a[k])[idx]),k
+ assert q.j["accessors"][a2["WEIGHTS_0"]]["normalized"] is True
+ for k in ("nodes","skins","animations","scenes"):
+  assert q.j[k]==b.j[k],k
+ assert q.bin.startswith(b.bin)
+`;
+  const r=spawnSync('python3',['-c',script],{encoding:'utf8',timeout:120000});
+  assert.equal(r.status,0,r.stderr+r.stdout);
+});
