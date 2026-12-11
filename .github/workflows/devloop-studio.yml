@@ -821,24 +821,6 @@ jobs:
           if (-not (Test-Path $mcp)) { throw 'StudioMCP not found' }
           Write-Host "STUDIO=$studio MCP=$mcp"
           $out = Join-Path $env:RUNNER_TEMP 'mare-frames'
-          # Keep checkout/build/report paths on E:. Prefer spacious N: only for this Studio process session.
-          $recordTemp = $jobTemp
-          if ($checkMainFreshness -and $env:CAP_GAME -ceq 'mare-essentia' -and $env:STUDIO_PORT_BATCH -eq '0') {
-            try {
-              $n = [IO.DriveInfo]::new('N:\')
-              $qaHome = Join-Path (Join-Path (Join-Path 'N:\' (-join ([char]0xAC1C, [char]0xC778))) 'Jaewoon3D') 'mare-essentia-qa'
-              if ($n.IsReady -and $n.AvailableFreeSpace -ge 2GB -and (Test-Path -LiteralPath $qaHome -PathType Container)) {
-                $home = Get-Item -LiteralPath $qaHome -Force
-                if (($home.Attributes -band [IO.FileAttributes]::ReparsePoint) -eq 0) {
-                  $recordParent = Join-Path $qaHome '.studio-recording-temp'
-                  $folder = New-Item -ItemType Directory -Path $recordParent -Force
-                  if (($folder.Attributes -band [IO.FileAttributes]::ReparsePoint) -eq 0) {
-                    $recordTemp = (New-Item -ItemType Directory -Path (Join-Path $recordParent ([guid]::NewGuid().ToString('N')))).FullName
-                  }
-                }
-              }
-            } catch { Write-Warning 'STUDIO_N_RECORDING_TEMP_UNAVAILABLE_USING_E' }
-          }
           $reportFile = Join-Path $out 'report.json'
           $studioNodeExitCode = 1
           $firstAttempt = Join-Path $env:RUNNER_TEMP 'mare-first-attempt'
@@ -863,9 +845,6 @@ jobs:
               $knownLogs = @(Get-ChildItem -LiteralPath $graphicsLogRoot -File -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
             }
             try {
-              $env:TEMP = $recordTemp
-              $env:TMP = $recordTemp
-              Write-Host "STUDIO_RECORDING_PROCESS_TEMP_DRIVE=$([IO.Path]::GetPathRoot($recordTemp))"
               Start-Process -FilePath $studio -ArgumentList @($env:MARE_PLACE) -PassThru | Out-Null
               if ($env:CAP_SCRIPT -ne '') {
                 $activeScript = if ($env:CAP_SCRIPT_FILE) { $env:CAP_SCRIPT_FILE } else { "main/$($env:CAP_SCRIPT)" }
@@ -879,8 +858,6 @@ jobs:
               Write-Warning ("STUDIO_MCP_CAPTURE_PROCESS_ERROR=" + $_.Exception.GetType().Name)
             } finally {
               Get-Process RobloxStudioBeta -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-              $env:TEMP = $jobTemp
-              $env:TMP = $jobTemp
               if ($null -ne $graphicsBackup) {
                 [IO.File]::WriteAllBytes($graphicsSettings, $graphicsBackup)
                 $graphicsBackup = $null
