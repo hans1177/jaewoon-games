@@ -1448,9 +1448,10 @@ function NavalBattle.play(opts)
 	local function bar(side, name)
 		local back = Instance.new("Frame")
 		back.AnchorPoint = Vector2.new(if side == "L" then 0 else 1, 0)
-		back.Position = UDim2.new(if side == "L" then 0 else 1, if side == "L" then 16 else -16, 0, 34)
+		back.Position = UDim2.new(if side == "L" then 0 else 1, if side == "L" then MobileUI.BattleEdge else -MobileUI.BattleEdge, 0, 34)
 		back.Size = UDim2.new(if battleViewport.X < 480 then 0.23 elseif battleViewport.X < 720 then 0.25 else 0.26, 0, 0, 15)
 		back.BackgroundColor3 = Color3.fromRGB(26, 34, 40)
+		back.BackgroundTransparency = MobileUI.BattlePanelAlpha
 		back.BorderSizePixel = 0
 		back.Parent = gui
 		local c = Instance.new("UICorner")
@@ -1458,7 +1459,7 @@ function NavalBattle.play(opts)
 		c.Parent = back
 		local st = Instance.new("UIStroke")
 		st.Color = Color3.fromRGB(214, 170, 82)
-		st.Thickness = 1.5
+		st.Thickness = MobileUI.BattleStroke
 		st.Parent = back
 		local fill = Instance.new("Frame")
 		fill.Size = UDim2.fromScale(1, 1)
@@ -1470,7 +1471,7 @@ function NavalBattle.play(opts)
 		c2.Parent = fill
 		local nm = label(gui, name, 14)
 		nm.AnchorPoint = Vector2.new(if side == "L" then 0 else 1, 0)
-		nm.Position = UDim2.new(if side == "L" then 0 else 1, if side == "L" then 16 else -16, 0, 12)
+		nm.Position = UDim2.new(if side == "L" then 0 else 1, if side == "L" then MobileUI.BattleEdge else -MobileUI.BattleEdge, 0, 12)
 		nm.Size = UDim2.new(if battleViewport.X < 480 then 0.23 elseif battleViewport.X < 720 then 0.27 else 0.33, 0, 0, 20)
 		nm.TextTruncate = Enum.TextTruncate.AtEnd
 		nm.TextXAlignment = if side == "L" then Enum.TextXAlignment.Left else Enum.TextXAlignment.Right
@@ -1806,7 +1807,7 @@ function NavalBattle.play(opts)
 		local count = if MOBILE_VFX then 28 else 40 -- [깨끗한 탐지 원] 모바일 포각 윤곽을 다듬되 고정 파츠만 재사용
 		local segmentLength = 2 * math.pi * cannon.range / count * 0.86
 		for i = 1, count do
-			local seg = part(folder, Vector3.new(0.72, 0.12, segmentLength), CFrame.new(ORIGIN), Color3.fromRGB(255, 210, 128), Enum.Material.Neon)
+			local seg = part(folder, Vector3.new(MobileUI.BattleWarningWidth, 0.06, segmentLength), CFrame.new(ORIGIN), Color3.fromRGB(255, 210, 128), Enum.Material.Neon)
 			seg.Transparency = 0.78
 			rangeRing.segments[i] = seg
 			-- 고정 원주 방향은 생성 시 한 번만 계산한다.
@@ -7823,7 +7824,9 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					alpha = if readyArc then 0.25 else 0.9
 				end
 				if seg.Color ~= tint then seg.Color = tint end
-				local transparency = if opts.cardOnly then 1 else 1 - rangeRing.fade * (1 - alpha)
+				-- 비조준 영역은 숨기고 실제 선측과 적 방향만 절제된 밝기로 남긴다.
+				local transparency = if opts.cardOnly or (not sideArc and not onEnemy) then 1
+					else 1 - rangeRing.fade * (1 - math.max(alpha, 0.48))
 				if seg.Transparency ~= transparency then seg.Transparency = transparency end
 			end
 			rangeRing.lastPos, rangeRing.lastRange = me.pos, cannon.range
@@ -7836,7 +7839,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				local edgePosition = rangeRing.segments[1].CFrame:PointToObjectSpace(rim)
 				if radar.origin.Position ~= originPosition then radar.origin.Position = originPosition end
 				if radar.edge.Position ~= edgePosition then radar.edge.Position = edgePosition end
-				local enabled = not opts.cardOnly and not broadsideReady and rangeRing.fade > 0.08 and phase == "duel"
+				local enabled = not opts.cardOnly and not broadsideReady and inRange and rangeRing.fade > 0.08 and phase == "duel"
 				if radar.beam.Enabled ~= enabled then radar.beam.Enabled = enabled end
 				local ready = inRange and aligned
 				if radar.ready ~= ready then
@@ -8104,10 +8107,12 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			local focus = ORIGIN + me.pos + sep * 0.5 + Vector3.new(0, 4, 0)
 			-- [선박 3D 실루엣] 비스듬한 측면에서 선수·돛·함포가 동시에 보이도록 좌우 시차를 준다.
 			local side = Vector3.new(-f.Z, 0, f.X)
-			local cameraDistance = (if MOBILE_VFX then 133 else 145) + dist * (if MOBILE_VFX then 0.47 else 0.49)
+			-- 함선 크기와 적 거리를 함께 고려해 가까운 배가 지나치게 작게 보이지 않게 한다.
+			local cameraDistance = if opts.cardOnly then (if MOBILE_VFX then 133 else 145) + dist * (if MOBILE_VFX then 0.47 else 0.49)
+				else math.clamp(math.max(me.length, foe.length) * 1.7 + dist * 0.52, if MOBILE_VFX then 108 else 116, 340)
 			local camPos = ORIGIN + me.pos - f * cameraDistance
 				+ (if opts.cardOnly then Vector3.zero else side * math.min(25, 13 + dist * 0.055))
-				+ Vector3.new(0, math.min(72, 51 + dist * 0.09), 0)
+				+ Vector3.new(0, if opts.cardOnly then math.min(72, 51 + dist * 0.09) else math.clamp(math.max(me.length, foe.length) * 0.68 + dist * 0.09, 36, 86), 0)
 			if cardBusy then
 				local mid = (me.pos + foe.pos) / 2
 				local perp = Vector3.new(-sep.Z, 0, sep.X)
@@ -8161,7 +8166,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			else
 				FX.cam = { pos = camPos, focus = focus }
 			end
-			local cameraFrame = CFrame.lookAt(FX.cam.pos + Vector3.new((math.random() - 0.5) * shake, (math.random() - 0.5) * shake, 0), FX.cam.focus)
+			local cameraFrame = CFrame.lookAt(FX.cam.pos + Vector3.new((math.random() - 0.5) * math.min(shake, MobileUI.BattleShakeMax), (math.random() - 0.5) * math.min(shake, MobileUI.BattleShakeMax), 0), FX.cam.focus)
 			if cam.CFrame ~= cameraFrame then cam.CFrame = cameraFrame end
 		end
 	end))
