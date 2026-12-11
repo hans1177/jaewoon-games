@@ -3277,6 +3277,27 @@ for (const item of refinedPlan ? [] : reviewedSceneModels) {
   if (!plan.some(entry=>entry.kind===item.kind && entry.name===item.name)) plan.push(item);
 }
 
+// Owner-authored visual sources, pinned to the exact reviewed Git blobs in this repository.
+const captainSourceManifest = path.join(ROOT, 'docs/production/rouen-wardrobe-v1/registration-sources.json');
+if (!refinedPlan && !studioRegrantPath && existsSync(captainSourceManifest)) {
+  const pack = JSON.parse(await fs.readFile(captainSourceManifest, 'utf8'));
+  for (const source of pack) {
+    const id = source.kind + '/' + source.name;
+    if (!/^(?:People\/captain_source_[a-z0-9_]+|Relics\/weapon-[a-z0-9-]+-concept)$/.test(id)
+        || !/^(?:east-six|national-v2\/(?:garments|extras)|props-concept)\/[a-z0-9_-]+\.glb$/.test(source.path))
+      throw new Error('MARE_CAPTAIN_SOURCE_MANIFEST_INVALID:' + id);
+    const file = path.join(path.dirname(captainSourceManifest), source.path);
+    const bytes = await fs.readFile(file);
+    const gitBlob = crypto.createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
+    if (gitBlob !== source.blob || bytes.length < 20 || bytes.toString('ascii',0,4) !== 'glTF'
+        || bytes.readUInt32LE(4) !== 2 || bytes.readUInt32LE(8) !== bytes.length
+        || plan.some(item=>item.kind===source.kind && item.name===source.name))
+      throw new Error('MARE_CAPTAIN_SOURCE_INVALID:' + id);
+    const sourceSha256 = crypto.createHash('sha256').update(bytes).digest('hex');
+    plan.unshift({kind:source.kind, name:source.name, file, ext:'.glb', assetType:'Model',
+      license:'PROJECT_ORIGINAL_ART', captainSource:true, sourceLicense:{license:'PROJECT_ORIGINAL_ART',sourceSha256}});
+  }
+}
 if (refinedPlan) plan.push(refinedPlan);
 let registry = refinedPlan ? {schema:1,gameId:'mare-essentia',universeId:UNIVERSE_ID,assets:{}} :
   {schema: 1, universeId: UNIVERSE_ID, license: 'CC0-1.0', assets: {}};
@@ -3765,9 +3786,9 @@ for (const item of plan) {
           : item.license === 'CC0-1.0' ? 'Tiny Speck Glitch / CC0, vector conversion by Bart; see assets/SOURCES.md'
           : 'Icons by Lorc, Delapouite, Lord Berandas, Skoll / game-icons.net / CC BY 3.0. Color edit and PNG export for Mare Essentia; see assets/SOURCES.md'
         : item.assetType === 'Model' && item.license === 'PROJECT_ORIGINAL_ART'
-        ? 'Original 3D model for Mare Essentia; source, license, and SHA-256 in assets/' + item.kind.toLowerCase() + '/' + item.name + item.ext + '.license.json'
+        ? item.captainSource ? 'Original Mare Essentia game visual source, not an avatar wearable; exact source recorded in project manifest' : 'Original 3D model for Mare Essentia; source, license, and SHA-256 in assets/' + item.kind.toLowerCase() + '/' + item.name + item.ext + '.license.json'
         : 'CC0 model for Mare Essentia (' + item.kind + '); see assets/SOURCES.md',
-      creationContext: {creator: {userId: Number(creatorId)}, ...((item.studioReregister || item.residentTrial || item.relicTrial || sharedVfxOwnedUpload) ? {expectedPrice: 0} : {})},
+      creationContext: {creator: {userId: Number(creatorId)}, ...((item.captainSource || item.studioReregister || item.residentTrial || item.relicTrial || sharedVfxOwnedUpload) ? {expectedPrice: 0} : {})},
     }));
     form.set('fileContent', new Blob([binary], {type: uploadExt === '.png' ? 'image/png' : ['.jpg', '.jpeg'].includes(uploadExt) ? 'image/jpeg' : uploadExt === '.gltf' ? 'model/gltf+json' : uploadExt === '.glb' ? 'model/gltf-binary' : 'model/fbx'}), item.name + uploadExt);
     if (item.refined && !item.resume) {
