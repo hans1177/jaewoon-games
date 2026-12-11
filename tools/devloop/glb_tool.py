@@ -1396,9 +1396,40 @@ def rig(src, out, game, skeleton):
         segments = []
         duration = float(clip.get("duration", 0))
         tracks = clip.get("tracks", {})
+        generators = clip.get("generators", [])
+        if not isinstance(tracks, dict) or not isinstance(generators, list) or len(generators) > 12:
+            raise ValueError("동작 생성 그룹 범위 오류")
+        tracks = dict(tracks)
+        generated = {}
+        for group in generators:
+            if not isinstance(group, dict):
+                raise ValueError("동작 생성 그룹 형식 오류")
+            chain = group.get("joints")
+            axis = np.asarray(group.get("axis"), dtype=float)
+            mode = group.get("mode", "wave")
+            amplitude = float(group.get("amplitudeDegrees", 25))
+            bias = float(group.get("biasDegrees", 0))
+            phase = float(group.get("phaseCycles", 0))
+            step = float(group.get("phaseStepCycles", .125))
+            cycles = float(group.get("cycles", 1))
+            taper = float(group.get("taper", 0))
+            limit = float(group.get("limitDegrees", 90))
+            if (not isinstance(chain, list) or not 1 <= len(chain) <= 49 or len(set(chain)) != len(chain)
+                    or any(n not in names or n == "Root" or n in tracks or n in generated for n in chain)
+                    or axis.shape != (3,) or not np.isfinite(axis).all() or np.linalg.norm(axis) < 1e-8
+                    or mode not in ("wave", "pulse")
+                    or not all(math.isfinite(x) for x in (amplitude,bias,phase,step,cycles,taper,limit))
+                    or not 0 < amplitude <= 170 or not 0 < limit <= 170 or abs(bias)+amplitude > limit
+                    or not -4 <= phase <= 4 or not -.5 <= step <= .5 or not .25 <= cycles <= 4 or not 0 <= taper <= .95
+                    or (clip.get("loop") is True and mode == "wave" and cycles != round(cycles))):
+                raise ValueError("동작 생성 관절·진폭·위상·제한 오류")
+            for i, joint in enumerate(chain):
+                local_amp = amplitude * (1-taper*i/max(1,len(chain)-1))
+                generated[joint] = {"axis":axis.tolist(),"mode":mode,"amplitude":local_amp,"bias":bias,
+                                    "phase":phase+i*step,"cycles":cycles,"limitDegrees":limit}
         if sequence is not None:
             if (not isinstance(sequence, list) or not 2 <= len(sequence) <= 8
-                    or tracks or clip.get("contacts") or "duration" in clip):
+                    or tracks or generated or clip.get("contacts") or "duration" in clip):
                 raise ValueError("연결 모션은 기존 클립 2~8개와 속도·전환만 지정")
             duration = 0.
             for part in sequence:
@@ -1419,13 +1450,34 @@ def rig(src, out, game, skeleton):
                                  "sourceDuration": source["duration"]})
         if (not isinstance(name, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", name)
                 or name in clip_names or not math.isfinite(duration) or not .25 <= duration <= 15
-                or not isinstance(tracks, dict) or (not tracks and not segments) or "Root" in tracks or set(tracks) - set(names)):
+                or not isinstance(tracks, dict) or (not tracks and not generated and not segments) or "Root" in tracks or set(tracks) - set(names)):
             raise ValueError("모션 이름·시간·관절 범위 오류")
         clip_names.add(name)
         times = np.linspace(0, duration, math.ceil(duration * 30) + 1)
         time_id = g.add_accessor(times, 5126, "SCALAR", minmax=True)
         anim = {"name": name, "samplers": [], "channels": []}
         moving = 0
+        for joint, track in generated.items():
+            # 관절 그룹의 위상차·진폭만으로 30Hz 실제 회전값을 제작한다.
+            # 파동: 주기 반복. 펄스: 준비-발동-복귀, 양끝은 중립 자세.
+            phase = times / duration
+            if track["mode"] == "wave":
+                degrees = track["bias"] + track["amplitude"] * np.sin(2*np.pi*(phase*track["cycles"]-track["phase"]))
+            else:
+                envelope = np.sin(np.pi*phase)**2
+                degrees = track["bias"] + track["amplitude"] * envelope * np.sin(2*np.pi*(phase*track["cycles"]-track["phase"]))
+            if clip.get("loop") is True:
+                degrees[-1]=degrees[0]
+            axis=np.asarray(track["axis"],float)
+            axis/=np.linalg.norm(axis)
+            angle=np.deg2rad(degrees)/2
+            vals=np.c_[np.sin(angle)[:,None]*axis,np.cos(angle)]
+            if np.ptp(degrees)>.001 and influences[names.index(joint)]:
+                moving+=1
+            oi=g.add_accessor(vals,5126,"VEC4")
+            si=len(anim["samplers"])
+            anim["samplers"].append({"input":time_id,"output":oi,"interpolation":"LINEAR"})
+            anim["channels"].append({"sampler":si,"target":{"node":joint_start+names.index(joint),"path":"rotation"}})
         for joint, track in tracks.items():
             axis = np.asarray(track.get("axis"), dtype=float)
             keys = np.asarray(track.get("keys"), dtype=float)
@@ -1519,7 +1571,7 @@ def rig(src, out, game, skeleton):
             if parents[lower] != upper or parents[tip] != lower:
                 raise ValueError("접촉 관절은 직접 연결된 2단 사슬만 지원")
             touched.update(chain)
-            if chain[0] in tracks or chain[1] in tracks:
+            if any(n in tracks or n in generated for n in chain[:2]):
                 raise ValueError("접촉 보정 관절과 직접 회전 트랙 충돌")
             scene = Scene(g)
             frames = [np.tile([0.,0.,0.,1.], (len(times),1)) for _ in range(2)]
@@ -1629,7 +1681,7 @@ def rig(src, out, game, skeleton):
             raise ValueError("모션에 실제 메시 변형 없음")
         authored[name] = {"duration": duration, "animation": anim}
         motion_evidence.append({"name": name, "duration": duration, "movingWeightedJoints": moving,
-                                "sequence": segments,
+                                "sequence": segments, "generatedTracks": generated,
                                 "maxVertexDisplacement": max_move, "maxEdgeStretchRatio": max_stretch,
                                 "groundPenetration": max(0., float(lo[1]) - min_y), "contactCorrection": contact_evidence,
                                 "visualQa": "UNVERIFIED", "runtimeVerified": False})
