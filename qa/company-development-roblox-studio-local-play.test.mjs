@@ -3892,7 +3892,13 @@ test('Mare Studio deep script validates current gameplay and excludes removed ta
   assert.doesNotMatch(slowIntro[0].code,/for attempt=1,120 do/);
   assert.doesNotMatch(slowIntro[0].code,/InvokeServer\("Intro(?:Name|Companion|Portrait)"/);
   assert.deepEqual(steps.filter(step=>step.timeoutMs!==undefined).map(step=>step.timeoutMs).sort((a,b)=>a-b),[65000,85000,85000,90000]);
-  assert.equal(steps.filter(step=>step.type==='click_from_luau').length,12);
+  // 실제 화면 입력의 추가·누락·순서 변경을 모두 검증한다.
+  assert.deepEqual(steps.filter(step=>step.type==='click_from_luau').map(step=>step.label),[
+    'title01','titleNationNext','title02','titleOriginNext','title03',
+    'qa_tab_trade_to_harbor','qa_tab_route_to_map','qa_close_full_sailing_chart',
+    'qa_tab_status_to_tech','qa_tab_status_to_crew','yard_compare_tab','yard_book_close',
+    'card_practice_menu_open','card_practice_exit','field_entry'
+  ]);
   assert.equal(steps.filter(step=>step.type==='capture').length,184);
   // [장면 생명주기] 카드판 스킵은 실제 입력으로 종료하고 전투 잠금이 해제된 뒤 항해/지상맵을 실행한다.
   const cardExitIndex=steps.findIndex(step=>step.label==='card_practice_exit');
@@ -4855,7 +4861,13 @@ test('Mare 36 designed ships have source-verified registered models and seven-co
     assert.ok(audit.code.includes('for _,name in {asset,full,mobile} do'));
     assert.ok(audit.code.includes('bp.id.."-v5-mobile"'));
     assert.ok(audit.code.includes('ship:GetAttribute("MareShipV5Model")==expected'));
-    assert.ok(audit.code.includes('UserInputService").TouchEnabled'));
+    // 실제 적응 품질 단계와 반대 단계의 원본까지 검증한다.
+    assert.ok(audit.code.includes('local tier=Pose.visualTier()'));
+    assert.ok(audit.code.includes('local expected=if tier<=2 then mobile else full'));
+    assert.ok(audit.code.includes('local otherTier=if tier<=2 then 3 else 2'));
+    assert.ok(audit.code.includes('PS.makeShip(folder,bp.id,pos,nil,otherTier,true)'));
+    assert.ok(audit.code.includes('other:GetAttribute("MareShipV5Model")==otherName'));
+    assert.ok(audit.code.includes('SHIP_EXACT_VARIANT_LENGTH:'));
     assert.ok(audit.code.includes('SHIP_MODEL_IMPORT_MISSING:'));
     assert.equal(audit.code.split('local deadline=os.clock()+140').length-1,1);
   }
@@ -5130,9 +5142,9 @@ test('Studio collects independent menu assertion failures without suppressing fa
   assert.ok(begin>=0&&end>begin);
   const decision=new Function('failureText','steps','n','st','started','motionExport','mareScript',script.slice(begin,end)+'return collectAndContinue;');
   const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
-  const index=steps.findIndex((row,i)=>row.code?.includes('ROUTE_CHART_CONTENT_MISSING')&&steps[i+1]?.name==='qa_click_route_to_map');
+  const index=steps.findIndex((row,i)=>row.code?.includes('QA_REAL_TAB_CLICK_PASS:trade_TO_harbor')&&steps[i+1]?.name==='qa_click_trade_to_harbor');
   assert.ok(index>=0);
-  const message='ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:AssistantCommand:30: ROUTE_CHART_CONTENT_MISSING | text';
+  const message='ROBLOX_STUDIO_MCP_TOOL_ERROR:execute_luau:AssistantCommand:30: QA_NAV_AFTER_TARGET_NOT_SELECTED | text';
   const current=steps[index];
   assert.equal(decision(message,steps,index,current,true,false),true);
   assert.equal(decision(message,steps,index,current,false,false),false);
@@ -5143,6 +5155,11 @@ test('Studio collects independent menu assertion failures without suppressing fa
     assert.equal(decision(message,steps,index,row,true,false),false);
   const dependent=steps.slice();dependent[index+2]={type:'click_from_luau'};
   assert.equal(decision(message,dependent,index,current,true,false),false);
+  // 전체 화면 해도는 다음 조작이 실제 닫기 클릭이므로 실패 시 종속 입력을 실행하면 안 된다.
+  const chartIndex=steps.findIndex((row,i)=>row.code?.includes('ROUTE_CHART_ART_NOT_LOADED')&&steps[i+1]?.name==='qa_click_route_to_map');
+  assert.ok(chartIndex>=0);
+  assert.equal(steps[chartIndex+2]?.label,'qa_close_full_sailing_chart');
+  assert.equal(decision('AssistantCommand:30: ROUTE_CHART_ART_NOT_LOADED',steps,chartIndex,steps[chartIndex],true,false,true),false);
   assert.ok(script.indexOf('report.errors.push(\'step\'+n')<script.indexOf('if(collectAndContinue)'));
   assert.ok(script.includes('remainingSteps:Math.max(0,report.summary.plannedSteps-report.summary.completedSteps)'));
   assert.ok(script.includes('report.log.some(item=>item.step===row.step+1&&item.capture===row.nextScreenshot&&item.files>0)'));
@@ -5184,8 +5201,16 @@ test('Studio continues reviewed menu diagnostics only through a verified reset b
   const begin=script.indexOf('const assertionMarker='),end=script.indexOf('const failureRecord=',begin);
   const decision=new Function('failureText','steps','n','st','started','motionExport','mareScript',script.slice(begin,end)+'return collectAndContinue;');
   const steps=JSON.parse(fs.readFileSync('roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json','utf8'));
+  // 해도 닫기 이후 실제 메뉴 변경을 포함한 관측은 읽기 전용이 아니므로 실패하면 중단한다.
+  const mapIndex=steps.findIndex((row,i)=>row.code?.includes('FACILITY_TAB_RUNTIME_PASS:map')&&steps[i+1]?.name==='tab_map');
+  assert.ok(mapIndex>=0);
+  const mapStep=steps[mapIndex];
+  assert.ok(mapStep.code.includes('QA_CHART_CLOSE_NOT_COMPLETED'));
+  assert.ok(mapStep.code.includes('workspace:SetAttribute("DevCall","Tab_map")'));
+  for(const error of ["AssistantCommand:34: attempt to index nil with 'Parent'",'AssistantCommand:30: ROUTE_CHART_CONTENT_MISSING']){
+    assert.equal(decision(error,steps,mapIndex,mapStep,true,false,true),false);
+  }
   const cases=[
-    [steps.findIndex((row,i)=>row.code?.includes('FACILITY_TAB_RUNTIME_PASS:map')&&steps[i+1]?.name==='tab_map'),"AssistantCommand:34: attempt to index nil with 'Parent'"],
     [steps.findIndex((row,i)=>row.code?.includes('DOCK_ART_SIZE_NOT_RESPONSIVE:')&&steps[i+1]?.code?.includes("Tab_battle")),'AssistantCommand:30: DOCK_ART_SIZE_NOT_RESPONSIVE:Menu_route']
   ];
   for(const [i,error] of cases){
