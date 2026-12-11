@@ -876,16 +876,27 @@ def main():
                 "source": "dropbox:" + path, "sha256": digest,
                 "note": "오너 드롭박스 자동 인입(dropbox_inbox.py) — 자동 검사 통과",
             }, open(os.path.join(d, name + ".license.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-        r = subprocess.run([sys.executable, os.path.join(REPO, "tools", "devloop", "register_asset.py"), GAME, "--kind=" + kind, "--prefix=" + name], capture_output=True, text=True)
-        log(r.stdout.strip()[-400:])
-        if r.returncode != 0 or os.path.exists(os.path.join(d, name)):
-            # 주민 원본과 출처 증빙은 등록기 거부 후에도 검수 대기로 보존한다.
-            state["files"][path].update(status="pending_model_proof" if kind == "People" and raw_proof is not None else "rejected", reason="등록기 거부: " + (r.stdout + r.stderr).strip()[-200:])
+        registrar_error = None
+        if kind in MODEL_KINDS:
+            rec['sha256'] = digest
+        try:
+            r = subprocess.run([sys.executable, os.path.join(REPO, "tools", "devloop", "register_asset.py"), GAME, "--kind=" + kind, "--prefix=" + name], capture_output=True, text=True, timeout=180)
+            log(r.stdout.strip()[-400:])
+        except (OSError, subprocess.TimeoutExpired) as err:
+            registrar_error = "REGISTRAR_TIMEOUT" if isinstance(err, subprocess.TimeoutExpired) else "REGISTRAR_START_FAILED"
+        if registrar_error or r.returncode != 0 or os.path.exists(staged_model):
+            # 재실행 가능한 실패 한 건은 다음 회차로 넘긴다.
+            if registrar_error:
+                # 실패 시 후속 후보는 계속 처리하되 자동 승인/등록 완료로 표시하지 않는다.
+                state["files"][path].update(status="recheck", reason=registrar_error)
+            else:
+                state["files"][path].update(status="pending_model_proof" if kind == "People" and raw_proof is not None else "rejected", reason="등록기 거부: " + (r.stdout + r.stderr).strip()[-200:])
             if previous_proof is not None:
                 if os.path.isfile(staged_model):
                     with open(staged_proof, "wb") as handle:
                         handle.write(previous_proof)
-                state["files"][path].update(status="pending_model_proof")
+                if not registrar_error:
+                    state["files"][path].update(status="pending_model_proof")
             else:
                 for f in (name, name + ".license.json"):
                     if os.path.exists(os.path.join(d, f)):
@@ -902,6 +913,19 @@ def main():
     json.dump(state, open(STATE, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     report = os.path.join(GAME, "docs", "assets", "dropbox_inbox_report.md")
     lines = ["# 드롭박스 자동 인입 최근 결과", "", f"갱신: {datetime.datetime.now(datetime.timezone.utc):%Y-%m-%d %H:%M} UTC", ""]
+    groups = {}
+    pending = {"pending_review", "pending_model_proof", "pending_batch_conflict", "recheck"}
+    for rec in state["files"].values():
+        status, kind = rec.get("status"), rec.get("kind")
+        if status not in pending or kind not in IMAGE_KINDS | MODEL_KINDS:
+            continue
+        reason = str(rec.get("reason") or status)
+        code = reason if re.fullmatch(r"[A-Z][A-Z0-9_]{2,80}", reason) else status
+        groups[(kind, code)] = groups.get((kind, code), 0) + 1
+    if groups:
+        lines += ["## 전체 대기·재검사", "", "| 종류 | 차단 사유 | 건수 |", "|---|---|---:|"]
+        lines += [f"| {kind} | {reason} | {count} |" for (kind, reason), count in sorted(groups.items())]
+        lines += ["", "## 최근 인입 항목", ""]
     rows = sorted(state["files"].items(), key=lambda kv: kv[1].get("at", ""), reverse=True)[:80]
     lines += ["| 시각 | 파일 | 결과 | 이유 |", "|---|---|---|---|"]
     labels = {"accepted": "후보 반입", "rejected": "거부", "pending_review": "검수 대기", "pending_model_proof": "모델 증빙·검수 대기", "pending_batch_conflict": "일괄 충돌 검수 대기", "already_approved": "동일 원본 보존", "recheck": "재검사"}
