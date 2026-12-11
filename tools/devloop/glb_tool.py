@@ -1390,16 +1390,17 @@ def rig(src, out, game, skeleton):
         auto_info={"method":"AREA_WEIGHTED_PCA_SECTION_CENTER","axis":axis.tolist(),
                    "axisVarianceRatio":ratio,"sections":sections,"jointNames":labels}
     elif auto_branches is not None:
-        # 공용 분기 리그: 지정한 루트에서 실제 표면 연결을 따라 거리장을
-        # 전파하고, 동일 거리대의 연결 성분을 계층 관절로 축약한다.
-        # 사지 개수/종족/좌우 의미를 임의 추측하지 않는다.
+        # 공용 전신 분기 리그: 표면 연결과 거리장으로 중심과 가지를 추론.
+        # 명시 루트가 있으면 기존 경로를 보존한다. 종족·해부학 의미는 단정하지 않는다.
         import heapq
         if not isinstance(auto_branches,dict):
             raise ValueError("자동 분기 설정 형식 오류")
-        root_hint=np.asarray(auto_branches.get("rootRelativePosition"),float)
+        infer_root="rootRelativePosition" not in auto_branches
+        root_hint=None if infer_root else np.asarray(auto_branches["rootRelativePosition"],float)
         levels=auto_branches.get("levels",8)
-        if (root_hint.shape!=(3,) or not np.isfinite(root_hint).all() or np.any(root_hint<0)
-                or np.any(root_hint>1) or type(levels) is not int or not 3<=levels<=16
+        if ((not infer_root and (root_hint.shape!=(3,) or not np.isfinite(root_hint).all()
+                or np.any(root_hint<0) or np.any(root_hint>1)))
+                or type(levels) is not int or not 3<=levels<=16
                 or extent<=1e-9 or len(all_pos)>40000):
             raise ValueError("자동 분기 루트·거리 단계 범위 오류")
         verts, faces0, _=mesh_world_geometry(g,sc)
@@ -1417,65 +1418,171 @@ def rig(src, out, game, skeleton):
             max_edge=max(max_edge,cost)
             graph[u].append((int(v),cost))
             graph[v].append((int(u),cost))
-        root_pos=lo+root_hint*(hi-lo)
-        seed=int(np.argmin(np.linalg.norm(vertices-root_pos,axis=1)))
-        distance=np.full(len(vertices),np.inf)
-        distance[seed]=0.
-        queue=[(0.,seed)]
-        while queue:
-            d,u=heapq.heappop(queue)
-            if d>distance[u]:
-                continue
-            for v,cost in graph[u]:
-                nd=d+cost
-                if nd<distance[v]:
-                    distance[v]=nd
-                    heapq.heappush(queue,(nd,v))
-        if not np.isfinite(distance).all():
-            raise ValueError("자동 분기는 단일 연결 메시만 지원")
-        far=float(distance.max())
-        width=max(far/levels,max_edge*1.05)
-        if far/width<2:
-            raise ValueError("자동 분기 표면 표본 부족: 정밀한 메시 필요")
-        bands=np.floor(distance/width).astype(int)
-        labels=np.full(len(vertices),-1,dtype=np.int64)
-        components=[]
-        for band in range(int(bands.max())+1):
-            for u in np.flatnonzero(bands==band):
-                if labels[u]>=0:
+        def distances_from(seed):
+            distance=np.full(len(vertices),np.inf)
+            distance[seed]=0.
+            queue=[(0.,seed)]
+            while queue:
+                d,u=heapq.heappop(queue)
+                if d>distance[u]:
                     continue
-                cid=len(components)
-                stack=[int(u)]
-                labels[u]=cid
-                members=[]
-                while stack:
-                    v=stack.pop()
-                    members.append(v)
-                    for w,_ in graph[v]:
-                        if bands[w]==band and labels[w]<0:
-                            labels[w]=cid
-                            stack.append(w)
-                parents0={int(labels[w]) for v in members for w,_ in graph[v] if bands[w]<band}
-                if (cid==0 and parents0) or (cid>0 and (len(parents0)!=1 or min(parents0)<0)):
-                    raise ValueError("자동 분기 병합·순환·불명확한 부모: 명시 관절 필요")
-                parent=-1 if cid==0 else next(iter(parents0))
-                components.append({"band":band,"members":members,"parent":parent,
-                                   "position":vertices[members].mean(0).tolist()})
-                if len(components)>50:
-                    raise ValueError("자동 분기 최대 관절 수 초과")
-        child_counts=np.zeros(len(components),dtype=int)
-        for c in components:
-            if c["parent"]>=0:
-                child_counts[c["parent"]]+=1
-        if len(components)<3 or not np.any(child_counts>1):
-            raise ValueError("분기 없는 표면은 자동 사슬 또는 명시 관절 사용")
+                for v,cost in graph[u]:
+                    nd=d+cost
+                    if nd<distance[v]:
+                        distance[v]=nd
+                        heapq.heappush(queue,(nd,v))
+            if not np.isfinite(distance).all():
+                raise ValueError("자동 분기는 단일 연결 메시만 지원")
+            return distance
+        def component_tree(distance, steps):
+            far=float(distance.max())
+            width=max(far/steps,max_edge*1.05)
+            if far/width<2:
+                raise ValueError("자동 분기 표면 표본 부족: 정밀한 메시 필요")
+            bands=np.floor(distance/width).astype(int)
+            labels=np.full(len(vertices),-1,dtype=np.int64)
+            components=[]
+            for band in range(int(bands.max())+1):
+                for u in np.flatnonzero(bands==band):
+                    if labels[u]>=0:
+                        continue
+                    cid=len(components)
+                    stack=[int(u)]
+                    labels[u]=cid
+                    members=[]
+                    while stack:
+                        v=stack.pop()
+                        members.append(v)
+                        for w,_ in graph[v]:
+                            if bands[w]==band and labels[w]<0:
+                                labels[w]=cid
+                                stack.append(w)
+                    parents0={int(labels[w]) for v in members for w,_ in graph[v] if bands[w]<band}
+                    if (cid==0 and parents0) or (cid>0 and (len(parents0)!=1 or min(parents0)<0)):
+                        raise ValueError("자동 분기 병합·순환·불명확한 부모: 명시 관절 필요")
+                    parent=-1 if cid==0 else next(iter(parents0))
+                    if infer_root:
+                        weight=vertex_area[members]
+                        if not np.any(weight>0):
+                            raise ValueError("자동 전신 단면 면적 부족")
+                        position=np.average(vertices[members],axis=0,weights=weight).tolist()
+                    else:
+                        position=vertices[members].mean(0).tolist()
+                    components.append({"band":band,"members":members,"parent":parent,"position":position})
+                    if len(components)>50:
+                        raise ValueError("자동 분기 최대 관절 수 초과")
+            child_counts=np.zeros(len(components),dtype=int)
+            for i,c0 in enumerate(components):
+                if c0["parent"]>=0:
+                    child_counts[c0["parent"]]+=1
+                    if np.linalg.norm(np.asarray(c0["position"])-components[c0["parent"]]["position"])<extent*1e-6:
+                        raise ValueError("자동 분기 길이 없는 관절")
+            if len(components)<3 or not np.any(child_counts>1):
+                raise ValueError("분기 없는 표면은 자동 사슬 또는 명시 관절 사용")
+            return components,child_counts,width
+        if infer_root:
+            # 면적 가중 중심과 최대 4개 표면 거리 극점을 사용한다.
+            # 중앙 후보를 제한 탐색하고 순환/병합은 기존 규칙으로 거부한다.
+            triangles=vertices[tri]
+            area=np.linalg.norm(np.cross(triangles[:,1]-triangles[:,0],triangles[:,2]-triangles[:,0]),axis=1)*.5
+            if not np.isfinite(area).all() or np.any(area<=extent**2*1e-12):
+                raise ValueError("자동 전신 퇴화 삼각형")
+            vertex_area=np.zeros(len(vertices))
+            np.add.at(vertex_area,tri.reshape(-1),np.repeat(area/3,3))
+            center=np.average(vertices,axis=0,weights=vertex_area)
+            center_seed=int(np.argmin(np.linalg.norm(vertices-center,axis=1)))
+            nearest=distances_from(center_seed)
+            extremes=[]
+            landmark_dist=[]
+            for _ in range(4):
+                landmark=int(np.argmax(nearest))
+                if landmark in extremes or landmark==center_seed:
+                    break
+                extremes.append(landmark)
+                d0=distances_from(landmark)
+                landmark_dist.append(d0)
+                nearest=np.minimum(nearest,d0)
+            if len(landmark_dist)<2:
+                raise ValueError("자동 전신 중심 추론 표본 부족")
+            eccentricity=np.max(np.asarray(landmark_dist),axis=0)
+            radius=max(float(eccentricity.min()),extent*1e-8)
+            rank=eccentricity/radius+.25*np.linalg.norm(vertices-center,axis=1)/extent
+            seeds=[int(np.argmin(rank)),center_seed]
+            # 넓은 몸통에서 약간 다른 표면 위치도 시도하되 작업량은 고정한다.
+            for axis in range(3):
+                for sign in (-1,1):
+                    hint=center.copy()
+                    hint[axis]+=sign*.10*(hi[axis]-lo[axis])
+                    seeds.append(int(np.argmin(np.linalg.norm(vertices-hint,axis=1))))
+            seeds=list(dict.fromkeys(seeds))[:8]
+            options=[]
+            for candidate in seeds:
+                d0=distances_from(candidate)
+                for steps in dict.fromkeys((levels,max(3,levels-2))):
+                    try:
+                        parts,counts,band_width=component_tree(d0,steps)
+                    except ValueError:
+                        continue
+                    # 미세한 끝 조각으로 가지 수를 부풀리지 않는다.
+                    leaves=np.flatnonzero(counts==0)
+                    substantial=0
+                    for leaf in leaves:
+                        length=0.; cursor=int(leaf)
+                        while parts[cursor]["parent"]>=0:
+                            parent=parts[cursor]["parent"]
+                            length+=float(np.linalg.norm(np.asarray(parts[cursor]["position"])-parts[parent]["position"]))
+                            if counts[parent]>1:
+                                break
+                            cursor=parent
+                        substantial+=int(length>=extent*.10)
+                    if substantial<2:
+                        continue
+                    score=float(rank[candidate])+.08*(len(leaves)-substantial)+.04*abs(steps-levels)
+                    options.append((score,candidate,steps,parts,counts,band_width))
+            if not options:
+                raise ValueError("자동 전신 중심·분기 추론 불명확: 명시 관절 필요")
+            options.sort(key=lambda x:(x[0],x[1],x[2]))
+            _,seed,selected_levels,components,child_counts,width=options[0]
+            root_evidence={"method":"AREA_CENTROID_GEODESIC_LANDMARK_CORE",
+                           "landmarkVertices":extremes,"candidateSeeds":len(seeds),
+                           "validCandidates":len(options),"selectedLevels":selected_levels,
+                           "estimatedEccentricity":float(eccentricity[seed]),"surfaceCentroid":center.tolist()}
+        else:
+            root_pos=lo+root_hint*(hi-lo)
+            seed=int(np.argmin(np.linalg.norm(vertices-root_pos,axis=1)))
+            components,child_counts,width=component_tree(distances_from(seed),levels)
+            root_evidence={"method":"EXPLICIT_RELATIVE_POSITION"}
         labels0=["Root"]+[f"Branch{i:02d}" for i in range(1,len(components))]
-        rows=[{"name":labels0[i],"parent":None if c["parent"]<0 else labels0[c["parent"]],
-               "position":c["position"]} for i,c in enumerate(components)]
+        rows=[{"name":labels0[i],"parent":None if c0["parent"]<0 else labels0[c0["parent"]],
+               "position":c0["position"]} for i,c0 in enumerate(components)]
+        # 끝점까지 이어지는 실제 가지를 구조적으로 분류한다. 방향·길이 및
+        # 분기 기점은 기록하되 머리/발/날개 등 의미를 검증 없이 확정하지 않는다.
+        appendages=[]
+        for leaf in np.flatnonzero(child_counts==0):
+            chain=[int(leaf)]
+            length=0.
+            cursor=int(leaf)
+            while components[cursor]["parent"]>=0:
+                parent=components[cursor]["parent"]
+                length+=float(np.linalg.norm(np.asarray(components[cursor]["position"])-components[parent]["position"]))
+                if child_counts[parent]>1:
+                    break
+                chain.append(parent)
+                cursor=parent
+            origin=components[cursor]["parent"]
+            origin=0 if origin<0 else origin
+            delta=np.asarray(components[leaf]["position"])-components[origin]["position"]
+            norm=float(np.linalg.norm(delta))
+            appendages.append({"tip":labels0[leaf],"attachment":labels0[origin],
+                               "joints":[labels0[i] for i in reversed(chain) if i!=origin],
+                               "relativeLength":length/extent,
+                               "direction":(delta/max(norm,1e-12)).tolist(),
+                               "role":"UNCLASSIFIED"})
         auto_info={"method":"GEODESIC_BAND_COMPONENT_TREE","rootSeed":seed,
+                   "rootInference":root_evidence,"appendages":appendages,"semanticRecognition":False,
                    "bandWidth":width,"jointNames":labels0,"branchJoints":int((child_counts>1).sum()),
-                   "sections":[{"band":c["band"],"samples":len(c["members"]),"parent":c["parent"]}
-                               for c in components]}
+                   "sections":[{"band":c0["band"],"samples":len(c0["members"]),"parent":c0["parent"]}
+                               for c0 in components]}
     else:
         rows=skeleton.get("joints")
     if not isinstance(rows, list) or not 2 <= len(rows) <= 50:
