@@ -504690,11 +504690,140 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_38ea3af897aaa9d80233cd27",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18403",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "eb04a8ef38a59da7d16d844b2887f4e57bb72a9d",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18403,
+        "baseBranch": "main",
+        "headBranch": "mare-voyage-fauna-20261211",
+        "baseSha": "eb04a8ef38a59da7d16d844b2887f4e57bb72a9d",
+        "headSha": "5842d6dbdae96a83db24ddf3f7eed60d1d7143ae",
+        "mergeCommitSha": "6473fbcd0152bf0f22af5d48684b9bab1838a36b",
+        "mergedAt": "2026-12-11T13:38:46Z",
+        "authorLogin": "hans1177",
+        "titleHash": "b898002d4e11bc2d6f720502a2a49ee79c663eb3fd2cf9df8462ae5eec13af13",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare-voyage-fauna-20261211",
+        "candidateSha": "5842d6dbdae96a83db24ddf3f7eed60d1d7143ae"
+      },
+      "changeStats": {
+        "changedFileCount": 9,
+        "codingRelevantFileCount": 6,
+        "addedLineCount": 69,
+        "deletedLineCount": 35,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_aurora.jpg",
+          "roblox-games/mare-essentia/assets/cardart/geo_aurora.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_green_flash.jpg",
+          "roblox-games/mare-essentia/assets/cardart/geo_green_flash.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_sandbar.jpg",
+          "roblox-games/mare-essentia/assets/cardart/geo_sandbar.jpg.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/AssetLoader.server.luau"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_aurora.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_green_flash.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_sandbar.jpg.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/AssetLoader.server.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18403",
+        "merge-commit:6473fbcd0152bf0f22af5d48684b9bab1838a36b",
+        "base-main:eb04a8ef38a59da7d16d844b2887f4e57bb72a9d"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3820
+    "total": 3821
   }
 }
