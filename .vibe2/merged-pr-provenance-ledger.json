@@ -505348,11 +505348,168 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_8db5964029e34cd7f673959d",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18397",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "0d3bcfe5ce1a05537ca45eedbdab4113c185f5dc",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18397,
+        "baseBranch": "main",
+        "headBranch": "mare-ency-art-navigation-route-20261211",
+        "baseSha": "0d3bcfe5ce1a05537ca45eedbdab4113c185f5dc",
+        "headSha": "9e01cce2175fe93184dbe97f28c9da0aa05578d4",
+        "mergeCommitSha": "fc1c5605393644e38981f4a364af6c28d4e701ae",
+        "mergedAt": "2026-12-11T13:46:15Z",
+        "authorLogin": "hans1177",
+        "titleHash": "74083dc13762ac38d98e224663ab4002585c46c9a725e7cd0af3c09a8917d44f",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "mare-ency-art-navigation-route-20261211",
+        "candidateSha": "9e01cce2175fe93184dbe97f28c9da0aa05578d4"
+      },
+      "changeStats": {
+        "changedFileCount": 26,
+        "codingRelevantFileCount": 17,
+        "addedLineCount": 601,
+        "deletedLineCount": 94,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_atoll.jpg",
+          "roblox-games/mare-essentia/assets/cardart/geo_atoll.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_cape_horn.jpg",
+          "roblox-games/mare-essentia/assets/cardart/geo_cape_horn.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_halong_bay.jpg",
+          "roblox-games/mare-essentia/assets/cardart/geo_halong_bay.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_iceberg.jpg",
+          "roblox-games/mare-essentia/assets/cardart/geo_iceberg.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_sea_fog.jpg",
+          "roblox-games/mare-essentia/assets/cardart/geo_sea_fog.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_waterspout.jpg",
+          "roblox-games/mare-essentia/assets/cardart/geo_waterspout.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/nav_dead_reckoning.jpg",
+          "roblox-games/mare-essentia/assets/cardart/nav_dead_reckoning.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/nav_lighthouse.jpg",
+          "roblox-games/mare-essentia/assets/cardart/nav_lighthouse.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/nav_star_compass.jpg",
+          "roblox-games/mare-essentia/assets/cardart/nav_star_compass.jpg.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/MobileUI.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/NavalBattle.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/AssetLoader.server.luau",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_atoll.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_cape_horn.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_halong_bay.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_iceberg.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_sea_fog.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/geo_waterspout.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/nav_dead_reckoning.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/nav_lighthouse.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/nav_star_compass.jpg.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/MobileUI.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/NavalBattle.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/VoyageScene.luau",
+          "roblox-games/mare-essentia/src/ServerScriptService/AssetLoader.server.luau",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18397",
+        "merge-commit:fc1c5605393644e38981f4a364af6c28d4e701ae",
+        "base-main:0d3bcfe5ce1a05537ca45eedbdab4113c185f5dc"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3825
+    "total": 3826
   }
 }
