@@ -319,7 +319,7 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False):
         blocked_ids = {str(v) for row in safety["blockedAssets"] for v in row.get("assetIds", [])}
         if digest in blocked:
             raise ValueError("MODEL_PROOF_BLOCKED")
-        # 오너 직접 등록 승인 몬스터: 승인된 실제 원본 6종만 기존 입고를 허용한다.
+        # 오너 직접 등록 승인 몬스터: 승인된 실제 원본 고정 해시만 기존 입고를 허용한다.
         if proof.get("source") == "owner-directed-original-monster":
             allowed = {
                 "boss_g27.glb": "639cda4c335e14d6fc73e6b666f3678edd626fc1227c26ec21cb0c4ae591801a",
@@ -327,7 +327,8 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False):
                 "giant_chief.glb": "ccd0d126a2d320ea45533893adb6e3018195a4bb94021f0215c07db5d0fdbafd",
                 "jungle_beast.glb": "1d579d309e916ed75ea502d6ec823057618a00c3bf723fd02efa7fa0fd53524a",
                 "ruin_guardian.glb": "2179078b4e3e22da78872ab58e1ffc192ec3a1ba1a93c80a156bfb001b17daf2",
-                "siren.glb": "817dd8b709c6fafb51ca64c2e28af3b9c443170788d67513bf38730975f04b04"
+                "siren.glb": "817dd8b709c6fafb51ca64c2e28af3b9c443170788d67513bf38730975f04b04",
+                "boss_g42.glb": "5588a1477faeb2351a7713334af6ca64ddb5b95b10e9eb3dad98f3d418c5ebef"
             }
             if (kind != "Monsters" or allowed.get(fn) != digest
                     or proof.get("license") != "PROJECT_ORIGINAL_ART"

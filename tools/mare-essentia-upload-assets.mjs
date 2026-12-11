@@ -2612,7 +2612,8 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
       "giant_chief.glb": "ccd0d126a2d320ea45533893adb6e3018195a4bb94021f0215c07db5d0fdbafd",
       "jungle_beast.glb": "1d579d309e916ed75ea502d6ec823057618a00c3bf723fd02efa7fa0fd53524a",
       "ruin_guardian.glb": "2179078b4e3e22da78872ab58e1ffc192ec3a1ba1a93c80a156bfb001b17daf2",
-      "siren.glb": "817dd8b709c6fafb51ca64c2e28af3b9c443170788d67513bf38730975f04b04"
+      "siren.glb": "817dd8b709c6fafb51ca64c2e28af3b9c443170788d67513bf38730975f04b04",
+      "boss_g42.glb": "5588a1477faeb2351a7713334af6ca64ddb5b95b10e9eb3dad98f3d418c5ebef"
     };
     const ownerApprovedMonster = kind === 'Monsters' && Object.hasOwn(ownerApprovedMonsterHashes, f);
     const ownerOriginalBoss = kind === 'Monsters' && (ownerApprovedMonster || ['boss_g47.glb','boss_g48.glb','umibozu_apparition.glb'].includes(f));
