@@ -1201,7 +1201,11 @@ local function uniformMaterial(m, style, surface)
 			local textured = sa ~= nil or p.MaterialVariant ~= ""
 				or (p:IsA("MeshPart") and p.TextureID ~= "")
 			for _, ch in p:GetChildren() do
-				if ch:IsA("SpecialMesh") and ch.TextureId ~= "" then textured = true end
+				if (ch:IsA("SpecialMesh") and ch.TextureId ~= "")
+					or ((ch:IsA("Decal") or ch:IsA("Texture")) and ch.Texture ~= "") then
+					textured = true
+					break
+				end
 			end
 			-- 복원된 석재·기와·목재 및 원본의 명시적 재질은 다시 덮지 않는다.
 			local low = math.min(p.Color.R, p.Color.G, p.Color.B)
@@ -9477,18 +9481,18 @@ function PortScene.build(info, onFacility)
 		return id and identityLook(PortIdentity.GROUND_LOOK[id.ground])
 	end)()
 	if identityGround then
-		farGround = farGround:Lerp(identityGround[2], 0.6)
+		farGround = identityGround[2]:Lerp(style.ground, 0.15)
 	end
 	if plate then
 		plate.Color = farGround
 		-- [발전도별 기존 지면 조정] 실제 땅 크기를 1~6단계별로 변경한다.
 		plate.Size = Vector3.new(farLandWidth, plate.Size.Y, farLandDepth)
 		plate.Position = Vector3.new(farLandCenter, plate.Position.Y, 0)
-		plate.Material = if identityGround then identityGround[1] else Enum.Material.SmoothPlastic
+		plate.Material = if identityGround then identityGround[1] else Enum.Material.Grass
 	else
 		-- 로블록스 기본 Baseplate가 없는 빌드: 항구 땅(서쪽)과 바다 밑바닥을 직접 만든다
 		local land = part(folder, Vector3.new(farLandWidth, 4, farLandDepth),
-			CFrame.new(farLandCenter, -2, 0), farGround, Enum.Material.SmoothPlastic)
+			CFrame.new(farLandCenter, -2, 0), farGround, if identityGround then identityGround[1] else Enum.Material.Grass)
 		land.Name = "Ground"
 		part(folder, Vector3.new(1400, 4, 1000), CFrame.new(430, -12, 0), Color3.fromRGB(176, 160, 120), Enum.Material.Sand)
 	end
@@ -12392,10 +12396,11 @@ function PortScene.build(info, onFacility)
 		folder:SetAttribute("CityWinterRoofTone", if cold and index == 1 then "SNOW" else "REGIONAL_MATERIAL")
 		if ground and ground:IsA("BasePart") then
 			local frosted = cold and index == 1
-			-- 잔디 질감은 멀리서 어두운 회색으로 보여서 매끈한 재질에 밝은 풀색을 쓴다(눈 덮인 계절만 눈 질감)
-			ground.Material = if frosted then Enum.Material.Snow else Enum.Material.SmoothPlastic
-			local base = if frosted then season.ground elseif temperate then style.ground:Lerp(season.ground, 0.48) else style.ground
-			ground.Color = if frosted then base else base:Lerp(Color3.fromRGB(122, 164, 84), 0.7)
+			-- 계절 갱신에서도 항구 고유 토양의 색·재질을 보존한다. 모래·논·붉은 흙을 잔디로 덮지 않는다.
+			ground.Material = if frosted then Enum.Material.Snow elseif identityGround then identityGround[1] else Enum.Material.Grass
+			ground.Color = if frosted then season.ground
+				elseif ground.Material == Enum.Material.Grass and temperate then farGround:Lerp(season.ground, 0.35)
+				else farGround
 		end
 		water.Color = if temperate then season.sea else C(32, 118, 160):Lerp(season.sea, 0.25)
 		if info.portId == "istanbul" then
@@ -12460,16 +12465,17 @@ function PortScene.build(info, onFacility)
 		local noon = math.max(0, 1 - math.abs(clock - 12) / 4)
 		Lighting.ClockTime = clock
 		Lighting.Brightness = 0.46 + 1.52 * day + season.sun * noon + 0.51 * night
-		Lighting.Ambient = C(75, 80, 102):Lerp(C(37, 44, 72):Lerp(look.amb, 0.62), day)
-		Lighting.OutdoorAmbient = C(83, 91, 117):Lerp(look.amb, day)
+		-- 야간 건물·주민의 원본 색을 남기면서 등불과 달빛의 명암을 유지한다.
+		Lighting.Ambient = C(88, 88, 103):Lerp(C(37, 44, 72):Lerp(look.amb, 0.62), day)
+		Lighting.OutdoorAmbient = C(94, 98, 118):Lerp(look.amb, day)
 		Lighting.ColorShift_Top = C(244, 248, 255):Lerp(C(255, 190, 136), dusk * 0.72)
 		atmos.Color = C(79, 92, 127):Lerp(look.haze, day):Lerp(C(241, 177, 137), dusk * 0.43)
 		atmos.Density = look.dens + dawn * 0.12 + (if cold and seasonIndex == 1 then 0.07 else 0)
 		atmos.Glare = season.sun * day * noon
-		atmos.Haze = season.haze + dawn * 1.5
+		atmos.Haze = season.haze * (1 - night * 0.22) + dawn * 1.5
 		if grade then
-			grade.TintColor = C(193, 214, 253):Lerp(season.tint, day):Lerp(C(255, 220, 192), dusk * 0.35)
-			grade.Saturation = 0.09 - night * 0.16
+			grade.TintColor = C(218, 226, 244):Lerp(season.tint, day):Lerp(C(255, 220, 192), dusk * 0.35)
+			grade.Saturation = 0.09 - night * 0.10
 			grade.Contrast = 0.04 - 0.03 * night
 		end
 		if bloom then
