@@ -1284,6 +1284,34 @@ with tempfile.TemporaryDirectory() as d:
    assert n.allclose(n.abs(ev[node]["rotation"]),[0,0,math.sin(math.radians(15)),math.cos(math.radians(15))],atol=1e-5)
   assert len(eg.j["animations"][0]["channels"])==2 and all(c["target"]["node"]!=ei[0] for c in eg.j["animations"][0]["channels"])
   assert er["productionVerified"] is False and src.read_bytes()==original
+  # 기존 재사용 회전에 공격/접촉 목표를 합성하고 창 밖 자세와 루트는 유지.
+  contact_spec={"joints":dense["joints"],"motions":[dict(spec["motions"][0],contacts=[{"chain":["A","B","Tip"],"target":[1.6,.3,0],"window":[.2,.8],"limitDegrees":100,"preserveMotion":True}])]}
+  cr=g.rig(src,out.with_name("reuse-contact.glb"),root,contact_spec)
+  ce=cr["rigAuthoring"]["motions"][0]["contactCorrection"][0]
+  assert ce["preservedBaseMotion"] and ce["meanErrorAfter"]<ce["meanErrorBefore"],ce
+  cg=g.Glb.load(out.with_name("reuse-contact.glb")); cs=g.Scene(cg); ca=cg.j["animations"][0]; ci=cg.j["skins"][0]["joints"]
+  assert len(ca["channels"])==len({ch["target"]["node"] for ch in ca["channels"]})==2
+  for tt in (0,.05,.45,.5):
+   for k in (1,2):
+    assert abs(n.dot(cs.sample(ca,tt)[ci[k]]["rotation"],es.sample(eg.j["animations"][0],tt)[ei[k]]["rotation"]))>.99999
+  # 수직형 사슬의 저속·저고도 구간 자동 접지 후보 추론.
+  vertical=g.Glb(original)
+  va=vertical.j["meshes"][0]["primitives"][0]["attributes"]
+  va["POSITION"]=vertical.add_accessor(p[:,[1,0,2]],5126,"VEC3",34962,True)
+  vr=vertical.to_bytes(); vs=root/"vertical.glb"; vs.write_bytes(vr)
+  plateau=g.Glb(donor.to_bytes())
+  pt=plateau.add_accessor(n.array([0.,.35,.65,1.]),5126,"SCALAR",minmax=True)
+  pq=plateau.add_accessor(n.array([quat(30),quat(30),quat(90),quat(30)]),5126,"VEC4")
+  plateau.j["animations"][0]["samplers"][0].update({"input":pt,"output":pq})
+  ds.write_bytes(plateau.to_bytes())
+  vertical_spec={"joints":[{"name":"Root","parent":None,"position":[0,3,0]},{"name":"Hip","parent":"Root","position":[0,2.5,0]},{"name":"Knee","parent":"Hip","position":[0,1.25,0]},{"name":"Foot","parent":"Knee","position":[0,0,0]}],"motions":[{"name":"Plant","loop":True,"autoGroundContact":True,"retarget":{"source":str(ds),"clip":"OldSwing","mapping":{"Hip":"OldJoint"}}}]}
+  planted=g.rig(vs,out.with_name("planted.glb"),root,vertical_spec)
+  pe=planted["rigAuthoring"]["motions"][0]
+  assert pe["automaticGroundContact"]["selectedCount"]==1 and pe["automaticGroundContact"]["footSurfaceVerified"] is False
+  assert pe["contactCorrection"][0]["automaticGround"] and pe["contactCorrection"][0]["chain"]==["Hip","Knee","Foot"]
+  pg=g.Glb.load(out.with_name("planted.glb")); pi=pg.j["skins"][0]["joints"]
+  assert all(ch["target"]["node"]!=pi[0] for ch in pg.j["animations"][0]["channels"])
+  ds.write_bytes(donor.to_bytes())
   # 기존 제작 엔진처럼 단위 변환 메시 노드 아래 골격이 있는 원본도 자동 재사용.
   donor.j["nodes"][0]["children"]=[1]
   ds.write_bytes(donor.to_bytes())
