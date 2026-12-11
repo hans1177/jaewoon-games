@@ -3714,7 +3714,7 @@ function FieldScene.start(opts)
 	local title = label(gui, "", 16, Color3.fromRGB(255, 231, 179))
 	title.Name = "FieldObjectiveHud"
 	title.BackgroundColor3 = Color3.fromRGB(19, 28, 39)
-	title.BackgroundTransparency = 0.18
+	title.BackgroundTransparency = MobileUI.BattlePanelAlpha
 	title.TextStrokeTransparency = 0.22
 	local titleCorner = Instance.new("UICorner")
 	titleCorner.CornerRadius = UDim.new(0, 6)
@@ -3756,7 +3756,7 @@ function FieldScene.start(opts)
 	local heroPanel = Instance.new("Frame")
 	heroPanel.Name = "FieldHeroStatus"
 	heroPanel.Size = UDim2.fromOffset(202, 82)
-	heroPanel.Position = UDim2.fromOffset(12, 74)
+	heroPanel.Position = UDim2.fromOffset(MobileUI.BattleEdge, 74)
 	heroPanel.BackgroundColor3 = Color3.fromRGB(23, 32, 47)
 	heroPanel.BackgroundTransparency = 0.12
 	heroPanel.BorderSizePixel = 0
@@ -3773,7 +3773,7 @@ function FieldScene.start(opts)
 		heroCorner.Parent = heroPanel
 		local heroStroke = Instance.new("UIStroke")
 		heroStroke.Color = Color3.fromRGB(210, 170, 99)
-		heroStroke.Thickness = 1.3
+		heroStroke.Thickness = MobileUI.BattleStroke
 		heroStroke.Parent = heroPanel
 	end
 	local heroFace = Instance.new("ImageLabel")
@@ -3851,7 +3851,7 @@ function FieldScene.start(opts)
 		limit.MaxSize = Vector2.new(320, 36)
 		limit.Parent = panel
 		panel.BackgroundColor3 = Color3.fromRGB(29, 23, 24)
-		panel.BackgroundTransparency = 0.15
+		panel.BackgroundTransparency = MobileUI.BattlePanelAlpha
 		panel.BorderSizePixel = 0
 		panel.Visible = false
 		panel.Parent = gui
@@ -7821,25 +7821,41 @@ function FieldScene.start(opts)
 
 	-- 바닥 범위 예고: 두목 내려치기처럼 넓은 공격이 닿을 자리를 붉은 원으로 보여 준다
 	local function groundRing(center: Vector3, radius: number, dur: number)
+		-- 실제 타격 반경의 경계만 지면 높이에 맞춰 표시한다. 투명 앵커는 충돌하지 않는다.
 		local ring = Instance.new("Part")
-		ring.Shape = Enum.PartType.Cylinder
-		ring.Anchored, ring.CanCollide, ring.CanQuery, ring.CanTouch = true, false, false, false
-		-- [녹화 09:45/11:05] 원의 판정 범위는 그대로, 지면과 인물을 가리지 않는 얇은 경고만 표시한다.
 		ring.Name = "FieldAttackRadius"
-		ring.Material = Enum.Material.Neon
-		ring.Color = Color3.fromRGB(235, 89, 53)
-		ring.Transparency = 0.88
-		ring.CastShadow = false
-		ring.Size = Vector3.new(0.08, radius * 2, radius * 2)
-		ring.CFrame = CFrame.new(center.X, center.Y + 0.2, center.Z) * CFrame.Angles(0, 0, math.pi / 2)
+		ring.Anchored, ring.CanCollide, ring.CanQuery, ring.CanTouch = true, false, false, false
+		ring.Transparency, ring.CastShadow = 1, false
+		ring.Size = Vector3.one * 0.1
+		ring.CFrame = CFrame.new(center)
 		ring.Parent = folder
-		task.spawn(function()
-			local t0 = os.clock()
-			while ring.Parent and os.clock() - t0 < dur do
-				local k = math.clamp((os.clock() - t0) / math.max(dur, 0.01), 0, 1)
-				ring.Transparency = 0.88 - 0.20 * k
-				task.wait(0.05)
+		local count = if visualMobile then 20 else 32
+		local points = {}
+		for i = 1, count do
+			local angle = (i - 1) * math.pi * 2 / count
+			local at = center + Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
+			local hit = workspace:Raycast(at + Vector3.new(0, 100, 0), Vector3.new(0, -140, 0), groundRay)
+			if hit then
+				local a = Instance.new("Attachment")
+				a.Position = ring.CFrame:PointToObjectSpace(hit.Position + Vector3.new(0, 0.35, 0))
+				a.Parent = ring
+				points[i] = a
 			end
+		end
+		for i = 1, count do
+			local a, b = points[i], points[i % count + 1]
+			if a and b then
+				local beam = Instance.new("Beam")
+				beam.Attachment0, beam.Attachment1 = a, b
+				beam.Width0, beam.Width1 = MobileUI.BattleWarningWidth, MobileUI.BattleWarningWidth
+				beam.Color = ColorSequence.new(Color3.fromRGB(235, 89, 53))
+				beam.Transparency = NumberSequence.new(0.3)
+				beam.LightEmission = 0.45
+				beam.FaceCamera = true
+				beam.Parent = ring
+			end
+		end
+		task.delay(math.max(dur, 0.01), function()
 			if ring.Parent then ring:Destroy() end
 		end)
 	end
