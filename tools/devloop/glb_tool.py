@@ -1333,7 +1333,8 @@ def rig(src, out, game, skeleton):
     for p, pos in zip(prims, positions):
         # 연속 거리장 기반 상위 4개 관절 가중치. 메시/UV/재질의 원본 접근자는 그대로 유지.
         # 종별 의미와 접지는 명시 관절 위치 및 후속 실제 동작 검사에서 확인한다.
-        ids = np.zeros((len(pos), 4), dtype=np.uint16)
+        # 최대 50개 관절이므로 8비트 인덱스가 손실 없이 충분하다.
+        ids = np.zeros((len(pos), 4), dtype=np.uint8)
         weights = np.zeros((len(pos), 4), dtype=np.float64)
         k = min(4, len(names))
         for start in range(0, len(pos), 8192):
@@ -1351,7 +1352,7 @@ def rig(src, out, game, skeleton):
         active = weights > .005
         multi += int((active.sum(axis=1) > 1).sum())
         np.add.at(influences, ids[active], 1)
-        p["attributes"]["JOINTS_0"] = g.add_accessor(ids, 5123, "VEC4", 34962)
+        p["attributes"]["JOINTS_0"] = g.add_accessor(ids, 5121, "VEC4", 34962)
         p["attributes"]["WEIGHTS_0"] = g.add_accessor(weights, 5126, "VEC4", 34962)
     if np.count_nonzero(influences) < 2 or not multi:
         raise ValueError("다관절 변형에 필요한 가중치 부족")
@@ -1360,6 +1361,8 @@ def rig(src, out, game, skeleton):
     specs = skeleton.get("motions", [])
     if not isinstance(specs, list) or len(specs) > 24:
         raise ValueError("모션 24개 이하 필요")
+    if specs and len(all_pos) * len(specs) > 750_000:
+        raise ValueError("모션 변형 검사 작업량 초과: 원본 경량화 필요")
     motion_evidence, clip_names = [], set()
     for clip in specs:
         name = clip.get("name")
