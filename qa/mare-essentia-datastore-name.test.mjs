@@ -4709,7 +4709,8 @@ test('지상전 21종 무료 자연 모델과 대륙·항구·퀘스트별 환�
   const sitesSource=readText('roblox-games/mare-essentia/src/ReplicatedStorage/Shared/Sites.luau');
   const profiles=[...siteProfile.matchAll(/([a-z_0-9]+) = "([a-z]+)"/g)];
   const sourceIds=[...sitesSource.matchAll(/\{\s*id = "([^"]+)", name = "([^"]+)", portId = "([^"]+)"/g)].map(row=>row[1]);
-  assert.equal(sourceIds.length,593,'기존 592곳과 신규 무라노 탐험지 1곳');
+  assert.equal(sourceIds.length,594,'기존 592곳과 무라노·오클랜드 탐험지');
+  assert.ok(siteProfile.includes('auckland_star_wayfinding = "archive"'),'오클랜드 항해 기록소 지형');
   assert.ok(sourceIds.includes('venice_murano'),'무라노 원료 하역장 누락');
   assert.ok(siteProfile.includes('venice_murano = "coast"'),'무라노 원료 하역장 해안 지형');
   assert.equal(new Set(sourceIds).size,sourceIds.length,'원본 탐험지 중복 금지');
