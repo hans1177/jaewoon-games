@@ -779,7 +779,12 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 		else
 			-- [항구 성직자] 직업 수치는 그대로 두고 기존 동료 성직 복식 메시만 공유한다.
 			if outfit.profession == "clergy" then
-				look = "companion_clergy"
+				-- 지역 성직자는 기존 official 직업 외형과 지역 복식 선택 경로를 사용한다.
+				if eastCitizen then
+					look = "citizen_" .. NPC_PROFESSION_LOOK.clergy
+				else
+					look = "companion_clergy"
+				end
 			else
 				-- 공사 연출 역할은 기존 35개 경제 직업 및 장비 표에 추가하지 않는다.
 				local jobLook = NPC_PROFESSION_LOOK[outfit.profession]
