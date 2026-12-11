@@ -14,7 +14,7 @@
   mobile <glb> -o <out> [--ratio 0.5]          휴대폰판: 뼈 없는 메쉬의 폴리곤을 점 묶기(격자)로 줄인다
   rename-bones <glb> -o <out> [--to r15|animal]  무료 원본(KayKit·Mixamo·Kenney) 뼈 이름 → 표준 이름(이름만)
   rig <glb> -o <후보.glb> --game <게임폴더> --skeleton <json>  승인 정적 메시의 범용 관절·스킨 가중치 제작
-  refine <glb> -o <후보.glb> --game <게임폴더> [--materials 0:steel,1:leather] [--size 256] [--passes 3] [--smooth 0.15] [--sculpt <json>] [--subdivide 1|2]
+  refine <glb> -o <후보.glb> --game <게임폴더> [--materials 0:steel,1:leather] [--size 256] [--passes 3] [--smooth 0.15] [--sculpt <json>] [--subdivide 1|2] [--preserve-textures]
                                                승인 원본의 미완성 재질만 UV·색·노멀·거칠기·금속성 보완, 원본/등록 보호
   budget <폴더|glb ...>                        종류별 폴리곤·텍스처 메모리 합계 vs 예산
   budget --resident <몸체.glb> <착용물.glb ...>  실제 선택한 주민 구성 전체 40000 삼각형 검사(반복 착용은 반복 입력)
@@ -1206,6 +1206,11 @@ SURFACE_PROFILES = {
     "stone": (0.89, 0.0, 0.30, 0.10),
     "fur": (0.87, 0.0, 0.20, 0.07),
     "scale": (0.52, 0.0, 0.23, 0.07),
+    "ceramic": (0.35, 0.0, 0.14, 0.065),
+    "bone": (0.73, 0.0, 0.23, 0.09),
+    "bark": (0.92, 0.0, 0.33, 0.12),
+    "sand": (0.92, 0.0, 0.27, 0.085),
+    "ice": (0.28, 0.0, 0.18, 0.075),
 }
 
 
@@ -1745,6 +1750,25 @@ def surface_maps(role, size, strength, seed):
         h = 0.28 * fine + 0.26 * np.sin(x * 73 + phase) * np.sin(y * 65 + phase)
     elif role == "fur":
         h = 0.35 * np.sin(2 * np.pi * (x * 42 + np.sin(y * 7) * 0.35)) + 0.15 * fine
+    elif role == "ceramic":
+        # 유약의 미세한 오렌지필과 완만한 표면 굴곡.
+        h = .22 * np.sin(2*np.pi*(x*19+y*11+.3*phase)) * np.sin(2*np.pi*(y*23-x*7)) + .12*fine
+    elif role == "bone":
+        # 세로 섬유와 작은 다공질 표면.
+        h = .30*np.sin(2*np.pi*(x*25+.3*np.sin(2*np.pi*y*3))) + .17*fine
+        h -= .18*np.maximum(0,np.sin(2*np.pi*x*37)*np.sin(2*np.pi*y*41))**5
+    elif role == "bark":
+        # 넓고 깊은 수직 골과 가느다란 나뭇결의 복합 층.
+        ridges = np.sin(2*np.pi*(x*9+.4*np.sin(2*np.pi*y*2)))
+        h = .37*ridges + .19*np.sin(2*np.pi*(x*31+.5*ridges)) + .12*fine
+    elif role == "sand":
+        # 모래 결의 거시 파동과 개별 알갱이.
+        h = .29*np.sin(2*np.pi*(y*9+x*2+.2*phase))+.27*fine
+    elif role == "ice":
+        # 저주파 굴곡과 교차하는 미세 결정선. 투명/굴절 속성은 변경하지 않는다.
+        u=np.sin(2*np.pi*(x*8+y*5+.17*phase))
+        v=np.sin(2*np.pi*(x*5-y*11+.12*phase))
+        h=.27*u*v-.14*np.exp(-(u*12)**2)-.14*np.exp(-(v*12)**2)+.10*fine
     else:
         h = 0.28 * np.cos(2 * np.pi * (x * 12 + 0.25 * np.cos(2 * np.pi * y * 10))) * np.cos(2 * np.pi * y * 10) + 0.12 * fine
     h *= strength
@@ -1910,7 +1934,7 @@ def sculpt_surface(pos, normals, tri, controls):
                              "minJacobianDeterminant":float(determinants.min()),"minFaceDirectionCosine":float(orient.min())}
 
 
-def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_strength=0.7, sculpt=None, subdivide=0):
+def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_strength=0.7, sculpt=None, subdivide=0, preserve_textures=False):
     """실제 승인 모델에만 가공. 수치 검사는 화면 평가가 아니며 항상 검증 후보로 남긴다."""
     raw, original, proof = approved_original(src, game)
     src, out = Path(src).resolve(), Path(out).resolve()
@@ -2001,8 +2025,18 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_str
             raise ValueError("재질 번호 없음")
         mat = g.j["materials"][mi]
         pbr = mat.setdefault("pbrMetallicRoughness", {})
-        if any(k.endswith("Texture") for k in pbr) or any(k.endswith("Texture") for k in mat) or mat.get("extensions") or mat.get("alphaMode", "OPAQUE") != "OPAQUE":
+        existing_textures = any(k.endswith("Texture") for k in pbr) or any(k.endswith("Texture") for k in mat)
+        normal_only = bool(preserve_textures and existing_textures and "baseColorTexture" in pbr and "normalTexture" not in mat)
+        if mat.get("extensions") or mat.get("alphaMode", "OPAQUE") != "OPAQUE" or (existing_textures and not normal_only):
             raise ValueError("정상 원본 텍스처·확장 재질·투명 재질 보호")
+        if normal_only:
+            # 원색/금속성/거칠기/발광/기존 맵을 그대로 두고 비어 있는 노멀만 생성.
+            base_info=pbr["baseColorTexture"]
+            if base_info.get("extensions") or base_info.get("texCoord",0)!=0:
+                raise ValueError("원본 UV 변환 또는 보조 UV의 노멀 자동 보완 보류")
+            source_texture=g.j["textures"][base_info["index"]]
+            if source_texture.get("extensions") or "source" not in source_texture:
+                raise ValueError("확장 텍스처 형식 보호")
         targets = [p for p in prims if p.get("material") == mi]
         if not targets:
             raise ValueError("사용하지 않는 재질")
@@ -2013,6 +2047,8 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_str
                 if not np.isfinite(coords).all() or np.ptp(coords, axis=0).min() <= 1e-8:
                     raise ValueError("잘못된 원본 UV: 수동 정밀 가공 필요")
                 continue
+            if normal_only:
+                raise ValueError("기존 색상 텍스처의 UV 누락: 원본 배치 보존")
             # 리그가 있는 승인 원본도 면별 UV 이음 정점을 복제할 수 있다.
             # 정점별 원본 속성의 바이트를 그대로 복제하고 관절/동작/모프의 의미는 바꾸지 않는다.
             skinned = "JOINTS_0" in a or "WEIGHTS_0" in a
@@ -2104,16 +2140,24 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_str
         if selected is None:
             raise ValueError("정밀 표면 수치 검사 실패: 후보 미생성")
         ids = []
-        for label, data in zip(("color", "normal", "roughmetal"), selected):
+        selected_maps = [("normal", selected[1])] if normal_only else list(zip(("color", "normal", "roughmetal"), selected))
+        for label, data in selected_maps:
             vi = g.add_view(data)
             images = g.j.setdefault("images", [])
             images.append({"name": f"{role}_{mi}_{label}", "mimeType": "image/png", "bufferView": vi})
             textures = g.j.setdefault("textures", [])
-            textures.append({"source": len(images) - 1})
+            texture={"source":len(images)-1}
+            if normal_only and "sampler" in source_texture:
+                texture["sampler"]=source_texture["sampler"]
+            textures.append(texture)
             ids.append(len(textures) - 1)
-        pbr.update({"baseColorTexture": {"index": ids[0]}, "metallicRoughnessTexture": {"index": ids[2]}, "roughnessFactor": 1.0, "metallicFactor": 1.0})
-        mat["normalTexture"] = {"index": ids[1]}
-        changes.append({"material": mi, "role": role, "maps": 3})
+        if normal_only:
+            mat["normalTexture"]={"index":ids[0],"scale":.65}
+            changes.append({"material":mi,"role":role,"maps":1,"originalTexturesPreserved":True})
+        else:
+            pbr.update({"baseColorTexture": {"index": ids[0]}, "metallicRoughnessTexture": {"index": ids[2]}, "roughnessFactor": 1.0, "metallicFactor": 1.0})
+            mat["normalTexture"] = {"index": ids[1]}
+            changes.append({"material": mi, "role": role, "maps": 3})
     data = g.to_bytes()
     if len(data) > 20_000_000 or not g.bin.startswith(before_bin) or before_scene != json.dumps([g.j.get(k) for k in ("nodes", "skins", "animations", "scenes")], sort_keys=True):
         raise ValueError("원본 버퍼·관절·크기 보호 실패")
@@ -2692,7 +2736,7 @@ def main(argv):
                 return 0
             materials = {int(k): v for k, v in (x.split(":", 1) for x in opt("--materials", "").split(",") if x)}
             sculpt = json.loads(Path(opt("--sculpt")).read_text(encoding="utf-8")) if opt("--sculpt") else None
-            rep = refine(argv[1], opt("-o"), opt("--game", "roblox-games/mare-essentia"), materials, int(opt("--size", 256)), int(opt("--passes", 3)), float(opt("--smooth", 0)), float(opt("--strength", 0.7)), sculpt, int(opt("--subdivide", 0)))
+            rep = refine(argv[1], opt("-o"), opt("--game", "roblox-games/mare-essentia"), materials, int(opt("--size", 256)), int(opt("--passes", 3)), float(opt("--smooth", 0)), float(opt("--strength", 0.7)), sculpt, int(opt("--subdivide", 0)), "--preserve-textures" in argv)
             print(json.dumps(rep, ensure_ascii=False, indent=2))
             return 0
         except (ValueError, OSError, KeyError, TypeError, IndexError) as e:
