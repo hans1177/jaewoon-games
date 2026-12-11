@@ -1056,6 +1056,30 @@ with tempfile.TemporaryDirectory() as d:
     assert oa["POSITION"]==na["POSITION"]
     assert n.allclose(mg.accessor(na["WEIGHTS_0"]).sum(1),1)
    assert mg.bin.startswith(multi.bin) and multi_src.read_bytes()==multi_raw and m["productionVerified"] is False
+  # 서로 다른 로컬 위치·회전·비균일 스케일을 유지하고 월드 기본 자세에서 공유 골격 연결.
+  transformed=g.Glb(multi_raw)
+  node=transformed.j["nodes"][1]
+  node.update({"translation":[1,2,0],"rotation":[0,0,1,0],"scale":[2,.5,1]})
+  matrix=g.node_local(node)
+  attrs=transformed.j["meshes"][1]["primitives"][0]["attributes"]
+  before_pos=transformed.accessor(attrs["POSITION"])
+  local=(n.c_[before_pos,n.ones(len(before_pos))]@n.linalg.inv(matrix).T)[:,:3]
+  attrs["POSITION"]=transformed.add_accessor(local,5126,"VEC3",34962,True)
+  traw=transformed.to_bytes(); tsrc=root/"transformed.glb"; tsrc.write_bytes(traw)
+  with patch.object(g,"approved_original",return_value=(traw,{"sha256":hashlib.sha256(traw).hexdigest()},{"author":"fixture","source":"https://example.invalid/test"})):
+   result=g.rig(tsrc,out.with_name("transformed.glb"),root,{"autoBranches":{"levels":6}})
+   tg=g.Glb.load(out.with_name("transformed.glb")); binding=result["rigAuthoring"]["meshBinding"]
+   assert binding["coordinateSystem"]=="WORLD_REST_BIND" and binding["skinCount"]==2
+   assert tg.j["skins"][0]["joints"]==tg.j["skins"][1]["joints"]
+   assert tg.j["nodes"][1]["translation"]==node["translation"] and tg.j["nodes"][1]["rotation"]==node["rotation"] and tg.j["nodes"][1]["scale"]==node["scale"]
+   tw=g.Scene(tg).world()
+   for nid in (0,1):
+    skin=tg.j["skins"][tg.j["nodes"][nid]["skin"]]
+    ibm=tg.accessor(skin["inverseBindMatrices"]).reshape(-1,4,4).transpose(0,2,1)
+    assert all(n.allclose(tw[jid]@ibm[k],tw[nid],atol=1e-6) for k,jid in enumerate(skin["joints"]))
+   va,fa,_=g.mesh_world_geometry(transformed,g.Scene(transformed)); vb,fb,_=g.mesh_world_geometry(tg,g.Scene(tg))
+   assert n.array_equal(va,vb) and n.array_equal(fa,fb)
+   assert tg.bin.startswith(transformed.bin) and tsrc.read_bytes()==traw and result["productionVerified"] is False
   spec["autoBranches"]["rootRelativePosition"]=[2,0,0]
   try: g.rig(src,out.with_name("bad.glb"),root,spec); assert False
   except ValueError: pass
