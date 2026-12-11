@@ -19,7 +19,6 @@ local Pose = require(script.Parent:WaitForChild("Pose"))
 
 local ORIGIN = Vector3.new(0, 0, 20000) -- 항구와 겹치지 않는 먼 곳
 local SPEED = 70 -- 스터드/초
-local CLOUDS = 0 -- 공 모양 구름은 바다에 어두운 그림자 얼룩을 만들어서 쓰지 않는다(하늘 구름은 스카이박스)
 
 local function part(parent, size, cf, color, material, shape)
 	local p = Instance.new("Part")
@@ -1228,29 +1227,16 @@ function VoyageScene.play(info)
 	end
 	if info.intro then weather = SEA_WEATHER.clear end
 
-	-- 구름
-	local clouds = {}
-	for _ = 1, CLOUDS do
-		local m = Instance.new("Model")
-		local base = Vector3.new(rng:NextNumber(-1500, 1500), rng:NextNumber(150, 260), rng:NextNumber(-1500, 1500))
-		for _ = 1, 4 do
-			local b = part(m, Vector3.new(1, 1, 1) * rng:NextNumber(40, 80), CFrame.new(base + Vector3.new(rng:NextNumber(-50, 50), rng:NextNumber(-8, 8), rng:NextNumber(-30, 30))), Color3.new(1, 1, 1), Enum.Material.SmoothPlastic, Enum.PartType.Ball)
-			b.Transparency = 0.2
-			b.Size = Vector3.new(b.Size.X * 1.6, b.Size.Y * 0.5, b.Size.Z)
-		end
-		m.Parent = folder
-		table.insert(clouds, { model = m, offset = base })
-	end
-
-	-- 갈매기: 출발 직후 따라오다가 먼 바다에서 사라진다
+	-- 구름은 위에서 설정한 엔진 Clouds만 사용한다.
+	-- 갈매기는 등록된 실제 조류 메시를 사용한다. 로드되지 않은 경우 도형으로 대체하지 않는다.
 	local gulls = {}
-	for i = 1, 5 do
-		local g = Instance.new("Model")
-		local body = part(g, Vector3.new(1.4, 0.5, 0.5), CFrame.new(), Color3.new(1, 1, 1))
-		local l = part(g, Vector3.new(0.6, 0.15, 2), CFrame.new(), Color3.fromRGB(235, 235, 240))
-		local r = part(g, Vector3.new(0.6, 0.15, 2), CFrame.new(), Color3.fromRGB(235, 235, 240))
-		g.Parent = folder
-		table.insert(gulls, { model = g, body = body, l = l, r = r, radius = rng:NextNumber(18, 38), height = rng:NextNumber(14, 26), speed = rng:NextNumber(0.5, 0.9), phase = i * 1.3 })
+	for i = 1, (if Pose.visualTier() >= 3 then 5 else 3) do
+		local radius, height, speed = rng:NextNumber(18, 38), rng:NextNumber(14, 26), rng:NextNumber(0.5, 0.9)
+		local g = info.place and info.place(folder, "Animals", "discovery_seagull", ORIGIN, 3.8)
+		if g then
+			local base = g:GetPivot()
+			table.insert(gulls, { model = g, rot = CFrame.new(-base.Position) * base, radius = radius, height = height, speed = speed, phase = i * 1.3 })
+		end
 	end
 
 	-- 사건 연출 ------------------------------------------------------------
@@ -1520,6 +1506,11 @@ function VoyageScene.play(info)
 		addSpray(30, 0.54, 15, 40, 3)
 		addSpray(-34, 0.58, 17, 40, 3)
 	elseif ev.kind == "whale" then
+		local whale = addProp("Animals", "discovery_whale", 24, 40, 0.5, math.pi / 2, 0)
+		if whale then
+			local _, size = whale.m:GetBoundingBox()
+			whale.y -= size.Y * 0.65 -- 수면 위로 등 일부만 노출한다.
+		end
 		addSpray(40, 0.5, 34, 60, 7)
 		addSpray(43, 0.5, 26, 30, 5)
 	elseif ev.kind == "merchant" then
@@ -2216,13 +2207,6 @@ function VoyageScene.play(info)
 		end
 		sea.CFrame = CFrame.new(pos.X, seaCenterY, pos.Z)
 
-		for _, c in clouds do
-			c.offset += Vector3.new(6 * dt, 0, 0)
-			local rel = c.offset
-			-- 구름은 배 주변에서 다시 순환한다
-			local p = Vector3.new(pos.X + ((rel.X + 1500) % 3000) - 1500, rel.Y, pos.Z + rel.Z)
-			c.model:PivotTo(CFrame.new(p))
-		end
 		local k = dist / total
 		if t > nextGull and k < 0.4 then
 			nextGull = t + rng:NextNumber(6, 12)
@@ -2235,11 +2219,9 @@ function VoyageScene.play(info)
 			if visible then
 				local a = t * g.speed + g.phase
 				local gp = pos + Vector3.new(math.cos(a) * g.radius, g.height + math.sin(t + g.phase) * 2, math.sin(a) * g.radius)
-				local cf = CFrame.lookAt(gp, gp + Vector3.new(-math.sin(a), 0, math.cos(a))) * CFrame.Angles(0, math.pi / 2, 0)
-				local flap = math.sin(t * 8 + g.phase) * 0.6
-				g.body.CFrame = cf
-				g.l.CFrame = cf * CFrame.new(0, 0, -1) * CFrame.Angles(flap, 0, 0) * CFrame.new(0, 0, -0.6)
-				g.r.CFrame = cf * CFrame.new(0, 0, 1) * CFrame.Angles(-flap, 0, 0) * CFrame.new(0, 0, 0.6)
+				local cf = CFrame.lookAt(gp, gp + Vector3.new(-math.sin(a), 0, math.cos(a)))
+				-- 원본 메시를 분해하지 않고 선회와 완만한 활공만 표현한다.
+				g.model:PivotTo(cf * CFrame.Angles(0, math.pi / 2, -0.16 + math.sin(t * 1.4 + g.phase) * 0.09) * g.rot)
 			end
 		end
 
