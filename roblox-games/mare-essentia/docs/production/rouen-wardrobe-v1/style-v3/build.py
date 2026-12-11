@@ -1,6 +1,7 @@
 import bpy, math
 from pathlib import Path
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 root=Path(__file__).resolve().parent.parent
 out=root/'style-v3';out.mkdir(exist_ok=True)
 def trim(name,points,radius,color,rig):
@@ -65,4 +66,32 @@ for key,(hem,sleeve,body,collar,belt) in profiles.items():
  else:
   trim('Obi upper edge',[(-.32,-.176,.86),(-.22,-.245,.86),(.22,-.245,.86),(.32,-.176,.86)],.017,(.13,.20,.28),rig)
   trim('Cross collar',[(.15,-.18,1.45),(.07,-.263,1.28),(-.12,-.27,1.08),(-.22,-.25,.89)],.017,(.75,.70,.55),rig)
+ # Project details onto the coat surface to follow cloth instead of floating in front.
+ coat=next(o for o in bpy.context.scene.objects if o.type=='MESH' and o.name.lower().endswith('silhouette'))
+ sash=next((o for o in bpy.context.scene.objects if o.type=='MESH' and o.name.lower().startswith('woven closure')),coat)
+ def surface(o):
+  return BVHTree.FromPolygons([o.matrix_world @ v.co for v in o.data.vertices],[tuple(p.vertices) for p in o.data.polygons])
+ bvh=surface(coat); sash_bvh=surface(sash)
+ def stitch(name,xz,col,r=.006):
+  points=[]
+  for x,z in xz:
+   hit,normal,_,_=(sash_bvh if name.startswith('Obi') else bvh).ray_cast(Vector((x,-2,z)),Vector((0,1,0)),4)
+   if hit is None:return
+   points.append((x,hit.y-r*.90,z))
+  trim(name,points,r,col,rig)
+ if key=='korea':
+  thread=(.68,.49,.35)
+  for u in (.00,.025):
+   stitch('Double seam following crossed jeogori edge',[(x+u,z) for x,z in [(.13,1.36),(.05,1.28),(-.04,1.21),(-.13,1.14)]],thread)
+  stitch('Low folded hem facing',[(-.27,.73),(-.15,.75),(0,.75),(.15,.75),(.27,.73)],(.46,.20,.16),.010)
+ elif key=='china':
+  stitch('Bound side-opening seam',[(.14,z) for z in [1.35,1.18,1.02,.85,.65,.54]],(.10,.17,.18),.011)
+  for x in (.17,.215):
+   for z in (.90,1.03,1.16,1.29):
+    stitch('Paired closure embroidery',[(x-.012,z),(x,z+.012),(x+.012,z),(x,z-.012),(x-.012,z)],(.78,.58,.32),.006)
+ else:
+  # A restrained geometric sash motif, not a crest or printed illustration.
+  for x in (-.21,-.14,-.07,0,.07,.14,.21):
+   stitch('Obi repeat diamond',[(x-.021,.76),(x,.784),(x+.021,.76),(x,.736),(x-.021,.76)],(.69,.54,.32),.006)
+  stitch('Outer front folded seam',[(.12,1.39),(.03,1.24),(-.07,1.09),(-.17,.94)],(.37,.32,.23),.008)
  bpy.ops.export_scene.gltf(filepath=str(out/(key+'-garment-fit-v3.glb')),export_format='GLB',export_yup=True)
