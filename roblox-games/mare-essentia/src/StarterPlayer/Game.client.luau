@@ -20501,7 +20501,7 @@ function RENDERERS.encyclopedia()
 		add(function() return mkLabel(content, string.format("보유 원화 %d장 · 지식 수집률과 별도", collectedOriginals), 16, INK, true) end)
 	end
 	if #queryWords > 0 or fieldId ~= "all" then
-		add(function() return mkLabel(content, string.format("%s · 검색 결과 %d/%d장", groupName, #found, if fieldId == "all" then #all else (fieldCounts[fieldId] or 0)), 16, INK, true) end)
+		add(function() return mkLabel(content, string.format("%s · 검색 결과 %d장", groupName, #found), 16, INK, true) end)
 	end
 	-- [목차] 검색과 분야 선택은 이 접속의 UI에만 기억한다.
 	add(function()
