@@ -493815,11 +493815,145 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_f45e7fb6975f51ba0989022e",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18236",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "aa4feb69622cd2e78b5f932b7fc761b5a9ec2ea5",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18236,
+        "baseBranch": "main",
+        "headBranch": "vibe/mare-baltic-biscay-near-originals",
+        "baseSha": "aa4feb69622cd2e78b5f932b7fc761b5a9ec2ea5",
+        "headSha": "770e3921cf930f50ec29cc18928671be831e000e",
+        "mergeCommitSha": "2e12fe83ff4724f679c6eeead5a72b006666067b",
+        "mergedAt": "2026-12-11T04:26:54Z",
+        "authorLogin": "hans1177",
+        "titleHash": "a5ddfa3e147194afce023db2345efdb77c3d82009843185bacfd10fe81c98c60",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "vibe/mare-baltic-biscay-near-originals",
+        "candidateSha": "770e3921cf930f50ec29cc18928671be831e000e"
+      },
+      "changeStats": {
+        "changedFileCount": 11,
+        "codingRelevantFileCount": 9,
+        "addedLineCount": 761,
+        "deletedLineCount": 26,
+        "changedFiles": [
+          ".github/workflows/devloop-studio.yml",
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "company-learning/platform-release-roadmap.json",
+          "qa/mare-dropbox-inbox.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_baltic_near.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_baltic_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_biscay_near.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_biscay_near.glb.license.json",
+          "roblox-games/mare-essentia/tools/encyclopedia-wiki-bake.py",
+          "tools/company-development-roblox-studio-local-play.mjs"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/devloop-studio.yml",
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "company-learning/platform-release-roadmap.json",
+          "qa/mare-dropbox-inbox.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_baltic_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_biscay_near.glb.license.json",
+          "roblox-games/mare-essentia/tools/encyclopedia-wiki-bake.py",
+          "tools/company-development-roblox-studio-local-play.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18236",
+        "merge-commit:2e12fe83ff4724f679c6eeead5a72b006666067b",
+        "base-main:aa4feb69622cd2e78b5f932b7fc761b5a9ec2ea5"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3744
+    "total": 3745
   }
 }
