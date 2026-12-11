@@ -503859,11 +503859,155 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_3d9c646d8d0214984d933622",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18377",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "d42faf126598d61d8d711cc0ee8ac9797bc8ab21",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18377,
+        "baseBranch": "main",
+        "headBranch": "dot/mare-encyclopedia-soap-navigation-art",
+        "baseSha": "d42faf126598d61d8d711cc0ee8ac9797bc8ab21",
+        "headSha": "1c88edb9ff2326b6dfbe47bf6aa35d55c59b135a",
+        "mergeCommitSha": "13e2952abf58e31450949a550585531eb047737a",
+        "mergedAt": "2026-12-11T13:06:12Z",
+        "authorLogin": "hans1177",
+        "titleHash": "e216d44763cc15ea31d6971d8f3f4c559f5d1e225f8f31d29ee104883163d3ef",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "dot/mare-encyclopedia-soap-navigation-art",
+        "candidateSha": "1c88edb9ff2326b6dfbe47bf6aa35d55c59b135a"
+      },
+      "changeStats": {
+        "changedFileCount": 18,
+        "codingRelevantFileCount": 12,
+        "addedLineCount": 193,
+        "deletedLineCount": 507,
+        "changedFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/cardart/chem_soap.jpg",
+          "roblox-games/mare-essentia/assets/cardart/chem_soap.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/nav_backstaff.jpg",
+          "roblox-games/mare-essentia/assets/cardart/nav_backstaff.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/nav_compass_rose.jpg",
+          "roblox-games/mare-essentia/assets/cardart/nav_compass_rose.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/nav_cross_staff.jpg",
+          "roblox-games/mare-essentia/assets/cardart/nav_cross_staff.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/nav_log_line.jpg",
+          "roblox-games/mare-essentia/assets/cardart/nav_log_line.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/nav_octant.jpg",
+          "roblox-games/mare-essentia/assets/cardart/nav_octant.jpg.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/NavalBattle.luau"
+        ],
+        "codingRelevantFiles": [
+          "roblox-games/mare-essentia/assets-registered.json",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/APPROVED_IMAGES.json",
+          "roblox-games/mare-essentia/assets/cardart/chem_soap.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/nav_backstaff.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/nav_compass_rose.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/nav_cross_staff.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/nav_log_line.jpg.license.json",
+          "roblox-games/mare-essentia/assets/cardart/nav_octant.jpg.license.json",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/AssetIds.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/FieldScene.luau",
+          "roblox-games/mare-essentia/src/ReplicatedStorage/Shared/NavalBattle.luau"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18377",
+        "merge-commit:13e2952abf58e31450949a550585531eb047737a",
+        "base-main:d42faf126598d61d8d711cc0ee8ac9797bc8ab21"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3814
+    "total": 3815
   }
 }
