@@ -2890,11 +2890,74 @@ def rig(src, out, game, skeleton):
         # 선택형 접촉 역운동학: 사용자 지정 2관절 사슬의 목표 위치에 대한
         # 반복 좌표 하강. 루트 이동/게임 물리 권한을 건드리지 않는다.
         contacts = clip.get("contacts", [])
-        if not isinstance(contacts, list) or len(contacts) > 4:
-            raise ValueError("접촉 목표 최대 4개")
+        auto_ground=clip.get("autoGroundContact",False)
+        if (not isinstance(contacts,list) or len(contacts)>4 or type(auto_ground) is not bool
+                or (auto_ground and (retarget is None or contacts))):
+            raise ValueError("접촉 목표 최대 4개, 자동 접지는 재사용 모션 단독 지원")
+        contacts=list(contacts)
+        ground_evidence=None
+        if auto_ground:
+            # 대상 골격의 낮은 말단·하향 사슬 및 실제 재사용 자세를 분석.
+            # 관절 끝점의 정지 후보만 고정하며 발바닥 메시 접촉은 단정하지 않는다.
+            scene=Scene(g)
+            sampled=[scene.world(scene.sample(anim,float(t))) for t in times]
+            active_nodes={ch["target"]["node"] for ch in anim["channels"]}
+            proposals=[]
+            for tip in range(1,len(names)):
+                if tip in parents or points[tip,1]>lo[1]+.22*(hi[1]-lo[1]):
+                    continue
+                lower=parents[tip]
+                upper=parents[lower] if lower>0 else -1
+                if upper<=0 or not ({joint_start+upper,joint_start+lower}&active_nodes):
+                    continue
+                if points[upper,1]-points[tip,1]<extent*.10:
+                    continue
+                if any(parents.count(i)!=1 for i in (upper,lower)):
+                    continue
+                trajectory=np.asarray([w[joint_start+tip][:3,3] for w in sampled])
+                # 수평 미끄러짐이 적고 낮은 구간만 발 고정 후보로 삼는다.
+                speed0=np.linalg.norm(np.gradient(trajectory, times,axis=0),axis=1)
+                floor=float(trajectory[:,1].min())
+                valid=(trajectory[:,1]<=floor+extent*.035)&(speed0<=extent*.35)
+                if floor>lo[1]+extent*.15:
+                    continue
+                spans=[]
+                start=None
+                for f,ok in enumerate(np.r_[valid,False]):
+                    if ok and start is None:
+                        start=f
+                    elif not ok and start is not None:
+                        if f-start>=max(5,int(math.ceil(len(times)*.18))):
+                            spans.append((start,f-1))
+                        start=None
+                if not spans:
+                    continue
+                first,last=max(spans,key=lambda x:x[1]-x[0])
+                target=np.median(trajectory[first:last+1],axis=0)
+                # 목표 높이는 기본 말단 높이보다 과도하게 낮추지 않는다.
+                target[1]=max(float(target[1]),float(lo[1]))
+                proposals.append((last-first,tip,{"chain":[names[upper],names[lower],names[tip]],
+                      "target":target.tolist(),"window":[float(times[first]/duration),float(times[last]/duration)],
+                      "limitDegrees":120,"preserveMotion":True,"automaticGround":True}))
+            selected=set()
+            for _,_,proposal in sorted(proposals,key=lambda x:(-x[0],x[1])):
+                if set(proposal["chain"])&selected:
+                    continue
+                selected.update(proposal["chain"])
+                contacts.append(proposal)
+                if len(contacts)==4:
+                    break
+            ground_evidence={"method":"LOW_TERMINAL_STANCE_WINDOW","candidateCount":len(proposals),
+                             "selectedCount":len(contacts),"footSurfaceVerified":False,
+                             "rootMotionCopied":False}
         contact_evidence = []
         touched = set()
         for contact in contacts:
+            if not isinstance(contact,dict):
+                raise ValueError("접촉 설정 형식 오류")
+            preserve=contact.get("preserveMotion",False)
+            if type(preserve) is not bool or (preserve and retarget is None):
+                raise ValueError("기존 회전 합성 접촉은 재사용 모션만 지원")
             chain = contact.get("chain")
             target = np.asarray(contact.get("target"), dtype=float)
             window = np.asarray(contact.get("window", [0, 1]), dtype=float)
@@ -2909,21 +2972,26 @@ def rig(src, out, game, skeleton):
             if parents[lower] != upper or parents[tip] != lower:
                 raise ValueError("접촉 관절은 직접 연결된 2단 사슬만 지원")
             touched.update(chain)
-            if any(ch["target"]["node"] in (joint_start+upper,joint_start+lower) for ch in anim["channels"]):
+            existing={ch["target"]["node"]:ch for ch in anim["channels"]
+                      if ch["target"]["node"] in (joint_start+upper,joint_start+lower)}
+            if existing and not preserve:
                 raise ValueError("접촉 보정 관절과 직접 회전 트랙 충돌")
             scene = Scene(g)
-            frames = [np.tile([0.,0.,0.,1.], (len(times),1)) for _ in range(2)]
+            base_poses=[scene.sample(anim,float(t)) for t in times]
+            frames=[np.asarray([pose.get(joint_start+i,{}).get("rotation",[0.,0.,0.,1.])
+                                for pose in base_poses],dtype=float) for i in (upper,lower)]
             before_err, after_err, active_count = [], [], 0
             for frame, tt in enumerate(times):
                 phase = tt / duration
                 if phase < window[0] or phase > window[1]:
                     continue
                 # 창 가장자리에서 0으로 부드럽게 혼합한다.
-                fade = min(1., (phase-window[0])/.08, (window[1]-phase)/.08)
+                ramp=min(.08,float(window[1]-window[0])*.25)
+                fade = min(1., (phase-window[0])/ramp, (window[1]-phase)/ramp)
                 fade = fade*fade*(3-2*fade)
                 if fade <= 0:
                     continue
-                pose = scene.sample(anim, float(tt))
+                pose={node:dict(props) for node,props in base_poses[frame].items()}
                 W = scene.world(pose)
                 start_tip = W[joint_start+tip][:3,3]
                 goal = start_tip + (target-start_tip)*fade
@@ -2957,7 +3025,13 @@ def rig(src, out, game, skeleton):
                         if dq[3]<0:
                             dq=-dq
                         total=2*math.acos(float(np.clip(dq[3],-1,1)))
-                        if total>math.radians(limit):
+                        if preserve:
+                            # 제한은 원본 자세에 대한 보정량이며 원본 회전을 잘라내지 않는다.
+                            original_q=frames[0 if joint==upper else 1][frame]
+                            correction=2*math.acos(float(np.clip(abs(original_q@dq),0,1)))
+                            if correction>math.radians(limit):
+                                dq=slerp(original_q,dq,math.radians(limit)/correction)
+                        elif total>math.radians(limit):
                             dq=slerp(np.array([0.,0.,0.,1.]),dq,math.radians(limit)/total)
                         pose.setdefault(node,{})["rotation"]=dq.tolist()
                 W=scene.world(pose)
@@ -2982,8 +3056,13 @@ def rig(src, out, game, skeleton):
                 oi=g.add_accessor(vals,5126,"VEC4")
                 si=len(anim["samplers"])
                 anim["samplers"].append({"input":time_id,"output":oi,"interpolation":"LINEAR"})
-                anim["channels"].append({"sampler":si,"target":{"node":joint_start+joint,"path":"rotation"}})
+                node=joint_start+joint
+                if node in existing:
+                    existing[node]["sampler"]=si
+                else:
+                    anim["channels"].append({"sampler":si,"target":{"node":node,"path":"rotation"}})
             contact_evidence.append({"chain":chain,"target":target.tolist(),"samples":active_count,
+                                     "preservedBaseMotion":preserve,"automaticGround":bool(contact.get("automaticGround",False)),
                                      "meanErrorBefore":float(np.mean(before_err)),
                                      "meanErrorAfter":float(np.mean(after_err)),"runtimeVerified":False})
         # 명시된 비인접 관절 충돌 구체 사이의 침투를 제작 단계에서 보정.
@@ -3132,6 +3211,7 @@ def rig(src, out, game, skeleton):
                                 "sequence": segments, "generatedTracks": generated,"retarget":transfer_info,"secondaryMotion":secondary_info,"strandPhysics":strand_info,
                                 "maxVertexDisplacement": max_move, "maxEdgeStretchRatio": max_stretch,
                                 "groundPenetration": max(0., float(lo[1]) - min_y), "contactCorrection": contact_evidence,
+                                "automaticGroundContact":ground_evidence,
                                 "collisionCorrection":collision_info,"surfaceCenter":{"rest":rest_center.tolist(),
                                     "maxDisplacement":max_center_shift,"maxSupportBoundsOffset":max_support_offset,
                                     "groundContactSamples":supported_samples,"physicalMassVerified":False},
