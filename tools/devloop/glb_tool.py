@@ -2036,6 +2036,12 @@ def rig(src, out, game, skeleton):
         sequence = clip.get("sequence")
         retarget = clip.get("retarget")
         gait=clip.get("gait")
+        combat=clip.get("combat")
+        if combat is not None and (not isinstance(combat,dict) or clip.get("loop",False) is not False
+                or retarget is not None or sequence is not None or clip.get("tracks") or clip.get("generators")
+                or clip.get("contacts") or clip.get("autoGroundContact") or clip.get("collisionPairs")
+                or clip.get("secondaryMotion") or clip.get("strandPhysics")):
+            raise ValueError("자동 전투 자세는 비반복 독립 모션 또는 단발 이동 자세와만 결합")
         if gait is not None and (not isinstance(gait,dict) or retarget is not None or sequence is not None
                 or clip.get("tracks") or clip.get("generators") or clip.get("contacts")
                 or clip.get("autoGroundContact") or clip.get("collisionPairs")
@@ -2483,7 +2489,7 @@ def rig(src, out, game, skeleton):
                                  "sourceDuration": source["duration"]})
         if (not isinstance(name, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", name)
                 or name in clip_names or not math.isfinite(duration) or not .25 <= duration <= 15
-                or not isinstance(tracks, dict) or (not tracks and not generated and not segments and not transferred and gait is None) or "Root" in tracks or set(tracks) - set(names)):
+                or not isinstance(tracks, dict) or (not tracks and not generated and not segments and not transferred and gait is None and combat is None) or "Root" in tracks or set(tracks) - set(names)):
             raise ValueError("모션 이름·시간·관절 범위 오류")
         clip_names.add(name)
         times = np.linspace(0, duration, math.ceil(duration * 30) + 1)
@@ -2891,7 +2897,7 @@ def rig(src, out, game, skeleton):
                                 "maxBakeError":max_error,"loopClosureError":closure,
                                 "maxLengthError":float(np.max(np.abs(np.linalg.norm(np.diff(samples,axis=1),axis=2)-lengths))),
                                 "runtimeVerified":False})
-        if not moving and gait is None:
+        if not moving and gait is None and combat is None:
             raise ValueError("실제 스킨 관절 움직임 없는 모션")
         # 선택형 접촉 역운동학: 사용자 지정 2관절 사슬의 목표 위치에 대한
         # 반복 좌표 하강. 루트 이동/게임 물리 권한을 건드리지 않는다.
@@ -3106,12 +3112,98 @@ def rig(src, out, game, skeleton):
             ground_evidence={"method":"LOW_TERMINAL_STANCE_WINDOW","candidateCount":len(proposals),
                              "selectedCount":len(contacts),"footSurfaceVerified":False,
                              "rootMotionCopied":False}
+        combat_evidence=None
+        if combat is not None:
+            style=combat.get("mode","strike")
+            count=combat.get("hits",3 if style=="combo" else 1)
+            forward=np.asarray(combat.get("forward",[0,0,1]),float)
+            strength=float(combat.get("reachRatio",.85))
+            if (style not in ("strike","combo","parry","counter") or type(count) is not int
+                    or not 1<=count<=4 or (style!="combo" and count!=1)
+                    or duration/count<.25 or forward.shape!=(3,) or not np.isfinite(forward).all()
+                    or abs(forward[1])>1e-8 or np.linalg.norm(forward)<1e-8 or not .55<=strength<=.95):
+                raise ValueError("전투 자세 종류·횟수·방향·도달 범위 오류")
+            forward/=np.linalg.norm(forward)
+            lateral=np.cross([0.,1.,0.],forward)
+            used_legs={name for row in contacts for name in row["chain"]}
+            selected=combat.get("chains")
+            if selected is None:
+                selected=[]
+                # 높은 말단의 수평 사슬만 팔/전방 부속지 후보로 선택한다.
+                for tip in range(1,len(names)):
+                    if tip in parents or points[tip,1]<lo[1]+.48*(hi[1]-lo[1]):
+                        continue
+                    lower=parents[tip];upper=parents[lower] if lower>0 else -1
+                    if upper<=0 or any(parents.count(i)!=1 for i in (upper,lower)):
+                        continue
+                    delta=points[tip]-points[upper]
+                    if abs(delta@lateral)<extent*.10 or abs(delta[1])>np.linalg.norm(delta)*.65:
+                        continue
+                    selected.append([names[i] for i in (upper,lower,tip)])
+            if (not isinstance(selected,list) or not 1<=len(selected)<=2
+                    or any(not isinstance(chain,list) or len(chain)!=3 or len(set(chain))!=3
+                           or any(n not in names or n=="Root" or n in used_legs for n in chain) for chain in selected)):
+                raise ValueError("전투 자세 사지 후보 불명확: 직접 사슬 지정 필요")
+            if len({n for chain in selected for n in chain})!=3*len(selected):
+                raise ValueError("전투 자세 사슬 겹침")
+            events=[];details=[]
+            for index,chain in enumerate(selected):
+                upper,lower,tip=[names.index(n) for n in chain]
+                if parents[lower]!=upper or parents[tip]!=lower or any(parents.count(i)!=1 for i in (upper,lower)):
+                    raise ValueError("전투 자세 독립 2단 사슬 필요")
+                origin=points[upper];base=points[tip];rest=base-origin
+                l1=float(np.linalg.norm(points[lower]-origin));l2=float(np.linalg.norm(base-points[lower]));reach=l1+l2
+                minimum=abs(l1-l2)+reach*.005;maximum=reach*.999
+                if not minimum<=np.linalg.norm(rest)<=maximum:
+                    raise ValueError("전투 자세 기본 사슬 굽힘 여유 부족")
+                sign=1. if rest@lateral>=0 else -1.
+                guard=reach*(forward*.45+lateral*sign*.24+np.array([0.,.20,0.]))
+                windup=reach*(-forward*.22+lateral*sign*.50+np.array([0.,.16,0.]))
+                strike=reach*(forward*strength+lateral*sign*.08)
+                follow=reach*(forward*.48-lateral*sign*.23+np.array([0.,-.10,0.]))
+                parry=reach*(forward*.48+lateral*sign*.40+np.array([0.,.28,0.]))
+                if style=="parry":
+                    curve=[(0,rest),(.23,guard),(.44,parry),(.64,guard),(1,rest)]
+                elif style=="counter":
+                    curve=[(0,rest),(.19,guard),(.36,parry),(.48,windup),(.64,strike),(.78,follow),(1,rest)]
+                else:
+                    curve=[(0,rest),(.24,windup),(.53,strike),(.71,follow),(1,rest)]
+                goals=[]
+                for t in times:
+                    phase=float(t/duration)*count
+                    hit=min(count-1,int(phase));u=min(1.,phase-hit)
+                    v=rest.copy()
+                    if style!="combo" or hit%len(selected)==index:
+                        for (a,v0),(b,v1) in zip(curve,curve[1:]):
+                            if u<=b:
+                                f=float(np.clip((u-a)/(b-a),0,1));f=f*f*(3-2*f)
+                                v=v0+(v1-v0)*f
+                                break
+                    d=float(np.linalg.norm(v))
+                    if d<1e-8:
+                        raise ValueError("전투 자세 목표 방향 모호")
+                    v*=float(np.clip(d,minimum,maximum))/d
+                    goals.append(origin+v)
+                goals[0]=base.copy();goals[-1]=base.copy()
+                contacts.append({"chain":chain,"target":base.tolist(),"window":[0,1],"limitDegrees":120,
+                                 "_combatGoals":goals})
+                details.append({"chain":chain,"reach":reach,"maxGoalDistance":max(float(np.linalg.norm(v-origin)) for v in goals)})
+                for hit in range(count):
+                    if style=="combo" and hit%len(selected)!=index:
+                        continue
+                    events.append({"chain":chain,"phase":(hit+(.44 if style=="parry" else .64 if style=="counter" else .53))/count,
+                                   "kind":"GUARD_POSE" if style=="parry" else "REACH_POSE"})
+            combat_evidence={"method":"PHASED_APPENDAGE_REACH_IK","mode":style,"hits":count,"chains":details,
+                             "poseEvents":sorted(events,key=lambda row:row["phase"]),
+                             "weaponGeometryVerified":False,"damageAuthority":False,"runtimeVerified":False}
         contact_evidence = []
         touched = set()
         for contact in contacts:
             if not isinstance(contact,dict):
                 raise ValueError("접촉 설정 형식 오류")
             goals=contact.get("_gaitGoals") if gait is not None else None
+            if goals is None and combat is not None:
+                goals=contact.get("_combatGoals")
             preserve=contact.get("preserveMotion",False)
             if type(preserve) is not bool or (preserve and retarget is None):
                 raise ValueError("기존 회전 합성 접촉은 재사용 모션만 지원")
@@ -3409,6 +3501,7 @@ def rig(src, out, game, skeleton):
                                 "maxVertexDisplacement": max_move, "maxEdgeStretchRatio": max_stretch,
                                 "groundPenetration": max(0., float(lo[1]) - min_y), "contactCorrection": contact_evidence,
                                 "automaticGroundContact":ground_evidence,"proceduralGait":gait_evidence,
+                                "proceduralCombat":combat_evidence,
                                 "collisionCorrection":collision_info,"surfaceCenter":{"rest":rest_center.tolist(),
                                     "maxDisplacement":max_center_shift,"maxSupportBoundsOffset":max_support_offset,
                                     "groundContactSamples":supported_samples,"physicalMassVerified":False},
