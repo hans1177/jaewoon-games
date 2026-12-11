@@ -52,6 +52,7 @@ if counts and evidence_line:
                                                "dynamicPrefixCandidateCount", "unresolvedReferenceCount"))
         if evidence["scope"] != "STATIC_REFERENCE_CANDIDATES_NOT_RUNTIME_PLACEMENT" or total != int(counts[2]):
             raise ValueError("reference evidence count mismatch")
+        registry_audit["bindingQueue"] = evidence.pop("bindingQueue", {"state": "UNAVAILABLE"})
         registry_audit["referenceEvidence"] = evidence
     except (ValueError, TypeError, KeyError):
         registry_audit["referenceEvidence"] = None
