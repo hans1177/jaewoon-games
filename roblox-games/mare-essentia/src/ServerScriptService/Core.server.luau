@@ -110,6 +110,33 @@ local CAPTAIN_REGION = {
 	swahili = "east_africa_red_sea", malabar = "indian", china = "pacific", japan = "pacific", korea = "pacific",
 	new_spain = "americas",
 }
+-- Match only the nation-specific complete garment from the existing asset shelf.
+local CAPTAIN_WEARABLE_NATIONS = {
+	england = true, netherlands = true, france = true, denmark = true, sweden = true, venice = true,
+	spain = true, portugal = true, ottoman = true, swahili = true, malabar = true, japan = true,
+	china = true, korea = true, new_spain = true,
+}
+local function fitCompleteCaptainGarment(character, human, nationId, portrait)
+	if not CAPTAIN_WEARABLE_NATIONS[nationId] then return nil end
+	local key = "outfit_captain_" .. nationId
+	local registered = D.AssetIds["People/" .. key]
+	local library = ReplicatedStorage:FindFirstChild("MareAssets")
+	local people = library and library:FindFirstChild("People")
+	local source = registered and people and people:FindFirstChild(key)
+	if not source then return nil end
+	local wearable = source:FindFirstChildWhichIsA("Accessory", true)
+	local handle = wearable and wearable:FindFirstChild("Handle")
+	if not handle or not handle:IsA("MeshPart") or not handle:FindFirstChildWhichIsA("WrapLayer") then return nil end
+	local copy = wearable:Clone()
+	copy.Name = "CaptainOutfit"
+	copy:SetAttribute("PortraitId", portrait)
+	copy:SetAttribute("CaptainWholeGarment", key)
+	copy:SetAttribute("RegisteredAssetId", registered)
+	local added = pcall(human.AddAccessory, human, copy)
+	if not added or copy.Parent ~= character then copy:Destroy(); return nil end
+	return copy
+end
+
 local function applyCaptainAppearance(player, character)
 	local session = sessions[player]
 	local state = session and session.state
@@ -121,10 +148,19 @@ local function applyCaptainAppearance(player, character)
 		character:SetAttribute("CaptainPortraitLook", nil)
 		return
 	end
-	if old and old:GetAttribute("PortraitId") == portrait then return end
 	local human = character:FindFirstChildOfClass("Humanoid")
 	local chest, waist, head = character:FindFirstChild("UpperTorso"), character:FindFirstChild("LowerTorso"), character:FindFirstChild("Head")
 	if not human or human.RigType ~= Enum.HumanoidRigType.R15 or not chest or not waist or not head then return end
+	if old and old:GetAttribute("PortraitId") == portrait and old:GetAttribute("CaptainWholeGarment") then return end
+	local completeGarment = fitCompleteCaptainGarment(character, human, state.nationId, portrait)
+	if completeGarment then
+		if old then old:Destroy() end
+		character:SetAttribute("CaptainPortraitLook", portrait)
+		character:SetAttribute("CaptainWearableStatus", "registered_whole_garment")
+		return
+	end
+	character:SetAttribute("CaptainWearableStatus", "whole_garment_pending")
+	if old and old:GetAttribute("PortraitId") == portrait and not old:GetAttribute("CaptainWholeGarment") then return end
 	if old then old:Destroy() end
 	-- 개별 초상 hv2:국가:번호와 기존 저장 형식은 모두 읽는다.
 	local v2Nation, v2Index = portrait:match("^hv2:([%w_]+):(0[1-6])$")
@@ -600,6 +636,14 @@ for _, player in Players:GetPlayers() do
 	end)
 	task.spawn(loadSession, player)
 end
+
+ReplicatedStorage:GetAttributeChangedSignal("MareAssetsSettled"):Connect(function()
+	if ReplicatedStorage:GetAttribute("MareAssetsSettled") then
+		for _, player in Players:GetPlayers() do
+			if player.Character then task.defer(applyCaptainAppearance, player, player.Character) end
+		end
+	end
+end)
 
 Players.PlayerRemoving:Connect(function(player)
 	-- 마지막 이용자가 나가면 빈 서버가 종료되기 전에 세계경제 기록을 확정한다.
