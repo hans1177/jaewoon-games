@@ -11,9 +11,9 @@
       "lastResult": "FAILED"
     },
     "mare-essentia:health": {
-      "lastAt": 1796961406004,
+      "lastAt": 1796975426545,
       "pending": true,
-      "lastSha": "a7d2823794599f99b1e49f47f9ab665b79454bf8",
+      "lastSha": "9a720c43523cc9c87dbff8a15972d5acb886a8fe",
       "runs": 18,
       "ema": 0.999,
       "failStreak": 2,
@@ -196,7 +196,7 @@
   },
   "lastReport": {
     "fantasy-survival": "[{\"plannedSteps\":9,\"completedSteps\":2,\"plannedClicks\":2,\"successfulClicks\":0,\"plannedFrames\":1,\"capturedFrames\":0,\"abortedEarly\":true},1,0,[]]",
-    "mare-essentia": "studio:48549881965:b58b75daeb88127e221ab28806e23505eb71f889"
+    "mare-essentia": "studio:48729267121:2978d49022ecdd1bc49fa522802e37fee2f6224c"
   },
   "orders": {
     "fantasy-survival:studio-unreachable": {
@@ -474,10 +474,20 @@
       "firstAt": 1796854911804,
       "lastAt": 1796854911804,
       "seen": 1
+    },
+    "mare-essentia:studio-qa-incomplete": {
+      "id": "studio-qa-incomplete",
+      "kind": "infra",
+      "task": "health",
+      "text": "Studio 원본 보고서에 정상 판정 없음: STUDIO_ASSET_AUDIT_FAILED",
+      "game": "mare-essentia",
+      "fingerprint": "mare-essentia:studio-qa-incomplete",
+      "firstAt": 1796975426544,
+      "lastAt": 1796975426544,
+      "seen": 1
     }
   },
   "history": [
-    "mare-essentia:holes",
     "mare-essentia:health",
     "mare-essentia:cards",
     "mare-essentia:weapons",
@@ -488,10 +498,11 @@
     "mare-essentia:weapons",
     "mare-essentia:holes",
     "mare-essentia:health",
-    "mare-essentia:facilities"
+    "mare-essentia:facilities",
+    "mare-essentia:health"
   ],
-  "lastDispatchAt": 1796962846359,
-  "lastDecisionAt": 1796962846359,
+  "lastDispatchAt": 1796975426545,
+  "lastDecisionAt": 1796975426545,
   "syncRecoveries": {},
   "manualRequestId": 7579731910,
   "manualRequestStatus": "DISPATCH_ACCEPTED"
