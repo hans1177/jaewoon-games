@@ -454,7 +454,7 @@ jobs:
             const navalSource=fs.readFileSync(path.join(shared,'NavalBattle.luau'),'utf8');
             const block=navalSource.match(/local briefPorts = \{([\s\S]*?)\n\s*\}/)?.[1] || '';
             const seas=[...block.matchAll(/^\s*([a-z_]+) = "([a-z0-9_]+(?: [a-z0-9_]+)*)",/gm)].map(m=>({id:m[1],ports:m[2].split(' ')})).sort((a,b)=>a.id.localeCompare(b.id));
-            const docs=fs.readdirSync(path.join(gameRoot,'docs/battle_backdrops/naval')).filter(n=>n.endsWith('.md')).map(n=>n.slice(0,-3)).sort();
+            const docs=fs.readdirSync(path.join(gameRoot,'docs/battle_backdrops/naval')).filter(n=>n.endsWith('.md')&&n!=='WORK_MID_FAR_BRIEF.md').map(n=>n.slice(0,-3)).sort();
             if (seas.length!==27 || JSON.stringify(seas.map(row=>row.id))!==JSON.stringify(docs)) throw Error('STUDIO_VOYAGE_CATALOG_MISMATCH');
             const sea=seas[batch-voyageStart], from=sea.ports[0], to=sea.ports[1]||'mozambique';
             const voyage=JSON.parse(fs.readFileSync(path.join(root,'mare-voyage.json'),'utf8'));
@@ -552,7 +552,7 @@ jobs:
             const navalSource=fs.readFileSync(path.join(shared,'NavalBattle.luau'),'utf8');
             const block=navalSource.match(/local briefPorts = \{([\s\S]*?)\n\s*\}/)?.[1] || '';
             const seas=[...block.matchAll(/^\s*([a-z_]+) = "([a-z0-9_]+)(?: [a-z0-9_]+)*",/gm)].map(m=>({id:m[1],port:m[2]})).sort((a,b)=>a.id.localeCompare(b.id));
-            const docs=fs.readdirSync(path.join(gameRoot,'docs/battle_backdrops/naval')).filter(n=>n.endsWith('.md')).map(n=>n.slice(0,-3)).sort();
+            const docs=fs.readdirSync(path.join(gameRoot,'docs/battle_backdrops/naval')).filter(n=>n.endsWith('.md')&&n!=='WORK_MID_FAR_BRIEF.md').map(n=>n.slice(0,-3)).sort();
             if (seas.length!==27 || JSON.stringify(seas.map(row=>row.id))!==JSON.stringify(docs)) throw Error('STUDIO_NAVAL_CATALOG_MISMATCH');
             const sea=seas[batch-80];
             const naval=JSON.parse(fs.readFileSync(path.join(root,'mare-navalrt.json'),'utf8'));
