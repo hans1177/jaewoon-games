@@ -2666,7 +2666,14 @@ export async function captureOpeningFrames({mcpCommand='',expectedStudioName='',
     const playTool=client.tool('start_stop_play');
     await client.call('start_stop_play',startStopArgs(playTool.inputSchema||{},studioId,true));
     started=true;
-    if(videoEnabled)videoSession=await startStudioQaVideo(client,studioId);
+    if(videoEnabled){
+      try{videoSession=await startStudioQaVideo(client,studioId);}
+      catch(e){
+        const error=clean(e?.message||e).slice(0,300);
+        report.video={status:'START_FAILED',error};
+        console.warn('STUDIO_VIDEO_START_FAILED='+error);
+      }
+    }
     await wait(7000);
     let cx=495,cy=331;
     try{
@@ -2713,7 +2720,7 @@ export async function captureOpeningFrames({mcpCommand='',expectedStudioName='',
     if(videoSession){
       try{report.video=await stopStudioQaVideo(client,studioId,videoSession,outDir,clean(process.env.GITHUB_SHA));}
       catch(e){report.video={status:'FAILED',error:clean(e?.message||e).slice(0,200)};report.errors.push('STUDIO_VIDEO_CAPTURE_FAILED');}
-    }else if(videoEnabled){report.video={status:'NOT_RECORDED'};}
+    }else if(videoEnabled&&!report.video){report.video={status:'NOT_RECORDED'};}
     if(started&&studioId){try{const t=client.tool('start_stop_play');await client.call('start_stop_play',startStopArgs(t.inputSchema||{},studioId,false));}catch{}}
     client.close();
   }
@@ -2980,7 +2987,14 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
       const playTool=client.tool('start_stop_play');
       await client.call('start_stop_play',startStopArgs(playTool.inputSchema||{},studioId,true));
       started=true;
-      if(videoEnabled)videoSession=await startStudioQaVideo(client,studioId);
+      if(videoEnabled){
+      try{videoSession=await startStudioQaVideo(client,studioId);}
+      catch(e){
+        const error=clean(e?.message||e).slice(0,300);
+        report.video={status:'START_FAILED',error};
+        console.warn('STUDIO_VIDEO_START_FAILED='+error);
+      }
+    }
     }
     for(let n=0;n<steps.length;n++){
       const st=steps[n];
@@ -3827,7 +3841,7 @@ export async function runStudioScript({mcpCommand='',expectedStudioName='',outDi
     if(videoSession){
       try{report.video=await stopStudioQaVideo(client,studioId,videoSession,outDir,report.sourceRevision);}
       catch(e){report.video={status:'FAILED',error:clean(e?.message||e).slice(0,200)};report.errors.push('STUDIO_VIDEO_CAPTURE_FAILED');}
-    }else if(videoEnabled){report.video={status:'NOT_RECORDED'};}
+    }else if(videoEnabled&&!report.video){report.video={status:'NOT_RECORDED'};}
     // 실패 후 정리 RPC는 짧게 제한하되 기존 실패 판정과 Studio 종료는 유지한다.
     if(report.errors.length)client.timeoutMs=Math.min(client.timeoutMs,5000);
     if(started&&studioId&&!report.abortDiagnostics?.transportUnavailable){
