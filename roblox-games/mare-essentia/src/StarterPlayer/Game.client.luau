@@ -25905,6 +25905,61 @@ end)
 
 -- ───── 선장실(내 배) 확대 화면: 동료 초상화를 끌어다 자리에 앉힌다 ─────
 -- 끌어 놓기가 어려운 기기를 위해 초상을 한 번 누른 뒤 자리를 누르는 방법도 된다. "자동 배치"는 직책에 가장 잘 맞게 한 번에 앉힌다.
+-- 선장실의 대화는 승선 중인 인물만 등장하며 배치·친밀도·보상은 바꾸지 않는다.
+function H.openCabinTalk()
+	if not view or not view.companions then return end
+	local scene = require(Shared:WaitForChild("CabinDialogue")).scene(view.companions.list)
+	local g = overlayGui("CabinTalk", 43)
+	local room = mkBox(g, UDim2.fromScale(0.1, 0.58), UDim2.fromScale(0.80, 0.34), COLORS.cover)
+	corner(room, 8)
+	local name = mkLabel(room, "", 17, COLORS.gold, true)
+	name.Position = UDim2.fromOffset(14, 8)
+	name.Size = UDim2.new(1, -92, 0, 28)
+	name.AutomaticSize = Enum.AutomaticSize.None
+	local line = mkLabel(room, "", 16, COLORS.paper, false)
+	line.Position = UDim2.fromOffset(14, 38)
+	line.Size = UDim2.new(1, -28, 1, -90)
+	line.AutomaticSize = Enum.AutomaticSize.None
+	line.TextWrapped = true
+	local closeBtn = mkButton(room, "닫기", COLORS.leather, UDim2.fromOffset(70, 34), function() g:Destroy() end, true)
+	closeBtn.Position = UDim2.new(1, -78, 0, 5)
+	if not scene then
+		name.Text, line.Text = "창가의 의자", "지금 승선한 동료 중 이 이야기를 꺼낼 사람은 없어."
+		return
+	end
+	local step = 1
+	local buttons = {}
+	local function clear()
+		for _, b in buttons do b:Destroy() end
+		table.clear(buttons)
+	end
+	local function action(i, title, fn)
+		local button = mkButton(room, title, COLORS.leather, UDim2.new(0.5, -18, 0, 39), fn, true)
+		button.Position = UDim2.new((i - 1) * 0.5, 10, 1, -46)
+		table.insert(buttons, button)
+	end
+	local function show()
+		clear()
+		if step <= #scene.lines then
+			local row = scene.lines[step]
+			name.Text, line.Text = row.name, row.text
+			action(1, "계속 듣기", function() step += 1; show() end)
+		else
+			for i, answer in scene.answers do
+				action(i, answer.text, function()
+					clear()
+					name.Text, line.Text = "선장", answer.line
+					action(1, "동료 대답", function()
+						clear()
+						name.Text, line.Text = scene.respondent, answer.reply
+					end)
+				end)
+			end
+		end
+	end
+	show()
+end
+
 function H.openCabin()
 	if H.cabinGui then
 		H.cabinGui:Destroy()
@@ -26071,7 +26126,7 @@ function H.openCabin()
 		local preview = if autoPreview and recommendation then recommendation.changes else selectedMember and pendingStation and v.stationPreviews and v.stationPreviews[selected] and v.stationPreviews[selected][pendingStation]
 
 		-- 윗줄
-		local top = mkBox(root, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, 58), COLORS.paper)
+		local top = mkBox(root, UDim2.fromOffset(8, 8), UDim2.new(1, -16, 0, 110), COLORS.paper)
 		corner(top, 6)
 		local title = mkLabel(top, "선장실 · " .. sh.name, 19, Color3.fromRGB(50, 36, 24), true)
 		title.Position = UDim2.fromOffset(12, 6)
@@ -26090,7 +26145,17 @@ function H.openCabin()
 			root.CanvasPosition = Vector2.new(0, 0)
 		end, recommendation ~= nil)
 		autoBtn.AnchorPoint = Vector2.new(1, 0.5)
-		autoBtn.Position = UDim2.new(1, -86, 0.5, 0)
+		autoBtn.Position = UDim2.new(1, -86, 0, 29)
+		closeBtn.Position = UDim2.new(1, -8, 0, 29)
+		local actions = {
+			{ "해도 탁자", function() close(); openTab("quest") end },
+			{ "내 이야기", function() close(); if H.openStoryBook then H.openStoryBook() end end },
+			{ "동료 대화", function() H.openCabinTalk() end },
+		}
+		for i, station in actions do
+			local button = mkButton(top, station[1], COLORS.leather, UDim2.new(1/3, -12, 0, 41), station[2], true)
+			button.Position = UDim2.new((i - 1) / 3, 6, 0, 62)
+		end
 
 		-- 실제 서버 집계 및 직책 교환 전후. 별도 스킬 발동이나 저장 변경 없음.
 		local lines = {}
@@ -26117,7 +26182,7 @@ function H.openCabin()
 		end
 		local lineHeight = if W < 500 then 40 else 28
 		local summaryHeight = 124 + #lines * lineHeight + (if preview then 104 + #changes * lineHeight else 0)
-		local summary = mkBox(root, UDim2.fromOffset(8, 74), UDim2.new(1, -16, 0, summaryHeight), COLORS.leather)
+		local summary = mkBox(root, UDim2.fromOffset(8, 126), UDim2.new(1, -16, 0, summaryHeight), COLORS.leather)
 		summary.Name = "CabinFleetPassive"
 		corner(summary, 8)
 		local y = 6
@@ -26181,7 +26246,7 @@ function H.openCabin()
 			label.TextWrapped = true
 			y += lineHeight
 		end
-		local bodyY = 74 + summaryHeight + 8
+		local bodyY = 126 + summaryHeight + 8
 
 		-- 왼쪽: 큰 배 그림과 능력
 		local shipW = if wide then 0.42 else 1
