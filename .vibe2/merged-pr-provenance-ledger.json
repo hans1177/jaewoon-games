@@ -498479,11 +498479,176 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_e48bfed19eb693625d4c4a9e",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18271",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "92452f3f1495449772dfc135a8daad0b5d8e720b",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18271,
+        "baseBranch": "main",
+        "headBranch": "vibe/mare-field-santo-sargasso",
+        "baseSha": "92452f3f1495449772dfc135a8daad0b5d8e720b",
+        "headSha": "6b7b7fb89655fd21398941c062f91bf16691212e",
+        "mergeCommitSha": "426e9f3f5883883d38bf79296cc8b72bd3de6b69",
+        "mergedAt": "2026-12-11T05:50:06Z",
+        "authorLogin": "hans1177",
+        "titleHash": "ca1da49d79b6252555640871e0ac6c2c1a49d44c5f531148d0e22c5e808d5440",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "vibe/mare-field-santo-sargasso",
+        "candidateSha": "6b7b7fb89655fd21398941c062f91bf16691212e"
+      },
+      "changeStats": {
+        "changedFileCount": 32,
+        "codingRelevantFileCount": 19,
+        "addedLineCount": 327,
+        "deletedLineCount": 27,
+        "changedFiles": [
+          "qa/mare-dropbox-inbox.test.mjs",
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_auto_mystery_mys_bermuda_zone_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_auto_mystery_mys_bermuda_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_auto_mystery_mys_sargasso_zone_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_auto_mystery_mys_sargasso_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_auto_myth_bergen_high_zone_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_auto_myth_bergen_high_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_cape_good_hope_zone_1.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_cape_good_hope_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_mystery_mys_bermuda.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_mystery_mys_bermuda.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_mystery_mys_sargasso.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_mystery_mys_sargasso.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_myth_bergen_high.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_myth_bergen_high.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_cape_good_hope.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_cape_good_hope.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_caribbean_near.glb",
+          "roblox-games/mare-essentia/assets/naval/sea_caribbean_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_japan_sea_near.glb",
+          "roblox-games/mare-essentia/assets/naval/sea_japan_sea_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_malabar_near.glb",
+          "roblox-games/mare-essentia/assets/naval/sea_malabar_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_north_atlantic_america_near.glb",
+          "roblox-games/mare-essentia/assets/naval/sea_north_atlantic_america_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_pacific_south_america_near.glb",
+          "roblox-games/mare-essentia/assets/naval/sea_pacific_south_america_near.glb.license.json",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tools/encyclopedia-wiki-bake.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "codingRelevantFiles": [
+          "qa/mare-dropbox-inbox.test.mjs",
+          "qa/mare-essentia-datastore-name.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_auto_mystery_mys_bermuda_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_auto_mystery_mys_sargasso_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_auto_myth_bergen_high_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Interior/field_cape_good_hope_zone_1.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_mystery_mys_bermuda.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_mystery_mys_sargasso.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_auto_myth_bergen_high.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Terrain/field_cape_good_hope.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_caribbean_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_japan_sea_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_malabar_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_north_atlantic_america_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/naval/sea_pacific_south_america_near.glb.license.json",
+          "roblox-games/mare-essentia/src/StarterPlayer/Game.client.luau",
+          "roblox-games/mare-essentia/tools/encyclopedia-wiki-bake.py",
+          "tools/mare-essentia-upload-assets.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18271",
+        "merge-commit:426e9f3f5883883d38bf79296cc8b72bd3de6b69",
+        "base-main:92452f3f1495449772dfc135a8daad0b5d8e720b"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3773
+    "total": 3774
   }
 }
