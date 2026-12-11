@@ -64,3 +64,41 @@ test('공용 Studio 대기는 수동·후보·모션까지 보호하고 수요 �
   assert.ok(workflow.indexOf('# [최종 대기 확인]') < workflow.lastIndexOf('gh workflow run devloop-studio.yml'));
 });
 
+
+// [실제 촬영 중복 회귀] 서로 다른 시설 사진이 같은 바이트면 실패하며 오류 원본은 보존한다.
+test('서로 다른 시설의 동일 화면은 촬영 성공이 아니다', () => {
+  const workflow = rd('.github/workflows/devloop-studio.yml');
+  const start = workflow.indexOf('const frameHashes = new Map(');
+  const end = workflow.indexOf('const previousDir =', start);
+  assert.ok(start >= 0 && end > start);
+  const source = workflow.slice(start,end);
+  const run = new Function('frameIntegrity','digest','path','out','deep',source+'\nreturn {frameIntegrity,duplicateGroups,duplicateSceneFrames};');
+  const names = ['tab_map-0.jpg','tab_yard-0.jpg','tab_battle-0.jpg','failure_step_53-0.jpg','ui_main_menu_icons-0.jpg','tab_trade-0.jpg'];
+  const rows = names.map(name=>({name,status:'PASS'}));
+  const result = run(rows, file=>file==='tab_trade-0.jpg'?'b':'a',{join:(_dir,name)=>name},'',true);
+  assert.equal(result.duplicateSceneFrames,4);
+  assert.equal(result.duplicateGroups[0].conflicting,true);
+  assert.deepEqual(result.frameIntegrity.map(row=>row.status),['FAIL','FAIL','FAIL','PASS','FAIL','PASS']);
+  const legitimate = run([{name:'tab_route-0.jpg',status:'PASS'},{name:'tab_route-1.jpg',status:'PASS'},{name:'failure_step_8-0.jpg',status:'PASS'}],()=> 'same',{join:(_dir,name)=>name},'',true);
+  assert.equal(legitimate.duplicateSceneFrames,0);
+  assert.equal(legitimate.duplicateGroups[0].conflicting,false);
+  assert.match(workflow,/captures\.some\(name => frameIntegrity\.find/);
+  assert.match(workflow,/STUDIO_SCREENSHOT_DUPLICATE_SCENE/);
+});
+
+// [촬영 원본 보존] GitHub 응답이 비거나 실패해도 보관 단계가 예외로 중단되지 않는다.
+test('메인 조회 실패는 촬영 원본을 보존하며 최신 승인만 차단한다', () => {
+  const workflow = rd('.github/workflows/devloop-studio.yml');
+  const lookup = workflow.split('    $mainResponse = & gh api "repos/$env:GITHUB_REPOSITORY/branches/main"');
+  assert.equal(lookup.length, 3);
+  for (const block of lookup.slice(1)) {
+    assert.ok(block.indexOf('$mainLookupExit = $LASTEXITCODE') < block.indexOf('$null -ne $mainResponse'));
+    assert.ok(block.indexOf('$null -ne $mainResponse') < block.indexOf('([string]$mainResponse).Trim()'));
+    assert.ok(block.includes('if ($mainLookupExit -ne 0 -or $currentMain -cnotmatch'));
+  }
+  const archive = workflow.slice(workflow.indexOf("# [촬영 소스 증거]"));
+  assert.ok(archive.includes("$env:STUDIO_MAIN_FRESHNESS = 'UNVERIFIED'"));
+  assert.ok(archive.includes("$qaSignature = 'STUDIO_SOURCE_REVISION_' + $env:STUDIO_MAIN_FRESHNESS"));
+  assert.ok(archive.indexOf("STUDIO_MAIN_FRESHNESS=") < archive.indexOf("fs.writeFileSync(path.join(out, 'checks.json')"));
+  assert.ok(lookup[1].includes("throw 'STUDIO_MAIN_SHA_UNVERIFIED'"));
+});
