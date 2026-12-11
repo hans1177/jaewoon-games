@@ -2112,8 +2112,10 @@
      "Naval/sambuk-custom",
      "Naval/sambuk-v5",
      "Naval/sambuk-v5-mobile",
+     "Naval/sea_arabian_near",
      "Naval/sea_baltic_near",
      "Naval/sea_biscay_near",
+     "Naval/sea_malacca_near",
      "Naval/sekibune-custom",
      "Naval/sekibune-v5",
      "Naval/sekibune-v5-mobile",
@@ -2932,13 +2934,13 @@
    },
    "counts": {
     "FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY": 28,
-    "RESOLVE_DYNAMIC_SLOT": 1592,
+    "RESOLVE_DYNAMIC_SLOT": 1594,
     "STATIC_REFERENCE_FOUND": 622
    },
    "state": "STATIC_ONLY"
   },
   "referenceEvidence": {
-   "dynamicPrefixCandidateCount": 1592,
+   "dynamicPrefixCandidateCount": 1594,
    "dynamicPrefixes": [
     "Animals/",
     "CardArt/",
@@ -3010,7 +3012,7 @@
      "unresolvedReferenceCount": 0
     },
     "Naval": {
-     "dynamicPrefixCandidateCount": 144,
+     "dynamicPrefixCandidateCount": 146,
      "literalOrPlacementReferenceCount": 54,
      "unresolvedReferenceCount": 0
     },
@@ -3077,8 +3079,8 @@
  },
  "registry": {
   "used": 380,
-  "registered": 2242,
-  "unused": 1862
+  "registered": 2244,
+  "unused": 1864
  },
  "inboxWaiting": [
   "roblox-games/mare-essentia/assets/inbox/Animals/discovery_bald_eagle.glb",
@@ -113917,8 +113919,8 @@
    "siteCount": 592,
    "questBriefCount": 37,
    "planned": 673,
-   "registeredModelRights": 4,
-   "heldUnverified": 93,
+   "registeredModelRights": 6,
+   "heldUnverified": 91,
    "missingOriginal": 576,
    "nativeRuntimeVerified": false,
    "visualQualityApproved": false,
@@ -113928,9 +113930,9 @@
      "layers": {
       "near": {
        "assetKey": "Naval/sea_arabian_near",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       },
       "mid": {
        "assetKey": "Naval/sea_arabian_mid",
@@ -114278,9 +114280,9 @@
      "layers": {
       "near": {
        "assetKey": "Naval/sea_malacca_near",
-       "connectionState": "EXISTING_SOURCE_REVIEW_OR_REGISTRATION_PENDING",
+       "connectionState": "ID_MAPPED_RUNTIME_UNVERIFIED",
        "nativeRuntimeVerified": false,
-       "state": "HELD_UNVERIFIED"
+       "state": "REGISTERED_MODEL_RIGHTS"
       },
       "mid": {
        "assetKey": "Naval/sea_malacca_mid",
