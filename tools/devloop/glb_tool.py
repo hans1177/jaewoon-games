@@ -2038,8 +2038,9 @@ def rig(src, out, game, skeleton):
         gait=clip.get("gait")
         if gait is not None and (not isinstance(gait,dict) or retarget is not None or sequence is not None
                 or clip.get("tracks") or clip.get("generators") or clip.get("contacts")
-                or clip.get("autoGroundContact") or clip.get("collisionPairs") or clip.get("loop") is not True):
-            raise ValueError("자동 보행은 독립 반복 모션으로 제작")
+                or clip.get("autoGroundContact") or clip.get("collisionPairs")
+                or clip.get("secondaryMotion") or clip.get("strandPhysics")):
+            raise ValueError("자동 이동 자세는 독립 모션으로 제작")
         transferred = []
         transfer_info = None
         segments = []
@@ -2906,9 +2907,16 @@ def rig(src, out, game, skeleton):
             forward=np.asarray(gait.get("forward",[0,0,1]),float)
             mode=gait.get("mode","walk")
             profiles={"walk":(.15,.10,.65),"run":(.23,.14,.43),"sprint":(.30,.18,.34),
-                      "turn":(.12,.09,.68)}
-            if mode not in profiles:
-                raise ValueError("보행 모드 오류")
+                      "turn":(.12,.09,.68),"jump":(.12,.16,.65),"land":(.10,.14,.65),
+                      "dodge":(.25,.12,.65),"brake":(.20,.08,.65)}
+            if not isinstance(mode,str) or mode not in profiles:
+                raise ValueError("이동 자세 모드 오류")
+            action=mode in ("jump","land","dodge","brake")
+            if (action and clip.get("loop",False) is not False) or (not action and clip.get("loop") is not True):
+                raise ValueError("점프·착지·회피·급정지는 비반복, 보행은 반복 모션 필요")
+            dodge_side=gait.get("dodgeSide",1)
+            if type(dodge_side) is not int or dodge_side not in (-1,1) or ("dodgeSide" in gait and mode!="dodge"):
+                raise ValueError("회피 방향 오류")
             defaults=profiles[mode]
             stride=float(gait.get("strideRatio",defaults[0]))
             lift=float(gait.get("liftRatio",defaults[1]))
@@ -2947,11 +2955,28 @@ def rig(src, out, game, skeleton):
                 raise ValueError("자동 보행 좌우 사지 수 불일치")
             for side in sides:
                 side.sort(key=lambda chain:float(points[chain[-1]]@forward),reverse=True)
-            if pattern=="auto":
+            if action:
+                if pattern!="auto":
+                    raise ValueError("단발 이동 자세는 자동 사지 위상 사용")
+                pattern="synchronous" if mode in ("jump","land") else "staggered"
+            elif pattern=="auto":
                 pattern=("bound" if mode=="sprint" else "trot") if len(legs)==4 else "alternating"
             if pattern in ("trot","bound") and len(legs)!=4:
                 raise ValueError("대각선·앞뒤 묶음 보행은 4족만 지원")
             details=[]
+            planned_support=np.zeros(len(times),dtype=int)
+            # 구간별 부드러운 목표 궤적. 실제 도약/낙하/충격/무적은 게임 물리 책임.
+            action_curves={
+                "jump":((0,0,0),(.18,0,.40),(.34,0,0),(.62,.20,1),(.84,0,.12),(1,0,0)),
+                "land":((0,0,.70),(.22,0,0),(.44,-.12,.45),(.72,0,.12),(1,0,0)),
+                "dodge":((0,0,0),(.18,-.20,.15),(.48,1.,1.),(.72,.50,0),(1,0,0)),
+                "brake":((0,1.,0),(.24,.35,.48),(.48,-.45,0),(.76,-.12,.20),(1,0,0))}
+            def action_sample(curve,phase):
+                for (a,x0,y0),(b,x1,y1) in zip(curve,curve[1:]):
+                    if phase<=b:
+                        u=float(np.clip((phase-a)/(b-a),0,1));u=u*u*(3-2*u)
+                        return x0+(x1-x0)*u,y0+(y1-y0)*u
+                return curve[-1][1:]
             for side_id,side in enumerate(sides):
                 for rank,(upper,lower,tip) in enumerate(side):
                     phase_offset=((rank+side_id)%2)*.5
@@ -2959,6 +2984,9 @@ def rig(src, out, game, skeleton):
                         phase_offset=(rank/len(legs)+side_id*.5)%1.
                     elif pattern=="bound":
                         phase_offset=rank*.5
+                    elif action:
+                        phase_offset=0. if mode in ("jump","land") else (
+                            .12*int(side_id!=int(dodge_side>0)) if mode=="dodge" else .10*((rank+side_id)%2))
                     lengths=[float(np.linalg.norm(points[lower]-points[upper])),
                              float(np.linalg.norm(points[tip]-points[lower]))]
                     reach=sum(lengths)
@@ -2973,7 +3001,11 @@ def rig(src, out, game, skeleton):
                         goals=[]
                         for t in times:
                             phase=(float(t/duration)+phase_offset)%1.
-                            if phase<duty:
+                            if action:
+                                phase=float(np.clip((t/duration-phase_offset)/(1.-phase_offset),0,1))
+                                progress,height=action_sample(action_curves[mode],phase)
+                                y=reach*lift*height
+                            elif phase<duty:
                                 progress=1.-2.*phase/duty
                                 y=0.
                             else:
@@ -2986,7 +3018,8 @@ def rig(src, out, game, skeleton):
                                 offset=np.array([radial[0]*cs+radial[2]*sn,0.,radial[2]*cs-radial[0]*sn])
                                 goal=center+offset+[0.,y,0.]
                             else:
-                                goal=base+forward*half*progress+[0.,y,0.]
+                                direction=lateral*dodge_side if mode=="dodge" else forward
+                                goal=base+direction*half*progress+[0.,y,0.]
                             dist=float(np.linalg.norm(goal-points[upper]))
                             if not abs(lengths[0]-lengths[1])+reach*.005<=dist<=reach*.999:
                                 break
@@ -2999,7 +3032,12 @@ def rig(src, out, game, skeleton):
                         raise ValueError("보행 사슬 기본 자세에 도달 여유 없음")
                     if (mode=="turn" and abs(half_angle)<math.radians(1.)) or (mode!="turn" and half<reach*.01):
                         raise ValueError("보행 사슬 유효 보폭 부족")
-                    goals[-1]=goals[0].copy()
+                    if not action:
+                        goals[-1]=goals[0].copy()
+                    else:
+                        # 단발 모션은 끝 자세를 시작 자세로 강제하지 않는다.
+                        goals[-1]=base.copy()
+                        planned_support+=np.asarray([abs(goal[1]-base[1])<=reach*.005 for goal in goals],dtype=int)
                     chain=[names[i] for i in (upper,lower,tip)]
                     contacts.append({"chain":chain,"target":base.tolist(),"window":[0,1],"limitDegrees":120,
                                      "_gaitGoals":goals})
@@ -3007,12 +3045,13 @@ def rig(src, out, game, skeleton):
                                     "stride":2*abs(half_angle)*float(np.linalg.norm(radial)) if mode=="turn" else 2*half,
                                     "turnArcDegrees":math.degrees(2*half_angle) if mode=="turn" else 0.,
                                     "lift":reach*lift})
-            stance_counts=[sum(((float(t/duration)+row["phase"])%1.)<duty for row in details) for t in times[:-1]]
+            stance_counts=planned_support[:-1].tolist() if action else [sum(((float(t/duration)+row["phase"])%1.)<duty for row in details) for t in times[:-1]]
             gait_evidence={"method":"PHASED_TERMINAL_GAIT_IK","legCount":len(legs),"pattern":pattern,
-                           "mode":mode,"requestedTurnDegrees":turn,"forward":forward.tolist(),"stanceRatio":duty,"legs":details,
+                           "mode":mode,"requestedTurnDegrees":turn,"forward":forward.tolist(),"stanceRatio":None if action else duty,"legs":details,
                            "minStanceLegs":min(stance_counts),"maxStanceLegs":max(stance_counts),
                            "aerialPhaseFraction":sum(n==0 for n in stance_counts)/len(stance_counts),
-                           "inPlace":True,"groundCollisionVerified":False}
+                           "loop":not action,"dodgeSide":dodge_side if mode=="dodge" else None,
+                           "poseOnly":True,"inPlace":True,"groundCollisionVerified":False}
         if auto_ground:
             # 대상 골격의 낮은 말단·하향 사슬 및 실제 재사용 자세를 분석.
             # 관절 끝점의 정지 후보만 고정하며 발바닥 메시 접촉은 단정하지 않는다.
@@ -3199,8 +3238,9 @@ def rig(src, out, game, skeleton):
             if goals is not None:
                 if max(after_err)>extent*.035 or sum(after_err)>sum(before_err)*.45+1e-8:
                     raise ValueError("보행 목표 추적 오차 초과")
-                for vals in frames:
-                    vals[-1]=vals[0]
+                if clip.get("loop") is True:
+                    for vals in frames:
+                        vals[-1]=vals[0]
             for k,joint in enumerate((upper,lower)):
                 vals=frames[k]
                 for f in range(1,len(vals)):
