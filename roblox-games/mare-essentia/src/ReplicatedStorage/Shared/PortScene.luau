@@ -1164,7 +1164,12 @@ local function villager(parent, pos, facing, coat, rng, role, keepCoat, extra)
 	end
 	local figure = Pose.createR15(parent, pos, facing, coat, rng, role,
 		if extra and type(extra.height) == "number" then extra.height else 5.8, outfit)
-	if figure then figure.Name = "Villager" end
+	if figure then
+		figure.Name = "Villager"
+		-- 실제 부착 여부가 아니라 캐릭터가 요청한 외형만 표시한다.
+		figure:SetAttribute("MareResidentRequestedCulture", outfit.culture)
+		figure:SetAttribute("MareResidentRequestedHair", outfit.hair or "none")
+	end
 	return figure
 end
 
@@ -1847,9 +1852,15 @@ local function buildShip(parent, shipId, at, refit, visualQuality, exactVariant)
 	end
 	-- 실시간 전환에서는 기존 선체를 유지하고 목표 원본이 없으면 교체하지 않는다.
 	if exactVariant and not upgraded then return nil end
-	if not upgraded and hasMobile and AssetIds["Naval/" .. fullName] then
-		preferredName = fullName
-		upgraded = importedModel(parent, "Naval", fullName, bottom, V5_SHIP_LENGTH[shipId] or modelLength, false)
+	if not upgraded then
+		-- 원형 간이 선체로 내려가기 전에 같은 함종의 등록된 반대 해상도 원본도 시도한다.
+		local alternateName = if baseName == mobileName then fullName else mobileName
+		if alternateName ~= preferredName and AssetIds["Naval/" .. alternateName] then
+			local alternate = importedModel(parent, "Naval", alternateName, bottom, V5_SHIP_LENGTH[shipId] or modelLength, false)
+			if alternate then
+				preferredName, upgraded = alternateName, alternate
+			end
+		end
 	end
 	-- 선박 ID별 기존 완제품·전용 GLB·공용 선체를 순서대로 유지한다.
 	local dedicated = if upgraded then nil else importedModel(parent, "Ships", shipId, bottom, modelLength, false, look.metal and look.hull or nil)
