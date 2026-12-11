@@ -328,7 +328,8 @@ def check_model_proof(kind, fn, data, raw, *, transfer_only=False):
                 "jungle_beast.glb": "1d579d309e916ed75ea502d6ec823057618a00c3bf723fd02efa7fa0fd53524a",
                 "ruin_guardian.glb": "2179078b4e3e22da78872ab58e1ffc192ec3a1ba1a93c80a156bfb001b17daf2",
                 "siren.glb": "817dd8b709c6fafb51ca64c2e28af3b9c443170788d67513bf38730975f04b04",
-                "boss_g42.glb": "5588a1477faeb2351a7713334af6ca64ddb5b95b10e9eb3dad98f3d418c5ebef"
+                "boss_g42.glb": "5588a1477faeb2351a7713334af6ca64ddb5b95b10e9eb3dad98f3d418c5ebef",
+                "boss_h30.glb": "aba45b6b094e18cd1c8c0287d9a5ac725b994feafac399220e57c77ac0e23662"
             }
             if (kind != "Monsters" or allowed.get(fn) != digest
                     or proof.get("license") != "PROJECT_ORIGINAL_ART"
@@ -695,6 +696,43 @@ def main():
         except (OSError, RuntimeError, subprocess.SubprocessError) as err:
             log("DROPBOX_EXPORT_DEFERRED", type(err).__name__)
         entries = src.list()
+    # [직접 제작 몬스터] main에 이미 반영된 입고 원본은 Dropbox 재수신을 기다리지 않는다.
+    # 같은 원본 검증과 register_asset.py 정식 승격을 사용하고, 기존 후보 PR/등록 흐름은 유지한다.
+    if not local and not dry:
+        from pathlib import Path
+        local_monsters = Path(GAME) / "assets" / "inbox" / "Monsters"
+        for model in sorted(local_monsters.glob("*.glb")):
+            proof_path = model.with_suffix(".glb.license.json")
+            try:
+                if not NAME.fullmatch(model.name) or model.is_symlink() or proof_path.is_symlink():
+                    continue
+                if not proof_path.is_file() or proof_path.stat().st_size > MAX_PROOF or model.stat().st_size > MAX_MODEL:
+                    continue
+                raw = proof_path.read_bytes()
+                metadata = json.loads(raw)
+                if not isinstance(metadata, dict) or metadata.get("source") != "owner-directed-original-monster":
+                    continue
+                key = "Monsters/" + model.stem
+                if registry.get(key, {}).get("assetId"):
+                    continue
+                if subprocess.run(["git", "-C", REPO, "ls-files", "--error-unmatch", str(model.relative_to(REPO)), str(proof_path.relative_to(REPO))], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode:
+                    continue
+                dest = Path(GAME) / "assets" / "monsters" / model.name
+                if dest.exists() or dest.is_symlink() or dest.with_suffix(".glb.license.json").exists() or dest.with_suffix(".glb.license.json").is_symlink():
+                    log("MARE_OWNER_MONSTER_LOCAL_CONFLICT", key)
+                    continue
+                checked, reason = check_model_proof("Monsters", model.name, model.read_bytes(), raw)
+                if reason or not checked:
+                    log("MARE_OWNER_MONSTER_LOCAL_REJECTED", key, reason or "MODEL_PROOF_INVALID")
+                    continue
+                result = subprocess.run([sys.executable, os.path.join(REPO, "tools", "devloop", "register_asset.py"), GAME, "--kind=Monsters", "--prefix=" + model.name], check=False)
+                if result.returncode or model.exists() or not dest.is_file() or not dest.with_suffix(".glb.license.json").is_file():
+                    log("MARE_OWNER_MONSTER_LOCAL_STAGE_FAILED", key, result.returncode)
+                    continue
+                mirrored.add((ROOT_FOLDER + "/Monsters/" + model.name).lower())
+                log("MARE_OWNER_MONSTER_LOCAL_STAGED", key)
+            except (OSError, ValueError, TypeError, KeyError, subprocess.SubprocessError) as err:
+                log("MARE_OWNER_MONSTER_LOCAL_STAGE_FAILED", model.name, type(err).__name__)
     by_path = {e["path_display"].lower(): e for e in entries}
     for e in entries:
         path = e["path_display"]

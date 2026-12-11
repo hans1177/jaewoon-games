@@ -188,3 +188,5 @@
 - 출처 `owner-directed-original-monster`, `ownerDirective: 2026-12-11-monster-registration`, 실제 원본 SHA-256·Git blob SHA-1·바이트 수·삼각형 수·뼈대 수·등록 승인 증빙을 기록한다. 미실시한 Studio 검증을 통과로 기록하지 않는다.
 
 - 2026-12-11 추가 직접 제작·등록 대상: `Monsters/boss_g42.glb` (맹그로브 악어, 기존 G42 보스 지시서). 기존 오너 직접 등록 예외와 고정 해시·무료 등록·품질 검증 절차를 동일 적용한다.
+
+- 2026-12-11 추가 직접 제작·등록 대상: `Monsters/boss_h30.glb` (붉은 산호 갑각 괴수, 기존 H30 보스 지시서). 오너 등록 승인·원본 고정 해시·무료 등록 경로 적용. main 입고 원본은 기존 출처 검증과 register_asset.py 승격으로 처리하고 기존 후보 PR·등록 검증을 거친다.
