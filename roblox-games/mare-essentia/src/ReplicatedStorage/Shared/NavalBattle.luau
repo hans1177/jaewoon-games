@@ -7825,8 +7825,8 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 				end
 				if seg.Color ~= tint then seg.Color = tint end
 				-- 비조준 영역은 숨기고 실제 선측과 적 방향만 절제된 밝기로 남긴다.
-				local transparency = if opts.cardOnly or (not sideArc and not onEnemy) then 1
-					else 1 - rangeRing.fade * (1 - math.max(alpha, 0.48))
+				alpha = if not sideArc and not onEnemy then 1 else math.max(alpha, 0.48)
+				local transparency = if opts.cardOnly then 1 else 1 - rangeRing.fade * (1 - alpha)
 				if seg.Transparency ~= transparency then seg.Transparency = transparency end
 			end
 			rangeRing.lastPos, rangeRing.lastRange = me.pos, cannon.range
@@ -8095,6 +8095,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			-- [접현 시네마] 포격 중에는 2척을 넓게, 백병전 중에는 갑판 높이로 부드럽게 줌인한다.
 			-- 카드판과 침몰 연출은 종전 카메라 흐름을 유지한다. 화면 효과로만 쓰인다.
 			shake = math.max(0, shake - 3.6 * dt)
+			shake = math.min(shake, MobileUI.BattleShakeMax)
 			local killZoom = if sinkStart then -math.clamp((now - sinkStart) / 1.4, 0, 1) * 8 else 0
 			kick *= 0.86 ^ (dt * 60)
 			local boardingView = phase == "board" and not cardBusy and not opts.cardOnly and not (rt and rt.sunk) and not sinkStart
@@ -8166,7 +8167,7 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 			else
 				FX.cam = { pos = camPos, focus = focus }
 			end
-			local cameraFrame = CFrame.lookAt(FX.cam.pos + Vector3.new((math.random() - 0.5) * math.min(shake, MobileUI.BattleShakeMax), (math.random() - 0.5) * math.min(shake, MobileUI.BattleShakeMax), 0), FX.cam.focus)
+			local cameraFrame = CFrame.lookAt(FX.cam.pos + Vector3.new((math.random() - 0.5) * shake, (math.random() - 0.5) * shake, 0), FX.cam.focus)
 			if cam.CFrame ~= cameraFrame then cam.CFrame = cameraFrame end
 		end
 	end))
