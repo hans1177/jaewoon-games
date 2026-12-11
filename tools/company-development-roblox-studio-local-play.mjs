@@ -2867,10 +2867,26 @@ function startStudioWindowRecording(outDir){
   const recorder=spawn('ffmpeg',['-hide_banner','-loglevel','error','-f','gdigrab','-framerate','20','-draw_mouse','0',
     '-i','hwnd='+hwnd,'-an','-vf','scale=1280:-2:force_original_aspect_ratio=decrease:force_divisible_by=2',
     '-c:v','libx264','-preset','ultrafast','-crf','26','-pix_fmt','yuv420p','-movflags','+faststart','-n',input],
-    {stdio:['pipe','ignore','ignore'],windowsHide:true});
-  const closed=new Promise(resolve=>{recorder.once('error',()=>resolve(-1));recorder.once('close',resolve);});
+    {stdio:['pipe','ignore','pipe'],windowsHide:true});
+  let stderr='', spawnFailure='';
+  recorder.stderr.setEncoding('utf8');
+  recorder.stderr.on('data',chunk=>{stderr=(stderr+chunk).slice(-8192);});
+  const closed=new Promise(resolve=>{
+    recorder.once('error',error=>{spawnFailure=error.code==='ENOENT'?'NOT_ON_PATH':error.code==='EACCES'||error.code==='EPERM'?'EXECUTION_DENIED':'SPAWN_FAILED';resolve(-1);});
+    recorder.once('close',resolve);
+  });
+  function failureReason(){
+    if(spawnFailure)return spawnFailure;
+    if(/unknown input format.*gdigrab/i.test(stderr))return 'GDIGRAB_UNAVAILABLE';
+    if(/unknown encoder.*libx264|encoder.*not found/i.test(stderr))return 'H264_ENCODER_UNAVAILABLE';
+    if(/no space left|not enough space|disk full/i.test(stderr))return 'OUTPUT_NO_SPACE';
+    if(/unknown option|unrecognized option|invalid argument.*hwnd|invalid window|could not find window/i.test(stderr))return 'WINDOW_INPUT_REJECTED';
+    if(/failed to capture|bitblt|getdc/i.test(stderr))return 'WINDOW_CAPTURE_FAILED';
+    if(/permission denied|no such file or directory|error opening output/i.test(stderr))return 'OUTPUT_OPEN_FAILED';
+    return 'UNCLASSIFIED_EXIT';
+  }
   recorder.stdin.on('error',()=>{});
-  return {input,recorder,closed,recordingId:'studio-window-'+pid,startedAt:new Date(startMs).toISOString(),startMs,markers:[]};
+  return {input,recorder,closed,failureReason,recordingId:'studio-window-'+pid,startedAt:new Date(startMs).toISOString(),startMs,markers:[]};
 }
 async function startStudioQaVideo(client,studioId,outDir){
   let result;
@@ -2878,7 +2894,7 @@ async function startStudioQaVideo(client,studioId,outDir){
   catch(error){
     if(clean(error?.message||error).includes('NoSpaceOnDevice')){
       const session=startStudioWindowRecording(outDir);
-      await Promise.race([session.closed.then(()=>{throw Error('STUDIO_FALLBACK_ENCODER_START_FAILED');}),wait(700)]);
+      await Promise.race([session.closed.then(()=>{throw Error('STUDIO_FALLBACK_ENCODER_START_FAILED:'+session.failureReason());}),wait(700)]);
       console.warn('STUDIO_VIDEO_CAPTURE_BACKEND=STUDIO_WINDOW_ONLY');
       return session;
     }
@@ -2898,7 +2914,7 @@ async function stopStudioQaVideo(client,studioId,session,outDir,sourceRevision){
     let timer;
     const exit=await Promise.race([session.closed,new Promise(resolve=>{timer=setTimeout(()=>resolve(-1),15000);})]);
     clearTimeout(timer);
-    if(exit!==0){session.recorder.kill();throw Error('STUDIO_FALLBACK_ENCODER_STOP_FAILED');}
+    if(exit!==0){session.recorder.kill();throw Error('STUDIO_FALLBACK_ENCODER_STOP_FAILED:'+session.failureReason());}
     input=session.input;
   }else{
     const result=await client.call('video_capture',studioQaVideoArgs(client,studioId,false));
