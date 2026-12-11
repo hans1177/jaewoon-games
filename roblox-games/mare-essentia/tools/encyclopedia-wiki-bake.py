@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Bake short Wikipedia introductions for explicitly mapped knowledge cards."""
 import argparse
+import hashlib
 import json
 import re
 from time import monotonic
@@ -123,9 +124,45 @@ def exact_korean_candidates(catalog, entries, entities, mapping, excluded):
                 found[card["id"]] = entry
     return found
 
+def art_coverage(catalog):
+    """Find missing original-art jobs without looking up or downloading any images."""
+    registered = json.loads((ROOT / "assets-registered.json").read_text(encoding="utf-8"))["assets"]
+    approvals = json.loads((ROOT / "assets/APPROVED_IMAGES.json").read_text(encoding="utf-8"))["approved"]
+    art_dir = ROOT / "assets/cardart"
+    sealed = json.loads((art_dir / "SEALED.json").read_text(encoding="utf-8")).get("sealed", {})
+    ids = dict(re.findall(r'\["([^"]+)"\]\s*=\s*(\d+)',
+                          (SHARED / "AssetIds.luau").read_text(encoding="utf-8")))
+    status = {key: [] for key in ("linked", "registered_not_linked", "approved_ready",
+                                  "source_needs_review", "produce_original", "sealed")}
+    for card_id, card in sorted(catalog.items()):
+        asset_key = "CardArt/" + card_id
+        asset = registered.get(asset_key, {})
+        if card_id in sealed:
+            bucket = "sealed"
+        elif asset.get("assetId"):
+            bucket = ("linked" if asset.get("assetType") == "Image" and
+                      asset.get("usePermissionGranted") is True and
+                      str(asset["assetId"]) == ids.get(asset_key) else "registered_not_linked")
+        else:
+            ready = [art_dir / (card_id + ext) for ext in (".png", ".jpg", ".jpeg")]
+            originals = ready + [art_dir / "src" / (card_id + "-original" + ext)
+                                 for ext in (".png", ".jpg", ".jpeg")]
+            approval = approvals.get(asset_key)
+            if isinstance(approval, str) and any(p.is_file() and
+                    hashlib.sha256(p.read_bytes()).hexdigest() == approval for p in ready):
+                bucket = "approved_ready"
+            elif any(p.is_file() for p in originals):
+                bucket = "source_needs_review"
+            else:
+                bucket = "produce_original"
+        status[bucket].append(card)
+    return status
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--catalog-report", action="store_true", help="list source coverage without network or writes")
+    parser.add_argument("--art-report", type=Path, help="write the original art queue; no uploads")
     args = parser.parse_args()
     source = (SHARED / "KnowledgeCards.luau").read_text(encoding="utf-8")
     rows, articles = source.split("\nlocal Articles:", 1)
@@ -162,6 +199,18 @@ def main():
         if key in accepted:
             mapping.setdefault(key, unquote(title).replace("_", " "))
     mapping = {key: title for key, title in mapping.items() if valid_title(title)}
+    if args.art_report or not args.catalog_report:
+        try:
+            art = art_coverage(catalog)
+            print("Encyclopedia art: " + ", ".join(f"{key}={len(value)}" for key, value in art.items()))
+            if args.art_report:
+                args.art_report.write_text(json.dumps(art, ensure_ascii=False, indent=2) + "\n",
+                                           encoding="utf-8")
+                return
+        except (OSError, ValueError, KeyError):
+            if args.art_report:
+                raise
+            print("Encyclopedia art coverage unavailable; continuing text refresh.")
     if args.catalog_report:
         print(json.dumps({
             "total": len(catalog), "mapped": len(mapping),
