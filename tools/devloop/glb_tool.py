@@ -1258,26 +1258,11 @@ def rig(src, out, game, skeleton):
             or j.get("extensionsRequired") or j.get("extensions")
             or any("bufferView" not in im for im in j.get("images", []))):
         raise ValueError("내장 정적 원본만 지원, 기존 리그·확장 보호")
-    rows = skeleton.get("joints") if isinstance(skeleton, dict) else None
-    if not isinstance(rows, list) or not 2 <= len(rows) <= 50:
-        raise ValueError("관절 2~50개 필요")
-    names, points, parents = [], [], []
-    for i, row in enumerate(rows):
-        name, parent = row.get("name"), row.get("parent")
-        if ("position" in row) == ("relativePosition" in row):
-            raise ValueError("관절 절대 위치 또는 외형 비율 위치 중 하나 필요")
-        point = np.asarray(row.get("position", row.get("relativePosition")), dtype=np.float64)
-        if "relativePosition" in row and (np.any(point < 0) or np.any(point > 1)):
-            raise ValueError("외형 비율 위치는 0~1")
-        if (not isinstance(name, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", name)
-                or name in names or point.shape != (3,) or not np.isfinite(point).all()
-                or (i == 0 and (name != "Root" or parent is not None))
-                or (i > 0 and parent not in names)):
-            raise ValueError("관절 이름·부모·메시 로컬 위치 오류")
-        names.append(name)
-        points.append(point)
-        parents.append(-1 if i == 0 else names.index(parent))
-    points = np.asarray(points)
+    if not isinstance(skeleton, dict):
+        raise ValueError("리그 설정 형식 오류")
+    auto_chain=skeleton.get("autoChain")
+    if auto_chain is not None and "joints" in skeleton:
+        raise ValueError("명시 관절과 자동 사슬 중 하나만 선택")
     sc = Scene(g)
     world = sc.world()
     nodes = j.get("nodes", [])
@@ -1305,6 +1290,121 @@ def rig(src, out, game, skeleton):
     all_pos = np.concatenate(positions)
     lo, hi = all_pos.min(0), all_pos.max(0)
     extent = float(np.linalg.norm(hi - lo))
+    auto_info=None
+    if auto_chain is not None:
+        if not isinstance(auto_chain,dict):
+            raise ValueError("자동 사슬 설정 형식 오류")
+        count=auto_chain.get("count",6)
+        direction=auto_chain.get("direction")
+        prefix=auto_chain.get("prefix","Joint")
+        if (type(count) is not int or not 2<=count<=24 or not isinstance(prefix,str)
+                or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,48}",prefix)):
+            raise ValueError("자동 사슬 관절 수·이름 범위 오류")
+        verts, faces0, _=mesh_world_geometry(g,sc)
+        if (not len(faces0) or len(faces0)>40000 or len(verts)>80000 or extent<=1e-9
+                or mesh_faults(verts,faces0).get("pieces")!=1):
+            raise ValueError("자동 사슬은 단일 연결 메시만 지원")
+        triangles=verts[faces0].astype(float)
+        areas=np.linalg.norm(np.cross(triangles[:,1]-triangles[:,0],triangles[:,2]-triangles[:,0]),axis=1)
+        if np.any(areas<=extent**2*1e-12):
+            raise ValueError("퇴화 면의 자동 체형 분석 보류")
+        # 삼각형 면적으로 가중한 표면 공분산: 정점 밀도에 따른 주축 편향 완화.
+        weights0=areas/areas.sum()
+        center=np.sum(triangles.mean(1)*weights0[:,None],axis=0)
+        local=triangles-center
+        centroid=local.mean(1)
+        covariance=(np.einsum("n,nki,nkj->ij",weights0,local,local)
+                    +9*np.einsum("n,ni,nj->ij",weights0,centroid,centroid))/12
+        eigen,basis=np.linalg.eigh(covariance)
+        ratio=float(eigen[-1]/max(eigen[-2],extent**2*1e-12))
+        if ratio<2.5:
+            raise ValueError("주축이 불명확한 체형: 명시 관절 필요")
+        axis=basis[:,-1]
+        if direction is None:
+            if axis[np.argmax(np.abs(axis))]<0:
+                axis=-axis
+        else:
+            hint=np.asarray(direction,float)
+            if hint.shape!=(3,) or not np.isfinite(hint).all() or np.linalg.norm(hint)<1e-8:
+                raise ValueError("자동 사슬 방향 오류")
+            dot=float(axis@hint/np.linalg.norm(hint))
+            if abs(dot)<.7:
+                raise ValueError("지정 방향과 실제 주축 불일치")
+            if dot<0:
+                axis=-axis
+        projection=local@axis
+        low,high=float(projection.min()),float(projection.max())
+        span=high-low
+        centers=[]
+        sections=[]
+        # 단면을 가로지르는 실제 삼각형 변의 교점을 구한다.
+        # 교차 선분 길이로 가중해 불균일한 정점 배치에서도 중심을 추론한다.
+        for frac in np.linspace(.08,.92,count):
+            height=low+frac*span+span*1e-9
+            segments=np.zeros((len(triangles),2,3))
+            hits=np.zeros(len(triangles),dtype=np.int32)
+            for u,v in ((0,1),(1,2),(2,0)):
+                a0,b0=projection[:,u]-height,projection[:,v]-height
+                mask=(a0<0)!=(b0<0)
+                ids0=np.flatnonzero(mask)
+                t=-a0[ids0]/(b0[ids0]-a0[ids0])
+                segments[ids0,hits[ids0]]=triangles[ids0,u]+t[:,None]*(triangles[ids0,v]-triangles[ids0,u])
+                hits[ids0]+=1
+            cut=segments[hits==2]
+            lengths=np.linalg.norm(cut[:,1]-cut[:,0],axis=1)
+            valid=lengths>extent*1e-9
+            cut,lengths=cut[valid],lengths[valid]
+            if len(cut)<3 or lengths.sum()<=extent*1e-6:
+                raise ValueError("자동 관절 단면 교차 표본 부족")
+            # 서로 떨어진 단면 루프를 합쳐 허공에 관절을 놓지 않는다.
+            quant=np.round((cut.reshape(-1,3)-center)/(extent*1e-6)).astype(np.int64)
+            _,ix=np.unique(quant,axis=0,return_inverse=True)
+            ix=ix.reshape(-1,2)
+            links={}
+            for u,v in ix:
+                links.setdefault(int(u),set()).add(int(v))
+                links.setdefault(int(v),set()).add(int(u))
+            seen=set(); queue=[next(iter(links))]
+            while queue:
+                u=queue.pop()
+                if u in seen:
+                    continue
+                seen.add(u)
+                queue.extend(links[u]-seen)
+            if len(seen)!=len(links) or any(len(v)!=2 for v in links.values()):
+                raise ValueError("분기·열린 단면 자동 사슬 보류")
+            c=np.average(cut.mean(1),axis=0,weights=lengths)
+            radius=float(np.max(np.linalg.norm(cut.reshape(-1,3)-c,axis=1)))
+            if radius>span*.45:
+                raise ValueError("단면 폭이 너무 넓어 자동 사슬 부적합")
+            centers.append(c)
+            sections.append({"fraction":float(frac),"segments":len(cut),"radius":radius})
+        labels=["Root"]+[f"{prefix}{i:02d}" for i in range(1,count)]
+        rows=[{"name":name,"parent":None if i==0 else labels[i-1],"position":centers[i].tolist()}
+              for i,name in enumerate(labels)]
+        auto_info={"method":"AREA_WEIGHTED_PCA_SECTION_CENTER","axis":axis.tolist(),
+                   "axisVarianceRatio":ratio,"sections":sections,"jointNames":labels}
+    else:
+        rows=skeleton.get("joints")
+    if not isinstance(rows, list) or not 2 <= len(rows) <= 50:
+        raise ValueError("관절 2~50개 필요")
+    names, points, parents = [], [], []
+    for i, row in enumerate(rows):
+        name, parent = row.get("name"), row.get("parent")
+        if ("position" in row) == ("relativePosition" in row):
+            raise ValueError("관절 절대 위치 또는 외형 비율 위치 중 하나 필요")
+        point = np.asarray(row.get("position", row.get("relativePosition")), dtype=np.float64)
+        if "relativePosition" in row and (np.any(point < 0) or np.any(point > 1)):
+            raise ValueError("외형 비율 위치는 0~1")
+        if (not isinstance(name, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", name)
+                or name in names or point.shape != (3,) or not np.isfinite(point).all()
+                or (i == 0 and (name != "Root" or parent is not None))
+                or (i > 0 and parent not in names)):
+            raise ValueError("관절 이름·부모·메시 로컬 위치 오류")
+        names.append(name)
+        points.append(point)
+        parents.append(-1 if i == 0 else names.index(parent))
+    points = np.asarray(points)
     # 선택형 외형 맞춤: 의미/부모는 명시된 공용 리그 템플릿을 따르고,
     # 실제 메시의 지정 단면에서 중심을 추론한다. 종족을 이름으로 추측하지 않는다.
     fitted = []
@@ -1768,7 +1868,7 @@ def rig(src, out, game, skeleton):
                              "influencedVertices": influences.tolist(), "multiWeightedVertices": multi,
                              "animationCount": len(motion_evidence), "motions": motion_evidence, "fittedLandmarks": fitted,
                              "method": "SURFACE_GEODESIC_LANDMARKS" if weight_mode=="surface" else "DISTANCE_WEIGHTED_EXPLICIT_OR_RELATIVE_LANDMARKS",
-                             "surfaceBinding":surface_info},
+                             "surfaceBinding":surface_info,"automaticChain":auto_info},
             "registrationStatus": "HOLD_VISUAL_FIT_QA", "nativeVisualQa": "UNVERIFIED",
             "motionQa": "UNVERIFIED", "productionVerified": False}
     out.parent.mkdir(parents=True, exist_ok=True)
