@@ -58,6 +58,33 @@
       "path": "runs/48775841169"
     },
     {
+      "runId": "48796735307",
+      "kind": "deep",
+      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
+      "portBatch": null,
+      "at": "2026-12-11T14:11:37.728Z",
+      "sourceRevision": "da822a58e7419f9bc2c6af82682450da73606563",
+      "captureArtifact": {
+        "name": "studio-frames-48796735307",
+        "retentionDays": 1,
+        "runId": "48796735307"
+      },
+      "result": "FAIL",
+      "frames": 184,
+      "changedFrames": 179,
+      "summary": {
+        "plannedSteps": 1302,
+        "completedSteps": 1302,
+        "plannedClicks": 15,
+        "successfulClicks": 15,
+        "skippedOptionalClicks": 0,
+        "plannedFrames": 184,
+        "capturedFrames": 184,
+        "abortedEarly": false
+      },
+      "path": "runs/48796735307"
+    },
+    {
       "runId": "48791843469",
       "kind": "deep",
       "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
@@ -110,33 +137,6 @@
         "abortedEarly": true
       },
       "path": "runs/48788683427"
-    },
-    {
-      "runId": "48785582525",
-      "kind": "deep",
-      "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-qa-click.json",
-      "portBatch": null,
-      "at": "2026-12-11T13:26:04.716Z",
-      "sourceRevision": "4d8d622a5654ea5350af1587922b365d3bf8713c",
-      "captureArtifact": {
-        "name": "studio-frames-48785582525",
-        "retentionDays": 1,
-        "runId": "48785582525"
-      },
-      "result": "FAIL",
-      "frames": 184,
-      "changedFrames": 178,
-      "summary": {
-        "plannedSteps": 1302,
-        "completedSteps": 1302,
-        "plannedClicks": 15,
-        "successfulClicks": 15,
-        "skippedOptionalClicks": 0,
-        "plannedFrames": 184,
-        "capturedFrames": 184,
-        "abortedEarly": false
-      },
-      "path": "runs/48785582525"
     },
     {
       "runId": "48713517203",
