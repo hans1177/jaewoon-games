@@ -13634,7 +13634,7 @@ function H.showCardGain(card, moreCount)
 	art.ZIndex = 9
 	art.Parent = frame
 	H.applyRewardCardFrame(frame, card, 9)
-	if artImage == "" then
+	do
 		local missing = Instance.new("TextLabel")
 		missing.Name = "ArtworkPending"
 		missing.BackgroundTransparency = 1
@@ -13644,9 +13644,14 @@ function H.showCardGain(card, moreCount)
 		missing.TextColor3 = Color3.fromRGB(98, 75, 49)
 		missing.TextSize = 15
 		missing.TextWrapped = true
-		missing.Text = "원화 준비 중"
-		missing.ZIndex = 9
+		missing.Text = if artImage == "" then "원화 준비 중" else "원화 불러오는 중"
+		missing.ZIndex = 10
 		missing.Parent = frame
+		local function syncArtwork()
+			missing.Visible = artImage == "" or not art.IsLoaded
+		end
+		art:GetPropertyChangedSignal("IsLoaded"):Connect(syncArtwork)
+		syncArtwork()
 	end
 	local name = Instance.new("TextLabel")
 	name.Name = "CardName"
@@ -13714,7 +13719,9 @@ function H.showCardGain(card, moreCount)
 		backArt.ZIndex = 11
 		backArt.Parent = seal
 		corner(backArt, 10)
-		seal.TextTransparency = 1
+		local function syncBack() seal.TextTransparency = if backArt.IsLoaded then 1 else 0 end
+		backArt:GetPropertyChangedSignal("IsLoaded"):Connect(syncBack)
+		syncBack()
 	end
 
 	local spotlightName = Instance.new("TextLabel")
@@ -14606,16 +14613,22 @@ do
 		img.ZIndex = 13
 		img.Parent = f
 		H.applyRewardCardFrame(f, card, 13)
-		if img.Image == "" then
+		do
 			local missing = Instance.new("TextLabel")
 			missing.Name = "MiniCardArtworkPending"
 			missing.BackgroundTransparency = 1
 			missing.Position, missing.Size = img.Position, img.Size
-			missing.Text = "원화 준비 중"
+			missing.Text = if img.Image == "" then "원화 준비 중" else "원화 불러오는 중"
 			missing.TextSize = 11
+			missing.TextWrapped = true
 			missing.TextColor3 = Color3.fromRGB(98, 75, 49)
 			missing.ZIndex = 13
 			missing.Parent = f
+			local function syncArtwork()
+				missing.Visible = img.Image == "" or not img.IsLoaded
+			end
+			img:GetPropertyChangedSignal("IsLoaded"):Connect(syncArtwork)
+			syncArtwork()
 		end
 		local nm = Instance.new("TextLabel")
 		nm.BackgroundTransparency = 1
