@@ -1731,10 +1731,10 @@ def rig(src, out, game, skeleton):
             da=matching[0]
             automatic_evidence=None
             if automatic:
-                # 이름에 의존하지 않는 보수적 자동 대응: 동일한 관절 트리의
-                # 하위 구조, 실제 뼈 방향, 상대 길이를 함께 비교한다.
-                if len(joint_ids)!=len(names) or len(set(joint_ids))!=len(joint_ids):
-                    raise ValueError("자동 대응은 같은 관절 수의 뼈대만 지원")
+                # 이름에 의존하지 않는 자동 대응: 관절 트리 또는 축약된 가지
+                # 구조, 실제 뼈 방향, 상대 길이를 함께 비교한다.
+                if not 2<=len(joint_ids)<=50 or len(set(joint_ids))!=len(joint_ids):
+                    raise ValueError("자동 대응 원본 관절 수 또는 중복 오류")
                 joint_set=set(joint_ids)
                 source_parent={}
                 for i,node in enumerate(donor_nodes):
@@ -1783,74 +1783,169 @@ def rig(src, out, game, skeleton):
                 def walk_target(i):
                     sig_t[i]=tuple(sorted(walk_target(c) for c in tc_children[i]))
                     return sig_t[i]
-                if walk_source(root,np.array([0.,0.,0.,1.]),np.zeros(3))!=walk_target(0) or len(sworld)!=len(names):
-                    raise ValueError("자동 대응 관절 트리 구조 불일치")
+                same_tree=walk_source(root,np.array([0.,0.,0.,1.]),np.zeros(3))==walk_target(0)
+                if len(sworld)!=len(joint_ids):
+                    raise ValueError("자동 대응 원본 관절 연결 누락")
                 slens=[np.linalg.norm(sworld[i]-sworld[source_parent[i]]) for i in joint_ids if i!=root]
                 tlens=[np.linalg.norm(points[i]-points[parents[i]]) for i in range(1,len(names))]
                 if min(slens+tlens)<1e-8:
                     raise ValueError("자동 대응 길이 없는 뼈")
                 scale_s=float(sum(slens)); scale_t=float(sum(tlens))
-                pairs={0:root}
-                evidence=[]
-                pending=[0]
-                while pending:
-                    ti=pending.pop(0); si=pairs[ti]
-                    remaining=set(sc_children[si])
-                    for child in tc_children[ti]:
-                        tv=points[child]-points[ti]
-                        tl=float(np.linalg.norm(tv))
-                        candidates=[]
-                        for sj in remaining:
-                            if sig_s[sj]!=sig_t[child]:
-                                continue
-                            sv=sworld[sj]-sworld[si]
-                            sl=float(np.linalg.norm(sv))
-                            cosine=float(np.clip((sv/sl)@(tv/tl),-1,1))
-                            ratio=(sl/scale_s)/(tl/scale_t)
-                            if cosine<.3 or not .2<=ratio<=5:
-                                continue
-                            score=cosine-.18*abs(math.log(ratio))
-                            candidates.append((score,sj,cosine,ratio))
-                        candidates.sort(reverse=True)
-                        if not candidates or (len(candidates)>1 and candidates[0][0]-candidates[1][0]<.12):
-                            raise ValueError("자동 대응 불명확한 분기: 명시 관절 대응 필요")
-                        score,sj,cosine,ratio=candidates[0]
-                        pairs[child]=sj
-                        remaining.remove(sj)
-                        pending.append(child)
-                        evidence.append({"target":names[child],"source":donor_nodes[sj]["name"],
-                                         "directionCosine":cosine,"relativeLengthRatio":ratio,
-                                         "margin":None if len(candidates)==1 else score-candidates[1][0]})
-                animated={ch.get("target",{}).get("node") for ch in da.get("channels",[])
-                          if ch.get("target",{}).get("path")=="rotation"}
-                mapping={}
-                for ti,si in pairs.items():
-                    if ti==0 or si not in animated:
-                        continue
-                    # 기존 기본 회전의 로컬 축을 모델 좌표로 옮긴 뒤
-                    # 대응하는 뼈 방향을 최소 회전으로 맞춘다.
-                    if len(tc_children[ti])==1:
-                        tc=tc_children[ti][0]; sj=pairs[tc]
-                        u=sworld[sj]-sworld[si]; v=points[tc]-points[ti]
-                    else:
-                        u=sworld[si]-sworld[source_parent[si]]
-                        v=points[ti]-points[parents[ti]]
-                    u=u/np.linalg.norm(u); v=v/np.linalg.norm(v)
-                    d=float(np.clip(u@v,-1,1))
-                    if d<-.95:
-                        raise ValueError("자동 대응 회전축 반전: 명시 기준축 필요")
-                    align=np.r_[np.cross(u,v),1+d]
-                    align/=np.linalg.norm(align)
-                    basis=mulq(align,squats[si])
-                    mapping[names[ti]]={"joint":donor_nodes[si]["name"],"basis":(basis/np.linalg.norm(basis)).tolist()}
-                if not mapping:
-                    raise ValueError("자동 대응에 재사용 가능한 비루트 회전 없음")
-                automatic_evidence={"method":"TREE_DIRECTION_LENGTH_MATCH",
-                                    "matchedJoints":len(pairs),"rotationChannels":len(mapping),
-                                    "pairs":evidence,"semanticRecognition":False}
+                if same_tree:
+                    pairs={0:root}
+                    evidence=[]
+                    pending=[0]
+                    while pending:
+                        ti=pending.pop(0); si=pairs[ti]
+                        remaining=set(sc_children[si])
+                        for child in tc_children[ti]:
+                            tv=points[child]-points[ti]
+                            tl=float(np.linalg.norm(tv))
+                            candidates=[]
+                            for sj in remaining:
+                                if sig_s[sj]!=sig_t[child]:
+                                    continue
+                                sv=sworld[sj]-sworld[si]
+                                sl=float(np.linalg.norm(sv))
+                                cosine=float(np.clip((sv/sl)@(tv/tl),-1,1))
+                                ratio=(sl/scale_s)/(tl/scale_t)
+                                if cosine<.3 or not .2<=ratio<=5:
+                                    continue
+                                score=cosine-.18*abs(math.log(ratio))
+                                candidates.append((score,sj,cosine,ratio))
+                            candidates.sort(reverse=True)
+                            if not candidates or (len(candidates)>1 and candidates[0][0]-candidates[1][0]<.12):
+                                raise ValueError("자동 대응 불명확한 분기: 명시 관절 대응 필요")
+                            score,sj,cosine,ratio=candidates[0]
+                            pairs[child]=sj
+                            remaining.remove(sj)
+                            pending.append(child)
+                            evidence.append({"target":names[child],"source":donor_nodes[sj]["name"],
+                                             "directionCosine":cosine,"relativeLengthRatio":ratio,
+                                             "margin":None if len(candidates)==1 else score-candidates[1][0]})
+                    animated={ch.get("target",{}).get("node") for ch in da.get("channels",[])
+                              if ch.get("target",{}).get("path")=="rotation"}
+                    mapping={}
+                    for ti,si in pairs.items():
+                        if ti==0 or si not in animated:
+                            continue
+                        # 기존 기본 회전의 로컬 축을 모델 좌표로 옮긴 뒤
+                        # 대응하는 뼈 방향을 최소 회전으로 맞춘다.
+                        if len(tc_children[ti])==1:
+                            tc=tc_children[ti][0]; sj=pairs[tc]
+                            u=sworld[sj]-sworld[si]; v=points[tc]-points[ti]
+                        else:
+                            u=sworld[si]-sworld[source_parent[si]]
+                            v=points[ti]-points[parents[ti]]
+                        u=u/np.linalg.norm(u); v=v/np.linalg.norm(v)
+                        d=float(np.clip(u@v,-1,1))
+                        if d<-.95:
+                            raise ValueError("자동 대응 회전축 반전: 명시 기준축 필요")
+                        align=np.r_[np.cross(u,v),1+d]
+                        align/=np.linalg.norm(align)
+                        basis=mulq(align,squats[si])
+                        mapping[names[ti]]={"joint":donor_nodes[si]["name"],"basis":(basis/np.linalg.norm(basis)).tolist()}
+                    if not mapping:
+                        raise ValueError("자동 대응에 재사용 가능한 비루트 회전 없음")
+                    automatic_evidence={"method":"TREE_DIRECTION_LENGTH_MATCH",
+                                        "matchedJoints":len(pairs),"rotationChannels":len(mapping),
+                                        "pairs":evidence,"semanticRecognition":False}
+                else:
+                    # 가지의 연결 관계는 유지하면서 사슬별 관절 밀도 차이를 허용한다.
+                    # 이름 대신 분기 구조, 실제 방향, 정규화 길이로 전신 가지를 대응한다.
+                    def chains(i, children):
+                        result=[]
+                        for child in children[i]:
+                            chain=[child]
+                            while len(children[chain[-1]])==1:
+                                chain.append(children[chain[-1]][0])
+                            result.append(chain)
+                        return result
+                    def branch_signature(i, children):
+                        return tuple(sorted(branch_signature(ch[-1],children) for ch in chains(i,children)))
+                    if branch_signature(root,sc_children)!=branch_signature(0,tc_children):
+                        raise ValueError("자동 대응 분기 구조 불일치")
+                    animated={ch.get("target",{}).get("node") for ch in da.get("channels",[])
+                              if ch.get("target",{}).get("path")=="rotation"}
+                    mapping={}
+                    evidence=[]
+                    covered=set()
+                    pending=[(0,root)]
+                    def intervals(origin,chain,positions):
+                        lengths=np.array([np.linalg.norm(positions[y]-positions[x])
+                                          for x,y in zip([origin]+chain[:-1],chain)])
+                        return np.r_[0.,np.cumsum(lengths)/sum(lengths)]
+                    while pending:
+                        ti,si=pending.pop(0)
+                        target_chains=chains(ti,tc_children)
+                        remaining=chains(si,sc_children)
+                        for tc in target_chains:
+                            tv=points[tc[-1]]-points[ti]
+                            tl=float(np.linalg.norm(tv))
+                            candidates=[]
+                            for sc0 in remaining:
+                                if branch_signature(tc[-1],tc_children)!=branch_signature(sc0[-1],sc_children):
+                                    continue
+                                sv=sworld[sc0[-1]]-sworld[si]
+                                sl=float(np.linalg.norm(sv))
+                                if min(tl,sl)<1e-8:
+                                    continue
+                                cosine=float(np.clip(tv@sv/(tl*sl),-1,1))
+                                ratio=(sl/scale_s)/(tl/scale_t)
+                                if cosine>=.3 and .2<=ratio<=5:
+                                    candidates.append((cosine-.18*abs(math.log(ratio)),sc0,cosine,ratio))
+                            candidates.sort(key=lambda row:row[0],reverse=True)
+                            if not candidates or (len(candidates)>1 and candidates[0][0]-candidates[1][0]<.12):
+                                raise ValueError("자동 대응 사슬 분기 불명확")
+                            score,sc0,cosine,ratio=candidates[0]
+                            remaining.remove(sc0)
+                            pending.append((tc[-1],sc0[-1]))
+                            sb=intervals(si,sc0,sworld)
+                            tb=intervals(ti,tc,points)
+                            for k,sj in enumerate(sc0):
+                                if sj not in animated:
+                                    continue
+                                weight_sum=0.
+                                for h,tj in enumerate(tc):
+                                    overlap=min(sb[k+1],tb[h+1])-max(sb[k],tb[h])
+                                    if overlap<=1e-9:
+                                        continue
+                                    weight=float(overlap/(sb[k+1]-sb[k]))
+                                    u=sworld[sj]-sworld[source_parent[sj]]
+                                    v=points[tj]-points[parents[tj]]
+                                    u=u/np.linalg.norm(u); v=v/np.linalg.norm(v)
+                                    d=float(np.clip(u@v,-1,1))
+                                    if d<.3:
+                                        raise ValueError("자동 대응 사슬 회전축 불일치")
+                                    align=np.r_[np.cross(u,v),1+d]
+                                    align/=np.linalg.norm(align)
+                                    basis=mulq(align,squats[sj])
+                                    mapping.setdefault(names[tj],{"components":[]})["components"].append({
+                                        "joint":donor_nodes[sj]["name"],
+                                        "basis":(basis/np.linalg.norm(basis)).tolist(),"weight":weight})
+                                    weight_sum+=weight
+                                if abs(weight_sum-1.)>1e-6:
+                                    raise ValueError("자동 대응 회전 배분 누락")
+                                covered.add(sj)
+                            evidence.append({"targetChain":[names[i] for i in tc],
+                                             "sourceChain":[donor_nodes[i]["name"] for i in sc0],
+                                             "directionCosine":cosine,"relativeLengthRatio":ratio})
+                    if not mapping or covered!=(animated & joint_set)-{root}:
+                        raise ValueError("자동 대응 회전 채널 연결 누락")
+                    automatic_evidence={"method":"BRANCH_CHAIN_ARCLENGTH_MATCH",
+                                        "matchedJoints":1+sum(len(e["targetChain"]) for e in evidence),
+                                        "rotationChannels":len(mapping),"pairs":evidence,
+                                        "sourceJoints":len(joint_ids),"targetJoints":len(names),
+                                        "semanticRecognition":False}
             used=set()
             end=0.
+            entries=[]
             for target,entry in mapping.items():
+                if automatic and isinstance(entry,dict) and "components" in entry:
+                    entries.extend((target,part) for part in entry["components"])
+                else:
+                    entries.append((target,entry))
+            for target,entry in entries:
                 if isinstance(entry,str):
                     entry={"joint":entry}
                 if not isinstance(entry,dict):
@@ -1858,12 +1953,17 @@ def rig(src, out, game, skeleton):
                 source_joint=entry.get("joint")
                 basis_q=np.asarray(entry.get("basis",[0.,0.,0.,1.]),float)
                 limit=float(entry.get("limitDegrees",170))
-                if (source_joint not in by_name or source_joint in used
+                weight=float(entry.get("weight",1.)) if automatic else 1.
+                pair=(target,source_joint)
+                distributed=automatic and not same_tree
+                if (source_joint not in by_name or pair in used
+                        or (not distributed and any(s==source_joint for _,s in used))
+                        or not math.isfinite(weight) or not 0<weight<=1.000001
                         or basis_q.shape!=(4,) or not np.isfinite(basis_q).all()
                         or abs(np.linalg.norm(basis_q)-1)>.001
                         or not math.isfinite(limit) or not 0<limit<=170):
                     raise ValueError("원본 관절·기준 회전·제한 오류")
-                used.add(source_joint)
+                used.add(pair)
                 ji=by_name[source_joint]
                 dn=donor_nodes[ji]
                 if "matrix" in dn or dn.get("extensions") or not np.allclose(dn.get("scale",[1,1,1]),[1,1,1]):
@@ -1891,7 +1991,7 @@ def rig(src, out, game, skeleton):
                     raise ValueError("원본 회전 키프레임 오류")
                 end=max(end,float(t0[-1]))
                 transferred.append((target,t0,q0,rest_q/np.linalg.norm(rest_q),
-                                    basis_q/np.linalg.norm(basis_q),limit,interpolation))
+                                    basis_q/np.linalg.norm(basis_q),limit,interpolation,min(1.,weight)))
             duration=end/speed
             motion_originals[donor_original["sha256"]]=donor_original
             transfer_info={"source":donor_original,"clip":source_clip,"speed":speed,
@@ -2017,7 +2117,9 @@ def rig(src, out, game, skeleton):
                 si=len(anim["samplers"])
                 anim["samplers"].append({"input":time_id,"output":oi,"interpolation":"LINEAR"})
                 anim["channels"].append({"sampler":si,"target":{"node":node,"path":"rotation"}})
-        for target,t0,q0,rest_q,basis_q,limit,interpolation in transferred:
+        transfer_values={}
+        transfer_limits={}
+        for target,t0,q0,rest_q,basis_q,limit,interpolation,weight in transferred:
             # 원본 기본 자세의 회전을 제거한 후 지정 기준축으로 변환.
             # 사원수 합성은 원본과 대상 관절의 로컬 회전 차이만 전달한다.
             inv_rest=np.r_[-rest_q[:3],rest_q[3]]
@@ -2041,10 +2143,28 @@ def rig(src, out, game, skeleton):
                 angle=2*math.acos(float(np.clip(q[3],-1,1)))
                 if angle>math.radians(limit):
                     q=slerp([0.,0.,0.,1.],q,math.radians(limit)/angle)
+                if weight<1.:
+                    q=slerp([0.,0.,0.,1.],q,weight)
                 if values and values[-1]@q<0:
                     q=-q
                 values.append(q)
             vals=np.asarray(values)
+            if target in transfer_values:
+                vals=np.asarray([compose(a,b) for a,b in zip(transfer_values[target],vals)])
+            transfer_values[target]=vals
+            transfer_limits[target]=min(limit,transfer_limits.get(target,limit))
+        for target,vals in transfer_values.items():
+            vals=vals/np.linalg.norm(vals,axis=1)[:,None]
+            limit=math.radians(transfer_limits[target])
+            for k,q in enumerate(vals):
+                if q[3]<0:
+                    q=-q
+                angle=2*math.acos(float(np.clip(q[3],-1,1)))
+                if angle>limit:
+                    q=slerp([0.,0.,0.,1.],q,limit/angle)
+                if k and vals[k-1]@q<0:
+                    q=-q
+                vals[k]=q
             if clip.get("loop") is True and abs(float(vals[0]@vals[-1]))<.99999:
                 raise ValueError("재사용 반복 동작 시작·끝 자세 불일치")
             if np.min(np.abs(vals@vals[0]))<.999999 and influences[names.index(target)]:
