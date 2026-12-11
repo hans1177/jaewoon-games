@@ -243,11 +243,18 @@ local function placeShip(parent, asset, at, length, yaw, tint, assetGroup)
 			if not (tpl and tpl:IsA("Model")) then
 				tpl = group and AssetIds["Naval/" .. second] and group:FindFirstChild(second)
 			end
-		elseif string.find(asset, "-mobile", 1, true) then
-			tpl = group and group:FindFirstChild(v5ShipId .. "-v5")
+		else
+			-- 같은 함종의 일반판/경량판을 양방향으로 복구한다. 다른 배를 먼저 고르지 않는다.
+			local alternate = if asset == v5ShipId .. "-v5-mobile" then v5ShipId .. "-v5" else v5ShipId .. "-v5-mobile"
+			tpl = group and AssetIds["Naval/" .. alternate] and group:FindFirstChild(alternate)
 		end
 		if not (tpl and tpl:IsA("Model")) then
-			tpl = group and group:FindFirstChild(PLAYER_SHIP[v5ShipId] or "ship-medium")
+			local custom = v5ShipId .. "-custom"
+			tpl = group and AssetIds["Naval/" .. custom] and group:FindFirstChild(custom)
+		end
+		if not (tpl and tpl:IsA("Model")) then
+			local fallback = CUSTOM_SHIP_FALLBACK[v5ShipId] or PLAYER_SHIP[v5ShipId] or "ship-medium"
+			tpl = group and group:FindFirstChild(fallback)
 		end
 		if not (tpl and tpl:IsA("Model")) then
 			tpl = group and group:FindFirstChild("ship-medium")
@@ -1205,9 +1212,14 @@ function NavalBattle.play(opts)
 	-- [36척 해전 실물] 선박 구매·저장 ID를 유지하면서 등록된 V5 모델만 우선 수입한다.
 	-- 터치 기기에서는 경량판을, 미등록 모델은 기존 원본을 그대로 사용한다.
 	local function newShip(asset, length, pos, theta, tint, shipId, assetGroup, refit)
-		if shipId and AssetIds["Naval/" .. shipId .. "-v5"] then
-			local light = shipId .. "-v5-mobile"
-			asset = if Pose.visualTier() <= 2 and AssetIds["Naval/" .. light] then light else shipId .. "-v5"
+		if shipId and not assetGroup then
+			local full, light = shipId .. "-v5", shipId .. "-v5-mobile"
+			local fullRegistered, lightRegistered = AssetIds["Naval/" .. full], AssetIds["Naval/" .. light]
+			if lightRegistered and (Pose.visualTier() <= 2 or not fullRegistered) then
+				asset = light
+			elseif fullRegistered then
+				asset = full
+			end
 		end
 		if shipId and refit and not assetGroup then
 			asset = ShipDefs.refitModelName(shipId, refit.cannonId, refit.plating, AssetIds) or asset
