@@ -4742,6 +4742,9 @@ test('Mare Blender preparation and preview are bounded without blocking image ap
 
 
 test('Mare registered same-culture town donors are reused without new asset registration', () => {
+  const loader=fs.readFileSync('roblox-games/mare-essentia/src/ServerScriptService/AssetLoader.server.luau','utf8');
+  assert.match(loader,/local culture = cultures\.REGION\[prefix\][\s\S]*?local slot = string\.sub\(item\.name, #prefix \+ 2\)[\s\S]*?cultures\.TOWN_REUSE_PORTS\[culture\] == prefix and cultures\.TOWN_REUSE_SLOTS\[slot\][\s\S]*?item\.culture = culture/);
+  assert.match(loader,/elseif item\.portId and activePorts\[item\.portId\] then 1\s+elseif item\.culture and activeCultures\[item\.culture\] then 1/);
   execFileSync('python3', ['-c', [
     'import sys,tempfile,pathlib',
     'sys.path.insert(0,"tools/devloop")',
