@@ -1,29 +1,29 @@
 {
-  "runId": "48477966848",
+  "runId": "48824955157",
   "kind": "studio",
-  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-holes.json",
+  "scriptIdentity": "roblox-games/mare-essentia/tools/devloop/studio-scripts/mare-field.json",
   "scriptPath": null,
   "scriptSha256": null,
   "portBatch": null,
-  "sourceRevision": "7b4a826545b936b63c2cb630c4e420e6caff7590",
+  "sourceRevision": "32b11455bd6a9b8428c26c5a0b4bb2b6ca1d0e6f",
   "result": "FAIL",
   "captureArtifact": {
-    "name": "studio-frames-48477966848",
+    "name": "studio-frames-48824955157",
     "retentionDays": 1,
-    "runId": "48477966848"
+    "runId": "48824955157"
   },
   "mainFreshness": "STALE",
-  "mainShaAtArchive": "ad3ef26c68fe39d3f2e3fe7f53de8a1b0dbdcd32",
+  "mainShaAtArchive": "ca11fbdb93c0909e47351c1cf7851bd90b39f2a1",
   "failureStage": "STUDIO_EXECUTION",
   "failureSignature": "STUDIO_SOURCE_REVISION_STALE",
   "summary": {
-    "plannedSteps": 7,
-    "completedSteps": 7,
-    "plannedClicks": 0,
-    "successfulClicks": 0,
+    "plannedSteps": 17,
+    "completedSteps": 17,
+    "plannedClicks": 1,
+    "successfulClicks": 1,
     "skippedOptionalClicks": 0,
-    "plannedFrames": 2,
-    "capturedFrames": 2,
+    "plannedFrames": 4,
+    "capturedFrames": 4,
     "abortedEarly": false
   },
   "errors": [],
@@ -32,11 +32,17 @@
     "failedSteps": 0,
     "continuedFailures": 0,
     "remainingSteps": 0,
-    "consoleErrors": [],
+    "consoleErrors": [
+      {
+        "type": "studio-console-error",
+        "actionId": null,
+        "signature": "[Game] call State true false 먼저 나라를 선택하세요 [QA] OK NewGame ottoman [MareEssentia] 모델 초기 로드 23개, 실패 0개, 대기 1227개, 필수 요청 종료 22/22, 경과 8.36초 [QA] OK FEATURE Quest.Accept q_willow_field -> 퀘스트 수락: 강변의 버드나무 [QA] REJECTED Quest.Accept q_willow_notes -> 앞 단계 퀘스트를 먼저 끝내야 해요 [MareEssentia] london original colors Town/london_harbor_1 restored=0 unresolved=7 [MareEssentia] london original colors Town/london_house_1 restored=0 unresolved=7 [MareEssentia] london original colors Town/london_tavern_1 restored=0"
+      }
+    ],
     "otherErrors": []
   },
   "directiveCoverage": {
-    "sourceRevision": "7b4a826545b936b63c2cb630c4e420e6caff7590",
+    "sourceRevision": "32b11455bd6a9b8428c26c5a0b4bb2b6ca1d0e6f",
     "exactScript": false,
     "mapBlob": "21f725ef2af1f0a4aa7a8a3e37358e612227a915",
     "status": "PARTIAL_COVERAGE_NOT_ACCEPTANCE",
@@ -417,10 +423,10 @@
     {
       "step": 4,
       "type": "capture",
-      "name": "holes_lisbon_port",
+      "name": "f0_environment",
       "status": "PASS",
       "screenshots": [
-        "holes_lisbon_port-0.jpg"
+        "f0_environment-0.jpg"
       ]
     },
     {
@@ -432,59 +438,200 @@
     },
     {
       "step": 6,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 7,
       "type": "capture",
-      "name": "holes_ground_scan",
+      "name": "f1_start",
       "status": "PASS",
       "screenshots": [
-        "holes_ground_scan-0.jpg"
+        "f1_start-0.jpg"
+      ]
+    },
+    {
+      "step": 8,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 9,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 10,
+      "type": "capture",
+      "name": "f2_later",
+      "status": "PASS",
+      "screenshots": [
+        "f2_later-0.jpg"
+      ]
+    },
+    {
+      "step": 11,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 12,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 13,
+      "type": "click_from_luau",
+      "name": "field_ultimate",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 14,
+      "type": "wait",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 15,
+      "type": "luau",
+      "name": "",
+      "status": "PASS",
+      "screenshots": []
+    },
+    {
+      "step": 16,
+      "type": "capture",
+      "name": "f3_single_support",
+      "status": "PASS",
+      "screenshots": [
+        "f3_single_support-0.jpg"
       ]
     }
   ],
   "screenshotComparison": [
     {
-      "name": "holes_ground_scan-0.jpg",
-      "sha256": "b12f37652c97b62916c12a4d3fd8392f36f843468a4df90ca8c7a41d2d634541",
-      "comparison": "NO_BASELINE",
+      "name": "f0_environment-0.jpg",
+      "sha256": "e84b88c3468f08b6fe2d0bfeef5333b839455312a5647ba5540dd04647bb6d74",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48814241257",
+        "name": "f0_environment-0.jpg",
+        "sha256": "8b2fd5e6fd0cddfd3632bbd73fd31faf2a79f2630a3c63b7e65fa24c453cfb51",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48814241257"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48477966848"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48824955157"
     },
     {
-      "name": "holes_lisbon_port-0.jpg",
-      "sha256": "a374daf877cded83d1b34d257d4fd46fce647ab4e40f432ff5dd11dc86d1fe29",
-      "comparison": "NO_BASELINE",
+      "name": "f1_start-0.jpg",
+      "sha256": "6acc7b4afaf31d7f8f098508889571a7667375a54e2bd9f6455283ee7f657384",
+      "comparison": "CHANGED_BYTES",
       "width": 1311,
       "height": 490,
-      "baseline": null,
+      "baseline": {
+        "runId": "48814241257",
+        "name": "f1_start-0.jpg",
+        "sha256": "89a93aa2f2d709a9c04b12aed03a79bed98ba10230e0fd9ad3c9e8c719e8528e",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48814241257"
+      },
       "visualQuality": "UNVERIFIED",
       "cameraMatch": "UNVERIFIED",
-      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48477966848"
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48824955157"
+    },
+    {
+      "name": "f2_later-0.jpg",
+      "sha256": "d968c8ced4417335bbc80284c65fedf48617265e6acf85057a463109a8bb9758",
+      "comparison": "CHANGED_BYTES",
+      "width": 1311,
+      "height": 490,
+      "baseline": {
+        "runId": "48814241257",
+        "name": "f2_later-0.jpg",
+        "sha256": "645c8b4b097a20c0627a582178c02dc777a79ba91259c4507672b9c06329fb21",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48814241257"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48824955157"
+    },
+    {
+      "name": "f3_single_support-0.jpg",
+      "sha256": "eda2c74caf6aa99db5b84ef2b83be76a33661f062f735a1020c4314bd9d384e8",
+      "comparison": "CHANGED_BYTES",
+      "width": 1311,
+      "height": 490,
+      "baseline": {
+        "runId": "48814241257",
+        "name": "f3_single_support-0.jpg",
+        "sha256": "f495982eb03b298087788079b63617377dfa1e398d4af10ff3e1526037d14e91",
+        "width": 1311,
+        "height": 490,
+        "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48814241257"
+      },
+      "visualQuality": "UNVERIFIED",
+      "cameraMatch": "UNVERIFIED",
+      "url": "https://github.com/hans1177/jaewoon-games/actions/runs/48824955157"
     }
   ],
   "screenshotFrameAudit": {
-    "checked": 2,
+    "checked": 4,
     "invalid": 0,
+    "uniqueImages": 4,
+    "duplicateSceneFrames": 0,
+    "duplicateGroups": [],
     "images": [
       {
-        "name": "holes_ground_scan-0.jpg",
-        "bytes": 265469,
+        "name": "f0_environment-0.jpg",
+        "bytes": 201033,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       },
       {
-        "name": "holes_lisbon_port-0.jpg",
-        "bytes": 263783,
+        "name": "f1_start-0.jpg",
+        "bytes": 181115,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "f2_later-0.jpg",
+        "bytes": 193702,
+        "width": 1311,
+        "height": 490,
+        "status": "PASS"
+      },
+      {
+        "name": "f3_single_support-0.jpg",
+        "bytes": 193247,
         "width": 1311,
         "height": 490,
         "status": "PASS"
       }
     ],
-    "meaning": "Real JPEG/PNG headers, dimensions and byte lengths only; artistic quality requires visual review"
+    "meaning": "JPEG/PNG header, dimensions, byte length and distinct facility scene SHA256 conflict checks; artistic quality requires visual review"
   },
   "comparisonMeaning": "Same script and frame name, validated dimensions and SHA256 byte equality only; camera match and visual quality remain unverified",
-  "previousRunId": null
+  "previousRunId": "48814241257"
 }
