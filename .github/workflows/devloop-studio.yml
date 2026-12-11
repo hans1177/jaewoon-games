@@ -125,6 +125,18 @@ jobs:
           $volume = [IO.DriveInfo]::new('E:\')
           $before = $volume.AvailableFreeSpace
           Write-Host "RUNNER_DISK_FREE_MB_BEFORE=$([math]::Round($before/1MB))"
+          if ($env:VIDEO_ONLY_IN -eq 'true') {
+            $cachedBuild = Join-Path $work 'mare-recording-build\marecheck.rbxl'
+            if (-not (Test-Path -LiteralPath $cachedBuild -PathType Leaf)) { throw 'STUDIO_RECORDING_BUILD_CACHE_MISSING' }
+            if ($before -lt 512MB) { throw 'STUDIO_VIDEO_RUNNER_E_SPACE_LOW' }
+            $recordRoot = Join-Path (Join-Path (Join-Path 'N:\' (-join ([char]0xAC1C, [char]0xC778))) 'Jaewoon3D') 'mare-essentia-qa'
+            if (-not (Test-Path -LiteralPath $recordRoot -PathType Container)) { throw 'STUDIO_VIDEO_EXISTING_QA_STORE_UNAVAILABLE' }
+            $probeLink = Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Links\ffprobe.exe'
+            $machineProbeLink = Join-Path $env:ProgramFiles 'WinGet\Links\ffprobe.exe'
+            if (-not (Test-Path -LiteralPath $probeLink -PathType Leaf) -and -not (Test-Path -LiteralPath $machineProbeLink -PathType Leaf) -and -not (Get-Command ffprobe.exe -CommandType Application -ErrorAction SilentlyContinue)) { throw 'STUDIO_VIDEO_PROBE_NOT_AVAILABLE_TO_RUNNER' }
+            Write-Host 'STUDIO_VIDEO_RUNNER_PREFLIGHT=READY'
+            return
+          }
           # [용량 진단 · 2026-11-28] E: 최상위 폴더 크기(읽기만). 무엇이 공간을 차지하는지 기록해 정리 대상을 찾는다.
           try {
             foreach ($top in @(Get-ChildItem -LiteralPath 'E:\' -Directory -Force -ErrorAction SilentlyContinue)) {
@@ -156,11 +168,13 @@ jobs:
           $failed = 0
           $tempPrefix = $temp + '\'
           $workPrefix = $work.TrimEnd('\') + '\'
+          $recordingCachePrefix = (Join-Path $work 'mare-recording-build') + '\'
           # [개별 파일 검사] 폴더의 수정일만 오래됐다는 이유로 새 촬영본을 지우지 않는다.
           $files = @(Get-ChildItem -LiteralPath $work -Recurse -File -Force -ErrorAction SilentlyContinue |
             Where-Object {
               $path = $_.FullName
               if (-not $path.StartsWith($workPrefix, [StringComparison]::OrdinalIgnoreCase) -or
+                  $path.StartsWith($recordingCachePrefix,[StringComparison]::OrdinalIgnoreCase) -or
                   ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
                   $_.LastWriteTime -ge $cut) { return $false }
               if ($path.StartsWith($tempPrefix, [StringComparison]::OrdinalIgnoreCase)) { return $true }
