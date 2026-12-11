@@ -272,7 +272,13 @@ test('항구 시작과 재생성에서 공중 캐릭터가 노출되지 않는�
   assert.match(spawn,/part.LocalTransparencyModifier = if sceneSpawn then 0 else 1/);
   assert.match(client,/player.CharacterAppearanceLoaded:Connect\(H.placeCharacterOnSpawn\)/);
   assert.match(client,/titleGui.Enabled = on or H.titleMenuOpen or waitingPort/);
-  assert.match(client,/if H.portLoadingLabel then H.portLoadingLabel.Visible = waitingPort and not H.titleMenuOpen end/);
+  assert.match(client,/H\.portLoadingWanted = waitingPort and not H\.titleMenuOpen/);
+  assert.match(client,/if H\.showPortLoading then H\.showPortLoading\(\) end/);
+  const loading=client.slice(client.indexOf('local function showPortLoading()'),client.indexOf('H.showPortLoading = showPortLoading'));
+  assert.match(loading,/H\.portLoadingLabel\.Visible = H\.portLoadingWanted == true/);
+  assert.match(loading,/and not [^\n]+:FindFirstChild\("IntroDialog"\)/);
+  assert.match(loading,/and not [^\n]+:FindFirstChild\("PortraitReveal"\)/);
+  assert.match(loading,/overlayParent\.ChildAdded, overlayParent\.ChildRemoved/);
   assert.match(client,/if H.setTitleMode then H.setTitleMode\(not view or newGameMode\) end/);
   assert.match(client,/H.setTitleMode\(false\)/);
 });
