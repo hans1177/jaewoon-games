@@ -12428,11 +12428,11 @@ function PortScene.build(info, onFacility)
 		local now = os.clock()
 		if now < updateAt then return end
 		updateAt = now + 0.10
-		-- 촬영 중(ShotCF)에도 고정 시각은 먼저 적용한다(주민 일정이 Lighting.ClockTime 을 읽음)
+		-- [녹화 05:29~05:45] 항구 고정시각과 조명을 같은 틱에서 적용한다.
+		-- 항해/지상전의 조명 소유권은 먼저 보호하고, 순수 자산 전시 촬영에는 항구 조명을 강제하지 않는다.
 		local pinnedHour = workspace:GetAttribute("PortClockHour")
-		if type(pinnedHour) == "number" and not workspace:GetAttribute("VoyageActive") then Lighting.ClockTime = pinnedHour % 24 end
-		-- [날씨 소유권] 항해 장면은 같은 구름을 사용하므로 항구 구름 갱신보다 먼저 중단한다.
-		if workspace:GetAttribute("VoyageActive") or workspace:GetAttribute("ShotCF") or workspace:FindFirstChild("FieldScene") then
+		if workspace:GetAttribute("VoyageActive") or workspace:FindFirstChild("FieldScene")
+			or (workspace:GetAttribute("ShotCF") and type(pinnedHour) ~= "number") then
 			if snow and snow.Rate ~= 0 then snow.Rate = 0 end
 			return
 		end
@@ -12442,8 +12442,7 @@ function PortScene.build(info, onFacility)
 			cloudUpdateAt = now + 2.5
 			portClouds.Cover = (0.10 + 0.16 * visualScale) + math.sin(now / 48) * 0.025
 		end
-		local fixedHour = workspace:GetAttribute("PortClockHour")
-		local clock = if type(fixedHour) == "number" then fixedHour % 24 else (8.2 + (now - PORT_CLOCK_EPOCH) * 24 / 600) % 24
+		local clock = if type(pinnedHour) == "number" then pinnedHour % 24 else (8.2 + (now - PORT_CLOCK_EPOCH) * 24 / 600) % 24
 		local daylight = if temperate then season.day else 12
 		local sunrise, sunset = 12 - daylight / 2, 12 + daylight / 2
 		local day = math.clamp(math.min(clock - sunrise, sunset - clock) + 0.55, 0, 1)
