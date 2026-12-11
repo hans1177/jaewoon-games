@@ -154,6 +154,29 @@ jobs:
             echo 'MARE_ANIMAL_PREVIEW=true' >> "$GITHUB_ENV"
             echo 'MARE_SOURCE_PREVIEW_PUSH_CHANGE=YES'
           fi
+          # Route a flat CardArt image/sidecar + approval-ledger push to the same registrar.
+          # Use the full diff. Mixed, empty, and unrecognized pushes keep the ordinary route.
+          changed_paths="$(mktemp)"
+          git diff --no-renames --name-only -z "$PUSH_BEFORE" "$PUSH_AFTER" > "$changed_paths" || exit 0
+          card_image=false
+          card_only=true
+          while IFS= read -r -d '' changed_path; do
+            case "$changed_path" in
+              roblox-games/mare-essentia/assets/APPROVED_IMAGES.json) ;;
+              *)
+                if [[ "$changed_path" =~ ^roblox-games/mare-essentia/assets/cardart/[a-zA-Z0-9_-]+\.(jpg|jpeg|png)(\.license\.json)?$ ]]; then
+                  [[ "$changed_path" == *.license.json ]] || card_image=true
+                else
+                  card_only=false
+                fi
+                ;;
+            esac
+          done < "$changed_paths"
+          rm -f "$changed_paths"
+          if [[ "$card_only" == true && "$card_image" == true ]]; then
+            echo 'MARE_CARD_ART_FAST=true' >> "$GITHUB_ENV"
+            echo 'MARE_CARD_ART_FAST=YES'
+          fi
 
       - uses: actions/setup-node@v4
         with:
@@ -168,7 +191,7 @@ jobs:
       # [인증] 전용 앱은 현재 저장소 후보 PR 작성에만 쓰고, 검사 통과 후 병합·등록은 기존 토큰 경로를 유지한다.
       - name: Create scoped Dropbox intake app token
         id: dropbox_intake_app
-        if: ${{ github.event_name == 'schedule' || github.event_name == 'repository_dispatch' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.scheduled_recovery == true) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.studio_regrant != true && inputs.studio_reregister != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.animal_preview != true && inputs.publish_after_register != true) }}
+        if: ${{ env.MARE_CARD_ART_FAST != 'true' && (github.event_name == 'schedule' || github.event_name == 'repository_dispatch' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.scheduled_recovery == true) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.studio_regrant != true && inputs.studio_reregister != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.animal_preview != true && inputs.publish_after_register != true)) }}
         continue-on-error: true
         uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
         with:
@@ -178,7 +201,7 @@ jobs:
           permission-pull-requests: write
           permission-actions: write
       - name: Import all Dropbox inbox assets (auto-checked)
-        if: ${{ github.event_name == 'schedule' || github.event_name == 'repository_dispatch' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.scheduled_recovery == true) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.studio_regrant != true && inputs.studio_reregister != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.animal_preview != true && inputs.publish_after_register != true) || (github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-inbox-')) }}
+        if: ${{ env.MARE_CARD_ART_FAST != 'true' && (github.event_name == 'schedule' || github.event_name == 'repository_dispatch' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.scheduled_recovery == true) || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.studio_regrant != true && inputs.studio_reregister != true && inputs.register_v5 != true && inputs.upgrade_cargo_quality != true && inputs.animal_preview != true && inputs.publish_after_register != true) || (github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_branch, 'mare-dropbox-inbox-'))) }}
         continue-on-error: true
         env:
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
@@ -348,7 +371,7 @@ jobs:
       # 활성 승인·main·기존 Roblox 번호는 직접 바꾸지 않는다. 기존 PR 검사를 통과해야 등록한다.
       - name: Stage reviewed Dropbox original in existing card transfer lane
         id: dropbox_stage
-        if: ${{ inputs.studio_regrant != true }}
+        if: ${{ env.MARE_CARD_ART_FAST != 'true' && (inputs.studio_regrant != true) }}
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -986,7 +1009,7 @@ jobs:
       # [이미지 검수] 기존 승인 장부를 등록 후보 탐지 전에 갱신하여 같은 실행에서 실제 등록까지 이어간다.
       - name: Review Dropbox images before Blender
         id: dropbox_image_review
-        if: ${{ always() && inputs.studio_reregister != true }}
+        if: ${{ env.MARE_CARD_ART_FAST != 'true' && (always() && inputs.studio_reregister != true) }}
         continue-on-error: true
         timeout-minutes: 14
         env:
@@ -1137,7 +1160,7 @@ jobs:
 
       # [원화 품질 확인] PNG 색상 종류(헤더 25번째 바이트)를 실제로 검증하고 삭제 대상을 기록한다.
       - name: Audit 256-color indexed card artwork without altering registered assets
-        if: ${{ inputs.studio_reregister != true }}
+        if: ${{ env.MARE_CARD_ART_FAST != 'true' && (inputs.studio_reregister != true) }}
         shell: bash
         run: |
           set -euo pipefail
@@ -1221,7 +1244,7 @@ jobs:
       # [항구 원본] 기존 지시서 슬롯과 런던·부산 기존 범위를 같은 등록기로 검사한다.
       - name: Validate and stage London source models through canonical asset register
         id: london_source
-        if: ${{ inputs.studio_regrant != true }}
+        if: ${{ env.MARE_CARD_ART_FAST != 'true' && (inputs.studio_regrant != true) }}
         shell: bash
         run: |
           set -euo pipefail
@@ -1448,7 +1471,7 @@ jobs:
 
       - name: Verify external CC0 nau and three coastal merchant hulls with Roblox granted assets
         id: nau_check
-        if: ${{ steps.asset_registration.outcome == 'success' && inputs.studio_reregister != true }}
+        if: ${{ env.MARE_CARD_ART_FAST != 'true' && (steps.asset_registration.outcome == 'success' && inputs.studio_reregister != true) }}
         shell: bash
         run: |
           set -euo pipefail
@@ -1558,7 +1581,7 @@ jobs:
 
       - name: Refresh asset practice ledger after Roblox registration
         id: asset_ledger
-        if: ${{ always() && inputs.studio_reregister != true }}
+        if: ${{ env.MARE_CARD_ART_FAST != 'true' && (always() && inputs.studio_reregister != true) }}
         env:
           MARE_BLENDER_PREFLIGHT_OK: ${{ steps.blender_preview.outcome == 'success' }}
           MARE_SOURCE_PERSIST_OUTCOME: ${{ steps.source_persist.outcome }}
@@ -1943,7 +1966,7 @@ jobs:
 
       # [단일 게시 인계] 모든 등록 트리거는 검증된 장부 변경 또는 명시적 게시 요청에서만 기존 게시기를 호출한다.
       - name: Publish the place with the new asset IDs
-        if: ${{ success() && ((inputs.studio_regrant != true && inputs.publish_after_register == true) || ((inputs.studio_regrant != true || inputs.studio_reregister == true) && steps.asset_registration.outcome == 'success' && steps.registered_commit.outputs.registered_change == 'true')) }}
+        if: ${{ env.MARE_CARD_ART_FAST != 'true' && (success() && ((inputs.studio_regrant != true && inputs.publish_after_register == true) || ((inputs.studio_regrant != true || inputs.studio_reregister == true) && steps.asset_registration.outcome == 'success' && steps.registered_commit.outputs.registered_change == 'true'))) }}
         env:
           GH_TOKEN: ${{ github.token }}
           MARE_PUBLISH_UNIVERSE: ${{ inputs.universe_id || '10775310508' }}
@@ -1955,7 +1978,7 @@ jobs:
 
       # 진단은 자산 등록과 검증된 게임 연결 인계의 필수 조건이 아니다.
       - name: Practice and verify approved trade goods using existing asset ledger
-        if: ${{ !cancelled() && inputs.studio_reregister != true }}
+        if: ${{ env.MARE_CARD_ART_FAST != 'true' && (!cancelled() && inputs.studio_reregister != true) }}
         continue-on-error: true
         id: trade_goods
         shell: bash
@@ -1995,7 +2018,7 @@ jobs:
           PY
 
       - name: Check trade goods practice and safe ingredient game bindings
-        if: ${{ !cancelled() && inputs.studio_reregister != true }}
+        if: ${{ env.MARE_CARD_ART_FAST != 'true' && (!cancelled() && inputs.studio_reregister != true) }}
         continue-on-error: true
         shell: bash
         run: |
