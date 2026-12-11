@@ -8,7 +8,7 @@ Studio 를 기다리지 않고 이 컴퓨터(헤드리스 크로미움 + three.j
   compare <전.glb> <후.glb> [-o 출력.png]   같은 각도로 찍어 나란히
     --registration-evidence -o <새 보관 후보.glb> [--game 게임폴더]  선박 제작 후보의 공통 등록 증빙 생성
     --candidate <후보.glb> 세 번 추가: 동일 강화 조합 네 강도 중 최고 수치 후보 선택
-  improve <승인 원본.glb> -o <검증후보.glb> --materials 0:steel [--game 게임폴더] [--size 256] [--rounds 3]
+  improve <승인 원본.glb> -o <검증후보.glb> --materials 0:steel [--game 게임폴더] [--size 256] [--rounds 3] [--smooth 0.15]
                                              12각도 수치 비교로 재가공 후보 선택(등록·시각 승인 아님)
   all <glb> [-o 폴더]                       sheet + far + 애니 GIF + 검사표(glb_tool inspect) 를 한 폴더에
 three.js 는 처음 한 번 npm 으로 캐시 폴더(~/.cache/mare-glb-render)에 받는다(저장소에 안 넣음).
@@ -560,7 +560,7 @@ def write_quality_review(folder, baseline, candidate, source_hash, candidate_has
             "visualQa": "UNVERIFIED", "nativeVisualQa": "UNVERIFIED"}
 
 
-def improve(src, out, game, materials, size=256, rounds=3):
+def improve(src, out, game, materials, size=256, rounds=3, shape=0.0):
     """같은 승인 원본에서 강도만 바꾼 후보를 제한 반복하고 수치 우수본만 보관한다."""
     from PIL import Image
     import glb_tool
@@ -569,7 +569,7 @@ def improve(src, out, game, materials, size=256, rounds=3):
     report_path = Path(str(out) + ".quality.json")
     proof_path = Path(str(out) + ".license.json")
     review_path = Path(str(out) + ".review")
-    if not 1 <= rounds <= 5 or hold not in out.parents or src == out or out.suffix != ".glb" or any(p.exists() for p in (out, report_path, proof_path, review_path)):
+    if not 1 <= rounds <= 5 or not 0 <= shape <= .25 or hold not in out.parents or src == out or out.suffix != ".glb" or any(p.exists() for p in (out, report_path, proof_path, review_path)):
         raise ValueError("새 보관 후보 경로 및 반복 범위 확인")
     raw, original, _ = glb_tool.approved_original(src, game)
     digest = original["sha256"]
@@ -597,9 +597,10 @@ def improve(src, out, game, materials, size=256, rounds=3):
         for step in range(rounds):
             strength = remaining.pop(0)
             candidate = tmp / ("candidate%d.glb" % step)
-            row = {"round": step + 1, "requestedStrength": strength}
+            shape_strength = min(.25, shape * strength / .7)
+            row = {"round": step + 1, "requestedStrength": strength, "requestedShapeStrength": shape_strength}
             try:
-                meta = glb_tool.refine(src, candidate, game, materials, size, passes=1, surface_strength=strength)
+                meta = glb_tool.refine(src, candidate, game, materials, size, passes=1, surface_strength=strength, shape=shape_strength)
                 if meta["originalFiles"][0]["sha256"] != digest or hashlib.sha256(candidate.read_bytes()).hexdigest() != meta["sourceSha256"]:
                     raise ValueError("원본 또는 후보 해시 불일치")
                 # 동일 결과물은 다시 렌더하지 않고 다음 가공 강도로 이동한다.
@@ -703,7 +704,7 @@ def main(argv):
             materials = {int(k): v for k, v in (x.split(":", 1) for x in opt("--materials", "").split(","))}
             if not o:
                 raise ValueError("검증 후보 출력 경로 필요")
-            report = improve(glb, o, opt("--game", "roblox-games/mare-essentia"), materials, int(opt("--size", 256)), int(opt("--rounds", 3)))
+            report = improve(glb, o, opt("--game", "roblox-games/mare-essentia"), materials, int(opt("--size", 256)), int(opt("--rounds", 3)), float(opt("--smooth", 0)))
             print(json.dumps({"decision": report["decision"], "selected": report["selected"], "attempts": len(report["attempts"]), "nativeVisualQa": "UNVERIFIED"}, ensure_ascii=False))
             return 0 if report["selected"] else 1
         except (ValueError, OSError, KeyError, TypeError, IndexError, subprocess.SubprocessError) as exc:

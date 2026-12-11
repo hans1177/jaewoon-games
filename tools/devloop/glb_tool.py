@@ -13,7 +13,8 @@
                                                크기 맞추기·큰 텍스처 줄이기
   mobile <glb> -o <out> [--ratio 0.5]          휴대폰판: 뼈 없는 메쉬의 폴리곤을 점 묶기(격자)로 줄인다
   rename-bones <glb> -o <out> [--to r15|animal]  무료 원본(KayKit·Mixamo·Kenney) 뼈 이름 → 표준 이름(이름만)
-  refine <glb> -o <후보.glb> --game <게임폴더> --materials 0:steel,1:leather [--size 256] [--passes 3] [--smooth 0.15]
+  rig <glb> -o <후보.glb> --game <게임폴더> --skeleton <json>  승인 정적 메시의 범용 관절·스킨 가중치 제작
+  refine <glb> -o <후보.glb> --game <게임폴더> [--materials 0:steel,1:leather] [--size 256] [--passes 3] [--smooth 0.15] [--sculpt <json>] [--subdivide 1|2] [--preserve-textures]
                                                승인 원본의 미완성 재질만 UV·색·노멀·거칠기·금속성 보완, 원본/등록 보호
   budget <폴더|glb ...>                        종류별 폴리곤·텍스처 메모리 합계 vs 예산
   budget --resident <몸체.glb> <착용물.glb ...>  실제 선택한 주민 구성 전체 40000 삼각형 검사(반복 착용은 반복 입력)
@@ -1205,6 +1206,11 @@ SURFACE_PROFILES = {
     "stone": (0.89, 0.0, 0.30, 0.10),
     "fur": (0.87, 0.0, 0.20, 0.07),
     "scale": (0.52, 0.0, 0.23, 0.07),
+    "ceramic": (0.35, 0.0, 0.14, 0.065),
+    "bone": (0.73, 0.0, 0.23, 0.09),
+    "bark": (0.92, 0.0, 0.33, 0.12),
+    "sand": (0.92, 0.0, 0.27, 0.085),
+    "ice": (0.28, 0.0, 0.18, 0.075),
 }
 
 
@@ -1236,6 +1242,1884 @@ def approved_original(src, game):
     raise ValueError("등록된 원본 경로 없음")
 
 
+def rig(src, out, game, skeleton):
+    """승인 정적 원본에 명시 관절 배치를 적용한다. 종별 도형 제작 없이 기존 메시를 스킨으로 변환한다."""
+    raw, original, proof = approved_original(src, game)
+    src, out = Path(src).resolve(), Path(out).resolve()
+    hold = (Path(game).resolve() / "assets/inbox-hold").resolve()
+    sidecar = Path(str(out) + ".license.json")
+    if hold not in out.parents or out == src or out.suffix != ".glb" or out.exists() or sidecar.exists():
+        raise ValueError("새 검증 보관 경로만 허용")
+    g = Glb(raw)
+    j = g.j
+    if (len(raw) < 20 or struct.unpack_from("<II", raw, 4) != (2, len(raw))
+            or len(j.get("buffers", [])) != 1 or j["buffers"][0].get("uri")
+            or j.get("skins") or j.get("animations") or j.get("extensionsUsed")
+            or j.get("extensionsRequired") or j.get("extensions")
+            or any("bufferView" not in im for im in j.get("images", []))):
+        raise ValueError("내장 정적 원본만 지원, 기존 리그·확장 보호")
+    if not isinstance(skeleton, dict):
+        raise ValueError("리그 설정 형식 오류")
+    auto_chain=skeleton.get("autoChain")
+    auto_branches=skeleton.get("autoBranches")
+    if sum((auto_chain is not None,auto_branches is not None,"joints" in skeleton))!=1:
+        raise ValueError("명시 관절·자동 사슬·자동 분기 중 하나만 선택")
+    sc = Scene(g)
+    world = sc.world()
+    nodes = j.get("nodes", [])
+    mesh_nodes = [i for i, n in enumerate(nodes) if "mesh" in n]
+    # 메시별 원본 변환을 유지하고 월드 좌표에서 하나의 골격을 계산한다.
+    # 인스턴스 공유 메시만 가중치 덮어쓰기 방지를 위해 제외한다.
+    mesh_ids=[nodes[i]["mesh"] for i in mesh_nodes]
+    if (not 1<=len(mesh_nodes)<=12 or len(set(mesh_ids))!=len(mesh_ids)
+            or set(mesh_ids)!=set(range(len(j.get("meshes",[]))))
+            or any("skin" in n or n.get("extensions") for n in nodes)):
+        raise ValueError("다중 메시 노드 범위·인스턴스·기존 스킨 보호")
+    ni=mesh_nodes[0]
+    mesh_world={}
+    for i in mesh_nodes:
+        m=world.get(i)
+        if m is None or m.shape!=(4,4) or not np.isfinite(m).all() or not np.allclose(m[3],[0,0,0,1],atol=1e-9,rtol=0):
+            raise ValueError("원본 메시 변환 오류")
+        scales=np.linalg.svd(m[:3,:3],compute_uv=False)
+        if scales[-1]<1e-8 or scales[0]/scales[-1]>1e6 or np.linalg.det(m[:3,:3])<=0:
+            raise ValueError("원본 메시 반전·특이·과도한 스케일 보호")
+        mesh_world[i]=m.copy()
+    normalized=all(np.array_equal(m,np.eye(4)) for m in mesh_world.values())
+    # 다른 장면의 노드를 건드리지 않고 현재 장면에 있는 고유 메시만 처리.
+    if (len(mesh_nodes)>1 or not normalized) and len(j.get("scenes",[]))>1:
+        raise ValueError("다중 장면의 통합 스킨은 명시 제작 필요")
+    prims=[]
+    prim_nodes=[]
+    for i in mesh_nodes:
+        part=j["meshes"][nodes[i]["mesh"]].get("primitives",[])
+        if not part:
+            raise ValueError("빈 메시")
+        prims.extend(part)
+        prim_nodes.extend([i]*len(part))
+    positions = []
+    for p,i in zip(prims,prim_nodes):
+        attrs = p.get("attributes", {})
+        if (p.get("mode", 4) != 4 or p.get("targets") or p.get("extensions")
+                or "POSITION" not in attrs or any(k.startswith(("JOINTS_", "WEIGHTS_")) for k in attrs)
+                or any(j["accessors"][k].get("sparse") for k in attrs.values())):
+            raise ValueError("복합 메시·모프·기존 가중치 보호")
+        pos = g.accessor(attrs["POSITION"])
+        if pos.ndim != 2 or pos.shape[1] != 3 or not len(pos) or not np.isfinite(pos).all():
+            raise ValueError("정점 좌표 오류")
+        wp=(np.c_[pos,np.ones(len(pos))]@mesh_world[i].T)[:,:3]
+        if not np.isfinite(wp).all():
+            raise ValueError("월드 정점 좌표 오류")
+        positions.append(wp)
+    all_pos = np.concatenate(positions)
+    lo, hi = all_pos.min(0), all_pos.max(0)
+    extent = float(np.linalg.norm(hi - lo))
+    auto_info=None
+    virtual_seams=[]
+    if auto_chain is not None:
+        if not isinstance(auto_chain,dict):
+            raise ValueError("자동 사슬 설정 형식 오류")
+        count=auto_chain.get("count",6)
+        direction=auto_chain.get("direction")
+        prefix=auto_chain.get("prefix","Joint")
+        if (type(count) is not int or not 2<=count<=24 or not isinstance(prefix,str)
+                or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,48}",prefix)):
+            raise ValueError("자동 사슬 관절 수·이름 범위 오류")
+        verts, faces0, _=mesh_world_geometry(g,sc)
+        if (not len(faces0) or len(faces0)>40000 or len(verts)>80000 or extent<=1e-9
+                or mesh_faults(verts,faces0).get("pieces")!=1):
+            raise ValueError("자동 사슬은 단일 연결 메시만 지원")
+        triangles=verts[faces0].astype(float)
+        areas=np.linalg.norm(np.cross(triangles[:,1]-triangles[:,0],triangles[:,2]-triangles[:,0]),axis=1)
+        if np.any(areas<=extent**2*1e-12):
+            raise ValueError("퇴화 면의 자동 체형 분석 보류")
+        # 삼각형 면적으로 가중한 표면 공분산: 정점 밀도에 따른 주축 편향 완화.
+        weights0=areas/areas.sum()
+        center=np.sum(triangles.mean(1)*weights0[:,None],axis=0)
+        local=triangles-center
+        centroid=local.mean(1)
+        covariance=(np.einsum("n,nki,nkj->ij",weights0,local,local)
+                    +9*np.einsum("n,ni,nj->ij",weights0,centroid,centroid))/12
+        eigen,basis=np.linalg.eigh(covariance)
+        ratio=float(eigen[-1]/max(eigen[-2],extent**2*1e-12))
+        if ratio<2.5:
+            raise ValueError("주축이 불명확한 체형: 명시 관절 필요")
+        axis=basis[:,-1]
+        if direction is None:
+            if axis[np.argmax(np.abs(axis))]<0:
+                axis=-axis
+        else:
+            hint=np.asarray(direction,float)
+            if hint.shape!=(3,) or not np.isfinite(hint).all() or np.linalg.norm(hint)<1e-8:
+                raise ValueError("자동 사슬 방향 오류")
+            dot=float(axis@hint/np.linalg.norm(hint))
+            if abs(dot)<.7:
+                raise ValueError("지정 방향과 실제 주축 불일치")
+            if dot<0:
+                axis=-axis
+        projection=local@axis
+        low,high=float(projection.min()),float(projection.max())
+        span=high-low
+        centers=[]
+        sections=[]
+        # 단면을 가로지르는 실제 삼각형 변의 교점을 구한다.
+        # 교차 선분 길이로 가중해 불균일한 정점 배치에서도 중심을 추론한다.
+        for frac in np.linspace(.08,.92,count):
+            height=low+frac*span+span*1e-9
+            segments=np.zeros((len(triangles),2,3))
+            hits=np.zeros(len(triangles),dtype=np.int32)
+            for u,v in ((0,1),(1,2),(2,0)):
+                a0,b0=projection[:,u]-height,projection[:,v]-height
+                mask=(a0<0)!=(b0<0)
+                ids0=np.flatnonzero(mask)
+                t=-a0[ids0]/(b0[ids0]-a0[ids0])
+                segments[ids0,hits[ids0]]=triangles[ids0,u]+t[:,None]*(triangles[ids0,v]-triangles[ids0,u])
+                hits[ids0]+=1
+            cut=segments[hits==2]
+            lengths=np.linalg.norm(cut[:,1]-cut[:,0],axis=1)
+            valid=lengths>extent*1e-9
+            cut,lengths=cut[valid],lengths[valid]
+            if len(cut)<3 or lengths.sum()<=extent*1e-6:
+                raise ValueError("자동 관절 단면 교차 표본 부족")
+            # 서로 떨어진 단면 루프를 합쳐 허공에 관절을 놓지 않는다.
+            quant=np.round((cut.reshape(-1,3)-center)/(extent*1e-6)).astype(np.int64)
+            _,ix=np.unique(quant,axis=0,return_inverse=True)
+            ix=ix.reshape(-1,2)
+            links={}
+            for u,v in ix:
+                if u==v:
+                    continue
+                links.setdefault(int(u),set()).add(int(v))
+                links.setdefault(int(v),set()).add(int(u))
+            if len(links)<3:
+                raise ValueError("자동 단면 연결 표본 부족")
+            seen=set(); queue=[next(iter(links))]
+            while queue:
+                u=queue.pop()
+                if u in seen:
+                    continue
+                seen.add(u)
+                queue.extend(links[u]-seen)
+            if len(seen)!=len(links) or any(len(v)!=2 for v in links.values()):
+                raise ValueError("분기·열린 단면 자동 사슬 보류")
+            c=np.average(cut.mean(1),axis=0,weights=lengths)
+            radius=float(np.max(np.linalg.norm(cut.reshape(-1,3)-c,axis=1)))
+            if radius>span*.45:
+                raise ValueError("단면 폭이 너무 넓어 자동 사슬 부적합")
+            centers.append(c)
+            sections.append({"fraction":float(frac),"segments":len(cut),"radius":radius})
+        labels=["Root"]+[f"{prefix}{i:02d}" for i in range(1,count)]
+        rows=[{"name":name,"parent":None if i==0 else labels[i-1],"position":centers[i].tolist()}
+              for i,name in enumerate(labels)]
+        auto_info={"method":"AREA_WEIGHTED_PCA_SECTION_CENTER","axis":axis.tolist(),
+                   "axisVarianceRatio":ratio,"sections":sections,"jointNames":labels}
+    elif auto_branches is not None:
+        # 공용 전신 분기 리그: 표면 연결과 거리장으로 중심과 가지를 추론.
+        # 명시 루트가 있으면 기존 경로를 보존한다. 종족·해부학 의미는 단정하지 않는다.
+        import heapq
+        if not isinstance(auto_branches,dict):
+            raise ValueError("자동 분기 설정 형식 오류")
+        infer_root="rootRelativePosition" not in auto_branches
+        root_hint=None if infer_root else np.asarray(auto_branches["rootRelativePosition"],float)
+        levels=auto_branches.get("levels",8)
+        join_parts=auto_branches.get("joinNearbyParts",infer_root)
+        if type(join_parts) is not bool:
+            raise ValueError("분리 표면 연결 설정 오류")
+        if ((not infer_root and (root_hint.shape!=(3,) or not np.isfinite(root_hint).all()
+                or np.any(root_hint<0) or np.any(root_hint>1)))
+                or type(levels) is not int or not 3<=levels<=16
+                or extent<=1e-9 or len(all_pos)>40000):
+            raise ValueError("자동 분기 루트·거리 단계 범위 오류")
+        verts, faces0, _=mesh_world_geometry(g,sc)
+        if not len(faces0) or len(faces0)>40000:
+            raise ValueError("자동 분기 메시 예산 초과")
+        vertices,weld=np.unique(verts,axis=0,return_inverse=True)
+        tri=weld.reshape(-1)[faces0]
+        edges=np.unique(np.sort(np.concatenate((tri[:,[0,1]],tri[:,[1,2]],tri[:,[2,0]])),axis=1),axis=0)
+        graph=[[] for _ in vertices]
+        max_edge=0.
+        for u,v in edges:
+            if u==v:
+                raise ValueError("자동 분기 원본에 축퇴 변 존재")
+            cost=float(np.linalg.norm(vertices[u]-vertices[v]))
+            max_edge=max(max_edge,cost)
+            graph[u].append((int(v),cost))
+            graph[v].append((int(u),cost))
+        # 실제 정점/삼각형은 변경하지 않고 아주 가까운 분리 표면 사이의
+        # 충분한 접촉 표본만 가상 연결로 사용한다. 모호한 순환은 거부한다.
+        part_ids=np.full(len(vertices),-1,dtype=int)
+        part_sizes=[]
+        for i in range(len(vertices)):
+            if part_ids[i]>=0:
+                continue
+            pid=len(part_sizes)
+            part_ids[i]=pid
+            stack=[i]
+            size0=0
+            while stack:
+                u=stack.pop(); size0+=1
+                for v,_ in graph[u]:
+                    if part_ids[v]<0:
+                        part_ids[v]=pid
+                        stack.append(v)
+            part_sizes.append(size0)
+        if len(part_sizes)>1:
+            if not join_parts or len(part_sizes)>12:
+                raise ValueError("자동 분기 분리 표면 연결 범위 초과")
+            gap=min(extent*.012,max_edge*.35)
+            if gap<=extent*1e-8:
+                raise ValueError("자동 분기 접촉 거리 해상도 부족")
+            cells=np.floor((vertices-lo)/gap).astype(np.int64)
+            buckets={}
+            for i,cell in enumerate(cells):
+                buckets.setdefault(tuple(cell),[]).append(i)
+            contacts={}
+            comparisons=0
+            for i,cell in enumerate(cells):
+                for dx in (-1,0,1):
+                    for dy in (-1,0,1):
+                        for dz in (-1,0,1):
+                            key=(int(cell[0]+dx),int(cell[1]+dy),int(cell[2]+dz))
+                            for k in buckets.get(key,()):
+                                if k<=i or part_ids[k]==part_ids[i]:
+                                    continue
+                                comparisons+=1
+                                if comparisons>250000:
+                                    raise ValueError("자동 분리 표면 접촉 작업량 초과")
+                                d=float(np.linalg.norm(vertices[i]-vertices[k]))
+                                if d>gap:
+                                    continue
+                                a,b=int(part_ids[i]),int(part_ids[k])
+                                u,v=i,k
+                                if a>b:
+                                    a,b=b,a; u,v=v,u
+                                row=contacts.setdefault((a,b),{"left":set(),"right":set(),"best":None})
+                                row["left"].add(u); row["right"].add(v)
+                                if row["best"] is None or (d,u,v)<row["best"]:
+                                    row["best"]=(d,u,v)
+            links=[(a,b,row) for (a,b),row in sorted(contacts.items())
+                   if len(row["left"])>=2 and len(row["right"])>=2]
+            if len(links)!=len(part_sizes)-1:
+                raise ValueError("자동 분리 표면 접합 누락 또는 다중 연결 모호")
+            roots=list(range(len(part_sizes)))
+            def representative(i):
+                while roots[i]!=i:
+                    i=roots[i]
+                return i
+            for a,b,row in links:
+                pa,pb=representative(a),representative(b)
+                if pa==pb:
+                    raise ValueError("자동 분리 표면 연결 순환")
+                roots[pb]=pa
+                d,u,v=row["best"]
+                cost=max(d,extent*1e-8)
+                graph[u].append((v,cost))
+                graph[v].append((u,cost))
+                virtual_seams.append({"a":vertices[u].tolist(),"b":vertices[v].tolist(),
+                                      "gap":d,"partA":a,"partB":b,
+                                      "contactSamples":[len(row["left"]),len(row["right"])]})
+            if len({representative(i) for i in range(len(part_sizes))})!=1:
+                raise ValueError("자동 분리 표면 연결 불완전")
+        def distances_from(seed):
+            distance=np.full(len(vertices),np.inf)
+            distance[seed]=0.
+            queue=[(0.,seed)]
+            while queue:
+                d,u=heapq.heappop(queue)
+                if d>distance[u]:
+                    continue
+                for v,cost in graph[u]:
+                    nd=d+cost
+                    if nd<distance[v]:
+                        distance[v]=nd
+                        heapq.heappush(queue,(nd,v))
+            if not np.isfinite(distance).all():
+                raise ValueError("자동 분기는 단일 연결 메시만 지원")
+            return distance
+        def component_tree(distance, steps):
+            far=float(distance.max())
+            width=max(far/steps,max_edge*1.05)
+            if far/width<2:
+                raise ValueError("자동 분기 표면 표본 부족: 정밀한 메시 필요")
+            bands=np.floor(distance/width).astype(int)
+            labels=np.full(len(vertices),-1,dtype=np.int64)
+            components=[]
+            for band in range(int(bands.max())+1):
+                for u in np.flatnonzero(bands==band):
+                    if labels[u]>=0:
+                        continue
+                    cid=len(components)
+                    stack=[int(u)]
+                    labels[u]=cid
+                    members=[]
+                    while stack:
+                        v=stack.pop()
+                        members.append(v)
+                        for w,_ in graph[v]:
+                            if bands[w]==band and labels[w]<0:
+                                labels[w]=cid
+                                stack.append(w)
+                    parents0={int(labels[w]) for v in members for w,_ in graph[v] if bands[w]<band}
+                    if (cid==0 and parents0) or (cid>0 and (len(parents0)!=1 or min(parents0)<0)):
+                        raise ValueError("자동 분기 병합·순환·불명확한 부모: 명시 관절 필요")
+                    parent=-1 if cid==0 else next(iter(parents0))
+                    if infer_root:
+                        weight=vertex_area[members]
+                        if not np.any(weight>0):
+                            raise ValueError("자동 전신 단면 면적 부족")
+                        position=np.average(vertices[members],axis=0,weights=weight).tolist()
+                    else:
+                        position=vertices[members].mean(0).tolist()
+                    components.append({"band":band,"members":members,"parent":parent,"position":position})
+                    if len(components)>50:
+                        raise ValueError("자동 분기 최대 관절 수 초과")
+            child_counts=np.zeros(len(components),dtype=int)
+            for i,c0 in enumerate(components):
+                if c0["parent"]>=0:
+                    child_counts[c0["parent"]]+=1
+                    if np.linalg.norm(np.asarray(c0["position"])-components[c0["parent"]]["position"])<extent*1e-6:
+                        raise ValueError("자동 분기 길이 없는 관절")
+            if len(components)<3 or not np.any(child_counts>1):
+                raise ValueError("분기 없는 표면은 자동 사슬 또는 명시 관절 사용")
+            return components,child_counts,width
+        if infer_root:
+            # 면적 가중 중심과 최대 4개 표면 거리 극점을 사용한다.
+            # 중앙 후보를 제한 탐색하고 순환/병합은 기존 규칙으로 거부한다.
+            triangles=vertices[tri]
+            area=np.linalg.norm(np.cross(triangles[:,1]-triangles[:,0],triangles[:,2]-triangles[:,0]),axis=1)*.5
+            if not np.isfinite(area).all() or np.any(area<=extent**2*1e-12):
+                raise ValueError("자동 전신 퇴화 삼각형")
+            vertex_area=np.zeros(len(vertices))
+            np.add.at(vertex_area,tri.reshape(-1),np.repeat(area/3,3))
+            center=np.average(vertices,axis=0,weights=vertex_area)
+            center_seed=int(np.argmin(np.linalg.norm(vertices-center,axis=1)))
+            nearest=distances_from(center_seed)
+            extremes=[]
+            landmark_dist=[]
+            for _ in range(4):
+                landmark=int(np.argmax(nearest))
+                if landmark in extremes or landmark==center_seed:
+                    break
+                extremes.append(landmark)
+                d0=distances_from(landmark)
+                landmark_dist.append(d0)
+                nearest=np.minimum(nearest,d0)
+            if len(landmark_dist)<2:
+                raise ValueError("자동 전신 중심 추론 표본 부족")
+            eccentricity=np.max(np.asarray(landmark_dist),axis=0)
+            radius=max(float(eccentricity.min()),extent*1e-8)
+            rank=eccentricity/radius+.25*np.linalg.norm(vertices-center,axis=1)/extent
+            seeds=[int(np.argmin(rank)),center_seed]
+            # 넓은 몸통에서 약간 다른 표면 위치도 시도하되 작업량은 고정한다.
+            for axis in range(3):
+                for sign in (-1,1):
+                    hint=center.copy()
+                    hint[axis]+=sign*.10*(hi[axis]-lo[axis])
+                    seeds.append(int(np.argmin(np.linalg.norm(vertices-hint,axis=1))))
+            seeds=list(dict.fromkeys(seeds))[:8]
+            options=[]
+            for candidate in seeds:
+                d0=distances_from(candidate)
+                for steps in dict.fromkeys((levels,max(3,levels-2))):
+                    try:
+                        parts,counts,band_width=component_tree(d0,steps)
+                    except ValueError:
+                        continue
+                    # 미세한 끝 조각으로 가지 수를 부풀리지 않는다.
+                    leaves=np.flatnonzero(counts==0)
+                    substantial=0
+                    for leaf in leaves:
+                        length=0.; cursor=int(leaf)
+                        while parts[cursor]["parent"]>=0:
+                            parent=parts[cursor]["parent"]
+                            length+=float(np.linalg.norm(np.asarray(parts[cursor]["position"])-parts[parent]["position"]))
+                            if counts[parent]>1:
+                                break
+                            cursor=parent
+                        substantial+=int(length>=extent*.10)
+                    if substantial<2:
+                        continue
+                    score=float(rank[candidate])+.08*(len(leaves)-substantial)+.04*abs(steps-levels)
+                    options.append((score,candidate,steps,parts,counts,band_width))
+            if not options:
+                raise ValueError("자동 전신 중심·분기 추론 불명확: 명시 관절 필요")
+            options.sort(key=lambda x:(x[0],x[1],x[2]))
+            _,seed,selected_levels,components,child_counts,width=options[0]
+            root_evidence={"method":"AREA_CENTROID_GEODESIC_LANDMARK_CORE",
+                           "landmarkVertices":extremes,"candidateSeeds":len(seeds),
+                           "validCandidates":len(options),"selectedLevels":selected_levels,
+                           "estimatedEccentricity":float(eccentricity[seed]),"surfaceCentroid":center.tolist()}
+        else:
+            root_pos=lo+root_hint*(hi-lo)
+            seed=int(np.argmin(np.linalg.norm(vertices-root_pos,axis=1)))
+            components,child_counts,width=component_tree(distances_from(seed),levels)
+            root_evidence={"method":"EXPLICIT_RELATIVE_POSITION"}
+        labels0=["Root"]+[f"Branch{i:02d}" for i in range(1,len(components))]
+        rows=[{"name":labels0[i],"parent":None if c0["parent"]<0 else labels0[c0["parent"]],
+               "position":c0["position"]} for i,c0 in enumerate(components)]
+        # 끝점까지 이어지는 실제 가지를 구조적으로 분류한다. 방향·길이 및
+        # 분기 기점은 기록하되 머리/발/날개 등 의미를 검증 없이 확정하지 않는다.
+        appendages=[]
+        for leaf in np.flatnonzero(child_counts==0):
+            chain=[int(leaf)]
+            length=0.
+            cursor=int(leaf)
+            while components[cursor]["parent"]>=0:
+                parent=components[cursor]["parent"]
+                length+=float(np.linalg.norm(np.asarray(components[cursor]["position"])-components[parent]["position"]))
+                if child_counts[parent]>1:
+                    break
+                chain.append(parent)
+                cursor=parent
+            origin=components[cursor]["parent"]
+            origin=0 if origin<0 else origin
+            delta=np.asarray(components[leaf]["position"])-components[origin]["position"]
+            norm=float(np.linalg.norm(delta))
+            appendages.append({"tip":labels0[leaf],"attachment":labels0[origin],
+                               "joints":[labels0[i] for i in reversed(chain) if i!=origin],
+                               "relativeLength":length/extent,
+                               "direction":(delta/max(norm,1e-12)).tolist(),
+                               "role":"UNCLASSIFIED"})
+        # 각 가지의 실제 표면 단면 두께, 폭, 점감 및 사슬 굽힘을 추론한다.
+        # 외형만으로 날개/꼬리/촉수의 생물학적 의미를 확정하지 않는다.
+        for row in appendages:
+            chain_ids=[labels0.index(name) for name in row["joints"]]
+            origin=labels0.index(row["attachment"])
+            chain_points=np.asarray([components[i]["position"] for i in [origin]+chain_ids])
+            lengths=np.linalg.norm(np.diff(chain_points,axis=0),axis=1)
+            total=float(lengths.sum())
+            sections0=[]
+            for k,ci in enumerate(chain_ids):
+                direction=chain_points[k+1]-chain_points[k]
+                direction=direction/max(float(np.linalg.norm(direction)),1e-12)
+                members=vertices[components[ci]["members"]]
+                if len(members)<6:
+                    continue
+                local=members-members.mean(0)
+                cross=local-np.outer(local@direction,direction)
+                eigen=np.maximum(np.linalg.eigvalsh(cross.T@cross/len(cross)),0)
+                broad=float(np.sqrt(eigen[-1]))
+                thin=float(np.sqrt(eigen[-2]))
+                if broad<=extent*1e-6:
+                    continue
+                sections0.append((broad,thin))
+            shape0={"sectionSamples":len(sections0),"shape":"UNKNOWN",
+                    "straightness":float(np.linalg.norm(chain_points[-1]-chain_points[0])/max(total,1e-12))}
+            if len(sections0)>=2 and total>extent*.08:
+                widths=np.asarray([w for w,_ in sections0])
+                thickness=np.asarray([t for _,t in sections0])
+                flatness=float(np.median(thickness/widths))
+                slenderness=total/max(2*float(np.median(widths)),extent*1e-8)
+                taper=float(widths[-1]/widths[0])
+                shape0.update({"sectionFlatness":flatness,"slenderness":slenderness,"tipToBaseWidth":taper})
+                if flatness<=.28 and slenderness<=5:
+                    shape0["shape"]="FLAT_BROAD"
+                elif slenderness>=4 and taper<=.8:
+                    shape0["shape"]="SLENDER_TAPERED"
+                elif slenderness>=4:
+                    shape0["shape"]="SLENDER_CHAIN"
+            row["shapeEvidence"]=shape0
+        # glTF Y-up 기준에서 수평 대칭면을 실제 표면으로 검증한다.
+        # 대칭만으로 앞/뒤 또는 생물의 진짜 해부학을 단정하지 않는다.
+        # 정점 표본은 최대 512개, 최근접 계산은 16개씩 제한한다.
+        anatomy={"method":"SURFACE_REFLECTION_AND_BRANCH_ROLE_CANDIDATES",
+                 "upAxis":"Y","symmetryPlane":None,"pairs":[],"bodyPlan":"UNKNOWN",
+                 "semanticVerified":False,"frontBackKnown":False}
+        skeleton_points=np.asarray([part["position"] for part in components])
+        center0=(lo+hi)*.5
+        sample_ids=np.unique(np.linspace(0,len(vertices)-1,min(512,len(vertices)),dtype=int))
+        sample=vertices[sample_ids]
+        symmetry=[]
+        for axis in (0,2):
+            if hi[axis]-lo[axis]<extent*.12:
+                continue
+            reflected=sample.copy()
+            reflected[:,axis]=2*center0[axis]-reflected[:,axis]
+            errors=[]
+            for start in range(0,len(reflected),16):
+                delta=reflected[start:start+16,None,:]-vertices[None,:,:]
+                errors.extend(np.sqrt(np.min(np.einsum("nki,nki->nk",delta,delta),axis=1))/extent)
+            mean=float(np.mean(errors))
+            p90=float(np.quantile(errors,.9))
+            if mean<=.025 and p90<=.05:
+                symmetry.append((mean+p90,axis,mean,p90))
+        symmetry.sort()
+        if symmetry and (len(symmetry)==1 or symmetry[1][0]-symmetry[0][0]>.015):
+            _,axis,mean,p90=symmetry[0]
+            longitudinal=2 if axis==0 else 0
+            anatomy["symmetryPlane"]={"normalAxis":"XYZ"[axis],"offset":float(center0[axis]),
+                                      "meanError":mean,"p90Error":p90,"samples":len(sample)}
+            for row in appendages:
+                tip=skeleton_points[labels0.index(row["tip"])]
+                side=float((tip[axis]-center0[axis])/extent)
+                row["side"]="POSITIVE" if side>.06 else "NEGATIVE" if side<-.06 else "MIDLINE"
+                row["candidateRole"]="UNKNOWN"
+            candidate_pairs={}
+            for i,row in enumerate(appendages):
+                if row["side"]=="MIDLINE" or row["relativeLength"]<.08:
+                    continue
+                tip=skeleton_points[labels0.index(row["tip"])].copy()
+                base=skeleton_points[labels0.index(row["attachment"])].copy()
+                tip[axis]=2*center0[axis]-tip[axis]
+                base[axis]=2*center0[axis]-base[axis]
+                candidates=[]
+                for k,other in enumerate(appendages):
+                    if other["side"] in (row["side"],"MIDLINE") or other["relativeLength"]<.08:
+                        continue
+                    ratio=row["relativeLength"]/other["relativeLength"]
+                    tip_error=float(np.linalg.norm(tip-skeleton_points[labels0.index(other["tip"])])/extent)
+                    base_error=float(np.linalg.norm(base-skeleton_points[labels0.index(other["attachment"])])/extent)
+                    if .55<=ratio<=1.8 and tip_error<=.13 and base_error<=.13:
+                        score=tip_error+.5*base_error+.05*abs(math.log(ratio))
+                        candidates.append((score,k,tip_error,base_error))
+                candidates.sort()
+                if candidates and (len(candidates)==1 or candidates[1][0]-candidates[0][0]>.035):
+                    candidate_pairs[i]=candidates[0]
+            for i,(score,k,tip_error,base_error) in sorted(candidate_pairs.items()):
+                if k<=i or k not in candidate_pairs or candidate_pairs[k][1]!=i:
+                    continue
+                rows0=[appendages[i],appendages[k]]
+                tips=skeleton_points[[labels0.index(row["tip"]) for row in rows0]]
+                bases=skeleton_points[[labels0.index(row["attachment"]) for row in rows0]]
+                direction=(tips-bases)/extent
+                downward=bool(np.all(direction[:,1]<-.10) and
+                              np.all(tips[:,1]<lo[1]+.30*(hi[1]-lo[1])))
+                lateral=bool(np.all(np.abs(direction[:,axis])>.12) and
+                             np.all(np.abs(direction[:,axis])>np.abs(direction[:,1])))
+                role="LOWER_LIMB_CANDIDATE" if downward else "LATERAL_LIMB_CANDIDATE" if lateral else "PAIRED_APPENDAGE"
+                for row in rows0:
+                    row["candidateRole"]=role
+                anatomy["pairs"].append({"tips":[row["tip"] for row in rows0],"role":role,
+                                         "tipReflectionError":tip_error,"attachmentReflectionError":base_error,
+                                         "longitudinalAttachment":float(bases[:,longitudinal].mean())})
+            lower=[pair for pair in anatomy["pairs"] if pair["role"]=="LOWER_LIMB_CANDIDATE"]
+            lateral=[pair for pair in anatomy["pairs"] if pair["role"]=="LATERAL_LIMB_CANDIDATE"]
+            if len(lower)==1 and len(lateral)==1:
+                anatomy["bodyPlan"]="BIPED_LIKE_CANDIDATE"
+            elif len(lower)>=2:
+                span=max(pair["longitudinalAttachment"] for pair in lower)-min(pair["longitudinalAttachment"] for pair in lower)
+                if span>extent*.12:
+                    anatomy["bodyPlan"]="QUADRUPED_LIKE_CANDIDATE" if len(lower)==2 else "MULTILEGGED_LIKE_CANDIDATE"
+            for row in appendages:
+                if row["side"]!="MIDLINE" or row["relativeLength"]<.08:
+                    continue
+                tip=skeleton_points[labels0.index(row["tip"])]
+                base=skeleton_points[labels0.index(row["attachment"])]
+                delta=(tip-base)/extent
+                if (anatomy["bodyPlan"]=="BIPED_LIKE_CANDIDATE" and delta[1]>.10
+                        and tip[1]>lo[1]+.75*(hi[1]-lo[1])):
+                    row["candidateRole"]="HEAD_REGION_CANDIDATE"
+                elif abs(delta[longitudinal])>.12 and abs(delta[longitudinal])>abs(delta[1]):
+                    row["candidateRole"]="AXIAL_EXTENSION_CANDIDATE"
+        for row in appendages:
+            row.setdefault("side","UNKNOWN")
+            row.setdefault("candidateRole","UNKNOWN")
+            shape0=row["shapeEvidence"]["shape"]
+            role=row["candidateRole"]
+            if role=="LATERAL_LIMB_CANDIDATE" and shape0=="FLAT_BROAD":
+                row["candidateRole"]="WING_LIKE_CANDIDATE"
+            elif role=="AXIAL_EXTENSION_CANDIDATE" and shape0 in ("SLENDER_TAPERED","SLENDER_CHAIN"):
+                row["candidateRole"]="TAIL_LIKE_CANDIDATE"
+            elif role in ("UNKNOWN","PAIRED_APPENDAGE") and shape0=="SLENDER_TAPERED" and len(row["joints"])>=3:
+                row["candidateRole"]="TENTACLE_LIKE_CANDIDATE"
+        for pair in anatomy["pairs"]:
+            roles={row["candidateRole"] for row in appendages if row["tip"] in pair["tips"]}
+            if roles=={"WING_LIKE_CANDIDATE"}:
+                pair["role"]="WING_LIKE_CANDIDATE"
+        auto_info={"method":"GEODESIC_BAND_COMPONENT_TREE","rootSeed":seed,
+                   "rootInference":root_evidence,"appendages":appendages,"semanticRecognition":False,
+                   "anatomyCandidates":anatomy,
+                   "surfaceParts":len(part_sizes),"virtualSeams":virtual_seams,
+                   "bandWidth":width,"jointNames":labels0,"branchJoints":int((child_counts>1).sum()),
+                   "sections":[{"band":c0["band"],"samples":len(c0["members"]),"parent":c0["parent"]}
+                               for c0 in components]}
+    else:
+        rows=skeleton.get("joints")
+    if not isinstance(rows, list) or not 2 <= len(rows) <= 50:
+        raise ValueError("관절 2~50개 필요")
+    names, points, parents = [], [], []
+    for i, row in enumerate(rows):
+        name, parent = row.get("name"), row.get("parent")
+        if ("position" in row) == ("relativePosition" in row):
+            raise ValueError("관절 절대 위치 또는 외형 비율 위치 중 하나 필요")
+        point = np.asarray(row.get("position", row.get("relativePosition")), dtype=np.float64)
+        if "relativePosition" in row and (np.any(point < 0) or np.any(point > 1)):
+            raise ValueError("외형 비율 위치는 0~1")
+        if (not isinstance(name, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", name)
+                or name in names or point.shape != (3,) or not np.isfinite(point).all()
+                or (i == 0 and (name != "Root" or parent is not None))
+                or (i > 0 and parent not in names)):
+            raise ValueError("관절 이름·부모·메시 로컬 위치 오류")
+        names.append(name)
+        points.append(point)
+        parents.append(-1 if i == 0 else names.index(parent))
+    points = np.asarray(points)
+    # 선택형 외형 맞춤: 의미/부모는 명시된 공용 리그 템플릿을 따르고,
+    # 실제 메시의 지정 단면에서 중심을 추론한다. 종족을 이름으로 추측하지 않는다.
+    fitted = []
+    unique_pos = np.unique(all_pos, axis=0)
+    for i, row in enumerate(rows):
+        if "relativePosition" in row:
+            points[i] = lo + points[i] * (hi - lo)
+        fit = row.get("fit")
+        if fit is not None:
+            if "relativePosition" not in row or not isinstance(fit, dict):
+                raise ValueError("외형 맞춤은 상대 위치 관절에만 지원")
+            axis = fit.get("axis")
+            band = float(fit.get("band", .08))
+            radius = float(fit.get("radius", .20))
+            if axis not in ("X", "Y", "Z") or not .01 <= band <= .25 or not .03 <= radius <= .5:
+                raise ValueError("외형 단면 맞춤 범위 오류")
+            ax = "XYZ".index(axis)
+            other = [k for k in range(3) if k != ax]
+            base = points[i].copy()
+            delta = unique_pos - base
+            region = unique_pos[(np.abs(delta[:, ax]) <= band * max(hi[ax]-lo[ax], extent * .01))
+                                & (np.linalg.norm(delta[:, other], axis=1) <= radius * extent)]
+            if len(region) < 4:
+                raise ValueError("관절 주변 단면 표본 부족: 임의 위치 생성 안 함")
+            center = np.median(region[:, other], axis=0)
+            points[i, other] = center
+            fitted.append({"joint": names[i], "axis": axis, "samples": len(region),
+                           "offset": float(np.linalg.norm(points[i]-base))})
+    if extent <= 1e-9 or np.any(points < lo - extent * .1) or np.any(points > hi + extent * .1):
+        raise ValueError("관절 위치가 원본 외형 범위를 벗어남")
+    for i, parent in enumerate(parents):
+        if parent >= 0 and np.linalg.norm(points[i] - points[parent]) < extent * 1e-6:
+            raise ValueError("길이 없는 관절 연결")
+    before, faces, _ = mesh_world_geometry(g, sc)
+    if not len(faces):
+        raise ValueError("삼각형 없음")
+    before_bin = g.bin
+    joint_start = len(nodes)
+    for i, name in enumerate(names):
+        parent = parents[i]
+        translation = points[i] if parent < 0 else points[i] - points[parent]
+        node = {"name": name, "translation": translation.tolist()}
+        children = [joint_start + k for k, p in enumerate(parents) if p == i]
+        if children:
+            node["children"] = children
+        nodes.append(node)
+    if len(mesh_nodes)==1 and normalized:
+        nodes[ni].setdefault("children", []).append(joint_start)
+    else:
+        # 공용 뼈대를 장면 루트로 배치해 각 메시 노드와 분리한다.
+        # 기존 메시/부모 계층과 원본 접근자는 변경하지 않는다.
+        if j.get("scenes"):
+            j["scenes"][j.get("scene",0)].setdefault("nodes",[]).append(joint_start)
+        # 장면이 없는 입력에서는 Scene이 부모 없는 골격 루트를 자동 포함한다.
+    inverse = np.tile(np.eye(4), (len(names), 1, 1))
+    inverse[:, :3, 3] = -points
+    # 각 메시의 로컬 정점을 공용 골격의 기본 자세에 연결한다.
+    # IBM = inverse(JointWorldRest) @ MeshWorldRest. 동일 변환은 스킨을 공유.
+    j["skins"]=[]
+    skin_by_transform={}
+    for i in mesh_nodes:
+        m=mesh_world[i]
+        key=tuple(m.reshape(-1))
+        if key not in skin_by_transform:
+            matrices=inverse@m
+            ib=g.add_accessor(matrices.transpose(0,2,1).reshape(-1,16),5126,"MAT4")
+            skin_by_transform[key]=len(j["skins"])
+            j["skins"].append({"name":"VibeArticulatedRig","joints":list(range(joint_start,joint_start+len(names))),
+                               "skeleton":joint_start,"inverseBindMatrices":ib})
+        nodes[i]["skin"]=skin_by_transform[key]
+    # 선택형 표면 거리 리깅: 실제 삼각형 연결을 따라 관절 영향이 전달된다.
+    # 떨어진 부품이 공간상 가까워도 연결되지 않은 면으로 영향이 새지 않는다.
+    weight_mode = skeleton.get("weightMode", "surface" if auto_branches is not None else "distance")
+    if weight_mode not in ("distance", "surface"):
+        raise ValueError("지원하지 않는 스킨 가중치 방식")
+    surface_distances = None
+    surface_info = None
+    if weight_mode == "surface":
+        import heapq
+        if len(all_pos) > 40000 or len(faces) > 40000:
+            raise ValueError("표면 거리 리깅 작업량 초과")
+        vertices, weld = np.unique(all_pos, axis=0, return_inverse=True)
+        weld = weld.reshape(-1)
+        triangles, offset = [], 0
+        for p, pos in zip(prims, positions):
+            ix = g.accessor(p["indices"]).astype(np.int64) if "indices" in p else np.arange(len(pos))
+            if not len(ix) or len(ix)%3 or ix.min()<0 or ix.max()>=len(pos):
+                raise ValueError("표면 거리 삼각형 인덱스 오류")
+            triangles.append(weld[offset+ix.reshape(-1,3)])
+            offset += len(pos)
+        tri = np.concatenate(triangles)
+        edges = np.unique(np.sort(np.concatenate((tri[:,[0,1]],tri[:,[1,2]],tri[:,[2,0]])),axis=1),axis=0)
+        graph = [[] for _ in vertices]
+        for u,v in edges:
+            if u==v:
+                continue
+            cost=float(np.linalg.norm(vertices[u]-vertices[v]))
+            graph[u].append((int(v),cost))
+            graph[v].append((int(u),cost))
+        # 검증된 근접 접합만 같은 스킨 거리장에 전달한다. 원본 면/정점은 불변.
+        if virtual_seams:
+            vertex_lookup={tuple(v):i for i,v in enumerate(vertices)}
+            for seam in virtual_seams:
+                u=vertex_lookup.get(tuple(seam["a"])); v=vertex_lookup.get(tuple(seam["b"]))
+                if u is None or v is None:
+                    raise ValueError("자동 분리 표면 접합 좌표 불일치")
+                cost=max(float(seam["gap"]),extent*1e-8)
+                graph[u].append((v,cost)); graph[v].append((u,cost))
+        # 관절마다 가장 가까운 표면 정점을 시작점으로 지정하고 최단 표면 거리를 계산.
+        # UV/재질 이음의 동일 좌표는 같은 정점으로 취급해 가중치 불연속을 방지한다.
+        distances=np.full((len(vertices),len(names)),np.inf)
+        seeds=[]
+        for i,point in enumerate(points):
+            direct=np.linalg.norm(vertices-point,axis=1)
+            seed=int(np.argmin(direct))
+            seeds.append(seed)
+            dist=distances[:,i]
+            dist[seed]=direct[seed]
+            queue=[(float(dist[seed]),seed)]
+            while queue:
+                d,u=heapq.heappop(queue)
+                if d>dist[u]:
+                    continue
+                for v,cost in graph[u]:
+                    nd=d+cost
+                    if nd<dist[v]:
+                        dist[v]=nd
+                        heapq.heappush(queue,(nd,v))
+        if not np.isfinite(distances).any(axis=1).all():
+            raise ValueError("관절 시작점이 없는 분리 메시: 관절 배치 필요")
+        surface_distances=distances[weld]
+        surface_info={"surfaceVertices":len(vertices),"surfaceEdges":len(edges),
+                      "jointSeedVertices":seeds,"unreachableJointVertexPairs":int(np.isinf(distances).sum()),
+                      "exactPositionWeld":True,"virtualSeamCount":len(virtual_seams)}
+    influences = np.zeros(len(names), dtype=np.int64)
+    multi = 0
+    vertex_offset=0
+    for p, pos in zip(prims, positions):
+        # 연속 거리장 기반 상위 4개 관절 가중치. 메시/UV/재질의 원본 접근자는 그대로 유지.
+        # 종별 의미와 접지는 명시 관절 위치 및 후속 실제 동작 검사에서 확인한다.
+        # 최대 50개 관절이므로 8비트 인덱스가 손실 없이 충분하다.
+        ids = np.zeros((len(pos), 4), dtype=np.uint8)
+        weights = np.zeros((len(pos), 4), dtype=np.float64)
+        k = min(4, len(names))
+        for start in range(0, len(pos), 8192):
+            stop = min(start + 8192, len(pos))
+            if surface_distances is None:
+                dist = np.linalg.norm(pos[start:stop, None, :] - points[None, :, :], axis=2)
+            else:
+                dist = surface_distances[vertex_offset+start:vertex_offset+stop]
+            order = np.argsort(dist, axis=1, kind="stable")[:, :k]
+            near = np.take_along_axis(dist, order, axis=1)
+            w = 1.0 / np.maximum(near, extent * .015) ** 4
+            w /= w.sum(axis=1, keepdims=True)
+            w[w < .005] = 0
+            w /= w.sum(axis=1, keepdims=True)
+            ids[start:stop, :k], weights[start:stop, :k] = order, w
+        if not np.isfinite(weights).all() or not np.allclose(weights.sum(axis=1), 1.0, atol=1e-6):
+            raise ValueError("가중치 정규화 실패")
+        vertex_offset += len(pos)
+        active = weights > .005
+        multi += int((active.sum(axis=1) > 1).sum())
+        np.add.at(influences, ids[active], 1)
+        p["attributes"]["JOINTS_0"] = g.add_accessor(ids, 5121, "VEC4", 34962)
+        p["attributes"]["WEIGHTS_0"] = g.add_accessor(weights, 5126, "VEC4", 34962)
+    if np.count_nonzero(influences) < 2 or (not multi and weight_mode != "surface"):
+        raise ValueError("다관절 변형에 필요한 가중치 부족")
+    # 범용 모션 제작: 명시된 관절 축·각도·타이밍에서 실제 회전 키프레임 생성.
+    # 게임 이동, 피해, 루트 이동 권한은 생성하지 않는다.
+    specs = skeleton.get("motions", [])
+    if not isinstance(specs, list) or len(specs) > 24:
+        raise ValueError("모션 24개 이하 필요")
+    if specs and len(all_pos) * len(specs) > 750_000:
+        raise ValueError("모션 변형 검사 작업량 초과: 원본 경량화 필요")
+    motion_evidence, clip_names = [], set()
+    authored = {}
+    motion_originals = {}
+    for clip in specs:
+        name = clip.get("name")
+        sequence = clip.get("sequence")
+        retarget = clip.get("retarget")
+        transferred = []
+        transfer_info = None
+        segments = []
+        duration = float(clip.get("duration", 0))
+        tracks = clip.get("tracks", {})
+        generators = clip.get("generators", [])
+        if not isinstance(tracks, dict) or not isinstance(generators, list) or len(generators) > 12:
+            raise ValueError("동작 생성 그룹 범위 오류")
+        tracks = dict(tracks)
+        generated = {}
+        for group in generators:
+            if not isinstance(group, dict):
+                raise ValueError("동작 생성 그룹 형식 오류")
+            chain = group.get("joints")
+            axis = np.asarray(group.get("axis"), dtype=float)
+            mode = group.get("mode", "wave")
+            amplitude = float(group.get("amplitudeDegrees", 25))
+            bias = float(group.get("biasDegrees", 0))
+            phase = float(group.get("phaseCycles", 0))
+            step = float(group.get("phaseStepCycles", .125))
+            cycles = float(group.get("cycles", 1))
+            taper = float(group.get("taper", 0))
+            limit = float(group.get("limitDegrees", 90))
+            if (not isinstance(chain, list) or not 1 <= len(chain) <= 49 or len(set(chain)) != len(chain)
+                    or any(n not in names or n == "Root" or n in tracks or n in generated for n in chain)
+                    or axis.shape != (3,) or not np.isfinite(axis).all() or np.linalg.norm(axis) < 1e-8
+                    or mode not in ("wave", "pulse")
+                    or not all(math.isfinite(x) for x in (amplitude,bias,phase,step,cycles,taper,limit))
+                    or not 0 < amplitude <= 170 or not 0 < limit <= 170 or abs(bias)+amplitude > limit
+                    or not -4 <= phase <= 4 or not -.5 <= step <= .5 or not .25 <= cycles <= 4 or not 0 <= taper <= .95
+                    or (clip.get("loop") is True and mode == "wave" and cycles != round(cycles))):
+                raise ValueError("동작 생성 관절·진폭·위상·제한 오류")
+            for i, joint in enumerate(chain):
+                local_amp = amplitude * (1-taper*i/max(1,len(chain)-1))
+                generated[joint] = {"axis":axis.tolist(),"mode":mode,"amplitude":local_amp,"bias":bias,
+                                    "phase":phase+i*step,"cycles":cycles,"limitDegrees":limit}
+        if retarget is not None:
+            # 기존 승인 GLB의 관절 회전만 가져온다. 원본 메시/루트 이동/
+            # 게임 이동 권한을 복사하지 않고 명시 대응표로 새 관절에 적용한다.
+            if (not isinstance(retarget,dict) or tracks or generated or sequence is not None
+                    or "duration" in clip):
+                raise ValueError("모션 재사용은 원본·대응 관절·속도만 지정")
+            source=retarget.get("source")
+            source_clip=retarget.get("clip")
+            mapping=retarget.get("mapping")
+            automatic=retarget.get("autoMap",mapping is None)
+            if type(automatic) is not bool or (automatic and mapping is not None):
+                raise ValueError("자동 대응과 수동 대응표 동시 지정 금지")
+            speed=float(retarget.get("speed",1.))
+            if (not isinstance(source,str) or not source or not isinstance(source_clip,str)
+                    or (not automatic and (not isinstance(mapping,dict) or not 1<=len(mapping)<=49
+                        or set(mapping)-set(names) or "Root" in mapping))
+                    or not math.isfinite(speed) or not .5<=speed<=2):
+                raise ValueError("재사용 원본·대응 관절·속도 범위 오류")
+            source_path=Path(source)
+            if not source_path.is_absolute():
+                source_path=Path(__file__).resolve().parents[2]/source_path
+            donor_raw,donor_original,donor_proof=approved_original(source_path,game)
+            donor=Glb(donor_raw)
+            dj=donor.j
+            if (len(donor_raw)<20 or struct.unpack_from("<II",donor_raw,4)!=(2,len(donor_raw))
+                    or len(dj.get("buffers",[]))!=1 or dj["buffers"][0].get("uri")
+                    or dj.get("extensionsUsed") or dj.get("extensionsRequired") or dj.get("extensions")
+                    or not 1<=len(dj.get("skins",[]))<=12 or len(dj.get("nodes",[]))>512):
+                raise ValueError("내장 공용 골격 원본만 모션 재사용 지원")
+            donor_nodes=dj.get("nodes",[])
+            joint_ids=dj["skins"][0]["joints"]
+            if any(s.get("joints")!=joint_ids or s.get("skeleton")!=dj["skins"][0].get("skeleton") for s in dj["skins"]):
+                raise ValueError("서로 다른 원본 골격의 혼합 모션 재사용 보류")
+            by_name={}
+            for ji in joint_ids:
+                label=donor_nodes[ji].get("name")
+                if not isinstance(label,str) or label in by_name:
+                    raise ValueError("원본 관절 이름 중복 또는 누락")
+                by_name[label]=ji
+            matching=[a0 for a0 in dj.get("animations",[]) if a0.get("name")==source_clip]
+            if len(matching)!=1:
+                raise ValueError("원본 동작 이름 누락 또는 중복")
+            da=matching[0]
+            automatic_evidence=None
+            if automatic:
+                # 이름에 의존하지 않는 자동 대응: 관절 트리 또는 축약된 가지
+                # 구조, 실제 뼈 방향, 상대 길이를 함께 비교한다.
+                if not 2<=len(joint_ids)<=50 or len(set(joint_ids))!=len(joint_ids):
+                    raise ValueError("자동 대응 원본 관절 수 또는 중복 오류")
+                joint_set=set(joint_ids)
+                source_parent={}
+                for i,node in enumerate(donor_nodes):
+                    for child in node.get("children",[]):
+                        if child in joint_set:
+                            if child in source_parent:
+                                raise ValueError("원본 관절 부모 중복")
+                            source_parent[child]=i
+                roots=[i for i in joint_ids if source_parent.get(i) not in joint_set]
+                if len(roots)!=1:
+                    raise ValueError("자동 대응 원본 루트 불명확")
+                root=roots[0]
+                # 기존 엔진이 제작한 단일 메시 리그도 자동 재사용한다.
+                # 비관절 상위 노드는 단위 변환이고 애니메이션되지 않을 때만 허용.
+                ancestor=root
+                ancestor_seen=set()
+                animated_nodes={ch.get("target",{}).get("node") for ch in da.get("channels",[])}
+                while True:
+                    owner=[i for i,node in enumerate(donor_nodes) if ancestor in node.get("children",[])]
+                    if not owner:
+                        break
+                    if len(owner)!=1 or owner[0] in ancestor_seen or owner[0] in joint_set:
+                        raise ValueError("자동 대응 원본 상위 계층 모호")
+                    ancestor=owner[0]
+                    ancestor_seen.add(ancestor)
+                    if (ancestor in animated_nodes or donor_nodes[ancestor].get("extensions")
+                            or not np.allclose(node_local(donor_nodes[ancestor]),np.eye(4),rtol=0,atol=1e-7)):
+                        raise ValueError("자동 대응 원본 상위 변환 정규화 필요")
+                sc_children={i:[] for i in joint_ids}
+                for i in joint_ids:
+                    if i!=root:
+                        sc_children[source_parent[i]].append(i)
+                tc_children={i:[] for i in range(len(names))}
+                for i in range(1,len(names)):
+                    tc_children[parents[i]].append(i)
+                def mulq(a,b):
+                    return np.r_[a[3]*b[:3]+b[3]*a[:3]+np.cross(a[:3],b[:3]),a[3]*b[3]-a[:3]@b[:3]]
+                sworld={}
+                squats={}
+                sig_s={}
+                visiting=set()
+                def walk_source(i,parent_q,parent_pos):
+                    if i in visiting or i in sworld:
+                        raise ValueError("원본 관절 순환 또는 중복")
+                    visiting.add(i)
+                    node=donor_nodes[i]
+                    q=np.asarray(node.get("rotation",[0.,0.,0.,1.]),float)
+                    t=np.asarray(node.get("translation",[0.,0.,0.]),float)
+                    if ("matrix" in node or node.get("extensions") or q.shape!=(4,) or t.shape!=(3,)
+                            or not np.isfinite(q).all() or not np.isfinite(t).all()
+                            or abs(np.linalg.norm(q)-1)>.001 or not np.allclose(node.get("scale",[1,1,1]),[1,1,1])):
+                        raise ValueError("자동 대응 원본 기본 변환 오류")
+                    squats[i]=mulq(parent_q,q/np.linalg.norm(q))
+                    sworld[i]=parent_pos+quat_mat(parent_q)@t
+                    sig_s[i]=tuple(sorted(walk_source(c,squats[i],sworld[i]) for c in sc_children[i]))
+                    visiting.remove(i)
+                    return sig_s[i]
+                sig_t={}
+                def walk_target(i):
+                    sig_t[i]=tuple(sorted(walk_target(c) for c in tc_children[i]))
+                    return sig_t[i]
+                same_tree=walk_source(root,np.array([0.,0.,0.,1.]),np.zeros(3))==walk_target(0)
+                if len(sworld)!=len(joint_ids):
+                    raise ValueError("자동 대응 원본 관절 연결 누락")
+                slens=[np.linalg.norm(sworld[i]-sworld[source_parent[i]]) for i in joint_ids if i!=root]
+                tlens=[np.linalg.norm(points[i]-points[parents[i]]) for i in range(1,len(names))]
+                if min(slens+tlens)<1e-8:
+                    raise ValueError("자동 대응 길이 없는 뼈")
+                scale_s=float(sum(slens)); scale_t=float(sum(tlens))
+                if same_tree:
+                    pairs={0:root}
+                    evidence=[]
+                    pending=[0]
+                    while pending:
+                        ti=pending.pop(0); si=pairs[ti]
+                        remaining=set(sc_children[si])
+                        for child in tc_children[ti]:
+                            tv=points[child]-points[ti]
+                            tl=float(np.linalg.norm(tv))
+                            candidates=[]
+                            for sj in remaining:
+                                if sig_s[sj]!=sig_t[child]:
+                                    continue
+                                sv=sworld[sj]-sworld[si]
+                                sl=float(np.linalg.norm(sv))
+                                cosine=float(np.clip((sv/sl)@(tv/tl),-1,1))
+                                ratio=(sl/scale_s)/(tl/scale_t)
+                                if cosine<.3 or not .2<=ratio<=5:
+                                    continue
+                                score=cosine-.18*abs(math.log(ratio))
+                                candidates.append((score,sj,cosine,ratio))
+                            candidates.sort(reverse=True)
+                            if not candidates or (len(candidates)>1 and candidates[0][0]-candidates[1][0]<.12):
+                                raise ValueError("자동 대응 불명확한 분기: 명시 관절 대응 필요")
+                            score,sj,cosine,ratio=candidates[0]
+                            pairs[child]=sj
+                            remaining.remove(sj)
+                            pending.append(child)
+                            evidence.append({"target":names[child],"source":donor_nodes[sj]["name"],
+                                             "directionCosine":cosine,"relativeLengthRatio":ratio,
+                                             "margin":None if len(candidates)==1 else score-candidates[1][0]})
+                    animated={ch.get("target",{}).get("node") for ch in da.get("channels",[])
+                              if ch.get("target",{}).get("path")=="rotation"}
+                    mapping={}
+                    for ti,si in pairs.items():
+                        if ti==0 or si not in animated:
+                            continue
+                        # 기존 기본 회전의 로컬 축을 모델 좌표로 옮긴 뒤
+                        # 대응하는 뼈 방향을 최소 회전으로 맞춘다.
+                        if len(tc_children[ti])==1:
+                            tc=tc_children[ti][0]; sj=pairs[tc]
+                            u=sworld[sj]-sworld[si]; v=points[tc]-points[ti]
+                        else:
+                            u=sworld[si]-sworld[source_parent[si]]
+                            v=points[ti]-points[parents[ti]]
+                        u=u/np.linalg.norm(u); v=v/np.linalg.norm(v)
+                        d=float(np.clip(u@v,-1,1))
+                        if d<-.95:
+                            raise ValueError("자동 대응 회전축 반전: 명시 기준축 필요")
+                        align=np.r_[np.cross(u,v),1+d]
+                        align/=np.linalg.norm(align)
+                        basis=mulq(align,squats[si])
+                        mapping[names[ti]]={"joint":donor_nodes[si]["name"],"basis":(basis/np.linalg.norm(basis)).tolist()}
+                    if not mapping:
+                        raise ValueError("자동 대응에 재사용 가능한 비루트 회전 없음")
+                    automatic_evidence={"method":"TREE_DIRECTION_LENGTH_MATCH",
+                                        "matchedJoints":len(pairs),"rotationChannels":len(mapping),
+                                        "pairs":evidence,"semanticRecognition":False}
+                else:
+                    # 가지의 연결 관계는 유지하면서 사슬별 관절 밀도 차이를 허용한다.
+                    # 이름 대신 분기 구조, 실제 방향, 정규화 길이로 전신 가지를 대응한다.
+                    def chains(i, children):
+                        result=[]
+                        for child in children[i]:
+                            chain=[child]
+                            while len(children[chain[-1]])==1:
+                                chain.append(children[chain[-1]][0])
+                            result.append(chain)
+                        return result
+                    def branch_signature(i, children):
+                        return tuple(sorted(branch_signature(ch[-1],children) for ch in chains(i,children)))
+                    if branch_signature(root,sc_children)!=branch_signature(0,tc_children):
+                        raise ValueError("자동 대응 분기 구조 불일치")
+                    animated={ch.get("target",{}).get("node") for ch in da.get("channels",[])
+                              if ch.get("target",{}).get("path")=="rotation"}
+                    mapping={}
+                    evidence=[]
+                    covered=set()
+                    pending=[(0,root)]
+                    def intervals(origin,chain,positions):
+                        lengths=np.array([np.linalg.norm(positions[y]-positions[x])
+                                          for x,y in zip([origin]+chain[:-1],chain)])
+                        return np.r_[0.,np.cumsum(lengths)/sum(lengths)]
+                    while pending:
+                        ti,si=pending.pop(0)
+                        target_chains=chains(ti,tc_children)
+                        remaining=chains(si,sc_children)
+                        for tc in target_chains:
+                            tv=points[tc[-1]]-points[ti]
+                            tl=float(np.linalg.norm(tv))
+                            candidates=[]
+                            for sc0 in remaining:
+                                if branch_signature(tc[-1],tc_children)!=branch_signature(sc0[-1],sc_children):
+                                    continue
+                                sv=sworld[sc0[-1]]-sworld[si]
+                                sl=float(np.linalg.norm(sv))
+                                if min(tl,sl)<1e-8:
+                                    continue
+                                cosine=float(np.clip(tv@sv/(tl*sl),-1,1))
+                                ratio=(sl/scale_s)/(tl/scale_t)
+                                if cosine>=.3 and .2<=ratio<=5:
+                                    candidates.append((cosine-.18*abs(math.log(ratio)),sc0,cosine,ratio))
+                            candidates.sort(key=lambda row:row[0],reverse=True)
+                            if not candidates or (len(candidates)>1 and candidates[0][0]-candidates[1][0]<.12):
+                                raise ValueError("자동 대응 사슬 분기 불명확")
+                            score,sc0,cosine,ratio=candidates[0]
+                            remaining.remove(sc0)
+                            pending.append((tc[-1],sc0[-1]))
+                            sb=intervals(si,sc0,sworld)
+                            tb=intervals(ti,tc,points)
+                            for k,sj in enumerate(sc0):
+                                if sj not in animated:
+                                    continue
+                                weight_sum=0.
+                                for h,tj in enumerate(tc):
+                                    overlap=min(sb[k+1],tb[h+1])-max(sb[k],tb[h])
+                                    if overlap<=1e-9:
+                                        continue
+                                    weight=float(overlap/(sb[k+1]-sb[k]))
+                                    u=sworld[sj]-sworld[source_parent[sj]]
+                                    v=points[tj]-points[parents[tj]]
+                                    u=u/np.linalg.norm(u); v=v/np.linalg.norm(v)
+                                    d=float(np.clip(u@v,-1,1))
+                                    if d<.3:
+                                        raise ValueError("자동 대응 사슬 회전축 불일치")
+                                    align=np.r_[np.cross(u,v),1+d]
+                                    align/=np.linalg.norm(align)
+                                    basis=mulq(align,squats[sj])
+                                    mapping.setdefault(names[tj],{"components":[]})["components"].append({
+                                        "joint":donor_nodes[sj]["name"],
+                                        "basis":(basis/np.linalg.norm(basis)).tolist(),"weight":weight})
+                                    weight_sum+=weight
+                                if abs(weight_sum-1.)>1e-6:
+                                    raise ValueError("자동 대응 회전 배분 누락")
+                                covered.add(sj)
+                            evidence.append({"targetChain":[names[i] for i in tc],
+                                             "sourceChain":[donor_nodes[i]["name"] for i in sc0],
+                                             "directionCosine":cosine,"relativeLengthRatio":ratio})
+                    if not mapping or covered!=(animated & joint_set)-{root}:
+                        raise ValueError("자동 대응 회전 채널 연결 누락")
+                    automatic_evidence={"method":"BRANCH_CHAIN_ARCLENGTH_MATCH",
+                                        "matchedJoints":1+sum(len(e["targetChain"]) for e in evidence),
+                                        "rotationChannels":len(mapping),"pairs":evidence,
+                                        "sourceJoints":len(joint_ids),"targetJoints":len(names),
+                                        "semanticRecognition":False}
+            used=set()
+            end=0.
+            entries=[]
+            for target,entry in mapping.items():
+                if automatic and isinstance(entry,dict) and "components" in entry:
+                    entries.extend((target,part) for part in entry["components"])
+                else:
+                    entries.append((target,entry))
+            for target,entry in entries:
+                if isinstance(entry,str):
+                    entry={"joint":entry}
+                if not isinstance(entry,dict):
+                    raise ValueError("모션 재사용 관절 대응 형식 오류")
+                source_joint=entry.get("joint")
+                basis_q=np.asarray(entry.get("basis",[0.,0.,0.,1.]),float)
+                limit=float(entry.get("limitDegrees",170))
+                weight=float(entry.get("weight",1.)) if automatic else 1.
+                pair=(target,source_joint)
+                distributed=automatic and not same_tree
+                if (source_joint not in by_name or pair in used
+                        or (not distributed and any(s==source_joint for _,s in used))
+                        or not math.isfinite(weight) or not 0<weight<=1.000001
+                        or basis_q.shape!=(4,) or not np.isfinite(basis_q).all()
+                        or abs(np.linalg.norm(basis_q)-1)>.001
+                        or not math.isfinite(limit) or not 0<limit<=170):
+                    raise ValueError("원본 관절·기준 회전·제한 오류")
+                used.add(pair)
+                ji=by_name[source_joint]
+                dn=donor_nodes[ji]
+                if "matrix" in dn or dn.get("extensions") or not np.allclose(dn.get("scale",[1,1,1]),[1,1,1]):
+                    raise ValueError("원본 관절 행렬/비정규 스케일은 수동 변환 필요")
+                rest_q=np.asarray(dn.get("rotation",[0.,0.,0.,1.]),float)
+                if rest_q.shape!=(4,) or not np.isfinite(rest_q).all() or abs(np.linalg.norm(rest_q)-1)>.001:
+                    raise ValueError("원본 기본 회전 오류")
+                channels=[ch for ch in da.get("channels",[]) if ch.get("target",{}).get("node")==ji
+                          and ch.get("target",{}).get("path")=="rotation"]
+                if len(channels)!=1:
+                    raise ValueError("대응 원본 관절 회전 채널 누락 또는 중복")
+                sampler=da["samplers"][channels[0]["sampler"]]
+                interpolation=sampler.get("interpolation","LINEAR")
+                if interpolation not in ("LINEAR","STEP"):
+                    raise ValueError("원본 삼차 보간 회전은 수동 변환 필요")
+                for ai in (sampler["input"],sampler["output"]):
+                    acc=dj["accessors"][ai]
+                    if acc.get("componentType")!=5126 or acc.get("sparse") or acc.get("extensions") or acc["count"]>18000:
+                        raise ValueError("원본 회전 접근자 형식 또는 작업량 초과")
+                t0=donor.accessor(sampler["input"]).reshape(-1)
+                q0=donor.accessor(sampler["output"])
+                if (len(t0)<2 or q0.shape!=(len(t0),4) or not np.isfinite(t0).all()
+                        or not np.isfinite(q0).all() or t0[0]<0 or t0[-1]>30
+                        or np.any(np.diff(t0)<=0) or np.max(np.abs(np.linalg.norm(q0,axis=1)-1))>.001):
+                    raise ValueError("원본 회전 키프레임 오류")
+                end=max(end,float(t0[-1]))
+                transferred.append((target,t0,q0,rest_q/np.linalg.norm(rest_q),
+                                    basis_q/np.linalg.norm(basis_q),limit,interpolation,min(1.,weight)))
+            duration=end/speed
+            motion_originals[donor_original["sha256"]]=donor_original
+            transfer_info={"source":donor_original,"clip":source_clip,"speed":speed,
+                           "mapping":mapping,"automaticMapping":automatic_evidence,"method":"LOCAL_REST_DELTA_ROTATION",
+                           "translationCopied":False,"scaleCopied":False}
+        if sequence is not None:
+            if (not isinstance(sequence, list) or not 2 <= len(sequence) <= 8
+                    or tracks or generated or clip.get("contacts") or "duration" in clip):
+                raise ValueError("연결 모션은 기존 클립 2~8개와 속도·전환만 지정")
+            duration = 0.
+            for part in sequence:
+                if not isinstance(part, dict) or part.get("clip") not in authored:
+                    raise ValueError("앞에서 제작한 동작만 연결 가능")
+                source = authored[part["clip"]]
+                speed = float(part.get("speed", 1.0))
+                overlap = float(part.get("blendSeconds", 0.))
+                if not math.isfinite(speed) or not .5 <= speed <= 2 or not math.isfinite(overlap):
+                    raise ValueError("연결 속도·전환 시간 오류")
+                length = source["duration"] / speed
+                if (not segments and overlap != 0) or (segments and not .05 <= overlap <= .4 * min(length, segments[-1]["length"])):
+                    raise ValueError("연결 전환은 양쪽 동작 길이의 40% 이내")
+                start = duration - overlap
+                duration = start + length
+                segments.append({"clip": part["clip"], "start": start, "end": duration,
+                                 "length": length, "speed": speed, "overlap": overlap,
+                                 "sourceDuration": source["duration"]})
+        if (not isinstance(name, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", name)
+                or name in clip_names or not math.isfinite(duration) or not .25 <= duration <= 15
+                or not isinstance(tracks, dict) or (not tracks and not generated and not segments and not transferred) or "Root" in tracks or set(tracks) - set(names)):
+            raise ValueError("모션 이름·시간·관절 범위 오류")
+        clip_names.add(name)
+        times = np.linspace(0, duration, math.ceil(duration * 30) + 1)
+        time_id = g.add_accessor(times, 5126, "SCALAR", minmax=True)
+        anim = {"name": name, "samplers": [], "channels": []}
+        moving = 0
+        for joint, track in generated.items():
+            # 관절 그룹의 위상차·진폭만으로 30Hz 실제 회전값을 제작한다.
+            # 파동: 주기 반복. 펄스: 준비-발동-복귀, 양끝은 중립 자세.
+            phase = times / duration
+            if track["mode"] == "wave":
+                degrees = track["bias"] + track["amplitude"] * np.sin(2*np.pi*(phase*track["cycles"]-track["phase"]))
+            else:
+                envelope = np.sin(np.pi*phase)**2
+                degrees = track["bias"] + track["amplitude"] * envelope * np.sin(2*np.pi*(phase*track["cycles"]-track["phase"]))
+            if clip.get("loop") is True:
+                degrees[-1]=degrees[0]
+            axis=np.asarray(track["axis"],float)
+            axis/=np.linalg.norm(axis)
+            angle=np.deg2rad(degrees)/2
+            vals=np.c_[np.sin(angle)[:,None]*axis,np.cos(angle)]
+            if np.ptp(degrees)>.001 and influences[names.index(joint)]:
+                moving+=1
+            oi=g.add_accessor(vals,5126,"VEC4")
+            si=len(anim["samplers"])
+            anim["samplers"].append({"input":time_id,"output":oi,"interpolation":"LINEAR"})
+            anim["channels"].append({"sampler":si,"target":{"node":joint_start+names.index(joint),"path":"rotation"}})
+        for joint, track in tracks.items():
+            axis = np.asarray(track.get("axis"), dtype=float)
+            keys = np.asarray(track.get("keys"), dtype=float)
+            limit = float(track.get("limitDegrees", 90))
+            if (axis.shape != (3,) or not np.isfinite(axis).all() or np.linalg.norm(axis) < 1e-8
+                    or keys.ndim != 2 or keys.shape[1] != 2 or not 2 <= len(keys) <= 64
+                    or not np.isfinite(keys).all() or keys[0, 0] != 0 or keys[-1, 0] != 1
+                    or np.any(np.diff(keys[:, 0]) <= 0) or not 0 < limit <= 170
+                    or np.max(np.abs(keys[:, 1])) > limit):
+                raise ValueError("모션 축·키프레임·관절 한계 오류")
+            if clip.get("loop") is True and keys[0, 1] != keys[-1, 1]:
+                raise ValueError("반복 모션의 시작·끝 자세 불일치")
+            axis /= np.linalg.norm(axis)
+            phase = times / duration
+            k = np.clip(np.searchsorted(keys[:, 0], phase, side="right") - 1, 0, len(keys) - 2)
+            blend = (phase - keys[k, 0]) / (keys[k + 1, 0] - keys[k, 0])
+            # 부드러운 가속·감속. 과도한 오버슈트 없이 관절 제한 내 유지.
+            blend = blend * blend * (3 - 2 * blend)
+            angle = np.deg2rad(keys[k, 1] + blend * (keys[k + 1, 1] - keys[k, 1])) / 2
+            vals = np.c_[np.sin(angle)[:, None] * axis, np.cos(angle)]
+            if np.ptp(keys[:, 1]) > .001 and influences[names.index(joint)]:
+                moving += 1
+            oi = g.add_accessor(vals, 5126, "VEC4")
+            si = len(anim["samplers"])
+            anim["samplers"].append({"input": time_id, "output": oi, "interpolation": "LINEAR"})
+            anim["channels"].append({"sampler": si, "target": {"node": joint_start + names.index(joint), "path": "rotation"}})
+        if segments:
+            # 기존 실제 키프레임을 다시 샘플링한다. 전환에서는 관절별 최단 회전
+            # 보간을 사용하며, 명시된 재생 속도 외 임의 게임 속도/권한은 바꾸지 않는다.
+            scene = Scene(g)
+            channels = sorted({ch["target"]["node"] for part in segments
+                               for ch in authored[part["clip"]]["animation"]["channels"]
+                               if ch["target"]["path"] == "rotation"})
+            if not channels or joint_start in channels:
+                raise ValueError("연결 가능한 비루트 회전 관절 없음")
+            frames = {node: [] for node in channels}
+            identity = [0., 0., 0., 1.]
+            for tt in times:
+                active = [part for part in segments if part["start"]-1e-8 <= tt <= part["end"]+1e-8]
+                if not 1 <= len(active) <= 2:
+                    raise ValueError("연결 모션 시간 범위 오류")
+                poses = []
+                for part in active:
+                    local = float(np.clip((tt-part["start"])*part["speed"], 0, part["sourceDuration"]))
+                    poses.append(scene.sample(authored[part["clip"]]["animation"], local))
+                fraction = 0.
+                if len(active) == 2:
+                    fraction = float(np.clip((tt-active[1]["start"])/active[1]["overlap"],0,1))
+                    fraction = fraction*fraction*(3-2*fraction)
+                for node in channels:
+                    q = np.asarray(poses[0].get(node,{}).get("rotation",identity),float)
+                    if len(poses)==2:
+                        q = slerp(q,np.asarray(poses[1].get(node,{}).get("rotation",identity),float),fraction)
+                    q /= np.linalg.norm(q)
+                    if frames[node] and np.dot(frames[node][-1],q)<0:
+                        q=-q
+                    frames[node].append(q)
+            for node in channels:
+                vals=np.asarray(frames[node])
+                if not np.isfinite(vals).all():
+                    raise ValueError("연결 모션 회전 오류")
+                if clip.get("loop") is True and abs(float(vals[0]@vals[-1]))<.99999:
+                    raise ValueError("연결 반복 모션 시작·끝 자세 불일치")
+                if np.min(np.abs(vals@vals[0]))<.999999 and influences[node-joint_start]:
+                    moving+=1
+                oi=g.add_accessor(vals,5126,"VEC4")
+                si=len(anim["samplers"])
+                anim["samplers"].append({"input":time_id,"output":oi,"interpolation":"LINEAR"})
+                anim["channels"].append({"sampler":si,"target":{"node":node,"path":"rotation"}})
+        transfer_values={}
+        transfer_limits={}
+        for target,t0,q0,rest_q,basis_q,limit,interpolation,weight in transferred:
+            # 원본 기본 자세의 회전을 제거한 후 지정 기준축으로 변환.
+            # 사원수 합성은 원본과 대상 관절의 로컬 회전 차이만 전달한다.
+            inv_rest=np.r_[-rest_q[:3],rest_q[3]]
+            inv_basis=np.r_[-basis_q[:3],basis_q[3]]
+            def compose(a0,b0):
+                return np.r_[a0[3]*b0[:3]+b0[3]*a0[:3]+np.cross(a0[:3],b0[:3]),
+                             a0[3]*b0[3]-a0[:3]@b0[:3]]
+            values=[]
+            for tt in times:
+                ts=float(np.clip(tt*transfer_info["speed"],t0[0],t0[-1]))
+                k=int(np.clip(np.searchsorted(t0,ts,side="right")-1,0,len(t0)-2))
+                f=(ts-t0[k])/(t0[k+1]-t0[k])
+                if interpolation=="STEP":
+                    q=q0[-1] if ts>=t0[-1] else q0[k]
+                else:
+                    q=slerp(q0[k]/np.linalg.norm(q0[k]),q0[k+1]/np.linalg.norm(q0[k+1]),float(f))
+                q=compose(compose(basis_q,compose(inv_rest,q)),inv_basis)
+                q/=np.linalg.norm(q)
+                if q[3]<0:
+                    q=-q
+                angle=2*math.acos(float(np.clip(q[3],-1,1)))
+                if angle>math.radians(limit):
+                    q=slerp([0.,0.,0.,1.],q,math.radians(limit)/angle)
+                if weight<1.:
+                    q=slerp([0.,0.,0.,1.],q,weight)
+                if values and values[-1]@q<0:
+                    q=-q
+                values.append(q)
+            vals=np.asarray(values)
+            if target in transfer_values:
+                vals=np.asarray([compose(a,b) for a,b in zip(transfer_values[target],vals)])
+            transfer_values[target]=vals
+            transfer_limits[target]=min(limit,transfer_limits.get(target,limit))
+        for target,vals in transfer_values.items():
+            vals=vals/np.linalg.norm(vals,axis=1)[:,None]
+            limit=math.radians(transfer_limits[target])
+            for k,q in enumerate(vals):
+                if q[3]<0:
+                    q=-q
+                angle=2*math.acos(float(np.clip(q[3],-1,1)))
+                if angle>limit:
+                    q=slerp([0.,0.,0.,1.],q,limit/angle)
+                if k and vals[k-1]@q<0:
+                    q=-q
+                vals[k]=q
+            if clip.get("loop") is True and abs(float(vals[0]@vals[-1]))<.99999:
+                raise ValueError("재사용 반복 동작 시작·끝 자세 불일치")
+            if np.min(np.abs(vals@vals[0]))<.999999 and influences[names.index(target)]:
+                moving+=1
+            si=len(anim["samplers"])
+            anim["samplers"].append({"input":time_id,"output":g.add_accessor(vals,5126,"VEC4"),"interpolation":"LINEAR"})
+            anim["channels"].append({"sampler":si,"target":{"node":joint_start+names.index(target),"path":"rotation"}})
+        # 보조 관절의 관성·탄성: 이미 제작된 구동 관절 회전으로부터
+        # 감쇠 진동 방정식을 시간 적분해 실제 GLB 회전 키를 만든다.
+        secondary=clip.get("secondaryMotion",[])
+        if not isinstance(secondary,list) or len(secondary)>12:
+            raise ValueError("보조 물리 동작 최대 12개")
+        secondary_info=[]
+        occupied={ch["target"]["node"] for ch in anim["channels"]}
+        for entry in secondary:
+            driver=entry.get("driver")
+            follower=entry.get("joint")
+            axis=np.asarray(entry.get("axis"),float)
+            frequency=float(entry.get("frequency",2.5))
+            damping=float(entry.get("damping",.65))
+            gain=float(entry.get("gain",.6))
+            limit=float(entry.get("limitDegrees",45))
+            gravity_strength=float(entry.get("gravityStrength",0.))
+            inertia_strength=float(entry.get("inertiaStrength",0.))
+            gravity_direction=np.asarray(entry.get("gravityDirection",[0.,-1.,0.]),float)
+            rest_direction=np.asarray(entry.get("restDirection",[0.,1.,0.]),float)
+            if (not math.isfinite(gravity_strength) or not 0<=gravity_strength<=2
+                    or not math.isfinite(inertia_strength) or not 0<=inertia_strength<=2
+                    or gravity_direction.shape!=(3,) or rest_direction.shape!=(3,)
+                    or not np.isfinite(gravity_direction).all() or not np.isfinite(rest_direction).all()
+                    or min(np.linalg.norm(gravity_direction),np.linalg.norm(rest_direction))<1e-8):
+                raise ValueError("중력·관성 방향 또는 강도 범위 오류")
+            if (driver not in names or follower not in names or follower=="Root" or follower==driver
+                    or axis.shape!=(3,) or not np.isfinite(axis).all() or np.linalg.norm(axis)<1e-8
+                    or not all(math.isfinite(v) for v in (frequency,damping,gain,limit))
+                    or not .5<=frequency<=8 or not .15<=damping<=1.5 or not -2<=gain<=2
+                    or abs(gain)<.01 or not 0<limit<=90):
+                raise ValueError("보조 관절·탄성·감쇠·각도 범위 오류")
+            di,fi=names.index(driver),names.index(follower)
+            dn,fn=joint_start+di,joint_start+fi
+            if dn not in occupied or fn in occupied:
+                raise ValueError("구동 관절 트랙 누락 또는 보조 관절 중복")
+            ancestor=parents[fi]
+            while ancestor>=0 and ancestor!=di:
+                ancestor=parents[ancestor]
+            if ancestor!=di:
+                raise ValueError("보조 관절은 구동 관절의 하위 계층이어야 함")
+            axis/=np.linalg.norm(axis)
+            scene=Scene(g)
+            drive=np.asarray([scene.sample(anim,float(t))[dn]["rotation"] for t in times])
+            # 동일 축의 회전 성분을 추출하고 연속 각으로 변환.
+            drive=drive/np.linalg.norm(drive,axis=1)[:,None]
+            angle=np.unwrap(2*np.arctan2(drive[:,:3]@axis,drive[:,3]))
+            target=angle*gain
+            cap=math.radians(limit)
+            gravity_bias=np.zeros(len(times))
+            inertia_bias=np.zeros(len(times))
+            if gravity_strength or inertia_strength:
+                # 부모 좌표계의 움직임을 월드 중력 및 피벗 가속도와 비교한다.
+                # 중력 강도는 정규화된 제작용 계수이며 로블록스 실시간 질량/중력값이 아니다.
+                gravity_direction/=np.linalg.norm(gravity_direction)
+                rest_direction-=axis*(axis@rest_direction)
+                if np.linalg.norm(rest_direction)<1e-8:
+                    raise ValueError("보조 물리 기준 방향과 회전축 평행")
+                rest_direction/=np.linalg.norm(rest_direction)
+                parent_node=joint_start+parents[fi]
+                worlds=[scene.world(scene.sample(anim,float(t))) for t in times]
+                rotations=np.asarray([w[parent_node][:3,:3] for w in worlds])
+                pivots=np.asarray([w[fn][:3,3] for w in worlds])
+                dt=float(times[1]-times[0])
+                if clip.get("loop") is True:
+                    core=pivots[:-1]
+                    acc=(np.roll(core,-1,axis=0)-2*core+np.roll(core,1,axis=0))/(dt*dt)
+                    acc=np.vstack((acc,acc[0]))
+                else:
+                    acc=np.gradient(np.gradient(pivots,dt,axis=0),dt,axis=0)
+                # 외형 크기로 정규화한 가속도 반대 방향의 관성 지연.
+                gravity_local=np.einsum("nji,j->ni",rotations,gravity_direction)
+                inertia_local=np.einsum("nji,nj->ni",rotations,-acc/max(extent,1e-8))
+                gravity_bias=gravity_strength*np.cross(rest_direction,gravity_local)@axis
+                inertia_bias=inertia_strength*np.cross(rest_direction,np.clip(inertia_local,-4,4))@axis
+                # 과도한 목표 회전을 제한하고 원래 스프링 적분 경로를 그대로 사용.
+                target+=np.clip(gravity_bias,-cap,cap)+np.clip(inertia_bias,-cap,cap)
+            target=np.clip(target,-cap,cap)
+            omega=2*np.pi*frequency
+            def advance(x,v,a,b,dt):
+                # 고정 최대 240Hz 내부 단계로 감쇠 스프링을 적분.
+                steps=max(1,math.ceil(dt*240))
+                h=dt/steps
+                for k0 in range(steps):
+                    goal=a+(b-a)*(k0+1)/steps
+                    v+=h*(omega**2*(goal-x)-2*damping*omega*v)
+                    x+=h*v
+                    if x>cap or x< -cap:
+                        x=float(np.clip(x,-cap,cap))
+                        v=0.
+                return x,v
+            x,v=float(target[0]),0.
+            looping=clip.get("loop") is True
+            # 반복 클립은 주기 정상상태에 접근시켜 끝/시작 급변을 줄인다.
+            if looping:
+                for _ in range(40):
+                    prev=(x,v)
+                    for i in range(1,len(times)):
+                        x,v=advance(x,v,target[i-1],target[i],float(times[i]-times[i-1]))
+                    if abs(x-prev[0])<1e-6 and abs(v-prev[1])<1e-5:
+                        break
+            values=[x]
+            for i in range(1,len(times)):
+                x,v=advance(x,v,target[i-1],target[i],float(times[i]-times[i-1]))
+                values.append(x)
+            values=np.asarray(values)
+            if looping:
+                residual=values[-1]-values[0]
+                if abs(residual)>math.radians(.25):
+                    raise ValueError("반복 보조 모션의 정상상태 수렴 부족")
+                values=np.clip(values-np.linspace(0,residual,len(values)),-cap,cap)
+                values[-1]=values[0]
+            if not np.isfinite(values).all():
+                raise ValueError("보조 모션 적분 실패")
+            half=values/2
+            vals=np.c_[np.sin(half)[:,None]*axis,np.cos(half)]
+            si=len(anim["samplers"])
+            anim["samplers"].append({"input":time_id,"output":g.add_accessor(vals,5126,"VEC4"),"interpolation":"LINEAR"})
+            anim["channels"].append({"sampler":si,"target":{"node":fn,"path":"rotation"}})
+            occupied.add(fn)
+            if np.ptp(values)>.0001 and influences[fi]:
+                moving+=1
+            secondary_info.append({"driver":driver,"joint":follower,"frequency":frequency,
+                                   "damping":damping,"gain":gain,"peakDegrees":float(np.rad2deg(np.max(np.abs(values)))),
+                                   "meanLagDegrees":float(np.rad2deg(np.mean(np.abs(values-target)))),
+                                   "gravityStrength":gravity_strength,"inertiaStrength":inertia_strength,
+                                   "peakGravityBiasDegrees":float(np.rad2deg(np.max(np.abs(gravity_bias)))),
+                                   "peakInertiaBiasDegrees":float(np.rad2deg(np.max(np.abs(inertia_bias)))),
+                                   "method":"DAMPED_ANGULAR_SPRING","runtimeVerified":False})
+        # 천자락·헤어·끈 등에 재사용하는 위치 기반 관절 사슬 물리.
+        # 실제 정점 천 솔버가 아니라 길이 제약을 가진 3차원 입자 사슬을
+        # 기존 관절 회전 키로 굽는 제작 기능이다.
+        strands=clip.get("strandPhysics",[])
+        if not isinstance(strands,list) or len(strands)>4:
+            raise ValueError("물리 사슬 최대 4개")
+        strand_info=[]
+        reserved=set()
+        for strand in strands:
+            chain=strand.get("chain")
+            gravity=np.asarray(strand.get("gravity",[0.,-1.,0.]),float)
+            wind=np.asarray(strand.get("wind",[0.,0.,0.]),float)
+            damping=float(strand.get("damping",.12))
+            stiffness=float(strand.get("stiffness",.35))
+            limit=float(strand.get("limitDegrees",60))
+            if (not isinstance(chain,list) or not 3<=len(chain)<=12 or len(set(chain))!=len(chain)
+                    or any(n not in names for n in chain) or gravity.shape!=(3,) or wind.shape!=(3,)
+                    or not np.isfinite(gravity).all() or not np.isfinite(wind).all()
+                    or np.linalg.norm(gravity)>4 or np.linalg.norm(wind)>4
+                    or not all(math.isfinite(x) for x in (damping,stiffness,limit))
+                    or not .02<=damping<=.5 or not .05<=stiffness<=.95 or not 5<=limit<=90):
+                raise ValueError("물리 사슬·외력·감쇠 범위 오류")
+            ci=[names.index(n) for n in chain]
+            if any(parents[b]!=a for a,b in zip(ci,ci[1:])) or ci[0]==0:
+                raise ValueError("물리 사슬은 루트 이외의 직계 관절 연결만 지원")
+            cn=[joint_start+i for i in ci]
+            if set(cn)&reserved or set(cn)&occupied:
+                raise ValueError("물리 사슬과 기존 동작 채널 중복")
+            reserved.update(cn)
+            scene=Scene(g)
+            ref=np.asarray([points[i] for i in ci],float)
+            offsets=np.diff(ref,axis=0)
+            lengths=np.linalg.norm(offsets,axis=1)
+            if np.any(lengths<=extent*1e-6):
+                raise ValueError("물리 사슬 길이 오류")
+            baseposes=[scene.sample(anim,float(t)) for t in times]
+            worlds=[scene.world(p) for p in baseposes]
+            anchors=np.asarray([w[cn[0]][:3,3] for w in worlds])
+            rest_rot=np.asarray([w[cn[0]][:3,:3] for w in worlds])
+            targets=np.asarray([anchors[i]+(ref-ref[0])@rest_rot[i].T for i in range(len(times))])
+            particles=targets[0].copy()
+            previous=particles.copy()
+            force=extent*(gravity+wind)
+            looping=clip.get("loop") is True
+            def step_strand(i):
+                nonlocal particles,previous
+                dt=float(times[i]-times[i-1])
+                steps=max(1,math.ceil(dt*120))
+                h=dt/steps
+                for k0 in range(steps):
+                    blend=(k0+1)/steps
+                    goal=targets[i-1]*(1-blend)+targets[i]*blend
+                    old=particles.copy()
+                    particles[1:]+=(particles[1:]-previous[1:])*(1-damping)+force*h*h
+                    particles[1:]+=(goal[1:]-particles[1:])*stiffness*h*6
+                    previous=old
+                    particles[0]=goal[0]
+                    # 순차 투영: 고정 시작점, 길이 유지, 끝 관절까지 전파.
+                    for j0,length in enumerate(lengths):
+                        delta=particles[j0+1]-particles[j0]
+                        norm=float(np.linalg.norm(delta))
+                        if norm<extent*1e-9:
+                            delta=goal[j0+1]-goal[j0]
+                            norm=float(np.linalg.norm(delta))
+                        particles[j0+1]=particles[j0]+delta*(length/norm)
+            if looping:
+                for _ in range(16):
+                    old=particles.copy()
+                    for i in range(1,len(times)):
+                        step_strand(i)
+                    if np.max(np.linalg.norm(particles-old,axis=1))<extent*1e-5:
+                        break
+            samples=[particles.copy()]
+            for i in range(1,len(times)):
+                step_strand(i)
+                samples.append(particles.copy())
+            samples=np.asarray(samples)
+            if not np.isfinite(samples).all():
+                raise ValueError("물리 사슬 적분 실패")
+            closure=float(np.max(np.linalg.norm(samples[-1]-samples[0],axis=1)))
+            if looping and closure>extent*.02:
+                raise ValueError("물리 사슬 반복 수렴 부족")
+            if looping:
+                samples[-1]=samples[0]
+            keys=[[] for _ in cn[:-1]]
+            max_error=0.
+            max_rotation=0.
+            for i,(base,sample) in enumerate(zip(baseposes,samples)):
+                pose={node:dict(prop) for node,prop in base.items()}
+                for k0,node in enumerate(cn[:-1]):
+                    w=scene.world(pose)
+                    parent=joint_start+parents[ci[k0]]
+                    origin=w[node][:3,3]
+                    target=sample[k0+1]-origin
+                    local=w[parent][:3,:3].T@target
+                    norm=np.linalg.norm(local)
+                    u=offsets[k0]/lengths[k0]
+                    v=local/norm if norm>extent*1e-9 else u
+                    cross=np.cross(u,v)
+                    angle=math.acos(float(np.clip(u@v,-1,1)))
+                    nrm=np.linalg.norm(cross)
+                    if nrm<1e-8:
+                        cross=np.cross(u,np.eye(3)[int(np.argmin(np.abs(u)))])
+                        nrm=np.linalg.norm(cross)
+                    angle=min(angle,math.radians(limit))
+                    q=np.r_[cross/nrm*math.sin(angle/2),math.cos(angle/2)]
+                    if keys[k0] and keys[k0][-1]@q<0:
+                        q=-q
+                    keys[k0].append(q)
+                    pose[node]={"rotation":q}
+                    max_rotation=max(max_rotation,angle)
+                w=scene.world(pose)
+                max_error=max(max_error,float(np.max([np.linalg.norm(w[n][:3,3]-p) for n,p in zip(cn,sample)])))
+            for node,values in zip(cn[:-1],keys):
+                vals=np.asarray(values)
+                if looping:
+                    vals[-1]=vals[0] if vals[-2]@vals[0]>=0 else -vals[0]
+                si=len(anim["samplers"])
+                anim["samplers"].append({"input":time_id,"output":g.add_accessor(vals,5126,"VEC4"),"interpolation":"LINEAR"})
+                anim["channels"].append({"sampler":si,"target":{"node":node,"path":"rotation"}})
+                occupied.add(node)
+                if np.min(np.abs(vals@vals[0]))<.999999 and influences[node-joint_start]:
+                    moving+=1
+            strand_info.append({"chain":chain,"method":"POSITION_CONSTRAINED_STRAND",
+                                "maxRotationDegrees":math.degrees(max_rotation),
+                                "maxBakeError":max_error,"loopClosureError":closure,
+                                "maxLengthError":float(np.max(np.abs(np.linalg.norm(np.diff(samples,axis=1),axis=2)-lengths))),
+                                "runtimeVerified":False})
+        if not moving:
+            raise ValueError("실제 스킨 관절 움직임 없는 모션")
+        # 선택형 접촉 역운동학: 사용자 지정 2관절 사슬의 목표 위치에 대한
+        # 반복 좌표 하강. 루트 이동/게임 물리 권한을 건드리지 않는다.
+        contacts = clip.get("contacts", [])
+        if not isinstance(contacts, list) or len(contacts) > 4:
+            raise ValueError("접촉 목표 최대 4개")
+        contact_evidence = []
+        touched = set()
+        for contact in contacts:
+            chain = contact.get("chain")
+            target = np.asarray(contact.get("target"), dtype=float)
+            window = np.asarray(contact.get("window", [0, 1]), dtype=float)
+            limit = float(contact.get("limitDegrees", 75))
+            if (not isinstance(chain, list) or len(chain) != 3 or len(set(chain)) != 3
+                    or any(n not in names for n in chain) or "Root" in chain
+                    or set(chain) & touched or target.shape != (3,) or not np.isfinite(target).all()
+                    or window.shape != (2,) or not np.isfinite(window).all()
+                    or not 0 <= window[0] < window[1] <= 1 or not 0 < limit <= 120):
+                raise ValueError("접촉 사슬·목표·관절 제한 오류")
+            upper, lower, tip = [names.index(n) for n in chain]
+            if parents[lower] != upper or parents[tip] != lower:
+                raise ValueError("접촉 관절은 직접 연결된 2단 사슬만 지원")
+            touched.update(chain)
+            if any(ch["target"]["node"] in (joint_start+upper,joint_start+lower) for ch in anim["channels"]):
+                raise ValueError("접촉 보정 관절과 직접 회전 트랙 충돌")
+            scene = Scene(g)
+            frames = [np.tile([0.,0.,0.,1.], (len(times),1)) for _ in range(2)]
+            before_err, after_err, active_count = [], [], 0
+            for frame, tt in enumerate(times):
+                phase = tt / duration
+                if phase < window[0] or phase > window[1]:
+                    continue
+                # 창 가장자리에서 0으로 부드럽게 혼합한다.
+                fade = min(1., (phase-window[0])/.08, (window[1]-phase)/.08)
+                fade = fade*fade*(3-2*fade)
+                if fade <= 0:
+                    continue
+                pose = scene.sample(anim, float(tt))
+                W = scene.world(pose)
+                start_tip = W[joint_start+tip][:3,3]
+                goal = start_tip + (target-start_tip)*fade
+                old = float(np.linalg.norm(start_tip-goal))
+                for _ in range(10):
+                    for joint in (lower, upper):
+                        node = joint_start+joint
+                        W = scene.world(pose)
+                        origin = W[node][:3,3]
+                        u, v = W[joint_start+tip][:3,3]-origin, goal-origin
+                        parent_world = W[joint_start+parents[joint]][:3,:3]
+                        u, v = parent_world.T@u, parent_world.T@v
+                        un, vn = np.linalg.norm(u), np.linalg.norm(v)
+                        if min(un,vn)<1e-9:
+                            continue
+                        u, v = u/un, v/vn
+                        angle = math.acos(float(np.clip(u@v,-1,1)))
+                        axis = np.cross(u,v)
+                        length = np.linalg.norm(axis)
+                        if length<1e-9:
+                            if angle<1e-6:
+                                continue
+                            axis=np.cross(u,np.eye(3)[np.argmin(np.abs(u))])
+                            length=np.linalg.norm(axis)
+                        axis/=length
+                        delta=np.r_[axis*math.sin(angle/2),math.cos(angle/2)]
+                        q=np.asarray(pose.get(node,{}).get("rotation",[0.,0.,0.,1.]))
+                        dq=np.r_[delta[3]*q[:3]+q[3]*delta[:3]+np.cross(delta[:3],q[:3]),
+                                 delta[3]*q[3]-delta[:3]@q[:3]]
+                        dq/=np.linalg.norm(dq)
+                        if dq[3]<0:
+                            dq=-dq
+                        total=2*math.acos(float(np.clip(dq[3],-1,1)))
+                        if total>math.radians(limit):
+                            dq=slerp(np.array([0.,0.,0.,1.]),dq,math.radians(limit)/total)
+                        pose.setdefault(node,{})["rotation"]=dq.tolist()
+                W=scene.world(pose)
+                error=float(np.linalg.norm(W[joint_start+tip][:3,3]-goal))
+                # 보정이 오히려 나빠지면 원래 자세 유지.
+                if error<=old+1e-9:
+                    for k,joint in enumerate((upper,lower)):
+                        frames[k][frame]=pose.get(joint_start+joint,{}).get("rotation",[0.,0.,0.,1.])
+                else:
+                    error=old
+                if fade>.99:
+                    active_count+=1
+                    before_err.append(old)
+                    after_err.append(error)
+            if not active_count or sum(after_err)>sum(before_err)+1e-8:
+                raise ValueError("접촉 보정 증빙 부족")
+            for k,joint in enumerate((upper,lower)):
+                vals=frames[k]
+                for f in range(1,len(vals)):
+                    if vals[f-1]@vals[f]<0:
+                        vals[f]*=-1
+                oi=g.add_accessor(vals,5126,"VEC4")
+                si=len(anim["samplers"])
+                anim["samplers"].append({"input":time_id,"output":oi,"interpolation":"LINEAR"})
+                anim["channels"].append({"sampler":si,"target":{"node":joint_start+joint,"path":"rotation"}})
+            contact_evidence.append({"chain":chain,"target":target.tolist(),"samples":active_count,
+                                     "meanErrorBefore":float(np.mean(before_err)),
+                                     "meanErrorAfter":float(np.mean(after_err)),"runtimeVerified":False})
+        # 명시된 비인접 관절 충돌 구체 사이의 침투를 제작 단계에서 보정.
+        # 구체 반경은 원본 외형 대각선 대비 비율이다. 전체 메시 충돌이나 게임 물리는 아니다.
+        collisions=clip.get("collisionPairs",[])
+        collision_info=None
+        if not isinstance(collisions,list) or len(collisions)>16:
+            raise ValueError("충돌 구체 쌍 최대 16개")
+        if collisions:
+            if contacts:
+                raise ValueError("접촉 IK와 충돌 보정 동시 사용은 아직 지원하지 않음")
+            pairs=[]
+            for pair in collisions:
+                js=pair.get("joints")
+                radii=np.asarray(pair.get("radii"),float)
+                if (not isinstance(js,list) or len(js)!=2 or js[0]==js[1]
+                        or any(n not in names for n in js) or radii.shape!=(2,)
+                        or not np.isfinite(radii).all() or np.any(radii<.005) or np.any(radii>.2)):
+                    raise ValueError("충돌 구체 관절·반경 오류")
+                u,v=[names.index(n) for n in js]
+                if parents[u]==v or parents[v]==u:
+                    raise ValueError("직접 인접 관절 충돌 구체 금지")
+                pairs.append((joint_start+u,joint_start+v,float(radii.sum()*extent)))
+            scene=Scene(g)
+            def penetration(pose):
+                w=scene.world(pose)
+                return max(0.,max(radius-float(np.linalg.norm(w[u][:3,3]-w[v][:3,3])) for u,v,radius in pairs))
+            tolerance=extent*1e-6
+            if penetration({})>tolerance:
+                raise ValueError("기본 자세 충돌 구체 겹침: 반경·관절 위치 수정 필요")
+            original_poses=[scene.sample(anim,float(t)) for t in times]
+            def scaled_pose(pose,factor):
+                return {node:{"rotation":slerp([0.,0.,0.,1.],props["rotation"],factor)}
+                        for node,props in pose.items()}
+            factors=[]
+            before_depths=[]
+            for pose in original_poses:
+                depth=penetration(pose)
+                before_depths.append(depth)
+                factor=1.
+                if depth>tolerance:
+                    # 비단조 충돌에도 대응하도록 큰 진폭부터 직접 안전한 후보 탐색.
+                    for candidate in np.linspace(.95,0,20):
+                        if penetration(scaled_pose(pose,float(candidate)))<=tolerance:
+                            factor=float(candidate)
+                            break
+                    else:
+                        raise ValueError("충돌 없는 후보 자세 없음")
+                factors.append(factor)
+            # 충돌 구간 앞뒤에서 급격한 진폭 변화 완화. 보간된 후보도 실제로 재평가.
+            raw_factors=np.asarray(factors)
+            smooth_factors=raw_factors.copy()
+            for i in range(len(times)):
+                for j0 in range(max(0,i-4),min(len(times),i+5)):
+                    smooth_factors[i]=min(smooth_factors[i],raw_factors[j0]+abs(j0-i)*.15)
+            corrected=[]
+            for pose,factor in zip(original_poses,smooth_factors):
+                trial=scaled_pose(pose,float(factor))
+                if penetration(trial)>tolerance:
+                    for candidate in np.linspace(factor,0,21):
+                        trial=scaled_pose(pose,float(candidate))
+                        if penetration(trial)<=tolerance:
+                            break
+                corrected.append(trial)
+            if clip.get("loop") is True:
+                corrected[-1]=corrected[0]
+            for channel in anim["channels"]:
+                node=channel["target"]["node"]
+                vals=np.asarray([pose[node]["rotation"] for pose in corrected])
+                for i in range(1,len(vals)):
+                    if vals[i-1]@vals[i]<0:
+                        vals[i]*=-1
+                anim["samplers"][channel["sampler"]]["output"]=g.add_accessor(vals,5126,"VEC4")
+            # 프레임 사이의 중간 자세도 측정한다. 구체 침투가 남으면 결과를 내보내지 않는다.
+            after_depths=[penetration(scene.sample(anim,float(t))) for t in np.sort(np.r_[times,(times[:-1]+times[1:])/2])]
+            if max(after_depths)>tolerance:
+                raise ValueError("충돌 보정 후 프레임 사이 침투 잔존")
+            collision_info={"method":"JOINT_SPHERE_AMPLITUDE_PROJECTION","pairs":collisions,
+                            "correctedFrames":int(np.count_nonzero(np.asarray(before_depths)>tolerance)),
+                            "maxDepthBefore":max(before_depths),"maxDepthAfter":max(after_depths),
+                            "runtimeVerified":False}
+        g.j.setdefault("animations", []).append(anim)
+        # 스킨 정점의 실제 변형을 표본 검사. 바닥은 입력한 원본 로컬 높이 기준으로만 측정.
+        # 수치 측정은 충돌/접지/시각 승인이나 실제 게임 물리 결과가 아니다.
+        scene = Scene(g)
+        bind = inverse
+        max_move, max_stretch, min_y = 0., 1., float("inf")
+        # 면적 가중 표면 중심과 지면 접촉 후보 범위. 질량/밀도 정보가 없는
+        # 원본이므로 실제 무게중심이나 안정성 판정으로 부르지 않는다.
+        mass_parts=[]
+        for p,pos in zip(prims,positions):
+            ix=g.accessor(p["indices"]).astype(np.int64) if "indices" in p else np.arange(len(pos))
+            tri=ix[:len(ix)//3*3].reshape(-1,3)
+            areas=np.linalg.norm(np.cross(pos[tri[:,1]]-pos[tri[:,0]],pos[tri[:,2]]-pos[tri[:,0]]),axis=1)/2
+            mass=np.zeros(len(pos))
+            np.add.at(mass,tri.reshape(-1),np.repeat(areas/3,3))
+            mass_parts.append(mass)
+        total_mass=sum(float(m.sum()) for m in mass_parts)
+        if total_mass<=extent**2*1e-12:
+            raise ValueError("표면 중심 계산 면적 부족")
+        rest_center=sum(np.sum(pos*m[:,None],axis=0) for pos,m in zip(positions,mass_parts))/total_mass
+        max_center_shift=0.
+        max_support_offset=0.
+        supported_samples=0
+        for tt in np.linspace(0, duration, min(31, len(times))):
+            worlds = scene.world(scene.sample(anim, float(tt)))
+            transforms = np.asarray([worlds[joint_start + i] @ bind[i] for i in range(len(names))])
+            pose_center=np.zeros(3)
+            support=[]
+            for p, pos, mass in zip(prims, positions, mass_parts):
+                attrs = p["attributes"]
+                ids = g.accessor(attrs["JOINTS_0"]).astype(np.int64)
+                weights = g.accessor(attrs["WEIGHTS_0"])
+                h = np.c_[pos, np.ones(len(pos))]
+                moved = np.zeros((len(pos), 3))
+                for k in range(4):
+                    moved += np.einsum("nij,nj->ni", transforms[ids[:, k]], h)[:, :3] * weights[:, k, None]
+                if not np.isfinite(moved).all():
+                    raise ValueError("비정상 스킨 변형")
+                pose_center+=np.sum(moved*mass[:,None],axis=0)
+                near_ground=moved[np.abs(moved[:,1]-lo[1])<=extent*.02]
+                if len(near_ground):
+                    support.append(near_ground[:,[0,2]])
+                min_y = min(min_y, float(moved[:, 1].min()))
+                max_move = max(max_move, float(np.linalg.norm(moved - pos, axis=1).max()))
+                idx = g.accessor(p["indices"]).astype(np.int64) if "indices" in p else np.arange(len(pos))
+                tri = idx[:len(idx)//3*3].reshape(-1, 3)
+                for l, r in ((0, 1), (1, 2), (2, 0)):
+                    base_len = np.linalg.norm(pos[tri[:, l]] - pos[tri[:, r]], axis=1)
+                    new_len = np.linalg.norm(moved[tri[:, l]] - moved[tri[:, r]], axis=1)
+                    valid = base_len > extent * 1e-6
+                    if valid.any():
+                        max_stretch = max(max_stretch, float((new_len[valid] / base_len[valid]).max()))
+            pose_center/=total_mass
+            max_center_shift=max(max_center_shift,float(np.linalg.norm(pose_center-rest_center)))
+            if support:
+                footprint=np.concatenate(support)
+                center2=pose_center[[0,2]]
+                outside=np.maximum(0,np.maximum(footprint.min(0)-center2,center2-footprint.max(0)))
+                max_support_offset=max(max_support_offset,float(np.linalg.norm(outside)))
+                supported_samples+=1
+        if max_move <= extent * 1e-6:
+            raise ValueError("모션에 실제 메시 변형 없음")
+        authored[name] = {"duration": duration, "animation": anim}
+        motion_evidence.append({"name": name, "duration": duration, "movingWeightedJoints": moving,
+                                "sequence": segments, "generatedTracks": generated,"retarget":transfer_info,"secondaryMotion":secondary_info,"strandPhysics":strand_info,
+                                "maxVertexDisplacement": max_move, "maxEdgeStretchRatio": max_stretch,
+                                "groundPenetration": max(0., float(lo[1]) - min_y), "contactCorrection": contact_evidence,
+                                "collisionCorrection":collision_info,"surfaceCenter":{"rest":rest_center.tolist(),
+                                    "maxDisplacement":max_center_shift,"maxSupportBoundsOffset":max_support_offset,
+                                    "groundContactSamples":supported_samples,"physicalMassVerified":False},
+                                "visualQa": "UNVERIFIED", "runtimeVerified": False})
+    data = g.to_bytes()
+    check = Glb(data)
+    after, af, _ = mesh_world_geometry(check, Scene(check))
+    if (not np.array_equal(before, after) or not np.array_equal(faces, af)
+            or not g.bin.startswith(before_bin) or len(data) > 20_000_000):
+        raise ValueError("원본 형상·버퍼 보존 또는 용량 검사 실패")
+    rest = Scene(check).world()
+    for node_id in mesh_nodes:
+        skin=check.j["skins"][check.j["nodes"][node_id]["skin"]]
+        matrices=check.accessor(skin["inverseBindMatrices"]).reshape(-1,4,4).transpose(0,2,1)
+        if (not np.array_equal(rest[node_id],mesh_world[node_id])
+                or any(not np.allclose(rest[joint_start+i]@matrices[i],mesh_world[node_id],
+                                       atol=extent*1e-6+1e-7,rtol=1e-6) for i in range(len(names)))):
+            raise ValueError("기본 자세 메시별 역바인딩 오류")
+    meta = {"license": "CC0-1.0", "author": proof["author"], "source": proof["source"],
+            "derived": True, "originalFiles": [original]+[v for k,v in motion_originals.items() if k!=original["sha256"]], "sourceSha256": hashlib.sha256(data).hexdigest(),
+            "sourceSizeBytes": len(data), "triangles": len(af), "modification": "Original mesh retained; bounded skeletal landmarks, normalized multi-joint skin weights and optional authored motion",
+            "rigAuthoring": {"joints": names, "parents": parents, "meshLocalPositions": points.tolist(),
+                             "influencedVertices": influences.tolist(), "multiWeightedVertices": multi,
+                             "meshBinding":{"meshNodes":mesh_nodes,"meshCount":len(mesh_nodes),
+                                            "sharedSkin":0 if len(j["skins"])==1 else None,
+                                            "skinCount":len(j["skins"]),
+                                            "nodeSkins":[{"node":i,"skin":nodes[i]["skin"]} for i in mesh_nodes],
+                                            "coordinateSystem":"COMMON_NORMALIZED" if normalized else "WORLD_REST_BIND",
+                                            "originalMeshHierarchyRetained":True},
+                             "animationCount": len(motion_evidence), "motions": motion_evidence, "fittedLandmarks": fitted,
+                             "method": "SURFACE_GEODESIC_LANDMARKS" if weight_mode=="surface" else "DISTANCE_WEIGHTED_EXPLICIT_OR_RELATIVE_LANDMARKS",
+                             "surfaceBinding":surface_info,"automaticChain":auto_info if auto_chain is not None else None,
+                             "automaticBranches":auto_info if auto_branches is not None else None},
+            "registrationStatus": "HOLD_VISUAL_FIT_QA", "nativeVisualQa": "UNVERIFIED",
+            "motionQa": "UNVERIFIED", "productionVerified": False}
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("xb") as f:
+        f.write(data)
+    try:
+        with sidecar.open("x", encoding="utf-8") as f:
+            json.dump(meta, f, ensure_ascii=False, indent=2)
+    except Exception:
+        out.unlink()
+        raise
+    return meta
+
+
 def surface_maps(role, size, strength, seed):
     """표면별 실제 RGB 지도. 작은 요철은 메시가 아닌 노멀로 표현한다."""
     from PIL import Image
@@ -1264,6 +3148,25 @@ def surface_maps(role, size, strength, seed):
         h = 0.28 * fine + 0.26 * np.sin(x * 73 + phase) * np.sin(y * 65 + phase)
     elif role == "fur":
         h = 0.35 * np.sin(2 * np.pi * (x * 42 + np.sin(y * 7) * 0.35)) + 0.15 * fine
+    elif role == "ceramic":
+        # 유약의 미세한 오렌지필과 완만한 표면 굴곡.
+        h = .22 * np.sin(2*np.pi*(x*19+y*11+.3*phase)) * np.sin(2*np.pi*(y*23-x*7)) + .12*fine
+    elif role == "bone":
+        # 세로 섬유와 작은 다공질 표면.
+        h = .30*np.sin(2*np.pi*(x*25+.3*np.sin(2*np.pi*y*3))) + .17*fine
+        h -= .18*np.maximum(0,np.sin(2*np.pi*x*37)*np.sin(2*np.pi*y*41))**5
+    elif role == "bark":
+        # 넓고 깊은 수직 골과 가느다란 나뭇결의 복합 층.
+        ridges = np.sin(2*np.pi*(x*9+.4*np.sin(2*np.pi*y*2)))
+        h = .37*ridges + .19*np.sin(2*np.pi*(x*31+.5*ridges)) + .12*fine
+    elif role == "sand":
+        # 모래 결의 거시 파동과 개별 알갱이.
+        h = .29*np.sin(2*np.pi*(y*9+x*2+.2*phase))+.27*fine
+    elif role == "ice":
+        # 저주파 굴곡과 교차하는 미세 결정선. 투명/굴절 속성은 변경하지 않는다.
+        u=np.sin(2*np.pi*(x*8+y*5+.17*phase))
+        v=np.sin(2*np.pi*(x*5-y*11+.12*phase))
+        h=.27*u*v-.14*np.exp(-(u*12)**2)-.14*np.exp(-(v*12)**2)+.10*fine
     else:
         h = 0.28 * np.cos(2 * np.pi * (x * 12 + 0.25 * np.cos(2 * np.pi * y * 10))) * np.cos(2 * np.pi * y * 10) + 0.12 * fine
     h *= strength
@@ -1373,19 +3276,75 @@ def smooth_surface(pos, normals, tri, strength, passes):
                                "energyBefore": initial_energy, "energyAfter": energy(current), "acceptedPasses": accepted}
 
 
-def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_strength=0.7):
+def sculpt_surface(pos, normals, tri, controls):
+    """승인 정적 메시의 명시 국소 조형. C2 연속 거리장 및 역전치 법선 변환."""
+    pos, normals, tri = np.asarray(pos, float), np.asarray(normals, float), np.asarray(tri, np.int64)
+    if (pos.ndim != 2 or pos.shape[1] != 3 or normals.shape != pos.shape
+            or not len(pos) or not len(tri) or not np.isfinite(pos).all() or not np.isfinite(normals).all()
+            or tri.min() < 0 or tri.max() >= len(pos) or not isinstance(controls, list) or not 1 <= len(controls) <= 8):
+        raise ValueError("국소 조형 입력 오류")
+    lo, span = pos.min(0), np.ptp(pos, axis=0)
+    scale = float(np.linalg.norm(span))
+    if scale <= 1e-9 or np.any(np.linalg.norm(normals, axis=1) <= 1e-9):
+        raise ValueError("원본 크기 또는 법선 오류")
+    displacement = np.zeros_like(pos)
+    jacobian = np.broadcast_to(np.eye(3), (len(pos), 3, 3)).copy()
+    for control in controls:
+        center = np.asarray(control.get("center"), float)
+        delta = np.asarray(control.get("delta"), float)
+        radius = float(control.get("radius", .2))
+        if (center.shape != (3,) or delta.shape != (3,) or not np.isfinite(center).all() or not np.isfinite(delta).all()
+                or np.any(center < 0) or np.any(center > 1) or not .05 <= radius <= .6
+                or np.linalg.norm(delta) > .08):
+            raise ValueError("조형 중심·반경·이동 한계 오류")
+        offset = pos - (lo + center * span)
+        delta = delta * scale
+        radius *= scale
+        u = np.sum(offset * offset, axis=1) / radius**2
+        mask = u < 1
+        if not mask.any():
+            raise ValueError("조형 범위 내 원본 정점 없음")
+        v = 1-u[mask]
+        displacement[mask] += v[:, None]**3 * delta
+        grad = (-6/radius**2) * v[:, None]**2 * offset[mask]
+        jacobian[mask] += delta[None,:,None] * grad[:,None,:]
+    moved = np.linalg.norm(displacement, axis=1)
+    if moved.max() > scale*.080001 or moved.max() <= scale*1e-9:
+        raise ValueError("누적 조형 이동 한계 또는 형상 변화 없음")
+    determinants = np.linalg.det(jacobian)
+    if determinants.min() < .3 or not np.isfinite(determinants).all():
+        raise ValueError("국소 조형 접힘 위험")
+    result = pos + displacement
+    old = np.cross(pos[tri[:,1]]-pos[tri[:,0]], pos[tri[:,2]]-pos[tri[:,0]])
+    new = np.cross(result[tri[:,1]]-result[tri[:,0]], result[tri[:,2]]-result[tri[:,0]])
+    a,b = np.linalg.norm(old,axis=1),np.linalg.norm(new,axis=1)
+    if np.any(a <= scale**2*1e-12) or np.any(b < .4*a) or np.any(b > 2.5*a):
+        raise ValueError("원본 퇴화 면 또는 면적 변화 초과")
+    orient = np.sum(old*new,axis=1)/(a*b)
+    if orient.min() < .65:
+        raise ValueError("조형 면 방향 변화 초과")
+    changed = moved > scale*1e-9
+    updated = normals.copy()
+    n = np.linalg.solve(jacobian[changed].transpose(0,2,1), normals[changed,:,None])[:,:,0]
+    updated[changed] = n / np.linalg.norm(n, axis=1)[:,None]
+    return result, updated, {"method":"LOCAL_C2_SCULPT", "controls":controls,
+                             "movedVertices":int(changed.sum()), "maxRelativeDisplacement":float(moved.max()/scale),
+                             "minJacobianDeterminant":float(determinants.min()),"minFaceDirectionCosine":float(orient.min())}
+
+
+def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_strength=0.7, sculpt=None, subdivide=0, preserve_textures=False):
     """실제 승인 모델에만 가공. 수치 검사는 화면 평가가 아니며 항상 검증 후보로 남긴다."""
     raw, original, proof = approved_original(src, game)
     src, out = Path(src).resolve(), Path(out).resolve()
     hold = (Path(game).resolve() / "assets/inbox-hold").resolve()
     if hold not in out.parents or out == src or out.suffix != ".glb" or out.exists() or Path(str(out) + ".license.json").exists():
         raise ValueError("새 검증 보관 경로만 허용, 원본/기존 후보 덮어쓰기 금지")
-    if size not in (128, 256, 512, 1024) or not 1 <= passes <= 5 or not materials or any(role not in SURFACE_PROFILES for role in materials.values()):
+    if size not in (128, 256, 512, 1024) or not 1 <= passes <= 5 or (not materials and not shape and sculpt is None and not subdivide) or any(role not in SURFACE_PROFILES for role in materials.values()):
         raise ValueError("소재·해상도·반복 횟수 범위 오류")
     if not 0.5 <= surface_strength <= 1.3:
         raise ValueError("표면 강도는 0.5~1.3")
-    if not 0 <= shape <= 0.25:
-        raise ValueError("형상 보정 강도는 0~0.25")
+    if not 0 <= shape <= 0.25 or (shape and sculpt is not None):
+        raise ValueError("형상 보정 강도는 0~0.25, 국소 조형과 동시 사용 금지")
     g = Glb(raw)
     if len(raw) < 20 or struct.unpack_from("<II", raw, 4) != (2, len(raw)) or len(g.j.get("buffers", [])) != 1:
         raise ValueError("GLB v2 단일 내장 버퍼만 가공")
@@ -1398,30 +3357,84 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_str
         raise ValueError("원본 메시·관절 검사 실패")
     prims = [p for mesh in g.j.get("meshes", []) for p in mesh.get("primitives", [])]
     changes, trials, uv_added, shape_report = [], [], 0, []
-    if shape:
+    skin_uv_added = 0
+    if type(subdivide) is not int or not 0 <= subdivide <= 2:
+        raise ValueError("메시 세분화는 최대 2단계")
+    geometry_edit = bool(shape or sculpt is not None or subdivide)
+    subdivision_report = []
+    if geometry_edit:
         # 부품 경계·리그·애니·모프·복잡한 정점 속성 보존이 우선이다.
         if len(prims) != 1 or len(g.j.get("meshes", [])) != 1 or g.j.get("skins") or g.j.get("animations") or any(n.get("skin") is not None for n in g.j.get("nodes", [])):
             raise ValueError("형상 보정은 단일 정적 메시만 허용")
         p = prims[0]
         attrs = p.get("attributes", {})
-        if p.get("material") not in materials or p.get("targets") or p.get("extensions") or p.get("mode", 4) != 4 or "indices" not in p or set(attrs) - {"POSITION", "NORMAL", "TEXCOORD_0"} or not {"POSITION", "NORMAL"} <= set(attrs):
+        if (materials and p.get("material") not in materials) or p.get("targets") or p.get("extensions") or p.get("mode", 4) != 4 or "indices" not in p or set(attrs) - {"POSITION", "NORMAL", "TEXCOORD_0"} or not {"POSITION", "NORMAL"} <= set(attrs):
             raise ValueError("복합·미선택 메시 형상 보정 보류")
         if any(g.j["accessors"][attrs[k]]["componentType"] != 5126 or g.j["accessors"][attrs[k]].get("sparse") for k in ("POSITION", "NORMAL")):
             raise ValueError("양자화·희소 정점 형상 보정 보류")
         pos, normals = g.accessor(attrs["POSITION"]), g.accessor(attrs["NORMAL"])
         tri = g.accessor(p["indices"]).astype(np.int64).reshape(-1, 3)
-        pos2, norm2, result = smooth_surface(pos, normals, tri, shape, passes)
-        shape_report.append(result)
-        if result["movedVertices"]:
-            attrs["POSITION"] = g.add_accessor(pos2, 5126, "VEC3", 34962, True)
-            attrs["NORMAL"] = g.add_accessor(norm2, 5126, "VEC3", 34962)
+        if subdivide:
+            # 공유 변의 중점을 한 번만 생성한다. UV 이음은 원본 인덱스별로 유지한다.
+            # 원본 삼각형 표면을 그대로 분할한 뒤 조형하므로 더 세밀한 변형이 가능하다.
+            if (len(tri) * 4**subdivide > 40000 or len(pos) > 100000
+                    or not len(tri) or tri.min() < 0 or tri.max() >= len(pos)
+                    or not np.isfinite(pos).all() or not np.isfinite(normals).all()
+                    or any(g.j["accessors"][ai].get("sparse") or g.j["accessors"][ai].get("extensions")
+                           or g.j["accessors"][ai]["componentType"] != 5126 for ai in attrs.values())):
+                raise ValueError("세분화 예산 또는 지원 원본 범위 초과")
+            uv = g.accessor(attrs["TEXCOORD_0"]) if "TEXCOORD_0" in attrs else None
+            if uv is not None and (uv.shape != (len(pos),2) or not np.isfinite(uv).all()):
+                raise ValueError("원본 UV 오류")
+            for level in range(subdivide):
+                old_count, old_vertices = len(tri), len(pos)
+                edges = np.stack((tri[:,[0,1]],tri[:,[1,2]],tri[:,[2,0]]),axis=1)
+                unique, inv = np.unique(np.sort(edges.reshape(-1,2),axis=1),axis=0,return_inverse=True)
+                mid = inv.reshape(-1,3)+old_vertices
+                a,b,c=tri.T
+                ab,bc,ca=mid.T
+                tri=np.stack((np.stack((a,ab,ca),axis=1),np.stack((ab,b,bc),axis=1),
+                              np.stack((ca,bc,c),axis=1),np.stack((ab,bc,ca),axis=1)),axis=1).reshape(-1,3)
+                mid_norm=normals[unique].mean(1)
+                norm_len=np.linalg.norm(mid_norm,axis=1)
+                if np.any(norm_len<1e-8):
+                    raise ValueError("서로 반대인 원본 법선의 세분화 보류")
+                pos=np.concatenate((pos,pos[unique].mean(1)))
+                normals=np.concatenate((normals,mid_norm/norm_len[:,None]))
+                if uv is not None:
+                    uv=np.concatenate((uv,uv[unique].mean(1)))
+                subdivision_report.append({"level":level+1,"trianglesBefore":old_count,"trianglesAfter":len(tri),
+                                           "verticesBefore":old_vertices,"verticesAfter":len(pos)})
+            p["indices"]=g.add_accessor(tri.reshape(-1),5125 if len(pos)>65535 else 5123,"SCALAR",34963)
+            if uv is not None:
+                attrs["TEXCOORD_0"]=g.add_accessor(uv,5126,"VEC2",34962)
+        result=None
+        if sculpt is not None:
+            pos, normals, result = sculpt_surface(pos, normals, tri, sculpt)
+        elif shape:
+            pos, normals, result = smooth_surface(pos, normals, tri, shape, passes)
+        if result is not None:
+            shape_report.append(result)
+        if subdivide or (result is not None and result["movedVertices"]):
+            attrs["POSITION"] = g.add_accessor(pos, 5126, "VEC3", 34962, True)
+            attrs["NORMAL"] = g.add_accessor(normals, 5126, "VEC3", 34962)
     for mi, role in sorted(materials.items()):
         if not 0 <= mi < len(g.j.get("materials", [])):
             raise ValueError("재질 번호 없음")
         mat = g.j["materials"][mi]
         pbr = mat.setdefault("pbrMetallicRoughness", {})
-        if any(k.endswith("Texture") for k in pbr) or any(k.endswith("Texture") for k in mat) or mat.get("extensions") or mat.get("alphaMode", "OPAQUE") != "OPAQUE":
+        existing_textures = any(k.endswith("Texture") for k in pbr) or any(k.endswith("Texture") for k in mat)
+        normal_only = bool(preserve_textures and existing_textures and "baseColorTexture" in pbr and "normalTexture" not in mat)
+        if mat.get("extensions") or mat.get("alphaMode", "OPAQUE") != "OPAQUE" or (existing_textures and not normal_only):
             raise ValueError("정상 원본 텍스처·확장 재질·투명 재질 보호")
+        if normal_only:
+            # 원색/금속성/거칠기/발광/기존 맵을 그대로 두고 비어 있는 노멀만 생성.
+            base_info=pbr["baseColorTexture"]
+            if base_info.get("extensions") or base_info.get("texCoord",0)!=0:
+                raise ValueError("원본 UV 변환 또는 보조 UV의 노멀 자동 보완 보류")
+            source_texture=g.j["textures"][base_info["index"]]
+            if source_texture.get("extensions") or "source" not in source_texture:
+                raise ValueError("확장 텍스처 형식 보호")
         targets = [p for p in prims if p.get("material") == mi]
         if not targets:
             raise ValueError("사용하지 않는 재질")
@@ -1432,9 +3445,28 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_str
                 if not np.isfinite(coords).all() or np.ptp(coords, axis=0).min() <= 1e-8:
                     raise ValueError("잘못된 원본 UV: 수동 정밀 가공 필요")
                 continue
-            # 정적 원본만 면별 투영. 뼈/모프/기존 특수 속성은 임의 재작성 금지.
-            if g.j.get("skins") or g.j.get("animations") or p.get("targets") or p.get("extensions") or p.get("mode", 4) != 4 or "indices" not in p or set(a) != {"POSITION", "NORMAL"}:
+            if normal_only:
+                raise ValueError("기존 색상 텍스처의 UV 누락: 원본 배치 보존")
+            # 리그가 있는 승인 원본도 면별 UV 이음 정점을 복제할 수 있다.
+            # 정점별 원본 속성의 바이트를 그대로 복제하고 관절/동작/모프의 의미는 바꾸지 않는다.
+            skinned = "JOINTS_0" in a or "WEIGHTS_0" in a
+            supported = {"POSITION", "NORMAL", "COLOR_0", "JOINTS_0", "WEIGHTS_0"}
+            if (p.get("targets") or p.get("extensions") or p.get("mode", 4) != 4
+                    or "indices" not in p or set(a) - supported or not {"POSITION", "NORMAL"} <= set(a)
+                    or (skinned and not {"JOINTS_0", "WEIGHTS_0"} <= set(a))):
                 raise ValueError("UV 없는 리그·특수 메시: 수동 가공 필요")
+            if skinned:
+                ja, wa = (g.j["accessors"][a[k]] for k in ("JOINTS_0", "WEIGHTS_0"))
+                if (ja["type"] != "VEC4" or ja["componentType"] not in (5121, 5123) or ja.get("normalized")
+                        or wa["type"] != "VEC4" or wa["componentType"] not in (5121, 5123, 5126)
+                        or (wa["componentType"] != 5126 and wa.get("normalized") is not True)):
+                    raise ValueError("지원하지 않는 관절 가중치 형식")
+                weights = g.accessor(a["WEIGHTS_0"])
+                if not np.isfinite(weights).all() or np.any(weights < 0) or np.any(np.abs(weights.sum(axis=1) - 1) > 0.01):
+                    raise ValueError("원본 관절 가중치 불량: 먼저 수리")
+            if any(g.j["accessors"][i].get("sparse") or g.j["accessors"][i].get("extensions")
+                   or "bufferView" not in g.j["accessors"][i] for i in [*a.values(), p["indices"]]):
+                raise ValueError("희소·압축 원본 UV 자동 변경 보류")
             pos, normals = g.accessor(a["POSITION"]), g.accessor(a["NORMAL"])
             idx = g.accessor(p["indices"]).astype(np.int64).reshape(-1, 3)
             face = pos[idx]
@@ -1460,9 +3492,39 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_str
             # 정량화 원본을 임의 float 변환하지 않는다.
             if any(g.j["accessors"][a[k]]["componentType"] != 5126 for k in ("POSITION", "NORMAL")):
                 raise ValueError("양자화 메시 UV 자동 변경 보류")
-            p["attributes"] = {"POSITION": g.add_accessor(new_pos, 5126, "VEC3", 34962, True), "NORMAL": g.add_accessor(new_norm, 5126, "VEC3", 34962), "TEXCOORD_0": g.add_accessor(uv, 5126, "VEC2", 34962)}
+            # UV 이음에서 같은 정점을 나눌 때 정규화된 정수 가중치/색도 원시 바이트 단위로 보존한다.
+            copied = {}
+            for name, ai in a.items():
+                acc = g.j["accessors"][ai]
+                view = g.j["bufferViews"][acc["bufferView"]]
+                item = COMP[acc["componentType"]][1] * NCOMP[acc["type"]]
+                stride = view.get("byteStride", item)
+                offset = acc.get("byteOffset", 0)
+                if (acc["count"] != len(pos) or view.get("buffer") != 0 or view.get("extensions")
+                        or stride < item or offset < 0 or offset + (len(pos)-1)*stride + item > view["byteLength"]):
+                    raise ValueError("원본 정점 속성 범위 오류")
+                raw_view = g.view_bytes(acc["bufferView"])
+                rows = np.ndarray((len(pos), item), dtype=np.uint8, buffer=raw_view, offset=offset, strides=(stride, 1))
+                selected_rows = np.ascontiguousarray(rows[ids])
+                if not np.array_equal(selected_rows[inv], rows[idx.reshape(-1)]):
+                    raise ValueError("UV 이음 정점 속성 보존 실패")
+                new_acc = dict(acc)
+                new_acc.pop("byteOffset", None)
+                new_acc["bufferView"] = g.add_view(selected_rows.tobytes(), 34962)
+                new_acc["count"] = len(ids)
+                if "min" in acc or "max" in acc:
+                    values = np.frombuffer(selected_rows.tobytes(), dtype=NP[acc["componentType"]]).reshape(len(ids), -1)
+                    if "min" in acc:
+                        new_acc["min"] = values.min(axis=0).tolist()
+                    if "max" in acc:
+                        new_acc["max"] = values.max(axis=0).tolist()
+                g.j["accessors"].append(new_acc)
+                copied[name] = len(g.j["accessors"]) - 1
+            copied["TEXCOORD_0"] = g.add_accessor(uv, 5126, "VEC2", 34962)
+            p["attributes"] = copied
             p["indices"] = g.add_accessor(inv, 5125 if len(ids) > 65535 else 5123, "SCALAR", 34963)
             uv_added += 1
+            skin_uv_added += int(skinned)
         selected = None
         # 수치 목표 미달만 강도를 조절한다. 최고 점수/시각 합격을 가장하지 않는다.
         for step in range(passes):
@@ -1476,16 +3538,24 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_str
         if selected is None:
             raise ValueError("정밀 표면 수치 검사 실패: 후보 미생성")
         ids = []
-        for label, data in zip(("color", "normal", "roughmetal"), selected):
+        selected_maps = [("normal", selected[1])] if normal_only else list(zip(("color", "normal", "roughmetal"), selected))
+        for label, data in selected_maps:
             vi = g.add_view(data)
             images = g.j.setdefault("images", [])
             images.append({"name": f"{role}_{mi}_{label}", "mimeType": "image/png", "bufferView": vi})
             textures = g.j.setdefault("textures", [])
-            textures.append({"source": len(images) - 1})
+            texture={"source":len(images)-1}
+            if normal_only and "sampler" in source_texture:
+                texture["sampler"]=source_texture["sampler"]
+            textures.append(texture)
             ids.append(len(textures) - 1)
-        pbr.update({"baseColorTexture": {"index": ids[0]}, "metallicRoughnessTexture": {"index": ids[2]}, "roughnessFactor": 1.0, "metallicFactor": 1.0})
-        mat["normalTexture"] = {"index": ids[1]}
-        changes.append({"material": mi, "role": role, "maps": 3})
+        if normal_only:
+            mat["normalTexture"]={"index":ids[0],"scale":.65}
+            changes.append({"material":mi,"role":role,"maps":1,"originalTexturesPreserved":True})
+        else:
+            pbr.update({"baseColorTexture": {"index": ids[0]}, "metallicRoughnessTexture": {"index": ids[2]}, "roughnessFactor": 1.0, "metallicFactor": 1.0})
+            mat["normalTexture"] = {"index": ids[1]}
+            changes.append({"material": mi, "role": role, "maps": 3})
     data = g.to_bytes()
     if len(data) > 20_000_000 or not g.bin.startswith(before_bin) or before_scene != json.dumps([g.j.get(k) for k in ("nodes", "skins", "animations", "scenes")], sort_keys=True):
         raise ValueError("원본 버퍼·관절·크기 보호 실패")
@@ -1493,25 +3563,32 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_str
     a, b = Glb(raw), Glb(data)
     va, fa, _ = mesh_world_geometry(a, Scene(a))
     vb, fb, _ = mesh_world_geometry(b, Scene(b))
-    if fa.shape != fb.shape:
-        raise ValueError("원본 삼각형 수 변경")
-    moved_world = float(np.linalg.norm(va[fa] - vb[fb], axis=2).max())
+    reference = va[fa]
+    for _ in range(subdivide):
+        a0,b0,c0 = reference.transpose(1,0,2)
+        ab,bc,ca=(a0+b0)/2,(b0+c0)/2,(c0+a0)/2
+        reference=np.stack((np.stack((a0,ab,ca),axis=1),np.stack((ab,b0,bc),axis=1),
+                            np.stack((ca,bc,c0),axis=1),np.stack((ab,bc,ca),axis=1)),axis=1).reshape(-1,3,3)
+    if reference.shape != vb[fb].shape:
+        raise ValueError("예상 삼각형 수 불일치")
+    moved_world = float(np.linalg.norm(reference - vb[fb], axis=2).max())
     world_scale = float(np.linalg.norm(np.ptp(va, axis=0)))
-    if not shape and not np.allclose(va[fa], vb[fb], rtol=0, atol=1e-7):
+    if not shape and sculpt is None and not np.allclose(reference, vb[fb], rtol=0, atol=world_scale*1e-7+1e-7):
         raise ValueError("원본 세계 좌표 형상 변경")
-    if shape and moved_world > world_scale * 0.00501 + 1e-8:
+    if geometry_edit and moved_world > world_scale * (0.08001 if sculpt is not None else 0.00501) + 1e-8:
         raise ValueError("세계 좌표 형상 허용 이동 초과")
-    if shape:
-        old_faults, new_faults = mesh_faults(va, fa), mesh_faults(vb, fb)
+    if geometry_edit:
+        old_faults = mesh_faults(reference.reshape(-1,3),np.arange(reference.size//3).reshape(-1,3)) if subdivide else mesh_faults(va, fa)
+        new_faults = mesh_faults(vb, fb)
         if any(new_faults.get(k, 0) > old_faults.get(k, 0) for k in ("degenerate", "openEdges", "nonManifold", "flippedEdges", "floatingBits", "pieces")):
             raise ValueError("형상 보정 후 메시 결함 증가")
     out.parent.mkdir(parents=True, exist_ok=True)
     meta = {"license": "CC0-1.0", "author": proof["author"], "source": proof["source"], "derived": True, "refinementVersion": 1,
             "originalFiles": [original], "sourceSha256": hashlib.sha256(data).hexdigest(), "sourceSizeBytes": len(data),
             "originalGeometrySha256": hashlib.sha256(before_bin).hexdigest(), "triangles": len(fb), "textureSize": size,
-            "modification": ("Approved original material-slot PBR and bounded static surface smoothing; triangles, boundaries, transforms and original buffer preserved" if shape_report and shape_report[0]["movedVertices"] else "Approved original material-slot PBR detail; existing geometry, transforms, rig and animations preserved"),
-            "shapeRefinement": shape_report, "maxWorldDisplacement": moved_world,
-            "materials": changes, "uvAddedPrimitives": uv_added, "trials": trials, "surfaceStrength": surface_strength,
+            "modification": ("Approved original indexed surface subdivision; optional bounded sculpt and material refinement; original buffer retained" if subdivide else "") or ("Approved original localized sculpt; triangle topology, UV, transforms and original buffer preserved" if sculpt is not None else ("Approved original material-slot PBR and bounded static surface smoothing; triangles, boundaries, transforms and original buffer preserved" if shape_report and shape_report[0]["movedVertices"] else "Approved original material-slot PBR detail; existing geometry, transforms, rig and animations preserved")),
+            "shapeRefinement": shape_report, "subdivision": subdivision_report, "maxWorldDisplacement": moved_world,
+            "materials": changes, "uvAddedPrimitives": uv_added, "skinUvPreservedPrimitives": skin_uv_added, "trials": trials, "surfaceStrength": surface_strength,
             "registrationStatus": "HOLD_VISUAL_FIT_QA", "nativeVisualQa": "UNVERIFIED", "r15FitQa": "UNVERIFIED"}
     with out.open("xb") as f:
         f.write(data)
@@ -2038,6 +4115,15 @@ def main(argv):
         print(f"바꿈 {len(done)}: {', '.join(done[:20])}")
         print(f"그대로 {len(left)}: {', '.join(left[:20])}")
         return 0
+    if cmd == "rig":
+        try:
+            skeleton = json.loads(Path(opt("--skeleton")).read_text(encoding="utf-8"))
+            report = rig(argv[1], opt("-o"), opt("--game", "roblox-games/mare-essentia"), skeleton)
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+            return 0
+        except (ValueError, OSError, KeyError, TypeError, IndexError, AttributeError) as e:
+            print("리깅 가공 보류:", e, file=sys.stderr)
+            return 1
     if cmd == "refine":
         try:
             if "--resident-trim" in argv or "--resident-budget" in argv:
@@ -2046,8 +4132,9 @@ def main(argv):
                 rep = refine_resident_trim(argv[1], opt("-o"), opt("--game", "roblox-games/mare-essentia"), geometry="--resident-budget" in argv)
                 print(json.dumps(rep, ensure_ascii=False, indent=2))
                 return 0
-            materials = {int(k): v for k, v in (x.split(":", 1) for x in opt("--materials", "").split(","))}
-            rep = refine(argv[1], opt("-o"), opt("--game", "roblox-games/mare-essentia"), materials, int(opt("--size", 256)), int(opt("--passes", 3)), float(opt("--smooth", 0)), float(opt("--strength", 0.7)))
+            materials = {int(k): v for k, v in (x.split(":", 1) for x in opt("--materials", "").split(",") if x)}
+            sculpt = json.loads(Path(opt("--sculpt")).read_text(encoding="utf-8")) if opt("--sculpt") else None
+            rep = refine(argv[1], opt("-o"), opt("--game", "roblox-games/mare-essentia"), materials, int(opt("--size", 256)), int(opt("--passes", 3)), float(opt("--smooth", 0)), float(opt("--strength", 0.7)), sculpt, int(opt("--subdivide", 0)), "--preserve-textures" in argv)
             print(json.dumps(rep, ensure_ascii=False, indent=2))
             return 0
         except (ValueError, OSError, KeyError, TypeError, IndexError) as e:
