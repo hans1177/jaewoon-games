@@ -20,15 +20,20 @@ def main():
     rows, articles = source.split("\nlocal Articles:", 1)
     rows = rows.split("\nlocal Rows:", 1)[1].split("\nfor _, r in Rows do", 1)[0]
     accepted = set()
+    mapping = {}
     for row in rows.splitlines():
         match = re.match(r'^\s*\{\s*"([a-z][a-z0-9_]*)"', row)
         if match and not re.search(r'evidence\s*=\s*"fiction"', row):
             accepted.add(match[1])
-    mapping = {}
+            title = re.search(r'\bwikiTitle\s*=\s*"([^"]+)"', row)
+            if title:
+                mapping[match[1]] = unquote(title[1]).replace("_", " ")
     for key, raw in re.findall(r'(?m)^\t([a-z][a-z0-9_]*)\s*=\s*\{\s*topic\s*=\s*"([^"]+)"', articles):
         title = unquote(raw).replace("_", " ")
         if key in accepted and not re.search(r'[\x00-\x1f|#<>]', title) and len(title) <= 160:
-            mapping[key] = title
+            mapping.setdefault(key, title)
+    mapping = {key: title for key, title in mapping.items()
+               if 0 < len(title) <= 160 and not re.search(r"[\x00-\x1f|#<>]", title)}
     titles = sorted(set(mapping.values()))
     cache = {}
     for start in range(0, len(titles), 20):
