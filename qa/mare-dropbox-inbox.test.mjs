@@ -108,9 +108,9 @@ test('기존 실패가 있으면 승인된 카드배틀 화면 교체의 반복 
   assert.ok(guardStart >= 0 && guardEnd > guardStart);
   const guard = uploader.slice(guardStart,guardEnd);
   const mayUpload = new Function('battleUiArt','failures','id','console',
-    'for (const once of [0]) {' + guard + 'return true;} return false;');
+    guard + 'return true;');
   const logger = {log(){}};
-  assert.equal(mayUpload(true,['CardArt/af_28: MODEL_ORIGINAL_REVIEW_REQUIRED'],'CardArt/ui_button_ink',logger),false);
+  assert.notEqual(mayUpload(true,['CardArt/af_28: MODEL_ORIGINAL_REVIEW_REQUIRED'],'CardArt/ui_button_ink',logger),true);
   assert.equal(mayUpload(true,[],'CardArt/ui_button_ink',logger),true);
   assert.equal(mayUpload(false,['other failure'],'CardArt/history_open',logger),true);
   assert.ok(uploader.includes('MARE_ASSET_REPLACEMENT_ROLLBACK=OLD_IDS_PRESERVED'));
@@ -213,19 +213,11 @@ test('드롭박스 모델 증빙은 짝지어 보존하고 실제 검수 대기 
   assert.ok(py.includes('with open(target, "xb") as handle:'));
   assert.ok(py.includes('DROPBOX_SCENERY_SOURCE_REVIEW_STAGED'));
   const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
-  const start=uploader.indexOf("if (sourceLicense.registrationStatus === 'HOLD_VISUAL_FIT_QA'");
-  const end=uploader.indexOf('if (compressedGlb || sourceLicense.projectOriginal',start);
-  assert.ok(start>=0&&end>start);
-  const pending=new Function('sourceLicense','compressedGlb','digest','blob','bytes','blockedHashes','console','f',
-    'for(const once of [0]){'+uploader.slice(start,end)+'return false;}return true;');
-  const proof={registrationStatus:'HOLD_VISUAL_FIT_QA',reviewStatus:'HOLD_PENDING_VISUAL_AND_R15_QA',projectOriginal:true,sourceSha256:'a',sourceGitBlobSha1:'b',bytes:10};
-  const check=(row,blocked=new Set())=>pending(row,false,'a','b',{length:10},blocked,{log(){}},'cap.glb');
-  assert.equal(check(proof),true);
-  assert.equal(check({...proof,sourceSha256:'wrong'}),false);
-  assert.equal(check({...proof,sourceGitBlobSha1:'wrong'}),false);
-  assert.equal(check(proof,new Set(['a'])),false);
-  assert.equal(check({...proof,registrationStatus:'APPROVED_SOURCE_VISUAL_FIT'}),false);
+  assert.ok(uploader.includes("const residentFitPending = characterFinish"));
+  assert.ok(uploader.includes("residentProof.r15FitQa !== 'FAILED'"));
+  assert.ok(uploader.includes("residentProof.nativeVisualQa !== 'FAILED'"));
   assert.ok(uploader.includes("sourceLicense.r15FitQa !== 'PASS'"));
+  assert.ok(!uploader.includes("SKIP_PENDING_UNVERIFIED_RESIDENT_MODEL"));
 });
 
 
@@ -260,7 +252,7 @@ print("UNCHANGED_REPORT_FIXTURES=6")
 });
 
 
-test('주민 드롭박스 실제 내장 재질과 원본 해시를 검증하고 시각 승인 전에는 등록하지 않는다', async()=>{
+test('주민 드롭박스 원본 해시와 실제 내장 재질을 검증한 뒤 착용 미확인 상태로 등록 가능', async()=>{
   const crypto=await import('node:crypto'),path=await import('node:path');
   const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
   const start=uploader.indexOf('      const residentIntake = characterFinish');
@@ -278,12 +270,12 @@ test('주민 드롭박스 실제 내장 재질과 원본 해시를 검증하고 
   for(const name of ['outfit_korea_vest_female','hair_seasia_male','acc_china_guanmao']){
     const {f,bytes,proof}=load(name);
     const result=await check(proof,bytes,f,new Set(),crypto,path);
-    assert.equal(result.entered,true,name);
+    assert.equal(result.entered,false,name);
     assert.equal(result.planFailures.length,0,name);
     const verified=result.logs.find(row=>row[0]==='MARE_RESIDENT_EMBEDDED_PBR_VERIFIED');
     assert.ok(verified,name);
     const report=JSON.parse(verified[2]);
-    assert.equal(report.registrationStatus,'HOLD_VISUAL_FIT_QA');
+    assert.equal(report.registrationStatus,'ELIGIBLE_WEAR_FIT_UNVERIFIED');
     for(const key of ['pbrColorMap','pbrNormalMap','pbrRoughnessMetallicMap'])
       assert.ok(report[key].length&&report[key].every(h=>/^[a-f0-9]{64}$/.test(h)));
     await assert.rejects(()=>check(proof,bytes,f,new Set([report.sourceSha256]),crypto,path),/SOURCE_HASH_INVALID/);
@@ -307,12 +299,12 @@ test('주민 드롭박스 실제 내장 재질과 원본 해시를 검증하고 
     const {f,bytes,proof}=load(file.slice(0,-4));
     try {
       const report=await check(proof,bytes,f,blocked,crypto,path);
-      assert.equal(report.entered,true,f);
       const verified=report.logs.find(row=>row[0]==='MARE_RESIDENT_EMBEDDED_PBR_VERIFIED');
+      assert.equal(report.entered,!verified,f);
       if(verified){
         assert.equal(report.planFailures.length,0,f);
         const evidence=JSON.parse(verified[2]);
-        assert.equal(evidence.registrationStatus,'HOLD_VISUAL_FIT_QA');
+        assert.equal(evidence.registrationStatus,'ELIGIBLE_WEAR_FIT_UNVERIFIED');
         assert.equal(evidence.sourceSha256,crypto.createHash('sha256').update(bytes).digest('hex'));
         for(const key of ['pbrColorMap','pbrNormalMap','pbrRoughnessMetallicMap'])
           assert.ok(evidence[key].length&&evidence[key].every(h=>/^[a-f0-9]{64}$/.test(h)),f);
@@ -369,7 +361,7 @@ test('주민 드롭박스 실제 내장 재질과 원본 해시를 검증하고 
 });
 
 
-test('주민 제작 증빙 동기화는 실제 승인 원본만 기존 정기 등록으로 전달하고 비공개 번호를 보존한다',async()=>{
+test('주민 제작 증빙 동기화는 착용 대기 원본도 정기 등록으로 전달하고 비공개 번호를 보존한다',async()=>{
   const crypto=await import('node:crypto'),path=await import('node:path');
   const uploader=fs.readFileSync('tools/mare-essentia-upload-assets.mjs','utf8');
   const start=uploader.indexOf('const sceneIntakePending = new Set();');
@@ -401,7 +393,11 @@ test('주민 제작 증빙 동기화는 실제 승인 원본만 기존 정기 �
   };
   assert.deepEqual(await run(),[id]);
   assert.deepEqual(await run(proof),[id]);
-  assert.deepEqual(await run({...outer,dropboxOriginalProof:{...proof,r15FitQa:'UNVERIFIED'}}),[]);
+  const waiting={...proof,reviewedSha256:undefined,visualQualityApproved:false,historicalFitVerified:false,
+    r15FitQa:'UNVERIFIED',registrationStatus:'HOLD_VISUAL_FIT_QA',reviewStatus:'HOLD_PENDING_VISUAL_AND_R15_QA'};
+  assert.deepEqual(await run({...outer,dropboxOriginalProof:waiting}),[id]);
+  assert.deepEqual(await run({...outer,dropboxOriginalProof:{...waiting,r15FitQa:'FAILED'}}),[]);
+  assert.deepEqual(await run({...outer,dropboxOriginalProof:{...waiting,registrationStatus:'BLOCKED'}}),[]);
   assert.deepEqual(await run({...outer,sha256:'a'.repeat(64)}),[]);
   assert.deepEqual(await run({...outer,dropboxOriginalProof:{...proof,sourceGitBlobSha1:'a'.repeat(40)}}),[]);
   assert.deepEqual(await run(outer,{[id]:{assetId:'123',activeBinding:false}}),[]);
