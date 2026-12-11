@@ -3720,11 +3720,17 @@ function FieldScene.start(opts)
 	local titleCorner = Instance.new("UICorner")
 	titleCorner.CornerRadius = UDim.new(0, 6)
 	titleCorner.Parent = title
-	title.AnchorPoint = if compactTouch then Vector2.zero else Vector2.new(0.5, 0)
-	title.Position = if compactTouch then UDim2.fromOffset(109, 12) else UDim2.new(0.5, 0, 0, 18)
+	title.AnchorPoint = if visualMobile then Vector2.zero else Vector2.new(0.5, 0)
+	title.Position = if visualMobile then UDim2.fromOffset(109, 12) else UDim2.new(0.5, 0, 0, 18)
 	title.Size = UDim2.fromOffset(if compactTouch then math.min(112, math.max(72, workspace.CurrentCamera.ViewportSize.X - 232)) else 320, if compactTouch then 40 else 24) -- [좁은 세로] 시야 버튼과 제목 분리
-	title.TextWrapped = compactTouch
-	if compactTouch then title.TextSize = 11 end
+	-- 가로 화면 상단: 철수와 시야·미니맵 사이만 제목에 사용한다.
+	if visualMobile and not compactTouch then
+		local viewport = workspace.CurrentCamera.ViewportSize
+		local mapReserve = if viewport.Y < 380 then 108 + (if viewport.Y < MobileUI.ShortHeight then MobileUI.MapSmall else MobileUI.MapNormal) else 108
+		title.Size = UDim2.fromOffset(math.min(380, math.max(100, viewport.X - 109 - mapReserve - 8)), 32)
+	end
+	title.TextWrapped = visualMobile
+	if compactTouch then title.TextSize = 11 elseif visualMobile then title.TextSize = 13 end
 
 	local hpBack = Instance.new("Frame")
 	hpBack.AnchorPoint = Vector2.new(0.5, 0)
@@ -3893,9 +3899,9 @@ function FieldScene.start(opts)
 	-- [상호작용 안내] 평소 전투 HUD 배치는 유지하고 긴 유적 조사 기록만 별도 영역에 펼친다.
 	local note = label(gui, "", 14, Color3.fromRGB(255, 220, 160))
 	note.Name = "FieldInteractionNote"
-	note.AnchorPoint = if compactTouch then Vector2.zero else Vector2.new(0.5, 0)
-	note.Position = if compactTouch then UDim2.fromOffset(12, 260) else UDim2.new(0.5, 0, 0, 46)
-	note.Size = UDim2.fromOffset(if compactTouch then 206 else 320, 22)
+	note.AnchorPoint = if visualMobile then Vector2.zero else Vector2.new(0.5, 0)
+	note.Position = if compactTouch then UDim2.fromOffset(12, 260) elseif visualMobile then UDim2.fromOffset(109, 46) else UDim2.new(0.5, 0, 0, 46)
+	note.Size = UDim2.fromOffset(if compactTouch then 206 elseif visualMobile then title.Size.X.Offset else 320, 22)
 	note.BackgroundColor3 = Color3.fromRGB(19, 29, 40)
 	note.TextStrokeTransparency = 0.16
 	note.ZIndex = 9
@@ -3929,16 +3935,16 @@ function FieldScene.start(opts)
 		local weatherHud = if visualMobile and not compactTouch then gui:FindFirstChild("FieldWeatherClock") else nil
 		if questHud then questHud.Visible = not expanded end
 		if weatherHud then weatherHud.Visible = not expanded end
-		note.AnchorPoint = if compactTouch or (expanded and visualMobile) then Vector2.zero else Vector2.new(0.5, 0)
+		note.AnchorPoint = if visualMobile then Vector2.zero else Vector2.new(0.5, 0)
 		note.Position = if expanded then
 			(if compactTouch then UDim2.fromOffset(12, 398)
 				elseif narrowLandscape then UDim2.fromOffset(226, screen.Y - 108)
 				elseif visualMobile then UDim2.fromOffset(226, 210)
 				else UDim2.new(0.5, 0, 0, 190))
-			elseif compactTouch then UDim2.fromOffset(12, 260) else UDim2.new(0.5, 0, 0, 46)
+			elseif compactTouch then UDim2.fromOffset(12, 260) elseif visualMobile then UDim2.fromOffset(109, 46) else UDim2.new(0.5, 0, 0, 46)
 		note.Size = if expanded then UDim2.fromOffset(if compactTouch then 206 elseif narrowLandscape then math.min(244, screen.X - 404) elseif visualMobile then 244 else 256, 64)
-			else UDim2.fromOffset(if compactTouch then 206 else 320, 22)
-		note.TextWrapped = expanded
+			else UDim2.fromOffset(if compactTouch then 206 elseif visualMobile then title.Size.X.Offset else 320, 22)
+		note.TextWrapped = expanded or visualMobile
 		note.TextYAlignment = Enum.TextYAlignment.Center
 		note.TextSize = if expanded and narrowLandscape then 12 else 14
 		note.BackgroundTransparency = if expanded then 0.2 else 1
@@ -4225,6 +4231,10 @@ function FieldScene.start(opts)
 	-- [퀘스트 HUD] 주인공과 동료의 왼쪽 상태열을 비워 둔다.
 	questHint.Position = if compactTouch then UDim2.fromOffset(12, 286) else UDim2.fromOffset(226, 210)
 	questHint.Size = UDim2.fromOffset(if compactTouch then 206 elseif visualMobile then 212 else 230, 42)
+	if visualMobile and not compactTouch and workspace.CurrentCamera.ViewportSize.Y >= 380 then
+		questHint.Position = UDim2.fromOffset(12, 190)
+		questHint.Size = UDim2.fromOffset(160, 38)
+	end
 	questHint.TextWrapped = true
 	questHint.TextXAlignment = Enum.TextXAlignment.Left
 	if targetCard then
@@ -5250,6 +5260,11 @@ function FieldScene.start(opts)
 		-- [기후 HUD] 퀘스트 바로 아래에 배치한다.
 		timeLabel.Position = if compactTouch then UDim2.fromOffset(12, 332) else UDim2.fromOffset(226, 256)
 		timeLabel.Size = UDim2.fromOffset(if compactTouch then 206 elseif visualMobile then 252 else 300, 26)
+		if visualMobile and not compactTouch and workspace.CurrentCamera.ViewportSize.Y >= 380 then
+			timeLabel.Position = UDim2.fromOffset(12, 230)
+			timeLabel.Size = UDim2.fromOffset(160, 28)
+			timeLabel.TextWrapped = true
+		end
 		timeLabel.TextSize = 12
 		timeLabel.TextXAlignment = Enum.TextXAlignment.Left
 		-- 투명 발사대는 눈·빗방울의 발원점일 뿐, 동물·장식용 기본 파츠를 생성하지 않는다.
