@@ -121,7 +121,17 @@ local function applyCaptainAppearance(player, character)
 		character:SetAttribute("CaptainPortraitLook", nil)
 		return
 	end
-	if old and old:GetAttribute("PortraitId") == portrait then return end
+	local plannedNation = state.nationId
+	local plannedYear = tonumber(state.startYear or state.year) or 1517
+	local shelf = ReplicatedStorage:FindFirstChild("MareAssets")
+	local people = shelf and shelf:FindFirstChild("People")
+	local clothReady = people and people:FindFirstChild("outfit_coat")
+	local trimHat = people and people:FindFirstChild("acc_europe_tricorn")
+	local isNavyPilot = (plannedNation == "england" or plannedNation == "france")
+		and plannedYear >= 1680 and plannedYear < 1800
+	local lookMode = if isNavyPilot and clothReady then (if trimHat then "RegisteredCoatAndTricorn" else "RegisteredCoat") else "Original"
+	if isNavyPilot and clothReady and ReplicatedStorage:GetAttribute("MareAssetsSettled") then lookMode ..= "Settled" end
+	if old and old:GetAttribute("PortraitId") == portrait and old:GetAttribute("LookMode") == lookMode then return end
 	local human = character:FindFirstChildOfClass("Humanoid")
 	local chest, waist, head = character:FindFirstChild("UpperTorso"), character:FindFirstChild("LowerTorso"), character:FindFirstChild("Head")
 	if not human or human.RigType ~= Enum.HumanoidRigType.R15 or not chest or not waist or not head then return end
@@ -156,6 +166,7 @@ local function applyCaptainAppearance(player, character)
 	local costume = Instance.new("Model")
 	costume.Name = "CaptainOutfit"
 	costume:SetAttribute("PortraitId", portrait)
+	costume:SetAttribute("LookMode", lookMode)
 	costume:SetAttribute("CultureSheet", sheet or "atlantic")
 	costume:SetAttribute("Silhouette", silhouette)
 	costume.Parent = character
@@ -171,7 +182,55 @@ local function applyCaptainAppearance(player, character)
 		weld.Part0, weld.Part1 = body, p
 		weld.Parent = p
 	end
+	-- Wear the existing registered mesh before relying on the silhouette fallback.
+	local function fitRegistered(name, target, limits, adjust)
+		if not (people and D.AssetIds["People/" .. name] and target and target:IsA("BasePart")) then return false end
+		local source = people:FindFirstChild(name)
+		if not source or not source:IsA("Model") then return false end
+		local skin = source:Clone()
+		local parts, meshVisible = {}, false
+		for _, item in skin:GetDescendants() do
+			if item:IsA("LuaSourceContainer") or item:IsA("JointInstance") or item:IsA("Constraint")
+				or item:IsA("Humanoid") or item:IsA("AnimationController") then
+				item:Destroy()
+			elseif item:IsA("BasePart") then
+				table.insert(parts, item)
+				if item:IsA("MeshPart") and item.Transparency < 0.95 then meshVisible = true end
+			end
+		end
+		if not meshVisible or #parts > 12 then skin:Destroy(); return false end
+		local pivot, ext = skin:GetBoundingBox()
+		if math.min(ext.X, ext.Y, ext.Z) < 0.01 then skin:Destroy(); return false end
+		local scale = math.min(target.Size.X * limits.X / ext.X, target.Size.Y * limits.Y / ext.Y, target.Size.Z * limits.Z / ext.Z)
+		if scale <= 0 or scale >= math.huge or scale ~= scale then skin:Destroy(); return false end
+		skin:ScaleTo(skin:GetScale() * scale)
+		local scaledCenter = skin:GetBoundingBox()
+		local delta = scaledCenter:ToObjectSpace(skin:GetPivot())
+		local desired = target.CFrame * adjust
+		skin:PivotTo(desired * delta)
+		skin.Name = "CaptainRegistered_" .. name .. "_" .. target.Name
+		for _, part in parts do
+			part.Anchored, part.CanCollide, part.CanTouch, part.CanQuery = false, false, false, false
+			part.Massless = true
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0, weld.Part1 = target, part
+			weld.Parent = part
+		end
+		skin.Parent = costume
+		return true
+	end
 	local w, h, d = chest.Size.X, chest.Size.Y, chest.Size.Z
+	local realCoat = isNavyPilot and fitRegistered("outfit_coat", chest, Vector3.new(1.19, 1.44, 1.20), CFrame.new(0, -0.12, 0))
+	costume:SetAttribute("RegisteredCoatWorn", realCoat == true)
+	local hasTricorn = isNavyPilot and fitRegistered("acc_europe_tricorn", head, Vector3.new(1.65, 0.68, 1.65), CFrame.new(0, head.Size.Y * 0.58, 0))
+	costume:SetAttribute("RegisteredTricornWorn", hasTricorn == true)
+	if realCoat then
+		fitRegistered("outfit_belt", waist, Vector3.new(1.10, 0.38, 1.10), CFrame.new(0, 0.12, 0))
+		for _, side in { "Left", "Right" } do
+			fitRegistered("outfit_boot", character:FindFirstChild(side .. "LowerLeg"), Vector3.new(1.11, 0.94, 1.12), CFrame.new(0, -0.04, 0))
+		end
+	end
+	if not realCoat then
 	piece("CaptainCoat", chest, Vector3.new(w * 0.90, h * 0.92, 0.10), CFrame.new(0, -h * 0.03, -d * 0.5 - 0.07), coat)
 	if silhouette == "wrapped" then
 		for side = -1, 1, 2 do
@@ -198,9 +257,10 @@ local function applyCaptainAppearance(player, character)
 			CFrame.new(0, h * (0.18 - i * 0.25), -d * 0.5 - 0.23), trim, Enum.Material.Metal, Enum.PartType.Ball)
 	end
 	end
+	end -- preserve the former clothing only as a missing-asset fallback
 	-- 1517년 시대 고증: 후대 삼각모 대신 지역별 천/선원모로 처리한다.
 	-- A selected portrait is not a new head mesh. Keep the native head and existing facial details.
-	if silhouette ~= "wrapped" then
+	if silhouette ~= "wrapped" and not hasTricorn then
 	piece("CaptainHatBand", head, Vector3.new(0.09, head.Size.X * 1.16, head.Size.Z * 1.16),
 		CFrame.new(0, head.Size.Y * 0.48, 0) * CFrame.Angles(0, 0, math.pi / 2), trim, Enum.Material.Fabric, Enum.PartType.Cylinder)
 	piece("CaptainHat", head, Vector3.new(head.Size.X * 1.08, head.Size.Y * 0.52, head.Size.Z * 1.08),
@@ -600,6 +660,14 @@ for _, player in Players:GetPlayers() do
 	end)
 	task.spawn(loadSession, player)
 end
+
+-- Refit once when the normal loader has finished populating the registered wearables shelf.
+ReplicatedStorage:GetAttributeChangedSignal("MareAssetsSettled"):Connect(function()
+	if not ReplicatedStorage:GetAttribute("MareAssetsSettled") then return end
+	for _, player in Players:GetPlayers() do
+		if player.Character then task.defer(applyCaptainAppearance, player, player.Character) end
+	end
+end)
 
 Players.PlayerRemoving:Connect(function(player)
 	-- 마지막 이용자가 나가면 빈 서버가 종료되기 전에 세계경제 기록을 확정한다.
