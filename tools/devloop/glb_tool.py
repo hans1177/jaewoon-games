@@ -1398,6 +1398,7 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_str
         raise ValueError("원본 메시·관절 검사 실패")
     prims = [p for mesh in g.j.get("meshes", []) for p in mesh.get("primitives", [])]
     changes, trials, uv_added, shape_report = [], [], 0, []
+    skin_uv_added = 0
     if shape:
         # 부품 경계·리그·애니·모프·복잡한 정점 속성 보존이 우선이다.
         if len(prims) != 1 or len(g.j.get("meshes", [])) != 1 or g.j.get("skins") or g.j.get("animations") or any(n.get("skin") is not None for n in g.j.get("nodes", [])):
@@ -1432,9 +1433,26 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_str
                 if not np.isfinite(coords).all() or np.ptp(coords, axis=0).min() <= 1e-8:
                     raise ValueError("잘못된 원본 UV: 수동 정밀 가공 필요")
                 continue
-            # 정적 원본만 면별 투영. 뼈/모프/기존 특수 속성은 임의 재작성 금지.
-            if g.j.get("skins") or g.j.get("animations") or p.get("targets") or p.get("extensions") or p.get("mode", 4) != 4 or "indices" not in p or set(a) != {"POSITION", "NORMAL"}:
+            # 리그가 있는 승인 원본도 면별 UV 이음 정점을 복제할 수 있다.
+            # 정점별 원본 속성의 바이트를 그대로 복제하고 관절/동작/모프의 의미는 바꾸지 않는다.
+            skinned = "JOINTS_0" in a or "WEIGHTS_0" in a
+            supported = {"POSITION", "NORMAL", "COLOR_0", "JOINTS_0", "WEIGHTS_0"}
+            if (p.get("targets") or p.get("extensions") or p.get("mode", 4) != 4
+                    or "indices" not in p or set(a) - supported or not {"POSITION", "NORMAL"} <= set(a)
+                    or (skinned and not {"JOINTS_0", "WEIGHTS_0"} <= set(a))):
                 raise ValueError("UV 없는 리그·특수 메시: 수동 가공 필요")
+            if skinned:
+                ja, wa = (g.j["accessors"][a[k]] for k in ("JOINTS_0", "WEIGHTS_0"))
+                if (ja["type"] != "VEC4" or ja["componentType"] not in (5121, 5123) or ja.get("normalized")
+                        or wa["type"] != "VEC4" or wa["componentType"] not in (5121, 5123, 5126)
+                        or (wa["componentType"] != 5126 and wa.get("normalized") is not True)):
+                    raise ValueError("지원하지 않는 관절 가중치 형식")
+                weights = g.accessor(a["WEIGHTS_0"])
+                if not np.isfinite(weights).all() or np.any(weights < 0) or np.any(np.abs(weights.sum(axis=1) - 1) > 0.01):
+                    raise ValueError("원본 관절 가중치 불량: 먼저 수리")
+            if any(g.j["accessors"][i].get("sparse") or g.j["accessors"][i].get("extensions")
+                   or "bufferView" not in g.j["accessors"][i] for i in [*a.values(), p["indices"]]):
+                raise ValueError("희소·압축 원본 UV 자동 변경 보류")
             pos, normals = g.accessor(a["POSITION"]), g.accessor(a["NORMAL"])
             idx = g.accessor(p["indices"]).astype(np.int64).reshape(-1, 3)
             face = pos[idx]
@@ -1460,9 +1478,39 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_str
             # 정량화 원본을 임의 float 변환하지 않는다.
             if any(g.j["accessors"][a[k]]["componentType"] != 5126 for k in ("POSITION", "NORMAL")):
                 raise ValueError("양자화 메시 UV 자동 변경 보류")
-            p["attributes"] = {"POSITION": g.add_accessor(new_pos, 5126, "VEC3", 34962, True), "NORMAL": g.add_accessor(new_norm, 5126, "VEC3", 34962), "TEXCOORD_0": g.add_accessor(uv, 5126, "VEC2", 34962)}
+            # UV 이음에서 같은 정점을 나눌 때 정규화된 정수 가중치/색도 원시 바이트 단위로 보존한다.
+            copied = {}
+            for name, ai in a.items():
+                acc = g.j["accessors"][ai]
+                view = g.j["bufferViews"][acc["bufferView"]]
+                item = COMP[acc["componentType"]][1] * NCOMP[acc["type"]]
+                stride = view.get("byteStride", item)
+                offset = acc.get("byteOffset", 0)
+                if (acc["count"] != len(pos) or view.get("buffer") != 0 or view.get("extensions")
+                        or stride < item or offset < 0 or offset + (len(pos)-1)*stride + item > view["byteLength"]):
+                    raise ValueError("원본 정점 속성 범위 오류")
+                raw_view = g.view_bytes(acc["bufferView"])
+                rows = np.ndarray((len(pos), item), dtype=np.uint8, buffer=raw_view, offset=offset, strides=(stride, 1))
+                selected_rows = np.ascontiguousarray(rows[ids])
+                if not np.array_equal(selected_rows[inv], rows[idx.reshape(-1)]):
+                    raise ValueError("UV 이음 정점 속성 보존 실패")
+                new_acc = dict(acc)
+                new_acc.pop("byteOffset", None)
+                new_acc["bufferView"] = g.add_view(selected_rows.tobytes(), 34962)
+                new_acc["count"] = len(ids)
+                if "min" in acc or "max" in acc:
+                    values = np.frombuffer(selected_rows.tobytes(), dtype=NP[acc["componentType"]]).reshape(len(ids), -1)
+                    if "min" in acc:
+                        new_acc["min"] = values.min(axis=0).tolist()
+                    if "max" in acc:
+                        new_acc["max"] = values.max(axis=0).tolist()
+                g.j["accessors"].append(new_acc)
+                copied[name] = len(g.j["accessors"]) - 1
+            copied["TEXCOORD_0"] = g.add_accessor(uv, 5126, "VEC2", 34962)
+            p["attributes"] = copied
             p["indices"] = g.add_accessor(inv, 5125 if len(ids) > 65535 else 5123, "SCALAR", 34963)
             uv_added += 1
+            skin_uv_added += int(skinned)
         selected = None
         # 수치 목표 미달만 강도를 조절한다. 최고 점수/시각 합격을 가장하지 않는다.
         for step in range(passes):
@@ -1511,7 +1559,7 @@ def refine(src, out, game, materials, size=256, passes=3, shape=0.0, surface_str
             "originalGeometrySha256": hashlib.sha256(before_bin).hexdigest(), "triangles": len(fb), "textureSize": size,
             "modification": ("Approved original material-slot PBR and bounded static surface smoothing; triangles, boundaries, transforms and original buffer preserved" if shape_report and shape_report[0]["movedVertices"] else "Approved original material-slot PBR detail; existing geometry, transforms, rig and animations preserved"),
             "shapeRefinement": shape_report, "maxWorldDisplacement": moved_world,
-            "materials": changes, "uvAddedPrimitives": uv_added, "trials": trials, "surfaceStrength": surface_strength,
+            "materials": changes, "uvAddedPrimitives": uv_added, "skinUvPreservedPrimitives": skin_uv_added, "trials": trials, "surfaceStrength": surface_strength,
             "registrationStatus": "HOLD_VISUAL_FIT_QA", "nativeVisualQa": "UNVERIFIED", "r15FitQa": "UNVERIFIED"}
     with out.open("xb") as f:
         f.write(data)
