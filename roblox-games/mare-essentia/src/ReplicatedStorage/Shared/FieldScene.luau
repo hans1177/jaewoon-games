@@ -5399,19 +5399,21 @@ function FieldScene.start(opts)
 			-- 기존 태양·날씨 흐름은 유지하고 낮으로 갈수록 보조광을 부드럽게 제거한다.
 			local nightFill = 1 - math.clamp(sun / 0.35, 0, 1)
 			if lightSave.ActorNightFill then
-				lightSave.ActorNightFill.Brightness = nightFill * (if weather == "소나기" then 0.90 else 1.08)
+				lightSave.ActorNightFill.Brightness = nightFill * (if weather == "소나기" then 1.05 elseif snowy then 1.32 else 1.20)
 			end
 			-- 초기 조명과 같은 설원 광량을 유지하고 야간 인물 보조광은 건드리지 않는다.
-			lighting.Brightness = (0.52 + (if biome.mat == Enum.Material.Snow then 1.28 else 1.58) * sun + 0.28 * nightFill) * (if weather == "소나기" then 0.78 else 1)
+			lighting.Brightness = (0.52 + (if biome.mat == Enum.Material.Snow then 1.28 else 1.58) * sun + (if snowy then 0.42 else 0.32) * nightFill) * (if weather == "소나기" then 0.78 else 1)
 			lighting.FogEnd = math.max(105, biome.fogEnd * damp)
 			lighting.FogStart = math.min(120, lighting.FogEnd * 0.35)
 			if lightSave.FieldClouds and lightSave.FieldClouds.Parent then
 				local cover = if weather == "소나기" then 0.84 elseif weather == "비" or weather == "눈" then 0.72
 					elseif weather == "흐림" then 0.60 elseif weather == "옅은 안개" then 0.44
 					elseif arid then 0.10 elseif tropical then 0.32 elseif northern then 0.28 else 0.18
-				lightSave.FieldClouds.Cover = cover
-				lightSave.FieldClouds.Density = if weather == "소나기" then 0.78 elseif weather == "비" or weather == "눈" then 0.62 else 0.36
-				lightSave.FieldClouds.Color = biome.fog:Lerp(Color3.fromRGB(235, 241, 248), if sun < 0.3 then 0.35 else 0.76)
+				-- 녹화 06:15~09:15: 밤의 짙은 구름이 검은 얼룩으로 지평선을 덮지 않도록 완만하게 보정한다.
+				local cloudDensity = if weather == "소나기" then 0.78 elseif weather == "비" or weather == "눈" then 0.62 else 0.36
+				lightSave.FieldClouds.Cover = cover * (1 - nightFill * (if weather == "소나기" then 0.08 else 0.18))
+				lightSave.FieldClouds.Density = cloudDensity * (1 - nightFill * (if weather == "소나기" then 0.18 else 0.38))
+				lightSave.FieldClouds.Color = biome.fog:Lerp(Color3.fromRGB(235, 241, 248), 0.76 - nightFill * 0.14)
 			end
 			lighting.FogColor = biome.fog:Lerp(Color3.fromRGB(60, 78, 111), (1 - sun) * 0.55)
 			-- [기존 날씨 틱 통합] 새 갱신 루프 없이 새벽·밤·비·해무의 대기 밀도만 조정한다.
@@ -5429,15 +5431,15 @@ function FieldScene.start(opts)
 					else (0.3 + 0.35 * Pose.visualScale())
 			end
 			lighting.Ambient = biome.fog:Lerp(Color3.fromRGB(83, 103, 132), if sun < 0.5 then 0.77 elseif biome.mat == Enum.Material.Snow then 0.71 else 0.54)
-				:Lerp(Color3.fromRGB(145, 151, 166), nightFill * 0.55)
+				:Lerp(Color3.fromRGB(155, 160, 172), nightFill * (if snowy then 0.72 else 0.60))
 			lighting.OutdoorAmbient = biome.fog:Lerp(Color3.fromRGB(112, 127, 151), if sun < 0.5 then 0.69 elseif biome.mat == Enum.Material.Snow then 0.65 else 0.45)
-				:Lerp(Color3.fromRGB(162, 171, 190), nightFill * 0.48)
+				:Lerp(Color3.fromRGB(170, 178, 194), nightFill * (if snowy then 0.66 else 0.54))
 			if weather == "소나기" and now >= flashNext then
 				flashUntil = now + 0.18
 				flashNext = now + climateRng:NextNumber(14, 28)
 			end
 			lighting.ColorShift_Top = if now < flashUntil then Color3.fromRGB(215, 230, 255)
-				elseif sun < 0.20 then Color3.fromRGB(131, 145, 180)
+				elseif sun < 0.20 then Color3.fromRGB(158, 169, 195)
 				elseif phase == "새벽" or phase == "황혼" then Color3.fromRGB(255, 182, 131)
 				else lightSave.ColorShiftTop
 			precip.Rate = if weather == "눈" then (31 * Pose.visualScale())
