@@ -4481,7 +4481,7 @@ end
 local tradeHallRefresh -- 교역소 별도 화면이 열려 있으면 서버 응답 뒤에 다시 그린다
 
 local lastCallAt = 0
-local function call(action, payload)
+local function call(action, payload, harborFieldSite)
 	-- [서버 요청 수 · 바이브 엔진 v6] 요청 이름별로 센다(개발 호출 CallStats 로 읽음). 판정·저장과 무관.
 	H.callCount = H.callCount or {}
 	H.callCount[action] = (H.callCount[action] or 0) + 1
@@ -4628,7 +4628,7 @@ local function call(action, payload)
 			equipped = nil
 		end
 		refreshBubble()
-		if H.checkNewCards then H.checkNewCards() end
+		if H.checkNewCards then H.checkNewCards(if action == "Explore" and result.ok == true then harborFieldSite else nil) end
 		if H.checkWorldEvents then H.checkWorldEvents() end
 		-- 해전 정산은 성공한 서버 종료 응답에서만 기존 보상 장부로 전달한다.
 		if H.checkQuestResults then
@@ -12013,7 +12013,7 @@ function H.startField(s)
 			end
 			if result == "clear" then
 				-- [현장 관찰] 서버가 기존 탐험지 pool·시대·미발견 상태를 재검증한 뒤 카드 후보를 선택한다.
-				local settled = call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId })
+				local settled = call("Explore", { siteId = s.id, observedCardId = observedCardId, fieldCheckpoint = true, runId = fieldRunId }, if linkedSiteId then nil else s.name)
 				if linkedSiteId then
 					-- 정산 실패/잠금 변경/다른 항구 이동 시 다음 지도에 들어가지 않는다.
 					local allowed = false
@@ -13467,6 +13467,96 @@ function H.applyRewardCardFrame(parent, card, zIndex)
 	border.Active = false
 	border.ZIndex = zIndex
 	border.Parent = parent
+end
+
+-- 항구 정산 응답에서 실제로 들어온 신규 지식 카드만 표시한다.
+function H.showHarborDiscovery(card, siteName)
+	local g = overlayGui("CardGain", 58)
+	local backdrop = Instance.new("TextButton")
+	backdrop.Text = ""
+	backdrop.Modal = true
+	backdrop.AutoButtonColor = false
+	backdrop.BackgroundColor3 = Color3.new(0, 0, 0)
+	backdrop.BackgroundTransparency = 0.36
+	backdrop.Size = UDim2.fromScale(1, 1)
+	backdrop.Parent = g
+
+	local panel = mkBox(backdrop, UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.90, 0.84), COLORS.paper)
+	panel.Name = "HarborDiscoveryReceipt"
+	panel.AnchorPoint = Vector2.new(0.5, 0.5)
+	panel.ZIndex = 3
+	local limit = Instance.new("UISizeConstraint", panel)
+	limit.MaxSize = Vector2.new(620, 338)
+	local frameId = AssetIds["CardArt/ui_frame_card"]
+	if frameId then
+		local skin = Instance.new("ImageLabel")
+		skin.BackgroundTransparency = 1
+		skin.Size = UDim2.fromScale(1, 1)
+		skin.Image = "rbxassetid://" .. tostring(frameId)
+		skin.ScaleType = Enum.ScaleType.Slice
+		skin.SliceCenter = Rect.new(62, 62, 194, 194)
+		skin.SliceScale = 0.6
+		skin.ZIndex = 4
+		skin.Parent = panel
+	end
+	local title = mkLabel(panel, "항구 보상 · 발견 기록", 20, COLORS.ink, true)
+	title.AutomaticSize = Enum.AutomaticSize.None
+	title.Position = UDim2.new(0, 24, 0, 10)
+	title.Size = UDim2.new(1, -48, 0, 30)
+	title.ZIndex = 6
+	local frame = mkBox(panel, UDim2.new(0, 16, 0, 46), UDim2.new(0.29, 0, 1, -63), COLORS.paper)
+	frame.ZIndex = 5
+	local ratio = Instance.new("UIAspectRatioConstraint", frame)
+	ratio.AspectType = Enum.AspectType.FitWithinMaxSize
+	ratio.AspectRatio = 0.7
+	local photo = Instance.new("ImageLabel")
+	photo.BackgroundTransparency = 1
+	photo.Position = UDim2.fromOffset(7, 7)
+	photo.Size = UDim2.new(1, -14, 1, -14)
+	photo.ScaleType = Enum.ScaleType.Fit
+	photo.ZIndex = 7
+	photo.Image = H.rewardCardImage(card)
+	photo.Parent = frame
+	H.applyRewardCardFrame(frame, card, 6)
+	local sc = Instance.new("ScrollingFrame")
+	sc.Position = UDim2.new(0.32, 14, 0, 45)
+	sc.Size = UDim2.new(0.68, -31, 1, -104)
+	sc.CanvasSize = UDim2.new()
+	sc.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	sc.ScrollingDirection = Enum.ScrollingDirection.Y
+	sc.ScrollBarThickness = 4
+	sc.BorderSizePixel = 0
+	sc.BackgroundTransparency = 1
+	sc.ZIndex = 7
+	sc.Parent = panel
+	local list = Instance.new("UIListLayout", sc)
+	list.Padding = UDim.new(0, 5)
+	list.SortOrder = Enum.SortOrder.LayoutOrder
+	local function line(text, order, size, bold)
+		local row = mkLabel(sc, text, size, COLORS.ink, bold)
+		row.LayoutOrder = order
+		row.Size = UDim2.new(1, -10, 0, 0)
+		row.AutomaticSize = Enum.AutomaticSize.Y
+		row.TextWrapped = true
+		row.TextXAlignment = Enum.TextXAlignment.Left
+		row.ZIndex = 8
+	end
+	local first = if type(card.provenance) == "table" then card.provenance else {}
+	line(tostring(card.name or "새 지식카드"), 1, 18, true)
+	line("현장: " .. tostring(first.site or siteName), 2, 14, true)
+	local why = first.quest or first.reason or first.event or first.method or "현장 조사"
+	line("획득 경위: " .. tostring(why), 3, 14, false)
+	if first.port then line("기록 항구: " .. tostring(first.port), 4, 13, false) end
+	if photo.Image == "" then line("등록된 카드 원화가 아직 없어요.", 5, 12, false) end
+	local detail = mkButton(panel, "백과에서 보기", COLORS.gold, UDim2.new(0.39, 0, 0, 42), function()
+		g:Destroy()
+		openTab("encyclopedia")
+		H.showCardDetail(card)
+	end, true)
+	detail.Position = UDim2.new(0.33, 0, 1, -52)
+	local close = mkButton(panel, "닫기", COLORS.leather, UDim2.new(0.22, 0, 0, 42), function() g:Destroy() end, true)
+	close.Position = UDim2.new(0.74, 0, 1, -52)
+	return g
 end
 
 function H.startRewardsWaitingForHarbor(pg)
@@ -17991,7 +18081,7 @@ do
 	end
 end
 
-function H.checkNewCards()
+function H.checkNewCards(harborFieldSite)
 	local cards = view and view.codex and view.codex.cards
 	local owned = view and view.cardbook and view.cardbook.owned
 	if not cards and type(owned) ~= "table" then return end
@@ -18004,7 +18094,7 @@ function H.checkNewCards()
 			if c.found and not H.seenCards[c.id] then
 				H.seenCards[c.id] = true
 				if not firstKnowledgeSnapshot then
-					table.insert(acquired, { card = c, extra = 0 })
+					table.insert(acquired, { card = c, extra = 0, harborFieldSite = harborFieldSite })
 					gainedIds[c.id] = true
 				end
 			end
@@ -18065,13 +18155,13 @@ function H.checkNewCards()
 			-- [여러 장 한꺼번에] 새 카드 3장 이상이면 부채꼴로 한 번에 펼친 뒤, 영웅급 이상만 따로 크게 보여 준다.
 			local freshCount = 0
 			for _, entry in H.cardGainQueue do
-				if not entry.card.isDuplicate and not entry.card.fanShown then freshCount += 1 end
+				if not entry.harborFieldSite and not entry.card.isDuplicate and not entry.card.fanShown then freshCount += 1 end
 			end
 			if freshCount >= 3 and H.showCardFan then
 				local batch = {}
 				for i = #H.cardGainQueue, 1, -1 do
 					local entry = H.cardGainQueue[i]
-					if not entry.card.isDuplicate and not entry.card.fanShown and #batch < 5 then
+					if not entry.harborFieldSite and not entry.card.isDuplicate and not entry.card.fanShown and #batch < 5 then
 						table.insert(batch, 1, entry)
 						table.remove(H.cardGainQueue, i)
 					end
@@ -18092,8 +18182,13 @@ function H.checkNewCards()
 				H.showCardPlusOne(found.card, 1 + (found.extra or 0))
 				task.wait(1.3)
 			else
-				H.showCardGain(found.card, found.extra)
-				task.wait(3.40)
+				if found.harborFieldSite then
+					local receipt = H.showHarborDiscovery(found.card, found.harborFieldSite)
+					while player.Parent and receipt.Parent do task.wait(0.15) end
+				else
+					H.showCardGain(found.card, found.extra)
+					task.wait(3.40)
+				end
 				if H.checkSetComplete then H.checkSetComplete(found.card) end
 				-- [원더 첫 습득] 불가사의 카드를 처음 얻으면 원더 연출씬을 한 번 자동 재생(이후엔 '다시 보기')
 				local okW, WS = pcall(function() return require(Shared:WaitForChild("WonderScenes")) end)
