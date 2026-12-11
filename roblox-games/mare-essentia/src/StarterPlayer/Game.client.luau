@@ -8188,6 +8188,30 @@ function RENDERERS.status()
 				character.Archivable = wasArchivable
 				if ok and clone and clone:IsA("Model") then model = clone end
 			end
+			-- Viewport clones keep live Motor6D transforms unless explicitly reset.
+			-- Drop the transient animation so opening the page while waving never freezes raised arms.
+			if model then
+				for _, joint in model:GetDescendants() do
+					if joint:IsA("Motor6D") then
+						joint.Transform = CFrame.identity
+						local parentPart, childPart = joint.Part0, joint.Part1
+						if parentPart and childPart and childPart:IsDescendantOf(model) then
+							local goal = parentPart.CFrame * joint.C0 * joint.C1:Inverse()
+							local moved = goal * childPart.CFrame:Inverse()
+							local clothing = model:FindFirstChild("CaptainOutfit")
+							if clothing then
+								for _, weld in clothing:GetDescendants() do
+									if weld:IsA("WeldConstraint") and weld.Part0 == childPart and weld.Part1
+										and weld.Part1:IsDescendantOf(clothing) then
+										weld.Part1.CFrame = moved * weld.Part1.CFrame
+									end
+								end
+							end
+							childPart.CFrame = goal
+						end
+					end
+				end
+			end
 			if model then
 				for _, d in model:GetDescendants() do
 					if d:IsA("LuaSourceContainer") or d:IsA("BillboardGui") or d:IsA("SurfaceGui") or d:IsA("Sound") or d:IsA("ParticleEmitter") or d:IsA("Trail") or d:IsA("Beam") then
