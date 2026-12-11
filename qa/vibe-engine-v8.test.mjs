@@ -1148,6 +1148,25 @@ with tempfile.TemporaryDirectory() as d:
   ag=g.Glb.load(automatic); ac=g.Scene(ag)
   peak=ac.sample(ag.j["animations"][0],.25)[ids[1]]["rotation"]
   assert n.allclose(n.abs(peak),[0,0,.5,math.sqrt(.75)],atol=1e-5)
+  # 관절 개수가 다른 동일 가지를 자동 대응하고 각 회전을 길이 비례 분배.
+  dense={"joints":[{"name":"Root","parent":None,"position":[0,0,0]},
+                    {"name":"A","parent":"Root","position":[.5,0,0]},
+                    {"name":"B","parent":"A","position":[1,0,0]},
+                    {"name":"Tip","parent":"B","position":[2,0,0]}],
+         "motions":spec["motions"]}
+  expanded=out.with_name("expanded.glb")
+  er=g.rig(src,expanded,root,dense)
+  ea=er["rigAuthoring"]["motions"][0]["retarget"]
+  assert ea["automaticMapping"]["method"]=="BRANCH_CHAIN_ARCLENGTH_MATCH"
+  assert ea["automaticMapping"]["sourceJoints"]==3 and ea["automaticMapping"]["targetJoints"]==4
+  assert set(ea["mapping"])=={"A","B"}
+  assert all(abs(ea["mapping"][k]["components"][0]["weight"]-.5)<1e-6 for k in ("A","B"))
+  eg=g.Glb.load(expanded); es=g.Scene(eg); ei=eg.j["skins"][0]["joints"]
+  ev=es.sample(eg.j["animations"][0],.25)
+  for node in ei[1:3]:
+   assert n.allclose(n.abs(ev[node]["rotation"]),[0,0,math.sin(math.radians(15)),math.cos(math.radians(15))],atol=1e-5)
+  assert len(eg.j["animations"][0]["channels"])==2 and all(c["target"]["node"]!=ei[0] for c in eg.j["animations"][0]["channels"])
+  assert er["productionVerified"] is False and src.read_bytes()==original
   # 같은 수의 관절이라도 계층이 다르면 임의 대응 금지.
   donor.j["nodes"][1]["children"]=[2,3]
   del donor.j["nodes"][2]["children"]
