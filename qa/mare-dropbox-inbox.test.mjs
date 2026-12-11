@@ -654,3 +654,12 @@ test('등록기 타임아웃은 개별 재검사로 보내고 전체 입고 차�
   assert.ok(py.includes('for rec in state["files"].values():'));
   assert.ok(py.includes('sorted(groups.items())'));
 });
+
+
+test('마레 등록 장부와 실제 슬롯 참조를 별도로 분류한다', () => {
+  const audit = fs.readFileSync('roblox-games/mare-essentia/tools/devloop/asset_check.py', 'utf8');
+  for (const state of ['REPAIR_REGISTRATION_OR_RIGHTS', 'SYNC_GAME_ID', 'STATIC_REFERENCE_FOUND', 'RESOLVE_DYNAMIC_SLOT', 'FIND_EXISTING_SLOT_OR_KEEP_LIBRARY_ONLY']) assert.ok(audit.includes(state));
+  assert.ok(audit.includes('if row.get("usePermissionGranted") is not True'));
+  assert.ok(audit.includes('elif game_ids.get(key) != str(row["assetId"])'));
+  assert.ok(audit.includes('"state": "STATIC_ONLY"'));
+});
