@@ -2828,6 +2828,39 @@ if (!studioRegrantPath && !refinedPlan) for (const [dir, kind] of [['naval', 'Na
         console.log('SKIP_PENDING_UNVERIFIED_PORT_MODEL', f);
         continue;
       }
+      // Owner-approved project originals: exact near-sea keys only. No Studio precondition.
+      if (kind === 'Naval' && sourceLicense?.source === 'owner-directed-original-naval-scenery') {
+        const allowed = new Set(['sea_baltic_near.glb', 'sea_biscay_near.glb', 'sea_arabian_near.glb', 'sea_malacca_near.glb']);
+        const file = path.join(ROOT, 'assets', dir, sourceFileName);
+        const bytes = await fs.readFile(file);
+        const digest = crypto.createHash('sha256').update(bytes).digest('hex');
+        const blob = crypto.createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
+        if (compressedGlb || !allowed.has(sourceFileName) || sourceLicense.license !== 'PROJECT_ORIGINAL_ART'
+            || sourceLicense.projectOriginal !== true || sourceLicense.derived !== false
+            || sourceLicense.ownerDirective !== '2026-12-11-near-sea-registration'
+            || sourceLicense.registrationStatus !== 'OWNER_APPROVED_REGISTRATION'
+            || sourceLicense.sourceSha256 !== digest || sourceLicense.sourceGitBlobSha1 !== blob
+            || sourceLicense.bytes !== bytes.length || blockedHashes.has(digest) || blockedPaths.has(file)
+            || bytes.length < 28 || bytes.length > 2_000_000 || bytes.toString('ascii',0,4) !== 'glTF'
+            || bytes.readUInt32LE(4) !== 2 || bytes.readUInt32LE(8) !== bytes.length
+            || bytes.readUInt32LE(16) !== 0x4e4f534a || 20 + bytes.readUInt32LE(12) > bytes.length) {
+          console.log('MARE_NAVAL_ORIGINAL_PROOF_INVALID', name);
+          continue;
+        }
+        const data = JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString('utf8'));
+        let triangles = 0, primitives = 0, valid = true;
+        for (const mesh of data.meshes || []) for (const primitive of mesh.primitives || []) {
+          const accessor = data.accessors?.[primitive.indices ?? primitive.attributes?.POSITION];
+          if ((primitive.mode ?? 4) !== 4 || !Number.isSafeInteger(accessor?.count) || accessor.count < 3
+              || accessor.count % 3 || !data.materials?.[primitive.material]?.pbrMetallicRoughness) valid = false;
+          else triangles += accessor.count / 3;
+          primitives++;
+        }
+        if (!valid || !primitives || triangles > 2500 || data.buffers?.some(x=>x.uri) || data.images?.some(x=>x.uri)) {
+          console.log('MARE_NAVAL_ORIGINAL_GLB_INVALID', name);
+          continue;
+        }
+      }
       if (kind === 'Materials' && (!sourceLicense || sourceLicense.license !== 'CC0-1.0'
         || !sourceLicense.author || !sourceLicense.sourceSha256 || !sourceLicense.source))
         throw new Error('CC0_MATERIAL_SOURCE_METADATA_REQUIRED:' + f);
