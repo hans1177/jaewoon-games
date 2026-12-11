@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Bake short Wikipedia introductions for explicitly mapped knowledge cards."""
+import argparse
 import json
 import re
 from pathlib import Path
@@ -61,15 +62,25 @@ def excerpt_of(page, language):
     return page["title"], language, page["lastrevid"], excerpt
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--catalog-report", action="store_true", help="list source coverage without network or writes")
+    args = parser.parse_args()
     source = (SHARED / "KnowledgeCards.luau").read_text(encoding="utf-8")
     rows, articles = source.split("\nlocal Articles:", 1)
     rows = rows.split("\nlocal Rows:", 1)[1].split("\nfor _, r in Rows do", 1)[0]
     accepted = set()
+    catalog = {}
+    excluded = set()
     mapping = {}
     for row in rows.splitlines():
-        match = re.match(r'^\s*\{\s*"([a-z][a-z0-9_]*)"', row)
-        if match and not re.search(r'evidence\s*=\s*"fiction"', row):
-            accepted.add(match[1])
+        match = re.match(r'^\s*\{\s*"([a-z][a-z0-9_]*)",\s*"([^"]+)",\s*"([A-Za-z]+)"', row)
+        if match:
+            key, name, field = match.groups()
+            catalog[key] = {"id": key, "name": name, "field": field}
+            if re.search(r'\bevidence\s*=\s*"fiction"', row):
+                excluded.add(key)
+                continue
+            accepted.add(key)
             title = re.search(r'\bwikiTitle\s*=\s*"([^"]+)"', row)
             if title:
                 mapping[match[1]] = unquote(title[1]).replace("_", " ")
@@ -83,6 +94,14 @@ def main():
     for key, title in json.loads((ROOT / "tools/encyclopedia-wiki-sources.json").read_text(encoding="utf-8")).items():
         if key in accepted:
             mapping.setdefault(key, unquote(title).replace("_", " "))
+    mapping = {key: title for key, title in mapping.items() if valid_title(title)}
+    if args.catalog_report:
+        print(json.dumps({
+            "total": len(catalog), "mapped": len(mapping),
+            "needs_source": [item for key, item in sorted(catalog.items()) if key not in mapping and key not in excluded],
+            "game_fiction": [catalog[key] for key in sorted(excluded)],
+        }, ensure_ascii=False, indent=2))
+        return
     titles = sorted(set(mapping.values()))
     cache = {}
     by_english = query(titles, "en")
