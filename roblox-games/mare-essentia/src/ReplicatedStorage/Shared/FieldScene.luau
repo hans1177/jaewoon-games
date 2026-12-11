@@ -8042,8 +8042,8 @@ function FieldScene.start(opts)
 	local comboLabel = label(gui, "", 54, Color3.fromRGB(255, 226, 120))
 	comboLabel.Name = "FieldHitStreak"
 	comboLabel.AnchorPoint = Vector2.new(0.5, 0.5)
-	comboLabel.Position = UDim2.new(0.5, 0, 1, -90)
-	comboLabel.Size = UDim2.new(0.48, 0, 0, 42)
+	comboLabel.Position = UDim2.new(0.5, 0, 1, if compactTouch then -158 else -90)
+	comboLabel.Size = if visualMobile then UDim2.fromOffset(math.min(180, workspace.CurrentCamera.ViewportSize.X * 0.34), 42) else UDim2.new(0.48, 0, 0, 42)
 	comboLabel.TextTransparency = 1
 	-- [연타 전용 글꼴] 검증된 Roblox 기본 Bangers 폰트 + 먹색 외곽선. 외부 유료 폰트·이미지 없음.
 	comboLabel.Font = Enum.Font.Bangers
@@ -8057,8 +8057,9 @@ function FieldScene.start(opts)
 	local comboInfo = label(gui, "", if visualMobile then 12 else 15, Color3.fromRGB(202, 235, 255))
 	comboInfo.Name = "FieldStreakRecord"
 	comboInfo.AnchorPoint = Vector2.new(0.5, 0.5)
-	comboInfo.Position = if visualMobile and not compactTouch then UDim2.new(0.5, math.min(0, workspace.CurrentCamera.ViewportSize.X * 0.5 - 330), 1, -54) else UDim2.new(0.5, 0, 1, -54)
-	comboInfo.Size = if visualMobile and not compactTouch then UDim2.fromOffset(math.min(220, workspace.CurrentCamera.ViewportSize.X - 320), 24) else UDim2.new(0.48, 0, 0, 24)
+	comboInfo.Position = if visualMobile and not compactTouch then UDim2.new(0.5, math.min(0, workspace.CurrentCamera.ViewportSize.X * 0.5 - 330), 1, -54) else UDim2.new(0.5, 0, 1, if compactTouch then -122 else -54)
+	comboInfo.Size = if visualMobile and not compactTouch then UDim2.fromOffset(math.min(220, workspace.CurrentCamera.ViewportSize.X - 320), 24) elseif compactTouch then UDim2.new(0.34, 0, 0, 24) else UDim2.new(0.48, 0, 0, 24)
+	comboInfo.TextTruncate = Enum.TextTruncate.AtEnd
 	comboInfo.TextStrokeColor3 = Color3.fromRGB(15, 22, 30)
 	comboInfo.TextStrokeTransparency = 0.06
 	comboInfo.Font = Enum.Font.GothamBlack
@@ -8067,8 +8068,8 @@ function FieldScene.start(opts)
 	local comboGauge = Instance.new("Frame")
 	comboGauge.Name = "FieldStreakTimer"
 	comboGauge.AnchorPoint = Vector2.new(0.5, 0.5)
-	comboGauge.Position = if visualMobile and not compactTouch then UDim2.new(0.5, math.min(0, workspace.CurrentCamera.ViewportSize.X * 0.5 - 330), 1, -38) else UDim2.new(0.5, 0, 1, -38)
-	comboGauge.Size = if visualMobile and not compactTouch then UDim2.fromOffset(110, 6) else UDim2.fromOffset(110, 6)
+	comboGauge.Position = if visualMobile and not compactTouch then UDim2.new(0.5, math.min(0, workspace.CurrentCamera.ViewportSize.X * 0.5 - 330), 1, -38) else UDim2.new(0.5, 0, 1, if compactTouch then -106 else -38)
+	comboGauge.Size = UDim2.fromOffset(110, 6)
 	comboGauge.BackgroundColor3 = Color3.fromRGB(23, 32, 45)
 	comboGauge.BackgroundTransparency = 0.2
 	comboGauge.BorderSizePixel = 0
@@ -8102,7 +8103,7 @@ function FieldScene.start(opts)
 		comboLabel.TextTransparency = 0
 		comboLabel.TextStrokeTransparency = 0.15
 		comboLabel.Rotation = 0
-		comboLabel.Position = UDim2.new(comboInfo.Position.X.Scale, comboInfo.Position.X.Offset, 1, if milestone then -92 else -88)
+		comboLabel.Position = UDim2.new(comboInfo.Position.X.Scale, comboInfo.Position.X.Offset, 1, comboInfo.Position.Y.Offset - (if milestone then 38 else 34))
 		comboPopScale.Scale = if milestone then 1.12 else 1.06
 		comboPopTween = TweenService:Create(comboPopScale, TweenInfo.new(0.13, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
 			Scale = 1,
@@ -8111,7 +8112,7 @@ function FieldScene.start(opts)
 		task.delay(if milestone then 0.75 else 0.43, function()
 			if finished or comboToken ~= token or not comboLabel.Parent then return end
 			comboTween = TweenService:Create(comboLabel, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-				TextTransparency = 1, TextStrokeTransparency = 1, Position = UDim2.new(comboInfo.Position.X.Scale, comboInfo.Position.X.Offset, 1, -102),
+				TextTransparency = 1, TextStrokeTransparency = 1, Position = UDim2.new(comboInfo.Position.X.Scale, comboInfo.Position.X.Offset, 1, comboInfo.Position.Y.Offset - 48),
 			})
 			comboTween:Play()
 		end)
