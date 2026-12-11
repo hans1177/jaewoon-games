@@ -9,13 +9,15 @@
   "triangles": 6376,
   "rigBones": 42,
   "independentTailMeshes": 9,
-  "animationCount": 3,
+  "animationCount": 5,
   "animations": [
     "Idle",
     "Run",
-    "Lunge"
+    "Lunge",
+    "HitReact",
+    "Collapse"
   ],
-  "bytes": 459328,
-  "sourceSha256": "ec0f02ed08cb0411b80cf7b2751d09d1ddbc11d871c42cf6e9f87f7d76eac599",
-  "notes": "G47 original; GLB header, skin joints and all animation channels inspected. No Roblox registration or runtime binding."
+  "bytes": 557516,
+  "sourceSha256": "5d4e8c3aecc0ec521e4bfcb8d84ecbfadf0164dff558744e527e1be1066abf13",
+  "notes": "G47 original. Blender reimport found 42 joints and sampled bone movement in all five clips; no Roblox registration or runtime binding."
 }

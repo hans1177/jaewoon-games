@@ -45,21 +45,30 @@ for o in meshes:
 scene=bpy.context.scene;scene.render.fps=24
 for p in arm.pose.bones:p.rotation_mode='XYZ'
 arm.animation_data_create()
-for name,duration in [('Idle',48),('Run',24),('Lunge',36)]:
+for name,duration in [('Idle',48),('Run',24),('Lunge',36),('HitReact',18),('Collapse',42)]:
  action=bpy.data.actions.new(name);arm.animation_data.action=action
  for fr in range(1,duration+2,3):
   t=(fr-1)/duration; phase=t*math.tau; pulse=math.sin(math.pi*t)**2
   for p in arm.pose.bones:
    n=p.name;rx=ry=rz=0.;p.location=(0,0,0)
    if n=='Root':p.location=(0,.07*(1-math.cos(phase)) if name=='Run' else .23*pulse if name=='Lunge' else .012*math.sin(phase),0)
+   if n=='Root' and name=='HitReact':p.location=(.06*math.sin(phase)*pulse,-.08*pulse,0)
+   if n=='Root' and name=='Collapse':
+    k=min(1,max(0,(t-.10)/.68)); k=k*k*(3-2*k)
+    rx=0;ry=.86*k;rz=.17*k;p.location=(.23*k,-.64*k,.06*k)
+   if n=='Spine' and name=='HitReact':rz=-.24*pulse;rx=.14*pulse
    if n=='Head':rx=.09*math.sin(phase) if name=='Idle' else -.15*pulse if name=='Lunge' else .055*math.sin(phase)
+   if n=='Head' and name in ('HitReact','Collapse'):rx=-.31*pulse if name=='HitReact' else -.29*t;rz=.16*t if name=='Collapse' else .11*pulse
    if n.startswith('Tail'):
     i=int(n[4:6]);j=int(n[-1]);rx=(.065+.018*j)*math.sin(phase-.54*j+.31*i);rz=(.045+.012*j)*math.cos(phase-.45*j+.35*i)
     if name=='Lunge':rx-=.19*pulse;rz+=(i-5)*.046*pulse
+    if name=='HitReact':rx-=.27*pulse*(1+.1*j)
+    if name=='Collapse':rx*=1-t;rz*=1-t;rz+=.25*t*(i-5)/4
    if n.endswith(('Upper','Lower','Paw')):
     side=1 if n.startswith('L') else -1; fore=1 if 'Front' in n else -1
     if name=='Run':rx=side*fore*(.47 if n.endswith('Upper') else -.25 if n.endswith('Lower') else .10)*math.sin(phase)
     if name=='Lunge':rx=fore*(.38 if n.endswith('Upper') else -.33 if n.endswith('Lower') else .16)*pulse
+    if name=='Collapse':rx=fore*(.58 if n.endswith('Upper') else -.66 if n.endswith('Lower') else .25)*t
    p.rotation_euler=(rx,ry,rz);p.keyframe_insert('rotation_euler',frame=fr,group=n)
    if n=='Root':p.keyframe_insert('location',frame=fr,group=n)
  arm.animation_data.action=None
