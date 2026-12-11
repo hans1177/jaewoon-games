@@ -2533,10 +2533,14 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 					local pearlWhite = pearl and part.Color.R > 0.72 and part.Color.G > 0.70
 					-- [머리·진주·장식] 머리는 직물 무늬가 아닌 매끈한 섬유광,
 					-- 진주 부분은 금속광이 아닌 무광 유백색. 금속 부위만 Metal로 표시.
-					part.Material = if armor or badge or (pearl and not pearlWhite) then Enum.Material.Metal
-						elseif hair or pearlWhite then Enum.Material.SmoothPlastic
-						elseif hood or tunic or ribbon or headwear then Enum.Material.Fabric
-						else Enum.Material.Leather
+					-- 기존 장신구·헤어 원본의 명시적 재질과 광택은 보존하고 수입 기본 플라스틱만 복원한다.
+					local recoverMaterial = part.Material == Enum.Material.Plastic or part.Material == Enum.Material.SmoothPlastic
+					if recoverMaterial then
+						part.Material = if armor or badge or (pearl and not pearlWhite) then Enum.Material.Metal
+							elseif hair or pearlWhite then Enum.Material.SmoothPlastic
+							elseif hood or tunic or ribbon or headwear then Enum.Material.Fabric
+							else Enum.Material.Leather
+					end
 					local tint = if armor then Color3.fromRGB(108, 117, 124)
 						elseif badge then Color3.fromRGB(188, 151, 80)
 						elseif pearlWhite then Color3.fromRGB(235, 226, 211)
@@ -2562,7 +2566,9 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 							if hair and faded then 0.90
 							elseif ribbon or headwear then 0.38 else 0.78)
 					end
-					part.Reflectance = if part.Material == Enum.Material.Metal then 0.025 else 0
+					if recoverMaterial then
+						part.Reflectance = if part.Material == Enum.Material.Metal then 0.025 else 0
+					end
 				end
 				local weld = Instance.new("WeldConstraint")
 				weld.Part0, weld.Part1, weld.Parent = target, part, part
