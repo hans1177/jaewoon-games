@@ -493949,11 +493949,146 @@
         "automaticPromotionAuthority": false,
         "authorityExpanded": false
       }
+    },
+    {
+      "version": 2,
+      "traceId": "prtrace_83e9a198b6e5dd56d02a59cb",
+      "authority": "OBSERVABLE_CODING_TRACE_PROVENANCE_ONLY",
+      "source": "MERGED_PULL_REQUEST_PROVENANCE",
+      "teacherClass": "UNCLASSIFIED_MERGED_PR_AUTHORSHIP",
+      "task": {
+        "taskId": "merged-pr-18239",
+        "workKey": null,
+        "gameId": null,
+        "target": null,
+        "roadmapVersion": null,
+        "baseMainSha": "aa4feb69622cd2e78b5f932b7fc761b5a9ec2ea5",
+        "variant": "merged-pr",
+        "goal": null
+      },
+      "provenance": {
+        "pullRequestNumber": 18239,
+        "baseBranch": "main",
+        "headBranch": "vibe/mare-battle-art-work-brief",
+        "baseSha": "aa4feb69622cd2e78b5f932b7fc761b5a9ec2ea5",
+        "headSha": "9b65803b35c99ab9635dbf63a5a56507f7d8ec1b",
+        "mergeCommitSha": "2d352659be681636a40ae3d642513ce767d3004d",
+        "mergedAt": "2026-12-11T04:26:57Z",
+        "authorLogin": "hans1177",
+        "titleHash": "70e4fee20eb733e977e99e9e8d30d97d0d6cfd650e45b750fac338f702412c1b",
+        "titleHashAlgorithm": "sha256",
+        "titleStored": false,
+        "prBodyStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawPatchStored": false,
+        "rawSourceStored": false,
+        "authorshipClassification": "BRANCH_CONVENTION_ONLY_NOT_IDENTITY_PROOF"
+      },
+      "decision": {
+        "strategy": null,
+        "responsibilityConfidence": null,
+        "primaryTargets": [],
+        "primarySystems": [],
+        "dependentSystems": [],
+        "contextMode": null,
+        "contextBytes": 0,
+        "failureFingerprint": null,
+        "patchRecipeMode": null,
+        "architectureDriftStatus": null,
+        "architectureDriftRisk": null
+      },
+      "execution": {
+        "generationAttempts": 0,
+        "generationAttemptBudget": 0,
+        "recoveryUsed": false,
+        "candidateBranch": "vibe/mare-battle-art-work-brief",
+        "candidateSha": "9b65803b35c99ab9635dbf63a5a56507f7d8ec1b"
+      },
+      "changeStats": {
+        "changedFileCount": 12,
+        "codingRelevantFileCount": 9,
+        "addedLineCount": 780,
+        "deletedLineCount": 26,
+        "changedFiles": [
+          ".github/workflows/devloop-studio.yml",
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "company-learning/platform-release-roadmap.json",
+          "qa/mare-dropbox-inbox.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_baltic_near.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_baltic_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_biscay_near.glb",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_biscay_near.glb.license.json",
+          "roblox-games/mare-essentia/docs/battle_backdrops/WORK_PRODUCTION_BRIEF.md",
+          "roblox-games/mare-essentia/tools/encyclopedia-wiki-bake.py",
+          "tools/company-development-roblox-studio-local-play.mjs"
+        ],
+        "codingRelevantFiles": [
+          ".github/workflows/devloop-studio.yml",
+          ".github/workflows/owner-mare-essentia-assets.yml",
+          "company-learning/platform-release-roadmap.json",
+          "qa/mare-dropbox-inbox.test.mjs",
+          "roblox-games/mare-essentia/assets-wanted.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_baltic_near.glb.license.json",
+          "roblox-games/mare-essentia/assets/inbox-hold/Naval/sea_biscay_near.glb.license.json",
+          "roblox-games/mare-essentia/tools/encyclopedia-wiki-bake.py",
+          "tools/company-development-roblox-studio-local-play.mjs"
+        ],
+        "rawPatchStored": false,
+        "rawCodeStored": false
+      },
+      "verification": {
+        "workerOutcome": "MERGED_PROVENANCE_ONLY",
+        "blocker": null,
+        "candidateFailureClass": null,
+        "roleResults": {
+          "exploration": "UNKNOWN",
+          "implementation": "UNKNOWN",
+          "test": "UNKNOWN",
+          "performance": "UNKNOWN",
+          "regression": "UNKNOWN",
+          "review": "UNKNOWN"
+        },
+        "incrementalQaPass": false,
+        "performancePass": false,
+        "fullRegressionPass": false,
+        "reviewPass": false,
+        "causalReplayStatus": "NOT_APPLICABLE",
+        "causalReplayExecuted": false,
+        "causalReplayPrepatchReproduced": false,
+        "mergeIsNotCapabilityVerification": true,
+        "freshTaskQaRequiredBeforeReusablePromotion": true
+      },
+      "metrics": {
+        "workerTotalMs": 0,
+        "candidateMs": 0,
+        "qaMs": 0
+      },
+      "evidenceRefs": [
+        "pull-request:18239",
+        "merge-commit:2d352659be681636a40ae3d642513ce767d3004d",
+        "base-main:aa4feb69622cd2e78b5f932b7fc761b5a9ec2ea5"
+      ],
+      "capabilityDomains": [],
+      "safety": {
+        "hiddenChainOfThoughtStored": false,
+        "rawModelOutputStored": false,
+        "rawExternalAiOutputStored": false,
+        "rawCodeStored": false,
+        "rawTitleStored": false,
+        "prBodyStored": false,
+        "secretsOrCredentialsStored": false,
+        "reusableBeforeVerification": false,
+        "directProductionAuthority": false,
+        "directMainWriteAuthority": false,
+        "automaticPromotionAuthority": false,
+        "authorityExpanded": false
+      }
     }
   ],
   "stats": {
     "added": 1,
     "refreshed": 0,
-    "total": 3745
+    "total": 3746
   }
 }
