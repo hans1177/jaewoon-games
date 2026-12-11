@@ -461,6 +461,10 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 	model:SetAttribute("NpcAccentTint", accentTint)
 	-- [주민 복식 재질] 실물 모델 로드 전에도 기본 R15 옷과 피부를 서로 다른 재질로 구분한다.
 	local citizenCloth = outfit and (outfit.gender == "female" or outfit.gender == "male")
+	-- [동아시아 주민 기본복] 직업용 기사/도적 리그의 금속 갑옷과 장갑이
+	-- 미등록 지역 복장을 대신하지 않도록 기본 천옷의 재질과 맨손을 유지한다.
+	local eastCitizen = citizenCloth and not outfit.companion
+		and (outfit.culture == "korea" or outfit.culture == "china" or outfit.culture == "japan")
 	-- [개인 복식 팔레트] 문화권에서 결정된 옷색·바지색을 이미 있는 실물 재단복에 전달한다.
 	-- NPC 표시 전용 속성이며 경제·저장·전투 능력치는 바꾸지 않는다.
 	if outfit and (outfit.gender == "female" or outfit.gender == "male") then
@@ -487,11 +491,14 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 				descendant.Material = Enum.Material.SmoothPlastic
 			elseif string.find(n, "Hand") then
 				-- 손: 기사·도적은 가죽 장갑, 나머지는 맨손
-				local gloved = role == "Knight" or role == "Rogue" or role == "Rogue_Hooded"
+				local gloved = not eastCitizen and (role == "Knight" or role == "Rogue" or role == "Rogue_Hooded")
 				descendant.Color = if gloved then trousers:Lerp(Color3.new(0, 0, 0), 0.25) else skin
 				descendant.Material = if gloved then Enum.Material.Leather else Enum.Material.SmoothPlastic
 			elseif string.find(n, "Arm") then
-				if role == "Knight" then
+				if eastCitizen then
+					descendant.Color = jacket
+					descendant.Material = Enum.Material.Fabric
+				elseif role == "Knight" then
 					descendant.Color = jacket
 					descendant.Material = Enum.Material.Metal
 				elseif role == "Barbarian" then
@@ -503,14 +510,14 @@ function Pose.createR15(parent, bottomPosition, facing, coat, rng, role, height,
 				end
 			elseif string.find(n, "Foot") then
 				descendant.Color = trousers:Lerp(Color3.new(0, 0, 0), 0.4)
-				descendant.Material = if role == "Knight" then Enum.Material.Metal else Enum.Material.Leather
+				descendant.Material = if role == "Knight" and not eastCitizen then Enum.Material.Metal else Enum.Material.Leather
 			elseif string.find(n, "Leg") then
 				descendant.Color = trousers
-				descendant.Material = if role == "Knight" then Enum.Material.Metal elseif citizenCloth then Enum.Material.Fabric else Enum.Material.SmoothPlastic
+				descendant.Material = if eastCitizen then Enum.Material.Fabric elseif role == "Knight" then Enum.Material.Metal elseif citizenCloth then Enum.Material.Fabric else Enum.Material.SmoothPlastic
 			elseif string.find(n, "Torso") then
 				-- 윗몸은 겉옷 색, 아랫몸은 조금 어둡게 (허리띠 느낌)
 				descendant.Color = if n == "LowerTorso" then jacket:Lerp(Color3.new(0, 0, 0), 0.22) else jacket
-				descendant.Material = if role == "Knight" then Enum.Material.Metal elseif role == "Barbarian" then Enum.Material.Leather elseif citizenCloth then Enum.Material.Fabric else Enum.Material.SmoothPlastic
+				descendant.Material = if eastCitizen then Enum.Material.Fabric elseif role == "Knight" then Enum.Material.Metal elseif role == "Barbarian" then Enum.Material.Leather elseif citizenCloth then Enum.Material.Fabric else Enum.Material.SmoothPlastic
 			end
 		end
 	end
@@ -1476,6 +1483,23 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	if not specs then return false end
 	local shelfNow = ReplicatedStorage:FindFirstChild("MareAssets")
 	local peopleNow = shelfNow and shelfNow:FindFirstChild("People")
+	-- [지역 복장 대기] 승인된 기본 천옷은 보존하되 서양 기사 견갑을 지역 주민에게 붙이지 않는다.
+	if eastResident then
+		specs = table.clone(specs)
+		for i = #specs, 1, -1 do
+			local item = specs[i]
+			if item[1] == "male_ranger_acc_pauldron" or item[1] == "female_ranger_acc_pauldrons" then
+				table.remove(specs, i)
+			elseif item[1] == "male_ranger_body" or item[1] == "female_ranger_body" then
+				local plain = if item[1] == "male_ranger_body" then "male_peasant_body" else "female_peasant_body"
+				if AssetIds["People/" .. plain] and residentWearableReady(peopleNow and peopleNow:FindFirstChild(plain)) then
+					local replacement = table.clone(item)
+					replacement[1] = plain
+					specs[i] = replacement
+				end
+			end
+		end
+	end
 	local coatReady = AssetIds["People/outfit_coat"] ~= nil
 		and residentWearableReady(peopleNow and peopleNow:FindFirstChild("outfit_coat"))
 	-- [비·겨울 외투] 승인 등록된 서유럽 외투 메시로 기존 조끼 슬롯만 대체한다.
@@ -1682,6 +1706,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 		end
 	end
 	local regionalHeadwear = nil
+	local regionalHeadwearExpected = nil
 	if npcOutfit and not suppressHeadwear and type(year) == "number" and year >= 1500 and year < 1800
 		and model:GetAttribute("Age") ~= "child" then
 		local gender = model:GetAttribute("AppearanceGender")
@@ -1717,6 +1742,7 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			if adultFemale and not guard and not sailor then regionalHeadwear = "acc_europe_bonnet"
 			elseif adultMale and year >= 1680 and (official or guard or merchant or sailor) then regionalHeadwear = "acc_europe_tricorn" end
 		end
+		regionalHeadwearExpected = regionalHeadwear
 		local loaded = regionalHeadwear and peopleNow and peopleNow:FindFirstChild(regionalHeadwear)
 		if regionalHeadwear and AssetIds["People/" .. regionalHeadwear] and residentWearableReady(loaded) then
 			-- 초기 착용 비율은 기존 실물 모자 슬롯을 따른다. 실제 화면 적합성은 기존 Studio 검사로 확인한다.
@@ -1892,6 +1918,14 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 				or profile == "companion_female"
 			local preferred = NPC_REGISTERED_HAIR[profile]
 			local options = preferred and preferred[hairstyle or "short"]
+			-- 지역 원본을 기다리는 동안 기등록 일반 머리만 사용한다. 서양 궁정 곱슬/왕관형
+			-- 땋은 머리를 동아시아 전통 헤어로 오인하지 않도록 후보를 제한한다.
+			if eastResident then
+				options = if hairstyle == "bun" then { "hair_low_bun", "hair_buns" }
+					elseif hairstyle == "long" then { "hair_long", "hair_side_braid" }
+					elseif model:GetAttribute("AppearanceGender") == "female" then { "hair_simpleparted", "hair_buzzedfemale" }
+					else { "hair_simpleparted", "hair_buzzed" }
+			end
 			-- [실물 등록/로드 전수] 3가지 성격만으로 머리를 고르던 제한을 제거한다.
 			-- 머리 후보 중 실제 등록되고 로드된 모델을 변형 번호 순서로 찾는다.
 			local variation = math.clamp(math.floor(tonumber(model:GetAttribute("NpcHairVariant")) or 1), 1, 8)
@@ -2784,6 +2818,13 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 	-- 머리·모자만 일치해도 지역 복식이 완성된 것처럼 기록하지 않는다.
 	-- 미등록/지연 상태의 기본복은 보존하고 기존 진단에서 지역 상의 부족을 드러낸다.
 	if eastResident and type(year) == "number" and year >= 1500 and year < 1800 then
+		-- 기본 머리·장신구가 정상 표시되더라도 아직 지역 원본이 없으면 착용 검수 완료가 아니다.
+		if not cultureHair or not residentWearableReady(model:FindFirstChild("R15Asset_" .. cultureHair .. "_Head")) then
+			table.insert(missing, "regional_hair_" .. culture .. ":pending")
+		end
+		if regionalHeadwearExpected and not residentWearableReady(model:FindFirstChild("R15Asset_" .. regionalHeadwearExpected .. "_Head")) then
+			table.insert(missing, regionalHeadwearExpected .. ":pending")
+		end
 		local regionalTop = false
 		for _, spec in specs do
 			if spec[2] == "UpperTorso" and cultureSlots[spec[1]]
