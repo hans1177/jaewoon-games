@@ -792,7 +792,7 @@ jobs:
                           raise SystemExit('MARE_AMBIENTCG_PACK_INVALID')
                       out.write(file+'\n'+str(proof_path)+'\n')
                       continue
-                  prop=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Town/(3dassets-balance-scale|3dassets-prickly-pear|3dassets-sugar-cone)\.glb',file)
+                  prop=re.fullmatch(r'roblox-games/mare-essentia/assets/inbox-hold/Town/(3dassets-balance-scale|3dassets-prickly-pear|3dassets-sugar-cone|3dassets-japan-townhouse|3dassets-japan-merchant-house)\.glb',file)
                   if prop:
                       import ast, struct
                       path=pathlib.Path(file)
