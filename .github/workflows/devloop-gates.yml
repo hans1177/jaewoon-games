@@ -112,6 +112,40 @@ jobs:
             git diff --check "$PR_BASE" HEAD --
             mode=card_original
           fi
+          # 리깅 함수 내부만 변경된 정확한 후보는 재질/게임 재생성과 분리한다.
+          # 파일 추가·삭제·이름변경, 검사기 변경, 비교 실패는 기존 전체 검사로 남긴다.
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && -s "$scope_file" ]] &&
+             python3 - "$scope_file" <<'PY'
+          import ast, pathlib, subprocess, sys
+          tool = "tools/devloop/glb_tool.py"
+          tests = "qa/vibe-engine-v8.test.mjs"
+          def git(*args):
+              return subprocess.check_output(["git", *args], stderr=subprocess.DEVNULL)
+          def outside_rig(raw):
+              src = raw.decode("utf-8")
+              nodes = [n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == "rig"]
+              if len(nodes) != 1 or nodes[0].decorator_list:
+                  raise ValueError("ambiguous rig")
+              node = nodes[0]
+              # 함수 선언과 함수 외부 바이트도 보존해야 한다.
+              lines = src.splitlines(keepends=True)
+              return lines[:node.body[0].lineno-1], lines[node.end_lineno:]
+          try:
+              files = pathlib.Path(sys.argv[1]).read_text().splitlines()
+              rows = [row.split("\t") for row in git("diff","--no-renames","--name-status","HEAD^1","HEAD","--").decode().splitlines()]
+              if (not rows or any(len(row)!=2 or row[0]!="M" for row in rows)
+                  or len(files)!=len(rows) or set(files)!={row[1] for row in rows}
+                  or tool not in files or not set(files)<={tool,tests}):
+                  raise ValueError("mixed or unverified change")
+              if outside_rig(git("show","HEAD^1:"+tool)) != outside_rig(git("show","HEAD:"+tool)):
+                  raise ValueError("outside rig changed")
+          except (OSError, UnicodeError, SyntaxError, ValueError, subprocess.CalledProcessError):
+              sys.exit(1)
+          PY
+          then
+            git diff --check HEAD^1 HEAD --
+            mode=rig_only
+          fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           echo "MARE_QA_SCOPE=$mode"
       # [선박 원본 전송] 제작기가 변경된 PR에만 기존 체크아웃의 승인 원본을 읽기 전용으로 검증·보관.
@@ -148,7 +182,7 @@ jobs:
                   if source.count(marker) != 1:
                       raise ValueError('ambiguous QA step')
                   left, right = source.split(marker)
-                  condition = re.match(r"        if: steps\.qa_scope\.outputs\.mode != '(?:scene|art_docs|map_ui|asset_metadata)'(?: && steps\.qa_scope\.outputs\.mode != '(?:scene|art_docs|map_ui|asset_metadata)')*\n", right)
+                  condition = re.match(r"        if: steps\.qa_scope\.outputs\.mode != '(?:scene|art_docs|map_ui|asset_metadata|rig_only)'(?: && steps\.qa_scope\.outputs\.mode != '(?:scene|art_docs|map_ui|asset_metadata|rig_only)')*\n", right)
                   if condition:
                       right = right[condition.end():]
                   # The exact card-only port shortcut is a test-scope guard, not a ship task change.
@@ -428,7 +462,7 @@ jobs:
       # 기존 제작기로 재생성한 주민 헤어·의상 검수 후보만 보관한다. 등록/승인 아님.
       - name: Build resident material repair candidates
         id: resident_material
-        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.resident_repair != 'off')
+        if: (github.event_name == 'pull_request' && steps.qa_scope.outputs.mode != 'rig_only') || (github.event_name == 'workflow_dispatch' && inputs.resident_repair != 'off')
         env:
           RESIDENT_REPAIR: ${{ inputs.resident_repair }}
         shell: bash
@@ -507,7 +541,7 @@ jobs:
       # [무기·방패] 기존 비교 렌더러로 실물 후보와 원본을 촬영한다. 등록·활성 교체는 하지 않는다.
       - name: Compare existing relic and London palace candidates
         id: relic_visual
-        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.relic_review == true)
+        if: (github.event_name == 'pull_request' && steps.qa_scope.outputs.mode != 'rig_only') || (github.event_name == 'workflow_dispatch' && inputs.relic_review == true)
         shell: bash
         run: |
           set -euo pipefail
@@ -628,15 +662,30 @@ jobs:
           retention-days: 7
           if-no-files-found: error
       - name: Install Luau
-        if: steps.qa_scope.outputs.mode != 'art_docs'
+        if: steps.qa_scope.outputs.mode != 'art_docs' && steps.qa_scope.outputs.mode != 'rig_only'
         run: |
           curl -fsSL --retry 3 -o /tmp/luau.zip https://github.com/luau-lang/luau/releases/download/0.739/luau-ubuntu.zip
           mkdir -p /tmp/luau && unzip -q /tmp/luau.zip -d /tmp/luau && chmod +x /tmp/luau/*
       - name: Existing Studio design model syntax
+        if: steps.qa_scope.outputs.mode != 'rig_only'
         run: node --check tools/company-nemotron-design-review.mjs
+      - name: Run affected GLB engine regression
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          files="$RUNNER_TEMP/mare-pr-files.txt"
+          if [[ -s "$files" ]] && ! grep -Fxq -e 'tools/devloop/glb_tool.py' -e 'qa/vibe-engine-v8.test.mjs' -e '.github/workflows/devloop-gates.yml' "$files"; then
+            echo "GLB_ENGINE_REGRESSION_NOT_APPLICABLE=UNCHANGED"
+            exit 0
+          fi
+          python3 -m pip install --disable-pip-version-check --quiet numpy==2.3.5 pillow==12.3.0 trimesh==4.11.1 scipy==1.16.3
+          python3 -c 'import numpy, PIL, trimesh, scipy'
+          python3 -m py_compile tools/devloop/glb_tool.py
+          node --test qa/vibe-engine-v8.test.mjs
       # 자산 등록과 저장 회귀는 정본 run.sh에서 이미 필수 실행한다. 동일 체크아웃에서 중복하지 않는다.
       - name: Type check and logic tests
-        if: steps.qa_scope.outputs.mode != 'card_original'
+        if: steps.qa_scope.outputs.mode != 'card_original' && steps.qa_scope.outputs.mode != 'rig_only'
         id: logic_tests
         env:
           LUAU_DIR: /tmp/luau
@@ -666,7 +715,7 @@ jobs:
           retention-days: 1
           if-no-files-found: warn
       - name: Port quality table
-        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'art_docs' && steps.qa_scope.outputs.mode != 'map_ui'
+        if: steps.qa_scope.outputs.mode != 'scene' && steps.qa_scope.outputs.mode != 'art_docs' && steps.qa_scope.outputs.mode != 'map_ui' && steps.qa_scope.outputs.mode != 'rig_only'
         env:
           QA_SCOPE: ${{ steps.qa_scope.outputs.mode }}
         run: |
@@ -675,7 +724,7 @@ jobs:
       # 기존 제작 실물에서 사진 증빙만 생성. 등록·활성 게임 연결·시각 승인 금지.
       - name: Resolve exact refit review artifact
         id: review_source
-        if: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.ship_change.outputs.qa_only != 'true') || github.event_name == 'workflow_dispatch' }}
+        if: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.ship_change.outputs.qa_only != 'true' && steps.qa_scope.outputs.mode != 'rig_only') || github.event_name == 'workflow_dispatch' }}
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_RUN: ${{ inputs.refit_review_run }}

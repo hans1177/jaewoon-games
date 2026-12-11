@@ -451,10 +451,10 @@ jobs:
           const shared = path.join(gameRoot, 'src/ReplicatedStorage/Shared');
           // [해상 기상] 기존 해역 지시서와 항로 정본에서 대표 항로를 선택한다. 실제 폭풍·해무 사건만 재생한다.
           if (batch >= voyageStart && batch < storyStart) {
-            const navalSource=fs.readFileSync(path.join(shared,'NavalBattle.luau'),'utf8');
-            const block=navalSource.match(/local briefPorts = \{([\s\S]*?)\n\s*\}/)?.[1] || '';
+            const navalSource=fs.readFileSync(path.join(shared,'SeaAreas.luau'),'utf8');
+            const block=navalSource.match(/SeaAreas\.PORTS\s*=\s*\{([\s\S]*?)\n\s*\}/)?.[1] || '';
             const seas=[...block.matchAll(/^\s*([a-z_]+) = "([a-z0-9_]+(?: [a-z0-9_]+)*)",/gm)].map(m=>({id:m[1],ports:m[2].split(' ')})).sort((a,b)=>a.id.localeCompare(b.id));
-            const docs=fs.readdirSync(path.join(gameRoot,'docs/battle_backdrops/naval')).filter(n=>n.endsWith('.md')).map(n=>n.slice(0,-3)).sort();
+            const docs=fs.readdirSync(path.join(gameRoot,'docs/battle_backdrops/naval')).filter(n=>n.endsWith('.md')&&n!=='WORK_MID_FAR_BRIEF.md').map(n=>n.slice(0,-3)).sort();
             if (seas.length!==27 || JSON.stringify(seas.map(row=>row.id))!==JSON.stringify(docs)) throw Error('STUDIO_VOYAGE_CATALOG_MISMATCH');
             const sea=seas[batch-voyageStart], from=sea.ports[0], to=sea.ports[1]||'mozambique';
             const voyage=JSON.parse(fs.readFileSync(path.join(root,'mare-voyage.json'),'utf8'));
@@ -549,10 +549,10 @@ jobs:
           }
           // [해역 전수] 원본 지시서 파일과 해전 코드의 해역 매핑을 대조하고 실제 해전 배경 ID를 검사한다.
           if (batch >= 80 && batch <= 106) {
-            const navalSource=fs.readFileSync(path.join(shared,'NavalBattle.luau'),'utf8');
-            const block=navalSource.match(/local briefPorts = \{([\s\S]*?)\n\s*\}/)?.[1] || '';
+            const navalSource=fs.readFileSync(path.join(shared,'SeaAreas.luau'),'utf8');
+            const block=navalSource.match(/SeaAreas\.PORTS\s*=\s*\{([\s\S]*?)\n\s*\}/)?.[1] || '';
             const seas=[...block.matchAll(/^\s*([a-z_]+) = "([a-z0-9_]+)(?: [a-z0-9_]+)*",/gm)].map(m=>({id:m[1],port:m[2]})).sort((a,b)=>a.id.localeCompare(b.id));
-            const docs=fs.readdirSync(path.join(gameRoot,'docs/battle_backdrops/naval')).filter(n=>n.endsWith('.md')).map(n=>n.slice(0,-3)).sort();
+            const docs=fs.readdirSync(path.join(gameRoot,'docs/battle_backdrops/naval')).filter(n=>n.endsWith('.md')&&n!=='WORK_MID_FAR_BRIEF.md').map(n=>n.slice(0,-3)).sort();
             if (seas.length!==27 || JSON.stringify(seas.map(row=>row.id))!==JSON.stringify(docs)) throw Error('STUDIO_NAVAL_CATALOG_MISMATCH');
             const sea=seas[batch-80];
             const naval=JSON.parse(fs.readFileSync(path.join(root,'mare-navalrt.json'),'utf8'));
