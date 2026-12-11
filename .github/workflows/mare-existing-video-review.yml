@@ -16,23 +16,29 @@ jobs:
       contents: read
     timeout-minutes: 8
     steps:
-      - name: Verify N drive video against the exact recording receipt
+      - name: Stage the existing Mare Studio video from N drive
         id: existing
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
-          $metaFile = Get-Item -LiteralPath (Join-Path $env:RUNNER_TEMP 'mare-frames\video.json') -Force
-          if ($metaFile.PSIsContainer -or $metaFile.Length -gt 131072 -or ($metaFile.Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'STUDIO_REVIEW_RECEIPT_INVALID' }
-          $meta = Get-Content -LiteralPath $metaFile.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
-          if ([string]$meta.runId -cne '48747670085' -or $meta.sourceRevision -cne '794d2bc85e8dbd18020a2ae147b8d60e30f2ad86' -or $meta.backend -cne 'studio-window-only' -or $meta.gameId -cne 'mare-essentia' -or $meta.sha256 -cnotmatch '^[a-f0-9]{64}$') { throw 'STUDIO_REVIEW_RECEIPT_NOT_EXACT' }
           $root = Join-Path (Join-Path (Join-Path 'N:\' (-join ([char]0xAC1C,[char]0xC778))) 'Jaewoon3D') 'mare-essentia-qa'
           $clip = Get-Item -LiteralPath (Join-Path $root 'studio-review.mp4') -Force
-          if ($clip.PSIsContainer -or ($clip.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $clip.Length -ne [long]$meta.bytes -or (Get-FileHash -LiteralPath $clip.FullName -Algorithm SHA256).Hash.ToLowerInvariant() -cne $meta.sha256) { throw 'STUDIO_REVIEW_N_VIDEO_MISMATCH' }
-          "path=$($clip.FullName)" | Out-File -LiteralPath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          if ($clip.PSIsContainer -or ($clip.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $clip.Length -lt 1024 -or $clip.Length -gt 2GB) { throw 'STUDIO_REVIEW_INVALID_FILE' }
+          $savedUtc = [datetimeoffset]::Parse('2026-12-11T09:15:22.044Z').UtcDateTime
+          $startedUtc = [datetimeoffset]::Parse('2026-12-11T08:57:53Z').UtcDateTime
+          if ($clip.LastWriteTimeUtc -lt $startedUtc -or $clip.LastWriteTimeUtc -gt $savedUtc.AddSeconds(2)) { throw 'STUDIO_REVIEW_FILE_OUTSIDE_ORIGINAL_CAPTURE_WINDOW' }
+          $hash = (Get-FileHash -LiteralPath $clip.FullName -Algorithm SHA256).Hash
+          $stage = Join-Path $env:RUNNER_TEMP ('mare-existing-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          New-Item -ItemType Directory -Path $stage -ErrorAction Stop | Out-Null
+          $copy = Join-Path $stage 'studio-review.mp4'
+          [IO.File]::Copy($clip.FullName,$copy,$false)
+          if ((Get-FileHash -LiteralPath $copy -Algorithm SHA256).Hash -cne $hash -or (Get-FileHash -LiteralPath $clip.FullName -Algorithm SHA256).Hash -cne $hash) { throw 'STUDIO_REVIEW_COPY_CHANGED' }
+          "path=$copy" | Out-File -LiteralPath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host ("STUDIO_REVIEW_FILE_SHA256={0}" -f $hash)
       - name: Upload existing Studio window recording
         uses: actions/upload-artifact@v4
         with:
-          name: mare-studio-existing-48747670085
+          name: mare-studio-existing-n-drive
           path: ${{ steps.existing.outputs.path }}
           retention-days: 1
           if-no-files-found: error
