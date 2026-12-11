@@ -1,0 +1,41 @@
+{
+  "license": "CC0-1.0",
+  "author": "Existing registered source; upstream author not independently confirmed",
+  "source": "roblox-games/mare-essentia/assets/animals/elephant.glb",
+  "sourceRegistry": "Animals/elephant",
+  "sourceAssetId": "106617829123973",
+  "derived": true,
+  "originalFiles": [
+    {
+      "path": "roblox-games/mare-essentia/assets/animals/elephant.glb",
+      "gitBlobSha1": "19e27278610ed24d0fa89cd3f2dbbaab4683c3d2",
+      "sha256": "0831346fb8ddb8e99e42e3f92fb48858551049dc7ea49e641d90fdfc65e057be"
+    }
+  ],
+  "sourceGitBlobSha1": "19e27278610ed24d0fa89cd3f2dbbaab4683c3d2",
+  "sourceDerivedSha256": "0831346fb8ddb8e99e42e3f92fb48858551049dc7ea49e641d90fdfc65e057be",
+  "sourceSha256": "717d80983c55e00f58905f9bf9761b3c128b59c7ba64918030ceceb7de212a44",
+  "derivedGitBlobSha1": "56fa0569ecfc31c0c5ba2961796daba86df9b182",
+  "bytes": 1109576,
+  "triangles": 2704,
+  "originalTriangles": 676,
+  "skinCount": 0,
+  "meshCount": 6,
+  "animations": [
+    "static",
+    "idle",
+    "walk",
+    "run",
+    "eat",
+    "dance",
+    "gesture-positive",
+    "gesture-negative"
+  ],
+  "modification": "Curvature-limited midpoint subdivision of the six source meshes, angle-limited normal smoothing, remapped palette-region UVs and embedded newly authored 1024x1024 RGB wrinkle albedo replacing missing external palette. Nodes and original transform animation buffers preserved. No new skeleton, anatomical sculpt or separate trunk/ear motion.",
+  "texture": "1024x1024 RGB PNG embedded, non-indexed",
+  "sourceAuthorVerified": false,
+  "visualQualityApproved": false,
+  "registrationApproved": false,
+  "runtimeVerified": false,
+  "registration": "PENDING_PROVENANCE_AND_VISUAL_REVIEW"
+}
