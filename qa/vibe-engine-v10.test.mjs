@@ -102,3 +102,13 @@ test('메인 조회 실패는 촬영 원본을 보존하며 최신 승인만 차
   assert.ok(archive.indexOf("STUDIO_MAIN_FRESHNESS=") < archive.indexOf("fs.writeFileSync(path.join(out, 'checks.json')"));
   assert.ok(lookup[1].includes("throw 'STUDIO_MAIN_SHA_UNVERIFIED'"));
 });
+
+test('촬영 워크플로 루트와 SHA 정규식은 중복 삽입 없이 완전해야 한다', () => {
+  const workflow = rd('.github/workflows/devloop-studio.yml');
+  const root = workflow.split(/\r?\n/).filter(line => /^\S/.test(line) && !line.startsWith('#'));
+  assert.deepEqual(root.map(line => line.split(':')[0]), ['name','run-name','on','permissions','concurrency','jobs']);
+  assert.equal(workflow.split('\n  workflow_dispatch:').length, 2);
+  assert.equal(workflow.split("if ($mainLookupExit -ne 0 -or $currentMain -cnotmatch '^[a-f0-9]{40}$')").length, 3);
+  assert.equal(workflow.split("const frameHashes = new Map(").length, 2);
+  assert.equal(workflow.split("fs.writeFileSync(path.join(out, 'checks.json')").length, 2);
+});
