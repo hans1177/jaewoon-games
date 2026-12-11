@@ -1664,10 +1664,15 @@ function Pose.applyRegisteredMobOutfit(model, throttled)
 			mobileEssentials.outfit_vest = nil
 		end
 		-- 지역 상의는 원거리에서도 핵심 실루엣으로 유지한다. 기존 3종 예산은 그대로 적용한다.
-		if eastResident and mobileEssentials then
-			for _, spec in specs do
+		if mobileEssentials and next(cultureSlots) ~= nil then
+			for index, spec in specs do
 				if spec[2] == "UpperTorso" and cultureSlots[spec[1]] then
 					mobileEssentials[cultureSlots[spec[1]]] = true
+					-- Give the regional torso the first clothing slot before other details use the budget.
+					specs = table.clone(specs)
+					table.remove(specs, index)
+					table.insert(specs, 1, spec)
+					break
 				end
 			end
 		end
