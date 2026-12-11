@@ -335533,6 +335533,86 @@
       "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
       "repairRisk": 2,
       "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-25ff69f4b89402e8ea55f95b",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/east-six/build.py",
+        "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras.py",
+        "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/garments.py",
+        "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/props-concept/build.py",
+        "roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/style-v3/build.py"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-auto-regression.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:2ac27e466804b7bddce812fb59ea47462c054692",
+        "qa-auto-source-head:f8e93e0e215ff7f8ed2964428340fff939f0f266",
+        "qa-auto-source-blob:bb8221b7f5cd4fca899b5ea20d11b74b573855fc:roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/east-six/build.py",
+        "qa-auto-source-blob:a2edf61ec7e946b9c01c4ec2408ff7baee4606d2:roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/extras.py",
+        "qa-auto-source-blob:18033837a233ffafdf0e5b6d768b1de5bf4a7154:roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/national-v2/garments.py",
+        "qa-auto-source-blob:9d805a2d4b05b15230735127bb1030cc1eb73de5:roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/props-concept/build.py",
+        "qa-auto-source-blob:35b315408c7daa729859a420c1524f7bb3f997ac:roblox-games/mare-essentia/docs/production/rouen-wardrobe-v1/style-v3/build.py"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
+    },
+    {
+      "id": "sys-qa-source-sync-43f81dae24a2e45dc8c916cc",
+      "status": "queued",
+      "priority": "normal",
+      "department": "qa",
+      "taskType": "source-regression-expansion",
+      "gameId": "mare-essentia",
+      "goal": "Add independent executable regression cases for the approved source change. Compare original intent and before/after behavior. Append tests to existing file or create only the assigned missing file. Preserve all original assertions, failure cases, thresholds and policies. If independent behavior cannot be established, report a blocker; never copy actual output as the expected result.",
+      "responsibleFiles": [
+        "qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "contextFiles": [
+        "roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau"
+      ],
+      "verificationCommands": [
+        "node --test --test-reporter=tap qa/mare-essentia-datastore-name.test.mjs"
+      ],
+      "acceptanceCriteria": [
+        "EXISTING_TESTS_UNCHANGED",
+        "NEW_INDEPENDENT_EXECUTABLE_REGRESSION",
+        "NO_SKIP_TODO_ONLY",
+        "CURRENT_SOURCE_REVISION_REQUIRED",
+        "PRIMARY_AI_SUPERVISION_REQUIRED"
+      ],
+      "evidence": [
+        "qa-auto-source-sync:v1",
+        "qa-auto-source-base:2ac27e466804b7bddce812fb59ea47462c054692",
+        "qa-auto-source-head:f8e93e0e215ff7f8ed2964428340fff939f0f266",
+        "qa-auto-source-blob:5edec0289980941cf7905343026ddfe332f4ccc5:roblox-games/mare-essentia/src/ServerScriptService/Core.server.luau"
+      ],
+      "sourceMutationRequired": true,
+      "supervisorReviewRequired": true,
+      "retryPolicy": "UNLIMITED_CAUSAL_REPAIR",
+      "repairRisk": 2,
+      "blastRadius": "game-qa:mare-essentia"
     }
   ],
   "qaAssignmentReceipts": [
@@ -336952,6 +337032,11 @@
       "createdAt": "2026-12-11T16:26:15.000Z"
     },
     {
+      "runId": "48825084772",
+      "head": "6f4648d9009721d4f59909d09c594a6a447d1ec5",
+      "createdAt": "2026-12-11T16:27:06.000Z"
+    },
+    {
       "runId": "48825107588",
       "head": "ba2067d0e7823ce2163b1cd1a83604ddf8d9d070",
       "createdAt": "2026-12-11T16:27:13.000Z"
@@ -337005,6 +337090,11 @@
       "runId": "48832319653",
       "head": "0e504d476f7404112cb01d7d14caddb8025d82c0",
       "createdAt": "2026-12-11T17:05:28.000Z"
+    },
+    {
+      "runId": "48840677585",
+      "head": "f8e93e0e215ff7f8ed2964428340fff939f0f266",
+      "createdAt": "2026-12-11T17:50:23.000Z"
     }
   ]
 }
