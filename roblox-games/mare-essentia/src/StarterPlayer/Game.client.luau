@@ -26791,7 +26791,7 @@ end
 		if spec.sting then
 			Sfx.play(spec.sting, 0.55)
 		end
-		layer.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
+		layer.ScreenInsets = if spec.portraits then Enum.ScreenInsets.CoreUISafeInsets else Enum.ScreenInsets.DeviceSafeInsets
 		local win = Instance.new("Frame")
 		win.Name = "IntroWindow"
 		local narration = spec.speaker == "이야기"
@@ -27066,6 +27066,9 @@ end
 				cell.BorderSizePixel = 0
 				local im = portraitImg(cell, v, 84, 84)
 				if im then
+					im.Name = "PainterPortraitPreview"
+					-- Full-size national portraits are vertical. Never center-crop them into a horizontal tile.
+					im.ScaleType = Enum.ScaleType.Fit
 					im.BackgroundTransparency = 1
 					im.Size = UDim2.fromScale(1, 1)
 				end
