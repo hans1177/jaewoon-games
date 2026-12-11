@@ -12441,9 +12441,9 @@ function PortScene.build(info, onFacility)
 		local dusk = math.max(0, 1 - math.abs(clock - sunset) / 2)
 		local noon = math.max(0, 1 - math.abs(clock - 12) / 4)
 		Lighting.ClockTime = clock
-		Lighting.Brightness = 0.46 + 1.52 * day + season.sun * noon
-		Lighting.Ambient = C(37, 44, 72):Lerp(look.amb, day * 0.62)
-		Lighting.OutdoorAmbient = C(43, 52, 87):Lerp(look.amb, day)
+		Lighting.Brightness = 0.46 + 1.52 * day + season.sun * noon + 0.30 * night
+		Lighting.Ambient = C(57, 65, 91):Lerp(C(37, 44, 72):Lerp(look.amb, 0.62), day)
+		Lighting.OutdoorAmbient = C(67, 77, 107):Lerp(look.amb, day)
 		Lighting.ColorShift_Top = C(244, 248, 255):Lerp(C(255, 190, 136), dusk * 0.72)
 		atmos.Color = C(79, 92, 127):Lerp(look.haze, day):Lerp(C(241, 177, 137), dusk * 0.43)
 		atmos.Density = look.dens + dawn * 0.12 + (if cold and seasonIndex == 1 then 0.07 else 0)
@@ -12452,7 +12452,7 @@ function PortScene.build(info, onFacility)
 		if grade then
 			grade.TintColor = C(193, 214, 253):Lerp(season.tint, day):Lerp(C(255, 220, 192), dusk * 0.35)
 			grade.Saturation = 0.09 - night * 0.16
-			grade.Contrast = 0.04
+			grade.Contrast = 0.04 - 0.03 * night
 		end
 		if bloom then
 			bloom.Threshold = 2.2 - night * 0.55
