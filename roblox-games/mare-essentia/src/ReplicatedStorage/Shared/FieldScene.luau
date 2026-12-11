@@ -10639,6 +10639,20 @@ function FieldScene.start(opts)
 		local a = if alongX then Vector3.new(ORIGIN.X - half + 4, ORIGIN.Y, lane) else Vector3.new(lane, ORIGIN.Y, ORIGIN.Z - half + 4)
 		local dir = if alongX then Vector3.new(1, 0, 0) else Vector3.new(0, 0, 1)
 		local len = half * 2 - 8
+		-- [낙석 경로] 시작점에서 이어지는 실제 지면만 경고·이동에 사용한다.
+		local startGround = workspace:Raycast(a + Vector3.new(0, 100, 0), Vector3.new(0, -140, 0), groundRay)
+		if not startGround then return end
+		local lastGround = startGround.Position
+		local validLength = 0
+		for d = 4, len, 4 do
+			local at = a + dir * d
+			local hit = workspace:Raycast(at + Vector3.new(0, 100, 0), Vector3.new(0, -140, 0), groundRay)
+			if not hit or math.abs(hit.Position.Y - lastGround.Y) > 5 then break end
+			lastGround = hit.Position
+			validLength = d
+		end
+		len = validLength
+		if len < 8 then return end
 		-- [바위 경고] 실제 타격 거리 7스터드의 좌우 경계를 표시한다.
 		-- 네모난 네온판은 없애고 실제 바위 이동축과 동일한 방향을 사용한다.
 		local warn = Instance.new("Folder")
@@ -10672,8 +10686,7 @@ function FieldScene.start(opts)
 		end
 		say("⚠ 바위가 굴러와요! 경고선에서 비켜요")
 		sfx("sfx_event_danger", 0.55, 0.72)
-		local startGround = workspace:Raycast(a + Vector3.new(0, 100, 0), Vector3.new(0, -140, 0), groundRay)
-		if startGround then burst(startGround.Position, 12, false, "rockDust") end
+		burst(startGround.Position, 12, false, "rockDust")
 		task.delay(2, function()
 			warn:Destroy()
 			if finished then
@@ -10732,9 +10745,12 @@ function FieldScene.start(opts)
 					local t = if denom > 0 then math.clamp((h3.Position - from):Dot(segment) / denom, 0, 1) else 0
 					if (h3.Position - (from + segment * t)).Magnitude < 7 then
 						hitP = true
-						burst(hit.Position, 16, true, "rockImpact")
-						shakeUntil, shakeAmp = os.clock() + 0.32, 1.4
+						local hpBefore = pl.hp
 						hurtPlayerBy(14)
+						if pl.hp < hpBefore then
+							burst(hit.Position, 16, true, "rockImpact")
+							shakeUntil, shakeAmp = os.clock() + 0.32, 1.4
+						end
 					end
 				end
 				for _, e in table.clone(enemies) do
@@ -10798,12 +10814,16 @@ function FieldScene.start(opts)
 				end)
 			end
 			sfx(if theme == "coast" or theme == "swamp" then "sfx_waves" elseif theme == "desert" then "sfx_wind" else "sfx_naval_cannon", 0.7, 1.2)
-			shakeUntil, shakeAmp = os.clock() + 0.3, 1.2
 			local _, h3 = char3()
 			if h3 and ((h3.Position - at) * Vector3.new(1, 0, 1)).Magnitude < 9 then
+				-- [환경 피격] 회피 성공 또는 범위 밖에서는 카메라 충격과 감속을 적용하지 않는다.
+				local hpBefore = pl.hp
 				hurtPlayerBy(10)
-				if not AC.isInvulnerable(pl, os.clock()) and (theme == "glacier" or theme == "swamp" or theme == "jungle") then
-					eliteSlowUntil = math.max(eliteSlowUntil, os.clock() + 2)
+				if pl.hp < hpBefore then
+					shakeUntil, shakeAmp = os.clock() + 0.3, 1.2
+					if not AC.isInvulnerable(pl, os.clock()) and (theme == "glacier" or theme == "swamp" or theme == "jungle") then
+						eliteSlowUntil = math.max(eliteSlowUntil, os.clock() + 2)
+					end
 				end
 			end
 			for _, e in table.clone(enemies) do
@@ -10817,6 +10837,10 @@ function FieldScene.start(opts)
 		task.wait(14)
 		local k = 0
 		while not finished do
+			if workspace:GetAttribute("FieldCombatReady") ~= true then
+				task.wait(0.5)
+				continue
+			end
 			k += 1
 			local theme = folder:GetAttribute("FieldQuestTerrainTheme")
 			if k % 2 == 1 and (theme == "highland" or theme == "mine" or theme == "ruins" or theme == "glacier" or theme == "volcanic") then
