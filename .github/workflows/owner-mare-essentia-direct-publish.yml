@@ -13,11 +13,15 @@ on:
       - '.github/workflows/owner-mare-essentia-direct-publish.yml'
       - 'tools/company-roblox-dedicated-experience.mjs'
       - 'roblox-games/mare-essentia/**'
+      - '!roblox-games/mare-essentia/assets/**'
+      - '!roblox-games/mare-essentia/assets-wanted.json'
+      - '!roblox-games/mare-essentia/assets-wanted.seed.json'
+      - '!roblox-games/mare-essentia/docs/**'
       - 'tools/company-nemotron-design-review.mjs'
       - 'tools/vibe2-gemini-free-rotation.mjs'
       - 'company-learning/external-ai-distillation-policy.json'
   # 등록 완료 알림과 직접 호출의 중복을 금지한다. 등록기는 검증된 장부 변경 후
-  # 아래 기존 수동 실행 경로를 한 번 호출한다(GITHUB_TOKEN 커밋은 push 재발생 없음).
+  # 아래 기존 수동 실행 경로를 한 번 호출한다. 원본/입고/승인만 바뀐 커밋은 게임을 게시하지 않는다.
   workflow_dispatch:
     inputs:
       universe_id:
