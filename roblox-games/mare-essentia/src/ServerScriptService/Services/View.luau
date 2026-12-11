@@ -4,6 +4,32 @@
 
 return function(D, S)
 	local View = {}
+	-- Display-only first-discovery captions. No quest reward or save changes.
+	local DISCOVERY_PROFILES = {
+		explore = { "현장 기록", "현장 조사에서 확인한 대상을 도감에 기록했다." },
+		learn = { "전수받은 지식", "인물에게 직접 배운 내용을 도감에 기록했다." },
+		quest = { "의뢰의 결실", "의뢰를 마친 결과로 이 카드를 받았다." },
+		visit = { "항구에 남긴 기록", "항구에 처음 도착하며 이곳의 기록을 얻었다." },
+		research = { "문헌에서 찾은 증거", "문헌을 조사해 근거가 되는 내용을 확인했다." },
+		event = { "이야기의 흔적", "이야기 속 사건의 결과로 이 기록을 얻었다." },
+		card = { "카드 보상", "카드 보상으로 해당 지식이 도감에 등록됐다." },
+	}
+	-- A particular card may use several acquisition routes. Only override the observed route.
+	local CARD_METHOD_REASONS = {
+		geo_venice_lagoon = { visit = "베네치아에 닿아 석호와 항구가 이어지는 모습을 처음 기록했다." },
+		relic_swahili_door = { explore = "조각 문은 제자리에 두고, 현장에서 확인한 문양을 기록했다." },
+		bot_nutmeg_tree = { explore = "반다에서 거래품이 되기 전 육두구나무를 직접 관찰했다." },
+		geo_newfoundland_banks = { explore = "뉴펀들랜드 앞바다에서 어장이 자리한 해역을 기록했다." },
+		geo_straits_magellan = { explore = "남아메리카 끝에서 해협을 조사한 기록을 남겼다." },
+		nav_star_compass = { learn = "항해사가 별의 방향을 기억해 길을 잡는 방법을 알려 주었다." },
+		geo_pack_ice = { explore = "바다를 덮은 얼음판과 그 사이의 물길을 관찰했다." },
+	}
+	local FIELD_STYLES = { Geography = "chart", Navigation = "chart", Astronomy = "chart", Relic = "impression", Site = "impression", Mineral = "impression" }
+	local FIELD_REVEALS = {
+		Geography = "해도에 새긴 발견", Navigation = "항해술 기록", Astronomy = "별을 읽은 기록",
+		Relic = "유물 기록", Site = "현장 답사", Zoology = "생물 관찰", Botany = "식물 관찰",
+		Mineral = "표본 기록", Language = "문헌 기록", Mythology = "전승 기록",
+	}
 	local DELIVER_SHOWN_MAX = 4 -- 주점 게시판에 한 번에 보여 주는 납품 의뢰 수
 	-- [기존 21학문 연결] 소재 종류마다 연관 학문. 주학문은 실제 학문 트리의 노드/분야로 판정한다.
 	-- 연관 표시는 추가 경험치를 만들지 않으며 기존 보고·숙련도·저장 시스템을 그대로 사용한다.
@@ -1098,6 +1124,10 @@ return function(D, S)
 			local originPort = origin and origin.portId and D.Ports.Ports[origin.portId] or nil
 			local originQuest = origin and origin.questId and D.Quests.ById[origin.questId] or nil
 			local originEvent = origin and origin.eventId and (D.Story.ById[origin.eventId] or D.HistoryEvents.ById[origin.eventId]) or nil
+			local profile = origin and DISCOVERY_PROFILES[origin.method] or nil
+			local byMethod = CARD_METHOD_REASONS[c.id]
+			local reason = origin and byMethod and byMethod[origin.method] or nil
+			local reveal = if origin and (origin.method == "explore" or origin.method == "visit") then FIELD_REVEALS[c.field] else nil
 			local originNames = { explore = "현장 탐험", learn = "인물 전수", quest = "퀘스트 완료", visit = "항구 발견", research = "문헌 연구", event = "이야기 사건", discover = "발견", card = "카드 보상" }
 			table.insert(view.codex.cards, {
 				id = c.id,
@@ -1145,6 +1175,9 @@ return function(D, S)
 					port = originPort and originPort.name or "위치 미상",
 					day = origin.day,
 					method = originNames[origin.method] or "발견",
+					reveal = reveal or (profile and profile[1]) or "새 지식 발견",
+					style = if origin.method == "research" or origin.method == "learn" then "page" elseif origin.method == "explore" or origin.method == "visit" then (FIELD_STYLES[c.field] or "standard") else "standard",
+					reason = reason or (profile and profile[2]) or "최초 획득 기록을 도감에 남겼다.",
 					person = origin.scholarId and scholarNames[origin.scholarId] or nil,
 					quest = originQuest and originQuest.name or nil,
 					site = origin.siteId and linkedSites[origin.siteId] or nil,

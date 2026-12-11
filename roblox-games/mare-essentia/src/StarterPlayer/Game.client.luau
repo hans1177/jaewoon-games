@@ -3652,6 +3652,10 @@ do
 		table.sort(groups, function(a, b) return a.first < b.first end)
 		for _, g in groups do table.sort(g.items, function(a, b) return (orderOf[a.id] or 0) < (orderOf[b.id] or 0) end) end
 		local picks = view.quests.choices or {}
+		local discoveries = {}
+		for _, discovered in (view.codex and view.codex.cards or {}) do
+			if discovered.found and discovered.provenance then discoveries[discovered.id] = discovered end
+		end
 		local function chapterText(g)
 			local parts = { string.format('<font size="30"><b>%s</b></font>', esc(g.title)) }
 			local firstPort = nil
@@ -3684,6 +3688,9 @@ do
 							elseif para.kind == "bridge" then string.format('<font color="#b08a50">　　　✦　%s　✦</font>', t)
 							else "　" .. t)
 					end
+					local discovery = discoveries[q.cardId or q.rewardCardId or q.loreCardId]
+					local essay = NV.discoveryEssay(discovery)
+					if essay then table.insert(parts, '<font color="#735630">' .. esc(essay) .. '</font>') end
 				else
 					table.insert(parts, string.format('<font size="22"><b>%d. %s</b></font>', i, esc(q.name)))
 					if okS and hook and hook ~= "" then table.insert(parts, esc((string.gsub(hook, "^제%d+장%. ", "")))) end
@@ -13262,6 +13269,7 @@ function H.showCardDetail(card)
 			if first.person then table.insert(notes, "배운 인물: " .. first.person) end
 			if first.quest then table.insert(notes, "획득 퀘스트: " .. first.quest) end
 			if first.event then table.insert(notes, "관련 사건: " .. first.event) end
+			if first.reason then table.insert(notes, "얻은 이유: " .. first.reason) end
 			mkLabel(body, table.concat(notes, "\n"), 14, ink, true, 4)
 		else
 			mkLabel(body, "개인 발견 기록: 이전에 획득한 카드 · 당시 항구와 인물 정보 없음", 12, brown, false, 4)
@@ -13652,13 +13660,14 @@ function H.showCardGain(card, moreCount)
 	g:SetAttribute("NonBlockingCardNotice", true)
 	local TS = game:GetService("TweenService")
 	local isCombat = card.gainType == "combat"
+	local revealStyle = card.provenance and card.provenance.style or "standard"
 	local tone = GAIN_COLOR[card.rarity] or GAIN_COLOR.Common
 	local rarityLevel = ({ Common = 0, Uncommon = 1, Rare = 2, Epic = 3, Legendary = 4 })[card.rarity] or 0
 	local gold = Color3.fromRGB(255, 217, 124):Lerp(tone, if rarityLevel >= 2 then 0.22 else 0.5)
 	local viewport = if workspace.CurrentCamera then workspace.CurrentCamera.ViewportSize else Vector2.new(720, 900)
 	-- 세로 7:10은 유지하고 가로/세로 화면의 제목 안전 여백 안에서 크게 표시한다.
 	local revealHeight = math.floor(math.max(80, math.min(if rarityLevel >= 3 then 500 else 460,
-		viewport.Y * (if rarityLevel >= 3 then 0.72 else 0.68), viewport.Y * 0.92 - 88, viewport.X * 0.72 / 0.7)))
+		viewport.Y * (if rarityLevel >= 3 then 0.72 else 0.68), viewport.Y * 0.92 - (if card.provenance then 136 else 88), viewport.X * 0.72 / 0.7)))
 	local revealWidth = math.floor(revealHeight * 0.7)
 	local center = UDim2.fromScale(0.5, 0.46)
 	local reducedMotion = game:GetService("GuiService").ReducedMotionEnabled
@@ -13709,7 +13718,7 @@ function H.showCardGain(card, moreCount)
 		title.TextColor3 = gold
 		title.TextXAlignment = Enum.TextXAlignment.Left
 		title.TextTruncate = Enum.TextTruncate.AtEnd
-		local headline = if card.isDuplicate then "카드 추가 획득!" elseif isCombat then "새 전투 카드 획득!" else "새 지식 발견!"
+		local headline = if card.isDuplicate then "카드 추가 획득!" elseif isCombat then "새 전투 카드 획득!" else (card.provenance and card.provenance.reveal or "새 지식 발견!")
 		title.Text = if (moreCount or 0) > 0 then string.format("%s · 추가 %d장", headline, moreCount) else headline
 		title.ZIndex = 11
 		title.Parent = notice
@@ -13906,6 +13915,26 @@ function H.showCardGain(card, moreCount)
 	spotlightName.TextTransparency = 1
 	spotlightName.ZIndex = 12
 	spotlightName.Parent = g
+	local first = card.provenance
+	if first and not isCombat and not card.isDuplicate then
+		local provenanceLabel = Instance.new("TextLabel")
+		provenanceLabel.Name = "CardGainProvenance"
+		provenanceLabel.AnchorPoint = Vector2.new(0.5, 0)
+		provenanceLabel.Position = UDim2.new(center.X.Scale, 0, center.Y.Scale, math.floor(revealHeight * 0.5) + 40)
+		provenanceLabel.Size = UDim2.new(0.9, 0, 0, 34)
+		provenanceLabel.BackgroundTransparency = 1
+		provenanceLabel.Font = Enum.Font.Gotham
+		provenanceLabel.TextSize = 13
+		provenanceLabel.TextColor3 = Color3.fromRGB(248, 232, 196)
+		provenanceLabel.TextStrokeTransparency = 0.45
+		provenanceLabel.TextWrapped = true
+		provenanceLabel.TextTruncate = Enum.TextTruncate.AtEnd
+		local location = first.site or first.port or "발견 기록"
+		local heading = if first.quest then location .. " · " .. first.quest else location
+		provenanceLabel.Text = heading .. "\n" .. (first.reason or first.method)
+		provenanceLabel.ZIndex = 12
+		provenanceLabel.Parent = g
+	end
 
 	local rings = {}
 	for i = 1, 2 + (if rarityLevel >= 3 then 2 elseif rarityLevel >= 2 then 1 else 0) do
@@ -13937,10 +13966,26 @@ function H.showCardGain(card, moreCount)
 	caption.TextColor3 = gold
 	caption.TextStrokeColor3 = Color3.fromRGB(18, 15, 12)
 	caption.TextStrokeTransparency = 0.82
-	local headline = if card.isDuplicate then "카드 추가 획득!" elseif isCombat then "새 전투 카드 획득!" else "새 지식 발견!"
+	local headline = if card.isDuplicate then "카드 추가 획득!" elseif isCombat then "새 전투 카드 획득!" else (card.provenance and card.provenance.reveal or "새 지식 발견!")
 	caption.Text = if (moreCount or 0) > 0 then string.format("%s · 추가 %d장", headline, moreCount) else headline
 	caption.ZIndex = 10
 	caption.Parent = g
+	if not reducedMotion and not isCombat and (revealStyle == "chart" or revealStyle == "impression" or revealStyle == "page") then
+		local trace = Instance.new("Frame")
+		trace.Name = "DiscoveryTrace_" .. revealStyle
+		trace.AnchorPoint = Vector2.new(0.5, 0.5)
+		trace.Position = UDim2.new(center.X.Scale, 0, center.Y.Scale, captionY + 32)
+		trace.Size = UDim2.fromOffset(4, if revealStyle == "impression" then 8 else 2)
+		trace.BorderSizePixel = 0
+		trace.BackgroundColor3 = gold
+		trace.BackgroundTransparency = 0.32
+		trace.ZIndex = 10
+		trace.Parent = g
+		TS:Create(trace, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Size = UDim2.fromOffset(if revealStyle == "chart" then math.floor(revealWidth * 0.95) elseif revealStyle == "page" then math.floor(revealWidth * 0.72) else 32, if revealStyle == "impression" then 2 else 3),
+			BackgroundTransparency = 0.8,
+		}):Play()
+	end
 
 	local sparkleCount = if reducedMotion then 0 elseif viewport.X < 540 or viewport.Y < 480 then 4 + rarityLevel * 2 else 6 + rarityLevel * 3
 	for i = 1, sparkleCount do
@@ -19821,7 +19866,8 @@ do
 					.. (if first.person then "\n전수한 인물: " .. tostring(first.person) else "")
 					.. (if first.site then "\n탐험 현장: " .. tostring(first.site) else "")
 					.. (if first.quest then "\n관련 의뢰: " .. tostring(first.quest) else "")
-					.. (if first.event then "\n관련 사건: " .. tostring(first.event) else ""))
+					.. (if first.event then "\n관련 사건: " .. tostring(first.event) else "")
+					.. (if first.reason then "\n얻은 이유: " .. first.reason else ""))
 			end
 			if wikiEntry then
 				local korean = wikiEntry.language == "ko"
@@ -21016,6 +21062,7 @@ function RENDERERS.encyclopedia()
 			.. (if first.site then "\n탐험 현장: " .. first.site else "")
 			.. (if first.quest then "\n관련 의뢰: " .. first.quest else "")
 			.. (if first.event then "\n관련 사건: " .. first.event else "")
+			.. (if first.reason then "\n얻은 이유: " .. first.reason else "")
 			else "이전에 획득한 지식 · 자세한 발견 위치는 기록되지 않았어.", 16, false)
 		line("자료·저작권", 19, true)
 		line(if article and article.topic then "본문 참고: 위키백과 · " .. string.gsub(article.topic, "_", " ")
