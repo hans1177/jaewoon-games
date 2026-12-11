@@ -12441,9 +12441,9 @@ function PortScene.build(info, onFacility)
 		local dusk = math.max(0, 1 - math.abs(clock - sunset) / 2)
 		local noon = math.max(0, 1 - math.abs(clock - 12) / 4)
 		Lighting.ClockTime = clock
-		Lighting.Brightness = 0.46 + 1.52 * day + season.sun * noon + 0.30 * night
-		Lighting.Ambient = C(57, 65, 91):Lerp(C(37, 44, 72):Lerp(look.amb, 0.62), day)
-		Lighting.OutdoorAmbient = C(67, 77, 107):Lerp(look.amb, day)
+		Lighting.Brightness = 0.46 + 1.52 * day + season.sun * noon + 0.51 * night
+		Lighting.Ambient = C(75, 80, 102):Lerp(C(37, 44, 72):Lerp(look.amb, 0.62), day)
+		Lighting.OutdoorAmbient = C(83, 91, 117):Lerp(look.amb, day)
 		Lighting.ColorShift_Top = C(244, 248, 255):Lerp(C(255, 190, 136), dusk * 0.72)
 		atmos.Color = C(79, 92, 127):Lerp(look.haze, day):Lerp(C(241, 177, 137), dusk * 0.43)
 		atmos.Density = look.dens + dawn * 0.12 + (if cold and seasonIndex == 1 then 0.07 else 0)
@@ -12467,7 +12467,7 @@ function PortScene.build(info, onFacility)
 				table.remove(lights, index)
 			else
 				entry.light.Brightness = entry.brightness * (0.16 + 2.15 * night)
-				entry.light.Range = entry.range * (0.82 + 0.6 * night) * (0.65 + 0.35 * visualScale)
+				entry.light.Range = entry.range * (0.82 + 0.78 * night) * (0.65 + 0.35 * visualScale)
 				-- [밤에만 창문 발광] 기존 0.1초 주야 갱신에 편승하며 일반 등불에는 영향을 주지 않는다.
 				local window = entry.light.Parent
 				if window and window:IsA("BasePart") and window.Name == "CityNightWindow" then

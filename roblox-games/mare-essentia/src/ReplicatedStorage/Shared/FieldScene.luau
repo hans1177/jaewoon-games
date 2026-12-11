@@ -3711,7 +3711,14 @@ function FieldScene.start(opts)
 		cameraBtn.Text = "시야: " .. cameraModes[nextIndex].name
 	end)
 
-	local title = label(gui, "", 16)
+	local title = label(gui, "", 16, Color3.fromRGB(255, 231, 179))
+	title.Name = "FieldObjectiveHud"
+	title.BackgroundColor3 = Color3.fromRGB(19, 28, 39)
+	title.BackgroundTransparency = 0.18
+	title.TextStrokeTransparency = 0.22
+	local titleCorner = Instance.new("UICorner")
+	titleCorner.CornerRadius = UDim.new(0, 6)
+	titleCorner.Parent = title
 	title.AnchorPoint = if compactTouch then Vector2.zero else Vector2.new(0.5, 0)
 	title.Position = if compactTouch then UDim2.fromOffset(109, 12) else UDim2.new(0.5, 0, 0, 18)
 	title.Size = UDim2.fromOffset(if compactTouch then math.min(112, math.max(72, workspace.CurrentCamera.ViewportSize.X - 232)) else 320, if compactTouch then 40 else 24) -- [좁은 세로] 시야 버튼과 제목 분리
