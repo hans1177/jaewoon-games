@@ -1483,6 +1483,7 @@ function FieldScene.start(opts)
 			pac_survey_01 = "forest",
 			pac_survey_02 = "coast",
 			pac_survey_03 = "swamp",
+			auckland_star_wayfinding = "archive",
 			pac_survey_04 = "forest",
 			pac_survey_05 = "jungle",
 			pac_survey_06 = "jungle",

@@ -136,7 +136,7 @@ local Quests: { Quest } = {
 	{ id = "q_war_indian", name = "바람을 훔친 배", summary = "인도양 향신료 항로 수호를 1번 완수", kind = "war_clear", regionId = "indian", amount = 1, after = "q_war_new_world", rewardCoins = 5000, rewardFame = 60, rewardCareer = "battle", rewardXp = 1100, story = "후추를 실은 배가 늦자 길드는 선장을 의심한다. 창고 장부에는 출항 전 인수 기록이 있다. 캘리컷 후추밭 조사에서는 산지 기록만 확인할 수 있다. 실종선의 행방은 인도양 호송 작전을 마치고 돌아온 선단의 보고와 따로 대조하자." },
 	{ id = "q_war_far_east", name = "해협의 질서", summary = "동남아 해협 수비전을 1번 완수", kind = "war_clear", regionId = "far_east", amount = 1, after = "q_war_indian", rewardCoins = 7500, rewardFame = 85, rewardCareer = "battle", rewardXp = 1700, story = "좁은 해협을 쥔 쪽이 동서 교역을 쥔다. 해적 연합을 꺾으면 항로가 열린다." },
 	{ id = "q_war_pacific", name = "먼바다의 제독", summary = "태평양 원정 함대전을 1번 완수", kind = "war_clear", regionId = "pacific", amount = 1, after = "q_war_far_east", rewardCoins = 12000, rewardFame = 130, rewardCareer = "battle", rewardXp = 2600, story = "육지가 보이지 않는 바다에서 함대를 이끈다. 모든 해역의 함대전을 이긴 제독만 설 수 있는 자리다." },
-	{ id = "q_sea_wolf_3", name = "전설의 제독", summary = "해전에서 40번 승리", kind = "win", amount = 40, rewardCoins = 10000, rewardFame = 200, rewardCareer = "battle", rewardXp = 1000, rewardCardId = "nav_star_compass" },
+	{ id = "q_sea_wolf_3", name = "전설의 제독", summary = "해전에서 40번 승리", kind = "win", amount = 40, rewardCoins = 10000, rewardFame = 200, rewardCareer = "battle", rewardXp = 1000 },
 	{ id = "q_grand_tour_3", name = "북·서유럽 완전 일주", summary = "서로 다른 항구 18곳 방문", kind = "visit", amount = 18, rewardCoins = 3500, rewardFame = 100, rewardCareer = "adventure", rewardXp = 400 },
 	-- 스토리 퀘스트: 동료 이야기 / 역사 참여 / 인물과 연구
 	{ id = "cq_h_england", name = "바다가 내놓는 증거", summary = "도감 카드 8장 발견", kind = "discover", amount = 8, companionId = "h_england", minAffinity = 20, strand = "companion",
@@ -631,6 +631,12 @@ for _, route in RegionalFieldQuests do
 	end
 end
 
+-- 지역 이야기: 카드는 의뢰 보상으로 중복 지급하지 않고 지정 현장에서 직접 기록한다.
+table.insert(Quests, { id = "q_story_banks", name = "안개 속의 귀항", kind = "discover_card", portId = "st_johns", exploreSite = "stjohns_banks", cardId = "geo_newfoundland_banks", summary = "안개 속의 귀항 · 지정 현장 조사", story = "항구의 어부가 안개에 가려진 어장 기록을 내민다. “물고기가 어디에 있는지보다, 배가 어디로 돌아와야 하는지가 먼저요.” 그랜드뱅크에서 어장의 위치를 확인해 귀항 기록을 남기자.", strand = "history", amount = 1, rewardCoins = 300, rewardFame = 10, rewardCareer = "adventure", rewardXp = 55 } :: Quest)
+table.insert(Quests, { id = "q_story_ternate", name = "같은 자루, 다른 섬", kind = "discover_card", portId = "ternate", exploreSite = "ternate_volcano", cardId = "geo_spice_islands", summary = "같은 자루, 다른 섬 · 지정 현장 조사", story = "재배자는 항구 장부가 정향과 육두구를 한 산지로 묶은 것을 보고 고개를 젓는다. “섬 이름 하나가 틀리면 우리가 키운 나무도 사라지지.” 테르나테 현장에서 향신료 제도의 기록을 확인하자.", strand = "history", amount = 1, rewardCoins = 300, rewardFame = 10, rewardCareer = "adventure", rewardXp = 55 } :: Quest)
+table.insert(Quests, { id = "q_story_stars", name = "별이 가려진 밤", kind = "discover_card", portId = "auckland", exploreSite = "auckland_star_wayfinding", cardId = "nav_star_compass", summary = "별이 가려진 밤 · 지정 현장 조사", story = "현지 항해사는 별이 가려져도 항로의 단서는 남는다고 한다. “별과 바람, 너울은 따로 읽고 끝에 함께 맞춰 보게.” 오클랜드의 항해 기록 현장에서 별 나침반을 조사하자.", strand = "history", amount = 1, rewardCoins = 300, rewardFame = 10, rewardCareer = "adventure", rewardXp = 55 } :: Quest)
+table.insert(Quests, { id = "q_story_arsenal", name = "도장을 찍기 전에", kind = "discover_card", portId = "venice", exploreSite = "venice_arsenal", cardId = "relic_arsenal", summary = "도장을 찍기 전에 · 지정 현장 조사", story = "서기는 같은 표식이 두 번 찍힌 장부 탓에 어느 배의 부품인지 확신하지 못한다. “도장을 찍기 전에 조선소 쪽 장부를 보시오.” 자료실에서 조선소 작업 기록을 확인하자.", strand = "history", amount = 1, rewardCoins = 300, rewardFame = 10, rewardCareer = "adventure", rewardXp = 55 } :: Quest)
+
 -- 증권거래소: 주식을 거래하고 배당을 받는 연속 퀘스트
 table.insert(Quests, { id = "q_stock_1", name = "첫 주주", summary = "증권거래소에서 주식 거래 3번 하기 (암스테르담·런던)", kind = "stock", amount = 3, rewardCoins = 600, rewardFame = 20, rewardCareer = "trade", rewardXp = 90 } :: Quest)
 table.insert(Quests, { id = "q_stock_2", name = "배당의 맛", summary = "주식 배당으로 코인 1000 받기", kind = "dividend", amount = 1000, after = "q_stock_1", rewardCoins = 1500, rewardFame = 40, rewardCareer = "trade", rewardXp = 160 } :: Quest)
@@ -924,6 +930,11 @@ end
 for hid, hand in require(script.Parent.QuestStories) do
 	HAND[hid] = hand
 end
+
+HAND.q_story_banks = { "", "나는 그랜드뱅크의 위치를 기록해 어부에게 내밀었다. 어부는 다음 배도 같은 장부를 볼 수 있도록 항구에 사본을 남겼다." }
+HAND.q_story_ternate = { "", "나는 테르나테의 정향과 반다의 육두구를 한 이름으로 묶지 않았다. 재배자는 장부에 섬과 재배자의 이름을 적을 자리를 남겨 두었다." }
+HAND.q_story_stars = { "", "나는 혼자 길을 알아냈다고 쓰지 않았다. 별과 너울을 읽는 방법을 전해 준 사람들의 지식으로 항해 기록을 정리했다." }
+HAND.q_story_arsenal = { "", "나는 선적 표식이 반복됐다는 사실만으로 같은 화물이라고 결론 내리지 않았다. 서기는 조선소 기록을 장부 옆에 두고 다시 확인하기로 했다." }
 
 -- 퀘스트 이야기: 단순한 모으기가 아니라 "누가, 왜, 무엇이 걸렸나"가 있는 사연으로 보여 준다.
 -- 직접 쓴 story 가 있으면 그것을 쓰고, 없으면 종류별 사연 틀에서 퀘스트 id 로 정해 고른다 (같은 퀘스트는 늘 같은 사연).
