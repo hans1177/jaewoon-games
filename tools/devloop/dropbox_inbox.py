@@ -209,7 +209,18 @@ def check_image(kind, fn, raw, tmp):
         if len(raw) < 33 or raw[24] != 8 or raw[25] not in (2, 6):
             return None, "대륙 카드는 8비트 RGB/RGBA PNG 원본만 허용"
     elif kind == "CardArt" and fn.endswith(".png") and not fn.startswith("ui_"):
-        # 기존 등록기는 그 밖의 카드 그림을 JPG 로 받는다(대륙 카드·UI 만 PNG)
+        # 오너 2026-12-12: 백과 개별 신규 원화는 세로 7:10, 투명 RGBA 원본 그대로 유지.
+        # 정확한 기존 백과 카드 ID만 적용하며 기존 JPG 및 다른 종류의 원화는 보존한다.
+        if im.mode == "RGBA" and im.getchannel("A").getextrema()[0] == 0:
+            with open(os.path.join(GAME, "docs", "encyclopedia_articles_needed.csv"), encoding="utf-8-sig", newline="") as handle:
+                knowledge_ids = {row["card_id"] for row in csv.DictReader(handle)}
+            if os.path.splitext(fn)[0] in knowledge_ids:
+                if w < 1049 or h < 1499 or abs(w * 10 - h * 7) > h * 0.05:
+                    return None, f"백과 신규 투명 원화는 세로 7:10, 1049×1499 이상 (지금 {w}×{h})"
+                if len(raw) < 33 or raw[24:26] != b"\x08\x06" or im.getchannel("A").getextrema()[1] != 255:
+                    return None, "백과 신규 투명 원화는 8비트 RGBA 및 실제 그림·투명 배경 필수"
+                return (fn, raw), None
+        # 기존 일반 불투명 카드의 JPG 등록 경로 유지.
         buf = io.BytesIO()
         im.convert("RGB").save(buf, "JPEG", quality=92, optimize=True)
         data, out_name = buf.getvalue(), fn[:-4] + ".jpg"
