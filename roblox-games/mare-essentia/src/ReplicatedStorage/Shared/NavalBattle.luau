@@ -3205,12 +3205,12 @@ local BC = require(script.Parent:WaitForChild("BoardingCards"))
 					local h = math.max(1, if g.AbsoluteSize.Y > 0 then g.AbsoluteSize.Y else battleViewport.Y)
 					local touchHeight = math.max(44, math.floor(h * 0.128))
 					local actionTop = math.floor(h * 0.99) - 2 * touchHeight - 4
-					local menuBottom = h * 0.012 + 44
+					local menuBottom = cardLayout.top
 					pileHeight = math.min(0.16, math.max(0, (actionTop - menuBottom - 12) / (2 * h)))
 					centerY = if y < 0.5 then math.max(0.225, (menuBottom + 4) / h + pileHeight / 2)
 						else math.min(0.60, (actionTop - 4) / h - pileHeight / 2)
 				end
-				pile.Position = UDim2.fromScale(0.973, centerY)
+				pile.Position = if compactCards then UDim2.new(1, -10, centerY, 0) else UDim2.fromScale(0.973, centerY)
 				pile.Size = UDim2.new(0.082, 0, pileHeight, 0)
 			end
 			-- [궨트식 정보 칸] 좁은 화면은 왼쪽 세로 칸: 이름 → 지도자·총점 → 목숨 → 덱·손패 순서로 쌓는다.
