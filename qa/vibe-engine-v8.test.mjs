@@ -1484,8 +1484,10 @@ b.j["meshes"][0]["primitives"]=[{"attributes":{"POSITION":b.add_accessor(n.array
 source=b.to_bytes()
 with tempfile.TemporaryDirectory() as d:
  root=pathlib.Path(d);src=root/"source.glb";src.write_bytes(source)
- for mode in ("strike","combo","parry","counter","moving"):
-  combat={"mode":"counter" if mode=="moving" else mode}
+ for mode in ("strike","combo","parry","counter","moving","sword","heavy","claw","hitReact","stagger"):
+  profile=mode if mode in ("sword","heavy","claw") else "unarmed"
+  combat={"mode":"counter" if mode=="moving" else "strike" if profile!="unarmed" else mode,"profile":profile}
+  if mode=="sword":combat["visualMarker"]={"joint":"HandR","offset":[0,0,.25]}
   clip={"name":"Action","duration":1.5,"loop":False,"combat":combat}
   if mode=="moving":clip["gait"]={"mode":"dodge"}
   spec={"joints":joints,"motions":[clip]}
@@ -1496,6 +1498,13 @@ with tempfile.TemporaryDirectory() as d:
   assert len(evidence["chains"])==2 and evidence["hits"]==(3 if mode=="combo" else 1)
   assert not evidence["weaponGeometryVerified"] and not evidence["damageAuthority"]
   assert len(evidence["poseEvents"])==(3 if mode=="combo" else 2)
+  assert evidence["profile"]==profile
+  assert all(row["terminalPathLength"]>0 and row["terminalPeakSpeed"]>0 for row in evidence["chains"])
+  if mode in ("hitReact","stagger"):assert all(row["kind"]=="RECOIL_POSE" for row in evidence["poseEvents"])
+  if mode=="heavy":assert all(abs(row["phase"]-.58)<1e-6 for row in evidence["poseEvents"])
+  if mode=="sword":
+   marker=evidence["visualMarker"]
+   assert marker["joint"]=="HandR" and marker["pathLength"]>0 and marker["peakSpeed"]>0 and not marker["collisionVerified"]
   assert all(row["meanErrorAfter"]<row["meanErrorBefore"]*.45+1e-8 for row in e["contactCorrection"])
   q=g.Glb.load(out);sc=g.Scene(q);anim=q.j["animations"][0];ids=q.j["skins"][0]["joints"]
   assert len(anim["channels"])==(8 if mode=="moving" else 4)
