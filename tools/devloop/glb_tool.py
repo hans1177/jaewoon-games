@@ -3116,9 +3116,12 @@ def rig(src, out, game, skeleton):
         if combat is not None:
             style=combat.get("mode","strike")
             count=combat.get("hits",3 if style=="combo" else 1)
+            profile=combat.get("profile","unarmed")
+            if profile not in ("unarmed","sword","heavy","claw"):
+                raise ValueError("게임 전투 모션 외형 종류 오류")
             forward=np.asarray(combat.get("forward",[0,0,1]),float)
             strength=float(combat.get("reachRatio",.85))
-            if (style not in ("strike","combo","parry","counter") or type(count) is not int
+            if (style not in ("strike","combo","parry","counter","hitReact","stagger") or type(count) is not int
                     or not 1<=count<=4 or (style!="combo" and count!=1)
                     or duration/count<.25 or forward.shape!=(3,) or not np.isfinite(forward).all()
                     or abs(forward[1])>1e-8 or np.linalg.norm(forward)<1e-8 or not .55<=strength<=.95):
@@ -3147,6 +3150,9 @@ def rig(src, out, game, skeleton):
             if len({n for chain in selected for n in chain})!=3*len(selected):
                 raise ValueError("전투 자세 사슬 겹침")
             events=[];details=[]
+            # 시각 동작용 준비/발동/회수 시간 배분. 게임 판정 시간은 생성하지 않는다.
+            timing={"unarmed":(.24,.53,.71),"sword":(.28,.49,.76),
+                    "heavy":(.42,.58,.85),"claw":(.18,.43,.65)}[profile]
             for index,chain in enumerate(selected):
                 upper,lower,tip=[names.index(n) for n in chain]
                 if parents[lower]!=upper or parents[tip]!=lower or any(parents.count(i)!=1 for i in (upper,lower)):
@@ -3162,12 +3168,33 @@ def rig(src, out, game, skeleton):
                 strike=reach*(forward*strength+lateral*sign*.08)
                 follow=reach*(forward*.48-lateral*sign*.23+np.array([0.,-.10,0.]))
                 parry=reach*(forward*.48+lateral*sign*.40+np.array([0.,.28,0.]))
+                if profile=="sword":
+                    windup=reach*(-forward*.16+lateral*sign*.57+np.array([0.,.30,0.]))
+                    strike=reach*(forward*strength+lateral*sign*.12+np.array([0.,.08,0.]))
+                    follow=reach*(forward*.53-lateral*sign*.18+np.array([0.,-.16,0.]))
+                elif profile=="heavy":
+                    windup=reach*(-forward*.10+lateral*sign*.36+np.array([0.,.53,0.]))
+                    strike=reach*(forward*strength+np.array([0.,-.18,0.]))
+                    follow=reach*(forward*.35+lateral*sign*.20+np.array([0.,-.32,0.]))
+                elif profile=="claw":
+                    windup=reach*(forward*.10+lateral*sign*.56+np.array([0.,.25,0.]))
+                    strike=reach*(forward*strength+lateral*sign*.15)
+                    follow=reach*(forward*.45-lateral*sign*.12+np.array([0.,-.24,0.]))
                 if style=="parry":
                     curve=[(0,rest),(.23,guard),(.44,parry),(.64,guard),(1,rest)]
+                    peak=.44
                 elif style=="counter":
                     curve=[(0,rest),(.19,guard),(.36,parry),(.48,windup),(.64,strike),(.78,follow),(1,rest)]
+                    peak=.64
+                elif style in ("hitReact","stagger"):
+                    recoil=reach*(lateral*sign*.48-forward*.15+np.array([0.,.12,0.]))
+                    recover=reach*(lateral*sign*.50+forward*.15+np.array([0.,-.12,0.]))
+                    curve=[(0,rest),(.14,recoil),(.36,guard if style=="hitReact" else recoil),
+                           (.68,recover),(1,rest)]
+                    peak=.14
                 else:
-                    curve=[(0,rest),(.24,windup),(.53,strike),(.71,follow),(1,rest)]
+                    prepare,peak,recovery=timing
+                    curve=[(0,rest),(prepare,windup),(peak,strike),(recovery,follow),(1,rest)]
                 goals=[]
                 for t in times:
                     phase=float(t/duration)*count
@@ -3191,9 +3218,17 @@ def rig(src, out, game, skeleton):
                 for hit in range(count):
                     if style=="combo" and hit%len(selected)!=index:
                         continue
-                    events.append({"chain":chain,"phase":(hit+(.44 if style=="parry" else .64 if style=="counter" else .53))/count,
-                                   "kind":"GUARD_POSE" if style=="parry" else "REACH_POSE"})
-            combat_evidence={"method":"PHASED_APPENDAGE_REACH_IK","mode":style,"hits":count,"chains":details,
+                    events.append({"chain":chain,"phase":(hit+peak)/count,
+                                   "kind":"GUARD_POSE" if style=="parry" else "RECOIL_POSE" if style in ("hitReact","stagger") else "REACH_POSE"})
+            marker=combat.get("visualMarker")
+            if marker is not None:
+                if not isinstance(marker,dict) or marker.get("joint") not in {chain[-1] for chain in selected}:
+                    raise ValueError("시각 궤적 표식은 선택한 말단 관절만 지원")
+                offset=np.asarray(marker.get("offset"),float)
+                if offset.shape!=(3,) or not np.isfinite(offset).all() or not extent*.005<=np.linalg.norm(offset)<=extent*.6:
+                    raise ValueError("시각 궤적 표식 위치 범위 오류")
+            combat_evidence={"method":"PHASED_APPENDAGE_REACH_IK","mode":style,"profile":profile,
+                             "hits":count,"chains":details,
                              "poseEvents":sorted(events,key=lambda row:row["phase"]),
                              "weaponGeometryVerified":False,"damageAuthority":False,"runtimeVerified":False}
         contact_evidence = []
@@ -3433,6 +3468,23 @@ def rig(src, out, game, skeleton):
                             "correctedFrames":int(np.count_nonzero(np.asarray(before_depths)>tolerance)),
                             "maxDepthBefore":max(before_depths),"maxDepthAfter":max(after_depths),
                             "runtimeVerified":False}
+        if combat_evidence is not None:
+            # 실제 생성한 키프레임에서 말단과 선택형 가상 표식의 시각 경로를 측정한다.
+            # 충돌 판정/무기 형상/타격 프레임을 승인하는 데이터가 아니다.
+            scene=Scene(g)
+            worlds=[scene.world(scene.sample(anim,float(t))) for t in times]
+            for row in combat_evidence["chains"]:
+                node=joint_start+names.index(row["chain"][-1])
+                trajectory=np.asarray([w[node][:3,3] for w in worlds])
+                distances=np.linalg.norm(np.diff(trajectory,axis=0),axis=1)
+                row["terminalPathLength"]=float(distances.sum())
+                row["terminalPeakSpeed"]=float(np.max(distances/np.diff(times)))
+                if marker is not None and marker["joint"]==row["chain"][-1]:
+                    trace=np.asarray([(w[node]@np.r_[offset,1.])[:3] for w in worlds])
+                    steps=np.linalg.norm(np.diff(trace,axis=0),axis=1)
+                    combat_evidence["visualMarker"]={"joint":marker["joint"],"offset":offset.tolist(),
+                         "pathLength":float(steps.sum()),"peakSpeed":float(np.max(steps/np.diff(times))),
+                         "bounds":[trace.min(0).tolist(),trace.max(0).tolist()],"collisionVerified":False}
         g.j.setdefault("animations", []).append(anim)
         # 스킨 정점의 실제 변형을 표본 검사. 바닥은 입력한 원본 로컬 높이 기준으로만 측정.
         # 수치 측정은 충돌/접지/시각 승인이나 실제 게임 물리 결과가 아니다.
