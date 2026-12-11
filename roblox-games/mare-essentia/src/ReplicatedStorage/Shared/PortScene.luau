@@ -1022,7 +1022,11 @@ do
 			-- 이름 규칙으로 자동 들어온 항구·문화권 슬롯만 겹침 피하기·지역색을 적용한다(기존 정본 배치는 그대로).
 			local name = tostring(asset)
 			local portSlot = scenePortId and string.sub(name, 1, #scenePortId + 1) == scenePortId .. "_"
-			local cultureSlot = not portSlot and string.sub(name, 1, #tostring(currentKey) + 1) == tostring(currentKey) .. "_"
+			local donor = Cultures.TOWN_REUSE_PORTS[currentKey]
+			local donorSlot = donor and string.sub(name, 1, #donor + 1) == donor .. "_"
+				and Cultures.TOWN_REUSE_SLOTS[string.sub(name, #donor + 2)]
+			local cultureSlot = not portSlot and (string.sub(name, 1, #tostring(currentKey) + 1) == tostring(currentKey) .. "_"
+				or (scenePortId and REGION[scenePortId] == currentKey and donorSlot))
 			if m and kind == "Town" and (portSlot or cultureSlot) then
 				Overrides.avoidOverlap(m)
 				if cultureSlot and scenePortId then Overrides.regionTint(m, scenePortId) end
@@ -1042,6 +1046,12 @@ function PortScene.cultureSlot(name: string?): string?
 	if string.find(slot, "landmark", 1, true) then return name end
 	local alt = tostring(currentKey) .. "_" .. slot
 	if AssetIds["Town/" .. alt] then return alt end
+	-- 같은 문화권의 등록된 대표 원본만 재사용한다. 시대별 문화권 전환과 고유 경관은 유지한다.
+	local donor = Cultures.TOWN_REUSE_PORTS[currentKey]
+	if donor and currentKey == REGION[scenePortId] and REGION[donor] == currentKey and Cultures.TOWN_REUSE_SLOTS[slot] then
+		local shared = donor .. "_" .. slot
+		if AssetIds["Town/" .. shared] then return shared end
+	end
 	-- 기존 문화권 대체도 없을 때만 원본 수급 대상. 게임 배치 동작은 그대로 유지한다.
 	if RunService:IsStudio() then sceneMissingTownSlots[name] = true end
 	return name
@@ -8133,7 +8143,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 		-- 주류·담배·약물 시각 자산은 새로 사용하지 않는다.
 		if lay.freight then
 			-- [런던 실제 부두 창고·등대] 등록된 CC0 실물만 기존 원자재 필지·해안 경계에 설치한다.
-			local dockShedAsset = info.portId .. "_bld_dock_shed"
+			local dockShedAsset = PortScene.cultureSlot(info.portId .. "_bld_dock_shed")
 			if lvl >= 2 and culture == REGION[info.portId] and AssetIds["Town/" .. dockShedAsset] then
 				local shed = one("Town", dockShedAsset, 15, -23, 0, lay.freightZ - 13, true)
 				if shed then
@@ -8142,7 +8152,7 @@ local function densify(folder, info, style, rng, walkers, made, onFacility, land
 					shed:SetAttribute("BuildAuthority", "VISUAL_ONLY")
 				end
 			end
-			local lighthouseAsset = info.portId .. "_bld_lighthouse"
+			local lighthouseAsset = PortScene.cultureSlot(info.portId .. "_bld_lighthouse")
 			if lvl >= 3 and culture == REGION[info.portId] and AssetIds["Town/" .. lighthouseAsset] then
 				local tower = one("Town", lighthouseAsset, 20, 36, 0, lay.freightZ - 15, true)
 				if tower then
